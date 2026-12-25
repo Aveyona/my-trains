@@ -5,7 +5,7 @@ import { hlavnyVypinac, kabel, kompresorK2, kontroler, pletivo, ventilatorDynamo
 import { kosostvorec, lano, lom, okolo, plast, plocha, sklo, zaobli, zhusti } from './plast.js';
 
 const SZ = 0xa8ceae, KA = 0xa8cead, TZ = 0x1f6a56, TK = 0x1f6a57, PS = 0xd6d3c8, LC1 = 0xb0322c, RAM = 0x92959a, GY = 0x1d5c4e, GY2 = 0x4e5558, RP = 0xd6a21e, POD = 0x3a3b3a, DK = 0x1b1d1f, RUB = 0x121314, BR = 0xe2e5e0, F = 1.66;
-const spec = { mass: 120000, power: 2790000, force: 345000, vmax: 90, brake: 130000, len: 18.94, bogie: 4.2, wheel: 0.625, floor: F, electric: true };
+const spec = { mass: 120000, power: 2790000, force: 345000, vmax: 90, bv: 66, len: 18.94, bogie: 4.2, wheel: 0.625, floor: F, electric: true };
 const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false });
 
 // ---------------------------------------------------------------- tvar skrine, spoločný pre vonkajšok aj vnútro

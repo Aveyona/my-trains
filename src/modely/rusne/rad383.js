@@ -4,7 +4,7 @@ import { Builder } from '../../build.js';
 import { podvozok } from './podvozok.js';
 
 const R = 0xc01722, KA = 0xc01723, SI = 0xb9bdbf, RAM = 0x46453f, GY = 0x34383c, RP = 0x2c2f32, POD = 0x303335, DK = 0x1b1d1f, BG = 0x2b2d2f, RUB = 0x121314, F = 1.66;
-const spec = { mass: 89000, power: 6000000, force: 300000, vmax: 160, brake: 110000, len: 18.98, bogie: 4.75, wheel: 0.625, floor: F, electric: true };
+const spec = { mass: 90000, power: 6000000, force: 300000, vmax: 160, bv: 90, len: 18.98, bogie: 4.75, wheel: 0.625, floor: F, electric: true };
 const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false });
 
 // ---------------------------------------------------------------- tvar skrine, spoločný pre vonkajšok aj vnútro stanovišťa

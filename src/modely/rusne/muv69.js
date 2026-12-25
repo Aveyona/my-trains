@@ -107,8 +107,8 @@ const B = {
   odch: { ...K.odch, popis: 'Skontroluj zelenú, odbrzdi (W) a pridaj plyn (W).' },
 };
 const muv = (id, nazov, cislo, popis, f, spec) => ({ id, nazov, cislo, popis, tlak: 7, start: [B.rucna, B.bat, B.motor, B.olej, B.vzd, B.brz, B.vys, B.nav, B.svet, B.smer, B.odch],
-  spec: { mass: 8400, motor: 88000, power: 72000, force: 22000, vmax: 60, brake: 9500, len: DLZKA_MUV, bogie: 2.1, wheel: 0.46, floor: F, electric: false, ot: [550, 2000], ...spec },
+  spec: { mass: 8400, motor: 88000, power: 72000, force: 22000, vmax: 60, bv: 6.3, len: DLZKA_MUV, bogie: 2.1, wheel: 0.46, floor: F, electric: false, ot: [550, 2000], ...spec },
   farby: [{ id: 'hlavna', nazov: 'Spodok kabíny', diely: [f.telo] }, { id: 'kabina', nazov: 'Vrch kabíny', diely: [f.hore] }, { id: 'ram', nazov: 'Rám', diely: [f.ramF] }, { id: 'plosina', nazov: 'Plošina', diely: [f.plosF] }],
   exterier: () => exterier({ f, cislo }), interier: () => interier({ f }) });
 export const muv69 = muv('69muv', 'MUV 69, motorový vozík údržby', 'MUV 69-905', 'Vozidlo na servisné misie, motor Tatra 88 kW, 60 km/h, plošina a prívesy', FARBY_MUV.cerveny);
-export const muv69r = muv('69muvr', 'MUV 69 s hydraulickou rukou', 'MUV 69-1248', 'Vozidlo na servisné misie, motor Tatra 88 kW, 60 km/h, nakladacia ruka za kabínou', FARBY_MUV.zlty, { mass: 9000, brake: 10200 });
+export const muv69r = muv('69muvr', 'MUV 69 s hydraulickou rukou', 'MUV 69-1248', 'Vozidlo na servisné misie, motor Tatra 88 kW, 60 km/h, nakladacia ruka za kabínou', FARBY_MUV.zlty, { mass: 9000, bv: 6.8 });

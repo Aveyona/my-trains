@@ -114,6 +114,6 @@ const B = {
 const M = { cislo: '742 247-9', tab: 0x8e1a1d, f };
 export const rad742 = { id: '742', nazov: 'Rad 742 „Kocúr“', cislo: M.cislo, popis: 'Dieselový kapotový rušeň, motor 883 kW, 90 km/h, posun a ľahšie nákladné vlaky', tlak: 9,
   start: [B.bat, B.maz, B.cerp, B.motor, B.olej, B.komp, B.chlad, B.zab, B.brz, B.svet, B.vys, B.nav, B.smer, B.odch],
-  spec: { mass: 64000, motor: 883000, power: 700000, force: 192000, vmax: 90, brake: 68000, len: 13.58, bogie: 3.35, wheel: 0.5, floor: F, electric: false, ot: [510, 1250] },
+  spec: { mass: 64000, motor: 883000, power: 700000, force: 192000, vmax: 90, bv: 42, len: 13.58, bogie: 3.35, wheel: 0.5, floor: F, electric: false, ot: [510, 1250] },
   farby: [{ id: 'hlavna', nazov: 'Kapota a kabína', diely: [f.HO] }, { id: 'pas', nazov: 'Pás na kapote', diely: [f.PA] }, { id: 'kabina', nazov: 'Strecha kabíny', diely: [f.KS] }, { id: 'strecha', nazov: 'Strecha kapoty', diely: [f.ST] }, { id: 'ram', nazov: 'Rám', diely: [f.RAM, f.HR] }, { id: 'zabradlie', nazov: 'Zábradlie', diely: [f.ZA] }, { id: 'podvozok', nazov: 'Podvozky', diely: [f.POD] }],
   exterier: () => exterier(M), interier: () => vnutro(KAB, C, (v) => { v.box(0, Y - 0.045, 0, 2.94, 0.034, 11.8, 0x2c2e2f); kapoty(v, f); }, stanoviste) };

@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.91.0', '25. 12. 2026', 'Skutočné hmotnosti a brzdenie všetkých rušňov a vozňov podľa brzdiacich percent, brzdná dráha v depe; 671 má sedadlá, schody a záchody podľa typových výkresov' ),
 		array( '0.90.0', '25. 12. 2026', 'Hráči a vlaky z cestovného poriadku na seba čakajú rovnako u každého. Keď je oproti alebo na križovaní koľají vlak, ktorý už vyšiel, dostaneš Stoj. Vlak v stanici zase nevyjde, kým máš cestu pridelenú ty, na mape uvidíš, že čaká na hráča' ),
 		array( '0.89.1', '25. 12. 2026', 'Dlažba a obrubník pred stanicou už nezasahujú do koľaje: Studený Potok, Kraľovany a Východná.' ),
 		array( '0.89.0', '25. 12. 2026', 'Spoločné koľajisko: jazdnú cestu prideľuje v jazde online server a tú istú koľaj nedostanú dva vlaky oproti sebe. Kým cestu drží iný hráč, tvoje návestidlo ukazuje Stoj a jeho výhybku neprehodíš. Výhybky ostanú tak, ako ich nechal posledný vlak. Trasa sa obsadenej koľaji v stanici sama vyhne' ),

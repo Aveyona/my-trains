@@ -205,6 +205,6 @@ const B = {
 const f = { SE: 0xb3bbc1, MO: 0x1f2a6b, PA: 0xf2f3f0, LI: 0x27357f, ST: 0xa9b1b6, DV: 0xf0f1ee, POD: 0x3a3f43, ZL: 0xe0b41a }, M = { cislo: '840 001-2', f };
 export const rad840 = { id: '840', nazov: 'Rad 840, motorová jednotka', cislo: M.cislo, popis: 'Trojdielna motorová jednotka Stadler na podtatranské trate, 550 kW, 115 km/h. Motor je v krátkom module uprostred, prejdeš ním z vozňa do vozňa', tlak: 9,
   start: [B.bat, B.diag, B.motor, B.olej, B.komp, B.mirel, B.brz, B.svet, B.vys, B.nav, B.smer, B.odch],
-  spec: { mass: 62000, motor: 550000, power: 460000, force: 80000, vmax: 115, brake: 72000, len: LEN, diely: 2, bogie: BOG, wheel: 0.43, floor: F1, electric: false, ot: [800, 2100], osob: { dvere: [DZ], sirka: X, F: F0, ludi: 43 } },
+  spec: { mass: 58700, motor: 550000, power: 460000, force: 80000, vmax: 115, bv: 76, len: LEN, diely: 2, bogie: BOG, wheel: 0.43, floor: F1, electric: false, ot: [800, 2100], osob: { dvere: [DZ], sirka: X, F: F0, ludi: 43 } },
   farby: [{ id: 'hlavna', nazov: 'Skriňa hore', diely: [f.SE] }, { id: 'pas', nazov: 'Skriňa dole', diely: [f.MO] }, { id: 'pruh', nazov: 'Pruh pod oknami', diely: [f.PA] }, { id: 'linka', nazov: 'Linka pod strechou', diely: [f.LI] }, { id: 'stred', nazov: 'Dvere', diely: [f.DV] }, { id: 'strecha', nazov: 'Strecha', diely: [f.ST] }, { id: 'podvozok', nazov: 'Podvozky', diely: [f.POD] }, { id: 'doplnky', nazov: 'Hrana pluhu', diely: [f.ZL] }],
   exterier: () => exterier(M), interier: () => interier(M) };

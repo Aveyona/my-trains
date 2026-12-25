@@ -6,7 +6,7 @@ import { kompresor3DSK, pletivo, rura } from './stroje.js';
 import { kosostvorec, lano, lom, okolo, plast, plocha, sklo, zaobli, zhusti } from './plast.js';
 
 const R = 0xd2301c, KA = 0xd2301d, ZL = 0xf0ab1a, SV = 0xa9b0b4, RAM = 0xc93320, NOS = 0x9c2418, GY = 0x5f6467, GY2 = 0x70767a, RP = 0xc79a22, POD = 0x393634, DK = 0x1b1d1f, RUB = 0x121314, F = 1.66;
-const spec = { mass: 85000, power: 3080000, force: 255000, vmax: 120, brake: 90000, len: 16.44, bogie: 3.9, wheel: 0.625, floor: F, electric: true };
+const spec = { mass: 85000, power: 3080000, force: 255000, vmax: 120, bv: 52, len: 16.44, bogie: 3.9, wheel: 0.625, floor: F, electric: true };
 const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false });
 
 // ---------------------------------------------------------------- tvar skrine, spoločný pre vonkajšok aj vnútro stanovišťa

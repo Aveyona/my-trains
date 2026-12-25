@@ -151,6 +151,6 @@ const B = {
 const f = { HO: 0xc4161c, PA: 0xe9e9e4, RAM: 0x8f9699, ST: 0x868d91, POD: 0x3a3e40, ZL: 0xe0b51c }, M = { cislo: '812 028-3', f };
 export const rad812 = { id: '812', nazov: 'Rad 812, motorový vozeň', cislo: M.cislo, popis: 'Motorový vozeň na vedľajšie trate, motor MAN 257 kW, 88 km/h, cestujúci sedia priamo v ňom', tlak: 9,
   start: [B.bat, B.motor, B.olej, B.komp, B.mirel, B.brz, B.svet, B.vys, B.nav, B.smer, B.odch],
-  spec: { mass: 23000, motor: 257000, power: 205000, force: 38000, vmax: 88, brake: 27000, len: 13.97, bogie: 4, wheel: 0.42, floor: F, electric: false, ot: [600, 2100], osob: { dvere: [-5.01, 5.01], sirka: X, F, ludi: 26 } },
+  spec: { mass: 23000, motor: 257000, power: 205000, force: 38000, vmax: 88, bv: 27, len: 13.97, bogie: 4, wheel: 0.42, floor: F, electric: false, ot: [600, 2100], osob: { dvere: [-5.01, 5.01], sirka: X, F, ludi: 26 } },
   farby: [{ id: 'hlavna', nazov: 'Skriňa hore', diely: [f.HO] }, { id: 'pas', nazov: 'Pás dole', diely: [f.PA] }, { id: 'ram', nazov: 'Spodok skrine', diely: [f.RAM] }, { id: 'strecha', nazov: 'Strecha', diely: [f.ST] }, { id: 'podvozok', nazov: 'Nápravy', diely: [f.POD] }, { id: 'doplnky', nazov: 'Hrany schodíkov a čela', diely: [f.ZL] }],
   exterier: () => exterier(M), interier: () => interier(M) };

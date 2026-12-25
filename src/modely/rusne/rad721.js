@@ -105,6 +105,6 @@ const B = {
 const M = { cislo: '721 102-2', tab: 0x8e1a1d, f };
 export const rad721 = { id: '721', nazov: 'Rad 721 „Veľký Hektor“', cislo: M.cislo, popis: 'Dieselový kapotový rušeň, motor 551 kW, 80 km/h, posun a pomalé nákladné vlaky', tlak: 9,
   start: [B.bat, B.cerp, B.maz, B.chlad, B.motor, B.olej, B.komp, B.zab, B.brz, B.vys, B.nav, B.svet, B.smer, B.odch],
-  spec: { mass: 74000, motor: 551000, power: 430000, force: 186000, vmax: 80, brake: 76000, len: 13.28, bogie: 3.35, wheel: 0.5, floor: F, electric: false, ot: [350, 750] },
+  spec: { mass: 74000, motor: 551000, power: 430000, force: 186000, vmax: 80, bv: 43, len: 13.28, bogie: 3.35, wheel: 0.5, floor: F, electric: false, ot: [350, 750] },
   farby: [{ id: 'hlavna', nazov: 'Kapota a kabína', diely: [f.HO] }, { id: 'pas', nazov: 'Pásy', diely: [f.PA] }, { id: 'zaluzie', nazov: 'Žalúzie', diely: [f.HN] }, { id: 'kabina', nazov: 'Strecha kabíny', diely: [f.KS] }, { id: 'strecha', nazov: 'Strecha kapoty', diely: [f.ST] }, { id: 'ram', nazov: 'Rám', diely: [f.RAM, f.HR] }, { id: 'zabradlie', nazov: 'Zábradlie', diely: [f.ZA] }, { id: 'podvozok', nazov: 'Podvozky', diely: [f.POD] }],
   exterier: () => exterier(M), interier: () => vnutro(KAB, C, (v) => { v.box(0, Y - 0.045, 0, 2.94, 0.034, 11.8, 0x2c2e2f); kapoty(v, f); for (const s of [-1, 1]) lano(v, [[1.4, Y], [1.4, 2.6], [1.34, 2.68], [0.5, 2.68], [0.45, 2.6], [0.45, Y]].map(([x, y]) => [s * x, y, -6.03]), 0.017, f.ZA, 9); }, stanoviste) };

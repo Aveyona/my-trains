@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 
-export const ROZ = { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 41000, brake: 43000 };
+export const ROZ = { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 41000, bv: 65 };
 export const F = 1.25, HW = 1.41, IW = 1.34, KON = 11.95, STROP = 3.46, ROZT = 1.86, OK0 = 2.06, OK1 = 2.98;
 export const okno = (i) => (i - 4.5) * ROZT;
 const R = 0xb3151b, CR = 0xf0e6cc, GY = 0x868b8e, DK = 0x24282a, RUB = 0x141516, OC = 0xb9bdbb;

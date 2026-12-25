@@ -46,7 +46,7 @@ function autovozen() {
   b.box(0, 1.2, 0, 2.7, 0.05, l, 0x55595b).box(0, 2.98, 0, 2.7, 0.06, l, 0x9aa0a2); for (const s of [-1, 1]) { for (let i = 0; i <= 6; i++) b.box(s * 1.36, 2.2, -l / 2 + l * i / 6, 0.09, 2.1, 0.12, 0x9aa0a2); for (const y of [2.98, 3.4]) b.box(s * 1.38, y, 0, 0.05, 0.1, l, 0x9aa0a2); }
   for (const y of [1.225, 3.01]) for (let i = 0; i < 4; i++) { const z = -l / 2 + l * (i + 0.5) / 4, t = F[r() * 6 | 0]; for (let k = 0; k < P.count; k++) { b.p.push(P.getX(k), P.getY(k) + y, P.getZ(k) + z); b.n.push(N.getX(k), N.getY(k), N.getZ(k)); const w = C.getX(k) > 0.5 && Math.abs(C.getX(k) - C.getZ(k)) < 0.05; b.c.push(...(w ? t : [C.getX(k), C.getY(k), C.getZ(k)])); } } return b;
 }
-export const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass, brake: mass * 0.85 }, exterier: () => ({ telo: f().build() }) });
+export const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass }, exterier: () => ({ telo: f().build() }) });
 export const NAKLADNE = {
   EAS: V('EAS', 'Vysokostenný vozeň s uhlím', 'Eas', 14.04, 4.5, 78000, () => otvoreny(14.04, HN, 1.95, 0x1c1c1e, 0.5)),
   FAL: V('FAL', 'Výsypný vozeň so štrkom', 'Falls', 12.54, 3.8, 80000, () => otvoreny(12.54, ZL, 1.5, 0x9a958c, 0.75)),

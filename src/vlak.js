@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VAGONY } from './modely/vagony/index.js';
 import { oknaVozna } from './svetla.js';
 import { paleta, prefarbi } from './farby.js';
+import { silaBrzdy } from './brzda.js';
 import { ROZ, F, podvozok, naprava, kridlo } from './modely/vagony/spolocne.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu } from './dvojica.js';
@@ -45,12 +46,12 @@ export class Vlak {
   vlecRusen(id) {
     const L = Vlak.rusen(id.slice(1).toLowerCase()), s = L.spec, G = new THREE.Group(), dva = s.diely > 1 && L.par, ps = posunDielu(s); for (const o of [L.body, L.head]) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); G.add(o); } if (L.lamps) for (const l of L.lamps) l.white.visible = l.red.visible = false; if (L.halo) L.halo.visible = false; let B = L.bogies;
     if (dva) { const p = L.par; p.body.position.set(0, 0, ps / 2); p.body.rotation.set(0, 0, 0); for (const o of [L.body, L.head]) o.position.z = -ps / 2; G.add(p.body); const b = p.bogies || []; if (b.length === 2) { for (const [q, z] of [[L.bogies[1], -ps / 2 + s.bogie], [b[0], ps / 2 - s.bogie]]) { q.position.set(0, 0, z); q.rotation.set(0, 0, 0); G.add(q); } B = [L.bogies[0], b[1]]; } if (L.mod) { const m = L.mod; [m.body, ...m.bogies].forEach((q, i) => { q.position.set(0, 0, i ? (i > 1 ? m.e : -m.e) : 0); q.rotation.set(0, 0, 0); G.add(q); }); } }
-    this.scene.add(G, ...B); return { t: { m: { id, nazov: 'Rušeň ' + id.slice(1), napis: ['', ''], nakl: true } }, z: dva && B !== L.bogies ? { len: s.len + ps, bogie: ps / 2 + s.bogie, mass: s.mass, brake: s.brake } : { len: s.len, bogie: s.bogie, mass: s.mass, brake: s.brake }, G, B, dv: [], seats: [], n: 0, D: 0, vnut: [] };
+    this.scene.add(G, ...B); return { t: { m: { id, nazov: 'Rušeň ' + id.slice(1), napis: ['', ''], nakl: true } }, z: dva && B !== L.bogies ? { len: s.len + ps, bogie: ps / 2 + s.bogie, mass: s.mass, bv: s.bv } : { len: s.len, bogie: s.bogie, mass: s.mass, bv: s.bv }, G, B, dv: [], seats: [], n: 0, D: 0, vnut: [] };
   }
   /** rozloženie vozňov za rušňom, dĺžka, hmotnosť a brzdy podľa this.loko a this.voz */
   prepocitaj() {
     const loko = this.loko, V = this.voz, z = V[V.length - 1]; let D = loko.len / 2 + posunDielu(loko); for (const v of V) { v.D = D + v.z.len / 2; D += v.z.len; }
-    this.len = D + loko.len / 2; this.L = z ? loko.bogie + z.D + z.z.bogie : 2 * loko.bogie + posunDielu(loko); this.mass = V.reduce((a, v) => a + v.z.mass, loko.mass); this.brake = V.reduce((a, v) => a + v.z.brake, loko.brake); this.spocitaj(); if (this.con.car > this.osob || this.con.car < 1) Object.assign(this.con, { car: 1, z: -6 });
+    this.len = D + loko.len / 2; this.L = z ? loko.bogie + z.D + z.z.bogie : 2 * loko.bogie + posunDielu(loko); this.mass = V.reduce((a, v) => a + v.z.mass, loko.mass); this.brake = V.reduce((a, v) => a + silaBrzdy(v.z), silaBrzdy(loko)); this.spocitaj(); if (this.con.car > this.osob || this.con.car < 1) Object.assign(this.con, { car: 1, z: -6 });
   }
   /** koľko vozňov za rušňom sa dá prejsť pešo */
   spocitaj() { let n = 0; while (this.voz[n] && !this.voz[n].t.m.nakl) n++; this.osob = n; }
@@ -59,7 +60,7 @@ export class Vlak {
   /** vezie tento vlak cestujúcich? motorový vozeň ich má priamo v riadenom vozidle (spec.osob) */
   get vezie() { return this.osob > 0 || !!(this.loko && this.loko.osob); }
   /** vozidlá s dverami pre cestujúcich: { G, dv } a pri motorovom vozni aj { dvere: polohy z, sirka, F }; this.telo = karoséria riadeného vozidla */
-  prevoz() { const o = this.loko && this.loko.osob, V = this.voz.filter((w) => !w.t.m.nakl); if (!o || !this.telo) return V; const p = this.telo.userData.par, D = (f) => ({ ...o, dvere: o.dvere.map((z) => z * f) }); /* jednotka z dvoch polovíc má dvere v oboch */ return p ? [{ G: this.telo, ...D(p.f) }, ...(p.stred ? [{ G: p.stred.body, ...o, dvere: p.stred.dvere }] : []), { G: p.body, ...D(-p.f) }, ...V] : [{ G: this.telo, ...o }, ...V]; }
+  prevoz() { const o = this.loko && this.loko.osob, V = this.voz.filter((w) => !w.t.m.nakl); if (!o || !this.telo) return V; const p = this.telo.userData.par, D = (f) => ({ ...o, dvere: o.dvere.map((z) => z * f) }); /* jednotka z dvoch polovíc má dvere v oboch */ const [d1, d2] = p && p.dv ? (p.f > 0 ? [p.dv[0], p.dv[1]] : [p.dv[1], p.dv[0]]) : []; /* koncové vozne s rôznou polohou dverí */ return p ? [{ G: this.telo, ...D(p.f), ...(d1 && { dvere: d1 }) }, ...(p.stred ? [{ G: p.stred.body, ...o, dvere: p.stred.dvere }] : []), { G: p.body, ...D(-p.f), ...(d2 && { dvere: d2 }) }, ...V] : [{ G: this.telo, ...o }, ...V]; }
 
   // --- pohyb: P = hrany od konca vlaku po čelo, d = smer hrany vzhľadom na vlak
   place(mid, celo) {

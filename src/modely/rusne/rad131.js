@@ -6,7 +6,7 @@ import { podvozok } from './podvozok.js';
 import { K, SKLO_KAB, Z6, ZL, bokX, interier, kabina, obvod, okno, plocha, polsir, strop, zf } from './rad36x.js';
 
 const ZE = 0x2b8048, KA = 0x2b8049, SP = 0x2b8046, ZL1 = 0xe9ae22, ST = 0x85807a, ST2 = 0x9a958d, RP = 0xc99a2e, POD = 0x47474a, DK = 0x1b1d1f, RUB = 0x121314, F = 1.66;
-const spec = { mass: 169000, power: 4480000, force: 350000, vmax: 100, brake: 176000, len: 17.21, diely: 2, bogie: 4.1, wheel: 0.625, floor: F, electric: true };
+const spec = { mass: 169000, power: 4480000, force: 350000, vmax: 100, bv: 92, len: 17.21, diely: 2, bogie: 4.1, wheel: 0.625, floor: F, electric: true };
 const POS = 0.2, KON = 8.44, CISLA = ['131 095-2', '131 096-0'], OW = 0.44;
 /** okná strojovne [stred z, dole, hore]: vpravo pri chodbičke vysoké, vľavo pri strojoch nízke; delené okno má hore vetracie krídlo */
 const OV = [2.47, 3.16], ON = [2.47, 2.88], OK = [2.97, 3.16], OKNA = { 1: [[-4.35, ...OV], [-1.45, ...OV], [1.4, ...ON], [1.4, ...OK], [4.3, ...OV], [7.15, ...OV]], '-1': [[-4.35, ...OV], [-1.45, ...ON], [1.4, ...ON], [4.3, ...ON], [4.3, ...OK], [7.15, ...OV]] };

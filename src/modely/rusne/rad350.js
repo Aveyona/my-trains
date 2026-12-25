@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Builder } from '../../build.js';
 
 const R = 0xbe1319, CR = 0xe2e2dd, KA = 0x7d878d, RAM = 0x596064, DK = 0x1f2224, GY = 0x8b9296, BG = 0x3b3f42, RP = 0x742a22, PLUH = 0x4b5154;
-const spec = { mass: 89600, power: 4000000, force: 210000, vmax: 160, brake: 95000, len: 16.74, bogie: 4.15, wheel: 0.625, floor: 1.66, electric: true };
+const spec = { mass: 89600, power: 4000000, force: 210000, vmax: 160, bv: 84, len: 16.74, bogie: 4.15, wheel: 0.625, floor: 1.66, electric: true };
 
 /** sklo kabíny: priehľadné, slabo do zelena, s odleskom oblohy */
 const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false });

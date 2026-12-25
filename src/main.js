@@ -1,4 +1,5 @@
 // My Trains: simulátor rušňovodiča. Trať z OpenStreetMap, zatiaľ na holej lúke.
+import { ROT } from './brzda.js';
 import { KAT_RUSNE, katRusna, moznosti, prepinac, skupiny, jeMuv, jeVozen } from './kategorie.js';
 import { polozDiel, polozModul, posunDielu, prejdi } from './dvojica.js';
 import * as THREE from 'three';
@@ -149,7 +150,7 @@ function start(data) {
     S.tract += Math.max(-1.6 * dt, Math.min(0.45 * dt, want - S.tract));
     const tb = turbo(), cut = Math.max(0, Math.min(1, ((tb ? 666 : SPEC.vmax) + 1 - kmh) / 3)), odpor = vlak.mass * 9.81 * (0.0022 + 0.00000032 * kmh * kmh), F = S.F = S.tract * cut * (tb ? vlak.mass * 2.2 + odpor : Math.min(SPEC.force, SPEC.power / Math.max(2, Math.abs(S.v))));
     const target = S.emerg ? 5 : S.brake * 0.4; S.cyl += Math.max(-1.5 * dt, Math.min((S.emerg ? 6 : 2) * dt, target - S.cyl));
-    const res = odpor + S.cyl / 4 * vlak.brake * (tb ? 3 : 1), m = vlak.mass * 1.08;
+    const res = odpor + S.cyl / 4 * vlak.brake * (tb ? 3 : 1), m = vlak.mass * ROT;
     const nv0 = vlak.voz.length, grade = Math.sin(((S.pitch || 0) * 2 + (vlak.sklon || 0) * S.flip) / (nv0 + 2)), drive = F * S.rev - vlak.mass * 9.81 * grade; let a; S.grade = grade;
     if (Math.abs(S.v) < 0.02 && Math.abs(drive) <= res) { S.v = 0; a = 0; } else {
       const dir = Math.abs(S.v) < 0.02 ? Math.sign(drive) : Math.sign(S.v); a = (drive - dir * res) / m; const nv = S.v + a * dt; S.v = Math.abs(S.v) >= 0.02 && Math.sign(nv) !== Math.sign(S.v) && Math.abs(drive) <= res ? 0 : nv;
