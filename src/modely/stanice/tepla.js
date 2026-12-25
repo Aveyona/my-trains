@@ -76,10 +76,16 @@ function postav(nazov, textMat) {
   for (const z of [15.5, 19, 22.5, 26]) { okno('W', 44.6, z, F + 1.7, 1, 1.2); okno('W', 44.6, z, F + 4.1, 1, 1); okno('E', 59.1, z, F + 4.1, 1, 1); } for (const x of [47.5, 51.8, 56]) { okno('S', 27.7, x, F + 1.7, 1.1, 1.2); okno('S', 27.7, x, F + 4.1, 1.1, 1); } for (const x of [62, 65.5, 69]) okno('S', 12.4, x, F + 1.8, 1.2, 1.1);
 
   // --- priehradové a pruhované stožiare, lampy
-  priehrada(b, 40.4, -3.4, F, 9.6); b.box(40.4, F + 0.3, -3.4, 1.7, 0.7, 1.7, BET); priehrada(b, -24, -3.2, 0, 11);
+  priehrada(b, 40.4, -3.4, F, 9.6); priehrada(b, -24, -3.2, -0.3, 11.3);
   { const x = 31.3, z = -4.3; b.rod([x, -0.4, z], [x, 9, z], 0.13, 0x3a322d, 10); for (let i = 0; i < 8; i++) b.rod([x, F + 0.9 + i * 0.17, z], [x, F + 1.07 + i * 0.17, z], 0.137, i % 2 ? 0x1b1c1d : 0xf0c31a, 10); }
-  for (const [x, z] of [[43.6, -4.1], [-10.5, -4.1], [-16, 9]]) { b.rod([x, 0, z], [x, F + 7.6, z], 0.065, 0x767c7e, 8).rod([x, F + 7.6, z], [x, F + 7.95, z - 0.5], 0.04, 0x767c7e, 6).rod([x, F + 7.95, z - 0.5], [x, F + 7.9, z - 1.1], 0.04, 0x767c7e, 6).box(x, F + 7.8, z - 1.2, 0.34, 0.18, 0.5, 0xc9ccca); svetla.push([x, F + 7.68, z - 1.2, 0.26, 0.4]); }
-  return { G, b, o, t, svetla };
+  priehrada(b, -12, -29, -0.55, 10);
+  // vysoké lampy s ohnutým koncom a zvonovým tienidlom, spodok natretý na bielo; k = kam svietia
+  const lampy = []; for (const [x, z, y, k] of [[43.6, -4.1, 0.3, -1], [-10.5, -4.1, 0.3, -1], [-16, 9, 0, -1], [-38, -28.6, -0.7, 1], [6, -28.6, -0.7, 1], [52, -28.6, -0.6, 1]]) {
+    const H = y + 8.2, C = 0x6d7274, P = (a) => [x, H + Math.sin(a) * 0.5, z + k * (0.5 - Math.cos(a) * 0.5)]; b.box(x, y - 0.55, z, 0.5, 1.2, 0.5, BET).rod([x, y, z], [x, y + 2.1, z], 0.085, 0xdedfda, 10).rod([x, y + 2.1, z], [x, H, z], 0.06, C, 8);
+    for (let i = 0; i < 7; i++) b.rod(P(PI * i / 7), P(PI * (i + 1) / 7), 0.04, C, 6); const X = z + k; b.rod([x, H, X], [x, H - 0.22, X], 0.07, 0x4a4d4c, 8); for (const [h, r] of [[0.3, 0.11], [0.4, 0.16], [0.5, 0.21]]) b.rod([x, H - h + 0.1, X], [x, H - h, X], r, 0x4a4d4c, 12); svetla.push([x, H - 0.53, X, 0.28, 0.28]); lampy.push([x, H - 0.55, X]); }
+  // betónové zábrany s výstražným pruhom medzi parkoviskom a koľajou
+  for (let x = -16.5; x > -40; x -= 3.7) { if (Math.abs(x + 24) < 2) continue; for (const e of [-0.52, 0.52]) { b.box(x + e, -0.55, -4.15, 1, 0.9, 0.36, 0xa7a294); for (let i = 0; i < 5; i++) b.box(x + e - 0.4 + i * 0.2, -0.17, -4.15, 0.2, 0.15, 0.38, (i + (e > 0)) % 2 ? 0xe2c42e : 0x3b3a36); } }
+  return { G, b, o, t, svetla, lampy };
 }
 /** svetelná tabuľa nad balkónom */
 function tabulka(g, w, h) { g.fillStyle = '#f3f5f7'; g.fillRect(0, 0, w, h); g.fillStyle = '#24509b'; g.font = `bold ${h * 0.36}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ŽSR', w / 2, h * 0.54); }
@@ -89,6 +95,7 @@ export const tepla = {
   /** pri koľaji aj s presahom strechy, aby v nej nestál stĺp trakcie */ casti: [[-1.8, 6.2, -3.85, 11.1], [6.2, 24.55, -3.85, 6.35], [24.55, 28.6, -3.85, 6.35], [28.6, 34.7, -2.5, 3.3], [44.7, 72.3, -1.3, 12.4], [44.6, 59.1, 12.4, 27.7]],
   obrys: [[-1.8, -3.4], [28.6, -3.4], [28.6, -2.5], [34.7, -2.5], [34.7, 3.3], [28.6, 3.3], [28.6, 6.35], [6.2, 6.35], [6.2, 11.1], [-1.8, 11.1]],
   plocha: [-14, 74, -4.9, 14], plochy: [[43, 61, 14, 29, 0.28], [-14, 24, 14, 20, 0.28]],
+  /** ostrovné nástupištia: farby podľa fotografie, bez lámp a lavičiek */ perony: { dlazba: 0x8a7565, hrana: 0xa29b8c, bok: 0x857f72 },
   /** nástupište pri budove a jeho výška */ dlazba: [-14, 46, -4.99, 0, 0.3],
   postav,
 };

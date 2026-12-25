@@ -28,8 +28,9 @@ let ASM = null; const asfaltMat = () => { if (!ASM) { ASM = new THREE.MeshStanda
 
 /** priehradový stožiar vysokého napätia */
 export function priehrada(b, x, z, y0, H, s0 = 0.55, s1 = 0.28, vys = false) { // vys = vysielač bez pruhov a ramien
-  const N = Math.round(H / (vys ? 1.6 : 1.1)), c = vys ? 0xb9bfc3 : 0x4b3f38, P = (i, a, q) => { const s = s0 + (s1 - s0) * i / N; return [x + a * s, y0 + H * i / N, z + q * s]; };
+  const N = Math.round(H / (vys ? 1.6 : 1.1)), c = vys ? 0xb9bfc3 : 0x64564a, P = (i, a, q) => { const s = s0 + (s1 - s0) * i / N; return [x + a * s, y0 + H * i / N, z + q * s]; };
   for (const [a, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { b.rod(P(0, a, q), P(N, a, q), 0.045, c, 4); for (let i = 0; i < 6 && !vys; i++) b.rod(P(i * 0.35, a * 1.02, q * 1.02), P((i + 1) * 0.35, a * 1.02, q * 1.02), 0.055, i % 2 ? 0xe8bd1c : 0x1b1c1d, 4); }
+  { const w = s0 * 2 + 0.6; b.box(x, y0 - 0.65, z, w, 1.6, w, 0xa39d90).box(x, y0 + 0.17, z, w + 0.08, 0.06, w + 0.08, 0xb4aea1); } // betónový základ siaha hlboko pod terén
   for (let i = 0; i < N; i++) for (const [a, q, e, f] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) i % 2 ? b.rod(P(i, a, q), P(i + 1, e, f), 0.02, c, 3) : b.rod(P(i, e, f), P(i + 1, a, q), 0.02, c, 3);
   if (vys) { for (const h of [0.4, -2.6]) for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, X = x + Math.cos(a) * 0.75, Z = z + Math.sin(a) * 0.75; b.box(X, y0 + H + h, Z, 0.16, 2.1, 0.32, 0xe4e6e6, -a); } for (const h of [-0.7, -3.7]) b.box(x, y0 + H + h, z, 1.7, 0.06, 1.7, 0x9aa1a5); b.rod([x, y0 + H, z], [x, y0 + H + 3, z], 0.03, 0x9aa1a5, 4); return; }
   for (const h of [0, -1.6]) { b.box(x, y0 + H + h, z, 3.4, 0.14, 0.14, c); for (const e of [-1.5, 0, 1.5]) b.rod([x + e, y0 + H + h, z], [x + e, y0 + H + h + 0.42, z], 0.06, 0x6b2f22, 6); }
