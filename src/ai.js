@@ -78,7 +78,7 @@ export class AiVlaky {
     if (t - this.tV > 400) { // výber najbližších
       this.tV = t; const K = []; if (this.zap && !this.volno) for (const T of graf.dnes(now)) { if (zab && zab.has(T.id)) continue; const p = graf.poloha(T, now - (this.off.get(T.id) || 0)); if (!p) continue; const d = Math.hypot(net.X(p.x * 1e7) - center.x, net.Z(p.y * 1e7) - center.z); if (d < DOHLAD + (this.V.has(T.id) ? 400 : 0)) K.push({ T, d }); } K.sort((a, b) => a.d - b.d); this.K = K.slice(0, this.max); const id = new Set(this.K.map((q) => q.T.id)); for (const [k, g] of this.V) if (!id.has(k) || g.gen !== net.gen || (g.vrak && !g.T.hav)) this.von(k, g); for (const [k, q] of this.skryte) if (t > q) this.skryte.delete(k);
     }
-    const ja = this.teleso(this.h.vlak, 'ja', { v: S.v, sm: S.v * S.flip < -0.1 ? -1 : 1 }), O = this.volno ? [] : (cudzi || []).slice(), HR = O.length; if (ja && S.front) O.push(ja); for (const g of this.vraky.values()) if (g.t) O.push(g.t); for (const [id, g] of this.V) if (g.ok && g.t) O.push(g.t); void HR;
+    const ja = this.teleso(this.h.vlak, 'ja', { v: S.v, sm: S.v * S.flip < -0.1 ? -1 : 1 }), O = this.volno ? [] : (cudzi || []).slice(), HR = O.length; if (ja && S.front) O.push(ja); if (this.h.odstavene && this.h.odstavene()) { const o = this.teleso(this.h.odstavene(), 'odst', { v: 0, sm: 1, cislo: 'odstavené vozne' }); if (o) O.push(o); } for (const g of this.vraky.values()) if (g.t) O.push(g.t); for (const [id, g] of this.V) if (g.ok && g.t) O.push(g.t); void HR;
     const cesta = this.h.I.path || [], moja = new Map(); for (const q of cesta) { if (q.d0 > 4500) break; moja.set(q.e, q.sign); }
     if (ja) ja.cesta = new Map(cesta.map((q) => [q.e, q.sign]));
     for (const { T } of this.K || []) {
@@ -113,7 +113,7 @@ export class AiVlaky {
   }
   /** čo má hráč pred sebou a či sa s niečím nezrazil */
   hrac(O, ja, cesta, t) {
-    const { S, I } = this.h; if (!ja || S.havaria || !S.run || S.sleduj) return; const C = cesta.map((q, i) => (i ? [q.e, q.sign] : [q.e, q.sign, q.from])), q = this.prekazka(C, O, 'ja', 3500), naraz = (o, gap, oproti, ktoNaraza) => {
+    const { S, I } = this.h; if (!ja || S.havaria || !S.run || S.sleduj) return; const C = cesta.map((q, i) => (i ? [q.e, q.sign] : [q.e, q.sign, q.from])), q = this.prekazka(C, O.filter((o) => o.id !== 'odst'), 'ja', 3500), naraz = (o, gap, oproti, ktoNaraza) => {
       const b = this.bliz.get(o.id); this.bliz.set(o.id, { g: gap, t }); if (gap > 0.4 || !b || (b.g > 60 && !b.bol)) { if (gap > 0.4) this.bliz.get(o.id).bol = 1; return; } if (!b.bol) { this.bliz.get(o.id).bol = b.bol; return; } const vr = oproti ? Math.abs(S.v) + Math.abs(o.v) : Math.abs(Math.abs(S.v) - Math.abs(o.v)); if (vr < 0.6) { if (ktoNaraza === 'ja') S.v = 0; return; } this.bliz.clear(); this.zrazka(o, { typ: oproti ? 'oproti' : 'zozadu', naraza: ktoNaraza, vr }); };
     if (q) { const gap = Math.max(0, q.gap - (I.over || 3.4)); this.pred = { d: gap, cislo: q.o.cislo || 'iný vlak', oproti: q.oproti, v: Math.abs(q.o.v || 0), vrak: q.o.vrak, id: q.o.id }; naraz(q.o, gap, q.oproti, 'ja'); if (S.havaria) return; }
     for (const g of this.V.values()) if (g.ok && g.pr && g.pr.o.id === 'ja' && g.t && !(q && q.o.id === g.t.id)) { naraz(g.t, g.pr.gap, g.pr.oproti, 'iny'); if (S.havaria) return; }

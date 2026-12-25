@@ -42,7 +42,12 @@ export class Vlak {
       const B = [podvozok(), podvozok()]; this.scene.add(G, ...B); const I = new THREE.Group(), dv = []; I.add(new THREE.Mesh(t.vn, LM), new THREE.Mesh(hum, HM), new THREE.Mesh(t.sv, SV)); // to isté pre pohľad zvnútra
       for (const e of [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * 11.935, 0.8, 1], [(a + c) / 2, +(c - a).toFixed(2), e * 10.6, -Math.min(c - a - 0.05, 0.86), 0]]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
       const v = { t, z, G, B, I, dv, hum, seats, n: L.n, D: D + ROZ.len / 2, vnut: [vn, lu, sv], sklo }; D += ROZ.len; return v; });
-    this.len = D + loko.len / 2; this.L = 2 * loko.bogie + posunDielu(loko); if (this.voz.length) this.L = loko.bogie + this.voz[this.voz.length - 1].D + this.voz[this.voz.length - 1].z.bogie; this.mass = this.voz.reduce((a, v) => a + v.z.mass, loko.mass); this.brake = this.voz.reduce((a, v) => a + v.z.brake, loko.brake); this.spocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
+    this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
+  }
+  /** rozloženie vozňov za rušňom, dĺžka, hmotnosť a brzdy podľa this.loko a this.voz */
+  prepocitaj() {
+    const loko = this.loko, V = this.voz, z = V[V.length - 1]; let D = loko.len / 2 + posunDielu(loko); for (const v of V) { v.D = D + v.z.len / 2; D += v.z.len; }
+    this.len = D + loko.len / 2; this.L = z ? loko.bogie + z.D + z.z.bogie : 2 * loko.bogie + posunDielu(loko); this.mass = V.reduce((a, v) => a + v.z.mass, loko.mass); this.brake = V.reduce((a, v) => a + v.z.brake, loko.brake); this.spocitaj(); if (this.con.car > this.osob || this.con.car < 1) Object.assign(this.con, { car: 1, z: -6 });
   }
   /** koľko vozňov za rušňom sa dá prejsť pešo */
   spocitaj() { let n = 0; while (this.voz[n] && !this.voz[n].t.m.nakl) n++; this.osob = n; }
