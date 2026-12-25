@@ -115,7 +115,7 @@ export class Land {
       if (y - e > lo) lo = y - e; if (y + e < hi) hi = y + e; if (d < bd) { bd = d; by = y; }
     }
     if (blds) for (const b of blds) { if (b.ob) continue; const d = Math.max(0, Math.hypot(x - b.c[0], z - b.c[1]) - b.r - 1.5), y = b.y + GROUND_Y; if (d < 12) { lo = Math.max(lo, y - d / 1.6); hi = Math.min(hi, y + d / 1.6); } }
-    if (plo && bd > FLAT - 0.4) for (const b of plo) { const d = odBudovy(b, x, z); if (d < 0.6) return b.y; if (d < 12) { lo = Math.max(lo, b.y - d / 1.6); hi = Math.max(lo, Math.min(hi, b.y + d / 1.6)); } }
+    if (plo && bd > FLAT - 0.4) for (const b of plo) { const d = odBudovy(b, x, z); if (b.jama) { if (d < 0.6) return Math.min(h, b.y); continue; } if (d < 0.6) return b.y; if (d < 12) { lo = Math.max(lo, b.y - d / 1.6); hi = Math.max(lo, Math.min(hi, b.y + d / 1.6)); } }
     if (lo > hi) return bd < FLAT + 1.5 ? by : (lo + hi) / 2;
     return h < lo ? lo : h > hi ? hi : h;
   }

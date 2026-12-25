@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.37.0', '25. 12. 2026', 'Vodná elektráreň Bešeňová podľa leteckej fotografie: betónový blok s tromi poľami a stekajúcou vodou, plošina na stĺpoch, oblé kryty strojov, červený žeriav, modré zábradlia, oporné múry, schody na hrádzi, rozvodňa, kamenný breh a stromy.' ),
 		array( '0.36.0', '25. 12. 2026', 'Map editor má v pravom paneli kartu Stavby: presné modely mimo staníc, k stavbe sa dá preletieť, vybrať ju, skryť aj nájsť vo vyhľadávaní. Prvá je Vodná elektráreň Bešeňová so strojovňou, vtokom, žeriavom, opornými múrmi a rozvodňou. Po cestách pre peších a cyklistov už nejazdia autá, chodia po nich chodci, napríklad po hrádzi v Bešeňovej.' ),
 		array( '0.35.1', '25. 12. 2026', 'Sprievodca dáva odchod: keď všetci nastúpia, zamáva zeleným terčíkom, zapíska na píšťalke, nastúpi do vlaku a až potom sa zatvoria dvere. V staniciach potom zdvihne terčík ešte výpravca.' ),
 		array( '0.35.0', '25. 12. 2026', 'Liptovské Vlachy z diaľnice: kryté schodiská od cesty na obe nástupištia, vysielač, prístavba technickej budovy s graffiti, zvodidlá, betónové stredové zvodidlo a plot pri diaľnici. Zvodidlá, ploty a trávniky sa dajú pridať do okolia ktorejkoľvek stanice.' ),
