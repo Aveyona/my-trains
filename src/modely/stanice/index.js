@@ -13,6 +13,16 @@ import { lehota } from './lehota.js';
 import { vychodna } from './vychodna.js';
 import { strba } from './strba.js';
 import { svit } from './svit.js';
+import { poprad } from './poprad.js';
+import { vydrnik } from './vydrnik.js';
+import { snv } from './snv.js';
+import { markusovce } from './markusovce.js';
+import { spvlachy } from './spvlachy.js';
+import { krompachy } from './krompachy.js';
+import { margecany } from './margecany.js';
+import { margecanyz } from './margecanyz.js';
+import { kysak } from './kysak.js';
 
 export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
-  'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit };
+  'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
+  'Poprad-Tatry': poprad, 'Vydrník': vydrnik, 'Spišská Nová Ves': snv, 'Markušovce': markusovce, 'Spišské Vlachy': spvlachy, 'Krompachy': krompachy, 'Margecany': margecany, 'Margecany zastávka': margecanyz, 'Kysak': kysak };

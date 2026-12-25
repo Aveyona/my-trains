@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.68.0', '25. 12. 2026', 'Deväť nových staníc s vlastným modelom: Poprad-Tatry, Vydrník, Spišská Nová Ves, Markušovce, Spišské Vlachy, Krompachy, Margecany, Margecany zastávka a Kysak. Stĺpy trolejových brán sa nástupišťu vyhnú aj tam, kde je miesto len na jednej strane.' ),
 		array( '0.67.0', '25. 12. 2026', 'Rušne 751 a 752 „Bardotka“: kapota, zelená kabína s volantom, strojovňa so šesťvalcom, 751 s parným generátorom' ),
 		array( '0.66.1', '25. 12. 2026', 'Spúšťanie rušňa sa dá preskočiť aj v jazde online.' ),
 		array( '0.66.0', '25. 12. 2026', 'Karta rušňovodiča v hlavnom menu: peniaze, body, XP, hodiny vo vlaku, kilometre, trasy, rušne, havárie, cheaty a odznaky. Online jazda ide v menu ďalej aj so zvukom. V online režime sa dá vypnúť noc.' ),
