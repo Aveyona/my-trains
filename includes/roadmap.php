@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.64.1', '25. 12. 2026', 'Strojovne radov 240 a 183 podľa podkladov: skutočné rozloženie strojov, 240 má uličky po oboch bokoch' ),
 		array( '0.64.0', '25. 12. 2026', 'Chat vo vlaku: kláves B alebo Nahlásiť poruchu v ponuke. Píše sa do miestností Nahlásenie poruchy a Vlaky v chate Hedlajner, k poruche sa pridá vlak, rušeň, miesto a verzia hry.' ),
 		array( '0.63.0', '25. 12. 2026', 'Rušne a vozne podľa kategórie a abecedy s prepínačom kategórií; nová strojovňa radu 131 podľa podkladov' ),
 		array( '0.62.0', '25. 12. 2026', 'Q a E prehadzujú výhybky v každej jazde, brzdí sa S, W odbrzďuje a medzerník je rýchlobrzda. Vlastný vlak online jazdí v spoločnej premávke s hráčmi a vlakmi. Jazda po nesprávnej koľaji sa ukáže na mape riadenia a protiidúce vlaky ju obídu.' ),
