@@ -34,7 +34,7 @@ function mytn_admin_page() {
 		<div class="card" style="max-width:900px">
 			<h2>Sieť</h2>
 			<p>Koľaje a stanice sú v priečinku <code>assets/siet</code> (štvorce 8 km, hra načíta len okolie vlaku). Nové sa stiahnu príkazom <code>sh tools/stiahni-osm.sh priečinok</code> a prerobia príkazom <code>python3 -I tools/trat.py priečinok assets/siet</code>.</p>
-			<p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, licencia ODbL. Uvedenie zdroja v hre musí ostať.</p>
+			<p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, licencia ODbL. Polia: © ESA WorldCover 2021, upravené údaje Copernicus Sentinel, licencia CC BY 4.0. Uvedenie zdroja v hre musí ostať.</p>
 		</div>
 		<p><a class="button button-primary" href="<?php echo esc_url( mytn_editor_url() ); ?>" target="_blank" rel="noopener">Map editor</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-modely' ) ); ?>">Modely a súpravy</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-stanice' ) ); ?>">Okolie staníc</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-plan' ) ); ?>">Plán vývoja a denník zmien</a></p>
 	</div>

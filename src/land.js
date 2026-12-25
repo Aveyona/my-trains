@@ -8,6 +8,7 @@ import { POC, SNEH } from './rocne.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
 import { Mosty } from './mosty.js';
+import { obrys, dlazdice, dotravni, ZP, ZD } from './polia.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
@@ -98,7 +99,7 @@ export class Land {
   }
 
   /** nový začiatok (iná stanica) */
-  origin(raw) { this.reset(); this.mosty.reset(); this.t = new Tiles(raw); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
+  origin(raw) { this.reset(); this.mosty.reset(); this.t = new Tiles(raw, this.net.base.replace(/siet\/$/, 'polia/')); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
   add(res) { // koľaje po kúskoch do 25 m s výškou, pre násypy a zárezy
     for (const P of res) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1], a[5], b[5], a[6] && a[6] === b[6] ? a[6] : 0], k = Math.floor((a[0] + b[0]) / 2 / 50) + ',' + Math.floor((a[1] + b[1]) / 2 / 50); if (!this.seg.has(k)) this.seg.set(k, []); this.seg.get(k).push(s); if (i % 12 === 1) this.coarse.push([a[0], a[1], a[5]]); }
   }
@@ -138,8 +139,8 @@ export class Land {
   }
 
   build(cx, cz, lod) {
-    const need = this.need(cx, cz); if (need.some(([a, b]) => !a.ok || !b.ok)) return null;
-    const ox = cx * C, oz = cz * C, tiles = need.filter(([a]) => a.ok === 1).map(([a]) => a.data).concat(this.extra ? [this.extra] : []), segs = this.segs(ox - REACH, oz - REACH, ox + C + REACH, oz + C + REACH), key = cx + ',' + cz, old = this.ch.get(key);
+    const need = this.need(cx, cz), ox = cx * C, oz = cz * C, pol = dlazdice(this.t, ZP, ox - 40, oz - 40, ox + C + 40, oz + C + 40); if (need.some(([a, b]) => !a.ok || !b.ok) || pol.some((t) => !t.ok)) return null;
+    const rola = obrys(this.t, ox, oz, ox + C, oz + C), tiles = need.filter(([a]) => a.ok === 1).map(([a]) => a.data).concat(this.extra ? [this.extra] : []), segs = this.segs(ox - REACH, oz - REACH, ox + C + REACH, oz + C + REACH), key = cx + ',' + cz, old = this.ch.get(key);
     const blds = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15);
     const mos = this.bezCiest ? [] : this.mosty.okolo(need.map(([a]) => a), ox, oz, ox + C, oz + C);
     const G = new THREE.Group(); G.position.set(ox, 0, oz);
@@ -158,10 +159,10 @@ export class Land {
     // povrch
     const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), ga = a.getContext('2d'), gb = b.getContext('2d', { willReadFrequently: true });
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
-    paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tiles.map((t) => ({ ...t, transportation: [] })) : tiles, tr, lod === 0);
+    paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tiles.map((t) => ({ ...t, transportation: [] })) : tiles, tr, lod === 0, rola);
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
     const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; G.add(mesh);
-    const ch = { G, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], po: tiles.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
+    const ch = { G, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], rola, po: rola === false ? [] : tiles.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
     if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { this.objects(ch, tiles, segs, blds, mos); }
     this.ch.set(key, ch); this.scene.add(G); return ch;
   }
@@ -197,7 +198,7 @@ export class Land {
     if (r() < 0.45) { const gx = ox + r() * C, gz = oz + r() * C, k = 1 + Math.floor(r() * r() * 8), kr = this.kraj(gx, gz, this.y(Math.min(ox + C - 0.1, gx), Math.min(oz + C - 0.1, gz))), druh = kr.m[r() * kr.m.length | 0]; for (let i = 0; i < k * 2; i++) { const a = r() * 6.28, d = r() * (4 + k * 2.4); put(gx + Math.cos(a) * d, gz + Math.sin(a) * d, i < k ? (r() < 0.6 ? druh : kr.m[r() * kr.m.length | 0]) : kr.p === 1 ? 13 : 4, 0.6 + r() * 0.6, true); } }
     // medze medzi poľami: kríky a sem-tam strom; na strnisku balíky slamy
     const bal = [], KR = this.kraj(ox + 100, oz + 100, this.y(ox + 100, oz + 100)), ALEJ = KR.m[hash2(cx >> 2, cz >> 2) % KR.m.length]; for (const p of ch.po) for (const q of pasy(p.f, ox, oz, C)) {
-      const W2 = (u, v) => [u * q.ca - v * q.sa, u * q.sa + v * q.ca]; for (let u = q.x + 5; u < q.x + q.L; u += 9) { const h = hash2(Math.round(u), Math.round(q.z)); if (h % 100 < (q.h % 4 ? 9 : 34)) { const [x, z] = W2(u, q.z + 0.6); if (inC(x, z) && this.at(x, z)[1] > 60) put(x, z, h % 11 ? 4 : KR.m[h % KR.m.length], h % 11 ? 0.5 + (h % 70) / 100 : 0.6 + (h % 50) / 100); } }
+      const W2 = (u, v) => [u * q.ca - v * q.sa, u * q.sa + v * q.ca]; for (let u = q.x + 5; u < q.x + q.L; u += 9) { const h = hash2(Math.round(u), Math.round(q.z)); if (h % 100 < (q.h % 4 ? 9 : 34)) { const [x, z] = W2(u, q.z + 0.6); if (inC(x, z) && (!ch.rola || ch.rola.je(x, z)) && this.at(x, z)[1] > 60) put(x, z, h % 11 ? 4 : KR.m[h % KR.m.length], h % 11 ? 0.5 + (h % 70) / 100 : 0.6 + (h % 50) / 100); } }
       if (q.id >= 0 && CROPS[q.id][4] === 'balik') for (let u = q.x + 20; u < q.x + q.L - 15; u += 34) for (let v = q.z + 14; v < q.z + q.W - 10; v += 26) { const h = hash2(Math.round(u) + 3, Math.round(v)); if (h % 10 > 5) continue; const [x, z] = W2(u + h % 12, v + (h >> 4) % 9); if (inC(x, z) && Math.abs(this.at(x, z)[1] - 64 - q.id * 8) < 3 && !nearT(x, z, 9)) bal.push([x, this.at(x, z)[0], z, h % 314 / 100]); }
     }
     const seen = new Set();
@@ -255,6 +256,7 @@ export class Land {
     const gx = Math.round(x / 1500) * 1500, gz = Math.round(z / 1500) * 1500; if (this.fC && this.fC[0] === gx && this.fC[1] === gz && !this.fRe) return;
     const T = this.t, D = [], Vv = []; let wait = false;
     for (const [zz, R, A, fn] of [[10, 36000, D, 'dem'], [12, 9000, D, 'dem'], [12, 9000, Vv, 'vec'], [9, 36000, Vv, 'vec']]) for (let a = Math.floor(T.tx(gx - R, zz)); a <= Math.floor(T.tx(gx + R, zz)); a++) for (let b = Math.floor(T.ty(gz - R, zz)); b <= Math.floor(T.ty(gz + R, zz)); b++) { const t = T[fn](zz, a, b); A.push(t); if (!t.ok) wait = true; }
+    for (const [zz, R] of [[ZP, 9000], [ZD, 36000]]) for (const t of dlazdice(T, zz, gx - R, gz - R, gx + R, gz + R)) if (!t.ok) wait = true;
     if (wait) return; this.fC = [gx, gz]; this.fRe = false; this.fJob = this.farBuild(gx, gz, Vv);
   }
   * farBuild(gx, gz, vec) {
@@ -262,8 +264,9 @@ export class Land {
     for (const [zz, R, S] of [[9, 36000, 1024], [12, 9000, 2048]]) { // povrch pre diaľku: rovnaká mapa, menšia mierka
       const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), k = S / (2 * R), nul = { fill() {}, save() {}, restore() {}, clip() {}, transform() {}, fillRect() {} }; g.fillStyle = '#5a7030'; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, (R - gx) * k, (R - gz) * k);
       const F = (l) => vec.filter((t) => t.ok === 1 && t.z === zz).flatMap((t) => t.data[l] || []), f1 = (f, col) => { g.fillStyle = col; g.fill(pathOf(f), 'evenodd'); }; let q = 0;
-      for (const f of F('landuse')) if (f.t === 3) { if (f.c === 'residential') f1(f, '#76784f'); else if (f.c === 'industrial' || f.c === 'quarry' || f.c === 'commercial') f1(f, '#98948a'); } yield;
       for (const f of F('landcover')) if (f.t === 3 && f.c === 'farmland') { if (zz === 12) fields(g, nul, f, Math.max(gx - R, f.x0), Math.max(gz - R, f.z0), Math.min(2 * R, Math.max(f.x1 - f.x0, f.z1 - f.z0)), false); else f1(f, ['#8a8a42', '#96904c', '#6f7f36'][Math.abs(Math.round(f.x0)) % 3]); if (++q % 40 === 0) yield; } yield;
+      for (const t of dlazdice(T, zz === 12 ? ZP : ZD, gx - R, gz - R, gx + R, gz + R)) if (t.ok === 1) { dotravni(g, T, t, '#5a7030'); yield; }
+      for (const f of F('landuse')) if (f.t === 3) { if (f.c === 'residential') f1(f, '#76784f'); else if (f.c === 'industrial' || f.c === 'quarry' || f.c === 'commercial') f1(f, '#98948a'); } yield;
       for (const f of F('landcover')) if (f.t === 3) { if (f.c === 'wood') f1(f, '#2a3a1c'); else if (f.c === 'rock') f1(f, '#8b877c'); } yield;
       if (zz === 12) { g.lineCap = 'round'; for (const f of F('transportation')) if (f.t === 2 && ROADS[f.c] >= 5 && f.b !== 'tunnel') { g.strokeStyle = '#77756e'; g.lineWidth = Math.max(9, ROADS[f.c]); g.stroke(pathOf(f)); } for (const f of F('waterway')) if (f.t === 2 && f.c === 'river') { g.strokeStyle = '#0000ff'; g.lineWidth = 12; g.stroke(pathOf(f)); } }
       for (const f of F('water')) if (f.t === 3) f1(f, '#0000ff'); yield; img[zz] = { c, d: g.getImageData(0, 0, S, S).data, R, S }; yield;

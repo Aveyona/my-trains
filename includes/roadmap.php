@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.40.0', '25. 12. 2026', 'Polia sú len tam, kde naozaj sú: hra ich overuje podľa satelitnej mapy porastu (ESA WorldCover, celé Slovensko). Brehy, lúky a okolie Bešeňovej sú trávnaté, zblízka aj v diaľke.' ),
 		array( '0.39.0', '25. 12. 2026', 'Nové rušne 363 a 362 „Eso“: vlastný model v nátere ZSSK, zelená kabína s čiernym pultom a rýchlomerom MIREL, strojovňa s okrúhlymi oknami, 12 krokov spúšťania. V depe si ich prezrieš zvonku aj zvnútra a každý má vlastnú farbu. Ostatní hráči vidia typ tvojho rušňa, vlaky bez hráča jazdia s rôznymi rušňami.' ),
 		array( '0.38.0', '25. 12. 2026', 'Termálne kúpalisko Bešeňová: 16 bazénov s plavcami, hotely, bazénová hala, biely stan, veža so šiestimi toboganmi, divoká rieka s pirátskou loďou, farebné šmýkačky, bary, ležadlá, slnečníky a parkoviská. V map editore je na karte Stavby. Zaparkované autá sa kreslia pri všetkých miestach naraz.' ),
 		array( '0.37.0', '25. 12. 2026', 'Vodná elektráreň Bešeňová podľa leteckej fotografie: betónový blok s tromi poľami a stekajúcou vodou, plošina na stĺpoch, oblé kryty strojov, červený žeriav, modré zábradlia, oporné múry, schody na hrádzi, rozvodňa, kamenný breh a stromy.' ),

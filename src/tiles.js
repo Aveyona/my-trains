@@ -2,12 +2,14 @@
 // Nič sa neukladá na web; prehliadač stiahne len okolie vlaku a staré dlaždice zahodí.
 import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
+import { nacitaj } from './polia.js';
 
 const VEC = 'https://tiles.openfreemap.org/planet', DEM = 'https://tiles.mapterhorn.com';
 const KEEP = { landcover: 1, landuse: 1, water: 1, waterway: 1, transportation: 1, building: 1, poi: 1 };
 
 export class Tiles {
-  constructor(raw) {
+  constructor(raw, polia) {
+    this.p = new Map(); this.polia = polia;
     this.lat0 = raw.lat; this.lon0 = raw.lon; this.kx = raw.kx; this.ky = raw.ky; this.h0 = raw.h0; this.v = new Map(); this.d = new Map(); this.bytes = 0; this.fail = 0;
     this.tpl = fetch(VEC).then((r) => r.json()).then((j) => j.tiles[0]).catch(() => null);
   }
@@ -28,6 +30,9 @@ export class Tiles {
   }
   vec(z, x, y) { return this.get(this.v, 'loadVec', z, x, y); }
   dem(z, x, y) { return this.get(this.d, 'loadDem', z, x, y); }
+
+  pole(z, x, y) { return this.get(this.p, 'loadPole', z, x, y); }
+  loadPole(z, x, y) { return this.polia ? nacitaj(this.polia, z, x, y) : Promise.reject(new Error('404')); }
 
   async loadDem(z, x, y) {
     const r = await fetch(`${DEM}/${z}/${x}/${y}.webp`);

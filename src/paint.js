@@ -27,7 +27,7 @@ function klin(f) {
 function stred(f) { if (f.sc) return f.sc; const p = f.sc = new Path2D(); for (const r of f.r) { const q = usek(r, f.uz && f.uz[0] ? 7 : 0, f.uz && f.uz[1] ? 7 : 0); for (let j = 0; j < q.length; j += 2) j ? p.lineTo(q[j], q[j + 1]) : p.moveTo(q[0], q[1]); } return p; }
 const RC = { motorway: '#5a5b5e', trunk: '#5c5d60', primary: '#5e5f61', secondary: '#626263', tertiary: '#666665', minor: '#6d6c69', service: '#787570', track: '#84745a', path: '#93876e', chodnik: '#8d8b86' };
 
-export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine) {
+export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola) {
   const k = sz / C, set = (c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
   set(g); set(m); g.fillStyle = '#5d7a2f'; g.fillRect(0, 0, sz, sz); m.fillStyle = '#ff0000'; m.fillRect(0, 0, sz, sz);
   g.setTransform(k, 0, 0, k, -ox * k, -oz * k); m.setTransform(k, 0, 0, k, -ox * k, -oz * k);
@@ -38,7 +38,7 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine) {
   const cover = (want) => each('landcover', (f) => {
     if (f.t !== 3 || (f.c === 'wood' ? 2 : f.c === 'farmland' ? 0 : 1) !== want) return;
     if (f.c === 'wood') fill(f, '#3b4423', '#0000ff');
-    else if (f.c === 'farmland') fields(g, m, f, ox, oz, C, fine);
+    else if (f.c === 'farmland') { if (rola !== false) fields(g, m, f, ox, oz, C, fine, rola); }
     else if (f.c === 'rock' || f.c === 'sand') fill(f, '#94907f', '#000000');
     else if (f.c === 'wetland') fill(f, '#5b6b35', '#c80000');
     else fill(f, '#5d7a2f', '#ff0000');
@@ -71,9 +71,9 @@ export function pasy(f, ox, oz, C) {
 }
 
 /** roľa: odtiene pôdy, riadky, koľajnice po traktore, súvrate na koncoch a trávnaté medze */
-export function fields(g, m, f, ox, oz, C, fine) {
+export function fields(g, m, f, ox, oz, C, fine, rola) {
   const P = pasy(f, ox, oz, C), p = pathOf(f); if (!P.length) return; const { ca, sa } = P[0];
-  m.fillStyle = '#000000'; m.fill(p, 'evenodd'); g.save(); g.clip(p, 'evenodd'); m.save(); m.clip(p, 'evenodd'); g.transform(ca, sa, -sa, ca, 0, 0); m.transform(ca, sa, -sa, ca, 0, 0);
+  g.save(); g.clip(p, 'evenodd'); m.save(); m.clip(p, 'evenodd'); if (rola) { g.clip(rola.p, 'evenodd'); m.clip(rola.p, 'evenodd'); } m.fillStyle = '#000000'; m.fill(p, 'evenodd'); g.transform(ca, sa, -sa, ca, 0, 0); m.transform(ca, sa, -sa, ca, 0, 0);
   for (const { x, z, h, id, L, W, u0, u1, v0, v1 } of P) {
     if (id < 0) { g.fillStyle = '#5d7a2f'; g.fillRect(x, z, L + 0.3, W + 0.3); m.fillStyle = '#ff0000'; m.fillRect(x, z, L + 0.3, W + 0.3); continue; }
     const K = CROPS[id], e0 = Math.max(x, u0), e1 = Math.min(x + L, u1), f0 = Math.max(z, v0 - 2), f1 = Math.min(z + W, v1 + 2); g.fillStyle = K[0]; g.fillRect(x, z, L + 0.3, W + 0.3);
