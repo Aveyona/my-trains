@@ -1,4 +1,5 @@
 // Administrácia My Trains: zoznam uložených modelov s 3D náhľadom a zostavovanie súprav. Kreslí tie isté modely ako hra.
+import { KAT_RUSNE, KAT_VOZNE, katRusna, katVozna, skupiny } from './kategorie.js';
 import { celkom, posunDielu, rozloz } from './dvojica.js';
 import * as THREE from 'three';
 import { RUSNE } from './modely/rusne/index.js';
@@ -19,7 +20,7 @@ import { Ludia, sprievodca } from './modely/vagony/ludia.js';
 const root = document.getElementById('mytn-modely'), K = (k) => root.querySelector(`[data-k="${k}"]`), CFG = window.MYTN_ADMIN || {}, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 vsetky(CFG.modely);
-const ZOZ = [...RUSNE.map((r) => ({ id: 'R' + r.id, druh: 'Rušne', nazov: r.nazov, r })), ...Object.values(VAGONY).map((v) => ({ id: v.id, druh: v.nakl ? 'Nákladné vozne' : 'Osobné vozne', nazov: v.nazov, v }))];
+const ZOZ = [...skupiny(RUSNE, KAT_RUSNE, katRusna).flatMap(([, n, L]) => L.map((r) => ({ id: 'R' + r.id, druh: 'Rušne: ' + n.toLowerCase(), nazov: r.nazov, r }))), ...skupiny(Object.values(VAGONY), KAT_VOZNE, katVozna).flatMap(([, n, L]) => L.map((v) => ({ id: v.id, druh: (n === 'Údržba' ? 'Vozne údržby' : n + ' vozne'), nazov: v.nazov, v })))];
 
 // ---------------------------------------------------------------- ostatné modely, ktoré hra používa
 const LIN = new THREE.MeshLambertMaterial({ vertexColors: true }), siet = { stations: [{ name: 'Stanica' }], near: () => 9, at: () => ({ x: 0, z: 0, tx: 0, tz: 1 }) };
