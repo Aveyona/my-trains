@@ -15,7 +15,7 @@ export class Prvky {
     this.h = h; this.P = {}; for (const k in POL) this.P[k] = POL[k][2]; this.ray = new THREE.Raycaster(); this.v = new THREE.Vector3(); this.q = new THREE.Vector3(); this.id = null;
     const E = this.el = document.createElement('div'); E.className = 'mt-pop'; E.hidden = true; E.innerHTML = '<b></b><span></span><i></i>'; this.app = app;
   }
-  strana() { const { S } = this.h; return S.sit >= 0 ? S.sit : S.wz < 0 ? 0 : 1; }
+  strana() { const { S } = this.h; const c = this.h.cab(); return S.sit >= 0 ? S.sit : c.dvojity ? c.sek : S.wz < 0 ? 0 : 1; }
   /** prvok pod bodom obrazovky (−1 až 1), alebo null */
   najdi(x, y) {
     const { S, cab, cam } = this.h, C = cab(); if (!C.prvky || !S.run || S.view !== 0 || S.ws || this.h.vozen()) return null; const st = this.strana(), m = st ? -1 : 1, L = C.levers[st]; let b = null, bs = 1;

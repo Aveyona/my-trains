@@ -5,6 +5,7 @@ import { VAGONY } from './modely/vagony/index.js';
 import { Vlak, PODLAHA, paletaVozna, premalujVozen } from './vlak.js';
 import { hala, smie, HALA } from './hala.js';
 import { farbyRusna, nafarbi, hex } from './farby.js';
+import { celkom, prejdi, rozloz } from './dvojica.js';
 import { postupHtml } from './start.js';
 import { POLIA, model, pouzi, povodne } from './upravy-modelov.js';
 
@@ -27,7 +28,7 @@ export class Depo {
   }
   /** rušeň podľa výberu hry, svetlá bez reflektorov */
   rusen() {
-    this.gL.clear(); const m = this.h.model(), L = this.L = m.exterier(); L.bogies.forEach((b, k) => { b.position.set(0, 0, (k ? 1 : -1) * m.spec.bogie); this.gL.add(b); }); this.gL.add(L.body); if (L.zberac) L.zberac(0); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); L.body.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, this.h.farby());
+    this.gL.clear(); const m = this.h.model(), L = this.L = m.exterier(); rozloz(L, m.spec, L.par ? -2 : 0); this.gL.add(L.body, ...L.bogies); if (L.zberac) L.zberac(0); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); for (const o of [L.body, ...(L.par ? [L.par.body] : [])]) o.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, this.h.farby());
   }
   vozen() { const id = this.voz; this.vlak.set(id && VAGONY[id] ? [id] : [], { len: 0, bogie: 0, mass: 0, brake: 0 }); const w = this.vlak.voz[0]; if (w) w.B.forEach((b, k) => b.position.set(0, 0, (k ? 1 : -1) * w.z.bogie)); }
   otvor() {
@@ -38,19 +39,19 @@ export class Depo {
   // ---------------------------------------------------------------- kabína a vozeň
   /** L: vojsť do najbližšieho vozidla alebo vystúpiť */
   vstup(co) {
-    if (this.vnutri) return this.von(true); const w = this.vlak.voz[0], ide = w && !w.t.m.nakl, dV = Math.max(Math.abs(this.P.x - VX), Math.abs(this.P.z - VZ) - 12), dL = Math.max(Math.abs(this.P.x - LX), Math.abs(this.P.z - LZ) - 8.4), kam = co || (ide && dV < dL ? 'vozen' : 'rusen');
-    this.pred = { ...this.P }; if (kam === 'vozen') { if (!ide) return this.sprava('Do nákladného vozňa sa vojsť nedá.'); this.vlak.vstup(1); this.K = { x: 0, z: -11.1, yaw: Math.PI, pitch: -0.05 }; this.vnutri = 'vozen'; } else { const p = this.h.cab().standAt[0]; this.K = { x: p.x, z: p.z, yaw: 0, pitch: -0.12 }; this.vnutri = 'rusen'; this.panel(); }
+    if (this.vnutri) return this.von(true); const w = this.vlak.voz[0], ide = w && !w.t.m.nakl, dV = Math.max(Math.abs(this.P.x - VX), Math.abs(this.P.z - VZ) - 12), dL = Math.max(Math.abs(this.P.x - LX), Math.abs(this.P.z - LZ - (celkom(this.h.model().spec) - 17 > 5 ? 6.6 : 0)) - Math.max(8.4, celkom(this.h.model().spec) / 2)), kam = co || (ide && dV < dL ? 'vozen' : 'rusen');
+    this.pred = { ...this.P }; if (kam === 'vozen') { if (!ide) return this.sprava('Do nákladného vozňa sa vojsť nedá.'); this.vlak.vstup(1); this.K = { x: 0, z: -11.1, yaw: Math.PI, pitch: -0.05 }; this.vnutri = 'vozen'; } else { const p = this.h.cab().standAt[0]; if (this.h.cab().dvojity) this.h.cab().nastavSek(0); this.K = { x: p.x, z: p.z, yaw: 0, pitch: -0.12 }; this.vnutri = 'rusen'; this.panel(); }
     this.tip(); this.znacky();
   }
   von(spat) { if (this.vnutri === 'vozen') this.vlak.vstup(0); this.vnutri = null; if (spat && this.pred) Object.assign(this.P, this.pred); this.tip(); this.znacky(); }
   /** V: druhé stanovište */
-  druhe() { if (this.vnutri !== 'rusen') { this.vstup('rusen'); if (this.vnutri !== 'rusen') return; } const c = this.h.cab(), i = this.K.z < 0 ? 1 : 0, p = c.standAt[i]; this.K = { x: p.x, z: p.z, yaw: c.seats[i].yaw, pitch: -0.12 }; this.panel(); }
-  panel() { this.h.cab().panel({ time: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }), dir: 'VPRED', zap: true, st: 'Depo', kv: 0, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 3.8, power: 0, brake: 0, km: 0, lim: 5, sd: '', gr: 'Rovina', sed: this.K.z < 0 ? 0 : 1 }, 0); }
+  druhe() { if (this.vnutri !== 'rusen') { this.vstup('rusen'); if (this.vnutri !== 'rusen') return; } const c = this.h.cab(), i = c.dvojity ? 1 - c.sek : this.K.z < 0 ? 1 : 0, p = c.standAt[i]; if (c.dvojity) c.nastavSek(i); this.K = { x: p.x, z: p.z, yaw: c.seats[i].yaw, pitch: -0.12 }; this.panel(); }
+  panel() { this.h.cab().panel({ time: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }), dir: 'VPRED', zap: true, st: 'Depo', kv: 0, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 3.8, power: 0, brake: 0, km: 0, lim: 5, sd: '', gr: 'Rovina', sed: this.h.cab().dvojity ? this.h.cab().sek : this.K.z < 0 ? 0 : 1 }, 0); }
 
   // ---------------------------------------------------------------- každý snímok
   krok(dt) {
     dt = Math.min(dt, 0.1); const D = this.dr, o = (a, b) => (D.has(a) ? 1 : 0) - (D.has(b) ? 1 : 0), f = o('f', 'b'), r = o('r', 'l'), u = o('u', 'd'), V = this.vnutri, k = V ? this.K : this.P, sh = D.has('shift') ? 2.6 : 1, s = Math.sin(k.yaw), c = Math.cos(k.yaw);
-    if (V) { const l = Math.hypot(f, r); if (l) { const v = 1.5 * Math.min(sh, 1.8) * dt / l, dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v, can = V === 'rusen' ? this.h.cab().can : (x, z) => Math.abs(z) < 11.45 && this.vlak.can(x, z); if (can(k.x + dx, k.z + dz)) { k.x += dx; k.z += dz; } else if (can(k.x + dx, k.z)) k.x += dx; else if (can(k.x, k.z + dz)) k.z += dz; } } else {
+    if (V) { const l = Math.hypot(f, r); if (l) { const v = 1.5 * Math.min(sh, 1.8) * dt / l, dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v, can = V === 'rusen' ? this.h.cab().can : (x, z) => Math.abs(z) < 11.45 && this.vlak.can(x, z); if (can(k.x + dx, k.z + dz)) { k.x += dx; k.z += dz; } else if (can(k.x + dx, k.z)) k.x += dx; else if (can(k.x, k.z + dz)) k.z += dz; if (V === 'rusen') { const n = prejdi(this.h.cab(), k.z); if (n !== null) k.z = n; } } } else {
       // lietanie smerom pohľadu, plynulý rozbeh
       const q = Math.cos(k.pitch), W = this.W || (this.W = [0, 0, 0]), n = Math.max(1, Math.hypot(f, r, u)), v = 5.2 * sh / n, C = [(-s * q * f + c * r) * v, (Math.sin(k.pitch) * f + u) * v, (-c * q * f - s * r) * v], a = 1 - Math.exp(-dt * 9);
       for (let i = 0; i < 3; i++) W[i] += (C[i] - W[i]) * a; ['x', 'y', 'z'].forEach((e, i) => { const n1 = { x: k.x, y: k.y, z: k.z }; n1[e] += W[i] * dt; if (smie(n1.x, n1.y, n1.z)) k[e] = n1[e]; else W[i] = 0; }); }
@@ -58,7 +59,7 @@ export class Depo {
   }
   kresli() {
     const { renderer: R, cam, cabCam } = this.h, V = this.vnutri; cam.fov = V ? 64 : 58; this.L.body.visible = V !== 'rusen'; this.L.bogies.forEach((b) => { b.visible = V !== 'rusen'; }); const w = this.vlak.voz[0]; if (w) { w.G.visible = V !== 'vozen'; w.B.forEach((b) => { b.visible = V !== 'vozen'; }); }
-    if (V) { const K = this.K, O = V === 'rusen' ? this.gL : this.gV; cabCam.fov = 64; cabCam.far = V === 'vozen' ? 70 : 20; cabCam.position.set(K.x, V === 'rusen' ? this.h.cab().eyeStand : PODLAHA + 1.66, K.z); cabCam.rotation.set(K.pitch, K.yaw, 0, 'YXZ'); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).add(O.position); cam.quaternion.copy(cabCam.quaternion); } else { cam.position.set(this.P.x, this.P.y, this.P.z); cam.rotation.set(this.P.pitch, this.P.yaw, 0, 'YXZ'); }
+    if (V) { const K = this.K, O = V === 'rusen' ? this.gL : this.gV; cabCam.fov = 64; cabCam.far = V === 'vozen' ? 70 : 20; cabCam.position.set(K.x, V === 'rusen' ? this.h.cab().eyeStand : PODLAHA + 1.66, K.z); cabCam.rotation.set(K.pitch, K.yaw, 0, 'YXZ'); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).add(O.position); if (V === 'rusen') cam.position.z += (this.h.cab().sek ? this.L.par.body : this.L.body).position.z; cam.quaternion.copy(cabCam.quaternion); } else { cam.position.set(this.P.x, this.P.y, this.P.z); cam.rotation.set(this.P.pitch, this.P.yaw, 0, 'YXZ'); }
     cam.updateProjectionMatrix(); this.h.svetla(cam); R.clear(); R.render(this.scene, cam); if (!V) return; R.clearDepth();
     if (V === 'rusen') { const c = this.h.cab(); if (c.sklo) c.sklo.opacity = 1; c.hemi.color.set(0xeef3f5); c.hemi.intensity = 1.0; c.sun.color.set(0xfff1d8); c.sun.intensity = 0.7; c.sun.position.set(-2, 4, -4); c.lamp.forEach((l) => { l.intensity = 1.5; }); R.render(c.scene, cabCam); } else { const v = this.vlak; v.hemi.color.set(0xeef3f5); v.hemi.intensity = 1.25; v.sun.color.set(0xfff1d8); v.sun.intensity = 0.5; v.sun.position.set(-3, 5, -4); R.render(v.sc, cabCam); }
   }
@@ -86,7 +87,7 @@ export class Depo {
   obsah() {
     const { esc, cfg } = this.h, m = this.h.model(), s = m.spec, F = farbyRusna(m, this.h.farby()), P = this.pn, cis = (n, d = 0) => n.toLocaleString('sk-SK', { maximumFractionDigits: d }), vid = (v) => !v.udrzba || cfg.depoSprava, sk = (n) => Object.values(VAGONY).filter((v) => !!v.nakl === n && vid(v)).map((v) => `<option value="${v.id}"${v.id === this.voz ? ' selected' : ''}>${esc(v.nazov)}${v.udrzba ? ' (v údržbe)' : ''}</option>`).join('');
     P.innerHTML = `<h2>Rušeň</h2><select data-a="rusen" aria-label="Rušeň v depe">${RUSNE.filter((r) => r === m || vid(r)).map((r) => `<option value="${r.id}"${r === m ? ' selected' : ''}>${esc(r.nazov)}${r.udrzba ? ' (v údržbe)' : ''}</option>`).join('')}</select><p class="dp-p">${esc(m.popis)}</p>
-      <table>${s.motor ? `<tr><th>Naftový motor</th><td>${cis(s.motor / 1000)} kW</td></tr>` : `<tr><th>Výkon</th><td>${cis(s.power / 1000)} kW</td></tr>`}<tr><th>Ťažná sila</th><td>${cis(s.force / 1000)} kN</td></tr><tr><th>Hmotnosť</th><td>${cis(s.mass / 1000, 1)} t</td></tr><tr><th>Najvyššia rýchlosť</th><td>${s.vmax} km/h</td></tr><tr><th>Dĺžka</th><td>${cis(s.len, 2)} m</td></tr></table>
+      <table>${s.motor ? `<tr><th>Naftový motor</th><td>${cis(s.motor / 1000)} kW</td></tr>` : `<tr><th>Výkon</th><td>${cis(s.power / 1000)} kW</td></tr>`}<tr><th>Ťažná sila</th><td>${cis(s.force / 1000)} kN</td></tr><tr><th>Hmotnosť</th><td>${cis(s.mass / 1000, 1)} t</td></tr><tr><th>Najvyššia rýchlosť</th><td>${s.vmax} km/h</td></tr><tr><th>Dĺžka</th><td>${cis(celkom(s), 2)} m</td></tr></table>
       <div class="dp-g"><button type="button" data-a="kab">Do kabíny (L)</button><button type="button" data-a="druhe">Druhé stanovište (V)</button></div>
       ${postupHtml(m, esc)}<h2>Moja farba rušňa</h2><div class="dp-vz">${VZORY.map(([n, f], i) => { const z = farbyRusna(m, f); return `<button type="button" data-vz="${i}" title="${n}" aria-label="Náter ${n.toLowerCase()}"><i style="background:linear-gradient(${z.hlavna} 0 38%,${z.pas} 38% 62%,${z.hlavna} 62%)"></i>${n}</button>`; }).join('')}</div>
       <div class="dp-f">${(m.farby || []).map((f) => `<label>${esc(f.nazov)}<input type="color" data-f="${f.id}" value="${F[f.id]}"></label>`).join('')}</div>

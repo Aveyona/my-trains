@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.60.0', '25. 12. 2026', 'Nový rušeň rad 131: dvojica pevne spojených rušňov s dvomi stanovišťami a prechodom medzi polovicami' ),
 		array( '0.59.2', '25. 12. 2026', 'Oprava textov pri spúšťaní rušňa: brzdí sa klávesom S a odbrzďuje klávesom W, nie Q a E.' ),
 		array( '0.59.1', '25. 12. 2026', 'Vlastný vlak online: žlté šípky na trati ukazujú 50 m pred výhybkou, na ktorú koľaj vedie.' ),
 		array( '0.59.0', '25. 12. 2026', 'Jazda online s vlastným vlakom: najbližšiu výhybku prehodíš klávesmi Q (vľavo) a E (vpravo) alebo tlačidlami dole na obrazovke.' ),
