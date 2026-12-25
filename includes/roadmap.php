@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.68.3', '25. 12. 2026', 'Cesta pri Štrbe neklesá do jamy: terén okolo staničných budov sa zrovnáva podľa ich pôdorysu, nie v kruhu okolo stredu. Platí na celej mape.' ),
 		array( '0.68.2', '25. 12. 2026', '751 a 752: pult a prístrojová skriňa podľa fotografie skutočného stanovišťa' ),
 		array( '0.68.1', '25. 12. 2026', '751 a 752: diera v rohu rámu pri čele' ),
 		array( '0.68.0', '25. 12. 2026', 'Deväť nových staníc s vlastným modelom: Poprad-Tatry, Vydrník, Spišská Nová Ves, Markušovce, Spišské Vlachy, Krompachy, Margecany, Margecany zastávka a Kysak. Stĺpy trolejových brán sa nástupišťu vyhnú aj tam, kde je miesto len na jednej strane.' ),

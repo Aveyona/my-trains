@@ -14,8 +14,8 @@ import { materialy } from './modely/stanice/spolocne.js';
 
 /** je bod v mnohouholníku? */
 export const vnutri = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
-/** vzdialenosť bodu od budovy: preddefinovaná stanica má presné obdĺžniky (ob), ostatné kruh */
-export const odBudovy = (b, x, z) => { if (!b.ob) return Math.hypot(b.c[0] - x, b.c[1] - z) - b.r; const [ox, oz, ux, uz, x0, x1, z0, z1] = b.ob, dx = x - ox, dz = z - oz, u = dx * ux + dz * uz, v = dz * ux - dx * uz; return Math.hypot(Math.max(x0 - u, 0, u - x1), Math.max(z0 - v, 0, v - z1)); };
+/** vzdialenosť bodu od budovy: preddefinovaná stanica má presné obdĺžniky (ob), ostatné sa merajú od obrysu; kruh okolo dlhej haly by zrovnal aj cestu ďaleko od nej */
+export const odBudovy = (b, x, z) => { if (!b.ob) { const P = b.pts, q = Math.hypot(b.c[0] - x, b.c[1] - z) - b.r; if (q > 40 || !P || P.length < 3) return q; if (vnutri(P, x, z)) return 0; let m = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const dx = P[i][0] - P[j][0], dz = P[i][1] - P[j][1], k = Math.max(0, Math.min(1, ((x - P[j][0]) * dx + (z - P[j][1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(P[j][0] + dx * k - x, P[j][1] + dz * k - z); if (d < m) m = d; } return m; } const [ox, oz, ux, uz, x0, x1, z0, z1] = b.ob, dx = x - ox, dz = z - oz, u = dx * ux + dz * uz, v = dz * ux - dx * uz; return Math.hypot(Math.max(x0 - u, 0, u - x1), Math.max(z0 - v, 0, v - z1)); };
 const C = 200;
 
 function noisy(mat, scale, amp) { // jemná špina na jednofarebných plochách
