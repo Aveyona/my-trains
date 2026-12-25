@@ -39,5 +39,5 @@ export class Vypravca {
     q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.4; q.ruka += (zdvih - q.ruka) * Math.min(1, dt * 5); const g = this.G[this.halt ? 1 : 0]; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t, q.ruka);
   }
   /** miesto pri vlaku: pár metrov za okienkom, aby naň rušňovodič videl */
-  ku(s, d = 8.5) { const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); const l = this.ces.os(s.p).O.find((r, i) => i % 3 === 2 && Math.abs(r.s - u) < 1.6); if (l) u = Math.max(0.5, Math.min(L - 0.5, l.s - s.dz * 2.2)); return u; } // nie za lampou
+  ku(s, d = 8.5) { const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); for (const [i, r] of this.ces.os(s.p).O.entries()) { const e = (r.s - s.u) * s.dz; if (i % 3 === 2 && e > 3.6 && e < (u - s.u) * s.dz + 1.2 && d < 10) u = r.s - s.dz * 1.1; } return u; } // nie za lampou
 }
