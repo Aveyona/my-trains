@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.70.0', '25. 12. 2026', 'Mimoriadne udalosti online: drogy vo vlaku, terorista, výtržník, zlodej, pôrod, dym vo vozni, pašované cigarety a ďalšie, spolu 13. K vlaku prídu policajti, colníci, záchranka alebo hasiči. Správa 777 v chate vyvolá udalosť hneď, v menu sa dajú vypnúť.' ),
 		array( '0.69.1', '25. 12. 2026', 'Opustiť vlak: počas jazdy má menu (Esc) tlačidlo Opustiť vlak; výber inej stanice alebo rušňa v menu vlak už neopustí, použije sa až po opustení. Kým jazdíš, Pokračovať ťa vráti do vlaku.' ),
 		array( '0.69.0', '25. 12. 2026', 'MUV 69: motorový vozík údržby s kabínou podľa skutočnosti, prívesné vozíky, servisné misie idú s ním' ),
 		array( '0.68.3', '25. 12. 2026', 'Cesta pri Štrbe neklesá do jamy: terén okolo staničných budov sa zrovnáva podľa ich pôdorysu, nie v kruhu okolo stredu. Platí na celej mape.' ),
