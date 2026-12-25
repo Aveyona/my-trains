@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.113.1', '25. 12. 2026', 'Mondi SCP v Ružomberku: dve haldy drevných pilín s dopravníkom, v zime so snehom na vrchole. Komín bývalých bavlnárskych závodov Texicom v Rybárpoli, 117 m, s anténami.' ),
 		array( '0.113.0', '25. 12. 2026', 'Papierne Mondi SCP v Ružomberku: komín 204 m a 120 m, kotolne a zásobníky podľa fotografií, v map editore sú na karte Stavby. Vysoké okrúhle stavby na mape sú komíny namiesto vysielačov, okrúhle nádrže v priemyselných areáloch sú bez okien.' ),
 		array( '0.112.0', '25. 12. 2026', 'Strechy domov držia pôdorys: domy v tvare L a T majú krídla s vlastným hrebeňom, domy na hranici mapy nie sú dvakrát. Nedokončené mosty sa nekreslia, stožiare a osvetľovacie veže nestoja v domoch. Trať Banská Bystrica – Margecany: 21 ďalších staníc s vlastným modelom: Beňuš, Brezno mesto, Brezno-Halny, Brezno-Rohozná, Brusno kúpele, Chvatimech, Dedinky, Dobšinská Ľadová Jaskyňa, Gašparovo, Gelnica mesto, Helcmanovce, Hnilec, Horná Štubňa obec, Hronec, Lopej, Medzibrod, Nálepkovo, Nálepkovo-Peklisko, Stratená, Telgárt penzión, Červená Skala.' ),
 		array( '0.111.0', '25. 12. 2026', 'Kód 666 v chate vo vlaku zasa zaberie na prvýkrát: v každej novej jazde začína vypnutý, stav vidno hore pri rýchlosti aj v chate. Okno chatu už nezakrýva hlášky' ),

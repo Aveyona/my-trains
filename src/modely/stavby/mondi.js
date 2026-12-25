@@ -7,7 +7,7 @@ import { Mur } from '../stanice/spolocne.js';
 const CE = 0xb3262b, BI = 0xe9e8e2, BET = 0xb4b3ac, SI = 0x9ba1a4, SI2 = 0x868d91, TM = 0x4d5356, ORA = 0xe07a26, KX = 73000, KY = 111200, P0 = [193326168, 490792557];
 
 /** železobetónový komín: výška, polomer dole a hore, červené a biele pásy [od, do, farba], obslužné ochodze */
-function komin(b, x, z, H, r0, r1, pasy, ochodze) {
+export function komin(b, x, z, H, r0, r1, pasy, ochodze) {
   const R = (y) => r1 + (r0 - r1) * Math.max(0, 1 - y / H) ** 1.35, valec = (y0, y1, a, c, col, n = 28) => b.geo(new THREE.CylinderGeometry(c, a, y1 - y0, n, 1, false), col, new THREE.Matrix4().setPosition(x, (y0 + y1) / 2, z));
   const K = [...new Set([-5, 0, H * 0.12, H * 0.25, H * 0.4, H, ...pasy.flatMap((p) => [p[0], p[1]])])].sort((p, q) => p - q);
   for (let i = 1; i < K.length; i++) { const m = (K[i] + K[i - 1]) / 2, p = pasy.find((q) => m > q[0] && m < q[1]); valec(K[i - 1], K[i], R(Math.max(0, K[i - 1])), R(K[i]), p ? p[2] : BET); }

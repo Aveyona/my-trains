@@ -5,6 +5,7 @@ import { Net } from './net.js';
 import { Sky } from './sky.js';
 import { World, vnutri } from './world.js';
 import { Land } from './land.js';
+import { POC } from './rocne.js';
 import { STAVBY } from './modely/stavby/index.js';
 import { PREDLOHY } from './modely/stanice/index.js';
 import { detailTex, Grass, Trees } from './nature.js';
@@ -269,5 +270,5 @@ function start(data, koncept, nap) {
   function slucka(t) { requestAnimationFrame(slucka); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t; if (CFG.test) return; krok(dt); if (pripravene) kresli(); }
   K('.e-op input').value = kry; K('[data-h]').value = hod; land.bezCiest = !V.cesty.on; prevezmi(koncept); zoznamVr(); vrstvy(); svetlo(); stav(); requestAnimationFrame(slucka);
   const h = location.hash.slice(1).split(',').map(Number), tep = net.stations.find((s) => s.name === 'Liptovská Teplá') || net.stations[0]; if (h.length === 5 && h.every(Number.isFinite) && h[0] > 47.5 && h[0] < 49.8 && h[1] > 16.5 && h[1] < 23) { P.yaw = h[3]; P.pitch = Math.max(0.03, Math.min(1.56, h[4])); prejdi(h[1], h[0], Math.max(6, Math.min(4000, h[2]))); } else prejdi(tep.lon / 1e7, tep.lat / 1e7, 260);
-  window.MYTNED = { net, world, land, trees, upr, T, P, V, cam, prejdi, krok, kresli, pod, vyber, skry, spat, znova, uloz, sky, okolo, panel, cars, ludia, get vyb() { return vyb; }, get ready() { return pripravene; }, rev, spinave };
+  window.MYTNED = { POC, net, world, land, trees, upr, T, P, V, cam, prejdi, krok, kresli, pod, vyber, skry, spat, znova, uloz, sky, okolo, panel, cars, ludia, get vyb() { return vyb; }, get ready() { return pripravene; }, rev, spinave };
 }
