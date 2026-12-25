@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.75.0', '25. 12. 2026', 'Veľké havárie: vozne sa poskladajú cez všetky koľaje, horia a okolo sú trosky. Trať je zavretá v oboch smeroch a vlaky stoja, kým nehodu neodprace servisný vlak: hasenie, odťah žeriavom, oprava koľaje. Odstránenie nehody je medzi misiami Servis trate.' ),
 		array( '0.74.0', '25. 12. 2026', 'Nové rušne 742 „Kocúr“ a 721 „Veľký Hektor“ s vlastnými kabínami podľa skutočných' ),
 		array( '0.73.0', '25. 12. 2026', 'Servisné jazdy sa dajú ísť aj bez vozňov (voľba Vozne vo výbere jazdy). Keď vlak stojí, vozne odpojíš a pripojíš klávesom G alebo v ponuke s tromi bodkami; odstavené vozne ostanú na koľaji a dá sa k nim prísť z oboch strán.' ),
 		array( '0.72.1', '25. 12. 2026', 'Poprad-Tatry: na schodoch z nástupíšť pribudli presklené vchody do haly. Pod halou nad koľajami nestoja stožiare ani brány, trolej tam visí zo stropu.' ),
