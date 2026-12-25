@@ -24,7 +24,7 @@ function postav(nazov, textMat) {
   for (const [x, z, c] of [[3.6, 5, 0xd9d5c9], [7, 5.4, 0xd9d5c9], [12, 5, 0xb08a4c], [13, 5.6, 0xd9d5c9], [17, 5.4, 0xd9d5c9], [19.4, 5, 0xd9d5c9], [26, 5.6, 0xd9d5c9]]) S.komin(x, z, R - 1, R + 1, { c, w: c === 0xb08a4c ? 0.9 : 0.55 }); for (const x of [0.1, 28.8, 52.7]) S.zvod(x, -0.2, H - 0.3, 0x7a2f33);
   // biely plôtik so záhonom, stĺpiky, lavičky, zvon, dlažba
   for (let i = 0; i < 26; i++) { const x = 3 + i * 0.55; b.box(x, F + 0.2 + Math.abs(Math.sin(i * 0.8)) * 0.1, -1.7, 0.53, 0.42, 0.07, 0xe9e6da); if (i % 2) b.box(x, F + 0.4, -1.1, 0.5, 0.35 + (i % 3) * 0.12, 0.45, [0x4f7a34, 0xc04a6a, 0x5f8438][i % 3]); } for (const x of [-1, -2.6, -4.4, -8]) b.box(x, F + 0.5, -1.4, 0.18, 1, 0.18, 0xe9e6da); S.lavicka(-6, -1.4); S.lavicka(-10, -1.4, { c: 0xb98a3c }); S.kos(1, -1.4, 0x3f6f9a); S.lavicka(26, -0.7);
-  S.dlazba(-12, 58, -2.75, 0, { c: 0x9d9789, k: 0 }); S.dlazba(29.4, 38.5, -3.1, 0, { c: 0x9d9789 }); for (const x of [-3, 24.6, 62]) S.jz(x, x < 60 ? F : 0, -2.4, -1);
+  S.dlazba(-10, 58, -2.7, 0, { c: 0x9d9789, k: 0 }); S.dlazba(29.4, 38.5, -3.1, 0, { c: 0x9d9789 }); for (const x of [-3, 24.6, 62]) S.jz(x, x < 60 ? F : 0, -2.4, -1);
   // vodárenská veža a žltý sklad na východe
   { const x = 72.6, z = 4.8, valec = (y0, y1, r0, r1, c) => b.geo(new THREE.CylinderGeometry(r1, r0, y1 - y0, 20), c, new THREE.Matrix4().setPosition(x, (y0 + y1) / 2, z)); valec(-1, 8.6, 2.9, 2.6, 0xdac79e); valec(8.6, 9.3, 2.6, 3.5, 0xc4ae82); valec(9.3, 13, 3.5, 3.5, 0xdac79e); valec(13, 13.2, 3.8, 3.8, 0x6b3a30); valec(13.2, 15.2, 3.8, 0.1, KR); for (let i = 0; i < 8; i++) { const a = i * PI / 4; b.box(x + Math.cos(a) * 3.5, 11.2, z + Math.sin(a) * 3.5, 0.12, 0.9, 0.6, 0x2a3338, -a); } b.box(x, 1.1, z - 2.85, 1, 2.2, 0.12, 0x6b4a34); }
   S.stena(-58.4, -49.3, 5.2, 11.7, F + 3.4, 0xeec63c); S.sedlo(0, -58.4, -49.3, 5.2, 11.7, F + 3.4, F + 5.9, { c: 0x6b4a3a, pe: 0.9, st: 0xeec63c }); for (const x of [-56.4, -51.4]) dvere('N', 5.2, x, 2, 2.4); okno('V', -49.3, 8.4, F + 2, 1.2, 1.2); okno('Z', -58.4, 8.4, F + 2, 1.2, 1.2);
@@ -33,5 +33,5 @@ function postav(nazov, textMat) {
 export const vychodna = {
   nazov: 'Východná', p: [199166462, 490504935], os: [-0.84768, 0.53051], podlazia: 1, zem: 0.22,
   casti: [[0, 57.4, -0.6, 12.2], [29.8, 38.1, -3.3, 0], [69, 76.2, 1.2, 8.4], [-58.4, -49.3, 5.2, 11.7]], obrys: [[0, 0], [52.8, 0], [52.8, 12.2], [0, 12.2]], plocha: [-13, 60, -2.9, 14], stred: [26, 5],
-  perony: { dlazba: 0x8f8d85, hrana: 0x9a9284, bok: 0x5f5850, pas: [0xeceae2, 0x5f5850], krok: 1.2 }, dlazba: [-12, 58, -2.9, 0, F], postav,
+  perony: { dlazba: 0x8f8d85, hrana: 0x9a9284, bok: 0x5f5850, pas: [0xeceae2, 0x5f5850], krok: 1.2 }, dlazba: [-10, 58, -2.7, 0, F], postav,
 };
