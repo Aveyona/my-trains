@@ -12,10 +12,13 @@ export function polozDiel(net, P, a, b, bogie, w) {
   P.body.position.set((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); P.body.rotation.set(sklon, Math.atan2(-(p.x - q.x), -(p.z - q.z)), 0, 'YXZ');
   [[p, a], [q, b]].forEach(([c, l], i) => { const B = P.bogies[i]; B.position.set(c.x, c.y, c.z); B.rotation.set(sklon, Math.atan2(-c.tx * l.d, -c.tz * l.d), 0, 'YXZ'); B.userData.wheels.forEach((k) => { k.rotation.x = -w; }); });
 }
+/** krátky hnací modul uprostred jednotky (840): stojí na vlastných dvoch nápravách; at(D) = poloha D metrov za prvým podvozkom */
+export function polozModul(net, L, spec, at, w) { const D = spec.bogie + spec.len / 2, m = L.mod; polozDiel(net, m, at(D - m.e), at(D + m.e), m.e, w); }
 /** stojaci rušeň v depe a v prehliadke modelov; z0 = posun celého rušňa */
 export function rozloz(L, spec, z0 = 0) {
   L.body.position.set(0, 0, z0); L.bogies.slice(0, 2).forEach((b, k) => b.position.set(0, 0, z0 + (k ? 1 : -1) * spec.bogie));
   if (L.par) { const z = z0 + spec.len; L.strana(1); L.par.body.position.set(0, 0, z); L.par.bogies.forEach((b, k) => b.position.set(0, 0, z + (k ? 1 : -1) * spec.bogie)); }
+  if (L.mod) { const z = z0 + spec.len / 2; L.mod.body.position.set(0, 0, z); L.mod.bogies.forEach((b, k) => b.position.set(0, 0, z + (k ? 1 : -1) * L.mod.e)); }
 }
 /** prechod mechom do druhej polovice; vráti novú súradnicu z, alebo null */
 export function prejdi(cab, z) {

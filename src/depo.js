@@ -29,7 +29,7 @@ export class Depo {
   }
   /** rušeň podľa výberu hry, svetlá bez reflektorov */
   rusen() {
-    this.gL.clear(); const m = this.h.model(), L = this.L = m.exterier(); rozloz(L, m.spec, L.par ? -2 : 0); this.gL.add(L.body, ...L.bogies); if (L.zberac) L.zberac(0); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); for (const o of [L.body, ...(L.par ? [L.par.body] : [])]) o.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, this.h.farby());
+    this.gL.clear(); const m = this.h.model(), L = this.L = m.exterier(); rozloz(L, m.spec, L.mod ? -4.5 : L.par ? -2 : 0); this.gL.add(L.body, ...L.bogies); if (L.zberac) L.zberac(0); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); for (const o of [L.body, ...(L.par ? [L.par.body] : [])]) o.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, this.h.farby());
   }
   vozen() { const id = this.voz; this.vlak.set(id && VAGONY[id] ? [id] : [], { len: 0, bogie: 0, mass: 0, brake: 0 }); const w = this.vlak.voz[0]; if (w) w.B.forEach((b, k) => b.position.set(0, 0, (k ? 1 : -1) * w.z.bogie)); }
   otvor() {
@@ -60,7 +60,7 @@ export class Depo {
   }
   kresli() {
     const { renderer: R, cam, cabCam } = this.h, V = this.vnutri; cam.fov = V ? 64 : 58; this.L.body.visible = V !== 'rusen'; this.L.bogies.forEach((b) => { b.visible = V !== 'rusen'; }); const w = this.vlak.voz[0]; if (w) { w.G.visible = V !== 'vozen'; w.B.forEach((b) => { b.visible = V !== 'vozen'; }); }
-    if (V) { const K = this.K, O = V === 'rusen' ? this.gL : this.gV; cabCam.fov = 64; cabCam.far = V === 'vozen' ? 70 : 20; cabCam.position.set(K.x, V === 'rusen' ? this.h.cab().eyeStand : PODLAHA + 1.66, K.z); cabCam.rotation.set(K.pitch, K.yaw, 0, 'YXZ'); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).add(O.position); if (V === 'rusen') cam.position.z += (this.h.cab().sek ? this.L.par.body : this.L.body).position.z; cam.quaternion.copy(cabCam.quaternion); } else { cam.position.set(this.P.x, this.P.y, this.P.z); cam.rotation.set(this.P.pitch, this.P.yaw, 0, 'YXZ'); }
+    if (V) { const K = this.K, O = V === 'rusen' ? this.gL : this.gV; cabCam.fov = 64; const vk = V === 'rusen' && this.h.cab().vyska; cabCam.far = V === 'vozen' || vk ? 70 : 20; cabCam.position.set(K.x, V === 'rusen' ? this.h.cab().eyeStand + (vk ? vk(K.z) : 0) : PODLAHA + 1.66, K.z); cabCam.rotation.set(K.pitch, K.yaw, 0, 'YXZ'); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).add(O.position); if (V === 'rusen') cam.position.z += (this.h.cab().sek ? this.L.par.body : this.L.body).position.z; cam.quaternion.copy(cabCam.quaternion); } else { cam.position.set(this.P.x, this.P.y, this.P.z); cam.rotation.set(this.P.pitch, this.P.yaw, 0, 'YXZ'); }
     cam.updateProjectionMatrix(); this.h.svetla(cam); R.clear(); R.render(this.scene, cam); if (!V) return; R.clearDepth();
     if (V === 'rusen') { const c = this.h.cab(); if (c.sklo) c.sklo.opacity = 1; c.hemi.color.set(0xeef3f5); c.hemi.intensity = 1.0; c.sun.color.set(0xfff1d8); c.sun.intensity = 0.7; c.sun.position.set(-2, 4, -4); c.lamp.forEach((l) => { l.intensity = 1.5; }); R.render(c.scene, cabCam); } else { const v = this.vlak; v.hemi.color.set(0xeef3f5); v.hemi.intensity = 1.25; v.sun.color.set(0xfff1d8); v.sun.intensity = 0.5; v.sun.position.set(-3, 5, -4); R.render(v.sc, cabCam); }
   }

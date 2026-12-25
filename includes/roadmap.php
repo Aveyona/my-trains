@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.82.0', '25. 12. 2026', 'Nová motorová jednotka 840: dva vozne s cestujúcimi a hnací modul uprostred, pešo prejdeš celým vlakom z kabíny do kabíny' ),
 		array( '0.81.1', '25. 12. 2026', 'Pri odstraňovaní nehody stojí koľajový žeriav na susednej koľaji hneď pri vrakoch, zdvíha kusy a odkladá ich nabok. Predtým stál vedľa trate v kríkoch.' ),
 		array( '0.81.0', '25. 12. 2026', '54 ďalších staníc s vlastným modelom podľa pôdorysov a fotografií: Banská Štiavnica, Bratislava-Nové Mesto, Brezno, Devínska Nová Ves, Dolný Kubín, Dunajská Streda, Fiľakovo, Galanta, Gelnica, Handlová, Hronská Dúbrava, Humenné, Komárno, Kozelník, Kremnica, Krupina, Kúty, Leopoldov, Levice, Lipany, Lučenec, Malacky, Medzilaborce, Michalovce, Moldava nad Bodvou, Myjava, Nitra, Nové Mesto nad Váhom, Nové Zámky, Pezinok, Piešťany, Plaveč, Plešivec, Podbrezová, Považská Bystrica, Prievidza, Rimavská Sobota, Rožňava, Sabinov, Senica, Sereď, Skalica na Slovensku, Snina, Studený Potok, Tatranská Lomnica, Topoľčany, Trebišov, Trenčianska Teplá, Vranov nad Topľou, Zlaté Moravce, Čadca, Čierna nad Tisou, Šurany, Žiar nad Hronom. Prístrešky pri týchto staniciach sa už nekreslia ako domy.' ),
 		array( '0.80.1', '25. 12. 2026', 'Žiara svetiel sa počíta z modelu rušňa. Za plošinou MUV už nevisia vo vzduchu odlesky svetiel, ktoré tam nie sú.' ),

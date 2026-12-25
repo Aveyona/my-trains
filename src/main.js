@@ -1,6 +1,6 @@
 // My Trains: simulátor rušňovodiča. Trať z OpenStreetMap, zatiaľ na holej lúke.
 import { KAT_RUSNE, katRusna, moznosti, prepinac, skupiny, jeMuv, jeVozen } from './kategorie.js';
-import { polozDiel, posunDielu, prejdi } from './dvojica.js';
+import { polozDiel, polozModul, posunDielu, prejdi } from './dvojica.js';
 import * as THREE from 'three';
 import { Net } from './net.js';
 import { Sky } from './sky.js';
@@ -174,7 +174,7 @@ function start(data) {
     loco.head.position.copy(center); loco.body.rotation.order = loco.head.rotation.order = 'YXZ'; loco.head.rotation.y = loco.body.rotation.y; loco.body.rotation.x = loco.head.rotation.x = S.pitch * S.flip; loco.body.position.y = center.y + Math.sin(S.dist * 0.9) * 0.004 * k; loco.body.rotation.z = Math.sin(S.dist * 0.31) * 0.0022 * k;
     vlak.pose(S.dist, (S.wheel || 0) * S.flip, S.v); if (S.havaria) loco.head.rotation.z = 0;
     [[pf, S.front], [pr, S.rear]].forEach(([p, l], i) => { const b = loco.bogies[i], d = l.d; b.position.set(p.x, p.y, p.z); b.rotation.order = 'YXZ'; b.rotation.x = S.pitch; b.rotation.y = Math.atan2(-p.tx * d, -p.tz * d); b.userData.wheels.forEach((w) => { w.rotation.x = -(S.wheel || 0); }); });
-    if (loco.par) { const g = S.flip > 0 ? posunDielu(SPEC) : 0; loco.strana(S.flip); polozDiel(net, loco.par, vlak.at(g), vlak.at(g + 2 * SPEC.bogie), SPEC.bogie, (S.wheel || 0) * S.flip); }
+    if (loco.par) { const g = S.flip > 0 ? posunDielu(SPEC) : 0; loco.strana(S.flip); polozDiel(net, loco.par, vlak.at(g), vlak.at(g + 2 * SPEC.bogie), SPEC.bogie, (S.wheel || 0) * S.flip); if (loco.mod) polozModul(net, loco, SPEC, (D) => vlak.at(D), (S.wheel || 0) * S.flip); }
     if (S.havaria) { for (const b of loco.bogies) b.rotation.z = 0; const L = [[loco.body, loco.head, ...loco.bogies], ...vlak.voz.map((w) => [w.G, ...w.B])]; vykolaj(S.havaria.zad ? L.reverse() : L, S.havaria.sila, S.havaria.strana); }
   }
 
@@ -336,9 +336,9 @@ function start(data) {
     const cabv = S.run && S.view === 0, vz = cabv ? vlak.car : -1; loco.body.visible = vz !== 0; loco.bogies.forEach((b) => { b.visible = vz !== 0; }); vlak.voz.forEach((v, i) => { v.G.visible = vz !== i + 1; });
     cam.fov = cabv ? fov : S.view === 3 ? look.ff : S.view === 2 && S.run ? side.fov || 40 : 50;
     if (cabv) {
-      cabCam.far = vz ? 70 : 20;
+      cabCam.far = vz || cab.vyska ? 70 : 20;
       const k = Math.min(1, Math.abs(S.v) / 35), by = Math.sin(S.dist * 1.7) * 0.003 * k + Math.sin(S.dist * 0.53) * 0.0035 * k, st = S.sit < 0, w = S.ws, q = w ? { x: w.x, z: w.z, yaw: 0 } : st ? { x: S.wx, z: S.wz, yaw: 0 } : cab.seats[S.sit];
-      lp.set(q.x + Math.sin(S.dist * 0.4) * 0.002 * k, (w ? (vlak.car ? PODLAHA : cab.F || PODLAHA) + 1.2 : st ? (vlak.car ? PODLAHA + 1.66 : cab.eyeStand) + Math.sin(S.bob || 0) * 0.018 : cab.eyeSit) + by, q.z); if (cab.dvojity && !st && cab.sek !== (S.flip > 0 ? 0 : 1)) cab.nastavSek(S.flip > 0 ? 0 : 1); const O = vz ? vlak.voz[vz - 1].G : diel(); if (!w && !st && !vz) { lp.y += KP.y; lp.z -= Math.cos(q.yaw) * KP.z; } eu.set(look.pitch - (st ? 0.05 : 0.13) + (!w && !st && !vz ? KP.p : 0), q.yaw + look.yaw, 0, 'YXZ');
+      lp.set(q.x + Math.sin(S.dist * 0.4) * 0.002 * k, (w ? (vlak.car ? PODLAHA : w.y ?? cab.F ?? PODLAHA) + 1.2 : st ? (vlak.car ? PODLAHA + 1.66 : cab.eyeStand + (cab.vyska ? cab.vyska(S.wz) : 0)) + Math.sin(S.bob || 0) * 0.018 : cab.eyeSit) + by, q.z); if (cab.dvojity && !st && cab.sek !== (S.flip > 0 ? 0 : 1)) cab.nastavSek(S.flip > 0 ? 0 : 1); const O = vz ? vlak.voz[vz - 1].G : diel(); if (!w && !st && !vz) { lp.y += KP.y; lp.z -= Math.cos(q.yaw) * KP.z; } eu.set(look.pitch - (st ? 0.05 : 0.13) + (!w && !st && !vz ? KP.p : 0), q.yaw + look.yaw, 0, 'YXZ');
       cabCam.fov = fov; cabCam.position.copy(lp); cabCam.quaternion.setFromEuler(eu); cabCam.updateProjectionMatrix();
       cam.position.copy(lp).applyQuaternion(O.quaternion).add(O.position); cam.quaternion.copy(O.quaternion).multiply(cabCam.quaternion);
     } else if (S.view === 3) {
@@ -589,7 +589,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   /** rušeň cudzieho vlaku bez reflektorov (počet svetiel v scéne sa nesmie meniť) */
   /** id = typ rušňa cudzieho hráča; vlaky bez hráča dostanú náhodný typ */
   function lokoNova(f, id) { const m = RUSNE.find((r) => r.id === id) || (id === undefined ? RUS.filter((r) => !jeMuv(r.id) && !jeVozen(r.id))[Math.random() * RUS.filter((r) => !jeMuv(r.id) && !jeVozen(r.id)).length | 0] || RUSNE[0] : RUSNE[0]), L = m.exterier(); L.model = m; L.spec = m.spec; nafarbi(L, m, f && f[m.id]); for (const q of L.spots) L.head.remove(q, q.target); L.halo = halo(L, true); return L; }
-  const polozLoko = (L, V, f, w) => { if (L.par) { const s = L.spec || SPEC; L.strana(1); polozDiel(net, L.par, V.at(s.len), V.at(s.len + 2 * s.bogie), s.bogie, w); } const BG = (L.spec || SPEC).bogie, a = V.at(0), b = V.at(2 * BG), p = {}, q = {}; net.at(a.e, a.s, p); net.at(b.e, b.s, q); p.y = net.y(a.e, a.s); q.y = net.y(b.e, b.s); const pitch = Math.atan2(p.y - q.y, 2 * BG), yaw = Math.atan2(-(p.x - q.x), -(p.z - q.z)); for (const o of [L.body, L.head]) { o.position.set((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); o.rotation.set(pitch, yaw, 0, 'YXZ'); } [[p, a], [q, b]].forEach(([c, l], i) => { const B = L.bogies[i]; B.position.set(c.x, c.y, c.z); B.rotation.set(pitch, Math.atan2(-c.tx * l.d, -c.tz * l.d), 0, 'YXZ'); B.userData.wheels.forEach((k) => { k.rotation.x = -w; }); }); L.lamps.forEach((l, i) => { l.white.visible = i === (f > 0 ? 0 : 1); l.red.visible = !l.white.visible; }); };
+  const polozLoko = (L, V, f, w) => { if (L.par) { const s = L.spec || SPEC; L.strana(1); polozDiel(net, L.par, V.at(s.len), V.at(s.len + 2 * s.bogie), s.bogie, w); if (L.mod) polozModul(net, L, s, (D) => V.at(D), w); } const BG = (L.spec || SPEC).bogie, a = V.at(0), b = V.at(2 * BG), p = {}, q = {}; net.at(a.e, a.s, p); net.at(b.e, b.s, q); p.y = net.y(a.e, a.s); q.y = net.y(b.e, b.s); const pitch = Math.atan2(p.y - q.y, 2 * BG), yaw = Math.atan2(-(p.x - q.x), -(p.z - q.z)); for (const o of [L.body, L.head]) { o.position.set((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); o.rotation.set(pitch, yaw, 0, 'YXZ'); } [[p, a], [q, b]].forEach(([c, l], i) => { const B = L.bogies[i]; B.position.set(c.x, c.y, c.z); B.rotation.set(pitch, Math.atan2(-c.tx * l.d, -c.tz * l.d), 0, 'YXZ'); B.userData.wheels.forEach((k) => { k.rotation.x = -w; }); }); L.lamps.forEach((l, i) => { l.white.visible = i === (f > 0 ? 0 : 1); l.red.visible = !l.white.visible; }); };
   function sledujKoniec(t) { S.sleduj = 0; zamenRusen(M('rusen').value); naterLoko(); S.run = false; S.view = 1; online.panel.hidden = true; app.classList.remove('mt-walk', 'mt-sled'); vlak.ids = null; place(sel.st, sel.east); openMenu(); M('back').hidden = true; if (t) toast(t); }
   Object.assign(ai.h, { S, I, center, odstavene: () => spr.vsetky, tuknutie: (o, v) => { snd.hit(Math.min(1, 0.35 + v / 3), 70); toast('Ťukol si do vlaku ' + esc(o.cislo || '') + ' rýchlosťou ' + Math.max(1, Math.round(v * 3.6)) + ' km/h. Pri malej rýchlosti sa nič nestane.'); }, farby: () => mojeFarby, rusenVlaku: (id, servis) => { const L = servis ? RUS.filter((r) => jeMuv(r.id)) : RUS.filter((r) => !jeMuv(r.id) && !jeVozen(r.id)); return (L.length ? L[(id * 7919 >>> 3) % L.length] : RUSNE[0]).id; }, noc: () => sky.night }); ai.zrazka = (o, q) => havaria(o, q); ai.zap = !!store.get('aivlaky', 1); if (CFG.trate) fetch(CFG.trate).then((r) => r.json()).then((d) => { ai.trate = d; }).catch(() => {});
   if (CFG.hrac) {
