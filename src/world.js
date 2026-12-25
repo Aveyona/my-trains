@@ -85,7 +85,7 @@ export class World {
     return b.build();
   }
 
-  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.brany = []; this.plochy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
+  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.brany = []; this.plochy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); if (this.brany && g.userData.klic) this.brany = this.brany.filter((q) => q.klic !== g.userData.klic); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG && !o.geometry.userData.spol) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
@@ -118,7 +118,7 @@ export class World {
     for (const p of D.pl) this.wait.push(['p', p]); for (const b of D.b) if (!PREDLOHY[net.stations[b.s].name]) this.wait.push(['b', b]); this.predlohy();
     this.wait = this.wait.filter(([t, d]) => { // výšku dá susedná koľaj, tá môže byť v ďalšom štvorci
       const q = net.pts(d.p), y0 = net.yNear(q[0][0], q[0][1], t === 'p' ? 20 : 90); if (y0 === null) return true;
-      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
+      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); this.konceNastupista(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
       else { const c = q.reduce((a, r) => [a[0] + r[0] / q.length, a[1] + r[1] / q.length], [0, 0]), b = { st: d.s, l: d.l, pts: q, c, r: Math.max(...q.map((r) => Math.hypot(r[0] - c[0], r[1] - c[1]))), y: net.yNear(c[0], c[1], 90) ?? y0 }; b.nad = this.podBudovou(q); this.buildings.push(b); if (!b.nad) this.svetlaBudovy(q, (x, z) => this.lamps.push([x, z, b.y - 1.5])); put(c[0], c[1], 'blds', b); }
       return false;
     });
@@ -126,6 +126,13 @@ export class World {
   }
 
   /** preddefinované stanice (modely/stanice) a stavby (modely/stavby), ktorých koľaje sú už načítané */
+  /** návesť Koniec nástupišťa na oboch koncoch pri každej koľaji popri nástupišti; platí pre vlak, ktorý z nástupišťa odchádza */
+  konceNastupista(p) {
+    const net = this.net, R = p.rows, n = R.length; if (n < 2) return; for (const [r, q] of [[R[0], R[1]], [R[n - 1], R[n - 2]]]) for (const k of [0, 2]) {
+      const l = Math.hypot(r[k] - q[k], r[k + 1] - q[k + 1]) || 1, vx = (r[k] - q[k]) / l, vz = (r[k + 1] - q[k + 1]) / l, X = r[k] + vx * 1.3, Z = r[k + 1] + vz * 1.3; let b = null, m = 2.6; for (const s of net.around(X, Z, 3)) { const dx = s[4] - s[2], dz = s[5] - s[3], L = Math.hypot(dx, dz) || 1e-9, t = Math.max(0, Math.min(1, ((X - s[2]) * dx + (Z - s[3]) * dz) / (L * L))), d = Math.hypot(s[2] + dx * t - X, s[3] + dz * t - Z); if (d < m) { m = d; b = { e: s[0], s: net.edges[s[0]].s[s[1] - 1] + L * t, x: s[2] + dx * t, z: s[3] + dz * t, d: dx * vx + dz * vz > 0 ? 1 : -1, tx: dx / L, tz: dz / L }; } }
+      if (!b || this.konce.some((c) => c.e === b.e && c.d === b.d && Math.abs(c.s - b.s) < 40)) continue; this.konce.push({ e: b.e, s: b.s, d: b.d, st: p.st }); this.put(b.x, b.z, 'zn', { t: 'n', v: 0, x: b.x, z: b.z, y: net.y(b.e, b.s), fx: b.tx * b.d, fz: b.tz * b.d });
+    }
+  }
   predlohy() {
     const net = this.net; for (const m of [...Object.values(PREDLOHY), ...STAVBY]) {
       if (this.predl.has(m)) continue; const st = m.druh ? -1 : net.stations.findIndex((s) => s.name === m.nazov); if (!m.druh && (st < 0 || !net.stations[st].on.length)) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = m.nm ? m.nm - net.raw.h0 : net.yNear(x, z, m.dosah || 40); if (y === null) continue; this.predl.add(m);

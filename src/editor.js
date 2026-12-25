@@ -27,7 +27,7 @@ const VRSTVY = [
   ['osm', 'Mapa OSM', null], ['kolaje', 'Koľaje a priecestia', ['kolaj', 'priecestie', 'most', 'cmost', 'tunel', 'zarazadlo']], ['trakcia', 'Trakčné vedenie', ['stoziar']], ['navestidla', 'Návestidlá a značky', ['navestidlo', 'znacka']],
   ['stanice', 'Stanice a stavby', ['stanica', 'nastupiste', 'lavicka', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto', 'stavba']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['premavka', 'Autá a premávka', null], ['ludia', 'Cestujúci a chodci', null], ['upravy', 'Moje úpravy', null],
 ].filter((v) => ADM || v[0] !== 'upravy');
-const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
+const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník', n: 'Koniec nástupišťa' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
 /** druhy stromov v poradí ako trees.types */
 const STROMY = ['Smrek', 'Smrek vysoký', 'Listnatý strom', 'Listnatý strom široký', 'Ker', 'Borovica', 'Breza', 'Smrek štíhly', 'Topoľ', 'Dub alebo buk', 'Vŕba', 'Agát', 'Smrekovec', 'Kosodrevina', 'Jedľa', 'Ovocný strom'];
 /** všetko, z čoho hra skladá krajinu: skupina a kľúče druhov (druh alebo druh:podtyp) */

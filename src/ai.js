@@ -5,8 +5,11 @@ import { Vlak } from './vlak.js';
 import { bezHala } from './svetla.js';
 import { sleduj } from './online.js';
 import { vykolaj, Dym } from './havarie.js';
+import { NAKLADY, supravaVlaku } from './misie.js';
+import { SUPRAVY_SERVIS } from './modely/vagony/servisne.js';
 
 const SUP = { osobak: [['B', 'BC', 'B'], ['B', 'B', 'BC', 'B']], rychlik: [['B', 'B', 'BC', 'BDS', 'WR', 'A'], ['B', 'BC', 'BDS', 'A', 'AP']], ic: [['B', 'B', 'BC', 'BDS', 'WR', 'AP', 'A']], nocny: [['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL']] };
+const TAM = [...new Set([...Object.values(SUP).flat(2), ...NAKLADY.flatMap((q) => q[1]), ...SUPRAVY_SERVIS.flatMap((q) => q.voz)])];
 const DOHLAD = 3200;
 
 export class AiVlaky {
@@ -45,7 +48,7 @@ export class AiVlaky {
     const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(); V.spolu = true; V.set(kl, L.spec); V.det = this.h.vlak.det; V.detail(V.det); this.h.scene.add(L.body, L.head, ...L.bogies); return { kl: kl.join(), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, ok: true };
   }
   /** cestujúci sa pripravia po jednom type vozňa ešte v menu */
-  priprav() { if (!this.zap || !this.trate) return; this.pr = this.pr || [...new Set(Object.values(SUP).flat(2))]; const t = this.pr.pop(); if (!t) return; const V = new Vlak(new THREE.Scene(), this.h.net); V.spolu = true; V.set([t], this.h.spec()); }
+  priprav() { if (!this.zap || !this.trate) return; this.pr = this.pr || TAM.slice(); const t = this.pr.pop(); if (!t) return; const V = new Vlak(new THREE.Scene(), this.h.net); V.spolu = true; V.set([t], this.h.spec()); }
 
   // ---------------------------------------------------------------- obsadené koľaje
   /** koľaje pod vlakom: hrana -> [od, do] aj s presahom vozidiel */
@@ -68,7 +71,7 @@ export class AiVlaky {
     const cesta = this.h.I.path || [], moja = new Map(); for (const q of cesta) { if (q.d0 > 4500) break; moja.set(q.e, q.sign); }
     for (const { T } of this.K || []) {
       const g0 = this.V.get(T.id); let of = this.off.get(T.id) || 0; if (g0 && g0.rate !== undefined && !T.hav) { const r = ub > 1200 && g0.pr ? 0 : g0.rate; if (r < 1) of += ub * (1 - r); else if (of > 0) of = Math.max(0, of - ub * 0.15); if (of > 9e5) { this.skryte.set(T.id, t + 6e5); of = 0; } if (of) this.off.set(T.id, of); else this.off.delete(T.id); } const p = graf.poloha(T, now - of); if (!p || this.skryte.has(T.id)) { const g = this.V.get(T.id); if (g) { this.vidno(g, false); g.t = null; } continue; }
-      let g = this.V.get(T.id); if (!g) { if (t - this.tN < 700) continue; this.tN = t; const v = SUP[this.druh(T)]; g = this.postav(v[T.id % v.length]); g.novy = 1; g.vrak = 0; g.t = null; g.rate = undefined; g.pr = null; this.V.set(T.id, g); } g.T = T;
+      let g = this.V.get(T.id); if (!g) { if (t - this.tN < 700) continue; this.tN = t; const dr = this.druh(T), v = SUP[dr]; g = this.postav(v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id)); g.novy = 1; g.vrak = 0; g.t = null; g.rate = undefined; g.pr = null; this.V.set(T.id, g); } g.T = T;
       let rate = 1; const d = this.hlas(T, p, g.V); if (!d) { this.vidno(g, false); g.t = null; continue; }
       if (!p.havaria) { // brzdenie pred prekážkou a čakanie na voľnú jednokoľajku
         const q = this.prekazka([[d.e, d.d, d.s], ...d.c], O, T.id, 1800), cuz = q && (q.o.id === 'ja' || q.o.hrac || q.o.vrak || (!q.oproti && (q.o.v < 0.5 || of > 1500 || (this.off.get(q.o.id) || 0) > 1500))); g.pr = null;

@@ -15,8 +15,8 @@ export function ponuka(g, stanice, st, smer) {
   const o = [c[0]]; for (const m of [60000, 160000]) { const q = c.find((x) => x.d > Math.max(m, o[o.length - 1].d * 1.4)); if (q) o.push(q); } return o;
 }
 /** druh vlaku podľa súpravy */
-export const druhVlaku = (voz, VAG) => (!voz.length ? 'Lv' : voz.some((v) => VAG[v] && VAG[v].nakl) ? 'Pn' : voz.length > 5 ? 'R' : 'Os');
-const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0] };
+export const druhVlaku = (voz, VAG) => (!voz.length ? 'Lv' : voz.some((v) => VAG[v] && VAG[v].servis) ? 'Sl' : voz.some((v) => VAG[v] && VAG[v].nakl) ? 'Pn' : voz.length > 5 ? 'R' : 'Os');
+const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0], Sl: [42, 0] };
 
 /** zostaví poriadok: body so skutočným časom (ms) */
 export function poriadok(stanice, p, druh, od, cislo) {

@@ -6,7 +6,7 @@ import { nahoda } from './ludia.js';
 
 const DK = 0x24282a, HN = 0x6e3b29, ZL = 0x3f5f4a, SV = 0xb9bdbb, OC = 0x8d9394;
 /** rám s nárazníkmi, spriahadlom a stúpadlami */
-function ram(L, col, sirka = 2.7) {
+export function ram(L, col, sirka = 2.7) {
   const b = new Builder(), K = L / 2 - 0.62; b.box(0, 1.05, 0, 0.5, 0.34, 2 * K, DK).box(0, 1.13, 0, sirka, 0.1, 2 * K, DK);
   for (const s of [-1, 1]) { b.box(s * (sirka / 2 - 0.06), 1.08, 0, 0.12, 0.26, 2 * K, col); for (const e of [-1, 1]) { b.rod([s * 0.875, 1.05, e * K], [s * 0.875, 1.05, e * (L / 2 - 0.07)], 0.09, DK, 12).rod([s * 0.875, 1.05, e * (L / 2 - 0.07)], [s * 0.875, 1.05, e * (L / 2 - 0.01)], 0.23, 0x3b4043, 16); b.box(s * (sirka / 2 - 0.12), 0.62, e * (K - 0.35), 0.3, 0.03, 0.36, DK).box(s * (sirka / 2 - 0.02), 0.8, e * (K - 0.35), 0.03, 0.4, 0.03, DK); } }
   for (const e of [-1, 1]) { b.box(0, 1.05, e * K, sirka, 0.36, 0.1, col); b.rod([0, 1.0, e * K], [0, 0.95, e * (L / 2 + 0.05)], 0.05, DK, 8).rod([0, 1.0, e * (L / 2)], [0, 0.6, e * (L / 2 - 0.02)], 0.035, DK, 8); b.rod([0.4, 0.98, e * K], [0.36, 0.6, e * (L / 2 - 0.1)], 0.028, DK, 6); }
@@ -46,7 +46,7 @@ function autovozen() {
   b.box(0, 1.2, 0, 2.7, 0.05, l, 0x55595b).box(0, 2.98, 0, 2.7, 0.06, l, 0x9aa0a2); for (const s of [-1, 1]) { for (let i = 0; i <= 6; i++) b.box(s * 1.36, 2.2, -l / 2 + l * i / 6, 0.09, 2.1, 0.12, 0x9aa0a2); for (const y of [2.98, 3.4]) b.box(s * 1.38, y, 0, 0.05, 0.1, l, 0x9aa0a2); }
   for (const y of [1.225, 3.01]) for (let i = 0; i < 4; i++) { const z = -l / 2 + l * (i + 0.5) / 4, t = F[r() * 6 | 0]; for (let k = 0; k < P.count; k++) { b.p.push(P.getX(k), P.getY(k) + y, P.getZ(k) + z); b.n.push(N.getX(k), N.getY(k), N.getZ(k)); const w = C.getX(k) > 0.5 && Math.abs(C.getX(k) - C.getZ(k)) < 0.05; b.c.push(...(w ? t : [C.getX(k), C.getY(k), C.getZ(k)])); } } return b;
 }
-const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass, brake: mass * 0.85 }, exterier: () => ({ telo: f().build() }) });
+export const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass, brake: mass * 0.85 }, exterier: () => ({ telo: f().build() }) });
 export const NAKLADNE = {
   EAS: V('EAS', 'Vysokostenný vozeň s uhlím', 'Eas', 14.04, 4.5, 78000, () => otvoreny(14.04, HN, 1.95, 0x1c1c1e, 0.5)),
   FAL: V('FAL', 'Výsypný vozeň so štrkom', 'Falls', 12.54, 3.8, 80000, () => otvoreny(12.54, ZL, 1.5, 0x9a958c, 0.75)),

@@ -2,7 +2,7 @@
 import { cestaStanic } from './cestovny.js';
 
 const KX = 73200, KY = 111200, MIN_STAT = 30000, NAVYSE = 0.05; // najkratší pobyt pri meškaní a rezerva v jazdnom čase, rovnako v includes/grafikon.php
-export const TYP = { Os: ['osobak', '#7bc96f'], REX: ['osobak', '#c9d65a'], Zr: ['osobak', '#c9d65a'], RRR: ['rychlik', '#ffd23f'], R: ['rychlik', '#ff6b5e'], Ex: ['ic', '#ff6b5e'], EC: ['ic', '#c58bff'], IC: ['ic', '#c58bff'], SC: ['ic', '#c58bff'], RJ: ['ic', '#ffd23f'], rj: ['ic', '#c58bff'], rjx: ['ic', '#c58bff'], EN: ['nocny', '#7fa8ff'], LE: ['ic', '#c58bff'] };
+export const TYP = { Os: ['osobak', '#7bc96f'], REX: ['osobak', '#c9d65a'], Zr: ['osobak', '#c9d65a'], RRR: ['rychlik', '#ffd23f'], R: ['rychlik', '#ff6b5e'], Ex: ['ic', '#ff6b5e'], EC: ['ic', '#c58bff'], IC: ['ic', '#c58bff'], SC: ['ic', '#c58bff'], RJ: ['ic', '#ffd23f'], rj: ['ic', '#c58bff'], rjx: ['ic', '#c58bff'], EN: ['nocny', '#7fa8ff'], LE: ['ic', '#c58bff'], Pn: ['naklad', '#d9a066'], Sl: ['servis', '#ff8a1f'] };
 /** polnoc daného dňa (rok-mesiac-deň + n dní) v slovenskom čase */
 function polnoc(od, n) {
   const [r, m, d] = od.split('-').map(Number), u = Date.UTC(r, m - 1, d + n, 12), p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bratislava', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(u).map((q) => [q.type, +q.value]));
@@ -77,7 +77,7 @@ export class Grafikon {
       if (!p) p = [{ k: a.st * 2, d: 0 }, { k: b.st * 2, d: this.trat(a.st, b.st).d }]; if (k >= 0 && p[0].k !== k) B[B.length - 1].uvrat = true; if (k < 0) B[0].k = p[0].k; const L = p[p.length - 1].d;
       p.slice(1).forEach((q, j, A) => { const kon = j === A.length - 1, t = a.od + (b.pr - a.od) * q.d / L; B.push({ st: q.k >> 1, k: q.k, d: d + q.d, pr: kon ? b.pr : t, od: kon ? b.od : t, zast: kon, stav: '', ...(kon ? { gi: i } : {}) }); }); d += L; k = p[p.length - 1].k;
     }
-    return { cislo: T.cislo, nazov: T.nazov, druh: TYP[T.typ] && TYP[T.typ][0] === 'osobak' ? 'Os' : 'R', body: B, i: 1, ciel: B[B.length - 1].st, gvd: T.id };
+    return { cislo: T.cislo, nazov: T.nazov, druh: { osobak: 'Os', naklad: 'Pn', servis: 'Sl' }[druhMisie(T)] || 'R', body: B, i: 1, ciel: B[B.length - 1].st, gvd: T.id };
   }
 }
 const EXP = { R: 1, Ex: 1, EC: 1, IC: 1, SC: 1, RJ: 1, rj: 1, rjx: 1, EN: 1, LE: 1, RRR: 1 };

@@ -84,7 +84,7 @@ function mytn_gvd( $gvd ) {
 }
 
 function mytn_gvd_druh( $typ ) {
-	return array( 'Os' => 'osobak', 'REX' => 'osobak', 'Zr' => 'osobak', 'R' => 'rychlik', 'RRR' => 'rychlik', 'EN' => 'nocny' )[ $typ ] ?? 'ic';
+	return array( 'Os' => 'osobak', 'REX' => 'osobak', 'Zr' => 'osobak', 'R' => 'rychlik', 'RRR' => 'rychlik', 'EN' => 'nocny', 'Pn' => 'naklad', 'Sl' => 'servis' )[ $typ ] ?? 'ic';
 }
 
 /** Prevzatie vlaku hráčom od zastávky $od. */

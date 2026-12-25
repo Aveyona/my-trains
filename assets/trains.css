@@ -194,3 +194,8 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 .dp-st{margin:10px 0}.dp-st summary{cursor:pointer;padding:8px 0;font-weight:650}.dp-st ol{margin:4px 0 0;padding-left:24px}.dp-st li{margin:0 0 8px}.dp-st span{display:block;color:#c3cbb9}
 @media (max-width:900px){.mt-start{top:104px;width:calc(100vw - 200px);min-width:200px;left:10px;transform:none}.mt-start .tl{flex-wrap:wrap}}
 @media (max-height:520px){.mt-start{top:60px;width:min(400px,calc(100vw - 200px));left:88px;transform:none}.mt-start p{display:none}}
+/* výber online jazdy a práca vlaku */
+.mt-on .typy{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#mytn-app .mt-on .typy button{text-align:left;padding:11px 12px;white-space:normal;line-height:1.3}.mt-on .typy b{display:block;font-size:16px}.mt-on .typy small{display:block;font-weight:400;opacity:.8;margin-top:3px}#mytn-app .mt-on .typy button[aria-pressed=true]{background:#d4500f;border-color:#d4500f;color:#fff}.mt-on .typy button[aria-pressed=true] small{opacity:1}
+.mt-on .mt-card label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}.mt-on .find,.mt-on select{width:min(300px,62%)}.mt-on .cps{max-height:38vh}.mt-menu label[hidden],.mt-menu .seg[hidden]{display:none}
+.mt-cp div.boc b{display:block}.mt-cp strong{color:#fff}.mt-cp .pg{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden}.mt-cp .pg u{display:block;height:100%;background:#ffc65c}
+@media (max-width:560px){.mt-on .typy{grid-template-columns:1fr;gap:6px}#mytn-app .mt-on .typy button{padding:8px 12px}}

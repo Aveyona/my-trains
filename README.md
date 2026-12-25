@@ -26,7 +26,7 @@ npm install
 npm run build   # src/ → assets/trains.js, modely.js, editor.js
 ```
 
-Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/trat.py osm assets/siet`, potom `tools/perony.py`. Cestovný poriadok pripraví `tools/grafikon.py`.
+Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/trat.py osm assets/siet`, potom `tools/perony.py`. Cestovný poriadok pripraví `tools/grafikon.py`, nákladné a servisné vlaky doň potom doplní `tools/naklad.py assets`.
 
 ## Kde čo je
 
@@ -46,6 +46,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/cestujuci.js`, `src/chodci.js` | ľudia na nástupištiach a chodci na cestách pre peších |
 | `src/depo.js`, `src/hala.js`, `src/farby.js` | depo a farby rušňa |
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
+| `src/vyber.js`, `src/misie.js`, `src/praca.js` | výber online jazdy, ponuka misií, nakládka a pracoviská na trati |
 | `src/mapa.js`, `src/online.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |
 | `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |
 | `includes/` | časť pre WordPress: stránka hry, REST, administrácia, plán vývoja (`roadmap.php`) |
