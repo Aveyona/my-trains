@@ -86,7 +86,7 @@ function mytn_poloha_clean( $d ) {
 	};
 	$voz = array();
 	foreach ( is_array( $d['voz'] ?? null ) ? array_slice( $d['voz'], 0, MYTN_MAX_VOZNOV ) : array() as $v ) {
-		if ( is_string( $v ) && preg_match( '/^[A-Z0-9]{1,6}$/', $v ) ) {
+		if ( is_string( $v ) && preg_match( '/^[A-Z0-9]{1,10}$/', $v ) ) {
 			$voz[] = $v;
 		}
 	}
@@ -110,6 +110,7 @@ function mytn_poloha_clean( $d ) {
 		'gvd'  => (int) $n( 'gvd', 0, 9999999, 0 ),
 		'gi'   => (int) $n( 'gi', 0, 120, 0 ),
 		'por'  => (int) $n( 'por', 0, 31, 0 ), // porušenia: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka, 16 nesprávna koľaj
+		'rob'  => (int) $n( 'rob', 0, 1, 0 ), // hráč niečo robí, vlak sa nedá odtiahnuť
 		'lim'  => (int) $n( 'lim', 0, 250, 0 ),
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
@@ -162,7 +163,13 @@ function mytn_sync( WP_REST_Request $q ) {
 	$ja_dis = $dis && $dis['id'] === $uid;
 
 	$data = in_array( $rez, array( 'volne', 'online' ), true ) ? mytn_poloha_clean( $in['ja'] ?? null ) : null;
+	$odt = $data && (int) ( $in['od'] ?? -1 ) >= 0 && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $ts WHERE komu = %d AND typ = 'odtiahnute' AND id > %d AND cas > %d LIMIT 1", $uid, (int) $in['od'], $now - 60000 ) ); // phpcs:ignore WordPress.DB
+	if ( $odt ) {
+		$data = null; // vlak si práve odtiahol iný hráč
+	}
 	if ( $data ) {
+		$pr          = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM $th WHERE user_id = %d AND cas > %d", $uid, $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
+		$data['sod'] = $pr && abs( $data['v'] ) < 0.1 && $pr['e'] === $data['e'] && abs( $pr['s'] - $data['s'] ) < 1.5 && isset( $pr['sod'] ) ? $pr['sod'] : $now; // odkedy vlak stojí
 		$wpdb->replace( $th, array( 'user_id' => $uid, 'rezim' => $rez, 'data' => wp_json_encode( $data, JSON_UNESCAPED_UNICODE ), 'cas' => $now ), array( '%d', '%s', '%s', '%d' ) ); // phpcs:ignore WordPress.DB
 	} else {
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
@@ -207,6 +214,8 @@ function mytn_sync( WP_REST_Request $q ) {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 200", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = json_decode( $r->data, true );
 		if ( $d ) {
+			$d['nec'] = (int) round( ( $now - (int) ( $d['sod'] ?? $now ) ) / 1000 );
+			unset( $d['sod'] );
 			$hr[] = array( 'id' => (int) $r->user_id, 'meno' => mytn_meno( (int) $r->user_id ), 'rezim' => $r->rezim, 'vek' => round( ( $now - (int) $r->cas ) / 1000, 2 ), 'd' => $d );
 		}
 	}
@@ -229,7 +238,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}mytn_zasahy WHERE cas < %d", $now - 172800000 ) ); // phpcs:ignore WordPress.DB
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
 	}
-	$r = new WP_REST_Response( array( 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'vozne' => mytn_vozne_teraz( $now ), 'dispecer' => $dis, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) );
+	$r = new WP_REST_Response( array( 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_odtiahnute( $now ), 'dispecer' => $dis, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) );
 	$r->header( 'Cache-Control', 'no-store' );
 	return $r;
 }

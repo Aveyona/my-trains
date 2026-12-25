@@ -10,7 +10,7 @@ function polnoc(od, n) {
 }
 
 export class Grafikon {
-  constructor(d) { this.d = d; this.zas = new Map(); this.zv = 0; this.trate = null; this.hav = []; this.ziv = new Map(); this.odis = new Map(); this.zmena = true; this.usek = new Map(); this.den = -1; }
+  constructor(d) { this.d = d; this.zas = new Map(); this.zv = 0; this.trate = null; this.hav = []; this.odt = []; this.ziv = new Map(); this.odis = new Map(); this.zmena = true; this.usek = new Map(); this.den = -1; }
   /** zoznam vlakov dneška a tých, čo vyšli včera pred polnocou */
   dnes(now = Date.now()) {
     if (this.V && now < this.kon && now >= this.zac) return this.V;
@@ -28,7 +28,7 @@ export class Grafikon {
     const X = this.trate; if (!X || !this.V) return; this.zmena = false; this.tR = now; const RES = new Map(), H = [], dop = (c, o) => { let l = RES.get(c); if (!l) RES.set(c, l = []); l.push(o); };
     const vloz = (q) => { let i = H.length; H.push(q); while (i) { const p = (i - 1) >> 1; if (H[p].k <= q.k) break; H[i] = H[p]; i = p; } H[i] = q; }, vyber = () => { const v = H[0], q = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1].k < H[c].k) c++; if (H[c].k >= q.k) break; H[i] = H[c]; i = c; } H[i] = q; } return v; };
     for (const h of this.hav) for (const c of h.useky || []) dop(c, { a: h.cas - 30000, b: h.koniec + 60000, s: -1, m: 1e9, id: 0, c: 'havária na trati' });
-    for (const T of this.V) { const z = this.zas.get(T.id) || {}, zi = this.ziv.get(T.id), Z = T.Z; T.S = [{ st: Z[0].st, pr: Z[0].pr, od: 0, cak: '' }]; T.hav = null; for (const h of this.hav) if ((h.vlaky || []).includes(T.id) || (h.zrusene || []).includes(T.id)) T.hav = h; const p = EXP[T.typ] ? 120000 : 0; vloz({ k: Z[0].od - p, T, i: 0, r: Z[0].od + (z[0] || 0) * 1000, z, zi, p }); }
+    for (const T of this.V) { const z = this.zas.get(T.id) || {}, zi = this.ziv.get(T.id), Z = T.Z; T.S = [{ st: Z[0].st, pr: Z[0].pr, od: 0, cak: '' }]; T.hav = null; for (const h of this.hav) if ((h.vlaky || []).includes(T.id) || (h.zrusene || []).includes(T.id)) T.hav = h; for (const [id, cas] of this.odt) if (id === T.id) T.hav = { cas, koniec: cas }; /* odtiahol ho hráč */ const p = EXP[T.typ] ? 120000 : 0; vloz({ k: Z[0].od - p, T, i: 0, r: Z[0].od + (z[0] || 0) * 1000, z, zi, p }); }
     while (H.length) {
       const { T, i, r, z, zi, p } = vyber(), Z = T.Z, s = T.S[i], u = X.t[T.id % 10000][i], R = X.r[u] || []; if (T.hav && r > T.hav.cas) { for (let k = i; k < Z.length; k++) { if (k > i) T.S.push({ st: Z[k].st, pr: 9e15, od: 9e15, cak: '' }); else s.od = 9e15; } continue; }
       let t = r; const kl = T.id * 128 + i, bol = this.odis.get(kl); if (zi && zi.i === i && zi.stoji) t = Math.max(t, now + 15000); // vlak hráča ešte neodišiel

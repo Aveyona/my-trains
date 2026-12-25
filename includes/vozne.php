@@ -10,6 +10,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_VOZNE_HRAC  = 6; // najviac odstavených súprav jedného hráča, potom zmizne najstaršia
 const MYTN_VOZNE_SPOLU = 80;
 const MYTN_VOZNE_DNI   = 7;
+const MYTN_VOZNE_NECINNY = 170; // sekúnd bez pohybu, po ktorých sa dá odtiahnuť vlak hráča
+
+/** Vlaky z grafikonu, ktoré hráči odtiahli: array( array( vlak, čas ), … ). */
+function mytn_odtiahnute( $now ) {
+	$o = get_transient( 'mytn_odtiahnute' );
+	return array_values( array_filter( is_array( $o ) ? $o : array(), function ( $q ) use ( $now ) {
+		return $q[1] > $now - DAY_IN_SECONDS * 1000;
+	} ) );
+}
 
 function mytn_vozne_install() {
 	global $wpdb;
@@ -48,6 +57,40 @@ function mytn_vozne_pri( $uid, $x, $y, $now ) {
 function mytn_vozne_rest( $uid, $in, $now ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_vozne';
+	if ( 'voznegvd' === $in['akcia'] ) { // vlak z grafikonu, ktorý stojí v stanici
+		$id = (int) ( $in['gvd'] ?? 0 );
+		$o  = mytn_odtiahnute( $now );
+		if ( ! mytn_gvd( $id ) ) {
+			return new WP_Error( 'vozne', 'Taký vlak dnes nejazdí.', array( 'status' => 404 ) );
+		}
+		if ( in_array( $id, array_column( $o, 0 ), true ) ) {
+			return new WP_Error( 'vozne', 'Tento vlak už odtiahol iný rušeň.', array( 'status' => 409 ) );
+		}
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE gvd = %d AND stav = 'ide' LIMIT 1", $id ) ) ) { // phpcs:ignore WordPress.DB
+			return new WP_Error( 'vozne', 'Tento vlak vedie iný hráč.', array( 'status' => 409 ) );
+		}
+		$o[] = array( $id, $now );
+		set_transient( 'mytn_odtiahnute', array_slice( $o, -60 ), DAY_IN_SECONDS );
+		return array( 'ok' => true );
+	}
+	if ( 'voznehrac' === $in['akcia'] ) { // vlak hráča, ktorý dlho stojí a nič nerobí
+		$h  = (int) ( $in['hrac'] ?? 0 );
+		$th = $wpdb->prefix . 'mytn_hraci';
+		$r  = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM $th WHERE user_id = %d AND rezim = 'online' AND cas > %d", $h, $now - 30000 ) ); // phpcs:ignore WordPress.DB
+		$d  = $r ? json_decode( $r->data, true ) : null;
+		if ( ! $d || $h === $uid || ! mytn_vozne_pri( $uid, $d['x'], $d['y'], $now ) ) {
+			return new WP_Error( 'vozne', 'Tento vlak pri tebe nestojí.', array( 'status' => 409 ) );
+		}
+		if ( ! empty( $d['rob'] ) || ! empty( $d['zav'] ) || abs( $d['v'] ) > 0.1 || $now - (int) ( $d['sod'] ?? $now ) < MYTN_VOZNE_NECINNY * 1000 ) {
+			return new WP_Error( 'vozne', 'Hráč vlak ešte vedie. Odtiahnuť sa dá, až keď aspoň 3 minúty stojí a nič nerobí.', array( 'status' => 409 ) );
+		}
+		if ( 1 !== $wpdb->delete( $th, array( 'user_id' => $h ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
+			return new WP_Error( 'vozne', 'Tento vlak už odtiahol iný rušeň.', array( 'status' => 409 ) );
+		}
+		$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $h, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->insert( $wpdb->prefix . 'mytn_spravy', array( 'od' => $uid, 'komu' => $h, 'typ' => 'odtiahnute', 'text' => '', 'ciel' => -1, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		return array( 'ok' => true );
+	}
 	if ( 'voznevezmi' === $in['akcia'] ) {
 		$id = (int) ( $in['vozne'] ?? 0 );
 		$r  = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM $t WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB

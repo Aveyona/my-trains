@@ -4,6 +4,7 @@ import { Vlak } from './vlak.js';
 import { posunDielu } from './dvojica.js';
 
 const DOSAH = 6; // najviac koľko metrov od vozňov sa dá spriahnuť
+const NECINNY = 180; // sekúnd bez pohybu, po ktorých sa dá odtiahnuť vlak iného hráča
 const obrat = (l) => ({ e: l.e, s: l.s, d: -l.d });
 const BEZ = { len: 0, bogie: 0, wheel: 0.5 }; // odstavená súprava nemá rušeň, poloha H je predné spriahadlo prvého vozňa
 
@@ -22,7 +23,7 @@ export class Spriahlo {
   /** postaví vozne podľa záznamu; vráti false, keď tam ešte nie sú načítané koľaje */
   postav(id, j, meno) { const { net } = this.h; if (!j || !j.voz || !j.voz.length || !j.P.length || j.P.some((p) => !net.edges[p[0]]) || !net.edges[j.e] || j.voz.some((v) => !this.h.zname(v))) return false; this.zmaz(id); const o = this.novy(id, j, meno); o.set(j.voz, BEZ); o.zPolohy(j); this.M.set(id, o); o.pose(0, 0, 0); return true; }
   prepni() {
-    const { S, toast, vlak } = this.h; if (Math.abs(S.v) > 0.05) return toast('Vozne sa dajú odpojiť a pripojiť, až keď vlak stojí.'); if (vlak.car) return toast('Najprv sa vráť do rušňa (K).'); if (this.caka) return; const n = this.h.povol(); if (n) return toast(n); if (vlak.voz.length) return this.odpoj(); if (!this.M.size) return toast('Rušeň ide bez vozňov a na okolí žiadne odstavené nie sú.'); return this.pripoj();
+    const { S, toast, vlak } = this.h; if (Math.abs(S.v) > 0.05) return toast('Vozne sa dajú odpojiť a pripojiť, až keď vlak stojí.'); if (vlak.car) return toast('Najprv sa vráť do rušňa (K).'); if (this.caka) return; const n = this.h.povol(); if (n) return toast(n); if (vlak.voz.length) return this.odpoj(); return this.pripoj();
   }
   odpoj() {
     const { vlak, S, snd, toast } = this.h, k = vlak.loko, id = 'm' + ++this.n, H = vlak.at(k.bogie + k.len / 2 + posunDielu(k)), o = this.novy(id, null, ''), i = vlak.P.indexOf(H.p); Object.assign(o, { voz: vlak.voz, P: vlak.P.slice(0, i + 1).map((p) => ({ e: p.e, d: p.d })), H: obrat(obrat(H)), T: obrat(obrat(vlak.T)) }); o.prepocitaj(); this.M.set(id, o);
@@ -44,11 +45,24 @@ export class Spriahlo {
   }
   /** koľko metrov je voľných po odstavené vozne; počíta sa len blízko nich */
   volno(sg) { if (!this.M.size) return 1e9; const O = this.blizke(90); if (!O.length) return 1e9; const n = this.pred(sg, 90, O); return n && n.m > -8 ? Math.max(0, n.m) : 1e9; }
-  najblizsie() { let n = null; for (const s of [-1, 1]) { const q = this.pred(s, 400); if (q && q.m > -8 && (!n || q.m < n.m)) n = q; } return n; }
+  /** cudzie vlaky v okolí ako súpravy na pripojenie: rušeň je prvé vozidlo; c = { typ: 'ai' | 'hrac', id, cislo, dovod } */
+  cudzie() {
+    const { net, center } = this.h, o = []; for (const q of this.h.cudzie()) {
+      const V = q.V, s = V.loko; if (!V.H || !V.T || !V.P.length || Math.hypot(q.L.body.position.x - center.x, q.L.body.position.z - center.z) > 700) continue; const dva = s.diely === 2 && q.L.par, zR = dva ? { len: 2 * s.len, bogie: s.len / 2 + s.bogie } : { len: s.len, bogie: s.bogie };
+      const u = Object.create(Vlak.prototype); let D = 0; const voz = [zR, ...V.voz.map((v) => v.z)].map((z) => { const w = { z, D: D + z.len / 2 }; D += z.len; return w; }), P = V.P.map((p) => ({ e: p.e, d: p.d })), H = { e: V.H.e, s: V.H.s, d: V.H.d }; net.move(H, s.len / 2 - s.bogie, null, (l) => P.push({ e: l.e, d: l.d })); Object.assign(u, { net, loko: BEZ, voz, P, H, L: D - voz[voz.length - 1].z.len / 2 + voz[voz.length - 1].z.bogie }); u.T = u.at(u.L); u.c = q; u.ids = ['R' + q.rus.toUpperCase(), ...V.voz.map((v) => v.t.m.id)]; o.push(u);
+    } return o;
+  }
+  najblizsie(C = []) { let n = null; for (const s of [-1, 1]) { const q = this.pred(s, 400, this.blizke(460).concat(C)); if (q && q.m > -8 && (!n || q.m < n.m)) n = q; } return n; }
   async pripoj() {
-    const { S, toast } = this.h, n = this.najblizsie(); if (!n) return toast('Vozne nie sú na tvojej koľaji. Prestav výhybky a príď k nim.'); if (n.m > DOSAH) return toast(`Vozne sú ďaleko, ešte <b>${Math.round(n.m)} m</b>. Príď k nim bližšie než na ${DOSAH} metrov.`);
-    const id = String(n.o.id); if (id[0] === 'v') { const on = this.h.online(); if (!on) return; this.caka = true; try { await on.api({ akcia: 'voznevezmi', vozne: +id.slice(1) }); } catch (e) { this.caka = false; if (e.status === 409 || /vzal/.test(e.message)) this.zmaz(n.o.id); return toast(this.h.esc(e.message), 'bad'); } this.caka = false; this.vzate.set(id, performance.now()); if (!S.run) return; S.v = 0; }
+    const { S, toast } = this.h, n = this.najblizsie(this.cudzie()); if (!n) return toast('Na tvojej koľaji nie sú žiadne odstavené vozne ani stojaci vlak. Prestav výhybky a príď k nim.'); if (n.m > DOSAH) return toast(`Vozne sú ďaleko, ešte <b>${Math.round(n.m)} m</b>. Príď k nim bližšie než na ${DOSAH} metrov.`);
+    if (n.o.c) return this.vezmiVlak(n.o); const id = String(n.o.id); if (id[0] === 'v') { const on = this.h.online(); if (!on) return; this.caka = true; try { await on.api({ akcia: 'voznevezmi', vozne: +id.slice(1) }); } catch (e) { this.caka = false; if (e.status === 409 || /vzal/.test(e.message)) this.zmaz(n.o.id); return toast(this.h.esc(e.message), 'bad'); } this.caka = false; this.vzate.set(id, performance.now()); if (!S.run) return; S.v = 0; }
     const q = this.najblizsie(); this.spoj(q && q.o === n.o ? q : n);
+  }
+  /** pripojí cudzí stojaci vlak aj s rušňom */
+  async vezmiVlak(u) {
+    const { S, toast, esc } = this.h, c = u.c; if (c.dovod) return toast(esc(c.dovod), 'bad'); if (u.ids.length > 15) return toast('Taký dlhý vlak neutiahneš.', 'bad'); if (c.typ === 'hrac' && c.nec < NECINNY) return toast(`Vlak vedie hráč <b>${esc(c.cislo)}</b>. Odtiahnuť sa dá, až keď aspoň 3 minúty stojí a nič nerobí.`, 'bad');
+    const on = this.h.online(); this.caka = true; try { if (on) await on.api(c.typ === 'hrac' ? { akcia: 'voznehrac', hrac: c.id } : { akcia: 'voznegvd', gvd: c.id }); } catch (e) { this.caka = false; return toast(esc(e.message), 'bad'); } this.caka = false; if (!S.run) return; S.v = 0;
+    const id = 'm' + ++this.n, j = { voz: u.ids, P: u.P.map((p) => [p.e, p.d]), e: u.H.e, s: u.H.s, d: u.H.d }; this.h.odtiahnuty(c); if (!this.postav(id, j)) return toast('Vlak sa nepodarilo pripojiť.', 'bad'); const n = this.najblizsie(); if (n && n.o.id === id) { this.spoj(n); toast(`Vlak <b>${esc(c.cislo)}</b> je pripojený aj s rušňom, môžeš ho odtiahnuť.`, 'ok'); }
   }
   spoj(n) {
     const { vlak, S, toast, snd } = this.h, o = n.o, V = o.voz, a = V[0], b = V[V.length - 1], N = o.at(a.D - a.z.bogie), Z = o.at(b.D + b.z.bogie), dl = b.D + b.z.bogie - a.D + a.z.bogie; let P = o.P.slice(o.P.indexOf(Z.p), o.P.indexOf(N.p) + 1).map((p) => ({ e: p.e, d: p.d })), H = { e: N.e, s: N.s, d: N.d }, T = { e: Z.e, s: Z.s, d: Z.d };
