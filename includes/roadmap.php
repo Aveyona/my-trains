@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.52.1', '25. 12. 2026', 'Vectron: pult postavený nanovo podľa podkladov. Diely panela na seba presne nadväzujú, tri rovnaké obrazovky, páky v štrbinách so stupnicami, oblúkový modrý lem, popisy pri gombíkoch.' ),
 		array( '0.52.0', '25. 12. 2026', 'Rušeň 361 (prestavaný Peršing) a oprava kabín: Vectron má podľa podkladov nový pult, stĺpiky, strop, dvere aj obloženie bez škár, v ostatných rušňoch sú zalepené medzery a zadná stena má svoju výbavu.' ),
 		array( '0.51.0', '25. 12. 2026', 'Stanica Ružomberok: historická budova s vyrezávaným štítom a vežičkou, kryté nástupište na liatinových stĺpoch s reťazami, stavadlová veža a prednádražie. Cesty vedľa trate sú naprieč rovné aj na násype a v záreze. Autá stoja na štyroch kolesách a presne kopírujú sklon cesty.' ),
 		array( '0.50.1', '25. 12. 2026', 'Z nástupíšť zmizli lampy v tvare T. V noci stanicu osvetľujú okná a svietidlá na stenách staničnej budovy.' ),
