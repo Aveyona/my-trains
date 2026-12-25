@@ -8,6 +8,7 @@ import { POC, SNEH } from './rocne.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
 import { Mosty } from './mosty.js';
+import { useky, zarez } from './zarez.js';
 import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 
@@ -144,8 +145,10 @@ export class Land {
     const blds = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15);
     const mos = this.bezCiest ? [] : this.mosty.okolo(need.map(([a]) => a), ox, oz, ox + C, oz + C);
     const G = new THREE.Group(); G.position.set(ox, 0, oz);
-    const st = (segs.length || mos.length) && lod < 2 ? (lod ? 5 : 2.5) : lod === 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
+    const ces = lod < 2 && !this.bezCiest ? useky(this, tiles, ox, oz, C) : null, svah = ces && ces.sklon > 0.25; // cesta v svahu potrebuje jemnejší terén
+    const st = (segs.length || mos.length || svah) && lod < 2 ? (lod ? 5 : 2.5) : lod === 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
     if (st < 6) { const b = g.slice(); for (let j = 1; j < m - 1; j++) for (let i = 1; i < m - 1; i++) { const k = j * m + i; b[k] = (g[k] * 4 + (g[k - 1] + g[k + 1] + g[k - m] + g[k + m]) * 2 + g[k - m - 1] + g[k - m + 1] + g[k + m - 1] + g[k + m + 1]) / 16; } g = b; }
+    if (ces && ces.length && (svah || st < 6)) zarez(ces, g, m, ox - st, oz - st, st);
     if (mos.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.teren(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos);
     const plo = this.world.plochy.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15); if (segs.length || blds.length || plo.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.conform(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], segs, blds, plo);
     // sieť so sukňou proti škáram
