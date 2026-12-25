@@ -22,7 +22,7 @@ function mytn_roadmap() {
 			array( 'Skutočný výškový profil terénu a trate (kopce, násypy, zárezy), hory do 36 km', 1 ),
 			array( 'Lesy, polia, Váh, Liptovská Mara a cesty podľa mapy, vznikajú počas jazdy', 1 ),
 			array( 'Budovy obcí, mosty, priecestia', 1 ),
-			array( 'Presné modely staníc podľa fotiek, prvá Liptovská Teplá', 0 ),
+			array( 'Presné modely staníc podľa fotiek, hotová Liptovská Teplá', 1 ),
 			array( 'Počasie a ročné obdobia', 0 ),
 		) ),
 		array( 'n' => 3, 'title' => 'Prevádzka', 'status' => 'next', 'goal' => 'Jazda podľa pravidiel, nielen voľné jazdenie.', 'items' => array(
@@ -46,7 +46,7 @@ function mytn_roadmap() {
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Karta Stavby: presné modely mimo staníc, prvá Vodná elektráreň Bešeňová', 1 ),
 			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
-			array( 'Preddefinované stanice: presné modely podľa fotiek, prvá Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky)', 1 ),
+			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky) a Liptovská Teplá', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
 			array( 'Skúšobná jazda z editora, porovnanie, meranie výkonu', 0 ),
@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.43.0', '25. 12. 2026', 'Stanica Liptovská Teplá podľa fotografií: poschodová budova so štítmi a balkónom, kryté nástupište na drevených stĺpoch, prístavba s názvom stanice, sklad, parkovisko a zeleň. Chodci už nezapadajú do dlažby pri budove.' ),
 		array( '0.42.0', '25. 12. 2026', 'Tri nové rušne: 163 a 162 „Peršing“ s tyrkysovým pultom a 263 „Princezná“ s mriežkami na boku, sivým pultom a zelenými pákami. Každý má vlastný náter, údaje a poradie spúšťania, v depe si ich prezrieš a prefarbíš.' ),
 		array( '0.41.1', '25. 12. 2026', 'Oprava: otvorené dvere vozňov už neostanú stáť pri trati, keď sa súprava vymení, rušeň obehne vlak alebo sa hra obnoví na inom mieste.' ),
 		array( '0.41.0', '25. 12. 2026', 'Stromy podľa satelitnej mapy porastu: remízky, brehy, pásy pri trati a potokoch a stromy v záhradách, ktoré v mape chýbali (celé Slovensko, zblízka aj v diaľke).' ),

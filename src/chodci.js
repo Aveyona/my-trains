@@ -12,7 +12,9 @@ export class Chodci {
     this.lines = L; this.D = D; this.L = this.L.filter((q) => L.some((l) => l.g === q.l.g));
   }
   bod(l, s, o, q) { const S = l.g.cs, g = l.g; let i = 1; while (i < S.length - 1 && S[i] < s) i++; const d = S[i] - S[i - 1] || 1e-9, k = (s - S[i - 1]) / d, tx = (g[2 * i] - g[2 * i - 2]) / d, tz = (g[2 * i + 1] - g[2 * i - 1]) / d; q.x = g[2 * i - 2] + tx * d * k - tz * o; q.z = g[2 * i - 1] + tz * d * k + tx * o; q.tx = tx; q.tz = tz; return q; }
-  vyska(q) { const land = this.world.land; let y = q.l.f.b === 'bridge' ? land.mosty.vyska(q.l.f, q.x, q.z) : null; if (y === null || y === undefined) y = land.y(q.x, q.z, null); return y; }
+  vyska(q) {
+    const land = this.world.land; for (const { ob: [X, Z, ux, uz, a, b, c, d], y } of this.world.dlazby) { const dx = q.x - X, dz = q.z - Z, u = dx * ux + dz * uz, v = -dx * uz + dz * ux; if (u < a || u > b || v < c - 0.8 || v > d) continue; const w = Math.max(v, c + 0.45); q.x = X + u * ux - w * uz; q.z = Z + u * uz + w * ux; return y; } // nesmie zísť z hrany do koľajiska
+    let y = q.l.f.b === 'bridge' ? land.mosty.vyska(q.l.f, q.x, q.z) : null; if (y === null || y === undefined) y = land.y(q.x, q.z, null); return y; }
   pridaj(c, prve) {
     const w = Math.random() * this.D, l = this.lines.find((q) => q.w >= w); if (!l) return; const s = Math.random() * l.len, d = Math.random() < 0.5 ? 1 : -1, sir = l.f.pe ? 1.4 : 0.5, o = d * (0.25 + Math.random() * 0.5) * sir, p = this.bod(l, s, o, {}), D = Math.hypot(p.x - c.x, p.z - c.z); if (D > R || (!prve && D < 140)) return;
     const v = 1.05 + Math.random() * 0.45; for (let i = 0, n = Math.random() < 0.4 ? 2 : 1; i < n; i++) this.L.push({ ...this.vzhlad(), l, s: s - i * 0.2, d, o: o + i * 0.62 * (o > 0 ? -1 : 1), r: v, v: 1, w: 1, f: Math.random() * 6, a: null });
