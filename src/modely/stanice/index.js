@@ -35,8 +35,18 @@ import { levoca } from './levoca.js';
 import { podhradie } from './podhradie.js';
 import { lubochna } from './lubochna.js';
 import { kosice } from './kosice.js';
+import { martin } from './martin.js';
+import { trencin } from './trencin.js';
+import { puchov } from './puchov.js';
+import { zvolen } from './zvolen.js';
+import { bystrica } from './bystrica.js';
+import { presov } from './presov.js';
+import { trnava } from './trnava.js';
+import { zilina } from './zilina.js';
+import { blava } from './blava.js';
 
 export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
   'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
   'Poprad-Tatry': poprad, 'Vydrník': vydrnik, 'Spišská Nová Ves': snv, 'Markušovce': markusovce, 'Spišské Vlachy': spvlachy, 'Krompachy': krompachy, 'Margecany': margecany, 'Margecany zastávka': margecanyz, 'Kysak': kysak,
-  'Kostoľany nad Hornádom': kostolany, 'Richnava': richnava, 'Olcnava': olcnava, 'Štrba zastávka': strbaz, 'Kraľovany': kralovany, 'Turany': turany, 'Sučany': sucany, 'Vrútky': vrutky, 'Kežmarok': kezmarok, 'Levoča': levoca, 'Spišské Podhradie': podhradie, 'Ľubochňa': lubochna, 'Košice': kosice };
+  'Kostoľany nad Hornádom': kostolany, 'Richnava': richnava, 'Olcnava': olcnava, 'Štrba zastávka': strbaz, 'Kraľovany': kralovany, 'Turany': turany, 'Sučany': sucany, 'Vrútky': vrutky, 'Kežmarok': kezmarok, 'Levoča': levoca, 'Spišské Podhradie': podhradie, 'Ľubochňa': lubochna, 'Košice': kosice,
+  'Martin': martin, 'Trenčín': trencin, 'Púchov': puchov, 'Zvolen osobná stanica': zvolen, 'Banská Bystrica': bystrica, 'Prešov': presov, 'Trnava': trnava, 'Žilina osobná stanica': zilina, 'Bratislava hlavná stanica': blava };

@@ -50,5 +50,9 @@ export function stavebnica({ F = 0.35, OM = 0xefeee8, SOK = 0x6d6a63, vs = 0.7, 
   /** dlažba od x0 po x1; siaha hlboko pod terén */
   X.dlazba = (x0, x1, z0, z1, { c = 0x948d84, k = 2.4, y = F } = {}) => { b.box((x0 + x1) / 2, y - 0.6, (z0 + z1) / 2, x1 - x0, 1.2, z1 - z0, c); if (k) for (let x = x0 + k; x < x1; x += k) b.box(x, y + 0.003, (z0 + z1) / 2, 0.03, 0.01, z1 - z0, 0x7a746b); };
   X.zabradlie = (L, { c = 0x4a5a50, h = 1, y = F, n = 1.8 } = {}) => { for (let i = 1; i < L.length; i++) { const [a, d] = L[i - 1], [x, z] = L[i], l = Math.hypot(x - a, z - d), m = Math.max(1, Math.round(l / n)); for (let k = 0; k <= m; k++) b.rod([a + (x - a) * k / m, y - 0.6, d + (z - d) * k / m], [a + (x - a) * k / m, y + h, d + (z - d) * k / m], 0.03, c, 5); for (const q of [h * 0.5, h]) b.rod([a, y + q, d], [x, y + q, z], 0.025, c, 5); } };
+  /** ploché prestrešenie na stĺpoch: Z = polohy radov stĺpov, y = spodok strechy */
+  X.krov = (x0, x1, z0, z1, y, { c = 0xb9b5ab, l = 0x8f8a80, pod = 0x9a958a, st = 0x5a5650, Z = [z0 + 0.5], k = 5, h = 0.35, r = 0.12, sv = 1 } = {}) => { const m = (x0 + x1) / 2, n = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0; b.box(m, y + h / 2, n, w, h, d, l).box(m, y - 0.03, n, w - 0.2, 0.06, d - 0.2, pod).box(m, y + h + 0.02, n, w - 0.4, 0.04, d - 0.4, c); const q = Math.max(1, Math.round((w - 1) / k)); for (let i = 0; i <= q; i++) for (const z of Z) { const x = x0 + 0.5 + (w - 1) * i / q; b.box(x, (F + y) / 2 - 0.2, z, r * 2, y - F + 0.4, r * 2, st); } if (sv) for (let x = x0 + 5; x < x1; x += 10) X.svetlo(x, y - 0.03, n + 0.15); };
+  /** rad rovnakých okien od a po c na stene d/k */
+  X.rad = (d, k, a, c, y, w, h, n, o = {}) => { for (let i = 0; i < n; i++) X.okno(d, k, a + (c - a) * (i + 0.5) / n, y, w, h, o); };
   X.von = () => ({ G, b, o, t, svetla, lampy }); return Object.assign(X, { G, b, o, t, svetla, lampy, F });
 }
