@@ -45,7 +45,7 @@ function mytn_roadmap() {
 			array( 'Základ: kamera, hľadanie, vrstvy, výber a skrytie objektov, koncept, zverejnenie, história', 1 ),
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
-			array( 'Preddefinované stanice: presné modely podľa fotiek, prvá Liptovské Vlachy (západná časť budovy čaká na fotky)', 1 ),
+			array( 'Preddefinované stanice: presné modely podľa fotiek, prvá Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky)', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
 			array( 'Skúšobná jazda z editora, porovnanie, meranie výkonu', 0 ),
@@ -62,6 +62,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.34.0', '25. 12. 2026', 'Liptovské Vlachy podľa ďalších fotografií: opotrebovaný asfalt s prasklinami a poklopmi, technická budova, pruhované stožiare, lampy a vedenie, stromy a kríky okolo stanice a graffiti na stenách, stĺpoch aj prístrešku. Okolie stanice vie mať stromy a autá na presných miestach.' ),
 		array( '0.33.0', '25. 12. 2026', 'Spúšťanie rušňa: v stanici sa začína s vypnutým rušňom. Postup má 11 krokov: riadenie, zberač na trolej, ohlásenie výpravcovi cez vysielačku, zelená na návestidle, hlavný vypínač, kompresor, ventilátory, reflektory, skúška brzdy, smer a rozbeh. Prvok v kabíne ukazuje krúžok, kláves N urobí krok za teba, postup sa dá preskočiť alebo vypnúť v menu. Každý rušeň má vlastný postup, popísaný je aj v depe.' ),
 		array( '0.32.2', '25. 12. 2026', 'Krajšie cesty: jednosmerné vetvy majú jeden pruh a pri pripojení sa plynule rozšíria, okrajové čiary už neprechádzajú cez križovatky, stredová čiara sa pred križovatkou končí a lomené zákruty sú zaoblené. Stromy pri ceste stoja ďalej od krajnice.' ),
 		array( '0.32.1', '25. 12. 2026', 'Dvere vlaku sa otvárajú prednostne na strane staničnej budovy a z okienka sa pozeráš na ňu. Výpravca sa postaví tak, aby ho nezakrývala lampa.' ),

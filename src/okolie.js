@@ -9,7 +9,7 @@ const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72
 
 export class Okolie {
   constructor(scene, net, land) { Object.assign(this, { scene, net, land }); this.d = new Map(); land.okolie = this; this.fl = new Flota(scene, 60); }
-  reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.land.extra = null; this.land.over = []; }
+  reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.land.extra = null; this.land.over = []; this.land.vysadba = []; }
   /** stiahne okolie zo servera, keď sa vlak blíži k stanici */
   near(zoz, x, z, r) {
     const jobs = []; for (const nm in zoz) { if (this.d.has(nm)) continue; const st = this.net.stations.find((s) => s.name === nm); if (!st || Math.hypot(st.x - x, st.z - z) > r) continue; const o = {}, gen = this.net.gen; this.d.set(nm, o);
@@ -22,6 +22,7 @@ export class Okolie {
   prep(o, d) { // plochy sa maľujú spolu s mapou
     const E = this.land.extra || (this.land.extra = { landuse: [], transportation: [] }), feat = (pts, t, c) => { const r = new Float32Array(pts.length * 2); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; pts.forEach((p, i) => { r[2 * i] = p[0]; r[2 * i + 1] = p[1]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }); return { t, c, s: '', b: '', h: 0, r: [r], x0, x1, z0, z1 }; };
     for (const p of d.parkoviska || []) E.landuse.push(feat(p.p.map((q) => this.xy(q)), 3, p.povrch === 'strk' ? 'parking_strk' : 'parking')); for (const p of d.chodniky || []) E.transportation.push(feat(p.p.map((q) => this.xy(q)), 2, 'chodnik'));
+    for (const s of d.vysadba || []) { const [x, z] = this.xy(s.p); this.land.vysadba.push([x, z, s.t, s.s]); } // stromy a kríky na presnom mieste
     for (const b of d.budovy || []) { const [x, z] = this.xy(b.p); this.land.over.push({ x, z, farba: FA[b.farba], h: b.poschodia ? b.poschodia * 3 : 0 }); }
   }
   build(o) {
@@ -33,6 +34,7 @@ export class Okolie {
           if (k.povrch !== 'strk' && !k.bezCiar) for (const e of [-1.37, 1.37]) { const m = [x + u[0] * e, z + u[1] * e], h = [v[0] * 2.4, v[1] * 2.4], g = [u[0] * 0.06, u[1] * 0.06], A = (i, j) => { const X = m[0] + h[0] * i + g[0] * j, Z = m[1] + h[1] * i + g[1] * j; return [X - ox, Y(X, Z) + 0.03, Z - oz]; }; const f = [A(-1, -1), A(1, -1), A(1, 1), A(-1, 1)]; b.quad(...f, 0xd8d8d2); b.quad(...f.reverse(), 0xd8d8d2); }
           if (r() < 0.62 && o.cars.length < 55 && volne-- > 0) { const t = r(); o.cars.push({ k: t < 0.5 ? 0 : t < 0.9 ? 1 : 2, x: x + (r() - 0.5) * 0.3, z: z + (r() - 0.5) * 0.5, y: Y(x, z) + 0.02, a: Math.atan2(-v[0], -v[1]) + (r() < 0.75 ? 0 : Math.PI) + (r() - 0.5) * 0.05, c: FARBY[r() * FARBY.length | 0], off: true }); } } if (!any && y > 14) break; }
     }
+    for (const c of d.auta || []) { const [x, y, z] = P(c.p), a = c.a * Math.PI / 180; o.cars.push({ k: c.k || 0, x, z, y: y + 0.05, a: Math.atan2(-Math.sin(a), Math.cos(a)), c: c.c, off: true }); } // a = azimut
     for (const z of d.zastavky || []) { const [x, y, q] = P(z.p); if (!je('zastavka', x, y, q, 1.6, 2.9)) continue; const X = x - ox, Z = q - oz; b.rod([X, y - 0.2, Z], [X, y + 2.7, Z], 0.04, 0x8f9598).box(X, y + 2.45, Z, 0.5, 0.5, 0.04, 0xe8c21c).box(X, y + 1.5, Z + 0.03, 0.42, 0.6, 0.03, 0xf2f2ec); b.box(X + 1.9, y + 0.45, Z, 1.6, 0.06, 0.4, 0x8a5a2c).box(X + 1.3, y + 0.2, Z, 0.08, 0.5, 0.36, 0x3a3f43).box(X + 2.5, y + 0.2, Z, 0.08, 0.5, 0.36, 0x3a3f43); }
     const S = (d.stlpy || []).map((s) => { const p = P(s.p); if (!je('stlp', p[0], p[1], p[2], 0.6, 9.7)) return p; b.rod([p[0] - ox, p[1] - 0.5, p[2] - oz], [p[0] - ox, p[1] + 9.5, p[2] - oz], 0.13, 0x8d877b, 8).box(p[0] - ox, p[1] + 9.1, p[2] - oz, 1.7, 0.1, 0.1, 0x6b6f70); if (s.trafo) b.box(p[0] - ox, p[1] + 6.4, p[2] - oz, 1.0, 1.1, 0.8, 0x7d8386); return p; });
     for (const l of d.vedenia || []) { const V = l.map((p) => this.xy(p)); for (let i = 1; i < V.length; i++) for (const e of [-0.7, 0, 0.7]) { const A = V[i - 1], B = V[i], ya = Y(A[0], A[1]) + 9.2, yb = Y(B[0], B[1]) + 9.2; if (Math.hypot(A[0] - ox, A[1] - oz) > 900) continue; let pr = null; for (let k = 0; k <= 8; k++) { const t = k / 8, c = [A[0] + (B[0] - A[0]) * t + e - ox, ya + (yb - ya) * t - 4 * 0.9 * t * (1 - t), A[1] + (B[1] - A[1]) * t - oz]; if (pr) w.push(...pr, ...c); pr = c; } } }

@@ -4,9 +4,9 @@ import { Builder } from '../../build.js';
 import { MEADOW, rng } from '../../nature.js';
 import { zasnez } from '../../rocne.js';
 
-const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-const brizolit = () => tex(256, 256, (g, w) => { const r = rng(17); g.fillStyle = '#e6e2da'; g.fillRect(0, 0, w, w); for (let i = 0; i < 5200; i++) { const v = 176 + r() * 79 | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 16},.75)`; const x = r() * w, y = r() * w, s = 1.2 + r() * 2.6; g.fillRect(x, y, s, s); g.fillStyle = 'rgba(60,50,40,.22)'; g.fillRect(x, y + s, s, 1); } });
-const tehla = () => tex(256, 256, (g, w) => { const r = rng(23); g.fillStyle = '#9c8f83'; g.fillRect(0, 0, w, w); for (let j = 0; j < 8; j++) for (let i = -1; i < 4; i++) { const v = 0.8 + r() * 0.35; g.fillStyle = `rgb(${172 * v | 0},${84 * v | 0},${56 * v | 0})`; g.fillRect(i * 64 + (j % 2 ? 32 : 0) + 2, j * 32 + 2, 60, 28); } });
+export const textura = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const brizolit = () => textura(256, 256, (g, w) => { const r = rng(17); g.fillStyle = '#e6e2da'; g.fillRect(0, 0, w, w); for (let i = 0; i < 5200; i++) { const v = 176 + r() * 79 | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 16},.75)`; const x = r() * w, y = r() * w, s = 1.2 + r() * 2.6; g.fillRect(x, y, s, s); g.fillStyle = 'rgba(60,50,40,.22)'; g.fillRect(x, y + s, s, 1); } });
+const tehla = () => textura(256, 256, (g, w) => { const r = rng(23); g.fillStyle = '#9c8f83'; g.fillRect(0, 0, w, w); for (let j = 0; j < 8; j++) for (let i = -1; i < 4; i++) { const v = 0.8 + r() * 0.35; g.fillStyle = `rgb(${172 * v | 0},${84 * v | 0},${56 * v | 0})`; g.fillRect(i * 64 + (j % 2 ? 32 : 0) + 2, j * 32 + 2, 60, 28); } });
 let M = null;
 /** spoločné materiály, vytvoria sa pri prvej stanici */
 export const materialy = () => {
@@ -24,4 +24,4 @@ export class Mur extends Builder {
 }
 /** obrázok na stenu; smer = otočenie okolo y (0 = pozerá na +z) */
 const OBR = new Map();
-export function obraz(w, h, px, smer, x, y, z, f) { if (!OBR.has(f)) OBR.set(f, new THREE.MeshStandardMaterial({ map: tex(px, Math.round(px * h / w), f), transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 })); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), OBR.get(f)); m.position.set(x, y, z); m.rotation.y = smer; m.receiveShadow = true; return m; }
+export function obraz(w, h, px, smer, x, y, z, f) { if (!OBR.has(f)) OBR.set(f, new THREE.MeshStandardMaterial({ map: textura(px, Math.round(px * h / w), f), transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 })); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), OBR.get(f)); m.position.set(x, y, z); m.rotation.y = smer; m.receiveShadow = true; return m; }
