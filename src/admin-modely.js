@@ -7,6 +7,7 @@ import { Vlak } from './vlak.js';
 import { Builder } from './build.js';
 import { Net } from './net.js';
 import { World } from './world.js';
+import { tvar } from './trolej.js';
 import { Trees } from './nature.js';
 import { Flota } from './auta.js';
 import { Premavka } from './premavka.js';
@@ -34,6 +35,7 @@ daj('ST', 'Stanice', 'Stanica Liptovská Teplá', '', null, 'koľaje, nástupiš
 daj('BUD', 'Stanice', 'Staničná budova', 'src/world.js', zBud((w, b, gl, G) => w.building(b, gl, G, { pts: [[-9, -5], [9, -5], [9, 5], [-9, 5]], l: 2, st: 0 }, 0, 0)));
 daj('NAS', 'Stanice', 'Nástupište s lampou, lavičkou a tabuľou', 'src/world.js', zBud((w, b, gl, G) => { const rows = []; for (let i = 0; i < 9; i++) rows.push([-1.6, i * 6 - 24, 1.6, i * 6 - 24, 0]); for (let i = 1; i < 9; i++) w.platform(b, gl, G, { p: { rows, st: 0 }, i }, 0, 0); }));
 daj('STO', 'Trať', 'Trakčný stožiar', 'src/world.js', () => { const w = svet(), G = new THREE.Group(), m = w.mastG || w.mast(); G.add(m.isObject3D ? m.clone() : new THREE.Mesh(m, w.m.stat)); return G; });
+for (const [k, n] of [['mreza', 'Priehradový trakčný stožiar'], ['kotva', 'Kotevný stožiar na konci troleja'], ['lampa', 'Lampa JŽ so stúpačkami'], ['veza', 'Osvetľovací stožiar s košom']]) daj('T' + k.toUpperCase(), 'Trať', n, 'src/trolej.js', () => { const G = new THREE.Group(); G.add(new THREE.Mesh(tvar(k), svet().m.stat)); return G; });
 for (const [k, n] of [['m', 'Hlavné návestidlo'], ['d', 'Predzvesť'], ['s', 'Zriaďovacie návestidlo']]) daj('N' + k.toUpperCase(), 'Trať', n, 'src/world.js', zBud((w, b, gl) => w.signal(b, gl, { x: -2.36, z: 0, fx: 0, fz: 1, kind: k }, 0, 0)));
 daj('ZAR', 'Trať', 'Zarážadlo', 'src/world.js', zBud((w, b) => w.buffer(b, { x: 0, z: 0, fx: 0, fz: 1 }, 0, 0)));
 daj('ZAV', 'Trať', 'Priecestie so závorami', 'src/premavka.js', () => { const G = new THREE.Group(), w = svet(), P = new Premavka(new THREE.Scene(), siet, w, null, { bell() {} }), g = { u: [1, 0], x: 0, z: 0, y: 0, a: 0, b: 0, w: 6, bar: true, sk: 1, m: [] }; P.gear(g); G.add(g.G); g.lamps.forEach((l, i) => { l.material = i % 2 ? P.red : P.off; l.children[0].visible = i % 2 === 1; }); const b = new Builder(); b.box(0, -0.06, 0, 16, 0.08, 6, 0x5a5a5b); G.add(new THREE.Mesh(b.build(), w.m.stat)); return G; });

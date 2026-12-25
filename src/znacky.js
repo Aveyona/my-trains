@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { GROUND_Y } from './nature.js';
 
-const ZN = '0123456789/-,.abcdefABCDEFGHIJKL', N = 8;
+const ZN = '0123456789/-,.abcdefABCDEFGHIJKLMNOPQRSTUVWXYZor', N = 8, RD = 8;
 let mat = null;
 /** jeden spoločný obrázok znakov, aby všetky čísla v štvorci boli jediné kreslenie */
 export function cisloMat() {
-  if (mat) return mat; const c = document.createElement('canvas'), S = 64, H = 96; c.width = S * N; c.height = H * 4; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 88px Arial, sans-serif';
+  if (mat) return mat; const c = document.createElement('canvas'), S = 64, H = 96; c.width = S * N; c.height = H * RD; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 88px Arial, sans-serif';
   [...ZN].forEach((z, i) => g.fillText(z, (i % N + 0.5) * S, (Math.floor(i / N) + 0.55) * H, S - 6)); const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
   return (mat = new THREE.MeshLambertMaterial({ alphaMap: t, alphaTest: 0.4, vertexColors: true }));
 }
@@ -15,7 +15,7 @@ export class Cisla {
   /** text v rovine: stred o, u = vpravo pre diváka, výška h, farba, najväčšia šírka */
   text(s, o, u, h, col, sir = 9) {
     s = [...String(s)].filter((z) => ZN.includes(z)); let w = h * 0.6; if (w * s.length > sir) { h *= sir / (w * s.length); w = sir / s.length; } const nx = -u[1], nz = u[0], k = new THREE.Color(col);
-    s.forEach((z, j) => { const i = ZN.indexOf(z), a = (j - s.length / 2) * w, b = a + w, U = (i % N) / N, V = 1 - Math.floor(i / N) / 4, P = [[a, -h / 2, U, V - 0.25], [b, -h / 2, U + 1 / N, V - 0.25], [b, h / 2, U + 1 / N, V], [a, h / 2, U, V]]; for (const q of [0, 1, 2, 0, 2, 3]) { const [x, y, uu, vv] = P[q]; this.p.push(o[0] + u[0] * x, o[1] + y, o[2] + u[1] * x); this.n.push(nx, 0, nz); this.c.push(k.r, k.g, k.b); this.u.push(uu, vv); } });
+    s.forEach((z, j) => { const i = ZN.indexOf(z), a = (j - s.length / 2) * w, b = a + w, U = (i % N) / N, V = 1 - Math.floor(i / N) / RD, P = [[a, -h / 2, U, V - 1 / RD], [b, -h / 2, U + 1 / N, V - 1 / RD], [b, h / 2, U + 1 / N, V], [a, h / 2, U, V]]; for (const q of [0, 1, 2, 0, 2, 3]) { const [x, y, uu, vv] = P[q]; this.p.push(o[0] + u[0] * x, o[1] + y, o[2] + u[1] * x); this.n.push(nx, 0, nz); this.c.push(k.r, k.g, k.b); this.u.push(uu, vv); } });
   }
   get empty() { return !this.p.length; }
   build() { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['uv', this.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); return g; }

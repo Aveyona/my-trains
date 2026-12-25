@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { Mur } from './spolocne.js';
 import { priehrada } from './vlachy.js';
+import { lampaJZ } from '../../trolej.js';
 
 const F = 0.3, OM = 0xe9e5d8, SOK = 0x77736a, HN = 0x4a3228, SK = 0x232b30, KOV = 0x6d7f8a, BET = 0xa39d90, DLA = 0x928c80, SV = 0xcfd3d3, PI = Math.PI;
 
@@ -34,7 +35,7 @@ function postav(nazov, textMat) {
   { const x = 35.6, z = 7.4, y = 0; b.box(x, y - 0.2, z, 3.4, 0.9, 2.6, BET).box(x, y + 1.15, z, 2.2, 1.7, 1.4, 0x6f8378).box(x, y + 2.1, z, 1.2, 0.3, 0.7, 0x5e7066); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) b.box(x - 0.9 + i * 0.3, y + 1.1, z + s * 0.82, 0.05, 1.3, 0.25, 0x5e7066); for (const s of [-0.6, 0, 0.6]) b.rod([x + s, y + 2.2, z], [x + s, y + 2.75, z], 0.05, 0x7a3f2c, 6); } for (const x of [31.9, 33]) b.box(x, 0.7, 0.4, 0.8, 1.6, 0.5, 0xa7aca9);
   // stožiare a lampy
   priehrada(b, -9, -5.2, -0.6, 11.6, 0.6, 0.36, false, 0x9aa1a4);
-  for (const [x, z, k] of [[-2, -4, -1], [16, -4, -1], [36, -4, -1], [48, -10, -1]]) { const H = 6.8; b.box(x, -0.4, z, 0.45, 1.1, 0.45, BET).rod([x, 0, z], [x, H, z], 0.07, 0xa7acad, 8).rod([x, H, z], [x, H + 0.25, z + k * 0.9], 0.04, 0xa7acad, 6).box(x, H + 0.24, z + k * 1.1, 0.28, 0.12, 0.6, 0xc9ccca); svetla.push([x, H + 0.17, z + k * 1.1, 0.22, 0.5]); lampy.push([x, H + 0.1, z + k * 1.1]); }
+  for (const [x, z, k] of [[-2, -4, -1], [16, -4, -1], [36, -4, -1], [48, -10, -1]]) { const p = lampaJZ(b, x, 0, z, k * PI / 2); svetla.push([...p, 0.36, 0.36]); lampy.push([p[0], p[1] - 0.05, p[2]]); }
   return { G, b, o, t, svetla, lampy };
 }
 

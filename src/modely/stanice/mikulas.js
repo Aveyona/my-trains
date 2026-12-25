@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { Mur } from './spolocne.js';
 import { doska } from './tepla.js';
+import { lampaJZ } from '../../trolej.js';
 
 const F = 0.35, OM = 0xf0efe9, SOK = 0x3b302c, KAM = 0xc9b48d, HN = 0x3a2822, KR = 0x6d4640, KR2 = 0x704a40, KR3 = 0x7c4b3c, POD = 0x8a5230, LEM = 0x5b2a22, SK = 0x20282c, OC = 0x2b2523, DLA = 0x7f7a6b, BET = 0xa8a294, TRA = 0xc4b49a, MO = 0x2a4a9a, PI = Math.PI;
 const ZE = -5.7, YE = F + 3.75, SN = 0.293, Y = (z) => YE + (z - ZE) * SN;
@@ -84,7 +85,7 @@ function postav(nazov, textMat) {
   for (let x = -44; x > -62; x -= 2) { b.rod([x, F - 0.8, -3.2], [x, F + 1.05, -3.2], 0.035, 0x23302a, 5); if (x < -44) for (const y of [0.35, 0.7, 1.05]) b.rod([x, F + y, -3.2], [x + 2, F + y, -3.2], 0.025, 0x23302a, 5); }
   // stĺpy s výstražným náterom, osvetlenie
   for (const [x, z, H] of [[33.2, -5.35, 9.4], [-24.5, -5.35, 9.4]]) { b.box(x, F + 0.12, z, 0.6, 0.3, 0.6, 0xc9b23a).rod([x, F, z], [x, F + H, z], 0.15, 0x3f4244, 10); for (let i = 0; i < 6; i++) b.rod([x, F + 0.3 + i * 0.28, z], [x, F + 0.58 + i * 0.28, z], 0.157, i % 2 ? 0x1c1c1c : 0xe2c21f, 10); }
-  for (const [x, z, y, k] of [[-46, -4.6, F, -1], [-64, -4.6, F, -1], [104, -4.6, F, -1], [-50, -33, -0.5, 1], [-10, -33, -0.5, 1], [3, 30, F, 1], [47.5, 26, F, -1], [28, 31, F, 1]]) { const H = y + 9.5; b.box(x, y - 0.5, z, 0.5, 1.2, 0.5, BET).rod([x, y, z], [x, H, z], 0.075, 0x7b8082, 8).rod([x, H, z], [x, H + 0.3, z + k * 0.6], 0.045, 0x7b8082, 6).box(x, H + 0.12, z + k * 0.8, 0.34, 0.34, 0.34, 0x4a4f52); svetla.push([x, H - 0.06, z + k * 0.8, 0.3, 0.3]); lampy.push([x, H - 0.1, z + k * 0.8]); }
+  for (const [x, z, y, k] of [[-54, -4.6, F, -1], [-72, -4.6, F, -1], [104, -4.6, F, -1], [-50, -33, -0.5, 1], [-10, -33, -0.5, 1], [3, 30, F, 1], [47.5, 26, F, -1], [28, 31, F, 1]]) { const p = lampaJZ(b, x, y, z, k * PI / 2); svetla.push([...p, 0.36, 0.36]); lampy.push([p[0], p[1] - 0.05, p[2]]); }
   return { G, b, o, t, svetla, lampy };
 }
 
