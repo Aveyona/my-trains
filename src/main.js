@@ -1,7 +1,7 @@
 // My Trains: simulátor rušňovodiča. Trať z OpenStreetMap, zatiaľ na holej lúke.
 import { ROT } from './brzda.js';
 import { KAT_RUSNE, katRusna, moznosti, prepinac, skupiny, jeMuv, jeVozen } from './kategorie.js';
-import { polozDiel, polozModul, posunDielu, prejdi } from './dvojica.js';
+import { polozDiel, polozModul, posunDielu, prejdi, dielSek } from './dvojica.js';
 import * as THREE from 'three';
 import { Net } from './net.js';
 import { Sky } from './sky.js';
@@ -120,7 +120,7 @@ function start(data) {
   }
   /** polohy podvozkov rušňa z pohľadu rušňovodiča */
   /** polovica rušňa, v ktorej je hráč; pri obyčajnom rušni je to celý rušeň */
-  const diel = () => (cab.sek === 2 ? loco.mod.body : cab.dvojity && cab.sek !== (S.flip > 0 ? 0 : 1) ? loco.par.body : loco.body);
+  const diel = () => (cab.sek > 1 ? dielSek(loco, cab.sek).body : cab.dvojity && cab.sek !== (S.flip > 0 ? 0 : 1) ? loco.par.body : loco.body);
   function locs() { const g = S.flip > 0 ? 0 : posunDielu(SPEC), a = vlak.at(g), b = vlak.at(g + 2 * SPEC.bogie); if (S.flip > 0) { S.front = a; S.rear = b; } else { a.d *= -1; b.d *= -1; S.front = b; S.rear = a; } }
   function celo(sg) { const c = vlak.celo(sg * S.flip); return { l: { e: c.l.e, s: c.l.s, d: c.l.d * S.flip }, over: c.over }; }
   const pripravGpu = () => { renderer.compile(cab.scene, cabCam); vlak.priprav(renderer, cabCam); };

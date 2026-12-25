@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.94.0', '25. 12. 2026', 'Nová elektrická jednotka 660 „Panter“: štyri vozne s chôdzou z kabíny do kabíny, vlastný pult, sedadlá, záchody a dvere podľa typovej schémy' ),
 		array( '0.93.0', '25. 12. 2026', 'Keď niekto odpojí, pripojí alebo odtiahne vozne, stane sa nehoda alebo zasiahne výpravca, ostatní to vidia hneď, bez čakania na ďalšiu kontrolu. Server premávky sa každý deň zálohuje a pri výpadku príde správcovi e-mail' ),
 		array( '0.92.0', '25. 12. 2026', 'Vlak z cestovného poriadku na trati plynulo zastaví za hráčom, ktorý stojí alebo ide pomaly, a každý ho vidí stáť na tom istom mieste. Počkajú aj vlaky za ním, meškanie sa prenesie do ďalších staníc' ),
 		array( '0.91.0', '25. 12. 2026', 'Skutočné hmotnosti a brzdenie všetkých rušňov a vozňov podľa brzdiacich percent, brzdná dráha v depe; 671 má sedadlá, schody a záchody podľa typových výkresov' ),
