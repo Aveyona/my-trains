@@ -17,11 +17,11 @@ export class Start {
   /** vypnutý rušeň na začiatku jazdy v stanici */
   zacni(model) {
     const { S } = this.h; if (!model.start || !model.start.length) return false; this.K = model.start; this.i = 0; this.t = 0; this.bezi = false; this.tl = model.tlak || 8.5;
-    Object.assign(S, { start: { povol: 0 }, riad: 0, zb: 0, zbv: 0, hv: false, vent: 0, vzd: this.tl * 0.55, ...(model.spec.electric ? null : { zb: 1, zbv: 1 }), light: 0, rev: 0, brake: 4, cyl: 1.6, power: 0, tract: 0 }); if (!this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = false; this.app.classList.add('mt-startuje'); this.q('ol').innerHTML = this.K.map((k) => `<li>${this.h.esc(k.nazov)}</li>`).join(''); this.q('[data-x]').hidden = !!S.plne; this.kresli(); return true;
+    Object.assign(S, { start: { povol: 0 }, riad: 0, zb: 0, zbv: 0, hv: false, vent: 0, vzd: this.tl * 0.55, ...(model.spec.electric ? null : { zb: 1, zbv: 1 }), light: 0, rev: 0, brake: 4, cyl: 1.6, power: 0, tract: 0 }); if (!this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = false; this.app.classList.add('mt-startuje'); this.q('ol').innerHTML = this.K.map((k) => `<li>${this.h.esc(k.nazov)}</li>`).join(''); this.kresli(); return true;
   }
   /** rušeň pripravený na jazdu */
   zrus() { const { S } = this.h; this.K = null; Object.assign(S, { start: null, riad: 1, zb: 1, zbv: 1, hv: true, vent: 1, vzd: this.tl || 8.6 }); if (!S.rev) S.rev = 1; this.el.hidden = this.r.hidden = true; this.app.classList.remove('mt-startuje'); clearTimeout(this.tR); }
-  preskoc() { if (this.h.S.plne) return; /* online vždy celý postup */ this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
+  preskoc() { this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
   kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = k.popis; q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
   dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (this.i >= this.K.length) { this.zrus(); this.h.toast('Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
   /** spustí aktuálny krok; vráti false, keď sa spustiť nedá */
