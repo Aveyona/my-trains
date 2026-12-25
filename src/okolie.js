@@ -9,7 +9,7 @@ import { STAVBY } from './modely/stavby/index.js';
 const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72, 0.71, 0.67], red: [0.5, 0.2, 0.15], blue: [0.3, 0.4, 0.55], brown: [0.4, 0.3, 0.2], grey: [0.5, 0.5, 0.49], gray: [0.5, 0.5, 0.49], orange: [0.68, 0.42, 0.22], pink: [0.68, 0.5, 0.47], beige: [0.66, 0.6, 0.48] };
 
 export class Okolie {
-  constructor(scene, net, land) { Object.assign(this, { scene, net, land }); this.d = new Map(); land.okolie = this; this.fl = new Flota(scene, 60); }
+  constructor(scene, net, land) { Object.assign(this, { scene, net, land }); this.d = new Map(); land.okolie = this; this.fl = new Flota(scene, 160); }
   reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.land.extra = null; this.land.over = []; this.land.vysadba = []; }
   /** stiahne okolie zo servera, keď sa vlak blíži k stanici */
   near(zoz, x, z, r) {
@@ -23,6 +23,8 @@ export class Okolie {
   xy(p) { return [this.net.X(p[0]), this.net.Z(p[1])]; }
   prep(o, d) { // plochy sa maľujú spolu s mapou
     const E = this.land.extra || (this.land.extra = { landuse: [], landcover: [], water: [], transportation: [] }), feat = (pts, t, c) => { const r = new Float32Array(pts.length * 2); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; pts.forEach((p, i) => { r[2 * i] = p[0]; r[2 * i + 1] = p[1]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }); return { t, c, s: '', b: '', h: 0, r: [r], x0, x1, z0, z1 }; };
+    for (const p of d.piesok || []) E.landuse.push(feat(p.map((q) => this.xy(q)), 3, 'piesok'));
+    for (const p of d.dlazba || []) E.landuse.push(feat(p.map((q) => this.xy(q)), 3, 'dlazba'));
     for (const p of d.voda || []) E.water.push(feat(p.map((q) => this.xy(q)), 3, 'river'));
     for (const p of d.travniky || []) E.landcover.push(feat(p.map((q) => this.xy(q)), 3, 'grass'));
     for (const p of d.parkoviska || []) E.landuse.push(feat(p.p.map((q) => this.xy(q)), 3, p.povrch === 'strk' ? 'parking_strk' : 'parking')); for (const p of d.chodniky || []) E.transportation.push(feat(p.p.map((q) => this.xy(q)), 2, 'chodnik'));
@@ -52,7 +54,7 @@ export class Okolie {
       const [x, z] = this.xy(q.p); let h = null, D = 12; for (const c of this.land.ch.values()) for (const e of c.hs) { const m = Math.hypot((e.x0 + e.x1) / 2 - x, (e.z0 + e.z1) / 2 - z); if (m < D) { D = m; h = e; } } if (!h) continue; let B = null; for (let i = 0; i < h.n; i++) { const p = [h.g[2 * i], h.g[2 * i + 1]], r = [h.g[2 * i + 2], h.g[2 * i + 3]], l = Math.hypot(r[0] - p[0], r[1] - p[1]); if (l < 5) continue; const mx = (p[0] + r[0]) / 2, mz = (p[1] + r[1]) / 2; let nx = (r[1] - p[1]) / l, nz = -(r[0] - p[0]) / l; if ((mx - (h.x0 + h.x1) / 2) * nx + (mz - (h.z0 + h.z1) / 2) * nz < 0) { nx = -nx; nz = -nz; } const g = this.land.at(mx + nx * 6, mz + nz * 6), sc = l * 0.1 + (g && g[1] + g[2] + g[3] < 200 ? 5 : 0) + (Math.hypot(mx - ox, mz - oz) < Math.hypot(x - ox, z - oz) ? 1 : 0); if (!B || sc > B.sc) B = { sc, mx, mz, nx, nz, l }; } if (!B) continue;
       const W = Math.min(B.l * 0.7, 1.4 + q.n.length * 0.17, 6), m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 0.15 + 0.25), textMat(q.n, { bg: '#f2efe4', fg: '#22301f', h: Math.round(1024 * (W * 0.15 + 0.25) / W) })); m.position.set(B.mx + B.nx * 0.14 - ox, Y(B.mx + B.nx, B.mz + B.nz) + 2.95, B.mz + B.nz * 0.14 - oz); m.rotation.y = Math.atan2(B.nx, B.nz); G.add(m); }
     const m = new THREE.Mesh(b.build(), this.land.deckM); m.castShadow = m.receiveShadow = true; G.add(m); if (w.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(w, 3)); G.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x2a2a28 }))); }
-    for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.fl.draw(o.cars, ox, oz, false);
+    for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.fl.draw([...this.d.values()].flatMap((q) => q.cars || []), ox, oz, false); // autá všetkých miest naraz
   }
   update(c) { for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) o.G.visible = D < 2300; } }
 }

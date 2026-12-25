@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.38.0', '25. 12. 2026', 'Termálne kúpalisko Bešeňová: 16 bazénov s plavcami, hotely, bazénová hala, biely stan, veža so šiestimi toboganmi, divoká rieka s pirátskou loďou, farebné šmýkačky, bary, ležadlá, slnečníky a parkoviská. V map editore je na karte Stavby. Zaparkované autá sa kreslia pri všetkých miestach naraz.' ),
 		array( '0.37.0', '25. 12. 2026', 'Vodná elektráreň Bešeňová podľa leteckej fotografie: betónový blok s tromi poľami a stekajúcou vodou, plošina na stĺpoch, oblé kryty strojov, červený žeriav, modré zábradlia, oporné múry, schody na hrádzi, rozvodňa, kamenný breh a stromy.' ),
 		array( '0.36.0', '25. 12. 2026', 'Map editor má v pravom paneli kartu Stavby: presné modely mimo staníc, k stavbe sa dá preletieť, vybrať ju, skryť aj nájsť vo vyhľadávaní. Prvá je Vodná elektráreň Bešeňová so strojovňou, vtokom, žeriavom, opornými múrmi a rozvodňou. Po cestách pre peších a cyklistov už nejazdia autá, chodia po nich chodci, napríklad po hrádzi v Bešeňovej.' ),
 		array( '0.35.1', '25. 12. 2026', 'Sprievodca dáva odchod: keď všetci nastúpia, zamáva zeleným terčíkom, zapíska na píšťalke, nastúpi do vlaku a až potom sa zatvoria dvere. V staniciach potom zdvihne terčík ešte výpravca.' ),
