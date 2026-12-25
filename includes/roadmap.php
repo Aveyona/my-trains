@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.41.0', '25. 12. 2026', 'Stromy podľa satelitnej mapy porastu: remízky, brehy, pásy pri trati a potokoch a stromy v záhradách, ktoré v mape chýbali (celé Slovensko, zblízka aj v diaľke).' ),
 		array( '0.40.1', '25. 12. 2026', 'Depo: rušeň sa vyberá z rozbaľovacieho zoznamu, pod ním je jeho popis.' ),
 		array( '0.40.0', '25. 12. 2026', 'Polia sú len tam, kde naozaj sú: hra ich overuje podľa satelitnej mapy porastu (ESA WorldCover, celé Slovensko). Brehy, lúky a okolie Bešeňovej sú trávnaté, zblízka aj v diaľke.' ),
 		array( '0.39.0', '25. 12. 2026', 'Nové rušne 363 a 362 „Eso“: vlastný model v nátere ZSSK, zelená kabína s čiernym pultom a rýchlomerom MIREL, strojovňa s okrúhlymi oknami, 12 krokov spúšťania. V depe si ich prezrieš zvonku aj zvnútra a každý má vlastnú farbu. Ostatní hráči vidia typ tvojho rušňa, vlaky bez hráča jazdia s rôznymi rušňami.' ),

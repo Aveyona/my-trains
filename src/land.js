@@ -8,7 +8,7 @@ import { POC, SNEH } from './rocne.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
 import { Mosty } from './mosty.js';
-import { obrys, dlazdice, dotravni, ZP, ZD } from './polia.js';
+import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
@@ -195,6 +195,13 @@ export class Land {
       const kr = this.kraj(x, z, a[0]), con = (Math.sin(x * 0.006 + 1.3) + Math.cos(z * 0.0075)) * 0.29 + 0.5 < kr.p, e = this.at(x + (r() - 0.5) * 14, z + (r() - 0.5) * 14), rim = e && e[3] < 100;
       if (rim && r() < 0.5) put(x, z, 4, 0.7 + r() * 0.8); else put(x, z, r() < (con ? 0.6 + 0.4 * kr.p : 0.3 * kr.p) ? kr.i[r() * kr.i.length | 0] : kr.l[r() * kr.l.length | 0], (con ? 0.85 : 0.8) + r() * 0.65);
     }
+    // stromy, ktoré mapa nemá, ale satelit ich vidí: remízky, brehy, pásy pri trati, záhrady
+    const volno = (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[1] > 150 && a[3] < 100; }, D2 = D * 1.12;
+    for (let j = 0; j < C / D2; j++) for (let i = 0; i < C / D2; i++) {
+      const x = ox + (i + 0.1 + r() * 0.8) * D2, z = oz + (j + 0.1 + r() * 0.8) * D2, q = r(), w = r(); if (!inC(x, z) || !strom(this.t, x, z) || !volno(x, z)) continue;
+      const maly = !volno(x + 4, z) || !volno(x - 4, z) || !volno(x, z + 4) || !volno(x, z - 4); if (this.world.oblasti.some((p) => vnutri(p, x, z)) || this.world.buildings.some((b) => odBudovy(b, x, z) < 30)) continue;
+      const kr = this.kraj(x, z, this.at(x, z)[0]); if (maly || q < 0.22) put(x, z, 4, 0.7 + w * 0.8); else put(x, z, q < 0.22 + 0.22 * kr.p ? kr.i[w * kr.i.length | 0] : kr.l[w * kr.l.length | 0], 0.7 + r() * 0.55);
+    }
     if (r() < 0.45) { const gx = ox + r() * C, gz = oz + r() * C, k = 1 + Math.floor(r() * r() * 8), kr = this.kraj(gx, gz, this.y(Math.min(ox + C - 0.1, gx), Math.min(oz + C - 0.1, gz))), druh = kr.m[r() * kr.m.length | 0]; for (let i = 0; i < k * 2; i++) { const a = r() * 6.28, d = r() * (4 + k * 2.4); put(gx + Math.cos(a) * d, gz + Math.sin(a) * d, i < k ? (r() < 0.6 ? druh : kr.m[r() * kr.m.length | 0]) : kr.p === 1 ? 13 : 4, 0.6 + r() * 0.6, true); } }
     // medze medzi poľami: kríky a sem-tam strom; na strnisku balíky slamy
     const bal = [], KR = this.kraj(ox + 100, oz + 100, this.y(ox + 100, oz + 100)), ALEJ = KR.m[hash2(cx >> 2, cz >> 2) % KR.m.length]; for (const p of ch.po) for (const q of pasy(p.f, ox, oz, C)) {
@@ -265,7 +272,7 @@ export class Land {
       const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), k = S / (2 * R), nul = { fill() {}, save() {}, restore() {}, clip() {}, transform() {}, fillRect() {} }; g.fillStyle = '#5a7030'; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, (R - gx) * k, (R - gz) * k);
       const F = (l) => vec.filter((t) => t.ok === 1 && t.z === zz).flatMap((t) => t.data[l] || []), f1 = (f, col) => { g.fillStyle = col; g.fill(pathOf(f), 'evenodd'); }; let q = 0;
       for (const f of F('landcover')) if (f.t === 3 && f.c === 'farmland') { if (zz === 12) fields(g, nul, f, Math.max(gx - R, f.x0), Math.max(gz - R, f.z0), Math.min(2 * R, Math.max(f.x1 - f.x0, f.z1 - f.z0)), false); else f1(f, ['#8a8a42', '#96904c', '#6f7f36'][Math.abs(Math.round(f.x0)) % 3]); if (++q % 40 === 0) yield; } yield;
-      for (const t of dlazdice(T, zz === 12 ? ZP : ZD, gx - R, gz - R, gx + R, gz + R)) if (t.ok === 1) { dotravni(g, T, t, '#5a7030'); yield; }
+      for (const t of dlazdice(T, zz === 12 ? ZP : ZD, gx - R, gz - R, gx + R, gz + R)) if (t.ok === 1) { dotravni(g, T, t, '#5a7030', '#2a3a1c'); yield; }
       for (const f of F('landuse')) if (f.t === 3) { if (f.c === 'residential') f1(f, '#76784f'); else if (f.c === 'industrial' || f.c === 'quarry' || f.c === 'commercial') f1(f, '#98948a'); } yield;
       for (const f of F('landcover')) if (f.t === 3) { if (f.c === 'wood') f1(f, '#2a3a1c'); else if (f.c === 'rock') f1(f, '#8b877c'); } yield;
       if (zz === 12) { g.lineCap = 'round'; for (const f of F('transportation')) if (f.t === 2 && ROADS[f.c] >= 5 && f.b !== 'tunnel') { g.strokeStyle = '#77756e'; g.lineWidth = Math.max(9, ROADS[f.c]); g.stroke(pathOf(f)); } for (const f of F('waterway')) if (f.t === 2 && f.c === 'river') { g.strokeStyle = '#0000ff'; g.lineWidth = 12; g.stroke(pathOf(f)); } }

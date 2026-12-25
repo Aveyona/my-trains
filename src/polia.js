@@ -1,12 +1,12 @@
 // Skutočné polia podľa satelitnej mapy porastu (assets/polia, vytvára tools/polia.py). Mapa OSM obkresľuje ako ornú pôdu
 // často celú dolinu; pole sa preto kreslí len tam, kde ho potvrdí satelit, inde ostáva tráva.
-export const VER = 1, ZP = 11, ZD = 8, N = 1024;
+export const VER = 2, ZP = 11, ZD = 8, N = 1024;
 
-/** načíta dlaždicu: bajt na bod, 1 = pole */
+/** načíta dlaždicu: bajt na bod, 1 = pole, 2 = stromy */
 export async function nacitaj(base, z, x, y) {
   const r = await fetch(`${base}${z}/${x}_${y}.png?v=${VER}`); if (!r.ok) throw new Error('HTTP ' + r.status);
   const im = await createImageBitmap(await r.blob()), c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close();
-  const p = g.getImageData(0, 0, N, N).data, d = new Uint8Array(N * N); for (let i = 0; i < d.length; i++) d[i] = p[i * 4] > 127 ? 1 : 0; return d;
+  const p = g.getImageData(0, 0, N, N).data, d = new Uint8Array(N * N); for (let i = 0; i < d.length; i++) d[i] = p[i * 4] > 127 ? 1 : p[i * 4 + 1] > 127 ? 2 : 0; return d;
 }
 
 /** dlaždice zasahujúce do obdĺžnika v metroch */
@@ -15,7 +15,7 @@ export function dlazdice(T, z, x0, z0, x1, z1) { const o = []; for (let a = Math
 /** hladký obrys polí v obdĺžniku: null = bez údajov (platí mapa), false = žiadne pole, inak { p: Path2D, je(x, z) } */
 export function obrys(T, x0, z0, x1, z1) {
   const i0 = Math.floor(T.tx(x0, ZP) * N - 0.5) - 2, j0 = Math.floor(T.ty(z0, ZP) * N - 0.5) - 2, w = Math.floor(T.tx(x1, ZP) * N - 0.5) + 4 - i0, h = Math.floor(T.ty(z1, ZP) * N - 0.5) + 4 - j0, q = new Uint8Array(w * h); let znam = 0, su = 0;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = i0 + i, Y = j0 + j, t = T.p.get(ZP + '/' + (X >> 10) + '/' + (Y >> 10)), v = t && t.ok === 1 ? (znam++, t.data[(Y & 1023) * N + (X & 1023)]) : 1; q[j * w + i] = v; su += v; }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = i0 + i, Y = j0 + j, t = T.p.get(ZP + '/' + (X >> 10) + '/' + (Y >> 10)), v = t && t.ok === 1 ? (znam++, +(t.data[(Y & 1023) * N + (X & 1023)] === 1)) : 1; q[j * w + i] = v; su += v; }
   if (!znam) return null; if (!su) return false;
   const s = new Float32Array(w * h); for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const k = j * w + i; s[k] = (q[k] * 4 + (q[k - 1] + q[k + 1] + q[k - w] + q[k + w]) * 2 + q[k - w - 1] + q[k - w + 1] + q[k + w - 1] + q[k + w + 1]) / 16; } // okraj ostáva 0, obrysy sú preto uzavreté
   // pochodujúce štvorce: T hore, R vpravo, B dole, L vľavo; hrana = číslo bodu × 2 (+1 zvislá)
@@ -27,9 +27,15 @@ export function obrys(T, x0, z0, x1, z1) {
   return { p, je: (x, z) => { const u = T.tx(x, ZP) * N - 0.5 - i0, v = T.ty(z, ZP) * N - 0.5 - j0, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > w - 2 || j > h - 2) return false; const a = u - i, b = v - j, k = j * w + i; return (s[k] * (1 - a) + s[k + 1] * a) * (1 - b) + (s[k + w] * (1 - a) + s[k + w + 1] * a) * b > L; } };
 }
 
-/** do obrazu pre diaľku prekreslí trávou všetko, čo podľa satelitu nie je pole */
-export function dotravni(g, T, t, farba) {
-  const c = document.createElement('canvas'); c.width = c.height = N; const h = c.getContext('2d'), im = h.createImageData(N, N), d = im.data, f = parseInt(farba.slice(1), 16);
-  for (let i = 0; i < t.data.length; i++) { d[4 * i] = f >> 16; d[4 * i + 1] = (f >> 8) & 255; d[4 * i + 2] = f & 255; d[4 * i + 3] = t.data[i] ? 0 : 255; } h.putImageData(im, 0, 0);
+/** rastú tu podľa satelitu stromy? */
+export function strom(T, x, z) {
+  const u = T.tx(x, ZP) * N - 0.5, v = T.ty(z, ZP) * N - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, g = (X, Y) => { const t = T.p.get(ZP + '/' + (X >> 10) + '/' + (Y >> 10)); return t && t.ok === 1 && t.data[(Y & 1023) * N + (X & 1023)] === 2 ? 1 : 0; };
+  return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b > 0.5;
+}
+
+/** do obrazu pre diaľku prekreslí trávou alebo lesom všetko, čo podľa satelitu nie je pole */
+export function dotravni(g, T, t, farba, les) {
+  const c = document.createElement('canvas'); c.width = c.height = N; const h = c.getContext('2d'), im = h.createImageData(N, N), d = im.data, F = [farba, farba, les].map((q) => parseInt(q.slice(1), 16));
+  for (let i = 0; i < t.data.length; i++) { const f = F[t.data[i]]; d[4 * i] = f >> 16; d[4 * i + 1] = (f >> 8) & 255; d[4 * i + 2] = f & 255; d[4 * i + 3] = t.data[i] === 1 ? 0 : 255; } h.putImageData(im, 0, 0);
   const x = T.mx(t.x, t.z), z = T.mz(t.y, t.z); g.drawImage(c, x, z, T.mx(t.x + 1, t.z) - x, T.mz(t.y + 1, t.z) - z);
 }

@@ -36,7 +36,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/net.js` | koľajová sieť, výhybky, pohyb po koľaji |
 | `src/world.js`, `src/znacky.js` | koľajnice, trolej, nástupištia, stanice, návestidlá, značky |
 | `src/tiles.js`, `src/paint.js`, `src/land.js`, `src/nature.js` | krajina podľa mapy, stromy, tráva |
-| `src/polia.js`, `assets/polia/` | kde sú naozaj polia, podľa satelitnej mapy porastu (vytvára `tools/polia.py`) |
+| `src/polia.js`, `assets/polia/` | kde sú naozaj polia a stromy, podľa satelitnej mapy porastu (vytvára `tools/polia.py`) |
 | `src/sky.js`, `src/pocasie.js`, `src/rocne.js` | obloha, počasie, ročné obdobia |
 | `src/modely/` | modely rušňov a vozňov, zoznam pre menu |
 | `src/modely/stanice/` | preddefinované stanice: presné modely budov podľa fotografií |

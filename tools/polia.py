@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Mapa skutočných polí pre celé Slovensko (assets/polia).
+"""Mapa skutočných polí a stromov pre celé Slovensko (assets/polia).
 
 Mapa OpenStreetMap má miestami ako „ornú pôdu“ obkreslenú celú dolinu aj s lúkami a brehmi. Hra preto kreslí pole
 len tam, kde ho potvrdzuje satelitná mapa porastu ESA WorldCover 2021 (10 m, CC BY 4.0).
-Výstup: čiernobiele PNG 1024 × 1024 v mriežke webových dlaždíc, biela = pole.
+Stromy z nej dopĺňajú remízky, brehové porasty a pásy pri trati, ktoré v mape OSM chýbajú.
+Výstup: PNG 1024 × 1024 v mriežke webových dlaždíc, biela = pole, zelená = stromy.
   (po zmene zvýšiť VER v src/polia.js)
   assets/polia/11/x_y.png  okolie tratí (bod asi 12 m),  assets/polia/8/x_y.png  prehľad do diaľky (asi 100 m)
 
 Použitie: python3 tools/polia.py <priečinok s ESA_WorldCover_10m_2021_v200_*_Map.tif>
-Potrebuje: pip install rasterio opencv-python-headless numpy
+Potrebuje: pip install rasterio opencv-python-headless numpy pillow
 """
 import glob, json, math, os, shutil, sys
 import cv2, numpy as np, rasterio
+from PIL import Image
 from rasterio.enums import Resampling
 from rasterio.transform import Affine
 from rasterio.vrt import WarpedVRT
@@ -27,12 +29,17 @@ tx = lambda lon, z=Z: (lon + 180) / 360 * 2 ** z
 ty = lambda lat, z=Z: (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * 2 ** z
 
 
+def max_druh(d, n):
+    p, s = (cv2.resize((d == k).astype('uint8') * 255, (n, n), interpolation=cv2.INTER_AREA) for k in (1, 2))
+    return np.where(s > 127, 2, np.where(p > 127, 1, 0)).astype('uint8')
+
+
 def main(zdroj):
     if not glob.glob(os.path.join(zdroj, '*_Map.tif')):
         sys.exit('V priečinku nie sú súbory *_Map.tif')
     X0, X1, Y0, Y1 = int(tx(16.75)), int(tx(22.65)), int(ty(49.72)), int(ty(47.68))
     W, H, px = (X1 - X0 + 1) * N, (Y1 - Y0 + 1) * N, 2 * R / 2 ** Z / N
-    pole = np.zeros((H, W), 'uint8')
+    pole = np.zeros((H, W), 'uint8'); strom = np.zeros((H, W), 'uint8')
     for f in sorted(glob.glob(os.path.join(zdroj, '*_Map.tif'))):
         with rasterio.open(f) as s:
             k = lambda v: [int(round(v[0])), int(round(v[1]))]
@@ -47,6 +54,7 @@ def main(zdroj):
                     e = min(r[1], a + 2048)
                     d = v.read(1, window=((a, e), (c[0], c[1])))
                     pole[a:e, c[0]:c[1]][d == 40] = 255
+                    strom[a:e, c[0]:c[1]][d == 10] = 255
         print(os.path.basename(f), flush=True)
     for w, s, e, n in TRAVA:
         pole[int((ty(n) - Y0) * N):int((ty(s) - Y0) * N), int((tx(w) - X0) * N):int((tx(e) - X0) * N)] = 0
@@ -54,6 +62,8 @@ def main(zdroj):
     pole = cv2.morphologyEx(pole, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     pole = cv2.medianBlur(pole, 5)
     ha = (px * math.cos(math.radians(48.7))) ** 2 / 10000
+    for a in range(0, H, 4096):  # osamelé body stromov preč
+        q = strom[a:a + 4096]; n, L, st, _ = cv2.connectedComponentsWithStats(q, connectivity=8); male = st[:, cv2.CC_STAT_AREA] < 4; male[0] = False; q[male[L]] = 0
     for ciel, hr in ((0, NAJMENSIE), (255, DIERA)):
         for a in range(0, H, 4096):  # po pásoch kvôli pamäti, s presahom
             p0, p1 = max(0, a - 256), min(H, a + 4096 + 256); q = pole[p0:p1]
@@ -61,6 +71,8 @@ def main(zdroj):
             male = st[:, cv2.CC_STAT_AREA] < hr / ha
             male &= (st[:, cv2.CC_STAT_TOP] > 0) & (st[:, cv2.CC_STAT_TOP] + st[:, cv2.CC_STAT_HEIGHT] < p1 - p0); male[0] = False
             q[male[L]] = ciel
+    pole[strom > 0] = 0
+    druh = (pole > 0).astype('uint8') + (strom > 0).astype('uint8') * 2; del strom
     shutil.rmtree(CIEL, ignore_errors=True)
     for z in (Z, 8):
         os.makedirs(os.path.join(CIEL, str(z)))
@@ -69,10 +81,10 @@ def main(zdroj):
     n = b = 0
     def uloz(z, x, y, d):
         nonlocal n, b
-        f = os.path.join(CIEL, str(z), f'{x}_{y}.png'); cv2.imwrite(f, d, [cv2.IMWRITE_PNG_BILEVEL, 1, cv2.IMWRITE_PNG_COMPRESSION, 9]); n += 1; b += os.path.getsize(f)
+        f = os.path.join(CIEL, str(z), f'{x}_{y}.png'); im = Image.fromarray(d); im.putpalette([0, 0, 0, 255, 255, 255, 0, 255, 0, 0, 0, 0]); im.save(f, bits=2, compress_level=9); n += 1; b += os.path.getsize(f)
     for x, y in sorted(bod):
         if X0 <= x <= X1 and Y0 <= y <= Y1:
-            uloz(Z, x, y, pole[(y - Y0) * N:(y - Y0 + 1) * N, (x - X0) * N:(x - X0 + 1) * N])
+            uloz(Z, x, y, druh[(y - Y0) * N:(y - Y0 + 1) * N, (x - X0) * N:(x - X0 + 1) * N])
     for x in range(X0 >> 3, (X1 >> 3) + 1):
         for y in range(Y0 >> 3, (Y1 >> 3) + 1):
             o = np.zeros((N, N), 'uint8'); n8 = N >> 3
@@ -80,8 +92,8 @@ def main(zdroj):
                 for j in range(8):
                     a, c = (x << 3) + i - X0, (y << 3) + j - Y0
                     if 0 <= a <= X1 - X0 and 0 <= c <= Y1 - Y0:
-                        o[j * n8:(j + 1) * n8, i * n8:(i + 1) * n8] = cv2.resize(pole[c * N:(c + 1) * N, a * N:(a + 1) * N], (n8, n8), interpolation=cv2.INTER_AREA)
-            uloz(8, x, y, (o > 127).astype('uint8') * 255)
+                        o[j * n8:(j + 1) * n8, i * n8:(i + 1) * n8] = max_druh(druh[c * N:(c + 1) * N, a * N:(a + 1) * N], n8)
+            uloz(8, x, y, o)
     print(n, 'súborov', round(b / 1e6, 2), 'MB, polia', round((pole > 0).mean() * 100, 1), '%')
 
 
