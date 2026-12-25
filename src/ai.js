@@ -13,6 +13,7 @@ import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 const SUP = { osobak: [['B', 'BC', 'B'], ['B', 'B', 'BC', 'B']], rychlik: [['B', 'B', 'BC', 'BDS', 'WR', 'A'], ['B', 'BC', 'BDS', 'A', 'AP']], ic: [['B', 'B', 'BC', 'BDS', 'WR', 'AP', 'A']], nocny: [['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL']] };
 const TAM = [...new Set([...Object.values(SUP).flat(2), ...NAKLADY.flatMap((q) => q[1]), ...SUPRAVY_MUV.flatMap((q) => q.voz)])];
 const DOHLAD = 3200;
+export const TUK = 4.2; // m/s (15 km/h): do tejto rýchlosti je náraz do stojaceho vlaku len ťuknutie nárazníkov
 
 export class AiVlaky {
   /** h = rozhranie hry; druh(T) vráti druh súpravy */
@@ -101,7 +102,7 @@ export class AiVlaky {
       { // na obsadenej koľaji sa vlak neukáže; kontrola platí pri každom novom zobrazení, nie len prvý raz
         const x = this.teleso(g.V, T.id), nove = g.novy || !g.ok, kryje = (o, m) => o.id !== T.id && x && [...x.M].some(([e, r]) => { const y = o.M.get(e); return y && y[0] < r[1] + m && y[1] > r[0] - m; });
         if (x && !p.havaria && O.some((o) => (o.id === 'ja' || o.hrac ? nove && kryje(o, 60) : kryje(o, nove ? 15 : 0)))) { g.novy = 1; g.t = null; for (let k = O.length - 1; k >= 0; k--) if (O[k].id === T.id) O.splice(k, 1); this.skryte.set(T.id, t + 15000); this.vidno(g, false); continue; } g.novy = 0; }
-      this.vidno(g, true); this.kresli(g, v, dt, p.havaria); g.v = v; g.t = this.teleso(g.V, T.id, { v: Math.abs(v), cislo: T.cislo, T, g, vrak: !!p.havaria, ob: this.ob.has(T.id) }); if (p.havaria) g.vrak = 1; if (g.t) { const k = O.findIndex((o) => o.id === T.id); if (k >= 0) O[k] = g.t; else O.push(g.t); }
+      this.vidno(g, true); this.kresli(g, v, dt, p.havaria); g.v = v; g.stal = Math.abs(v) < 0.05 ? (g.stal || 0) + dt : 0; g.t = this.teleso(g.V, T.id, { v: Math.abs(v), cislo: T.cislo, T, g, vrak: !!p.havaria, ob: this.ob.has(T.id) }); if (p.havaria) g.vrak = 1; if (g.t) { const k = O.findIndex((o) => o.id === T.id); if (k >= 0) O[k] = g.t; else O.push(g.t); }
       const c = this.h.cam.position, D = Math.min(Math.hypot(g.L.body.position.x - c.x, g.L.body.position.z - c.z), ...g.V.voz.map((w) => Math.hypot(w.G.position.x - c.x, w.G.position.z - c.z))); if (!this.zvuk || D < this.zvuk.d) this.zvuk = { d: D, v: Math.abs(v) };
       // pre závory na priecestiach
       const path = new Map(); let q0 = d.d > 0 ? net.edges[d.e].len - d.s : d.s; path.set(d.e, { d0: 0, from: d.s, sign: d.d }); for (const [e, q] of d.c) { const E = net.edges[e]; if (!E || q0 > 1600) break; path.set(e, { d0: q0, from: q > 0 ? 0 : E.len, sign: q }); q0 += E.len; } this.ext.push({ path, v: Math.abs(v), veh: [[g.L.body.position.x, g.L.body.position.z, 16], ...g.V.voz.map((w) => [w.G.position.x, w.G.position.z, 19])] });
@@ -121,7 +122,7 @@ export class AiVlaky {
   /** čo má hráč pred sebou a či sa s niečím nezrazil */
   hrac(O, ja, cesta, t) {
     const { S, I } = this.h; if (!ja || S.havaria || !S.run || S.sleduj) return; const C = cesta.map((q, i) => (i ? [q.e, q.sign] : [q.e, q.sign, q.from])), q = this.prekazka(C, O.filter((o) => !String(o.id).startsWith('odst')), 'ja', 3500), naraz = (o, gap, oproti, ktoNaraza) => {
-      const b = this.bliz.get(o.id); this.bliz.set(o.id, { g: gap, t }); if (gap > 0.4 || !b || (b.g > 60 && !b.bol)) { if (gap > 0.4) this.bliz.get(o.id).bol = 1; return; } if (!b.bol) { this.bliz.get(o.id).bol = b.bol; return; } const vr = oproti ? Math.abs(S.v) + Math.abs(o.v) : Math.abs(Math.abs(S.v) - Math.abs(o.v)); if (vr < 2.8) { /* do 10 km/h len ťuknutie nárazníkov */ if (ktoNaraza === 'ja') { S.v = 0; S.power = 0; S.tract = 0; if (vr > 0.15 && t - (this.tuk || 0) > 1500) { this.tuk = t; this.h.tuknutie(o, vr); } } return; } this.bliz.clear(); this.zrazka(o, { typ: oproti ? 'oproti' : 'zozadu', naraza: ktoNaraza, vr }); };
+      const b = this.bliz.get(o.id); this.bliz.set(o.id, { g: gap, t }); if (gap > 0.4 || !b || (b.g > 60 && !b.bol)) { if (gap > 0.4) this.bliz.get(o.id).bol = 1; return; } if (!b.bol) { this.bliz.get(o.id).bol = b.bol; return; } const vr = oproti ? Math.abs(S.v) + Math.abs(o.v) : Math.abs(Math.abs(S.v) - Math.abs(o.v)); if (vr < (Math.min(Math.abs(S.v), Math.abs(o.v || 0)) < 0.3 ? TUK : 2.8)) { /* pomalý dotyk nie je havária */ if (ktoNaraza === 'ja') { S.v = 0; S.power = 0; S.tract = 0; if (vr > 0.15 && t - (this.tuk || 0) > 1500) { this.tuk = t; this.h.tuknutie(o, vr); } } return; } this.bliz.clear(); this.zrazka(o, { typ: oproti ? 'oproti' : 'zozadu', naraza: ktoNaraza, vr }); };
     if (q) { const gap = Math.max(0, q.gap - (I.over || 3.4)); this.pred = { d: gap, cislo: q.o.cislo || 'iný vlak', oproti: q.oproti, v: Math.abs(q.o.v || 0), vrak: q.o.vrak, id: q.o.id }; naraz(q.o, gap, q.oproti, 'ja'); if (S.havaria) return; }
     for (const g of this.V.values()) if (g.ok && g.pr && g.pr.o.id === 'ja' && g.t && !(q && q.o.id === g.t.id)) { naraz(g.t, g.pr.gap, g.pr.oproti, 'iny'); if (S.havaria) return; }
   }

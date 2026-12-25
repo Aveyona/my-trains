@@ -12,7 +12,7 @@ import { stranka } from './stranka.mjs';
 import { VlakyNaTrati } from './vlaky.mjs';
 import { Zive } from './zive.mjs';
 
-const VER = '1.7.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
+const VER = '1.8.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
 const DEN = 864e5, F = (n) => path.join(DATA, n), citaj = (n, v) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return v; } }, zapis = (n, d) => { fs.writeFileSync(F(n) + '.tmp', typeof d === 'string' ? d : JSON.stringify(d)); fs.renameSync(F(n) + '.tmp', F(n)); }, log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 /** denné zálohy stavu a histórie v DATA/zalohy; keď je stav.json poškodený, použije sa najnovšia */
@@ -21,7 +21,7 @@ function zaloha() { const d = new Date().toISOString().slice(0, 10), Z = F('zalo
 // ---------------------------------------------------------------- údaje a uložený stav
 const D = citaj('grafikon.json', null), X = citaj('trate.json', null), ST = citaj('stanice.json', []), DNI = 14, HASH = (citaj('hash.json', {}) || {}).hash || '', st0 = citaj('stav.json', null) || zoZalohy(); let G = null, start = Date.now();
 const S = { hav: st0.hav || [], odt: st0.odt || [], zas: st0.zas || [], vozne: st0.vozne || [], mesk: new Set(st0.mesk || []), web: st0.web || 0, zapnuty: st0.zapnuty || Date.now() }; let ziv = [], HIST = [];
-if (D && X) { G = new Grafikon(D); G.trate = X; G.hav = S.hav; G.odt = S.odt; if (st0.hash === HASH) for (const [k, t] of st0.odis || []) G.odis.set(k, t); if (st0.hash === HASH) for (const [k, d] of st0.zdr || []) G.zdr.set(k, d); G.dnes(); G.zasahy(S.zas); G.krok(); log('vlakov dnes', G.V.length, 'obnovených odchodov', G.odis.size); } else log('čakám na cestovný poriadok z webu');
+if (D && X) { G = new Grafikon(D); G.trate = X; G.hav = S.hav; G.odt = S.odt; if (st0.hash === HASH) for (const [k, t] of st0.odis || []) G.odis.set(k, t); if (st0.hash === HASH) for (const [k, d] of st0.zdr || []) G.zdr.set(k, d); G.dnes(); if (st0.hash === HASH && Date.now() - (st0.t || 0) < 9e5) { G.tR = st0.t; G.tRV = G.V; } G.zmena = true; G.zasahy(S.zas); G.krok(); log('vlakov dnes', G.V.length, 'obnovených odchodov', G.odis.size); } else log('čakám na cestovný poriadok z webu');
 try { HIST = fs.readFileSync(F('historia.jsonl'), 'utf8').split('\n').filter(Boolean).map((r) => JSON.parse(r)).filter((u) => u.t > Date.now() - 30 * DEN).slice(-8000); zapis('historia.jsonl', HIST.map((u) => JSON.stringify(u) + '\n').join('')); } catch { /* prvé spustenie */ }
 const uloz = () => { if (G) zapis('stav.json', { t: Date.now(), hash: HASH, odis: [...G.odis], hav: S.hav, odt: S.odt, zas: [...G.zas].map(([id, z]) => [id, z, 0]), vozne: S.vozne, mesk: [...S.mesk], vyh: [...zivo.K.V], zdr: [...G.zdr], web: S.web, zapnuty: S.zapnuty }); };
 
