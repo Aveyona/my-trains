@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.83.0', '25. 12. 2026', '26 ďalších staníc s vlastným modelom podľa pôdorysov a fotografií: Bánovce nad Bebravou, Dubnica nad Váhom, Hanušovce nad Topľou, Ilava, Kluknava, Kriváň, Krásna nad Hornádom, Lužianky, Malá Lodina, Mlynky, Palárikovo, Partizánske, Revúca, Ružomberok-Rybárpole, Ružín, Sekule, Slovenská Ľupča, Stará Ľubovňa, Streda nad Bodrogom, Telgárt, Tisovec, Veľká Lodina, Veľký Šariš, Zohor, Šahy, Štúrovo.' ),
 		array( '0.82.1', '25. 12. 2026', 'Jednotka 840: žiara svetiel aj na druhom konci vlaku je na svojom mieste' ),
 		array( '0.82.0', '25. 12. 2026', 'Nová motorová jednotka 840: dva vozne s cestujúcimi a hnací modul uprostred, pešo prejdeš celým vlakom z kabíny do kabíny' ),
 		array( '0.81.1', '25. 12. 2026', 'Pri odstraňovaní nehody stojí koľajový žeriav na susednej koľaji hneď pri vrakoch, zdvíha kusy a odkladá ich nabok. Predtým stál vedľa trate v kríkoch.' ),
