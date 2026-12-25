@@ -41,7 +41,7 @@ export class Cestujuci {
     Object.assign(this, { scene, world, net, max, L: [], st: new Map(), vl: new Map(), t: 0, tS: 0 }); const g = this.g = postava(), [m, d] = material(); this.A = {}; this.N = 220;
     for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3]]) { const a = this.A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
     const o = this.o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o);
-    const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1; this.chodci = new Chodci(world, net, () => this.vzhlad());
+    const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1; this.chodci = new Chodci(world, net, () => this.vzhlad()); this.chodci.naPerone = (p, x, z, m) => this.naPerone(p, x, z, m);
   }
   reset() { this.chodci.reset(); this.L = []; this.st.clear(); this.vl.clear(); this.g.instanceCount = 0; this.dv.count = 0; }
   zap(on) { this.on = on; this.o.visible = this.dv.visible = on; if (!on) this.reset(); }
@@ -54,15 +54,43 @@ export class Cestujuci {
 
   vzhlad() { const r = Math.random; return { fl: (r() < 0.5 ? 1 : 0) + (r() < 0.18 ? 4 : 0), m: 0.93 + r() * 0.13, c0: P_[r() * P_.length | 0], c1: H_[r() * H_.length | 0], c2: D_[r() * D_.length | 0], c3: V_[r() * V_.length | 0] }; }
   novy(p, u, o, stav) { const r = Math.random, c = { p, u, o, stav, x: 0, y: 0, z: 0, a: r() * 6.28, v: 0, f: r() * 6, fl: (r() < 0.5 ? 1 : 0) + (r() < 0.22 ? 2 : 0) + (r() < 0.3 ? 4 : 0), m: 0.93 + r() * 0.13, r: RYCH * (0.85 + r() * 0.35), t: r() * 9, k: 0, c0: P_[r() * P_.length | 0], c1: H_[r() * H_.length | 0], c2: D_[r() * D_.length | 0], c3: V_[r() * V_.length | 0] }; this.L.push(c); this.miesto(p, u, o, c); return c; }
-  /** miesto na čakanie: ďalej od hrany a mimo lámp a lavičiek v strede */
-  cakaj(p) { const { L, W } = this.os(p), h = Math.max(0.15, W / 2 - 0.85), r = Math.random, o = (0.45 + r() * 0.55) * h * (r() < 0.5 ? -1 : 1); const mid = L * (0.5 + (r() + r() - 1) * 0.42); return [Math.max(1.5, Math.min(L - 1.5, mid)), o]; }
+  /** bod na obryse budovy najbližšie k miestu */
+  stena(b, x, z) { let n = null, m = 1e9; b.pts.forEach((a, i) => { const c = b.pts[(i + 1) % b.pts.length], dx = c[0] - a[0], dz = c[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))), X = a[0] + dx * k, Z = a[1] + dz * k, d = Math.hypot(X - x, Z - z); if (d < m) { m = d; n = [X, Z]; } }); return n; }
+  bezKolaji(a, b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 0.7); for (let i = 1; i <= n; i++) if (this.net.near(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, 2) < 0.8) return false; return true; }
+  /** kde sa na nástupište vchádza: u, o a cesta k budove (po chodníku z mapy cez koľaje, alebo rovno, ak medzi nimi nie je koľaj); bez cesty je tam podchod */
+  vchod(p) {
+    const B = this.world.buildings, K = this.chodci.lines, k = B.length + ':' + K.length; if (p.vch && p.vk === k) return p.vch; p.vk = k;
+    const { O, L } = this.os(p), s = this.net.stations[p.st], b = B.filter((q) => q.st === p.st).sort((q, r) => r.r - q.r)[0], X = b ? b.c[0] : s.x, Z = b ? b.c[1] : s.z; let u = L / 2, m = 1e9; for (const r of O) { const d = Math.hypot(r.x - X, r.z - Z); if (d < m) { m = d; u = r.s; } } u = Math.max(1.5, Math.min(L - 1.5, u)); const V = { u, o: 0, cesta: null };
+    let naj = 130; for (const l of K) { const g = l.g; for (let i = 2; i < g.length; i += 2) { const n = Math.max(1, Math.ceil(Math.hypot(g[i] - g[i - 2], g[i + 1] - g[i - 1]) / 0.8)); for (let j = 0; j < n; j++) { const x = g[i - 2] + (g[i] - g[i - 2]) * j / n, z = g[i - 1] + (g[i + 1] - g[i - 1]) * j / n, d = Math.hypot(x - X, z - Z); if (d >= naj) continue; const h = this.naPerone(p, x, z, 0); if (!h || Math.abs(h[1]) > 0.5) continue;
+      const e = Math.hypot(g[g.length - 2] - X, g[g.length - 1] - Z) < Math.hypot(g[0] - X, g[1] - Z), C = [[x, z]]; if (e) for (let q = i; q < g.length; q += 2) C.push([g[q], g[q + 1]]); else for (let q = i - 2; q >= 0; q -= 2) C.push([g[q], g[q + 1]]); const c = C[C.length - 1]; if (Math.hypot(c[0] - X, c[1] - Z) > d + 1) continue;
+      if (b) { const w = this.stena(b, ...c); if (Math.hypot(w[0] - c[0], w[1] - c[1]) < 90 && this.bezKolaji(c, w)) C.push(w); } naj = d; Object.assign(V, { u: h[0], o: Math.max(-1, Math.min(1, h[1])) * Math.max(0.1, h[2] / 2 - 0.6), cesta: C }); } } }
+    if (!V.cesta && b) { const a = this.miesto(p, u, 0, {}), w = this.stena(b, a.x, a.z); if (Math.hypot(w[0] - a.x, w[1] - a.z) < 90 && this.bezKolaji([a.x, a.z], w)) V.cesta = [[a.x, a.z], w]; }
+    return (p.vch = V);
+  }
+  /** výška povrchu: nástupište, koľaj s priechodom alebo terén */
+  zem(x, z, y) { for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > this.os(p).L + 40) continue; const n = this.naPerone(p, x, z, 0.1); if (n) return this.miesto(p, n[0], 0, this._z || (this._z = {})).y; } for (const { ob: [X, Z, ux, uz, a, b, c, d], y: h } of this.world.dlazby || []) { const dx = x - X, dz = z - Z, u = dx * ux + dz * uz, v = -dx * uz + dz * ux; if (u >= a && u <= b && v >= c && v <= d) return h; } if (this.net.near(x, z, 2.6) < 2.6) { const r = this.net.yNear(x, z, 4); if (r !== null) return r + 0.02; } const l = this.world.land && this.world.land.t ? this.world.land.y(x, z, null) : null; return l === null || l === undefined ? y : l + 0.03; }
+  /** dá sa vstúpiť na koľaj? nie, keď tam vlak stojí alebo sa blíži */
+  volno(x, z) {
+    const v = this._f || (this._f = new THREE.Vector3()); for (const { v: r, V } of this.T || []) { const w0 = V.voz[0], ide = Math.abs(r ?? V.lv ?? 0), dos = 30 + ide * 9; if (V.H && V.net.edges[V.H.e]) { const h = V.net.at(V.H.e, V.H.s, this._h || (this._h = {})); if (Math.hypot(h.x - x, h.z - z) < (ide > 0.3 ? dos : w0 ? 0 : 18)) return false; }
+      for (const w of V.voz) { const g = w.G.position, d = Math.hypot(g.x - x, g.z - z); if (ide > 0.3) { if (d < dos) return false; continue; } if (d > 45) continue; w.G.worldToLocal(v.set(x, g.y, z)); if (Math.abs(v.x) < 2.6 && Math.abs(v.z) < (w === w0 ? 33 : 14)) return false; } } return true;
+  }
+  /** chôdza po ceste mimo nástupišťa, pred koľajou sa rozhliadne; true = je v cieli */
+  poCeste(q, dt) {
+    const c = q.cesta[q.ci]; if (!c) return true; if (q.bx === undefined) { q.bx = (Math.random() - 0.5) * 1.1; q.bz = (Math.random() - 0.5) * 1.1; } const dx = c[0] + q.bx - q.x, dz = c[1] + q.bz - q.z, d = Math.hypot(dx, dz); if (d < 0.15) { q.ci++; return q.ci >= q.cesta.length; } const s = Math.min(q.r * dt, d), x = q.x + dx / d * s, z = q.z + dz / d * s, a = this.net.near(q.x, q.z, 3), b = this.net.near(x, z, 3); this.natoc(q, Math.atan2(-dx, -dz), dt * 6);
+    if (b < 1.7 && a >= 1.7) { if ((q.tr = (q.tr || 0) - dt) > 0) return false; if (!this.volno(q.x + dx / d * 1.6, q.z + dz / d * 1.6)) { q.tr = 0.6; return false; } }
+    q.x = x; q.z = z; q.v = q.r; const y = this.zem(x, z, q.y); q.y += (y - q.y) * Math.min(1, dt * 9); return false;
+  }
+  /** pohľad ku koľaji pri bližšej hrane */
+  kKolaji(q) { const a = this.miesto(q.p, q.u, 0, {}), b = this.miesto(q.p, q.u, q.o >= 0 ? 1 : -1, {}); return Math.atan2(-(b.x - a.x), -(b.z - a.z)) + (Math.random() - 0.5) * 1.3; }
+  /** miesto na čakanie: pri vchode od budovy, ďalej od hrany a mimo lámp a lavičiek v strede */
+  cakaj(p) { const { L, W } = this.os(p), h = Math.max(0.15, W / 2 - 0.85), r = Math.random, o = (0.45 + r() * 0.55) * h * (r() < 0.5 ? -1 : 1); const mid = this.vchod(p).u + (r() + r() - 1) * Math.min(L * 0.42, 75); return [Math.max(1.5, Math.min(L - 1.5, mid)), o]; }
 
   /** stanice v okolí: kto čaká, sa doplní; ďaleké sa zrušia */
   stanice(c, hod) {
     const S = new Map(); for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.hypot(q[0] - c.x, q[1] - c.z) > DOSAH || this.os(p).W < 1.2 || this.os(p).L < 12) continue; if (!S.has(p.st)) S.set(p.st, []); S.get(p.st).push(p); }
     const P = new Set([...S.values()].flat()); this.L = this.L.filter((q) => P.has(q.p)); const den = hod < 4.5 || hod > 23 ? 0.2 : hod < 6 || hod > 20.5 ? 0.5 : (hod > 6.4 && hod < 8.5) || (hod > 14 && hod < 17.5) ? 1.25 : 0.85;
-    for (const [i, pl] of S) { const s = this.net.stations[i], h = hash2(Math.round(s.lon / 1e3), Math.round(s.lat / 1e3)), chce = Math.min(this.max * 0.55, Math.round((s.halt ? 6 + h % 9 : 10 + pl.length * 6 + h % 14) * den)), prve = !this.st.has(i), je = this.L.filter((q) => q.p.st === i && (q.stav === 'stoji' || q.stav === 'prichod')).length; this.st.set(i, 1);
-      for (let n = je; n < (prve ? chce : Math.min(chce, je + 2)) && this.L.length < this.max; n++) { const p = pl[Math.random() * pl.length | 0], [u, o] = this.cakaj(p); if (prve) this.novy(p, u, o, 'stoji'); else { const L = this.os(p).L, q = this.novy(p, u < L / 2 ? 0.3 : L - 0.3, o * 0.6, 'prichod'); q.cu = u; q.co = o; } } }
+    for (const [i, pl] of S) { const s = this.net.stations[i], h = hash2(Math.round(s.lon / 1e3), Math.round(s.lat / 1e3)), chce = Math.min(this.max * 0.55, Math.round((s.halt ? 6 + h % 9 : 10 + pl.length * 6 + h % 14) * den)), prve = !this.st.has(i), je = this.L.filter((q) => q.p.st === i && (q.stav === 'stoji' || q.stav === 'prichod' || q.stav === 'prichadza')).length; this.st.set(i, 1);
+      for (let n = je; n < (prve ? chce : Math.min(chce, je + 2)) && this.L.length < this.max; n++) { const p = pl[Math.random() * pl.length | 0], [u, o] = this.cakaj(p); if (prve) this.novy(p, u, o, 'stoji'); else { const V = this.vchod(p), q = this.novy(p, V.u, V.o, 'prichod'); q.cu = u; q.co = o; if (V.cesta) { q.stav = 'prichadza'; q.cesta = [...V.cesta].reverse(); q.ci = 1; [q.x, q.z] = q.cesta[0]; q.y = this.zem(q.x, q.z, q.y); } } } }
     for (const i of this.st.keys()) if (!S.has(i)) this.st.delete(i);
   }
 
@@ -99,15 +127,17 @@ export class Cestujuci {
 
   /** každý snímok; vlaky = [{ id, v, V }], hod = hodina */
   update(c, vlaky, dt, hod = 12) {
-    if (this.on === false) return; dt = Math.min(dt, 0.1); this.t += dt; if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } if ((this.tS -= dt) <= 0) { this.tS = 4; this.stanice(c, hod); } this.vlaky(vlaky || [], c, dt);
+    if (this.on === false) return; dt = Math.min(dt, 0.1); this.t += dt; if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } if ((this.tS -= dt) <= 0) { this.tS = 4; this.stanice(c, hod); } this.T = vlaky; this.vlaky(vlaky || [], c, dt);
     for (const z of this.vl.values()) for (const d of z.D || []) { if (!z.L) d.tv += dt; if (d.von && this.t > d.volne && this.L.length < this.N - 5) { d.von--; d.volne = this.t + 1.3 + Math.random() * 0.8; const q = this.novy(d.p, d.u, d.o, 'vystup'); q.d = d; q.k = 1; this.prah(d, 1, q); } }
     for (const q of this.L) {
-      const x = q.x, z = q.z; q.v = 0; if (q.stav === 'stoji') { if ((q.t -= dt) < 0) { q.t = 4 + Math.random() * 14; if (Math.random() < 0.3) { const L = this.os(q.p).L; q.stav = 'prichod'; q.cu = Math.max(1.5, Math.min(L - 1.5, q.u + (Math.random() - 0.5) * 12)); q.co = q.o; } else q.ca = q.a + (Math.random() - 0.5) * 2.4; } if (q.ca !== undefined) this.natoc(q, q.ca, dt * 2); }
+      const x = q.x, z = q.z; q.v = 0; if (q.stav === 'stoji') { if ((q.t -= dt) < 0) { q.t = 4 + Math.random() * 14; if (Math.random() < 0.3) { const L = this.os(q.p).L; q.stav = 'prichod'; q.cu = Math.max(1.5, Math.min(L - 1.5, q.u + (Math.random() - 0.5) * 12)); q.co = q.o; } else q.ca = Math.random() < 0.7 ? this.kKolaji(q) : q.a + (Math.random() - 0.5) * 2.4; } if (q.ca !== undefined) this.natoc(q, q.ca, dt * 2); }
       else if (q.stav === 'prichod') { if (this.chod(q, q.cu, q.co, dt)) { q.stav = 'stoji'; q.t = 3 + Math.random() * 10; } }
       else if (q.stav === 'kdveram' || q.stav === 'rad') { if (q.c > 0) { q.c -= dt; } else { const d = q.d, i = d.rad.indexOf(q), od = 0.55 + i * 0.62, bok = (i % 2 ? 1 : -1) * (i ? 0.55 : d.von ? 0.8 : 0); // rad vedľa dverí, najprv vystupujúci
         const W = this.os(q.p).W / 2 - 0.3, o = d.o - d.sg * od; if (this.chod(q, d.u + bok, Math.max(-W, Math.min(W, o)), dt)) { q.stav = 'rad'; this.prah(d, 1, this._w || (this._w = {})); this.natoc(q, Math.atan2(-(this._w.x - q.x), -(this._w.z - q.z)), dt * 5); if (i === 0 && !d.von && this.t > d.volne) { q.stav = 'dnu'; q.k = 0; d.rad.shift(); d.volne = this.t + 1.5; q.sx = q.x; q.sz = q.z; } } } }
-      else if (q.stav === 'dnu' || q.stav === 'vystup') { const s = q.stav === 'dnu' ? 1 : -1; q.k += s * dt * 0.62; if (q.rip) q.k = 2; this.prah(q.d, Math.max(0, Math.min(1, q.k)), q); if (s > 0 && q.k < 0.3) { const e = 1 - q.k / 0.3; q.x += (q.sx - q.x) * e; q.z += (q.sz - q.z) * e; } if (Math.hypot(q.x - x, q.z - z) > 1e-4) this.natoc(q, Math.atan2(-(q.x - x), -(q.z - z)), dt * 9); q.v = 1; if (q.k >= 1 && s > 0) q.koniec = 1; if (q.k <= 0 && s < 0) { const { L } = this.os(q.p), st = this.net.stations[q.p.st], a = this.miesto(q.p, 0, 0, {}), b = this.miesto(q.p, L, 0, {}); q.stav = 'prec'; q.u = q.d.u; q.o = q.d.o; q.cu = Math.hypot(a.x - st.x, a.z - st.z) < Math.hypot(b.x - st.x, b.z - st.z) ? 0.2 : L - 0.2; q.co = (Math.random() - 0.5) * this.os(q.p).W * 0.5; q.d = null; } }
-      else if (q.stav === 'prec') { if (this.chod(q, q.cu, q.co, dt)) q.koniec = 1; }
+      else if (q.stav === 'dnu' || q.stav === 'vystup') { const s = q.stav === 'dnu' ? 1 : -1; q.k += s * dt * 0.62; if (q.rip) q.k = 2; this.prah(q.d, Math.max(0, Math.min(1, q.k)), q); if (s > 0 && q.k < 0.3) { const e = 1 - q.k / 0.3; q.x += (q.sx - q.x) * e; q.z += (q.sz - q.z) * e; } if (Math.hypot(q.x - x, q.z - z) > 1e-4) this.natoc(q, Math.atan2(-(q.x - x), -(q.z - z)), dt * 9); q.v = 1; if (q.k >= 1 && s > 0) q.koniec = 1; if (q.k <= 0 && s < 0) { const V = this.vchod(q.p); q.stav = 'prec'; q.u = q.d.u; q.o = q.d.o; q.cu = V.u + (Math.random() - 0.5) * 1.2; q.co = V.o; q.d = null; } }
+      else if (q.stav === 'prec') { if (this.chod(q, q.cu, q.co, dt)) { const V = this.vchod(q.p); if (V.cesta) { q.stav = 'odchadza'; q.cesta = V.cesta; q.ci = 1; } else q.koniec = 1; } }
+      else if (q.stav === 'odchadza') { if (this.poCeste(q, dt)) q.koniec = 1; }
+      else if (q.stav === 'prichadza') { if (this.poCeste(q, dt)) { const n = this.naPerone(q.p, q.x, q.z, 1); if (n) { q.u = n[0]; q.o = n[1]; } q.stav = 'prichod'; } }
       q.w = (q.w || 0) + ((q.v > 0 ? 1 : 0) - (q.w || 0)) * Math.min(1, dt * 8); q.f += dt * q.v * 4.9;
     }
     this.L = this.L.filter((q) => !q.koniec); this.chodci.update(c, dt, hod); this.kresli(c);
