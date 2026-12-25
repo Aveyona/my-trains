@@ -62,6 +62,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.33.0', '25. 12. 2026', 'Spúšťanie rušňa: v stanici sa začína s vypnutým rušňom. Postup má 11 krokov: riadenie, zberač na trolej, ohlásenie výpravcovi cez vysielačku, zelená na návestidle, hlavný vypínač, kompresor, ventilátory, reflektory, skúška brzdy, smer a rozbeh. Prvok v kabíne ukazuje krúžok, kláves N urobí krok za teba, postup sa dá preskočiť alebo vypnúť v menu. Každý rušeň má vlastný postup, popísaný je aj v depe.' ),
 		array( '0.32.2', '25. 12. 2026', 'Krajšie cesty: jednosmerné vetvy majú jeden pruh a pri pripojení sa plynule rozšíria, okrajové čiary už neprechádzajú cez križovatky, stredová čiara sa pred križovatkou končí a lomené zákruty sú zaoblené. Stromy pri ceste stoja ďalej od krajnice.' ),
 		array( '0.32.1', '25. 12. 2026', 'Dvere vlaku sa otvárajú prednostne na strane staničnej budovy a z okienka sa pozeráš na ňu. Výpravca sa postaví tak, aby ho nezakrývala lampa.' ),
 		array( '0.32.0', '25. 12. 2026', 'Preddefinované stanice: presné modely budov, prvá sú Liptovské Vlachy podľa fotografie. Budova s plochou strechou, krytá čakáreň na stĺpoch, tehlový sokel, schody so zábradlím, spevnená plocha s autami a prístrešok na druhom nástupišti. V depe sa oznam o novej verzii už neprekrýva s nápovedou.' ),

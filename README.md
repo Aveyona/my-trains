@@ -39,6 +39,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/sky.js`, `src/pocasie.js`, `src/rocne.js` | obloha, počasie, ročné obdobia |
 | `src/modely/` | modely rušňov a vozňov, zoznam pre menu |
 | `src/modely/stanice/` | preddefinované stanice: presné modely budov podľa fotografií |
+| `src/start.js` | spúšťanie rušňa v stanici; kroky určuje pole `start` v súbore rušňa |
 | `src/depo.js`, `src/hala.js`, `src/farby.js` | depo a farby rušňa |
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
 | `src/mapa.js`, `src/online.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |

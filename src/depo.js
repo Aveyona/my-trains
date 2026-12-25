@@ -5,6 +5,7 @@ import { VAGONY } from './modely/vagony/index.js';
 import { Vlak, PODLAHA, paletaVozna, premalujVozen } from './vlak.js';
 import { hala, smie, HALA } from './hala.js';
 import { farbyRusna, nafarbi, hex } from './farby.js';
+import { postupHtml } from './start.js';
 import { POLIA, model, pouzi, povodne } from './upravy-modelov.js';
 
 const VZORY = [['ZSSK', null], ['Modrý', { hlavna: '#1d4f91', kabina: '#8fa3b5' }], ['Zelený', { hlavna: '#2c6b3f', pas: '#e8dfb8', kabina: '#d9cf9f' }], ['Žltý', { hlavna: '#e0a315', pas: '#20344f', kabina: '#e0a315', ram: '#20344f' }], ['Čierny', { hlavna: '#22262a', pas: '#c8322a', kabina: '#3b4043', ram: '#22262a' }], ['Retro', { hlavna: '#b3151b', pas: '#f0e6cc', kabina: '#b3151b', ram: '#8e1116' }]];
@@ -26,7 +27,7 @@ export class Depo {
   }
   /** rušeň podľa výberu hry, svetlá bez reflektorov */
   rusen() {
-    this.gL.clear(); const m = this.h.model(), L = this.L = m.exterier(); L.bogies.forEach((b, k) => { b.position.set(0, 0, (k ? 1 : -1) * m.spec.bogie); this.gL.add(b); }); this.gL.add(L.body); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); L.body.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, this.h.farby());
+    this.gL.clear(); const m = this.h.model(), L = this.L = m.exterier(); L.bogies.forEach((b, k) => { b.position.set(0, 0, (k ? 1 : -1) * m.spec.bogie); this.gL.add(b); }); this.gL.add(L.body); if (L.zberac) L.zberac(0); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); L.body.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, this.h.farby());
   }
   vozen() { const id = this.voz; this.vlak.set(id && VAGONY[id] ? [id] : [], { len: 0, bogie: 0, mass: 0, brake: 0 }); const w = this.vlak.voz[0]; if (w) w.B.forEach((b, k) => b.position.set(0, 0, (k ? 1 : -1) * w.z.bogie)); }
   otvor() {
@@ -44,7 +45,7 @@ export class Depo {
   von(spat) { if (this.vnutri === 'vozen') this.vlak.vstup(0); this.vnutri = null; if (spat && this.pred) Object.assign(this.P, this.pred); this.tip(); this.znacky(); }
   /** V: druhé stanovište */
   druhe() { if (this.vnutri !== 'rusen') { this.vstup('rusen'); if (this.vnutri !== 'rusen') return; } const c = this.h.cab(), i = this.K.z < 0 ? 1 : 0, p = c.standAt[i]; this.K = { x: p.x, z: p.z, yaw: c.seats[i].yaw, pitch: -0.12 }; this.panel(); }
-  panel() { this.h.cab().panel({ time: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }), dir: 'VPRED', st: 'Depo', kv: 0, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 3.8, power: 0, brake: 0, km: 0, lim: 5, sd: '', gr: 'Rovina', sed: this.K.z < 0 ? 0 : 1 }, 0); }
+  panel() { this.h.cab().panel({ time: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }), dir: 'VPRED', zap: true, st: 'Depo', kv: 0, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 3.8, power: 0, brake: 0, km: 0, lim: 5, sd: '', gr: 'Rovina', sed: this.K.z < 0 ? 0 : 1 }, 0); }
 
   // ---------------------------------------------------------------- každý snímok
   krok(dt) {
@@ -87,7 +88,7 @@ export class Depo {
     P.innerHTML = `<h2>Rušeň</h2><div class="dp-r">${RUSNE.filter((r) => r === m || vid(r)).map((r) => `<button type="button" data-r="${r.id}" aria-pressed="${r === m}"><b>${esc(r.nazov)}</b><small>${esc(r.popis)}${r.udrzba ? ' · v údržbe' : ''}</small></button>`).join('')}</div>
       <table><tr><th>Výkon</th><td>${cis(s.power / 1000)} kW</td></tr><tr><th>Ťažná sila</th><td>${cis(s.force / 1000)} kN</td></tr><tr><th>Hmotnosť</th><td>${cis(s.mass / 1000, 1)} t</td></tr><tr><th>Najvyššia rýchlosť</th><td>${s.vmax} km/h</td></tr><tr><th>Dĺžka</th><td>${cis(s.len, 2)} m</td></tr></table>
       <div class="dp-g"><button type="button" data-a="kab">Do kabíny (L)</button><button type="button" data-a="druhe">Druhé stanovište (V)</button></div>
-      <h2>Moja farba rušňa</h2><div class="dp-vz">${VZORY.map(([n, f], i) => { const z = farbyRusna(m, f); return `<button type="button" data-vz="${i}" title="${n}" aria-label="Náter ${n.toLowerCase()}"><i style="background:linear-gradient(${z.hlavna} 0 38%,${z.pas} 38% 62%,${z.hlavna} 62%)"></i>${n}</button>`; }).join('')}</div>
+      ${postupHtml(m, esc)}<h2>Moja farba rušňa</h2><div class="dp-vz">${VZORY.map(([n, f], i) => { const z = farbyRusna(m, f); return `<button type="button" data-vz="${i}" title="${n}" aria-label="Náter ${n.toLowerCase()}"><i style="background:linear-gradient(${z.hlavna} 0 38%,${z.pas} 38% 62%,${z.hlavna} 62%)"></i>${n}</button>`; }).join('')}</div>
       <div class="dp-f">${(m.farby || []).map((f) => `<label>${esc(f.nazov)}<input type="color" data-f="${f.id}" value="${F[f.id]}"></label>`).join('')}</div>
       <p class="dp-p">${cfg.hrac ? 'Farba sa ukladá k tvojmu účtu. Vidíš ju v hre ty aj ostatní hráči.' : `Farba ostane v tomto prehliadači. Aby ju videli aj ostatní hráči, <a href="${esc(cfg.loginUrl || '/')}">prihlás sa</a>.`}</p>
       <h2>Vozeň</h2><select data-a="voz" aria-label="Vozeň v depe"><option value="">Žiadny</option><optgroup label="Osobné">${sk(false)}</optgroup><optgroup label="Nákladné">${sk(true)}</optgroup></select><div class="dp-g"><button type="button" data-a="dov">Vojsť do vozňa</button></div>

@@ -90,10 +90,11 @@ for (const s of [-1, 1]) { pane(b, s * 0.05, s * 1.13, 0.085, 0.122, 0.012, RUB)
     b.box(0, 4.09, e * 6.25, 1.5, 0.12, 0.34, 0x9aa0a3); for (let i = 0; i < 8; i++) b.box(-0.65 + i * 0.185, 4.17, e * 6.25, 0.05, 0.05, 0.36, 0x6f7578); b.box(0.95, 4.06, e * 3.6, 0.3, 0.06, 2.4, 0x7e8689); for (let i = 0; i < 9; i++) b.box(0.95, 4.1, e * (2.5 + i * 0.27), 0.3, 0.02, 0.03, 0x5f6467); } // chodníčky a kryty na streche
   for (const z of [-1.9, 0, 1.9]) izol(0.62, z, 4.44, 4.58, 0.045); b.rod([0.62, 4.62, -2.1], [0.62, 4.62, 2.1], 0.018, 0xb87333);
   b.box(-0.6, 4.16, -3.1, 0.6, 0.22, 0.6, 0x8b9093).box(-0.6, 4.16, 3.1, 0.6, 0.22, 0.6, 0x8b9093);
-  const panto = (e, up) => { const z0 = e * 4.4, kz = e * 5.86, hz = e * 4.1, ky = up ? 4.98 : 4.52, hy = up ? 5.5 : 4.62; for (const x of [-0.5, 0.5]) for (const z of [3.75, 5.3]) b.rod([x, 4.02, e * z], [x, 4.3, e * z], 0.055, 0x5a2a1c, 8);
-    b.box(0, 4.33, e * 4.52, 1.12, 0.05, 1.7, RP); b.rod([0, 4.38, z0], [0, ky, kz], 0.05, RP, 8); b.rod([-0.3, 4.38, z0], [-0.08, ky, kz], 0.02, RP).rod([-0.14, ky, kz], [-0.44, hy - 0.08, hz], 0.024, RP).rod([0.14, ky, kz], [0.44, hy - 0.08, hz], 0.024, RP); for (const x of [-0.25, 0.25]) b.rod([x, 4.42, e * 4.7], [x, 4.42, e * 5.3], 0.05, 0x4a4e50, 8);
-    for (const t of [-0.17, 0.17]) { b.box(0, hy - 0.03, hz + t, 1.3, 0.045, 0.05, 0x2e3133); for (const s of [-1, 1]) b.rod([s * 0.64, hy - 0.03, hz + t], [s * 0.9, hy - 0.22, hz + t], 0.02, 0x2e3133); } };
-  panto(-1, false); panto(1, true);
+  // zberače: rám je pevný, ramená a lišta sa zdvíhajú (t = 0 zložený, 1 na troleji); zadný je pohyblivý cez morf geometrie
+  const ramena = (B, e, t) => { const z0 = e * 4.4, L = (a, c) => a + (c - a) * t, kz = e * 5.86, hz = e * 4.1, ky = L(4.52, 4.98), hy = L(4.62, 5.5); B.rod([0, 4.38, z0], [0, ky, kz], 0.05, RP, 8); B.rod([-0.3, 4.38, z0], [-0.08, ky, kz], 0.02, RP).rod([-0.14, ky, kz], [-0.44, hy - 0.08, hz], 0.024, RP).rod([0.14, ky, kz], [0.44, hy - 0.08, hz], 0.024, RP);
+    for (const q of [-0.17, 0.17]) { B.box(0, hy - 0.03, hz + q, 1.3, 0.045, 0.05, 0x2e3133); for (const s of [-1, 1]) B.rod([s * 0.64, hy - 0.03, hz + q], [s * 0.9, hy - 0.22, hz + q], 0.02, 0x2e3133); } return B; };
+  for (const e of [-1, 1]) { for (const x of [-0.5, 0.5]) for (const z of [3.75, 5.3]) b.rod([x, 4.02, e * z], [x, 4.3, e * z], 0.055, 0x5a2a1c, 8); b.box(0, 4.33, e * 4.52, 1.12, 0.05, 1.7, RP); for (const x of [-0.25, 0.25]) b.rod([x, 4.42, e * 4.7], [x, 4.42, e * 5.3], 0.05, 0x4a4e50, 8); }
+  ramena(b, -1, 0); const zbG = ramena(new Builder(), 1, 0).build(); zbG.morphAttributes.position = [ramena(new Builder(), 1, 1).build().attributes.position]; const zbM = new THREE.Mesh(zbG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 })); zbM.castShadow = true; zbM.frustumCulled = false; g.add(zbM); const zberac = (t) => { const k = t * t * (3 - 2 * t); if (zbM.morphTargetInfluences[0] !== k) zbM.morphTargetInfluences[0] = k; }; zberac(1);
   // spodok
   b.box(0, 0.5, 0, 1.5, 0.36, 1.9, 0x2f3335); for (const s of [-1, 1]) { b.box(s * 0.98, 0.72, 0, 0.6, 0.4, 2.8, BG); }
   const body = new THREE.Mesh(b.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.08 })), glass = new THREE.Mesh(gl.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.55 })); body.castShadow = body.receiveShadow = true; g.add(body, glass);
@@ -126,7 +127,7 @@ for (const s of [-1, 1]) { pane(b, s * 0.05, s * 1.13, 0.085, 0.122, 0.012, RUB)
     B.userData.wheels = [-1.6, 1.6].map((z) => { const m = new THREE.Mesh(wg, wm); m.position.set(0, 0.625, z); m.castShadow = true; B.add(m); return m; }); return B;
   });
   const head = new THREE.Group(), spots = [-1, 1].map((e) => { const s = new THREE.SpotLight(0xfff0d0, 0, 420, 0.24, 0.6, 1.1); s.position.set(0, 2.2, e * 8.2); s.target.position.set(0, 0.2, e * 60); head.add(s, s.target); return s; });
-  return { body: g, head, bogies, lamps, spots, napisy };
+  return { body: g, head, bogies, lamps, spots, napisy, zberac };
 }
 
 // ---------------------------------------------------------------- vnútro: dve stanovištia a strojovňa s chodbičkou
@@ -284,12 +285,12 @@ function interier() {
     // vľavo stĺpec vzdialenosti k najbližšej zmene rýchlosti, inak k stanici
     const zd = d.ciel >= 0 ? d.ciel : -1; T(zd >= 0 ? (zd >= 1000 ? (zd / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(zd / 10) * 10 + ' m') : '', x + 22, y + 13, 10, bi, 'center', 600); for (let i = 0; i <= 10; i++) ciara(x + 8, y + 34 + i * 12, x + (i % 5 ? 14 : 18), y + 34 + i * 12, 1, se); if (zd >= 0) { const t = Math.min(1, Math.log10(1 + zd / 100) / Math.log10(26)); box(x + 22, y + 34 + 120 * (1 - t), 12, 120 * t, zl, 0); }
     // vpravo režim, zabezpečovač a smer, dole hlásenia
-    const st = (t, yy, c, tc) => { box(x + 202, y + yy, 56, 24, C(c), 2); T(t, x + 230, y + yy + 13, 11, C(tc), 'center'); }; st('LS', 8, '#153a5e', '#dfe6ea'); st('MIREL', 40, '#153a5e', '#dfe6ea'); st(d.dir === 'VZAD' ? 'VZAD' : 'VPRED', 72, '#153a5e', '#8fe0ae'); st(d.emerg ? 'BRZDA' : d.brake ? 'BRZDÍ' : 'VOĽNO', 104, d.emerg ? '#a5281d' : '#153a5e', '#dfe6ea'); st(d.hv === false ? 'HV VYP' : 'HV ZAP', 136, '#153a5e', d.hv === false ? '#f08a24' : '#8fe0ae');
+    const st = (t, yy, c, tc) => { box(x + 202, y + yy, 56, 24, C(c), 2); T(t, x + 230, y + yy + 13, 11, C(tc), 'center'); }; st('LS', 8, '#153a5e', '#dfe6ea'); st('MIREL', 40, '#153a5e', '#dfe6ea'); st(d.dir || 'VPRED', 72, '#153a5e', '#8fe0ae'); st(d.emerg ? 'BRZDA' : d.brake ? 'BRZDÍ' : 'VOĽNO', 104, d.emerg ? '#a5281d' : '#153a5e', '#dfe6ea'); st(d.hv === false ? 'HV VYP' : 'HV ZAP', 136, '#153a5e', d.hv === false ? '#f08a24' : '#8fe0ae');
     T((d.st || '').slice(0, 22) + (d.sd ? '  ' + d.sd : ''), x + 8, y + 178, 12, bi, 'left', 600); T(d.nl ? 'Rýchlosť ' + d.nl : d.gr || '', x + 8, y + 195, 11, se, 'left', 500); T('350 001-4', x + 8, y + 211, 10, se, 'left', 500); T(d.time, x + w - 8, y + 207, 18, bi, 'right'); };
   /** d = údaje vlaku, night = tma (0–1), d.osv = gombík osvetlenia prístrojov (0–3) */
   function panel(d, night) {
     const osv = d.osv === undefined ? 2 : d.osv; night = Math.round(night * 20) / 20; svit.position.set(...(d.sed === 1 ? [-0.42, 2.8, 7.42] : [0.42, 2.8, -7.42])); svit.intensity = night * osv * 0.12;
-    const ps = [d.time, d.st, Math.round(d.v * 2), Math.round(d.kv * 30), Math.round(d.i1 / 8), Math.round(d.pipe * 25), Math.round(d.cyl * 25), d.power > 0, d.brake > 0, d.emerg, d.over, d.hv, Math.floor((d.km || 0) * 10), d.lim, d.nl, d.sd, d.dir, d.gr, Math.round((d.ciel ?? -1) / 10), night, osv].join(); if (ps === podpis) return; podpis = ps;
+    const ps = [d.time, d.st, Math.round(d.v * 2), Math.round(d.kv * 30), Math.round(d.i1 / 8), Math.round(d.pipe * 25), Math.round(d.cyl * 25), d.power > 0, d.brake > 0, d.emerg, d.over, d.hv, d.zap, Math.round((d.vzd ?? 8.6) * 10), Math.floor((d.km || 0) * 10), d.lim, d.nl, d.sd, d.dir, d.gr, Math.round((d.ciel ?? -1) / 10), night, osv].join(); if (ps === podpis) return; podpis = ps;
     br = 1 - night * 0.86; pd = night * [0, 0.5, 0.85, 1.2][osv]; g.setTransform(MK, 0, 0, MK, 0, 0); g.textBaseline = 'middle'; g.fillStyle = col('#191b1c'); g.fillRect(0, 0, 1536, 324); for (const x of [474, 736, 1114, 1400]) { ciara(x, 4, x, 320, 4, col('#090a0a')); ciara(x + 3, 4, x + 3, 320, 1, col('#3a3e40')); }
     // terminál Kapsch: zelený displej, oranžové a modré tlačidlá, dve klávesnice
     box(6, 6, 462, 212, col('#0c0d0e'), 6); box(30, 12, 414, 200, col('#2b2e30'), 4); T('KAPSCH', 372, 28, 17, sv('#d2a63c')); box(46, 44, 196, 66, '#040706', 3); g.strokeStyle = col('#8d9294'); g.lineWidth = 1; g.strokeRect(40, 38, 208, 78); g.save(); g.beginPath(); g.rect(48, 46, 192, 62); g.clip(); T(d.time + '  350 001-4', 56, 64, 19, '#37c79a', 'left', 600); T((d.st || '').slice(0, 20), 56, 91, 16, '#2fae88', 'left', 600); g.restore();
@@ -304,10 +305,11 @@ function interier() {
     // panel vlakového zabezpečovača: červené číslice povolenej rýchlosti a kontrolky
     box(1030, 14, 74, 166, col('#0a0b0c'), 3); g.strokeStyle = col('#303436'); g.lineWidth = 2; g.strokeRect(1030, 14, 74, 166); box(1038, 26, 58, 40, '#140404', 2); T(String(Math.round(d.lim || 0)), 1067, 47, 30, d.over ? '#ff5a3a' : '#e8331f', 'center'); kruh(1050, 92, 6, '#3f63ff'); kruh(1084, 92, 6, d.over ? '#ffb02a' : '#3a2c10'); kruh(1050, 120, 6, d.emerg ? '#ff3a28' : '#3a1210'); kruh(1084, 120, 6, d.hv === false ? '#3a1210' : '#2fd07a'); stitk('VLAKOVÝ ZAB.', 1067, 152, 66); T('Rad 350', 1067, 300, 10, col('#8d9294'), 'center', 500);
     // manometre, zelený displej, gombík
-    mano(1196, 88, 52, [d.pipe, d.cyl], 10); mano(1328, 78, 52, [8.6], 12); stitk('POTRUBIE / VALEC', 1196, 162, 98); stitk('VZDUCHOJEM', 1328, 152, 84); box(1156, 190, 92, 104, col('#0d0e0f'), 4); box(1166, 200, 72, 84, mix('#27331d', Math.max(br, 0.25), pd * 0.5), 2); { const c = mix('#a9c24a', Math.max(br, 0.4), pd * 0.4); T(((d.km || 0)).toFixed(1).replace('.', ','), 1202, 228, 20, c, 'center'); T('km', 1202, 252, 12, c, 'center'); T(d.hv === false ? 'VYP' : 'HV', 1202, 272, 11, c, 'center'); } stitk('JAS', 1332, 262, 44);
+    mano(1196, 88, 52, [d.pipe, d.cyl], 10); mano(1328, 78, 52, [d.vzd ?? 8.6], 12); stitk('POTRUBIE / VALEC', 1196, 162, 98); stitk('VZDUCHOJEM', 1328, 152, 84); box(1156, 190, 92, 104, col('#0d0e0f'), 4); box(1166, 200, 72, 84, mix('#27331d', Math.max(br, 0.25), pd * 0.5), 2); { const c = mix('#a9c24a', Math.max(br, 0.4), pd * 0.4); T(((d.km || 0)).toFixed(1).replace('.', ','), 1202, 228, 20, c, 'center'); T('km', 1202, 252, 12, c, 'center'); T(d.hv === false ? 'VYP' : 'HV', 1202, 272, 11, c, 'center'); } stitk('JAS', 1332, 262, 44);
     // pravý stĺpec: gombík, zelené a červené tlačidlo so žltými štítkami
     for (const [x, y, w] of [[1458, 82, 34], [1436, 152, 50], [1500, 146, 40]]) { box(x - w / 2, y - 6, w, 12, col('#d8cf2c'), 1); } T('HV ZAP', 1436, 153, 8, col('#1a1a1a'), 'center'); T('HV VYP', 1500, 147, 8, col('#1a1a1a'), 'center'); for (const [x, y] of [[1440, 118], [1498, 112]]) kruh(x, y, 20, col('#b0b4b4')); kruh(1440, 118, 15, d.hv === false ? col('#1f6a40') : mix('#2fc274', Math.max(br, 0.45), pd * 0.3)); kruh(1498, 112, 15, d.hv === false || d.emerg ? mix('#f0444c', Math.max(br, 0.8)) : col('#a8303a')); for (const [x, y] of [[1430, 186], [1510, 184], [1428, 268], [1508, 262]]) kruh(x, y, 4, col('#c9cdcd')); for (const [x, y] of [[1506, 206], [1500, 244]]) kruh(x, y, 5, col('#d8cf2c'));
     for (const x of [484, 728, 746, 1022, 1106, 1124, 1392, 1412, 1526]) for (const y of [8, 316]) sroub(x, y); for (const x of [14, 460]) sroub(x, 228);
+    if (d.zap === false) { const v = col('#07090b'); box(752, 46, 264, 220, v, 2); box(48, 46, 192, 62, v, 2); box(1038, 26, 58, 40, v, 2); box(1166, 200, 72, 84, v, 2); for (const [x, y] of [[1050, 92], [1084, 92], [1050, 120], [1084, 120]]) kruh(x, y, 6, col('#1c2022')); } // riadenie ešte nie je odomknuté: obrazovky sú zhasnuté
     tex.needsUpdate = true;
   }
   // kde sa dá chodiť: obdĺžniky [x0, x1, z0, z1]
@@ -323,4 +325,19 @@ const farby = [
   { id: 'podvozok', nazov: 'Podvozky', diely: [0x4a4f52] }, { id: 'doplnky', nazov: 'Zberače', diely: [RP] },
 ];
 
-export const rad350 = { id: '350', nazov: 'Rad 350 „Gorila“', popis: 'Elektrický rušeň, 4 000 kW, 160 km/h', spec, farby, exterier, interier };
+/** spúšťanie pred odchodom zo stanice; druh kroku vykonáva src/start.js, prvok je miesto v kabíne, cas v sekundách */
+const start = [
+  { druh: 'riadenie', prvok: 'kluc', nazov: 'Odomkni riadenie', popis: 'Otoč kľúčom v zámku riadenia vľavo na pulte. Zapne sa batéria, terminál a obrazovka ETCS.', cas: 2.2 },
+  { druh: 'zberac', prvok: 'zberac', nazov: 'Zdvihni zberač', popis: 'Prepínačom zberača vľavo na pulte ho zdvihni na trolej. Voltmeter ukáže 3 kV.' },
+  { druh: 'vysielacka', prvok: 'vysiel', nazov: 'Ohlás sa výpravcovi', popis: 'Tlačidlom vysielačky (alebo T) sa ohlás a požiadaj o povolenie na jazdu.' },
+  { druh: 'navestidlo', nazov: 'Počkaj na návestidlo', popis: 'Výpravca stavia vlakovú cestu, na návestidle sa rozsvieti zelená.', cas: 3 },
+  { druh: 'hv', prvok: 'hvzap', nazov: 'Zapni hlavný vypínač', popis: 'Zelené tlačidlo HV ZAP vpravo na paneli pripojí rušeň na napätie z troleje.', cas: 1.5 },
+  { druh: 'kompresor', prvok: 'kompresor', nazov: 'Zapni kompresor', popis: 'Počkaj, kým hlavný vzduchojem dosiahne 8,5 baru. Sleduj pravý manometer.', cas: 9 },
+  { druh: 'ventil', prvok: 'ventil', nazov: 'Zapni ventilátory motorov', popis: 'Chladia trakčné motory a odporníky, bez nich sa nesmie jazdiť.', cas: 2.5 },
+  { druh: 'svetla', prvok: 'svetla', nazov: 'Zapni reflektory', popis: 'Prepínač svetiel vľavo na pulte alebo kláves A.', cas: 0.6 },
+  { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (Q alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
+  { druh: 'smer', prvok: 'smer', nazov: 'Smer vpred', popis: 'Ľavú páku smeru prestav do polohy vpred (alebo R).', cas: 0.6 },
+  { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (E) a oranžovou pákou pridaj ťah (W).' },
+];
+
+export const rad350 = { start, tlak: 8.5,  id: '350', nazov: 'Rad 350 „Gorila“', popis: 'Elektrický rušeň, 4 000 kW, 160 km/h', spec, farby, exterier, interier };
