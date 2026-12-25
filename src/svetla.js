@@ -11,9 +11,13 @@ const okG = (() => { const p = [], u = [], ix = []; for (const s of [-1, 1]) { c
 export const oknaVozna = () => { const m = new THREE.Mesh(okG, OM); m.renderOrder = 2; return m; };
 
 const zoz = new Set();
+/** stredy svetiel podľa tvaru modelu, aby žiara nikdy nebola tam, kde svetlo nie je (dvojica vedľa seba má jednu) */
+function miestaSvetiel(o) {
+  const C = []; o.traverse((q) => { const p = q.geometry && q.geometry.attributes.position; if (!p) return; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), c = C.find((k) => Math.hypot(k.x - x, k.y - y, k.z - z) < 0.48); if (c) { for (const [n, w] of [['X', x], ['Y', y], ['Z', z]]) { c['a' + n] = Math.min(c['a' + n], w); c['b' + n] = Math.max(c['b' + n], w); } } else C.push({ x, y, z, aX: x, bX: x, aY: y, bY: y, aZ: z, bZ: z }); } }); return C.map((c) => [(c.aX + c.bX) / 2, (c.aY + c.bY) / 2, (c.aZ + c.bZ) / 2]);
+}
 /** žiara lámp rušňa; luc = aj svetelný kužeľ na trati (vlaky bez reflektora) */
 export function halo(L, luc) {
-  const S = [], Z = L.ziara || { biela: [[-0.86, 1.7, 8.12], [0.86, 1.7, 8.12], [0, 3.86, 7.7]], cervena: [[-0.98, 1.7, 8.1], [0.98, 1.7, 8.1]] }; L.lamps.forEach((l, i) => { const e = i ? 1 : -1; for (const [o, m, P, v] of [[l.white, HW, Z.biela, 1.5], [l.red, HR, Z.cervena, 0.7]]) for (const [x, y, z] of P) { const s = new THREE.Sprite(m); s.position.set(x, y, e * z); s.userData.v = v; o.add(s); S.push(s); } if (luc) { const g = new THREE.PlaneGeometry(11, 62).rotateX(-Math.PI / 2), b = new THREE.Mesh(g, BM); b.position.set(0, 0.06, e * 39.5); if (e > 0) b.rotation.y = Math.PI; b.renderOrder = 2; l.white.add(b); } }); const h = { S, body: L.body }; zoz.add(h); return h;
+  const S = []; L.lamps.forEach((l, i) => { const e = i ? 1 : -1; for (const [o, m, v] of [[l.white, HW, 1.5], [l.red, HR, 0.7]]) for (const [x, y, z] of miestaSvetiel(o)) { const s = new THREE.Sprite(m); s.position.set(x, y, z + e * 0.1); s.userData.v = v; o.add(s); S.push(s); } if (luc) { const g = new THREE.PlaneGeometry(11, 62).rotateX(-Math.PI / 2), b = new THREE.Mesh(g, BM); b.position.set(0, 0.06, e * 39.5); if (e > 0) b.rotation.y = Math.PI; b.renderOrder = 2; l.white.add(b); } }); const h = { S, body: L.body }; zoz.add(h); return h;
 }
 export const bezHala = (h) => zoz.delete(h);
 const P = new THREE.Vector3();

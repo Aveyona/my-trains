@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.80.1', '25. 12. 2026', 'Žiara svetiel sa počíta z modelu rušňa. Za plošinou MUV už nevisia vo vzduchu odlesky svetiel, ktoré tam nie sú.' ),
 		array( '0.80.0', '25. 12. 2026', 'Nový motorový vozeň 812: cestujúci sedia priamo v ňom, zo stanovišťa sa prejde medzi nich. Farby zábradlia a ďalších dielov rušňov sa už ukladajú' ),
 		array( '0.79.0', '25. 12. 2026', 'Cudzí stojaci vlak sa dá pripojiť klávesom G a odtiahnuť aj s rušňom: vlak z trate, ktorý stojí v stanici a hneď neodchádza, aj vlak hráča, ktorý aspoň 3 minúty stojí a nič nerobí.' ),
 		array( '0.78.0', '25. 12. 2026', 'Nákladné a servisné vlaky, ktoré čakajú v stanici, stoja celé na odstavnej koľaji a hlavnú trať nechajú voľnú. Ak sa vlak na koľaj nezmestí, čaká v inej stanici s dlhšou koľajou.' ),
