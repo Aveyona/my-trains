@@ -113,7 +113,7 @@ export class Mosty {
         const p = Q[i - 1], q = Q[i], mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, l = Math.hypot(q.x - p.x, q.z - p.z); vz += l; if (!inC(mx, mz)) continue; const mt = vozovka(c); let r = cesty.get(c); if (!r) cesty.set(c, (r = { p: [], n: [], u: [], m: mt }));
         for (const [v, o, t] of [[p, -R, 0], [p, R, 0], [q, R, 1], [p, -R, 0], [q, R, 1], [q, -R, 1]]) { r.p.push(...P(v, o, 0.045)); r.n.push(0, 1, 0); r.u.push(o < 0 ? 0 : 1, (vz - l + l * t) / mt.userData.P); }
         for (const sd of [-1, 1]) for (let k = 1; k < pr.length; k++) { const [o0, y0] = pr[k - 1], [o1, y1] = pr[k], u = [P(p, o0 * sd, y0), P(q, o0 * sd, y0), P(q, o1 * sd, y1), P(p, o1 * sd, y1)]; if (sd > 0) u.reverse(); b.quad(...u, fa[k - 1]); }
-        const e = pr[pr.length - 1]; b.quad(P(p, -e[0], e[1]), P(p, e[0], e[1]), P(q, e[0], e[1]), P(q, -e[0], e[1]), BE3);
+        const e = pr[pr.length - 1]; b.quad(P(p, -e[0], e[1]), P(q, -e[0], e[1]), P(q, e[0], e[1]), P(p, e[0], e[1]), BE3); // spodok vidno zdola
         for (const sd of [-1, 1]) zv(p, q, sd, true);
       }
       if (velka) for (let i = 1; i < V.length; i++) { const f = (j) => { const a = V[Math.max(0, j - 1)], e = V[Math.min(V.length - 1, j + 1)], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; return { x: V[j][0], z: V[j][1], y: Y[j], tx: (e[0] - a[0]) / l, tz: (e[1] - a[1]) / l }; }, s = (V[i - 1][2] + V[i][2]) / 2; if ((s < 0 && s > -26) || (s > L && s < L + 26)) if (inC((V[i - 1][0] + V[i][0]) / 2, (V[i - 1][1] + V[i][1]) / 2)) for (const sd of [-1, 1]) zv(f(i - 1), f(i), sd, false); }

@@ -5,6 +5,7 @@ import { Sky } from './sky.js';
 import { World, vnutri } from './world.js';
 import { Land } from './land.js';
 import { STAVBY } from './modely/stavby/index.js';
+import { PREDLOHY } from './modely/stanice/index.js';
 import { detailTex, Grass, Trees } from './nature.js';
 import { Okolie } from './okolie.js';
 import { Premavka } from './premavka.js';
@@ -168,7 +169,7 @@ function start(data, koncept) {
   /** stanica zapísaná v úprave (podľa mena, pri rovnakých menách najbližšia) */
   function stU(u) { let b = -1, m = 1e9; if (u.st) net.stations.forEach((s, i) => { if (s.name !== u.st) return; const d = Math.hypot(s.lon - u.p[0], s.lat - u.p[1]); if (d < m) { m = d; b = i; } }); return b; }
   function zmeny() { const M = new Map(); for (const u of upr.U.values()) { let i = stC.get(u.k); if (i === undefined) stC.set(u.k, i = stU(u)); if (i < 0) continue; const o = M.get(i) || { n: 0, c: 0, U: [] }; o.n++; o.c = Math.max(o.c, u.c || 0); o.U.push(u); M.set(i, o); } return M; }
-  const zmHtml = (z) => z ? `<small class="zm">${sklon(z.n, 'zmenený objekt', 'zmenené objekty', 'zmenených objektov')}${z.c ? ', ' + datum(z.c) : ''}</small>` : '<small>bez zmien</small>';
+  const zmHtml = (z) => z ? `<small class="zm">${sklon(z.n, 'zmenený objekt', 'zmenené objekty', 'zmenených objektov')}${z.c ? ', ' + datum(z.c) : ''}</small>` : '<small>bez zmien</small>', vlastny = (s) => !!PREDLOHY[s.name], stHtml = (s, z) => (vlastny(s) ? '<small class="vm">vlastný model</small>' : '') + (z || !vlastny(s) ? zmHtml(z) : '');
   const uNazov = (u) => 'Skryté: ' + DRUHY[u.d] + (u.r > 2 ? ' do ' + Math.round(u.r) + ' m' : '');
   const uHtml = ({ u, m }) => `<li><button data-ist="${u.k}">${esc(uNazov(u))}<small>${u.c ? datum(u.c) + ', ' : ''}${daleko(m)} odtiaľto</small></button>${ADM ? `<button data-obn="${u.k}">Obnoviť</button>` : ''}</li>`, odT = (u) => ({ u, m: Math.hypot(net.X(u.p[0]) - T.x, net.Z(u.p[1]) - T.z) });
   /** objekty zoskupené podľa druhu, rozbalí sa po kliknutí */
@@ -186,11 +187,11 @@ function start(data, koncept) {
     if (tab === 'stavby') return `<p>Presné modely mimo staníc. Kliknutím k stavbe preletíš a vyberieš ju.</p><ul class="e-st">${stavby().map(({ m, i, u, d }) => `<li><button data-stavba="${i}" ${d < 200 ? 'aria-current="true"' : ''}><span>${esc(m.nazov)}</span><i>${daleko(d)}</i><small${u ? ' class="zm"' : ''}>${esc(m.druh)}${u ? ', skrytá' : ''}</small></button></li>`).join('')}</ul>`;
     if (tab === 'stanice' && stan >= 0) {
       const s = net.stations[stan], z = Z.get(stan), L = okolo(s.x, s.z, tvar(stan).R).filter(({ q }) => q.st === stan || kSt(stan, q.x, q.z) < BLIZKO);
-      return `<button class="e-sp" data-st="-1">Späť na stanice</button><h2>${esc(s.name)}</h2><p>${s.halt ? 'Zastávka' : 'Stanica'}, ${sklon(L.length, 'objekt', 'objekty', 'objektov')}. Patrí k nej budova, nástupištia a všetko do ${BLIZKO} m od nich.</p>${zmHtml(z)}${z ? `<h3>Zmenené v editore</h3><ul class="e-uz">${z.U.sort((a, b) => (b.c || 0) - (a.c || 0)).slice(0, 60).map((u) => uHtml(odT(u))).join('')}</ul>${ADM && z.n > 1 ? '<button class="e-siroke" data-b="obnovst">Obnoviť celú stanicu</button>' : ''}` : ''}${skupiny(L, false)}`;
+      return `<button class="e-sp" data-st="-1">Späť na stanice</button><h2>${esc(s.name)}</h2><p>${s.halt ? 'Zastávka' : 'Stanica'}, ${sklon(L.length, 'objekt', 'objekty', 'objektov')}. Patrí k nej budova, nástupištia a všetko do ${BLIZKO} m od nich.</p>${stHtml(s, z)}${z ? `<h3>Zmenené v editore</h3><ul class="e-uz">${z.U.sort((a, b) => (b.c || 0) - (a.c || 0)).slice(0, 60).map((u) => uHtml(odT(u))).join('')}</ul>${ADM && z.n > 1 ? '<button class="e-siroke" data-b="obnovst">Obnoviť celú stanicu</button>' : ''}` : ''}${skupiny(L, false)}`;
     }
     if (tab === 'stanice') {
-      const len = store.get('lenzm', false), A = net.stations.map((s, i) => ({ s, i, m: Math.hypot(s.x - T.x, s.z - T.z), z: Z.get(i) })).filter((e) => !len || e.z).sort((a, b) => a.m - b.m);
-      return `<label class="e-fi"><input type="checkbox" data-len ${len ? 'checked' : ''}>Len zmenené</label>${A.length ? `<ul class="e-st">${A.slice(0, kolko).map(({ s, i, m, z }) => `<li><button data-st="${i}" ${m < okruh(s) ? 'aria-current="true"' : ''}><span>${esc(s.name)}</span><i>${daleko(m)}</i>${zmHtml(z)}</button></li>`).join('')}</ul>${A.length > kolko ? `<button class="e-siroke" data-b="viac">Ďalšie stanice (${A.length - kolko})</button>` : ''}` : '<p>Zatiaľ nie je zmenená žiadna stanica.</p>'}`;
+      const len = store.get('lenzm', false), lvm = store.get('lenvm', false), A = net.stations.map((s, i) => ({ s, i, m: Math.hypot(s.x - T.x, s.z - T.z), z: Z.get(i) })).filter((e) => (!len || e.z) && (!lvm || vlastny(e.s))).sort((a, b) => a.m - b.m);
+      return `<label class="e-fi"><input type="checkbox" data-lvm ${lvm ? 'checked' : ''}>Len s vlastným modelom (${net.stations.filter(vlastny).length})</label><label class="e-fi"><input type="checkbox" data-len ${len ? 'checked' : ''}>Len zmenené</label>${A.length ? `<ul class="e-st">${A.slice(0, kolko).map(({ s, i, m, z }) => `<li><button data-st="${i}" ${m < okruh(s) ? 'aria-current="true"' : ''}><span>${esc(s.name)}</span><i>${daleko(m)}</i>${stHtml(s, z)}</button></li>`).join('')}</ul>${A.length > kolko ? `<button class="e-siroke" data-b="viac">Ďalšie stanice (${A.length - kolko})</button>` : ''}` : `<p>${lvm && len ? 'Žiadna stanica s vlastným modelom nie je zmenená.' : 'Zatiaľ nie je zmenená žiadna stanica.'}</p>`}`;
     }
     if (tab === 'objekty') return `<p>Všetko, z čoho hra skladá krajinu. Číslo je počet do 500 m od stredu pohľadu.</p>${skupiny(okolo(T.x, T.z, 500), true)}<p>Terén, lesy, polia, voda a cesty sa kreslia ako plochy podľa mapy.</p>`;
     const L = [...upr.U.values()].map(odT).sort((a, b) => a.m - b.m); return L.length ? `<p>${sklon(L.length, 'úprava', 'úpravy', 'úprav')}, najbližšie hore.</p><ul class="e-uz">${L.slice(0, 200).map(uHtml).join('')}</ul>` : '<p>Zatiaľ si nič neupravil. Klikni v krajine na dom, strom, stožiar alebo lavičku.</p>';
@@ -203,7 +204,7 @@ function start(data, koncept) {
   const zoznamUprav = () => { if (!ADM) return; tab = 'upravy'; app.classList.remove('zbal'); if (vyb) vyber(null); panel('hore'); };
   const kruhL = ciara(0xffc24a, 17); let kruhK = ''; function kruhSt() { const s = tab === 'stanice' && stan >= 0 && net.stations[stan], v = [], K = s ? stan + ':' + tvar(stan).k + ':' + (land.miss > 0) : ''; if (K === kruhK) return; kruhK = K; if (s) { const Q = tvar(stan).pts, vnu = (p, j) => Q.some((q, n) => n !== j && Math.hypot(q[0] - p[0], q[1] - p[1]) < BLIZKO - 0.01); Q.forEach((q, j) => { const k = kruzok(q[0], q[1], BLIZKO, 120).map((p) => [p, vnu(p, j)]); k.forEach(([a, x], i) => { const [b, y] = k[(i + 1) % 120]; if (!x || !y) v.push(a[0], zem(...a) + 0.8, a[1], b[0], zem(...b) + 0.8, b[1]); }); }); } const g = kruhL.geometry; kruhL.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.dispose(); kruhL.visible = !!s; }
   box.addEventListener('pointerdown', () => { drzi = true; }); addEventListener('pointerup', () => { setTimeout(() => { drzi = false; }, 60); }); addEventListener('pointercancel', () => { drzi = false; });
-  box.addEventListener('change', (e) => { if ('len' in e.target.dataset) { store.set('lenzm', e.target.checked); drzi = false; panel('hore'); } });
+  box.addEventListener('change', (e) => { const D = e.target.dataset; if ('len' in D || 'lvm' in D) { store.set('len' in D ? 'lenzm' : 'lenvm', e.target.checked); drzi = false; panel('hore'); } });
   box.addEventListener('input', (e) => { if (!('r' in e.target.dataset)) return; const r = +e.target.value; box.querySelector('output').textContent = r ? 'do ' + r + ' m' : 'len tento strom'; obkresli(obrys, r ? { ...vyb, r, h: 0.6, y: vyb.y + 0.2 } : vyb); });
   box.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; drzi = false; const D = b.dataset;
