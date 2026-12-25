@@ -69,7 +69,7 @@ export class Start {
   /** krúžok na prvku, ktorý treba použiť; mimo obrazovky ukazuje smer na okraji */
   terc(k) {
     const { S, cam } = this.h, C = this.h.cab(), id = k.druh === 'odchod' ? 'tah' : k.prvok, p = (C.paky || PAKY)[id] || ((C.prvky || []).find((q) => q.id === id) || {}).p; if (!p || S.view !== 0 || this.bezi || !S.run || S.sit < 0) { this.r.hidden = true; return; }
-    const m = S.sit ? -1 : 1, v = this.v.set(p[0] * m, p[1], p[2] * m).project(cam), W = this.app.clientWidth, H = this.app.clientHeight, zad = v.z > 1; let x = (v.x * (zad ? -1 : 1) + 1) / 2 * W, y = (1 - v.y * (zad ? -1 : 1)) / 2 * H; const o = 30, mimo = zad || x < o || y < o || x > W - o || y > H - o; x = Math.max(o, Math.min(W - o, x)); y = Math.max(o, Math.min(H - o, y)); this.r.hidden = false; this.r.classList.toggle('mimo', mimo); this.r.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    const m = S.sit ? -1 : 1, v = this.v.set(p[0] * m, p[1], p[2] * m + (S.sit ? 2 * (C.os || 0) : 0)).project(cam), W = this.app.clientWidth, H = this.app.clientHeight, zad = v.z > 1; let x = (v.x * (zad ? -1 : 1) + 1) / 2 * W, y = (1 - v.y * (zad ? -1 : 1)) / 2 * H; const o = 30, mimo = zad || x < o || y < o || x > W - o || y > H - o; x = Math.max(o, Math.min(W - o, x)); y = Math.max(o, Math.min(H - o, y)); this.r.hidden = false; this.r.classList.toggle('mimo', mimo); this.r.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   }
 }
 /** popis spúšťania do depa */

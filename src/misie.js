@@ -1,6 +1,6 @@
 // Misie: ponuka úloh zo stanice, súpravy k nim, profil hráča (peniaze, XP, úroveň, odznaky).
 import { cestaStanic, uzlove } from './cestovny.js';
-import { SUPRAVY_SERVIS } from './modely/vagony/servisne.js';
+import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 
 export const DRUHY = {
   osobak: { n: 'Osobný vlak', d: 'Os', eur: 14, xp: 12, voz: ['B', 'B', 'BC', 'B'], t: 'Zastav v každej stanici a rozvez cestujúcich.' },
@@ -8,12 +8,12 @@ export const DRUHY = {
   ic: { n: 'InterCity', d: 'R', eur: 22, xp: 11, voz: ['B', 'B', 'B', 'BC', 'BDS', 'WR', 'AP', 'A'], t: 'Rýchly spoj na dlhú vzdialenosť, dôležitý je čas.' },
   nocny: { n: 'Nočný rýchlik', d: 'R', eur: 20, xp: 10, voz: ['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL', 'LAA'], t: 'Cestujúci spia, jazdi plynulo.' },
   naklad: { n: 'Nákladný vlak', d: 'Pn', eur: 26, xp: 12, voz: ['EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS'], t: 'Počkaj na nakládku, náklad dovez do cieľa a nechaj ho vyložiť.' },
-  servis: { n: 'Servis trate', d: 'Sl', eur: 20, xp: 12, voz: SUPRAVY_SERVIS[0].voz, t: 'Zastav pri každom pracovisku na trati a počkaj, kým sa práca dokončí.' },
+  servis: { n: 'Servis trate', d: 'Sl', eur: 20, xp: 12, voz: SUPRAVY_MUV[0].voz, t: 'Zastav pri každom pracovisku na trati a počkaj, kým sa práca dokončí.' },
   rusen: { n: 'Presun rušňa', d: 'Lv', eur: 6, xp: 5, voz: [], t: 'Presuň rušeň do iného depa.' },
 };
 export const NAKLADY = [['uhlie', Array(14).fill('EAS')], ['štrk', Array(12).fill('FAL')], ['kontajnery', Array(11).fill('SGS')], ['palivo', Array(12).fill('ZAE')], ['drevo', Array(10).fill('RES')], ['nové autá', Array(10).fill('LAA')], ['zmiešaný tovar', ['GAG', 'GAG', 'EAS', 'EAS', 'FAL', 'ZAS', 'ZAE', 'SGS', 'RES', 'GAG', 'LAA']]];
 /** súprava vlaku z grafikonu: nákladný podľa nákladu v názve, servisný podľa čísla */
-export const supravaVlaku = (druh, nazov, id = 0) => (druh === 'servis' ? SUPRAVY_SERVIS[id % SUPRAVY_SERVIS.length].voz : druh === 'naklad' ? (NAKLADY.find((q) => q[0] === nazov) || NAKLADY[0])[1] : DRUHY[druh].voz);
+export const supravaVlaku = (druh, nazov, id = 0) => (druh === 'servis' ? SUPRAVY_MUV[id % SUPRAVY_MUV.length].voz : druh === 'naklad' ? (NAKLADY.find((q) => q[0] === nazov) || NAKLADY[0])[1] : DRUHY[druh].voz);
 export const ODZNAKY = { prva: 'Prvá misia', desat: '10 misií', sto: '100 misií', km100: '100 km', km1000: '1 000 km', presny: 'Presný ako hodinky', naklad: 'Nákladiak', nocny: 'Nočná zmena', dialka: 'Diaľkový rušňovodič', vypravca: 'Výpravca', rozpis: 'Podľa rozpisu', pomocnik: 'Ochotný rušňovodič', pretekar: 'Pretekár', expres: 'Rýchlejší ako expres', udrzbar: 'Údržbár trate', tisic: '1 000 cestujúcich' };
 export const suma = (n) => Math.round(n).toLocaleString('sk') + ' €';
 export const odhad = (druh, d) => { const k = d / 1000, p = DRUHY[druh]; return { eur: Math.round((80 + k * p.eur) / 10) * 10, xp: Math.round((40 + k * p.xp) / 10) * 10 }; };
@@ -25,9 +25,9 @@ export const TYPY_JAZDY = {
   servis: { n: 'Servis trate', t: 'S pracovníkmi opravuješ trať.' },
 };
 const SERVIS = [['oprava koľaje', 0], ['trakčné vedenie', 1], ['podbíjanie koľaje', 2], ['kontrola trate', 3]];
-const DIESEL = ['754', '757', '750', '751', '752'], RUSNE_PRE = { osobak: ['163', '263', '162', '363'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: DIESEL };
+const DIESEL = ['754', '757', '750', '751', '752', '69muv'], RUSNE_PRE = { osobak: ['163', '263', '162', '363'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: ['69muv'] };
 /** rušeň k misii; el = false: trať nemá trolej, mam = rušne v ponuke hry */
-export function rusenPre(druh, mam, el = true, rnd = Math.random) { const v = (el ? RUSNE_PRE[druh] : DIESEL).filter((q) => mam.includes(q)); return v.length ? v[rnd() * v.length | 0] : ''; }
+export function rusenPre(druh, mam, el = true, rnd = Math.random) { const v = (el || druh === 'servis' ? RUSNE_PRE[druh] : DIESEL.slice(0, -1)).filter((q) => mam.includes(q)); return v.length ? v[rnd() * v.length | 0] : ''; }
 export const jeDiesel = (id) => DIESEL.includes(id);
 /** stanice, do ktorých sa dá ísť: uzly SR a väčšie stanice v okolí; vždy kratší z oboch smerov */
 export function ciele(g, stanice, st) {
@@ -39,7 +39,7 @@ export function ponukaMisii(C, typ, mam, el, rnd = Math.random) {
   const pouz = new Set(), o = []; const daj = (druh, lo, hi, extra) => { const v = C.filter((c) => c.d >= lo && c.d <= hi && !pouz.has(c.ciel)); if (!v.length) return; const c = v[rnd() * v.length | 0]; pouz.add(c.ciel); o.push({ druh, ...c, voz: DRUHY[druh].voz, rus: rusenPre(druh, mam, el, rnd), ...extra, od: odhad(druh, c.d) }); };
   if (typ === 'osobny') { daj('osobak', 6e3, 35e3); daj('osobak', 12e3, 70e3); daj('osobak', 25e3, 110e3); daj('rychlik', 40e3, 180e3); daj('rychlik', 80e3, 320e3); daj('ic', 150e3, 6e5); daj('nocny', 120e3, 6e5); }
   else if (typ === 'nakladny') { const n = rnd() * NAKLADY.length | 0; [[8e3, 45e3], [15e3, 90e3], [30e3, 160e3], [60e3, 260e3], [120e3, 5e5]].forEach(([a, b], k) => { const [co, voz] = NAKLADY[(n + k) % NAKLADY.length]; daj('naklad', a, b, { co, voz }); }); daj('rusen', 7e3, 80e3); }
-  else { const n = rnd() * 4 | 0; [[6e3, 25e3], [8e3, 35e3], [12e3, 45e3], [20e3, 70e3]].forEach(([a, b], k) => { const [co, i] = SERVIS[(n + k) % 4]; daj('servis', a, b, { co, voz: SUPRAVY_SERVIS[i].voz }); }); }
+  else { const n = rnd() * 4 | 0; [[5e3, 16e3], [7e3, 24e3], [11e3, 34e3], [16e3, 48e3]].forEach(([a, b], k) => { const [co, i] = SERVIS[(n + k) % 4]; daj('servis', a, b, { co, voz: SUPRAVY_MUV[i].voz }); }); }
   return o;
 }
 /** čo vezie nákladná súprava zostavená hráčom */

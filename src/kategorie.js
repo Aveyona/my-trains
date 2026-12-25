@@ -1,6 +1,6 @@
 // Kategórie rušňov a vozňov a zoznamy na výber: v kategórii podľa abecedy. Nový elektrický rušeň treba dopísať do NAPATIE, ostatné sa berú ako dieselové.
-const NAPATIE = { 131: 'js', 162: 'js', 163: 'js', 183: 'js', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 383: 'viac' };
-export const KAT_RUSNE = [['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové']];
+const NAPATIE = { '69muv': 'ser', 131: 'js', 162: 'js', 163: 'js', 183: 'js', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 383: 'viac' };
+export const KAT_RUSNE = [['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové'], ['ser', 'Údržba trate']];
 export const KAT_VOZNE = [['os', 'Osobné'], ['nak', 'Nákladné'], ['ser', 'Údržba']];
 export const katRusna = (r) => NAPATIE[r.id] || 'die', katVozna = (v) => (v.servis ? 'ser' : v.nakl ? 'nak' : 'os');
 const cmp = new Intl.Collator('sk', { numeric: true }).compare;

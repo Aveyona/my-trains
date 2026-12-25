@@ -15,13 +15,13 @@ export class Prvky {
     this.h = h; this.P = {}; for (const k in POL) this.P[k] = POL[k][2]; this.ray = new THREE.Raycaster(); this.v = new THREE.Vector3(); this.q = new THREE.Vector3(); this.id = null;
     const E = this.el = document.createElement('div'); E.className = 'mt-pop'; E.hidden = true; E.innerHTML = '<b></b><span></span><i></i>'; this.app = app;
   }
-  strana() { const { S } = this.h; const c = this.h.cab(); return S.sit >= 0 ? S.sit : c.dvojity ? c.sek : S.wz < 0 ? 0 : 1; }
+  strana() { const { S } = this.h; const c = this.h.cab(); return S.sit >= 0 ? S.sit : c.dvojity ? c.sek : S.wz < (c.os || 0) ? 0 : 1; }
   /** prvok pod bodom obrazovky (−1 až 1), alebo null */
   najdi(x, y) {
     const { S, cab, cam } = this.h, C = cab(); if (!C.prvky || !S.run || S.view !== 0 || S.ws || this.h.vozen()) return null; const st = this.strana(), m = st ? -1 : 1, L = C.levers[st]; let b = null, bs = 1;
     this.ray.setFromCamera({ x, y }, cam); const R = this.ray.ray, skus = (id, p, r) => { this.q.copy(p).sub(R.origin); const t = this.q.dot(R.direction); if (t < 0.1 || t > 2) return; const k = Math.sqrt(Math.max(0, this.q.lengthSq() - t * t)) / r; if (k < bs) { bs = k; b = id; } };
     for (const [id, G] of [['smer', L.rev], ['tah', L.power]]) { const l = G.userData.len || 0.18; skus(id, G.localToWorld(this.v.set(0, l, 0)), 0.055); skus(id, G.localToWorld(this.v.set(0, l * 0.55, 0)), 0.035); } skus('brzda', L.brake.localToWorld(this.v.set(0.02, 0.13, 0)), 0.09); if (b) return b;
-    for (const q of C.prvky) skus(q.id, this.v.set(q.p[0] * m, q.p[1], q.p[2] * m), q.r); return b;
+    for (const q of C.prvky) skus(q.id, this.v.set(q.p[0] * m, q.p[1], q.p[2] * m + (st ? 2 * (C.os || 0) : 0)), q.r); return b;
   }
   /** názov, hodnota a čo robí klik */
   popis(id) { const t = this.popis_(id), n = this.h.cab().nazvy; if (t && n && n[id]) t[0] = n[id]; return t; }

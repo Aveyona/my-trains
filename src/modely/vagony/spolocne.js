@@ -50,6 +50,9 @@ export function podvozok() {
   const B = new THREE.Group(), m = new THREE.Mesh(PG[0], PM[0]); m.castShadow = true; B.add(m); B.userData.wheels = [-1.3, 1.3].map((z) => { const q = new THREE.Mesh(PG[1], PM[1]); q.position.set(0, 0.46, z); q.castShadow = true; B.add(q); return q; }); return B;
 }
 
+/** jedno dvojkolesie pre dvojnápravové vozidlá */
+export function naprava() { podvozok(); const B = new THREE.Group(), q = new THREE.Mesh(PG[1], PM[1]); q.position.y = 0.46; q.castShadow = true; B.add(q); B.userData.wheels = [q]; return B; }
+
 /** vnútorný plášť: podlaha, strop, steny s oknami, predstavky, záchody. zad = [ľavý blok po x, pravý blok od x] vpredu a vzadu */
 export function vnutro({ L, P, zad, steny = 0xe2dccb, spodok = 0x9c8b6e, podlaha = 0x5b5f62, koberec = 0x6b2a2e, zaves = 0x9a2f2a }) {
   const b = new Builder(), Z = KON - 0.04; b.quad([-IW, F, Z], [IW, F, Z], [IW, F, -Z], [-IW, F, -Z], podlaha); if (koberec) b.box(koberec[1] ?? 0, F + 0.004, 0, 0.56, 0.008, 18.5, koberec[0] ?? koberec);

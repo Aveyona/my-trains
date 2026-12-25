@@ -1,6 +1,7 @@
 // Vozne na údržbu trate: dielňa, žeriav, koľajnice a podvaly, montážna plošina na trolej, podbíjačka. Do vnútra sa nechodí.
 import * as THREE from 'three';
 import { ram, V } from './nakladne.js';
+import { VOZIKY, SUPRAVY_MUV } from './muv.js';
 
 const ZL = 0xe9b21a, CI = 0x1f2224, SV = 0xc3c7c6, SK = 0x20303a, OR = 0xe2661a, DR = 0x6b4a30, HR = 0x5b3324;
 const M = (x, y, z, rx = 0) => new THREE.Matrix4().makeRotationX(rx).setPosition(x, y, z);
@@ -32,10 +33,13 @@ export const SERVISNE = {
   UKO: S('UKO', 'Vozeň s koľajnicami a podvalmi', 'Res-u', 19.9, 7.45, 66000, kolajnice),
   UTR: S('UTR', 'Montážna plošina na trolej', 'Plošina', 15.2, 4.9, 32000, plosina),
   UPO: S('UPO', 'Podbíjačka', 'Podbíjačka', 19.6, 7.1, 62000, podbijacka),
+  ...VOZIKY,
 };
+export { SUPRAVY_MUV };
 export const SUPRAVY_SERVIS = [
-  { id: 'oprava', nazov: 'Opravný vlak, 5 vozňov', voz: ['UDI', 'UZE', 'UKO', 'UKO', 'FAL'] },
+  { id: 'oprava', nazov: 'Opravný vlak, 6 vozňov', voz: ['UDI', 'UZE', 'UKO', 'UKO', 'FAL', 'UMU'] },
   { id: 'trolej', nazov: 'Trolejársky vlak, 3 vozne', voz: ['UDI', 'UTR', 'UTR'] },
   { id: 'podbijanie', nazov: 'Podbíjací vlak, 5 vozňov', voz: ['UPO', 'UDI', 'FAL', 'FAL', 'FAL'] },
-  { id: 'kontrola', nazov: 'Kontrolný vlak, 2 vozne', voz: ['UDI', 'UPO'] },
+  { id: 'kontrola', nazov: 'Kontrolný vlak, 3 vozne', voz: ['UDI', 'UPO', 'UMU'] },
+  { id: 'muv', nazov: 'Servisný vlak s vozíkmi MUV 69, 4 vozne', voz: ['UDI', 'FAL', 'UMH', 'UMU'] },
 ];
