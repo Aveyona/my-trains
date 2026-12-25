@@ -84,11 +84,7 @@ export class World {
     return b.build();
   }
 
-<<<<<<< HEAD
-  reset() { for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
-=======
-  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; this.dlazby = []; this.oblasti = []; }
->>>>>>> c1ee8bb (Priecestia: súvislá vozovka podľa cesty z mapy)
+  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
