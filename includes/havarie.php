@@ -152,7 +152,13 @@ function mytn_hav_nahlas( $uid, $in, $now ) {
 /** Údaje havárie pre hru. */
 function mytn_hav_ven( $r ) {
 	$d = json_decode( $r->data, true );
-	unset( $d['zac'], $d['pt'], $d['pomohli'] );
+	unset( $d['zac'], $d['pt'] );
+	foreach ( $d['hraci'] ?? array() as $i => $u ) { // vrak má rušeň vo farbách hráča
+		$fa = ! empty( $u['id'] ) ? mytn_farby( (int) $u['id'] ) : array();
+		if ( $fa ) {
+			$d['hraci'][ $i ]['fa'] = $fa;
+		}
+	}
 	return array( 'id' => (int) $r->id, 'cas' => (int) $r->cas, 'koniec' => mytn_hav_koniec( $r, $d ), 'prace' => (int) ( $d['prace'] ?? 0 ), 'tp' => (object) ( $d['tp'] ?? array() ), 'stav' => (object) ( $d['stav'] ?? array() ) ) + $d;
 }
 

@@ -49,7 +49,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/vyber.js`, `src/misie.js`, `src/praca.js` | výber online jazdy, ponuka misií, nakládka a pracoviská na trati |
 | `src/udalosti.js`, `src/zasah.js`, `includes/udalosti.php` | mimoriadne udalosti vo vlaku, zásah polície, colníkov, záchranky a hasičov, odmeny |
 | `src/havarie.js`, `src/odprac.js`, `includes/havarie.php` | nehody, vyšetrovanie a odstraňovanie z trate |
-| `src/spriahlo.js` | odpojenie a pripojenie vozňov počas jazdy |
+| `src/spriahlo.js`, `includes/vozne.php` | odpojenie a pripojenie vozňov, spoločné odstavené vozne na trati |
 | `src/mapa.js`, `src/online.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |
 | `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |
 | `includes/` | časť pre WordPress: stránka hry, REST, administrácia, plán vývoja (`roadmap.php`) |

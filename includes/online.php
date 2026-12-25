@@ -229,7 +229,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}mytn_zasahy WHERE cas < %d", $now - 172800000 ) ); // phpcs:ignore WordPress.DB
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
 	}
-	$r = new WP_REST_Response( array( 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'dispecer' => $dis, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) );
+	$r = new WP_REST_Response( array( 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'vozne' => mytn_vozne_teraz( $now ), 'dispecer' => $dis, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) );
 	$r->header( 'Cache-Control', 'no-store' );
 	return $r;
 }

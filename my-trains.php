@@ -28,6 +28,7 @@ require_once MYTN_DIR . 'includes/karta.php';
 require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/pocasie.php';
 require_once MYTN_DIR . 'includes/havarie.php';
+require_once MYTN_DIR . 'includes/vozne.php';
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {

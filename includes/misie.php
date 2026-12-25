@@ -179,6 +179,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'havaria' === $a ) {
 		return mytn_hav_nahlas( $uid, $in, $now );
 	}
+	if ( 'voznenechaj' === $a || 'voznevezmi' === $a ) {
+		return mytn_vozne_rest( $uid, $in, $now );
+	}
 	if ( 'havzac' === $a || 'havpraca' === $a ) {
 		return mytn_hav_praca( $uid, $in, $now );
 	}
