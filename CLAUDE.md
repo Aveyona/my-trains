@@ -1,0 +1,11 @@
+# My Trains: pokyny pre vývoj
+
+- S majiteľom (Aveyona) vždy po slovensky. README, dokumentácia a texty v hre po slovensky.
+- Tento repozitár (Aveyona/my-trains, verejný, GPL-2.0) je **hlavný zdroj**. Doplnok sa upravuje len tu, nie v Aveyona/hedlajner-my.
+- Pracuje tu viac agentov naraz: pred prácou aj pred odoslaním `git pull --rebase`, potom znova načítať číslo verzie. Nikdy `push --force`. Väčšiu prácu robiť vo vlastnej vetve.
+- `assets/trains.js`, `modely.js` a `editor.js` sú zostavené súbory. Konflikt v nich sa nerieši ručne, zlúči sa `src/` a spustí `npm run build`.
+- Pri každej zmene zvýšiť verziu (hlavička `Version` aj `MYTN_VERSION` v `my-trains.php`) a pridať riadok do `includes/roadmap.php`. Pomocník je v hedlajner-my (`plugins/my-help/includes/docs/my-trains.php`, zvýšiť `MYHELP_VERSION`).
+- Po odoslaní sa zmena preberie do hedlajner-my nástrojom `tools/sync-my-trains.sh` a odtiaľ sa nahrá na hosting. Otestované zmeny sa nahrávajú hneď, robia sa len rýchle kontroly.
+- Plán je v My Notes v poznámke `plan-my-trains`, priebežne ju aktualizovať.
+- Repozitár je verejný: nesmú sem ísť heslá, kľúče, osobné údaje ani adresy serverov.
+- Doplnky My Users a My Hermes volať len cez `function_exists()`.

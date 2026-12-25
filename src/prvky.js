@@ -1,0 +1,56 @@
+// Prvky v kabíne na klikanie: prejdením myšou sa ukáže názov a hodnota, klik prvok prepne, páky sa dajú ťahať.
+// Polohy prvkov dáva model rušňa (cab.prvky, cab.gomb), tu je ich význam.
+import * as THREE from 'three';
+
+const ZV = ['vypnuté', 'zapnuté'], AU = ['vypnuté', 'automaticky', 'trvalo zapnuté'], n1 = (v) => v.toFixed(1).replace('.', ',');
+// prepínače, ktoré si len pamätajú polohu: názov, polohy, východzia poloha
+const POL = {
+  kurenie: ['Kúrenie stanovišťa', ['vypnuté', 'slabo', 'naplno'], 1], kompresor: ['Kompresor', AU, 1], vlakkur: ['Vykurovanie vlaku', ZV, 1], ventil: ['Ventilátory motorov', AU, 1], vlaksv: ['Osvetlenie vlaku', ZV, 1], vetranie: ['Vetranie stanovišťa', ['vypnuté', '1', '2', '3'], 1], sklo: ['Vyhrievanie čelného skla', ZV, 1], radenie: ['Voľba motorov', ['všetky', 'podvozok 1', 'podvozok 2'], 0],
+  piesok: ['Pieskovanie', ['vypnuté', 'pripravené'], 1], ostrek: ['Ostrekovač skla', ZV, 0], zrkadla: ['Vyhrievanie zrkadiel', ZV, 1], nohy: ['Kúrenie pri nohách', ZV, 1], repro: ['Reproduktor vysielačky', ZV, 1], budik: ['Osvetlenie poriadku', ZV, 0],
+};
+
+export class Prvky {
+  constructor(app, h) {
+    this.h = h; this.P = {}; for (const k in POL) this.P[k] = POL[k][2]; this.ray = new THREE.Raycaster(); this.v = new THREE.Vector3(); this.q = new THREE.Vector3(); this.id = null;
+    const E = this.el = document.createElement('div'); E.className = 'mt-pop'; E.hidden = true; E.innerHTML = '<b></b><span></span><i></i>'; this.app = app;
+  }
+  strana() { const { S } = this.h; return S.sit >= 0 ? S.sit : S.wz < 0 ? 0 : 1; }
+  /** prvok pod bodom obrazovky (−1 až 1), alebo null */
+  najdi(x, y) {
+    const { S, cab, cam } = this.h, C = cab(); if (!C.prvky || !S.run || S.view !== 0 || S.ws || this.h.vozen()) return null; const st = this.strana(), m = st ? -1 : 1, L = C.levers[st]; let b = null, bs = 1;
+    this.ray.setFromCamera({ x, y }, cam); const R = this.ray.ray, skus = (id, p, r) => { this.q.copy(p).sub(R.origin); const t = this.q.dot(R.direction); if (t < 0.1 || t > 2) return; const k = Math.sqrt(Math.max(0, this.q.lengthSq() - t * t)) / r; if (k < bs) { bs = k; b = id; } };
+    for (const [id, G] of [['smer', L.rev], ['tah', L.power]]) { const l = G.userData.len || 0.18; skus(id, G.localToWorld(this.v.set(0, l, 0)), 0.055); skus(id, G.localToWorld(this.v.set(0, l * 0.55, 0)), 0.035); } skus('brzda', L.brake.localToWorld(this.v.set(0.02, 0.13, 0)), 0.09); if (b) return b;
+    for (const q of C.prvky) skus(q.id, this.v.set(q.p[0] * m, q.p[1], q.p[2] * m), q.r); return b;
+  }
+  /** názov, hodnota a čo robí klik */
+  popis(id) {
+    const { S, udaje } = this.h, d = udaje(), zap = (v) => ZV[v ? 1 : 0], q = POL[id]; if (q) return [q[0], q[1][this.P[id]], 'klik prepne'];
+    const paka = 'klik pridá, pravý klik uberie, ťahaním nastavíš'; switch (id) {
+      case 'tah': return ['Plynová páka', S.power ? 'ťah ' + S.power + ' z 10' : 'nula', paka]; case 'brzda': return ['Brzdič', S.emerg ? 'rýchlobrzda' : S.brake ? 'brzda ' + S.brake + ' z 10' : 'odbrzdené', paka]; case 'pbrzda': return ['Priamočinná brzda', n1(S.cyl) + ' bar vo valci', paka];
+      case 'smer': return ['Páka smeru', S.rev > 0 ? 'vpred' : 'vzad', 'klik prepne, len keď stojíš']; case 'hribik': return ['Rýchlobrzda', S.emerg ? 'zatiahnutá' : 'pripravená', S.emerg ? 'klik povolí' : 'klik núdzovo zabrzdí'];
+      case 'svetla': return ['Reflektory', zap(S.light), 'klik prepne']; case 'stierace': return ['Stierače', ['vypnuté', 'pomaly', 'rýchlo'][S.stier || 0], 'klik prepne']; case 'kabina': return ['Svetlo na stanovišti', zap(S.lampa), 'klik prepne'];
+      case 'osvetl': case 'jas': return ['Osvetlenie prístrojov', ['vypnuté', 'slabé', 'stredné', 'silné'][S.osv === undefined ? 2 : S.osv], 'klik zmení, vidno ho po zotmení']; case 'hvzap': return ['Hlavný vypínač', S.hv === false ? 'vypnutý' : 'zapnutý', 'klik zapne']; case 'hvvyp': return ['Hlavný vypínač', S.hv === false ? 'vypnutý' : 'zapnutý', 'klik vypne, motory stratia ťah'];
+      case 'zberac': return ['Zberač', d.kv ? 'zdvihnutý' : 'bez napätia', '']; case 'kluc': return ['Zámok riadenia', 'odomknuté', '']; case 'bdel': return ['Tlačidlo bdelosti', 'v poriadku', 'klik potvrdí']; case 'hukacka': return ['Húkačka', '', 'drž stlačené'];
+      case 'vysiel': case 'telefon': case 'mikro': return [id === 'vysiel' ? 'Vysielačka' : id === 'mikro' ? 'Mikrofón vysielačky' : 'Slúchadlo vysielačky', '', 'klik otvorí']; case 'mapa': return ['Mapa', '', 'klik prepne']; case 'pohlad': return ['Pohľad zvonku', '', 'klik prepne']; case 'vstat': return [S.sit < 0 ? 'Sadnúť si' : 'Vstať zo sedačky', '', '']; case 'klav': return ['Klávesnica terminálu', '', ''];
+      case 'rychlo': return ['Rýchlomer', Math.round(d.v) + ' km/h' + (d.lim ? ', povolené ' + d.lim : ''), '']; case 'trolej': return ['Napätie v troleji', n1(d.kv) + ' kV', '']; case 'trolej2': return ['Napätie za vypínačom', n1(d.kv * 0.98) + ' kV', '']; case 'prud1': return ['Prúd motorov 1–2', Math.round(d.i1) + ' A', '']; case 'prud2': return ['Prúd motorov 3–4', Math.round(d.i1 * 0.98) + ' A', '']; case 'bat': return ['Napätie batérie', (S.hv === false ? 96 : 118) + ' V', '']; case 'vzdm': return ['Nabíjací prúd', S.hv === false ? '0 A' : '14 A', ''];
+      case 'valec': return ['Potrubie a brzdový valec', n1(d.pipe) + ' / ' + n1(d.cyl) + ' bar', '']; case 'vzduch': return ['Hlavný vzduchojem', '8,6 bar', '']; case 'km': return ['Prejdené', n1(d.km) + ' km', '']; case 'kontrola': return ['Skúška kontroliek', '', 'klik']; case 'voltm': return ['Prepínač voltmetra', 'trolej', '']; default: return null;
+    }
+  }
+  /** klik (sm = 1) alebo pravý klik (sm = −1) */
+  klik(id, sm = 1) {
+    const { S, act, snd, dot, toast } = this.h, q = POL[id]; if (q) { const n = q[1].length; this.P[id] = (this.P[id] + sm + n) % n; snd.click(0.3); this.otoc(); return; }
+    const c = () => snd.click(0.3); switch (id) {
+      case 'tah': dot.tah(S.power + sm); break; case 'brzda': case 'pbrzda': dot.brzda(S.brake + sm); break; case 'smer': act.rev(); break; case 'hribik': act.emerg(); break; case 'svetla': act.light(); break; case 'stierace': act.wiper(); break; case 'kabina': S.lampa = S.lampa ? 0 : 1; c(); break; case 'osvetl': case 'jas': S.osv = ((S.osv === undefined ? 2 : S.osv) + sm + 4) % 4; c(); break;
+      case 'hvzap': case 'hvvyp': { const z = id === 'hvzap'; if ((S.hv !== false) === z) return c(); S.hv = z; snd.hit(0.4, 90); if (!z) S.power = 0; toast(z ? 'Hlavný vypínač zapnutý.' : 'Hlavný vypínač vypnutý, motory nemajú ťah.', z ? '' : 'bad'); break; }
+      case 'vysiel': case 'telefon': case 'mikro': act.radio(); break; case 'mapa': act.map(); break; case 'pohlad': act.view(); break; case 'vstat': act.walk(); break; case 'bdel': case 'kontrola': case 'klav': case 'kluc': case 'voltm': case 'zberac': c(); break; default: return;
+    } this.otoc();
+  }
+  /** otočí gombíky podľa ich polohy */
+  otoc() { const { S, cab } = this.h, G = cab().gomb; if (!G) return; const set = (id, k, n) => { for (const m of G[id] || []) m.rotation.y = n > 1 ? 0.75 - 1.5 * k / (n - 1) : 0; }; for (const id in POL) set(id, this.P[id], POL[id][1].length); set('svetla', S.light ? 1 : 0, 2); set('stierace', S.stier || 0, 3); set('kabina', S.lampa ? 1 : 0, 2); set('zberac', 1, 2); }
+  /** bublina pri kurzore */
+  ukaz(id, x, y) {
+    this.id = id; if (!this.el.parentNode) this.app.append(this.el); const t = id && this.popis(id); if (!t) { if (!this.el.hidden) this.el.hidden = true; return; } const [a, b, c] = this.el.children; for (const [e, s] of [[a, t[0]], [b, t[1]], [c, t[2]]]) if (e.textContent !== s) e.textContent = s; this.el.hidden = false; this.x = x; this.y = y;
+    const w = this.el.offsetWidth, h = this.el.offsetHeight, W = this.el.parentNode.clientWidth; this.el.style.transform = `translate(${Math.max(8, Math.min(W - w - 8, x - w / 2)) | 0}px,${(y - h - 18 < 8 ? y + 24 : y - h - 18) | 0}px)`;
+  }
+  obnov() { if (this.id) this.ukaz(this.id, this.x, this.y); }
+}

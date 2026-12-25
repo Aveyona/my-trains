@@ -1,0 +1,51 @@
+// Cestovný poriadok a hľadanie cesty: medzi stanicami (graf SR z assets/mapa-sr.json) a po koľajach (výhybky pred vlakom).
+const UZLY = ['Bratislava hlavná stanica', 'Trnava', 'Leopoldov', 'Trenčín', 'Púchov', 'Žilina osobná stanica', 'Čadca', 'Vrútky', 'Kraľovany', 'Ružomberok', 'Liptovský Mikuláš', 'Poprad-Tatry', 'Spišská Nová Ves', 'Kysak', 'Košice', 'Prešov', 'Banská Bystrica', 'Zvolen osobná stanica', 'Lučenec', 'Fiľakovo', 'Nitra', 'Nové Zámky', 'Štúrovo', 'Prievidza', 'Michalovce', 'Humenné', 'Trebišov', 'Čierna nad Tisou', 'Plešivec', 'Levice', 'Topoľčany', 'Malacky', 'Kúty', 'Galanta', 'Dunajská Streda', 'Komárno'];
+
+/** najkratšia cesta v grafe staníc bez obrátenia vlaku; uzol = stanica*2 + smer; vráti [{k, d}] */
+export function cestaStanic(g, od, ciel) {
+  const D = new Map([[od, 0]]), pr = new Map(), hot = new Set(), H = [[0, od]]; let end = -1;
+  while (H.length) { let b = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[b][0]) b = i; const [d, k] = H.splice(b, 1)[0]; if (hot.has(k)) continue; hot.add(k); if (k >> 1 === ciel && k !== od) { end = k; break; } for (const [n, l] of g[k >> 1][k & 1]) { const v = d + l; if (!hot.has(n) && !(D.get(n) <= v)) { D.set(n, v); pr.set(n, k); H.push([v, n]); } } }
+  if (end < 0) return null; const o = []; for (let k = end; k !== undefined; k = pr.get(k)) o.push({ k, d: D.get(k) }); return o.reverse();
+}
+export function uzlove(stanice) { return UZLY.map((n) => stanice.findIndex((s) => s.name === n)).filter((i) => i >= 0); }
+
+/** ponuka vlakov zo stanice daným smerom: tri rôzne vzdialené ciele */
+export function ponuka(g, stanice, st, smer) {
+  const c = uzlove(stanice).filter((i) => i !== st).map((i) => { const p = cestaStanic(g, st * 2 + smer, i); return p && { ciel: i, p, d: p[p.length - 1].d }; }).filter((q) => q && q.d > 8000).sort((a, b) => a.d - b.d); if (!c.length) return [];
+  const o = [c[0]]; for (const m of [60000, 160000]) { const q = c.find((x) => x.d > Math.max(m, o[o.length - 1].d * 1.4)); if (q) o.push(q); } return o;
+}
+/** druh vlaku podľa súpravy */
+export const druhVlaku = (voz, VAG) => (!voz.length ? 'Lv' : voz.some((v) => VAG[v] && VAG[v].nakl) ? 'Pn' : voz.length > 5 ? 'R' : 'Os');
+const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0] };
+
+/** zostaví poriadok: body so skutočným časom (ms) */
+export function poriadok(stanice, p, druh, od, cislo) {
+  const uz = new Set(uzlove(stanice)), [v, stoj] = RYCH[druh], o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
+  return { cislo: `${druh} ${cislo || (druh === 'R' ? 600 : druh === 'Os' ? 3000 : druh === 'Pn' ? 48000 : 70000) + Math.floor(Math.random() * 99) * 2 + 1}`, druh, body: o, i: 1, ciel: o[o.length - 1].st };
+}
+
+/** cesta po koľajach od miesta loc (smer loc.d) k stanici; vráti prestavenia výhybiek a koniec, alebo null */
+export function cestaKolaj(net, loc, st, max = 60000) {
+  const na = (e, s, dir) => { let b = null; for (const o of net.onEdge.get(e) || []) if (o.st === st && (o.s - s) * dir > 0.1 && (!b || Math.abs(o.s - s) < Math.abs(b.s - s))) b = o; return b; };
+  const E0 = net.edges[loc.e]; if (!E0) return null; const n0 = na(loc.e, loc.s, loc.d); if (n0) return { sw: [], E: [loc.e], l: { e: loc.e, s: n0.s, d: loc.d } };
+  const k0 = loc.e * 2 + (loc.d > 0 ? 1 : 0), D = new Map([[k0, loc.d > 0 ? E0.len - loc.s : loc.s]]), pr = new Map(), hot = new Set(), H = [[D.get(k0), k0]]; let c = 0;
+  // rýchlejšia koľaj má prednosť pred kratšou odbočkou
+  while (H.length && c++ < 4000) { let b = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[b][0]) b = i; const [d, k] = H.splice(b, 1)[0]; if (hot.has(k)) continue; hot.add(k); if (d > max) break; const op = net.links.get(k); if (!op) continue;
+    for (let i = 0; i < op.length; i++) { const nx = op[i], e = nx >> 1, E = net.edges[e]; if (!E) continue; const dir = nx & 1 ? -1 : 1, key = e * 2 + (dir > 0 ? 1 : 0), s = dir > 0 ? 0 : E.len, f = na(e, s - dir * 0.2, dir);
+      if (f) { const sw = [[k, i]]; for (let q = k; pr.has(q); q = pr.get(q)[0]) sw.push(pr.get(q)); return { sw, E: sw.map((q) => q[0] >> 1).concat(e), l: { e, s: f.s, d: dir } }; }
+      const v = d + E.len * (E.main > 1 ? 1 : E.main ? 1.1 : 1.6) * Math.max(1, 110 / Math.max(20, net.limit(e, E.len / 2))) + (op.length > 1 ? 3 : 0); if (!hot.has(key) && !(D.get(key) <= v)) { D.set(key, v); pr.set(key, [k, i]); H.push([v, key]); } } }
+  return null;
+}
+/** postaví výhybky pre vlak v mieste l k staniciam B (poradia staníc). Vráti false, keď k prvej z nich nevedie cesta. */
+export function postavCestu(net, l, B) {
+  const je = (q) => net.stations[q].on.some((o) => net.edges[o.e]), daj = (sw) => { for (const [k, i] of sw) if ((net.links.get(k) || []).length > 1) net.state.set(k, i); };
+  // najprv cesta až k najvzdialenejšej z najbližších staníc, aby vlak pred nimi nezišiel na koľaj, ktorá ďalej nevedie
+  for (let j = B.length - 1; j > 0; j--) { if (!je(B[j])) continue; const t = cestaKolaj(net, l, B[j]); if (t && B.slice(0, j).every((q) => !je(q) || net.stations[q].on.some((o) => t.E.includes(o.e)))) { daj(t.sw); return true; } }
+  for (const q of B.slice(0, 3)) { const t = cestaKolaj(net, l, q); if (!t) return q !== B[0] || !je(q); daj(t.sw); l = t.l; } return true;
+}
+/** bez trasy: keď cesta vpredu končí slepou koľajou, zvolí na výhybke smer, ktorý vedie ďalej; rucne = výhybky nastavené na mape */
+export function mimoSlepej(net, l, rucne, max = 9000) {
+  const dlz = (P) => { const z = P[P.length - 1]; return P.open ? 1e9 : z.d0 + z.len; }; let P = net.ahead(l, 1, max), D = dlz(P); if (D >= max) return;
+  for (const p of P.filter((q) => q.opts && q.opts.length > 1 && !rucne.has(q.key)).reverse()) { const old = Math.min(net.state.get(p.key) || 0, p.opts.length - 1); let b = old; for (let i = 0; i < p.opts.length; i++) { net.state.set(p.key, i); const d = dlz(net.ahead(l, 1, max)); if (d > D + 300) { D = d; b = i; } } net.state.set(p.key, b); if (b !== old && D >= max) return; }
+}
+export const hm = (t) => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };

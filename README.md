@@ -1,0 +1,47 @@
+# My Trains
+
+3D simulátor rušňovodiča v prehliadači (Three.js) ako doplnok pre WordPress. Hrá sa na [hedlajner.sk/trains](https://hedlajner.sk/trains/), mapu krajiny si môžeš prezrieť na [hedlajner.sk/trains/editor](https://hedlajner.sk/trains/editor/).
+
+## Čo vie
+
+- **Trať:** celá železničná sieť Slovenska podľa OpenStreetMap: koľaje, výhybky, rýchlosti, stanice, nástupištia, návestidlá, značky a priecestia.
+- **Krajina:** terén, hory, lesy, polia, voda, cesty a domy vznikajú počas jazdy podľa mapy. Ročné obdobia, počasie, deň a noc.
+- **Vlaky:** rušeň rad 350 s kabínou, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
+- **Prevádzka:** vlaky podľa skutočného cestovného poriadku, prevzatie vlaku, výpravca, misie, preteky, havárie, hra online.
+- **Map editor:** správca upravuje vygenerovanú krajinu, ostatní si ju prezerajú.
+
+## Inštalácia
+
+1. Skopíruj repozitár do `wp-content/plugins/my-trains`. Zostavené súbory sú v `assets/`, netreba nič zostavovať.
+2. Aktivuj doplnok **My Trains**. Tabuľky v databáze sa vytvoria samy.
+3. Hra beží na adrese `/trains/`, editor na `/trains/editor/`.
+
+Potrebuje WordPress a PHP 7.4 alebo novšie. Doplnky My Users a My Hermes sú voliteľné. Hra je písaná pre Hedlajner, texty sú po slovensky.
+
+## Zostavenie
+
+```sh
+npm install
+npm run build   # src/ → assets/trains.js, modely.js, editor.js
+```
+
+Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/trat.py osm assets/siet`, potom `tools/perony.py`. Cestovný poriadok pripraví `tools/grafikon.py`.
+
+## Kde čo je
+
+| Súbor | Čo robí |
+|---|---|
+| `src/main.js` | jazda, ovládanie, kamery, údaje na obrazovke, menu |
+| `src/net.js` | koľajová sieť, výhybky, pohyb po koľaji |
+| `src/world.js`, `src/znacky.js` | koľajnice, trolej, nástupištia, stanice, návestidlá, značky |
+| `src/tiles.js`, `src/paint.js`, `src/land.js`, `src/nature.js` | krajina podľa mapy, stromy, tráva |
+| `src/sky.js`, `src/pocasie.js`, `src/rocne.js` | obloha, počasie, ročné obdobia |
+| `src/modely/` | modely rušňov a vozňov, zoznam pre menu |
+| `src/mapa.js`, `src/online.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |
+| `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |
+| `includes/` | časť pre WordPress: stránka hry, REST, administrácia, plán vývoja (`roadmap.php`) |
+| `tools/` | príprava trate, staníc a cestovného poriadku |
+
+## Licencia
+
+Kód je pod licenciou GPL-2.0 (súbor `LICENSE`). Údaje a knižnice majú vlastné licencie, pozri [THIRD-PARTY.md](THIRD-PARTY.md). Názov a logo Hedlajner patria Aveyona, s. r. o. a licencia sa na ne nevzťahuje.

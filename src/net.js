@@ -1,0 +1,150 @@
+// Koľajová sieť SR (assets/siet): načítava sa po štvorcoch 8 km okolo vlaku. Hrany, výhybky, pohyb po koľaji, cesta vpredu.
+export class Net {
+  constructor(index, base, ver) {
+    this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
+    this.stations = index.st.map((s) => ({ name: s[0], lon: s[1], lat: s[2], halt: !!s[3], x: 0, z: 0, on: [] }));
+    this.clear();
+  }
+
+  clear() { this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Map(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+
+  /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
+  setOrigin(st) {
+    this.clear(); const lat = st.lat / 1e7, r = Math.PI / 180;
+    this.raw = { lat, lon: st.lon / 1e7, kx: 111412.88 * Math.cos(lat * r) - 93.5 * Math.cos(3 * lat * r), ky: 111132.95 - 559.85 * Math.cos(2 * lat * r), h0: 0 };
+    for (const s of this.stations) { s.x = this.X(s.lon); s.z = this.Z(s.lat); }
+    this.gen = (this.gen || 0) + 1;
+  }
+  X(lon) { return (lon / 1e7 - this.raw.lon) * this.raw.kx; }
+  Z(lat) { return -(lat / 1e7 - this.raw.lat) * this.raw.ky; }
+  pts(p) { const o = []; let a = 0, b = 0; for (let k = 0; k < p.length; k += 2) { a += p[k]; b += p[k + 1]; o.push([this.X(a), this.Z(b)]); } return o; }
+
+  /** stiahne chýbajúce štvorce do vzdialenosti R; vráti prísľub, onAdd dostane každý nový kus */
+  load(x, z, R, onAdd) {
+    const gen = this.gen, jobs = [];
+    for (const [nm, lon, lat] of this.idx.c) {
+      const d = Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)); if (d > R + this.idx.cs / 2) continue;
+      if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => { if (gen !== this.gen) return; c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
+      if (!this.cells.get(nm).ok) jobs.push(this.cells.get(nm).p);
+    }
+    return Promise.all(jobs);
+  }
+
+  add(d) {
+    const out = [];
+    d.e.forEach((e, q) => {
+      const i = d.g + q, P = this.pts(e.p), n = P.length, x = new Float64Array(n), z = new Float64Array(n), s = new Float64Array(n);
+      for (let k = 0; k < n; k++) { x[k] = P[k][0]; z[k] = P[k][1]; if (k) s[k] = s[k - 1] + Math.hypot(x[k] - x[k - 1], z[k] - z[k - 1]); }
+      // skutočné metre pozdĺž hrany: mierka mapy sa mení podľa začiatočnej stanice, toto nie, preto stožiare a značky stoja vždy na tom istom mieste
+      const c = new Float64Array(n), rd = Math.PI / 180; for (let k = 1; k < n; k++) { const la = this.raw.lat - (z[k] + z[k - 1]) / 2 / this.raw.ky; c[k] = c[k - 1] + Math.hypot((x[k] - x[k - 1]) * (111412.88 * Math.cos(la * rd) - 93.5 * Math.cos(3 * la * rd)) / this.raw.kx, z[k] - z[k - 1]); }
+      const len = s[n - 1], F = (v) => v / 1e5 * len; let hc = 0; const h = Float32Array.from(e.h, (v) => (hc += v) / 100);
+      if (!this.raw.h0) this.raw.h0 = Math.round(h[0]); for (let k = 0; k < h.length; k++) h[k] -= this.raw.h0;
+      const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), tu: (e.tu || []).map((r) => r.map(F)), v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, el: !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
+      if (e.a) this.links.set(i * 2, e.a); if (e.b) this.links.set(i * 2 + 1, e.b);
+      if (e.st) { const l = []; for (const [k, a] of e.st) { l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
+      for (let k = 1; k < n; k++) { const m = Math.ceil((s[k] - s[k - 1]) / 20); let last = null; for (let t = 0; t <= m; t++) { const c = Math.floor((x[k - 1] + (x[k] - x[k - 1]) * t / m) / this.cell) + ',' + Math.floor((z[k - 1] + (z[k] - z[k - 1]) * t / m) / this.cell); if (c === last) continue; last = c; if (!this.grid.has(c)) this.grid.set(c, []); this.grid.get(c).push([i, k, x[k - 1], z[k - 1], x[k], z[k]]); } }
+    });
+    return out;
+  }
+
+  /** úseky koľají v okolí bodu */
+  around(x, z, r) {
+    const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
+    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
+      const g = this.grid.get(a + ',' + b);
+      if (g) for (const s of g) out.push(s);
+    }
+    return out;
+  }
+
+  static segDist(s, x, z) {
+    const dx = s[4] - s[2], dz = s[5] - s[3], ll = dx * dx + dz * dz || 1e-9;
+    let k = ((x - s[2]) * dx + (z - s[3]) * dz) / ll;
+    k = k < 0 ? 0 : k > 1 ? 1 : k;
+    return Math.hypot(s[2] + dx * k - x, s[3] + dz * k - z);
+  }
+
+  /** skutočné metre od začiatku hrany -> dĺžka s používaná v hre */
+  zc(e, m) { const E = this.edges[e], c = E.c; if (m <= 0) return 0; if (m >= c[E.n - 1]) return E.len; let lo = 1, hi = E.n - 1; while (lo < hi) { const q = (lo + hi) >> 1; if (c[q] < m) lo = q + 1; else hi = q; } return E.s[lo - 1] + (E.s[lo] - E.s[lo - 1]) * (m - c[lo - 1]) / (c[lo] - c[lo - 1] || 1); }
+
+  /** vzdialenosť k najbližšej koľaji (max r) */
+  near(x, z, r, skip = -1) {
+    let best = r;
+    for (const s of this.around(x, z, r)) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
+    return best;
+  }
+
+  /** bod a smer na hrane */
+  at(e, s, out = {}) {
+    const E = this.edges[e];
+    let lo = 1, hi = E.n - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (E.s[m] < s) lo = m + 1; else hi = m; }
+    const l = E.s[lo] - E.s[lo - 1] || 1e-9, k = (s - E.s[lo - 1]) / l;
+    out.tx = (E.x[lo] - E.x[lo - 1]) / l; out.tz = (E.z[lo] - E.z[lo - 1]) / l;
+    out.x = E.x[lo - 1] + (E.x[lo] - E.x[lo - 1]) * k; out.z = E.z[lo - 1] + (E.z[lo] - E.z[lo - 1]) * k;
+    return out;
+  }
+
+  /** výška temena koľajnice a sklon (v smere rastúceho s) */
+  y(e, s) { const E = this.edges[e], m = E.h.length - 1, f = Math.max(0, Math.min(m - 1e-6, s / E.len * m)), k = Math.floor(f); return E.h[k] + (E.h[k + 1] - E.h[k]) * (f - k); }
+  /** výška najbližšej koľaje */
+  yNear(x, z, r = 60) {
+    let best = r, y = null;
+    for (const s of this.around(x, z, r)) { const d = Net.segDist(s, x, z); if (d < best) { best = d; const E = this.edges[s[0]], dx = s[4] - s[2], dz = s[5] - s[3], ll = dx * dx + dz * dz || 1e-9, k = Math.max(0, Math.min(1, ((x - s[2]) * dx + (z - s[3]) * dz) / ll)); y = this.y(s[0], E.s[s[1] - 1] + Math.sqrt(ll) * k); } }
+    return y;
+  }
+
+  limit(e, s) {
+    const v = this.edges[e].v; let r = v[0][1];
+    for (const a of v) if (a[0] <= s) r = a[1];
+    return r;
+  }
+
+  next(key) {
+    const o = this.links.get(key); if (!o) return -1;
+    const k = o[Math.min(this.state.get(key) || 0, o.length - 1)]; return this.edges[k >> 1] ? k : -2; // -2 = ešte nenačítané
+  }
+
+  /** posun po koľaji; loc = {e, s, d}, d = +1/-1 kam ukazuje predok. Vráti, koľko sa naozaj posunul. */
+  move(loc, dist, onNode, onEdge) {
+    let left = Math.abs(dist); const sg = Math.sign(dist);
+    while (left > 0) {
+      const dir = loc.d * sg, E = this.edges[loc.e], room = dir > 0 ? E.len - loc.s : loc.s;
+      if (left <= room) { loc.s += dir * left; left = 0; break; }
+      left -= room;
+      const key = loc.e * 2 + (dir > 0 ? 1 : 0), nx = this.next(key);
+      if (nx < 0) { loc.s = dir > 0 ? E.len : 0; break; }
+      const back = this.links.get(nx); // jazda proti hrotu: výhybka sa prestaví za vlakom
+      if (back) { const bi = back.indexOf(key); if (bi >= 0) this.state.set(nx, bi); }
+      if (onNode) onNode((back && back.length > 1) || this.links.get(key).length > 1);
+      loc.e = nx >> 1; const k = nx & 1;
+      loc.s = k ? this.edges[loc.e].len : 0;
+      loc.d = (k ? -1 : 1) * sg; if (onEdge) onEdge(loc);
+    }
+    return sg * (Math.abs(dist) - left);
+  }
+
+  /** úseky na ceste vpredu: [{e, from, sign, d0, len, key, opts}] */
+  ahead(loc, sg, max) {
+    const out = []; let e = loc.e, s = loc.s, dir = loc.d * sg, d = 0;
+    while (d < max && out.length < 200) {
+      const E = this.edges[e], len = dir > 0 ? E.len - s : s, key = e * 2 + (dir > 0 ? 1 : 0), opts = this.links.get(key) || null;
+      out.push({ e, from: s, sign: dir, d0: d, len, key, opts });
+      d += len;
+      const nx = this.next(key);
+      if (nx < 0) { out.open = nx === -2; break; }
+      e = nx >> 1; dir = nx & 1 ? -1 : 1; s = nx & 1 ? this.edges[e].len : 0;
+    }
+    return out;
+  }
+
+  /** poradie pokračovaní zľava doprava */
+  leftRight(key) {
+    const o = this.links.get(key), e = key >> 1, k = key & 1, E = this.edges[e], p = this.at(e, k ? E.len : 0), f = k ? 1 : -1;
+    const fx = p.tx * f, fz = p.tz * f;
+    return o.filter((nx) => this.edges[nx >> 1]).map((nx) => { const i = o.indexOf(nx);
+      const N = this.edges[nx >> 1], l = Math.min(30, N.len), q = this.at(nx >> 1, nx & 1 ? N.len - l : l);
+      return { i, a: Math.atan2(fx * (q.z - p.z) - fz * (q.x - p.x), fx * (q.x - p.x) + fz * (q.z - p.z)) }; // + = vpravo
+    }).sort((u, v) => u.a - v.a);
+  }
+}

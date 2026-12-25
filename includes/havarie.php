@@ -1,0 +1,259 @@
+<?php
+/**
+ * My Trains: havárie. Hráč nahlási zrážku, trať sa na 10 minút uzavrie a vinu určí vyšetrovateľ:
+ * najprv pravidlá z okolností nehody, potom záver napíše Gemini (My Hermes). Bez neho platia pravidlá.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_HAV_TRVA = 600000; // ms
+
+function mytn_havarie_install() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_havarie (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  cas bigint(20) unsigned NOT NULL,
+  a bigint(20) unsigned NOT NULL DEFAULT 0,
+  b bigint(20) unsigned NOT NULL DEFAULT 0,
+  stav varchar(10) NOT NULL DEFAULT 'nova',
+  data longtext NOT NULL,
+  PRIMARY KEY  (id),
+  KEY cas (cas)
+) {$wpdb->get_charset_collate()};" );
+}
+
+/** Okolnosti jedného účastníka z hlásenia hráča, len čísla a áno/nie. */
+function mytn_hav_ucast( $u ) {
+	$u = is_array( $u ) ? $u : array();
+	$n = function ( $k, $hi ) use ( $u ) {
+		return isset( $u[ $k ] ) && is_numeric( $u[ $k ] ) ? round( max( 0, min( $hi, (float) $u[ $k ] ) ), 1 ) : 0;
+	};
+	$o = array( 'cislo' => mb_substr( sanitize_text_field( is_string( $u['cislo'] ?? null ) ? $u['cislo'] : 'vlak' ), 0, 24 ), 'v' => $n( 'v', 70 ), 'vystraha' => (int) $n( 'vystraha', 600 ), 'nadrych' => (int) $n( 'nadrych', 200 ) );
+	foreach ( array( 'naraza', 'cervena', 'bezpov', 'brzdil', 'cuval', 'stalPred', 'vrak' ) as $k ) {
+		$o[ $k ] = ! empty( $u[ $k ] );
+	}
+	return $o;
+}
+
+/** Previnenia: array( body, dôvody ), rovnaké pravidlá ako v src/havarie.js. */
+function mytn_hav_previnenia( $u, $ai, $typ, $druhy ) {
+	$b = 0;
+	$d = array();
+	$p = function ( $n, $t ) use ( &$b, &$d ) {
+		$b  += $n;
+		$d[] = $t;
+	};
+	if ( $ai ) {
+		if ( 'zozadu' === $typ && $u['naraza'] ) {
+			$p( 2, 'automatika včas nezastavila' );
+		}
+		return array( $b, $d );
+	}
+	if ( $u['cervena'] ) {
+		$p( 3, 'prešiel návestidlo Stoj' );
+	}
+	if ( $u['bezpov'] ) {
+		$p( 3, 'odišiel zo stanice bez povolenia' );
+	}
+	if ( $u['naraza'] && 'zozadu' === $typ && ! $druhy['cuval'] ) {
+		$p( $u['vystraha'] >= 12 || $u['stalPred'] ? 3 : 1, 'narazil do vlaku pred sebou' );
+	}
+	if ( $u['vystraha'] >= 12 && ! $u['brzdil'] && $u['v'] > 1 ) {
+		$p( 2, 'napriek výstrahe nebrzdil' );
+	}
+	if ( $u['nadrych'] > 5 ) {
+		$p( 1, 'išiel o ' . $u['nadrych'] . ' km/h rýchlejšie, než bolo povolené' );
+	}
+	if ( $u['cuval'] ) {
+		$p( 3, 'cúval proti vlaku' );
+	}
+	if ( 'oproti' === $typ && $u['v'] > 1 && $u['vystraha'] >= 20 && ! $u['brzdil'] ) {
+		$p( 1, 'nezastavil pred protiidúcim vlakom' );
+	}
+	return array( $b, $d );
+}
+
+/** Hlásenie havárie od hráča. */
+function mytn_hav_nahlas( $uid, $in, $now ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_havarie';
+	$z = is_array( $in['z'] ?? null ) ? $in['z'] : array();
+	if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE ( a = %d OR b = %d ) AND cas > %d AND stav <> 'nova' LIMIT 1", $uid, $uid, $now - 45000 ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'havaria', 'Haváriu si práve nahlásil.', array( 'status' => 429 ) );
+	}
+	$iny  = is_array( $z['iny'] ?? null ) ? $z['iny'] : array();
+	$druh = 'hrac' === ( $iny['typ'] ?? '' ) ? (int) ( $iny['id'] ?? 0 ) : 0;
+	$ja   = mytn_hav_ucast( $z['ja'] ?? null ) + array( 'id' => $uid );
+	$ja['poz'] = mytn_poloha_clean( $z['poz'] ?? null );
+	$gvd  = (int) ( $in['gvd'] ?? 0 );
+	$st   = array();
+	foreach ( array( 'h' . $uid => array( 'zad' => ! empty( $z['zad'] ), 'strana' => (int) ( $z['strana'] ?? 1 ) < 0 ? -1 : 1 ) ) as $k => $v ) {
+		$st[ $k ] = $v;
+	}
+	// misia hráča končí haváriou
+	$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'havaria', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+
+	if ( $druh ) { // druhý hráč už tú istú zrážku nahlásil
+		$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE a = %d AND b = %d AND cas > %d AND stav = 'nova' ORDER BY id DESC LIMIT 1", $druh, $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
+		if ( $r ) {
+			$d            = json_decode( $r->data, true );
+			$d['hraci'][1] = $ja + array( 'hlasil' => true );
+			$d['stav']    += $st;
+			if ( $gvd ) {
+				$d['zrusene'][] = $gvd;
+			}
+			$wpdb->update( $t, array( 'data' => wp_json_encode( $d, JSON_UNESCAPED_UNICODE ) ), array( 'id' => $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+			return array( 'id' => (int) $r->id );
+		}
+		$h = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND rezim = 'online' AND cas > %d", $druh, $now - 30000 ) ); // phpcs:ignore WordPress.DB
+		$p = $h ? json_decode( $h->data, true ) : null;
+		$j = mytn_poloha_clean( $z['poz'] ?? null );
+		if ( ! $p || ! $j || mytn_vzd( $p['x'], $p['y'], $j['x'], $j['y'] ) > 1.5 ) {
+			return new WP_Error( 'havaria', 'Druhý vlak pri tebe nie je.', array( 'status' => 409 ) );
+		}
+	}
+	$aig = $druh ? 0 : (int) ( $iny['gvd'] ?? 0 );
+	$d   = array(
+		'typ'     => 'oproti' === ( $z['typ'] ?? '' ) ? 'oproti' : 'zozadu',
+		'sila'    => round( max( 0.1, min( 1, (float) ( $z['sila'] ?? 0.5 ) ) ), 2 ),
+		'x'       => round( max( 16, min( 23, (float) ( $z['x'] ?? 0 ) ) ), 5 ),
+		'y'       => round( max( 47, min( 50, (float) ( $z['y'] ?? 0 ) ) ), 5 ),
+		'stanica' => max( -1, min( 5000, (int) ( $z['stanica'] ?? -1 ) ) ),
+		'useky'   => array_slice( array_values( array_filter( array_map( 'intval', is_array( $z['useky'] ?? null ) ? $z['useky'] : array() ), function ( $v ) {
+			return $v >= 0 && $v < 9999;
+		} ) ), 0, 6 ),
+		'vlaky'   => $aig ? array( $aig ) : array(),
+		'tp'      => $aig ? array( $aig => (int) min( $now, max( $now - 1200000, (int) ( $z['tp'] ?? $now ) ) ) ) : array(),
+		'zrusene' => $gvd ? array( $gvd ) : array(),
+		'stav'    => $st,
+		'hraci'   => array( $ja + array( 'hlasil' => true ) ),
+	);
+	$ini = mytn_hav_ucast( $iny );
+	if ( $druh ) {
+		$d['hraci'][1] = $ini + array( 'id' => $druh, 'poz' => $p, 'hlasil' => false );
+		if ( ! empty( $p['gvd'] ) ) {
+			$d['zrusene'][] = (int) $p['gvd'];
+		}
+		$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'havaria', 'koniec' => $now ), array( 'user_id' => $druh, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	} else {
+		$d['ai'] = $ini;
+		if ( $aig && is_array( $z['stav'][ $aig ] ?? null ) ) {
+			$d['stav'][ $aig ] = array( 'zad' => ! empty( $z['stav'][ $aig ]['zad'] ), 'strana' => (int) ( $z['stav'][ $aig ]['strana'] ?? 1 ) < 0 ? -1 : 1 );
+		}
+	}
+	$wpdb->insert( $t, array( 'cas' => $now, 'a' => $uid, 'b' => $druh, 'data' => wp_json_encode( $d, JSON_UNESCAPED_UNICODE ) ), array( '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	return $wpdb->insert_id ? array( 'id' => (int) $wpdb->insert_id ) : new WP_Error( 'havaria', 'Haváriu sa nepodarilo zapísať.', array( 'status' => 500 ) );
+}
+
+/** Údaje havárie pre hru. */
+function mytn_hav_ven( $r ) {
+	$d = json_decode( $r->data, true );
+	return array( 'id' => (int) $r->id, 'cas' => (int) $r->cas, 'koniec' => (int) $r->cas + MYTN_HAV_TRVA, 'tp' => (object) ( $d['tp'] ?? array() ), 'stav' => (object) ( $d['stav'] ?? array() ) ) + $d;
+}
+
+/** Havárie, ktoré sú ešte na trati. */
+function mytn_havarie_teraz( $now ) {
+	global $wpdb;
+	return array_map( 'mytn_hav_ven', (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_havarie WHERE cas > %d ORDER BY id DESC LIMIT 20", $now - MYTN_HAV_TRVA ) ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Vyšetrenie: raz na haváriu, druhému hráčovi sa dá 8 sekúnd na vlastné hlásenie. */
+function mytn_hav_vysetri( $uid, $id, $now ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_havarie';
+	$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d AND ( a = %d OR b = %d )", $id, $uid, $uid ) ); // phpcs:ignore WordPress.DB
+	if ( ! $r ) {
+		return new WP_Error( 'havaria', 'Takúto haváriu server nepozná.', array( 'status' => 404 ) );
+	}
+	$d = json_decode( $r->data, true );
+	if ( 'hotova' !== $r->stav ) {
+		$caka = $r->b && empty( $d['hraci'][1]['hlasil'] ) && $now - (int) $r->cas < 8000;
+		if ( $caka || 1 !== $wpdb->query( $wpdb->prepare( "UPDATE $t SET stav = 'vysetruje' WHERE id = %d AND ( stav = 'nova' OR ( stav = 'vysetruje' AND cas < %d ) )", $id, $now - 60000 ) ) ) { // phpcs:ignore WordPress.DB
+			return array( 'id' => $id, 'caka' => true );
+		}
+		$hr = $d['hraci'];
+		$b  = $hr[1] ?? $d['ai'];
+		$A  = mytn_hav_previnenia( $hr[0], false, $d['typ'], $b );
+		$B  = mytn_hav_previnenia( $b, ! isset( $hr[1] ), $d['typ'], $hr[0] );
+		$v  = array( $A[0] >= 2, $B[0] >= 2 );
+		$tx = mytn_hav_text( $hr[0]['cislo'], $b['cislo'], $v, $A[1], $B[1] );
+		$po = 'Vyšetrovacia komisia My Trains';
+		$ai = mytn_hav_gemini( $d, $hr[0], $b, ! isset( $hr[1] ), $A, $B, $uid );
+		if ( $ai ) {
+			$v  = $ai['v'];
+			$tx = $ai['text'];
+			$po = 'Vyšetril AI vyšetrovateľ (Gemini) z návestidiel, rýchlostí a vysielačky';
+		}
+		$d['hraci'][0]['vinny'] = $v[0];
+		if ( isset( $hr[1] ) ) {
+			$d['hraci'][1]['vinny'] = $v[1];
+		} else {
+			$d['ai']['vinny'] = $v[1];
+		}
+		$d['verdikt'] = $tx;
+		$d['podpis']  = $po;
+		if ( 1 === $wpdb->query( $wpdb->prepare( "UPDATE $t SET stav = 'hotova', data = %s WHERE id = %d AND stav = 'vysetruje'", wp_json_encode( $d, JSON_UNESCAPED_UNICODE ), $id ) ) ) { // phpcs:ignore WordPress.DB
+			mytn_hav_zapis( (int) $r->a, $v[0] );
+			if ( $r->b ) {
+				mytn_hav_zapis( (int) $r->b, $v[1] );
+			}
+		}
+		$r->data = wp_json_encode( $d );
+	}
+	return mytn_hav_ven( $r ) + array( 'profil' => mytn_profil( $uid ) );
+}
+
+function mytn_hav_text( $a, $b, $v, $da, $db ) {
+	$t = $v[0] && $v[1] ? 'Vinu nesú obaja.' : ( $v[0] ? "Vinníkom je $a." : ( $v[1] ? "Vinníkom je $b." : 'Nehodu nezavinil nikto, zhoda okolností.' ) );
+	foreach ( array( array( $a, $da ), array( $b, $db ) ) as $u ) {
+		if ( $u[1] ) {
+			$t .= ' ' . $u[0] . ' ' . implode( ', ', $u[1] ) . '.';
+		}
+	}
+	return $t;
+}
+
+/** Zápis do profilu, vinník príde o 300 € a 60 XP (nikdy nie pod nulu). */
+function mytn_hav_zapis( $uid, $vinny ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_profil';
+	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d, peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $vinny ? 1 : 0, $vinny ? 300 : 0, $vinny ? 60 : 0, $vinny ? 60 : 0, $uid ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Záver AI vyšetrovateľa alebo null. Do otázky idú len čísla a áno/nie, najviac 150 vyšetrení denne. */
+function mytn_hav_gemini( $d, $a, $b, $b_ai, $A, $B, $uid ) {
+	if ( ! function_exists( 'mhr_gemini' ) || ! function_exists( 'mhr_opt' ) ) {
+		return null;
+	}
+	$k = 'mytn_hav_den_' . gmdate( 'ymd' );
+	$n = (int) get_transient( $k );
+	if ( $n >= 150 ) {
+		return null;
+	}
+	set_transient( $k, $n + 1, 2 * DAY_IN_SECONDS );
+	$op = function ( $u, $m, $ai, $P ) {
+		return $m . ( $ai ? ' (riadila ho automatika)' : ' (rušňovodič je hráč)' ) . ': rýchlosť pri náraze ' . round( $u['v'] * 3.6 ) . ' km/h; narazil do druhého: ' . ( $u['naraza'] ? 'áno' : 'nie' ) . '; prešiel návestidlo Stoj: ' . ( $u['cervena'] ? 'áno' : 'nie' ) . '; odišiel bez povolenia: ' . ( $u['bezpov'] ? 'áno' : 'nie' ) . '; cúval: ' . ( $u['cuval'] ? 'áno' : 'nie' ) . '; výstraha vysielačkou pred nárazom: ' . ( $u['vystraha'] ? $u['vystraha'] . ' s' : 'žiadna' ) . '; brzdil: ' . ( $u['brzdil'] || $ai ? 'áno' : 'nie' ) . '; prekročenie rýchlosti: ' . $u['nadrych'] . ' km/h; zistené previnenia: ' . ( $P[1] ? implode( ', ', $P[1] ) : 'žiadne' ) . ' (závažnosť ' . $P[0] . ').';
+	};
+	$r = mhr_gemini(
+		'Si vyšetrovateľ železničných nehôd v počítačovej hre My Trains. Z okolností rozhodni, kto nehodu zavinil. Vlak A a vlak B. Drž sa len uvedených okolností, nič si nevymýšľaj, zranených ani mŕtvych nespomínaj. Závažnosť 2 a viac znamená vinu, 0 znamená nevinu, pri 1 rozhodni podľa súvislostí. Vinní môžu byť obaja alebo nikto. Vráť len JSON: {"vina":"A|B|obaja|nikto","zdovodnenie":"2 až 3 krátke vety po slovensky, vlaky volaj Vlak A a Vlak B"}.',
+		'Typ nehody: ' . ( 'oproti' === $d['typ'] ? 'čelná zrážka' : 'náraz zozadu' ) . ".\n" . $op( $a, 'Vlak A', false, $A ) . "\n" . $op( $b, 'Vlak B', $b_ai, $B ),
+		(string) ( mhr_opt()['guard_model'] ?? '' ), 700, true, 20, array( 'kind' => 'text', 'uid' => $uid, 'nick' => 'My Trains' )
+	);
+	$j = is_wp_error( $r ) ? null : json_decode( trim( preg_replace( '/^```(?:json)?|```$/m', '', $r ) ), true );
+	$s = is_array( $j ) ? mb_strtolower( (string) ( $j['vina'] ?? '' ) ) : '';
+	$x = is_array( $j ) ? sanitize_text_field( (string) ( $j['zdovodnenie'] ?? '' ) ) : '';
+	if ( ! in_array( $s, array( 'a', 'b', 'obaja', 'nikto' ), true ) || mb_strlen( $x ) < 15 ) {
+		return null;
+	}
+	$v = array( 'a' === $s || 'obaja' === $s, 'b' === $s || 'obaja' === $s );
+	// záver nesmie odporovať okolnostiam: kto nič neporušil, nemôže byť vinný, a jasný vinník nemôže byť nevinný
+	foreach ( array( $A[0], $B[0] ) as $i => $p ) {
+		if ( ( 0 === $p && $v[ $i ] ) || ( $p >= 2 && ! $v[ $i ] ) ) {
+			return null;
+		}
+	}
+	return array( 'v' => $v, 'text' => mb_substr( str_replace( array( 'Vlak A', 'Vlaku A', 'Vlak B', 'Vlaku B' ), array( $a['cislo'], $a['cislo'], $b['cislo'], $b['cislo'] ), $x ), 0, 500 ) );
+}

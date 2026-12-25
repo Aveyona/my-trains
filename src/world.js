@@ -1,0 +1,378 @@
+// Svet pozdĺž trate po kúskoch 200 × 200 m: štrk, podvaly, koľajnice, trolej, návestidlá, nástupištia, stanice.
+import * as THREE from 'three';
+import { VR } from './upravy.js';
+import { Builder } from './build.js';
+import { lampy } from './svetla.js';
+import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
+import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
+import { zasnez } from './rocne.js';
+
+/** je bod v mnohouholníku? */
+export const vnutri = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
+const C = 200, UP = new THREE.Vector3(0, 1, 0);
+
+function noisy(mat, scale, amp) { // jemná špina na jednofarebných plochách
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=(modelMatrix*vec4(position,1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vQ; float qH(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float qN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(mix(qH(i),qH(i+vec3(1,0,0)),f.x),mix(qH(i+vec3(0,1,0)),qH(i+vec3(1,1,0)),f.x),f.y),mix(mix(qH(i+vec3(0,0,1)),qH(i+vec3(1,0,1)),f.x),mix(qH(i+vec3(0,1,1)),qH(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nvec3 qp=mod(vQ,vec3(2000.0)); diffuseColor.rgb*=${(1 - amp).toFixed(2)}+${(2 * amp).toFixed(2)}*(qN(qp*${scale.toFixed(1)})*0.55+qN(qp*${(scale * 5.3).toFixed(1)})*0.45);`);
+  };
+  return mat;
+}
+
+function gravelTex() {
+  const r = rng(5), w = 512, c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d');
+  g.fillStyle = '#3d3935'; g.fillRect(0, 0, w, w);
+  for (let i = 0; i < 5200; i++) {
+    const x = r() * w, y = r() * w, R = 4 + r() * 6, n = 5 + (r() * 3 | 0), a0 = r() * 6.28, v = 92 + r() * 88, br = r() * 16, P = [];
+    for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.28, q = R * (0.7 + r() * 0.45); P.push([Math.cos(a) * q, Math.sin(a) * q * 0.85]); }
+    for (const ox of [0, -w, w]) for (const oy of [0, -w, w]) {
+      const X = x + ox, Y = y + oy; if (X < -12 || X > w + 12 || Y < -12 || Y > w + 12) continue;
+      const path = (dx, dy, s) => { g.beginPath(); P.forEach((p, k) => (k ? g.lineTo(X + p[0] * s + dx, Y + p[1] * s + dy) : g.moveTo(X + p[0] * s + dx, Y + p[1] * s + dy))); g.closePath(); g.fill(); };
+      g.fillStyle = 'rgba(18,16,14,.75)'; path(1.6, 2, 1.08);
+      g.fillStyle = `rgb(${v + br | 0},${v + br * 0.45 | 0},${v - 5 | 0})`; path(0, 0, 1);
+      g.fillStyle = 'rgba(255,250,240,.16)'; path(-0.8, -1, 0.6);
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+export function textMat(lines, o = {}) {
+  const w = o.w || 1024, h = o.h || 192, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = o.bg || '#12408f'; g.fillRect(0, 0, w, h);
+  if (o.frame !== false) { g.strokeStyle = o.fg || '#fff'; g.lineWidth = h * 0.035; g.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12); }
+  g.fillStyle = o.fg || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let s = h * 0.56; do { g.font = `700 ${s}px Arial, sans-serif`; s -= 3; } while (g.measureText(lines).width > w * 0.9);
+  g.fillText(lines, w / 2, h * 0.53);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 });
+}
+
+export class World {
+  constructor(scene, net) {
+    this.scene = scene; this.net = net; this.loaded = new Map(); this.range = 1700; this.lamps = [];
+    this.m = {
+      ballast: new THREE.MeshLambertMaterial({ map: gravelTex() }),
+      top: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.95, roughness: 0.28 }),
+      side: noisy(new THREE.MeshStandardMaterial({ color: 0x5b3a28, metalness: 0.2, roughness: 0.85 }), 1.5, 0.25),
+      sleeper: noisy(new THREE.MeshLambertMaterial({ color: 0xffffff }), 2.5, 0.28),
+      stat: noisy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.05 }), 0.9, 0.13),
+      glow: new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }),
+      wire: new THREE.LineBasicMaterial({ color: 0x2a2826 }),
+      mast: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.35 }),
+    };
+    zasnez(this.m.ballast, 'lozko', 0.62, MEADOW); zasnez(this.m.sleeper, 'podval', 0.5, MEADOW); zasnez(this.m.stat, 'stanica', 0.92, MEADOW);
+    this.sleeperG = new THREE.BoxGeometry(2.5, 0.2, 0.27); this.sleeperG.translate(0, -0.27, 0);
+    this.mastG = this.mast();
+    this.reset();
+  }
+
+  mast() {
+    // stožiar 3,15 m vpravo od osi (v -x smere je koľaj), výložník k troleji
+    const b = new Builder(), G = 0x8c9296, I = 0x6b2f22;
+    b.box(0.09, 3.4, 0, 0.03, 8, 0.24, G).box(-0.09, 3.4, 0, 0.03, 8, 0.24, G).box(0, 3.4, 0, 0.18, 8, 0.03, G).box(0, -0.45, 0, 0.7, 0.5, 0.7, 0x9a9790);
+    b.rod([-0.1, 6.95, 0], [-3.05, 6.95, 0], 0.028, G).rod([-0.1, 5.95, 0], [-3.05, 6.92, 0], 0.024, G).rod([-1.55, 6.42, 0], [-2.7, 5.78, 0], 0.018, G).rod([-2.7, 5.78, 0], [-3.1, 5.53, 0], 0.014, G);
+    b.rod([-0.2, 6.95, 0], [-0.55, 6.95, 0], 0.075, I, 8).rod([-0.2, 5.98, 0], [-0.5, 6.08, 0], 0.075, I, 8);
+    return b.build();
+  }
+
+  reset() { for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); }
+  /** zapíše objekt pre editor a povie, či ho úprava skrýva */
+  obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
+  dispose(g) { this.scene.remove(g); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
+  put(x, z, kind, v) {
+    const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (!this.pieces.has(k)) this.pieces.set(k, { runs: [], plats: [], blds: [], sigs: [], stops: [], decks: [], tubes: [], cross: [], zn: [] }); this.pieces.get(k)[kind].push(v);
+    const g = this.loaded.get(k); if (g) { this.dispose(g); this.loaded.delete(k); }
+  }
+
+  /** pridá načítaný štvorec siete; vráti koľaje rozdelené na kúsky s výškou */
+  add(edges, D) {
+    const net = this.net, put = (a, b, c, d) => this.put(a, b, c, d);
+    const res = edges.map((e) => {
+      const P = [];
+      for (let k = 0; k < e.n; k++) {
+        if (k) { const L = e.s[k] - e.s[k - 1], m = Math.ceil(L / 25), c = []; for (let q = 1; q < m; q++) c.push(q / m); for (const b of [...e.br, ...e.tu]) for (const v of b) { const f = (v - e.s[k - 1]) / L; if (f > 0.001 && f < 0.999) c.push(f); } c.sort((a, b) => a - b); for (const f of c) P.push([e.x[k - 1] + (e.x[k] - e.x[k - 1]) * f, e.z[k - 1] + (e.z[k] - e.z[k - 1]) * f, e.s[k - 1] + L * f]); }
+        P.push([e.x[k], e.z[k], e.s[k]]);
+      }
+      const inr = (l, v) => l.some((q) => v >= q[0] - 0.05 && v <= q[1] + 0.05);
+      P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; p.push((b[0] - a[0]) / l, (b[1] - a[1]) / l, net.y(e.i, p[2]), inr(e.tu, p[2]) ? 2 : inr(e.br, p[2]) ? 1 : 0); });
+      for (const [l, kind] of [[e.br, 'decks'], [e.tu, 'tubes']]) for (const q of l) for (let a = q[0], n = Math.max(1, Math.ceil((q[1] - q[0]) / 180)), k = 0; k < n; k++) { const s0 = a + (q[1] - a) * k / n, s1 = a + (q[1] - a) * (k + 1) / n, p = net.at(e.i, (s0 + s1) / 2); put(p.x, p.z, kind, { e: e.i, a: s0, b: s1, p0: k === 0, p1: k === n - 1, L: q[1] - q[0] }); }
+      let run = null, key = null;
+      for (let i = 1; i < P.length; i++) { const mx = (P[i][0] + P[i - 1][0]) / 2, mz = (P[i][1] + P[i - 1][1]) / 2, k = Math.floor(mx / C) + ',' + Math.floor(mz / C); if (k !== key) { key = k; run = { e: e.i, pts: [P[i - 1]] }; put(mx, mz, 'runs', run); } run.pts.push(P[i]); }
+      for (const k of [0, 1]) if (!net.links.has(e.i * 2 + k)) { const p = net.at(e.i, k ? e.len : 0), f = k ? 1 : -1; put(p.x, p.z, 'stops', { y: net.y(e.i, k ? e.len : 0), x: p.x, z: p.z, fx: p.tx * f, fz: p.tz * f }); }
+      return P;
+    });
+    for (const s of D.sg) { const e = net.edges[s[0]], q = s[1] / 1e5 * e.len, p = net.at(s[0], q); { let l = this.navest.get(s[0]); if (!l) this.navest.set(s[0], l = []); l.push({ s: q, dir: s[2], kind: s[3], dwarf: s[4], ref: s[5], x: p.x, z: p.z, y: net.y(s[0], q), fx: p.tx * s[2], fz: p.tz * s[2] }); } put(p.x, p.z, 'sigs', { y: net.y(s[0], q), x: p.x, z: p.z, fx: p.tx * s[2], fz: p.tz * s[2], kind: s[3], dwarf: s[4], ref: s[5] }); }
+    for (const x of D.x) { const e = net.edges[x[0]], q = x[1] / 1e5 * e.len, p = net.at(x[0], q), o = { e: x[0], s: q, x: p.x, z: p.z, y: net.y(x[0], q), u: [x[2], x[3]], w: x[4], track: x[5], bar: x[6] }; this.crossings.push(o); put(p.x, p.z, 'cross', o); }
+    for (const [i, s5, d, t, v] of D.zn || []) { const s = net.zc(i, s5 / 1e5 * net.edges[i].c[net.edges[i].n - 1]), p = net.at(i, s); put(p.x, p.z, 'zn', { t, v, x: p.x, z: p.z, y: net.y(i, s), fx: p.tx * d, fz: p.tz * d }); }
+    for (const [i, v0, sg] of D.km || []) { const e = net.edges[i]; for (let s = sg > 0 ? (100 - v0 % 100) % 100 : v0 % 100; s < e.c[e.n - 1]; s += 100) { const v = Math.round((v0 + sg * s) / 100) * 100, q = net.zc(i, s), p = net.at(i, q); if (v >= 0) put(p.x, p.z, 'zn', { t: 'km', v, x: p.x, z: p.z, y: net.y(i, q), fx: p.tx, fz: p.tz }); } }
+    for (const p of D.pl) this.wait.push(['p', p]); for (const b of D.b) this.wait.push(['b', b]);
+    this.wait = this.wait.filter(([t, d]) => { // výšku dá susedná koľaj, tá môže byť v ďalšom štvorci
+      const q = net.pts(d.p), y0 = net.yNear(q[0][0], q[0][1], t === 'p' ? 20 : 90); if (y0 === null) return true;
+      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; if (i % 6 === 2) this.lamps.push([(a[0] + a[2]) / 2, (a[1] + a[3]) / 2, a[4]]); put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
+      else { const c = q.reduce((a, r) => [a[0] + r[0] / q.length, a[1] + r[1] / q.length], [0, 0]), b = { st: d.s, l: d.l, pts: q, c, r: Math.max(...q.map((r) => Math.hypot(r[0] - c[0], r[1] - c[1]))), y: net.yNear(c[0], c[1], 90) ?? y0 }; b.nad = this.podBudovou(q); this.buildings.push(b); put(c[0], c[1], 'blds', b); }
+      return false;
+    });
+    return res;
+  }
+
+  /** idú popod budovu koľaje? (napríklad hala nad traťou v Poprade); cez = len také, čo budovou prechádzajú, nie depá s koľajou dnu */
+  podBudovou(P, cez) {
+    const xs = P.map((p) => p[0]), zs = P.map((p) => p[1]), net = this.net, c = net.cell, X0 = Math.min(...xs), X1 = Math.max(...xs), Z0 = Math.min(...zs), Z1 = Math.max(...zs);
+    for (let i = Math.floor(X0 / c); i <= Math.floor(X1 / c); i++) for (let j = Math.floor(Z0 / c); j <= Math.floor(Z1 / c); j++) for (const [e, , x0, z0, x1, z1] of net.grid.get(i + ',' + j) || []) { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 3) || 1; for (let k = 0; k <= n; k++) if (vnutri(P, x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n)) { const E = net.edges[e]; if (E.tu.length) { let m = 1e9, sk = 0; for (let q = 0; q < E.n; q++) { const d = Math.hypot(E.x[q] - x0, E.z[q] - z0); if (d < m) { m = d; sk = E.s[q]; } } if (E.tu.some((t) => sk >= t[0] - 5 && sk <= t[1] + 5)) continue; } if (!cez || E.main || (!vnutri(P, E.x[0], E.z[0]) && !vnutri(P, E.x[E.n - 1], E.z[E.n - 1]))) return true; } }
+    return false;
+  }
+
+  /** funkcia, ktorá povie, či je bod na nástupišti alebo v budove; null = v okolí nič nie je */
+  blocked(x, z, r) {
+    const pl = this.platforms.filter((p) => p.rows.some((q) => Math.hypot(q[0] - x, q[1] - z) < r + 12)), bl = this.buildings.filter((b) => Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + r + 10);
+    if (!pl.length && !bl.length) return null;
+    return (u, w, m = 0.4) => {
+      for (const b of bl) if (Math.hypot(b.c[0] - u, b.c[1] - w) < b.r + m) return true;
+      for (const p of pl) for (let i = 1; i < p.rows.length; i++) {
+        const a = p.rows[i - 1], c = p.rows[i], ax = (a[0] + a[2]) / 2, az = (a[1] + a[3]) / 2, bx = (c[0] + c[2]) / 2, bz = (c[1] + c[3]) / 2, dx = bx - ax, dz = bz - az, ll = dx * dx + dz * dz;
+        const k = Math.max(0, Math.min(1, ((u - ax) * dx + (w - az) * dz) / ll));
+        if (Math.hypot(ax + dx * k - u, az + dz * k - w) < Math.hypot(a[0] - a[2], a[1] - a[3]) / 2 + m) return true;
+      }
+      return false;
+    };
+  }
+
+  sweep(runs, prof, ox, oz, uvs) { // profil [[odstup, výška, odstup, výška], …]
+    const p = [], n = [], uv = [], ix = [];
+    for (const r of runs) for (const [o0, y0, o1, y1] of prof) {
+      const l = Math.hypot(o1 - o0, y1 - y0), no = -(y1 - y0) / l, ny = (o1 - o0) / l, b = p.length / 3;
+      r.pts.forEach((q, i) => {
+        const rx = -q[4], rz = q[3]; // vpravo od smeru hrany
+        for (const [o, y] of [[o0, y0], [o1, y1]]) { p.push(q[0] - ox + rx * o, y + q[5], q[1] - oz + rz * o); n.push(rx * no, ny, rz * no); if (uvs) uv.push((q[0] - ox + rx * o) / 2.5, (q[1] - oz + rz * o) / 2.5); }
+        if (i) { const k = b + i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+      });
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); if (uvs) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g;
+  }
+
+  build(key) {
+    const sada = {}, SD = (v) => { const k = this.vrstvy ? v : 'vse'; return sada[k] || (sada[k] = { b: new Builder(), glow: new Builder(), glowN: new Builder(), T: new Cisla(), LA: [], v }); };
+    const d = this.pieces.get(key), [cx, cz] = key.split(',').map(Number), ox = cx * C, oz = cz * C, G = new THREE.Group(); G.position.set(ox, 0, oz);
+    const add = (g, m, cast, recv = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = recv; G.add(o); return o; };
+    /* v editore má každá vrstva vlastné siete, v hre je všetko spolu */ const vo = (v, fn) => { const q = SD(v), n = G.children.length; this.T = q.T; this.LA = q.LA; fn(q.b, q.glow, q.glowN); if (this.vrstvy) for (let j = n; j < G.children.length; j++) G.children[j].traverse((o) => o.layers.set(VR[v])); };
+    this.ED = this.vrstvy ? (G.userData.ed = []) : null;
+    if (d.runs.length) vo('kolaje', () => {
+      add(this.sweep(d.runs, [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]], ox, oz, true), this.m.ballast, false);
+      const R = 0.7535, top = [], side = [];
+      for (const s of [-R, R]) { top.push([s - 0.036, 0, s + 0.036, 0]); side.push([s - 0.036, -0.045, s - 0.036, 0], [s - 0.012, -0.15, s - 0.012, -0.045], [s - 0.072, -0.17, s - 0.012, -0.145], [s + 0.036, 0, s + 0.036, -0.045], [s + 0.012, -0.045, s + 0.012, -0.15], [s + 0.012, -0.145, s + 0.072, -0.17]); }
+      add(this.sweep(d.runs, top, ox, oz), this.m.top, false); add(this.sweep(d.runs, side, ox, oz), this.m.side, false);
+      // podvaly
+      const S = [], q = new THREE.Quaternion(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+      for (const r of d.runs) {
+        const e = this.net.edges[r.e];
+        for (let i = 1; i < r.pts.length; i++) {
+          const a = r.pts[i - 1], b = r.pts[i], L = b[2] - a[2], h = Math.atan2(b[0] - a[0], b[1] - a[1]);
+          for (let s = Math.ceil(a[2] / 0.61) * 0.61; s < b[2]; s += 0.61) { const k = (s - a[2]) / L; S.push([a[0] + (b[0] - a[0]) * k - ox, a[5] + (b[5] - a[5]) * k - 0.002 * (r.e % 6), a[1] + (b[1] - a[1]) * k - oz, h, e.main, Math.atan2(a[5] - b[5], L)]); }
+        }
+      }
+      const sl = new THREE.InstancedMesh(this.sleeperG, this.m.sleeper, S.length), cA = new THREE.Color(0x8d8a83);
+      const eu = new THREE.Euler(0, 0, 0, 'YXZ'); S.forEach((s, i) => { q.setFromEuler(eu.set(s[5], s[3], 0)); m.compose(v.set(s[0], s[1], s[2]), q, one); sl.setMatrixAt(i, m); sl.setColorAt(i, cA); });
+      sl.receiveShadow = true; sl.computeBoundingSphere(); G.add(sl); G.userData.sleepers = sl;
+    }); if (d.runs.length) vo('trakcia', () => this.catenary(d.runs, G, ox, oz));
+    const SL = this.SL || []; this.SL = null;
+    vo('kolaje', (b) => { for (const p of d.decks) this.deck(b, p, ox, oz); for (const p of d.tubes) this.tube(G, p, ox, oz); for (const x of d.cross) this.crossing(b, x, ox, oz); });
+    vo('stanice', (b, glow, glowN) => { for (const p of d.plats) this.platform(b, glowN, G, p, ox, oz); });
+    const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
+    for (const x of d.blds) if (!this.obj('stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st })) up('stanice', x.y, (b, glow, glowN) => this.building(b, glowN, G, x, ox, oz));
+    for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * 2.36, s.z + s.fx * 2.36, s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); }
+    for (const s of d.stops) up('kolaje', s.y, (b) => this.buffer(b, s, ox, oz));
+    vo('trakcia', (b, glow, glowN) => { for (const [x, y, z, rx, rz, v, L] of SL) { b.rod([x, y + v - 0.35, z], [x + rx * L, y + v, z + rz * L], 0.035, 0x6b7276, 5).box(x + rx * L, y + v, z + rz * L, 0.7, 0.1, 0.28, 0x3a4044, Math.atan2(-rz, rx)); glowN.box(x + rx * L, y + v - 0.07, z + rz * L, 0.55, 0.04, 0.2, 0xffe2ae, Math.atan2(-rz, rx)); } });
+    vo('navestidla', (b) => { for (const z of d.zn) znacka(b, this.T, z, this, ox, oz); });
+    G.userData.lamps = [];
+    for (const q of Object.values(sada)) vo(q.v, () => {
+      if (q.LA.length) G.add(lampy(q.LA.map((q) => [q[0], q[1], q[2], q[4] || [0, 0, 0, 0].fill(q[3] - 0.14)])));
+      if (!q.T.empty) add(q.T.build(), cisloMat(), false); if (!q.b.empty) add(q.b.build(), this.m.stat, true); if (!q.glow.empty) add(q.glow.build(), this.m.glow, false, false);
+      if (!q.glowN.empty) { const o = add(q.glowN.build(), this.m.glow, false, false); o.visible = this.night > 0.4; G.userData.lamps.push(o); }
+    });
+    this.ED = null;
+    return G;
+  }
+
+  /** lampa na stožiari: v stanici častá, na trati a priecestiach náhodná, vždy na tom istom mieste */
+  lampaStoziar(X, Z, y, rx, rz, ox, oz) {
+    const h = hash2(Math.round(X), Math.round(Z)) % 100; let d = 1e9, hal = 1; for (const s of this.net.stations) { const q = Math.hypot(s.x - X, s.z - Z); if (q < d) { d = q; hal = s.halt; } }
+    const pri = this.crossings.some((c) => Math.hypot(c.x - X, c.z - Z) < 45); if (h >= (d < (hal ? 130 : 700) ? 62 : pri ? 80 : 7)) return; const v = 7.4, L = 1.5, x = X - ox, z = Z - oz; (this.SL || (this.SL = [])).push([x, y, z, rx, rz, v, L]); this.LA.push([x + rx * L, y + v - 0.12, z + rz * L, y - 0.17]);
+  }
+
+  catenary(runs, G, ox, oz) {
+    const M = [], w = [], net = this.net, SP = 54;
+    for (const r of runs) {
+      const e = net.edges[r.e]; if (!e.el) continue;
+      const Cd = e.c[e.n - 1], n = Math.max(1, Math.round(Cd / SP)), hc = Cd / n, h = e.len / n, S = (k) => net.zc(r.e, k * hc), s0 = r.pts[0][2], s1 = r.pts[r.pts.length - 1][2];
+      const sup = (k) => { const p = net.at(r.e, S(k)), zz = k === 0 || k === n ? 0 : (k % 2 ? 0.2 : -0.2); return { x: p.x, z: p.z, rx: -p.tz, rz: p.tx, zz, y: net.y(r.e, S(k)) }; };
+      for (let k = 0; k < n; k++) {
+        const mid = S(k + 0.5); if (mid < s0 || mid >= s1) continue; // pole patrí štvorcu, kde má stred
+        const A = sup(k), B = sup(k + 1), pt = (t, y) => { const s = S(k + t), p = net.at(r.e, s), z = A.zz + (B.zz - A.zz) * t; return [p.x - p.tz * z - ox, y + net.y(r.e, s), p.z + p.tx * z - oz]; };
+        const Q = 8; let pc = pt(0, 5.52), pm = pt(0, 6.95);
+        for (let i = 1; i <= Q; i++) {
+          const t = i / Q, c = pt(t, 5.52), y = 6.95 - 1.0 * 4 * t * (1 - t), m = pt(t, h < 25 ? 6.95 : y);
+          w.push(...pc, ...c, ...pm, ...m); if (i < Q && h >= 25) w.push(...c, ...m); pc = c; pm = m;
+        }
+        if (k > 0 || h > 40) for (const sd of (r.e % 2 ? [1, -1] : [-1, 1])) { // stožiar na voľnú stranu
+          const X = A.x + A.rx * 3.15 * sd, Z = A.z + A.rz * 3.15 * sd;
+          if (e.tu.some((q) => S(k) > q[0] - 1 && S(k) < q[1] + 1) || net.near(X, Z, 6) < 2.45) continue;
+          const bl = this.blocked(X, Z, 4); if (bl && bl(X, Z, -0.3)) continue;
+          if (this.obj('stoziar', X, Z, A.y - 0.6, 0.7, 8.2)) break;
+          M.push([X - ox, Z - oz, Math.atan2(-A.rz * sd, A.rx * sd), A.y]); this.lampaStoziar(X, Z, A.y, -A.rx * sd, -A.rz * sd, ox, oz); break;
+        }
+      }
+    }
+    if (w.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(w, 3)); const l = new THREE.LineSegments(g, this.m.wire); G.add(l); G.userData.wire = l; }
+    if (M.length) {
+      const im = new THREE.InstancedMesh(this.mastG, this.m.mast, M.length), m = new THREE.Matrix4(), q = new THREE.Quaternion();
+      M.forEach((s, i) => { q.setFromAxisAngle(UP, s[2]); m.compose(new THREE.Vector3(s[0], s[3], s[1]), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); });
+      im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); G.add(im);
+    }
+  }
+
+  tube(G, d, ox, oz) { // tunel: klenba, steny a portál; pri dvojkoľajke spoločný priestor
+    const net = this.net, L = d.b - d.a, n = Math.max(1, Math.ceil(L / 12)), Q = [], m = net.at(d.e, (d.a + d.b) / 2), side = (s) => net.near(m.x - m.tz * s * 4.4, m.z + m.tx * s * 4.4, 3, d.e) < 2.4, A = [[0, 6.7], [1.4, 6.5], [2.5, 5.8], [3.1, 4.4], [3.3, 2.2], [3.3, -0.62]], O = [[0, 6.7], [2.5, 6.7]], b = new Builder(), pf = [...(side(-1) ? O : A)].reverse().map(([x, y]) => [-x, y]).concat((side(1) ? O : A).slice(1));
+    for (let i = 0; i <= n; i++) { const s = d.a + L * i / n, p = net.at(d.e, s); Q.push({ x: p.x - ox, z: p.z - oz, y: net.y(d.e, s), rx: -p.tz, rz: p.tx, tx: p.tx, tz: p.tz }); }
+    const at = (q, o, y, f = 0) => [q.x + q.rx * o + q.tx * f, q.y + y, q.z + q.rz * o + q.tz * f];
+    for (let i = 1; i <= n; i++) { const p = Q[i - 1], q = Q[i]; for (let k = 1; k < pf.length; k++) b.quad(at(p, ...pf[k - 1]), at(p, ...pf[k]), at(q, ...pf[k]), at(q, ...pf[k - 1]), i % 2 ? 0x2b2927 : 0x302e2b); b.quad(at(p, -3.3, -0.62), at(q, -3.3, -0.62), at(q, 3.3, -0.62), at(p, 3.3, -0.62), 0x26231f); }
+    for (const [q, on, f] of [[Q[0], d.p0, -0.4], [Q[n], d.p1, 0.4]]) if (on) for (let k = 1; k < pf.length; k++) { const g = (v) => { const e = v[1] > 5 ? 1.9 : 1.2; return [v[0] * (1 + 1.3 / Math.max(3.3, Math.abs(v[0]) + 0.01) * (Math.abs(v[0]) > 1 ? 1 : 0.4)), v[1] > 0 ? v[1] + (v[1] > 4 ? e : 0) : v[1] - 1]; }, a = pf[k - 1], c = pf[k], a2 = g(a), c2 = g(c); b.quad(at(q, ...a, f), at(q, ...c, f), at(q, ...c2, f), at(q, ...a2, f), 0x9a9384); b.quad(at(q, ...a2, f), at(q, ...c2, f), at(q, ...c2, -f * 3), at(q, ...a2, -f * 3), 0x8a8478); b.quad(at(q, ...a, f), at(q, ...c, f), at(q, ...c, 0), at(q, ...a, 0), 0x6a655a); }
+    const o = new THREE.Mesh(b.build(), this.m.tube || (this.m.tube = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))); o.castShadow = true; G.add(o);
+  }
+
+  deck(b, d, ox, oz) { // železničný most: nosník, zábradlie, piliere
+    const L = d.b - d.a, n = Math.max(1, Math.ceil(L / 8)), net = this.net, W = 2.5, Q = []; for (let i = 0; i <= n; i++) { const s = d.a + L * i / n, p = net.at(d.e, s); Q.push({ x: p.x - ox, z: p.z - oz, y: net.y(d.e, s), rx: -p.tz, rz: p.tx }); }
+    const at = (q, o, y) => [q.x + q.rx * o, q.y + y, q.z + q.rz * o], c = 0x8f8b82, g = 0x5a6a5c, h = L > 14 ? -1.75 : -1.25;
+    for (let i = 1; i <= n; i++) { const p = Q[i - 1], q = Q[i];
+      b.quad(at(p, -W, -0.5), at(p, W, -0.5), at(q, W, -0.5), at(q, -W, -0.5), c); b.quad(at(p, W, h), at(p, -W, h), at(q, -W, h), at(q, W, h), c); b.quad(at(p, -W, h), at(p, -W, -0.1), at(q, -W, -0.1), at(q, -W, h), c); b.quad(at(p, W, -0.1), at(p, W, h), at(q, W, h), at(q, W, -0.1), c);
+      for (const s of [-W, W]) { const near = net.near(p.x + ox + p.rx * s * 1.7, p.z + oz + p.rz * s * 1.7, 4, d.e); if (near < 2.6) continue; b.rod(at(p, s, -0.1), at(p, s, 1.0), 0.03, g, 5); for (const y of [0.5, 1.0]) b.rod(at(p, s, y), at(q, s, y), 0.024, g, 5); } }
+    for (const [q, on] of [[Q[0], d.p0], [Q[n], d.p1]]) if (on) b.box(q.x, q.y - 3.4, q.z, 5.4, 5.6, 1.2, 0x9a958a, Math.atan2(-q.rz, q.rx));
+    if (L > 34) { const m = Math.round(L / 24); for (let i = 1; i < m; i++) { const q = Q[Math.round(n * i / m)]; b.box(q.x, q.y - 11, q.z, 3.6, 19, 1.5, 0x9a958a, Math.atan2(-q.rz, q.rx)); } }
+  }
+
+  crossing(b, x, ox, oz) { // priecestie: prejazdové panely a kríž; závory a autá robí premávka
+    const p = this.net.at(x.e, x.s), Y = x.y, X = p.x - ox, Z = p.z - oz, u = x.u, v = [-u[1], u[0]], w = x.w / 2 + 0.4, col = x.track ? 0x7a6d56 : 0x5a5a5b;
+    const at = (s, l, y) => [X + u[0] * s + v[0] * l, Y + y, Z + u[1] * s + v[1] * l], sk = Math.max(0.45, Math.abs(p.tx * v[0] + p.tz * v[1])), a = 1.9 / sk, e = 7.5 / sk, pr = [[-e, -0.62], [-a, -0.012], [a, -0.012], [e, -0.62]];
+    for (let i = 1; i < 4; i++) { const [s0, y0] = pr[i - 1], [s1, y1] = pr[i]; b.quad(at(s0, w, y0), at(s1, w, y1), at(s1, -w, y1), at(s0, -w, y0), col); for (const s of [-1, 1]) { const q = [at(s0, w * s, y0), at(s1, w * s, y1), at(s1, w * s, y1 - 0.6), at(s0, w * s, y0 - 0.6)]; if (s > 0) q.reverse(); b.quad(...q, 0x6e695e); } }
+    if (x.track) return; for (const s of [-1, 1]) { const [px, , pz] = at(-s * (5.2 / sk), (w + 0.9) * s, 0), ry = Math.atan2(u[0] * s, u[1] * s); if (this.net.near(px + ox, pz + oz, 4) < 2.6) continue; b.rod([px, Y - 0.7, pz], [px, Y + 2.4, pz], 0.05, 0xd8d8d2);
+      for (const r of [0.6, -0.6]) b.geo(new THREE.BoxGeometry(1.15, 0.14, 0.03), 0xf2f0ea, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, ry, r, 'YXZ')).setPosition(px, Y + 2.35, pz));
+      x.sk = sk; }
+    x.sk = sk;
+  }
+
+  platform(b, glow, G, { p, i }, ox, oz) {
+    const ot = (q) => [q[2], q[3], q[0], q[1], q[4]], a = ot(p.rows[i - 1]), c = ot(p.rows[i]), Y = 0.38 + a[4], Y2 = 0.38 + c[4], L = [a[0] - ox, a[1] - oz], R = [a[2] - ox, a[3] - oz], L2 = [c[0] - ox, c[1] - oz], R2 = [c[2] - ox, c[3] - oz];
+    const mix = (u, v, k) => [u[0] + (v[0] - u[0]) * k, u[1] + (v[1] - u[1]) * k], at = (q, y) => [q[0], y, q[1]], W = Math.hypot(R[0] - L[0], R[1] - L[1]);
+    const st = [[0, 0.16, 0xb8b4aa], [0.16, 0.30, 0xe9e7df], [0.30, W - 0.30, 0x77746e], [W - 0.30, W - 0.16, 0xe9e7df], [W - 0.16, W, 0xb8b4aa]];
+    for (const [u, v, col] of st) if (v > u) b.quad(at(mix(L, R, u / W), Y), at(mix(L2, R2, u / W), Y2), at(mix(L2, R2, v / W), Y2), at(mix(L, R, v / W), Y), col);
+    const B = GROUND_Y - 0.1 + Math.min(a[4], c[4]), sc = 0x9c978d;
+    b.quad(at(L, B), at(L2, B), at(L2, Y2), at(L, Y), sc); b.quad(at(R, Y), at(R2, Y2), at(R2, B), at(R, B), sc);
+    if (i === 1) b.quad(at(L, Y), at(R, Y), at(R, B), at(L, B), sc);
+    if (i === p.rows.length - 1) b.quad(at(R2, Y2), at(L2, Y2), at(L2, B), at(R2, B), sc);
+    const mx = (L[0] + R[0]) / 2, mz = (L[1] + R[1]) / 2, ax = (R[0] - L[0]) / W, az = (R[1] - L[1]) / W, ry = Math.atan2(-az, ax), n = p.rows.length; vybava(b, this.T, p, i, { mx, mz, Y, W, a: [ax, az], L: Math.hypot(L2[0] - L[0], L2[1] - L[1]), vol: this.net.near(a[0], a[1], 4) < 2.2 ? (this.net.near(a[2], a[3], 4) < 2.2 ? 0 : 1) : -1 });
+    if (i % 3 === 2) { // lampa: svetlo na dlažbe a na koľaji vedľa
+      const cs = [mx, mz], P = (o, s, h) => [cs[0] + ax * o - az * s, h, cs[1] + az * o + ax * s], w2 = W / 2 - 0.05; this.LA.push([mx, 5.1 + a[4], mz, 0, [P(-w2, -10, Y + 0.03), P(w2, -10, Y + 0.03), P(w2, 10, Y + 0.03), P(-w2, 10, Y + 0.03)]], [mx, 5.1 + a[4], mz, a[4] - 0.17]);
+      b.rod([mx, Y, mz], [mx, 5.2 + a[4], mz], 0.055, 0x4c5358).box(mx, 5.22 + a[4], mz, Math.min(1.9, W), 0.07, 0.12, 0x4c5358, ry);
+      for (const s of [-1, 1]) glow.box(mx + ax * s * 0.7, 5.17 + a[4], mz + az * s * 0.7, 0.42, 0.04, 0.2, 0xfff0c8, ry);
+    }
+    if (i % 6 === 4 && W > 1.6) { // lavička
+      b.box(mx, Y + 0.45, mz, 0.42, 0.05, 1.7, 0x8a5a2c, ry); for (const s of [-0.65, 0.65]) b.box(mx - az * s, Y + 0.22, mz + ax * s, 0.36, 0.44, 0.06, 0x3a3f43, ry);
+    }
+    if (i === Math.max(1, Math.floor(n * 0.2)) || i === Math.floor(n * 0.75)) { // tabuľa s názvom, čitateľná z vlaku
+      const nm = this.net.stations[p.st].name, m = (this.signM || (this.signM = {}))[nm] || (this.signM[nm] = textMat(nm)), w = 3.1, tx = -az, tz = ax;
+      for (const s of [-1.3, 1.3]) b.rod([mx + tx * s, Y, mz + tz * s], [mx + tx * s, 2.95 + a[4], mz + tz * s], 0.04, 0x4c5358);
+      for (const s of [0, Math.PI]) { const o = new THREE.Mesh(this.signG || (this.signG = new THREE.PlaneGeometry(3.1, 0.58)), m); o.position.set(mx + (s ? -ax : ax) * 0.045, 2.6 + a[4], mz + (s ? -az : az) * 0.045); o.rotation.y = Math.atan2(ax, az) + s; G.add(o); }
+      b.box(mx, 2.6 + a[4], mz, 0.07, 0.62, w + 0.06, 0x0d2f6c, ry);
+    }
+  }
+
+  /** hala nad koľajami: stojí na stĺpoch medzi koľajami, vlaky chodia popod ňu */
+  nadTratou(b, glow, G, x, ox, oz) {
+    let pts = x.pts.map((p) => [p[0] - ox, p[1] - oz]); if (pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.1) pts.pop(); let ar = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar < 0) pts = pts.reverse();
+    const lv = Math.max(1, x.l - 1), D = 7.35, H = D + 1 + lv * 3.6, wall = 0xcfc8b8, tmave = 0x55595a, beton = 0x8f8f8a, V = pts.map((p) => new THREE.Vector2(p[0], p[1])); let naj = 0, st = null;
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(V, [])) { const A = (n, y) => [pts[n][0], y, pts[n][1]], t = (pts[j][0] - pts[i][0]) * (pts[k][1] - pts[i][1]) - (pts[k][0] - pts[i][0]) * (pts[j][1] - pts[i][1]), o = t > 0 ? [i, j, k] : [i, k, j]; b.tri(A(o[0], D), A(o[1], D), A(o[2], D), beton); b.tri(A(o[0], H), A(o[2], H), A(o[1], H), 0x7d8082); }
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.2) return; const dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L, nx = dz, nz = -dx, ry = Math.atan2(-dz, dx), P = (s, y, o) => [p[0] + dx * s + nx * o, y, p[1] + dz * s + nz * o];
+      b.quad(P(L, D, 0), P(0, D, 0), P(0, H + 0.6, 0), P(L, H + 0.6, 0), wall); b.box(...P(L / 2, D + 0.35, 0.1), L + 0.2, 0.9, 0.24, tmave, ry).box(...P(L / 2, H + 0.5, 0), L + 0.3, 0.3, 0.4, 0xe4e0d4, ry);
+      for (let l = 0; l < lv; l++) { const y = D + 2.7 + l * 3.6, n = Math.max(1, Math.floor(L / 2.4)); if (L < 1.6) break; b.box(...P(L / 2, y, 0.02), L - 0.5, 2.2, 0.1, 0xe9e6dc, ry); for (let k = 0; k < n; k++) { const s = (k + 0.5) * L / n; b.box(...P(s, y, 0.06), L / n - 0.24, 2.0, 0.06, 0x26343e, ry); if (hash2(k * 5 + l, i * 11) % 5 < 3) glow.box(...P(s, y, 0.08), L / n - 0.28, 1.95, 0.04, 0xffe0a4, ry); } }
+      if (L > naj) { naj = L; st = [P, L, ry, dx, dz]; }
+    });
+    // stĺpy a svetlá pod halou
+    const [, , , ux, uz] = st, c = [0, 0]; for (const p of pts) { c[0] += p[0] / pts.length; c[1] += p[1] / pts.length; } const kol = (u, v) => this.net.near(u + ox, v + oz, 8);
+    for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) { let naj2 = null; for (const o of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]) { const u = c[0] + ux * i * 9 - uz * (j * 7 + o), v = c[1] + uz * i * 9 + ux * (j * 7 + o); if (!vnutri(pts, u, v)) continue; const k = kol(u, v); if (k > 2.35 && (!naj2 || k > naj2[2])) naj2 = [u, v, k]; } if (naj2) { b.box(naj2[0], D / 2 - 0.4, naj2[1], 0.55, D + 0.8, 0.55, 0xa3a39c, Math.atan2(-uz, ux)); glow.box(naj2[0] + ux * 4.5, D - 0.06, naj2[1] + uz * 4.5, 1.3, 0.08, 0.22, 0xfff0cf, Math.atan2(-uz, ux)); } }
+    const nm = this.net.stations[x.st].name, m = textMat(nm, { bg: '#0d2f6c', fg: '#ffffff', w: 1024, h: 100, frame: false }); for (const [i, p] of pts.entries()) { const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 14) continue; const nx = (q[1] - p[1]) / L, nz = -(q[0] - p[0]) / L, w = Math.min(12, L * 0.6), sg = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.1), m); sg.position.set((p[0] + q[0]) / 2 + nx * 0.26, D + 0.4, (p[1] + q[1]) / 2 + nz * 0.26); sg.scale.y = 0.75; sg.rotation.y = Math.atan2(nx, nz); G.add(sg); }
+  }
+
+  building(b, glow, G, x, ox, oz) {
+    if (x.nad) return this.nadTratou(b, glow, G, x, ox, oz);
+    let pts = x.pts.map((p) => [p[0] - ox, p[1] - oz]); let ar = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar < 0) pts = pts.reverse();
+    const lv = Math.max(1, x.l), H = lv * 3.5 + 0.5, B = GROUND_Y - 0.1, wall = 0xd8bf86, base = 0x8d867a;
+    // najdlhšia stena = os strechy
+    let best = 0, ux = 1, uz = 0;
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L, nx = dz, nz = -dx, ry = Math.atan2(-dz, dx);
+      if (L > best) { best = L; ux = dx; uz = dz; }
+      const P = (s, y, o) => [p[0] + dx * s + nx * o, y, p[1] + dz * s + nz * o];
+      b.quad(P(L, 0.5, 0), P(0, 0.5, 0), P(0, H, 0), P(L, H, 0), wall); b.quad(P(L, B, 0.08), P(0, B, 0.08), P(0, 0.5, 0.08), P(L, 0.5, 0.08), base); b.quad(P(L, 0.5, 0.08), P(0, 0.5, 0.08), P(0, 0.5, 0), P(L, 0.5, 0), base);
+      b.box(...P(L / 2, H - 0.12, 0.08), L + 0.16, 0.24, 0.16, 0xefe6cf, ry);
+      const n = Math.floor(L / 2.9);
+      for (let l = 0; l < lv; l++) for (let k = 0; k < n; k++) {
+        const s = (k + 0.5) * L / n, y = 2.0 + l * 3.5, door = l === 0 && n > 2 && k === n >> 1, h = door ? 2.5 : 1.65, yy = door ? 1.15 : y;
+        b.box(...P(s, yy, 0.03), 1.32, h + 0.22, 0.1, door ? 0x5a3a22 : 0xf1ece0, ry); const lit = !door && hash2(k * 7 + l, i * 13) % 3 === 0;
+        b.box(...P(s, yy + (door ? 0.35 : 0), 0.07), door ? 0.8 : 1.08, door ? h * 0.55 : h, 0.06, 0x1f2a33, ry); if (!door) b.box(...P(s, yy, 0.1), 0.06, h, 0.05, 0xf1ece0, ry);
+        if (lit) glow.box(...P(s, yy, 0.085), 1.06, h - 0.03, 0.04, 0xffd58a, ry);
+      }
+    });
+    let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9; for (const p of pts) { const a = p[0] * ux + p[1] * uz, c = -p[0] * uz + p[1] * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); c0 = Math.min(c0, c); c1 = Math.max(c1, c); }
+    const o = 0.6; a0 -= o; a1 += o; c0 -= o; c1 += o; const hw = (c1 - c0) / 2, rh = hw * 0.62, hp = Math.min((a1 - a0) / 2 - 0.1, hw), Q = (a, c, y) => [a * ux - c * uz, y, a * uz + c * ux], cm = (c0 + c1) / 2, Y = H - 0.02, roof = 0x7c3b28;
+    const r1 = Q(a0 + hp, cm, Y + rh), r2 = Q(a1 - hp, cm, Y + rh), A = Q(a0, c0, Y), D = Q(a1, c0, Y), E = Q(a1, c1, Y), F = Q(a0, c1, Y);
+    if (hw > 11) { // veľké staničné budovy majú plochú strechu podľa obrysu, s atikou
+      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(p[0], p[1])), [])) { const t = (pts[j][0] - pts[i][0]) * (pts[k][1] - pts[i][1]) - (pts[k][0] - pts[i][0]) * (pts[j][1] - pts[i][1]), A = (n) => [pts[n][0], H, pts[n][1]]; b.tri(A(i), t > 0 ? A(k) : A(j), t > 0 ? A(j) : A(k), 0x7d8082); }
+      pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L > 0.2) b.box((p[0] + q[0]) / 2, H + 0.3, (p[1] + q[1]) / 2, L + 0.3, 0.7, 0.35, 0xe4dcc6, Math.atan2(p[1] - q[1], q[0] - p[0])); });
+    } else { b.quad(D, A, r1, r2, roof); b.quad(F, E, r2, r1, roof); b.tri(A, F, r1, roof); b.tri(E, D, r2, roof); b.quad(A, D, E, F, 0xb9ab8c); }
+    if (hw <= 11) b.box(...Q((a0 + a1) / 2 + 1.5, cm + 0.8, Y + rh), 0.7, 1.7, 0.7, 0x8a4a38, Math.atan2(-uz, ux));
+    // názov na oboch dlhých stranách
+    const nm = this.net.stations[x.st].name, m = textMat(nm, { bg: '#f4efe2', fg: '#1b1b1b' });
+    for (const [c, s] of [[c0 + o, 0], [c1 - o, Math.PI]]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(6, best * 0.6), Math.min(6, best * 0.6) * 0.1875), m), p = Q((a0 + a1) / 2, c + (s ? 0.2 : -0.2), lv > 1 ? 3.75 : H - 0.65); sg.position.set(...p); sg.rotation.y = Math.atan2(-uz, ux) + (s ? 0 : Math.PI); G.add(sg); }
+  }
+
+  signal(b, glow, s, ox, oz) {
+    const rx = -s.fz, rz = s.fx, ry = Math.atan2(-s.fx, -s.fz), X = s.x - ox + rx * 2.36, Z = s.z - oz + rz * 2.36, W = 0x2a2d30, face = (y, o, side = 0) => [X - s.fx * o + rx * side, y, Z - s.fz * o + rz * side];
+    if (s.dwarf || s.kind === 's') {
+      const h = s.dwarf ? 0.1 : 3.2; b.box(X, h / 2 - 0.4, Z, 0.14, h + 0.6, 0.14, 0x9aa0a4, ry).box(X, h + 0.25, Z, 0.3, 0.55, 0.2, 0x15171a, ry);
+      glow.box(...face(h + 0.12, 0.11), 0.13, 0.13, 0.02, 0x2f6cff, ry); return;
+    }
+    b.rod([X, GROUND_Y, Z], [X, 4.3, Z], 0.075, 0xe8e8e4, 8).box(X, GROUND_Y + 0.15, Z, 0.5, 0.5, 0.5, 0x9a9790);
+    for (let k = 0; k < 3; k++) b.rod([X, 0.6 + k * 1.2, Z], [X, 1.2 + k * 1.2, Z], 0.079, s.kind === 'm' ? 0xc4261d : 0x2f3437, 8);
+    const n = s.kind === 'd' ? 2 : 4, H = 0.28 * n + 0.2; b.box(X, 4.3 + H / 2, Z, 0.42, H, 0.22, 0x15171a, ry);
+    for (let i = 0; i < n; i++) { const y = 4.3 + H - 0.24 - i * 0.28; b.box(...face(y + 0.09, 0.19), 0.2, 0.02, 0.16, 0x15171a, ry); if (i === (n === 2 ? 1 : 1)) glow.box(...face(y, 0.12), 0.15, 0.15, 0.02, 0x3dff7a, ry); else b.box(...face(y, 0.115), 0.15, 0.15, 0.02, 0x30343a, ry); }
+  }
+
+  buffer(b, s, ox, oz) {
+    const X = s.x - ox, Z = s.z - oz, ry = Math.atan2(-s.fx, -s.fz), rx = -s.fz, rz = s.fx;
+    for (const k of [-0.75, 0.75]) b.box(X + rx * k, 0.45, Z + rz * k, 0.16, 1.2, 0.2, 0x3b3f43, ry).rod([X + rx * k, 0.95, Z + rz * k], [X + rx * k + s.fx * 1.4, -0.1, Z + rz * k + s.fz * 1.4], 0.06, 0x3b3f43);
+    b.box(X, 1.05, Z, 2.4, 0.34, 0.22, 0xc4261d, ry); for (const k of [-0.6, 0.6]) b.box(X + rx * k - s.fx * 0.01, 1.05, Z + rz * k - s.fz * 0.01, 0.4, 0.345, 0.225, 0xf2f2ee, ry);
+  }
+
+  setNight(n) { this.night = n; for (const g of this.loaded.values()) for (const o of g.userData.lamps || []) o.visible = n > 0.4; }
+
+  update(cam, max = 1) {
+    const R = Math.ceil(this.range / C), cx = Math.floor(cam.x / C), cz = Math.floor(cam.z / C), todo = [];
+    for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
+      const k = (cx + a) + ',' + (cz + b), d = Math.hypot((cx + a + 0.5) * C - cam.x, (cz + b + 0.5) * C - cam.z);
+      if (d < this.range && this.pieces.has(k) && !this.loaded.has(k)) todo.push([d, k]);
+    }
+    const pre = new Set(); for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const k = Math.floor(w[0] / C) + ',' + Math.floor(w[1] / C); if (pre.has(k)) continue; pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([w[2], k]); }
+    todo.sort((a, b) => a[0] - b[0]);
+    for (const [, k] of todo.slice(0, max)) { const g = this.build(k); this.loaded.set(k, g); this.scene.add(g); }
+    for (const [k, g] of this.loaded) {
+      const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
+      if (g.userData.sleepers) g.userData.sleepers.visible = d < 900;
+      if (g.userData.wire) g.userData.wire.visible = d < 1500;
+      if (d > this.range + 250 && !pre.has(k)) { this.dispose(g); this.loaded.delete(k); }
+    }
+    return todo.length;
+  }
+}

@@ -1,0 +1,224 @@
+<?php
+/**
+ * My Trains online: polohy hráčov, mapa SR, riadenie premávky (len prihlásení).
+ * Hra volá jedinú adresu my-trains/v1/sync raz za 3 s. Hráč je „online“, kým sa ozval v posledných 20 s.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_ZIVY = 20; // sekúnd od posledného ozvania
+
+function mytn_online_install() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$c = $wpdb->get_charset_collate();
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_hraci (
+  user_id bigint(20) unsigned NOT NULL,
+  rezim varchar(10) NOT NULL DEFAULT 'volne',
+  data longtext NOT NULL,
+  cas bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (user_id),
+  KEY cas (cas)
+) $c;" );
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_spravy (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  od bigint(20) unsigned NOT NULL DEFAULT 0,
+  komu bigint(20) unsigned NOT NULL DEFAULT 0,
+  typ varchar(12) NOT NULL,
+  text varchar(300) NOT NULL DEFAULT '',
+  ciel int(11) NOT NULL DEFAULT -1,
+  cas bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (id),
+  KEY komu (komu,id)
+) $c;" );
+}
+
+/** Meno pre ostatných hráčov, nikdy nie e-mail. */
+function mytn_meno( $uid ) {
+	$u = get_userdata( $uid );
+	$n = $u ? trim( (string) $u->display_name ) : '';
+	if ( false !== strpos( $n, '@' ) ) {
+		$n = strstr( $n, '@', true );
+	}
+	return '' !== $n ? mb_substr( $n, 0, 40 ) : 'Hráč ' . (int) $uid;
+}
+
+/** Údaje pre stránku hry, neprihlásenému null. */
+function mytn_hrac_cfg() {
+	if ( ! is_user_logged_in() ) {
+		return null;
+	}
+	$f = MYTN_DIR . 'assets/mapa-sr.json';
+	return array(
+		'id'       => get_current_user_id(),
+		'meno'     => mytn_meno( get_current_user_id() ),
+		'nonce'    => wp_create_nonce( 'wp_rest' ),
+		'nonceUrl' => wp_make_link_relative( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
+		'sync'     => wp_make_link_relative( rest_url( 'my-trains/v1/sync' ) ),
+		'misia'    => wp_make_link_relative( rest_url( 'my-trains/v1/misia' ) ),
+		'profil'   => mytn_profil( get_current_user_id() ),
+		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),
+	);
+}
+
+/** Zoznam dvojíc [hrana, smer]. */
+function mytn_dvojice( $in, $max ) {
+	$o = array();
+	foreach ( is_array( $in ) ? array_slice( $in, 0, $max ) : array() as $p ) {
+		if ( is_array( $p ) && isset( $p[0], $p[1] ) && is_numeric( $p[0] ) ) {
+			$o[] = array( max( 0, (int) $p[0] ), (int) $p[1] < 0 ? -1 : 1 );
+		}
+	}
+	return $o;
+}
+
+function mytn_poloha_clean( $d ) {
+	if ( ! is_array( $d ) || ! isset( $d['e'], $d['s'], $d['x'], $d['y'] ) ) {
+		return null;
+	}
+	$n = function ( $k, $lo, $hi, $r = 2 ) use ( $d ) {
+		$v = isset( $d[ $k ] ) && is_numeric( $d[ $k ] ) ? (float) $d[ $k ] : 0;
+		return round( max( $lo, min( $hi, $v ) ), $r );
+	};
+	$voz = array();
+	foreach ( is_array( $d['voz'] ?? null ) ? array_slice( $d['voz'], 0, MYTN_MAX_VOZNOV ) : array() as $v ) {
+		if ( is_string( $v ) && preg_match( '/^[A-Z0-9]{1,6}$/', $v ) ) {
+			$voz[] = $v;
+		}
+	}
+	return array(
+		'e'    => (int) $n( 'e', 0, 1e7, 0 ),
+		's'    => $n( 's', 0, 1e6 ),
+		'd'    => $n( 'd', -1, 1, 0 ) < 0 ? -1 : 1,
+		'v'    => $n( 'v', -80, 80 ),
+		'f'    => $n( 'f', -1, 1, 0 ) < 0 ? -1 : 1,
+		'x'    => $n( 'x', 16, 23, 5 ),
+		'y'    => $n( 'y', 47, 50, 5 ),
+		'a'    => $n( 'a', -7, 7 ),
+		'cs'   => $n( 'cs', -1, 1, 0 ) < 0 ? -1 : 1,
+		'P'    => mytn_dvojice( $d['P'] ?? null, 60 ),
+		'c'    => mytn_dvojice( $d['c'] ?? null, 40 ),
+		'voz'  => $voz,
+		'st'   => (int) $n( 'st', -1, 5000, 0 ),
+		'stoji' => (int) $n( 'stoji', -1, 5000, 0 ),
+		'ciel' => (int) $n( 'ciel', -1, 5000, 0 ),
+		'gvd'  => (int) $n( 'gvd', 0, 9999999, 0 ),
+		'gi'   => (int) $n( 'gi', 0, 120, 0 ),
+		'por'  => (int) $n( 'por', 0, 15, 0 ), // porušenia: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka
+		'lim'  => (int) $n( 'lim', 0, 250, 0 ),
+		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
+		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
+		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
+		'misia' => mb_substr( sanitize_text_field( is_string( $d['misia'] ?? null ) ? $d['misia'] : '' ), 0, 40 ),
+		'vlak' => mb_substr( sanitize_text_field( is_string( $d['vlak'] ?? null ) ? $d['vlak'] : '' ), 0, 24 ),
+	);
+}
+
+/** Kto riadi premávku: array( id, meno ) alebo null. */
+function mytn_dispecer() {
+	$d = get_option( 'mytn_dispecer' );
+	return is_array( $d ) && ! empty( $d['id'] ) && ( time() - (int) $d['cas'] ) <= MYTN_ZIVY ? array( 'id' => (int) $d['id'], 'meno' => mytn_meno( (int) $d['id'] ) ) : null;
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'my-trains/v1', '/sync', array(
+		'methods'             => 'POST',
+		'permission_callback' => 'is_user_logged_in',
+		'callback'            => 'mytn_sync',
+	) );
+} );
+
+function mytn_sync( WP_REST_Request $q ) {
+	global $wpdb;
+	$uid = get_current_user_id();
+	$th  = $wpdb->prefix . 'mytn_hraci';
+	$ts  = $wpdb->prefix . 'mytn_spravy';
+	$in  = json_decode( $q->get_body(), true );
+	$in  = is_array( $in ) ? $in : array();
+	$now = (int) round( microtime( true ) * 1000 );
+	$rez = in_array( $in['rezim'] ?? '', array( 'volne', 'online', 'mapa', 'dispecer' ), true ) ? $in['rezim'] : 'mapa';
+	$dis = mytn_dispecer();
+
+	if ( ! empty( $in['koniec'] ) ) {
+		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+		if ( $dis && $dis['id'] === $uid ) {
+			delete_option( 'mytn_dispecer' );
+		}
+		return array( 'ok' => true );
+	}
+	// úloha výpravcu: jeden naraz, kto príde prvý
+	if ( 'dispecer' === $rez && ( ! $dis || $dis['id'] === $uid ) ) {
+		update_option( 'mytn_dispecer', array( 'id' => $uid, 'cas' => time() ), false );
+		$dis = array( 'id' => $uid, 'meno' => mytn_meno( $uid ) );
+	} elseif ( 'dispecer' !== $rez && $dis && $dis['id'] === $uid ) {
+		delete_option( 'mytn_dispecer' );
+		$dis = null;
+	}
+	$ja_dis = $dis && $dis['id'] === $uid;
+
+	$data = in_array( $rez, array( 'volne', 'online' ), true ) ? mytn_poloha_clean( $in['ja'] ?? null ) : null;
+	if ( $data ) {
+		$wpdb->replace( $th, array( 'user_id' => $uid, 'rezim' => $rez, 'data' => wp_json_encode( $data, JSON_UNESCAPED_UNICODE ), 'cas' => $now ), array( '%d', '%s', '%s', '%d' ) ); // phpcs:ignore WordPress.DB
+	} else {
+		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	}
+
+	foreach ( is_array( $in['poslat'] ?? null ) ? array_slice( $in['poslat'], 0, 5 ) : array() as $m ) {
+		$typ = is_array( $m ) ? ( $m['typ'] ?? '' ) : '';
+		if ( 'zasah' === $typ ) {
+			if ( $ja_dis ) {
+				mytn_zasah_uloz( (int) ( $m['gvd'] ?? 0 ), (int) ( $m['i'] ?? -1 ), (int) ( $m['d'] ?? 0 ), $now );
+			}
+			continue;
+		}
+		if ( in_array( $typ, array( 'trasa', 'hlasenie', 'misia' ), true ) ) {
+			if ( ! $ja_dis ) {
+				continue; // trasy a hlásenia posiela len výpravca
+			}
+			$komu = (int) ( $m['komu'] ?? 0 );
+		} elseif ( 'odpoved' === $typ && $dis && ! $ja_dis ) {
+			$komu = $dis['id'];
+		} else {
+			continue;
+		}
+		$text = mb_substr( sanitize_text_field( is_string( $m['text'] ?? null ) ? $m['text'] : '' ), 0, 200 );
+		if ( $komu > 0 && ( '' !== $text || in_array( $typ, array( 'trasa', 'misia' ), true ) ) ) {
+			$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $komu, 'typ' => $typ, 'text' => $text, 'ciel' => max( -1, min( 5000, (int) ( $m['ciel'] ?? -1 ) ) ), 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		}
+	}
+
+	$od  = (int) ( $in['od'] ?? -1 );
+	$spr = array();
+	if ( $od >= 0 ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, od, typ, text, ciel FROM $ts WHERE komu = %d AND id > %d ORDER BY id LIMIT 20", $uid, $od ) ) as $r ) { // phpcs:ignore WordPress.DB
+			$spr[] = array( 'id' => (int) $r->id, 'od' => (int) $r->od, 'meno' => mytn_meno( (int) $r->od ), 'typ' => $r->typ, 'text' => $r->text, 'ciel' => (int) $r->ciel );
+			$od    = (int) $r->id;
+		}
+	} else {
+		$od = (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM $ts" ); // phpcs:ignore WordPress.DB
+	}
+
+	$hr = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 200", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$d = json_decode( $r->data, true );
+		if ( $d ) {
+			$hr[] = array( 'id' => (int) $r->user_id, 'meno' => mytn_meno( (int) $r->user_id ), 'rezim' => $r->rezim, 'vek' => round( ( $now - (int) $r->cas ) / 1000, 2 ), 'd' => $d );
+		}
+	}
+	$ur = mytn_profily( array_merge( array_column( $hr, 'id' ), $dis ? array( $dis['id'] ) : array() ) );
+	foreach ( $hr as $k => $h ) {
+		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
+	}
+	if ( $dis ) {
+		$dis['ur'] = $ur[ $dis['id'] ] ?? 1;
+	}
+	if ( 0 === wp_rand( 0, 199 ) ) { // občasné upratanie
+		$wpdb->query( $wpdb->prepare( "DELETE FROM $ts WHERE cas < %d", $now - 7200000 ) ); // phpcs:ignore WordPress.DB
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}mytn_zasahy WHERE cas < %d", $now - 172800000 ) ); // phpcs:ignore WordPress.DB
+		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
+	}
+	$r = new WP_REST_Response( array( 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'dispecer' => $dis, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) );
+	$r->header( 'Cache-Control', 'no-store' );
+	return $r;
+}

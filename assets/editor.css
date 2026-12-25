@@ -1,0 +1,32 @@
+/* My Trains – map editor */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-behavior:none}
+#mytn-editor{position:fixed;inset:0;font:500 14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#f4f5ef;--or:#c2410c;--bg:rgba(16,21,15,.92);--ln:rgba(255,255,255,.16)}
+#mytn-editor [hidden]{display:none!important}
+.e-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}.e-cv:active{cursor:grabbing}
+.e-load{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:24px}.e-load b{font-size:30px}
+#mytn-editor button,#mytn-editor .e-tl a,#mytn-editor .e-hra{font:inherit;font-weight:600;color:inherit;background:rgba(255,255,255,.1);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;min-height:36px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#mytn-editor button:hover:not(:disabled),#mytn-editor .e-tl a:hover{background:rgba(255,255,255,.2)}#mytn-editor button:disabled{opacity:.42;cursor:default}
+#mytn-editor .hl,#mytn-editor a.hl{background:var(--or);border-color:#e8713a}#mytn-editor .hl:hover:not(:disabled){background:#d9531a}
+#mytn-editor :focus-visible{outline:2px solid #ffb37a;outline-offset:2px}
+#mytn-editor input[type=search],#mytn-editor input[type=text]{font:inherit;color:#f4f5ef;background:#1d241b;border:1px solid var(--ln);border-radius:8px;padding:7px 11px;min-height:36px;width:100%}#mytn-editor input::placeholder{color:#b4bdac}
+#mytn-editor input[type=range],#mytn-editor input[type=checkbox]{accent-color:#e8713a}
+.e-top{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--bg);border-bottom:1px solid var(--ln);z-index:4}.e-top>b{font-size:17px;margin-right:6px;white-space:nowrap}
+.e-hl{position:relative;width:min(320px,30vw)}.e-na{position:absolute;left:0;right:0;top:42px;background:#161c14;border:1px solid var(--ln);border-radius:10px;padding:5px;display:grid;gap:2px}#mytn-editor .e-na button{justify-content:space-between;background:none;border:0;text-align:left}#mytn-editor .e-na button:hover{background:rgba(255,255,255,.12)}.e-na small{color:#b9c2b0;font-weight:400}.e-na p{margin:6px 8px}
+.e-stav{margin-left:auto;color:#c3cbb9;font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e-stav.zle{color:#ffb4a4;white-space:normal}
+.e-vr,.e-ob{position:absolute;top:66px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;max-height:calc(100% - 110px);overflow:auto;z-index:2}.e-vr{left:12px;width:264px}.e-ob{right:12px;width:310px}
+#mytn-editor h2{font-size:15px;margin:0 0 8px}.e-vr h2:not(:first-child){margin-top:14px}
+.e-vr ul,.e-uz{list-style:none;margin:0;padding:0}.e-vr li{display:flex;align-items:center;gap:6px;min-height:34px}.e-vr li label{flex:1;display:flex;gap:8px;align-items:center;cursor:pointer}.e-vr li input{width:17px;height:17px;margin:0}
+#mytn-editor .e-vr li button{min-height:28px;padding:2px 8px;font-size:12px;font-weight:500;background:none;color:#c3cbb9}#mytn-editor .e-vr li button[aria-pressed=true]{background:#5a3a12;color:#ffd9a0;border-color:#a8712a}
+.e-op{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-top:10px}.e-op input{grid-column:1/-1;width:100%}.e-op output{color:#ffcf6b;font-variant-numeric:tabular-nums}
+.e-po{display:grid;grid-template-columns:1fr 1fr;gap:6px}#mytn-editor .e-siroke{width:100%;margin-top:6px}
+.e-ob dl,.e-kl{margin:0;display:grid;gap:5px}.e-ob dl div{display:flex;justify-content:space-between;gap:12px}.e-ob dt{color:#c3cbb9}.e-ob dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.e-ob p{margin:10px 0 0;color:#c3cbb9}
+.e-tl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.e-uz li{display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--ln)}.e-uz li>:first-child{flex:1;text-align:left}#mytn-editor .e-uz li>button:first-child{display:block;background:none;border:0;padding:2px 4px}.e-uz small{display:block;color:#b9c2b0;font-weight:400}
+.e-dole{position:absolute;left:12px;right:12px;bottom:8px;display:flex;justify-content:space-between;gap:12px;font-size:12px;pointer-events:none;z-index:1}.e-dole span{background:rgba(16,21,15,.8);border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums}.e-dole a{color:#ffcfa8;pointer-events:auto}
+.e-toast{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);background:#161c14;border:1px solid var(--ln);border-radius:10px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:6;max-width:min(560px,90vw)}.e-toast.on{opacity:1}.e-toast.zle{background:#5c1a12;border-color:#e0503f}
+.e-dlg{background:#161c14;color:inherit;border:1px solid var(--ln);border-radius:14px;padding:20px;width:min(560px,92vw);max-height:84vh}.e-dlg::backdrop{background:rgba(0,0,0,.5)}.e-dlg h2{font-size:19px!important}.e-dlg label{display:grid;gap:5px}.e-kl div{display:grid;grid-template-columns:200px 1fr;gap:12px}.e-kl dt{font-weight:650}.e-kl dd{margin:0;color:#d5dccd}
+.cakaj .e-cv{opacity:.35}.cakaj::after{content:"Načítavam mapu…";position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:650;pointer-events:none}
+@media(max-width:1000px){.e-stav{display:none}.e-stav.zle{display:block}.e-vr{width:230px}}
+@media(max-width:700px){.e-top{overflow-x:auto}.e-top>b{display:none}.e-vr{max-height:34%;top:62px}.e-ob{left:12px;right:12px;width:auto;top:auto;bottom:36px;max-height:44%}}
+@media(prefers-reduced-motion:reduce){.e-toast{transition:none}}

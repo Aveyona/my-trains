@@ -1,0 +1,47 @@
+// Úpravy krajiny z map editora. Krajinu ďalej generuje hra z mapy, tu sú len rozdiely: čo sa má skryť (neskôr aj posunúť a pridať).
+// Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Miesto je zemepisné, prežije aj novú verziu mapy.
+
+export const DRUHY = {
+  dom: 'Dom', stanica: 'Staničná budova', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
+  nastupiste: 'Nástupište', navestidlo: 'Návestidlo', priecestie: 'Priecestie', kolaj: 'Koľaj',
+};
+/** druhy, ktoré sa dajú skryť; ostatné majú v hre funkciu */
+export const SKRYT = ['dom', 'stanica', 'stoziar', 'znacka', 'lampa', 'strom'];
+/** čísla vrstiev kamery v editore; 0 = terén, obloha a svetlá */
+export const VR = { kolaje: 1, trakcia: 2, navestidla: 3, stanice: 4, domy: 5, stromy: 6, upravy: 7 };
+const B = 5000, STV = 20; // jemná mriežka na hľadanie (0,0005°) a štvorce na ukladanie (0,05°)
+export const stvorec = (p) => Math.floor(p[0] / 1e7 * STV) + '_' + Math.floor(p[1] / 1e7 * STV);
+
+export class Upravy {
+  /** zoz = { štvorec: verzia } zverejnených úprav, url = adresa štvorca bez názvu */
+  constructor(net, zoz, url) { this.net = net; this.zoz = zoz || {}; this.url = url || ''; this.stv = new Map(); this.nastav([]); }
+  nastav(U) { this.U = new Map(); this.g = new Map(); for (const u of U) this.pridaj(u); }
+  bunky(u) {
+    const r = Math.max(2, u.r || 0), dx = r / 72000 * 1e7, dy = r / 111000 * 1e7, o = [];
+    for (let a = Math.floor((u.p[0] - dx) / B); a <= Math.floor((u.p[0] + dx) / B); a++) for (let b = Math.floor((u.p[1] - dy) / B); b <= Math.floor((u.p[1] + dy) / B); b++) o.push(a + ',' + b); return o;
+  }
+  pridaj(u) { this.odober(u.k); this.U.set(u.k, u); for (const b of this.bunky(u)) { if (!this.g.has(b)) this.g.set(b, []); this.g.get(b).push(u); } }
+  odober(k) { const u = this.U.get(k); if (!u) return null; this.U.delete(k); for (const b of this.bunky(u)) { const l = (this.g.get(b) || []).filter((q) => q.k !== k); if (l.length) this.g.set(b, l); else this.g.delete(b); } return u; }
+  /** zemepisné miesto bodu v hre */
+  gps(x, z) { const r = this.net.raw; return [Math.round((r.lon + x / r.kx) * 1e7), Math.round((r.lat - z / r.ky) * 1e7)]; }
+  /** úprava, ktorá skrýva objekt druhu d na mieste x, z */
+  naj(d, x, z) {
+    if (!this.g.size) return null; const [a, b] = this.gps(x, z), l = this.g.get(Math.floor(a / B) + ',' + Math.floor(b / B)); if (!l) return null; const r = this.net.raw;
+    for (const u of l) if (u.t === 'skry' && u.d === d && Math.hypot((u.p[0] - a) / 1e7 * r.kx, (u.p[1] - b) / 1e7 * r.ky) <= (u.r || 1.6)) return u; return null;
+  }
+  skr(d, x, z) { return !!this.naj(d, x, z); }
+  /** stiahne zverejnené úpravy v okolí; nove(U) dostane úpravy z každého nového štvorca */
+  load(x, z, R, nove) {
+    const jobs = []; for (const s in this.zoz) {
+      if (this.stv.has(s)) continue; const [a, b] = s.split('_').map(Number), X = this.net.X((a + 0.5) / STV * 1e7), Z = this.net.Z((b + 0.5) / STV * 1e7); if (Math.max(Math.abs(X - x), Math.abs(Z - z)) > R + 3000) continue;
+      this.stv.set(s, 1); jobs.push(fetch(this.url + s + '?v=' + this.zoz[s]).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((l) => { for (const u of l) this.pridaj(u); if (nove) nove(l); }).catch(() => { setTimeout(() => this.stv.delete(s), 8000); }));
+    } return Promise.all(jobs);
+  }
+}
+
+/** krajina okolo miesta sa vygeneruje znova */
+export function obnovMiesto(world, land, x, z, r = 2) {
+  const C = 200; for (let a = Math.floor((x - r) / C); a <= Math.floor((x + r) / C); a++) for (let b = Math.floor((z - r) / C); b <= Math.floor((z + r) / C); b++) {
+    const k = a + ',' + b, g = world.loaded.get(k); if (g) { world.dispose(g); world.loaded.delete(k); } const c = land.ch.get(k); if (c) { land.drop(c); land.ch.delete(k); }
+  } land.trees.last = null;
+}

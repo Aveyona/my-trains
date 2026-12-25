@@ -1,0 +1,97 @@
+// Administrácia My Trains: zoznam uložených modelov s 3D náhľadom a zostavovanie súprav. Kreslí tie isté modely ako hra.
+import * as THREE from 'three';
+import { RUSNE } from './modely/rusne/index.js';
+import { VAGONY, SUPRAVY, SUBORY } from './modely/vagony/index.js';
+import { ROZ } from './modely/vagony/spolocne.js';
+import { Vlak } from './vlak.js';
+import { Builder } from './build.js';
+import { Net } from './net.js';
+import { World } from './world.js';
+import { Trees } from './nature.js';
+import { Flota } from './auta.js';
+import { Premavka } from './premavka.js';
+import { Ludia, sprievodca } from './modely/vagony/ludia.js';
+
+const root = document.getElementById('mytn-modely'), K = (k) => root.querySelector(`[data-k="${k}"]`), CFG = window.MYTN_ADMIN || {}, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+const ZOZ = [...RUSNE.map((r) => ({ id: 'R' + r.id, druh: 'Rušne', nazov: r.nazov, r })), ...Object.values(VAGONY).map((v) => ({ id: v.id, druh: v.nakl ? 'Nákladné vozne' : 'Osobné vozne', nazov: v.nazov, v }))];
+
+// ---------------------------------------------------------------- ostatné modely, ktoré hra používa
+const LIN = new THREE.MeshLambertMaterial({ vertexColors: true }), siet = { stations: [{ name: 'Stanica' }], near: () => 9, at: () => ({ x: 0, z: 0, tx: 0, tz: 1 }) };
+let SV = null; const svet = () => SV || (SV = new World(new THREE.Scene(), siet)), zBud = (f) => () => { const w = svet(), b = new Builder(), gl = new Builder(), G = new THREE.Group(); f(w, b, gl, G); if (!b.empty) G.add(new THREE.Mesh(b.build(), w.m.stat)); if (!gl.empty) G.add(new THREE.Mesh(gl.build(), w.m.glow)); return G; };
+const daj = (id, druh, nazov, subor, f, popis) => ZOZ.push({ id, druh, nazov, subor, f, popis });
+let ST = 'Liptovská Teplá', INDEX = null;
+/** skutočná stanica zo siete: koľaje, nástupištia, budova, trolej, návestidlá */
+async function stanica(meno) {
+  INDEX = INDEX || await fetch(CFG.track + 'index.json' + CFG.trackVer).then((r) => r.json()); const s = scena(true), N = new Net(INDEX, CFG.track, CFG.trackVer), W = new World(s, N), st = N.stations.find((q) => q.name === meno); if (!st) return null; N.setOrigin(st); await N.load(0, 0, 900, (e, d) => W.add(e, d)); W.range = 420; for (let i = 0; i < 60; i++) if (!W.update({ x: 0, y: 0, z: 0 }, 4)) break; const n = N.around(0, 0, 200), kol = new Set(n.map((q) => q[0])).size;
+  let bud = 0; const c = INDEX.st.findIndex((q) => q[0] === meno); for (const b of W.buildings || []) if (b.st === c) bud++;
+  const Y = N.yNear(0, 0, 80) || 0; s.zem.position.y = Y - 0.86; return { s, vn: null, dl: 70, cy: Y + 4, ud: [['Názov', meno], ['Druh', st.halt ? 'zastávka' : 'stanica'], ['Poloha', (st.lat / 1e7).toFixed(5) + ', ' + (st.lon / 1e7).toFixed(5)], ['Úseky koľají do 200 m', kol], ['Nástupištia', new Set((W.platforms || []).filter((p) => p.st === c)).size], ['Trojuholníky', troj(s).toLocaleString('sk')], ['Súbor', 'assets/siet (sieť) a src/world.js']] };
+}
+daj('ST', 'Stanice', 'Stanica Liptovská Teplá', '', null, 'koľaje, nástupištia, budova; dá sa vybrať každá zo SR');
+daj('BUD', 'Stanice', 'Staničná budova', 'src/world.js', zBud((w, b, gl, G) => w.building(b, gl, G, { pts: [[-9, -5], [9, -5], [9, 5], [-9, 5]], l: 2, st: 0 }, 0, 0)));
+daj('NAS', 'Stanice', 'Nástupište s lampou, lavičkou a tabuľou', 'src/world.js', zBud((w, b, gl, G) => { const rows = []; for (let i = 0; i < 9; i++) rows.push([-1.6, i * 6 - 24, 1.6, i * 6 - 24, 0]); for (let i = 1; i < 9; i++) w.platform(b, gl, G, { p: { rows, st: 0 }, i }, 0, 0); }));
+daj('STO', 'Trať', 'Trakčný stožiar', 'src/world.js', () => { const w = svet(), G = new THREE.Group(), m = w.mastG || w.mast(); G.add(m.isObject3D ? m.clone() : new THREE.Mesh(m, w.m.stat)); return G; });
+for (const [k, n] of [['m', 'Hlavné návestidlo'], ['d', 'Predzvesť'], ['s', 'Zriaďovacie návestidlo']]) daj('N' + k.toUpperCase(), 'Trať', n, 'src/world.js', zBud((w, b, gl) => w.signal(b, gl, { x: -2.36, z: 0, fx: 0, fz: 1, kind: k }, 0, 0)));
+daj('ZAR', 'Trať', 'Zarážadlo', 'src/world.js', zBud((w, b) => w.buffer(b, { x: 0, z: 0, fx: 0, fz: 1 }, 0, 0)));
+daj('ZAV', 'Trať', 'Priecestie so závorami', 'src/premavka.js', () => { const G = new THREE.Group(), w = svet(), P = new Premavka(new THREE.Scene(), siet, w, null, { bell() {} }), g = { u: [1, 0], x: 0, z: 0, y: 0, a: 0, b: 0, w: 6, bar: true, sk: 1, m: [] }; P.gear(g); G.add(g.G); g.lamps.forEach((l, i) => { l.material = i % 2 ? P.red : P.off; }); const b = new Builder(); b.box(0, -0.06, 0, 16, 0.08, 6, 0x5a5a5b); G.add(new THREE.Mesh(b.build(), w.m.stat)); return G; });
+let FL = null; ['Osobné auto', 'Kombi', 'Dodávka', 'Nákladné auto', 'Autobus'].forEach((n, i) => daj('A' + i, 'Cestné vozidlá', n, 'src/auta.js', () => { FL = FL || new Flota(new THREE.Scene(), 1); return new THREE.Mesh(FL.m[i].geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.25, color: [0xc23a2a, 0x2f6db5, 0xf0f0ee, 0x3b7a4a, 0xd98a1e][i] })); }));
+let TR = null; ['Smrek', 'Smrek, druhý tvar', 'Listnatý strom, vysoký', 'Listnatý strom', 'Ker', 'Borovica', 'Breza', 'Smrek, tretí tvar', 'Topoľ', 'Dub', 'Vŕba', 'Agát', 'Smrekovec', 'Kosodrevina', 'Jedľa', 'Ovocný strom'].forEach((n, i) => daj('S' + i, 'Stromy', n, 'src/nature.js', () => { TR = TR || new Trees(R, new THREE.Scene()); const t = TR.types[i], G = new THREE.Group(); G.add(new THREE.Mesh(t.leaf, t.leafM.material), new THREE.Mesh(t.trunk, t.trunkM.material)); return G; }));
+daj('L1', 'Ľudia', 'Cestujúci', 'src/modely/vagony/ludia.js', () => { const L = new Ludia(12); for (let i = 0; i < 6; i++) L.stoji((i - 2.5) * 0.75, 0, 0, 0); return new THREE.Mesh(L.build(), LIN); }); daj('L2', 'Ľudia', 'Sprievodca', 'src/modely/vagony/ludia.js', () => { const g = sprievodca(LIN); g.userData.hyb(0, 0, 0); return g; });
+
+function scena(bezKol) { const s = new THREE.Scene(); s.background = new THREE.Color(0xcfdbe2); const h = new THREE.HemisphereLight(0xffffff, 0x8d958f, 2.0), d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(-14, 20, -10); s.add(h, d); const z = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: 0xaeb8b4 })); z.rotation.x = -Math.PI / 2; z.position.y = -0.18; s.add(z); s.zem = z; if (!bezKol) for (const x of [-0.75, 0.75]) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 60), new THREE.MeshStandardMaterial({ color: 0x7d7a76, metalness: 0.6, roughness: 0.4 })); k.position.set(x, -0.08, 0); s.add(k); } return s; }
+const troj = (o) => { let n = 0; o.traverse((m) => { if (m.isMesh) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return Math.round(n); };
+/** postaví model a vráti pohľad zvonku, vnútro a údaje */
+function postav(m) {
+  if (m.hotovo) return m.hotovo; if (m.f) { const s = scena(true), o = m.f(), B = new THREE.Box3().setFromObject(o), v = B.getSize(new THREE.Vector3()), c = B.getCenter(new THREE.Vector3()); o.position.x -= c.x; o.position.z -= c.z; o.position.y -= B.min.y + 0.18; s.add(o); return (m.hotovo = { s, vn: null, dl: Math.max(1.2, v.y * 1.3, Math.max(v.x, v.z) * 0.85), cy: v.y / 2, ud: [['Rozmery (š × v × d)', [v.x, v.y, v.z].map((q) => q.toFixed(1).replace('.', ',')).join(' × ') + ' m'], ['Trojuholníky', troj(o).toLocaleString('sk')], ['Súbor', m.subor]] }); }
+  const s = scena(); let vn, miesta, dl, ud, os;
+  if (m.r) {
+    const e = m.r.exterier(), p = m.r.spec, i = m.r.interier(); e.bogies.forEach((b, k) => { b.position.set(0, 0, (k ? 1 : -1) * p.bogie); s.add(b); }); s.add(e.body); e.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); dl = p.len; vn = i.scene; i.hemi.intensity = 2; i.sun.position.set(-3, 5, -4); i.lamp.forEach((l) => { l.intensity = 1.2; }); i.panel({ time: '12:00', dir: 'VPRED', st: 'Liptovská Teplá', kv: 3, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 0, power: 0, brake: 0, lim: 120 }, 0);
+    os = (z) => [Math.abs(z) < 5.4 ? 0.95 : 0, 3.32, z]; miesta = [-6.2, 6.2]; ud = [['Dĺžka', p.len.toFixed(2).replace('.', ',') + ' m'], ['Hmotnosť', (p.mass / 1000).toFixed(1).replace('.', ',') + ' t'], ['Výkon', (p.power / 1000).toLocaleString('sk') + ' kW'], ['Ťažná sila', p.force / 1000 + ' kN'], ['Najvyššia rýchlosť', p.vmax + ' km/h'], ['Trojuholníky', (troj(e.body) + troj(e.bogies[0]) * 2 + troj(vn)).toLocaleString('sk')], ['Súbor', 'src/modely/rusne/rad' + m.r.id + '.js']];
+  } else {
+    const V = new Vlak(s, null); V.set([m.v.id], { len: 0, bogie: 0, mass: 0, brake: 0 }); const w = V.voz[0]; const z = w.z; w.B.forEach((b, k) => b.position.set(0, 0, (k ? 1 : -1) * z.bogie));
+    if (m.v.nakl) return (m.hotovo = { s, vn: null, dl: z.len, ud: [['Označenie', m.v.id + ' (' + m.v.napis[1] + ')'], ['Dĺžka', z.len.toFixed(2).replace('.', ',') + ' m'], ['Hmotnosť s nákladom', z.mass / 1000 + ' t'], ['Trojuholníky', (troj(w.G) + troj(w.B[0]) * 2).toLocaleString('sk')], ['Súbor', 'src/modely/vagony/' + SUBORY[m.v.id]]] });
+    V.vstup(1); V.hemi.intensity = 1.7; V.sun.position.set(-3, 6, -3); vn = V.sc; dl = ROZ.len; const O = m.v.os; os = (z) => { let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; const k = Math.max(0, Math.min(1, (z - O[i - 1][0]) / (O[i][0] - O[i - 1][0]))); return [O[i - 1][1] + (O[i][1] - O[i - 1][1]) * k, 2.9, z]; }; miesta = [-11.3, 11.3];
+    ud = [['Označenie', m.v.id], ['Dĺžka', '24,50 m'], ['Hmotnosť', ROZ.mass / 1000 + ' t'], [w.t.lezia.length ? 'Lôžka' : 'Miesta na sedenie', w.t.lezia.length || w.seats.length], ['Ľudia vo vozni', w.n], ['Trojuholníky', (troj(w.G) + troj(w.B[0]) * 2).toLocaleString('sk')], ['Súbor', 'src/modely/vagony/' + SUBORY[m.v.id]]];
+  }
+  return (m.hotovo = { s, vn, os, miesta, dl, ud });
+}
+
+let R; const cv = K('platno'), cam = new THREE.PerspectiveCamera(32, 2, 0.05, 300), P = { m: null, rez: 'vonku', a: 0.75, b: 0.16, d: 1, ya: 0, yb: 0 };
+function velkost() { const w = cv.clientWidth, h = Math.round(w / 2); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false); cam.aspect = w / h; }
+function zvonku(q, a, b, d) { const D = q.dl * 1.62 * d; cam.fov = 32; const y = q.cy ?? 2; cam.position.set(-Math.sin(a) * Math.cos(b) * D, y + 0.4 + Math.max(-0.3, Math.sin(b) * D), -Math.cos(a) * Math.cos(b) * D); cam.lookAt(0, y, 0); cam.updateProjectionMatrix(); }
+function kresli() {
+  if (!P.m) return; const q = postav(P.m); velkost();
+  root.querySelector('[data-r="vnutri"]').disabled = K('miesto').disabled = !q.vn; if (P.rez === 'vonku' || !q.vn) { zvonku(q, P.a, P.b, P.d); R.render(q.s, cam); } else { const t = +K('miesto').value / 100, p = q.os(q.miesta[0] + (q.miesta[1] - q.miesta[0]) * t); cam.fov = 66; cam.position.set(p[0], p[1], p[2]); cam.rotation.set(P.yb, Math.PI + P.ya, 0, 'YXZ'); cam.updateProjectionMatrix(); q.vn.background = new THREE.Color(0xb9d3e2); R.render(q.vn, cam); }
+}
+async function vyber(m) {
+  const V = K('stanica'); V.hidden = m.id !== 'ST'; if (m.id === 'ST' && !m.hotovo) { K('nazov').textContent = 'Načítavam stanicu ' + ST + '…'; m.hotovo = await stanica(ST); if (!m.hotovo) return; m.nazov = 'Stanica ' + ST; zoznamStanic(); }
+  P.m = m; if (m.f || m.id === 'ST') { P.rez = 'vonku'; root.querySelectorAll('[data-r]').forEach((q) => q.classList.toggle('button-primary', q.dataset.r === 'vonku')); } P.ya = P.m.r ? Math.PI : 0; P.yb = 0; K('miesto').value = m.r ? 0 : 14; K('nazov').textContent = m.nazov; K('udaje').innerHTML = postav(m).ud.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join(''); root.querySelectorAll('.mm-karta').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === m.id))); kresli(); }
+
+function zoznamStanic() { const L = K('stlist'); if (L.children.length || !INDEX) return; for (const s of INDEX.st) { const o = document.createElement('option'); o.value = s[0]; L.append(o); } }
+K('stvyber').onchange = async (e) => { const m = ZOZ.find((q) => q.id === 'ST'); if (!INDEX || !INDEX.st.some((s) => s[0] === e.target.value)) return; ST = e.target.value; m.hotovo = null; await vyber(m); };
+const obr = {};
+async function zoznam() {
+  const Z = K('zoznam'); Z.innerHTML = ''; let druh = ''; for (const m of ZOZ) { if (m.druh !== druh) { druh = m.druh; Z.append(el('h2', '', `${druh} (${ZOZ.filter((q) => q.druh === druh).length})`)); } const b = el('button', 'mm-karta', `<img alt=""><span><strong>${esc(m.nazov)}</strong><small>${esc(m.r ? m.r.popis : m.v ? 'označenie ' + m.id : m.popis || m.subor)}</small></span>`); b.type = 'button'; b.dataset.id = m.id; b.setAttribute('aria-pressed', 'false'); b.onclick = () => vyber(m); Z.append(b); }
+  for (const m of ZOZ) { if (m.id === 'ST') m.hotovo = await stanica(ST).catch(() => null); if (m.id === 'ST' && !m.hotovo) continue; const q = postav(m); R.setPixelRatio(1); R.setSize(396, 174, false); cam.aspect = 396 / 174; zvonku(q, m.r ? 0.75 : 0.95, m.id === 'ST' ? 0.35 : 0.12, m.v ? 0.84 : 0.95); R.render(q.s, cam); obr[m.id] = cv.toDataURL('image/jpeg', 0.86); Z.querySelector(`[data-id="${m.id}"] img`).src = obr[m.id]; root.querySelectorAll(`.mm-voz img[data-v="${m.id}"]`).forEach((i) => { i.src = obr[m.id]; }); if (m === ZOZ[0]) vyber(m); else kresli(); await new Promise((r) => setTimeout(r, 15)); }
+}
+
+// ---------------------------------------------------------------- súpravy
+let S = JSON.parse(JSON.stringify(CFG.supravy || SUPRAVY));
+function editor() {
+  const E = K('editor'); E.innerHTML = ''; S.forEach((s, i) => {
+    const d = el('div', 'mm-sup'), h = el('div', 'mm-hlava', `<label>Názov <input type="text" maxlength="60" value="${esc(s.nazov)}"></label><label>Pridať vozeň <select>${Object.values(VAGONY).map((v) => `<option value="${v.id}">${esc(v.nazov)}</option>`).join('')}</select></label><button type="button" class="button" data-p>Pridať</button><span data-i></span><button type="button" class="button-link-delete" data-z>Odstrániť súpravu</button>`), v = el('div', 'mm-vlak');
+    h.querySelector('input').oninput = (e) => { s.nazov = e.target.value; }; h.querySelector('[data-p]').onclick = () => { if (s.voz.length < (CFG.max || 15)) { s.voz.push(h.querySelector('select').value); editor(); } }; h.querySelector('[data-z]').onclick = () => { S.splice(i, 1); editor(); };
+    h.querySelector('[data-i]').textContent = s.voz.length ? `${s.voz.length} vozňov, ${Math.round(s.voz.reduce((a, v) => a + ((VAGONY[v] && VAGONY[v].roz) || ROZ).len, 16.74))} m, ${Math.round(s.voz.reduce((a, v) => a + ((VAGONY[v] && VAGONY[v].roz) || ROZ).mass / 1000, 89.6))} t` : 'len rušeň';
+    const karta = (id, n, t) => { const k = el('div', 'mm-voz', `<img alt="" data-v="${id}"${obr[id] ? ` src="${obr[id]}"` : ''}><b>${esc(n)}</b>`); if (t !== undefined) { const b = el('div'); for (const [z, txt, f] of [['◄', 'Posunúť dopredu', () => { if (t) [s.voz[t - 1], s.voz[t]] = [s.voz[t], s.voz[t - 1]]; }], ['✕', 'Odobrať', () => s.voz.splice(t, 1)], ['►', 'Posunúť dozadu', () => { if (t < s.voz.length - 1) [s.voz[t + 1], s.voz[t]] = [s.voz[t], s.voz[t + 1]]; }]]) { const q = el('button', '', z); q.type = 'button'; q.title = txt; q.setAttribute('aria-label', txt); q.onclick = () => { f(); editor(); }; b.append(q); } k.append(b); } return k; };
+    v.append(karta('R' + RUSNE[0].id, 'Rušeň 350')); s.voz.forEach((id, t) => v.append(karta(id, VAGONY[id] ? VAGONY[id].nazov : id, t))); d.append(h, v); E.append(d); });
+}
+K('nova').onclick = () => { S.push({ id: '', nazov: 'Nová súprava', voz: ['B'] }); editor(); K('editor').lastChild.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+K('form').addEventListener('submit', () => { K('supravy').value = JSON.stringify(S); });
+
+editor();
+try {
+  R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+  let t = null; cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); t = [e.clientX, e.clientY]; }); cv.addEventListener('pointerup', () => { t = null; }); cv.addEventListener('pointermove', (e) => { if (!t) return; const x = e.clientX - t[0], y = e.clientY - t[1]; t = [e.clientX, e.clientY]; if (P.rez === 'vonku') { P.a += x * 0.008; P.b = Math.max(-0.02, Math.min(1.3, P.b + y * 0.006)); } else { P.ya += x * 0.005; P.yb = Math.max(-1.1, Math.min(1.1, P.yb + y * 0.004)); } kresli(); });
+  cv.addEventListener('wheel', (e) => { if (P.rez !== 'vonku') return; e.preventDefault(); P.d = Math.max(0.25, Math.min(1.8, P.d * (e.deltaY > 0 ? 1.1 : 0.91))); kresli(); }, { passive: false });
+  root.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { P.rez = b.dataset.r; root.querySelectorAll('[data-r]').forEach((q) => q.classList.toggle('button-primary', q === b)); kresli(); }; }); root.querySelector('[data-r="vonku"]').classList.add('button-primary'); K('miesto').oninput = () => { if (P.rez !== 'vnutri') root.querySelector('[data-r="vnutri"]').click(); else kresli(); }; addEventListener('resize', kresli); zoznam().then(() => kresli());
+} catch (e) { K('zoznam').innerHTML = '<p>Prehliadač nemá zapnutú 3D grafiku, náhľady modelov sa nedajú ukázať. ' + esc(e.message) + '</p>'; }

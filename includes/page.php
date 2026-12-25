@@ -1,0 +1,150 @@
+<?php
+/**
+ * My Trains: stránka hry – samostatná, bez témy webu. Subdoména trains.hedlajner.sk (alias vlaky.hedlajner.sk);
+ * kým cez HTTPS neodpovie, hra je na hedlajner.sk/trains/. Hrať môže každý, aj neprihlásený.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function mytn_base_host() {
+	$p = wp_parse_url( untrailingslashit( (string) get_option( 'home' ) ) );
+	return strtolower( preg_replace( '/^www\./', '', $p['host'] ?? 'localhost' ) );
+}
+
+function mytn_hosts() {
+	return array( 'trains.' . mytn_base_host(), 'vlaky.' . mytn_base_host() );
+}
+
+/** Verejná adresa hry. */
+function mytn_url() {
+	$h = (string) get_option( 'mytn_subdomain_ok' );
+	return in_array( $h, mytn_hosts(), true ) ? 'https://' . $h . '/' : 'https://' . mytn_base_host() . '/trains/';
+}
+
+function mytn_asset( $file ) {
+	$f = MYTN_DIR . 'assets/' . $file;
+	return wp_make_link_relative( MYTN_URL . 'assets/' . $file ) . '?ver=' . MYTN_VERSION . '-' . ( is_file( $f ) ? filemtime( $f ) : 0 ); // relatívne: ide aj na subdoméne bez CORS
+}
+
+/** Adresa dátového súboru, zmení sa len s obsahom súboru. */
+function mytn_data( $file ) {
+	$f = MYTN_DIR . 'assets/' . $file;
+	return is_file( $f ) ? wp_make_link_relative( MYTN_URL . 'assets/' . $file ) . '?ver=' . filemtime( $f ) : '';
+}
+
+add_action( 'wp_loaded', function () {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
+	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
+	if ( ! in_array( $host, mytn_hosts(), true ) ) {
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains' === untrailingslashit( $path ) ) {
+			if ( get_option( 'mytn_subdomain_ok' ) ) {
+				wp_redirect( mytn_url(), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
+				exit;
+			}
+			mytn_render();
+			exit;
+		}
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/editor' === untrailingslashit( $path ) ) {
+			mytn_editor_render();
+			exit;
+		}
+		return;
+	}
+	if ( is_ssl() && ! get_option( 'mytn_subdomain_ok' ) ) {
+		update_option( 'mytn_subdomain_ok', $host, true ); // subdoména funguje, odteraz je hlavnou adresou hry
+	}
+	if ( 0 === strpos( $path, '/wp-' ) ) {
+		return;
+	}
+	if ( '/editor' === untrailingslashit( $path ) ) {
+		mytn_editor_render();
+		exit;
+	}
+	if ( '/robots.txt' === $path ) {
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		echo "User-agent: *\nAllow: /\n";
+		exit;
+	}
+	if ( in_array( $path, array( '', '/', '/index.php' ), true ) ) {
+		mytn_render();
+		exit;
+	}
+	wp_redirect( 'https://' . mytn_base_host() . $path, 301 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- hlavný web
+	exit;
+}, 1 );
+
+/** Karta na stránke Nástroje (My Users). */
+add_filter( 'my_users_tools', function ( $tools ) {
+	$tools[] = array(
+		'id'     => 'trains',
+		'title'  => 'My Trains',
+		'desc'   => '3D simulátor rušňovodiča: železnice celého Slovenska podľa skutočnej mapy, rušeň rad 350.',
+		'url'    => mytn_url(),
+		'icon'   => 'train',
+		'status' => 'ready',
+		'login'  => false,
+	);
+	return $tools;
+} );
+
+function mytn_render() {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	nocache_headers();
+	status_header( 200 );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	$title = 'My Trains – simulátor rušňovodiča · Hedlajner';
+	$desc  = 'Sadni si do kabíny rušňa a jazdi po železniciach celého Slovenska podľa skutočnej mapy. 3D hra priamo v prehliadači, aj na mobile.';
+	$img   = MYTN_URL . 'assets/og-vlak.jpg?ver=' . MYTN_VERSION;
+	$cfg   = array(
+		'version' => MYTN_VERSION,
+		'track'   => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
+		'trackVer' => '?ver=' . ( is_file( MYTN_DIR . 'assets/siet/index.json' ) ? filemtime( MYTN_DIR . 'assets/siet/index.json' ) : 0 ),
+		'okolia'  => mytn_okolia(),
+		'mapa'    => mytn_mapa_cfg(),
+		'supravy' => mytn_supravy(),
+		'grafikon' => mytn_data( 'grafikon.json' ),
+		'trate'   => mytn_data( 'trate.json' ),
+		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
+		'hrac'    => mytn_hrac_cfg(),
+		'loginUrl' => wp_login_url( mytn_url() ),
+		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-trains-modely' ) : '',
+		'verziaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/verzia' ) ),
+		'homeUrl' => 'https://' . mytn_base_host() . '/',
+	);
+	?>
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><?php echo esc_html( $title ); ?></title>
+<meta name="description" content="<?php echo esc_attr( $desc ); ?>">
+<link rel="canonical" href="<?php echo esc_url( mytn_url() ); ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HEDLAJNER">
+<meta property="og:title" content="<?php echo esc_attr( $title ); ?>">
+<meta property="og:description" content="<?php echo esc_attr( $desc ); ?>">
+<meta property="og:url" content="<?php echo esc_url( mytn_url() ); ?>">
+<meta property="og:image" content="<?php echo esc_url( $img ); ?>">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="sk_SK">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10150f">
+<link rel="icon" type="image/svg+xml" href="<?php echo esc_url( mytn_asset( 'icon.svg' ) ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>">
+</head>
+<body>
+<div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.</noscript></div>
+<script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg ); ?>;</script>
+<script src="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>"></script>
+<?php do_action( 'my_stats_beacon', 'trains' ); ?>
+</body>
+</html>
+	<?php
+}

@@ -1,0 +1,85 @@
+// Skutočný grafikon (assets/grafikon.json z tools/grafikon.py): polohu AI vlaku počíta každý klient z hodín, server drží len zásahy výpravcu.
+import { cestaStanic } from './cestovny.js';
+
+const KX = 73200, KY = 111200, MIN_STAT = 30000, NAVYSE = 0.05; // najkratší pobyt pri meškaní a rezerva v jazdnom čase, rovnako v includes/grafikon.php
+export const TYP = { Os: ['osobak', '#7bc96f'], REX: ['osobak', '#c9d65a'], Zr: ['osobak', '#c9d65a'], RRR: ['rychlik', '#ffd23f'], R: ['rychlik', '#ff6b5e'], Ex: ['ic', '#ff6b5e'], EC: ['ic', '#c58bff'], IC: ['ic', '#c58bff'], SC: ['ic', '#c58bff'], RJ: ['ic', '#ffd23f'], rj: ['ic', '#c58bff'], rjx: ['ic', '#c58bff'], EN: ['nocny', '#7fa8ff'], LE: ['ic', '#c58bff'] };
+/** polnoc daného dňa (rok-mesiac-deň + n dní) v slovenskom čase */
+function polnoc(od, n) {
+  const [r, m, d] = od.split('-').map(Number), u = Date.UTC(r, m - 1, d + n, 12), p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bratislava', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(u).map((q) => [q.type, +q.value]));
+  return u - (p.hour * 60 + p.minute) * 60000;
+}
+
+export class Grafikon {
+  constructor(d) { this.d = d; this.zas = new Map(); this.zv = 0; this.trate = null; this.hav = []; this.ziv = new Map(); this.odis = new Map(); this.zmena = true; this.usek = new Map(); this.den = -1; }
+  /** zoznam vlakov dneška a tých, čo vyšli včera pred polnocou */
+  dnes(now = Date.now()) {
+    if (this.V && now < this.kon && now >= this.zac) return this.V;
+    let n = Math.floor((now - polnoc(this.d.od, 0)) / 864e5); while (polnoc(this.d.od, n + 1) <= now) n++; while (polnoc(this.d.od, n) > now) n--;
+    this.zac = polnoc(this.d.od, n); this.kon = polnoc(this.d.od, n + 1); const V = this.V = [];
+    for (const q of [n - 1, n]) { const z = polnoc(this.d.od, q); if (q < 0 || q >= this.d.dni) continue; this.d.tr.forEach((t, i) => { if (!(parseInt(this.d.cal[t[2]][q >> 2], 16) >> (q & 3) & 1)) return; const s = t[5]; if (q < n && s[s.length - 2] < 2870) return; const Z = []; for (let k = 0; k < s.length; k += 3) Z.push({ st: s[k], pr: z + s[k + 1] * 30000, od: z + s[k + 2] * 30000 }); V.push({ id: q * 10000 + i, cislo: t[0], nazov: t[1], z: t[3], ciel: t[4], typ: t[0].split(' ')[0], Z }); }); }
+    this.M = new Map(V.map((v) => [v.id, v])); this.odis.clear(); this.zmena = true; this.riad(now); return V;
+  }
+  vlak(id) { this.dnes(); return this.M.get(id); }
+  /** zásahy výpravcu zo servera: [[vlak, { poradie zastávky: sekundy }, verzia], …] */
+  zasahy(Q) { for (const [id, z, v] of Q) { this.zas.set(id, z); this.zv = Math.max(this.zv, v); const T = this.M && this.M.get(id); if (T) T.S = null; } if (Q.length) this.zmena = true; }
+  /** automatika: rozostupy, križovanie na jednokoľajke, čakanie pred haváriou. Prejde všetky odchody v poradí času
+   *  a každému vlaku nájde najskorší odchod, pri ktorom sú koľajové úseky pred ním voľné. Už odídené vlaky nemení. */
+  riad(now = Date.now()) {
+    const X = this.trate; if (!X || !this.V) return; this.zmena = false; this.tR = now; const RES = new Map(), H = [], dop = (c, o) => { let l = RES.get(c); if (!l) RES.set(c, l = []); l.push(o); };
+    const vloz = (q) => { let i = H.length; H.push(q); while (i) { const p = (i - 1) >> 1; if (H[p].k <= q.k) break; H[i] = H[p]; i = p; } H[i] = q; }, vyber = () => { const v = H[0], q = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1].k < H[c].k) c++; if (H[c].k >= q.k) break; H[i] = H[c]; i = c; } H[i] = q; } return v; };
+    for (const h of this.hav) for (const c of h.useky || []) dop(c, { a: h.cas - 30000, b: h.koniec + 60000, s: -1, m: 1e9, id: 0, c: 'havária na trati' });
+    for (const T of this.V) { const z = this.zas.get(T.id) || {}, zi = this.ziv.get(T.id), Z = T.Z; T.S = [{ st: Z[0].st, pr: Z[0].pr, od: 0, cak: '' }]; T.hav = null; for (const h of this.hav) if ((h.vlaky || []).includes(T.id) || (h.zrusene || []).includes(T.id)) T.hav = h; const p = EXP[T.typ] ? 120000 : 0; vloz({ k: Z[0].od - p, T, i: 0, r: Z[0].od + (z[0] || 0) * 1000, z, zi, p }); }
+    while (H.length) {
+      const { T, i, r, z, zi, p } = vyber(), Z = T.Z, s = T.S[i], u = X.t[T.id % 10000][i], R = X.r[u] || []; if (T.hav && r > T.hav.cas) { for (let k = i; k < Z.length; k++) { if (k > i) T.S.push({ st: Z[k].st, pr: 9e15, od: 9e15, cak: '' }); else s.od = 9e15; } continue; }
+      let t = r; const kl = T.id * 128 + i, bol = this.odis.get(kl); if (zi && zi.i === i && zi.stoji) t = Math.max(t, now + 15000); // vlak hráča ešte neodišiel
+      const jazda = (t) => { const m = Math.max(0, t - Z[i].od), d = Z[i + 1].pr - Z[i].od; return Math.max(20000, d - Math.min(m, d * NAVYSE)); }; let D = jazda(t);
+      if (bol !== undefined) { t = bol; D = jazda(t); } else for (let n = 0, zm = true; zm && n < 60; n++) {
+        zm = false; const m = t - Z[i].od; for (let q = 0; q < R.length; q += 3) { const l = RES.get(R[q] >> 1); if (!l) continue; const sm = R[q] & 1, a = t + D * R[q + 1] / 1000, b = t + D * R[q + 2] / 1000; for (const o of l) { if (o.id === T.id || (m < 45000 && o.m < 45000)) continue; let po = 0; if (o.s === sm) { if (a < o.a + 90000 && a > o.a - 90000 || (a - o.a) * (b - o.b) < 0 || (b < o.b + 60000 && a > o.a)) po = Math.max(o.a + 90000 - a, o.b + 60000 - b); } else if (a < o.b + 20000 && b > o.a - 20000) po = o.b + 20000 - a; if (po > 0) { t += po + 1000; D = jazda(t); s.cak = o.c; zm = true; } } }
+      }
+      if (t - r < 20000) s.cak = ''; s.od = t; if (t <= now && !zi) this.odis.set(kl, t); let pr = t + D; if (zi && zi.i === i + 1 && !zi.stoji) pr = Math.max(pr, now + zi.este); const m = t - Z[i].od; for (let q = 0; q < R.length; q += 3) dop(R[q] >> 1, { a: t + (pr - t) * R[q + 1] / 1000, b: t + (pr - t) * R[q + 2] / 1000, s: R[q] & 1, m, id: T.id, c: T.cislo });
+      const n = Z[i + 1], od = Math.max(n.od, pr + Math.min(n.od - n.pr, MIN_STAT)) + (z[i + 1] || 0) * 1000; T.S.push({ st: n.st, pr, od, cak: '' }); if (i + 1 < Z.length - 1) vloz({ k: od - p, T, i: i + 1, r: od, z, zi, p });
+    }
+  }
+  /** raz za pár sekúnd: nové zásahy, havárie alebo meškanie vlakov, ktoré vedú hráči */
+  krok(now = Date.now()) { this.dnes(now); if (this.trate && (this.zmena || (this.ziv.size && now - (this.tR || 0) > 4000) || now - (this.tR || 0) > 30000)) this.riad(now); }
+  /** skutočné časy so zásahmi: meškanie sa prenáša ďalej a cestou sa zmenšuje */
+  /** časy bez vplyvu iných vlakov, rovnako ich počíta server (mytn_gvd) */
+  zaklad(T) { const z = this.zas.get(T.id) || {}; let m = 0; return T.Z.map((s, i) => { if (i) m = Math.max(0, m - (s.pr - T.Z[i - 1].od) * NAVYSE); const pr = s.pr + m, od = Math.max(s.od, pr + Math.min(s.od - s.pr, MIN_STAT)) + (z[i] || 0) * 1000; m = od - s.od; return { st: s.st, pr, od }; }); }
+  casy(T) {
+    return T.S || (T.S = this.zaklad(T));
+  }
+  drzany(T, i) { return !!(this.zas.get(T.id) || {})[i]; }
+  /** koľajové úseky pod vlakom, pre uzavretie trate pri havárii */
+  useky(T, p) { const X = this.trate, i = Math.max(0, p.stoji ? p.i - 1 : p.i - 1), R = X && X.r[(X.t[T.id % 10000] || [])[i]] || [], f = p.stoji ? 1000 : p.f * 1000, o = []; for (let q = 0; q < R.length; q += 3) if (f > R[q + 1] - 60 && f < R[q + 2] + 60) o.push(R[q] >> 1); return o.slice(0, 6); }
+  trat(a, b) {
+    const k = a + '-' + b; let u = this.usek.get(k); if (u) return u; const g = this.d.g[k], P = [], L = [0]; let x = 0, y = 0; for (let i = 0; i < g.length; i += 2) { x += g[i]; y += g[i + 1]; P.push([x / 1e4, y / 1e4]); if (i) { const p = P[P.length - 2], q = P[P.length - 1]; L.push(L[L.length - 1] + Math.hypot((q[0] - p[0]) * KX, (q[1] - p[1]) * KY)); } }
+    u = { P, L, d: L[L.length - 1] }; this.usek.set(k, u); return u;
+  }
+  dlzka(T, a = 0, b = T.Z.length - 1) { let d = 0; for (let i = a; i < b; i++) d += this.trat(T.Z[i].st, T.Z[i + 1].st).d; return d; }
+  /** poloha vlaku: { x, y, a, v, i, stoji } alebo null, keď práve nejazdí; i = zastávka, v ktorej stojí alebo ku ktorej ide */
+  poloha(T, now = Date.now()) {
+    if (T.hav) { if (now > T.hav.koniec) return null; if (now > T.hav.cas) { const h = T.hav, p = (h.zrusene || []).includes(T.id) ? null : this.poloha({ ...T, hav: null }, (h.tp && h.tp[T.id]) || h.cas); return p && { ...p, v: 0, havaria: h }; } }
+    const C = this.casy(T), n = C.length - 1; if (now < C[0].od - 240000 || now > C[n].pr + 90000) return null;
+    let i = 0; while (i < n && now >= C[i].od) i++;
+    if (i === 0 || now >= C[i].pr) { const q = i ? this.trat(C[i - 1].st, C[i].st) : this.trat(C[0].st, C[1].st), j = i ? q.P.length - 1 : 0, k = i ? j - 1 : 1, A = i ? q.P[k] : q.P[0], B = i ? q.P[j] : q.P[k]; return { x: q.P[j][0], y: q.P[j][1], a: smer(A, B), v: 0, i, stoji: true }; }
+    // rozjazd a brzdenie po 40 s, medzi nimi stála rýchlosť
+    const q = this.trat(C[i - 1].st, C[i].st), D = (C[i].pr - C[i - 1].od) / 1000, t = (now - C[i - 1].od) / 1000, r = Math.min(40, D * 0.2), v = q.d / Math.max(1, D - r), s = t < r ? v * t * t / 2 / r : t > D - r ? q.d - v * (D - t) ** 2 / 2 / r : v * (t - r / 2), V = t < r ? v * t / r : t > D - r ? v * (D - t) / r : v;
+    let k = 1; while (k < q.L.length - 1 && q.L[k] < s) k++; const f = Math.max(0, Math.min(1, (s - q.L[k - 1]) / Math.max(0.1, q.L[k] - q.L[k - 1]))), A = q.P[k - 1], B = q.P[k]; return { x: A[0] + (B[0] - A[0]) * f, y: A[1] + (B[1] - A[1]) * f, a: smer(A, B), v: V, i, stoji: false, f: q.d ? Math.max(0, Math.min(1, s / q.d)) : 0 };
+  }
+  meska(T, i) { const C = this.casy(T); return Math.max(0, Math.round((C[i].pr - T.Z[i].pr) / 60000), Math.round((C[i].od - T.Z[i].od) / 60000)); }
+  /** odchody zo stanice v najbližšom čase */
+  odchody(st, od, po) { const o = []; for (const T of this.dnes()) { const C = this.casy(T); for (let i = 0; i < C.length - 1; i++) if (C[i].st === st && C[i].od >= od && C[i].od <= po) { o.push({ T, i, od: C[i].od }); break; } } return o.sort((a, b) => a.od - b.od); }
+  /** rozpis pre hráča od zastávky i: aj stanice, ktorými vlak iba prejde */
+  rozpis(T, i0, g) {
+    const C = this.casy(T), B = [{ st: C[i0].st, d: 0, pr: C[i0].pr, od: C[i0].od, zast: true, stav: 'stoji', gi: i0 }]; let k = -1, d = 0;
+    for (let i = i0 + 1; i < C.length; i++) {
+      const a = C[i - 1], b = C[i], P = [1, 0].map((s) => cestaStanic(g, a.st * 2 + s, b.st)).filter(Boolean).sort((x, y) => x[x.length - 1].d - y[y.length - 1].d); let p = P[0]; const rov = k >= 0 && P.find((q) => q[0].k === k); if (rov && rov[rov.length - 1].d < p[p.length - 1].d * 1.3) p = rov;
+      if (!p) p = [{ k: a.st * 2, d: 0 }, { k: b.st * 2, d: this.trat(a.st, b.st).d }]; if (k >= 0 && p[0].k !== k) B[B.length - 1].uvrat = true; if (k < 0) B[0].k = p[0].k; const L = p[p.length - 1].d;
+      p.slice(1).forEach((q, j, A) => { const kon = j === A.length - 1, t = a.od + (b.pr - a.od) * q.d / L; B.push({ st: q.k >> 1, k: q.k, d: d + q.d, pr: kon ? b.pr : t, od: kon ? b.od : t, zast: kon, stav: '', ...(kon ? { gi: i } : {}) }); }); d += L; k = p[p.length - 1].k;
+    }
+    return { cislo: T.cislo, nazov: T.nazov, druh: TYP[T.typ] && TYP[T.typ][0] === 'osobak' ? 'Os' : 'R', body: B, i: 1, ciel: B[B.length - 1].st, gvd: T.id };
+  }
+}
+const EXP = { R: 1, Ex: 1, EC: 1, IC: 1, SC: 1, RJ: 1, rj: 1, rjx: 1, EN: 1, LE: 1, RRR: 1 };
+const smer = (A, B) => Math.atan2(-(B[0] - A[0]) * KX, (B[1] - A[1]) * KY);
+export const druhMisie = (T) => (TYP[T.typ] || ['osobak'])[0];

@@ -1,0 +1,242 @@
+<?php
+/**
+ * My Trains: misie, peniaze, XP a odznaky. Odmenu počíta server: pri prijatí podľa vzdialenosti staníc,
+ * pri dokončení overí, že vlak naozaj stojí pri cieli a že cesta trvala primerane dlho.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** druh => array( € za km, XP za km, priemerná rýchlosť ) */
+const MYTN_MISIE = array(
+	'osobak'  => array( 14, 12, 50 ),
+	'rychlik' => array( 18, 10, 70 ),
+	'ic'      => array( 22, 11, 78 ),
+	'nocny'   => array( 20, 10, 68 ),
+	'naklad'  => array( 26, 12, 46 ),
+	'rusen'   => array( 6, 5, 60 ),
+);
+
+function mytn_misie_install() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$c = $wpdb->get_charset_collate();
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_profil (
+  user_id bigint(20) unsigned NOT NULL,
+  xp bigint(20) unsigned NOT NULL DEFAULT 0,
+  peniaze bigint(20) NOT NULL DEFAULT 0,
+  body bigint(20) unsigned NOT NULL DEFAULT 0,
+  havarie int(10) unsigned NOT NULL DEFAULT 0,
+  zavinene int(10) unsigned NOT NULL DEFAULT 0,
+  misie int(10) unsigned NOT NULL DEFAULT 0,
+  km int(10) unsigned NOT NULL DEFAULT 0,
+  nacas int(10) unsigned NOT NULL DEFAULT 0,
+  druhy text NOT NULL,
+  PRIMARY KEY  (user_id)
+) $c;" );
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_misie (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id bigint(20) unsigned NOT NULL,
+  druh varchar(12) NOT NULL,
+  zac int(11) NOT NULL,
+  ciel int(11) NOT NULL,
+  km int(10) unsigned NOT NULL DEFAULT 0,
+  plan bigint(20) unsigned NOT NULL DEFAULT 0,
+  start bigint(20) unsigned NOT NULL DEFAULT 0,
+  koniec bigint(20) unsigned NOT NULL DEFAULT 0,
+  stav varchar(8) NOT NULL DEFAULT 'ide',
+  vypravca bigint(20) unsigned NOT NULL DEFAULT 0,
+  peniaze int(11) NOT NULL DEFAULT 0,
+  xp int(11) NOT NULL DEFAULT 0,
+  gvd bigint(20) unsigned NOT NULL DEFAULT 0,
+  data varchar(200) NOT NULL DEFAULT '',
+  PRIMARY KEY  (id),
+  KEY hrac (user_id,stav),
+  KEY gvd (gvd)
+) $c;" );
+}
+
+/** Úroveň: 1 na začiatku, potom každá ďalšia o 100 × n² XP. */
+function mytn_uroven( $xp ) {
+	return 1 + (int) floor( sqrt( max( 0, $xp ) / 100 ) );
+}
+
+function mytn_profily( array $ids ) {
+	global $wpdb;
+	$ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
+	$o   = array();
+	if ( $ids ) {
+		foreach ( (array) $wpdb->get_results( "SELECT user_id, xp FROM {$wpdb->prefix}mytn_profil WHERE user_id IN (" . implode( ',', $ids ) . ')' ) as $r ) { // phpcs:ignore WordPress.DB -- samé celé čísla
+			$o[ (int) $r->user_id ] = mytn_uroven( (int) $r->xp );
+		}
+	}
+	return $o;
+}
+
+function mytn_profil( $uid ) {
+	global $wpdb;
+	$r  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
+	$xp = $r ? (int) $r->xp : 0;
+	$u  = mytn_uroven( $xp );
+	$d  = $r ? json_decode( $r->druhy, true ) : array();
+	$d  = is_array( $d ) ? $d : array();
+	$km = $r ? (int) $r->km : 0;
+	$m  = $r ? (int) $r->misie : 0;
+	$od = array_keys( array_filter( array(
+		'prva'     => $m >= 1,
+		'desat'    => $m >= 10,
+		'sto'      => $m >= 100,
+		'km100'    => $km >= 100,
+		'km1000'   => $km >= 1000,
+		'presny'   => $r && (int) $r->nacas >= 10,
+		'naklad'   => ( $d['naklad'] ?? 0 ) >= 5,
+		'nocny'    => ( $d['nocny'] ?? 0 ) >= 1,
+		'dialka'   => ( $d['dialka'] ?? 0 ) >= 1,
+		'vypravca' => ( $d['vypravca'] ?? 0 ) >= 5,
+		'rozpis'   => ( $d['zastnacas'] ?? 0 ) >= 50,
+		'pretekar' => ( $d['preteky'] ?? 0 ) + ( $d['pretekyex'] ?? 0 ) >= 1,
+		'expres'   => ( $d['pretekyex'] ?? 0 ) >= 1,
+		'pomocnik' => ( $d['bocna'] ?? 0 ) >= 10,
+	) ) );
+	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
+}
+
+/** Pripíše odmenu. */
+function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0 ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_profil';
+	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
+	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT druhy FROM $t WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
+	$d = is_array( $d ) ? $d : array();
+	$d[ $druh ] = (int) ( $d[ $druh ] ?? 0 ) + 1;
+	if ( $km >= 300 ) {
+		$d['dialka'] = (int) ( $d['dialka'] ?? 0 ) + 1;
+	}
+	$wpdb->query( $wpdb->prepare( "UPDATE $t SET xp = xp + %d, peniaze = peniaze + %d, body = body + %d, misie = misie + %d, km = km + %d, nacas = nacas + %d, druhy = %s WHERE user_id = %d", $xp, $eur, $body, $misia ? 1 : 0, $misia ? $km : 0, $nacas ? 1 : 0, wp_json_encode( $d ), $uid ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Stanice zo siete: array( názov, dĺžka, šírka ). */
+function mytn_stanice_siet() {
+	static $s = null;
+	if ( null === $s ) {
+		$j = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/siet/index.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$s = is_array( $j ) && isset( $j['st'] ) ? $j['st'] : array();
+	}
+	return $s;
+}
+
+function mytn_vzd( $x1, $y1, $x2, $y2 ) {
+	return hypot( ( $x1 - $x2 ) * 73.2, ( $y1 - $y2 ) * 111.2 );
+}
+
+/** Hlásil hráč v posledných 40 s polohu pri stanici? */
+function mytn_pri_stanici( $uid, $c, $now ) {
+	global $wpdb;
+	$h = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
+	$d = $h ? json_decode( $h->data, true ) : null;
+	return $d && $now - (int) $h->cas <= 40000 && mytn_vzd( $d['x'], $d['y'], $c[1] / 1e7, $c[2] / 1e7 ) <= 2.5;
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'my-trains/v1', '/misia', array(
+		'methods'             => 'POST',
+		'permission_callback' => 'is_user_logged_in',
+		'callback'            => 'mytn_misia_rest',
+	) );
+} );
+
+function mytn_misia_rest( WP_REST_Request $q ) {
+	global $wpdb;
+	$uid = get_current_user_id();
+	$t   = $wpdb->prefix . 'mytn_misie';
+	$in  = json_decode( $q->get_body(), true );
+	$in  = is_array( $in ) ? $in : array();
+	$a   = $in['akcia'] ?? '';
+	$now = (int) round( microtime( true ) * 1000 );
+	$st  = mytn_stanice_siet();
+
+	if ( 'prijat' === $a && ! empty( $in['gvd'] ) ) {
+		return mytn_gvd_prijat( $uid, (int) $in['gvd'], (int) ( $in['od'] ?? 0 ), $now, max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 );
+	}
+	if ( 'preteky' === $a ) {
+		return mytn_pret_info( $uid, (string) ( $in['trat'] ?? '' ) );
+	}
+	if ( 'pretekystart' === $a ) {
+		return mytn_pret_start( $uid, (string) ( $in['trat'] ?? '' ), $now );
+	}
+	if ( 'havaria' === $a ) {
+		return mytn_hav_nahlas( $uid, $in, $now );
+	}
+	if ( 'vysetri' === $a ) {
+		return mytn_hav_vysetri( $uid, (int) ( $in['havaria'] ?? 0 ), $now );
+	}
+	if ( 'prijat' === $a ) {
+		$druh = (string) ( $in['druh'] ?? '' );
+		$z    = (int) ( $in['zac'] ?? -1 );
+		$c    = (int) ( $in['ciel'] ?? -1 );
+		if ( ! isset( MYTN_MISIE[ $druh ], $st[ $z ], $st[ $c ] ) || $z === $c ) {
+			return new WP_Error( 'misia', 'Takúto misiu server nepozná.', array( 'status' => 400 ) );
+		}
+		$km = (int) round( 1.25 * mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) );
+		$p  = MYTN_MISIE[ $druh ];
+		$vy = 0;
+		if ( ! empty( $in['ponuka'] ) ) { // ponuka od výpravcu
+			$vy = (int) $wpdb->get_var( $wpdb->prepare( "SELECT od FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'misia' AND ciel = %d", (int) $in['ponuka'], $uid, $c ) ); // phpcs:ignore WordPress.DB
+		}
+		$plan = min( $now + (int) ( $km / $p[2] * 3600000 * 1.6 ) + 1200000, max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
+		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1] ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1] );
+	}
+
+	$m = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d AND user_id = %d AND stav = 'ide'", (int) ( $in['id'] ?? 0 ), $uid ) ); // phpcs:ignore WordPress.DB
+	if ( ! $m ) {
+		return new WP_Error( 'misia', 'Misia už nie je aktívna.', array( 'status' => 409 ) );
+	}
+	if ( 'zrusit' === $a ) {
+		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );
+	}
+	if ( 'preteky' === $m->druh ) { // preteky majú vlastné overenie času
+		return 'pretekyst' === $a ? mytn_pret_zastavka( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
+	}
+	if ( 'zastavka' === $a ) {
+		return mytn_gvd_zastavka( $uid, $m, (int) ( $in['i'] ?? -1 ), $now, max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 );
+	}
+	if ( 'bocna' === $a ) {
+		return mytn_gvd_bocna( $uid, $m, (string) ( $in['typ'] ?? '' ) );
+	}
+	if ( 'hotovo' !== $a ) {
+		return new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
+	}
+	// overenie: posledná poloha pri cieli a primeraný čas jazdy
+	if ( ! mytn_pri_stanici( $uid, $st[ (int) $m->ciel ], $now ) ) {
+		return new WP_Error( 'misia', 'Vlak ešte nie je v cieľovej stanici.', array( 'status' => 409 ) );
+	}
+	if ( $now - (int) $m->start < $m->km / 1.25 / 175 * 3600000 ) {
+		return new WP_Error( 'misia', 'Misia skončila príliš rýchlo, odmenu nemožno pripísať.', array( 'status' => 409 ) );
+	}
+	$cak   = $m->gvd ? max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 : 0; // čakanie na križovanie nie je meškanie hráča
+	$mes   = max( 0, (int) round( ( $now - $cak - (int) $m->plan ) / 60000 ) );
+	$nacas = $mes <= 3;
+	$vyn   = max( 0, min( 20, (int) ( $in['vynechane'] ?? 0 ) ) );
+	if ( $m->gvd ) { // pri vlaku z grafikonu pozná vynechané zastávky server
+		$v   = mytn_gvd( (int) $m->gvd );
+		$g   = json_decode( $m->data, true );
+		$vyn = $v && is_array( $g ) ? max( 0, count( $v['z'] ) - 1 - $g['od'] - $g['n'] ) : $vyn;
+	}
+	$ryc   = max( 0, min( 20, (int) ( $in['rychlost'] ?? 0 ) ) );
+	$k     = max( 0.4, ( $nacas ? 1.2 : 1 - min( 0.4, $mes * 0.01 ) ) - $vyn * 0.05 - $ryc * 0.03 );
+	$eur   = (int) round( $m->peniaze * $k );
+	$xp    = (int) round( $m->xp * $k );
+	if ( ! $wpdb->update( $t, array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'misia', 'Misia už bola započítaná.', array( 'status' => 409 ) );
+	}
+	$pred = mytn_profil( $uid );
+	mytn_pripis( $uid, $xp, $eur, (int) $m->km, $nacas, $m->druh, true );
+	if ( $m->vypravca ) { // výpravca, ktorý misiu ponúkol, dostane pätinu
+		mytn_pripis( (int) $m->vypravca, (int) round( $xp / 5 ), (int) round( $eur / 5 ), 0, false, 'vypravca', false );
+	}
+	$po = mytn_profil( $uid );
+	return array( 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+}

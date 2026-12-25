@@ -1,0 +1,76 @@
+// Maľovanie povrchu z mapy: farba (polia, cesty, lesná pôda, voda) a maska (R lúka, G voda, B les).
+import { pathOf } from './tiles.js';
+import { hash2 } from './nature.js';
+
+// plodiny podľa ročného obdobia: [farba zeme zhora, výška porastu (0 = holá zem), farba stebiel, rozstup riadkov v m, druh]
+const PLODINY = {
+  leto: [['#b39a50', 1.9, '#bfa353'], ['#c0a75c', 2.0, '#c9ad5c'], ['#4f6a2b', 2.7, '#557a2a', 0.75], ['#a8a057', 1.6, '#b0a558'], ['#5a7a30', 1.1, '#5f8a2e'], ['#b49c62', 0.42, '#bfa566', 0.25, 'balik'], ['#a8922c', 1.6, '#d6ae1e', 0.75], ['#54682f', 0.9, '#4f7a2c', 0.75], ['#7a6146', 0]],
+  jar: [['#4f8430', 0.9, '#4f9a2c', 0.25], ['#5c9038', 0.75, '#5fa534', 0.25], ['#765d43', 0], ['#c6b01f', 1.8, '#e0c61c', 0.5], ['#806749', 0], ['#568a32', 0.9, '#58963a'], ['#7a6245', 0.4, '#5fa03a', 0.75], ['#649540', 0.7, '#68a83c', 0.25], ['#6b5540', 0]],
+  jesen: [['#a58f5b', 0.42, '#b59a5c', 0.25, 'balik'], ['#654f39', 0], ['#5a4634', 0], ['#94793f', 2.5, '#a5864a', 0.75], ['#6a6b3a', 0.32, '#5f9036', 0.25], ['#5f7a38', 0.4, '#5a9434', 0.25], ['#64783a', 0.8, '#6d8238'], ['#705840', 0], ['#ab9560', 0.4, '#b89e62', 0.25]],
+  zima: [['#58452f', 0], ['#64503a', 0], ['#5a6a38', 0.34, '#4f7a30', 0.25], ['#4f6434', 0.36, '#4a7430', 0.25], ['#948055', 0.4, '#a88f58', 0.25], ['#87734a', 0.36, '#9c8450', 0.25], ['#6f6a42', 0.45, '#7c7444'], ['#523f2d', 0], ['#7d6845', 0.4, '#8f7748', 0.75]],
+};
+export let CROPS = PLODINY.leto;
+let miesto = () => 'juh'; export const setMiesto = (f) => { miesto = f; };
+// na severe je viac lúk (−1), zemiakov a obilia, na juhu kukurica, slnečnica a repka
+const SEVER = [0, 1, 4, -1, 4, 5, -1, 7, -1, 8, -1, 0, 5, -1], JUH = [0, 1, 2, 3, 2, 5, 6, 7, 8, 2, 6, 0];
+export const setRok = (r) => { CROPS = PLODINY[r] || PLODINY.leto; };
+const LAND = { residential: '#6d7b40', industrial: '#85827a', commercial: '#8a877e', retail: '#8a877e', quarry: '#a39a88', cemetery: '#62774a', school: '#788347', hospital: '#788347', kindergarten: '#788347', pitch: '#4c8a37', stadium: '#4c8a37', playground: '#8a8a55', railway: '#7d7566', bus_station: '#6a6a6a', dam: '#8e8c84', track: '#a5613f', military: '#6b7a45', parking: '#5a5b5d', parking_strk: '#918a7c' };
+export const ROADS = { motorway: 11, trunk: 9, primary: 8, secondary: 7, tertiary: 6.5, minor: 5.4, service: 4, track: 2.8, path: 1.6, chodnik: 1.9 };
+const RC = { motorway: '#5a5b5e', trunk: '#5c5d60', primary: '#5e5f61', secondary: '#626263', tertiary: '#666665', minor: '#6d6c69', service: '#787570', track: '#84745a', path: '#93876e', chodnik: '#8d8b86' };
+
+export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine) {
+  const k = sz / C, set = (c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
+  set(g); set(m); g.fillStyle = '#5d7a2f'; g.fillRect(0, 0, sz, sz); m.fillStyle = '#ff0000'; m.fillRect(0, 0, sz, sz);
+  g.setTransform(k, 0, 0, k, -ox * k, -oz * k); m.setTransform(k, 0, 0, k, -ox * k, -oz * k);
+  g.lineCap = m.lineCap = 'round'; g.lineJoin = m.lineJoin = 'round';
+  const each = (l, fn) => { for (const t of tiles) for (const f of t[l] || []) if (f.x1 > ox - 8 && f.x0 < ox + C + 8 && f.z1 > oz - 8 && f.z0 < oz + C + 8) fn(f); };
+  const fill = (f, c, mk) => { const p = pathOf(f); g.fillStyle = c; g.fill(p, 'evenodd'); if (mk) { m.fillStyle = mk; m.fill(p, 'evenodd'); } };
+  each('landuse', (f) => { if (f.t === 3 && LAND[f.c]) fill(f, LAND[f.c], f.c === 'residential' || f.c === 'cemetery' || f.c === 'school' ? '#d00000' : '#000000'); });
+  const cover = (want) => each('landcover', (f) => {
+    if (f.t !== 3 || (f.c === 'wood' ? 2 : f.c === 'farmland' ? 0 : 1) !== want) return;
+    if (f.c === 'wood') fill(f, '#3b4423', '#0000ff');
+    else if (f.c === 'farmland') fields(g, m, f, ox, oz, C, fine);
+    else if (f.c === 'rock' || f.c === 'sand') fill(f, '#94907f', '#000000');
+    else if (f.c === 'wetland') fill(f, '#5b6b35', '#c80000');
+    else fill(f, '#5d7a2f', '#ff0000');
+  });
+  cover(0); cover(1); cover(2);
+  each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk')) fill(f, LAND[f.c], '#000000'); });
+  const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
+  each('waterway', (f) => { if (f.t !== 2 || f.b === 'tunnel') return; const w = f.c === 'river' ? 9 : f.c === 'canal' ? 5 : f.c === 'stream' ? 2.4 : 1.4; line(f, w + 3, '#56682f', '#000000'); line(f, w, '#2f4a4a', '#00ff00'); });
+  each('water', (f) => { if (f.t === 3 && f.b !== 'tunnel') fill(f, '#2f4a4a', '#00ff00'); });
+  for (const [a] of tracks) { g.strokeStyle = '#7c745f'; m.strokeStyle = '#000000'; g.lineWidth = m.lineWidth = 9; for (const c of [g, m]) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); c.stroke(); } }
+  const roads = []; each('transportation', (f) => { if (f.t === 2 && ROADS[f.c] && !f.b) roads.push(f); });
+  roads.sort((a, b) => ROADS[a.c] - ROADS[b.c]);
+  for (const f of roads) { const w = ROADS[f.c]; if (w < 2 && !fine) continue; line(f, w + (w > 3 ? 2 : 1), w > 3 ? '#80795f' : '#6f7440', '#000000'); }
+  for (const f of roads) { const w = ROADS[f.c]; line(f, w, RC[f.c], '#000000'); if (fine && f.c === 'track') line(f, 0.7, '#6d7a3a'); if (fine && w >= 6.5) { line(f, w - 0.5, '#c9c8c0'); line(f, w - 0.9, RC[f.c]); line(f, 0.16, '#d8d7cf', null, w > 9 ? [6, 12] : [3, 6]); } }
+  each('building', (f) => { if (f.t === 3) { const p = pathOf(f); g.strokeStyle = '#7f7a68'; g.lineWidth = 1.6; g.stroke(p); g.fillStyle = '#6b675c'; g.fill(p); m.fillStyle = m.strokeStyle = '#000000'; m.lineWidth = 2.4; m.stroke(p); m.fill(p); } });
+}
+
+/** smer oráčiny podľa najdlhšej hranice poľa */
+export function uholPola(f) { if (f.an !== undefined) return f.an; const r = f.r[0]; let best = 0, an = 0; for (let i = 2; i < r.length; i += 2) { const dx = r[i] - r[i - 2], dz = r[i + 1] - r[i - 1], l = dx * dx + dz * dz; if (l > best) { best = l; an = Math.atan2(dz, dx); } } return (f.an = Math.round(an / 0.2618) * 0.2618); }
+/** pásy plodín v pootočenej mriežke, ktoré zasahujú do štvorca; vždy rovnaké pre to isté miesto */
+export function pasy(f, ox, oz, C) {
+  const SM = (f.mi = f.mi || miesto(f.r[0][0], f.r[0][1])) === 'juh' ? JUH : SEVER, an = uholPola(f), ca = Math.cos(an), sa = Math.sin(an), L = 430, W = 88, o = []; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const [x, z] of [[ox, oz], [ox + C, oz], [ox, oz + C], [ox + C, oz + C]]) { const u = x * ca + z * sa, v = -x * sa + z * ca; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  for (let b = Math.floor(v0 / W); b * W < v1; b++) { const sh = (hash2(b, 7) % 300); for (let a = Math.floor((u0 - sh) / L); a * L + sh < u1; a++) { const h = hash2(a, b); o.push({ x: a * L + sh, z: b * W, h, id: SM[h % SM.length], L, W, ca, sa, u0, u1, v0, v1 }); } } return o;
+}
+
+/** roľa: odtiene pôdy, riadky, koľajnice po traktore, súvrate na koncoch a trávnaté medze */
+export function fields(g, m, f, ox, oz, C, fine) {
+  const P = pasy(f, ox, oz, C), p = pathOf(f); if (!P.length) return; const { ca, sa } = P[0];
+  m.fillStyle = '#000000'; m.fill(p, 'evenodd'); g.save(); g.clip(p, 'evenodd'); m.save(); m.clip(p, 'evenodd'); g.transform(ca, sa, -sa, ca, 0, 0); m.transform(ca, sa, -sa, ca, 0, 0);
+  for (const { x, z, h, id, L, W, u0, u1, v0, v1 } of P) {
+    if (id < 0) { g.fillStyle = '#5d7a2f'; g.fillRect(x, z, L + 0.3, W + 0.3); m.fillStyle = '#ff0000'; m.fillRect(x, z, L + 0.3, W + 0.3); continue; }
+    const K = CROPS[id], e0 = Math.max(x, u0), e1 = Math.min(x + L, u1), f0 = Math.max(z, v0 - 2), f1 = Math.min(z + W, v1 + 2); g.fillStyle = K[0]; g.fillRect(x, z, L + 0.3, W + 0.3);
+    if (K[1]) { m.fillStyle = `rgb(${64 + id * 8},0,0)`; m.fillRect(x + 1, z + 1.6, L - 2, W - 1.6); }
+    const medza = () => { g.fillStyle = '#5d7a2f'; g.fillRect(e0, z, e1 - e0, 1.6); g.fillRect(x, f0, 1, f1 - f0); m.fillStyle = '#ff0000'; m.fillRect(e0, z, e1 - e0, 1.6); m.fillRect(x, f0, 1, f1 - f0); }; if (e1 <= e0) continue; if (!fine) { medza(); continue; }
+    for (let i = 0; i < 16; i++) { const q = hash2(h % 9973 + i * 31, i * 17 + 5), cx = x + q % L, cy = z + (q >>> 9) % W, r = 9 + (q >>> 16) % 26; if (cx + r * 2 < e0 || cx - r * 2 > e1) continue; g.fillStyle = q & 1 ? 'rgba(30,22,8,.075)' : 'rgba(255,240,190,.07)'; for (const k of [1, 0.72, 0.45]) { g.beginPath(); g.ellipse(cx, cy, r * 2 * k, r * 0.8 * k, 0, 0, 6.3); g.fill(); } }
+    const hr = K[1] === 0 || K[3] === 0.75, st = hr ? 0.9 : 0.6, s0 = x + 9, s1 = x + L - 9, a0 = Math.max(e0, s0), a1 = Math.min(e1, s1); // riadky, na koncoch poľa naprieč (súvrať)
+    g.fillStyle = K[1] === 0 ? 'rgba(24,16,8,.34)' : hr ? 'rgba(48,36,16,.36)' : 'rgba(40,34,14,.15)'; for (let q = z + 1.6; q < z + W; q += st) if (q > f0 && q < f1) g.fillRect(a0, q, Math.max(0, a1 - a0), st * 0.45);
+    if (K[1] === 0) { g.fillStyle = 'rgba(190,160,120,.13)'; for (let q = z + 2.05; q < z + W; q += st) if (q > f0 && q < f1) g.fillRect(a0, q, Math.max(0, a1 - a0), st * 0.3); g.fillStyle = 'rgba(20,14,8,.18)'; for (let q = z + 1.6; q < z + W; q += 9) if (q > f0 - 1 && q < f1) g.fillRect(a0, q, Math.max(0, a1 - a0), 0.7); }
+    g.fillStyle = 'rgba(36,28,12,.22)'; for (const [a, b] of [[x, s0], [s1, x + L]]) for (let q = Math.max(a, e0 - 1); q < Math.min(b, e1); q += st) g.fillRect(q, f0, st * 0.45, f1 - f0);
+    if (K[1]) { g.fillStyle = 'rgba(70,54,28,.5)'; for (let q = z + 13; q < z + W; q += 24) for (const o of [0, 1.9]) g.fillRect(a0, q + o, Math.max(0, a1 - a0), 0.5); }
+    medza();
+  }
+  g.restore(); m.restore();
+}

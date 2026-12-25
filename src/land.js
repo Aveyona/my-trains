@@ -1,0 +1,360 @@
+// Krajina podľa mapy, generovaná počas jazdy: terén po štvorcoch 200 m, lesy, domy, cestné mosty a vzdialené hory.
+import * as THREE from 'three';
+import { Tiles, pathOf } from './tiles.js';
+import { paint, fields, setMiesto, uholPola, pasy, CROPS, ROADS } from './paint.js';
+import { lampy, lampyNoc, svieti } from './svetla.js';
+import { POC, SNEH } from './rocne.js';
+import { kraj, jePole } from './kraj.js';
+import { VR } from './upravy.js';
+import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
+
+const C = 200, FLAT = 4.7, REACH = 30, Z = 14;
+const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
+// tiene oblakov, idú s vetrom
+const CLOUD = 'float cshade(vec2 p){ vec2 q=p*0.00085+vec2(uT*0.006,uT*0.0025); return mix(1.0,0.70,smoothstep(0.50,0.68,mtN(q)*0.65+mtN(q*2.7+7.0)*0.35)*(1.0-uNight)); }';
+
+const WATER = `
+vec3 waterCol(vec3 wp, vec3 vd){ vec2 q=wp.xz; float t=uT; vec2 n=vec2(mtN(q*0.9+t*0.7)-0.5,mtN(q*0.9+31.0-t*0.6)-0.5)*0.10+vec2(mtN(q*0.13+t*0.2)-0.5,mtN(q*0.13+9.0)-0.5)*0.08;
+  vec3 N=normalize(vec3(n.x,1.0,n.y)), R=reflect(vd,N); float f=0.03+0.97*pow(1.0-max(dot(-vd,N),0.0),5.0);
+  vec3 sk=mix(uHor,uZen,pow(clamp(R.y,0.0,1.0),0.6)); vec3 c=mix(vec3(0.018,0.045,0.045)*(1.0-uNight*0.9),sk,clamp(f,0.0,0.85));
+  return c+uSunC*pow(max(dot(R,uSun),0.0),260.0)*6.0*(1.0-uNight); }`;
+const UNI = 'uniform vec3 uSun,uSunC,uZen,uHor,uCam; uniform float uT,uNight,uHole,uSvit; uniform sampler2D uDet;';
+
+const NOT = new THREE.Vector4(1e7, 1e7, 1e7, 1e7);
+function groundMat(map, mask, tun, osm) {
+  const m = new THREE.MeshLambertMaterial({ map }), ta = [], th = []; for (let i = 0; i < 8; i++) { const s = tun[i]; ta.push(s ? new THREE.Vector4(s[0], s[1], s[2], s[3]) : NOT); th.push(s ? Math.min(s[4], s[5]) : 1e6); }
+  m.userData.mask = { value: mask };
+  m.onBeforeCompile = (s) => {
+    if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz; vNy=normal.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[8]; uniform float uTh[8];' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + WATER + CLOUD + ' float gWater;')
+      .replace('#include <map_fragment>', `if(uTh[0]<1e5) for(int i=0;i<8;i++){ if(uTh[i]>1e5) break; vec2 a=uTa[i].xy,d=uTa[i].zw-a; float k=clamp(dot(vW.xz-a,d)/dot(d,d),-0.12,1.12); if(distance(a+d*k,vW.xz)<3.3 && vW.y>uTh[i]-1.2 && vW.y<uTh[i]+7.2) discard; }
+        vec4 mk=texture2D(uMask,vMapUv); vec3 cc=texture2D(map,vMapUv).rgb; float gd=length(vViewPosition);
+        float g1=texture2D(uDet,vW.xz/2.5).r, g2=texture2D(uDet,vW.zx/11.0).r, det=mix(g1*g2*2.1,1.0,smoothstep(40.0,500.0,gd)*0.75);
+        float mr=smoothstep(0.6,0.9,mk.r), hard=(1.0-mr)*(1.0-mk.b); vec3 md=meadow(vW.xz); cc*=0.86+0.28*mtN(vW.xz*0.07);
+        vec3 c0=texture2D(map,vMapUv).rgb; float ces=hard*(1.0-smoothstep(0.012,0.035,max(c0.r,max(c0.g,c0.b))-min(c0.r,min(c0.g,c0.b)))), pole=step(0.2,mk.r)*(1.0-step(0.56,mk.r));
+        diffuseColor.rgb=mix(cc*mix(det,mix(0.9+0.2*g1,1.0,0.3),hard*0.75),mix(cc,md,0.82)*det,mr)*(1.0-0.28*uMok*hard);
+        float sk=sneh(vW,vNy)*mix(1.0,0.22+0.3*smoothstep(0.45,0.7,g2),ces); sk*=mix(1.0,mix(0.62,1.0,smoothstep(0.55,1.15,det)),smoothstep(120.0,20.0,gd)*(0.35+0.65*pole));
+        diffuseColor.rgb=mix(diffuseColor.rgb,SNF*(0.93+0.09*g2),sk)*cshade(vW.xz); gWater=smoothstep(0.45,0.6,mk.g);` + (osm ? ' { vec4 os=texture2D(uOsm,vMapUv); float ok=uOsmK*os.a; diffuseColor.rgb=mix(diffuseColor.rgb,os.rgb,ok); gWater*=1.0-ok; }' : ''))
+      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);\n#include <opaque_fragment>');
+  };
+  return m;
+}
+
+function farMat() { // vzdialená krajina: dva obrázky povrchu (9 km a 36 km), lesy, skaly, voda, tiene oblakov
+  const m = new THREE.MeshLambertMaterial();
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, SHARE);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz; vN2=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2; uniform sampler2D uFa,uFb; uniform vec2 uFc;' + UNI + MEADOW + SNEH + WATER + CLOUD + ' float gW;')
+      .replace('#include <color_fragment>', `float dc=distance(vW.xz,uCam.xz); if(dc<uHole) discard; vec2 q=vW.xz-uFc; float al=vW.y+uAlt;
+        vec2 ua=q/18000.0+0.5, ub=q/72000.0+0.5; ua.y=1.0-ua.y; ub.y=1.0-ub.y; float e=max(abs(q.x),abs(q.y)); vec3 fc=mix(texture2D(uFa,ua).rgb,texture2D(uFb,ub).rgb,smoothstep(8200.0,8900.0,e));
+        gW=smoothstep(0.35,0.6,fc.b-max(fc.r,fc.g)); fc=mix(fc,vec3(0.03,0.06,0.06),gW);
+        float n1=mtN(vW.xz*0.004),n2=mtN(vW.xz*0.017),n3=mtN(vW.xz*0.06),n4=mtN(vW.xz*0.19); float nn=n1*0.45+n2*0.3+n3*0.25, wd=1.0-smoothstep(0.035,0.07,fc.g); 
+        fc*=mix(0.80+0.40*nn,0.55+0.95*mix(n4,n3,smoothstep(3000.0,9000.0,dc)),wd);
+        { float g=dot(fc,vec3(0.3,0.6,0.1)), li=wd*smoothstep(0.42,0.6,n2*0.6+n3*0.4); fc=mix(fc,vec3(1.06,0.94,0.66)*g,uRok.x*(1.0-gW)*mix(0.45,li*0.8,wd)); fc=mix(fc,vec3(2.3,1.15,0.3)*g,uRok.y*li*0.8); fc=mix(fc,vec3(0.7,1.25,0.36)*g,uRok.z*(1.0-wd)*(1.0-gW)*0.35); }
+        fc=mix(fc,vec3(0.14,0.155,0.055)*(0.7+0.6*nn),smoothstep(1480.0,1640.0,al+nn*160.0)*(1.0-gW)); float st=smoothstep(0.80,0.62,vN2.y);
+        fc=mix(fc,vec3(0.23,0.225,0.21)*(0.55+0.9*n3),max(st*smoothstep(900.0,1500.0,al),smoothstep(1850.0,2150.0,al+nn*200.0))); fc=mix(fc,vec3(0.72,0.75,0.8),smoothstep(0.62,0.8,n2*0.5+n3*0.5)*smoothstep(2050.0,2350.0,al)*0.8); fc=mix(fc,SNF*(0.9+0.16*n3),snehN(nn*0.6+n4*0.4,vW.y)*mix(1.0,0.42+0.2*n4,wd)*mix(1.0,0.7,st)*(1.0-gW)); diffuseColor.rgb=fc*cshade(vW.xz);`)
+      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gW);\n#include <opaque_fragment>');
+  };
+  return m;
+}
+
+/** jednoduchý dom pre dediny na obzore, kreslí sa hromadne */
+function farHouses() {
+  const p = [], n = [], c = [], q = (a, b, d, e, col) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [e[0] - a[0], e[1] - a[1], e[2] - a[2]], w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...w) || 1; for (const t of [a, b, d, a, d, e]) { p.push(...t); n.push(w[0] / l, w[1] / l, w[2] / l); c.push(col); } }, X = 5.5, Z = 4.2, H = 4.6, R = 7.6;
+  q([-X, 0, Z], [X, 0, Z], [X, H, Z], [-X, H, Z], 0); q([X, 0, -Z], [-X, 0, -Z], [-X, H, -Z], [X, H, -Z], 0); q([X, 0, Z], [X, 0, -Z], [X, H, -Z], [X, H, Z], 0); q([-X, 0, -Z], [-X, 0, Z], [-X, H, Z], [-X, H, -Z], 0); q([-X, H, Z], [X, H, Z], [X, R, 0], [-X, R, 0], 1); q([X, H, -Z], [-X, H, -Z], [-X, R, 0], [X, R, 0], 1); q([X, H, Z], [X, H, -Z], [X, R, 0], [X, R, 0], 0); q([-X, H, -Z], [-X, H, Z], [-X, R, 0], [-X, R, 0], 0);
+  const m = new THREE.MeshLambertMaterial(); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, SHARE); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ia; attribute vec4 ib; attribute float ro; uniform float uHole,uNight,uSvit; uniform vec3 uCam; varying vec3 vC; varying float vL;' + MEADOW + SNEH).replace('#include <beginnormal_vertex>', 'float cr=cos(ia.w),sr=sin(ia.w); vec3 objectNormal=vec3(normal.x*cr-normal.z*sr,normal.y,normal.x*sr+normal.z*cr);').replace('#include <begin_vertex>', 'vec3 w0=(modelMatrix*vec4(ia.xyz,1.0)).xyz; vec3 t=position*vec3(ib.w,1.0,ib.w); vec3 transformed=vec3(t.x*cr-t.z*sr,t.y,t.x*sr+t.z*cr)+ia.xyz; if(distance(w0.xz,uCam.xz)<uHole) transformed=ia.xyz; vC=ro>0.5?vec3(0.25,0.08,0.05)*(0.7+ib.x*0.6):vec3(0.62,0.57,0.47)*(0.75+ib.y*0.4); if(ro>0.5) vC=mix(vC,SNF,sneh(w0,1.0)*0.9); vL=ro<0.5?step(1.0-uSvit*1.2,fract(ib.x*17.3+ib.y*5.7+normal.x*0.37+normal.z*0.21))*step(0.4,uNight):0.0;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC; varying float vL;').replace('#include <color_fragment>', 'diffuseColor.rgb=vC;').replace('#include <opaque_fragment>', 'outgoingLight+=vec3(1.0,0.62,0.28)*0.42*vL;\n#include <opaque_fragment>'); };
+  return { p: new THREE.Float32BufferAttribute(p, 3), n: new THREE.Float32BufferAttribute(n, 3), c: new THREE.Float32BufferAttribute(c, 1), m };
+}
+
+function wallMat() {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, SHARE);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 wuv; varying vec3 vU; varying vec4 vWs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=wuv; vWs=vec4((modelMatrix*vec4(position,1.0)).xyz,normal.y);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vU; varying vec4 vWs;' + UNI + MEADOW + SNEH + ' float gLit; vec3 gCol=vec3(1.0,0.66,0.3);')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        gLit=0.0; diffuseColor.rgb*=0.9+0.2*mtN(vU.xy*vec2(1.3,2.1)+vU.z);
+        if(vU.z>0.5){ vec2 c=vec2(vU.x/2.9,(vU.y-0.35)/2.95), f=fract(c), id=floor(c); float fw=length(vViewPosition);
+          if(id.y>=0.0){ float a=step(abs(f.x-0.5),0.21)*step(abs(f.y-0.5),0.24), b=step(abs(f.x-0.5),0.17)*step(abs(f.y-0.5),0.205); b*=1.0-step(abs(f.x-0.5),0.012)*step(fw,60.0);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.72),a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.035,0.05,0.062),b); float hl=mtH(id+vU.z*7.3); gLit=b*step(1.0-uSvit,hl)*step(0.4,uNight); float fr=fract(hl*57.0); gCol=fr<0.62?vec3(1.0,0.66,0.3):fr<0.88?vec3(1.0,0.83,0.58):vec3(0.45,0.62,1.0)*(0.7+0.3*mtH(vec2(floor(uT*3.0),hl))); gCol*=0.6+0.7*fract(hl*131.0); gCol*=0.75+0.5*f.y; }
+          diffuseColor.rgb*=mix(0.62,1.0,smoothstep(0.0,0.35,vU.y)); }
+        else diffuseColor.rgb*=0.9+0.2*step(0.5,fract(vU.y*2.6));
+        diffuseColor.rgb=mix(diffuseColor.rgb,SNF,sneh(vWs.xyz,vWs.w)*0.95);`)
+      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,gCol*0.95,gLit);\n#include <opaque_fragment>');
+  };
+  return m;
+}
+
+export class Land {
+  constructor(scene, net, world, det) {
+    this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
+    this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999;
+    this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;
+    this.farInit(); this.fh = farHouses(); this.extra = null; this.over = []; this.full = false;
+  }
+
+  /** nový začiatok (iná stanica) */
+  origin(raw) { this.reset(); this.t = new Tiles(raw); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
+  add(res) { // koľaje po kúskoch do 25 m s výškou, pre násypy a zárezy
+    for (const P of res) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1], a[5], b[5], a[6] && a[6] === b[6] ? a[6] : 0], k = Math.floor((a[0] + b[0]) / 2 / 50) + ',' + Math.floor((a[1] + b[1]) / 2 / 50); if (!this.seg.has(k)) this.seg.set(k, []); this.seg.get(k).push(s); if (i % 12 === 1) this.coarse.push([a[0], a[1], a[5]]); }
+  }
+  segs(x0, z0, x1, z1) { const o = [], a = (v) => Math.floor(v / 50); for (let i = a(x0) - 1; i <= a(x1) + 1; i++) for (let j = a(z0) - 1; j <= a(z1) + 1; j++) { const g = this.seg.get(i + ',' + j); if (g) o.push(...g); } return o; }
+
+  /** násyp a zárez: terén sa prispôsobí výške trate */
+  conform(x, z, h, segs, blds) {
+    let lo = -1e9, hi = 1e9, bd = 1e9, by = 0;
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i]; if (s[6] === 2) continue; const dx = s[2] - s[0], dz = s[3] - s[1]; let k = ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9); k = k < 0 ? 0 : k > 1 ? 1 : k;
+      const ex = s[0] + dx * k - x, ez = s[1] + dz * k - z, d2 = ex * ex + ez * ez; if (d2 > REACH * REACH) continue;
+      const d = Math.sqrt(d2), y = s[4] + (s[5] - s[4]) * k + GROUND_Y, e = Math.max(0, d - FLAT) / 1.6;
+      if (s[6]) { if (d < 5 && y - 1.3 < hi) hi = y - 1.3; continue; }
+      if (y - e > lo) lo = y - e; if (y + e < hi) hi = y + e; if (d < bd) { bd = d; by = y; }
+    }
+    if (blds) for (const b of blds) { const d = Math.max(0, Math.hypot(x - b.c[0], z - b.c[1]) - b.r - 1.5), y = b.y + GROUND_Y; if (d < 12) { lo = Math.max(lo, y - d / 1.6); hi = Math.min(hi, y + d / 1.6); } }
+    if (lo > hi) return bd < FLAT + 1.5 ? by : (lo + hi) / 2;
+    return h < lo ? lo : h > hi ? hi : h;
+  }
+
+  /** mriežka výšok (n+1)² z dlaždíc; bez internetu výška najbližšej koľaje */
+  demGrid(x0, z0, st, n) {
+    const T = this.t, o = new Float32Array(n * n), N = 512, a0 = T.tx(x0, Z) * N - 0.5, a1 = T.tx(x0 + st * (n - 1), Z) * N - 0.5, b0 = T.ty(z0, Z) * N - 0.5, b1 = T.ty(z0 + st * (n - 1), Z) * N - 0.5; let lk = null, lt = null;
+    const px = (i, j) => { const tx = Math.floor(i / N), ty = Math.floor(j / N), k = tx * 65536 + ty; if (k !== lk) { lk = k; const q = T.d.get(Z + '/' + tx + '/' + ty); lt = q && q.ok === 1 ? q.data : null; } if (!lt) return NaN; const a = i - tx * N, b = j - ty * N; return lt.up ? lt.at(a, b) : lt.h[b * N + a]; };
+    for (let j = 0; j < n; j++) { const v = b0 + (b1 - b0) * j / (n - 1), J = Math.floor(v), fv = v - J; for (let i = 0; i < n; i++) {
+      const u = a0 + (a1 - a0) * i / (n - 1), I = Math.floor(u), fu = u - I; let h = (px(I, J) * (1 - fu) + px(I + 1, J) * fu) * (1 - fv) + (px(I, J + 1) * (1 - fu) + px(I + 1, J + 1) * fu) * fv;
+      if (h !== h) { const X = x0 + st * i, Y = z0 + st * j; let b = 1e18; h = 0; for (const c of this.coarse) { const d = (c[0] - X) ** 2 + (c[1] - Y) ** 2; if (d < b) { b = d; h = c[2] + GROUND_Y; } } }
+      o[j * n + i] = h;
+    } }
+    return o;
+  }
+
+  need(cx, cz) { // dlaždice pre štvorec (s okrajom)
+    const T = this.t, x0 = Math.floor(T.tx(cx * C - 12, Z)), x1 = Math.floor(T.tx(cx * C + C + 12, Z)), y0 = Math.floor(T.ty(cz * C - 12, Z)), y1 = Math.floor(T.ty(cz * C + C + 12, Z)), o = [];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) o.push([T.vec(Z, x, y), T.dem(Z, x, y)]); return o;
+  }
+
+  build(cx, cz, lod) {
+    const need = this.need(cx, cz); if (need.some(([a, b]) => !a.ok || !b.ok)) return null;
+    const ox = cx * C, oz = cz * C, tiles = need.filter(([a]) => a.ok === 1).map(([a]) => a.data).concat(this.extra ? [this.extra] : []), segs = this.segs(ox - REACH, oz - REACH, ox + C + REACH, oz + C + REACH), key = cx + ',' + cz, old = this.ch.get(key);
+    const blds = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15);
+    const G = new THREE.Group(); G.position.set(ox, 0, oz);
+    const st = segs.length && lod < 2 ? (lod ? 5 : 2.5) : lod === 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
+    if (st < 6) { const b = g.slice(); for (let j = 1; j < m - 1; j++) for (let i = 1; i < m - 1; i++) { const k = j * m + i; b[k] = (g[k] * 4 + (g[k - 1] + g[k + 1] + g[k - m] + g[k + m]) * 2 + g[k - m - 1] + g[k - m + 1] + g[k + m - 1] + g[k + m + 1]) / 16; } g = b; }
+    if (segs.length || blds.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.conform(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], segs, blds);
+    // sieť so sukňou proti škáram
+    const P = [], Nn = [], U = [], I = []; let mn = 1e9, mx = -1e9;
+    const V = (i, j, dy) => { const k = (j + 1) * m + i + 1, h = g[k], nx = g[k - 1] - g[k + 1], nz = g[k - m] - g[k + m], l = Math.hypot(nx, 2 * st, nz); P.push(i * st, h - dy, j * st); Nn.push(nx / l, 2 * st / l, nz / l); U.push(i * st / C, 1 - j * st / C); if (h < mn) mn = h; if (h > mx) mx = h; };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) V(i, j, 0);
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; if ((i + j) & 1) I.push(a, c, b, b, c, d); else I.push(a, c, d, a, d, b); }
+    const sk = lod ? 9 : 4, edge = (f) => { const b = P.length / 3; for (let i = 0; i < n; i++) { const [x, y] = f(i); V(x, y, 0); V(x, y, sk); if (i) { const k = b + 2 * i; I.push(k - 2, k - 1, k, k, k - 1, k + 1, k - 2, k, k - 1, k, k + 1, k - 1); } } };
+    edge((i) => [i, 0]); edge((i) => [i, n - 1]); edge((i) => [0, i]); edge((i) => [n - 1, i]);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
+    // povrch
+    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), ga = a.getContext('2d'), gb = b.getContext('2d', { willReadFrequently: true });
+    const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
+    paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tiles.map((t) => ({ ...t, transportation: [] })) : tiles, tr, lod === 0);
+    const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+    const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; G.add(mesh);
+    const ch = { G, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], po: tiles.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
+    if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { this.objects(ch, tiles, segs, blds); }
+    this.ch.set(key, ch); this.scene.add(G); return ch;
+  }
+
+  drop(c, keep) { this.scene.remove(c.G); c.geo.dispose(); c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); c.mat.dispose(); if (c.osm) c.osm.dispose(); if (!keep) { if (c.imp) c.imp.geometry.dispose(); if (c.bld) c.bld.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
+
+  /** výška povrchu a druh: [y, lúka 0–255, voda, les]; null = ešte nie je vygenerované */
+  at(x, z) {
+    const cx = Math.floor(x / C), cz = Math.floor(z / C), c = this.ch.get(cx + ',' + cz); if (!c) return null;
+    const u = (x - cx * C) / c.st + 1, v = (z - cz * C) / c.st + 1, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, g = c.g, m = c.m, k = j * m + i, h = (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + m] * (1 - a) + g[k + m + 1] * a) * b;
+    const s = c.ms, q = (Math.min(s - 1, Math.floor((z - cz * C) / C * s)) * s + Math.min(s - 1, Math.floor((x - cx * C) / C * s))) * 4; return [h, c.mk[q], c.mk[q + 1], c.mk[q + 2]];
+  }
+  /** smer riadkov na poli pri bode, null = nie je tu pole */
+  riadky(x, z) {
+    const c = this.ch.get(Math.floor(x / C) + ',' + Math.floor(z / C)); if (!c || !c.po) return null; let d = 1e9, a = null;
+    for (const p of c.po) { if (x < p.x0 - 15 || x > p.x1 + 15 || z < p.z0 - 15 || z > p.z1 + 15) continue; const g = p.r; let vn = false; for (let i = 0; i < g.length - 2; i += 2) if ((g[i + 1] > z) !== (g[i + 3] > z) && x < (g[i + 2] - g[i]) * (z - g[i + 1]) / (g[i + 3] - g[i + 1]) + g[i]) vn = !vn; if (vn) return p.an; const q = Math.hypot((p.x0 + p.x1) / 2 - x, (p.z0 + p.z1) / 2 - z); if (q < d) { d = q; a = p.an; } } return a;
+  }
+  /** kraj Slovenska pre bod siete a výšku terénu */
+  kraj(x, z, y) { const T = this.t; return kraj(T.lat0 - z / T.ky, T.lon0 + x / T.kx, y + T.h0, Math.sin(x * 0.0017 + 1.1) * 0.6 + Math.cos(z * 0.0021 + x * 0.0006) * 0.4); }
+  y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
+
+  objects(ch, tiles, segs, blds) {
+    const { cx, cz } = ch, ox = cx * C, oz = cz * C, r = rng(hash2(cx, cz) + 5), key = cx + ',' + cz; this.ch.set(key, ch); // aby fungovalo at()
+    const inC = (x, z) => x >= ox && x < ox + C && z >= oz && z < oz + C, T = [], nearT = (x, z, d) => { for (const s of segs) { if (s[6] === 2) continue; const dx = s[2] - s[0], dz = s[3] - s[1]; let k = ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9); k = k < 0 ? 0 : k > 1 ? 1 : k; if (Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z) < d) return true; } for (const b of blds) if (Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + 5) return true; return false; };
+    const put = (x, z, t, s, free) => { if (!inC(x, z)) return; const a = this.at(x, z); if (a[2] > 90 || (free && a[1] < 90) || nearT(x, z, t === 4 ? 7.5 : 10)) return; const o = r() * 6.28, to = 0.78 + r() * 0.4; if (this.up && this.up.skr('strom', x, z)) return; T.push([x, a[0] - 0.12, z, t, s, o, to]); };
+    const D = 7.4 / Math.sqrt(this.dens), bl = this.world.blocked(ox + C / 2, oz + C / 2, C * 0.75);
+    for (let j = 0; j < C / D; j++) for (let i = 0; i < C / D; i++) { // les
+      const x = ox + (i + 0.1 + r() * 0.8) * D, z = oz + (j + 0.1 + r() * 0.8) * D; if (!inC(x, z)) { r(); continue; } const a = this.at(x, z); if (a[3] < 150) continue;
+      const kr = this.kraj(x, z, a[0]), con = (Math.sin(x * 0.006 + 1.3) + Math.cos(z * 0.0075)) * 0.29 + 0.5 < kr.p, e = this.at(x + (r() - 0.5) * 14, z + (r() - 0.5) * 14), rim = e && e[3] < 100;
+      if (rim && r() < 0.5) put(x, z, 4, 0.7 + r() * 0.8); else put(x, z, r() < (con ? 0.6 + 0.4 * kr.p : 0.3 * kr.p) ? kr.i[r() * kr.i.length | 0] : kr.l[r() * kr.l.length | 0], (con ? 0.85 : 0.8) + r() * 0.65);
+    }
+    if (r() < 0.45) { const gx = ox + r() * C, gz = oz + r() * C, k = 1 + Math.floor(r() * r() * 8), kr = this.kraj(gx, gz, this.y(Math.min(ox + C - 0.1, gx), Math.min(oz + C - 0.1, gz))), druh = kr.m[r() * kr.m.length | 0]; for (let i = 0; i < k * 2; i++) { const a = r() * 6.28, d = r() * (4 + k * 2.4); put(gx + Math.cos(a) * d, gz + Math.sin(a) * d, i < k ? (r() < 0.6 ? druh : kr.m[r() * kr.m.length | 0]) : kr.p === 1 ? 13 : 4, 0.6 + r() * 0.6, true); } }
+    // medze medzi poľami: kríky a sem-tam strom; na strnisku balíky slamy
+    const bal = [], KR = this.kraj(ox + 100, oz + 100, this.y(ox + 100, oz + 100)), ALEJ = KR.m[hash2(cx >> 2, cz >> 2) % KR.m.length]; for (const p of ch.po) for (const q of pasy(p.f, ox, oz, C)) {
+      const W2 = (u, v) => [u * q.ca - v * q.sa, u * q.sa + v * q.ca]; for (let u = q.x + 5; u < q.x + q.L; u += 9) { const h = hash2(Math.round(u), Math.round(q.z)); if (h % 100 < (q.h % 4 ? 9 : 34)) { const [x, z] = W2(u, q.z + 0.6); if (inC(x, z) && this.at(x, z)[1] > 60) put(x, z, h % 11 ? 4 : KR.m[h % KR.m.length], h % 11 ? 0.5 + (h % 70) / 100 : 0.6 + (h % 50) / 100); } }
+      if (q.id >= 0 && CROPS[q.id][4] === 'balik') for (let u = q.x + 20; u < q.x + q.L - 15; u += 34) for (let v = q.z + 14; v < q.z + q.W - 10; v += 26) { const h = hash2(Math.round(u) + 3, Math.round(v)); if (h % 10 > 5) continue; const [x, z] = W2(u + h % 12, v + (h >> 4) % 9); if (inC(x, z) && Math.abs(this.at(x, z)[1] - 64 - q.id * 8) < 3 && !nearT(x, z, 9)) bal.push([x, this.at(x, z)[0], z, h % 314 / 100]); }
+    }
+    const seen = new Set();
+    for (const t of tiles) for (const f of t.waterway || []) { // brehové porasty
+      if (f.t !== 2 || f.b === 'tunnel' || f.c === 'drain' || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue;
+      for (const g of f.r) for (let i = 2; i < g.length; i += 2) { const dx = g[i] - g[i - 2], dz = g[i + 1] - g[i - 1], L = Math.hypot(dx, dz); for (let s = 0; s < L; s += 7) for (const sd of [-1, 1]) { const q = hash2(Math.round(g[i - 2] + s), Math.round(g[i - 1]) * sd), x = g[i - 2] + dx * s / L - dz / L * sd * (3.5 + q % 5 + (f.c === 'river' ? 14 : 0)), z = g[i - 1] + dz * s / L + dx / L * sd * (3.5 + q % 5 + (f.c === 'river' ? 14 : 0)); if (q % 10 < 6) put(x, z, q % 3 ? 4 : KR.v[(q >>> 3) % KR.v.length], 0.6 + (q % 60) / 100); } }
+    }
+    // aleje pri cestách mimo obcí: topole na juhu, ovocné stromy a brezy inde
+    for (const t of tiles) for (const f of t.transportation || []) { if (f.t !== 2 || f.b || !(ROADS[f.c] >= 5 && ROADS[f.c] <= 8) || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C || hash2(Math.round(f.r[0][0] / 400), Math.round(f.r[0][1] / 400)) % 5 > 1) continue; const o = ROADS[f.c] / 2 + 3.2; for (const g of f.r) { let zb = 4; for (let i = 2; i < g.length; i += 2) { const dx = g[i] - g[i - 2], dz = g[i + 1] - g[i - 1], L = Math.hypot(dx, dz) || 1; for (; zb < L; zb += ALEJ === 8 ? 9 : 14) for (const s of [-1, 1]) { const x = g[i - 2] + dx * zb / L - dz / L * o * s, z = g[i - 1] + dz * zb / L + dx / L * o * s, h = hash2(Math.round(x), Math.round(z)); if (h % 8 && inC(x, z) && this.at(x, z)[3] < 100) put(x, z, ALEJ, 0.7 + h % 35 / 100, true); } zb -= L; } } }
+    // domy
+    const B = { p: [], n: [], c: [], u: [] }, poi = []; for (const t of tiles) for (const f of t.poi || []) poi.push([f.r[0][0], f.r[0][1]]);
+    for (const t of tiles) for (const f of t.building || []) {
+      if (f.t !== 3 || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue; const g = f.r[0], n = g.length / 2 - 1; if (n < 3) continue;
+      let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += g[2 * i] / n; az += g[2 * i + 1] / n; } if (!inC(ax, az)) continue; const id = Math.round(ax) + ',' + Math.round(az); if (seen.has(id)) continue; seen.add(id);
+      if (this.world.buildings.some((b) => Math.hypot(b.c[0] - ax, b.c[1] - az) < b.r + 3) || nearT(ax, az, 5) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true)) continue; } // dom nesmie stáť na trati
+      if (this.up && this.up.skr('dom', ax, az)) continue;
+      const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const tp = house(B, g, n, ov && ov.h ? ov.h : f.h || 5, ax, az, ox, oz, (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[0]; }, KR, poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), ov && ov.farba);
+      if (tp) ch.hs.push({ g, n, ax, az, top: tp, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 });
+      const h = hash2(Math.round(ax), Math.round(az)); if (h % 3 === 0 && T.length < 4000) { const an = h % 628 / 100, d = 11 + h % 7; put(ax + Math.cos(an) * d, az + Math.sin(an) * d, h % 5 ? KR.o[(h >>> 3) % KR.o.length] : 4, 0.5 + (h % 40) / 100); }
+    }
+    for (const [x, y, z, a] of bal) { const c = Math.cos(a), s = Math.sin(a), R = 0.72, L = 0.62, N = 12, P = (k, e) => { const t = k / N * 6.2832, q = Math.cos(t) * R; return [x - ox + q * c - e * L * s, y + R - 0.05 + Math.sin(t) * R, z - oz + q * s + e * L * c]; }, tri = (A, D, E, n, col) => { for (const v of [A, D, E]) { B.p.push(...v); B.n.push(...n); B.c.push(...col); B.u.push(0, 0.1, 0); } }; for (let k = 0; k < N; k++) { const t = (k + 0.5) / N * 6.2832, n = [Math.cos(t) * c, Math.sin(t), Math.cos(t) * s], A = P(k, -1), D = P(k + 1, -1), E = P(k + 1, 1), F2 = P(k, 1); tri(A, E, D, n, [0.5, 0.39, 0.17]); tri(A, F2, E, n, [0.5, 0.39, 0.17]); for (const e of [-1, 1]) { const m = [x - ox - e * L * s, y + R - 0.05, z - oz + e * L * c], u = P(k, e), v = P(k + 1, e); if (e > 0) tri(m, u, v, [-s, 0, c], [0.42, 0.32, 0.14]); else tri(m, v, u, [s, 0, -c], [0.42, 0.32, 0.14]); } } }
+    // pouličné lampy pri cestách medzi domami
+    const LP = []; for (const t of tiles) for (const f of t.transportation || []) { if (f.t !== 2 || f.b || !(ROADS[f.c] >= 4 && ROADS[f.c] <= 8) || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue; for (const g of f.r) { let zb = hash2(Math.round(g[0]), Math.round(g[1])) % 30; for (let i = 2; i < g.length; i += 2) { const dx = g[i] - g[i - 2], dz = g[i + 1] - g[i - 1], L = Math.hypot(dx, dz) || 1; for (; zb < L && LP.length < 36; zb += 38) { const o = ROADS[f.c] / 2 + 1.3, x = g[i - 2] + dx * zb / L - dz / L * o, z = g[i - 1] + dz * zb / L + dx / L * o; if (!inC(x, z) || nearT(x, z, 6) || LP.some((q) => Math.hypot(q[0] - x, q[2] - z) < 24) || !ch.hs.some((h) => x > h.x0 - 34 && x < h.x1 + 34 && z > h.z0 - 34 && z < h.z1 + 34) || ch.hs.some((h) => x > h.x0 - 0.6 && x < h.x1 + 0.6 && z > h.z0 - 0.6 && z < h.z1 + 0.6)) continue; LP.push([x, this.at(x, z)[0], z, dz / L, -dx / L]); } zb -= L; } } }
+    const hr = (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0], LV = this.up ? LP.filter((q) => !this.up.skr('lampa', q[0], q[2])) : LP, QL = (ch.lp = LV).map(([x, y, z, nx, nz]) => { const st = (x0, y0, z0, x1, y1, z1, r) => { const k = Math.abs(y1 - y0) > 1; for (const [a, b] of k ? [[r, 0], [0, r], [-r, 0], [0, -r]] : [[0, 1], [0, -1]]) { const n = k ? [Math.sign(a), 0, Math.sign(b)] : [0, b, 0], T = k ? [[x0 + a - b, y0, z0 + b + a], [x0 + a + b, y0, z0 + b - a], [x1 + a + b, y1, z1 + b - a], [x1 + a - b, y1, z1 + b + a]] : [[x0 - nz * r, y0 + b * r, z0 + nx * r], [x0 + nz * r, y0 + b * r, z0 - nx * r], [x1 + nz * r, y1 + b * r, z1 - nx * r], [x1 - nz * r, y1 + b * r, z1 + nx * r]]; for (const w of [0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0]) { const v = T[w]; B.p.push(v[0] - ox, v[1], v[2] - oz); B.n.push(...n); B.c.push(0.2, 0.21, 0.22); B.u.push(0, 0.1, 0); } } }; st(x, y - 0.3, z, x, y + 6, z, 0.055); st(x, y + 6, z, x + nx * 1.3, y + 6.15, z + nz * 1.3, 0.09); const X = x + nx * 1.3, Z = z + nz * 1.3, R = 9; return [X - ox, y + 6.02, Z - oz, [hr(X - R, Z - R), hr(X + R, Z - R), hr(X + R, Z + R), hr(X - R, Z + R)]]; });
+    const grp = new THREE.Group(); if (QL.length) grp.add(lampy(QL)); if (B.p.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); q.setAttribute('wuv', new THREE.Float32BufferAttribute(B.u, 3)); const o = new THREE.Mesh(q, this.wall); o.castShadow = o.receiveShadow = true; grp.add(o); }
+    this.decks(grp, tiles, ox, oz, inC); if (grp.children.length) { ch.bld = grp; ch.G.add(grp); }
+    ch.trees = T; if (T.length) { ch.imp = this.trees.impostors(T, ox, oz); ch.G.add(ch.imp); }
+    if (this.vrstvy) { if (ch.imp) ch.imp.layers.set(VR.stromy); if (ch.bld) ch.bld.traverse((o) => o.layers.set(VR.domy)); }
+  }
+
+  mouths(segs) { // kúsky tunela pri portáloch (spájajú sa s otvorenou traťou)
+    const t = segs.filter((s) => s[6] === 2); if (!t.length) return t; const open = segs.filter((s) => s[6] !== 2), near = (x, z) => open.some((s) => Math.hypot(s[0] - x, s[1] - z) < 0.5 || Math.hypot(s[2] - x, s[3] - z) < 0.5); const m = []; for (const s of t) { if (near(s[0], s[1])) m.push([s[0], s[1]]); if (near(s[2], s[3])) m.push([s[2], s[3]]); } const D = (s) => Math.min(1e9, ...m.map((q) => Math.hypot((s[0] + s[2]) / 2 - q[0], (s[1] + s[3]) / 2 - q[1]))); return t.filter((s) => D(s) < 130).sort((a, b) => D(a) - D(b)).slice(0, 8);
+  }
+
+  /** zakrýva niečo úsečku a → b? (domy a staničné budovy s odstupom m) */
+  hit(ax, ay, az, bx, by, bz, m = 1.3) {
+    const x0 = Math.min(ax, bx) - m, x1 = Math.max(ax, bx) + m, z0 = Math.min(az, bz) - m, z1 = Math.max(az, bz) + m, L = [];
+    for (let i = Math.floor(x0 / C); i <= Math.floor(x1 / C); i++) for (let j = Math.floor(z0 / C); j <= Math.floor(z1 / C); j++) { const c = this.ch.get(i + ',' + j); if (c) for (const h of c.hs) if (h.x1 > x0 && h.x0 < x1 && h.z1 > z0 && h.z0 < z1) L.push(h); }
+    for (const b of this.world.buildings) if (b.c[0] + b.r > x0 && b.c[0] - b.r < x1 && b.c[1] + b.r > z0 && b.c[1] - b.r < z1) L.push(b.box || (b.box = { g: b.pts.flat().concat(b.pts[0]), n: b.pts.length, top: b.y + Math.max(1, b.l) * 3.5 + 5.5 }));
+    if (!L.length) return false; const D = Math.hypot(bx - ax, by - ay, bz - az), k = Math.ceil(D / 0.8);
+    for (let s = 0; s <= k; s++) { const t = s / k, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; for (const h of L) { if (y > h.top + 0.8) continue; let inside = false, near = false; const g = h.g; for (let i = 0; i < h.n; i++) { const p = g[2 * i], q = g[2 * i + 1], u = g[2 * i + 2], v = g[2 * i + 3]; if ((q > z) !== (v > z) && x < (u - p) * (z - q) / (v - q) + p) inside = !inside; const dx = u - p, dz = v - q, f = Math.max(0, Math.min(1, ((x - p) * dx + (z - q) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(p + dx * f - x, q + dz * f - z) < m) near = true; } if (inside || near) return true; } }
+    return false;
+  }
+
+  decks(grp, tiles, ox, oz, inC) { // cestné mosty a viadukty
+    const p = [], n = [], c = []; const quad = (a, b, d, e, col) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [e[0] - a[0], e[1] - a[1], e[2] - a[2]], w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...w) || 1; for (const q of [a, b, d, a, d, e]) { p.push(...q); n.push(w[0] / l, w[1] / l, w[2] / l); c.push(...col); } };
+    for (const t of tiles) for (const f of t.transportation || []) {
+      if (f.t !== 2 || f.b !== 'bridge' || !ROADS[f.c]) continue;
+      for (const g of f.r) {
+        const k = g.length / 2, mi = (k >> 1) * 2; if (!inC(g[mi], g[mi + 1])) continue; const s = [0]; for (let i = 1; i < k; i++) s.push(s[i - 1] + Math.hypot(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1])); const L = s[k - 1]; if (L < 3) continue;
+        const hd = (x, z) => this.demGrid(x - 1, z - 1, 2, 2)[0], y0 = hd(g[0], g[1]), y1 = hd(g[2 * k - 2], g[2 * k - 1]), w = ROADS[f.c] / 2 + 0.8, Q = []; let up = 0;
+        for (let i = 0; i < k; i++) { const seg = i ? Math.ceil((s[i] - s[i - 1]) / 12) : 1; for (let q = i ? 1 : seg; q <= seg; q++) { const e = i ? q / seg : 1, a = i ? i - 1 : 0, x = g[2 * a] + (g[2 * i] - g[2 * a]) * e, z = g[2 * a + 1] + (g[2 * i + 1] - g[2 * a + 1]) * e, S = s[a] + (s[i] - s[a]) * e, y = y0 + (y1 - y0) * S / L + 0.12; Q.push([x, z, y]); for (const r of this.segs(x - 6, z - 6, x + 6, z + 6)) if (Math.hypot((r[0] + r[2]) / 2 - x, (r[1] + r[3]) / 2 - z) < 14) up = Math.max(up, Math.max(r[4], r[5]) + 7.4 - y); } }
+        f.dk = { g, y0: y0 + 0.12, y1: y1 + 0.12, up: Math.max(0, up) }; if (up > 9) { f.dk.up = 0; continue; } const top = f.c === 'path' ? [0.36, 0.33, 0.28] : [0.115, 0.115, 0.12], sd = [0.42, 0.41, 0.385];
+        const E = Q.map((q, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w, nz = (b[0] - a[0]) / l * w, y = q[2] + Math.max(0, up); return [[q[0] - nx - ox, y, q[1] - nz - oz], [q[0] + nx - ox, y, q[1] + nz - oz]]; }), dn = (v, d) => [v[0], v[1] + d, v[2]];
+        for (let i = 1; i < E.length; i++) { const [a, b] = E[i - 1], [d, e] = E[i]; quad(a, b, e, d, top); quad(b, a, d, e, top); quad(dn(a, -1), dn(d, -1), dn(e, -1), dn(b, -1), sd); quad(dn(a, 0.9), dn(d, 0.9), dn(d, -1), dn(a, -1), sd); quad(dn(a, -1), dn(d, -1), dn(d, 0.9), dn(a, 0.9), sd); quad(dn(b, -1), dn(e, -1), dn(e, 0.9), dn(b, 0.9), sd); quad(dn(b, 0.9), dn(e, 0.9), dn(e, -1), dn(b, -1), sd);
+          if (i % 3 === 2 && L > 40) { const mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2, y = a[1] - 1, z = -40; if (!this.net || this.net.near(mx + ox, mz + oz, 5) > 4.5) for (const [u, v, u2, v2] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) quad([mx + u, y, mz + v], [mx + u2, y, mz + v2], [mx + u2, y + z, mz + v2], [mx + u, y + z, mz + v], sd); } }
+      }
+    }
+    if (p.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const o = new THREE.Mesh(q, this.deckM); o.castShadow = o.receiveShadow = true; grp.add(o); }
+  }
+
+  // ------------------------------------------------------------ hory: jedna sieť do 36 km
+  farInit() {
+    const N = this.fN = 401, g = new THREE.BufferGeometry(), I = []; this.fU = new Float32Array(N); for (let i = 0; i < N; i++) { const u = (i / (N - 1)) * 2 - 1; this.fU[i] = Math.sign(u) * (7000 * Math.abs(u) + 29000 * u * u); }
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * N * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * N * 3), 3));
+    for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i; I.push(a, a + N, a + 1, a + 1, a + N, a + N + 1); } g.setIndex(I);
+    this.far = new THREE.Mesh(g, farMat()); this.far.frustumCulled = false; this.far.visible = false; this.scene.add(this.far); this.fC = null; this.fJob = null;
+  }
+  farUpdate(x, z) {
+    if (this.fJob) { const t0 = performance.now(); while (performance.now() - t0 < (this.fast ? 40 : 3)) if (this.fJob.next().done) { this.fJob = null; break; } return; }
+    const gx = Math.round(x / 1500) * 1500, gz = Math.round(z / 1500) * 1500; if (this.fC && this.fC[0] === gx && this.fC[1] === gz && !this.fRe) return;
+    const T = this.t, D = [], Vv = []; let wait = false;
+    for (const [zz, R, A, fn] of [[10, 36000, D, 'dem'], [12, 9000, D, 'dem'], [12, 9000, Vv, 'vec'], [9, 36000, Vv, 'vec']]) for (let a = Math.floor(T.tx(gx - R, zz)); a <= Math.floor(T.tx(gx + R, zz)); a++) for (let b = Math.floor(T.ty(gz - R, zz)); b <= Math.floor(T.ty(gz + R, zz)); b++) { const t = T[fn](zz, a, b); A.push(t); if (!t.ok) wait = true; }
+    if (wait) return; this.fC = [gx, gz]; this.fRe = false; this.fJob = this.farBuild(gx, gz, Vv);
+  }
+  * farBuild(gx, gz, vec) {
+    const N = this.fN, U = this.fU, T = this.t, img = {};
+    for (const [zz, R, S] of [[9, 36000, 1024], [12, 9000, 2048]]) { // povrch pre diaľku: rovnaká mapa, menšia mierka
+      const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), k = S / (2 * R), nul = { fill() {}, save() {}, restore() {}, clip() {}, transform() {}, fillRect() {} }; g.fillStyle = '#5a7030'; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, (R - gx) * k, (R - gz) * k);
+      const F = (l) => vec.filter((t) => t.ok === 1 && t.z === zz).flatMap((t) => t.data[l] || []), f1 = (f, col) => { g.fillStyle = col; g.fill(pathOf(f), 'evenodd'); }; let q = 0;
+      for (const f of F('landuse')) if (f.t === 3) { if (f.c === 'residential') f1(f, '#76784f'); else if (f.c === 'industrial' || f.c === 'quarry' || f.c === 'commercial') f1(f, '#98948a'); } yield;
+      for (const f of F('landcover')) if (f.t === 3 && f.c === 'farmland') { if (zz === 12) fields(g, nul, f, Math.max(gx - R, f.x0), Math.max(gz - R, f.z0), Math.min(2 * R, Math.max(f.x1 - f.x0, f.z1 - f.z0)), false); else f1(f, ['#8a8a42', '#96904c', '#6f7f36'][Math.abs(Math.round(f.x0)) % 3]); if (++q % 40 === 0) yield; } yield;
+      for (const f of F('landcover')) if (f.t === 3) { if (f.c === 'wood') f1(f, '#2a3a1c'); else if (f.c === 'rock') f1(f, '#8b877c'); } yield;
+      if (zz === 12) { g.lineCap = 'round'; for (const f of F('transportation')) if (f.t === 2 && ROADS[f.c] >= 5 && f.b !== 'tunnel') { g.strokeStyle = '#77756e'; g.lineWidth = Math.max(9, ROADS[f.c]); g.stroke(pathOf(f)); } for (const f of F('waterway')) if (f.t === 2 && f.c === 'river') { g.strokeStyle = '#0000ff'; g.lineWidth = 12; g.stroke(pathOf(f)); } }
+      for (const f of F('water')) if (f.t === 3) f1(f, '#0000ff'); yield; img[zz] = { c, d: g.getImageData(0, 0, S, S).data, R, S }; yield;
+    }
+    const pick = (q, x, z) => { const i = Math.min(q.S - 1, Math.max(0, Math.floor((x - gx + q.R) / (2 * q.R) * q.S))), j = Math.min(q.S - 1, Math.max(0, Math.floor((z - gz + q.R) / (2 * q.R) * q.S))); return (j * q.S + i) * 4; };
+    const hh = new Float32Array(N * N), px = new Float64Array(N), p2 = new Float64Array(N); for (let i = 0; i < N; i++) { px[i] = T.tx(gx + U[i], 10) * 512 - 0.5; p2[i] = T.tx(gx + U[i], 12) * 512 - 0.5; }
+    const smp = (zz, u, v) => { const a = Math.floor(u), J = Math.floor(v), fa = u - a, fv = v - J, get = (i, j) => { const t = T.d.get(zz + '/' + (i >> 9) + '/' + (j >> 9)); return t && t.ok === 1 ? t.data.h[(j & 511) * 512 + (i & 511)] : NaN; }; return (get(a, J) * (1 - fa) + get(a + 1, J) * fa) * (1 - fv) + (get(a, J + 1) * (1 - fa) + get(a + 1, J + 1) * fa) * fv; };
+    for (let j = 0; j < N; j++) {
+      const z = gz + U[j], v = T.ty(z, 10) * 512 - 0.5, v2 = T.ty(z, 12) * 512 - 0.5;
+      for (let i = 0; i < N; i++) { const nr = Math.abs(U[i]) < 8800 && Math.abs(U[j]) < 8800; let h = nr ? smp(12, p2[i], v2) : smp(10, px[i], v); if (h !== h) h = smp(10, px[i], v); if (h !== h) h = 0; const q = nr ? img[12] : img[9], o = pick(q, gx + U[i], z); if (q.d[o] === 42 && q.d[o + 1] === 58) h += 9 + hash2(i + gx, j + gz) % 5; hh[j * N + i] = h; }
+      if (j % 6 === 5) yield;
+    }
+    const g = this.far.geometry, P = g.attributes.position.array.slice(), M = g.attributes.normal.array.slice();
+    for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) {
+      const k = j * N + i, i0 = Math.max(0, i - 1), i1 = Math.min(N - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(N - 1, j + 1), nx = (hh[j * N + i0] - hh[j * N + i1]) / (U[i1] - U[i0]), nz = (hh[j0 * N + i] - hh[j1 * N + i]) / (U[j1] - U[j0]), l = Math.hypot(nx, 1, nz);
+      const d = Math.hypot(U[i], U[j]); P[3 * k] = U[i]; P[3 * k + 1] = hh[k] - 2 - d * d / 12742000; P[3 * k + 2] = U[j]; M[3 * k] = nx / l; M[3 * k + 1] = 1 / l; M[3 * k + 2] = nz / l;
+    } if (j % 40 === 39) yield; }
+    // lesy na vzdialených svahoch: redšie a o niečo väčšie stromy do 5,5 km
+    const TT = [], HH = (x, z) => { const inv = (v) => { const a = Math.abs(v), u = (-7000 + Math.sqrt(7000 * 7000 + 4 * 29000 * a)) / 58000; return (Math.sign(v) * u + 1) / 2 * (N - 1); }, u = inv(x), v = inv(z), i = Math.min(N - 2, Math.floor(u)), j = Math.min(N - 2, Math.floor(v)), a = u - i, b = v - j, k = j * N + i; return (hh[k] * (1 - a) + hh[k + 1] * a) * (1 - b) + (hh[k + N] * (1 - a) + hh[k + N + 1] * a) * b; };
+    const FR = this.full ? 7500 : 5500, SP = this.full ? 34 : 40, HS = [];
+    if (this.dens > 0.6) for (let z = -Math.floor(FR / SP) * SP; z < FR; z += SP) { for (let x = -Math.floor(FR / SP) * SP; x < FR; x += SP) { const h = hash2(Math.round((gx + x) / SP), Math.round((gz + z) / SP)), X = x + h % SP, Y = z + (h >>> 8) % SP, o = pick(img[12], gx + X, gz + Y), I = img[12].d, dd = X * X + Y * Y; if (dd > FR * FR) continue;
+      if (I[o] === 118 && I[o + 1] === 120) { if ((h >>> 6) % 10 < 7) HS.push([X, HH(X, Y) - 2.6 - dd / 12742000, Y, (h >>> 3) % 628 / 100, (h >>> 9) % 100 / 100, (h >>> 13) % 100 / 100, 0.8 + (h >>> 17) % 60 / 100]); continue; }
+      if (I[o] !== 42 || I[o + 1] !== 58 || (dd > 2.5e7 && h % 2)) continue; const y = HH(X, Y) - 13 - (X * X + Y * Y) / 12742000; TT.push([gx + X, y, gz + Y, ((kr) => (Math.sin((gx + X) * 0.006 + 1.3) + Math.cos((gz + Y) * 0.0075)) * 0.29 + 0.5 < kr.p ? kr.i[(h >>> 4) % kr.i.length] : kr.l[(h >>> 4) % kr.l.length])(this.kraj(gx + X, gz + Y, y + 13)), 1.25 + (h >>> 12) % 60 / 100, (h % 628) / 100, 0.7 + (h >>> 16) % 30 / 100]); } if (Math.round(z / SP) % 20 === 0) yield; }
+    if (this.farT) { this.scene.remove(this.farT); this.farT.geometry.dispose(); } this.farT = this.trees.impostors(TT, gx, gz, true); this.farT.position.set(gx, 0, gz); this.scene.add(this.farT); if (this.vrstvy) this.farT.layers.set(VR.stromy);
+    if (this.farH) { this.scene.remove(this.farH); this.farH.geometry.dispose(); } { const G = new THREE.InstancedBufferGeometry(), a = new Float32Array(HS.length * 4), b = new Float32Array(HS.length * 4); HS.forEach((h, i) => { a.set(h.slice(0, 4), i * 4); b.set([h[4], h[5], 0, h[6]], i * 4); }); G.setAttribute('position', this.fh.p); G.setAttribute('normal', this.fh.n); G.setAttribute('ro', this.fh.c); G.setAttribute('ia', new THREE.InstancedBufferAttribute(a, 4)); G.setAttribute('ib', new THREE.InstancedBufferAttribute(b, 4)); G.instanceCount = HS.length; this.farH = new THREE.Mesh(G, this.fh.m); this.farH.frustumCulled = false; this.farH.position.set(gx, 0, gz); this.scene.add(this.farH); }
+    const tx = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }; for (const [u, z] of [[SHARE.uFa, 12], [SHARE.uFb, 9]]) { if (u.value) u.value.dispose(); u.value = tx(img[z].c); } SHARE.uFc.value.set(gx, gz);
+    g.attributes.position.array.set(P); g.attributes.normal.array.set(M); for (const a of ['position', 'normal']) g.attributes[a].needsUpdate = true; this.far.position.set(gx, 0, gz); this.far.visible = true;
+  }
+
+  lodOf(d, old) { const q = this.full ? [340, 1000] : [420, 900], h = 60; if (old === 0 && d < q[0] + h) return 0; if (d < q[0]) return 0; if (old === 1 && d < q[1] + h) return 1; return d < q[1] ? 1 : 2; }
+
+  /** vzdialenosť s ohľadom na trať vpredu: pás pri koľaji sa pripraví skôr a hneď v plných detailoch */
+  eff(X, Y, d) { let e = d; for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const q = Math.hypot(X - w[0], Y - w[1]); if (q < 420) e = Math.min(e, q + Math.max(0, w[2] - (this.full ? 850 : 500))); } return e; }
+
+  update(cam, center, sky, dt) {
+    SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value); SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
+    const R = Math.ceil(this.range / C) + 1, cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
+    for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
+      const X = (cx + a + 0.5) * C, Y = (cz + b + 0.5) * C, d = Math.hypot(X - center.x, Y - center.z); if (d > this.range + 100) continue; const c = this.ch.get((cx + a) + ',' + (cz + b)), e = this.eff(X, Y, d), l = this.lodOf(e, c ? c.lod : -1);
+      if (!c) { miss++; hole = Math.min(hole, Math.max(0, d - 145)); todo.push([e, cx + a, cz + b, l]); } else { c.G.visible = true; if (c.lod !== l) todo.push([e + (l > c.lod ? 12000 : e < 900 ? 700 : 2500), cx + a, cz + b, l]); }
+    }
+    // za dohľadom: územie pri trati, kam vlak príde (zatiaľ sa nekreslí)
+    const pre = new Set(); for (const w of this.way || []) { if (w[2] > this.ah) { if (w[2] % 900 === 0) { this.t.vec(14, Math.floor(this.t.tx(w[0], 14)), Math.floor(this.t.ty(w[1], 14))); this.t.dem(14, Math.floor(this.t.tx(w[0], 14)), Math.floor(this.t.ty(w[1], 14))); } continue; } for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const x = Math.floor(w[0] / C) + a, z = Math.floor(w[1] / C) + b, k = x + ',' + z; if (pre.has(k)) continue; const d = Math.hypot((x + 0.5) * C - center.x, (z + 0.5) * C - center.z); if (d <= this.range + 100) continue; pre.add(k); const c = this.ch.get(k); if (c) c.G.visible = false; else todo.push([d + 1500, x, z, 2]); } }
+    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? 60 : 5; let made = 0;
+    for (const [, x, z, l] of todo) { if (this.build(x, z, l)) made++; if (performance.now() - t0 > lim) break; }
+    this.miss = miss; SHARE.uHole.value = Math.max(0, hole); this.trees.u.uHole.value = SHARE.uHole.value;
+    for (const [k, c] of this.ch) if (Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350 && !pre.has(k)) { this.drop(c); this.ch.delete(k); }
+    this.farUpdate(center.x, center.z); if ((this.pr = (this.pr || 0) + dt) > 10) { this.pr = 0; this.t.prune(center.x, center.z, 4.6); }
+    if (made) this.trees.last = null;
+  }
+  /** krytie mapy OSM na teréne (editor) */
+  osmKrytie(k) { SHARE.uOsmK.value = k; }
+  reset() { for (const c of this.ch.values()) this.drop(c); this.ch.clear(); }
+  ready(center) { return this.miss === 0 || (this.miss < 12); }
+}
+
+function scaled(g, f) { // maska má polovičné rozlíšenie, kreslí sa rovnakými príkazmi
+  const st = g.setTransform.bind(g), fr = g.fillRect.bind(g); let raw = true;
+  return new Proxy(g, { get(t, k) { if (k === 'setTransform') return (a, b, c, d, e, h) => { raw = a === 1 && e === 0; st(a * f, b * f, c * f, d * f, e * f, h * f); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; }, set(t, k, v) { t[k] = v; return true; } });
+}
+
+// strechy: juh pálená škridla, sever tmavý plech a šindeľ
+const RJ = [[0.33, 0.10, 0.05], [0.30, 0.085, 0.045], [0.26, 0.09, 0.05], [0.36, 0.13, 0.07], [0.17, 0.10, 0.07]], RS = [[0.10, 0.095, 0.09], [0.13, 0.05, 0.035], [0.07, 0.085, 0.075], [0.16, 0.12, 0.09], [0.24, 0.075, 0.045], [0.09, 0.075, 0.065]], PJ = [[0.70, 0.66, 0.54], [0.74, 0.70, 0.62], [0.68, 0.56, 0.34], [0.62, 0.55, 0.40], [0.72, 0.62, 0.44], [0.56, 0.60, 0.50]];
+const PL = [[0.62, 0.55, 0.40], [0.66, 0.62, 0.54], [0.55, 0.47, 0.33], [0.60, 0.44, 0.32], [0.50, 0.53, 0.44], [0.68, 0.66, 0.60], [0.58, 0.50, 0.42], [0.45, 0.36, 0.28]], RF = [[0.24, 0.075, 0.045], [0.19, 0.06, 0.04], [0.10, 0.095, 0.09], [0.16, 0.09, 0.06], [0.28, 0.10, 0.055]];
+function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba) {
+  const id = hash2(Math.round(ax * 2), Math.round(az * 2)), sd = 1 + id % 97, wall = farba || (KR.p > 0.7 && KR.m[0] !== 11 && id % 6 === 0 ? [0.24, 0.13, 0.07] : KR.m[0] === 11 || KR.p < 0.1 ? PJ[id % PJ.length] : PL[id % PL.length]), sev = KR.p > 0.7 && KR.m[0] !== 11, SR = sev ? RS : KR.p < 0.1 || KR.m[0] === 11 ? RJ : RF, roof = SR[(id >>> 4) % SR.length]; let ar = 0, lo = 1e9, hi = -1e9, L = 0, ux = 1, uz = 0;
+  for (let i = 0; i < n; i++) { const x = g[2 * i], z = g[2 * i + 1], x2 = g[2 * i + 2], z2 = g[2 * i + 3], l = Math.hypot(x2 - x, z2 - z), y = gy(x, z); ar += x * z2 - x2 * z; lo = Math.min(lo, y); hi = Math.max(hi, y); if (l > L) { L = l; ux = (x2 - x) / l; uz = (z2 - z) / l; } }
+  const cw = ar > 0 ? 1 : -1; ar = Math.abs(ar) / 2; if (ar < 8) return 0;
+  const small = ar < 420 && H <= 9 && n <= 14, h = ar < 28 ? 2.4 : H <= 5.01 ? (small ? 3.3 + (id % 3) * 1.3 : 4.5 + (id % 3)) : small ? H - 1.5 : H, base = lo - 0.6, top = Math.max(hi, lo + 0.3) + h;
+  const tri = (a, b, c, col, ua, ub, uc) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...w) || 1; for (const [q, t] of [[a, ua], [b, ub], [c, uc]]) { B.p.push(q[0] - ox, q[1], q[2] - oz); B.n.push(w[0] / l, w[1] / l, w[2] / l); B.c.push(...col); B.u.push(...t); } };
+  for (let i = 0; i < n; i++) { let a = [g[2 * i], g[2 * i + 1]], b = [g[2 * i + 2], g[2 * i + 3]]; if (cw > 0) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 2.9)) * 2.9, v0 = base - hi, w = ar < 28 || l < 2.2 ? 0 : sd, P = [[a[0], base, a[1]], [b[0], base, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]], U = [[0, v0, w], [k, v0, w], [k, h, w], [0, h, w]]; tri(P[0], P[1], P[2], wall, U[0], U[1], U[2]); tri(P[0], P[2], P[3], wall, U[0], U[2], U[3]); }
+  const R = [0, 0, 0];
+  if (small) { // sedlová strecha nad opísaným obdĺžnikom
+    let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9; for (let i = 0; i < n; i++) { const a = g[2 * i] * ux + g[2 * i + 1] * uz, c = -g[2 * i] * uz + g[2 * i + 1] * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); c0 = Math.min(c0, c); c1 = Math.max(c1, c); }
+    if (c1 - c0 > a1 - a0) { [ux, uz] = [-uz, ux]; [a0, a1, c0, c1] = [c0, c1, -a1, -a0]; } const e = ar < 28 ? 0.25 : 0.5, rh = (c1 - c0) / 2 * ((sev ? 0.86 : SR === RJ ? 0.55 : 0.62) + (id % 4) * 0.09), cm = (c0 + c1) / 2, hw = (c1 - c0) / 2 + e, dn = e * rh / ((c1 - c0) / 2), Q = (a, c, y) => [a * ux - c * uz, y, a * uz + c * ux];
+    const hip = id % 5 === 0 ? Math.min(hw, (a1 - a0) / 2) : 0, r0 = Q(a0 - (hip ? -hip : e), cm, top + rh), r1 = Q(a1 + (hip ? -hip : e), cm, top + rh), A = Q(a0 - e, cm - hw, top - dn), D = Q(a1 + e, cm - hw, top - dn), F = Q(a0 - e, cm + hw, top - dn), G = Q(a1 + e, cm + hw, top - dn), s = [0, 0, 0], t = [0, hw, 0];
+    tri(D, A, r0, roof, s, s, t); tri(D, r0, r1, roof, s, t, t); tri(F, G, r1, roof, s, s, t); tri(F, r1, r0, roof, s, t, t); const sf = [0.3, 0.27, 0.22]; tri(A, D, r1, sf, R, R, R); tri(A, r1, r0, sf, R, R, R); tri(G, F, r0, sf, R, R, R); tri(G, r0, r1, sf, R, R, R);
+    if (hip) { tri(A, F, r0, roof, s, s, t); tri(G, D, r1, roof, s, s, t); } else { const g0 = Q(a0, cm - hw + e, top), g1 = Q(a0, cm + hw - e, top), g2 = Q(a0, cm, top + rh - 0.02), k0 = Q(a1, cm - hw + e, top), k1 = Q(a1, cm + hw - e, top), k2 = Q(a1, cm, top + rh - 0.02); tri(g0, g1, g2, wall, R, R, R); tri(k1, k0, k2, wall, R, R, R); }
+    if (ar > 60) { const [x, , z] = Q((a0 + a1) / 2 + 1.2, cm + hw * 0.35, 0), y = top + rh * 0.5; boxT(tri, x, z, 0.32, y, top + rh + 0.7, [0.3, 0.13, 0.09]); }
+  } else { const ct = []; for (let i = 0; i < n; i++) ct.push(new THREE.Vector2(g[2 * i], g[2 * i + 1])); const col = ar > 1500 ? [0.30, 0.31, 0.32] : [0.24, 0.235, 0.225]; for (const f of THREE.ShapeUtils.triangulateShape(ct, [])) { const q = f.map((i) => [ct[i].x, top - 0.02, ct[i].y]); const c = (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]); if (c > 0) tri(q[0], q[2], q[1], col, R, R, R); else tri(q[0], q[1], q[2], col, R, R, R); } }
+  if (church && ar > 60) { const [x, z] = [ax + ux * L * 0.42, az + uz * L * 0.42], y = top + 13; boxT(tri, x, z, 2.4, base, y, [0.68, 0.65, 0.56]); const s = 2.8; for (const [a, b, c, d] of [[-s, -s, s, -s], [s, -s, s, s], [s, s, -s, s], [-s, s, -s, -s]]) tri([x + c, y, z + d], [x + a, y, z + b], [x, y + 11, z], [0.12, 0.17, 0.13], R, R, R); }
+  return small ? top + 3.2 : top;
+}
+function boxT(tri, x, z, r, y0, y1, col) { const R = [0, 0, 0]; for (const [a, b, c, d] of [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]]) { const p = [x + c, y0, z + d], q = [x + a, y0, z + b], u = [x + a, y1, z + b], v = [x + c, y1, z + d]; tri(p, q, u, col, R, R, R); tri(p, u, v, col, R, R, R); } const q = (a, b) => [x + a * r, y1, z + b * r]; tri(q(-1, -1), q(-1, 1), q(1, 1), col, R, R, R); tri(q(-1, -1), q(1, 1), q(1, -1), col, R, R, R); }

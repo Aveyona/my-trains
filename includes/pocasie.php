@@ -1,0 +1,57 @@
+<?php
+/**
+ * My Trains: skutočné počasie pre hru. Zdroj Open-Meteo (CC BY 4.0), rovnaký ako v My Weathery.
+ * Slovensko je rozdelené na mriežku asi 15 × 11 km a každé políčko sa pýta najviac raz za 30 minút.
+ * Výšku posiela hra (po 100 m), aby teplota sedela v údolí, nie na okolitých kopcoch. Za deň najviac 5 000 otázok.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'my-trains/v1', '/pocasie', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => 'mytn_pocasie',
+	) );
+} );
+
+function mytn_pocasie( WP_REST_Request $q ) {
+	$x = round( max( 16.75, min( 22.75, (float) $q->get_param( 'x' ) ) ) * 5 ) / 5;
+	$y = round( max( 47.75, min( 49.75, (float) $q->get_param( 'y' ) ) ) * 10 ) / 10;
+	$v = (int) ( round( max( 100, min( 1400, (float) $q->get_param( 'v' ) ) ) / 100 ) * 100 );
+	$k = 'mytn_poc_' . (int) round( $x * 100 ) . '_' . (int) round( $y * 100 ) . '_' . $v;
+	$d = get_transient( $k );
+	if ( false === $d ) {
+		$dn = 'mytn_poc_den_' . gmdate( 'ymd' );
+		$po = (int) get_transient( $dn );
+		if ( $po >= 5000 ) {
+			return new WP_Error( 'pocasie', 'Počasie teraz nie je dostupné.', array( 'status' => 503 ) );
+		}
+		set_transient( $dn, $po + 1, 2 * DAY_IN_SECONDS );
+		$r = wp_remote_get( "https://api.open-meteo.com/v1/forecast?latitude=$y&longitude=$x&elevation=$v&timezone=Europe%2FBerlin&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,visibility,snow_depth", array( 'timeout' => 8 ) );
+		$j = is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
+		$c = is_array( $j ) && is_array( $j['current'] ?? null ) ? $j['current'] : null;
+		$n = function ( $m, $z = 0 ) use ( $c ) {
+			return isset( $c[ $m ] ) && is_numeric( $c[ $m ] ) ? round( (float) $c[ $m ], 2 ) : $z;
+		};
+		$d = $c && isset( $c['temperature_2m'] ) ? array(
+			't'    => $n( 'temperature_2m' ),
+			'kod'  => (int) $n( 'weather_code' ),
+			'zr'   => $n( 'precipitation' ),
+			'obl'  => $n( 'cloud_cover', 40 ),
+			'vie'  => $n( 'wind_speed_10m' ),
+			'smer' => $n( 'wind_direction_10m' ),
+			'vid'  => $n( 'visibility', 30000 ),
+			'sn'   => $n( 'snow_depth' ),
+			'h'    => $v,
+		) : 'chyba';
+		set_transient( $k, $d, is_array( $d ) ? 30 * MINUTE_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
+	}
+	if ( ! is_array( $d ) ) {
+		return new WP_Error( 'pocasie', 'Počasie teraz nie je dostupné.', array( 'status' => 503 ) );
+	}
+	$o = new WP_REST_Response( $d );
+	$o->header( 'Cache-Control', 'public, max-age=600' );
+	return $o;
+}

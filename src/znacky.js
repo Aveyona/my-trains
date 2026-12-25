@@ -1,0 +1,49 @@
+// Značky pri trati: kilometrovníky, rýchlostníky a predzvestníky, výstražné kolíky, sklonovníky, tabuľky pred zastávkou; čísla a prístrešky nástupíšť.
+import * as THREE from 'three';
+import { GROUND_Y } from './nature.js';
+
+const ZN = '0123456789/-,.abcdefABCDEFGHIJKL', N = 8;
+let mat = null;
+/** jeden spoločný obrázok znakov, aby všetky čísla v štvorci boli jediné kreslenie */
+export function cisloMat() {
+  if (mat) return mat; const c = document.createElement('canvas'), S = 64, H = 96; c.width = S * N; c.height = H * 4; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 88px Arial, sans-serif';
+  [...ZN].forEach((z, i) => g.fillText(z, (i % N + 0.5) * S, (Math.floor(i / N) + 0.55) * H, S - 6)); const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
+  return (mat = new THREE.MeshLambertMaterial({ alphaMap: t, alphaTest: 0.4, vertexColors: true }));
+}
+export class Cisla {
+  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; }
+  /** text v rovine: stred o, u = vpravo pre diváka, výška h, farba, najväčšia šírka */
+  text(s, o, u, h, col, sir = 9) {
+    s = [...String(s)].filter((z) => ZN.includes(z)); let w = h * 0.6; if (w * s.length > sir) { h *= sir / (w * s.length); w = sir / s.length; } const nx = -u[1], nz = u[0], k = new THREE.Color(col);
+    s.forEach((z, j) => { const i = ZN.indexOf(z), a = (j - s.length / 2) * w, b = a + w, U = (i % N) / N, V = 1 - Math.floor(i / N) / 4, P = [[a, -h / 2, U, V - 0.25], [b, -h / 2, U + 1 / N, V - 0.25], [b, h / 2, U + 1 / N, V], [a, h / 2, U, V]]; for (const q of [0, 1, 2, 0, 2, 3]) { const [x, y, uu, vv] = P[q]; this.p.push(o[0] + u[0] * x, o[1] + y, o[2] + u[1] * x); this.n.push(nx, 0, nz); this.c.push(k.r, k.g, k.b); this.u.push(uu, vv); } });
+  }
+  get empty() { return !this.p.length; }
+  build() { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['uv', this.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); return g; }
+}
+
+const B = 0xf1f1ec, K = 0x16181a, S = 0x8d9296, C = 0xc4261d, Z = 0xf2c200;
+/** voľné miesto vedľa koľaje: najprv vpravo, potom vľavo; null = nikde */
+export function miesto(world, x, z, fx, fz, od = 2.45) {
+  for (const s of [1, -1]) { const X = x - fz * od * s, Y = z + fx * od * s; if (world.net.near(X, Y, 5) < od - 0.2) continue; const bl = world.blocked(X, Y, 4); if (bl && bl(X, Y, 0.2)) continue; return [X, Y]; } return null;
+}
+/** z = { t: druh, v: hodnota, x, z, y, fx, fz } (f = smer jazdy, pre ktorý značka platí) */
+export function znacka(b, T, z, world, ox, oz) {
+  const km = z.t === 'km', m = miesto(world, z.x, z.z, z.fx, z.fz, z.t === 's' ? 2.75 : 2.45); if (!m) return;
+  if (world.obj && world.obj('znacka', m[0], m[1], z.y - 0.6, 0.6, 3.2, { zt: z.t, v: z.v })) return;
+  const X = m[0] - ox, Q = m[1] - oz, y = z.y, u = [-z.fz, z.fx], ry = Math.atan2(-z.fx, -z.fz), pt = (a, h, o) => [X + u[0] * a - z.fx * (o + 0.05), y + h, Q + u[1] * a - z.fz * (o + 0.05)], tyc = (h, r = 0.035, c = S) => b.rod([X, y + GROUND_Y - 0.2, Q], [X, y + h, Q], r, c, 6);
+  const tab = (h, w, v, c) => (km ? b.box(X, y + h, Q, w, v, 0.075, c, ry) : b.box(...pt(0, h, 0), w, v, 0.03, c, ry)), cis = (s, h, v, c, sir) => T.text(s, pt(0, h, 0.025), u, v, c, sir);
+  if (km) { const k = Math.floor(z.v / 1000), hm = Math.round(z.v % 1000 / 100), cel = hm === 0; tyc(cel ? 1.0 : 0.75); const h = cel ? 1.15 : 0.9, w = Math.max(0.3, String(k).length * 0.15 + 0.08); tab(h, w, 0.52, B); for (const s of [1, -1]) { const o = 0.042 * s, U = [u[0] * s, u[1] * s], c = [X - z.fx * o, 0, Q - z.fz * o]; T.text(k, [c[0], y + h + 0.12, c[2]], U, 0.24, K, w - 0.05); T.text(hm, [c[0], y + h - 0.13, c[2]], U, 0.2, K); } return; }
+  if (z.t === 'v') { tyc(2.35); tab(2.1, 0.5, 0.62, K); b.box(...pt(0, 2.1, 0.006), 0.44, 0.56, 0.03, B, ry); cis(z.v, 2.1, 0.36, K, 0.4); return; }
+  if (z.t === 'w') { tyc(1.95); const tr = (r, o, c) => b.tri(pt(-r, 2.1 + r * 0.62, o), pt(0, 2.1 - r * 1.0, o), pt(r, 2.1 + r * 0.62, o), c); tr(0.52, 0.03, K); tr(0.44, 0.036, Z); b.tri(pt(0.52, 2.42, 0.0), pt(0, 1.58, 0.0), pt(-0.52, 2.42, 0.0), S); T.text(z.v, pt(0, 2.17, 0.045), u, 0.26, K, 0.46); return; }
+  if (z.t === 'k') { for (let i = 0; i < 6; i++) b.rod([X, y + GROUND_Y + i * 0.42, Q], [X, y + GROUND_Y + (i + 1) * 0.42, Q], 0.075, i % 2 ? B : C, 8); return; }
+  if (z.t === 'z') { tyc(1.75); tab(1.75, 1.5, 0.46, K); b.box(...pt(0, 1.75, 0.006), 1.44, 0.4, 0.03, B, ry); for (const a of [-0.42, 0, 0.42]) { const P = (d, h) => pt(a + d, 1.75 + h, 0.026); b.quad(P(-0.17, -0.2), P(-0.03, -0.2), P(0.17, 0.2), P(0.03, 0.2), K); } return; }
+  if (z.t === 's') { tyc(1.5, 0.05, B); const a = Math.max(-0.5, Math.min(0.5, z.v / 24)); for (const s of [1, -1]) { const n = a * s, L = 0.62, c = Math.cos(n) * L, h = Math.sin(n) * L, o = 0.055 * s, P = (d, e) => [X + u[0] * d * s - z.fx * o, y + 1.35 + e, Q + u[1] * d * s - z.fz * o]; b.quad(P(0, -0.13), P(c, h - 0.13), P(c, h + 0.13), P(0, 0.13), B); b.quad(P(0, 0.13), P(c, h + 0.13), P(c, h - 0.13), P(0, -0.13), S); T.text(Math.abs(z.v), [X + u[0] * 0.3 * s - z.fx * (o + 0.012 * s), y + 1.35 + h * 0.48, Q + u[1] * 0.3 * s - z.fz * (o + 0.012 * s)], [u[0] * s, u[1] * s], 0.19, K); } }
+}
+
+/** číslo nástupišťa, prístrešok alebo strecha; i = riadok, M = { mx, mz, Y, W, a: os naprieč, L: dĺžka poľa } */
+export function vybava(b, T, p, i, M) {
+  const n = p.rows.length, { mx, mz, Y, W, a } = M, t = [-a[1], a[0]], ry = Math.atan2(-a[1], a[0]), at = (o, s, h) => [mx + a[0] * o + t[0] * s, Y + h, mz + a[1] * o + t[1] * s];
+  if (p.n && i % 6 === 2) { const v = 0.52, w = Math.max(0.5, p.n.length * 0.26 + 0.16); b.box(...at(0, 0, 3.0), w, v, 0.07, 0x12408f, ry); for (const s of [1, -1]) T.text(p.n, at(0, 0.045 * s, 3.0), [-a[0] * s, -a[1] * s], 0.36, 0xffffff, w - 0.1); }
+  if (p.k === 1 && i === Math.floor(n / 2) && W > 1.9) { const g = 0x5b6a70, D = Math.min(1.5, W - 1.0), z0 = M.vol * (W / 2 - D / 2 - 0.12); for (const s of [-1.9, 1.9]) for (const o of [-D / 2, D / 2]) b.rod(at(z0 + o, s, 0), at(z0 + o, s, 2.35), 0.04, g); b.box(...at(z0, 0, 2.42), D + 0.35, 0.08, 4.2, 0x3e4a50, ry).box(...at(z0 + (M.vol || 1) * D / 2, 0, 1.25), 0.03, 1.8, 3.8, 0x9fb4bb, ry).box(...at(z0 + (M.vol || 1) * (D / 2 - 0.3), 0, 0.45), 0.4, 0.05, 3.0, 0x8a5a2c, ry); for (const s of [-1.9, 1.9]) b.box(...at(z0, s, 1.25), D, 1.8, 0.03, 0x9fb4bb, ry); }
+  if (p.k === 2 && i > n * 0.25 && i < n * 0.75 && W > 2) { const w = W - 0.5; b.box(...at(0, 0, 3.75), w, 0.12, M.L + 0.05, 0x6d7478, ry).box(...at(0, 0, 3.62), 0.24, 0.16, M.L + 0.05, 0x4c5358, ry); for (const s of [-1, 1]) b.box(...at(s * w / 2, 0, 3.7), 0.05, 0.3, M.L + 0.05, 0x4c5358, ry); if (i % 2) b.rod(at(0, 0, 0), at(0, 0, 3.7), 0.1, 0x4c5358, 8); }
+}

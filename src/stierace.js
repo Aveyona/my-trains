@@ -1,0 +1,34 @@
+// Čelné sklo kabíny: kvapky dažďa a sneh, stierače s paralelogramovým ramenom (0 vypnuté, 1 pomaly, 2 rýchlo).
+import * as THREE from 'three';
+import { Builder } from './build.js';
+
+const Y0 = 2.66, Y1 = 3.83, Z0 = -8.0, Z1 = -7.14, X0 = 0.05, X1 = 1.12, PER = [0, 2.6, 1.25];
+
+export class Stierace {
+  constructor(cab) {
+    const u = this.u = { uT: { value: 0 }, uP: { value: 0 }, uPer: { value: 2.6 }, uOd: { value: 1e4 }, uN: { value: 0 }, uD: { value: 0 }, uS: { value: 0 }, uF: { value: 1 }, uH: { value: new THREE.Color(0.7, 0.75, 0.8) } }; this.faza = 0; this.mokro = 0; this.zas = 0; this.bezi = 0;
+    const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: `varying vec2 v; uniform float uT,uP,uPer,uOd,uD,uS,uF,uN; uniform vec3 uH; float gS;
+      float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      // každá kvapka má vlastný náhodný život a po zotretí padne inam
+      vec2 vrs(vec2 p,float hust,float r0,float r1){ vec2 i=floor(p),f=fract(p); float zi=h(i+11.3)*9.0+uT/(4.0+7.0*h(i+4.4)), t=fract(zi); i+=mod(floor(zi),61.0)*vec2(17.13,9.71)+gS*vec2(3.71,5.37); float a=h(i),b=h(i+7.7),c=h(i+3.1); if(a>hust) return vec2(0.0); float r=mix(r0,r1,b)*smoothstep(0.0,0.03,t)*(1.0-smoothstep(0.93,1.0,t))+0.001; vec2 q=f-vec2(mix(r,1.0-r,c),mix(r,1.0-r,h(i+1.9))); float d=length(q)/r; return vec2(1.0-smoothstep(0.72,1.0,d),0.5+0.5*q.y/r); }
+      void main(){ float okr=smoothstep(0.045,0.075,v.x)*smoothstep(0.955,0.925,v.x)*smoothstep(0.07,0.1,v.y)*smoothstep(0.94,0.9,v.y);
+        float a=acos(clamp((v.x-0.5)/0.44,-1.0,1.0)), T=6.2831853, s1=mod(uP-a,T), s2=mod(uP-(T-a),T), od=min(s1,s2)*uPer/T+uOd; gS=okr>0.5?mod(floor((uN-a)/T)+floor((uN-T+a)/T),89.0):0.0; float ov=od*(0.05+0.09*max(uD,uS)); float vl=mix(1.0,1.0-exp(-ov*ov*1.4),okr); // po zotretí ostane sklo pár sekúnd čisté
+        vec3 c=vec3(0.0); float al=0.0; float d1=uD*vl; // kvapky
+        if(uD>0.01){ vec2 A=vrs(v*vec2(20.0,27.0),d1*0.62,0.16,0.42), B=vrs(v*vec2(43.0,58.0)+5.0,d1*0.75,0.16,0.4), D=vrs(vec2(v.x*15.0,v.y*3.2+uT*(0.25+0.4*h(vec2(floor(v.x*15.0),2.0)))),d1*0.34,0.05,0.2); float m=max(max(A.x,B.x*0.8),D.x*0.7), sv=A.x>B.x?A.y:B.y; c=mix(uH*0.22,uH*1.05,smoothstep(0.75,0.1,sv)); al=m*0.55; al=max(al,d1*0.05); }
+        if(uS>0.01){ float k=uS*vl; vec2 A=vrs(v*vec2(24.0,32.0)+3.0,k*0.7,0.2,0.46), B=vrs(v*vec2(50.0,66.0),k*0.7,0.2,0.45); float n=max(A.x,B.x)*0.85; float kr=(1.0-okr)*uS*smoothstep(0.1,0.5,h(floor(v*vec2(70.0,90.0)))*0.5+0.35); float x=max(n,kr*0.9); c=mix(c,vec3(0.86,0.9,0.96)*max(uF,0.16),x); al=max(al,x*0.9); }
+        gl_FragColor=vec4(c,al);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+    const b = new Builder(), sklon = Math.atan2(Z1 - Z0, Y1 - Y0), L = Math.hypot(Y1 - Y0, Z1 - Z0); b.box(0, 0, 0, 0.018, L * 0.8, 0.03, 0x101112).box(0, 0, -0.022, 0.03, L * 0.7, 0.014, 0x2a2d2e); const list = b.build(), rb = new Builder(); rb.box(0, 0.5, 0, 0.022, 1, 0.016, 0x1b1d1e); const ram = rb.build(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }); this.G = [];
+    for (const e of [0, 1]) { const g = new THREE.Group(); g.rotation.y = e ? Math.PI : 0; cab.scene.add(g); for (const s of [-1, 1]) {
+      const a = s > 0 ? X0 : -X1, c = s > 0 ? X1 : -X0, q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([a, Y0, Z0, c, Y0, Z0, c, Y1, Z1, a, Y1, Z1], 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const sk = new THREE.Mesh(q, m); sk.renderOrder = 6; g.add(sk);
+      const P = new THREE.Group(); P.position.set((a + c) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2 - 0.03); P.rotation.x = sklon; const l = new THREE.Mesh(list, mat), r = new THREE.Mesh(ram, mat); P.add(l, r); g.add(P); this.G.push({ l, r, w: c - a, L }); } }
+  }
+  /** rez = 0–2, dazd a sneh 0–1, v = rýchlosť m/s; vráti true, keď lišta práve obrátila smer */
+  update(dt, rez, dazd, sneh, svetlo, farba) {
+    const u = this.u; u.uT.value = (u.uT.value + dt) % 1000; const k = dazd > 0.03 || sneh > 0.03 ? 1 : 0; this.mokro += ((k ? Math.min(1, 0.45 + dazd * 0.6) * (dazd > 0.03 ? 1 : 0) : 0) - this.mokro) * (1 - Math.exp(-dt / (k ? 5 : 35))); this.zas += ((sneh > 0.03 ? Math.min(1, 0.5 + sneh * 0.5) : 0) - this.zas) * (1 - Math.exp(-dt / (sneh > 0.03 ? 6 : 30))); u.uD.value = this.mokro; u.uS.value = this.zas; u.uF.value = svetlo; u.uH.value.copy(farba).multiplyScalar(0.9);
+    const T = PER[rez] || PER[1]; let obrat = false; if (rez || this.faza > 0.02) { const f = this.faza + dt / T * 6.2831853; u.uN.value = (u.uN.value + dt / T * 6.2831853) % 628.31853; obrat = Math.floor(f / Math.PI) !== Math.floor(this.faza / Math.PI); this.faza = f % 6.2831853; if (!rez && f >= 6.2831853) this.faza = 0; u.uOd.value = 0; this.bezi = 1; if (!rez && this.faza === 0) this.od = 0; } else { this.faza = 0; this.od = (this.od ?? 1e4) + dt; u.uOd.value = this.od; }
+    u.uP.value = this.faza; u.uPer.value = T; const x = 0.44 * Math.cos(this.faza); for (const { l, r, w, L } of this.G) { l.position.set(x * w, 0, 0); const dx = x * w, dy = L * 0.46, d = Math.hypot(dx, dy); r.position.set(0, -dy, -0.02); r.rotation.z = -Math.atan2(dx, dy); r.scale.y = d; } return obrat;
+  }
+}

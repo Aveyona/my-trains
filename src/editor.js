@@ -1,0 +1,186 @@
+// My Trains: map editor (upravuje len správca, ostatní si môžu zverejnenú mapu prezerať). Kreslí tú istú krajinu ako hra, navyše vrstvy, výber objektov a ukladanie úprav do konceptu.
+import * as THREE from 'three';
+import { Net } from './net.js';
+import { Sky } from './sky.js';
+import { World, vnutri } from './world.js';
+import { Land } from './land.js';
+import { detailTex, Grass, Trees } from './nature.js';
+import { Okolie } from './okolie.js';
+import { setRok } from './paint.js';
+import { Upravy, obnovMiesto, DRUHY, SKRYT, VR, stvorec } from './upravy.js';
+
+const CFG = window.MYTN_CONFIG || {}, ADM = !!CFG.spravca, MU = CFG.mapa || {}, app = document.getElementById('mytn-editor');
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytned_' + k)); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('mytned_' + k, JSON.stringify(v)); } catch (e) { /* súkromné okno */ } } };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), bez = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const cis = (v, n = 1) => v.toFixed(n).replace('.', ','), sklon = (n, a, b, c) => n + ' ' + (n === 1 ? a : n > 1 && n < 5 ? b : c);
+async function api(cesta, telo) {
+  const r = await fetch(CFG.api + (cesta ? '/' + cesta : ''), telo ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': CFG.nonce }, body: JSON.stringify(telo) } : { headers: { 'X-WP-Nonce': CFG.nonce }, cache: 'no-store' });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(r.status === 403 ? 'Prihlásenie vypršalo. Obnov stránku a prihlás sa.' : j.message || 'Server neodpovedá (' + r.status + ').'); e.kod = r.status; throw e; } return j;
+}
+
+/** vrstvy: kľúč, názov, čo sa v nej vyberá */
+const VRSTVY = [
+  ['osm', 'Mapa OSM', null], ['kolaje', 'Koľaje a priecestia', ['kolaj', 'priecestie']], ['trakcia', 'Trakčné vedenie', ['stoziar']], ['navestidla', 'Návestidlá a značky', ['navestidlo', 'znacka']],
+  ['stanice', 'Stanice a nástupištia', ['stanica', 'nastupiste']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom']], ['upravy', 'Moje úpravy', null],
+].filter((v) => ADM || v[0] !== 'upravy');
+const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
+
+app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Načítavam mapu…</span></div>';
+Promise.all([fetch(CFG.track + 'index.json' + (CFG.trackVer || '')).then((r) => { if (!r.ok) throw new Error('koľaje sa nenačítali (' + r.status + ')'); return r.json(); }), ADM ? api('') : { stv: {} }]).then(([d, k]) => start(d, k)).catch((e) => { app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Editor sa nepodarilo spustiť: ' + esc(e.message) + '</span></div>'; });
+
+function start(data, koncept) {
+  app.innerHTML = `<canvas class="e-cv"></canvas>
+  <header class="e-top"><b>${ADM ? 'Map editor' : 'Mapa krajiny'}</b><div class="e-hl"><input type="search" placeholder="Stanica alebo súradnice" aria-label="Hľadať stanicu" autocomplete="off"><div class="e-na" hidden></div></div>
+    <span class="e-stav" role="status"></span>${ADM ? '<button data-a="spat" title="Krok späť (Ctrl+Z)">Späť</button><button data-a="znova" title="Znova (Ctrl+Y)">Znova</button><button data-a="historia">História</button>' : ''}<button data-a="pomoc" title="F1">Pomoc</button>${ADM ? '<button class="hl" data-a="zverejni">Zverejniť</button>' : `<a class="e-hra hl" href="${esc(CFG.hraUrl)}">Do hry</a>`}</header>
+  <aside class="e-vr"><h2>Vrstvy</h2><ul></ul><label class="e-op">Krytie mapy OSM<input type="range" min="10" max="100" step="5"></label><h2>Pohľad</h2><div class="e-po"><button data-a="zhora" title="T">Zhora</button><button data-a="sever" title="N">Na sever</button></div><label class="e-op">Hodina <output></output><input type="range" min="0" max="23.5" step="0.5" data-h></label></aside>
+  <aside class="e-ob" hidden></aside><div class="e-dole"><span data-k="pol"></span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, Mapterhorn</span></div><div class="e-toast" role="status"></div><dialog class="e-dlg"></dialog>`;
+  const K = (s) => app.querySelector(s), cv = K('.e-cv'), box = K('.e-ob'), dlg = K('.e-dlg'); let tT = 0; const toast = (t, zle) => { const e = K('.e-toast'); e.textContent = t; e.className = 'e-toast on' + (zle ? ' zle' : ''); clearTimeout(tT); tT = setTimeout(() => { e.className = 'e-toast'; }, zle ? 7000 : 3500); };
+
+  // ------------------------------------------------------------ svet ako v hre
+  let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Prehliadač nemá zapnutú 3D grafiku (WebGL).</span></div>'; return; }
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.5, 60000), net = new Net(data, CFG.track, CFG.trackVer), sky = new Sky(renderer, scene), world = new World(scene, net), land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), grass = new Grass(scene, net, world.blocked.bind(world), land), okolie = new Okolie(scene, net, land);
+  const upr = world.up = land.up = ADM ? new Upravy(net) : new Upravy(net, MU.stv, MU.url); world.vrstvy = land.vrstvy = true; land.full = true; land.dens = 1.25; land.range = 1300; world.range = 1500; trees.nearR = 160; grass.set(6, 2); sky.shadow(4096, 110); sky.tiene = true;
+  sky.den = 172; setRok('leto'); trees.rok('leto'); grass.rok(); // editor ukazuje letnú krajinu
+  for (const t of trees.types) { t.leafM.layers.set(VR.stromy); t.trunkM.layers.set(VR.stromy); }
+  const V = Object.assign(Object.fromEntries(VRSTVY.map(([k]) => [k, { on: k !== 'osm', zam: false }])), store.get('vrstvy', {})); let hod = store.get('hodina', 12), kry = store.get('osm', 85);
+  const svetlo = () => { sky.setHour(hod); world.setNight(sky.night); K('.e-vr output').textContent = Math.floor(hod) + ':' + (hod % 1 ? '30' : '00'); };
+
+  // mapa OSM na teréne: dlaždice len pre viditeľné štvorce, bez prednačítania
+  const OBR = new Map(), obr = (z, x, y) => { const k = z + '/' + x + '/' + y; let p = OBR.get(k); if (!p) { p = new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.referrerPolicy = 'strict-origin-when-cross-origin'; i.onload = () => ok(i); i.onerror = () => { ok(null); OBR.delete(k); }; i.src = `https://tile.openstreetmap.org/${k}.png`; }); OBR.set(k, p); if (OBR.size > 500) OBR.delete(OBR.keys().next().value); } return p; };
+  const wx = (x) => (net.raw.lon + x / net.raw.kx + 180) / 360, wy = (z) => (1 - Math.asinh(Math.tan((net.raw.lat - z / net.raw.ky) * Math.PI / 180)) / Math.PI) / 2;
+  land.osm = (cx, cz, lod) => {
+    const C = 200, S = lod ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = S; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (!V.osm.on) { t.prazdna = true; return t; }
+    const g = c.getContext('2d'), z = lod ? 17 : 18, n = 2 ** z, x0 = wx(cx * C) * n, x1 = wx(cx * C + C) * n, y0 = wy(cz * C) * n, y1 = wy(cz * C + C) * n; for (let x = Math.floor(x0); x <= Math.floor(x1); x++) for (let y = Math.floor(y0); y <= Math.floor(y1); y++) obr(z, x, y).then((i) => { if (!i) return; const kx = S / (x1 - x0), ky = S / (y1 - y0); g.drawImage(i, (x - x0) * kx, (y - y0) * ky, kx + 0.5, ky + 0.5); t.needsUpdate = true; }); return t;
+  };
+  const pregeneruj = () => { land.reset(); trees.last = null; }, vrstvy = () => { cam.layers.enableAll(); for (const [k] of VRSTVY) if (VR[k] && !V[k].on) cam.layers.disable(VR[k]); land.osmKrytie(V.osm.on ? kry / 100 : 0); };
+  const zoznamVr = () => { K('.e-vr ul').innerHTML = VRSTVY.map(([k, n, d]) => `<li><label><input type="checkbox" data-v="${k}" ${V[k].on ? 'checked' : ''}>${n}</label>${d ? `<button data-z="${k}" aria-pressed="${V[k].zam}" title="Zamknutá vrstva sa nedá vybrať">${V[k].zam ? 'Zamknuté' : 'Zamknúť'}</button>` : ''}</li>`).join(''); K('.e-op').hidden = !V.osm.on; };
+  K('.e-vr').addEventListener('change', (e) => { const k = e.target.dataset.v; if (!k) return; V[k].on = e.target.checked; store.set('vrstvy', V); land.bezCiest = !V.cesty.on; if (k === 'osm' || k === 'cesty') pregeneruj(); vrstvy(); zoznamVr(); if (vyb && !dostupne(vyb.d)) vyber(null); });
+  K('.e-vr').addEventListener('input', (e) => { if (e.target.type !== 'range') return; if ('h' in e.target.dataset) { hod = +e.target.value; store.set('hodina', hod); svetlo(); } else { kry = +e.target.value; store.set('osm', kry); vrstvy(); } });
+  K('.e-vr ul').addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const q = V[b.dataset.z]; q.zam = !q.zam; store.set('vrstvy', V); zoznamVr(); if (vyb && !dostupne(vyb.d)) vyber(null); });
+  const dostupne = (d) => { const q = VRSTVY.find((v) => v[2] && v[2].includes(d)); return !!q && V[q[0]].on && !V[q[0]].zam; };
+
+  // ------------------------------------------------------------ kamera: otáča sa okolo bodu na zemi
+  const T = new THREE.Vector3(), P = { d: 260, yaw: 0.5, pitch: 0.75 }; let pripravene = false, chod = 0;
+  const zem = (x, z) => { const y = land.at(x, z); return y ? y[0] : net.yNear(x, z, 400) ?? T.y; };
+  function kamera() { const y = zem(T.x, T.z); T.y += (y - T.y) * 0.2; const c = Math.cos(P.pitch), p = cam.position; p.set(T.x + Math.sin(P.yaw) * c * P.d, T.y + Math.sin(P.pitch) * P.d, T.z + Math.cos(P.yaw) * c * P.d); const g = zem(p.x, p.z) + 1.6; if (p.y < g) p.y = g; cam.near = Math.max(0.3, P.d / 400); cam.updateProjectionMatrix(); cam.lookAt(T); cam.updateMatrixWorld(); }
+  const addNet = (e, d) => land.add(world.add(e, d));
+  /** presun na zemepisné miesto; ďalekú stanicu berie ako nový počiatok súradníc */
+  async function prejdi(lon, lat, d) {
+    const my = ++chod; let s = null, m = 1e9; for (const q of net.stations) { const k = Math.hypot((q.lon / 1e7 - lon) * 73, (q.lat / 1e7 - lat) * 111); if (k < m) { m = k; s = q; } } vyber(null); if (d) P.d = d;
+    if (!net.raw || Math.hypot(net.X(lon * 1e7), net.Z(lat * 1e7)) > 30000) { pripravene = false; app.classList.add('cakaj'); net.setOrigin(s); world.reset(); grass.clear(); okolie.reset(); let prvy = true; const X = net.X(lon * 1e7), Z = net.Z(lat * 1e7), add = (e, q) => { if (prvy) { prvy = false; land.origin(net.raw); } addNet(e, q); }; await Promise.race([zverejnene(X, Z, 4500), new Promise((r) => setTimeout(r, 3000))]); await Promise.all([net.load(X, Z, 4500, add), Promise.race([okolie.near(CFG.okolia || {}, X, Z, 9000), new Promise((r) => setTimeout(r, 3000))])]); if (my !== chod) return; app.classList.remove('cakaj'); if (prvy) { toast('Koľaje v okolí sa nenačítali, skús to znova.', true); return; } nacitane.x = X; nacitane.z = Z; pripravene = true; znackyUprav(); }
+    T.set(net.X(lon * 1e7), 0, net.Z(lat * 1e7)); T.y = zem(T.x, T.z); trees.last = null;
+  }
+  const nacitane = { x: 1e9, z: 0 };
+
+  // ------------------------------------------------------------ výber: lúč z kamery proti objektom, ktoré vytvorila krajina
+  const ray = new THREE.Raycaster(), zam = new THREE.Vector2(); const kruzok = (x, z, r, n = 14) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * r, z + Math.sin(i / n * 6.2832) * r]);
+  function kandidati(R, max) {
+    const o = [], ox = R.origin.x, oz = R.origin.z, l = Math.hypot(R.direction.x, R.direction.z) || 1e-6, dx = R.direction.x / l, dz = R.direction.z / l, pri = (x, z, r) => { const a = (x - ox) * dx + (z - oz) * dz; return a > -r && a < max * l + r && Math.abs((x - ox) * dz - (z - oz) * dx) < r; };
+    for (const g of world.loaded.values()) for (const q of g.userData.ed || []) if (dostupne(q.d) && pri(q.x, q.z, q.r + 0.6)) o.push(q);
+    if (dostupne('nastupiste')) for (const p of world.platforms) for (let i = 1; i < p.rows.length; i++) { const a = p.rows[i - 1], b = p.rows[i], x = (a[0] + a[2] + b[0] + b[2]) / 4, z = (a[1] + a[3] + b[1] + b[3]) / 4, r = Math.hypot(a[0] - x, a[1] - z) + 1; if (pri(x, z, r)) o.push({ d: 'nastupiste', x, z, y: a[4] - 0.6, r, h: 1.1, pts: [[a[0], a[1]], [b[0], b[1]], [b[2], b[3]], [a[2], a[3]]], st: p.st, pl: p }); }
+    if (dostupne('priecestie')) for (const x of world.crossings) if (pri(x.x, x.z, 5)) o.push({ d: 'priecestie', x: x.x, z: x.z, y: x.y - 0.6, r: 4, h: 0.9 });
+    for (const c of land.ch.values()) { const X = (c.cx + 0.5) * 200, Z = (c.cz + 0.5) * 200; if (!pri(X, Z, 150)) continue;
+      if (dostupne('dom')) for (const h of c.hs) { const r = Math.hypot(h.x1 - h.x0, h.z1 - h.z0) / 2; if (h.ax === undefined || !pri((h.x0 + h.x1) / 2, (h.z0 + h.z1) / 2, r)) continue; if (!h.ed) { const y = land.y(h.ax, h.az), pts = []; for (let i = 0; i < h.n; i++) pts.push([h.g[2 * i], h.g[2 * i + 1]]); h.ed = { d: 'dom', x: h.ax, z: h.az, y: y - 0.5, r, h: Math.max(3, h.top - y + 0.5), pts }; } o.push(h.ed); }
+      if (dostupne('lampa')) for (const q of c.lp || []) if (pri(q[0], q[2], 0.8)) o.push({ d: 'lampa', x: q[0], z: q[2], y: q[1], r: 0.5, h: 6.4 });
+      if (dostupne('strom')) for (const t of c.trees || []) { const Y = trees.types[t[3]], r = Math.max(0.5, Y.W * t[4] * 0.32); if (pri(t[0], t[2], r)) o.push({ d: 'strom', x: t[0], z: t[2], y: t[1], r, h: Y.H * t[4], druh: t[3] }); } }
+    return o;
+  }
+  /** bod terénu pod kurzorom */
+  function naZemi(R) { let t = 0.5; const p = new THREE.Vector3(); let minulo = 0; for (let i = 0; i < 900 && t < 6000; i++) { R.at(t, p); const y = land.at(p.x, p.z), h = p.y - (y ? y[0] : T.y); if (h <= 0) { let a = minulo, b = t; for (let k = 0; k < 12; k++) { const m = (a + b) / 2; R.at(m, p); if (p.y - (land.at(p.x, p.z)?.[0] ?? T.y) > 0) a = m; else b = m; } R.at(b, p); p.t = b; return p; } minulo = t; t += Math.max(0.4, h * 0.45); } return null; }
+  function luc(e) { const r = cv.getBoundingClientRect(); zam.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(zam, cam); return ray.ray; }
+  function pod(e) {
+    const R = luc(e), z = naZemi(R), max = z ? z.t + 1.5 : 1500, p = new THREE.Vector3(); let naj = null, bt = max;
+    for (const q of kandidati(R, max)) { const a = (q.x - R.origin.x) * R.direction.x + (q.z - R.origin.z) * R.direction.z, l2 = R.direction.x ** 2 + R.direction.z ** 2; let t0 = 0, t1 = bt; if (l2 > 1e-5) { const w = q.r / Math.sqrt(l2) + 0.5; t0 = Math.max(0, a / l2 - w); t1 = Math.min(bt, a / l2 + w); } const y0 = (q.y - R.origin.y) / R.direction.y, y1 = (q.y + q.h - R.origin.y) / R.direction.y; if (Number.isFinite(y0) && Number.isFinite(y1)) { t0 = Math.max(t0, Math.min(y0, y1)); t1 = Math.min(t1, Math.max(y0, y1)); }
+      for (let t = t0; t <= t1; t += 0.2) { R.at(t, p); if (q.pts ? vnutri(q.pts, p.x, p.z) : Math.hypot(p.x - q.x, p.z - q.z) < q.r) { naj = q; bt = t; break; } } }
+    if (!naj && z && dostupne('kolaj')) { let b = null, m = 1.7; for (const s of net.around(z.x, z.z, 4)) { const d = Net.segDist(s, z.x, z.z); if (d < m) { m = d; b = s; } } if (b) { const E = net.edges[b[0]], l = Math.hypot(b[4] - b[2], b[5] - b[3]) || 1, k = ((z.x - b[2]) * (b[4] - b[2]) + (z.z - b[3]) * (b[5] - b[3])) / l, s = E.s[b[1] - 1] + Math.max(0, Math.min(l, k)); const q = net.at(b[0], s); naj = { d: 'kolaj', x: q.x, z: q.z, y: net.y(b[0], s) - 0.4, r: 1.6, h: 0.5, e: b[0], s }; } }
+    return naj;
+  }
+  // obrys vybraného objektu a značky úprav
+  const ciara = (c, w) => { const l = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: c, depthTest: false, transparent: true, fog: false })); l.renderOrder = w; l.frustumCulled = false; scene.add(l); return l; }, obrys = ciara(0xffa040, 20), nad = ciara(0xffffff, 19), moje = ciara(0xff5a48, 18); moje.layers.set(VR.upravy); moje.visible = ADM;
+  function obkresli(l, q) { const v = []; if (q) { const p = q.pts || kruzok(q.x, q.z, q.r), h = q.h; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; v.push(a[0], q.y, a[1], b[0], q.y, b[1], a[0], q.y + h, a[1], b[0], q.y + h, b[1]); if (q.pts || i % 4 === 0) v.push(a[0], q.y, a[1], a[0], q.y + h, a[1]); }); } const g = l.geometry; l.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.dispose(); l.visible = !!q; }
+  function znackyUprav() { const v = []; for (const u of upr.U.values()) { const x = net.X(u.p[0]), z = net.Z(u.p[1]); if (Math.hypot(x - T.x, z - T.z) > 2500) continue; const y = zem(x, z) + 0.3, r = u.d === 'strom' ? Math.max(1, u.r) : 1.2; if (u.d === 'strom') { const k = kruzok(x, z, r, 24); k.forEach((a, i) => { const b = k[(i + 1) % 24]; v.push(a[0], zem(...a) + 0.3, a[1], b[0], zem(...b) + 0.3, b[1]); }); } v.push(x - r * 0.7, y, z - r * 0.7, x + r * 0.7, y, z + r * 0.7, x - r * 0.7, y, z + r * 0.7, x + r * 0.7, y, z - r * 0.7, x, y, z, x, y + 3.5, z); } const g = moje.geometry; moje.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.dispose(); }
+
+  // ------------------------------------------------------------ úpravy, krok späť a ukladanie konceptu
+  const rev = {}, spinave = new Set(), nezv = new Set(); let H = [], Hi = 0, uklada = false, tU = 0, chybaU = '';
+  const prevezmi = (st) => { const U = []; for (const k in rev) delete rev[k]; nezv.clear(); for (const s in st.stv) { rev[s] = st.stv[s].rev; if (!st.stv[s].z) nezv.add(s); U.push(...st.stv[s].u); } upr.nastav(U); };
+  /** kto nie je správca, vidí zverejnené úpravy ako v hre */
+  const zverejnene = (x, z, R) => ADM ? null : upr.load(x, z, R, (l) => { for (const u of l) obnovMiesto(world, land, net.X(u.p[0]), net.Z(u.p[1]), (u.r || 1) + 6); });
+  function stav() { if (!ADM) { K('.e-stav').textContent = 'Len na prezeranie'; return; } const e = K('.e-stav'), n = upr.U.size; e.className = 'e-stav' + (chybaU ? ' zle' : ''); e.textContent = chybaU || (spinave.size || uklada ? 'Ukladám koncept…' : nezv.size ? 'Koncept uložený, hráči ho ešte nevidia' : n ? 'Všetko zverejnené' : 'Zatiaľ bez úprav'); K('[data-a=spat]').disabled = !Hi; K('[data-a=znova]').disabled = Hi >= H.length; K('[data-a=zverejni]').disabled = !nezv.size || !!spinave.size || uklada; }
+  function pouzi(pridat, odobrat) { for (const u of odobrat) upr.odober(u.k); for (const u of pridat) upr.pridaj(u); for (const u of [...pridat, ...odobrat]) { const s = stvorec(u.p); spinave.add(s); nezv.add(s); obnovMiesto(world, land, net.X(u.p[0]), net.Z(u.p[1]), (u.r || 1) + 6); } znackyUprav(); clearTimeout(tU); tU = setTimeout(uloz, 900); stav(); if (upravyOtv) zoznamUprav(); }
+  function urob(pridat, odobrat = []) { H = H.slice(0, Hi); H.push([pridat, odobrat]); Hi++; if (H.length > 300) { H.shift(); Hi--; } pouzi(pridat, odobrat); }
+  const spat = () => { if (!ADM || !Hi) return; const [a, b] = H[--Hi]; vyber(null); pouzi(b, a); }, znova = () => { if (Hi >= H.length) return; const [a, b] = H[Hi++]; vyber(null); pouzi(a, b); };
+  async function uloz() {
+    if (!ADM || uklada) return; uklada = true; clearTimeout(tU); try { while (spinave.size) { const s = spinave.values().next().value; spinave.delete(s); stav(); try { const j = await api('uloz', { s, rev: rev[s] || 0, u: [...upr.U.values()].filter((u) => stvorec(u.p) === s) }); rev[s] = j.rev; chybaU = ''; } catch (e) { spinave.add(s); throw e; } } } catch (e) { chybaU = 'Neuložené: ' + e.message; if (e.kod !== 409 && e.kod !== 403) tU = setTimeout(uloz, 6000); }
+    uklada = false; stav();
+  }
+  addEventListener('beforeunload', (e) => { if (spinave.size || uklada) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ------------------------------------------------------------ panel objektu
+  let vyb = null, upravyOtv = false; const kluc = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const nazov = (q) => q.d === 'stanica' ? 'Staničná budova ' + net.stations[q.st].name : q.d === 'nastupiste' ? 'Nástupište ' + net.stations[q.st].name : q.d === 'znacka' ? ZNACKY[q.zt] || DRUHY.znacka : q.d === 'navestidlo' ? (q.ref && !/^\d+$/.test(q.ref) ? NAV[q.kind] + ' ' + q.ref : NAV[q.kind]) || DRUHY.navestidlo : DRUHY[q.d];
+  function udaje(q) {
+    const o = []; if (q.d === 'kolaj') { const E = net.edges[q.e]; o.push(['Rýchlosť', net.limit(q.e, q.s) + ' km/h'], ['Trať', E.main ? 'hlavná koľaj' : 'staničná alebo vedľajšia'], ['Elektrifikovaná', E.el ? 'áno' : 'nie']); } if (q.d === 'znacka' && q.v !== undefined && q.v !== null) o.push(['Hodnota', q.zt === 'km' ? cis(q.v / 1000, 1) + ' km' : q.zt === 's' ? q.v + ' ‰' : q.zt === 'v' || q.zt === 'w' ? q.v * (q.v < 20 ? 10 : 1) + ' km/h' : q.v]);
+    if (['dom', 'stanica', 'strom'].includes(q.d)) o.push(['Výška', cis(q.h) + ' m']); const g = upr.gps(q.x, q.z); o.push(['Poloha', cis(g[1] / 1e7, 5) + ' ; ' + cis(g[0] / 1e7, 5)], ['Pôvod', 'vytvorila hra podľa mapy']); return o;
+  }
+  function vyber(q) {
+    vyb = q; upravyOtv = false; obkresli(obrys, q); if (!q) { box.hidden = true; return; } const s = ADM && SKRYT.includes(q.d); box.hidden = false;
+    box.innerHTML = `<h2>${esc(nazov(q))}</h2><dl>${udaje(q).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${s && q.d === 'strom' ? '<label class="e-op">Vyčistiť okolie <output>len tento strom</output><input type="range" min="0" max="60" step="1" value="0" data-r></label>' : ''}<div class="e-tl">${s ? '<button class="hl" data-b="skry">Skryť</button>' : ''}<button data-b="kam">Ukázať zblízka</button></div>${s || !ADM ? '' : '<p>Tento objekt má v hre funkciu. Upravovať sa bude dať v ďalších etapách editora.</p>'}`;
+  }
+  function skry() { if (!ADM || !vyb || !SKRYT.includes(vyb.d)) return; const r = box.querySelector('[data-r]'), u = { k: kluc(), t: 'skry', d: vyb.d, p: upr.gps(vyb.x, vyb.z) }; if (vyb.d === 'strom') u.r = r && +r.value ? +r.value : 1.2; const n = nazov(vyb); vyber(null); urob([u]); toast(n + (u.r > 2 ? ' a stromy okolo sú skryté.' : ' je skryté.') + ' Ctrl+Z to vráti.'); }
+  function zoznamUprav() {
+    if (!ADM) return;
+    vyb = null; obkresli(obrys, null); upravyOtv = true; box.hidden = false; const L = [...upr.U.values()].map((u) => ({ u, m: Math.hypot(net.X(u.p[0]) - T.x, net.Z(u.p[1]) - T.z) })).sort((a, b) => a.m - b.m);
+    box.innerHTML = `<h2>Moje úpravy</h2>${L.length ? `<p>${sklon(L.length, 'úprava', 'úpravy', 'úprav')}, najbližšie hore.</p><ul class="e-uz">${L.slice(0, 200).map(({ u, m }) => `<li><button data-ist="${u.k}">Skryté: ${esc(DRUHY[u.d])}${u.r > 2 ? ' do ' + Math.round(u.r) + ' m' : ''}<small>${m < 950 ? Math.round(m) + ' m' : cis(m / 1000) + ' km'} odtiaľto</small></button><button data-obn="${u.k}">Obnoviť</button></li>`).join('')}</ul>` : '<p>Zatiaľ si nič neupravil. Klikni v krajine na dom, strom, stožiar alebo značku.</p>'}`;
+  }
+  box.addEventListener('input', (e) => { if (!('r' in e.target.dataset)) return; const r = +e.target.value; box.querySelector('output').textContent = r ? 'do ' + r + ' m' : 'len tento strom'; obkresli(obrys, r ? { ...vyb, r, h: 0.6, y: vyb.y + 0.2 } : vyb); });
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.b === 'skry') skry(); else if (b.dataset.b === 'kam') zblizka(); else if (b.dataset.obn) { const u = upr.U.get(b.dataset.obn); if (u) urob([], [u]); } else if (b.dataset.ist) { const u = upr.U.get(b.dataset.ist); prejdi(u.p[0] / 1e7, u.p[1] / 1e7, Math.max(60, (u.r || 1) * 4)).then(() => { zoznamUprav(); znackyUprav(); }); } });
+  const zblizka = () => { if (!vyb) return; T.x = vyb.x; T.z = vyb.z; P.d = Math.max(18, vyb.r * 3.4, vyb.h * 2.6); P.pitch = Math.min(P.pitch, 0.6); };
+
+  // ------------------------------------------------------------ myš a klávesy
+  const dr = new Map(); let sirka = 0, pos = 0, tl = 0, tH = 0; const chyt = new THREE.Vector3(), rov = new THREE.Plane(new THREE.Vector3(0, 1, 0)), tmp = new THREE.Vector3();
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  cv.addEventListener('pointerdown', (e) => { document.activeElement?.blur?.(); cv.setPointerCapture(e.pointerId); dr.set(e.pointerId, [e.clientX, e.clientY]); if (dr.size === 1) { pos = 0; tl = e.button; const z = naZemi(luc(e)); chyt.copy(z || T); } sirka = 0; obkresli(nad, null); });
+  cv.addEventListener('pointermove', (e) => {
+    const p = dr.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse' && performance.now() - tH > 70) { tH = performance.now(); const q = pripravene ? pod(e) : null; obkresli(nad, q && q !== vyb ? q : null); cv.style.cursor = q ? 'pointer' : 'grab'; } return; }
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; dr.set(e.pointerId, [e.clientX, e.clientY]); pos += Math.abs(dx) + Math.abs(dy); if (dr.size === 2) { const [a, b] = [...dr.values()], s = Math.hypot(a[0] - b[0], a[1] - b[1]); if (sirka) P.d = Math.max(6, Math.min(4000, P.d * sirka / s)); sirka = s; return; } if (pos < 5) return;
+    if (tl === 0 && !e.altKey) { rov.constant = -chyt.y; if (luc(e).intersectPlane(rov, tmp)) { const mx = chyt.x - tmp.x, mz = chyt.z - tmp.z, l = Math.hypot(mx, mz), k = Math.min(1, P.d * 0.6 / (l || 1)); T.x += mx * k; T.z += mz * k; kamera(); } } else { P.yaw -= dx * 0.005; P.pitch = Math.max(0.03, Math.min(1.56, P.pitch + dy * 0.005)); }
+  });
+  const pusti = (e) => { if (!dr.delete(e.pointerId)) return; sirka = 0; if (e.type === 'pointerup' && pos < 5 && tl === 0 && pripravene) vyber(pod(e)); }; cv.addEventListener('pointerup', pusti); cv.addEventListener('pointercancel', pusti);
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); const k = e.deltaY > 0 ? 1.16 : 0.86, n = Math.max(6, Math.min(4000, P.d * k)), z = naZemi(luc(e)); if (z && n !== P.d) { const f = 1 - n / P.d; T.x += (z.x - T.x) * f; T.z += (z.z - T.z) * f; } P.d = n; }, { passive: false });
+  const kl = new Set(); addEventListener('keyup', (e) => kl.delete(e.code)); addEventListener('blur', () => kl.clear());
+  addEventListener('keydown', (e) => {
+    if (e.code === 'F1') { e.preventDefault(); return akcie.pomoc(); } if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return; if (dlg.open) return;
+    if (e.ctrlKey || e.metaKey) { const k = e.key.toLowerCase(); if (k === 'z') { e.preventDefault(); if (e.shiftKey) znova(); else spat(); } else if (k === 'y') { e.preventDefault(); znova(); } else if (k === 's') { e.preventDefault(); uloz(); } return; }
+    if (e.code === 'Delete' || e.code === 'Backspace') { e.preventDefault(); skry(); } else if (e.code === 'Escape') vyber(null); else if (e.code === 'KeyF') zblizka(); else if (e.code === 'KeyT') akcie.zhora(); else if (e.code === 'KeyN') akcie.sever(); else if (e.code === 'KeyU') zoznamUprav(); else kl.add(e.code);
+  });
+  function let_(dt) { const v = P.d * 0.9 * dt * (kl.has('ShiftLeft') || kl.has('ShiftRight') ? 3 : 1), s = Math.sin(P.yaw), c = Math.cos(P.yaw), f = (kl.has('KeyW') || kl.has('ArrowUp') ? 1 : 0) - (kl.has('KeyS') || kl.has('ArrowDown') ? 1 : 0), r = (kl.has('KeyD') || kl.has('ArrowRight') ? 1 : 0) - (kl.has('KeyA') || kl.has('ArrowLeft') ? 1 : 0); T.x += (-s * f + c * r) * v; T.z += (-c * f - s * r) * v; P.yaw += ((kl.has('KeyQ') ? 1 : 0) - (kl.has('KeyE') ? 1 : 0)) * dt * 1.4; }
+
+  // ------------------------------------------------------------ hľadanie, tlačidlá, okná
+  const inp = K('.e-hl input'), na = K('.e-na'); const hladaj = () => { const v = inp.value.trim(), g = v.match(/^(-?\d+[.,]\d+)\s*[;, ]\s*(-?\d+[.,]\d+)$/); if (g) { na.innerHTML = `<button data-g="${g[2].replace(',', '.')},${g[1].replace(',', '.')}">Prejsť na ${esc(v)}</button>`; na.hidden = false; return; } const q = bez(v), L = q ? net.stations.map((s, i) => [s, i, bez(s.name).indexOf(q)]).filter((x) => x[2] >= 0).sort((a, b) => a[2] - b[2] || a[0].halt - b[0].halt || a[0].name.localeCompare(b[0].name, 'sk')).slice(0, 9) : []; na.innerHTML = L.map(([s, i]) => `<button data-s="${i}">${esc(s.name)}<small>${s.halt ? 'zastávka' : 'stanica'}</small></button>`).join('') || (q ? '<p>Takú stanicu nepoznám.</p>' : ''); na.hidden = !q; };
+  inp.addEventListener('input', hladaj); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') na.querySelector('button')?.click(); if (e.key === 'Escape') { na.hidden = true; inp.blur(); } }); addEventListener('pointerdown', (e) => { if (!e.target.closest('.e-hl')) na.hidden = true; });
+  na.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; na.hidden = true; if (b.dataset.g) { const [lo, la] = b.dataset.g.split(',').map(Number); if (lo < 16.5 || lo > 23 || la < 47.5 || la > 49.8) return toast('Tieto súradnice sú mimo Slovenska.', true); prejdi(lo, la, 200); } else { const s = net.stations[+b.dataset.s]; inp.value = s.name; prejdi(s.lon / 1e7, s.lat / 1e7, 260); } inp.blur(); });
+  const okno = (h) => { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); }; dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-zavri]')) dlg.close(); });
+  const akcie = {
+    spat, znova, zhora() { P.pitch = P.pitch > 1.4 ? 0.75 : 1.56; }, sever() { P.yaw = 0; },
+    pomoc() { okno(`<h2>Pomoc</h2><dl class="e-kl">${[['Ľavé tlačidlo a ťahanie', 'posúva mapu'], ['Pravé tlačidlo a ťahanie', 'otáča pohľad'], ['Koliesko', 'približuje k miestu pod kurzorom'], ['Klik', 'vyberie objekt'], ['W A S D, šípky', 'let nad krajinou, so Shiftom rýchlejšie'], ['Q / E', 'otáčanie pohľadu'], ['T / N', 'pohľad zhora / na sever'], ['F', 'ukáže vybraný objekt zblízka'], ['Delete', 'skryje vybraný objekt'], ['U', 'zoznam mojich úprav'], ['Ctrl+Z / Ctrl+Y', 'krok späť / znova'], ['Esc', 'zruší výber']].filter(([a]) => ADM || !/^(Delete|U|Ctrl.*)$/.test(a)).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>${ADM ? 'Zmeny sa samy ukladajú do konceptu. Hráči ich uvidia až po stlačení Zverejniť.' : 'Mapu si môžeš prezerať a prepínať vrstvy. Upravovať ju môže len správca.'}</p><div class="e-tl"><button data-zavri class="hl">Zavrieť</button><a href="${esc(CFG.hraUrl)}" target="_blank" rel="noopener">Otvoriť hru</a>${ADM ? `<a href="${esc(CFG.adminUrl)}">Administrácia</a>` : CFG.loginUrl ? `<a href="${esc(CFG.loginUrl)}">Prihlásiť sa</a>` : ''}</div>`); },
+    zverejni() { const n = upr.U.size; okno(`<h2>Zverejniť úpravy?</h2><p>Hráči po obnovení stránky uvidia mapu ${n ? 's úpravami (' + sklon(n, 'úprava', 'úpravy', 'úprav') + ')' : 'bez úprav'}. Predošlá verzia ostane v histórii.</p><label>Poznámka<input type="text" maxlength="200" placeholder="napríklad: Liptovská Teplá, okolie stanice"></label><div class="e-tl"><button class="hl" data-ok>Zverejniť</button><button data-zavri>Zrušiť</button></div>`); dlg.querySelector('[data-ok]').onclick = async (e) => { e.target.disabled = true; try { await uloz(); if (chybaU) throw new Error(chybaU); const p = dlg.querySelector('input').value; await api('zverejni', { poznamka: p }); nezv.clear(); dlg.close(); toast('Zverejnené. Hráči to uvidia po obnovení stránky.'); } catch (er) { toast(er.message, true); e.target.disabled = false; } stav(); }; },
+    async historia() { okno('<h2>História</h2><p>Načítavam…</p>'); try { const L = await api('historia'); okno(`<h2>História zverejnení</h2>${L.length ? `<p>Staršia verzia sa vráti do konceptu. Hráčom sa zmení, až keď ju zverejníš.</p><ul class="e-uz">${L.map((h, i) => `<li><span><b>${esc(h.kedy)}</b> ${sklon(h.pocet, 'úprava', 'úpravy', 'úprav')}${i ? '' : ', zverejnená teraz'}<small>${esc([h.poznamka, h.kto].filter(Boolean).join(' · '))}</small></span><button data-v="${h.id}">Vrátiť</button></li>`).join('')}</ul>` : '<p>Ešte si nič nezverejnil.</p>'}<div class="e-tl"><button data-zavri>Zavrieť</button></div>`); dlg.querySelectorAll('[data-v]').forEach((b) => { b.onclick = async () => { if (!b.dataset.ist) { b.dataset.ist = 1; b.textContent = 'Naozaj vrátiť?'; return; } b.disabled = true; try { await uloz(); prevezmi(await api('vrat', { id: +b.dataset.v })); H = []; Hi = 0; vyber(null); for (const k of [...world.loaded.keys()]) { world.dispose(world.loaded.get(k)); world.loaded.delete(k); } pregeneruj(); znackyUprav(); stav(); dlg.close(); toast('Verzia je v koncepte. Skontroluj ju a zverejni.'); } catch (er) { toast(er.message, true); b.disabled = false; } }; }); } catch (e) { okno(`<h2>História</h2><p>${esc(e.message)}</p><div class="e-tl"><button data-zavri>Zavrieť</button></div>`); } },
+  };
+  app.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) { akcie[b.dataset.a](); b.blur(); } });
+  if (ADM) { const b = document.createElement('button'); b.textContent = 'Zoznam úprav'; b.title = 'U'; b.onclick = () => { zoznamUprav(); b.blur(); }; K('.e-po').after(b); b.className = 'e-siroke'; }
+
+  // ------------------------------------------------------------ slučka
+  const size = () => { const w = app.clientWidth, h = app.clientHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h, false); cam.aspect = w / h; }; addEventListener('resize', size); size();
+  let last = 0, tN = 0, tZ = 0; const pol = K('[data-k=pol]');
+  function krok(dt) {
+    if (!pripravene) return; let_(dt); kamera(); land.fast = land.miss > 30; world.update(T, land.fast ? 4 : 1); land.update(cam.position, T, sky, dt); trees.update(cam.position, land, null); grass.update(cam.position, dt); okolie.update(T); for (const o of okolie.d.values()) if (o.G && !o.vr) { o.vr = 1; o.G.traverse((q) => q.layers.set(VR.stanice)); } for (const t of grass.tiles.values()) t.layers.set(VR.stromy); sky.u.t.value += dt;
+    tN += dt; if (tN > 0.7) { tN = 0; if (Math.hypot(T.x - nacitane.x, T.z - nacitane.z) > 700) { nacitane.x = T.x; nacitane.z = T.z; net.load(T.x, T.z, 6000, addNet); zverejnene(T.x, T.z, 6000); okolie.near(CFG.okolia || {}, T.x, T.z, 6000); znackyUprav(); } const g = upr.gps(T.x, T.z); let s = null, m = 1e9; for (const q of net.stations) { const d = Math.hypot(q.x - T.x, q.z - T.z); if (d < m) { m = d; s = q; } } pol.textContent = `${cis(g[1] / 1e7, 5)} ; ${cis(g[0] / 1e7, 5)} · ${Math.round(T.y + net.raw.h0)} m n. m. · ${s.name} ${m < 950 ? Math.round(m) + ' m' : cis(m / 1000) + ' km'}`; }
+    tZ += dt; if (tZ > 2) { tZ = 0; const g = upr.gps(T.x, T.z), h = `#${(g[1] / 1e7).toFixed(5)},${(g[0] / 1e7).toFixed(5)},${Math.round(P.d)},${P.yaw.toFixed(2)},${P.pitch.toFixed(2)}`; if (h !== location.hash) history.replaceState(null, '', h); }
+  }
+  const kresli = () => { kamera(); sky.update(cam, 0); renderer.render(scene, cam); };
+  function slucka(t) { requestAnimationFrame(slucka); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t; if (CFG.test) return; krok(dt); if (pripravene) kresli(); }
+  K('.e-op input').value = kry; K('[data-h]').value = hod; land.bezCiest = !V.cesty.on; prevezmi(koncept); zoznamVr(); vrstvy(); svetlo(); stav(); requestAnimationFrame(slucka);
+  const h = location.hash.slice(1).split(',').map(Number), tep = net.stations.find((s) => s.name === 'Liptovská Teplá') || net.stations[0]; if (h.length === 5 && h.every(Number.isFinite) && h[0] > 47.5 && h[0] < 49.8 && h[1] > 16.5 && h[1] < 23) { P.yaw = h[3]; P.pitch = Math.max(0.03, Math.min(1.56, h[4])); prejdi(h[1], h[0], Math.max(6, Math.min(4000, h[2]))); } else prejdi(tep.lon / 1e7, tep.lat / 1e7, 260);
+  window.MYTNED = { net, world, land, trees, upr, T, P, V, cam, prejdi, krok, kresli, pod, vyber, skry, spat, znova, uloz, sky, get vyb() { return vyb; }, get ready() { return pripravene; }, rev, spinave };
+}
