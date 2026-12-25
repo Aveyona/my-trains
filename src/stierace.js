@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 
-const Y0 = 2.66, Y1 = 3.83, Z0 = -8.0, Z1 = -7.14, X0 = 0.05, X1 = 1.12, PER = [0, 2.6, 1.25];
+/** poloha čelných skiel; rušeň ju môže zmeniť cez cab.celo */
+const CELO = { Y0: 2.66, Y1: 3.83, Z0: -8.0, Z1: -7.14, X0: 0.05, X1: 1.12 }, PER = [0, 2.6, 1.25];
 
 export class Stierace {
   constructor(cab) {
+    const { Y0, Y1, Z0, Z1, X0, X1 } = cab.celo || CELO;
     const u = this.u = { uT: { value: 0 }, uP: { value: 0 }, uPer: { value: 2.6 }, uOd: { value: 1e4 }, uN: { value: 0 }, uD: { value: 0 }, uS: { value: 0 }, uF: { value: 1 }, uH: { value: new THREE.Color(0.7, 0.75, 0.8) } }; this.faza = 0; this.mokro = 0; this.zas = 0; this.bezi = 0;
     const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: `varying vec2 v; uniform float uT,uP,uPer,uOd,uD,uS,uF,uN; uniform vec3 uH; float gS;
       float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }

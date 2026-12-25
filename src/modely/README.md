@@ -9,3 +9,6 @@ Každý rušeň vracia: `id`, `nazov`, `popis`, `spec` (hmotnosť, výkon, ťaž
 Súradnice: metre, 0 = temeno koľajnice v strede vozidla, −z = 1. stanovište, +x = vpravo pri pohľade z 1. stanovišťa.
 
 Spúšťanie rušňa je pole `start` (poradie krokov: `druh`, `prvok` v kabíne, `nazov`, `popis`, `cas`) a `tlak` hlavného vzduchojemu. Druhy krokov vykonáva `src/start.js`: riadenie, zberac, vysielacka, navestidlo, hv, kompresor, ventil, svetla, brzda, smer, odchod. Postup sa ukáže v hre aj v depe. `exterier()` môže vrátiť `zberac(t)`, ktorý zdvihne zberač (0 až 1).
+
+`podvozok.js` je spoločný dvojnápravový podvozok pre nové rušne. Eso (`rad36x.js`) je jeden tvar pre viac radov: verziu pridá funkcia `rusen({ id, cislo, popis, spec })`.
+Nepovinné údaje rušňa: `cislo` (evidenčné číslo pre vysielačku), v `interier()` `celo` (poloha čelných skiel pre stierače a kvapky) a `nazvy` (iné názvy prvkov v bubline), v `exterier()` `ziara` (kde svietia lampy). Modely sú vlastné, cudzie modely a textúry sem nepatria.

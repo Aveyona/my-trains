@@ -13,7 +13,7 @@ export const oknaVozna = () => { const m = new THREE.Mesh(okG, OM); m.renderOrde
 const zoz = new Set();
 /** žiara lámp rušňa; luc = aj svetelný kužeľ na trati (vlaky bez reflektora) */
 export function halo(L, luc) {
-  const S = []; L.lamps.forEach((l, i) => { const e = i ? 1 : -1; for (const [o, m, P, v] of [[l.white, HW, [[-0.86, 1.7, 8.12], [0.86, 1.7, 8.12], [0, 3.86, 7.7]], 1.5], [l.red, HR, [[-0.98, 1.7, 8.1], [0.98, 1.7, 8.1]], 0.7]]) for (const [x, y, z] of P) { const s = new THREE.Sprite(m); s.position.set(x, y, e * z); s.userData.v = v; o.add(s); S.push(s); } if (luc) { const g = new THREE.PlaneGeometry(11, 62).rotateX(-Math.PI / 2), b = new THREE.Mesh(g, BM); b.position.set(0, 0.06, e * 39.5); if (e > 0) b.rotation.y = Math.PI; b.renderOrder = 2; l.white.add(b); } }); const h = { S, body: L.body }; zoz.add(h); return h;
+  const S = [], Z = L.ziara || { biela: [[-0.86, 1.7, 8.12], [0.86, 1.7, 8.12], [0, 3.86, 7.7]], cervena: [[-0.98, 1.7, 8.1], [0.98, 1.7, 8.1]] }; L.lamps.forEach((l, i) => { const e = i ? 1 : -1; for (const [o, m, P, v] of [[l.white, HW, Z.biela, 1.5], [l.red, HR, Z.cervena, 0.7]]) for (const [x, y, z] of P) { const s = new THREE.Sprite(m); s.position.set(x, y, e * z); s.userData.v = v; o.add(s); S.push(s); } if (luc) { const g = new THREE.PlaneGeometry(11, 62).rotateX(-Math.PI / 2), b = new THREE.Mesh(g, BM); b.position.set(0, 0.06, e * 39.5); if (e > 0) b.rotation.y = Math.PI; b.renderOrder = 2; l.white.add(b); } }); const h = { S, body: L.body }; zoz.add(h); return h;
 }
 export const bezHala = (h) => zoz.delete(h);
 const P = new THREE.Vector3();

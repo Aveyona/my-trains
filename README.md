@@ -6,7 +6,7 @@
 
 - **Trať:** celá železničná sieť Slovenska podľa OpenStreetMap: koľaje, výhybky, rýchlosti, stanice, nástupištia, návestidlá, značky a priecestia.
 - **Krajina:** terén, hory, lesy, polia, voda, cesty a domy vznikajú počas jazdy podľa mapy. Ročné obdobia, počasie, deň a noc.
-- **Vlaky:** rušeň rad 350 s kabínou, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
+- **Vlaky:** rušne radu 350 „Gorila“, 363 a 362 „Eso“ s vlastnými kabínami, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
 - **Prevádzka:** vlaky podľa skutočného cestovného poriadku, prevzatie vlaku, výpravca, misie, preteky, havárie, hra online.
 - **Depo:** hala, v ktorej si každý prezrie rušeň a vozne, vojde do kabíny a nafarbí si rušeň. Správca tam upravuje modely.
 - **Map editor:** správca upravuje vygenerovanú krajinu, ostatní si ju prezerajú.

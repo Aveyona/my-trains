@@ -31,6 +31,7 @@ export class Start {
       case 'riadenie': snd.click(0.6); snd.beep(900, 0.09, 0.08); S.riad = 1; on(); break;
       case 'zberac': S.zb = 1; snd.puff(0.35, 1.6); on(); break;
       case 'vysielacka': this.ohlas(); on(); break;
+      case 'skuska': snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
       case 'hv': S.hv = true; snd.hit(0.55, 80); on(); break;
       case 'kompresor': snd.click(0.4); snd.tank = 0.45; snd.cr = 1; on(); break;
       case 'ventil': S.vent = 1; snd.click(0.5); on(); break;

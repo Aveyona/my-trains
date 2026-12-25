@@ -102,6 +102,7 @@ function mytn_poloha_clean( $d ) {
 		'P'    => mytn_dvojice( $d['P'] ?? null, 60 ),
 		'c'    => mytn_dvojice( $d['c'] ?? null, 40 ),
 		'voz'  => $voz,
+		'rus'  => is_string( $d['rus'] ?? null ) && preg_match( '/^[a-z0-9]{1,12}$/', $d['rus'] ) ? $d['rus'] : '350',
 		'st'   => (int) $n( 'st', -1, 5000, 0 ),
 		'stoji' => (int) $n( 'stoji', -1, 5000, 0 ),
 		'ciel' => (int) $n( 'ciel', -1, 5000, 0 ),
