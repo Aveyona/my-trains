@@ -2,7 +2,8 @@
 import { rad350 } from './rad350.js';
 import { rad131 } from './rad131.js';
 import { rad183 } from './rad183.js';
-import { rad240 } from './rad240.js';
+import { rad110, rad210 } from './rad110.js';
+import { rad240, rad230 } from './rad240.js';
 import { rad162, rad163, rad263, rad361, rad362, rad363 } from './rad36x.js';
 import { rad383 } from './rad383.js';
 import { rad751, rad752 } from './rad751.js';
@@ -16,4 +17,4 @@ import { rad561 } from './rad561.js';
 import { muv69, muv69r } from './muv69.js';
 import { rad750, rad754, rad757 } from './rad75x.js';
 
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad742, rad721, rad383, rad240, rad183, rad131, rad812, rad840, rad671, rad660, rad561, muv69, muv69r];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad742, rad721, rad383, rad240, rad230, rad183, rad131, rad110, rad210, rad812, rad840, rad671, rad660, rad561, muv69, muv69r];

@@ -1,11 +1,14 @@
-// Rad 240 „Laminátka“ (Škoda Plzeň, 1968–1970): elektrický rušeň na 25 kV s laminátovou skriňou. Vlastný model podľa rozmerov a fotografií skutočných rušňov.
+// Rady 240 a 230 „Laminátka“ (Škoda Plzeň, 1966–1970): elektrické rušne na 25 kV s laminátovou skriňou. Majú rovnakú skriňu aj stanovište, 230 je na nižšiu rýchlosť. Vlastný model podľa rozmerov a fotografií skutočných rušňov.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { podvozok } from './podvozok.js';
 import { kompresor3DSK, pletivo, rura } from './stroje.js';
 import { kosostvorec, lano, lom, okolo, plast, plocha, sklo, zaobli, zhusti } from './plast.js';
 
-const R = 0xd2301c, KA = 0xd2301d, ZL = 0xf0ab1a, SV = 0xa9b0b4, RAM = 0xc93320, NOS = 0x9c2418, GY = 0x5f6467, GY2 = 0x70767a, RP = 0xc79a22, POD = 0x393634, DK = 0x1b1d1f, RUB = 0x121314, F = 1.66;
+/** farby radu: 240 ZSSK Cargo a 230 v krémovo-červenom nátere; pred stavbou modelu ich nastaví vyber() */
+const FARBY = { 240: [0xd2301c, 0xd2301d, 0xf0ab1a, 0xa9b0b4, 0xc93320, 0x9c2418, 0x5f6467, 0x70767a, 0xc79a22, 0x393634], 230: [0xc0382e, 0xc0382d, 0xdbd2b2, 0xb3bbc2, 0xb9362e, 0x8f2622, 0x3f4244, 0x4d5153, 0xc79a22, 0x35322e] };
+let R, KA, ZL, SV, RAM, NOS, GY, GY2, RP, POD, M; const vyber = (m) => { M = m; [R, KA, ZL, SV, RAM, NOS, GY, GY2, RP, POD] = FARBY[m.id]; };
+const DK = 0x1b1d1f, RUB = 0x121314, F = 1.66;
 const spec = { mass: 85000, power: 3080000, force: 255000, vmax: 120, bv: 52, len: 16.44, bogie: 3.9, wheel: 0.625, floor: F, electric: true };
 const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false });
 
@@ -27,7 +30,8 @@ function kabina(cb, y0 = 1.3, y1 = YT) { for (let j = 1; j < SK.length; j++) for
 const farba = (y, r) => (y < 1.619 ? RAM : y < 1.95 - 1e-6 ? ZL : y < 1.985 - 1e-6 ? r : y < 2.31 - 1e-6 ? SV : y < 2.345 - 1e-6 ? r : y < 2.62 - 1e-6 ? ZL : y < YV - 1e-6 ? r : GY);
 /** farba kabíny: na čele siaha žltá až po rám, stredný pás je tmavočervený, nad oknami je sivá */
 const SG = 0.62, farbaK = (y, s) => (s >= -0.001 && y < 1.619 ? ZL : y >= 1.985 - 1e-6 && y < 2.31 - 1e-6 && s > SG - 0.02 ? NOS : y >= YV - 1e-6 && s < 0.1 && y < 3.73 - 1e-6 ? KA : farba(y, KA));
-function exterier() {
+function exterier(m0) {
+  vyber(m0);
   const g = new THREE.Group(), b = new Builder(), gl = new Builder(), sk = new Builder(), VN = 0xc3b885;
   // strojovňa
   for (const m of [-1, 1]) for (let i = 1; i < YK.length + 1; i++) { const p = i === 1 ? 0.92 : YK[i - 2], q = i === 1 ? 1.3 : YK[i - 1]; if (p === q) continue; const U = (y, z) => { const n = norm(Z5 - Z6 - 0.02, Math.max(0.95, y)); return [[m * sir(y), y, z], [m * n[0], n[1], 0]]; }, V = [U(p, -Z5), U(p, Z5), U(q, Z5), U(q, -Z5)], c = new THREE.Color(farba(p, R)); for (const T of m > 0 ? [[0, 2, 1], [0, 3, 2]] : [[0, 1, 2], [0, 2, 3]]) for (const k of T) { b.p.push(...V[k][0]); b.n.push(...V[k][1]); b.c.push(c.r, c.g, c.b); } }
@@ -90,15 +94,16 @@ function exterier() {
   // nápisy
   const napisy = [], label = (t, W, H, x, y, z, ry, na = null, vaha = 700) => { const c = document.createElement('canvas'); c.width = Math.min(2048, 512 * Math.ceil(W)); c.height = Math.round(c.width * H / W); const q = c.getContext('2d'); q.fillStyle = '#ffffff'; q.textAlign = 'center'; q.textBaseline = 'middle'; let s = c.height * 0.95; do { q.font = `${vaha} ${s}px Arial, sans-serif`; s -= 3; } while (q.measureText(t).width > c.width * 0.96); q.fillText(t, c.width / 2, c.height * 0.54); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); if (na) napisy.push([m, na]); };
   { const T = new Builder(); for (const s of [-1, 1]) T.box(s * 1.531, 1.79, 0, 0.012, 0.17, 0.72, 0xe6e4da).box(s * 1.535, 1.79, 0, 0.012, 0.145, 0.695, 0x8e1a17); g.add(new THREE.Mesh(T.build(), body.material)); }
-  for (const s of [-1, 1]) { const ry = s * Math.PI / 2, e = s < 0 ? 1 : -1; label('240 102-4', 0.64, 0.13, s * 1.5425, 1.79, 0, ry); label('SK-ZSSKC 91 56 6 240 102-4', 1.7, 0.1, s * 1.522, 1.44, 0, ry, 'ram', 600); label('16,44 m', 0.4, 0.07, s * 1.522, 1.44, e * -2.7, ry, 'ram', 600); label('120 km/h', 0.44, 0.07, s * 1.522, 1.44, e * 2.5, ry, 'ram', 600); label('85 t', 0.2, 0.07, s * 1.522, 1.3, e * 2.5, ry, 'ram', 600); label('25 kV 50 Hz', 0.55, 0.07, s * 1.522, 1.44, e * 3.4, ry, 'ram', 600); for (const [t, z] of [['1', -5.5], ['2', 5.5]]) label(t, 0.1, 0.15, s * 1.529, 1.8, z, ry, 'pas'); }
-  for (const e of [-1, 1]) label('240 102-4', 0.8, 0.15, 0, 1.44, e * 7.68, e > 0 ? 0 : Math.PI);
+  for (const s of [-1, 1]) { const ry = s * Math.PI / 2, e = s < 0 ? 1 : -1; label(M.cislo, 0.64, 0.13, s * 1.5425, 1.79, 0, ry); label(M.uic, 1.7, 0.1, s * 1.522, 1.44, 0, ry, 'ram', 600); label('16,44 m', 0.4, 0.07, s * 1.522, 1.44, e * -2.7, ry, 'ram', 600); label(M.spec.vmax + ' km/h', 0.44, 0.07, s * 1.522, 1.44, e * 2.5, ry, 'ram', 600); label('85 t', 0.2, 0.07, s * 1.522, 1.3, e * 2.5, ry, 'ram', 600); label('25 kV 50 Hz', 0.55, 0.07, s * 1.522, 1.44, e * 3.4, ry, 'ram', 600); for (const [t, z] of [['1', -5.5], ['2', 5.5]]) label(t, 0.1, 0.15, s * 1.529, 1.8, z, ry, 'pas'); }
+  for (const e of [-1, 1]) label(M.cislo, 0.8, 0.15, 0, 1.44, e * 7.68, e > 0 ? 0 : Math.PI);
   const lamps = [-1, 1].map((e) => { const L = new Builder(), T = new Builder(); for (const m of [-1, 1]) for (const [B, x0, x1, c] of [[L, 0.355, 0.565, 0xfff2d0], [T, 0.655, 0.865, 0xff2a1a]]) { const a = sx(x0, 1.66), d = sx(x1, 1.66); for (let i = 0; i < 3; i++) plat(B, [[a + (d - a) * i / 3, 1.665], [a + (d - a) * (i + 1) / 3, 1.665], [a + (d - a) * (i + 1) / 3, 1.805], [a + (d - a) * i / 3, 1.805]], c, m, e, 0.03); } L.rod([0, 3.93, e * 7.508], [0, 3.93, e * 7.516], 0.165, 0xfff2d0, 28); const M = new THREE.MeshBasicMaterial({ vertexColors: true }), a = new THREE.Mesh(L.build(), M), c = new THREE.Mesh(T.build(), M); g.add(a, c); return { white: a, red: c }; });
   const head = new THREE.Group(), spots = [-1, 1].map((e) => { const s = new THREE.SpotLight(0xfff0d0, 0, 420, 0.24, 0.6, 1.1); s.position.set(0, 2.2, e * 8.2); s.target.position.set(0, 0.2, e * 60); head.add(s, s.target); return s; });
   return { body: g, head, bogies: [-1, 1].map(() => podvozok(POD)), lamps, spots, napisy, zberac, ziara: { biela: [[-0.46, 1.74, 7.72], [0.46, 1.74, 7.72], [0, 3.93, 7.62]], cervena: [[-0.76, 1.74, 7.68], [0.76, 1.74, 7.68]] } };
 }
 
 // ---------------------------------------------------------------- vnútro: dve stanovištia a strojovňa s chodbičkou na pravom boku
-function interier() {
+function interier(m0) {
+  vyber(m0);
   const scene = new THREE.Scene(), root = new THREE.Group(); scene.add(root);
   const WALL = 0xd6ca98, LOW = 0xc5b985, STROP = 0xe0d9b8, ZE = 0x4b8a69, ZE2 = 0x3c7259, HN = 0x4a3129, HN2 = 0x573b31, PAN = 0x17191b, FL = 0x5a4836, WH = 0xe4e6e2, CH = 0xc9cdcf, Z0 = -5.17, DX = 0.5, FI = 0.49, TAU = 0.45, DT = 2.42, TP = 2.445, DVX = -0.33;
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.03 }), levers = [], parts = new THREE.Group(), cab = new THREE.Group(), b = new Builder();
@@ -231,7 +236,7 @@ function interier() {
     br = 1 - night * 0.86; pd = night * [0, 0.5, 0.85, 1.2][osv]; g.setTransform(MK, 0, 0, MK, 0, 0); g.textBaseline = 'middle'; g.fillStyle = col('#4b8a69'); g.fillRect(0, 0, CB, 250);
     g.fillStyle = col('#17191b'); for (const P of [[[20, 194], [450, 194], [494, 10], [62, 10]], [[536, 194], [1004, 194], [1004, 6], [536, 6]]]) { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.fill(); } g.fillStyle = col('#4a3129'); g.beginPath(); for (const p of [[1070, 244], [1510, 244], [1466, 10], [1044, 10]]) g.lineTo(...p); g.fill(); g.strokeStyle = col('#24170f'); g.lineWidth = 2; g.stroke(); for (let i = 0; i < 60; i++) ciara(1080 + (i * 137) % 390, 20 + (i * 71) % 215, 1086 + (i * 137) % 390, 22 + (i * 71) % 215, 1.2, col(i % 2 ? '#573d33' : '#3d2820'));
     // terminál rádiostanice, klávesnica, malý displej, voltmeter batérie
-    box(98, 28, 122, 158, col('#9aa3a8'), 8); box(106, 38, 106, 138, ziv ? O('#101c30') : '#07090b', 2); if (ziv) { const L = [['Vlak', d.time, '#ff6a50'], ['Rušeň', '240 102', '#f0d86a'], ['Stanica', (d.st || '–').slice(0, 11), '#f0d86a'], ['Povolené', Math.round(d.lim || 0) + ' km/h', '#f0d86a'], ['Najazdené', (d.km || 0).toFixed(1).replace('.', ',') + ' km', '#f0d86a']]; L.forEach(([a, c, f], i) => { T(a, 110, 50 + i * 23, 8, O('#e8eef6'), 'left', 500); T(c, 209, 50 + i * 23, i === 2 ? 9 : 11, O(f), 'right', 700); }); T('Spojenie OK', 159, 168, 8.5, O('#5ab0ff'), 'center'); }
+    box(98, 28, 122, 158, col('#9aa3a8'), 8); box(106, 38, 106, 138, ziv ? O('#101c30') : '#07090b', 2); if (ziv) { const L = [['Vlak', d.time, '#ff6a50'], ['Rušeň', M.cislo.slice(0, 7), '#f0d86a'], ['Stanica', (d.st || '–').slice(0, 11), '#f0d86a'], ['Povolené', Math.round(d.lim || 0) + ' km/h', '#f0d86a'], ['Najazdené', (d.km || 0).toFixed(1).replace('.', ',') + ' km', '#f0d86a']]; L.forEach(([a, c, f], i) => { T(a, 110, 50 + i * 23, 8, O('#e8eef6'), 'left', 500); T(c, 209, 50 + i * 23, i === 2 ? 9 : 11, O(f), 'right', 700); }); T('Spojenie OK', 159, 168, 8.5, O('#5ab0ff'), 'center'); }
     T('RÁDIOSTANICA', 275, 40, 8, sv('#c9cdcf'), 'center'); box(236, 60, 78, 92, col('#aab0b4'), 3); for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { box(241 + c * 24, 65 + r * 21.5, 20, 17.5, mix('#dfe3e4', br, pd * 0.3), 3); T(r < 3 ? String(r * 3 + c + 1) : '*0#'[c], 251 + c * 24, 74 + r * 21.5, 11, '#17191a', 'center', 700); }
     box(332, 60, 62, 70, '#0a100c', 2); if (ziv) { T('MIREL', 363, 74, 9, O('#5fe08a'), 'center'); T('PREVÁDZKA', 363, 90, 8, O('#5fe08a'), 'center'); T((d.sd || d.gr || '').slice(0, 9), 363, 110, 8.5, O('#5fe08a'), 'center'); } stvor(412, 32, 50, 62, d.hv === false ? 96 : 118, 150, 'V', 'BATÉRIA'); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) box(404 + c * 15, 114 + r * 15, 12, 12, mix('#7da0a8', br, pd * 0.3), 2);
     // výstražné polia pod prístrojmi; zelené a červené v strede ovládajú hlavný vypínač
@@ -253,7 +258,7 @@ function interier() {
 }
 
 // ---------------------------------------------------------------- farby a postup spúšťania
-const farby = [{ id: 'hlavna', nazov: 'Skriňa', diely: [R] }, { id: 'pas', nazov: 'Žlté pásy', diely: [ZL] }, { id: 'stred', nazov: 'Sivý pás', diely: [SV] }, { id: 'kabina', nazov: 'Kabíny', diely: [KA, NOS] }, { id: 'ram', nazov: 'Rám', diely: [RAM, 0x9c2416] }, { id: 'strecha', nazov: 'Strecha', diely: [GY, GY2] }, { id: 'podvozok', nazov: 'Podvozky', diely: [POD] }, { id: 'doplnky', nazov: 'Zberače', diely: [RP] }];
+const farby = () => [{ id: 'hlavna', nazov: 'Skriňa', diely: [R] }, { id: 'pas', nazov: M.id === '240' ? 'Žlté pásy' : 'Krémové pásy', diely: [ZL] }, { id: 'stred', nazov: 'Sivý pás', diely: [SV] }, { id: 'kabina', nazov: 'Kabíny', diely: [KA, NOS] }, { id: 'ram', nazov: 'Rám', diely: [RAM, 0x9c2416] }, { id: 'strecha', nazov: 'Strecha', diely: [GY, GY2] }, { id: 'podvozok', nazov: 'Podvozky', diely: [POD] }, { id: 'doplnky', nazov: 'Zberače', diely: [RP] }];
 /** Laminátka nemá tyristory: ťah sa pridáva po odbočkách transformátora, preto sa pred jazdou chladí olej a skúša prepínač */
 const start = [
   { druh: 'riadenie', prvok: 'kluc', nazov: 'Zapni batériu a riadenie', popis: 'Gombík RIADENIE vpredu vľavo na pulte. Rozsvieti sa terminál a výstražné polia.', cas: 1.8 },
@@ -270,4 +275,6 @@ const start = [
   { druh: 'smer', prvok: 'smer', nazov: 'Smer vpred', popis: 'Lesklú páčku smeru vľavo od kontroléra prestav vpred (alebo R).', cas: 0.6 },
   { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (W) a kontrolérom pridávaj po stupňoch (W). Nepreskakuj ich, motory by dostali veľký prúd.' },
 ];
-export const rad240 = { id: '240', nazov: 'Rad 240 „Laminátka“', cislo: '240 102-4', popis: 'Elektrický rušeň na 25 kV s laminátovou skriňou, 3 080 kW, 120 km/h', spec, start, tlak: 9, farby, exterier, interier };
+const rusen = (o) => { vyber(o); return { nazov: `Rad ${o.id} „Laminátka“`, start, tlak: 9, ...o, farby: farby(), exterier: () => exterier(o), interier: () => interier(o) }; };
+export const rad240 = rusen({ id: '240', cislo: '240 102-4', uic: 'SK-ZSSKC 91 56 6 240 102-4', popis: 'Elektrický rušeň na 25 kV s laminátovou skriňou, 3 080 kW, 120 km/h', spec });
+export const rad230 = rusen({ id: '230', cislo: '230 048-1', uic: 'CZ-ČDC 91 54 7 230 048-1', popis: 'Elektrický rušeň na 25 kV s laminátovou skriňou, 3 080 kW, 110 km/h, prevod na nákladné vlaky', spec: { ...spec, force: 278000, vmax: 110 } });

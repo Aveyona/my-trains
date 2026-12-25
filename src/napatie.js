@@ -1,7 +1,7 @@
 // Napájanie: ktorá trať má trolej a aké napätie (assets/napatie.json z tools/napatie.py) a ktorý rušeň po nej môže ísť. Dieselové rušne, motorové vozne a vozíky jazdia všade.
 export const NAP = { 0: 'bez troleja', 1: '3 kV', 2: '25 kV', 3: '15 kV' };
 /** systémy elektrických vozidiel; nové vozidlo treba dopísať, inak sa berie ako dvojsystémové (3 aj 25 kV) */
-const SYSTEMY = { 131: [1], 162: [1], 163: [1], 183: [1], 240: [2], 263: [2], 383: [1, 2, 3], 561: [2] }, DVA = [1, 2];
+const SYSTEMY = { 110: [1], 131: [1], 162: [1], 163: [1], 183: [1], 210: [2], 230: [2], 240: [2], 263: [2], 383: [1, 2, 3], 561: [2] }, DVA = [1, 2];
 export const systemy = (m) => (m.spec.electric ? SYSTEMY[m.id] || DVA : null);
 /** môže vozidlo s týmito systémami na trať s kódmi K? null = nezávislé vozidlo */
 export const moze = (sys, K) => !sys || K.every((k) => sys.includes(k));
@@ -15,7 +15,7 @@ export class Napatie {
   /** napätia na celej trase vlaku z poriadku; odstavné koľaje bez troleja do 3 % trasy sa nerátajú */
   vlak(T, X) { const id = T.id % 10000; let r = this.C.get(id); if (r) return r; const L = [0, 0, 0, 0]; for (const j of (X && X.t[id]) || []) { const u = X.u[j]; if (u) for (let k = 2; k < u.length; k += 2) L[this.kod(u[k] >> 1)] += u[k + 1]; } const A = L[0] + L[1] + L[2] + L[3]; r = [0, 1, 2, 3].filter((k) => (k ? L[k] > 300 : L[0] > 0 && (L[0] === A || (L[0] > 1500 && L[0] > A * 0.03)))); if (X) this.C.set(id, r); return r; }
 }
-const EL = { osobak: ['163', '263', '363', '361', '671', '660', '561'], rychlik: ['350', '361', '362', '162', '263'], ic: ['350', '383', '361'], nocny: ['362', '350'], naklad: ['131', '183', '363', '163', '240', '383'] }, DI = { osobak: ['812', '840', '754', '757'], rychlik: ['754', '757', '750'], ic: ['754', '757'], nocny: ['754', '750'], naklad: ['751', '752', '742', '754', '757'], servis: ['69muv', '69muvr'] };
+const EL = { osobak: ['163', '263', '363', '361', '671', '660', '561'], rychlik: ['350', '361', '362', '162', '263'], ic: ['350', '383', '361'], nocny: ['362', '350'], naklad: ['131', '183', '363', '163', '240', '230', '383'] }, DI = { osobak: ['812', '840', '754', '757'], rychlik: ['754', '757', '750'], ic: ['754', '757'], nocny: ['754', '750'], naklad: ['751', '752', '742', '754', '757'], servis: ['69muv', '69muvr'] };
 /** vozidlo pre vlak z poriadku: podľa druhu vlaku a napätia na jeho trase, vždy to isté pre to isté číslo; M = modely v ponuke */
 export function vozidloVlaku(id, druh, K, M) { const naj = (L) => L.map((q) => M.find((m) => m.id === q)).filter((m) => m && moze(systemy(m), K)); let L = druh === 'servis' || !K.length ? [] : naj(EL[druh] || EL.osobak).filter((m) => m.spec.electric); if (!L.length) L = naj(DI[druh] || DI.osobak); if (!L.length) L = naj(DI.rychlik); return (L.length ? L[(id * 7919 >>> 3) % L.length] : M[0]).id; }
 /** návesti pre elektrickú prevádzku na hrane E: [vzdialenosť, smer, druh]. Zmena napätia: ep pripravte sa, e1 vypnite prúd, e4 stiahnite zberač, za ňou e5 zdvihnite zberač, e2 zapnite prúd. e6 = koniec troleja */
