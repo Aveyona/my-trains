@@ -6,5 +6,11 @@ import { liskova } from './liskova.js';
 import { ruzomberok } from './ruzomberok.js';
 import { mikulas } from './mikulas.js';
 import { paludza } from './paludza.js';
+import { okolicne } from './okolicne.js';
+import { podturen } from './podturen.js';
+import { hradok } from './hradok.js';
+import { lehota } from './lehota.js';
+import { vychodna } from './vychodna.js';
 
-export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza };
+export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
+  'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna };

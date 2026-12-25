@@ -1,0 +1,32 @@
+// Kráľova Lehota: dlhá prízemná budova z tehál so žltými šambránami, novšia žltá časť s názvom, krytá pavlač na pilieroch od koľají a drevený sklad.
+// Pôdorys je z OpenStreetMap, strana od cesty podľa fotografií z Wikimedia Commons (po oprave s červenou strechou), strana od koľají podľa staršej verejnej snímky.
+// Os x = severovýchod pozdĺž koľají, z = od koľají k ceste (odstavná koľaj je na -9 až -13, prvá dopravná na -19).
+import { stavebnica } from './stavebnica.js';
+
+const F = 0.35, ZL = 0xf4c36c, TE = 0xe9cdb4, KR = 0x782a32, PI = Math.PI, SV = 0xf2dc92, BI = 0xe9e6da;
+function postav(nazov, textMat) {
+  const S = stavebnica({ F, OM: ZL, SOK: 0x9a9184, vs: 0.45, RAM: 0xeceeee, OD: 0x9aa4aa, KR, LEM: 0x6b3a34, DR: 0x4a2a22 }, textMat), { b, o, t, okno, dvere, na } = S, H = F + 4.3, XB = -30;
+  // tehlová časť, žltý medzidiel, novší blok s valbovou strechou a vikierom
+  S.stena(-26, 0, 0, 11, H, TE, t); S.stena(XB, -26, 0, 11, H - 0.1); S.stena(-42.3, XB, 0.4, 11.4, F + 4); for (const [x, z] of [[-26, 11.02], [-12.9, 11.02], [-0.25, 11.02], [-0.25, -0.02]]) o.kvader(x - 0.25, x + 0.25, F + 0.3, H, z - 0.05, z + 0.05, ZL);
+  S.valba(-34, 0, 0, 11, H, F + 8, { h0: 0.1 }); S.valba(-42.3, XB, 0.4, 11.4, F + 4, F + 8.7, { h1: 5.5 }); for (let x = -40; x < 0; x += 0.62) { b.rod([x, F + 4.35, 11.62], [x, F + 7.6, 6.2], 0.018, 0x7a2730, 3); } // falce plechu
+  b.box(-37.4, F + 6.4, 8.9, 3.6, 1, 2.2, 0x4a2a22).box(-37.4, F + 6.95, 9.1, 4.2, 0.1, 2.8, KR); na('S', 10, -37.4, F + 6.4, 0.02, 2.9, 0.65, 0.06, BI); for (const s of [-0.7, 0.7]) na('S', 10, -37.4 + s, F + 6.4, 0.06, 1.25, 0.5, 0.04, 0x9fb1ba);
+  // strana od cesty: tabuľa, okná s mrežou, biele dvere so strieškou, šambrány
+  S.tab(nazov.toUpperCase(), 5.2, 0.72, -35.6, F + 3.35, 11.46, 0); na('S', 11.4, -39, F + 3.35, 0.05, 1.05, 0.78, 0.05, 0xf4f5f3); for (const x of [-41, -38.7, -36.4, -34.1, -31.8]) okno('S', 11.4, x, F + 1.85, 1.15, 1.6, { mreza: 0xe9eaea }); dvere('S', 11, -28, 0.95, 2.2, { c: 0xeef0f0 }); for (let i = 0; i < 6; i++) { const a = PI * (i + 0.5) / 6; b.box(-28 + Math.cos(a) * 0.8, F + 2.5 + Math.sin(a) * 0.35, 11.5, 0.45, 0.04, 0.95, 0xcfd8dc); } b.box(-28, F + 0.1, 11.6, 1.8, 0.24, 1.2, 0xa39d90);
+  const samb = (d, k, x, w, h, y, sl = 0) => { na(d, k, x, y, 0.02, w + 0.62, h + 0.5, 0.06, SV); for (const s of [-1, 1]) for (const q of [-0.35, 0.05, 0.42]) na(d, k, x + s * (w / 2 + 0.36), y + h * q, 0.03, 0.3, 0.32, 0.06, SV); na(d, k, x, y + h / 2 + 0.42, 0.05, w * 0.55, 0.34, 0.08, SV); na(d, k, x, y + h / 2 + 0.45, 0.07, 0.24, 0.42, 0.08, 0x8a3a30); na(d, k, x, y - h / 2 - 0.42, 0.02, w + 0.3, 0.5, 0.05, ZL); if (sl) na(d, k, x, y, 0.06, w, h, 0.05, ZL); else okno(d, k, x, y, w, h, { mreza: 0xe9eaea, par: 0 }); na(d, k, x, y - h / 2 - 0.1, 0.1, w + 0.5, 0.09, 0.2, SV); };
+  for (const [x, w, sl] of [[-24.3, 1, 0], [-20.6, 1, 0], [-18.2, 0.65, 1], [-14.4, 0.95, 0], [-11.2, 0.95, 0], [-9.2, 0.95, 0], [-7.7, 0.55, 1], [-5.4, 0.95, 0], [-2.4, 0.95, 0], [-1.1, 0.6, 0]]) samb('S', 11, x, w, 1.85, F + 2.05, sl); na('S', 11, -16.5, F + 1.7, 0.02, 1.75, 3.3, 0.06, SV); na('S', 11, -16.5, F + 3.5, 0.05, 1.3, 0.35, 0.08, SV); dvere('S', 11, -16.5, 1.05, 2.7); b.box(-16.5, F + 0.05, 11.5, 1.8, 0.24, 1, 0xa39d90);
+  for (const z of [3, 5.5, 8]) samb('V', 0, z, 0.95, 1.8, F + 2.05); for (const z of [2.6, 4.2, 5.8, 7.4]) okno('Z', -42.3, z, F + 2.4, 0.7, 1.1, { n: 1, p: 0 }); S.tab(nazov.toUpperCase(), 3.6, 0.72, -42.36, F + 3.35, 3.4, -PI / 2);
+  // strana od koľají: pavlač na bielych kvádrových pilieroch, zábradlie, štítový výstupok s názvom
+  S.pult(-42.6, -14.2, 0.1, F + 4.25, -2.9, F + 3.5, { l: 0x8a4a34, pod: 0x8a6a4c }); S.pult(-9.1, 0.4, 0.1, F + 4.25, -2.9, F + 3.5, { l: 0x8a4a34, pod: 0x8a6a4c }); b.box(-28.4, F + 3.2, -2.6, 28, 0.35, 0.3, 0xe0b45c).box(-4.4, F + 3.2, -2.6, 9.4, 0.35, 0.3, 0xe0b45c);
+  for (const x of [-42, -39, -36, -33, -30, -27, -24, -21, -18, -15, -6, -3, 0]) { o.kvader(x - 0.24, x + 0.24, F, F + 3.05, -2.84, -2.36, BI); for (let i = 0; i < 7; i++) b.box(x, F + 0.42 + i * 0.42, -2.6, 0.5, 0.025, 0.5, 0xa9a69a); } S.stena(-14.2, -9.1, -2.6, 0, H - 0.3); S.sedlo(1, -2.6, 5, -14.2, -9.1, H - 0.3, F + 6.5, { pr: 0.6, st1: 0, st: 0x6b4634 }); S.tab(nazov.toUpperCase(), 3.6, 0.55, -11.65, F + 3.55, -2.66); okno('N', -2.6, -11.65, F + 1.9, 2.6, 1.6, { n: 3 }); okno('Z', -14.2, -1.3, F + 1.9, 1, 1.5, { n: 1 }); okno('V', -9.1, -1.3, F + 1.9, 1, 1.5, { n: 1 });
+  for (const x of [-40.5, -37.5, -31.5]) S.zabradlie([[x - 1.2, -2.6], [x + 1.2, -2.6]], { c: 0x7a3a34, n: 1.2 }); for (const x of [-41, -38.6, -36.2]) okno('N', 0.4, x, F + 2.4, 0.9, 1, { p: 0 }); dvere('N', 0.4, -33.8, 1.4, 2.4, { sklo: 1 }); for (const x of [-28.4, -24, -20, -5.6]) okno('N', 0, x, F + 2, 1.05, 1.75, { c: 0xe9e7df }); for (const x of [-26, -22, -17, -3]) dvere('N', 0, x, 1.2, 2.4, { sklo: 1 });
+  b.box(-33.8, F - 0.1, -3.4, 2.2, 0.3, 1, 0xb4aea1); for (const x of [-30, -22, -7]) S.lavicka(x, -0.6); for (const x of [-32, -18]) S.kos(x, -0.8, 0x2f63a8); for (const x of [-39, -28, -18, -5]) S.svetlo(x, F + 3.3, 0); for (const [x, z] of [[-42.2, 11.6], [-30.1, 11.6], [-25.8, 11.2], [0.1, 11.2], [-42.2, -2.9]]) S.zvod(x, z, F + 3.6);
+  // drevený sklad s rampou juhozápadne od budovy
+  { const x0 = -59.8, x1 = -49.3, z0 = 3.6, z1 = 11; b.box((x0 + x1) / 2, F, (z0 + z1) / 2, x1 - x0 + 2.4, 1.9, z1 - z0 + 2.4, 0x8f8a7c); b.box((x0 + x1) / 2, F + 0.97, (z0 + z1) / 2, x1 - x0 + 2.5, 0.06, z1 - z0 + 2.5, 0xa39d90); o.kvader(x0, x1, F + 0.9, F + 4.4, z0, z1, 0xe3bd62); S.sedlo(0, x0, x1, z0, z1, F + 4.4, F + 6.6, { c: 0x5f4a3c, pe: 1.3, pr: 1, st: 0x5a3a2a }); for (const x of [-57, -52]) dvere('N', z0, x, 2.2, 2.4, { y: F + 1, r: 0x5a3a2a }); dvere('S', z1, -54.5, 2.2, 2.4, { y: F + 1, r: 0x5a3a2a }); for (const z of [5.4, 9.2]) okno('V', x1, z, F + 2.9, 0.9, 1.1, { c: 0x5a3a2a }); }
+  S.dlazba(-43.5, 1.5, -2.9, 0.4, { c: 0x8d867b }); S.dlazba(-30, 0.8, 11, 12.2, { c: 0x9a958a }); for (const [x, z] of [[-52, -4.6], [-24, -4.8], [6, -4.4], [30, -4.4], [-76, -4.6]]) S.jz(x, -0.35, z, -1);
+  return S.von();
+}
+export const lehota = {
+  nazov: 'Kráľova Lehota', p: [197864110, 490253644], os: [0.68548, 0.7281], podlazia: 1, zem: 0.28,
+  casti: [[-42.6, 0.4, -2.9, 11.4], [-61, -48, 2.4, 12.2]], obrys: [[-42.3, 0], [0, 0], [0, 11], [-42.3, 11.4]], plocha: [-62, 3, -4, 13], stred: [-20, 5],
+  perony: { dlazba: 0x8c8a78, hrana: 0xb0a48c, bok: 0x7d766a, pas: [0xe6ddb8, 0x8c8a78], krok: 1.2 }, dlazba: [-43.5, 1.5, -3.1, 0, F], postav,
+};
