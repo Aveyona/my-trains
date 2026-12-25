@@ -6,7 +6,8 @@
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/trains.js && esbuild src/admin-modely.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/modely.js && esbuild src/editor.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/editor.js"
   },
   "devDependencies": {
-    "esbuild": "0.25.0"
+    "esbuild": "0.25.0",
+    "ws": "^8.23.4"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.5",

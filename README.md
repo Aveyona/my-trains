@@ -51,9 +51,18 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/havarie.js`, `src/odprac.js`, `includes/havarie.php` | nehody, vyšetrovanie a odstraňovanie z trate |
 | `src/spriahlo.js`, `includes/vozne.php` | odpojenie a pripojenie vozňov, spoločné odstavené vozne na trati |
 | `src/mapa.js`, `src/online.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |
+| `server/premavka/`, `src/spojenie.js`, `includes/server.php` | nepovinný stály server premávky a spojenie s ním |
 | `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |
 | `includes/` | časť pre WordPress: stránka hry, REST, administrácia, plán vývoja (`roadmap.php`) |
 | `tools/` | príprava trate, staníc a cestovného poriadku |
+
+## Server premávky (nepovinný)
+
+Malý program v Node.js, ktorý nepretržite počíta vlaky podľa cestovného poriadku a pamätá si nehody, odstavené vozne a meškania. Bez neho si hra všetko počíta sama v prehliadači.
+
+1. `server/premavka/zostav.sh` vytvorí jeden súbor `server/premavka/zostavene/premavka.mjs`.
+2. Spusti ho v Node.js 22 s premennými `PREMAVKA_KLUC` (aspoň 32 náhodných znakov), `POVOD` (adresa webu s hrou), `DATA` (priečinok na zápis) a `PORT`. Pred neho daj webový server s HTTPS a cestou `/vlaky/`.
+3. Na webe vytvor `wp-content/my-trains-server.php`: `<?php return array( 'url' => 'https://server.example/vlaky', 'kluc' => 'rovnaký kľúč' );`. Cestovný poriadok a trate si server vypýta sám.
 
 ## Licencia
 

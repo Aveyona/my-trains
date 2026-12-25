@@ -176,6 +176,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'pretekystart' === $a ) {
 		return mytn_pret_start( $uid, (string) ( $in['trat'] ?? '' ), $now );
 	}
+	if ( in_array( $a, array( 'havaria', 'havpraca', 'voznenechaj', 'voznevezmi', 'voznegvd', 'voznehrac' ), true ) ) {
+		mytn_server_ohlas( true ); // zmena na trati ide na server hneď
+	}
 	if ( 'havaria' === $a ) {
 		return mytn_hav_nahlas( $uid, $in, $now );
 	}
