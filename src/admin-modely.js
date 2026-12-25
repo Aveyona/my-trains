@@ -10,10 +10,13 @@ import { World } from './world.js';
 import { Trees } from './nature.js';
 import { Flota } from './auta.js';
 import { Premavka } from './premavka.js';
+import { nafarbi } from './farby.js';
+import { vsetky } from './upravy-modelov.js';
 import { Ludia, sprievodca } from './modely/vagony/ludia.js';
 
 const root = document.getElementById('mytn-modely'), K = (k) => root.querySelector(`[data-k="${k}"]`), CFG = window.MYTN_ADMIN || {}, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+vsetky(CFG.modely);
 const ZOZ = [...RUSNE.map((r) => ({ id: 'R' + r.id, druh: 'Rušne', nazov: r.nazov, r })), ...Object.values(VAGONY).map((v) => ({ id: v.id, druh: v.nakl ? 'Nákladné vozne' : 'Osobné vozne', nazov: v.nazov, v }))];
 
 // ---------------------------------------------------------------- ostatné modely, ktoré hra používa
@@ -45,7 +48,7 @@ function postav(m) {
   if (m.hotovo) return m.hotovo; if (m.f) { const s = scena(true), o = m.f(), B = new THREE.Box3().setFromObject(o), v = B.getSize(new THREE.Vector3()), c = B.getCenter(new THREE.Vector3()); o.position.x -= c.x; o.position.z -= c.z; o.position.y -= B.min.y + 0.18; s.add(o); return (m.hotovo = { s, vn: null, dl: Math.max(1.2, v.y * 1.3, Math.max(v.x, v.z) * 0.85), cy: v.y / 2, ud: [['Rozmery (š × v × d)', [v.x, v.y, v.z].map((q) => q.toFixed(1).replace('.', ',')).join(' × ') + ' m'], ['Trojuholníky', troj(o).toLocaleString('sk')], ['Súbor', m.subor]] }); }
   const s = scena(); let vn, miesta, dl, ud, os;
   if (m.r) {
-    const e = m.r.exterier(), p = m.r.spec, i = m.r.interier(); e.bogies.forEach((b, k) => { b.position.set(0, 0, (k ? 1 : -1) * p.bogie); s.add(b); }); s.add(e.body); e.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); dl = p.len; vn = i.scene; i.hemi.intensity = 2; i.sun.position.set(-3, 5, -4); i.lamp.forEach((l) => { l.intensity = 1.2; }); i.panel({ time: '12:00', dir: 'VPRED', st: 'Liptovská Teplá', kv: 3, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 0, power: 0, brake: 0, lim: 120 }, 0);
+    const e = m.r.exterier(), p = m.r.spec, i = m.r.interier(); nafarbi(e, m.r); e.bogies.forEach((b, k) => { b.position.set(0, 0, (k ? 1 : -1) * p.bogie); s.add(b); }); s.add(e.body); e.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); dl = p.len; vn = i.scene; i.hemi.intensity = 2; i.sun.position.set(-3, 5, -4); i.lamp.forEach((l) => { l.intensity = 1.2; }); i.panel({ time: '12:00', dir: 'VPRED', st: 'Liptovská Teplá', kv: 3, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 0, power: 0, brake: 0, lim: 120 }, 0);
     os = (z) => [Math.abs(z) < 5.4 ? 0.95 : 0, 3.32, z]; miesta = [-6.2, 6.2]; ud = [['Dĺžka', p.len.toFixed(2).replace('.', ',') + ' m'], ['Hmotnosť', (p.mass / 1000).toFixed(1).replace('.', ',') + ' t'], ['Výkon', (p.power / 1000).toLocaleString('sk') + ' kW'], ['Ťažná sila', p.force / 1000 + ' kN'], ['Najvyššia rýchlosť', p.vmax + ' km/h'], ['Trojuholníky', (troj(e.body) + troj(e.bogies[0]) * 2 + troj(vn)).toLocaleString('sk')], ['Súbor', 'src/modely/rusne/rad' + m.r.id + '.js']];
   } else {
     const V = new Vlak(s, null); V.set([m.v.id], { len: 0, bogie: 0, mass: 0, brake: 0 }); const w = V.voz[0]; const z = w.z; w.B.forEach((b, k) => b.position.set(0, 0, (k ? 1 : -1) * z.bogie));

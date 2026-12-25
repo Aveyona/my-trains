@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { VAGONY } from './modely/vagony/index.js';
 import { oknaVozna } from './svetla.js';
+import { paleta, prefarbi } from './farby.js';
 import { ROZ, F, podvozok, kridlo } from './modely/vagony/spolocne.js';
 import { Ludia, nahoda, sprievodca } from './modely/vagony/ludia.js';
 
@@ -15,7 +16,9 @@ HM.customProgramCacheKey = () => 'ludia';
 const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x20333a, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.6, depthWrite: false }), TMA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.5 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
 const KR = {}, kr = (w) => KR[w] || (KR[w] = kridlo(w)), LSK = new THREE.MeshLambertMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), SG = new THREE.PlaneGeometry(1, 1.02);
 const HOTOVE = {};
-function typ(id) { if (HOTOVE[id]) return HOTOVE[id]; const m = VAGONY[id], e = m.exterier(); if (m.nakl) return (HOTOVE[id] = { m, telo: e.telo, S: [], stoja: [], lezia: [], napis: napisy(m) }); const i = m.interier(); return (HOTOVE[id] = { m, telo: e.telo, sklo: e.sklo, vn: i.b.build(), sv: m.svetla(), S: i.S, stoja: i.stoja || [], lezia: i.lezia || [], napis: napisy(m) }); }
+function typ(id) { if (HOTOVE[id]) return HOTOVE[id]; const m = VAGONY[id], e = m.exterier(); if (m.nove && m.nove.size) prefarbi(e.telo, m.nove); if (m.nakl) return (HOTOVE[id] = { m, telo: e.telo, S: [], stoja: [], lezia: [], napis: napisy(m) }); const i = m.interier(); return (HOTOVE[id] = { m, telo: e.telo, sklo: e.sklo, vn: i.b.build(), sv: m.svetla(), S: i.S, stoja: i.stoja || [], lezia: i.lezia || [], napis: napisy(m) }); }
+/** pôvodné farebné plochy vozňa a premaľovanie po úprave v depe */
+export const paletaVozna = (id) => paleta(typ(id).telo), premalujVozen = (id) => prefarbi(typ(id).telo, VAGONY[id].nove || new Map());
 function napisy(m) { const o = []; const N = (t, H, farba) => { const c = document.createElement('canvas'); c.height = 64; let g = c.getContext('2d'); g.font = '700 52px Arial'; c.width = Math.ceil(g.measureText(t).width) + 12; g = c.getContext('2d'); g.font = '700 52px Arial'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 34); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return [new THREE.PlaneGeometry(H * c.width / 64, H), new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })]; };
   const a = m.napis[0] ? N(m.napis[0], 0.3, '#b3151b') : null, b = N(m.napis[1], m.jedia ? 0.24 : 0.16, '#f0e6cc'); for (const s of [-1, 1]) { if (a) for (const e of [-1, 1]) o.push([a, s, 2.55, e * 10.5]); o.push([b, s, m.nakl ? 1.08 : m.jedia ? 1.78 : 1.35, m.nakl ? -m.roz.len * 0.24 : 0]); } return o; }
 

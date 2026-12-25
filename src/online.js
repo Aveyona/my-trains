@@ -84,7 +84,8 @@ export class Online {
   }
   duch(q, dt) {
     let g = this.duchovia.get(q.id); const kl = q.d.voz.join(); if (g && (g.kl !== kl || g.gen !== this.h.net.gen)) { g.zrus(); g = null; }
-    if (!g) { const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(); V.spolu = true; V.set(q.d.voz, this.h.spec()); V.det = this.h.vlak.det; V.detail(V.det); g = { kl, gen: this.h.net.gen, N, V, L, w: 0, dist: 0, zrus: () => { if (L.halo) bezHala(L.halo); V.set([], this.h.spec()); this.h.scene.remove(L.body, L.head, ...L.bogies); } }; this.h.scene.add(L.body, L.head, ...L.bogies); this.duchovia.set(q.id, g); }
+    if (!g) { const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(q.fa); V.spolu = true; V.set(q.d.voz, this.h.spec()); V.det = this.h.vlak.det; V.detail(V.det); g = { kl, fa: JSON.stringify(q.fa), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, zrus: () => { if (L.halo) bezHala(L.halo); V.set([], this.h.spec()); this.h.scene.remove(L.body, L.head, ...L.bogies); } }; this.h.scene.add(L.body, L.head, ...L.bogies); this.duchovia.set(q.id, g); }
+    const fa = JSON.stringify(q.fa); if (fa !== g.fa) { g.fa = fa; this.h.natri(g.L, q.fa); }
     const v = sleduj(g.V, g.N, q.d, this.vek(q), dt), ok = v !== null; g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); if (!ok) return;
     g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, q.d.f, g.w); g.V.pose(g.dist, g.w, v); g.V.blizko(this.h.cam);
   }

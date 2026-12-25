@@ -57,6 +57,8 @@ function mytn_hrac_cfg() {
 		'nonceUrl' => wp_make_link_relative( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
 		'sync'     => wp_make_link_relative( rest_url( 'my-trains/v1/sync' ) ),
 		'misia'    => wp_make_link_relative( rest_url( 'my-trains/v1/misia' ) ),
+		'farby'    => (object) mytn_farby( get_current_user_id() ),
+		'farbaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/farba' ) ),
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),
 	);
@@ -207,8 +209,15 @@ function mytn_sync( WP_REST_Request $q ) {
 		}
 	}
 	$ur = mytn_profily( array_merge( array_column( $hr, 'id' ), $dis ? array( $dis['id'] ) : array() ) );
+	if ( $hr ) {
+		update_meta_cache( 'user', array_column( $hr, 'id' ) );
+	}
 	foreach ( $hr as $k => $h ) {
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
+		$fa = mytn_farby( $h['id'] );
+		if ( $fa ) {
+			$hr[ $k ]['fa'] = $fa; // farby rušňa hráča z depa
+		}
 	}
 	if ( $dis ) {
 		$dis['ur'] = $ur[ $dis['id'] ] ?? 1;

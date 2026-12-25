@@ -73,9 +73,9 @@ function exterier() {
   // spodok
   b.box(0, 0.5, 0, 1.5, 0.36, 1.9, 0x2f3335); for (const s of [-1, 1]) { b.box(s * 1.475, 1.28, 0, 0.02, 0.34, 1.6, 0xa81016); b.box(s * 0.98, 0.72, 0, 0.6, 0.4, 2.8, BG); }
   const body = new THREE.Mesh(b.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.08 })), glass = new THREE.Mesh(gl.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.55 })); body.castShadow = body.receiveShadow = true; g.add(body, glass);
-  const label = (t, W, H, x, y, z, ry, fg) => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * H / W); const q = c.getContext('2d'); q.fillStyle = fg; q.textAlign = 'center'; q.textBaseline = 'middle'; let s = c.height * 0.95; do { q.font = `700 ${s}px Arial, sans-serif`; s -= 3; } while (q.measureText(t).width > 500); q.fillText(t, 256, c.height * 0.54); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); };
-  for (const s of [-1, 1]) { label('350 001', 1.0, 0.2, s * 1.5, 1.44, 0, s * Math.PI / 2, '#f0e6cc'); label('1', 0.14, 0.2, s * 1.475, 2.28, -7.25, s * Math.PI / 2, '#26221c'); label('2', 0.14, 0.2, s * 1.475, 2.28, 7.25, s * Math.PI / 2, '#26221c'); }
-  for (const e of [-1, 1]) label('350 001', 0.84, 0.17, 0, 1.7, e * 7.975, e > 0 ? 0 : Math.PI, '#f0e6cc');
+  const napisy = [], label = (t, W, H, x, y, z, ry, na) => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * H / W); const q = c.getContext('2d'); q.fillStyle = '#ffffff'; q.textAlign = 'center'; q.textBaseline = 'middle'; let s = c.height * 0.95; do { q.font = `700 ${s}px Arial, sans-serif`; s -= 3; } while (q.measureText(t).width > 500); q.fillText(t, 256, c.height * 0.54); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); napisy.push([m, na]); };
+  for (const s of [-1, 1]) { label('350 001', 1.0, 0.2, s * 1.5, 1.44, 0, s * Math.PI / 2, 'hlavna'); label('1', 0.14, 0.2, s * 1.475, 2.28, -7.25, s * Math.PI / 2, 'pas'); label('2', 0.14, 0.2, s * 1.475, 2.28, 7.25, s * Math.PI / 2, 'pas'); }
+  for (const e of [-1, 1]) label('350 001', 0.84, 0.17, 0, 1.7, e * 7.975, e > 0 ? 0 : Math.PI, 'hlavna');
   const lamps = [-1, 1].map((e) => { const L = new Builder(), T = new Builder(); for (const s of [-1, 1]) { L.rod([s * 0.74, 1.7, e * 8.004], [s * 0.74, 1.7, e * 8.016], 0.085, 0xfff6dc, 16).rod([s * 0.98, 1.7, e * 8.004], [s * 0.98, 1.7, e * 8.016], 0.085, 0xfff6dc, 16); T.rod([s * 0.98, 1.7, e * 8.004], [s * 0.98, 1.7, e * 8.016], 0.085, 0xff2a1a, 16); } L.box(0, 3.86, e * 7.585, 0.42, 0.14, 0.01, 0xfff6dc); const m = new THREE.MeshBasicMaterial({ vertexColors: true }), a = new THREE.Mesh(L.build(), m), c = new THREE.Mesh(T.build(), m); g.add(a, c); return { white: a, red: c }; });
   // podvozky, rázvor 3,2 m, kolesá 1 250 mm
   const bogies = [-1, 1].map(() => {
@@ -93,7 +93,7 @@ function exterier() {
     B.userData.wheels = [-1.6, 1.6].map((z) => { const m = new THREE.Mesh(wg, wm); m.position.set(0, 0.625, z); m.castShadow = true; B.add(m); return m; }); return B;
   });
   const head = new THREE.Group(), spots = [-1, 1].map((e) => { const s = new THREE.SpotLight(0xfff0d0, 0, 420, 0.24, 0.6, 1.1); s.position.set(0, 2.2, e * 8.2); s.target.position.set(0, 0.2, e * 60); head.add(s, s.target); return s; });
-  return { body: g, head, bogies, lamps, spots };
+  return { body: g, head, bogies, lamps, spots, napisy };
 }
 
 // ---------------------------------------------------------------- vnútro: dve stanovištia a strojovňa s chodbičkou
@@ -259,4 +259,10 @@ function interier() {
   return { scene, znaky: [znak, znak2], panel, levers, prvky, gomb, hemi, sun, lamp, seats, can, eyeSit: 3.08, eyeStand: F + 1.68, standAt: [{ x: 0.02, z: -6.3 }, { x: -0.02, z: 6.3 }] };
 }
 
-export const rad350 = { id: '350', nazov: 'Rad 350 „Gorila“', popis: 'Elektrický rušeň, 4 000 kW, 160 km/h', spec, exterier, interier };
+/** farby, ktoré si hráč mení v depe; prvý diel je hlavný odtieň, ostatné sa mu prispôsobia */
+const farby = [
+  { id: 'hlavna', nazov: 'Skriňa', diely: [R, 0xa81016, 0x9d1015, 0x7c0d11] }, { id: 'pas', nazov: 'Pás', diely: [CR] }, { id: 'strecha', nazov: 'Strecha', diely: [GY] },
+  { id: 'podvozok', nazov: 'Podvozky', diely: [0x4a4f52] }, { id: 'doplnky', nazov: 'Pluh a zberače', diely: [RP] },
+];
+
+export const rad350 = { id: '350', nazov: 'Rad 350 „Gorila“', popis: 'Elektrický rušeň, 4 000 kW, 160 km/h', spec, farby, exterier, interier };

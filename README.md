@@ -8,6 +8,7 @@
 - **Krajina:** terén, hory, lesy, polia, voda, cesty a domy vznikajú počas jazdy podľa mapy. Ročné obdobia, počasie, deň a noc.
 - **Vlaky:** rušeň rad 350 s kabínou, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
 - **Prevádzka:** vlaky podľa skutočného cestovného poriadku, prevzatie vlaku, výpravca, misie, preteky, havárie, hra online.
+- **Depo:** hala, v ktorej si každý prezrie rušeň a vozne, vojde do kabíny a nafarbí si rušeň. Správca tam upravuje modely.
 - **Map editor:** správca upravuje vygenerovanú krajinu, ostatní si ju prezerajú.
 
 ## Inštalácia
@@ -37,6 +38,8 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/tiles.js`, `src/paint.js`, `src/land.js`, `src/nature.js` | krajina podľa mapy, stromy, tráva |
 | `src/sky.js`, `src/pocasie.js`, `src/rocne.js` | obloha, počasie, ročné obdobia |
 | `src/modely/` | modely rušňov a vozňov, zoznam pre menu |
+| `src/depo.js`, `src/hala.js`, `src/farby.js` | depo a farby rušňa |
+| `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
 | `src/mapa.js`, `src/online.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |
 | `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |
 | `includes/` | časť pre WordPress: stránka hry, REST, administrácia, plán vývoja (`roadmap.php`) |

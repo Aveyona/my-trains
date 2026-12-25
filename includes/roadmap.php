@@ -37,6 +37,8 @@ function mytn_roadmap() {
 			array( 'Vysielačka s hlasmi, hlásenie v staniciach', 0 ),
 			array( 'Cesty s premávkou, závory, autá na priecestiach a parkovisku', 1 ),
 			array( 'Okolie staníc uložené v databáze, prvá Liptovská Teplá', 1 ),
+			array( 'Depo: hala s rušňom a vozňom, lietanie, vstup do kabíny, farba rušňa pre každého hráča, správa modelov', 1 ),
+			array( 'Vylepšiť model rušňa rad 350', 0 ),
 			array( 'Ďalšie rušne', 0 ),
 		) ),
 		array( 'n' => 4, 'title' => 'Map editor', 'status' => 'now', 'goal' => 'Správca upravuje krajinu a stanice, hra zvyšok generuje podľa mapy.', 'items' => array(
@@ -58,6 +60,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.26.0', '25. 12. 2026', 'Depo: veľká hala, v ktorej si každý hráč prezrie rušeň a vozne. Lieta sa W A S D, Q hore, E dole, kláves L vstúpi do kabíny a V prejde na druhé stanovište. V menu vľavo sa vyberá rušeň a vozeň a nastavuje vlastná farba rušňa, ktorú v hre vidia aj ostatní. Správca má v depe úpravy modelov a knihu údržby.' ),
 		array( '0.25.1', '25. 12. 2026', 'Mapu krajiny si môže otvoriť každý: prezerá zverejnenú verziu, prepína vrstvy, hodinu a pohľad. Upravovať ju môže len správca. Opravený odkaz Map editor v ponuke administrácie.' ),
 		array( '0.25.0', '25. 12. 2026', 'Map editor, 1. etapa: samostatná stránka pre správcu s voľnou kamerou, hľadaním staníc a vrstvami vrátane mapy OSM. Domy, staničné budovy, stožiare, značky, lampy a stromy sa dajú vybrať a skryť. Zmeny idú do konceptu, hráči ich uvidia po zverejnení, staršie verzie sa dajú vrátiť.' ),
 		array( '0.24.0', '25. 12. 2026', 'Stanica Poprad-Tatry: hala stojí na stĺpoch nad koľajami a vlaky chodia popod ňu. Domy, cez ktoré viedla trať, sa už nekreslia. Veľké staničné budovy majú plochú strechu.' ),

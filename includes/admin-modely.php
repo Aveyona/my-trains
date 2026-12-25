@@ -13,7 +13,7 @@ add_action( 'admin_enqueue_scripts', function () {
 		return;
 	}
 	wp_enqueue_script( 'mytn-modely', MYTN_URL . 'assets/modely.js', array(), MYTN_VERSION . '-' . (int) filemtime( MYTN_DIR . 'assets/modely.js' ), true );
-	wp_add_inline_script( 'mytn-modely', 'window.MYTN_ADMIN = ' . wp_json_encode( array( 'supravy' => mytn_supravy(), 'max' => MYTN_MAX_VOZNOV, 'track' => wp_make_link_relative( MYTN_URL . 'assets/siet/' ), 'trackVer' => '?ver=' . (int) filemtime( MYTN_DIR . 'assets/siet/index.json' ) ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ';', 'before' );
+	wp_add_inline_script( 'mytn-modely', 'window.MYTN_ADMIN = ' . wp_json_encode( array( 'supravy' => mytn_supravy(), 'modely' => (object) mytn_modely_verejne(), 'max' => MYTN_MAX_VOZNOV, 'track' => wp_make_link_relative( MYTN_URL . 'assets/siet/' ), 'trackVer' => '?ver=' . (int) filemtime( MYTN_DIR . 'assets/siet/index.json' ) ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ';', 'before' );
 	wp_enqueue_style( 'mytn-modely', MYTN_URL . 'assets/modely.css', array(), MYTN_VERSION );
 } );
 
