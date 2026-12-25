@@ -80,7 +80,11 @@ export class Cestujuci {
       for (const q of this.L) if (P.has(q.p) && (q.stav === 'stoji' || q.stav === 'prichod') && Math.random() < 0.88) { let b = null, m = 1e9; for (const d of z.D) if (d.p === q.p) { const e = Math.abs(d.u - q.u) + d.rad.length * 5; if (e < m) { m = e; b = d; } } if (b && m < 160) { q.stav = 'kdveram'; q.d = b; q.c = Math.random() * 2.5; b.rad.push(q); } } }
     for (const [id, z] of this.vl) if (!je.has(id)) this.odchod(id, z);
   }
-  odchod(id, z) { this.vl.delete(id); for (const d of z.D || []) for (const q of d.rad) if (q.stav === 'kdveram' || q.stav === 'rad') { q.stav = 'prichod'; q.d = null; [q.cu, q.co] = this.cakaj(q.p); } for (const q of this.L) if (q.stav === 'dnu' || q.stav === 'vystup') { if (q.k > 0.35) q.rip = 1; else { q.stav = 'prichod'; q.d = null; [q.cu, q.co] = this.cakaj(q.p); } } }
+  /** je po nástupe a výstupe? */
+  hotovo(id) { const z = this.vl.get(id); return !!z && !!z.D && !z.D.some((d) => d.von || d.rad.some((q) => Math.abs(q.u - d.u) < 40)) && !this.L.some((q) => q.d && z.D.includes(q.d) && (q.stav === 'dnu' || q.stav === 'vystup')); }
+  /** dvere sa zatvoria ešte pred odchodom, kto nestihol, ostane */
+  zatvor(id) { const z = this.vl.get(id); if (!z) return; this.odchod(id, z); z.D = []; this.vl.set(id, z); }
+  odchod(id, z) { this.vl.delete(id); for (const d of z.D || []) for (const q of d.rad) if (q.stav === 'kdveram' || q.stav === 'rad') { q.stav = 'prichod'; q.d = null; [q.cu, q.co] = this.cakaj(q.p); } for (const q of this.L) if ((q.stav === 'dnu' || q.stav === 'vystup') && (z.D || []).includes(q.d)) { if (q.k > 0.35) q.rip = 1; else { q.stav = 'prichod'; q.d = null; [q.cu, q.co] = this.cakaj(q.p); } } }
 
   /** krok k bodu u, o; pozdĺž ide bokom od lámp a lavičiek; vráti true, keď dôjde */
   chod(q, u, o, dt) {

@@ -1,0 +1,43 @@
+// Výpravca na stanici (na zastávke sprievodca): stojí pri budove, k vlaku príde, dohliada na nástup a zdvihnutou výpravkou dá odchod.
+import * as THREE from 'three';
+import { sprievodca } from './modely/vagony/ludia.js';
+
+export class Vypravca {
+  /** ces = cestujúci (súradnice nástupíšť a dvere vlakov), povel(id, meno) = zdvihol výpravku */
+  constructor(scene, ces, world, net, povel) {
+    Object.assign(this, { scene, ces, world, net, povel, q: null, st: -1, t: 0, T: null, gen: -1 }); const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.G = [sprievodca(m, { ciapka: 0xc41616, hore: 0x18233d, dole: 0x141b30, vypravka: 1 }), sprievodca(m, { vypravka: 1 })]; for (const g of this.G) { g.visible = false; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); }
+  }
+  reset() { this.q = null; this.st = -1; this.T = null; for (const g of this.G) g.visible = false; }
+  /** nástupištia pri okienku rušňa: [{ s: strana, p, u, o, W }]; flip = predné stanovište */
+  okna(body, flip) {
+    const v = this._v || (this._v = new THREE.Vector3()), o = []; body.updateMatrixWorld(true); for (const s of [1, -1]) { v.set(s * 2.35, 0, -6.62 * flip).applyMatrix4(body.matrixWorld); const x = v.x, z = v.z; for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > this.ces.os(p).L + 80) continue; const n = this.ces.naPerone(p, x, z, 0.8); if (!n || Math.abs(this.ces.miesto(p, n[0], 0).y - body.position.y) > 1.3) continue; v.set(s * 2.35, 0, 14 * flip).applyMatrix4(body.matrixWorld); const k = this.ces.naPerone(p, v.x, v.z, 3); o.push({ s, p, u: n[0], o: n[1], W: n[2], dz: k ? Math.sign(k[0] - n[0]) || 1 : 1 }); break; } } return o;
+  }
+  /** strana, na ktorej sa nastupuje */
+  strana(id, body, flip) { const O = this.okna(body, flip); if (O.length < 2) return O[0] || null; const z = this.ces.vl.get(id), D = z && z.D, n = (e) => (D && D.length ? D.filter((d) => d.p === e.p).length * 100 : 0) + this.ces.L.filter((q) => q.p === e.p).length; return n(O[0]) >= n(O[1]) ? O[0] : O[1]; }
+
+  /** miesto pri staničnej budove */
+  doma(st) {
+    const s = this.net.stations[st], P = this.world.platforms.filter((p) => p.st === st && p.rows.length > 1 && this.ces.os(p).W > 1.2); if (!P.length) return null; const B = this.world.buildings.filter((b) => b.st === st).sort((a, b) => b.r - a.r)[0], X = B ? B.c[0] : s.x, Z = B ? B.c[1] : s.z; let n = null, m = 1e9; for (const p of P) for (const r of this.ces.os(p).O) { const d = Math.hypot(r.x - X, r.z - Z); if (d < m) { m = d; n = { p, u: r.s }; } } const { L, W } = this.ces.os(n.p); n.u = Math.max(2, Math.min(L - 2, n.u)); n.o = Math.min(0.6, W * 0.2); return n;
+  }
+  novy(d) { const q = { p: d.p, u: d.u, o: d.o, x: 0, y: 0, z: 0, a: Math.random() * 6, v: 0, r: 1.55, w: 0, f: 0, ruka: 0 }; this.ces.miesto(d.p, d.u, d.o, q); return q; }
+
+  /** vl = vlaky [{ id, v, body, flip, povol }], prvý je hráčov */
+  update(c, vl, dt) {
+    this.t += dt; if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } let st = -1, m = 700; this.net.stations.forEach((s, i) => { const d = Math.hypot(s.x - c.x, s.z - c.z); if (d < m) { m = d; st = i; } }); if (st < 0) { if (this.st >= 0) this.reset(); return; }
+    if (st !== this.st) { this.reset(); this.st = st; this.halt = this.net.stations[st].halt; } if (!this.halt && !this.q) { const d = this.doma(st); if (d) this.q = this.novy(d); }
+    // vlak, ktorému sa venuje: najprv hráčov, potom najbližší stojaci
+    const T = this.T; let t = null; for (const e of vl) if (Math.abs(e.v) < 0.12 && Math.hypot(e.body.position.x - c.x, e.body.position.z - c.z) < 500) { const s = this.strana(e.id, e.body, e.flip); if (s && this.world.platforms.includes(s.p)) { t = { e, s }; break; } }
+    if (t && (!T || T.id !== t.e.id)) { this.T = { id: t.e.id, od: this.t, dal: 0, s: t.s }; const s = t.s; if (this.halt) this.q = this.novy({ p: s.p, u: this.ku(s), o: s.o * 0.7 }); else { if (!this.q || this.q.p !== s.p) this.q = this.novy({ p: s.p, u: this.ku(s, 26), o: 0.3 }); else if (Math.abs(this.q.u - this.ku(s)) > 45) { this.q.u = this.ku(s, 30); } } }
+    else if (!t && T) { if (!T.odisiel) T.odisiel = this.t; if (this.t - T.odisiel > 7) { this.T = null; if (this.halt) this.q = null; else if (this.q) { const d = this.doma(st); if (d && d.p === this.q.p) this.q.domov = d; } } }
+    const q = this.q; for (const [i, g] of this.G.entries()) g.visible = !!q && i === (this.halt ? 1 : 0); if (!q) return; const W = this.T; q.v = 0; let zdvih = 0;
+    if (W && !W.odisiel && t) {
+      q.domov = null; const s = W.s, h = Math.max(0.2, s.W / 2 - 0.75); if (this.ces.chod(q, this.ku(s), Math.sign(s.o || 1) * h, dt)) { // stojí pri vlaku a pozerá na rušňovodiča, občas pozdĺž vlaku
+        const b = this.ces.miesto(s.p, s.u, s.o), poz = !W.dal && Math.sin(this.t * 0.5) > 0.35, a = poz ? Math.atan2(q.x - b.x, q.z - b.z) : Math.atan2(-(b.x - q.x), -(b.z - q.z)); this.ces.natoc(q, a, dt * 4);
+        if (!W.dal && t.e.povol && this.t - W.od > 9 && (this.ces.hotovo(W.id) || this.t - W.od > 45)) { W.dal = this.t; this.ces.zatvor(W.id); this.povel(W.id, this.halt ? 'Sprievodca' : 'Výpravca'); } if (W.dal) zdvih = (this.t - W.dal) % 26 < 14 ? 1 : 0; }
+    } else if (W && W.dal && this.t - W.odisiel < 4) zdvih = 1; else if (q.domov) { if (this.ces.chod(q, q.domov.u, q.domov.o, dt)) q.domov = null; } else if (Math.sin(this.t * 0.31) > 0.97) this.ces.natoc(q, q.a + 0.6, dt * 2);
+    q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.4; q.ruka += (zdvih - q.ruka) * Math.min(1, dt * 5); const g = this.G[this.halt ? 1 : 0]; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t, q.ruka);
+  }
+  /** miesto pri vlaku: pár metrov za okienkom, aby naň rušňovodič videl */
+  ku(s, d = 8.5) { const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); const l = this.ces.os(s.p).O.find((r, i) => i % 3 === 2 && Math.abs(r.s - u) < 1.6); if (l) u = Math.max(0.5, Math.min(L - 0.5, l.s - s.dz * 2.2)); return u; } // nie za lampou
+}
