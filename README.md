@@ -6,7 +6,7 @@
 
 - **Trať:** celá železničná sieť Slovenska podľa OpenStreetMap: koľaje, výhybky, rýchlosti, stanice, nástupištia, návestidlá, značky a priecestia.
 - **Krajina:** terén, hory, lesy, polia, voda, cesty a domy vznikajú počas jazdy podľa mapy. Ročné obdobia, počasie, deň a noc.
-- **Vlaky:** rušne radu 350 „Gorila“, 363 a 362 „Eso“, 163 a 162 „Peršing“ 263 „Princezná“, 361 a 383 „Vectron“, dieselové 754 „Okuliarnik“, 750 „Brejlovec“, 757, 751 a 752 „Bardotka“, 742 „Kocúr“, 721 „Veľký Hektor“, motorový vozeň 812, motorová jednotka 840 a elektrické jednotky 671 (poschodová) a 660 „Panter“ s cestujúcimi priamo v riadenom vozidle, motorový vozík MUV 69 na servisné misie s vlastnými kabínami, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
+- **Vlaky:** rušne radu 350 „Gorila“, 363 a 362 „Eso“, 163 a 162 „Peršing“ 263 „Princezná“, 361 a 383 „Vectron“, dieselové 754 „Okuliarnik“, 750 „Brejlovec“, 757, 751 a 752 „Bardotka“, 742 „Kocúr“, 721 „Veľký Hektor“, motorový vozeň 812, motorová jednotka 840 a elektrické jednotky 671 (poschodová) , 660 „Panter“ a 561 (poschodová KISS) s cestujúcimi priamo v riadenom vozidle, motorový vozík MUV 69 na servisné misie s vlastnými kabínami, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
 - **Prevádzka:** vlaky podľa skutočného cestovného poriadku, prevzatie vlaku, výpravca, misie, preteky, havárie, hra online.
 - **Depo:** hala, v ktorej si každý prezrie rušeň a vozne, vojde do kabíny a nafarbí si rušeň. Správca tam upravuje modely.
 - **Map editor:** správca upravuje vygenerovanú krajinu, ostatní si ju prezerajú.

@@ -1,14 +1,15 @@
 // Vlaky z viacerých pevne spojených dielov: rušeň 131 a jednotka 840 majú dve polovice (diely: 2), jednotka 671 tri vozne (diely: 3, L.mod je stredný vozeň), 660 štyri (diely: 4, L.mods sú stredné vozne za sebou). spec.len je dĺžka jedného dielu.
+// Jednotka s krajnými vozňami inej dĺžky (561): spec.len je dvojnásobok vzdialenosti od stredu podvozkov krajného vozňa po čelo, spec.posun vzdialenosť stredov krajných vozňov a spec.stredy polohy stredných vozňov za prvým.
 // L.body je vždy polovica, z ktorej sa vedie (stred S.front/S.rear), L.par je druhá; jej diely sú aj v L.bogies, aby ich hra pridávala, skrývala a farbila spolu s podvozkami.
 
 /** o koľko metrov je koncový diel s druhým stanovišťom za prvým */
-export const posunDielu = (spec) => (spec.diely > 1 ? spec.len * (spec.diely - 1) : 0);
+export const posunDielu = (spec) => (spec.posun ? spec.posun : spec.diely > 1 ? spec.len * (spec.diely - 1) : 0);
 /** celková dĺžka rušňa */
 export const celkom = (spec) => spec.len + posunDielu(spec);
 
 /** stredné diely jednotky od prvého stanovišťa; stredZ = o koľko metrov je i-ty z nich za prvým dielom */
 export const stredne = (L) => L.mods || (L.mod ? [L.mod] : []);
-export const stredZ = (L, spec, i) => posunDielu(spec) * (i + 1) / (stredne(L).length + 1);
+export const stredZ = (L, spec, i) => (spec.stredy ? spec.stredy[i] : posunDielu(spec) * (i + 1) / (stredne(L).length + 1));
 /** diel, v ktorom hráč stojí: sek 0 = prvé stanovište, 1 = druhé, 2 a viac = stredné vozne */
 export const dielSek = (L, sek) => (sek > 1 ? stredne(L)[sek - 2] : sek ? L.par : L);
 
@@ -30,7 +31,8 @@ export function rozloz(L, spec, z0 = 0) {
 export function rozpoj(L, dx) { const z = L.body.position.z; for (const [d, x] of [[L.par, -dx], ...stredne(L).map((m) => [m, dx])]) { const p = d.body.position.z - z; for (const o of [d.body, ...d.bogies]) { o.position.x = x; o.position.z -= p; } } }
 /** prechod mechom do susedného dielu; vráti novú súradnicu z, alebo null. sek: 0 = prvé stanovište, 1 = druhé, 2 a viac = stredné vozne; dvojity.rad = poradie vozňov za sebou */
 export function prejdi(cab, z) {
-  if (!cab.dvojity) return null; const { dl, hr } = cab.dvojity; if (cab.dvojity.rad) { const N = cab.dvojity.rad, i = N.indexOf(cab.sek), n = z > hr ? i + 1 : z < -hr ? i - 1 : -1; if (n < 0 || n >= N.length) return null; cab.nastavSek(N[n]); return z + (n > i ? -dl : dl); }
+  if (!cab.dvojity) return null; const { dl, hr } = cab.dvojity; if (cab.dvojity.zs) { /* vozne rôznej dĺžky: zs = polohy stredov, kr = od stredu krajného vozňa po mech */ const { rad: N, zs, kr } = cab.dvojity, i = N.indexOf(cab.sek), n = z > (i ? hr : kr) ? i + 1 : z < -(i < N.length - 1 ? hr : kr) ? i - 1 : -1; if (n < 0 || n >= N.length) return null; cab.nastavSek(N[n]); return z + zs[i] - zs[n]; }
+  if (cab.dvojity.rad) { const N = cab.dvojity.rad, i = N.indexOf(cab.sek), n = z > hr ? i + 1 : z < -hr ? i - 1 : -1; if (n < 0 || n >= N.length) return null; cab.nastavSek(N[n]); return z + (n > i ? -dl : dl); }
   cab.sused(cab.sek ? z < 1 : z > -1);
   if (!cab.sek && z > hr) { cab.nastavSek(1); return z - dl; } if (cab.sek && z < -hr) { cab.nastavSek(0); return z + dl; } return null;
 }
