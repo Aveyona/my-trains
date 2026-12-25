@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.85.0', '25. 12. 2026', 'Trať Žilina – Bratislava a okolie: 30 ďalších staníc a zastávok s vlastným modelom: Bolešov, Bratislava predmestie, Bratislava-Rača, Bratislava-Vajnory, Bratislava-Železná studienka, Brestovany, Brunovce, Báhoň, Cífer, Dolný Hričov, Horovce, Ladce, Lednické Rovne, Melčice, Nemšová, Pezinok-Grinava, Plevník-Drienové, Považská Teplá, Predmier, Pruské, Púchov závody, Sedmerovec, Svätý Jur, Trenčianska Turná, Trenčianske Bohuslavice, Trenčín predmestie, Trenčín-Zlatovce, Veľké Kostoľany, Čachtice, Šenkvice.' ),
 		array( '0.84.0', '25. 12. 2026', 'Stály server premávky: vlaky podľa poriadku počíta program, ktorý beží nepretržite, aj keď nikto nehrá, takže meškania sú pre všetkých rovnaké. Pamätá si nehody, odstavené vozne a meškania. Mapa má nový zoznam Čo sa stalo na trati, ťuknutie ukáže miesto. Keď server nejde, hra si vlaky počíta sama ako doteraz' ),
 		array( '0.83.0', '25. 12. 2026', '26 ďalších staníc s vlastným modelom podľa pôdorysov a fotografií: Bánovce nad Bebravou, Dubnica nad Váhom, Hanušovce nad Topľou, Ilava, Kluknava, Kriváň, Krásna nad Hornádom, Lužianky, Malá Lodina, Mlynky, Palárikovo, Partizánske, Revúca, Ružomberok-Rybárpole, Ružín, Sekule, Slovenská Ľupča, Stará Ľubovňa, Streda nad Bodrogom, Telgárt, Tisovec, Veľká Lodina, Veľký Šariš, Zohor, Šahy, Štúrovo.' ),
 		array( '0.82.1', '25. 12. 2026', 'Jednotka 840: žiara svetiel aj na druhom konci vlaku je na svojom mieste' ),
