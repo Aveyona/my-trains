@@ -61,6 +61,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.31.0', '25. 12. 2026', 'Klávesom F sa v stanici vykloníš z okienka rušňa a vidíš nástupište. Pri vlaku stojí výpravca v červenej čiapke, dohliada na nástup, a keď je hotový, zapíska a zdvihne zelenú výpravku. Na zastávkach dáva odchod sprievodca.' ),
 		array( '0.30.1', '25. 12. 2026', 'Na diaľnici a iných jednosmerných cestách jazdia autá správnym smerom, časť z nich v ľavom pruhu.' ),
 		array( '0.30.0', '25. 12. 2026', 'Cestujúci na nástupištiach: čakajú na vlak, a keď zastaví, otvoria sa dvere na strane nástupišťa, ľudia vystúpia, odídu a ďalší nastúpia. Platí to pre tvoj vlak aj pre ostatné vlaky. V map editore sa v ľavom paneli zapínajú autá s premávkou a cestujúci.' ),
 		array( '0.29.2', '25. 12. 2026', 'Depo: v hale stojí len rušeň, ostatné koľaje sú prázdne, vozeň sa dá pridať v menu. Nové koľajnice so skutočným profilom, lesklou hlavou, podkladnicami, skrutkami a spojkami, uložené v žľabe v podlahe.' ),
