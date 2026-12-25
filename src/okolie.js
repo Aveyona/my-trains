@@ -24,6 +24,7 @@ export class Okolie {
   prep(o, d) { // plochy sa maľujú spolu s mapou
     const E = this.land.extra || (this.land.extra = { landuse: [], landcover: [], water: [], transportation: [] }), feat = (pts, t, c) => { const r = new Float32Array(pts.length * 2); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; pts.forEach((p, i) => { r[2 * i] = p[0]; r[2 * i + 1] = p[1]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }); return { t, c, s: '', b: '', h: 0, r: [r], x0, x1, z0, z1 }; };
     for (const p of d.piesok || []) E.landuse.push(feat(p.map((q) => this.xy(q)), 3, 'piesok'));
+    for (const p of d.cistina || []) E.landuse.push(feat(p.map((q) => this.xy(q)), 3, 'cistina'));
     for (const p of d.dlazba || []) E.landuse.push(feat(p.map((q) => this.xy(q)), 3, 'dlazba'));
     for (const p of d.voda || []) E.water.push(feat(p.map((q) => this.xy(q)), 3, 'river'));
     for (const p of d.travniky || []) E.landcover.push(feat(p.map((q) => this.xy(q)), 3, 'grass'));

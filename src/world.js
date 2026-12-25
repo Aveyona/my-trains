@@ -84,7 +84,7 @@ export class World {
     return b.build();
   }
 
-  reset() { for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; this.dlazby = []; this.oblasti = []; }
+  reset() { for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
@@ -127,14 +127,14 @@ export class World {
   /** preddefinované stanice (modely/stanice) a stavby (modely/stavby), ktorých koľaje sú už načítané */
   predlohy() {
     const net = this.net; for (const m of [...Object.values(PREDLOHY), ...STAVBY]) {
-      if (this.predl.has(m)) continue; const st = m.druh ? -1 : net.stations.findIndex((s) => s.name === m.nazov); if (!m.druh && (st < 0 || !net.stations[st].on.length)) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = net.yNear(x, z, m.dosah || 40); if (y === null) continue; this.predl.add(m);
+      if (this.predl.has(m)) continue; const st = m.druh ? -1 : net.stations.findIndex((s) => s.name === m.nazov); if (!m.druh && (st < 0 || !net.stations[st].on.length)) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = m.nm ? m.nm - net.raw.h0 : net.yNear(x, z, m.dosah || 40); if (y === null) continue; this.predl.add(m);
       const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, W = (u, v) => [x + u * ux - v * uz, z + u * uz + v * ux], pts = m.obrys.map((q) => W(...q)), stred = ([a, b, c, d]) => W((a + b) / 2, (c + d) / 2), ob = (q) => [x, z, ux, uz, ...q];
       for (const q of m.casti) { const [a, b, c, d] = q; this.buildings.push({ st, l: m.podlazia, pts: [[a, c], [b, c], [b, d], [a, d]].map((k) => W(...k)), c: stred(q), r: Math.hypot(b - a, d - c) / 2, y, ob: ob(q) }); }
       for (const [a, b, e, d, h] of m.plochy || []) this.plochy.push({ c: stred([a, b, e, d]), r: Math.hypot(b - a, d - e) / 2, y: y + h, ob: ob([a, b, e, d]) });
       if (m.dlazba) { const [a, b, e, d, h] = m.dlazba; this.dlazby.push({ ob: ob([a, b, e, d]), y: y + h }); } // spevnená plocha pri koľaji, chodci idú po nej
       if (m.oblast) this.oblasti.push(pts); // v oblasti sa domy z mapy nekreslia, má vlastné modely
       for (const [a, b, e, d, h] of m.jamy || []) this.plochy.push({ c: stred([a, b, e, d]), r: Math.hypot(b - a, d - e) / 2, y: y + h, ob: ob([a, b, e, d]), jama: 1 });
-      if (m.plocha) this.plochy.push({ c: stred(m.plocha), r: Math.hypot(m.plocha[1] - m.plocha[0], m.plocha[3] - m.plocha[2]) / 2, y: y + m.zem, ob: ob(m.plocha) }); const c = m.stred ? W(...m.stred) : stred(m.casti[0]); this.put(c[0], c[1], 'blds', { st, l: m.podlazia, pts, c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), y, m, x, z, ux, uz });
+      if (m.plocha) this.plochy.push({ c: stred(m.plocha), r: Math.hypot(m.plocha[1] - m.plocha[0], m.plocha[3] - m.plocha[2]) / 2, y: y + m.zem, ob: ob(m.plocha) }); if (m.dominanta) this.domin.push([x, z, m.dominanta]); const c = m.stred ? W(...m.stred) : stred(m.casti[0]); this.put(c[0], c[1], 'blds', { st, l: m.podlazia, pts, c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), y, m, x, z, ux, uz });
     }
   }
   predloha(glowN, G, x, ox, oz) {
@@ -390,6 +390,7 @@ export class World {
       if (d < this.range && this.pieces.has(k) && !this.loaded.has(k)) todo.push([d, k]);
     }
     const pre = new Set(); for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const k = Math.floor(w[0] / C) + ',' + Math.floor(w[1] / C); if (pre.has(k)) continue; pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([w[2], k]); }
+    for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (!this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
     for (const [, k] of todo.slice(0, max)) { const g = this.build(k); this.loaded.set(k, g); this.scene.add(g); }
     for (const [k, g] of this.loaded) {
