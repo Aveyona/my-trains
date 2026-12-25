@@ -8,7 +8,7 @@ import { POC, SNEH } from './rocne.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
 import { Mosty } from './mosty.js';
-import { useky, zarez } from './zarez.js';
+import { useky, zarez, zarezPodjazdy } from './zarez.js';
 import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 
@@ -106,6 +106,12 @@ export class Land {
   }
   segs(x0, z0, x1, z1) { const o = [], a = (v) => Math.floor(v / 50); for (let i = a(x0) - 1; i <= a(x1) + 1; i++) for (let j = a(z0) - 1; j <= a(z1) + 1; j++) { const g = this.seg.get(i + ',' + j); if (g) o.push(...g); } return o; }
 
+  /** stojí bod v dome alebo bližšie než r od jeho steny? */
+  vDome(x, z, r = 0.3) {
+    const a = Math.floor(x / C), b = Math.floor(z / C); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const c = this.ch.get(i + ',' + j); if (!c) continue; for (const h of c.hs) { if (x < h.x0 - r || x > h.x1 + r || z < h.z0 - r || z > h.z1 + r) continue; const g = h.g, n = h.n; let v = false; for (let k = 0; k < n; k++) { const x0 = g[2 * k], z0 = g[2 * k + 1], e = (k + 1) % n, x1 = g[2 * e], z1 = g[2 * e + 1]; if ((z0 > z) !== (z1 > z) && x < (x1 - x0) * (z - z0) / (z1 - z0) + x0) v = !v; const dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(x0 + dx * t - x, z0 + dz * t - z) < r) return true; } if (v) return true; } }
+    return this.world.buildings.some((q) => q.ob && Math.abs(q.c[0] - x) < q.r + r && Math.abs(q.c[1] - z) < q.r + r && odBudovy(q, x, z) < r);
+  }
+
   /** násyp a zárez: terén sa prispôsobí výške trate */
   conform(x, z, h, segs, blds, plo) {
     let lo = -1e9, hi = 1e9, bd = 1e9, by = 0;
@@ -151,6 +157,7 @@ export class Land {
     if (ces && ces.length && (svah || st < 6)) zarez(ces, g, m, ox - st, oz - st, st);
     if (mos.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.teren(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos);
     const plo = this.world.plochy.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15); if (segs.length || blds.length || plo.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.conform(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], segs, blds, plo);
+    if (ces && ces.length && segs.length && st < 6) zarezPodjazdy(ces, g, m, ox - st, oz - st, st, segs);
     // sieť so sukňou proti škáram
     const P = [], Nn = [], U = [], I = []; let mn = 1e9, mx = -1e9;
     const V = (i, j, dy) => { const k = (j + 1) * m + i + 1, h = g[k], nx = g[k - 1] - g[k + 1], nz = g[k - m] - g[k + m], l = Math.hypot(nx, 2 * st, nz); P.push(i * st, h - dy, j * st); Nn.push(nx / l, 2 * st / l, nz / l); U.push(i * st / C, 1 - j * st / C); if (h < mn) mn = h; if (h > mx) mx = h; };
@@ -224,7 +231,7 @@ export class Land {
       if (f.t !== 3 || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue; const g = f.r[0], n = g.length / 2 - 1; if (n < 3) continue;
       let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += g[2 * i] / n; az += g[2 * i + 1] / n; } if (!inC(ax, az)) continue; const id = Math.round(ax) + ',' + Math.round(az); if (seen.has(id)) continue; seen.add(id);
       if (this.world.oblasti.some((q) => vnutri(q, ax, az))) continue;
-      if (this.world.buildings.some((b) => odBudovy(b, ax, az) < 3) || nearT(ax, az, 5) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true)) continue; } // dom nesmie stáť na trati
+      if (this.world.buildings.some((b) => odBudovy(b, ax, az) < 3) || nearT(ax, az, 5) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true) || this.world.buildings.some((b) => b.ob && Math.abs(b.c[0] - ax) < 90 && Math.abs(b.c[1] - az) < 90 && vnutri(P, b.c[0], b.c[1]))) continue; } // dom nesmie stáť na trati
       if (this.up && this.up.skr('dom', ax, az)) continue;
       const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const tp = house(B, g, n, ov && ov.h ? ov.h : f.h || 5, ax, az, ox, oz, (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[0]; }, KR, poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), ov && ov.farba);
       if (tp) ch.hs.push({ g, n, ax, az, top: tp, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 });

@@ -11,6 +11,8 @@ import { podturen } from './podturen.js';
 import { hradok } from './hradok.js';
 import { lehota } from './lehota.js';
 import { vychodna } from './vychodna.js';
+import { strba } from './strba.js';
+import { svit } from './svit.js';
 
 export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
-  'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna };
+  'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit };

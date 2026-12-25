@@ -58,5 +58,12 @@ export class Okolie {
     for (const c of o.cars) { const s = -Math.sin(c.a), k = -Math.cos(c.a), h = (a, b) => Y(c.x + s * a - k * b, c.z + k * a + s * b); c.p = Math.atan2(h(1.4, 0) - h(-1.4, 0), 2.8); c.r = Math.atan2(h(0, 0.78) - h(0, -0.78), 1.56); }
     for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.fl.draw([...this.d.values()].flatMap((q) => q.cars || []), ox, oz, false); // autá všetkých miest naraz
   }
-  update(c) { for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) o.G.visible = D < 2300; } }
+  update(c) { for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) { o.G.visible = D < 2300; if (D < 1200) this.auta(o, s); } } }
+  /** zaparkované auto nesmie stáť v dome: keď sa domy v okolí postavia, posunie sa vedľa steny, a ak niet miesta, zmizne */
+  auta(o, s) {
+    const L = this.land; if (!o.cars || !o.cars.length || (o.at = (o.at || 0) + 1) % 30) return; let k = 0; const a = Math.floor(s.x / 200), b = Math.floor(s.z / 200); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const c = L.ch.get(i + ',' + j); if (c) k += c.hs.length + 1; } if (k === o.ak) return; o.ak = k; let zm = false;
+    const zle = (x, z, u) => { const sx = -Math.sin(u), sz = -Math.cos(u); return [-2, 0, 2].some((e) => L.vDome(x + sx * e, z + sz * e, 1.1)); };
+    o.cars = o.cars.filter((c) => { if (!zle(c.x, c.z, c.a)) return true; zm = true; for (let r = 1.5; r < 14; r += 1.5) for (let q = 0; q < 12; q++) { const x = c.x + Math.cos(q * Math.PI / 6) * r, z = c.z + Math.sin(q * Math.PI / 6) * r; if (this.net.near(x, z, 6) < 5.5 || zle(x, z, c.a) || o.cars.some((e) => e !== c && Math.hypot(e.x - x, e.z - z) < 2.6)) continue; c.x = x; c.z = z; c.y = L.y(x, z, c.y) + 0.04; return true; } return false; });
+    if (zm) { const st = o.s || s; this.fl.draw([...this.d.values()].flatMap((q) => q.cars || []), st.x, st.z, false); }
+  }
 }
