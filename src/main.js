@@ -23,7 +23,7 @@ import { RUSNE } from './modely/rusne/index.js';
 import { Vysielacka } from './vysielacka.js';
 import { Premavka } from './premavka.js';
 import { Okolie } from './okolie.js';
-import { Upravy, obnovMiesto } from './upravy.js';
+import { Upravy, obnov } from './upravy.js';
 import { Vlak, PODLAHA } from './vlak.js';
 import { profilHtml } from './misie.js';
 import { Online, prestav, retaz } from './online.js';
@@ -169,7 +169,7 @@ function start(data) {
     const jcp = S.online && online && online.cp; if (jcp) for (const b of [jcp.body[jcp.i - 1], jcp.body[jcp.i]]) if (b) { const q = net.stations[b.st], d = Math.hypot(q.x - center.x, q.z - center.z); if (d < 500) near = { s: b.st, d }; } // dve blízke zastávky: platí tá z rozpisu
     if (S.run && near && S.v === 0 && S.stopped !== near.s) { S.stopped = near.s; toast('<b>' + esc(net.stations[near.s].name) + '</b> – zastavil si v stanici, ' + Math.round(near.d) + ' m od jej stredu.', 'ok'); }
     if (!near) S.stopped = -1;
-    if (S.run) { net.load(center.x, center.z, 13000, addNet); okolie.near(CFG.okolia || {}, center.x, center.z, 12000); upravy.load(center.x, center.z, 14000, (l) => { for (const u of l) { const x = net.X(u.p[0]), z = net.Z(u.p[1]); if (Math.hypot(x - center.x, z - center.z) < 4000) obnovMiesto(world, land, x, z, u.r || 2); } }); }
+    if (S.run) { net.load(center.x, center.z, 13000, addNet); okolie.near(CFG.okolia || {}, center.x, center.z, 12000); upravy.load(center.x, center.z, 14000, (l) => { obnov(world, land, l, 4000, center.x, center.z); }); }
     if (S.run && SPEC.electric && !net.edges[S.front.e].el && !S.noel) { S.noel = 1; toast('Táto trať nemá trolej. Skutočný rad 350 by tu nejazdil, v hre môžeš pokračovať.'); }
     if (S.run && Math.abs(S.v) * 3.6 > I.lim + 5) { if (++S.over === 8) { toast('Prekračuješ traťovú rýchlosť ' + I.lim + ' km/h.', 'bad'); snd.beep(880, 0.35); } if (S.over % 12 === 0) snd.beep(880, 0.12); } else S.over = 0;
   }

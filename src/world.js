@@ -183,6 +183,7 @@ export class World {
     const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
     for (const x of d.blds) if (!this.obj('stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st })) up('stanice', x.y, (b, glow, glowN) => this.building(b, glowN, G, x, ox, oz));
     for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * 2.36, s.z + s.fx * 2.36, s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); }
+    for (const s of d.stops) this.obj('zarazadlo', s.x, s.z, s.y - 0.5, 1.6, 2); for (const [l, k] of [[d.decks, 'most'], [d.tubes, 'tunel']]) for (const q of l) { const p = this.net.at(q.e, (q.a + q.b) / 2); this.obj(k, p.x, p.z, this.net.y(q.e, (q.a + q.b) / 2) - 1.8, 2.6, k === 'most' ? 1.6 : 8, { dl: q.L }); }
     for (const s of d.stops) up('kolaje', s.y, (b) => this.buffer(b, s, ox, oz));
     vo('trakcia', (b, glow, glowN) => { for (const [x, y, z, rx, rz, v, L] of SL) { b.rod([x, y + v - 0.35, z], [x + rx * L, y + v, z + rz * L], 0.035, 0x6b7276, 5).box(x + rx * L, y + v, z + rz * L, 0.7, 0.1, 0.28, 0x3a4044, Math.atan2(-rz, rx)); glowN.box(x + rx * L, y + v - 0.07, z + rz * L, 0.55, 0.04, 0.2, 0xffe2ae, Math.atan2(-rz, rx)); } });
     vo('navestidla', (b) => { for (const z of d.zn) znacka(b, this.T, z, this, ox, oz); });
@@ -271,16 +272,16 @@ export class World {
     b.quad(at(L, B), at(L2, B), at(L2, Y2), at(L, Y), sc); b.quad(at(R, Y), at(R2, Y2), at(R2, B), at(R, B), sc);
     if (i === 1) b.quad(at(L, Y), at(R, Y), at(R, B), at(L, B), sc);
     if (i === p.rows.length - 1) b.quad(at(R2, Y2), at(L2, Y2), at(L2, B), at(R2, B), sc);
-    const mx = (L[0] + R[0]) / 2, mz = (L[1] + R[1]) / 2, ax = (R[0] - L[0]) / W, az = (R[1] - L[1]) / W, ry = Math.atan2(-az, ax), n = p.rows.length; vybava(b, this.T, p, i, { mx, mz, Y, W, a: [ax, az], L: Math.hypot(L2[0] - L[0], L2[1] - L[1]), vol: this.net.near(a[0], a[1], 4) < 2.2 ? (this.net.near(a[2], a[3], 4) < 2.2 ? 0 : 1) : -1 });
-    if (i % 3 === 2) { // lampa: svetlo na dlažbe a na koľaji vedľa
+    const mx = (L[0] + R[0]) / 2, mz = (L[1] + R[1]) / 2, ax = (R[0] - L[0]) / W, az = (R[1] - L[1]) / W, ry = Math.atan2(-az, ax), n = p.rows.length, je = (d, r, h, o) => !this.obj(d, mx + ox, mz + oz, Y - 0.1, r, h, { st: p.st, ...o }); vybava(b, this.T, p, i, { je, net: this.net, mx, mz, Y, W, a: [ax, az], L: Math.hypot(L2[0] - L[0], L2[1] - L[1]), vol: this.net.near(a[0], a[1], 4) < 2.2 ? (this.net.near(a[2], a[3], 4) < 2.2 ? 0 : 1) : -1 });
+    if (i % 3 === 2 && je('lampast', 0.5, 5)) { // lampa: svetlo na dlažbe a na koľaji vedľa
       const cs = [mx, mz], P = (o, s, h) => [cs[0] + ax * o - az * s, h, cs[1] + az * o + ax * s], w2 = W / 2 - 0.05; this.LA.push([mx, 5.1 + a[4], mz, 0, [P(-w2, -10, Y + 0.03), P(w2, -10, Y + 0.03), P(w2, 10, Y + 0.03), P(-w2, 10, Y + 0.03)]], [mx, 5.1 + a[4], mz, a[4] - 0.17]);
       b.rod([mx, Y, mz], [mx, 5.2 + a[4], mz], 0.055, 0x4c5358).box(mx, 5.22 + a[4], mz, Math.min(1.9, W), 0.07, 0.12, 0x4c5358, ry);
       for (const s of [-1, 1]) glow.box(mx + ax * s * 0.7, 5.17 + a[4], mz + az * s * 0.7, 0.42, 0.04, 0.2, 0xfff0c8, ry);
     }
-    if (i % 6 === 4 && W > 1.6) { // lavička
+    if (i % 6 === 4 && W > 1.6 && je('lavicka', 0.95, 0.8)) { // lavička
       b.box(mx, Y + 0.45, mz, 0.42, 0.05, 1.7, 0x8a5a2c, ry); for (const s of [-0.65, 0.65]) b.box(mx - az * s, Y + 0.22, mz + ax * s, 0.36, 0.44, 0.06, 0x3a3f43, ry);
     }
-    if (i === Math.max(1, Math.floor(n * 0.2)) || i === Math.floor(n * 0.75)) { // tabuľa s názvom, čitateľná z vlaku
+    if ((i === Math.max(1, Math.floor(n * 0.2)) || i === Math.floor(n * 0.75)) && je('tabula', 1.6, 3)) { // tabuľa s názvom, čitateľná z vlaku
       const nm = this.net.stations[p.st].name, m = (this.signM || (this.signM = {}))[nm] || (this.signM[nm] = textMat(nm)), w = 3.1, tx = -az, tz = ax;
       for (const s of [-1.3, 1.3]) b.rod([mx + tx * s, Y, mz + tz * s], [mx + tx * s, 2.95 + a[4], mz + tz * s], 0.04, 0x4c5358);
       for (const s of [0, Math.PI]) { const o = new THREE.Mesh(this.signG || (this.signG = new THREE.PlaneGeometry(3.1, 0.58)), m); o.position.set(mx + (s ? -ax : ax) * 0.045, 2.6 + a[4], mz + (s ? -az : az) * 0.045); o.rotation.y = Math.atan2(ax, az) + s; G.add(o); }

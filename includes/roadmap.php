@@ -43,6 +43,7 @@ function mytn_roadmap() {
 		) ),
 		array( 'n' => 4, 'title' => 'Map editor', 'status' => 'now', 'goal' => 'Správca upravuje krajinu a stanice, hra zvyšok generuje podľa mapy.', 'items' => array(
 			array( 'Základ: kamera, hľadanie, vrstvy, výber a skrytie objektov, koncept, zverejnenie, história', 1 ),
+			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
@@ -60,6 +61,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.27.0', '25. 12. 2026', 'Map editor: vpravo je zoznam staníc podľa vzdialenosti od miesta, na ktoré sa pozeráš, s počtom zmenených objektov a dátumom poslednej zmeny. Stanica je skupina objektov: budova, nástupištia, lavičky, lampy, stromy a blízke okolie. Druhá karta ukazuje všetky druhy objektov krajiny. Skryť sa dajú aj lavičky, lampy, tabule, prístrešky, strechy, zastávky, stĺpy a kontajnery.' ),
 		array( '0.26.1', '25. 12. 2026', 'Kabína rušňa 350: uzavretý roh medzi čelným oknom a dverami, stĺpiky s lištami a nitmi podľa skutočnej kabíny, sklo v čelných a bočných oknách, opravené tesnenie. Lišta posuvného okna už nezakrýva výhľad.' ),
 		array( '0.26.0', '25. 12. 2026', 'Depo: veľká hala, v ktorej si každý hráč prezrie rušeň a vozne. Lieta sa W A S D, Q hore, E dole, kláves L vstúpi do kabíny a V prejde na druhé stanovište. V menu vľavo sa vyberá rušeň a vozeň a nastavuje vlastná farba rušňa, ktorú v hre vidia aj ostatní. Správca má v depe úpravy modelov a knihu údržby.' ),
 		array( '0.25.1', '25. 12. 2026', 'Mapu krajiny si môže otvoriť každý: prezerá zverejnenú verziu, prepína vrstvy, hodinu a pohľad. Upravovať ju môže len správca. Opravený odkaz Map editor v ponuke administrácie.' ),

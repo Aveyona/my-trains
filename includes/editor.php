@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stoziar', 'znacka', 'lampa', 'strom' );
+const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner' );
 
 function mytn_editor_url() {
 	return get_option( 'mytn_subdomain_ok' ) ? mytn_url() . 'editor/' : 'https://' . mytn_base_host() . '/trains/editor/';
@@ -65,6 +65,14 @@ function mytn_editor_upravy( $zoz ) {
 			return new WP_Error( 'zle', 'Úprava je mimo Slovenska.', array( 'status' => 400 ) );
 		}
 		$q = array( 'k' => $k, 't' => 'skry', 'd' => $d, 'p' => array( $x, $y ) );
+		$c = (int) ( $u['c'] ?? 0 ); // čas zmeny
+		if ( $c > 0 ) {
+			$q['c'] = min( $c, time() );
+		}
+		$st = mb_substr( sanitize_text_field( is_string( $u['st'] ?? null ) ? $u['st'] : '' ), 0, 80 ); // stanica, ku ktorej objekt patrí
+		if ( '' !== $st ) {
+			$q['st'] = $st;
+		}
 		if ( 'strom' === $d ) {
 			$q['r'] = max( 1, min( 100, round( (float) ( $u['r'] ?? 1.6 ), 1 ) ) );
 		}
