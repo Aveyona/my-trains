@@ -2,6 +2,7 @@
 """My Trains: z údajov OpenStreetMap (súbory .osm) urobí železničnú sieť SR pre hru: priečinok assets/siet.
 
 Použitie:  python3 -I tools/trat.py <priečinok s .osm> assets/siet   (treba numpy, scipy, Pillow a internet: výšky z Mapterhorn)
+Potom:  perony.py, opravy.py a krizenia.py (výška mostov nad inou traťou)
 Stiahnutie údajov:  sh tools/stiahni-osm.sh <priečinok>   (Overpass server Freemap Slovakia)
 
 Výstup: index.json (stanice a zoznam štvorcov) a jeden súbor na štvorec 8 km (koľaje, výhybky, výšky, nástupištia, návestidlá, priecestia).
@@ -381,7 +382,8 @@ for (i, k), l in links.items():  # plynulosť cez uzol
             A, B = smp[i][2], smp[b[0]][2]; eq((A[1] if k == 0 else A[-2], A[0] if k == 0 else A[-1], B[1] if b[1] == 0 else B[-2]), (1, -2, 1), 25)
 for v, (p, i, s) in posV.items():  # susedné koľaje majú rovnakú výšku
     for d, j, sj, q in near(p, 7):
-        if j != i and d > 0.5:
+        qa, qb = along(geo[j], max(0, sj - 3)), along(geo[j], min(smp[j][0], sj + 3)); ta, tb = along(geo[i], max(0, s - 3)), along(geo[i], min(smp[i][0], s + 3))
+        if j != i and d > 0.5 and abs(dot(norm(qb[0] - qa[0], qb[1] - qa[1]), norm(tb[0] - ta[0], tb[1] - ta[1]))) > .985:  # len rovnobežné, nie križujúce sa
             L, n, ids = smp[j]; f = min(n - 1e-6, sj / L * n); k = int(f); eq((v, ids[k], ids[k + 1]), (1, -(1 - (f - k)), -(f - k)), 1.2)
 R = coo_matrix((vals, (rows, cols)), shape=(m, var)).tocsr(); RR = R.T @ R
 from scipy.sparse import diags

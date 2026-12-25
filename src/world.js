@@ -246,12 +246,12 @@ export class World {
 
   deck(b, d, ox, oz) { // železničný most: nosník, zábradlie, piliere
     const L = d.b - d.a, n = Math.max(1, Math.ceil(L / 8)), net = this.net, W = 2.5, Q = []; for (let i = 0; i <= n; i++) { const s = d.a + L * i / n, p = net.at(d.e, s); Q.push({ x: p.x - ox, z: p.z - oz, y: net.y(d.e, s), rx: -p.tz, rz: p.tx }); }
-    const at = (q, o, y) => [q.x + q.rx * o, q.y + y, q.z + q.rz * o], c = 0x8f8b82, g = 0x5a6a5c, h = L > 14 ? -1.75 : -1.25;
+    const at = (q, o, y) => [q.x + q.rx * o, q.y + y, q.z + q.rz * o], c = 0x8f8b82, g = 0x5a6a5c, pod = Q.some((q) => net.vedla(q.x + ox, q.z + oz, q.y, 4, d.e, true) < 4), h = L > 14 && !pod ? -1.75 : -1.25; // nad inou koľajou nižší nosník, aby sa pod most zmestil trolej
     for (let i = 1; i <= n; i++) { const p = Q[i - 1], q = Q[i];
       b.quad(at(p, -W, -0.5), at(p, W, -0.5), at(q, W, -0.5), at(q, -W, -0.5), c); b.quad(at(p, W, h), at(p, -W, h), at(q, -W, h), at(q, W, h), c); b.quad(at(p, -W, h), at(p, -W, -0.1), at(q, -W, -0.1), at(q, -W, h), c); b.quad(at(p, W, -0.1), at(p, W, h), at(q, W, h), at(q, W, -0.1), c);
-      for (const s of [-W, W]) { const near = net.near(p.x + ox + p.rx * s * 1.7, p.z + oz + p.rz * s * 1.7, 4, d.e); if (near < 2.6) continue; b.rod(at(p, s, -0.1), at(p, s, 1.0), 0.03, g, 5); for (const y of [0.5, 1.0]) b.rod(at(p, s, y), at(q, s, y), 0.024, g, 5); } }
-    for (const [q, on] of [[Q[0], d.p0], [Q[n], d.p1]]) if (on) b.box(q.x, q.y - 3.4, q.z, 5.4, 5.6, 1.2, 0x9a958a, Math.atan2(-q.rz, q.rx));
-    if (L > 34) { const m = Math.round(L / 24); for (let i = 1; i < m; i++) { const q = Q[Math.round(n * i / m)]; b.box(q.x, q.y - 11, q.z, 3.6, 19, 1.5, 0x9a958a, Math.atan2(-q.rz, q.rx)); } }
+      for (const s of [-W, W]) { const near = net.vedla(p.x + ox + p.rx * s * 1.7, p.z + oz + p.rz * s * 1.7, p.y, 4, d.e); if (near < 2.6) continue; b.rod(at(p, s, -0.1), at(p, s, 1.0), 0.03, g, 5); for (const y of [0.5, 1.0]) b.rod(at(p, s, y), at(q, s, y), 0.024, g, 5); } }
+    for (const [q, on] of [[Q[0], d.p0], [Q[n], d.p1]]) if (on) b.box(q.x, q.y - 0.6 - (pod ? 4.7 : 2.8), q.z, 5.4, pod ? 9.4 : 5.6, 1.2, 0x9a958a, Math.atan2(-q.rz, q.rx));
+    if (L > 34) { const m = Math.round(L / 24); for (let i = 1; i < m; i++) { const i0 = Math.round(n * i / m), q = [0, 1, -1, 2, -2].map((k) => Q[i0 + k]).find((v) => v && net.vedla(v.x + ox, v.z + oz, v.y, 5, d.e, true) > 3.9); /* pilier nestojí na koľaji pod mostom */ if (!q) continue; b.box(q.x, q.y - 11, q.z, 3.6, 19, 1.5, 0x9a958a, Math.atan2(-q.rz, q.rx)); } }
   }
 
   platform(b, glow, G, { p, i }, ox, oz) {

@@ -74,6 +74,14 @@ export class Net {
     return best;
   }
 
+  /** mimoúrovňové križovanie: most koľaje nad bodom; vráti spodok mostovky, alebo null (y = temeno koľajnice dole) */
+  nad(x, z, y, r = 5) {
+    let o = null; for (const s of this.around(x, z, r)) { const E = this.edges[s[0]]; if (!E.br.length) continue; const dx = s[4] - s[2], dz = s[5] - s[3], ll = dx * dx + dz * dz || 1e-9, k = Math.max(0, Math.min(1, ((x - s[2]) * dx + (z - s[3]) * dz) / ll)); if (Math.hypot(s[2] + dx * k - x, s[3] + dz * k - z) > r) continue; const S = E.s[s[1] - 1] + Math.sqrt(ll) * k, Y = this.y(s[0], S); if (Y - y > 4 && Y - y < 14 && E.br.some((q) => S > q[0] - 1 && S < q[1] + 1) && (o === null || Y - 1.25 < o)) o = Y - 1.25; }
+    return o;
+  }
+  /** vzdialenosť k najbližšej inej koľaji: nizsie = len k tej, ktorá ide popod (o viac než 4 m), inak len k tej v rovnakej výške */
+  vedla(x, z, y, r, skip, nizsie = false) { let b = r; for (const s of this.around(x, z, r)) { if (s[0] === skip) continue; const d = Net.segDist(s, x, z); if (d >= b) continue; const E = this.edges[s[0]], Y = this.y(s[0], E.s[s[1] - 1]); if (nizsie ? y - Y > 4 : Math.abs(y - Y) < 4) b = d; } return b; }
+
   /** bod a smer na hrane */
   at(e, s, out = {}) {
     const E = this.edges[e];
