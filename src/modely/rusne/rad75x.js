@@ -299,12 +299,12 @@ const K = {
   komp: { druh: 'kompresor', prvok: 'kompresor', nazov: 'Zapni kompresor', popis: 'Poháňa ho naftový motor. Počkaj, kým hlavný vzduchojem dosiahne 9 barov.', cas: 9 },
   mirel: { druh: 'skuska', prvok: 'lzb', nazov: 'Skúška zabezpečovača MIREL', popis: 'Klikni na panel MIREL. Prebehne skúška číslic, brzdy a húkačky.', cas: 4 },
   chlad: { druh: 'ventil', prvok: 'ventil', nazov: 'Zapni chladenie', popis: 'Ventilátory na streche začnú chladiť vodu a olej motora.', cas: 2 },
-  brz: { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (Q alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
+  brz: { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (S alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
   vys: { druh: 'vysielacka', prvok: 'vysiel', nazov: 'Ohlás sa výpravcovi', popis: 'Vysielačkou vpravo na paneli (alebo T) sa ohlás a požiadaj o povolenie na jazdu.' },
   nav: { druh: 'navestidlo', nazov: 'Počkaj na návestidlo', popis: 'Výpravca stavia vlakovú cestu, na návestidle sa rozsvieti zelená.', cas: 3 },
   svet: { druh: 'svetla', prvok: 'svetla', nazov: 'Zapni reflektory', popis: 'Prepínač svetiel vľavo na pulte alebo kláves A.', cas: 0.6 },
   smer: { druh: 'smer', prvok: 'smer', nazov: 'Smer vpred', popis: 'Ľavú páku smeru prestav do polohy vpred (alebo R).', cas: 0.6 },
-  odch: { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (E) a pravou pákou pridaj (W). Motor zvýši otáčky a generátor pustí prúd do trakčných motorov.' },
+  odch: { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (W) a pravou pákou pridaj (W). Motor zvýši otáčky a generátor pustí prúd do trakčných motorov.' },
 };
 const rusen = (o) => { const spec = { brake: 80000, len: 16.5, bogie: 4.5, wheel: 0.5, floor: F, electric: false, ot: [480, 1100], ...o.spec }, M = { steny: ZELENE, ...o, pult: { hrana: 0x2a4f45, ...o.pult }, spec }; return { start: o.start, tlak: 9, id: o.id, nazov: `Rad ${o.id} „${o.meno}“`, cislo: o.cislo, popis: o.popis, spec, farby: farby(M.f), exterier: () => exterier(M), interier: () => interier(M) }; };
 export const rad754 = rusen({ id: '754', cislo: '754 070-1', meno: 'Okuliarnik', f: CERVENY, hran: 2.2, osten: 0x34373a, huk: 0x8f2a2a, mriez: 0xcfcabb, pult: { typ: '754', doska: 0x3f8f7e, panel: 0x459583, bubon: 0x1a1c1d, brzda: 0x3f8f7f }, start: [K.bat, K.cerp, K.motor, K.olej, K.komp, K.chlad, K.mirel, K.brz, K.vys, K.nav, K.svet, K.smer, K.odch], popis: 'Dieselový rušeň, motor 1 472 kW, 100 km/h, jazdí aj bez troleja', spec: { mass: 74000, motor: 1472000, power: 1200000, force: 180000, vmax: 100 } });

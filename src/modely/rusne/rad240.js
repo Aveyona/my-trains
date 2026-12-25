@@ -257,12 +257,12 @@ const start = [
   { druh: 'hv', prvok: 'hvzap', nazov: 'Zapni hlavný vypínač', popis: 'Zelené pole HV ZAP pod prístrojmi pripojí hlavný transformátor na trolej.', cas: 1.5 },
   { druh: 'ventil', prvok: 'ventil', nazov: 'Zapni chladenie', popis: 'Gombík VENTILÁTORY spustí olejové čerpadlo transformátora a ventilátory motorov.', cas: 3 },
   { druh: 'kompresor', prvok: 'kompresor', nazov: 'Zapni kompresor', popis: 'Počkaj, kým hlavný vzduchojem dosiahne 9 barov. Sleduj pravý manometer.', cas: 9 },
-  { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (Q alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
+  { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (S alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
   { druh: 'skuska', prvok: 'lzb', nazov: 'Skúška zabezpečovača', popis: 'Klikni na panel s farebnými svetlami vpravo od rýchlomera.', cas: 4 },
   { druh: 'svetla', prvok: 'svetla', nazov: 'Zapni reflektory', popis: 'Gombík REFLEKTORY na pulte alebo kláves A.', cas: 0.6 },
   { druh: 'vysielacka', prvok: 'vysiel', nazov: 'Ohlás sa výpravcovi', popis: 'Terminálom vľavo na paneli (alebo T) sa ohlás a požiadaj o povolenie na jazdu.' },
   { druh: 'navestidlo', nazov: 'Počkaj na návestidlo', popis: 'Výpravca stavia vlakovú cestu, na návestidle sa rozsvieti zelená.', cas: 3 },
   { druh: 'smer', prvok: 'smer', nazov: 'Smer vpred', popis: 'Lesklú páčku smeru vľavo od kontroléra prestav vpred (alebo R).', cas: 0.6 },
-  { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (E) a kontrolérom pridávaj po stupňoch (W). Nepreskakuj ich, motory by dostali veľký prúd.' },
+  { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (W) a kontrolérom pridávaj po stupňoch (W). Nepreskakuj ich, motory by dostali veľký prúd.' },
 ];
 export const rad240 = { id: '240', nazov: 'Rad 240 „Laminátka“', cislo: '240 102-4', popis: 'Elektrický rušeň na 25 kV s laminátovou skriňou, 3 080 kW, 120 km/h', spec, start, tlak: 9, farby, exterier, interier };

@@ -248,13 +248,13 @@ const start = [
   { druh: 'zberac', prvok: 'zberac', nazov: 'Zdvihni zberač', popis: 'Gombík ZBERAČ na doske. Prvý prístroj za volantom ukáže 3 kV.' },
   { druh: 'hv', prvok: 'hvzap', nazov: 'Zapni hlavný vypínač', popis: 'Zelené tlačidlo HV ZAP. Medzi prístrojmi sa rozsvieti žltá kontrolka.', cas: 1.5 },
   { druh: 'kompresor', prvok: 'kompresor', nazov: 'Zapni kompresory', popis: 'Počkaj, kým horný manometer vpravo ukáže 9 barov. Potrebujú ho brzdy aj stýkače.', cas: 9 },
-  { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (Q alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
+  { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (S alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
   { druh: 'ventil', prvok: 'ventil', nazov: 'Zapni ventilátory', popis: 'Gombík VENTILÁTORY. Chladia rozjazdové odporníky a šesť trakčných motorov.', cas: 3 },
   { druh: 'skuska', prvok: 'lzb', nazov: 'Skúška zabezpečovača', popis: 'Klikni na panel s piatimi svetlami vedľa rýchlomera.', cas: 4 },
   { druh: 'vysielacka', prvok: 'vysiel', nazov: 'Ohlás sa výpravcovi', popis: 'Rádiostanicou vľavo na pulte (alebo T) sa ohlás a požiadaj o povolenie na jazdu.' },
   { druh: 'navestidlo', nazov: 'Počkaj na návestidlo', popis: 'Výpravca stavia vlakovú cestu, na návestidle sa rozsvieti zelená.', cas: 3 },
   { druh: 'svetla', prvok: 'svetla', nazov: 'Zapni reflektor', popis: 'Gombík REFLEKTOR na doske alebo kláves A.', cas: 0.6 },
   { druh: 'smer', prvok: 'smer', nazov: 'Smer vpred', popis: 'Páčku na červenom ciferníku vľavo pod volantom prestav na P (alebo R).', cas: 0.6 },
-  { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (E) a otáčaj volantom doprava (W). Pridávaj postupne a sleduj prúd motorov.' },
+  { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (W) a otáčaj volantom doprava (W). Pridávaj postupne a sleduj prúd motorov.' },
 ];
 export const rad183 = { id: '183', nazov: 'Rad 183 „Šesťkolák“', cislo: '183 034-8', popis: 'Šesťnápravový nákladný rušeň na 3 kV, 2 790 kW, 345 kN, 90 km/h', spec, start, tlak: 9, farby, exterier, interier };

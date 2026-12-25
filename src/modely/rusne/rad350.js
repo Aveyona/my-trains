@@ -335,9 +335,9 @@ const start = [
   { druh: 'kompresor', prvok: 'kompresor', nazov: 'Zapni kompresor', popis: 'Počkaj, kým hlavný vzduchojem dosiahne 8,5 baru. Sleduj pravý manometer.', cas: 9 },
   { druh: 'ventil', prvok: 'ventil', nazov: 'Zapni ventilátory motorov', popis: 'Chladia trakčné motory a odporníky, bez nich sa nesmie jazdiť.', cas: 2.5 },
   { druh: 'svetla', prvok: 'svetla', nazov: 'Zapni reflektory', popis: 'Prepínač svetiel vľavo na pulte alebo kláves A.', cas: 0.6 },
-  { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (Q alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
+  { druh: 'brzda', prvok: 'brzda', nazov: 'Skúška brzdy', popis: 'Zabrzdi aspoň na 5 (S alebo brzdič vpravo) a počkaj na 2 bary v brzdovom valci.' },
   { druh: 'smer', prvok: 'smer', nazov: 'Smer vpred', popis: 'Ľavú páku smeru prestav do polohy vpred (alebo R).', cas: 0.6 },
-  { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (E) a oranžovou pákou pridaj ťah (W).' },
+  { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a rozbehni sa', popis: 'Skontroluj zelenú, odbrzdi (W) a oranžovou pákou pridaj ťah (W).' },
 ];
 
 export const rad350 = { start, tlak: 8.5,  id: '350', nazov: 'Rad 350 „Gorila“', popis: 'Elektrický rušeň, 4 000 kW, 160 km/h', spec, farby, exterier, interier };
