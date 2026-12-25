@@ -101,6 +101,7 @@ function mytn_profil( $uid ) {
 		'expres'   => ( $d['pretekyex'] ?? 0 ) >= 1,
 		'pomocnik' => ( $d['bocna'] ?? 0 ) >= 10,
 		'zasah'    => ( $d['udalost'] ?? 0 ) >= 1,
+		'odprac'   => ( $d['nehoda'] ?? 0 ) >= 1,
 		'hrdina'   => ( $d['udalost'] ?? 0 ) >= 10,
 	) ) );
 	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
@@ -177,6 +178,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	}
 	if ( 'havaria' === $a ) {
 		return mytn_hav_nahlas( $uid, $in, $now );
+	}
+	if ( 'havzac' === $a || 'havpraca' === $a ) {
+		return mytn_hav_praca( $uid, $in, $now );
 	}
 	if ( 'vysetri' === $a ) {
 		return mytn_hav_vysetri( $uid, (int) ( $in['havaria'] ?? 0 ), $now );
