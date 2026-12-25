@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.49.1', '25. 12. 2026', 'Vlak vypravuje sprievodca: zamáva zeleným terčíkom, zapíska a nastúpi. Výpravca v červenej čiapke je už bez terčíka, stojí pri staničnej budove a sleduje vlaky.' ),
 		array( '0.49.0', '25. 12. 2026', 'Rušeň 383 Vectron: 6 000 kW, 160 km/h, pult do oblúka s tromi obrazovkami, strojovňa so stredovou uličkou a vlastný postup spúšťania s nábehom riadiaceho počítača.' ),
 		array( '0.48.0', '25. 12. 2026', 'Stanica Lisková zastávka podľa fotografie: budova s dvojicou hnedých valbových striech, kancelária s názvom, kryté podstenie s lavičkami, nástupištia s lampami, priehradový stožiar a domček s graffiti pri priecestí.' ),
 		array( '0.47.3', '25. 12. 2026', 'Oprava: keď sprievodca zatvorí dvere a vlak odíde, cestujúci doň už nenastupujú, ani keď ešte kúsok ďalej zastane.' ),
