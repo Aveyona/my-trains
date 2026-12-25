@@ -18,3 +18,11 @@ export class Napatie {
 const EL = { osobak: ['163', '263', '363', '361', '671', '660', '561'], rychlik: ['350', '361', '362', '162', '263'], ic: ['350', '383', '361'], nocny: ['362', '350'], naklad: ['131', '183', '363', '163', '240', '383'] }, DI = { osobak: ['812', '840', '754', '757'], rychlik: ['754', '757', '750'], ic: ['754', '757'], nocny: ['754', '750'], naklad: ['751', '752', '742', '754', '757'], servis: ['69muv', '69muvr'] };
 /** vozidlo pre vlak z poriadku: podľa druhu vlaku a napätia na jeho trase, vždy to isté pre to isté číslo; M = modely v ponuke */
 export function vozidloVlaku(id, druh, K, M) { const naj = (L) => L.map((q) => M.find((m) => m.id === q)).filter((m) => m && moze(systemy(m), K)); let L = druh === 'servis' || !K.length ? [] : naj(EL[druh] || EL.osobak).filter((m) => m.spec.electric); if (!L.length) L = naj(DI[druh] || DI.osobak); if (!L.length) L = naj(DI.rychlik); return (L.length ? L[(id * 7919 >>> 3) % L.length] : M[0]).id; }
+/** návesti pre elektrickú prevádzku na hrane E: [vzdialenosť, smer, druh]. Zmena napätia: ep pripravte sa, e1 vypnite prúd, e4 stiahnite zberač, za ňou e5 zdvihnite zberač, e2 zapnite prúd. e6 = koniec troleja */
+export function navestiPrudu(net, E) {
+  const N = net.nap, o = []; if (!N) return o; const k = E.nap; for (const kon of [0, 1]) {
+    const von = kon ? 1 : -1, od = (m) => (kon ? E.len - m : m), S = (net.links.get(E.i * 2 + kon) || []).map((q) => N.kod(q >> 1)); if (!S.length) continue;
+    if (!k) { if (E.len > 40 && S.some((n) => n > 0) && !((net.links.get(E.i * 2 + 1 - kon) || []).some((q) => N.kod(q >> 1)) && E.len < 80)) o.push([od(E.main ? 4 : 14), -von, 'e6']); continue; }
+    if (!S.some((n) => n && n !== k)) continue; for (const [m, d, t] of [[250, von, 'ep'], [75, von, 'e1'], [35, von, 'e4'], [35, -von, 'e5'], [75, -von, 'e2']]) if (E.len > m + 8) o.push([od(m), d, t]);
+  } return o;
+}

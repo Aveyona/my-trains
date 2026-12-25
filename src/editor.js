@@ -1,4 +1,5 @@
 // My Trains: map editor (upravuje len správca, ostatní si môžu zverejnenú mapu prezerať). Kreslí tú istú krajinu ako hra, navyše vrstvy, výber objektov a ukladanie úprav do konceptu.
+import { Napatie, NAP } from './napatie.js';
 import * as THREE from 'three';
 import { Net } from './net.js';
 import { Sky } from './sky.js';
@@ -27,7 +28,7 @@ const VRSTVY = [
   ['osm', 'Mapa OSM', null], ['kolaje', 'Koľaje a priecestia', ['kolaj', 'priecestie', 'most', 'cmost', 'tunel', 'zarazadlo']], ['trakcia', 'Trakčné vedenie', ['stoziar']], ['navestidla', 'Návestidlá a značky', ['navestidlo', 'znacka']],
   ['stanice', 'Stanice a stavby', ['stanica', 'nastupiste', 'lavicka', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto', 'stavba']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['premavka', 'Autá a premávka', null], ['ludia', 'Cestujúci a chodci', null], ['upravy', 'Moje úpravy', null],
 ].filter((v) => ADM || v[0] !== 'upravy');
-const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník', n: 'Koniec nástupišťa' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
+const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník', n: 'Koniec nástupišťa', ep: 'Pripravte sa na stiahnutie zberača', e1: 'Vypnite prúd', e4: 'Stiahnite zberač', e5: 'Zdvihnite zberač', e2: 'Zapnite prúd', e6: 'Koniec troleja' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
 /** druhy stromov v poradí ako trees.types */
 const STROMY = ['Smrek', 'Smrek vysoký', 'Listnatý strom', 'Listnatý strom široký', 'Ker', 'Borovica', 'Breza', 'Smrek štíhly', 'Topoľ', 'Dub alebo buk', 'Vŕba', 'Agát', 'Smrekovec', 'Kosodrevina', 'Jedľa', 'Ovocný strom'];
 /** všetko, z čoho hra skladá krajinu: skupina a kľúče druhov (druh alebo druh:podtyp) */
@@ -42,9 +43,9 @@ const menoDruhu = (k) => { const [d, p] = k.split(':'); return d === 'strom' && 
 const datum = (c) => c ? new Date(c * 1000).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '', daleko = (m) => m < 950 ? Math.round(m / 10) * 10 + ' m' : cis(m / 1000) + ' km';
 
 app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Načítavam mapu…</span></div>';
-Promise.all([fetch(CFG.track + 'index.json' + (CFG.trackVer || '')).then((r) => { if (!r.ok) throw new Error('koľaje sa nenačítali (' + r.status + ')'); return r.json(); }), ADM ? api('') : { stv: {} }]).then(([d, k]) => start(d, k)).catch((e) => { app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Editor sa nepodarilo spustiť: ' + esc(e.message) + '</span></div>'; });
+Promise.all([fetch(CFG.track + 'index.json' + (CFG.trackVer || '')).then((r) => { if (!r.ok) throw new Error('koľaje sa nenačítali (' + r.status + ')'); return r.json(); }), ADM ? api('') : { stv: {} }, CFG.napatie ? fetch(CFG.napatie).then((r) => r.json()).then((n) => new Napatie(n)).catch(() => null) : null]).then(([d, k, n]) => start(d, k, n)).catch((e) => { app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Editor sa nepodarilo spustiť: ' + esc(e.message) + '</span></div>'; });
 
-function start(data, koncept) {
+function start(data, koncept, nap) {
   app.innerHTML = `<canvas class="e-cv"></canvas>
   <header class="e-top"><b>${ADM ? 'Map editor' : 'Mapa krajiny'}</b><div class="e-hl"><input type="search" placeholder="Stanica, stavba alebo súradnice" aria-label="Hľadať stanicu" autocomplete="off"><div class="e-na" hidden></div></div>
     <span class="e-stav" role="status"></span>${ADM ? '<button data-a="spat" title="Krok späť (Ctrl+Z)">Späť</button><button data-a="znova" title="Znova (Ctrl+Y)">Znova</button><button data-a="historia">História</button>' : ''}<button data-a="pomoc" title="F1">Pomoc</button>${ADM ? '<button class="hl" data-a="zverejni">Zverejniť</button>' : `<a class="e-hra hl" href="${esc(CFG.hraUrl)}">Do hry</a>`}</header>
@@ -56,6 +57,7 @@ function start(data, koncept) {
   let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Prehliadač nemá zapnutú 3D grafiku (WebGL).</span></div>'; return; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.5, 60000), net = new Net(data, CFG.track, CFG.trackVer), sky = new Sky(renderer, scene), world = new World(scene, net), land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), grass = new Grass(scene, net, world.blocked.bind(world), land), okolie = new Okolie(scene, net, land), cars = new Premavka(scene, net, world, land, { bell() {} }), ludia = new Cestujuci(scene, world, net), BEZ = { front: { e: -1 }, rear: { e: -1 }, v: 0, path: [], ext: [], veh: [] };
+  net.nap = nap || null;
   const upr = world.up = land.up = ADM ? new Upravy(net) : new Upravy(net, MU.stv, MU.url); world.vrstvy = land.vrstvy = true; land.full = true; land.dens = 1.25; land.range = 1300; world.range = 1500; trees.nearR = 160; grass.set(6, 2); sky.shadow(4096, 110); sky.tiene = true;
   sky.den = 172; setRok('leto'); trees.rok('leto'); grass.rok(); // editor ukazuje letnú krajinu
   for (const t of trees.types) { t.leafM.layers.set(VR.stromy); t.trunkM.layers.set(VR.stromy); }
@@ -148,7 +150,7 @@ function start(data, koncept) {
   let vyb = null, tab = store.get('tab', 'stanice'), stan = -1; const kluc = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const nazov = (q) => q.d === 'stavba' ? q.meno : q.d === 'stanica' ? 'Staničná budova ' + net.stations[q.st].name : q.d === 'strom' ? STROMY[q.druh] || DRUHY.strom : q.d === 'nastupiste' ? 'Nástupište ' + net.stations[q.st].name : q.d === 'znacka' ? ZNACKY[q.zt] || DRUHY.znacka : q.d === 'navestidlo' ? (q.ref && !/^\d+$/.test(q.ref) ? NAV[q.kind] + ' ' + q.ref : NAV[q.kind]) || DRUHY.navestidlo : DRUHY[q.d];
   function udaje(q) {
-    const o = []; if (q.d === 'kolaj') { const E = net.edges[q.e]; o.push(['Rýchlosť', net.limit(q.e, q.s) + ' km/h'], ['Trať', E.main ? 'hlavná koľaj' : 'staničná alebo vedľajšia'], ['Elektrifikovaná', E.el ? 'áno' : 'nie']); } if (q.d === 'znacka' && q.v !== undefined && q.v !== null) o.push(['Hodnota', q.zt === 'km' ? cis(q.v / 1000, 1) + ' km' : q.zt === 's' ? q.v + ' ‰' : q.zt === 'v' || q.zt === 'w' ? q.v * (q.v < 20 ? 10 : 1) + ' km/h' : q.v]);
+    const o = []; if (q.d === 'kolaj') { const E = net.edges[q.e]; o.push(['Rýchlosť', net.limit(q.e, q.s) + ' km/h'], ['Trať', E.main ? 'hlavná koľaj' : 'staničná alebo vedľajšia'], ['Trolej', NAP[E.nap]]); } if (q.d === 'znacka' && q.v !== undefined && q.v !== null) o.push(['Hodnota', q.zt === 'km' ? cis(q.v / 1000, 1) + ' km' : q.zt === 's' ? q.v + ' ‰' : q.zt === 'v' || q.zt === 'w' ? q.v * (q.v < 20 ? 10 : 1) + ' km/h' : q.v]);
     if (q.dl) o.push(['Dĺžka', Math.round(q.dl) + ' m']); if (['dom', 'stanica', 'stavba', 'strom'].includes(q.d)) o.push(['Výška', cis(q.h) + ' m']); const g = upr.gps(q.x, q.z); o.push(['Poloha', cis(g[1] / 1e7, 5) + ' ; ' + cis(g[0] / 1e7, 5)], ['Pôvod', q.d === 'stavba' || (q.d === 'stanica' && q.meno) ? 'presný model podľa predlohy' : 'vytvorila hra podľa mapy']); const s = stOf(q.x, q.z); if (s >= 0) o.push(['Patrí k stanici', net.stations[s].name]); return o;
   }
   function vyber(q) {

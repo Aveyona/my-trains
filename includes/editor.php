@@ -215,6 +215,7 @@ function mytn_editor_render() {
 	$cfg = array(
 		'version'  => MYTN_VERSION,
 		'track'    => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
+		'napatie'  => mytn_data( 'napatie.json' ),
 		'trackVer' => '?ver=' . ( is_file( MYTN_DIR . 'assets/siet/index.json' ) ? filemtime( MYTN_DIR . 'assets/siet/index.json' ) : 0 ),
 		'okolia'   => mytn_okolia(),
 		'api'      => wp_make_link_relative( rest_url( 'my-trains/v1/editor' ) ),

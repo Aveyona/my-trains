@@ -568,7 +568,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   function draw() {
     if (!S.front) return;
     camera(); sky.update(cam, 0);
-    S.zbN = Math.max(0, Math.min(1, (S.zbN ?? 1) + (S.bezN === 1 ? -0.012 : 0.012))); if (loco.zberac) loco.zberac(Math.min(S.zbv ?? 1, S.zbN)); const ln = S.light ? 1 : 0, dirI = S.flip > 0 ? 0 : 1; loco.lamps.forEach((l, i) => { l.white.visible = ln && i === dirI; l.red.visible = ln && i !== dirI; }); loco.spots.forEach((l, i) => { l.intensity = ln && i === dirI ? 20 + sky.night * 1500 * (1 - 0.65 * sky.biela) : 0; });
+    S.zbN = Math.max(0, Math.min(1, (S.zbN ?? 1) + (S.bezN === 1 || (S.bezN === 3 && performance.now() < S.napT - 2200) ? -0.012 : 0.012))); if (loco.zberac) loco.zberac(Math.min(S.zbv ?? 1, S.zbN)); const ln = S.light ? 1 : 0, dirI = S.flip > 0 ? 0 : 1; loco.lamps.forEach((l, i) => { l.white.visible = ln && i === dirI; l.red.visible = ln && i !== dirI; }); loco.spots.forEach((l, i) => { l.intensity = ln && i === dirI ? 20 + sky.night * 1500 * (1 - 0.65 * sky.biela) : 0; });
     svetla(cam, sky.night, mojeHalo, S.view === 0); renderer.clear(); renderer.render(scene, cam);
     if (S.run && S.view === 0 && vlak.car) { vlak.svetlo(sky, tunnel(), vlak.voz[vlak.car - 1].G.rotation.y); renderer.clearDepth(); renderer.render(vlak.sc, cabCam); } else if (S.run && S.view === 0) {
       LV.power += (S.power / 10 - LV.power) * 0.25; LV.brake += (S.brake / 10 - LV.brake) * 0.25; LV.rev += (S.rev - LV.rev) * 0.25; const L = cab.levers[S.flip > 0 ? 0 : 1]; L.power.rotation.x = (0.55 - LV.power * 1.1) * (L.power.userData.nas || 1); L.brake.rotation.y = 0.6 - LV.brake * 1.6; L.rev.rotation.x = -LV.rev * 0.42;
