@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.47.3', '25. 12. 2026', 'Oprava: keď sprievodca zatvorí dvere a vlak odíde, cestujúci doň už nenastupujú, ani keď ešte kúsok ďalej zastane.' ),
 		array( '0.47.2', '25. 12. 2026', 'Okuliarnik, Brejlovec a 757: okná stanovišťa sú vysunuté pred čelo ako na skutočných rušňoch, pribudol stredný stĺpik, madlo pod oknami a plná spodná časť čela.' ),
 		array( '0.47.1', '25. 12. 2026', 'Cesta na priecestí je jedna súvislá plocha: ide presne po ceste z mapy, plynule stúpa ku koľajam a na koncoch splynie s okolím. Čiary nadväzujú a koľajnice cez ňu prechádzajú bez prerušenia.' ),
 		array( '0.47.0', '25. 12. 2026', 'Rušeň 757: modernizovaný Okuliarnik s motorom Caterpillar, striebornou strechou, zvislými mrežami na bokoch, sivou kabínou a diagnostickou obrazovkou na pulte.' ),
