@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.59.2', '25. 12. 2026', 'Oprava textov pri spúšťaní rušňa: brzdí sa klávesom S a odbrzďuje klávesom W, nie Q a E.' ),
 		array( '0.59.1', '25. 12. 2026', 'Vlastný vlak online: žlté šípky na trati ukazujú 50 m pred výhybkou, na ktorú koľaj vedie.' ),
 		array( '0.59.0', '25. 12. 2026', 'Jazda online s vlastným vlakom: najbližšiu výhybku prehodíš klávesmi Q (vľavo) a E (vpravo) alebo tlačidlami dole na obrazovke.' ),
 		array( '0.58.0', '25. 12. 2026', 'Päť nových staníc s vlastným modelom: Okoličné (pôvodná budova), Podtureň, Liptovský Hrádok, Kráľova Lehota a Východná. Stĺpy trolejových brán stoja vedľa nástupišťa, nie na ňom.' ),
