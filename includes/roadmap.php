@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.42.0', '25. 12. 2026', 'Tri nové rušne: 163 a 162 „Peršing“ s tyrkysovým pultom a 263 „Princezná“ s mriežkami na boku, sivým pultom a zelenými pákami. Každý má vlastný náter, údaje a poradie spúšťania, v depe si ich prezrieš a prefarbíš.' ),
 		array( '0.41.1', '25. 12. 2026', 'Oprava: otvorené dvere vozňov už neostanú stáť pri trati, keď sa súprava vymení, rušeň obehne vlak alebo sa hra obnoví na inom mieste.' ),
 		array( '0.41.0', '25. 12. 2026', 'Stromy podľa satelitnej mapy porastu: remízky, brehy, pásy pri trati a potokoch a stromy v záhradách, ktoré v mape chýbali (celé Slovensko, zblízka aj v diaľke).' ),
 		array( '0.40.1', '25. 12. 2026', 'Depo: rušeň sa vyberá z rozbaľovacieho zoznamu, pod ním je jeho popis.' ),

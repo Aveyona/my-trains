@@ -1,5 +1,5 @@
 // Zoznam rušňov v menu. Nový rušeň = nový súbor v tomto priečinku a riadok v zozname.
 import { rad350 } from './rad350.js';
-import { rad362, rad363 } from './rad36x.js';
+import { rad162, rad163, rad263, rad362, rad363 } from './rad36x.js';
 
-export const RUSNE = [rad350, rad363, rad362];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263];
