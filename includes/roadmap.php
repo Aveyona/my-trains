@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.44.0', '25. 12. 2026', 'Železničné priecestia nanovo podľa skutočných: závory sa sklápajú cez cestu, stĺpik má výstražný kríž, dve červené svetlá a tabuľku POZOR VLAK, na ramene svietia červené svetlá. Medzi koľajnicami sú betónové panely. Pred zatvorenými závorami stoja kolóny áut.' ),
 		array( '0.43.2', '25. 12. 2026', 'Liptovská Teplá podľa ďalšej fotografie: červenohnedé perony s betónovou hranou a žlto-čiernym pásom, široký priechod, betónové zábrany pri svetlom parkovisku, vysoké lampy s ohnutým koncom namiesto lámp v tvare T a brezy za traťou. Priehradové stožiare stoja na betónovom základe.' ),
 		array( '0.43.1', '25. 12. 2026', 'Cestujúci čakajú na nástupišti pri staničnej budove, nie roztrúsení po celej dĺžke. Od budovy prídu a k nej aj odídu po priechode cez koľaje a pred vlakom počkajú. Chodci z chodníkov už nechodia popri koľajach.' ),
 		array( '0.43.0', '25. 12. 2026', 'Stanica Liptovská Teplá podľa fotografií: poschodová budova so štítmi a balkónom, kryté nástupište na drevených stĺpoch, prístavba s názvom stanice, sklad, parkovisko a zeleň. Chodci už nezapadajú do dlažby pri budove.' ),
