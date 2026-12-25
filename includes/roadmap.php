@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.70.2', '25. 12. 2026', 'Depo: výber rušňa funguje aj pri rozohranej jazde, vlak na trati ostane nedotknutý' ),
 		array( '0.70.1', '25. 12. 2026', 'MUV 69 s hydraulickou rukou sa dá riadiť a chodí na servisné misie' ),
 		array( '0.70.0', '25. 12. 2026', 'Mimoriadne udalosti online: drogy vo vlaku, terorista, výtržník, zlodej, pôrod, dym vo vozni, pašované cigarety a ďalšie, spolu 13. K vlaku prídu policajti, colníci, záchranka alebo hasiči. Správa 777 v chate vyvolá udalosť hneď, v menu sa dajú vypnúť.' ),
 		array( '0.69.1', '25. 12. 2026', 'Opustiť vlak: počas jazdy má menu (Esc) tlačidlo Opustiť vlak; výber inej stanice alebo rušňa v menu vlak už neopustí, použije sa až po opustení. Kým jazdíš, Pokračovať ťa vráti do vlaku.' ),
