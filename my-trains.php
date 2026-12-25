@@ -25,6 +25,7 @@ require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
 require_once MYTN_DIR . 'includes/preteky.php';
 require_once MYTN_DIR . 'includes/karta.php';
+require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/pocasie.php';
 require_once MYTN_DIR . 'includes/havarie.php';
 require_once MYTN_DIR . 'includes/editor.php';

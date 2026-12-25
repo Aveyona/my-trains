@@ -141,6 +141,7 @@ export class Online {
   }
   /** bočné misie počas jazdy */
   bocne(now) {
+    if (this.h.udalost()) return;
     const c = this.cp, { S } = this.h, p = c.body[c.i - 1], stoji = S.v === 0 && p && S.stopped === p.st ? c.i - 1 : -1;
     if (c.bocna) {
       const q = c.bocna, r = krokBocna(q, { stoji, i: c.i, now, prisiel: c.pris || now, prudko: S.emerg || (S.brake >= 8 && Math.abs(S.v) > 3), over: S.over >= 8 }); if (q.zmena) { q.zmena = 0; this.radio('Výpravca', `Vlak ${c.cislo}, naložené. Teraz ${q.u}.`); this.cpPanel(); } if (!r) return; c.bocna = null; c.bolTyp = q.typ; c.dalsia = now + 90000 + Math.random() * 120000; this.cpPanel();

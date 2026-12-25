@@ -7,9 +7,9 @@ export const DRUHY = [{ l: 4.2 }, { l: 4.7 }, { l: 5.6 }, { l: 8.5 }, { l: 11.8 
 export const FARBY = [0xe9eaec, 0xb9bdc2, 0x2a2d31, 0x5d646b, 0x9c1f1f, 0x1f3f7a, 0x2f5f3f, 0xc9b27a, 0x7a2a1c, 0x3f6f9a];
 const W = 0xffffff, G = 0x10161b, T = 0x0d0d0e, P = 0x1b1c1e;
 
-function wheels(b, w, zs, r = 0.32) { for (const s of [-1, 1]) for (const z of zs) { b.rod([s * (w - 0.2), r, z], [s * (w + 0.005), r, z], r, T, 14); b.rod([s * (w + 0.005), r, z], [s * (w + 0.012), r, z], r * 0.6, 0x8e9294, 10); } }
+export function wheels(b, w, zs, r = 0.32) { for (const s of [-1, 1]) for (const z of zs) { b.rod([s * (w - 0.2), r, z], [s * (w + 0.005), r, z], r, T, 14); b.rod([s * (w + 0.005), r, z], [s * (w + 0.012), r, z], r * 0.6, 0x8e9294, 10); } }
 /** karoséria z bočného obrysu [z, y], predok = −z */
-function shell(b, prof, w, col, inset = 0) { const n = prof.length; for (let i = 0; i < n; i++) { const [z0, y0] = prof[i], [z1, y1] = prof[(i + 1) % n], x = (y) => w - inset * Math.max(0, y - 0.9); b.quad([-x(y0), y0, z0], [-x(y1), y1, z1], [x(y1), y1, z1], [x(y0), y0, z0], col); }
+export function shell(b, prof, w, col, inset = 0) { const n = prof.length; for (let i = 0; i < n; i++) { const [z0, y0] = prof[i], [z1, y1] = prof[(i + 1) % n], x = (y) => w - inset * Math.max(0, y - 0.9); b.quad([-x(y0), y0, z0], [-x(y1), y1, z1], [x(y1), y1, z1], [x(y0), y0, z0], col); }
   const c = [prof.reduce((a, p) => a + p[0], 0) / n, prof.reduce((a, p) => a + p[1], 0) / n]; for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const [z0, y0] = prof[i], [z1, y1] = prof[(i + 1) % n], X = (y) => s * (w - inset * Math.max(0, y - 0.9)), a = [X(y0), y0, z0], d = [X(y1), y1, z1], m = [X(c[1]), c[1], c[0]]; if (s > 0) b.tri(m, a, d, col); else b.tri(m, d, a, col); } }
 
 export function car(kombi) {

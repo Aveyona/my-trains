@@ -1,0 +1,63 @@
+<?php
+/**
+ * My Trains: mimoriadne udalosti počas online jazdy (drogy, terorista, výtržník, pôrod…). Hra ohlási začiatok aj koniec,
+ * server stráži najkratší čas, polohu a odstup medzi odmenami a pripíše odmenu. Texty sú v src/udalosti.js.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** udalosť => array( XP, €, body, najmenej sekúnd od prijatia po vyriešenie ) */
+const MYTN_UDALOSTI = array(
+	'drogy'     => array( 200, 600, 30, 50 ),
+	'hrozba'    => array( 400, 1200, 60, 60 ),
+	'vytrznik'  => array( 120, 350, 20, 40 ),
+	'zlodej'    => array( 140, 400, 20, 45 ),
+	'dieta'     => array( 140, 300, 25, 35 ),
+	'porod'     => array( 260, 700, 40, 50 ),
+	'infarkt'   => array( 220, 600, 35, 45 ),
+	'dym'       => array( 230, 650, 35, 45 ),
+	'zachranna' => array( 90, 250, 15, 24 ),
+	'vip'       => array( 150, 450, 25, 40 ),
+	'pasovane'  => array( 230, 700, 35, 55 ),
+	'unik'      => array( 260, 800, 40, 60 ),
+	'vozne'     => array( 160, 450, 25, 40 ),
+);
+const MYTN_UDALOST_ODSTUP = 180; // sekúnd medzi dvoma odmenami
+
+function mytn_udalost_rest( $uid, $in, $now ) {
+	global $wpdb;
+	$typ = (string) ( $in['typ'] ?? '' );
+	$o   = MYTN_UDALOSTI[ $typ ] ?? null;
+	if ( ! $o ) {
+		return new WP_Error( 'udalost', 'Takúto udalosť server nepozná.', array( 'status' => 400 ) );
+	}
+	$s = json_decode( (string) get_user_meta( $uid, 'mytn_udalost', true ), true );
+	$s = is_array( $s ) ? $s : array();
+	$t = (int) ( $now / 1000 );
+	if ( 'udalostzac' === $in['akcia'] ) {
+		update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => $typ, 't' => $t, 'st' => (int) ( $in['st'] ?? -1 ), 'odm' => (int) ( $s['odm'] ?? 0 ) ) ) );
+		return array( 'ok' => true );
+	}
+	if ( ( $s['typ'] ?? '' ) !== $typ || $t - (int) $s['t'] < $o[3] || $t - (int) $s['t'] > 5400 ) {
+		return new WP_Error( 'udalost', 'Udalosť sa nedá započítať.', array( 'status' => 409 ) );
+	}
+	if ( $t - (int) $s['odm'] < MYTN_UDALOST_ODSTUP ) {
+		return new WP_Error( 'udalost', 'Od poslednej udalosti prešlo málo času.', array( 'status' => 429 ) );
+	}
+	$h  = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
+	$d  = $h ? json_decode( $h->data, true ) : null;
+	$st = mytn_stanice_siet();
+	if ( ! $d || $now - (int) $h->cas > 40000 || abs( (float) $d['v'] ) > 15 || ( (int) $s['st'] >= 0 && ( ! isset( $st[ (int) $s['st'] ] ) || ! mytn_pri_stanici( $uid, $st[ (int) $s['st'] ], $now ) ) ) ) {
+		return new WP_Error( 'udalost', 'Vlak nestojí na mieste udalosti.', array( 'status' => 409 ) );
+	}
+	if ( ! update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => '', 't' => 0, 'st' => -1, 'odm' => $t ) ), get_user_meta( $uid, 'mytn_udalost', true ) ) ) {
+		return new WP_Error( 'udalost', 'Udalosť už bola započítaná.', array( 'status' => 409 ) );
+	}
+	$k = empty( $in['bonus'] ) ? 1 : 1.4;
+	$r = array( 'xp' => (int) round( $o[0] * $k ), 'peniaze' => (int) round( $o[1] * $k ), 'body' => (int) round( $o[2] * $k ) );
+	mytn_pripis( $uid, $r['xp'], $r['peniaze'], 0, false, 'udalost', false, $r['body'] );
+	mytn_pripis( $uid, 0, 0, 0, false, 'u_' . $typ, false );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB -- zdržanie pri zásahu nie je meškanie
+	return $r + array( 'profil' => mytn_profil( $uid ) );
+}

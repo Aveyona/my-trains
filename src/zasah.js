@@ -1,0 +1,63 @@
+// Zásahový tím pri mimoriadnej udalosti: auto s majákom pri stanici, dvaja ľudia prídu k vlaku, nastúpia a odídu, prípadne aj s podozrivým.
+import * as THREE from 'three';
+import { Builder } from './build.js';
+import { shell, wheels } from './auta.js';
+import { sprievodca } from './modely/vagony/ludia.js';
+
+// policajti podľa skutočnosti: čierna bunda so sivými plecami, tmavozelené nohavice, čierna šiltovka
+const TIM = {
+  policia: { ob: { hore: 0x16181b, dole: 0x1d2a22, ciapka: 0x141518, uniforma: 0 }, plecia: 0x767b80, chrbat: 'POLÍCIA', vys: 0, k: 0xaeb4b8, nap: 'POLÍCIA' },
+  colnici: { ob: { hore: 0x24402f, dole: 0x1c2b23, ciapka: 0x24402f, uniforma: 0 }, plecia: 0xc9b24a, chrbat: 'COLNÍCI', vys: 0, k: 0xeef0ee, nap: 'COLNÁ SPRÁVA', col: 1 },
+  zachranka: { ob: { hore: 0xe8462a, dole: 0xc93a22, ciapka: 0, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'ZÁCHRANÁR', vys: 1, k: 0xf6d21a, nap: 'ZÁCHRANKA' },
+  hasici: { ob: { hore: 0x20242c, dole: 0x20242c, ciapka: 0xe0c41c, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'HASIČI', vys: 2, k: 0xc41c1c, nap: 'HASIČI' },
+};
+const MODRA = 0x1f62c4, ZLTA = 0xdcee2e, SKLO = 0x12181d;
+/** nápis ako priehľadná tabuľka šírky w */
+function napis(t, w, farba) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.height = 64; g.font = '900 52px Arial, sans-serif'; const s = Math.ceil(g.measureText(t).width) + 12; c.width = s; g.font = '900 52px Arial, sans-serif'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 35); const m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, w * 64 / s), new THREE.MeshLambertMaterial({ map: m, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); }
+export class Zasah {
+  /** h = { scene, ces, world, net, vypravca, loco(), flip(), snd } */
+  constructor(h) { this.h = h; this.m = new THREE.MeshLambertMaterial({ vertexColors: true }); this.G = null; this.faza = ''; this.L = []; }
+  /** tím je vo vlaku alebo pracuje pri ňom */
+  get namieste() { return this.faza === 'vnutri' || this.faza === 'pracuje'; }
+  reset() { if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.m) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } this.G = null; this.L = []; this.faza = ''; }
+  auto(T, x, y, z, ry) {
+    const b = new Builder(), g = new THREE.Group(), V = T.vys; let mj, tx;
+    if (V === 0) { // SUV
+      const w = 0.93; shell(b, [[-2.3, 0.42], [-2.32, 0.78], [-2.2, 0.98], [-1.2, 1.12], [2.24, 1.16], [2.34, 0.9], [2.32, 0.42]], w, T.k); shell(b, [[-1.22, 1.1], [-0.42, 1.6], [0.1, 1.68], [1.55, 1.65], [2.2, 1.14]], w - 0.02, SKLO, 0.32); shell(b, [[-0.5, 1.6], [0.05, 1.7], [1.6, 1.68], [1.95, 1.4], [1.6, 1.62], [0.1, 1.65]], w - 0.015, T.k, 0.32);
+      for (const s of [-1, 1]) { const X = s * (w + 0.008), pas = (z0, z1, y0, y1, c, sk = 0) => { const P = [[X, y0, z0], [X, y0, z1], [X, y1, z1 + sk], [X, y1, z0 + sk]]; if (s < 0) b.quad(...P, c); else b.quad(P[3], P[2], P[1], P[0], c); }; const m1 = T.col ? 0x2c6b45 : MODRA, m2 = T.col ? 0xd8a92a : ZLTA; pas(-1.9, 2.2, 1.0, 1.1, m1); for (let i = 0; i < 6; i++) pas(0.42 + i * 0.27, 0.69 + i * 0.27, 0.56, 1.0, i % 2 ? m2 : m1, 0.2); pas(-2.2, -1.85, 0.8, 0.98, m2); for (const zz of [-0.3, 0.72]) b.box(s * (w - 0.1), 1.38, zz, 0.05, 0.5, 0.07, T.k); b.box(s * (w + 0.09), 1.14, -0.78, 0.2, 0.15, 0.1, T.k); b.box(s * (w - 0.24), 0.86, -2.3, 0.36, 0.11, 0.07, 0xf4f3e4); b.box(s * (w - 0.17), 0.98, 2.3, 0.28, 0.13, 0.07, 0xb01818); b.box(s * w, 0.45, 0, 0.05, 0.14, 1.95, 0x24272a); }
+      b.box(0, 0.66, -2.31, 1.0, 0.26, 0.06, 0x17191b); b.box(0, 0.5, -2.345, 0.52, 0.11, 0.02, 0xf4f4f0); b.box(0, 0.78, 2.345, 0.52, 0.11, 0.02, 0xf4f4f0); wheels(b, w, [-1.38, 1.36], 0.36); mj = [1.76, 0.32]; tx = [T.col ? 1.5 : 1.12, 0.83, -0.42, w + 0.014];
+    } else if (V === 1) { // sanitka
+      const w = 1.0; shell(b, [[-2.75, 0.45], [-2.78, 1.0], [-2.05, 1.28], [-1.35, 2.15], [-1.0, 2.42], [2.75, 2.46], [2.8, 0.45]], w, T.k); b.quad([-0.86, 1.36, -2.02], [0.86, 1.36, -2.02], [0.8, 2.1, -1.42], [-0.8, 2.1, -1.42], SKLO); b.quad([-0.8, 2.1, -1.42], [0.8, 2.1, -1.42], [0.86, 1.36, -2.02], [-0.86, 1.36, -2.02], SKLO);
+      for (const s of [-1, 1]) { b.box(s * w, 1.68, -0.95, 0.03, 0.6, 0.8, SKLO); b.box(s * (w + 0.004), 1.02, 0.2, 0.03, 0.26, 5.0, 0xd8301c); b.box(s * (w + 0.004), 1.2, 0.2, 0.03, 0.05, 5.0, 0xf4f4ee); b.box(s * 0.72, 0.9, -2.76, 0.32, 0.2, 0.05, 0xf4f3e4); b.box(s * 0.86, 1.1, 2.79, 0.14, 0.5, 0.05, 0xb01818); } wheels(b, w, [-1.75, 1.7], 0.36); mj = [2.52, -0.6]; tx = [2.0, 1.72, 1.1, w + 0.014];
+    } else { // hasičské auto
+      const w = 1.2; b.box(0, 1.75, -2.75, 2 * w, 2.1, 1.9, T.k); b.box(0, 1.85, 0.9, 2 * w, 2.3, 5.2, T.k); b.box(0, 2.15, -3.71, 2 * w - 0.3, 0.85, 0.04, SKLO); b.box(0, 0.8, -3.72, 2 * w, 0.4, 0.1, 0xf4f4ee); for (const s of [-1, 1]) { b.box(s * w, 2.15, -2.8, 0.03, 0.75, 1.3, SKLO); b.box(s * (w + 0.005), 0.92, 0, 0.03, 0.22, 7.2, 0xf4f4ee); for (let i = 0; i < 3; i++) b.box(s * (w + 0.004), 1.62, -0.75 + i * 1.6, 0.03, 0.95, 1.35, 0x9aa1a5); b.box(s * 0.85, 1.0, -3.73, 0.36, 0.2, 0.05, 0xf4f3e4); b.box(s * 0.45, 3.1, 0.9, 0.07, 0.09, 4.8, 0xc8ccce); } for (let i = 0; i < 12; i++) b.box(0, 3.1, -1.3 + i * 0.4, 0.9, 0.05, 0.05, 0xc8ccce); wheels(b, w, [-2.55, 2.1], 0.5); mj = [2.9, -2.7]; tx = [1.7, 2.6, 0.9, w + 0.02];
+    }
+    const o = new THREE.Mesh(b.build(), this.m); o.castShadow = o.receiveShadow = true; g.add(o); for (const s of [-1, 1]) { const n = napis(T.nap, tx[0], V === 2 ? '#fff' : V ? '#c0261a' : '#17191b'); n.position.set(s * tx[3], tx[1], tx[2]); n.rotation.y = s * Math.PI / 2; g.add(n); }
+    this.maj = [-1, 1].map((s) => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.11, 0.26), new THREE.MeshBasicMaterial({ color: !V && !T.col && s > 0 ? 0xff2a22 : 0x2f7bff, fog: false })); k.position.set(s * 0.34, mj[0], mj[1]); g.add(k); return k; }); g.position.set(x, y, z); g.rotation.y = ry; return g;
+  }
+  /** voľné miesto na auto v okolí bodu, aspoň 6 m od koľají a mimo budov */
+  miestoAuta(x, z) { const { net, world } = this.h, cez = (X, Z) => { for (let k = 1; k <= 12; k++) if (net.near(x + (X - x) * k / 12, z + (Z - z) * k / 12, 3) < 1.7) return true; return false; }; for (const prisne of [1, 0]) for (const r of [9, 13, 18, 24, 31]) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (net.near(X, Z, 12) < 6.5 || world.buildings.some((b) => Math.hypot(b.c[0] - X, b.c[1] - Z) < b.r + 3)) continue; const bl = world.blocked(X, Z, 5); if ((bl && bl(X, Z, 2.4)) || (prisne && cez(X, Z))) continue; return [X, Z]; } return null; }
+  prid(tim, st) {
+    this.reset(); const T = TIM[tim], { scene, ces, vypravca, net } = this.h, G = (this.G = new THREE.Group()), body = this.h.loco(), flip = this.h.flip(); scene.add(G); this.t = 0; this.st = st; body.updateMatrixWorld(true); const ob = (o) => { const g = sprievodca(this.m, { ...o, prazdne: 1 }); g.traverse((k) => { if (k.isMesh) k.castShadow = true; }); if (o === T.ob) { const b = new Builder(); for (const s of [-1, 1]) b.box(s * 0.125, 1.475, 0, 0.13, 0.025, 0.14, T.plecia, 0); if (T.ob.ciapka) b.box(0, 1.735, -0.118, 0.045, 0.035, 0.012, 0xd9b13a); const p = new THREE.Mesh(b.build(), this.m), n = napis(T.chrbat, 0.27, '#eef0ee'); n.position.set(0, 1.33, 0.172); g.add(p, n); } G.add(g); return g; }; this.pod = ob({ hore: 0x6c6f73, dole: 0x2b3440, ciapka: 0x3a2f28, uniforma: 0 }); this.pod.visible = false;
+    const s = vypravca.strana('ja', body, flip), z = ces.vl.get('ja'), D = s && z && z.D ? z.D.filter((d) => d.p === s.p) : [], dom = s && st >= 0 ? vypravca.doma(st) : null;
+    if (s && dom && dom.p === s.p) { const u0 = D.length ? D.reduce((a, d) => (Math.abs(d.u - dom.u) < Math.abs(a.u - dom.u) ? d : a)) : null, c = u0 || s; this.ciel = { dv: u0, u: c.u, o: u0 ? u0.o : Math.sign(s.o || 1) * Math.max(0.2, s.W / 2 - 0.8) }; const u1 = Math.max(this.ciel.u - 38, Math.min(this.ciel.u + 38, dom.u)); this.L = [0, 1].map((i) => { const q = vypravca.novy({ p: s.p, u: u1 + i * 0.9, o: dom.o + (i ? 0.4 : -0.3) }); return { g: ob(T.ob), q, k: 0 }; }); this.dom = { u: u1, o: dom.o }; const m = this.miestoAuta(...((p) => [p.x, p.z])(ces.miesto(s.p, u1, dom.o, {}))); this.umiestni(T, m, this.L[0].q); this.faza = 'ide'; }
+    else { // pri trati alebo bez nástupišťa: stoja vedľa rušňa
+      const v = new THREE.Vector3(), sg = [1, -1].map((k) => { v.set(k * 3.6, 0, -4 * flip).applyMatrix4(body.matrixWorld); return [k, net.near(v.x, v.z, 12)]; }).sort((a, b) => b[1] - a[1])[0][0]; const bod = (x, zz) => { v.set(x * sg, 0, zz * flip).applyMatrix4(body.matrixWorld); return [v.x, Math.max(body.position.y - 1.8, Math.min(body.position.y - 0.2, ces.zem(v.x, v.z, body.position.y - 0.9))), v.z]; };
+      this.L = [0, 1].map((i) => ({ g: ob(T.ob), A: bod(10 + i, -2 + i * 1.4), B: bod(2.7, -2 + i * 1.4), k: 0 })); this.umiestni(T, this.miestoAuta(...((p) => [p[0], p[2]])(bod(12, 2))), null); this.faza = 'ide'; } this.sirena();
+  }
+  umiestni(T, m) { if (!m) return; const { ces } = this.h, b = this.h.loco().position, y = ces.zem(m[0], m[1], b.y - 0.8); if (Math.abs(y - b.y) > 7) return; this.G.add(this.auto(T, m[0], y, m[1], Math.atan2(-(b.x - m[0]), -(b.z - m[1])) + 0.9)); }
+  sirena() { for (let i = 0; i < 8; i++) setTimeout(() => { if (this.G) this.h.snd.beep(i % 2 ? 640 : 860, 0.32, 0.035); }, i * 340); }
+  /** koniec zásahu: vystúpia, prípadne s podozrivým */
+  odidi(sPod) { if (!this.G) return; this.sPod = sPod; this.faza = 'von'; for (const l of this.L) l.k = l.q ? 1 : 1; this.tv = 0; }
+  krok(dt) {
+    if (!this.G) return; const { ces } = this.h; this.t += dt; if (this.maj) this.maj.forEach((m, i) => { m.visible = (this.t * 1.7 + i * 0.5) % 1 < 0.5; }); if (this.faza === 'von') this.tv += dt; let vsetci = true; const von = this.faza === 'von';
+    if (this.faza === 'ide' && this.ciel && !this.ciel.dv && this.L[0].q && !this.L[0].k) { const p = this.L[0].q.p, z = ces.vl.get('ja'), D = z && z.D ? z.D.filter((d) => d.p === p) : []; if (D.length) { const dv = D.reduce((a, d) => (Math.abs(d.u - this.L[0].q.u) < Math.abs(a.u - this.L[0].q.u) ? d : a)); this.ciel = { dv, u: dv.u, o: dv.o }; } } // dvere sa pri nástupišti otvoria až chvíľu po zastavení
+    this.L.forEach((l, i) => {
+      const g = l.g; if (this.faza === 'vnutri') { g.visible = false; return; } if (l.q) { const q = l.q, x = q.x, z = q.z; q.v = 0; let hot = false; if (von && this.tv < i * 1.6) { g.visible = false; vsetci = false; return; }
+        if (!von) { if (!l.k) { if (ces.chod(q, this.ciel.u + (this.ciel.dv ? 0 : i * 0.9), this.ciel.o, dt * 1.25)) { l.k = 0.01; q.stoj = 0; } } else if (this.ciel.dv && this.ciel.dv.w.G.visible !== false && l.k < 1) { l.k += dt * 0.7; q.v = 1; ces.prah(this.ciel.dv, Math.min(1, l.k), q); if (l.k >= 1) hot = true; } else hot = true; }
+        else if (l.k > 0 && this.ciel.dv) { l.k = Math.max(0, l.k - dt * 0.7); q.v = 1; ces.prah(this.ciel.dv, l.k, q); if (!l.k) { q.u = this.ciel.u; q.o = this.ciel.o; } } else hot = ces.chod(q, this.dom.u + i * 0.9, this.dom.o, dt);
+        if (Math.hypot(q.x - x, q.z - z) > 1e-4) { ces.natoc(q, Math.atan2(-(q.x - x), -(q.z - z)), dt * 9); q.v = 1; } g.visible = !(hot && !von && this.ciel.dv); if (!hot) vsetci = false; q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.8; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t + i); if (i === 1) { const P = this.pod; P.visible = von && this.sPod && g.visible; if (P.visible) { P.position.set(q.x - Math.sin(q.a + 1.57) * 0.55, q.y, q.z - Math.cos(q.a + 1.57) * 0.55); P.rotation.y = q.a; P.userData.hyb(q.f + 1, q.w, this.t); } }
+      } else { l.k = Math.max(0, Math.min(1, l.k + (von ? -1 : 1) * dt / 6)); const [A, B] = [l.A, l.B], k = l.k, ide = von ? k > 0 : k < 1; g.visible = true; g.position.set(A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k); const a = Math.atan2(-(B[0] - A[0]), -(B[2] - A[2])); g.rotation.y = von ? a + Math.PI : a; g.userData.hyb(this.t * 5, ide ? 1 : 0, this.t + i); if (ide) vsetci = false; }
+    }); if (this.faza === 'ide' && vsetci) this.faza = this.L[0].q && this.ciel.dv ? 'vnutri' : 'pri'; if (this.faza === 'pri') this.faza = 'pracuje'; if (von && this.tv > 45) this.reset(); const p = this.h.loco().position; if (this.G && this.L[0].g && Math.hypot(this.L[0].g.position.x - p.x, this.L[0].g.position.z - p.z) > 700) this.reset();
+  }
+}
