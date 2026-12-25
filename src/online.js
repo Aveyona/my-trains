@@ -24,13 +24,13 @@ export function sleduj(V, N, d, vek, dt) {
   prestav(N, K);
   const u = (l) => { let q = 0; for (const [e, s] of K) { const E = N.edges[e]; if (!E) return null; if (e === l.e && s === l.d) return q + (s > 0 ? l.s : E.len - l.s); q += E.len; } return null; }, ciel = u({ e: d.e, s: d.s, d: d.d }); if (ciel === null) return null; const T = ciel + d.v * Math.min(9, vek), U = V.H && V.P.length && V.loc ? u(V.H) : null;
   if (U === null || Math.abs(T - U) > 250) { V.zPolohy(d); V.loc = true; const m = T - ciel; if (Math.abs(m) > 0.05) V.move(m); return d.v; }
-  let v = d.v + (T - U) * 0.6; if (Math.abs(d.v) < 0.05 && Math.abs(T - U) < 0.3) v = 0; if (v && dt) V.move(v * dt); return v;
+  let v = d.v + (T - U) * (vek < 1 ? 1.4 : 0.6); if (Math.abs(d.v) < 0.05 && Math.abs(T - U) < 0.3) v = 0; if (v && dt) V.move(v * dt); return v;
 }
 
 export class Online {
   /** h = rozhranie hry z main.js, cfg = prihlásený hráč */
   constructor(h, cfg) {
-    Object.assign(this, { h, cfg, rezim: 'volne', od: -1, hraci: [], dispecer: null, von: [], duchovia: new Map(), cp: null, sled: null, tS: 0, vyb: 0, zoom: 1, px: 0, py: 0, log: [], ukaz: h.store.get('ukaz', 1) });
+    Object.assign(this, { h, cfg, rezim: 'volne', od: -1, hraci: [], dispecer: null, von: [], duchovia: new Map(), zivo: new Map(), cp: null, sled: null, tS: 0, vyb: 0, zoom: 1, px: 0, py: 0, log: [], ukaz: h.store.get('ukaz', 1) });
     this.mapaP = fetch(cfg.mapa).then((r) => r.json()).then((m) => { this.m = m; this.rozbal(m); return m; }).catch(() => null); this.grafP = h.grafP.then((g) => (this.graf = g)); this.vybV = 0; this.hlad = ''; this.praca = new Praca(this); this.html();
   }
   get st() { return this.h.net.stations; }
@@ -67,9 +67,9 @@ export class Online {
   async sync() {
     if (this.bezi) return; this.bezi = true; this.tS = performance.now(); const ja = this.rezim === 'dispecer' || (!this.ukaz && this.rezim !== 'online') ? null : this.poloha(), von = this.von; this.von = [];
     try {
-      const pos = () => fetch(this.cfg.sync, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': this.cfg.nonce }, body: JSON.stringify({ rezim: this.rezim === 'dispecer' ? 'dispecer' : ja ? this.rezim : 'mapa', ja, od: this.od, poslat: von, zv: this.graf ? this.graf.zv : -1 }) });
+      const pos = () => fetch(this.cfg.sync, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': this.cfg.nonce }, body: JSON.stringify({ rezim: this.rezim === 'dispecer' ? 'dispecer' : ja ? this.rezim : 'mapa', ja, od: this.od, poslat: von, zv: this.graf ? this.graf.zv : -1, zt: this.h.spojenie && this.h.spojenie() && this.h.spojenie().chceListok() ? 1 : 0 }) });
       let r = await pos(); if (r.status === 403 || r.status === 401) { const n = await fetch(this.cfg.nonceUrl, { credentials: 'same-origin' }).then((q) => q.text()); if (!/^[a-f0-9]{8,12}$/.test(n)) throw new Error('odhlásený'); this.cfg.nonce = n; r = await pos(); }
-      if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(), t = performance.now(); this.od = j.od; this.chyba = ''; this.dispecer = j.dispecer; this.hraci = j.hraci.filter((q) => !(this.odtH && this.odtH.id === q.id && t - this.odtH.t < 30000)).map((q) => ({ ...q, t })); this.strazPor(); if (this.graf && j.zasahy) this.graf.zasahy(j.zasahy); if (this.graf && j.havarie) this.noveHavarie(j.havarie); if (j.vozne) this.vozne = j.vozne; if (this.graf && j.odt && JSON.stringify(j.odt) !== JSON.stringify(this.odtS)) { this.odtS = j.odt; this.graf.odt = j.odt; this.graf.zmena = true; } for (const m of j.spravy) this.sprava(m);
+      if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(), t = performance.now(); this.od = j.od; this.chyba = ''; this.dispecer = j.dispecer; this.hraci = j.hraci.filter((q) => !(this.odtH && this.odtH.id === q.id && t - this.odtH.t < 30000)).map((q) => this.zlucZive({ ...q, t })); if (j.zt !== undefined && this.h.spojenie()) this.h.spojenie().novyListok(j.zt); this.strazPor(); if (this.graf && j.zasahy) this.graf.zasahy(j.zasahy); if (this.graf && j.havarie) this.noveHavarie(j.havarie); if (j.vozne) this.vozne = j.vozne; if (this.graf && j.odt && JSON.stringify(j.odt) !== JSON.stringify(this.odtS)) { this.odtS = j.odt; this.graf.odt = j.odt; this.graf.zmena = true; } for (const m of j.spravy) this.sprava(m);
       if (this.rezim === 'dispecer' && (!j.dispecer || j.dispecer.id !== this.cfg.id)) { this.rezim = 'volne'; this.h.toast('Premávku teraz riadi ' + this.h.esc(j.dispecer ? j.dispecer.meno : 'niekto iný') + '.'); }
     } catch (e) { this.von = von.concat(this.von).slice(-5); this.chyba = e.message === 'odhlásený' ? 'Prihlásenie vypršalo, obnov stránku.' : 'Spojenie so serverom vypadlo, skúšam znova.'; }
     this.bezi = false; this.zoznam(); this.kresli();
@@ -77,12 +77,25 @@ export class Online {
   async api(b) { const pos = () => fetch(this.cfg.misia, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': this.cfg.nonce }, body: JSON.stringify(b) }); let r = await pos(); if (r.status === 403) { const n = await fetch(this.cfg.nonceUrl, { credentials: 'same-origin' }).then((q) => q.text()); if (/^[a-f0-9]{8,12}$/.test(n)) { this.cfg.nonce = n; r = await pos(); } } const j = await r.json(); if (!r.ok) throw new Error(j.message || 'HTTP ' + r.status); if (j.profil) { this.cfg.profil = j.profil; this.h.profil(); } return j; }
   koniec() { try { navigator.sendBeacon(this.cfg.sync + (this.cfg.sync.includes('?') ? '&' : '?') + '_wpnonce=' + this.cfg.nonce, new Blob(['{"koniec":1}'], { type: 'application/json' })); } catch (e) { /* staršie prehliadače */ } }
   posli(m) { this.von.push(m); if (performance.now() - this.tS > 700) this.sync(); }
+  // ---------------------------------------------------------------- živé polohy cez server premávky, zoznam hráčov s menami dáva web
+  zlucZive(q) { const z = this.zivo.get(q.id); if (!z || this.vek(z) > this.vek(q)) return q; return { ...q, d: { ...q.d, ...z.d }, vek: z.vek, t: z.t }; }
+  zivePolohy(H) {
+    const t = performance.now(); for (const m of H) { const q = this.hraci.find((x) => x.id === m.i); if (!m.d) { if (q) Object.assign(q.d, { x: m.x, y: m.y, a: m.a }); this.zivo.delete(m.i); continue; }
+      let z = this.zivo.get(m.i); if (!z) { if (!m.cele) continue; this.zivo.set(m.i, z = {}); } z.d = m.cele ? m.d : { ...z.d, ...m.d }; z.vek = m.o / 1000 + 0.05; z.t = t; if (q) { Object.assign(q.d, z.d); q.vek = z.vek; q.t = t; } else if (!(this.odtH && this.odtH.id === m.i) && t - this.tS > 1000) this.sync(); }
+  }
+  /** pošle vlastnú polohu 4-krát za sekundu, stojaci vlak raz za 2 sekundy; koľaje len keď sa zmenia */
+  posliZivo(now) {
+    const s = this.h.spojenie && this.h.spojenie(); if (!s || !s.prihl || now - (this.tP || 0) < 240) return; const ja = this.rezim === 'dispecer' || (!this.ukaz && this.rezim !== 'online') ? null : this.poloha(), n = this.h.net, c = this.h.center;
+    if (!ja) { if (this.bolZivo) { this.bolZivo = 0; s.posli({ k: 'stoj' }); } if (now - (this.tP || 0) < 2000) return; this.tP = now; s.posli({ k: 'kde', x: +(n.raw.lon + c.x / n.raw.kx).toFixed(5), y: +(n.raw.lat - c.z / n.raw.ky).toFixed(5) }); return; }
+    const { P, c: vp, cs, voz, rus, ciel, vlak, misia, gvd, zav, ...d } = ja, kol = JSON.stringify([P, vp, cs, voz]), cele = s.cele || !this.bolZivo || kol !== this.kolZ, k = JSON.stringify(d); void rus; void ciel; void vlak; void misia; void gvd; void zav; if (!cele && k === this.polZ && now - this.tP < 2000) return; this.tP = now;
+    if (s.posli({ k: 'ja', cele: cele ? 1 : 0, d: cele ? { ...d, P, c: vp, cs, voz } : d })) { this.bolZivo = 1; this.kolZ = kol; this.polZ = k; s.cele = 0; }
+  }
   vek(q) { return q.vek + (performance.now() - q.t) / 1000; }
 
   // ---------------------------------------------------------------- každý snímok
   update(dt) {
     const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || (S.run && (this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : 3000)) this.sync();
-    if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
+    if (treba || this.bolZivo) this.posliZivo(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
     if (this.cp && S.run && !S.sleduj && !S.havaria) { if (this.cp.zav) this.zavodKrok(dt); else this.poriadokBezi(); } if (!this.map.hidden && this.graf && now - (this.tK || 0) > 400) { this.tK = now; this.kresli(); if (now - (this.tZ || 0) > 2500) { this.tZ = now; this.zoznam(); } }
     // vlaky ostatných hráčov v okolí
     const blizko = new Set(); if (S.run || !this.map.hidden) for (const q of this.hraci) { if (q.id === this.cfg.id || (S.sleduj && q.id === S.sleduj) || this.vek(q) > 20) continue; const x = this.h.net.X(q.d.x * 1e7), z = this.h.net.Z(q.d.y * 1e7); if (Math.hypot(x - center.x, z - center.z) > 7000 || blizko.size >= 6) continue; blizko.add(q.id); this.duch(q, dt); }

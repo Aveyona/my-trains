@@ -42,6 +42,16 @@ function mytn_server_cfg() {
 	return $c ? array( 'ws' => preg_replace( '/^http/', 'ws', $c['url'] ) . '/ws', 'hash' => mytn_server_hash() ) : null;
 }
 
+/** Lístok na živé polohy: číslo hráča a platnosť podpísané kľúčom, platí 15 minút. */
+function mytn_server_listok( $uid ) {
+	$c = mytn_server();
+	if ( ! $c ) {
+		return null;
+	}
+	$t = (int) $uid . '.' . ( time() + 900 );
+	return $t . '.' . hash_hmac( 'sha256', 'hrac.' . $t, $c['kluc'] );
+}
+
 function mytn_server_posli( $cesta, $telo, $cas = 4 ) {
 	$c = mytn_server();
 	$t = time();

@@ -58,7 +58,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 
 ## Server premávky (nepovinný)
 
-Malý program v Node.js, ktorý nepretržite počíta vlaky podľa cestovného poriadku a pamätá si nehody, odstavené vozne a meškania. Bez neho si hra všetko počíta sama v prehliadači.
+Malý program v Node.js, ktorý nepretržite počíta vlaky podľa cestovného poriadku, pamätá si nehody, odstavené vozne a meškania a rozdáva živé polohy hráčov. Bez neho si hra všetko počíta sama v prehliadači.
 
 1. `server/premavka/zostav.sh` vytvorí jeden súbor `server/premavka/zostavene/premavka.mjs`.
 2. Spusti ho v Node.js 22 s premennými `PREMAVKA_KLUC` (aspoň 32 náhodných znakov), `POVOD` (adresa webu s hrou), `DATA` (priečinok na zápis) a `PORT`. Pred neho daj webový server s HTTPS a cestou `/vlaky/`.
