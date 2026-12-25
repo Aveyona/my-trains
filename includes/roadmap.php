@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.56.0', '25. 12. 2026', 'Jazda online: vyber si osobný vlak, nákladný vlak alebo servis trate, vlak podľa misie, z trate alebo vlastný z vybranej stanice. Nakládka a vykládka, pracoviská na trati, servisné vozne. Po Slovensku jazdí ďalších 850 nákladných a servisných vlakov. Na koncoch nástupíšť sú značky Koniec nástupišťa.' ),
 		array( '0.55.1', '25. 12. 2026', 'Editor: po skoku na vzdialenú stanicu sa najprv načítajú koľaje a model stanice, cez strechu už nepresvitajú domy z mapy.' ),
 		array( '0.55.0', '25. 12. 2026', 'Nový rušeň 240 „Laminátka“ s vlastnou kabínou, strojovňou a postupom spúšťania' ),
 		array( '0.54.0', '25. 12. 2026', 'Trať podľa skutočných podkladov: trolej nikde nekončí vo vzduchu (kotevný stožiar so závažím), nad viacerými koľajami ju drží priehradová brána. Nové priehradové stožiare v staniciach, lampy so stúpačkami a oblúkovým výložníkom, osvetľovacie veže s košom a zaoblené návestidlá so štítkom s označením.' ),
