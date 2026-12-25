@@ -44,6 +44,7 @@ function mytn_roadmap() {
 		array( 'n' => 4, 'title' => 'Map editor', 'status' => 'now', 'goal' => 'Správca upravuje krajinu a stanice, hra zvyšok generuje podľa mapy.', 'items' => array(
 			array( 'Základ: kamera, hľadanie, vrstvy, výber a skrytie objektov, koncept, zverejnenie, história', 1 ),
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
+			array( 'Karta Stavby: presné modely mimo staníc, prvá Vodná elektráreň Bešeňová', 1 ),
 			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
 			array( 'Preddefinované stanice: presné modely podľa fotiek, prvá Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky)', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
@@ -62,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.36.0', '25. 12. 2026', 'Map editor má v pravom paneli kartu Stavby: presné modely mimo staníc, k stavbe sa dá preletieť, vybrať ju, skryť aj nájsť vo vyhľadávaní. Prvá je Vodná elektráreň Bešeňová so strojovňou, vtokom, žeriavom, opornými múrmi a rozvodňou. Po cestách pre peších a cyklistov už nejazdia autá, chodia po nich chodci, napríklad po hrádzi v Bešeňovej.' ),
 		array( '0.35.1', '25. 12. 2026', 'Sprievodca dáva odchod: keď všetci nastúpia, zamáva zeleným terčíkom, zapíska na píšťalke, nastúpi do vlaku a až potom sa zatvoria dvere. V staniciach potom zdvihne terčík ešte výpravca.' ),
 		array( '0.35.0', '25. 12. 2026', 'Liptovské Vlachy z diaľnice: kryté schodiská od cesty na obe nástupištia, vysielač, prístavba technickej budovy s graffiti, zvodidlá, betónové stredové zvodidlo a plot pri diaľnici. Zvodidlá, ploty a trávniky sa dajú pridať do okolia ktorejkoľvek stanice.' ),
 		array( '0.34.1', '25. 12. 2026', 'Vlaky podľa cestovného poriadku sa už neukážu v tvojom vlaku ani v sebe navzájom. Keď je koľaj obsadená, vlak počká pred stanicou alebo sa zobrazí, až keď sa uvoľní.' ),

@@ -2,14 +2,14 @@
 // Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Miesto je zemepisné, prežije aj novú verziu mapy.
 
 export const DRUHY = {
-  dom: 'Dom', stanica: 'Staničná budova', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
+  dom: 'Dom', stanica: 'Staničná budova', stavba: 'Stavba', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
   lavicka: 'Lavička', lampast: 'Lampa na nástupišti', tabula: 'Tabuľa s názvom stanice', pristresok: 'Prístrešok', strecha: 'Strecha nástupišťa', zastavka: 'Autobusová zastávka', stlp: 'Elektrický stĺp', kontajner: 'Kontajnery',
   most: 'Železničný most', cmost: 'Cestný most', tunel: 'Tunel', zarazadlo: 'Zarážadlo', auto: 'Zaparkované auto', balik: 'Balík slamy',
   nastupiste: 'Nástupište', navestidlo: 'Návestidlo', priecestie: 'Priecestie', kolaj: 'Koľaj',
 };
 /** druhy, ktoré sa dajú skryť; ostatné majú v hre funkciu */
 const NAST = ['lavicka', 'lampast', 'tabula', 'pristresok', 'strecha'], OKOL = ['zastavka', 'stlp', 'kontajner'];
-export const SKRYT = ['dom', 'stanica', 'stoziar', 'znacka', 'lampa', 'strom', ...NAST, ...OKOL];
+export const SKRYT = ['dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', ...NAST, ...OKOL];
 /** čísla vrstiev kamery v editore; 0 = terén, obloha a svetlá */
 export const VR = { kolaje: 1, trakcia: 2, navestidla: 3, stanice: 4, domy: 5, stromy: 6, upravy: 7 };
 const B = 5000, STV = 20; // jemná mriežka na hľadanie (0,0005°) a štvorce na ukladanie (0,05°)

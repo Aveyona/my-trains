@@ -2,6 +2,7 @@
 // Všetci sú jedno hromadné kreslenie, chôdzu hýbe grafická karta. Pohybujú sa v súradniciach nástupišťa: u = pozdĺž, o = naprieč.
 import * as THREE from 'three';
 import { hash2 } from './nature.js';
+import { Chodci } from './chodci.js';
 import { F, R as CERV, CR } from './modely/vagony/spolocne.js';
 
 const DOSAH = 650, RYCH = 1.3, SCH = 1.41, DV = 11.2;
@@ -40,9 +41,9 @@ export class Cestujuci {
     Object.assign(this, { scene, world, net, max, L: [], st: new Map(), vl: new Map(), t: 0, tS: 0 }); const g = this.g = postava(), [m, d] = material(); this.A = {}; this.N = 220;
     for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3]]) { const a = this.A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
     const o = this.o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o);
-    const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1;
+    const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1; this.chodci = new Chodci(world, net, () => this.vzhlad());
   }
-  reset() { this.L = []; this.st.clear(); this.vl.clear(); this.g.instanceCount = 0; this.dv.count = 0; }
+  reset() { this.chodci.reset(); this.L = []; this.st.clear(); this.vl.clear(); this.g.instanceCount = 0; this.dv.count = 0; }
   zap(on) { this.on = on; this.o.visible = this.dv.visible = on; if (!on) this.reset(); }
 
   // --- nástupište ako rovná plocha
@@ -51,6 +52,7 @@ export class Cestujuci {
   /** bod sveta v súradniciach nástupišťa: [u, o, šírka] alebo null, keď je ďalej ako m od hrany */
   naPerone(p, x, z, m = 0.6) { const { O } = this.os(p); let n = null, D = 1e9; for (let i = 1; i < O.length; i++) { const a = O[i - 1], b = O[i], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, k = ((x - a.x) * dx + (z - a.z) * dz) / l2; if (k < -0.05 || k > 1.05) continue; const X = a.x + dx * k, Z = a.z + dz * k, d = Math.hypot(X - x, Z - z); if (d < D) { D = d; const W = a.W + (b.W - a.W) * k; if (d < W / 2 + m) n = [a.s + (b.s - a.s) * k, (x - X) * a.ax + (z - Z) * a.az, W]; else n = null; } } return n; }
 
+  vzhlad() { const r = Math.random; return { fl: (r() < 0.5 ? 1 : 0) + (r() < 0.18 ? 4 : 0), m: 0.93 + r() * 0.13, c0: P_[r() * P_.length | 0], c1: H_[r() * H_.length | 0], c2: D_[r() * D_.length | 0], c3: V_[r() * V_.length | 0] }; }
   novy(p, u, o, stav) { const r = Math.random, c = { p, u, o, stav, x: 0, y: 0, z: 0, a: r() * 6.28, v: 0, f: r() * 6, fl: (r() < 0.5 ? 1 : 0) + (r() < 0.22 ? 2 : 0) + (r() < 0.3 ? 4 : 0), m: 0.93 + r() * 0.13, r: RYCH * (0.85 + r() * 0.35), t: r() * 9, k: 0, c0: P_[r() * P_.length | 0], c1: H_[r() * H_.length | 0], c2: D_[r() * D_.length | 0], c3: V_[r() * V_.length | 0] }; this.L.push(c); this.miesto(p, u, o, c); return c; }
   /** miesto na čakanie: ďalej od hrany a mimo lámp a lavičiek v strede */
   cakaj(p) { const { L, W } = this.os(p), h = Math.max(0.15, W / 2 - 0.85), r = Math.random, o = (0.45 + r() * 0.55) * h * (r() < 0.5 ? -1 : 1); const mid = L * (0.5 + (r() + r() - 1) * 0.42); return [Math.max(1.5, Math.min(L - 1.5, mid)), o]; }
@@ -108,10 +110,10 @@ export class Cestujuci {
       else if (q.stav === 'prec') { if (this.chod(q, q.cu, q.co, dt)) q.koniec = 1; }
       q.w = (q.w || 0) + ((q.v > 0 ? 1 : 0) - (q.w || 0)) * Math.min(1, dt * 8); q.f += dt * q.v * 4.9;
     }
-    this.L = this.L.filter((q) => !q.koniec); this.kresli(c);
+    this.L = this.L.filter((q) => !q.koniec); this.chodci.update(c, dt, hod); this.kresli(c);
   }
   kresli(c) {
-    const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, { im, iw, c0, c1, c2, c3 } = this.A; let n = 0; for (const q of this.L) { if (n >= this.N) break; im.setXYZW(n, q.x - ox, q.y, q.z - oz, q.a); iw.setXYZW(n, q.f, q.w || 0, q.fl, q.m); c0.setXYZ(n, ...q.c0); c1.setXYZ(n, ...q.c1); c2.setXYZ(n, ...q.c2); c3.setXYZ(n, ...q.c3); n++; }
+    const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, { im, iw, c0, c1, c2, c3 } = this.A; let n = 0; for (const q of this.chodci.L.length ? this.L.concat(this.chodci.L) : this.L) { if (n >= this.N) break; if (q.skry) continue; im.setXYZW(n, q.x - ox, q.y, q.z - oz, q.a); iw.setXYZW(n, q.f, q.w || 0, q.fl, q.m); c0.setXYZ(n, ...q.c0); c1.setXYZ(n, ...q.c1); c2.setXYZ(n, ...q.c2); c3.setXYZ(n, ...q.c3); n++; }
     this.g.instanceCount = n; for (const a of Object.values(this.A)) a.needsUpdate = true; this.o.position.set(ox, 0, oz); this.o.visible = n > 0 && this.on !== false;
     const M = this._m || (this._m = new THREE.Matrix4()), Q = this._k || (this._k = new THREE.Matrix4()); let k = 0; for (const z of this.vl.values()) for (const d of z.D || []) { if (k >= 160) break; const o = Math.min(1, d.tv * 2.2); Q.makeRotationY(d.s > 0 ? 0 : Math.PI).scale(new THREE.Vector3(Math.max(0.05, o), 1, 1)).setPosition(d.s * SCH, F - 0.06, d.e * DV); this.dv.setMatrixAt(k++, M.multiplyMatrices(d.w.G.matrixWorld, Q)); } this.dv.count = k; this.dv.instanceMatrix.needsUpdate = true;
   }

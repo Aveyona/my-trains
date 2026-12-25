@@ -7,6 +7,7 @@ import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { zasnez } from './rocne.js';
 import { PREDLOHY } from './modely/stanice/index.js';
+import { STAVBY } from './modely/stavby/index.js';
 import { materialy } from './modely/stanice/spolocne.js';
 
 /** je bod v mnohouholníku? */
@@ -122,17 +123,17 @@ export class World {
     return res;
   }
 
-  /** preddefinované stanice (modely/stanice), ktorých koľaje sú už načítané */
+  /** preddefinované stanice (modely/stanice) a stavby (modely/stavby), ktorých koľaje sú už načítané */
   predlohy() {
-    const net = this.net; for (const m of Object.values(PREDLOHY)) {
-      if (this.predl.has(m)) continue; const st = net.stations.findIndex((s) => s.name === m.nazov); if (st < 0 || !net.stations[st].on.length) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = net.yNear(x, z, 40); if (y === null) continue; this.predl.add(m);
+    const net = this.net; for (const m of [...Object.values(PREDLOHY), ...STAVBY]) {
+      if (this.predl.has(m)) continue; const st = m.druh ? -1 : net.stations.findIndex((s) => s.name === m.nazov); if (!m.druh && (st < 0 || !net.stations[st].on.length)) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = net.yNear(x, z, m.dosah || 40); if (y === null) continue; this.predl.add(m);
       const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, W = (u, v) => [x + u * ux - v * uz, z + u * uz + v * ux], pts = m.obrys.map((q) => W(...q)), stred = ([a, b, c, d]) => W((a + b) / 2, (c + d) / 2), ob = (q) => [x, z, ux, uz, ...q];
       for (const q of m.casti) { const [a, b, c, d] = q; this.buildings.push({ st, l: m.podlazia, pts: [[a, c], [b, c], [b, d], [a, d]].map((k) => W(...k)), c: stred(q), r: Math.hypot(b - a, d - c) / 2, y, ob: ob(q) }); }
-      this.plochy.push({ c: stred(m.plocha), r: Math.hypot(m.plocha[1] - m.plocha[0], m.plocha[3] - m.plocha[2]) / 2, y: y + m.zem, ob: ob(m.plocha) }); const c = stred(m.casti[0]); this.put(c[0], c[1], 'blds', { st, l: m.podlazia, pts, c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), y, m, x, z, ux, uz });
+      if (m.plocha) this.plochy.push({ c: stred(m.plocha), r: Math.hypot(m.plocha[1] - m.plocha[0], m.plocha[3] - m.plocha[2]) / 2, y: y + m.zem, ob: ob(m.plocha) }); const c = stred(m.casti[0]); this.put(c[0], c[1], 'blds', { st, l: m.podlazia, pts, c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), y, m, x, z, ux, uz });
     }
   }
   predloha(glowN, G, x, ox, oz) {
-    const M = materialy(), { G: g, b, o, t, svetla } = x.m.postav(this.net.stations[x.st].name, textMat); for (const [q, m] of [[b, this.m.stat], [o, M.omietka], [t, M.tehla]]) { const e = new THREE.Mesh(q.build(), m); e.castShadow = e.receiveShadow = true; g.add(e); }
+    const M = materialy(), { G: g, b, o, t, svetla } = x.m.postav(x.m.nazov, textMat); for (const [q, m] of [[b, this.m.stat], [o, M.omietka], [t, M.tehla]]) { const e = new THREE.Mesh(q.build(), m); e.castShadow = e.receiveShadow = true; g.add(e); }
     g.position.set(x.x - ox, 0, x.z - oz); g.rotation.y = Math.atan2(-x.uz, x.ux); G.add(g); for (const [u, h, v, w, d] of svetla) glowN.box(x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, w, 0.05, d, 0xffedc4, g.rotation.y);
   }
 
@@ -199,7 +200,7 @@ export class World {
     vo('kolaje', (b) => { for (const p of d.decks) this.deck(b, p, ox, oz); for (const p of d.tubes) this.tube(G, p, ox, oz); for (const x of d.cross) this.crossing(b, x, ox, oz); });
     vo('stanice', (b, glow, glowN) => { for (const p of d.plats) this.platform(b, glowN, G, p, ox, oz); });
     const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
-    for (const x of d.blds) if (!this.obj('stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st })) up('stanice', x.y, (b, glow, glowN) => this.building(b, glowN, G, x, ox, oz));
+    for (const x of d.blds) if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) up('stanice', x.y, (b, glow, glowN) => this.building(b, glowN, G, x, ox, oz));
     for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * 2.36, s.z + s.fx * 2.36, s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); }
     for (const s of d.stops) this.obj('zarazadlo', s.x, s.z, s.y - 0.5, 1.6, 2); for (const [l, k] of [[d.decks, 'most'], [d.tubes, 'tunel']]) for (const q of l) { const p = this.net.at(q.e, (q.a + q.b) / 2); this.obj(k, p.x, p.z, this.net.y(q.e, (q.a + q.b) / 2) - 1.8, 2.6, k === 'most' ? 1.6 : 8, { dl: q.L }); }
     for (const s of d.stops) up('kolaje', s.y, (b) => this.buffer(b, s, ox, oz));

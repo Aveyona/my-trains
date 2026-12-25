@@ -90,7 +90,7 @@ function wallMat() {
 }
 
 export class Land {
-  constructor(scene, net, world, det) {
+  constructor(scene, net, world, det) { world.land = this;
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
     this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999;
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;

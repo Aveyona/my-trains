@@ -4,6 +4,7 @@ import { Net } from './net.js';
 import { Sky } from './sky.js';
 import { World, vnutri } from './world.js';
 import { Land } from './land.js';
+import { STAVBY } from './modely/stavby/index.js';
 import { detailTex, Grass, Trees } from './nature.js';
 import { Okolie } from './okolie.js';
 import { Premavka } from './premavka.js';
@@ -23,7 +24,7 @@ async function api(cesta, telo) {
 /** vrstvy: kľúč, názov, čo sa v nej vyberá */
 const VRSTVY = [
   ['osm', 'Mapa OSM', null], ['kolaje', 'Koľaje a priecestia', ['kolaj', 'priecestie', 'most', 'cmost', 'tunel', 'zarazadlo']], ['trakcia', 'Trakčné vedenie', ['stoziar']], ['navestidla', 'Návestidlá a značky', ['navestidlo', 'znacka']],
-  ['stanice', 'Stanice a nástupištia', ['stanica', 'nastupiste', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['premavka', 'Autá a premávka', null], ['ludia', 'Cestujúci na nástupištiach', null], ['upravy', 'Moje úpravy', null],
+  ['stanice', 'Stanice a stavby', ['stanica', 'nastupiste', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto', 'stavba']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['premavka', 'Autá a premávka', null], ['ludia', 'Cestujúci a chodci', null], ['upravy', 'Moje úpravy', null],
 ].filter((v) => ADM || v[0] !== 'upravy');
 const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
 /** druhy stromov v poradí ako trees.types */
@@ -33,7 +34,7 @@ const KATALOG = [
   ['Stanica a nástupištia', ['stanica', 'nastupiste', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto']],
   ['Trať', ['stoziar', 'priecestie', 'most', 'cmost', 'tunel', 'zarazadlo']],
   ['Návestidlá', Object.keys(NAV).map((k) => 'navestidlo:' + k)], ['Značky pri trati', Object.keys(ZNACKY).map((k) => 'znacka:' + k)],
-  ['Obec a krajina', ['dom', 'lampa', 'balik']], ['Stromy a kry', STROMY.map((_, i) => 'strom:' + i)],
+  ['Obec a krajina', ['stavba', 'dom', 'lampa', 'balik']], ['Stromy a kry', STROMY.map((_, i) => 'strom:' + i)],
 ];
 const podtyp = (q) => q.d === 'strom' ? 'strom:' + q.druh : q.d === 'znacka' ? 'znacka:' + q.zt : q.d === 'navestidlo' ? 'navestidlo:' + q.kind : q.d;
 const menoDruhu = (k) => { const [d, p] = k.split(':'); return d === 'strom' && p !== undefined ? STROMY[p] || DRUHY.strom : d === 'znacka' && p !== undefined ? ZNACKY[p] || DRUHY.znacka : d === 'navestidlo' && p !== undefined ? NAV[p] || DRUHY.navestidlo : DRUHY[d]; };
@@ -44,7 +45,7 @@ Promise.all([fetch(CFG.track + 'index.json' + (CFG.trackVer || '')).then((r) => 
 
 function start(data, koncept) {
   app.innerHTML = `<canvas class="e-cv"></canvas>
-  <header class="e-top"><b>${ADM ? 'Map editor' : 'Mapa krajiny'}</b><div class="e-hl"><input type="search" placeholder="Stanica alebo súradnice" aria-label="Hľadať stanicu" autocomplete="off"><div class="e-na" hidden></div></div>
+  <header class="e-top"><b>${ADM ? 'Map editor' : 'Mapa krajiny'}</b><div class="e-hl"><input type="search" placeholder="Stanica, stavba alebo súradnice" aria-label="Hľadať stanicu" autocomplete="off"><div class="e-na" hidden></div></div>
     <span class="e-stav" role="status"></span>${ADM ? '<button data-a="spat" title="Krok späť (Ctrl+Z)">Späť</button><button data-a="znova" title="Znova (Ctrl+Y)">Znova</button><button data-a="historia">História</button>' : ''}<button data-a="pomoc" title="F1">Pomoc</button>${ADM ? '<button class="hl" data-a="zverejni">Zverejniť</button>' : `<a class="e-hra hl" href="${esc(CFG.hraUrl)}">Do hry</a>`}</header>
   <aside class="e-vr"><h2>Vrstvy</h2><ul></ul><label class="e-op">Krytie mapy OSM<input type="range" min="10" max="100" step="5"></label><h2>Pohľad</h2><div class="e-po"><button data-a="zhora" title="T">Zhora</button><button data-a="sever" title="N">Na sever</button></div><label class="e-op">Hodina <output></output><input type="range" min="0" max="23.5" step="0.5" data-h></label></aside>
   <aside class="e-ob" aria-label="Zoznam staníc a objektov"></aside><div class="e-dole"><span data-k="pol"></span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, Mapterhorn</span></div><div class="e-toast" role="status"></div><dialog class="e-dlg"></dialog>`;
@@ -142,10 +143,10 @@ function start(data, koncept) {
 
   // ------------------------------------------------------------ panel objektu
   let vyb = null, tab = store.get('tab', 'stanice'), stan = -1; const kluc = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const nazov = (q) => q.d === 'stanica' ? 'Staničná budova ' + net.stations[q.st].name : q.d === 'strom' ? STROMY[q.druh] || DRUHY.strom : q.d === 'nastupiste' ? 'Nástupište ' + net.stations[q.st].name : q.d === 'znacka' ? ZNACKY[q.zt] || DRUHY.znacka : q.d === 'navestidlo' ? (q.ref && !/^\d+$/.test(q.ref) ? NAV[q.kind] + ' ' + q.ref : NAV[q.kind]) || DRUHY.navestidlo : DRUHY[q.d];
+  const nazov = (q) => q.d === 'stavba' ? q.meno : q.d === 'stanica' ? 'Staničná budova ' + net.stations[q.st].name : q.d === 'strom' ? STROMY[q.druh] || DRUHY.strom : q.d === 'nastupiste' ? 'Nástupište ' + net.stations[q.st].name : q.d === 'znacka' ? ZNACKY[q.zt] || DRUHY.znacka : q.d === 'navestidlo' ? (q.ref && !/^\d+$/.test(q.ref) ? NAV[q.kind] + ' ' + q.ref : NAV[q.kind]) || DRUHY.navestidlo : DRUHY[q.d];
   function udaje(q) {
     const o = []; if (q.d === 'kolaj') { const E = net.edges[q.e]; o.push(['Rýchlosť', net.limit(q.e, q.s) + ' km/h'], ['Trať', E.main ? 'hlavná koľaj' : 'staničná alebo vedľajšia'], ['Elektrifikovaná', E.el ? 'áno' : 'nie']); } if (q.d === 'znacka' && q.v !== undefined && q.v !== null) o.push(['Hodnota', q.zt === 'km' ? cis(q.v / 1000, 1) + ' km' : q.zt === 's' ? q.v + ' ‰' : q.zt === 'v' || q.zt === 'w' ? q.v * (q.v < 20 ? 10 : 1) + ' km/h' : q.v]);
-    if (q.dl) o.push(['Dĺžka', Math.round(q.dl) + ' m']); if (['dom', 'stanica', 'strom'].includes(q.d)) o.push(['Výška', cis(q.h) + ' m']); const g = upr.gps(q.x, q.z); o.push(['Poloha', cis(g[1] / 1e7, 5) + ' ; ' + cis(g[0] / 1e7, 5)], ['Pôvod', 'vytvorila hra podľa mapy']); const s = stOf(q.x, q.z); if (s >= 0) o.push(['Patrí k stanici', net.stations[s].name]); return o;
+    if (q.dl) o.push(['Dĺžka', Math.round(q.dl) + ' m']); if (['dom', 'stanica', 'stavba', 'strom'].includes(q.d)) o.push(['Výška', cis(q.h) + ' m']); const g = upr.gps(q.x, q.z); o.push(['Poloha', cis(g[1] / 1e7, 5) + ' ; ' + cis(g[0] / 1e7, 5)], ['Pôvod', q.d === 'stavba' || (q.d === 'stanica' && q.meno) ? 'presný model podľa predlohy' : 'vytvorila hra podľa mapy']); const s = stOf(q.x, q.z); if (s >= 0) o.push(['Patrí k stanici', net.stations[s].name]); return o;
   }
   function vyber(q) {
     const bolo = vyb; vyb = q; obkresli(obrys, q); if (!q) { if (bolo) panel(true); return; } posl = ''; app.classList.remove('zbal'); const s = ADM && SKRYT.includes(q.d); 
@@ -176,8 +177,13 @@ function start(data, koncept) {
     const P = new Map(); for (const e of L) { const k = podtyp(e.q); if (!P.has(k)) P.set(k, []); P.get(k).push(e); }
     return KATALOG.map(([n, kl]) => { const D = kl.filter((k) => prazdne || P.has(k)); if (!D.length) return ''; return `<h3>${n}</h3><ul class="e-dr">${D.map((k) => { const l = P.get(k) || [], o = otv.has(k) && l.length; return `<li><button data-dr="${k}" aria-expanded="${!!o}" ${l.length ? '' : 'disabled'}><span>${esc(menoDruhu(k))}</span><b>${l.length}</b></button>${o ? `<ul>${l.slice(0, 40).map((e) => { vidno.push(e.q); return `<li><button data-q="${vidno.length - 1}">${esc(nazov(e.q))}<small>${Math.round(e.m)} m</small></button></li>`; }).join('')}${l.length > 40 ? `<li><p>a ďalších ${l.length - 40}, klikni na ne v krajine</p></li>` : ''}</ul>` : ''}</li>`; }).join('')}</ul>`; }).join('');
   }
+  /** preddefinované stavby podľa vzdialenosti */
+  const stavby = () => STAVBY.map((m, i) => { const x = net.X(m.p[0]), z = net.Z(m.p[1]), u = [...upr.U.values()].find((u) => u.d === 'stavba' && Math.hypot(net.X(u.p[0]) - x, net.Z(u.p[1]) - z) < 60); return { m, i, u, d: Math.hypot(x - T.x, z - T.z) }; }).sort((a, b) => a.d - b.d);
+  /** preletí k stavbe a vyberie ju, keď je v krajine */
+  function kuStavbe(i) { const m = STAVBY[i]; prejdi(m.p[0] / 1e7, m.p[1] / 1e7, 130).then(() => { let n = 0; const c = setInterval(() => { if (++n > 40 || vyb) return clearInterval(c); for (const g of world.loaded.values()) for (const q of g.userData.ed || []) if (q.d === 'stavba' && q.meno === m.nazov) { clearInterval(c); vyber(q); return; } }, 250); }); }
   function telo() {
     vidno = []; const Z = zmeny();
+    if (tab === 'stavby') return `<p>Presné modely mimo staníc. Kliknutím k stavbe preletíš a vyberieš ju.</p><ul class="e-st">${stavby().map(({ m, i, u, d }) => `<li><button data-stavba="${i}" ${d < 200 ? 'aria-current="true"' : ''}><span>${esc(m.nazov)}</span><i>${daleko(d)}</i><small${u ? ' class="zm"' : ''}>${esc(m.druh)}${u ? ', skrytá' : ''}</small></button></li>`).join('')}</ul>`;
     if (tab === 'stanice' && stan >= 0) {
       const s = net.stations[stan], z = Z.get(stan), L = okolo(s.x, s.z, tvar(stan).R).filter(({ q }) => q.st === stan || kSt(stan, q.x, q.z) < BLIZKO);
       return `<button class="e-sp" data-st="-1">Späť na stanice</button><h2>${esc(s.name)}</h2><p>${s.halt ? 'Zastávka' : 'Stanica'}, ${sklon(L.length, 'objekt', 'objekty', 'objektov')}. Patrí k nej budova, nástupištia a všetko do ${BLIZKO} m od nich.</p>${zmHtml(z)}${z ? `<h3>Zmenené v editore</h3><ul class="e-uz">${z.U.sort((a, b) => (b.c || 0) - (a.c || 0)).slice(0, 60).map((u) => uHtml(odT(u))).join('')}</ul>${ADM && z.n > 1 ? '<button class="e-siroke" data-b="obnovst">Obnoviť celú stanicu</button>' : ''}` : ''}${skupiny(L, false)}`;
@@ -191,7 +197,7 @@ function start(data, koncept) {
   }
   /** pravý panel; prekreslí sa len pri zmene obsahu, aby neskákal pod rukou */
   function panel(hore) {
-    if (!net.raw || vyb || drzi) return; if (!ADM && tab === 'upravy') tab = 'stanice'; const h = `<div class="e-ta" role="tablist">${[['stanice', 'Stanice'], ['objekty', 'Objekty'], ['upravy', 'Úpravy']].filter(([k]) => ADM || k !== 'upravy').map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}<button data-b="zbal" title="Zbaliť alebo rozbaliť zoznam" aria-label="Zbaliť alebo rozbaliť zoznam">${app.classList.contains('zbal') ? '+' : '−'}</button></div>${telo()}`;
+    if (!net.raw || vyb || drzi) return; if (!ADM && tab === 'upravy') tab = 'stanice'; const h = `<div class="e-ta" role="tablist">${[['stanice', 'Stanice'], ['stavby', 'Stavby'], ['objekty', 'Objekty'], ['upravy', 'Úpravy']].filter(([k]) => ADM || k !== 'upravy').map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}<button data-b="zbal" title="Zbaliť alebo rozbaliť zoznam" aria-label="Zbaliť alebo rozbaliť zoznam">${app.classList.contains('zbal') ? '+' : '−'}</button></div>${telo()}`;
     kruhSt(); if (h === posl) return; const y = box.scrollTop; posl = h; box.innerHTML = h; box.scrollTop = hore === 'hore' ? 0 : y;
   }
   const zoznamUprav = () => { if (!ADM) return; tab = 'upravy'; app.classList.remove('zbal'); if (vyb) vyber(null); panel('hore'); };
@@ -206,6 +212,7 @@ function start(data, koncept) {
     else if (D.b === 'obnovst') { const z = zmeny().get(stan); if (z) { urob([], z.U); toast('Stanica je ako z mapy. Ctrl+Z to vráti.'); } }
     else if (D.tab) { tab = D.tab; stan = -1; kolko = 25; store.set('tab', tab); app.classList.remove('zbal'); panel('hore'); }
     else if (D.st) { stan = +D.st; otv.clear(); const s = net.stations[stan]; if (s) prejdi(s.lon / 1e7, s.lat / 1e7, s.halt ? 200 : 300).then(() => panel('hore')); panel('hore'); }
+    else if (D.stavba) kuStavbe(+D.stavba);
     else if (D.dr) { if (!otv.delete(D.dr)) otv.add(D.dr); panel(); }
     else if (D.q) { const q = vidno[+D.q]; if (q) { vyber(q); zblizka(); } }
     else if (D.obn) { const u = upr.U.get(D.obn); if (u) urob([], [u]); }
@@ -233,9 +240,9 @@ function start(data, koncept) {
   function let_(dt) { const v = P.d * 0.9 * dt * (kl.has('ShiftLeft') || kl.has('ShiftRight') ? 3 : 1), s = Math.sin(P.yaw), c = Math.cos(P.yaw), f = (kl.has('KeyW') || kl.has('ArrowUp') ? 1 : 0) - (kl.has('KeyS') || kl.has('ArrowDown') ? 1 : 0), r = (kl.has('KeyD') || kl.has('ArrowRight') ? 1 : 0) - (kl.has('KeyA') || kl.has('ArrowLeft') ? 1 : 0); T.x += (-s * f + c * r) * v; T.z += (-c * f - s * r) * v; P.yaw += ((kl.has('KeyQ') ? 1 : 0) - (kl.has('KeyE') ? 1 : 0)) * dt * 1.4; }
 
   // ------------------------------------------------------------ hľadanie, tlačidlá, okná
-  const inp = K('.e-hl input'), na = K('.e-na'); const hladaj = () => { const v = inp.value.trim(), g = v.match(/^(-?\d+[.,]\d+)\s*[;, ]\s*(-?\d+[.,]\d+)$/); if (g) { na.innerHTML = `<button data-g="${g[2].replace(',', '.')},${g[1].replace(',', '.')}">Prejsť na ${esc(v)}</button>`; na.hidden = false; return; } const q = bez(v), L = q ? net.stations.map((s, i) => [s, i, bez(s.name).indexOf(q)]).filter((x) => x[2] >= 0).sort((a, b) => a[2] - b[2] || a[0].halt - b[0].halt || a[0].name.localeCompare(b[0].name, 'sk')).slice(0, 9) : []; na.innerHTML = L.map(([s, i]) => `<button data-s="${i}">${esc(s.name)}<small>${s.halt ? 'zastávka' : 'stanica'}</small></button>`).join('') || (q ? '<p>Takú stanicu nepoznám.</p>' : ''); na.hidden = !q; };
+  const inp = K('.e-hl input'), na = K('.e-na'); const hladaj = () => { const v = inp.value.trim(), g = v.match(/^(-?\d+[.,]\d+)\s*[;, ]\s*(-?\d+[.,]\d+)$/); if (g) { na.innerHTML = `<button data-g="${g[2].replace(',', '.')},${g[1].replace(',', '.')}">Prejsť na ${esc(v)}</button>`; na.hidden = false; return; } const q = bez(v), L = q ? net.stations.map((s, i) => [s, i, bez(s.name).indexOf(q)]).filter((x) => x[2] >= 0).sort((a, b) => a[2] - b[2] || a[0].halt - b[0].halt || a[0].name.localeCompare(b[0].name, 'sk')).slice(0, 9) : []; const SV = q ? STAVBY.map((m, i) => [m, i]).filter(([m]) => bez(m.nazov).includes(q)).slice(0, 4) : []; na.innerHTML = SV.map(([m, i]) => `<button data-stavba="${i}">${esc(m.nazov)}<small>${esc(m.druh)}</small></button>`).join('') + L.map(([s, i]) => `<button data-s="${i}">${esc(s.name)}<small>${s.halt ? 'zastávka' : 'stanica'}</small></button>`).join('') || (q && !SV.length ? '<p>Takú stanicu ani stavbu nepoznám.</p>' : ''); na.hidden = !q; };
   inp.addEventListener('input', hladaj); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') na.querySelector('button')?.click(); if (e.key === 'Escape') { na.hidden = true; inp.blur(); } }); addEventListener('pointerdown', (e) => { if (!e.target.closest('.e-hl')) na.hidden = true; });
-  na.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; na.hidden = true; if (b.dataset.g) { const [lo, la] = b.dataset.g.split(',').map(Number); if (lo < 16.5 || lo > 23 || la < 47.5 || la > 49.8) return toast('Tieto súradnice sú mimo Slovenska.', true); prejdi(lo, la, 200); } else { const s = net.stations[+b.dataset.s]; inp.value = s.name; tab = 'stanice'; stan = net.stations.indexOf(s); prejdi(s.lon / 1e7, s.lat / 1e7, 260).then(() => panel('hore')); } inp.blur(); });
+  na.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; na.hidden = true; if (b.dataset.stavba) { tab = 'stavby'; kuStavbe(+b.dataset.stavba); } else if (b.dataset.g) { const [lo, la] = b.dataset.g.split(',').map(Number); if (lo < 16.5 || lo > 23 || la < 47.5 || la > 49.8) return toast('Tieto súradnice sú mimo Slovenska.', true); prejdi(lo, la, 200); } else { const s = net.stations[+b.dataset.s]; inp.value = s.name; tab = 'stanice'; stan = net.stations.indexOf(s); prejdi(s.lon / 1e7, s.lat / 1e7, 260).then(() => panel('hore')); } inp.blur(); });
   const okno = (h) => { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); }; dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-zavri]')) dlg.close(); });
   const akcie = {
     spat, znova, zhora() { P.pitch = P.pitch > 1.4 ? 0.75 : 1.56; }, sever() { P.yaw = 0; },

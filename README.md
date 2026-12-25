@@ -40,6 +40,8 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/modely/` | modely rušňov a vozňov, zoznam pre menu |
 | `src/modely/stanice/` | preddefinované stanice: presné modely budov podľa fotografií |
 | `src/start.js` | spúšťanie rušňa v stanici; kroky určuje pole `start` v súbore rušňa |
+| `src/modely/stavby/` | preddefinované stavby mimo staníc (elektrárne, priehrady…), karta Stavby v editore |
+| `src/cestujuci.js`, `src/chodci.js` | ľudia na nástupištiach a chodci na cestách pre peších |
 | `src/depo.js`, `src/hala.js`, `src/farby.js` | depo a farby rušňa |
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
 | `src/mapa.js`, `src/online.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |

@@ -4,6 +4,7 @@ import { Builder } from './build.js';
 import { Flota, FARBY } from './auta.js';
 import { textMat } from './world.js';
 import { rng, hash2 } from './nature.js';
+import { STAVBY } from './modely/stavby/index.js';
 
 const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72, 0.71, 0.67], red: [0.5, 0.2, 0.15], blue: [0.3, 0.4, 0.55], brown: [0.4, 0.3, 0.2], grey: [0.5, 0.5, 0.49], gray: [0.5, 0.5, 0.49], orange: [0.68, 0.42, 0.22], pink: [0.68, 0.5, 0.47], beige: [0.66, 0.6, 0.48] };
 
@@ -14,6 +15,7 @@ export class Okolie {
   near(zoz, x, z, r) {
     const jobs = []; for (const nm in zoz) { if (this.d.has(nm)) continue; const st = this.net.stations.find((s) => s.name === nm); if (!st || Math.hypot(st.x - x, st.z - z) > r) continue; const o = {}, gen = this.net.gen; this.d.set(nm, o);
       jobs.push(fetch(zoz[nm]).then((q) => { if (!q.ok) throw new Error(q.status); return q.json(); }).then((d) => { if (gen === this.net.gen && this.d.get(nm) === o) { o.d = d; this.prep(o, d); } }).catch(() => { o.bad = true; })); }
+    for (const m of STAVBY) if (m.okolie && !this.d.has(m.nazov) && Math.hypot(this.net.X(m.p[0]) - x, this.net.Z(m.p[1]) - z) < r) { this.d.set(m.nazov, {}); this.prep({}, m.okolie()); } // plochy okolo stavieb
     return Promise.all(jobs);
   }
   /** okolie sa postaví znova, napríklad po úprave v editore */
