@@ -9,7 +9,8 @@ export class KolajiskoHry {
   jazdim() { const { S, net } = this.h, V = this.h.vlak; return S.run && !S.sleduj && !S.havaria && (S.online || S.plne) && this.o.rezim === 'online' && !(this.o.cp && this.o.cp.zav) && !!V.H && V.P.every((p) => net.edges[p.e]); }
   vypadok() { this.ine.clear(); this.vsetky.clear(); this.blok = null; this.ide = 1; this.posl = ''; this.kreslenie(); }
   sprava(d) {
-    if (d.k === 'vyh') { if (d.cele) this.vyh.clear(); for (const [k, c] of d.V) { this.vyh.set(k, c); this.cakaju.set(k, c); } return; }
+    if (d.k === 'vyhnie') return this.h.toast('Výhybka je v postavenej ceste, má ju <b>' + this.h.esc(this.kto(d.id)) + '</b>. Prestavíš ju, až keď prejde.', 'bad');
+    if (d.k === 'vyh') { if (d.r) for (const [k, c] of d.V) this.odVypravcu(k, c); if (d.cele) this.vyh.clear(); for (const [k, c] of d.V) { this.vyh.set(k, c); this.cakaju.set(k, c); } if (this.o.plan) this.o.plan.kresli(); return; }
     if (d.k === 'drzi') { if (d.cele) { this.ine.clear(); this.vsetky.clear(); this.posl = ''; } for (const [id, q] of Object.entries(d.H)) if (q) this.vsetky.set(+id, q); else this.vsetky.delete(+id); for (const [id, q] of Object.entries(d.H)) if (+id !== this.o.cfg.id) { if (q) this.ine.set(+id, q); else this.ine.delete(+id); } this.kreslenie(); return; }
     const mal = this.blok; this.ide = d.ide; this.blok = d.kto !== null ? { kto: d.kto, vlak: d.vlak, e: d.e, id: mal && mal.kto === d.kto && mal.vlak === d.vlak ? mal.id : 0 } : null; const { toast, snd, esc } = this.h; if (!this.jazdim()) return;
     if (this.blok && !this.blok.id) { this.blok.id = 1; if (d.kto < 0) toast('<b>Výpravca ťa drží.</b> Ďalšiu cestu dostaneš, až keď ťa pustí. Zastav pred návestidlom Stoj.', 'bad'); else toast('Cestu pred tebou má postavenú <b>' + esc(d.vlak || this.kto(d.kto)) + '</b>. Návestidlo bude ukazovať Stoj, kým ju neuvoľní.'); snd.beep(620, 0.2); } else if (mal && !this.blok) { toast('Cesta pred tebou je voľná.', 'ok'); snd.beep(990, 0.15); }
@@ -17,6 +18,11 @@ export class KolajiskoHry {
   kto(id) { const q = this.o.hraci.find((x) => x.id === id); return q ? (q.d.vlak ? q.d.vlak + ' (' + q.meno + ')' : q.meno) : 'iný vlak'; }
   /** koľaje obsadené inými hráčmi alebo postavené pre opačný smer; trasa sa im podľa možnosti vyhne */
   kreslenie() { const M = new Map(); for (const q of this.ine.values()) q.z.forEach(([e, s], i) => M.set(e, i < q.n ? 0 : s)); this.h.net.drzane = M; }
+  /** výpravca prestavil výhybku: na ceste, ktorú vlak ešte nemá pridelenú, platí jeho voľba a automatika ju nemení */
+  odVypravcu(k, c) { if (!this.jazdim()) return; const { net, I, rucne, toast, dist } = this.h, p = (I.path || []).find((q) => q.key === k), l = net.links.get(k); if (!p || !l) return; const j = l.findIndex((q) => q >> 1 === c), v = this.vsetky.get(this.o.cfg.id); if (j < 0 || (v && v.z.slice(0, v.n + 1).some(([e]) => e === p.e))) return; if ((net.state.get(k) || 0) !== j) toast('Výpravca prestavil výhybku pred tebou o <b>' + dist(p.d0 + p.len) + '</b>.'); net.state.set(k, j); rucne.add(k); }
+  prestavVyh(key, ciel) { const s = this.spoj(); if (!s) return this.h.toast('Server premávky teraz neodpovedá, výhybka sa nedá prestaviť.', 'bad'); s.posli({ k: 'vyp', kom: 'vyh', key, ciel }); }
+  /** je výhybka v postavenej ceste niektorého vlaku */
+  drziCokolvek(key) { for (const q of this.vsetky.values()) for (let i = 1; i < q.z.length; i++) if (von(q.z[i - 1]) === key || dnu(q.z[i]) === key) return true; return false; }
   /** stav jazdnej cesty hráča slovom, do zoznamu na mape */
   popis(id, esc) { const q = this.vsetky.get(id); return !q ? '' : q.s ? '<br><span class="zle">drží ho výpravca</span>' : q.b !== null && q.b !== undefined ? '<br><span class="zle">čaká na cestu, má ju ' + esc(q.v || this.kto(q.b)) + '</span>' : q.z.length > q.n ? '<br>cesta je postavená' : ''; }
   /** tlačidlo výpravcu */

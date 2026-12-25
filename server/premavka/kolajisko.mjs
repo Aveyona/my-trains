@@ -9,7 +9,11 @@ export class Kolajisko {
   /** kto je výpravca, hlási web; keď skončí, jeho príkazy zanikajú a riadi automatika */
   vypravca(id) { id = +id || 0; if (id === this.dis) return; this.dis = id; const S = [...this.stop]; this.stop.clear(); for (const i of S) this.pocitaj(i); }
   /** príkaz výpravcu: ďalšiu cestu hráčovi nedávať (stojacemu ju hneď vziať) alebo ho pustiť */
-  prikaz(kto, d) { if (!this.dis || kto !== this.dis || !this.H.has(d.id)) return; const q = this.H.get(d.id); if (d.kom === 'drz') { this.stop.add(d.id); if (this.h.stoji(d.id) > 0) { q.n = q.zn; q.mal = new Set(q.z.slice(0, q.zn).map(von)); } } else if (d.kom === 'pust') this.stop.delete(d.id); else return; this.pocitaj(d.id); }
+  prikaz(kto, d) {
+    if (!this.dis || kto !== this.dis) return; if (d.kom === 'vyh') { // výhybka v stanici; na postavenej ceste sa neprestaví
+      const { key: K, ciel: c } = d; if (!Number.isInteger(K) || !Number.isInteger(c) || K < 0 || K > 2e7 || c < 0 || c > 1e7) return; for (const [id, q] of this.H) for (let i = 1; i < q.n; i++) { const a = q.z[i - 1], b = q.z[i]; if (von(a) === K || dnu(b) === K) return this.h.posliDis({ k: 'vyhnie', id }); } this.V.set(K, [c, Date.now()]); return this.h.vsetkym({ k: 'vyh', r: 1, V: [[K, c]] });
+    }
+    if (!this.H.has(d.id)) return; const q = this.H.get(d.id); if (d.kom === 'drz') { this.stop.add(d.id); if (this.h.stoji(d.id) > 0) { q.n = q.zn; q.mal = new Set(q.z.slice(0, q.zn).map(von)); } } else if (d.kom === 'pust') this.stop.delete(d.id); else return; this.pocitaj(d.id); }
   ziadost(id, d) {
     const z = sled(d.z, 90); if (!z.length) return this.zrus(id); const s = this.H.get(id), zn = Math.max(1, Math.min(z.length, Math.floor(+d.zn) || 1)), q = { z, zn, g: Number.isInteger(d.g) && d.g > 0 ? d.g : 0, zs: (Array.isArray(d.zs) ? d.zs.slice(0, 40) : []).filter((i) => Number.isInteger(i) && i >= 0 && i < z.length), vy: (Array.isArray(d.vy) ? d.vy.slice(0, 90) : []).filter((v) => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[0] >= 0 && v[0] < 2e7 && v[1] >= 0 && v[1] < 1e7), n: 0, blok: null, poslane: s && s.poslane, cesta: s && s.cesta, mal: new Set(s ? s.z.slice(0, s.n).map(von) : []) };
     this.H.set(id, q); this.pocitaj(id);
