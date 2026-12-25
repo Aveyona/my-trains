@@ -35,6 +35,7 @@ import { Online, prestav, retaz } from './online.js';
 import { SUPRAVY as ZAKLAD, SUPRAVY_SERVIS, VAGONY } from './modely/vagony/index.js';
 import { Sound, ZVUKY } from './sound.js';
 import { Depo } from './depo.js';
+import { Hlasenie } from './hlasenie.js';
 import { Cesta } from './cesta.js';
 import { Start } from './start.js';
 import { nafarbi } from './farby.js';
@@ -216,6 +217,9 @@ function start(data) {
     if (t) { const T = online && online.trasaDo(t.i); if (!(T && T.length) && !postavCestu(net, celo(1).l, [t.i])) return toast('Do stanice <b>' + esc(net.stations[t.i].name) + '</b> sa týmto smerom nedostaneš.', 'bad'); nastavTrasu(T && T.length ? T : [t.i]); vyhybky(); info(); hud(); drawMap(); }
   }
 
+  /** chat vo vlaku: miestnosti Nahlásenie poruchy a Vlaky */
+  const chat = CFG.chat ? new Hlasenie(app, CFG.chat, { hrac: CFG.hrac, login: CFG.loginUrl || '/', esc, snd, toast: (t, c) => toast(t, c), zavrete: () => mysou(), udaje: () => [(S.online && online && online.cp && online.cp.cislo) || (S.plne ? 'vlastný vlak' : 'voľná jazda'), model.nazov, (I.st ? 'pri stanici ' + net.stations[I.st.i].name : net.stations[sel.st].name), Math.round(Math.abs(S.v) * 3.6) + ' km/h', net.raw ? (net.raw.lat - center.z / net.raw.ky).toFixed(4) + ', ' + (net.raw.lon + center.x / net.raw.kx).toFixed(4) : '', 'verzia ' + (CFG.version || '')].filter(Boolean).join(' · ') }) : null;
+
   // ------------------------------------------------------------ ovládanie
   const act = {
     up() { S.emerg = false; if (S.brake > 0) { S.brake--; snd.puff(0.10, 0.5); } else if (S.power < 10) { S.power++; snd.click(); } },
@@ -249,10 +253,11 @@ function start(data) {
     /** rušeň nemá prechod do vozňov, hra ťa presunie */
     vlak() { if (S.view !== 0) act.view.call(null, 0); if (!vlak.osob) return toast(vlak.voz.length ? 'Nákladným vlakom sa prejsť nedá. Osobný vlak vyberieš v menu.' : 'Rušeň ide bez vozňov. Súpravu vyberieš v menu.'); S.ws = null; if (vlak.car) { vlak.vstup(0); S.sit = S.flip > 0 ? 0 : 1; look.yaw = look.pitch = 0; app.classList.remove('mt-walk'); toast('Si späť na stanovišti rušňovodiča.'); return; }
       vlak.vstup(1); S.sit = -1; S.wx = 0; S.wz = -11.1; look.yaw = Math.PI; look.pitch = 0; app.classList.add('mt-walk'); toast(touch ? 'Si vo vlaku. Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš.' : 'Si vo vlaku: W A S D, L pri voľnom sedadle = sadnúť si, K = späť do rušňa.'); },
+    chat() { if (!chat) return toast('Chat teraz nie je dostupný.'); odomkni(); chat.prepni(); },
     radio() { if (start.klaves('radio')) return; radio.toggle(); }, krok() { start.urob(); },
     help() { help.hidden = !help.hidden; mysou(); }, menu() { menu.hidden ? openMenu() : closeMenu(); }, horn(on) { snd.horn(on !== false); }, hud() { app.classList.toggle('mt-nohud'); },
   };
-  const KEYS = { KeyW: 'up', KeyS: 'down', KeyQ: 'vyhL', KeyE: 'vyhP', KeyA: 'light', KeyD: 'wiper', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: '', ArrowRight: '', Space: 'emerg', KeyX: 'emerg', KeyT: 'radio', KeyK: 'vlak', KeyR: 'rev', KeyV: 'cabin', KeyL: 'walk', KeyP: 'light', KeyJ: 'wiper', KeyC: 'view', KeyF: 'okno', KeyM: 'map', KeyU: 'hud', KeyN: 'krok', KeyH: 'horn' };
+  const KEYS = { KeyW: 'up', KeyS: 'down', KeyQ: 'vyhL', KeyE: 'vyhP', KeyA: 'light', KeyD: 'wiper', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: '', ArrowRight: '', Space: 'emerg', KeyX: 'emerg', KeyT: 'radio', KeyB: 'chat', KeyK: 'vlak', KeyR: 'rev', KeyV: 'cabin', KeyL: 'walk', KeyP: 'light', KeyJ: 'wiper', KeyC: 'view', KeyF: 'okno', KeyM: 'map', KeyU: 'hud', KeyN: 'krok', KeyH: 'horn' };
   const ONCE = { up: 0, down: 0 }, CHODZA = /^(Key[WASDEQ]|Arrow)/;
   addEventListener('keydown', (e) => {
     if (depo && depo.otv) return; // v depe má klávesy depo
@@ -345,7 +350,7 @@ function start(data) {
   const dist = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
 
   // ------------------------------------------------------------ HUD
-  let dot = null; app.innerHTML = ''; app.append(cv, radio.el);
+  let dot = null; app.innerHTML = ''; app.append(cv, radio.el); if (chat) app.append(chat.el);
   const ui = el('div', 'mt-ui'), fps = el('div', 'mt-fps'); app.append(ui, fps); let fN = 0, fT = 0;
   ui.innerHTML = `<div class="mt-next"><p class="ry"><b data-k="v">0</b> km/h<i data-k="lim"></i></p><p><b data-k="st"></b> <span data-k="sd"></span></p><p data-k="zk" class="vp bad"></p><p data-k="kn"></p><p data-k="nl2"></p><p data-k="nav" class="nv"></p><p data-k="vpred" class="vp"></p><p data-k="tr"></p><p data-k="cas" class="cs"></p></div>
     <div class="mt-map"></div>
@@ -397,7 +402,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     <div class="snd"><button data-m="snd">Vyskúšať zvuk</button><i><u></u></i><span></span></div>
     <div class="go"><button class="main" data-m="go">Jazdiť</button><button data-m="back" hidden>Pokračovať</button><button data-m="depo">Depo</button><button data-m="help">Ovládanie (F1)</button></div>${CFG.hrac ? '<div class="go on2"><button data-m="mapa">Mapa hráčov</button></div>' : ''}${CFG.adminUrl ? `<p class="foot"><a href="${esc(CFG.adminUrl)}">Administrácia: modely a súpravy</a></p>` : ''}
     <p class="foot"><a href="${esc(CFG.homeUrl || '/')}">Hedlajner.sk</a> · verzia ${esc(CFG.version || '')} · koľaje a stanice © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, počasie <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, krajina <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (© OpenMapTiles), výšky <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>, polia <a href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover 2021</a> (© ESA WorldCover, upravené údaje Copernicus Sentinel)</p></div>`;
-  help.innerHTML = `<div class="mt-card"><h2>Ovládanie</h2><dl><dt>W / S, koliesko</dt><dd>W a koliesko hore odbrzdí a pridá ťah, S a koliesko dole ťah uberie a od nuly brzdí</dd><dt>Q / E</dt><dd>najbližšia výhybka vľavo / vpravo</dd><dt>▲ / ▼</dt><dd>to isté ako W a S</dd><dt>A / D</dt><dd>svetlá / stierače</dd><dt>Myš v kabíne</dt><dd>ukáž na prvok a uvidíš jeho názov a hodnotu, klikom ho ovládaš, páky aj ťaháš</dd><dt>Medzerník</dt><dd>rýchlobrzda (znova = povoliť)</dd><dt>L</dt><dd>vstať a chodiť W A S D, pri sedadle si sadnúť, pri sprievodcovi sa porozprávať</dd><dt>R</dt><dd>smer vpred / vzad (keď stojíš)</dd><dt>K</dt><dd>do vlaku medzi cestujúcich a späť do rušňa</dd><dt>V</dt><dd>rušeň obehne vlak na druhý koniec (bez vozňov: druhé stanovište)</dd><dt>C</dt><dd>pohľad: kabína, zvonku, pri trati</dd><dt>F</dt><dd>výhľad z okienka na nástupište a výpravcu, len keď stojíš v stanici</dd><dt>Myš</dt><dd>ťahaním sa rozhliadaš, po vstaní stačí myšou hýbať, + / − alebo Ctrl a koliesko približuje a odďaľuje</dd><dt>M</dt><dd>mapa: malá, veľká, schovaná. Kolieskom ju priblížiš, veľkú posúvaš ťahaním, klikom na stanicu nastavíš trasu</dd><dt>T</dt><dd>vysielačka</dd><dt>N</dt><dd>pri spúšťaní rušňa urobí ďalší krok za teba</dd><dt>H / U</dt><dd>húkačka / skryť údaje</dd><dt>Esc</dt><dd>menu</dd></dl><div class="go"><button class="main">Rozumiem</button></div></div>`;
+  help.innerHTML = `<div class="mt-card"><h2>Ovládanie</h2><dl><dt>W / S, koliesko</dt><dd>W a koliesko hore odbrzdí a pridá ťah, S a koliesko dole ťah uberie a od nuly brzdí</dd><dt>Q / E</dt><dd>najbližšia výhybka vľavo / vpravo</dd><dt>▲ / ▼</dt><dd>to isté ako W a S</dd><dt>A / D</dt><dd>svetlá / stierače</dd><dt>Myš v kabíne</dt><dd>ukáž na prvok a uvidíš jeho názov a hodnotu, klikom ho ovládaš, páky aj ťaháš</dd><dt>Medzerník</dt><dd>rýchlobrzda (znova = povoliť)</dd><dt>L</dt><dd>vstať a chodiť W A S D, pri sedadle si sadnúť, pri sprievodcovi sa porozprávať</dd><dt>R</dt><dd>smer vpred / vzad (keď stojíš)</dd><dt>K</dt><dd>do vlaku medzi cestujúcich a späť do rušňa</dd><dt>V</dt><dd>rušeň obehne vlak na druhý koniec (bez vozňov: druhé stanovište)</dd><dt>C</dt><dd>pohľad: kabína, zvonku, pri trati</dd><dt>F</dt><dd>výhľad z okienka na nástupište a výpravcu, len keď stojíš v stanici</dd><dt>Myš</dt><dd>ťahaním sa rozhliadaš, po vstaní stačí myšou hýbať, + / − alebo Ctrl a koliesko približuje a odďaľuje</dd><dt>M</dt><dd>mapa: malá, veľká, schovaná. Kolieskom ju priblížiš, veľkú posúvaš ťahaním, klikom na stanicu nastavíš trasu</dd><dt>T</dt><dd>vysielačka</dd><dt>B</dt><dd>nahlásiť poruchu alebo písať do chatu Vlaky</dd><dt>N</dt><dd>pri spúšťaní rušňa urobí ďalší krok za teba</dd><dt>H / U</dt><dd>húkačka / skryť údaje</dd><dt>Esc</dt><dd>menu</dd></dl><div class="go"><button class="main">Rozumiem</button></div></div>`;
   help.querySelector('button').onclick = () => { help.hidden = true; mysou(); };
   const M = (k) => menu.querySelector(`[data-m="${k}"]`), mark = () => { for (const [k, v] of [['east', sel.east ? '1' : '0'], ['hour', String(sel.hour)], ['q', qn]]) M(k).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); };
   const again = () => { if (!S.run && S.ready) place(sel.st, sel.east); };

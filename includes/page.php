@@ -91,6 +91,21 @@ add_filter( 'my_users_tools', function ( $tools ) {
 	return $tools;
 } );
 
+/** Miestnosti My Chatu dostupné z vlaku (Nahlásenie poruchy a Vlaky), null bez doplnku My Chat. */
+function mytn_chat_cfg() {
+	if ( ! function_exists( 'myc_api_room' ) ) {
+		return null;
+	}
+	$out = array();
+	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky' ) as $slug => $k ) {
+		$r = myc_api_room( $slug );
+		if ( $r && (int) $r['active'] ) {
+			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
+		}
+	}
+	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out ) : null;
+}
+
 function mytn_render() {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true );
@@ -114,6 +129,7 @@ function mytn_render() {
 		'trate'   => mytn_data( 'trate.json' ),
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
 		'hrac'    => mytn_hrac_cfg(),
+		'chat'    => mytn_chat_cfg(),
 		'loginUrl' => wp_login_url( mytn_url() ),
 		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-trains-modely' ) : '',
 		'verziaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/verzia' ) ),
