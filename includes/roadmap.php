@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.114.1', '25. 12. 2026', 'Z 204 m komína Mondi SCP v Ružomberku stúpa biely dym, ktorý odnáša vietor.' ),
 		array( '0.114.0', '25. 12. 2026', 'Kláves Esc a menu nezastavia vlak ani vo voľnej jazde, kým ťa na trati vidia ostatní hráči. V nastaveniach zvuku má pípanie pri prekročení rýchlosti vlastnú hlasitosť' ),
 		array( '0.113.1', '25. 12. 2026', 'Mondi SCP v Ružomberku: dve haldy drevných pilín s dopravníkom, v zime so snehom na vrchole. Komín bývalých bavlnárskych závodov Texicom v Rybárpoli, 117 m, s anténami.' ),
 		array( '0.113.0', '25. 12. 2026', 'Papierne Mondi SCP v Ružomberku: komín 204 m a 120 m, kotolne a zásobníky podľa fotografií, v map editore sú na karte Stavby. Vysoké okrúhle stavby na mape sú komíny namiesto vysielačov, okrúhle nádrže v priemyselných areáloch sú bez okien.' ),

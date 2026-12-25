@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
+import { dymKomina } from '../../dym.js';
 
 const CE = 0xb3262b, BI = 0xe9e8e2, BET = 0xb4b3ac, SI = 0x9ba1a4, SI2 = 0x868d91, TM = 0x4d5356, ORA = 0xe07a26, KX = 73000, KY = 111200, P0 = [193326168, 490792557];
 
@@ -21,7 +22,7 @@ const novy = () => ({ G: new THREE.Group(), b: new Builder(), o: new Mur(1.1), t
 export const komin204 = {
   nazov: 'Komín Mondi SCP 204 m', druh: 'továrenský komín', p: P0, os: [1, 0], podlazia: 1, nm: 484, dominanta: 14000, zem: 0,
   casti: [[-5.4, 5.4, -5.4, 5.4]], obrys: stvorec(5.6),
-  postav() { const q = novy(); return { ...q, svetla: komin(q.b, 0, 0, 204, 5.3, 3.2, [[195, 204, CE], [190, 195, BI], [185.5, 190, CE], [181, 185.5, BI], [176.5, 181, CE], [161, 176.5, BI], [156.5, 161, CE], [152, 156.5, BI], [147.5, 152, CE], [117, 147.5, BI], [112.5, 117, CE], [108, 112.5, BI], [103.5, 108, CE], [99, 103.5, BI], [94.5, 99, CE]], [60, 106, 150, 198]) }; },
+  postav() { const q = novy(); q.G.add(dymKomina(0, 204, 0, 2.9)); return { ...q, svetla: komin(q.b, 0, 0, 204, 5.3, 3.2, [[195, 204, CE], [190, 195, BI], [185.5, 190, CE], [181, 185.5, BI], [176.5, 181, CE], [161, 176.5, BI], [156.5, 161, CE], [152, 156.5, BI], [147.5, 152, CE], [117, 147.5, BI], [112.5, 117, CE], [108, 112.5, BI], [103.5, 108, CE], [99, 103.5, BI], [94.5, 99, CE]], [60, 106, 150, 198]) }; },
 };
 
 export const komin120 = {

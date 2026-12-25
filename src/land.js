@@ -5,6 +5,7 @@ import { Tiles, pathOf } from './tiles.js';
 import { paint, fields, setMiesto, uholPola, pasy, CROPS, ROADS, sirka } from './paint.js';
 import { lampy, lampyNoc, svieti } from './svetla.js';
 import { POC, SNEH } from './rocne.js';
+import { SVET } from './dym.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
 import { Mosty } from './mosty.js';
@@ -15,6 +16,7 @@ import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
 const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
+Object.assign(SVET, SHARE); // dym z komínov má rovnaký čas a svetlo
 // tiene oblakov, idú s vetrom
 const CLOUD = 'float cshade(vec2 p){ vec2 q=p*0.00085+vec2(uT*0.006,uT*0.0025); return mix(1.0,0.70,smoothstep(0.50,0.68,mtN(q)*0.65+mtN(q*2.7+7.0)*0.35)*(1.0-uNight)); }';
 
