@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.98.0', '25. 12. 2026', 'Trolej a napätie podľa skutočnej siete: 3 kV na východe a severe, 25 kV na západe a juhu, vedľajšie trate bez troleja. Elektrický rušeň potrebuje správny trolej, na koniec troleja a zmenu napätia ťa hra vopred upozorní, viacsystémové rušne sa prepnú samy. Diesle a motorové vozne jazdia všade. Aj vlaky z poriadku majú vozidlo podľa svojej trate. Kontrola sa dá v nastaveniach vypnúť' ),
 		array( '0.97.0', '25. 12. 2026', 'Keď ideš po nesprávnej koľaji a vlak z poriadku ťa obchádza po druhej, vidia to všetci hráči rovnako. Na dvojkoľajnej trati vlaky v stanici na takého hráča zbytočne nečakajú' ),
 		array( '0.96.0', '25. 12. 2026', 'Koľajový plán stanice: na mape vyber stanicu a otvor plán. Uvidíš všetky koľaje, vlaky, postavené cesty a kam vedú výhybky. Výpravca výhybku prestaví ťuknutím a hráč, ktorý k nej ide, dostane správu. Výhybka v ceste, ktorú už má niektorý hráč pridelenú, sa prestaviť nedá' ),
 		array( '0.95.0', '25. 12. 2026', 'Výpravca vidí na mape postavené jazdné cesty: zelená je pridelená, červená prerušovaná znamená, že vlak čaká, a v zozname je napísané na koho. Hráča vie zastaviť pred ďalšou cestou a znova pustiť. Administrácia má novú stránku História trate. Opravený text pri vlaku, ktorý čaká na hráča' ),
