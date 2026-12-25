@@ -124,14 +124,16 @@ function start(data) {
   }
 
   // ------------------------------------------------------------ jazda
+  /** cheat 666 z chatu: rýchlosť, ťah a brzdy ako najrýchlejší vlak, v každom rušni; v pretekoch neplatí */
+  const turbo = () => !!(S.turbo && !(S.online && online && online.cp && online.cp.zav));
   function physics(dt) {
     if (S.havaria) { S.v = 0; S.tract = S.power = 0; return; }
     const kmh = Math.abs(S.v) * 3.6;
     const want = S.hv === false || S.zbv < 0.98 || S.emerg || S.brake > 0.5 || !S.rev || S.ended ? 0 : S.power / 10;
     S.tract += Math.max(-1.6 * dt, Math.min(0.45 * dt, want - S.tract));
-    const cut = Math.max(0, Math.min(1, (SPEC.vmax + 1 - kmh) / 3)), F = S.F = S.tract * cut * Math.min(SPEC.force, SPEC.power / Math.max(2, Math.abs(S.v)));
+    const tb = turbo(), cut = Math.max(0, Math.min(1, ((tb ? 666 : SPEC.vmax) + 1 - kmh) / 3)), odpor = vlak.mass * 9.81 * (0.0022 + 0.00000032 * kmh * kmh), F = S.F = S.tract * cut * (tb ? vlak.mass * 2.2 + odpor : Math.min(SPEC.force, SPEC.power / Math.max(2, Math.abs(S.v))));
     const target = S.emerg ? 5 : S.brake * 0.4; S.cyl += Math.max(-1.5 * dt, Math.min((S.emerg ? 6 : 2) * dt, target - S.cyl));
-    const res = vlak.mass * 9.81 * (0.0022 + 0.00000032 * kmh * kmh) + S.cyl / 4 * vlak.brake, m = vlak.mass * 1.08;
+    const res = odpor + S.cyl / 4 * vlak.brake * (tb ? 3 : 1), m = vlak.mass * 1.08;
     const nv0 = vlak.voz.length, grade = Math.sin(((S.pitch || 0) * 2 + (vlak.sklon || 0) * S.flip) / (nv0 + 2)), drive = F * S.rev - vlak.mass * 9.81 * grade; let a; S.grade = grade;
     if (Math.abs(S.v) < 0.02 && Math.abs(drive) <= res) { S.v = 0; a = 0; } else {
       const dir = Math.abs(S.v) < 0.02 ? Math.sign(drive) : Math.sign(S.v); a = (drive - dir * res) / m; const nv = S.v + a * dt; S.v = Math.abs(S.v) >= 0.02 && Math.sign(nv) !== Math.sign(S.v) && Math.abs(drive) <= res ? 0 : nv;
@@ -218,7 +220,8 @@ function start(data) {
   }
 
   /** chat vo vlaku: miestnosti Nahlásenie poruchy a Vlaky */
-  const chat = CFG.chat ? new Hlasenie(app, CFG.chat, { hrac: CFG.hrac, login: CFG.loginUrl || '/', esc, snd, toast: (t, c) => toast(t, c), zavrete: () => mysou(), udaje: () => [(S.online && online && online.cp && online.cp.cislo) || (S.plne ? 'vlastný vlak' : 'voľná jazda'), model.nazov, (I.st ? 'pri stanici ' + net.stations[I.st.i].name : net.stations[sel.st].name), Math.round(Math.abs(S.v) * 3.6) + ' km/h', net.raw ? (net.raw.lat - center.z / net.raw.ky).toFixed(4) + ', ' + (net.raw.lon + center.x / net.raw.kx).toFixed(4) : '', 'verzia ' + (CFG.version || '')].filter(Boolean).join(' · ') }) : null;
+  const chat = CFG.chat ? new Hlasenie(app, CFG.chat, { hrac: CFG.hrac, login: CFG.loginUrl || '/', esc, snd, toast: (t, c) => toast(t, c), cheat: () => { S.turbo = S.turbo ? 0 : 1; snd.beep(S.turbo ? 1320 : 520, 0.3); toast(S.turbo ? '<b>Šinkanzen zapnutý.</b> Najvyššia rýchlosť je 666 km/h' + (turbo() ? '.' : ', v pretekoch však neplatí.') : 'Šinkanzen vypnutý, rušeň má svoje pôvodné hodnoty.', 'ok'); },
+    zavrete: () => mysou(), udaje: () => [(S.online && online && online.cp && online.cp.cislo) || (S.plne ? 'vlastný vlak' : 'voľná jazda'), model.nazov, (I.st ? 'pri stanici ' + net.stations[I.st.i].name : net.stations[sel.st].name), Math.round(Math.abs(S.v) * 3.6) + ' km/h', net.raw ? (net.raw.lat - center.z / net.raw.ky).toFixed(4) + ', ' + (net.raw.lon + center.x / net.raw.kx).toFixed(4) : '', 'verzia ' + (CFG.version || '')].filter(Boolean).join(' · ') }) : null;
 
   // ------------------------------------------------------------ ovládanie
   const act = {
@@ -535,7 +538,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   let nova = false; const verzia = () => { if (nova || !CFG.verziaUrl) return; fetch(CFG.verziaUrl, { cache: 'no-store' }).then((q) => q.json()).then((q) => { if (!q.v || q.v === CFG.version || nova) return; nova = true; const b = el('button', 'mt-nova', 'Je nová verzia ' + esc(q.v) + ' – načítať'); b.onclick = () => { uloz(); location.reload(); }; app.append(b); }).catch(() => {}); };
   setInterval(verzia, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verzia(); });
   const uloz = () => { if (S.havaria || !S.run || !S.ready || !S.front || S.sleduj || !vlak.H) return; const os = I.sg * S.flip, z = (o, k) => Object.fromEntries(k.map((q) => [q, o[q]]));
-    store.set('jazda', { t: Date.now(), ver: CFG.trackVer, x: +(net.raw.lon + center.x / net.raw.kx).toFixed(5), y: +(net.raw.lat - center.z / net.raw.ky).toFixed(5), e: vlak.H.e, s: +vlak.H.s.toFixed(2), d: vlak.H.d, cs: os < 0 ? -1 : 1, P: vlak.P.map((p) => [p.e, p.d]), c: (I.path || []).slice(1, 36).map((p) => [p.e, p.sign * os]), supr: sup.id, rus: model.id, voz: vlak.voz.map((v) => v.t.m.id), car: vlak.car, S: z(S, ['v', 'power', 'tract', 'brake', 'cyl', 'emerg', 'rev', 'flip', 'light', 'view', 'dist', 'hour', 't', 'stopped', 'sit', 'wx', 'wz', 'ws', 'wheel']), look: z(look, ['yaw', 'pitch', 'dist', 'oy', 'op']), h: sel.hour, st: sel.st, east: sel.east, cp: S.online && online ? online.cp : null, plne: S.plne, zs: S.start ? 1 : 0, tr: S.online ? null : trasa }); };
+    store.set('jazda', { t: Date.now(), ver: CFG.trackVer, x: +(net.raw.lon + center.x / net.raw.kx).toFixed(5), y: +(net.raw.lat - center.z / net.raw.ky).toFixed(5), e: vlak.H.e, s: +vlak.H.s.toFixed(2), d: vlak.H.d, cs: os < 0 ? -1 : 1, P: vlak.P.map((p) => [p.e, p.d]), c: (I.path || []).slice(1, 36).map((p) => [p.e, p.sign * os]), supr: sup.id, rus: model.id, voz: vlak.voz.map((v) => v.t.m.id), car: vlak.car, S: z(S, ['turbo', 'v', 'power', 'tract', 'brake', 'cyl', 'emerg', 'rev', 'flip', 'light', 'view', 'dist', 'hour', 't', 'stopped', 'sit', 'wx', 'wz', 'ws', 'wheel']), look: z(look, ['yaw', 'pitch', 'dist', 'oy', 'op']), h: sel.hour, st: sel.st, east: sel.east, cp: S.online && online ? online.cp : null, plne: S.plne, zs: S.start ? 1 : 0, tr: S.online ? null : trasa }); };
   setInterval(uloz, 5000); addEventListener('pagehide', uloz); document.addEventListener('visibilitychange', uloz);
   // ---- online: rozhranie pre src/online.js
   /** rušeň cudzieho vlaku bez reflektorov (počet svetiel v scéne sa nesmie meniť) */

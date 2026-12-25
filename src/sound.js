@@ -37,7 +37,7 @@ export class Sound {
     if (this.c.state !== 'running' && !this.mute) this.c.resume();
     if (++this.n % 30 === 0) { this.an.getFloatTimeDomainData(this.ab); if (!Number.isFinite(this.ab[0])) { this.start(); return; } }
     if (this.n % 3) return; // parametre stačí meniť 20-krát za sekundu
-    const t = this.c.currentTime, v = Math.abs(kmh), S = (p, x, k = 0.12) => p.setTargetAtTime(x, t, k), q = inside ? 0.8 : 1, near = inside || !o.far ? 1 : o.far, r = Math.min(1, v / 100);
+    const t = this.c.currentTime, v = Math.min(260, Math.abs(kmh)), S = (p, x, k = 0.12) => p.setTargetAtTime(x, t, k), q = inside ? 0.8 : 1, near = inside || !o.far ? 1 : o.far, r = Math.min(1, v / 100);
     S(this.roll.g.gain, r * 0.55 * q * near); S(this.roll.fl.frequency, 220 + v * (inside ? 6 : 12)); S(this.rum.g.gain, r * 0.42 * q * near); S(this.rum.fl.frequency, 380 + v * 4);
     { const a = o.ai, k = a ? Math.min(1, a.v / 33) * Math.min(1, 14 / Math.max(6, a.d)) ** 1.3 * (inside ? 0.7 : 1) : 0; S(this.mimo.g.gain, k * 1.1, 0.1); S(this.mimo2.g.gain, k * 0.45, 0.1); if (a) S(this.mimo.fl.frequency, 300 + a.v * 9); }
     S(this.dazd.g.gain, (o.dazd || 0) * 0.3 * (1 + r * 0.6), 0.8); S(this.hiss.g.gain, Math.min(1, v / 150) ** 2 * (inside ? 0.22 : 0.35) * near);
