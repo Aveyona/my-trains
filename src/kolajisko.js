@@ -4,11 +4,13 @@ const von = (q) => q[0] * 2 + (q[1] > 0 ? 1 : 0), dnu = (q) => q[0] * 2 + (q[1] 
 
 export class KolajiskoHry {
   /** o = Online */
-  constructor(o) { Object.assign(this, { o, h: o.h, ine: new Map(), vsetky: new Map(), vyh: new Map(), cakaju: new Map(), blok: null, ide: 1, posl: '', t: 0 }); }
+  constructor(o) { Object.assign(this, { o, h: o.h, ine: new Map(), vsetky: new Map(), vyh: new Map(), obch: { mam: new Map(), presli: new Set(), ok: () => !!this.spoj() && this.jazdimAleboVidim(), posli: (id, r) => { const s = this.spoj(); if (s) s.posli({ k: 'obch', id, r }); } }, cakaju: new Map(), blok: null, ide: 1, posl: '', t: 0 }); }
   spoj() { const s = this.h.spojenie && this.h.spojenie(); return s && s.prihl ? s : null; }
   jazdim() { const { S, net } = this.h, V = this.h.vlak; return S.run && !S.sleduj && !S.havaria && (S.online || S.plne) && this.o.rezim === 'online' && !(this.o.cp && this.o.cp.zav) && !!V.H && V.P.every((p) => net.edges[p.e]); }
+  jazdimAleboVidim() { return this.o.rezim === 'online' || !!this.h.S.sleduj; }
   vypadok() { this.ine.clear(); this.vsetky.clear(); this.blok = null; this.ide = 1; this.posl = ''; this.kreslenie(); }
   sprava(d) {
+    if (d.k === 'obch') { if (d.cele) this.obch.mam.clear(); for (const [id, r] of Object.entries(d.V)) { if (r) this.obch.mam.set(+id, r); else { this.obch.mam.delete(+id); this.obch.presli.delete(+id); } } return; }
     if (d.k === 'vyhnie') return this.h.toast('Výhybka je v postavenej ceste, má ju <b>' + this.h.esc(this.kto(d.id)) + '</b>. Prestavíš ju, až keď prejde.', 'bad');
     if (d.k === 'vyh') { if (d.r) for (const [k, c] of d.V) this.odVypravcu(k, c); if (d.cele) this.vyh.clear(); for (const [k, c] of d.V) { this.vyh.set(k, c); this.cakaju.set(k, c); } if (this.o.plan) this.o.plan.kresli(); return; }
     if (d.k === 'drzi') { if (d.cele) { this.ine.clear(); this.vsetky.clear(); this.posl = ''; } for (const [id, q] of Object.entries(d.H)) if (q) this.vsetky.set(+id, q); else this.vsetky.delete(+id); for (const [id, q] of Object.entries(d.H)) if (+id !== this.o.cfg.id) { if (q) this.ine.set(+id, q); else this.ine.delete(+id); } this.kreslenie(); return; }

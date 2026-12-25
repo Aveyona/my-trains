@@ -41,7 +41,7 @@ export class AiVlaky {
   }
   /** hlásenie polohy v tvare, akému rozumie sleduj() */
   hlas(T, p, V) {
-    const o = this.sled(T, p); if (!o) return null; const L = V.len / 2, r = this.ob.get(T.id); if (r && (r.gen !== this.h.net.gen && r.nove.some((q) => !this.h.net.edges[q[0]]) || !pouzi(o, r, V.L + 60))) this.ob.delete(T.id); this.predlz(o, L + 30); const S = o.K.reduce((t, q) => t + q[2], 0); let c = Math.min(S - 0.5, o.x + L) - (V.loko.len / 2 - V.loko.bogie); if (c - V.L < 0) c = Math.min(S - 0.5, V.L + 0.5); if (c - V.L < 0) return null; let i = 0, s = 0; while (i < o.K.length - 1 && s + o.K[i][2] < c) s += o.K[i++][2]; const [e, d, len] = o.K[i], m = c - s;
+    const o = this.sled(T, p); if (!o) return null; const L = V.len / 2, r = this.ob.get(T.id); if (r && (r.gen !== this.h.net.gen && r.nove.some((q) => !this.h.net.edges[q[0]]) || !pouzi(o, r, V.L + 60))) { this.ob.delete(T.id); if (this.server) this.server.presli.add(T.id); } this.predlz(o, L + 30); const S = o.K.reduce((t, q) => t + q[2], 0); let c = Math.min(S - 0.5, o.x + L) - (V.loko.len / 2 - V.loko.bogie); if (c - V.L < 0) c = Math.min(S - 0.5, V.L + 0.5); if (c - V.L < 0) return null; let i = 0, s = 0; while (i < o.K.length - 1 && s + o.K[i][2] < c) s += o.K[i++][2]; const [e, d, len] = o.K[i], m = c - s;
     let ch = i, cs = c - V.L; while (ch > 0 && s - o.K.slice(ch, i).reduce((t, q) => t + q[2], 0) > cs) ch--; return { K: o.K, i, ch, zv: len - m, e, s: d > 0 ? m : len - m, d, v: p.v, f: 1, cs: 1, P: o.K.slice(Math.max(0, ch - 3), i + 1).map((q) => [q[0], q[1]]), c: o.K.slice(i + 1, i + 14).map((q) => [q[0], q[1]]) };
   }
   /** kl = vozne, rus = typ rušňa, fa = farby hráča; ten istý vlak dostane vždy ten istý rušeň, aj po havárii */
@@ -57,9 +57,10 @@ export class AiVlaky {
   zla(e, d) { return !!(this.h.net.smer && this.h.net.smer.get(e) === -d); }
   /** hráč ide po nesprávnej koľaji oproti: vlak ho obíde po druhej koľaji, keď je pred ním výhybka alebo ešte len prichádza */
   vyhniSa(T, g, d, O, t) {
-    if (g.tO > t || this.ob.has(T.id)) return false; g.tO = t + 1500; const H = O.filter((o) => (o.id === 'ja' || o.hrac) && !o.vrak && o.cesta); if (!H.length) return false; let zla = 0;
-    const zle = (e, q) => { for (const o of H) { const r = o.M.get(e), s = o.cesta.get(e); if ((r && r[2] * (o.sm || 1) === -q) || s === -q) { if (this.zla(e, -q)) zla++; return true; } } return false; };
-    const r = navrhni(this.h.net, d.K, d.i, d.zv, d.ch, zle, (e, q) => zle(e, q) || O.some((o) => o.id !== T.id && o.M.has(e)), g.ok && !g.novy, (e) => H.some((o) => o.M.has(e))); if (!r || !zla) return false; r.gen = this.h.net.gen; this.ob.set(T.id, r); this.obisiel = { id: T.id, cislo: T.cislo, t }; return true;
+    const Q = this.server && this.server.ok() ? this.server : null, hot = Q && !this.ob.has(T.id) && !Q.presli.has(T.id) && Q.mam.get(T.id); if (hot) { this.ob.set(T.id, { ...hot, gen: this.h.net.gen }); return true; }
+    if (g.tO > t || this.ob.has(T.id)) return false; g.tO = t + 1500; const H = O.filter((o) => (o.id === 'ja' || o.hrac) && !o.vrak && o.cesta); if (!H.length) return false; let zla = 0, moja = 0;
+    const zle = (e, q) => { for (const o of H) { const r = o.M.get(e), s = o.cesta.get(e); if ((r && r[2] * (o.sm || 1) === -q) || s === -q) { if (this.zla(e, -q)) { zla++; if (o.id === 'ja') moja++; } return true; } } return false; };
+    const r = navrhni(this.h.net, d.K, d.i, d.zv, d.ch, zle, (e, q) => zle(e, q) || O.some((o) => o.id !== T.id && o.M.has(e)), g.ok && !g.novy, (e) => H.some((o) => o.M.has(e))); if (!r || !zla || (Q && !moja)) return false; /* so serverom obchádzku navrhne hra toho, kto ide po nesprávnej koľaji */ if (Q) Q.posli(T.id, r); r.gen = this.h.net.gen; this.ob.set(T.id, r); this.obisiel = { id: T.id, cislo: T.cislo, t }; return true;
   }
 
   // ---------------------------------------------------------------- obsadené koľaje

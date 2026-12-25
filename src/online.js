@@ -33,7 +33,7 @@ export class Online {
   /** h = rozhranie hry z main.js, cfg = prihlásený hráč */
   constructor(h, cfg) {
     Object.assign(this, { h, cfg, rezim: 'volne', od: -1, hraci: [], dispecer: null, von: [], duchovia: new Map(), zivo: new Map(), cp: null, sled: null, tS: 0, vyb: 0, zoom: 1, px: 0, py: 0, log: [], ukaz: h.store.get('ukaz', 1) });
-    this.mapaP = fetch(cfg.mapa).then((r) => r.json()).then((m) => { this.m = m; this.rozbal(m); return m; }).catch(() => null); this.grafP = h.grafP.then((g) => (this.graf = g)); this.vybV = 0; this.hlad = ''; this.praca = new Praca(this); this.kol = new KolajiskoHry(this); this.plan = new PlanStanice(this); this.html();
+    this.mapaP = fetch(cfg.mapa).then((r) => r.json()).then((m) => { this.m = m; this.rozbal(m); return m; }).catch(() => null); this.grafP = h.grafP.then((g) => (this.graf = g)); this.vybV = 0; this.hlad = ''; this.praca = new Praca(this); this.kol = new KolajiskoHry(this); this.plan = new PlanStanice(this); h.ai.server = this.kol.obch; this.html();
   }
   get st() { return this.h.net.stations; }
   meno(i) { return this.st[i] ? this.st[i].name : ''; }
