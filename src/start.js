@@ -34,7 +34,7 @@ export class Start {
       case 'skuska': snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
       case 'motor': S.hv = true; snd.beep(620, 0.1, 0.07); snd.hit(0.5, 60); on(); break;
       case 'hv': S.hv = true; snd.hit(0.55, 80); on(); break;
-      case 'kompresor': snd.click(0.4); snd.tank = 0.45; snd.cr = 1; on(); break;
+      case 'kompresor': snd.click(0.4); on(); break;
       case 'ventil': S.vent = 1; snd.click(0.5); on(); break;
       case 'svetla': S.light = 1; snd.click(0.3); on(); break;
       case 'smer': S.rev = 1; snd.click(0.5); on(); break;
@@ -55,6 +55,7 @@ export class Start {
   najprv() { const t = performance.now(); if (t - (this.tN || 0) < 1500) return; this.tN = t; this.h.snd.click(0.2); this.h.toast('Najprv: <b>' + this.h.esc(this.k.nazov) + '</b>.'); }
   /** klávesy, ktoré majú pri spúšťaní iný význam */
   klaves(a) { const k = this.k; if (!k) return false; if (a === 'radio' && k.druh === 'vysielacka') { this.spusti(); return true; } if (a === 'rev') { if (k.druh === 'smer') this.spusti(); else this.najprv(); return true; } if (a === 'light' && !this.h.S.riad) { this.najprv(); return true; } return false; }
+  get kompresor() { const k = this.k; return !!k && k.druh === 'kompresor' && this.bezi; }
   /** hlasitosť strojov: vypnutý rušeň je tichý */
   get hluk() { const { S } = this.h; return S.start ? (S.vent || (S.hv && this.K && this.K.some((q) => q.druh === 'motor')) ? 1 : S.hv ? 0.4 : 0.03) : 1; }
   krok(dt) {

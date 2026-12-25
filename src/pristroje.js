@@ -1,0 +1,70 @@
+// Účinok prepínačov v kabíne: vzduch a kompresor, prekĺzavanie a pieskovanie, chladenie motorov, voľba motorov, kúrenie, rosenie skla,
+// kúrenie a osvetlenie vlaku, palivové čerpadlo, ručná a priamočinná brzda. Polohy prepínačov drží Prvky (P), stav jazdy S.
+import { silaBrzdy } from './brzda.js';
+
+const n1 = (v) => v.toFixed(1).replace('.', ','), st = (v) => Math.round(v) + ' °C', ku = (x, c, dt, T) => x + (c - x) * (1 - Math.exp(-dt / T)), min = Math.min, max = Math.max;
+const ROK = { jar: 9, leto: 25, jesen: 8, zima: -4 };
+
+export class Pristroje {
+  /** h = { S, snd, toast, start, P(), VYCH, cab(), spec(), vlak(), tlak(), pocasie, tunel(), noc(), turbo(), ot(), voda() } */
+  constructor(h) { this.h = h; this.nova(); }
+  /** nová jazda: plný vzduchojem a piesok, studené motory */
+  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, tm: 40, tk: 18, tv: 20, rosa: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; }
+  /** poloha prepínača; čo rušeň v kabíne nemá, beží samo */
+  p(id) { const c = this.h.cab(); if (this.kab !== c) { this.kab = c; this.ma = new Set((c.prvky || []).map((q) => q.id)); } return this.ma.has(id) ? this.h.P()[id] : this.h.VYCH(id); }
+  povedz(k, t, c = 'bad', po = 45) { const n = performance.now(); if (n - (this.T[k] || -1e9) < po * 1000) return; this.T[k] = n; this.h.toast(t, c); }
+  get prud() { const { S } = this.h; return S.hv !== false && (this.h.spec().electric ? !S.bezN && !(S.zbv < 0.98) : this.h.ot() > 200); }
+  get vonku() { const p = this.h.pocasie, d = p.data; if (p.skut() && d) return d.t; const a = p.a || {}, t = (ROK[p.rok()] ?? 10) - this.h.noc() * 5 - (a.sivo || 0) * 2; return a.sneh > 0.1 ? min(-1, t) : t; }
+  /** podiel ťahu podľa zvolených motorov */
+  get podiel() { return this.p('radenie') ? 0.5 : 1; }
+  /** výkon, ktorý motorovému rušňu berie kúrenie osobných vozňov */
+  get odber() { return this.h.spec().electric || !this.p('vlakkur') || this.vonku > 14 ? 0 : min(0.3, 28000 * this.h.vlak().osob / this.h.spec().power); }
+  /** 1 = suchá koľaj; v tuneli neprší */
+  get kolaj() { const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, (a.dazd || 0) * 4), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return this.sype > 0 ? 1 - (1 - f) * 0.08 : f; }
+  bezVzduchu() { return this.h.S.vzd < 4.8; }
+  /** ťažná sila po zmenšení teplom, voľbou motorov a priľnavosťou kolies */
+  tah(F, dt) {
+    const { S } = this.h, sp = this.h.spec(), pd = this.podiel, teplo = max(0.25, min(1, 1 - (this.tm - 145) / 30)), v = Math.abs(S.v) * 3.6; F *= pd * teplo;
+    const lim = sp.force * pd * 1.3 * this.kolaj * (0.75 + 11 / (v + 44)); this.smyk = max(0, min(1, this.smyk + (F > lim * (1 - this.smyk * 0.12) ? 0.8 : -1.3) * dt)); return this.smyk > 0 ? min(F, lim) * (1 - 0.5 * this.smyk) : F;
+  }
+  /** tlak v brzdovom valci, ktorý sa nedá povoliť, keď chýba vzduch */
+  get samobrzda() { return max(0, min(4, (4.8 - this.h.S.vzd) * 5)); }
+  /** účinok brzdy na mokrej koľaji bez piesku */
+  get brzdaK() { return 1 - (1 - this.kolaj) * 0.38 * max(0, min(1, this.h.S.cyl - 3)); }
+  /** brzdná sila samotného rušňa v N: priamočinná a ručná brzda; ť. sila sa k nej nepočíta */
+  brzdaR() { const { S } = this.h, sp = this.h.spec(); return max(0, (S.pb || 0) * 0.4 - S.cyl) / 4 * silaBrzdy(sp) + (S.rucka ? sp.mass * 9.81 * 0.1 : 0); }
+  krok(dt) {
+    const { S, snd } = this.h, el = this.h.spec().electric, V = this.h.vlak(), tl = this.h.tlak(), prud = this.prud, vo = this.vonku, noc = this.h.noc();
+    // vzduch: odbrzdenie plní potrubie celého vlaku, brzdenie valce
+    if (S.start) this.komp = this.h.start.kompresor ? 1 : 0; else {
+      const dc = S.cyl - this.kc, db = this.br - S.brake, n = 1 + V.voz.length * 0.05; let u = 0.0035; S.vzd ??= tl;
+      if (dc > 0) S.vzd -= dc * 0.06 * n; if (db > 0) S.vzd -= db * 0.03 * n; if (this.sype > 0) u += 0.012; if (snd.h) u += 0.04; S.vzd = max(3.6, S.vzd - u * dt);
+      const k = this.p('kompresor'), bol = this.komp; if (!k || !prud) this.komp = 0; else if (k === 2) this.komp = 1; else if (S.vzd < tl - 1.5) this.komp = 1; else if (S.vzd >= tl) this.komp = 0;
+      if (this.komp) S.vzd += 0.05 * dt; if (k === 2 && S.vzd > tl + 0.5) { S.vzd = tl + 0.35; snd.puff(0.25, 1.1); } if (bol && !this.komp && k) snd.puff(0.2, 0.9);
+      if (S.vzd < 6 && !this.komp) this.povedz('vzduch', 'Vo vzduchojeme je len ' + n1(S.vzd) + ' bar. ' + (k ? 'Kompresor nemá prúd.' : 'Zapni <b>kompresor</b>.')); if (S.vzd < 4.8) this.povedz('brzdi', 'Málo vzduchu: brzdy sa zaťahujú samy a motory nemajú ťah.');
+    } this.kc = S.cyl; this.br = S.brake;
+    // piesok
+    const pi = this.p('piesok'), da = this.piesok > 0 && S.vzd > 5; if (this.sype > 0) { this.sype -= dt; this.piesok = max(0, this.piesok - dt / 420); if ((this.sT = (this.sT || 0) - dt) < 0) { this.sT = 0.5; snd.puff(0.035, 0.55); } }
+    if (da && !S.start && (pi === 2 ? Math.abs(S.v) > 0.05 || S.tract > 0.05 : pi === 1 && (this.smyk > 0.25 || (S.cyl > 3.4 && Math.abs(S.v) > 1 && this.sucha < 0.9)))) this.sype = max(this.sype, pi === 2 ? 0.3 : 3); this.sucha = this.sype > 0 ? this.sucha ?? 1 : this.kolaj; if (pi === 2 && !(S.tract > 0.05) && Math.abs(S.v) < 0.05) this.sype = 0;
+    if (this.smyk > 0.6) this.povedz('smyk', 'Kolesá prekĺzavajú. Uber ťah' + (pi || !this.piesok ? '.' : ' alebo zapni <b>pieskovanie</b>.'), 'bad', 25); if (!this.piesok) this.povedz('piesok', 'Piesok sa minul.', 'bad', 600);
+    // teplota trakčných motorov
+    const ve = this.p('ventil'), fu = ve && prud; this.tm += (S.tract * S.tract * (S.run ? 0.42 : 0) - (this.tm - vo) * (fu ? (ve === 2 ? 0.0055 : 0.0045) : 0.0011)) * dt; if (this.tm > 130) this.povedz('teplo', 'Trakčné motory majú ' + st(this.tm) + (ve ? '. Uber ťah.' : '. Zapni <b>ventilátory motorov</b>.')); if (this.tm > 146) this.povedz('teplo2', 'Motory sú prehriate, ochrana znižuje ťah.');
+    // stanovište: slabé kúrenie drží 20 °C, naplno hreje stále
+    const ku1 = this.p('kurenie'), te = el ? prud : this.h.voda() > 35, vt = this.p('vetranie'), hr = te ? (ku1 === 2 ? 34 : ku1 === 1 && this.tk < 20 ? 30 : 0) + (this.p('nohy') && this.tk < 20 ? 6 : 0) : 0; if (!S.start) this.tk = ku(this.tk, vo + 3 + (1 - noc) * 2 + hr * (1 - vt * 0.09), dt, 260 - vt * 50); else this.tk = max(this.tk, 14);
+    if (this.tk < 7) this.povedz('zima', 'Na stanovišti je ' + st(this.tk) + '. Zapni <b>kúrenie</b>.', '', 300); if (this.tk > 33) this.povedz('horuco', 'Na stanovišti je ' + st(this.tk) + '. Uber kúrenie alebo pridaj <b>vetranie</b>.', '', 300);
+    // rosa na čelnom skle
+    const a = this.h.pocasie.a || {}, vlh = 0.22 + 0.5 * min(1, (a.dazd || 0) * 2) + 0.5 * min(1, (a.sneh || 0) * 2) + max(0, min(0.7, (12 - vo) / 20)) - vt * 0.2 - (this.p('nohy') ? 0.05 : 0) - (this.p('sklo') ? 1.6 : 0), rc = max(0, min(1, vlh)); this.rosa = ku(this.rosa, rc, dt, rc > this.rosa ? 45 : 14); if (this.rosa > 0.45) this.povedz('rosa', 'Čelné sklo sa rosí. Zapni jeho <b>vyhrievanie</b> alebo pridaj vetranie.', '', 120);
+    // vlak: teplo a svetlo pre cestujúcich
+    const vk = this.p('vlakkur') && prud; this.tv = ku(this.tv, vk ? max(20, vo) : max(vo, vo + 3), dt, 420); V.svetlo = this.p('vlaksv') ? 1 : 0.1; if (V.vezie && !S.start) { if (this.tv < 13) this.povedz('vozne', 'Cestujúci sa sťažujú na zimu, vo vozňoch je ' + st(this.tv) + '. Zapni <b>vykurovanie vlaku</b>.', 'bad', 240); if (V.svetlo < 1 && (noc > 0.45 || this.h.tunel())) this.povedz('tma', 'Cestujúci sedia potme. Zapni <b>osvetlenie vlaku</b>.', 'bad', 240); }
+    // bez paliva motor o chvíľu zhasne
+    if (!el && !S.start && S.hv !== false && !this.p('cerpadlo')) { this.suche += dt; if (this.suche > 7) { S.hv = false; S.power = 0; this.suche = 0; snd.hit(0.4, 55); this.povedz('palivo', 'Motor zhasol, nemá palivo. Zapni <b>palivové čerpadlo</b> a naštartuj.', 'bad', 1); } } else this.suche = 0;
+    if (S.rucka && S.tract > 0.05) this.povedz('rucka', 'Ručná brzda je zatiahnutá.', 'bad', 15); if (S.pb > 0 && S.tract > 0.05) this.povedz('pb', 'Priamočinná brzda rušňa je zabrzdená.', 'bad', 15);
+  }
+  /** čo prístroj práve robí, do bubliny pri prvku */
+  hodnota(id) {
+    const { S } = this.h, sm = this.p(id); switch (id) {
+      case 'kompresor': return (this.komp ? 'beží' : 'stojí') + ', ' + n1(S.vzd ?? this.h.tlak()) + ' bar'; case 'piesok': return (this.sype > 0 ? 'sype, ' : '') + 'zásoba ' + Math.round(this.piesok * 100) + ' %'; case 'ventil': return 'motory ' + st(this.tm); case 'kurenie': case 'vetranie': case 'nohy': return 'na stanovišti ' + st(this.tk);
+      case 'sklo': return this.rosa > 0.12 ? 'sklo je zarosené' : 'sklo je čisté'; case 'vlakkur': return this.h.vlak().vezie ? 'vo vozňoch ' + st(this.tv) : 'bez cestujúcich'; case 'radenie': return sm ? 'polovičný ťah' : ''; case 'cerpadlo': return sm ? '' : 'motor zhasne'; default: return '';
+    }
+  }
+}
