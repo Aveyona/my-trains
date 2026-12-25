@@ -19,13 +19,16 @@ export const PORUCHY = {
     kroky: [['tah', 'Uber ťah najviac na 3 a nechaj motory vychladnúť', (h) => h.S.power <= 3 && h.prist.tm < 118]] },
 };
 
+/** poruchy sú vzácne: prvá možnosť až po PRVA km jednej jazdy, potom vždy po DALSIA km, a aj vtedy len so šancou SANCA; po poruche je dlho pokoj */
+const PRVA = 40, DALSIA = 30, SANCA = 0.12, POKOJ = 100;
+
 export class Poruchy {
   /** h = { app, S, snd, toast, esc, start, prist, prv, cab(), spec(), noc(), zap() } */
   constructor(h) {
     this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-por'; E.hidden = true; E.dataset.s = 'zle'; E.setAttribute('role', 'status'); E.innerHTML = '<div class="hl"><b></b><span></span></div><p></p><ol></ol>'; this.reset();
     this.c = { S: h.S, snd: h.snd, prist: h.prist, por: this, P: null, noc: h.noc, el: true, ma: (id) => h.prist.ma && h.prist.ma.has(id) };
   }
-  reset() { this.d = null; this.i = 0; this.t = 0; this.cas = 0; this.dal = 420 + Math.random() * 420; this.vyr = new Set(); this.zhas = 0; this.posl = ''; if (this.el) this.el.hidden = true; }
+  reset() { this.d = null; this.i = 0; this.t = 0; this.cas = 0; this.dal = PRVA + Math.random() * 20; this.ma = 0; this.vyr = new Set(); this.zhas = 0; this.posl = ''; if (this.el) this.el.hidden = true; }
   /** má rušeň práve túto nevyriešenú poruchu? */
   je(d) { return this.d === d; }
   ctx() { const c = this.c; c.P = this.h.prv.P; c.el = this.h.spec().electric; return c; }
@@ -36,7 +39,7 @@ export class Poruchy {
   }
   kresli() { const p = PORUCHY[this.d]; this.el.querySelector('ol').innerHTML = p.kroky.map((k, i) => `<li class="${i < this.i ? 'ok' : i === this.i ? 'teraz' : ''}">${this.h.esc(k[1])}</li>`).join(''); }
   krok(dt) {
-    const { S, snd, start } = this.h; if (!this.d) { if (!this.h.zap() || Math.abs(S.v) < 6) return; this.dal -= dt; if (this.dal <= 0) { this.dal = this.zacni() ? 700 + Math.random() * 900 : 40; } return; }
+    const { S, snd, start } = this.h; if (!this.d) { this.dal -= Math.abs(S.v) * dt / 1000; if (this.dal > 0 || !this.h.zap() || Math.abs(S.v) < 6) return; if (!this.ma && Math.random() > SANCA) { this.dal = DALSIA; return; } this.ma = 1; /* porucha príde, len čo je na ňu vhodná chvíľa */ if (this.zacni()) { this.ma = 0; this.dal = POKOJ; } else this.dal = 1; return; }
     const c = this.ctx(), p = PORUCHY[this.d]; this.cas += dt; this.t += dt; if (S.havaria || S.start) return this.reset();
     if (this.d === 'hv' && !this.i && S.hv !== false) { S.hv = false; snd.hit(0.5, 90); this.h.toast('Vypínač znova vypadol. Najprv stiahni ťah na nulu.', 'bad'); }
     if (this.zhas > 0 && (this.zhas -= dt) <= 0 && this.i < 2) { S.hv = false; S.power = 0; snd.hit(0.4, 55); }
