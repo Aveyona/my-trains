@@ -31,7 +31,7 @@ export class Okolie {
     for (const p of d.travniky || []) E.landcover.push(feat(p.map((q) => this.xy(q)), 3, 'grass'));
     for (const p of d.parkoviska || []) E.landuse.push(feat(p.p.map((q) => this.xy(q)), 3, p.povrch === 'strk' ? 'parking_strk' : p.povrch === 'svetly' ? 'parking_svetly' : 'parking')); for (const p of d.chodniky || []) E.transportation.push(feat(p.p.map((q) => this.xy(q)), 2, 'chodnik'));
     for (const s of d.vysadba || []) { const [x, z] = this.xy(s.p); this.land.vysadba.push([x, z, s.t, s.s]); } // stromy a kríky na presnom mieste
-    for (const b of d.budovy || []) { const [x, z] = this.xy(b.p); this.land.over.push({ x, z, farba: FA[b.farba], h: b.poschodia ? b.poschodia * 3 : 0 }); }
+    for (const b of d.budovy || []) { const [x, z] = this.xy(b.p); this.land.over.push({ x, z, farba: FA[b.farba], h: b.poschodia ? b.poschodia * 3 : 0, valec: b.valec }); }
   }
   build(o) {
     const d = o.d, st = o.s || this.net.stations.find((s) => s.name === d.nazov), G = o.G = new THREE.Group(), b = new Builder(), ox = st.x, oz = st.z, Y = (x, z) => this.land.y(x, z, 0), w = [], P = (p) => { const [x, z] = this.xy(p); return [x, Y(x, z), z]; }; G.position.set(ox, 0, oz); o.cars = []; o.ed = []; const je = (k, x, y, z, r, h) => { const u = this.land.up && this.land.up.skr(k, x, z); if (!u) o.ed.push({ d: k, x, y: y - 0.2, z, r, h }); return !u; };
