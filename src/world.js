@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VR } from './upravy.js';
 import { Builder } from './build.js';
 import { lampy } from './svetla.js';
+import { vozovka } from './priecestie.js';
 import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { zasnez } from './rocne.js';
@@ -201,7 +202,7 @@ export class World {
       sl.receiveShadow = true; sl.computeBoundingSphere(); G.add(sl); G.userData.sleepers = sl;
     }); if (d.runs.length) vo('trakcia', () => this.catenary(d.runs, G, ox, oz));
     const SL = this.SL || []; this.SL = null;
-    vo('kolaje', (b) => { for (const p of d.decks) this.deck(b, p, ox, oz); for (const p of d.tubes) this.tube(G, p, ox, oz); for (const x of d.cross) this.crossing(b, x, ox, oz); });
+    vo('kolaje', (b) => { for (const p of d.decks) this.deck(b, p, ox, oz); for (const p of d.tubes) this.tube(G, p, ox, oz); if (d.cross.length) { const c = new Builder(); for (const x of d.cross) this.crossing(c, x, ox, oz); if (!c.empty) add(c.build(), this.m.cesta || (this.m.cesta = zasnez(new THREE.MeshLambertMaterial({ vertexColors: true }), 'cesta', 0.4, MEADOW)), false); } });
     vo('stanice', (b, glow, glowN) => { for (const p of d.plats) this.platform(b, glowN, G, p, ox, oz); });
     const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
     for (const x of d.blds) if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) up('stanice', x.y, (b, glow, glowN) => this.building(b, glowN, G, x, ox, oz));
@@ -276,14 +277,8 @@ export class World {
     if (L > 34) { const m = Math.round(L / 24); for (let i = 1; i < m; i++) { const q = Q[Math.round(n * i / m)]; b.box(q.x, q.y - 11, q.z, 3.6, 19, 1.5, 0x9a958a, Math.atan2(-q.rz, q.rx)); } }
   }
 
-  crossing(b, x, ox, oz) { // priecestie: prejazdové panely a kríž; závory a autá robí premávka
-    const p = this.net.at(x.e, x.s), Y = x.y, X = p.x - ox, Z = p.z - oz, u = x.u, v = [-u[1], u[0]], w = x.w / 2 + 0.4, col = x.track ? 0x7a6d56 : 0x5a5a5b;
-    const at = (s, l, y) => [X + u[0] * s + v[0] * l, Y + y, Z + u[1] * s + v[1] * l], sk = Math.max(0.45, Math.abs(p.tx * v[0] + p.tz * v[1])), a = 1.9 / sk, e = 7.5 / sk, pr = [[-e, -0.62], [-a, -0.012], [a, -0.012], [e, -0.62]];
-    for (let i = 1; i < 4; i++) { const [s0, y0] = pr[i - 1], [s1, y1] = pr[i]; b.quad(at(s0, w, y0), at(s1, w, y1), at(s1, -w, y1), at(s0, -w, y0), col); for (const s of [-1, 1]) { const q = [at(s0, w * s, y0), at(s1, w * s, y1), at(s1, w * s, y1 - 0.6), at(s0, w * s, y0 - 0.6)]; if (s > 0) q.reverse(); b.quad(...q, 0x6e695e); } }
-    if (x.track) return; for (const s of [-1, 1]) { const [px, , pz] = at(-s * (5.2 / sk), (w + 0.9) * s, 0), ry = Math.atan2(u[0] * s, u[1] * s); if (this.net.near(px + ox, pz + oz, 4) < 2.6) continue; b.rod([px, Y - 0.7, pz], [px, Y + 2.4, pz], 0.05, 0xd8d8d2);
-      for (const r of [0.6, -0.6]) b.geo(new THREE.BoxGeometry(1.15, 0.14, 0.03), 0xf2f0ea, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, ry, r, 'YXZ')).setPosition(px, Y + 2.35, pz));
-      x.sk = sk; }
-    x.sk = sk;
+  crossing(b, x, ox, oz) { // vozovka priecestia; kríže, výstražníky, závory a autá robí premávka
+    vozovka(b, x, this.net.at(x.e, x.s), this.crossings.filter((q) => q !== x && Math.hypot(q.x - x.x, q.z - x.z) < 14 && Math.abs(q.u[0] * x.u[0] + q.u[1] * x.u[1]) > 0.8), ox, oz);
   }
 
   platform(b, glow, G, { p, i }, ox, oz) {

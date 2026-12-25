@@ -1,6 +1,8 @@
 // Cestná premávka podľa mapy: autá na cestách okolo vlaku, závory a výstražníky na priecestiach, čakajúce kolóny.
 import * as THREE from 'three';
 import { Builder } from './build.js';
+import { stlpik, rameno, skrina, odstup, vyska, LAMPY, OS, RZ } from './priecestie.js';
+import { textMat } from './world.js';
 import { Flota, DRUHY, FARBY } from './auta.js';
 
 const KL = { motorway: [31, 2.6, 2.6], trunk: [25, 2.2, 2], primary: [21, 1.8, 1.7], secondary: [19, 1.7, 1.2], tertiary: [15, 1.6, 0.9], minor: [10.5, 1.4, 0.32], service: [6, 1.0, 0.1] }; // rýchlosť m/s, odstup pruhu, hustota
@@ -10,9 +12,9 @@ const BL = [0, 900, 1800]; // stredy oblastí s premávkou: vlak a dve miesta na
 export class Premavka {
   constructor(scene, net, world, land, snd) {
     Object.assign(this, { scene, net, world, land, snd }); this.fl = new Flota(scene, 230); this.max = 90; this.reset();
-    const a = new Builder(); for (let i = 0; i < 8; i++) a.box(-0.3 - i * 0.55 - 0.27, 0, 0, 0.55, 0.11, 0.05, i % 2 ? 0xf4f2ec : 0xc4261d); a.box(0.35, 0, 0, 0.6, 0.22, 0.12, 0x2e3235); this.armG = a.build(); const p = new Builder(); p.box(0, 0.45, 0, 0.36, 1.5, 0.36, 0xb9bcbd).box(0, 1.24, 0, 0.44, 0.08, 0.44, 0x55595b); this.postG = p.build();
-    this.lampG = new THREE.CircleGeometry(0.11, 16); this.red = new THREE.MeshBasicMaterial({ color: 0xff2412, fog: false }); this.off = new THREE.MeshBasicMaterial({ color: 0x2a0d0a });
+    this.lampG = new THREE.CircleGeometry(0.1, 16); this.red = new THREE.MeshBasicMaterial({ color: 0xff2412, fog: false }); this.off = new THREE.MeshBasicMaterial({ color: 0x2a0d0a }); this.armOff = new THREE.MeshBasicMaterial({ color: 0x5a100c }); this.ziara = new THREE.MeshBasicMaterial({ color: 0xff2a14, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); this.GE = {};
   }
+  tvar(k, fn) { return this.GE[k] || (this.GE[k] = fn()); }
   reset() { this.cars = []; this.lines = []; this.keys = ''; for (const g of this.groups || []) this.scene.remove(g.G); this.groups = []; this.gn = -1; this.t = 0; if (this.fl) this.fl.clear(); }
 
   // --- cesty z načítaných dlaždíc
@@ -23,6 +25,7 @@ export class Premavka {
       for (const g of f.r) { let l = old.get(g); if (!l) { const n = g.length / 2, s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1])); if (s[n - 1] < 12) continue; l = { g, n, s, len: s[n - 1], c: f.c, k: KL[f.c], f, id: L.length }; } l.x = []; L.push(l); } }
     this.lines = L; for (const c of this.cars) if (!L.includes(c.l)) c.dead = true;
     for (const G of this.groups) for (const l of L) { let b = 9, bs = 0; for (let i = 1; i < l.n; i++) { const x0 = l.g[2 * i - 2], z0 = l.g[2 * i - 1], dx = l.g[2 * i] - x0, dz = l.g[2 * i + 1] - z0, q = Math.max(0, Math.min(1, ((G.x - x0) * dx + (G.z - z0) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(x0 + dx * q - G.x, z0 + dz * q - G.z); if (d < b) { b = d; bs = l.s[i - 1] + (l.s[i] - l.s[i - 1]) * q; } } if (b < 7) l.x.push({ G, s: bs }); }
+    this.nadviaz();
     // pri trati je premávka hustejšia
     this.W = []; let w = 0; for (const l of L) { let m = 1e9; for (const q of this.way || []) { if (q[2] > 2700) break; for (let i = 0; i < l.n; i += Math.max(1, l.n >> 3)) m = Math.min(m, Math.hypot(l.g[2 * i] - q[0], l.g[2 * i + 1] - q[1])); } w += l.len * l.k[2] * (m < 350 ? 2.6 : 1); this.W.push(w); } this.want = Math.min(this.max, Math.round(w / 260));
   }
@@ -38,41 +41,56 @@ export class Premavka {
   // --- priecestia: koľaje pri sebe tvoria jedno
   crossings() {
     if (this.gn === this.world.crossings.length) return; this.gn = this.world.crossings.length; for (const g of this.groups) this.scene.remove(g.G); this.groups = []; const L = this.world.crossings.filter((x) => !x.track), used = new Set();
-    for (const a of L) { if (used.has(a)) continue; const m = [a]; used.add(a); for (let i = 0; i < m.length; i++) for (const b of L) if (!used.has(b) && Math.hypot(b.x - m[i].x, b.z - m[i].z) < 14) { used.add(b); m.push(b); }
+    for (const a of L) { if (used.has(a)) continue; const m = [a]; used.add(a); for (let i = 0; i < m.length; i++) for (const b of L) if (!used.has(b) && Math.hypot(b.x - m[i].x, b.z - m[i].z) < 14) { used.add(b); m.push(b); } for (const q of m) { const t = this.net.at(q.e, q.s); q.n = [-t.tz, t.tx]; }
       const u = a.u, x = m.reduce((s, q) => s + q.x, 0) / m.length, z = m.reduce((s, q) => s + q.z, 0) / m.length, y = m.reduce((s, q) => s + q.y, 0) / m.length, pr = m.map((q) => (q.x - x) * u[0] + (q.z - z) * u[1]); this.groups.push({ m, u, x, z, y, a: Math.min(...pr), b: Math.max(...pr), w: a.w, bar: m.some((q) => q.bar), k: 0, closed: false, sk: Math.max(0.45, Math.min(...m.map((q) => { const t = this.net.at(q.e, q.s); return Math.abs(-t.tx * u[1] + t.tz * u[0]); }))) }); }
+    for (const g of this.groups) { const v = [-g.u[1], g.u[0]]; g.off = Math.max(...g.m.map((q) => odstup(g.w, Math.abs(q.n[0] * g.u[0] + q.n[1] * g.u[1]), q.n[0] * v[0] + q.n[1] * v[1]))); g.el = g.m.some((q) => this.net.edges[q.e].el); }
     this.keys = '';
   }
   gear(g) { // závory a svetlá, až keď je priecestie blízko
-    const G = g.G = new THREE.Group(); G.position.set(g.x, g.y, g.z); g.arms = []; g.lamps = []; const v = [-g.u[1], g.u[0]], mt = this.world.m.stat;
-    for (const s of [-1, 1]) { const o = (s < 0 ? g.a : g.b) + s * 5.4 / g.sk, side = g.w / 2 + 0.75, px = g.u[0] * o + v[0] * side * -s, pz = g.u[1] * o + v[1] * side * -s, ry = Math.atan2(g.u[0] * s, g.u[1] * s); if (this.net.near(g.x + px, g.z + pz, 4) < 2.4) continue;
-      if (g.bar) { const P = new THREE.Mesh(this.postG, mt); P.position.set(px, -0.35, pz); P.rotation.y = ry; P.castShadow = true; const A = new THREE.Mesh(this.armG, mt), H = new THREE.Group(); H.position.set(px + g.u[0] * s * 0.24, 0.78, pz + g.u[1] * s * 0.24); H.rotation.y = ry + Math.PI; A.castShadow = true; H.add(A); H.scale.setScalar(1); A.scale.x = Math.min(1.35, (g.w / 2 + 0.5) / 4.4 + 0.25); g.arms.push([A, 1]); G.add(P, H); }
-      for (const k of [-0.16, 0.16]) { const l = new THREE.Mesh(this.lampG, this.off); l.position.set(px + g.u[0] * s * 0.26 + v[0] * k + (g.bar ? v[0] * -s * 0.7 : 0), 2.05, pz + g.u[1] * s * 0.26 + v[1] * k + (g.bar ? v[1] * -s * 0.7 : 0)); l.rotation.y = ry; g.lamps.push(l); G.add(l); }
-      const b = new Builder(); b.rod([px + (g.bar ? v[0] * -s * 0.7 : 0), -0.7, pz + (g.bar ? v[1] * -s * 0.7 : 0)], [px + (g.bar ? v[0] * -s * 0.7 : 0), 2.4, pz + (g.bar ? v[1] * -s * 0.7 : 0)], 0.05, 0xd8d8d2).box(px + g.u[0] * s * 0.2 + (g.bar ? v[0] * -s * 0.7 : 0), 2.05, pz + g.u[1] * s * 0.2 + (g.bar ? v[1] * -s * 0.7 : 0), 0.68, 0.4, 0.08, 0x17191b, ry); G.add(new THREE.Mesh(b.build(), mt)); }
+    const G = g.G = new THREE.Group(); G.position.set(g.x, g.y, g.z); g.arms = []; g.lamps = []; g.al = []; const v = [-g.u[1], g.u[0]], mt = this.world.m.stat, el = g.el !== false, off = g.off || 4.6, side = g.w / 2 + 0.95, sn = (o, tien = true) => { o.castShadow = tien; o.receiveShadow = true; return o; };
+    const povrch = (x, z) => { let h = 1e9, y = 0; for (const q of g.m) { const d = Math.abs((g.x + x - q.x) * q.n[0] + (g.z + z - q.z) * q.n[1]); if (d < h) { h = d; y = q.y - g.y; } } return h > 1e8 ? -0.3 : y + (vyska(h) ?? -0.83); };
+    for (const s of [-1, 1]) { const o = (s < 0 ? g.a : g.b) + s * off, px = g.u[0] * o - v[0] * side * s, pz = g.u[1] * o - v[1] * side * s; if (this.net.near(g.x + px, g.z + pz, 4) < 2.2) continue;
+      const Q = new THREE.Group(); Q.position.set(px, povrch(px, pz), pz); Q.rotation.y = Math.atan2(g.u[0] * s, g.u[1] * s); G.add(Q); Q.add(sn(new THREE.Mesh(this.tvar('st' + (g.bar ? 1 : 0) + (el ? 1 : 0), () => stlpik(g.bar, el)), mt)));
+      const tab = new THREE.Mesh(this.tvar('tab', () => new THREE.PlaneGeometry(0.76, 0.17)), this.tm || (this.tm = textMat('POZOR VLAK', { bg: '#b81f24', fg: '#ffffff', w: 512, h: 114 }))); tab.position.set(0, 1.86, 0.14); Q.add(tab, sn(new THREE.Mesh(this.tvar('tabz', () => { const b = new Builder(); return b.box(0, 1.86, 0.1, 0.8, 0.21, 0.05, 0xf1f0ea).build(); }), mt), false));
+      for (const [x, y] of LAMPY) { const l = new THREE.Mesh(this.lampG, this.off), z = new THREE.Mesh(this.tvar('ziara', () => new THREE.CircleGeometry(0.21, 20)), this.ziara); l.position.set(x, y, 0.17); z.position.set(0, 0, 0.012); z.visible = false; l.add(z); g.lamps.push(l); Q.add(l); }
+      if (g.bar) { const L = Math.round((g.w <= 6.6 ? side + g.w / 2 + 0.1 : side + 0.35) * 2) / 2, [ga, gl] = this.tvar('r' + L, () => rameno(L)), R = new THREE.Group(), al = new THREE.Mesh(gl, this.armOff); R.position.set(0, OS, RZ); R.add(sn(new THREE.Mesh(ga, mt)), al); g.arms.push([R, 1]); g.al.push(al); Q.add(R); }
+      if (s > 0 && g.bar) { const a = side + 2.4, d = o + 0.6, x = g.u[0] * d - v[0] * a, z = g.u[1] * d - v[1] * a; if (this.net.near(g.x + x, g.z + z, 5) > 3.6) { const S = sn(new THREE.Mesh(this.tvar('skr', skrina), mt)); S.position.set(x, povrch(x, z) - 0.25, z); S.rotation.y = Q.rotation.y; G.add(S); } } }
     this.scene.add(G);
   }
   /** vlak = { front, rear, v, sg } a cesta vpredu */
   guard(tr, cam, dt) {
     const path = new Map(); for (const p of tr.path) { if (p.d0 > 1600) break; path.set(p.e, p); } const cov = new Set([tr.front.e, tr.rear.e]), v = Math.abs(tr.v); let bell = false;
     const veh = tr.ext && tr.ext.length ? tr.veh.concat(...tr.ext.map((x) => x.veh)) : tr.veh; for (const g of this.groups) {
-      const D = Math.hypot(g.x - cam.x, g.z - cam.z); if (D > 2200) { if (g.G) { this.scene.remove(g.G); g.G = null; } g.closed = false; g.k = 0; continue; } if (!g.G) this.gear(g);
+      const D = Math.hypot(g.x - cam.x, g.z - cam.z); if (D > 2200) { if (g.G) { this.scene.remove(g.G); g.G = null; } g.closed = false; g.k = 0; continue; } const nove = !g.G; if (nove) this.gear(g);
       let near = 1e9, ai = false; for (const x of g.m) { const p = path.get(x.e); if (p) { const d = p.d0 + (x.s - p.from) * p.sign; if (d > -2) near = Math.min(near, d); } } for (const x of tr.ext || []) for (const y of g.m) { const p = x.path.get(y.e); if (p && x.v > 0.6) { const d = p.d0 + (y.s - p.from) * p.sign; if (d > -2 && d < Math.max(120, x.v * 34)) ai = true; } } const on = veh.some((q) => Math.hypot(q[0] - g.x, q[1] - g.z) < q[2] + (g.b - g.a));
-      const want = on || ai || (near < 1e8 && (v > 0.6 ? near < Math.max(120, v * 34) : near < (g.closed ? 260 : 45))); if (want && !g.closed) { g.closed = true; if (g.bar || v > 0.6) this.queue(g, cam); } else if (!want && g.closed) g.closed = false;
-      g.k += Math.max(-dt / 5, Math.min(dt / 7, (g.closed ? 1 : 0) - g.k)); const e = g.k * g.k * (3 - 2 * g.k); for (const [A] of g.arms) A.rotation.z = -(1 - e) * 1.45; const bl = g.closed || g.k > 0.05, ph = Math.floor(this.t * 1.9) % 2; g.lamps.forEach((l, i) => { l.material = bl && i % 2 === ph ? this.red : this.off; }); if (bl && D < 60) bell = Math.max(bell || 0, (1 - D / 60) ** 1.5);
+      const want = on || ai || (near < 1e8 && (v > 0.6 ? near < Math.max(120, v * 34) : near < (g.closed ? 260 : 45))); if (want && !g.closed) { g.closed = true; this.queue(g, cam, nove); } else if (!want && g.closed) g.closed = false;
+      g.k += Math.max(-dt / 5, Math.min(dt / 7, (g.closed ? 1 : 0) - g.k)); const e = g.k * g.k * (3 - 2 * g.k); for (const [A] of g.arms) A.rotation.z = -(1 - e) * 1.45; const bl = g.closed || g.k > 0.05, ph = Math.floor(this.t * 1.9) % 2; g.lamps.forEach((l, i) => { const z = bl && i % 2 === ph; l.material = z ? this.red : this.off; l.children[0].visible = z; }); for (const l of g.al) l.material = bl ? this.red : this.armOff; if (bl && D < 60) bell = Math.max(bell || 0, (1 - D / 60) ** 1.5);
     }
     if (bell && (this.bt = (this.bt || 0) + dt) > 0.52) { this.bt = 0; this.snd.bell(bell * 0.5); }
   }
-  queue(g, cam) { // pri zatvorení pribudnú čakajúce autá, ak je priecestie ešte ďaleko od pohľadu
-    if (Math.hypot(g.x - cam.x, g.z - cam.z) < 200) return; for (const l of this.lines) for (const x of l.x) if (x.G === g) for (const d of l.f.o ? [l.f.o] : [1, -1]) { const n = l.k[2] > 0.5 ? 1 + (Math.random() * 4 | 0) : Math.random() < 0.5 ? 1 : 0; for (let i = 0; i < n && this.cars.length < 220; i++) { const h = (d > 0 ? -g.a : g.b) + 7.4 / g.sk + 2.2 + i * 7.4, s = x.s - d * (Math.abs(h) + 0); if (s > 2 && s < l.len - 2 && !this.cars.some((q) => q.l === l && q.d === d && Math.abs(q.s - s) < 6.6)) this.spawn(cam, l, s, d, 0); } }
+  /** pri zatvorení pribudnú autá: ak je priecestie ďaleko, stoja už v rade, inak k závoram prídu z diaľky */
+  queue(g, cam, nove) {
+    const ide = !nove && Math.hypot(g.x - cam.x, g.z - cam.z) < 200, stop = Math.max(-g.a, g.b) + (g.off || 4.6) + 1.8, por = new Map();
+    for (const l of this.lines) for (const x of l.x) if (x.G === g) for (const d of x.d ? [x.d] : [1, -1]) { if (l.f.o && l.f.o !== d) continue; const k = Math.sign(this.smer(l, d, g)), n = por.get(k) ?? (l.k[2] > 0.5 ? 2 + (Math.random() * 4 | 0) : l.k[2] > 0.2 ? 1 + (Math.random() * 3 | 0) : Math.random() < 0.5 ? 1 : 0); let m = n;
+      for (let i = 0; i < 9 && m > 0 && this.cars.length < 220; i++) { const h = ide ? stop + 55 + i * 17 : stop + 2.3 + i * 7.6, s = x.s - d * h; if (s < 2 || s > l.len - 2 || this.cars.some((q) => q.l === l && q.d === d && Math.abs(q.s - s) < 7)) continue; const c = this.spawn(cam, l, s, d, ide ? l.k[0] * 0.8 : 0); c.G = g; m--; } por.set(k, m); }
+  }
+  /** z ktorej strany priecestia cesta prichádza */
+  smer(l, d, g) { const p = this.pt(l, d > 0 ? 0 : l.len); return (p.x - g.x) * g.u[0] + (p.z - g.z) * g.u[1] || 1; }
+  /** cesta sa v mape skladá z úsekov: o závorách musia vedieť aj autá na úsekoch pred priecestím */
+  nadviaz() {
+    const K = []; for (const l of this.lines) for (const e of [0, 1]) { const p = this.pt(l, e ? l.len : 0); K.push({ l, e, x: p.x, z: p.z, tx: p.tx * (e ? 1 : -1), tz: p.tz * (e ? 1 : -1) }); } // smer von z úseku
+    const Q = []; for (const l of this.lines) for (const x of l.x) for (const d of [1, -1]) Q.push({ l, G: x.G, d, D: d > 0 ? x.s : l.len - x.s, v: new Set([l]) });
+    while (Q.length) { const q = Q.pop(); if (q.D > 170) continue; const z = K.find((k) => k.l === q.l && k.e === (q.d > 0 ? 0 : 1)); for (const k of K) { if (q.v.has(k.l) || Math.hypot(k.x - z.x, k.z - z.z) > 2.5 || k.tx * z.tx + k.tz * z.tz > -0.4) continue; const d = k.e ? 1 : -1; if (k.l.f.o && k.l.f.o !== d) continue; if (k.l.x.some((x) => x.G === q.G)) continue; k.l.x.push({ G: q.G, s: k.e ? k.l.len + q.D : -q.D, d }); Q.push({ l: k.l, G: q.G, d, D: q.D + k.l.len, v: new Set([...q.v, k.l]) }); } }
   }
 
   hop(c) { // koniec cesty: nadviazať na ďalšiu
     const l = c.l, p = this.pt(l, c.d > 0 ? l.len : 0), fx = p.tx * c.d, fz = p.tz * c.d; let best = null;
-    for (const q of this.lines) { if (q === l && l.len < 60) continue; const f = q.f; if (p.x < f.x0 - 6 || p.x > f.x1 + 6 || p.z < f.z0 - 6 || p.z > f.z1 + 6) continue; for (let i = 1; i < q.n; i++) { const x0 = q.g[2 * i - 2], z0 = q.g[2 * i - 1], dx = q.g[2 * i] - x0, dz = q.g[2 * i + 1] - z0, L = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((p.x - x0) * dx + (p.z - z0) * dz) / (L * L))), D = Math.hypot(x0 + dx * k - p.x, z0 + dz * k - p.z); if (D > 5) continue; const s = q.s[i - 1] + L * k; for (const d of [1, -1]) { if (q.f.o && q.f.o !== d) continue; if (q === l && Math.abs(s - (c.d > 0 ? l.len : 0)) < 8) continue; if (d > 0 ? s > q.len - 6 : s < 6) continue; const co = (dx / L * fx + dz / L * fz) * d; if (co < -0.5) continue; const sc = co + Math.random() * 0.9 + q.k[2] * 0.15 - D * 0.1; if (!best || sc > best.sc) best = { sc, q, s, d }; } } }
+    for (const q of this.lines) { if (q === l && l.len < 60) continue; const f = q.f; if (p.x < f.x0 - 6 || p.x > f.x1 + 6 || p.z < f.z0 - 6 || p.z > f.z1 + 6) continue; for (let i = 1; i < q.n; i++) { const x0 = q.g[2 * i - 2], z0 = q.g[2 * i - 1], dx = q.g[2 * i] - x0, dz = q.g[2 * i + 1] - z0, L = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((p.x - x0) * dx + (p.z - z0) * dz) / (L * L))), D = Math.hypot(x0 + dx * k - p.x, z0 + dz * k - p.z); if (D > 5) continue; const s = q.s[i - 1] + L * k; for (const d of [1, -1]) { if (q.f.o && q.f.o !== d) continue; if (q === l && Math.abs(s - (c.d > 0 ? l.len : 0)) < 8) continue; if (d > 0 ? s > q.len - 6 : s < 6) continue; const co = (dx / L * fx + dz / L * fz) * d; if (co < -0.5) continue; const sc = co + Math.random() * 0.9 + q.k[2] * 0.15 - D * 0.1 + (c.G && c.G.closed && q.x.some((x) => x.G === c.G && (!x.d || x.d === d)) ? 3 : 0); if (!best || sc > best.sc) best = { sc, q, s, d }; } } }
     if (best) { c.l = best.q; c.s = best.s; c.d = best.d; c.turn = 1; return true; } return false;
   }
   ground(c, p) { // výška cesty: most, priecestie alebo terén
     const f = c.l.f; let y; if (f.b === 'bridge') y = this.land.mosty.vyska(f, p.x, p.z); y = y ?? this.land.y(p.x, p.z, null);
-    if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; let r = -1e9; for (const m of x.G.m) { const q = Math.abs((p.x - m.x) * x.G.u[0] + (p.z - m.z) * x.G.u[1]), sk = m.sk || 1, a = 1.9 / sk, e = 7.5 / sk; if (q < e) r = Math.max(r, m.y - (q < a ? 0.012 : 0.012 + (q - a) / (e - a) * 0.6)); } if (r > y) y = r; } return y + 0.02;
+    if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; let r = -1e9; for (const m of x.G.m) { const h = vyska((p.x - m.x) * m.n[0] + (p.z - m.z) * m.n[1]); if (h !== null) r = Math.max(r, m.y + h); } if (r > y) y = r; } return y + 0.02;
   }
 
   update(cam, tr, dt, night) {
@@ -80,7 +98,7 @@ export class Premavka {
     this.fill(cam, !this.cars.length); const by = new Map(); for (const c of this.cars) { const k = c.l.id * 2 + (c.d > 0 ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(c); } const p = {}, q = {};
     for (const L of by.values()) L.sort((a, b) => (b.s - a.s) * a.d);
     for (const L of by.values()) for (let i = 0; i < L.length; i++) { const c = L[i], l = c.l; let gap = 1e9, vL = 0; if (i) { const a = L[i - 1]; gap = (a.s - c.s) * c.d - (DRUHY[a.k].l + DRUHY[c.k].l) / 2; vL = a.v; }
-      for (const x of l.x) if (x.G.closed) { const h = (c.d * 1 > 0 ? -x.G.a : x.G.b), d = (x.s - c.s) * c.d - Math.abs(h) - 6.9 / x.G.sk - DRUHY[c.k].l / 2; if (d > -3 && d < gap) { gap = Math.max(0, d); vL = 0; } }
+      for (const x of l.x) if (x.G.closed && (!x.d || x.d === c.d)) { const h = (c.d * 1 > 0 ? -x.G.a : x.G.b), d = (x.s - c.s) * c.d - Math.abs(h) - (x.G.off || 4.6) - 1.8 - DRUHY[c.k].l / 2; if (d > -3 && d < gap) { gap = Math.max(0, d); vL = 0; } }
       const v0 = l.k[0] * c.f * (c.turn > 0 ? 0.45 : 1), st = 2 + c.v * 1.2 + c.v * (c.v - vL) / 4.5, a = 1.7 * (1 - (c.v / v0) ** 4 - (gap < 200 ? (Math.max(2, st) / Math.max(0.3, gap)) ** 2 : 0)); c.v = Math.max(0, c.v + Math.max(-7, a) * dt); if (c.turn > 0) c.turn -= dt * 0.6; c.s += c.v * c.d * dt; if (c.s > l.len || c.s < 0) { if (!this.hop(c)) c.dead = true; } }
     const vis = []; for (const c of this.cars) { if (c.dead) continue; this.pt(c.l, Math.max(0, Math.min(c.l.len, c.s)), p); if (!this.inside(p.x, p.z, 1.15)) { c.dead = true; continue; }
       const o = c.l.f.o && c.l.k[1] < 2 ? 0 : c.l.k[1] * (c.l.f.o ? c.lp : 1), fx = p.tx * c.d, fz = p.tz * c.d, x = p.x - fz * o, z = p.z + fx * o, A = Math.atan2(-fx, -fz), y = this.ground(c, p); if (y === null) continue; if (c.a === null) { c.a = A; c.x = x; c.z = z; c.y = y; }
