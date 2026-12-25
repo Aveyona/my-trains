@@ -108,7 +108,7 @@ function mytn_poloha_clean( $d ) {
 		'ciel' => (int) $n( 'ciel', -1, 5000, 0 ),
 		'gvd'  => (int) $n( 'gvd', 0, 9999999, 0 ),
 		'gi'   => (int) $n( 'gi', 0, 120, 0 ),
-		'por'  => (int) $n( 'por', 0, 15, 0 ), // porušenia: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka
+		'por'  => (int) $n( 'por', 0, 31, 0 ), // porušenia: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka, 16 nesprávna koľaj
 		'lim'  => (int) $n( 'lim', 0, 250, 0 ),
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),

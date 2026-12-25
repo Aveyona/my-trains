@@ -5,6 +5,7 @@ import { Vlak } from './vlak.js';
 import { bezHala } from './svetla.js';
 import { sleduj } from './online.js';
 import { vykolaj, Dym } from './havarie.js';
+import { navrhni, pouzi, smeryKolaji } from './obchadzka.js';
 import { NAKLADY, supravaVlaku } from './misie.js';
 import { SUPRAVY_SERVIS } from './modely/vagony/servisne.js';
 
@@ -14,8 +15,8 @@ const DOHLAD = 3200;
 
 export class AiVlaky {
   /** h = rozhranie hry; druh(T) vráti druh súpravy */
-  constructor(h, druh) { Object.assign(this, { h, druh, V: new Map(), sklad: [], max: 4, zap: true, trate: null, tV: 0, tN: 0, skryte: new Map(), pred: null, off: new Map(), volno: false, vraky: new Map(), dym: new Dym(h.scene), bliz: new Map(), ext: [] }); }
-  reset() { for (const [id, g] of this.V) this.von(id, g); for (const g of this.vraky.values()) this.zrus(g); this.vraky.clear(); this.off.clear(); this.bliz.clear(); this.skryte.clear(); this.pred = null; }
+  constructor(h, druh) { Object.assign(this, { h, druh, V: new Map(), sklad: [], max: 4, zap: true, trate: null, tV: 0, tN: 0, skryte: new Map(), ob: new Map(), pred: null, off: new Map(), volno: false, vraky: new Map(), dym: new Dym(h.scene), bliz: new Map(), ext: [] }); }
+  reset() { for (const [id, g] of this.V) this.von(id, g); for (const g of this.vraky.values()) this.zrus(g); this.vraky.clear(); this.off.clear(); this.bliz.clear(); this.skryte.clear(); this.ob.clear(); this.pred = null; }
   von(id, g) { this.V.delete(id); this.vidno(g, false); if (g.gen === this.h.net.gen && this.sklad.length < 4 && !g.vrak) this.sklad.push(g); else this.zrus(g); }
   zrus(g) { if (g.L.halo) bezHala(g.L.halo); g.V.set([], this.h.spec()); this.h.scene.remove(g.L.body, g.L.head, ...g.L.bogies); }
   vidno(g, ok) { if (g.ok === ok) return; g.ok = ok; g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); }
@@ -23,7 +24,7 @@ export class AiVlaky {
   /** sled hrán okolo vlaku: K = [[hrana, smer]], x = poloha stredu vlaku od začiatku sledu */
   sled(T, p) {
     const R = this.trate.t[T.id % 10000], N = this.h.net, K = []; if (!R) return null; const cur = p.stoji ? Math.max(0, p.i - 1) : p.i - 1, f = p.stoji ? (p.i ? 1 : 0) : p.f; let x = 0, mam = false;
-    for (let j = Math.max(0, cur - 1); j <= Math.min(R.length - 1, cur + 1); j++) {
+    for (let j = Math.max(0, cur - 3); j <= Math.min(R.length - 1, cur + 3); j++) {
       const u = this.trate.u[R[j]], n = u.length / 2 - 1, H = []; for (let k = 0; k < n; k++) H.push([u[2 + 2 * k] >> 1, u[2 + 2 * k] & 1 ? -1 : 1, u[3 + 2 * k]]);
       const l = K[K.length - 1]; if (l && (l[0] !== H[0][0] || l[1] !== H[0][1])) { if (j > cur) break; K.length = 0; x = 0; } else if (l) K.pop(); // úvrať alebo preskok: sled začína nanovo
       let zac = K.reduce((a, q) => a + q[2], 0); if (j === cur) { const a = H[0][1] > 0 ? u[0] / 1e4 * H[0][2] : (1 - u[0] / 1e4) * H[0][2], L = H.reduce((s, q) => s + q[2], 0), e = H[n - 1], b = L - (e[1] > 0 ? 1 - u[1] / 1e4 : u[1] / 1e4) * e[2]; x = zac + a + (b - a) * f; mam = true; } K.push(...H);
@@ -40,8 +41,8 @@ export class AiVlaky {
   }
   /** hlásenie polohy v tvare, akému rozumie sleduj() */
   hlas(T, p, V) {
-    const o = this.sled(T, p); if (!o) return null; const L = V.len / 2; this.predlz(o, L + 30); const S = o.K.reduce((t, q) => t + q[2], 0); let c = Math.min(S - 0.5, o.x + L) - (V.loko.len / 2 - V.loko.bogie); if (c - V.L < 0) c = Math.min(S - 0.5, V.L + 0.5); if (c - V.L < 0) return null; let i = 0, s = 0; while (i < o.K.length - 1 && s + o.K[i][2] < c) s += o.K[i++][2]; const [e, d, len] = o.K[i], m = c - s;
-    return { e, s: d > 0 ? m : len - m, d, v: p.v, f: 1, cs: 1, P: o.K.slice(0, i + 1).map((q) => [q[0], q[1]]), c: o.K.slice(i + 1, i + 14).map((q) => [q[0], q[1]]) };
+    const o = this.sled(T, p); if (!o) return null; const L = V.len / 2, r = this.ob.get(T.id); if (r && (r.gen !== this.h.net.gen && r.nove.some((q) => !this.h.net.edges[q[0]]) || !pouzi(o, r, V.L + 60))) this.ob.delete(T.id); this.predlz(o, L + 30); const S = o.K.reduce((t, q) => t + q[2], 0); let c = Math.min(S - 0.5, o.x + L) - (V.loko.len / 2 - V.loko.bogie); if (c - V.L < 0) c = Math.min(S - 0.5, V.L + 0.5); if (c - V.L < 0) return null; let i = 0, s = 0; while (i < o.K.length - 1 && s + o.K[i][2] < c) s += o.K[i++][2]; const [e, d, len] = o.K[i], m = c - s;
+    let ch = i, cs = c - V.L; while (ch > 0 && s - o.K.slice(ch, i).reduce((t, q) => t + q[2], 0) > cs) ch--; return { K: o.K, i, ch, zv: len - m, e, s: d > 0 ? m : len - m, d, v: p.v, f: 1, cs: 1, P: o.K.slice(Math.max(0, ch - 3), i + 1).map((q) => [q[0], q[1]]), c: o.K.slice(i + 1, i + 14).map((q) => [q[0], q[1]]) };
   }
   postav(kl) {
     const k = this.sklad.findIndex((g) => g.kl === kl.join() && g.gen === this.h.net.gen); if (k >= 0) { const g = this.sklad.splice(k, 1)[0]; g.N.state = new Map(); g.V.loc = false; return g; } for (const g of this.sklad.splice(0)) if (g.gen !== this.h.net.gen || this.sklad.length > 1) this.zrus(g); else this.sklad.push(g);
@@ -49,6 +50,16 @@ export class AiVlaky {
   }
   /** cestujúci sa pripravia po jednom type vozňa ešte v menu */
   priprav() { if (!this.zap || !this.trate) return; this.pr = this.pr || TAM.slice(); const t = this.pr.pop(); if (!t) return; const V = new Vlak(new THREE.Scene(), this.h.net); V.spolu = true; V.set([t], this.h.spec()); }
+
+  // ---------------------------------------------------------------- nesprávna koľaj
+  /** ide sa po hrane e smerom d proti obvyklému smeru? */
+  zla(e, d) { return !!(this.h.net.smer && this.h.net.smer.get(e) === -d); }
+  /** hráč ide po nesprávnej koľaji oproti: vlak ho obíde po druhej koľaji, keď je pred ním výhybka alebo ešte len prichádza */
+  vyhniSa(T, g, d, O, t) {
+    if (g.tO > t || this.ob.has(T.id)) return false; g.tO = t + 1500; const H = O.filter((o) => (o.id === 'ja' || o.hrac) && !o.vrak && o.cesta); if (!H.length) return false; let zla = 0;
+    const zle = (e, q) => { for (const o of H) { const r = o.M.get(e), s = o.cesta.get(e); if ((r && r[2] * (o.sm || 1) === -q) || s === -q) { if (this.zla(e, -q)) zla++; return true; } } return false; };
+    const r = navrhni(this.h.net, d.K, d.i, d.zv, d.ch, zle, (e, q) => zle(e, q) || O.some((o) => o.id !== T.id && o.M.has(e)), g.ok && !g.novy, (e) => H.some((o) => o.M.has(e))); if (!r || !zla) return false; r.gen = this.h.net.gen; this.ob.set(T.id, r); this.obisiel = { id: T.id, cislo: T.cislo, t }; return true;
+  }
 
   // ---------------------------------------------------------------- obsadené koľaje
   /** koľaje pod vlakom: hrana -> [od, do] aj s presahom vozidiel */
@@ -63,26 +74,27 @@ export class AiVlaky {
 
   /** každý snímok; zab = vlaky, ktoré vedú hráči; cudzi = telesá ostatných hráčov */
   update(dt, graf, zab, cudzi) {
-    const { net, center, S } = this.h, now = Date.now(), t = performance.now(), ub = Math.max(0, now - (this.pos || now)); this.pos = now; this.pred = null; this.zvuk = null; this.ext = []; if (graf && this.trate && !graf.trate) { graf.trate = this.trate; graf.zmena = true; } if (graf) graf.krok(now); if (!graf || !this.trate || !S.ready) { if (this.V.size) this.reset(); return; }
+    const { net, center, S } = this.h, now = Date.now(), t = performance.now(), ub = Math.max(0, now - (this.pos || now)); this.pos = now; this.pred = null; this.zvuk = null; this.ext = []; if (graf && this.trate && !graf.trate) { graf.trate = this.trate; graf.zmena = true; } if (this.trate && !net.smer) net.smer = smeryKolaji(this.trate); if (graf) graf.krok(now); if (!graf || !this.trate || !S.ready) { if (this.V.size) this.reset(); return; }
     if (t - this.tV > 400) { // výber najbližších
       this.tV = t; const K = []; if (this.zap && !this.volno) for (const T of graf.dnes(now)) { if (zab && zab.has(T.id)) continue; const p = graf.poloha(T, now - (this.off.get(T.id) || 0)); if (!p) continue; const d = Math.hypot(net.X(p.x * 1e7) - center.x, net.Z(p.y * 1e7) - center.z); if (d < DOHLAD + (this.V.has(T.id) ? 400 : 0)) K.push({ T, d }); } K.sort((a, b) => a.d - b.d); this.K = K.slice(0, this.max); const id = new Set(this.K.map((q) => q.T.id)); for (const [k, g] of this.V) if (!id.has(k) || g.gen !== net.gen || (g.vrak && !g.T.hav)) this.von(k, g); for (const [k, q] of this.skryte) if (t > q) this.skryte.delete(k);
     }
     const ja = this.teleso(this.h.vlak, 'ja', { v: S.v, sm: S.v * S.flip < -0.1 ? -1 : 1 }), O = this.volno ? [] : (cudzi || []).slice(), HR = O.length; if (ja && S.front) O.push(ja); for (const g of this.vraky.values()) if (g.t) O.push(g.t); for (const [id, g] of this.V) if (g.ok && g.t) O.push(g.t); void HR;
     const cesta = this.h.I.path || [], moja = new Map(); for (const q of cesta) { if (q.d0 > 4500) break; moja.set(q.e, q.sign); }
+    if (ja) ja.cesta = new Map(cesta.map((q) => [q.e, q.sign]));
     for (const { T } of this.K || []) {
       const g0 = this.V.get(T.id); let of = this.off.get(T.id) || 0; if (g0 && g0.rate !== undefined && !T.hav) { const r = ub > 1200 && g0.pr ? 0 : g0.rate; if (r < 1) of += ub * (1 - r); else if (of > 0) of = Math.max(0, of - ub * 0.15); if (of > 9e5) { this.skryte.set(T.id, t + 6e5); of = 0; } if (of) this.off.set(T.id, of); else this.off.delete(T.id); } const p = graf.poloha(T, now - of); if (!p || this.skryte.has(T.id)) { const g = this.V.get(T.id); if (g) { this.vidno(g, false); g.t = null; } continue; }
       let g = this.V.get(T.id); if (!g) { if (t - this.tN < 700) continue; this.tN = t; const dr = this.druh(T), v = SUP[dr]; g = this.postav(v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id)); g.novy = 1; g.vrak = 0; g.t = null; g.rate = undefined; g.pr = null; this.V.set(T.id, g); } g.T = T;
-      let rate = 1; const d = this.hlas(T, p, g.V); if (!d) { this.vidno(g, false); g.t = null; continue; }
+      let rate = 1, d = this.hlas(T, p, g.V); if (d && !p.havaria && !this.volno && this.vyhniSa(T, g, d, O, t)) d = this.hlas(T, p, g.V); if (!d) { this.vidno(g, false); g.t = null; continue; }
       if (!p.havaria) { // brzdenie pred prekážkou a čakanie na voľnú jednokoľajku
-        const q = this.prekazka([[d.e, d.d, d.s], ...d.c], O, T.id, 1800), cuz = q && (q.o.id === 'ja' || q.o.hrac || q.o.vrak || (!q.oproti && (q.o.v < 0.5 || of > 1500 || (this.off.get(q.o.id) || 0) > 1500))); g.pr = null;
+        const q = this.prekazka([[d.e, d.d, d.s], ...d.c], O, T.id, 1800), cuz = q && (q.o.id === 'ja' || q.o.hrac || q.o.vrak || (q.oproti && q.o.ob && !this.ob.has(T.id)) || (!q.oproti && (q.o.v < 0.5 || of > 1500 || (this.off.get(q.o.id) || 0) > 1500))); g.pr = null;
         if (cuz) { const gap = q.gap - 3.4, ciel = q.oproti && Math.abs(q.o.v) > 1 ? 160 : 45, vm = Math.sqrt(Math.max(0, 2 * 0.62 * (gap - ciel))); g.pr = { ...q, gap }; if (p.stoji && gap < 900) rate = 0; else if (vm < p.v) rate = p.v ? vm / p.v : 1; }
-        if (p.stoji && rate && ja && T.Z[p.i + (p.i ? 0 : 0)] && p.i < T.Z.length - 1) { const u = this.trate.u[(this.trate.t[T.id % 10000] || [])[p.i]]; if (u) for (let k = 2; k < u.length; k += 2) { const e = u[k] >> 1, sg = u[k] & 1 ? -1 : 1, r = ja.M.get(e); if ((r && r[2] * ja.sm === -sg && Math.abs(S.v) > 0.5) || (Math.abs(S.v) > 1 && moja.get(e) === -sg)) { rate = 0; break; } } }
+        if (p.stoji && rate && ja && T.Z[p.i + (p.i ? 0 : 0)] && p.i < T.Z.length - 1) { const u = this.trate.u[(this.trate.t[T.id % 10000] || [])[p.i]]; if (u) for (let k = 2; k < u.length; k += 2) { const e = u[k] >> 1, sg = u[k] & 1 ? -1 : 1, r = ja.M.get(e); if (this.ob.has(T.id) && this.ob.get(T.id).povodne.some((q) => q[0] === e)) continue; if ((r && r[2] * ja.sm === -sg && Math.abs(S.v) > 0.5) || (Math.abs(S.v) > 1 && moja.get(e) === -sg)) { rate = 0; break; } } }
       }
       g.rate = rate; d.v = p.v * rate; const v = sleduj(g.V, g.N, d, 0, dt); if (v === null) { this.vidno(g, false); g.t = null; continue; }
       { // na obsadenej koľaji sa vlak neukáže; kontrola platí pri každom novom zobrazení, nie len prvý raz
         const x = this.teleso(g.V, T.id), nove = g.novy || !g.ok, kryje = (o, m) => o.id !== T.id && x && [...x.M].some(([e, r]) => { const y = o.M.get(e); return y && y[0] < r[1] + m && y[1] > r[0] - m; });
         if (x && !p.havaria && O.some((o) => (o.id === 'ja' || o.hrac ? nove && kryje(o, 60) : kryje(o, nove ? 15 : 0)))) { g.novy = 1; g.t = null; for (let k = O.length - 1; k >= 0; k--) if (O[k].id === T.id) O.splice(k, 1); this.skryte.set(T.id, t + 15000); this.vidno(g, false); continue; } g.novy = 0; }
-      this.vidno(g, true); this.kresli(g, v, dt, p.havaria); g.v = v; g.t = this.teleso(g.V, T.id, { v: Math.abs(v), cislo: T.cislo, T, g, vrak: !!p.havaria }); if (p.havaria) g.vrak = 1; if (g.t) { const k = O.findIndex((o) => o.id === T.id); if (k >= 0) O[k] = g.t; else O.push(g.t); }
+      this.vidno(g, true); this.kresli(g, v, dt, p.havaria); g.v = v; g.t = this.teleso(g.V, T.id, { v: Math.abs(v), cislo: T.cislo, T, g, vrak: !!p.havaria, ob: this.ob.has(T.id) }); if (p.havaria) g.vrak = 1; if (g.t) { const k = O.findIndex((o) => o.id === T.id); if (k >= 0) O[k] = g.t; else O.push(g.t); }
       const c = this.h.cam.position, D = Math.min(Math.hypot(g.L.body.position.x - c.x, g.L.body.position.z - c.z), ...g.V.voz.map((w) => Math.hypot(w.G.position.x - c.x, w.G.position.z - c.z))); if (!this.zvuk || D < this.zvuk.d) this.zvuk = { d: D, v: Math.abs(v) };
       // pre závory na priecestiach
       const path = new Map(); let q0 = d.d > 0 ? net.edges[d.e].len - d.s : d.s; path.set(d.e, { d0: 0, from: d.s, sign: d.d }); for (const [e, q] of d.c) { const E = net.edges[e]; if (!E || q0 > 1600) break; path.set(e, { d0: q0, from: q > 0 ? 0 : E.len, sign: q }); q0 += E.len; } this.ext.push({ path, v: Math.abs(v), veh: [[g.L.body.position.x, g.L.body.position.z, 16], ...g.V.voz.map((w) => [w.G.position.x, w.G.position.z, 19])] });
