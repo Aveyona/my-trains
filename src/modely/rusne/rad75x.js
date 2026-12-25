@@ -32,7 +32,7 @@ const strecha = (k, z) => { const a = S0[k], c = S1[k], t = Math.max(0, Math.min
 const OKR = [2.22, 0.83, -0.57, -1.96, -3.36, -4.78]; // okrúhle okná strojovne
 
 /** podvozok s rázvorom 2,4 m a kolesami 1 000 mm */
-function podvozok(farba) {
+export function podvozok(farba) {
   const B = new THREE.Group(), f = new Builder(), K2 = 0x2b2f31;
   for (const s of [-1, 1]) {
     f.box(s * 1.05, 0.86, 0, 0.14, 0.2, 1.5, farba); for (const e of [-1, 1]) { f.box(s * 1.05, 0.78, e * 1.1, 0.14, 0.2, 0.9, farba, 0, e * 0.24).box(s * 1.05, 0.66, e * 1.58, 0.16, 0.16, 0.34, farba); f.box(s * 1.06, 0.5, e * 1.2, 0.24, 0.3, 0.36, 0x33373a).rod([s * 1.17, 0.5, e * 1.2], [s * 1.22, 0.5, e * 1.2], 0.12, 0x8d9294, 14);
@@ -291,7 +291,7 @@ const farby = (f) => [
 ];
 
 /** spúšťanie dieselu: najprv palivo a motor, až potom vzduch a brzda */
-const K = {
+export const K = {
   bat: { druh: 'riadenie', prvok: 'kluc', nazov: 'Zapni batériu a riadenie', popis: 'Otoč kľúčom v zámku riadenia vľavo na pulte. Rozsvieti sa vysielačka a kontrolky.', cas: 1.6 },
   cerp: { druh: 'skuska', prvok: 'cerpadlo', nazov: 'Zapni palivové čerpadlo', popis: 'Prepínač palivového čerpadla vľavo na pulte natlačí naftu k vstrekovaniu.', cas: 3 },
   motor: { druh: 'motor', prvok: 'motorzap', nazov: 'Naštartuj motor', popis: 'Zelené tlačidlo MOTOR ŠTART na paneli. Dynamo roztočí dvanásťvalec, otáčky sa ustália na voľnobehu.', cas: 5.5 },

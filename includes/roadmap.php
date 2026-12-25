@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.67.0', '25. 12. 2026', 'Rušne 751 a 752 „Bardotka“: kapota, zelená kabína s volantom, strojovňa so šesťvalcom, 751 s parným generátorom' ),
 		array( '0.66.1', '25. 12. 2026', 'Spúšťanie rušňa sa dá preskočiť aj v jazde online.' ),
 		array( '0.66.0', '25. 12. 2026', 'Karta rušňovodiča v hlavnom menu: peniaze, body, XP, hodiny vo vlaku, kilometre, trasy, rušne, havárie, cheaty a odznaky. Online jazda ide v menu ďalej aj so zvukom. V online režime sa dá vypnúť noc.' ),
 		array( '0.65.0', '25. 12. 2026', 'Cheat 666: napíš 666 do chatu vo vlaku, správa sa neodošle a rušeň pôjde až 666 km/h. Druhým napísaním sa vypne.' ),

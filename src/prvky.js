@@ -6,7 +6,7 @@ const ZV = ['vypnuté', 'zapnuté'], AU = ['vypnuté', 'automaticky', 'trvalo za
 // prepínače, ktoré si len pamätajú polohu: názov, polohy, východzia poloha
 const POL = {
   kurenie: ['Kúrenie stanovišťa', ['vypnuté', 'slabo', 'naplno'], 1], kompresor: ['Kompresor', AU, 1], vlakkur: ['Vykurovanie vlaku', ZV, 1], ventil: ['Ventilátory motorov', AU, 1], vlaksv: ['Osvetlenie vlaku', ZV, 1], vetranie: ['Vetranie stanovišťa', ['vypnuté', '1', '2', '3'], 1], sklo: ['Vyhrievanie čelného skla', ZV, 1], radenie: ['Voľba motorov', ['všetky', 'podvozok 1', 'podvozok 2'], 0],
-  cerpadlo: ['Palivové čerpadlo', ZV, 1],
+  cerpadlo: ['Palivové čerpadlo', ZV, 1], mazanie: ['Mazacie čerpadlo', ZV, 0],
   piesok: ['Pieskovanie', ['vypnuté', 'pripravené'], 1], ostrek: ['Ostrekovač skla', ZV, 0], zrkadla: ['Vyhrievanie zrkadiel', ZV, 1], nohy: ['Kúrenie pri nohách', ZV, 1], repro: ['Reproduktor vysielačky', ZV, 1], budik: ['Osvetlenie poriadku', ZV, 0],
 };
 

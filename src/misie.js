@@ -25,7 +25,7 @@ export const TYPY_JAZDY = {
   servis: { n: 'Servis trate', t: 'S pracovníkmi opravuješ trať.' },
 };
 const SERVIS = [['oprava koľaje', 0], ['trakčné vedenie', 1], ['podbíjanie koľaje', 2], ['kontrola trate', 3]];
-const DIESEL = ['754', '757', '750'], RUSNE_PRE = { osobak: ['163', '263', '162', '363'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: DIESEL };
+const DIESEL = ['754', '757', '750', '751', '752'], RUSNE_PRE = { osobak: ['163', '263', '162', '363'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: DIESEL };
 /** rušeň k misii; el = false: trať nemá trolej, mam = rušne v ponuke hry */
 export function rusenPre(druh, mam, el = true, rnd = Math.random) { const v = (el ? RUSNE_PRE[druh] : DIESEL).filter((q) => mam.includes(q)); return v.length ? v[rnd() * v.length | 0] : ''; }
 export const jeDiesel = (id) => DIESEL.includes(id);
