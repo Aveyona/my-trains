@@ -79,6 +79,8 @@ export class Net {
     let o = null; for (const s of this.around(x, z, r)) { const E = this.edges[s[0]]; if (!E.br.length) continue; const dx = s[4] - s[2], dz = s[5] - s[3], ll = dx * dx + dz * dz || 1e-9, k = Math.max(0, Math.min(1, ((x - s[2]) * dx + (z - s[3]) * dz) / ll)); if (Math.hypot(s[2] + dx * k - x, s[3] + dz * k - z) > r) continue; const S = E.s[s[1] - 1] + Math.sqrt(ll) * k, Y = this.y(s[0], S); if (Y - y > 4 && Y - y < 14 && E.br.some((q) => S > q[0] - 1 && S < q[1] + 1) && (o === null || Y - 1.25 < o)) o = Y - 1.25; }
     return o;
   }
+  /** stojí bod pri koľaji, ktorá je tu na moste? (y = výška temena koľajnice) */
+  naMoste(x, z, y, r = 3.6) { return this.around(x, z, r).some((s) => { const E = this.edges[s[0]]; if (!E.br.length || Net.segDist(s, x, z) > r) return false; const dx = s[4] - s[2], dz = s[5] - s[3], S = E.s[s[1] - 1] + Math.max(0, Math.min(1, ((x - s[2]) * dx + (z - s[3]) * dz) / (dx * dx + dz * dz || 1e-9))) * Math.hypot(dx, dz); return Math.abs(this.y(s[0], S) - y) < 3 && E.br.some((q) => S > q[0] - 0.5 && S < q[1] + 0.5); }); }
   /** vzdialenosť k najbližšej inej koľaji: nizsie = len k tej, ktorá ide popod (o viac než 4 m), inak len k tej v rovnakej výške */
   vedla(x, z, y, r, skip, nizsie = false) { let b = r; for (const s of this.around(x, z, r)) { if (s[0] === skip) continue; const d = Net.segDist(s, x, z); if (d >= b) continue; const E = this.edges[s[0]], Y = this.y(s[0], E.s[s[1] - 1]); if (nizsie ? y - Y > 4 : Math.abs(y - Y) < 4) b = d; } return b; }
 

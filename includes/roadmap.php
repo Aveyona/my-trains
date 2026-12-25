@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.109.1', '25. 12. 2026', 'Stožiare troleja na mostoch sú bez betónových pätiek, držia na oceľovej konzole na boku mosta.' ),
 		array( '0.109.0', '25. 12. 2026', 'Nové rušne: posunovacie 110 a 210 „Žehlička“ s kabínou uprostred a rad 230 „Laminátka“ na 25 kV' ),
 		array( '0.108.0', '25. 12. 2026', 'Každý rad má vlastný zvuk motora, meniča, ventilátorov, kompresora a húkačky. Poruchy rušňa počas jazdy, ktoré sa riešia prvkami v kabíne, dajú sa vypnúť v menu' ),
 		array( '0.107.1', '25. 12. 2026', 'Križovania tratí na celej mape: horná trať vedie po skutočnom moste nad dolnou, s nábehom a piliermi. Opravených je všetkých 76 križovaní, napríklad pred Žilinou, pri Varíne a na Telgártskej slučke.' ),
