@@ -3,5 +3,6 @@
 import { vlachy } from './vlachy.js';
 import { tepla } from './tepla.js';
 import { liskova } from './liskova.js';
+import { ruzomberok } from './ruzomberok.js';
 
-export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova };
+export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok };

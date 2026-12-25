@@ -287,7 +287,7 @@ export class World {
     if (PS) {
       const D = Math.hypot(L2[0] - L[0], L2[1] - L[1]), q = (k, w, h = 0) => { const e = mix(mix(L, L2, k), mix(R, R2, k), w / W); return [e[0], Y + (Y2 - Y) * k + h, e[1]]; }, pas = (k0, k1, w0, w1, h, col) => b.quad(q(k0, w0, h), q(k1, w0, h), q(k1, w1, h), q(k0, w1, h), col), F2 = new THREE.Color();
       const n = Math.max(1, Math.round(D / 1.1)), m = Math.max(1, Math.round((W - 0.64) / 0.8)), sw = (W - 0.64) / m; for (let j = 0; j < n; j++) for (let e = 0; e < m; e++) { const t = 0.86 + hash2(Math.round((a[0] + j) * 3 + e * 7), Math.round(a[1] * 3 + j)) % 28 / 100; pas(j / n, (j + 1) / n, 0.32 + e * sw, 0.32 + (e + 1) * sw, 0, F2.set(PS.dlazba).multiplyScalar(t).getHex()); }
-      const r = Math.max(2, Math.round(D / 0.45)), PF = PS.pas || [0x3b3a36, 0xe2c42e], hr = [[0.03, a[0], a[1]], [W - 0.17, a[2], a[3]]].filter((q) => this.net.near(q[1], q[2], 4) < 2.4); for (let j = 0; j < r; j++) for (const [w] of hr) pas(j / r, (j + 1) / r, w, w + 0.14, 0.006, PF[(j + i) % 2]);
+      const r = Math.max(2, Math.round(D / (PS.krok || 0.45))), PF = PS.pas || [0x3b3a36, 0xe2c42e], hr = [[0.03, a[0], a[1]], [W - 0.17, a[2], a[3]]].filter((q) => this.net.near(q[1], q[2], 4) < 2.4); for (let j = 0; j < r; j++) for (const [w] of hr) pas(j / r, (j + 1) / r, w, w + 0.14, 0.006, PF[(j + i) % 2]);
     }
     b.quad(at(L, B), at(L2, B), at(L2, Y2), at(L, Y), sc); b.quad(at(R, Y), at(R2, Y2), at(R2, B), at(R, B), sc);
     if (i === 1) b.quad(at(L, Y), at(R, Y), at(R, B), at(L, B), sc);

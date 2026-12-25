@@ -44,7 +44,7 @@ export class Flota {
   draw(cars, ox, oz, lights, cam) {
     this.sv.zac(ox, oz);
     const n = this.m.map(() => 0), F = new THREE.Vector3(); let l = 0;
-    for (const c of cars) { if (n[c.k] >= this.max) continue; const i = n[c.k]++, o = this.m[c.k]; this._q.setFromEuler(this._e.set(c.p || 0, c.a, 0)); this._m.compose(this._p.set(c.x - ox, c.y, c.z - oz), this._q, this._1); o.setMatrixAt(i, this._m); o.setColorAt(i, this._c.setHex(c.c));
+    for (const c of cars) { if (n[c.k] >= this.max) continue; const i = n[c.k]++, o = this.m[c.k]; this._q.setFromEuler(this._e.set(c.p || 0, c.a, c.r || 0)); this._m.compose(this._p.set(c.x - ox, c.y, c.z - oz), this._q, this._1); o.setMatrixAt(i, this._m); o.setColorAt(i, this._c.setHex(c.c));
       if (lights && !c.off && l < this.max * 2) { const h = DRUHY[c.k].l / 2 + 0.03, fx = -Math.sin(c.a), fz = -Math.cos(c.a), dx = cam ? cam.x - c.x : 1, dz = cam ? cam.z - c.z : 1; if (dx * dx + dz * dz < 1.4e6) { this._m.compose(F.set(c.x - ox + fx * h, c.y, c.z - oz + fz * h), this._q, this._1); this.sv.auto(this._m, c.x - ox, c.y + (c.k > 1 ? 0.2 : 0), c.z - oz, fx, fz, h + 0.05, dx, dz); } for (const [q, s] of [[0, 1], [1, -1]]) { this._m.compose(F.set(c.x - ox + fx * h * s, c.y + (c.k > 1 ? 0.2 : 0), c.z - oz + fz * h * s), this._q, this._1); this.lm[q].setMatrixAt(l, this._m); } l++; } }
     this.sv.hotovo(); this.m.forEach((o, i) => { o.count = n[i]; o.position.set(ox, 0, oz); o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; }); this.lm.forEach((o) => { o.count = l; o.position.set(ox, 0, oz); o.instanceMatrix.needsUpdate = true; });
   }

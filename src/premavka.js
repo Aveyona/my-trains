@@ -88,9 +88,17 @@ export class Premavka {
     for (const q of this.lines) { if (q === l && l.len < 60) continue; const f = q.f; if (p.x < f.x0 - 6 || p.x > f.x1 + 6 || p.z < f.z0 - 6 || p.z > f.z1 + 6) continue; for (let i = 1; i < q.n; i++) { const x0 = q.g[2 * i - 2], z0 = q.g[2 * i - 1], dx = q.g[2 * i] - x0, dz = q.g[2 * i + 1] - z0, L = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((p.x - x0) * dx + (p.z - z0) * dz) / (L * L))), D = Math.hypot(x0 + dx * k - p.x, z0 + dz * k - p.z); if (D > 5) continue; const s = q.s[i - 1] + L * k; for (const d of [1, -1]) { if (q.f.o && q.f.o !== d) continue; if (q === l && Math.abs(s - (c.d > 0 ? l.len : 0)) < 8) continue; if (d > 0 ? s > q.len - 6 : s < 6) continue; const co = (dx / L * fx + dz / L * fz) * d; if (co < -0.5) continue; const sc = co + Math.random() * 0.9 + q.k[2] * 0.15 - D * 0.1 + (c.G && c.G.closed && q.x.some((x) => x.G === c.G && (!x.d || x.d === d)) ? 3 : 0); if (!best || sc > best.sc) best = { sc, q, s, d }; } } }
     if (best) { c.l = best.q; c.s = best.s; c.d = best.d; c.turn = 1; return true; } return false;
   }
-  ground(c, p) { // výška cesty: most, priecestie alebo terén
-    const f = c.l.f; let y; if (f.b === 'bridge') y = this.land.mosty.vyska(f, p.x, p.z); y = y ?? this.land.y(p.x, p.z, null);
+  ground(c, p, os) { // výška cesty: most, priecestie alebo terén; os = bod v osi cesty pre kraj mosta
+    const f = c.l.f; let y; if (f.b === 'bridge') { y = this.land.mosty.vyska(f, p.x, p.z); if (os) y = y ?? this.land.mosty.vyska(f, os.x, os.z); } y = y ?? this.land.y(p.x, p.z, null);
     if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
+  }
+
+  /** auto stojí na štyroch kolesách: výška, sklon do kopca aj bočný náklon presne podľa cesty pod ním */
+  poloz(c, p, y, cam, j, dt) {
+    const blizko = Math.hypot(c.x - cam.x, c.z - cam.z) < 600; if (!blizko) { c.y += (y - c.y) * j; c.p = c.r = 0; c.kol = 0; return; }
+    const B = DRUHY[c.k].l * 0.31, S = 0.78, sx = -Math.sin(c.a), sz = -Math.cos(c.a), q = this._q || (this._q = {}), h = (a, b) => { q.x = c.x + sx * a - sz * b; q.z = c.z + sz * a + sx * b; return this.ground(c, q, p) ?? y; };
+    const A = h(B, -S), D = h(B, S), E = h(-B, -S), F = h(-B, S), Y = (A + D + E + F) / 4, P = Math.atan2((A + D - E - F) / 2, 2 * B), R = Math.atan2((D + F - A - E) / 2, 2 * S), k = c.kol ? 1 - Math.exp(-dt * 18) : 1; c.kol = 1; // krátke tlmenie ako pruženie
+    c.y += (Y - c.y) * k; c.p = (c.p || 0) + (Math.max(-0.35, Math.min(0.35, P)) - (c.p || 0)) * k; c.r = (c.r || 0) + (Math.max(-0.25, Math.min(0.25, R)) - (c.r || 0)) * k;
   }
 
   update(cam, tr, dt, night) {
@@ -102,7 +110,7 @@ export class Premavka {
       const v0 = l.k[0] * c.f * (c.turn > 0 ? 0.45 : 1), st = 2 + c.v * 1.2 + c.v * (c.v - vL) / 4.5, a = 1.7 * (1 - (c.v / v0) ** 4 - (gap < 200 ? (Math.max(2, st) / Math.max(0.3, gap)) ** 2 : 0)); c.v = Math.max(0, c.v + Math.max(-7, a) * dt); if (c.turn > 0) c.turn -= dt * 0.6; c.s += c.v * c.d * dt; if (c.s > l.len || c.s < 0) { if (!this.hop(c)) c.dead = true; } }
     const vis = []; for (const c of this.cars) { if (c.dead) continue; this.pt(c.l, Math.max(0, Math.min(c.l.len, c.s)), p); if (!this.inside(p.x, p.z, 1.15)) { c.dead = true; continue; }
       const o = c.l.f.o && c.l.k[1] < 2 ? 0 : c.l.k[1] * (c.l.f.o ? c.lp : 1), fx = p.tx * c.d, fz = p.tz * c.d, x = p.x - fz * o, z = p.z + fx * o, A = Math.atan2(-fx, -fz), y = this.ground(c, p); if (y === null) continue; if (c.a === null) { c.a = A; c.x = x; c.z = z; c.y = y; }
-      let da = A - c.a; while (da > Math.PI) da -= 6.283185; while (da < -Math.PI) da += 6.283185; const k = 1 - Math.exp(-dt * (2 + c.v * 0.5)); c.a += da * k; const j = Math.hypot(x - c.x, z - c.z) > 14 ? 1 : 1 - Math.exp(-dt * 7); c.x += (x - c.x) * j + fx * c.v * dt * (1 - j); c.z += (z - c.z) * j + fz * c.v * dt * (1 - j); const dy = y - c.y; c.p = (c.p || 0) * 0.9 + 0.1 * (c.v > 1 && dt > 0 ? Math.max(-0.15, Math.min(0.15, Math.atan2(dy * j, c.v * dt || 1))) : 0); c.y += dy * j; vis.push(c); }
+      let da = A - c.a; while (da > Math.PI) da -= 6.283185; while (da < -Math.PI) da += 6.283185; const k = 1 - Math.exp(-dt * (2 + c.v * 0.5)); c.a += da * k; const j = Math.hypot(x - c.x, z - c.z) > 14 ? 1 : 1 - Math.exp(-dt * 7); c.x += (x - c.x) * j + fx * c.v * dt * (1 - j); c.z += (z - c.z) * j + fz * c.v * dt * (1 - j); this.poloz(c, p, y, cam, j, dt); vis.push(c); }
     this.cars = this.cars.filter((c) => !c.dead); this.fl.draw(vis, Math.round(cam.x / 200) * 200, Math.round(cam.z / 200) * 200, night > 0.4, cam);
   }
 }

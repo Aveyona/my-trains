@@ -46,7 +46,7 @@ function mytn_roadmap() {
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Karta Stavby: presné modely mimo staníc, prvá Vodná elektráreň Bešeňová', 1 ),
 			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
-			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky), Liptovská Teplá a Lisková zastávka', 1 ),
+			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky), Liptovská Teplá, Lisková zastávka a Ružomberok', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
 			array( 'Skúšobná jazda z editora, porovnanie, meranie výkonu', 0 ),
@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.51.0', '25. 12. 2026', 'Stanica Ružomberok: historická budova s vyrezávaným štítom a vežičkou, kryté nástupište na liatinových stĺpoch s reťazami, stavadlová veža a prednádražie. Cesty vedľa trate sú naprieč rovné aj na násype a v záreze. Autá stoja na štyroch kolesách a presne kopírujú sklon cesty.' ),
 		array( '0.50.1', '25. 12. 2026', 'Z nástupíšť zmizli lampy v tvare T. V noci stanicu osvetľujú okná a svietidlá na stenách staničnej budovy.' ),
 		array( '0.50.0', '25. 12. 2026', 'Cesty v kopci sú zarezané do svahu: vozovka je naprieč vodorovná, hore je zárez a dole násyp. Platí to pre všetky cesty pre autá na Slovensku.' ),
 		array( '0.49.1', '25. 12. 2026', 'Vlak vypravuje sprievodca: zamáva zeleným terčíkom, zapíska a nastúpi. Výpravca v červenej čiapke je už bez terčíka, stojí pri staničnej budove a sleduje vlaky.' ),
