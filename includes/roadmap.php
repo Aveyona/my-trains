@@ -38,7 +38,7 @@ function mytn_roadmap() {
 			array( 'Cesty s premávkou, závory, autá na priecestiach a parkovisku', 1 ),
 			array( 'Okolie staníc uložené v databáze, prvá Liptovská Teplá', 1 ),
 			array( 'Depo: hala s rušňom a vozňom, lietanie, vstup do kabíny, farba rušňa pre každého hráča, správa modelov', 1 ),
-			array( 'Vylepšiť model rušňa rad 350', 0 ),
+			array( 'Rušeň rad 350 v dnešnej podobe ZSSK, kabína s ETCS', 1 ),
 			array( 'Ďalšie rušne', 0 ),
 		) ),
 		array( 'n' => 4, 'title' => 'Map editor', 'status' => 'now', 'goal' => 'Správca upravuje krajinu a stanice, hra zvyšok generuje podľa mapy.', 'items' => array(
@@ -61,6 +61,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.28.0', '25. 12. 2026', 'Rušeň 350 v dnešnej podobe ZSSK: nový náter, okná a žalúzie na bokoch, odporníková skriňa a izolátory na streche, plné kolesá, tlmiče, hadice a pieskovače na podvozkoch, žlté stúpadlá, popisy na ráme. Kabína s obrazovkou ETCS: povolená rýchlosť, vzdialenosť k zmene rýchlosti, stanica a stav brzdy. Hnedý pult, zošit s poriadkom, reproduktor. V depe sa dá nafarbiť aj kabína a rám.' ),
 		array( '0.27.0', '25. 12. 2026', 'Map editor: vpravo je zoznam staníc podľa vzdialenosti od miesta, na ktoré sa pozeráš, s počtom zmenených objektov a dátumom poslednej zmeny. Stanica je skupina objektov: budova, nástupištia, lavičky, lampy, stromy a blízke okolie. Druhá karta ukazuje všetky druhy objektov krajiny. Skryť sa dajú aj lavičky, lampy, tabule, prístrešky, strechy, zastávky, stĺpy a kontajnery.' ),
 		array( '0.26.1', '25. 12. 2026', 'Kabína rušňa 350: uzavretý roh medzi čelným oknom a dverami, stĺpiky s lištami a nitmi podľa skutočnej kabíny, sklo v čelných a bočných oknách, opravené tesnenie. Lišta posuvného okna už nezakrýva výhľad.' ),
 		array( '0.26.0', '25. 12. 2026', 'Depo: veľká hala, v ktorej si každý hráč prezrie rušeň a vozne. Lieta sa W A S D, Q hore, E dole, kláves L vstúpi do kabíny a V prejde na druhé stanovište. V menu vľavo sa vyberá rušeň a vozeň a nastavuje vlastná farba rušňa, ktorú v hre vidia aj ostatní. Správca má v depe úpravy modelov a knihu údržby.' ),

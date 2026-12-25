@@ -7,7 +7,7 @@ import { hala, smie, HALA } from './hala.js';
 import { farbyRusna, nafarbi, hex } from './farby.js';
 import { POLIA, model, pouzi, povodne } from './upravy-modelov.js';
 
-const VZORY = [['Pôvodný', null], ['Modrý', { hlavna: '#1d4f91', pas: '#e9edf0', strecha: '#7f8488' }], ['Zelený', { hlavna: '#2c6b3f', pas: '#e8dfb8', strecha: '#7f8488' }], ['Žltý', { hlavna: '#e0a315', pas: '#20344f', strecha: '#5d6366' }], ['Čierny', { hlavna: '#22262a', pas: '#c8322a', strecha: '#3b4043' }], ['Biely', { hlavna: '#e6e8e6', pas: '#1d5fa8', strecha: '#8b9195' }]];
+const VZORY = [['ZSSK', null], ['Modrý', { hlavna: '#1d4f91', kabina: '#8fa3b5' }], ['Zelený', { hlavna: '#2c6b3f', pas: '#e8dfb8', kabina: '#d9cf9f' }], ['Žltý', { hlavna: '#e0a315', pas: '#20344f', kabina: '#e0a315', ram: '#20344f' }], ['Čierny', { hlavna: '#22262a', pas: '#c8322a', kabina: '#3b4043', ram: '#22262a' }], ['Retro', { hlavna: '#b3151b', pas: '#f0e6cc', kabina: '#b3151b', ram: '#8e1116' }]];
 const LX = HALA.kol[1], VX = HALA.kol[2], VZ = 4.2, LZ = 1.6;
 const CHODZA = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyQ: 'u', KeyE: 'd' };
 
@@ -44,7 +44,7 @@ export class Depo {
   von(spat) { if (this.vnutri === 'vozen') this.vlak.vstup(0); this.vnutri = null; if (spat && this.pred) Object.assign(this.P, this.pred); this.tip(); this.znacky(); }
   /** V: druhé stanovište */
   druhe() { if (this.vnutri !== 'rusen') { this.vstup('rusen'); if (this.vnutri !== 'rusen') return; } const c = this.h.cab(), i = this.K.z < 0 ? 1 : 0, p = c.standAt[i]; this.K = { x: p.x, z: p.z, yaw: c.seats[i].yaw, pitch: -0.12 }; this.panel(); }
-  panel() { this.h.cab().panel({ time: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }), dir: 'VPRED', st: 'Depo', kv: 0, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 3.8, power: 0, brake: 0, km: 0, lim: 5, sed: this.K.z < 0 ? 0 : 1 }, 0); }
+  panel() { this.h.cab().panel({ time: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }), dir: 'VPRED', st: 'Depo', kv: 0, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 3.8, power: 0, brake: 0, km: 0, lim: 5, sd: '', gr: 'Rovina', sed: this.K.z < 0 ? 0 : 1 }, 0); }
 
   // ---------------------------------------------------------------- každý snímok
   krok(dt) {

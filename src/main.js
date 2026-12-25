@@ -302,7 +302,7 @@ function start(data) {
   function dash() {
     const kmh = Math.abs(S.v) * 3.6, st = I.st && net.stations[I.st.i], el = net.edges[S.front.e].el;
     const D = udaje = { time: clock(), dir: S.rev > 0 ? 'VPRED' : 'VZAD', st: st ? st.name : '', sd: st ? dist(Math.max(0, I.st.d)) : '', nl: I.nl ? 'o ' + dist(I.nl.d) + ': ' + I.nl.v + ' km/h' : '', sw: I.sw ? 'Výhybka o ' + dist(I.sw.d) + ' ' + ['▲ rovno', '► vpravo', '◄ vľavo'][(I.sw.dir + 3) % 3] : '', gr: Math.abs(S.pitch) > 0.0008 ? (S.pitch > 0 ? 'Stúpanie ' : 'Klesanie ') + Math.round(Math.abs(S.pitch) * 1000) + ' ‰' : 'Rovina',
-      v: kmh, km: S.dist / 1000, lim: I.lim, over: kmh > I.lim + 3, kv: el ? 3.05 - S.tract * 0.25 : 0, hv: S.hv, osv: S.osv, sed: S.sit >= 0 ? S.sit : S.wz < 0 ? 0 : 1, i1: S.tract * 760, kn: Math.abs(S.F || 0) / 1000, pipe: S.emerg ? 0 : 5 - S.brake * 0.15, cyl: S.cyl, power: S.power, brake: S.brake, emerg: S.emerg }; cab.panel(D, Math.max(sky.night, tunnel() ? 1 : 0)); prv.obnov();
+      v: kmh, km: S.dist / 1000, lim: I.lim, over: kmh > I.lim + 3, ciel: I.nl ? I.nl.d : I.st ? Math.max(0, I.st.d) : -1, kv: el ? 3.05 - S.tract * 0.25 : 0, hv: S.hv, osv: S.osv, sed: S.sit >= 0 ? S.sit : S.wz < 0 ? 0 : 1, i1: S.tract * 760, kn: Math.abs(S.F || 0) / 1000, pipe: S.emerg ? 0 : 5 - S.brake * 0.15, cyl: S.cyl, power: S.power, brake: S.brake, emerg: S.emerg }; cab.panel(D, Math.max(sky.night, tunnel() ? 1 : 0)); prv.obnov();
   }
   const clock = () => { const h = (S.hour + S.t / 3600 + 24) % 24; return String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h * 60 % 60)).padStart(2, '0'); };
   const dist = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');

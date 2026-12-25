@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_FARBY_KLUCE = array( 'hlavna', 'pas', 'strecha', 'podvozok', 'doplnky' );
+const MYTN_FARBY_KLUCE = array( 'hlavna', 'pas', 'kabina', 'ram', 'strecha', 'podvozok', 'doplnky' );
 
 function mytn_farba_ok( $f ) {
 	return is_string( $f ) && 1 === preg_match( '/^#[0-9a-f]{6}$/i', $f );
