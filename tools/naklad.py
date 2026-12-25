@@ -51,13 +51,115 @@ def trasa(a, b):
 UI, MEM, G = {json.dumps(u): i for i, u in enumerate(U)}, {}, GR['g']
 
 
+VLAK = 285  # metre: najdlhší nákladný vlak s rušňom a rezervou
+hlavna = lambda e: bool(E[e][2].get('m', 0))
+
+
+def vedlajsie(e, d):
+    """hrany vedľajších koľají, na ktoré sa dá pokračovať z hrany e v smere d: [(hrana, smer)]"""
+    return [(k >> 1, -1 if k & 1 else 1) for k in E[e][2].get('b' if d > 0 else 'a', []) or [] if k >> 1 in E and not hlavna(k >> 1)]
+
+
+def chvost(p):
+    """koľko metrov od čela vlaku dozadu je súvisle na vedľajšej koľaji"""
+    x = 0
+    for e, a, b, _ in reversed(p):
+        if hlavna(e):
+            return x
+        x += abs(b - a)
+        if x > VLAK:
+            break
+    return x
+
+
+def posun(p):
+    """vlak zájde na vedľajšej koľaji tak ďaleko, aby aj posledný vozeň uvoľnil hlavnú koľaj; vráti (cesta, zmestí sa)"""
+    if hlavna(p[-1][0]):
+        return p, False
+    chyba, vid = VLAK - chvost(p), {q[0] for q in p}
+    while chyba > 0:
+        e, a, b, d = p[-1]
+        o = vedlajsie(e, d)
+        rezerva = 12
+        dalej = next(((j, m) for j, m in o if j not in vid and (E[j][1][-1] > 60 or vedlajsie(j, m))), None)
+        volne = (E[e][1][-1] - b if d > 0 else b) - (0 if dalej else rezerva)
+        x = max(0, min(chyba, volne))
+        p = p[:-1] + [(e, a, b + d * x, d)]
+        chyba -= x
+        if chyba <= 0 or not dalej:
+            break
+        j, m = dalej
+        vid.add(j)
+        z0 = 0.0 if m > 0 else E[j][1][-1]
+        p = p[:-1] + [(e, a, E[e][1][-1] if d > 0 else 0.0, d), (j, z0, z0, m)]
+    if abs(p[-1][2] - p[-1][1]) < 1 and len(p) > 1:
+        p = p[:-1]
+        e, a, b, d = p[-1]
+        p = p[:-1] + [(e, a, max(1.0, min(E[e][1][-1] - 1, b)), d)]
+    return p, chyba <= 5
+
+
+def najdi(a, b, lim, z):
+    """cesta na takú vedľajšiu koľaj v b, na ktorú sa vlak zmestí celý; keď taká nie je, na najdlhšiu z nich"""
+    vse, naj = POS[b], None
+    try:
+        for _ in range(5):
+            p = cesta(a, b, lim, z, True)
+            if not p or (z and (p[0][0] != z[0] or p[0][3] != z[2])):
+                break
+            kon = p[-1][0]
+            q, ok = posun(p)
+            if naj is None or ok or chvost(q) > chvost(naj[0]) and not hlavna(kon):
+                naj = (q, ok)
+            if ok or hlavna(kon):
+                break
+            POS[b] = [x for x in POS[b] if x[0] != kon]
+            if not POS[b]:
+                break
+    finally:
+        POS[b] = vse
+    return naj or (None, False)
+
+
+def starty(a):
+    """miesta na vedľajších koľajach, z ktorých vlak vyrazí celý mimo hlavnej koľaje: [(hrana, poloha, smer)]"""
+    if a not in STARTY:
+        o = []
+        for e, q in POS[a]:
+            if hlavna(e):
+                continue
+            for d in (1, -1):
+                r, j, m, vid = (q if d > 0 else E[e][1][-1] - q), e, d, {e}  # čo je za čelom vlaku
+                while r < VLAK + 5:
+                    n = next(((k, -g) for k, g in vedlajsie(j, -m) if k not in vid), None)
+                    if not n:
+                        break
+                    j, m = n
+                    vid.add(j)
+                    r += E[j][1][-1]
+                pred = E[e][1][-1] - q if d > 0 else q
+                x = max(0, min(VLAK + 5 - r, pred - 12))
+                if r + x >= VLAK - 5:
+                    o.append((e, round(q + d * x, 1), d))
+        STARTY[a] = o[:6]
+    return STARTY[a]
+
+
+STARTY = {}
+
+
 def noha(a, b, z):
-    """koľajový sled z a (z miesta z) na vedľajšiu koľaj v b: (poradie sledu, koniec, dĺžka) alebo None"""
+    """koľajový sled z a (z miesta z) na vedľajšiu koľaj v b: (poradie sledu, koniec, dĺžka, vedľajšia, zmestí sa) alebo None"""
     k = (a, b, z)
     if k not in MEM:
         dl = math.hypot((ST[a][1] - ST[b][1]) / 1e7 * KX, (ST[a][2] - ST[b][2]) / 1e7 * KY)
-        p = cesta(a, b, max(4000, dl * 1.7), z, True)
-        if not p or (z and (p[0][0] != z[0] or p[0][3] != z[2])):
+        lim, ok = max(4000, dl * 1.7), False
+        if z:
+            p, ok = najdi(a, b, lim, z)
+        else:
+            C = [q for q in (najdi(a, b, lim, y) for y in starty(a)) if q[0]]
+            p, ok = min(C, key=lambda q: (not q[1], sum(abs(x[2] - x[1]) for x in q[0]))) if C else najdi(a, b, lim, None)
+        if not p:
             MEM[k] = None
         else:
             f = lambda i, q: round(q / max(1e-9, E[i][1][-1]) * 1e4)
@@ -71,7 +173,7 @@ def noha(a, b, z):
             g = '%d-%d' % (a, b)
             if g not in G:
                 G[g] = delta(dp([x for q in p for x in usek(*q[:3])], 90))
-            MEM[k] = (UI[t], (p[-1][0], p[-1][2], p[-1][3]), sum(abs(q[2] - q[1]) for q in p), not E[p[-1][0]][2].get('m', 0))
+            MEM[k] = (UI[t], (p[-1][0], p[-1][2], p[-1][3]), sum(abs(q[2] - q[1]) for q in p), not hlavna(p[-1][0]), ok)
     return MEM[k]
 
 
@@ -122,10 +224,29 @@ def obsad(u, a, b):
             bisect.insort(RES[RR[u][q] >> 1], (a + D * RR[u][q + 1] / 1000 + p, a + D * RR[u][q + 2] / 1000 + p, RR[u][q] & 1))
 
 
+POD = {}
+
+
+def pod(u):
+    """hrany pod stojacim vlakom na konci sledu"""
+    if u not in POD:
+        k = U[u]
+        x, o = 0, []
+        for q in range(len(k) - 2, 1, -2):
+            e, d = k[q] >> 1, k[q] & 1
+            f = k[1] / 1e4 * E[e][1][-1]
+            o.append(e)
+            x += (E[e][1][-1] - f if d else f) if q == len(k) - 2 else k[q + 1]
+            if x > VLAK:
+                break
+        POD[u] = o
+    return POD[u]
+
+
 def stoj(u, a, b):
-    e = U[u][-2] >> 1
-    for p in (-2880, 0, 2880):
-        KOL[e].append((a + p, b + p))
+    for e in pod(u):
+        for p in (-2880, 0, 2880):
+            KOL[e].append((a + p, b + p))
 
 
 for T, L in zip(GR['tr'], TR['t']):
@@ -170,7 +291,7 @@ def volno(u, t, D, max_):
 
 
 def kolaj(u, a, b):
-    return all(b + 6 < x or a - 6 > y for x, y in KOL.get(U[u][-2] >> 1, ()))
+    return all(b + 6 < x or a - 6 > y for e in pod(u) for x, y in KOL.get(e, ()))
 
 
 # 3. rozvrh
@@ -198,7 +319,7 @@ for kolo in range(14):
                 od = volno(m[0], t1, D, 260)
                 if od is None or not kolaj(m[0], od + D, od + D + 10) or kr and not kolaj(kr[-1][0], kr[-1][2], od):
                     continue
-                c = od + D + (len(B) - j) * 14
+                c = od + D + (len(B) - j) * 14 + (0 if m[4] else 260 if j < len(B) - 1 else 40)  # radšej stanica, kde sa vlak zmestí na odstavnú koľaj celý
                 if naj is None or c < naj[0]:
                     naj = (c, j, m, od, D)
         if naj is None:
