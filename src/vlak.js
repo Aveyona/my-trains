@@ -4,16 +4,10 @@ import { VAGONY } from './modely/vagony/index.js';
 import { oknaVozna } from './svetla.js';
 import { paleta, prefarbi } from './farby.js';
 import { ROZ, F, podvozok, naprava, kridlo } from './modely/vagony/spolocne.js';
+import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu } from './dvojica.js';
 import { Ludia, nahoda, sprievodca } from './modely/vagony/ludia.js';
 
-const U = { uLit: { value: 0.2 }, uCas: { value: 0 } };
-const LM = new THREE.MeshLambertMaterial({ vertexColors: true });
-LM.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLit;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0,0.93,0.8) * uLit;'); };
-LM.customProgramCacheKey = () => 'vagon';
-const HM = new THREE.MeshLambertMaterial({ vertexColors: true }); // ľudia: hlavy sa pomaly otáčajú
-HM.onBeforeCompile = (s) => { LM.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pa; uniform float uCas;\nmat2 otoc(){float f=sin(uCas*0.23+pa.w*1.7)+sin(uCas*0.11+pa.w*3.1);float a=pa.w<0.5?0.0:0.42*smoothstep(0.35,1.1,abs(f))*sign(f);return mat2(cos(a),-sin(a),sin(a),cos(a));}').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal.xz=otoc()*objectNormal.xz;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz=pa.xz+otoc()*(transformed.xz-pa.xz);'); };
-HM.customProgramCacheKey = () => 'ludia';
 const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x20333a, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.6, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.5 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
 const KR = {}, kr = (w) => KR[w] || (KR[w] = kridlo(w)), LSK = new THREE.MeshLambertMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), SG = new THREE.PlaneGeometry(1, 1.02);
 const HOTOVE = {};
@@ -61,7 +55,11 @@ export class Vlak {
   /** koľko vozňov za rušňom sa dá prejsť pešo */
   spocitaj() { let n = 0; while (this.voz[n] && !this.voz[n].t.m.nakl) n++; this.osob = n; }
   detail(on) { this.det = on; for (const v of this.voz) if (v.sklo) v.sklo.material = on ? SKLO : TMA; }
-  get ludi() { return this.voz.reduce((a, v) => a + v.n, 0); }
+  get ludi() { return this.voz.reduce((a, v) => a + v.n, (this.loko && this.loko.osob && this.loko.osob.ludi) || 0); }
+  /** vezie tento vlak cestujúcich? motorový vozeň ich má priamo v riadenom vozidle (spec.osob) */
+  get vezie() { return this.osob > 0 || !!(this.loko && this.loko.osob); }
+  /** vozidlá s dverami pre cestujúcich: { G, dv } a pri motorovom vozni aj { dvere: polohy z, sirka, F }; this.telo = karoséria riadeného vozidla */
+  prevoz() { const o = this.loko && this.loko.osob, V = this.voz.filter((w) => !w.t.m.nakl); return o && this.telo ? [{ G: this.telo, ...o }, ...V] : V; }
 
   // --- pohyb: P = hrany od konca vlaku po čelo, d = smer hrany vzhľadom na vlak
   place(mid, celo) {

@@ -1,4 +1,5 @@
 // Cestovný poriadok a hľadanie cesty: medzi stanicami (graf SR z assets/mapa-sr.json) a po koľajach (výhybky pred vlakom).
+import { jeVozen } from './kategorie.js';
 const UZLY = ['Bratislava hlavná stanica', 'Trnava', 'Leopoldov', 'Trenčín', 'Púchov', 'Žilina osobná stanica', 'Čadca', 'Vrútky', 'Kraľovany', 'Ružomberok', 'Liptovský Mikuláš', 'Poprad-Tatry', 'Spišská Nová Ves', 'Kysak', 'Košice', 'Prešov', 'Banská Bystrica', 'Zvolen osobná stanica', 'Lučenec', 'Fiľakovo', 'Nitra', 'Nové Zámky', 'Štúrovo', 'Prievidza', 'Michalovce', 'Humenné', 'Trebišov', 'Čierna nad Tisou', 'Plešivec', 'Levice', 'Topoľčany', 'Malacky', 'Kúty', 'Galanta', 'Dunajská Streda', 'Komárno'];
 
 /** najkratšia cesta v grafe staníc bez obrátenia vlaku; uzol = stanica*2 + smer; vráti [{k, d}] */
@@ -15,7 +16,7 @@ export function ponuka(g, stanice, st, smer) {
   const o = [c[0]]; for (const m of [60000, 160000]) { const q = c.find((x) => x.d > Math.max(m, o[o.length - 1].d * 1.4)); if (q) o.push(q); } return o;
 }
 /** druh vlaku podľa súpravy */
-export const druhVlaku = (voz, VAG) => (!voz.length ? 'Lv' : voz.some((v) => VAG[v] && VAG[v].servis) ? 'Sl' : voz.some((v) => VAG[v] && VAG[v].nakl) ? 'Pn' : voz.length > 5 ? 'R' : 'Os');
+export const druhVlaku = (voz, VAG, rus = '') => (!voz.length ? (jeVozen(rus) ? 'Os' : 'Lv') : voz.some((v) => VAG[v] && VAG[v].servis) ? 'Sl' : voz.some((v) => VAG[v] && VAG[v].nakl) ? 'Pn' : voz.length > 5 ? 'R' : 'Os');
 const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0], Sl: [42, 0] };
 
 /** zostaví poriadok: body so skutočným časom (ms) */

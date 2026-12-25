@@ -21,7 +21,7 @@ export function naplanuj(cp, druh, voz, VAG, rnd = Math.random) {
   if (druh === 'naklad' && voz.length) { posun(0, PRACE.nakladka.t * 1000 + 15000); cp.prace = [{ typ: 'nakladka', i: 0, g: 0 }, { typ: 'vykladka', i: z, g: 0 }]; cp.tony = tony(voz, VAG); }
   else if (druh === 'servis') {
     const T = PRE[!voz.length ? 'sam' : voz.includes('UTR') || voz.includes('UPP') ? 'trolej' : voz.includes('UKO') || voz.includes('UZE') || voz.includes('UPK') ? 'oprava' : voz.length > 2 || voz.includes('UPS') ? 'podbijanie' : 'kontrola'], U = []; for (let i = 1; i <= z; i++) if (B[i].d - B[i - 1].d > 1900) U.push(i); const n = Math.min(4, U.length, 1 + Math.floor(B[z].d / 8000)); for (let k = 0; k < n; k++) { const i = U[Math.floor((k + 0.5) * U.length / n)], typ = T[(k + (rnd() * 4 | 0)) % 4]; cp.prace.push({ typ, i, f: 0.3 + rnd() * 0.4, g: 0 }); const o = PRACE[typ]; for (let q = i; q <= z; q++) { const ms = (o.t || 60) * 1000 + 100000; B[q].pr += ms; B[q].od += ms; } }
-  } else if (druh !== 'rusen') cp.ludia = { kap: voz.reduce((a, v) => a + (VAG[v] && !VAG[v].nakl ? (v === 'WR' ? 12 : v === 'WL' || v === 'LE' ? 40 : 62) : 0), 0), vo: 0, spolu: 0 };
+  } else if (druh !== 'rusen') cp.ludia = { kap: voz.reduce((a, v) => a + (VAG[v] && !VAG[v].nakl ? (v === 'WR' ? 12 : v === 'WL' || v === 'LE' ? 40 : 62) : 0), 0) || 90, vo: 0, spolu: 0 };
   return cp;
 }
 

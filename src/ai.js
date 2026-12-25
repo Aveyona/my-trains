@@ -47,7 +47,7 @@ export class AiVlaky {
   /** kl = vozne, rus = typ rušňa, fa = farby hráča; ten istý vlak dostane vždy ten istý rušeň, aj po havárii */
   postav(kl, rus, fa) {
     const kk = [kl.join(), rus, fa ? JSON.stringify(fa) : ''].join('|'), k = this.sklad.findIndex((g) => g.kk === kk && g.gen === this.h.net.gen); if (k >= 0) { const g = this.sklad.splice(k, 1)[0]; g.N.state = new Map(); g.V.loc = false; return g; } for (const g of this.sklad.splice(0)) if (g.gen !== this.h.net.gen || this.sklad.length > 1) this.zrus(g); else this.sklad.push(g);
-    const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(fa, rus); V.spolu = true; V.set(kl, L.spec); V.det = this.h.vlak.det; V.detail(V.det); this.h.scene.add(L.body, L.head, ...L.bogies); return { kk, kl: kl.join(), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, ok: true };
+    const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(fa, rus); V.spolu = true; V.set(kl, L.spec); V.telo = L.body; V.det = this.h.vlak.det; V.detail(V.det); this.h.scene.add(L.body, L.head, ...L.bogies); return { kk, kl: kl.join(), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, ok: true };
   }
   /** cestujúci sa pripravia po jednom type vozňa ešte v menu */
   priprav() { if (!this.zap || !this.trate) return; this.pr = this.pr || TAM.slice(); const t = this.pr.pop(); if (!t) return; const V = new Vlak(new THREE.Scene(), this.h.net); V.spolu = true; V.set([t], this.h.spec()); }
@@ -88,7 +88,7 @@ export class AiVlaky {
     if (ja) ja.cesta = new Map(cesta.map((q) => [q.e, q.sign]));
     for (const { T } of this.K || []) {
       const g0 = this.V.get(T.id); let of = this.off.get(T.id) || 0; if (g0 && g0.rate !== undefined && !T.hav) { const r = ub > 1200 && g0.pr ? 0 : g0.rate; if (r < 1) of += ub * (1 - r); else if (of > 0) of = Math.max(0, of - ub * 0.15); if (of > 9e5 && !(g0.pr && g0.pr.o.vrak)) { this.skryte.set(T.id, t + 6e5); of = 0; } if (of) this.off.set(T.id, of); else this.off.delete(T.id); } const p = graf.poloha(T, now - of); if (!p || this.skryte.has(T.id)) { const g = this.V.get(T.id); if (g) { this.vidno(g, false); g.t = null; } continue; }
-      let g = this.V.get(T.id); if (!g) { if (t - this.tN < 700) continue; this.tN = t; const dr = this.druh(T), v = SUP[dr]; g = this.postav(v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id), this.h.rusenVlaku(T.id, dr === 'servis')); g.novy = 1; g.vrak = 0; g.t = null; g.rate = undefined; g.pr = null; this.V.set(T.id, g); } g.T = T;
+      let g = this.V.get(T.id); if (!g) { if (t - this.tN < 700) continue; this.tN = t; const dr = this.druh(T), v = SUP[dr], mv = dr === 'osobak' && T.id % 3 === 0; g = this.postav(mv ? [] : v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id), mv ? '812' : this.h.rusenVlaku(T.id, dr === 'servis')); g.novy = 1; g.vrak = 0; g.t = null; g.rate = undefined; g.pr = null; this.V.set(T.id, g); } g.T = T;
       let rate = 1, d = this.hlas(T, p, g.V); if (d && !p.havaria && !this.volno && this.vyhniSa(T, g, d, O, t)) d = this.hlas(T, p, g.V); if (!d) { this.vidno(g, false); g.t = null; continue; }
       if (!p.havaria) { // brzdenie pred prekážkou a čakanie na voľnú jednokoľajku
         const q = this.prekazka([[d.e, d.d, d.s], ...d.c], O, T.id, 1800), cuz = q && (q.o.id === 'ja' || q.o.hrac || q.o.vrak || (q.oproti && q.o.ob && !this.ob.has(T.id)) || (!q.oproti && (q.o.v < 0.5 || of > 1500 || (this.off.get(q.o.id) || 0) > 1500))); g.pr = null;
