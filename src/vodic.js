@@ -1,0 +1,14 @@
+// Postava rušňovodiča na sedadle, viditeľná zvonku cez okná stanovišťa. POZ = oči na prvom stanovišti [x, y, z] podľa cab.seats a cab.eyeSit.
+import * as THREE from 'three';
+import { Ludia } from './modely/vagony/ludia.js';
+import { HM } from './modely/vagony/materialy.js';
+
+const POZ = { 350: [0.62, 3.08, -6.42], 363: [0.62, 3.08, -6.64], 362: [0.62, 3.08, -6.64], 163: [0.62, 3.08, -6.64], 162: [0.62, 3.08, -6.64], 263: [0.62, 3.08, -6.64], 361: [0.62, 3.08, -6.64], 754: [0.62, 3.08, -6.26], 750: [0.62, 3.08, -6.26], 757: [0.62, 3.08, -6.26], 751: [0.76, 3.08, -6.34], 752: [0.76, 3.08, -6.34], 742: [0.86, 3.06, -3.33], 721: [0.98, 3.06, -4.33], 383: [0.5, 3.1, -7.62], 240: [0.5, 3.08, -6.08], 183: [0.64, 3.02, -7.38], 131: [0.62, 3.08, -6.84], 812: [0.52, 2.5, -5.74], 840: [0, 2.47, -7.62], 671: [0, 2.68, -11.62], 660: [0, 2.5, -10.92], 561: [0, 2.7, -11.52], '69muv': [0.78, 2.36, -2.28], '69muvr': [0.78, 2.36, -2.28] };
+const OBLEK = [{ hore: 0x24406b, dole: 0x1d2536 }, { hore: 0xe2701c, dole: 0x2a3242 }, { hore: 0x5a6b78, dole: 0x23262b }, { hore: 0x7f9fc0, dole: 0x1c2233 }], G = [];
+/** podoba k = 0–3 */
+export function vodic(k = 0) {
+  k %= OBLEK.length; if (!G[k]) { const L = new Ludia(77 + k * 13); L.sedi(0, -1.2, 0.02, 0, 'nic', { zena: k === 3, plet: [0xe0ae8a, 0xdca683, 0xe8b896, 0xf0c6a6][k], vlasy: [0x4a3020, 0x2a1c14, 0x9a9690, 0x6b4a2c][k], topanky: 0x151515, plesaty: false, okuliare: k === 2, sluch: false, m: 1, ...OBLEK[k] }); G[k] = L.build(); }
+  const m = new THREE.Mesh(G[k], HM); m.name = 'vodic'; return m;
+}
+/** posadí postavu do exteriéru cudzieho vlaku na predné stanovište */
+export function posad(L, id, k) { const p = POZ[id]; if (!p) return; const m = vodic(k); m.position.set(...p); L.body.add(m); L.vodic = m; }

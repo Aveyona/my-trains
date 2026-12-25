@@ -9,7 +9,7 @@ export class Pristroje {
   /** h = { S, snd, toast, start, P(), VYCH, cab(), spec(), vlak(), tlak(), pocasie, tunel(), noc(), turbo(), ot(), voda() } */
   constructor(h) { this.h = h; this.nova(); }
   /** nová jazda: plný vzduchojem a piesok, studené motory */
-  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, tm: 40, tk: 18, tv: 20, rosa: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; }
+  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; }
   /** poloha prepínača; čo rušeň v kabíne nemá, beží samo */
   p(id) { const c = this.h.cab(); if (this.kab !== c) { this.kab = c; this.ma = new Set((c.prvky || []).map((q) => q.id)); } return this.ma.has(id) ? this.h.P()[id] : this.h.VYCH(id); }
   povedz(k, t, c = 'bad', po = 45) { const n = performance.now(); if (n - (this.T[k] || -1e9) < po * 1000) return; this.T[k] = n; this.h.toast(t, c); }
@@ -54,6 +54,7 @@ export class Pristroje {
     if (this.tk < 7) this.povedz('zima', 'Na stanovišti je ' + st(this.tk) + '. Zapni <b>kúrenie</b>.', '', 300); if (this.tk > 33) this.povedz('horuco', 'Na stanovišti je ' + st(this.tk) + '. Uber kúrenie alebo pridaj <b>vetranie</b>.', '', 300);
     // rosa na čelnom skle
     const a = this.h.pocasie.a || {}, vlh = 0.22 + 0.5 * min(1, (a.dazd || 0) * 2) + 0.5 * min(1, (a.sneh || 0) * 2) + max(0, min(0.7, (12 - vo) / 20)) - vt * 0.2 - (this.p('nohy') ? 0.05 : 0) - (this.p('sklo') ? 1.6 : 0), rc = max(0, min(1, vlh)); this.rosa = ku(this.rosa, rc, dt, rc > this.rosa ? 45 : 14); if (this.rosa > 0.45) this.povedz('rosa', 'Čelné sklo sa rosí. Zapni jeho <b>vyhrievanie</b> alebo pridaj vetranie.', '', 120);
+    const zc = max(0, min(1, vlh + vt * 0.2 + (this.p('sklo') ? 1.6 : 0) - 0.1 - (this.p('zrkadla') ? 1.6 : 0))); this.rosaZ = ku(this.rosaZ, zc, dt, zc > this.rosaZ ? 60 : 20);
     // vlak: teplo a svetlo pre cestujúcich
     const vk = this.p('vlakkur') && prud; this.tv = ku(this.tv, vk ? max(20, vo) : max(vo, vo + 3), dt, 420); V.svetlo = this.p('vlaksv') ? 1 : 0.1; if (V.vezie && !S.start) { if (this.tv < 13) this.povedz('vozne', 'Cestujúci sa sťažujú na zimu, vo vozňoch je ' + st(this.tv) + '. Zapni <b>vykurovanie vlaku</b>.', 'bad', 240); if (V.svetlo < 1 && (noc > 0.45 || this.h.tunel())) this.povedz('tma', 'Cestujúci sedia potme. Zapni <b>osvetlenie vlaku</b>.', 'bad', 240); }
     // bez paliva motor o chvíľu zhasne
@@ -64,7 +65,7 @@ export class Pristroje {
   hodnota(id) {
     const { S } = this.h, sm = this.p(id); switch (id) {
       case 'kompresor': return (this.komp ? 'beží' : 'stojí') + ', ' + n1(S.vzd ?? this.h.tlak()) + ' bar'; case 'piesok': return (this.sype > 0 ? 'sype, ' : '') + 'zásoba ' + Math.round(this.piesok * 100) + ' %'; case 'ventil': return 'motory ' + st(this.tm); case 'kurenie': case 'vetranie': case 'nohy': return 'na stanovišti ' + st(this.tk);
-      case 'sklo': return this.rosa > 0.12 ? 'sklo je zarosené' : 'sklo je čisté'; case 'vlakkur': return this.h.vlak().vezie ? 'vo vozňoch ' + st(this.tv) : 'bez cestujúcich'; case 'radenie': return sm ? 'polovičný ťah' : ''; case 'cerpadlo': return sm ? '' : 'motor zhasne'; default: return '';
+      case 'sklo': return this.rosa > 0.12 ? 'sklo je zarosené' : 'sklo je čisté'; case 'zrkadla': return this.rosaZ > 0.12 ? 'zrkadlá sú zarosené' : 'zrkadlá sú čisté'; case 'vlakkur': return this.h.vlak().vezie ? 'vo vozňoch ' + st(this.tv) : 'bez cestujúcich'; case 'radenie': return sm ? 'polovičný ťah' : ''; case 'cerpadlo': return sm ? '' : 'motor zhasne'; default: return '';
     }
   }
 }

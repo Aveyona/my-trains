@@ -27,8 +27,8 @@ export class Ludia {
   constructor(seed) { this.b = new Builder(); this.pa = []; this.r = nahoda(seed); this.n = 0; }
   fix(P, ph) { while (this.pa.length * 3 < this.b.p.length * 4) this.pa.push(P.x, P.y, P.z, ph); }
   /** sediaci: x, z = stred sedadla, F = podlaha, ry = natočenie (0 = pozerá smerom −z), co = činnosť */
-  sedi(x, F, z, ry, co) {
-    const { b, r } = this, o = vzhlad(r), k = o.m, M = new THREE.Matrix4().makeRotationY(ry + (r() - 0.5) * 0.12).scale(new THREE.Vector3(k, k, k)).setPosition(x, F + 0.47 * (1 - k), z), n = 0.05 + r() * 0.06; co = co || ['nic', 'mobil', 'kniha', 'nic', 'mobil', 'notes', 'kava'][r() * 7 | 0]; this.n++;
+  sedi(x, F, z, ry, co, vz) {
+    const { b, r } = this, o = vz || vzhlad(r), k = o.m, M = new THREE.Matrix4().makeRotationY(ry + (r() - 0.5) * 0.12).scale(new THREE.Vector3(k, k, k)).setPosition(x, F + 0.47 * (1 - k), z), n = 0.05 + r() * 0.06; co = co || ['nic', 'mobil', 'kniha', 'nic', 'mobil', 'notes', 'kava'][r() * 7 | 0]; this.n++;
     gula(b, M, 0, 0.56, 0.08, 0.175, 0.115, 0.16, o.dole); gula(b, M, 0, 0.77, 0.1 + n * 0.4, 0.165, 0.27, 0.115, o.hore); gula(b, M, 0, 0.95, 0.1 + n, 0.195, 0.1, 0.1, o.hore);
     if (!o.zena && r() < 0.4) { kv(b, M, 0, 0.9, 0.0 + n, 0.07, 0.2, 0.02, 0xe9e6de, 0.12); }
     for (const s of [-1, 1]) { const w = 0.075 + r() * 0.06; tyc(b, M, [s * 0.085, 0.55, 0.03], [s * w * 1.1, 0.55, -0.4], 0.085, 0.062, o.dole, 9); gula(b, M, s * w * 1.1, 0.55, -0.4, 0.063, 0.063, 0.063, o.dole, 1); tyc(b, M, [s * w * 1.1, 0.54, -0.41], [s * w, 0.09, -0.36], 0.058, 0.043, o.dole); gula(b, M, s * w, 0.045, -0.41, 0.045, 0.045, 0.125, o.topanky, 1); }
