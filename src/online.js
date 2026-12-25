@@ -106,7 +106,7 @@ export class Online {
     for (const [id, g] of this.duchovia) if (!blizko.has(id)) { g.zrus(); this.duchovia.delete(id); }
   }
   duch(q, dt) {
-    let g = this.duchovia.get(q.id); const kl = (q.d.rus || '350') + ':' + q.d.voz.join(); if (g && (g.kl !== kl || g.gen !== this.h.net.gen)) { g.zrus(); g = null; }
+    let g = this.duchovia.get(q.id); const kl = (q.d.rus || '350') + ':' + q.d.voz.join(); if (g && (g.kl !== kl || g.gen !== this.h.net.gen)) { if (g.gen === this.h.net.gen && !q.d.voz.length && g.L.body.visible) this.h.zanechane(g.V, q.id); g.zrus(); g = null; }
     if (!g) { const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(q.fa, q.d.rus || '350'); V.spolu = true; V.set(q.d.voz, L.spec); V.telo = L.body; V.det = this.h.vlak.det; V.detail(V.det); g = { kl, fa: JSON.stringify(q.fa), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, zrus: () => { if (L.halo) bezHala(L.halo); V.set([], this.h.spec()); this.h.scene.remove(L.body, L.head, ...L.bogies); } }; this.h.scene.add(L.body, L.head, ...L.bogies); this.duchovia.set(q.id, g); }
     const fa = JSON.stringify(q.fa); if (fa !== g.fa) { g.fa = fa; this.h.natri(g.L, q.fa); }
     const v = sleduj(g.V, g.N, q.d, this.vek(q), dt), ok = v !== null; g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); if (!ok) return;
@@ -120,7 +120,7 @@ export class Online {
   }
   sledujKrok(dt) {
     const { S, net } = this.h, V = this.h.vlak, q = this.hraci.find((x) => x.id === S.sleduj); if (!q || this.vek(q) > 20) { this.bez = (this.bez || 0) + dt; if (this.bez > 6) { this.bez = 0; this.h.sledujKoniec('Hráč skončil jazdu.'); } return; } this.bez = 0;
-    if (V.voz.map((v) => v.t.m.id).join() !== q.d.voz.join()) { V.set(q.d.voz, this.h.spec()); V.ids = null; V.loc = false; } const v = sleduj(V, net, q.d, this.vek(q), dt); if (v === null) return; S.flip = q.d.f; S.v = v * S.flip; S.rev = 1; S.dist += Math.abs(v) * dt; S.wheel = (S.wheel || 0) + S.v * dt / this.h.spec().wheel; this.h.locs(); this.panel.innerHTML = `<b>${this.h.esc(q.meno)}</b><span>${this.h.esc(q.d.vlak)} · ${Math.round(Math.abs(q.d.v) * 3.6)} km/h</span><span>${q.d.st >= 0 ? 'ide k stanici ' + this.h.esc(this.meno(q.d.st)) : ''}</span>`;
+    if (V.voz.map((v) => v.t.m.id).join() !== q.d.voz.join()) { if (!q.d.voz.length && V.loc) this.h.zanechane(V, q.id); V.set(q.d.voz, this.h.spec()); V.ids = null; V.loc = false; } const v = sleduj(V, net, q.d, this.vek(q), dt); if (v === null) return; S.flip = q.d.f; S.v = v * S.flip; S.rev = 1; S.dist += Math.abs(v) * dt; S.wheel = (S.wheel || 0) + S.v * dt / this.h.spec().wheel; this.h.locs(); this.panel.innerHTML = `<b>${this.h.esc(q.meno)}</b><span>${this.h.esc(q.d.vlak)} · ${Math.round(Math.abs(q.d.v) * 3.6)} km/h</span><span>${q.d.st >= 0 ? 'ide k stanici ' + this.h.esc(this.meno(q.d.st)) : ''}</span>`;
   }
 
   // ---------------------------------------------------------------- cestovný poriadok

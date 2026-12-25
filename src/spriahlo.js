@@ -9,7 +9,7 @@ const obrat = (l) => ({ e: l.e, s: l.s, d: -l.d });
 const BEZ = { len: 0, bogie: 0, wheel: 0.5 }; // odstavená súprava nemá rušeň, poloha H je predné spriahadlo prvého vozňa
 
 export class Spriahlo {
-  /** h = { S, net, scene, vlak, celo, locs, center, spec(), toast, snd, povol() → dôvod alebo '', hotovo(), online() → null alebo { vozne, api }, zemepis(o) → [x, y], esc, zname(typ), ver } */
+  /** h = { S, net, scene, vlak, celo, locs, center, spec(), toast, snd, povol() → dôvod alebo '', hotovo(), online() → null alebo { vozne, api }, vidno() → vozne na zobrazenie (aj keď hráč len sleduje iného) alebo null, zemepis(o) → [x, y], esc, zname(typ), ver } */
   constructor(h) { this.h = h; this.M = new Map(); this.t = 0; this.tS = 0; this.n = 0; this.nech = false; this.vzate = new Map(); this.caka = false; }
   /** moje vozne ostali niekde na trati */
   get odpojene() { return this.nech; }
@@ -55,7 +55,7 @@ export class Spriahlo {
   najblizsie(C = []) { let n = null; for (const s of [-1, 1]) { const q = this.pred(s, 400, this.blizke(460).concat(C)); if (q && q.m > -8 && (!n || q.m < n.m)) n = q; } return n; }
   async pripoj() {
     const { S, toast } = this.h, n = this.najblizsie(this.cudzie()); if (!n) return toast('Na tvojej koľaji nie sú žiadne odstavené vozne ani stojaci vlak. Prestav výhybky a príď k nim.'); if (n.m > DOSAH) return toast(`Vozne sú ďaleko, ešte <b>${Math.round(n.m)} m</b>. Príď k nim bližšie než na ${DOSAH} metrov.`);
-    if (n.o.c) return this.vezmiVlak(n.o); const id = String(n.o.id); if (id[0] === 'v') { const on = this.h.online(); if (!on) return; this.caka = true; try { await on.api({ akcia: 'voznevezmi', vozne: +id.slice(1) }); } catch (e) { this.caka = false; if (e.status === 409 || /vzal/.test(e.message)) this.zmaz(n.o.id); return toast(this.h.esc(e.message), 'bad'); } this.caka = false; this.vzate.set(id, performance.now()); if (!S.run) return; S.v = 0; }
+    if (n.o.c) return this.vezmiVlak(n.o); const id = String(n.o.id); if (id[0] === 'd') return toast('Vozne sa práve odpájajú, skús to o chvíľu.'); if (id[0] === 'v') { const on = this.h.online(); if (!on) return toast('Tieto vozne patria do jazdy online, pripojíš ich len tam.'); this.caka = true; try { await on.api({ akcia: 'voznevezmi', vozne: +id.slice(1) }); } catch (e) { this.caka = false; if (e.status === 409 || /vzal/.test(e.message)) this.zmaz(n.o.id); return toast(this.h.esc(e.message), 'bad'); } this.caka = false; this.vzate.set(id, performance.now()); if (!S.run) return; S.v = 0; }
     const q = this.najblizsie(); this.spoj(q && q.o === n.o ? q : n);
   }
   /** pripojí cudzí stojaci vlak aj s rušňom */
@@ -70,15 +70,20 @@ export class Spriahlo {
     this.M.delete(o.id); this.nech = false; vlak.loko = this.h.spec(); vlak.voz = V; vlak.ids = null; vlak.P = P; vlak.H = H; vlak.T = T; vlak.prepocitaj(); vlak.vpred(vlak.L - dl); vlak.detail(vlak.det); Object.assign(S, { flip: 1, rev: 1, power: 0, brake: Math.max(4, S.brake), wheel: 0, sit: S.sit < 0 ? S.sit : 0 });
     this.h.locs(); snd.hit(0.8, 80); snd.puff(0.25, 0.9); this.h.hotovo(); toast('Vozne sú pripojené. Skús brzdu a môžeš ísť, vpred je smer od vozňov.');
   }
+  /** iný hráč (alebo sledovaný vlak V) práve odpojil vozne: ostanú stáť na mieste, kým ich neohlási server */
+  zanechane(V, uid) {
+    if (!V.voz.length || !V.H || !V.P.length || !this.h.vidno()) return; const k = V.loko, H = V.at(k.bogie + k.len / 2 + posunDielu(k)), i = V.P.indexOf(H.p), id = 'd' + uid; if (i < 0) return;
+    if (this.postav(id, { voz: V.voz.map((v) => v.t.m.id), P: V.P.slice(0, i + 1).map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d })) { const o = this.M.get(id); o.do = performance.now() + 15000; o.uz = new Set((this.h.vidno() || []).map((q) => q.id)); }
+  }
   /** spoločné vozne podľa servera: pridá nové, odoberie odtiahnuté */
-  zosulad(on) {
-    const t = performance.now(), L = on.vozne || [], mam = new Set(); for (const q of L) {
-      const id = 'v' + q.id; if (t - (this.vzate.get(id) || -1e9) < 30000 || (q.ver || '') !== (this.h.ver || '')) continue; mam.add(id); const o = this.M.get(id), d = this.h.vzdial(q); if (d > 3600) { if (o && d > 4200) this.zmaz(id); continue; } if (!o || o.gen !== this.h.net.gen) this.postav(id, q, q.meno);
-    } for (const o of this.vsetky) if (String(o.id)[0] === 'v' && !mam.has(o.id) && !(this.nove && this.nove.id === o.id && t - this.nove.t < 15000)) this.zmaz(o.id);
+  zosulad(L) {
+    const t = performance.now(), mam = new Set(); for (const q of L) {
+      const id = 'v' + q.id; if (t - (this.vzate.get(id) || -1e9) < 30000 || (q.ver || '') !== (this.h.ver || '')) continue; mam.add(id); const o = this.M.get(id), d = this.h.vzdial(q); if (d > 3600) { if (o && d > 4200) this.zmaz(id); continue; } if (!o || o.gen !== this.h.net.gen) this.postav(id, q, q.meno); const z = this.M.get('d' + q.uid); if (z && !z.uz.has(q.id) && this.M.has(id)) this.zmaz('d' + q.uid);
+    } for (const o of this.vsetky) if (o.do && t > o.do) this.zmaz(o.id); for (const o of this.vsetky) if (String(o.id)[0] === 'v' && !mam.has(o.id) && !(this.nove && this.nove.id === o.id && t - this.nove.t < 15000)) this.zmaz(o.id);
   }
   /** odstavené vozne v scéne; dt = sekundy */
   krok(dt, cam) {
-    this.t += dt; this.tS -= dt; const on = this.h.online(); if (this.tS <= 0) { this.tS = 1; if (on) this.zosulad(on); else for (const o of this.vsetky) if (String(o.id)[0] === 'v') this.zmaz(o.id); } if (!this.M.size) return;
+    this.t += dt; this.tS -= dt; if (this.tS <= 0) { this.tS = 1; const L = this.h.vidno(); if (L) this.zosulad(L); else for (const o of this.vsetky) if (String(o.id)[0] !== 'm') this.zmaz(o.id); } if (!this.M.size) return;
     const p = this.t > 1; if (p) this.t = 0; for (const o of this.vsetky) { if (o.gen !== this.h.net.gen) { const { id, j, meno } = o; this.zmaz(id); if (!this.postav(id, j, meno)) continue; } this.M.get(o.id).blizko(cam); if (p) this.M.get(o.id).pose(0, 0, 0); }
   }
   /** pre obnovenie po F5: spoločné vozne pošle server, miestne sa uložia v prehliadači */
