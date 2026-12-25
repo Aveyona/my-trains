@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.106.0', '25. 12. 2026', 'Vozne, ktoré hráč odpojí, ostanú na trati viditeľné aj pre tých, čo jeho vlak len sledujú. Pri odpojení už ani na chvíľu nezmiznú' ),
 		array( '0.106.0', '25. 12. 2026', 'Spätné zrkadlá na všetkých rušňoch, Vectron má obrazovky kamier. Rušňovodič v kabíne viditeľný zvonku. Rámy okien Brejlovca v modrej farbe, sivá kabína a pult 752, jeden stierač na 840' ),
 		array( '0.105.0', '25. 12. 2026', 'Rozhlas v stanici hlási skutočné vlaky podľa poriadku: príchod, odchod, meškanie aj prechádzajúci vlak. Vo vlaku sa hlási nasledujúca zastávka, príchod do stanice a konečná. Vysielačka číta čísla vlakov, časy a jednotky zrozumiteľne, každý účastník má iný hlas a správy sa neprerušujú. Pohľad do kabíny ostal jeden' ),
 		array( '0.104.0', '25. 12. 2026', 'Trať Zvolen – Banská Bystrica – Vrútky a zastávky Gemera: 27 ďalších staníc s vlastným modelom: Banská Bystrica mesto, Diviaky, Dolný Harmanec, Dvorníky-Zádiel, Gočovo, Harmanec jaskyňa, Horná Štubňa zastávka, Hronsek, Jazernica, Kláštor pod Znievom, Kostiviarska, Košťany nad Turcom, Lovinobaňa zastávka, Malý Čepčín, Nadabula, Priekopa, Príbovce-Rakovo, Píla, Radvaň, Slavec jaskyňa, Sliač kúpele, Turčianske Teplice, Uľanka, Vlkanová, Vrútky nákladná stanica, Čoltovo, Čremošné.' ),
