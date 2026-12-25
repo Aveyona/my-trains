@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.87.0', '25. 12. 2026', 'Nová poschodová elektrická jednotka 671: tri vozne, prejdeš ju celú pešo dolu aj po poschodí. V depe je kategória Motorové a elektrické jednotky' ),
 		array( '0.86.1', '25. 12. 2026', 'História trate napíše, keď vlak podržal výpravca, doteraz uvádzala iný dôvod meškania' ),
 		array( '0.86.0', '25. 12. 2026', 'Živé polohy hráčov: tvoj vlak vidia ostatní cez server premávky štyrikrát za sekundu namiesto raz za 3 sekundy. Cudzie vlaky brzdia a rozbiehajú sa plynulo, aj na mape a pri pozeraní cudzej jazdy' ),
 		array( '0.85.0', '25. 12. 2026', 'Trať Žilina – Bratislava a okolie: 30 ďalších staníc a zastávok s vlastným modelom: Bolešov, Bratislava predmestie, Bratislava-Rača, Bratislava-Vajnory, Bratislava-Železná studienka, Brestovany, Brunovce, Báhoň, Cífer, Dolný Hričov, Horovce, Ladce, Lednické Rovne, Melčice, Nemšová, Pezinok-Grinava, Plevník-Drienové, Považská Teplá, Predmier, Pruské, Púchov závody, Sedmerovec, Svätý Jur, Trenčianska Turná, Trenčianske Bohuslavice, Trenčín predmestie, Trenčín-Zlatovce, Veľké Kostoľany, Čachtice, Šenkvice.' ),
