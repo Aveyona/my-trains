@@ -89,7 +89,7 @@ export class Premavka {
     if (best) { c.l = best.q; c.s = best.s; c.d = best.d; c.turn = 1; return true; } return false;
   }
   ground(c, p, os) { // výška cesty: most, priecestie alebo terén; os = bod v osi cesty pre kraj mosta
-    const f = c.l.f; let y; if (f.b === 'bridge') { y = this.land.mosty.vyska(f, p.x, p.z); if (os) y = y ?? this.land.mosty.vyska(f, os.x, os.z); } y = y ?? this.land.y(p.x, p.z, null);
+    const f = c.l.f, o = os || p; let y = this.land.mosty.auto(o, p.x, p.z); if (y === null && f.b === 'bridge') { y = this.land.mosty.vyska(f, p.x, p.z); if (os) y = y ?? this.land.mosty.vyska(f, os.x, os.z); } y = y ?? this.land.y(p.x, p.z, null);
     if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
   }
 

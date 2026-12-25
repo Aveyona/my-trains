@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.101.0', '25. 12. 2026', 'Cestné mosty majú súvislú cestu bez schodu a autá sa už neprepadávajú pod most. Trať Zvolen – Košice: 32 ďalších staníc a zastávok s vlastným modelom: Barca, Betliar, Cestice, Čečejovce, Číž kúpele, Dobšiná, Fiľakovo zastávka, Haniska pri Košiciach, Hodejov, Hrhov, Jesenské, Košice predmestie, Lovinobaňa, Mokrance, Mýtna, Nižná Slaná, Podkriváň, Podrečany, Pstruša, Rimavská Seč, Rožňava mesto, Rožňava predmestie, Stožok, Tomášovce, Tornaľa, Turňa nad Bodvou, Valaliky, Veľká Ida, Vígľaš, Zvolen mesto, Zvolen nákladná stanica, Zvolenská Slatina.' ),
 		array( '0.100.0', '25. 12. 2026', 'Trolejové drôty sú tenšie a tmavosivé ako v skutočnosti, do diaľky slabnú a v noci nesvietia. Tenšie sú aj závesy a nosníky brán. Trať s 25 kV má dlhšie sivé izolátory, trať s 3 kV krátke hnedé' ),
 		array( '0.99.0', '25. 12. 2026', 'Nová poschodová jednotka 561 Stadler KISS (25 kV): šesť vozňov, chôdza po oboch podlažiach z kabíny do kabíny, 1. trieda, vlastný pult; 671 nemá presvitajúci strop a steny' ),
 		array( '0.98.0', '25. 12. 2026', 'Trolej a napätie podľa skutočnej siete: 3 kV na východe a severe, 25 kV na západe a juhu, vedľajšie trate bez troleja. Elektrický rušeň potrebuje správny trolej, na koniec troleja a zmenu napätia ťa hra vopred upozorní, viacsystémové rušne sa prepnú samy. Diesle a motorové vozne jazdia všade. Aj vlaky z poriadku majú vozidlo podľa svojej trate. Kontrola sa dá v nastaveniach vypnúť' ),
