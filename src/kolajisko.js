@@ -4,19 +4,33 @@ const von = (q) => q[0] * 2 + (q[1] > 0 ? 1 : 0), dnu = (q) => q[0] * 2 + (q[1] 
 
 export class KolajiskoHry {
   /** o = Online */
-  constructor(o) { Object.assign(this, { o, h: o.h, ine: new Map(), vyh: new Map(), cakaju: new Map(), blok: null, ide: 1, posl: '', t: 0 }); }
+  constructor(o) { Object.assign(this, { o, h: o.h, ine: new Map(), vsetky: new Map(), vyh: new Map(), cakaju: new Map(), blok: null, ide: 1, posl: '', t: 0 }); }
   spoj() { const s = this.h.spojenie && this.h.spojenie(); return s && s.prihl ? s : null; }
   jazdim() { const { S, net } = this.h, V = this.h.vlak; return S.run && !S.sleduj && !S.havaria && (S.online || S.plne) && this.o.rezim === 'online' && !(this.o.cp && this.o.cp.zav) && !!V.H && V.P.every((p) => net.edges[p.e]); }
-  vypadok() { this.ine.clear(); this.blok = null; this.ide = 1; this.posl = ''; this.kreslenie(); }
+  vypadok() { this.ine.clear(); this.vsetky.clear(); this.blok = null; this.ide = 1; this.posl = ''; this.kreslenie(); }
   sprava(d) {
     if (d.k === 'vyh') { if (d.cele) this.vyh.clear(); for (const [k, c] of d.V) { this.vyh.set(k, c); this.cakaju.set(k, c); } return; }
-    if (d.k === 'drzi') { if (d.cele) { this.ine.clear(); this.posl = ''; } for (const [id, q] of Object.entries(d.H)) if (+id !== this.o.cfg.id) { if (q) this.ine.set(+id, q); else this.ine.delete(+id); } this.kreslenie(); return; }
+    if (d.k === 'drzi') { if (d.cele) { this.ine.clear(); this.vsetky.clear(); this.posl = ''; } for (const [id, q] of Object.entries(d.H)) if (q) this.vsetky.set(+id, q); else this.vsetky.delete(+id); for (const [id, q] of Object.entries(d.H)) if (+id !== this.o.cfg.id) { if (q) this.ine.set(+id, q); else this.ine.delete(+id); } this.kreslenie(); return; }
     const mal = this.blok; this.ide = d.ide; this.blok = d.kto !== null ? { kto: d.kto, vlak: d.vlak, e: d.e, id: mal && mal.kto === d.kto && mal.vlak === d.vlak ? mal.id : 0 } : null; const { toast, snd, esc } = this.h; if (!this.jazdim()) return;
-    if (this.blok && !this.blok.id) { this.blok.id = 1; toast('Cestu pred tebou má postavenú <b>' + esc(d.vlak || this.kto(d.kto)) + '</b>. Návestidlo bude ukazovať Stoj, kým ju neuvoľní.'); snd.beep(620, 0.2); } else if (mal && !this.blok) { toast('Cesta pred tebou je voľná.', 'ok'); snd.beep(990, 0.15); }
+    if (this.blok && !this.blok.id) { this.blok.id = 1; if (d.kto < 0) toast('<b>Výpravca ťa drží.</b> Ďalšiu cestu dostaneš, až keď ťa pustí. Zastav pred návestidlom Stoj.', 'bad'); else toast('Cestu pred tebou má postavenú <b>' + esc(d.vlak || this.kto(d.kto)) + '</b>. Návestidlo bude ukazovať Stoj, kým ju neuvoľní.'); snd.beep(620, 0.2); } else if (mal && !this.blok) { toast('Cesta pred tebou je voľná.', 'ok'); snd.beep(990, 0.15); }
   }
   kto(id) { const q = this.o.hraci.find((x) => x.id === id); return q ? (q.d.vlak ? q.d.vlak + ' (' + q.meno + ')' : q.meno) : 'iný vlak'; }
   /** koľaje obsadené inými hráčmi alebo postavené pre opačný smer; trasa sa im podľa možnosti vyhne */
   kreslenie() { const M = new Map(); for (const q of this.ine.values()) q.z.forEach(([e, s], i) => M.set(e, i < q.n ? 0 : s)); this.h.net.drzane = M; }
+  /** stav jazdnej cesty hráča slovom, do zoznamu na mape */
+  popis(id, esc) { const q = this.vsetky.get(id); return !q ? '' : q.s ? '<br><span class="zle">drží ho výpravca</span>' : q.b !== null && q.b !== undefined ? '<br><span class="zle">čaká na cestu, má ju ' + esc(q.v || this.kto(q.b)) + '</span>' : q.z.length > q.n ? '<br>cesta je postavená' : ''; }
+  /** tlačidlo výpravcu */
+  tlacidlo(id) { const q = this.vsetky.get(id); return q ? `<div class="tl2"><button data-a="cestah" data-id="${id}" data-k="${q.s ? 'pust' : 'drz'}">${q.s ? 'Pustiť vlak ďalej' : 'Zastaviť pred ďalšou cestou'}</button></div>` : ''; }
+  prikaz(id, kom) { const s = this.spoj(); if (!s) return this.h.toast('Server premávky teraz neodpovedá, príkaz sa nedá poslať.', 'bad'); s.posli({ k: 'vyp', id, kom }); const n = this.kto(id); this.o.zapis('Ty', kom === 'drz' ? `${n}, zastavte pred najbližším návestidlom Stoj.` : `${n}, cesta je povolená, pokračujte.`); setTimeout(() => this.o.zoznam(true), 400); }
+  /** postavené cesty na mape: od vlaku po najbližšiu stanicu, zelená = má ju, červená = čaká */
+  kresli(g, w, h) {
+    for (const [id, q] of this.vsetky) { const x = this.o.hraci.find((p) => p.id === id), s = x && this.o.st[x.d.st]; if (!s) continue; const c = q.s || (q.b !== null && q.b !== undefined); if (!c && q.z.length <= q.n) continue; const T = this.usek(x.d, s); if (!T) continue; g.beginPath(); T.forEach((b, i) => { const [a, y] = this.o.xy(b[0], b[1]); if (i) g.lineTo(a, y); else g.moveTo(a, y); }); g.strokeStyle = c ? '#ff5a45' : '#5ad16a'; g.lineWidth = 5; g.globalAlpha = 0.75; if (c) g.setLineDash([7, 8]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } void w; void h;
+  }
+  /** kus čiary na mape medzi vlakom a stanicou */
+  usek(d, s) {
+    const X = s.lon / 1e7, Y = s.lat / 1e7, vz = (a, b, x, y) => Math.hypot((a - x) * 73.2, (b - y) * 111.2); let naj = null; for (const t of this.o.tr) { let i = -1, a = 0.6, j = -1, b = 0.9; for (let k = 0; k < t.p.length; k += 2) { const u = vz(t.p[k], t.p[k + 1], d.x, d.y), v = vz(t.p[k], t.p[k + 1], X, Y); if (u < a) { a = u; i = k; } if (v < b) { b = v; j = k; } } if (i >= 0 && j >= 0 && (!naj || a + b < naj.m)) naj = { m: a + b, t, i, j }; }
+    const o = [[d.x, d.y]]; if (naj) { const { t, i, j } = naj; for (let k = i; j > i ? k <= j : k >= j; k += j > i ? 2 : -2) o.push([t.p[k], t.p[k + 1]]); } o.push([X, Y]); return o;
+  }
   /** kto drží výhybku v inej polohe; ciel = hrana, na ktorú má viesť */
   drzi(key, ciel) { for (const [id, q] of this.ine) for (let i = 1; i < q.z.length; i++) { const a = q.z[i - 1], b = q.z[i]; if ((von(a) === key && b[0] !== ciel) || (dnu(b) === key && a[0] !== ciel)) return this.kto(id); } return ''; }
   /** sled hrán v smere jazdy: pod vlakom, potom cesta po prvú rozvetvenú výhybku za 2 km, teda až po vchod ďalšej stanice */

@@ -20,7 +20,7 @@ export class Zive {
   sprava(w, d) {
     const now = Date.now(); if (d.k === 'prihlas') { const h = this.listok(d.t); if (!h) return w.send('{"k":"listok"}'); if (w.h && w.h.id !== h.id) this.odid(w); w.h = h; w.dal = w.dal || new Map(); this.W.add(w); w.send('{"k":"prihlaseny"}'); for (const q of this.K.cele()) w.send(JSON.stringify(q)); return; }
     if (!w.h) return; if (w.h.plati < now) { this.odid(w); w.h = null; return w.send('{"k":"listok"}'); }
-    if (d.k === 'kde') { w.x = cislo(d.x, 16, 23, 5); w.y = cislo(d.y, 47, 50, 5); return; } if (d.k === 'stoj') { const q = this.H.get(w.h.id); if (q && q.w === w) this.H.delete(w.h.id); return; } if (d.k === 'ziad') { const q = this.H.get(w.h.id); if (q && q.w === w) this.K.ziadost(w.h.id, d); return; } if (d.k !== 'ja') return;
+    if (d.k === 'kde') { w.x = cislo(d.x, 16, 23, 5); w.y = cislo(d.y, 47, 50, 5); return; } if (d.k === 'stoj') { const q = this.H.get(w.h.id); if (q && q.w === w) this.H.delete(w.h.id); return; } if (d.k === 'ziad') { const q = this.H.get(w.h.id); if (q && q.w === w) this.K.ziadost(w.h.id, d); return; } if (d.k === 'vyp') return this.K.prikaz(w.h.id, d); if (d.k !== 'ja') return;
     const p = pohyb(d.d); if (!p) return; let q = this.H.get(w.h.id); if (d.cele) { q = { w, n: (q ? q.n : 0) + 1, pv: ((q && q.pv) || now) + 1, kol: kolaje(d.d), st0: q ? q.st0 : 0 }; this.H.set(w.h.id, q); } else if (!q || q.w !== w) return w.send('{"k":"cele?"}'); else q.n++;
     q.p = p; q.t = now; q.st0 = Math.abs(p.v) < 0.1 ? q.st0 || now : 0; w.x = p.x; w.y = p.y;
   }

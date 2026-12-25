@@ -5,12 +5,16 @@ const sled = (z, max) => (Array.isArray(z) ? z.slice(0, max).filter((q) => Array
 
 export class Kolajisko {
   /** stoji(id) = ako dlho vlak stojí v ms, posli(id, správa), vsetkym(správa) */
-  constructor(ulozene, h) { this.h = h; this.H = new Map(); this.V = new Map((Array.isArray(ulozene) ? ulozene : []).filter((q) => Array.isArray(q) && q.length === 2)); this.zm = new Map(); }
+  constructor(ulozene, h) { this.h = h; this.H = new Map(); this.V = new Map((Array.isArray(ulozene) ? ulozene : []).filter((q) => Array.isArray(q) && q.length === 2)); this.zm = new Map(); this.dis = 0; this.stop = new Set(); }
+  /** kto je výpravca, hlási web; keď skončí, jeho príkazy zanikajú a riadi automatika */
+  vypravca(id) { id = +id || 0; if (id === this.dis) return; this.dis = id; const S = [...this.stop]; this.stop.clear(); for (const i of S) this.pocitaj(i); }
+  /** príkaz výpravcu: ďalšiu cestu hráčovi nedávať (stojacemu ju hneď vziať) alebo ho pustiť */
+  prikaz(kto, d) { if (!this.dis || kto !== this.dis || !this.H.has(d.id)) return; const q = this.H.get(d.id); if (d.kom === 'drz') { this.stop.add(d.id); if (this.h.stoji(d.id) > 0) { q.n = q.zn; q.mal = new Set(q.z.slice(0, q.zn).map(von)); } } else if (d.kom === 'pust') this.stop.delete(d.id); else return; this.pocitaj(d.id); }
   ziadost(id, d) {
     const z = sled(d.z, 90); if (!z.length) return this.zrus(id); const s = this.H.get(id), zn = Math.max(1, Math.min(z.length, Math.floor(+d.zn) || 1)), q = { z, zn, g: Number.isInteger(d.g) && d.g > 0 ? d.g : 0, zs: (Array.isArray(d.zs) ? d.zs.slice(0, 40) : []).filter((i) => Number.isInteger(i) && i >= 0 && i < z.length), vy: (Array.isArray(d.vy) ? d.vy.slice(0, 90) : []).filter((v) => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[0] >= 0 && v[0] < 2e7 && v[1] >= 0 && v[1] < 1e7), n: 0, blok: null, poslane: s && s.poslane, cesta: s && s.cesta, mal: new Set(s ? s.z.slice(0, s.n).map(von) : []) };
     this.H.set(id, q); this.pocitaj(id);
   }
-  zrus(id) { if (this.H.delete(id)) this.h.vsetkym({ k: 'drzi', H: { [id]: null } }); }
+  zrus(id) { this.stop.delete(id); if (this.H.delete(id)) this.h.vsetkym({ k: 'drzi', H: { [id]: null } }); }
   /** prekážka na úseku i sledu z: kto cestu drží; makke = cesta dlho stojaceho vlaku sa dá prevziať */
   prekazka(id, z, i, zn) {
     const [e, s] = z[i], a = z[i - 1]; for (const [iny, B] of this.H) { if (iny === id) continue; const mak = this.h.stoji(iny) > STOJI; for (let k = 0; k < B.n; k++) {
@@ -24,14 +28,14 @@ export class Kolajisko {
     for (const [k, c] of [[von(z[i - 1]), z[i][0]], [dnu(z[i]), z[i - 1][0]]]) for (const o of K.get(k) || []) if (o.c !== c && o.id !== g && cas(o) && !zaMnou(o.id)) return { cislo: o.cislo }; return null;
   }
   pocitaj(id) {
-    const q = this.H.get(id); if (!q) return; this.v = Math.abs(this.h.rychlost ? this.h.rychlost(id) : 0); let k = q.zn, bl = null, vl = '', ber = []; for (; k < q.z.length; k++) { const p = this.prekazka(id, q.z, k, q.zn); if (!p) continue; if (p.makke) { ber.push([k, p.iny]); continue; } bl = p.iny; vl = p.cislo || ''; if (p.od !== undefined) k = p.od; break; }
+    const q = this.H.get(id); if (!q) return; this.v = Math.abs(this.h.rychlost ? this.h.rychlost(id) : 0); let k = q.zn, bl = null, vl = '', ber = [], drz = -1; if (this.stop.has(id)) { drz = 0; while (drz < q.z.length && (drz < q.zn || q.mal.has(von(q.z[drz])))) drz++; } for (; k < q.z.length; k++) { if (k === drz) { bl = -1; vl = 'výpravca'; break; } const p = this.prekazka(id, q.z, k, q.zn); if (!p) continue; if (p.makke) { ber.push([k, p.iny]); continue; } bl = p.iny; vl = p.cislo || ''; if (p.od !== undefined) k = p.od; break; }
     let n = k; if (bl !== null) { n = q.zn; for (const i of q.zs) if (i < k) n = Math.max(n, i + 1); let m = 0; while (m < k && (m < q.zn || q.mal.has(von(q.z[m])))) m++; n = Math.max(n, m); }
     q.n = n; q.mal = new Set(q.z.slice(0, n).map(von)); for (const iny of new Set(ber.filter((b) => b[0] < n).map((b) => b[1]))) { const B = this.H.get(iny); if (B) { B.n = B.zn; B.mal = new Set(B.z.slice(0, B.n).map(von)); B.blok = id; this.oznam(iny, B); } }
     q.blok = bl; q.vlak = vl; q.blokE = bl !== null ? q.z[k] : null; this.oznam(id, q);
     const mam = new Set(); for (let i = 1; i < n; i++) { mam.add(von(q.z[i - 1]) + ':' + q.z[i][0]); mam.add(dnu(q.z[i]) + ':' + q.z[i - 1][0]); } const now = Date.now(); for (const [K, c] of q.vy) if (mam.has(K + ':' + c)) { const v = this.V.get(K); if (!v || v[0] !== c) this.zm.set(K, c); this.V.set(K, [c, now]); }
   }
   oznam(id, q) {
-    const d = JSON.stringify([q.z.slice(0, q.n), q.zn]); if (d !== q.poslane) { q.poslane = d; this.h.vsetkym({ k: 'drzi', H: { [id]: { z: q.z.slice(0, q.n), n: q.zn } } }); }
+    const v = { z: q.z.slice(0, q.n), n: q.zn, b: q.blok, v: q.vlak || undefined, s: this.stop.has(id) ? 1 : undefined }, d = JSON.stringify(v); if (d !== q.poslane) { q.poslane = d; this.h.vsetkym({ k: 'drzi', H: { [id]: v } }); }
     const c = JSON.stringify([q.blok, q.vlak, q.blokE, q.n > q.zn]); if (c !== q.cesta) { q.cesta = c; this.h.posli(id, { k: 'cesta', kto: q.blok, vlak: q.vlak || undefined, e: q.blokE, ide: q.n > q.zn ? 1 : 0 }); }
   }
   /** raz za sekundu: kto už nejazdí, uvoľní cestu; čakajúci skúsia znova */
@@ -39,6 +43,6 @@ export class Kolajisko {
     for (const id of [...this.H.keys()]) if (!zivi.has(id)) this.zrus(id); for (const [id, q] of this.H) if (q.blok !== null) this.pocitaj(id);
     if (this.zm.size) { this.h.vsetkym({ k: 'vyh', V: [...this.zm] }); this.zm.clear(); } const t = Date.now(); if (t - (this.tU || 0) > 6e5) { this.tU = t; for (const [K, v] of this.V) if (t - v[1] > PAMAT) this.V.delete(K); }
   }
-  cele() { return [{ k: 'vyh', cele: 1, V: [...this.V].slice(-4000).map(([K, v]) => [K, v[0]]) }, { k: 'drzi', cele: 1, H: Object.fromEntries([...this.H].map(([id, q]) => [id, { z: q.z.slice(0, q.n), n: q.zn }])) }]; }
+  cele() { return [{ k: 'vyh', cele: 1, V: [...this.V].slice(-4000).map(([K, v]) => [K, v[0]]) }, { k: 'drzi', cele: 1, H: Object.fromEntries([...this.H].map(([id, q]) => [id, { z: q.z.slice(0, q.n), n: q.zn, b: q.blok, v: q.vlak || undefined, s: this.stop.has(id) ? 1 : undefined }])) }]; }
   caka() { let n = 0; for (const q of this.H.values()) if (q.blok !== null) n++; return n; }
 }

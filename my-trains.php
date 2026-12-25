@@ -36,5 +36,6 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
 	require_once MYTN_DIR . 'includes/admin-stanice.php';
+	require_once MYTN_DIR . 'includes/admin-historia.php';
 	require_once MYTN_DIR . 'includes/admin-modely.php';
 }

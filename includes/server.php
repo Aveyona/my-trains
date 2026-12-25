@@ -80,7 +80,8 @@ function mytn_server_stav( $now ) {
 	$voz = array_map( function ( $q ) {
 		return array( 'id' => $q['id'], 'x' => $q['x'], 'y' => $q['y'], 'voz' => $q['voz'] );
 	}, mytn_vozne_teraz( $now ) );
-	return array( 'hash' => mytn_server_hash(), 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_odtiahnute( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
+	$dis = mytn_dispecer();
+	return array( 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis['id'] : 0, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_odtiahnute( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
 }
 
 /** Po odoslaní odpovede hráčovi pošle stav serveru, najviac raz za 3 sekundy pre celý web. */
