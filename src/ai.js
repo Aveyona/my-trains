@@ -46,7 +46,7 @@ export class AiVlaky {
   }
   postav(kl) {
     const k = this.sklad.findIndex((g) => g.kl === kl.join() && g.gen === this.h.net.gen); if (k >= 0) { const g = this.sklad.splice(k, 1)[0]; g.N.state = new Map(); g.V.loc = false; return g; } for (const g of this.sklad.splice(0)) if (g.gen !== this.h.net.gen || this.sklad.length > 1) this.zrus(g); else this.sklad.push(g);
-    const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(undefined, kl.length && SUPRAVY_MUV.some((q) => q.voz.join() === kl.join()) ? '69muv' : undefined); V.spolu = true; V.set(kl, L.spec); V.det = this.h.vlak.det; V.detail(V.det); this.h.scene.add(L.body, L.head, ...L.bogies); return { kl: kl.join(), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, ok: true };
+    const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(undefined, kl.length && SUPRAVY_MUV.some((q) => q.voz.join() === kl.join()) ? (Math.random() < 0.5 ? '69muv' : '69muvr') : undefined); V.spolu = true; V.set(kl, L.spec); V.det = this.h.vlak.det; V.detail(V.det); this.h.scene.add(L.body, L.head, ...L.bogies); return { kl: kl.join(), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, ok: true };
   }
   /** cestujúci sa pripravia po jednom type vozňa ešte v menu */
   priprav() { if (!this.zap || !this.trate) return; this.pr = this.pr || TAM.slice(); const t = this.pr.pop(); if (!t) return; const V = new Vlak(new THREE.Scene(), this.h.net); V.spolu = true; V.set([t], this.h.spec()); }

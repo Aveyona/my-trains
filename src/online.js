@@ -1,6 +1,7 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
 import { bezHala } from './svetla.js';
 import { Vlak } from './vlak.js';
+import { jeMuv } from './kategorie.js';
 import { DRUHY, ODZNAKY, rusenPre, supravaVlaku, odhad, profilHtml, suma } from './misie.js';
 import { Grafikon, TYP, druhMisie } from './grafikon.js';
 import { BOCNE, ponuka as ponukaBocna, krok as krokBocna } from './bocne.js';
@@ -254,7 +255,7 @@ export class Online {
     if (this.h.S.havaria) this.h.koniecHavarie();
     await Promise.all([this.mapaP, this.grafP]); const G = this.graf, T = G && G.vlak(id); if (!T) throw new Error('Vlak už nejazdí.'); this.pustiVlak(); if (i === undefined) { const p = G.poloha(T); if (!p) throw new Error('Vlak už nejazdí.'); i = p.i; } if (i >= T.Z.length - 1) throw new Error('Vlak už končí jazdu, vyber iný.');
     const cp = G.rozpis(T, i, this.m.g), dr = druhMisie(T), cak = Math.max(0, G.casy(T)[i].od - G.zaklad(T)[i].od), m = await this.api({ akcia: 'prijat', gvd: id, od: i, cak: Math.round(cak / 1000) }); cp.cakal = cak; preber(cp, dr, T, this.h.VAG); cp.misia = { id: m.id, nazov: DRUHY[dr].n + ' do stanice ' + this.meno(cp.ciel), eur: m.peniaze, xp: m.xp }; const st = cp.body[0].st; this.map.hidden = true; const K = this.h.karta(); K.innerHTML = `<h2>${this.h.esc(T.cislo)}</h2><p>Preberáš vlak v stanici ${this.h.esc(this.meno(st))}…</p>`;
-    if (this.h.S.run) this.h.koniecJazdy(); this.stop(); if (this.h.sel.st !== st) await this.h.dostan(st); K.parentNode.hidden = true; if (dr === 'servis' || this.h.rusen() === '69muv') { const r = rusenPre(dr, this.h.rusne().map((q) => q.id), !this.h.elektro || this.h.elektro()); if (r) this.h.rusenAko(r); } await this.h.onlineStart(!!(cp.body[0].k & 1), cp, dr === 'osobak' && G.dlzka(T) < 60000 ? ['B', 'BC', 'B'] : supravaVlaku(dr, T.nazov, T.id));
+    if (this.h.S.run) this.h.koniecJazdy(); this.stop(); if (this.h.sel.st !== st) await this.h.dostan(st); K.parentNode.hidden = true; if (dr === 'servis' || jeMuv(this.h.rusen())) { const r = rusenPre(dr, this.h.rusne().map((q) => q.id), !this.h.elektro || this.h.elektro()); if (r) this.h.rusenAko(r); } await this.h.onlineStart(!!(cp.body[0].k & 1), cp, dr === 'osobak' && G.dlzka(T) < 60000 ? ['B', 'BC', 'B'] : supravaVlaku(dr, T.nazov, T.id));
   }
   vyberStan(s) { this.vybV = 0; this.vStan = s; this.vTrasa = null; const q = this.hraci.find((x) => x.id === this.vyb); if (s >= 0 && q && this.rezim === 'dispecer') { const z = q.d.stoji >= 0 ? q.d.stoji : q.d.st; if (z >= 0) for (const k of [Math.abs(Math.sin(q.d.a)) > 0.15 ? (Math.sin(q.d.a) < 0 ? 1 : 0) : (Math.cos(q.d.a) > 0 ? 1 : 0)]) this.vTrasa = cestaStanic(this.m.g, z * 2 + k, s); } this.zoznam(true); this.kresli(); }
   trasa(typ = 'trasa') { if (!this.vyb || this.vStan < 0) return; const i = this.O('bok').querySelector('input[data-i="text"]'), t = i ? i.value.trim() : ''; this.posli({ typ, komu: this.vyb, ciel: this.vStan, text: t }); this.zapis('Ty', (typ === 'misia' ? 'Ponuka misie do stanice ' : 'Trasa do stanice ') + this.meno(this.vStan) + (t ? ': ' + t : '')); if (i) i.value = ''; }

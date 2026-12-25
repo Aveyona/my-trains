@@ -6,7 +6,7 @@ import { rad240 } from './rad240.js';
 import { rad162, rad163, rad263, rad361, rad362, rad363 } from './rad36x.js';
 import { rad383 } from './rad383.js';
 import { rad751, rad752 } from './rad751.js';
-import { muv69 } from './muv69.js';
+import { muv69, muv69r } from './muv69.js';
 import { rad750, rad754, rad757 } from './rad75x.js';
 
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad383, rad240, rad183, rad131, muv69];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad383, rad240, rad183, rad131, muv69, muv69r];

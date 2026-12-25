@@ -1,5 +1,6 @@
 // Misie: ponuka úloh zo stanice, súpravy k nim, profil hráča (peniaze, XP, úroveň, odznaky).
 import { cestaStanic, uzlove } from './cestovny.js';
+import { jeMuv } from './kategorie.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 
 export const DRUHY = {
@@ -25,9 +26,9 @@ export const TYPY_JAZDY = {
   servis: { n: 'Servis trate', t: 'S pracovníkmi opravuješ trať.' },
 };
 const SERVIS = [['oprava koľaje', 0], ['trakčné vedenie', 1], ['podbíjanie koľaje', 2], ['kontrola trate', 3]];
-const DIESEL = ['754', '757', '750', '751', '752', '69muv'], RUSNE_PRE = { osobak: ['163', '263', '162', '363'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: ['69muv'] };
+const DIESEL = ['754', '757', '750', '751', '752', '69muv', '69muvr'], RUSNE_PRE = { osobak: ['163', '263', '162', '363'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: ['69muv', '69muvr'] };
 /** rušeň k misii; el = false: trať nemá trolej, mam = rušne v ponuke hry */
-export function rusenPre(druh, mam, el = true, rnd = Math.random) { const v = (el || druh === 'servis' ? RUSNE_PRE[druh] : DIESEL.slice(0, -1)).filter((q) => mam.includes(q)); return v.length ? v[rnd() * v.length | 0] : ''; }
+export function rusenPre(druh, mam, el = true, rnd = Math.random) { const v = (el || druh === 'servis' ? RUSNE_PRE[druh] : DIESEL.filter((q) => !jeMuv(q))).filter((q) => mam.includes(q)); return v.length ? v[rnd() * v.length | 0] : ''; }
 export const jeDiesel = (id) => DIESEL.includes(id);
 /** stanice, do ktorých sa dá ísť: uzly SR a väčšie stanice v okolí; vždy kratší z oboch smerov */
 export function ciele(g, stanice, st) {
