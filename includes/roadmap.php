@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.43.1', '25. 12. 2026', 'Cestujúci čakajú na nástupišti pri staničnej budove, nie roztrúsení po celej dĺžke. Od budovy prídu a k nej aj odídu po priechode cez koľaje a pred vlakom počkajú. Chodci z chodníkov už nechodia popri koľajach.' ),
 		array( '0.43.0', '25. 12. 2026', 'Stanica Liptovská Teplá podľa fotografií: poschodová budova so štítmi a balkónom, kryté nástupište na drevených stĺpoch, prístavba s názvom stanice, sklad, parkovisko a zeleň. Chodci už nezapadajú do dlažby pri budove.' ),
 		array( '0.42.0', '25. 12. 2026', 'Tri nové rušne: 163 a 162 „Peršing“ s tyrkysovým pultom a 263 „Princezná“ s mriežkami na boku, sivým pultom a zelenými pákami. Každý má vlastný náter, údaje a poradie spúšťania, v depe si ich prezrieš a prefarbíš.' ),
 		array( '0.41.1', '25. 12. 2026', 'Oprava: otvorené dvere vozňov už neostanú stáť pri trati, keď sa súprava vymení, rušeň obehne vlak alebo sa hra obnoví na inom mieste.' ),
