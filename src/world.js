@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { VR } from './upravy.js';
 import { Builder } from './build.js';
 import { lampy } from './svetla.js';
-import { vozovka } from './priecestie.js';
+import { Vozovky } from './priecestie.js';
 import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { zasnez } from './rocne.js';
@@ -84,7 +84,11 @@ export class World {
     return b.build();
   }
 
+<<<<<<< HEAD
   reset() { for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
+=======
+  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; this.dlazby = []; this.oblasti = []; }
+>>>>>>> c1ee8bb (Priecestia: súvislá vozovka podľa cesty z mapy)
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
@@ -202,7 +206,7 @@ export class World {
       sl.receiveShadow = true; sl.computeBoundingSphere(); G.add(sl); G.userData.sleepers = sl;
     }); if (d.runs.length) vo('trakcia', () => this.catenary(d.runs, G, ox, oz));
     const SL = this.SL || []; this.SL = null;
-    vo('kolaje', (b) => { for (const p of d.decks) this.deck(b, p, ox, oz); for (const p of d.tubes) this.tube(G, p, ox, oz); if (d.cross.length) { const c = new Builder(); for (const x of d.cross) this.crossing(c, x, ox, oz); if (!c.empty) add(c.build(), this.m.cesta || (this.m.cesta = zasnez(new THREE.MeshLambertMaterial({ vertexColors: true }), 'cesta', 0.4, MEADOW)), false); } });
+    vo('kolaje', (b) => { for (const p of d.decks) this.deck(b, p, ox, oz); for (const p of d.tubes) this.tube(G, p, ox, oz); });
     vo('stanice', (b, glow, glowN) => { for (const p of d.plats) this.platform(b, glowN, G, p, ox, oz); });
     const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
     for (const x of d.blds) if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) up('stanice', x.y, (b, glow, glowN) => this.building(b, glowN, G, x, ox, oz));
@@ -275,10 +279,6 @@ export class World {
       for (const s of [-W, W]) { const near = net.near(p.x + ox + p.rx * s * 1.7, p.z + oz + p.rz * s * 1.7, 4, d.e); if (near < 2.6) continue; b.rod(at(p, s, -0.1), at(p, s, 1.0), 0.03, g, 5); for (const y of [0.5, 1.0]) b.rod(at(p, s, y), at(q, s, y), 0.024, g, 5); } }
     for (const [q, on] of [[Q[0], d.p0], [Q[n], d.p1]]) if (on) b.box(q.x, q.y - 3.4, q.z, 5.4, 5.6, 1.2, 0x9a958a, Math.atan2(-q.rz, q.rx));
     if (L > 34) { const m = Math.round(L / 24); for (let i = 1; i < m; i++) { const q = Q[Math.round(n * i / m)]; b.box(q.x, q.y - 11, q.z, 3.6, 19, 1.5, 0x9a958a, Math.atan2(-q.rz, q.rx)); } }
-  }
-
-  crossing(b, x, ox, oz) { // vozovka priecestia; kríže, výstražníky, závory a autá robí premávka
-    vozovka(b, x, this.net.at(x.e, x.s), this.crossings.filter((q) => q !== x && Math.hypot(q.x - x.x, q.z - x.z) < 14 && Math.abs(q.u[0] * x.u[0] + q.u[1] * x.u[1]) > 0.8), ox, oz);
   }
 
   platform(b, glow, G, { p, i }, ox, oz) {
@@ -384,6 +384,7 @@ export class World {
   setNight(n) { this.night = n; for (const g of this.loaded.values()) for (const o of g.userData.lamps || []) o.visible = n > 0.4; }
 
   update(cam, max = 1) {
+    (this.vozovky || (this.vozovky = new Vozovky(this))).update(cam);
     const R = Math.ceil(this.range / C), cx = Math.floor(cam.x / C), cz = Math.floor(cam.z / C), todo = [];
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
       const k = (cx + a) + ',' + (cz + b), d = Math.hypot((cx + a + 0.5) * C - cam.x, (cz + b + 0.5) * C - cam.z);

@@ -1,7 +1,7 @@
 // Cestná premávka podľa mapy: autá na cestách okolo vlaku, závory a výstražníky na priecestiach, čakajúce kolóny.
 import * as THREE from 'three';
 import { Builder } from './build.js';
-import { stlpik, rameno, skrina, odstup, vyska, LAMPY, OS, RZ } from './priecestie.js';
+import { stlpik, rameno, skrina, odstup, skupiny, povrch as vyskaCesty, LAMPY, OS, RZ } from './priecestie.js';
 import { textMat } from './world.js';
 import { Flota, DRUHY, FARBY } from './auta.js';
 
@@ -40,15 +40,15 @@ export class Premavka {
 
   // --- priecestia: koľaje pri sebe tvoria jedno
   crossings() {
-    if (this.gn === this.world.crossings.length) return; this.gn = this.world.crossings.length; for (const g of this.groups) this.scene.remove(g.G); this.groups = []; const L = this.world.crossings.filter((x) => !x.track), used = new Set();
-    for (const a of L) { if (used.has(a)) continue; const m = [a]; used.add(a); for (let i = 0; i < m.length; i++) for (const b of L) if (!used.has(b) && Math.hypot(b.x - m[i].x, b.z - m[i].z) < 14) { used.add(b); m.push(b); } for (const q of m) { const t = this.net.at(q.e, q.s); q.n = [-t.tz, t.tx]; }
+    if (this.gn === this.world.crossings.length) return; this.gn = this.world.crossings.length; for (const g of this.groups) this.scene.remove(g.G); this.groups = []; const L = skupiny(this.world.crossings.filter((x) => !x.track), this.net);
+    for (const m of L) { const a = m[0];
       const u = a.u, x = m.reduce((s, q) => s + q.x, 0) / m.length, z = m.reduce((s, q) => s + q.z, 0) / m.length, y = m.reduce((s, q) => s + q.y, 0) / m.length, pr = m.map((q) => (q.x - x) * u[0] + (q.z - z) * u[1]); this.groups.push({ m, u, x, z, y, a: Math.min(...pr), b: Math.max(...pr), w: a.w, bar: m.some((q) => q.bar), k: 0, closed: false, sk: Math.max(0.45, Math.min(...m.map((q) => { const t = this.net.at(q.e, q.s); return Math.abs(-t.tx * u[1] + t.tz * u[0]); }))) }); }
     for (const g of this.groups) { const v = [-g.u[1], g.u[0]]; g.off = Math.max(...g.m.map((q) => odstup(g.w, Math.abs(q.n[0] * g.u[0] + q.n[1] * g.u[1]), q.n[0] * v[0] + q.n[1] * v[1]))); g.el = g.m.some((q) => this.net.edges[q.e].el); }
     this.keys = '';
   }
   gear(g) { // závory a svetlá, až keď je priecestie blízko
     const G = g.G = new THREE.Group(); G.position.set(g.x, g.y, g.z); g.arms = []; g.lamps = []; g.al = []; const v = [-g.u[1], g.u[0]], mt = this.world.m.stat, el = g.el !== false, off = g.off || 4.6, side = g.w / 2 + 0.95, sn = (o, tien = true) => { o.castShadow = tien; o.receiveShadow = true; return o; };
-    const povrch = (x, z) => { let h = 1e9, y = 0; for (const q of g.m) { const d = Math.abs((g.x + x - q.x) * q.n[0] + (g.z + z - q.z) * q.n[1]); if (d < h) { h = d; y = q.y - g.y; } } return h > 1e8 ? -0.3 : y + (vyska(h) ?? -0.83); };
+    const povrch = (x, z) => (g.m.length ? vyskaCesty(g.m, this.world.land, g.x + x, g.z + z)[0] - g.y : -0.02);
     for (const s of [-1, 1]) { const o = (s < 0 ? g.a : g.b) + s * off, px = g.u[0] * o - v[0] * side * s, pz = g.u[1] * o - v[1] * side * s; if (this.net.near(g.x + px, g.z + pz, 4) < 2.2) continue;
       const Q = new THREE.Group(); Q.position.set(px, povrch(px, pz), pz); Q.rotation.y = Math.atan2(g.u[0] * s, g.u[1] * s); G.add(Q); Q.add(sn(new THREE.Mesh(this.tvar('st' + (g.bar ? 1 : 0) + (el ? 1 : 0), () => stlpik(g.bar, el)), mt)));
       const tab = new THREE.Mesh(this.tvar('tab', () => new THREE.PlaneGeometry(0.76, 0.17)), this.tm || (this.tm = textMat('POZOR VLAK', { bg: '#b81f24', fg: '#ffffff', w: 512, h: 114 }))); tab.position.set(0, 1.86, 0.14); Q.add(tab, sn(new THREE.Mesh(this.tvar('tabz', () => { const b = new Builder(); return b.box(0, 1.86, 0.1, 0.8, 0.21, 0.05, 0xf1f0ea).build(); }), mt), false));
@@ -90,7 +90,7 @@ export class Premavka {
   }
   ground(c, p) { // výška cesty: most, priecestie alebo terén
     const f = c.l.f; let y; if (f.b === 'bridge') y = this.land.mosty.vyska(f, p.x, p.z); y = y ?? this.land.y(p.x, p.z, null);
-    if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; let r = -1e9; for (const m of x.G.m) { const h = vyska((p.x - m.x) * m.n[0] + (p.z - m.z) * m.n[1]); if (h !== null) r = Math.max(r, m.y + h); } if (r > y) y = r; } return y + 0.02;
+    if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
   }
 
   update(cam, tr, dt, night) {
