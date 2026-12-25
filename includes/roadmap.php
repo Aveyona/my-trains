@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.102.0', '25. 12. 2026', 'Pri trati stoja modré návesti pre elektrickú prevádzku: pripravte sa, vypnite prúd, stiahnite zberač, zdvihnite zberač, zapnite prúd a koniec troleja. Pri zmene napätia rušeň zberač naozaj stiahne a zdvihne' ),
 		array( '0.101.0', '25. 12. 2026', 'Cestné mosty majú súvislú cestu bez schodu a autá sa už neprepadávajú pod most. Trať Zvolen – Košice: 32 ďalších staníc a zastávok s vlastným modelom: Barca, Betliar, Cestice, Čečejovce, Číž kúpele, Dobšiná, Fiľakovo zastávka, Haniska pri Košiciach, Hodejov, Hrhov, Jesenské, Košice predmestie, Lovinobaňa, Mokrance, Mýtna, Nižná Slaná, Podkriváň, Podrečany, Pstruša, Rimavská Seč, Rožňava mesto, Rožňava predmestie, Stožok, Tomášovce, Tornaľa, Turňa nad Bodvou, Valaliky, Veľká Ida, Vígľaš, Zvolen mesto, Zvolen nákladná stanica, Zvolenská Slatina.' ),
 		array( '0.100.0', '25. 12. 2026', 'Trolejové drôty sú tenšie a tmavosivé ako v skutočnosti, do diaľky slabnú a v noci nesvietia. Tenšie sú aj závesy a nosníky brán. Trať s 25 kV má dlhšie sivé izolátory, trať s 3 kV krátke hnedé' ),
 		array( '0.99.0', '25. 12. 2026', 'Nová poschodová jednotka 561 Stadler KISS (25 kV): šesť vozňov, chôdza po oboch podlažiach z kabíny do kabíny, 1. trieda, vlastný pult; 671 nemá presvitajúci strop a steny' ),
