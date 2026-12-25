@@ -61,6 +61,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.29.2', '25. 12. 2026', 'Depo: v hale stojí len rušeň, ostatné koľaje sú prázdne, vozeň sa dá pridať v menu. Nové koľajnice so skutočným profilom, lesklou hlavou, podkladnicami, skrutkami a spojkami, uložené v žľabe v podlahe.' ),
 		array( '0.29.1', '25. 12. 2026', 'Rušeň 350 má priehľadné sklá: cez čelné okná a okná v dverách vidno kabínu so sedačkami, pultom a prístrojmi. Okná strojovne sú z tmavého skla, už nie čierne.' ),
 		array( '0.29.0', '25. 12. 2026', 'Cestné mosty nanovo: cesta pred mostom, na ňom a za ním je súvislá, bez schodu a s čiarami. Most má rímsy, zábradlie, zvodidlá, opory a piliere, terén sa prispôsobí násypom a spodná cesta má voľný podjazd. Lávky nad traťou majú rampy.' ),
 		array( '0.28.0', '25. 12. 2026', 'Rušeň 350 v dnešnej podobe ZSSK: nový náter, okná a žalúzie na bokoch, odporníková skriňa a izolátory na streche, plné kolesá, tlmiče, hadice a pieskovače na podvozkoch, žlté stúpadlá, popisy na ráme. Kabína s obrazovkou ETCS: povolená rýchlosť, vzdialenosť k zmene rýchlosti, stanica a stav brzdy. Hnedý pult, zošit s poriadkom, reproduktor. V depe sa dá nafarbiť aj kabína a rám.' ),

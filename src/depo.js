@@ -13,7 +13,7 @@ const CHODZA = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', 
 
 export class Depo {
   /** h = { app, renderer, cam, cabCam, svetla, esc, store, touch, cfg, model(), cab(), rusen(id), farby(), ulozFarby(f), jazdit(), menu(), zmenene(id) } */
-  constructor(h) { this.h = h; this.otv = false; this.dr = new Set(); this.P = { x: 5.6, y: 2.6, z: -13.5, yaw: 0, pitch: 0 }; this.vnutri = null; this.voz = h.store.get('depoVozen', 'B'); if (!VAGONY[this.voz]) this.voz = 'B'; this.html(); }
+  constructor(h) { this.h = h; this.otv = false; this.dr = new Set(); this.P = { x: 5.6, y: 2.6, z: -13.5, yaw: 0, pitch: 0 }; this.vnutri = null; this.voz = ''; this.html(); }
 
   // ---------------------------------------------------------------- scéna
   postav() {
@@ -93,7 +93,7 @@ export class Depo {
       <h2>Vozeň</h2><select data-a="voz" aria-label="Vozeň v depe"><option value="">Žiadny</option><optgroup label="Osobné">${sk(false)}</optgroup><optgroup label="Nákladné">${sk(true)}</optgroup></select><div class="dp-g"><button type="button" data-a="dov">Vojsť do vozňa</button></div>
       ${cfg.depoSprava ? '<div class="dp-s"></div>' : ''}<div class="dp-g dp-k"><button type="button" class="main" data-a="jazdit">Jazdiť s týmto rušňom</button><button type="button" data-a="menu">Hlavné menu</button></div>`;
     const a = (k) => P.querySelector(`[data-a="${k}"]`); a('kab').onclick = () => (this.vnutri ? this.von(true) : this.vstup('rusen')); a('druhe').onclick = () => this.druhe(); a('jazdit').onclick = () => this.h.jazdit(); a('menu').onclick = () => this.h.menu();
-    a('dov').onclick = () => { if (this.vnutri) this.von(true); this.vstup('vozen'); }; a('voz').onchange = (e) => { if (this.vnutri === 'vozen') this.von(true); this.voz = e.target.value; this.h.store.set('depoVozen', this.voz); this.vozen(); this.znacky(); if (VAGONY[this.sprId]) this.sprId = this.voz || 'R' + this.h.model().id; this.sprava_(); };
+    a('dov').onclick = () => { if (this.vnutri) this.von(true); this.vstup('vozen'); }; a('voz').onchange = (e) => { if (this.vnutri === 'vozen') this.von(true); this.voz = e.target.value; this.vozen(); this.znacky(); if (VAGONY[this.sprId]) this.sprId = this.voz || 'R' + this.h.model().id; this.sprava_(); };
     P.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { if (b.dataset.r === this.h.model().id) return; if (this.vnutri === 'rusen') this.von(true); this.h.rusen(b.dataset.r); this.rusen(); this.sprId = null; this.obsah(); }; });
     const nova = (f) => { nafarbi(this.L, this.h.model(), f); this.h.ulozFarby(f, (t, z) => this.sprava(t, z)); };
     P.querySelectorAll('[data-vz]').forEach((b) => { b.onclick = () => { const f = VZORY[+b.dataset.vz][1]; nova(f ? { ...f } : null); const n = farbyRusna(this.h.model(), f); P.querySelectorAll('[data-f]').forEach((i) => { i.value = n[i.dataset.f]; }); }; });
