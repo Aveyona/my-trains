@@ -85,7 +85,7 @@ export class World {
     return b.build();
   }
 
-  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.brany = []; this.plochy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
+  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.brany = []; this.plochy = []; this.stropy = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); if (this.brany && g.userData.klic) this.brany = this.brany.filter((q) => q.klic !== g.userData.klic); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG && !o.geometry.userData.spol) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
@@ -140,6 +140,7 @@ export class World {
       for (const q of m.casti) { const [a, b, c, d] = q; this.buildings.push({ st, l: m.podlazia, pts: [[a, c], [b, c], [b, d], [a, d]].map((k) => W(...k)), c: stred(q), r: Math.hypot(b - a, d - c) / 2, y, ob: ob(q) }); }
       for (const [a, b, e, d, h] of m.plochy || []) this.plochy.push({ c: stred([a, b, e, d]), r: Math.hypot(b - a, d - e) / 2, y: y + h, ob: ob([a, b, e, d]) });
       if (m.dlazba) { const [a, b, e, d, h] = m.dlazba; this.dlazby.push({ ob: ob([a, b, e, d]), y: y + h }); } // spevnená plocha pri koľaji, chodci idú po nej
+      for (const q of m.stropy || []) this.stropy.push({ ob: ob(q.slice(0, 4)), y: y + q[4] }); // hala nad koľajami: pod ňou nestoja stožiare, trolej visí zo stropu
       if (m.oblast) this.oblasti.push(pts); // v oblasti sa domy z mapy nekreslia, má vlastné modely
       for (const [a, b, e, d, h] of m.jamy || []) this.plochy.push({ c: stred([a, b, e, d]), r: Math.hypot(b - a, d - e) / 2, y: y + h, ob: ob([a, b, e, d]), jama: 1 });
       if (m.plocha) this.plochy.push({ c: stred(m.plocha), r: Math.hypot(m.plocha[1] - m.plocha[0], m.plocha[3] - m.plocha[2]) / 2, y: y + m.zem, ob: ob(m.plocha) }); if (m.dominanta) this.domin.push([x, z, m.dominanta]); const c = m.stred ? W(...m.stred) : stred(m.casti[0]); this.put(c[0], c[1], 'blds', { st, l: m.podlazia, pts, c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), y, m, x, z, ux, uz });

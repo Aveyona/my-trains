@@ -44,7 +44,7 @@ const pole = (e) => { const C = e.c[e.n - 1], n = Math.max(1, Math.round(C / SP)
 /** kreslenie troleja v jednom štvorci; W = svet, b = skladačka vrstvy, klic = štvorec */
 export function trolej(W, b, runs, G, ox, oz, klic) {
   const net = W.net, w = [], I = {}, daj = (t, X, Z, rot, y) => (I[t] || (I[t] = [])).push([X - ox, y, Z - oz, rot]), MS = W.brany || (W.brany = []);
-  const dom = (X, Z, m = 0.3) => W.buildings.some((q) => Math.abs(q.c[0] - X) < q.r + 6 && Math.abs(q.c[1] - Z) < q.r + 6 && odBudovy(q, X, Z) < m), st = (x, z) => { let d = 1e9, h = 1; for (const s of net.stations) { const q = Math.abs(s.x - x) + Math.abs(s.z - z); if (q < d) { d = q; h = s.halt; } } return d < (h ? 130 : 700); };
+  const strop = (X, Z, m = 0) => (W.stropy || []).find((q) => odBudovy(q, X, Z) <= m), dom = (X, Z, m = 0.3) => strop(X, Z, 1) || W.buildings.some((q) => Math.abs(q.c[0] - X) < q.r + 6 && Math.abs(q.c[1] - Z) < q.r + 6 && odBudovy(q, X, Z) < m), st = (x, z) => { let d = 1e9, h = 1; for (const s of net.stations) { const q = Math.abs(s.x - x) + Math.abs(s.z - z); if (q < d) { d = q; h = s.halt; } } return d < (h ? 130 : 700); };
   const drot = (P, Q) => w.push(...P, ...Q), rel = (x, y, z) => [x - ox, y, z - oz];
 
   /** záves troleja pod nosníkom vo výške yb na mieste, kde ho križuje elektrifikovaná koľaj */
@@ -76,7 +76,8 @@ export function trolej(W, b, runs, G, ox, oz, klic) {
     const e = net.edges[r.e], [n, h] = pole(e), S = (k) => net.zc(r.e, k * h), s0 = r.pts[0][2], s1 = r.pts[r.pts.length - 1][2], el = elek(net, e);
     const sup = (k) => { const p = net.at(r.e, S(k)), zz = k === 0 || k === n ? 0 : (k % 2 ? 0.2 : -0.2); return { x: p.x, z: p.z, rx: -p.tz, rz: p.tx, zz, y: net.y(r.e, S(k)) }; }, tun = (s) => e.tu.some((q) => s > q[0] - 1 && s < q[1] + 1), strany = r.e % 2 ? [1, -1] : [-1, 1];
     const volne = (A, o) => { for (const sd of strany) { const X = A.x + A.rx * o * sd, Z = A.z + A.rz * o * sd; if (net.near(X, Z, 6) < 2.45) continue; const bl = W.blocked(X, Z, 4); if ((bl && bl(X, Z, -0.3)) || dom(X, Z, 0.1)) continue; return [X, Z, sd]; } return null; };
-    const stoziar = (k) => { const A = sup(k); if (tun(S(k))) return; const m = volne(A, 3.15); if (!m) return brana(A, A.rx, A.rz, A.y); if (W.obj('stoziar', m[0], m[1], A.y - 0.6, 0.7, 8.2)) return; daj(st(A.x, A.z) ? 'mreza' : 'mast', m[0], m[1], Math.atan2(-A.rz * m[2], A.rx * m[2]), A.y); };
+    const stoziar = (k) => { const A = sup(k); if (tun(S(k))) return; const vis = strop(A.x, A.z, 1);
+      if (vis) { const X = A.x + A.rx * A.zz, Z = A.z + A.rz * A.zz; if (vis.y > A.y + YN) b.rod(rel(X, vis.y, Z), rel(X, A.y + YN, Z), 0.03, OC2, 4).rod(rel(X, vis.y, Z), rel(X, vis.y - 0.25, Z), 0.08, IZ, 7).rod(rel(X + A.rx * 0.8, vis.y, Z + A.rz * 0.8), rel(X, A.y + YT, Z), 0.022, OC2, 4); return; } const m = volne(A, 3.15); if (!m) return brana(A, A.rx, A.rz, A.y); if (W.obj('stoziar', m[0], m[1], A.y - 0.6, 0.7, 8.2)) return; daj(st(A.x, A.z) ? 'mreza' : 'mast', m[0], m[1], Math.atan2(-A.rz * m[2], A.rx * m[2]), A.y); };
     /** uzol: 0 = nič, 1 = stožiar kreslí táto hrana, 2 = drôt tu končí */
     const uzol = (k1) => { const L = net.links.get(r.e * 2 + (k1 ? 1 : 0)) || []; if (L.some((q) => !net.edges[q >> 1])) return h > 40 && !k1 ? 1 : 0; const v = new Set([r.e]); for (const q of L) { v.add(q >> 1); for (const z of net.links.get(q) || []) if (net.edges[z >> 1]) v.add(z >> 1); } const E = [...v].map((i) => net.edges[i]).filter((x) => elek(net, x)); if (!L.some((q) => elek(net, net.edges[q >> 1]))) return 2; return Math.min(...E.map((x) => x.i)) === r.e && Math.max(...E.map((x) => pole(x)[1])) > 30 ? 1 : 0; };
     for (let k = 0; k < n; k++) {
