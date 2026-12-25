@@ -11,7 +11,7 @@ import { Grafikon } from '../../src/grafikon.js';
 import { stranka } from './stranka.mjs';
 import { Zive } from './zive.mjs';
 
-const VER = '1.1.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
+const VER = '1.1.1', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
 const DEN = 864e5, F = (n) => path.join(DATA, n), citaj = (n, v) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return v; } }, zapis = (n, d) => { fs.writeFileSync(F(n) + '.tmp', typeof d === 'string' ? d : JSON.stringify(d)); fs.renameSync(F(n) + '.tmp', F(n)); }, log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 // ---------------------------------------------------------------- údaje a uložený stav
@@ -47,7 +47,7 @@ function krok() {
 }
 function rozdiel(now) {
   const n = new Map(), zm = {}; let c = 0; for (const T of G.V) { const o = G.odchylky(T), j = o ? JSON.stringify(o) : ''; if (j) n.set(T.id, j); if ((posl.get(T.id) || '') !== j) { zm[T.id] = o; c++; }
-    if (o && !S.mesk.has(T.id) && T.S[0].od <= now) { const k = T.S.findIndex((q) => q.pr > now); if (k > 0 && T.S[k].pr < 8e15 && T.S[k].pr - T.Z[k].pr >= 15 * 60000) { S.mesk.add(T.id); const p = G.poloha(T, now), pr = T.S.slice(0, k + 1).map((q) => q.cak).filter(Boolean).pop(); udalost('meskanie', `Vlak ${T.cislo} mešká ${Math.round((T.S[k].pr - T.Z[k].pr) / 60000)} min${pr ? ', dôvod: ' + (pr[0] === 'h' ? 'nehoda na trati' : 'čakal na ' + pr) : ''}.`, p ? { x: +p.x.toFixed(5), y: +p.y.toFixed(5), gvd: T.id } : { gvd: T.id }); } } }
+    if (o && !S.mesk.has(T.id) && T.S[0].od <= now) { const k = T.S.findIndex((q) => q.pr > now); if (k > 0 && T.S[k].pr < 8e15 && T.S[k].pr - T.Z[k].pr >= 15 * 60000) { S.mesk.add(T.id); const z = Object.entries(G.zas.get(T.id) || {}).filter(([i, d]) => +i < k && d > 0), p = G.poloha(T, now), pr = T.S.slice(0, k + 1).map((q) => q.cak).filter(Boolean).pop(); udalost('meskanie', z.some(([, d]) => d >= 7200) ? `Vlak ${T.cislo} podržal výpravca${p ? ' ' + kde(p.x, p.y) : ''}.` : `Vlak ${T.cislo} mešká ${Math.round((T.S[k].pr - T.Z[k].pr) / 60000)} min${z.length ? ', zdržal ho výpravca' : pr ? ', dôvod: ' + (pr[0] === 'h' ? 'nehoda na trati' : 'čakal na ' + pr) : ''}.`, p ? { x: +p.x.toFixed(5), y: +p.y.toFixed(5), gvd: T.id } : { gvd: T.id }); } } }
   posl = n; if (c) posli({ k: 'zmena', t: now, V: zm });
 }
 const cele = () => ({ k: 'cele', t: Date.now(), ver: VER, hash: HASH, V: Object.fromEntries([...posl].map(([id, j]) => [id, JSON.parse(j)])), hist: HIST.filter((u) => u.t > Date.now() - DEN).slice(-150) });
