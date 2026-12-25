@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.65.0', '25. 12. 2026', 'Cheat 666: napíš 666 do chatu vo vlaku, správa sa neodošle a rušeň pôjde až 666 km/h. Druhým napísaním sa vypne.' ),
 		array( '0.64.2', '25. 12. 2026', 'Rad 131, 36x a 16x: gombíky na pulte už nezasahujú do brzdiča, na 131 vidno manometer brzdového valca' ),
 		array( '0.64.1', '25. 12. 2026', 'Strojovne radov 240 a 183 podľa podkladov: skutočné rozloženie strojov, 240 má uličky po oboch bokoch' ),
 		array( '0.64.0', '25. 12. 2026', 'Chat vo vlaku: kláves B alebo Nahlásiť poruchu v ponuke. Píše sa do miestností Nahlásenie poruchy a Vlaky v chate Hedlajner, k poruche sa pridá vlak, rušeň, miesto a verzia hry.' ),
