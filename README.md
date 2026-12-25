@@ -26,7 +26,7 @@ npm install
 npm run build   # src/ → assets/trains.js, modely.js, editor.js
 ```
 
-Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/trat.py osm assets/siet`, potom `tools/perony.py`. Cestovný poriadok pripraví `tools/grafikon.py`, nákladné a servisné vlaky doň potom doplní `tools/naklad.py assets`.
+Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/trat.py osm assets/siet`, potom `tools/perony.py`. Napätie troleja: `python3 -I tools/napatie.py osm/el.json assets/siet assets/napatie.json`. Cestovný poriadok pripraví `tools/grafikon.py`, nákladné a servisné vlaky doň potom doplní `tools/naklad.py assets`.
 
 ## Kde čo je
 
@@ -37,6 +37,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/world.js`, `src/znacky.js` | koľajnice, trolej, nástupištia, stanice, návestidlá, značky |
 | `src/tiles.js`, `src/paint.js`, `src/land.js`, `src/nature.js` | krajina podľa mapy, stromy, tráva |
 | `src/polia.js`, `assets/polia/` | kde sú naozaj polia a stromy, podľa satelitnej mapy porastu (vytvára `tools/polia.py`) |
+| `src/napatie.js`, `assets/napatie.json` | trolej a napätie na každej koľaji, ktorý rušeň po nej môže ísť |
 | `src/zarez.js` | cesty zarezané do svahu |
 | `src/sky.js`, `src/pocasie.js`, `src/rocne.js` | obloha, počasie, ročné obdobia |
 | `src/modely/` | modely rušňov a vozňov, zoznam pre menu |

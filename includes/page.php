@@ -127,6 +127,7 @@ function mytn_render() {
 		'depoSprava' => current_user_can( 'manage_options' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/model' ) ), 'modely' => (object) mytn_modely() ) : null,
 		'grafikon' => mytn_data( 'grafikon.json' ),
 		'trate'   => mytn_data( 'trate.json' ),
+		'napatie' => mytn_data( 'napatie.json' ),
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
 		'hrac'    => mytn_hrac_cfg(),
 		'server'  => mytn_server_cfg(),
