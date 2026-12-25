@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.57.0', '25. 12. 2026', 'Nový rušeň 183 „Šesťkolák“ s trojnápravovými podvozkami, volantom kontroléra a strojovňou s dvoma uličkami' ),
 		array( '0.56.1', '25. 12. 2026', 'Jazda online: ostatné vlaky jazdia vždy a rušeň sa vždy spúšťa celým postupom. Vypnúť sa dajú len vo voľnej jazde.' ),
 		array( '0.56.0', '25. 12. 2026', 'Jazda online: vyber si osobný vlak, nákladný vlak alebo servis trate, vlak podľa misie, z trate alebo vlastný z vybranej stanice. Nakládka a vykládka, pracoviská na trati, servisné vozne. Po Slovensku jazdí ďalších 850 nákladných a servisných vlakov. Na koncoch nástupíšť sú značky Koniec nástupišťa.' ),
 		array( '0.55.1', '25. 12. 2026', 'Editor: po skoku na vzdialenú stanicu sa najprv načítajú koľaje a model stanice, cez strechu už nepresvitajú domy z mapy.' ),
