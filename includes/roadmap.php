@@ -60,6 +60,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.26.1', '25. 12. 2026', 'Kabína rušňa 350: uzavretý roh medzi čelným oknom a dverami, stĺpiky s lištami a nitmi podľa skutočnej kabíny, sklo v čelných a bočných oknách, opravené tesnenie. Lišta posuvného okna už nezakrýva výhľad.' ),
 		array( '0.26.0', '25. 12. 2026', 'Depo: veľká hala, v ktorej si každý hráč prezrie rušeň a vozne. Lieta sa W A S D, Q hore, E dole, kláves L vstúpi do kabíny a V prejde na druhé stanovište. V menu vľavo sa vyberá rušeň a vozeň a nastavuje vlastná farba rušňa, ktorú v hre vidia aj ostatní. Správca má v depe úpravy modelov a knihu údržby.' ),
 		array( '0.25.1', '25. 12. 2026', 'Mapu krajiny si môže otvoriť každý: prezerá zverejnenú verziu, prepína vrstvy, hodinu a pohľad. Upravovať ju môže len správca. Opravený odkaz Map editor v ponuke administrácie.' ),
 		array( '0.25.0', '25. 12. 2026', 'Map editor, 1. etapa: samostatná stránka pre správcu s voľnou kamerou, hľadaním staníc a vrstvami vrátane mapy OSM. Domy, staničné budovy, stožiare, značky, lampy a stromy sa dajú vybrať a skryť. Zmeny idú do konceptu, hráči ich uvidia po zverejnení, staršie verzie sa dajú vrátiť.' ),
