@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.77.0', '25. 12. 2026', 'Odstavené vozne sú online spoločné: vidia ich všetci hráči, ostanú na trati aj po tvojom odchode a ktokoľvek ich môže odtiahnuť. Po zrážke ostane vlaku ten istý rušeň. Náraz do 10 km/h je len ťuknutie, nie havária.' ),
 		array( '0.76.0', '25. 12. 2026', 'Deväť veľkých staníc s vlastným modelom: Bratislava hlavná stanica, Trnava, Trenčín, Púchov, Žilina, Martin, Banská Bystrica, Zvolen osobná stanica a Prešov.' ),
 		array( '0.75.0', '25. 12. 2026', 'Veľké havárie: vozne sa poskladajú cez všetky koľaje, horia a okolo sú trosky. Trať je zavretá v oboch smeroch a vlaky stoja, kým nehodu neodprace servisný vlak: hasenie, odťah žeriavom, oprava koľaje. Odstránenie nehody je medzi misiami Servis trate.' ),
 		array( '0.74.0', '25. 12. 2026', 'Nové rušne 742 „Kocúr“ a 721 „Veľký Hektor“ s vlastnými kabínami podľa skutočných' ),
