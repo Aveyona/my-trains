@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.108.0', '25. 12. 2026', 'Každý rad má vlastný zvuk motora, meniča, ventilátorov, kompresora a húkačky. Poruchy rušňa počas jazdy, ktoré sa riešia prvkami v kabíne, dajú sa vypnúť v menu' ),
 		array( '0.107.1', '25. 12. 2026', 'Križovania tratí na celej mape: horná trať vedie po skutočnom moste nad dolnou, s nábehom a piliermi. Opravených je všetkých 76 križovaní, napríklad pred Žilinou, pri Varíne a na Telgártskej slučke.' ),
 		array( '0.107.0', '25. 12. 2026', 'Vozne, ktoré hráč odpojí, ostanú na trati viditeľné aj pre tých, čo jeho vlak len sledujú. Pri odpojení už ani na chvíľu nezmiznú' ),
 		array( '0.106.0', '25. 12. 2026', 'Spätné zrkadlá na všetkých rušňoch, Vectron má obrazovky kamier. Rušňovodič v kabíne viditeľný zvonku. Rámy okien Brejlovca v modrej farbe, sivá kabína a pult 752, jeden stierač na 840' ),

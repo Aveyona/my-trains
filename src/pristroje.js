@@ -21,7 +21,11 @@ export class Pristroje {
   get odber() { return this.h.spec().electric || !this.p('vlakkur') || this.vonku > 14 ? 0 : min(0.3, 28000 * this.h.vlak().osob / this.h.spec().power); }
   /** 1 = suchá koľaj; v tuneli neprší */
   get kolaj() { const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, (a.dazd || 0) * 4), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return this.sype > 0 ? 1 - (1 - f) * 0.08 : f; }
-  bezVzduchu() { return this.h.S.vzd < 4.8; }
+  bezVzduchu() { return this.h.S.vzd < 4.8 || (this.por('motor') && this.p('radenie') !== 1) || (this.pokazeny && this.p('radenie') !== 1); }
+  /** porucha, ktorú treba práve riešiť */
+  por(d) { return !!this.h.poruchy && this.h.poruchy.je(d); }
+  /** motory druhého podvozka sú po poruche odpojené do konca jazdy */
+  get pokazeny() { return !!this.h.poruchy && this.h.poruchy.vyr.has('motor'); }
   /** ťažná sila po zmenšení teplom, voľbou motorov a priľnavosťou kolies */
   tah(F, dt) {
     const { S } = this.h, sp = this.h.spec(), pd = this.podiel, teplo = max(0.25, min(1, 1 - (this.tm - 145) / 30)), v = Math.abs(S.v) * 3.6; F *= pd * teplo;
@@ -39,7 +43,7 @@ export class Pristroje {
     if (S.start) this.komp = this.h.start.kompresor ? 1 : 0; else {
       const dc = S.cyl - this.kc, db = this.br - S.brake, n = 1 + V.voz.length * 0.05; let u = 0.0035; S.vzd ??= tl;
       if (dc > 0) S.vzd -= dc * 0.06 * n; if (db > 0) S.vzd -= db * 0.03 * n; if (this.sype > 0) u += 0.012; if (snd.h) u += 0.04; S.vzd = max(3.6, S.vzd - u * dt);
-      const k = this.p('kompresor'), bol = this.komp; if (!k || !prud) this.komp = 0; else if (k === 2) this.komp = 1; else if (S.vzd < tl - 1.5) this.komp = 1; else if (S.vzd >= tl) this.komp = 0;
+      const k = this.p('kompresor'), bol = this.komp; if (this.por('unik')) S.vzd = max(5.2, S.vzd - 0.075 * dt); if (!k || !prud || (k === 1 && this.por('kompresor'))) this.komp = 0; else if (k === 2) this.komp = 1; else if (S.vzd < tl - 1.5) this.komp = 1; else if (S.vzd >= tl) this.komp = 0;
       if (this.komp) S.vzd += 0.05 * dt; if (k === 2 && S.vzd > tl + 0.5) { S.vzd = tl + 0.35; snd.puff(0.25, 1.1); } if (bol && !this.komp && k) snd.puff(0.2, 0.9);
       if (S.vzd < 6 && !this.komp) this.povedz('vzduch', 'Vo vzduchojeme je len ' + n1(S.vzd) + ' bar. ' + (k ? 'Kompresor nemá prúd.' : 'Zapni <b>kompresor</b>.')); if (S.vzd < 4.8) this.povedz('brzdi', 'Málo vzduchu: brzdy sa zaťahujú samy a motory nemajú ťah.');
     } this.kc = S.cyl; this.br = S.brake;
@@ -48,7 +52,7 @@ export class Pristroje {
     if (da && !S.start && (pi === 2 ? Math.abs(S.v) > 0.05 || S.tract > 0.05 : pi === 1 && (this.smyk > 0.25 || (S.cyl > 3.4 && Math.abs(S.v) > 1 && this.sucha < 0.9)))) this.sype = max(this.sype, pi === 2 ? 0.3 : 3); this.sucha = this.sype > 0 ? this.sucha ?? 1 : this.kolaj; if (pi === 2 && !(S.tract > 0.05) && Math.abs(S.v) < 0.05) this.sype = 0;
     if (this.smyk > 0.6) this.povedz('smyk', 'Kolesá prekĺzavajú. Uber ťah' + (pi || !this.piesok ? '.' : ' alebo zapni <b>pieskovanie</b>.'), 'bad', 25); if (!this.piesok) this.povedz('piesok', 'Piesok sa minul.', 'bad', 600);
     // teplota trakčných motorov
-    const ve = this.p('ventil'), fu = ve && prud; this.tm += (S.tract * S.tract * (S.run ? 0.42 : 0) - (this.tm - vo) * (fu ? (ve === 2 ? 0.0055 : 0.0045) : 0.0011)) * dt; if (this.tm > 130) this.povedz('teplo', 'Trakčné motory majú ' + st(this.tm) + (ve ? '. Uber ťah.' : '. Zapni <b>ventilátory motorov</b>.')); if (this.tm > 146) this.povedz('teplo2', 'Motory sú prehriate, ochrana znižuje ťah.');
+    const ve = this.p('ventil'), fu = ve && prud && !(ve === 1 && this.por('ventil')); this.tm += (S.tract * S.tract * (S.run ? 0.42 : 0) - (this.tm - vo) * (fu ? (ve === 2 ? 0.0055 : 0.0045) : 0.0011)) * dt; if (this.tm > 130) this.povedz('teplo', 'Trakčné motory majú ' + st(this.tm) + (ve ? '. Uber ťah.' : '. Zapni <b>ventilátory motorov</b>.')); if (this.tm > 146) this.povedz('teplo2', 'Motory sú prehriate, ochrana znižuje ťah.');
     // stanovište: slabé kúrenie drží 20 °C, naplno hreje stále
     const ku1 = this.p('kurenie'), te = el ? prud : this.h.voda() > 35, vt = this.p('vetranie'), hr = te ? (ku1 === 2 ? 34 : ku1 === 1 && this.tk < 20 ? 30 : 0) + (this.p('nohy') && this.tk < 20 ? 6 : 0) : 0; if (!S.start) this.tk = ku(this.tk, vo + 3 + (1 - noc) * 2 + hr * (1 - vt * 0.09), dt, 260 - vt * 50); else this.tk = max(this.tk, 14);
     if (this.tk < 7) this.povedz('zima', 'Na stanovišti je ' + st(this.tk) + '. Zapni <b>kúrenie</b>.', '', 300); if (this.tk > 33) this.povedz('horuco', 'Na stanovišti je ' + st(this.tk) + '. Uber kúrenie alebo pridaj <b>vetranie</b>.', '', 300);
@@ -59,6 +63,7 @@ export class Pristroje {
     const vk = this.p('vlakkur') && prud; this.tv = ku(this.tv, vk ? max(20, vo) : max(vo, vo + 3), dt, 420); V.svetlo = this.p('vlaksv') ? 1 : 0.1; if (V.vezie && !S.start) { if (this.tv < 13) this.povedz('vozne', 'Cestujúci sa sťažujú na zimu, vo vozňoch je ' + st(this.tv) + '. Zapni <b>vykurovanie vlaku</b>.', 'bad', 240); if (V.svetlo < 1 && (noc > 0.45 || this.h.tunel())) this.povedz('tma', 'Cestujúci sedia potme. Zapni <b>osvetlenie vlaku</b>.', 'bad', 240); }
     // bez paliva motor o chvíľu zhasne
     if (!el && !S.start && S.hv !== false && !this.p('cerpadlo')) { this.suche += dt; if (this.suche > 7) { S.hv = false; S.power = 0; this.suche = 0; snd.hit(0.4, 55); this.povedz('palivo', 'Motor zhasol, nemá palivo. Zapni <b>palivové čerpadlo</b> a naštartuj.', 'bad', 1); } } else this.suche = 0;
+    if (this.pokazeny && S.power > 0 && this.p('radenie') !== 1) this.povedz('motor', 'Motory druhého podvozka sú pokazené. Voľbu motorov nechaj na <b>podvozku 1</b>.', 'bad', 20);
     if (S.rucka && S.tract > 0.05) this.povedz('rucka', 'Ručná brzda je zatiahnutá.', 'bad', 15); if (S.pb > 0 && S.tract > 0.05) this.povedz('pb', 'Priamočinná brzda rušňa je zabrzdená.', 'bad', 15);
   }
   /** čo prístroj práve robí, do bubliny pri prvku */
