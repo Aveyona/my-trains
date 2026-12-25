@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.81.0', '25. 12. 2026', '54 ďalších staníc s vlastným modelom podľa pôdorysov a fotografií: Banská Štiavnica, Bratislava-Nové Mesto, Brezno, Devínska Nová Ves, Dolný Kubín, Dunajská Streda, Fiľakovo, Galanta, Gelnica, Handlová, Hronská Dúbrava, Humenné, Komárno, Kozelník, Kremnica, Krupina, Kúty, Leopoldov, Levice, Lipany, Lučenec, Malacky, Medzilaborce, Michalovce, Moldava nad Bodvou, Myjava, Nitra, Nové Mesto nad Váhom, Nové Zámky, Pezinok, Piešťany, Plaveč, Plešivec, Podbrezová, Považská Bystrica, Prievidza, Rimavská Sobota, Rožňava, Sabinov, Senica, Sereď, Skalica na Slovensku, Snina, Studený Potok, Tatranská Lomnica, Topoľčany, Trebišov, Trenčianska Teplá, Vranov nad Topľou, Zlaté Moravce, Čadca, Čierna nad Tisou, Šurany, Žiar nad Hronom. Prístrešky pri týchto staniciach sa už nekreslia ako domy.' ),
 		array( '0.80.1', '25. 12. 2026', 'Žiara svetiel sa počíta z modelu rušňa. Za plošinou MUV už nevisia vo vzduchu odlesky svetiel, ktoré tam nie sú.' ),
 		array( '0.80.0', '25. 12. 2026', 'Nový motorový vozeň 812: cestujúci sedia priamo v ňom, zo stanovišťa sa prejde medzi nich. Farby zábradlia a ďalších dielov rušňov sa už ukladajú' ),
 		array( '0.79.0', '25. 12. 2026', 'Cudzí stojaci vlak sa dá pripojiť klávesom G a odtiahnuť aj s rušňom: vlak z trate, ktorý stojí v stanici a hneď neodchádza, aj vlak hráča, ktorý aspoň 3 minúty stojí a nič nerobí.' ),
