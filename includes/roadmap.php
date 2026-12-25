@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.97.0', '25. 12. 2026', 'Keď ideš po nesprávnej koľaji a vlak z poriadku ťa obchádza po druhej, vidia to všetci hráči rovnako. Na dvojkoľajnej trati vlaky v stanici na takého hráča zbytočne nečakajú' ),
 		array( '0.96.0', '25. 12. 2026', 'Koľajový plán stanice: na mape vyber stanicu a otvor plán. Uvidíš všetky koľaje, vlaky, postavené cesty a kam vedú výhybky. Výpravca výhybku prestaví ťuknutím a hráč, ktorý k nej ide, dostane správu. Výhybka v ceste, ktorú už má niektorý hráč pridelenú, sa prestaviť nedá' ),
 		array( '0.95.0', '25. 12. 2026', 'Výpravca vidí na mape postavené jazdné cesty: zelená je pridelená, červená prerušovaná znamená, že vlak čaká, a v zozname je napísané na koho. Hráča vie zastaviť pred ďalšou cestou a znova pustiť. Administrácia má novú stránku História trate. Opravený text pri vlaku, ktorý čaká na hráča' ),
 		array( '0.94.0', '25. 12. 2026', 'Nová elektrická jednotka 660 „Panter“: štyri vozne s chôdzou z kabíny do kabíny, vlastný pult, sedadlá, záchody a dvere podľa typovej schémy' ),
