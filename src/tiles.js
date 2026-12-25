@@ -56,6 +56,7 @@ export class Tiles {
           a.push({ t: f.type, c: p.class || '', s: p.subclass || '', b: p.brunnel || '', h: p.render_height || 0, o: Math.sign(p.oneway || 0), r: rings, x0, x1, z0, z1 });
         }
       }
+      if (n === 'transportation' && z === 14) cesty(a);
       await new Promise((q) => setTimeout(q)); // neblokovať kreslenie
     }
     return out;
@@ -64,6 +65,27 @@ export class Tiles {
   prune(x, y, keep) {
     for (const m of [this.v, this.d]) for (const [k, t] of m) if (t.z === 14 && t.ok && Math.max(Math.abs(t.x + 0.5 - this.tx(x, 14)), Math.abs(t.y + 0.5 - this.ty(y, 14))) > keep) m.delete(k);
   }
+}
+
+const AUTA = { motorway: 1, trunk: 1, primary: 1, secondary: 1, tertiary: 1, minor: 1, service: 1 };
+/** cesty z mapy: nájde križovatky (f.uz = [začiatok, koniec], f.zuz = jednosmerná vetva sa pripája na širšiu cestu) a zaoblí lomené zákruty; body, kde sa stretávajú cesty, ostanú na mieste */
+function cesty(a) {
+  const U = new Map(), k = (x, z) => x + ',' + z, L = a.filter((f) => f.t === 2);
+  for (const f of L) for (const r of f.r) { const n = r.length / 2; for (let i = 0; i < n; i++) { const q = k(r[2 * i], r[2 * i + 1]), kon = i === 0 || i === n - 1; let u = U.get(q); if (!u) U.set(q, u = { n: 0, kon: 0, dva: 0 }); if (kon) u.kon = 1; if (AUTA[f.c]) { u.n += kon ? 1 : 2; if (!f.o) u.dva = 1; } } }
+  for (const f of L) for (let j = 0; j < f.r.length; j++) {
+    const r = f.r[j], n = r.length / 2, A = U.get(k(r[0], r[1])), B = U.get(k(r[2 * n - 2], r[2 * n - 1])); f.uz = [A.n > 2, B.n > 2]; f.zuz = [!!f.o && !!A.dva, !!f.o && !!B.dva]; if (n < 3) continue;
+    const o = [r[0], r[1]]; for (let i = 1; i < n - 1; i++) {
+      const x = r[2 * i], z = r[2 * i + 1], ax = r[2 * i - 2] - x, az = r[2 * i - 1] - z, bx = r[2 * i + 2] - x, bz = r[2 * i + 3] - z, la = Math.hypot(ax, az), lb = Math.hypot(bx, bz), co = (ax * bx + az * bz) / (la * lb || 1);
+      if (U.get(k(x, z)).kon || co < -0.9995 || la < 1 || lb < 1) { o.push(x, z); continue; } const d = Math.min(la * 0.48, lb * 0.48, 16), p = [x + ax / la * d, z + az / la * d], q = [x + bx / lb * d, z + bz / lb * d], m = co < -0.985 ? 3 : 6;
+      for (let e = 0; e <= m; e++) { const t = e / m, u = 1 - t; o.push(u * u * p[0] + 2 * u * t * x + t * t * q[0], u * u * p[1] + 2 * u * t * z + t * t * q[1]); }
+    } o.push(r[2 * n - 2], r[2 * n - 1]); f.r[j] = Float32Array.from(o);
+  }
+}
+
+/** časť čiary od a metrov po dĺžku mínus b */
+export function usek(r, a, b) {
+  const n = r.length / 2, s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(r[2 * i] - r[2 * i - 2], r[2 * i + 1] - r[2 * i - 1])); const e = s[n - 1] - b, o = []; if (e - a < 0.05) return o;
+  for (let i = 1; i < n; i++) { const l = s[i] - s[i - 1] || 1e-9, u = Math.max(a, s[i - 1]), v = Math.min(e, s[i]); if (v <= u) continue; const P = (t) => { const q = (t - s[i - 1]) / l; o.push(r[2 * i - 2] + (r[2 * i] - r[2 * i - 2]) * q, r[2 * i - 1] + (r[2 * i + 1] - r[2 * i - 1]) * q); }; if (!o.length) P(u); P(v); } o.L = s[n - 1]; return o;
 }
 
 function split(g, type) {

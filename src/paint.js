@@ -1,5 +1,5 @@
 // Maľovanie povrchu z mapy: farba (polia, cesty, lesná pôda, voda) a maska (R lúka, G voda, B les).
-import { pathOf } from './tiles.js';
+import { pathOf, usek } from './tiles.js';
 import { hash2 } from './nature.js';
 
 // plodiny podľa ročného obdobia: [farba zeme zhora, výška porastu (0 = holá zem), farba stebiel, rozstup riadkov v m, druh]
@@ -16,6 +16,15 @@ const SEVER = [0, 1, 4, -1, 4, 5, -1, 7, -1, 8, -1, 0, 5, -1], JUH = [0, 1, 2, 3
 export const setRok = (r) => { CROPS = PLODINY[r] || PLODINY.leto; };
 const LAND = { residential: '#6d7b40', industrial: '#85827a', commercial: '#8a877e', retail: '#8a877e', quarry: '#a39a88', cemetery: '#62774a', school: '#788347', hospital: '#788347', kindergarten: '#788347', pitch: '#4c8a37', stadium: '#4c8a37', playground: '#8a8a55', railway: '#7d7566', bus_station: '#6a6a6a', dam: '#8e8c84', track: '#a5613f', military: '#6b7a45', parking: '#5a5b5d', parking_strk: '#918a7c' };
 export const ROADS = { motorway: 11, trunk: 9, primary: 8, secondary: 7, tertiary: 6.5, minor: 5.4, service: 4, track: 2.8, path: 1.6, chodnik: 1.9 };
+/** šírka cesty v metroch; jednosmerná vetva má jeden pruh */
+export const sirka = (f) => (f.o && ROADS[f.c] >= 5.4 && ROADS[f.c] <= 8 ? ROADS[f.c] * 0.5 + 1.5 : ROADS[f.c]);
+/** jednosmerná vetva sa pri pripojení plynule rozšíri na šírku celej cesty: [čiara, šírka navyše] */
+function klin(f) {
+  if (f.kl) return f.kl; const o = f.kl = [], d = ROADS[f.c] - sirka(f); if (d <= 0 || !f.zuz) return o; const N = 14;
+  for (const r of f.r) for (const e of [0, 1]) { if (!f.zuz[e]) continue; const L = usek(r, 0, 0).L || 0, T = Math.min(21, L * 0.45), h = T / N; for (let i = 0; i < N; i++) { const a = i * h, b = L - a - h * 1.3, q = e ? usek(r, b, a) : usek(r, a, b), t = 1 - (i + 0.5) / N; if (q.length < 4) continue; const p = new Path2D(); p.moveTo(q[0], q[1]); for (let j = 2; j < q.length; j += 2) p.lineTo(q[j], q[j + 1]); o.push([p, d * t * t * (3 - 2 * t)]); } } return o;
+}
+/** stredová čiara sa pred križovatkou končí */
+function stred(f) { if (f.sc) return f.sc; const p = f.sc = new Path2D(); for (const r of f.r) { const q = usek(r, f.uz && f.uz[0] ? 7 : 0, f.uz && f.uz[1] ? 7 : 0); for (let j = 0; j < q.length; j += 2) j ? p.lineTo(q[j], q[j + 1]) : p.moveTo(q[0], q[1]); } return p; }
 const RC = { motorway: '#5a5b5e', trunk: '#5c5d60', primary: '#5e5f61', secondary: '#626263', tertiary: '#666665', minor: '#6d6c69', service: '#787570', track: '#84745a', path: '#93876e', chodnik: '#8d8b86' };
 
 export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine) {
@@ -42,8 +51,13 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine) {
   for (const [a] of tracks) { g.strokeStyle = '#7c745f'; m.strokeStyle = '#000000'; g.lineWidth = m.lineWidth = 9; for (const c of [g, m]) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); c.stroke(); } }
   const roads = []; each('transportation', (f) => { if (f.t === 2 && ROADS[f.c] && !f.b) roads.push(f); });
   roads.sort((a, b) => ROADS[a.c] - ROADS[b.c]);
-  for (const f of roads) { const w = ROADS[f.c]; if (w < 2 && !fine) continue; line(f, w + (w > 3 ? 2 : 1), w > 3 ? '#80795f' : '#6f7440', '#000000'); }
-  for (const f of roads) { const w = ROADS[f.c]; line(f, w, RC[f.c], '#000000'); if (fine && f.c === 'track') line(f, 0.7, '#6d7a3a'); if (fine && w >= 6.5) { line(f, w - 0.5, '#c9c8c0'); line(f, w - 0.9, RC[f.c]); line(f, 0.16, '#d8d7cf', null, w > 9 ? [6, 12] : [3, 6]); } }
+  // najprv krajnice a okrajové čiary všetkých ciest, až potom asfalt: v križovatkách tak čiary neprechádzajú cez jazdné pruhy
+  const cesta = (f, w, c, mk) => { line(f, w, c, mk); const K = klin(f); if (!K.length) return; g.lineCap = m.lineCap = 'butt'; for (const [p, d] of K) { g.lineWidth = w + d; g.stroke(p); if (mk) { m.lineWidth = w + d; m.stroke(p); } } g.lineCap = m.lineCap = 'round'; };
+  for (const f of roads) { const w = sirka(f); if (w < 2 && !fine) continue; cesta(f, w + (w > 3 ? 2 : 1), w > 3 ? '#80795f' : '#6f7440', '#000000'); }
+  for (const f of roads) cesta(f, sirka(f), RC[f.c], '#000000');
+  if (fine) { g.lineCap = 'butt'; for (const f of roads) if (ROADS[f.c] >= 6.5) { cesta(f, sirka(f) - 0.5, '#c9c8c0'); g.lineCap = 'butt'; } g.lineCap = 'round'; }
+  for (const f of roads) { const b = ROADS[f.c] >= 6.5; cesta(f, sirka(f) - (b ? 0.9 : 0.5), RC[f.c]); if (fine && f.c === 'track') line(f, 0.7, '#6d7a3a'); }
+  if (fine) { g.lineCap = 'butt'; g.strokeStyle = '#d8d7cf'; g.lineWidth = 0.16; for (const f of roads) { const w = sirka(f); if (w < 6.5) continue; g.setLineDash(w > 9 ? [6, 12] : [3, 6]); g.stroke(stred(f)); } g.setLineDash([]); g.lineCap = 'round'; }
   each('building', (f) => { if (f.t === 3) { const p = pathOf(f); g.strokeStyle = '#7f7a68'; g.lineWidth = 1.6; g.stroke(p); g.fillStyle = '#6b675c'; g.fill(p); m.fillStyle = m.strokeStyle = '#000000'; m.lineWidth = 2.4; m.stroke(p); m.fill(p); } });
 }
 
