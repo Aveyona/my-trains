@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.74.0', '25. 12. 2026', 'Nové rušne 742 „Kocúr“ a 721 „Veľký Hektor“ s vlastnými kabínami podľa skutočných' ),
 		array( '0.73.0', '25. 12. 2026', 'Servisné jazdy sa dajú ísť aj bez vozňov (voľba Vozne vo výbere jazdy). Keď vlak stojí, vozne odpojíš a pripojíš klávesom G alebo v ponuke s tromi bodkami; odstavené vozne ostanú na koľaji a dá sa k nim prísť z oboch strán.' ),
 		array( '0.72.1', '25. 12. 2026', 'Poprad-Tatry: na schodoch z nástupíšť pribudli presklené vchody do haly. Pod halou nad koľajami nestoja stožiare ani brány, trolej tam visí zo stropu.' ),
 		array( '0.72.0', '25. 12. 2026', 'Pôvodné misie Prípoj nečaká, Zásielka, Záchranár a Pokojná jazda chodia v každej online jazde a losujú sa častejšie než mimoriadne udalosti. Nové nastavenie Ostrosť obrazu v menu; automatika po zrýchlení vráti plné rozlíšenie.' ),

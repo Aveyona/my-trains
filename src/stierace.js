@@ -7,7 +7,7 @@ const CELO = { Y0: 2.66, Y1: 3.83, Z0: -8.0, Z1: -7.14, X0: 0.05, X1: 1.12 }, PE
 
 export class Stierace {
   constructor(cab) {
-    const { Y0, Y1, Z0, Z1, X0, X1 } = cab.celo || CELO;
+    const C = [cab.celo || CELO].flat(); // dve položky: každý koniec kabíny má iné okno
     const u = this.u = { uT: { value: 0 }, uP: { value: 0 }, uPer: { value: 2.6 }, uOd: { value: 1e4 }, uN: { value: 0 }, uD: { value: 0 }, uS: { value: 0 }, uF: { value: 1 }, uH: { value: new THREE.Color(0.7, 0.75, 0.8) } }; this.faza = 0; this.mokro = 0; this.zas = 0; this.bezi = 0;
     const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: `varying vec2 v; uniform float uT,uP,uPer,uOd,uD,uS,uF,uN; uniform vec3 uH; float gS;
       float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -22,8 +22,8 @@ export class Stierace {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
-    const b = new Builder(), sklon = Math.atan2(Z1 - Z0, Y1 - Y0), L = Math.hypot(Y1 - Y0, Z1 - Z0); b.box(0, 0, 0, 0.018, L * 0.8, 0.03, 0x101112).box(0, 0, -0.022, 0.03, L * 0.7, 0.014, 0x2a2d2e); const list = b.build(), rb = new Builder(); rb.box(0, 0.5, 0, 0.022, 1, 0.016, 0x1b1d1e); const ram = rb.build(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }); this.G = [];
-    for (const e of [0, 1]) { const g = new THREE.Group(); g.rotation.y = e ? Math.PI : 0; (cab.konce ? cab.konce[e] : cab.scene).add(g); for (const s of [-1, 1]) {
+    const rb = new Builder(); rb.box(0, 0.5, 0, 0.022, 1, 0.016, 0x1b1d1e); const ram = rb.build(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }); this.G = [];
+    for (const e of [0, 1]) { const { Y0, Y1, Z0, Z1, X0, X1 } = C[e] || C[0], b = new Builder(), sklon = Math.atan2(Z1 - Z0, Y1 - Y0), L = Math.hypot(Y1 - Y0, Z1 - Z0); b.box(0, 0, 0, 0.018, L * 0.8, 0.03, 0x101112).box(0, 0, -0.022, 0.03, L * 0.7, 0.014, 0x2a2d2e); const list = b.build(), g = new THREE.Group(); g.rotation.y = e ? Math.PI : 0; (cab.konce ? cab.konce[e] : cab.scene).add(g); for (const s of [-1, 1]) {
       const a = s > 0 ? X0 : -X1, c = s > 0 ? X1 : -X0, q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([a, Y0, Z0, c, Y0, Z0, c, Y1, Z1, a, Y1, Z1], 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const sk = new THREE.Mesh(q, m); sk.renderOrder = 6; g.add(sk);
       const P = new THREE.Group(); P.position.set((a + c) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2 - 0.03); P.rotation.x = sklon; const l = new THREE.Mesh(list, mat), r = new THREE.Mesh(ram, mat); P.add(l, r); g.add(P); this.G.push({ l, r, w: c - a, L }); } }
   }
