@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { VR } from './upravy.js';
 import { Builder } from './build.js';
+import { drotMat } from './drot.js';
+import { izolator } from './trolej.js';
 import { lampy } from './svetla.js';
 import { Vozovky } from './priecestie.js';
 import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
@@ -67,21 +69,21 @@ export class World {
       sleeper: noisy(new THREE.MeshLambertMaterial({ color: 0xffffff }), 2.5, 0.28),
       stat: noisy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.05 }), 0.9, 0.13),
       glow: new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }),
-      wire: new THREE.LineBasicMaterial({ color: 0x2a2826 }),
+      wire: drotMat(),
       mast: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.35 }),
     };
     zasnez(this.m.ballast, 'lozko', 0.62, MEADOW); zasnez(this.m.sleeper, 'podval', 0.5, MEADOW); zasnez(this.m.stat, 'stanica', 0.92, MEADOW);
     this.sleeperG = new THREE.BoxGeometry(2.5, 0.2, 0.27); this.sleeperG.translate(0, -0.27, 0);
-    this.mastG = this.mast();
+    this.mastG = this.mast(); this.mastG2 = this.mast(2); this.mastG2.userData.spol = 1; // 25 kV má dlhšie izolátory
     this.reset();
   }
 
-  mast() {
+  mast(sys = 1) {
     // stožiar 3,15 m vpravo od osi (v -x smere je koľaj), výložník k troleji
     const b = new Builder(), G = 0x8c9296, I = 0x6b2f22;
-    b.box(0.09, 3.4, 0, 0.03, 8, 0.24, G).box(-0.09, 3.4, 0, 0.03, 8, 0.24, G).box(0, 3.4, 0, 0.18, 8, 0.03, G).box(0, -0.45, 0, 0.7, 0.5, 0.7, 0x9a9790);
+    b.box(0.09, 3.4, 0, 0.03, 8, 0.24, G).box(-0.09, 3.4, 0, 0.03, 8, 0.24, G).box(0, 3.4, 0, 0.18, 8, 0.03, G).box(0, -0.45, 0, 0.7, 0.5, 0.7, 0x9a9790); void I;
     b.rod([-0.1, 6.95, 0], [-3.05, 6.95, 0], 0.028, G).rod([-0.1, 5.95, 0], [-3.05, 6.92, 0], 0.024, G).rod([-1.55, 6.42, 0], [-2.7, 5.78, 0], 0.018, G).rod([-2.7, 5.78, 0], [-3.1, 5.53, 0], 0.014, G);
-    b.rod([-0.2, 6.95, 0], [-0.55, 6.95, 0], 0.075, I, 8).rod([-0.2, 5.98, 0], [-0.5, 6.08, 0], 0.075, I, 8);
+    izolator(b, [-0.2, 6.95, 0], [-0.55, 6.95, 0], sys); izolator(b, [-0.2, 5.98, 0], [-0.5, 6.08, 0], sys);
     return b.build();
   }
 

@@ -39,6 +39,7 @@ import { Sound, ZVUKY } from './sound.js';
 import { Depo } from './depo.js';
 import { Spriahlo } from './spriahlo.js';
 import { Napatie, NAP, systemy, moze, slovom, vozidloVlaku } from './napatie.js';
+import { drotySvetlo } from './drot.js';
 import { Spojenie } from './spojenie.js';
 import { Udalosti } from './udalosti.js';
 import { Zasah } from './zasah.js';
@@ -582,7 +583,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     udal.krok(dt); zasah.krok(dt); spr.krok(dt, cam); odprac.krok(dt);
     diesel.krok(dt, SPEC, loco, sky.night);
     if (online) online.update(dt);
-    pose(); camera(); world.update(center, 1); land.fast = !S.run || (land.miss > 60 && Math.abs(S.v) < 1); land.update(cam.position, center, sky, dt); trees.update(cc.copy(cam.position), land, S.run && S.view === 0 ? null : [center.x, center.y + 2.5, center.z]); grass.update(cam.position, dt); sky.u.t.value += dt;
+    pose(); camera(); drotySvetlo(renderer.domElement.height, sky.night); world.update(center, 1); land.fast = !S.run || (land.miss > 60 && Math.abs(S.v) < 1); land.update(cam.position, center, sky, dt); trees.update(cc.copy(cam.position), land, S.run && S.view === 0 ? null : [center.x, center.y + 2.5, center.z]); grass.update(cam.position, dt); sky.u.t.value += dt;
     cars.update(center, { front: S.front, rear: S.rear, v: S.run ? S.v : 0, path: I.path, cx: center.x, cz: center.z, ext: ai.ext, veh: [[center.x, center.z, 16], ...(loco.par ? [[loco.par.body.position.x, loco.par.body.position.z, 16]] : []), ...[...vlak.voz, ...spr.vsetky.flatMap((o) => o.voz)].map((q) => [q.G.position.x, q.G.position.z, 19])] }, dt, sky.night); ai.update(dt, graf, online && online.zabrate(), online && online.telesa()); navest.update(performance.now(), S.run && !S.havaria ? I.path : [], online ? online.kol.telesa(ai.O || []) : ai.O || [], !!(S.online && online && online.zakaz()) || !!(S.start && !S.start.povol), sky.night, cam.position); dozor(dt); vlak.update(S.run && menu.hidden ? dt : 0, cam, sky.night, S.run && vlak.car && S.view === 0 ? { car: vlak.car, x: S.wx, z: S.wz } : null); okolie.update(center);
     { vlak.telo = loco.body; const T = [{ id: 'ja', v: S.v, V: vlak }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) T.push({ id, v: g.v || 0, V: g.V }); if (online && online.duchovia) for (const [id, g] of online.duchovia) if (g.V && g.V.H && g.L.body.visible) T.push({ id: 'h' + id, V: g.V }); cestujuci.update(center, S.havaria ? T.slice(1) : T, dt, sky.hour ?? 12);
       const VL = S.havaria ? [] : [{ id: 'ja', v: S.v, body: loco.body, flip: S.flip, povol: S.run && !udal.drzi && !(S.online && online && online.zakaz()) }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) VL.push({ id, v: g.v || 0, body: g.L.body, flip: 1, povol: true }); sprv.update(center, VL, dt); vypravca.update(center, VL, dt); }
