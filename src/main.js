@@ -10,7 +10,7 @@ import { AiVlaky } from './ai.js';
 import { Stierace } from './stierace.js';
 import { halo, svetla } from './svetla.js';
 import { teplo } from './kraj.js';
-import { Dotyk, KABINA } from './dotyk.js';
+import { Dotyk } from './dotyk.js';
 import { Prvky, VYCH } from './prvky.js';
 import { Pristroje } from './pristroje.js';
 import { Mapa } from './mapa.js';
@@ -27,6 +27,7 @@ import { World } from './world.js';
 import { RUSNE } from './modely/rusne/index.js';
 import { Diesel } from './diesel.js';
 import { Vysielacka } from './vysielacka.js';
+import { Rozhlas } from './rozhlas.js';
 import { Premavka } from './premavka.js';
 import { Okolie } from './okolie.js';
 import { Cestujuci } from './cestujuci.js';
@@ -71,7 +72,6 @@ const napP = CFG.napatie ? fetch(CFG.napatie).then((r) => r.json()).then((d) => 
 fetch(CFG.track + 'index.json' + (CFG.trackVer || '')).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(async (d) => start(d, await napP)).catch((e) => { app.innerHTML = '<div class="mt-load"><b>My Trains</b><span>Hru sa nepodarilo spustiť: ' + esc(e.message) + '. Skús obnoviť stránku.</span></div>'; });
 
 function start(data, napD) {
-  const KP = KABINA[(+(location.search.match(/kabina=(\d)/) || [0, 1])[1] || 1) - 1] || KABINA[0]; // pohľad do kabíny
   let qn = store.get('detaily', touch ? 'low' : 'full'); if (!QUAL[qn]) qn = 'full';
   let Q = QUAL[qn];
   let renderer; const cv = el('canvas', 'mt-cv');
@@ -334,6 +334,7 @@ function start(data, napD) {
   });
   const up = (e) => { pusti(e, e.type === 'pointerup'); ptr.delete(e.pointerId); pinch = 0; if (e.pointerType !== 'mouse') setTimeout(() => { if (!chyt) prv.ukaz(null); }, 1600); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   // prvky v kabíne: bublina pri kurzore, klik, ťahanie pák; pri chôdzi mieri stred obrazovky
+  const rozhlas = new Rozhlas({ snd, net, S, cam, center, get ai() { return ai; }, url: CFG.track.replace(/siet\/$/, 'hlasy/') + 'index.json?' + CFG.version, graf: () => graf, cp: () => (S.online && online && online.cp) || null, zab: () => online && online.zabrate(), vezie: () => vlak.vezie, dalsia: () => I.st, vozen: () => !!vlak.car, osob: () => !!SPEC.osob }); radio.nahravka = (k) => rozhlas.prehraj([k], 'radio', 1);
   const start = new Start(app, { S, snd, radio, esc, toast: (t, c) => toast(t, c), cab: () => cab, cam: cabCam, hud: () => hud(), online: () => (S.online ? online : null), stanica: () => (net.stations[sel.st] || {}).name || '', vlak: () => (S.online && online && online.cp && online.cp.cislo) || (model.cislo || '350 001').replace(/-\d$/, '') }), startuj = () => { if ((S.plne || store.get('start', 1)) && start.zacni(model)) { prv.otoc(); look.pitch = -0.2; } };
   const prv = new Prvky(app, { start: (id) => start.klik(id), S, act, snd, toast, cab: () => cab, cam: cabCam, vozen: () => vlak.car > 0, udaje: () => udaje, hodnota: (id) => prist.hodnota(id), ostrek: () => { stier.ostrek(); snd.puff(0.05, 0.7); }, dot: { tah: (v) => dot.tah(v), brzda: (v) => dot.brzda(v) } });
   const prist = new Pristroje({ S, snd, start, VYCH, P: () => prv.P, toast: (t, c) => toast(t, c), cab: () => cab, spec: () => SPEC, vlak: () => vlak, tlak: () => model.tlak || 8.5, pocasie, tunel: () => S.front && tunnel(), noc: () => sky.night, ot: () => diesel.ot, voda: () => diesel.voda });
@@ -345,7 +346,7 @@ function start(data, napD) {
   cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerleave', () => { if (!chyt) prv.ukaz(null); cv.style.cursor = ''; });
   document.addEventListener('mousemove', () => { if (document.pointerLockElement === cv && S.sit < 0) { const [id, x, y] = podM(null); if (id || prv.id) prv.ukaz(id, x, y); } });
   const zoom = (k) => { if (S.view === 3) look.ff = Math.max(22, Math.min(75, look.ff * k)); else if (S.view === 0) fov = Math.max(30, Math.min(75, fov * k)); else look.dist = Math.max(11, Math.min(600, look.dist * k)); };
-  let fov = KP.f; let kol = 0, kolT = 0;
+  let fov = 62; let kol = 0, kolT = 0;
   // koliesko je jedna páka: hore odbrzdí a pridá ťah, dole ťah uberie a od nuly brzdí; s Ctrl, v menu a pri chôdzi približuje
   cv.addEventListener('wheel', (e) => { e.preventDefault(); const d = (e.deltaY || e.deltaX) * (e.deltaMode ? 33 : 1); if (e.ctrlKey || e.metaKey || !S.run || !menu.hidden || S.sleduj || (S.view === 0 && S.sit < 0)) return zoom(d > 0 ? 1.1 : 0.91); if (e.timeStamp - kolT > 300 || Math.sign(d) !== Math.sign(kol)) kol = 0; kolT = e.timeStamp; kol += d; if (Math.abs(kol) < 60) return; act[kol > 0 ? 'down' : 'up'](); kol = 0; hud(); }, { passive: false });
 
@@ -360,7 +361,7 @@ function start(data, napD) {
     if (cabv) {
       cabCam.far = vz || cab.vyska ? 70 : 20;
       const k = Math.min(1, Math.abs(S.v) / 35), by = Math.sin(S.dist * 1.7) * 0.003 * k + Math.sin(S.dist * 0.53) * 0.0035 * k, st = S.sit < 0, w = S.ws, q = w ? { x: w.x, z: w.z, yaw: 0 } : st ? { x: S.wx, z: S.wz, yaw: 0 } : cab.seats[S.sit];
-      lp.set(q.x + Math.sin(S.dist * 0.4) * 0.002 * k, (w ? (vlak.car ? PODLAHA : w.y ?? cab.F ?? PODLAHA) + 1.2 : st ? (vlak.car ? PODLAHA + 1.66 : cab.eyeStand + (cab.vyska ? cab.vyska(S.wz, S.wx) : 0)) + Math.sin(S.bob || 0) * 0.018 : cab.eyeSit) + by, q.z); if (cab.dvojity && !st && cab.sek !== (S.flip > 0 ? 0 : 1)) cab.nastavSek(S.flip > 0 ? 0 : 1); const O = vz ? vlak.voz[vz - 1].G : diel(); if (!w && !st && !vz) { lp.y += KP.y; lp.z -= Math.cos(q.yaw) * KP.z; } eu.set(look.pitch - (st ? 0.05 : 0.13) + (!w && !st && !vz ? KP.p : 0), q.yaw + look.yaw, 0, 'YXZ');
+      lp.set(q.x + Math.sin(S.dist * 0.4) * 0.002 * k, (w ? (vlak.car ? PODLAHA : w.y ?? cab.F ?? PODLAHA) + 1.2 : st ? (vlak.car ? PODLAHA + 1.66 : cab.eyeStand + (cab.vyska ? cab.vyska(S.wz, S.wx) : 0)) + Math.sin(S.bob || 0) * 0.018 : cab.eyeSit) + by, q.z); if (cab.dvojity && !st && cab.sek !== (S.flip > 0 ? 0 : 1)) cab.nastavSek(S.flip > 0 ? 0 : 1); const O = vz ? vlak.voz[vz - 1].G : diel(); eu.set(look.pitch - (st ? 0.05 : 0.13), q.yaw + look.yaw, 0, 'YXZ');
       cabCam.fov = fov; cabCam.position.copy(lp); cabCam.quaternion.setFromEuler(eu); cabCam.updateProjectionMatrix();
       cam.position.copy(lp).applyQuaternion(O.quaternion).add(O.position); cam.quaternion.copy(O.quaternion).multiply(cabCam.quaternion);
     } else if (S.view === 3) {
@@ -405,7 +406,7 @@ function start(data, napD) {
   ui.querySelectorAll('[data-a]').forEach((b) => { const a = b.dataset.a; let rep; const off = () => { clearInterval(rep); if (a === 'horn') snd.horn(false); S.tw = 0; };
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.sit < 0 && S.view === 0 && (a === 'up' || a === 'down')) { S.tw = a === 'up' ? 1 : -1; return; } act[a](true); hud(); if (a === 'up' || a === 'down') rep = setInterval(() => { act[a](); hud(); }, 260); }); b.addEventListener('pointerup', () => { off(); if (a === 'walk' || a === 'vlak') mysou(); }); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); b.addEventListener('keydown', (e) => { if (e.code === 'Enter') { act[a](true); hud(); if (a === 'horn') setTimeout(off, 600); } }); });
   const toastE = ui.querySelector('.mt-toast'); let tt; function toast(h, c = '') { toastE.innerHTML = h; toastE.className = 'mt-toast on ' + c; clearTimeout(tt); tt = setTimeout(() => { toastE.className = 'mt-toast'; }, 4200); }
-  dot = new Dotyk(app, { S, act, snd, vozne: () => (S.run && !S.sleduj ? spr.popis : ''), hud: () => hud(), mysou: () => mysou() }); dot.pult(model); app.classList.toggle('mt-plech', !!KP.plech);
+  dot = new Dotyk(app, { S, act, snd, vozne: () => (S.run && !S.sleduj ? spr.popis : ''), hud: () => hud(), mysou: () => mysou() }); dot.pult(model);
   const set = (k, v) => { if (K[k]._v !== v) { K[k]._v = v; K[k].textContent = v; } };
   function hud() {
     app.classList.toggle('mt-online', !!S.online); if (dot) dot.krok();
@@ -479,7 +480,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   M('ai').onchange = (e) => { store.set('aivlaky', +e.target.value); };
   M('hour').onclick = (e) => { if (e.target.dataset.v) { const v = e.target.dataset.v; sel.hour = v === 'teraz' ? v : +v; store.set('hodina2', sel.hour); setHour(sel.hour); mark(); } };
   M('q').onclick = (e) => { if (e.target.dataset.v) { qn = e.target.dataset.v; store.set('detaily', qn); quality(); mark(); } };
-  const zvuky = () => store.set('zvuky', snd.sk), ukaz = (k) => { if (k === 'hlas') radio.hovor('Vlak pripravený na odchod.'); else snd.ukazka(k, () => { if (!menu.hidden) snd.pause(!naTrati()); }); };
+  const zvuky = () => store.set('zvuky', snd.sk), ukaz = (k) => { if (k === 'hlas') radio.hovor('Vlak Os 3045, odchod povolený. Šťastnú cestu.', { kto: 'Výpravca' }); else if (k === 'stan') { snd.ukazka('upoz', () => {}); rozhlas.prehraj(['nasl', '@' + net.stations[sel.st].name], 'vlak', 0.8).then(() => { if (!menu.hidden) snd.pause(!naTrati()); }); } else snd.ukazka(k, () => { if (!menu.hidden) snd.pause(!naTrati()); }); };
   M('zv').addEventListener('input', (e) => { const k = e.target.dataset.z; if (k) { snd.setSk(k, +e.target.value); zvuky(); } }); M('zv').addEventListener('change', (e) => { const k = e.target.dataset.z; if (k) ukaz(k); });
   for (const [b, v] of [['zvOn', 1], ['zvOff', 0]]) M(b).onclick = () => { M('zv').querySelectorAll('[data-z]').forEach((q) => { q.value = v; snd.setSk(q.dataset.z, v); }); zvuky(); };
   M('vol').oninput = (e) => { snd.set(+e.target.value); store.set('vol', +e.target.value); }; M('snd').onclick = () => { snd.test(); const e = menu.querySelector('.snd'), u = e.querySelector('u'), t = e.querySelector('span'), t0 = performance.now(); let mx = 0; const f = () => { const l = snd.level(); mx = Math.max(mx, l); u.style.width = Math.min(100, l * 330) + '%'; if (performance.now() - t0 < 1700) requestAnimationFrame(f); else { u.style.width = 0; t.textContent = snd.vol < 0.03 ? 'Hlasitosť v hre je na nule.' : mx > 0.01 ? 'Hra zvuk posiela. Ak nič nepočuješ, pozri stlmenie karty v Chrome alebo zvuk vo Windows.' : 'Prehliadač zvuk nepustil (' + (snd.c ? snd.c.state : 'nepodporuje') + ').'; if (!S.run) snd.pause(true); } }; f(); }; M('help').onclick = () => { help.hidden = false; }; M('back').onclick = () => closeMenu();
@@ -584,7 +585,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     const zav = S.run && S.online && online && online.cp && online.cp.zav; ai.volno = !!zav; ai.zap = !!((S.run ? S.plne : rez !== 'volna') || store.get('aivlaky', 1)); /* online sa ostatné vlaky vypnúť nedajú */ // preteky majú voľnú trať
     if (zav && zav.pauza) { S.tract = 0; } else if (S.run && S.sleduj) { online.sledujKrok(dt); S.t += dt; walkStep(dt); } else if (S.run && (menu.hidden || S.online || S.plne)) { const n = Math.ceil(dt / 0.02); for (let i = 0; i < n; i++) physics(dt / n); start.krok(dt); prist.krok(dt); S.maz = prv.P.mazanie; snd.repro = prist.p('repro'); S.t += dt; walkStep(dt); if (S.havaria) kartaR.stoj(); else kartaR.krok(dt, turbo()); }
     udal.krok(dt); zasah.krok(dt); spr.krok(dt, cam); odprac.krok(dt);
-    diesel.krok(dt, SPEC, loco, sky.night);
+    rozhlas.krok(dt); diesel.krok(dt, SPEC, loco, sky.night);
     if (online) online.update(dt);
     pose(); camera(); drotySvetlo(renderer.domElement.height, sky.night); world.update(center, 1); land.fast = !S.run || (land.miss > 60 && Math.abs(S.v) < 1); land.update(cam.position, center, sky, dt); trees.update(cc.copy(cam.position), land, S.run && S.view === 0 ? null : [center.x, center.y + 2.5, center.z]); grass.update(cam.position, dt); sky.u.t.value += dt;
     cars.update(center, { front: S.front, rear: S.rear, v: S.run ? S.v : 0, path: I.path, cx: center.x, cz: center.z, ext: ai.ext, veh: [[center.x, center.z, 16], ...(loco.par ? [[loco.par.body.position.x, loco.par.body.position.z, 16]] : []), ...[...vlak.voz, ...spr.vsetky.flatMap((o) => o.voz)].map((q) => [q.G.position.x, q.G.position.z, 19])] }, dt, sky.night); ai.update(dt, graf, online && online.zabrate(), online && online.telesa()); navest.update(performance.now(), S.run && !S.havaria ? I.path : [], online ? online.kol.telesa(ai.O || []) : ai.O || [], !!(S.online && online && online.zakaz()) || !!(S.start && !S.start.povol), sky.night, cam.position); dozor(dt); vlak.update(S.run && menu.hidden ? dt : 0, cam, sky.night, S.run && vlak.car && S.view === 0 ? { car: vlak.car, x: S.wx, z: S.wz } : null); okolie.update(center);
@@ -646,7 +647,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
   addEventListener('resize', size); app.dataset.view = 0; app.dataset.map = mapMode; app.classList.add('mt-inmenu');
   obdobieKrajiny(); setHour(sel.hour); quality(); mark(); markR(); if (loading === 0) goTo(teplá, true); look.oy = 0.62; look.op = 0.12; look.dist = 21;
-  window.MYTN = { get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, udal, zasah, cesta, start, cestujuci, vypravca, sprv, depo, get loco() { return loco; }, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, stop: false };
+  window.MYTN = { rozhlas, radio, get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, udal, zasah, cesta, start, cestujuci, vypravca, sprv, depo, get loco() { return loco; }, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, stop: false };
   if (!CFG.test) requestAnimationFrame((t) => { last = t; loop(t); });
   else { window.MYTN.go = () => M('go').click(); }
 }

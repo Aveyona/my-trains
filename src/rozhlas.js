@@ -1,0 +1,67 @@
+// Staničný a vlakový rozhlas: hlásenia sa skladajú z nahrávok v assets/hlasy (tools/hlasy.py, hlas Lili, CC0).
+// Stanica hlási skutočné vlaky podľa grafikonu aj s meškaním, vlak nasledujúcu zastávku a príchod do stanice.
+const DRUH = { Os: 'Os', REX: 'REX', Zr: 'Zr', RRR: 'R', R: 'R', Ex: 'Ex', EC: 'EC', IC: 'IC', SC: 'IC', RJ: 'EC', rj: 'EC', rjx: 'EC', EN: 'EN', LE: 'Ex' };
+const DOSAH = 350;
+/** číslo vlaku po častiach: 3045 = 30 45, 605 = 600 5 */
+export function cislaVlaku(n) {
+  n = String(n).replace(/\D/g, ''); const o = [], dva = (q) => { if (q[0] === '0') o.push('c0', 'c' + q[1]); else o.push('c' + +q); }, tri = (q) => { if (q[0] === '0') { o.push('c0'); dva(q.slice(1)); } else { o.push('s' + q[0]); if (+q.slice(1)) o.push('c' + +q.slice(1)); } };
+  if (n.length === 1 || n.length === 2) o.push('c' + +n); else if (n.length === 3) tri(n); else if (n.length === 4) { dva(n.slice(0, 2)); dva(n.slice(2)); } else if (n.length >= 5) { dva(n.slice(0, 2)); tri(n.slice(2, 5)); } return o;
+}
+const vlakSlovom = (c) => { const m = /^(\S+)\s+(\d+)/.exec(c || ''); return m ? [DRUH[m[1]] || 'vlak', 'cis', ...cislaVlaku(m[2])] : ['vlak']; };
+
+export class Rozhlas {
+  /** h = { snd, net, S, cam, center, url, graf(), ai, cp(), zab(), vezie(), dalsia(), osob() } */
+  constructor(h) { this.h = h; this.I = null; this.B = new Map(); this.A = new Map(); this.rad = { stan: [], vlak: [] }; this.hra = {}; this.bolo = new Map(); this.t = 0; this.st = -1; this.vl = {}; }
+  async index() { if (!this.I) this.I = fetch(this.h.url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { this.I = null; this.zle = performance.now() + 60000; return null; }); return this.I; }
+  /** jedna nahrávka; meno stanice začína znakom @, za | je náhradné */
+  async nahravka(I, k) {
+    const q = k[0] === '@' ? k.slice(1).split('|').map((n) => I.s[n]).find(Boolean) : I.f[k]; if (!q) return null; if (this.A.has(k)) return this.A.get(k); if (!this.B.has(q[0])) { const p = fetch(this.h.url.replace(/index\.json.*$/, q[0] + '.bin?' + I.h)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); this.B.set(q[0], p); p.catch(() => this.B.delete(q[0])); }
+    const b = await this.B.get(q[0]), a = await this.h.snd.c.decodeAudioData(b.slice(q[1], q[1] + q[2])); if (this.A.size > 260) this.A.clear(); this.A.set(k, a); return a;
+  }
+  /** kde: stan, vlak alebo radio; vráti sľub, ktorý sa splní po dohraní */
+  async prehraj(K, kde, sila = 1) {
+    const { snd } = this.h; if (!snd.c || (this.zle || 0) > performance.now()) return false; const I = await this.index(); if (!I) return false; let L; try { L = (await Promise.all(K.map((k) => this.nahravka(I, k)))).filter(Boolean); } catch (e) { return false; } const c = snd.c; if (!L.length || !c) return false;
+    const cie = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), [a, b] = { stan: [380, 3600], vlak: [220, 5600], radio: [480, 2700] }[kde]; hp.type = 'highpass'; hp.frequency.value = a; lp.type = 'lowpass'; lp.frequency.value = b; hp.connect(lp); lp.connect(cie); cie.gain.value = sila; cie.connect(snd.g[kde === 'radio' ? 'hlas' : 'stan']);
+    if (kde === 'stan') { const d = c.createDelay(0.5), g = c.createGain(); d.delayTime.value = 0.16; g.gain.value = 0.26; lp.connect(d); d.connect(g); g.connect(cie); g.connect(d); } // ozvena medzi budovami
+    let t = c.currentTime + 0.08; if (kde !== 'radio') { const N = kde === 'stan' ? [523, 659, 784] : [698, 587]; for (const f of N) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.75); o.connect(g); g.connect(hp); o.start(t); o.stop(t + 0.8); t += 0.36; } t += 0.55; }
+    const r = kde === 'radio' ? 0.88 : 1; let z = null; for (const x of L) { z = c.createBufferSource(); z.buffer = x; z.playbackRate.value = r; z.connect(hp); z.start(t); t += x.duration / r + 0.03; }
+    this.hra[kde] = cie; return new Promise((ok) => { let h = 0; const kon = () => { if (h) return; h = 1; if (this.hra[kde] === cie) this.hra[kde] = null; setTimeout(() => { try { cie.disconnect(); } catch (e) { /* zvuk medzitým postavený nanovo */ } }, 900); ok(true); }; z.onended = kon; const s = setInterval(() => { if (h || snd.c !== c) { clearInterval(s); kon(); } }, 1000); });
+  }
+  /** zaradí hlásenie; plati = dokedy má zmysel ho povedať */
+  daj(kde, K, plati, prve) { const R = this.rad[kde]; if (R.length > 2) return; R[prve ? 'unshift' : 'push']({ K, plati }); this.dalej(kde); }
+  async dalej(kde) { const R = this.rad[kde]; if (R.ide) return; R.ide = 1; try { while (R.length) { const q = R.shift(); if (Date.now() > q.plati || this.sila(kde) < 0.02) continue; await this.prehraj(q.K, kde, this.sila(kde)); } } finally { R.ide = 0; } }
+  /** hlasitosť podľa toho, kde hráč je */
+  sila(kde) {
+    const { S, cam, net } = this.h; if (!S.run || S.havaria) return 0; const v = S.view === 0, vozen = v && this.h.vozen();
+    if (kde === 'vlak') return !v || !this.h.vezie() ? 0 : vozen ? 0.8 : this.h.osob() ? 0.55 : 0.2;
+    const s = net.stations[this.st]; if (!s) return 0; const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); return Math.max(0, 1 - d / DOSAH) ** 1.2 * (v ? 0.45 : 0.95);
+  }
+  raz(k, now) { if (this.bolo.has(k)) return false; this.bolo.set(k, now); if (this.bolo.size > 400) for (const [q, t] of this.bolo) if (now - t > 36e5) this.bolo.delete(q); return true; }
+  krok(dt) {
+    if ((this.t += dt) < 0.5) return; const D = this.t; this.t = 0; const { S, net, snd, cam } = this.h; if (!S.run || !S.ready || S.havaria || S.sleduj || !snd.c) return;
+    for (const k of ['stan', 'vlak']) if (this.hra[k]) this.hra[k].gain.setTargetAtTime(this.sila(k), snd.c.currentTime, 0.2);
+    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0) this.stanica(st, now); if (this.h.vezie()) this.vlak(now, D); }
+  }
+  stanica(st, now) {
+    const { net, S, ai, center } = this.h, G = this.h.graf(), N = (i) => '@' + net.stations[i].name, cp = this.h.cp(), M = (T, i, n) => '@' + n + '|' + net.stations[T.Z[i].st].name;
+    if (G && !ai.volno) {
+      const V = G.dnes(now); if (this.V !== V) { this.V = V; this.zoz = new Map(); for (const T of V) T.Z.forEach((z, i) => { let l = this.zoz.get(z.st); if (!l) this.zoz.set(z.st, l = []); l.push([T, i]); }); }
+      const zab = this.h.zab(); for (const [T, i] of this.zoz.get(st) || []) {
+        const z = T.Z[i]; if (z.pr - now > 9e5 || now - z.od > 72e5 || T.hav || (zab && zab.has(T.id))) continue; const C = G.casy(T)[i], p = C.pr - now, o = C.od - now, k = T.id + '.' + i, zad = i === T.Z.length - 1, V1 = vlakSlovom(T.cislo), me = Math.round((C.pr - z.pr) / 3e5) * 5;
+        if (!V1 || ['Pn', 'Sl'].includes(T.typ)) continue; if (i && p > 12000 && p < 70000) { if (this.raz('p' + k, now)) this.daj('stan', ['vaz', ...V1, ...(zad ? ['zost', M(T, 0, T.z)] : ['dost', M(T, T.Z.length - 1, T.ciel)]), 'prich', ...(zad ? ['vlak', 'konci'] : ['ustup'])], C.pr + 5000); } else if (!zad && p < 0 && o > 3000 && o < 20000) { if (this.raz('o' + k, now)) this.daj('stan', [...V1, 'dost', M(T, T.Z.length - 1, T.ciel), 'odch', 'nastup'], C.od); } else if (!zad && me >= 5 && me < 100 && p > 15e4 && p < 72e4 && this.raz('m' + k + '.' + me, now)) this.daj('stan', ['vaz', ...V1, 'dost', M(T, T.Z.length - 1, T.ciel), 'mesk', 'c' + me, 'min', 'ospr'], now + 60000);
+      }
+      const s = net.stations[st]; for (const [id, g] of ai.V) { if (!g.ok || g.vrak || !(g.v > 12) || !g.T || g.T.Z.some((z) => z.st === st)) continue; const b = g.L.body.position, d = Math.hypot(b.x - s.x, b.z - s.z), bl = g.rzD !== undefined && d < g.rzD; g.rzD = d; if (bl && d > 250 && d < 900 && this.raz('x' + id + '.' + st, now)) this.daj('stan', ['prech'], now + 9000, 1); }
+    }
+    if (cp && !cp.zav && this.h.vezie()) { // vlak hráča
+      const b = cp.body.findIndex((q, i) => i >= cp.i && q.st === st), p = cp.body[cp.i - 1], V1 = vlakSlovom(cp.cislo), s = net.stations[st], id = 'h' + cp.cislo + '.' + st; if (b >= 0 && cp.body[b].zast && Math.abs(S.v) > 2 && Math.hypot(s.x - center.x, s.z - center.z) < 600 && this.raz(id, now)) this.daj('stan', ['vaz', ...V1, 'dost', N(cp.ciel), 'prich', 'ustup'], now + 25000, 1);
+      if (p && p.st === st && p.povol && !cp.hotovo && S.stopped === st && S.v === 0 && this.raz('o' + id, now)) this.daj('stan', [...V1, 'dost', N(cp.ciel), 'odch', 'nastup'], now + 15000, 1);
+    }
+  }
+  vlak(now, dt) {
+    const { S, net, center } = this.h, cp = this.h.cp(), v = Math.abs(S.v), L = this.vl, i = cp ? cp.body.findIndex((q, k) => k >= cp.i && q.zast) : -1, b = i >= 0 ? cp.body[i] : null, q = this.h.dalsia(), st = b ? b.st : cp ? -1 : q ? q.i : -1; if (cp && cp.zav) return;
+    if (v < 0.05 && S.stopped < 0) { L.st = (L.st || 0) + dt; if (L.st > 40 && !L.pov && L.siel) { L.pov = 1; this.daj('vlak', ['stoji'], now + 20000); } } else if (v > 4) { if (L.pov) { L.pov = 0; this.daj('vlak', ['dakuj'], now + 20000); } L.st = 0; L.siel = 1; } else if (v < 0.05) { L.st = 0; L.siel = 0; }
+    if (cp && cp.hotovo && v < 0.05) { if (L.kon !== cp) { L.kon = cp; this.daj('vlak', ['kon'], now + 30000); } return; } if (st < 0) return; const s = net.stations[st], d = q && q.i === st ? q.d : Math.hypot(s.x - center.x, s.z - center.z), k = (cp ? cp.cislo + '.' + i : 'v') + '.' + st, N = '@' + s.name; if (L.k !== k) { L.k = k; L.nas = L.bl = 0; }
+    if (cp && !L.nas && v > 7 && S.stopped < 0) { L.nas = 1; if (d > 2200) this.daj('vlak', [...(cp.i === 1 && this.raz('vit' + cp.cislo, now) ? ['vitaj'] : []), 'nasl', N], now + 40000); }
+    if (!L.bl && v > 3 && d < Math.max(500, Math.min(1300, v * 38)) && (cp || v < 24)) { L.bl = 1; this.daj('vlak', ['blizi', N], now + 30000); }
+  }
+}

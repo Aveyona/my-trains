@@ -1,6 +1,6 @@
 // Zvuky rušňa počítané vo Web Audio (bez nahrávok): ventilátory, transformátor, trakcia, stýkače, kompresor, valenie, vzduch, húkačka.
 /** skupiny zvukov, ktorých hlasitosť sa dá nastaviť zvlášť (hlas číta prehliadač, nejde cez Web Audio) */
-export const ZVUKY = { lok: 'Rušeň a motory', jazda: 'Kolesá a koľaje', huk: 'Húkačka', dvere: 'Dvere vo vlaku', okolie: 'Priecestia a dážď', upoz: 'Upozornenia', radio: 'Šum vysielačky', hlas: 'Hlas výpravcu' };
+export const ZVUKY = { lok: 'Rušeň a motory', jazda: 'Kolesá a koľaje', huk: 'Húkačka', dvere: 'Dvere vo vlaku', okolie: 'Priecestia a dážď', upoz: 'Upozornenia', radio: 'Šum vysielačky', hlas: 'Hlas vo vysielačke', stan: 'Rozhlas v stanici a vo vlaku' };
 export class Sound {
   constructor() { this.vol = 0.7; this.sk = Object.fromEntries(Object.keys(ZVUKY).map((k) => [k, 1])); }
   setSk(k, v) { this.sk[k] = v; if (this.c && this.g[k]) this.g[k].gain.setTargetAtTime(v, this.c.currentTime, 0.04); }

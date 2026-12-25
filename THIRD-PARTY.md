@@ -7,5 +7,6 @@
 | `assets/grafikon.json` | grafikon ŽSR, [data.slovensko.sk](https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888) | CC BY |
 | `assets/*.js` (zbalené) | [Three.js](https://threejs.org) 0.170 | MIT |
 | `assets/*.js` (zbalené) | [@mapbox/vector-tile](https://github.com/mapbox/vector-tile-js), [pbf](https://github.com/mapbox/pbf) | BSD-3-Clause |
+| Hlas rozhlasu (`assets/hlasy`) | vytvorený programom Piper s hlasom sk_SK-lili-medium, https://huggingface.co/rhasspy/piper-voices | CC0 |
 
 Uvedenie zdroja OpenStreetMap a ESA WorldCover musí v hre aj v editore ostať.
