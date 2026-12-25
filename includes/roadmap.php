@@ -62,6 +62,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.32.1', '25. 12. 2026', 'Dvere vlaku sa otvárajú prednostne na strane staničnej budovy a z okienka sa pozeráš na ňu. Výpravca sa postaví tak, aby ho nezakrývala lampa.' ),
 		array( '0.32.0', '25. 12. 2026', 'Preddefinované stanice: presné modely budov, prvá sú Liptovské Vlachy podľa fotografie. Budova s plochou strechou, krytá čakáreň na stĺpoch, tehlový sokel, schody so zábradlím, spevnená plocha s autami a prístrešok na druhom nástupišti. V depe sa oznam o novej verzii už neprekrýva s nápovedou.' ),
 		array( '0.31.0', '25. 12. 2026', 'Klávesom F sa v stanici vykloníš z okienka rušňa a vidíš nástupište. Pri vlaku stojí výpravca v červenej čiapke, dohliada na nástup, a keď je hotový, zapíska a zdvihne zelenú výpravku. Na zastávkach dáva odchod sprievodca.' ),
 		array( '0.30.1', '25. 12. 2026', 'Na diaľnici a iných jednosmerných cestách jazdia autá správnym smerom, časť z nich v ľavom pruhu.' ),
