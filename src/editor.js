@@ -6,6 +6,8 @@ import { World, vnutri } from './world.js';
 import { Land } from './land.js';
 import { detailTex, Grass, Trees } from './nature.js';
 import { Okolie } from './okolie.js';
+import { Premavka } from './premavka.js';
+import { Cestujuci } from './cestujuci.js';
 import { setRok } from './paint.js';
 import { Upravy, obnov, DRUHY, SKRYT, VR, stvorec } from './upravy.js';
 
@@ -21,7 +23,7 @@ async function api(cesta, telo) {
 /** vrstvy: kľúč, názov, čo sa v nej vyberá */
 const VRSTVY = [
   ['osm', 'Mapa OSM', null], ['kolaje', 'Koľaje a priecestia', ['kolaj', 'priecestie', 'most', 'cmost', 'tunel', 'zarazadlo']], ['trakcia', 'Trakčné vedenie', ['stoziar']], ['navestidla', 'Návestidlá a značky', ['navestidlo', 'znacka']],
-  ['stanice', 'Stanice a nástupištia', ['stanica', 'nastupiste', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['upravy', 'Moje úpravy', null],
+  ['stanice', 'Stanice a nástupištia', ['stanica', 'nastupiste', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['premavka', 'Autá a premávka', null], ['ludia', 'Cestujúci na nástupištiach', null], ['upravy', 'Moje úpravy', null],
 ].filter((v) => ADM || v[0] !== 'upravy');
 const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
 /** druhy stromov v poradí ako trees.types */
@@ -51,7 +53,7 @@ function start(data, koncept) {
   // ------------------------------------------------------------ svet ako v hre
   let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { app.innerHTML = '<div class="e-load"><b>Map editor</b><span>Prehliadač nemá zapnutú 3D grafiku (WebGL).</span></div>'; return; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.5, 60000), net = new Net(data, CFG.track, CFG.trackVer), sky = new Sky(renderer, scene), world = new World(scene, net), land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), grass = new Grass(scene, net, world.blocked.bind(world), land), okolie = new Okolie(scene, net, land);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.5, 60000), net = new Net(data, CFG.track, CFG.trackVer), sky = new Sky(renderer, scene), world = new World(scene, net), land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), grass = new Grass(scene, net, world.blocked.bind(world), land), okolie = new Okolie(scene, net, land), cars = new Premavka(scene, net, world, land, { bell() {} }), ludia = new Cestujuci(scene, world, net), BEZ = { front: { e: -1 }, rear: { e: -1 }, v: 0, path: [], ext: [], veh: [] };
   const upr = world.up = land.up = ADM ? new Upravy(net) : new Upravy(net, MU.stv, MU.url); world.vrstvy = land.vrstvy = true; land.full = true; land.dens = 1.25; land.range = 1300; world.range = 1500; trees.nearR = 160; grass.set(6, 2); sky.shadow(4096, 110); sky.tiene = true;
   sky.den = 172; setRok('leto'); trees.rok('leto'); grass.rok(); // editor ukazuje letnú krajinu
   for (const t of trees.types) { t.leafM.layers.set(VR.stromy); t.trunkM.layers.set(VR.stromy); }
@@ -65,7 +67,7 @@ function start(data, koncept) {
     const C = 200, S = lod ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = S; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (!V.osm.on) { t.prazdna = true; return t; }
     const g = c.getContext('2d'), z = lod ? 17 : 18, n = 2 ** z, x0 = wx(cx * C) * n, x1 = wx(cx * C + C) * n, y0 = wy(cz * C) * n, y1 = wy(cz * C + C) * n; for (let x = Math.floor(x0); x <= Math.floor(x1); x++) for (let y = Math.floor(y0); y <= Math.floor(y1); y++) obr(z, x, y).then((i) => { if (!i) return; const kx = S / (x1 - x0), ky = S / (y1 - y0); g.drawImage(i, (x - x0) * kx, (y - y0) * ky, kx + 0.5, ky + 0.5); t.needsUpdate = true; }); return t;
   };
-  const pregeneruj = () => { land.reset(); trees.last = null; }, vrstvy = () => { cam.layers.enableAll(); for (const [k] of VRSTVY) if (VR[k] && !V[k].on) cam.layers.disable(VR[k]); land.osmKrytie(V.osm.on ? kry / 100 : 0); };
+  const pregeneruj = () => { land.reset(); trees.last = null; }, vrstvy = () => { cam.layers.enableAll(); if (ludia.on !== V.ludia.on) ludia.zap(V.ludia.on); if (!V.premavka.on) cars.reset(); for (const [k] of VRSTVY) if (VR[k] && !V[k].on) cam.layers.disable(VR[k]); land.osmKrytie(V.osm.on ? kry / 100 : 0); };
   const zoznamVr = () => { K('.e-vr ul').innerHTML = VRSTVY.map(([k, n, d]) => `<li><label><input type="checkbox" data-v="${k}" ${V[k].on ? 'checked' : ''}>${n}</label>${d ? `<button data-z="${k}" aria-pressed="${V[k].zam}" title="Zamknutá vrstva sa nedá vybrať">${V[k].zam ? 'Zamknuté' : 'Zamknúť'}</button>` : ''}</li>`).join(''); K('.e-op').hidden = !V.osm.on; };
   K('.e-vr').addEventListener('change', (e) => { const k = e.target.dataset.v; if (!k) return; V[k].on = e.target.checked; store.set('vrstvy', V); land.bezCiest = !V.cesty.on; if (k === 'osm' || k === 'cesty') pregeneruj(); vrstvy(); zoznamVr(); if (vyb && !dostupne(vyb.d)) vyber(null); });
   K('.e-vr').addEventListener('input', (e) => { if (e.target.type !== 'range') return; if ('h' in e.target.dataset) { hod = +e.target.value; store.set('hodina', hod); svetlo(); } else { kry = +e.target.value; store.set('osm', kry); vrstvy(); } });
@@ -80,7 +82,7 @@ function start(data, koncept) {
   /** presun na zemepisné miesto; ďalekú stanicu berie ako nový počiatok súradníc */
   async function prejdi(lon, lat, d) {
     const my = ++chod; let s = null, m = 1e9; for (const q of net.stations) { const k = Math.hypot((q.lon / 1e7 - lon) * 73, (q.lat / 1e7 - lat) * 111); if (k < m) { m = k; s = q; } } vyber(null); if (d) P.d = d;
-    if (!net.raw || Math.hypot(net.X(lon * 1e7), net.Z(lat * 1e7)) > 30000) { pripravene = false; app.classList.add('cakaj'); net.setOrigin(s); world.reset(); grass.clear(); okolie.reset(); let prvy = true; const X = net.X(lon * 1e7), Z = net.Z(lat * 1e7), add = (e, q) => { if (prvy) { prvy = false; land.origin(net.raw); } addNet(e, q); }; await Promise.race([zverejnene(X, Z, 4500), new Promise((r) => setTimeout(r, 3000))]); await Promise.all([net.load(X, Z, 4500, add), Promise.race([okolie.near(CFG.okolia || {}, X, Z, 9000), new Promise((r) => setTimeout(r, 3000))])]); if (my !== chod) return; app.classList.remove('cakaj'); if (prvy) { toast('Koľaje v okolí sa nenačítali, skús to znova.', true); return; } nacitane.x = X; nacitane.z = Z; pripravene = true; stC.clear(); znackyUprav(); }
+    if (!net.raw || Math.hypot(net.X(lon * 1e7), net.Z(lat * 1e7)) > 30000) { pripravene = false; app.classList.add('cakaj'); net.setOrigin(s); world.reset(); grass.clear(); okolie.reset(); cars.reset(); ludia.reset(); let prvy = true; const X = net.X(lon * 1e7), Z = net.Z(lat * 1e7), add = (e, q) => { if (prvy) { prvy = false; land.origin(net.raw); } addNet(e, q); }; await Promise.race([zverejnene(X, Z, 4500), new Promise((r) => setTimeout(r, 3000))]); await Promise.all([net.load(X, Z, 4500, add), Promise.race([okolie.near(CFG.okolia || {}, X, Z, 9000), new Promise((r) => setTimeout(r, 3000))])]); if (my !== chod) return; app.classList.remove('cakaj'); if (prvy) { toast('Koľaje v okolí sa nenačítali, skús to znova.', true); return; } nacitane.x = X; nacitane.z = Z; pripravene = true; stC.clear(); znackyUprav(); }
     T.set(net.X(lon * 1e7), 0, net.Z(lat * 1e7)); T.y = zem(T.x, T.z); trees.last = null;
   }
   const nacitane = { x: 1e9, z: 0 };
@@ -247,7 +249,7 @@ function start(data, koncept) {
   const size = () => { const w = app.clientWidth, h = app.clientHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h, false); cam.aspect = w / h; }; addEventListener('resize', size); size();
   let last = 0, tN = 0, tZ = 0; const pol = K('[data-k=pol]');
   function krok(dt) {
-    if (!pripravene) return; let_(dt); kamera(); land.fast = land.miss > 30; world.update(T, land.fast ? 4 : 1); land.update(cam.position, T, sky, dt); trees.update(cam.position, land, null); grass.update(cam.position, dt); okolie.update(T); for (const o of okolie.d.values()) if (o.G && !o.vr) { o.vr = 1; o.G.traverse((q) => q.layers.set(VR.stanice)); } for (const t of grass.tiles.values()) t.layers.set(VR.stromy); sky.u.t.value += dt;
+    if (!pripravene) return; let_(dt); kamera(); land.fast = land.miss > 30; world.update(T, land.fast ? 4 : 1); land.update(cam.position, T, sky, dt); trees.update(cam.position, land, null); grass.update(cam.position, dt); okolie.update(T); if (V.premavka.on) cars.update(T, BEZ, dt, sky.night); if (V.ludia.on) ludia.update(T, null, dt, hod); for (const o of okolie.d.values()) if (o.G && !o.vr) { o.vr = 1; o.G.traverse((q) => q.layers.set(VR.stanice)); } for (const t of grass.tiles.values()) t.layers.set(VR.stromy); sky.u.t.value += dt;
     tN += dt; if (tN > 0.7) { tN = 0; if (Math.hypot(T.x - nacitane.x, T.z - nacitane.z) > 700) { nacitane.x = T.x; nacitane.z = T.z; net.load(T.x, T.z, 6000, addNet); zverejnene(T.x, T.z, 6000); okolie.near(CFG.okolia || {}, T.x, T.z, 6000); znackyUprav(); } if (!vyb && !app.classList.contains('zbal')) panel(); const g = upr.gps(T.x, T.z); let s = null, m = 1e9; for (const q of net.stations) { const d = Math.hypot(q.x - T.x, q.z - T.z); if (d < m) { m = d; s = q; } } pol.textContent = `${cis(g[1] / 1e7, 5)} ; ${cis(g[0] / 1e7, 5)} · ${Math.round(T.y + net.raw.h0)} m n. m. · ${s.name} ${m < 950 ? Math.round(m) + ' m' : cis(m / 1000) + ' km'}`; }
     tZ += dt; if (tZ > 2) { tZ = 0; const g = upr.gps(T.x, T.z), h = `#${(g[1] / 1e7).toFixed(5)},${(g[0] / 1e7).toFixed(5)},${Math.round(P.d)},${P.yaw.toFixed(2)},${P.pitch.toFixed(2)}`; if (h !== location.hash) history.replaceState(null, '', h); }
   }
@@ -255,5 +257,5 @@ function start(data, koncept) {
   function slucka(t) { requestAnimationFrame(slucka); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t; if (CFG.test) return; krok(dt); if (pripravene) kresli(); }
   K('.e-op input').value = kry; K('[data-h]').value = hod; land.bezCiest = !V.cesty.on; prevezmi(koncept); zoznamVr(); vrstvy(); svetlo(); stav(); requestAnimationFrame(slucka);
   const h = location.hash.slice(1).split(',').map(Number), tep = net.stations.find((s) => s.name === 'Liptovská Teplá') || net.stations[0]; if (h.length === 5 && h.every(Number.isFinite) && h[0] > 47.5 && h[0] < 49.8 && h[1] > 16.5 && h[1] < 23) { P.yaw = h[3]; P.pitch = Math.max(0.03, Math.min(1.56, h[4])); prejdi(h[1], h[0], Math.max(6, Math.min(4000, h[2]))); } else prejdi(tep.lon / 1e7, tep.lat / 1e7, 260);
-  window.MYTNED = { net, world, land, trees, upr, T, P, V, cam, prejdi, krok, kresli, pod, vyber, skry, spat, znova, uloz, sky, okolo, panel, get vyb() { return vyb; }, get ready() { return pripravene; }, rev, spinave };
+  window.MYTNED = { net, world, land, trees, upr, T, P, V, cam, prejdi, krok, kresli, pod, vyber, skry, spat, znova, uloz, sky, okolo, panel, cars, ludia, get vyb() { return vyb; }, get ready() { return pripravene; }, rev, spinave };
 }
