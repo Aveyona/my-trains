@@ -38,12 +38,12 @@ function dvereG() {
 
 export class Cestujuci {
   constructor(scene, world, net, max = 180) {
-    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), vl: new Map(), t: 0, tS: 0 }); const g = this.g = postava(), [m, d] = material(); this.A = {}; this.N = 220;
+    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); const g = this.g = postava(), [m, d] = material(); this.A = {}; this.N = 220;
     for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3]]) { const a = this.A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
     const o = this.o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o);
     const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1; this.chodci = new Chodci(world, net, () => this.vzhlad()); this.chodci.naPerone = (p, x, z, m) => this.naPerone(p, x, z, m);
   }
-  reset() { this.chodci.reset(); this.L = []; this.st.clear(); this.vl.clear(); this.g.instanceCount = 0; this.dv.count = 0; }
+  reset() { this.chodci.reset(); this.L = []; this.st.clear(); this.vl.clear(); this.ob.clear(); this.g.instanceCount = 0; this.dv.count = 0; }
   zap(on) { this.on = on; this.o.visible = this.dv.visible = on; if (!on) this.reset(); }
 
   // --- nástupište ako rovná plocha
@@ -106,7 +106,7 @@ export class Cestujuci {
   vlaky(T, c, dt) { // T = [{ id, v, V }]; bez v sa rýchlosť zmeria z polohy
     const je = new Set(); for (let { id, v, V } of T) { if (!V.voz.length || !V.osob && V.osob !== undefined && !V.voz.some((w) => !w.t.m.nakl)) continue; const g = V.voz[V.voz.length >> 1].G.position; if (Math.hypot(g.x - c.x, g.z - c.z) > DOSAH + 200) continue; if (v === undefined) { const l = V.lp; v = l && dt > 0 ? Math.hypot(g.x - l[0], g.z - l[1]) / dt : 9; V.lp = [g.x, g.z]; V.lv = v = (V.lv ?? v) * 0.85 + v * 0.15; } je.add(id); let z = this.vl.get(id); const w0 = V.voz[0].G.position; if (z && (z.V !== V || z.voz !== V.voz || Math.hypot(w0.x - z.x, w0.z - z.z) > 2)) { this.odchod(id, z); z = null; } /* iná súprava alebo vlak preložený inam: staré dvere nesmú ostať */ const stoji = Math.abs(v) < 0.12;
       if (!stoji) { if (z) this.odchod(id, z); continue; } if (!z) { this.vl.set(id, (z = { t: this.t, V, voz: V.voz, x: w0.x, z: w0.z, D: null })); } if (z.D || this.t - z.t < 1.2) continue;
-      z.D = this.dvere(V); if (!z.D.length) continue;
+      z.D = this.dvere(V); if (!z.D.length) continue; if (this.obsluzeny(id, z.D[0].p.st, V) || !z.D.some((d) => Math.abs(d.u - this.vchod(d.p).u) < 110)) { z.D = []; continue; } // už mal odchod, alebo stojí mimo stanice
       { const kol = (s) => { const P = new Set(z.D.filter((d) => d.s === s).map((d) => d.p)); return P.size ? this.L.filter((q) => P.has(q.p)).length + [...P].reduce((a, p) => Math.max(a, this.os(p).W), 0) : -1; }, kd = (s) => { const d = z.D.find((q) => q.s === s); if (!d) return -1e6; const m = this.miesto(d.p, d.u, d.o, {}); return kol(s) - this.kBudove(d.p.st, m.x, m.z) * 25; }, s = kd(1) >= kd(-1) ? 1 : -1; /* najprv strana k budove */ z.D = z.D.filter((d) => d.s === s); } // otvorí sa len jedna strana
       const P = new Set(z.D.map((d) => d.p)), hal = this.net.stations[z.D[0].p.st].halt; for (const d of z.D) d.von = Math.random() < (hal ? 0.3 : 0.6) ? 1 + (Math.random() * (hal ? 2 : 3.6) | 0) : 0;
       for (const q of this.L) if (P.has(q.p) && (q.stav === 'stoji' || q.stav === 'prichod') && Math.random() < 0.88) { let b = null, m = 1e9; for (const d of z.D) if (d.p === q.p) { const e = Math.abs(d.u - q.u) + d.rad.length * 5; if (e < m) { m = e; b = d; } } if (b && m < 160) { q.stav = 'kdveram'; q.d = b; q.c = Math.random() * 2.5; b.rad.push(q); } } }
@@ -114,8 +114,10 @@ export class Cestujuci {
   }
   /** je po nástupe a výstupe? */
   hotovo(id) { const z = this.vl.get(id); return !!z && !!z.D && !z.D.some((d) => d.von || d.rad.some((q) => Math.abs(q.u - d.u) < 40)) && !this.L.some((q) => q.d && z.D.includes(q.d) && (q.stav === 'dnu' || q.stav === 'vystup')); }
+  /** vlak, ktorý už v tejto stanici dostal odchod, sa znova neotvára, ani keď ešte pri nástupišti zastane; platí, kým neodíde ďalej alebo sa nezmení súprava */
+  obsluzeny(id, st, V) { const o = this.ob.get(id); if (!o) return false; const s = this.net.stations[o.st], g = V ? V.voz[0].G.position : null; if ((V && o.voz !== V.voz) || (g && Math.hypot(g.x - s.x, g.z - s.z) > 1200)) { this.ob.delete(id); return false; } return o.st === st; }
   /** dvere sa zatvoria ešte pred odchodom, kto nestihol, ostane */
-  zatvor(id) { const z = this.vl.get(id); if (!z) return; this.odchod(id, z); z.D = []; this.vl.set(id, z); }
+  zatvor(id) { const z = this.vl.get(id); if (!z) return; if (z.D && z.D.length) this.ob.set(id, { st: z.D[0].p.st, voz: z.V.voz }); this.odchod(id, z); z.D = []; this.vl.set(id, z); }
   odchod(id, z) { this.vl.delete(id); for (const d of z.D || []) for (const q of d.rad) if (q.stav === 'kdveram' || q.stav === 'rad') { q.stav = 'prichod'; q.d = null; [q.cu, q.co] = this.cakaj(q.p); } for (const q of this.L) if ((q.stav === 'dnu' || q.stav === 'vystup') && (z.D || []).includes(q.d)) { if (q.k > 0.35) q.rip = 1; else { q.stav = 'prichod'; q.d = null; [q.cu, q.co] = this.cakaj(q.p); } } }
 
   /** krok k bodu u, o; pozdĺž ide bokom od lámp a lavičiek; vráti true, keď dôjde */
