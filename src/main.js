@@ -20,6 +20,7 @@ import { detailTex, Grass, Trees, GROUND_Y } from './nature.js';
 import { Land } from './land.js';
 import { World } from './world.js';
 import { RUSNE } from './modely/rusne/index.js';
+import { Diesel } from './diesel.js';
 import { Vysielacka } from './vysielacka.js';
 import { Premavka } from './premavka.js';
 import { Okolie } from './okolie.js';
@@ -311,12 +312,12 @@ function start(data) {
   }
 
   // ------------------------------------------------------------ prístroje v kabíne
-  let udaje = { v: 0, kv: 0, i1: 0, pipe: 5, cyl: 0, km: 0 };
+  const diesel = new Diesel(scene, S); let udaje = { v: 0, kv: 0, i1: 0, pipe: 5, cyl: 0, km: 0 };
   const LV = { power: 0, brake: 0, rev: 0 };
   function dash() {
     const kmh = Math.abs(S.v) * 3.6, st = I.st && net.stations[I.st.i], el = net.edges[S.front.e].el;
     const D = udaje = { time: clock(), zap: S.riad !== 0, vzd: S.vzd, dir: S.rev > 0 ? 'VPRED' : S.rev < 0 ? 'VZAD' : 'NULA', st: st ? st.name : '', sd: st ? dist(Math.max(0, I.st.d)) : '', nl: I.nl ? 'o ' + dist(I.nl.d) + ': ' + I.nl.v + ' km/h' : '', sw: I.sw ? 'Výhybka o ' + dist(I.sw.d) + ' ' + ['▲ rovno', '► vpravo', '◄ vľavo'][(I.sw.dir + 3) % 3] : '', gr: Math.abs(S.pitch) > 0.0008 ? (S.pitch > 0 ? 'Stúpanie ' : 'Klesanie ') + Math.round(Math.abs(S.pitch) * 1000) + ' ‰' : 'Rovina',
-      v: kmh, km: S.dist / 1000, lim: I.lim, over: kmh > I.lim + 3, ciel: I.nl ? I.nl.d : I.st ? Math.max(0, I.st.d) : -1, kv: el && S.zbv >= 0.98 ? 3.05 - S.tract * 0.25 : 0, hv: S.hv, osv: S.osv, sed: S.sit >= 0 ? S.sit : S.wz < 0 ? 0 : 1, i1: S.tract * 760, kn: Math.abs(S.F || 0) / 1000, pipe: S.emerg ? 0 : 5 - S.brake * 0.15, cyl: S.cyl, power: S.power, brake: S.brake, emerg: S.emerg }; cab.panel(D, Math.max(sky.night, tunnel() ? 1 : 0)); prv.obnov();
+      v: kmh, km: S.dist / 1000, lim: I.lim, over: kmh > I.lim + 3, ciel: I.nl ? I.nl.d : I.st ? Math.max(0, I.st.d) : -1, kv: el && S.zbv >= 0.98 ? 3.05 - S.tract * 0.25 : 0, hv: S.hv, osv: S.osv, sed: S.sit >= 0 ? S.sit : S.wz < 0 ? 0 : 1, i1: S.tract * 760, kn: Math.abs(S.F || 0) / 1000, ...(SPEC.electric ? null : diesel.stav), pipe: S.emerg ? 0 : 5 - S.brake * 0.15, cyl: S.cyl, power: S.power, brake: S.brake, emerg: S.emerg }; cab.panel(D, Math.max(sky.night, tunnel() ? 1 : 0)); prv.obnov();
   }
   const clock = () => { const h = (S.hour + S.t / 3600 + 24) % 24; return String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h * 60 % 60)).padStart(2, '0'); };
   const dist = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
@@ -478,12 +479,13 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     if (!S.ready) return;
     const zav = S.run && S.online && online && online.cp && online.cp.zav; ai.volno = !!zav; // preteky majú voľnú trať
     if (zav && zav.pauza) { S.tract = 0; } else if (S.run && S.sleduj) { online.sledujKrok(dt); S.t += dt; walkStep(dt); } else if (S.run && (menu.hidden || S.online)) { const n = Math.ceil(dt / 0.02); for (let i = 0; i < n; i++) physics(dt / n); start.krok(dt); S.t += dt; walkStep(dt); }
+    diesel.krok(dt, SPEC, loco, sky.night);
     if (online) online.update(dt);
     pose(); camera(); world.update(center, 1); land.fast = !S.run || (land.miss > 60 && Math.abs(S.v) < 1); land.update(cam.position, center, sky, dt); trees.update(cc.copy(cam.position), land, S.run && S.view === 0 ? null : [center.x, center.y + 2.5, center.z]); grass.update(cam.position, dt); sky.u.t.value += dt;
     cars.update(center, { front: S.front, rear: S.rear, v: S.run ? S.v : 0, path: I.path, cx: center.x, cz: center.z, ext: ai.ext, veh: [[center.x, center.z, 16], ...vlak.voz.map((q) => [q.G.position.x, q.G.position.z, 19])] }, dt, sky.night); ai.update(dt, graf, online && online.zabrate(), online && online.telesa()); navest.update(performance.now(), S.run && !S.havaria ? I.path : [], ai.O || [], !!(S.online && online && online.zakaz()) || !!(S.start && !S.start.povol), sky.night, cam.position); dozor(dt); vlak.update(S.run && menu.hidden ? dt : 0, cam, sky.night, S.run && vlak.car && S.view === 0 ? { car: vlak.car, x: S.wx, z: S.wz } : null); okolie.update(center);
     { const T = [{ id: 'ja', v: S.v, V: vlak }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) T.push({ id, v: g.v || 0, V: g.V }); if (online && online.duchovia) for (const [id, g] of online.duchovia) if (g.V && g.V.H && g.L.body.visible) T.push({ id: 'h' + id, V: g.V }); cestujuci.update(center, S.havaria ? T.slice(1) : T, dt, sky.hour ?? 12);
       const VL = S.havaria ? [] : [{ id: 'ja', v: S.v, body: loco.body, flip: S.flip, povol: S.run && !(S.online && online && online.zakaz()) }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) VL.push({ id, v: g.v || 0, body: g.L.body, flip: 1, povol: true }); sprv.update(center, VL, dt); vypravca.update(center, VL, dt); }
-    const cd = S.view === 0 ? 0 : cam.position.distanceTo(center); snd.update(S.run ? S.v * 3.6 : 0, S.tract, S.cyl / 5, S.view === 0, { lok: (S.view === 0 && vlak.car ? 0.12 : 1) * start.hluk, room: !vlak.car && S.sit < 0 && Math.abs(S.wz) < 5.2, far: cd ? Math.min(1, 26 / Math.max(26, cd)) : 1, ai: ai.zvuk, dazd: pocasie.a ? pocasie.a.dazd * (S.view === 0 ? 0.6 : 1) * (S.run && S.front && tunnel() ? 0 : 1) : 0 });
+    const cd = S.view === 0 ? 0 : cam.position.distanceTo(center); snd.update(S.run ? S.v * 3.6 : 0, S.tract, S.cyl / 5, S.view === 0, { lok: (S.view === 0 && vlak.car ? 0.12 : 1) * start.hluk, ot: SPEC.electric ? 0 : diesel.ot, otm: SPEC.electric ? 1 : SPEC.ot[1], room: !vlak.car && S.sit < 0 && Math.abs(S.wz) < 5.2, far: cd ? Math.min(1, 26 / Math.max(26, cd)) : 1, ai: ai.zvuk, dazd: pocasie.a ? pocasie.a.dazd * (S.view === 0 ? 0.6 : 1) * (S.run && S.front && tunnel() ? 0 : 1) : 0 });
     if (S.ready && !S.run && (tPr += dt) > 0.6) { tPr = 0; ai.priprav(); }
     pocasieKrok(dt); if (net.raw) { const k = teplo(net.raw.lat - center.z / net.raw.ky, center.y + POC.uAlt.value); POC.uKraj.value += (k - POC.uKraj.value) * Math.min(1, S.run ? dt * 0.05 : 1); } tI -= dt; if (tI <= 0) { tI = 0.12; info(); vyhybky(); hud(); drawMap(); if (S.view === 0) dash(); if (sky.night > 0.4) { const n = world.lamps.map((l) => [Math.hypot(l[0] - cam.position.x, l[1] - cam.position.z), l]).sort((a, b) => a[0] - b[0]); pools.forEach((p, i) => { p.position.set(n[i][1][0], 4.9 + n[i][1][2], n[i][1][1]); p.intensity = n[i][0] < 260 ? 38 * sky.night : 0; }); } else pools.forEach((p) => { p.intensity = 0; }); }
   }

@@ -17,12 +17,12 @@ export class Start {
   /** vypnutý rušeň na začiatku jazdy v stanici */
   zacni(model) {
     const { S } = this.h; if (!model.start || !model.start.length) return false; this.K = model.start; this.i = 0; this.t = 0; this.bezi = false; this.tl = model.tlak || 8.5;
-    Object.assign(S, { start: { povol: 0 }, riad: 0, zb: 0, zbv: 0, hv: false, vent: 0, vzd: this.tl * 0.55, light: 0, rev: 0, brake: 4, cyl: 1.6, power: 0, tract: 0 }); if (!this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = false; this.app.classList.add('mt-startuje'); this.q('ol').innerHTML = this.K.map((k) => `<li>${this.h.esc(k.nazov)}</li>`).join(''); this.kresli(); return true;
+    Object.assign(S, { start: { povol: 0 }, riad: 0, zb: 0, zbv: 0, hv: false, vent: 0, vzd: this.tl * 0.55, ...(model.spec.electric ? null : { zb: 1, zbv: 1 }), light: 0, rev: 0, brake: 4, cyl: 1.6, power: 0, tract: 0 }); if (!this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = false; this.app.classList.add('mt-startuje'); this.q('ol').innerHTML = this.K.map((k) => `<li>${this.h.esc(k.nazov)}</li>`).join(''); this.kresli(); return true;
   }
   /** rušeň pripravený na jazdu */
   zrus() { const { S } = this.h; this.K = null; Object.assign(S, { start: null, riad: 1, zb: 1, zbv: 1, hv: true, vent: 1, vzd: this.tl || 8.6 }); if (!S.rev) S.rev = 1; this.el.hidden = this.r.hidden = true; this.app.classList.remove('mt-startuje'); clearTimeout(this.tR); }
   preskoc() { this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
-  kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = k.popis; q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
+  kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = k.popis; q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
   dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (this.i >= this.K.length) { this.zrus(); this.h.toast('Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
   /** spustí aktuálny krok; vráti false, keď sa spustiť nedá */
   spusti() {
@@ -32,6 +32,7 @@ export class Start {
       case 'zberac': S.zb = 1; snd.puff(0.35, 1.6); on(); break;
       case 'vysielacka': this.ohlas(); on(); break;
       case 'skuska': snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
+      case 'motor': S.hv = true; snd.beep(620, 0.1, 0.07); snd.hit(0.5, 60); on(); break;
       case 'hv': S.hv = true; snd.hit(0.55, 80); on(); break;
       case 'kompresor': snd.click(0.4); snd.tank = 0.45; snd.cr = 1; on(); break;
       case 'ventil': S.vent = 1; snd.click(0.5); on(); break;
@@ -43,7 +44,7 @@ export class Start {
   }
   urob() { if (this.k) this.spusti(); }
   ohlas() {
-    const { radio, snd } = this.h, v = this.h.vlak(), st = this.h.stanica(), o = this.h.online(), kto = (o && o.dispecer && o.dispecer.meno) || 'Výpravca'; clearTimeout(radio.skry); if (radio.el.hidden) radio.el.classList.add('sama'); radio.el.hidden = false; snd.radio(0.6); radio.line('ja', `Vlak ${v} v stanici ${st}, zberač zdvihnutý. Žiadam povolenie na jazdu.`);
+    const { radio, snd } = this.h, v = this.h.vlak(), st = this.h.stanica(), o = this.h.online(), kto = (o && o.dispecer && o.dispecer.meno) || 'Výpravca'; clearTimeout(radio.skry); if (radio.el.hidden) radio.el.classList.add('sama'); radio.el.hidden = false; snd.radio(0.6); radio.line('ja', `Vlak ${v} v stanici ${st}, ${this.K.some((q) => q.druh === 'motor') ? 'motor beží' : 'zberač zdvihnutý'}. Žiadam povolenie na jazdu.`);
     const K = this.K; this.tR = setTimeout(() => { if (this.K !== K) return; radio.prijmi(kto, o && o.zakaz() ? `Vlak ${v}, rozumiem. Pripravte rušeň, návestidlo dostanete v čase odchodu.` : `Vlak ${v}, jazda povolená, staviam vlakovú cestu. Sledujte návestidlo.`); this.odp = 1; }, 2300); this.odp = 0;
   }
   /** klik na prvok v kabíne; true = vybavené tu */
@@ -55,19 +56,19 @@ export class Start {
   /** klávesy, ktoré majú pri spúšťaní iný význam */
   klaves(a) { const k = this.k; if (!k) return false; if (a === 'radio' && k.druh === 'vysielacka') { this.spusti(); return true; } if (a === 'rev') { if (k.druh === 'smer') this.spusti(); else this.najprv(); return true; } if (a === 'light' && !this.h.S.riad) { this.najprv(); return true; } return false; }
   /** hlasitosť strojov: vypnutý rušeň je tichý */
-  get hluk() { const { S } = this.h; return S.start ? (S.vent ? 1 : S.hv ? 0.4 : 0.03) : 1; }
+  get hluk() { const { S } = this.h; return S.start ? (S.vent || (S.hv && this.K && this.K.some((q) => q.druh === 'motor')) ? 1 : S.hv ? 0.4 : 0.03) : 1; }
   krok(dt) {
     const { S, snd } = this.h; if (S.zbv === undefined) return; const z = S.zbv; S.zbv = Math.max(0, Math.min(1, z + (S.zb ? dt / 5.5 : -dt / 4))); if (z < 1 && S.zbv === 1) snd.hit(0.35, 140); if (z > 0 && S.zbv === 0) snd.hit(0.3, 70); if (S.zbv < 0.98 && S.hv) { S.hv = false; S.power = 0; snd.hit(0.4, 90); }
     const k = this.k; if (!k) { this.r.hidden = true; return; } const cas = k.cas || 0.6, d = k.druh; if (this.bezi) this.t += dt;
     if (d !== 'odchod') { if (S.power > 0) { S.power = 0; this.najprv(); } if (S.brake < 3) S.brake = 3; }
-    if (d === 'navestidlo' && !this.bezi) { this.bezi = true; this.t = 0; }
+    if ((d === 'navestidlo' || d === 'cakaj') && !this.bezi) { this.bezi = true; this.t = 0; }
     let p = this.bezi ? Math.min(1, this.t / cas) : 0, hot = this.bezi && this.t >= cas; if (d === 'zberac') { p = S.zbv; hot = S.zbv >= 1; } else if (d === 'vysielacka') hot = this.bezi && !!this.odp; else if (d === 'kompresor') { if (this.bezi) S.vzd = Math.min(this.tl, S.vzd + dt * this.tl * 0.45 / cas); p = this.bezi ? S.vzd / this.tl : 0; hot = S.vzd >= this.tl - 0.01; } else if (d === 'svetla' && S.light && !this.bezi) this.bezi = true; else if (d === 'brzda') { p = Math.min(1, S.cyl / 2); hot = S.brake >= 5 && S.cyl >= 1.95; }
     else if (d === 'odchod') { hot = S.power > 0 && S.brake < 0.5 && !(this.h.online() && this.h.online().zakaz()); p = 0; }
     if (d === 'navestidlo' && hot) { S.start.povol = 1; snd.beep(1500, 0.12, 0.1); } this.q('u').style.width = Math.round(p * 100) + '%'; this.terc(k); if (hot) this.dalej();
   }
   /** krúžok na prvku, ktorý treba použiť; mimo obrazovky ukazuje smer na okraji */
   terc(k) {
-    const { S, cam } = this.h, C = this.h.cab(), id = k.druh === 'odchod' ? 'tah' : k.prvok, p = PAKY[id] || ((C.prvky || []).find((q) => q.id === id) || {}).p; if (!p || S.view !== 0 || this.bezi || !S.run || S.sit < 0) { this.r.hidden = true; return; }
+    const { S, cam } = this.h, C = this.h.cab(), id = k.druh === 'odchod' ? 'tah' : k.prvok, p = (C.paky || PAKY)[id] || ((C.prvky || []).find((q) => q.id === id) || {}).p; if (!p || S.view !== 0 || this.bezi || !S.run || S.sit < 0) { this.r.hidden = true; return; }
     const m = S.sit ? -1 : 1, v = this.v.set(p[0] * m, p[1], p[2] * m).project(cam), W = this.app.clientWidth, H = this.app.clientHeight, zad = v.z > 1; let x = (v.x * (zad ? -1 : 1) + 1) / 2 * W, y = (1 - v.y * (zad ? -1 : 1)) / 2 * H; const o = 30, mimo = zad || x < o || y < o || x > W - o || y > H - o; x = Math.max(o, Math.min(W - o, x)); y = Math.max(o, Math.min(H - o, y)); this.r.hidden = false; this.r.classList.toggle('mimo', mimo); this.r.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   }
 }
