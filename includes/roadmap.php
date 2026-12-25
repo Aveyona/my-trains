@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.62.0', '25. 12. 2026', 'Q a E prehadzujú výhybky v každej jazde, brzdí sa S, W odbrzďuje a medzerník je rýchlobrzda. Vlastný vlak online jazdí v spoločnej premávke s hráčmi a vlakmi. Jazda po nesprávnej koľaji sa ukáže na mape riadenia a protiidúce vlaky ju obídu.' ),
 		array( '0.61.0', '25. 12. 2026', 'Nové stanice s vlastným modelom: Štrba a Svit. Cesty a diaľnice idú popod železničné mosty rovno, bez hrbu od násypu trate. Zaparkované ani idúce auto už nestojí v dome.' ),
 		array( '0.60.0', '25. 12. 2026', 'Nový rušeň rad 131: dvojica pevne spojených rušňov s dvomi stanovišťami a prechodom medzi polovicami' ),
 		array( '0.59.2', '25. 12. 2026', 'Oprava textov pri spúšťaní rušňa: brzdí sa klávesom S a odbrzďuje klávesom W, nie Q a E.' ),
