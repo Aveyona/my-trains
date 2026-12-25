@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.47.0', '25. 12. 2026', 'Rušeň 757: modernizovaný Okuliarnik s motorom Caterpillar, striebornou strechou, zvislými mrežami na bokoch, sivou kabínou a diagnostickou obrazovkou na pulte.' ),
 		array( '0.46.0', '25. 12. 2026', 'Vysielač Úložisko nad Havránkom podľa fotografií: 65 m vysoká priehradová veža s plošinami a anténami, vidno ju aj z diaľky z vlaku. Ostatné vysielače na Slovensku sú tiež priehradové veže, už nie domy.' ),
 		array( '0.45.0', '25. 12. 2026', 'Prvé diesely: 754 „Okuliarnik“ a 750 „Brejlovec“. Naftový motor v strojovni, otáčky, tlak a teplota oleja, voda a palivo na pulte, zvuk motora podľa otáčok a dym z výfuku, 13 krokov spúšťania. Jazdia aj na tratiach bez troleja.' ),
 		array( '0.44.0', '25. 12. 2026', 'Železničné priecestia nanovo podľa skutočných: závory sa sklápajú cez cestu, stĺpik má výstražný kríž, dve červené svetlá a tabuľku POZOR VLAK, na ramene svietia červené svetlá. Medzi koľajnicami sú betónové panely. Pred zatvorenými závorami stoja kolóny áut.' ),
