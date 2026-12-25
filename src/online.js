@@ -129,7 +129,7 @@ export class Online {
     // výhybky k ďalším staniciam sa prestavia vopred
     this.vyhybky(c, now);
   }
-  vyhybky(c, now) { if (now - (this.od2 || 0) < 2500) return; this.od2 = now; this.cestaOk = postavCestu(this.h.net, this.h.celo(1).l, c.body.slice(c.i, c.i + 5).map((q) => q.st)) || !!this.h.I.path.open; this.cpPanel(); }
+  vyhybky(c, now) { if (this.h.rucnaVpredu()) return; if (now - (this.od2 || 0) < 2500) return; this.od2 = now; this.cestaOk = postavCestu(this.h.net, this.h.celo(1).l, c.body.slice(c.i, c.i + 5).map((q) => q.st)) || !!this.h.I.path.open; this.cpPanel(); }
   /** voľná jazda: stanice na ceste do cieľa, alebo null, keď tam týmto smerom nevedie */
   trasaDo(ciel) { const u = this.m && this.uzolVpredu(), c = u && cestaStanic(this.m.g, u.k, ciel); return c ? c.map((q) => q.k >> 1).slice(u.d === 0 ? 1 : 0) : null; }
   /** ohlási serveru zastavenie podľa rozpisu: body a XP podľa presnosti */
