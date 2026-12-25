@@ -64,6 +64,8 @@ export class Cestujuci {
     for (const i of this.st.keys()) if (!S.has(i)) this.st.delete(i);
   }
 
+  /** vzdialenosť bodu od hlavnej budovy stanice */
+  kBudove(st, x, z) { const s = this.net.stations[st], b = this.world.buildings.filter((q) => q.st === st).sort((p, q) => q.r - p.r)[0]; return b ? Math.hypot(b.c[0] - x, b.c[1] - z) : Math.hypot(s.x - x, s.z - z); }
   /** dvere vlaku, ktoré sú pri nástupišti */
   dvere(V) {
     const D = [], v = new THREE.Vector3(); for (const w of V.voz) { if (w.t.m.nakl) continue; w.G.updateMatrixWorld(true); for (const s of [-1, 1]) for (const e of [-1, 1]) { v.set(s * (SCH + 0.75), 0, e * DV).applyMatrix4(w.G.matrixWorld); for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (Math.abs(q[0] - v.x) + Math.abs(q[1] - v.z) > this.os(p).L + 60) continue; const n = this.naPerone(p, v.x, v.z, 0.9); if (!n || Math.abs(this.miesto(p, n[0], 0).y - w.G.position.y) > 1.2) continue; const sg = Math.sign(n[1]) || 1, h = Math.max(0, n[2] / 2 - 0.45); D.push({ w, s, e, p, u: n[0], o: Math.abs(n[1]) > h ? sg * h : n[1], sg, rad: [], volne: 0, von: 0, tv: 0, vsetci: 0 }); break; } } } return D;
@@ -75,7 +77,7 @@ export class Cestujuci {
     const je = new Set(); for (let { id, v, V } of T) { if (!V.voz.length || !V.osob && V.osob !== undefined && !V.voz.some((w) => !w.t.m.nakl)) continue; const g = V.voz[V.voz.length >> 1].G.position; if (Math.hypot(g.x - c.x, g.z - c.z) > DOSAH + 200) continue; if (v === undefined) { const l = V.lp; v = l && dt > 0 ? Math.hypot(g.x - l[0], g.z - l[1]) / dt : 9; V.lp = [g.x, g.z]; V.lv = v = (V.lv ?? v) * 0.85 + v * 0.15; } je.add(id); let z = this.vl.get(id); const stoji = Math.abs(v) < 0.12;
       if (!stoji) { if (z) this.odchod(id, z); continue; } if (!z) { this.vl.set(id, (z = { t: this.t, V, D: null })); } if (z.D || this.t - z.t < 1.2) continue;
       z.D = this.dvere(V); if (!z.D.length) continue;
-      { const kol = (s) => { const P = new Set(z.D.filter((d) => d.s === s).map((d) => d.p)); return P.size ? this.L.filter((q) => P.has(q.p)).length + [...P].reduce((a, p) => Math.max(a, this.os(p).W), 0) : -1; }, s = kol(1) >= kol(-1) ? 1 : -1; z.D = z.D.filter((d) => d.s === s); } // otvorí sa len jedna strana
+      { const kol = (s) => { const P = new Set(z.D.filter((d) => d.s === s).map((d) => d.p)); return P.size ? this.L.filter((q) => P.has(q.p)).length + [...P].reduce((a, p) => Math.max(a, this.os(p).W), 0) : -1; }, kd = (s) => { const d = z.D.find((q) => q.s === s); if (!d) return -1e6; const m = this.miesto(d.p, d.u, d.o, {}); return kol(s) - this.kBudove(d.p.st, m.x, m.z) * 25; }, s = kd(1) >= kd(-1) ? 1 : -1; /* najprv strana k budove */ z.D = z.D.filter((d) => d.s === s); } // otvorí sa len jedna strana
       const P = new Set(z.D.map((d) => d.p)), hal = this.net.stations[z.D[0].p.st].halt; for (const d of z.D) d.von = Math.random() < (hal ? 0.3 : 0.6) ? 1 + (Math.random() * (hal ? 2 : 3.6) | 0) : 0;
       for (const q of this.L) if (P.has(q.p) && (q.stav === 'stoji' || q.stav === 'prichod') && Math.random() < 0.88) { let b = null, m = 1e9; for (const d of z.D) if (d.p === q.p) { const e = Math.abs(d.u - q.u) + d.rad.length * 5; if (e < m) { m = e; b = d; } } if (b && m < 160) { q.stav = 'kdveram'; q.d = b; q.c = Math.random() * 2.5; b.rad.push(q); } } }
     for (const [id, z] of this.vl) if (!je.has(id)) this.odchod(id, z);

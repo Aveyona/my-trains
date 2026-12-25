@@ -14,7 +14,7 @@ export class Vypravca {
     const v = this._v || (this._v = new THREE.Vector3()), o = []; body.updateMatrixWorld(true); for (const s of [1, -1]) { v.set(s * 2.35, 0, -6.62 * flip).applyMatrix4(body.matrixWorld); const x = v.x, z = v.z; for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > this.ces.os(p).L + 80) continue; const n = this.ces.naPerone(p, x, z, 0.8); if (!n || Math.abs(this.ces.miesto(p, n[0], 0).y - body.position.y) > 1.3) continue; v.set(s * 2.35, 0, 14 * flip).applyMatrix4(body.matrixWorld); const k = this.ces.naPerone(p, v.x, v.z, 3); o.push({ s, p, u: n[0], o: n[1], W: n[2], dz: k ? Math.sign(k[0] - n[0]) || 1 : 1 }); break; } } return o;
   }
   /** strana, na ktorej sa nastupuje */
-  strana(id, body, flip) { const O = this.okna(body, flip); if (O.length < 2) return O[0] || null; const z = this.ces.vl.get(id), D = z && z.D, n = (e) => (D && D.length ? D.filter((d) => d.p === e.p).length * 100 : 0) + this.ces.L.filter((q) => q.p === e.p).length; return n(O[0]) >= n(O[1]) ? O[0] : O[1]; }
+  strana(id, body, flip) { const O = this.okna(body, flip); if (O.length < 2) return O[0] || null; const z = this.ces.vl.get(id), D = z && z.D, n = (e) => { const m = this.ces.miesto(e.p, e.u, e.o, {}); return (D && D.length ? D.filter((d) => d.p === e.p).length * 1e5 : 0) - this.ces.kBudove(e.p.st, m.x, m.z); }; return n(O[0]) >= n(O[1]) ? O[0] : O[1]; }
 
   /** miesto pri staničnej budove */
   doma(st) {
