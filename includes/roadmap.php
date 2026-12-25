@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.110.0', '25. 12. 2026', 'Pomalý náraz do stojaceho vlaku (do 15 km/h) už nie je havária, vlak potom pripojíš klávesom G aj s rušňom. Vlak, do ktorého niekto narazil, z trate nezmizne a zdržaný vlak odíde až po uvoľnení trate. Karty udalostí, vysielačka a upozornenia sú vľavo pod sebou a nezakrývajú výhľad' ),
 		array( '0.109.0', '25. 12. 2026', 'Pomalý náraz do stojaceho vlaku (do 15 km/h) už nie je havária, vlak potom pripojíš klávesom G aj s rušňom. Vlak, do ktorého niekto narazil, z trate nezmizne a zdržaný vlak odíde až po uvoľnení trate. Karty udalostí, vysielačka a upozornenia sú vľavo pod sebou a nezakrývajú výhľad' ),
 		array( '0.109.1', '25. 12. 2026', 'Stožiare troleja na mostoch sú bez betónových pätiek, držia na oceľovej konzole na boku mosta.' ),
 		array( '0.109.0', '25. 12. 2026', 'Nové rušne: posunovacie 110 a 210 „Žehlička“ s kabínou uprostred a rad 230 „Laminátka“ na 25 kV' ),
