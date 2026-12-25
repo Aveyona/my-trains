@@ -10,12 +10,12 @@ const F = 0.3, OM = 0xe2dcc6, OM2 = 0xd2ccb6, SOK = 0x56645c, HN = 0x5a3826, HT 
 const EV = F + 6.35, HR = F + 8.5; // odkvap a hrebeň poschodovej časti
 
 /** šikmá strešná doska: body v rovine, hrúbka smerom dole */
-function doska(b, P, h, hore, hrana) {
+export function doska(b, P, h, hore, hrana) {
   const u = P[1].map((v, i) => v - P[0][i]), w = P[2].map((v, i) => v - P[0][i]); if (u[2] * w[0] - u[0] * w[2] < 0) P = [...P].reverse(); const D = P.map(([x, y, z]) => [x, y - h, z]);
   for (let i = 1; i < P.length - 1; i++) { b.tri(P[0], P[i], P[i + 1], hore); b.tri(D[0], D[i + 1], D[i], hrana); } for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; b.quad(P[i], D[i], D[j], P[j], hrana); }
 }
 /** valbová strecha nad obdĺžnikom, hrebeň v smere dlhšej strany */
-function valba(b, x0, x1, z0, z1, y, h, c = KR2, e = HN) {
+export function valba(b, x0, x1, z0, z1, y, h, c = KR2, e = HN) {
   const s = Math.min(x1 - x0, z1 - z0) / 2, X = x1 - x0 > z1 - z0, A = X ? [x0 + s, y + h, (z0 + z1) / 2] : [(x0 + x1) / 2, y + h, z0 + s], B = X ? [x1 - s, y + h, (z0 + z1) / 2] : [(x0 + x1) / 2, y + h, z1 - s], a = [x0, y, z0], q = [x1, y, z0], d = [x1, y, z1], f = [x0, y, z1];
   if (X) { doska(b, [a, q, B, A], 0.14, c, e); doska(b, [d, f, A, B], 0.14, c, e); doska(b, [f, a, A], 0.14, c, e); doska(b, [q, d, B], 0.14, c, e); } else { doska(b, [a, q, A], 0.14, c, e); doska(b, [d, f, B], 0.14, c, e); doska(b, [f, a, A, B], 0.14, c, e); doska(b, [q, d, B, A], 0.14, c, e); }
 }

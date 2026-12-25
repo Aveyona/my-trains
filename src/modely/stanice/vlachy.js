@@ -27,8 +27,8 @@ function asfalt(g, w, h) {
 let ASM = null; const asfaltMat = () => { if (!ASM) { ASM = new THREE.MeshStandardMaterial({ map: textura(2048, Math.round(2048 * AS[3] / AS[2]), asfalt), roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1 }); zasnez(ASM, 'st-asfalt', 0.92, MEADOW); } return ASM; };
 
 /** priehradový stožiar vysokého napätia */
-export function priehrada(b, x, z, y0, H, s0 = 0.55, s1 = 0.28, vys = false) { // vys = vysielač bez pruhov a ramien
-  const N = Math.round(H / (vys ? 1.6 : 1.1)), c = vys ? 0xb9bfc3 : 0x64564a, P = (i, a, q) => { const s = s0 + (s1 - s0) * i / N; return [x + a * s, y0 + H * i / N, z + q * s]; };
+export function priehrada(b, x, z, y0, H, s0 = 0.55, s1 = 0.28, vys = false, farba = 0x64564a) { // vys = vysielač bez pruhov a ramien
+  const N = Math.round(H / (vys ? 1.6 : 1.1)), c = vys ? 0xb9bfc3 : farba, P = (i, a, q) => { const s = s0 + (s1 - s0) * i / N; return [x + a * s, y0 + H * i / N, z + q * s]; };
   for (const [a, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { b.rod(P(0, a, q), P(N, a, q), 0.045, c, 4); for (let i = 0; i < 6 && !vys; i++) b.rod(P(i * 0.35, a * 1.02, q * 1.02), P((i + 1) * 0.35, a * 1.02, q * 1.02), 0.055, i % 2 ? 0xe8bd1c : 0x1b1c1d, 4); }
   { const w = s0 * 2 + 0.6; b.box(x, y0 - 0.65, z, w, 1.6, w, 0xa39d90).box(x, y0 + 0.17, z, w + 0.08, 0.06, w + 0.08, 0xb4aea1); } // betónový základ siaha hlboko pod terén
   for (let i = 0; i < N; i++) for (const [a, q, e, f] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) i % 2 ? b.rod(P(i, a, q), P(i + 1, e, f), 0.02, c, 3) : b.rod(P(i, e, f), P(i + 1, a, q), 0.02, c, 3);

@@ -46,7 +46,7 @@ function mytn_roadmap() {
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Karta Stavby: presné modely mimo staníc, prvá Vodná elektráreň Bešeňová', 1 ),
 			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
-			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky) a Liptovská Teplá', 1 ),
+			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky), Liptovská Teplá a Lisková zastávka', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
 			array( 'Skúšobná jazda z editora, porovnanie, meranie výkonu', 0 ),
@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.48.0', '25. 12. 2026', 'Stanica Lisková zastávka podľa fotografie: budova s dvojicou hnedých valbových striech, kancelária s názvom, kryté podstenie s lavičkami, nástupištia s lampami, priehradový stožiar a domček s graffiti pri priecestí.' ),
 		array( '0.47.3', '25. 12. 2026', 'Oprava: keď sprievodca zatvorí dvere a vlak odíde, cestujúci doň už nenastupujú, ani keď ešte kúsok ďalej zastane.' ),
 		array( '0.47.2', '25. 12. 2026', 'Okuliarnik, Brejlovec a 757: okná stanovišťa sú vysunuté pred čelo ako na skutočných rušňoch, pribudol stredný stĺpik, madlo pod oknami a plná spodná časť čela.' ),
 		array( '0.47.1', '25. 12. 2026', 'Cesta na priecestí je jedna súvislá plocha: ide presne po ceste z mapy, plynule stúpa ku koľajam a na koncoch splynie s okolím. Čiary nadväzujú a koľajnice cez ňu prechádzajú bez prerušenia.' ),

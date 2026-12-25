@@ -2,5 +2,6 @@
 // Nová stanica = súbor s modelom a riadok v PREDLOHY; kľúč je názov stanice presne ako v hre.
 import { vlachy } from './vlachy.js';
 import { tepla } from './tepla.js';
+import { liskova } from './liskova.js';
 
-export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla };
+export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova };
