@@ -71,7 +71,7 @@ export class Premavka {
     if (best) { c.l = best.q; c.s = best.s; c.d = best.d; c.turn = 1; return true; } return false;
   }
   ground(c, p) { // výška cesty: most, priecestie alebo terén
-    const f = c.l.f; let y; if (f.dk && f.dk.g === c.l.g) y = f.dk.y0 + (f.dk.y1 - f.dk.y0) * c.s / c.l.len + f.dk.up; else y = this.land.y(p.x, p.z, null);
+    const f = c.l.f; let y; if (f.b === 'bridge') y = this.land.mosty.vyska(f, p.x, p.z); y = y ?? this.land.y(p.x, p.z, null);
     if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; let r = -1e9; for (const m of x.G.m) { const q = Math.abs((p.x - m.x) * x.G.u[0] + (p.z - m.z) * x.G.u[1]), sk = m.sk || 1, a = 1.9 / sk, e = 7.5 / sk; if (q < e) r = Math.max(r, m.y - (q < a ? 0.012 : 0.012 + (q - a) / (e - a) * 0.6)); } if (r > y) y = r; } return y + 0.02;
   }
 

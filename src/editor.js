@@ -20,7 +20,7 @@ async function api(cesta, telo) {
 
 /** vrstvy: kľúč, názov, čo sa v nej vyberá */
 const VRSTVY = [
-  ['osm', 'Mapa OSM', null], ['kolaje', 'Koľaje a priecestia', ['kolaj', 'priecestie', 'most', 'tunel', 'zarazadlo']], ['trakcia', 'Trakčné vedenie', ['stoziar']], ['navestidla', 'Návestidlá a značky', ['navestidlo', 'znacka']],
+  ['osm', 'Mapa OSM', null], ['kolaje', 'Koľaje a priecestia', ['kolaj', 'priecestie', 'most', 'cmost', 'tunel', 'zarazadlo']], ['trakcia', 'Trakčné vedenie', ['stoziar']], ['navestidla', 'Návestidlá a značky', ['navestidlo', 'znacka']],
   ['stanice', 'Stanice a nástupištia', ['stanica', 'nastupiste', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['upravy', 'Moje úpravy', null],
 ].filter((v) => ADM || v[0] !== 'upravy');
 const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
@@ -29,7 +29,7 @@ const STROMY = ['Smrek', 'Smrek vysoký', 'Listnatý strom', 'Listnatý strom š
 /** všetko, z čoho hra skladá krajinu: skupina a kľúče druhov (druh alebo druh:podtyp) */
 const KATALOG = [
   ['Stanica a nástupištia', ['stanica', 'nastupiste', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto']],
-  ['Trať', ['stoziar', 'priecestie', 'most', 'tunel', 'zarazadlo']],
+  ['Trať', ['stoziar', 'priecestie', 'most', 'cmost', 'tunel', 'zarazadlo']],
   ['Návestidlá', Object.keys(NAV).map((k) => 'navestidlo:' + k)], ['Značky pri trati', Object.keys(ZNACKY).map((k) => 'znacka:' + k)],
   ['Obec a krajina', ['dom', 'lampa', 'balik']], ['Stromy a kry', STROMY.map((_, i) => 'strom:' + i)],
 ];
@@ -101,6 +101,7 @@ function start(data, koncept) {
     for (const c of land.ch.values()) { const X = (c.cx + 0.5) * 200, Z = (c.cz + 0.5) * 200; if (!pri(X, Z, 150)) continue;
       if (dostupne('dom')) for (const h of c.hs) { const r = Math.hypot(h.x1 - h.x0, h.z1 - h.z0) / 2; if (h.ax === undefined || !pri((h.x0 + h.x1) / 2, (h.z0 + h.z1) / 2, r)) continue; if (!h.ed) { const y = land.y(h.ax, h.az), pts = []; for (let i = 0; i < h.n; i++) pts.push([h.g[2 * i], h.g[2 * i + 1]]); h.ed = { d: 'dom', x: h.ax, z: h.az, y: y - 0.5, r, h: Math.max(3, h.top - y + 0.5), pts }; } o.push(h.ed); }
       if (dostupne('lampa')) for (const q of c.lp || []) if (pri(q[0], q[2], 0.8)) o.push({ d: 'lampa', x: q[0], z: q[2], y: q[1], r: 0.5, h: 6.4 });
+      if (dostupne('cmost')) for (const M of c.mo || []) { const i = M.B.length >> 1, q = M.B[i], r = Math.min(40, M.L / 2); if (pri(q[0], q[1], r)) o.push({ d: 'cmost', x: q[0], z: q[1], y: M.Y[M.na + i] - 1.5, r: Math.max(4, Math.min(r, 12)), h: 2.8, dl: M.L }); }
       if (dostupne('balik')) for (const q of c.bal || []) if (pri(q[0], q[2], 1)) o.push({ d: 'balik', x: q[0], z: q[2], y: q[1] - 0.1, r: 0.9, h: 1.6 });
       if (dostupne('strom')) for (const t of c.trees || []) { const Y = trees.types[t[3]], r = Math.max(0.5, Y.W * t[4] * 0.32); if (pri(t[0], t[2], r)) o.push({ d: 'strom', x: t[0], z: t[2], y: t[1], r, h: Y.H * t[4], druh: t[3] }); } }
     return o;
@@ -142,7 +143,7 @@ function start(data, koncept) {
   const nazov = (q) => q.d === 'stanica' ? 'Staničná budova ' + net.stations[q.st].name : q.d === 'strom' ? STROMY[q.druh] || DRUHY.strom : q.d === 'nastupiste' ? 'Nástupište ' + net.stations[q.st].name : q.d === 'znacka' ? ZNACKY[q.zt] || DRUHY.znacka : q.d === 'navestidlo' ? (q.ref && !/^\d+$/.test(q.ref) ? NAV[q.kind] + ' ' + q.ref : NAV[q.kind]) || DRUHY.navestidlo : DRUHY[q.d];
   function udaje(q) {
     const o = []; if (q.d === 'kolaj') { const E = net.edges[q.e]; o.push(['Rýchlosť', net.limit(q.e, q.s) + ' km/h'], ['Trať', E.main ? 'hlavná koľaj' : 'staničná alebo vedľajšia'], ['Elektrifikovaná', E.el ? 'áno' : 'nie']); } if (q.d === 'znacka' && q.v !== undefined && q.v !== null) o.push(['Hodnota', q.zt === 'km' ? cis(q.v / 1000, 1) + ' km' : q.zt === 's' ? q.v + ' ‰' : q.zt === 'v' || q.zt === 'w' ? q.v * (q.v < 20 ? 10 : 1) + ' km/h' : q.v]);
-    if (['dom', 'stanica', 'strom'].includes(q.d)) o.push(['Výška', cis(q.h) + ' m']); const g = upr.gps(q.x, q.z); o.push(['Poloha', cis(g[1] / 1e7, 5) + ' ; ' + cis(g[0] / 1e7, 5)], ['Pôvod', 'vytvorila hra podľa mapy']); const s = stOf(q.x, q.z); if (s >= 0) o.push(['Patrí k stanici', net.stations[s].name]); return o;
+    if (q.dl) o.push(['Dĺžka', Math.round(q.dl) + ' m']); if (['dom', 'stanica', 'strom'].includes(q.d)) o.push(['Výška', cis(q.h) + ' m']); const g = upr.gps(q.x, q.z); o.push(['Poloha', cis(g[1] / 1e7, 5) + ' ; ' + cis(g[0] / 1e7, 5)], ['Pôvod', 'vytvorila hra podľa mapy']); const s = stOf(q.x, q.z); if (s >= 0) o.push(['Patrí k stanici', net.stations[s].name]); return o;
   }
   function vyber(q) {
     const bolo = vyb; vyb = q; obkresli(obrys, q); if (!q) { if (bolo) panel(true); return; } posl = ''; app.classList.remove('zbal'); const s = ADM && SKRYT.includes(q.d); 

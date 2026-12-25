@@ -4,7 +4,7 @@
 export const DRUHY = {
   dom: 'Dom', stanica: 'Staničná budova', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
   lavicka: 'Lavička', lampast: 'Lampa na nástupišti', tabula: 'Tabuľa s názvom stanice', pristresok: 'Prístrešok', strecha: 'Strecha nástupišťa', zastavka: 'Autobusová zastávka', stlp: 'Elektrický stĺp', kontajner: 'Kontajnery',
-  most: 'Železničný most', tunel: 'Tunel', zarazadlo: 'Zarážadlo', auto: 'Zaparkované auto', balik: 'Balík slamy',
+  most: 'Železničný most', cmost: 'Cestný most', tunel: 'Tunel', zarazadlo: 'Zarážadlo', auto: 'Zaparkované auto', balik: 'Balík slamy',
   nastupiste: 'Nástupište', navestidlo: 'Návestidlo', priecestie: 'Priecestie', kolaj: 'Koľaj',
 };
 /** druhy, ktoré sa dajú skryť; ostatné majú v hre funkciu */

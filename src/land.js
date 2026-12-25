@@ -6,9 +6,10 @@ import { lampy, lampyNoc, svieti } from './svetla.js';
 import { POC, SNEH } from './rocne.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
+import { Mosty } from './mosty.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 
-const C = 200, FLAT = 4.7, REACH = 30, Z = 14;
+const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
 const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
 // tiene oblakov, idú s vetrom
 const CLOUD = 'float cshade(vec2 p){ vec2 q=p*0.00085+vec2(uT*0.006,uT*0.0025); return mix(1.0,0.70,smoothstep(0.50,0.68,mtN(q)*0.65+mtN(q*2.7+7.0)*0.35)*(1.0-uNight)); }';
@@ -92,11 +93,11 @@ export class Land {
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
     this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999;
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;
-    this.farInit(); this.fh = farHouses(); this.extra = null; this.over = []; this.full = false;
+    this.farInit(); this.fh = farHouses(); this.extra = null; this.over = []; this.full = false; this.mosty = new Mosty(this);
   }
 
   /** nový začiatok (iná stanica) */
-  origin(raw) { this.reset(); this.t = new Tiles(raw); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
+  origin(raw) { this.reset(); this.mosty.reset(); this.t = new Tiles(raw); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
   add(res) { // koľaje po kúskoch do 25 m s výškou, pre násypy a zárezy
     for (const P of res) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1], a[5], b[5], a[6] && a[6] === b[6] ? a[6] : 0], k = Math.floor((a[0] + b[0]) / 2 / 50) + ',' + Math.floor((a[1] + b[1]) / 2 / 50); if (!this.seg.has(k)) this.seg.set(k, []); this.seg.get(k).push(s); if (i % 12 === 1) this.coarse.push([a[0], a[1], a[5]]); }
   }
@@ -130,7 +131,7 @@ export class Land {
   }
 
   need(cx, cz) { // dlaždice pre štvorec (s okrajom)
-    const T = this.t, x0 = Math.floor(T.tx(cx * C - 12, Z)), x1 = Math.floor(T.tx(cx * C + C + 12, Z)), y0 = Math.floor(T.ty(cz * C - 12, Z)), y1 = Math.floor(T.ty(cz * C + C + 12, Z)), o = [];
+    const T = this.t, x0 = Math.floor(T.tx(cx * C - OKR, Z)), x1 = Math.floor(T.tx(cx * C + C + OKR, Z)), y0 = Math.floor(T.ty(cz * C - OKR, Z)), y1 = Math.floor(T.ty(cz * C + C + OKR, Z)), o = [];
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) o.push([T.vec(Z, x, y), T.dem(Z, x, y)]); return o;
   }
 
@@ -138,9 +139,11 @@ export class Land {
     const need = this.need(cx, cz); if (need.some(([a, b]) => !a.ok || !b.ok)) return null;
     const ox = cx * C, oz = cz * C, tiles = need.filter(([a]) => a.ok === 1).map(([a]) => a.data).concat(this.extra ? [this.extra] : []), segs = this.segs(ox - REACH, oz - REACH, ox + C + REACH, oz + C + REACH), key = cx + ',' + cz, old = this.ch.get(key);
     const blds = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15);
+    const mos = this.bezCiest ? [] : this.mosty.okolo(need.map(([a]) => a), ox, oz, ox + C, oz + C);
     const G = new THREE.Group(); G.position.set(ox, 0, oz);
-    const st = segs.length && lod < 2 ? (lod ? 5 : 2.5) : lod === 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
+    const st = (segs.length || mos.length) && lod < 2 ? (lod ? 5 : 2.5) : lod === 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
     if (st < 6) { const b = g.slice(); for (let j = 1; j < m - 1; j++) for (let i = 1; i < m - 1; i++) { const k = j * m + i; b[k] = (g[k] * 4 + (g[k - 1] + g[k + 1] + g[k - m] + g[k + m]) * 2 + g[k - m - 1] + g[k - m + 1] + g[k + m - 1] + g[k + m + 1]) / 16; } g = b; }
+    if (mos.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.teren(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos);
     if (segs.length || blds.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.conform(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], segs, blds);
     // sieť so sukňou proti škáram
     const P = [], Nn = [], U = [], I = []; let mn = 1e9, mx = -1e9;
@@ -157,7 +160,7 @@ export class Land {
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
     const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; G.add(mesh);
     const ch = { G, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], po: tiles.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
-    if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { this.objects(ch, tiles, segs, blds); }
+    if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { this.objects(ch, tiles, segs, blds, mos); }
     this.ch.set(key, ch); this.scene.add(G); return ch;
   }
 
@@ -178,10 +181,10 @@ export class Land {
   kraj(x, z, y) { const T = this.t; return kraj(T.lat0 - z / T.ky, T.lon0 + x / T.kx, y + T.h0, Math.sin(x * 0.0017 + 1.1) * 0.6 + Math.cos(z * 0.0021 + x * 0.0006) * 0.4); }
   y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
 
-  objects(ch, tiles, segs, blds) {
+  objects(ch, tiles, segs, blds, mos = []) {
     const { cx, cz } = ch, ox = cx * C, oz = cz * C, r = rng(hash2(cx, cz) + 5), key = cx + ',' + cz; this.ch.set(key, ch); // aby fungovalo at()
     const inC = (x, z) => x >= ox && x < ox + C && z >= oz && z < oz + C, T = [], nearT = (x, z, d) => { for (const s of segs) { if (s[6] === 2) continue; const dx = s[2] - s[0], dz = s[3] - s[1]; let k = ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9); k = k < 0 ? 0 : k > 1 ? 1 : k; if (Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z) < d) return true; } for (const b of blds) if (Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + 5) return true; return false; };
-    const put = (x, z, t, s, free) => { if (!inC(x, z)) return; const a = this.at(x, z); if (a[2] > 90 || (free && a[1] < 90) || nearT(x, z, t === 4 ? 7.5 : 10)) return; const o = r() * 6.28, to = 0.78 + r() * 0.4; if (this.up && this.up.skr('strom', x, z)) return; T.push([x, a[0] - 0.12, z, t, s, o, to]); };
+    const put = (x, z, t, s, free) => { if (!inC(x, z)) return; const a = this.at(x, z); if (a[2] > 90 || (free && a[1] < 90) || nearT(x, z, t === 4 ? 7.5 : 10)) return; const o = r() * 6.28, to = 0.78 + r() * 0.4; if ((this.up && this.up.skr('strom', x, z)) || (mos.length && this.mosty.naMoste(mos, x, z))) return; T.push([x, a[0] - 0.12, z, t, s, o, to]); };
     const D = 7.4 / Math.sqrt(this.dens), bl = this.world.blocked(ox + C / 2, oz + C / 2, C * 0.75);
     for (let j = 0; j < C / D; j++) for (let i = 0; i < C / D; i++) { // les
       const x = ox + (i + 0.1 + r() * 0.8) * D, z = oz + (j + 0.1 + r() * 0.8) * D; if (!inC(x, z)) { r(); continue; } const a = this.at(x, z); if (a[3] < 150) continue;
@@ -217,9 +220,9 @@ export class Land {
     const LP = []; for (const t of tiles) for (const f of t.transportation || []) { if (f.t !== 2 || f.b || !(ROADS[f.c] >= 4 && ROADS[f.c] <= 8) || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue; for (const g of f.r) { let zb = hash2(Math.round(g[0]), Math.round(g[1])) % 30; for (let i = 2; i < g.length; i += 2) { const dx = g[i] - g[i - 2], dz = g[i + 1] - g[i - 1], L = Math.hypot(dx, dz) || 1; for (; zb < L && LP.length < 36; zb += 38) { const o = ROADS[f.c] / 2 + 1.3, x = g[i - 2] + dx * zb / L - dz / L * o, z = g[i - 1] + dz * zb / L + dx / L * o; if (!inC(x, z) || nearT(x, z, 6) || LP.some((q) => Math.hypot(q[0] - x, q[2] - z) < 24) || !ch.hs.some((h) => x > h.x0 - 34 && x < h.x1 + 34 && z > h.z0 - 34 && z < h.z1 + 34) || ch.hs.some((h) => x > h.x0 - 0.6 && x < h.x1 + 0.6 && z > h.z0 - 0.6 && z < h.z1 + 0.6)) continue; LP.push([x, this.at(x, z)[0], z, dz / L, -dx / L]); } zb -= L; } } }
     const hr = (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0], LV = this.up ? LP.filter((q) => !this.up.skr('lampa', q[0], q[2])) : LP, QL = (ch.lp = LV).map(([x, y, z, nx, nz]) => { const st = (x0, y0, z0, x1, y1, z1, r) => { const k = Math.abs(y1 - y0) > 1; for (const [a, b] of k ? [[r, 0], [0, r], [-r, 0], [0, -r]] : [[0, 1], [0, -1]]) { const n = k ? [Math.sign(a), 0, Math.sign(b)] : [0, b, 0], T = k ? [[x0 + a - b, y0, z0 + b + a], [x0 + a + b, y0, z0 + b - a], [x1 + a + b, y1, z1 + b - a], [x1 + a - b, y1, z1 + b + a]] : [[x0 - nz * r, y0 + b * r, z0 + nx * r], [x0 + nz * r, y0 + b * r, z0 - nx * r], [x1 + nz * r, y1 + b * r, z1 - nx * r], [x1 - nz * r, y1 + b * r, z1 + nx * r]]; for (const w of [0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0]) { const v = T[w]; B.p.push(v[0] - ox, v[1], v[2] - oz); B.n.push(...n); B.c.push(0.2, 0.21, 0.22); B.u.push(0, 0.1, 0); } } }; st(x, y - 0.3, z, x, y + 6, z, 0.055); st(x, y + 6, z, x + nx * 1.3, y + 6.15, z + nz * 1.3, 0.09); const X = x + nx * 1.3, Z = z + nz * 1.3, R = 9; return [X - ox, y + 6.02, Z - oz, [hr(X - R, Z - R), hr(X + R, Z - R), hr(X + R, Z + R), hr(X - R, Z + R)]]; });
     const grp = new THREE.Group(); if (QL.length) grp.add(lampy(QL)); if (B.p.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); q.setAttribute('wuv', new THREE.Float32BufferAttribute(B.u, 3)); const o = new THREE.Mesh(q, this.wall); o.castShadow = o.receiveShadow = true; grp.add(o); }
-    this.decks(grp, tiles, ox, oz, inC); if (grp.children.length) { ch.bld = grp; ch.G.add(grp); }
+    if (mos.length) this.mosty.kresli(grp, mos, ox, oz, inC); ch.mo = mos.filter((M) => { const q = M.B[M.B.length >> 1]; return inC(q[0], q[1]); }); if (grp.children.length) { ch.bld = grp; ch.G.add(grp); }
     ch.trees = T; if (T.length) { ch.imp = this.trees.impostors(T, ox, oz); ch.G.add(ch.imp); }
-    if (this.vrstvy) { if (ch.imp) ch.imp.layers.set(VR.stromy); if (ch.bld) ch.bld.traverse((o) => o.layers.set(VR.domy)); }
+    if (this.vrstvy) { if (ch.imp) ch.imp.layers.set(VR.stromy); if (ch.bld) ch.bld.traverse((o) => o.layers.set(o.userData.most ? 0 : VR.domy)); }
   }
 
   mouths(segs) { // kúsky tunela pri portáloch (spájajú sa s otvorenou traťou)
@@ -234,23 +237,6 @@ export class Land {
     if (!L.length) return false; const D = Math.hypot(bx - ax, by - ay, bz - az), k = Math.ceil(D / 0.8);
     for (let s = 0; s <= k; s++) { const t = s / k, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; for (const h of L) { if (y > h.top + 0.8) continue; let inside = false, near = false; const g = h.g; for (let i = 0; i < h.n; i++) { const p = g[2 * i], q = g[2 * i + 1], u = g[2 * i + 2], v = g[2 * i + 3]; if ((q > z) !== (v > z) && x < (u - p) * (z - q) / (v - q) + p) inside = !inside; const dx = u - p, dz = v - q, f = Math.max(0, Math.min(1, ((x - p) * dx + (z - q) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(p + dx * f - x, q + dz * f - z) < m) near = true; } if (inside || near) return true; } }
     return false;
-  }
-
-  decks(grp, tiles, ox, oz, inC) { // cestné mosty a viadukty
-    const p = [], n = [], c = []; const quad = (a, b, d, e, col) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [e[0] - a[0], e[1] - a[1], e[2] - a[2]], w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...w) || 1; for (const q of [a, b, d, a, d, e]) { p.push(...q); n.push(w[0] / l, w[1] / l, w[2] / l); c.push(...col); } };
-    for (const t of tiles) for (const f of t.transportation || []) {
-      if (f.t !== 2 || f.b !== 'bridge' || !ROADS[f.c]) continue;
-      for (const g of f.r) {
-        const k = g.length / 2, mi = (k >> 1) * 2; if (!inC(g[mi], g[mi + 1])) continue; const s = [0]; for (let i = 1; i < k; i++) s.push(s[i - 1] + Math.hypot(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1])); const L = s[k - 1]; if (L < 3) continue;
-        const hd = (x, z) => this.demGrid(x - 1, z - 1, 2, 2)[0], y0 = hd(g[0], g[1]), y1 = hd(g[2 * k - 2], g[2 * k - 1]), w = ROADS[f.c] / 2 + 0.8, Q = []; let up = 0;
-        for (let i = 0; i < k; i++) { const seg = i ? Math.ceil((s[i] - s[i - 1]) / 12) : 1; for (let q = i ? 1 : seg; q <= seg; q++) { const e = i ? q / seg : 1, a = i ? i - 1 : 0, x = g[2 * a] + (g[2 * i] - g[2 * a]) * e, z = g[2 * a + 1] + (g[2 * i + 1] - g[2 * a + 1]) * e, S = s[a] + (s[i] - s[a]) * e, y = y0 + (y1 - y0) * S / L + 0.12; Q.push([x, z, y]); for (const r of this.segs(x - 6, z - 6, x + 6, z + 6)) if (Math.hypot((r[0] + r[2]) / 2 - x, (r[1] + r[3]) / 2 - z) < 14) up = Math.max(up, Math.max(r[4], r[5]) + 7.4 - y); } }
-        f.dk = { g, y0: y0 + 0.12, y1: y1 + 0.12, up: Math.max(0, up) }; if (up > 9) { f.dk.up = 0; continue; } const top = f.c === 'path' ? [0.36, 0.33, 0.28] : [0.115, 0.115, 0.12], sd = [0.42, 0.41, 0.385];
-        const E = Q.map((q, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w, nz = (b[0] - a[0]) / l * w, y = q[2] + Math.max(0, up); return [[q[0] - nx - ox, y, q[1] - nz - oz], [q[0] + nx - ox, y, q[1] + nz - oz]]; }), dn = (v, d) => [v[0], v[1] + d, v[2]];
-        for (let i = 1; i < E.length; i++) { const [a, b] = E[i - 1], [d, e] = E[i]; quad(a, b, e, d, top); quad(b, a, d, e, top); quad(dn(a, -1), dn(d, -1), dn(e, -1), dn(b, -1), sd); quad(dn(a, 0.9), dn(d, 0.9), dn(d, -1), dn(a, -1), sd); quad(dn(a, -1), dn(d, -1), dn(d, 0.9), dn(a, 0.9), sd); quad(dn(b, -1), dn(e, -1), dn(e, 0.9), dn(b, 0.9), sd); quad(dn(b, 0.9), dn(e, 0.9), dn(e, -1), dn(b, -1), sd);
-          if (i % 3 === 2 && L > 40) { const mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2, y = a[1] - 1, z = -40; if (!this.net || this.net.near(mx + ox, mz + oz, 5) > 4.5) for (const [u, v, u2, v2] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) quad([mx + u, y, mz + v], [mx + u2, y, mz + v2], [mx + u2, y + z, mz + v2], [mx + u, y + z, mz + v], sd); } }
-      }
-    }
-    if (p.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const o = new THREE.Mesh(q, this.deckM); o.castShadow = o.receiveShadow = true; grp.add(o); }
   }
 
   // ------------------------------------------------------------ hory: jedna sieť do 36 km
