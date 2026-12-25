@@ -60,5 +60,5 @@ export class Vypravca {
     const q = this.ces.miesto(d.p, d.u, d.o, {}), k = this.ces.miesto(d.p, d.u, d.o + 1, {}); return { x: q.x, z: q.z, y: q.y, von: Math.atan2(-(k.x - q.x), -(k.z - q.z)) };
   }
   /** miesto pri vlaku: pár metrov za okienkom, aby naň rušňovodič videl */
-  ku(s, d = 8.5) { if (s.dv) d = Math.max(2, d - 6.5); const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); for (const [i, r] of this.ces.os(s.p).O.entries()) { const e = (r.s - s.u) * s.dz; if (i % 3 === 1 && i < this.ces.os(s.p).O.length - 1 && e > 3.6 && e < (u - s.u) * s.dz + 1.2 && d < 10) u = r.s - s.dz * 1.1; } return u; } // nie za lampou
+  ku(s, d = 8.5) { if (s.dv) d = Math.max(2, d - 6.5); const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); return u; }
 }

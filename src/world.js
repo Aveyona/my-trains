@@ -117,8 +117,8 @@ export class World {
     for (const p of D.pl) this.wait.push(['p', p]); for (const b of D.b) if (!PREDLOHY[net.stations[b.s].name]) this.wait.push(['b', b]); this.predlohy();
     this.wait = this.wait.filter(([t, d]) => { // výšku dá susedná koľaj, tá môže byť v ďalšom štvorci
       const q = net.pts(d.p), y0 = net.yNear(q[0][0], q[0][1], t === 'p' ? 20 : 90); if (y0 === null) return true;
-      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; if (i % 6 === 2 && !(PREDLOHY[net.stations[d.s].name] || {}).perony) this.lamps.push([(a[0] + a[2]) / 2, (a[1] + a[3]) / 2, a[4]]); put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
-      else { const c = q.reduce((a, r) => [a[0] + r[0] / q.length, a[1] + r[1] / q.length], [0, 0]), b = { st: d.s, l: d.l, pts: q, c, r: Math.max(...q.map((r) => Math.hypot(r[0] - c[0], r[1] - c[1]))), y: net.yNear(c[0], c[1], 90) ?? y0 }; b.nad = this.podBudovou(q); this.buildings.push(b); put(c[0], c[1], 'blds', b); }
+      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
+      else { const c = q.reduce((a, r) => [a[0] + r[0] / q.length, a[1] + r[1] / q.length], [0, 0]), b = { st: d.s, l: d.l, pts: q, c, r: Math.max(...q.map((r) => Math.hypot(r[0] - c[0], r[1] - c[1]))), y: net.yNear(c[0], c[1], 90) ?? y0 }; b.nad = this.podBudovou(q); this.buildings.push(b); if (!b.nad) this.svetlaBudovy(q, (x, z) => this.lamps.push([x, z, b.y - 1.5])); put(c[0], c[1], 'blds', b); }
       return false;
     });
     return res;
@@ -293,11 +293,6 @@ export class World {
     if (i === 1) b.quad(at(L, Y), at(R, Y), at(R, B), at(L, B), sc);
     if (i === p.rows.length - 1) b.quad(at(R2, Y2), at(L2, Y2), at(L2, B), at(R2, B), sc);
     const mx = (L[0] + R[0]) / 2, mz = (L[1] + R[1]) / 2, ax = (R[0] - L[0]) / W, az = (R[1] - L[1]) / W, ry = Math.atan2(-az, ax), n = p.rows.length; if (PS) return; const je = (d, r, h, o) => !this.obj(d, mx + ox, mz + oz, Y - 0.1, r, h, { st: p.st, ...o }); vybava(b, this.T, p, i, { je, net: this.net, mx, mz, Y, W, a: [ax, az], L: Math.hypot(L2[0] - L[0], L2[1] - L[1]), vol: this.net.near(a[0], a[1], 4) < 2.2 ? (this.net.near(a[2], a[3], 4) < 2.2 ? 0 : 1) : -1 });
-    if (i % 3 === 2 && je('lampast', 0.5, 5)) { // lampa: svetlo na dlažbe a na koľaji vedľa
-      const cs = [mx, mz], P = (o, s, h) => [cs[0] + ax * o - az * s, h, cs[1] + az * o + ax * s], w2 = W / 2 - 0.05; this.LA.push([mx, 5.1 + a[4], mz, 0, [P(-w2, -10, Y + 0.03), P(w2, -10, Y + 0.03), P(w2, 10, Y + 0.03), P(-w2, 10, Y + 0.03)]], [mx, 5.1 + a[4], mz, a[4] - 0.17]);
-      b.rod([mx, Y, mz], [mx, 5.2 + a[4], mz], 0.055, 0x4c5358).box(mx, 5.22 + a[4], mz, Math.min(1.9, W), 0.07, 0.12, 0x4c5358, ry);
-      for (const s of [-1, 1]) glow.box(mx + ax * s * 0.7, 5.17 + a[4], mz + az * s * 0.7, 0.42, 0.04, 0.2, 0xfff0c8, ry);
-    }
     if (i % 6 === 4 && W > 1.6 && je('lavicka', 0.95, 0.8)) { // lavička
       b.box(mx, Y + 0.45, mz, 0.42, 0.05, 1.7, 0x8a5a2c, ry); for (const s of [-0.65, 0.65]) b.box(mx - az * s, Y + 0.22, mz + ax * s, 0.36, 0.44, 0.06, 0x3a3f43, ry);
     }
@@ -326,6 +321,10 @@ export class World {
     const nm = this.net.stations[x.st].name, m = textMat(nm, { bg: '#0d2f6c', fg: '#ffffff', w: 1024, h: 100, frame: false }); for (const [i, p] of pts.entries()) { const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 14) continue; const nx = (q[1] - p[1]) / L, nz = -(q[0] - p[0]) / L, w = Math.min(12, L * 0.6), sg = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.1), m); sg.position.set((p[0] + q[0]) / 2 + nx * 0.26, D + 0.4, (p[1] + q[1]) / 2 + nz * 0.26); sg.scale.y = 0.75; sg.rotation.y = Math.atan2(nx, nz); G.add(sg); }
   }
 
+  /** svietidlá na stenách staničnej budovy: medzi oknami, asi po deviatich metroch; fn(x, z, nx, nz) */
+  svetlaBudovy(P, fn) {
+    let ar = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; ar += p[0] * q[1] - q[0] * p[1]; }); const s = ar < 0 ? -1 : 1; P.forEach((p, i) => { const q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.floor(L / 2.9); if (n < 2) return; const dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L; for (let k = 1; k < n; k += 3) { const t = k * L / n; fn(p[0] + dx * t, p[1] + dz * t, dz * s, -dx * s); } });
+  }
   building(b, glow, G, x, ox, oz) {
     if (x.m) return this.predloha(glow, G, x, ox, oz); if (x.nad) return this.nadTratou(b, glow, G, x, ox, oz);
     let pts = x.pts.map((p) => [p[0] - ox, p[1] - oz]); let ar = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar < 0) pts = pts.reverse();
@@ -346,6 +345,7 @@ export class World {
         if (lit) glow.box(...P(s, yy, 0.085), 1.06, h - 0.03, 0.04, 0xffd58a, ry);
       }
     });
+    this.svetlaBudovy(pts, (px, pz, nx, nz) => { const ry = Math.atan2(nx, nz); b.box(px + nx * 0.1, 3.36, pz + nz * 0.1, 0.34, 0.07, 0.22, 0x4a5054, ry); b.box(px + nx * 0.1, 3.25, pz + nz * 0.1, 0.28, 0.16, 0.17, 0xe8e6dc, ry); glow.box(px + nx * 0.11, 3.24, pz + nz * 0.11, 0.3, 0.17, 0.19, 0xffedc4, ry); this.LA.push([px + nx * 0.4, 3.2, pz + nz * 0.4, -0.6]); });
     let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9; for (const p of pts) { const a = p[0] * ux + p[1] * uz, c = -p[0] * uz + p[1] * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); c0 = Math.min(c0, c); c1 = Math.max(c1, c); }
     const o = 0.6; a0 -= o; a1 += o; c0 -= o; c1 += o; const hw = (c1 - c0) / 2, rh = hw * 0.62, hp = Math.min((a1 - a0) / 2 - 0.1, hw), Q = (a, c, y) => [a * ux - c * uz, y, a * uz + c * ux], cm = (c0 + c1) / 2, Y = H - 0.02, roof = 0x7c3b28;
     const r1 = Q(a0 + hp, cm, Y + rh), r2 = Q(a1 - hp, cm, Y + rh), A = Q(a0, c0, Y), D = Q(a1, c0, Y), E = Q(a1, c1, Y), F = Q(a0, c1, Y);
