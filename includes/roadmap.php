@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.69.1', '25. 12. 2026', 'Opustiť vlak: počas jazdy má menu (Esc) tlačidlo Opustiť vlak; výber inej stanice alebo rušňa v menu vlak už neopustí, použije sa až po opustení. Kým jazdíš, Pokračovať ťa vráti do vlaku.' ),
 		array( '0.69.0', '25. 12. 2026', 'MUV 69: motorový vozík údržby s kabínou podľa skutočnosti, prívesné vozíky, servisné misie idú s ním' ),
 		array( '0.68.3', '25. 12. 2026', 'Cesta pri Štrbe neklesá do jamy: terén okolo staničných budov sa zrovnáva podľa ich pôdorysu, nie v kruhu okolo stredu. Platí na celej mape.' ),
 		array( '0.68.2', '25. 12. 2026', '751 a 752: pult a prístrojová skriňa podľa fotografie skutočného stanovišťa' ),
