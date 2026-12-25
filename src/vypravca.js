@@ -14,7 +14,9 @@ export class Vypravca {
     const v = this._v || (this._v = new THREE.Vector3()), o = []; body.updateMatrixWorld(true); for (const s of [1, -1]) { v.set(s * 2.35, 0, -6.62 * flip).applyMatrix4(body.matrixWorld); const x = v.x, z = v.z; for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > this.ces.os(p).L + 80) continue; const n = this.ces.naPerone(p, x, z, 0.8); if (!n || Math.abs(this.ces.miesto(p, n[0], 0).y - body.position.y) > 1.3) continue; v.set(s * 2.35, 0, 14 * flip).applyMatrix4(body.matrixWorld); const k = this.ces.naPerone(p, v.x, v.z, 3); o.push({ s, p, u: n[0], o: n[1], W: n[2], dz: k ? Math.sign(k[0] - n[0]) || 1 : 1 }); break; } } return o;
   }
   /** strana, na ktorej sa nastupuje */
-  strana(id, body, flip) { const O = this.okna(body, flip); if (O.length < 2) return O[0] || null; const z = this.ces.vl.get(id), D = z && z.D, n = (e) => { const m = this.ces.miesto(e.p, e.u, e.o, {}); return (D && D.length ? D.filter((d) => d.p === e.p).length * 1e5 : 0) - this.ces.kBudove(e.p.st, m.x, m.z); }; return n(O[0]) >= n(O[1]) ? O[0] : O[1]; }
+  strana(id, body, flip) { const O = this.okna(body, flip), z = this.ces.vl.get(id), D = z && z.D; if (!O.length && z) { // rušeň stojí za koncom nástupišťa: ráta sa najbližšie miesto pri vlaku
+      if (D && D.length) { const v = this._v, m = (d) => { const a = this.ces.miesto(d.p, d.u, d.o, {}); return Math.hypot(a.x - body.position.x, a.z - body.position.z); }, d = D.reduce((a, b) => (m(b) < m(a) ? b : a)), a = this.ces.miesto(d.p, d.u, d.o, {}), k = this.ces.miesto(d.p, d.u + 1, d.o, {}); v.set(a.x, a.y, a.z); body.worldToLocal(v); z.nahr = { s: v.x < 0 ? -1 : 1, p: d.p, u: d.u, o: d.o, W: this.ces.os(d.p).W, dz: Math.hypot(k.x - body.position.x, k.z - body.position.z) > m(d) ? 1 : -1, dv: 1 }; } return z.nahr || null; }
+    if (O.length < 2) return O[0] || null; const n = (e) => { const m = this.ces.miesto(e.p, e.u, e.o, {}); return (D && D.length ? D.filter((d) => d.p === e.p).length * 1e5 : 0) - this.ces.kBudove(e.p.st, m.x, m.z); }; return n(O[0]) >= n(O[1]) ? O[0] : O[1]; }
 
   /** miesto pri staničnej budove */
   doma(st) {
@@ -39,5 +41,5 @@ export class Vypravca {
     q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.4; q.ruka += (zdvih - q.ruka) * Math.min(1, dt * 5); const g = this.G[this.halt ? 1 : 0]; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t, q.ruka);
   }
   /** miesto pri vlaku: pár metrov za okienkom, aby naň rušňovodič videl */
-  ku(s, d = 8.5) { const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); for (const [i, r] of this.ces.os(s.p).O.entries()) { const e = (r.s - s.u) * s.dz; if (i % 3 === 2 && e > 3.6 && e < (u - s.u) * s.dz + 1.2 && d < 10) u = r.s - s.dz * 1.1; } return u; } // nie za lampou
+  ku(s, d = 8.5) { if (s.dv) d = Math.max(2, d - 6.5); const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); for (const [i, r] of this.ces.os(s.p).O.entries()) { const e = (r.s - s.u) * s.dz; if (i % 3 === 1 && i < this.ces.os(s.p).O.length - 1 && e > 3.6 && e < (u - s.u) * s.dz + 1.2 && d < 10) u = r.s - s.dz * 1.1; } return u; } // nie za lampou
 }

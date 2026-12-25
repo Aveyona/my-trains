@@ -210,7 +210,7 @@ function start(data) {
     okno() {
       if (S.view === 3) { S.view = 0; app.dataset.view = 0; if (pesi()) mysou(); return; } if (vlak.car) return toast('Najprv sa vráť do rušňa (K).'); if (Math.abs(S.v) > 0.05 || S.stopped < 0) return toast('Z okienka sa pozrieš, až keď stojíš v stanici.');
       const o = vypravca.strana('ja', loco.body, S.flip), st = net.stations[S.stopped]; if (o) S.okno = o.s; else { const B = world.buildings.filter((b) => b.st === S.stopped).sort((a, b) => b.r - a.r)[0], v = loco.body.worldToLocal(new THREE.Vector3(B ? B.c[0] : st.x, 0, B ? B.c[1] : st.z)); S.okno = v.x < 0 ? -1 : 1; }
-      odomkni(); look.fa = Math.PI - 0.42; look.fp = -0.1; look.ff = 58; S.view = 3; app.dataset.view = 3; snd.click(0.4); toast(touch ? 'Pozeráš sa z okienka. Ťahaním sa rozhliadaš, späť cez Okienko.' : 'Pozeráš sa z okienka. Myšou sa rozhliadaš, F = späť do kabíny.');
+      odomkni(); look.fa = Math.PI - (o && o.dv ? 0.2 : 0.42); look.fp = -0.1; look.ff = 58; S.view = 3; app.dataset.view = 3; snd.click(0.4); toast(touch ? 'Pozeráš sa z okienka. Ťahaním sa rozhliadaš, späť cez Okienko.' : 'Pozeráš sa z okienka. Myšou sa rozhliadaš, F = späť do kabíny.');
     },
     map() { nastavMapu((mapMode + 1) % 3); },
     walk() { // vstať zo sedačky, sadnúť si
