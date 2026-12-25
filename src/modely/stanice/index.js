@@ -154,6 +154,26 @@ import { tpredmestie } from './tpredmestie.js';
 import { pzavody } from './pzavody.js';
 import { grinava } from './grinava.js';
 import { horovce } from './horovce.js';
+import { ivanka } from './ivanka.js';
+import { bernolakovo } from './bernolakovo.js';
+import { vbiel } from './vbiel.js';
+import { senec } from './senec.js';
+import { reca } from './reca.js';
+import { ulany } from './ulany.js';
+import { sladkovicovo } from './sladkovicovo.js';
+import { sala } from './sala.js';
+import { trnovec } from './trnovec.js';
+import { tvrdosovce } from './tvrdosovce.js';
+import { ludovitov } from './ludovitov.js';
+import { dvory } from './dvory.js';
+import { pribeta } from './pribeta.js';
+import { strekov } from './strekov.js';
+import { nvieska } from './nvieska.js';
+import { gbelce } from './gbelce.js';
+import { muzla } from './muzla.js';
+import { topolnica } from './topolnica.js';
+import { diakovce } from './diakovce.js';
+import { jatov } from './jatov.js';
 
 export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
   'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
@@ -164,4 +184,5 @@ export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepl
   'Nové Zámky': nzamky, 'Leopoldov': leopoldov, 'Piešťany': piestany, 'Považská Bystrica': pbystrica, 'Čadca': cadca, 'Prievidza': prievidza, 'Lučenec': lucenec, 'Humenné': humenne, 'Michalovce': michalovce, 'Nitra': nitra, 'Pezinok': pezinok, 'Brezno': brezno, 'Levice': levice,
   'Vranov nad Topľou': vranov, 'Plaveč': plavec, 'Medzilaborce': medzilaborce, 'Snina': snina, 'Bratislava-Nové Mesto': banm, 'Hronská Dúbrava': hdubrava, 'Podbrezová': podbrezova, 'Čierna nad Tisou': cierna, 'Rimavská Sobota': rsobota, 'Moldava nad Bodvou': moldava,
   'Partizánske': partizanske, 'Bánovce nad Bebravou': banovce, 'Revúca': revuca, 'Tisovec': tisovec, 'Šahy': sahy, 'Slovenská Ľupča': slupca, 'Telgárt': telgart, 'Kluknava': kluknava, 'Ružín': ruzin, 'Malá Lodina': mlodina, 'Veľká Lodina': vlodina, 'Mlynky': mlynky, 'Ružomberok-Rybárpole': rybarpole, 'Štúrovo': sturovo, 'Ilava': ilava, 'Dubnica nad Váhom': dubnica, 'Palárikovo': palarikovo, 'Stará Ľubovňa': slubovna, 'Streda nad Bodrogom': streda, 'Hanušovce nad Topľou': hanusovce, 'Krásna nad Hornádom': krasna, 'Veľký Šariš': vsaris, 'Lužianky': luzianky, 'Kriváň': krivan, 'Sekule': sekule, 'Zohor': zohor,
-  'Predmier': predmier, 'Plevník-Drienové': plevnik, 'Považská Teplá': pteplaz, 'Ladce': ladce, 'Nemšová': nemsova, 'Trenčín-Zlatovce': zlatovce, 'Dolný Hričov': hricov, 'Lednické Rovne': lrovne, 'Trenčianska Turná': turna, 'Melčice': melcice, 'Trenčianske Bohuslavice': bohuslavice, 'Čachtice': cachtice, 'Brunovce': brunovce, 'Veľké Kostoľany': vkostolany, 'Brestovany': brestovany, 'Cífer': cifer, 'Báhoň': bahon, 'Šenkvice': senkvice, 'Svätý Jur': svjur, 'Bratislava-Vajnory': vajnory, 'Bratislava-Rača': raca, 'Bratislava predmestie': predmestie, 'Bratislava-Železná studienka': studienka, 'Pruské': pruske, 'Bolešov': bolesov, 'Sedmerovec': sedmerovec, 'Trenčín predmestie': tpredmestie, 'Púchov závody': pzavody, 'Pezinok-Grinava': grinava, 'Horovce': horovce };
+  'Predmier': predmier, 'Plevník-Drienové': plevnik, 'Považská Teplá': pteplaz, 'Ladce': ladce, 'Nemšová': nemsova, 'Trenčín-Zlatovce': zlatovce, 'Dolný Hričov': hricov, 'Lednické Rovne': lrovne, 'Trenčianska Turná': turna, 'Melčice': melcice, 'Trenčianske Bohuslavice': bohuslavice, 'Čachtice': cachtice, 'Brunovce': brunovce, 'Veľké Kostoľany': vkostolany, 'Brestovany': brestovany, 'Cífer': cifer, 'Báhoň': bahon, 'Šenkvice': senkvice, 'Svätý Jur': svjur, 'Bratislava-Vajnory': vajnory, 'Bratislava-Rača': raca, 'Bratislava predmestie': predmestie, 'Bratislava-Železná studienka': studienka, 'Pruské': pruske, 'Bolešov': bolesov, 'Sedmerovec': sedmerovec, 'Trenčín predmestie': tpredmestie, 'Púchov závody': pzavody, 'Pezinok-Grinava': grinava, 'Horovce': horovce,
+  'Ivanka pri Dunaji': ivanka, 'Bernolákovo': bernolakovo, 'Veľký Biel': vbiel, 'Senec': senec, 'Reca': reca, 'Pusté Úľany': ulany, 'Sládkovičovo': sladkovicovo, 'Šaľa': sala, 'Trnovec nad Váhom': trnovec, 'Tvrdošovce': tvrdosovce, 'Ľudovítov': ludovitov, 'Dvory nad Žitavou': dvory, 'Pribeta': pribeta, 'Strekov': strekov, 'Nová Vieska': nvieska, 'Gbelce': gbelce, 'Mužla': muzla, 'Topoľnica': topolnica, 'Diakovce': diakovce, 'Jatov': jatov };

@@ -238,7 +238,10 @@ export class Trees {
       broad(45, 4.6, 4.8, { n: 6, y: [0.5, 0.26], f: 30, t: [1.05, 1.08, 0.95], k: 0.6 }), // ovocný strom
     ].map((t) => {
       const mat = new THREE.MeshLambertMaterial({ map: tex[t.tex], alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true });
-      mat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
+      mat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
+        // zblízka sa karta videná takmer z boku zlisuje do dlhých pásov, preto sa skryje; koruna tesne pred kamerou sa rozplynie
+        s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+{ float vz=length(vViewPosition); if(vz<60.0){ float bok=${t.tex === 'leaf' ? "abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),vViewPosition/vz))" : '1.0'}, von=max((1.0-smoothstep(0.16,0.5,bok))*(1.0-smoothstep(28.0,60.0,vz)),1.0-smoothstep(1.5,6.0,vz)); if(prel(gl_FragCoord.xy+17.0)<von) discard; } }`); };
       zasnez(mat, 'list' + (t.tex === 'leaf' ? 1 : 2), t.tex === 'leaf' || t.tex === 'mak' ? 0.55 : 0.8, MEADOW); prelina(mat, this.u, 'list');
       const mk = (g, m) => { const o = new THREE.InstancedMesh(g, m, this.CAP); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
       return { ...t, map: tex[t.tex], leafM: mk(t.leaf, mat), trunkM: mk(t.trunk, bark(t.bark)) };

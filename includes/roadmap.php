@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.88.0', '25. 12. 2026', 'Trať Bratislava – Štúrovo: 20 ďalších staníc a zastávok s vlastným modelom: Bernolákovo, Diakovce, Dvory nad Žitavou, Gbelce, Ivanka pri Dunaji, Jatov, Mužla, Nová Vieska, Pribeta, Pusté Úľany, Reca, Senec, Sládkovičovo, Strekov, Topoľnica, Trnovec nad Váhom, Tvrdošovce, Veľký Biel, Ľudovítov, Šaľa. Listy stromov tesne pri kamere sa už nenaťahujú do dlhých pásov.' ),
 		array( '0.87.0', '25. 12. 2026', 'Nová poschodová elektrická jednotka 671: tri vozne, prejdeš ju celú pešo dolu aj po poschodí. V depe je kategória Motorové a elektrické jednotky' ),
 		array( '0.86.1', '25. 12. 2026', 'História trate napíše, keď vlak podržal výpravca, doteraz uvádzala iný dôvod meškania' ),
 		array( '0.86.0', '25. 12. 2026', 'Živé polohy hráčov: tvoj vlak vidia ostatní cez server premávky štyrikrát za sekundu namiesto raz za 3 sekundy. Cudzie vlaky brzdia a rozbiehajú sa plynulo, aj na mape a pri pozeraní cudzej jazdy' ),
