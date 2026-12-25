@@ -1,0 +1,38 @@
+// Spoločné koľajisko: jazdné cesty hráčov. Hra pošle sled hrán pod vlakom a pred ním, server ho pridelí po návestidlo, za ktorým už cestu drží iný vlak.
+// Rovnaký smer po tej istej koľaji si neprekáža (rozostup strážia návestidlá), opačný smer a iná poloha výhybky áno. Polohy výhybiek si pamätá a rozošle všetkým.
+const STOJI = 45000, PAMAT = 72e5, von = (q) => q[0] * 2 + (q[1] > 0 ? 1 : 0), dnu = (q) => q[0] * 2 + (q[1] > 0 ? 0 : 1);
+const sled = (z, max) => (Array.isArray(z) ? z.slice(0, max).filter((q) => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && q[0] < 1e7).map((q) => [q[0], q[1] < 0 ? -1 : 1]) : []);
+
+export class Kolajisko {
+  /** stoji(id) = ako dlho vlak stojí v ms, posli(id, správa), vsetkym(správa) */
+  constructor(ulozene, h) { this.h = h; this.H = new Map(); this.V = new Map((Array.isArray(ulozene) ? ulozene : []).filter((q) => Array.isArray(q) && q.length === 2)); this.zm = new Map(); }
+  ziadost(id, d) {
+    const z = sled(d.z, 90); if (!z.length) return this.zrus(id); const s = this.H.get(id), zn = Math.max(1, Math.min(z.length, Math.floor(+d.zn) || 1)), q = { z, zn, zs: (Array.isArray(d.zs) ? d.zs.slice(0, 40) : []).filter((i) => Number.isInteger(i) && i >= 0 && i < z.length), vy: (Array.isArray(d.vy) ? d.vy.slice(0, 90) : []).filter((v) => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[0] >= 0 && v[0] < 2e7 && v[1] >= 0 && v[1] < 1e7), n: 0, blok: null, poslane: s && s.poslane, cesta: s && s.cesta, mal: new Set(s ? s.z.slice(0, s.n).map(von) : []) };
+    this.H.set(id, q); this.pocitaj(id);
+  }
+  zrus(id) { if (this.H.delete(id)) this.h.vsetkym({ k: 'drzi', H: { [id]: null } }); }
+  /** prekážka na úseku i sledu z: kto cestu drží; makke = cesta dlho stojaceho vlaku sa dá prevziať */
+  prekazka(id, z, i, zn) {
+    const [e, s] = z[i], a = z[i - 1]; for (const [iny, B] of this.H) { if (iny === id) continue; const mak = this.h.stoji(iny) > STOJI; for (let k = 0; k < B.n; k++) {
+      const [f, t] = B.z[k], b = B.z[k - 1]; let zle = f === e && t !== s && i >= zn; if (!zle && a && b) for (const [K1, c1] of [[von(a), e], [dnu(z[i]), a[0]]]) for (const [K2, c2] of [[von(b), f], [dnu(B.z[k]), b[0]]]) if (K1 === K2 && c1 !== c2) zle = true; if (zle) return { iny, makke: mak && k >= B.zn };
+    } } return null;
+  }
+  pocitaj(id) {
+    const q = this.H.get(id); if (!q) return; let k = q.zn, bl = null, ber = []; for (; k < q.z.length; k++) { const p = this.prekazka(id, q.z, k, q.zn); if (!p) continue; if (p.makke) { ber.push([k, p.iny]); continue; } bl = p.iny; break; }
+    let n = k; if (bl !== null) { n = q.zn; for (const i of q.zs) if (i < k) n = Math.max(n, i + 1); let m = 0; while (m < k && (m < q.zn || q.mal.has(von(q.z[m])))) m++; n = Math.max(n, m); }
+    q.n = n; q.mal = new Set(q.z.slice(0, n).map(von)); for (const iny of new Set(ber.filter((b) => b[0] < n).map((b) => b[1]))) { const B = this.H.get(iny); if (B) { B.n = B.zn; B.mal = new Set(B.z.slice(0, B.n).map(von)); B.blok = id; this.oznam(iny, B); } }
+    q.blok = bl; q.blokE = bl !== null ? q.z[k] : null; this.oznam(id, q);
+    const mam = new Set(); for (let i = 1; i < n; i++) { mam.add(von(q.z[i - 1]) + ':' + q.z[i][0]); mam.add(dnu(q.z[i]) + ':' + q.z[i - 1][0]); } const now = Date.now(); for (const [K, c] of q.vy) if (mam.has(K + ':' + c)) { const v = this.V.get(K); if (!v || v[0] !== c) this.zm.set(K, c); this.V.set(K, [c, now]); }
+  }
+  oznam(id, q) {
+    const d = JSON.stringify([q.z.slice(0, q.n), q.zn]); if (d !== q.poslane) { q.poslane = d; this.h.vsetkym({ k: 'drzi', H: { [id]: { z: q.z.slice(0, q.n), n: q.zn } } }); }
+    const c = JSON.stringify([q.blok, q.blokE, q.n > q.zn]); if (c !== q.cesta) { q.cesta = c; this.h.posli(id, { k: 'cesta', kto: q.blok, e: q.blokE, ide: q.n > q.zn ? 1 : 0 }); }
+  }
+  /** raz za sekundu: kto už nejazdí, uvoľní cestu; čakajúci skúsia znova */
+  tik(zivi) {
+    for (const id of [...this.H.keys()]) if (!zivi.has(id)) this.zrus(id); for (const [id, q] of this.H) if (q.blok !== null) this.pocitaj(id);
+    if (this.zm.size) { this.h.vsetkym({ k: 'vyh', V: [...this.zm] }); this.zm.clear(); } const t = Date.now(); if (t - (this.tU || 0) > 6e5) { this.tU = t; for (const [K, v] of this.V) if (t - v[1] > PAMAT) this.V.delete(K); }
+  }
+  cele() { return [{ k: 'vyh', cele: 1, V: [...this.V].slice(-4000).map(([K, v]) => [K, v[0]]) }, { k: 'drzi', cele: 1, H: Object.fromEntries([...this.H].map(([id, q]) => [id, { z: q.z.slice(0, q.n), n: q.zn }])) }]; }
+  caka() { let n = 0; for (const q of this.H.values()) if (q.blok !== null) n++; return n; }
+}

@@ -7,6 +7,7 @@ import { Grafikon, TYP, druhMisie } from './grafikon.js';
 import { BOCNE, ponuka as ponukaBocna, krok as krokBocna } from './bocne.js';
 import { ZAVOD } from './preteky.js';
 import { VYBER } from './vyber.js';
+import { KolajiskoHry } from './kolajisko.js';
 import { Praca, preber } from './praca.js';
 import { cestaStanic, poriadok, druhVlaku, postavCestu, hm } from './cestovny.js';
 
@@ -31,7 +32,7 @@ export class Online {
   /** h = rozhranie hry z main.js, cfg = prihlásený hráč */
   constructor(h, cfg) {
     Object.assign(this, { h, cfg, rezim: 'volne', od: -1, hraci: [], dispecer: null, von: [], duchovia: new Map(), zivo: new Map(), cp: null, sled: null, tS: 0, vyb: 0, zoom: 1, px: 0, py: 0, log: [], ukaz: h.store.get('ukaz', 1) });
-    this.mapaP = fetch(cfg.mapa).then((r) => r.json()).then((m) => { this.m = m; this.rozbal(m); return m; }).catch(() => null); this.grafP = h.grafP.then((g) => (this.graf = g)); this.vybV = 0; this.hlad = ''; this.praca = new Praca(this); this.html();
+    this.mapaP = fetch(cfg.mapa).then((r) => r.json()).then((m) => { this.m = m; this.rozbal(m); return m; }).catch(() => null); this.grafP = h.grafP.then((g) => (this.graf = g)); this.vybV = 0; this.hlad = ''; this.praca = new Praca(this); this.kol = new KolajiskoHry(this); this.html();
   }
   get st() { return this.h.net.stations; }
   meno(i) { return this.st[i] ? this.st[i].name : ''; }
@@ -95,7 +96,7 @@ export class Online {
   // ---------------------------------------------------------------- každý snímok
   update(dt) {
     const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || (S.run && (this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : 3000)) this.sync();
-    if (treba || this.bolZivo) this.posliZivo(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
+    if (treba || this.bolZivo) this.posliZivo(now); this.kol.krok(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
     if (this.cp && S.run && !S.sleduj && !S.havaria) { if (this.cp.zav) this.zavodKrok(dt); else this.poriadokBezi(); } if (!this.map.hidden && this.graf && now - (this.tK || 0) > 400) { this.tK = now; this.kresli(); if (now - (this.tZ || 0) > 2500) { this.tZ = now; this.zoznam(); } }
     // vlaky ostatných hráčov v okolí
     const blizko = new Set(); if (S.run || !this.map.hidden) for (const q of this.hraci) { if (q.id === this.cfg.id || (S.sleduj && q.id === S.sleduj) || this.vek(q) > 20) continue; const x = this.h.net.X(q.d.x * 1e7), z = this.h.net.Z(q.d.y * 1e7); if (Math.hypot(x - center.x, z - center.z) > 7000 || blizko.size >= 6) continue; blizko.add(q.id); this.duch(q, dt); }
@@ -143,7 +144,7 @@ export class Online {
       const T = this.graf.vlak(c.gvd), z = T && T.S && T.S[p.gi], od0 = p.od0 || (p.od0 = p.od); if (S.stopped === p.st && z && z.cak && z.od > now + 16000) { if (p.cak !== z.cak) { p.cak = z.cak; this.radio(this.dispecer ? this.dispecer.meno : 'Výpravca', `Vlak ${c.cislo}, čakajte v stanici ${this.meno(p.st)}, ${z.cak === 'havária na trati' ? 'na trati je havária' : 'cestu má vlak ' + z.cak}. Odchod približne o ${hm(z.od)}.`); } p.od = Math.max(od0, z.od); } else if (p.cak && S.stopped === p.st) { p.od = Math.max(od0, now); }
       if (S.stopped !== p.st && Math.abs(S.v) > 0.8 && !c.bezpov) { c.bezpov = now; p.povol = 1; this.radio('Výpravca', `Vlak ${c.cislo}, odišli ste bez povolenia! Zastavte.`); }
     }
-    if (p && !p.povol && S.v === 0 && S.stopped === p.st && !c.hotovo && now >= p.od && !this.praca.drzi(c)) { p.povol = 1; if (p.cak) c.cakal = Math.min(36e5, (c.cakal || 0) + Math.max(0, now - Math.max(p.od0 || p.od, c.pris || 0))); this.radio(this.dispecer ? this.dispecer.meno : 'Výpravca', `Vlak ${c.cislo}, odchod zo stanice ${this.meno(p.st)} povolený.`); }
+    if (p && !p.povol && S.v === 0 && S.stopped === p.st && !c.hotovo && now >= p.od && !this.praca.drzi(c) && !(this.kol.stoji() && (p.cak = p.cak || this.kol.kto(this.kol.blok.kto)))) { p.povol = 1; if (p.cak) c.cakal = Math.min(36e5, (c.cakal || 0) + Math.max(0, now - Math.max(p.od0 || p.od, c.pris || 0))); this.radio(this.dispecer ? this.dispecer.meno : 'Výpravca', `Vlak ${c.cislo}, odchod zo stanice ${this.meno(p.st)} povolený.`); }
     if (c.gvd && !c.hotovo) this.bocne(now);
     // výhybky k ďalším staniciam sa prestavia vopred
     this.vyhybky(c, now);

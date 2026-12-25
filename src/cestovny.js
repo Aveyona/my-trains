@@ -34,7 +34,7 @@ export function cestaKolaj(net, loc, st, max = 60000) {
   while (H.length && c++ < 4000) { let b = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[b][0]) b = i; const [d, k] = H.splice(b, 1)[0]; if (hot.has(k)) continue; hot.add(k); if (d > max) break; const op = net.links.get(k); if (!op) continue;
     for (let i = 0; i < op.length; i++) { const nx = op[i], e = nx >> 1, E = net.edges[e]; if (!E) continue; const dir = nx & 1 ? -1 : 1, key = e * 2 + (dir > 0 ? 1 : 0), s = dir > 0 ? 0 : E.len, f = na(e, s - dir * 0.2, dir);
       if (f) { const sw = [[k, i]]; for (let q = k; pr.has(q); q = pr.get(q)[0]) sw.push(pr.get(q)); return { sw, E: sw.map((q) => q[0] >> 1).concat(e), l: { e, s: f.s, d: dir } }; }
-      const v = d + E.len * (E.main > 1 ? 1 : E.main ? 1.1 : 1.6) * Math.max(1, 110 / Math.max(20, net.limit(e, E.len / 2))) * (net.smer && net.smer.get(e) === -dir ? 2.2 : 1) /* koľaj opačného smeru */ + (op.length > 1 ? 3 : 0); if (!hot.has(key) && !(D.get(key) <= v)) { D.set(key, v); pr.set(key, [k, i]); H.push([v, key]); } } }
+      const v = d + E.len * (E.main > 1 ? 1 : E.main ? 1.1 : 1.6) * Math.max(1, 110 / Math.max(20, net.limit(e, E.len / 2))) * (net.smer && net.smer.get(e) === -dir ? 2.2 : 1) /* koľaj opačného smeru */ * (net.drzane && net.drzane.has(e) && net.drzane.get(e) !== dir ? 8 : 1) /* drží ju iný hráč */ + (op.length > 1 ? 3 : 0); if (!hot.has(key) && !(D.get(key) <= v)) { D.set(key, v); pr.set(key, [k, i]); H.push([v, key]); } } }
   return null;
 }
 /** postaví výhybky pre vlak v mieste l k staniciam B (poradia staníc). Vráti false, keď k prvej z nich nevedie cesta. */

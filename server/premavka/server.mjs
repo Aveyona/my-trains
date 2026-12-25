@@ -11,7 +11,7 @@ import { Grafikon } from '../../src/grafikon.js';
 import { stranka } from './stranka.mjs';
 import { Zive } from './zive.mjs';
 
-const VER = '1.1.1', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
+const VER = '1.2.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
 const DEN = 864e5, F = (n) => path.join(DATA, n), citaj = (n, v) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return v; } }, zapis = (n, d) => { fs.writeFileSync(F(n) + '.tmp', typeof d === 'string' ? d : JSON.stringify(d)); fs.renameSync(F(n) + '.tmp', F(n)); }, log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 // ---------------------------------------------------------------- údaje a uložený stav
@@ -19,7 +19,7 @@ const D = citaj('grafikon.json', null), X = citaj('trate.json', null), ST = cita
 const S = { hav: st0.hav || [], odt: st0.odt || [], zas: st0.zas || [], vozne: st0.vozne || [], mesk: new Set(st0.mesk || []), web: st0.web || 0, zapnuty: st0.zapnuty || Date.now() }; let ziv = [], HIST = [];
 if (D && X) { G = new Grafikon(D); G.trate = X; G.hav = S.hav; G.odt = S.odt; if (st0.hash === HASH) for (const [k, t] of st0.odis || []) G.odis.set(k, t); G.dnes(); G.zasahy(S.zas); G.krok(); log('vlakov dnes', G.V.length, 'obnovených odchodov', G.odis.size); } else log('čakám na cestovný poriadok z webu');
 try { HIST = fs.readFileSync(F('historia.jsonl'), 'utf8').split('\n').filter(Boolean).map((r) => JSON.parse(r)).filter((u) => u.t > Date.now() - 30 * DEN).slice(-8000); zapis('historia.jsonl', HIST.map((u) => JSON.stringify(u) + '\n').join('')); } catch { /* prvé spustenie */ }
-const uloz = () => { if (G) zapis('stav.json', { t: Date.now(), hash: HASH, odis: [...G.odis], hav: S.hav, odt: S.odt, zas: [...G.zas].map(([id, z]) => [id, z, 0]), vozne: S.vozne, mesk: [...S.mesk], web: S.web, zapnuty: S.zapnuty }); };
+const uloz = () => { if (G) zapis('stav.json', { t: Date.now(), hash: HASH, odis: [...G.odis], hav: S.hav, odt: S.odt, zas: [...G.zas].map(([id, z]) => [id, z, 0]), vozne: S.vozne, mesk: [...S.mesk], vyh: [...zivo.K.V], web: S.web, zapnuty: S.zapnuty }); };
 
 /** zapíše udalosť do pamäte trate a pošle ju hrám */
 function udalost(typ, text, u = {}) { const q = { t: Date.now(), typ, text, ...u }; HIST.push(q); if (HIST.length > 8500) HIST.splice(0, 500); fs.appendFile(F('historia.jsonl'), JSON.stringify(q) + '\n', () => {}); posli({ k: 'udalost', u: q }); log(typ, text); }
@@ -59,7 +59,7 @@ const telo = (q, max) => new Promise((ok, zle) => { const K = []; let n = 0; q.o
 const podpis = (q, b) => { const t = +(q.headers['x-premavka-cas'] || 0), p = String(q.headers['x-premavka-podpis'] || ''), o = crypto.createHmac('sha256', KLUC).update(t + '.').update(b).digest('hex'); return KLUC.length > 30 && Math.abs(Date.now() / 1000 - t) < 180 && p.length === o.length && crypto.timingSafeEqual(Buffer.from(p), Buffer.from(o)); };
 function stav() {
   const now = Date.now(); let ide = 0, stoji = 0, mesk = 0, caka = 0; if (G) for (const T of G.V) { const p = G.poloha(T, now); if (!p) continue; if (p.stoji || !p.v) stoji++; else ide++; const C = T.S && T.S[p.i]; if (C && C.pr - T.Z[p.i].pr > 3e5) mesk++; if (T.S && T.S[p.i] && T.S[p.i].cak && p.stoji) caka++; }
-  return { ver: VER, hash: HASH, bezi: Math.round((now - start) / 1000), pamatOd: S.zapnuty, pamat: Math.round(process.memoryUsage().rss / 1048576), web: S.web ? Math.round((now - S.web) / 1000) : -1, spojeni: wss.clients.size, zivo: zivo.H.size, hracov, vlakov: ide + stoji, ide, stoji, meska: mesk, caka, nehody: S.hav.filter((h) => h.koniec > now).length, vozne: S.vozne.length, historia: HIST.length };
+  return { ver: VER, hash: HASH, bezi: Math.round((now - start) / 1000), pamatOd: S.zapnuty, pamat: Math.round(process.memoryUsage().rss / 1048576), web: S.web ? Math.round((now - S.web) / 1000) : -1, spojeni: wss.clients.size, zivo: zivo.H.size, cesty: zivo.K.H.size, cakaju: zivo.K.caka(), vyhybky: zivo.K.V.size, hracov, vlakov: ide + stoji, ide, stoji, meska: mesk, caka, nehody: S.hav.filter((h) => h.koniec > now).length, vozne: S.vozne.length, historia: HIST.length };
 }
 const srv = http.createServer(async (q, r) => {
   const u = new URL(q.url, 'http://x'), c = u.pathname.replace(/^\/vlaky/, '') || '/', po = q.headers.origin, von = (s, t, d) => { r.writeHead(s, { 'Content-Type': t + '; charset=utf-8', 'Cache-Control': 'no-store', ...(po && POVOD.includes(po) ? { 'Access-Control-Allow-Origin': po, Vary: 'Origin' } : {}) }); r.end(d); }, js = (s, d) => von(s, 'application/json', JSON.stringify(d));
@@ -70,7 +70,7 @@ const srv = http.createServer(async (q, r) => {
     const d = JSON.parse(b.toString()); if (!G || d.hash !== HASH) return js(200, { data: true }); zWebu(d); return js(200, { ok: true });
   } catch (e) { log('chyba', e.message); if (!r.headersSent) js(400, { chyba: 'požiadavka' }); }
 });
-const zivo = new Zive(KLUC), wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: { threshold: 1024 } });
+const zivo = new Zive(KLUC, st0.hash === HASH ? st0.vyh : []), wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: { threshold: 1024 } });
 srv.on('upgrade', (q, s, h) => { const c = q.url.split('?')[0].replace(/^\/vlaky/, ''); if (c !== '/ws' || (q.headers.origin && !POVOD.includes(q.headers.origin)) || wss.clients.size > 500) { log('odmietnuté spojenie', String(q.headers.origin).slice(0, 80), c.slice(0, 40)); return s.destroy(); } wss.handleUpgrade(q, s, h, (w) => { w.zije = true; w.on('pong', () => { w.zije = true; }); w.on('error', () => {}); zivo.pridaj(w); w.send(JSON.stringify(cele())); }); });
 setInterval(() => { for (const w of wss.clients) { if (!w.zije) { w.terminate(); continue; } w.zije = false; w.ping(); } }, 30000);
 function posli(d) { if (typeof wss === 'undefined' || !wss.clients.size) return; const t = JSON.stringify(d); for (const w of wss.clients) if (w.readyState === 1 && w.bufferedAmount < 4e6) w.send(t); }
