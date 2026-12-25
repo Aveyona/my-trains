@@ -1,9 +1,12 @@
 // Vlaky z cestovného poriadku a hráči na spoločných koľajach: kade a kedy pôjde vlak, ktorý už vyšiel, a na čo majú čakať vlaky, ktoré ešte stoja v stanici.
-const VYJDE = 10000, DOZADU = 250, RYCHLOST = 14;
+import { casJazdy } from '../../src/grafikon.js';
+import { smeryKolaji } from '../../src/obchadzka.js';
+
+const BRZDA = 15000, ODSTUP = 60, NAJDLHSIE = 9e5, VYJDE = 10000, DOZADU = 250, RYCHLOST = 14;
 export class VlakyNaTrati {
   /** G = Grafikon, X = trate.json */
   constructor(G, X) {
-    this.G = G; this.X = X; this.len = new Map(); this.usek = new Map(); this.t = 0; this.I = null;
+    this.G = G; this.X = X; this.len = new Map(); this.usek = new Map(); this.t = 0; this.I = null; this.smer = smeryKolaji(X);
     X.u.forEach((u, j) => { // hrana -> koľajový úsek, v ktorom leží, a smer voči nemu
       if (!u) return; const H = this.hrany(u), a = u[0] / 1e4, z = H[H.length - 1], R = X.r[j] || [], A = H[0][1] > 0 ? a * H[0][2] : (1 - a) * H[0][2], B = H.reduce((s, q) => s + q[2], 0) - (z[1] > 0 ? 1 - u[1] / 1e4 : u[1] / 1e4) * z[2]; let x = 0;
       for (const [e, d, l] of H) { this.len.set(e, l); const f = ((Math.max(A, x) + Math.min(B, x + l)) / 2 - A) / Math.max(1, B - A) * 1000; x += l; if (this.usek.has(e) || f < 0 || f > 1000) continue; for (let q = 0; q < R.length; q += 3) if (f >= R[q + 1] - 1 && f <= R[q + 2] + 1) { this.usek.set(e, [R[q] >> 1, (R[q] & 1 ? -1 : 1) * d]); break; } }
@@ -20,6 +23,32 @@ export class VlakyNaTrati {
       let x = 0; const moje = new Set(); H.forEach(([e, d, l], q) => { const a = x, b = x + l; x = b; if (b < kde - DOZADU) return; const o = { id: T.id, cislo: T.cislo, a: cas(a), b: cas(b + DOZADU) }; daj(E, e * 2 + (d > 0 ? 1 : 0), o); moje.add(e * 2 + (d > 0 ? 1 : 0)); if (q) { const [e0, d0] = H[q - 1]; daj(K, e0 * 2 + (d0 > 0 ? 1 : 0), { ...o, c: e }); daj(K, e * 2 + (d > 0 ? 0 : 1), { ...o, c: e0 }); } }); S.set(T.id, moje);
     } return (this.I = { E, K, S });
   }
+  // ---------------------------------------------------------------- vlaky, ktoré sú už na trati
+  /** úsek medzi zastávkami, na ktorom vlak práve je: hrany, stred vlaku x v metroch, začiatok A a koniec B jazdy */
+  naUseku(T, now) {
+    if (this.G.ziv.has(T.id) || T.hav || !T.S) return null; const C = T.S, n = C.length - 1; if (now < C[0].od || now > C[n].pr) return null; let i = 0; while (i < n && now >= C[i].od) i++; if (!i || now >= C[i].pr || C[i].pr > 8e15) return null; const u = this.X.u[(this.X.t[T.id % 10000] || [])[i - 1]], p = this.G.poloha(T, now); if (!u || !p || p.stoji) return null;
+    const H = this.hrany(u), L = H.reduce((s, q) => s + q[2], 0), z = H[H.length - 1], A = H[0][1] > 0 ? u[0] / 1e4 * H[0][2] : (1 - u[0] / 1e4) * H[0][2], B = L - (z[1] > 0 ? 1 - u[1] / 1e4 : u[1] / 1e4) * z[2]; return { T, i: i - 1, kl: T.id * 128 + i - 1, H, A, B, x: A + (B - A) * p.f, v: p.v, pol: /^(Pn|Sl)/.test(T.cislo) ? 200 : 110 };
+  }
+  /** kedy (v čase jazdy bez státia) bude stred vlaku na mieste x */
+  kedy(P, x) { const C = P.T.S, dl = C[P.i + 1].pr - C[P.i].od - (C[P.i].z || []).reduce((a, q) => a + q[1], 0) - (C[P.i].stoj ? C[P.i].stoj.w : 0), F = { od: 0, st: C[P.i].st }, G = { pr: dl, st: C[P.i + 1].st }, c = Math.max(0, Math.min(1, (x - P.A) / Math.max(1, P.B - P.A))); let a = 0, b = dl; for (let n = 0; n < 22; n++) { const m = (a + b) / 2, q = this.G.poloha({ id: P.T.id, Z: [], S: [F, G] }, m); if (q && !q.stoji && q.f < c) a = m; else b = m; } return a; }
+  /** najbližší hráč alebo zdržaný vlak pred vlakom P: vzdialenosť od jeho čela; O = [{ E: hrana -> [od, do, smer], v, hrac }] */
+  predVlakom(P, O) {
+    let b = null; for (const o of O) { if (o.id === P.T.id) continue; let x = 0; for (const [e, d, l] of P.H) { const r = o.E.get(e); if (r) { const a = x + (d > 0 ? Math.min(r[0], l) : l - Math.min(r[1], l)), z = x + (d > 0 ? Math.min(r[1], l) : l - Math.min(r[0], l)); if (z > P.x) { const oproti = r[2] === -d; if (!(oproti && this.smer.get(e) === d) && (!b || a < b.x)) b = { x: a, gap: a - P.x - P.pol, oproti, v: o.v, o }; break; } } x += l; } } return b;
+  }
+  /** hráči ako prekážky: hrany pod vlakom s presným začiatkom a koncom */
+  prekazky(H) { return H.filter((h) => h.stoji < NAJDLHSIE).map((h) => { const E = new Map(); h.z.slice(0, h.zn).forEach(([e, s], i, Z) => { let a = 0, b = this.dlzka(e); for (const [q, x, von] of [[h.p.e, h.p.s, 1], [h.p.te, h.p.ts, 1]]) if (von && q === e && Z.length > 1 && x > 0) { const kon = i === 0 ? 1 : i === Z.length - 1 ? -1 : 0; if (kon) { if (kon * s > 0) a = Math.max(a, x - 8); else b = Math.min(b, x + 8); } } if (Z.length === 1 && h.p.te === e) { a = Math.min(h.p.s, h.p.ts) - 8; b = Math.max(h.p.s, h.p.ts) + 8; } E.set(e, [Math.max(0, a), Math.max(0, b), s]); }); return { id: -h.id, E, v: Math.abs(h.v), hrac: 1 }; }); }
+  /** zastaví vlaky pred hráčmi a pustí ich, keď je pred nimi voľno; vráti, či sa niečo zmenilo */
+  zdrz(H, now = Date.now()) {
+    const Z = this.G.zdr; if (!H.length && !Z.size) return false; let zm = false; const O = this.prekazky(H), hotove = new Set(), L = []; for (const T of this.G.V) { const P = this.naUseku(T, now); if (P) L.push(P); } for (const k of Z.keys()) { const T = this.G.M.get(Math.floor(k / 128)); if (!T || !T.S || !T.S[k % 128 + 1] || T.S[k % 128 + 1].pr < now - 6e5) Z.delete(k); }
+    for (let kolo = 0; kolo < 3; kolo++) for (const P of L) {
+      if (hotove.has(P.kl)) continue; const od = P.T.S[P.i].od, D = Z.get(P.kl) || [], z = D[D.length - 1], q = this.predVlakom(P, O), dt = now - od, pred = D.slice(0, -1).reduce((a, w) => a + w.w, 0);
+      if (z && z.on) { const e = dt - pred - (z.f - Math.min(BRZDA, z.f)); hotove.add(P.kl); O.push(this.akoPrekazka(P)); if (q && q.gap < 700 && now - z.on < NAJDLHSIE) { if (z.w - e < 12000) { z.w = e + 25000; zm = true; } } else { z.w = Math.max(2 * BRZDA, e); z.on = 0; z.kon = now; zm = true; } continue; }
+      if (!q || q.gap > 2500 || (!q.oproti && q.v > 5 && q.v > P.v * 0.6 && q.gap > 150)) continue; const t = casJazdy(D.map((w) => [w.f, w.w, Math.min(BRZDA, w.w / 2, w.f)]), dt).t, f = Math.max(t + BRZDA, this.kedy(P, q.x - P.pol - ODSTUP - (q.oproti && q.v > 1 ? 150 : 0))); if (f - BRZDA > t + 4000 || (z && f < z.f + 2 * BRZDA && t < z.f + BRZDA)) continue; if (f + BRZDA > this.kedy(P, P.B)) continue; // pred stanicou už dobieha podľa poriadku
+      D.push({ f, w: 6e4, on: now }); Z.set(P.kl, D); hotove.add(P.kl); O.push(this.akoPrekazka(P)); zm = true;
+    } if (zm) this.G.zmena = true; return zm;
+  }
+  /** zdržaný vlak je prekážkou pre ďalšie za ním */
+  akoPrekazka(P) { const E = new Map(); let x = 0; for (const [e, d, l] of P.H) { const a = Math.max(0, P.x - P.pol - x), b = Math.min(l, P.x + P.pol - x); if (b > 0 && a < l) E.set(e, d > 0 ? [a, b, d] : [l - b, l - a, d]); x += l; } return { id: P.T.id, E, v: 0 }; }
   /** pridelené cesty hráčov ako obsadené úseky pre vlaky, ktoré ešte nevyšli; H = [{ z, n, zn, v, stoji }] */
   obsadene(H, now = Date.now()) {
     const O = []; for (const h of H) { if (h.stoji > 9e5) continue; const v = Math.max(RYCHLOST, Math.abs(h.v)), n = h.stoji > 45000 ? h.zn : h.n; let d = 0; for (let i = 0; i < n; i++) { const [e, s] = h.z[i], u = this.usek.get(e), l = i < h.zn ? 0 : this.dlzka(e); if (u) O.push({ id: h.g || -1, u: u[0], a: now + d / v * 1000 - 30000, b: now + (d + l) / v * 1000 + (i < h.zn ? 90000 : 60000), s: u[1] * s > 0 ? 0 : 1 }); d += l; } } return O;

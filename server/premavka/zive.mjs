@@ -6,9 +6,9 @@ import { Kolajisko } from './kolajisko.mjs';
 const BLIZKO = 12000, TAKT = 250, STARE = 12000, NAJ_SPRAV = 12;
 const cislo = (v, lo, hi, r) => { const n = typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; return +n.toFixed(r); }, zn = (v) => (v < 0 ? -1 : 1);
 const dvojice = (p, max) => (Array.isArray(p) ? p.slice(0, max).filter((q) => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && q[0] < 1e7).map((q) => [q[0], zn(q[1])]) : []);
-const POHYB = { s: [0, 1e6, 2], v: [-200, 200, 2], x: [16, 23, 5], y: [47, 50, 5], a: [-7, 7, 2], st: [-1, 5000, 0], stoji: [-1, 5000, 0], gi: [0, 120, 0], vs: [0, 1, 0], por: [0, 31, 0], rob: [0, 1, 0], lim: [0, 250, 0], mes: [-999, 999, 0] };
+const POHYB = { s: [0, 1e6, 2], ts: [0, 1e6, 1], v: [-200, 200, 2], x: [16, 23, 5], y: [47, 50, 5], a: [-7, 7, 2], st: [-1, 5000, 0], stoji: [-1, 5000, 0], gi: [0, 120, 0], vs: [0, 1, 0], por: [0, 31, 0], rob: [0, 1, 0], lim: [0, 250, 0], mes: [-999, 999, 0] };
 /** pohyb vlaku, vždy znova skontrolovaný; rozsahy ako mytn_poloha_clean v PHP */
-function pohyb(d) { if (!d || typeof d !== 'object' || !Number.isInteger(d.e) || d.e < 0 || d.e > 1e7) return null; const o = { e: d.e, d: zn(d.d), f: zn(d.f) }; for (const [k, [lo, hi, r]] of Object.entries(POHYB)) o[k] = cislo(d[k], lo, hi, r); return o; }
+function pohyb(d) { if (!d || typeof d !== 'object' || !Number.isInteger(d.e) || d.e < 0 || d.e > 1e7) return null; const o = { e: d.e, d: zn(d.d), f: zn(d.f), te: Number.isInteger(d.te) && d.te >= 0 && d.te < 1e7 ? d.te : -1 }; for (const [k, [lo, hi, r]] of Object.entries(POHYB)) o[k] = cislo(d[k], lo, hi, r); return o; }
 const kolaje = (d) => ({ cs: zn(d.cs), P: dvojice(d.P, 60), c: dvojice(d.c, 40), voz: (Array.isArray(d.voz) ? d.voz : []).slice(0, 60).filter((v) => typeof v === 'string' && /^[A-Z0-9]{1,10}$/.test(v)) });
 
 export class Zive {
@@ -25,7 +25,7 @@ export class Zive {
     q.p = p; q.t = now; q.st0 = Math.abs(p.v) < 0.1 ? q.st0 || now : 0; w.x = p.x; w.y = p.y;
   }
   /** jazdiaci hráči s pridelenou cestou, pre vlaky z poriadku */
-  naTrati() { return [...this.K.H].map(([id, q]) => { const h = this.H.get(id); return h && { id, g: q.g, z: q.z, n: q.n, zn: q.zn, v: h.p.v, stoji: h.st0 ? Date.now() - h.st0 : 0 }; }).filter(Boolean); }
+  naTrati() { return [...this.K.H].map(([id, q]) => { const h = this.H.get(id); return h && { id, g: q.g, z: q.z, n: q.n, zn: q.zn, p: h.p, v: h.p.v, stoji: h.st0 ? Date.now() - h.st0 : 0 }; }).filter(Boolean); }
   rozdaj() {
     const now = Date.now(); for (const [id, q] of this.H) if (now - q.t > STARE) this.H.delete(id); if (!this.H.size) return;
     for (const w of this.W) {
