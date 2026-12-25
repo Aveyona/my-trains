@@ -9,9 +9,10 @@ const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: 
 /** pôdorys boku kabíny [x, z] a vyklenutie čela */
 const BOK = [[1.48, 5.6], [1.48, 5.72], [1.48, 6.22], [1.48, 6.39], [1.48, 7.18], [1.46, 7.36], [1.42, 7.62]], fz = (x) => 7.76 - 0.14 * (x / 1.42) ** 2;
 const DV = [5.72, 6.22, 2.75, 3.36], BO = [6.39, 7.18, 2.75, 3.36];
-/** „okuliare“: vonkajší obrys rámu, vnútorný obrys a zapustené sklo (pravá polovica čela) */
-const OR = [[0, 2.64], [1.42, 2.64], [1.42, 3.46], [1.0, 3.56], [0.5, 3.63], [0, 3.66]], IR = [[0, 2.72], [1.32, 2.72], [1.3, 3.4], [0.96, 3.48], [0.5, 3.54], [0, 3.57]], SR = [[0, 2.77], [1.25, 2.77], [1.21, 3.35], [0.92, 3.42], [0.5, 3.47], [0, 3.5]];
-const skloZ = (x, y) => 7.46 + (y - 2.77) * 0.2 - 0.1 * (x / 1.3) ** 2, TAB = [[0.045, 2.77], ...SR.slice(1, 5), [0.045, 3.5]];
+/** „okuliare“: rám okien vysunutý VYS metrov pred čelo; vonkajší obrys, vnútorný obrys a sklo (pravá polovica čela) */
+const VYS = 0.22;
+const OR = [[0, 2.64], [1.42, 2.64], [1.42, 3.46], [1.0, 3.56], [0.5, 3.63], [0, 3.66]], IR = [[0, 2.745], [1.275, 2.745], [1.235, 3.37], [0.93, 3.442], [0.5, 3.492], [0, 3.522]], SR = [[0, 2.77], [1.25, 2.77], [1.21, 3.35], [0.92, 3.42], [0.5, 3.47], [0, 3.5]];
+const skloZ = (x, y) => 7.9 + (y - 2.77) * 0.08 - 0.12 * (x / 1.3) ** 2, TAB = [[0.08, 2.77], ...SR.slice(1, 5), [0.08, 3.495]];
 /** plochy boku a spodnej časti čela na strane s; o = o koľko je stena dnu */
 function kabina(s, o, cb) {
   const Y = [1.53, 1.72, 2.2, 2.64, 2.75, 3.36, 3.46], N = BOK.length - 1, P = (k, y) => [s * (BOK[k][0] - o), y, BOK[k][1] - (k === N ? o : 0)];
@@ -51,9 +52,12 @@ function exterier(M) {
   for (const s of [-1, 1]) for (const [y0, y1] of [[1.53, 2.2], [2.2, 2.64], [2.64, 2.75], [2.75, 3.46]]) plocha(b, [[s * 1.48, y0, -5.6], [s * 1.48, y0, 5.6], [s * 1.48, y1, 5.6], [s * 1.48, y1, -5.6]], farba(y0), [0, 2.4, 0]);
   for (const s of [-1, 1]) for (const e of [-1, 1]) {
     kabina(s, 0, (q, y, d) => { const Q = q.map((p) => [p[0], p[1], p[2] * e]); plocha(b, Q, farbaK(y, d), [0, 2.4, e * 6]); if (y >= 1.7) plocha(b, Q, VN, [0, 2.4, e * 6], -1); });
-    // okuliare: svetlý rám, šikmé ostenie dovnútra a tesnenie skla
-    for (let i = 1; i < OR.length; i++) { const p = (L, k, z) => [s * L[k][0], L[k][1], e * z(L[k][0], L[k][1])], zo = (x) => fz(x), zi = (x) => fz(x) + 0.025; plocha(b, [p(OR, i - 1, zo), p(OR, i, zo), p(IR, i, zi), p(IR, i - 1, zi)], RIM, [0, 3.1, e * 5]); const Q = [p(IR, i - 1, zi), p(IR, i, zi), p(SR, i, skloZ), p(SR, i - 1, skloZ)]; plocha(b, Q, M.osten, [0, 3.1, e * 9], -1); plocha(b, Q, VN, [0, 3.1, e * 9]); }
-    { const T = okno.celne(s, 0).map((p) => [p[0], p[1], p[2] * e]); for (let i = 2; i < T.length; i++) plocha(sk, [T[0], T[i - 1], T[i]], 0xffffff, [0, 3, 0]); obvod(b, T, 0.014, RUB, 5); b.rod([s * 0.35, 2.78, e * 7.5], [s * 0.72, 3.28, e * 7.56], 0.011, DK).rod([s * 0.35, 2.72, e * 7.56], [s * 0.35, 2.78, e * 7.5], 0.014, DK); }
+    // okuliare: plášť vysunutý pred čelo (zospodu vidno hranu), predná plocha rámu, ostenie a stredný stĺpik
+    for (let i = 1; i < OR.length; i++) { const p = (L, k, z, d = 0) => [s * (L[k][0] - (L[k][0] > 1.3 ? d : 0)), L[k][1] + (k < 2 ? d : -d), e * z(L[k][0], L[k][1])], z0 = (x) => fz(x) - 0.01, z1 = (x) => fz(x) + VYS - 0.05, zr = (x) => fz(x) + VYS, st = [0, 3.1, e * 7.6];
+      for (const [A, B] of [[(k) => p(OR, k, z0), (k) => p(OR, k, z1)], [(k) => p(OR, k, z1), (k) => p(OR, k, zr, 0.035)]]) plocha(b, [A(i - 1), A(i), B(i), B(i - 1)], RIM, st);
+      plocha(b, [p(OR, i - 1, zr, 0.035), p(OR, i, zr, 0.035), p(IR, i, zr), p(IR, i - 1, zr)], RIM, [0, 3.1, e * 5]); const Q = [p(IR, i - 1, zr), p(IR, i, zr), p(SR, i, skloZ), p(SR, i - 1, skloZ)]; plocha(b, Q, M.osten, [0, 3.1, e * 9], -1); plocha(b, Q, VN, [0, 3.1, e * 9]); }
+    b.box(s * 0.04, 3.135, e * (fz(0) + VYS - 0.035), 0.08, 0.77, 0.06, RIM); for (const [x0, x1] of [[0, 0.5], [0.5, 1], [1, 1.36]]) b.rod([s * x0, 2.55, e * (fz(x0) + 0.09)], [s * x1, 2.55, e * (fz(x1) + 0.09)], 0.014, RIM, 6); for (const x of [0.5, 1.36]) b.rod([s * x, 2.55, e * (fz(x) + 0.09)], [s * x, 2.65, e * (fz(x) + 0.09)], 0.012, RIM, 6);
+    { const T = okno.celne(s, 0).map((p) => [p[0], p[1], p[2] * e]); for (let i = 2; i < T.length; i++) plocha(sk, [T[0], T[i - 1], T[i]], 0xffffff, [0, 3, 0]); obvod(b, T, 0.024, RUB, 6); b.rod([s * 0.3, 2.72, e * 8.0], [s * 0.66, 3.2, e * 7.95], 0.012, DK).rod([s * 0.46, 3.06, e * 7.945], [s * 0.82, 3.36, e * 7.935], 0.011, DK).rod([s * 0.3, 2.7, e * 7.95], [s * 0.3, 2.72, e * 8.01], 0.02, DK); }
     for (const f of ['dvere', 'bocne']) { const O = (o) => okno[f](s, o).map((p) => [p[0], p[1], p[2] * e]); obvod(b, O(0.008), 0.024, RUB); obvod(b, O(0.02), 0.01, 0xb9bdbb, 5); plocha(sk, O(-0.012), 0xffffff, [0, 3, e * 6.3]); } b.box(s * 1.485, 3.055, e * 6.88, 0.03, 0.6, 0.05, KA);
     for (let k = 1; k < 5; k++) { const Zs = [5.6, 6.2, 6.8, 7.3, 9]; for (let i = 1; i < Zs.length; i++) { const p = (kk, z) => { const zz = Math.min(z, fz(S1[kk][0])), q = strecha(kk, zz); return [s * q[0], q[1], e * zz]; }, Q = [p(k - 1, Zs[i - 1]), p(k, Zs[i - 1]), p(k, Zs[i]), p(k - 1, Zs[i])]; plocha(b, Q, GY, [0, 2.4, 0]); } }
   }
@@ -80,13 +84,13 @@ function exterier(M) {
   b.quad([-1.45, 1.16, -7.6], [1.45, 1.16, -7.6], [1.45, 1.16, 7.6], [-1.45, 1.16, 7.6], DK);
   // čelá: čelník so svetlami a tabuľkou, nárazníky, spriahadlo, pluh, horný reflektor, húkačky
   for (const e of [-1, 1]) {
-    b.box(0, 1.09, e * 7.6, 2.92, 0.88, 0.1, RAM).box(0, 0.62, e * 7.61, 1.05, 0.3, 0.09, RAM).box(0, 1.535, e * 7.64, 2.86, 0.03, 0.09, 0x5f676b);
+    b.box(0, 1.09, e * 7.6, 2.92, 0.88, 0.1, RAM).box(0, 0.61, e * 7.61, 2.74, 0.34, 0.06, RAM).box(0, 1.535, e * 7.64, 2.86, 0.03, 0.09, 0x5f676b);
     for (const s of [-1, 1]) { for (const x of [0.78, 1.08]) b.rod([s * x, 1.27, e * 7.62], [s * x, 1.27, e * 7.69], 0.125, 0x4a4e50, 20).rod([s * x, 1.27, e * 7.68], [s * x, 1.27, e * 7.7], 0.11, 0xb9bdbb, 20); b.rod([s * 0.875, 0.98, e * 7.62], [s * 0.875, 0.98, e * 8.16], 0.1, BG, 14); b.box(s * 0.875, 0.98, e * 8.21, 0.6, 0.34, 0.05, 0x2b2e30).box(s * 0.875, 0.98, e * 8.242, 0.54, 0.28, 0.012, 0x55595b);
       b.rod([s * 0.42, 0.95, e * 7.66], [s * 0.45, 0.6, e * 7.86], 0.028, DK, 6).box(s * 0.42, 0.93, e * 7.7, 0.07, 0.07, 0.1, 0xc4261d).rod([s * 0.56, 0.95, e * 7.66], [s * 0.6, 0.6, e * 7.86], 0.028, DK, 6).box(s * 0.56, 0.93, e * 7.7, 0.07, 0.07, 0.1, 0xd8b01e);
       b.box(s * 0.7, 0.42, e * 7.7, 1.38, 0.2, 0.04, M.f.PL, -s * e * 0.06).box(s * 0.62, 0.28, e * 7.72, 1.12, 0.12, 0.042, 0xe0a51c, -s * e * 0.06); for (let k = 0; k < 5; k++) { const x = s * (0.14 + k * 0.2), z = e * (7.752 - k * 0.012 + 0.02); b.quad(...((q) => (e > 0 ? q : q.reverse()))([[x, 0.222, z], [x + 0.09, 0.222, z], [x + 0.15, 0.338, z], [x + 0.06, 0.338, z]]), 0x17191a); }
-      b.rod([s * 0.42, 3.76, e * 7.1], [s * 0.42, 3.78, e * 7.55], 0.03, M.huk, 8).rod([s * 0.42, 3.78, e * 7.55], [s * 0.42, 3.78, e * 7.62], 0.065, M.huk, 12); for (const x of [0.5, 0.9]) b.box(s * x, 1.6, e * (fz(x) + 0.03), 0.2, 0.016, 0.05, AL); }
+      b.rod([s * 0.42, 3.76, e * 7.3], [s * 0.42, 3.78, e * 7.75], 0.03, M.huk, 8).rod([s * 0.42, 3.78, e * 7.75], [s * 0.42, 3.78, e * 7.82], 0.065, M.huk, 12); for (const x of [0.5, 0.9]) b.box(s * x, 1.6, e * (fz(x) + 0.03), 0.2, 0.016, 0.05, AL); }
     b.box(0, 1.27, e * 7.66, 0.98, 0.21, 0.02, 0xc9cdcc).box(0, 1.27, e * 7.668, 0.94, 0.18, 0.02, 0x8e1a17); b.box(0, 0.98, e * 7.8, 0.09, 0.2, 0.36, BG).rod([0, 0.94, e * 7.96], [0, 0.55, e * 7.9], 0.032, BG);
-    b.rod([0, 3.86, e * 7.34], [0, 3.86, e * 7.8], 0.225, RIM, 28).box(0, 3.72, e * 7.66, 0.4, 0.2, 0.2, RIM); b.geo(new THREE.CylinderGeometry(0.225, 0.06, 1.0, 28), RIM, new THREE.Matrix4().makeRotationX(e * (Math.PI / 2 + 0.09)).setPosition(0, 3.815, e * 6.85)); b.rod([0, 3.86, e * 7.8], [0, 3.86, e * 7.82], 0.235, 0xb9bdbb, 28).rod([0, 3.86, e * 7.81], [0, 3.86, e * 7.825], 0.195, 0x3a3f42, 26); b.box(0, 1.82, e * 7.77, 0.42, 0.2, 0.02, M.mriez).box(0, 1.82, e * 7.782, 0.34, 0.13, 0.01, 0x2b2722); for (let k = 0; k < 5; k++) b.box(-0.13 + k * 0.065, 1.82, e * 7.79, 0.02, 0.14, 0.01, M.mriez);
+    b.rod([0, 3.86, e * 7.5], [0, 3.86, e * 7.96], 0.225, RIM, 28).box(0, 3.72, e * 7.8, 0.4, 0.2, 0.2, RIM); b.geo(new THREE.CylinderGeometry(0.225, 0.06, 1.0, 28), RIM, new THREE.Matrix4().makeRotationX(e * (Math.PI / 2 + 0.09)).setPosition(0, 3.815, e * 7.01)); b.rod([0, 3.86, e * 7.96], [0, 3.86, e * 7.98], 0.235, 0xb9bdbb, 28).rod([0, 3.86, e * 7.97], [0, 3.86, e * 7.985], 0.195, 0x3a3f42, 26); b.box(0, 1.82, e * 7.77, 0.42, 0.2, 0.02, M.mriez).box(0, 1.82, e * 7.782, 0.34, 0.13, 0.01, 0x2b2722); for (let k = 0; k < 5; k++) b.box(-0.13 + k * 0.065, 1.82, e * 7.79, 0.02, 0.14, 0.01, M.mriez);
   }
   // strecha: ventilátory chladiča, výfuk, kryty
   for (const z of [3.35, 4.7]) { b.rod([0, 4.02, z], [0, 4.14, z], 0.6, 0x55595a, 30).rod([0, 4.13, z], [0, 4.145, z], 0.54, 0x17191a, 30).rod([0, 4.13, z], [0, 4.16, z], 0.12, 0x6d7270, 14); for (let k = 0; k < 6; k++) { const a = k / 6 * 3.1416; b.box(0, 4.155, z, 1.1, 0.012, 0.03, 0x6d7270, a); } }
@@ -104,9 +108,9 @@ function exterier(M) {
     T('SK-ZSSK 92 56 1 ' + M.cislo, e * -0.55, 58, 50, 700); T('16,50 m', e * -2.2, 58, 28); T('9,00 m', e * 1.25, 58, 28); T('Hmot. ' + M.spec.mass / 1000 + ' t', e * 3.3, 38, 28); T(M.spec.vmax + ' km/h', e * 3.3, 74, 28); T('PO ODSTAVENÍ', e * -3.5, 42, 22); T('ZAISTITE KLINOM', e * -3.5, 70, 22);
     vrst(c, P, 0.3, s * 1.486, 1.34, 0, s * Math.PI / 2, 'ram'); label(M.cislo, 0.76, 0.16, s * 1.5, 2.2, 0.13, s * Math.PI / 2, null); for (const [t, z] of [['1', -5.42], ['2', 5.42]]) label(t, 0.11, 0.16, s * 1.484, 1.86, z, s * Math.PI / 2, 'pas'); }
   for (const e of [-1, 1]) label(M.cislo, 0.88, 0.16, 0, 1.27, e * 7.682, e > 0 ? 0 : Math.PI, null);
-  const lamps = [-1, 1].map((e) => { const L = new Builder(), T = new Builder(); for (const s of [-1, 1]) { L.rod([s * 0.78, 1.27, e * 7.698], [s * 0.78, 1.27, e * 7.708], 0.1, 0xfff6dc, 18); T.rod([s * 1.08, 1.27, e * 7.698], [s * 1.08, 1.27, e * 7.708], 0.1, 0xff2a1a, 18); L.rod([s * 0.09, 3.86, e * 7.822], [s * 0.09, 3.86, e * 7.832], 0.08, 0xfff6dc, 18); } const m = new THREE.MeshBasicMaterial({ vertexColors: true }), a = new THREE.Mesh(L.build(), m), c = new THREE.Mesh(T.build(), m); g.add(a, c); return { white: a, red: c }; });
+  const lamps = [-1, 1].map((e) => { const L = new Builder(), T = new Builder(); for (const s of [-1, 1]) { L.rod([s * 0.78, 1.27, e * 7.698], [s * 0.78, 1.27, e * 7.708], 0.1, 0xfff6dc, 18); T.rod([s * 1.08, 1.27, e * 7.698], [s * 1.08, 1.27, e * 7.708], 0.1, 0xff2a1a, 18); L.rod([s * 0.09, 3.86, e * 7.982], [s * 0.09, 3.86, e * 7.992], 0.08, 0xfff6dc, 18); } const m = new THREE.MeshBasicMaterial({ vertexColors: true }), a = new THREE.Mesh(L.build(), m), c = new THREE.Mesh(T.build(), m); g.add(a, c); return { white: a, red: c }; });
   const head = new THREE.Group(), spots = [-1, 1].map((e) => { const s = new THREE.SpotLight(0xfff0d0, 0, 420, 0.24, 0.6, 1.1); s.position.set(0, 2.2, e * 8.1); s.target.position.set(0, 0.2, e * 60); head.add(s, s.target); return s; });
-  return { body: g, head, bogies: [-1, 1].map(() => podvozok(M.f.POD)), lamps, spots, napisy, dym: [0, 4.3, -0.6], ziara: { biela: [[-0.78, 1.27, 7.85], [0.78, 1.27, 7.85], [0, 3.86, 7.98]], cervena: [[-1.08, 1.27, 7.83], [1.08, 1.27, 7.83]] } };
+  return { body: g, head, bogies: [-1, 1].map(() => podvozok(M.f.POD)), lamps, spots, napisy, dym: [0, 4.3, -0.6], ziara: { biela: [[-0.78, 1.27, 7.85], [0.78, 1.27, 7.85], [0, 3.86, 8.14]], cervena: [[-1.08, 1.27, 7.83], [1.08, 1.27, 7.83]] } };
 }
 
 // ---------------------------------------------------------------- vnútro: dve stanovištia a strojovňa s chodbičkou
@@ -128,7 +132,7 @@ function interier(M) {
     for (const f of ['bocne', 'dvere']) { obvod(b, E(okno[f](s, -0.06)), 0.024, RUB); obvod(b, E(okno[f](s, -0.085)), 0.011, AL, 5); } b.box(s * 1.4, 3.055, -6.88, 0.05, 0.6, 0.05, W2).box(s * 1.36, 2.7, -6.78, 0.1, 0.045, 0.8, 0x24282a);
     for (const z of [-6.26, -5.68]) b.box(s * 1.41, 2.52, z, 0.05, 1.8, 0.045, ZAR); b.box(s * 1.41, 3.43, -5.97, 0.05, 0.045, 0.64, ZAR).box(s * 1.385, 2.1, -6.14, 0.04, 0.16, 0.06, 0x2b2f31).rod([s * 1.35, 2.11, -6.14], [s * 1.35, 2.11, -6.0], 0.014, 0xd8d8d0, 8); b.rod([s * 1.34, 2.0, -6.33], [s * 1.34, 3.2, -6.33], 0.015, 0xdfe2e0, 8); for (const y of [2.0, 3.2]) b.rod([s * 1.34, y, -6.33], [s * 1.42, y, -6.33], 0.011, 0xdfe2e0, 6);
     b.geo(new THREE.BoxGeometry(0.86, 0.12, 0.012), 0x2c3a34, new THREE.Matrix4().makeRotationX(1.1).setPosition(s * 0.62, 3.6, -7.3)); }
-  b.box(0, 3.13, -skloZ(0, 3.13) + 0.02, 0.09, 0.8, 0.06, W2).box(0, 3.6, -6.6, 2.86, 0.05, 2.12, 0xc3c8c0).box(0, 2.73, -7.57, 2.6, 0.06, 0.2, SILL); for (const s of [-1, 1]) b.box(s * 1.41, 3.53, -6.5, 0.05, 0.2, 1.95, WALL).box(s * 1.3, 3.55, -7.52, 0.36, 0.2, 0.2, W2); b.box(0, 3.67, -7.6, 2.9, 0.22, 0.06, W2); b.box(0, F - 0.04, -6.5, 2.86, 0.08, 1.9, FL); for (let i = 0; i < 9; i++) b.box(0.62, F + 0.012, -6.97 + i * 0.09, 0.9, 0.02, 0.05, 0x55595a);
+  b.box(0, 3.13, -skloZ(0, 3.13) + 0.05, 0.15, 0.8, 0.08, W2).box(0, 3.6, -6.6, 2.86, 0.05, 2.12, 0xc3c8c0).box(0, 2.73, -7.68, 2.6, 0.06, 0.42, SILL); for (const s of [-1, 1]) b.box(s * 1.41, 3.53, -6.5, 0.05, 0.2, 1.95, WALL).box(s * 1.3, 3.55, -7.52, 0.36, 0.2, 0.2, W2); b.box(0, 3.67, -7.6, 2.9, 0.22, 0.06, W2); b.box(0, F - 0.04, -6.5, 2.86, 0.08, 1.9, FL); for (let i = 0; i < 9; i++) b.box(0.62, F + 0.012, -6.97 + i * 0.09, 0.9, 0.02, 0.05, 0x55595a);
   // vybavenie: vysielačka so slúchadlom, hodiny, lampa, vešiak, tabuľky
   b.box(0, 3.56, -6.2, 0.7, 0.03, 0.2, 0xe9ebe4);
   // pult v pravostrannom usporiadaní podľa fotografií skutočného stanovišťa: všetko analógové
@@ -278,11 +282,11 @@ function interier(M) {
 }
 
 // ---------------------------------------------------------------- verzie
-const CERVENY = { R: 0xb4242b, KA: 0xb4242c, CR: 0xe2dfcf, RAM: 0x9fb2b9, GY: 0x5d5755, RIM: 0xe2dfd0, POD: 0x3d4144, PL: 0xa3a7a4 }, STRIEB = { R: 0xb5151c, KA: 0xb5151d, CR: 0xd3d8d8, RAM: 0x7f898e, GY: 0xa9adae, RIM: 0xb5151e, POD: 0x34383b, PL: 0x7f898f }, ZELENE = [0x7da08c, 0x4c7f68, 0x66706d, 0x2f6d72, 0x3f6b57, 0x3f8f7e], SIVE = [0xb4b7b4, 0x8d9291, 0x9b9f9e, 0x2b3f63, 0x7b807f, 0x24282b], MODRY = { R: 0x2b86cf, KA: 0x2b86ce, CR: 0xdcddd6, RAM: 0x8d979c, GY: 0x4c4a4d, RIM: 0xdcddd7, POD: 0x3d4145, PL: 0x8d979d };
+const CERVENY = { R: 0xb4242b, KA: 0xb4242c, CR: 0xe2dfcf, RAM: 0x9fb2b9, GY: 0x5d5755, RIM: 0xb4242d, POD: 0x3d4144, PL: 0xa3a7a4 }, STRIEB = { R: 0xb5151c, KA: 0xb5151d, CR: 0xd3d8d8, RAM: 0x7f898e, GY: 0xa9adae, RIM: 0xb5151e, POD: 0x34383b, PL: 0x7f898f }, ZELENE = [0x7da08c, 0x4c7f68, 0x66706d, 0x2f6d72, 0x3f6b57, 0x3f8f7e], SIVE = [0xb4b7b4, 0x8d9291, 0x9b9f9e, 0x2b3f63, 0x7b807f, 0x24282b], MODRY = { R: 0x2b86cf, KA: 0x2b86ce, CR: 0xdcddd6, RAM: 0x8d979c, GY: 0x4c4a4d, RIM: 0xdcddd7, POD: 0x3d4145, PL: 0x8d979d };
 
 /** farby, ktoré si hráč mení v depe */
 const farby = (f) => [
-  { id: 'hlavna', nazov: 'Horná časť skrine', diely: [f.R] }, { id: 'pas', nazov: 'Spodná časť skrine', diely: f.RIM === 0xb5151e ? [f.CR] : [f.CR, f.RIM] }, { id: 'kabina', nazov: 'Kabíny', diely: f.RIM === 0xb5151e ? [f.KA, f.RIM] : [f.KA] }, { id: 'ram', nazov: 'Rám', diely: [f.RAM] }, { id: 'strecha', nazov: 'Strecha', diely: [f.GY] },
+  { id: 'hlavna', nazov: 'Horná časť skrine', diely: [f.R] }, { id: 'pas', nazov: 'Spodná časť skrine', diely: f.RIM === 0xdcddd7 ? [f.CR, f.RIM] : [f.CR] }, { id: 'kabina', nazov: 'Kabíny', diely: f.RIM === 0xdcddd7 ? [f.KA] : [f.KA, f.RIM] }, { id: 'ram', nazov: 'Rám', diely: [f.RAM] }, { id: 'strecha', nazov: 'Strecha', diely: [f.GY] },
   { id: 'podvozok', nazov: 'Podvozky', diely: [f.POD] },
 ];
 

@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.47.2', '25. 12. 2026', 'Okuliarnik, Brejlovec a 757: okná stanovišťa sú vysunuté pred čelo ako na skutočných rušňoch, pribudol stredný stĺpik, madlo pod oknami a plná spodná časť čela.' ),
 		array( '0.47.1', '25. 12. 2026', 'Cesta na priecestí je jedna súvislá plocha: ide presne po ceste z mapy, plynule stúpa ku koľajam a na koncoch splynie s okolím. Čiary nadväzujú a koľajnice cez ňu prechádzajú bez prerušenia.' ),
 		array( '0.47.0', '25. 12. 2026', 'Rušeň 757: modernizovaný Okuliarnik s motorom Caterpillar, striebornou strechou, zvislými mrežami na bokoch, sivou kabínou a diagnostickou obrazovkou na pulte.' ),
 		array( '0.46.0', '25. 12. 2026', 'Vysielač Úložisko nad Havránkom podľa fotografií: 65 m vysoká priehradová veža s plošinami a anténami, vidno ju aj z diaľky z vlaku. Ostatné vysielače na Slovensku sú tiež priehradové veže, už nie domy.' ),
