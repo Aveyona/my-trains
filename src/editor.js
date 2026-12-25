@@ -85,6 +85,8 @@ function start(data, koncept) {
   async function prejdi(lon, lat, d) {
     const my = ++chod; let s = null, m = 1e9; for (const q of net.stations) { const k = Math.hypot((q.lon / 1e7 - lon) * 73, (q.lat / 1e7 - lat) * 111); if (k < m) { m = k; s = q; } } vyber(null); if (d) P.d = d;
     if (!net.raw || Math.hypot(net.X(lon * 1e7), net.Z(lat * 1e7)) > 30000) { pripravene = false; app.classList.add('cakaj'); net.setOrigin(s); world.reset(); grass.clear(); okolie.reset(); cars.reset(); ludia.reset(); let prvy = true; const X = net.X(lon * 1e7), Z = net.Z(lat * 1e7), add = (e, q) => { if (prvy) { prvy = false; land.origin(net.raw); } addNet(e, q); }; await Promise.race([zverejnene(X, Z, 4500), new Promise((r) => setTimeout(r, 3000))]); await Promise.all([net.load(X, Z, 4500, add), Promise.race([okolie.near(CFG.okolia || {}, X, Z, 9000), new Promise((r) => setTimeout(r, 3000))])]); if (my !== chod) return; app.classList.remove('cakaj'); if (prvy) { toast('Koľaje v okolí sa nenačítali, skús to znova.', true); return; } nacitane.x = X; nacitane.z = Z; pripravene = true; stC.clear(); znackyUprav(); }
+    { const X = net.X(lon * 1e7), Z = net.Z(lat * 1e7); if (Math.hypot(X - nacitane.x, Z - nacitane.z) > 1500) { // najprv koľaje a modely staníc, až potom krajina, inak by cez model presvital dom z mapy
+      app.classList.add('cakaj'); await Promise.race([Promise.all([net.load(X, Z, 3500, addNet), okolie.near(CFG.okolia || {}, X, Z, 6000)]), new Promise((r) => setTimeout(r, 8000))]); if (my !== chod) return; app.classList.remove('cakaj'); } }
     T.set(net.X(lon * 1e7), 0, net.Z(lat * 1e7)); T.y = zem(T.x, T.z); trees.last = null;
   }
   const nacitane = { x: 1e9, z: 0 };

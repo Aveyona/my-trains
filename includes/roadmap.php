@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.55.1', '25. 12. 2026', 'Editor: po skoku na vzdialenú stanicu sa najprv načítajú koľaje a model stanice, cez strechu už nepresvitajú domy z mapy.' ),
 		array( '0.55.0', '25. 12. 2026', 'Nový rušeň 240 „Laminátka“ s vlastnou kabínou, strojovňou a postupom spúšťania' ),
 		array( '0.54.0', '25. 12. 2026', 'Trať podľa skutočných podkladov: trolej nikde nekončí vo vzduchu (kotevný stožiar so závažím), nad viacerými koľajami ju drží priehradová brána. Nové priehradové stožiare v staniciach, lampy so stúpačkami a oblúkovým výložníkom, osvetľovacie veže s košom a zaoblené návestidlá so štítkom s označením.' ),
 		array( '0.53.0', '25. 12. 2026', 'Nové stanice s vlastným modelom: Liptovský Mikuláš (hala s pásom okien v streche, dvojpodlažné krídlo, dlhé kryté nástupište, prednádražie) a Výhybňa Paludza (vzhľad je zatiaľ odhad). V editore sú stanice s vlastným modelom označené a dajú sa vyfiltrovať. Cestné mosty majú plnú spodnú stranu.' ),
