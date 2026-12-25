@@ -47,7 +47,7 @@ const pole = (e) => { const C = e.c[e.n - 1], n = Math.max(1, Math.round(C / SP)
 /** kreslenie troleja v jednom štvorci; W = svet, b = skladačka vrstvy, klic = štvorec */
 export function trolej(W, b, runs, G, ox, oz, klic) {
   const net = W.net, w = [], sl = [], I = {}, daj = (t, X, Z, rot, y) => (I[t] || (I[t] = [])).push([X - ox, y, Z - oz, rot]), MS = W.brany || (W.brany = []);
-  const strop = (X, Z, m = 0) => (W.stropy || []).find((q) => odBudovy(q, X, Z) <= m), dom = (X, Z, m = 0.3) => strop(X, Z, 1) || W.buildings.some((q) => Math.abs(q.c[0] - X) < q.r + 6 && Math.abs(q.c[1] - Z) < q.r + 6 && odBudovy(q, X, Z) < m), st = (x, z) => { let d = 1e9, h = 1; for (const s of net.stations) { const q = Math.abs(s.x - x) + Math.abs(s.z - z); if (q < d) { d = q; h = s.halt; } } return d < (h ? 130 : 700); };
+  const strop = (X, Z, m = 0) => (W.stropy || []).find((q) => odBudovy(q, X, Z) <= m), dom = (X, Z, m = 0.3) => strop(X, Z, 1) || W.domMapa(X, Z, m) || W.buildings.some((q) => Math.abs(q.c[0] - X) < q.r + 6 && Math.abs(q.c[1] - Z) < q.r + 6 && odBudovy(q, X, Z) < m), st = (x, z) => { let d = 1e9, h = 1; for (const s of net.stations) { const q = Math.abs(s.x - x) + Math.abs(s.z - z); if (q < d) { d = q; h = s.halt; } } return d < (h ? 130 : 700); };
   const drot = (P, Q, h = 1) => { w.push(...P, ...Q); sl.push(h, h); }, rel = (x, y, z) => [x - ox, y, z - oz];
 
   /** záves troleja pod nosníkom vo výške yb na mieste, kde ho križuje elektrifikovaná koľaj */

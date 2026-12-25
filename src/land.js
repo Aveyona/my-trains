@@ -8,6 +8,7 @@ import { POC, SNEH } from './rocne.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
 import { Mosty } from './mosty.js';
+import { domyBezRezov, tvarStrechy } from './strechy.js';
 import { useky, zarez, zarezPodjazdy } from './zarez.js';
 import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
@@ -228,13 +229,13 @@ export class Land {
     for (const t of tiles) for (const f of t.transportation || []) { if (f.t !== 2 || f.b || !(ROADS[f.c] >= 5 && ROADS[f.c] <= 8) || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C || hash2(Math.round(f.r[0][0] / 400), Math.round(f.r[0][1] / 400)) % 5 > 1) continue; const o = sirka(f) / 2 + 4.4; for (const g of f.r) { let zb = 4; for (let i = 2; i < g.length; i += 2) { const dx = g[i] - g[i - 2], dz = g[i + 1] - g[i - 1], L = Math.hypot(dx, dz) || 1; for (; zb < L; zb += ALEJ === 8 ? 9 : 14) for (const s of [-1, 1]) { const x = g[i - 2] + dx * zb / L - dz / L * o * s, z = g[i - 1] + dz * zb / L + dx / L * o * s, h = hash2(Math.round(x), Math.round(z)); if (h % 8 && inC(x, z) && this.at(x, z)[3] < 100) put(x, z, ALEJ, 0.7 + h % 35 / 100, true); } zb -= L; } } }
     // domy
     const B = { p: [], n: [], c: [], u: [] }, poi = []; for (const t of tiles) for (const f of t.poi || []) poi.push([f.r[0][0], f.r[0][1]]);
-    for (const t of tiles) for (const f of t.building || []) {
-      if (f.t !== 3 || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue; const g = f.r[0], n = g.length / 2 - 1; if (n < 3) continue;
+    for (const { f, g, rez } of domyBezRezov(this.need(cx, cz).filter(([a]) => a.ok === 1).map(([a]) => a), this.t, Z, this.extra)) {
+      if (f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue; const n = g.length / 2 - 1; if (n < 3) continue;
       let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += g[2 * i] / n; az += g[2 * i + 1] / n; } if (!inC(ax, az)) continue; const id = Math.round(ax) + ',' + Math.round(az); if (seen.has(id)) continue; seen.add(id);
       if (this.world.oblasti.some((q) => vnutri(q, ax, az))) continue;
       if (this.world.buildings.some((b) => odBudovy(b, ax, az) < 3) || nearT(ax, az, 5) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true) || this.world.buildings.some((b) => b.ob && Math.abs(b.c[0] - ax) < 90 && Math.abs(b.c[1] - az) < 90 && vnutri(P, b.c[0], b.c[1])) || this.world.skryte.some((b) => Math.abs(b[0] - ax) < 150 && Math.abs(b[1] - az) < 150 && vnutri(P, b[0], b[1]))) continue; } // dom nesmie stáť na trati
       if (this.up && this.up.skr('dom', ax, az)) continue;
-      const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const tp = house(B, g, n, ov && ov.h ? ov.h : f.h || 5, ax, az, ox, oz, (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[0]; }, KR, poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), ov && ov.farba);
+      const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const tp = house(B, g, n, ov && ov.h ? ov.h : f.h || 5, ax, az, ox, oz, (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[0]; }, KR, poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), ov && ov.farba, rez);
       if (tp) ch.hs.push({ g, n, ax, az, top: tp, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 });
       const h = hash2(Math.round(ax), Math.round(az)); if (h % 3 === 0 && T.length < 4000) { const an = h % 628 / 100, d = 11 + h % 7; put(ax + Math.cos(an) * d, az + Math.sin(an) * d, h % 5 ? KR.o[(h >>> 3) % KR.o.length] : 4, 0.5 + (h % 40) / 100); }
     }
@@ -362,7 +363,7 @@ function veza(tri, X, Z, ux, uz, sir, y0, H) {
   tyc(W(0, T, 0), W(0, H * 0.96, 0), 0.42, BI); tyc(W(0, H * 0.96, 0), W(0, H, 0), 0.09, CE); return y0 + H;
 }
 
-function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba) {
+function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba, rez) {
   const id = hash2(Math.round(ax * 2), Math.round(az * 2)), sd = 1 + id % 97, wall = farba || (KR.p > 0.7 && KR.m[0] !== 11 && id % 6 === 0 ? [0.24, 0.13, 0.07] : KR.m[0] === 11 || KR.p < 0.1 ? PJ[id % PJ.length] : PL[id % PL.length]), sev = KR.p > 0.7 && KR.m[0] !== 11, SR = sev ? RS : KR.p < 0.1 || KR.m[0] === 11 ? RJ : RF, roof = SR[(id >>> 4) % SR.length]; let ar = 0, lo = 1e9, hi = -1e9, L = 0, ux = 1, uz = 0;
   for (let i = 0; i < n; i++) { const x = g[2 * i], z = g[2 * i + 1], x2 = g[2 * i + 2], z2 = g[2 * i + 3], l = Math.hypot(x2 - x, z2 - z), y = gy(x, z); ar += x * z2 - x2 * z; lo = Math.min(lo, y); hi = Math.max(hi, y); if (l > L) { L = l; ux = (x2 - x) / l; uz = (z2 - z) / l; } }
   const cw = ar > 0 ? 1 : -1; ar = Math.abs(ar) / 2; if (ar < 8) return 0;
@@ -371,15 +372,28 @@ function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba) {
   if (!church && H >= 35 && n <= 8 && H / Math.sqrt(ar) > 3.2) return veza(tri, ax, az, ux, uz, Math.sqrt(ar), lo, H); // vysielač, nie dom
   for (let i = 0; i < n; i++) { let a = [g[2 * i], g[2 * i + 1]], b = [g[2 * i + 2], g[2 * i + 3]]; if (cw > 0) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 2.9)) * 2.9, v0 = base - hi, w = ar < 28 || l < 2.2 ? 0 : sd, P = [[a[0], base, a[1]], [b[0], base, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]], U = [[0, v0, w], [k, v0, w], [k, h, w], [0, h, w]]; tri(P[0], P[1], P[2], wall, U[0], U[1], U[2]); tri(P[0], P[2], P[3], wall, U[0], U[2], U[3]); }
   const R = [0, 0, 0];
-  if (small) { // sedlová strecha nad opísaným obdĺžnikom
-    let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9; for (let i = 0; i < n; i++) { const a = g[2 * i] * ux + g[2 * i + 1] * uz, c = -g[2 * i] * uz + g[2 * i + 1] * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); c0 = Math.min(c0, c); c1 = Math.max(c1, c); }
-    if (c1 - c0 > a1 - a0) { [ux, uz] = [-uz, ux]; [a0, a1, c0, c1] = [c0, c1, -a1, -a0]; } const e = ar < 28 ? 0.25 : 0.5, rh = (c1 - c0) / 2 * ((sev ? 0.86 : SR === RJ ? 0.55 : 0.62) + (id % 4) * 0.09), cm = (c0 + c1) / 2, hw = (c1 - c0) / 2 + e, dn = e * rh / ((c1 - c0) / 2), Q = (a, c, y) => [a * ux - c * uz, y, a * uz + c * ux];
-    const hip = id % 5 === 0 ? Math.min(hw, (a1 - a0) / 2) : 0, r0 = Q(a0 - (hip ? -hip : e), cm, top + rh), r1 = Q(a1 + (hip ? -hip : e), cm, top + rh), A = Q(a0 - e, cm - hw, top - dn), D = Q(a1 + e, cm - hw, top - dn), F = Q(a0 - e, cm + hw, top - dn), G = Q(a1 + e, cm + hw, top - dn), s = [0, 0, 0], t = [0, hw, 0];
+  const TV = small && !rez ? tvarStrechy(g, n) : { druh: 'plocha' };
+  /** sedlo alebo valba nad obdĺžnikom [a0, a1] × [c0, c1] v smere vx, vz; z0, z1 = koniec zapustený do inej strechy */
+  const nad = (vx, vz, a0, a1, c0, c1, valba, z0, z1, mr) => {
+    const e = ar < 28 ? 0.25 : 0.5, rh = Math.min(mr, (c1 - c0) / 2 * ((sev ? 0.86 : SR === RJ ? 0.55 : 0.62) + (id % 4) * 0.09)), cm = (c0 + c1) / 2, hw = (c1 - c0) / 2 + e, dn = e * rh / ((c1 - c0) / 2), Q = (a, c, y) => [a * vx - c * vz, y, a * vz + c * vx], e0 = z0 ? 0 : e, e1 = z1 ? 0 : e;
+    const hip = valba ? Math.min(hw, (a1 - a0) / 2) : 0, r0 = Q(a0 - (hip ? -hip : e0), cm, top + rh), r1 = Q(a1 + (hip ? -hip : e1), cm, top + rh), A = Q(a0 - e0, cm - hw, top - dn), D = Q(a1 + e1, cm - hw, top - dn), F = Q(a0 - e0, cm + hw, top - dn), G = Q(a1 + e1, cm + hw, top - dn), s = [0, 0, 0], t = [0, hw, 0];
     tri(D, A, r0, roof, s, s, t); tri(D, r0, r1, roof, s, t, t); tri(F, G, r1, roof, s, s, t); tri(F, r1, r0, roof, s, t, t); const sf = [0.3, 0.27, 0.22]; tri(A, D, r1, sf, R, R, R); tri(A, r1, r0, sf, R, R, R); tri(G, F, r0, sf, R, R, R); tri(G, r0, r1, sf, R, R, R);
-    if (hip) { tri(A, F, r0, roof, s, s, t); tri(G, D, r1, roof, s, s, t); } else { const g0 = Q(a0, cm - hw + e, top), g1 = Q(a0, cm + hw - e, top), g2 = Q(a0, cm, top + rh - 0.02), k0 = Q(a1, cm - hw + e, top), k1 = Q(a1, cm + hw - e, top), k2 = Q(a1, cm, top + rh - 0.02); tri(g0, g1, g2, wall, R, R, R); tri(k1, k0, k2, wall, R, R, R); }
-    if (ar > 60) { const [x, , z] = Q((a0 + a1) / 2 + 1.2, cm + hw * 0.35, 0), y = top + rh * 0.5; boxT(tri, x, z, 0.32, y, top + rh + 0.7, [0.3, 0.13, 0.09]); }
+    if (hip) { tri(A, F, r0, roof, s, s, t); tri(G, D, r1, roof, s, s, t); } else { const g0 = Q(a0, cm - hw + e, top), g1 = Q(a0, cm + hw - e, top), g2 = Q(a0, cm, top + rh - 0.02), k0 = Q(a1, cm - hw + e, top), k1 = Q(a1, cm + hw - e, top), k2 = Q(a1, cm, top + rh - 0.02); if (!z0) tri(g0, g1, g2, wall, R, R, R); if (!z1) tri(k1, k0, k2, wall, R, R, R); }
+    return [Q((a0 + a1) / 2 + 1.2, cm + hw * 0.35, 0), rh];
+  };
+  if (TV.druh !== 'plocha') { let km;
+    if (TV.druh === 'okraj') { // skosený dom: strecha sleduje okraj pôdorysu, hrebeň v dlhšej osi
+      let { ux: vx, uz: vz, a0, a1, c0, c1 } = TV; if (c1 - c0 > a1 - a0) { [vx, vz] = [-vz, vx]; [a0, a1, c0, c1] = [c0, c1, -a1, -a0]; } const w = (c1 - c0) / 2, rh = w * (sev ? 0.75 : 0.55), P = []; let ca = 0, cc = 0; for (let i = 0; i < n; i++) { const x = g[2 * i], z = g[2 * i + 1], p = [x * vx + z * vz, -x * vz + z * vx]; P.push(p); ca += p[0] / n; cc += p[1] / n; } if (cw > 0) P.reverse();
+      const m = Math.max(0, (a1 - a0) / 2 - w), am = (a0 + a1) / 2, Q = (a, c, y) => [a * vx - c * vz, y, a * vz + c * vx], H = P.map(([a]) => Q(Math.max(am - m, Math.min(am + m, a)), cc, top + rh)), E = P.map(([a, c]) => { const l = Math.hypot(a - ca, c - cc) || 1; return Q(a + (a - ca) / l * 0.6, c + (c - cc) / l * 0.6, top - 0.6 * rh / w); }), s = [0, 0, 0], t = [0, w, 0];
+      for (let i = 0; i < n; i++) { const k = (i + 1) % n; tri(E[i], E[k], H[k], roof, s, s, t); tri(E[k], E[i], H[i], [0.3, 0.27, 0.22], R, R, R); if (Math.hypot(H[i][0] - H[k][0], H[i][2] - H[k][2]) > 0.05) { tri(E[i], H[k], H[i], roof, s, t, t); } } km = [Q(am + 1.2, cc + w * 0.35, 0), rh]; void ca;
+    } else { const { ux: vx, uz: vz } = TV, kr = TV.druh === 'kridla' ? TV.K : [[TV.a0, TV.a1, TV.c0, TV.c1]], hl = kr[0], mr = 99; let hr = 99;
+      kr.forEach(([a0, a1, c0, c1], i) => { let po = a1 - a0 >= c1 - c0, z0 = 0, z1 = 0; // po = hrebeň v smere osi a
+        if (i) { const dt = (x, y) => Math.abs(x - y) < 0.8, pr = (p, q, r, s) => Math.min(q, s) - Math.max(p, r) > 0.8; let b = null; for (const q of kr.slice(0, i)) { const a = pr(c0, c1, q[2], q[3]) && (dt(a0, q[1]) ? -1 : dt(a1, q[0]) ? 1 : 0), c = !a && pr(a0, a1, q[0], q[1]) && (dt(c0, q[3]) ? -1 : dt(c1, q[2]) ? 1 : 0); if (a || c) { b = { q, a, c }; break; } }
+          if (b) { const dl = b.a ? a1 - a0 : c1 - c0, si = b.a ? c1 - c0 : a1 - a0; if (dl * 1.5 > si) po = !!b.a; const v = (b.a ? b.q[1] - b.q[0] : b.q[3] - b.q[2]) / 2, k = b.a || b.c, o = Math.min(v, si * 0.75 + 0.5); if ((po && b.a) || (!po && b.c)) { if (b.a) { if (k > 0) { a1 += o; z1 = 1; } else { a0 -= o; z0 = 1; } } else if (k > 0) { c1 += o; z1 = 1; } else { c0 -= o; z0 = 1; } } } }
+        const r = po ? nad(vx, vz, a0, a1, c0, c1, kr.length < 2 && id % 5 === 0, z0, z1, i ? hr : mr) : nad(-vz, vx, c0, c1, -a1, -a0, kr.length < 2 && id % 5 === 0, z0, z1, i ? hr : mr); if (!i) { km = r; hr = r[1]; } }); void hl; }
+    if (ar > 60) { const [[x, , z], rh] = km, y = top + rh * 0.5; boxT(tri, x, z, 0.32, y, top + rh + 0.7, [0.3, 0.13, 0.09]); }
   } else { const ct = []; for (let i = 0; i < n; i++) ct.push(new THREE.Vector2(g[2 * i], g[2 * i + 1])); const col = ar > 1500 ? [0.30, 0.31, 0.32] : [0.24, 0.235, 0.225]; for (const f of THREE.ShapeUtils.triangulateShape(ct, [])) { const q = f.map((i) => [ct[i].x, top - 0.02, ct[i].y]); const c = (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]); if (c > 0) tri(q[0], q[2], q[1], col, R, R, R); else tri(q[0], q[1], q[2], col, R, R, R); } }
   if (church && ar > 60) { const [x, z] = [ax + ux * L * 0.42, az + uz * L * 0.42], y = top + 13; boxT(tri, x, z, 2.4, base, y, [0.68, 0.65, 0.56]); const s = 2.8; for (const [a, b, c, d] of [[-s, -s, s, -s], [s, -s, s, s], [s, s, -s, s], [-s, s, -s, -s]]) tri([x + c, y, z + d], [x + a, y, z + b], [x, y + 11, z], [0.12, 0.17, 0.13], R, R, R); }
-  return small ? top + 3.2 : top;
+  return TV.druh !== 'plocha' ? top + 3.2 : top;
 }
 function boxT(tri, x, z, r, y0, y1, col) { const R = [0, 0, 0]; for (const [a, b, c, d] of [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]]) { const p = [x + c, y0, z + d], q = [x + a, y0, z + b], u = [x + a, y1, z + b], v = [x + c, y1, z + d]; tri(p, q, u, col, R, R, R); tri(p, u, v, col, R, R, R); } const q = (a, b) => [x + a * r, y1, z + b * r]; tri(q(-1, -1), q(-1, 1), q(1, 1), col, R, R, R); tri(q(-1, -1), q(1, 1), q(1, -1), col, R, R, R); }

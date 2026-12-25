@@ -93,6 +93,17 @@ export class World {
 
   reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.brany = []; this.plochy = []; this.stropy = []; this.skryte = []; this.dlazby = []; this.oblasti = []; this.domin = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
+  /** stojí bod v dome z mapy alebo bližšie než r? Kým mapa nie je načítaná, null */
+  domMapa(x, z, r = 0.3) {
+    const T = this.land && this.land.t; if (!T) return null; const tx = Math.floor(T.tx(x, 14)), ty = Math.floor(T.ty(z, 14)), t = T.v.get('14/' + tx + '/' + ty); if (!t || t.ok !== 1) return null; const D = t.data, S = 25;
+    if (!D.sietD) { D.sietD = new Map(); for (const f of D.building || []) { if (f.t !== 3) continue; const g = f.r[0], P = []; let ax = 0, az = 0; for (let i = 0; i + 3 < g.length; i += 2) { P.push([g[i], g[i + 1]]); ax += g[i]; az += g[i + 1]; } if (P.length < 3) continue; ax /= P.length; az /= P.length; if (this.net.near(ax, az, 6) < 5) continue; /* taký dom sa nekreslí */ const q = { P, x0: f.x0 - 1.5, x1: f.x1 + 1.5, z0: f.z0 - 1.5, z1: f.z1 + 1.5 }; for (let i = Math.floor(q.x0 / S); i <= Math.floor(q.x1 / S); i++) for (let j = Math.floor(q.z0 / S); j <= Math.floor(q.z1 / S); j++) { const k = i + ',' + j; if (!D.sietD.has(k)) D.sietD.set(k, []); D.sietD.get(k).push(q); } } }
+    return (D.sietD.get(Math.floor(x / S) + ',' + Math.floor(z / S)) || []).some((q) => { if (x < q.x0 || x > q.x1 || z < q.z0 || z > q.z1) return false; if (vnutri(q.P, x, z)) return !this.skryte.some((b) => vnutri(q.P, b[0], b[1])); return q.P.some((a, i) => { const b = q.P[(i + 1) % q.P.length], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1e-9))); return Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z) < r; }) && !this.skryte.some((b) => vnutri(q.P, b[0], b[1])); });
+  }
+  /** štvorec postavený skôr, než sa načítala mapa: ak jeho stožiar, lampa alebo veža vyšli v dome, postaví sa znova */
+  opravStoziare() {
+    for (const [k, g] of this.loaded) { if (!g.userData.bezMapy) continue; const cx = g.position.x + C / 2, cz = g.position.z + C / 2; if (this.domMapa(cx, cz) === null) continue; g.userData.bezMapy = false; let zle = false; g.traverse((m) => { if (zle || !m.isInstancedMesh || !['veza', 'lampa', 'mast', 'mast2', 'mreza', 'mreza2', 'kotva'].includes(m.name)) return; const e = m.instanceMatrix.array; for (let i = 0; i < m.count && !zle; i++) zle = this.domMapa(e[16 * i + 12] + g.position.x, e[16 * i + 14] + g.position.z, 0.1) === true; });
+      if (zle) { this.dispose(g); this.loaded.delete(k); } return; }
+  }
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); if (this.brany && g.userData.klic) this.brany = this.brany.filter((q) => q.klic !== g.userData.klic); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG && !o.geometry.userData.spol) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
   put(x, z, kind, v) {
@@ -373,7 +384,8 @@ export class World {
     const pre = new Set(); for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const k = Math.floor(w[0] / C) + ',' + Math.floor(w[1] / C); if (pre.has(k)) continue; pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([w[2], k]); }
     for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (!this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
-    for (const [, k] of todo.slice(0, max)) { const g = this.build(k); this.loaded.set(k, g); this.scene.add(g); }
+    this.opravStoziare();
+    for (const [, k] of todo.slice(0, max)) { const g = this.build(k); g.userData.bezMapy = this.domMapa(g.position.x + C / 2, g.position.z + C / 2) === null; this.loaded.set(k, g); this.scene.add(g); }
     for (const [k, g] of this.loaded) {
       const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
       if (g.userData.sleepers) g.userData.sleepers.visible = d < 900;

@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.112.0', '25. 12. 2026', 'Strechy domov držia pôdorys: domy v tvare L a T majú krídla s vlastným hrebeňom, domy na hranici mapy nie sú dvakrát. Nedokončené mosty sa nekreslia, stožiare a osvetľovacie veže nestoja v domoch. Trať Banská Bystrica – Margecany: 21 ďalších staníc s vlastným modelom: Beňuš, Brezno mesto, Brezno-Halny, Brezno-Rohozná, Brusno kúpele, Chvatimech, Dedinky, Dobšinská Ľadová Jaskyňa, Gašparovo, Gelnica mesto, Helcmanovce, Hnilec, Horná Štubňa obec, Hronec, Lopej, Medzibrod, Nálepkovo, Nálepkovo-Peklisko, Stratená, Telgárt penzión, Červená Skala.' ),
 		array( '0.111.0', '25. 12. 2026', 'Kód 666 v chate vo vlaku zasa zaberie na prvýkrát: v každej novej jazde začína vypnutý, stav vidno hore pri rýchlosti aj v chate. Okno chatu už nezakrýva hlášky' ),
 		array( '0.110.1', '25. 12. 2026', 'Poruchy rušňa sú len ojedinelé a iba pri dlhých jazdách, najskôr po 40 km' ),
 		array( '0.110.0', '25. 12. 2026', 'Pomalý náraz do stojaceho vlaku (do 15 km/h) už nie je havária, vlak potom pripojíš klávesom G aj s rušňom. Vlak, do ktorého niekto narazil, z trate nezmizne a zdržaný vlak odíde až po uvoľnení trate. Karty udalostí, vysielačka a upozornenia sú vľavo pod sebou a nezakrývajú výhľad' ),
