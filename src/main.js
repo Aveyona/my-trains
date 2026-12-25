@@ -394,9 +394,10 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     <p class="popis" data-m="popis"></p>
     <div class="lab">Kvalita detailov</div>
     <div class="seg" data-m="q" role="group" aria-label="Kvalita detailov">${Object.entries(QUAL).map(([k, v]) => `<button data-v="${k}">${v.name}</button>`).join('')}</div>
+    <label>Ostrosť obrazu <select data-m="ostr">${[['auto', 'Automatická podľa rýchlosti počítača'], ['plna', 'Plná, vždy ostrý obraz'], ['stredna', 'Stredná (80 %)'], ['usporna', 'Úsporná (60 %), najrýchlejšia']].map(([k, n]) => `<option value="${k}"${k === store.get('ostrost', 'auto') ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="lab" data-m="katl">Rušeň podľa kategórie</div><div class="mt-kat" data-m="katr" role="group" aria-label="Kategória rušňov"></div>
     <label>Rušeň <select data-m="rusen"></select></label>
-    <label>Mimoriadne udalosti <select data-m="udal"><option value="1">Zapnuté</option><option value="0"${store.get('udalosti', 1) ? '' : ' selected'}>Vypnuté</option></select></label>
+    <label>Misie a udalosti počas jazdy <select data-m="udal"><option value="1">Zapnuté</option><option value="0"${store.get('udalosti', 1) ? '' : ' selected'}>Vypnuté</option></select></label>
     <label>Noc <select data-m="noc"><option value="1">Ako v skutočnosti</option><option value="0"${store.get('noc', 1) ? '' : ' selected'}>Vypnutá, vždy deň</option></select></label>
     <label>Ostatné vlaky <select data-m="ai"><option value="1">Podľa cestovného poriadku</option><option value="0"${store.get('aivlaky', 1) ? '' : ' selected'}>Vypnuté</option></select></label>
     <label>Spúšťanie rušňa <select data-m="start"><option value="1">Celý postup v stanici</option><option value="0"${store.get('start', 1) ? '' : ' selected'}>Rušeň je pripravený</option></select></label>
@@ -434,6 +435,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   M('east').onclick = (e) => { if (e.target.dataset.v) { sel.east = e.target.dataset.v === '1'; mark(); again(); } };
   for (const [m, q] of [['rok', 'rok'], ['poc', 'typ']]) M(m).onchange = (e) => { pocasie.volba[q] = e.target.value; store.set('pocasie', pocasie.volba); pocasie.a = null; pocasie.pok = 0; obdobieKrajiny(); obloha(); };
   M('start').onchange = (e) => store.set('start', +e.target.value);
+  M('ostr').onchange = (e) => { ostr = e.target.value; store.set('ostrost', ostr); scale = zacScale(); slow = rychle = 0; size(); };
   M('udal').onchange = (e) => store.set('udalosti', +e.target.value);
   M('noc').onchange = (e) => { store.set('noc', +e.target.value); obloha(); };
   M('ai').onchange = (e) => { store.set('aivlaky', +e.target.value); };
@@ -469,8 +471,8 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
 
   function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pr) * scale); renderer.setSize(w, h, false); cam.aspect = cabCam.aspect = w / h; cam.updateProjectionMatrix(); cabCam.updateProjectionMatrix(); sizeMap(); }
-  let scale = 1;
-  function quality() { Q = QUAL[qn]; cestujuci.max = Math.min(180, Q.cars + 20); scale = 1; sky.shadow(Q.shadow || 512, Q.half); sky.tiene = !!Q.shadow; sky.sun.castShadow = sky.tiene && sky.sivo < 0.8; grass.set(Q.grass, Q.gr); world.range = Math.min(1700, Q.range + 200); trees.nearR = Q.tn; trees.last = null; if (land.dens !== Q.dens) { land.dens = Q.dens; land.reset(); } land.range = Q.range; land.ah = world.ah = Q.ah; vlak.detail(qn === 'high' || qn === 'full'); cars.max = Q.cars; ai.max = Q.ai; if (land.full !== (qn === 'full')) { land.full = qn === 'full'; land.reset(); land.fRe = true; } size(); }
+  let scale = 1, rychle = 0, cakajO = 12, zvysene = -1e9; let ostr = store.get('ostrost', 'auto'); const zacScale = () => ({ stredna: 0.8, usporna: 0.6 })[ostr] || 1;
+  function quality() { Q = QUAL[qn]; cestujuci.max = Math.min(180, Q.cars + 20); scale = zacScale(); sky.shadow(Q.shadow || 512, Q.half); sky.tiene = !!Q.shadow; sky.sun.castShadow = sky.tiene && sky.sivo < 0.8; grass.set(Q.grass, Q.gr); world.range = Math.min(1700, Q.range + 200); trees.nearR = Q.tn; trees.last = null; if (land.dens !== Q.dens) { land.dens = Q.dens; land.reset(); } land.range = Q.range; land.ah = world.ah = Q.ah; vlak.detail(qn === 'high' || qn === 'full'); cars.max = Q.cars; ai.max = Q.ai; if (land.full !== (qn === 'full')) { land.full = qn === 'full'; land.reset(); land.fRe = true; } size(); }
 
   // ------------------------------------------------------------ depo
   // počas pozastavenej jazdy si depo vystavuje vlastný rušeň, vlak na trati ostane, aký je
@@ -487,6 +489,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   // ------------------------------------------------------------ mimoriadne udalosti
   const zasah = new Zasah({ scene, ces: cestujuci, world, net, vypravca, loco: () => loco.body, flip: () => S.flip, snd }), udal = new Udalosti({ app, S, I, net, center, esc, toast: (t, c) => toast(t, c), snd, radio: (k, t) => radio.prijmi(k, t), vlak: () => vlak, zasah, api: (b) => online.api(b),
     zap: () => !!(online && naTrati() && store.get('udalosti', 1) && !S.start && !S.zla && !(online.cp && (online.cp.zav || online.cp.bocna || online.cp.ponuka || online.cp.hotovo || (online.praca.d !== null && online.praca.d < 4000)))),
+    gvd: () => !!(online && online.cp && online.cp.gvd),
     brzda: () => { S.power = 0; S.emerg = true; S.brake = 10; snd.puff(0.4, 2.2); },
     posun: () => { const c = online && online.cp; if (!c) return; c.cakal = Math.min(36e5, (c.cakal || 0) + 18e4); if (!c.gvd) for (let i = c.i; i < c.body.length; i++) { c.body[i].pr += 18e4; c.body[i].od += 18e4; } online.cpPanel(); } });
   const kartaR = new Karta(app, { hrac: CFG.hrac, S, posli, esc, login: CFG.loginUrl || '/', stanica: (i) => (net.stations[i] || {}).name || '?', rusen: () => model.id, menoRusna: (id) => (RUSNE.find((q) => q.id === id) || { nazov: 'Rad ' + id }).nazov,
@@ -551,7 +554,10 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
   function loop(t) {
     requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (depo.otv) { depo.krok(raw); depo.kresli(); return; } fN++; if (t - fT >= 500) { if (fT) fps.textContent = Math.round(fN * 1000 / (t - fT)) + ' FPS'; fN = 0; fT = t; } let dt = Math.min(0.6, raw); while (dt > 0.1) { step(0.1); dt -= 0.1; } step(dt); draw(); // pomalé snímky nespomalia vlak
-    if (S.run) { slow += raw > 0.5 ? 0 : raw > 0.034 ? raw : -raw * 2; slow = Math.max(0, slow); if (slow > 5 && scale > 0.6) { scale -= 0.15; slow = 0; size(); } } // slabší počítač: jemne znížiť rozlíšenie
+    if (S.run && ostr === 'auto') { // slabší počítač: jemne znížiť rozlíšenie, po zrýchlení ho vrátiť
+      slow += raw > 0.5 ? 0 : raw > 0.034 ? raw : -raw * 2; slow = Math.max(0, slow); rychle = raw < 0.024 ? rychle + raw : Math.max(0, rychle - raw * 4);
+      if (slow > 5 && scale > 0.6) { scale -= 0.15; slow = rychle = 0; if (t - zvysene < 40000) cakajO = Math.min(200, cakajO * 2); size(); } else if (rychle > cakajO && scale < 1) { scale = Math.min(1, scale + 0.15); rychle = 0; zvysene = t; size(); }
+    }
   }
   // na pozadí prehliadač nekreslí a zastaví requestAnimationFrame: jazdu vtedy posúva časovač vo vlastnom vlákne
   const pozadie = () => { const t = performance.now(); if (!last || depo.otv || (!document.hidden && t - last < 400)) return; /* aj viditeľné, ale zakryté okno */ let d = Math.min(5, (t - last) / 1000); last = t; while (d > 0.001) { const k = Math.min(0.1, d); step(k); d -= k; } };

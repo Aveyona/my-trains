@@ -5,7 +5,7 @@ export const BOCNE = {
   lekar: { n: 'Záchranár', xp: 70, eur: 200, body: 15 },
   plynulo: { n: 'Pokojná jazda', xp: 80, eur: 200, body: 20 },
 };
-const CO = ['lieky pre nemocnicu', 'náhradný diel pre depo', 'poštu', 'krv pre transfúznu stanicu', 'zabudnutý kufor'];
+export const CO = ['lieky pre nemocnicu', 'náhradný diel pre depo', 'poštu', 'krv pre transfúznu stanicu', 'zabudnutý kufor'];
 
 /** vyberie úlohu podľa zostávajúcich zastávok; meno = názov stanice, hm = čas */
 export function ponuka(cp, meno, hm, mes, rnd = Math.random) {

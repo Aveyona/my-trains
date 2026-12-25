@@ -22,6 +22,11 @@ const MYTN_UDALOSTI = array(
 	'pasovane'  => array( 230, 700, 35, 55 ),
 	'unik'      => array( 260, 800, 40, 60 ),
 	'vozne'     => array( 160, 450, 25, 40 ),
+	// pôvodné bočné misie, odmeny rovnaké ako v MYTN_BOCNE
+	'presne'    => array( 60, 150, 15, 20 ),
+	'balik'     => array( 90, 250, 20, 28 ),
+	'lekar'     => array( 70, 200, 15, 60 ),
+	'plynulo'   => array( 80, 200, 20, 20 ),
 );
 const MYTN_UDALOST_ODSTUP = 180; // sekúnd medzi dvoma odmenami
 
@@ -56,8 +61,10 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 	}
 	$k = empty( $in['bonus'] ) ? 1 : 1.4;
 	$r = array( 'xp' => (int) round( $o[0] * $k ), 'peniaze' => (int) round( $o[1] * $k ), 'body' => (int) round( $o[2] * $k ) );
-	mytn_pripis( $uid, $r['xp'], $r['peniaze'], 0, false, 'udalost', false, $r['body'] );
+	mytn_pripis( $uid, $r['xp'], $r['peniaze'], 0, false, isset( MYTN_BOCNE[ $typ ] ) ? 'bocna' : 'udalost', false, $r['body'] );
 	mytn_pripis( $uid, 0, 0, 0, false, 'u_' . $typ, false );
-	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB -- zdržanie pri zásahu nie je meškanie
+	if ( ! in_array( $typ, array( 'presne', 'plynulo' ), true ) ) {
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB -- zdržanie pri zásahu nie je meškanie
+	}
 	return $r + array( 'profil' => mytn_profil( $uid ) );
 }
