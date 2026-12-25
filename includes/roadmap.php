@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.90.0', '25. 12. 2026', 'Hráči a vlaky z cestovného poriadku na seba čakajú rovnako u každého. Keď je oproti alebo na križovaní koľají vlak, ktorý už vyšiel, dostaneš Stoj. Vlak v stanici zase nevyjde, kým máš cestu pridelenú ty, na mape uvidíš, že čaká na hráča' ),
 		array( '0.89.1', '25. 12. 2026', 'Dlažba a obrubník pred stanicou už nezasahujú do koľaje: Studený Potok, Kraľovany a Východná.' ),
 		array( '0.89.0', '25. 12. 2026', 'Spoločné koľajisko: jazdnú cestu prideľuje v jazde online server a tú istú koľaj nedostanú dva vlaky oproti sebe. Kým cestu drží iný hráč, tvoje návestidlo ukazuje Stoj a jeho výhybku neprehodíš. Výhybky ostanú tak, ako ich nechal posledný vlak. Trasa sa obsadenej koľaji v stanici sama vyhne' ),
 		array( '0.88.0', '25. 12. 2026', 'Trať Bratislava – Štúrovo: 20 ďalších staníc a zastávok s vlastným modelom: Bernolákovo, Diakovce, Dvory nad Žitavou, Gbelce, Ivanka pri Dunaji, Jatov, Mužla, Nová Vieska, Pribeta, Pusté Úľany, Reca, Senec, Sládkovičovo, Strekov, Topoľnica, Trnovec nad Váhom, Tvrdošovce, Veľký Biel, Ľudovítov, Šaľa. Listy stromov tesne pri kamere sa už nenaťahujú do dlhých pásov.' ),
