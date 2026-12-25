@@ -45,6 +45,7 @@ function mytn_roadmap() {
 			array( 'Základ: kamera, hľadanie, vrstvy, výber a skrytie objektov, koncept, zverejnenie, história', 1 ),
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
+			array( 'Preddefinované stanice: presné modely podľa fotiek, prvá Liptovské Vlachy (západná časť budovy čaká na fotky)', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
 			array( 'Skúšobná jazda z editora, porovnanie, meranie výkonu', 0 ),
@@ -61,6 +62,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.32.0', '25. 12. 2026', 'Preddefinované stanice: presné modely budov, prvá sú Liptovské Vlachy podľa fotografie. Budova s plochou strechou, krytá čakáreň na stĺpoch, tehlový sokel, schody so zábradlím, spevnená plocha s autami a prístrešok na druhom nástupišti. V depe sa oznam o novej verzii už neprekrýva s nápovedou.' ),
 		array( '0.31.0', '25. 12. 2026', 'Klávesom F sa v stanici vykloníš z okienka rušňa a vidíš nástupište. Pri vlaku stojí výpravca v červenej čiapke, dohliada na nástup, a keď je hotový, zapíska a zdvihne zelenú výpravku. Na zastávkach dáva odchod sprievodca.' ),
 		array( '0.30.1', '25. 12. 2026', 'Na diaľnici a iných jednosmerných cestách jazdia autá správnym smerom, časť z nich v ľavom pruhu.' ),
 		array( '0.30.0', '25. 12. 2026', 'Cestujúci na nástupištiach: čakajú na vlak, a keď zastaví, otvoria sa dvere na strane nástupišťa, ľudia vystúpia, odídu a ďalší nastúpia. Platí to pre tvoj vlak aj pre ostatné vlaky. V map editore sa v ľavom paneli zapínajú autá s premávkou a cestujúci.' ),

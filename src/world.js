@@ -6,9 +6,13 @@ import { lampy } from './svetla.js';
 import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { zasnez } from './rocne.js';
+import { PREDLOHY } from './modely/stanice/index.js';
+import { materialy } from './modely/stanice/spolocne.js';
 
 /** je bod v mnohouholníku? */
 export const vnutri = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
+/** vzdialenosť bodu od budovy: preddefinovaná stanica má presné obdĺžniky (ob), ostatné kruh */
+export const odBudovy = (b, x, z) => { if (!b.ob) return Math.hypot(b.c[0] - x, b.c[1] - z) - b.r; const [ox, oz, ux, uz, x0, x1, z0, z1] = b.ob, dx = x - ox, dz = z - oz, u = dx * ux + dz * uz, v = dz * ux - dx * uz; return Math.hypot(Math.max(x0 - u, 0, u - x1), Math.max(z0 - v, 0, v - z1)); };
 const C = 200, UP = new THREE.Vector3(0, 1, 0);
 
 function noisy(mat, scale, amp) { // jemná špina na jednofarebných plochách
@@ -78,7 +82,7 @@ export class World {
     return b.build();
   }
 
-  reset() { for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); }
+  reset() { for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.plochy = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
@@ -108,7 +112,7 @@ export class World {
     for (const x of D.x) { const e = net.edges[x[0]], q = x[1] / 1e5 * e.len, p = net.at(x[0], q), o = { e: x[0], s: q, x: p.x, z: p.z, y: net.y(x[0], q), u: [x[2], x[3]], w: x[4], track: x[5], bar: x[6] }; this.crossings.push(o); put(p.x, p.z, 'cross', o); }
     for (const [i, s5, d, t, v] of D.zn || []) { const s = net.zc(i, s5 / 1e5 * net.edges[i].c[net.edges[i].n - 1]), p = net.at(i, s); put(p.x, p.z, 'zn', { t, v, x: p.x, z: p.z, y: net.y(i, s), fx: p.tx * d, fz: p.tz * d }); }
     for (const [i, v0, sg] of D.km || []) { const e = net.edges[i]; for (let s = sg > 0 ? (100 - v0 % 100) % 100 : v0 % 100; s < e.c[e.n - 1]; s += 100) { const v = Math.round((v0 + sg * s) / 100) * 100, q = net.zc(i, s), p = net.at(i, q); if (v >= 0) put(p.x, p.z, 'zn', { t: 'km', v, x: p.x, z: p.z, y: net.y(i, q), fx: p.tx, fz: p.tz }); } }
-    for (const p of D.pl) this.wait.push(['p', p]); for (const b of D.b) this.wait.push(['b', b]);
+    for (const p of D.pl) this.wait.push(['p', p]); for (const b of D.b) if (!PREDLOHY[net.stations[b.s].name]) this.wait.push(['b', b]); this.predlohy();
     this.wait = this.wait.filter(([t, d]) => { // výšku dá susedná koľaj, tá môže byť v ďalšom štvorci
       const q = net.pts(d.p), y0 = net.yNear(q[0][0], q[0][1], t === 'p' ? 20 : 90); if (y0 === null) return true;
       if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; if (i % 6 === 2) this.lamps.push([(a[0] + a[2]) / 2, (a[1] + a[3]) / 2, a[4]]); put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
@@ -116,6 +120,20 @@ export class World {
       return false;
     });
     return res;
+  }
+
+  /** preddefinované stanice (modely/stanice), ktorých koľaje sú už načítané */
+  predlohy() {
+    const net = this.net; for (const m of Object.values(PREDLOHY)) {
+      if (this.predl.has(m)) continue; const st = net.stations.findIndex((s) => s.name === m.nazov); if (st < 0 || !net.stations[st].on.length) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = net.yNear(x, z, 40); if (y === null) continue; this.predl.add(m);
+      const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, W = (u, v) => [x + u * ux - v * uz, z + u * uz + v * ux], pts = m.obrys.map((q) => W(...q)), stred = ([a, b, c, d]) => W((a + b) / 2, (c + d) / 2), ob = (q) => [x, z, ux, uz, ...q];
+      for (const q of m.casti) { const [a, b, c, d] = q; this.buildings.push({ st, l: m.podlazia, pts: [[a, c], [b, c], [b, d], [a, d]].map((k) => W(...k)), c: stred(q), r: Math.hypot(b - a, d - c) / 2, y, ob: ob(q) }); }
+      this.plochy.push({ c: stred(m.plocha), r: Math.hypot(m.plocha[1] - m.plocha[0], m.plocha[3] - m.plocha[2]) / 2, y: y + m.zem, ob: ob(m.plocha) }); const c = stred(m.casti[0]); this.put(c[0], c[1], 'blds', { st, l: m.podlazia, pts, c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), y, m, x, z, ux, uz });
+    }
+  }
+  predloha(glowN, G, x, ox, oz) {
+    const M = materialy(), { G: g, b, o, t, svetla } = x.m.postav(this.net.stations[x.st].name, textMat); for (const [q, m] of [[b, this.m.stat], [o, M.omietka], [t, M.tehla]]) { const e = new THREE.Mesh(q.build(), m); e.castShadow = e.receiveShadow = true; g.add(e); }
+    g.position.set(x.x - ox, 0, x.z - oz); g.rotation.y = Math.atan2(-x.uz, x.ux); G.add(g); for (const [u, h, v, w, d] of svetla) glowN.box(x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, w, 0.05, d, 0xffedc4, g.rotation.y);
   }
 
   /** idú popod budovu koľaje? (napríklad hala nad traťou v Poprade); cez = len také, čo budovou prechádzajú, nie depá s koľajou dnu */
@@ -130,7 +148,7 @@ export class World {
     const pl = this.platforms.filter((p) => p.rows.some((q) => Math.hypot(q[0] - x, q[1] - z) < r + 12)), bl = this.buildings.filter((b) => Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + r + 10);
     if (!pl.length && !bl.length) return null;
     return (u, w, m = 0.4) => {
-      for (const b of bl) if (Math.hypot(b.c[0] - u, b.c[1] - w) < b.r + m) return true;
+      for (const b of bl) if (odBudovy(b, u, w) < m) return true;
       for (const p of pl) for (let i = 1; i < p.rows.length; i++) {
         const a = p.rows[i - 1], c = p.rows[i], ax = (a[0] + a[2]) / 2, az = (a[1] + a[3]) / 2, bx = (c[0] + c[2]) / 2, bz = (c[1] + c[3]) / 2, dx = bx - ax, dz = bz - az, ll = dx * dx + dz * dz;
         const k = Math.max(0, Math.min(1, ((u - ax) * dx + (w - az) * dz) / ll));
@@ -307,7 +325,7 @@ export class World {
   }
 
   building(b, glow, G, x, ox, oz) {
-    if (x.nad) return this.nadTratou(b, glow, G, x, ox, oz);
+    if (x.m) return this.predloha(glow, G, x, ox, oz); if (x.nad) return this.nadTratou(b, glow, G, x, ox, oz);
     let pts = x.pts.map((p) => [p[0] - ox, p[1] - oz]); let ar = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar < 0) pts = pts.reverse();
     const lv = Math.max(1, x.l), H = lv * 3.5 + 0.5, B = GROUND_Y - 0.1, wall = 0xd8bf86, base = 0x8d867a;
     // najdlhšia stena = os strechy

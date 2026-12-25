@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 
 .mt-next p{margin:3px 0 0;font-size:13px;color:#d5dbcd}.mt-next p b{display:inline;font-size:14px;color:#fff}.mt-next p.bad,.mt-next p.bad b{color:#ff8a70}.mt-next p:empty{display:none}
 
-.mt-nova{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#1f7a45;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer}
+#mytn-app .mt-nova{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#1f7a45;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer}
 
 .mt-mapa{position:absolute;inset:0;z-index:7;background:#161d14;display:flex;flex-direction:column;color:#eef0ea}.mt-mapa[hidden],.mt-cp[hidden]{display:none}
 .mt-mapa .hl{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--ln);flex-wrap:wrap}.mt-mapa h2{margin:0;font-size:20px}.mt-mapa .hl .seg{display:flex;gap:6px;margin:0}.mt-mapa .hl span{flex:1;color:#c3cbb9;font-size:14px}
@@ -180,5 +180,8 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 .dp-p{margin:6px 0;font-size:13px;color:#c3cbb9;text-wrap:pretty}.dp-p a{color:#ffb37a}.dp-s{margin-top:18px;border-top:1px solid var(--ln)}.dp-panel .dp-ch,.dp-kn label{justify-content:flex-start}.dp-panel input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--or)}
 .dp-kn{list-style:none;margin:0;padding:0}.dp-kn li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--ln)}.dp-kn label{flex:1;min-width:0;padding:3px 0}.dp-kn span{overflow-wrap:anywhere}.dp-kn :checked+span{opacity:.6;text-decoration:line-through}#mytn-app .dp-kn button{border:0;background:none;min-width:34px;min-height:34px;padding:0}.dp-kn .nic{color:#c3cbb9;padding:6px 0}
 .dp-tip{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);margin:0;padding:8px 16px;max-width:calc(100vw - 24px);box-sizing:border-box;background:rgba(16,21,15,.8);border-radius:9px;font-size:14px;text-align:center;pointer-events:none}.dp-spr{position:absolute;left:50%;top:16px;transform:translateX(-50%);margin:0;padding:9px 16px;max-width:min(520px,60vw);background:#1f5c38;border-radius:9px;opacity:0;pointer-events:none}.dp-spr.on{opacity:1}.dp-spr.zle{background:#8f2416}
+/* v depe je dole nápoveda a ovládanie, oznam o novej verzii ide hore vpravo */
+#mytn-app .mt-depo:not([hidden])~.mt-nova{left:auto;right:12px;top:64px;bottom:auto;transform:none;max-width:calc(100vw - 24px)}
+@media (max-width:700px){#mytn-app .mt-depo.dp-otv~.mt-nova{display:none}}
 .dp-joy{position:absolute;left:14px;bottom:var(--b);display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,46px)}#mytn-app .dp-joy button,#mytn-app .dp-hd button{touch-action:none;background:rgba(16,21,15,.7);padding:0}.d-f{grid-area:1/2}.d-l{grid-area:2/1}.d-r{grid-area:2/3}.d-b{grid-area:3/2}.dp-hd{position:absolute;right:14px;bottom:var(--b);display:grid;gap:8px}#mytn-app .dp-hd button{width:70px;height:56px}.dp-otv .dp-joy,.dp-otv .dp-hd,.dp-otv .dp-tip{display:none}
 @media (pointer:coarse){.dp-tip{display:none}}
