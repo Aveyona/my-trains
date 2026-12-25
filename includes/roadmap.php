@@ -62,6 +62,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.35.1', '25. 12. 2026', 'Sprievodca dáva odchod: keď všetci nastúpia, zamáva zeleným terčíkom, zapíska na píšťalke, nastúpi do vlaku a až potom sa zatvoria dvere. V staniciach potom zdvihne terčík ešte výpravca.' ),
 		array( '0.35.0', '25. 12. 2026', 'Liptovské Vlachy z diaľnice: kryté schodiská od cesty na obe nástupištia, vysielač, prístavba technickej budovy s graffiti, zvodidlá, betónové stredové zvodidlo a plot pri diaľnici. Zvodidlá, ploty a trávniky sa dajú pridať do okolia ktorejkoľvek stanice.' ),
 		array( '0.34.1', '25. 12. 2026', 'Vlaky podľa cestovného poriadku sa už neukážu v tvojom vlaku ani v sebe navzájom. Keď je koľaj obsadená, vlak počká pred stanicou alebo sa zobrazí, až keď sa uvoľní.' ),
 		array( '0.34.0', '25. 12. 2026', 'Liptovské Vlachy podľa ďalších fotografií: opotrebovaný asfalt s prasklinami a poklopmi, technická budova, pruhované stožiare, lampy a vedenie, stromy a kríky okolo stanice a graffiti na stenách, stĺpoch aj prístrešku. Okolie stanice vie mať stromy a autá na presných miestach.' ),
