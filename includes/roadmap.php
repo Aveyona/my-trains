@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.50.1', '25. 12. 2026', 'Z nástupíšť zmizli lampy v tvare T. V noci stanicu osvetľujú okná a svietidlá na stenách staničnej budovy.' ),
 		array( '0.50.0', '25. 12. 2026', 'Cesty v kopci sú zarezané do svahu: vozovka je naprieč vodorovná, hore je zárez a dole násyp. Platí to pre všetky cesty pre autá na Slovensku.' ),
 		array( '0.49.1', '25. 12. 2026', 'Vlak vypravuje sprievodca: zamáva zeleným terčíkom, zapíska a nastúpi. Výpravca v červenej čiapke je už bez terčíka, stojí pri staničnej budove a sleduje vlaky.' ),
 		array( '0.49.0', '25. 12. 2026', 'Rušeň 383 Vectron: 6 000 kW, 160 km/h, pult do oblúka s tromi obrazovkami, strojovňa so stredovou uličkou a vlastný postup spúšťania s nábehom riadiaceho počítača.' ),
