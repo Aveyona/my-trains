@@ -183,7 +183,7 @@ function start(data) {
   const nastavTrasu = (T) => { trasa = T && T.length ? { st: T, i: 0, min: 1e9, zle: 0 } : null; rucne.clear(); tV = -9; if (trasa) toast('Trasa do stanice <b>' + esc(net.stations[T[T.length - 1]].name) + '</b>. Výhybky sa prestavia samy.', 'ok'); };
   /** vlastný vlak v jazde online: výhybky stavia aj rušňovodič klávesmi Q a E */
   const smieVyh = () => !!(S.run && S.plne && !S.sleduj && !S.havaria && (!S.online || (online && online.cp && online.cp.vlastny)));
-  const cesta = new Cesta({ scene, net, I }); cesta.druh = Math.max(0, Math.min(4, +new URLSearchParams(location.search).get('trat') || 0));
+  const cesta = new Cesta({ scene, net, I });
   /** kým je pred vlakom ručne postavená výhybka, automatika čaká; za ňou postaví zvyšok trasy z novej koľaje */
   const rucnaVpredu = () => { if (!rucne.size || !smieVyh()) return false; for (const k of rucne) if (!(I.path || []).some((p) => p.key === k)) rucne.delete(k); if (!rucne.size) { tV = -9; if (online) online.od2 = 0; } return rucne.size > 0; };
   function vyhybka(kam) {
