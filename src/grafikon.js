@@ -29,6 +29,7 @@ export class Grafikon {
     const X = this.trate; if (!X || !this.V) return; this.zmena = false; this.tR = now; const RES = new Map(), H = [], dop = (c, o) => { let l = RES.get(c); if (!l) RES.set(c, l = []); l.push(o); };
     const vloz = (q) => { let i = H.length; H.push(q); while (i) { const p = (i - 1) >> 1; if (H[p].k <= q.k) break; H[i] = H[p]; i = p; } H[i] = q; }, vyber = () => { const v = H[0], q = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1].k < H[c].k) c++; if (H[c].k >= q.k) break; H[i] = H[c]; i = c; } H[i] = q; } return v; };
     for (const h of this.hav) for (const c of h.useky || []) dop(c, { a: h.cas - 30000, b: h.koniec + 60000, s: -1, m: 1e9, id: 0, c: 'havária na trati' });
+    for (const o of this.hraciNaTrati || []) dop(o.u, { a: o.a, b: o.b, s: o.s, m: 1e9, id: o.id, c: 'hráča' }); // len na serveri
     for (const T of this.V) { const z = this.zas.get(T.id) || {}, zi = this.ziv.get(T.id), Z = T.Z; T.S = [{ st: Z[0].st, pr: Z[0].pr, od: 0, cak: '' }]; this.nehodaVlaku(T); const p = EXP[T.typ] ? 120000 : 0; vloz({ k: Z[0].od - p, T, i: 0, r: Z[0].od + (z[0] || 0) * 1000, z, zi, p }); }
     while (H.length) {
       const { T, i, r, z, zi, p } = vyber(), Z = T.Z, s = T.S[i], u = X.t[T.id % 10000][i], R = X.r[u] || []; if (T.hav && r > T.hav.cas) { for (let k = i; k < Z.length; k++) { if (k > i) T.S.push({ st: Z[k].st, pr: 9e15, od: 9e15, cak: '' }); else s.od = 9e15; } continue; }
@@ -57,7 +58,7 @@ export class Grafikon {
     return true;
   }
   /** raz za pár sekúnd: nové zásahy, havárie alebo meškanie vlakov, ktoré vedú hráči */
-  krok(now = Date.now()) { this.dnes(now); if (this.trate && (this.zmena || (this.ziv.size && now - (this.tR || 0) > 4000) || now - (this.tR || 0) > 30000)) this.riad(now); }
+  krok(now = Date.now()) { this.dnes(now); if (this.trate && (this.zmena || ((this.ziv.size || (this.hraciNaTrati || []).length) && now - (this.tR || 0) > 4000) || now - (this.tR || 0) > 30000)) this.riad(now); }
   /** skutočné časy so zásahmi: meškanie sa prenáša ďalej a cestou sa zmenšuje */
   /** časy bez vplyvu iných vlakov, rovnako ich počíta server (mytn_gvd) */
   zaklad(T) { const z = this.zas.get(T.id) || {}; let m = 0; return T.Z.map((s, i) => { if (i) m = Math.max(0, m - (s.pr - T.Z[i - 1].od) * NAVYSE); const pr = s.pr + m, od = Math.max(s.od, pr + Math.min(s.od - s.pr, MIN_STAT)) + (z[i] || 0) * 1000; m = od - s.od; return { st: s.st, pr, od }; }); }

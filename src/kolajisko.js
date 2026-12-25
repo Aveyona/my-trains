@@ -11,8 +11,8 @@ export class KolajiskoHry {
   sprava(d) {
     if (d.k === 'vyh') { if (d.cele) this.vyh.clear(); for (const [k, c] of d.V) { this.vyh.set(k, c); this.cakaju.set(k, c); } return; }
     if (d.k === 'drzi') { if (d.cele) { this.ine.clear(); this.posl = ''; } for (const [id, q] of Object.entries(d.H)) if (+id !== this.o.cfg.id) { if (q) this.ine.set(+id, q); else this.ine.delete(+id); } this.kreslenie(); return; }
-    const mal = this.blok; this.ide = d.ide; this.blok = d.kto ? { kto: d.kto, e: d.e, id: mal && mal.kto === d.kto ? mal.id : 0 } : null; const { toast, snd, esc } = this.h; if (!this.jazdim()) return;
-    if (this.blok && !this.blok.id) { this.blok.id = 1; toast('Cestu pred tebou má postavenú <b>' + esc(this.kto(d.kto)) + '</b>. Návestidlo bude ukazovať Stoj, kým ju neuvoľní.'); snd.beep(620, 0.2); } else if (mal && !this.blok) { toast('Cesta pred tebou je voľná.', 'ok'); snd.beep(990, 0.15); }
+    const mal = this.blok; this.ide = d.ide; this.blok = d.kto !== null ? { kto: d.kto, vlak: d.vlak, e: d.e, id: mal && mal.kto === d.kto && mal.vlak === d.vlak ? mal.id : 0 } : null; const { toast, snd, esc } = this.h; if (!this.jazdim()) return;
+    if (this.blok && !this.blok.id) { this.blok.id = 1; toast('Cestu pred tebou má postavenú <b>' + esc(d.vlak || this.kto(d.kto)) + '</b>. Návestidlo bude ukazovať Stoj, kým ju neuvoľní.'); snd.beep(620, 0.2); } else if (mal && !this.blok) { toast('Cesta pred tebou je voľná.', 'ok'); snd.beep(990, 0.15); }
   }
   kto(id) { const q = this.o.hraci.find((x) => x.id === id); return q ? (q.d.vlak ? q.d.vlak + ' (' + q.meno + ')' : q.meno) : 'iný vlak'; }
   /** koľaje obsadené inými hráčmi alebo postavené pre opačný smer; trasa sa im podľa možnosti vyhne */
@@ -29,7 +29,7 @@ export class KolajiskoHry {
   }
   krok(now) {
     if (now - this.t < 500) return; this.t = now; const s = this.spoj(); if (!s) { if (this.posl || this.ine.size || this.blok) this.vypadok(); return; }
-    if (!this.jazdim()) { if (this.posl) { this.posl = ''; this.blok = null; this.ide = 1; s.posli({ k: 'ziad', z: [] }); } return; } this.nastavVyh(); if (!this.o.bolZivo) return; const d = this.sled(), k = JSON.stringify(d); if (k !== this.posl && s.posli({ k: 'ziad', ...d })) this.posl = k;
+    if (!this.jazdim()) { if (this.posl) { this.posl = ''; this.blok = null; this.ide = 1; s.posli({ k: 'ziad', z: [] }); } return; } this.nastavVyh(); if (!this.o.bolZivo) return; const d = this.sled(), g = (this.o.cp && this.o.cp.gvd) || 0, k = JSON.stringify([d, g]); if (k !== this.posl && s.posli({ k: 'ziad', g, ...d })) this.posl = k;
   }
   /** výhybky tak, ako ich nechali ostatní; cesta vlastného vlaku sa nemení */
   nastavVyh() { if (!this.cakaju.size && this.gen === this.h.net.gen) return; const { net, I } = this.h; if (this.gen !== net.gen) { this.gen = net.gen; this.cakaju = new Map(this.vyh); } const moje = new Set((I.path || []).map((p) => p.key)); for (const p of this.h.vlak.P) { moje.add(p.e * 2); moje.add(p.e * 2 + 1); } for (const [k, c] of this.cakaju) { const l = net.links.get(k); if (!l) continue; this.cakaju.delete(k); if (moje.has(k)) continue; const j = l.findIndex((q) => q >> 1 === c); if (j >= 0) net.state.set(k, j); } }

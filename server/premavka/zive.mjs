@@ -12,7 +12,7 @@ function pohyb(d) { if (!d || typeof d !== 'object' || !Number.isInteger(d.e) ||
 const kolaje = (d) => ({ cs: zn(d.cs), P: dvojice(d.P, 60), c: dvojice(d.c, 40), voz: (Array.isArray(d.voz) ? d.voz : []).slice(0, 60).filter((v) => typeof v === 'string' && /^[A-Z0-9]{1,10}$/.test(v)) });
 
 export class Zive {
-  constructor(kluc, vyhybky) { this.kluc = kluc; this.H = new Map(); this.W = new Set(); this.K = new Kolajisko(vyhybky, { stoji: (id) => { const q = this.H.get(id); return q && q.st0 ? Date.now() - q.st0 : 0; }, posli: (id, d) => { const q = this.H.get(id); if (q && q.w.readyState === 1) q.w.send(JSON.stringify(d)); }, vsetkym: (d) => { const t = JSON.stringify(d); for (const w of this.W) if (w.readyState === 1 && w.bufferedAmount < 1e6) w.send(t); } }); this.tk = setInterval(() => this.K.tik(this.H), 1000); this.tik = setInterval(() => this.rozdaj(), TAKT); }
+  constructor(kluc, vyhybky, vlaky) { this.kluc = kluc; this.H = new Map(); this.W = new Set(); this.K = new Kolajisko(vyhybky, { vlaky, rychlost: (id) => { const q = this.H.get(id); return q ? q.p.v : 0; }, stoji: (id) => { const q = this.H.get(id); return q && q.st0 ? Date.now() - q.st0 : 0; }, posli: (id, d) => { const q = this.H.get(id); if (q && q.w.readyState === 1) q.w.send(JSON.stringify(d)); }, vsetkym: (d) => { const t = JSON.stringify(d); for (const w of this.W) if (w.readyState === 1 && w.bufferedAmount < 1e6) w.send(t); } }); this.tk = setInterval(() => this.K.tik(this.H), 1000); this.tik = setInterval(() => this.rozdaj(), TAKT); }
   /** lístok id.platnosť.podpis; vráti id a platnosť alebo null */
   listok(t) { const m = /^(\d{1,12})\.(\d{10})\.([a-f0-9]{64})$/.exec(String(t || '')); if (!m || this.kluc.length < 31) return null; const o = crypto.createHmac('sha256', this.kluc).update('hrac.' + m[1] + '.' + m[2]).digest(); if (!crypto.timingSafeEqual(o, Buffer.from(m[3], 'hex')) || +m[2] * 1000 < Date.now() - 60000 || +m[2] * 1000 > Date.now() + 36e5) return null; return { id: +m[1], plati: +m[2] * 1000 + 60000 }; }
   pridaj(w) { w.h = null; w.on('message', (b) => { const s = Math.floor(Date.now() / 1000); if (w.sek !== s) { w.sek = s; w.pocet = 0; } if (++w.pocet > NAJ_SPRAV) { if (w.pocet > 80) w.terminate(); return; } let d; try { d = JSON.parse(b.toString()); } catch { return; } if (d && typeof d === 'object') this.sprava(w, d); }); w.on('close', () => this.odid(w)); }
@@ -24,6 +24,8 @@ export class Zive {
     const p = pohyb(d.d); if (!p) return; let q = this.H.get(w.h.id); if (d.cele) { q = { w, n: (q ? q.n : 0) + 1, pv: ((q && q.pv) || now) + 1, kol: kolaje(d.d), st0: q ? q.st0 : 0 }; this.H.set(w.h.id, q); } else if (!q || q.w !== w) return w.send('{"k":"cele?"}'); else q.n++;
     q.p = p; q.t = now; q.st0 = Math.abs(p.v) < 0.1 ? q.st0 || now : 0; w.x = p.x; w.y = p.y;
   }
+  /** jazdiaci hráči s pridelenou cestou, pre vlaky z poriadku */
+  naTrati() { return [...this.K.H].map(([id, q]) => { const h = this.H.get(id); return h && { id, g: q.g, z: q.z, n: q.n, zn: q.zn, v: h.p.v, stoji: h.st0 ? Date.now() - h.st0 : 0 }; }).filter(Boolean); }
   rozdaj() {
     const now = Date.now(); for (const [id, q] of this.H) if (now - q.t > STARE) this.H.delete(id); if (!this.H.size) return;
     for (const w of this.W) {

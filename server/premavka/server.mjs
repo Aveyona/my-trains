@@ -9,9 +9,10 @@ import crypto from 'node:crypto';
 import { WebSocketServer } from 'ws';
 import { Grafikon } from '../../src/grafikon.js';
 import { stranka } from './stranka.mjs';
+import { VlakyNaTrati } from './vlaky.mjs';
 import { Zive } from './zive.mjs';
 
-const VER = '1.2.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
+const VER = '1.3.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
 const DEN = 864e5, F = (n) => path.join(DATA, n), citaj = (n, v) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return v; } }, zapis = (n, d) => { fs.writeFileSync(F(n) + '.tmp', typeof d === 'string' ? d : JSON.stringify(d)); fs.renameSync(F(n) + '.tmp', F(n)); }, log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 // ---------------------------------------------------------------- údaje a uložený stav
@@ -37,12 +38,12 @@ function zWebu(d) {
   for (const [id, cas] of d.odt || []) if (!S.odt.some((q) => q[0] === id)) { S.odt.push([id, cas]); const T = G.vlak(id), p = T && G.poloha(T, cas - 1000); if (T && !prve) udalost('odtiahnute', `Vlak ${T.cislo} odtiahol hráč${p ? ' ' + kde(p.x, p.y) : ''}.`, p ? { x: +p.x.toFixed(5), y: +p.y.toFixed(5), gvd: id } : { gvd: id }); }
   ziv = (d.hraci || []).map((q) => ({ gvd: q[0], gi: q[1], vs: q[2], x: q[3], y: q[4], t: now })); hracov = d.pocet || 0; G.zasahy((d.zas || []).filter(([id, z]) => JSON.stringify(G.zas.get(id)) !== JSON.stringify(z))); G.hav = S.hav; G.odt = S.odt; const k = JSON.stringify([S.hav.map((h) => [h.id, h.koniec]), S.odt.length]); if (k !== klucStavu) { klucStavu = k; G.zmena = true; } krok();
 }
-let klucStavu = '', hracov = 0;
+let podpisCiest = '', klucStavu = '', hracov = 0;
 
 // ---------------------------------------------------------------- slučka
-let posl = new Map(), tR = 0;
+let posl = new Map(), tR = 0; const VT = G ? new VlakyNaTrati(G, X) : null;
 function krok() {
-  if (!G) return; const now = Date.now(), Z = new Map(); for (const q of ziv) { if (now - q.t > 25000) continue; const T = G.vlak(q.gvd); if (!T || !T.Z[q.gi]) continue; const s = ST[T.Z[q.gi].st]; if (s) Z.set(q.gvd, { i: q.gi, stoji: !!q.vs, este: Math.max(20000, Math.hypot((s[1] / 1e7 - q.x) * 73200, (s[2] / 1e7 - q.y) * 111200) / 20 * 1000) }); } G.ziv = Z; G.krok(now); if (G.tR === tR) return; tR = G.tR; rozdiel(now);
+  if (!G) return; const now = Date.now(), Z = new Map(); for (const q of ziv) { if (now - q.t > 25000) continue; const T = G.vlak(q.gvd); if (!T || !T.Z[q.gi]) continue; const s = ST[T.Z[q.gi].st]; if (s) Z.set(q.gvd, { i: q.gi, stoji: !!q.vs, este: Math.max(20000, Math.hypot((s[1] / 1e7 - q.x) * 73200, (s[2] / 1e7 - q.y) * 111200) / 20 * 1000) }); } G.ziv = Z; const mali = (G.hraciNaTrati || []).length; G.hraciNaTrati = VT.obsadene(zivo.naTrati(), now); const pod = zivo.naTrati().map((h) => h.id + ':' + h.n).join(); if (pod !== podpisCiest || (mali && !G.hraciNaTrati.length)) { podpisCiest = pod; G.zmena = true; } G.krok(now); if (G.tR === tR) return; tR = G.tR; rozdiel(now);
   for (const h of S.hav) if (!h.ozn && h.x && h.koniec < now && h.koniec > now - 6e4) { h.ozn = 1; udalost('otvorene', `Trať ${kde(h.x, h.y)} je po nehode opäť prejazdná.`, { x: h.x, y: h.y, id: 'h' + h.id }); }
 }
 function rozdiel(now) {
@@ -70,7 +71,7 @@ const srv = http.createServer(async (q, r) => {
     const d = JSON.parse(b.toString()); if (!G || d.hash !== HASH) return js(200, { data: true }); zWebu(d); return js(200, { ok: true });
   } catch (e) { log('chyba', e.message); if (!r.headersSent) js(400, { chyba: 'požiadavka' }); }
 });
-const zivo = new Zive(KLUC, st0.hash === HASH ? st0.vyh : []), wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: { threshold: 1024 } });
+const zivo = new Zive(KLUC, st0.hash === HASH ? st0.vyh : [], () => VT), wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: { threshold: 1024 } });
 srv.on('upgrade', (q, s, h) => { const c = q.url.split('?')[0].replace(/^\/vlaky/, ''); if (c !== '/ws' || (q.headers.origin && !POVOD.includes(q.headers.origin)) || wss.clients.size > 500) { log('odmietnuté spojenie', String(q.headers.origin).slice(0, 80), c.slice(0, 40)); return s.destroy(); } wss.handleUpgrade(q, s, h, (w) => { w.zije = true; w.on('pong', () => { w.zije = true; }); w.on('error', () => {}); zivo.pridaj(w); w.send(JSON.stringify(cele())); }); });
 setInterval(() => { for (const w of wss.clients) { if (!w.zije) { w.terminate(); continue; } w.zije = false; w.ping(); } }, 30000);
 function posli(d) { if (typeof wss === 'undefined' || !wss.clients.size) return; const t = JSON.stringify(d); for (const w of wss.clients) if (w.readyState === 1 && w.bufferedAmount < 4e6) w.send(t); }
