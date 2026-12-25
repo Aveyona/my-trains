@@ -58,6 +58,7 @@ function mytn_hrac_cfg() {
 		'sync'     => wp_make_link_relative( rest_url( 'my-trains/v1/sync' ) ),
 		'misia'    => wp_make_link_relative( rest_url( 'my-trains/v1/misia' ) ),
 		'farby'    => (object) mytn_farby( get_current_user_id() ),
+		'kartaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/karta' ) ),
 		'farbaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/farba' ) ),
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),

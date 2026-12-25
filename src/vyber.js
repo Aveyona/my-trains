@@ -21,7 +21,7 @@ export const VYBER = {
   },
   /** vstupná karta online jazdy */
   async vstup(card) {
-    await Promise.all([this.mapaP, this.grafP]); const S = this.h.store, y = (this.vy = this.vy || { typ: S.get('jtyp', 'osobny'), ako: S.get('jako', 'misia'), rus: S.get('jrus', ''), supr: S.get('jsupr', {}) }); if (!TYPY_JAZDY[y.typ]) y.typ = 'osobny'; if (!AKO[y.ako]) y.ako = 'misia'; y.st = this.h.sel.st; y.kam = -1; y.M = null; this.rezim = 'volne'; this.vyKresli(card); await this.sync(); if (!card.parentNode.hidden && this.vyKarta === card) this.vyKresli(card);
+    await Promise.all([this.mapaP, this.grafP]); const S = this.h.store, y = (this.vy = this.vy || { typ: S.get('jtyp', 'osobny'), ako: S.get('jako', 'misia'), rus: S.get('jrus', ''), supr: S.get('jsupr', {}) }); if (!TYPY_JAZDY[y.typ]) y.typ = 'osobny'; if (!AKO[y.ako]) y.ako = 'misia'; y.st = this.h.sel.st; y.kam = -1; y.M = null; if (!this.h.S.run) this.rezim = 'volne'; /* rozbehnutá online jazda ide ďalej */ this.vyKresli(card); await this.sync(); if (!card.parentNode.hidden && this.vyKarta === card) this.vyKresli(card);
   },
   vyKresli(card) {
     const e = this.h.esc, y = this.vy, S = this.h.store; this.vyKarta = card; if (y.ako === 'poriadok' && !this.graf) y.ako = 'misia'; const ako = Object.entries(AKO).filter(([k]) => k !== 'poriadok' || this.graf), vol = this.volna(y.st);
