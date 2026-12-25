@@ -24,6 +24,8 @@ export class Zive {
     const p = pohyb(d.d); if (!p) return; let q = this.H.get(w.h.id); if (d.cele) { q = { w, n: (q ? q.n : 0) + 1, pv: ((q && q.pv) || now) + 1, kol: kolaje(d.d), st0: q ? q.st0 : 0 }; this.H.set(w.h.id, q); } else if (!q || q.w !== w) return w.send('{"k":"cele?"}'); else q.n++;
     q.p = p; q.t = now; q.st0 = Math.abs(p.v) < 0.1 ? q.st0 || now : 0; w.x = p.x; w.y = p.y;
   }
+  /** na trati sa niečo zmenilo (vozne, nehoda, zásah výpravcu): hry si to hneď vypýtajú z webu */
+  obnov() { for (const w of this.W) if (w.readyState === 1) w.send('{"k":"obnov"}'); }
   /** jazdiaci hráči s pridelenou cestou, pre vlaky z poriadku */
   naTrati() { return [...this.K.H].map(([id, q]) => { const h = this.H.get(id); return h && { id, g: q.g, z: q.z, n: q.n, zn: q.zn, p: h.p, v: h.p.v, stoji: h.st0 ? Date.now() - h.st0 : 0 }; }).filter(Boolean); }
   rozdaj() {

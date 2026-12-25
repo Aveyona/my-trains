@@ -12,11 +12,14 @@ import { stranka } from './stranka.mjs';
 import { VlakyNaTrati } from './vlaky.mjs';
 import { Zive } from './zive.mjs';
 
-const VER = '1.4.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
+const VER = '1.5.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk').split(',');
 const DEN = 864e5, F = (n) => path.join(DATA, n), citaj = (n, v) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return v; } }, zapis = (n, d) => { fs.writeFileSync(F(n) + '.tmp', typeof d === 'string' ? d : JSON.stringify(d)); fs.renameSync(F(n) + '.tmp', F(n)); }, log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
+/** denné zálohy stavu a histórie v DATA/zalohy; keď je stav.json poškodený, použije sa najnovšia */
+function zoZalohy() { try { for (const n of fs.readdirSync(F('zalohy')).filter((q) => q.startsWith('stav-')).sort().reverse()) { const d = citaj('zalohy/' + n, null); if (d) { console.log('stav zo zálohy', n); return d; } } } catch { /* prvé spustenie */ } return {}; }
+function zaloha() { const d = new Date().toISOString().slice(0, 10), Z = F('zalohy'); try { fs.mkdirSync(Z, { recursive: true }); if (fs.existsSync(path.join(Z, `stav-${d}.json`))) return; for (const [a, b] of [['stav.json', `stav-${d}.json`], ['historia.jsonl', `historia-${d}.jsonl`]]) if (fs.existsSync(F(a))) fs.copyFileSync(F(a), path.join(Z, b)); for (const t of ['stav-', 'historia-']) for (const n of fs.readdirSync(Z).filter((q) => q.startsWith(t)).sort().slice(0, -DNI)) fs.unlinkSync(path.join(Z, n)); log('denná záloha', d); } catch (e) { log('záloha zlyhala', e.message); } }
 // ---------------------------------------------------------------- údaje a uložený stav
-const D = citaj('grafikon.json', null), X = citaj('trate.json', null), ST = citaj('stanice.json', []), HASH = (citaj('hash.json', {}) || {}).hash || '', st0 = citaj('stav.json', {}); let G = null, start = Date.now();
+const D = citaj('grafikon.json', null), X = citaj('trate.json', null), ST = citaj('stanice.json', []), DNI = 14, HASH = (citaj('hash.json', {}) || {}).hash || '', st0 = citaj('stav.json', null) || zoZalohy(); let G = null, start = Date.now();
 const S = { hav: st0.hav || [], odt: st0.odt || [], zas: st0.zas || [], vozne: st0.vozne || [], mesk: new Set(st0.mesk || []), web: st0.web || 0, zapnuty: st0.zapnuty || Date.now() }; let ziv = [], HIST = [];
 if (D && X) { G = new Grafikon(D); G.trate = X; G.hav = S.hav; G.odt = S.odt; if (st0.hash === HASH) for (const [k, t] of st0.odis || []) G.odis.set(k, t); if (st0.hash === HASH) for (const [k, d] of st0.zdr || []) G.zdr.set(k, d); G.dnes(); G.zasahy(S.zas); G.krok(); log('vlakov dnes', G.V.length, 'obnovených odchodov', G.odis.size); } else log('čakám na cestovný poriadok z webu');
 try { HIST = fs.readFileSync(F('historia.jsonl'), 'utf8').split('\n').filter(Boolean).map((r) => JSON.parse(r)).filter((u) => u.t > Date.now() - 30 * DEN).slice(-8000); zapis('historia.jsonl', HIST.map((u) => JSON.stringify(u) + '\n').join('')); } catch { /* prvé spustenie */ }
@@ -36,9 +39,9 @@ function zWebu(d) {
   }
   if (Array.isArray(d.vozne)) { const mam = new Map(S.vozne.map((v) => [v.id, v])), nove = new Set(d.vozne.map((v) => v.id)); if (!prve) { for (const v of d.vozne) if (!mam.has(v.id)) udalost('vozne', `Odstavené vozne ${kde(v.x, v.y)}: ${v.voz.length}.`, { x: v.x, y: v.y, id: 'v' + v.id }); for (const v of S.vozne) if (!nove.has(v.id)) udalost('odtiahnute', `Vozne ${kde(v.x, v.y)} niekto odtiahol.`, { x: v.x, y: v.y, id: 'v' + v.id }); } S.vozne = d.vozne; }
   for (const [id, cas] of d.odt || []) if (!S.odt.some((q) => q[0] === id)) { S.odt.push([id, cas]); const T = G.vlak(id), p = T && G.poloha(T, cas - 1000); if (T && !prve) udalost('odtiahnute', `Vlak ${T.cislo} odtiahol hráč${p ? ' ' + kde(p.x, p.y) : ''}.`, p ? { x: +p.x.toFixed(5), y: +p.y.toFixed(5), gvd: id } : { gvd: id }); }
-  ziv = (d.hraci || []).map((q) => ({ gvd: q[0], gi: q[1], vs: q[2], x: q[3], y: q[4], t: now })); hracov = d.pocet || 0; G.zasahy((d.zas || []).filter(([id, z]) => JSON.stringify(G.zas.get(id)) !== JSON.stringify(z))); G.hav = S.hav; G.odt = S.odt; const k = JSON.stringify([S.hav.map((h) => [h.id, h.koniec]), S.odt.length]); if (k !== klucStavu) { klucStavu = k; G.zmena = true; } krok();
+  ziv = (d.hraci || []).map((q) => ({ gvd: q[0], gi: q[1], vs: q[2], x: q[3], y: q[4], t: now })); hracov = d.pocet || 0; G.zasahy((d.zas || []).filter(([id, z]) => JSON.stringify(G.zas.get(id)) !== JSON.stringify(z))); G.hav = S.hav; G.odt = S.odt; { const o = JSON.stringify([(d.vozne || []).map((v) => [v.id, v.voz.length]), (d.hav || []).map((h) => [h.id, h.prace, h.koniec]), (d.odt || []).length, d.zas || []]); if (o !== obsah) { if (obsah) zivo.obnov(); obsah = o; } } const k = JSON.stringify([S.hav.map((h) => [h.id, h.koniec]), S.odt.length]); if (k !== klucStavu) { klucStavu = k; G.zmena = true; } krok();
 }
-let podpisCiest = '', klucStavu = '', hracov = 0;
+let obsah = '', podpisCiest = '', klucStavu = '', hracov = 0;
 
 // ---------------------------------------------------------------- slučka
 let posl = new Map(), tR = 0; const VT = G ? new VlakyNaTrati(G, X) : null;
@@ -52,7 +55,7 @@ function rozdiel(now) {
   posl = n; if (c) posli({ k: 'zmena', t: now, V: zm });
 }
 const cele = () => ({ k: 'cele', t: Date.now(), ver: VER, hash: HASH, V: Object.fromEntries([...posl].map(([id, j]) => [id, JSON.parse(j)])), hist: HIST.filter((u) => u.t > Date.now() - DEN).slice(-150) });
-setInterval(krok, 1000); setInterval(uloz, 10000); setInterval(() => posli({ k: 'tik', t: Date.now() }), 6000);
+setInterval(krok, 1000); setTimeout(zaloha, 30000); setInterval(zaloha, 36e5); setInterval(uloz, 10000); setInterval(() => posli({ k: 'tik', t: Date.now() }), 6000);
 setInterval(() => { const t = Date.now(); S.hav = S.hav.filter((h) => h.koniec > t - 30 * 36e5); S.odt = S.odt.filter((q) => q[1] > t - 30 * 36e5); if (G) { S.mesk = new Set([...S.mesk].filter((id) => G.M.has(id))); G.hav = S.hav; G.odt = S.odt; } }, 6e5);
 
 // ---------------------------------------------------------------- HTTP a WebSocket

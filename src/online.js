@@ -84,6 +84,8 @@ export class Online {
     const t = performance.now(); for (const m of H) { const q = this.hraci.find((x) => x.id === m.i); if (!m.d) { if (q) Object.assign(q.d, { x: m.x, y: m.y, a: m.a }); this.zivo.delete(m.i); continue; }
       let z = this.zivo.get(m.i); if (!z) { if (!m.cele) continue; this.zivo.set(m.i, z = {}); } z.d = m.cele ? m.d : { ...z.d, ...m.d }; z.vek = m.o / 1000 + 0.05; z.t = t; if (q) { Object.assign(q.d, z.d); q.vek = z.vek; q.t = t; } else if (!(this.odtH && this.odtH.id === m.i) && t - this.tS > 1000) this.sync(); }
   }
+  /** server hlási zmenu vozňov alebo nehody: nečakať na ďalšiu pravidelnú otázku; rozptyl, aby sa web nepýtali všetci naraz */
+  obnovHned() { const { S } = this.h; if (this.tOb || (this.map.hidden && !S.sleduj && !(S.run && (this.ukaz || this.rezim === 'online')))) return; this.tOb = setTimeout(() => { this.tOb = 0; this.sync(); }, 100 + Math.random() * 500); }
   /** pošle vlastnú polohu 4-krát za sekundu, stojaci vlak raz za 2 sekundy; koľaje len keď sa zmenia */
   posliZivo(now) {
     const s = this.h.spojenie && this.h.spojenie(); if (!s || !s.prihl || now - (this.tP || 0) < 240) return; const ja = this.rezim === 'dispecer' || (!this.ukaz && this.rezim !== 'online') ? null : this.poloha(), n = this.h.net, c = this.h.center;

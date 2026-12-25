@@ -179,6 +179,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$typ = is_array( $m ) ? ( $m['typ'] ?? '' ) : '';
 		if ( 'zasah' === $typ ) {
 			if ( $ja_dis ) {
+				mytn_server_ohlas( true );
 				mytn_zasah_uloz( (int) ( $m['gvd'] ?? 0 ), (int) ( $m['i'] ?? -1 ), (int) ( $m['d'] ?? 0 ), $now );
 			}
 			continue;
