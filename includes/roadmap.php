@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.202.0', '26. 12. 2026', 'Upozornenia, aj keď hra nie je otvorená: pozvánka na spoločnú jazdu, čakajúci vlak, spolujazdec začal jazdiť, denné výzvy; záložka Spolujazdci na Karte rušňovodiča' ),
 		array( '0.201.0', '26. 12. 2026', 'Šrot, štrk a cukrovú repu nakladá a vykladá bager na susednej koľaji' ),
 		array( '0.200.0', '26. 12. 2026', 'Uhlie, kontajnery a drevo nakladá a vykladá dvojcestný bager na susednej koľaji' ),
 		array( '0.199.0', '26. 12. 2026', 'Oprava: pri zložitej krajine sa niektoré nové veci ukázali až po dlhšom čase.' ),
