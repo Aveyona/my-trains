@@ -49,7 +49,7 @@ function autovozen() {
 /** prázdne hmotnosti v kg: Eanos, Gbqs, Hbis, Hadgs, Taes, Rilns, Uacs a Zacns podľa skutočných vozňov, ostatné sú odhad */
 const TARA = { EAS: 22500, FAL: 26000, ZAS: 22500, ZAE: 23000, GAG: 24500, SGS: 20000, RES: 24500, LAA: 27000, EAN: 25000, ES: 11700, GBQ: 15000, HBI: 15500, HAD: 25000, TAE: 24400, RIL: 24000, SHI: 22500, UAC: 25000, ZAC: 22900, TDS: 12900 };
 /** f = skladačka vozňa; f().nk = náklad zvlášť (casti = hranice kusov, nh = o koľko klesne sypký náklad, keď je vozeň prázdny) */
-export const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, tara: TARA[id], nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass }, exterier: () => { const b = f(), k = b.nk; let naklad; if (k) { naklad = k.build(); Object.assign(naklad.userData, { casti: k.casti, nh: b.nh || 0 }); } return { telo: b.build(), naklad }; } });
+export const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, tara: TARA[id], nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass }, exterier: () => { const b = f(), k = b.nk; let naklad; if (k) { naklad = k.build(); Object.assign(naklad.userData, { casti: k.casti, nh: b.nh || 0 }); } return { telo: b.build(), naklad, kryty: b.kryty }; } });
 export const NAKLADNE = {
   EAS: V('EAS', 'Vysokostenný vozeň s uhlím', 'Eas', 14.04, 4.5, 78000, () => otvoreny(14.04, HN, 1.95, 0x1c1c1e, 0.5)),
   FAL: V('FAL', 'Výsypný vozeň so štrkom', 'Falls', 12.54, 3.8, 80000, () => otvoreny(12.54, ZL, 1.5, 0x9a958c, 0.75)),
