@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.118.3', '25. 12. 2026', 'MUV 69 a Kocúr 742: prístrojový panel nezasahuje do bočného okna' ),
 		array( '0.118.2', '25. 12. 2026', 'Vectron 383: tlačidlá vpravo mimo modrej lišty' ),
 		array( '0.118.1', '25. 12. 2026', 'Gorila 350: reproduktor nezasahuje do brzdiča' ),
 		array( '0.118.0', '25. 12. 2026', '28 nových staníc s vlastným modelom: Kysuce (Brodno, Kysucké Nové Mesto, Ochodnica, Dunajov, Krásno, Oščadnica, Čadca mesto a zastávka), Čierne a Skalité, trať do Makova, Rajecká dolina a Strečno.' ),
