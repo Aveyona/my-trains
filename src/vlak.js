@@ -6,7 +6,7 @@ import { paleta, paletaZvonku, prefarbi, kopia } from './farby.js';
 import { vzhlad } from './moje.js';
 import { bok, nalepka, kresliNalepku, LAKY } from './nalepky.js';
 import { silaBrzdy, vaha } from './brzda.js';
-import { ROZ, F, podvozok, naprava, kridlo, predlz } from './modely/vagony/spolocne.js';
+import { kabinky, dvereWC, ROZ, F, podvozok, naprava, kridlo, predlz } from './modely/vagony/spolocne.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
 import { Ludia, nahoda, sprievodca } from './modely/vagony/ludia.js';
@@ -37,6 +37,7 @@ function napisy(m) { const o = []; const N = (t, H, farba) => { const c = docume
 
 /** cestujúci spoloční pre cudzie vlaky (this.spolu), aby sa nestavali zakaždým */
 const LUDIA = {};
+let DWC = null; // krídlo dverí WC, spoločné pre všetky vozne
 export class Vlak {
   constructor(scene, net) {
     this.scene = scene; this.net = net; this.voz = []; this.P = []; this.H = this.T = null; this.L = 0; this.car = 0; this.det = true;
@@ -47,12 +48,13 @@ export class Vlak {
   set(ids, loko) {
     for (const v of this.voz) { this.scene.remove(v.G, ...v.B); if (v.hum && !this.spolu) v.hum.dispose(); } this.loko = loko; let D = loko.len / 2 + posunDielu(loko);
     this.voz = ids.map((id, i) => { if (Vlak.jeRusen(id)) { const v = this.vlecRusen(id); v.D = D + v.z.len / 2; D += v.z.len; return v; } const t = typ(id), z = t.m.roz || ROZ; if (t.m.nakl) { const G = new THREE.Group(), K = t.kryty, diel = (od, n) => { const g = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'color']) g.setAttribute(a, t.telo.attributes[a]); g.setDrawRange(od, n); return new THREE.Mesh(g, t.mat || TELO); }, q = K ? diel(0, K.od) : new THREE.Mesh(t.telo, t.mat || TELO), kr = K && K.P.map((p, i) => diel(K.od + K.P.slice(0, i).reduce((c, x) => c + x.n, 0), p.n)); G.add(q, ...(kr || [])); for (const m of G.children) m.castShadow = m.receiveShadow = true; if (t.nal) G.add(t.nal.clone()); let nk = null; if (t.naklad) { const g = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'color']) g.setAttribute(a, t.naklad.attributes[a]); nk = new THREE.Mesh(g, TELO); nk.castShadow = nk.receiveShadow = true; nk.userData.d = t.naklad.userData; nk.visible = !kr; G.add(nk); } if (t.sklo) { const k = new THREE.Mesh(t.sklo, SKLA); k.renderOrder = 3; G.add(k); } for (const [[g, m], s, y, zz, xx = 1.362] of t.napis) { const n = new THREE.Mesh(g, m); n.position.set(s * xx, y, zz); n.rotation.y = s * Math.PI / 2; G.add(n); } const B = t.m.naprava ? [naprava(), naprava()] : [podvozok(), podvozok()], v = { t, z, G, B, nk, kr, otv: 0, nal: 1, dv: [], seats: [], n: 0, D: D + z.len / 2, vnut: [] }; this.scene.add(G, ...B); D += z.len; return v; }
-      const G = new THREE.Group(), C = this.spolu && LUDIA[t.m.zaklad || id]; let L, seats, hum; if (C) ({ L, seats, hum } = C); else { const r = nahoda(100 + i * 17); L = new Ludia(50 + i * 31); seats = t.S.map((q) => ({ ...q, plne: r() < t.m.obsad }));
-      for (const q of seats) if (q.plne) L.sedi(q.x, F, q.z, q.ry, t.m.jedia ? (r() < 0.7 ? 'je' : 'kava') : null); for (const [x, y, z] of t.lezia) if (r() < t.m.lozka) L.lezi(x, y, z); for (const [x, z, ry, o] of t.stoja) L.stoji(x, F, z, ry, o); hum = L.build(); if (this.spolu) LUDIA[t.m.zaklad || id] = { L: { n: L.n, od: L.od, vz: L.vz }, seats, hum }; }
+      const G = new THREE.Group(), C = this.spolu && LUDIA[t.m.zaklad || id]; let L, seats, hum, lozka; if (C) ({ L, seats, hum, lozka } = C); else { const r = nahoda(100 + i * 17); L = new Ludia(50 + i * 31); seats = t.S.map((q) => ({ ...q, plne: r() < t.m.obsad }));
+      for (const q of seats) if (q.plne) L.sedi(q.x, F, q.z, q.ry, t.m.jedia ? (r() < 0.7 ? 'je' : 'kava') : null); lozka = []; for (const [x, y, z] of t.lezia) if (r() < t.m.lozka) L.lezi(x, y, z); else lozka.push({ x, y, z }); for (const [x, z, ry, o] of t.stoja) L.stoji(x, F, z, ry, o); hum = L.build(); if (this.spolu) LUDIA[t.m.zaklad || id] = { L: { n: L.n, od: L.od, vz: L.vz }, seats, hum, lozka }; }
       const telo = new THREE.Mesh(t.telo, t.mat || TELO), sklo = new THREE.Mesh(t.sklo, SKLO), vn = new THREE.Mesh(t.vn, LM), lu = new THREE.Mesh(hum, HM), sv = new THREE.Mesh(t.sv, t.svm || SV); telo.castShadow = telo.receiveShadow = vn.castShadow = vn.receiveShadow = lu.receiveShadow = true; sklo.renderOrder = 3; G.add(telo, sklo, vn, lu, sv, oknaVozna(z.len)); if (t.nal) G.add(t.nal.clone()); for (const [[g, m], s, y, z] of t.napis) { const q = new THREE.Mesh(g, m); q.position.set(s * 1.418, y, z + Math.sign(z) * predlz(t.m.roz ? t.m.roz.len : ROZ.len)); q.rotation.y = s * Math.PI / 2; G.add(q); }
       const B = [podvozok(), podvozok()]; this.scene.add(G, ...B); const I = new THREE.Group(), dv = []; I.add(new THREE.Mesh(t.vn, LM), new THREE.Mesh(hum, HM), new THREE.Mesh(t.sv, t.svm || SV)); // to isté pre pohľad zvnútra
       const pr = predlz(z.len); for (const e of [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * (11.935 + pr), 0.8, 1], [(a + c) / 2, +(c - a).toFixed(2), e * (10.6 + pr), -Math.min(c - a - 0.05, 0.86), 0]]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
-      const v = { t, z, G, B, I, dv, hum, seats, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(pr && { dvere: [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
+      for (const q of kabinky(t.m.zad, pr)) { const k = new THREE.Mesh(DWC || (DWC = dvereWC()), LM); k.position.set(q.x - q.s * 0.02, 0, q.z + 0.31); I.add(k); dv.push({ k, ...q, wc: 1, o: 0, chce: 0, tl: -9 }); }
+      const v = { t, z, G, B, I, dv, hum, seats, lozka, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(pr && { dvere: [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
     this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
@@ -152,7 +154,9 @@ export class Vlak {
   /** dvere sa otvoria samy, keď sa blíži hráč alebo sprievodca */
   dvere(dt, hrac) {
     const c = this.con; this.voz.slice(0, this.osob).forEach((v, i) => { const n = i + 1, hz = hrac ? hrac.z - this.medzi(hrac.car, n) : 1e9, cz = c.z - this.medzi(c.car, n); if (hrac && Math.abs(n - hrac.car) > 1 && Math.abs(n - c.car) > 1) return;
-      for (const d of v.dv) { const koniec = d.prechod && ((d.z < 0 && n === 1 && !hrac) || (d.z > 0 && n === this.osob)), D = Math.abs(hz - d.z), E = Math.min(Math.abs(cz - d.z), ...(this.ludia && this.ludiaCar === n ? this.ludia.map((z) => Math.abs(z - d.z)) : [])), chce = !koniec && (D < (d.chce ? 1.7 : 1.35) || E < (d.chce ? 1.3 : 1.0)) ? 1 : 0;
+      for (const d of v.dv) if (d.wc) { // dvere WC otvorí ten, kto do nich vojde, a zatvoria sa za ním
+        const u = hrac && hrac.car === n ? (d.x - hrac.x) * d.s : -9, vo = Math.abs(hz - d.z) < 0.35 && u > -0.16 && u < 0.24, chce = vo || performance.now() / 1000 - d.tl < 0.5 ? 1 : 0; if (chce !== d.chce) { d.chce = chce; if (this.zvuk) this.zvuk(chce, 0.7); } if (d.o !== chce) { d.o = Math.max(0, Math.min(1, d.o + (chce ? 2.6 : -1.7) * dt)); d.k.rotation.y = d.s * 1.5 * d.o * d.o * (3 - 2 * d.o); } }
+      for (const d of v.dv) { if (d.wc) continue; const koniec = d.prechod && ((d.z < 0 && n === 1 && !hrac) || (d.z > 0 && n === this.osob)), D = Math.abs(hz - d.z), E = Math.min(Math.abs(cz - d.z), ...(this.ludia && this.ludiaCar === n ? this.ludia.map((z) => Math.abs(z - d.z)) : [])), chce = !koniec && (D < (d.chce ? 1.7 : 1.35) || E < (d.chce ? 1.3 : 1.0)) ? 1 : 0;
         if (chce !== d.chce) { d.chce = chce; if (hrac && D < 9 && this.zvuk) this.zvuk(chce, (d.prechod ? 1 : 0.8) / (1 + D * 0.35)); } if (d.o !== chce) { d.o = Math.max(0, Math.min(1, d.o + (chce ? 2.1 : -1.5) * dt)); const e = d.o * d.o * (3 - 2 * d.o); d.k.position.x = d.x + d.posun * e; } } });
   }
   /** vzdialenosť stredov vozňov a → b (číslované od 1), každý môže mať inú dĺžku */
@@ -164,9 +168,12 @@ export class Vlak {
   /** poloha po prechode z vozňa a do susedného b */
   prechod(a, b, z) { const s = Math.sign(z); return z - s * (this.pol(a) + this.pol(b)); }
   can(x, z) {
-    const v = this.voz[this.car - 1], a = Math.abs(z) - predlz(v.z.len); for (const d of v.dv) if (Math.abs(z - d.z) < 0.2 && d.o < 0.6) return false;
+    const v = this.voz[this.car - 1], a = Math.abs(z) - predlz(v.z.len); for (const d of v.dv) if (!d.wc && Math.abs(z - d.z) < 0.2 && d.o < 0.6) return false;
+    for (const d of v.dv) if (d.wc && Math.abs(z - d.z) < 0.24) { const u = (d.x - x) * d.s; if (u > -0.3 && u <= -0.13) return true; if (u > -0.13 && u < d.h - 0.5) { if (u < 0.16) { d.tl = performance.now() / 1000; return Math.abs(z - d.z) < 0.2 && d.o > 0.6; } return true; } }
     return (a >= 10.65 && a <= 11.6 && Math.abs(x) < 1.1) || (a >= 11.4 && a <= 12.6 && Math.abs(x) < 0.3) || v.t.m.chodba.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]);
   }
+  /** voľná posteľ v oddiele pri bode, najnižšia */
+  lozko(x, z) { let b = null; for (const q of this.voz[this.car - 1].lozka || []) if (Math.abs(q.z - z) < 0.95 && Math.abs(q.x - x) < 1.4 && (!b || q.y < b.y - 0.01 || (q.y < b.y + 0.01 && Math.abs(q.z - z) < Math.abs(b.z - z)))) b = q; return b; }
   volne(x, z) { let b = null; for (const s of this.voz[this.car - 1].seats) if (!s.plne) { const d = Math.hypot(s.x - x, s.z - z); if (d < 1.05 && (!b || d < b.d)) b = { ...s, d }; } return b; }
   svetlo(sky, tun, yaw) { this.susedia(); const n = sky.night; this.hemi.color.copy(sky.hemi.color); this.hemi.intensity = (0.25 + sky.hemi.intensity * 0.95) * (1 - tun * 0.75); this.sun.color.copy(sky.sun.color); this.sun.intensity = sky.sun.intensity * 0.2 * (1 - tun) * (1 - n); this.sun.position.copy(sky.dir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -yaw).multiplyScalar(5); }
 }

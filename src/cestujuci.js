@@ -84,7 +84,7 @@ export class Cestujuci {
   /** dá sa vstúpiť na koľaj? nie, keď tam vlak stojí alebo sa blíži */
   volno(x, z) {
     const v = this._f || (this._f = new THREE.Vector3()); for (const { v: r, V } of this.T || []) { const w0 = V.voz[0], ide = Math.abs(r ?? V.lv ?? 0), dos = 30 + ide * 9; if (V.H && V.net.edges[V.H.e]) { const h = V.net.at(V.H.e, V.H.s, this._h || (this._h = {})); if (Math.hypot(h.x - x, h.z - z) < (ide > 0.3 ? dos : w0 ? 0 : 18)) return false; }
-      for (const w of V.voz) { const g = w.G.position, d = Math.hypot(g.x - x, g.z - z); if (ide > 0.3) { if (d < dos) return false; continue; } if (d > 45) continue; w.G.worldToLocal(v.set(x, g.y, z)); const pol = (w.z && w.z.len ? w.z.len : 25) / 2 + 1.4 + (w === w0 && V.loko ? V.loko.len || 0 : 0); /* skutočná dĺžka vozňa, pri prvom aj s rušňom */ if (Math.abs(v.x) < 2.6 && Math.abs(v.z) < pol) return false; } } return true;
+      for (const w of V.voz) { const g = w.G.position, d = Math.hypot(g.x - x, g.z - z); if (ide > 0.3) { if (d < dos) return false; continue; } if (d > 45) continue; let pol = (w.z && w.z.len ? w.z.len : 25) / 2 + 1.4, sl = 0; if (w === w0 && V.loko && V.H && V.net.edges[V.H.e]) { const h = V.net.at(V.H.e, V.H.s, this._h || (this._h = {})); w.G.worldToLocal(v.set(h.x, g.y, h.z)); sl = Math.sign(v.z); } w.G.worldToLocal(v.set(x, g.y, z)); if (sl && v.z * sl > 0) pol += V.loko.len || 0; /* skutočná dĺžka vozňa, pred prvým stojí rušeň */ if (Math.abs(v.x) < 2.6 && Math.abs(v.z) < pol) return false; } } return true;
   }
   /** stojí na priechode cez koľaj na ceste V vlak? */
   zatarasena(V) {
