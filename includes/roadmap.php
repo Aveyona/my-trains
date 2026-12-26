@@ -64,6 +64,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.139.0', '26. 12. 2026', 'Znelky staníc pred hlásením: 14 staníc má úryvok ľudovej piesne (Bratislava, Košice, Prešov, Nitra, Zvolen, Banská Bystrica, Ružomberok a ďalšie), 22 staníc vlastnú melódiu, ostatné jednoduchý gong. Ukážka v Nastaveniach zvuku hrá znelku vybranej stanice' ),
 		array( '0.138.0', '26. 12. 2026', 'Ďalších 13 staníc s vlastným modelom podľa fotografií, spolu ich je 391: Jablonica, Nová Baňa, Kozárovce, Holíč nad Moravou, Sása-Pliešovce, Veľké Kapušany, Párnica, Mníšek nad Hnilcom, Boleráz, Kvetoslavov, Orechová Potôň, Vysoká pri Morave a Záhorská Ves.' ),
 		array( '0.137.0', '26. 12. 2026', 'Nové vozidlá na cestách: sedan, SUV, malé mestské auto, pickup, kamión s návesom, motorka a traktor, staré typy sú prerobené. Majú zaoblenú karosériu, sklá, disky, zrkadlá, ŠPZ a svietiace svetlá: predné stále, zadné v noci, brzdové pri brzdení, smerovky pri odbočovaní. Do diaľky sa kreslia ľahké modely, preto ich grafická karta zvláda lepšie než predtým. Autá cez seba nejazdia, pri zaraďovaní a odbočovaní si dávajú prednosť, pred priecestím čakajú a nevojdú naň, keď za koľajami nie je miesto.' ),
 		array( '0.136.0', '25. 12. 2026', 'Nový motorový vozeň 811 „Mandarínka“: elektrický prenos na obe nápravy, vlastná kabína a interiér podľa výkresu' ),

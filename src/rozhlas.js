@@ -1,5 +1,6 @@
 // Staničný a vlakový rozhlas: hlásenia sa skladajú z nahrávok v assets/hlasy (tools/hlasy.py, hlas Lili, CC0).
 // Stanica hlási skutočné vlaky podľa grafikonu aj s meškaním, vlak nasledujúcu zastávku a príchod do stanice.
+import { znelka, zahraj, GONG } from './znelky.js';
 const DRUH = { Os: 'Os', REX: 'REX', Zr: 'Zr', RRR: 'R', R: 'R', Ex: 'Ex', EC: 'EC', IC: 'IC', SC: 'IC', RJ: 'EC', rj: 'EC', rjx: 'EC', EN: 'EN', LE: 'Ex' };
 const DOSAH = 350;
 /** číslo vlaku po častiach: 3045 = 30 45, 605 = 600 5 */
@@ -19,17 +20,18 @@ export class Rozhlas {
     const b = await this.B.get(q[0]), a = await this.h.snd.c.decodeAudioData(b.slice(q[1], q[1] + q[2])); if (this.A.size > 260) this.A.clear(); this.A.set(k, a); return a;
   }
   /** kde: stan, vlak alebo radio; vráti sľub, ktorý sa splní po dohraní */
-  async prehraj(K, kde, sila = 1) {
+  async prehraj(K, kde, sila = 1, zn) {
     const { snd } = this.h; if (!snd.c || (this.zle || 0) > performance.now()) return false; const I = await this.index(); if (!I) return false; let L; try { L = (await Promise.all(K.map((k) => this.nahravka(I, k)))).filter(Boolean); } catch (e) { return false; } const c = snd.c; if (!L.length || !c) return false;
     const cie = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), [a, b] = { stan: [380, 3600], vlak: [220, 5600], radio: [480, 2700] }[kde]; hp.type = 'highpass'; hp.frequency.value = a; lp.type = 'lowpass'; lp.frequency.value = b; hp.connect(lp); lp.connect(cie); cie.gain.value = sila; cie.connect(snd.g[kde === 'radio' ? 'hlas' : 'stan']);
     if (kde === 'stan') { const d = c.createDelay(0.5), g = c.createGain(); d.delayTime.value = 0.16; g.gain.value = 0.26; lp.connect(d); d.connect(g); g.connect(cie); g.connect(d); } // ozvena medzi budovami
-    let t = c.currentTime + 0.08; if (kde !== 'radio') { const N = kde === 'stan' ? [523, 659, 784] : [698, 587]; for (const f of N) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.75); o.connect(g); g.connect(hp); o.start(t); o.stop(t + 0.8); t += 0.36; } t += 0.55; }
+    let t = c.currentTime + 0.08; if (kde === 'stan') t = zahraj(c, zn || GONG, hp, t) + 0.25; else if (kde === 'vlak') { for (const f of [698, 587]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.75); o.connect(g); g.connect(hp); o.start(t); o.stop(t + 0.8); t += 0.36; } t += 0.55; }
     const r = kde === 'radio' ? 0.88 : 1; let z = null; for (const x of L) { z = c.createBufferSource(); z.buffer = x; z.playbackRate.value = r; z.connect(hp); z.start(t); t += x.duration / r + 0.03; }
     this.hra[kde] = cie; return new Promise((ok) => { let h = 0; const kon = () => { if (h) return; h = 1; if (this.hra[kde] === cie) this.hra[kde] = null; setTimeout(() => { try { cie.disconnect(); } catch (e) { /* zvuk medzitým postavený nanovo */ } }, 900); ok(true); }; z.onended = kon; const s = setInterval(() => { if (h || snd.c !== c) { clearInterval(s); kon(); } }, 1000); });
   }
   /** zaradí hlásenie; plati = dokedy má zmysel ho povedať */
   daj(kde, K, plati, prve) { const R = this.rad[kde]; if (R.length > 2) return; R[prve ? 'unshift' : 'push']({ K, plati }); this.dalej(kde); }
-  async dalej(kde) { const R = this.rad[kde]; if (R.ide) return; R.ide = 1; try { while (R.length) { const q = R.shift(); if (Date.now() > q.plati || this.sila(kde) < 0.02) continue; await this.prehraj(q.K, kde, this.sila(kde)); } } finally { R.ide = 0; } }
+  async dalej(kde) { const R = this.rad[kde]; if (R.ide) return; R.ide = 1; try { while (R.length) { const q = R.shift(); if (Date.now() > q.plati || this.sila(kde) < 0.02) continue; const s = this.h.net.stations[this.st]; await this.prehraj(q.K, kde, this.sila(kde), kde !== 'stan' || q.K[0] === 'prech' ? '' : znelka(s && s.name)); // pred prechádzajúcim vlakom len krátky gong, výstraha nesmie čakať
+      } } finally { R.ide = 0; } }
   /** hlasitosť podľa toho, kde hráč je */
   sila(kde) {
     const { S, cam, net } = this.h; if (!S.run || S.havaria) return 0; const v = S.view === 0, vozen = v && this.h.vozen();

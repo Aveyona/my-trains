@@ -31,6 +31,7 @@ import { RUSNE } from './modely/rusne/index.js';
 import { Diesel } from './diesel.js';
 import { Vysielacka } from './vysielacka.js';
 import { Rozhlas } from './rozhlas.js';
+import { znelka } from './znelky.js';
 import { Premavka } from './premavka.js';
 import { Okolie } from './okolie.js';
 import { Cestujuci } from './cestujuci.js';
@@ -485,7 +486,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const paky = () => { app.classList.toggle('mt-pl', store.get('paky', 'lp') === 'pl'); app.style.setProperty('--pk', store.get('pakyV', '1')); }; volba('paky', (v) => { store.set('paky', v); paky(); }); volba('pakyV', (v) => { store.set('pakyV', v); paky(); }); paky();
   const suhrn = () => { const E = M('suhrn'), t = (k) => { const o = M(k).selectedOptions[0]; return o ? o.textContent : ''; }; E.hidden = M('zmen').hidden = rez !== 'volna' || jazdim(); E.innerHTML = [['Rušeň', t('rusen')], ['Vlak', jeVozen(M('rusen').value) ? 'Motorový vozeň' : t('supr')], ['Začať v stanici', net.stations[sel.st].name]].map(([a, b]) => `<div>${a}<b>${esc(b)}</b></div>`).join(''); };
   menu.addEventListener('change', () => suhrn());
-  const zvuky = () => store.set('zvuky', snd.sk), ukaz = (k) => { if (k === 'hlas') radio.hovor('Vlak Os 3045, odchod povolený. Šťastnú cestu.', { kto: 'Výpravca' }); else if (k === 'stan') { snd.ukazka('upoz', () => {}); rozhlas.prehraj(['nasl', '@' + net.stations[sel.st].name], 'vlak', 0.8).then(() => { if (!menu.hidden) snd.pause(!zive()); }); } else snd.ukazka(k, () => { if (!menu.hidden) snd.pause(!zive()); }); };
+  const zvuky = () => store.set('zvuky', snd.sk), ukaz = (k) => { if (k === 'hlas') radio.hovor('Vlak Os 3045, odchod povolený. Šťastnú cestu.', { kto: 'Výpravca' }); else if (k === 'stan') { snd.ukazka('upoz', () => {}); rozhlas.prehraj(['@' + net.stations[sel.st].name], 'stan', 0.8, znelka(net.stations[sel.st].name)).then(() => { if (!menu.hidden) snd.pause(!zive()); }); } else snd.ukazka(k, () => { if (!menu.hidden) snd.pause(!zive()); }); };
   M('zv').addEventListener('input', (e) => { const k = e.target.dataset.z; if (k) { snd.setSk(k, +e.target.value); zvuky(); } }); M('zv').addEventListener('change', (e) => { const k = e.target.dataset.z; if (k) ukaz(k); });
   for (const [b, v] of [['zvOn', 1], ['zvOff', 0]]) M(b).onclick = () => { M('zv').querySelectorAll('[data-z]').forEach((q) => { q.value = v; snd.setSk(q.dataset.z, v); }); zvuky(); };
   M('vol').oninput = (e) => { snd.set(+e.target.value); store.set('vol', +e.target.value); }; M('snd').onclick = () => { snd.test(); const e = menu.querySelector('.snd'), u = e.querySelector('u'), t = e.querySelector('span'), t0 = performance.now(); let mx = 0; const f = () => { const l = snd.level(); mx = Math.max(mx, l); u.style.width = Math.min(100, l * 330) + '%'; if (performance.now() - t0 < 1700) requestAnimationFrame(f); else { u.style.width = 0; t.textContent = snd.vol < 0.03 ? 'Hlasitosť v hre je na nule.' : mx > 0.01 ? 'Hra zvuk posiela. Ak nič nepočuješ, pozri stlmenie karty v Chrome alebo zvuk vo Windows.' : 'Prehliadač zvuk nepustil (' + (snd.c ? snd.c.state : 'nepodporuje') + ').'; if (!S.run) snd.pause(true); } }; f(); }; M('back').onclick = () => closeMenu();

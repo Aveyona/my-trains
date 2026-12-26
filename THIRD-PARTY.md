@@ -9,6 +9,7 @@
 | `assets/*.js` (zbalené) | [Three.js](https://threejs.org) 0.170 | MIT |
 | `assets/*.js` (zbalené) | [@mapbox/vector-tile](https://github.com/mapbox/vector-tile-js), [pbf](https://github.com/mapbox/pbf) | BSD-3-Clause |
 | Hlas rozhlasu (`assets/hlasy`) | vytvorený programom Piper s hlasom sk_SK-lili-medium, https://huggingface.co/rhasspy/piper-voices | CC0 |
+| Ľudové nápevy v znelkách staníc (`src/znelky.js`), úryvky zahrané nanovo | Slovenské spevy I (zápisy 1867 – 1881), čítané na [ludoslovensky.sk](https://ludoslovensky.sk/piesne); F. Bartoš: [Národní písně moravské v nově nasbírané](https://archive.org/details/narodni_pisne_moravske), 1889, č. 640 | ľudové, voľné dielo |
 | Písmo Barlow a Barlow Condensed (`assets/pismo`) | [The Barlow Project Authors](https://github.com/jpt/barlow) | SIL OFL 1.1 |
 
 Uvedenie zdroja OpenStreetMap, ESA WorldCover a Atlasu krajiny SR musí v hre aj v editore ostať.
