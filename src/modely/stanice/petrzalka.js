@@ -1,0 +1,12 @@
+// Bratislava-Petržalka: moderná stanica: dlhá svetlá budova s modrými oknami, veľký presklený oblúk nad vchodom a prístrešok pozdĺž nástupišťa.
+// Pôdorys je z OpenStreetMap, vzhľad podľa verejných fotografií. Výšky, rozdelenie okien a strany, ktoré na nich nevidno, sú odhad.
+import { blok } from './bloky.js';
+
+export const petrzalka = blok({
+  nazov: 'Bratislava-Petržalka', p: [171000077, 481225270], os: [-0.49858, 0.86684], podlazia: 2,
+  skryte: [[44.7, 16.8], [147.7, -101.8], [346.7, -36.7], [116.9, 6.7]],
+  obrys: [[269.6, 0.0], [269.8, 6.1], [148.5, 5.7], [148.5, 13.3], [140.3, 13.2], [140.3, 10.3], [126.8, 10.2], [126.8, 13.2], [82.4, 13.0], [75.4, 12.9], [75.4, 5.3], [0.3, 5.6], [-0.0, 2.8], [0.1, 0.0]],
+st: { OM: 0xd9d8d2, SOK: 0x9a9a98, vs: 0.5, RAM: 0x3763a8, LEM: 0xb9bcbe, DR: 0x3763a8 }, dl: 0.6, lampy: 0,
+  D: [[75.4, 148.5, 3, 13, 6.4, 'p', { sk: 'S', w: 3.2, n: 2, lh: 0.9, ow: [2, 1.2] }], [124.5, 142.5, 2.6, 14.4, 8, 'o', { r: 6.6, n: 1, bez: 'NSZV', dv: 0, kr: 0xb9c2c8 }]], K: [[0.2, 269.6, 0.6, 5.5, 4.1, 'k', { l: 0x3763a8, c: 0x9a9da0, pod: 0xc9c9c4, st: 0x7a848c, zs: 3, k: 9, h: 0.6 }]], T: [['S', 133.5, 4.9, 14.45, 11, 'BRATISLAVA-PETRŽALKA', { bg: '#c9cccc', fg: '#2a4a86', h: 1.1 }], ['N', 112, 5.7, 2.95, 12, 'BRATISLAVA-PETRŽALKA', { h: 1 }]],
+  e: (S, { F }) => { const kv = (x0, x1, y0, y1, z0, z1, c) => S.b.box((x0 + x1) / 2, F + (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c); const a = 124.5 + 1.2, b = 142.5 - 1.2, c = 133.5, z = 14.86, G = 0x5f7f92, W = 0x3763a8, R = (b - a) / 2; kv(a, b, 0.3, 4.2, 14.4, 14.44, 0x3a474d); for (let i = 0; i <= 8; i++) kv(a + (b - a) * i / 8 - 0.07, a + (b - a) * i / 8 + 0.07, 0.3, 4.2, 14.42, 14.5, W); kv(a, b, 2.7, 2.85, 14.42, 14.5, W); const m = 24, y = (u) => 5.8 + Math.sqrt(Math.max(0, 1 - ((u - c) / R) ** 2)) * 8; for (let i = 0; i < m; i++) { const u = a + (b - a) * i / m, v = a + (b - a) * (i + 1) / m; S.b.quad([u, F + 5.7, z], [v, F + 5.7, z], [v, F + y(v), z], [u, F + y(u), z], G); } for (let i = 1; i < 8; i++) { const u = a + (b - a) * i / 8; kv(u - 0.05, u + 0.05, 5.7, y(u), z, z + 0.08, 0xd9dcdc); } for (const q of [7.6, 9.6, 11.6]) { const r = R * Math.sqrt(Math.max(0, 1 - ((q - 5.8) / 8) ** 2)); kv(c - r, c + r, q - 0.05, q + 0.05, z, z + 0.08, 0xd9dcdc); } S.b.rod([c, F + 9.4, z + 0.05], [c, F + 9.4, z + 0.16], 0.95, 0xe6e6e2, 20); S.b.rod([c, F + 9.4, z + 0.16], [c, F + 10.05, z + 0.17], 0.05, 0x2f2f2f, 6); S.b.rod([c, F + 9.4, z + 0.16], [c + 0.45, F + 9.4, z + 0.17], 0.06, 0x2f2f2f, 6); },
+});
