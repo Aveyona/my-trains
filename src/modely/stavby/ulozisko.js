@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
+import { vystrazne } from '../../vystrazne.js';
 
 const UH = 0.536, C = Math.cos(UH), S = Math.sin(UH), HR = 0x7d3d37, HR2 = 0x64302c, SI = 0x8f9493, BI = 0xe8eae8, CE = 0xb02a20, OM = 0xe0d6b8, BET = 0xa39d90;
 const W = (a, y, c) => [a * C + c * S, y, -a * S + c * C], R = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
@@ -35,7 +36,7 @@ function postav() {
   usek((y) => 1.45 - (y - 33.6) * 0.035, 33.6, 51.4, 9, 0.09, 0.045, 0x8b7a76); for (const [y, s, c] of [[37.6, 2, HR], [42.8, 2.1, SI], [51.4, 2.3, HR]]) { kv(0, y, 0, s * 2, 0.16, s * 2, c); zab(s, y + 0.08, BI, 1); }
   for (let i = 0; i < 26; i++) { const y = 35 + (i * 0.618 % 1) * 15, k = i % 4, q = W(R[k][0] * 1.7, y, R[k][1] * 1.7 * ((i % 3) - 1)); b.box(q[0], y, q[2], 0.34, 1.5 + (i % 3) * 0.4, 0.22, i % 5 ? BI : SI, UH + k); if (i % 6 === 0) tanier(R[k][0] * 1.9, y + 0.8, R[k][1] * 0.9, 0.5, i); }
   usek(() => 0.55, 51.5, 56.6, 4, 0.06, 0.035, SI); kv(0, 56.6, 0, 1.8, 0.12, 1.8, SI); for (let i = 0; i < 4; i++) { const q = W(R[i][0] * 0.9, 0, R[i][1] * 0.9); b.box(q[0], 54.2, q[2], 0.3, 2.4, 0.3, BI, UH); }
-  for (const [y0, y1, c, r] of [[56.6, 58.6, CE, 0.42], [58.6, 60.4, BI, 0.42], [60.4, 62.6, CE, 0.4], [62.6, 63.8, BI, 0.34], [63.8, 65, CE, 0.12]]) b.rod(W(0, y0, 0), W(0, y1, 0), r, c, 12); svetla.push([0, 63.9, 0, 0.5, 0.5]); for (const i of [0, 2]) { const q = p(4.9, 28.9, i); svetla.push([q[0], q[1], q[2], 0.3, 0.3]); }
+  for (const [y0, y1, c, r] of [[56.6, 58.6, CE, 0.42], [58.6, 60.4, BI, 0.42], [60.4, 62.6, CE, 0.4], [62.6, 63.8, BI, 0.34], [63.8, 65, CE, 0.12]]) b.rod(W(0, y0, 0), W(0, y1, 0), r, c, 12); G.add(vystrazne([[0, 65.3, 0, 1], ...[0, 1, 2, 3].map((i) => { const q = p(4.9, 0, i); b.box(q[0], 30.1, q[2], 0.4, 0.5, 0.4, 0x8e1512); return [q[0], 30.1, q[2], 0]; })])); // hrot bliká, plošina svieti
 
   // prízemná budova do L s plochou strechou, káblový most k veži, rozvádzače
   const dom = (x0, x1, z0, z1) => { o.kvader(x0, x1, -1.5, 3.7, z0, z1, OM); b.box((x0 + x1) / 2, 0.1, (z0 + z1) / 2, x1 - x0 + 0.1, 0.9, z1 - z0 + 0.1, 0x8b857a).box((x0 + x1) / 2, 3.8, (z0 + z1) / 2, x1 - x0 + 0.7, 0.26, z1 - z0 + 0.7, 0xbfb9aa).box((x0 + x1) / 2, 3.96, (z0 + z1) / 2, x1 - x0 + 0.4, 0.08, z1 - z0 + 0.4, 0x5d6062); }; dom(-23.4, -8.1, 6, 12.4); dom(-23.4, -16, -5, 6);

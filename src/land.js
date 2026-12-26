@@ -17,6 +17,7 @@ import { domyBezRezov, tvarStrechy } from './strechy.js';
 import { useky, zarez, zarezPodjazdy } from './zarez.js';
 import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
 import { drevina, ZL } from './les.js';
+import { Vysielace } from './vysielace.js';
 import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihriska.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 import { ZVONY } from './zvony.js';
@@ -109,7 +110,7 @@ const stojU = THREE.Object3D.prototype.updateMatrixWorld;
 /** štvorec krajiny sa nehýbe: polohy jeho častí sa prepočítajú len vtedy, keď doň niečo pribudne, nie v každej snímke (bývalo ich 5 000) */
 function stoji(G) { let nove = true; G.updateMatrixWorld = function () { if (nove) { nove = false; stojU.call(this, true); } }; const pridaj = G.add; G.add = function (...a) { nove = true; return pridaj.apply(this, a); }; return G; }
 export class Land {
-  constructor(scene, net, world, det) { world.land = this;
+  constructor(scene, net, world, det) { world.land = this; this.vys = new Vysielace(scene, world);
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
     this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999; this.hlad = new Map();
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;
@@ -117,7 +118,7 @@ export class Land {
   }
 
   /** nový začiatok (iná stanica) */
-  origin(raw) { this.reset(); this.hlad = new Map(); this.mosty.reset(); this.t = new Tiles(raw, this.net.base.replace(/siet\/$/, 'polia/')); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
+  origin(raw) { this.reset(); this.hlad = new Map(); this.mosty.reset(); this.t = new Tiles(raw, this.net.base.replace(/siet\/$/, 'polia/')); this.vys.zaciatok(raw, this.net.base.replace(/siet\/$/, '')); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
   add(res) { this.pribudli = 1; // koľaje po kúskoch do 25 m s výškou, pre násypy a zárezy
     for (const P of res) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1], a[5], b[5], a[6] && a[6] === b[6] ? a[6] : 0], k = Math.floor((a[0] + b[0]) / 2 / 50) + ',' + Math.floor((a[1] + b[1]) / 2 / 50); if (!this.seg.has(k)) this.seg.set(k, []); this.seg.get(k).push(s); if (i % 12 === 1) this.coarse.push([a[0], a[1], a[5]]); }
   }
@@ -168,7 +169,7 @@ export class Land {
   build(cx, cz, lod) { const it = this.stavaj(cx, cz, lod); for (;;) { const q = it.next(); if (q.done) return q.value; } }
   /** postaví štvorec po krokoch, aby sa dal rozložiť do viacerých snímok; do krajiny sa vloží až v poslednom */
   * stavaj(cx, cz, lod) {
-    const need = this.need(cx, cz), ox = cx * C, oz = cz * C, pol = dlazdice(this.t, ZP, ox - 40, oz - 40, ox + C + 40, oz + C + 40), les = dlazdice(this.t, ZL, ox - 60, oz - 60, ox + C + 60, oz + C + 60, 'les'), okr = dlazdice(this.t, ZO, ox - 20, oz - 20, ox + C + 20, oz + C + 20, 'okr'); if (need.some(([a, b]) => !a.ok || !b.ok) || pol.some((t) => !t.ok) || les.some((t) => !t.ok) || okr.some((t) => !t.ok) || stvorceIhrisk(this.t, ox - 250, oz - 250, ox + C + 250, oz + C + 250).some((t) => !t.ok)) return null;
+    const need = this.need(cx, cz), ox = cx * C, oz = cz * C, pol = dlazdice(this.t, ZP, ox - 40, oz - 40, ox + C + 40, oz + C + 40), les = dlazdice(this.t, ZL, ox - 60, oz - 60, ox + C + 60, oz + C + 60, 'les'), okr = dlazdice(this.t, ZO, ox - 20, oz - 20, ox + C + 20, oz + C + 20, 'okr'); if (need.some(([a, b]) => !a.ok || !b.ok) || pol.some((t) => !t.ok) || les.some((t) => !t.ok) || okr.some((t) => !t.ok) || !this.vys.ok || stvorceIhrisk(this.t, ox - 250, oz - 250, ox + C + 250, oz + C + 250).some((t) => !t.ok)) return null;
     const ihv = ihriska(this.t, ox - 6, oz - 6, ox + C + 6, oz + C + 6), vlast = (this.up ? this.up.ihriska() : []).map(([u, q, X, Z]) => Object.assign(zaznam(q, X, Z), { vl: u })).filter((q) => q.x1 > ox - 6 && q.x0 < ox + C + 6 && q.z1 > oz - 6 && q.z0 < oz + C + 6), ih = (this.up ? ihv.filter((q) => !this.up.skr(q.k === 16 ? 'tribuna' : 'ihrisko', q.x, q.z)) : ihv).concat(vlast); ihv.push(...vlast);
     const rola = obrys(this.t, ox, oz, ox + C, oz + C), tiles = need.filter(([a]) => a.ok === 1).map(([a]) => a.data).concat(this.extra ? [this.extra] : []), segs = this.segs(ox - REACH, oz - REACH, ox + C + REACH, oz + C + REACH), key = cx + ',' + cz;
     const blds = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15);
@@ -276,7 +277,7 @@ export class Land {
       const W2 = (u, v) => [u * q.ca - v * q.sa, u * q.sa + v * q.ca]; for (let u = q.x + 5; u < q.x + q.L; u += 9) { const h = hash2(Math.round(u), Math.round(q.z)); if (h % 100 < (q.h % 4 ? 9 : 34)) { const [x, z] = W2(u, q.z + 0.6); if (inC(x, z) && (!ch.rola || ch.rola.je(x, z)) && this.at(x, z)[1] > 60) put(x, z, h % 11 ? 4 : KR.m[h % KR.m.length], h % 11 ? 0.5 + (h % 70) / 100 : 0.6 + (h % 50) / 100); } }
       if (q.id >= 0 && CROPS[q.id][4] === 'balik') for (let u = q.x + 20; u < q.x + q.L - 15; u += 34) for (let v = q.z + 14; v < q.z + q.W - 10; v += 26) { const h = hash2(Math.round(u) + 3, Math.round(v)); if (h % 10 > 5) continue; const [x, z] = W2(u + h % 12, v + (h >> 4) % 9); if (inC(x, z) && Math.abs(this.at(x, z)[1] - 64 - q.id * 8) < 3 && !nearT(x, z, 9)) bal.push([x, this.at(x, z)[0], z, h % 314 / 100]); }
     }
-    const seen = new Set(), domy = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 14 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 14);
+    const seen = new Set(), domy = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 14 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 14); for (const q of this.vys.okolo(ox - 14, oz - 14, ox + C + 14, oz + C + 14)) { const w = q.k === 3 ? 14 : q.k ? 5 : 3; domy.push({ c: [q.x, q.z], r: w * 1.4, pts: [[q.x - w, q.z - w], [q.x + w, q.z - w], [q.x + w, q.z + w], [q.x - w, q.z + w]] }); }
     for (const t of tiles) for (const f of t.waterway || []) { // brehové porasty
       if (f.t !== 2 || f.b === 'tunnel' || f.c === 'drain' || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue;
       for (const g of f.r) for (let i = 2; i < g.length; i += 2) { const dx = g[i] - g[i - 2], dz = g[i + 1] - g[i - 1], L = Math.hypot(dx, dz); for (let s = 0; s < L; s += 7) for (const sd of [-1, 1]) { const q = hash2(Math.round(g[i - 2] + s), Math.round(g[i - 1]) * sd), x = g[i - 2] + dx * s / L - dz / L * sd * (3.5 + q % 5 + (f.c === 'river' ? 14 : 0)), z = g[i - 1] + dz * s / L + dx / L * sd * (3.5 + q % 5 + (f.c === 'river' ? 14 : 0)); if (q % 10 < 6) put(x, z, q % 3 ? 4 : KR.v[(q >>> 3) % KR.v.length], 0.6 + (q % 60) / 100); } }
@@ -289,7 +290,7 @@ export class Land {
     for (const { f, g, rez } of domyBezRezov(this.need(cx, cz).filter(([a]) => a.ok === 1).map(([a]) => a), this.t, Z, this.extra)) {
       if (f.x1 < ox - 14 || f.x0 > ox + C + 14 || f.z1 < oz - 14 || f.z0 > oz + C + 14) continue; const n = g.length / 2 - 1; if (n < 3) continue; // okraj 14 m: aj koruna stromu pri dome zo susedného štvorca
       let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += g[2 * i] / n; az += g[2 * i + 1] / n; } const dom = { c: [(f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2], r: Math.hypot(f.x1 - f.x0, f.z1 - f.z0) / 2, pts: [] }; for (let i = 0; i < n; i++) dom.pts.push([g[2 * i], g[2 * i + 1]]); if (!(this.up && this.up.skr('dom', ax, az))) domy.push(dom); if (!inC(ax, az)) continue; const id = Math.round(ax) + ',' + Math.round(az); if (seen.has(id)) continue; seen.add(id);
-      if (this.world.oblasti.some((q) => vnutri(q, ax, az))) continue; if (ch.ihv.some((q) => (q.k === 16 || q.vl) && naIhrisku(q, ax, az, 1))) continue; // namiesto domu stojí tribúna
+      if (this.vys.naDome(ax, az)) continue; if (this.world.oblasti.some((q) => vnutri(q, ax, az))) continue; if (ch.ihv.some((q) => (q.k === 16 || q.vl) && naIhrisku(q, ax, az, 1))) continue; // namiesto domu stojí tribúna
       if (this.world.buildings.some((b) => odBudovy(b, ax, az) < 3) || nearT(ax, az, 5) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true) || this.world.buildings.some((b) => b.ob && Math.abs(b.c[0] - ax) < 90 && Math.abs(b.c[1] - az) < 90 && vnutri(P, b.c[0], b.c[1])) || this.world.skryte.some((b) => Math.abs(b[0] - ax) < 150 && Math.abs(b[1] - az) < 150 && vnutri(P, b[0], b[1]))) continue; } // dom nesmie stáť na trati
       if (this.up && this.up.skr('dom', ax, az)) continue;
       const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const vl = vlastnyDom(this.net, ax, az), kos = poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), sx = (f.x0 + f.x1) / 2, sz = (f.z0 + f.z1) / 2, bu = ov || vl || kos || rez ? null : budova(okr, this.net, sx, sz, Math.min(4, 0.9 + Math.hypot(f.x1 - f.x0, f.z1 - f.z0) * 0.12));
@@ -383,7 +384,7 @@ export class Land {
   eff(X, Y, d) { let e = d; for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const q = Math.hypot(X - w[0], Y - w[1]); if (q < 420) e = Math.min(e, q + Math.max(0, w[2] - (this.full ? 850 : 500))); } return e; }
 
   update(cam, center, sky, dt) {
-    this.oko = cam;
+    this.oko = cam; this.vys.update(cam, this, dt);
     SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value); SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
     const R = Math.ceil(this.range / C) + 1, cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {

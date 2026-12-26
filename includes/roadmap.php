@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.230.0', '26. 12. 2026', 'Vysielač Mních nad Ružomberkom podľa fotografií a vyše 2000 vysielačov a stožiarov po celom Slovensku: vysoké blikajú červeným svetlom, nižšie svietia. Komíny Mondi SCP v Ružomberku majú červené svetlá a dymí už aj menší komín.' ),
 		array( '0.229.0', '26. 12. 2026', 'Rušeň 735 „Pilštyk“ s vlastnou kabínou, verné podvozky radu 736' ),
 		array( '0.228.0', '26. 12. 2026', 'Cestujúci sa hýbu aj v motorových vozňoch a jednotkách 811, 812, 813, 840, 861, 460, 660, 671 a 561 vrátane poschodia: chodia, idú k dverám, sadajú si a dá sa s nimi hovoriť. Ľudia vo vlaku pritom menej zaťažujú hru.' ),
 		array( '0.227.0', '26. 12. 2026', 'Rušeň 736 „Somár“ s vyvýšenou kabínou a vlastným pultom' ),

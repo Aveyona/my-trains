@@ -42,6 +42,8 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/stromy.js` | modely 22 druhov stromov: kmeň, konáre, kôra, listy podľa druhu a ročného obdobia |
 | `src/les.js`, `assets/les/` | aké druhy stromov rastú v lese podľa Atlasu krajiny SR (vytvára `tools/les.py`) |
 | `src/okraj.js`, `assets/okraj/` | okolie trate podľa skutočnosti: garáže, paneláky, haly, maštale, chatky, ploty, múry, stromoradia a sady do 140 m od koľají (vytvára `tools/okraj.py`) |
+| `src/vystrazne.js` | červené svetlá na komínoch a vysielačoch: blikajúce a stále svietiace |
+| `src/vysielace.js`, `assets/vysielace.json` | vysielače a stožiare mobilných sietí celého Slovenska (vytvára `tools/vysielace.py`) |
 | `src/ihriska.js`, `assets/ihriska/` | športoviská: povrch, čiary, bránky, siete, ploty, tribúny, detské ihriská (vytvára `tools/ihriska.py`) |
 | `src/modely/stavby/mara.js` | priehrada Liptovská Mara: hrádza s cestou, vtokový objekt s modrým mostom a elektráreň |
 | `src/editor-nac.js` | obrazovka načítania map editora: koľajová sieť Slovenska, kreslí sa vo vlákne na pozadí |
