@@ -44,3 +44,13 @@ export const valce = (c, V, klop, s) => {
 };
 /** jemné skreslenie membrány húkačky */
 export const membrana = () => raz('m', () => { const d = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; d[i] = Math.tanh(x * 2.1 + 0.18) - Math.tanh(0.18); } return d; });
+/** smer zvuku: stereo do reproduktorov, alebo pri slúchadlách priestorový (počuť aj to, čo je vzadu). daj(x, z, k): x = −1 vľavo až 1 vpravo, z = −1 vzadu až 1 vpredu */
+export const smerovac = (c, kam, sluch) => {
+  const daj = (p, v, k) => (k ? p.setTargetAtTime(v, c.currentTime, k) : (p.value = v));
+  if (sluch && c.createPanner) { const n = c.createPanner(); n.panningModel = 'HRTF'; n.distanceModel = 'linear'; n.rolloffFactor = 0; n.connect(kam); if (n.positionX) { n.positionZ.value = -1; return { n, daj: (x, z = 0.5, k) => { daj(n.positionX, x, k); daj(n.positionZ, -(Math.abs(z) < 0.15 ? 0.15 : z), k); } }; } n.disconnect(); }
+  if (c.createStereoPanner) { const n = c.createStereoPanner(); n.connect(kam); return { n, daj: (x, z, k) => daj(n.pan, x * 0.85, k) }; }
+  const n = c.createGain(); n.connect(kam); return { n, daj() {} };
+};
+/** zdroj, ktorý 4 sekundy nehrá, sa odpojí a nezaťažuje procesor; brana() ho prihlási, nastav() mení hlasitosť a podľa nej ho pripája; cas v sekundách */
+export const brana = (g, kam) => { g.gain._z = { g, kam, t: 0, off: 0 }; };
+export const nastav = (p, x, t, k, cas) => { const z = p._z; if (z) { if (x > 1e-5) { z.t = cas; if (z.off) { z.off = 0; z.g.connect(z.kam); } } else if (z.off) return; else if (cas - z.t > 4) { z.off = 1; z.g.disconnect(); } } p.setTargetAtTime(x, t, k); };

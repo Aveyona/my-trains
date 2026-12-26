@@ -37,6 +37,8 @@ export function menuHtml(o) {
       ${pole('Noc v jazde online', zap('noc', 'Noc v jazde online', 'Ako v skutočnosti', 'Vždy deň'))}
       ${o.cela ? pole('Celá obrazovka', seg('cela2', 'Celá obrazovka', [[0, 'Vypnutá'], [1, 'Zapnutá (F11)']], 0)) : ''}</div>
     <div class="mr" data-k2="zvuk" hidden data-m="zv"><label class="po sir"><b>Celková hlasitosť</b><input type="range" min="0" max="1" step="0.05" value="${o.vol}" data-m="vol"></label>${Object.entries(ZVUKY).map(([k, t]) => `<label class="po"><b>${t}</b><input type="range" min="0" max="1.5" step="0.05" value="${o.sk[k]}" data-z="${k}"></label>`).join('')}
+      ${pole('Kvalita zvuku', seg('zvkv', 'Kvalita zvuku', [['auto', 'Automatická'], ['plna', 'Plná'], ['usporna', 'Úsporná']], get('zvkv', 'auto')), 'Úsporná šetrí slabší telefón, nemá dozvuky')}${pole('Slúchadlá', seg('sluch', 'Slúchadlá', [[1, 'Priestorový zvuk'], [0, 'Obyčajné stereo']], get('sluch', 0)), 'Počuť aj to, čo je za tebou')}
+      ${pole('Rýchla voľba', `<div class="seg" data-m="zvpr" role="group" aria-label="Rýchla voľba"><button type="button" data-v="kabina">Tichá kabína</button><button type="button" data-v="okolie">Výrazné okolie</button></div>`, 'Nastaví posuvníky naraz')}
       <div class="snd sir"><button type="button" data-m="snd">Vyskúšať zvuk</button><i><u></u></i><span></span></div><div class="go sir"><button type="button" data-m="zvOn">Vrátiť predvolené</button><button type="button" data-m="zvOff">Všetko stlmiť</button></div></div>
     <div class="mr" data-k2="hra" hidden>
       ${pole('Poruchy rušňa', zap('poru', 'Poruchy rušňa', 'Zapnuté', 'Vypnuté'))}${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde')}
