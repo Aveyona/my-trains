@@ -11,7 +11,7 @@ const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72
 
 export class Okolie {
   constructor(scene, net, land) { Object.assign(this, { scene, net, land }); this.d = new Map(); land.okolie = this; this.fl = new Flota(scene, 160); }
-  reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.land.extra = null; this.land.over = []; this.land.vysadba = []; }
+  reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.kde = this.cam = null; this.land.extra = null; this.land.over = []; this.land.vysadba = []; }
   /** stiahne okolie zo servera, keď sa vlak blíži k stanici */
   near(zoz, x, z, r) {
     const jobs = []; for (const nm in zoz) { if (this.d.has(nm)) continue; const st = this.net.stations.find((s) => s.name === nm); if (!st || Math.hypot(st.x - x, st.z - z) > r) continue; const o = {}, gen = this.net.gen; this.d.set(nm, o);
@@ -40,7 +40,7 @@ export class Okolie {
       let volne = k.auta ?? 55; // najviac áut na parkovisku
       for (const sg of [1, -1]) for (let y = 3.0; y < 60; y += row++ % 2 ? 11 : 5.6) { let any = false; for (let s = 1.6; s < L - 1; s += 2.75) { const x = a[0] + u[0] * s + v[0] * y * sg, z = a[1] + u[1] * s + v[1] * y * sg, c = (e, f) => inn(x + u[0] * e + v[0] * f, z + u[1] * e + v[1] * f); if (!(c(1, 2.3) && c(-1, 2.3) && c(1, -2.3) && c(-1, -2.3))) continue; any = true;
           if (k.povrch !== 'strk' && !k.bezCiar) for (const e of [-1.37, 1.37]) { const m = [x + u[0] * e, z + u[1] * e], h = [v[0] * 2.4, v[1] * 2.4], g = [u[0] * 0.06, u[1] * 0.06], A = (i, j) => { const X = m[0] + h[0] * i + g[0] * j, Z = m[1] + h[1] * i + g[1] * j; return [X - ox, Y(X, Z) + 0.03, Z - oz]; }; const f = [A(-1, -1), A(1, -1), A(1, 1), A(-1, 1)]; b.quad(...f, 0xd8d8d2); b.quad(...f.reverse(), 0xd8d8d2); }
-          if (r() < 0.62 && o.cars.length < 55 && volne-- > 0) { const t = r(); o.cars.push({ k: t < 0.5 ? 0 : t < 0.9 ? 1 : 2, x: x + (r() - 0.5) * 0.3, z: z + (r() - 0.5) * 0.5, y: Y(x, z) + 0.02, a: Math.atan2(-v[0], -v[1]) + (r() < 0.75 ? 0 : Math.PI) + (r() - 0.5) * 0.05, c: FARBY[r() * FARBY.length | 0], off: true }); } } if (!any && y > 14) break; }
+          if (r() < 0.62 && o.cars.length < 55 && volne-- > 0) { const t = r(); o.cars.push({ k: t < 0.26 ? 0 : t < 0.46 ? 1 : t < 0.62 ? 5 : t < 0.78 ? 6 : t < 0.92 ? 7 : t < 0.96 ? 8 : 2, x: x + (r() - 0.5) * 0.3, z: z + (r() - 0.5) * 0.5, y: Y(x, z) + 0.02, a: Math.atan2(-v[0], -v[1]) + (r() < 0.75 ? 0 : Math.PI) + (r() - 0.5) * 0.05, c: FARBY[r() * FARBY.length | 0], off: true }); } } if (!any && y > 14) break; }
     }
     for (const c of d.auta || []) { const [x, y, z] = P(c.p), a = c.a * Math.PI / 180; o.cars.push({ k: c.k || 0, x, z, y: y + 0.05, a: Math.atan2(-Math.sin(a), Math.cos(a)), c: c.c, off: true }); } // a = azimut
     // zvodidlá (plech, beton) a drôtené ploty pozdĺž čiary, výšku berú z terénu
@@ -57,14 +57,17 @@ export class Okolie {
       const W = Math.min(B.l * 0.7, 1.4 + q.n.length * 0.17, 6), m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 0.15 + 0.25), textMat(q.n, { bg: '#f2efe4', fg: '#22301f', h: Math.round(1024 * (W * 0.15 + 0.25) / W) })); m.position.set(B.mx + B.nx * 0.14 - ox, Y(B.mx + B.nx, B.mz + B.nz) + 2.95, B.mz + B.nz * 0.14 - oz); m.rotation.y = Math.atan2(B.nx, B.nz); G.add(m); }
     const m = new THREE.Mesh(b.build(), this.land.deckM); m.castShadow = m.receiveShadow = true; G.add(m); if (w.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(w, 3)); G.add(new THREE.LineSegments(g, drotMat(0.03, false))); }
     for (const c of o.cars) { const s = -Math.sin(c.a), k = -Math.cos(c.a), h = (a, b) => Y(c.x + s * a - k * b, c.z + k * a + s * b); c.p = Math.atan2(h(1.4, 0) - h(-1.4, 0), 2.8); c.r = Math.atan2(h(0, 0.78) - h(0, -0.78), 1.56); }
-    for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.fl.draw([...this.d.values()].flatMap((q) => q.cars || []), ox, oz, false); // autá všetkých miest naraz
+    for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
   }
-  update(c) { for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) { o.G.visible = D < 2300; if (D < 1200) this.auta(o, s); } } }
+  update(c) { this.blizko(c); for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) { o.G.visible = D < 2300; if (D < 1200) this.auta(o, s); } } }
   /** zaparkované auto nesmie stáť v dome: keď sa domy v okolí postavia, posunie sa vedľa steny, a ak niet miesta, zmizne */
+  /** podrobné modely zaparkovaných áut sú len blízko hráča: pri posune o 15 m sa vyberú znova */
+  blizko(c) { if (!this.kde || (this.cam && Math.hypot(c.x - this.cam.x, c.z - this.cam.z) < 15)) return; this.cam = { x: c.x, z: c.z }; this.kresliAuta(...this.kde); }
+  kresliAuta(x, z) { this.kde = [x, z]; this.fl.draw([...this.d.values()].flatMap((q) => q.cars || []), x, z, false, this.cam); }
   auta(o, s) {
     const L = this.land; if (!o.cars || !o.cars.length || (o.at = (o.at || 0) + 1) % 30) return; let k = 0; const a = Math.floor(s.x / 200), b = Math.floor(s.z / 200); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const c = L.ch.get(i + ',' + j); if (c) k += c.hs.length + 1; } if (k === o.ak) return; o.ak = k; let zm = false;
     const zle = (x, z, u) => { const sx = -Math.sin(u), sz = -Math.cos(u); return [-2, 0, 2].some((e) => L.vDome(x + sx * e, z + sz * e, 1.1)); };
     o.cars = o.cars.filter((c) => { if (!zle(c.x, c.z, c.a)) return true; zm = true; for (let r = 1.5; r < 14; r += 1.5) for (let q = 0; q < 12; q++) { const x = c.x + Math.cos(q * Math.PI / 6) * r, z = c.z + Math.sin(q * Math.PI / 6) * r; if (this.net.near(x, z, 6) < 5.5 || zle(x, z, c.a) || o.cars.some((e) => e !== c && Math.hypot(e.x - x, e.z - z) < 2.6)) continue; c.x = x; c.z = z; c.y = L.y(x, z, c.y) + 0.04; return true; } return false; });
-    if (zm) { const st = o.s || s; this.fl.draw([...this.d.values()].flatMap((q) => q.cars || []), st.x, st.z, false); }
+    if (zm) { const st = o.s || s; this.kresliAuta(st.x, st.z); }
   }
 }
