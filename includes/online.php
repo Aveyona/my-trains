@@ -121,6 +121,7 @@ function mytn_poloha_clean( $d ) {
 		'por'  => (int) $n( 'por', 0, 31, 0 ), // porušenia: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka, 16 nesprávna koľaj
 		'rob'  => (int) $n( 'rob', 0, 1, 0 ), // hráč niečo robí, vlak sa nedá odtiahnuť
 		'lim'  => (int) $n( 'lim', 0, 250, 0 ),
+		'brz'  => (int) $n( 'brz', 0, 1, 0 ), // vlak brzdí
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
@@ -180,9 +181,14 @@ function mytn_sync( WP_REST_Request $q ) {
 	if ( $data ) {
 		$pr          = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM $th WHERE user_id = %d AND cas > %d", $uid, $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
 		$data['sod'] = $pr && abs( $data['v'] ) < 0.1 && $pr['e'] === $data['e'] && abs( $pr['s'] - $data['s'] ) < 1.5 && isset( $pr['sod'] ) ? $pr['sod'] : $now; // odkedy vlak stojí
+		$data        = mytn_skrinka_pridaj( $pr, $data, $now );
 		$wpdb->replace( $th, array( 'user_id' => $uid, 'rezim' => $rez, 'data' => wp_json_encode( $data, JSON_UNESCAPED_UNICODE ), 'cas' => $now ), array( '%d', '%s', '%s', '%d' ) ); // phpcs:ignore WordPress.DB
 	} else {
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	}
+
+	if ( $data && mytn_rozhodca_zrazky( $uid, $data, $rez, $now ) ) {
+		mytn_server_ohlas( true );
 	}
 
 	foreach ( is_array( $in['poslat'] ?? null ) ? array_slice( $in['poslat'], 0, 5 ) : array() as $m ) {
@@ -232,7 +238,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$d = json_decode( $r->data, true );
 		if ( $d ) {
 			$d['nec'] = (int) round( ( $now - (int) ( $d['sod'] ?? $now ) ) / 1000 );
-			unset( $d['sod'] );
+			unset( $d['sod'], $d['cb'], $d['sk'] );
 			$hr[] = array( 'id' => (int) $r->user_id, 'meno' => mytn_meno( (int) $r->user_id ), 'rezim' => $r->rezim, 'vek' => round( ( $now - (int) $r->cas ) / 1000, 2 ), 'd' => $d );
 		}
 	}

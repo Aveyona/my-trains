@@ -88,6 +88,7 @@ function mytn_hav_nahlas( $uid, $in, $now ) {
 	$iny  = is_array( $z['iny'] ?? null ) ? $z['iny'] : array();
 	$druh = 'hrac' === ( $iny['typ'] ?? '' ) ? (int) ( $iny['id'] ?? 0 ) : 0;
 	$ja   = mytn_hav_ucast( $z['ja'] ?? null ) + array( 'id' => $uid );
+	$ja        = mytn_rozhodca_ucast( $uid, $ja, $now );
 	$ja['poz'] = mytn_poloha_clean( $z['poz'] ?? null );
 	$gvd  = (int) ( $in['gvd'] ?? 0 );
 	$st   = array();
@@ -116,6 +117,7 @@ function mytn_hav_nahlas( $uid, $in, $now ) {
 		}
 		$h = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND rezim = 'online' AND cas > %d", $druh, $now - 30000 ) ); // phpcs:ignore WordPress.DB
 		$p = $h ? json_decode( $h->data, true ) : null;
+		unset( $p['cb'], $p['sk'], $p['sod'] );
 		$j = mytn_poloha_clean( $z['poz'] ?? null );
 		if ( ! $p || ! $j || mytn_vzd( $p['x'], $p['y'], $j['x'], $j['y'] ) > 1.5 ) {
 			return new WP_Error( 'havaria', 'Druhý vlak pri tebe nie je.', array( 'status' => 409 ) );
@@ -145,6 +147,15 @@ function mytn_hav_nahlas( $uid, $in, $now ) {
 		}
 	}
 	if ( $druh ) {
+		$ini = mytn_rozhodca_ucast( $druh, $ini, $now );
+		if ( 'zozadu' === $d['typ'] && isset( $ini['server'], $ja['server'] ) ) { // kto do koho narazil, rozhodne rýchlosť na serveri
+			$sa = mytn_skrinka_sucet( $uid, $now, 15 );
+			$sb = mytn_skrinka_sucet( $druh, $now, 15 );
+			if ( $sa && $sb && $sa['stal'] !== $sb['stal'] ) {
+				$d['hraci'][0]['naraza'] = ! $sa['stal'];
+				$ini['naraza']           = ! $sb['stal'];
+			}
+		}
 		$d['hraci'][1] = $ini + array( 'id' => $druh, 'poz' => $p, 'hlasil' => false );
 		if ( ! empty( $p['gvd'] ) ) {
 			$d['zrusene'][] = (int) $p['gvd'];

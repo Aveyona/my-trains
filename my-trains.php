@@ -31,6 +31,8 @@ require_once MYTN_DIR . 'includes/misie-editor.php';
 require_once MYTN_DIR . 'includes/pocasie.php';
 require_once MYTN_DIR . 'includes/havarie.php';
 require_once MYTN_DIR . 'includes/vozne.php';
+require_once MYTN_DIR . 'includes/rozhodca.php';
+require_once MYTN_DIR . 'includes/rebricek.php';
 require_once MYTN_DIR . 'includes/server.php';
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/page.php';

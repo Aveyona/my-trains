@@ -1,0 +1,186 @@
+<?php
+/**
+ * My Trains: rozhodca na serveri. Čierna skrinka si pamätá posledné hlásenia polohy každého vlaku a počíta porušenia za jazdu.
+ * Pri zrážke, na konci misie a pri vyšetrovaní nehody na priecestí sa použije to, čo videl server, nie iba to, čo tvrdí hra hráča.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_SKRINKA = 24; // hlásení, jedno asi za 3 sekundy
+
+/** Rýchlosť v km/h, od ktorej je jazda nad povolenou; $lim = 0 pri neznámej rýchlosti trate. */
+function mytn_nad_limit( $v, $lim ) {
+	return max( 0, abs( $v ) * 3.6 - ( $lim ? $lim : 160 ) );
+}
+
+/** Doplní do ohlásenej polohy $d čiernu skrinku 'cb' a počítadlo porušení 'sk' = array( sekúnd nad rýchlosť, koľkokrát, prejdených Stoj ). */
+function mytn_skrinka_pridaj( $pr, $d, $now ) {
+	$cb = is_array( $pr['cb'] ?? null ) ? $pr['cb'] : array();
+	$sk = is_array( $pr['sk'] ?? null ) ? $pr['sk'] : array( 0, 0, 0 );
+	$p  = $cb ? end( $cb ) : null;
+	$v  = abs( $d['v'] );
+	if ( $p && $now - $p[0] > 1200 && $now - $p[0] < 15000 ) { // skutočná rýchlosť podľa prejdenej vzdialenosti, vzdušná čiara je vždy kratšia než koľaj
+		$sv = 1000 * mytn_vzd( $p[1], $p[2], $d['x'], $d['y'] ) / ( ( $now - $p[0] ) / 1000 );
+		$v  = $sv < 90 ? max( $v, 0.96 * $sv - 1 ) : $v;
+	}
+	$nad  = mytn_nad_limit( $v, max( $d['lim'], $p ? $p[5] : 0 ) );
+	$bolo = $p ? $p[7] : 0;
+	if ( $nad > 6 && $p && $now - $p[0] < 15000 ) {
+		$sk[0] += (int) round( ( $now - $p[0] ) / 1000 );
+		$sk[1] += $bolo > 6 ? 0 : 1;
+	}
+	if ( ( $d['por'] & 2 ) && ! ( $p && ( $p[4] & 2 ) ) ) {
+		++$sk[2];
+	}
+	$cb[]    = array( $now, $d['x'], $d['y'], round( $v, 1 ), $d['por'], $d['lim'], $d['brz'], (int) round( $nad ), $d['e'], $d['s'], $d['d'] * ( $d['v'] < 0 ? -1 : 1 ) );
+	$d['cb'] = array_slice( $cb, -MYTN_SKRINKA );
+	$d['sk'] = $sk;
+	return $d;
+}
+
+/** Poloha hráča aj s čiernou skrinkou, najviac $vek ms stará, alebo null. */
+function mytn_skrinka( $uid, $now, $vek = 60000 ) {
+	global $wpdb;
+	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $uid, $now - $vek ) ), true ); // phpcs:ignore WordPress.DB
+	return is_array( $d ) && ! empty( $d['cb'] ) ? $d : null;
+}
+
+/** Čo server videl za posledných $s sekúnd: array( najvyššie prekročenie, prešiel Stoj, brzdil, rýchlosť, stál ) alebo null. */
+function mytn_skrinka_sucet( $uid, $now, $s = 40 ) {
+	$d = mytn_skrinka( $uid, $now );
+	$c = $d ? array_values( array_filter( $d['cb'], function ( $q ) use ( $now, $s ) {
+		return $q[0] > $now - $s * 1000;
+	} ) ) : array();
+	if ( ! $c ) {
+		return null;
+	}
+	$o = array( 'nad' => 0, 'stoj' => false, 'brzdil' => false, 'v' => 0, 'stal' => true, 'n' => count( $c ) );
+	foreach ( $c as $i => $q ) {
+		$o['nad']    = max( $o['nad'], $q[7] );
+		$o['stoj']   = $o['stoj'] || ( $q[4] & 2 );
+		$o['brzdil'] = $o['brzdil'] || $q[6] || ( $i && $c[ $i - 1 ][3] - $q[3] > 1.5 );
+		$o['v']      = $q[3] > 0.5 ? $q[3] : $o['v'];
+		$o['stal']   = $o['stal'] && $q[3] < 0.5;
+	}
+	return $o;
+}
+
+/** Hlásenie účastníka zrážky opravené podľa čiernej skrinky. */
+function mytn_rozhodca_ucast( $uid, $u, $now ) {
+	$s = mytn_skrinka_sucet( $uid, $now );
+	if ( ! $s ) {
+		return $u;
+	}
+	$u['server']  = true;
+	$u['cervena'] = $u['cervena'] || $s['stoj'];
+	$u['nadrych'] = max( $u['nadrych'], $s['nad'] );
+	if ( $s['n'] >= 3 ) { // brzdenie musí byť vidno aj na serveri
+		$u['brzdil'] = $u['brzdil'] && ( $s['brzdil'] || $s['stal'] );
+	}
+	if ( $u['v'] < $s['v'] * 0.5 && $s['v'] > 4 && ! $u['brzdil'] ) {
+		$u['v'] = $s['v'];
+	}
+	return $u;
+}
+
+/** Porušenia od prijatia misie podľa servera: array( sekúnd nad rýchlosť, koľkokrát, prejdených Stoj ). $od = stav počítadla pri prijatí. */
+function mytn_rozhodca_misia( $uid, $od, $now ) {
+	$d = mytn_skrinka( $uid, $now );
+	$o = array( 0, 0, 0 );
+	foreach ( $o as $k => $x ) {
+		$o[ $k ] = $d ? max( 0, (int) ( $d['sk'][ $k ] ?? 0 ) - (int) ( $od[ $k ] ?? 0 ) ) : 0;
+	}
+	return $o;
+}
+
+/** Stav počítadla teraz, ukladá sa k prijatej misii. */
+function mytn_rozhodca_teraz( $uid, $now ) {
+	$d = mytn_skrinka( $uid, $now );
+	return $d ? array_map( 'intval', $d['sk'] ) : array( 0, 0, 0 );
+}
+
+/** Prešli dva vlaky hráčov cez seba po tej istej koľaji a nikto to nenahlásil? Server zapíše zrážku sám. */
+function mytn_rozhodca_zrazky( $uid, $d, $rez, $now ) {
+	global $wpdb;
+	$n = count( $d['cb'] );
+	if ( 'online' !== $rez || ! empty( $d['zav'] ) || $n < 2 || $now - $d['cb'][ $n - 2 ][0] > 6000 || $d['cb'][ $n - 2 ][8] !== $d['e'] ) {
+		return 0;
+	}
+	$kde = function ( $c, $t ) { // miesto na koľaji v čase t
+		return $c[9] + $c[10] * $c[3] * ( $t - $c[0] ) / 1000;
+	};
+	list( $a, $b ) = array_slice( $d['cb'], -2 );
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, data FROM {$wpdb->prefix}mytn_hraci WHERE user_id <> %d AND rezim = 'online' AND cas > %d", $uid, $now - 3500 ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$q = json_decode( $r->data, true );
+		$m = $q && ! empty( $q['cb'] ) ? count( $q['cb'] ) : 0;
+		if ( $m < 2 || ! empty( $q['zav'] ) || $q['e'] !== $d['e'] || $q['cb'][ $m - 2 ][8] !== $d['e'] ) {
+			continue;
+		}
+		$z  = end( $q['cb'] );
+		$r1 = $a[9] - $kde( $z, $a[0] );
+		$r2 = $b[9] - $kde( $z, $b[0] );
+		$vr = abs( $b[10] * $b[3] - $z[10] * $z[3] );
+		if ( $r1 * $r2 >= 0 || min( abs( $r1 ), abs( $r2 ) ) < 4 || $vr < 4.2 ) {
+			continue;
+		}
+		$h = (int) $r->user_id;
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_havarie WHERE ( a IN (%d,%d) OR b IN (%d,%d) ) AND cas > %d LIMIT 1", $uid, $h, $uid, $h, $now - 60000 ) ) ) { // phpcs:ignore WordPress.DB
+			continue;
+		}
+		$op = $b[10] * $z[10] < 0 && $b[3] > 1 && $z[3] > 1;
+		$ja = $b[3] >= $z[3];
+		$o  = mytn_hav_nahlas( $uid, array( 'gvd' => $d['gvd'], 'z' => array( 'typ' => $op ? 'oproti' : 'zozadu', 'sila' => min( 1, 0.2 + $vr / 22 ), 'x' => $d['x'], 'y' => $d['y'], 'zad' => ! $ja, 'poz' => $d, 'ja' => array( 'cislo' => $d['vlak'], 'v' => $b[3], 'naraza' => $ja, 'stalPred' => $z[3] < 0.5, 'brzdil' => true ), 'iny' => array( 'typ' => 'hrac', 'id' => $h, 'cislo' => $q['vlak'], 'v' => $z[3], 'naraza' => ! $ja, 'brzdil' => true ) ) ), $now );
+		return is_wp_error( $o ) ? 0 : $o['id'];
+	}
+	return 0;
+}
+
+// ---------------------------------------------------------------- zrážka s autom alebo človekom
+
+/** Previnenia pri zrážke s autom alebo človekom: array( body, vety ), rovnaké pravidlá ako v src/nasledky.js. Vinný je od 2 bodov. */
+function mytn_zrazka_body( $u ) {
+	$b = 0;
+	$t = array();
+	foreach ( array( array( ! empty( $u['utek'] ), 4, 'odišiel z miesta nehody' ), array( ! empty( $u['cer'] ), 3, 'prešiel návestidlo Stoj' ), array( $u['nad'] > 5, $u['nad'] > 20 ? 3 : 2, 'išiel o ' . (int) $u['nad'] . ' km/h rýchlejšie, než bolo povolené' ), array( empty( $u['huk'] ), 1, 'nehúkal' ), array( empty( $u['brz'] ), 1, 'nebrzdil' ) ) as $q ) {
+		if ( $q[0] ) {
+			$b  += $q[1];
+			$t[] = $q[2];
+		}
+	}
+	return array( $b, $t );
+}
+
+/** Akcie zrazkazac (hneď po zrážke, server si odloží čiernu skrinku) a zrazka (záver vyšetrovania). */
+function mytn_zrazka_rest( $uid, $in, $now ) {
+	global $wpdb;
+	$co = (string) ( $in['co'] ?? '' );
+	$t  = array( 'clovek' => array( 300, 80 ), 'autobus' => array( 250, 60 ), 'nakladne' => array( 200, 50 ), 'auto' => array( 150, 40 ), 'traktor' => array( 150, 40 ), 'motorka' => array( 200, 50 ) );
+	if ( ! isset( $t[ $co ] ) ) {
+		return new WP_Error( 'zrazka', 'Takúto zrážku server nepozná.', array( 'status' => 400 ) );
+	}
+	$s = json_decode( (string) get_user_meta( $uid, 'mytn_zrazka', true ), true );
+	if ( 'zrazkazac' === $in['akcia'] ) {
+		if ( ! mytn_smie_odmenu( $uid ) ) {
+			return array( 'ok' => true, 'bez' => 1 );
+		}
+		$x = mytn_skrinka_sucet( $uid, $now, 25 );
+		update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 't' => $now, 'co' => $co, 'huk' => empty( $in['huk'] ) ? 0 : 1, 'nad' => max( min( 200, max( 0, (int) ( $in['nad'] ?? 0 ) ) ), $x ? $x['nad'] : 0 ), 'cer' => ! empty( $in['cer'] ) || ( $x && $x['stoj'] ) ? 1 : 0 ) ) );
+		return array( 'ok' => true );
+	}
+	if ( ! is_array( $s ) || $s['co'] !== $co || $now - $s['t'] > 1800000 || ! delete_user_meta( $uid, 'mytn_zrazka' ) ) {
+		return new WP_Error( 'zrazka', 'Túto zrážku server nemá zapísanú.', array( 'status' => 409 ) );
+	}
+	$s['brz']  = ! empty( $in['brz'] );
+	$s['utek'] = ! empty( $in['utek'] );
+	$b         = mytn_zrazka_body( $s );
+	$vin       = $b[0] >= 2;
+	$tp        = $wpdb->prefix . 'mytn_profil';
+	mytn_pripis( $uid, 0, 0, 0, false, $vin ? 'zrazkavina' : 'zrazka', false );
+	if ( $vin ) {
+		$wpdb->query( $wpdb->prepare( "UPDATE $tp SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $t[ $co ][0], $t[ $co ][1], $t[ $co ][1], $uid ) ); // phpcs:ignore WordPress.DB
+	} else { // zdržanie pri vyšetrovaní nie je meškanie rušňovodiča
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB
+	}
+	return array( 'vinny' => $vin, 'dovody' => $b[1], 'peniaze' => $vin ? $t[ $co ][0] : 0, 'xp' => $vin ? $t[ $co ][1] : 0, 'profil' => mytn_profil( $uid ) );
+}

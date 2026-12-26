@@ -52,7 +52,7 @@ function mytn_karta( $uid ) {
 	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT druhy FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
 	$z = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(IF(stav = 'hotova', peniaze, 0)) zarobil, SUM(stav = 'hotova') hotove, SUM(stav = 'zrusena') zrusene, SUM(stav = 'havaria') havarie, MIN(start) od FROM $t WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$f = function ( $r ) {
-		return array( 'druh' => (string) $r->druh, 'z' => (int) $r->zac, 'c' => (int) $r->ciel, 'km' => (int) $r->km, 'eur' => (int) $r->peniaze, 'xp' => (int) $r->xp, 'stav' => (string) $r->stav, 't' => (int) $r->start, 'min' => $r->koniec ? (int) round( ( $r->koniec - $r->start ) / 60000 ) : 0 );
+		return array( 'druh' => (string) $r->druh, 'z' => (int) $r->zac, 'c' => (int) $r->ciel, 'km' => (int) $r->km, 'eur' => (int) $r->peniaze, 'xp' => (int) $r->xp, 'stav' => (string) $r->stav, 't' => (int) $r->start, 'hod' => (int) ( $r->hod ?? 0 ), 'min' => $r->koniec ? (int) round( ( $r->koniec - $r->start ) / 60000 ) : 0 );
 	};
 	$p = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT trat, COUNT(*) n, MIN(spolu) naj FROM {$wpdb->prefix}mytn_preteky WHERE user_id = %d GROUP BY trat", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
@@ -64,6 +64,7 @@ function mytn_karta( $uid ) {
 		'od'      => $s['od'] && $z && $z->od ? min( (int) $s['od'], (int) ( $z->od / 1000 ) ) : (int) ( $s['od'] ? $s['od'] : ( $z ? $z->od / 1000 : 0 ) ),
 		'profil'  => mytn_profil( $uid ),
 		'stat'    => array( 'rus' => (object) $s['rus'] ) + $s,
+		'hod'     => (int) round( (float) $wpdb->get_var( $wpdb->prepare( "SELECT AVG(NULLIF(hod, 0)) FROM $t WHERE user_id = %d AND stav = 'hotova'", $uid ) ) ), // phpcs:ignore WordPress.DB
 		'druhy'   => (object) ( is_array( $d ) ? $d : array() ),
 		'nacas'   => (int) $wpdb->get_var( $wpdb->prepare( "SELECT nacas FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ), // phpcs:ignore WordPress.DB
 		'misie'   => array( 'zarobil' => (int) ( $z->zarobil ?? 0 ), 'hotove' => (int) ( $z->hotove ?? 0 ), 'zrusene' => (int) ( $z->zrusene ?? 0 ), 'havarie' => (int) ( $z->havarie ?? 0 ) ),
@@ -84,6 +85,9 @@ add_action( 'rest_api_init', function () {
 			$in = is_array( $in ) ? $in : array();
 			if ( ! empty( $in['stat'] ) && is_array( $in['stat'] ) ) {
 				mytn_stat_pridaj( get_current_user_id(), $in['stat'] );
+			}
+			if ( ! empty( $in['rebricek'] ) ) {
+				return mytn_rebricek( get_current_user_id() );
 			}
 			return empty( $in['karta'] ) ? array( 'ok' => true ) : mytn_karta( get_current_user_id() );
 		},

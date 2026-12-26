@@ -51,6 +51,7 @@ function mytn_misie_install() {
   xp int(11) NOT NULL DEFAULT 0,
   gvd bigint(20) unsigned NOT NULL DEFAULT 0,
   data varchar(200) NOT NULL DEFAULT '',
+  hod tinyint(3) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   KEY hrac (user_id,stav),
   KEY gvd (gvd)
@@ -201,6 +202,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
 	}
+	if ( 'zrazkazac' === $a || 'zrazka' === $a ) {
+		return mytn_zrazka_rest( $uid, $in, $now );
+	}
 	if ( 'preteky' === $a ) {
 		return mytn_pret_info( $uid, (string) ( $in['trat'] ?? '' ) );
 	}
@@ -252,7 +256,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		$pr   = 'servis' === $druh ? max( 0, min( 4, (int) ( $in['prace'] ?? 0 ) ) ) : 0; // počet pracovísk na trati
 		$plan = min( $now + (int) ( $km / $p[2] * 3600000 * 1.6 ) + 1200000 + $pr * 180000, max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 		return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => $eur, 'xp' => $xp );
 	}
 
@@ -298,6 +302,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		$vyn = $v && is_array( $g ) ? max( 0, count( $v['z'] ) - 1 - $g['od'] - $g['n'] ) : $vyn;
 	}
 	$ryc   = max( 0, min( 20, (int) ( $in['rychlost'] ?? 0 ) ) );
+	$srv   = mytn_rozhodca_misia( $uid, $dat['sk'] ?? array(), $now ); // čo videl server
+	$ryc   = max( $ryc, min( 20, $srv[1] ) );
+	$hod   = mytn_hodnotenie( is_array( $in['hod'] ?? null ) ? $in['hod'] : array(), $mes, $vyn, $srv );
 	$k     = max( 0.4, ( $nacas ? 1.2 : 1 - min( 0.4, $mes * 0.01 ) ) - $vyn * 0.05 - $ryc * 0.03 );
 	if ( 'servis' === $m->druh && ! empty( $dat['prace'] ) ) { // bez hotovej práce je z jazdy len polovica
 		$k *= 0.5 + 0.5 * $prace / $dat['prace'];
@@ -307,9 +314,10 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	// príplatok za hotové pracoviská a za prepravených cestujúcich, najviac podľa dĺžky cesty
 	$ludia = in_array( $m->druh, array( 'osobak', 'rychlik', 'ic', 'nocny' ), true ) ? max( 0, min( 1500, 150 + (int) $m->km * 10, (int) ( $in['ludia'] ?? 0 ) ) ) : 0;
 	$bonus = $prace * 220 + (int) round( $ludia / 2 );
+	$k    *= 1 === $hod['z'] ? 1.1 : 1; // jazda na jednotku
 	$eur   = (int) round( $m->peniaze * $k ) + $bonus;
 	$xp    = (int) round( $m->xp * $k ) + $prace * 50 + (int) round( $ludia / 10 );
-	if ( ! $wpdb->update( $t, array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+	if ( ! $wpdb->update( $t, array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp, 'hod' => max( 1, $hod['b'] ) ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d', '%d' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
 		return new WP_Error( 'misia', 'Misia už bola započítaná.', array( 'status' => 409 ) );
 	}
 	$pred = mytn_profil( $uid );
@@ -318,5 +326,5 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		mytn_pripis( (int) $m->vypravca, (int) round( $xp / 5 ), (int) round( $eur / 5 ), 0, false, 'vypravca', false );
 	}
 	$po = mytn_profil( $uid );
-	return array( 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return array( 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

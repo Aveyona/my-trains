@@ -122,6 +122,9 @@ export class Zasah {
   o_vozne() { this.mla.forEach((m, i) => { const hore = m.strecha; m.zrus(); if (hore) m.zlez(this.d.w, m.od, ...this.pri(this.d, 1.7)).robi(() => { m.strecha = 0; }); m.dom = this.C[0].dom; m.vzdy = 'puta'; m.cakaj(0.8 + i * 1.3); this.domov(m, 1.3); }); this.C.forEach((c, i) => { c.zrus().cakaj(i ? 5 : 0.2); this.domov(c, 1.3); }); }
   /** colníci svietia do vozňov a chodia popri vlaku */
   obchodz(c, i) { const { d } = this; let n = i; const dalej = () => { if (this.faza === 'odchod') return; const u = [-5, 3, -1.5, 6][n++ % 4] + (i ? 7 : 0), v = this.pri(d, 0.9, u); c.chod(...this.pri(d, 1.5, u), 1.1).cakaj(3 + Math.random() * 2, n % 3 ? 'hlada' : 'klaci', this.otoc(this.pri(d, 1.5, u), v)).robi(dalej); }; dalej(); }
+  /** po zrážke: policajti obchádzajú vlak a zapisujú okolnosti */
+  s_zrazka() { this.s_pasovane(); }
+  o_zrazka() { this.o_pasovane(); }
   s_pasovane() { const { d, T } = this; this.C = [0, 1, 2].map((i) => { const c = this.uniforma(T, { nastroj: i < 2 ? baterka : null }); this.zAuta(c, i, this.pri(d, 1.6, i * 2 - 2)); if (i < 2) c.robi(() => { this.vPraci(); this.obchodz(c, i); }); else c.cakaj(9999, 'nesie', this.otoc(this.pri(d, 1.6), d.von)); return c; }); }
   o_pasovane() { this.C.forEach((c, i) => { c.zrus().cakaj(i * 0.7); this.domov(c); }); }
 
