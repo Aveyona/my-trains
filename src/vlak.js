@@ -36,7 +36,7 @@ export class Vlak {
       const telo = new THREE.Mesh(t.telo, TELO), sklo = new THREE.Mesh(t.sklo, SKLO), vn = new THREE.Mesh(t.vn, LM), lu = new THREE.Mesh(hum, HM), sv = new THREE.Mesh(t.sv, SV); telo.castShadow = telo.receiveShadow = vn.castShadow = vn.receiveShadow = lu.receiveShadow = true; sklo.renderOrder = 3; G.add(telo, sklo, vn, lu, sv, oknaVozna()); for (const [[g, m], s, y, z] of t.napis) { const q = new THREE.Mesh(g, m); q.position.set(s * 1.418, y, z); q.rotation.y = s * Math.PI / 2; G.add(q); }
       const B = [podvozok(), podvozok()]; this.scene.add(G, ...B); const I = new THREE.Group(), dv = []; I.add(new THREE.Mesh(t.vn, LM), new THREE.Mesh(hum, HM), new THREE.Mesh(t.sv, SV)); // to isté pre pohľad zvnútra
       for (const e of [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * 11.935, 0.8, 1], [(a + c) / 2, +(c - a).toFixed(2), e * 10.6, -Math.min(c - a - 0.05, 0.86), 0]]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
-      const v = { t, z, G, B, I, dv, hum, seats, n: L.n, D: D + ROZ.len / 2, vnut: [vn, lu, sv], sklo }; D += ROZ.len; return v; });
+      const v = { t, z, G, B, I, dv, hum, seats, n: L.n, od: this.spolu ? null : L.od, D: D + ROZ.len / 2, vnut: [vn, lu, sv], sklo }; D += ROZ.len; return v; });
     this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */

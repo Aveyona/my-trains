@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { hash2 } from './nature.js';
 import { Chodci } from './chodci.js';
 import { profilCesty } from './povrch.js';
+import { obsad } from './modely/vagony/ludia.js';
 import { F, R as CERV, CR } from './modely/vagony/spolocne.js';
 
 const DOSAH = 650, RYCH = 1.3, SCH = 1.41, DV = 11.2;
@@ -18,14 +19,15 @@ function postava() {
   gu(0, 0.93, 0, 0.165, 0.13, 0.12, 2, 0); ty([0, 0.9, 0], [0, 1.4, 0], 0.155, 0.17, 1, 0, 10); gu(0, 1.4, 0, 0.205, 0.095, 0.11, 1, 0); ty([0, 1.42, 0], [0, 1.56, 0], 0.052, 0.048, 0, 0, 6); gu(0, 1.65, -0.005, 0.08, 0.108, 0.095, 0, 0, 10, 8); gu(0, 1.64, -0.1, 0.014, 0.02, 0.016, 0, 0, 4, 3); gu(0, 1.69, 0.018, 0.088, 0.088, 0.096, 3, 0); gu(0, 1.585, 0.055, 0.085, 0.14, 0.055, 3, 5);
   for (const s of [-1, 1]) { const k = s < 0 ? 1 : 2, r = s < 0 ? 3 : 4; ty([s * 0.09, 0.9, 0], [s * 0.09, 0.46, 0], 0.09, 0.064, 2, k); ty([s * 0.09, 0.47, 0], [s * 0.09, 0.06, 0.01], 0.064, 0.048, 2, k); gu(s * 0.09, 0.045, -0.04, 0.048, 0.045, 0.13, 4, k, 6, 4); gu(s * 0.21, 1.41, 0, 0.066, 0.066, 0.066, 1, r, 6, 4); ty([s * 0.215, 1.41, 0], [s * 0.24, 1.14, 0.01], 0.057, 0.047, 1, r, 6); ty([s * 0.24, 1.15, 0.01], [s * 0.235, 0.9, -0.05], 0.047, 0.035, 1, r, 6); gu(s * 0.235, 0.86, -0.06, 0.035, 0.05, 0.037, 0, r, 5, 4); }
   kv(0.36, 0.42, 0.16, 0.22, 0.56, 0.36, 5, 6); kv(0.36, 0.86, 0.3, 0.16, 0.34, 0.02, 4, 6); kv(0, 1.2, 0.2, 0.28, 0.42, 0.17, 5, 7);
+  ty([0.2, 1.55, -0.33], [0.2, 2.2, -0.33], 0.012, 0.012, 4, 8, 4); pridaj(new THREE.ConeGeometry(0.58, 0.24, 8, 1, true), M().setPosition(0.12, 2.16, -0.2), 6, 8); // dáždnik
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('ia', new THREE.Float32BufferAttribute(a, 2)); return g;
 }
 // poloha v svete a chôdza; rovnaký kúsok pre obraz aj pre tieň
 const HLAV = 'attribute vec2 ia; attribute vec4 im; attribute vec4 iw; attribute vec3 c1,c2,c3,c0; varying vec3 vPo; vec3 kyv(vec3 p,float y,float a){ p.y-=y; float c=cos(a),s=sin(a); p=vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c); p.y+=y; return p; } vec3 otoc(vec3 p){ float c=cos(im.w),s=sin(im.w); return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); }';
-const TELO = 'vec3 q=position; { float a=sin(iw.x)*0.52*iw.y, k=ia.y; if(k==1.0) q=kyv(q,0.88,a); else if(k==2.0) q=kyv(q,0.88,-a); else if(k==3.0) q=kyv(q,1.41,-a*0.85); else if(k==4.0) q=kyv(q,1.41,mod(iw.z,4.0)>=2.0?-0.35:a*0.85); if(k==5.0&&mod(iw.z,2.0)<1.0) q=vec3(0.0,1.6,0.0); if(k==6.0&&mod(iw.z,4.0)<2.0) q=vec3(0.0,0.9,0.0); if(k==7.0&&iw.z<4.0) q=vec3(0.0,1.2,0.0); q.y+=abs(sin(iw.x))*0.025*iw.y; q*=iw.w; } vec3 transformed=otoc(q)+im.xyz;';
+const TELO = 'vec3 q=position; { float a=sin(iw.x)*0.52*iw.y, k=ia.y; if(k==1.0) q=kyv(q,0.88,a); else if(k==2.0) q=kyv(q,0.88,-a); else if(k==3.0) q=kyv(q,1.41,-a*0.85); else if(k==4.0) q=kyv(q,1.41,iw.z>=8.0?2.3:mod(iw.z,4.0)>=2.0?-0.35:a*0.85); if(k==5.0&&mod(iw.z,2.0)<1.0) q=vec3(0.0,1.6,0.0); if(k==6.0&&mod(iw.z,4.0)<2.0) q=vec3(0.0,0.9,0.0); if(k==8.0&&iw.z<8.0) q=vec3(0.0,1.2,0.0); if(k==7.0&&mod(iw.z,8.0)<4.0) q=vec3(0.0,1.2,0.0); q.y+=abs(sin(iw.x))*0.025*iw.y; q*=iw.w; } vec3 transformed=otoc(q)+im.xyz;';
 function material() {
-  const m = new THREE.MeshLambertMaterial(); m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HLAV).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=otoc(normal);').replace('#include <begin_vertex>', TELO + ' vPo=ia.x<0.5?c0:ia.x<1.5?c1:ia.x<2.5?c2:ia.x<3.5?c3:ia.x<4.5?vec3(0.02):c2*0.5+vec3(0.02,0.015,0.012);');
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HLAV).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=otoc(normal);').replace('#include <begin_vertex>', TELO + ' vPo=ia.x<0.5?c0:ia.x<1.5?c1:ia.x<2.5?c2:ia.x<3.5?c3:ia.x<4.5?vec3(0.02):ia.x>5.5?c1*0.75+vec3(0.03):c2*0.5+vec3(0.02,0.015,0.012);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo;').replace('#include <color_fragment>', 'diffuseColor.rgb=vPo;'); };
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HLAV).replace('#include <begin_vertex>', TELO + ' vPo=vec3(0.0);'); };
   return [m, d];
@@ -39,7 +41,7 @@ function dvereG() {
 
 export class Cestujuci {
   constructor(scene, world, net, max = 180) {
-    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); const g = this.g = postava(), [m, d] = material(); this.A = {}; this.N = 220;
+    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); const g = this.g = postava(), [m, d] = material(); this.A = {}; this.N = 300;
     for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3]]) { const a = this.A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
     const o = this.o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o);
     const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1; this.chodci = new Chodci(world, net, () => this.vzhlad()); this.chodci.naPerone = (p, x, z, m) => this.naPerone(p, x, z, m);
@@ -60,7 +62,7 @@ export class Cestujuci {
   bezKolaji(a, b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 0.7); for (let i = 1; i <= n; i++) if (this.net.near(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, 2) < 0.8) return false; return true; }
   /** kde sa na nástupište vchádza: u, o a cesta k budove (po chodníku z mapy cez koľaje, alebo rovno, ak medzi nimi nie je koľaj); bez cesty je tam podchod */
   vchod(p) {
-    const B = this.world.buildings, K = this.chodci.lines, k = B.length + ':' + K.length; if (p.vch && p.vk === k) return p.vch; p.vk = k;
+    const B = this.world.buildings, K = this.chodci.lines.filter((l) => !l.ul), k = B.length + ':' + K.length; if (p.vch && p.vk === k) return p.vch; p.vk = k;
     const { O, L } = this.os(p), s = this.net.stations[p.st], b = B.filter((q) => q.st === p.st).sort((q, r) => r.r - q.r)[0], X = b ? b.c[0] : s.x, Z = b ? b.c[1] : s.z; let u = L / 2, m = 1e9; for (const r of O) { const d = Math.hypot(r.x - X, r.z - Z); if (d < m) { m = d; u = r.s; } } u = Math.max(1.5, Math.min(L - 1.5, u)); const V = { u, o: 0, cesta: null };
     let naj = 130; for (const l of K) { const g = l.g; for (let i = 2; i < g.length; i += 2) { const n = Math.max(1, Math.ceil(Math.hypot(g[i] - g[i - 2], g[i + 1] - g[i - 1]) / 0.8)); for (let j = 0; j < n; j++) { const x = g[i - 2] + (g[i] - g[i - 2]) * j / n, z = g[i - 1] + (g[i + 1] - g[i - 1]) * j / n, d = Math.hypot(x - X, z - Z); if (d >= naj) continue; const h = this.naPerone(p, x, z, 0); if (!h || Math.abs(h[1]) > 0.5) continue;
       const e = Math.hypot(g[g.length - 2] - X, g[g.length - 1] - Z) < Math.hypot(g[0] - X, g[1] - Z), C = [[x, z]]; if (e) for (let q = i; q < g.length; q += 2) C.push([g[q], g[q + 1]]); else for (let q = i - 2; q >= 0; q -= 2) C.push([g[q], g[q + 1]]); const c = C[C.length - 1]; if (Math.hypot(c[0] - X, c[1] - Z) > d + 1) continue;
@@ -92,11 +94,13 @@ export class Cestujuci {
   stanice(c, hod) {
     const S = new Map(); for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.hypot(q[0] - c.x, q[1] - c.z) > DOSAH || this.os(p).W < 1.2 || this.os(p).L < 12) continue; if (!S.has(p.st)) S.set(p.st, []); S.get(p.st).push(p); }
     const P = new Set([...S.values()].flat()); this.L = this.L.filter((q) => P.has(q.p)); const den = hod < 4.5 || hod > 23 ? 0.2 : hod < 6 || hod > 20.5 ? 0.5 : (hod > 6.4 && hod < 8.5) || (hod > 14 && hod < 17.5) ? 1.25 : 0.85;
-    for (const [i, pl] of S) { const s = this.net.stations[i], h = hash2(Math.round(s.lon / 1e3), Math.round(s.lat / 1e3)), chce = Math.min(this.max * 0.55, Math.round((s.halt ? 6 + h % 9 : 10 + pl.length * 6 + h % 14) * den)), prve = !this.st.has(i), je = this.L.filter((q) => q.p.st === i && (q.stav === 'stoji' || q.stav === 'prichod' || q.stav === 'prichadza')).length; this.st.set(i, 1);
+    for (const [i, pl] of S) { const s = this.net.stations[i], h = hash2(Math.round(s.lon / 1e3), Math.round(s.lat / 1e3)), chce = Math.min(this.max * 0.55, Math.round((s.halt ? 6 + h % 9 : 10 + pl.length * 6 + h % 14) * den * this.podlaVlaku(i))), prve = !this.st.has(i), je = this.L.filter((q) => q.p.st === i && (q.stav === 'stoji' || q.stav === 'prichod' || q.stav === 'prichadza')).length; this.st.set(i, 1); if (je > chce + 4) { const q = this.L.find((q) => q.p.st === i && q.stav === 'stoji'); if (q) { const V = this.vchod(q.p); q.stav = 'prec'; q.cu = V.u; q.co = V.o; } }
       for (let n = je; n < (prve ? chce : Math.min(chce, je + 2)) && this.L.length < this.max; n++) { const p = pl[Math.random() * pl.length | 0], [u, o] = this.cakaj(p); if (prve) this.novy(p, u, o, 'stoji'); else { const V = this.vchod(p), q = this.novy(p, V.u, V.o, 'prichod'); q.cu = u; q.co = o; if (V.cesta) { q.stav = 'prichadza'; q.V = V; q.cesta = [...V.cesta].reverse(); q.ci = 1; [q.x, q.z] = q.cesta[0]; q.y = this.schody(q); } } } }
     for (const i of this.st.keys()) if (!S.has(i)) this.st.delete(i);
   }
 
+  /** koľko ľudí čaká podľa toho, o koľko minút ide najbližší osobný vlak; odchod(i) dáva cestovný poriadok */
+  podlaVlaku(i) { if (!this.odchodO) return 1; const n = Date.now(), k = this.od2 || (this.od2 = new Map()); let q = k.get(i); if (!q || n - q[0] > 20000) k.set(i, (q = [n, this.odchodO(i)])); const m = q[1]; return m === null ? 1 : m < 4 ? 1.5 : m < 10 ? 1.1 : m < 25 ? 0.7 : 0.35; }
   /** vzdialenosť bodu od hlavnej budovy stanice */
   kBudove(st, x, z) { const s = this.net.stations[st], b = this.world.buildings.filter((q) => q.st === st).sort((p, q) => q.r - p.r)[0]; return b ? Math.hypot(b.c[0] - x, b.c[1] - z) : Math.hypot(s.x - x, s.z - z); }
   /** dvere vlaku, ktoré sú pri nástupišti */
@@ -133,22 +137,22 @@ export class Cestujuci {
   /** každý snímok; vlaky = [{ id, v, V }], hod = hodina */
   update(c, vlaky, dt, hod = 12) {
     if (this.on === false) return; dt = Math.min(dt, 0.1); this.t += dt; if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } if ((this.tS -= dt) <= 0) { this.tS = 4; this.stanice(c, hod); } this.T = vlaky; this.vlaky(vlaky || [], c, dt);
-    for (const z of this.vl.values()) for (const d of z.D || []) { if (!z.L) d.tv += dt; if (d.von && this.t > d.volne && this.L.length < this.N - 5) { d.von--; d.volne = this.t + 1.3 + Math.random() * 0.8; const q = this.novy(d.p, d.u, d.o, 'vystup'); q.d = d; q.k = 1; this.prah(d, 1, q); } }
+    for (const z of this.vl.values()) for (const d of z.D || []) { if (!z.L) d.tv += dt; if (d.von && this.t > d.volne && this.L.length < this.N - 5) { d.von--; d.volne = this.t + 1.3 + Math.random() * 0.8; const q = this.novy(d.p, d.u, d.o, 'vystup'); q.d = d; q.k = 1; this.prah(d, 1, q); obsad(d.w, -1); } }
     for (const q of this.L) {
       const x = q.x, z = q.z; q.v = 0; if (q.stav === 'stoji') { if ((q.t -= dt) < 0) { q.t = 4 + Math.random() * 14; if (Math.random() < 0.3) { const L = this.os(q.p).L; q.stav = 'prichod'; q.cu = Math.max(1.5, Math.min(L - 1.5, q.u + (Math.random() - 0.5) * 12)); q.co = q.o; } else q.ca = Math.random() < 0.7 ? this.kKolaji(q) : q.a + (Math.random() - 0.5) * 2.4; } if (q.ca !== undefined) this.natoc(q, q.ca, dt * 2); }
       else if (q.stav === 'prichod') { if (this.chod(q, q.cu, q.co, dt)) { q.stav = 'stoji'; q.t = 3 + Math.random() * 10; } }
       else if (q.stav === 'kdveram' || q.stav === 'rad') { if (q.c > 0) { q.c -= dt; } else { const d = q.d, i = d.rad.indexOf(q), od = 0.55 + i * 0.62, bok = (i % 2 ? 1 : -1) * (i ? 0.55 : d.von ? 0.8 : 0); // rad vedľa dverí, najprv vystupujúci
         const W = this.os(q.p).W / 2 - 0.3, o = d.o - d.sg * od; if (this.chod(q, d.u + bok, Math.max(-W, Math.min(W, o)), dt)) { q.stav = 'rad'; this.prah(d, 1, this._w || (this._w = {})); this.natoc(q, Math.atan2(-(this._w.x - q.x), -(this._w.z - q.z)), dt * 5); if (i === 0 && !d.von && this.t > d.volne) { q.stav = 'dnu'; q.k = 0; d.rad.shift(); d.volne = this.t + 1.5; q.sx = q.x; q.sz = q.z; } } } }
-      else if (q.stav === 'dnu' || q.stav === 'vystup') { const s = q.stav === 'dnu' ? 1 : -1; q.k += s * dt * 0.62; if (q.rip) q.k = 2; this.prah(q.d, Math.max(0, Math.min(1, q.k)), q); if (s > 0 && q.k < 0.3) { const e = 1 - q.k / 0.3; q.x += (q.sx - q.x) * e; q.z += (q.sz - q.z) * e; } if (Math.hypot(q.x - x, q.z - z) > 1e-4) this.natoc(q, Math.atan2(-(q.x - x), -(q.z - z)), dt * 9); q.v = 1; if (q.k >= 1 && s > 0) q.koniec = 1; if (q.k <= 0 && s < 0) { const V = this.vchod(q.p); q.stav = 'prec'; q.u = q.d.u; q.o = q.d.o; q.cu = V.u + (Math.random() - 0.5) * 1.2; q.co = V.o; q.d = null; } }
+      else if (q.stav === 'dnu' || q.stav === 'vystup') { const s = q.stav === 'dnu' ? 1 : -1; q.k += s * dt * 0.62; if (q.rip) q.k = 2; this.prah(q.d, Math.max(0, Math.min(1, q.k)), q); if (s > 0 && q.k < 0.3) { const e = 1 - q.k / 0.3; q.x += (q.sx - q.x) * e; q.z += (q.sz - q.z) * e; } if (Math.hypot(q.x - x, q.z - z) > 1e-4) this.natoc(q, Math.atan2(-(q.x - x), -(q.z - z)), dt * 9); q.v = 1; if (q.k >= 1 && s > 0) { q.koniec = 1; obsad(q.d.w, 1); } if (q.k <= 0 && s < 0) { const V = this.vchod(q.p); q.stav = 'prec'; q.u = q.d.u; q.o = q.d.o; q.cu = V.u + (Math.random() - 0.5) * 1.2; q.co = V.o; q.d = null; } }
       else if (q.stav === 'prec') { if (this.chod(q, q.cu, q.co, dt)) { const V = this.vchod(q.p); if (V.cesta) { q.stav = 'odchadza'; q.V = V; q.cesta = V.cesta; q.ci = 1; } else q.koniec = 1; } }
       else if (q.stav === 'odchadza') { if (this.poCeste(q, dt)) q.koniec = 1; }
       else if (q.stav === 'prichadza') { if (this.poCeste(q, dt)) { const n = this.naPerone(q.p, q.x, q.z, 1); if (n) { q.u = n[0]; q.o = n[1]; } q.stav = 'prichod'; } }
       q.w = (q.w || 0) + ((q.v > 0 ? 1 : 0) - (q.w || 0)) * Math.min(1, dt * 8); q.f += dt * q.v * 4.9;
     }
-    this.L = this.L.filter((q) => !q.koniec); this.chodci.update(c, dt, hod); this.kresli(c);
+    this.L = this.L.filter((q) => !q.koniec); this.chodci.max = Math.round(this.max / 3); this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza').concat(this.chodci.L); this.kresli(c);
   }
   kresli(c) {
-    const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, { im, iw, c0, c1, c2, c3 } = this.A; let n = 0; for (const q of this.chodci.L.length ? this.L.concat(this.chodci.L) : this.L) { if (n >= this.N) break; if (q.skry) continue; im.setXYZW(n, q.x - ox, q.y, q.z - oz, q.a); iw.setXYZW(n, q.f, q.w || 0, q.fl, q.m); c0.setXYZ(n, ...q.c0); c1.setXYZ(n, ...q.c1); c2.setXYZ(n, ...q.c2); c3.setXYZ(n, ...q.c3); n++; }
+    const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, { im, iw, c0, c1, c2, c3 } = this.A; let n = 0; for (const q of this.chodci.L.length ? this.L.concat(this.chodci.L) : this.L) { if (n >= this.N) break; if (q.skry) continue; im.setXYZW(n, q.x - ox, q.y, q.z - oz, q.a); if (q.dz === undefined) q.dz = Math.random() < 0.65 && !(q.fl & 2); iw.setXYZW(n, q.f, q.w || 0, q.fl + (this.prsi && q.dz ? 8 : 0), q.m); c0.setXYZ(n, ...q.c0); c1.setXYZ(n, ...q.c1); c2.setXYZ(n, ...q.c2); c3.setXYZ(n, ...q.c3); n++; }
     this.g.instanceCount = n; for (const a of Object.values(this.A)) a.needsUpdate = true; this.o.position.set(ox, 0, oz); this.o.visible = n > 0 && this.on !== false;
     const M = this._m || (this._m = new THREE.Matrix4()), Q = this._k || (this._k = new THREE.Matrix4()); let k = 0; for (const z of this.vl.values()) for (const d of z.D || []) { if (k >= 160) break; const o = Math.min(1, d.tv * 2.2); Q.makeRotationY(d.s > 0 ? 0 : Math.PI).scale(new THREE.Vector3(Math.max(0.05, o), 1, 1)).setPosition(d.s * d.sch, d.F - 0.06, d.z); this.dv.setMatrixAt(k++, M.multiplyMatrices(d.w.G.matrixWorld, Q)); } this.dv.count = k; this.dv.instanceMatrix.needsUpdate = true;
   }

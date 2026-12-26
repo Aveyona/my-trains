@@ -54,7 +54,7 @@ export class Tiles {
     for (const n of Object.keys(t.layers)) {
       if (!KEEP[n]) continue; const l = t.layers[n], a = out[n] = [], E = l.extent;
       for (let i = 0; i < l.length; i++) {
-        const f = l.feature(i), p = f.properties; if (n === 'poi' && p.class !== 'place_of_worship') continue;
+        const f = l.feature(i), p = f.properties; if (n === 'poi' && p.class === 'bus') { const q = f.loadGeometry()[0][0]; if (q && q.x >= 0 && q.x < E && q.y >= 0 && q.y < E) (out.zastavky || (out.zastavky = [])).push([this.mx(x + q.x / E, z), this.mz(y + q.y / E, z)]); } if (n === 'poi' && p.class !== 'place_of_worship') continue;
         for (const poly of split(f.loadGeometry(), f.type)) { // každý útvar zvlášť, súradnice v metroch
           let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
           const rings = poly.map((ring) => { const o = new Float32Array(ring.length * 2); ring.forEach((q, k) => { const a1 = this.mx(x + q.x / E, z), b1 = this.mz(y + q.y / E, z); o[2 * k] = a1; o[2 * k + 1] = b1; if (a1 < x0) x0 = a1; if (a1 > x1) x1 = a1; if (b1 < z0) z0 = b1; if (b1 > z1) z1 = b1; }); return o; });
