@@ -34,7 +34,7 @@ export function preber(cp, druh, T, VAG) {
   if (druh === 'naklad') { const voz = supravaVlaku(druh, T.nazov, T.id); cp.co = T.nazov; cp.tony = tony(voz, VAG); cp.prace = [{ typ: 'vykladka', i: cp.body.length - 1, g: 0 }]; } else if (druh === 'osobak' || druh === 'rychlik' || druh === 'ic' || druh === 'nocny') cp.ludia = { kap: druh === 'osobak' ? 200 : 420, vo: 0, spolu: 0 };
   return cp;
 }
-const tony = (voz, VAG) => Math.round(voz.reduce((a, v) => a + Math.max(0, (VAG[v] && VAG[v].roz ? VAG[v].roz.mass : 0) - 23000), 0) / 1000);
+const tony = (voz, VAG) => Math.round(voz.reduce((a, v) => a + (VAG[v] && VAG[v].tara ? VAG[v].roz.mass - VAG[v].tara : 0), 0) / 1000);
 
 export class Praca {
   constructor(o) { this.o = o; this.h = o.h; this.t = 0; this.tH = 0; this.d = null; }
@@ -49,7 +49,7 @@ export class Praca {
   hotovych(c) { return (c.prace || []).filter((p) => p.stav === 'hotova').length; }
   hovor(c, t) { this.o.radio('Dispečer údržby', `Vlak ${c.cislo}, ${t}`); }
   hotova(c, p) {
-    p.stav = 'hotova'; this.d = null; const n = PRACE[p.typ].n; this.h.snd.beep(990, 0.2);
+    p.stav = 'hotova'; this.d = null; if (naMieste(p)) this.napln(c); const n = PRACE[p.typ].n; this.h.snd.beep(990, 0.2);
     if (p.typ === 'nakladka') this.o.radio('Výpravca', `Vlak ${c.cislo}, je naložené${c.co ? ', veziete ' + c.co : ''}. Po povolení môžete odísť.`); else if (p.typ === 'vykladka') { this.h.toast('<b>Vyložené.</b> Náklad je v cieli.', 'ok'); this.o.dokonci(); } else { const z = c.prace.filter((q) => !q.stav).length; this.hovor(c, `${n.toLowerCase()}: hotovo. ${z ? 'Zostáva pracovísk: ' + z + '.' : 'To bolo posledné pracovisko, pokračujte do cieľa.'}`); }
     this.o.cpPanel();
   }
@@ -61,8 +61,13 @@ export class Praca {
   }
   /** vzdialenosť čela vlaku od miesta, za čelom záporná */
   kolko(m) { const { net, celo, center } = this.h; for (const q of net.ahead(celo(1).l, 1, 3600)) if (q.e === m.e && (m.s - q.from) * q.sign >= 0) return q.d0 + Math.abs(m.s - q.from); const a = net.at(m.e, m.s); return -Math.max(1, Math.hypot(a.x - center.x, a.z - center.z) - 8); }
+  /** náklad vo vozňoch ide podľa nakládky a vykládky, vozeň po vozni */
+  napln(c) {
+    const V = this.h.vlak, n = c.prace.find((p) => p.typ === 'nakladka'), v = c.prace.find((p) => p.typ === 'vykladka'); if (!v || !V.nakladne.length) return;
+    if (n && n.stav !== 'vynechana' && !v.g) { const k = n.stav ? 1 : n.g / PRACE.nakladka.t; if (n.uz !== k) { n.uz = k; V.naloz(k); } } else if (v.g > 0) { const k = v.stav === 'hotova' ? 0 : 1 - v.g / PRACE.vykladka.t; if (v.uz !== k) { v.uz = k; V.naloz(k, 1); } }
+  }
   krok(c) {
-    const now = performance.now(), dt = Math.min(0.5, (now - this.t) / 1000); this.t = now; const { S } = this.h, st = S.v === 0; if (!c.prace || !c.prace.length) { if (c.ludia && c.ludia.i === undefined) this.zastavka(c, 0); return; } let akt = null;
+    const now = performance.now(), dt = Math.min(0.5, (now - this.t) / 1000); this.t = now; if (c.prace && c.prace.length) this.napln(c); const { S } = this.h, st = S.v === 0; if (!c.prace || !c.prace.length) { if (c.ludia && c.ludia.i === undefined) this.zastavka(c, 0); return; } let akt = null;
     for (const p of c.prace) {
       if (p.stav) continue; const o = PRACE[p.typ];
       if (naMieste(p)) { const b = c.body[p.i], tu = S.stopped === b.st; if (tu && st && c.i === p.i + 1) { akt = p; p.g += dt; if (p.g >= o.t) this.hotova(c, p); } else if (p.typ === 'nakladka' && !tu && Math.abs(S.v) > 1) { p.stav = 'vynechana'; this.o.radio('Výpravca', `Vlak ${c.cislo}, odišli ste skôr, ako sa dokončila nakládka. Odmena bude nižšia.`); } break; }
@@ -74,9 +79,11 @@ export class Praca {
     }
     this.kresli(akt && akt.m && !akt.stav ? akt : null); if (now - this.tH > 400) { this.tH = now; const e = this.o.panel.querySelector('[data-pr]'); if (e) e.innerHTML = this.html(c); }
   }
+  /** koľko ton je práve vo vozňoch */
+  vaha(c) { const [a, b] = this.h.vlak.tony; return b ? (a > b - 0.5 ? Math.round(b) + ' t' : Math.round(a) + ' z ' + Math.round(b) + ' t') : c.tony + ' t'; }
   /** riadky do panela s poriadkom */
   html(c) {
-    const e = this.h.esc, L = c.ludia; let H = ''; if (L) H += `<span>Vo vlaku <strong>${L.vo}</strong> ľudí${L.i !== undefined && (L.dnu || L.von) ? `, nastúpilo ${L.dnu}, vystúpilo ${L.von}` : ''} · spolu ${L.spolu}</span>`; if (c.co || c.tony) H += `<span>Náklad: ${e(c.co || 'zmiešaný')}${c.tony ? ', ' + c.tony + ' t' : ''}</span>`; const P = c.prace || [], p = P.find((q) => !q.stav); if (!P.length) return H; const tr = P.filter((q) => !naMieste(q)); if (tr.length) H += `<span>Pracoviská: hotové ${tr.filter((q) => q.stav === 'hotova').length} z ${tr.length}</span>`; if (!p) return H;
+    const e = this.h.esc, L = c.ludia; let H = ''; if (L) H += `<span>Vo vlaku <strong>${L.vo}</strong> ľudí${L.i !== undefined && (L.dnu || L.von) ? `, nastúpilo ${L.dnu}, vystúpilo ${L.von}` : ''} · spolu ${L.spolu}</span>`; if (c.co || c.tony) H += `<span>Náklad: ${e(c.co || 'zmiešaný')}${c.tony ? ', ' + this.vaha(c) : ''}</span>`; const P = c.prace || [], p = P.find((q) => !q.stav); if (!P.length) return H; const tr = P.filter((q) => !naMieste(q)); if (tr.length) H += `<span>Pracoviská: hotové ${tr.filter((q) => q.stav === 'hotova').length} z ${tr.length}</span>`; if (!p) return H;
     const o = PRACE[p.typ], k = Math.min(100, Math.round(p.g / (o.t || o.km) * 100)), d = this.d; let t = ''; if (p.typ === 'nakladka') t = 'stoj v stanici, kým sa nenaloží'; else if (p.typ === 'vykladka') t = c.hotovo ? 'stoj, vykladá sa' : 'v cieľovej stanici'; else if (!p.m || c.i !== p.i || d === null) t = `medzi stanicami ${e(this.o.meno(c.body[p.i - 1].st))} a ${e(this.o.meno(c.body[p.i].st))}`; else if (o.km) t = d > 0 ? `začne o ${km(d)}, najviac ${o.vmax} km/h` : `drž najviac ${o.vmax} km/h`; else t = d >= 45 ? `o ${km(d)}, zastav pri pracovníkoch` : d > -80 ? (this.h.S.v === 0 ? 'pracuje sa, stoj' : 'zastav tu') : `${km(-d)} za tebou, vráť sa (R)`;
     return H + `<div class="boc"><b>${o.n}</b>${t}${k > 0 ? `<i class="pg"><u style="width:${k}%"></u></i>` : ''}</div>`;
   }

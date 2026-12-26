@@ -5,7 +5,7 @@ import { oknaVozna } from './svetla.js';
 import { paleta, paletaZvonku, prefarbi, kopia } from './farby.js';
 import { vzhlad } from './moje.js';
 import { bok, nalepka, kresliNalepku, LAKY } from './nalepky.js';
-import { silaBrzdy } from './brzda.js';
+import { silaBrzdy, vaha } from './brzda.js';
 import { ROZ, F, podvozok, naprava, kridlo, predlz } from './modely/vagony/spolocne.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
@@ -28,7 +28,7 @@ export function obnovVozen(id, velke) {
 export const paletaMojho = (id) => paletaZvonku(typ(id).telo);
 /** farebné plochy vnútra vozňa */
 export const paletaVnutra = (id) => (typ(id).vn ? paleta(typ(id).vn, 6) : []);
-function typ(id) { if (HOTOVE[id]) return HOTOVE[id]; const m = VAGONY[id]; if (m.moj) return mojTyp(id, m); const e = m.exterier(); if (m.nove && m.nove.size) prefarbi(e.telo, m.nove); if (m.nakl) return (HOTOVE[id] = { m, telo: e.telo, sklo: e.sklo, S: [], stoja: [], lezia: [], napis: napisy(m) }); const i = m.interier(); return (HOTOVE[id] = { m, telo: e.telo, sklo: e.sklo, vn: i.b.build(), sv: m.svetla(), S: i.S, stoja: i.stoja || [], lezia: i.lezia || [], napis: napisy(m) }); }
+function typ(id) { if (HOTOVE[id]) return HOTOVE[id]; const m = VAGONY[id]; if (m.moj) return mojTyp(id, m); const e = m.exterier(); if (m.nove && m.nove.size) prefarbi(e.telo, m.nove); if (m.nakl) return (HOTOVE[id] = { m, naklad: e.naklad, telo: e.telo, sklo: e.sklo, S: [], stoja: [], lezia: [], napis: napisy(m) }); const i = m.interier(); return (HOTOVE[id] = { m, telo: e.telo, sklo: e.sklo, vn: i.b.build(), sv: m.svetla(), S: i.S, stoja: i.stoja || [], lezia: i.lezia || [], napis: napisy(m) }); }
 /** pôvodné farebné plochy vozňa a premaľovanie po úprave v depe */
 export const paletaVozna = (id) => paleta(typ(id).telo), premalujVozen = (id) => prefarbi(typ(id).telo, VAGONY[id].nove || new Map());
 function napisy(m) { const o = []; const N = (t, H, farba) => { const c = document.createElement('canvas'); c.height = 64; let g = c.getContext('2d'); g.font = '700 52px Arial'; c.width = Math.ceil(g.measureText(t).width) + 12; g = c.getContext('2d'); g.font = '700 52px Arial'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 34); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return [new THREE.PlaneGeometry(H * c.width / 64, H), new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })]; };
@@ -46,7 +46,7 @@ export class Vlak {
   /** postaví súpravu: ids = typy vozňov, loko = spec rušňa */
   set(ids, loko) {
     for (const v of this.voz) { this.scene.remove(v.G, ...v.B); if (v.hum && !this.spolu) v.hum.dispose(); } this.loko = loko; let D = loko.len / 2 + posunDielu(loko);
-    this.voz = ids.map((id, i) => { if (Vlak.jeRusen(id)) { const v = this.vlecRusen(id); v.D = D + v.z.len / 2; D += v.z.len; return v; } const t = typ(id), z = t.m.roz || ROZ; if (t.m.nakl) { const G = new THREE.Group(), q = new THREE.Mesh(t.telo, t.mat || TELO); q.castShadow = q.receiveShadow = true; G.add(q); if (t.nal) G.add(t.nal.clone()); if (t.sklo) { const k = new THREE.Mesh(t.sklo, SKLA); k.renderOrder = 3; G.add(k); } for (const [[g, m], s, y, zz, xx = 1.362] of t.napis) { const n = new THREE.Mesh(g, m); n.position.set(s * xx, y, zz); n.rotation.y = s * Math.PI / 2; G.add(n); } const B = t.m.naprava ? [naprava(), naprava()] : [podvozok(), podvozok()], v = { t, z, G, B, dv: [], seats: [], n: 0, D: D + z.len / 2, vnut: [] }; this.scene.add(G, ...B); D += z.len; return v; }
+    this.voz = ids.map((id, i) => { if (Vlak.jeRusen(id)) { const v = this.vlecRusen(id); v.D = D + v.z.len / 2; D += v.z.len; return v; } const t = typ(id), z = t.m.roz || ROZ; if (t.m.nakl) { const G = new THREE.Group(), q = new THREE.Mesh(t.telo, t.mat || TELO); q.castShadow = q.receiveShadow = true; G.add(q); if (t.nal) G.add(t.nal.clone()); let nk = null; if (t.naklad) { const g = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'color']) g.setAttribute(a, t.naklad.attributes[a]); nk = new THREE.Mesh(g, TELO); nk.castShadow = nk.receiveShadow = true; nk.userData.d = t.naklad.userData; G.add(nk); } if (t.sklo) { const k = new THREE.Mesh(t.sklo, SKLA); k.renderOrder = 3; G.add(k); } for (const [[g, m], s, y, zz, xx = 1.362] of t.napis) { const n = new THREE.Mesh(g, m); n.position.set(s * xx, y, zz); n.rotation.y = s * Math.PI / 2; G.add(n); } const B = t.m.naprava ? [naprava(), naprava()] : [podvozok(), podvozok()], v = { t, z, G, B, nk, nal: 1, dv: [], seats: [], n: 0, D: D + z.len / 2, vnut: [] }; this.scene.add(G, ...B); D += z.len; return v; }
       const G = new THREE.Group(), C = this.spolu && LUDIA[t.m.zaklad || id]; let L, seats, hum; if (C) ({ L, seats, hum } = C); else { const r = nahoda(100 + i * 17); L = new Ludia(50 + i * 31); seats = t.S.map((q) => ({ ...q, plne: r() < t.m.obsad }));
       for (const q of seats) if (q.plne) L.sedi(q.x, F, q.z, q.ry, t.m.jedia ? (r() < 0.7 ? 'je' : 'kava') : null); for (const [x, y, z] of t.lezia) if (r() < t.m.lozka) L.lezi(x, y, z); for (const [x, z, ry, o] of t.stoja) L.stoji(x, F, z, ry, o); hum = L.build(); if (this.spolu) LUDIA[t.m.zaklad || id] = { L: { n: L.n }, seats, hum }; }
       const telo = new THREE.Mesh(t.telo, t.mat || TELO), sklo = new THREE.Mesh(t.sklo, SKLO), vn = new THREE.Mesh(t.vn, LM), lu = new THREE.Mesh(hum, HM), sv = new THREE.Mesh(t.sv, t.svm || SV); telo.castShadow = telo.receiveShadow = vn.castShadow = vn.receiveShadow = lu.receiveShadow = true; sklo.renderOrder = 3; G.add(telo, sklo, vn, lu, sv, oknaVozna(z.len)); if (t.nal) G.add(t.nal.clone()); for (const [[g, m], s, y, z] of t.napis) { const q = new THREE.Mesh(g, m); q.position.set(s * 1.418, y, z + Math.sign(z) * predlz(t.m.roz ? t.m.roz.len : ROZ.len)); q.rotation.y = s * Math.PI / 2; G.add(q); }
@@ -67,8 +67,23 @@ export class Vlak {
   /** rozloženie vozňov za rušňom, dĺžka, hmotnosť a brzdy podľa this.loko a this.voz */
   prepocitaj() {
     const loko = this.loko, V = this.voz, z = V[V.length - 1]; let D = loko.len / 2 + posunDielu(loko); for (const v of V) { v.D = D + v.z.len / 2; D += v.z.len; }
-    this.len = D + loko.len / 2; this.L = z ? loko.bogie + z.D + z.z.bogie : 2 * loko.bogie + posunDielu(loko); this.mass = V.reduce((a, v) => a + v.z.mass, loko.mass); this.brake = V.reduce((a, v) => a + silaBrzdy(v.z), silaBrzdy(loko)); this.spocitaj(); if (this.con.car > this.osob || this.con.car < 1) Object.assign(this.con, { car: 1, z: -6 });
+    this.len = D + loko.len / 2; this.L = z ? loko.bogie + z.D + z.z.bogie : 2 * loko.bogie + posunDielu(loko); this.odvaz(); this.spocitaj(); if (this.con.car > this.osob || this.con.car < 1) Object.assign(this.con, { car: 1, z: -6 });
   }
+  /** hmotnosť a brzdná sila celého vlaku podľa nákladu */
+  odvaz() { const loko = this.loko, V = this.voz.map(vaha); this.mass = V.reduce((a, q) => a + q.mass, loko.mass || 0); this.brake = V.reduce((a, q) => a + silaBrzdy(q), silaBrzdy(loko)); this.vNal = (this.vNal || 0) + 1; }
+  /** naloží jeden vozeň na k = 0 až 1: sypký náklad stúpa, kusy pribúdajú po jednom */
+  static nalozVoz(w, k) { if (!w.t.m.tara) return; w.nal = k; const n = w.nk; if (!n) return; const d = n.userData.d; if (d.casti) { const c = Math.round(k * d.casti.length); n.visible = c > 0; n.geometry.setDrawRange(0, c ? d.casti[c - 1] : 0); } else { n.visible = k > 0.02; n.position.y = -(1 - k) * d.nh; } }
+  /** vozne, ktoré vozia náklad */
+  get nakladne() { return this.voz.filter((w) => w.t.m.tara); }
+  /** naložený podiel celého vlaku 0 až 1 */
+  get uroven() { const N = this.nakladne; return N.length ? N.reduce((a, w) => a + w.nal, 0) / N.length : 0; }
+  /** nakladá alebo vykladá vozeň po vozni od rušňa; k = podiel celého vlaku */
+  naloz(k, vykladka) { const N = this.nakladne, n = N.length; if (!n) return; let zm = 0; N.forEach((w, i) => { const q = vykladka ? 1 - Math.max(0, Math.min(1, (1 - k) * n - i)) : Math.max(0, Math.min(1, k * n - i)), p = Math.round((vykladka ? Math.min(w.nal, q) : q) * 50) / 50; if (p !== w.nal) { Vlak.nalozVoz(w, p); zm = 1; } }); if (zm) this.odvaz(); }
+  /** náklad v tonách: [veziem, najviac] */
+  get tony() { return this.nakladne.reduce((a, w) => { const c = (w.z.mass - w.t.m.tara) / 1000; return [a[0] + c * w.nal, a[1] + c]; }, [0, 0]); }
+  /** zápis nákladu: číslica 0 až 9 za každé vozidlo, plný vlak je prázdny reťazec */
+  get nl() { const s = this.voz.map((w) => Math.round((w.nal ?? 1) * 9)).join(''); return /[0-8]/.test(s) ? s : ''; }
+  set nl(s) { s = typeof s === 'string' ? s : ''; if (s === this.nl) return; this.voz.forEach((w, i) => Vlak.nalozVoz(w, s[i] === undefined ? 1 : +s[i] / 9)); this.odvaz(); }
   /** koľko vozňov za rušňom sa dá prejsť pešo */
   spocitaj() { let n = 0; while (this.voz[n] && !this.voz[n].t.m.nakl) n++; this.osob = n; }
   detail(on) { this.det = on; for (const v of this.voz) if (v.sklo) v.sklo.material = on ? SKLO : TMA; }

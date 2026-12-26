@@ -7,3 +7,5 @@ export const spomalenie = (o) => (o.mass ? 0.19 + 600 * (o.bv ?? o.mass * 0.0006
 export const silaBrzdy = (o) => spomalenie(o) * o.mass * ROT / 1.25;
 /** zábrzdná dráha z rýchlosti v km/h na rovine vrátane nábehu brzdy */
 export const draha = (o, v) => { v /= 3.6; return v * 1.2 + v * v / 2 / spomalenie(o); };
+/** hmotnosť a brzdenie vozňa podľa toho, koľko nákladu vezie; tara = hmotnosť prázdneho v kg, w.nal = 0 až 1. Prázdny vozeň má páku brzdy v polohe „prázdny“, preto brzdí menšou silou */
+export const vaha = (w) => { const z = w.z, t = w.t.m.tara, k = w.nal ?? 1; if (!t || k > 0.995) return z; const mass = t + (z.mass - t) * k, bv = z.bv ?? z.mass * 0.00065; return { mass, bv: Math.min(bv, mass * 0.0009 * bv / (z.mass * 0.00065)) }; };

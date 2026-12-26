@@ -24,6 +24,7 @@ export const SUPRAVY = [
   { id: 'kombinovany', nazov: 'Rýchlik s poštou, 6 vozňov', voz: ['DS', 'BDT', 'BDT', 'B', 'BC', 'AB'] },
   { id: 'nakladny', nazov: 'Nákladný vlak, 16 vozňov', voz: ['EAS', 'EAS', 'EAS', 'FAL', 'FAL', 'ZAS', 'ZAE', 'ZAS', 'GAG', 'GAG', 'SGS', 'SGS', 'RES', 'RES', 'LAA', 'LAA'] },
   { id: 'uhlie', nazov: 'Uhoľný vlak, 18 vozňov', voz: Array(18).fill('EAS') },
+  { id: 'prazdne', nazov: 'Prázdne vozne na uhlie, 18 vozňov', voz: Array(18).fill('EAS'), prazdne: 1 },
   { id: 'kontajnery', nazov: 'Kontajnerový vlak, 14 vozňov', voz: Array(14).fill('SGS') },
   { id: 'cisterny', nazov: 'Cisternový vlak, 14 vozňov', voz: ['ZAE', 'ZAE', 'ZAS', 'ZAS', 'ZAE', 'ZAE', 'ZAS', 'ZAE', 'ZAE', 'ZAS', 'ZAS', 'ZAE', 'ZAE', 'ZAE'] },
   { id: 'zmiesany', nazov: 'Zmiešaný nákladný vlak, 15 vozňov', voz: ['EAN', 'EAN', 'TAE', 'TAE', 'HBI', 'GBQ', 'GBQ', 'RIL', 'RIL', 'SHI', 'SHI', 'ZAC', 'UAC', 'HAD', 'ES'] },

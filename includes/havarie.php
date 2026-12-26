@@ -192,7 +192,7 @@ function mytn_hav_odst( $o, $uid, $x, $y ) {
 			return null;
 		}
 	}
-	return array( array( 'kod' => $id ? 'v' . $id : mb_substr( preg_replace( '/[^a-z0-9-]/', '', (string) ( $o['kod'] ?? '' ) ), 0, 30 ), 'poz' => array_intersect_key( $p, array_flip( array( 'e', 's', 'd', 'x', 'y', 'P', 'voz' ) ) ), 'zad' => ! empty( $o['zad'] ), 'strana' => (int) ( $o['strana'] ?? 1 ) < 0 ? -1 : 1 ), $maj );
+	return array( array( 'kod' => $id ? 'v' . $id : mb_substr( preg_replace( '/[^a-z0-9-]/', '', (string) ( $o['kod'] ?? '' ) ), 0, 30 ), 'poz' => array_intersect_key( $p, array_flip( array( 'e', 's', 'd', 'x', 'y', 'P', 'voz', 'nl' ) ) ), 'zad' => ! empty( $o['zad'] ), 'strana' => (int) ( $o['strana'] ?? 1 ) < 0 ? -1 : 1 ), $maj );
 }
 
 /** Nehoda automatického vlaku: narazil do odstavených vozňov, do iného automatického vlaku alebo do vraku. Hlási ju hráč, ktorý je pri nej. */

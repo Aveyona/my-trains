@@ -19,9 +19,9 @@ export class Spriahlo {
   zmaz(id) { const o = this.M.get(id); if (!o) return; this.M.delete(id); for (const v of o.voz) this.h.scene.remove(v.G, ...v.B); }
   /** nová jazda alebo opustenie vlaku: miestne vozne zmiznú, spoločné ostanú na trati */
   zrus() { this.zavriVyber(); this.nech = false; this.plny = 0; this.bral.clear(); for (const o of this.vsetky) this.zmaz(o.id); this.tS = 0; }
-  zapis(o) { const [x, y] = this.h.zemepis(o.voz[0].G.position); return { voz: o.voz.map((v) => v.t.m.id), P: o.P.slice(-60).map((p) => [p.e, p.d]), e: o.H.e, s: +o.H.s.toFixed(2), d: o.H.d, x, y }; }
+  zapis(o) { const [x, y] = this.h.zemepis(o.voz[0].G.position); return { voz: o.voz.map((v) => v.t.m.id), nl: o.nl, P: o.P.slice(-60).map((p) => [p.e, p.d]), e: o.H.e, s: +o.H.s.toFixed(2), d: o.H.d, x, y }; }
   /** postaví vozne podľa záznamu; vráti false, keď tam ešte nie sú načítané koľaje */
-  postav(id, j, meno) { const { net } = this.h; if (!j || !j.voz || !j.voz.length || !j.P.length || j.P.some((p) => !net.edges[p[0]]) || !net.edges[j.e] || j.voz.some((v) => !this.h.zname(v))) return false; this.zmaz(id); const o = this.novy(id, j, meno); o.set(j.voz, BEZ); o.zPolohy(j); this.M.set(id, o); o.pose(0, 0, 0); return true; }
+  postav(id, j, meno) { const { net } = this.h; if (!j || !j.voz || !j.voz.length || !j.P.length || j.P.some((p) => !net.edges[p[0]]) || !net.edges[j.e] || j.voz.some((v) => !this.h.zname(v))) return false; this.zmaz(id); const o = this.novy(id, j, meno); o.set(j.voz, BEZ); o.nl = j.nl; o.zPolohy(j); this.M.set(id, o); o.pose(0, 0, 0); return true; }
   prepni() {
     const { S, toast, vlak } = this.h; if (Math.abs(S.v) > 0.05) return toast('Vozne sa dajú odpojiť a pripojiť, až keď vlak stojí.'); if (vlak.car) return toast('Najprv sa vráť do rušňa (K).'); if (this.caka) return; const n = this.h.povol(); if (n) return toast(n); if (this.vyber) return this.odpoj(0); if (!vlak.voz.length || this.zaVlakom()) return this.pripoj(); if (vlak.voz.length === 1) return this.odpoj(0); this.otvorVyber();
   }
@@ -63,7 +63,7 @@ export class Spriahlo {
   /** celý vlak V aj s rušňom L ako súprava bez rušňa; H = predné spriahadlo rušňa */
   sRusnom(V, L, rus) {
       const { net } = this.h, s = V.loko, dva = s.diely > 1 && L.par, zR = dva ? { len: s.len + posunDielu(s), bogie: posunDielu(s) / 2 + s.bogie } : { len: s.len, bogie: s.bogie };
-      const u = Object.create(Vlak.prototype); let D = 0; const voz = [zR, ...V.voz.map((v) => v.z)].map((z) => { const w = { z, D: D + z.len / 2 }; D += z.len; return w; }), P = V.P.map((p) => ({ e: p.e, d: p.d })), H = { e: V.H.e, s: V.H.s, d: V.H.d }; net.move(H, s.len / 2 - s.bogie, null, (l) => P.push({ e: l.e, d: l.d })); Object.assign(u, { net, loko: BEZ, voz, P, H, L: D - voz[voz.length - 1].z.len / 2 + voz[voz.length - 1].z.bogie }); u.T = u.at(u.L); u.ids = ['R' + rus.toUpperCase(), ...V.voz.map((v) => v.t.m.id)]; return u;
+      const u = Object.create(Vlak.prototype); let D = 0; const voz = [zR, ...V.voz.map((v) => v.z)].map((z) => { const w = { z, D: D + z.len / 2 }; D += z.len; return w; }), nl = V.nl, P = V.P.map((p) => ({ e: p.e, d: p.d })), H = { e: V.H.e, s: V.H.s, d: V.H.d }; net.move(H, s.len / 2 - s.bogie, null, (l) => P.push({ e: l.e, d: l.d })); Object.assign(u, { net, loko: BEZ, voz, P, H, L: D - voz[voz.length - 1].z.len / 2 + voz[voz.length - 1].z.bogie }); u.T = u.at(u.L); u.ids = ['R' + rus.toUpperCase(), ...V.voz.map((v) => v.t.m.id)]; u.nakl = nl && '9' + nl; return u;
   }
   /** do vozňov o niekto narazil: zmiznú z odstavených a ostane z nich vrak; miesto = kde k nárazu došlo */
   vrak(id, miesto) {
@@ -84,14 +84,14 @@ export class Spriahlo {
   stanicne(L, prec) {
     const { net, vlak, vzdial } = this.h, zab = new Set(vlak.P.map((p) => p.e)); for (const o of this.vsetky) if (String(o.id)[0] !== 'p') for (const p of o.P) zab.add(p.e); let naj = null;
     for (const q of L) { const id = 'p' + q[0], o = this.M.get(id), d = vzdial({ x: q[5], y: q[6] }); if (prec.has(q[0]) || this.bral.has(q[0]) || d > (o ? 1900 : 1500) || (zab.has(q[0]) && !(o && o.gen === net.gen))) { if (o) this.zmaz(id); continue; } if ((!o || o.gen !== net.gen) && net.edges[q[0]] && (!naj || d < naj.d)) naj = { d, q, id }; }
-    if (!naj) return; const { q, id } = naj, E = net.edges[q[0]], l = this.dlzka(q[4]), s = Math.max(l / 2 + 1, Math.min(E.len - l / 2 - 1, q[3] / 1e4 * E.len)) + q[2] * l / 2; if (!this.postav(id, { voz: q[4], P: [[q[0], q[2]]], e: q[0], s, d: q[2], x: q[5], y: q[6] })) return void this.bral.add(q[0]); // jeden za sekundu, aby hra nesekala
+    if (!naj) return; const { q, id } = naj, E = net.edges[q[0]], l = this.dlzka(q[4]), s = Math.max(l / 2 + 1, Math.min(E.len - l / 2 - 1, q[3] / 1e4 * E.len)) + q[2] * l / 2; if (!this.postav(id, { voz: q[4], P: [[q[0], q[2]]], e: q[0], s, d: q[2], x: q[5], y: q[6], nl: (q[0] * 7919 >> 3) % 5 < 2 ? '0'.repeat(q[4].length) : '' })) return void this.bral.add(q[0]); // jeden za sekundu, aby hra nesekala
     for (const v of this.M.get(id).voz) { v.prazdny = 1; if (v.zb) v.zb(0); if (!v.I) continue; for (const m of v.G.children.slice(3, 6)) v.G.remove(m); v.vnut = v.vnut.slice(0, 1); v.I.remove(v.I.children[1]); v.seats = v.seats.map((k) => ({ ...k, plne: false })); v.n = 0; } // bez ľudí a svetiel
   }
   /** pripojí cudzí stojaci vlak aj s rušňom */
   async vezmiVlak(u) {
     const { S, toast, esc } = this.h, c = u.c; if (c.dovod) return toast(esc(c.dovod), 'bad'); if (u.ids.length + this.h.vlak.voz.length > 15) return toast('Taký dlhý vlak neutiahneš.', 'bad'); if (c.typ === 'hrac' && c.nec < NECINNY) return toast(`Vlak vedie hráč <b>${esc(c.cislo)}</b>. Odtiahnuť sa dá, až keď aspoň 3 minúty stojí a nič nerobí.`, 'bad');
     const on = this.h.online(); this.caka = true; try { if (on) await on.api(c.typ === 'hrac' ? { akcia: 'voznehrac', hrac: c.id } : { akcia: 'voznegvd', gvd: c.id }); } catch (e) { this.caka = false; return toast(esc(e.message), 'bad'); } this.caka = false; if (!S.run) return; S.v = 0;
-    const id = 'm' + ++this.n, j = { voz: u.ids, P: u.P.map((p) => [p.e, p.d]), e: u.H.e, s: u.H.s, d: u.H.d }; this.h.odtiahnuty(c); if (!this.postav(id, j)) return toast('Vlak sa nepodarilo pripojiť.', 'bad'); const n = this.najblizsie(); if (n && n.o.id === id) { this.spoj(n); toast(`Vlak <b>${esc(c.cislo)}</b> je pripojený aj s rušňom, môžeš ho odtiahnuť.`, 'ok'); }
+    const id = 'm' + ++this.n, j = { voz: u.ids, nl: u.nakl, P: u.P.map((p) => [p.e, p.d]), e: u.H.e, s: u.H.s, d: u.H.d }; this.h.odtiahnuty(c); if (!this.postav(id, j)) return toast('Vlak sa nepodarilo pripojiť.', 'bad'); const n = this.najblizsie(); if (n && n.o.id === id) { this.spoj(n); toast(`Vlak <b>${esc(c.cislo)}</b> je pripojený aj s rušňom, môžeš ho odtiahnuť.`, 'ok'); }
   }
   /** pripojí ďalšie vozne za posledný vozeň vlaku; n.m = medzera, o ktorú vlak docúva */
   pridaj(n) {
@@ -111,7 +111,7 @@ export class Spriahlo {
   /** iný hráč (alebo sledovaný vlak V) práve odpojil vozne: ostanú stáť na mieste, kým ich neohlási server */
   zanechane(V, uid) {
     if (!V.voz.length || !V.H || !V.P.length || !this.h.vidno()) return; const k = V.loko, H = V.at(k.bogie + k.len / 2 + posunDielu(k)), i = V.P.indexOf(H.p), id = 'd' + uid; if (i < 0) return;
-    if (this.postav(id, { voz: V.voz.map((v) => v.t.m.id), P: V.P.slice(0, i + 1).map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d })) { const o = this.M.get(id); o.do = performance.now() + 15000; o.uz = new Set((this.h.vidno() || []).map((q) => q.id)); }
+    if (this.postav(id, { voz: V.voz.map((v) => v.t.m.id), nl: V.nl, P: V.P.slice(0, i + 1).map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d })) { const o = this.M.get(id); o.do = performance.now() + 15000; o.uz = new Set((this.h.vidno() || []).map((q) => q.id)); }
   }
   /** spoločné vozne podľa servera: pridá nové, odoberie odtiahnuté */
   zosulad(L) {
@@ -132,9 +132,9 @@ export class Spriahlo {
   /** posunovací rušeň sa pripojí na tú stranu, kde má voľnú trať, a vozne odtiahne; čas je u všetkých hráčov rovnaký */
   odvoz(o, dt) {
     const t = (Date.now() - o.q.pos[0]) / 1000, { net } = this.h; if (t < 0) return; if (!o.odv) {
-      const z = o.voz[o.voz.length - 1].z, T = { ...o.T }, P = o.P.map((p) => ({ ...p })), sucet = (l, sg) => net.ahead(l, sg, 2500).reduce((a, p) => a + p.len, 0); let H = { ...o.H }, voz = o.voz.map((v) => v.t.m.id), Q = P;
-      if (sucet(T, -1) > sucet(H, 1) + 50) { net.move(T, z.bogie - z.len / 2, null, (l) => P.unshift({ e: l.e, d: l.d })); Q = P.reverse().map((p) => ({ e: p.e, d: -p.d })); H = obrat(T); voz.reverse(); }
-      net.move(H, this.h.dlzkaVoz('R742'), null, (l) => Q.push({ e: l.e, d: l.d })); const { q, kl, id, meno } = o; if (!this.postav(id, { voz: ['R742', ...voz], P: Q.map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d, x: q.x, y: q.y }, meno)) return; o = this.M.get(id); Object.assign(o, { q, kl, odv: { s: 0, v: 0 } });
+      const z = o.voz[o.voz.length - 1].z, T = { ...o.T }, P = o.P.map((p) => ({ ...p })), sucet = (l, sg) => net.ahead(l, sg, 2500).reduce((a, p) => a + p.len, 0); let H = { ...o.H }, voz = o.voz.map((v) => v.t.m.id), nl = o.nl, Q = P;
+      if (sucet(T, -1) > sucet(H, 1) + 50) { net.move(T, z.bogie - z.len / 2, null, (l) => P.unshift({ e: l.e, d: l.d })); Q = P.reverse().map((p) => ({ e: p.e, d: -p.d })); H = obrat(T); voz.reverse(); nl = [...nl].reverse().join(''); }
+      net.move(H, this.h.dlzkaVoz('R742'), null, (l) => Q.push({ e: l.e, d: l.d })); const { q, kl, id, meno } = o; if (!this.postav(id, { voz: ['R742', ...voz], nl: nl && '9' + nl, P: Q.map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d, x: q.x, y: q.y }, meno)) return; o = this.M.get(id); Object.assign(o, { q, kl, odv: { s: 0, v: 0 } });
     }
     const V = 8.3, d = o.odv, kam = t < 20 ? 0.5 * (V / 20) * t * t : V * (t - 10); let ds = kam - d.s; if (!(ds > 0)) return; const G = o.voz[0].G.position, c = this.h.loko || this.h.center, D = Math.hypot(G.x - c.x, G.z - c.z); // pred vlakom hráča počká
     if (d.D !== undefined && D < 60 && D <= d.D + 1e-4) { d.D = D; d.caka = 1; return; } d.D = D; if (d.caka) ds = Math.min(ds, V * 1.4 * dt); const g = o.move(ds); d.s += ds; d.kol = (d.kol || 0) + g / 0.5; o.pose(d.s, d.kol, V); if (g < ds * 0.5) d.s = 1e9;

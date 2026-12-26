@@ -1,6 +1,6 @@
 // Pocit z jazdy: brzdy naskakujú od rušňa dozadu, nákladné vozne brzdia aj odbrzďujú pomalšie, spriahadlá sa pri rozjazde
 // postupne napnú a kabína sa jemne kýve na výhybkách, stykoch, pri trhnutí a pri prekĺzavaní.
-import { silaBrzdy } from './brzda.js';
+import { silaBrzdy, vaha } from './brzda.js';
 
 const VLNA = 180, VLNA_R = 260; // m/s, ako rýchlo sa brzda šíri potrubím (prevádzkovo / rýchlobrzda)
 // nábeh a odbrzdenie valca v bar/s: osobný vozeň, nákladný vozeň
@@ -11,7 +11,7 @@ export class Jazda {
   constructor(h) { this.h = h; this.V = null; this.c = []; this.H = []; this.t = 0; this.P = { bok: pruz(0.85, 0.22), naklon: pruz(1.1, 0.2), zvis: pruz(0.32, 0.28), kyv: pruz(0.75, 0.3) }; this.F = []; this.nap = 0; this.dr = 0; this.a = 0; this.ry = 0; }
   /** brzdná sila vlaku v N pri terajšom tlaku vo valcoch; ciel = tlak, ktorý žiada brzdič */
   brzda(dt, ciel) {
-    const { S } = this.h, V = this.h.vlak(), W = V.voz; this.t += dt; if (this.V !== W || this.c.length !== W.length) { this.V = W; this.c = W.map((w, i) => ({ p: i < this.c.length ? this.c[i].p : S.cyl, os: !!(w.t && w.t.m && (w.t.m.os || w.t.m.dv)), sila: silaBrzdy(w.z), D: w.D })); }
+    const { S } = this.h, V = this.h.vlak(), W = V.voz; this.t += dt; if (this.V !== W || this.vN !== V.vNal || this.c.length !== W.length) { this.V = W; this.vN = V.vNal; this.c = W.map((w, i) => ({ p: i < this.c.length ? this.c[i].p : S.cyl, os: !!(w.t && w.t.m && (w.t.m.os || w.t.m.dv)), sila: silaBrzdy(vaha(w)), D: w.D })); }
     const H = this.H, n = H.length; if (!n || Math.abs(H[n - 1][1] - ciel) > 0.001) H.push([this.t, ciel]); while (H.length > 1 && H[1][0] < this.t - 8) H.shift();
     if (!n || ciel - this.pc > 0.25 && !this.br && Math.abs(S.v) > 1.5) { if (n) { this.br = 1; this.stlac(); } } if (ciel < 0.1) this.br = 0; this.pc = ciel;
     let F = S.cyl / 4 * silaBrzdy(this.h.spec()), i = H.length - 1; const vl = S.emerg ? VLNA_R : VLNA;
