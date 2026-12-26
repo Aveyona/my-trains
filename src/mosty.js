@@ -80,7 +80,7 @@ export class Mosty {
 
   /** výška vozovky v každom bode; počíta sa, až keď je most blízko a sú načítané výšky aj koľaje */
   profil(M) {
-    const S = this.land.segs(M.x0, M.z0, M.x1, M.z1); if (M.k === S.length) return M; M.k = S.length; this.zm++; this.predlz(M, S); const { V, L, na, w, th } = M;
+    const S = this.land.segs(M.x0, M.z0, M.x1, M.z1); const vys = this.vysky(M); if (M.k === S.length && vys <= M.kd) return M; M.k = S.length; M.kd = Math.max(vys, M.kd || 0); this.zm++; this.predlz(M, S); const { V, L, na, w, th } = M;
     // zárez trate nesmie znížiť cestu, ktorá ide ponad ňu
     const h = V.map((p) => { const t = this.ter(p[0], p[1]); return M.kol && this.kKolaji(S, p[0], p[1])[0] > 8 ? Math.max(t, this.land.demGrid(p[0], p[1], 1, 2)[0]) : t; });
     const kon = (La, d) => { const D = V.map((p, i) => [d(p[2]), h[i]]).filter((q) => q[0] >= -0.01), h0 = D.reduce((a, q) => (Math.abs(q[0]) < Math.abs(a[0]) ? q : a))[1], F = D.filter((q) => q[0] > 11 && q[0] < 45); if (F.length < 4) { const v = D.reduce((a, q) => Math.max(a, q[1]), h0); return { e: La > 8 ? v : h0, g: 0 }; }
@@ -94,8 +94,14 @@ export class Mosty {
     M.Y = V.map((p, i) => (p[2] < 0 ? naj(-p[2], M.La, a, h[i]) : p[2] > L ? naj(p[2] - L, M.Lb, b, h[i]) : zak(p[2]) + up)); void na;
     // most, ktorý sa pripája na iný most (estakáda, zjazd): konce majú rovnakú výšku
     M.pocita = 1; for (const [e, i0, zv] of [[0, M.na, M.La < 1], [L, V.length - 1 - M.nb, M.Lb < 1]]) { if (!zv) continue; const p = V[i0]; let d = 1.2, y = null; for (const q of M.sus || []) { if (q === M || q.pocita || p[0] < q.x0 || p[0] > q.x1 || p[1] < q.z0 || p[1] > q.z1) continue; this.profil(q); const b = this.bod(q, p[0], p[1]); if (b[0] < d && b[2] > -1 && b[2] < q.L + 1) { d = b[0]; y = b[1]; } } if (y === null) continue; const o = y - M.Y[i0]; V.forEach((v, i) => { const t = Math.max(0, Math.min(1, 1 - Math.abs(v[2] - e) / Math.max(L, 1))); if (v[2] >= -0.01 && v[2] <= L + 0.01) M.Y[i] += o * t * t * (3 - 2 * t); }); }
+    // lávka pre peších má za koncami vlastné rampy: kreslia sa aj chodí sa po nich v rovnakej výške
+    M.rampa = w < 4 && M.up > 0.8 ? Math.min(APP, M.up * 7) : 0; M.Yk = w < 4 ? V.map((p, i) => { const pr = p[2] < 0 ? -p[2] : p[2] > L ? p[2] - L : 0; return pr > 0.01 ? Math.max(this.ter(p[0], p[1]) + 0.05, M.Y[p[2] < 0 ? M.na : V.length - 1 - M.nb] - pr / 7) : M.Y[i]; }) : null;
     M.pocita = 0; if (!M.Y0 || M.Y0.length !== M.Y.length || M.L !== M.L0 || M.Y.some((y, i) => Math.abs(y - M.Y0[i]) > 0.04)) { M.ver = (M.ver || 0) + 1; M.Y0 = M.Y.slice(); M.L0 = M.L; } return M;
   }
+  /** koľko výškových dlaždíc pod mostom je už načítaných: kým chýbajú, výšky sú len odhad */
+  vysky(M) { const T = this.land.t; let n = 0; for (let i = Math.floor(T.tx(M.x0, Z)); i <= Math.floor(T.tx(M.x1, Z)); i++) for (let j = Math.floor(Math.min(T.ty(M.z0, Z), T.ty(M.z1, Z))); j <= Math.floor(Math.max(T.ty(M.z0, Z), T.ty(M.z1, Z))); j++) { const q = T.d.get(Z + '/' + i + '/' + j); if (q && q.ok === 1) n++; } return n; }
+  /** tvar mostov ako text: keď sa zmení, treba ich nakresliť znova */
+  podpis(Ms) { return Ms.map((M) => M.c + M.V.length + ':' + M.na + ':' + (M.Yk || M.Y).map((y) => Math.round(y * 20)).join()).join('|'); }
   /** mosty, ktoré zasahujú do štvorca */
   okolo(ts, x0, z0, x1, z1) { return this.z(ts).filter((M) => M.x1 > x0 && M.x0 < x1 && M.z1 > z0 && M.z0 < z1).map((M) => this.profil(M)); }
 
@@ -127,16 +133,16 @@ export class Mosty {
     return h;
   }
   /** mosty okolo bodu, ktoré už majú výšky */
-  pri(x, z) { if (this.zi !== this.zm) { this.zi = this.zm; this.mr = new Map(); for (const l of this.c.values()) for (const M of l) if (M.Y) for (let i = Math.floor(M.x0 / 100); i <= Math.floor(M.x1 / 100); i++) for (let j = Math.floor(M.z0 / 100); j <= Math.floor(M.z1 / 100); j++) { const k = i + ',' + j; if (!this.mr.has(k)) this.mr.set(k, []); this.mr.get(k).push(M); } } return this.mr.get(Math.floor(x / 100) + ',' + Math.floor(z / 100)) || []; }
+  pri(x, z) { const c = this.land.ch.get(Math.floor(x / 200) + ',' + Math.floor(z / 200)); if (c && c.mz) return c.mz; /* presne tie, ktoré sú tu nakreslené */ if (this.zi !== this.zm) { this.zi = this.zm; this.mr = new Map(); for (const l of this.c.values()) for (const M of l) if (M.Y) for (let i = Math.floor(M.x0 / 100); i <= Math.floor(M.x1 / 100); i++) for (let j = Math.floor(M.z0 / 100); j <= Math.floor(M.z1 / 100); j++) { const k = i + ',' + j; if (!this.mr.has(k)) this.mr.set(k, []); this.mr.get(k).push(M); } } return this.mr.get(Math.floor(x / 100) + ',' + Math.floor(z / 100)) || []; }
   /** výška mostovky pre auto: o = bod v osi cesty aj so smerom, x, z = koleso; cesta popod most má iný smer, preto na ňu nevyskočí */
   auto(o, x, z) {
-    let b = null, D = 1.6; for (const M of this.pri(o.x, o.z)) { const V = M.V; for (let i = 1; i < V.length; i++) { const a = V[i - 1], c = V[i]; if (c[2] < -0.5 || a[2] > M.L + 0.5) continue; const dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((o.x - a[0]) * dx + (o.z - a[1]) * dz) / (l * l))), d = Math.hypot(a[0] + dx * k - o.x, a[1] + dz * k - o.z), s = a[2] + (c[2] - a[2]) * k; if (d >= D || s < -0.3 || s > M.L + 0.3 || Math.abs(dx * o.tx + dz * o.tz) / l < 0.75) continue; D = d; b = M; } }
+    let b = null, D = 1.6; for (const M of this.pri(o.x, o.z)) { const V = M.V; for (let i = 1; i < V.length; i++) { const a = V[i - 1], c = V[i]; const r = M.rampa || 0; if (c[2] < -0.5 - r || a[2] > M.L + 0.5 + r) continue; const dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((o.x - a[0]) * dx + (o.z - a[1]) * dz) / (l * l))), d = Math.hypot(a[0] + dx * k - o.x, a[1] + dz * k - o.z), s = a[2] + (c[2] - a[2]) * k; if (d >= D || s < -0.3 - r || s > M.L + 0.3 + r || Math.abs(dx * o.tx + dz * o.tz) / l < 0.75) continue; D = d; b = M; } }
     return b ? this.bod(b, x, z)[1] + 0.05 : null;
   }
   /** najbližší bod na moste alebo nájazde: [vzdialenosť, výška, poloha] */
-  bod(M, x, z) { let D = 1e9, y = 0, s = 0; const { V, Y } = M; for (let i = 1; i < V.length; i++) { const a = V[i - 1], b = V[i], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z); if (d < D) { D = d; y = Y[i - 1] + (Y[i] - Y[i - 1]) * k; s = a[2] + (b[2] - a[2]) * k; } } return [D, y, s]; }
+  bod(M, x, z) { let D = 1e9, y = 0, s = 0; const V = M.V, Y = M.Yk || M.Y; for (let i = 1; i < V.length; i++) { const a = V[i - 1], b = V[i], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z); if (d < D) { D = d; y = Y[i - 1] + (Y[i] - Y[i - 1]) * k; s = a[2] + (b[2] - a[2]) * k; } } return [D, y, s]; }
   /** výška vozovky pre auto na úseku mosta f; null = most ešte nie je pripravený */
-  vyska(f, x, z) { let M = f.mo, b = M && M.Y ? this.bod(M, x, z) : null; if (!b || b[0] >= 4) { M = null; for (const q of this.pri(x, z)) { const e = this.bod(q, x, z); if (e[0] < (M ? b[0] : 4)) { M = q; b = e; } } f.mo = M; } return M ? b[1] + 0.05 : null; }
+  vyska(f, x, z) { let b = null; for (const q of this.pri(x, z)) { const e = this.bod(q, x, z), r = (q.rampa || 0) + 1.1; if (e[0] < (b ? b[0] : 4) && e[2] > -r && e[2] < q.L + r) b = e; } return b ? b[1] + 0.05 : null; }
   /** stojí bod na moste, nájazde alebo tesne pri nich? */
   naMoste(Ms, x, z) { return Ms.some((M) => x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1 && this.bod(M, x, z)[0] < M.w / 2 + 4.5); }
 
@@ -144,9 +150,9 @@ export class Mosty {
   kresli(grp, Ms, ox, oz, inC) {
     const b = new Builder(), cesty = new Map(), net = this.land.net;
     for (const M of Ms) {
-      const { V, Y, L, w, c, th } = M, R = w / 2 + kraj(c), W = R + (w >= 4 ? 0.55 : 0.2), velka = w >= 8, pesi = w < 4; const mostik = pesi && M.up > 0.8 ? Math.min(APP, M.up * 7) : 0;
+      const { V, Y, L, w, c, th } = M, R = w / 2 + kraj(c), W = R + (w >= 4 ? 0.55 : 0.2), velka = w >= 8, pesi = w < 4; const mostik = M.rampa || 0;
       // rady bodov: most s malým presahom na nájazdy, pri lávke aj rampy
-      const Q = []; V.forEach((p, i) => { const pr = p[2] < 0 ? -p[2] : p[2] > L ? p[2] - L : 0; if (pr > 0.01 && pr > mostik) return; let y = Y[i]; if (pesi && pr > 0.01) y = Math.max(this.ter(p[0], p[1]) + 0.05, Y[p[2] < 0 ? M.na : V.length - 1 - M.nb] - pr / 7); const a = V[Math.max(0, i - 1)], e = V[Math.min(V.length - 1, i + 1)], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; Q.push({ x: p[0], z: p[1], y, s: p[2], tx: (e[0] - a[0]) / l, tz: (e[1] - a[1]) / l }); }); if (Q.length < 2) continue;
+      const Q = []; V.forEach((p, i) => { const pr = p[2] < 0 ? -p[2] : p[2] > L ? p[2] - L : 0; if (pr > 0.01 && pr > mostik) return; const y = (M.Yk || Y)[i]; const a = V[Math.max(0, i - 1)], e = V[Math.min(V.length - 1, i + 1)], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; Q.push({ x: p[0], z: p[1], y, s: p[2], tx: (e[0] - a[0]) / l, tz: (e[1] - a[1]) / l }); }); if (Q.length < 2) continue;
       if (!mostik) for (const [k, sg] of [[0, -1], [Q.length - 1, 1]]) { const q = Q[k], n = Q[k - sg], g = (q.y - n.y) / (Math.abs(q.s - n.s) || 1), o = 1.1; const u = { ...q, x: q.x + q.tx * sg * o, z: q.z + q.tz * sg * o, y: q.y + Math.max(-0.08, Math.min(0.08, g)) * o - 0.03, s: q.s + sg * o }; if (sg < 0) Q.unshift(u); else Q.push(u); }
       const P = (q, o, y) => [q.x - q.tz * o - ox, q.y + y, q.z + q.tx * o - oz], tyc = (a, e, hw, hh, nx, nz, col) => { const A = (v, i, j) => [v[0] + nx * i * hw, v[1] + j * hh, v[2] + nz * i * hw]; b.quad(A(a, 1, -1), A(e, 1, -1), A(e, 1, 1), A(a, 1, 1), col); b.quad(A(e, -1, -1), A(a, -1, -1), A(a, -1, 1), A(e, -1, 1), col); b.quad(A(a, 1, 1), A(e, 1, 1), A(e, -1, 1), A(a, -1, 1), col); };
       // prierez: rímsa, bok nosnej dosky, spodok

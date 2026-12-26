@@ -13,12 +13,13 @@ export class Chodci {
   }
   bod(l, s, o, q) { const S = l.g.cs, g = l.g; let i = 1; while (i < S.length - 1 && S[i] < s) i++; const d = S[i] - S[i - 1] || 1e-9, k = (s - S[i - 1]) / d, tx = (g[2 * i] - g[2 * i - 2]) / d, tz = (g[2 * i + 1] - g[2 * i - 1]) / d; q.x = g[2 * i - 2] + tx * d * k - tz * o; q.z = g[2 * i - 1] + tz * d * k + tx * o; q.tx = tx; q.tz = tz; return q; }
   vyska(q) {
-    const land = this.world.land; for (const { ob: [X, Z, ux, uz, a, b, c, d], y } of this.world.dlazby) { const dx = q.x - X, dz = q.z - Z, u = dx * ux + dz * uz, v = -dx * uz + dz * ux; if (u < a || u > b || v < c - 0.8 || v > d) continue; const w = Math.max(v, c + 0.45); q.x = X + u * ux - w * uz; q.z = Z + u * uz + w * ux; return y; } // nesmie zísť z hrany do koľajiska
-    let y = q.l.f.b === 'bridge' ? land.mosty.vyska(q.l.f, q.x, q.z) : null; if (y === null || y === undefined) y = land.y(q.x, q.z, null); return y; }
+    const land = this.world.land; { const o = this.bod(q.l, Math.max(0, Math.min(q.l.len, q.s)), 0, this._o || (this._o = {})), y = land.mosty.auto(o, q.x, q.z) ?? (q.l.f.b === 'bridge' ? land.mosty.vyska(q.l.f, q.x, q.z) : null); if (y !== null) return y; if (q.l.f.b === 'bridge' && q.l.len > 8) return null; }
+    for (const { ob: [X, Z, ux, uz, a, b, c, d], y } of this.world.dlazby) { const dx = q.x - X, dz = q.z - Z, u = dx * ux + dz * uz, v = -dx * uz + dz * ux; if (u < a || u > b || v < c - 0.8 || v > d) continue; const w = Math.max(v, c + 0.45); q.x = X + u * ux - w * uz; q.z = Z + u * uz + w * ux; return y; } // nesmie zísť z hrany do koľajiska
+    return land.y(q.x, q.z, null); }
   /** pri koľaji a na nástupišti chodci nie sú, tam patria len cestujúci; mosty a podchody nevadia */
   kolaj(q, y) { if (this.world.platforms.some((p) => p.rows.length > 1 && Math.abs(p.rows[p.rows.length >> 1][0] - q.x) + Math.abs(p.rows[p.rows.length >> 1][1] - q.z) < 900 && this.naPerone(p, q.x, q.z, 1))) return true; if (this.net.near(q.x, q.z, 3) >= 3) return false; const k = this.net.yNear(q.x, q.z, 4); return k !== null && Math.abs(k - y) < 3; }
   pridaj(c, prve) {
-    const w = Math.random() * this.D, l = this.lines.find((q) => q.w >= w); if (!l) return; const s = Math.random() * l.len, d = Math.random() < 0.5 ? 1 : -1, sir = l.f.pe ? 1.4 : 0.5, o = d * (0.25 + Math.random() * 0.5) * sir, p = this.bod(l, s, o, {}), D = Math.hypot(p.x - c.x, p.z - c.z); if (D > R || (!prve && D < 140) || this.kolaj(p, this.vyska({ l, x: p.x, z: p.z }) ?? 0)) return;
+    const w = Math.random() * this.D, l = this.lines.find((q) => q.w >= w); if (!l) return; const s = Math.random() * l.len, d = Math.random() < 0.5 ? 1 : -1, sir = l.f.pe ? 1.4 : 0.5, o = d * (0.25 + Math.random() * 0.5) * sir, p = this.bod(l, s, o, {}), D = Math.hypot(p.x - c.x, p.z - c.z); if (D > R || (!prve && D < 140) || this.kolaj(p, this.vyska({ l, s, x: p.x, z: p.z }) ?? 0)) return;
     const v = 1.05 + Math.random() * 0.45; for (let i = 0, n = Math.random() < 0.4 ? 2 : 1; i < n; i++) this.L.push({ ...this.vzhlad(), l, s: s - i * 0.2, d, o: o + i * 0.62 * (o > 0 ? -1 : 1), r: v, v: 1, w: 1, f: Math.random() * 6, a: null });
   }
   /** na konci cesty nadviaže na susednú, inak sa otočí */
