@@ -6,6 +6,8 @@ const seg = (k, meno, L, on) => `<div class="seg" data-m="${k}" role="group" ari
 const pole = (meno, obsah, pod = '') => `<div class="po"><b>${meno}</b>${pod ? `<small>${pod}</small>` : ''}${obsah}</div>`;
 const hlava = (t, spat = '') => `<header><button type="button" class="spat" data-spat="${spat}">‹ ${spat ? 'Späť' : 'Menu'}</button><h2>${t}</h2></header>`;
 
+/** súpravy na výber, vlastné z depa sú prvé */
+export const supMoznosti = (S, sup, esc) => { const f = (L) => L.map((q) => `<option value="${q.id}"${q === sup ? ' selected' : ''}>${esc(q.nazov)}</option>`).join(''), M = S.filter((q) => q.moj); return M.length ? `<optgroup label="Moje">${f(M)}</optgroup><optgroup label="Z ponuky hry">${f(S.filter((q) => !q.moj))}</optgroup>` : f(S); };
 /** o = { esc, cfg, qual, supravy, sup, roky, pocasie, typy, hodiny, stanica, get(k, d), profil, touch, sk, vol, cela } */
 export function menuHtml(o) {
   const { esc, cfg, get } = o, zap = (k, m, a, b, d = 1) => seg(k, m, [[1, a], [0, b]], get(d === 1 ? { poru: 'poruchy', udal: 'udalosti', noc: 'noc', napaj: 'napajanie', ai: 'aivlaky', start: 'start' }[k] : k, 1) ? 1 : 0);
@@ -14,18 +16,18 @@ export function menuHtml(o) {
     <nav aria-label="Hlavné menu"><button type="button" data-m="back" class="ide" hidden>Pokračovať</button>${nav.map(([k, t]) => `<button type="button" data-str="${k}" data-m="${{ karta: 'karta', mapa: 'mapa', depo: 'depo' }[k] || 'n_' + k}">${t}</button>`).join('')}${o.cela ? '<button type="button" data-m="cela">Celá obrazovka <kbd>F11</kbd></button>' : ''}</nav>
     <div class="pa"><div data-m="prof">${o.profil}</div><p class="foot"><a href="${esc(cfg.homeUrl || '/')}">Hedlajner.sk</a> · verzia ${esc(cfg.version || '')} · mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <button type="button" class="od" data-str="zdroje">Zdroje údajov</button>${cfg.adminUrl ? ` · <a href="${esc(cfg.adminUrl)}">Administrácia</a>` : ''}</p></div></div>
   <section data-s="hrat">${hlava('Hrať')}<p class="mt-ide" data-m="ide"></p>
-    <div class="rez" data-m="rezim" role="group" aria-label="Herný režim">${[['volna', 'Voľná jazda', 'Jazdíš, kam chceš. Cieľ vyberieš na mape, výhybky sa postavia samy.'], ['online', 'Jazda online', 'Osobný, nákladný alebo servisný vlak v skutočnej premávke.'], ['riadit', 'Riadenie premávky', 'Stavíš vlakom cesty, zadržíš ich a pomáhaš hráčom.']].map(([k, t, p]) => `<button type="button" data-v="${k}"${k !== 'volna' && !cfg.hrac ? ' disabled' : ''}><strong>${t}</strong>${p}</button>`).join('')}</div>
+    <div class="rez" data-m="rezim" role="group" aria-label="Herný režim">${[['volna', 'Voľná jazda', 'Jazdíš, kam chceš. Cieľ vyberieš na mape, výhybky sa postavia samy.'], ['posun', 'Posun v stanici', 'Zbieraš a odstavuješ vozne na staničných koľajach.'], ['online', 'Jazda online', 'Osobný, nákladný alebo servisný vlak v skutočnej premávke.'], ['riadit', 'Riadenie premávky', 'Stavíš vlakom cesty, zadržíš ich a pomáhaš hráčom.']].map(([k, t, p]) => `<button type="button" data-v="${k}"${k !== 'volna' && k !== 'posun' && !cfg.hrac ? ' disabled' : ''}><strong>${t}</strong>${p}</button>`).join('')}</div>
     <p class="popis" data-m="popis"></p>
     <div class="dole"><div class="suh" data-m="suhrn"></div><button type="button" data-m="zmen" data-str="vlak">Zmeniť</button><button type="button" data-m="leave" hidden>Opustiť vlak</button><button type="button" class="main" data-m="go">Jazdiť</button></div></section>
   <section data-s="vlak" class="pl">${hlava('Vlak a stanica', 'hrat')}<div class="mr">
       <div class="po sir"><b data-m="katl">Rušeň</b><div class="mt-kat" data-m="katr" role="group" aria-label="Kategória rušňov"></div><select data-m="rusen" aria-label="Rušeň"></select><p class="napt" data-m="napt" hidden></p></div>
-      <label class="po"><b>Vlak</b><select data-m="supr">${o.supravy.map((q) => `<option value="${q.id}"${q === o.sup ? ' selected' : ''}>${esc(q.nazov)}</option>`).join('')}</select></label>
+      <label class="po"><b>Vlak</b><select data-m="supr">${supMoznosti(o.supravy, o.sup, esc)}</select></label>
       <label class="po st"><b>Začať v stanici</b><span class="find"><input type="search" data-m="st" autocomplete="off" spellcheck="false" aria-label="Hľadať stanicu" value="${esc(o.stanica)}"><span class="list" hidden></span></span></label>
       ${pole('Smer jazdy', '<div class="seg" data-m="east" role="group" aria-label="Smer jazdy"><button type="button" data-v="0">◄</button><button type="button" data-v="1">►</button></div>')}
       <div data-m="okol" class="mr sir">${pole('Denná doba', seg('hour', 'Denná doba', o.hodiny, ''))}
       <label class="po"><b>Ročné obdobie</b><select data-m="rok">${o.roky.map(([k, t]) => `<option value="${k}"${k === o.pocasie.volba.rok ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="po"><b>Počasie</b><select data-m="poc">${Object.entries(o.typy).map(([k, t]) => `<option value="${k}"${k === o.pocasie.volba.typ ? ' selected' : ''}>${t[0]}</option>`).join('')}</select></label></div></div>
-    <div class="dole"><button type="button" data-m="depo2">Depo a farby rušňa</button><i></i><button type="button" class="main" data-spat="hrat">Hotovo</button></div></section>
+    <div class="dole"><button type="button" data-m="depo2">Depo a vlastné vozidlá</button><i></i><button type="button" class="main" data-spat="hrat">Hotovo</button></div></section>
   <section data-s="nast" class="pl">${hlava('Nastavenia')}<div class="kar" role="tablist" aria-label="Nastavenia">${[['graf', 'Grafika'], ['zvuk', 'Zvuk'], ['hra', 'Hra']].map(([k, t], i) => `<button type="button" role="tab" data-kar="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div>
     <div class="mr" data-k2="graf">
       ${pole('Kvalita detailov', seg('q', 'Kvalita detailov', [...Object.entries(o.qual).map(([k, v]) => [k, v.name]), ['vl', 'Vlastná']], ''))}
@@ -35,6 +37,8 @@ export function menuHtml(o) {
       ${pole('Noc v jazde online', zap('noc', 'Noc v jazde online', 'Ako v skutočnosti', 'Vždy deň'))}
       ${o.cela ? pole('Celá obrazovka', seg('cela2', 'Celá obrazovka', [[0, 'Vypnutá'], [1, 'Zapnutá (F11)']], 0)) : ''}</div>
     <div class="mr" data-k2="zvuk" hidden data-m="zv"><label class="po sir"><b>Celková hlasitosť</b><input type="range" min="0" max="1" step="0.05" value="${o.vol}" data-m="vol"></label>${Object.entries(ZVUKY).map(([k, t]) => `<label class="po"><b>${t}</b><input type="range" min="0" max="1.5" step="0.05" value="${o.sk[k]}" data-z="${k}"></label>`).join('')}
+      ${pole('Kvalita zvuku', seg('zvkv', 'Kvalita zvuku', [['auto', 'Automatická'], ['plna', 'Plná'], ['usporna', 'Úsporná']], get('zvkv', 'auto')), 'Úsporná šetrí slabší telefón, nemá dozvuky')}${pole('Slúchadlá', seg('sluch', 'Slúchadlá', [[1, 'Priestorový zvuk'], [0, 'Obyčajné stereo']], get('sluch', 0)), 'Počuť aj to, čo je za tebou')}
+      ${pole('Rýchla voľba', `<div class="seg" data-m="zvpr" role="group" aria-label="Rýchla voľba"><button type="button" data-v="kabina">Tichá kabína</button><button type="button" data-v="okolie">Výrazné okolie</button></div>`, 'Nastaví posuvníky naraz')}
       <div class="snd sir"><button type="button" data-m="snd">Vyskúšať zvuk</button><i><u></u></i><span></span></div><div class="go sir"><button type="button" data-m="zvOn">Vrátiť predvolené</button><button type="button" data-m="zvOff">Všetko stlmiť</button></div></div>
     <div class="mr" data-k2="hra" hidden>
       ${pole('Poruchy rušňa', zap('poru', 'Poruchy rušňa', 'Zapnuté', 'Vypnuté'))}${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde')}

@@ -1,0 +1,385 @@
+<?php
+/**
+ * My Trains: garáž hráča. Kúpené rušne a vozne, ich vzhľad a vylepšenia (tabuľka mytn_garaz) a vlastné súpravy (user meta mytn_supravy_moje).
+ * Ceny vozidiel sú v data/cennik.json (vzniká pri npm run build), peniaze strháva vždy server.
+ * Každé vozidlo má kód: rušeň „350q1a“, vozeň „EASQ1A“ (typ, q, číslo v sústave 36). Kód ide v polohe vlaku, takže úpravy vidia všetci.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_GARAZ_MAX   = 150; // vozidiel na hráča
+const MYTN_VRSTVY_MAX  = 12;
+const MYTN_VYKUP       = 0.7;
+/** Ceny úprav: array( rušeň, vozeň ); výkon a brzdy v percentách ceny vozidla za stupeň. */
+const MYTN_CENY_UPRAV  = array(
+	'plocha' => array( 120, 60 ),
+	'lak'    => array( 400, 200 ),
+	'vnutro' => array( 90, 90 ),
+	'svetlo' => array( 150, 150 ),
+	'text'   => array( 80, 80 ),
+	'pruh'   => array( 60, 60 ),
+	'graf'   => array( 150, 150 ),
+	'sprej'  => array( 120, 120 ),
+	'vykon'  => array( 10, 0 ),
+	'brzdy'  => array( 6, 12 ),
+	'supr'   => 100,
+);
+
+function mytn_garaz_install() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_garaz (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id bigint(20) unsigned NOT NULL,
+  rusen tinyint(1) unsigned NOT NULL DEFAULT 0,
+  typ varchar(12) NOT NULL,
+  cena int(10) unsigned NOT NULL DEFAULT 0,
+  cas bigint(20) unsigned NOT NULL DEFAULT 0,
+  data longtext NOT NULL,
+  PRIMARY KEY  (id),
+  KEY user_id (user_id)
+) {$wpdb->get_charset_collate()};" );
+}
+
+function mytn_cennik() {
+	static $c = null;
+	if ( null === $c ) {
+		$c = json_decode( (string) @file_get_contents( MYTN_DIR . 'data/cennik.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
+		$c = is_array( $c ) ? $c : array( 'r' => array(), 'v' => array() );
+	}
+	return $c;
+}
+
+function mytn_garaz_kod( $r ) {
+	$k = $r->typ . 'q' . base_convert( (string) (int) $r->id, 10, 36 );
+	return $r->rusen ? $k : strtoupper( $k );
+}
+
+/** Číslo vozidla z kódu alebo 0. */
+function mytn_garaz_cislo( $kod ) {
+	return is_string( $kod ) && preg_match( '/^[a-z0-9]+?q([0-9a-z]{1,8})$/', strtolower( $kod ), $m ) ? (int) base_convert( $m[1], 36, 10 ) : 0;
+}
+
+function mytn_cele( $v, $lo, $hi, $zaklad = 0 ) {
+	return is_numeric( $v ) ? (int) max( $lo, min( $hi, round( (float) $v ) ) ) : $zaklad;
+}
+
+/** Slová, ktoré na vlaku nesmú byť. Porovnáva sa bez diakritiky a medzier. */
+function mytn_text_slusny( $t ) {
+	$t = strtolower( function_exists( 'remove_accents' ) ? remove_accents( $t ) : $t );
+	$t = preg_replace( '/[^a-z]/', '', strtr( $t, array( '0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '@' => 'a', '$' => 's' ) ) );
+	return ! preg_match( '/(kokot|kurv|pic[aiou]|jeb[aeu]|chuj|hovn|curak|mrdk|buzerant|negr|cigan|heil|hitler|nazi|fuck|nigg|cunt|bitch)/', $t );
+}
+
+/** Vzhľad a úpravy vozidla. Čísla sú celé, aby sa staré a nové vrstvy dali porovnať. */
+function mytn_garaz_clean( $in, $rusen ) {
+	$in = is_array( $in ) ? $in : array();
+	$o  = array();
+	$m  = trim( mb_substr( sanitize_text_field( is_string( $in['m'] ?? null ) ? $in['m'] : '' ), 0, 32 ) );
+	if ( '' !== $m && mytn_text_slusny( $m ) ) {
+		$o['m'] = $m;
+	}
+	$plochy = function ( $f ) {
+		$p = array();
+		foreach ( is_array( $f ) ? array_slice( $f, 0, 12, true ) : array() as $k => $v ) {
+			if ( preg_match( '/^[0-9a-f]{6}$/', (string) $k ) && mytn_farba_ok( $v ) ) {
+				$p[ 'f' . $k ] = strtolower( $v );
+			}
+		}
+		return $p;
+	};
+	// kľúče plôch vozňa majú na začiatku f, aby z čísel nevznikol zoznam
+	$bezf = function ( $f ) {
+		$p = array();
+		foreach ( is_array( $f ) ? $f : array() as $k => $v ) {
+			$p[ preg_replace( '/^f(?=[0-9a-f]{6}$)/', '', (string) $k ) ] = $v;
+		}
+		return $p;
+	};
+	$f = $rusen ? mytn_farby_clean( $in['f'] ?? null ) : $plochy( $bezf( $in['f'] ?? null ) );
+	if ( $f ) {
+		$o['f'] = $f;
+	}
+	if ( ! $rusen ) {
+		$i = $plochy( $bezf( $in['i'] ?? null ) );
+		if ( $i ) {
+			$o['i'] = $i;
+		}
+		if ( mytn_farba_ok( $in['s'] ?? null ) ) {
+			$o['s'] = strtolower( $in['s'] );
+		}
+	}
+	$l = mytn_cele( $in['l'] ?? 0, 0, 3 );
+	if ( $l ) {
+		$o['l'] = $l;
+	}
+	foreach ( $rusen ? array( 'vy', 'br' ) : array( 'br' ) as $k ) {
+		$n = mytn_cele( $in[ $k ] ?? 0, 0, 3 );
+		if ( $n ) {
+			$o[ $k ] = $n;
+		}
+	}
+	foreach ( is_array( $in['v'] ?? null ) ? array_slice( $in['v'], 0, MYTN_VRSTVY_MAX ) : array() as $q ) {
+		$t = is_array( $q ) ? ( $q['t'] ?? '' ) : '';
+		if ( ! in_array( $t, array( 'text', 'graf', 'pruh', 'sprej' ), true ) ) {
+			continue;
+		}
+		$n = array( 't' => $t, 'x' => mytn_cele( $q['x'] ?? 500, 0, 1000, 500 ), 'y' => mytn_cele( $q['y'] ?? 500, 0, 1000, 500 ), 'h' => mytn_cele( $q['h'] ?? 300, 30, 1200, 300 ), 'r' => mytn_cele( $q['r'] ?? 0, -90, 90 ), 'c' => mytn_farba_ok( $q['c'] ?? null ) ? strtolower( $q['c'] ) : '#ffffff', 'd' => mytn_farba_ok( $q['d'] ?? null ) ? strtolower( $q['d'] ) : '#e0a315', 'k' => mytn_cele( $q['k'] ?? 0, 0, 20 ), 's' => mytn_cele( $q['s'] ?? 0, 0, 2 ) );
+		if ( 'text' === $t ) {
+			$x = trim( mb_substr( sanitize_text_field( is_string( $q['w'] ?? null ) ? $q['w'] : '' ), 0, 28 ) );
+			if ( '' === $x || ! mytn_text_slusny( $x ) ) {
+				continue;
+			}
+			$n['w'] = $x;
+		}
+		if ( 'sprej' === $t ) {
+			$b    = array();
+			$spolu = 0;
+			foreach ( is_array( $q['b'] ?? null ) ? array_slice( $q['b'], 0, 60 ) : array() as $c ) {
+				$p = array();
+				foreach ( is_array( $c['p'] ?? null ) ? array_slice( $c['p'], 0, 400 ) : array() as $j => $h ) {
+					$p[] = mytn_cele( $h, 0, $j % 2 ? 1000 : 4000 );
+				}
+				if ( count( $p ) % 2 ) {
+					array_pop( $p );
+				}
+				$spolu += count( $p );
+				if ( count( $p ) >= 2 && $spolu <= 4000 ) {
+					$b[] = array( 'c' => mytn_farba_ok( $c['c'] ?? null ) ? strtolower( $c['c'] ) : '#ffffff', 'w' => mytn_cele( $c['w'] ?? 40, 8, 200, 40 ), 's' => 2 === (int) ( $c['s'] ?? 1 ) ? 2 : 1, 'p' => $p );
+				}
+			}
+			if ( ! $b ) {
+				continue;
+			}
+			$n['b'] = $b;
+		}
+		$o['v'][] = $n;
+	}
+	return $o;
+}
+
+/** Cena rozdielu medzi starým a novým vzhľadom. Rovnaký výpočet je v src/moje.js. */
+function mytn_garaz_cena( $stare, $nove, $rusen, $zaklad ) {
+	$i = $rusen ? 0 : 1;
+	$C = MYTN_CENY_UPRAV;
+	$e = 0;
+	foreach ( array( 'f' => 'plocha', 'i' => 'vnutro' ) as $k => $druh ) {
+		$a = $stare[ $k ] ?? array();
+		$b = $nove[ $k ] ?? array();
+		foreach ( array_unique( array_merge( array_keys( $a ), array_keys( $b ) ) ) as $q ) {
+			if ( ( $a[ $q ] ?? '' ) !== ( $b[ $q ] ?? '' ) ) {
+				$e += $C[ $druh ][ $i ];
+			}
+		}
+	}
+	if ( ( $stare['l'] ?? 0 ) !== ( $nove['l'] ?? 0 ) ) {
+		$e += $C['lak'][ $i ];
+	}
+	if ( ( $stare['s'] ?? '' ) !== ( $nove['s'] ?? '' ) ) {
+		$e += $C['svetlo'][ $i ];
+	}
+	foreach ( array( 'vy' => 'vykon', 'br' => 'brzdy' ) as $k => $druh ) {
+		$e += max( 0, ( $nove[ $k ] ?? 0 ) - ( $stare[ $k ] ?? 0 ) ) * (int) round( $zaklad * $C[ $druh ][ $i ] / 100 );
+	}
+	$mam = array_map( 'wp_json_encode', $stare['v'] ?? array() );
+	foreach ( $nove['v'] ?? array() as $v ) {
+		$k = array_search( wp_json_encode( $v ), $mam, true );
+		if ( false === $k ) {
+			$e += $C[ $v['t'] ][ $i ];
+		} else {
+			unset( $mam[ $k ] );
+		}
+	}
+	return $e;
+}
+
+function mytn_garaz_vozidlo( $uid, $kod ) {
+	global $wpdb;
+	$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_garaz WHERE id = %d AND user_id = %d", mytn_garaz_cislo( $kod ), $uid ) ); // phpcs:ignore WordPress.DB
+	return $r && mytn_garaz_kod( $r ) === $kod ? $r : null;
+}
+
+/** Vlastné súpravy hráča. */
+function mytn_garaz_supravy( $uid ) {
+	$s = json_decode( (string) get_user_meta( $uid, 'mytn_supravy_moje', true ), true );
+	return is_array( $s ) ? $s : array();
+}
+
+/** Garáž pre hru: peniaze, vozidlá a súpravy hráča. */
+function mytn_garaz_stav( $uid ) {
+	global $wpdb;
+	$v = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d ORDER BY rusen DESC, id", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$v[] = array( 'kod' => mytn_garaz_kod( $r ), 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => (int) $r->cena, 'd' => (object) json_decode( $r->data, true ) );
+	}
+	return array( 'vozidla' => $v, 'supravy' => mytn_garaz_supravy( $uid ), 'ceny' => MYTN_CENY_UPRAV, 'vykup' => MYTN_VYKUP );
+}
+
+/** Strhne peniaze, len ak ich hráč má. */
+function mytn_zaplat( $uid, $eur ) {
+	global $wpdb;
+	if ( $eur <= 0 ) {
+		return true;
+	}
+	return 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze - %d WHERE user_id = %d AND peniaze >= %d", $eur, $uid, $eur ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Ostatní hráči si po zmene načítajú vzhľad znova. */
+function mytn_garaz_zmena( $uid ) {
+	update_user_meta( $uid, 'mytn_garaz_rev', (int) get_user_meta( $uid, 'mytn_garaz_rev', true ) + 1 );
+}
+
+function mytn_garaz_chyba( $t, $s = 400 ) {
+	return new WP_Error( 'garaz', $t, array( 'status' => $s ) );
+}
+
+function mytn_garaz_rest( WP_REST_Request $q ) {
+	global $wpdb;
+	$uid = get_current_user_id();
+	$t   = $wpdb->prefix . 'mytn_garaz';
+	$in  = json_decode( $q->get_body(), true );
+	$in  = is_array( $in ) ? $in : array();
+	$a   = $in['akcia'] ?? '';
+	$ok  = function ( $co = array() ) use ( $uid ) {
+		return $co + array( 'garaz' => mytn_garaz_stav( $uid ), 'profil' => mytn_profil( $uid ) );
+	};
+	$malo = 'Na účte nemáš dosť peňazí.';
+
+	if ( 'kup' === $a ) {
+		$rus = empty( $in['rusen'] ) ? 0 : 1;
+		$typ = (string) ( $in['typ'] ?? '' );
+		$c   = mytn_cennik()[ $rus ? 'r' : 'v' ][ $typ ] ?? null;
+		$n   = mytn_cele( $in['n'] ?? 1, 1, 10, 1 );
+		if ( ! $c || ! empty( mytn_modely_verejne()[ ( $rus ? 'R' : '' ) . $typ ]['udrzba'] ) ) {
+			return mytn_garaz_chyba( 'Toto vozidlo nie je v ponuke.' );
+		}
+		if ( $n + (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id = %d", $uid ) ) > MYTN_GARAZ_MAX ) { // phpcs:ignore WordPress.DB
+			return mytn_garaz_chyba( 'Depo je plné, zmestí sa doň ' . MYTN_GARAZ_MAX . ' vozidiel.', 409 );
+		}
+		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $n * $c['c'] ) {
+			return mytn_garaz_chyba( 'Cena sa medzitým zmenila, obnov stránku.', 409 );
+		}
+		if ( ! mytn_zaplat( $uid, $n * $c['c'] ) ) {
+			return mytn_garaz_chyba( $malo, 409 );
+		}
+		$d   = $rus ? mytn_garaz_clean( array( 'f' => mytn_farby( $uid )[ $typ ] ?? null ), 1 ) : array(); // skorší náter požičaného rušňa ostane
+		$kod = array();
+		for ( $i = 0; $i < $n; $i++ ) {
+			$wpdb->insert( $t, array( 'user_id' => $uid, 'rusen' => $rus, 'typ' => $typ, 'cena' => $c['c'], 'cas' => time(), 'data' => wp_json_encode( (object) $d ) ), array( '%d', '%d', '%s', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+			$kod[] = mytn_garaz_kod( (object) array( 'id' => $wpdb->insert_id, 'typ' => $typ, 'rusen' => $rus ) );
+		}
+		return $ok( array( 'kody' => $kod ) );
+	}
+	if ( 'uprav' === $a || 'predaj' === $a ) {
+		$r = mytn_garaz_vozidlo( $uid, (string) ( $in['kod'] ?? '' ) );
+		if ( ! $r ) {
+			return mytn_garaz_chyba( 'Toto vozidlo nemáš v depe.', 404 );
+		}
+		if ( 'predaj' === $a ) {
+			if ( 1 !== (int) $wpdb->delete( $t, array( 'id' => (int) $r->id, 'user_id' => $uid ), array( '%d', '%d' ) ) ) { // phpcs:ignore WordPress.DB
+				return mytn_garaz_chyba( 'Vozidlo je už predané.', 409 );
+			}
+			$eur = (int) round( $r->cena * MYTN_VYKUP );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze + %d WHERE user_id = %d", $eur, $uid ) ); // phpcs:ignore WordPress.DB
+			$kod = mytn_garaz_kod( $r );
+			$s   = array();
+			foreach ( mytn_garaz_supravy( $uid ) as $x ) {
+				$x['voz'] = array_values( array_diff( $x['voz'], array( $kod ) ) );
+				$x['rus'] = $x['rus'] === $kod ? '' : $x['rus'];
+				$s[]      = $x;
+			}
+			update_user_meta( $uid, 'mytn_supravy_moje', wp_slash( wp_json_encode( $s ) ) );
+			return $ok( array( 'eur' => $eur ) );
+		}
+		if ( strlen( (string) wp_json_encode( $in['d'] ?? null ) ) > 60000 ) {
+			return mytn_garaz_chyba( 'Kresba je príliš veľká.' );
+		}
+		foreach ( is_array( $in['d']['v'] ?? null ) ? $in['d']['v'] : array() as $v ) {
+			if ( is_string( $v['w'] ?? null ) && ! mytn_text_slusny( $v['w'] ) ) {
+				return mytn_garaz_chyba( 'Tento nápis na vlak nepatrí, zvoľ iný.' );
+			}
+		}
+		$stare = json_decode( $r->data, true );
+		$stare = is_array( $stare ) ? $stare : array();
+		$nove  = mytn_garaz_clean( $in['d'] ?? null, (int) $r->rusen );
+		$eur   = mytn_garaz_cena( $stare, $nove, (int) $r->rusen, (int) $r->cena );
+		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $eur ) {
+			return mytn_garaz_chyba( 'Úprava stojí ' . number_format( $eur, 0, ',', ' ' ) . ' €. Skontroluj ju a potvrď znova.', 409 );
+		}
+		if ( ! mytn_zaplat( $uid, $eur ) ) {
+			return mytn_garaz_chyba( $malo, 409 );
+		}
+		$wpdb->update( $t, array( 'data' => wp_json_encode( (object) $nove, JSON_UNESCAPED_UNICODE ) ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+		mytn_garaz_zmena( $uid );
+		return $ok( array( 'eur' => $eur ) );
+	}
+	if ( 'suprava' === $a || 'zmazsupravu' === $a ) {
+		$S  = mytn_garaz_supravy( $uid );
+		$id = preg_replace( '/[^a-z0-9]/', '', (string) ( $in['id'] ?? '' ) );
+		$k  = array_search( $id, array_column( $S, 'id' ), true );
+		if ( 'zmazsupravu' === $a ) {
+			if ( false !== $k ) {
+				array_splice( $S, $k, 1 );
+			}
+			update_user_meta( $uid, 'mytn_supravy_moje', wp_slash( wp_json_encode( $S ) ) );
+			return $ok();
+		}
+		$mam = array();
+		foreach ( mytn_garaz_stav( $uid )['vozidla'] as $v ) {
+			$mam[ $v['kod'] ] = $v['rusen'];
+		}
+		$voz = array();
+		foreach ( is_array( $in['voz'] ?? null ) ? $in['voz'] : array() as $v ) {
+			if ( is_string( $v ) && 0 === ( $mam[ $v ] ?? 1 ) && ! in_array( $v, $voz, true ) && count( $voz ) < MYTN_MAX_VOZNOV ) {
+				$voz[] = $v;
+			}
+		}
+		$rus = is_string( $in['rus'] ?? null ) && 1 === ( $mam[ $in['rus'] ] ?? 0 ) ? $in['rus'] : '';
+		$n   = trim( mb_substr( sanitize_text_field( is_string( $in['nazov'] ?? null ) ? $in['nazov'] : '' ), 0, 40 ) );
+		if ( ! $voz && ! $rus ) {
+			return mytn_garaz_chyba( 'Súprava je prázdna, pridaj do nej vlastný rušeň alebo vozne.' );
+		}
+		if ( false === $k && count( $S ) >= 20 ) {
+			return mytn_garaz_chyba( 'Viac ako 20 súprav sa uložiť nedá.', 409 );
+		}
+		$x = array( 'id' => false === $k ? 'm' . substr( md5( $uid . microtime() ), 0, 8 ) : $id, 'nazov' => '' !== $n ? $n : 'Moja súprava ' . ( count( $S ) + 1 ), 'rus' => $rus, 'voz' => $voz );
+		// premenovanie je zadarmo, platí sa za zostavenie na spriahadlách
+		$eur = false !== $k && $S[ $k ]['voz'] === $voz && $S[ $k ]['rus'] === $rus ? 0 : MYTN_CENY_UPRAV['supr'];
+		if ( ! mytn_zaplat( $uid, $eur ) ) {
+			return mytn_garaz_chyba( $malo, 409 );
+		}
+		if ( false === $k ) {
+			$S[] = $x;
+		} else {
+			$S[ $k ] = $x;
+		}
+		update_user_meta( $uid, 'mytn_supravy_moje', wp_slash( wp_json_encode( $S ) ) );
+		return $ok( array( 'suprava' => $x['id'], 'eur' => $eur ) );
+	}
+	return mytn_garaz_chyba( 'Neznáma akcia.' );
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'my-trains/v1', '/garaz', array(
+		'methods'             => 'POST',
+		'permission_callback' => 'is_user_logged_in',
+		'callback'            => 'mytn_garaz_rest',
+	) );
+	// vzhľad vozidiel podľa kódov; je verejný, aby ho videli všetci, meno majiteľa v ňom nie je
+	register_rest_route( 'my-trains/v1', '/vzhlad', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( WP_REST_Request $q ) {
+			global $wpdb;
+			$id = array_values( array_filter( array_unique( array_map( 'mytn_garaz_cislo', array_slice( explode( ',', (string) $q->get_param( 'k' ) ), 0, 80 ) ) ) ) );
+			$o  = array();
+			foreach ( $id ? (array) $wpdb->get_results( "SELECT id, rusen, typ, data FROM {$wpdb->prefix}mytn_garaz WHERE id IN (" . implode( ',', $id ) . ')' ) : array() as $r ) { // phpcs:ignore WordPress.DB -- samé celé čísla
+				$o[ mytn_garaz_kod( $r ) ] = (object) json_decode( $r->data, true );
+			}
+			$x = new WP_REST_Response( (object) $o );
+			$x->header( 'Cache-Control', 'no-store' );
+			return $x;
+		},
+	) );
+} );

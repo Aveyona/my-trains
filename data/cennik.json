@@ -1,0 +1,242 @@
+{
+ "r": {
+  "110": {
+   "n": "Rad 110 „Žehlička“",
+   "c": 22200
+  },
+  "131": {
+   "n": "Rad 131",
+   "c": 74800
+  },
+  "162": {
+   "n": "Rad 162 „Peršing“",
+   "c": 57100
+  },
+  "163": {
+   "n": "Rad 163 „Peršing“",
+   "c": 56200
+  },
+  "183": {
+   "n": "Rad 183 „Šesťkolák“",
+   "c": 46500
+  },
+  "210": {
+   "n": "Rad 210 „Žehlička“",
+   "c": 23200
+  },
+  "230": {
+   "n": "Rad 230 „Laminátka“",
+   "c": 50900
+  },
+  "240": {
+   "n": "Rad 240 „Laminátka“",
+   "c": 51400
+  },
+  "263": {
+   "n": "Rad 263 „Princezná“",
+   "c": 51100
+  },
+  "350": {
+   "n": "Rad 350 „Gorila“",
+   "c": 64200
+  },
+  "361": {
+   "n": "Rad 361",
+   "c": 59400
+  },
+  "362": {
+   "n": "Rad 362 „Eso“",
+   "c": 52000
+  },
+  "363": {
+   "n": "Rad 363 „Eso“",
+   "c": 51100
+  },
+  "383": {
+   "n": "Rad 383 „Vectron“",
+   "c": 88200
+  },
+  "460": {
+   "n": "Rad 460 „Pantograf“",
+   "c": 72500
+  },
+  "561": {
+   "n": "Rad 561, poschodová jednotka KISS",
+   "c": 106200
+  },
+  "660": {
+   "n": "Rad 660 „Panter“",
+   "c": 67700
+  },
+  "671": {
+   "n": "Rad 671, poschodová jednotka",
+   "c": 59700
+  },
+  "721": {
+   "n": "Rad 721 „Veľký Hektor“",
+   "c": 19200
+  },
+  "742": {
+   "n": "Rad 742 „Kocúr“",
+   "c": 23600
+  },
+  "750": {
+   "n": "Rad 750 „Brejlovec“",
+   "c": 31000
+  },
+  "751": {
+   "n": "Rad 751 „Bardotka“",
+   "c": 26700
+  },
+  "752": {
+   "n": "Rad 752 „Bardotka nákladná“",
+   "c": 26700
+  },
+  "754": {
+   "n": "Rad 754 „Okuliarnik“",
+   "c": 31200
+  },
+  "757": {
+   "n": "Rad 757 „Okuliarnik po prestavbe“",
+   "c": 32100
+  },
+  "811": {
+   "n": "Rad 811 „Mandarínka“",
+   "c": 20000
+  },
+  "812": {
+   "n": "Rad 812, motorový vozeň",
+   "c": 20500
+  },
+  "813": {
+   "n": "Rad 813/913 „Bageta“",
+   "c": 28100
+  },
+  "840": {
+   "n": "Rad 840, motorová jednotka",
+   "c": 32800
+  },
+  "861": {
+   "n": "Rad 861 „Húsenica“",
+   "c": 48900
+  },
+  "69muv": {
+   "n": "MUV 69, motorový vozík údržby",
+   "c": 12800
+  },
+  "69muvr": {
+   "n": "MUV 69 s hydraulickou rukou",
+   "c": 12800
+  }
+ },
+ "v": {
+  "B": {
+   "n": "Veľkopriestorový vozeň 2. triedy",
+   "c": 7200
+  },
+  "BC": {
+   "n": "Kupéový vozeň 2. triedy",
+   "c": 7500
+  },
+  "BDS": {
+   "n": "Služobný vozeň s batožinovým oddielom",
+   "c": 6900
+  },
+  "WR": {
+   "n": "Reštauračný vozeň",
+   "c": 11700
+  },
+  "AP": {
+   "n": "Veľkopriestorový vozeň 1. triedy",
+   "c": 9900
+  },
+  "A": {
+   "n": "Kupéový vozeň 1. triedy",
+   "c": 9600
+  },
+  "LE": {
+   "n": "Ležadlový vozeň",
+   "c": 10200
+  },
+  "WL": {
+   "n": "Lôžkový vozeň",
+   "c": 12900
+  },
+  "EAS": {
+   "n": "Vysokostenný vozeň s uhlím",
+   "c": 3500
+  },
+  "FAL": {
+   "n": "Výsypný vozeň so štrkom",
+   "c": 3300
+  },
+  "ZAS": {
+   "n": "Cisterna",
+   "c": 3600
+  },
+  "ZAE": {
+   "n": "Cisterna, čierna",
+   "c": 3600
+  },
+  "GAG": {
+   "n": "Krytý vozeň",
+   "c": 3900
+  },
+  "SGS": {
+   "n": "Plošinový vozeň s kontajnermi",
+   "c": 4500
+  },
+  "RES": {
+   "n": "Plošinový vozeň s drevom",
+   "c": 4500
+  },
+  "LAA": {
+   "n": "Vozeň na autá",
+   "c": 4600
+  },
+  "UDI": {
+   "n": "Dielenský vozeň údržby",
+   "c": 5400
+  },
+  "UZE": {
+   "n": "Žeriavový vozeň",
+   "c": 5600
+  },
+  "UKO": {
+   "n": "Vozeň s koľajnicami a podvalmi",
+   "c": 6000
+  },
+  "UTR": {
+   "n": "Montážna plošina na trolej",
+   "c": 5200
+  },
+  "UPO": {
+   "n": "Podbíjačka",
+   "c": 5900
+  },
+  "UMU": {
+   "n": "Motorový vozík MUV 69 (zavesený)",
+   "c": 4000
+  },
+  "UMH": {
+   "n": "Motorový vozík MUV 69 s rukou (zavesený)",
+   "c": 4000
+  },
+  "UPK": {
+   "n": "Prívesný vozík s koľajnicami a podvalmi",
+   "c": 4000
+  },
+  "UPP": {
+   "n": "Prívesný vozík s plošinou na trolej",
+   "c": 4000
+  },
+  "UPS": {
+   "n": "Prívesný vozík so štrkom",
+   "c": 4000
+  },
+  "UPN": {
+   "n": "Prívesný vozík s náradím",
+   "c": 4000
+  }
+ }
+}

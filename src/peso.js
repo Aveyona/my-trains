@@ -100,7 +100,7 @@ export class Peso {
   }
   odpoved(m, ano) { const z = this.ziada; if (!z || m.od !== z.id) return; this.ziada = null; this.caka = 0; const { toast, esc } = this.h; if (!ano) return toast('Rušňovodič <b>' + esc(m.meno) + '</b> ťa do rušňa nepustil.', 'bad'); if (!this.on || this.vo) return; this.L = this.vozidla(); const p = this.pri(); if (!p || p.q.typ !== 'hrac' || p.q.id !== m.od || Math.abs(p.q.v) > 0.05) return toast('Rušňovodič ťa pustil, ale nestojíš pri jeho vlaku.'); this.vojdi({ ...p.q, car: 0, lok: 1, sek: 0, spec: p.q.V.loko }, 0); toast('Rušňovodič <b>' + esc(m.meno) + '</b> ťa pustil do rušňa.', 'ok'); }
   /** vnútro cudzieho rušňa alebo motorovej jednotky */
-  kabina(rus) { if (!this.kabiny.has(rus)) { const r = this.h.RUSNE.find((q) => q.id === rus); if (!r) return null; this.kabiny.clear(); this.kabiny.set(rus, r.interier()); } return this.kabiny.get(rus); }
+  kabina(rus) { if (!this.kabiny.has(rus)) { const r = this.h.najdi(rus); if (!r) return null; this.kabiny.clear(); this.kabiny.set(rus, r.interier()); } return this.kabiny.get(rus); }
   vojdi(q, z) {
     const { look, toast, snd } = this.h, o = { typ: q.typ, id: q.id, g: q.g, V: q.V, L: q.Lo, car: 0, cab: null, flip: q.flip || 1, cislo: q.cislo || 'odstavené vozne', x: 0, z: 0, ws: null, rv: q.v }; look.pitch = 0;
     if (q.car) { o.car = q.car; q.V.vstup(q.car); q.V.zvuk = this.h.vlak.zvuk; o.z = z < 0 ? -DVERE : DVERE; look.yaw = z < 0 ? Math.PI : 0; }
@@ -130,9 +130,9 @@ export class Peso {
   /** nechá vlastný vlak stáť na trati a prevezme prázdny; q = vozidlo z vozidla() */
   async presadni(q) {
     const { spr, S, toast, esc } = this.h, on = spr.h.online(), hr = this.h.online(); if (q.typ === 'odst' && String(q.id)[0] === 'd') return toast('Vlak sa práve odpája, skús to o chvíľu.');
-    if (S.online && hr && hr.cp && !hr.cp.hotovo) return toast('Do iného rušňa presadneš, až keď dokončíš svoju jazdu podľa cestovného poriadku.', 'bad'); const dov = spr.h.povol(); if (dov) return toast(dov);
+    if (S.online && hr && hr.cp && !hr.cp.hotovo) return toast('Do iného rušňa presadneš, až keď dokončíš svoju jazdu podľa cestovného poriadku.', 'bad'); const dov = this.h.posun() ? 'Do iného rušňa presadneš, až keď skončíš posun.' : spr.h.povol(); if (dov) return toast(dov);
     const o = q.typ === 'odst' ? q.V : spr.cudzie().find((u) => u.c.typ === 'hrac' && u.c.id === q.id); if (!o) return toast('K tomuto rušňu sa teraz nedá dostať.'); const ids = q.typ === 'odst' ? o.voz.map((w) => w.t.m.id) : o.ids, i = q.typ === 'odst' ? q.car - 1 : 0; if (i && i !== ids.length - 1) return toast('Tento rušeň je zaradený uprostred vlaku, odtiaľ sa jazdiť nedá.');
-    const rus = ids[i].slice(1).toLowerCase(), r = this.h.RUSNE.find((m) => m.id.toLowerCase() === rus), u = spr.sRusnom(this.h.vlak, this.h.loco(), this.h.model().id); if (!r) return toast('Tento rušeň sa riadiť nedá.'); if (jeMuv(this.h.model().id) || u.ids.some((k) => !spr.h.zname(k)) || u.ids.length > 15) return toast('Svoj vlak tu nemôžeš nechať stáť, je príliš dlhý alebo je to motorový vozík.', 'bad');
+    const rus = ids[i].slice(1).toLowerCase(), r = this.h.najdi(rus), u = spr.sRusnom(this.h.vlak, this.h.loco(), this.h.model().id); if (!r) return toast('Tento rušeň sa riadiť nedá.'); if (jeMuv(this.h.model().id) || u.ids.some((k) => !spr.h.zname(k)) || u.ids.length > 15) return toast('Svoj vlak tu nemôžeš nechať stáť, je príliš dlhý alebo je to motorový vozík.', 'bad');
     const [X, Y] = spr.h.zemepis(this.h.loco().body.position), stary = { voz: u.ids, P: u.P.slice(-60).map((p) => [p.e, p.d]), e: u.H.e, s: +u.H.s.toFixed(2), d: u.H.d, x: X, y: Y }, novy = this.otoc(o, i, ids); let id = 'm' + ++spr.n;
     if (on) {
       this.caka = 30; const vz = String(o.id || '')[0] === 'v' ? +String(o.id).slice(1) : 0; let vzate = 0; try { if (q.typ === 'hrac') await on.api({ akcia: 'voznehrac', hrac: q.id }); else if (vz) await on.api({ akcia: 'voznevezmi', vozne: vz }); vzate = 1; const z = await on.api({ akcia: 'voznenechaj', d: stary, ver: spr.h.ver }); id = 'v' + z.id; } catch (e) {

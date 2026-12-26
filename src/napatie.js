@@ -2,7 +2,7 @@
 export const NAP = { 0: 'bez troleja', 1: '3 kV', 2: '25 kV', 3: '15 kV' };
 /** systémy elektrických vozidiel; nové vozidlo treba dopísať, inak sa berie ako dvojsystémové (3 aj 25 kV) */
 const SYSTEMY = { 110: [1], 131: [1], 460: [1], 162: [1], 163: [1], 183: [1], 210: [2], 230: [2], 240: [2], 263: [2], 383: [1, 2, 3], 561: [2] }, DVA = [1, 2];
-export const systemy = (m) => (m.spec.electric ? SYSTEMY[m.id] || DVA : null);
+export const systemy = (m) => (m.spec.electric ? SYSTEMY[m.zaklad || m.id] || DVA : null);
 /** môže vozidlo s týmito systémami na trať s kódmi K? null = nezávislé vozidlo */
 export const moze = (sys, K) => !sys || K.every((k) => sys.includes(k));
 export const slovom = (K) => K.map((k) => NAP[k]).join(' a ');
