@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.133.0', '26. 12. 2026', 'Stromy sa riadia nastavením kvality: na Nízkej má strom asi polovicu trojuholníkov, na Strednej o tretinu menej, tvar koruny ostáva rovnaký. Vlastná kvalita berie detail stromov z naposledy vybranej úrovne.' ),
 		array( '0.132.0', '26. 12. 2026', 'Autá a ľudia sa už neprepadávajú popod mosty: most sa nakreslí znova, keď sa spresní jeho výška, a lávky majú rampy. Na úzkom nástupišti nikto nestojí mimo hrany a k budove sa ide po schodoch. Autá si dávajú prednosť na križovatkách, točia sa im kolesá, majú brzdové svetlá, smerovky a zvuk, v noci ich jazdí menej a pred očami nemiznú. Autobusy stoja na zastávkách. Chodci sú aj v uliciach a autá pred nimi zastavia. V daždi majú ľudia dáždniky, na vlak ich čaká toľko, ako o chvíľu ide, a vozne hráča sa plnia podľa nástupu.' ),
 		array( '0.131.0', '26. 12. 2026', 'Vernejšie zvuky: stereo a ozvena v tuneli aj v krajine, tlmený zvuk v kabíne, húkačka s nábehom vzduchu, údery jednotlivých náprav, kovové pískanie bŕzd, nerovnomerný chod dieselov a míňanie vlakov s motorom podľa radu' ),
 		array( '0.130.0', '25. 12. 2026', 'Nová elektrická jednotka 460 „Pantograf“: päť vozňov, prechod celým vlakom, kabína podľa skutočnosti' ),

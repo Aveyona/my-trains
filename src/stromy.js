@@ -88,6 +88,7 @@ export function kora(druh) {
 }
 
 // ------------------------------------------------------------ stavba stromu
+let DET = 1; // detailnosť 0–1: menej listových kariet a hrán, tvar koruny ostáva rovnaký, preto strom sedí so svojím obrázkom v diaľke
 class Karty {
   constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; this.i = []; }
   bod(q, n, u, v, c) { this.p.push(q.x, q.y, q.z); this.n.push(n.x, n.y, n.z); this.uv.push(u, v); this.c.push(c * 1.0, c * 1.0, c * 1.0); }
@@ -99,6 +100,7 @@ class Karty {
 class Drevo extends Karty {
   /** rúrka cez body P s polomermi R; far(k) = farba v časti k */
   rura(P, R, n, far) {
+    n = Math.max(3, Math.round(n * (0.4 + DET * 0.6)));
     const b = this.p.length / 3, m = Math.max(1, Math.round(R[0] * 5)); let L = 0, u = null;
     P.forEach((q, i) => {
       const d = (P[i + 1] || q).clone().sub(P[i - 1] || q).normalize(); if (!u) u = Math.abs(d.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0); u = u.addScaledVector(d, -u.dot(d)).normalize(); const w = d.clone().cross(u); if (i) L += q.distanceTo(P[i - 1]); const c = far(i / (P.length - 1));
@@ -119,30 +121,30 @@ const vysledok = (c, D, o) => { const leaf = c.geo(), trunk = D.geo(); let W = 0
  * n chumáčov, f kariet v chumáči, b veľkosť chumáča, z polovičná veľkosť karty, k polomer kmeňa, vet konárov, uh ich sklon, tex list, kora, col farba kôry
  */
 function listnac(seed, o) {
-  const { H, W, y0, s = 0.42, p = 2, n = 34, f = 9, b = 0.15, z = 0.78, k = 0.24, vet = 8, uh = 0.7, svetlo = 1 } = o, r = rng(seed), c = new Karty(), D = new Drevo(), yb = H * y0, hc = H - yb, col = farba(o.col), rc0 = W * b, C = [];
+  const { H, W, y0, s = 0.42, p = 2, n = 34, f = 9, b = 0.15, z = 0.78, k = 0.24, vet = 8, uh = 0.7, svetlo = 1 } = o, fd = Math.max(3, Math.round(f * DET)), zd = z * Math.pow(f / fd, 0.36), r = rng(seed), c = new Karty(), D = new Drevo(), yb = H * y0, hc = H - yb, col = farba(o.col), rc0 = W * b, C = [];
   const obr = (q) => q < s ? Math.pow(1 - Math.pow((s - q) / s, p), 1 / p) : Math.pow(1 - Math.pow((q - s) / (1 - s), p), 1 / p), stred = V(0, yb + hc * s, 0), os = kmen(D, r, yb + hc * 0.72, k, k * 0.3, col, o.vln);
   for (let i = 0, x = 0; i < n && x < 900; x++) { const q = 0.03 + r() * 0.95, m = obr(q); if (r() > 0.25 + m * 0.75) continue; const vn = i % 5 === 4 ? 0.35 : 0.82 + r() * 0.18, a = i * ZLATY + r() * 0.5, rc = rc0 * (0.75 + r() * 0.5), R = Math.max(0, (W / 2 * m - rc * 0.75) * vn), P = V(Math.cos(a) * R, Math.min(H - rc * 0.8, yb + hc * q), Math.sin(a) * R); if (C.some((e) => e[0].distanceTo(P) < rc * 0.72) && x < 600) continue; P.add(os(P.y).setY(0)); C.push([P, rc, 0.9 + r() * 0.2]); i++; }
   const N = (q) => V(q.x / (W / 2), (q.y - stred.y) / (hc * 0.55), q.z / (W / 2));
   C.sort((a, d) => N(d[0]).length() - N(a[0]).length()).forEach(([P, rc, ton], i) => {
     if (i % Math.max(1, Math.floor(C.length / vet)) === 0) { const d = Math.hypot(P.x, P.z), y = Math.min(yb + hc * 0.66, Math.max(yb * 0.86, P.y - d * uh)), A = os(y), M = A.clone().lerp(P, 0.5).add(V(0, d * 0.06, 0)), h = k * (0.42 - 0.2 * (y - yb * 0.8) / H); D.rura([A, M, P], [h, h * 0.62, h * 0.22], 5, () => col); }
-    for (let j = 0; j < f; j++) {
-      const d = V(r() - 0.5, r() - 0.4, r() - 0.5).normalize(), e = N(P); if (e.lengthSq() > 0.05 && d.dot(e) < 0 && r() < 0.6) d.negate(); const q = P.clone().addScaledVector(d, rc * (0.55 + r() * 0.5)), s2 = z * (0.8 + r() * 0.45), u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(d).normalize(), v = d.clone().cross(u).normalize().addScaledVector(d, (r() - 0.5) * 1.1).normalize(), von = Math.min(1, N(q).length()); if (o.vis && o.tex === 'vrba') { const t = V(-q.z, 0, q.x).normalize(); u.copy(t); v.set(-q.x, 0, -q.z).normalize().multiplyScalar(0.55 + r() * 0.5).add(V(0, 1, 0)).normalize(); }
+    for (let j = 0; j < fd; j++) {
+      const d = V(r() - 0.5, r() - 0.4, r() - 0.5).normalize(), e = N(P); if (e.lengthSq() > 0.05 && d.dot(e) < 0 && r() < 0.6) d.negate(); const q = P.clone().addScaledVector(d, rc * (0.55 + r() * 0.5)), s2 = zd * (0.8 + r() * 0.45), u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(d).normalize(), v = d.clone().cross(u).normalize().addScaledVector(d, (r() - 0.5) * 1.1).normalize(), von = Math.min(1, N(q).length()); if (o.vis && o.tex === 'vrba') { const t = V(-q.z, 0, q.x).normalize(); u.copy(t); v.set(-q.x, 0, -q.z).normalize().multiplyScalar(0.55 + r() * 0.5).add(V(0, 1, 0)).normalize(); }
       c.quad(q, u.multiplyScalar(s2), v.multiplyScalar(s2), (x) => N(x).normalize().lerp(d, 0.38).add(V(0, 0.22, 0)).normalize(), (0.5 + 0.62 * von * von) * (0.86 + 0.24 * d.y) * ton * 1.28 * svetlo);
     }
   });
-  if (o.vis) for (let i = 0; i < o.vis; i++) { const a = i * ZLATY, q = 0.12 + r() * 0.74, m = obr(q), R = W / 2 * m * (0.72 + r() * 0.3), L = (o.visL || 1.7) * (0.75 + r() * 0.5), y = yb + hc * q - L * 0.55, sm = V(Math.cos(a), 0, Math.sin(a)), t = V(-Math.sin(a), 0, Math.cos(a)); c.quad(V(Math.cos(a) * R, Math.max(L + 0.35, y), Math.sin(a) * R), t.multiplyScalar(o.visS || 0.8), V(sm.x * -0.14, 1, sm.z * -0.14).multiplyScalar(L), V(sm.x, 0.55, sm.z).normalize(), (0.8 + r() * 0.4) * svetlo); }
+  if (o.vis) for (let i = 0; i < o.vis; i++) { if (i % 10 >= DET * 10) { r(); r(); r(); r(); continue; } const a = i * ZLATY, q = 0.12 + r() * 0.74, m = obr(q), R = W / 2 * m * (0.72 + r() * 0.3), L = (o.visL || 1.7) * (0.75 + r() * 0.5), y = yb + hc * q - L * 0.55, sm = V(Math.cos(a), 0, Math.sin(a)), t = V(-Math.sin(a), 0, Math.cos(a)); c.quad(V(Math.cos(a) * R, Math.max(L + 0.35, y), Math.sin(a) * R), t.multiplyScalar(o.visS || 0.8), V(sm.x * -0.14, 1, sm.z * -0.14).multiplyScalar(L), V(sm.x, 0.55, sm.z).normalize(), (0.8 + r() * 0.4) * svetlo); }
   return vysledok(c, D, { tex: o.tex, kora: o.kora || 'brazdy', list: true });
 }
 
 /** Ihličnan: H výška, w dĺžka spodných konárov, e tvar kužeľa, y0 začiatok koruny, kr odstup praslenov, n konárov, pad ovísanie, zv = previsnuté vetvičky pod konármi */
 function ihlicnan(seed, o) {
-  const { H = 15.5, w = 3.3, e = 0.85, y0 = 0.085, kr = 0.74, n = 5.4, pad = 0.34, zv = 1, tex = 'needle' } = o, r = rng(seed), c = new Karty(), D = new Drevo(), col = farba(o.col || 0x6b5545), yb = H * y0; kmen(D, r, H, o.k || 0.23, 0.02, col, 0.04);
+  const { H = 15.5, w = 3.3, e = 0.85, y0 = 0.085, kr = 0.74, n = 5.4, pad = 0.34, zv = 1, tex = 'needle' } = o, r = rng(seed), c = new Karty(), D = new Drevo(), col = farba(o.col || 0x6b5545), yb = H * y0; let pv = 0; kmen(D, r, H, o.k || 0.23, 0.02, col, 0.04);
   for (let y = yb; y < H - 0.5; y += kr * (0.62 + 0.62 * (1 - y / H)) * (0.85 + r() * 0.3)) {
-    const q = 1 - (y - yb) / (H - yb), L = 0.32 + w * Math.pow(q, e) * (0.86 + r() * 0.26), m = Math.max(4, Math.round(n * (0.62 + q * 0.5))), a0 = r() * 6.28;
+    pv++; const q = 1 - (y - yb) / (H - yb), L = 0.32 + w * Math.pow(q, e) * (0.86 + r() * 0.26), m = Math.max(4, Math.round(n * (0.62 + q * 0.5))), a0 = r() * 6.28;
     for (let i = 0; i < m; i++) {
-      const a = a0 + (i + r() * 0.6) / m * 6.283, l = L * (0.72 + r() * 0.4), sm = V(Math.cos(a), 0, Math.sin(a)), t = V(-sm.z, (i % 2 ? 1 : -1) * (0.3 + r() * 0.4), sm.x).normalize(), sp = pad * (0.5 + q * 0.75), P = [V(0, y, 0), sm.clone().multiplyScalar(l * 0.55).setY(y - l * sp * 0.62 + (1 - q) * l * 0.22), sm.clone().multiplyScalar(l).setY(y - l * sp * (o.dvih ? 0.55 : 0.82) + (1 - q) * l * 0.5)], s = l * (o.sir || 0.4), nor = V(sm.x * 0.7, 0.8, sm.z * 0.7).normalize(), sv = 0.92 + r() * 0.2;
+      const a = a0 + (i + r() * 0.6) / m * 6.283, l = L * (0.72 + r() * 0.4), sm = V(Math.cos(a), 0, Math.sin(a)), t = V(-sm.z, (i % 2 ? 1 : -1) * (0.3 + r() * 0.4), sm.x).normalize(), sp = pad * (0.5 + q * 0.75), P = [V(0, y, 0), sm.clone().multiplyScalar(l * 0.55).setY(y - l * sp * 0.62 + (1 - q) * l * 0.22), sm.clone().multiplyScalar(l).setY(y - l * sp * (o.dvih ? 0.55 : 0.82) + (1 - q) * l * 0.5)], s = l * (o.sir || 0.4) * (DET < 0.8 ? 1.12 : 1), nor = V(sm.x * 0.7, 0.8, sm.z * 0.7).normalize(), sv = 0.92 + r() * 0.2; if (DET < 0.6 && q > 0.12 && (pv + i) % 3 === 2) continue;
       c.vetva(P, [t.clone().multiplyScalar(s * 0.8), t.clone().multiplyScalar(s), t.clone().multiplyScalar(s * 0.8)], nor, [0.42, 0.82 * sv, 1.22 * sv]);
-      if (zv) { const h = zv * Math.min(0.66, 0.12 + l * 0.2), S = V(sm.x * 0.12, -h, sm.z * 0.12); c.vetva(P.slice(0).map((x, k) => x.clone().add(V(0, -h * (k ? 0.72 : 0.2), 0))), [S.clone().multiplyScalar(0.7), S, S.clone().multiplyScalar(0.75)], V(sm.x * 0.85, 0.4, sm.z * 0.85).normalize(), [0.36, 0.62 * sv, 0.86 * sv]); }
+      if (zv && (DET > 0.95 || (DET > 0.6 && (pv + i) % 5 < (DET > 0.8 ? 3 : 1)))) { const h = zv * Math.min(0.66, 0.12 + l * 0.2), S = V(sm.x * 0.12, -h, sm.z * 0.12); c.vetva(P.slice(0).map((x, k) => x.clone().add(V(0, -h * (k ? 0.72 : 0.2), 0))), [S.clone().multiplyScalar(0.7), S, S.clone().multiplyScalar(0.75)], V(sm.x * 0.85, 0.4, sm.z * 0.85).normalize(), [0.36, 0.62 * sv, 0.86 * sv]); }
     }
   }
   for (const u of [V(0.3, 0, 0), V(0, 0, 0.3)]) c.vetva([V(0, H - 1.1, 0), V(0, H - 0.4, 0), V(0, H + 0.35, 0)], [u, u.clone().multiplyScalar(0.8), u.clone().multiplyScalar(0.4)], V(0, 1, 0), [0.8, 1, 1.15]);
@@ -154,17 +156,19 @@ function borovica(seed) {
   const r = rng(seed), H = 16, c = new Karty(), D = new Drevo(), dole = farba(0x74604e), hore = farba(0xb87546), os = kmen(D, r, H * 0.95, 0.27, 0.06, (k) => { const q = Math.min(1, Math.max(0, (k - 0.2) * 2.4)); return dole.map((v, i) => v + (hore[i] - v) * q); }, 0.2), T = [];
   for (let i = 0; i < 14; i++) { const k = i / 13, a = i * ZLATY + r() * 0.7, y = H * (0.52 + k * 0.42), d = i === 13 ? 0 : (2.7 - k * 1.5) * (0.65 + r() * 0.45), P = V(Math.cos(a) * d, y + 0.45, Math.sin(a) * d).add(os(y).setY(0)); T.push([P, 1.5 - k * 0.45 + r() * 0.25]); if (d) { const A = os(y - 0.5); D.rura([A, A.clone().lerp(P, 0.55).add(V(0, -0.12, 0)), P.clone().add(V(0, -0.15, 0))], [0.075, 0.055, 0.025], 5, () => hore); } }
   for (let i = 0; i < 4; i++) { const y = H * (0.3 + i * 0.055), a = i * ZLATY, A = os(y); D.rura([A, A.clone().add(V(Math.cos(a) * 0.8, 0.05, Math.sin(a) * 0.8))], [0.04, 0.015], 4, () => dole); } // suché konáre
-  for (const [P, R] of T) for (let i = 0; i < 26; i++) { const a = r() * 6.28, h = Math.min(1, r() * 1.35 - 0.35), w = Math.sqrt(1 - h * h), d = V(Math.cos(a) * w, h, Math.sin(a) * w), q = P.clone().add(V(d.x * R, d.y * R * 0.5, d.z * R).multiplyScalar(0.6 + r() * 0.45)), z = 0.5 + r() * 0.24, u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(d).normalize(), v = d.clone().cross(u).normalize().addScaledVector(d, (r() - 0.5) * 1.1).normalize(); c.quad(q, u.multiplyScalar(z), v.multiplyScalar(z), d.clone().add(V(0, 0.55, 0)).normalize(), 0.6 + 0.46 * (d.y * 0.5 + 0.5) + r() * 0.14); }
+  const nb = Math.round(26 * DET), zb = Math.pow(1 / DET, 0.36); for (const [P, R] of T) for (let i = 0; i < nb; i++) { const a = r() * 6.28, h = Math.min(1, r() * 1.35 - 0.35), w = Math.sqrt(1 - h * h), d = V(Math.cos(a) * w, h, Math.sin(a) * w), q = P.clone().add(V(d.x * R, d.y * R * 0.5, d.z * R).multiplyScalar(0.6 + r() * 0.45)), z = (0.5 + r() * 0.24) * zb, u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(d).normalize(), v = d.clone().cross(u).normalize().addScaledVector(d, (r() - 0.5) * 1.1).normalize(); c.quad(q, u.multiplyScalar(z), v.multiplyScalar(z), d.clone().add(V(0, 0.55, 0)).normalize(), 0.6 + 0.46 * (d.y * 0.5 + 0.5) + r() * 0.14); }
   return vysledok(c, D, { tex: 'tuft', kora: 'supiny' });
 }
 /** kosodrevina: nízky široký vankúš ihličia */
 function kosodrevina(seed) {
   const r = rng(seed), c = new Karty(), D = new Drevo(), col = farba(0x5d4b3c); for (let i = 0; i < 6; i++) { const a = i * 1.05 + r(), d = 1 + r() * 0.9; D.rura([V(0, 0, 0), V(Math.cos(a) * d * 0.5, 0.16, Math.sin(a) * d * 0.5), V(Math.cos(a) * d, 0.8, Math.sin(a) * d)], [0.08, 0.06, 0.03], 4, () => col); }
-  for (let i = 0; i < 170; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 2.4, hr = 0.72 + 0.28 * Math.sin(a * 3 + d * 2.2), y = 0.22 + (1 - (d / 2.6) ** 2) * 1.6 * hr * (0.45 + r() * 0.55), n = V(Math.cos(a) * d * 0.4, 1, Math.sin(a) * d * 0.4).normalize(), u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(n).normalize(), v = n.clone().cross(u).addScaledVector(n, 0.6 + r() * 0.5).normalize(); c.quad(V(Math.cos(a) * d, y, Math.sin(a) * d), u.multiplyScalar(0.48), v.multiplyScalar(0.48), n, 0.5 + y * 0.3 + r() * 0.14); }
+  const nk = Math.round(170 * DET), zk = 0.48 * Math.pow(1 / DET, 0.36); for (let i = 0; i < nk; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 2.4, hr = 0.72 + 0.28 * Math.sin(a * 3 + d * 2.2), y = 0.22 + (1 - (d / 2.6) ** 2) * 1.6 * hr * (0.45 + r() * 0.55), n = V(Math.cos(a) * d * 0.4, 1, Math.sin(a) * d * 0.4).normalize(), u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(n).normalize(), v = n.clone().cross(u).addScaledVector(n, 0.6 + r() * 0.5).normalize(); c.quad(V(Math.cos(a) * d, y, Math.sin(a) * d), u.multiplyScalar(zk), v.multiplyScalar(zk), n, 0.5 + y * 0.3 + r() * 0.14); }
   return vysledok(c, D, { tex: 'tuft', kora: 'supiny' });
 }
 
-export const druhy = () => [
+/** detail 0–1 podľa nastavenia kvality */
+export const druhy = (detail = 1) => { DET = detail; try { return zoznam(); } finally { DET = 1; } };
+const zoznam = () => [
   ihlicnan(1, {}), ihlicnan(2, { H: 17, w: 3 }),
   listnac(5, { H: 14, W: 8.4, y0: 0.24, s: 0.46, n: 36, tex: 'jasen', col: 0x8d8578, z: 0.86, k: 0.24, uh: 0.95 }), // jaseň
   listnac(8, { H: 8.6, W: 7.2, y0: 0.2, s: 0.42, p: 2.3, n: 30, b: 0.17, tex: 'javor', col: 0x7d6d5a, k: 0.19 }), // javor poľný
