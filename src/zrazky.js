@@ -12,7 +12,7 @@ export class Zrazky {
     this.t += dt; const { S } = this.h; if (S.run && !S.sleduj && !S.havaria && Math.abs(S.v) >= 0.8) { const r = Math.abs(S.v), b = this.h.loco(); this.vlak(this, b, () => this.casti(b, this.h.spec(), this.h.vlak()), r, (co, tazke, c) => { S.v *= tazke ? 0.8 : 0.94; this.h.snd.naraz(Math.min(0.7, 0.15 + r / 45)); this.h.stalo(co, r, c); }, (q) => { this.h.snd.hit(0.4, 80); this.h.stalo('clovek', r, q); }); }
     // cudzie vlaky stačí pozrieť každý druhý krok; rýchlosť sa berie z ich pohybu
     this.dc = (this.dc || 0) + dt; if ((this.par = !this.par)) return; const d = this.dc; this.dc = 0; if (!this.h.cudzie || !(d > 0)) return;
-    for (const o of this.h.cudzie()) { const b = o.L.body, m = o.g.zrM, r = m ? Math.hypot(b.position.x - m.x, b.position.z - m.z) / d : 0; if (r < 0.8 || r > 70) { o.g.zrM = b.position.clone(); continue; } this.vlak(o.g, b, () => this.casti(b, o.V.loko, o.V), r, (co) => { this.h.snd.naraz(Math.min(0.5, 0.15 + r / 45) * Math.min(1, 40 / Math.max(40, this.dial(b)))); this.h.staloCudzi(o, co, r); }, () => this.h.staloCudzi(o, 'clovek', r)); }
+    for (const o of this.h.cudzie()) { const b = o.L.body, m = o.g.zrM, r = m ? Math.hypot(b.position.x - m.x, b.position.z - m.z) / d : 0; if (r < 0.8 || r > 70) { o.g.zrM = b.position.clone(); continue; } this.vlak(o.g, b, () => this.casti(b, o.V.loko, o.V), r, (co, t, c) => { this.h.snd.naraz(Math.min(0.5, 0.15 + r / 45) * Math.min(1, 40 / Math.max(40, this.dial(b)))); this.h.staloCudzi(o, co, r, c); }, (q) => this.h.staloCudzi(o, 'clovek', r, q)); }
   }
   dial(b) { return b.position.distanceTo(this.h.loco().position); }
   /** g = kde si pamätá minulé miesto, casti() = vozidlá vlaku, r = rýchlosť, auto(druh, ťažké) a clovek() = čo sa stalo */

@@ -132,6 +132,8 @@ export class Technika {
   }
   /** uviaznuté auto: štartér sa pretáča, motor nechytí */
   nestartuje(u, s) { const g = this.h.snd.g.okolie, l = 1.5 + R() * 0.9; this.ton1(g, P.vlna(this.c, 68, 10, 0.8), 215, 175, u * 0.16, 0.05, l, 0, s, 2200); for (let t = 0.06; t < l; t += 0.19 + t * 0.018) this.h.ruch.puk(g, 'bandpass', 430, 1, u * 0.7, 0.1, t, s); this.h.ruch.puk(g, 'bandpass', 1500, 2, u * 0.4, 0.03, l, s); }
+  /** vodič c zatrúbi na chodca */
+  zatrub(c, l) { const [s, d] = this.h.ruch.smer(c); this.klakson(s, d, druh(c.k), l); }
   /** dvojtónový klaksón osobného auta, hlbší pri nákladnom */
   klakson(s, d, k, l, kedy = 0) { const z = k === 'v' ? 0.68 : k === 'j' ? 1.35 : 1, a = 0.16 * (this.h.dnu() ? 0.6 : 1) / (1 + (d / 35) ** 1.4); for (const f of [415, 498]) this.ton1(this.h.snd.g.okolie, P.vlna(this.c, 77, 11, 0.6), f * z * 0.98, f * z, a, 0.015, l, kedy, s, 1200 + 4200 / (1 + d / 60)); }
   zavory(dt, set) {

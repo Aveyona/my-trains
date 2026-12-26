@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.185.0', '26. 12. 2026', 'Svet okolo chodca: autá pred tebou zabrzdia a vodič zatrúbi, ľudia ti uhnú a klávesom L oslovíš cestujúcich, okoloidúcich, výpravcu, policajtov aj záchranárov. Zrazené auto odvezie odťahovka, zásah príde aj k nehode automatického vlaku a vlaky na vedľajších koľajach pred miestom nehody zastavia.' ),
 		array( '0.184.0', '26. 12. 2026', 'Zrkadlá a rušňovodič v kabíne aj v depe, výhľad z kabíny v depe sedí s oknami' ),
 		array( '0.183.0', '26. 12. 2026', 'Každý typ vozňa znie inak: starý hrkoce, klimatizovaný je tichý, v bistre beží kávovar, prázdne uhliaky dunia a cisterny rezonujú. Hala a veľká stanica majú ozvenu, zastávka je tichá. V zime sneh tlmí krajinu, na jar tečú potoky, v lete kosačky a traktory, na jeseň lístie. Počuť, keď iný hráč spája vozne, štartuje alebo havaruje' ),
 		array( '0.182.0', '26. 12. 2026', 'Stromy pri tratiach stoja na celom Slovensku tam, kde naozaj rastú, a majú skutočnú výšku. Polohy a výšky sú z mapy výšky porastov.' ),

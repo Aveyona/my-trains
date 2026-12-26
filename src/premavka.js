@@ -109,7 +109,7 @@ export class Premavka {
 
   /** čo je pred autom: iné autá na nadväzujúcej ceste, križovatka s prednosťou a ľudia na ceste; vráti [voľná vzdialenosť, rýchlosť prekážky] */
   vpredu(c, ludia, dt) {
-    if (c.a === null || c.x === undefined) return null; const fx = -Math.sin(c.a), fz = -Math.cos(c.a), Lc = pred(c.k), dos = Math.min(110, Math.max(15, c.v * 3)) + Lc, zv = c.d > 0 ? c.l.len - c.s : c.s, nx = c.nx; let gap = 1e9, vL = 0, cak = 0;
+    if (c.a === null || c.x === undefined) return null; const fx = -Math.sin(c.a), fz = -Math.cos(c.a), Lc = pred(c.k), dos = Math.min(110, Math.max(15, c.v * 3)) + Lc, zv = c.d > 0 ? c.l.len - c.s : c.s, nx = c.nx; let gap = 1e9, vL = 0, cak = 0; c.pe = c.opa = 0;
     for (const o of this.cars) {
       if (o === c || o.dead || o.a === null || o.x === undefined) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 125 || dx < -125 || dz > 125 || dz < -125 || Math.abs(o.y - c.y) > 3) continue; const a = dx * fx + dz * fz;
       if (nx && zv < 22) { // zaradenie na ďalšiu cestu: za auto, ktoré na ňu ide skôr, a nie pred auto, ktoré po nej prichádza
@@ -120,7 +120,7 @@ export class Premavka {
       const si = fx * oz - fz * ox, t = (dx * oz - dz * ox) / si, u = (dx * fz - dz * fx) / si; if (t < Lc + 1.2 || t > dos || u < -Lo - 1 || u > Po + Math.max(6, o.v * 2.4)) continue; const v = u < Po + 0.9; /* stojí alebo prechádza cez moju dráhu */ if (!v && o.v < 0.5) continue;
       if (!v) { const rc = c.l.k[0] - (c.sm ? 0.1 : 0), ro = o.l.k[0] - (o.sm ? 0.1 : 0); if (rc > ro || (rc === ro && b <= 0) || c.cak < 0) continue; } const g = t - Lc - 2.1; if (g < gap) { gap = Math.max(0, g); vL = 0; cak = 1; }
     }
-    for (const q of ludia) { const dx = q.x - c.x, dz = q.z - c.z, a = dx * fx + dz * fz; if (a < 0.5 || a > dos || Math.abs(-dx * fz + dz * fx) > 1.45 || Math.abs(q.y - c.y) > 2.5) continue; const g = a - Lc - 1.4; if (g < gap) { gap = Math.max(0, g); vL = 0; cak = 1; } }
+    for (const q of ludia) { const dx = q.x - c.x, dz = q.z - c.z, a = dx * fx + dz * fz, bo = Math.abs(-dx * fz + dz * fx); if (a < 0.5 || a > dos || Math.abs(q.y - c.y) > 2.5) continue; if (bo > 1.45) { if (q.pesi && bo < 2.8 && a < 24) c.opa = 1; continue; } if (q.pesi && a < Lc + 9) c.pe = 1; /* hráč stojí v ceste */ const g = a - Lc - 1.4; if (g < gap) { gap = Math.max(0, g); vL = 0; cak = 1; } }
     if ((c.cak || 0) < 0) c.cak = Math.min(0, c.cak + dt); else if (cak && c.v < 0.4) { c.cak = (c.cak || 0) + dt; c.sto2 = (c.sto2 || 0) + dt; if (c.cak > 9) c.cak = -5; } else c.cak = 0; // keď čakajú všetci na všetkých, niekto po chvíli prejde
     return gap < 1e8 ? [gap, vL] : null;
   }
@@ -129,6 +129,10 @@ export class Premavka {
   uviazni(g, m, cam) {
     const v = []; for (const l of this.lines) for (const x of l.x) if (x.G === g && !x.d && x.s > 1 && x.s < l.len - 1) v.push([l, x]); if (!v.length) return null; const [l, x] = v[Math.random() * v.length | 0], p0 = this.pt(l, 0), sg = (p0.x - g.x) * g.u[0] + (p0.z - g.z) * g.u[1] > 0 ? -1 : 1, s = Math.max(0.5, Math.min(l.len - 0.5, x.s + sg * ((m.x - g.x) * g.u[0] + (m.z - g.z) * g.u[1]))), p = this.pt(l, s);
     for (const q of this.cars) if (!q.dead && Math.hypot((q.x ?? q.sx) - p.x, (q.z ?? q.sz) - p.z) < 9) q.dead = true; const n = this.cars.length; this.spawn(cam, l, s, Math.random() < 0.5 ? 1 : -1, 0); const c = this.cars[n]; if (!c) return null; if (c.k === 9 || c.k === 11) c.k = 5; c.stuck = 1; return c;
+  }
+  /** miesto na ceste asi 9 m od bodu a ďalej od koľají: { x, z, S = smer preč od bodu } alebo null */
+  priCeste(x, z) {
+    let n = null; const p = {}; for (const l of this.lines) { if (l.f.b === 'bridge' || l.f.b === 'tunnel' || l.len < 30) continue; for (let s = 0; s <= l.len; s += 4) { this.pt(l, s, p); const d = Math.hypot(p.x - x, p.z - z); if (d < 16 && (!n || d < n.d)) n = { d, l, s }; } } if (!n) return null; const M = []; for (const k of [1, -1]) { const s = n.s + k * 9; if (s < 0 || s > n.l.len) continue; this.pt(n.l, s, p); M.push({ x: p.x, z: p.z, S: [p.tx * k, p.tz * k], v: this.net.near(p.x, p.z, 30) + this.net.near(p.x + p.tx * k * 25, p.z + p.tz * k * 25, 30) }); } M.sort((a, b) => b.v - a.v); return M[0] && this.net.near(M[0].x, M[0].z, 8) > 5 ? M[0] : null;
   }
   pol(k) { return pred(k); }
   /** vlak zrazil auto: odletí, dopadne, došmýka sa a ostane stáť vedľa trate */
@@ -153,7 +157,7 @@ export class Premavka {
   update(cam, tr, dt, night, hod = 12, ludia = [], pohlad = null, dazd = false) {
     this.t += dt; this.crossings(); this.roads(cam); this.guard(tr, cam, dt); if (!this.lines.length) { this.fl.clear(); return; }
     this.chce = Math.round(this.want * this.hodina(hod)); if (this.cars.length > this.chce + 3 && (this.tU = (this.tU || 0) - dt) <= 0) { this.tU = 0.5; const c = this.cars.find((q) => q.x !== undefined && !q.stuck && !(q.G && q.G.closed) && Math.hypot(q.x - cam.x, q.z - cam.z) > 550); if (c) c.dead = true; }
-    const L2 = ludia.filter((q) => !q.skry && Math.hypot(q.x - cam.x, q.z - cam.z) < 700); this.fill(cam, !this.cars.length); const by = new Map(); for (const c of this.cars) { if (c.zr) continue; const k = c.l.id * 2 + (c.d > 0 ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(c); } const p = {}, q = {};
+    const L2 = ludia.filter((q) => (q.pesi || !q.skry) && /* hráč má skry ako funkciu */ Math.hypot(q.x - cam.x, q.z - cam.z) < 700); this.fill(cam, !this.cars.length); const by = new Map(); for (const c of this.cars) { if (c.zr) continue; const k = c.l.id * 2 + (c.d > 0 ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(c); } const p = {}, q = {};
     for (const L of by.values()) L.sort((a, b) => (b.s - a.s) * a.d);
     for (const L of by.values()) for (let i = 0; i < L.length; i++) { const c = L[i], l = c.l; if (c.stuck) { c.v = 0; c.brz = true; c.sm = 1; continue; } let gap = 1e9, vL = 0; if (i) { const a = L[i - 1]; gap = (a.s - c.s) * c.d - zad(a.k) - pred(c.k); vL = a.v; }
       for (const x of l.x) if (!x.d || x.d === c.d) { const g = x.G, st = Math.max(-g.a, g.b) + (g.off || 4.6), D = (x.s - c.s) * c.d, d = D - st - 1.8 - pred(c.k); if (d < -3 || d > gap) continue;
@@ -162,7 +166,7 @@ export class Premavka {
       { const p = this.vpredu(c, L2, dt); if (p && p[0] < gap) [gap, vL] = p; }
       if (c.nx === null && bl) { if (zv + 1.5 < gap) { gap = zv + 1.5; vL = 0; } if (zv < 6 && c.v < 0.5 && !l.f.o) { c.d = -c.d; c.nx = undefined; c.ot = 3; c.v = 0; continue; } } // slepá cesta: auto sa otočí
       if (c.k === 4 && l.z) for (const z of l.z) { const d = (z.s - c.s) * c.d; if (z.d !== c.d || c.zst === z.id || d < -3) continue; if (d + 2.4 < gap) { gap = Math.max(0, d + 2.4); vL = 0; } if (d < 2.5 && c.v < 0.5) { c.sto = (c.sto || 0) + dt; z.bus = c; if (c.sto > 11) { c.zst = z.id; c.sto = 0; z.bus = null; } } } // autobus na zastávke
-      let v0 = Math.min(DRUHY[c.k].v || 99, l.k[0] * c.f) * (c.turn > 0 ? 0.45 : 1); if (c.nx && c.nx.sm && zv < 45) v0 = Math.min(v0, 5 + zv * 0.3); if (c.ot > 0) { c.ot -= dt; v0 = 0.3; }
+      let v0 = Math.min(DRUHY[c.k].v || 99, l.k[0] * c.f) * (c.turn > 0 ? 0.45 : 1); if (c.nx && c.nx.sm && zv < 45) v0 = Math.min(v0, 5 + zv * 0.3); if (c.opa) v0 = Math.min(v0, 6.5); if (c.ot > 0) { c.ot -= dt; v0 = 0.3; }
       const st = 2 + c.v * 1.2 + c.v * (c.v - vL) / 4.5, a = 1.7 * (1 - (c.v / v0) ** 4 - (gap < 200 ? (Math.max(2, st) / Math.max(0.3, gap)) ** 2 : 0)); c.v = Math.min(gap < 1e8 ? Math.max(0, gap - 0.3) / Math.max(dt, 0.001) : 99, Math.max(0, c.v + Math.max(-7.5, a) * dt)); if (c.sto2 > 45 && c.x !== undefined && Math.hypot(c.x - cam.x, c.z - cam.z) > 130) c.dead = true; if (c.v > 2) c.sto2 = 0; c.ro = (c.ro || 0) + c.v * dt; c.tb = a < -0.9 || c.v < 0.35 ? 0.3 : (c.tb || 0) - dt; c.brz = c.tb > 0; if (c.turn > 0) c.turn -= dt * 0.6; c.s += c.v * c.d * dt; if (c.s > l.len || c.s < 0) { if (!this.hop(c)) c.dead = true; } }
     let zvuk = 0; const vis = []; for (const c of this.cars) { if (c.dead) continue; if (c.zr) { this.let(c, dt); if (Math.hypot(c.x - cam.x, c.z - cam.z) > 1300) c.dead = true; else { vis.push(c); if (c.k === 9 && c.nav) vis.push(this.naves(c, dt)); } continue; } this.pt(c.l, Math.max(0, Math.min(c.l.len, c.s)), p); if (!this.inside(p.x, p.z, 1.15)) { c.dead = true; continue; }
       const o = c.l.f.o && c.l.k[1] < 2 ? 0 : c.l.k[1] * (c.l.f.o ? c.lp : 1), fx = p.tx * c.d, fz = p.tz * c.d, x = p.x - fz * o, z = p.z + fx * o, A = Math.atan2(-fx, -fz), y = this.ground(c, p); if (y === null) continue; if (c.a === null) { c.a = A; c.x = x; c.z = z; c.y = y; }

@@ -61,7 +61,7 @@ export class Peso {
     if (n === null) return t === null ? y : null; return t !== null && t > y + KROK && n < t - KROK && !N.length ? null : n;
   }
   /** nestojí tu dom ani vozidlo? */
-  volne(x, z) { if (this.h.land.t && this.h.land.vDome(x, z, 0.35)) return false; for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q, x, z); if (Math.abs(m.x) < 1.78 && Math.abs(m.z) < q.L + 0.25) return false; } return true; }
+  volne(x, z) { if (this.h.land.t && this.h.land.vDome(x, z, 0.35)) return false; for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q, x, z); if (Math.abs(m.x) < 1.78 && Math.abs(m.z) < q.L + 0.25) return false; } for (const c of this.A || []) { if (Math.abs(c.y - this.y) > 2.2) continue; const dx = x - c.x, dz = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a); if (Math.abs(dx * s + dz * k) < this.h.polAuta(c.k) + 0.3 && Math.abs(dx * k - dz * s) < 1.2) return false; } return true; }
 
   // ---------------------------------------------------------------- von a dnu
   /** kláves O: podľa miesta vystúpi alebo nastúpi */
@@ -82,7 +82,7 @@ export class Peso {
   /** čo sa dá spraviť na tomto mieste, pre lištu dole */
   popis() {
     if (this.caka) return ['Čakám na odpoveď…', '']; if (this.vo) { const w = this.vo, st = Math.abs(this.rych()) < 0.05; return [(w.car ? 'Vlak ' : 'V rušni vlaku ') + w.cislo + (st ? ', stojí' : ', ' + Math.round(Math.abs(this.rych()) * 3.6) + ' km/h'), st ? 'Vystúpiť' : '']; }
-    const p = this.pri(); if (!p) return ['Tvoj vlak: ' + this.h.dist(Math.hypot(this.h.loko.x - this.x, this.h.loko.z - this.z)), '']; const q = p.q, m = q.typ === 'moj';
+    const p = this.pri(), o = this.zivot && this.zivot.kto; if (o && (!p || o.d < p.d)) return [o.meno, 'Osloviť', 1]; if (!p) return ['Tvoj vlak: ' + this.h.dist(Math.hypot(this.h.loko.x - this.x, this.h.loko.z - this.z)), '']; const q = p.q, m = q.typ === 'moj';
     if (Math.abs(q.v) > 0.05) return ['Vlak ' + (q.cislo || '') + ' ide, počkaj, kým zastaví', '']; if (q.typ === 'odst') return q.rusen ? ['Prázdny rušeň ' + q.rusen.slice(1), 'Presadnúť'] : this.osobny(q) ? ['Odstavený vozeň', 'Nastúpiť'] : ['Odstavené vozne', ''];
     if (this.osobny(q)) return [m ? 'Tvoj vlak' : 'Vlak ' + q.cislo + this.kamIde(q), 'Nastúpiť']; if (q.lok) return m ? ['Tvoj rušeň', 'Nastúpiť'] : this.prazdny(q) ? ['Opustený vlak, hráč ' + q.cislo, 'Presadnúť'] : ['Rušeň vlaku ' + q.cislo + this.kamIde(q), 'Požiadať rušňovodiča']; return [m ? 'Tvoj vlak, nákladný vozeň' : 'Nákladný vozeň', ''];
   }
@@ -167,7 +167,7 @@ export class Peso {
   }
   /** kláves L v cudzom vlaku: sadnúť si, vstať, sprievodca */
   sadni() {
-    const w = this.vo, { toast, look } = this.h; if (!w) return toast('Sadnúť si môžeš vo vlaku.'); if (w.ws) { const s = w.ws; w.ws = null; if (!w.car) { const p = w.cab.vstan(s); w.x = p.x; w.z = p.z; return; } for (const [dx, dz] of [[0, 0.45], [0, -0.45], [0.5, 0.45], [-0.5, 0.45], [0.5, -0.45], [-0.5, -0.45], [0.8, 0.45], [-0.8, 0.45], [0.8, -0.45], [-0.8, -0.45], [1.1, 0.45], [-1.1, 0.45], [1.1, -0.45], [-1.1, -0.45]]) if (w.V.can(s.x + dx, s.z + dz)) { w.x = s.x + dx; w.z = s.z + dz; return; } const O = w.V.voz[w.car - 1].t.m.os; w.x = O[O.length >> 1][1]; w.z = s.z; return; }
+    const w = this.vo, { toast, look } = this.h; if (!w) { if (!this.zivot || !this.zivot.oslov()) toast('Nikto pri tebe nestojí. Osloviť môžeš cestujúcich, okoloidúcich, výpravcu aj záchranárov.'); return; } if (w.ws) { const s = w.ws; w.ws = null; if (!w.car) { const p = w.cab.vstan(s); w.x = p.x; w.z = p.z; return; } for (const [dx, dz] of [[0, 0.45], [0, -0.45], [0.5, 0.45], [-0.5, 0.45], [0.5, -0.45], [-0.5, -0.45], [0.8, 0.45], [-0.8, 0.45], [0.8, -0.45], [-0.8, -0.45], [1.1, 0.45], [-1.1, 0.45], [1.1, -0.45], [-1.1, -0.45]]) if (w.V.can(s.x + dx, s.z + dz)) { w.x = s.x + dx; w.z = s.z + dz; return; } const O = w.V.voz[w.car - 1].t.m.os; w.x = O[O.length >> 1][1]; w.z = s.z; return; }
     if (w.car) { const c = w.V.con; if (w.typ !== 'odst' && c.car === w.car && Math.hypot(c.x - w.x, c.z - w.z) < 1.5) return toast('<b>Sprievodca:</b> Dobrý deň, kolega. Rušňovodiči lístok nepotrebujú, pokojne si sadnite.'); }
     const q = w.car ? w.V.volne(w.x, w.z) : w.cab.volne && w.cab.volne(w.x, w.z); if (!q) return toast(w.car || w.cab.volne ? 'Tu nie je voľné miesto.' : 'Sedadlo patrí rušňovodičovi, ty tu len stojíš.'); w.ws = q; look.yaw = q.ry; look.pitch = 0;
   }
@@ -198,7 +198,7 @@ export class Peso {
   tunel() { const w = this.vo, V = w && w.V, l = V && V.H, E = l && this.h.net.edges[l.e]; return E && E.tu.some((q) => l.s > q[0] && l.s < q[1]) ? 1 : 0; }
 
   // ---------------------------------------------------------------- lišta a ostatní peší hráči
-  panel() { const e = this.el || (this.el = this.h.panel(() => this.von())), [t, b] = this.popis(), k = t + '|' + b; if (e.hidden) e.hidden = false; if (k === this.pk) return; this.pk = k; e.querySelector('b').textContent = t; const B = e.querySelector('button'); B.hidden = !b; B.textContent = b + (this.h.touch ? '' : ' (' + this.h.klaves() + ')'); }
+  panel() { const e = this.el || (this.el = this.h.panel(() => (this.rec ? this.sadni() : this.von()))), [t, b, rec] = this.popis(), k = t + '|' + b; if (e.hidden) e.hidden = false; if (k === this.pk) return; this.pk = k; this.rec = rec; e.querySelector('b').textContent = t; const B = e.querySelector('button'); B.hidden = !b; B.textContent = b + (this.h.touch ? '' : ' (' + this.h.klaves(rec ? 'walk' : 'von') + ')'); }
   /** peší hráči online v okolí */
   ini_(dt) {
     if (this.el && !this.on && !this.el.hidden) { this.el.hidden = true; this.pk = ''; } const on = this.h.online(), { net, scene, center } = this.h, je = new Set(); if (on && this.h.S.run) for (const q of on.hraci) {
