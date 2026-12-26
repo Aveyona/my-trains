@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.245.0', '27. 12. 2026', 'Map editor sa už nezasekne pri načítaní, keď je blízko sanitka, hasiči alebo polícia.' ),
 		array( '0.244.0', '26. 12. 2026', 'Budovy pri tratiach na celom Slovensku majú skutočnú výšku, tvar a farbu strechy a stromy stoja na zmeraných miestach. Zdrojom sú letecké laserové skenovanie a letecké snímky.' ),
 		array( '0.243.0', '26. 12. 2026', 'Do WC sa dá vojsť aj v motorových vozňoch a jednotkách 460, 561, 660, 671, 811, 812, 813, 840 a 861. Kabínky majú otvorené dvere, misu, umývadlo a zrkadlo.' ),
 		array( '0.242.1', '27. 12. 2026', 'Vozeň Bdt: miesto na bicykle je voľné, dvere WC sú len pri skutočných záchodoch' ),

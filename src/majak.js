@@ -1,7 +1,7 @@
 // Vozidlo s majákmi v premávke: modrá žiara okolo neho a siréna. Naraz je na cestách v okolí najviac jedno.
 import * as THREE from 'three';
 export class Majak {
-  constructor(scene, snd) { this.scene = scene; this.snd = snd; this.d = 0; }
+  constructor(scene, snd) { this.scene = scene; this.snd = snd && snd.sirena ? snd : { sirena() {} }; /* editor a skúšky zvuk nemajú */ this.d = 0; }
   stavba() {
     const n = 32, D = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n) - 15.5, (i / n | 0) - 15.5) / 15.5, v = Math.max(0, 1 - r) ** 2 * 255; D.set([v, v, v, 255], i * 4); }
     const t = new THREE.DataTexture(D, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; this.G = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: 0x2a62ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); this.scene.add(this.G);
