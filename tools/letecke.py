@@ -16,7 +16,7 @@ B = 'https://opendata.skgeodesy.sk/static/Ortofotomozaika_SR/1_cyklus_2017-2019/
 _H = None
 def rd(u, a, n):
     global _H
-    if not _H: import urllib3; o = dict(maxsize=16, retries=False, timeout=urllib3.Timeout(connect=20, read=60), ca_certs=os.environ.get('SSL_CERT_FILE')); _H = urllib3.ProxyManager(os.environ['HTTPS_PROXY'], **o) if os.environ.get('HTTPS_PROXY') else urllib3.PoolManager(**o)
+    if not _H: import urllib3; o = dict(maxsize=16, retries=False, timeout=urllib3.Timeout(connect=20, read=15), ca_certs=os.environ.get('SSL_CERT_FILE')); _H = urllib3.ProxyManager(os.environ['HTTPS_PROXY'], **o) if os.environ.get('HTTPS_PROXY') else urllib3.PoolManager(**o)
     for i in range(10):
         try:
             r = _H.request('GET', u, headers={'Range': 'bytes=%d-%d' % (a, a + n - 1), 'User-Agent': 'my-trains (hedlajner.sk)'})

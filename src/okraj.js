@@ -3,12 +3,14 @@
 import * as THREE from 'three';
 import { hash2, MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';
+import STRECHY from './strechy.json';
 
-export const VER = 3, ZO = 11;
+export const VER = 4, ZO = 11;
 /** druhy budov v údajoch */
 export const DRUH = { DOM: 1, GARAZ: 2, PANELAK: 3, HALA: 4, SKLAD: 5, MASTAL: 6, BUDA: 7, CHATKA: 8, SKLENIK: 9, OBCHOD: 10, UZITOK: 11, KOSTOL: 12, TRAFO: 13, RUINA: 14, PRISTRESOK: 15, VODOJEM: 16 };
 /** farby [strecha, stena] z údajov: poradie je rovnaké ako v tools/okraj.py */
 export const FARBY = [null, [0.30, 0.085, 0.045], [0.36, 0.14, 0.07], [0.17, 0.075, 0.05], [0.10, 0.06, 0.045], [0.07, 0.07, 0.072], [0.20, 0.20, 0.195], [0.42, 0.42, 0.40], [0.66, 0.66, 0.64], [0.08, 0.14, 0.09], [0.06, 0.11, 0.22], [0.24, 0.17, 0.11], [0.72, 0.66, 0.52], [0.70, 0.55, 0.28], [0.62, 0.36, 0.22], [0.60, 0.42, 0.38], [0.42, 0.56, 0.36], [0.36, 0.50, 0.64]];
+for (const [i, f] of STRECHY.entries()) FARBY[20 + i] = f; // skutočné farby striech z leteckých snímok
 export const PLOT = { PLETIVO: 1, DOSKY: 2, BETON: 3, PLECH: 4, ZIVY: 5, MUR: 6, MURIK: 7 };
 
 export async function nacitajOkraj(base, x, y) { const r = await fetch(`${base}${x}_${y}.json?v=${VER}`); if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 404 ? ' 404' : '')); return r.json(); }
