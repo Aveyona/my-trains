@@ -1,8 +1,11 @@
-// Zásahový tím pri mimoriadnej udalosti: auto s majákom pri stanici, dvaja ľudia prídu k vlaku, nastúpia a odídu, prípadne aj s podozrivým.
+// Zásah pri mimoriadnej udalosti: auto s majákom príde k vlaku, tím urobí svoju prácu a odíde. Polícia prejde vozňom a vyvedie podozrivého,
+// hasiči natiahnu hadicu a hasia, záchranári vynesú pacienta na nosidlách, colníci prezrú vozne. Každá udalosť má vlastný scenár v SCENAR.
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { shell, wheels } from './auta.js';
-import { sprievodca } from './modely/vagony/ludia.js';
+import { Clen } from './clen.js';
+import { efekty } from './efekty.js';
+import { F as PODLAHA } from './modely/vagony/spolocne.js';
 
 // policajti podľa skutočnosti: čierna bunda so sivými plecami, tmavozelené nohavice, čierna šiltovka
 const TIM = {
@@ -14,12 +17,30 @@ const TIM = {
 const MODRA = 0x1f62c4, ZLTA = 0xdcee2e, SKLO = 0x12181d;
 /** nápis ako priehľadná tabuľka šírky w */
 function napis(t, w, farba) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.height = 64; g.font = '900 52px Arial, sans-serif'; const s = Math.ceil(g.measureText(t).width) + 12; c.width = s; g.font = '900 52px Arial, sans-serif'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 35); const m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, w * 64 / s), new THREE.MeshLambertMaterial({ map: m, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); }
+
+// ---------------------------------------------------------------- výbava
+const telo = (b, T) => { for (const s of [-1, 1]) b.box(s * 0.125, 1.475, 0, 0.13, 0.025, 0.14, T.plecia, 0); };
+const prilba = (c, kl = 0x14202a) => (b) => { b.geo(new THREE.SphereGeometry(0.128, 14, 9, 0, 6.3, 0, 1.75), c, new THREE.Matrix4().setPosition(0, 1.665, 0.005)); b.box(0, 1.655, -0.112, 0.17, 0.075, 0.03, kl); b.geo(new THREE.CylinderGeometry(0.15, 0.158, 0.02, 16), c, new THREE.Matrix4().setPosition(0, 1.64, 0.012)); };
+const spolu = (...f) => (b) => f.forEach((q) => q && q(b));
+const flasa = (b) => { b.rod([0, 1.02, 0.2], [0, 1.44, 0.2], 0.075, 0xd9c21a, 10).box(0, 1.24, 0.135, 0.24, 0.4, 0.05, 0x22262a); for (const y of [0.98, 1.2]) b.box(0, y, 0, 0.36, 0.045, 0.31, 0xe9ee5a); }; // dýchací prístroj a reflexné pásy
+const vesta = (b) => b.box(0, 1.2, 0, 0.37, 0.42, 0.3, 0x23272b).box(-0.1, 1.08, -0.16, 0.1, 0.12, 0.05, 0x181b1e).box(0.1, 1.08, -0.16, 0.1, 0.12, 0.05, 0x181b1e);
+const stit = (b) => b.box(-0.1, -0.42, -0.22, 0.52, 1.05, 0.03, 0x2a3036).box(-0.1, -0.12, -0.225, 0.4, 0.2, 0.035, 0x7f97a5);
+const kufrik = (c) => (b) => b.box(0.02, -0.72, -0.04, 0.16, 0.26, 0.4, c).box(0.02, -0.57, -0.04, 0.03, 0.04, 0.14, 0x1a1c1e);
+const baterka = (b) => b.rod([0.02, -0.57, -0.1], [0.02, -0.57, -0.3], 0.022, 0x1a1c1e, 7).rod([0.02, -0.57, -0.3], [0.02, -0.57, -0.31], 0.03, 0xfff6cf, 8);
+const prudnica = (b) => b.rod([0.02, -0.5, 0.05], [0.02, -0.66, -0.34], 0.04, 0xc4231d, 8).rod([0.02, -0.66, -0.34], [0.02, -0.7, -0.44], 0.026, 0xb9bec2, 8);
+const CIV = [{ hore: 0x6c6f73, dole: 0x2b3440, ciapka: 0x3a2f28 }, { hore: 0x7a2f2f, dole: 0x2f3a4c, ciapka: 0 }, { hore: 0x3a5a44, dole: 0x25282c, ciapka: 0x1d2226 }];
+const nah = (n) => Math.random() * n | 0;
+
 export class Zasah {
-  /** h = { scene, ces, world, net, vypravca, loco(), flip(), snd } */
-  constructor(h) { this.h = h; this.m = new THREE.MeshLambertMaterial({ vertexColors: true }); this.G = null; this.faza = ''; this.L = []; }
-  /** tím je vo vlaku alebo pracuje pri ňom */
-  get namieste() { return this.faza === 'vnutri' || this.faza === 'pracuje'; }
-  reset() { if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.m) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } this.G = null; this.L = []; this.faza = ''; }
+  /** h = { scene, ces, world, net, vypravca, loco(), flip(), vlak(), snd } */
+  constructor(h) { this.h = h; this.m = new THREE.MeshLambertMaterial({ vertexColors: true }); this.G = null; this.faza = ''; this.L = []; this.t = 0; this.postup = 0; this.zvuk = 0; }
+  /** tím je pri vlaku alebo v ňom a pracuje */
+  get namieste() { return this.faza === 'pracuje'; }
+  get ef() { return efekty(this.h.scene); }
+  reset() {
+    for (const c of this.L) c.zahod(); this.L = []; if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.m) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+    this.G = this.A = this.maj = this.N = this.had = this.pes = this.scenar = null; this.faza = ''; this.h.ces.navyse = null; this.zvuk = 0; this.postup = 0; this.prac = null;
+  }
   auto(T, x, y, z, ry) {
     const b = new Builder(), g = new THREE.Group(), V = T.vys; let mj, tx;
     if (V === 0) { // SUV
@@ -37,27 +58,144 @@ export class Zasah {
   }
   /** voľné miesto na auto v okolí bodu, aspoň 6 m od koľají a mimo budov */
   miestoAuta(x, z) { const { net, world } = this.h, cez = (X, Z) => { for (let k = 1; k <= 12; k++) if (net.near(x + (X - x) * k / 12, z + (Z - z) * k / 12, 3) < 1.7) return true; return false; }; for (const prisne of [1, 0]) for (const r of [9, 13, 18, 24, 31]) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (net.near(X, Z, 12) < 6.5 || world.buildings.some((b) => Math.hypot(b.c[0] - X, b.c[1] - Z) < b.r + 3)) continue; const bl = world.blocked(X, Z, 5); if ((bl && bl(X, Z, 2.4)) || (prisne && cez(X, Z))) continue; return [X, Z]; } return null; }
-  prid(tim, st) {
-    this.reset(); const T = TIM[tim], { scene, ces, vypravca, net } = this.h, G = (this.G = new THREE.Group()), body = this.h.loco(), flip = this.h.flip(); scene.add(G); this.t = 0; this.st = st; body.updateMatrixWorld(true); const ob = (o) => { const g = sprievodca(this.m, { ...o, prazdne: 1 }); g.traverse((k) => { if (k.isMesh) k.castShadow = true; }); if (o === T.ob) { const b = new Builder(); for (const s of [-1, 1]) b.box(s * 0.125, 1.475, 0, 0.13, 0.025, 0.14, T.plecia, 0); if (T.ob.ciapka) b.box(0, 1.735, -0.118, 0.045, 0.035, 0.012, 0xd9b13a); const p = new THREE.Mesh(b.build(), this.m), n = napis(T.chrbat, 0.27, '#eef0ee'); n.position.set(0, 1.33, 0.172); g.add(p, n); } G.add(g); return g; }; this.pod = ob({ hore: 0x6c6f73, dole: 0x2b3440, ciapka: 0x3a2f28, uniforma: 0 }); this.pod.visible = false;
-    const s = vypravca.strana('ja', body, flip), z = ces.vl.get('ja'), D = s && z && z.D ? z.D.filter((d) => d.p === s.p) : [], dom = s && st >= 0 ? vypravca.doma(st) : null;
-    if (s && dom && dom.p === s.p) { const u0 = D.length ? D.reduce((a, d) => (Math.abs(d.u - dom.u) < Math.abs(a.u - dom.u) ? d : a)) : null, c = u0 || s; this.ciel = { dv: u0, u: c.u, o: u0 ? u0.o : Math.sign(s.o || 1) * Math.max(0.2, s.W / 2 - 0.8) }; const u1 = Math.max(this.ciel.u - 38, Math.min(this.ciel.u + 38, dom.u)); this.L = [0, 1].map((i) => { const q = vypravca.novy({ p: s.p, u: u1 + i * 0.9, o: dom.o + (i ? 0.4 : -0.3) }); return { g: ob(T.ob), q, k: 0 }; }); this.dom = { u: u1, o: dom.o }; const m = this.miestoAuta(...((p) => [p.x, p.z])(ces.miesto(s.p, u1, dom.o, {}))); this.umiestni(T, m, this.L[0].q); this.faza = 'ide'; }
-    else { // pri trati alebo bez nástupišťa: stoja vedľa rušňa
-      const v = new THREE.Vector3(), sg = [1, -1].map((k) => { v.set(k * 3.6, 0, -4 * flip).applyMatrix4(body.matrixWorld); return [k, net.near(v.x, v.z, 12)]; }).sort((a, b) => b[1] - a[1])[0][0]; const bod = (x, zz) => { v.set(x * sg, 0, zz * flip).applyMatrix4(body.matrixWorld); return [v.x, Math.max(body.position.y - 1.8, Math.min(body.position.y - 0.2, ces.zem(v.x, v.z, body.position.y - 0.9))), v.z]; };
-      this.L = [0, 1].map((i) => ({ g: ob(T.ob), A: bod(10 + i, -2 + i * 1.4), B: bod(2.7, -2 + i * 1.4), k: 0 })); this.umiestni(T, this.miestoAuta(...((p) => [p[0], p[2]])(bod(12, 2))), null); this.faza = 'ide'; } this.sirena();
+  // ---------------------------------------------------------------- miesto pri vlaku
+  /** vozeň, ktorého sa udalosť týka, a dvere, ktorými sa doň vchádza: { w, s, z, sch, F, von: [x, z] } */
+  ciel(ktory) {
+    const { ces, net } = this.h, V = this.h.vlak(), body = this.h.loco(); let W = V.prevoz(); const os = W.length > 0; if (!os) W = V.voz.filter((w) => w.G); if (!W.length) W = [{ G: body, sirka: 1.5, nakl: 1 }];
+    const w = W[Math.max(0, Math.min(W.length - 1, ktory < 0 ? W.length + ktory : ktory))], z = ces.vl.get('ja'), D = z && z.D ? z.D : [], d0 = D.length ? D.filter((d) => d.w === w || d.w.G === w.G)[0] || D[D.length >> 1] : null; w.G.updateMatrixWorld(true); if (d0) { this.per = d0.p; return this.vonku({ w: d0.w, s: d0.s, z: d0.z, sch: d0.sch, F: d0.F }); }
+    const sch = w.sirka || 1.41, v = new THREE.Vector3(), miesto = (s) => { let m = 0; for (const o of [3.2, 5, 8]) { v.set(s * o, 0, 0).applyMatrix4(w.G.matrixWorld); const y = ces.zem(v.x, v.z, w.G.position.y - 0.8); m += Math.min(6, net.near(v.x, v.z, 6)) - Math.min(4, Math.abs(y - w.G.position.y + 0.8)) * 0.8; } return m; }, s = miesto(1) >= miesto(-1) ? 1 : -1; this.per = null; return this.vonku({ w, s, z: os ? (w.dvere || [-11.2, 11.2])[0] : 0, sch, F: w.F || PODLAHA, nad: !os });
   }
-  umiestni(T, m) { if (!m) return; const { ces } = this.h, b = this.h.loco().position, y = ces.zem(m[0], m[1], b.y - 0.8); if (Math.abs(y - b.y) > 7) return; this.G.add(this.auto(T, m[0], y, m[1], Math.atan2(-(b.x - m[0]), -(b.z - m[1])) + 0.9)); }
-  sirena() { for (let i = 0; i < 8; i++) setTimeout(() => { if (this.G) this.h.snd.beep(i % 2 ? 640 : 860, 0.32, 0.035); }, i * 340); }
-  /** koniec zásahu: vystúpia, prípadne s podozrivým */
-  odidi(sPod) { if (!this.G) return; this.sPod = sPod; this.faza = 'von'; for (const l of this.L) l.k = l.q ? 1 : 1; this.tv = 0; }
+  vonku(d) { d.von = this.pri(d, 1.5); return d; }
+  /** bod vedľa vozňa: o metrov od boku, posun u pozdĺž */
+  pri(d, o, u = 0) { d.w.G.updateMatrixWorld(true); const v = d.w.G.localToWorld(new THREE.Vector3(d.s * (d.sch + o), 0, d.z + u)); return [v.x, v.z]; }
+  clen(o, vyb) { const c = new Clen(this.h, this.m, { uniforma: 0, ...o }, vyb); c.F = PODLAHA; this.L.push(c); return c; }
+  uniforma(T, vyb = {}) { const c = this.clen(T.ob, { ...vyb, doplnky: spolu((b) => telo(b, T), vyb.doplnky) }), n = napis(T.chrbat, 0.27, '#eef0ee'); n.position.set(0, 1.33, 0.172); if (!vyb.bezNapisu) c.g.add(n); return c; }
+  /** auto príde po teréne, ak je tam kade; inak už stojí na mieste */
+  prides(T, d) {
+    const { ces, net, world } = this.h, m = this.miestoAuta(...d.von); if (!m) { const v = this.pri(d, 13); this.A = { x: v[0], z: v[1] }; return; } const [X, Z] = m, y0 = d.w.G.position.y, y = ces.zem(X, Z, y0 - 0.8); this.A = { x: X, z: Z }; if (Math.abs(y - y0) > 7) return; const v = d.w.G.localToWorld(new THREE.Vector3(0, 0, 1)).sub(d.w.G.position).setY(0).normalize();
+    let S = null; for (const k of [1, -1]) { let ok = true; const bl = world.blocked(X + v.x * k * 24, Z + v.z * k * 24, 30); for (let i = 1; i <= 12 && ok; i++) { const x = X + v.x * k * i * 4, z = Z + v.z * k * i * 4, h = ces.zem(x, z, y); if (net.near(x, z, 6) < 4.5 || (bl && bl(x, z, 1.8)) || Math.abs(h - y) > 0.5 + i * 0.45 || (world.land && world.land.vDome(x, z, 1.6))) ok = false; } if (ok) { S = [v.x * k, v.z * k]; break; } }
+    const a = S ? Math.atan2(S[0], S[1]) : Math.atan2(-(d.von[0] - X), -(d.von[1] - Z)) + 0.9; const g = this.auto(T, X, y, Z, a); this.G.add(g); Object.assign(this.A, { g, a, S, k: S ? 0 : 1, kam: 1 }); this.posun(0); for (const q of this.maj || []) { const z = new THREE.Mesh(new THREE.CircleGeometry(1.5, 18), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { c: { value: q.material.color.clone() } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy/1.5; vec4 p=modelViewMatrix*vec4(0.0,0.0,0.0,1.0); p.xy+=position.xy; gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform vec3 c; varying vec2 u; void main(){ float d=max(0.0,1.0-length(u)); gl_FragColor=vec4(c*d*d*0.75,1.0); }' })); z.frustumCulled = false; q.add(z); }
+  }
+  posun(dt) { const A = this.A; if (!A || !A.g || !A.S) return; const { ces } = this.h; A.k = Math.max(0, Math.min(1, A.k + Math.sign(A.kam - A.k) * dt / 6)); const e = 1 - (1 - A.k) ** 2, r = 48 * (1 - e), x = A.x + A.S[0] * r, z = A.z + A.S[1] * r, y = ces.zem(x, z, A.g.position.y), y2 = ces.zem(x - A.S[0] * 1.6, z - A.S[1] * 1.6, y), y1 = ces.zem(x + A.S[0] * 1.6, z + A.S[1] * 1.6, y); A.g.position.set(x, (y1 + y2) / 2, z); A.g.rotation.order = 'YXZ'; A.g.rotation.x = Math.atan2(y2 - y1, 3.2); if (A.kam === 0 && A.k === 0) A.g.visible = false; }
+  sirena(n = 8) { for (let i = 0; i < n; i++) setTimeout(() => { if (this.G) this.h.snd.beep(i % 2 ? 640 : 860, 0.32, 0.035); }, i * 340); }
+  /** k = kľúč udalosti */
+  prid(tim, st, k = '') {
+    this.reset(); const T = this.T = TIM[tim]; this.G = new THREE.Group(); this.h.scene.add(this.G); this.t = 0; this.k = k; this.tim = tim; const d = this.d = this.ciel({ dieta: -1, porod: 2, drogy: 1, zlodej: 1, infarkt: 1, unik: 1, pasovane: 0, vozne: 1, dym: this.kdeDym ?? 1 }[k] ?? 0);
+    this.prides(T, d); this.faza = 'prichod'; this.scenar = this['s_' + k] ? k : { policia: 'hliadka', zachranka: 'infarkt', hasici: 'dym', colnici: 'pasovane' }[tim]; if (!this.per && !d.nad) this.h.ces.navyse = [{ ...d, tv: 0 }]; this.sirena();
+  }
+  /** člen vystúpi z auta v poradí i a ide k bodu */
+  zAuta(c, i, kam, r) { const A = this.A, y = this.d.w.G.position.y - 0.8, a = A.g ? A.g.rotation.y : 0, s = i % 2 ? 1 : -1, x = A.x + Math.cos(a) * s * 1.6 - Math.sin(a) * (i > 1 ? 1 : -0.6), z = A.z - Math.sin(a) * s * 1.6 - Math.cos(a) * (i > 1 ? 1 : -0.6); c.na(x, z, y); c.dom = [x, z]; c.cakaj(0.25 + i * 0.35); if (kam) c.chod(kam[0], kam[1], r); return c; }
+  domov(c, r) { return c.chod(...(c.dom || [this.A.x, this.A.z]), r).zmiz(); }
+  vPraci() { if (this.faza === 'nastup') this.faza = 'pracuje'; }
+  /** prechádza vozňom a prezerá sedadlá, kým sa zásah neskončí */
+  prehliadka(c, od) { const z = [-9, -5.5, -2, 1.5, 5, 8.6], D = this.d; let i = od; const dalej = () => { if (this.faza === 'odchod') return; if (!D.w.t || !D.w.t.m.os) { c.cakaj(1, 'hlada').robi(dalej); return; } c.vozen(z[i % 6]).cakaj(1.4 + Math.random() * 1.6, 'hlada', undefined).robi(() => { i += 1 + nah(2); dalej(); }); }; dalej(); }
+  otoc(c, k) { return Math.atan2(-(k[0] - c[0]), -(k[1] - c[1])); }
+
+  // ---------------------------------------------------------------- scenáre: s_ = príchod a práca, o_ = odchod
+  s_hliadka() {
+    const { d, T } = this, C = [0, 1, 2].map((i) => this.uniforma(T, i === 1 ? { nastroj: baterka } : {})), von = this.pri(d, 1.9, 1.3); C.forEach((c, i) => { this.zAuta(c, i, i < 2 ? this.pri(d, 1.4 + i * 0.8, i * 0.4) : von, 1.9); if (i < 2 && !d.nad) c.dvere(d, 1).robi(() => { this.vPraci(); this.prehliadka(c, i * 2); }); else if (i < 2) c.robi(() => { this.vPraci(); this.obchodz(c, i); }); else c.cakaj(9999, 'straz', this.otoc(von, [this.A.x, this.A.z])); }); this.C = C;
+  }
+  o_hliadka(pod) {
+    const { d, C } = this, dv = d.nad ? null : d; if (pod) { const o = CIV[nah(3)], p = (this.P = this.clen(o)); p.vzdy = 'puta'; const A = C[0]; if (dv) { p.voz = d.w; p.lz = A.voz ? A.lz : d.z; p.lx = 0; p.g.visible = true; } else p.na(...this.pri(d, 1.2)); p.dom = C[0].dom; }
+    const rad = pod ? [C[0], this.P, C[1]] : [C[0], C[1]]; rad.forEach((c, i) => { const bol = c.voz; c.zrus(); if (bol && dv) c.vozen(d.z).cakaj(i * 1.7).dvere(d, -1); else c.cakaj(i * 1.1); c.chod(...this.pri(d, 1.5)); this.domov(c, 1.35); }); C[2].zrus().cakaj(rad.length * 1.7 + 1, 'straz'); this.domov(C[2]); if (this.pes) this.pes.von = 1;
+  }
+  /** hľadaný terorista: dvojice so štítom a prilbami idú naraz k obom dverám */
+  s_hrozba() {
+    const { d } = this, V = { ob: { hore: 0x15181b, dole: 0x15181b, ciapka: 0 }, plecia: 0x2a2e32, chrbat: 'POLÍCIA' }, dr = { ...d, z: d.nad ? d.z : (d.w.dvere || [-11.2, 11.2]).slice(-1)[0] }; if (!d.nad && dr.z !== d.z) (this.h.ces.navyse || (this.h.ces.navyse = [])).push({ ...dr, tv: 0 });
+    this.C = [0, 1, 2, 3].map((i) => { const c = this.uniforma(V, { doplnky: spolu(vesta, prilba(0x1b1f23)), nastroj: i % 2 ? null : stit }), D = i < 2 ? d : dr; c.D = D; c.r = 2.6; if (!(i % 2)) c.vzdy = 'nesie'; this.zAuta(c, i, this.pri(D, 1.3 + (i % 2) * 0.9), 2.6); c.cakaj(1.6 - (i % 2) * 0.3); if (!D.nad) c.dvere(D, 1).robi(() => { this.vPraci(); this.prehliadka(c, i < 2 ? 1 : 4); }); else c.robi(() => { this.vPraci(); this.obchodz(c, i); }); return c; });
+  }
+  o_hrozba() { const { C, d } = this, p = (this.P = this.clen(CIV[2])); p.vzdy = 'puta'; if (!d.nad) { p.voz = d.w; p.lz = C[0].voz ? C[0].lz : 0; p.g.visible = true; } else p.na(...this.pri(d, 1.2)); p.dom = C[0].dom; [C[0], p, C[1], C[2], C[3]].forEach((c, i) => { const D = c.D || d, bol = c.voz; c.zrus(); if (bol && !D.nad) c.vozen(D.z).cakaj((i < 3 ? i : i - 2.5) * 1.6).dvere(D, -1); c.chod(...this.pri(D, 1.5)); this.domov(c, 1.7); }); }
+  s_dieta() { const { d, T } = this, c = this.uniforma(T), b = this.uniforma(T), v = this.pri(d, 2.2, 1.6); this.C = [c, b]; this.zAuta(c, 0, this.pri(d, 1.4)); if (!d.nad) c.dvere(d, 1).vozen(5); c.robi(() => this.vPraci()).cakaj(9999, 'klaci'); this.zAuta(b, 1, v).cakaj(9999, 'mava', this.otoc(v, d.von)); }
+  o_dieta() { const { d, C } = this, p = this.clen({ hore: 0x2a7ac4, dole: 0x2f3a4c, ciapka: 0x141518 }, { m: 0.64 }); if (!d.nad) { p.voz = d.w; p.lz = 5; p.lx = 0.2; p.g.visible = true; } else p.na(...this.pri(d, 1.2)); [C[0], p].forEach((c, i) => { const bol = c.voz; c.zrus(); if (bol) c.vozen(d.z).cakaj(i * 0.9).dvere(d, -1); c.r = 1.1; c.dom = [C[0].dom[0] + i * 0.5, C[0].dom[1] + i * 0.3]; c.chod(...this.pri(d, 1.5, i * 0.5)); this.domov(c, 1.1); }); C[1].zrus().cakaj(4, 'mava'); this.domov(C[1]); }
+  /** slávny spevák: polícia drží uličku, fanúšikovia jasajú a fotia */
+  s_vip() {
+    const { d, T } = this; this.C = [0, 1].map((i) => { const c = this.uniforma(T), v = this.pri(d, 2.6, i ? 1.7 : -1.7); this.zAuta(c, i, v).cakaj(9999, 'straz', this.otoc(v, this.pri(d, 9))); return c; }); this.fan = [...Array(9)].map((_, i) => { const u = (i - 4) * 0.95, v = this.pri(d, 4.2 + Math.abs(i - 4) * 0.22 + (i % 2) * 0.7, u + (u >= 0 ? 1 : -1)), c = this.clen({ hore: [0xc4231d, 0x2a7ac4, 0xe0b52a, 0x7a3a8a, 0x2f8a5a][i % 5], dole: 0x2b3440, ciapka: 0, vlasy: [0x2a1c14, 0xb08a50, 0x7a3a1c][i % 3] }); c.na(...v); c.dom = this.pri(d, 16, u * 2.4); c.cakaj(9999, 'jasa', this.otoc(v, d.von)); return c; });
+    const s = (this.P = this.clen({ hore: 0xe8e4da, dole: 0x15171a, ciapka: 0, vlasy: 0x16120f })); s.dom = this.C[0].dom; const v = this.pri(d, 2.9); if (!d.nad) { s.voz = d.w; s.lz = d.z; s.lx = 0; s.cakaj(4).robi(() => { s.g.visible = true; }).dvere(d, -1); } else s.na(...this.pri(d, 1.2)); s.chod(...v, 1).robi(() => this.vPraci()).cakaj(9999, 'mava', this.otoc(d.von, this.pri(d, 9)));
+  }
+  o_vip() { this.P.zrus(); this.domov(this.P); this.C.forEach((c, i) => { c.zrus().cakaj(1 + i); this.domov(c); }); this.fan.forEach((c, i) => { c.zrus().cakaj(2 + i * 0.4, 'mava'); this.domov(c); }); }
+  /** mládež na vozňoch: po jednom zlezú a hliadka ich odvedie */
+  s_vozne() {
+    const { d, T } = this, g = d.w.t && d.w.t.telo; let h = 3; if (g) { if (!g.boundingBox) g.computeBoundingBox(); h = Math.min(4.4, g.boundingBox.max.y); } this.mla = [0, 1, 2].map((i) => { const od = [0.2 - i * 0.2, h, (i - 1) * 2.2], c = this.clen(CIV[i]), p = c.svet(d.w, ...od); c.x = p.x; c.y = p.y; c.z = p.z; c.a = i * 2; c.strecha = 1; c.g.visible = true; c.cakaj(9999, 'jasa'); c.od = od; return c; });
+    this.C = [0, 1].map((i) => { const c = this.uniforma(T), v = this.pri(d, 2.6, i ? 2.6 : -2.6); this.zAuta(c, i, v, 1.9).robi(() => { if (i) return; this.vPraci(); this.mla.forEach((m, j) => { const x = this.pri(d, 1.7, (j - 1) * 1.1); m.zrus().cakaj(2 + j * 5, 'volny').zlez(d.w, m.od, ...x).robi(() => { m.strecha = 0; }).cakaj(9999, 'puta', this.otoc(d.von, this.pri(d, 6))); }); }).cakaj(9999, i ? 'straz' : 'mava', this.otoc(v, d.von)); return c; });
+  }
+  o_vozne() { this.mla.forEach((m, i) => { const hore = m.strecha; m.zrus(); if (hore) m.zlez(this.d.w, m.od, ...this.pri(this.d, 1.7)).robi(() => { m.strecha = 0; }); m.dom = this.C[0].dom; m.vzdy = 'puta'; m.cakaj(0.8 + i * 1.3); this.domov(m, 1.3); }); this.C.forEach((c, i) => { c.zrus().cakaj(i ? 5 : 0.2); this.domov(c, 1.3); }); }
+  /** colníci svietia do vozňov a chodia popri vlaku */
+  obchodz(c, i) { const { d } = this; let n = i; const dalej = () => { if (this.faza === 'odchod') return; const u = [-5, 3, -1.5, 6][n++ % 4] + (i ? 7 : 0), v = this.pri(d, 0.9, u); c.chod(...this.pri(d, 1.5, u), 1.1).cakaj(3 + Math.random() * 2, n % 3 ? 'hlada' : 'klaci', this.otoc(this.pri(d, 1.5, u), v)).robi(dalej); }; dalej(); }
+  s_pasovane() { const { d, T } = this; this.C = [0, 1, 2].map((i) => { const c = this.uniforma(T, { nastroj: i < 2 ? baterka : null }); this.zAuta(c, i, this.pri(d, 1.6, i * 2 - 2)); if (i < 2) c.robi(() => { this.vPraci(); this.obchodz(c, i); }); else c.cakaj(9999, 'nesie', this.otoc(this.pri(d, 1.6), d.von)); return c; }); }
+  o_pasovane() { this.C.forEach((c, i) => { c.zrus().cakaj(i * 0.7); this.domov(c); }); }
+
+  /** záchranári: s nosidlami k dverám, dnu, von s pacientom a k sanitke */
+  s_infarkt() { this.nosidla(); }
+  s_porod() { this.nosidla(); }
+  nosidla() {
+    const { d, T } = this, N = (this.N = new THREE.Group()), b = new Builder(), p = new Builder(); b.box(0, 0.78, 0, 0.56, 0.1, 1.9, 0xe98a1c).box(0, 0.84, -0.72, 0.46, 0.08, 0.36, 0xf4f4ee); for (const s of [-1, 1]) { b.rod([s * 0.27, 0.8, -1.05], [s * 0.27, 0.8, 1.05], 0.018, 0xb9bec2, 6); for (const z of [-0.75, 0.75]) b.rod([s * 0.25, 0.74, z], [s * 0.25, 0.1, z * 1.05], 0.016, 0xb9bec2, 6).rod([s * 0.23, 0.08, z * 1.05], [s * 0.27, 0.08, z * 1.05], 0.08, 0x17191b, 10); }
+    p.geo(new THREE.SphereGeometry(1, 12, 8), this.k === 'porod' ? 0xe9b8c4 : 0x9ec4d8, new THREE.Matrix4().makeScale(0.25, 0.15, 0.72).setPosition(0, 0.9, 0.22)); p.geo(new THREE.SphereGeometry(0.1, 12, 8), 0xe8b896, new THREE.Matrix4().setPosition(0, 0.95, -0.68)); p.geo(new THREE.SphereGeometry(0.105, 12, 8), 0x4a3020, new THREE.Matrix4().makeScale(1, 0.9, 1).setPosition(0, 0.965, -0.71)); if (this.k === 'porod') p.geo(new THREE.SphereGeometry(1, 10, 7), 0xf6f3ec, new THREE.Matrix4().makeScale(0.1, 0.09, 0.2).setPosition(0.05, 1.08, -0.2)).geo(new THREE.SphereGeometry(0.055, 10, 7), 0xf0c6a6, new THREE.Matrix4().setPosition(0.05, 1.11, -0.42));
+    const P = (N.pac = new THREE.Mesh(p.build(), this.m)); P.visible = false; const M = new THREE.Mesh(b.build(), this.m); M.castShadow = P.castShadow = true; N.add(M, P); this.G.add(N); const st = this.pri(d, 2.5), st2 = this.pri(d, 2.5, 2.2);
+    this.C = [0, 1, 2].map((i) => this.uniforma(T, i === 2 ? { nastroj: kufrik(0xd8301c) } : {})); const [a, c, l] = this.C; this.zAuta(a, 0, st, 1.7); this.zAuta(c, 1, st2, 1.7); this.zAuta(l, 2, this.pri(d, 1.4), 2.1); a.vzdy = c.vzdy = 'tlaci'; this.nes = [a, c]; const dnu = (q, i) => { q.robi(() => { q.vzdy = 0; if (this.nes) { this.nes = null; } }).chod(...this.pri(d, 1.4)); if (!d.nad) q.dvere(d, 1).vozen(d.z > 0 ? 6 - i : -6 + i); q.cakaj(9999, i ? 'klaci' : 'praca'); }; l.cakaj(0.3); if (!d.nad) l.dvere(d, 1).vozen(d.z > 0 ? 5 : -5); l.robi(() => this.vPraci()).cakaj(9999, 'klaci'); dnu(a, 0); c.cakaj(1.6); dnu(c, 1);
+  }
+  o_infarkt() {
+    const { d, C, N } = this, [a, c, l] = C, st = this.pri(d, 2.5), st2 = this.pri(d, 2.5, 2.2); [a, c, l].forEach((q, i) => { const bol = q.voz; q.zrus(); q.vzdy = i < 2 ? 'nesie' : 0; if (bol) q.vozen(d.z).cakaj(i * 1.7).dvere(d, -1); }); a.chod(...st, 1.2).cakaj(4.6, 'praca'); c.chod(...st2, 1.2).robi(() => { N.pac.visible = true; }).cakaj(1.2, 'praca').robi(() => { a.zrus(); this.nes = [a, c]; a.vzdy = c.vzdy = 'tlaci'; const v = [this.A.x, this.A.z]; a.chod(...v, 1.35).robi(() => { N.visible = false; this.nes = null; }).zmiz(); c.chod(...v, 1.3).zmiz(); }); l.cakaj(2); this.domov(l);
+  }
+  o_porod() { this.o_infarkt(); }
+  /** cestujúcemu prišlo zle: jeden záchranár s kufríkom ho ošetrí na mieste */
+  s_lekar() { const { d, T } = this, c = this.uniforma(T, { nastroj: kufrik(0xd8301c) }), b = this.uniforma(T), v = this.pri(d, 2.4, 1.4); this.C = [c, b]; this.zAuta(c, 0, this.pri(d, 1.4), 2); if (!d.nad) c.dvere(d, 1).vozen(d.z > 0 ? 4 : -4); c.robi(() => this.vPraci()).cakaj(9999, 'klaci'); this.zAuta(b, 1, v).cakaj(9999, 'nesie', this.otoc(v, d.von)); }
+  o_lekar() { this.C.forEach((c, i) => { const bol = c.voz; c.zrus(); if (bol) c.vozen(this.d.z).dvere(this.d, -1); c.cakaj(i * 2); this.domov(c); }); }
+
+  /** hasiči: hadica od auta, dvaja s prúdnicou hasia podvozok, ďalší kontroluje kolesá */
+  s_dym() {
+    const { d, T } = this, V = { doplnky: spolu(prilba(0xe0c41c), flasa) }; this.C = [0, 1, 2, 3].map((i) => this.uniforma({ ...T, ob: { ...T.ob, ciapka: 0 } }, { ...V, nastroj: i === 0 ? prudnica : null, bezNapisu: 1 })); const [a, b, c, e] = this.C, oh = this.ohnisko(), u = (oh.lz - d.z), s1 = this.pri(d, 4.4, u + 0.6), s2 = this.pri(d, 5.4, u + 1.5), k = this.pri(d, 0.5, u);
+    this.had = { od: null, a, b, t: 0 }; this.zAuta(a, 0, s1, 2.1).robi(() => { this.vPraci(); this.hasia = 1; }).cakaj(9999, 'hadica', this.otoc(s1, k)); this.zAuta(b, 1, s2, 2).cakaj(9999, 'hadica', this.otoc(s2, k)); this.zAuta(c, 2).cakaj(9999, 'praca'); const s3 = this.pri(d, 1.7, u - 3.4); this.zAuta(e, 3, s3, 1.8).cakaj(9999, 'hlada', this.otoc(s3, k));
+  }
+  o_dym() { this.hasia = 0; const { d, C } = this, oh = this.ohnisko(), v = this.pri(d, 1.1, oh.lz - d.z + 0.8); C[3].zrus().chod(...v).cakaj(2.4, 'klaci', this.otoc(v, this.pri(d, 0.2, oh.lz - d.z))); this.domov(C[3], 1.7); C.slice(0, 3).forEach((c, i) => { c.zrus().cakaj(1.2 + i * 0.6); this.domov(c, 1.6); }); }
+  /** únik látky: hasiči v ochranných oblekoch utesnia ventil, tretí riedi únik vodou */
+  s_unik() {
+    const { d } = this, OB = { ob: { hore: 0xd9dd2a, dole: 0xd9dd2a, ciapka: 0, topanky: 0x1c1c1c, vlasy: 0xd9dd2a }, plecia: 0xd9dd2a, chrbat: 'HASIČI' }, V = { doplnky: spolu(prilba(0xd9dd2a, 0x2b3a44), (b) => b.box(0, 1.22, 0.19, 0.3, 0.46, 0.16, 0xc9cd22)), bezNapisu: 1 }; this.C = [0, 1, 2].map((i) => this.uniforma(OB, { ...V, nastroj: i === 2 ? prudnica : i ? kufrik(0x3a3f44) : null })); const k = this.pri(d, 0.2);
+    this.C.forEach((c, i) => { const v = i < 2 ? this.pri(d, 0.75, i * 1.1 - 0.5) : this.pri(d, 5, 2.2); this.zAuta(c, i, v, 1.5); if (i === 2) { this.had = { a: c, b: c, t: 0 }; c.robi(() => { this.hasia = 1; }).cakaj(9999, 'hadica', this.otoc(v, k)); } else c.robi(() => this.vPraci()).cakaj(9999, i ? 'praca' : 'klaci', this.otoc(v, k)); });
+  }
+  o_unik() { this.hasia = 0; this.C.forEach((c, i) => { c.zrus().cakaj(0.6 + i * 0.7); this.domov(c); }); }
+
+  /** posila po rozhodnutí rušňovodiča: psovod, pyrotechnik, ďalšia hliadka alebo krabice pri colníkoch */
+  posila() {
+    if (!this.G || this.faza === 'odchod') return; const { d, k, T } = this; if (k === 'drogy') { const c = this.uniforma(T); this.zAuta(c, 1, this.pri(d, 1.5), 2.2); if (!d.nad) c.dvere(d, 1).robi(() => this.prehliadka(c, 3)); this.C.push(c); this.psik(c); }
+    else if (k === 'hrozba') { const c = this.uniforma({ ob: { hore: 0x4a5236, dole: 0x4a5236, ciapka: 0 }, plecia: 0x4a5236, chrbat: 'PYROTECHNIK' }, { doplnky: spolu(prilba(0x4a5236), (b) => b.box(0, 1.15, 0, 0.48, 0.62, 0.38, 0x515a3c).box(0, 1.5, 0, 0.36, 0.14, 0.32, 0x515a3c)) }); c.D = d; this.zAuta(c, 1, this.pri(d, 1.5), 1.2); if (!d.nad) c.dvere(d, 1).vozen(0); c.cakaj(9999, 'klaci'); this.C.push(c); }
+    else if (k === 'zlodej') { const c = this.uniforma(T); this.zAuta(c, 1, this.pri(d, 1.5), 2.2); if (!d.nad) c.dvere(d, 1).robi(() => this.prehliadka(c, 4)); this.C.push(c); } else if (k === 'pasovane') this.krab = 0;
+  }
+  odidiPosila() { for (const c of this.C.slice({ drogy: 3, zlodej: 3, hrozba: 4 }[this.k] || 99)) { const D = this.d, bol = c.voz; c.zrus().cakaj(5.5); if (bol) c.vozen(D.z).dvere(D, -1); this.domov(c); } }
+  psik(c) { const b = new Builder(), H = 0x5a4028, C = 0x1d1916; b.geo(new THREE.SphereGeometry(1, 10, 7), H, new THREE.Matrix4().makeScale(0.13, 0.15, 0.33).setPosition(0, 0.5, 0)); b.geo(new THREE.SphereGeometry(1, 10, 7), C, new THREE.Matrix4().makeScale(0.12, 0.09, 0.26).setPosition(0, 0.58, 0.03)); b.geo(new THREE.SphereGeometry(0.105, 10, 7), H, new THREE.Matrix4().setPosition(0, 0.72, -0.36)); b.box(0, 0.69, -0.48, 0.08, 0.075, 0.16, C); for (const s of [-1, 1]) { b.box(s * 0.06, 0.84, -0.33, 0.045, 0.1, 0.03, C); for (const z of [-0.2, 0.22]) b.rod([s * 0.08, 0.45, z], [s * 0.08, 0.02, z - 0.02], 0.03, H, 6); } b.rod([0, 0.55, 0.3], [0, 0.42, 0.56], 0.03, C, 6); b.box(0, 0.55, -0.1, 0.29, 0.07, 0.16, 0xd9dd2a); const g = new THREE.Mesh(b.build(), this.m); g.castShadow = true; g.rotation.order = 'YXZ'; this.h.scene.add(g); this.G.add(g); this.pes = { g, c, x: c.x, z: c.z, y: c.y }; }
+
+  // ---------------------------------------------------------------- dym a únik ešte počas jazdy
+  /** ohnisko pod vozňom vo svete: { P, lz } */
+  ohnisko() { const V = this.h.vlak(), W = V.voz.filter((w) => w.G), w = this.d && this.d.w ? this.d.w : W[Math.min(W.length - 1, 1)] || { G: this.h.loco() }, lz = this.d ? this.d.z * 0.6 : 0; const v = w.G.localToWorld(new THREE.Vector3((this.d ? this.d.s : 1) * 0.75, 0.62, lz)); return { P: [v.x, v.y, v.z], lz }; }
+  /** volá sa z udalostí každý snímok; u = práve bežiaca udalosť */
+  sleduj(u, dt) {
+    if (!u || (u.k !== 'dym' && u.k !== 'unik') || u.faza === 'ponuka') return; const E = this.ef, o = this.ohnisko(), p = u.faza === 'stoji' ? this.postup : 0; if (u.k === 'dym') { const s = this.hasia ? Math.max(0.05, 1 - p * 1.35) : 1; E.daj('dym', o.P, [0, 1.2, 0], 26 * s * dt, 0.35, 0.5); if (s > 0.35) E.daj('ohen', o.P, [0, 1.1, 0], 30 * s * dt, 0.3, 0.35); } else if (p < 0.7) E.daj('kvapky', o.P, [0, -0.4, 0], 40 * (1 - p) * dt, 0.15, 0.12);
+  }
+  hadica(dt) {
+    const H = this.had; if (!H || !this.A) return; H.t -= dt; const R = H.a.ruka(new THREE.Vector3()); if (H.t <= 0 && (H.a.v > 0.05 || H.b.v > 0.05 || !H.m)) {
+      H.t = 0.12; const { ces } = this.h, A = this.A, z = (x, zz) => ces.zem(x, zz, H.a.y) + 0.05, a = [A.x, A.z], b = [H.a.x, H.a.z], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, P = [new THREE.Vector3(a[0], z(...a) + 0.9, a[1])]; for (let i = 1; i < 9; i++) { const k = i / 9, o = Math.sin(k * 9) * Math.min(1.1, l * 0.1) * Math.sin(k * Math.PI), x = a[0] + dx * k - dz / l * o, y = a[1] + dz * k + dx / l * o; P.push(new THREE.Vector3(x, z(x, y), y)); } P.push(R.clone().add(new THREE.Vector3(-dx / l * 0.7, -0.45, -dz / l * 0.7)), R.clone());
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 40, 0.042, 6); if (H.m) { H.m.geometry.dispose(); H.m.geometry = g; } else { H.m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xd8d2bf })); H.m.castShadow = true; H.m.frustumCulled = false; this.G.add(H.m); }
+    }
+    if (H.m) H.m.visible = H.a.g.visible; this.zvuk = 0; if (!this.hasia) return; this.zvuk = 0.7; const o = H.ciel || this.ohnisko().P, dx = o[0] - R.x, dz = o[2] - R.z, l = Math.hypot(dx, dz) || 1, t = l / 11, vy = (o[1] - R.y + 4.9 * t * t) / t; this.ef.daj('voda', [R.x, R.y, R.z], [dx / t, vy, dz / t], 170 * dt, 0.3, 0.03); this.ef.daj('para', o, [0, 1.3, 0], 16 * dt, 0.5, 0.4); this.ef.daj('voda', o, [-dx / l * 1.5, 1.4, -dz / l * 1.5], 34 * dt, 0.9, 0.2);
+  }
+  /** koniec zásahu: scenár odchodu, potom odíde auto */
+  odidi(sPod) { if (!this.G || this.faza === 'odchod' || this.faza === '') return; if (!this.C) return this.reset(); this.faza = 'odchod'; this.tv = 0; const o = this['o_' + this.scenar]; if (o) o.call(this, sPod); this.odidiPosila(); }
   krok(dt) {
-    if (!this.G) return; const { ces } = this.h; this.t += dt; if (this.maj) this.maj.forEach((m, i) => { m.visible = (this.t * 1.7 + i * 0.5) % 1 < 0.5; }); if (this.faza === 'von') this.tv += dt; let vsetci = true; const von = this.faza === 'von';
-    if (this.faza === 'ide' && this.ciel && !this.ciel.dv && this.L[0].q && !this.L[0].k) { const p = this.L[0].q.p, z = ces.vl.get('ja'), D = z && z.D ? z.D.filter((d) => d.p === p) : []; if (D.length) { const dv = D.reduce((a, d) => (Math.abs(d.u - this.L[0].q.u) < Math.abs(a.u - this.L[0].q.u) ? d : a)); this.ciel = { dv, u: dv.u, o: dv.o }; } } // dvere sa pri nástupišti otvoria až chvíľu po zastavení
-    this.L.forEach((l, i) => {
-      const g = l.g; if (this.faza === 'vnutri') { g.visible = false; return; } if (l.q) { const q = l.q, x = q.x, z = q.z; q.v = 0; let hot = false; if (von && this.tv < i * 1.6) { g.visible = false; vsetci = false; return; }
-        if (!von) { if (!l.k) { if (ces.chod(q, this.ciel.u + (this.ciel.dv ? 0 : i * 0.9), this.ciel.o, dt * 1.25)) { l.k = 0.01; q.stoj = 0; } } else if (this.ciel.dv && this.ciel.dv.w.G.visible !== false && l.k < 1) { l.k += dt * 0.7; q.v = 1; ces.prah(this.ciel.dv, Math.min(1, l.k), q); if (l.k >= 1) hot = true; } else hot = true; }
-        else if (l.k > 0 && this.ciel.dv) { l.k = Math.max(0, l.k - dt * 0.7); q.v = 1; ces.prah(this.ciel.dv, l.k, q); if (!l.k) { q.u = this.ciel.u; q.o = this.ciel.o; } } else hot = ces.chod(q, this.dom.u + i * 0.9, this.dom.o, dt);
-        if (Math.hypot(q.x - x, q.z - z) > 1e-4) { ces.natoc(q, Math.atan2(-(q.x - x), -(q.z - z)), dt * 9); q.v = 1; } g.visible = !(hot && !von && this.ciel.dv); if (!hot) vsetci = false; q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.8; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t + i); if (i === 1) { const P = this.pod; P.visible = von && this.sPod && g.visible; if (P.visible) { P.position.set(q.x - Math.sin(q.a + 1.57) * 0.55, q.y, q.z - Math.cos(q.a + 1.57) * 0.55); P.rotation.y = q.a; P.userData.hyb(q.f + 1, q.w, this.t); } }
-      } else { l.k = Math.max(0, Math.min(1, l.k + (von ? -1 : 1) * dt / 6)); const [A, B] = [l.A, l.B], k = l.k, ide = von ? k > 0 : k < 1; g.visible = true; g.position.set(A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k); const a = Math.atan2(-(B[0] - A[0]), -(B[2] - A[2])); g.rotation.y = von ? a + Math.PI : a; g.userData.hyb(this.t * 5, ide ? 1 : 0, this.t + i); if (ide) vsetci = false; }
-    }); if (this.faza === 'ide' && vsetci) this.faza = this.L[0].q && this.ciel.dv ? 'vnutri' : 'pri'; if (this.faza === 'pri') this.faza = 'pracuje'; if (von && this.tv > 45) this.reset(); const p = this.h.loco().position; if (this.G && this.L[0].g && Math.hypot(this.L[0].g.position.x - p.x, this.L[0].g.position.z - p.z) > 700) this.reset();
+    if (this.vrak) this.krokVrak(dt); if (!this.G) return; this.t += dt; const A = this.A, lok = this.h.vlak().voz.length ? this.d.w.G.position : this.h.loco().position; if (this.maj) this.maj.forEach((m, i) => { m.visible = (this.t * 1.7 + i * 0.5) % 1 < 0.5 && (this.faza !== 'odchod' || this.tim !== 'policia' || this.tv < 6); }); if (this.h.ces.navyse) for (const d of this.h.ces.navyse) d.tv += dt; this.posun(dt);
+    if (this.faza === 'prichod' && (!A.g || !A.S || A.k > 0.985)) { this.faza = 'nastup'; const d = this.ciel({ dieta: -1, porod: 2, drogy: 1, zlodej: 1, infarkt: 1, unik: 1, pasovane: 0, vozne: 1, dym: 1 }[this.k] ?? 0); if (this.per || !d.nad) { this.d = d; this.h.ces.navyse = this.per || d.nad ? null : [{ ...d, tv: 0 }]; } this['s_' + this.scenar](); }
+    // vlak sa pohol: kto je vnútri, ide s ním, kto je vonku, ostane; po chvíli scéna zmizne
+    const v = this.min ? Math.hypot(lok.x - this.min.x, lok.z - this.min.z) / Math.max(dt, 1e-3) : 0; this.min = { x: lok.x, z: lok.z }; if (v > 0.6) for (const c of this.L) if ((c.voz || (c.U[0] && c.U[0].u === 'dvere')) && this.faza === 'odchod') { c.zrus(); c.g.visible = false; c.hotovy = true; if (c.g2 && c.g2.parent) c.g2.parent.remove(c.g2); c.voz = null; }
+    for (const c of this.L) if (!c.hotovy) c.krok(dt, this.t); if (this.nes && this.N) { const [a, c] = this.nes, N = this.N, dx = a.x - c.x, dz = a.z - c.z, l = Math.hypot(dx, dz) || 1; if (l < 4.5) { N.position.set((a.x + c.x) / 2, (a.y + c.y) / 2, (a.z + c.z) / 2); N.rotation.y = Math.atan2(-dx, -dz); } else { N.position.set(a.x - Math.sin(a.a + Math.PI) * 1.2, a.y, a.z - Math.cos(a.a + Math.PI) * 1.2); N.rotation.y = a.a; } }
+    this.hadica(dt); if (this.scenar === 'vip' && this.faza === 'pracuje' && Math.random() < dt * 2.2) { const f = this.fan[nah(this.fan.length)]; this.ef.daj('blesk', [f.x, f.y + 1.6, f.z], [0, 0, 0], 1, 0, 0); }
+    if (this.pes) { const p = this.pes, c = p.c, r = 0.95, tx = c.x + Math.cos(c.a) * 0.55 - Math.sin(c.a) * r * 0.5, tz = c.z - Math.sin(c.a) * 0.55 - Math.cos(c.a) * r * 0.5, dx = tx - p.x, dz = tz - p.z, l = Math.hypot(dx, dz), s = Math.min(l, 3 * dt); if (l > 0.03) { p.x += dx / l * s; p.z += dz / l * s; } p.g.position.set(p.x, c.y + Math.abs(Math.sin(this.t * 11)) * 0.03 * Math.min(1, l * 6), p.z); p.g.rotation.y = c.a; p.g.visible = c.g.visible; }
+    if (this.krab !== undefined && this.k === 'pasovane' && this.faza === 'pracuje') { const n = Math.min(12, Math.floor((this.krab += dt) / 2)); if (n !== this.kn) { this.kn = n; const b = new Builder(), [x, z] = this.pri(this.d, 2.2, 3.5), y = this.h.ces.zem(x, z, this.C[0].y); for (let i = 0; i < n; i++) b.box((i % 3) * 0.46, 0.17 + Math.floor(i / 6) * 0.34, (Math.floor(i / 3) % 2) * 0.46, 0.42, 0.32, 0.42, i % 2 ? 0xb58a55 : 0xa87d4a, 0.05 * (i % 4)); if (this.kr) { this.G.remove(this.kr); this.kr.geometry.dispose(); } if (n) { this.kr = new THREE.Mesh(b.build(), this.m); this.kr.castShadow = true; this.kr.position.set(x, y, z); this.G.add(this.kr); } } }
+    if (this.faza === 'odchod') { this.tv += dt; const hot = this.L.every((c) => c.hotovy); if (hot && A.g && A.S) A.kam = 0; if ((hot && (!A.g || (A.S ? A.k === 0 : this.tv > 60))) || this.tv > 90) return this.reset(); }
+    if (Math.hypot(A.x - lok.x, A.z - lok.z) > 700) this.reset();
   }
+  // ---------------------------------------------------------------- hasenie vrakov pri odstraňovaní nehody
+  /** m = { x, y, z (vrak), ox, oz (kde stojí servisné vozidlo), bx, bz (smer nabok) } alebo null */
+  hasVrak(m) {
+    if (!m) { if (this.vrak) { for (const c of this.vrak.C) c.zahod(); if (this.vrak.had && this.vrak.had.m) { this.h.scene.remove(this.vrak.had.m); this.vrak.had.m.geometry.dispose(); } this.vrak = null; this.zvuk = 0; } return; } if (this.vrak) return; const T = TIM.hasici, C = [0, 1].map(() => { const c = new Clen(this.h, this.m, { ...T.ob, uniforma: 0, ciapka: 0 }, { doplnky: spolu((b) => telo(b, T), prilba(0xe0c41c), flasa), nastroj: prudnica }); return c; }), dx = m.x - m.ox, dz = m.z - m.oz, l = Math.hypot(dx, dz) || 1;
+    C.forEach((c, i) => { const s = i ? -1 : 1, r = Math.max(2, l - 6.5), x = m.ox + dx / l * r + m.bx * 2.7 * s, z = m.oz + dz / l * r + m.bz * 2.7 * s; c.na(m.ox + m.bx * 2.6 * s, m.oz + m.bz * 2.6 * s, m.y - 0.3); c.chod(x, z, 1.8).robi(() => { this.vrak.ide = 1; }).cakaj(99999, 'hadica', Math.atan2(-(m.x - x), -(m.z - z))); }); this.vrak = { C, m, t: 0, ide: 0, H: C.map(() => ({ t: 0 })) };
+  }
+  krokVrak(dt) { const V = this.vrak, { m } = V; V.t += dt; const o = [m.x, m.y + 1.1, m.z], q = Math.max(0.15, 1 - (V.postup || 0)); this.ef.daj('dym', o, [0, 1.6, 0], 30 * q * dt, 0.6, 1.3); if (q > 0.3) this.ef.daj('ohen', [m.x, m.y + 0.5, m.z], [0, 1.5, 0], 45 * q * dt, 0.5, 1.2); this.zvuk = V.ide ? 0.8 : 0; for (const c of V.C) { c.krok(dt, V.t); if (!V.ide || !c.U[0] || c.U[0].u !== 'cakaj') continue; const R = c.ruka(new THREE.Vector3()), dx = o[0] - R.x, dz = o[2] - R.z, l = Math.hypot(dx, dz) || 1, t = l / 12, vy = (o[1] - R.y + 4.9 * t * t) / t; this.ef.daj('voda', [R.x, R.y, R.z], [dx / t, vy, dz / t], 130 * dt, 0.35, 0.03); this.ef.daj('para', o, [0, 1.4, 0], 9 * dt, 0.6, 0.8); } }
 }

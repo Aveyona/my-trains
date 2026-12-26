@@ -1,0 +1,54 @@
+// Postava so zoznamom úloh: chodí po zemi aj nástupišti, nastúpi do vozňa, prejde ním, vystúpi a pracuje. Používajú ju zásahové tímy a traťoví robotníci.
+import * as THREE from 'three';
+import { Builder } from './build.js';
+import { sprievodca } from './modely/vagony/ludia.js';
+
+const v = new THREE.Vector3(), v2 = new THREE.Vector3();
+/** pohyb rúk a tela pri práci; G má diely v poradí trup, hlava, nohy, ruky */
+export const POZY = {
+  hadica: (G, t) => { ruky(G, 1.2, 0.95, 0.35, -0.3); G.rotation.x = -0.1 + Math.sin(t * 9) * 0.008; }, praca: (G, t) => { const s = Math.sin(t * 6.5) * 0.22; ruky(G, 0.95 + s, 1.05 + s); G.rotation.x = -0.32; }, stroj: (G, t) => { const s = Math.sin(t * 42) * 0.03; ruky(G, 0.75 + s, 0.75 + s, 0.12, -0.12); G.rotation.x = -0.14; },
+  klaci: (G, t) => { const s = Math.sin(t * 5) * 0.25; G.children[2].rotation.x = 1.35; G.children[3].rotation.x = -1.2; ruky(G, 0.8 + s, 0.9 - s); G.position.y -= 0.42; G.rotation.x = -0.12; }, tlaci: (G) => ruky(G, 0.85, 0.85), nesie: (G) => ruky(G, 0.55, 0.55, 0.05, -0.05), puta: (G) => { ruky(G, -0.5, -0.5, 0.38, -0.38); G.children[1].rotation.x = -0.35; },
+  mava: (G, t) => ruky(G, 0.1, 2.7, 0, Math.sin(t * 6) * 0.4), jasa: (G, t) => { ruky(G, 2.6 + Math.sin(t * 7) * 0.25, 2.6 + Math.cos(t * 6) * 0.25); G.position.y += Math.abs(Math.sin(t * 6)) * 0.09; }, hlada: (G, t) => { ruky(G, 0.15, 1.25 + Math.sin(t * 1.3) * 0.15, 0, Math.sin(t * 1.1) * 0.35); G.children[1].rotation.y = Math.sin(t * 1.1) * 0.6; }, straz: (G) => ruky(G, 0.55, 0.55, 0.42, -0.42), volny: () => {},
+};
+function ruky(G, a, b, za = 0, zb = 0) { G.children[4].rotation.set(a, 0, za); G.children[5].rotation.set(b, 0, zb); }
+
+export class Clen {
+  /** h = { scene, ces }, mat = materiál, o = oblečenie, doplnky(b) = výbava na trupe, nastroj(b) = vec v pravej ruke, m = veľkosť */
+  constructor(h, mat, o, { doplnky, nastroj, m = 1 } = {}) {
+    this.h = h; const novy = () => { const g = sprievodca(mat, { ...o, prazdne: 1 }); for (const [f, k] of [[doplnky, g], [nastroj, g.children[5]]]) if (f) { const b = new Builder(); f(b); if (!b.empty) k.add(new THREE.Mesh(b.build(), mat)); } g.traverse((q) => { if (q.isMesh) q.castShadow = true; }); g.rotation.order = 'YXZ'; g.scale.setScalar(m); return g; };
+    this.novy = novy; this.g = novy(); this.g.visible = false; h.scene.add(this.g); this.U = []; this.x = this.y = this.z = 0; this.a = 0; this.f = Math.random() * 6; this.w = 0; this.kr = Math.random() * 9; this.poza = 'volny'; this.voz = null; this.lx = this.lz = 0; this.hotovy = false; this.r = 1.5;
+  }
+  na(x, z, y) { this.x = x; this.z = z; this.y = this.h.ces.zem(x, z, y ?? this.y); this.voz = null; this.g.visible = true; return this; }
+  // --- úlohy
+  cakaj(t, poza = 'volny', a) { this.U.push({ u: 'cakaj', t, poza, a }); return this; }
+  chod(x, z, r) { this.U.push({ u: 'chod', x, z, r }); return this; }
+  /** dverami d dnu (1) alebo von (−1) */
+  dvere(d, s) { this.U.push({ u: 'dvere', d, s, k: 0 }); return this; }
+  vozen(z) { this.U.push({ u: 'vozen', z }); return this; }
+  robi(f) { this.U.push({ u: 'f', f }); return this; }
+  /** zostup zo strechy vozňa */
+  zlez(w, od, x, z) { this.U.push({ u: 'zlez', w, od, x, z, k: 0 }); return this; }
+  zmiz() { return this.robi(() => { this.g.visible = false; this.hotovy = true; }); }
+  zrus() { this.U = []; return this; }
+  get volny() { return !this.U.length; }
+  natoc(a, k) { let d = a - this.a; while (d > Math.PI) d -= 6.283185; while (d < -Math.PI) d += 6.283185; this.a += d * Math.min(1, k); }
+  ulicka(w, z) { const O = w.t && w.t.m.os; if (!O) return 0; let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; const k = Math.max(0, Math.min(1, (z - O[i - 1][0]) / (O[i][0] - O[i - 1][0]))); return O[i - 1][1] + (O[i][1] - O[i - 1][1]) * k; }
+  svet(w, x, y, z) { return w.G.localToWorld(v.set(x, y, z)); }
+  krok(dt, T) {
+    const q = this.U[0], g = this.g, ox = this.x, oz = this.z; let ide = 0, poza = q && q.poza ? q.poza : 'volny'; if (q) {
+      if (q.u === 'f') { this.U.shift(); q.f(); return this.krok(0, T); } if (q.u === 'cakaj') { q.t -= dt; if (q.a !== undefined) this.natoc(q.a, dt * 6); if (q.t <= 0) this.U.shift(); }
+      else if (q.u === 'chod') { const dx = q.x - this.x, dz = q.z - this.z, d = Math.hypot(dx, dz), s = Math.min(d, (q.r || this.r) * dt); if (d > 0.02) { this.x += dx / d * s; this.z += dz / d * s; this.natoc(Math.atan2(-dx, -dz), dt * 8); ide = q.r || this.r; } if (d - s < 0.06) this.U.shift(); }
+      else if (q.u === 'dvere') { const { d, s } = q, w = d.w; q.k = Math.min(1, q.k + dt / 1.7); const k = s > 0 ? q.k : 1 - q.k, vo = this.svet(w, d.s * (d.sch + 0.85), 0, d.z), X = vo.x, Z = vo.z, yz = this.h.ces.zem(X, Z, vo.y), vn = v2.copy(this.svet(w, d.s * 0.45, d.F, d.z)); this.voz = null; const px = this.x, pz = this.z; this.x = X + (vn.x - X) * k; this.z = Z + (vn.z - Z) * k; this.y = yz + (vn.y - yz) * Math.min(1, k * 1.5); if (Math.hypot(this.x - px, this.z - pz) > 1e-4) this.natoc(Math.atan2(-(vn.x - X) * s, -(vn.z - Z) * s), dt * 9); ide = 1; if (q.k >= 1) { this.U.shift(); if (s > 0) { this.voz = w; this.lx = d.s * 0.45; this.lz = d.z; } } }
+      else if (q.u === 'vozen') { const w = this.voz; if (!w) this.U.shift(); else { const dz = q.z - this.lz, s = Math.min(Math.abs(dz), 0.95 * dt); this.lz += Math.sign(dz) * s; this.lx += (this.ulicka(w, this.lz) - this.lx) * Math.min(1, dt * 4); this.la = dz > 0 ? Math.PI : 0; ide = 0.95; if (Math.abs(dz) - s < 0.03) this.U.shift(); } }
+      else if (q.u === 'zlez') { q.k = Math.min(1, q.k + dt / 3.6); const a = v2.copy(this.svet(q.w, ...q.od)), k = Math.min(1, q.k * 2.5), l = Math.max(0, (q.k - 0.35) / 0.65), yz = this.h.ces.zem(q.x, q.z, a.y - 3); this.x = a.x + (q.x - a.x) * k; this.z = a.z + (q.z - a.z) * k; this.y = a.y + (yz - a.y) * l; ide = 0.7; this.voz = null; if (q.k >= 1) this.U.shift(); }
+    }
+    this.w += ((ide ? 1 : 0) - this.w) * Math.min(1, dt * 8); this.kr += dt * ide * 4.7; const vnutri = this.voz && !(q && (q.u === 'dvere' || q.u === 'zlez'));
+    if (vnutri) { const w = this.voz, P = this.svet(w, this.lx, w.F || this.F || 1.2, this.lz); this.x = P.x; this.y = P.y; this.z = P.z; let e = (q && q.la !== undefined ? q.la : this.la || 0) - (this.li ?? 0); while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; this.li = (this.li ?? 0) + e * Math.min(1, dt * 7); this.a = this.li + w.G.rotation.y; }
+    else if (!q || q.u === 'chod' || q.u === 'cakaj') { if (!this.strecha) this.y += (this.h.ces.zem(this.x, this.z, this.y) - this.y) * Math.min(1, dt * 9); }
+    this.v = dt > 0 ? Math.hypot(this.x - ox, this.z - oz) / dt : 0; this.akt = poza; this.kresli(g, this.x, this.y, this.z, this.a, poza, T); const w = this.voz; if (vnutri && w.I && w.t && w.t.m.os) { if (!this.g2) this.g2 = this.novy(); if (this.g2.parent !== w.I) w.I.add(this.g2); this.kresli(this.g2, this.lx, this.F || 1.2, this.lz, this.li, poza, T); g.visible = g.visible && true; } else if (this.g2 && this.g2.parent) this.g2.parent.remove(this.g2);
+  }
+  kresli(g, x, y, z, a, poza, T) { g.position.set(x, y, z); g.rotation.set(0, a, 0); g.userData.hyb(this.kr, this.w, T + this.f); const p = this.vzdy && (poza === 'volny' || !POZY[poza]) ? this.vzdy : poza; (POZY[p] || POZY.volny)(g, T + this.f); }
+  /** bod v ruke vo svete */
+  ruka(o = v2) { return this.g.children[5].localToWorld(o.set(0.02, -0.58, -0.3)); }
+  zahod() { this.h.scene.remove(this.g); for (const g of [this.g, this.g2]) if (g) { if (g.parent) g.parent.remove(g); g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); } }
+}
