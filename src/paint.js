@@ -2,6 +2,7 @@
 import { pathOf, usek } from './tiles.js';
 import { hash2 } from './nature.js';
 import { malujIhriska } from './ihriska.js';
+import { jeVoda } from './voda.js';
 
 // plodiny podľa ročného obdobia: [farba zeme zhora, výška porastu (0 = holá zem), farba stebiel, rozstup riadkov v m, druh]
 const PLODINY = {
@@ -49,7 +50,7 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   if (ihr && ihr.length) malujIhriska(g, m, ihr, k);
   const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
   each('waterway', (f) => { if (f.t !== 2 || f.b === 'tunnel') return; const w = f.c === 'river' ? 9 : f.c === 'canal' ? 5 : f.c === 'stream' ? 2.4 : 1.4; line(f, w + 3, '#56682f', '#000000'); line(f, w, '#2f4a4a', '#00ff00'); });
-  each('water', (f) => { if (f.t === 3 && f.b !== 'tunnel') fill(f, '#2f4a4a', '#00ff00'); });
+  each('water', (f) => { if (f.t === 3 && f.b !== 'tunnel') { const v = jeVoda(f); fill(f, v ? '#5b563f' : '#2f4a4a', v ? '#00a000' : '#00ff00'); } }); // dno; hladinu kreslí voda.js, maska 160 jej určí breh
   for (const [a] of tracks) { g.strokeStyle = '#7c745f'; m.strokeStyle = '#000000'; g.lineWidth = m.lineWidth = 9; for (const c of [g, m]) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); c.stroke(); } }
   const roads = []; each('transportation', (f) => { if (f.t === 2 && ROADS[f.c] && !f.b) roads.push(f); });
   roads.sort((a, b) => ROADS[a.c] - ROADS[b.c]);

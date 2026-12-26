@@ -16,6 +16,7 @@ import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
 import { drevina, ZL } from './les.js';
 import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihriska.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
+import { vody, dno, siet, hladina, kvalitaVody, Odraz } from './voda.js';
 
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
 const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
@@ -45,7 +46,7 @@ function groundMat(map, mask, tun, osm) {
         vec3 c0=texture2D(map,vMapUv).rgb; float ces=hard*(1.0-smoothstep(0.012,0.035,max(c0.r,max(c0.g,c0.b))-min(c0.r,min(c0.g,c0.b)))), pole=step(0.2,mk.r)*(1.0-step(0.56,mk.r));
         diffuseColor.rgb=mix(cc*mix(det,mix(0.9+0.2*g1,1.0,0.3),hard*0.75),mix(cc,md,0.82)*det,mr)*(1.0-0.28*uMok*hard);
         float sk=sneh(vW,vNy)*mix(1.0,0.22+0.3*smoothstep(0.45,0.7,g2),ces); sk*=mix(1.0,mix(0.62,1.0,smoothstep(0.55,1.15,det)),smoothstep(120.0,20.0,gd)*(0.35+0.65*pole));
-        diffuseColor.rgb=mix(diffuseColor.rgb,SNF*(0.93+0.09*g2),sk)*cshade(vW.xz); gWater=smoothstep(0.45,0.6,mk.g);` + (osm ? ' { vec4 os=texture2D(uOsm,vMapUv); float ok=uOsmK*os.a; diffuseColor.rgb=mix(diffuseColor.rgb,os.rgb,ok); gWater*=1.0-ok; }' : ''))
+        diffuseColor.rgb=mix(diffuseColor.rgb,SNF*(0.93+0.09*g2),sk)*cshade(vW.xz); gWater=smoothstep(0.72,0.88,mk.g);` + (osm ? ' { vec4 os=texture2D(uOsm,vMapUv); float ok=uOsmK*os.a; diffuseColor.rgb=mix(diffuseColor.rgb,os.rgb,ok); gWater*=1.0-ok; }' : ''))
       .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);\n#include <opaque_fragment>');
   };
   return m;
@@ -100,13 +101,13 @@ function wallMat() {
 export class Land {
   constructor(scene, net, world, det) { world.land = this;
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
-    this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999;
+    this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999; this.hlad = new Map();
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;
     this.farInit(); this.fh = farHouses(); this.extra = null; this.over = []; this.full = false; this.mosty = new Mosty(this);
   }
 
   /** nový začiatok (iná stanica) */
-  origin(raw) { this.reset(); this.mosty.reset(); this.t = new Tiles(raw, this.net.base.replace(/siet\/$/, 'polia/')); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
+  origin(raw) { this.reset(); this.hlad = new Map(); this.mosty.reset(); this.t = new Tiles(raw, this.net.base.replace(/siet\/$/, 'polia/')); setMiesto((x, z) => jePole(raw.lat - z / raw.ky, raw.lon + x / raw.kx)); this.seg = new Map(); this.coarse = []; SHARE.uAlt.value = raw.h0; this.far.visible = false; for (const o of [this.farT, this.farH]) if (o) o.visible = false; this.fC = this.fJob = null; this.miss = 999; }
   add(res) { this.pribudli = 1; // koľaje po kúskoch do 25 m s výškou, pre násypy a zárezy
     for (const P of res) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1], a[5], b[5], a[6] && a[6] === b[6] ? a[6] : 0], k = Math.floor((a[0] + b[0]) / 2 / 50) + ',' + Math.floor((a[1] + b[1]) / 2 / 50); if (!this.seg.has(k)) this.seg.set(k, []); this.seg.get(k).push(s); if (i % 12 === 1) this.coarse.push([a[0], a[1], a[5]]); }
   }
@@ -163,6 +164,7 @@ export class Land {
     const st = (segs.length || mos.length || svah) && lod < 2 ? (lod ? 5 : 2.5) : lod === 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
     if (st < 6) { const b = g.slice(); for (let j = 1; j < m - 1; j++) for (let i = 1; i < m - 1; i++) { const k = j * m + i; b[k] = (g[k] * 4 + (g[k - 1] + g[k + 1] + g[k - m] + g[k + m]) * 2 + g[k - m - 1] + g[k - m + 1] + g[k + m - 1] + g[k + m + 1]) / 16; } g = b; }
     if (ces && ces.length && (svah || st < 6)) zarez(ces, g, m, ox - st, oz - st, st);
+    const vo = vody(tiles, ox, oz, C, (x, z, k, q) => this.demGrid(x, z, k, q), (f) => this.hladinaJazera(f)), hl = vo ? dno(vo, g, m, ox - st, oz - st, st) : null;
     if (mos.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.teren(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos);
     const plo = this.world.plochy.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15); if (segs.length || blds.length || plo.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.conform(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], segs, blds, plo);
     if (mos.length) { const ts = this.segs(ox - 40, oz - 40, ox + C + 40, oz + C + 40); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.najazd(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos, ts); }
@@ -180,19 +182,19 @@ export class Land {
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
     paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tiles.map((t) => ({ ...t, transportation: [] })) : tiles, tr, lod === 0, rola, ih);
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
-    const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; G.add(mesh);
-    const ch = { G, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], ih, ihv, rola, po: rola === false ? [] : tiles.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
+    const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; G.add(mesh); const vod = vo ? siet(vo, ox, oz, C, SHARE, mat.userData.mask.value) : null; if (vod) G.add(vod);
+    const ch = { G, hl, vod, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], ih, ihv, rola, po: rola === false ? [] : tiles.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
     if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; ch.ihG = old.ihG; if (old.ihG) G.add(old.ihG); if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { if (byv) this.drop(byv); this.objects(ch, tiles, segs, blds, mos); } ch.mp = mp; ch.mv = mos.map((M) => [M, M.ver]); ch.mz = mos.map((M) => ({ ...M }));
     this.ch.set(key, ch); this.scene.add(G); return ch;
   }
 
-  drop(c, keep) { this.scene.remove(c.G); if (!keep && c.ihG) c.ihG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); c.geo.dispose(); c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); c.mat.dispose(); if (c.osm) c.osm.dispose(); if (!keep) { if (c.imp) c.imp.geometry.dispose(); if (c.bld) c.bld.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
+  drop(c, keep) { this.scene.remove(c.G); if (c.vod) c.vod.userData.uprac(); if (!keep && c.ihG) c.ihG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); c.geo.dispose(); c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); c.mat.dispose(); if (c.osm) c.osm.dispose(); if (!keep) { if (c.imp) c.imp.geometry.dispose(); if (c.bld) c.bld.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
 
   /** výška povrchu a druh: [y, lúka 0–255, voda, les]; null = ešte nie je vygenerované */
   at(x, z) {
     const cx = Math.floor(x / C), cz = Math.floor(z / C), c = this.ch.get(cx + ',' + cz); if (!c) return null;
     const u = (x - cx * C) / c.st + 1, v = (z - cz * C) / c.st + 1, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, g = c.g, m = c.m, k = j * m + i, h = (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + m] * (1 - a) + g[k + m + 1] * a) * b;
-    const s = c.ms, q = (Math.min(s - 1, Math.floor((z - cz * C) / C * s)) * s + Math.min(s - 1, Math.floor((x - cx * C) / C * s))) * 4; return [h, c.mk[q], c.mk[q + 1], c.mk[q + 2]];
+    const s = c.ms, q = (Math.min(s - 1, Math.floor((z - cz * C) / C * s)) * s + Math.min(s - 1, Math.floor((x - cx * C) / C * s))) * 4; return [c.hl && c.mk[q + 1] > 90 && c.mk[q + 1] < 220 ? Math.max(h, c.hl[(b > 0.5 ? j + 1 : j) * m + (a > 0.5 ? i + 1 : i)]) : h, c.mk[q], c.mk[q + 1], c.mk[q + 2]]; // na vode výška hladiny, nie dna
   }
   /** smer riadkov na poli pri bode, null = nie je tu pole */
   riadky(x, z) {
@@ -221,6 +223,13 @@ export class Land {
       if (c.imp) { c.G.remove(c.imp); c.imp.geometry.dispose(); c.imp = null; } c.trees = T; if (T.length) { c.imp = this.trees.impostors(T, a * C, b * C); c.G.add(c.imp); if (this.vrstvy) c.imp.layers.set(VR.stromy); }
     } this.trees.last = null;
   }
+  /** hladina jazera je rovnaká vo všetkých dlaždiciach mapy, do ktorých zasahuje */
+  hladinaJazera(f) { const k = f.id || f; let h = this.hlad.get(k); if (h === undefined) this.hlad.set(k, h = hladina(f, (x, z, s, n) => this.demGrid(x, z, s, n))); return h; }
+  hladiny() { const o = []; for (const c of this.ch.values()) if (c.vod) o.push(c.vod); return o; }
+  /** kvalita vody 0–3 */
+  voda(vk) { kvalitaVody(vk, this.hladiny()); }
+  /** odraz krajiny vo vode, volá sa pred kreslením obrazu */
+  odraz(renderer, scene, cam, skry) { const T = this.trees, U = T.u.uNr, n = U.value; (this.odr ||= new Odraz()).kresli(renderer, scene, cam, this.hladiny(), [...skry, ...T.types.flatMap((t) => [t.leafM, t.trunkM])], () => { U.value = 1; }, () => { U.value = n; }); }
   y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
 
   objects(ch, tiles, segs, blds, mos = []) {
