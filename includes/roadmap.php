@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.232.0', '26. 12. 2026', 'Hranie na telefóne: prehľadné hlásenia, tlačidlá pri pákach, displej nezhasne. Map editor: ročné obdobie, časť dňa a čas zo zoznamu' ),
 		array( '0.231.0', '26. 12. 2026', 'Rušeň 749 „Bardotka“ s elektrickým kúrením vlaku' ),
 		array( '0.230.0', '26. 12. 2026', 'Vysielač Mních nad Ružomberkom podľa fotografií a vyše 2000 vysielačov a stožiarov po celom Slovensku: vysoké blikajú červeným svetlom, nižšie svietia. Komíny Mondi SCP v Ružomberku majú červené svetlá a dymí už aj menší komín.' ),
 		array( '0.229.0', '26. 12. 2026', 'Rušeň 735 „Pilštyk“ s vlastnou kabínou, verné podvozky radu 736' ),
