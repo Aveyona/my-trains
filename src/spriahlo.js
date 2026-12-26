@@ -37,7 +37,7 @@ export class Spriahlo {
   odpoj(nechaj = 0) {
     this.zavriVyber();     const { vlak, S, snd, toast } = this.h, k = vlak.loko, V = vlak.voz, id = 'm' + ++this.n; if (nechaj >= V.length) return; const H = vlak.at(k.bogie + V[nechaj].D - V[nechaj].z.len / 2), o = this.novy(id, null, ''), i = vlak.P.indexOf(H.p); this.plny = Math.max(this.plny, V.length); Object.assign(o, { voz: V.slice(nechaj), P: vlak.P.slice(0, i + 1).map((p) => ({ e: p.e, d: p.d })), H: obrat(obrat(H)), T: obrat(obrat(vlak.T)) }); o.prepocitaj(); this.M.set(id, o);
     vlak.voz = V.slice(0, nechaj); vlak.ids = null; vlak.prepocitaj(); vlak.T = vlak.at(vlak.L); while (vlak.P.length > 1 && vlak.P[0] !== vlak.T.p) vlak.P.shift(); for (const g of vlak.spr) if (g.parent) g.parent.remove(g);
-    S.power = 0; S.brake = Math.max(4, S.brake); o.pose(0, 0, 0); o.j = this.zapis(o); this.nech = true; this.h.locs(); snd.hit(0.5, 90); snd.puff(0.3, 1.2); this.h.hotovo(); const on = this.h.online(); toast((nechaj ? `Odpojené a zabrzdené vozne: ${V.length - nechaj}, pri rušni ostáva ${nechaj}` : 'Vozne sú odpojené a zabrzdené') + (on ? ', na trati ostanú pre všetkých hráčov' : '') + '. Späť ich pripojíš klávesom <b>G</b>, keď prídeš k nim.'); if (on) this.posli(o, on);
+    S.power = 0; S.brake = Math.max(4, S.brake); o.pose(0, 0, 0); o.j = this.zapis(o); this.nech = true; this.h.locs(); snd.tech.rozpojenie(o.voz.length); this.h.hotovo(); const on = this.h.online(); toast((nechaj ? `Odpojené a zabrzdené vozne: ${V.length - nechaj}, pri rušni ostáva ${nechaj}` : 'Vozne sú odpojené a zabrzdené') + (on ? ', na trati ostanú pre všetkých hráčov' : '') + '. Späť ich pripojíš klávesom <b>G</b>, keď prídeš k nim.'); if (on) this.posli(o, on);
   }
   /** uloží odstavené vozne na server, aby ich videli aj ostatní */
   async posli(o, on) {
@@ -99,14 +99,14 @@ export class Spriahlo {
     let R = o.P.map((p) => ({ e: p.e, d: p.d })); if (n.k === 'z') V.reverse(); else R = R.reverse().map((p) => ({ e: p.e, d: -p.d }));
     for (let i = 1; i < R.length; i++) { const key = R[i - 1].e * 2 + (R[i - 1].d > 0 ? 1 : 0), L = net.links.get(key) || [], j = L.findIndex((q) => q >> 1 === R[i].e); if (j >= 0) net.state.set(key, j); }
     this.M.delete(o.id); const L0 = vlak.L; vlak.voz = vlak.voz.concat(V); vlak.ids = null; vlak.prepocitaj(); vlak.vzad(vlak.L - L0); vlak.detail(vlak.det); this.nech = vlak.voz.length < this.plny; Object.assign(S, { power: 0, brake: Math.max(4, S.brake) });
-    this.h.locs(); snd.hit(0.8, 80); snd.puff(0.25, 0.9); this.h.hotovo(); toast(`Pripojené vozne: ${V.length}, spolu ich máš ${vlak.voz.length}.`);
+    this.h.locs(); snd.tech.spojenie(V.length); this.h.hotovo(); toast(`Pripojené vozne: ${V.length}, spolu ich máš ${vlak.voz.length}.`);
   }
   spoj(n) {
     if (this.h.vlak.voz.length) return this.pridaj(n);
     const { vlak, S, toast, snd } = this.h, o = n.o, V = o.voz, a = V[0], b = V[V.length - 1], N = o.at(a.D - a.z.bogie), Z = o.at(b.D + b.z.bogie), dl = b.D + b.z.bogie - a.D + a.z.bogie; let P = o.P.slice(o.P.indexOf(Z.p), o.P.indexOf(N.p) + 1).map((p) => ({ e: p.e, d: p.d })), H = { e: N.e, s: N.s, d: N.d }, T = { e: Z.e, s: Z.s, d: Z.d };
     if (n.k === 'z') { P = P.reverse().map((p) => ({ e: p.e, d: -p.d })); [H, T] = [obrat(T), obrat(H)]; V.reverse(); }
     this.M.delete(o.id); this.nech = V.length < this.plny; vlak.loko = this.h.spec(); vlak.voz = V; vlak.ids = null; vlak.P = P; vlak.H = H; vlak.T = T; vlak.prepocitaj(); vlak.vpred(vlak.L - dl); vlak.detail(vlak.det); Object.assign(S, { flip: 1, rev: 1, power: 0, brake: Math.max(4, S.brake), wheel: 0, sit: S.sit < 0 ? S.sit : 0 });
-    this.h.locs(); snd.hit(0.8, 80); snd.puff(0.25, 0.9); this.h.hotovo(); toast('Vozne sú pripojené. Skús brzdu a môžeš ísť, vpred je smer od vozňov.');
+    this.h.locs(); snd.tech.spojenie(V.length); this.h.hotovo(); toast('Vozne sú pripojené. Skús brzdu a môžeš ísť, vpred je smer od vozňov.');
   }
   /** iný hráč (alebo sledovaný vlak V) práve odpojil vozne: ostanú stáť na mieste, kým ich neohlási server */
   zanechane(V, uid) {
