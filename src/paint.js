@@ -62,9 +62,16 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   for (const f of roads) { const b = ROADS[f.c] >= 6.5; cesta(f, sirka(f) - (b ? 0.9 : 0.5), RC[f.c]); if (fine && f.c === 'track') line(f, 0.7, '#6d7a3a'); }
   if (fine) { g.lineCap = 'butt'; g.strokeStyle = '#d8d7cf'; g.lineWidth = 0.16; for (const f of roads) { const w = sirka(f); if (w < 6.5) continue; g.setLineDash(w > 9 ? [6, 12] : [3, 6]); g.stroke(stred(f)); } g.setLineDash([]); g.lineCap = 'round'; }
   each('landuse', (f) => { if (f.t === 3 && (f.c === 'dlazba' || f.c === 'piesok')) fill(f, f.c === 'piesok' ? '#d9c48f' : '#a58d79', '#000000'); }); // dlažba areálov prekryje cestičky z mapy
+  each('landuse', (f) => { if (f.c === 'povrch') { if (f.w) line(f, f.w, f.farba, f.maska); else { fill(f, f.farba, f.maska); if (f.kamen && fine) { g.fillStyle = kamene(g); g.fill(pathOf(f), 'evenodd'); } } } });
   each('landuse', (f) => { if (f.t === 3 && f.c === 'cistina') fill(f, '#5d7a2f', '#ff0000'); }); // vyrúbaná plocha v lese
   each('building', (f) => { if (f.t === 3) { const p = pathOf(f); g.strokeStyle = '#7f7a68'; g.lineWidth = 1.6; g.stroke(p); g.fillStyle = '#6b675c'; g.fill(p); m.fillStyle = m.strokeStyle = '#000000'; m.lineWidth = 2.4; m.stroke(p); m.fill(p); } });
   const vl = ihr && ihr.filter((q) => q.vl); if (vl && vl.length) malujIhriska(g, m, vl, k); // pridané v editore prekryje pôdorysy domov, ktoré tam boli
+}
+
+/** kamenný zához: vzorka 25 × 25 m */
+let KAM = null; function kamene(g) {
+  if (!KAM) { const q = document.createElement('canvas'); q.width = q.height = 512; const c = q.getContext('2d'); let s = 9; const n = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 3400; i++) { const x = n() * 512, y = n() * 512, r = 4 + n() * n() * 11, v = 100 + n() * 58 | 0, h = n() * 3; for (const a of [0, -512, 512]) for (const b of [0, -512, 512]) { c.fillStyle = 'rgba(30,29,27,.5)'; c.beginPath(); c.ellipse(x + a + 1, y + b + 1.4, r, r * 0.75, h, 0, 7); c.fill(); c.fillStyle = `rgb(${v},${v - 2},${v - 8})`; c.beginPath(); c.ellipse(x + a, y + b, r * 0.9, r * 0.66, h, 0, 7); c.fill(); } } KAM = q; }
+  const p = g.createPattern(KAM, 'repeat'); p.setTransform(new DOMMatrix().scale(25 / 512)); return p;
 }
 
 /** smer oráčiny podľa najdlhšej hranice poľa */

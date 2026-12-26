@@ -158,7 +158,7 @@ export class Land {
     const ihv = ihriska(this.t, ox - 6, oz - 6, ox + C + 6, oz + C + 6), vlast = (this.up ? this.up.ihriska() : []).map(([u, q, X, Z]) => Object.assign(zaznam(q, X, Z), { vl: u })).filter((q) => q.x1 > ox - 6 && q.x0 < ox + C + 6 && q.z1 > oz - 6 && q.z0 < oz + C + 6), ih = (this.up ? ihv.filter((q) => !this.up.skr(q.k === 16 ? 'tribuna' : 'ihrisko', q.x, q.z)) : ihv).concat(vlast); ihv.push(...vlast);
     const rola = obrys(this.t, ox, oz, ox + C, oz + C), tiles = need.filter(([a]) => a.ok === 1).map(([a]) => a.data).concat(this.extra ? [this.extra] : []), segs = this.segs(ox - REACH, oz - REACH, ox + C + REACH, oz + C + REACH), key = cx + ',' + cz;
     const blds = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15);
-    const mts = this.bezCiest ? null : this.mosty.dlazdice(need, ox, oz, ox + C, oz + C); if (!mts && !this.bezCiest) return null; const mos = this.bezCiest ? [] : this.mosty.okolo(mts, ox, oz, ox + C, oz + C);
+    const mts = this.bezCiest ? null : this.mosty.dlazdice(need, ox, oz, ox + C, oz + C); if (!mts && !this.bezCiest) return null; const mos = this.bezCiest ? [] : this.mosty.okolo(mts, ox, oz, ox + C, oz + C).filter((M) => !this.world.bezMostov.some((p) => M.B.some((q) => vnutri(p, q[0], q[1]))));
     const mp = this.mosty.podpis(mos), byv = this.ch.get(key), old = byv && byv.mp === mp ? byv : null; // most zmenil výšku: štvorec sa nakreslí celý znova
     const G = new THREE.Group(); G.position.set(ox, 0, oz);
     const ces = lod < 2 && !this.bezCiest ? useky(this, tiles, ox, oz, C) : null, svah = ces && ces.sklon > 0.25; // cesta v svahu potrebuje jemnejší terén

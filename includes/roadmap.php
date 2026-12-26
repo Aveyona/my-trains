@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.164.0', '26. 12. 2026', 'Priehrada Liptovská Mara podľa fotografií: trávnatý svah s lavičkami a žľabmi, kamenný zához, cesta na korune s lampami, vtokový objekt so žltým žeriavom a modrým mostom a elektráreň so štyrmi transformátormi. Obe stavby sú aj v map editore na karte Stavby.' ),
 		array( '0.163.0', '26. 12. 2026', 'Jazda ako naozaj: brzdy naskakujú postupne od rušňa dozadu, nákladné vozne brzdia a odbrzďujú pomalšie, spriahadlá sa pri rozjazde napínajú vozeň po vozni, preklz kolies cítiť a počuť, kabína sa jemne kýve na výhybkách a stykoch (dá sa vypnúť). Do áut a ľudí na trati môžu naraziť aj automatické vlaky a vlaky iných hráčov.' ),
 		array( '0.162.0', '26. 12. 2026', 'Nákladný rušeň 781 „Sergej“ s vlastnou kabínou podľa skutočného stanovišťa a priechodnou strojovňou' ),
 		array( '0.161.0', '26. 12. 2026', 'Kolízie všetkých vlakov: náraz do odstavených vozňov, zrážky automatických vlakov, vraky vozňov a určenie viny' ),
