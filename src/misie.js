@@ -27,7 +27,7 @@ export const TYPY_JAZDY = {
   servis: { n: 'Servis trate', t: 'S pracovníkmi opravuješ trať.' },
 };
 export const SERVIS = [['oprava koľaje', 0], ['trakčné vedenie', 1], ['podbíjanie koľaje', 2], ['kontrola trate', 3]];
-const DIESEL = ['754', '757', '750', '751', '752', '742', '721', '812', '840', '861', '69muv', '69muvr'], RUSNE_PRE = { osobak: ['163', '263', '162', '363', '812', '840', '861', '671', '660', '561'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383', '131', '183', '240', '230'], rusen: ['363', '162', '754', '110', '210', '742', '751'], servis: ['69muv', '69muvr'] };
+const DIESEL = ['754', '757', '750', '751', '752', '742', '721', '812', '840', '861', '69muv', '69muvr'], RUSNE_PRE = { osobak: ['163', '263', '162', '363', '812', '840', '861', '671', '660', '561', '460'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383', '131', '183', '240', '230'], rusen: ['363', '162', '754', '110', '210', '742', '751'], servis: ['69muv', '69muvr'] };
 /** dieselové rušne vhodné na druh vlaku, posunovacie len na krátke nákladné vlaky */
 const DIESEL_PRE = { osobak: ['754', '757', '750', '812', '840', '861'], rychlik: ['754', '757', '750'], ic: ['754', '757', '750'], nocny: ['754', '757', '750'], naklad: ['751', '752', '750', '757', '721', '742'], rusen: null };
 /** rušeň k misii; el = false: trať nemá trolej, zoznam kódov = napätia na trase (src/napatie.js), mam = rušne v ponuke hry, d = dĺžka trasy v metroch; motorový vozeň len na kratšie osobné vlaky */
