@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.167.0', '26. 12. 2026', 'Pešo sa hrá z tretej osoby, kláves C prepne na vlastné oči a koliesko mení vzdialenosť kamery. Ľudia už nevisia vo vzduchu, keď vlak odíde počas výstupu. Na peróne sa čaká len na osobný vlak, najviac 4 minúty pred ním a len na nástupišti, kam príde.' ),
 		array( '0.166.0', '26. 12. 2026', 'Rušeň 770 „Čmeliak“ s vlastným náterom a staršími podvozkami, spresnený prenášaný výkon 771' ),
 		array( '0.165.0', '26. 12. 2026', 'Zabudnuté vozne: keď odpojené vozne blokujú trať, posunovač ich odvezie na bočnú koľaj najbližšej stanice. Po 4 hodinách bez použitia zmiznú, keď pri nich nikto nie je.' ),
 		array( '0.164.0', '26. 12. 2026', 'Priehrada Liptovská Mara podľa fotografií: trávnatý svah s lavičkami a žľabmi, kamenný zához, cesta na korune s lampami, vtokový objekt so žltým žeriavom a modrým mostom a elektráreň so štyrmi transformátormi. Obe stavby sú aj v map editore na karte Stavby.' ),
