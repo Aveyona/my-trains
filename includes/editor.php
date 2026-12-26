@@ -230,6 +230,7 @@ function mytn_editor_render() {
 		'version'  => MYTN_VERSION,
 		'track'    => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
 		'napatie'  => mytn_data( 'napatie.json' ),
+		'sr'       => mytn_data( 'mapa-sr.json' ),
 		'trackVer' => '?ver=' . ( is_file( MYTN_DIR . 'assets/siet/index.json' ) ? filemtime( MYTN_DIR . 'assets/siet/index.json' ) : 0 ),
 		'okolia'   => mytn_okolia(),
 		'api'      => wp_make_link_relative( rest_url( 'my-trains/v1/editor' ) ),
@@ -253,8 +254,10 @@ function mytn_editor_render() {
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'editor.css' ) ); ?>">
 </head>
 <body>
-<div id="mytn-editor"><noscript>Editor potrebuje zapnutý JavaScript.</noscript></div>
+<div id="mytn-editor"><noscript><style>#mytn-enac{display:none}</style>Editor potrebuje zapnutý JavaScript.</noscript></div>
+<div id="mytn-enac" role="progressbar" aria-label="Načítanie mapy" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><div class="en"><b><?php echo $spravca ? 'Map editor' : 'Mapa krajiny'; ?></b><p role="status">Sťahujem editor…</p><ul></ul></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg ); ?>;</script>
+<script src="<?php echo esc_url( mytn_asset( 'editor-nac.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( mytn_asset( 'editor.js' ) ); ?>"></script>
 </body>
 </html>
