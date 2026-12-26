@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { BEZ_TONOV, cielObrazu } from './tonovanie.js';
 import { MEADOW } from './nature.js';
 import { pathOf } from './tiles.js';
+import { PRUD_GLSL, balvany, lavice, platPrudu, plytcina, prud, vlnky } from './prud.js';
 
 const OK = 60, KROK = 10; // okraj rastra v metroch okolo štvorca, sieť hladiny
 /** jazerá, rybníky a rieky s plochou; bazény a potoky (čiary) sa ďalej maľujú do povrchu */
@@ -27,13 +28,15 @@ function vzdialenosti(F, ox, oz, N) {
   for (let i = 0; i < D.length; i++) D[i] = A[i] ? A[i] - 0.5 : 0.5 - B[i]; return D;
 }
 
-/** vody v štvorci krajiny; lev(f) = hladina jazera. null = nie je tu žiadna */
-export function vody(tiles, ox, oz, C, dem, lev) {
+/** vody v štvorci krajiny; lev(f) = hladina jazera, blizko = pri trati (rieka dostane balvany). null = nie je tu žiadna */
+export function vody(tiles, ox, oz, C, dem, lev, blizko) {
   const N = C + 2 * OK, J = new Map(), R = []; for (const t of tiles) for (const f of t.water || []) { if (!jeVoda(f) || f.x1 < ox - OK || f.x0 > ox + C + OK || f.z1 < oz - OK || f.z0 > oz + C + OK) continue; if (f.c === 'river' || f.c === 'canal' || f.c === 'ocean') R.push(f); else { const h = lev(f), k = Math.round(h * 20); if (!J.has(k)) J.set(k, { h, F: [] }); J.get(k).F.push(f); } }
   const S = []; for (const q of J.values()) { const D = vzdialenosti(q.F, ox, oz, N); if (D) S.push({ D, max: 3.4, y: () => q.h }); }
   if (R.length) { const D = vzdialenosti(R, ox, oz, N); if (D) S.push({ D, max: 1.7, rieka: 1, y: rieka(D, N, ox, oz, C, dem) }); }
   if (!S.length) return null; const d = (s, x, z) => { const u = Math.max(0, Math.min(N - 1.001, x - ox + OK - 0.5)), v = Math.max(0, Math.min(N - 1.001, z - oz + OK - 0.5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * N + i, D = s.D; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + N] * (1 - a) + D[k + N + 1] * a) * b; };
-  return { S, N, d, naj(x, z) { let b = null, m = -1e9; for (const s of S) { const q = d(s, x, z); if (q > m) { m = q; b = s; } } return [b, m]; } };
+  const V = { S, N, d, naj(x, z) { let b = null, m = -1e9; for (const s of S) { const q = d(s, x, z); if (q > m) { m = q; b = s; } } return [b, m]; } };
+  const r = S.find((s) => s.rieka); if (r) { const dr = (x, z) => d(r, x, z), pr = prud(tiles, ox, oz, C, r, dr), LV = blizko ? lavice(ox, oz, C, 40, pr, dr) : [], B = blizko ? balvany(ox, oz, C, 12, pr, dr, LV) : []; V.prud = { t: platPrudu(ox, oz, pr, dr, B), r, d: dr, LV, lv: LV.filter(([x, z]) => x >= ox && x < ox + C && z >= oz && z < oz + C), B: B.filter(([x, z]) => x >= ox && x < ox + C && z >= oz && z < oz + C) }; }
+  return V;
 }
 /** hladina rieky: v každom uzle 10 m nízka hodnota z výšok vody v okolí 30 m, preto naprieč nestúpa k brehu */
 function rieka(D, N, ox, oz, C, dem) {
@@ -63,7 +66,10 @@ vR=uRM*w;
 #endif
 #include <fog_vertex>
 }`;
-const frag = () => `uniform vec3 uSun,uSunC,uZen,uHor; uniform float uT,uNight,uMok; uniform vec2 uSn; uniform sampler2D uD,uMask; varying vec3 vW; varying vec2 vU; varying float vE;
+const frag = () => `#ifdef RIEKA
+${PRUD_GLSL}
+#endif
+uniform vec3 uSun,uSunC,uZen,uHor; uniform float uT,uNight,uMok; uniform vec2 uSn; uniform sampler2D uD,uMask; varying vec3 vW; varying vec2 vU; varying float vE;
 #ifdef ODRAZ
 uniform sampler2D uRef; uniform float uRY,uRK; varying vec4 vR;
 ${BEZ_TONOV}
@@ -88,6 +94,18 @@ void main(){
  float e=0.4+ds*0.004;
 #endif
  vec2 p=vW.xz; float h0=vlny(p,t,jem); vec3 N=normalize(vec3((h0-vlny(p+vec2(e,0.0),t,jem))/e*0.16*sila,1.0,(h0-vlny(p+vec2(0.0,e),t,jem))/e*0.16*sila));
+#ifdef RIEKA
+ vec4 pd=texture2D(uP,vU); float rv=pd.b*3.0, jr=smoothstep(0.05,0.3,rv), pn=0.0; vec2 sr=(pd.rg*2.0-1.0)*rv; if(jr>0.0){ // vlnky unáša prúd, v perejach sú vyššie a spenené
+  float fo=mtN(p*0.06)*2.0, dal=1.0-smoothstep(120.0,700.0,ds)*0.6; vec3 a=prud(p,sr*0.8,t,15.0,5.0,fo); vec2 gr=(a.rg-0.498)*0.75; float hv=a.b*0.6;
+#if VK >= 1
+  vec3 b=prud(p,sr,t,5.3,2.6,fo*1.7); gr+=(b.rg-0.498)*0.62*jem; hv+=b.b*0.4;
+#endif
+#if VK >= 2
+  gr+=(prud(p,sr*1.1,t,1.9,1.3,fo*2.3).rg-0.498)*0.4*(1.0-smoothstep(15.0,90.0,ds));
+#endif
+  gr*=(0.32+0.24*rv+0.85*pd.a)*dal*smoothstep(-0.6,2.0,breh+0.6)*(1.0+uMok*0.3); N=normalize(mix(N,vec3(-gr.x,1.0,-gr.y),jr)); h0=mix(h0,0.45+hv*0.7,jr); hl*=mix(1.0,(0.35+1.1*mtN(p*0.075))*(1.0-0.5*pd.a),jr); // plytčiny a jamy
+  pn=smoothstep(0.50,0.86,hv+pd.a*0.42)*smoothstep(0.10,0.55,pd.a)*jr; }
+#endif
  vec3 R=reflect(vd,N); R.y=abs(R.y); float f=0.022+0.978*pow(1.0-max(dot(-vd,N),0.0),5.0), den=1.0-uNight*0.93;
  vec3 sk=mix(uHor,uZen,pow(clamp(R.y,0.0,1.0),0.55));
 #if VK >= 1
@@ -96,7 +114,11 @@ void main(){
 #ifdef ODRAZ
  { vec2 q=vR.xy/vR.w+N.xz*vec2(0.55,0.9)*mix(0.35,0.10,smoothstep(20.0,400.0,ds)); float rk=uRK*(1.0-smoothstep(0.35,1.3,abs(vW.y-uRY)))*step(0.0,vR.w); if(rk>0.0) sk=mix(sk,min(bezTonov(texture2D(uRef,clamp(q,0.002,0.998)).rgb),vec3(4.0)),rk); }
 #endif
- vec3 plyt=vec3(0.115,0.125,0.066), hlb=vec3(0.010,0.042,0.046), telo=mix(plyt,hlb,1.0-exp(-hl*0.95))*den*(0.55+0.9*dot(uHor,vec3(0.33)));
+ vec3 plyt=vec3(0.115,0.125,0.066), hlb=vec3(0.010,0.042,0.046);
+#ifdef RIEKA
+ plyt=mix(plyt,vec3(0.135,0.128,0.075),jr); hlb=mix(hlb,vec3(0.014,0.052,0.040),jr); f*=1.0-0.22*jr;
+#endif
+ vec3 telo=mix(plyt,hlb,1.0-exp(-hl*0.95))*den*(0.55+0.9*dot(uHor,vec3(0.33)));
  vec3 c=mix(telo,sk,clamp(f,0.0,0.92)); float al=okr;
  float zr=max(dot(R,uSun),0.0);
 #if VK >= 2
@@ -107,6 +129,9 @@ void main(){
 #else
  c+=uSunC*pow(zr,220.0)*5.0*(1.0-uNight);
 #endif
+#ifdef RIEKA
+ c=mix(c,vec3(0.66,0.71,0.71)*(den+0.03),pn*0.72); al=max(al,pn*0.8*okr);
+#endif
  gl_FragColor=vec4(c,al);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -114,21 +139,22 @@ void main(){
 }`;
 /** spoločné hodnoty odrazu; VODA.vk je stupeň 0–3 */
 export const VODA = { vk: 3, u: { uRef: { value: null }, uRM: { value: new THREE.Matrix4() }, uRY: { value: 0 }, uRK: { value: 0 } } };
-const definy = () => ({ VK: VODA.vk, ...(VODA.vk >= 3 ? { ODRAZ: 1 } : {}) });
+const definy = (r) => ({ ...(r ? { RIEKA: 1 } : {}), VK: VODA.vk, ...(VODA.vk >= 3 ? { ODRAZ: 1 } : {}) });
 
 /** hladina v štvorci: sieť 10 m, presný breh určí maska povrchu */
 export function siet(V, ox, oz, C, svet, mask) {
   const p = [], ae = [], ix = [], n = C / KROK + 1, Q = new Uint8Array(208 * 208); let y0 = 0, pocet = 0;
   for (const s of V.S) { const b = p.length / 3, o = new Int32Array(n * n).fill(-1), iny = V.S.length > 1, uz = (i, j) => { const k = j * n + i; if (o[k] >= 0) return o[k]; const x = ox + i * KROK, z = oz + j * KROK, d = V.d(s, x, z), y = s.y(x, z); let m = 99; if (iny) for (const q of V.S) if (q !== s) m = Math.min(m, d - V.d(q, x, z)); p.push(i * KROK, y, j * KROK); ae.push(m); y0 += y; pocet++; return (o[k] = p.length / 3 - 1); };
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { let m = -99; for (let v = 0; v <= 2; v++) for (let u = 0; u <= 2; u++) m = Math.max(m, V.d(s, ox + (i + u / 2) * KROK, oz + (j + v / 2) * KROK)); if (m < -5) continue; const a = uz(i, j), c = uz(i + 1, j), d = uz(i, j + 1), e = uz(i + 1, j + 1); ix.push(a, d, c, c, d, e); } void b; }
-  if (!ix.length) return null; for (let j = 0; j < 208; j++) for (let i = 0; i < 208; i++) { let m = -99; for (const s of V.S) m = Math.max(m, s.D[(j + OK - 4) * V.N + i + OK - 4]); Q[j * 208 + i] = Math.max(0, Math.min(255, m / 24 * 255)); }
+  if (!ix.length) return null; for (let j = 0; j < 208; j++) for (let i = 0; i < 208; i++) { let m = -99; for (const s of V.S) m = Math.max(m, s.D[(j + OK - 4) * V.N + i + OK - 4]); if (V.prud && V.prud.LV.length && m > 0) m = plytcina(V.prud.LV, ox + i - 3.5, oz + j - 3.5, m); Q[j * 208 + i] = Math.max(0, Math.min(255, m / 24 * 255)); }
   const t = new THREE.DataTexture(Q, 208, 208, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('ae', new THREE.Float32BufferAttribute(ae, 1)); g.setIndex(ix);
-  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: t }, uMask: { value: mask } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k];
-  const o = new THREE.Mesh(g, m); o.renderOrder = -1; o.userData.hy = y0 / pocet; o.userData.uprac = () => { g.dispose(); t.dispose(); m.dispose(); }; return o;
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(V.prud), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: t }, uMask: { value: mask } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k];
+  if (V.prud) { m.uniforms.uP = { value: V.prud.t }; m.uniforms.uV = { value: vlnky() }; }
+  const o = new THREE.Mesh(g, m); o.renderOrder = -1; o.userData.rieka = !!V.prud; o.userData.hy = y0 / pocet; o.userData.uprac = () => { g.dispose(); t.dispose(); m.dispose(); if (V.prud) V.prud.t.dispose(); }; return o;
 }
 /** zmena kvality na už postavených hladinách */
-export function kvalitaVody(vk, siete) { if (VODA.vk === vk) return; VODA.vk = vk; if (vk < 3) VODA.u.uRK.value = 0; for (const o of siete) { o.material.defines = definy(); o.material.needsUpdate = true; } }
+export function kvalitaVody(vk, siete) { if (VODA.vk === vk) return; VODA.vk = vk; if (vk < 3) VODA.u.uRK.value = 0; for (const o of siete) { o.material.defines = definy(o.userData.rieka); o.material.needsUpdate = true; } }
 
 /** skutočný odraz krajiny na najbližšej hladine; kreslí sa len pri plných detailoch a keď je voda na dohľad */
 export class Odraz {

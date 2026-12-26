@@ -57,7 +57,7 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   if (ihr && ihr.length) malujIhriska(g, m, ihr, k);
   const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
   each('waterway', (f) => { if (f.t !== 2 || f.b === 'tunnel') return; const w = f.c === 'river' ? 9 : f.c === 'canal' ? 5 : f.c === 'stream' ? 2.4 : 1.4; line(f, w + 3, '#56682f', '#000000'); line(f, w, '#2f4a4a', '#00ff00'); });
-  each('water', (f) => { if (f.t === 3 && f.b !== 'tunnel') { const v = jeVoda(f); fill(f, v ? '#5b563f' : '#2f4a4a', v ? '#00a000' : '#00ff00'); } }); // dno; hladinu kreslí voda.js, maska 160 jej určí breh
+  each('water', (f) => { if (f.t === 3 && f.b !== 'tunnel') { const v = jeVoda(f); fill(f, v ? '#5b563f' : '#2f4a4a', v ? '#00a000' : '#00ff00'); if (v && f.c === 'river' && fine) { g.globalAlpha = 0.5; g.fillStyle = kamene(g); g.fill(pathOf(f), 'evenodd'); g.globalAlpha = 1; } } }); // dno; hladinu kreslí voda.js, maska 160 jej určí breh
   for (const [a] of tracks) { g.strokeStyle = '#7c745f'; m.strokeStyle = '#000000'; g.lineWidth = m.lineWidth = 9; for (const c of [g, m]) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); c.stroke(); } }
   const roads = []; each('transportation', (f) => { if (f.t === 2 && ROADS[f.c] && !f.b) roads.push(f); });
   roads.sort((a, b) => ROADS[a.c] - ROADS[b.c]);
@@ -76,9 +76,11 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
 }
 
 /** kamenný zához: vzorka 25 × 25 m */
-let KAM = null; function kamene(g) {
+let KAM = null; export function kamenVzor() {
   if (!KAM) { const q = document.createElement('canvas'); q.width = q.height = 512; const c = q.getContext('2d'); let s = 9; const n = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 3400; i++) { const x = n() * 512, y = n() * 512, r = 4 + n() * n() * 11, v = 100 + n() * 58 | 0, h = n() * 3; for (const a of [0, -512, 512]) for (const b of [0, -512, 512]) { c.fillStyle = 'rgba(30,29,27,.5)'; c.beginPath(); c.ellipse(x + a + 1, y + b + 1.4, r, r * 0.75, h, 0, 7); c.fill(); c.fillStyle = `rgb(${v},${v - 2},${v - 8})`; c.beginPath(); c.ellipse(x + a, y + b, r * 0.9, r * 0.66, h, 0, 7); c.fill(); } } KAM = q; }
-  const p = g.createPattern(KAM, 'repeat'); p.setTransform(new DOMMatrix().scale(25 / 512)); return p;
+  return KAM;
+}
+function kamene(g) { const p = g.createPattern(kamenVzor(), 'repeat'); p.setTransform(new DOMMatrix().scale(25 / 512)); return p;
 }
 
 /** smer oráčiny podľa najdlhšej hranice poľa */

@@ -45,6 +45,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/ihriska.js`, `assets/ihriska/` | športoviská: povrch, čiary, bránky, siete, ploty, tribúny, detské ihriská (vytvára `tools/ihriska.py`) |
 | `src/modely/stavby/mara.js` | priehrada Liptovská Mara: hrádza s cestou, vtokový objekt s modrým mostom a elektráreň |
 | `src/editor-nac.js` | obrazovka načítania map editora: koľajová sieť Slovenska, kreslí sa vo vlákne na pozadí |
+| `src/prud.js` | tečúca rieka: smer a rýchlosť prúdu, pereje podľa spádu, štrkové lavice a balvany |
 | `src/voda.js` | jazerá a rieky: vodorovná hladina, dno, vlny, priehľadnosť pri brehu a odraz krajiny podľa kvality |
 | `src/trolej.js`, `src/drot.js` | trakčné vedenie, stožiare a tenké drôty |
 | `src/rozhlas.js`, `assets/hlasy/` | rozhlas v stanici a vo vlaku skladaný z nahrávok (vytvára `tools/hlasy.py`) |
