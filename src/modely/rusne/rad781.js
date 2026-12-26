@@ -94,7 +94,7 @@ function exterier(M) {
   const lb = zf(1.0, 1.36) + 0.07, lc = zf(1.27, 1.33) + 0.075, V = zloz(b, sk, [-1, 1].map((e) => ({ b: [[0.98, 1.36, e * lb, 0.108], [0, 3.93, e * 8.108, 0.15]], c: [[1.25, 1.33, e * lc, 0.07]] })), 8.6), { napisy, label } = pisar(V.g);
   const glass = new THREE.Mesh(gl.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.55 })); V.g.add(glass);
   for (const s of [-1, 1]) { const r = s * Math.PI / 2; label(M.cislo, 0.7, 0.13, s * (W + 0.0205), 2.63, -0.2, r); label('SK-ŽSR 92 56 2 ' + M.cislo, 2.6, 0.13, s * (W + 0.0015), 1.44, 0.4, r, 'ram'); label('17,55 m', 0.5, 0.085, s * (W + 0.0015), 1.44, 3.3, r, 'ram'); label('Hmot. 116 t   100 km/h', 1.4, 0.085, s * (W + 0.0015), 1.44, -2.4, r, 'ram'); } for (const e of [-1, 1]) label(M.cislo, 0.82, 0.155, 0, 1.36, e * 8.1305, e > 0 ? 0 : Math.PI);
-  return { body: V.g, head: V.head, bogies: [-1, 1].map(() => podvozok3(POD, 2.1)), lamps: V.lamps, spots: V.spots, napisy, dym: [0.1, 4.62, 2.3], ziara: { biela: [[-0.98, 1.36, lb + 0.1], [0.98, 1.36, lb + 0.1], [0, 3.93, 8.25]], cervena: [[-1.25, 1.33, lc + 0.08], [1.25, 1.33, lc + 0.08]] } };
+  return { body: V.g, head: V.head, bogies: [-1, 1].map(() => podvozok3(POD, 2.1, 0)), lamps: V.lamps, spots: V.spots, napisy, dym: [0.1, 4.62, 2.3], ziara: { biela: [[-0.98, 1.36, lb + 0.1], [0.98, 1.36, lb + 0.1], [0, 3.93, 8.25]], cervena: [[-1.25, 1.33, lc + 0.08], [1.25, 1.33, lc + 0.08]] } };
 }
 
 /** stanovište rušňovodiča: vodorovná doska s ôsmimi prístrojmi okolo kontrolky, polkruhový volant, za ním skrinka s dvomi tlakomermi a rýchlomer vo vlastnej skrini */

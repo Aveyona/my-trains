@@ -1,4 +1,4 @@
-// Rad 771 „Čmeliak“ (SMZ Dubnica nad Váhom, T 669.1, 1969–1972): šesťnápravový posunovací rušeň s dlhou a krátkou kapotou. Vlastný model podľa rozmerov a fotografií skutočných rušňov.
+// Rady 770 a 771 „Čmeliak“ (ČKD Praha a SMZ Dubnica nad Váhom, T 669.0 a T 669.1, 1967–1972): šesťnápravový posunovací rušeň s dlhou a krátkou kapotou. 770 má iné zavesenie podvozkov a náter. Vlastný model podľa rozmerov a fotografií skutočných rušňov.
 // Kabína je o DY vyššie než v rušni 742: vnútro sa stavia v spoločnej výške (kapota.js) a celé sa zdvihne.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
@@ -6,14 +6,14 @@ import { plocha, lano } from './plast.js';
 import { K as S } from './rad75x.js';
 import { CI, CH, AL, F, BG, kapota, zaluzia, zabradlie, spodok, pisar, kabinaVonku, zloz, reflektor, vnutro, opakovac } from './kapota.js';
 
-const L = 8.0, LB = 8.62, Y = 1.85, DY = 0.2, H = 0.83, ZE = 7.45, YV = 3.74, OS = -4.3, HK = 1.07, PIV = 4.33, KO = 0.525;
-const P = [[H, Y], [H, YV], [0.81, 3.92], [0.72, 4.09], [0.54, 4.23], [0.28, 4.32], [0, 4.35]], PASY = [2.78, 2.86, 2.94, 3.5, 3.58, 3.66], ZP = OS - HK, ZK = OS + HK;
+const L = 8.0, Y = 1.85, DY = 0.2, H = 0.83, ZE = 7.45, YV = 3.74, OS = -4.3, HK = 1.07, PIV = 4.33, KO = 0.525;
+const P = [[H, Y], [H, YV], [0.81, 3.92], [0.72, 4.09], [0.54, 4.23], [0.28, 4.32], [0, 4.35]],  ZP = OS - HK, ZK = OS + HK;
 const okna = (d) => ({ bok: [[-5.16, -4.67, 2.87 - d, 3.58 - d], [-4.56, -4.06, 2.87 - d, 3.58 - d], [-3.96, -3.46, 2.87 - d, 3.58 - d]], celo: [[0.93, 1.39, 2.88 - d, 3.6 - d]] });
-const KAB = (d) => ({ vmax: 90, os: OS, HK, X: 1.47, H, YS: 3.72 - d, YT: 3.9 - d, plne: 0, pasy: d ? [] : [2.78], okna: okna(d), celo: okna(d).celo, pristr: -0.45 });
+const KAB = (d, M) => ({ vmax: 90, os: OS, HK, X: 1.47, H, YS: 3.72 - d, YT: 3.9 - d, plne: 0, pasy: d ? [] : [M.pasy[0]], okna: okna(d), celo: okna(d).celo, pristr: -0.45 });
 
 /** kapoty, zábradlie a ochodza: kreslia sa zvonku aj v pohľade z kabíny */
-function kapoty(b, f) {
-  const { HO, PA, ST, ZA } = f, farba = (y) => (y > YV + 0.02 ? ST : (y > PASY[0] && y < PASY[1]) || (y > PASY[2] && y < PASY[3]) || (y > PASY[4] && y < PASY[5]) ? PA : HO), X = H + 0.004, SK = 0x1c2a20;
+function kapoty(b, M) {
+  const { HO, PA, ST, ZA, ZL } = M.f, PASY = M.pasy, farba = (y) => (y > YV + 0.02 ? ST : PASY.some((q, i) => !(i % 2) && y > q && y < PASY[i + 1]) ? PA : HO), X = H + 0.004, SK = 0x1c2a20;
   kapota(b, P, -ZE, ZP, PASY, farba, [1, 0]); kapota(b, P, ZK, ZE, PASY, farba, [0, 1]);
   // čelá sa hore vykláňajú dopredu ako šilt čiapky
   for (const e of [-1, 1]) { const zf = (y) => e * (ZE + 0.2 * Math.min(1, Math.max(0, (y - YV) / 0.3))), c = [0, 3.6, e * 6.5]; for (let i = 2; i < P.length; i++) { const [[a, y0], [q, y1]] = [P[i - 1], P[i]]; plocha(b, [[-a, y0, zf(y0)], [a, y0, zf(y0)], [q, y1, zf(y1)], [-q, y1, zf(y1)]], ST, c); for (const s of [-1, 1]) { plocha(b, [[s * a, y0, e * ZE], [s * a, y0, zf(y0)], [s * q, y1, zf(y1)], [s * q, y1, e * ZE]], ST, c); b.rod([s * a, y0, zf(y0)], [s * q, y1, zf(y1)], 0.016, ST, 7); } } }
@@ -21,7 +21,7 @@ function kapoty(b, f) {
     // dvierka: škáry, kľučky, vodorovné lišty
     const D = [-2.62, -2.08, -1.54, -1.0, -0.46, 0.08, 0.62, 1.16, 1.7, 2.24, 2.78, 3.32, 6.12, 6.72, -5.9, -6.5, -7.05]; for (const z of D) b.box(s * X, 2.77, z, 0.006, 1.72, 0.012, SK); for (const [a, c] of [[-2.62, 3.32], [6.0, 7.2], [-7.2, -5.6]]) for (const y of [1.92, 3.62]) b.box(s * X, y, (a + c) / 2, 0.006, 0.012, c - a, SK); for (const z of D) if (z !== 3.32 && z !== -7.05) b.box(s * (X + 0.012), 2.55, z + 0.08, 0.02, 0.13, 0.03, 0x17191a);
     // vysoké žalúzie trakčného generátora pri kabíne, malé na dvierkach, chladič s tromi poľami
-    for (const z of [-2.35, -1.81, -1.27]) zaluzia(b, s, H, z - 0.18, z + 0.18, 2.98, 3.46, () => 0x9a8a66, 0.055); for (const z of [-0.73, 2.51]) zaluzia(b, s, H, z - 0.13, z + 0.13, 3.12, 3.44, farba, 0.045); for (const z of [-5.62, -6.2]) zaluzia(b, s, H, z - 0.15, z + 0.15, 3.04, 3.44, () => 0x9a8a66, 0.05);
+    for (const z of [-2.35, -1.81, -1.27]) zaluzia(b, s, H, z - 0.18, z + 0.18, 2.98, 3.46, () => ZL, 0.055); for (const z of [-0.73, 2.51]) zaluzia(b, s, H, z - 0.13, z + 0.13, 3.12, 3.44, farba, 0.045); for (const z of [-5.62, -6.2]) zaluzia(b, s, H, z - 0.15, z + 0.15, 3.04, 3.44, () => ZL, 0.05);
     b.box(s * (H + 0.02), 3.2, 4.78, 0.045, 1.08, 2.24, ST); for (const [a, c] of [[3.72, 4.42], [4.5, 5.1], [5.18, 5.84]]) zaluzia(b, s, H + 0.045, a, c, 2.72, 3.68, () => 0x6f7a62, 0.07);
     // zábradlie na ochodzi, oblúky madiel na rohoch čelníka
     zabradlie(b, s, ZK + 0.12, 7.05, 8, Y, 2.73, 1.43, ZA); zabradlie(b, s, -7.05, ZP - 0.12, 2, Y, 2.73, 1.43, ZA);
@@ -29,23 +29,23 @@ function kapoty(b, f) {
   }
 }
 /** trojnápravový podvozok: kyvné ramená ložísk, vinuté pružiny a tlmiče, rázvor 2 × 2 m */
-export function podvozok3(farba, R = 2.0) {
+export function podvozok3(farba, R = 2.0, zav = 2) {
   const B = new THREE.Group(), f = new Builder(); for (const s of [-1, 1]) {
     f.box(s * 1.06, 0.93, 0, 0.17, 0.26, 5.7, farba).box(s * 1.06, 0.79, 0, 0.21, 0.03, 5.6, farba); for (const k of [-1, 1]) f.box(s * 1.06, 0.86, k * 2.9, 0.19, 0.34, 0.14, farba);
     for (const z of [-R, 0, R]) { f.box(s * 1.1, KO, z, 0.27, 0.36, 0.36, 0x33373a).rod([s * 1.22, KO, z], [s * 1.3, KO, z], 0.15, 0x7a7f82, 20).rod([s * 1.3, KO, z], [s * 1.31, KO, z], 0.1, 0x55595b, 14); for (let i = 0; i < 4; i++) f.rod([s * 1.3, KO + Math.cos(i * 1.571 + 0.785) * 0.115, z + Math.sin(i * 1.571 + 0.785) * 0.115], [s * 1.318, KO + Math.cos(i * 1.571 + 0.785) * 0.115, z + Math.sin(i * 1.571 + 0.785) * 0.115], 0.016, 0xb3b6b4, 6);
       const k = z > 0 ? -1 : 1; /* rameno smeruje do stredu podvozka */ f.rod([s * 1.14, KO, z], [s * 1.14, 0.62, z + k * 0.78], 0.075, 0x3a3f42, 10).rod([s * 1.05, 0.62, z + k * 0.78], [s * 1.25, 0.62, z + k * 0.78], 0.09, 0x6d7270, 14).box(s * 1.12, 0.74, z + k * 0.78, 0.12, 0.24, 0.16, farba);
       for (const q of [-0.33, 0.33]) { f.box(s * 1.14, 0.42, z + q, 0.22, 0.05, 0.24, 0x33373a); for (let i = 0; i < 6; i++) f.rod([s * 1.14, 0.46 + i * 0.056, z + q], [s * 1.14, 0.492 + i * 0.056, z + q], 0.095, i % 2 ? 0x8a9092 : 0x5b6063, 12); } f.rod([s * 1.3, 0.96, z - k * 0.5], [s * 1.3, 0.5, z - k * 0.42], 0.034, 0x2b2f31, 9).rod([s * 1.3, 0.74, z - k * 0.462], [s * 1.3, 0.48, z - k * 0.417], 0.048, 0x7a8184, 10); }
-    // závesky a vahadlo radu 771, brzdové valce, klátiky, piesok
-    for (const z of [-1.0, 1.0]) f.rod([s * 1.24, 1.26, z], [s * 1.24, 0.86, z], 0.04, 0x8d9294, 10).box(s * 1.24, 0.9, z, 0.12, 0.09, 0.2, 0x3a3f42); f.box(s * 1.24, 1.1, 0, 0.08, 0.12, 2.1, 0x44494c); for (const k of [-1, 1]) { f.rod([s * 1.2, 1.12, k * 2.72], [s * 1.2, 1.12, k * 2.34], 0.1, 0x3a3f42, 14); f.box(s * 1.04, 0.7, k * 2.94, 0.16, 0.3, 0.12, 0x33383b).rod([s * 0.98, 0.58, k * 2.86], [s * 0.8, 0.12, k * 2.72], 0.022, CI, 6); } for (const z of [-R, 0, R]) for (const q of [-0.6, 0.6]) f.box(s * 0.76, 0.52, z + q, 0.09, 0.3, 0.07, 0x5a4a3c); }
+    // zav: 0 bez závesiek, 1 závesky radu 770, 2 aj s vahadlom radu 771; brzdové valce, klátiky, piesok
+    if (zav) for (const z of [-1.0, 1.0]) f.rod([s * 1.24, 1.26, z], [s * 1.24, 0.86, z], 0.04, 0x8d9294, 10).box(s * 1.24, 0.9, z, 0.12, 0.09, 0.2, 0x3a3f42); if (zav > 1) f.box(s * 1.24, 1.1, 0, 0.08, 0.12, 2.1, 0x44494c); for (const k of [-1, 1]) { f.rod([s * 1.2, 1.12, k * 2.72], [s * 1.2, 1.12, k * 2.34], 0.1, 0x3a3f42, 14); f.box(s * 1.04, 0.7, k * 2.94, 0.16, 0.3, 0.12, 0x33383b).rod([s * 0.98, 0.58, k * 2.86], [s * 0.8, 0.12, k * 2.72], 0.022, CI, 6); } for (const z of [-R, 0, R]) for (const q of [-0.6, 0.6]) f.box(s * 0.76, 0.52, z + q, 0.09, 0.3, 0.07, 0x5a4a3c); }
   f.box(0, 0.86, 0, 2.0, 0.2, 5.0, 0x2b2f31); for (const z of [-R, 0, R]) f.box(0, 0.6, z + (z > 0 ? -0.56 : 0.56), 1.1, 0.56, 0.6, 0x33383a); const fm = new THREE.Mesh(f.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.2 })); fm.castShadow = true; B.add(fm);
   const W = new Builder(); for (const s of [-1, 1]) { W.rod([s * 0.69, 0, 0], [s * 0.82, 0, 0], KO, 0x8d8983, 40).rod([s * 0.675, 0, 0], [s * 0.69, 0, 0], KO + 0.03, 0x9a9da0, 40).rod([s * 0.82, 0, 0], [s * 0.826, 0, 0], KO - 0.015, 0xcfd1cd, 40).rod([s * 0.826, 0, 0], [s * 0.83, 0, 0], KO - 0.075, 0x4b4744, 34).rod([s * 0.83, 0, 0], [s * 0.86, 0, 0], 0.17, 0x7a756f, 18); for (let k = 0; k < 6; k++) { const a = k * 1.0472; W.rod([s * 0.829, Math.cos(a) * 0.3, Math.sin(a) * 0.3], [s * 0.836, Math.cos(a) * 0.3, Math.sin(a) * 0.3], 0.055, 0x2b2825, 14); } } W.rod([-0.7, 0, 0], [0.7, 0, 0], 0.1, 0x4a4541, 10);
   const wg = W.build(), wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.45 }); B.userData.wheels = [-R, 0, R].map((z) => { const m = new THREE.Mesh(wg, wm); m.position.set(0, KO, z); m.castShadow = true; B.add(m); return m; }); return B;
 }
 
 function exterier(M) {
-  const b = new Builder(), sk = new Builder(), { HO, PA, ST, KS, RAM, POD, HR } = M.f, K = KAB(0), { X, YS } = K;
-  spodok(b, { L, LB, Y, y0: 1.35, RAM, HR, pruhy: [0xe6e3da, 0xb3261f], vys: 1.055 }); for (const s of [-1, 1]) for (const e of [-1, 1]) b.box(s * 1.29, 1.55, e * (L - 0.6), 0.32, 0.03, 0.44, 0x2c2e2f).box(s * 1.46, 1.55, e * (L - 0.6), 0.014, 0.05, 0.44, 0xd9b21f);
-  kapoty(b, M.f); kabinaVonku(b, sk, K, Y, (y) => (y > PASY[0] ? PA : HO), 0x86a07f, 0x7d8986);
+  const b = new Builder(), sk = new Builder(), { HO, PA, ST, KS, RAM, POD, HR } = M.f, PASY = M.pasy, K = KAB(0, M), { X, YS } = K;
+  spodok(b, { L, LB: M.spec.len / 2, Y, y0: 1.35, RAM, HR, pruhy: [0xe6e3da, 0xb3261f], vys: 1.055 }); for (const s of [-1, 1]) for (const e of [-1, 1]) b.box(s * 1.29, 1.55, e * (L - 0.6), 0.32, 0.03, 0.44, 0x2c2e2f).box(s * 1.46, 1.55, e * (L - 0.6), 0.014, 0.05, 0.44, 0xd9b21f);
+  kapoty(b, M); kabinaVonku(b, sk, K, Y, (y) => (y > PASY[0] ? PA : HO), 0x86a07f, 0x7d8986);
   // sudová strecha kabíny s presahom
   { const Q = [[1.56, YS - 0.03], [1.5, 3.86], [1.32, 4.07], [1.06, 4.26], [0.74, 4.42], [0.38, 4.52], [0, 4.55]], z0 = ZP - 0.14, z1 = ZK + 0.14; for (const s of [-1, 1]) { for (let i = 1; i < Q.length; i++) { const [a, c] = [Q[i - 1], Q[i]]; plocha(b, [[s * a[0], a[1], z0], [s * a[0], a[1], z1], [s * c[0], c[1], z1], [s * c[0], c[1], z0]], KS, [0, 2.6, OS]); for (const z of [z0, z1]) for (const v of [-1, 1]) plocha(b, [[s * a[0], a[1], z], [s * c[0], c[1], z], [0, YS - 0.03, z]], z === z0 || z === z1 ? HO : KS, [0, 3, OS + v * 50]); } b.box(s * 1.545, YS - 0.03, OS, 0.05, 0.03, z1 - z0, KS); for (const z of [z0, z1]) for (let i = 1; i < Q.length; i++) b.rod([s * Q[i - 1][0], Q[i - 1][1], z], [s * Q[i][0], Q[i][1], z], 0.018, KS, 7); }
     for (const z of [z0, z1]) plocha(b, [[-1.56, YS - 0.03, z], [1.56, YS - 0.03, z], [1.56, YS - 0.03, OS], [-1.56, YS - 0.03, OS]], KS, [0, 9, OS]); }
@@ -55,7 +55,7 @@ function exterier(M) {
     lano(b, [[X, 3.52, ZP - 0.05], [X + 0.16, 3.5, ZP - 0.12], [X + 0.16, 3.2, ZP - 0.12]].map(([x, y, z]) => [s * x, y, z]), 0.01, CI, 6); b.box(s * (X + 0.14), 3.28, ZP - 0.12, 0.17, 0.32, 0.03, CI); }
   // čelá: veľký reflektor pod šiltom, úzka žalúzia, dolné svetlá, rebrík, tabuľka s číslom
   for (const e of [-1, 1]) { const z = e * ZE; reflektor(b, 0, 4.0, e * (ZE + 0.17), e, 0.2, HO, 0.09); for (const s of [-1, 1]) { reflektor(b, s * 0.58, 2.12, z, e, 0.11, HO); reflektor(b, s * 0.33, 2.12, z, e, 0.075, HO, 0.05); }
-    b.box(0, 3.0, z + e * 0.012, 0.32, 1.24, 0.03, 0x17191a); for (let y = 2.42; y < 3.6; y += 0.05) b.box(0, y, z + e * 0.03, 0.29, 0.016, 0.014, 0x9a8a66); for (const x of [-0.17, 0.17]) b.box(x, 3.0, z + e * 0.02, 0.026, 1.28, 0.05, HO); for (const y of [2.36, 3.64]) b.box(0, y, z + e * 0.02, 0.366, 0.026, 0.05, HO); b.box(0, 2.1, z + e * 0.05, 0.3, 0.42, 0.1, 0x24272a);
+    b.box(0, 3.0, z + e * 0.012, 0.32, 1.24, 0.03, 0x17191a); for (let y = 2.42; y < 3.6; y += 0.05) b.box(0, y, z + e * 0.03, 0.29, 0.016, 0.014, M.f.ZL); for (const x of [-0.17, 0.17]) b.box(x, 3.0, z + e * 0.02, 0.026, 1.28, 0.05, HO); for (const y of [2.36, 3.64]) b.box(0, y, z + e * 0.02, 0.366, 0.026, 0.05, HO); b.box(0, 2.1, z + e * 0.05, 0.3, 0.42, 0.1, 0x24272a);
     for (const x of [0.5, 0.74]) b.rod([e * x, Y, z + e * 0.09], [e * x, 3.78, z + e * 0.09], 0.013, M.f.ZA, 7); for (let y = 2.4; y < 3.7; y += 0.28) b.rod([e * 0.5, y, z + e * 0.09], [e * 0.74, y, z + e * 0.09], 0.011, M.f.ZA, 6); for (const y of [2.5, 3.6]) for (const x of [0.5, 0.74]) b.rod([e * x, y, z], [e * x, y, z + e * 0.09], 0.01, M.f.ZA, 6);
     b.box(0, 1.6, e * (L + 0.008), 0.94, 0.22, 0.02, 0xc9cdcc).box(0, 1.6, e * (L + 0.012), 0.91, 0.195, 0.02, M.tab); }
   // strecha: veľký ventilátor chladiča, výfuk, poklopy, lávka so zábradlím, húkačky
@@ -65,12 +65,12 @@ function exterier(M) {
   // palivová nádrž na 6 000 l, vzduchojemy, batériové skrine, otočné čapy
   b.box(0, 0.86, 0, 2.3, 0.9, 2.3, 0x2f3335); for (const s of [-1, 1]) { b.box(s * 1.22, 0.88, 0, 0.3, 0.8, 2.1, 0x3d4144); for (const z of [-0.7, 0, 0.7]) b.box(s * 1.376, 0.88, z, 0.014, 0.68, 0.6, 0x4a4f52); b.rod([s * 1.37, 1.18, 0.96], [s * 1.43, 1.18, 0.96], 0.06, 0xc9a23a, 14); lano(b, [[s * 1.38, 1.28, -6.9], [s * 1.38, 1.28, 6.9]], 0.022, 0x3a3e40, 8); for (const z of [-PIV, PIV]) b.rod([s * 1.45, 1.6, z], [s * 1.51, 1.6, z], 0.13, BG, 20); }
   const bz = ZE + 0.076, V = zloz(b, sk, [-1, 1].map((e) => ({ b: [[0.58, 2.12, e * bz, 0.085], [0, 4.0, e * (ZE + 0.276), 0.165]], c: [[0.33, 2.12, e * (bz - 0.01), 0.052]] })), 8.2), { napisy, label } = pisar(V.g);
-  for (const s of [-1, 1]) { const r = s * Math.PI / 2; label(M.cislo, 0.78, 0.13, s * (X + 0.0235), 2.36, OS, r); label('SK-ZSSKC 92 56 2 ' + M.cislo, 2.6, 0.14, s * 1.5, 1.6, 0.6, r, 'ram'); label('17,24 m', 0.5, 0.09, s * 1.5, 1.6, 2.9, r, 'ram'); label('Hmot. 115,8 t   90 km/h', 1.4, 0.09, s * 1.5, 1.6, -2.2, r, 'ram'); } for (const e of [-1, 1]) label(M.cislo, 0.86, 0.17, 0, 1.6, e * (L + 0.0235), e > 0 ? 0 : Math.PI);
-  return { body: V.g, head: V.head, bogies: [-1, 1].map(() => podvozok3(POD)), lamps: V.lamps, spots: V.spots, napisy, dym: [0, 4.66, 0.4], ziara: { biela: [[-0.58, 2.12, 7.7], [0.58, 2.12, 7.7], [0, 4.0, 7.8]], cervena: [[-0.33, 2.12, 7.7], [0.33, 2.12, 7.7]] } };
+  for (const s of [-1, 1]) { const r = s * Math.PI / 2; label(M.cislo, 0.78, 0.13, s * (X + 0.0235), 2.36, OS, r); label(`SK-ZSSKC 92 56 ${M.zn} ` + M.cislo, 2.6, 0.14, s * 1.5, 1.6, 0.6, r, 'ram'); label(M.spec.len.toFixed(2).replace('.', ',') + ' m', 0.5, 0.09, s * 1.5, 1.6, 2.9, r, 'ram'); label(`Hmot. ${String(M.spec.mass / 1000).replace('.', ',')} t   90 km/h`, 1.4, 0.09, s * 1.5, 1.6, -2.2, r, 'ram'); } for (const e of [-1, 1]) label(M.cislo, 0.86, 0.17, 0, 1.6, e * (L + 0.0235), e > 0 ? 0 : Math.PI);
+  return { body: V.g, head: V.head, bogies: [-1, 1].map(() => podvozok3(POD, 2.0, M.zav)), lamps: V.lamps, spots: V.spots, napisy, dym: [0, 4.66, 0.4], ziara: { biela: [[-0.58, 2.12, 7.7], [0.58, 2.12, 7.7], [0, 4.0, 7.8]], cervena: [[-0.33, 2.12, 7.7], [0.33, 2.12, 7.7]] } };
 }
 
 /** stanovište: skriňa kontroléra s polkruhovým volantom vľavo, šikmý panel s dvomi zvislými a okrúhlymi prístrojmi, brzdič vpravo pri okne */
-function stanoviste({ cab, p, PR, doska, gombik, tlac, paka, brzdic, bodM, ZA }) {
+const stanoviste = (M) => ({ cab, p, PR, doska, gombik, tlac, paka, brzdic, bodM, ZA }) => {
   const SI = 0x8f9995, SI2 = 0x77827d, ZEL = 0x5f7d5c, ZE2 = 0x4f6b4e, X0 = -0.2, XM = 0.36, X1 = 1.352, T1 = 0.36, ZH = ZA + 0.6, DM = new THREE.Matrix4().makeRotationX(0.1).setPosition(0, 2.46, ZH), cb = (x, y, t) => bodM(DM, x, y, -t), D3 = (a, c, t0, t1, h, col, o = 0) => p.geo(new THREE.BoxGeometry(c - a, h, t1 - t0), col, DM.clone().multiply(new THREE.Matrix4().makeTranslation((a + c) / 2, o - h / 2, -(t0 + t1) / 2)));
   D3(XM, X1, 0, T1, 0.03, SI); D3(X0, XM, -0.1, T1, 0.03, SI); p.rod(cb(XM, -0.014, -0.004), cb(X1, -0.014, -0.004), 0.017, SI2, 10).rod(cb(X0, -0.014, -0.104), cb(XM, -0.014, -0.104), 0.017, SI2, 10);
   p.box((X0 + XM) / 2, 2.05, ZA + 0.36, XM - X0 - 0.02, 0.78, 0.62, ZEL).box(1.32, 2.05, ZA + 0.3, 0.06, 0.78, 0.5, ZEL).box((XM + X1) / 2, 2.05, ZA + 0.06, X1 - XM, 0.78, 0.08, ZE2).box((X0 + XM) / 2, 2.06, ZA + 0.674, 0.44, 0.6, 0.012, ZE2).box(0.86, F + 0.06, ZA + 0.3, 0.5, 0.12, 0.22, 0x3a3e40); lano(p, [[-0.02, 2.2, 0.68], [-0.02, 2.2, 0.72], [0.12, 2.2, 0.72], [0.12, 2.2, 0.68]].map(([x, y, z]) => [x, y, ZA + z]), 0.008, CH, 7);
@@ -95,23 +95,24 @@ function stanoviste({ cab, p, PR, doska, gombik, tlac, paka, brzdic, bodM, ZA })
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const n = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).applyMatrix4(DM.clone().multiply(new THREE.Matrix4().makeTranslation(x0 + w / 2, 0.0135, -T1 / 2 + 0.05))), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 })); n.renderOrder = 1; cab.add(n); }
   const kresli = (d, night, osv) => {
     m.zac(night, osv, '#a9b1ac', ['#b1b9b4', '#a1a9a4']);
-    { const x = U(-0.115); m.box(x - 66, 16, 132, 92, m.col('#24282a'), 5); m.box(x - 60, 22, 120, 80, d.ziv ? m.mix('#9fc05a', 0.35 + m.br * 0.65, 0.05) : '#05080a', 3); if (d.ziv) { m.T(d.time + '  771', x - 54, 36, 12, '#16210c', 'left', 700); m.T((d.st || '').slice(0, 16), x - 54, 60, 11, '#16210c', 'left'); m.T(d.sd || d.gr || '', x - 54, 84, 11, '#16210c', 'left'); } }
+    { const x = U(-0.115); m.box(x - 66, 16, 132, 92, m.col('#24282a'), 5); m.box(x - 60, 22, 120, 80, d.ziv ? m.mix('#9fc05a', 0.35 + m.br * 0.65, 0.05) : '#05080a', 3); if (d.ziv) { m.T(d.time + '  ' + M.id, x - 54, 36, 12, '#16210c', 'left', 700); m.T((d.st || '').slice(0, 16), x - 54, 60, 11, '#16210c', 'left'); m.T(d.sd || d.gr || '', x - 54, 84, 11, '#16210c', 'left'); } }
     m.stlpec(Z1[0][1], 10, 72, 166, (d.i1 || 0) * 3 / 1000, 3, 3, 'kA'); m.stlpec(Z1[1][1], 10, 72, 166, d.ot / 100, 10, 5, '×100 ot'); m.stit('PRÚD', Z1[0][1], 187, 56, 8); m.stit('OTÁČKY', Z1[1][1], 187, 56, 8);
     const G = { olejb: [d.ol, { hi: 10, n: 5, u: 'bar', cer: 1.5 }, 'OLEJ BAR'], olejt: [d.tO, { hi: 120, n: 4, u: '°C', cer: 95 }, 'OLEJ °C'], voda: [d.tV, { hi: 120, n: 4, u: '°C', cer: 90 }, 'VODA °C'], vzduch: [d.vz, { hi: 16, n: 4, u: 'bar', cer: 9 }, 'VZDUCH'], palivo: [d.pal * 6, { hi: 6, n: 3, u: 'm³', cer: 0.6, tma: true }, 'PALIVO'], nabij: [d.bezi ? 34 : d.ziv ? -6 : 0, { hi: 120, lo: -60, n: 3, u: 'A', tma: true }, 'NABÍJ.'], valec: [d.pipe, { hi: 10, n: 5, u: 'bar', cer: 5, v2: d.cyl }, 'BRZDA'] }; for (const [id, x, y, r] of [...G1, ...G2]) { m.bud(x, y, r, G[id][0], { ...G[id][1], f: r > 40 ? 9.5 : 8.5 }); m.stit(G[id][2], x, y + r + 13, 62, 8); }
     m.bud(RY[0], RY[1], 90, d.v, { hi: 120, n: 6, u: 'km/h', cer: 90, f: 14, od: -240, roz: 300, uy: -0.36 }); m.box(RY[0] - 34, RY[1] + 36, 68, 20, m.col('#0b0c0d'), 3); m.T((d.km || 0).toFixed(1).replace('.', ',').padStart(6, '0'), RY[0], RY[1] + 47, 14, m.sv('#f0eee4')); m.stit('RÝCHLOMER', RY[0], 236, 84);
     [['#e8331f', d.emerg, 'BRZDA'], ['#e8331f', d.ziv && !d.bezi, 'MOTOR'], ['#ffb02a', d.ziv && !d.bezi, 'NABÍJ.'], ['#f4f2ea', d.bezi, 'CHOD'], ['#e8331f', d.over, 'RÝCHL.']].forEach(([c, on, n], i) => { const x = U(-0.155 + i * 0.075); m.lampa(x, 224, 18, c, on); m.T(n, x, 254, 8.5, m.sv('#101112')); });
-    m.box(U(1.09) - 48, 10, 96, 240, m.col('#131415'), 5); opakovac(m, d, U(1.09) - 20, 32, 11, 44); m.box(U(1.09) + 2, 92, 40, 34, '#140404', 2); m.T(d.ziv ? String(Math.round(d.lim || 0)) : '', U(1.09) + 22, 110, 20, d.over ? '#ff5a3a' : '#e8331f'); m.T('KM/H', U(1.09) + 22, 140, 9, m.sv('#eceade')); m.stit('ŠTART', U(0.955), 110, 52); m.stit('STOP', U(0.955), 222, 52); m.T('T 669.1', U(1.27), 30, 12, m.sv('#17191a'), 'center', 700); m.tex.needsUpdate = true;
+    m.box(U(1.09) - 48, 10, 96, 240, m.col('#131415'), 5); opakovac(m, d, U(1.09) - 20, 32, 11, 44); m.box(U(1.09) + 2, 92, 40, 34, '#140404', 2); m.T(d.ziv ? String(Math.round(d.lim || 0)) : '', U(1.09) + 22, 110, 20, d.over ? '#ff5a3a' : '#e8331f'); m.T('KM/H', U(1.09) + 22, 140, 9, m.sv('#eceade')); m.stit('ŠTART', U(0.955), 110, 52); m.stit('STOP', U(0.955), 222, 52); m.T(M.stare, U(1.27), 30, 12, m.sv('#17191a'), 'center', 700); m.tex.needsUpdate = true;
   };
   return { SX: 0.86, kresli, paky: { tah: cb(KX + 0.1, 0.14, KT - 0.12), smer: cb(KX, 0.21, KT), brzda: [BX - 0.08, BY + 0.05, BZ + 0.05] }, nazvy: {} };
-}
+};
 /** celé vnútro o DY vyššie: scéna, ovládače, oči aj stierače */
 function interier(M) {
-  const v = vnutro(KAB(DY), C, (q) => { q.box(0, Y - 0.045, 0, 2.94, 0.034, 15.2, 0x2c2e2f); kapoty(q, M.f); for (let i = 1; i < q.p.length; i += 3) q.p[i] -= DY; }, stanoviste), W = new THREE.Group(); W.position.y = DY; W.add(...v.scene.children.slice()); v.scene.add(W);
+  const v = vnutro(KAB(DY, M), C, (q) => { q.box(0, Y - 0.045, 0, 2.94, 0.034, 15.2, 0x2c2e2f); kapoty(q, M); for (let i = 1; i < q.p.length; i += 3) q.p[i] -= DY; }, stanoviste(M)), W = new THREE.Group(); W.position.y = DY; W.add(...v.scene.children.slice()); v.scene.add(W);
   const h = (a) => [a[0], a[1] + DY, a[2]]; for (const q of v.prvky) q.p = h(q.p); for (const k in v.paky) v.paky[k] = h(v.paky[k]); v.celo.forEach((q) => { q.Y0 += DY; q.Y1 += DY; }); v.okno = [v.okno[0], v.okno[1] + DY, v.okno[2], v.okno[3]]; v.eyeSit += DY; v.eyeStand += DY; v.F = F + DY; return v;
 }
 
 const C = { dole: 0x5f7d5c, hore: 0x9bb089, strop: 0xc6cfb4, lem: 0x4a6848, podl: 0x5a3f34, skr: 0x86a07f, skr2: 0x6c8a68, sed: 0x2b2624 };
-const f = { HO: 0x2c5a38, PA: 0xe4dcae, ST: 0x234a2e, KS: 0xcfc9ab, RAM: 0xa9332a, HR: 0x8e2a22, ZA: 0xe9e4cd, POD: 0x3b3e40 };
+const f = { HO: 0x2c5a38, PA: 0xe4dcae, ST: 0x234a2e, KS: 0xcfc9ab, RAM: 0xa9332a, HR: 0x8e2a22, ZA: 0xe9e4cd, POD: 0x3b3e40, ZL: 0x9a8a66 };
+const f770 = { HO: 0x237f68, PA: 0xd2c8a0, ST: 0x4a3734, KS: 0x4b3835, RAM: 0xb92b2a, HR: 0x98241f, ZA: 0xe4e2d2, POD: 0x2c2f31, ZL: 0x7a5a42 };
 const B = {
   bat: { ...S.bat, popis: 'Prepínač RIADENIE vľavo v druhom rade na pulte. Rozsvietia sa kontrolky a displej.' },
   maz: { druh: 'skuska', prvok: 'mazanie', nazov: 'Premaž motor', popis: 'Prepínač MAZANIE v prednom rade spustí olejové čerpadlo. Veľký pomalobežný motor sa roztáča až po premazaní.', cas: 6 },
@@ -127,9 +128,9 @@ const B = {
   smer: { ...S.smer, popis: 'Malú páku na hlave kontroléra vľavo prestav do polohy vpred (alebo R).' },
   odch: { ...S.odch, popis: 'Skontroluj zelenú, odbrzdi (W) a polkruhovým volantom kontroléra pridaj (W). Má osem stupňov.' },
 };
-const M = { cislo: '771 056-9', tab: 0x8e1a1d, f };
-export const rad771 = { id: '771', nazov: 'Rad 771 „Čmeliak“', cislo: M.cislo, popis: 'Ťažký posunovací rušeň so šiestimi nápravami, motor 993 kW, 116 ton, 90 km/h. Utiahne aj dlhý nákladný vlak', tlak: 9,
+const rusen = (o) => { const M = { ...o, spec: { motor: 993000, power: 885000, vmax: 90, bogie: PIV, wheel: KO, floor: F + DY, electric: false, ot: [300, 750], ...o.spec } }, q = M.f; return { id: o.id, nazov: `Rad ${o.id} „${o.meno}“`, cislo: o.cislo, popis: o.popis, tlak: 9, spec: M.spec,
   start: [B.bat, B.maz, B.cerp, B.motor, B.olej, B.komp, B.chlad, B.zab, B.brz, B.svet, B.vys, B.nav, B.smer, B.odch],
-  spec: { mass: 115800, motor: 993000, power: 790000, force: 240000, vmax: 90, bv: 72, len: 17.24, bogie: PIV, wheel: KO, floor: F + DY, electric: false, ot: [300, 750] },
-  farby: [{ id: 'hlavna', nazov: 'Kapota a kabína', diely: [f.HO] }, { id: 'pas', nazov: 'Pásy a okolie okien', diely: [f.PA] }, { id: 'kabina', nazov: 'Strecha kabíny', diely: [f.KS] }, { id: 'strecha', nazov: 'Strecha kapoty', diely: [f.ST] }, { id: 'ram', nazov: 'Rám', diely: [f.RAM, f.HR] }, { id: 'zabradlie', nazov: 'Zábradlie', diely: [f.ZA] }, { id: 'podvozok', nazov: 'Podvozky', diely: [f.POD] }],
-  exterier: () => exterier(M), interier: () => interier(M) };
+  farby: [{ id: 'hlavna', nazov: 'Kapota a kabína', diely: [q.HO] }, { id: 'pas', nazov: 'Pásy a okolie okien', diely: [q.PA] }, { id: 'kabina', nazov: 'Strecha kabíny', diely: [q.KS] }, { id: 'strecha', nazov: 'Strecha kapoty', diely: [q.ST] }, { id: 'ram', nazov: 'Rám', diely: [q.RAM, q.HR] }, { id: 'zabradlie', nazov: 'Zábradlie', diely: [q.ZA] }, { id: 'podvozok', nazov: 'Podvozky', diely: [q.POD] }],
+  exterier: () => exterier(M), interier: () => interier(M) }; };
+export const rad771 = rusen({ id: '771', cislo: '771 056-9', meno: 'Čmeliak', stare: 'T 669.1', zn: 2, zav: 2, tab: 0x8e1a1d, f, pasy: [2.78, 2.86, 2.94, 3.5, 3.58, 3.66], spec: { mass: 115800, force: 240000, bv: 72, len: 17.24 }, popis: 'Ťažký posunovací rušeň so šiestimi nápravami, motor 993 kW, 116 ton, 90 km/h. Utiahne aj dlhý nákladný vlak' });
+export const rad770 = rusen({ id: '770', cislo: '770 095-8', meno: 'Čmeliak', stare: 'T 669.0', zn: 1, zav: 1, tab: 0xb3261f, f: f770, pasy: [2.86, 3.66], spec: { mass: 112000, force: 195000, bv: 70, len: 17.22 }, popis: 'Starší Čmeliak s jednoduchším zavesením podvozkov, motor 993 kW, 112 ton, 90 km/h. Na ťažký posun a kratšie nákladné vlaky' });
