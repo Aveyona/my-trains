@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.161.0', '26. 12. 2026', 'Kolízie všetkých vlakov: náraz do odstavených vozňov, zrážky automatických vlakov, vraky vozňov a určenie viny' ),
 		array( '0.160.0', '26. 12. 2026', 'Na odstavných koľajach 56 veľkých staníc stoja prázdne rušne a súpravy, spolu 293. Do prázdneho rušňa sa dá presadnúť (O) alebo ho aj s vozňami pripojiť (G). Na mape sú ich značky. Online si každý vlak vezme len jeden hráč, po dni sa na koľaji objaví znova. Po prestupe sa nový rušeň spúšťa podľa svojho postupu.' ),
 		array( '0.159.0', '26. 12. 2026', 'Zvuky zblízka: kroky podľa povrchu, skutočné sirény, hasenie, žeriav a čata pri nehode, stierače škrípu na suchom skle, motor výhybky, nové signály a cvaknutia v kabíne, rieka, bzučanie troleja a kostolné zvony' ),
 		array( '0.158.0', '26. 12. 2026', 'Odmeny za posun v stanici (peniaze, XP, odznak Posunovač), úloha pokračuje aj po obnovení stránky, oprava odosielania polohy online' ),
