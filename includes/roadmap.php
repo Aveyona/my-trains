@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.120.1', '26. 12. 2026', 'Karta rušňovodiča sa v menu otvorí od začiatku.' ),
 		array( '0.120.0', '26. 12. 2026', 'Nové hlavné menu Nočná stanica pre počítač aj mobil: Hrať s výberom hry, Nastavenia, Karta rušňovodiča, Ovládanie, Mapa hráčov a Celá obrazovka (F11). V grafike sa dá nastaviť vzdialenosť generovania objektov a počet stromov, v ovládaní si zmeníš klávesy a na mobile stranu a veľkosť pák.' ),
 		array( '0.119.0', '25. 12. 2026', 'Modely a súpravy: kategórie Rušne a vozne a Prostredie mapy' ),
 		array( '0.118.3', '25. 12. 2026', 'MUV 69 a Kocúr 742: prístrojový panel nezasahuje do bočného okna' ),
