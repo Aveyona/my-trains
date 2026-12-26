@@ -1,5 +1,5 @@
 // Úpravy krajiny z map editora. Krajinu ďalej generuje hra z mapy, tu sú len rozdiely: čo sa má skryť (neskôr aj posunúť a pridať).
-// Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Miesto je zemepisné, prežije aj novú verziu mapy.
+// Pridaný strom: { k, t: 'strom', d: 'strom', p, q: druh (poradie v stromy.js), s: veľkosť, a: otočenie v stotinách radiánu }. Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Miesto je zemepisné, prežije aj novú verziu mapy.
 
 export const DRUHY = {
   dom: 'Dom', stanica: 'Staničná budova', stavba: 'Stavba', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
@@ -32,6 +32,12 @@ export class Upravy {
     if (!this.g.size) return null; const [a, b] = this.gps(x, z), l = this.g.get(Math.floor(a / B) + ',' + Math.floor(b / B)); if (!l) return null; const r = this.net.raw;
     for (const u of l) if (u.t === 'skry' && u.d === d && Math.hypot((u.p[0] - a) / 1e7 * r.kx, (u.p[1] - b) / 1e7 * r.ky) <= (u.r || 1.6)) return u; return null;
   }
+  /** stromy zasadené v editore v štvorci od x0, z0 so stranou C: [úprava, x, z] */
+  sadene(x0, z0, C) {
+    if (!this.g.size) return []; const [a0, b1] = this.gps(x0, z0), [a1, b0] = this.gps(x0 + C, z0 + C), o = new Map();
+    for (let a = Math.floor(a0 / B); a <= Math.floor(a1 / B); a++) for (let b = Math.floor(b0 / B); b <= Math.floor(b1 / B); b++) for (const u of this.g.get(a + ',' + b) || []) { if (u.t !== 'strom' || o.has(u.k)) continue; const x = this.net.X(u.p[0]), z = this.net.Z(u.p[1]); if (x >= x0 && x < x0 + C && z >= z0 && z < z0 + C) o.set(u.k, [u, x, z]); }
+    return [...o.values()];
+  }
   skr(d, x, z) { return !!this.naj(d, x, z); }
   /** stiahne zverejnené úpravy v okolí; nove(U) dostane úpravy z každého nového štvorca */
   load(x, z, R, nove) {
@@ -44,7 +50,7 @@ export class Upravy {
 
 /** krajina na miestach úprav sa vygeneruje znova */
 export function obnov(world, land, zoz, dost = 1e9, x0 = 0, z0 = 0) {
-  for (const u of zoz) { const x = world.net.X(u.p[0]), z = world.net.Z(u.p[1]); if (Math.hypot(x - x0, z - z0) < dost) obnovMiesto(world, land, x, z, (u.r || 1) + (NAST.includes(u.d) ? 30 : 6)); }
+  for (const u of zoz) { const x = world.net.X(u.p[0]), z = world.net.Z(u.p[1]); if (Math.hypot(x - x0, z - z0) >= dost) continue; if (u.d === 'strom' && land.up && (u.t === 'strom' || land.up.U.has(u.k))) land.stromyNanovo(x, z, u.r || 0.5); else obnovMiesto(world, land, x, z, (u.r || 1) + (NAST.includes(u.d) ? 30 : 6)); }
   if (land.okolie && zoz.some((u) => OKOL.includes(u.d))) land.okolie.obnov();
 }
 /** krajina okolo miesta sa vygeneruje znova */

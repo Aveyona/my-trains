@@ -38,3 +38,6 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 @media(max-width:1000px){.e-stav{display:none}.e-stav.zle{display:block}.e-vr{width:230px}}
 @media(max-width:700px){.e-top{overflow-x:auto}.e-top>b{display:none}.e-vr{max-height:34%;top:62px}.e-ob{left:12px;right:12px;width:auto;top:auto;bottom:36px;max-height:44%}}
 @media(prefers-reduced-motion:reduce){.e-toast{transition:none}}
+
+.e-sp3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.e-druhy{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#mytn-editor .e-druhy button{min-height:30px;padding:3px 9px;font-size:13px;font-weight:500}#mytn-editor .e-druhy button[aria-pressed=true],#mytn-editor .e-sp3 button[aria-pressed=true]{background:var(--or);border-color:#e8713a}
+#mytn-editor select{font:inherit;color:#f4f5ef;background:#1d241b;border:1px solid var(--ln);border-radius:8px;padding:6px 10px;min-height:36px}
