@@ -58,6 +58,7 @@ import { Udalosti } from './udalosti.js';
 import { Zasah } from './zasah.js';
 import { Nehody } from './nehody.js';
 import { Zivot } from './zivot.js';
+import { EXPOZICIA } from './tonovanie.js';
 import { Zrazky } from './zrazky.js';
 import { Jazda } from './jazda.js';
 import { Nasledky } from './nasledky.js';
@@ -101,7 +102,7 @@ function start(data, napD) {
   let Q = QUAL[qn]; const vlast = Object.assign({ on: 0, d: Q.range, s: Math.round(Q.dens * 100) }, store.get('vlastne', {}));
   let renderer; const cv = el('canvas', 'mt-cv');
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: 'high-performance' }); } catch (e) { throw new Error('prehliadač nemá zapnutú 3D grafiku (WebGL)'); }
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false;
+  renderer.debug.checkShaderErrors = !!CFG.test; /* kontrola by na každý program čakala */ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = EXPOZICIA; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, 0.5, 60000), cabCam = new THREE.PerspectiveCamera(62, 1, 0.03, 20);
   const net = new Net(data, CFG.track, CFG.trackVer); net.nap = napD || null; const sky = new Sky(renderer, scene), world = new World(scene, net), blocked = world.blocked.bind(world);
   const land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), grass = new Grass(scene, net, blocked, land), okolie = new Okolie(scene, net, land), snd = new Sound(), cars = new Premavka(scene, net, world, land, snd), cestujuci = new Cestujuci(scene, world, net), povel = (id, co, zast) => { if (id !== 'ja') return; if (co === 'pisk') { snd.pistala(); setTimeout(() => snd.pistala(), 1050); } else if (co === 'dvere') { snd.dvere(0, 0.8); toast('<b>Sprievodca</b> nastúpil, dvere sú zatvorené. Odchod!', 'ok'); } }, sprv = new Vypravca(scene, cestujuci, world, net, povel), vypravca = new Vypravca(scene, cestujuci, world, net, povel, sprv);
@@ -136,11 +137,12 @@ function start(data, napD) {
   let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => { graf = new Grafikon(d); graf.bezMim = CFG.mimoriadne === 0; return graf; }).catch(() => null) : Promise.resolve(null);
   let online = null; // hra s ostatnými, len pre prihlásených
   const addNet = (edges, d) => { land.add(world.add(edges, d)); };
-  let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0;
+  let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0, skusT = 0;
   /** obrazovka načítania: true = snímka sa ešte nekreslí. Zmizne, keď je okolie vlaku hotové, najneskôr po 25 s */
   const nacitavam = () => {
     if (doDepa) return true; if (!nac.on) return false; if (!S.ready || !land.t) { if (performance.now() - nac.od > 60000) { nac.zavri(); toast('Načítanie trvá príliš dlho, skontroluj internet a obnov stránku.', 'bad'); } return true; } const zb = world.update(center, 3), m = land.miss || 0, cas = performance.now() - krajina0; krajinaM = Math.max(krajinaM, m, 1); const ciel = Math.min(Q.range - 60, S.run ? 700 : 1100), blizko = land.pokial === undefined ? 0 : land.pokial, h = Math.max(1 - m / krajinaM, Math.min(1, blizko / ciel));
-    nac.stav(0.64 + 0.32 * h, h < 0.45 ? 'Vyťahujem kopce a rieky z mapy…' : h < 0.8 ? 'Sadím stromy a staviam domy…' : 'Dolaďujem okolie trate…'); const hotovo = (blizko >= ciel || (m === 0 && cas > 500)) && zb < 4; if (!hotovo && cas < 25000 && !(S.run && Math.abs(S.v) > 1 && cas > 6000)) { snimok = 0; return true; }
+    nac.stav(0.64 + 0.32 * h, h < 0.45 ? 'Vyťahujem kopce a rieky z mapy…' : h < 0.8 ? 'Sadím stromy a staviam domy…' : 'Dolaďujem okolie trate…'); const hotovo = (blizko >= ciel || (m === 0 && cas > 500)) && zb < 4; if (!hotovo && cas < 25000 && !(S.run && Math.abs(S.v) > 1 && cas > 6000)) { snimok = 0; const t = performance.now(); if (t - skusT < 700) return true; skusT = t; return false; } /* pod obrazovkou načítania sa občas nakreslí, aby karta začala pripravovať programy hneď */
+    if (snimok > 1 && cas < 45000 && !(S.run && Math.abs(S.v) > 1 && cas > 6000)) { const P = renderer.info.programs, c = P.reduce((a, p) => a + (p.isReady() ? 0 : 1), 0); if (c || renderer.caka) { nac.stav(0.96 + 0.03 * (1 - c / P.length), 'Pripravujem grafiku, zostáva ' + Math.max(1, c) + '…'); snimok = 2; const t = performance.now(); if (t - skusT < 120) return true; skusT = t; return false; } }
     if (snimok++ < 3) { nac.stav(0.98, 'Zapínam svetlá…'); return false; } nac.stav(1, 'Odchod!'); nac.zavri(); return false;
   };
   /** pripraví okolie stanice: koľaje okolo a nový počiatok súradníc */
@@ -671,7 +673,9 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const tunel = () => (peso.on ? peso.tunel() : tunnel());
   const tunnel = () => { const e = net.edges[S.front.e]; return e.tu.some((q) => S.front.s > q[0] && S.front.s < q[1]) ? 1 : 0; };
   let last = 0, tI = 0, slow = 0; const cc = new THREE.Vector3();
-  function draw() {
+  /** kreslenie nikdy nečaká na grafickú kartu: čo ešte nemá pripravený program, sa ukáže o chvíľu */
+  function draw() { renderer.lenive = true; renderer.caka = 0; try { kresli(); } finally { renderer.lenive = false; } }
+  function kresli() {
     if (!S.front) return;
     camera(); sky.update(cam, 0);
     S.zbN = Math.max(0, Math.min(1, (S.zbN ?? 1) + (S.bezN === 1 || (S.bezN === 3 && performance.now() < S.napT - 2200) ? -0.012 : 0.012))); if (loco.zberac) loco.zberac(Math.min(S.zbv ?? 1, S.zbN)); const ln = S.light ? 1 : 0, dirI = S.flip > 0 ? 0 : 1; loco.lamps.forEach((l, i) => { l.white.visible = ln && i === dirI; l.red.visible = ln && i !== dirI; }); loco.spots.forEach((l, i) => { l.intensity = ln && i === dirI ? 20 + sky.night * 1500 * (1 - 0.65 * sky.biela) : 0; });

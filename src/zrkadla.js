@@ -1,5 +1,6 @@
 // Spätné zrkadlá vlastného rušňa: obraz trate a vlaku za rušňom, kreslí sa len vtedy, keď zrkadlo vidno. Miesto sa hľadá samo tak, aby ho rušňovodič videl cez bočné okno.
 import * as THREE from 'three';
+import { BEZ_TONOV, cielObrazu } from './tonovanie.js';
 import { vodic } from './vodic.js';
 import { jeMuv } from './kategorie.js';
 
@@ -20,14 +21,15 @@ export class Zrkadla {
   constructor(h) {
     this.h = h; this.n = 0; const G = this.G = new THREE.Group(); G.visible = false; h.scene.add(G); this.kam = new THREE.PerspectiveCamera(26, W / H, 0.12, 60000); this.muz = vodic(0); G.add(this.muz); this.kes = KES;
     this.Z = [-1, 1].map((s) => {
-      const rt = new THREE.WebGLRenderTarget(h.nizka() ? 144 : 256, h.nizka() ? 252 : 448, { type: THREE.HalfFloatType }), u = { t: { value: rt.texture }, uR: { value: 0 }, uS: { value: 1 }, uM: { value: 0 } }, g = new THREE.Group();
+      const rt = cielObrazu(h.nizka() ? 144 : 256, h.nizka() ? 252 : 448), u = { t: { value: rt.texture }, uR: { value: 0 }, uS: { value: 1 }, uM: { value: 0 } }, g = new THREE.Group();
       const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShaderMaterial({ uniforms: u, vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);\n#include <logdepthbuf_vertex>\n}', fragmentShader: `#include <common>
         #include <logdepthbuf_pars_fragment>
         varying vec2 v; uniform sampler2D t; uniform float uR,uS,uM; float hh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+        ${BEZ_TONOV}
         void main(){
           #include <logdepthbuf_fragment>
           vec2 q=vec2(1.0-v.x,v.y), k=floor(v*vec2(13.0,22.0)), f=fract(v*vec2(13.0,22.0))-0.5-0.5*(vec2(hh(k),hh(k+7.1))-0.5); float kv=uM*step(hh(k+3.3),0.55)*(1.0-smoothstep(0.12,0.24,length(f))); q+=f*kv*0.5; // kvapky lámu obraz
-          vec3 c=texture2D(t,q).rgb; if(uR>0.02){ vec3 b=vec3(0.0); for(int i=0;i<8;i++){ float a=float(i)*0.785; b+=texture2D(t,q+vec2(cos(a),sin(a)*0.57)*0.07*uR).rgb; } c=mix(c,b/8.0,min(1.0,uR*2.0)); c=mix(c,vec3(0.5,0.54,0.57)*uS,uR*(0.72+0.1*hh(floor(v*vec2(120.0,210.0))))); }
+          vec3 c=texture2D(t,q).rgb; if(uR>0.02){ vec3 b=vec3(0.0); for(int i=0;i<8;i++){ float a=float(i)*0.785; b+=texture2D(t,q+vec2(cos(a),sin(a)*0.57)*0.07*uR).rgb; } c=bezTonov(mix(c,b/8.0,min(1.0,uR*2.0))); c=mix(c,vec3(0.5,0.54,0.57)*uS,uR*(0.72+0.1*hh(floor(v*vec2(120.0,210.0))))); } else c=bezTonov(c);
           gl_FragColor=vec4(c*0.94,1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>

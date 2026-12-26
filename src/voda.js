@@ -1,6 +1,7 @@
 // Vodné plochy: jazero má jednu vodorovnú hladinu od brehu po breh, rieka klesá len po prúde a naprieč je rovná.
 // Hladina je samostatná plocha, terén pod ňou je znížený na dno. Vzhľad má štyri stupne podľa nastavenia kvality (VK 0–3).
 import * as THREE from 'three';
+import { BEZ_TONOV, cielObrazu } from './tonovanie.js';
 import { MEADOW } from './nature.js';
 import { pathOf } from './tiles.js';
 
@@ -65,6 +66,7 @@ vR=uRM*w;
 const frag = () => `uniform vec3 uSun,uSunC,uZen,uHor; uniform float uT,uNight,uMok; uniform vec2 uSn; uniform sampler2D uD,uMask; varying vec3 vW; varying vec2 vU; varying float vE;
 #ifdef ODRAZ
 uniform sampler2D uRef; uniform float uRY,uRK; varying vec4 vR;
+${BEZ_TONOV}
 #endif
 #include <common>
 #include <fog_pars_fragment>
@@ -92,7 +94,7 @@ void main(){
  sk=mix(sk,vec3(0.035,0.055,0.032)*den,(1.0-smoothstep(0.02,0.16,R.y+0.05*(mtN(vW.xz*0.02+R.xz*4.0)-0.5)))*0.62); // breh a stromy na obzore
 #endif
 #ifdef ODRAZ
- { vec2 q=vR.xy/vR.w+N.xz*vec2(0.55,0.9)*mix(0.35,0.10,smoothstep(20.0,400.0,ds)); float rk=uRK*(1.0-smoothstep(0.35,1.3,abs(vW.y-uRY)))*step(0.0,vR.w); if(rk>0.0) sk=mix(sk,min(texture2D(uRef,clamp(q,0.002,0.998)).rgb,vec3(4.0)),rk); }
+ { vec2 q=vR.xy/vR.w+N.xz*vec2(0.55,0.9)*mix(0.35,0.10,smoothstep(20.0,400.0,ds)); float rk=uRK*(1.0-smoothstep(0.35,1.3,abs(vW.y-uRY)))*step(0.0,vR.w); if(rk>0.0) sk=mix(sk,min(bezTonov(texture2D(uRef,clamp(q,0.002,0.998)).rgb),vec3(4.0)),rk); }
 #endif
  vec3 plyt=vec3(0.115,0.125,0.066), hlb=vec3(0.010,0.042,0.046), telo=mix(plyt,hlb,1.0-exp(-hl*0.95))*den*(0.55+0.9*dot(uHor,vec3(0.33)));
  vec3 c=mix(telo,sk,clamp(f,0.0,0.92)); float al=okr;
@@ -136,7 +138,9 @@ export class Odraz {
     const U = VODA.u; if (VODA.vk < 3) return; cam.updateMatrixWorld(); this.fr.setFromProjectionMatrix(this.M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let naj = null, bd = 1100;
     for (const o of siete) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (!o.parent || !o.parent.visible || !this.fr.intersectsObject(o)) continue; const c = this.b.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld), d = Math.max(0, Math.hypot(c.x - cam.position.x, c.z - cam.position.z) - o.geometry.boundingSphere.radius); if (d < bd) { bd = d; naj = o; } }
     const y = naj ? naj.userData.hy : 0; if (!naj || cam.position.y < y + 0.3) { U.uRK.value = 0; return; }
-    renderer.getDrawingBufferSize(this.s); const w = Math.max(256, Math.min(1024, this.s.x >> 1)), h = Math.max(144, Math.round(w * this.s.y / this.s.x)); if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }); U.uRef.value = this.rt.texture; } else if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h);
+    renderer.getDrawingBufferSize(this.s); const w = Math.max(256, Math.min(1024, this.s.x >> 1)), h = Math.max(144, Math.round(w * this.s.y / this.s.x)); if (!this.rt) { this.rt = cielObrazu(w, h); U.uRef.value = this.rt.texture; } else if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h);
+    // stačí každý tretí obraz: medzitým sa použije posledný, na vodu sa premieta z miesta, kde vznikol
+    { const p = this.pos || (this.pos = { n: 9, q: new THREE.Quaternion(), p: new THREE.Vector3() }); if (++p.n < 3 && p.o === naj && this.rt.width === p.w && p.q.angleTo(cam.quaternion) < 0.012 && p.p.distanceToSquared(cam.position) < 9 && p.fov === cam.fov) { U.uRK.value = 1 - THREE.MathUtils.smoothstep(bd, 750, 1100); return; } p.n = 0; p.o = naj; p.w = this.rt.width; p.fov = cam.fov; p.q.copy(cam.quaternion); p.p.copy(cam.position); }
     // kamera zrkadlovo pod hladinou
     this.cam.layers.mask = cam.layers.mask; const v = this.cam, P = cam.position, sm = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), hore = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion); v.position.set(P.x, 2 * y - P.y, P.z); v.up.set(-hore.x, hore.y, -hore.z); v.lookAt(P.x + sm.x, 2 * y - P.y - sm.y, P.z + sm.z); v.updateMatrixWorld(); v.projectionMatrix.copy(cam.projectionMatrix); v.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
     U.uRM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
