@@ -56,7 +56,7 @@ function mytn_roadmap() {
 			array( 'Celá železničná sieť SR, štart z ktorejkoľvek stanice', 1 ),
 			array( 'Účty Hedlajner: ukladanie jázd a rebríček', 0 ),
 			array( 'Viac rušňovodičov naraz, výpravca', 0 ),
-			array( 'Až na koniec: vlastná subdoména trains.hedlajner.sk', 0 ),
+			array( 'Vlastná subdoména mytrains.hedlajner.sk', 1 ),
 		) ),
 	);
 }

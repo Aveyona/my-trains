@@ -1,6 +1,6 @@
 <?php
 /**
- * My Trains: stránka hry – samostatná, bez témy webu. Subdoména trains.hedlajner.sk (alias vlaky.hedlajner.sk);
+ * My Trains: stránka hry – samostatná, bez témy webu. Subdoména mytrains.hedlajner.sk (aliasy trains. a vlaky. na ňu presmerujú);
  * kým cez HTTPS neodpovie, hra je na hedlajner.sk/trains/. Hrať môže každý, aj neprihlásený.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,13 +13,13 @@ function mytn_base_host() {
 }
 
 function mytn_hosts() {
-	return array( 'trains.' . mytn_base_host(), 'vlaky.' . mytn_base_host() );
+	return array( 'mytrains.' . mytn_base_host(), 'trains.' . mytn_base_host(), 'vlaky.' . mytn_base_host() );
 }
 
 /** Verejná adresa hry. */
 function mytn_url() {
 	$h = (string) get_option( 'mytn_subdomain_ok' );
-	return in_array( $h, mytn_hosts(), true ) ? 'https://' . $h . '/' : 'https://' . mytn_base_host() . '/trains/';
+	return mytn_hosts()[0] === $h ? 'https://' . $h . '/' : 'https://' . mytn_base_host() . '/trains/';
 }
 
 function mytn_asset( $file ) {
@@ -41,7 +41,7 @@ add_action( 'wp_loaded', function () {
 	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
 	if ( ! in_array( $host, mytn_hosts(), true ) ) {
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains' === untrailingslashit( $path ) ) {
-			if ( get_option( 'mytn_subdomain_ok' ) ) {
+			if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) {
 				wp_redirect( mytn_url(), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
 				exit;
 			}
@@ -54,11 +54,15 @@ add_action( 'wp_loaded', function () {
 		}
 		return;
 	}
-	if ( is_ssl() && ! get_option( 'mytn_subdomain_ok' ) ) {
+	if ( is_ssl() && mytn_hosts()[0] === $host && get_option( 'mytn_subdomain_ok' ) !== $host ) {
 		update_option( 'mytn_subdomain_ok', $host, true ); // subdoména funguje, odteraz je hlavnou adresou hry
 	}
 	if ( 0 === strpos( $path, '/wp-' ) ) {
 		return;
+	}
+	if ( mytn_hosts()[0] !== $host && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // alias vedie na hlavnú adresu hry
+		wp_redirect( 'https://' . mytn_hosts()[0] . $path, 301 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
+		exit;
 	}
 	if ( '/editor' === untrailingslashit( $path ) ) {
 		mytn_editor_render();
@@ -77,19 +81,25 @@ add_action( 'wp_loaded', function () {
 	exit;
 }, 1 );
 
-/** Karta na stránke Nástroje (My Users). */
+/** Po prihlásení sa hráč vráti do hry aj na subdoméne. */
+add_filter( 'allowed_redirect_hosts', function ( $hosts ) {
+	return array_unique( array_merge( (array) $hosts, mytn_hosts() ) );
+} );
+
+/** Karta na stránke Nástroje (My Users), hneď za hrou My Snooker. */
 add_filter( 'my_users_tools', function ( $tools ) {
-	$tools[] = array(
+	$za = array_search( 'snooker', wp_list_pluck( $tools, 'id' ), true );
+	array_splice( $tools, false === $za ? 0 : (int) $za + 1, 0, array( array(
 		'id'     => 'trains',
 		'title'  => 'My Trains',
-		'desc'   => '3D simulátor rušňovodiča: železnice celého Slovenska podľa skutočnej mapy, rušeň rad 350.',
+		'desc'   => '3D simulátor rušňovodiča. Železnice celého Slovenska podľa skutočnej mapy a poriadku, sám alebo online s ostatnými.',
 		'url'    => mytn_url(),
 		'icon'   => 'train',
 		'status' => 'ready',
 		'login'  => false,
-	);
+	) ) );
 	return $tools;
-} );
+}, 110 );
 
 /** Miestnosti My Chatu dostupné z vlaku (Nahlásenie poruchy a Vlaky), null bez doplnku My Chat. */
 function mytn_chat_cfg() {
