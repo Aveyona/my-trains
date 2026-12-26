@@ -1,4 +1,5 @@
 // Spúšťanie rušňa pred odchodom zo stanice. Poradie, texty a časy krokov určuje rušeň (model.start), tu je význam jednotlivých druhov krokov.
+import { bezKlaves, dotyk } from './telefon.js';
 import * as THREE from 'three';
 
 const el = (t, c, h) => { const e = document.createElement(t); e.className = c; if (h) e.innerHTML = h; return e; };
@@ -9,7 +10,7 @@ export class Start {
   /** h = { S, snd, radio, toast, esc, cab(), cam, online(), stanica(), vlak(), hud() } */
   constructor(app, h) {
     this.app = app; this.h = h; this.v = new THREE.Vector3(); const E = this.el = el('div', 'mt-start'); E.hidden = true; E.setAttribute('role', 'status');
-    E.innerHTML = '<div class="hl"><b data-n></b><span data-c></span></div><p data-p></p><i><u></u></i><div class="tl"><button type="button" data-u>Urobiť krok (N)</button><button type="button" data-z aria-expanded="false">Celý postup</button><button type="button" data-x>Preskočiť</button></div><ol hidden></ol>';
+    E.innerHTML = `<div class="hl"><b data-n></b><span data-c></span></div><p data-p></p><i><u></u></i><div class="tl"><button type="button" data-u>Urobiť krok${dotyk ? '' : ' (N)'}</button><button type="button" data-z aria-expanded="false">Celý postup</button><button type="button" data-x>Preskočiť</button></div><ol hidden></ol>`;
     this.r = el('div', 'mt-terc'); this.r.hidden = true; const q = this.q = (s) => E.querySelector(s);
     q('[data-u]').onclick = (e) => { this.urob(); e.target.blur(); }; q('[data-x]').onclick = () => this.preskoc(); q('[data-z]').onclick = (e) => { const o = q('ol'); o.hidden = !o.hidden; e.target.setAttribute('aria-expanded', String(!o.hidden)); e.target.blur(); };
   }
@@ -22,7 +23,7 @@ export class Start {
   /** rušeň pripravený na jazdu */
   zrus() { const { S } = this.h; this.K = null; Object.assign(S, { start: null, riad: 1, zb: 1, zbv: 1, hv: true, vent: 1, vzd: this.tl || 8.6 }); if (!S.rev) S.rev = 1; this.el.hidden = this.r.hidden = true; this.app.classList.remove('mt-startuje'); clearTimeout(this.tR); }
   preskoc() { this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
-  kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = k.popis; q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
+  kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = bezKlaves(k.popis); q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
   dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (this.i >= this.K.length) { this.zrus(); this.h.toast('Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
   /** spustí aktuálny krok; vráti false, keď sa spustiť nedá */
   spusti() {

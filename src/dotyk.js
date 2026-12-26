@@ -6,12 +6,14 @@ const P = {
 };
 const ik = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const but = (a, t, c = '') => `<button data-d="${a}" class="${c}" aria-label="${t}">${ik(a)}<span>${t}</span></button>`;
+/** tlačidlá pri pákach na dotykovom displeji */
+const rych = (a, t, c = '') => `<button type="button" data-d="${a}" class="${c}" aria-label="${t}">${ik(a)}</button>`;
 const VIAC = [['light', 'Svetlá'], ['wiper', 'Stierače'], ['horn', 'Húkať'], ['emerg', 'Rýchlobrzda', 'stop'], ['rev', 'Smer'], ['view', 'Pohľad'], ['okno', 'Okienko'], ['walk', 'Vstať'], ['vlak', 'Do vlaku'], ['von', 'Vystúpiť'], ['radio', 'Vysielačka'], ['chat', 'Nahlásiť poruchu'], ['cabin', 'Druhý koniec'], ['spriahlo', 'Odpojiť vozne'], ['karta', 'Moja karta'], ['menu', 'Menu'], ['zavri', 'Zavrieť']];
 
 export class Dotyk {
   constructor(app, h) {
     this.app = app; this.h = h; const paka = (k, t) => `<div class="paka ${k}" data-p="${k}" role="slider" aria-label="${t}" aria-valuemin="0" aria-valuemax="10" tabindex="0"><div class="drah">${'<i></i>'.repeat(11)}<u></u></div><span>${t}</span></div>`;
-    const E = this.el = document.createElement('div'); E.className = 'mt-dot'; E.innerHTML = `<div class="lavy">${paka('brzda', 'Brzda')}<div class="joy" data-j aria-label="Chôdza"><u></u></div></div><div class="pravy">${paka('tah', 'Ťah')}</div><button class="tri" aria-label="Ďalšie ovládanie" aria-expanded="false">${ik('viac')}</button><div class="viac" hidden>${VIAC.map((q) => but(...q)).join('')}</div>`;
+    const E = this.el = document.createElement('div'); E.className = 'mt-dot'; E.innerHTML = `<div class="lavy">${paka('brzda', 'Brzda')}<div class="rych">${rych('emerg', 'Rýchlobrzda', 'stop')}${rych('rev', 'Smer')}</div><div class="joy" data-j aria-label="Chôdza"><u></u></div></div><div class="pravy">${paka('tah', 'Ťah')}<div class="rych">${rych('view', 'Pohľad')}${rych('horn', 'Húkať')}</div></div><button class="tri" aria-label="Ďalšie ovládanie" aria-expanded="false">${ik('viac')}</button><div class="viac" hidden>${VIAC.map((q) => but(...q)).join('')}</div>`;
     app.append(E); this.V = E.querySelector('.viac'); this.T = E.querySelector('.tri'); this.naviaz();
   }
   /** farby podľa kabíny rušňa */
@@ -30,6 +32,6 @@ export class Dotyk {
   /** prenesie stav vlaku do pák a ponuky */
   krok() {
     const { S } = this.h, E = this.el, pes = S.view === 4 || (S.view === 0 && S.sit < 0); for (const [k, v] of [['tah', S.power], ['brzda', S.brake]]) { const q = E.querySelector(`[data-p=${k}]`); q.querySelector('u').style.bottom = `calc(${v * 10}% - ${v * 2.8}px)`; q.setAttribute('aria-valuenow', v); }
-    this.app.classList.toggle('mt-chodi', pes); const vz = E.querySelector('[data-d=spriahlo]'), vt = this.h.vozne(); vz.hidden = !vt; if (vt) { vz.disabled = Math.abs(S.v) > 0.05; if (vz.lastChild.textContent !== vt) { vz.lastChild.textContent = vt; vz.setAttribute('aria-label', vt); } } for (const [a, on] of [['light', S.light], ['wiper', S.stier], ['emerg', S.emerg]]) E.querySelector(`[data-d=${a}]`).setAttribute('aria-pressed', String(!!on)); const sp = E.querySelector('[data-d=walk] span'), n = pes ? 'Sadnúť' : 'Vstať'; if (sp.textContent !== n) sp.textContent = n; const sm = E.querySelector('[data-d=rev] span'), m = S.rev > 0 ? 'Vpred' : 'Vzad'; if (sm.textContent !== m) sm.textContent = m;
+    this.app.classList.toggle('mt-chodi', pes); const vz = E.querySelector('[data-d=spriahlo]'), vt = this.h.vozne(); vz.hidden = !vt; if (vt) { vz.disabled = Math.abs(S.v) > 0.05; if (vz.lastChild.textContent !== vt) { vz.lastChild.textContent = vt; vz.setAttribute('aria-label', vt); } } for (const [a, on] of [['light', S.light], ['wiper', S.stier], ['emerg', S.emerg]]) E.querySelectorAll(`[data-d=${a}]`).forEach((b) => b.setAttribute('aria-pressed', String(!!on))); const sp = E.querySelector('[data-d=walk] span'), n = pes ? 'Sadnúť' : 'Vstať'; if (sp.textContent !== n) sp.textContent = n; const sm = E.querySelector('.viac [data-d=rev] span'), m = S.rev > 0 ? 'Vpred' : 'Vzad'; if (sm.textContent !== m) sm.textContent = m;
   }
 }

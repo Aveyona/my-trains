@@ -5,7 +5,8 @@ import { Net } from './net.js';
 import { Sky } from './sky.js';
 import { World, vnutri } from './world.js';
 import { Land } from './land.js';
-import { POC } from './rocne.js';
+import { POC, DEN, obdobie } from './rocne.js';
+import { Pocasie, ROKY } from './pocasie.js';
 import { Zvyraznenie } from './zvyraznenie.js';
 import { STAVBY } from './modely/stavby/index.js';
 import { PREDLOHY } from './modely/stanice/index.js';
@@ -26,6 +27,11 @@ async function api(cesta, telo) {
   const r = await fetch(CFG.api + (cesta ? '/' + cesta : ''), telo ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': CFG.nonce }, body: JSON.stringify(telo) } : { headers: { 'X-WP-Nonce': CFG.nonce }, cache: 'no-store' });
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(r.status === 403 ? 'Prihlásenie vypršalo. Obnov stránku a prihlás sa.' : j.message || 'Server neodpovedá (' + r.status + ').'); e.kod = r.status; throw e; } return j;
 }
+
+/** časti dňa; ráno a večer sa posúvajú podľa toho, kedy v danom období vychádza a zapadá slnko */
+const CASTI = [['rano', 'Ráno'], ['dopo', 'Dopoludnie'], ['pol', 'Poludnie'], ['popo', 'Popoludnie'], ['vecer', 'Večer'], ['noc', 'Noc']], RANO = { jar: 6.5, leto: 5.5, jesen: 7, zima: 8 }, VECER = { jar: 18.5, leto: 20, jesen: 17.5, zima: 16 };
+const casT = (h) => Math.floor(h) + ':' + (h % 1 ? '30' : '00'), hodinaCasti = (k, r) => ({ rano: RANO[r], dopo: 10, pol: 12, popo: 14.5, vecer: VECER[r], noc: 23 })[k];
+const castDna = (h, r) => (h < RANO[r] - 1 || h >= VECER[r] + 1.5 ? 'noc' : h < 9.5 ? 'rano' : h < 11.5 ? 'dopo' : h < 13.5 ? 'pol' : h < VECER[r] - 0.5 ? 'popo' : 'vecer');
 
 /** vrstvy: kľúč, názov, čo sa v nej vyberá */
 const VRSTVY = [
@@ -53,7 +59,7 @@ function start(data, koncept, nap) {
   app.innerHTML = `<canvas class="e-cv"></canvas>
   <header class="e-top"><b>${ADM ? 'Map editor' : 'Mapa krajiny'}</b><div class="e-hl"><input type="search" placeholder="Stanica, stavba alebo súradnice" aria-label="Hľadať stanicu" autocomplete="off"><div class="e-na" hidden></div></div>
     <span class="e-stav" role="status"></span>${ADM ? '<button data-a="spat" title="Krok späť (Ctrl+Z)">Späť</button><button data-a="znova" title="Znova (Ctrl+Y)">Znova</button><button data-a="historia">História</button>' : ''}<button data-a="pomoc" title="F1">Pomoc</button>${ADM ? '<button class="hl" data-a="zverejni">Zverejniť</button>' : `<a class="e-hra hl" href="${esc(CFG.hraUrl)}">Do hry</a>`}</header>
-  <aside class="e-vr"><h2>Vrstvy</h2><ul></ul><label class="e-op">Krytie mapy OSM<input type="range" min="0" max="100" step="5"></label><h2>Pohľad</h2><div class="e-po"><button data-a="zhora" title="T">Zhora</button><button data-a="sever" title="N">Na sever</button></div><label class="e-op">Hodina <output></output><input type="range" min="0" max="23.5" step="0.5" data-h></label></aside>
+  <aside class="e-vr"><h2>Vrstvy</h2><ul></ul><label class="e-op">Krytie mapy OSM<input type="range" min="0" max="100" step="5"></label><h2>Pohľad</h2><div class="e-po"><button data-a="zhora" title="T">Zhora</button><button data-a="sever" title="N">Na sever</button></div><label class="e-vb">Ročné obdobie<select data-s="rok">${ROKY.map(([k, t]) => `<option value="${k}">${k === 'teraz' ? 'Podľa dátumu' : t}</option>`).join('')}</select></label><label class="e-vb">Časť dňa<select data-s="cast">${CASTI.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label><label class="e-vb">Čas<select data-s="cas">${Array.from({ length: 48 }, (_, i) => `<option value="${i / 2}">${casT(i / 2)}</option>`).join('')}</select></label></aside>
   <aside class="e-ob" aria-label="Zoznam staníc a objektov"></aside><div class="e-dole"><span data-k="pol"></span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, Mapterhorn, <a href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover 2021</a>, <a href="https://www.enviroportal.sk/atlas-krajiny-sr" target="_blank" rel="noopener">Atlas krajiny SR</a> (SAŽP)</span></div><div class="e-toast" role="status"></div><dialog class="e-dlg"></dialog>`;
   const K = (s) => app.querySelector(s), cv = K('.e-cv'), box = K('.e-ob'), dlg = K('.e-dlg'); let tT = 0; const toast = (t, zle) => { const e = K('.e-toast'); e.textContent = t; e.className = 'e-toast on' + (zle ? ' zle' : ''); clearTimeout(tT); tT = setTimeout(() => { e.className = 'e-toast'; }, zle ? 7000 : 3500); };
 
@@ -63,11 +69,13 @@ function start(data, koncept, nap) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.5, 60000), net = new Net(data, CFG.track, CFG.trackVer), sky = new Sky(renderer, scene), world = new World(scene, net), land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), grass = new Grass(scene, net, world.blocked.bind(world), land), okolie = new Okolie(scene, net, land), cars = new Premavka(scene, net, world, land, { bell() {} }), ludia = new Cestujuci(scene, world, net), BEZ = { front: { e: -1 }, rear: { e: -1 }, v: 0, path: [], ext: [], veh: [] };
   net.nap = nap || null;
   const upr = world.up = land.up = ADM ? new Upravy(net) : new Upravy(net, MU.stv, MU.url); world.vrstvy = land.vrstvy = true; land.full = true; land.ihD = 1300; land.dens = 1.25; land.range = 1300; world.range = 1500; trees.nearR = 160; grass.set(6, 2); sky.nastavTiene('norm', 'high');
-  sky.den = 172; setRok('leto'); trees.rok('leto'); grass.rok(); // editor ukazuje letnú krajinu
   for (const t of trees.types) { t.leafM.layers.set(VR.stromy); t.trunkM.layers.set(VR.stromy); }
-  const V = Object.assign(Object.fromEntries(VRSTVY.map(([k]) => [k, { on: k !== 'osm' && k !== 'trate' && ((k !== 'hotove' && k !== 'okoliem') || ADM), zam: false }])), store.get('vrstvy', {})); let hod = store.get('hodina', 12), kry = store.get('osm', 85);
+  const V = Object.assign(Object.fromEntries(VRSTVY.map(([k]) => [k, { on: k !== 'osm' && k !== 'trate' && ((k !== 'hotove' && k !== 'okoliem') || ADM), zam: false }])), store.get('vrstvy', {})); let hod = store.get('hodina', 12), rok = store.get('rok', 'leto'), kry = store.get('osm', 85);
   const zvyr = new Zvyraznenie(scene, net, cam), DOSAH = () => (V.trate.on || V.hotove.on || V.okoliem.on ? 16000 : 6000); // pri zvýraznení treba vidieť trate aj z diaľky
-  const svetlo = () => { sky.setHour(hod); world.setNight(sky.night); K('.e-vr output').textContent = Math.floor(hod) + ':' + (hod % 1 ? '30' : '00'); };
+  const svetlo = () => { sky.setHour(hod); world.setNight(sky.night); K('[data-s=cas]').value = String(hod); K('[data-s=cast]').value = castDna(hod, obd()); };
+  const obd = () => (DEN[rok] ? rok : obdobie());
+  /** ročné obdobie: farby krajiny, listy, sneh a výška slnka */
+  const krajina = () => { const r = obd(), s = Pocasie.prototype.snehRoka(r, ''); sky.den = DEN[r]; setRok(r); trees.rok(r); grass.rok(); POC.uRok.value.set(r === 'zima' ? 1 : 0, r === 'jesen' ? 1 : 0, r === 'jar' ? 1 : 0); POC.uSn.value.set(s.hr, s.pok); K('[data-s=rok]').value = DEN[rok] ? rok : 'teraz'; }; krajina();
 
   // mapa OSM na teréne: dlaždice len pre viditeľné štvorce, bez prednačítania
   const OBR = new Map(), obr = (z, x, y) => { const k = z + '/' + x + '/' + y; let p = OBR.get(k); if (!p) { p = new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.referrerPolicy = 'strict-origin-when-cross-origin'; i.onload = () => ok(i); i.onerror = () => { ok(null); OBR.delete(k); }; i.src = `https://tile.openstreetmap.org/${k}.png`; }); OBR.set(k, p); if (OBR.size > 500) OBR.delete(OBR.keys().next().value); } return p; };
@@ -78,8 +86,10 @@ function start(data, koncept, nap) {
   };
   const pregeneruj = () => { land.reset(); trees.last = null; }, vrstvy = () => { cam.layers.enableAll(); if ((V.trate.on || V.hotove.on || V.okoliem.on) && !zvyr.on) nacitane.x = 1e9; zvyr.zap(V.trate.on, V.hotove.on, V.okoliem.on); if (ludia.on !== V.ludia.on) ludia.zap(V.ludia.on); if (!V.premavka.on) cars.reset(); for (const [k] of VRSTVY) if (VR[k] && !V[k].on) cam.layers.disable(VR[k]); land.osmKrytie(V.osm.on ? kry / 100 : 0); };
   const zoznamVr = () => { K('.e-vr ul').innerHTML = VRSTVY.map(([k, n, d]) => `<li><label><input type="checkbox" data-v="${k}" ${V[k].on ? 'checked' : ''}>${n}</label>${d ? `<button data-z="${k}" aria-pressed="${V[k].zam}" title="Zamknutá vrstva sa nedá vybrať">${V[k].zam ? 'Zamknuté' : 'Zamknúť'}</button>` : ''}</li>`).join(''); K('.e-op').hidden = !V.osm.on; };
-  K('.e-vr').addEventListener('change', (e) => { const k = e.target.dataset.v; if (!k) return; V[k].on = e.target.checked; store.set('vrstvy', V); land.bezCiest = !V.cesty.on; if (k === 'osm' || k === 'cesty') pregeneruj(); vrstvy(); zoznamVr(); if (vyb && !dostupne(vyb.d)) vyber(null); });
-  K('.e-vr').addEventListener('input', (e) => { if (e.target.type !== 'range') return; if ('h' in e.target.dataset) { hod = +e.target.value; store.set('hodina', hod); svetlo(); } else { kry = +e.target.value; store.set('osm', kry); vrstvy(); } });
+  K('.e-vr').addEventListener('change', (e) => {
+    const s = e.target.dataset.s, k = e.target.dataset.v, h = e.target.value; if (s === 'rok') { rok = h; store.set('rok', rok); krajina(); pregeneruj(); land.fRe = true; grass.clear(); svetlo(); return; } if (s) { hod = s === 'cas' ? +h : hodinaCasti(h, obd()); store.set('hodina', hod); svetlo(); return; }
+    if (!k) return; V[k].on = e.target.checked; store.set('vrstvy', V); land.bezCiest = !V.cesty.on; if (k === 'osm' || k === 'cesty') pregeneruj(); vrstvy(); zoznamVr(); if (vyb && !dostupne(vyb.d)) vyber(null); });
+  K('.e-vr').addEventListener('input', (e) => { if (e.target.type !== 'range') return; kry = +e.target.value; store.set('osm', kry); vrstvy(); });
   K('.e-vr ul').addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const q = V[b.dataset.z]; q.zam = !q.zam; store.set('vrstvy', V); zoznamVr(); if (vyb && !dostupne(vyb.d)) vyber(null); });
   const dostupne = (d) => { const q = VRSTVY.find((v) => v[2] && v[2].includes(d)); return !!q && V[q[0]].on && !V[q[0]].zam; };
 
@@ -324,7 +334,7 @@ function start(data, koncept, nap) {
   }
   let nacT = 0, nacM = 0, nacS = 0;
   function slucka(t) { requestAnimationFrame(slucka); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t; if (CFG.test) return; land.lim = nac.on ? 120 : 60; krok(dt); if (pripravene && !nacitavam()) kresli(); }
-  K('.e-op input').value = kry; K('[data-h]').value = hod; land.bezCiest = !V.cesty.on; prevezmi(koncept); zoznamVr(); vrstvy(); svetlo(); stav(); requestAnimationFrame(slucka);
+  K('.e-op input').value = kry; land.bezCiest = !V.cesty.on; prevezmi(koncept); zoznamVr(); vrstvy(); svetlo(); stav(); requestAnimationFrame(slucka);
   const h = location.hash.slice(1).split(',').map(Number), tep = net.stations.find((s) => s.name === 'Liptovská Teplá') || net.stations[0]; if (h.length === 5 && h.every(Number.isFinite) && h[0] > 47.5 && h[0] < 49.8 && h[1] > 16.5 && h[1] < 23) { P.yaw = h[3]; P.pitch = Math.max(0.03, Math.min(1.56, h[4])); prejdi(h[1], h[0], Math.max(6, Math.min(4000, h[2]))); } else prejdi(tep.lon / 1e7, tep.lat / 1e7, 260);
   window.MYTNED = { sad, polozIhr, zmenIhr, zasadJeden, zmenStrom, okoloStromov, naZemi, luc, set tab(t) { tab = t; }, POC, net, world, land, trees, upr, T, P, V, cam, prejdi, krok, kresli, pod, vyber, skry, spat, znova, uloz, sky, okolo, panel, cars, ludia, get vyb() { return vyb; }, get ready() { return pripravene; }, rev, spinave };
 }

@@ -80,6 +80,7 @@ import { menuHtml, klavHtml, Menu, cela, supMoznosti } from './menu.js';
 import { Spolocne } from './spolocne.js';
 import { Upozornenia } from './upozornenia.js';
 import { Zaznam } from './zaznam.js';
+import { Telefon, bezKlaves } from './telefon.js';
 import { nastavOpotrebenie, opotrebenie, rozloz, nastavZdroj, nastavVzhlad, priZmene, obnov as obnovVzhlad } from './moje.js';
 import { Posun } from './posun.js';
 
@@ -482,7 +483,7 @@ function start(data, napD) {
   const K = {}; ui.querySelectorAll('[data-k]').forEach((e) => { K[e.dataset.k] = e; });
   ui.querySelectorAll('[data-a]').forEach((b) => { const a = b.dataset.a; let rep; const off = () => { clearInterval(rep); if (a === 'horn') snd.horn(false); S.tw = 0; };
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.sit < 0 && S.view === 0 && (a === 'up' || a === 'down')) { S.tw = a === 'up' ? 1 : -1; return; } act[a](true); hud(); if (a === 'up' || a === 'down') rep = setInterval(() => { act[a](); hud(); }, 260); }); b.addEventListener('pointerup', () => { off(); if (a === 'walk' || a === 'vlak') mysou(); }); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); b.addEventListener('keydown', (e) => { if (e.code === 'Enter') { act[a](true); hud(); if (a === 'horn') setTimeout(off, 600); } }); });
-  const toastE = ui.querySelector('.mt-toast'); let tt; function toast(h, c = '') { toastE.innerHTML = kl.text(h); toastE.className = 'mt-toast on ' + c; clearTimeout(tt); tt = setTimeout(() => { toastE.className = 'mt-toast'; }, 4200); }
+  const toastE = ui.querySelector('.mt-toast'); let tt; function toast(h, c = '') { toastE.innerHTML = kl.text(bezKlaves(h)); toastE.className = 'mt-toast on ' + c; clearTimeout(tt); tt = setTimeout(() => { toastE.className = 'mt-toast'; }, 4200); }
   dot = new Dotyk(app, { S, act, snd, vozne: () => (S.run && !S.sleduj ? spr.popis : ''), hud: () => hud(), mysou: () => mysou() }); dot.pult(model);
   const set = (k, v) => { if (K[k]._v !== v) { K[k]._v = v; K[k].textContent = v; } };
   function hud() {
@@ -542,7 +543,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   M('tien').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; store.set('tiene', v); quality(); mark(); };
   const celaT = () => { const on = cela.je(); if (M('cela2')) M('cela2').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (on ? '1' : '0')))); if (M('cela')) M('cela').firstChild.textContent = on ? 'Zavrieť celú obrazovku ' : 'Celá obrazovka '; };
   if (M('cela')) { M('cela').onclick = () => cela.prepni(); M('cela2').onclick = (e) => { if (e.target.dataset.v) cela.prepni(e.target.dataset.v === '1'); }; for (const q of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(q, celaT); }
-  const paky = () => { app.classList.toggle('mt-pl', store.get('paky', 'lp') === 'pl'); app.style.setProperty('--pk', store.get('pakyV', '1')); }; volba('paky', (v) => { store.set('paky', v); paky(); }); volba('pakyV', (v) => { store.set('pakyV', v); paky(); }); paky();
+  const paky = () => { app.classList.toggle('mt-pl', store.get('paky', 'lp') === 'pl'); app.style.setProperty('--pk', store.get('pakyV', '1')); }; volba('paky', (v) => { store.set('paky', v); paky(); }); volba('telcela', (v) => store.set('telcela', +v)); volba('pakyV', (v) => { store.set('pakyV', v); paky(); }); paky();
   const miestna = () => rez === 'volna' || rez === 'posun'; // jazda bez servera
   const suhrn = () => { const E = M('suhrn'), t = (k) => { const o = M(k).selectedOptions[0]; return o ? o.textContent : ''; }; E.hidden = M('zmen').hidden = !miestna() || jazdim(); E.innerHTML = [['Rušeň', t('rusen')], ['Vlak', rez === 'posun' ? 'Samotný rušeň' : jeVozen(M('rusen').value) ? 'Motorový vozeň' : t('supr')], ['Začať v stanici', net.stations[sel.st].name]].map(([a, b]) => `<div>${a}<b>${esc(b)}</b></div>`).join(''); };
   menu.addEventListener('change', () => suhrn());
@@ -655,8 +656,10 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   // ------------------------------------------------------------ dozor nad jazdou a havária
   /** zbiera okolnosti pre vyšetrenie: návestidlá, výstrahy, brzdenie, rýchlosť */
   /** ľavý stĺpec: údaje vlaku, vysielačka, karty udalostí, nová verzia a hlášky idú pod sebou, aby nezakrývali výhľad na trať */
+  const tel = new Telefon({ app, store, cela, toast: (t) => toast(t), jazdi: () => S.run && menu.hidden && !depo.otv });
   const LAVE = ['.mt-pos', '.mt-cp', '.mt-radio', '.mt-ud', '.mt-nasl', '.mt-spol', '.mt-nova', '.mt-toast'], lave = []; function rozlozLavy() {
-    const on = S.run && menu.hidden && !depo.otv; app.classList.toggle('mt-lavo', on); for (const e of lave) { e.style.top = e.style.left = e.style.bottom = ''; } lave.length = 0; if (!on) return;
+    const on = S.run && menu.hidden && !depo.otv; app.classList.toggle('mt-lavo', on); for (const e of lave) { e.style.top = e.style.left = e.style.bottom = e.style.width = e.style.maxHeight = ''; e.classList.remove('mt-telskry'); } lave.length = 0; if (!on) return;
+    if (tel.on) { lave.push(...tel.rozloz(['.mt-start', ...LAVE])); return; }
     const R = app.getBoundingClientRect(), hud0 = app.querySelector('.mt-next'), sw = app.querySelector('.mt-sw'), dno = (e) => { const r = e && e.offsetWidth ? e.getBoundingClientRect() : null; return r && r.height && r.left - R.left < 60 && r.top - R.top < 180 ? r.bottom - R.top : 0; }; let y = Math.max(54, dno(hud0), dno(sw)) + 8; const paka = R.height - Math.max(200, R.height * 0.36), ch = app.querySelector('.mt-chat'), cr = ch && !ch.hidden && ch.offsetHeight ? ch.getBoundingClientRect() : null; let vedla = 0; /* otvorený chat hlášky nezakryje: idú vedľa neho, na úzkej obrazovke pod neho */ if (cr) { if (R.width - (cr.right - R.left) > 330) vedla = cr.right - R.left + 8; else y = cr.bottom - R.top + 8; }
     for (const s of LAVE) for (const e of app.querySelectorAll(s)) { const h = e.offsetHeight; if (!h) continue; e.style.top = y + 'px'; e.style.bottom = 'auto'; if (vedla && s !== '.mt-cp') e.style.left = vedla + 'px'; else if (y + h > paka && e.className.indexOf('mt-cp') < 0) e.style.left = '96px'; lave.push(e); y += h + 8; }
   }

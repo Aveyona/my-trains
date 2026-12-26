@@ -1,0 +1,29 @@
+// Hranie na telefóne: rozloženie hlásení na malej obrazovke, nezhasínajúci displej, celá obrazovka a texty bez klávesov.
+export const dotyk = matchMedia('(pointer:coarse)').matches;
+
+/** na dotyku nahradí odkazy na klávesy ponukou s tromi bodkami */
+export const bezKlaves = (t) => (!dotyk ? t : String(t).replace(/klávesom <b>[^<]*<\/b>/g, 'v ponuke s tromi bodkami').replace(/ alebo kláves [A-Z]\b/g, '').replace(/ \((?:alebo )?[A-Z]\)/g, ''));
+
+export class Telefon {
+  /** h = { app, jazdi() → jazda na obrazovke, toast, store, cela } */
+  constructor(h) {
+    this.h = h; this.on = false; this.zamok = null; if (!dotyk) return; const vel = () => { this.on = Math.min(innerWidth, innerHeight) < 600; h.app.classList.toggle('mt-tel', this.on); }; vel(); addEventListener('resize', vel);
+    setInterval(() => this.displej(), 3000); document.addEventListener('visibilitychange', () => this.displej());
+    // prvé ťuknutie v jazde prepne na celú obrazovku; kto ju zavrie, tomu sa sama už nezapne
+    let uz = false; addEventListener('click', () => { if (uz || !this.on || !h.jazdi() || !h.cela.da() || h.cela.je() || !+h.store.get('telcela', 1)) return; uz = true; h.cela.prepni(true); }, true);
+  }
+  /** počas jazdy displej nezhasne */
+  async displej() {
+    const chce = !document.hidden && this.h.jazdi(); if (chce && !this.bola && this.on && innerHeight > innerWidth) { this.bola = 1; if (!this.h.store.get('telsirka', 0)) { this.h.store.set('telsirka', 1); this.h.toast('Otoč telefón naširoko, z kabíny uvidíš viac.'); } }
+    if (!navigator.wakeLock || this.caka) return; if (chce && !this.zamok) { this.caka = 1; try { const z = await navigator.wakeLock.request('screen'); this.zamok = z; z.addEventListener('release', () => { if (this.zamok === z) this.zamok = null; }); } catch (e) { /* slabá batéria alebo zákaz */ } this.caka = 0; } else if (!chce && this.zamok) { const z = this.zamok; this.zamok = null; z.release().catch(() => {}); }
+  }
+  /** hlásenia pod horným pruhom: zmestia sa len najdôležitejšie, ostatné počkajú; vráti true, keď rozloženie prevzal */
+  rozloz(zoz) {
+    if (!this.on) return false; const { app } = this.h, R = app.getBoundingClientRect(), siroko = R.width > R.height, hud = app.querySelector('.mt-next'), paka = app.querySelector('.mt-dot .lavy .paka'), pr = paka && paka.offsetHeight ? paka.getBoundingClientRect() : null, mapa = app.querySelector('.mt-map'), mr = mapa && mapa.offsetWidth && app.dataset.map !== '1' ? mapa.getBoundingClientRect() : null, vpravo = pr && pr.left - R.left > R.width / 2;
+    let y = (hud && hud.offsetHeight ? hud.getBoundingClientRect().bottom - R.top : 54) + 6; const L = siroko && pr && !vpravo ? pr.right - R.left + 8 : 10, W = Math.min(330, (mr ? mr.left - R.left : R.width) - L - 8), dno = siroko ? R.height - 74 : (pr ? pr.top - R.top : R.height * 0.6) - 8;
+    const otv = app.dataset.map === '1' || !app.querySelector('.mt-dot .viac').hidden, V = []; for (const [i, s] of zoz.entries()) for (const e of app.querySelectorAll(s)) if (e.offsetHeight) V.push({ e, i, s });
+    const dol = (q) => (q.e.matches('.siroky,.mt-radio:not(.sama)') ? 0 : { '.mt-start': 1, '.mt-ud': 2, '.mt-nasl': 2, '.mt-toast': 3, '.mt-radio': 4, '.mt-nova': 5 }[q.s] || 6); let zv = dno - y; const ide = new Set(); for (const q of [...V].sort((a, b) => dol(a) - dol(b) || a.i - b.i)) { if (q.s === '.mt-toast' && !q.e.classList.contains('on')) continue; q.e.style.width = W + 'px'; const v = q.e.offsetHeight + 6; if (!ide.size || v <= zv) { ide.add(q); zv -= v; } }
+    for (const q of V) { const st = q.e.style; st.width = W + 'px'; st.left = L + 'px'; st.bottom = 'auto'; const vid = ide.has(q) && !(otv && q.s !== '.mt-toast'); q.e.classList.toggle('mt-telskry', !vid && q.s !== '.mt-toast'); if (vid) { st.top = y + 'px'; st.maxHeight = Math.max(90, R.height - y - 10) + 'px'; y += q.e.offsetHeight + 6; } else if (q.s === '.mt-toast') st.top = y + 'px'; }
+    return V.map((q) => q.e);
+  }
+}
