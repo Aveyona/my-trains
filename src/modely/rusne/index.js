@@ -8,6 +8,7 @@ import { rad162, rad163, rad263, rad361, rad362, rad363 } from './rad36x.js';
 import { rad383 } from './rad383.js';
 import { rad751, rad752 } from './rad751.js';
 import { rad742 } from './rad742.js';
+import { rad720 } from './rad720.js';
 import { rad721 } from './rad721.js';
 import { rad770, rad771 } from './rad771.js';
 import { rad781 } from './rad781.js';
@@ -23,7 +24,7 @@ import { rad561 } from './rad561.js';
 import { muv69, muv69r } from './muv69.js';
 import { rad750, rad754, rad757 } from './rad75x.js';
 
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad742, rad721, rad770, rad771, rad781, rad383, rad240, rad230, rad183, rad131, rad110, rad210, rad811, rad812, rad813, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad742, rad720, rad721, rad770, rad771, rad781, rad383, rad240, rad230, rad183, rad131, rad110, rad210, rad811, rad812, rad813, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];
 
 import { rozloz, odvodRusen } from '../../moje.js';
 /** rušeň podľa čísla radu alebo podľa kódu vlastného vozidla (350q1a) */
