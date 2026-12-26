@@ -9,7 +9,7 @@ const hlava = (t, spat = '') => `<header><button type="button" class="spat" data
 /** o = { esc, cfg, qual, supravy, sup, roky, pocasie, typy, hodiny, stanica, get(k, d), profil, touch, sk, vol, cela } */
 export function menuHtml(o) {
   const { esc, cfg, get } = o, zap = (k, m, a, b, d = 1) => seg(k, m, [[1, a], [0, b]], get(d === 1 ? { poru: 'poruchy', udal: 'udalosti', noc: 'noc', napaj: 'napajanie', ai: 'aivlaky', start: 'start' }[k] : k, 1) ? 1 : 0);
-  const nav = [['hrat', 'Hrať'], ['nast', 'Nastavenia'], ['karta', 'Karta rušňovodiča'], ['ovl', 'Ovládanie'], ['mapa', 'Mapa hráčov']];
+  const nav = [['hrat', 'Hrať'], ['nast', 'Nastavenia'], ['karta', 'Karta rušňovodiča'], ['ovl', 'Ovládanie'], ['mapa', 'Mapa']];
   return `<div class="hl"><h1>My Trains</h1>
     <nav aria-label="Hlavné menu"><button type="button" data-m="back" class="ide" hidden>Pokračovať</button>${nav.map(([k, t]) => `<button type="button" data-str="${k}" data-m="${{ karta: 'karta', mapa: 'mapa' }[k] || 'n_' + k}">${t}</button>`).join('')}${o.cela ? '<button type="button" data-m="cela">Celá obrazovka <kbd>F11</kbd></button>' : ''}</nav>
     <div class="pa"><div data-m="prof">${o.profil}</div><p class="foot"><a href="${esc(cfg.homeUrl || '/')}">Hedlajner.sk</a> · verzia ${esc(cfg.version || '')} · mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <button type="button" class="od" data-str="zdroje">Zdroje údajov</button>${cfg.adminUrl ? ` · <a href="${esc(cfg.adminUrl)}">Administrácia</a>` : ''}</p></div></div>
