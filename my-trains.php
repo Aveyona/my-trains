@@ -32,6 +32,7 @@ require_once MYTN_DIR . 'includes/pocasie.php';
 require_once MYTN_DIR . 'includes/havarie.php';
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
+require_once MYTN_DIR . 'includes/mimoriadnosti.php';
 require_once MYTN_DIR . 'includes/rozhodca.php';
 require_once MYTN_DIR . 'includes/rebricek.php';
 require_once MYTN_DIR . 'includes/server.php';

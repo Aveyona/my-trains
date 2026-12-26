@@ -140,6 +140,7 @@ function mytn_render() {
 		'modely'  => (object) mytn_modely_verejne(),
 		'depoSprava' => current_user_can( 'manage_options' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/model' ) ), 'modely' => (object) mytn_modely() ) : null,
 		'grafikon' => mytn_data( 'grafikon.json' ),
+		'mimoriadne' => mytn_mimoriadnosti()['naklad'],
 		'trate'   => mytn_data( 'trate.json' ),
 		'napatie' => mytn_data( 'napatie.json' ),
 		'odstavene' => mytn_data( 'odstavene.json' ),

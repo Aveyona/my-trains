@@ -21,7 +21,7 @@ export class Grafikon {
     if (this.V && now < this.kon && now >= this.zac) return this.V;
     let n = Math.floor((now - polnoc(this.d.od, 0)) / 864e5); while (polnoc(this.d.od, n + 1) <= now) n++; while (polnoc(this.d.od, n) > now) n--;
     this.zac = polnoc(this.d.od, n); this.kon = polnoc(this.d.od, n + 1); const V = this.V = [];
-    for (const q of [n - 1, n]) { const z = polnoc(this.d.od, q); if (q < 0 || q >= this.d.dni) continue; this.d.tr.forEach((t, i) => { if (!(parseInt(this.d.cal[t[2]][q >> 2], 16) >> (q & 3) & 1)) return; const s = t[5]; if (q < n && s[s.length - 2] < 2870) return; const Z = []; for (let k = 0; k < s.length; k += 3) Z.push({ st: s[k], pr: z + s[k + 1] * 30000, od: z + s[k + 2] * 30000 }); V.push({ id: q * 10000 + i, cislo: t[0], nazov: t[1], z: t[3], ciel: t[4], typ: t[0].split(' ')[0], Z }); }); }
+    for (const q of [n - 1, n]) { const z = polnoc(this.d.od, q); if (q < 0 || q >= this.d.dni) continue; this.d.tr.forEach((t, i) => { if (this.d.mim && i >= this.d.mim && this.bezMim) return; if (!(parseInt(this.d.cal[t[2]][q >> 2], 16) >> (q & 3) & 1)) return; const s = t[5]; if (q < n && s[s.length - 2] < 2870) return; const Z = []; for (let k = 0; k < s.length; k += 3) Z.push({ st: s[k], pr: z + s[k + 1] * 30000, od: z + s[k + 2] * 30000 }); V.push({ id: q * 10000 + i, cislo: t[0], nazov: t[1], z: t[3], ciel: t[4], typ: t[0].split(' ')[0], mim: !!this.d.mim && i >= this.d.mim, Z }); }); }
     this.M = new Map(V.map((v) => [v.id, v])); for (const k of this.odis.keys()) if (!this.M.has(Math.floor(k / 128))) this.odis.delete(k); this.zmena = true; this.riad(now); return V;
   }
   vlak(id) { this.dnes(); return this.M.get(id); }
@@ -72,6 +72,8 @@ export class Grafikon {
   casy(T) {
     return T.S || (T.S = this.zaklad(T));
   }
+  /** dôvod náhodného meškania (includes/mimoriadnosti.php), kým ho vlak nedobehol */
+  dovod(T, i) { const z = this.zas.get(T.id); if (!z || z.d === undefined) return ''; const k = +Object.keys(z).find((q) => q !== 'd'); return i >= k ? DOVODY[z.d] || '' : ''; }
   drzany(T, i) { return !!(this.zas.get(T.id) || {})[i]; }
   /** koľajové úseky pod vlakom, pre uzavretie trate pri havárii */
   useky(T, p) { const X = this.trate, i = Math.max(0, p.stoji ? p.i - 1 : p.i - 1), R = X && X.r[(X.t[T.id % 10000] || [])[i]] || [], f = p.stoji ? 1000 : p.f * 1000, o = []; for (let q = 0; q < R.length; q += 3) if (f > R[q + 1] - 60 && f < R[q + 2] + 60) o.push(R[q] >> 1); return o.slice(0, 6); }
@@ -104,6 +106,7 @@ export class Grafikon {
     return { cislo: T.cislo, nazov: T.nazov, druh: { osobak: 'Os', naklad: 'Pn', servis: 'Sl' }[druhMisie(T)] || 'R', body: B, i: 1, ciel: B[B.length - 1].st, gvd: T.id };
   }
 }
+const DOVODY = ['dlhší výstup a nástup cestujúcich', 'čakanie na prestupujúcich', 'porucha dverí', 'kontrola súpravy', 'porucha rušňa', 'porucha zabezpečovacieho zariadenia', 'výmena rušňa', 'mimoriadna udalosť vo vlaku'];
 const EXP = { R: 1, Ex: 1, EC: 1, IC: 1, SC: 1, RJ: 1, rj: 1, rjx: 1, EN: 1, LE: 1, RRR: 1 };
 const smer = (A, B) => Math.atan2(-(B[0] - A[0]) * KX, (B[1] - A[1]) * KY);
 export const druhMisie = (T) => (TYP[T.typ] || ['osobak'])[0];

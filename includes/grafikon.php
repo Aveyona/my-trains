@@ -33,7 +33,7 @@ function mytn_zasah_uloz( $gvd, $i, $s, $now ) {
 		return;
 	}
 	$d = mytn_zasah( $gvd );
-	unset( $d[ $i ] );
+	unset( $d[ $i ], $d['d'] );
 	if ( $s > 0 ) {
 		$d[ $i ] = min( 7200, $s );
 	}
@@ -60,6 +60,9 @@ function mytn_gvd( $gvd ) {
 	}
 	$den = intdiv( (int) $gvd, 10000 );
 	$t   = $g['tr'][ (int) $gvd % 10000 ] ?? null;
+	if ( isset( $g['mim'] ) && (int) $gvd % 10000 >= $g['mim'] && ! mytn_mimoriadnosti()['naklad'] ) {
+		return null; // mimoriadne nákladné vlaky sú vypnuté
+	}
 	if ( ! $t || $den < 0 || $den >= $g['dni'] || ! ( hexdec( $g['cal'][ $t[2] ][ $den >> 2 ] ) >> ( $den & 3 ) & 1 ) ) {
 		return null;
 	}

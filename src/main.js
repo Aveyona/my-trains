@@ -129,7 +129,7 @@ function start(data, napD) {
   const S = { run: false, v: 0, power: 0, tract: 0, brake: 0, cyl: 0, emerg: false, hv: true, rev: 1, light: 1, view: 0, flip: 1, dist: 0, hour: 13, t: 0, front: null, rear: null, blockedMsg: 0, ended: false, stopped: -1, over: 0, ws: null };
   snd.vol = store.get('vol', 0.7); { const z = store.get('zvuky', {}); if (z.rych === undefined && z.upoz !== undefined) z.rych = z.upoz; Object.assign(snd.sk, z); }
 
-  let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => (graf = new Grafikon(d))).catch(() => null) : Promise.resolve(null);
+  let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => { graf = new Grafikon(d); graf.bezMim = CFG.mimoriadne === 0; return graf; }).catch(() => null) : Promise.resolve(null);
   let online = null; // hra s ostatnými, len pre prihlásených
   const addNet = (edges, d) => { land.add(world.add(edges, d)); };
   let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0;

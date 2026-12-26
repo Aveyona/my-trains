@@ -223,6 +223,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		}
 	}
 
+	mytn_meskania_dna( $now );
 	$od  = (int) ( $in['od'] ?? -1 );
 	$spr = array();
 	if ( $od >= 0 ) {
