@@ -65,8 +65,8 @@ function postav(m) {
   return (m.hotovo = { s, vn, os, miesta, dl, ud });
 }
 
-let R; const cv = K('platno'), cam = new THREE.PerspectiveCamera(32, 2, 0.05, 300), P = { m: null, rez: 'vonku', a: 0.75, b: 0.16, d: 1, ya: 0, yb: -0.12, st: 0 };
-function velkost() { const w = cv.clientWidth, h = Math.round(w * 9 / 16); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false); cam.aspect = w / h; }
+let R; const cv = K('platno'), cam = new THREE.PerspectiveCamera(32, 2, 0.05, 300), P = { m: null, rez: 'vonku', a: 0.75, b: 0.16, d: 0.74, ya: 0, yb: -0.12, st: 0 };
+function velkost() { const w = cv.clientWidth, h = cv.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false); cam.aspect = w / h; }
 function zvonku(q, a, b, d) { const D = q.dl * 1.62 * d; cam.fov = 32; const y = q.cy ?? 2; cam.position.set(-Math.sin(a) * Math.cos(b) * D, y + 0.4 + Math.max(-0.3, Math.sin(b) * D), -Math.cos(a) * Math.cos(b) * D); cam.lookAt(0, y, 0); cam.updateProjectionMatrix(); }
 /** pohľad rušňovodiča zo stoličky, rovnaký ako v hre: najprv trať pred rušňom, cez ňu kabína */
 function stolicka(q) {
@@ -79,14 +79,14 @@ function kresli() {
 }
 async function vyber(m) {
   const V = K('stanica'); V.hidden = m.id !== 'ST'; if (m.id === 'ST' && !m.hotovo) { K('nazov').textContent = 'Načítavam stanicu ' + ST + '…'; m.hotovo = await stanica(ST); if (!m.hotovo) return; m.nazov = 'Stanica ' + ST; zoznamStanic(); }
-  P.m = m; if (m.f || m.id === 'ST') { P.rez = 'vonku'; root.querySelectorAll('[data-r]').forEach((q) => q.classList.toggle('button-primary', q.dataset.r === 'vonku')); } P.ya = 0; P.yb = m.r ? -0.12 : 0; P.st = 0; K('miesto').value = 14; K('nazov').textContent = m.nazov; K('udaje').innerHTML = postav(m).ud.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join(''); root.querySelectorAll('.mm-karta').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === m.id))); kresli(); }
+  P.m = m; if (m.f || m.id === 'ST') { P.rez = 'vonku'; root.querySelectorAll('[data-r]').forEach((q) => q.classList.toggle('button-primary', q.dataset.r === 'vonku')); } P.ya = 0; P.yb = m.r ? -0.12 : 0; P.st = 0; P.d = m.r || m.v ? 0.74 : 1; K('miesto').value = 14; K('nazov').textContent = m.nazov; K('udaje').innerHTML = postav(m).ud.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join(''); root.querySelectorAll('.mm-karta').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === m.id))); kresli(); }
 
 function zoznamStanic() { const L = K('stlist'); if (L.children.length || !INDEX) return; for (const s of INDEX.st) { const o = document.createElement('option'); o.value = s[0]; L.append(o); } }
 K('stvyber').onchange = async (e) => { const m = ZOZ.find((q) => q.id === 'ST'); if (!INDEX || !INDEX.st.some((s) => s[0] === e.target.value)) return; ST = e.target.value; m.hotovo = null; await vyber(m); };
 const obr = {};
 async function zoznam() {
   const Z = K('zoznam'); Z.innerHTML = ''; let druh = ''; for (const m of ZOZ) { if (m.druh !== druh) { druh = m.druh; Z.append(el('h2', '', `${druh} (${ZOZ.filter((q) => q.druh === druh).length})`)); } const b = el('button', 'mm-karta', `<img alt=""><span><strong>${esc(m.nazov)}</strong><small>${esc(m.r ? m.r.popis : m.v ? 'označenie ' + m.id : m.popis || m.subor)}</small></span>`); b.type = 'button'; b.dataset.id = m.id; b.setAttribute('aria-pressed', 'false'); b.onclick = () => vyber(m); Z.append(b); }
-  for (const m of ZOZ) { if (m.id === 'ST') m.hotovo = await stanica(ST).catch(() => null); if (m.id === 'ST' && !m.hotovo) continue; let q; try { q = postav(m); } catch (e) { console.warn('Model ' + m.id, e); continue; } R.setPixelRatio(1); R.setSize(960, 420, false); cam.aspect = 960 / 420; zvonku(q, m.r ? 0.75 : 0.95, m.id === 'ST' ? 0.35 : 0.12, m.r ? 0.74 : m.v ? 0.72 : 0.95); R.render(q.s, cam); obr[m.id] = cv.toDataURL('image/jpeg', 0.86); Z.querySelector(`[data-id="${m.id}"] img`).src = obr[m.id]; root.querySelectorAll(`.mm-voz img[data-v="${m.id}"]`).forEach((i) => { i.src = obr[m.id]; }); if (m === ZOZ[0]) vyber(m); else kresli(); await new Promise((r) => setTimeout(r, 15)); }
+  for (const m of ZOZ) { if (m.id === 'ST') m.hotovo = await stanica(ST).catch(() => null); if (m.id === 'ST' && !m.hotovo) continue; let q; try { q = postav(m); } catch (e) { console.warn('Model ' + m.id, e); continue; } R.setPixelRatio(1); R.setSize(480, 232, false); cam.aspect = 480 / 232; zvonku(q, m.r ? 0.75 : 0.95, m.id === 'ST' ? 0.35 : 0.12, m.r ? 0.74 : m.v ? 0.72 : 0.95); R.render(q.s, cam); obr[m.id] = cv.toDataURL('image/jpeg', 0.86); Z.querySelector(`[data-id="${m.id}"] img`).src = obr[m.id]; root.querySelectorAll(`.mm-voz img[data-v="${m.id}"]`).forEach((i) => { i.src = obr[m.id]; }); if (m === ZOZ[0]) vyber(m); else kresli(); await new Promise((r) => setTimeout(r, 15)); }
 }
 
 // ---------------------------------------------------------------- súpravy

@@ -1,9 +1,9 @@
-#mytn-modely .mm-uloz{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,6fr);gap:20px;margin-top:14px;align-items:start}
-#mytn-modely .mm-zoznam{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;align-items:start}#mytn-modely .mm-zoznam h2{grid-column:1/-1;margin:14px 0 0;font-size:14px}#mytn-modely .mm-zoznam h2:first-child{margin-top:0}
-#mytn-modely .mm-karta{display:flex;flex-direction:column;gap:8px;width:100%;padding:8px;margin:0;background:#fff;border:1px solid #c3c4c7;border-radius:4px;text-align:left;cursor:pointer;color:#1d2327}
-#mytn-modely .mm-karta[aria-pressed=true]{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1}#mytn-modely .mm-karta img{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;background:#dfe6ea;border-radius:2px}
+#mytn-modely .mm-uloz{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;margin-top:14px;align-items:start}
+#mytn-modely .mm-zoznam h2{margin:14px 0 6px;font-size:14px}#mytn-modely .mm-zoznam h2:first-child{margin-top:0}
+#mytn-modely .mm-karta{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;width:100%;padding:6px;margin:0 0 6px;background:#fff;border:1px solid #c3c4c7;border-radius:4px;text-align:left;cursor:pointer;color:#1d2327}
+#mytn-modely .mm-karta[aria-pressed=true]{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1}#mytn-modely .mm-karta img{display:block;width:120px;height:58px;object-fit:cover;background:#dfe6ea;border-radius:2px}
 #mytn-modely .mm-karta small{display:block;color:#50575e}
-#mytn-modely canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#cfdbe2;border:1px solid #c3c4c7;border-radius:4px;touch-action:none;cursor:grab}
+#mytn-modely canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:max(320px,calc(100vh - 200px));background:#cfdbe2;border:1px solid #c3c4c7;border-radius:4px;touch-action:none;cursor:grab}
 #mytn-modely .mm-lista{margin:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#mytn-modely .mm-lista label{margin-left:8px}
 #mytn-modely .mm-nahlad th{width:170px}
 #mytn-modely .mm-sup{background:#fff;border:1px solid #c3c4c7;border-radius:4px;padding:12px;margin:0 0 12px}
@@ -13,4 +13,4 @@
 #mytn-modely .mm-voz b{display:block;padding:3px 4px;font-weight:600;min-height:32px}#mytn-modely .mm-voz div{display:flex;justify-content:center;gap:2px;padding-bottom:4px}#mytn-modely .mm-voz button{min-width:28px;min-height:26px;line-height:1;border:1px solid #c3c4c7;background:#fff;border-radius:3px;cursor:pointer}
 @media(max-width:960px){#mytn-modely .mm-uloz{grid-template-columns:1fr}#mytn-modely .mm-nahlad{order:-1}}
 @media(min-width:961px){#mytn-modely .mm-nahlad{position:sticky;top:104px}}
-#mytn-modely .mm-karta strong{font-size:14px}#mytn-modely .mm-lista [hidden]{display:none}
+#mytn-modely .mm-lista [hidden]{display:none}
