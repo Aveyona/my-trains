@@ -116,13 +116,28 @@ export class Spriahlo {
   /** spoločné vozne podľa servera: pridá nové, odoberie odtiahnuté */
   zosulad(L) {
     const t = performance.now(), mam = new Set(); for (const q of L) {
-      const id = 'v' + q.id; if (t - (this.vzate.get(id) || -1e9) < 30000 || (q.ver || '') !== (this.h.ver || '')) continue; mam.add(id); const o = this.M.get(id), d = this.h.vzdial(q); if (d > 3600) { if (o && d > 4200) this.zmaz(id); continue; } if (!o || o.gen !== this.h.net.gen) this.postav(id, q, q.meno); const z = this.M.get('d' + q.uid); if (z && !z.uz.has(q.id) && this.M.has(id)) this.zmaz('d' + q.uid);
+      const id = 'v' + q.id; if (t - (this.vzate.get(id) || -1e9) < 30000 || (q.ver || '') !== (this.h.ver || '')) continue; mam.add(id); const o = this.M.get(id), d = this.h.vzdial(q); if (d > 3600) { if (o && d > 4200) this.zmaz(id); continue; } const kl = q.e + ':' + q.s; if (!o || o.gen !== this.h.net.gen || (o.kl && o.kl !== kl)) this.postav(id, q, q.meno); const m = this.M.get(id); if (m) { m.kl = kl; m.q = q; } if (q.pos) this.oznam(q, d); const z = this.M.get('d' + q.uid); if (z && !z.uz.has(q.id) && this.M.has(id)) this.zmaz('d' + q.uid);
     } for (const o of this.vsetky) if (o.do && t > o.do) this.zmaz(o.id); for (const o of this.vsetky) if (String(o.id)[0] === 'v' && !mam.has(o.id) && !(this.nove && this.nove.id === o.id && t - this.nove.t < 15000)) this.zmaz(o.id);
   }
   /** odstavené vozne v scéne; dt = sekundy */
   krok(dt, cam) {
     if (this.vyber && Math.abs(this.h.S.v) > 0.05) this.zavriVyber(); this.t += dt; this.tS -= dt; if (this.tS <= 0) { this.tS = 1; const L = this.h.vidno(); if (L) this.zosulad(L); else for (const o of this.vsetky) if (/^[vd]/.test(o.id)) this.zmaz(o.id); const Z = this.h.stanicne(); if (Z) this.stanicne(Z.L, Z.prec); else for (const o of this.vsetky) if (String(o.id)[0] === 'p') this.zmaz(o.id); } if (!this.M.size) return;
-    const p = this.t > 1; if (p) this.t = 0; for (const o of this.vsetky) { if (o.gen !== this.h.net.gen) { const { id, j, meno } = o; this.zmaz(id); if (String(id)[0] === 'p' || !this.postav(id, j, meno)) continue; } this.M.get(o.id).blizko(cam); if (p) this.M.get(o.id).pose(0, 0, 0); }
+    const p = this.t > 1; if (p) this.t = 0; for (const o of this.vsetky) { if (o.gen !== this.h.net.gen) { const { id, j, meno, q, kl } = o; this.zmaz(id); if (String(id)[0] === 'p' || !this.postav(id, q || j, meno)) continue; Object.assign(this.M.get(id), { q, kl }); } if (o.q && o.q.pos && this.M.has(o.id)) this.odvoz(this.M.get(o.id), dt); this.M.get(o.id).blizko(cam); if (p) this.M.get(o.id).pose(0, 0, 0); }
+  }
+  /** posunovač ide po vozne, ktoré blokujú trať: raz to povie ich majiteľovi a tomu, kto je nablízku */
+  oznam(q, d) {
+    const k = q.id + ':' + q.pos[0]; if (this.ozn === k || Date.now() > q.pos[1]) return; const moje = q.uid === this.h.ja; if (!moje && d > 1500) return; this.ozn = k; const st = this.h.net.stations[q.pos[2]];
+    this.h.toast(`${moje ? 'Tvoje odpojené vozne blokujú' : 'Odstavené vozne tu blokujú'} trať. Posunovač ich odvezie na bočnú koľaj${st ? ' v stanici <b>' + this.h.esc(st.name) + '</b>' : ''}.`);
+  }
+  /** posunovací rušeň sa pripojí na tú stranu, kde má voľnú trať, a vozne odtiahne; čas je u všetkých hráčov rovnaký */
+  odvoz(o, dt) {
+    const t = (Date.now() - o.q.pos[0]) / 1000, { net } = this.h; if (t < 0) return; if (!o.odv) {
+      const z = o.voz[o.voz.length - 1].z, T = { ...o.T }, P = o.P.map((p) => ({ ...p })), sucet = (l, sg) => net.ahead(l, sg, 2500).reduce((a, p) => a + p.len, 0); let H = { ...o.H }, voz = o.voz.map((v) => v.t.m.id), Q = P;
+      if (sucet(T, -1) > sucet(H, 1) + 50) { net.move(T, z.bogie - z.len / 2, null, (l) => P.unshift({ e: l.e, d: l.d })); Q = P.reverse().map((p) => ({ e: p.e, d: -p.d })); H = obrat(T); voz.reverse(); }
+      net.move(H, this.h.dlzkaVoz('R742'), null, (l) => Q.push({ e: l.e, d: l.d })); const { q, kl, id, meno } = o; if (!this.postav(id, { voz: ['R742', ...voz], P: Q.map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d, x: q.x, y: q.y }, meno)) return; o = this.M.get(id); Object.assign(o, { q, kl, odv: { s: 0, v: 0 } });
+    }
+    const V = 8.3, d = o.odv, kam = t < 20 ? 0.5 * (V / 20) * t * t : V * (t - 10); let ds = kam - d.s; if (!(ds > 0)) return; const G = o.voz[0].G.position, c = this.h.loko || this.h.center, D = Math.hypot(G.x - c.x, G.z - c.z); // pred vlakom hráča počká
+    if (d.D !== undefined && D < 60 && D <= d.D + 1e-4) { d.D = D; d.caka = 1; return; } d.D = D; if (d.caka) ds = Math.min(ds, V * 1.4 * dt); const g = o.move(ds); d.s += ds; d.kol = (d.kol || 0) + g / 0.5; o.pose(d.s, d.kol, V); if (g < ds * 0.5) d.s = 1e9;
   }
   /** pre obnovenie po F5: spoločné vozne pošle server, miestne sa uložia v prehliadači */
   uloz() { return { nech: this.nech, plny: this.plny, b: [...this.bral], m: this.vsetky.filter((o) => String(o.id)[0] === 'm').map((o) => o.j) }; }
