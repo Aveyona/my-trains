@@ -63,6 +63,7 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   each('landuse', (f) => { if (f.t === 3 && (f.c === 'dlazba' || f.c === 'piesok')) fill(f, f.c === 'piesok' ? '#d9c48f' : '#a58d79', '#000000'); }); // dlažba areálov prekryje cestičky z mapy
   each('landuse', (f) => { if (f.t === 3 && f.c === 'cistina') fill(f, '#5d7a2f', '#ff0000'); }); // vyrúbaná plocha v lese
   each('building', (f) => { if (f.t === 3) { const p = pathOf(f); g.strokeStyle = '#7f7a68'; g.lineWidth = 1.6; g.stroke(p); g.fillStyle = '#6b675c'; g.fill(p); m.fillStyle = m.strokeStyle = '#000000'; m.lineWidth = 2.4; m.stroke(p); m.fill(p); } });
+  const vl = ihr && ihr.filter((q) => q.vl); if (vl && vl.length) malujIhriska(g, m, vl, k); // pridané v editore prekryje pôdorysy domov, ktoré tam boli
 }
 
 /** smer oráčiny podľa najdlhšej hranice poľa */

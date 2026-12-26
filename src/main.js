@@ -31,6 +31,7 @@ import { RUSNE } from './modely/rusne/index.js';
 import { Diesel } from './diesel.js';
 import { Vysielacka } from './vysielacka.js';
 import { Rozhlas } from './rozhlas.js';
+import { Ruch } from './ruch.js';
 import { znelka } from './znelky.js';
 import { Premavka } from './premavka.js';
 import { Okolie } from './okolie.js';
@@ -149,7 +150,7 @@ function start(data, napD) {
     spr.zrus(); odprac.ciel = 0;
     const best = mid || pick2(si, east); net.state.clear(); S.flip = 1; S.ws = null; if (vlak.car) { vlak.vstup(0); app.classList.remove('mt-walk'); }
     const voz = SPEC.osob ? BEZ : sup.voz; if (vlak.loko !== SPEC || vlak.ids !== voz) { vlak.set(voz, SPEC); vlak.ids = voz; } for (const z of cab.znaky || []) z.visible = vlak.osob > 0; vlak.place({ e: best.e, s: best.s, d: best.d }, !!mid); locs();
-    Object.assign(S, { v: 0, power: 0, tract: 0, brake: 4, cyl: 4, emerg: false, rev: 1, flip: 1, dist: 0, t: 0, stopped: si, ended: false, havaria: null, ev: null, sit: 0, wx: 0, wz: 0, noel: 0 }); look.yaw = look.pitch = 0;
+    Object.assign(S, { v: 0, power: 0, tract: 0, brake: 4, cyl: 4, emerg: false, rev: 1, flip: 1, dist: 0, t: 0, stopped: si, ended: false, oknoO: 0, havaria: null, ev: null, sit: 0, wx: 0, wz: 0, noel: 0 }); look.yaw = look.pitch = 0;
     start.zrus(); side.pos = null; pose(); trees.last = null; for (let i = 0; i < 6; i++) world.update(center, 1); info(); draw();
   }
 
@@ -292,7 +293,7 @@ function start(data, napD) {
     light() { if (start.klaves('light')) return; S.light = S.light ? 0 : 1; snd.click(0.3); toast(S.light ? 'Svetlá zapnuté' : 'Svetlá vypnuté'); }, wiper() { S.stier = ((S.stier || 0) + 1) % 3; snd.click(0.3); toast(['Stierače vypnuté', 'Stierače: pomaly', 'Stierače: rýchlo'][S.stier]); }, view(n) { S.view = n === 0 || S.view === 3 ? 0 : (S.view + 1) % 3; side.pos = null; look.yaw = look.pitch = 0; app.dataset.view = S.view; toast(['Kabína', 'Pohľad zvonku', 'Kamera pri trati'][S.view]); },
     /** rušňovodič sa vykloní z okienka na stranu nástupišťa */
     okno() {
-      if (S.view === 3) { S.view = 0; app.dataset.view = 0; if (pesi()) mysou(); return; } if (vlak.car) return toast('Najprv sa vráť do rušňa (K).'); if (Math.abs(S.v) > 0.05 || S.stopped < 0) return toast('Z okienka sa pozrieš, až keď stojíš v stanici.');
+      if (S.view === 3) { S.view = 0; app.dataset.view = 0; if (pesi()) mysou(); return; } if (vlak.car) return toast('Najprv sa vráť do rušňa (K).'); if (Math.abs(S.v) > 0.05 || S.stopped < 0) { if (S.view !== 0) return; S.oknoO = S.oknoO ? 0 : 1; snd.click(0.35); return toast(S.oknoO ? 'Okienko je otvorené, počuješ okolie.' : 'Okienko je zatvorené.'); } // počas jazdy sa okienko len otvorí
       const o = vypravca.strana('ja', loco.body, S.flip), st = net.stations[S.stopped]; if (o) S.okno = o.s; else { const B = world.buildings.filter((b) => b.st === S.stopped).sort((a, b) => b.r - a.r)[0], v = loco.body.worldToLocal(new THREE.Vector3(B ? B.c[0] : st.x, 0, B ? B.c[1] : st.z)); S.okno = v.x < 0 ? -1 : 1; }
       odomkni(); look.fa = Math.PI - (o && o.dv ? 0.2 : 0.42); look.fp = -0.1; look.ff = 58; S.view = 3; app.dataset.view = 3; snd.click(0.4); toast(touch ? 'Pozeráš sa z okienka. Ťahaním sa rozhliadaš, späť cez Okienko.' : 'Pozeráš sa z okienka. Myšou sa rozhliadaš, F = späť do kabíny.');
     },
@@ -584,6 +585,8 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
   let okno3 = null; function okno2() { if (!okno3) { const o = el('div', 'mt-menu mt-on'); okno3 = el('div', 'mt-card'); o.append(okno3); app.append(o); } okno3.parentNode.hidden = false; odomkni(); return okno3; }
 
+  const ruch = new Ruch({ snd, S, net, world, land, cam, center, ai, vlak, pocasie, sky, cestujuci, cars, path: () => I.path, body: () => loco.body, spec: () => SPEC, tunel: () => tunnel() }); snd.priroda = () => ruch.ukazka(); cars.oko = cam;
+
   // ------------------------------------------------------------ slučka
   const tunnel = () => { const e = net.edges[S.front.e]; return e.tu.some((q) => S.front.s > q[0] && S.front.s < q[1]) ? 1 : 0; };
   let last = 0, tI = 0, slow = 0; const cc = new THREE.Vector3();
@@ -611,12 +614,13 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     cars.update(center, { front: S.front, rear: S.rear, v: S.run ? S.v : 0, path: I.path, cx: center.x, cz: center.z, ext: ai.ext, veh: [[center.x, center.z, 16], ...(loco.par ? [[loco.par.body.position.x, loco.par.body.position.z, 16]] : []), ...[...vlak.voz, ...spr.vsetky.flatMap((o) => o.voz)].map((q) => [q.G.position.x, q.G.position.z, 19])] }, dt, sky.night, sky.hour ?? 12, cestujuci.naCeste, cam.position, !!pocasie.a && (pocasie.a.dazd > 0.25 || pocasie.a.sneh > 0.3 || pocasie.a.vis < 1500)); ai.update(dt, graf, online && online.zabrate(), online && online.telesa()); navest.update(performance.now(), S.run && !S.havaria ? I.path : [], online ? online.kol.telesa(ai.O || []) : ai.O || [], !!(S.online && online && online.zakaz()) || !!(S.start && !S.start.povol), sky.night, cam.position); dozor(dt); vlak.update(S.run && menu.hidden ? dt : 0, cam, sky.night, S.run && vlak.car && S.view === 0 ? { car: vlak.car, x: S.wx, z: S.wz } : null); okolie.update(center);
     { vlak.telo = loco.body; const T = [{ id: 'ja', v: S.v, V: vlak }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) T.push({ id, v: g.v || 0, V: g.V }); if (online && online.duchovia) for (const [id, g] of online.duchovia) if (g.V && g.V.H && g.L.body.visible) T.push({ id: 'h' + id, V: g.V }); cestujuci.prsi = !!pocasie.a && pocasie.a.dazd > 0.12; cestujuci.update(center, S.havaria ? T.slice(1) : T, dt, sky.hour ?? 12);
       const VL = S.havaria ? [] : [{ id: 'ja', v: S.v, body: loco.body, flip: S.flip, povol: S.run && !udal.drzi && !(S.online && online && online.zakaz()) }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) VL.push({ id, v: g.v || 0, body: g.L.body, flip: 1, povol: true }); sprv.update(center, VL, dt); vypravca.update(center, VL, dt); }
-    const cd = S.view === 0 ? 0 : cam.position.distanceTo(center); snd.update(S.run ? S.v * 3.6 : 0, S.tract, S.cyl / 5, S.view === 0, { id: model.id, komp: S.run && prist.komp, fuk: [0.15, 1, 1.25][prist.p('ventil')], smyk: S.run ? prist.smyk : 0, lok: (S.view === 0 && vlak.car ? 0.12 : S.view === 0 && SPEC.osob && S.sit < 0 ? 0.6 : 1) * start.hluk, ot: SPEC.electric ? 0 : diesel.ot, otm: SPEC.electric ? 1 : SPEC.ot[1], room: !SPEC.osob && !vlak.car && S.sit < 0 && Math.abs(S.wz) < 5.2, far: cd ? Math.min(1, 26 / Math.max(26, cd)) : 1, ai: ai.zvuk, auta: S.run && !(S.front && tunnel()) ? Math.max(cars.zvuk || 0, zasah.zvuk) : 0, tun: S.run && S.front ? tunnel() : 0, dazd: pocasie.a ? pocasie.a.dazd * (S.view === 0 ? 0.6 : 1) * (S.run && S.front && tunnel() ? 0 : 1) : 0 });
+    const cd = S.view === 0 ? 0 : cam.position.distanceTo(center); snd.update(S.run ? S.v * 3.6 : 0, S.tract, S.cyl / 5, S.view === 0, { id: model.id, komp: S.run && prist.komp, fuk: [0.15, 1, 1.25][prist.p('ventil')], smyk: S.run ? prist.smyk : 0, lok: (S.view === 0 && vlak.car ? 0.12 : S.view === 0 && SPEC.osob && S.sit < 0 ? 0.6 : 1) * start.hluk, ot: SPEC.electric ? 0 : diesel.ot, otm: SPEC.electric ? 1 : SPEC.ot[1], room: !SPEC.osob && !vlak.car && S.sit < 0 && Math.abs(S.wz) < 5.2, far: cd ? Math.min(1, 26 / Math.max(26, cd)) : 1, okno: S.oknoO, ai: ai.zvuk, auta: S.run && !(S.front && tunnel()) ? Math.max(cars.zvuk || 0, zasah.zvuk) : 0, tun: S.run && S.front ? tunnel() : 0, dazd: pocasie.a ? pocasie.a.dazd * (S.view === 0 ? 0.6 : 1) * (S.run && S.front && tunnel() ? 0 : 1) : 0 });
+    ruch.depo(dt, null); ruch.krok(dt);
     if (S.ready && !S.run && (tPr += dt) > 0.6) { tPr = 0; ai.priprav(); }
     pocasieKrok(dt); if (net.raw) { const k = teplo(net.raw.lat - center.z / net.raw.ky, center.y + POC.uAlt.value); POC.uKraj.value += (k - POC.uKraj.value) * Math.min(1, S.run ? dt * 0.05 : 1); } tI -= dt; if (tI <= 0) { tI = 0.12; rozlozLavy(); info(); vyhybky(); hud(); if (!menu.hidden) ideD(); cesta.update(smieVyh()); zlaKolaj(); vyPanel(); drawMap(); if (S.view === 0) dash(); if (sky.night > 0.4) { const n = world.lamps.map((l) => [Math.hypot(l[0] - cam.position.x, l[1] - cam.position.z), l]).sort((a, b) => a[0] - b[0]); pools.forEach((p, i) => { if (!n[i]) { p.intensity = 0; return; } p.position.set(n[i][1][0], 4.9 + n[i][1][2], n[i][1][1]); p.intensity = n[i][0] < 260 ? 38 * sky.night : 0; }); } else pools.forEach((p) => { p.intensity = 0; }); }
   }
   function loop(t) {
-    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (depo.otv) { depo.krok(raw); depo.kresli(); return; } fN++; if (t - fT >= 500) { if (fT) fps.textContent = Math.round(fN * 1000 / (t - fT)) + ' FPS'; fN = 0; fT = t; } let dt = Math.min(0.6, raw); while (dt > 0.1 && !nac.on) { step(0.1); dt -= 0.1; } step(Math.min(0.1, dt)); if (!nacitavam()) draw(); // pomalé snímky nespomalia vlak
+    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (depo.otv) { depo.krok(raw); depo.kresli(); ruch.depo(Math.min(raw, 0.1), depo); return; } fN++; if (t - fT >= 500) { if (fT) fps.textContent = Math.round(fN * 1000 / (t - fT)) + ' FPS'; fN = 0; fT = t; } let dt = Math.min(0.6, raw); while (dt > 0.1 && !nac.on) { step(0.1); dt -= 0.1; } step(Math.min(0.1, dt)); if (!nacitavam()) draw(); // pomalé snímky nespomalia vlak
     if (S.run && !nac.on && ostr === 'auto') { // slabší počítač: jemne znížiť rozlíšenie, po zrýchlení ho vrátiť
       slow += raw > 0.5 ? 0 : raw > 0.034 ? raw : -raw * 2; slow = Math.max(0, slow); rychle = raw < 0.024 ? rychle + raw : Math.max(0, rychle - raw * 4);
       if (slow > 5 && scale > 0.6) { scale -= 0.15; slow = rychle = 0; if (t - zvysene < 40000) cakajO = Math.min(200, cakajO * 2); size(); } else if (rychle > cakajO && scale < 1) { scale = Math.min(1, scale + 0.15); rychle = 0; zvysene = t; size(); }
@@ -667,7 +671,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
   addEventListener('resize', size); app.dataset.view = 0; app.dataset.map = mapMode; app.classList.add('mt-inmenu');
   obdobieKrajiny(); setHour(sel.hour); quality(); mark(); markR(); if (loading === 0) goTo(teplá, true); look.oy = 0.62; look.op = 0.12; look.dist = 21;
-  window.MYTN = { rozhlas, radio, get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, udal, zasah, cesta, start, cestujuci, vypravca, sprv, depo, get loco() { return loco; }, RUSNE, zrk, poruchy, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, stop: false };
+  window.MYTN = { ruch, S, rozhlas, radio, get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, udal, zasah, cesta, start, cestujuci, vypravca, sprv, depo, get loco() { return loco; }, RUSNE, zrk, poruchy, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, stop: false };
   if (!CFG.test) requestAnimationFrame((t) => { last = t; loop(t); });
   else { window.MYTN.go = () => M('go').click(); }
 }
