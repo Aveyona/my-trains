@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.195.0', '26. 12. 2026', 'Obrázky vzdialených stromov a odraz oblohy sa tiež pripravujú bez zastavenia hry. Po pomalej snímke sa terén už nestavia niekoľkokrát za sebou.' ),
 		array( '0.194.0', '26. 12. 2026', 'Hra pri štarte a v novej stanici už nezamŕza: grafika sa pripravuje na pozadí pod obrazovkou načítania a kreslenie na ňu nikdy nečaká. Odraz vo vode sa prekresľuje každý tretí obraz a zdieľa programy s hlavným obrazom, grafická karta ich teda pripravuje asi o polovicu menej.' ),
 		array( '0.193.0', '26. 12. 2026', 'Tlačidlo Posledná jazda sa volá Pokračovať a je len po voľnej jazde alebo posune; online vlak po odchode prevezme automatika, vráti ho len obnovenie stránky do 2 minút' ),
 		array( '0.192.0', '26. 12. 2026', 'Náklad sa nakladá a vykladá vozeň po vozni, prázdny vlak je ľahší a inak brzdí' ),

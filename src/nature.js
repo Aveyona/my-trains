@@ -1,5 +1,6 @@
 // Príroda: lúka (terén + steblá trávy vo vetre), stromy z listových kariet a ich obrázkové náhrady do diaľky.
 import * as THREE from 'three';
+import { lenivo } from './lenive.js';
 import { Net } from './net.js';
 import { CROPS } from './paint.js';
 import { POC, SNEH, zasnez } from './rocne.js';
@@ -158,9 +159,9 @@ export class Trees {
   }
 
   atlas(renderer) { // všetky druhy v jednom obrázku, les v štvorci je jediné kreslenie
-    const w = 184, h = 512, n = this.types.length, rt = new THREE.WebGLRenderTarget(w * n, h, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: 4 }), cc = new THREE.Color(); this.kresliAtlas = () => { const ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
+    const w = 184, h = 512, n = this.types.length, rt = new THREE.WebGLRenderTarget(w * n, h, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: 4 }), cc = new THREE.Color(); const MA = [], mat = (i, k, o) => { const q = MA[i * 2 + k]; if (q && q.map === o.map) return q; if (q) q.dispose(); return (MA[i * 2 + k] = new THREE.MeshBasicMaterial(o)); }; this.kresliAtlas = () => { const ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
     renderer.setRenderTarget(rt); renderer.setClearColor(0x2c3c18, 0); renderer.clear();
-    this.types.forEach((t, i) => { const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-t.W / 2, t.W / 2, t.H, 0, 0.1, 60); cam.position.set(0, 0, 30); s.add(new THREE.Mesh(t.leaf, new THREE.MeshBasicMaterial({ map: t.map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true })), new THREE.Mesh(t.trunk, new THREE.MeshBasicMaterial({ map: t.trunkM.material.map, vertexColors: true }))); rt.viewport.set(i * w + 6, 0, w - 12, h); rt.scissor.set(i * w, 0, w, h); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(s, cam); });
+    this.dokresli = lenivo(renderer, () => this.types.forEach((t, i) => { const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-t.W / 2, t.W / 2, t.H, 0, 0.1, 60); cam.position.set(0, 0, 30); s.add(new THREE.Mesh(t.leaf, mat(i, 0, { map: t.map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true })), new THREE.Mesh(t.trunk, mat(i, 1, { map: t.trunkM.material.map, vertexColors: true }))); rt.viewport.set(i * w + 6, 0, w - 12, h); rt.scissor.set(i * w, 0, w, h); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(s, cam); }), 60) ? 12 : 0; /* kým karta pripravuje programy, obrázky sa dokreslia neskôr */
     rt.scissorTest = false; renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); }; this.kresliAtlas();
     const p = [], nn = [], uv = [], ix = []; for (const [cx, cz] of [[1, 0], [0, 1]]) { const b = p.length / 3; for (const [a, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { p.push(cx * a / 2, y, cz * a / 2); const q = V(cx * a * 0.6, 0.35 + y * 0.6, cz * a * 0.6).normalize(); nn.push(q.x, q.y, q.z); uv.push(a / 2 + 0.5, y); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
     this.quad = { p: new THREE.Float32BufferAttribute(p, 3), n: new THREE.Float32BufferAttribute(nn, 3), uv: new THREE.Float32BufferAttribute(uv, 2), ix };
@@ -193,6 +194,7 @@ export class Trees {
   /** skutočné stromy blízko kamery, ostatné sú obrázky */
   /** eye = [x, y, z] rušňa: stromy medzi kamerou a rušňom sa nekreslia; null = bez skrývania */
   update(cam, land, eye) {
+    if (this.dokresli && !--this.dokresli) this.kresliAtlas();
     const hid = eye ? this.between(cam, land, eye) : null, key = hid ? hid.size + ':' + [...hid].reduce((a, t) => a + t[0] * 7 + t[2], 0).toFixed(1) : '';
     this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = this.nearR; if (this.last && this.last.key === key && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 8) return; this.last = { x: cam.x, z: cam.z, key };
     const R = this.nearR, C = 200, m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), p = V(0, 0, 0), sc = V(1, 1, 1), col = new THREE.Color(), N = this.types.map(() => 0), ox = Math.floor(cam.x / C) * C, oz = Math.floor(cam.z / C) * C;

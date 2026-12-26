@@ -59,6 +59,7 @@ import { Zasah } from './zasah.js';
 import { Nehody } from './nehody.js';
 import { Zivot } from './zivot.js';
 import { EXPOZICIA } from './tonovanie.js';
+import { lenivo, nehotove } from './lenive.js';
 import { Zrazky } from './zrazky.js';
 import { Jazda } from './jazda.js';
 import { Nasledky } from './nasledky.js';
@@ -137,12 +138,12 @@ function start(data, napD) {
   let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => { graf = new Grafikon(d); graf.bezMim = CFG.mimoriadne === 0; return graf; }).catch(() => null) : Promise.resolve(null);
   let online = null; // hra s ostatnými, len pre prihlásených
   const addNet = (edges, d) => { land.add(world.add(edges, d)); };
-  let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0, skusT = 0;
+  let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0, skusT = 0, zostava = 0;
   /** obrazovka načítania: true = snímka sa ešte nekreslí. Zmizne, keď je okolie vlaku hotové, najneskôr po 25 s */
   const nacitavam = () => {
     if (doDepa) return true; if (!nac.on) return false; if (!S.ready || !land.t) { if (performance.now() - nac.od > 60000) { nac.zavri(); toast('Načítanie trvá príliš dlho, skontroluj internet a obnov stránku.', 'bad'); } return true; } const zb = world.update(center, 3), m = land.miss || 0, cas = performance.now() - krajina0; krajinaM = Math.max(krajinaM, m, 1); const ciel = Math.min(Q.range - 60, S.run ? 700 : 1100), blizko = land.pokial === undefined ? 0 : land.pokial, h = Math.max(1 - m / krajinaM, Math.min(1, blizko / ciel));
     nac.stav(0.64 + 0.32 * h, h < 0.45 ? 'Vyťahujem kopce a rieky z mapy…' : h < 0.8 ? 'Sadím stromy a staviam domy…' : 'Dolaďujem okolie trate…'); const hotovo = (blizko >= ciel || (m === 0 && cas > 500)) && zb < 4; if (!hotovo && cas < 25000 && !(S.run && Math.abs(S.v) > 1 && cas > 6000)) { snimok = 0; const t = performance.now(); if (t - skusT < 700) return true; skusT = t; return false; } /* pod obrazovkou načítania sa občas nakreslí, aby karta začala pripravovať programy hneď */
-    if (snimok > 1 && cas < 45000 && !(S.run && Math.abs(S.v) > 1 && cas > 6000)) { const P = renderer.info.programs, c = P.reduce((a, p) => a + (p.isReady() ? 0 : 1), 0); if (c || renderer.caka) { nac.stav(0.96 + 0.03 * (1 - c / P.length), 'Pripravujem grafiku, zostáva ' + Math.max(1, c) + '…'); snimok = 2; const t = performance.now(); if (t - skusT < 120) return true; skusT = t; return false; } }
+    if (snimok > 1 && cas < 45000 && !(S.run && Math.abs(S.v) > 1 && cas > 6000)) { const P = renderer.info.programs, c = nehotove(renderer); if (c || zostava) { nac.stav(0.96 + 0.03 * (1 - c / P.length), 'Pripravujem grafiku, zostáva ' + Math.max(1, c) + '…'); snimok = 2; const t = performance.now(); if (t - skusT < 120) return true; skusT = t; return false; } }
     if (snimok++ < 3) { nac.stav(0.98, 'Zapínam svetlá…'); return false; } nac.stav(1, 'Odchod!'); nac.zavri(); return false;
   };
   /** pripraví okolie stanice: koľaje okolo a nový počiatok súradníc */
@@ -674,7 +675,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const tunnel = () => { const e = net.edges[S.front.e]; return e.tu.some((q) => S.front.s > q[0] && S.front.s < q[1]) ? 1 : 0; };
   let last = 0, tI = 0, slow = 0; const cc = new THREE.Vector3();
   /** kreslenie nikdy nečaká na grafickú kartu: čo ešte nemá pripravený program, sa ukáže o chvíľu */
-  function draw() { renderer.lenive = true; renderer.caka = 0; try { kresli(); } finally { renderer.lenive = false; } }
+  function draw() { zostava = lenivo(renderer, kresli); }
   function kresli() {
     if (!S.front) return;
     camera(); sky.update(cam, 0);
@@ -692,6 +693,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
         renderer.clearDepth(); renderer.render(K.scene, cabCam); }
     }
   }
+  let dobieha = false; // dobiehacie kroky po pomalej snímke nestavajú terén, inak by sa spomalenie samo predlžovalo
   function step(dt) {
     if (!S.ready) return;
     const zav = S.run && S.online && online && online.cp && online.cp.zav; ai.volno = !!zav || posunU.akt; ai.zap = !!((S.run ? S.plne : !miestna()) || store.get('aivlaky', 1)); /* online sa ostatné vlaky vypnúť nedajú */ // preteky majú voľnú trať
@@ -700,7 +702,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     rozhlas.krok(dt); diesel.krok(dt, SPEC, loco, sky.night);
     if (online) online.update(dt);
     { const h = (a) => kl.drzi(a, held), k = menu.hidden; peso.krok(dt, k ? h('chV') - h('chZ') + (S.tw || 0) : 0, k ? h('chP') - h('chL') + (S.tr || 0) : 0, h('beh'), sky.night); }
-    jazda1.krok(dt, S.run ? prist.smyk : 0); pose(); camera(); drotySvetlo(renderer.domElement.height, sky.night); world.update(center, 1); land.lim = nac.on ? 140 : 60; land.fast = nac.on || !S.run || (land.miss > 60 && Math.abs(S.v) < 1); land.update(cam.position, center, sky, dt); trees.update(cc.copy(cam.position), land, S.run && (S.view === 0 || S.view === 4) ? null : [center.x, center.y + 2.5, center.z]); grass.update(cam.position, dt); sky.u.t.value += dt;
+    jazda1.krok(dt, S.run ? prist.smyk : 0); pose(); camera(); drotySvetlo(renderer.domElement.height, sky.night); world.update(center, 1); land.lim = nac.on ? 140 : dobieha ? 2 : 60; land.fast = nac.on || !S.run || (land.miss > 60 && Math.abs(S.v) < 1); land.update(cam.position, center, sky, dt); trees.update(cc.copy(cam.position), land, S.run && (S.view === 0 || S.view === 4) ? null : [center.x, center.y + 2.5, center.z]); grass.update(cam.position, dt); sky.u.t.value += dt;
     cars.update(center, { front: S.front, rear: S.rear, v: S.run ? S.v : 0, path: I.path, cx: loko.x, cz: loko.z, ext: ai.ext, veh: [[loko.x, loko.z, 16], ...(loco.par ? [[loco.par.body.position.x, loco.par.body.position.z, 16]] : []), ...[...vlak.voz, ...spr.vsetky.flatMap((o) => o.voz)].map((q) => [q.G.position.x, q.G.position.z, 19])] }, dt, sky.night, sky.hour ?? 12, peso.on && !peso.vo ? [...(cestujuci.naCeste || []), peso] : cestujuci.naCeste, cam.position, !!pocasie.a && (pocasie.a.dazd > 0.25 || pocasie.a.sneh > 0.3 || pocasie.a.vis < 1500)); ai.update(dt, graf, online && online.zabrate(), online && online.telesa()); navest.update(performance.now(), S.run && !S.havaria ? I.path : [], online ? online.kol.telesa(ai.O || []) : ai.O || [], !!(S.online && online && online.zakaz()) || !!(S.start && !S.start.povol), sky.night, cam.position); dozor(dt); vlak.update(S.run && menu.hidden ? dt : 0, cam, sky.night, S.run && vlak.car && S.view === 0 ? { car: vlak.car, x: S.wx, z: S.wz } : null); okolie.update(center);
     { vlak.telo = loco.body; const T = [{ id: 'ja', v: S.v, V: vlak }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) T.push({ id, v: g.v || 0, V: g.V }); if (online && online.duchovia) for (const [id, g] of online.duchovia) if (g.V && g.V.H && g.L.body.visible) T.push({ id: 'h' + id, V: g.V }); cestujuci.prsi = !!pocasie.a && pocasie.a.dazd > 0.12; cestujuci.update(center, S.havaria ? T.slice(1) : T, dt, sky.hour ?? 12);
       const VL = S.havaria ? [] : [{ id: 'ja', v: S.v, body: loco.body, flip: S.flip, povol: S.run && !udal.drzi && !nasl.drzi && !(S.online && online && online.zakaz()) }]; for (const [id, g] of ai.V) if (g.ok && !g.vrak) VL.push({ id, v: g.v || 0, body: g.L.body, flip: 1, povol: true }); sprv.update(center, VL, dt); vypravca.update(center, VL, dt); }
@@ -710,7 +712,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     pocasieKrok(dt); if (net.raw) { const k = teplo(net.raw.lat - center.z / net.raw.ky, center.y + POC.uAlt.value); POC.uKraj.value += (k - POC.uKraj.value) * Math.min(1, S.run ? dt * 0.05 : 1); } tI -= dt; if (tI <= 0) { tI = 0.12; rozlozLavy(); info(); vyhybky(); hud(); if (!menu.hidden) ideD(); cesta.update(smieVyh()); zlaKolaj(); vyPanel(); drawMap(); if (S.view === 0) dash(); else if (peso.vo && peso.vo.cab) peso.vo.cab.panel({ ...udaje, time: clock(), dir: 'VPRED', st: '', sd: '', nl: '', sw: '', gr: '', v: Math.abs(peso.rych()) * 3.6, over: false, ciel: -1, kv: 3, sed: peso.vo.flip > 0 ? 0 : 1, i1: 200, ia: 200, ib: 200, kn: 40, pipe: 5, cyl: Math.abs(peso.rych()) < 0.1 ? 2 : 0, power: 0, brake: 0, emerg: false }, Math.max(sky.night, tunel())); if (sky.night > 0.4) { const n = world.lamps.map((l) => [Math.hypot(l[0] - cam.position.x, l[1] - cam.position.z), l]).sort((a, b) => a[0] - b[0]); pools.forEach((p, i) => { if (!n[i]) { p.intensity = 0; return; } p.position.set(n[i][1][0], 4.9 + n[i][1][2], n[i][1][1]); p.intensity = n[i][0] < 260 ? 38 * sky.night : 0; }); } else pools.forEach((p) => { p.intensity = 0; }); }
   }
   function loop(t) {
-    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (depo.otv) { depo.krok(raw); depo.kresli(); ruch.depo(Math.min(raw, 0.1), depo); return; } fN++; if (t - fT >= 500) { if (fT) fps.textContent = Math.round(fN * 1000 / (t - fT)) + ' FPS'; fN = 0; fT = t; } let dt = Math.min(0.6, raw); while (dt > 0.1 && !nac.on) { step(0.1); dt -= 0.1; } step(Math.min(0.1, dt)); if (!nacitavam()) draw(); // pomalé snímky nespomalia vlak
+    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (depo.otv) { depo.krok(raw); depo.kresli(); ruch.depo(Math.min(raw, 0.1), depo); return; } fN++; if (t - fT >= 500) { if (fT) fps.textContent = Math.round(fN * 1000 / (t - fT)) + ' FPS'; fN = 0; fT = t; } let dt = Math.min(0.6, raw); dobieha = true; while (dt > 0.1 && !nac.on) { step(0.1); dt -= 0.1; } dobieha = false; step(Math.min(0.1, dt)); if (!nacitavam()) draw(); // pomalé snímky nespomalia vlak
     if (S.run && !nac.on && ostr === 'auto') { // slabší počítač: jemne znížiť rozlíšenie, po zrýchlení ho vrátiť
       slow += raw > 0.5 ? 0 : raw > 0.034 ? raw : -raw * 2; slow = Math.max(0, slow); rychle = raw < 0.024 ? rychle + raw : Math.max(0, rychle - raw * 4);
       if (slow > 5 && scale > 0.6) { scale -= 0.15; slow = rychle = 0; if (t - zvysene < 40000) cakajO = Math.min(200, cakajO * 2); size(); } else if (rychle > cakajO && scale < 1) { scale = Math.min(1, scale + 0.15); rychle = 0; zvysene = t; size(); }

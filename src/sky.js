@@ -1,5 +1,6 @@
 // Obloha, slnko, hmla a svetlo podľa hodiny (Liptov, jún). Oblaky sú počítané v shaderi, bez obrázkov.
 import * as THREE from 'three';
+import { lenivo } from './lenive.js';
 
 const C = (h) => new THREE.Color(h);
 // výška slnka (°) -> zenit, obzor, slnko, sila slnka, sila oblohy
@@ -50,7 +51,7 @@ export class Sky {
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x5a6a35, 1);
     scene.add(this.sun, this.sun.target, this.hemi);
     const s = this.sun.shadow; s.camera.near = 1; s.camera.far = 700; s.bias = -0.0004; s.normalBias = 0.05;
-    this.pmrem = new THREE.PMREMGenerator(renderer);
+    this.renderer = renderer; this.pmrem = new THREE.PMREMGenerator(renderer);
     this.envScene = new THREE.Scene(); this.envDome = new THREE.Mesh(this.dome.geometry, mat); this.envDome.frustumCulled = false; this.envScene.add(this.envDome);
     const gr = new THREE.Mesh(new THREE.CircleGeometry(50, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4a5a2a })); gr.position.y = -2; this.envGround = gr; this.envScene.add(gr);
     this.dir = new THREE.Vector3();
@@ -82,13 +83,16 @@ export class Sky {
     this.hemi.color.lerpColors(this.u.zen.value, this.u.hor.value, 0.6).lerp(this._n || (this._n = new THREE.Color(0x414b66)), this.night * 0.55); this.hemi.intensity = (a[5] + (b[5] - a[5]) * k) * 1.25 * (1 + 0.8 * s + Math.max(0, 1 - Math.abs(E - 13) / 20) * 0.75 + this.night * (1.5 + this.biela * 1.4)); this.hemi.groundColor.setHex(0x5a6a35).lerp(this._w || (this._w = new THREE.Color(0xaab4c4)), this.biela);
     this.scene.fog.color.copy(this.u.hor.value).lerp(this.u.zen.value, 0.22);
     this.envGround.material.color.setHex(0x4a5a2a).lerp(this._w, this.biela * 0.8).multiplyScalar(0.12 + 0.88 * (1 - this.night));
-    if (this.env) this.env.dispose();
-    this.env = this.pmrem.fromScene(this.envScene, 0, 0.1, 100);
-    this.scene.environment = this.env.texture; this.scene.environmentIntensity = 0.45;
+    this.obloha();
+  }
+  /** odraz oblohy pre lesklé plochy; kým karta pripravuje jeho programy, skúsi sa o chvíľu znova */
+  obloha() {
+    let e; this.znova = lenivo(this.renderer, () => { e = this.pmrem.fromScene(this.envScene, 0, 0.1, 100); }, 60) ? 12 : 0;
+    if (this.znova && this.env) { e.dispose(); return; } if (this.env) this.env.dispose(); this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45;
   }
 
   update(cam, dt) {
-    this.u.t.value += dt;
+    this.u.t.value += dt; if (this.znova && !--this.znova) this.obloha();
     // tieň ide s kamerou po krokoch, aby sa nechvel
     const st = this.half * 2 / this.sun.shadow.mapSize.x * 8, f = cam.getWorldDirection(this._f || (this._f = new THREE.Vector3())).setY(0).normalize();
     const x = Math.round((cam.position.x + f.x * this.half * 0.7) / st) * st, z = Math.round((cam.position.z + f.z * this.half * 0.7) / st) * st;
