@@ -254,6 +254,34 @@ import { helcmanovce } from './helcmanovce.js';
 import { gelnicam } from './gelnicam.js';
 import { stratena } from './stratena.js';
 import { hstubnao } from './hstubnao.js';
+import { brodno } from './brodno.js';
+import { oscadnica } from './oscadnica.js';
+import { kysnm } from './kysnm.js';
+import { ochodnica } from './ochodnica.js';
+import { dunajov } from './dunajov.js';
+import { krasno } from './krasno.js';
+import { cadcam } from './cadcam.js';
+import { cadcaz } from './cadcaz.js';
+import { ciernecad } from './ciernecad.js';
+import { ciernez } from './ciernez.js';
+import { cierneip } from './cierneip.js';
+import { skalitez } from './skalitez.js';
+import { kudlov } from './kudlov.js';
+import { skalite } from './skalite.js';
+import { rakova } from './rakova.js';
+import { staskov } from './staskov.js';
+import { turzovka } from './turzovka.js';
+import { vysokank } from './vysokank.js';
+import { kelcov } from './kelcov.js';
+import { makov } from './makov.js';
+import { bytcica } from './bytcica.js';
+import { lietavska } from './lietavska.js';
+import { porubka } from './porubka.js';
+import { poluvsie } from './poluvsie.js';
+import { rajteplice } from './rajteplice.js';
+import { konska } from './konska.js';
+import { rajec } from './rajec.js';
+import { strecno } from './strecno.js';
 
 export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
   'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
@@ -269,4 +297,5 @@ export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepl
   'Zvolen mesto': zvolenm, 'Zvolen nákladná stanica': zvolenn, 'Zvolenská Slatina': zslatina, 'Vígľaš': viglas, 'Pstruša': pstrusa, 'Stožok': stozok, 'Podkriváň': podkrivan, 'Mýtna': mytna, 'Lovinobaňa': lovinobana, 'Podrečany': podrecany, 'Tomášovce': tomasovce, 'Fiľakovo zastávka': filakovoz, 'Hodejov': hodejov, 'Jesenské': jesenske, 'Rimavská Seč': rsec, 'Číž kúpele': ciz, 'Tornaľa': tornala, 'Rožňava predmestie': roznavap, 'Rožňava mesto': roznavam, 'Betliar': betliar, 'Nižná Slaná': nslana, 'Dobšiná': dobsina, 'Hrhov': hrhov, 'Turňa nad Bodvou': turna_nb, 'Mokrance': mokrance, 'Čečejovce': cecejovce, 'Cestice': cestice, 'Veľká Ida': vida, 'Haniska pri Košiciach': haniska, 'Valaliky': valaliky, 'Barca': barca, 'Košice predmestie': kosicep,
   'Lovinobaňa zastávka': lovinobanaz, 'Čoltovo': coltovo, 'Slavec jaskyňa': slavec, 'Nadabula': nadabula, 'Gočovo': gocovo, 'Dvorníky-Zádiel': dvorniky, 'Píla': pila, 'Sliač kúpele': sliac, 'Hronsek': hronsek, 'Vlkanová': vlkanova, 'Radvaň': radvan, 'Banská Bystrica mesto': bbmesto, 'Kostiviarska': kostiviarska, 'Uľanka': ulanka, 'Dolný Harmanec': dharmanec, 'Harmanec jaskyňa': harmanecj, 'Čremošné': cremosne, 'Horná Štubňa zastávka': hstubnaz, 'Turčianske Teplice': tteplice, 'Diviaky': diviaky, 'Malý Čepčín': mcepcin, 'Jazernica': jazernica, 'Kláštor pod Znievom': klastorpz, 'Príbovce-Rakovo': pribovce, 'Košťany nad Turcom': kostany, 'Priekopa': priekopa, 'Vrútky nákladná stanica': vrutkyn,
   'Medzibrod': medzibrod, 'Brusno kúpele': brusno, 'Lopej': lopej, 'Chvatimech': chvatimech, 'Hronec': hronec, 'Brezno mesto': breznom, 'Brezno-Halny': breznoh, 'Brezno-Rohozná': rohozna, 'Gašparovo': gasparovo, 'Beňuš': benus, 'Červená Skala': cskala, 'Telgárt penzión': telgartp, 'Dobšinská Ľadová Jaskyňa': dljaskyna, 'Dedinky': dedinky, 'Hnilec': hnilec, 'Nálepkovo-Peklisko': peklisko, 'Nálepkovo': nalepkovo, 'Helcmanovce': helcmanovce, 'Gelnica mesto': gelnicam,
-  'Stratená': stratena, 'Horná Štubňa obec': hstubnao };
+  'Stratená': stratena, 'Horná Štubňa obec': hstubnao,
+  'Brodno': brodno, 'Oščadnica': oscadnica, 'Kysucké Nové Mesto': kysnm, 'Ochodnica': ochodnica, 'Dunajov': dunajov, 'Krásno nad Kysucou': krasno, 'Čadca mesto': cadcam, 'Čadca zastávka': cadcaz, 'Čierne pri Čadci': ciernecad, 'Čierne pri Čadci zastávka': ciernez, 'Čierne-Polesie': cierneip, 'Skalité zastávka': skalitez, 'Skalité-Kudlov': kudlov, 'Skalité': skalite, 'Raková': rakova, 'Staškov': staskov, 'Turzovka': turzovka, 'Vysoká nad Kysucou': vysokank, 'Nižný Kelčov': kelcov, 'Makov': makov, 'Bytčica': bytcica, 'Lietavská Lúčka': lietavska, 'Porúbka': porubka, 'Poluvsie': poluvsie, 'Rajecké Teplice': rajteplice, 'Konská pri Rajci': konska, 'Rajec': rajec, 'Nezbudská Lúčka-Strečno': strecno };
