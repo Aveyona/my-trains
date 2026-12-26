@@ -10,7 +10,7 @@ import { POC, SNEH } from './rocne.js';
 import { SVET } from './dym.js';
 import { kraj, jePole } from './kraj.js';
 import { VR } from './upravy.js';
-import { Mosty } from './mosty.js';
+import { Mosty, krytieMosta } from './mosty.js';
 import { domyBezRezov, tvarStrechy } from './strechy.js';
 import { useky, zarez, zarezPodjazdy } from './zarez.js';
 import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
@@ -389,7 +389,7 @@ export class Land {
     if (made) this.trees.last = null;
   }
   /** krytie mapy OSM na teréne (editor) */
-  osmKrytie(k) { SHARE.uOsmK.value = k; }
+  osmKrytie(k) { SHARE.uOsmK.value = k; krytieMosta(k); }
   reset() { for (const c of this.ch.values()) this.drop(c); this.ch.clear(); ZVONY.clear(); }
   ready(center) { return this.miss === 0 || (this.miss < 12); }
 }

@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.191.0', '26. 12. 2026', 'Čiary na cestnom moste nadväzujú na čiary cesty z oboch strán. V map editore má most rovnakú farbu ako cesta aj so zapnutou mapou OSM a krytie mapy sa dá stiahnuť na nulu.' ),
 		array( '0.190.0', '26. 12. 2026', 'Panel spoločnej jazdy je vidieť aj na mape otvorenej z menu' ),
 		array( '0.189.0', '26. 12. 2026', 'Kariéra s oprávneniami na druhy vlakov, denné a týždenné výzvy, opotrebovanie a oprava vlastných vozidiel, spoločné misie dvoch hráčov; oprava súčtu pokút na karte' ),
 		array( '0.188.0', '26. 12. 2026', 'Nové vozne a rušne 720, 770 a 781 aj medzi odstavenými vlakmi v staniciach' ),
