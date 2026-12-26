@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.242.0', '27. 12. 2026', 'Prípojný vozeň Bdt pre osobné vlaky: zelený s oranžovými dverami, 88 miest v dvoch oddieloch, miesto na bicykle, nová súprava s tromi vozňami' ),
 		array( '0.241.0', '26. 12. 2026', 'V ležadlovom a lôžkovom vozni si najprv sadneš na lôžko (L) a ďalším L si ľahneš. Kým ležíš, vidíš vlak zvonku, ďalšie L ťa postaví. Do WC vo vozňoch sa dá vojsť: choď oproti dverám, samy sa otvoria a za tebou sa zatvoria. Priechod cez koľaj už neblokuje ani vlak, ktorý stojí len vedľa neho.' ),
 		array( '0.240.0', '26. 12. 2026', 'Ľudia, ktorí chceli prejsť cez koľaj k stanici, čakali nahusto pri kraji nástupišťa, aj keď tam stál len krátky servisný vlak, a vyzeralo to, že doň nastupujú. Priechod je zablokovaný už len vtedy, keď na ňom vlak naozaj stojí, a kto musí čakať, rozíde sa po nástupišti.' ),
 		array( '0.239.0', '27. 12. 2026', 'Rušeň 130 „Hrbatá“ s odporníkmi na streche a chodbičkou v strojovni' ),

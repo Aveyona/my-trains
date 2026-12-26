@@ -6,7 +6,7 @@ import { jeMuv, jeVozen } from './kategorie.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 
 export const DRUHY = {
-  osobak: { n: 'Osobný vlak', d: 'Os', eur: 14, xp: 12, voz: ['B', 'B', 'BC', 'B'], t: 'Zastav v každej stanici a rozvez cestujúcich.' },
+  osobak: { n: 'Osobný vlak', d: 'Os', eur: 14, xp: 12, voz: ['BT', 'BT', 'BT', 'BT'], t: 'Zastav v každej stanici a rozvez cestujúcich.' },
   rychlik: { n: 'Rýchlik', d: 'R', eur: 18, xp: 10, voz: ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'], t: 'Preprav cestujúcich medzi veľkými mestami.' },
   ic: { n: 'InterCity', d: 'R', eur: 22, xp: 11, voz: ['BMP', 'BMP', 'BMP', 'BDT', 'BEE', 'BEE', 'ARP', 'AMP'], t: 'Rýchly spoj na dlhú vzdialenosť, dôležitý je čas.' },
   nocny: { n: 'Nočný rýchlik', d: 'R', eur: 20, xp: 10, voz: ['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL', 'LAA'], t: 'Cestujúci spia, jazdi plynulo.' },
