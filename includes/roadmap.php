@@ -65,6 +65,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.152.0', '26. 12. 2026', 'Nehody: havarovaný vlak je na trati len raz a vrak je ohorený. Automatické vlaky brzdia pred každým vlakom a rušňom. Farby, nápisy a grafity sú len na vlastnom vozidle a za peniaze, v obchode si ich vyskúšaš ešte pred kúpou. Vozidlá sú trikrát drahšie.' ),
 		array( '0.151.0', '26. 12. 2026', 'Vlaky ostatných hráčov znejú ako skutočné: motor podľa radu, húkanie, brzdy a míňanie. Priestorový zvuk pre slúchadlá, úsporný zvuk pre slabší telefón, rýchla voľba hlasitostí, ľudia a sprievodca vo vozni' ),
 		array( '0.150.0', '25. 12. 2026', 'Posun v stanici: nový režim s úlohami a navigátorom, odpojenie časti vlaku a pripojenie ďalších vozňov' ),
 		array( '0.149.0', '26. 12. 2026', '71 ďalších staníc a zastávok má vlastný model podľa fotiek, napríklad Dudince, Komjatice, Forbasy, Nižné Ružbachy, Kalinovo a Horné Srnie.' ),
