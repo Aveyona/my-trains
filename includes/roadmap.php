@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.117.0', '25. 12. 2026', 'Hra má vlastnú adresu mytrains.hedlajner.sk, stará adresa hedlajner.sk/trains/ na ňu presmeruje. V Nástrojoch na webe je hneď za hrou My Snooker' ),
 		array( '0.116.2', '25. 12. 2026', 'Pult 36x, 16x a 75x: ľavé tlačidlo bdelosti už nezasahuje do cestovného poriadku, gombík pri brzdiči na 754, 750 a 757 stojí mimo podstavca' ),
 		array( '0.116.1', '25. 12. 2026', 'Modely a súpravy: oveľa väčší náhľad vybraného modelu, zoznam vľavo je opäť úzky' ),
 		array( '0.116.0', '25. 12. 2026', 'Liptovská Teplá – Ružomberok: domy tesne pri trati majú farby, strechy a výšku podľa skutočnosti (89 domov) a pribudlo 10 vlastných modelov: meniareň, nákladný sklad, bytovka a obchod pri stanici Ružomberok, zdravotné stredisko, haly v Liskovej a ďalšie.' ),
