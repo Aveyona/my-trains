@@ -56,7 +56,7 @@ function mytn_editor_upravy( $zoz ) {
 		$k = is_array( $u ) && isset( $u['k'] ) ? (string) $u['k'] : '';
 		$d = isset( $u['d'] ) ? (string) $u['d'] : '';
 		$p = isset( $u['p'] ) && is_array( $u['p'] ) ? array_values( $u['p'] ) : array();
-		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom' ), true ) || ( 'strom' === $u['t'] && 'strom' !== $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
+		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom', 'ihr' ), true ) || ( 'ihr' === $u['t'] && ! in_array( $d, array( 'ihrisko', 'tribuna' ), true ) ) || ( 'strom' === $u['t'] && 'strom' !== $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
 			return new WP_Error( 'zle', 'Neplatná úprava.', array( 'status' => 400 ) );
 		}
 		$x = (int) $p[0];
@@ -73,7 +73,14 @@ function mytn_editor_upravy( $zoz ) {
 		if ( '' !== $st ) {
 			$q['st'] = $st;
 		}
-		if ( 'strom' === $u['t'] ) { // strom zasadený v editore: druh, veľkosť, otočenie
+		if ( 'ihr' === $u['t'] ) { // športovisko pridané v editore: druh, rozmery, uhol, povrch
+			foreach ( array( 'q' => array( 0, 19 ), 'l' => array( 20, 2500 ), 'w' => array( 15, 1500 ), 'a' => array( 0, 3600 ), 'po' => array( 0, 8 ) ) as $n => $m ) {
+				$q[ $n ] = (int) ( $u[ $n ] ?? -1 );
+				if ( $q[ $n ] < $m[0] || $q[ $n ] > $m[1] ) {
+					return new WP_Error( 'zle', 'Neplatné športovisko.', array( 'status' => 400 ) );
+				}
+			}
+		} elseif ( 'strom' === $u['t'] ) { // strom zasadený v editore: druh, veľkosť, otočenie
 			$q['q'] = (int) ( $u['q'] ?? -1 );
 			$q['s'] = round( (float) ( $u['s'] ?? 1 ), 2 );
 			$q['a'] = max( 0, min( 628, (int) ( $u['a'] ?? 0 ) ) );

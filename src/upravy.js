@@ -1,5 +1,5 @@
 // Úpravy krajiny z map editora. Krajinu ďalej generuje hra z mapy, tu sú len rozdiely: čo sa má skryť (neskôr aj posunúť a pridať).
-// Pridaný strom: { k, t: 'strom', d: 'strom', p, q: druh (poradie v stromy.js), s: veľkosť, a: otočenie v stotinách radiánu }. Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Miesto je zemepisné, prežije aj novú verziu mapy.
+// Pridané športovisko: { k, t: 'ihr', d: 'ihrisko' alebo 'tribuna', p, q: druh (src/ihriska.js), l, w: rozmery v decimetroch, a: uhol v desatinách stupňa, po: povrch }. Pridaný strom: { k, t: 'strom', d: 'strom', p, q: druh (poradie v stromy.js), s: veľkosť, a: otočenie v stotinách radiánu }. Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Miesto je zemepisné, prežije aj novú verziu mapy.
 
 export const DRUHY = {
   dom: 'Dom', stanica: 'Staničná budova', stavba: 'Stavba', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
@@ -18,13 +18,13 @@ export const stvorec = (p) => Math.floor(p[0] / 1e7 * STV) + '_' + Math.floor(p[
 export class Upravy {
   /** zoz = { štvorec: verzia } zverejnených úprav, url = adresa štvorca bez názvu */
   constructor(net, zoz, url) { this.net = net; this.zoz = zoz || {}; this.url = url || ''; this.stv = new Map(); this.nastav([]); }
-  nastav(U) { this.U = new Map(); this.g = new Map(); for (const u of U) this.pridaj(u); }
+  nastav(U) { this.U = new Map(); this.I = new Set(); this.g = new Map(); for (const u of U) this.pridaj(u); }
   bunky(u) {
     const r = Math.max(2, u.r || 0), dx = r / 72000 * 1e7, dy = r / 111000 * 1e7, o = [];
     for (let a = Math.floor((u.p[0] - dx) / B); a <= Math.floor((u.p[0] + dx) / B); a++) for (let b = Math.floor((u.p[1] - dy) / B); b <= Math.floor((u.p[1] + dy) / B); b++) o.push(a + ',' + b); return o;
   }
-  pridaj(u) { this.odober(u.k); this.U.set(u.k, u); for (const b of this.bunky(u)) { if (!this.g.has(b)) this.g.set(b, []); this.g.get(b).push(u); } }
-  odober(k) { const u = this.U.get(k); if (!u) return null; this.U.delete(k); for (const b of this.bunky(u)) { const l = (this.g.get(b) || []).filter((q) => q.k !== k); if (l.length) this.g.set(b, l); else this.g.delete(b); } return u; }
+  pridaj(u) { this.odober(u.k); this.U.set(u.k, u); if (u.t === 'ihr') this.I.add(u); for (const b of this.bunky(u)) { if (!this.g.has(b)) this.g.set(b, []); this.g.get(b).push(u); } }
+  odober(k) { const u = this.U.get(k); if (!u) return null; this.U.delete(k); this.I.delete(u); for (const b of this.bunky(u)) { const l = (this.g.get(b) || []).filter((q) => q.k !== k); if (l.length) this.g.set(b, l); else this.g.delete(b); } return u; }
   /** zemepisné miesto bodu v hre */
   gps(x, z) { const r = this.net.raw; return [Math.round((r.lon + x / r.kx) * 1e7), Math.round((r.lat - z / r.ky) * 1e7)]; }
   /** úprava, ktorá skrýva objekt druhu d na mieste x, z */
@@ -38,6 +38,8 @@ export class Upravy {
     for (let a = Math.floor(a0 / B); a <= Math.floor(a1 / B); a++) for (let b = Math.floor(b0 / B); b <= Math.floor(b1 / B); b++) for (const u of this.g.get(a + ',' + b) || []) { if (u.t !== 'strom' || o.has(u.k)) continue; const x = this.net.X(u.p[0]), z = this.net.Z(u.p[1]); if (x >= x0 && x < x0 + C && z >= z0 && z < z0 + C) o.set(u.k, [u, x, z]); }
     return [...o.values()];
   }
+  /** športoviská pridané v editore ako záznamy pre src/ihriska.js: [úprava, záznam, x, z] */
+  ihriska() { const o = []; for (const u of this.I) o.push([u, [u.q, 0, 0, u.a, u.l, u.w, u.po, ...(u.q === 16 ? [1, 1] : [])], this.net.X(u.p[0]), this.net.Z(u.p[1])]); return o; }
   skr(d, x, z) { return !!this.naj(d, x, z); }
   /** stiahne zverejnené úpravy v okolí; nove(U) dostane úpravy z každého nového štvorca */
   load(x, z, R, nove) {
@@ -50,7 +52,7 @@ export class Upravy {
 
 /** krajina na miestach úprav sa vygeneruje znova */
 export function obnov(world, land, zoz, dost = 1e9, x0 = 0, z0 = 0) {
-  for (const u of zoz) { const x = world.net.X(u.p[0]), z = world.net.Z(u.p[1]); if (Math.hypot(x - x0, z - z0) >= dost) continue; if (u.d === 'strom' && land.up && (u.t === 'strom' || land.up.U.has(u.k))) land.stromyNanovo(x, z, u.r || 0.5); else obnovMiesto(world, land, x, z, (u.r || 1) + (NAST.includes(u.d) ? 30 : u.d === 'ihrisko' || u.d === 'tribuna' ? 110 : 6)); }
+  for (const u of zoz) { const x = world.net.X(u.p[0]), z = world.net.Z(u.p[1]); if (Math.hypot(x - x0, z - z0) >= dost) continue; if (u.d === 'strom' && land.up && (u.t === 'strom' || land.up.U.has(u.k))) land.stromyNanovo(x, z, u.r || 0.5); else obnovMiesto(world, land, x, z, u.t === 'ihr' ? Math.hypot(u.l, u.w) / 20 + 6 : (u.r || 1) + (NAST.includes(u.d) ? 30 : u.d === 'ihrisko' || u.d === 'tribuna' ? 110 : 6)); }
   if (land.okolie && zoz.some((u) => OKOL.includes(u.d))) land.okolie.obnov();
 }
 /** krajina okolo miesta sa vygeneruje znova */

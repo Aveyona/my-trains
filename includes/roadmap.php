@@ -46,6 +46,7 @@ function mytn_roadmap() {
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Karta Stavby: presné modely mimo staníc, prvá Vodná elektráreň Bešeňová', 1 ),
 			array( 'Stromy: pridať, posunúť, otočiť, zmeniť druh a veľkosť, kopírovať, štetec a guma', 1 ),
+			array( 'Športoviská: pridať vzor na mapu, zmeniť druh, rozmery, otočenie a povrch, posunúť, kopírovať', 1 ),
 			array( 'Ostatné objekty: katalóg, pridať, posunúť, otočiť, kopírovať, vypínač automatickej prírody', 0 ),
 			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky), Liptovská Teplá, Lisková zastávka a Ružomberok', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
@@ -64,6 +65,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.144.0', '26. 12. 2026', 'Map editor: karta Pridať má okrem stromov aj športoviská. Vzor sa položí kliknutím, dá sa mu zmeniť druh, rozmery, otočenie a povrch, posunúť ho, kopírovať alebo odstrániť. Rovnako sa dá upraviť aj ihrisko z mapy.' ),
 		array( '0.143.0', '26. 12. 2026', 'Zvuky okolia: dunenie na moste, pískanie v ostrom oblúku, odrazy od stien a svahov, ráz spriahadiel, vtáky, cvrčky, vietor, hrom, dážď na streche, ľudia v stanici, húkanie a brzdy ostatných vlakov, šumenie zberača, tichší vozeň, ozvena v depe. Kláves F počas jazdy otvorí okienko' ),
 		array( '0.142.1', '26. 12. 2026', 'Oprava: pri prechode z rušňa do vozňov už pohľad nespadne na koľaj, vnútro vozňov sa znova kreslí v jazde aj v depe.' ),
 		array( '0.142.0', '26. 12. 2026', 'Ďalších 37 staníc s vlastným modelom podľa fotografií, spolu ich je 428: Šarišské Lúky, Bánovce nad Ondavou, Pribeník, Brezová pod Bradlom, Hatalov, Budkovce, Gáň, Veľké Uherce, Veľké Bielice, Tesárske Mlyňany, Alekšince, Zbojská a ďalšie.' ),
