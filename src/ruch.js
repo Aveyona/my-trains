@@ -103,7 +103,7 @@ export class Ruch {
     // --- zberač: šumenie po troleji, v mraze iskrí
     const el = S.run && this.h.spec().electric && (S.zbv ?? 0) >= 0.98 && !S.bezN && v > 3, mraz = tep < 0.5 || a.sneh > 0.2; set(n.zber.g, el ? r * 0.075 * (dnu ? 0.45 : 1) * far * (mraz ? 1.6 : 1) : 0); this.iskra = el && mraz ? r * 5 * far : 0;
     // --- vozeň: klimatizácia a tichšie podvozky, pri dverách hlasnejšie
-    const voz = dnu && vlak.car && S.run ? 1 : 0; set(n.klima.g, voz * 0.08); snd.voz = voz ? (Math.abs(S.wz || 0) > 8.8 ? 2 : 1) : 0;
+    const voz = dnu && vlak.car && S.run ? 1 : 0; set(n.klima.g, voz * 0.08); snd.voz = voz ? (Math.abs(S.wz || 0) > vlak.pol(vlak.car) - 3.45 ? 2 : 1) : 0;
     // --- počasie
     const w = a.w ? Math.hypot(a.w[0], a.w[1]) : 2, vi = tu ? 0 : med((w - 1.5) / 11, 0, 1) * (0.55 + 0.45 * Math.sin(this.t * 0.37) * Math.sin(this.t * 0.83 + 1)); set(n.vietor.g, vi * 0.75, 0.7); set(n.vietor2.g, vi * vi * 0.4, 0.7); set(n.vietor.f, 260 + vi * 260, 0.8);
     const kv = dnu && !tu ? (a.dazd || 0) : 0; if (kv > 0.03 && !n.kvap) { const s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = kvapky(this.c); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(snd.g.jazda); s.start(0, R() * 5); n.kvap = g.gain; } if (n.kvap) set(n.kvap, kv * 0.5, 0.6);

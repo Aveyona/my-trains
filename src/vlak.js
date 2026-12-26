@@ -6,7 +6,7 @@ import { paleta, paletaZvonku, prefarbi, kopia } from './farby.js';
 import { vzhlad } from './moje.js';
 import { bok, nalepka, kresliNalepku, LAKY } from './nalepky.js';
 import { silaBrzdy } from './brzda.js';
-import { ROZ, F, podvozok, naprava, kridlo } from './modely/vagony/spolocne.js';
+import { ROZ, F, podvozok, naprava, kridlo, predlz } from './modely/vagony/spolocne.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
 import { Ludia, nahoda, sprievodca } from './modely/vagony/ludia.js';
@@ -49,10 +49,10 @@ export class Vlak {
     this.voz = ids.map((id, i) => { if (Vlak.jeRusen(id)) { const v = this.vlecRusen(id); v.D = D + v.z.len / 2; D += v.z.len; return v; } const t = typ(id), z = t.m.roz || ROZ; if (t.m.nakl) { const G = new THREE.Group(), q = new THREE.Mesh(t.telo, t.mat || TELO); q.castShadow = q.receiveShadow = true; G.add(q); if (t.nal) G.add(t.nal.clone()); if (t.sklo) { const k = new THREE.Mesh(t.sklo, SKLA); k.renderOrder = 3; G.add(k); } for (const [[g, m], s, y, zz, xx = 1.362] of t.napis) { const n = new THREE.Mesh(g, m); n.position.set(s * xx, y, zz); n.rotation.y = s * Math.PI / 2; G.add(n); } const B = t.m.naprava ? [naprava(), naprava()] : [podvozok(), podvozok()], v = { t, z, G, B, dv: [], seats: [], n: 0, D: D + z.len / 2, vnut: [] }; this.scene.add(G, ...B); D += z.len; return v; }
       const G = new THREE.Group(), C = this.spolu && LUDIA[t.m.zaklad || id]; let L, seats, hum; if (C) ({ L, seats, hum } = C); else { const r = nahoda(100 + i * 17); L = new Ludia(50 + i * 31); seats = t.S.map((q) => ({ ...q, plne: r() < t.m.obsad }));
       for (const q of seats) if (q.plne) L.sedi(q.x, F, q.z, q.ry, t.m.jedia ? (r() < 0.7 ? 'je' : 'kava') : null); for (const [x, y, z] of t.lezia) if (r() < t.m.lozka) L.lezi(x, y, z); for (const [x, z, ry, o] of t.stoja) L.stoji(x, F, z, ry, o); hum = L.build(); if (this.spolu) LUDIA[t.m.zaklad || id] = { L: { n: L.n }, seats, hum }; }
-      const telo = new THREE.Mesh(t.telo, t.mat || TELO), sklo = new THREE.Mesh(t.sklo, SKLO), vn = new THREE.Mesh(t.vn, LM), lu = new THREE.Mesh(hum, HM), sv = new THREE.Mesh(t.sv, t.svm || SV); telo.castShadow = telo.receiveShadow = vn.castShadow = vn.receiveShadow = lu.receiveShadow = true; sklo.renderOrder = 3; G.add(telo, sklo, vn, lu, sv, oknaVozna()); if (t.nal) G.add(t.nal.clone()); for (const [[g, m], s, y, z] of t.napis) { const q = new THREE.Mesh(g, m); q.position.set(s * 1.418, y, z); q.rotation.y = s * Math.PI / 2; G.add(q); }
+      const telo = new THREE.Mesh(t.telo, t.mat || TELO), sklo = new THREE.Mesh(t.sklo, SKLO), vn = new THREE.Mesh(t.vn, LM), lu = new THREE.Mesh(hum, HM), sv = new THREE.Mesh(t.sv, t.svm || SV); telo.castShadow = telo.receiveShadow = vn.castShadow = vn.receiveShadow = lu.receiveShadow = true; sklo.renderOrder = 3; G.add(telo, sklo, vn, lu, sv, oknaVozna(z.len)); if (t.nal) G.add(t.nal.clone()); for (const [[g, m], s, y, z] of t.napis) { const q = new THREE.Mesh(g, m); q.position.set(s * 1.418, y, z + Math.sign(z) * predlz(t.m.roz ? t.m.roz.len : ROZ.len)); q.rotation.y = s * Math.PI / 2; G.add(q); }
       const B = [podvozok(), podvozok()]; this.scene.add(G, ...B); const I = new THREE.Group(), dv = []; I.add(new THREE.Mesh(t.vn, LM), new THREE.Mesh(hum, HM), new THREE.Mesh(t.sv, t.svm || SV)); // to isté pre pohľad zvnútra
-      for (const e of [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * 11.935, 0.8, 1], [(a + c) / 2, +(c - a).toFixed(2), e * 10.6, -Math.min(c - a - 0.05, 0.86), 0]]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
-      const v = { t, z, G, B, I, dv, hum, seats, n: L.n, od: this.spolu ? null : L.od, D: D + ROZ.len / 2, vnut: [vn, lu, sv], sklo }; D += ROZ.len; return v; });
+      const pr = predlz(z.len); for (const e of [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * (11.935 + pr), 0.8, 1], [(a + c) / 2, +(c - a).toFixed(2), e * (10.6 + pr), -Math.min(c - a - 0.05, 0.86), 0]]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
+      const v = { t, z, G, B, I, dv, hum, seats, n: L.n, od: this.spolu ? null : L.od, D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(pr && { dvere: [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
     this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
@@ -117,7 +117,7 @@ export class Vlak {
     U.uCas.value += dt; U.uLit.value = (0.26 + noc * 0.42) * (this.jasLamp ?? 1); svetloVozna(this.jasLamp ?? 1); if (!this.osob) { for (const g of this.spr) if (g.parent) g.parent.remove(g); return; } const c = this.con, os = (v, z) => { const O = v.t.m.os; let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; const k = Math.max(0, Math.min(1, (z - O[i - 1][0]) / (O[i][0] - O[i - 1][0]))); return O[i - 1][1] + (O[i][1] - O[i - 1][1]) * k; }; let v = this.voz[c.car - 1]; const blizko = hrac && hrac.car === c.car && Math.hypot(hrac.x - c.x, hrac.z - c.z) < 1.15;
     if (blizko) { c.w += (0 - c.w) * Math.min(1, dt * 8); c.cil = Math.atan2(-(hrac.x - c.x), -(hrac.z - c.z)); }
     else if (c.pauza > 0) { c.pauza -= dt; c.w += (0 - c.w) * Math.min(1, dt * 6); c.cil = c.str; }
-    else { c.w += (1 - c.w) * Math.min(1, dt * 6); c.z += c.dir * 0.75 * dt; c.krok += dt * 5.4; c.cil = c.dir > 0 ? Math.PI : 0; const x = os(v, c.z); c.cil += Math.atan2((x - c.x) * -1, 0.6) * c.dir * -0.4; c.x += (x - c.x) * Math.min(1, dt * 5); if (Math.abs(c.z) < 9 && Math.random() < dt * 0.16) { c.pauza = 3 + Math.random() * 5; c.str = Math.random() < 0.5 && c.x < 0.6 ? -Math.PI / 2 : Math.PI / 2; } if (Math.abs(c.z) > (c.dir < 0 && c.car === 1 || c.dir > 0 && c.car === this.osob ? 11.3 : 12.25)) { const n = c.car + c.dir; if (n < 1 || n > this.osob) { c.dir *= -1; c.z = Math.sign(c.z) * 11.25; c.pauza = 4; c.str = c.dir > 0 ? Math.PI : 0; } else { c.car = n; c.z = -c.dir * 12.24; v = this.voz[n - 1]; c.x = 0; } } }
+    else { c.w += (1 - c.w) * Math.min(1, dt * 6); c.z += c.dir * 0.75 * dt; c.krok += dt * 5.4; c.cil = c.dir > 0 ? Math.PI : 0; const x = os(v, c.z); c.cil += Math.atan2((x - c.x) * -1, 0.6) * c.dir * -0.4; c.x += (x - c.x) * Math.min(1, dt * 5); if (Math.abs(c.z) < 9 && Math.random() < dt * 0.16) { c.pauza = 3 + Math.random() * 5; c.str = Math.random() < 0.5 && c.x < 0.6 ? -Math.PI / 2 : Math.PI / 2; } if (Math.abs(c.z) > (c.dir < 0 && c.car === 1 || c.dir > 0 && c.car === this.osob ? v.z.len / 2 - 0.95 : v.z.len / 2)) { const n = c.car + c.dir; if (n < 1 || n > this.osob) { c.dir *= -1; c.z = Math.sign(c.z) * (v.z.len / 2 - 1); c.pauza = 4; c.str = c.dir > 0 ? Math.PI : 0; } else { c.car = n; v = this.voz[n - 1]; c.z = -c.dir * (v.z.len / 2 - 0.01); c.x = 0; } } }
     let d = c.cil - c.ry; while (d > Math.PI) d -= 6.283185; while (d < -Math.PI) d += 6.283185; c.ry += d * Math.min(1, dt * 7);
     const [A, B] = this.spr; for (const g of [A, B]) { g.position.set(c.x, F, c.z); g.rotation.y = c.ry; g.userData.hyb(c.krok, c.w, U.uCas.value); } if (A.parent !== v.G) v.G.add(A); if (this.car && Math.abs(this.car - c.car) < 2) { if (B.parent !== v.I) v.I.add(B); } else if (B.parent) B.parent.remove(B);
     this.dvere(dt, hrac);
@@ -130,12 +130,20 @@ export class Vlak {
   susedia() { const A = this.voz[this.car - 1].G, q = A.quaternion.clone().invert(); for (const i of [this.car - 2, this.car]) { const v = this.voz[i]; if (!v || !v.I) continue; v.I.position.copy(v.G.position).sub(A.position).applyQuaternion(q); v.I.quaternion.copy(q).multiply(v.G.quaternion); } }
   /** dvere sa otvoria samy, keď sa blíži hráč alebo sprievodca */
   dvere(dt, hrac) {
-    const c = this.con; this.voz.slice(0, this.osob).forEach((v, i) => { const n = i + 1, hz = hrac ? hrac.z - (n - hrac.car) * ROZ.len : 1e9, cz = c.z - (n - c.car) * ROZ.len; if (hrac && Math.abs(n - hrac.car) > 1 && Math.abs(n - c.car) > 1) return;
+    const c = this.con; this.voz.slice(0, this.osob).forEach((v, i) => { const n = i + 1, hz = hrac ? hrac.z - this.medzi(hrac.car, n) : 1e9, cz = c.z - this.medzi(c.car, n); if (hrac && Math.abs(n - hrac.car) > 1 && Math.abs(n - c.car) > 1) return;
       for (const d of v.dv) { const koniec = d.prechod && ((d.z < 0 && n === 1 && !hrac) || (d.z > 0 && n === this.osob)), D = Math.abs(hz - d.z), E = Math.abs(cz - d.z), chce = !koniec && (D < (d.chce ? 1.7 : 1.35) || E < (d.chce ? 1.3 : 1.0)) ? 1 : 0;
         if (chce !== d.chce) { d.chce = chce; if (hrac && D < 9 && this.zvuk) this.zvuk(chce, (d.prechod ? 1 : 0.8) / (1 + D * 0.35)); } if (d.o !== chce) { d.o = Math.max(0, Math.min(1, d.o + (chce ? 2.1 : -1.5) * dt)); const e = d.o * d.o * (3 - 2 * d.o); d.k.position.x = d.x + d.posun * e; } } });
   }
+  /** vzdialenosť stredov vozňov a → b (číslované od 1), každý môže mať inú dĺžku */
+  medzi(a, b) { return this.voz[b - 1].D - this.voz[a - 1].D; }
+  /** polovica dĺžky vozňa n: za ňou sa prechádza do susedného */
+  pol(n) { return this.voz[n - 1].z.len / 2; }
+  /** miesto pri nástupných dverách vozňa n */
+  pred(n) { return this.pol(n) - 1.15; }
+  /** poloha po prechode z vozňa a do susedného b */
+  prechod(a, b, z) { const s = Math.sign(z); return z - s * (this.pol(a) + this.pol(b)); }
   can(x, z) {
-    const v = this.voz[this.car - 1], a = Math.abs(z); for (const d of v.dv) if (Math.abs(z - d.z) < 0.2 && d.o < 0.6) return false;
+    const v = this.voz[this.car - 1], a = Math.abs(z) - predlz(v.z.len); for (const d of v.dv) if (Math.abs(z - d.z) < 0.2 && d.o < 0.6) return false;
     return (a >= 10.65 && a <= 11.6 && Math.abs(x) < 1.1) || (a >= 11.4 && a <= 12.6 && Math.abs(x) < 0.3) || v.t.m.chodba.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]);
   }
   volne(x, z) { let b = null; for (const s of this.voz[this.car - 1].seats) if (!s.plne) { const d = Math.hypot(s.x - x, s.z - z); if (d < 1.05 && (!b || d < b.d)) b = { ...s, d }; } return b; }

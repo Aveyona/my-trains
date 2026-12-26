@@ -8,7 +8,7 @@ import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 export const DRUHY = {
   osobak: { n: 'Osobný vlak', d: 'Os', eur: 14, xp: 12, voz: ['B', 'B', 'BC', 'B'], t: 'Zastav v každej stanici a rozvez cestujúcich.' },
   rychlik: { n: 'Rýchlik', d: 'R', eur: 18, xp: 10, voz: ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'], t: 'Preprav cestujúcich medzi veľkými mestami.' },
-  ic: { n: 'InterCity', d: 'R', eur: 22, xp: 11, voz: ['BDT', 'BDT', 'BDT', 'BEE', 'BEE', 'BDT', 'ARP', 'APE'], t: 'Rýchly spoj na dlhú vzdialenosť, dôležitý je čas.' },
+  ic: { n: 'InterCity', d: 'R', eur: 22, xp: 11, voz: ['BMP', 'BMP', 'BMP', 'BDT', 'BEE', 'BEE', 'ARP', 'AMP'], t: 'Rýchly spoj na dlhú vzdialenosť, dôležitý je čas.' },
   nocny: { n: 'Nočný rýchlik', d: 'R', eur: 20, xp: 10, voz: ['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL', 'LAA'], t: 'Cestujúci spia, jazdi plynulo.' },
   naklad: { n: 'Nákladný vlak', d: 'Pn', eur: 26, xp: 12, voz: ['EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS', 'EAS'], t: 'Počkaj na nakládku, náklad dovez do cieľa a nechaj ho vyložiť.' },
   servis: { n: 'Servis trate', d: 'Sl', eur: 20, xp: 12, voz: SUPRAVY_MUV[0].voz, t: 'Zastav pri každom pracovisku na trati a počkaj, kým sa práca dokončí.' },

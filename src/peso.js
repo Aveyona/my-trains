@@ -8,7 +8,7 @@ import { sprievodca } from './modely/vagony/ludia.js';
 import { prejdi, stredne } from './dvojica.js';
 import { jeMuv } from './kategorie.js';
 
-const OKO = 1.66, KROK = 0.8, SCHOD = 0.42, DVERE = 11.1, C = 200, DOSAH = 2.4, NECINNY = 180;
+const OKO = 1.66, KROK = 0.8, SCHOD = 0.42, C = 200, DOSAH = 2.4, NECINNY = 180;
 const v = new THREE.Vector3(), eu = new THREE.Euler(), obrat = (l) => ({ e: l.e, s: l.s, d: -l.d });
 /** pohľad smerom [dx, dz] */
 const kam = (dx, dz) => Math.atan2(-dx, -dz);
@@ -68,7 +68,7 @@ export class Peso {
   von() {
     const { S, toast, vlak, cab, spec } = this.h; if (!S.run || S.sleduj || S.havaria || this.caka) return; if (this.on) return this.vo ? this.vystup() : this.nastup();
     const on = this.h.online(); if (S.online && on && on.cp && on.cp.zav) return toast('Počas pretekov z vlaku nevystúpiš.'); if (Math.abs(S.v) > 0.05) return toast('Vystúpiť môžeš, až keď vlak stojí.'); if (this.h.drzi()) return toast('Počkaj, kým sa skončí zásah.');
-    const G = vlak.car ? vlak.voz[vlak.car - 1].G : this.h.diel(), K = cab(), sp = spec(), z = vlak.car ? S.wz : S.sit >= 0 ? K.seats[S.sit].z : S.wz, D = vlak.car ? [-DVERE, DVERE] : sp.osob && S.sit < 0 ? sp.osob.dvere.concat(sp.osob.dvere.map((q) => -q)) : [z];
+    const G = vlak.car ? vlak.voz[vlak.car - 1].G : this.h.diel(), K = cab(), sp = spec(), z = vlak.car ? S.wz : S.sit >= 0 ? K.seats[S.sit].z : S.wz, D = vlak.car ? [-vlak.pred(vlak.car), vlak.pred(vlak.car)] : sp.osob && S.sit < 0 ? sp.osob.dvere.concat(sp.osob.dvere.map((q) => -q)) : [z];
     if (vlak.car) vlak.vstup(0); S.power = 0; S.tract = 0; S.emerg = false; S.brake = 10; S.ws = null; S.sit = S.flip > 0 ? 0 : 1; this.on = true; this.vo = null; this.vonku(); this.poloz(G, D, z);
     toast(this.h.touch ? 'Si vonku, vlak stojí zabrzdený. Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš.' : 'Si vonku, vlak stojí zabrzdený: W A S D = chôdza, Shift = beh, O pri vlaku = nastúpiť, K = späť do svojho rušňa, C = pohľad.');
   }
@@ -93,7 +93,7 @@ export class Peso {
     if (q.typ === 'odst' && q.rusen) return this.presadni(q); if (this.prazdny(q) && q.lok) return this.presadni(q);
     if (q.typ === 'moj') {
       if (q.lok && !q.spec.osob) return this.spat('Si späť na stanovišti rušňovodiča.'); if (!this.osobny(q)) return toast('Do nákladného vozňa sa nastúpiť nedá. Rušeň je na čele vlaku.');
-      this.dnu(); S.sit = -1; app.classList.add('mt-walk'); if (q.car) { vlak.vstup(q.car); S.wx = 0; S.wz = p.z < 0 ? -DVERE : DVERE; look.yaw = p.z < 0 ? Math.PI : 0; } else { const K = this.h.cab(), sek = q.sek > 1 ? q.sek : (S.flip > 0 ? q.sek : 1 - q.sek); if (K.dvojity) K.nastavSek(sek); S.wx = K.salon.x; S.wz = K.salon.z; look.yaw = Math.PI; } look.pitch = 0; this.h.snd.dvere(1, 1); return toast('Nastúpil si do svojho vlaku. Klávesom K si sadneš na stanovište.'); }
+      this.dnu(); S.sit = -1; app.classList.add('mt-walk'); if (q.car) { vlak.vstup(q.car); S.wx = 0; S.wz = p.z < 0 ? -vlak.pred(q.car) : vlak.pred(q.car); look.yaw = p.z < 0 ? Math.PI : 0; } else { const K = this.h.cab(), sek = q.sek > 1 ? q.sek : (S.flip > 0 ? q.sek : 1 - q.sek); if (K.dvojity) K.nastavSek(sek); S.wx = K.salon.x; S.wz = K.salon.z; look.yaw = Math.PI; } look.pitch = 0; this.h.snd.dvere(1, 1); return toast('Nastúpil si do svojho vlaku. Klávesom K si sadneš na stanovište.'); }
     if (this.osobny(q)) return this.vojdi(q, p.z); if (!q.lok) return toast('Do tohto vozňa sa nastúpiť nedá.');
     // rušeň s rušňovodičom: treba sa opýtať
     if (q.typ === 'hrac') { this.ziada = { id: q.id, t: performance.now() }; this.caka = 45; this.h.online().posli({ typ: 'nastup', komu: q.id, text: '' }); return toast('Pýtaš sa rušňovodiča <b>' + esc(q.cislo) + '</b>, či ťa pustí do rušňa…'); }
@@ -104,7 +104,7 @@ export class Peso {
   kabina(rus) { if (!this.kabiny.has(rus)) { const r = this.h.najdi(rus); if (!r) return null; this.kabiny.clear(); this.kabiny.set(rus, r.interier()); } return this.kabiny.get(rus); }
   vojdi(q, z) {
     const { look, toast, snd } = this.h, o = { typ: q.typ, id: q.id, g: q.g, V: q.V, L: q.Lo, car: 0, cab: null, flip: q.flip || 1, cislo: q.cislo || 'odstavené vozne', x: 0, z: 0, ws: null, rv: q.v }; look.pitch = 0;
-    if (q.car) { o.car = q.car; q.V.vstup(q.car); q.V.zvuk = this.h.vlak.zvuk; o.z = z < 0 ? -DVERE : DVERE; look.yaw = z < 0 ? Math.PI : 0; }
+    if (q.car) { o.car = q.car; q.V.vstup(q.car); q.V.zvuk = this.h.vlak.zvuk; o.z = z < 0 ? -q.V.pred(q.car) : q.V.pred(q.car); look.yaw = z < 0 ? Math.PI : 0; }
     else { const K = o.cab = this.kabina(q.rus); if (!K) return toast('Do tohto rušňa sa nastúpiť nedá.'); if (q.spec.osob) { if (K.dvojity) K.nastavSek(q.sek > 1 ? q.sek : o.flip > 0 ? q.sek : 1 - q.sek); o.x = K.salon.x; o.z = K.salon.z; look.yaw = Math.PI; } else { const i = o.flip > 0 ? 0 : 1, s = K.standAt[i]; if (K.dvojity) K.nastavSek(i); o.x = s.x; o.z = s.z; look.yaw = i ? Math.PI : 0; } }
     this.vo = o; this.tP = 0; snd.dvere(1, 1); this.h.zmena(); if (this.osobny(q)) toast('Si vo vlaku <b>' + this.h.esc(o.cislo) + '</b>' + this.h.esc(this.kamIde(q)) + '. Lístok ako rušňovodič nepotrebuješ. L pri sedadle = sadnúť si, O = vystúpiť, keď vlak stojí.');
   }
@@ -112,7 +112,7 @@ export class Peso {
   rych() { const w = this.vo; return !w ? 0 : w.typ === 'ai' ? w.g.v || 0 : w.typ === 'hrac' ? ((this.h.online().hraci.find((q) => q.id === w.id) || { d: { v: 0 } }).d.v || 0) : 0; }
   zije() { const w = this.vo, on = this.h.online(); return w.typ === 'ai' ? this.h.ai.V.get(w.id) === w.g && w.g.ok && !w.g.vrak : w.typ === 'hrac' ? !!on && on.duchovia.get(w.id) === w.g : this.h.spr.vsetky.includes(w.V); }
   /** z cudzieho vlaku von */
-  vystup() { const w = this.vo; if (Math.abs(this.rych()) > 0.05) return this.h.toast('Vlak ide. Vystúpiš, až keď zastaví.'); const G = this.G(), o = !w.car && w.V.loko.osob, D = w.car ? [-DVERE, DVERE] : o ? o.dvere.concat(o.dvere.map((q) => -q)) : [w.z]; this.opust(); this.vonku(); this.poloz(G, D, w.z); this.h.snd.dvere(1, 1); this.h.toast('Vystúpil si z vlaku ' + this.h.esc(w.cislo) + '.'); }
+  vystup() { const w = this.vo; if (Math.abs(this.rych()) > 0.05) return this.h.toast('Vlak ide. Vystúpiš, až keď zastaví.'); const G = this.G(), o = !w.car && w.V.loko.osob, D = w.car ? [-w.V.pred(w.car), w.V.pred(w.car)] : o ? o.dvere.concat(o.dvere.map((q) => -q)) : [w.z]; this.opust(); this.vonku(); this.poloz(G, D, w.z); this.h.snd.dvere(1, 1); this.h.toast('Vystúpil si z vlaku ' + this.h.esc(w.cislo) + '.'); }
   opust() { const w = this.vo; if (!w) return; this.skry(true); if (w.car) { w.V.vstup(0); for (const g of w.V.spr) if (g.parent) g.parent.remove(g); } this.vo = null; }
   /** vozidlo, v ktorom hráč je, sa zvonku nekreslí */
   skry(vid) { const w = this.vo; if (!w) return; if (w.car) { w.V.voz.forEach((q, i) => { q.G.visible = vid || i !== w.car - 1; }); } else { w.L.body.visible = vid; for (const b of w.L.bogies) b.visible = vid; } }
@@ -163,7 +163,7 @@ export class Peso {
     if (w.car && w.V.osob) { const c = U.uCas.value; w.V.update(dt, this.h.cam, noc, { car: w.car, x: w.x, z: w.z }); U.uCas.value = c; } if ((!f && !r) || w.ws) return;
     const can = w.car ? (x, z) => w.V.can(x, z) : w.cab.can, l = Math.hypot(f, r), d = (beh ? 2.6 : 1.5) * Math.min(1, l) * dt / l, s = Math.sin(look.yaw), c = Math.cos(look.yaw), dx = (-s * f + c * r) * d, dz = (-c * f - s * r) * d; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) if (can(w.x + a, w.z + b)) { w.x += a; w.z += b; this.krm += l * d; this.bob += d * 8.6; if (this.krm > 0.72) { this.krm = 0; this.h.snd.hit(0.1, 60); } break; }
     if (!w.car) { const a = G.rotation.y, n = prejdi(w.cab, w.z); if (n !== null) { this.skry(true); w.z = n; look.yaw += a - this.G().rotation.y; } return; }
-    if (Math.abs(w.z) > 12.25) { const n = w.car + Math.sign(w.z); if (n >= 1 && n <= w.V.osob) { w.z -= Math.sign(w.z) * 24.5; this.skry(true); w.V.vstup(n); w.car = n; look.yaw += G.rotation.y - w.V.voz[n - 1].G.rotation.y; } else w.z = Math.sign(w.z) * 12.2; }
+    if (Math.abs(w.z) > w.V.pol(w.car)) { const n = w.car + Math.sign(w.z); if (n >= 1 && n <= w.V.osob) { w.z = w.V.prechod(w.car, n, w.z); this.skry(true); w.V.vstup(n); w.car = n; look.yaw += G.rotation.y - w.V.voz[n - 1].G.rotation.y; } else w.z = Math.sign(w.z) * (w.V.pol(w.car) - 0.05); }
   }
   /** kláves L v cudzom vlaku: sadnúť si, vstať, sprievodca */
   sadni() {

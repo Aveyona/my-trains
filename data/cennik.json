@@ -198,6 +198,14 @@
    "n": "Vozeň 1. triedy s bistrom",
    "c": 14100
   },
+  "BMP": {
+   "n": "Dlhý veľkopriestorový vozeň 2. triedy",
+   "c": 11400
+  },
+  "AMP": {
+   "n": "Dlhý veľkopriestorový vozeň 1. triedy",
+   "c": 13800
+  },
   "DS": {
    "n": "Batožinový a poštový vozeň",
    "c": 6000

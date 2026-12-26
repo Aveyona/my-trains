@@ -67,7 +67,7 @@ export class Depo {
   /** L: vojsť do vystaveného vozidla alebo vystúpiť */
   vstup(co) {
     if (this.vnutri) return this.von(true); const w = this.vlak.voz[0], ide = w && !w.t.m.nakl, kam = co || (this.L ? 'rusen' : 'vozen'); if (kam === 'rusen' && !this.L) return;
-    const [zA, zB] = this.rozsah || [0, 0]; if (kam === 'vozen') { if (!ide) return this.sprava('Do nákladného vozňa sa vojsť nedá.'); this.pred = { ...this.P }; this.vlak.vstup(1); this.K = { x: 0, z: -11.1, yaw: Math.PI, pitch: -0.05 }; this.vnutri = 'vozen'; } else { this.pred = { ...this.P }; const p = this.h.cab().standAt[0]; if (this.h.cab().dvojity) this.h.cab().nastavSek(0); this.K = { x: p.x, z: p.z, yaw: 0, pitch: -0.12 }; this.vnutri = 'rusen'; if (this.h.cab().dvojity && !co && this.P.z > (zA + zB) / 2) this.druhe(); /* pri zadnom konci do zadnej kabíny */ else this.panel(); }
+    const [zA, zB] = this.rozsah || [0, 0]; if (kam === 'vozen') { if (!ide) return this.sprava('Do nákladného vozňa sa vojsť nedá.'); this.pred = { ...this.P }; this.vlak.vstup(1); this.K = { x: 0, z: -this.vlak.pred(1), yaw: Math.PI, pitch: -0.05 }; this.vnutri = 'vozen'; } else { this.pred = { ...this.P }; const p = this.h.cab().standAt[0]; if (this.h.cab().dvojity) this.h.cab().nastavSek(0); this.K = { x: p.x, z: p.z, yaw: 0, pitch: -0.12 }; this.vnutri = 'rusen'; if (this.h.cab().dvojity && !co && this.P.z > (zA + zB) / 2) this.druhe(); /* pri zadnom konci do zadnej kabíny */ else this.panel(); }
     this.tip(); this.znacky();
   }
   von(spat) { if (this.vnutri === 'vozen') this.vlak.vstup(0); this.vnutri = null; if (spat && this.pred) Object.assign(this.P, this.pred); this.tip(); this.znacky(); }
