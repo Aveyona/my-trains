@@ -59,7 +59,8 @@ function mytn_hrac_cfg() {
 		'misia'    => wp_make_link_relative( rest_url( 'my-trains/v1/misia' ) ),
 		'farby'    => (object) mytn_farby( get_current_user_id() ),
 		'kartaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/karta' ) ),
-		'farbaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/farba' ) ),
+		'garazUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/garaz' ) ),
+		'garaz'    => mytn_garaz_stav( get_current_user_id() ),
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),
 	);
@@ -229,6 +230,10 @@ function mytn_sync( WP_REST_Request $q ) {
 		$fa = mytn_farby( $h['id'] );
 		if ( $fa ) {
 			$hr[ $k ]['fa'] = $fa; // farby rušňa hráča z depa
+		}
+		$gr = (int) get_user_meta( $h['id'], 'mytn_garaz_rev', true );
+		if ( $gr ) {
+			$hr[ $k ]['gr'] = $gr; // po zmene si hra načíta vzhľad jeho vozidiel znova
 		}
 	}
 	if ( $dis ) {

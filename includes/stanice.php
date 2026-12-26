@@ -33,6 +33,7 @@ function mytn_db_install() {
 	mytn_grafikon_install();
 	mytn_havarie_install();
 	mytn_vozne_install();
+	mytn_garaz_install();
 	mytn_preteky_install();
 	mytn_editor_install();
 	foreach ( (array) glob( MYTN_DIR . 'data/stanice/*.json' ) as $f ) {

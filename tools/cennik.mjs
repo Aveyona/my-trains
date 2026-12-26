@@ -1,0 +1,16 @@
+// Cenník depa (data/cennik.json): názov a cena každého rušňa a vozňa podľa údajov modelu. Spúšťa sa pri npm run build, nový model sa doplní sám.
+import { build } from 'esbuild';
+import { writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const nic = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 1 : k === 'length' ? 0 : k === Symbol.iterator ? function* () {} : nic), apply: () => nic, set: () => true, construct: () => nic });
+globalThis.document = { createElement: () => nic, createElementNS: () => nic, fonts: null }; globalThis.window ??= globalThis; globalThis.matchMedia ??= () => ({ matches: false });
+const f = join(mkdtempSync(join(tmpdir(), 'cennik-')), 'm.mjs');
+await build({ stdin: { contents: "export { RUSNE } from './src/modely/rusne/index.js'; export { VAGONY } from './src/modely/vagony/index.js';", resolveDir: process.cwd() }, bundle: true, format: 'esm', outfile: f, logLevel: 'error' });
+const { RUSNE, VAGONY } = await import(pathToFileURL(f)), sto = (n) => Math.round(n / 100) * 100;
+/** jednotky sú z viacerých vozidiel, preto sú drahšie */
+const r = Object.fromEntries(RUSNE.map((m) => { const s = m.spec, kW = (s.motor || s.power) / 1000; return [m.id, { n: m.nazov, c: sto(3000 + kW * 4 + s.vmax * 15 + (s.osob ? 1500 : 0) + ((s.diely || 1) - 1) * 2500) }]; }));
+const PEVNE = { B: 2400, BC: 2500, BDS: 2300, A: 3200, AP: 3300, WR: 3900, LE: 3400, WL: 4300 };
+const v = Object.fromEntries(Object.entries(VAGONY).map(([k, m]) => [k, { n: m.nazov, c: PEVNE[k] || sto(400 + (m.roz ? m.roz.len : 14) * 55 + (m.servis ? 500 : 0)) }]));
+writeFileSync('data/cennik.json', JSON.stringify({ r, v }, null, 1) + '\n'); console.log('cenník:', Object.keys(r).length, 'rušňov,', Object.keys(v).length, 'vozňov');

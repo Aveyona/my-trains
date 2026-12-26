@@ -1,4 +1,5 @@
 // Misie: ponuka úloh zo stanice, súpravy k nim, profil hráča (peniaze, XP, úroveň, odznaky).
+import { typ as zakTyp } from './moje.js';
 import { moze, systemy } from './napatie.js';
 import { cestaStanic, uzlove } from './cestovny.js';
 import { jeMuv, jeVozen } from './kategorie.js';
@@ -59,7 +60,7 @@ export function ponukaMisii(C, typ, mam, el, rnd = Math.random, o2 = {}) {
   return o;
 }
 /** čo vezie nákladná súprava zostavená hráčom */
-export function nakladVlaku(voz) { const N = { EAS: 'uhlie', FAL: 'štrk', ZAS: 'palivo', ZAE: 'palivo', GAG: 'balený tovar', SGS: 'kontajnery', RES: 'drevo', LAA: 'nové autá' }, p = {}; for (const v of voz) if (N[v]) p[N[v]] = (p[N[v]] || 0) + 1; const k = Object.entries(p).sort((a, b) => b[1] - a[1]); return k.length > 2 ? 'zmiešaný tovar' : k.map((q) => q[0]).join(' a '); }
+export function nakladVlaku(voz) { const N = { EAS: 'uhlie', FAL: 'štrk', ZAS: 'palivo', ZAE: 'palivo', GAG: 'balený tovar', SGS: 'kontajnery', RES: 'drevo', LAA: 'nové autá' }, p = {}; for (const w of voz) { const v = zakTyp(w); if (N[v]) p[N[v]] = (p[N[v]] || 0) + 1; } const k = Object.entries(p).sort((a, b) => b[1] - a[1]); return k.length > 2 ? 'zmiešaný tovar' : k.map((q) => q[0]).join(' a '); }
 export const nazovMisie = (m) => (m.pr ? m.pr.nazov : DRUHY[m.druh].n + (m.co ? ': ' + m.co : ''));
 export function profilHtml(p, meno, e) {
   if (!p) return ''; const k = Math.max(3, Math.min(100, (p.xp - p.od) / Math.max(1, p.do - p.od) * 100)); return `<div class="mt-prof"><b>${e(meno)}</b><span>úroveň ${p.uroven}</span><span>${(p.body || 0).toLocaleString('sk')} b.</span><span>${suma(p.peniaze)}</span><i title="${p.xp} XP z ${p.do}"><u style="width:${k}%"></u></i><small>${p.xp.toLocaleString('sk')} XP, do ďalšej úrovne ${(p.do - p.xp).toLocaleString('sk')} · misie ${p.misie} · ${p.km.toLocaleString('sk')} km${p.havarie ? ' · havárie ' + p.havarie + ' (zavinené ' + (p.zavinene || 0) + ')' : ''}</small>${p.odznaky.length ? `<div class="odz">${p.odznaky.map((q) => `<em>${e(ODZNAKY[q] || q)}</em>`).join('')}</div>` : ''}</div>`;

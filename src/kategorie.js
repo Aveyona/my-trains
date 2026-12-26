@@ -1,13 +1,14 @@
 // Kategórie rušňov a vozňov a zoznamy na výber: v kategórii podľa abecedy. Nový elektrický rušeň treba dopísať do NAPATIE, ostatné sa berú ako dieselové.
+import { typ } from './moje.js';
 const NAPATIE = { '69muv': 'ser', '69muvr': 'ser', 110: 'js', 131: 'js', 162: 'js', 163: 'js', 183: 'js', 210: 'st', 230: 'st', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 383: 'viac' };
 /** motorové vozne a jednotky: cestujúcich vezú priamo v riadenom vozidle, vozne za ne hra nezapája */
 const VOZNE = new Set(['811', '812', '813', '840', '861', '460', '671', '660', '561']);
-export const jeVozen = (id) => VOZNE.has(String(id));
-export const KAT_RUSNE = [['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové'], ['mot', 'Motorové a elektrické jednotky'], ['ser', 'Údržba trate']];
+export const jeVozen = (id) => VOZNE.has(typ(String(id)));
+export const KAT_RUSNE = [['moj', 'Moje'], ['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové'], ['mot', 'Motorové a elektrické jednotky'], ['ser', 'Údržba trate']];
 export const KAT_VOZNE = [['os', 'Osobné'], ['nak', 'Nákladné'], ['ser', 'Údržba']];
 /** motorový vozík údržby: ťahá len prívesné vozíky */
 export const jeMuv = (id) => String(id).startsWith('69muv');
-export const katRusna = (r) => (jeVozen(r.id) ? 'mot' : NAPATIE[r.id] || 'die'), katVozna = (v) => (v.servis ? 'ser' : v.nakl ? 'nak' : 'os');
+export const katRusna = (r) => (r.moj ? 'moj' : jeVozen(r.id) ? 'mot' : NAPATIE[r.id] || 'die'), katVozna = (v) => (v.servis ? 'ser' : v.nakl ? 'nak' : 'os');
 const cmp = new Intl.Collator('sk', { numeric: true }).compare;
 export const abc = (L) => [...L].sort((a, b) => cmp(a.nazov, b.nazov));
 /** [[kategória, názov, položky podľa abecedy], …] bez prázdnych skupín; k = len jedna kategória */

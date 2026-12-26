@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { sprievodca } from './modely/vagony/ludia.js';
+import { typ } from './moje.js';
 import { supravaVlaku } from './misie.js';
 import { POZY } from './clen.js';
 import { efekty } from './efekty.js';
@@ -19,6 +20,7 @@ const naMieste = (p) => p.typ === 'nakladka' || p.typ === 'vykladka';
 
 /** doplní do poriadku prácu a posunie časy; voz = súprava, VAG = vozne */
 export function naplanuj(cp, druh, voz, VAG, rnd = Math.random) {
+  voz = voz.map(typ); // vlastný vozeň sa počíta ako jeho typ
   const B = cp.body, z = B.length - 1, posun = (i, ms) => { for (let k = i; k <= z; k++) { if (k > i || i === 0) B[k].pr += k ? ms : 0; B[k].od += ms; } }; cp.prace = [];
   if (druh === 'naklad' && voz.length) { posun(0, PRACE.nakladka.t * 1000 + 15000); cp.prace = [{ typ: 'nakladka', i: 0, g: 0 }, { typ: 'vykladka', i: z, g: 0 }]; cp.tony = tony(voz, VAG); }
   else if (druh === 'servis') {
@@ -32,7 +34,7 @@ export function preber(cp, druh, T, VAG) {
   if (druh === 'naklad') { const voz = supravaVlaku(druh, T.nazov, T.id); cp.co = T.nazov; cp.tony = tony(voz, VAG); cp.prace = [{ typ: 'vykladka', i: cp.body.length - 1, g: 0 }]; } else if (druh === 'osobak' || druh === 'rychlik' || druh === 'ic' || druh === 'nocny') cp.ludia = { kap: druh === 'osobak' ? 200 : 420, vo: 0, spolu: 0 };
   return cp;
 }
-const tony = (voz, VAG) => Math.round(voz.reduce((a, v) => a + Math.max(0, (VAG[v] ? VAG[v].roz.mass : 0) - 23000), 0) / 1000);
+const tony = (voz, VAG) => Math.round(voz.reduce((a, v) => a + Math.max(0, (VAG[v] && VAG[v].roz ? VAG[v].roz.mass : 0) - 23000), 0) / 1000);
 
 export class Praca {
   constructor(o) { this.o = o; this.h = o.h; this.t = 0; this.tH = 0; this.d = null; }

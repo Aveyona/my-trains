@@ -134,6 +134,8 @@ function mytn_render() {
 		'mapa'    => mytn_mapa_cfg(),
 		'supravy' => mytn_supravy(),
 		'misie'   => mytn_misie_cfg(),
+		'cennik'  => mytn_cennik(),
+		'vzhladUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/vzhlad' ) ),
 		'modely'  => (object) mytn_modely_verejne(),
 		'depoSprava' => current_user_can( 'manage_options' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/model' ) ), 'modely' => (object) mytn_modely() ) : null,
 		'grafikon' => mytn_data( 'grafikon.json' ),

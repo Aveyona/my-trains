@@ -2,10 +2,13 @@
 import { velkopriestorovy, prvaVelko } from './velkopriestorovy.js';
 import { kupe, kupePrva, sluzobny, lezadlovy, lozkovy } from './kupe.js';
 import { restauracny } from './restauracny.js';
+import { ROZ } from './spolocne.js';
+import { rozloz, odvodVozen } from '../../moje.js';
 import { NAKLADNE } from './nakladne.js';
 import { SERVISNE, SUPRAVY_SERVIS, SUPRAVY_MUV } from './servisne.js';
 
-export const VAGONY = { B: velkopriestorovy, BC: kupe, BDS: sluzobny, WR: restauracny, AP: prvaVelko, A: kupePrva, LE: lezadlovy, WL: lozkovy, ...NAKLADNE, ...SERVISNE };
+/** VAGONY.EAS je typ vozňa, VAGONY.EASQ1A vlastný vozeň hráča odvodený od typu */
+export const VAGONY = new Proxy({ B: velkopriestorovy, BC: kupe, BDS: sluzobny, WR: restauracny, AP: prvaVelko, A: kupePrva, LE: lezadlovy, WL: lozkovy, ...NAKLADNE, ...SERVISNE }, { get(o, k) { if (typeof k !== 'string' || o[k]) return o[k]; const r = rozloz(k), z = r && k === k.toUpperCase() && o[r.typ]; return z ? odvodVozen(z, k, ROZ) : undefined; } });
 export { SUPRAVY_SERVIS, SUPRAVY_MUV };
 /** poradie za rušňom; IC podľa skutočného radenia IC 402 Šariš z roku 2008 (zelpage.cz): 350, Bp, Bp, Bmp, B, BDs, WRR, Ap, A */
 export const SUBORY = { B: 'velkopriestorovy.js', AP: 'velkopriestorovy.js', BC: 'kupe.js', A: 'kupe.js', BDS: 'kupe.js', LE: 'kupe.js', WL: 'kupe.js', WR: 'restauracny.js', ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };

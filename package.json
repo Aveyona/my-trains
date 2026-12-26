@@ -3,7 +3,7 @@
   "private": true,
   "description": "My Trains: zdrojové súbory hry (src) sa zostavia do assets/trains.js príkazom npm run build; trať z OSM robí tools/trat.py",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/trains.js && esbuild src/admin-modely.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/modely.js && esbuild src/editor.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/editor.js && esbuild src/admin-misie.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/misie.js"
+    "build": "node tools/cennik.mjs && esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/trains.js && esbuild src/admin-modely.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/modely.js && esbuild src/editor.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/editor.js && esbuild src/admin-misie.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=assets/misie.js"
   },
   "devDependencies": {
     "esbuild": "0.25.0",

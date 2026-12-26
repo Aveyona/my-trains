@@ -1,0 +1,68 @@
+// Nápisy, grafity, pruhy a sprej na bokoch vozidiel. Z trojuholníkov boku sa vyreže tesne priliehajúca plocha s jednou textúrou:
+// horná polovica plátna je pravý bok (+x), dolná ľavý (−x). Súradnice vrstiev sú v tisícinách dĺžky a výšky boku.
+import * as THREE from 'three';
+
+export const REZIM = { w: 0 }; // pri ťahaní vrstvy sa kreslí menšie plátno, aby to bolo plynulé
+const HOT = new Map(), DY = '#14110d';
+/** plochu vyreže z častí D = [[geometria, matica alebo null]]; výsledok je pre rovnaký kľúč spoločný */
+export function bok(kluc, D) {
+  if (HOT.has(kluc)) return HOT.get(kluc); const V = []; let mx = 0; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3();
+  const kazdy = (f) => { for (const [g, M] of D) { const P = g.attributes.position, I = g.index, n = I ? I.count : P.count; for (let q = 0; q + 2 < n; q += 3) { [a, b, c].forEach((w, k) => { w.fromBufferAttribute(P, I ? I.getX(q + k) : q + k); if (M) w.applyMatrix4(M); }); f(); } } };
+  kazdy(() => { const y = (a.y + b.y + c.y) / 3; if (y > 1.1 && y < 3.6) mx = Math.max(mx, Math.min(1.6, Math.abs(a.x))); });
+  let z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9; kazdy(() => { const x = (a.x + b.x + c.x) / 3, y = (a.y + b.y + c.y) / 3; if (Math.abs(x) < mx * 0.84 || y < 0.95 || y > 4.1) return; u.subVectors(b, a); v.subVectors(c, a); u.cross(v); const l = u.length(); if (l < 1e-5) return; u.divideScalar(l); if (u.x * Math.sign(x) < 0.72) return; for (const w of [a, b, c]) { V.push(w.x + u.x * 0.012, w.y + u.y * 0.012, w.z + u.z * 0.012, u.x, u.y, u.z); if (l > 0.02) { z0 = Math.min(z0, w.z); z1 = Math.max(z1, w.z); y0 = Math.min(y0, w.y); y1 = Math.max(y1, w.y); } } });
+  if (!V.length) { z0 = -1; z1 = 1; y0 = 1; y1 = 2; } y0 = Math.max(0.9, y0); y1 = Math.min(4.1, y1); const n = V.length / 6, p = new Float32Array(n * 3), m = new Float32Array(n * 3), t = new Float32Array(n * 2), L = z1 - z0, H = y1 - y0;
+  for (let i = 0; i < n; i++) { const o = i * 6, s = V[o + 3] > 0; for (let k = 0; k < 3; k++) { p[i * 3 + k] = V[o + k]; m[i * 3 + k] = V[o + 3 + k]; } const f = Math.max(0.002, Math.min(0.998, (V[o + 1] - y0) / H)); t[i * 2] = s ? (z1 - V[o + 2]) / L : (V[o + 2] - z0) / L; t[i * 2 + 1] = (s ? 0.5 : 0) + f / 2; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m, 3)); g.setAttribute('uv', new THREE.BufferAttribute(t, 2)); g.userData = { L, H, z0, z1, y0, y1 }; HOT.set(kluc, g); return g;
+}
+export function nalepka(geo) { const m = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, metalness: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.visible = false; const q = new THREE.Mesh(geo, m); q.receiveShadow = true; q.renderOrder = 1; q.userData.nalepka = 1; return q; }
+/** prekreslí textúru; velke = hráč vozidlo práve upravuje */
+export function kresliNalepku(mat, geo, vrstvy, velke) {
+  const ma = !!(vrstvy && vrstvy.length); mat.userData.vr = vrstvy; if (!ma) { mat.visible = false; if (mat.map) { mat.map.dispose(); mat.map = null; mat.needsUpdate = true; } return; }
+  const { L, H } = geo.userData, W = REZIM.w || (velke || L > 16 ? 4096 : 2048), h = Math.max(64, Math.round(W * H / L)); let t = mat.map; if (!t || t.image.width !== W) { if (t) t.dispose(); const c = document.createElement('canvas'); c.width = W; c.height = 2 * h; t = mat.map = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mat.needsUpdate = true; }
+  const g = t.image.getContext('2d'); g.clearRect(0, 0, W, 2 * h); for (const s of [1, 2]) { g.save(); g.beginPath(); g.rect(0, s === 1 ? 0 : h, W, h); g.clip(); g.translate(0, s === 1 ? 0 : h); for (const v of vrstvy) vrstva(g, v, W, h, s); g.restore(); } t.needsUpdate = true; mat.visible = true;
+  if (document.fonts && !pisma) { pisma = Promise.all([document.fonts.load('700 40px BarlowT', 'Aáčľžšť'), document.fonts.load('600 40px BarlowC', 'Aáčľžšť')]).catch(() => {}); } if (pisma && !mat.userData.pis) { mat.userData.pis = 1; pisma.then(() => kresliNalepku(mat, geo, mat.userData.vr, velke)); }
+}
+let pisma = null;
+export const PISMA = ['Rovné', 'S obrysom', 'Grafity', 'Bubliny', 'Šablóna'], PRUHY = ['Rovný', 'Dvojitý', 'Šikmý', 'Vlna', 'Prechod'];
+
+function vrstva(g, v, W, H, s) {
+  if (v.t === 'sprej') return sprej(g, v, W, H, s); if (v.s && v.s !== s) return; const x = v.x / 1000 * W, y = v.y / 1000 * H, h = v.h / 1000 * H; g.save(); g.translate(x, y); if (v.t !== 'pruh') g.rotate(v.r * Math.PI / 180);
+  if (v.t === 'text') text(g, v, h); else if (v.t === 'graf') { g.scale(h / 2, h / 2); g.lineJoin = g.lineCap = 'round'; (GRAF[v.k] || GRAF[0])[1](g, v.c, v.d); } else pruh(g, v, x, W, h); g.restore();
+}
+function text(g, v, h) {
+  const k = v.k, P = k === 2 || k === 3 ? '700' : '600', F = k === 2 || k === 3 ? 'BarlowT, Arial, sans-serif' : 'BarlowC, "Arial Narrow", sans-serif', f = h * 1.15; g.font = `${P} ${f}px ${F}`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  if (k < 2 || k === 4) { g.textAlign = 'center'; if (k === 1) { g.lineWidth = h * 0.2; g.strokeStyle = v.d; g.strokeText(v.w, 0, h * 0.06); } g.fillStyle = v.c; g.fillText(v.w, 0, h * 0.06); if (k === 4) { g.globalCompositeOperation = 'destination-out'; const w = g.measureText(v.w).width; g.fillRect(-w / 2 - 4, -h * 0.03, w + 8, h * 0.07); g.globalCompositeOperation = 'source-over'; } return; }
+  // grafity: písmená sa prekrývajú, každé je inak natočené a veľké, spoločný obrys a tieň, vnútri prechod farieb
+  const Z = [...v.w.toUpperCase()], n = (i) => { const q = Math.sin((i + 1) * 12.9898 + Z.length * 4.1) * 43758.5453; return q - Math.floor(q); }, M = Z.map((z, i) => ({ z, w: g.measureText(z).width * (k === 3 ? 0.98 : 0.9), r: (n(i) - 0.5) * (k === 3 ? 0.18 : 0.34), m: 0.94 + n(i + 40) * 0.3, y: (n(i + 80) - 0.5) * h * 0.16 })); let x = -M.reduce((a, q) => a + q.w * q.m, 0) / 2; g.textAlign = 'center'; for (const q of M) { q.x = x + q.w * q.m / 2; x += q.w * q.m; }
+  const kazde = (f2) => { for (const q of M) { g.save(); g.translate(q.x, q.y + h * 0.06); g.rotate(q.r); g.scale(q.m, q.m * (k === 3 ? 1 : 1.12)); if (k === 2) g.transform(1, 0, -0.14, 1, 0, 0); f2(q.z); g.restore(); } };
+  g.save(); g.translate(h * 0.09, h * 0.1); g.strokeStyle = g.fillStyle = DY; g.lineWidth = h * 0.36; kazde((z) => g.strokeText(z, 0, 0)); g.restore(); g.strokeStyle = v.d; g.lineWidth = h * 0.36; kazde((z) => g.strokeText(z, 0, 0)); g.strokeStyle = DY; g.lineWidth = h * 0.2; kazde((z) => g.strokeText(z, 0, 0));
+  const l = g.createLinearGradient(0, -h * 0.5, 0, h * 0.5); l.addColorStop(0, '#ffffff'); l.addColorStop(0.32, v.c); l.addColorStop(0.72, v.c); l.addColorStop(1, v.d); g.lineWidth = h * (k === 3 ? 0.11 : 0.05); kazde((z) => { g.fillStyle = g.strokeStyle = l; g.strokeText(z, 0, 0); g.fillText(z, 0, 0); });
+  if (k === 2) { g.fillStyle = v.d; for (const [i, q] of M.entries()) if (n(i + 7) > 0.55) { const d = h * (0.2 + n(i + 11) * 0.45), w = h * 0.045; g.fillRect(q.x - w / 2, h * 0.5, w, d); g.beginPath(); g.arc(q.x, h * 0.5 + d, w * 0.85, 0, 7); g.fill(); } }
+}
+function pruh(g, v, x, W, h) {
+  g.translate(-x, 0); const t = Math.tan(Math.max(-80, Math.min(80, v.r)) * Math.PI / 180) * W / 2 * 0.02; g.fillStyle = v.c; const rovny = (y, w) => { g.beginPath(); g.moveTo(0, y - w / 2 + t); g.lineTo(W, y - w / 2 - t); g.lineTo(W, y + w / 2 - t); g.lineTo(0, y + w / 2 + t); g.fill(); };
+  if (v.k === 1) { rovny(-h * 0.22, h * 0.56); g.fillStyle = v.d; rovny(h * 0.34, h * 0.32); } else if (v.k === 2) { for (let q = -h; q < W + h; q += h * 1.5) { for (const [c, o] of [[v.c, 0], [v.d, h * 0.75]]) { g.fillStyle = c; g.beginPath(); g.moveTo(q + o, h / 2); g.lineTo(q + o + h * 0.75, h / 2); g.lineTo(q + o + h * 1.35, -h / 2); g.lineTo(q + o + h * 0.6, -h / 2); g.fill(); } } }
+  else if (v.k === 3) { for (const [c, o, w] of [[v.d, h * 0.16, h * 0.62], [v.c, 0, h * 0.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let q = 0; q <= W; q += 8) { const y = o + Math.sin(q / W * Math.PI * 6) * h * 0.4; if (q) g.lineTo(q, y); else g.moveTo(q, y); } g.stroke(); } }
+  else if (v.k === 4) { const l = g.createLinearGradient(0, 0, W, 0); l.addColorStop(0, v.c); l.addColorStop(1, v.d); g.fillStyle = l; rovny(0, h); } else rovny(0, h);
+}
+/** sprej: ťahy v súradniciach 0–4000 × 0–1000, s = bok; hrúbka w v tisícinách výšky */
+function sprej(g, v, W, H, s) { g.lineCap = g.lineJoin = 'round'; for (const b of v.b || []) { if (b.s !== s) continue; const w = b.w / 1000 * H, P = b.p; for (const [k, a] of [[1.5, 0.16], [1.2, 0.3], [0.85, 1]]) { g.globalAlpha = a; g.strokeStyle = b.c; g.lineWidth = w * k; g.beginPath(); g.moveTo(P[0] / 4000 * W, P[1] / 1000 * H); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] / 4000 * W, P[i + 1] / 1000 * H); if (P.length === 2) g.lineTo(P[0] / 4000 * W + 0.1, P[1] / 1000 * H); g.stroke(); } g.globalAlpha = 1; } }
+
+const cesta = (g, B, c, d, w = 0.14) => { g.beginPath(); B(g); g.closePath(); g.strokeStyle = DY; g.lineWidth = w * 1.9; g.stroke(); g.strokeStyle = d; g.lineWidth = w; g.stroke(); g.fillStyle = c; g.fill(); }, lom = (P) => (g) => P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+const lesk = (g, x, y, r) => { g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x, y, r, r * 0.55, -0.6, 0, 7); g.fill(); };
+/** vlastné kresby v štvorci −1 až 1 */
+export const GRAF = [
+  ['Hviezda', (g, c, d) => { cesta(g, lom(Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 0.42 : 0.95, a = -Math.PI / 2 + i * Math.PI / 5; return [Math.cos(a) * r, Math.sin(a) * r]; })), c, d); lesk(g, -0.16, -0.3, 0.13); }],
+  ['Koruna', (g, c, d) => { cesta(g, lom([[-0.95, 0.6], [-0.95, -0.4], [-0.45, 0.05], [0, -0.75], [0.45, 0.05], [0.95, -0.4], [0.95, 0.6]]), c, d); for (const x of [-0.95, 0, 0.95]) { g.fillStyle = d; g.beginPath(); g.arc(x, x ? -0.5 : -0.86, 0.13, 0, 7); g.fill(); } }],
+  ['Blesk', (g, c, d) => cesta(g, lom([[0.25, -1], [-0.6, 0.12], [-0.08, 0.12], [-0.3, 1], [0.62, -0.22], [0.08, -0.22]]), c, d)],
+  ['Plamene', (g, c, d) => { const P = (k) => (q) => { q.moveTo(-1.6 * k, 0.8); q.bezierCurveTo(-1.5 * k, 0.1, -1.1 * k, 0.2, -1.05 * k, -0.6 * k); q.bezierCurveTo(-0.7 * k, -0.2, -0.6 * k, 0, -0.45 * k, 0.15); q.bezierCurveTo(-0.35 * k, -0.5 * k, 0, -0.5 * k, 0.05 * k, -1 * k); q.bezierCurveTo(0.45 * k, -0.4, 0.35 * k, -0.1, 0.55 * k, 0.12); q.bezierCurveTo(0.75 * k, -0.2, 0.85 * k, -0.3, 1.05 * k, -0.7 * k); q.bezierCurveTo(1.3 * k, 0, 1.55 * k, 0.2, 1.6 * k, 0.8); }; cesta(g, P(1), d, d); g.beginPath(); P(0.66)(g); g.closePath(); g.fillStyle = c; g.fill(); }],
+  ['Vlny', (g, c, d) => { for (const [q, w, y] of [[DY, 0.5, 0], [d, 0.34, 0], [c, 0.2, -0.04]]) { g.strokeStyle = q; g.lineWidth = w; for (const o of [-0.45, 0.35]) { g.beginPath(); g.moveTo(-2, o + y); g.bezierCurveTo(-1.2, o - 0.9 + y, -0.8, o + 0.9 + y, 0, o + y); g.bezierCurveTo(0.8, o - 0.9 + y, 1.2, o + 0.9 + y, 2, o + y); g.stroke(); } } }],
+  ['Srdce', (g, c, d) => { cesta(g, (q) => { q.moveTo(0, 0.9); q.bezierCurveTo(-1.35, 0, -0.95, -1, -0.35, -0.85); q.bezierCurveTo(-0.12, -0.8, 0, -0.6, 0, -0.45); q.bezierCurveTo(0, -0.6, 0.12, -0.8, 0.35, -0.85); q.bezierCurveTo(0.95, -1, 1.35, 0, 0, 0.9); }, c, d); lesk(g, -0.42, -0.45, 0.15); }],
+  ['Šípka', (g, c, d) => cesta(g, (q) => { q.moveTo(-1.5, 0.5); q.quadraticCurveTo(-0.6, -0.5, 0.55, -0.28); q.lineTo(0.42, -0.8); q.lineTo(1.5, 0.05); q.lineTo(0.42, 0.75); q.lineTo(0.55, 0.25); q.quadraticCurveTo(-0.5, 0, -1.5, 0.5); }, c, d)],
+  ['Bubliny', (g, c, d) => { for (const [x, y, r] of [[-0.7, 0.25, 0.5], [0.15, -0.3, 0.62], [0.85, 0.35, 0.4], [0.2, 0.62, 0.26], [-0.55, -0.6, 0.24]]) { cesta(g, (q) => q.arc(x, y, r, 0, 7), c, d, 0.1); lesk(g, x - r * 0.35, y - r * 0.4, r * 0.26); } }],
+  ['Kvet', (g, c, d) => { for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); cesta(g, (q) => q.ellipse(0, -0.56, 0.3, 0.42, 0, 0, 7), c, DY, 0.05); g.restore(); } cesta(g, (q) => q.arc(0, 0, 0.3, 0, 7), d, DY, 0.05); }],
+  ['Šachovnica', (g, c, d) => { for (let i = -6; i < 6; i++) for (let j = -2; j < 2; j++) { g.fillStyle = (i + j) & 1 ? c : d; g.fillRect(i * 0.5, j * 0.5, 0.505, 0.505); } }],
+  ['Mesto', (g, c, d) => { cesta(g, lom([[-2.2, 0.9], [-2.2, 0], [-1.8, 0], [-1.8, -0.5], [-1.3, -0.5], [-1.3, 0.15], [-1, 0.15], [-1, -0.8], [-0.7, -1], [-0.4, -0.8], [-0.4, 0.05], [0, 0.05], [0, -0.35], [0.55, -0.35], [0.55, -0.9], [0.95, -0.9], [0.95, 0.2], [1.3, 0.2], [1.3, -0.45], [1.8, -0.45], [1.8, 0.1], [2.2, 0.1], [2.2, 0.9]]), c, DY, 0.06); g.fillStyle = d; for (const [x, y] of [[-1.65, -0.25], [-1.65, 0.2], [-0.85, -0.55], [-0.85, -0.1], [-0.6, 0.3], [0.2, -0.1], [0.2, 0.35], [0.7, -0.6], [0.7, -0.1], [0.7, 0.4], [1.5, -0.2], [1.5, 0.35]]) g.fillRect(x, y, 0.14, 0.2); }],
+  ['Machuľa', (g, c, d) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, r = 0.62 + Math.sin(a * 5) * 0.13 + Math.sin(a * 9 + 1) * 0.12; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); for (const [x, y, r] of [[-0.95, -0.4, 0.1], [0.9, -0.55, 0.13], [0.95, 0.35, 0.07], [-0.75, 0.75, 0.09], [0.35, -0.95, 0.06]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } for (const [x, l] of [[-0.25, 0.95], [0.12, 1.15], [0.4, 0.85]]) { g.fillRect(x - 0.05, 0.3, 0.1, l - 0.3); g.beginPath(); g.arc(x, l, 0.08, 0, 7); g.fill(); } g.fillStyle = d; g.beginPath(); g.arc(-0.12, -0.1, 0.24, 0, 7); g.fill(); }],
+];
+export const LAKY = [['Bežný', null], ['Matný', [0.95, 0]], ['Lesklý', [0.12, 0.05]], ['Metalíza', [0.32, 0.6]]];
