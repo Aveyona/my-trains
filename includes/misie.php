@@ -202,7 +202,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
 	}
-	if ( 'zrazkazac' === $a || 'zrazka' === $a ) {
+	if ( in_array( $a, array( 'zrazkazac', 'zrazka', 'zrazkautek' ), true ) ) {
 		return mytn_zrazka_rest( $uid, $in, $now );
 	}
 	if ( 'preteky' === $a ) {

@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.180.0', '26. 12. 2026', 'Odchod počas vyšetrovania nehody je útek: do menu, do inej jazdy aj zavretie hry. K pokute za nehodu sa pripočíta ďalších 3 000 € a misia sa skončí. Kto hru zavrie, tomu sa útek zapíše pri jej ďalšom spustení.' ),
 		array( '0.179.0', '26. 12. 2026', 'Vyvážený zvuk: kým hovorí vysielačka alebo rozhlas, ostatné zvuky sa stíšia, kabína je pri vyššej rýchlosti tichšia a počet zvukov naraz má strop. Nové zvuky: Posunovač, uviaznuté auto, chodec na trati, tímy pri každej nehode a psy na dvoroch' ),
 		array( '0.178.0', '26. 12. 2026', 'Vozne dlhé 26,4 m (Bmpeer a Ampeer), chôdza vlakom podľa skutočnej dĺžky každého vozňa, súprava Expres' ),
 		array( '0.177.0', '26. 12. 2026', 'Map editor rozlišuje trate: svetlomodrou sú tie, kde budovy stoja podľa mapy, tmavomodrou tie, kde majú aj vzhľad podľa fotografií.' ),

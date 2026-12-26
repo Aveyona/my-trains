@@ -151,15 +151,21 @@ function mytn_zrazka_body( $u ) {
 	return array( $b, $t );
 }
 
-/** Akcie zrazkazac (hneď po zrážke, server si odloží čiernu skrinku) a zrazka (záver vyšetrovania). */
+const MYTN_UTEK = 3000; // €, pokuta navyše za odchod z miesta nehody
+
+/** Akcie zrazkazac (hneď po zrážke, server si odloží čiernu skrinku), zrazka (záver vyšetrovania) a zrazkautek (hráč počas vyšetrovania zavrel hru, volá sa pri jej ďalšom spustení). */
 function mytn_zrazka_rest( $uid, $in, $now ) {
 	global $wpdb;
-	$co = (string) ( $in['co'] ?? '' );
+	$ut = 'zrazkautek' === $in['akcia'];
+	$s  = json_decode( (string) get_user_meta( $uid, 'mytn_zrazka', true ), true );
+	if ( $ut && ! is_array( $s ) ) {
+		return array( 'nic' => true );
+	}
+	$co = $ut ? (string) $s['co'] : (string) ( $in['co'] ?? '' );
 	$t  = array( 'clovek' => array( 3000, 80 ), 'autobus' => array( 2500, 60 ), 'nakladne' => array( 2000, 50 ), 'auto' => array( 1500, 40 ), 'traktor' => array( 1500, 40 ), 'motorka' => array( 2000, 50 ) ); // pokuta v € a strata XP
 	if ( ! isset( $t[ $co ] ) ) {
 		return new WP_Error( 'zrazka', 'Takúto zrážku server nepozná.', array( 'status' => 400 ) );
 	}
-	$s = json_decode( (string) get_user_meta( $uid, 'mytn_zrazka', true ), true );
 	if ( 'zrazkazac' === $in['akcia'] ) {
 		if ( ! mytn_smie_odmenu( $uid ) ) {
 			return array( 'ok' => true, 'bez' => 1 );
@@ -168,21 +174,25 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 		update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 't' => $now, 'co' => $co, 'huk' => empty( $in['huk'] ) ? 0 : 1, 'nad' => max( min( 200, max( 0, (int) ( $in['nad'] ?? 0 ) ) ), $x ? $x['nad'] : 0 ), 'cer' => ! empty( $in['cer'] ) || ( $x && $x['stoj'] ) ? 1 : 0 ) ) );
 		return array( 'ok' => true );
 	}
-	if ( ! is_array( $s ) || $s['co'] !== $co || $now - $s['t'] > 1800000 || ! delete_user_meta( $uid, 'mytn_zrazka' ) ) {
+	if ( ! is_array( $s ) || ! delete_user_meta( $uid, 'mytn_zrazka' ) ) {
 		return new WP_Error( 'zrazka', 'Túto zrážku server nemá zapísanú.', array( 'status' => 409 ) );
 	}
 	$s['brz']  = ! empty( $in['brz'] );
-	$s['utek'] = ! empty( $in['utek'] );
+	$s['utek'] = $ut || ! empty( $in['utek'] );
+	if ( 'clovek' !== $co ) { // počas jednej nehody mohol vlak zraziť aj chodca, inak platí prvé hlásenie
+		$co = $s['co'];
+	}
 	$b         = mytn_zrazka_body( $s );
 	$vin       = $b[0] >= 2;
+	$eur       = $t[ $co ][0] + ( $s['utek'] ? MYTN_UTEK : 0 );
 	$tp        = $wpdb->prefix . 'mytn_profil';
 	$kon       = 0;
 	mytn_pripis( $uid, 0, 0, 0, false, $vin ? 'zrazkavina' : 'zrazka', false );
 	if ( $vin ) {
-		$wpdb->query( $wpdb->prepare( "UPDATE $tp SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $t[ $co ][0], $t[ $co ][1], $t[ $co ][1], $uid ) ); // phpcs:ignore WordPress.DB
-		$kon = (int) $wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'havaria', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB -- vinníkovi sa misia končí
+		$wpdb->query( $wpdb->prepare( "UPDATE $tp SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $eur, $t[ $co ][1], $t[ $co ][1], $uid ) ); // phpcs:ignore WordPress.DB
+		$kon = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide' AND start <= %d", $now, $uid, $s['t'] ) ); // phpcs:ignore WordPress.DB -- vinníkovi sa misia končí, misia prijatá až po nehode ostáva
 	} else { // zdržanie pri vyšetrovaní nie je meškanie rušňovodiča
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB
 	}
-	return array( 'vinny' => $vin, 'dovody' => $b[1], 'peniaze' => $vin ? $t[ $co ][0] : 0, 'xp' => $vin ? $t[ $co ][1] : 0, 'misia' => $kon > 0, 'profil' => mytn_profil( $uid ) );
+	return array( 'vinny' => $vin, 'dovody' => $b[1], 'co' => $co, 'peniaze' => $vin ? $eur : 0, 'utek' => $s['utek'] ? MYTN_UTEK : 0, 'xp' => $vin ? $t[ $co ][1] : 0, 'misia' => $kon > 0, 'profil' => mytn_profil( $uid ) );
 }
