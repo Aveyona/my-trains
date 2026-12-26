@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.208.0', '26. 12. 2026', 'Zmena rušňovodiča: skutočné vlaky, ktoré na seba nadväzujú, s príplatkom; zamknutie vlaku odstaveného na bočnej koľaji a návrat presne naň' ),
 		array( '0.207.0', '26. 12. 2026', 'Rýchlejšie kreslenie počas jazdy: polohy nehybných častí krajiny sa neprepočítavajú v každej snímke, stanica a terén sa nestavajú naraz a svetlá lámp na zemi sa v diaľke nekreslia.' ),
 		array( '0.206.0', '26. 12. 2026', 'Obilie nakladá dopravník, zvitky plechu bager a kryty vozňa sa pri tom odsunú' ),
 		array( '0.205.0', '26. 12. 2026', 'Map editor má obrazovku načítania: koľajová sieť Slovenska sa rozsvecuje od miesta, kam ideš, podľa toho, koľko je hotové, po tratiach jazdia vlaky a na konci sa kamera ponorí do krajiny. Ukáže sa aj pri skoku do vzdialenej stanice.' ),
