@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.214.0', '26. 12. 2026', 'Hranica lesa: pôda prechádza do trávy postupne a nepravidelne, bez ostrej čiary' ),
 		array( '0.213.0', '26. 12. 2026', 'Rieky tečú: vlnky unáša prúd správnym smerom, kde má rieka spád, sú pereje s penou. Pri tratiach po celom Slovensku pribudli balvany, štrkové lavice vo vnútorných oblúkoch a ostrovčeky, dno je škvrnité a voda zelenšia. Vzhľad ďalej riadi Kvalita detailov.' ),
 		array( '0.212.0', '26. 12. 2026', 'Ľudia prídu na perón, až keď osobný vlak naozaj prichádza alebo tam stojí, inak čakajú pred stanicou. Do prázdneho rušňa sa dá presadnúť aj z motorového vozíka a z dlhšieho vlaku (do 24 vozidiel). Opravený pád hry pri rýchlom vystúpení.' ),
 		array( '0.211.0', '26. 12. 2026', 'Nastavenie tieňov: vypnuté, nízke, normálne s mäkkým okrajom a väčším dosahom podľa kvality; svetlejšia lesná pôda bez tmavých plôch' ),

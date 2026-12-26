@@ -4074,6 +4074,9 @@ varying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[8]
         float mr=smoothstep(0.6,0.9,mk.r), hard=(1.0-mr)*(1.0-mk.b); vec3 md=meadow(vW.xz); cc*=0.86+0.28*mtN(vW.xz*0.07);
         vec3 c0=texture2D(map,vMapUv).rgb; float ces=hard*(1.0-smoothstep(0.012,0.035,max(c0.r,max(c0.g,c0.b))-min(c0.r,min(c0.g,c0.b)))), pole=step(0.2,mk.r)*(1.0-step(0.56,mk.r));
         diffuseColor.rgb=mix(cc*mix(det,mix(0.9+0.2*g1,1.0,0.3),hard*0.75),mix(cc,md,0.82)*det,mr)*(1.0-0.28*uMok*hard);
+        if(gd<3000.0){ // hranica lesa: p\xF4da prech\xE1dza do tr\xE1vy postupne a nepravidelne
+          float sm=(mtN(vW.xz*0.16)-0.5)*5.0, la=mk.b; for(int i=0;i<8;i++){ float u=float(i)*0.7854+0.3; la+=texture2D(uMask,vMapUv+vec2(cos(u),-sin(u))*((i&1)==0?3.2:7.5)/200.0+vec2(sm,-sm)*0.004).b; } la/=9.0;
+          if(la>0.004&&la<0.996&&(mk.b>0.5||mr>0.5)){ float q=smoothstep(0.12,0.88,la+(mtN(vW.xz*0.45)-0.5)*0.35+(g2-0.5)*0.25); vec3 pod=mk.b>0.5?cc:vec3(0.080,0.117,0.024)*(0.8+0.4*mtN(vW.xz*0.3)); diffuseColor.rgb=mix(mk.b>0.5?md*det:diffuseColor.rgb,pod*det,q); } }
         float sk=sneh(vW,vNy)*mix(1.0,0.22+0.3*smoothstep(0.45,0.7,g2),ces); sk*=mix(1.0,mix(0.62,1.0,smoothstep(0.55,1.15,det)),smoothstep(120.0,20.0,gd)*(0.35+0.65*pole));
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF*(0.93+0.09*g2),sk)*cshade(vW.xz); gWater=smoothstep(0.72,0.88,mk.g);`+(o?" { vec4 os=texture2D(uOsm,vMapUv); float ok=uOsmK*os.a; diffuseColor.rgb=mix(diffuseColor.rgb,os.rgb,ok); gWater*=1.0-ok; }":"")).replace("#include <opaque_fragment>",`outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);
 #include <opaque_fragment>`)},n}function xH(){let a=new We;return a.onBeforeCompile=t=>{Object.assign(t.uniforms,q0),t.vertexShader=t.vertexShader.replace("#include <common>",`#include <common>
