@@ -9,7 +9,7 @@ Výstup (dlaždice 11): o = začiatok v 1e-6 stupňa, b = [dx, dy, druh, podlaž
 """
 import collections, glob, json, math, os, random, re, sys
 import cv2, numpy as np
-RAW, CES, NET, OUT = sys.argv[1:5]; OR = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {'f': {}, 's': []}; FS = OR['f']
+RAW, CES, NET, OUT = sys.argv[1:5]; OR = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {'f': {}, 's': []}; FS = OR['f']; LB = OR.get('b', {}) # b = {budova: [tvar 0-5, výška odkvapu dm, výška strechy dm]} z laserového skenovania
 ix = json.load(open(NET + '/index.json')); KY = 111200.0; ZO = 11
 DOM, GARAZ, PANELAK, HALA, SKLAD, MASTAL, BUDA, CHATKA, SKLENIK, OBCHOD, UZITOK, KOSTOL, TRAFO, RUINA, PRISTR, VODOJEM = range(1, 17)
 B2K = {'house': DOM, 'detached': DOM, 'semidetached_house': DOM, 'terrace': DOM, 'bungalow': DOM, 'residential': DOM, 'farm': DOM, 'garage': GARAZ, 'garages': GARAZ, 'apartments': PANELAK, 'dormitory': PANELAK, 'industrial': HALA, 'manufacture': HALA, 'hangar': HALA, 'sports_hall': HALA, 'riding_hall': HALA, 'warehouse': SKLAD, 'storage_tank': 0, 'barn': MASTAL, 'cowshed': MASTAL, 'stable': MASTAL, 'sty': MASTAL, 'farm_auxiliary': MASTAL, 'agricultural': MASTAL, 'shed': BUDA, 'hut': BUDA, 'container': BUDA, 'toilets': BUDA, 'outbuilding': BUDA, 'cabin': CHATKA, 'allotment_house': CHATKA, 'greenhouse': SKLENIK, 'retail': OBCHOD, 'supermarket': OBCHOD, 'kiosk': BUDA, 'mall': OBCHOD, 'commercial': UZITOK, 'office': UZITOK, 'school': UZITOK, 'kindergarten': UZITOK, 'university': UZITOK, 'college': UZITOK, 'hospital': UZITOK, 'hotel': UZITOK, 'civic': UZITOK, 'public': UZITOK, 'government': UZITOK, 'fire_station': UZITOK, 'church': KOSTOL, 'chapel': KOSTOL, 'cathedral': KOSTOL, 'monastery': UZITOK, 'service': TRAFO, 'transformer_tower': TRAFO, 'ruins': RUINA, 'collapsed': RUINA, 'roof': PRISTR, 'carport': PRISTR}
@@ -78,7 +78,7 @@ for ci, (nm, lo0, la0, *_) in enumerate(ix['c']):
     for i, b in enumerate(L): gr[int(b['c'][0] // 30), int(b['c'][1] // 30)].append(i)
     def okolo(b, R): return [j for a in range(-1, 2) for c in range(-1, 2) for j in gr.get((int(b['c'][0] // 30) + a, int(b['c'][1] // 30) + c), []) if L[j] is not b and math.dist(L[j]['c'], b['c']) < R]
     for b in L:
-        t, a = b['t'], b['a']; v = t['building']; k = B2K.get(v); lev = int(round(num(t.get('building:levels')))); lu = int(at(LU, *b['m'])); n = len(b['P'])
+        t, a = b['t'], b['a']; v = t['building']; k = B2K.get(v); lev = int(round(num(t.get('building:levels')))); lz = LB.get(str(b['id'])); lev = lev or (int(round((lz[1] / 10 - .4) / 2.95)) if lz and lz[0] and lz[1] > 100 and a > 110 else 0); lu = int(at(LU, *b['m'])); n = len(b['P'])
         if t.get('ruins') == 'yes' or t.get('abandoned') == 'yes' and hs(b['id']) < .3: k = RUINA
         if t.get('power') in ('substation', 'transformer'): k = TRAFO
         if t.get('amenity') == 'place_of_worship': k = KOSTOL
@@ -122,8 +122,9 @@ for ci, (nm, lo0, la0, *_) in enumerate(ix['c']):
                 if l < 5: continue
                 nx, ny = (q[1] - p[1]) / l, -(q[0] - p[0]) / l; mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2; me = int(at(BI, *b['m'])); z = sum(int(at(BI, mx + nx * o, my + ny * o)) not in (0, me) for o in (2.5, -2.5))
                 if z and l > best: best = l; ar = round(math.degrees(math.atan2(ny, nx)) % 180 / 10) or 18
-        if b['k'] == DOM and not (b['l'] or s or fr or fw): stat['dom bez údajov'] += 1; continue
-        stat[b['k']] += 1; bud[b['id'], round(b['c'][0]), round(b['c'][1])] = (lon0 + (b['c'][0] - M) / KX, lat0 - (b['c'][1] - M) / KY, b['k'], b['l'], s, fr, fw, ar)
+        lz = LB.get(str(b['id'])) or [0, 0, 0]; s = lz[0] or s
+        if b['k'] == DOM and not (b['l'] or s or fr or fw or lz[1]): stat['dom bez údajov'] += 1; continue
+        stat[b['k']] += 1; bud[b['id'], round(b['c'][0]), round(b['c'][1])] = (lon0 + (b['c'][0] - M) / KX, lat0 - (b['c'][1] - M) / KY, b['k'], b['l'], s, fr, fw, ar, lz[1], lz[2])
     geo = lambda x, y: (lon0 + (x - M) / KX, lat0 - (y - M) / KY)
     def plot(kl, t, h, P):
         if len(P) > 1: ploty[kl] = (t, int(round(h * 10)), [geo(*p) for p in P])
@@ -216,6 +217,7 @@ for i, (lo, la, r, *v) in enumerate(OR['s']):
     a, c = int(lo / 5e-5), int(la / 3.5e-5)
     if any(math.hypot((q[0] - lo) * 73200, (q[1] - la) * KY) < 3.4 for x in (-1, 0, 1) for y in (-1, 0, 1) for q in MR.get((a + x, c + y), [])): continue
     if v and lesy(lo, la): stat['strom v lese'] += 1; continue # lesy sadí hra
+    if len(v) > 1: stromy['o', i] = (lo, la, v[1], v[0]); stat['strom z laserového skenovania'] += 1; continue # výška v dm a druh: 99 listnatý, 98 ihličnatý, 97 ker
     stromy['o', i] = (lo, la, 99, int((v[0] if v else r * 2.6) * 10 + hs(lo, la) * 9)); stat['strom z diaľkového snímania'] += 1
 # zápis po dlaždiciach
 n2 = 2 ** ZO; dl = collections.defaultdict(lambda: {'b': [], 's': [], 'p': []}); tx = lambda lo, la: (int((lo + 180) / 360 * n2), int((1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n2)); u6 = lambda v: round(v * 1e6)
@@ -225,7 +227,7 @@ for t, h, P in ploty.values(): dl[tx(*P[0])]['p'].append((t, h, [(u6(a), u6(b)) 
 os.makedirs(OUT, exist_ok=True); tot = 0
 for f in glob.glob(OUT + '/*.json'): os.remove(f)
 for (x, y), q in sorted(dl.items()):
-    ox, oy = u6(x / n2 * 360 - 180), u6(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n2))))); r = {'k': int(bool(OR['s'])), 'o': [ox, oy], 'b': [], 's': [], 'p': []}
+    ox, oy = u6(x / n2 * 360 - 180), u6(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n2))))); r = {'v': 3, 'k': int(bool(OR['s'])), 'o': [ox, oy], 'b': [], 's': [], 'p': []}
     for k in 'bs':
         a = b = 0
         for z in sorted(set(q[k])): r[k] += [z[0] - ox - a, z[1] - oy - b, *z[2:]]; a, b = z[0] - ox, z[1] - oy

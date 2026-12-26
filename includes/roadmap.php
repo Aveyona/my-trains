@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.217.0', '26. 12. 2026', 'Bešeňovské travertíny s hrdzavými terasami, oranžovými potôčikmi a prameňom Medokýš pri trati medzi Liptovskou Teplou a Vlachami.' ),
 		array( '0.216.0', '26. 12. 2026', 'Do iného vlaku sa dá presadnúť vždy, pôvodný vlak už neprekáža: vlak podľa cestovného poriadku prevezme automatika, iný ostane stáť a ak zavadzia na trati, odvezú ho. Prevziať sa dá aj stojaci vlak s rušňovodičom.' ),
 		array( '0.215.1', '26. 12. 2026', 'Nakladacia koľaj: oprava textu misie' ),
 		array( '0.215.0', '26. 12. 2026', 'Nakladacia koľaj: vlak pomaly prejde popod zásobník a vozne sa naplnia za jazdy, nová misia v 18 staniciach' ),
