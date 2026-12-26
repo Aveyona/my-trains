@@ -201,6 +201,15 @@ export class Land {
   kraj(x, z, y) { const T = this.t; return kraj(T.lat0 - z / T.ky, T.lon0 + x / T.kx, y + T.h0, Math.sin(x * 0.0017 + 1.1) * 0.6 + Math.cos(z * 0.0021 + x * 0.0006) * 0.4); }
   /** druh lesného stromu podľa Atlasu krajiny SR, −1 = nepozná ho */
   drevina(x, z, y, naozaj) { return drevina(this.t, x, z, y + this.t.h0, naozaj); }
+  /** Stromy nesmú zasahovať do budov: ráta sa šírka koruny. Strom tesne pri dome sa zmenší, v dome alebo príliš blízko sa vynechá. Ručne zasadené stromy (t[7]) ostávajú. */
+  mimoDomov(T, domy) {
+    if (!domy.length) return T;
+    return T.filter((t) => {
+      if (t[7]) return true; const R = this.trees.types[t[3]].W * t[4] * 0.5; let d = 1e9;
+      for (const b of domy) { if (Math.abs(b.c[0] - t[0]) > b.r + R + 1 || Math.abs(b.c[1] - t[2]) > b.r + R + 1) continue; d = Math.min(d, odBudovy(b, t[0], t[2]) - 0.6); if (d < 0.7) return false; } // 0,6 m je presah strechy
+      if (d >= R) return true; if (d < R * 0.55) return false; t[4] *= d / R; return true;
+    });
+  }
   /** stromy zasadené v map editore */
   zasad(T, ox, oz) { for (const [u, x, z] of this.up ? this.up.sadene(ox, oz, C) : []) T.push([x, this.at(x, z)[0] - 0.12, z, u.q, u.s, u.a / 100, 0.78 + hash2(u.p[0], u.p[1]) % 40 / 100, u.k]); }
   /** po úprave stromov prekreslí len stromy v okolí, terén a domy ostanú */
@@ -236,7 +245,7 @@ export class Land {
       const W2 = (u, v) => [u * q.ca - v * q.sa, u * q.sa + v * q.ca]; for (let u = q.x + 5; u < q.x + q.L; u += 9) { const h = hash2(Math.round(u), Math.round(q.z)); if (h % 100 < (q.h % 4 ? 9 : 34)) { const [x, z] = W2(u, q.z + 0.6); if (inC(x, z) && (!ch.rola || ch.rola.je(x, z)) && this.at(x, z)[1] > 60) put(x, z, h % 11 ? 4 : KR.m[h % KR.m.length], h % 11 ? 0.5 + (h % 70) / 100 : 0.6 + (h % 50) / 100); } }
       if (q.id >= 0 && CROPS[q.id][4] === 'balik') for (let u = q.x + 20; u < q.x + q.L - 15; u += 34) for (let v = q.z + 14; v < q.z + q.W - 10; v += 26) { const h = hash2(Math.round(u) + 3, Math.round(v)); if (h % 10 > 5) continue; const [x, z] = W2(u + h % 12, v + (h >> 4) % 9); if (inC(x, z) && Math.abs(this.at(x, z)[1] - 64 - q.id * 8) < 3 && !nearT(x, z, 9)) bal.push([x, this.at(x, z)[0], z, h % 314 / 100]); }
     }
-    const seen = new Set();
+    const seen = new Set(), domy = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 14 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 14);
     for (const t of tiles) for (const f of t.waterway || []) { // brehové porasty
       if (f.t !== 2 || f.b === 'tunnel' || f.c === 'drain' || f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue;
       for (const g of f.r) for (let i = 2; i < g.length; i += 2) { const dx = g[i] - g[i - 2], dz = g[i + 1] - g[i - 1], L = Math.hypot(dx, dz); for (let s = 0; s < L; s += 7) for (const sd of [-1, 1]) { const q = hash2(Math.round(g[i - 2] + s), Math.round(g[i - 1]) * sd), x = g[i - 2] + dx * s / L - dz / L * sd * (3.5 + q % 5 + (f.c === 'river' ? 14 : 0)), z = g[i - 1] + dz * s / L + dx / L * sd * (3.5 + q % 5 + (f.c === 'river' ? 14 : 0)); if (q % 10 < 6) put(x, z, q % 3 ? 4 : KR.v[(q >>> 3) % KR.v.length], 0.6 + (q % 60) / 100); } }
@@ -247,14 +256,14 @@ export class Land {
     const B = { p: [], n: [], c: [], u: [] }, poi = []; for (const t of tiles) for (const f of t.poi || []) poi.push([f.r[0][0], f.r[0][1]]);
     const PR = tiles.flatMap((t) => (t.landuse || []).filter((f) => f.t === 3 && (f.c === 'industrial' || f.c === 'railway') && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C)).map((f) => { const P = []; for (let i = 0; i + 1 < f.r[0].length; i += 2) P.push([f.r[0][i], f.r[0][i + 1]]); return { P, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 }; });
     for (const { f, g, rez } of domyBezRezov(this.need(cx, cz).filter(([a]) => a.ok === 1).map(([a]) => a), this.t, Z, this.extra)) {
-      if (f.x1 < ox || f.x0 > ox + C || f.z1 < oz || f.z0 > oz + C) continue; const n = g.length / 2 - 1; if (n < 3) continue;
-      let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += g[2 * i] / n; az += g[2 * i + 1] / n; } if (!inC(ax, az)) continue; const id = Math.round(ax) + ',' + Math.round(az); if (seen.has(id)) continue; seen.add(id);
+      if (f.x1 < ox - 14 || f.x0 > ox + C + 14 || f.z1 < oz - 14 || f.z0 > oz + C + 14) continue; const n = g.length / 2 - 1; if (n < 3) continue; // okraj 14 m: aj koruna stromu pri dome zo susedného štvorca
+      let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += g[2 * i] / n; az += g[2 * i + 1] / n; } const dom = { c: [(f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2], r: Math.hypot(f.x1 - f.x0, f.z1 - f.z0) / 2, pts: [] }; for (let i = 0; i < n; i++) dom.pts.push([g[2 * i], g[2 * i + 1]]); if (!(this.up && this.up.skr('dom', ax, az))) domy.push(dom); if (!inC(ax, az)) continue; const id = Math.round(ax) + ',' + Math.round(az); if (seen.has(id)) continue; seen.add(id);
       if (this.world.oblasti.some((q) => vnutri(q, ax, az))) continue;
       if (this.world.buildings.some((b) => odBudovy(b, ax, az) < 3) || nearT(ax, az, 5) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true) || this.world.buildings.some((b) => b.ob && Math.abs(b.c[0] - ax) < 90 && Math.abs(b.c[1] - az) < 90 && vnutri(P, b.c[0], b.c[1])) || this.world.skryte.some((b) => Math.abs(b[0] - ax) < 150 && Math.abs(b[1] - az) < 150 && vnutri(P, b[0], b[1]))) continue; } // dom nesmie stáť na trati
       if (this.up && this.up.skr('dom', ax, az)) continue;
       const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const tp = house(B, g, n, ov && ov.h ? ov.h : f.h || 5, ax, az, ox, oz, (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[0]; }, KR, poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), ov && ov.farba, rez, ov && ov.valec ? 2 : n >= 7 && PR.some((q) => ax > q.x0 && ax < q.x1 && az > q.z0 && az < q.z1 && vnutri(q.P, ax, az)), vlastnyDom(this.net, ax, az));
       if (tp) ch.hs.push({ g, n, ax, az, top: tp, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 });
-      const h = hash2(Math.round(ax), Math.round(az)); if (h % 3 === 0 && T.length < 4000) { const an = h % 628 / 100, d = 11 + h % 7; put(ax + Math.cos(an) * d, az + Math.sin(an) * d, h % 5 ? KR.o[(h >>> 3) % KR.o.length] : 4, 0.5 + (h % 40) / 100); }
+      const h = hash2(Math.round(ax), Math.round(az)); if (h % 3 === 0 && T.length < 4000) { const an = h % 628 / 100, q = h % 5 ? KR.o[(h >>> 3) % KR.o.length] : 4, m = 0.5 + (h % 40) / 100, R = this.trees.types[q].W * m * 0.5 + 0.7; let d = 11 + h % 7; while (d < 60 && odBudovy(dom, ax + Math.cos(an) * d, az + Math.sin(an) * d) < R) d += 2; put(ax + Math.cos(an) * d, az + Math.sin(an) * d, q, m); }
     }
     ch.bal = bal; for (const [x, y, z, a] of bal) { const c = Math.cos(a), s = Math.sin(a), R = 0.72, L = 0.62, N = 12, P = (k, e) => { const t = k / N * 6.2832, q = Math.cos(t) * R; return [x - ox + q * c - e * L * s, y + R - 0.05 + Math.sin(t) * R, z - oz + q * s + e * L * c]; }, tri = (A, D, E, n, col) => { for (const v of [A, D, E]) { B.p.push(...v); B.n.push(...n); B.c.push(...col); B.u.push(0, 0.1, 0); } }; for (let k = 0; k < N; k++) { const t = (k + 0.5) / N * 6.2832, n = [Math.cos(t) * c, Math.sin(t), Math.cos(t) * s], A = P(k, -1), D = P(k + 1, -1), E = P(k + 1, 1), F2 = P(k, 1); tri(A, E, D, n, [0.5, 0.39, 0.17]); tri(A, F2, E, n, [0.5, 0.39, 0.17]); for (const e of [-1, 1]) { const m = [x - ox - e * L * s, y + R - 0.05, z - oz + e * L * c], u = P(k, e), v = P(k + 1, e); if (e > 0) tri(m, u, v, [-s, 0, c], [0.42, 0.32, 0.14]); else tri(m, v, u, [s, 0, -c], [0.42, 0.32, 0.14]); } } }
     // pouličné lampy pri cestách medzi domami
@@ -262,7 +271,7 @@ export class Land {
     const hr = (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0], LV = this.up ? LP.filter((q) => !this.up.skr('lampa', q[0], q[2])) : LP, QL = (ch.lp = LV).map(([x, y, z, nx, nz]) => { const st = (x0, y0, z0, x1, y1, z1, r) => { const k = Math.abs(y1 - y0) > 1; for (const [a, b] of k ? [[r, 0], [0, r], [-r, 0], [0, -r]] : [[0, 1], [0, -1]]) { const n = k ? [Math.sign(a), 0, Math.sign(b)] : [0, b, 0], T = k ? [[x0 + a - b, y0, z0 + b + a], [x0 + a + b, y0, z0 + b - a], [x1 + a + b, y1, z1 + b - a], [x1 + a - b, y1, z1 + b + a]] : [[x0 - nz * r, y0 + b * r, z0 + nx * r], [x0 + nz * r, y0 + b * r, z0 - nx * r], [x1 + nz * r, y1 + b * r, z1 - nx * r], [x1 - nz * r, y1 + b * r, z1 + nx * r]]; for (const w of [0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0]) { const v = T[w]; B.p.push(v[0] - ox, v[1], v[2] - oz); B.n.push(...n); B.c.push(0.2, 0.21, 0.22); B.u.push(0, 0.1, 0); } } }; st(x, y - 0.3, z, x, y + 6, z, 0.055); st(x, y + 6, z, x + nx * 1.3, y + 6.15, z + nz * 1.3, 0.09); const X = x + nx * 1.3, Z = z + nz * 1.3, R = 9; return [X - ox, y + 6.02, Z - oz, [hr(X - R, Z - R), hr(X + R, Z - R), hr(X + R, Z + R), hr(X - R, Z + R)]]; });
     const grp = new THREE.Group(); if (QL.length) grp.add(lampy(QL)); if (B.p.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); q.setAttribute('wuv', new THREE.Float32BufferAttribute(B.u, 3)); const o = new THREE.Mesh(q, this.wall); o.castShadow = o.receiveShadow = true; grp.add(o); }
     if (mos.length) this.mosty.kresli(grp, mos, ox, oz, inC); ch.mo = mos.filter((M) => { const q = M.B[M.B.length >> 1]; return inC(q[0], q[1]); }); if (grp.children.length) { ch.bld = grp; ch.G.add(grp); }
-    ch.trees = T; if (T.length) { ch.imp = this.trees.impostors(T, ox, oz); ch.G.add(ch.imp); }
+    const TS = ch.trees = this.mimoDomov(T, domy); if (TS.length) { ch.imp = this.trees.impostors(TS, ox, oz); ch.G.add(ch.imp); }
     if (this.vrstvy) { if (ch.imp) ch.imp.layers.set(VR.stromy); if (ch.bld) ch.bld.traverse((o) => o.layers.set(o.userData.most ? 0 : VR.domy)); }
   }
 
