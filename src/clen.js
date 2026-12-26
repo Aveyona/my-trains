@@ -6,8 +6,8 @@ import { sprievodca } from './modely/vagony/ludia.js';
 const v = new THREE.Vector3(), v2 = new THREE.Vector3();
 /** pohyb rúk a tela pri práci; G má diely v poradí trup, hlava, nohy, ruky */
 export const POZY = {
-  hadica: (G, t) => { ruky(G, 1.2, 0.95, 0.35, -0.3); G.rotation.x = -0.1 + Math.sin(t * 9) * 0.008; }, praca: (G, t) => { const s = Math.sin(t * 6.5) * 0.22; ruky(G, 0.95 + s, 1.05 + s); G.rotation.x = -0.32; }, stroj: (G, t) => { const s = Math.sin(t * 42) * 0.03; ruky(G, 0.75 + s, 0.75 + s, 0.12, -0.12); G.rotation.x = -0.14; },
-  klaci: (G, t) => { const s = Math.sin(t * 5) * 0.25; G.children[2].rotation.x = 1.35; G.children[3].rotation.x = -1.2; ruky(G, 0.8 + s, 0.9 - s); G.position.y -= 0.42; G.rotation.x = -0.12; }, tlaci: (G) => ruky(G, 0.85, 0.85), nesie: (G) => ruky(G, 0.55, 0.55, 0.05, -0.05), puta: (G) => { ruky(G, -0.5, -0.5, 0.38, -0.38); G.children[1].rotation.x = -0.35; },
+  hadica: (G, t) => { ruky(G, 1.2, 0.95, 0.35, -0.3); G.rotation.x = -0.1 + Math.sin(t * 9) * 0.008; }, praca: (G, t) => { const s = Math.sin(t * 6.5) * 0.22; ruky(G, 0.6 + s, 0.62 + s); G.rotation.x = -0.34; }, stroj: (G, t) => { const s = Math.sin(t * 42) * 0.03; ruky(G, 0.42 + s, 0.42 + s, 0.12, -0.12); G.rotation.x = -0.2; },
+  klaci: (G, t) => { const s = Math.sin(t * 5) * 0.25; G.children[2].rotation.x = 1.35; G.children[3].rotation.x = -1.2; ruky(G, 0.55 + s, 0.6 - s); G.position.y -= 0.42; G.rotation.x = -0.12; }, tlaci: (G) => ruky(G, 0.85, 0.85), nesie: (G) => ruky(G, 0.55, 0.55, 0.05, -0.05), puta: (G) => { ruky(G, -0.5, -0.5, 0.38, -0.38); G.children[1].rotation.x = -0.35; },
   mava: (G, t) => ruky(G, 0.1, 2.7, 0, Math.sin(t * 6) * 0.4), jasa: (G, t) => { ruky(G, 2.6 + Math.sin(t * 7) * 0.25, 2.6 + Math.cos(t * 6) * 0.25); G.position.y += Math.abs(Math.sin(t * 6)) * 0.09; }, hlada: (G, t) => { ruky(G, 0.15, 1.25 + Math.sin(t * 1.3) * 0.15, 0, Math.sin(t * 1.1) * 0.35); G.children[1].rotation.y = Math.sin(t * 1.1) * 0.6; }, straz: (G) => ruky(G, 0.55, 0.55, 0.42, -0.42), volny: () => {},
 };
 function ruky(G, a, b, za = 0, zb = 0) { G.children[4].rotation.set(a, 0, za); G.children[5].rotation.set(b, 0, zb); }
