@@ -16,6 +16,20 @@ function mytn_misie_moje() {
 	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ) );
 }
 
+/** Pripravené misie z data/misie-zaklad.json pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
+add_action( 'init', function () {
+	if ( (int) get_option( 'mytn_misie_zaklad', 0 ) >= 1 ) {
+		return;
+	}
+	update_option( 'mytn_misie_zaklad', 1 );
+	$z = json_decode( (string) file_get_contents( MYTN_DIR . 'data/misie-zaklad.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( is_array( $z ) ) {
+		$o = mytn_misie_moje();
+		$z = mytn_misie_clean( $z );
+		update_option( 'mytn_misie_moje', array( 'hlavne' => $o['hlavne'] + $z['hlavne'], 'bocne' => $o['bocne'] + $z['bocne'], 'druhy' => $o['druhy'] ), false );
+	}
+} );
+
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
 	return is_numeric( $v ) ? max( $lo, min( $hi, (int) round( (float) $v ) ) ) : $d;
