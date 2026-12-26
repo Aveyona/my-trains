@@ -201,7 +201,7 @@ export class Trees {
     for (let a = Math.floor((cam.x - R) / C); a <= Math.floor((cam.x + R) / C); a++) for (let b = Math.floor((cam.z - R) / C); b <= Math.floor((cam.z + R) / C); b++) { const c = land.ch.get(a + ',' + b); if (!c || !c.trees) continue; for (const t of c.trees) {
       if ((hid && hid.has(t)) || Math.hypot(t[0] - cam.x, t[2] - cam.z) >= R || N[t[3]] >= this.CAP) continue; const T = this.types[t[3]], i = N[t[3]]++; q.setFromAxisAngle(up, t[5]); p.set(t[0] - ox, t[1], t[2] - oz); sc.setScalar(t[4]); m.compose(p, q, sc); col.setScalar(t[6]); T.leafM.setMatrixAt(i, m); T.leafM.setColorAt(i, col); T.trunkM.setMatrixAt(i, m);
     } }
-    this.types.forEach((T, i) => { for (const o of [T.leafM, T.trunkM]) { o.count = N[i]; o.visible = N[i] > 0; o.position.set(ox, 0, oz); o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } });
+    this.types.forEach((T, i) => { for (const o of [T.leafM, T.trunkM]) { o.count = N[i]; o.visible = N[i] > 0; o.position.set(ox, 0, oz); for (const [a, k] of [[o.instanceMatrix, 16], [o.instanceColor, 3]]) if (a && N[i]) { a.clearUpdateRanges(); if (o.userData.cele) a.addUpdateRange(0, N[i] * k); a.needsUpdate = true; } if (N[i]) o.userData.cele = 1; } }); // na kartu ide len obsadená časť zásobníka
     this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = R;
   }
 }

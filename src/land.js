@@ -191,10 +191,10 @@ export class Land {
     paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tiles.map((t) => ({ ...t, transportation: [] })) : tiles, tr, lod === 0, rola, ih);
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
     yield; const byt = this.ch.get(key); if (byt !== byv) { a.width = b.width = 0; return null; } // medzitým ho niekto prestaval
-    const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; G.add(mesh); const vod = vo ? siet(vo, ox, oz, C, SHARE, mat.userData.mask.value) : null; if (vod) G.add(vod);
+    const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); geo.userData.hned = 1; mesh.receiveShadow = true; G.add(mesh); const vod = vo ? siet(vo, ox, oz, C, SHARE, mat.userData.mask.value) : null; if (vod) G.add(vod);
     const ch = { G, hl, vod, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], ih, ihv, rola, po: rola === false ? [] : tiles.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
     if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; ch.ihG = old.ihG; if (old.ihG) G.add(old.ihG); if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { if (byv) this.drop(byv); this.objects(ch, tiles, segs, blds, mos); } ch.mp = mp; ch.mv = mos.map((M) => [M, M.ver]); ch.mz = mos.map((M) => ({ ...M }));
-    this.ch.set(key, ch); this.scene.add(stoji(G)); return ch;
+    this.ch.set(key, ch); this.scene.add(stoji(G)); if (this.oko && Math.abs(ox + C / 2 - this.oko.x) < 250 && Math.abs(oz + C / 2 - this.oko.z) < 250) this.blizko = true; return ch; // skutočné stromy sa prerátajú, len keď pribudol štvorec pri kamere
   }
 
   drop(c, keep) { this.scene.remove(c.G); if (c.vod) c.vod.userData.uprac(); if (!keep && c.ihG) c.ihG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); c.geo.dispose(); c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); c.mat.dispose(); if (c.osm) c.osm.dispose(); if (!keep) { if (c.imp) c.imp.geometry.dispose(); if (c.bld) c.bld.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
@@ -375,6 +375,7 @@ export class Land {
   eff(X, Y, d) { let e = d; for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const q = Math.hypot(X - w[0], Y - w[1]); if (q < 420) e = Math.min(e, q + Math.max(0, w[2] - (this.full ? 850 : 500))); } return e; }
 
   update(cam, center, sky, dt) {
+    this.oko = cam;
     SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value); SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
     const R = Math.ceil(this.range / C) + 1, cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
@@ -395,7 +396,7 @@ export class Land {
     this.miss = miss; this.pokial = hole; SHARE.uHole.value = Math.max(0, hole); this.trees.u.uHole.value = SHARE.uHole.value;
     for (const [k, c] of this.ch) if (Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350 && !pre.has(k)) { this.drop(c); this.ch.delete(k); }
     this.farUpdate(center.x, center.z); if ((this.pr = (this.pr || 0) + dt) > 10) { this.pr = 0; this.t.prune(center.x, center.z, 4.6); }
-    if (made) this.trees.last = null;
+    if (made && this.blizko) { this.trees.last = null; this.blizko = false; }
   }
   /** krytie mapy OSM na teréne (editor) */
   osmKrytie(k) { SHARE.uOsmK.value = k; krytieMosta(k); }
