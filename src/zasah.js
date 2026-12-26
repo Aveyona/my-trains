@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { shell, wheels } from './auta.js';
+import { model } from './vozidla.js';
 import { Clen } from './clen.js';
 import { efekty } from './efekty.js';
 import { F as PODLAHA } from './modely/vagony/spolocne.js';
@@ -32,6 +33,8 @@ const prudnica = (b) => b.rod([0.02, -0.5, 0.05], [0.02, -0.66, -0.34], 0.04, 0x
 const CIV = [{ hore: 0x6c6f73, dole: 0x2b3440, ciapka: 0x3a2f28 }, { hore: 0x7a2f2f, dole: 0x2f3a4c, ciapka: 0 }, { hore: 0x3a5a44, dole: 0x25282c, ciapka: 0x1d2226 }];
 const nah = (n) => Math.random() * n | 0;
 
+/** model rovnaký ako v premávke (auto prišlo po ceste), lak zafarbený natrvalo */
+const LAKY = { 13: 0xf2dc2a, 14: 0xb81c16, 15: 0xeef0f2 }, vozidlo = (k) => { const z = model(k, true), g = new THREE.BufferGeometry(), c = z.attributes.color.clone(), m = z.attributes.mt, f = new THREE.Color(LAKY[k]); for (let i = 0; i < m.count; i++) if (m.getX(i) < 0.5) c.setXYZ(i, c.getX(i) * f.r, c.getY(i) * f.g, c.getZ(i) * f.b); g.setAttribute('position', z.attributes.position); g.setAttribute('normal', z.attributes.normal); g.setAttribute('color', c); return g; };
 /** pretína úsečka niektorý plot? */
 export const cezPlot = (P, x, z, X, Z) => { for (const [a, b, c, d] of P) { if (Math.min(a, c) > Math.max(x, X) || Math.max(a, c) < Math.min(x, X) || Math.min(b, d) > Math.max(z, Z) || Math.max(b, d) < Math.min(z, Z)) continue; const o = (p, q, r, s, t, u) => (r - p) * (u - q) - (s - q) * (t - p); if (o(a, b, c, d, x, z) * o(a, b, c, d, X, Z) < 0 && o(x, z, X, Z, a, b) * o(x, z, X, Z, c, d) < 0) return true; } return false; };
 
@@ -61,7 +64,7 @@ export class Zasah {
     } else { // hasičské auto
       const w = 1.2; b.box(0, 1.75, -2.75, 2 * w, 2.1, 1.9, T.k); b.box(0, 1.85, 0.9, 2 * w, 2.3, 5.2, T.k); b.box(0, 2.15, -3.71, 2 * w - 0.3, 0.85, 0.04, SKLO); b.box(0, 0.8, -3.72, 2 * w, 0.4, 0.1, 0xf4f4ee); for (const s of [-1, 1]) { b.box(s * w, 2.15, -2.8, 0.03, 0.75, 1.3, SKLO); b.box(s * (w + 0.005), 0.92, 0, 0.03, 0.22, 7.2, 0xf4f4ee); for (let i = 0; i < 3; i++) b.box(s * (w + 0.004), 1.62, -0.75 + i * 1.6, 0.03, 0.95, 1.35, 0x9aa1a5); b.box(s * 0.85, 1.0, -3.73, 0.36, 0.2, 0.05, 0xf4f3e4); b.box(s * 0.45, 3.1, 0.9, 0.07, 0.09, 4.8, 0xc8ccce); } for (let i = 0; i < 12; i++) b.box(0, 3.1, -1.3 + i * 0.4, 0.9, 0.05, 0.05, 0xc8ccce); wheels(b, w, [-2.55, 2.1], 0.5); mj = [2.9, -2.7]; tx = [1.7, 2.6, 0.9, w + 0.02];
     }
-    const o = new THREE.Mesh(b.build(), this.m); o.castShadow = o.receiveShadow = true; g.add(o); for (const s of [-1, 1]) { const n = napis(T.nap, tx[0], V === 2 ? '#fff' : V ? '#c0261a' : '#17191b'); n.position.set(s * tx[3], tx[1], tx[2]); n.rotation.y = s * Math.PI / 2; g.add(n); }
+    const dr = V === 0 && !T.col ? 15 : V === 1 ? 13 : V === 2 ? 14 : 0; if (dr) { const e = { 15: [1.6, -0.05, 1.12, 0.83, -0.42, 0.93], 13: [2.39, -0.95, 1.5, 1.45, 0.05, 1.03], 14: [3.08, -3.4, 1.1, 2.78, 1.3, 1.26] }[dr]; mj = [e[0], e[1]]; tx = [e[2], e[3], e[4], e[5]]; } const o = new THREE.Mesh(dr ? vozidlo(dr) : b.build(), this.m); o.castShadow = o.receiveShadow = true; g.add(o); for (const s of [-1, 1]) { const n = napis(T.nap, tx[0], V === 2 ? '#fff' : V ? '#c0261a' : '#17191b'); n.position.set(s * tx[3], tx[1], tx[2]); n.rotation.y = s * Math.PI / 2; g.add(n); }
     this.maj = [-1, 1].map((s) => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.11, 0.26), new THREE.MeshBasicMaterial({ color: T.oranz ? 0xffa015 : !V && !T.col && s > 0 ? 0xff2a22 : 0x2f7bff, fog: false })); k.position.set(s * 0.34, mj[0], mj[1]); g.add(k); return k; }); g.position.set(x, y, z); g.rotation.y = ry; return g;
   }
   /** voľné miesto na auto v okolí bodu, aspoň 6 m od koľají a mimo budov */

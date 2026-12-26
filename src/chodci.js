@@ -45,8 +45,14 @@ export class Chodci {
   /** ľudia na autobusovej zastávke: čakajú, a keď autobus zastane, nastúpia */
   zastavky(c, hod, dt) {
     const P = this.cars; if (!P || !P.Z) return; const den = hod < 5 || hod > 22.5 ? 0 : 1; for (const z of P.Z) { const D = Math.hypot(z.x - c.x, z.z - c.z), je = this.L.filter((q) => q.zas === z.id); if (D > R) continue; const v = zRetazca(z.id) >>> 0, chce = den * (1 + v % 3); if (je.length < chce && (D > 120 || !this.bol.has(z.id))) for (let i = je.length; i < chce; i++) { const o = (i - 1) * 0.9, h = cislo(v, i, Math.floor(this.plan.cas() / 900)); this.L.push({ ...this.vzhlad(h), h, zas: z.id, x: z.x + Math.cos(z.a) * o, z: z.z - Math.sin(z.a) * o, a: z.a + nah(h, 5) - 0.5, r: 1.2, v: 0, w: 0, f: 0, s: 0 }); } this.bol.add(z.id);
-      if (z.bus && !z.bus.dead && z.bus.sto > 2) for (const q of je) q.bus = z.bus; }
+      if (z.bus && !z.bus.dead && z.bus.sto > 2) for (const q of je) q.bus = z.bus;
+      if (z.bus && !z.bus.dead && z.bus.sto > 1.2 && z.bus.vyst !== z.id) { z.bus.vyst = z.id; this.vystup(z); } }
     const Z = new Set(P.Z.map((z) => z.id)); for (const q of this.L) { if (!q.zas) continue; if (!Z.has(q.zas) || Math.hypot(q.x - c.x, q.z - c.z) > R * 1.3) { q.koniec = 1; continue; } const y = this.world.land.y(q.x, q.z, null); q.skry = y === null; if (y !== null) q.y = y + 0.03; q.v = 0; if (q.bus) { const b = q.bus; if (b.dead || b.v > 0.5) { q.bus = null; } else { const fx = -Math.sin(b.a), fz = -Math.cos(b.a), X = b.x + fx * 4.4 - fz * 1.35, Q = b.z + fz * 4.4 + fx * 1.35, dx = X - q.x, dz = Q - q.z, d = Math.hypot(dx, dz); if (d < 0.35) q.koniec = 1; else { const s = Math.min(d, dt * 1.6); q.x += dx / d * s; q.z += dz / d * s; q.a = Math.atan2(-dx, -dz); q.v = 1; q.f += dt * 7; } } } q.w += (q.v - q.w) * Math.min(1, dt * 8); }
+  }
+  /** z autobusu na zastávke vystúpi niekoľko ľudí: idú na stanicu, ak je blízko, inak ďalej po ulici */
+  vystup(z) {
+    const b = z.bus, hz = cislo(b.h, zRetazca(z.id)), n = nah(hz, 1) * 4 | 0, fx = -Math.sin(b.a), fz = -Math.cos(b.a), l = this.lines.find((k) => k.g === z.l.g); for (let i = 0; i < n; i++) { const h = cislo(hz, i, 5), x = b.x - fx * (0.7 + i * 0.8) - fz * 1.75, Z = b.z - fz * (0.7 + i * 0.8) + fx * 1.75; if (this.kStanici && this.kStanici(x, Z, h)) continue; if (!l || !l.ul) continue;
+      const d = nah(h, 2) < 0.5 ? 1 : -1; this.L.push({ ...this.vzhlad(cislo(h, 23)), h, hn: 0, pl: { st: 1, t0: this.plan.cas(), zije: 150 }, l, s: Math.max(1, Math.min(l.len - 1, z.s - z.d * i * 0.8)), d, o: z.d * (l.ul + 0.1), r: 1.05 + nah(h, 12) * 0.45, v: 1, w: 0, f: 0, a: null, x, z: Z }); }
   }
   update(c, dt, hod, prsi) {
     this.c = c; this.zastavky(c, hod, dt);

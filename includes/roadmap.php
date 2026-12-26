@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.248.0', '26. 12. 2026', 'Pri stanici auto príde po ceste, zaparkuje a človek z neho ide na vlak, iný sa vráti k autu a odíde. Na zastávky chodia cez deň autobusy, ľudia z nich vystúpia a idú na stanicu a niektorí z vlaku pokračujú autobusom. K nehode prídu sanitka, polícia a hasiči po ceste s majákmi a autá im uhnú.' ),
 		array( '0.247.0', '27. 12. 2026', 'Regionálny vozeň Bdtmee: 26,4 m, dvojkrídlové dvere v tretinách, tri oddiely s 96 miestami, WC a miesto na bicykle, nová súprava so štyrmi vozňami' ),
 		array( '0.246.0', '27. 12. 2026', 'Autá na parkoviskách a stĺpy medzi koľajami sa už nemenia na kríky.' ),
 		array( '0.245.0', '27. 12. 2026', 'Map editor sa už nezasekne pri načítaní, keď je blízko sanitka, hasiči alebo polícia.' ),

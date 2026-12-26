@@ -64,10 +64,12 @@ export class Okolie {
     for (const c of o.cars) { const s = -Math.sin(c.a), k = -Math.cos(c.a), h = (a, b) => Y(c.x + s * a - k * b, c.z + k * a + s * b); c.p = Math.atan2(h(1.4, 0) - h(-1.4, 0), 2.8); c.r = Math.atan2(h(0, 0.78) - h(0, -0.78), 1.56); }
     obsad(o.cars, this.cas ? this.cas() : 0, this.hod(), { x: 1e9, z: 1e9 }); for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
   }
+  vsetkyAuta() { return [...[...this.d.values()].flatMap((q) => q.cars || []), ...this.doma.L]; }
+  prekresli() { if (this.kde) this.kresliAuta(...this.kde); }
   hod() { return (this.cesty && this.cesty.hod) ?? 12; }
-  /** štyrikrát za sekundu: autá pri domoch po štvorcoch mapy, raz za 5 s výmena áut na miestach, kam hráč nevidí */
+  /** štyrikrát za sekundu: autá pri domoch po štvorcoch mapy, raz za 2 s výmena áut na miestach, kam hráč nevidí */
   parkuju(c) {
-    const n = performance.now(); if (n - (this.tp || 0) < 250) return; this.tp = n; let zm = this.doma.krok(c, this.cesty); if (zm || n - (this.to || 0) > 5000) { this.to = n; const t = this.cas ? this.cas() : 0, h = this.hod(); if (obsad(this.doma.L, t, h, c, true)) zm = true; for (const o of this.d.values()) if (o.G && o.cars && obsad(o.cars, t, h, c)) zm = true; }
+    const n = performance.now(); if (n - (this.tp || 0) < 250) return; this.tp = n; let zm = this.doma.krok(c, this.cesty); if (zm || n - (this.to || 0) > 2000) { this.to = n; const t = this.cas ? this.cas() : 0, h = this.hod(); if (obsad(this.doma.L, t, h, c, true)) zm = true; for (const o of this.d.values()) if (o.G && o.cars && obsad(o.cars, t, h, c, false, this.zmenaMiesta)) zm = true; }
     if (!zm) return; if (!this.cam) this.cam = { x: c.x, z: c.z }; this.kresliAuta(...(this.kde || [Math.round(c.x), Math.round(c.z)]));
   }
   update(c) { this.blizko(c); this.parkuju(c); for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) { o.G.visible = D < 2300; if (D < 1200) this.auta(o, s); } } }

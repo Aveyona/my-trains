@@ -1,6 +1,7 @@
 // Miesto nehody na trati a výstrahy pred ňou: záchranári a hasiči pri zrazenom aute, uzavreté priecestie, auto uviaznuté na priecestí a chodec na trati.
 // Zastavenie, políciu pri vlaku, vinu a tresty rieši src/nasledky.js. Zranenia sa nikdy nezobrazujú: chodec zo scény zmizne a ostanú len zásahové tímy.
 import * as THREE from 'three';
+import { cislo } from './plan-aut.js';
 import { Zasah } from './zasah.js';
 import { Clen } from './clen.js';
 
@@ -30,24 +31,29 @@ export class Nehody {
   }
   /** skupina s miestom nehody pre tímy; tímy stoja na strane ďalej od koľají */
   bod(x, y, z, ry, sch) { const { net } = this.h, G = new THREE.Object3D(); G.position.set(x, y + 0.8, z); G.rotation.y = ry; G.updateMatrixWorld(true); const k = (s) => { let m = 0; for (const o of [3, 6, 10]) { const v = G.localToWorld(new THREE.Vector3(s * o, 0, 0)); m += Math.min(9, net.near(v.x, v.z, 9)) - Math.min(4, Math.abs(this.h.ces.zem(v.x, v.z, y) - y)) * 0.8; } return m; }; return { w: { G }, s: k(1) >= k(-1) ? 1 : -1, z: 0, sch, F: 1.2, nad: true }; }
-  tim(kam, tim, k, d0, za) { kam.plan.push({ t: this.T + za, f: () => { const z = new Zasah({ ...this.h.zas, mimo: 1, ine: () => this.miesta(z) }); z.prid(tim, -1, k, d0); kam.tymy.push(z); } }); }
+  /** tím k nehode: vozidlo príde po ceste s majákmi a ostatné autá mu uhýbajú, posledných 48 m už ide so scénou zásahu. Kam cesta nevedie, príde ako doteraz priamo na miesto */
+  tim(kam, tim, k, d0, za) {
+    const { cars, center } = this.h, druh = { zachranka: 13, policia: 15, hasici: 14 }[tim], na = (cesta) => { const z = new Zasah({ ...this.h.zas, mimo: 1, ine: () => this.miesta(z) }); z.prid(tim, -1, k, cesta ? { ...d0, cesta } : d0); kam.tymy.push(z); }; if (!druh) { kam.plan.push({ t: this.T + za, f: () => na() }); return; }
+    kam.plan.push({ t: this.T + za, f: () => { const g = d0.w.G.position, i = (kam.vy = (kam.vy || 0) + 1), R = cars.priCeste(g.x, g.z, 9 + (i - 1) * 8.5), h = cislo(Math.round(g.x + g.z), i), c = R && cars.prid(druh, R.l, R.s, R.d, h, center, { maj: 1, pred: 48, min: 130, max: 620, vidno: 130, f: (q) => { q.dead = true; if (!kam.von) na(R); } }); if (!c) return na(R && !this.miesta(null).some((q) => Math.hypot(q[0] - R.x, q[1] - R.z) < 7) ? R : null);
+      kam.dlho = Math.max(kam.dlho || 0, this.T + c.D / 12 - (kam.od ?? this.T)); (kam.autaV = kam.autaV || []).push(c); kam.plan.push({ t: this.T + c.D / 9 + 25, f: () => { if (!c.dead) { c.dead = true; na(R); } } }); } });
+  }
   /** tímy na mieste nehody, polícia ide k vlaku */
   plan() {
     const n = this.n, c = n.c, x = c ? c.x : n.x, z = c ? c.z : n.z, y = this.h.ces.zem(x, z, c ? c.y : n.y), kam = (n.kam = { plan: [], tymy: this.tymy }), b = this.h.loco(), d = this.bod(x, y, z, c ? c.a : b.rotation.y, 1.2); n.x = x; n.z = z; n.y = y; n.a = d.w.G.rotation.y;
     this.tim(kam, 'zachranka', c && n.r > 11 ? 'infarkt' : 'lekar', { ...d, z: -2.6 }, 6); if (c) this.tim(kam, 'hasici', 'vrak', d, 9);
   }
   /** vyšetrovanie sa skončilo: tímy odídu a priecestie sa otvorí */
-  hotovo() { const n = this.n; this.naOdtah(n.c); for (const z of this.tymy) z.odidi(false); this.h.cars.uz = null; if (n.c && n.c.zr) { n.c.zr.drz = 0; n.c.zr.t = 200; } this.n = null; this.jazda = 0; this.dal = 420 + Math.random() * 420; }
+  hotovo() { const n = this.n; if (n.kam) this.odvolaj(n.kam); this.naOdtah(n.c); for (const z of this.tymy) z.odidi(false); this.h.cars.uz = null; if (n.c && n.c.zr) { n.c.zr.drz = 0; n.c.zr.t = 200; } this.n = null; this.jazda = 0; this.dal = 420 + Math.random() * 420; }
 
   /** nehoda automatického vlaku: tímy prídu, popracujú a odídu, vlak dovtedy stojí. Naraz sa rieši jedna */
   aiNehoda(g, co, r, o) {
     const { center, cars } = this.h; if (this.n || this.ai || !o || Math.hypot(o.x - center.x, o.z - center.z) > 700) return false; const c = o.zr ? o : null, G = cars.groups.find((q) => Math.hypot(q.x - o.x, q.z - o.z) < 60); if (c) c.zr.drz = 1; this.ai = { g, c, r, x: o.x, z: o.z, y: o.y, od: this.T, plan: [], tymy: [], uz: G ? { x: G.x, z: G.z } : null, faza: 0 }; cars.uz = this.ai.uz; return true;
   }
-  koniecAi() { const a = this.ai; if (!a) return; for (const z of a.tymy) z.reset(); if (a.c && a.c.zr) a.c.zr.drz = 0; if (this.h.cars.uz === a.uz) this.h.cars.uz = null; this.ai = null; }
+  koniecAi() { const a = this.ai; if (!a) return; this.odvolaj(a); for (const z of a.tymy) z.reset(); if (a.c && a.c.zr) a.c.zr.drz = 0; if (this.h.cars.uz === a.uz) this.h.cars.uz = null; this.ai = null; }
   krokAi(dt) {
     const a = this.ai; if (!a) return; if (Math.hypot(a.x - this.h.center.x, a.z - this.h.center.z) > 1500) return this.koniecAi(); if (a.faza < 2) a.g.nudza = Date.now() + 3000;
     if (!a.faza && this.T - a.od > 5) { a.faza = 1; const c = a.c; if (c) { a.x = c.x; a.z = c.z; } const y = this.h.ces.zem(a.x, a.z, c ? c.y : a.y), d = this.bod(a.x, y, a.z, c ? c.a : 0, 1.2); this.tim(a, 'zachranka', c && a.r > 11 ? 'infarkt' : 'lekar', { ...d, z: -2.6 }, 1); this.tim(a, 'policia', 'hliadka', { ...d, z: 5 }, 3); if (c) this.tim(a, 'hasici', 'vrak', d, 5); }
-    this.casovac(a); for (const z of a.tymy) z.krok(dt); if (a.faza === 1 && this.T - a.od > 60) { a.faza = 2; a.plan = []; for (const z of a.tymy) z.odidi(false); if (this.h.cars.uz === a.uz) this.h.cars.uz = null; this.naOdtah(a.c); } if (a.faza === 2 && a.tymy.every((z) => !z.G)) this.ai = null;
+    this.casovac(a); for (const z of a.tymy) z.krok(dt); if (a.faza === 1 && this.T - a.od > 60 + (a.dlho || 0)) { a.faza = 2; this.odvolaj(a); for (const z of a.tymy) z.odidi(false); if (this.h.cars.uz === a.uz) this.h.cars.uz = null; this.naOdtah(a.c); } if (a.faza === 2 && a.tymy.every((z) => !z.G)) this.ai = null;
   }
   /** vlaky na vedľajších koľajach pred miestom nehody zastavia, kým na ňom pracujú tímy */
   stojVlaky() {
@@ -102,9 +108,11 @@ export class Nehody {
       if (auto && !cars.cars.some((c) => c.zr && Math.hypot(c.x - X, c.z - Z) < 12)) { const c = { k: { 1: 4, 2: 3, 3: 11, 4: 12 }[p[2]] || 0, x: X, y: y + 0.02, z: Z, a: p[3], r: 0, p: 0, v: 0, c: 0x8a9096, nc: 0xe9eaec, zr: { stoji: 1, t: 0, vx: 0, vy: 0, vz: 0, drz: 1 } }; cars.cars.push(c); k.c = c; }
       this.tim(k, 'zachranka', 'lekar', { ...d, z: -2.6 }, 0.5); this.tim(k, 'policia', 'hliadka', { ...d, z: 5 }, 2); if (auto) this.tim(k, 'hasici', 'vrak', d, 4);
     }
-    for (const [id, k] of this.cudzie) { this.casovac(k); for (const z of k.tymy) z.krok(dt); if (!je.has(id)) { if (!k.von) { k.von = 1; k.plan = []; for (const z of k.tymy) z.odidi(false); if (k.c) { k.c.zr.drz = 0; k.c.zr.t = 240; } } if (k.tymy.every((z) => !z.G)) this.cudzie.delete(id); } }
+    for (const [id, k] of this.cudzie) { this.casovac(k); for (const z of k.tymy) z.krok(dt); if (!je.has(id)) { if (!k.von) { k.von = 1; this.odvolaj(k); for (const z of k.tymy) z.odidi(false); if (k.c) { k.c.zr.drz = 0; k.c.zr.t = 240; } } if (k.tymy.every((z) => !z.G)) this.cudzie.delete(id); } }
   }
-  casovac(k) { for (const q of k.plan) if (this.T >= q.t) { q.hot = 1; q.f(); } k.plan = k.plan.filter((q) => !q.hot); }
+  /** kto ešte nedorazil, vypne majáky a ide ďalej */
+  odvolaj(k) { k.plan = []; k.von = 1; for (const c of k.autaV || []) { c.ciel = null; c.maj = c.vyj = 0; c.us = 0; } k.autaV = []; }
+  casovac(k) { for (const q of k.plan.slice()) if (this.T >= q.t) { q.hot = 1; q.f(); } k.plan = k.plan.filter((q) => !q.hot); }
 
   krok(dt) {
     this.T += dt; if (this.h.S.run && !this.h.S.havaria) { this.krokAi(dt); this.krokOdt(dt); if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.8; this.stojVlaky(); } } else { this.koniecAi(); this.zrusOdt(); } const { S, loko } = this.h, v = Math.abs(S.v); if (this.h.huka()) this.tH = this.T; if (!S.run || S.sleduj || S.havaria) { if (this.n || this.u || this.vys || this.tymy.length) { this.vys = null; this.reset(); } this.ini(dt); return; } this.ini(dt); for (const z of this.tymy) z.krok(dt); this.tymy = this.tymy.filter((z) => z.G); if (this.n && this.n.kam) this.n.kam.tymy = this.tymy;
