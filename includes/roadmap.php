@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.131.0', '26. 12. 2026', 'Vernejšie zvuky: stereo a ozvena v tuneli aj v krajine, tlmený zvuk v kabíne, húkačka s nábehom vzduchu, údery jednotlivých náprav, kovové pískanie bŕzd, nerovnomerný chod dieselov a míňanie vlakov s motorom podľa radu' ),
 		array( '0.130.0', '25. 12. 2026', 'Nová elektrická jednotka 460 „Pantograf“: päť vozňov, prechod celým vlakom, kabína podľa skutočnosti' ),
 		array( '0.129.0', '26. 12. 2026', 'Obrazovka načítania: vlak na koľaji ukazuje, koľko trate a krajiny je hotovej, a pod ním sa striedajú rady. Zobrazí sa pri štarte hry aj pri presune do inej stanice.' ),
 		array( '0.128.0', '26. 12. 2026', 'Ďalších 42 staníc s vlastným modelom podľa fotografií, spolu ich je 352: Rusovce, Bratislava-Lamač, Hlohovec, Hurbanovo, Podhájska, Michaľany, Čaňa, Strážske, Tvrdošín, Oravský Podzámok, Kremnické Bane, Vrbovce a ďalšie.' ),
