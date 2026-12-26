@@ -47,10 +47,14 @@ export class Spriahlo {
   volno(sg) { if (!this.M.size) return 1e9; const O = this.blizke(90); if (!O.length) return 1e9; const n = this.pred(sg, 90, O); return n && n.m > -8 ? Math.max(0, n.m) : 1e9; }
   /** cudzie vlaky v okolí ako súpravy na pripojenie: rušeň je prvé vozidlo; c = { typ: 'ai' | 'hrac', id, cislo, dovod } */
   cudzie() {
-    const { net, center } = this.h, o = []; for (const q of this.h.cudzie()) {
-      const V = q.V, s = V.loko; if (!V.H || !V.T || !V.P.length || Math.hypot(q.L.body.position.x - center.x, q.L.body.position.z - center.z) > 700) continue; const dva = s.diely > 1 && q.L.par, zR = dva ? { len: s.len + posunDielu(s), bogie: posunDielu(s) / 2 + s.bogie } : { len: s.len, bogie: s.bogie };
-      const u = Object.create(Vlak.prototype); let D = 0; const voz = [zR, ...V.voz.map((v) => v.z)].map((z) => { const w = { z, D: D + z.len / 2 }; D += z.len; return w; }), P = V.P.map((p) => ({ e: p.e, d: p.d })), H = { e: V.H.e, s: V.H.s, d: V.H.d }; net.move(H, s.len / 2 - s.bogie, null, (l) => P.push({ e: l.e, d: l.d })); Object.assign(u, { net, loko: BEZ, voz, P, H, L: D - voz[voz.length - 1].z.len / 2 + voz[voz.length - 1].z.bogie }); u.T = u.at(u.L); u.c = q; u.ids = ['R' + q.rus.toUpperCase(), ...V.voz.map((v) => v.t.m.id)]; o.push(u);
+    const { center } = this.h, o = []; for (const q of this.h.cudzie()) {
+      const V = q.V; if (!V.H || !V.T || !V.P.length || Math.hypot(q.L.body.position.x - center.x, q.L.body.position.z - center.z) > 700) continue; const u = this.sRusnom(V, q.L, q.rus); u.c = q; o.push(u);
     } return o;
+  }
+  /** celý vlak V aj s rušňom L ako súprava bez rušňa; H = predné spriahadlo rušňa */
+  sRusnom(V, L, rus) {
+      const { net } = this.h, s = V.loko, dva = s.diely > 1 && L.par, zR = dva ? { len: s.len + posunDielu(s), bogie: posunDielu(s) / 2 + s.bogie } : { len: s.len, bogie: s.bogie };
+      const u = Object.create(Vlak.prototype); let D = 0; const voz = [zR, ...V.voz.map((v) => v.z)].map((z) => { const w = { z, D: D + z.len / 2 }; D += z.len; return w; }), P = V.P.map((p) => ({ e: p.e, d: p.d })), H = { e: V.H.e, s: V.H.s, d: V.H.d }; net.move(H, s.len / 2 - s.bogie, null, (l) => P.push({ e: l.e, d: l.d })); Object.assign(u, { net, loko: BEZ, voz, P, H, L: D - voz[voz.length - 1].z.len / 2 + voz[voz.length - 1].z.bogie }); u.T = u.at(u.L); u.ids = ['R' + rus.toUpperCase(), ...V.voz.map((v) => v.t.m.id)]; return u;
   }
   najblizsie(C = []) { let n = null; for (const s of [-1, 1]) { const q = this.pred(s, 400, this.blizke(460).concat(C)); if (q && q.m > -8 && (!n || q.m < n.m)) n = q; } return n; }
   async pripoj() {
