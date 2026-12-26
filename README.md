@@ -6,7 +6,7 @@
 
 - **Trať:** celá železničná sieť Slovenska podľa OpenStreetMap: koľaje, výhybky, rýchlosti, stanice, nástupištia, návestidlá, značky a priecestia.
 - **Krajina:** terén, hory, lesy, polia, voda, cesty a domy vznikajú počas jazdy podľa mapy. Ročné obdobia, počasie, deň a noc.
-- **Vlaky:** rušne radu 350 „Gorila“, 363 a 362 „Eso“, 163 a 162 „Peršing“ 263 „Princezná“, 361 a 383 „Vectron“, 240 a 230 „Laminátka“, 183, 131, posunovacie 110 a 210 „Žehlička“, dieselové 754 „Okuliarnik“, 750 „Brejlovec“, 757, 751 a 752 „Bardotka“, 742 „Kocúr“, 721 „Veľký Hektor“, motorové vozne 811 „Mandarínka“ a 812, motorové jednotky 840 a 861 „Húsenica“ a elektrické jednotky 460 „Pantograf“, 671 (poschodová) , 660 „Panter“ a 561 (poschodová KISS) s cestujúcimi priamo v riadenom vozidle, motorový vozík MUV 69 na servisné misie s vlastnými kabínami, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
+- **Vlaky:** rušne radu 350 „Gorila“, 363 a 362 „Eso“, 163 a 162 „Peršing“ 263 „Princezná“, 361 a 383 „Vectron“, 240 a 230 „Laminátka“, 183, 131, posunovacie 110 a 210 „Žehlička“, dieselové 754 „Okuliarnik“, 750 „Brejlovec“, 757, 751 a 752 „Bardotka“, 742 „Kocúr“, 721 „Veľký Hektor“, motorové vozne 811 „Mandarínka“ a 812, motorové jednotky 813 „Bageta“, 840 a 861 „Húsenica“ a elektrické jednotky 460 „Pantograf“, 671 (poschodová) , 660 „Panter“ a 561 (poschodová KISS) s cestujúcimi priamo v riadenom vozidle, motorový vozík MUV 69 na servisné misie s vlastnými kabínami, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
 - **Prevádzka:** vlaky podľa skutočného cestovného poriadku, prevzatie vlaku, výpravca, misie, preteky, havárie, hra online.
 - **Prístroje v kabíne:** kompresor a zásoba vzduchu, prekĺzavanie a pieskovanie, chladenie motorov, kúrenie, rosenie skla, kúrenie a svetlo vo vozňoch, ručná a priamočinná brzda.
 - **Depo:** hala, v ktorej si každý prezrie rušeň a vozne, vojde do kabíny a nafarbí si rušeň. Správca tam upravuje modely.
@@ -40,6 +40,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/polia.js`, `assets/polia/` | kde sú naozaj polia a stromy, podľa satelitnej mapy porastu (vytvára `tools/polia.py`) |
 | `src/stromy.js` | modely 22 druhov stromov: kmeň, konáre, kôra, listy podľa druhu a ročného obdobia |
 | `src/les.js`, `assets/les/` | aké druhy stromov rastú v lese podľa Atlasu krajiny SR (vytvára `tools/les.py`) |
+| `src/ihriska.js`, `assets/ihriska/` | športoviská: povrch, čiary, bránky, siete, ploty, tribúny, detské ihriská (vytvára `tools/ihriska.py`) |
 | `src/trolej.js`, `src/drot.js` | trakčné vedenie, stožiare a tenké drôty |
 | `src/rozhlas.js`, `assets/hlasy/` | rozhlas v stanici a vo vlaku skladaný z nahrávok (vytvára `tools/hlasy.py`) |
 | `src/napatie.js`, `assets/napatie.json` | trolej a napätie na každej koľaji, ktorý rušeň po nej môže ísť |
@@ -55,6 +56,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
 | `src/vyber.js`, `src/misie.js`, `src/praca.js` | výber online jazdy, ponuka misií, nakládka a pracoviská na trati |
 | `src/udalosti.js`, `src/zasah.js`, `includes/udalosti.php` | mimoriadne udalosti vo vlaku, zásah polície, colníkov, záchranky a hasičov, odmeny |
+| `src/clen.js`, `src/efekty.js`, `src/zrazky.js` | postavy s úlohami pre zásahy, voda, dym a iskry, zrážky vlaku s autami a ľuďmi |
 | `src/havarie.js`, `src/odprac.js`, `includes/havarie.php` | nehody, vyšetrovanie a odstraňovanie z trate |
 | `src/spriahlo.js`, `includes/vozne.php` | odpojenie a pripojenie vozňov, spoločné odstavené vozne na trati |
 | `src/mapa.js`, `src/online.js`, `src/plan.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |

@@ -4,13 +4,14 @@ import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import { nacitaj } from './polia.js';
 import { nacitajLes } from './les.js';
+import { nacitajIhriska } from './ihriska.js';
 
 const VEC = 'https://tiles.openfreemap.org/planet', DEM = 'https://tiles.mapterhorn.com';
 const KEEP = { landcover: 1, landuse: 1, water: 1, waterway: 1, transportation: 1, building: 1, poi: 1 };
 
 export class Tiles {
   constructor(raw, polia) {
-    this.p = new Map(); this.l = new Map(); this.polia = polia;
+    this.p = new Map(); this.l = new Map(); this.i = new Map(); this.polia = polia;
     this.lat0 = raw.lat; this.lon0 = raw.lon; this.kx = raw.kx; this.ky = raw.ky; this.h0 = raw.h0; this.v = new Map(); this.d = new Map(); this.bytes = 0; this.fail = 0;
     this.tpl = fetch(VEC).then((r) => r.json()).then((j) => j.tiles[0]).catch(() => null);
   }
@@ -35,6 +36,8 @@ export class Tiles {
   pole(z, x, y) { return this.get(this.p, 'loadPole', z, x, y); }
   loadPole(z, x, y) { return this.polia ? nacitaj(this.polia, z, x, y) : Promise.reject(new Error('404')); }
 
+  ihr(a, b) { return this.get(this.i, 'loadIhr', 0, a, b); }
+  loadIhr(z, a, b) { return this.polia ? nacitajIhriska(this.polia.replace(/polia\/$/, 'ihriska/'), a, b) : Promise.reject(new Error('404')); }
   les(z, x, y) { return this.get(this.l, 'loadLes', z, x, y); }
   loadLes(z, x, y) { return this.polia ? nacitajLes(this.polia.replace(/polia\/$/, 'les/'), x, y) : Promise.reject(new Error('404')); }
 
