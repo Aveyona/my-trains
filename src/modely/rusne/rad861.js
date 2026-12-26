@@ -1,6 +1,7 @@
 // Rad 861 (ŽOS Vrútky, 2011–2021): nízkopodlažná motorová jednotka ZSSK z troch vozňov na štyroch podvozkoch, dva sú spoločné pre susedné vozne. Vlastný model podľa údajov výrobcu a fotografií.
 // Krajný vozeň sa stavia v súradniciach „kabína je na −z“, stred je uprostred medzi čelným a spoločným podvozkom, spoj je na +7,45 m. t: 0 a 1 = krajné vozne (1 je v hre otočený o 180°), 2 = vložený vozeň so záchodom.
 // Podlaha: F0 pri dverách, nad spoločnými podvozkami a v celom vloženom vozni, F1 nad motorom a v kabíne; schodíky sú vedľa dverí.
+import { dutina, vybavWC } from './wc.js';
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { plast, zhusti, zaobli, okolo, sklo, plocha, lano, lom } from './plast.js';
@@ -57,7 +58,7 @@ function salon(B, t) {
   { const d = dv(t); for (const e of [-1, 1]) for (const s of [-1, 1]) if (!(kab(t) && e < 0) && !(!kab(t) && e > 0)) { const u = d + e * 0.98; hr(s * 0.47, s * IX, F0, F0 + 1.28, u - 0.02, u + 0.02, SD); tyc([s * 0.47, F0, u], [s * 0.47, YST, u]); } B.box(0, 3.08, d, 0.8, 0.26, 0.05, 0x24282b); for (const w of [-1, 1]) { B.box(0, 3.08, d + w * 0.028, 0.72, 0.18, 0.006, 0x0d1a12); for (let i = 0; i < 11; i++) B.box(-0.3 + i * 0.06, 3.08, d + w * 0.033, 0.036, 0.07, 0.004, 0xe0c820); } }
   const znak = (x, y, z, n) => { B.box(x + n * 0.006, y, z, 0.006, 0.17, 0.17, 0x2f5fa8).box(x + n * 0.011, y, z - 0.03, 0.004, 0.1, 0.025, 0xffffff).box(x + n * 0.011, y, z + 0.035, 0.004, 0.1, 0.04, 0xffffff); };
   if (!kab(t)) { // záchod pre vozičkárov s posuvnými dverami do uličky, oproti sklopné sedadlá a miesto pre vozíky a bicykle
-    const [a, c, u, v] = WC; hr(a, c, F0, YST, u, v, 0xe9e9e4); B.box(c + 0.008, F0 + 1.0, -0.35, 0.014, 1.98, 0.98, 0xf4f4f0).box(c + 0.004, F0 + 1.0, -0.86, 0.02, 2.0, 0.03, 0x1b1d1f).box(c + 0.004, F0 + 1.0, 0.16, 0.02, 2.0, 0.03, 0x1b1d1f); B.rod([c + 0.05, F0 + 0.8, 0.02], [c + 0.05, F0 + 1.15, 0.02], 0.014, CH, 9).rod([c + 0.01, F0 + 1.05, 0.3], [c + 0.03, F0 + 1.05, 0.3], 0.03, 0x2fa65c, 16); znak(c + 0.014, F0 + 1.62, -0.35, 1);
+    const [a, c, u, v] = WC; dutina(hr, { x0: a, x1: c, y: F0, h: YST, a: u, c: v, col: 0xe9e9e4, at: c, m: -0.35, w: 0.94, vd: 2.0 }); vybavWC(B, a + 0.05, 1, 0.68, -0.95, F0); B.box(c + 0.008, F0 + 1.0, 0.6, 0.014, 1.98, 0.98, 0xf4f4f0).box(c + 0.004, F0 + 1.0, -0.86, 0.02, 2.0, 0.03, 0x1b1d1f).box(c + 0.004, F0 + 1.0, 0.16, 0.02, 2.0, 0.03, 0x1b1d1f); B.rod([c + 0.05, F0 + 0.8, 0.97], [c + 0.05, F0 + 1.15, 0.97], 0.014, CH, 9); znak(c + 0.014, F0 + 1.62, 0.6, 1);
     for (let i = 0; i < SKL[1]; i++) { const w = SKL[0] + 0.225 + i * 0.45; B.box(IX - 0.06, F0 + 0.76, w, 0.08, 0.5, 0.42, SED).box(IX - 0.13, F0 + 0.62, w, 0.06, 0.4, 0.42, 0x33363d).box(IX - 0.07, F0 + 1.1, w, 0.08, 0.2, 0.38, HL); for (let k = 0; k < 6; k++) B.box(IX - 0.102, F0 + 0.84 + (k * 0.061) % 0.14, w - 0.14 + (k * 0.107) % 0.28, 0.004, 0.006, 0.08, HL); } }
   // portály pri spojoch: žltozelený rám a mech
   for (const e of kab(t) ? [1] : [-1, 1]) { const z = e * z1, w = 0.6, h = 2.85; for (const s of [-1, 1]) { hr(s * w, s * IX, F0, YST, z - 0.03, z + 0.03, TM); B.box(s * 0.98, 2.2, z - e * 0.034, 0.5, 0.62, 0.006, 0xdcdad0); } hr(-w, w, h, YST, z - 0.03, z + 0.03, ZE); lano(B, [[-w, F0], [-w, h - 0.14], [-w + 0.14, h], [w - 0.14, h], [w, h - 0.14], [w, F0]].map(([x, y]) => [x, y, z - e * 0.035]), 0.035, SI, 9);
@@ -69,7 +70,7 @@ function salon(B, t) {
 /** plán chôdze: obdĺžniky [x0, x1, z0, z1, výška podlahy pri z0, pri z1] */
 const PLAN = [0, 1, 2].map((t) => { const O = [], p = (x0, x1, a, c, y, y2 = y) => O.push([x0, x1, a, c, y, y2]), ul = 0.22;
   if (kab(t)) { p(-ul, ul, 0, BOG + 1, F0); p(-1.1, 1.1, 0.02, 1.8, F0); p(-0.3, 0.3, SCK, SCH + 0.2, F1, F0); p(-ul, ul, ZC - 0.6, SCK, F1); p(-1.0, 1.0, -9.35, ZC - 0.2, F1); p(-0.95, -0.42, -10.1, -9.3, F1); p(0.42, 0.95, -10.1, -9.3, F1); }
-  else { p(-ul, ul, -HRM - 1, -3.2, F0); p(-1.1, 1.1, -3.25, -1.5, F0); p(0.12, 1.05, -1.6, 1.55, F0); p(-ul, 1.05, 1.22, 1.6, F0); p(-ul, ul, 1.3, HRM + 1, F0); }
+  else { p(-ul, ul, -HRM - 1, -3.2, F0); p(-1.1, 1.1, -3.25, -1.5, F0); p(0.12, 1.05, -1.6, 1.55, F0); p(-ul, 1.05, 1.22, 1.6, F0); p(-0.95, 0.2, -0.6, -0.1, F0); p(-0.95, -0.2, -0.7, 0.35, F0); /* WC */ p(-ul, ul, 1.3, HRM + 1, F0); }
   for (let i = 1; i < RADY[t].length; i++) { const [a, c] = [RADY[t][i - 1], RADY[t][i]]; if (a[1] < 0 || c[1] > 0 || a[4] !== c[4]) continue; const m = (a[0] + c[0]) / 2; p(-1.05, 1.05, m - 0.12, m + 0.12, a[4]); } return O; });
 const PODL = 0x4a4f52, HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(861 + t), l = new Ludia(8610 + t), plne = M.map(() => r() < 0.3); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.hotove(M.filter((_, i) => plne[i])), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
 

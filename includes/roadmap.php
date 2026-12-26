@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.243.0', '26. 12. 2026', 'Do WC sa dá vojsť aj v motorových vozňoch a jednotkách 460, 561, 660, 671, 811, 812, 813, 840 a 861. Kabínky majú otvorené dvere, misu, umývadlo a zrkadlo.' ),
 		array( '0.242.1', '27. 12. 2026', 'Vozeň Bdt: miesto na bicykle je voľné, dvere WC sú len pri skutočných záchodoch' ),
 		array( '0.242.0', '27. 12. 2026', 'Prípojný vozeň Bdt pre osobné vlaky: zelený s oranžovými dverami, 88 miest v dvoch oddieloch, miesto na bicykle, nová súprava s tromi vozňami' ),
 		array( '0.241.0', '26. 12. 2026', 'V ležadlovom a lôžkovom vozni si najprv sadneš na lôžko (L) a ďalším L si ľahneš. Kým ležíš, vidíš vlak zvonku, ďalšie L ťa postaví. Do WC vo vozňoch sa dá vojsť: choď oproti dverám, samy sa otvoria a za tebou sa zatvoria. Priechod cez koľaj už neblokuje ani vlak, ktorý stojí len vedľa neho.' ),

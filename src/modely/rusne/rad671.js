@@ -2,6 +2,7 @@
 // Každý vozeň sa stavia v súradniciach „kabína je na −z“, stred vozňa je 0. t: 0 = 671, 1 = 971 (v hre otočený o 180°), 2 = 071 (dva konce s prechodom).
 // Rozmiestnenie je podľa kót na typových výkresoch 471, 071 a 971: miery od čela v milimetroch mínus 13,2 m. Podlahy: dolu F0, nad podvozkami F1, hore F2.
 // Koniec vozňa e = ±1 má vlastnú súradnicu q = e·x: dolné schody sú pri q > 0, schody na poschodie v strede (q −0,66 až 0,18), za nimi skrinka a jedno sedadlo.
+import { dutina, vybavWC, kridloWC } from './wc.js';
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { plast, zhusti, okolo, sklo, plocha, lano, lom } from './plast.js';
@@ -67,7 +68,7 @@ function salon(B, t) {
   // presklené priečky dolného oddielu, automatické dvere sú otvorené
   for (const [z, a, c] of [[(DOL[t][0] - K[0].p0) / 2, ...(kab(t) ? [-0.1, 0.75] : [-0.3, 0.35])], [(DOL[t][1] + K[1].p0) / 2, -0.35, 0.3]]) { priecka(z, F0, F2 - 0.12, [[a, c, 2.3]], SV); for (const w of [-1, 1]) for (const [p, q] of [[-IX + 0.12, a - 0.12], [c + 0.12, IX - 0.12]]) if (q - p > 0.2) hr(p, q, 1.25, 2.2, z + w * 0.034, z + w * 0.036, 0x7d8c92); }
   // záchod pre vozičkárov pri prednom predstavku
-  const zachod = (x0, x1, a, c, y, h, dz, sm) => { const xd = sm < 0 ? x0 : x1; hr(x0, x1, y, h, a, c, 0xe4e6e5); B.box(xd + sm * 0.008, y + 0.98, dz, 0.012, 1.92, 0.84, 0xc9cdcf).box(xd + sm * 0.02, y + 1.0, dz - 0.34, 0.02, 0.2, 0.05, CI).box(xd + sm * 0.016, y + 1.62, dz, 0.006, 0.17, 0.17, 0x2f5fa8).box(xd + sm * 0.021, y + 1.62, dz - 0.03, 0.004, 0.1, 0.025, 0xffffff).box(xd + sm * 0.021, y + 1.62, dz + 0.035, 0.004, 0.1, 0.04, 0xffffff).box(xd + sm * 0.016, y + 1.1, dz + 0.5, 0.01, 0.12, 0.08, 0x2fa65c); };
+  const zachod = (x0, x1, a, c, y, h, dz, sm) => { const xd = sm < 0 ? x0 : x1; const k = Math.abs(dz - a) > Math.abs(c - dz) ? 1 : -1, zt = k > 0 ? a + 0.3 : c - 0.3; /* misa je ďalej od dverí */ dutina(hr, { x0, x1, y, h, a, c, col: 0xe4e6e5, at: xd, m: dz, w: 0.8 }); kridloWC(B, xd, -sm, dz + k * 0.41, y, 0.75, 0xc9cdcf); vybavWC(B, sm < 0 ? x1 - 0.05 : x0 + 0.05, sm, zt, c - a > 1.4 ? dz : null, y); B.box(xd + sm * 0.016, y + 2.06, dz, 0.006, 0.17, 0.17, 0x2f5fa8).box(xd + sm * 0.021, y + 2.06, dz - 0.03, 0.004, 0.1, 0.025, 0xffffff).box(xd + sm * 0.021, y + 2.06, dz + 0.035, 0.004, 0.1, 0.04, 0xffffff); };
   if (kab(t)) { const [a, c] = WCF[t]; zachod(-0.22, IX, a, c, F0, F2 - 0.12, a + 1.1, -1); // zdvíhacie plošiny zložené pri dverách
     for (const s of [-1, 1]) { const z = s > 0 ? K[0].dv - 0.72 : K[0].dv + 0.72; B.box(s * 0.92, F0 + 0.62, z, 0.7, 1.16, 0.1, 0x8a9196).box(s * 0.92, F0 + 0.1, z, 0.7, 0.08, 0.13, 0xe0b820).rod([s * 1.24, F0, z], [s * 1.24, F0 + 1.5, z], 0.035, 0x55595b, 12); } }
   /** skriňa s výzbrojou */
@@ -101,6 +102,7 @@ function salon(B, t) {
 }
 /** plán chôdze: obdĺžniky [x0, x1, z0, z1, výška podlahy pri z0, pri z1]; hráč prechádza len medzi podlahami v podobnej výške */
 const PLAN = [0, 1, 2].map((t) => { const O = [], p = (x0, x1, a, c, y, y2 = y) => O.push(a < c ? [x0, x1, a, c, y, y2] : [x0, x1, c, a, y2, y]), K = KONCE[t], ul = 0.17, [h0, h1] = HOR[t], bay = (R, y, w, je) => { const Z = [...new Set(R.map((q) => q[0]))].sort((a, b) => a - b); for (let i = 1; i < Z.length; i++) { const m = (Z[i] + Z[i - 1]) / 2; for (const [s, k] of [[-1, 2], [1, 3]]) if (R.some((q) => (q[0] === Z[i - 1] && q[1] > 0 || q[0] === Z[i] && q[1] < 0) && q[k].length)) p(s < 0 ? -w : 0, s < 0 ? 0 : w, m - 0.13, m + 0.13, y); } };
+  if (kab(t)) { const [a, c] = WCF[t]; p(-0.3, 0.8, a + 0.95, a + 1.25, F0); p(0, 0.8, a + 0.6, a + 1.3, F0); } if (t) for (const { e, k } of K) if (k === 'mech') { const q = e * 12.1; p(e > 0 ? -0.85 : 0.1, e > 0 ? -0.1 : 0.85, Math.min(q - 0.2, q + 0.2), Math.max(q - 0.2, q + 0.2), F1); } // WC
   // dolný oddiel a predstavky
   p(-ul, ul, DOL[t][0] - 0.6, DOL[t][1] + 0.6, F0); if (kab(t)) p(-ul, 0.62, DOL[t][0] - 0.6, DOL[t][0] + 0.3, F0); if (SKL_D[t].length) p(-0.95, 0.95, DOL[t][0] + 0.15, RADY_D[t][0][0] - 0.2, F0); bay(RADY_D[t], F0, 1.05);
   for (const k of K) p(-1.15, 1.15, k.e * (k.p0 + 0.18), k.e * (k.p1 - (kab(t) && k.e < 0 ? 0.12 : 0.16)), F0);
