@@ -59,6 +59,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/start.js` | spúšťanie rušňa v stanici; kroky určuje pole `start` v súbore rušňa |
 | `src/modely/stavby/` | preddefinované stavby mimo staníc (elektrárne, priehrady…), karta Stavby v editore |
 | `src/cestujuci.js`, `src/chodci.js`, `src/povrch.js` | ľudia na nástupištiach, chodci na chodníkoch, v uliciach a na zastávkach, výška podlahy pod nohami |
+| `src/plan-aut.js`, `src/parkuju.js`, `src/majak.js` | spoločný plán áut (rovnaké u všetkých hráčov, počíta sa z mapy a času servera), zaparkované autá, vozidlo s majákmi |
 | `src/premavka.js`, `src/auta.js`, `src/vozidla.js`, `src/mosty.js` | premávka áut, ich hromadné kreslenie, modely vozidiel a cestné mosty |
 | `src/depo.js`, `src/hala.js`, `src/farby.js` | depo a farby rušňa |
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |

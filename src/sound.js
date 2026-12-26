@@ -121,6 +121,11 @@ export class Sound {
   }
   /** píšťalka výpravcu */
   pistala() { if (!this.c) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 2650; l.type = 'square'; l.frequency.value = 34; lg.gain.value = 170; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.setValueAtTime(0.16, t + 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95); o.connect(g); g.connect(this.g.upoz); o.start(t); l.start(t); o.stop(t + 1); l.stop(t + 1); }
+  /** siréna zásahového vozidla: v = hlasitosť (0 = ticho), t = čas pre kolísanie, smer, D = zmena výšky pri približovaní, vpred */
+  sirena(v, t = 0, smer = 0, D = 1, vpred = 0.5) {
+    if (!this.c) return; let s = this.sir; const c = this.c; if (!s || s.c !== c) { if (!v) return; const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), p = P.smerovac(c, this.g.okolie, this.sluch); o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 0.8; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(p.n); o.start(); s = this.sir = { c, o, f, g, p }; }
+    s.g.gain.setTargetAtTime(v, c.currentTime, 0.12); if (!v) return; const u = (t % 4.6) / 4.6, k = u < 0.4 ? u / 0.4 : 1 - (u - 0.4) / 0.6; s.o.frequency.setTargetAtTime((620 + 820 * k * k * (3 - 2 * k)) * D, c.currentTime, 0.04); s.p.daj(smer, vpred);
+  }
   /** zvonenie priecestia: smer −1 až 1, k = zmena výšky pri približovaní a vzďaľovaní */
   bell(v, smer = 0, k = 1, vpred = 0.5) { if (!this.c) return; const c = this.c, t = c.currentTime, sm = P.smerovac(c, this.g.okolie, this.sluch), von = sm.n; sm.daj(smer, vpred); for (const [f, a, l] of [[1180, 1, 0.5], [1187, 0.45, 0.42], [2790, 0.4, 0.26], [4620, 0.2, 0.12], [592, 0.25, 0.6]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(v * a * 0.35, t); g.gain.exponentialRampToValueAtTime(0.0005, t + l); o.connect(g); g.connect(von); o.start(t); o.stop(t + l + 0.05); } }
   horn(on) {

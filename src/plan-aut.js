@@ -1,0 +1,49 @@
+// Spoločný plán áut: všetci hráči vidia na tom istom mieste tie isté autá bez toho, aby si o nich čokoľvek posielali.
+// Z čísla cesty v mape a zo spoločného času servera sa vypočíta, kde a kedy auto vyrazí, aké je a kadiaľ pôjde. Kto príde neskôr, dopočíta si, kde je práve teraz.
+import { DRUHY } from './vozidla.js';
+
+const mix = (h, v) => { h = Math.imul(h ^ (v | 0), 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA77); return h ^ (h >>> 13); };
+/** číslo z celých čísel, u každého hráča rovnaké */
+export const cislo = (...a) => { let h = 0x2545F491; for (const v of a) h = mix(h, v); return (h ^ (h >>> 16)) | 0; };
+/** „náhoda“ 0 až 1 z celých čísel, u každého hráča rovnaká */
+export const nah = (...a) => (cislo(...a) >>> 0) / 4294967296;
+/** číslo miesta na mape, nezávislé od miestneho počiatku súradníc hráča (štvorec asi 11 m) */
+export const miesto = (net, x, z) => cislo(Math.round((net.raw.lon + x / net.raw.kx) * 1e4), Math.round((net.raw.lat - z / net.raw.ky) * 1e4));
+
+const P = 100, DOZIJE = 2.5 * P, DALEKO = 500, NECH = 550; // s, jazda podľa plánu; m, kde sa auto smie objaviť a zmiznúť
+const M = 360, MJ = 280, MH = 3e-5; // raz za M sekúnd môže niekde vyraziť zásahové vozidlo, jazdí MJ sekúnd
+export const HUST = 1.4 / 260;
+
+export class PlanAut {
+  constructor(pr) { this.pr = pr; this.reset(); }
+  reset() { this.m = new Map(); this.tS = 0; this.t0 = 0; this.tl = 0; }
+  /** spoločný čas v sekundách */
+  cas() { return (Date.now() + (this.pr.posun ? this.pr.posun() : 0)) / 1000; }
+  /** rýchlosť, s akou plán počíta */
+  static rychlost(c, l) { return Math.min(DRUHY[c.k].v || 99, l.k[0] * c.f, c.maj ? 28 : 99) * 0.8; }
+  update(cam, podiel) {
+    const { pr } = this, t = this.cas(), L = pr.lines; if (!L.length) return; if (this.tl && Math.abs(t - this.tl) > 8) { this.reset(); pr.cars = pr.cars.filter((c) => c.zr || c.stuck); } this.tl = t; if (!this.t0) this.t0 = t;
+    const prve = t - this.t0 < 10; if (Math.abs(t - this.tS) > 1) { this.tS = t; this.hladaj(t, podiel); }
+    let n = prve ? 60 : 6; for (const [id, q] of this.m) { if (q.st) { if (t - q.t0 > DOZIJE * 2) this.m.delete(id); continue; } if (q.dalsi > t) continue; if (n-- <= 0) break; this.skus(q, t, cam, prve); }
+  }
+  hladaj(t, podiel) {
+    const sl = Math.floor(t / M), id = 'M' + sl; let naj = null;
+    for (const l of this.pr.lines) {
+      const w = l.len * l.k[2], n = w * HUST; for (let j = 0; j < n + 1; j++) { const ph = nah(l.kl, j, 7) * P, e = Math.floor((t + ph) / P); for (let b = 0; b < 3; b++) { if (j + nah(l.kl, j, e - b) >= n * podiel) continue; const k = l.kl + ',' + j + ',' + (e - b); if (!this.m.has(k)) this.novy(k, l, cislo(l.kl, j, e - b, 3), (e - b) * P - ph); } }
+      if (w > 25 && l.k[2] >= 0.3) { const r = nah(l.kl, sl, 99) / w; if (r < MH && (!naj || r < naj.r)) naj = { r, l }; }
+    }
+    if (naj && !this.m.has(id)) { const h = cislo(naj.l.kl, sl, 5), u = nah(h, 1); this.novy(id, naj.l, h, sl * M + nah(sl, 4) * 60, u < 0.5 ? 13 : u < 0.8 ? 15 : 14); }
+  }
+  novy(id, l, h, t0, k) { this.m.set(id, { id, h, hn: 0, l, s: nah(h, 1) * l.len, d: l.f.o || (nah(h, 2) < 0.5 ? 1 : -1), t0, tn: 0, st: 0, dalsi: 0, maj: k ? 1 : 0, zije: k ? MJ : P, ...this.pr.vlastnosti(l, h, k) }); }
+  /** posunie auto po trase tam, kde má byť teraz, a ak je to ďaleko pred hráčom, pustí ho na cestu */
+  skus(q, t, cam, prve) {
+    const { pr } = this, p = this._p || (this._p = {}), ciel = t - q.t0; q.dalsi = t + 1; if (ciel < 0) return; const kde = () => { pr.pt(q.l, q.s, p); return Math.hypot(p.x - cam.x, p.z - cam.z); }; let D = kde();
+    for (let i = 0; i < 400; i++) { if (D > DALEKO) q.ok = 1; if (q.tn > q.zije && D > NECH) { q.st = 2; return; } if (q.tn >= ciel) break; const v = PlanAut.rychlost(q, q.l), z = q.d > 0 ? q.l.len - q.s : q.s, m = Math.min(z, 90, (ciel - q.tn) * v); q.s += q.d * m; q.tn += m / v + 0.001; if (z - m < 0.01) { const n = pr.dalsia(q); q.hn++; if (n) { q.l = n.q; q.s = n.s; q.d = n.d; } else if (q.l.f.o) { q.st = 2; return; } else q.d = -q.d; } D = kde(); }
+    if (ciel > DOZIJE && !q.maj) { q.st = 2; return; } if (!q.ok || (!prve && D < DALEKO * 0.7) || !pr.inside(p.x, p.z) || pr.plno(p.x, p.z, 14) || q.l.x.some((x) => Math.abs(x.s - q.s) < 18)) return;
+    q.st = 1; pr.zPlanu(q);
+  }
+  /** auto z plánu o svojom oneskorení: po zdržaní trochu pridá, keď je napred, trochu uberie */
+  tempo(c, dt, t) { const q = c.pl; c.tn += c.v * dt / PlanAut.rychlost(c, c.l); return Math.max(0.85, Math.min(1.18, 1 + (t - q.t0 - c.tn) * 0.03)); }
+  /** doslúžilo a nikto ho už nevidí? */
+  koniec(c, t, D) { return t - c.pl.t0 > c.pl.zije && D > NECH; }
+}
