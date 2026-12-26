@@ -65,7 +65,7 @@ export class Tiles {
         for (const poly of split(f.loadGeometry(), f.type)) { // každý útvar zvlášť, súradnice v metroch
           let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
           const rings = poly.map((ring) => { const o = new Float32Array(ring.length * 2); ring.forEach((q, k) => { const a1 = this.mx(x + q.x / E, z), b1 = this.mz(y + q.y / E, z); o[2 * k] = a1; o[2 * k + 1] = b1; if (a1 < x0) x0 = a1; if (a1 > x1) x1 = a1; if (b1 < z0) z0 = b1; if (b1 > z1) z1 = b1; }); return o; });
-          a.push({ t: f.type, c: p.class || '', s: p.subclass || '', b: p.brunnel || '', h: p.render_height || 0, o: Math.sign(p.oneway || 0), pe: p.class === 'service' && p.foot === 'yes' && p.bicycle === 'yes' ? 1 : 0, za: p.access === 'no' ? 1 : 0, r: rings, x0, x1, z0, z1 });
+          a.push({ t: f.type, id: p.id || 0, c: p.class || '', s: p.subclass || '', b: p.brunnel || '', h: p.render_height || 0, o: Math.sign(p.oneway || 0), pe: p.class === 'service' && p.foot === 'yes' && p.bicycle === 'yes' ? 1 : 0, za: p.access === 'no' ? 1 : 0, r: rings, x0, x1, z0, z1 });
         }
       }
       if (n === 'transportation' && z === 14) cesty(a);

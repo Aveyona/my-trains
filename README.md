@@ -41,6 +41,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/stromy.js` | modely 22 druhov stromov: kmeň, konáre, kôra, listy podľa druhu a ročného obdobia |
 | `src/les.js`, `assets/les/` | aké druhy stromov rastú v lese podľa Atlasu krajiny SR (vytvára `tools/les.py`) |
 | `src/ihriska.js`, `assets/ihriska/` | športoviská: povrch, čiary, bránky, siete, ploty, tribúny, detské ihriská (vytvára `tools/ihriska.py`) |
+| `src/voda.js` | jazerá a rieky: vodorovná hladina, dno, vlny, priehľadnosť pri brehu a odraz krajiny podľa kvality |
 | `src/trolej.js`, `src/drot.js` | trakčné vedenie, stožiare a tenké drôty |
 | `src/rozhlas.js`, `assets/hlasy/` | rozhlas v stanici a vo vlaku skladaný z nahrávok (vytvára `tools/hlasy.py`) |
 | `src/napatie.js`, `assets/napatie.json` | trolej a napätie na každej koľaji, ktorý rušeň po nej môže ísť |
