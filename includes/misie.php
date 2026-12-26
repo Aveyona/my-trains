@@ -261,6 +261,10 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 			$eur = $vl['eur'] ? $vl['eur'] : $eur;
 			$xp  = $vl['xp'] ? $vl['xp'] : $xp;
 		}
+		if ( 'naklad' === $druh && ! $vl && ! empty( $in['nasyp'] ) ) { // nakladacia koľaj: nakládka za jazdy, o 15 % viac
+			$eur = (int) round( $eur * 1.15 );
+			$xp  = (int) round( $xp * 1.15 );
+		}
 		$vy = 0;
 		if ( ! empty( $in['ponuka'] ) ) { // ponuka od výpravcu
 			$vy = (int) $wpdb->get_var( $wpdb->prepare( "SELECT od FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'misia' AND ciel = %d", (int) $in['ponuka'], $uid, $c ) ); // phpcs:ignore WordPress.DB

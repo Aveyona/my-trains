@@ -72,7 +72,7 @@ export class Vlak {
   /** hmotnosť a brzdná sila celého vlaku podľa nákladu */
   odvaz() { const loko = this.loko, V = this.voz.map(vaha); this.mass = V.reduce((a, q) => a + q.mass, loko.mass || 0); this.brake = V.reduce((a, q) => a + silaBrzdy(q), silaBrzdy(loko)); this.vNal = (this.vNal || 0) + 1; }
   /** naloží jeden vozeň na k = 0 až 1: sypký náklad stúpa, kusy pribúdajú po jednom od zadného konca; vykl = kus zmizne, len čo ho bager uchopí */
-  static nalozVoz(w, k, vykl) { if (!w.t.m.tara) return; w.nal = k; const n = w.nk; if (!n) return; const d = n.userData.d; if (d.casti) { const N = d.casti.length, c = N > 12 ? Math.round(k * N) : vykl ? Math.max(0, Math.ceil(k * N - 0.94)) : Math.min(N, Math.floor(k * N + 0.4)); w.nc = c; n.visible = c > 0 && (!w.kr || w.otv > 0); n.geometry.setDrawRange(0, c ? d.casti[c - 1] : 0); } else { n.visible = k > 0.02; n.position.y = -(1 - k) * d.nh; } }
+  static nalozVoz(w, k, vykl) { if (!w.t.m.tara) return; w.nal = k; const n = w.nk; if (!n) return; const d = n.userData.d; if (d.casti) { const N = d.casti.length, c = N > 12 ? Math.round(k * N) : vykl ? Math.max(0, Math.ceil(k * N - 0.94)) : Math.min(N, Math.floor(k * N + 0.4)); w.nc = c; n.visible = c > 0 && (!w.kr || w.otv > 0); n.geometry.setDrawRange(0, c ? d.casti[c - 1] : 0); } else { n.visible = k > 0.02; n.scale.z = 1; n.position.z = 0; n.position.y = -(1 - k) * d.nh; } }
   /** posuvné kryty, dvere, bočné steny a plachta; o = null zatvorené alebo { s = strana ±1, z = miesto, kde sa nakladá }; dt = čas, 1e9 naraz. Náklad v zatvorenom vozni sa nekreslí */
   static kryt(w, o, dt) {
     if (!w.kr) return; const K = w.t.kryty, d = K.krok, h = (a, b, v) => a + Math.max(-v * dt, Math.min(v * dt, b - a)); w.otv = 0;

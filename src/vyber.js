@@ -3,7 +3,9 @@ import { KAT_RUSNE, katRusna, moznosti, skupiny, jeVozen } from './kategorie.js'
 import { DRUHY, TYPY_JAZDY, ponukaMisii, ciele, ciel, nazovMisie, nakladVlaku, rusenPre, jeDiesel, odhad, profilHtml, suma, zamok, zamHtml } from './misie.js';
 import { druhMisie } from './grafikon.js';
 import { poriadok, hm } from './cestovny.js';
-import { naplanuj } from './praca.js';
+import { naplanuj, naKolaj } from './praca.js';
+import { naNasypku } from './nasypka.js';
+import { typ as zakTyp } from './moje.js';
 import { cestaStanic } from './cestovny.js';
 import { ODPRAC } from './havarie.js';
 import { hlavneMisie } from './misie-moje.js';
@@ -83,7 +85,7 @@ export const VYBER = {
   async vyStart(b, q) {
     const e = this.h.esc, card = this.vyKarta; b.disabled = true; let cp = null; try {
       if (this.h.S.havaria) this.h.koniecHavarie(); this.pustiVlak(b);
-      if (q.druh) { cp = poriadok(this.st, q.p, DRUHY[q.druh].d, Math.ceil(Date.now() / 60000) * 60000 + 60000); naplanuj(cp, q.druh, q.prace || q.voz, this.h.VAG); cp.co = q.druh === 'naklad' ? q.co : ''; const m = await this.api({ akcia: 'prijat', nova: 1, druh: q.druh, zac: q.zac, ciel: q.ciel, plan: cp.body[cp.body.length - 1].pr, prace: cp.prace.length, ...(q.vl ? { vlastna: q.vl.id } : {}) }); cp.bp = q.vl ? [...q.vl.bocne] : []; cp.misia = { ...(q.vl ? { vl: q.vl.id, t: q.vl.t, z: q.vl.z } : q.pr ? { t: q.pr.t } : {}), id: m.id, nazov: (q.vl ? q.vl.nazov : nazovMisie(q)) + ' do stanice ' + this.meno(q.ciel), eur: m.peniaze, xp: m.xp }; }
+      if (q.druh) { cp = poriadok(this.st, q.p, DRUHY[q.druh].d, Math.ceil(Date.now() / 60000) * 60000 + 60000); naplanuj(cp, q.druh, q.prace || q.voz, this.h.VAG); const nas = q.nasyp && q.druh === 'naklad' && naNasypku(q.voz.map(zakTyp)); if (nas) naKolaj(cp); cp.co = q.druh === 'naklad' ? q.co : ''; const m = await this.api({ akcia: 'prijat', nova: 1, druh: q.druh, zac: q.zac, ciel: q.ciel, plan: cp.body[cp.body.length - 1].pr, prace: cp.prace.length, ...(nas ? { nasyp: 1 } : {}), ...(q.vl ? { vlastna: q.vl.id } : {}) }); cp.bp = q.vl ? [...q.vl.bocne] : []; cp.misia = { ...(q.vl ? { vl: q.vl.id, t: q.vl.t, z: q.vl.z } : q.pr ? { t: q.pr.t } : {}), id: m.id, nazov: (q.vl ? q.vl.nazov : nazovMisie(q)) + ' do stanice ' + this.meno(q.ciel), eur: m.peniaze, xp: m.xp }; }
     } catch (x) { b.disabled = false; return this.h.toast(e(x.message), 'bad'); }
     this.vyKarta = null; if (this.h.S.run) this.h.koniecJazdy(); this.stop(); card.innerHTML = `<h2>${e(q.druh ? cp.misia.nazov : 'Vlastný vlak')}</h2><p>Pripravujem vlak v stanici ${e(this.meno(q.zac))}…</p>`; if (this.h.sel.st !== q.zac) await this.h.dostan(q.zac); let rus = q.rus; if (q.pridel && !this.h.nap && !this.h.elektro() && !jeDiesel(rus)) rus = rusenPre(q.druh, this.h.rusne().map((r) => r.id), false) || rus; if (rus) this.h.rusenAko(rus); card.parentNode.hidden = true;
     if (cp) { await this.h.onlineStart(!!q.s, cp, q.voz); if (cp.misia.t) this.radio('Výpravca', cp.misia.t); } else { this.ukaz = 1; await this.h.volnyStart(q.voz); }
