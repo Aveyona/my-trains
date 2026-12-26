@@ -140,8 +140,9 @@ export class Premavka {
   /** čo je pred autom: iné autá na nadväzujúcej ceste, križovatka s prednosťou a ľudia na ceste; vráti [voľná vzdialenosť, rýchlosť prekážky] */
   vpredu(c, ludia, dt) {
     if (c.a === null || c.x === undefined) return null; const fx = -Math.sin(c.a), fz = -Math.cos(c.a), Lc = pred(c.k), dos = Math.min(110, Math.max(15, c.v * 3)) + Lc, zv = this.zvysok(c), nx = c.nx; let gap = 1e9, vL = 0, cak = 0; c.pe = c.opa = 0;
+    if (c.sto2 > 14 && !(c.G && c.G.closed)) { c.cez = 5; c.sto2 = 0; } if (c.cez > 0) c.cez -= dt; // križovatka sa zasekla (každý čaká na každého): najdlhšie čakajúci prejde
     for (const o of this.cars) {
-      if (o === c || o.dead || o.a === null || o.x === undefined) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 125 || dx < -125 || dz > 125 || dz < -125 || Math.abs(o.y - c.y) > 3) continue; const a = dx * fx + dz * fz;
+      if (c.cez > 0 && (o.l !== c.l || o.d !== c.d)) continue; if (o === c || o.dead || o.a === null || o.x === undefined) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 125 || dx < -125 || dz > 125 || dz < -125 || Math.abs(o.y - c.y) > 3) continue; const a = dx * fx + dz * fz;
       if (c.maj && (o.us > 0.5 || (c.vyj && !o.maj && o.v < 0.6 && c.us > 0.6))) continue; if (o.maj && c.us > 0.4) continue; // zásahové vozidlo obchádza autá, ktoré mu uhli
       if (nx && zv < 22 && !c.maj) { // zaradenie na ďalšiu cestu: za auto, ktoré na ňu ide skôr, a nie pred auto, ktoré po nej prichádza
         if (o.l === nx.q && o.d === nx.d) { const m = (o.s - nx.s) * nx.d; if (m >= 0 && m < 45) { const g = zv + m - zad(o.k) - Lc; if (g < gap) { gap = Math.max(0, g); vL = o.v; } } else if (m < 0 && m > -(pred(o.k) + 5 + o.v * 2) && o.v > 0.5 && !(c.cak < 0)) { if (zv - 1 < gap) { gap = Math.max(0, zv - 1); vL = 0; cak = 1; } } }
@@ -196,7 +197,7 @@ export class Premavka {
   /** hod = hodina, ludia = chodci, na ktorých autá dávajú pozor */
   update(cam, tr, dt, night, hod = 12, ludia = [], pohlad = null, dazd = false) {
     this.t += dt; this.hod = hod; this.crossings(); this.roads(cam); this.guard(tr, cam, dt); if (!this.lines.length) { this.fl.clear(); return; }
-    const T = this.plan.cas(), po = this.hodina(hod) * Math.min(1, this.max / Math.max(1, this.vaha)); this.chce = Math.round(this.vaha * po); this.plan.update(cam, po * 1.4 /* časť áut z oblasti odíde */);
+    const T = this.plan.cas(), po = this.hodina(hod) * Math.min(1, this.max / Math.max(1, this.vaha)); this.chce = Math.round(this.vaha * po); this.plan.update(cam, po * 1.2 /* časť áut z oblasti odíde */);
     if (this.cars.length > this.chce + 3 && (this.tU = (this.tU || 0) - dt) <= 0) { this.tU = 0.5; const c = this.cars.find((q) => !q.ciel && (!q.pl || this.cars.length > this.max + 40) && q.x !== undefined && !q.stuck && !(q.G && q.G.closed) && Math.hypot(q.x - cam.x, q.z - cam.z) > 550); if (c) c.dead = true; } this.uhni(dt, cam);
     const L2 = ludia.filter((q) => (q.pesi || !q.skry) && /* hráč má skry ako funkciu */ Math.hypot(q.x - cam.x, q.z - cam.z) < 700); const by = new Map(); for (const c of this.cars) { if (c.zr) continue; const k = c.l.id * 2 + (c.d > 0 ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(c); } const p = {}, q = {};
     for (const L of by.values()) L.sort((a, b) => (b.s - a.s) * a.d);
