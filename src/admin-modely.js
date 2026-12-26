@@ -11,6 +11,7 @@ import { Net } from './net.js';
 import { World } from './world.js';
 import { tvar } from './trolej.js';
 import { Trees } from './nature.js';
+import { STROMY } from './stromy.js';
 import { Flota } from './auta.js';
 import { Premavka } from './premavka.js';
 import { nafarbi } from './farby.js';
@@ -42,7 +43,7 @@ for (const [k, n] of [['m', 'Hlavné návestidlo'], ['d', 'Predzvesť'], ['s', '
 daj('ZAR', 'Trať', 'Zarážadlo', 'src/world.js', zBud((w, b) => w.buffer(b, { x: 0, z: 0, fx: 0, fz: 1 }, 0, 0)));
 daj('ZAV', 'Trať', 'Priecestie so závorami', 'src/premavka.js', () => { const G = new THREE.Group(), w = svet(), P = new Premavka(new THREE.Scene(), siet, w, null, { bell() {} }), g = { u: [1, 0], x: 0, z: 0, y: 0, a: 0, b: 0, w: 6, bar: true, sk: 1, m: [] }; P.gear(g); G.add(g.G); g.lamps.forEach((l, i) => { l.material = i % 2 ? P.red : P.off; l.children[0].visible = i % 2 === 1; }); const b = new Builder(); b.box(0, -0.06, 0, 16, 0.08, 6, 0x5a5a5b); G.add(new THREE.Mesh(b.build(), w.m.stat)); return G; });
 let FL = null; ['Osobné auto', 'Kombi', 'Dodávka', 'Nákladné auto', 'Autobus'].forEach((n, i) => daj('A' + i, 'Cestné vozidlá', n, 'src/auta.js', () => { FL = FL || new Flota(new THREE.Scene(), 1); return new THREE.Mesh(FL.m[i].geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.25, color: [0xc23a2a, 0x2f6db5, 0xf0f0ee, 0x3b7a4a, 0xd98a1e][i] })); }));
-let TR = null; ['Smrek', 'Smrek, druhý tvar', 'Listnatý strom, vysoký', 'Listnatý strom', 'Ker', 'Borovica', 'Breza', 'Smrek, tretí tvar', 'Topoľ', 'Dub', 'Vŕba', 'Agát', 'Smrekovec', 'Kosodrevina', 'Jedľa', 'Ovocný strom'].forEach((n, i) => daj('S' + i, 'Stromy', n, 'src/nature.js', () => { TR = TR || new Trees(R, new THREE.Scene()); const t = TR.types[i], G = new THREE.Group(); G.add(new THREE.Mesh(t.leaf, t.leafM.material), new THREE.Mesh(t.trunk, t.trunkM.material)); return G; }));
+let TR = null; STROMY.forEach((n, i) => daj('S' + i, 'Stromy', n, 'src/stromy.js', () => { TR = TR || new Trees(R, new THREE.Scene()); const t = TR.types[i], G = new THREE.Group(); G.add(new THREE.Mesh(t.leaf, t.leafM.material), new THREE.Mesh(t.trunk, t.trunkM.material)); return G; }));
 daj('L1', 'Ľudia', 'Cestujúci', 'src/modely/vagony/ludia.js', () => { const L = new Ludia(12); for (let i = 0; i < 6; i++) L.stoji((i - 2.5) * 0.75, 0, 0, 0); return new THREE.Mesh(L.build(), LIN); }); daj('L2', 'Ľudia', 'Sprievodca', 'src/modely/vagony/ludia.js', () => { const g = sprievodca(LIN); g.userData.hyb(0, 0, 0); return g; });
 
 function scena(bezKol) { const s = new THREE.Scene(); s.background = new THREE.Color(0xcfdbe2); const h = new THREE.HemisphereLight(0xffffff, 0x8d958f, 2.0), d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(-14, 20, -10); s.add(h, d); const z = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: 0xaeb8b4 })); z.rotation.x = -Math.PI / 2; z.position.y = -0.18; s.add(z); s.zem = z; if (!bezKol) for (const x of [-0.75, 0.75]) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 200), new THREE.MeshStandardMaterial({ color: 0x7d7a76, metalness: 0.6, roughness: 0.4 })); k.position.set(x, -0.08, 0); s.add(k); } return s; }

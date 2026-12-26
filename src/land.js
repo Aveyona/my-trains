@@ -13,6 +13,7 @@ import { Mosty } from './mosty.js';
 import { domyBezRezov, tvarStrechy } from './strechy.js';
 import { useky, zarez, zarezPodjazdy } from './zarez.js';
 import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
+import { drevina, ZL } from './les.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
@@ -150,7 +151,7 @@ export class Land {
   }
 
   build(cx, cz, lod) {
-    const need = this.need(cx, cz), ox = cx * C, oz = cz * C, pol = dlazdice(this.t, ZP, ox - 40, oz - 40, ox + C + 40, oz + C + 40); if (need.some(([a, b]) => !a.ok || !b.ok) || pol.some((t) => !t.ok)) return null;
+    const need = this.need(cx, cz), ox = cx * C, oz = cz * C, pol = dlazdice(this.t, ZP, ox - 40, oz - 40, ox + C + 40, oz + C + 40), les = dlazdice(this.t, ZL, ox - 60, oz - 60, ox + C + 60, oz + C + 60, 'les'); if (need.some(([a, b]) => !a.ok || !b.ok) || pol.some((t) => !t.ok) || les.some((t) => !t.ok)) return null;
     const rola = obrys(this.t, ox, oz, ox + C, oz + C), tiles = need.filter(([a]) => a.ok === 1).map(([a]) => a.data).concat(this.extra ? [this.extra] : []), segs = this.segs(ox - REACH, oz - REACH, ox + C + REACH, oz + C + REACH), key = cx + ',' + cz, old = this.ch.get(key);
     const blds = this.world.buildings.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15);
     const mos = this.bezCiest ? [] : this.mosty.okolo(need.map(([a]) => a), ox, oz, ox + C, oz + C);
@@ -197,6 +198,8 @@ export class Land {
   }
   /** kraj Slovenska pre bod siete a výšku terénu */
   kraj(x, z, y) { const T = this.t; return kraj(T.lat0 - z / T.ky, T.lon0 + x / T.kx, y + T.h0, Math.sin(x * 0.0017 + 1.1) * 0.6 + Math.cos(z * 0.0021 + x * 0.0006) * 0.4); }
+  /** druh lesného stromu podľa Atlasu krajiny SR, −1 = nepozná ho */
+  drevina(x, z, y, naozaj) { return drevina(this.t, x, z, y + this.t.h0, naozaj); }
   y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
 
   objects(ch, tiles, segs, blds, mos = []) {
@@ -208,14 +211,14 @@ export class Land {
     for (let j = 0; j < C / D; j++) for (let i = 0; i < C / D; i++) { // les
       const x = ox + (i + 0.1 + r() * 0.8) * D, z = oz + (j + 0.1 + r() * 0.8) * D; if (!inC(x, z)) { r(); continue; } const a = this.at(x, z); if (a[3] < 150) continue;
       const kr = this.kraj(x, z, a[0]), con = (Math.sin(x * 0.006 + 1.3) + Math.cos(z * 0.0075)) * 0.29 + 0.5 < kr.p, e = this.at(x + (r() - 0.5) * 14, z + (r() - 0.5) * 14), rim = e && e[3] < 100;
-      if (rim && r() < 0.5) put(x, z, 4, 0.7 + r() * 0.8); else put(x, z, r() < (con ? 0.6 + 0.4 * kr.p : 0.3 * kr.p) ? kr.i[r() * kr.i.length | 0] : kr.l[r() * kr.l.length | 0], (con ? 0.85 : 0.8) + r() * 0.65);
+      if (rim && r() < 0.5) put(x, z, 4, 0.7 + r() * 0.8); else { const dr = this.drevina(x, z, a[0]), w = r(); put(x, z, dr >= 0 ? dr : w < (con ? 0.6 + 0.4 * kr.p : 0.3 * kr.p) ? kr.i[r() * kr.i.length | 0] : kr.l[r() * kr.l.length | 0], 0.8 + r() * 0.6); }
     }
     // stromy, ktoré mapa nemá, ale satelit ich vidí: remízky, brehy, pásy pri trati, záhrady
     const volno = (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[1] > 150 && a[3] < 100; }, D2 = D * 1.12;
     for (let j = 0; j < C / D2; j++) for (let i = 0; i < C / D2; i++) {
       const x = ox + (i + 0.1 + r() * 0.8) * D2, z = oz + (j + 0.1 + r() * 0.8) * D2, q = r(), w = r(); if (!inC(x, z) || !strom(this.t, x, z) || !volno(x, z)) continue;
       const maly = !volno(x + 4, z) || !volno(x - 4, z) || !volno(x, z + 4) || !volno(x, z - 4); if (this.world.oblasti.some((p) => vnutri(p, x, z)) || this.world.buildings.some((b) => odBudovy(b, x, z) < 30)) continue;
-      const kr = this.kraj(x, z, this.at(x, z)[0]); if (maly || q < 0.22) put(x, z, 4, 0.7 + w * 0.8); else put(x, z, q < 0.22 + 0.22 * kr.p ? kr.i[w * kr.i.length | 0] : kr.l[w * kr.l.length | 0], 0.7 + r() * 0.55);
+      const kr = this.kraj(x, z, this.at(x, z)[0]); if (maly || q < 0.22) put(x, z, 4, 0.7 + w * 0.8); else put(x, z, q > 0.5 && this.drevina(x, z, 0, true) >= 0 ? this.drevina(x, z, this.at(x, z)[0], true) : q < 0.22 + 0.22 * kr.p ? kr.i[w * kr.i.length | 0] : kr.l[w * kr.l.length | 0], 0.7 + r() * 0.55);
     }
     if (r() < 0.45) { const gx = ox + r() * C, gz = oz + r() * C, k = 1 + Math.floor(r() * r() * 8), kr = this.kraj(gx, gz, this.y(Math.min(ox + C - 0.1, gx), Math.min(oz + C - 0.1, gz))), druh = kr.m[r() * kr.m.length | 0]; for (let i = 0; i < k * 2; i++) { const a = r() * 6.28, d = r() * (4 + k * 2.4); put(gx + Math.cos(a) * d, gz + Math.sin(a) * d, i < k ? (r() < 0.6 ? druh : kr.m[r() * kr.m.length | 0]) : kr.p === 1 ? 13 : 4, 0.6 + r() * 0.6, true); } }
     // medze medzi poľami: kríky a sem-tam strom; na strnisku balíky slamy
@@ -280,6 +283,7 @@ export class Land {
     const T = this.t, D = [], Vv = []; let wait = false;
     for (const [zz, R, A, fn] of [[10, 36000, D, 'dem'], [12, 9000, D, 'dem'], [12, 9000, Vv, 'vec'], [9, 36000, Vv, 'vec']]) for (let a = Math.floor(T.tx(gx - R, zz)); a <= Math.floor(T.tx(gx + R, zz)); a++) for (let b = Math.floor(T.ty(gz - R, zz)); b <= Math.floor(T.ty(gz + R, zz)); b++) { const t = T[fn](zz, a, b); A.push(t); if (!t.ok) wait = true; }
     for (const [zz, R] of [[ZP, 9000], [ZD, 36000]]) for (const t of dlazdice(T, zz, gx - R, gz - R, gx + R, gz + R)) if (!t.ok) wait = true;
+    for (const t of dlazdice(T, ZL, gx - 9000, gz - 9000, gx + 9000, gz + 9000, 'les')) if (!t.ok) wait = true;
     if (wait) return; this.fC = [gx, gz]; this.fRe = false; this.fJob = this.farBuild(gx, gz, Vv);
   }
   * farBuild(gx, gz, vec) {
@@ -312,7 +316,7 @@ export class Land {
     const FR = this.full ? 7500 : 5500, SP = this.full ? 34 : 40, HS = [];
     if (this.dens > 0.6) for (let z = -Math.floor(FR / SP) * SP; z < FR; z += SP) { for (let x = -Math.floor(FR / SP) * SP; x < FR; x += SP) { const h = hash2(Math.round((gx + x) / SP), Math.round((gz + z) / SP)), X = x + h % SP, Y = z + (h >>> 8) % SP, o = pick(img[12], gx + X, gz + Y), I = img[12].d, dd = X * X + Y * Y; if (dd > FR * FR) continue;
       if (I[o] === 118 && I[o + 1] === 120) { if ((h >>> 6) % 10 < 7) HS.push([X, HH(X, Y) - 2.6 - dd / 12742000, Y, (h >>> 3) % 628 / 100, (h >>> 9) % 100 / 100, (h >>> 13) % 100 / 100, 0.8 + (h >>> 17) % 60 / 100]); continue; }
-      if (I[o] !== 42 || I[o + 1] !== 58 || (dd > 2.5e7 && h % 2)) continue; const y = HH(X, Y) - 13 - (X * X + Y * Y) / 12742000; TT.push([gx + X, y, gz + Y, ((kr) => (Math.sin((gx + X) * 0.006 + 1.3) + Math.cos((gz + Y) * 0.0075)) * 0.29 + 0.5 < kr.p ? kr.i[(h >>> 4) % kr.i.length] : kr.l[(h >>> 4) % kr.l.length])(this.kraj(gx + X, gz + Y, y + 13)), 1.25 + (h >>> 12) % 60 / 100, (h % 628) / 100, 0.7 + (h >>> 16) % 30 / 100]); } if (Math.round(z / SP) % 20 === 0) yield; }
+      if (I[o] !== 42 || I[o + 1] !== 58 || (dd > 2.5e7 && h % 2)) continue; const y = HH(X, Y) - 13 - (X * X + Y * Y) / 12742000; TT.push([gx + X, y, gz + Y, ((d) => d >= 0 ? d : ((kr) => (Math.sin((gx + X) * 0.006 + 1.3) + Math.cos((gz + Y) * 0.0075)) * 0.29 + 0.5 < kr.p ? kr.i[(h >>> 4) % kr.i.length] : kr.l[(h >>> 4) % kr.l.length])(this.kraj(gx + X, gz + Y, y + 13)))(this.drevina(gx + X, gz + Y, y + 13)), 1.25 + (h >>> 12) % 60 / 100, (h % 628) / 100, 0.7 + (h >>> 16) % 30 / 100]); } if (Math.round(z / SP) % 20 === 0) yield; }
     if (this.farT) { this.scene.remove(this.farT); this.farT.geometry.dispose(); } this.farT = this.trees.impostors(TT, gx, gz, true); this.farT.position.set(gx, 0, gz); this.scene.add(this.farT); if (this.vrstvy) this.farT.layers.set(VR.stromy);
     if (this.farH) { this.scene.remove(this.farH); this.farH.geometry.dispose(); } { const G = new THREE.InstancedBufferGeometry(), a = new Float32Array(HS.length * 4), b = new Float32Array(HS.length * 4); HS.forEach((h, i) => { a.set(h.slice(0, 4), i * 4); b.set([h[4], h[5], 0, h[6]], i * 4); }); G.setAttribute('position', this.fh.p); G.setAttribute('normal', this.fh.n); G.setAttribute('ro', this.fh.c); G.setAttribute('ia', new THREE.InstancedBufferAttribute(a, 4)); G.setAttribute('ib', new THREE.InstancedBufferAttribute(b, 4)); G.instanceCount = HS.length; this.farH = new THREE.Mesh(G, this.fh.m); this.farH.frustumCulled = false; this.farH.position.set(gx, 0, gz); this.scene.add(this.farH); }
     const tx = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }; for (const [u, z] of [[SHARE.uFa, 12], [SHARE.uFb, 9]]) { if (u.value) u.value.dispose(); u.value = tx(img[z].c); } SHARE.uFc.value.set(gx, gz);

@@ -4,10 +4,11 @@
 |---|---|---|
 | `assets/siet/`, `assets/trate.json`, `assets/mapa-sr.json`, `data/stanice/` | © prispievatelia [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL 1.0 |
 | `assets/polia/` | © [ESA WorldCover](https://esa-worldcover.org) 2021, upravené údaje Copernicus Sentinel (2021) spracované konzorciom ESA WorldCover; vybraté len polia a stromy, polia uhladené | CC BY 4.0 |
+| `assets/les/` | © [Slovenská agentúra životného prostredia](https://www.sazp.sk), [Atlas krajiny SR](https://rpi.gov.sk/metadata/325cd7e4-7ef5-4256-9164-b1d637ff6c72): Drevinové zloženie lesov a Lesné vegetačné stupne; prevedené do dlaždíc, spojené do 19 tried a doplnené po okrajoch | CC BY 4.0 |
 | `assets/grafikon.json` | grafikon ŽSR, [data.slovensko.sk](https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888) | CC BY |
 | `assets/*.js` (zbalené) | [Three.js](https://threejs.org) 0.170 | MIT |
 | `assets/*.js` (zbalené) | [@mapbox/vector-tile](https://github.com/mapbox/vector-tile-js), [pbf](https://github.com/mapbox/pbf) | BSD-3-Clause |
 | Hlas rozhlasu (`assets/hlasy`) | vytvorený programom Piper s hlasom sk_SK-lili-medium, https://huggingface.co/rhasspy/piper-voices | CC0 |
 | Písmo Barlow a Barlow Condensed (`assets/pismo`) | [The Barlow Project Authors](https://github.com/jpt/barlow) | SIL OFL 1.1 |
 
-Uvedenie zdroja OpenStreetMap a ESA WorldCover musí v hre aj v editore ostať.
+Uvedenie zdroja OpenStreetMap, ESA WorldCover a Atlasu krajiny SR musí v hre aj v editore ostať.
