@@ -386,7 +386,7 @@ export class World {
     for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
     this.opravStoziare();
-    for (const [, k] of todo.slice(0, max)) { const g = this.build(k); g.userData.bezMapy = this.domMapa(g.position.x + C / 2, g.position.z + C / 2) === null; this.loaded.set(k, g); this.scene.add(g); }
+    const tS = performance.now(); this.stavalo = false; for (const [, k] of todo.slice(0, max)) { this.stavalo = true; const g = this.build(k); g.userData.bezMapy = this.domMapa(g.position.x + C / 2, g.position.z + C / 2) === null; this.loaded.set(k, g); this.scene.add(g); if (max > 1 && performance.now() - tS > 60) break; }
     for (const [k, g] of this.loaded) {
       const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
       if (g.userData.sleepers) g.userData.sleepers.visible = d < 900;

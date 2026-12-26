@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.207.0', '26. 12. 2026', 'Rýchlejšie kreslenie počas jazdy: polohy nehybných častí krajiny sa neprepočítavajú v každej snímke, stanica a terén sa nestavajú naraz a svetlá lámp na zemi sa v diaľke nekreslia.' ),
 		array( '0.206.0', '26. 12. 2026', 'Obilie nakladá dopravník, zvitky plechu bager a kryty vozňa sa pri tom odsunú' ),
 		array( '0.205.0', '26. 12. 2026', 'Map editor má obrazovku načítania: koľajová sieť Slovenska sa rozsvecuje od miesta, kam ideš, podľa toho, koľko je hotové, po tratiach jazdia vlaky a na konci sa kamera ponorí do krajiny. Ukáže sa aj pri skoku do vzdialenej stanice.' ),
 		array( '0.204.0', '26. 12. 2026', 'Plynulejšia jazda: obraz sa pri rýchlej jazde už nezastavuje, terén sa stavia po malých kúskoch vo viacerých snímkach a jeho povrch nekreslí grafická karta. Zrkadlá a odraz vo vode sa kreslia striedavo.' ),
