@@ -64,6 +64,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.135.0', '26. 12. 2026', 'Ďalších 26 staníc s vlastným modelom podľa fotografií, spolu ich je 378: Nováky, Chynorany, Šaštín-Stráže, Smolenice, Veľký Meder, Žarnovica, Lúky pod Makytou, Horná Štubňa, Dobrá Niva, Hontianske Nemce, Želiezovce, Stará Turá a ďalšie.' ),
 		array( '0.134.0', '26. 12. 2026', 'Map editor má kartu Sadiť: stromy po jednom, štetcom alebo podľa lesnej mapy Slovenska a guma na odstránenie. Každému stromu sa dá zmeniť druh, veľkosť, otočenie a miesto, dá sa kopírovať (kláves B).' ),
 		array( '0.133.0', '26. 12. 2026', 'Stromy sa riadia nastavením kvality: na Nízkej má strom asi polovicu trojuholníkov, na Strednej o tretinu menej, tvar koruny ostáva rovnaký. Vlastná kvalita berie detail stromov z naposledy vybranej úrovne.' ),
 		array( '0.132.0', '26. 12. 2026', 'Autá a ľudia sa už neprepadávajú popod mosty: most sa nakreslí znova, keď sa spresní jeho výška, a lávky majú rampy. Na úzkom nástupišti nikto nestojí mimo hrany a k budove sa ide po schodoch. Autá si dávajú prednosť na križovatkách, točia sa im kolesá, majú brzdové svetlá, smerovky a zvuk, v noci ich jazdí menej a pred očami nemiznú. Autobusy stoja na zastávkách. Chodci sú aj v uliciach a autá pred nimi zastavia. V daždi majú ľudia dáždniky, na vlak ich čaká toľko, ako o chvíľu ide, a vozne hráča sa plnia podľa nástupu.' ),
