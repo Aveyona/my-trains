@@ -159,6 +159,7 @@ function mytn_render() {
 		'napatie' => mytn_data( 'napatie.json' ),
 		'odstavene' => mytn_data( 'odstavene.json' ),
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
+		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
 		'server'  => mytn_server_cfg(),
 		'chat'    => mytn_chat_cfg(),
