@@ -21,6 +21,8 @@ export class Okolie {
   }
   /** okolie sa postaví znova, napríklad po úprave v editore */
   obnov() { for (const o of this.d.values()) if (o.G) { this.scene.remove(o.G); o.G.traverse((q) => q.geometry && q.geometry.dispose()); o.G = null; o.vr = 0; } }
+  /** úseky plotov [x1, z1, x2, z2] načítaných okolí */
+  ploty() { const o = []; for (const q of this.d.values()) if (q.d) { if (!q.pl) { q.pl = []; for (const l of q.d.ploty || []) for (let i = 1; i < l.p.length; i++) q.pl.push([...this.xy(l.p[i - 1]), ...this.xy(l.p[i])]); } o.push(...q.pl); } return o; }
   xy(p) { return [this.net.X(p[0]), this.net.Z(p[1])]; }
   prep(o, d) { // plochy sa maľujú spolu s mapou
     const E = this.land.extra || (this.land.extra = { landuse: [], landcover: [], water: [], transportation: [] }), feat = (pts, t, c) => { const r = new Float32Array(pts.length * 2); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; pts.forEach((p, i) => { r[2 * i] = p[0]; r[2 * i + 1] = p[1]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }); return { t, c, s: '', b: '', h: 0, r: [r], x0, x1, z0, z1 }; };

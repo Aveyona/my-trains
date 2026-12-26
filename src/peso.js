@@ -1,5 +1,6 @@
 // Rušňovodič pešo: vystúpi z vlaku, chodí voľne po mape, vezie sa v cudzom vlaku a prestúpi do prázdneho rušňa.
 // Kým je vonku, jeho vlak stojí zabrzdený a stredom sveta (h.center) je on. Vlastný vlak má ďalej svoje S, vlak a loco v main.js.
+import { cezPlot } from './zasah.js';
 import * as THREE from 'three';
 import { PODLAHA, Vlak } from './vlak.js';
 import { U } from './modely/vagony/materialy.js';
@@ -151,8 +152,8 @@ export class Peso {
     if ((this.tL -= dt) <= 0) { this.tL = 0.35; this.L = this.vozidla(); }
     for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q), s = m.x < 0 ? -1 : 1; if (Math.abs(m.x) > 1.7 || Math.abs(m.z) > q.L + 0.2) continue; const p = q.G.localToWorld(v.set(s * 2.1, 0, m.z)); this.x = p.x; this.z = p.z; if (Math.abs(q.v) > 0.3 && performance.now() - (this.tU || 0) > 4000) { this.tU = performance.now(); this.h.snd.hit(0.4, 80); this.h.toast('Pozor, vlak! Na poslednú chvíľu si uskočil.', 'bad'); } }
     if (f || r) {
-      const l = Math.hypot(f, r), d = (beh ? 5 : 1.9) * Math.min(1, l) * Math.min(dt, 0.1), n = Math.ceil(d / 0.25), yaw = this.h.look.yaw, s = Math.sin(yaw), c = Math.cos(yaw), dx = (-s * f + c * r) / l * d / n, dz = (-c * f - s * r) / l * d / n, stoji = this.volne(this.x, this.z);
-      for (let i = 0; i < n; i++) { let ok = 0; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) { if (!a && !b) continue; const X = this.x + a, Z = this.z + b; if (stoji && !this.volne(X, Z)) continue; const h = this.podlaha(X, Z, this.y); if (h === null) continue; this.x = X; this.z = Z; ok = 1; if (h > this.y) this.y = h; break; } if (!ok) break; this.krm += d / n; }
+      const l = Math.hypot(f, r), d = (beh ? 5 : 1.9) * Math.min(1, l) * Math.min(dt, 0.1), n = Math.ceil(d / 0.25), yaw = this.h.look.yaw, s = Math.sin(yaw), c = Math.cos(yaw), dx = (-s * f + c * r) / l * d / n, dz = (-c * f - s * r) / l * d / n, stoji = this.volne(this.x, this.z), pl = this.h.ploty();
+      for (let i = 0; i < n; i++) { let ok = 0; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) { if (!a && !b) continue; const X = this.x + a, Z = this.z + b; if ((stoji && !this.volne(X, Z)) || cezPlot(pl, this.x, this.z, X, Z)) continue; const h = this.podlaha(X, Z, this.y); if (h === null) continue; this.x = X; this.z = Z; ok = 1; if (h > this.y) this.y = h; break; } if (!ok) break; this.krm += d / n; }
       if (this.krm > (beh ? 1.25 : 0.75)) { this.krm = 0; this.h.krokZvuk(beh); } this.bob += d * (beh ? 4.6 : 7.4); }
     const h = this.podlaha(this.x, this.z, this.y) ?? this.podlaha(this.x, this.z, this.y + 60, false); if (h !== null) { if (this.y > h + 0.02) { this.vy = Math.min(20, this.vy + 9.8 * dt); this.y = Math.max(h, this.y - this.vy * dt); } else { this.y = h; this.vy = 0; } } this.oko = (this.oko ?? this.y) + (this.y - (this.oko ?? this.y)) * Math.min(1, dt * 14); if (Math.abs(this.oko - this.y) > 1.5) this.oko = this.y; this.way = null; this.postava(dt);
   }

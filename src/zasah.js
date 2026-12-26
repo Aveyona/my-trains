@@ -31,8 +31,11 @@ const prudnica = (b) => b.rod([0.02, -0.5, 0.05], [0.02, -0.66, -0.34], 0.04, 0x
 const CIV = [{ hore: 0x6c6f73, dole: 0x2b3440, ciapka: 0x3a2f28 }, { hore: 0x7a2f2f, dole: 0x2f3a4c, ciapka: 0 }, { hore: 0x3a5a44, dole: 0x25282c, ciapka: 0x1d2226 }];
 const nah = (n) => Math.random() * n | 0;
 
+/** pretína úsečka niektorý plot? */
+export const cezPlot = (P, x, z, X, Z) => { for (const [a, b, c, d] of P) { if (Math.min(a, c) > Math.max(x, X) || Math.max(a, c) < Math.min(x, X) || Math.min(b, d) > Math.max(z, Z) || Math.max(b, d) < Math.min(z, Z)) continue; const o = (p, q, r, s, t, u) => (r - p) * (u - q) - (s - q) * (t - p); if (o(a, b, c, d, x, z) * o(a, b, c, d, X, Z) < 0 && o(x, z, X, Z, a, b) * o(x, z, X, Z, c, d) < 0) return true; } return false; };
+
 export class Zasah {
-  /** h = { scene, ces, world, net, vypravca, loco(), flip(), vlak(), snd } */
+  /** h = { scene, ces, world, net, vypravca, loco(), flip(), vlak(), snd } a nepovinne mimo = tím pri nehode mimo vozňov, ine() = miesta ostatných áut [x, z], ploty() = úseky plotov */
   constructor(h) { this.h = h; this.m = new THREE.MeshLambertMaterial({ vertexColors: true }); this.G = null; this.faza = ''; this.L = []; this.t = 0; this.postup = 0; this.zvuk = 0; }
   /** tím je pri vlaku alebo v ňom a pracuje */
   get namieste() { return this.faza === 'pracuje'; }
@@ -41,7 +44,7 @@ export class Zasah {
   get ef() { return efekty(this.h.scene); }
   reset() {
     for (const c of this.L) c.zahod(); this.L = []; if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.m) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
-    this.G = this.A = this.maj = this.N = this.had = this.pes = this.scenar = null; this.faza = ''; this.h.ces.navyse = null; this.zvuk = 0; this.postup = 0; this.prac = null;
+    this.G = this.A = this.maj = this.N = this.had = this.pes = this.scenar = null; this.faza = ''; if (!this.h.mimo) this.h.ces.navyse = null; this.d0 = null; this.zvuk = 0; this.postup = 0; this.prac = null;
   }
   auto(T, x, y, z, ry) {
     const b = new Builder(), g = new THREE.Group(), V = T.vys; let mj, tx;
@@ -59,10 +62,11 @@ export class Zasah {
     this.maj = [-1, 1].map((s) => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.11, 0.26), new THREE.MeshBasicMaterial({ color: !V && !T.col && s > 0 ? 0xff2a22 : 0x2f7bff, fog: false })); k.position.set(s * 0.34, mj[0], mj[1]); g.add(k); return k; }); g.position.set(x, y, z); g.rotation.y = ry; return g;
   }
   /** voľné miesto na auto v okolí bodu, aspoň 6 m od koľají a mimo budov */
-  miestoAuta(x, z) { const { net, world } = this.h, cez = (X, Z) => { for (let k = 1; k <= 12; k++) if (net.near(x + (X - x) * k / 12, z + (Z - z) * k / 12, 3) < 1.7) return true; return false; }; for (const prisne of [1, 0]) for (const r of [9, 13, 18, 24, 31]) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (net.near(X, Z, 12) < 6.5 || world.buildings.some((b) => Math.hypot(b.c[0] - X, b.c[1] - Z) < b.r + 3)) continue; const bl = world.blocked(X, Z, 5); if ((bl && bl(X, Z, 2.4)) || (prisne && cez(X, Z))) continue; return [X, Z]; } return null; }
+  miestoAuta(x, z) { const { net, world } = this.h, ine = this.h.ine ? this.h.ine() : [], pl = this.h.ploty ? this.h.ploty() : [], cez = (X, Z) => { if (cezPlot(pl, x, z, X, Z)) return true; for (let k = 1; k <= 12; k++) if (net.near(x + (X - x) * k / 12, z + (Z - z) * k / 12, 3) < 1.7) return true; return false; }; for (const prisne of [1, 0]) for (const r of [9, 13, 18, 24, 31]) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (net.near(X, Z, 12) < 6.5 || world.buildings.some((b) => Math.hypot(b.c[0] - X, b.c[1] - Z) < b.r + 3)) continue; if (ine.some((q) => Math.hypot(q[0] - X, q[1] - Z) < 8.5)) continue; const bl = world.blocked(X, Z, 5); if ((bl && bl(X, Z, 2.4)) || (prisne && cez(X, Z))) continue; return [X, Z]; } return null; }
   // ---------------------------------------------------------------- miesto pri vlaku
   /** vozeň, ktorého sa udalosť týka, a dvere, ktorými sa doň vchádza: { w, s, z, sch, F, von: [x, z] } */
   ciel(ktory) {
+    if (this.d0) return this.vonku({ ...this.d0 });
     const { ces, net } = this.h, V = this.h.vlak(), body = this.h.loco(); let W = V.prevoz(); const os = W.length > 0; if (!os) W = V.voz.filter((w) => w.G); if (!W.length) W = [{ G: body, sirka: 1.5, nakl: 1 }];
     const w = W[Math.max(0, Math.min(W.length - 1, ktory < 0 ? W.length + ktory : ktory))], z = ces.vl.get('ja'), D = z && z.D ? z.D : [], d0 = D.length ? D.filter((d) => d.w === w || d.w.G === w.G)[0] || D[D.length >> 1] : null; w.G.updateMatrixWorld(true); if (d0) { this.per = d0.p; return this.vonku({ w: d0.w, s: d0.s, z: d0.z, sch: d0.sch, F: d0.F }); }
     const sch = w.sirka || 1.41, v = new THREE.Vector3(), miesto = (s) => { let m = 0; for (const o of [3.2, 5, 8]) { v.set(s * o, 0, 0).applyMatrix4(w.G.matrixWorld); const y = ces.zem(v.x, v.z, w.G.position.y - 0.8); m += Math.min(6, net.near(v.x, v.z, 6)) - Math.min(4, Math.abs(y - w.G.position.y + 0.8)) * 0.8; } return m; }, s = miesto(1) >= miesto(-1) ? 1 : -1; this.per = null; return this.vonku({ w, s, z: os ? (w.dvere || [-11.2, 11.2])[0] : 0, sch, F: w.F || PODLAHA, nad: !os });
@@ -80,8 +84,8 @@ export class Zasah {
   }
   posun(dt) { const A = this.A; if (!A || !A.g || !A.S) return; const { ces } = this.h; A.k = Math.max(0, Math.min(1, A.k + Math.sign(A.kam - A.k) * dt / 6)); const e = 1 - (1 - A.k) ** 2, r = 48 * (1 - e), x = A.x + A.S[0] * r, z = A.z + A.S[1] * r, y = ces.zem(x, z, A.g.position.y), y2 = ces.zem(x - A.S[0] * 1.6, z - A.S[1] * 1.6, y), y1 = ces.zem(x + A.S[0] * 1.6, z + A.S[1] * 1.6, y); A.g.position.set(x, (y1 + y2) / 2, z); A.g.rotation.order = 'YXZ'; A.g.rotation.x = Math.atan2(y2 - y1, 3.2); if (A.kam === 0 && A.k === 0) A.g.visible = false; }
   /** k = kľúč udalosti */
-  prid(tim, st, k = '') {
-    this.reset(); const T = this.T = TIM[tim]; this.G = new THREE.Group(); this.h.scene.add(this.G); this.t = 0; this.k = k; this.tim = tim; const d = this.d = this.ciel({ dieta: -1, porod: 2, drogy: 1, zlodej: 1, infarkt: 1, unik: 1, pasovane: 0, vozne: 1, dym: this.kdeDym ?? 1 }[k] ?? 0);
+  prid(tim, st, k = '', d0 = null) {
+    this.reset(); this.d0 = d0; const T = this.T = TIM[tim]; this.G = new THREE.Group(); this.h.scene.add(this.G); this.t = 0; this.k = k; this.tim = tim; const d = this.d = this.ciel({ dieta: -1, porod: 2, drogy: 1, zlodej: 1, infarkt: 1, unik: 1, pasovane: 0, vozne: 1, dym: this.kdeDym ?? 1 }[k] ?? 0);
     this.prides(T, d); this.faza = 'prichod'; this.scenar = this['s_' + k] ? k : { policia: 'hliadka', zachranka: 'infarkt', hasici: 'dym', colnici: 'pasovane' }[tim]; if (!this.per && !d.nad) this.h.ces.navyse = [{ ...d, tv: 0 }];
   }
   /** člen vystúpi z auta v poradí i a ide k bodu */
@@ -158,6 +162,13 @@ export class Zasah {
   }
   o_unik() { this.hasia = 0; this.C.forEach((c, i) => { c.zrus().cakaj(0.6 + i * 0.7); this.domov(c); }); }
 
+  /** auto po zrážke na priecestí: dvaja pracujú pri ňom, tretí stráži s hadicou, štvrtý prezerá okolie */
+  s_vrak() {
+    const { d, T } = this, V = { doplnky: spolu(prilba(0xe0c41c), flasa), bezNapisu: 1 }; this.C = [0, 1, 2, 3].map((i) => this.uniforma({ ...T, ob: { ...T.ob, ciapka: 0 } }, { ...V, nastroj: i === 2 ? prudnica : i === 1 ? kufrik(0x3a3f44) : null })); const k = this.pri(d, -1);
+    this.C.forEach((c, i) => { const v = [this.pri(d, 0.5, 0.9), this.pri(d, 0.6, -1.2), this.pri(d, 4.2, 1.8), this.pri(d, 2.4, -4.2)][i]; this.zAuta(c, i, v, 1.9); if (!i) c.robi(() => this.vPraci()); if (i === 2) this.had = { a: c, b: c, t: 0 }; c.cakaj(9999, ['praca', 'klaci', 'hadica', 'hlada'][i], this.otoc(v, k)); });
+  }
+  o_vrak() { this.C.forEach((c, i) => { c.zrus().cakaj(0.6 + i * 0.7); this.domov(c, 1.6); }); }
+
   /** posila po rozhodnutí rušňovodiča: psovod, pyrotechnik, ďalšia hliadka alebo krabice pri colníkoch */
   posila() {
     if (!this.G || this.faza === 'odchod') return; const { d, k, T } = this; if (k === 'drogy') { const c = this.uniforma(T); this.zAuta(c, 1, this.pri(d, 1.5), 2.2); if (!d.nad) c.dvere(d, 1).robi(() => this.prehliadka(c, 3)); this.C.push(c); this.psik(c); }
@@ -184,7 +195,7 @@ export class Zasah {
   /** koniec zásahu: scenár odchodu, potom odíde auto */
   odidi(sPod) { if (!this.G || this.faza === 'odchod' || this.faza === '') return; if (!this.C) return this.reset(); this.faza = 'odchod'; this.tv = 0; const o = this['o_' + this.scenar]; if (o) o.call(this, sPod); this.odidiPosila(); }
   krok(dt) {
-    if (this.vrak) this.krokVrak(dt); if (!this.G) return; this.t += dt; const A = this.A, lok = this.h.vlak().voz.length ? this.d.w.G.position : this.h.loco().position; if (this.maj) this.maj.forEach((m, i) => { m.visible = (this.t * 1.7 + i * 0.5) % 1 < 0.5 && (this.faza !== 'odchod' || this.tim !== 'policia' || this.tv < 6); }); if (this.h.ces.navyse) for (const d of this.h.ces.navyse) d.tv += dt; this.posun(dt);
+    if (this.vrak) this.krokVrak(dt); if (!this.G) return; this.t += dt; const A = this.A, lok = this.d0 || this.h.vlak().voz.length ? this.d.w.G.position : this.h.loco().position; if (this.maj) this.maj.forEach((m, i) => { m.visible = (this.t * 1.7 + i * 0.5) % 1 < 0.5 && (this.faza !== 'odchod' || this.tim !== 'policia' || this.tv < 6); }); if (this.h.ces.navyse && !this.h.mimo) for (const d of this.h.ces.navyse) d.tv += dt; this.posun(dt);
     if (this.faza === 'prichod' && (!A.g || !A.S || A.k > 0.985)) { this.faza = 'nastup'; const d = this.ciel({ dieta: -1, porod: 2, drogy: 1, zlodej: 1, infarkt: 1, unik: 1, pasovane: 0, vozne: 1, dym: 1 }[this.k] ?? 0); if (this.per || !d.nad) { this.d = d; this.h.ces.navyse = this.per || d.nad ? null : [{ ...d, tv: 0 }]; } this['s_' + this.scenar](); }
     // vlak sa pohol: kto je vnútri, ide s ním, kto je vonku, ostane; po chvíli scéna zmizne
     const v = this.min ? Math.hypot(lok.x - this.min.x, lok.z - this.min.z) / Math.max(dt, 1e-3) : 0; this.min = { x: lok.x, z: lok.z }; if (v > 0.6) for (const c of this.L) if ((c.voz || (c.U[0] && c.U[0].u === 'dvere')) && this.faza === 'odchod') { c.zrus(); c.g.visible = false; c.hotovy = true; if (c.g2 && c.g2.parent) c.g2.parent.remove(c.g2); c.voz = null; }

@@ -128,6 +128,7 @@ function mytn_poloha_clean( $d ) {
 		'misia' => mb_substr( sanitize_text_field( is_string( $d['misia'] ?? null ) ? $d['misia'] : '' ), 0, 40 ),
 		'vlak' => mb_substr( sanitize_text_field( is_string( $d['vlak'] ?? null ) ? $d['vlak'] : '' ), 0, 24 ),
 		'pes'  => mytn_pesi_clean( $d['pes'] ?? null ),
+		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
 	);
 }
 

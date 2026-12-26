@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.172.0', '26. 12. 2026', 'Zrážka má aj svoje miesto: k autu prídu záchranári a hasiči, priecestie ostane uzavreté a zásah vidia aj ostatní hráči. Nehode sa dá predísť: dispečer ohlási auto uviaznuté na priecestí a za včasné zastavenie je odmena, chodec na trati odskočí na húkačku. Autá tímov už nestoja za plotom a cez plot sa nedá prejsť ani pešo.' ),
 		array( '0.171.0', '26. 12. 2026', 'Po zrážke s autom alebo človekom príde polícia, vlak čaká na vyšetrenie a určí sa vina. Za každú misiu dostaneš známku 1 až 5, za jednotku o 10 % vyššiu odmenu. Karta rušňovodiča má rebríček za týždeň aj celkovo. O vine, rýchlosti a návestidlách rozhoduje server podľa čiernej skrinky vlaku.' ),
 		array( '0.170.0', '26. 12. 2026', 'Posunovací rušeň 720 „Malý Hektor“ s vlastnou kabínou podľa skutočného stanovišťa' ),
 		array( '0.169.0', '26. 12. 2026', 'Zvuky techniky: nárazníky, spriahadlá a brzdové hadice pri posune, zberač, hlavný vypínač, štartér a ventilátory pri spúšťaní rušňa, autá podľa druhu, motor závor a klaksóny v kolóne, zvuk porúch a dlhšie vykoľajenie' ),
