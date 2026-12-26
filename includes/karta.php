@@ -53,7 +53,7 @@ function mytn_karta( $uid ) {
 	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT druhy FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
 	$z = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(IF(stav = 'hotova', peniaze, 0)) zarobil, SUM(stav = 'hotova') hotove, SUM(stav = 'zrusena') zrusene, SUM(stav = 'havaria') havarie, MIN(start) od FROM $t WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$f = function ( $r ) {
-		return array( 'druh' => (string) $r->druh, 'z' => (int) $r->zac, 'c' => (int) $r->ciel, 'km' => (int) $r->km, 'eur' => (int) $r->peniaze, 'xp' => (int) $r->xp, 'stav' => (string) $r->stav, 't' => (int) $r->start, 'hod' => (int) ( $r->hod ?? 0 ), 'min' => $r->koniec ? (int) round( ( $r->koniec - $r->start ) / 60000 ) : 0 );
+		return array( 'id' => (int) $r->id, 'druh' => (string) $r->druh, 'z' => (int) $r->zac, 'c' => (int) $r->ciel, 'km' => (int) $r->km, 'eur' => (int) $r->peniaze, 'xp' => (int) $r->xp, 'stav' => (string) $r->stav, 't' => (int) $r->start, 'hod' => (int) ( $r->hod ?? 0 ), 'min' => $r->koniec ? (int) round( ( $r->koniec - $r->start ) / 60000 ) : 0 );
 	};
 	$p = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT trat, COUNT(*) n, MIN(spolu) naj FROM {$wpdb->prefix}mytn_preteky WHERE user_id = %d GROUP BY trat", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB

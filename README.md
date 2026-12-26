@@ -64,6 +64,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/upozornenia.js`, `includes/upozornenia.php`, `assets/sw.js` | upozornenia do prehliadača (potrebujú doplnok My Chat) a spolujazdci |
 | `src/tiene.js` | tiene slnka v troch pásmach, úprava shaderov three.js |
 | `src/zmena.js`, `includes/zmena.php` | zmena rušňovodiča: vlaky, ktoré na seba nadväzujú |
+| `src/zaznam.js` | záznam jazdy po misii: ukladanie do prehliadača, prehrávanie, kamery, graf rýchlosti |
 | `includes/zamknute.php` | zamknutý vlak na bočnej koľaji |
 | `includes/navrat.php` | návrat do online vlaku po páde prehliadača alebo internetu |
 | `src/spolocne.js`, `includes/spolocne.php` | spoločné misie dvoch hráčov |
