@@ -25,7 +25,7 @@ function bicykel(b, x, y, z, c) { // zavesený za predné koleso na priečke za 
   for (const [p, q] of [[A, k], [A, s], [k, s], [s, h], [k, h], [h, B]]) b.rod(p, q, 0.015, c, 6); b.box(x, y + 0.33, z - 0.45, 0.08, 0.22, 0.05, 0x151515).rod([x - 0.17, y + 0.92, z - 0.44], [x + 0.17, y + 0.92, z - 0.44], 0.012, 0x222222, 6); b.rod([x, y + 1.36, z], [x, y + 1.42, z + 0.33], 0.014, KOV, 6);
 }
 export const pripojny = {
-  id: 'BT', nazov: 'Prípojný vozeň osobného vlaku 2. triedy', napis: ['2', 'Bdt  bicykle'], napisF: ['#f2dc2a', '#f4f1e2'], obsad: 0.5, zad: [[-0.42, 0.42], [-0.42, 0.42]], roz: { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 34000, bv: 50 },
+  id: 'BT', nazov: 'Prípojný vozeň osobného vlaku 2. triedy', napis: ['2', 'Bdt  bicykle'], napisF: ['#f2dc2a', '#f4f1e2'], obsad: 0.5, zad: [[-0.42, 0.42], [-0.42, 0.42]], /* pri bicykloch vpravo vzadu nie je WC */ zadWC: [[-0.42, 0.42], [-0.42, 1.34]], roz: { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 34000, bv: 50 },
   exterier: () => skrina({ L: OK, P, pas: [[0.96, 3.34, ZEL]], celo: ZEL, dvereF: ORA, linka: false, cire: [[1, 1]], mriezka: [-1, okno(5) + 0.86, 1.5] }),
   svetla: () => svetla([0], -8.4, 8.6),
   interier() {
