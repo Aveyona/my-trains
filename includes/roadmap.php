@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.193.0', '26. 12. 2026', 'Tlačidlo Posledná jazda sa volá Pokračovať a je len po voľnej jazde alebo posune; online vlak po odchode prevezme automatika, vráti ho len obnovenie stránky do 2 minút' ),
 		array( '0.192.0', '26. 12. 2026', 'Náklad sa nakladá a vykladá vozeň po vozni, prázdny vlak je ľahší a inak brzdí' ),
 		array( '0.191.0', '26. 12. 2026', 'Čiary na cestnom moste nadväzujú na čiary cesty z oboch strán. V map editore má most rovnakú farbu ako cesta aj so zapnutou mapou OSM a krytie mapy sa dá stiahnuť na nulu.' ),
 		array( '0.190.0', '26. 12. 2026', 'Panel spoločnej jazdy je vidieť aj na mape otvorenej z menu' ),
