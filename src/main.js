@@ -698,7 +698,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     if (!S.ready) return;
     const zav = S.run && S.online && online && online.cp && online.cp.zav; ai.volno = !!zav || posunU.akt; ai.zap = !!((S.run ? S.plne : !miestna()) || store.get('aivlaky', 1)); /* online sa ostatné vlaky vypnúť nedajú */ // preteky majú voľnú trať
     if (zav && zav.pauza) { S.tract = 0; } else if (S.run && S.sleduj) { online.sledujKrok(dt); S.t += dt; walkStep(dt); } else if (S.run && (menu.hidden || S.online || S.plne || zive())) { const n = Math.ceil(dt / 0.02); for (let i = 0; i < n; i++) physics(dt / n); start.krok(dt); poruchy.krok(dt); prist.krok(dt); S.maz = prv.P.mazanie; snd.repro = prist.p('repro'); S.t += dt; walkStep(dt); if (S.havaria) { peso.zrus(); S.view = S.view || 1; kartaR.stoj(); } else kartaR.krok(dt, turbo()); }
-    udal.krok(dt); nasl.krok(dt); neh.krok(dt); zivot.krok(dt); if (S.online && online && !S.havaria) hodn.krok(dt, online.cp); zasah.krok(dt); spr.krok(dt, cam); posunU.krok(dt); odprac.krok(dt); zrazky(dt); efekty(scene).krok(dt, renderer.domElement.height);
+    udal.krok(dt); nasl.krok(dt); neh.krok(dt); zivot.krok(dt); if (S.online && online && !S.havaria) hodn.krok(dt, online.cp); zasah.krok(dt); if (online) online.praca.nk.krok(dt); spr.krok(dt, cam); posunU.krok(dt); odprac.krok(dt); zrazky(dt); efekty(scene).krok(dt, renderer.domElement.height);
     rozhlas.krok(dt); diesel.krok(dt, SPEC, loco, sky.night);
     if (online) online.update(dt);
     { const h = (a) => kl.drzi(a, held), k = menu.hidden; peso.krok(dt, k ? h('chV') - h('chZ') + (S.tw || 0) : 0, k ? h('chP') - h('chL') + (S.tr || 0) : 0, h('beh'), sky.night); }

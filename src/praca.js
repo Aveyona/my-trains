@@ -6,10 +6,11 @@ import { typ } from './moje.js';
 import { supravaVlaku } from './misie.js';
 import { POZY } from './clen.js';
 import { efekty } from './efekty.js';
+import { Nakladanie, useky } from './nakladanie.js';
 
 /** t = koľko sekúnd treba stáť; km = kontrolný úsek v metroch pri najviac vmax km/h */
 export const PRACE = {
-  nakladka: { n: 'Nakládka', t: 40 }, vykladka: { n: 'Vykládka', t: 30 },
+  nakladka: { n: 'Nakládka', t: 75 }, vykladka: { n: 'Vykládka', t: 60 },
   podbitie: { n: 'Podbíjanie koľaje', t: 50, z: 'koľaj sadla, treba ju podbiť' }, podval: { n: 'Výmena podvalov', t: 55, z: 'treba vymeniť prasknuté podvaly' }, kolajnica: { n: 'Výmena koľajnice', t: 60, z: 'na koľajnici je trhlina, treba ju vymeniť' },
   trolej: { n: 'Oprava trakčného vedenia', t: 50, z: 'uvoľnil sa záves trolejového vedenia' }, izolator: { n: 'Výmena izolátora', t: 45, z: 'na stožiari praskol izolátor' }, strom: { n: 'Odstránenie stromu', t: 40, z: 'pri koľaji leží spadnutý strom' },
   kontrola: { n: 'Kontrolná jazda', km: 1000, vmax: 40, z: 'odmeriame stav koľaje' },
@@ -37,7 +38,7 @@ export function preber(cp, druh, T, VAG) {
 const tony = (voz, VAG) => Math.round(voz.reduce((a, v) => a + (VAG[v] && VAG[v].tara ? VAG[v].roz.mass - VAG[v].tara : 0), 0) / 1000);
 
 export class Praca {
-  constructor(o) { this.o = o; this.h = o.h; this.t = 0; this.tH = 0; this.d = null; }
+  constructor(o) { this.o = o; this.h = o.h; this.t = 0; this.tH = 0; this.d = null; this.nk = new Nakladanie(o); }
   /** cestujúci pri zastavení: časť vystúpi, noví nastúpia; v cieli vystúpia všetci */
   zastavka(c, i) {
     const L = c.ludia, b = c.body[i]; if (!L || !b || L.i === i || !b.zast) return; L.i = i; const s = this.o.st[b.st], kon = i >= c.body.length - 1, von = kon ? L.vo : Math.round(L.vo * (0.06 + Math.random() * 0.22) * (s && s.halt ? 0.5 : 1)), volne = L.kap - L.vo + von, dnu = kon ? 0 : Math.min(volne, Math.round(L.kap * (i ? 0.05 + Math.random() * 0.13 : 0.28 + Math.random() * 0.25) * (s && s.halt ? 0.35 : 1)));
@@ -64,13 +65,13 @@ export class Praca {
   /** náklad vo vozňoch ide podľa nakládky a vykládky, vozeň po vozni */
   napln(c) {
     const V = this.h.vlak, n = c.prace.find((p) => p.typ === 'nakladka'), v = c.prace.find((p) => p.typ === 'vykladka'); if (!v || !V.nakladne.length) return;
-    if (n && n.stav !== 'vynechana' && !v.g) { const k = n.stav ? 1 : n.g / PRACE.nakladka.t; if (n.uz !== k) { n.uz = k; V.naloz(k); } } else if (v.g > 0) { const k = v.stav === 'hotova' ? 0 : 1 - v.g / PRACE.vykladka.t; if (v.uz !== k) { v.uz = k; V.naloz(k, 1); } }
+    if (n && n.stav !== 'vynechana' && !v.g) { const k = n.stav ? 1 : n.g / PRACE.nakladka.t; if (n.uz !== k) { n.uz = k; V.naloz(k, 0, useky(V.nakladne.length)); } } else if (v.g > 0) { const k = v.stav === 'hotova' ? 0 : 1 - v.g / PRACE.vykladka.t; if (v.uz !== k) { v.uz = k; V.naloz(k, 1, useky(V.nakladne.length)); } }
   }
   krok(c) {
     const now = performance.now(), dt = Math.min(0.5, (now - this.t) / 1000); this.t = now; if (c.prace && c.prace.length) this.napln(c); const { S } = this.h, st = S.v === 0; if (!c.prace || !c.prace.length) { if (c.ludia && c.ludia.i === undefined) this.zastavka(c, 0); return; } let akt = null;
     for (const p of c.prace) {
       if (p.stav) continue; const o = PRACE[p.typ];
-      if (naMieste(p)) { const b = c.body[p.i], tu = S.stopped === b.st; if (tu && st && c.i === p.i + 1) { akt = p; p.g += dt; if (p.g >= o.t) this.hotova(c, p); } else if (p.typ === 'nakladka' && !tu && Math.abs(S.v) > 1) { p.stav = 'vynechana'; this.o.radio('Výpravca', `Vlak ${c.cislo}, odišli ste skôr, ako sa dokončila nakládka. Odmena bude nižšia.`); } break; }
+      if (naMieste(p)) { const b = c.body[p.i], tu = S.stopped === b.st; if (tu && st && c.i === p.i + 1) { akt = p; p.g += dt; const vy = p.typ === 'vykladka'; this.nk.pracuj(vy, vy ? Math.max(0, 1 - p.g / o.t) : Math.min(1, p.g / o.t)); if (p.g >= o.t) this.hotova(c, p); } else if (p.typ === 'nakladka' && !tu && Math.abs(S.v) > 1) { p.stav = 'vynechana'; this.o.radio('Výpravca', `Vlak ${c.cislo}, odišli ste skôr, ako sa dokončila nakládka. Odmena bude nižšia.`); } break; }
       if (c.i > p.i) { p.stav = 'vynechana'; this.hovor(c, `pracovisko ${o.n.toLowerCase()} ste vynechali, urobí ho iný vlak.`); this.o.cpPanel(); continue; } if (c.i < p.i) break; akt = p; const m = this.miesto(c, p); if (!m) break; const d = (this.d = this.kolko(m));
       if (!p.h1 && d < 1700) { p.h1 = 1; this.hovor(c, o.km ? `o ${km(d)} začína kontrolný úsek dlhý 1 km, ${o.z}. Choďte najviac ${o.vmax} km/h.` : `o ${km(d)} je pracovisko: ${o.z}. Zastavte pri pracovníkoch v oranžovom.`); }
       if (o.km) { if (d < 0) { const v = Math.abs(S.v) * 3.6; if (v <= o.vmax + 3) { p.g += Math.abs(S.v) * dt; p.nad = 0; } else if (!p.nad) { p.nad = 1; this.h.toast(`Pri kontrolnej jazde choď najviac <b>${o.vmax} km/h</b>, rýchlejší úsek sa nepočíta.`, 'bad'); } if (p.g >= o.km) this.hotova(c, p); } }

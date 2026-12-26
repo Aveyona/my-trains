@@ -71,14 +71,14 @@ export class Vlak {
   }
   /** hmotnosť a brzdná sila celého vlaku podľa nákladu */
   odvaz() { const loko = this.loko, V = this.voz.map(vaha); this.mass = V.reduce((a, q) => a + q.mass, loko.mass || 0); this.brake = V.reduce((a, q) => a + silaBrzdy(q), silaBrzdy(loko)); this.vNal = (this.vNal || 0) + 1; }
-  /** naloží jeden vozeň na k = 0 až 1: sypký náklad stúpa, kusy pribúdajú po jednom */
-  static nalozVoz(w, k) { if (!w.t.m.tara) return; w.nal = k; const n = w.nk; if (!n) return; const d = n.userData.d; if (d.casti) { const c = Math.round(k * d.casti.length); n.visible = c > 0; n.geometry.setDrawRange(0, c ? d.casti[c - 1] : 0); } else { n.visible = k > 0.02; n.position.y = -(1 - k) * d.nh; } }
+  /** naloží jeden vozeň na k = 0 až 1: sypký náklad stúpa, kusy pribúdajú po jednom od zadného konca; vykl = kus zmizne, len čo ho bager uchopí */
+  static nalozVoz(w, k, vykl) { if (!w.t.m.tara) return; w.nal = k; const n = w.nk; if (!n) return; const d = n.userData.d; if (d.casti) { const N = d.casti.length, c = N > 12 ? Math.round(k * N) : vykl ? Math.max(0, Math.ceil(k * N - 0.94)) : Math.min(N, Math.floor(k * N + 0.4)); n.visible = c > 0; n.geometry.setDrawRange(0, c ? d.casti[c - 1] : 0); } else { n.visible = k > 0.02; n.position.y = -(1 - k) * d.nh; } }
   /** vozne, ktoré vozia náklad */
   get nakladne() { return this.voz.filter((w) => w.t.m.tara); }
   /** naložený podiel celého vlaku 0 až 1 */
   get uroven() { const N = this.nakladne; return N.length ? N.reduce((a, w) => a + w.nal, 0) / N.length : 0; }
-  /** nakladá alebo vykladá vozeň po vozni od rušňa; k = podiel celého vlaku */
-  naloz(k, vykladka) { const N = this.nakladne, n = N.length; if (!n) return; let zm = 0; N.forEach((w, i) => { const q = vykladka ? 1 - Math.max(0, Math.min(1, (1 - k) * n - i)) : Math.max(0, Math.min(1, k * n - i)), p = Math.round((vykladka ? Math.min(w.nal, q) : q) * 50) / 50; if (p !== w.nal) { Vlak.nalozVoz(w, p); zm = 1; } }); if (zm) this.odvaz(); }
+  /** nakladá alebo vykladá; k = podiel celého vlaku, sek = počet strojov, každý má svoj úsek a plní ho odzadu (náklad je vždy v zadnej časti úseku) */
+  naloz(k, vykl, sek = 1) { const N = this.nakladne, n = N.length; if (!n) return; let zm = 0; for (let j = 0; j < sek; j++) { const a = Math.round(j * n / sek), b = Math.round((j + 1) * n / sek); for (let i = a; i < b; i++) { const w = N[i], q = Math.max(0, Math.min(1, k * (b - a) - (b - 1 - i))), p = Math.round((vykl ? Math.min(w.nal, q) : q) * 100) / 100; if (p !== w.nal) { Vlak.nalozVoz(w, p, vykl); zm = 1; } } } if (zm) this.odvaz(); }
   /** náklad v tonách: [veziem, najviac] */
   get tony() { return this.nakladne.reduce((a, w) => { const c = (w.z.mass - w.t.m.tara) / 1000; return [a[0] + c * w.nal, a[1] + c]; }, [0, 0]); }
   /** zápis nákladu: číslica 0 až 9 za každé vozidlo, plný vlak je prázdny reťazec */
