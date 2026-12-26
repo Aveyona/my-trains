@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner' );
+const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'ihrisko', 'tribuna' );
 
 function mytn_editor_url() {
 	return get_option( 'mytn_subdomain_ok' ) ? mytn_url() . 'editor/' : 'https://' . mytn_base_host() . '/trains/editor/';

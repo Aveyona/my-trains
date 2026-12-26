@@ -64,6 +64,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.141.0', '26. 12. 2026', 'Skutočné športoviská na celom Slovensku podľa OpenStreetMap: futbalové, tenisové, basketbalové, volejbalové, viacúčelové, hokejbalové a detské ihriská, skateparky, jazdiarne, bežecké dráhy a tribúny. Majú čiary, bránky, siete, koše, ploty a sedadlá, v map editore sa dajú vybrať a skryť, vzory sú v Modeloch.' ),
 		array( '0.140.0', '25. 12. 2026', 'Motorová jednotka 813/913 „Bageta“: dva vozne spojené mechom, modrý pult podľa skutočného stanovišťa, prechod celou jednotkou' ),
 		array( '0.139.1', '26. 12. 2026', 'Stromy už nezasahujú do budov na celej mape: pri sadení sa ráta s obrysom domu aj so šírkou koruny. Strom tesne pri dome je menší, v dome sa nevysadí.' ),
 		array( '0.139.0', '26. 12. 2026', 'Znelky staníc pred hlásením: 14 staníc má úryvok ľudovej piesne (Bratislava, Košice, Prešov, Nitra, Zvolen, Banská Bystrica, Ružomberok a ďalšie), 22 staníc vlastnú melódiu, ostatné jednoduchý gong. Ukážka v Nastaveniach zvuku hrá znelku vybranej stanice' ),

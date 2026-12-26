@@ -2,7 +2,7 @@
 
 | Čo | Zdroj | Licencia |
 |---|---|---|
-| `assets/siet/`, `assets/trate.json`, `assets/mapa-sr.json`, `data/stanice/` | © prispievatelia [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL 1.0 |
+| `assets/siet/`, `assets/trate.json`, `assets/mapa-sr.json`, `data/stanice/`, `assets/ihriska/` | © prispievatelia [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL 1.0 |
 | `assets/polia/` | © [ESA WorldCover](https://esa-worldcover.org) 2021, upravené údaje Copernicus Sentinel (2021) spracované konzorciom ESA WorldCover; vybraté len polia a stromy, polia uhladené | CC BY 4.0 |
 | `assets/les/` | © [Slovenská agentúra životného prostredia](https://www.sazp.sk), [Atlas krajiny SR](https://rpi.gov.sk/metadata/325cd7e4-7ef5-4256-9164-b1d637ff6c72): Drevinové zloženie lesov a Lesné vegetačné stupne; prevedené do dlaždíc, spojené do 19 tried a doplnené po okrajoch | CC BY 4.0 |
 | `assets/grafikon.json` | grafikon ŽSR, [data.slovensko.sk](https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888) | CC BY |

@@ -1,6 +1,7 @@
 // Maľovanie povrchu z mapy: farba (polia, cesty, lesná pôda, voda) a maska (R lúka, G voda, B les).
 import { pathOf, usek } from './tiles.js';
 import { hash2 } from './nature.js';
+import { malujIhriska } from './ihriska.js';
 
 // plodiny podľa ročného obdobia: [farba zeme zhora, výška porastu (0 = holá zem), farba stebiel, rozstup riadkov v m, druh]
 const PLODINY = {
@@ -27,7 +28,7 @@ function klin(f) {
 function stred(f) { if (f.sc) return f.sc; const p = f.sc = new Path2D(); for (const r of f.r) { const q = usek(r, f.uz && f.uz[0] ? 7 : 0, f.uz && f.uz[1] ? 7 : 0); for (let j = 0; j < q.length; j += 2) j ? p.lineTo(q[j], q[j + 1]) : p.moveTo(q[0], q[1]); } return p; }
 const RC = { motorway: '#5a5b5e', trunk: '#5c5d60', primary: '#5e5f61', secondary: '#626263', tertiary: '#666665', minor: '#6d6c69', service: '#787570', track: '#84745a', path: '#93876e', chodnik: '#8d8b86' };
 
-export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola) {
+export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   const k = sz / C, set = (c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
   set(g); set(m); g.fillStyle = '#5d7a2f'; g.fillRect(0, 0, sz, sz); m.fillStyle = '#ff0000'; m.fillRect(0, 0, sz, sz);
   g.setTransform(k, 0, 0, k, -ox * k, -oz * k); m.setTransform(k, 0, 0, k, -ox * k, -oz * k);
@@ -44,7 +45,8 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola) {
     else fill(f, '#5d7a2f', '#ff0000');
   });
   cover(0); cover(1); cover(2);
-  each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk' || f.c === 'parking_svetly')) fill(f, LAND[f.c], '#000000'); });
+  each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk' || f.c === 'parking_svetly')) fill(f, f.c === 'pitch' && ihr ? '#668539' : LAND[f.c], '#000000'); });
+  if (ihr && ihr.length) malujIhriska(g, m, ihr, k);
   const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
   each('waterway', (f) => { if (f.t !== 2 || f.b === 'tunnel') return; const w = f.c === 'river' ? 9 : f.c === 'canal' ? 5 : f.c === 'stream' ? 2.4 : 1.4; line(f, w + 3, '#56682f', '#000000'); line(f, w, '#2f4a4a', '#00ff00'); });
   each('water', (f) => { if (f.t === 3 && f.b !== 'tunnel') fill(f, '#2f4a4a', '#00ff00'); });
