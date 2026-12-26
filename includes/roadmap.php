@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.183.0', '26. 12. 2026', 'Každý typ vozňa znie inak: starý hrkoce, klimatizovaný je tichý, v bistre beží kávovar, prázdne uhliaky dunia a cisterny rezonujú. Hala a veľká stanica majú ozvenu, zastávka je tichá. V zime sneh tlmí krajinu, na jar tečú potoky, v lete kosačky a traktory, na jeseň lístie. Počuť, keď iný hráč spája vozne, štartuje alebo havaruje' ),
 		array( '0.182.0', '26. 12. 2026', 'Stromy pri tratiach stoja na celom Slovensku tam, kde naozaj rastú, a majú skutočnú výšku. Polohy a výšky sú z mapy výšky porastov.' ),
 		array( '0.181.0', '26. 12. 2026', 'Útek z miesta nehody sa netrestá spätne za nehody spred verzie 0.180.0' ),
 		array( '0.180.0', '26. 12. 2026', 'Odchod počas vyšetrovania nehody je útek: do menu, do inej jazdy aj zavretie hry. K pokute za nehodu sa pripočíta ďalších 3 000 € a misia sa skončí. Kto hru zavrie, tomu sa útek zapíše pri jej ďalšom spustení.' ),

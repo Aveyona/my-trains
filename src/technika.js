@@ -14,7 +14,7 @@ const MOTOR = { m: [2, 820, 1350, 1300, 7, 420, 1], v: [3, 560, 850, 800, 5, 300
 const druh = (k) => (k === 3 || k === 4 || k === 9 ? 'v' : k === 12 ? 't' : k === 11 ? 'j' : 'm');
 
 export class Technika {
-  /** h = { snd, ruch, S, loko, cars, start, prist, poruchy(), pocasie, spec(), rad(), voznov(), dnu(), tunel() } */
+  /** h = { snd, ruch, S, loko, cars, start, prist, poruchy(), pocasie, spec(), rad(), voznov(), dnu(), tunel(), ini() → vlaky ostatných hráčov, havarie() } */
   constructor(h) { this.h = h; this.t = 0; this.fuk = 1; this.toc = 0; this.m = null; this.zav = new Map(); this.dTr = 14; this.dRe = 0; this.dSk = 0; this.kas = 0; }
   stavba() {
     const { snd } = this.h, c = this.c = snd.c, g = snd.g, n = this.n = {};
@@ -28,8 +28,8 @@ export class Technika {
   }
   get ok() { const { snd, ruch } = this.h; if (!snd.c || snd.mute || ruch.c !== snd.c) return false; if (this.c !== snd.c) this.stavba(); return true; }
   /** blízkosť rušňa: v kabíne 1, zvonku podľa vzdialenosti */
-  get bl() { return this.h.dnu() ? 1 : 1 / (1 + (this.h.ruch.smer(this.h.loko)[1] / 24) ** 1.2); }
-  get sm() { return this.h.dnu() ? 0 : this.h.ruch.smer(this.h.loko)[0]; }
+  get bl() { return this.kde ? this.kde.b : this.h.dnu() ? 1 : 1 / (1 + (this.h.ruch.smer(this.h.loko)[1] / 24) ** 1.2); }
+  get sm() { return this.kde ? this.kde.s : this.h.dnu() ? 0 : this.h.ruch.smer(this.h.loko)[0]; }
 
   // ---------------------------------------------------------------- stavebné kamene
   /** šum s posunom výšky: f0 → f1, nábeh n, dĺžka l */
@@ -63,11 +63,11 @@ export class Technika {
   // ---------------------------------------------------------------- spúšťanie a odstavenie
   vypinac(zap) {
     const { snd, ruch } = this.h, g = snd.g.lok, b = this.bl, s = this.sm; ruch.puk(g, 'bandpass', 1900, 0.8, b * (zap ? 1.1 : 1.5), 0.05, 0, s); ruch.ocel(g, b * 0.45, 0.8, 0.005, s); ruch.puk(g, 'lowpass', 210, 0.8, b * 1.3, 0.16, 0, s);
-    if (zap) { this.fuk1(g, 'highpass', 2400, 1700, 0.5, b * 0.35, 0.01, 0.3, 0.02); const H = hlas(this.h.rad()).hum; this.ton1(g, P.vlna(this.c, 33, 16, 0.75), H[0], H[0], b * 0.075, 0.01, 1.5, 0.03, s, 1700); this.ton1(g, P.vlna(this.c, 34, 10, 0.9), H[1], H[1], b * 0.03, 0.01, 0.8, 0.03, s, 2600); for (const t of [0.42, 0.6]) ruch.puk(g, 'bandpass', 1500, 1.5, b * 0.4, 0.035, t, s); }
+    if (zap) { this.fuk1(g, 'highpass', 2400, 1700, 0.5, b * 0.35, 0.01, 0.3, 0.02); const H = hlas(this.kde ? this.kde.rad : this.h.rad()).hum; this.ton1(g, P.vlna(this.c, 33, 16, 0.75), H[0], H[0], b * 0.075, 0.01, 1.5, 0.03, s, 1700); this.ton1(g, P.vlna(this.c, 34, 10, 0.9), H[1], H[1], b * 0.03, 0.01, 0.8, 0.03, s, 2600); for (const t of [0.42, 0.6]) ruch.puk(g, 'bandpass', 1500, 1.5, b * 0.4, 0.035, t, s); }
     else { this.fuk1(g, 'highpass', 1800, 3200, 0.5, b * 0.9, 0.004, 0.4, 0.005); [0.16, 0.25, 0.31, 0.4].forEach((t, i) => ruch.puk(g, 'bandpass', 1700 - i * 170, 1.5, b * 0.45, 0.035, t, s)); }
   }
   /** štartér roztočí studený motor, až potom chytí */
-  starter() { const { snd, ruch } = this.h, g = snd.g.lok, b = this.bl, l = 1.7; this.toc = l; ruch.ocel(g, b * 0.4, 1.1, 0, this.sm); this.ton1(g, P.vlna(this.c, 67, 12, 0.9), 150, 250, b * 0.09, 0.08, l, 0.05, this.sm, 1900); for (let i = 0, t = 0.15; t < l; i++, t += 0.26 - Math.min(0.13, i * 0.02)) { ruch.puk(g, 'lowpass', 190, 0.9, b * 0.9, 0.12, t, this.sm); ruch.puk(g, 'bandpass', 520, 1.2, b * 0.3, 0.09, t + 0.03, this.sm); } for (const [t, a] of [[l - 0.28, 0.9], [l - 0.1, 1.2], [l, 1.6]]) { ruch.puk(g, 'lowpass', 300, 0.8, b * a, 0.2, t, this.sm); this.fuk1(g, 'bandpass', 700, 260, 0.7, b * a * 0.35, 0.01, 0.3, t); } }
+  starter() { const { snd, ruch } = this.h, g = snd.g.lok, b = this.bl, l = 1.7; if (!this.kde) this.toc = l; ruch.ocel(g, b * 0.4, 1.1, 0, this.sm); this.ton1(g, P.vlna(this.c, 67, 12, 0.9), 150, 250, b * 0.09, 0.08, l, 0.05, this.sm, 1900); for (let i = 0, t = 0.15; t < l; i++, t += 0.26 - Math.min(0.13, i * 0.02)) { ruch.puk(g, 'lowpass', 190, 0.9, b * 0.9, 0.12, t, this.sm); ruch.puk(g, 'bandpass', 520, 1.2, b * 0.3, 0.09, t + 0.03, this.sm); } for (const [t, a] of [[l - 0.28, 0.9], [l - 0.1, 1.2], [l, 1.6]]) { ruch.puk(g, 'lowpass', 300, 0.8, b * a, 0.2, t, this.sm); this.fuk1(g, 'bandpass', 700, 260, 0.7, b * a * 0.35, 0.01, 0.3, t); } }
   /** motor sa zastavuje: posledné otáčky spomaľujú a rušeň sa zatrasie */
   dobeh() { const { snd, ruch } = this.h, g = snd.g.lok, b = this.bl; for (let i = 0, t = 0.5; i < 9; i++, t += 0.075 + i * 0.024) ruch.puk(g, 'lowpass', 170 - i * 6, 0.9, b * (0.9 - i * 0.07), 0.13, t, this.sm); ruch.ocel(g, b * 0.16, 0.5, 2.05, this.sm); this.ton1(g, 'sine', 1300, 210, b * 0.02, 0.05, 3.2, 0.1); this.fuk1(g, 'highpass', 2400, 1500, 0.5, b * 0.22, 0.02, 1.3, 2.3); }
   /** ventilátory: každý sa rozbehne o chvíľu neskôr */
@@ -84,7 +84,7 @@ export class Technika {
   }
   /** dlhé vykoľajenie: kolesá v štrku, škrípanie skríň, nárazy vozňov za sebou, padajúce kusy a dosadanie */
   vykolajenie(sila, n) {
-    const { snd, ruch } = this.h, g = snd.g.jazda, L = 2.2 + sila * 2.8, k = 0.32 + sila * 0.36, N = snd.usp ? 0.5 : 1; this.hra(g, strkB(this.c), k * 0.95, 4.5 / (L + 1), 0.05, 0); this.fuk1(g, 'lowpass', 320, 90, 0.7, k * 2.1, 0.06, L, 0, 0); this.fuk1(g, 'bandpass', 1300, 500, 0.8, k * 0.7, 0.2, L, 0.1, 0);
+    const { snd, ruch } = this.h, g = snd.g.jazda, L = 2.2 + sila * 2.8, k = (0.32 + sila * 0.36) * (this.kde ? this.kde.b : 1), N = snd.usp ? 0.5 : 1; this.hra(g, strkB(this.c), k * 0.95, 4.5 / (L + 1), 0.05, 0); this.fuk1(g, 'lowpass', 320, 90, 0.7, k * 2.1, 0.06, L, 0, 0); this.fuk1(g, 'bandpass', 1300, 500, 0.8, k * 0.7, 0.2, L, 0.1, 0);
     for (const [f, a, t] of [[610, 1, 0.15], [893, 0.8, 0.35], [1470, 0.6, 0.6], [2230, 0.35, 0.2]]) { const c = this.c, t0 = c.currentTime + t, o = c.createOscillator(), z = c.createGain(), p = ruch.pan(g); p.daj(R() - 0.5); o.setPeriodicWave(P.vlna(c, 101 + (f | 0) % 7, 7, 0.9)); o.frequency.setValueAtTime(f * 1.25, t0); z.gain.setValueAtTime(0.0001, t0); for (let q = 0.08; q < L; q += 0.07 + R() * 0.14) { o.frequency.linearRampToValueAtTime(f * (1.25 - 0.5 * q / L) * (0.93 + R() * 0.16), t0 + q); z.gain.linearRampToValueAtTime(R() < 0.25 ? 0.002 : a * k * 0.085 * (1 - q / L) ** 0.6 * (0.4 + R() * 0.6), t0 + q); } z.gain.linearRampToValueAtTime(0.0001, t0 + L); o.connect(z); z.connect(p.n); o.start(t0); o.stop(t0 + L + 0.05); }
     for (let i = 0; i < Math.min(n + 1, 9); i++) { const t = 0.25 + i * (0.3 + R() * 0.2), a = k * (1.25 - i * 0.1), s = (i % 2 ? 1 : -1) * R() * 0.7; ruch.puk(g, 'lowpass', 150, 0.8, a * 1.9, 0.4, t, s); ruch.ocel(g, a * 0.8, 0.3 + R() * 0.12, t, s); ruch.ocel(g, a * 0.5, 0.6 + R() * 0.2, t + 0.05, s); }
     for (let i = 0; i < 22 * N; i++) ruch.ocel(g, k * 0.3 * R() ** 1.5, 1.1 + R() * 2.6, 0.9 + R() ** 1.6 * (L + 2.5), R() * 1.6 - 0.8); for (let i = 0; i < 26 * N; i++) this.ton1(g, 'sine', 2900 + R() * 4200, 2800 + R() * 3500, k * 0.03 * R(), 0.002, 0.05 + R() * 0.12, 0.35 + R() ** 1.8 * L, R() * 1.4 - 0.7, 12000); // kusy a sklo
@@ -105,7 +105,18 @@ export class Technika {
     const sk = this.m && !S.havaria ? med((prist.smyk || 0) * 1.4 - 0.15, 0, 1) * (Math.abs(S.v) > 0.05 || S.tract > 0.05 ? 1 : 0) * b : 0; set(n.sm.g, sk * (0.25 + R() * 0.75) * 0.9, 0.03); set(n.sm.f, 1500 + R() * 900, 0.04); set(n.sm2.g, sk * (0.3 + R() * 0.7) * 0.8, 0.03);
     if (b && por.d === 'kompresor' && !por.i && (this.dRe -= dt) < 0) { this.dRe = 1.1 + R() * 0.8; for (const q of [0, 0.06]) this.h.ruch.puk(snd.g.lok, 'bandpass', 1500, 1.6, b * 0.4, 0.03, q, this.sm); }
     if (por.zhas > 0 && this.m) { if (this.kas > 0) this.kas -= dt; else if (R() < dt * (0.8 + (9 - por.zhas) * 0.35)) { this.kas = 0.12 + R() * 0.2; this.h.ruch.puk(snd.g.lok, 'lowpass', 260, 0.9, b * 1.1, 0.14, 0, this.sm); } } else this.kas = 0;
-    this.auta(dt, set); this.zavory(dt, set);
+    this.auta(dt, set); this.zavory(dt, set); if ((this.tIn = (this.tIn || 0) - dt) < 0) { this.tIn = 0.3; this.ini(); }
+  }
+  /** čo robia ostatní hráči: spájanie vozňov, zberač, hlavný vypínač alebo štart motora, havárie. zv = 4 + zberač hore + 2 × zapnuté, bez čísla sa nič nehrá */
+  ini() {
+    const { ruch, S } = this.h, I = this.I || (this.I = new Map()), je = new Set(); if (!S.run || !this.h.ini) return;
+    const pri = (p, dosah, rad, f) => { const [s, d] = ruch.smer(p); if (d > dosah) return; this.kde = { b: (this.h.dnu() ? 0.5 : 1) / (1 + (d / (dosah / 9)) ** 1.25), s, rad }; try { f(); } finally { this.kde = null; } };
+    for (const q of this.h.ini()) {
+      je.add(q.id); const M = I.get(q.id), N = { zv: q.zv >= 4 ? q.zv : 0, n: q.n, rad: q.rad }; I.set(q.id, N); if (!M || M.rad !== N.rad || !q.p) continue; const kon = q.kon || q.p;
+      if (N.n > M.n) pri(M.n ? kon : q.p, 230, q.rad, () => this.spojenie(N.n - M.n)); else if (N.n < M.n) pri(kon, 230, q.rad, () => this.rozpojenie(M.n - N.n));
+      if (N.zv && M.zv && N.zv !== M.zv) { const z = (a) => a.zv & 1, h = (a) => a.zv & 2; if (q.el && z(N) !== z(M)) pri(q.p, 200, q.rad, () => this.zberac(z(N))); if (h(N) !== h(M)) pri(q.p, 260, q.rad, () => (q.el ? this.vypinac(!!h(N)) : h(N) ? this.starter() : this.dobeh())); }
+    } for (const id of I.keys()) if (!je.has(id)) I.delete(id);
+    const H = this.H || (this.H = new Set()); for (const h of this.h.havarie()) { if (H.has(h.id)) continue; H.add(h.id); if (!h.moja && Date.now() - h.cas < 45000) pri(h, 1500, '350', () => this.vykolajenie(med(h.sila ?? 0.5, 0.1, 1), 5)); }
   }
   /** tri najbližšie autá znejú každé zvlášť: motor podľa druhu, pneumatiky a na mokrej ceste špliechanie */
   auta(dt, set) {
