@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """My Trains: okolie trate podľa skutočnosti: druh, podlažia, strecha a farby budov, ploty, múry, živé ploty, stromy, sady a kríky do 140 m od koľají.
 
-Použitie:  python3 tools/okraj.py <raw> <cesty> assets/siet assets/okraj [orto.json]   (treba numpy a opencv)
+Použitie:  python3 tools/okraj.py <raw> <cesty> assets/siet assets/okraj [orto.json alebo stromy.json]   (treba numpy a opencv)
 raw, cesty = priečinky s odpoveďami Overpass (out tags geom) po štvorcoch siete; orto.json = farby striech a stromy z ortofotomozaiky (tools/orto.py)
 Druh budovy bez značky v mape sa odhadne podľa veľkosti, susedov a využitia územia. Ploty záhrad k trati, ktoré v mape chýbajú, sú doplnené odhadom.
 Výstup (dlaždice 11): o = začiatok v 1e-6 stupňa, b = [dx, dy, druh, podlažia, strecha, farba strechy, farba stien, smer/10°], s = [dx, dy, druh stromu, mierka %], p = [druh plotu, výška dm, body...]
-Údaje © prispievatelia OpenStreetMap (ODbL); farby striech Ortofotomozaika SR © GKÚ Bratislava, NLC (CC BY 4.0).
+Údaje © prispievatelia OpenStreetMap (ODbL); stromy High Resolution Canopy Height Maps © Meta, WRI (CC BY 4.0); farby striech Ortofotomozaika SR © GKÚ Bratislava, NLC (CC BY 4.0).
 """
 import collections, glob, json, math, os, random, re, sys
 import cv2, numpy as np
@@ -196,13 +196,27 @@ for ci, (nm, lo0, la0, *_) in enumerate(ix['c']):
                         z = w
                 i = j
     if ci % 40 == 0: print(nm, ci, len(bud), len(ploty), len(stromy), flush=True)
-# stromy z ortofotomozaiky, ktoré mapa nemá (do 3 m od známeho stromu je to ten istý)
+# lesné plochy mapy ako mnohouholníky v mriežke
+LG = collections.defaultdict(list); lid = set()
+for f in glob.glob(RAW + '/*.json') if OR['s'] else []:
+    for e in json.load(open(f))['elements']:
+        t = e.get('tags', {})
+        if (t.get('landuse') != 'forest' and t.get('natural') != 'wood') or (e['type'], e['id']) in lid: continue
+        lid.add((e['type'], e['id']))
+        for G in [e.get('geometry')] if e['type'] == 'way' else [m.get('geometry') for m in e.get('members', []) if m.get('role') == 'outer']:
+            if not G or len(G) < 4: continue
+            P = np.array([[q['lon'], q['lat']] for q in G if q]) * (1e4, 1.5e4); b = (P.min(0), P.max(0))
+            for x in range(int(b[0][0] // 100), int(b[1][0] // 100) + 1):
+                for y in range(int(b[0][1] // 100), int(b[1][1] // 100) + 1): LG[x, y].append((b, (P * 16).astype(np.float32)))
+def lesy(lo, la): x, y = lo * 1e4, la * 1.5e4; return any(b[0][0] <= x <= b[1][0] and b[0][1] <= y <= b[1][1] and cv2.pointPolygonTest(P, (x * 16, y * 16), False) >= 0 for b, P in LG.get((int(x // 100), int(y // 100)), []))
+# stromy z ortofotomozaiky alebo mapy výšky porastov, ktoré mapa nemá (do 3 m od známeho stromu je to ten istý)
 MR = collections.defaultdict(list)
 for q in stromy.values(): MR[int(q[0] / 5e-5), int(q[1] / 3.5e-5)].append(q)
-for i, (lo, la, r) in enumerate(OR['s']):
+for i, (lo, la, r, *v) in enumerate(OR['s']):
     a, c = int(lo / 5e-5), int(la / 3.5e-5)
-    if any(math.hypot((q[0] - lo) * 73200, (q[1] - la) * KY) < 3 for x in (-1, 0, 1) for y in (-1, 0, 1) for q in MR.get((a + x, c + y), [])): continue
-    h = hs(lo, la); t = (4 if h < .5 else 15) if r < 1.9 else [15, 3, 6, 20, 10, 15, 17][int(h * 7)] if r < 3.2 else [18, 9, 19, 3, 2, 11, 16, 0][int(h * 8)]; stromy['o', i] = (lo, la, t, int(max(40, min(125, r / {4: 1.6, 15: 2.6, 0: 3.4}.get(t, 4.0) * 100)))); stat['strom zo snímky'] += 1
+    if any(math.hypot((q[0] - lo) * 73200, (q[1] - la) * KY) < 3.4 for x in (-1, 0, 1) for y in (-1, 0, 1) for q in MR.get((a + x, c + y), [])): continue
+    if v and lesy(lo, la): stat['strom v lese'] += 1; continue # lesy sadí hra
+    stromy['o', i] = (lo, la, 99, int((v[0] if v else r * 2.6) * 10 + hs(lo, la) * 9)); stat['strom z diaľkového snímania'] += 1
 # zápis po dlaždiciach
 n2 = 2 ** ZO; dl = collections.defaultdict(lambda: {'b': [], 's': [], 'p': []}); tx = lambda lo, la: (int((lo + 180) / 360 * n2), int((1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n2)); u6 = lambda v: round(v * 1e6)
 for b in bud.values(): dl[tx(b[0], b[1])]['b'].append((u6(b[0]), u6(b[1]), *b[2:]))
@@ -211,7 +225,7 @@ for t, h, P in ploty.values(): dl[tx(*P[0])]['p'].append((t, h, [(u6(a), u6(b)) 
 os.makedirs(OUT, exist_ok=True); tot = 0
 for f in glob.glob(OUT + '/*.json'): os.remove(f)
 for (x, y), q in sorted(dl.items()):
-    ox, oy = u6(x / n2 * 360 - 180), u6(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n2))))); r = {'o': [ox, oy], 'b': [], 's': [], 'p': []}
+    ox, oy = u6(x / n2 * 360 - 180), u6(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n2))))); r = {'k': int(bool(OR['s'])), 'o': [ox, oy], 'b': [], 's': [], 'p': []}
     for k in 'bs':
         a = b = 0
         for z in sorted(set(q[k])): r[k] += [z[0] - ox - a, z[1] - oy - b, *z[2:]]; a, b = z[0] - ox, z[1] - oy

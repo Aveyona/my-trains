@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.182.0', '26. 12. 2026', 'Stromy pri tratiach stoja na celom Slovensku tam, kde naozaj rastú, a majú skutočnú výšku. Polohy a výšky sú z mapy výšky porastov.' ),
 		array( '0.181.0', '26. 12. 2026', 'Útek z miesta nehody sa netrestá spätne za nehody spred verzie 0.180.0' ),
 		array( '0.180.0', '26. 12. 2026', 'Odchod počas vyšetrovania nehody je útek: do menu, do inej jazdy aj zavretie hry. K pokute za nehodu sa pripočíta ďalších 3 000 € a misia sa skončí. Kto hru zavrie, tomu sa útek zapíše pri jej ďalšom spustení.' ),
 		array( '0.179.0', '26. 12. 2026', 'Vyvážený zvuk: kým hovorí vysielačka alebo rozhlas, ostatné zvuky sa stíšia, kabína je pri vyššej rýchlosti tichšia a počet zvukov naraz má strop. Nové zvuky: Posunovač, uviaznuté auto, chodec na trati, tímy pri každej nehode a psy na dvoroch' ),
