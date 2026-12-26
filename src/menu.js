@@ -28,7 +28,7 @@ export function menuHtml(o) {
       <label class="po"><b>Ročné obdobie</b><select data-m="rok">${o.roky.map(([k, t]) => `<option value="${k}"${k === o.pocasie.volba.rok ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="po"><b>Počasie</b><select data-m="poc">${Object.entries(o.typy).map(([k, t]) => `<option value="${k}"${k === o.pocasie.volba.typ ? ' selected' : ''}>${t[0]}</option>`).join('')}</select></label></div></div>
     <div class="dole"><button type="button" data-m="depo2">Depo a vlastné vozidlá</button><i></i><button type="button" class="main" data-spat="hrat">Hotovo</button></div></section>
-  <section data-s="nast" class="pl">${hlava('Nastavenia')}<div class="kar" role="tablist" aria-label="Nastavenia">${[['graf', 'Grafika'], ['zvuk', 'Zvuk'], ['hra', 'Hra']].map(([k, t], i) => `<button type="button" role="tab" data-kar="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div>
+  <section data-s="nast" class="pl">${hlava('Nastavenia')}<div class="kar" role="tablist" aria-label="Nastavenia">${[['graf', 'Grafika'], ['zvuk', 'Zvuk'], ['hra', 'Hra'], ...(cfg.push ? [['upo', 'Upozornenia']] : [])].map(([k, t], i) => `<button type="button" role="tab" data-kar="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div>
     <div class="mr" data-k2="graf">
       ${pole('Kvalita detailov', seg('q', 'Kvalita detailov', [...Object.entries(o.qual).map(([k, v]) => [k, v.name]), ['vl', 'Vlastná']], ''))}
       ${pole('Ostrosť obrazu', seg('ostr', 'Ostrosť obrazu', [['auto', 'Automatická'], ['plna', 'Plná'], ['stredna', '80 %'], ['usporna', '60 %']], get('ostrost', 'auto')), 'Automatická sa prispôsobí rýchlosti zariadenia')}
@@ -45,6 +45,7 @@ export function menuHtml(o) {
       ${pole('Poruchy rušňa', zap('poru', 'Poruchy rušňa', 'Zapnuté', 'Vypnuté'))}${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde')}
       ${pole('Ostatné vlaky', zap('ai', 'Ostatné vlaky', 'Podľa poriadku', 'Vypnuté'), 'Vo voľnej jazde')}${pole('Misie a udalosti počas jazdy', zap('udal', 'Misie a udalosti počas jazdy', 'Zapnuté', 'Vypnuté'), 'V jazde online')}
       ${pole('Elektrické rušne', zap('napaj', 'Elektrické rušne', 'Len pod trolejom', 'Jazdia všade'))}</div>
+    <div class="mr" data-k2="upo" data-m="upo" hidden></div>
     <div class="dole" data-dole="graf"><span>Zmeny vidíš hneď v pozadí.</span><button type="button" data-m="grafOn">Vrátiť predvolené</button></div></section>
   <section data-s="ovl" class="pl">${hlava('Ovládanie')}<div class="mr"${o.touch ? '' : ' hidden'}>${pole('Páky na dotykovom displeji', seg('paky', 'Strana pák', [['lp', 'Brzda vľavo, ťah vpravo'], ['pl', 'Ťah vľavo, brzda vpravo']], get('paky', 'lp')))}${pole('Veľkosť pák', seg('pakyV', 'Veľkosť pák', [['0.85', 'Malé'], ['1', 'Stredné'], ['1.2', 'Veľké']], get('pakyV', '1')))}</div>
     <p class="popis">${o.touch ? 'S pripojenou klávesnicou platia tieto klávesy. ' : ''}Klikni na kláves a stlač nový. Esc zmenu zruší, Delete kláves odoberie. Myšou sa rozhliadaš a ovládaš prvky v kabíne, kolieskom pridávaš ťah a brzdíš, Ctrl a koliesko približuje. Stále platí Esc = menu, F1 = pomoc, F11 = celá obrazovka.</p>
@@ -67,7 +68,7 @@ export class Menu {
   pis(t) { this.q('klavT').textContent = t; }
   klav() { this.q('klav').innerHTML = klavHtml(this.h.kl, true); }
   chyt(b) { this.klav(); if (!b || (this.chyta && this.chyta.id === b.dataset.kl && this.chyta.i === +b.dataset.i)) { this.chyta = null; this.pis(''); return; } this.chyta = { id: b.dataset.kl, i: +b.dataset.i }; const n = this.el.querySelector(`[data-kl="${b.dataset.kl}"][data-i="${b.dataset.i}"]`); n.textContent = '…'; n.classList.add('caka'); n.focus({ preventScroll: true }); this.pis('Stlač nový kláves.'); }
-  karta(k) { this.el.querySelectorAll('[data-kar]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kar === k))); this.el.querySelectorAll('[data-k2]').forEach((b) => { b.hidden = b.dataset.k2 !== k; }); this.el.querySelector('[data-dole=graf]').hidden = k !== 'graf'; }
+  karta(k) { this.el.querySelectorAll('[data-kar]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kar === k))); this.el.querySelectorAll('[data-k2]').forEach((b) => { b.hidden = b.dataset.k2 !== k; }); this.el.querySelector('[data-dole=graf]').hidden = k !== 'graf'; if (k === 'upo' && this.h.upo) this.h.upo(); }
   /** '' = úvod: na počítači vidno aj Hrať, na mobile len zoznam ponúk */
   otvor(s) {
     if (this.chyta) this.chyt(null); this.str = s; if (s !== 'karta') this.h.zavriKartu(); this.el.dataset.str = s; const v = s || 'hrat'; this.el.querySelectorAll('section').forEach((e) => { e.classList.toggle('on', e.dataset.s === v); if (e.dataset.s === v) e.scrollTop = 0; });

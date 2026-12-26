@@ -207,7 +207,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( in_array( $a, array( 'zrazkazac', 'zrazka', 'zrazkautek' ), true ) ) {
 		return mytn_zrazka_rest( $uid, $in, $now );
 	}
-	if ( in_array( $a, array( 'spolpozvi', 'spolano', 'spolnie', 'spolodchod', 'spolkoniec' ), true ) ) {
+	if ( in_array( $a, array( 'spolpozvi', 'spolpozvanka', 'spolano', 'spolnie', 'spolodchod', 'spolkoniec' ), true ) ) {
 		return mytn_spol_rest( $uid, $in, $now );
 	}
 	if ( 'preteky' === $a ) {

@@ -68,6 +68,20 @@ add_action( 'wp_loaded', function () {
 		mytn_editor_render();
 		exit;
 	}
+	if ( '/sw.js' === $path ) { // služba na upozornenia musí byť v koreni adresy
+		header( 'Content-Type: text/javascript; charset=utf-8' );
+		header( 'Cache-Control: no-cache' );
+		readfile( MYTN_DIR . 'assets/sw.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		exit;
+	}
+	if ( '/manifest.webmanifest' === $path ) {
+		header( 'Content-Type: application/manifest+json; charset=utf-8' );
+		$i = function ( $n ) {
+			return array( 'src' => mytn_asset( "icon-$n.png" ), 'sizes' => $n . 'x' . $n, 'type' => 'image/png' );
+		};
+		echo wp_json_encode( array( 'name' => 'My Trains', 'short_name' => 'My Trains', 'lang' => 'sk', 'start_url' => '/', 'scope' => '/', 'display' => 'standalone', 'background_color' => '#10150f', 'theme_color' => '#10150f', 'icons' => array( $i( 192 ), $i( 512 ) ) ) );
+		exit;
+	}
 	if ( '/robots.txt' === $path ) {
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		echo "User-agent: *\nAllow: /\n";
@@ -148,6 +162,7 @@ function mytn_render() {
 		'hrac'    => mytn_hrac_cfg(),
 		'server'  => mytn_server_cfg(),
 		'chat'    => mytn_chat_cfg(),
+		'push'    => mytn_push_cfg(),
 		'loginUrl' => wp_login_url( mytn_url() ),
 		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-trains-modely' ) : '',
 		'verziaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/verzia' ) ),
@@ -173,6 +188,10 @@ function mytn_render() {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#10150f">
 <link rel="icon" type="image/svg+xml" href="<?php echo esc_url( mytn_asset( 'icon.svg' ) ); ?>">
+<link rel="apple-touch-icon" href="<?php echo esc_url( mytn_asset( 'icon-180.png' ) ); ?>">
+<?php if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) : ?>
+<link rel="manifest" href="/manifest.webmanifest">
+<?php endif; ?>
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>">
 </head>
 <body>

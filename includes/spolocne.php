@@ -52,7 +52,7 @@ function mytn_spol_koniec( $uid, $now ) {
 	}
 }
 
-/** Akcie spolpozvi, spolano, spolnie, spolodchod a spolkoniec. */
+/** Akcie spolpozvi, spolpozvanka (podrobnosti pozvánky z upozornenia), spolano, spolnie, spolodchod a spolkoniec. */
 function mytn_spol_rest( $uid, $in, $now ) {
 	global $wpdb;
 	$zle = function ( $t, $s = 409 ) {
@@ -66,20 +66,33 @@ function mytn_spol_rest( $uid, $in, $now ) {
 	if ( 'spolpozvi' === $a ) { // text = práca pomocníka, ciel 1 = pomáhať chce ten, kto pozýva
 		$komu = (int) ( $in['komu'] ?? 0 );
 		$rola = in_array( $in['rola'] ?? '', MYTN_SPOL_ROLE, true ) ? $in['rola'] : '';
-		if ( ! $rola || $komu === $uid || ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ) ) { // phpcs:ignore WordPress.DB
-			return $zle( 'Tento hráč teraz nie je v hre.' );
+		if ( ! $rola || $komu === $uid || ! get_userdata( $komu ) ) {
+			return $zle( 'Tohto hráča nemožno pozvať.' );
 		}
-		if ( mytn_spol( $komu, $now ) ) {
+		$mimo = ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ); // phpcs:ignore WordPress.DB
+		if ( mytn_spol( $komu, $now ) ) { // nižšie: mimo hry dostane pozvánku ako upozornenie
 			return $zle( 'Tento hráč už s niekým jazdí.' );
 		}
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_spravy WHERE od = %d AND komu = %d AND typ = 'spolpozvi' AND cas > %d", $uid, $komu, $now - 30000 ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Pozvánka už odišla, počkaj na odpoveď.' );
 		}
+		if ( $mimo ) {
+			$ch = mytn_push_pozvi( $uid, $komu );
+			if ( $ch ) {
+				return $zle( $ch );
+			}
+		}
 		mytn_spol_sprava( $uid, $komu, 'spolpozvi', $rola, empty( $in['pomaham'] ) ? 0 : 1, $now );
+		if ( $mimo ) {
+			mytn_push_pozvanka( $uid, $komu, (int) $wpdb->insert_id, $rola, ! empty( $in['pomaham'] ) );
+		}
 		return array( 'ok' => true );
 	}
-	if ( 'spolano' === $a || 'spolnie' === $a ) {
-		$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'spolpozvi' AND cas > %d", (int) ( $in['pozvanka'] ?? 0 ), $uid, $now - 300000 ) ); // phpcs:ignore WordPress.DB
+	if ( 'spolano' === $a || 'spolnie' === $a || 'spolpozvanka' === $a ) {
+		$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'spolpozvi' AND cas > %d", (int) ( $in['pozvanka'] ?? 0 ), $uid, $now - 900000 ) ); // phpcs:ignore WordPress.DB
+		if ( $p && 'spolpozvanka' === $a ) {
+			return array( 'ok' => true, 'meno' => mytn_meno( (int) $p->od ), 'rola' => $p->text, 'pomaham' => (int) $p->ciel );
+		}
 		if ( ! $p || 1 !== (int) $wpdb->delete( $wpdb->prefix . 'mytn_spravy', array( 'id' => (int) $p->id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Pozvánka už neplatí.' );
 		}

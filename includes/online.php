@@ -194,6 +194,9 @@ function mytn_sync( WP_REST_Request $q ) {
 	}
 
 	if ( $data && 'online' === $rez ) {
+		if ( ! $pr ) {
+			mytn_push_zacal( $uid );
+		}
 		mytn_navrat_spat( $uid, $data, $now );
 	}
 	mytn_navrat_spadnuti( $now );

@@ -48,6 +48,7 @@ function mytn_navrat_odchod( $uid, $d, $t, $now ) {
 		return;
 	}
 	update_user_meta( $uid, 'mytn_odisiel', wp_json_encode( $o ) );
+	mytn_push_odchod( $uid, $o['id'], $t );
 }
 
 /** Hráč je späť v tom istom vlaku (obnovil stránku alebo mu nabehol internet): vlak už nečaká. */
