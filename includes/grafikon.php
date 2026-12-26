@@ -109,7 +109,7 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0 ) {
 	}
 	$km   = max( 1, (int) round( $km * 1.08 ) );
 	$druh = mytn_gvd_druh( $v['typ'] );
-	$p    = MYTN_MISIE[ $druh ];
+	$p    = mytn_misia_druh( $druh );
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $n - 1 ]['st'], 'km' => $km, 'plan' => $v['z'][ $n - 1 ]['pr'], 'start' => $now, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0 ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	if ( ! $ok ) {
@@ -169,7 +169,7 @@ const MYTN_BOCNE = array(
 /** Bočná misia: najviac jedna na každé započítané zastavenie. */
 function mytn_gvd_bocna( $uid, $m, $typ ) {
 	$d = json_decode( $m->data, true );
-	$o = MYTN_BOCNE[ $typ ] ?? null;
+	$o = isset( MYTN_BOCNE[ $typ ] ) ? mytn_udalost_def( $typ ) : null;
 	if ( ! $o || ! $m->gvd || ! is_array( $d ) || $d['b'] >= $d['n'] ) {
 		return new WP_Error( 'misia', 'Bočnú misiu teraz nemožno započítať.', array( 'status' => 409 ) );
 	}

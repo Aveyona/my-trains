@@ -9,7 +9,7 @@ export const CO = ['lieky pre nemocnicu', 'náhradný diel pre depo', 'poštu', 
 
 /** vyberie úlohu podľa zostávajúcich zastávok; meno = názov stanice, hm = čas */
 export function ponuka(cp, meno, hm, mes, rnd = Math.random) {
-  const Z = cp.body.map((b, i) => ({ b, i })).filter((q) => q.i >= cp.i && q.b.zast), T = ['plynulo']; if (!Z.length) return null; if (mes <= 2) T.push('presne'); if (Z.length > 1) T.push('lekar'); if (Z.length > 2) T.push('balik', 'balik'); let typ = T[rnd() * T.length | 0]; if (typ === cp.bolTyp) typ = T[rnd() * T.length | 0];
+  const Z = cp.body.map((b, i) => ({ b, i })).filter((q) => q.i >= cp.i && q.b.zast), T = ['plynulo']; if (!Z.length) return null; if (mes <= 2) T.push('presne'); if (Z.length > 1) T.push('lekar'); if (Z.length > 2) T.push('balik', 'balik'); for (let i = T.length; i--;) if (!BOCNE[T[i]]) T.splice(i, 1); if (!T.length) return null; let typ = T[rnd() * T.length | 0]; if (typ === cp.bolTyp) typ = T[rnd() * T.length | 0];
   const v = BOCNE[typ], A = Z[typ === 'plynulo' || typ === 'presne' ? Math.min(Z.length - 1, rnd() * 2 | 0) : 0], a = meno(A.b.st);
   if (typ === 'presne') return { typ, a: A.i, u: `do stanice ${a} najneskôr o ${hm(A.b.pr + 60000)}`, t: `v stanici ${a} čaká prípoj. Príďte tam najneskôr o ${hm(A.b.pr + 60000)}.` };
   if (typ === 'plynulo') return { typ, a: A.i, u: `do stanice ${a} bez prudkého brzdenia a prekročenia rýchlosti`, t: `vezieme školský výlet a deti spia. Do stanice ${a} jazdite plynulo, bez prudkého brzdenia a bez prekročenia rýchlosti.` };

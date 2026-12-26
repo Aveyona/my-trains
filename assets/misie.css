@@ -1,0 +1,18 @@
+#mytn-misie .mi-kar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+#mytn-misie .mi-kar button{min-height:44px;padding:0 18px;font-size:15px;font-weight:600;background:#fff;color:#1d2327;border:1px solid #8c8f94;border-radius:4px;cursor:pointer}#mytn-misie .mi-kar span{font-weight:400}
+#mytn-misie .mi-kar [aria-pressed=true]{background:#2271b1;border-color:#2271b1;color:#fff}#mytn-misie button:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
+#mytn-misie .mi-uloz{display:grid;grid-template-columns:300px minmax(0,860px);gap:24px;margin-top:14px;align-items:start}
+#mytn-misie .mi-zoznam h2{margin:18px 0 6px;font-size:14px}#mytn-misie [data-k=zoznam]{margin-top:12px}
+#mytn-misie .mi-pol{position:relative;display:block;width:100%;padding:9px 12px;margin:0 0 6px;background:#fff;border:1px solid #c3c4c7;border-radius:4px;text-align:left;cursor:pointer;color:#1d2327}
+#mytn-misie .mi-pol[aria-pressed=true]{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1}#mytn-misie .mi-pol b{display:block;padding-right:64px}#mytn-misie .mi-pol small{color:#50575e}#mytn-misie .mi-pol i{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;color:#8a4600}
+#mytn-misie fieldset{margin:0 0 14px;padding:14px 18px 18px;background:#fff;border:1px solid #c3c4c7;border-radius:4px}#mytn-misie legend{float:left;width:100%;margin:0 0 10px;padding:0;font-size:15px;font-weight:600}#mytn-misie legend+*{clear:both}
+#mytn-misie .mi-mr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}#mytn-misie .cele{grid-column:1/-1}
+#mytn-misie .mi-pole>label{display:block;font-weight:600}#mytn-misie .mi-pole input[type=text],#mytn-misie .mi-pole textarea,#mytn-misie .mi-pole select{display:block;width:100%;max-width:none;min-height:36px;margin-top:4px;font-weight:400}
+#mytn-misie .mi-j{display:block;margin-top:4px;font-weight:400}#mytn-misie .mi-j input{width:130px;min-height:36px}#mytn-misie .mi-pole small{display:block;margin-top:3px;color:#50575e}
+#mytn-misie .mi-zas{align-self:center}#mytn-misie .mi-zas>label{font-weight:400}
+#mytn-misie .mi-boc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#mytn-misie .mi-nahlad{margin:0 0 14px;padding:14px 18px;border-radius:6px;background:#10131b;color:#f4f1e8}#mytn-misie .mi-nahlad b{font-size:16px}#mytn-misie .mi-nahlad p{margin:6px 0;color:#dddbd3}#mytn-misie .mi-nahlad small{display:block;color:#c9c8c2}#mytn-misie .mi-nahlad em{display:block;margin-top:4px;font-style:normal;font-weight:600;color:#ffd27a}
+#mytn-misie .mi-akcie{display:flex;gap:8px}#mytn-misie .mi-zmaz{color:#b32d2e;border-color:#b32d2e}
+#mytn-misie .mi-sadz{max-width:860px}#mytn-misie .mi-sadz input[type=number]{width:90px}
+#mytn-misie .mi-ulozit{position:sticky;bottom:0;z-index:5;margin:16px -20px 0;padding:12px 20px;background:#f0f0f1;border-top:1px solid #c3c4c7}#mytn-misie .mi-ulozit span{margin-left:10px}
+@media(max-width:960px){#mytn-misie .mi-uloz,#mytn-misie .mi-mr{grid-template-columns:minmax(0,1fr)}#mytn-misie .mi-sadz{display:block;overflow-x:auto}}

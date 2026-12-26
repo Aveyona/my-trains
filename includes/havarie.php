@@ -234,7 +234,9 @@ function mytn_hav_praca( $uid, $in, $now ) {
 		$vin = $vin || ( (int) $u['id'] === $uid && ( ! empty( $u['vinny'] ) || empty( $d['verdikt'] ) ) );
 	}
 	$o = array( 'prace' => $n + 1, 'koniec' => mytn_hav_koniec( $r, $d ), 'vinnik' => $vin );
-	if ( ! $vin ) { // kto nehodu zavinil, za jej odpratanie odmenu nedostane
+	if ( ! $vin && ! mytn_smie_odmenu( $uid ) ) {
+		$o['bez'] = 1; // práca platí, odmena je len v jazde online bez cheatu
+	} elseif ( ! $vin ) { // kto nehodu zavinil, za jej odpratanie odmenu nedostane
 		$o += array( 'peniaze' => $hotovo ? 750 : 250, 'xp' => $hotovo ? 240 : 80 );
 		mytn_pripis( $uid, $o['xp'], $o['peniaze'], 0, false, $hotovo ? 'nehoda' : 'nehodapraca', false, $hotovo ? 40 : 15 );
 	}

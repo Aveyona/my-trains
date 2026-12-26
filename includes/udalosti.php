@@ -33,19 +33,25 @@ const MYTN_UDALOST_ODSTUP = 180; // sekúnd medzi dvoma odmenami
 function mytn_udalost_rest( $uid, $in, $now ) {
 	global $wpdb;
 	$typ = (string) ( $in['typ'] ?? '' );
-	$o   = MYTN_UDALOSTI[ $typ ] ?? null;
+	$o   = mytn_udalost_def( $typ );
 	if ( ! $o ) {
 		return new WP_Error( 'udalost', 'Takúto udalosť server nepozná.', array( 'status' => 400 ) );
 	}
 	$s = json_decode( (string) get_user_meta( $uid, 'mytn_udalost', true ), true );
 	$s = is_array( $s ) ? $s : array();
 	$t = (int) ( $now / 1000 );
+	if ( $o[5] > 1 && mytn_profil( $uid )['uroven'] < $o[5] ) {
+		return new WP_Error( 'udalost', 'Táto misia je od úrovne ' . $o[5] . '.', array( 'status' => 409 ) );
+	}
 	if ( 'udalostzac' === $in['akcia'] ) {
 		update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => $typ, 't' => $t, 'st' => (int) ( $in['st'] ?? -1 ), 'odm' => (int) ( $s['odm'] ?? 0 ) ) ) );
 		return array( 'ok' => true );
 	}
 	if ( ( $s['typ'] ?? '' ) !== $typ || $t - (int) $s['t'] < $o[3] || $t - (int) $s['t'] > 5400 ) {
 		return new WP_Error( 'udalost', 'Udalosť sa nedá započítať.', array( 'status' => 409 ) );
+	}
+	if ( ! mytn_smie_odmenu( $uid ) ) {
+		return new WP_Error( 'udalost', 'Odmena je len v jazde online.', array( 'status' => 409 ) );
 	}
 	if ( $t - (int) $s['odm'] < MYTN_UDALOST_ODSTUP ) {
 		return new WP_Error( 'udalost', 'Od poslednej udalosti prešlo málo času.', array( 'status' => 429 ) );
@@ -61,8 +67,8 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 	}
 	$k = empty( $in['bonus'] ) ? 1 : 1.4;
 	$r = array( 'xp' => (int) round( $o[0] * $k ), 'peniaze' => (int) round( $o[1] * $k ), 'body' => (int) round( $o[2] * $k ) );
-	mytn_pripis( $uid, $r['xp'], $r['peniaze'], 0, false, isset( MYTN_BOCNE[ $typ ] ) ? 'bocna' : 'udalost', false, $r['body'] );
-	mytn_pripis( $uid, 0, 0, 0, false, 'u_' . $typ, false );
+	mytn_pripis( $uid, $r['xp'], $r['peniaze'], 0, false, isset( MYTN_BOCNE[ $typ ] ) || $o[4] ? 'bocna' : 'udalost', false, $r['body'] );
+	mytn_pripis( $uid, 0, 0, 0, false, $o[4] ? 'u_vlastna' : 'u_' . $typ, false );
 	if ( ! in_array( $typ, array( 'presne', 'plynulo' ), true ) ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB -- zdržanie pri zásahu nie je meškanie
 	}

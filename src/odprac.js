@@ -30,7 +30,7 @@ export class Odprac {
   online(h) { return String(h.id)[0] !== 'l'; }
   async potvrd(h, k) {
     let r = { prace: k + 1 }; if (this.online(h)) { r = null; let ch = ''; for (let i = 0; i < 6 && !r; i++) { if (i) await new Promise((z) => setTimeout(z, 3000)); try { r = await this.h.api({ akcia: 'havpraca', havaria: h.id, faza: k }); } catch (e) { ch = e.message; } } if (!r) { this.g = 0; this.pos = 0; return this.h.toast(this.h.esc(ch), 'bad'); } }
-    const G = this.h.graf(), ziv = G.hav.find((q) => q.id === h.id) || h; if ((ziv.prace || 0) < r.prace) ziv.prace = r.prace; this.h.snd.beep(990, 0.2); const od = r.peniaze ? ` +${r.peniaze} €, +${r.xp} XP.` : r.vinnik ? ' Bez odmeny, nehodu si zavinil ty.' : '';
+    const G = this.h.graf(), ziv = G.hav.find((q) => q.id === h.id) || h; if ((ziv.prace || 0) < r.prace) ziv.prace = r.prace; this.h.snd.beep(990, 0.2); const od = r.peniaze ? ` +${r.peniaze} €, +${r.xp} XP.` : r.bez ? ' Bez odmeny, tá je len v jazde online bez cheatu.' : r.vinnik ? ' Bez odmeny, nehodu si zavinil ty.' : '';
     if (r.prace < ODPRAC.length) { this.h.toast(`<b>${ODPRAC[k].n}: hotovo.</b>${od}`, 'ok'); return; }
     ziv.koniec = Math.min(ziv.koniec, r.koniec || Date.now()); G.zmena = true; this.ciel = 0; this.vys = this.T + 12; this.el.hidden = false; this.el.dataset.s = 'ok'; this.H = ''; this.el.innerHTML = `<div class="hl"><b>Trať je prejazdná</b></div><p>Nehodu ste odpratali, čakajúce vlaky sa rozchádzajú.</p>${od ? `<p class="odm2">${od.trim()}</p>` : ''}`; this.h.radio('Dispečer údržby', `Trať ${this.kde(h)} je opäť prejazdná. Ďakujem za rýchlu prácu.`); this.h.hotovo(r);
   }

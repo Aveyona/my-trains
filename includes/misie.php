@@ -154,6 +154,17 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
+/** Zapol hráč v tejto jazde cheat? */
+function mytn_cheat( $uid ) {
+	return (bool) get_user_meta( $uid, 'mytn_cheat', true );
+}
+
+/** Odmena patrí len hráčovi v režime online bez cheatu. */
+function mytn_smie_odmenu( $uid ) {
+	global $wpdb;
+	return ! mytn_cheat( $uid ) && 'online' === $wpdb->get_var( $wpdb->prepare( "SELECT rezim FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
+}
+
 function mytn_misia_rest( WP_REST_Request $q ) {
 	global $wpdb;
 	$uid = get_current_user_id();
@@ -164,6 +175,22 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$now = (int) round( microtime( true ) * 1000 );
 	$st  = mytn_stanice_siet();
 
+	// cheat 666: misia sa zruší a do novej jazdy sa nič nepripisuje
+	if ( 'cheat' === $a ) {
+		if ( empty( $in['on'] ) ) {
+			delete_user_meta( $uid, 'mytn_cheat' );
+		} else {
+			update_user_meta( $uid, 'mytn_cheat', 1 );
+			$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		}
+		return array( 'ok' => true );
+	}
+	if ( ! empty( $in['nova'] ) && in_array( $a, array( 'prijat', 'pretekystart' ), true ) ) {
+		delete_user_meta( $uid, 'mytn_cheat' );
+	}
+	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost' ), true ) ) {
+		return new WP_Error( 'cheat', 'V tejto jazde bol zapnutý cheat, misie a odmeny sa nepočítajú. Začni novú jazdu.', array( 'status' => 409 ) );
+	}
 	if ( 'prijat' === $a && ! empty( $in['gvd'] ) ) {
 		return mytn_gvd_prijat( $uid, (int) $in['gvd'], (int) ( $in['od'] ?? 0 ), $now, max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 );
 	}
@@ -199,7 +226,18 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 			return new WP_Error( 'misia', 'Takúto misiu server nepozná.', array( 'status' => 400 ) );
 		}
 		$km = (int) round( 1.25 * mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) );
-		$p  = MYTN_MISIE[ $druh ];
+		$p  = mytn_misia_druh( $druh );
+		$vl = null; // misia z editora
+		$eur = 80 + $km * $p[0];
+		$xp  = 40 + $km * $p[1];
+		if ( ! empty( $in['vlastna'] ) ) {
+			$vl = mytn_hlavna_over( $uid, (string) $in['vlastna'], $druh, $z, $c, $km );
+			if ( is_wp_error( $vl ) ) {
+				return $vl;
+			}
+			$eur = $vl['eur'] ? $vl['eur'] : $eur;
+			$xp  = $vl['xp'] ? $vl['xp'] : $xp;
+		}
 		$vy = 0;
 		if ( ! empty( $in['ponuka'] ) ) { // ponuka od výpravcu
 			$vy = (int) $wpdb->get_var( $wpdb->prepare( "SELECT od FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'misia' AND ciel = %d", (int) $in['ponuka'], $uid, $c ) ); // phpcs:ignore WordPress.DB
@@ -207,8 +245,8 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		$pr   = 'servis' === $druh ? max( 0, min( 4, (int) ( $in['prace'] ?? 0 ) ) ) : 0; // počet pracovísk na trati
 		$plan = min( $now + (int) ( $km / $p[2] * 3600000 * 1.6 ) + 1200000 + $pr * 180000, max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1], 'data' => wp_json_encode( array( 'prace' => $pr ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-		return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1] );
+		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => $eur, 'xp' => $xp );
 	}
 
 	$m = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d AND user_id = %d AND stav = 'ide'", (int) ( $in['id'] ?? 0 ), $uid ) ); // phpcs:ignore WordPress.DB

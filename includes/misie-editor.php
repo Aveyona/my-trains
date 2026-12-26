@@ -1,0 +1,228 @@
+<?php
+/**
+ * My Trains: misie upravené v administrácii (option mytn_misie_moje). Hlavné misie = úlohy, ktoré si hráč vyberie pred jazdou,
+ * bočné misie = úlohy počas jazdy, sadzby = odmena za km podľa druhu vlaku. Predvolené misie sú v src/misie.js a src/udalosti.js,
+ * tu sa ukladajú len zmeny a nové misie. Odmenu vždy určuje server.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_DRUHY_MISII = array( 'osobak', 'rychlik', 'ic', 'nocny', 'naklad', 'servis', 'rusen' );
+
+function mytn_misie_moje() {
+	$o = get_option( 'mytn_misie_moje' );
+	$o = is_array( $o ) ? $o : array();
+	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ) );
+}
+
+/** Číslo v rozsahu. */
+function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
+	return is_numeric( $v ) ? max( $lo, min( $hi, (int) round( (float) $v ) ) ) : $d;
+}
+
+function mytn_text( $v, $n ) {
+	return mb_substr( trim( sanitize_text_field( is_scalar( $v ) ? (string) $v : '' ) ), 0, $n );
+}
+
+/** Zoznam krátkych textov. */
+function mytn_texty( $v, $max = 8 ) {
+	$o = array();
+	foreach ( is_array( $v ) ? array_slice( $v, 0, $max ) : array() as $t ) {
+		$t = mytn_text( $t, 240 );
+		if ( '' !== $t ) {
+			$o[] = $t;
+		}
+	}
+	return $o;
+}
+
+/** Index stanice podľa názvu, -1 = neznáma. */
+function mytn_stanica_index( $n ) {
+	static $m = null;
+	if ( null === $m ) {
+		$m = array();
+		foreach ( mytn_stanice_siet() as $i => $s ) {
+			$m[ $s[0] ] = $i;
+		}
+	}
+	return $m[ $n ] ?? -1;
+}
+
+/** Očistí jednu hlavnú misiu, null = neplatná. */
+function mytn_hlavna_clean( $s ) {
+	$n = mytn_text( $s['nazov'] ?? '', 70 );
+	$d = (string) ( $s['druh'] ?? '' );
+	if ( '' === $n || ! in_array( $d, MYTN_DRUHY_MISII, true ) ) {
+		return null;
+	}
+	$zac  = mytn_text( $s['zac'] ?? '', 80 );
+	$ciel = mytn_text( $s['ciel'] ?? '', 80 );
+	$zac  = mytn_stanica_index( $zac ) >= 0 ? $zac : '';
+	$ciel = mytn_stanica_index( $ciel ) >= 0 ? $ciel : '';
+	if ( '' !== $zac && $zac === $ciel ) {
+		return null;
+	}
+	$od = mytn_cislo( $s['kmod'] ?? 10, 3, 700, 10 );
+	return array(
+		'nazov'  => $n,
+		'druh'   => $d,
+		'zap'    => empty( $s['zap'] ) ? 0 : 1,
+		'zac'    => $zac,
+		'ciel'   => $ciel,
+		'kmod'   => $od,
+		'kmdo'   => max( $od + 5, mytn_cislo( $s['kmdo'] ?? 60, 5, 800, 60 ) ),
+		'co'     => mytn_text( $s['co'] ?? '', 40 ),
+		'rus'    => substr( sanitize_key( (string) ( $s['rus'] ?? '' ) ), 0, 20 ),
+		'supr'   => substr( sanitize_key( (string) ( $s['supr'] ?? '' ) ), 0, 40 ),
+		't'      => mytn_text( $s['t'] ?? '', 300 ),
+		'z'      => mytn_text( $s['z'] ?? '', 300 ),
+		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 100000 ),
+		'xp'     => mytn_cislo( $s['xp'] ?? 0, 0, 20000 ),
+		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
+		'opak'   => in_array( $s['opak'] ?? '', array( 'den', 'raz' ), true ) ? $s['opak'] : 'vzdy',
+		'bocne'  => array_slice( array_values( array_filter( array_map( 'strval', array_filter( (array) ( $s['bocne'] ?? array() ), 'is_scalar' ) ), fn( $k ) => (bool) preg_match( '/^[a-z0-9_]{2,16}$/', $k ) ) ), 0, 5 ),
+	);
+}
+
+/** Očistí jednu bočnú misiu, null = neplatná. */
+function mytn_bocna_clean( $k, $s ) {
+	$n = mytn_text( $s['n'] ?? '', 60 );
+	$t = mytn_text( $s['t'] ?? '', 300 );
+	$c = mytn_texty( $s['konce'] ?? array() );
+	if ( '' === $n || '' === $t || ! $c ) {
+		return null;
+	}
+	$kde = in_array( $s['kde'] ?? '', array( 'trat', 'hned', 'brzda' ), true ) ? $s['kde'] : 'stanica';
+	$st  = 'stanica' === $kde ? mytn_text( $s['stan'] ?? '', 80 ) : '';
+	$o   = array(
+		'n'      => $n,
+		'zap'    => empty( $s['zap'] ) ? 0 : 1,
+		'v'      => in_array( $s['v'] ?? '', array( 'os', 'nak' ), true ) ? $s['v'] : 'vs',
+		'kto'    => mytn_text( $s['kto'] ?? '', 40 ) ?: 'Výpravca',
+		'tim'    => in_array( $s['tim'] ?? '', array( 'policia', 'zachranka', 'hasici', 'colnici' ), true ) ? $s['tim'] : '',
+		'kde'    => $kde,
+		'stan'   => mytn_stanica_index( $st ) >= 0 ? $st : '',
+		'stoj'   => mytn_cislo( $s['stoj'] ?? 20, 5, 300, 20 ),
+		'do'     => isset( $s['do'] ) && is_numeric( $s['do'] ) ? mytn_cislo( $s['do'], 0, 1800 ) : null,
+		'lim'    => empty( $s['lim'] ) ? 0 : mytn_cislo( $s['lim'], 20, 200 ),
+		'plyn'   => empty( $s['plyn'] ) ? 0 : 1,
+		'rych'   => empty( $s['rych'] ) ? 0 : 1,
+		't'      => $t,
+		'u'      => mytn_text( $s['u'] ?? '', 200 ),
+		'stoji'  => mytn_text( $s['stoji'] ?? '', 160 ) ?: 'Čakaj, kým nebude hotovo.',
+		'konce'  => $c,
+		'konceB' => array(),
+		'volba'  => null,
+		'dalej'  => null,
+		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 20000 ),
+		'xp'     => mytn_cislo( $s['xp'] ?? 0, 0, 5000 ),
+		'body'   => mytn_cislo( $s['body'] ?? 0, 0, 500 ),
+		'vaha'   => mytn_cislo( $s['vaha'] ?? 2, 1, 5, 2 ),
+		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
+	);
+	$v = $s['volba'] ?? null; // otázka, [tlačidlo, sekundy navyše, vyššia odmena], [tlačidlo]
+	if ( is_array( $v ) && isset( $v[1][0], $v[2][0] ) && '' !== mytn_text( $v[0] ?? '', 200 ) && '' !== mytn_text( $v[1][0], 40 ) && '' !== mytn_text( $v[2][0], 40 ) ) {
+		$o['volba']  = array( mytn_text( $v[0], 200 ), array( mytn_text( $v[1][0], 40 ), mytn_cislo( $v[1][1] ?? 20, 5, 120, 20 ), 1 ), array( mytn_text( $v[2][0], 40 ) ) );
+		$o['konceB'] = mytn_texty( $s['konceB'] ?? array() );
+	}
+	$d = $s['dalej'] ?? null; // druhá časť v ďalšej stanici
+	if ( is_array( $d ) && 'stanica' === $kde ) {
+		$o['dalej'] = array( 'u' => mytn_text( $d['u'] ?? '', 200 ) ?: 'Odovzdaj zásielku.', 'stoj' => mytn_cislo( $d['stoj'] ?? 15, 5, 300, 15 ), 'stoji' => mytn_text( $d['stoji'] ?? '', 160 ) ?: 'Čakaj, kým nebude hotovo.', 't' => mytn_text( $d['t'] ?? '', 300 ) ?: 'Naložené. Odovzdajte v ďalšej stanici na trati.' );
+	}
+	return $o;
+}
+
+/** Očistí celé nastavenie z formulára. */
+function mytn_misie_clean( $in ) {
+	$o = array( 'hlavne' => array(), 'bocne' => array(), 'druhy' => array() );
+	foreach ( is_array( $in['hlavne'] ?? null ) ? array_slice( $in['hlavne'], 0, 200, true ) : array() as $k => $s ) {
+		$m = is_array( $s ) && preg_match( '/^h[a-z0-9]{4,11}$/', (string) $k ) ? mytn_hlavna_clean( $s ) : null;
+		if ( $m ) {
+			$o['hlavne'][ $k ] = $m;
+		}
+	}
+	foreach ( is_array( $in['bocne'] ?? null ) ? array_slice( $in['bocne'], 0, 200, true ) : array() as $k => $s ) {
+		$m = is_array( $s ) && ( isset( MYTN_UDALOSTI[ $k ] ) || preg_match( '/^x[a-z0-9]{4,11}$/', (string) $k ) ) ? mytn_bocna_clean( $k, $s ) : null;
+		if ( $m ) {
+			$o['bocne'][ $k ] = $m;
+		}
+	}
+	foreach ( MYTN_DRUHY_MISII as $d ) {
+		if ( is_array( $in['druhy'][ $d ] ?? null ) ) {
+			$z = MYTN_MISIE[ $d ];
+			$r = $in['druhy'][ $d ];
+			$n = array( 'eur' => mytn_cislo( $r['eur'] ?? $z[0], 0, 500, $z[0] ), 'xp' => mytn_cislo( $r['xp'] ?? $z[1], 0, 500, $z[1] ), 'zap' => empty( $r['zap'] ) ? 0 : 1 );
+			if ( $n !== array( 'eur' => $z[0], 'xp' => $z[1], 'zap' => 1 ) ) {
+				$o['druhy'][ $d ] = $n;
+			}
+		}
+	}
+	return $o;
+}
+
+/** Sadzby druhu: € za km, XP za km, priemerná rýchlosť. */
+function mytn_misia_druh( $d ) {
+	$z = MYTN_MISIE[ $d ];
+	$m = mytn_misie_moje()['druhy'][ $d ] ?? null;
+	return $m ? array( (int) $m['eur'], (int) $m['xp'], $z[2] ) : $z;
+}
+
+/** Bočná misia pre server: XP, €, body, najmenej sekúnd, je vlastná, úroveň; null = neexistuje alebo je vypnutá. */
+function mytn_udalost_def( $k ) {
+	$z = MYTN_UDALOSTI[ $k ] ?? null;
+	$m = mytn_misie_moje()['bocne'][ $k ] ?? null;
+	if ( ! $m ) {
+		return $z ? array( $z[0], $z[1], $z[2], $z[3], false, 1 ) : null;
+	}
+	return empty( $m['zap'] ) ? null : array( (int) $m['xp'], (int) $m['eur'], (int) $m['body'], max( 5, ( $m['dalej'] ? (int) $m['dalej']['stoj'] : (int) $m['stoj'] ) - 2 ), ! $z, (int) $m['uroven'] );
+}
+
+/** Kedy hráč naposledy splnil vlastné hlavné misie: id => čas v sekundách. */
+function mytn_hlavne_hotove( $uid ) {
+	global $wpdb;
+	$o = array();
+	if ( $uid && array_filter( mytn_misie_moje()['hlavne'], fn( $m ) => 'vzdy' !== $m['opak'] ) ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND data LIKE %s ORDER BY id", $uid, '%"vl":"%' ) ) as $r ) { // phpcs:ignore WordPress.DB
+			$d = json_decode( $r->data, true );
+			if ( ! empty( $d['vl'] ) ) {
+				$o[ $d['vl'] ] = (int) ( $r->koniec / 1000 );
+			}
+		}
+	}
+	return $o;
+}
+
+/** Dá sa misia hrať znova? */
+function mytn_hlavna_volna( $m, $kedy ) {
+	return 'vzdy' === $m['opak'] || ! $kedy || ( 'den' === $m['opak'] && wp_date( 'Ymd', $kedy ) !== wp_date( 'Ymd' ) );
+}
+
+/** Overí prijatie vlastnej hlavnej misie; vráti misiu alebo WP_Error. */
+function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km ) {
+	$m  = mytn_misie_moje()['hlavne'][ $id ] ?? null;
+	$zl = fn( $t ) => new WP_Error( 'misia', $t, array( 'status' => 409 ) );
+	if ( ! $m || empty( $m['zap'] ) || $m['druh'] !== $druh || ( $m['zac'] && mytn_stanica_index( $m['zac'] ) !== $z ) || ( $m['ciel'] && mytn_stanica_index( $m['ciel'] ) !== $c ) || ( ! $m['ciel'] && ( $km < $m['kmod'] * 0.45 || $km > $m['kmdo'] * 1.4 ) ) ) {
+		return $zl( 'Táto misia sa medzitým zmenila. Obnov stránku a vyber ju znova.' );
+	}
+	if ( mytn_profil( $uid )['uroven'] < $m['uroven'] ) {
+		return $zl( 'Táto misia je od úrovne ' . $m['uroven'] . '.' );
+	}
+	if ( ! mytn_hlavna_volna( $m, mytn_hlavne_hotove( $uid )[ $id ] ?? 0 ) ) {
+		return $zl( 'raz' === $m['opak'] ? 'Túto misiu si už splnil.' : 'Túto misiu si dnes už splnil, skús ju zajtra.' );
+	}
+	return $m;
+}
+
+/** Nastavenie pre hru: bez vypnutých hlavných misií, so splnenými misiami hráča. */
+function mytn_misie_cfg() {
+	$o = mytn_misie_moje();
+	$h = mytn_hlavne_hotove( get_current_user_id() );
+	$l = array();
+	foreach ( $o['hlavne'] as $k => $m ) {
+		if ( ! empty( $m['zap'] ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
+			$l[] = array( 'id' => (string) $k ) + $m;
+		}
+	}
+	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'] );
+}
