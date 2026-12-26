@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.171.0', '26. 12. 2026', 'Po zrážke s autom alebo človekom príde polícia, vlak čaká na vyšetrenie a určí sa vina. Za každú misiu dostaneš známku 1 až 5, za jednotku o 10 % vyššiu odmenu. Karta rušňovodiča má rebríček za týždeň aj celkovo. O vine, rýchlosti a návestidlách rozhoduje server podľa čiernej skrinky vlaku.' ),
 		array( '0.170.0', '26. 12. 2026', 'Posunovací rušeň 720 „Malý Hektor“ s vlastnou kabínou podľa skutočného stanovišťa' ),
 		array( '0.169.0', '26. 12. 2026', 'Zvuky techniky: nárazníky, spriahadlá a brzdové hadice pri posune, zberač, hlavný vypínač, štartér a ventilátory pri spúšťaní rušňa, autá podľa druhu, motor závor a klaksóny v kolóne, zvuk porúch a dlhšie vykoľajenie' ),
 		array( '0.168.0', '26. 12. 2026', 'Vlastný model má už každá z 907 staníc a zastávok. Pribudlo 265, pri malých zastávkach otvorené plechové, drevené, murované a presklené prístrešky s lavičkou. Kde chýba fotka, je vzhľad vymyslený podľa okolia.' ),
