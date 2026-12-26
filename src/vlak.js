@@ -62,7 +62,7 @@ export class Vlak {
   vlecRusen(id) {
     const L = Vlak.rusen(id.slice(1).toLowerCase()), s = L.spec, G = new THREE.Group(), dva = s.diely > 1 && L.par, ps = posunDielu(s); for (const o of [L.body, L.head]) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); G.add(o); } if (L.lamps) for (const l of L.lamps) l.white.visible = l.red.visible = false; if (L.halo) L.halo.visible = false; let B = L.bogies;
     if (dva) { const p = L.par; p.body.position.set(0, 0, ps / 2); p.body.rotation.set(0, 0, 0); for (const o of [L.body, L.head]) o.position.z = -ps / 2; G.add(p.body); const b = p.bogies || []; if (b.length === 2) { for (const [q, z] of [[L.bogies[1], -ps / 2 + s.bogie], [b[0], ps / 2 - s.bogie]]) { q.position.set(0, 0, z); q.rotation.set(0, 0, 0); G.add(q); } B = [L.bogies[0], b[1]]; } stredne(L).forEach((m, j) => { const z = stredZ(L, s, j) - ps / 2; [m.body, ...m.bogies].forEach((q, i) => { q.position.set(0, 0, z + (i ? (i > 1 ? m.e : -m.e) : 0)); q.rotation.set(0, 0, 0); G.add(q); }); }); }
-    this.scene.add(G, ...B); return { t: { m: { id, nazov: 'Rušeň ' + id.slice(1), napis: ['', ''], nakl: true } }, z: dva && B !== L.bogies ? { len: s.len + ps, bogie: ps / 2 + s.bogie, mass: s.mass, bv: s.bv } : { len: s.len, bogie: s.bogie, mass: s.mass, bv: s.bv }, G, B, dv: [], seats: [], n: 0, D: 0, vnut: [] };
+    this.scene.add(G, ...B); return { zb: L.zberac, t: { m: { id, nazov: 'Rušeň ' + id.slice(1), napis: ['', ''], nakl: true } }, z: dva && B !== L.bogies ? { len: s.len + ps, bogie: ps / 2 + s.bogie, mass: s.mass, bv: s.bv } : { len: s.len, bogie: s.bogie, mass: s.mass, bv: s.bv }, G, B, dv: [], seats: [], n: 0, D: 0, vnut: [] };
   }
   /** rozloženie vozňov za rušňom, dĺžka, hmotnosť a brzdy podľa this.loko a this.voz */
   prepocitaj() {

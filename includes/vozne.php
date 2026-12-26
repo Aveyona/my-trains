@@ -20,6 +20,43 @@ function mytn_odtiahnute( $now ) {
 	} ) );
 }
 
+/** Prázdne vlaky zo staníc (assets/odstavene.json), ktoré si niekto vzal: číslo => array( čas, hráč ). Po dni sa objaví nový. */
+function mytn_stanicne_vzate( $now ) {
+	$o = get_transient( 'mytn_stanicne' );
+	return array_filter( is_array( $o ) ? $o : array(), function ( $q ) use ( $now ) {
+		return $q[0] > $now - DAY_IN_SECONDS * 1000;
+	} );
+}
+
+function mytn_stanicne_vezmi( $uid, $in, $now ) {
+	$id = (int) ( $in['stan'] ?? 0 );
+	$o  = mytn_stanicne_vzate( $now );
+	if ( ! empty( $in['vrat'] ) ) { // prestup sa nepodaril
+		if ( isset( $o[ $id ] ) && $o[ $id ][1] === $uid && $o[ $id ][0] > $now - 120000 ) {
+			unset( $o[ $id ] );
+			set_transient( 'mytn_stanicne', $o, DAY_IN_SECONDS );
+		}
+		return array( 'ok' => true );
+	}
+	$d = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/odstavene.json' ), true );
+	$q = null;
+	foreach ( is_array( $d ) ? $d['s'] : array() as $r ) {
+		if ( $r[0] === $id ) {
+			$q = $r;
+			break;
+		}
+	}
+	if ( ! $q || ! mytn_vozne_pri( $uid, $q[5], $q[6], $now ) ) {
+		return new WP_Error( 'vozne', 'Nestojíš pri tomto vlaku, skús to o chvíľu.', array( 'status' => 400 ) );
+	}
+	if ( isset( $o[ $id ] ) ) {
+		return new WP_Error( 'vozne', 'Tento vlak už vzal iný rušňovodič.', array( 'status' => 409 ) );
+	}
+	$o[ $id ] = array( $now, $uid );
+	set_transient( 'mytn_stanicne', $o, DAY_IN_SECONDS );
+	return array( 'ok' => true );
+}
+
 function mytn_vozne_install() {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -90,6 +127,9 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 		$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $h, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 		$wpdb->insert( $wpdb->prefix . 'mytn_spravy', array( 'od' => $uid, 'komu' => $h, 'typ' => 'odtiahnute', 'text' => '', 'ciel' => -1, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true );
+	}
+	if ( 'voznestan' === $in['akcia'] ) {
+		return mytn_stanicne_vezmi( $uid, $in, $now );
 	}
 	if ( 'voznevezmi' === $in['akcia'] ) {
 		$id = (int) ( $in['vozne'] ?? 0 );
