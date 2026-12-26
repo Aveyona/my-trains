@@ -14,13 +14,17 @@ Trebišov|Michalovce|Strážske|Humenné|Medzilaborce|Čierna nad Tisou|Galanta|
 Banská Bystrica|Brezno|Žiar nad Hronom|Lučenec|Fiľakovo|Plešivec|Rožňava|Kúty|Malacky""".replace('\n', '|').split('|')
 OKOLIE, KRAJ, NAJ, NAJ_VOZNOV = 900, 14, 7, 9
 EL_OS, EL_N = {1: ['350', '362', '361', '162', '363'], 2: ['350', '263', '361', '362', '363']}, {1: ['363', '163', '183', '131'], 2: ['363', '240', '230', '383']}
-DI_OS, DI_N = ['754', '757', '750'], ['751', '752', '742', '771', '721', '754']  # osobné a nákladné vlaky
+DI_OS, DI_N = ['754', '757', '750'], ['751', '752', '742', '770', '771', '721', '754', '781']  # osobné a nákladné vlaky
 MOT = ['812', '811', '813']  # veľké jednotky majú priveľa plôch, na odstavnej koľaji by spomaľovali hru
-POSUN = ['742', '721', '771']
-DL = {'350': 16.74, '754': 16.5, '757': 16.5, '750': 16.5, '751': 16.5, '752': 16.5, '742': 13.58, '721': 13.28, '771': 17.24, '383': 18.98, '240': 16.44, '230': 16.44, '183': 18.94, '131': 34.42, '110': 14.4, '210': 14.4,
-      '811': 13.97, '812': 13.97, '813': 28.82, '840': 38.47, '861': 57.95, '460': 122.5, '671': 79.2, '660': 106, 'EAS': 14.04, 'FAL': 12.54, 'ZAS': 14.5, 'ZAE': 14.5, 'GAG': 16.5, 'SGS': 19.74, 'RES': 19.9, 'LAA': 20.4}
-OSOBNE = [['B', 'B', 'BC'], ['B', 'BC', 'B', 'BDS'], ['A', 'AP', 'B', 'B', 'BC'], ['B', 'BC', 'BDS', 'WR', 'A'], ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'], ['BC', 'LE', 'WL'], ['B', 'BC']]
-NAKLAD = ['EAS', 'FAL', 'ZAS', 'ZAE', 'GAG', 'SGS', 'RES', 'LAA']
+POSUN = ['742', '720', '721', '770', '771']
+DL = {'350': 16.74, '754': 16.5, '757': 16.5, '750': 16.5, '751': 16.5, '752': 16.5, '742': 13.58, '720': 12.44, '721': 13.28, '770': 17.24, '771': 17.24, '781': 17.55, '383': 18.98, '240': 16.44, '230': 16.44, '183': 18.94, '131': 34.42, '110': 14.4, '210': 14.4,
+      '811': 13.97, '812': 13.97, '813': 28.82, '840': 38.47, '861': 57.95, '460': 122.5, '671': 79.2, '660': 106, 'EAS': 14.04, 'FAL': 12.54, 'ZAS': 14.5, 'ZAE': 14.5, 'GAG': 16.5, 'SGS': 19.74, 'RES': 19.9, 'LAA': 20.4,
+      'EAN': 15.74, 'ES': 10, 'GBQ': 14.02, 'HBI': 14.02, 'HAD': 16.52, 'TAE': 16.52, 'RIL': 19.9, 'SHI': 12.04, 'UAC': 14.45, 'ZAC': 15.52, 'TDS': 9.64, 'BMP': 26.4, 'AMP': 26.4}
+OSOBNE = [['B', 'B', 'BC'], ['B', 'BC', 'B', 'BDS'], ['A', 'AP', 'B', 'B', 'BC'], ['B', 'BC', 'BDS', 'WR', 'A'], ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'], ['BC', 'LE', 'WL'], ['B', 'BC'],
+          ['BDT', 'BDT', 'BEE'], ['BMP', 'BMP', 'BDT', 'ARP', 'AMP'], ['BDT', 'BEE', 'ARP', 'APE'], ['BMP', 'AMP'], ['DS', 'B', 'BC', 'AB'], ['DS', 'BDT', 'AB'], ['B', 'BC', 'AB']]
+# hlavný druh vozňov a s čím sa v tom istom vlaku mieša; obilie, cement a repa jazdia ako ucelené vlaky
+NAKLAD = {'EAS': ['EAN', 'FAL', 'RES'], 'EAN': ['EAS', 'SHI', 'RES'], 'FAL': ['EAS', 'GAG'], 'ZAS': ['ZAE', 'ZAC'], 'ZAE': ['ZAS', 'ZAC'], 'ZAC': ['ZAE', 'ZAS'], 'GAG': ['TAE', 'GBQ', 'HBI'], 'SGS': ['RES', 'LAA'], 'RES': ['SGS', 'RIL', 'EAS'], 'LAA': ['SGS', 'RIL'],
+          'GBQ': ['HBI', 'TAE'], 'HBI': ['GBQ', 'HAD'], 'HAD': ['HBI', 'TAE'], 'TAE': ['HAD', 'GBQ'], 'RIL': ['SHI', 'TAE'], 'SHI': ['RIL', 'EAN'], 'TDS': [], 'UAC': [], 'ES': []}
 dl = lambda v: DL.get(v[1:] if v[0] == 'R' else v, 24.5 if v[0] != 'R' else 16.8)
 
 
@@ -71,7 +75,7 @@ def suprava(r, k, nap, L):
     elif druh == 'motor': V = ['R' + r.choice(MOT)]
     elif druh == 'osobny': V = ['R' + rus] + r.choice(OSOBNE)
     else:
-        a, n = r.choice(NAKLAD), r.randint(3, NAJ_VOZNOV - 1); b = r.choice(NAKLAD) if r.random() < 0.4 else a
+        a, n = r.choice(sorted(NAKLAD)), r.randint(3, NAJ_VOZNOV - 1); b = r.choice(NAKLAD[a]) if NAKLAD[a] and r.random() < 0.5 else a
         V = ([] if druh == 'vozne' else ['R' + rus]) + [a] * (n - n // 3) + [b] * (n // 3)
     while len(V) > 1 and sum(map(dl, V)) > L: V.pop()
     if sum(map(dl, V)) > L: V = ['R742']
