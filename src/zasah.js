@@ -36,6 +36,8 @@ export class Zasah {
   constructor(h) { this.h = h; this.m = new THREE.MeshLambertMaterial({ vertexColors: true }); this.G = null; this.faza = ''; this.L = []; this.t = 0; this.postup = 0; this.zvuk = 0; }
   /** tím je pri vlaku alebo v ňom a pracuje */
   get namieste() { return this.faza === 'pracuje'; }
+  /** je ešte niekto z tímu vo vozni alebo vo dverách? */
+  get vnutri() { return this.L.some((c) => !c.hotovy && (c.voz || c.U.some((q) => q.u === 'dvere'))); }
   get ef() { return efekty(this.h.scene); }
   reset() {
     for (const c of this.L) c.zahod(); this.L = []; if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.m) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
@@ -105,7 +107,7 @@ export class Zasah {
     this.C = [0, 1, 2, 3].map((i) => { const c = this.uniforma(V, { doplnky: spolu(vesta, prilba(0x1b1f23)), nastroj: i % 2 ? null : stit }), D = i < 2 ? d : dr; c.D = D; c.r = 2.6; if (!(i % 2)) c.vzdy = 'nesie'; this.zAuta(c, i, this.pri(D, 1.3 + (i % 2) * 0.9), 2.6); c.cakaj(1.6 - (i % 2) * 0.3); if (!D.nad) c.dvere(D, 1).robi(() => { this.vPraci(); this.prehliadka(c, i < 2 ? 1 : 4); }); else c.robi(() => { this.vPraci(); this.obchodz(c, i); }); return c; });
   }
   o_hrozba() { const { C, d } = this, p = (this.P = this.clen(CIV[2])); p.vzdy = 'puta'; if (!d.nad) { p.voz = d.w; p.lz = C[0].voz ? C[0].lz : 0; p.g.visible = true; } else p.na(...this.pri(d, 1.2)); p.dom = C[0].dom; [C[0], p, C[1], C[2], C[3]].forEach((c, i) => { const D = c.D || d, bol = c.voz; c.zrus(); if (bol && !D.nad) c.vozen(D.z).cakaj((i < 3 ? i : i - 2.5) * 1.6).dvere(D, -1); c.chod(...this.pri(D, 1.5)); this.domov(c, 1.7); }); }
-  s_dieta() { const { d, T } = this, c = this.uniforma(T), b = this.uniforma(T), v = this.pri(d, 2.2, 1.6); this.C = [c, b]; this.zAuta(c, 0, this.pri(d, 1.4)); if (!d.nad) c.dvere(d, 1).vozen(5); c.robi(() => this.vPraci()).cakaj(9999, 'klaci'); this.zAuta(b, 1, v).cakaj(9999, 'mava', this.otoc(v, d.von)); }
+  s_dieta() { const { d, T } = this, c = this.uniforma(T), b = this.uniforma(T), v = this.pri(d, 2.2, 1.6); this.C = [c, b]; this.zAuta(c, 0, this.pri(d, 1.4)); if (!d.nad) c.dvere(d, 1).robi(() => this.vPraci()).vozen(5); else c.robi(() => this.vPraci()); c.cakaj(9999, 'klaci'); this.zAuta(b, 1, v).cakaj(9999, 'mava', this.otoc(v, d.von)); }
   o_dieta() { const { d, C } = this, p = this.clen({ hore: 0x2a7ac4, dole: 0x2f3a4c, ciapka: 0x141518 }, { m: 0.64 }); if (!d.nad) { p.voz = d.w; p.lz = 5; p.lx = 0.2; p.g.visible = true; } else p.na(...this.pri(d, 1.2)); [C[0], p].forEach((c, i) => { const bol = c.voz; c.zrus(); if (bol) c.vozen(d.z).cakaj(i * 0.9).dvere(d, -1); c.r = 1.1; c.dom = [C[0].dom[0] + i * 0.5, C[0].dom[1] + i * 0.3]; c.chod(...this.pri(d, 1.5, i * 0.5)); this.domov(c, 1.1); }); C[1].zrus().cakaj(4, 'mava'); this.domov(C[1]); }
   /** slávny spevák: polícia drží uličku, fanúšikovia jasajú a fotia */
   s_vip() {
