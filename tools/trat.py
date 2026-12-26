@@ -36,7 +36,7 @@ dist = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1])
 seg = {}
 adj = collections.defaultdict(set)
 for wid, (nd, t) in W.items():
-    if t.get('railway') != 'rail' or t.get('usage') == 'tourism' or t.get('gauge', '1435').split(';')[0] not in ('1435', '1520'):
+    if t.get('railway') != 'rail' or t.get('gauge', '1435').split(';')[0] not in ('1435', '1520'):
         continue
     main = 0 if t.get('service') else {'main': 2, 'branch': 1}.get(t.get('usage'), 0)
     try:
