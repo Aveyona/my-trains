@@ -3,9 +3,9 @@
 
 Výstup: {"v": [[dĺžka*1e6, šírka*1e6, výška veže v m, päta v m nad morom, tvar, svetlá, dom], …]}
   tvar: 0 štíhly stožiar mobilnej siete, 1 priehradová veža, 2 kotvený stožiar, 3 televízna veža s betónovým driekom
-  svetlá: 0 svieti hrot, 1 bliká hrot, 2 bliká hrot a pod ním svietia a blikajú ďalšie rady
+  svetlá: 0 žiadne, 1 bliká hrot, 2 bliká hrot a pod ním svietia a blikajú ďalšie rady
   dom: 1 = mapa má na tom mieste obrys budovy, ktorý sa nekreslí ako dom
-Vynechané: stožiare na strechách domov, rozhľadne, zvonice, osvetlenie a veže s vlastným modelom v src/modely/stavby.
+Vynechané: stožiare, pri ktorých mapa nemá výšku (okrem televíznych a rozhlasových vysielačov), stožiare na strechách domov, rozhľadne, zvonice, osvetlenie a veže s vlastným modelom v src/modely/stavby.
 
 Použitie: python3 -I tools/vysielace.py veze.json domy.json <priečinok na výškové dlaždice>
   veze.json: [out:json];area["ISO3166-1"="SK"][admin_level=2]->.a;(nwr["man_made"~"^(mast|tower|communications_tower)$"](area.a);nwr["communication:television"](area.a);nwr["communication:radio"](area.a););out center tags;
@@ -46,13 +46,14 @@ def main(veze, domy, tmp):
             if D and not any(D) and h < 40: n['na streche'] += 1; continue
             dom = 1 if D else 0
         if h and h < 12: n['nízke'] += 1; continue
-        tv = bool(re.search(r'vysiela|tvs|tvp|rvs|towercom|televíz|žilina - krížava', txt)) or 'communication:television' in t or 'communication:radio' in t or mm == 'communications_tower'
+        meno = t.get('name', '').lower(); tv = (bool(re.search(r'vysiela|\btvs\b|\btvp\b|\brvs\b|\brrb\b|televíz|krížava', meno)) and not re.search(r'gsm|bts', meno)) or 'communication:television' in t
+        if not h and not tv: n['bez výšky'] += 1; continue
         kon = t.get('tower:construction', '')
-        if not h: h = 42 if 'towercom' in txt or 'vysielač' in txt else 32
+        if not h: h = 40
         tvar = next((k for a, o, k in TVAR if math.hypot((la - a) * 111000, (lo - o) * 73000) < 150 and h > 100), None)
         if tvar is None: tvar = 2 if h > 100 else 1 if kon == 'lattice' or h >= 45 or (tv and h >= 30) else 0
         if 'communication:gsm-r' in t or 'gsm-r' in txt or 'žsr' in txt or 'železnice' in txt: tvar = 0  # stožiar železničnej siete stojí tesne pri koľaji, je štíhly
-        L.append([la, lo, round(h), tvar, 2 if h >= 60 else 1 if h >= 40 or (tv and h >= 30) else 0, dom, tt])
+        L.append([la, lo, round(h), tvar, 2 if h >= 60 else 1 if h >= 40 or tv else 0, dom, tt])
     # to isté miesto zapísané dvakrát (uzol aj obrys): zostane vyšší
     L.sort(key=lambda q: -q[2]); V = []; M = collections.defaultdict(list)
     for q in L:

@@ -8,9 +8,9 @@ function material() {
     vertexShader: `attribute vec4 il; uniform float uT,uNight; varying vec2 vU; varying float vJ;
 void main(){ vec4 mv=modelViewMatrix*vec4(il.xyz,1.0); float d=length(mv.xyz), f=fract(uT/2.0);
   vJ=il.w>0.5?0.04+0.96*smoothstep(0.0,0.10,f)*(1.0-smoothstep(0.42,0.60,f)):0.85; vJ*=exp(-d*0.00006);   // bliká raz za dve sekundy
-  mv.xyz*=1.0-min(0.5,1.6/d); mv.xy+=position.xy*max(1.9,d*0.0062)*(1.0+0.9*uNight); vU=position.xy; gl_Position=projectionMatrix*mv; }`,
+  mv.xyz*=1.0-min(0.5,1.6/d); mv.xy+=position.xy*max(1.25,d*0.0030)*(1.0+0.35*uNight); vU=position.xy; gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `uniform float uNight; varying vec2 vU; varying float vJ;
-void main(){ float d=length(vU); if(d>1.0) discard; float r=0.34-0.13*uNight, j=smoothstep(r,r*0.55,d), z=pow(1.0-d,2.6)*(0.55+0.5*uNight);
+void main(){ float d=length(vU); if(d>1.0) discard; float r=0.58-0.08*uNight, j=smoothstep(r,r*0.55,d), z=pow(1.0-d,2.6)*(0.22+0.12*uNight);
   vec3 c=mix(vec3(1.0,0.02,0.015),vec3(1.0,0.42,0.34),smoothstep(r*0.6,0.0,d)*0.7)*j+vec3(1.0,0.03,0.02)*z; gl_FragColor=vec4(c*vJ,(j*0.95+z*0.25)*vJ);
   #include <colorspace_fragment>
 }` })); }

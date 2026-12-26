@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.234.0', '27. 12. 2026', 'Na mape sú už len vysielače, pri ktorých poznáme výšku, a známe televízne vysielače. Nízke stožiare sú bez svetla a červené svetlá na komínoch a vežiach majú menšiu žiaru.' ),
 		array( '0.233.0', '26. 12. 2026', 'Všetci hráči vidia na cestách tie isté autá: hra ich počíta z mapy a zo spoločného času servera, takže sa nič navyše neposiela. Občas prejde sanitka, hasiči alebo polícia so zapnutými majákmi a sirénou a ostatné autá im uhnú ku kraju. Autá parkujú aj pri domoch, večer ich je viac, a parkoviská pri staniciach sa plnia ráno a v noci sú poloprázdne.' ),
 		array( '0.232.0', '26. 12. 2026', 'Hranie na telefóne: prehľadné hlásenia, tlačidlá pri pákach, displej nezhasne. Map editor: ročné obdobie, časť dňa a čas zo zoznamu' ),
 		array( '0.231.0', '26. 12. 2026', 'Rušeň 749 „Bardotka“ s elektrickým kúrením vlaku' ),
