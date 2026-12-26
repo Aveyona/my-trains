@@ -6,6 +6,7 @@
 - `assets/trains.js`, `modely.js` a `editor.js` sú zostavené súbory. Konflikt v nich sa nerieši ručne, zlúči sa `src/` a spustí `npm run build`.
 - Pri každej zmene zvýšiť verziu (hlavička `Version` aj `MYTN_VERSION` v `my-trains.php`) a pridať riadok do `includes/roadmap.php`. Pomocník je v hedlajner-my (`plugins/my-help/includes/docs/my-trains.php`, zvýšiť `MYHELP_VERSION`).
 - Po odoslaní sa zmena preberie do hedlajner-my nástrojom `tools/sync-my-trains.sh` a odtiaľ sa nahrá na hosting. Otestované zmeny sa nahrávajú hneď, robia sa len rýchle kontroly.
+- Na hosting sa nahráva len nástrojom `tools/upload.py` z hedlajner-my v aktuálnej kópii. Má zámok (naraz nahráva jeden) a staršiu verziu cez novšiu nenahrá. Kód 75 = nahráva niekto iný, skúsiť neskôr. Kód 76 = na webe je novšia verzia, treba zlúčiť najnovší git. V zozname musí byť aj `my-trains.php`.
 - Plán je v My Notes v poznámke `plan-my-trains`, priebežne ju aktualizovať.
 - Repozitár je verejný: nesmú sem ísť heslá, kľúče, osobné údaje ani adresy serverov.
 - Doplnky My Users a My Hermes volať len cez `function_exists()`.
