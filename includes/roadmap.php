@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.201.0', '26. 12. 2026', 'Šrot, štrk a cukrovú repu nakladá a vykladá bager na susednej koľaji' ),
 		array( '0.200.0', '26. 12. 2026', 'Uhlie, kontajnery a drevo nakladá a vykladá dvojcestný bager na susednej koľaji' ),
 		array( '0.199.0', '26. 12. 2026', 'Oprava: pri zložitej krajine sa niektoré nové veci ukázali až po dlhšom čase.' ),
 		array( '0.198.0', '26. 12. 2026', 'Pod obrazovkou načítania sa grafika pripravuje rýchlejšie, počas jazdy po menších dávkach.' ),
