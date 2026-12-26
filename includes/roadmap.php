@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.125.1', '26. 12. 2026', 'Depo je v hlavnom menu pod Nastaveniami.' ),
 		array( '0.125.0', '26. 12. 2026', 'Hlavné misie vznikajú náhodne podľa trate, dostupných rušňov, súprav a skutočného poriadku a majú príbeh. Pribudlo 22 zvláštnych hlavných misií po celom Slovensku a 8 bočných misií.' ),
 		array( '0.124.1', '25. 12. 2026', 'Bratislava-Petržalka podľa satelitu: hala za krytým nástupišťom a naprieč ňou valená presklená klenba s hlavným vchodom z mesta. Pri nových prístreškoch už nerastú stromy na nástupišti.' ),
 		array( '0.124.0', '25. 12. 2026', 'Depo je dlhé 168 m: všetky jednotky v ňom stoja celé a spojené, dajú sa prejsť pešo' ),
