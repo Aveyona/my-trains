@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.163.0', '26. 12. 2026', 'Jazda ako naozaj: brzdy naskakujú postupne od rušňa dozadu, nákladné vozne brzdia a odbrzďujú pomalšie, spriahadlá sa pri rozjazde napínajú vozeň po vozni, preklz kolies cítiť a počuť, kabína sa jemne kýve na výhybkách a stykoch (dá sa vypnúť). Do áut a ľudí na trati môžu naraziť aj automatické vlaky a vlaky iných hráčov.' ),
 		array( '0.162.0', '26. 12. 2026', 'Nákladný rušeň 781 „Sergej“ s vlastnou kabínou podľa skutočného stanovišťa a priechodnou strojovňou' ),
 		array( '0.161.0', '26. 12. 2026', 'Kolízie všetkých vlakov: náraz do odstavených vozňov, zrážky automatických vlakov, vraky vozňov a určenie viny' ),
 		array( '0.160.0', '26. 12. 2026', 'Na odstavných koľajach 56 veľkých staníc stoja prázdne rušne a súpravy, spolu 293. Do prázdneho rušňa sa dá presadnúť (O) alebo ho aj s vozňami pripojiť (G). Na mape sú ich značky. Online si každý vlak vezme len jeden hráč, po dni sa na koľaji objaví znova. Po prestupe sa nový rušeň spúšťa podľa svojho postupu.' ),
