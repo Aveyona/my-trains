@@ -119,8 +119,18 @@ export class Peso {
   skry(vid) { const w = this.vo; if (!w) return; if (w.car) { w.V.voz.forEach((q, i) => { q.G.visible = vid || i !== w.car - 1; }); } else { w.L.body.visible = vid; for (const b of w.L.bogies) b.visible = vid; } }
   /** vlak zmizol (skončil jazdu, odpojil sa, stiahol sa z trate) */
   vyhod() {
-    const { net, toast, world, ces } = this.h, w = this.vo; this.opust(); this.vonku(); let n = null; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - this.x, s.z - this.z); if (!n || d < n.d) n = { d, s, i }; });
-    if (n) { const p = world.platforms.filter((q) => q.st === n.i && q.rows.length > 1)[0], m = p && ces.miesto(p, ces.os(p).L / 2, 0, {}); if (m) Object.assign(this, { x: m.x, y: m.y, z: m.z }); else if (n.d > 60) { this.x = n.s.x + 6; this.z = n.s.z + 6; const y = net.yNear(this.x, this.z, 60); this.y = y ?? this.y; } } this.tri = null; toast('Vlak ' + this.h.esc(w.cislo) + ' skončil jazdu, vystúpil si' + (n ? ' v stanici <b>' + this.h.esc(n.s.name) + '</b>' : '') + '.');
+    const { toast } = this.h, w = this.vo; this.opust(); this.vonku(); const n = this.naPeron(); toast('Vlak ' + this.h.esc(w.cislo) + ' skončil jazdu, vystúpil si' + (n ? ' v stanici <b>' + this.h.esc(n.s.name) + '</b>' : '') + '.');
+  }
+  /** postaví hráča na nástupište najbližšej stanice */
+  naPeron() {
+    const { net, world, ces } = this.h; let n = null; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - this.x, s.z - this.z); if (!n || d < n.d) n = { d, s, i }; });
+    if (n) { const p = world.platforms.filter((q) => q.st === n.i && q.rows.length > 1)[0], m = p && ces.miesto(p, ces.os(p).L / 2, 0, {}); if (m) Object.assign(this, { x: m.x, y: m.y, z: m.z }); else if (n.d > 60) { this.x = n.s.x + 6; this.z = n.s.z + 6; const y = net.yNear(this.x, this.z, 60); this.y = y ?? this.y; } } this.tri = null; return n;
+  }
+  /** poloha pre uloženie jazdy: miesto, výška, smer; vn = cestoval v cudzom vlaku */
+  uloz() { if (!this.on) return null; const r = this.h.net.raw; return { x: +(r.lon + this.x / r.kx).toFixed(6), y: +(r.lat - this.z / r.ky).toFixed(6), v: +(this.y + r.h0).toFixed(2) /* nadmorská výška: začiatok h0 je v každej hre iný */, a: +(this.h.look.yaw % 6.2832).toFixed(2), vn: this.vo ? 1 : 0 }; }
+  /** hráč skončil ako chodec: postaví ho presne tam, kde bol, vlastný vlak stojí zabrzdený */
+  obnov(x, z, y, a) {
+    const { S, vlak, look } = this.h; if (this.on) this.dnu(); if (vlak.car) vlak.vstup(0); Object.assign(S, { v: 0, power: 0, tract: 0, brake: 10, emerg: false, ws: null, sit: S.flip > 0 ? 0 : 1 }); this.on = true; this.vo = null; this.vonku(); Object.assign(this, { x, y, z, vy: 0, L: [], pa: a, px: x, pz: z, dk: 0.8, oko: y, drzY: 2.5 }); look.yaw = a; look.pitch = this.tretia ? -0.08 : 0;
   }
   dnu() { const { S, app } = this.h; this.opust(); this.on = false; this.caka = 0; this.ziada = this.potom = null; S.view = 0; app.dataset.view = 0; app.classList.remove('mt-peso', 'mt-walk'); this.h.zmena(); }
   /** späť na vlastné stanovište */
@@ -152,6 +162,7 @@ export class Peso {
   /** f, r = chôdza vpred a vpravo, beh 0/1 */
   krok(dt, f, r, beh, noc) {
     this.ini_(dt); if (!this.on) return void this.postava(dt); const { S } = this.h; S.power = 0; if (this.caka > 0) { this.caka -= dt; if (this.caka <= 0) { this.caka = 0; const p = this.potom; this.potom = null; if (p) p(); else if (this.ziada) { this.ziada = null; this.h.toast('Rušňovodič neodpovedal.'); } } }
+    if (this.drzY > 0) { this.drzY -= dt; this.tri = null; this.postava(dt); return; } // po návrate počká, kým sa dokreslí okolie
     if ((this.tN += dt) > 0.2) { this.tN = 0; this.panel(); } if (this.caka && !this.vo) f = r = 0; if (this.vo) { this.postava(dt); return this.vnutri(dt, f, r, beh, noc); }
     if ((this.tL -= dt) <= 0) { this.tL = 0.35; this.L = this.vozidla(); }
     for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q), s = m.x < 0 ? -1 : 1; if (Math.abs(m.x) > 1.7 || Math.abs(m.z) > q.L + 0.2) continue; const p = q.G.localToWorld(v.set(s * 2.1, 0, m.z)); this.x = p.x; this.z = p.z; if (Math.abs(q.v) > 0.3 && performance.now() - (this.tU || 0) > 4000) { this.tU = performance.now(); this.h.snd.hit(0.4, 80); this.h.toast('Pozor, vlak! Na poslednú chvíľu si uskočil.', 'bad'); } }
@@ -159,7 +170,7 @@ export class Peso {
       const l = Math.hypot(f, r), d = (beh ? 5 : 1.9) * Math.min(1, l) * Math.min(dt, 0.1), n = Math.ceil(d / 0.25), yaw = this.h.look.yaw, s = Math.sin(yaw), c = Math.cos(yaw), dx = (-s * f + c * r) / l * d / n, dz = (-c * f - s * r) / l * d / n, stoji = this.volne(this.x, this.z), pl = this.h.ploty();
       for (let i = 0; i < n; i++) { let ok = 0; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) { if (!a && !b) continue; const X = this.x + a, Z = this.z + b; if ((stoji && !this.volne(X, Z)) || cezPlot(pl, this.x, this.z, X, Z)) continue; const h = this.podlaha(X, Z, this.y); if (h === null) continue; this.x = X; this.z = Z; ok = 1; if (h > this.y) this.y = h; break; } if (!ok) break; this.krm += d / n; }
       if (this.krm > (beh ? 1.25 : 0.75)) { this.krm = 0; this.h.krokZvuk(beh); } this.bob += d * (beh ? 4.6 : 7.4); }
-    const h = this.podlaha(this.x, this.z, this.y) ?? this.podlaha(this.x, this.z, this.y + 60, false); if (h !== null) { if (this.y > h + 0.02) { this.vy = Math.min(20, this.vy + 9.8 * dt); this.y = Math.max(h, this.y - this.vy * dt); } else { this.y = h; this.vy = 0; } } this.oko = (this.oko ?? this.y) + (this.y - (this.oko ?? this.y)) * Math.min(1, dt * 14); if (Math.abs(this.oko - this.y) > 1.5) this.oko = this.y; this.way = null; this.postava(dt);
+    const h = this.podlaha(this.x, this.z, this.y) ?? (this.h.land.t && this.h.land.at(this.x, this.z) ? this.podlaha(this.x, this.z, this.y + 60, false) : null); /* bez terénu ostane, kde je */ if (h !== null) { if (this.y > h + 0.02) { this.vy = Math.min(20, this.vy + 9.8 * dt); this.y = Math.max(h, this.y - this.vy * dt); } else { this.y = h; this.vy = 0; } } this.oko = (this.oko ?? this.y) + (this.y - (this.oko ?? this.y)) * Math.min(1, dt * 14); if (Math.abs(this.oko - this.y) > 1.5) this.oko = this.y; this.way = null; this.postava(dt);
   }
   vnutri(dt, f, r, beh, noc) {
     const w = this.vo, { look } = this.h; if (!this.zije()) return this.vyhod(); const G = this.G(), ox = this.x, oz = this.z; this.x = G.position.x; this.y = this.oko = G.position.y; this.z = G.position.z;
