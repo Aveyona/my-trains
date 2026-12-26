@@ -153,7 +153,7 @@ export class Peso {
     if (f || r) {
       const l = Math.hypot(f, r), d = (beh ? 5 : 1.9) * Math.min(1, l) * Math.min(dt, 0.1), n = Math.ceil(d / 0.25), yaw = this.h.look.yaw, s = Math.sin(yaw), c = Math.cos(yaw), dx = (-s * f + c * r) / l * d / n, dz = (-c * f - s * r) / l * d / n, stoji = this.volne(this.x, this.z);
       for (let i = 0; i < n; i++) { let ok = 0; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) { if (!a && !b) continue; const X = this.x + a, Z = this.z + b; if (stoji && !this.volne(X, Z)) continue; const h = this.podlaha(X, Z, this.y); if (h === null) continue; this.x = X; this.z = Z; ok = 1; if (h > this.y) this.y = h; break; } if (!ok) break; this.krm += d / n; }
-      if (this.krm > (beh ? 1.25 : 0.75)) { this.krm = 0; this.h.snd.hit(0.08, 60); } this.bob += d * (beh ? 4.6 : 7.4); }
+      if (this.krm > (beh ? 1.25 : 0.75)) { this.krm = 0; this.h.krokZvuk(beh); } this.bob += d * (beh ? 4.6 : 7.4); }
     const h = this.podlaha(this.x, this.z, this.y) ?? this.podlaha(this.x, this.z, this.y + 60, false); if (h !== null) { if (this.y > h + 0.02) { this.vy = Math.min(20, this.vy + 9.8 * dt); this.y = Math.max(h, this.y - this.vy * dt); } else { this.y = h; this.vy = 0; } } this.oko = (this.oko ?? this.y) + (this.y - (this.oko ?? this.y)) * Math.min(1, dt * 14); if (Math.abs(this.oko - this.y) > 1.5) this.oko = this.y; this.way = null;
   }
   vnutri(dt, f, r, beh, noc) {

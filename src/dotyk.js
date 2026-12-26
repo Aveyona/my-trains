@@ -16,7 +16,7 @@ export class Dotyk {
   }
   /** farby podľa kabíny rušňa */
   pult(m) { const q = (m && m.pult) || {}; for (const [k, v] of [['--plech', q.plech || '#3a413c'], ['--tah', q.tah || '#2b8f46'], ['--brzda', q.brzda || '#c63323']]) this.el.style.setProperty(k, v); }
-  tah(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, v)); if (v === S.power && !S.brake) return; S.emerg = false; if (v > 0) S.brake = 0; S.power = v; snd.click(); this.brn(); this.krok(); }
+  tah(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, v)); if (v === S.power && !S.brake) return; S.emerg = false; if (v > 0) S.brake = 0; S.power = v; snd.click(0.4, 'paka'); this.brn(); this.krok(); }
   brzda(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, v)); if (v === S.brake && !S.power) return; const u = v < S.brake; if (v < 10) S.emerg = false; if (v > 0) S.power = 0; S.brake = v; snd.puff(u ? 0.1 : 0.06, u ? 0.5 : 0.35); this.brn(); this.krok(); }
   brn() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* bez vibrácií */ } }
   ponuka(on) { this.V.hidden = !on; this.T.setAttribute('aria-expanded', String(on)); }

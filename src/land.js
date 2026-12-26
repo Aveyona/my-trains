@@ -16,6 +16,7 @@ import { obrys, dlazdice, dotravni, strom, ZP, ZD } from './polia.js';
 import { drevina, ZL } from './les.js';
 import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihriska.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
+import { ZVONY } from './zvony.js';
 import { vody, dno, siet, hladina, kvalitaVody, Odraz } from './voda.js';
 
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
@@ -382,7 +383,7 @@ export class Land {
   }
   /** krytie mapy OSM na teréne (editor) */
   osmKrytie(k) { SHARE.uOsmK.value = k; }
-  reset() { for (const c of this.ch.values()) this.drop(c); this.ch.clear(); }
+  reset() { for (const c of this.ch.values()) this.drop(c); this.ch.clear(); ZVONY.clear(); }
   ready(center) { return this.miss === 0 || (this.miss < 12); }
 }
 
@@ -449,7 +450,7 @@ function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba, rez, priem, V)
         const r = po ? nad(vx, vz, a0, a1, c0, c1, V ? !i && V.t === 'v' : kr.length < 2 && id % 5 === 0, z0, z1, i ? hr : mr) : nad(-vz, vx, c0, c1, -a1, -a0, V ? !i && V.t === 'v' : kr.length < 2 && id % 5 === 0, z0, z1, i ? hr : mr); if (!i) { km = r; hr = r[1]; } }); void hl; }
     if (ar > 60) { const [[x, , z], rh] = km, y = top + rh * 0.5; boxT(tri, x, z, 0.32, y, top + rh + 0.7, [0.3, 0.13, 0.09]); }
   } else { const ct = []; for (let i = 0; i < n; i++) ct.push(new THREE.Vector2(g[2 * i], g[2 * i + 1])); const col = ar > 1500 ? [0.30, 0.31, 0.32] : [0.24, 0.235, 0.225]; for (const f of THREE.ShapeUtils.triangulateShape(ct, [])) { const q = f.map((i) => [ct[i].x, top - 0.02, ct[i].y]); const c = (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]); if (c > 0) tri(q[0], q[2], q[1], col, R, R, R); else tri(q[0], q[1], q[2], col, R, R, R); } }
-  if (church && ar > 60) { const [x, z] = [ax + ux * L * 0.42, az + uz * L * 0.42], y = top + 13; boxT(tri, x, z, 2.4, base, y, [0.68, 0.65, 0.56]); const s = 2.8; for (const [a, b, c, d] of [[-s, -s, s, -s], [s, -s, s, s], [s, s, -s, s], [-s, s, -s, -s]]) tri([x + c, y, z + d], [x + a, y, z + b], [x, y + 11, z], [0.12, 0.17, 0.13], R, R, R); }
+  if (church && ar > 60) { const [x, z] = [ax + ux * L * 0.42, az + uz * L * 0.42], y = top + 13; ZVONY.set(Math.round(x / 8) + ':' + Math.round(z / 8), [x, z]); boxT(tri, x, z, 2.4, base, y, [0.68, 0.65, 0.56]); const s = 2.8; for (const [a, b, c, d] of [[-s, -s, s, -s], [s, -s, s, s], [s, s, -s, s], [-s, s, -s, -s]]) tri([x + c, y, z + d], [x + a, y, z + b], [x, y + 11, z], [0.12, 0.17, 0.13], R, R, R); }
   return TV.druh !== 'plocha' ? top + 3.2 : top;
 }
 function boxT(tri, x, z, r, y0, y1, col) { const R = [0, 0, 0]; for (const [a, b, c, d] of [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]]) { const p = [x + c, y0, z + d], q = [x + a, y0, z + b], u = [x + a, y1, z + b], v = [x + c, y1, z + d]; tri(p, q, u, col, R, R, R); tri(p, u, v, col, R, R, R); } const q = (a, b) => [x + a * r, y1, z + b * r]; tri(q(-1, -1), q(-1, 1), q(1, 1), col, R, R, R); tri(q(-1, -1), q(1, 1), q(1, -1), col, R, R, R); }
