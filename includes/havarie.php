@@ -109,6 +109,11 @@ function mytn_hav_nahlas( $uid, $in, $now ) {
 			$wpdb->update( $t, array( 'data' => wp_json_encode( $d, JSON_UNESCAPED_UNICODE ) ), array( 'id' => $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 			return array( 'id' => (int) $r->id );
 		}
+		// tá istá zrážka sa už vyšetruje: druhá nehoda s tými istými vlakmi nevznikne
+		$r = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE ( ( a = %d AND b = %d ) OR ( a = %d AND b = %d ) ) AND cas > %d ORDER BY id DESC LIMIT 1", $druh, $uid, $uid, $druh, $now - 60000 ) ); // phpcs:ignore WordPress.DB
+		if ( $r ) {
+			return array( 'id' => $r );
+		}
 		$h = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND rezim = 'online' AND cas > %d", $druh, $now - 30000 ) ); // phpcs:ignore WordPress.DB
 		$p = $h ? json_decode( $h->data, true ) : null;
 		$j = mytn_poloha_clean( $z['poz'] ?? null );
@@ -153,12 +158,6 @@ function mytn_hav_nahlas( $uid, $in, $now ) {
 function mytn_hav_ven( $r ) {
 	$d = json_decode( $r->data, true );
 	unset( $d['zac'], $d['pt'] );
-	foreach ( $d['hraci'] ?? array() as $i => $u ) { // vrak má rušeň vo farbách hráča
-		$fa = ! empty( $u['id'] ) ? mytn_farby( (int) $u['id'] ) : array();
-		if ( $fa ) {
-			$d['hraci'][ $i ]['fa'] = $fa;
-		}
-	}
 	return array( 'id' => (int) $r->id, 'cas' => (int) $r->cas, 'koniec' => mytn_hav_koniec( $r, $d ), 'prace' => (int) ( $d['prace'] ?? 0 ), 'tp' => (object) ( $d['tp'] ?? array() ), 'stav' => (object) ( $d['stav'] ?? array() ) ) + $d;
 }
 

@@ -227,10 +227,6 @@ function mytn_sync( WP_REST_Request $q ) {
 	}
 	foreach ( $hr as $k => $h ) {
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
-		$fa = mytn_farby( $h['id'] );
-		if ( $fa ) {
-			$hr[ $k ]['fa'] = $fa; // farby rušňa hráča z depa
-		}
 		$gr = (int) get_user_meta( $h['id'], 'mytn_garaz_rev', true );
 		if ( $gr ) {
 			$hr[ $k ]['gr'] = $gr; // po zmene si hra načíta vzhľad jeho vozidiel znova

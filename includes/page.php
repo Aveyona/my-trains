@@ -135,6 +135,7 @@ function mytn_render() {
 		'supravy' => mytn_supravy(),
 		'misie'   => mytn_misie_cfg(),
 		'cennik'  => mytn_cennik(),
+		'cenyUprav' => MYTN_CENY_UPRAV,
 		'vzhladUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/vzhlad' ) ),
 		'modely'  => (object) mytn_modely_verejne(),
 		'depoSprava' => current_user_can( 'manage_options' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/model' ) ), 'modely' => (object) mytn_modely() ) : null,

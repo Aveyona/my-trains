@@ -177,7 +177,7 @@ export class Online {
   }
   // ---------------------------------------------------------------- havárie
   noveHavarie(H) {
-    const G = this.graf, loc = G.hav.filter((h) => String(h.id)[0] === 'l'), old = JSON.stringify(G.hav.filter((h) => String(h.id)[0] !== 'l').map((h) => [h.id, h.stavV, h.koniec, h.prace])); const N = H.map((h) => ({ ...h, stavV: h.verdikt ? 1 : 0 })); this.hav = N; G.hav = loc.filter((h) => h.koniec > Date.now()).concat(N); if (JSON.stringify(N.map((h) => [h.id, h.stavV, h.koniec, h.prace])) !== old) G.zmena = true;
+    const G = this.graf, loc = G.hav.filter((h) => String(h.id)[0] === 'l'), old = JSON.stringify(G.hav.filter((h) => String(h.id)[0] !== 'l').map((h) => [h.id, h.stavV, h.koniec, h.prace])); const N = H.map((h) => ({ ...h, stavV: h.verdikt ? 1 : 0, hraci: (h.hraci || []).map((u) => ({ ...u, ja: u.id === this.cfg.id })) })); /* vlastný vrak sa nesmie postaviť druhý raz */ this.hav = N; G.hav = loc.filter((h) => h.koniec > Date.now()).concat(N); if (JSON.stringify(N.map((h) => [h.id, h.stavV, h.koniec, h.prace])) !== old) G.zmena = true;
     this.oznamHavarie(N);
     for (const h of N) { const u = h.hraci.find((q) => q.id === this.cfg.id); if (!u) continue; if (!this.h.S.havaria && this.cp && this.h.S.run && this.moja !== h.id && Date.now() - h.cas < 30000) { this.moja = h.id; const b = h.hraci.find((q) => q.id !== this.cfg.id); this.h.narazil(b ? 'h' + b.id : 0); this.vysetri(h.id); } else if (h.id === this.moja && h.verdikt && !this.ukazana) { this.ukazana = h.id; this.verdikt(h); } }
   }
