@@ -55,7 +55,7 @@ function vnutrajsok(B, C) {
   for (const s of [-1, 1]) { const z0 = ZP + 0.12, z1 = ZR - 0.12; for (const o of [0.03, 0.4]) B.rod([s * (IX - o), 2.98, z0], [s * (IX - o), 2.98, z1], 0.018, KOV, 8); for (let z = z0 + 0.06; z < z1; z += 0.17) B.rod([s * (IX - 0.03), 2.97, z], [s * (IX - 0.4), 2.97, z], 0.008, KOV, 6); for (const z of STR) { const x = s > 0 ? IX - 0.62 : -IX + 0.5; lano(B, [[x, 3.28, z - 0.07], [x, 2.92, z - 0.07], [x, 2.88, z], [x, 2.92, z + 0.07], [x, 3.28, z + 0.07]], 0.015, KOV, 8); } }
   return SED;
 }
-let LUD = null; function ludia(SED) { if (LUD) return LUD; const r = nahoda(811), l = new Ludia(4811), plne = SED.map(() => r() < 0.42); SED.forEach((q, i) => { if (plne[i]) l.sedi(q.x, F, q.z, q.ry); }); return (LUD = { geo: l.build(), n: l.n, plne }); }
+let LUD = null; function ludia(SED) { if (LUD) return LUD; const r = nahoda(811), l = new Ludia(4811), plne = SED.map(() => r() < 0.42); SED.forEach((q, i) => { if (plne[i]) l.sedi(q.x, F, q.z, q.ry); }); return (LUD = { geo: l.hotove(SED.filter((_, i) => plne[i])), n: l.n, plne }); }
 
 function exterier(M) {
   const b = new Builder(), sk = new Builder(), { HO, PA, RAM, ST, POD, ZL } = M.f, farba = (y) => (y < 1.0 ? RAM : HO), c0 = [0, 2.2, 0];

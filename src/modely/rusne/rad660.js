@@ -77,7 +77,7 @@ const PLAN = [0, 1, 2, 3].map((t) => { const O = [], p = (x0, x1, a, c, y, y2 = 
   konc(1, HR + 1); konc(-1, kab(t) ? ZC - 0.4 : -HR - 1); p(-ul, ul, -3.3, 3.3, F0); if (t === 1) { p(-0.86, -0.42, -3.3, 3.3, F0); p(-0.86, 0.9, -3.3, -0.75, F0); p(-0.86, 0.7, 2.3, 3.3, F0); }
   for (let i = 1; i < RADY[t].length; i++) { const [a, c] = [RADY[t][i - 1], RADY[t][i]]; if (a[1] < 0 || c[1] > 0) continue; const m = (a[0] + c[0]) / 2; if (a[2].length && c[2].length) p(-1.05, 0, m - 0.12, m + 0.12, a[4]); if (a[3].length && c[3].length) p(0, 1.05, m - 0.12, m + 0.12, a[4]); }
   if (kab(t)) { p(-0.92, 0.92, -10.6, -10.36, F1); p(-0.92, -0.45, -11.15, -10.4, F1); } return O.filter((q) => !(t === 1 && q[0] === -ul && q[2] === -3.3)); });
-const PODL = 0x3c4246, HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(660 + t), l = new Ludia(6600 + t), plne = M.map(() => r() < 0.3); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.build(), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
+const PODL = 0x3c4246, HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(660 + t), l = new Ludia(6600 + t), plne = M.map(() => r() < 0.3); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.hotove(M.filter((_, i) => plne[i])), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
 
 /** podvozok, rázvor 2,4 m, hnací 2,6 m; hnací má motory a kotúče na kolesách */
 function podvozok(farba, hnaci) {

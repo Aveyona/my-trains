@@ -46,7 +46,7 @@ function vnutrajsok(B, C) {
   return SED;
 }
 /** cestujúci: rovnakí zvonku aj zvnútra */
-let LUD = null; function ludia(SED) { if (LUD) return LUD; const r = nahoda(812), l = new Ludia(4812), plne = SED.map(() => r() < 0.46); SED.forEach((q, i) => { if (plne[i]) l.sedi(q.x, F, q.z, q.ry); }); return (LUD = { geo: l.build(), n: l.n, plne }); }
+let LUD = null; function ludia(SED) { if (LUD) return LUD; const r = nahoda(812), l = new Ludia(4812), plne = SED.map(() => r() < 0.46); SED.forEach((q, i) => { if (plne[i]) l.sedi(q.x, F, q.z, q.ry); }); return (LUD = { geo: l.hotove(SED.filter((_, i) => plne[i])), n: l.n, plne }); }
 
 /** jednonápravový pojazd s kolesom 840 mm, vinutými a vzduchovými pružinami */
 export function naprava(farba) {

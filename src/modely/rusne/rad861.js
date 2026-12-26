@@ -71,7 +71,7 @@ const PLAN = [0, 1, 2].map((t) => { const O = [], p = (x0, x1, a, c, y, y2 = y) 
   if (kab(t)) { p(-ul, ul, 0, BOG + 1, F0); p(-1.1, 1.1, 0.02, 1.8, F0); p(-0.3, 0.3, SCK, SCH + 0.2, F1, F0); p(-ul, ul, ZC - 0.6, SCK, F1); p(-1.0, 1.0, -9.35, ZC - 0.2, F1); p(-0.95, -0.42, -10.1, -9.3, F1); p(0.42, 0.95, -10.1, -9.3, F1); }
   else { p(-ul, ul, -HRM - 1, -3.2, F0); p(-1.1, 1.1, -3.25, -1.5, F0); p(0.12, 1.05, -1.6, 1.55, F0); p(-ul, 1.05, 1.22, 1.6, F0); p(-ul, ul, 1.3, HRM + 1, F0); }
   for (let i = 1; i < RADY[t].length; i++) { const [a, c] = [RADY[t][i - 1], RADY[t][i]]; if (a[1] < 0 || c[1] > 0 || a[4] !== c[4]) continue; const m = (a[0] + c[0]) / 2; p(-1.05, 1.05, m - 0.12, m + 0.12, a[4]); } return O; });
-const PODL = 0x4a4f52, HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(861 + t), l = new Ludia(8610 + t), plne = M.map(() => r() < 0.3); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.build(), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
+const PODL = 0x4a4f52, HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(861 + t), l = new Ludia(8610 + t), plne = M.map(() => r() < 0.3); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.hotove(M.filter((_, i) => plne[i])), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
 
 /** podvozok: hnací s prevodovkami na nápravách, rázvor 2,5 m; spoločný (Jakobsov) pod spojom vozňov, rázvor 2,7 m */
 function podvozok(farba, hnaci) {

@@ -60,7 +60,7 @@ function salon(B, t) {
   return M;
 }
 // geometria vnútra a cestujúcich je spoločná pre všetky jednotky v hre
-const PODL = 0x4a4f54, HOT = []; const vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(840 + t), l = new Ludia(8400 + t), plne = M.map(() => r() < 0.42); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.build(), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
+const PODL = 0x4a4f54, HOT = []; const vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(840 + t), l = new Ludia(8400 + t), plne = M.map(() => r() < 0.42); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.hotove(M.filter((_, i) => plne[i])), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
 
 /** náprava s kolesami polomeru R */
 const kolesa = (R) => { const w = new Builder(); for (const s of [-1, 1]) w.rod([s * 0.69, 0, 0], [s * 0.82, 0, 0], R, 0x86827c, 30).rod([s * 0.675, 0, 0], [s * 0.69, 0, 0], R + 0.028, 0x9a9da0, 30).rod([s * 0.82, 0, 0], [s * 0.825, 0, 0], R - 0.07, 0x4b4744, 26).rod([s * 0.825, 0, 0], [s * 0.86, 0, 0], 0.11, 0x6d6862, 14); w.rod([-0.7, 0, 0], [0.7, 0, 0], 0.075, 0x4a4541, 10); const k = new THREE.Mesh(w.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.4 })); k.castShadow = true; k.position.y = R; return k; };

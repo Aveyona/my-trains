@@ -46,7 +46,7 @@ function salon(B, t) {
   } else { for (const s of [-1, 1]) { for (const y of [F + 0.12, F + 0.75, F + 1.35]) { B.box(s * 1.02, y, 6.25, 0.8, 0.025, 0.86, KOV); B.rod([s * 0.62, y + 0.12, 5.83], [s * 0.62, y + 0.12, 6.67], 0.012, CH, 7); } for (const z of [5.83, 6.67]) B.rod([s * 0.62, F, z], [s * 0.62, 3.2, z], 0.018, KOV, 8); } B.box(0.52, 2.1, -4.49, 0.13, 0.28, 0.12, 0xe07a1c).box(0.52, 2.15, -4.425, 0.08, 0.05, 0.01, CI); sklop(-1.0, -4.65, 0); }
   return M;
 }
-const HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(813 + t), l = new Ludia(8130 + t), plne = M.map(() => r() < 0.36); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z, q.ry); }); return { geo: B.build(), lu: l.build(), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
+const HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(813 + t), l = new Ludia(8130 + t), plne = M.map(() => r() < 0.36); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z, q.ry); }); return { geo: B.build(), lu: l.hotove(M.filter((_, i) => plne[i])), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
 /** plán chôdze: obdĺžniky [x0, x1, z0, z1] */
 const PLAN = [0, 1].map((t) => { const O = [[-1.2, 1.15, -5.98, ZC - 0.14], [-0.2, 0.2, ZC - 0.2, ZC + 0.2], [-1.2, 1.2, ZC + 0.12, t ? -4.76 : -4.66], [-UL, UL, -4.8, KO - 0.3], [-0.36, 0.36, KO - 0.4, HR + 1]]; if (!t) O.push([WC[0] + 0.18, 1.2, -4.7, -3.15], [-1.2, UL, 3.2, 4.42], [-0.75, 1.15, 4.75, 6.7]); for (const z of STR[t]) O.push([-1.2, 1.2, z - 0.13, z + 0.13]); return O; });
 

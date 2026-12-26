@@ -113,7 +113,7 @@ const PLAN = [0, 1, 2].map((t) => { const O = [], p = (x0, x1, a, c, y, y2 = y) 
   if (kab(t)) { p(-1.0, -0.8, -10.9, -9.4, F1); p(-1.15, -0.62, -10.42, -10.05, F1); p(-1.05, -0.62, -11.42, -10.76, F1); p(-1.0, 1.0, -11.12, -10.78, F1); }
   return O; });
 // geometria vnútra a cestujúcich je spoločná pre všetky jednotky v hre
-const PODL = 0x4a4f54, HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(671 + t), l = new Ludia(6710 + t), plne = M.map(() => r() < 0.3); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.build(), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
+const PODL = 0x4a4f54, HOT = [], vnutro = (t) => HOT[t] || (HOT[t] = (() => { const B = new Builder(), M = salon(B, t), r = nahoda(671 + t), l = new Ludia(6710 + t), plne = M.map(() => r() < 0.3); M.forEach((q, i) => { if (plne[i]) l.sedi(q.x, q.y, q.z + (q.ry ? 0.06 : -0.06), q.ry); }); return { geo: B.build(), lu: l.hotove(M.filter((_, i) => plne[i])), n: l.n, volne: M.filter((_, i) => !plne[i]) }; })());
 
 /** podvozok, rázvor 2,4 m, hnací 2,6 m, kolesá 920 mm; hnací má motory a kotúče na kolesách */
 function podvozok(farba, hnaci) {

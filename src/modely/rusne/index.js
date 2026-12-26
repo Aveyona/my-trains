@@ -25,6 +25,12 @@ import { muv69, muv69r } from './muv69.js';
 import { rad736 } from './rad736.js';
 import { rad750, rad754, rad756, rad757 } from './rad75x.js';
 
+// NOVÁ JEDNOTKA ALEBO MOTOROVÝ VOZEŇ (spec.osob): treba spraviť aj úpravy pre ľudí, inak zostavenie skončí chybou (tools/zostav.mjs).
+//  1. Sieť cestujúcich postaviť cez Ludia.hotove(S), S = obsadené sedadlá v poradí volania sedi(). Vzor: vnutro(t) v rad861.js, poschodová jednotka rad671.js.
+//  2. Kabína: can(x, z), vSalone(z), volne(x, z), F a pri viacerých výškach podlahy vyska(z, x) a vys; pri viacerých dieloch dvojity a nastavSek.
+//  3. Dvere: spec.osob.dvere, pri dieloch s inými dverami body.userData.par (dv, stred). Od nich sa počítajú cesty, ktorými ľudia chodia (src/vovlaku.js).
+//  4. Rušňovodič: poloha očí v POZ v src/vodic.js, aby sedel aj v automatických vlakoch.
+//  5. Overiť: pred stanicou idú ľudia k dverám v každom diele, po zastavení si sadnú noví, klávesom L sa dá hovoriť.
 export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad756, rad751, rad752, rad742, rad736, rad720, rad721, rad770, rad771, rad781, rad383, rad240, rad230, rad183, rad131, rad110, rad210, rad811, rad812, rad813, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];
 
 import { rozloz, odvodRusen } from '../../moje.js';

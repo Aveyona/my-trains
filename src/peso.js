@@ -175,7 +175,7 @@ export class Peso {
   sadni() {
     const w = this.vo, { toast, look } = this.h; if (!w) { if (!this.zivot || !this.zivot.oslov()) toast('Nikto pri tebe nestojí. Osloviť môžeš cestujúcich, okoloidúcich, výpravcu aj záchranárov.'); return; } if (w.ws) { const s = w.ws; w.ws = null; if (!w.car) { const p = w.cab.vstan(s); w.x = p.x; w.z = p.z; return; } for (const [dx, dz] of [[0, 0.45], [0, -0.45], [0.5, 0.45], [-0.5, 0.45], [0.5, -0.45], [-0.5, -0.45], [0.8, 0.45], [-0.8, 0.45], [0.8, -0.45], [-0.8, -0.45], [1.1, 0.45], [-1.1, 0.45], [1.1, -0.45], [-1.1, -0.45]]) if (w.V.can(s.x + dx, s.z + dz)) { w.x = s.x + dx; w.z = s.z + dz; return; } const O = w.V.voz[w.car - 1].t.m.os; w.x = O[O.length >> 1][1]; w.z = s.z; return; }
     if (w.car) { const c = w.V.con; if (w.typ !== 'odst' && c.car === w.car && Math.hypot(c.x - w.x, c.z - w.z) < 1.5) return toast('<b>Sprievodca:</b> Dobrý deň, kolega. Rušňovodiči lístok nepotrebujú, pokojne si sadnite.'); }
-    const q = w.car ? w.V.volne(w.x, w.z) : w.cab.volne && w.cab.volne(w.x, w.z); if (w.car && this.h.vagon.oslov(q ? q.d : 9)) return; if (!q) return toast(w.car || w.cab.volne ? 'Tu nie je voľné miesto.' : this.rec2()); w.ws = q; look.yaw = q.ry; look.pitch = 0;
+    const q = w.car ? w.V.volne(w.x, w.z) : w.cab.volne && w.cab.volne(w.x, w.z); if (this.h.vagon.oslov(q ? q.d : 9)) return; if (!q) return toast(w.car || w.cab.volne ? 'Tu nie je voľné miesto.' : this.rec2()); w.ws = q; look.yaw = q.ry; look.pitch = 0;
   }
 
   // ---------------------------------------------------------------- pohľad
