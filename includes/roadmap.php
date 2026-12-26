@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.187.0', '26. 12. 2026', 'Oporné múry siahajú presne po vrch svahu, ktorý držia, a voľné plochy pri koľajach v staniciach majú trávu namiesto hnedej zeme.' ),
 		array( '0.186.0', '26. 12. 2026', 'Koniec cestného mosta už nepodhrabe cesta, ktorá ide popod neho, asfalt na mostovku plynulo nadväzuje. Oporné múry sa kreslia len tam, kde naozaj držia svah.' ),
 		array( '0.185.0', '26. 12. 2026', 'Svet okolo chodca: autá pred tebou zabrzdia a vodič zatrúbi, ľudia ti uhnú a klávesom L oslovíš cestujúcich, okoloidúcich, výpravcu, policajtov aj záchranárov. Zrazené auto odvezie odťahovka, zásah príde aj k nehode automatického vlaku a vlaky na vedľajších koľajach pred miestom nehody zastavia.' ),
 		array( '0.184.0', '26. 12. 2026', 'Zrkadlá a rušňovodič v kabíne aj v depe, výhľad z kabíny v depe sedí s oknami' ),

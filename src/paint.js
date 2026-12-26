@@ -16,7 +16,7 @@ let miesto = () => 'juh'; export const setMiesto = (f) => { miesto = f; };
 // na severe je viac lúk (−1), zemiakov a obilia, na juhu kukurica, slnečnica a repka
 const SEVER = [0, 1, 4, -1, 4, 5, -1, 7, -1, 8, -1, 0, 5, -1], JUH = [0, 1, 2, 3, 2, 5, 6, 7, 8, 2, 6, 0];
 export const setRok = (r) => { CROPS = PLODINY[r] || PLODINY.leto; };
-const LAND = { residential: '#6d7b40', industrial: '#85827a', commercial: '#8a877e', retail: '#8a877e', quarry: '#a39a88', cemetery: '#62774a', school: '#788347', hospital: '#788347', kindergarten: '#788347', pitch: '#4c8a37', stadium: '#4c8a37', playground: '#8a8a55', railway: '#7d7566', bus_station: '#6a6a6a', dam: '#8e8c84', track: '#a5613f', military: '#6b7a45', parking: '#5a5b5d', parking_strk: '#918a7c', parking_svetly: '#96928b' };
+const LAND = { residential: '#6d7b40', industrial: '#85827a', commercial: '#8a877e', retail: '#8a877e', quarry: '#a39a88', cemetery: '#62774a', school: '#788347', hospital: '#788347', kindergarten: '#788347', pitch: '#4c8a37', stadium: '#4c8a37', playground: '#8a8a55', railway: '#74734c', bus_station: '#6a6a6a', dam: '#8e8c84', track: '#a5613f', military: '#6b7a45', parking: '#5a5b5d', parking_strk: '#918a7c', parking_svetly: '#96928b' };
 export const ROADS = { motorway: 11, trunk: 9, primary: 8, secondary: 7, tertiary: 6.5, minor: 5.4, service: 4, track: 2.8, path: 1.6, chodnik: 1.9 };
 /** šírka cesty v metroch; jednosmerná vetva má jeden pruh */
 export const sirka = (f) => (f.o && ROADS[f.c] >= 5.4 && ROADS[f.c] <= 8 ? ROADS[f.c] * 0.5 + 1.5 : ROADS[f.c]);
