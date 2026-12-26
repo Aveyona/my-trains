@@ -5,7 +5,7 @@ const CAKA = 40000; // ms, po ktorých dá odchod automatika, keď výpravca neo
 
 export class Spolocne {
   /** h = { app, S, esc, toast, snd, api(telo), on() → Online, mapa() = je otvorená mapa } */
-  constructor(h) { this.h = h; this.d = null; this.ok = -1; this.cak = 0; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-spol'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E); E.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) this[b.dataset.s](b); }); }
+  constructor(h) { this.h = h; this.d = null; this.ok = -1; this.cak = 0; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-spol'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E); E.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) this[b.dataset.s](b); }); setInterval(() => { if (this.d) this.kresli(); }, 700); }
   /** stav zo servera pri každom spojení */
   stav(d) { if (d === undefined) return; const bol = this.d; this.d = d; if (d && d.vediem && d.rola === 'vypravca') this.ok = d.posl; if (!d) this.cak = 0; if (!!bol !== !!d) this.H = ''; this.kresli(); }
   get vediem() { return !!(this.d && this.d.vediem); }
