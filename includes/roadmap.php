@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.123.0', '26. 12. 2026', 'Editor misií v administrácii: hlavné misie pred jazdou, bočné misie počas jazdy a sadzby za km. Peniaze, XP a body sa získavajú len v jazde online, kód 666 misiu zruší a do konca jazdy odmeny vypne.' ),
 		array( '0.122.0', '25. 12. 2026', 'Nová motorová jednotka 861 „Húsenica“: tri nízkopodlažné vozne, dva motory, prechod celým vlakom, kamery namiesto zrkadiel' ),
 		array( '0.121.0', '26. 12. 2026', 'Ďalších 28 staníc s vlastným modelom podľa fotografií, spolu ich je 310. Pribudli staršie, doteraz vynechané: Bytča, Važec, Bardejov, Bratislava-Petržalka, Trstená, Detva, Gemerská Hôrka, Blhovce, Drahovce zastávka, Moldava nad Bodvou mesto a ďalšie. Stromy už neprerastajú cez strechy prístreškov.' ),
 		array( '0.120.2', '26. 12. 2026', 'Ponuka Mapa hráčov v hlavnom menu sa volá Mapa.' ),
