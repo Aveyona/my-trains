@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.219.0', '26. 12. 2026', 'Kúpalisko Bešeňová: bazény s termálnou minerálnou vodou sú tmavohnedé, olivové a žltozelené podľa leteckej snímky, ostatné ostali modré.' ),
 		array( '0.218.0', '26. 12. 2026', 'Nakládku a vykládku s bagrami, vozíkmi, autami a zásobníkom vidno aj pri vlakoch ostatných hráčov' ),
 		array( '0.217.0', '26. 12. 2026', 'Bešeňovské travertíny s hrdzavými terasami, oranžovými potôčikmi a prameňom Medokýš pri trati medzi Liptovskou Teplou a Vlachami.' ),
 		array( '0.216.0', '26. 12. 2026', 'Do iného vlaku sa dá presadnúť vždy, pôvodný vlak už neprekáža: vlak podľa cestovného poriadku prevezme automatika, iný ostane stáť a ak zavadzia na trati, odvezú ho. Prevziať sa dá aj stojaci vlak s rušňovodičom.' ),
