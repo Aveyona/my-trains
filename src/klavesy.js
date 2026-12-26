@@ -4,7 +4,7 @@ export const AKCIE = [
     ['up', 'Pridať ťah, odbrzdiť', 'KeyW', 'ArrowUp'], ['down', 'Ubrať ťah, brzdiť', 'KeyS', 'ArrowDown'], ['emerg', 'Rýchlobrzda (znova = povoliť)', 'Space', 'KeyX'], ['rev', 'Smer vpred / vzad, keď stojíš', 'KeyR'],
     ['vyhL', 'Najbližšia výhybka vľavo', 'KeyQ'], ['vyhP', 'Najbližšia výhybka vpravo', 'KeyE'], ['horn', 'Húkačka', 'KeyH'], ['light', 'Svetlá', 'KeyA', 'KeyP'], ['wiper', 'Stierače', 'KeyD', 'KeyJ'],
     ['spriahlo', 'Odpojiť alebo pripojiť vozne', 'KeyG'], ['cabin', 'Prejsť na druhý koniec vlaku', 'KeyV'], ['krok', 'Ďalší krok pri spúšťaní rušňa', 'KeyN']]],
-  ['Pohľad a mapa', [['view', 'Pohľad: kabína, zvonku, pri trati', 'KeyC'], ['okno', 'Vyzrieť z okienka v stanici', 'KeyF'], ['map', 'Mapa: malá, veľká, schovaná', 'KeyM'], ['hud', 'Skryť údaje', 'KeyU']]],
+  ['Pohľad a mapa', [['view', 'Pohľad: kabína, zvonku, pri trati', 'KeyC'], ['okno', 'Okienko: v stanici vyzrieť, počas jazdy otvoriť', 'KeyF'], ['map', 'Mapa: malá, veľká, schovaná', 'KeyM'], ['hud', 'Skryť údaje', 'KeyU']]],
   ['Vysielačka a správy', [['radio', 'Vysielačka', 'KeyT'], ['chat', 'Nahlásiť poruchu, chat Vlaky', 'KeyB'], ['volba1', 'Prvá odpoveď pri udalosti', 'Digit1', 'Numpad1'], ['volba2', 'Druhá odpoveď pri udalosti', 'Digit2', 'Numpad2']]],
   ['Chôdza', [['walk', 'Vstať, sadnúť si, porozprávať sa', 'KeyL'], ['vlak', 'Do vlaku a späť do rušňa', 'KeyK'], ['chV', 'Dopredu', 'KeyW', 'ArrowUp'], ['chZ', 'Dozadu', 'KeyS', 'ArrowDown'], ['chL', 'Doľava', 'KeyA', 'ArrowLeft'], ['chP', 'Doprava', 'KeyD', 'ArrowRight'], ['beh', 'Rýchlejšie', 'ShiftLeft']]],
 ];

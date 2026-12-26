@@ -3,13 +3,13 @@
 import * as P from './priestor.js';
 import { hlas, menicTon, pulzTon } from './hlasy.js';
 /** skupiny zvukov, ktorých hlasitosť sa dá nastaviť zvlášť (hlas číta prehliadač, nejde cez Web Audio) */
-export const ZVUKY = { lok: 'Rušeň a motory', jazda: 'Kolesá a koľaje', huk: 'Húkačka', dvere: 'Dvere vo vlaku', okolie: 'Priecestia, autá a dážď', rych: 'Pípanie pri prekročení rýchlosti', upoz: 'Ostatné upozornenia', radio: 'Šum vysielačky', hlas: 'Hlas vo vysielačke', stan: 'Rozhlas v stanici a vo vlaku' };
+export const ZVUKY = { lok: 'Rušeň a motory', jazda: 'Kolesá a koľaje', huk: 'Húkačka', dvere: 'Dvere vo vlaku', okolie: 'Priecestia, autá a dážď', priroda: 'Príroda, vietor a ľudia', rych: 'Pípanie pri prekročení rýchlosti', upoz: 'Ostatné upozornenia', radio: 'Šum vysielačky', hlas: 'Hlas vo vysielačke', stan: 'Rozhlas v stanici a vo vlaku' };
 export class Sound {
   constructor() { this.vol = 0.7; this.sk = Object.fromEntries(Object.keys(ZVUKY).map((k) => [k, 1])); }
   setSk(k, v) { this.sk[k] = v; if (this.c && this.g[k]) this.g[k].gain.setTargetAtTime(v, this.c.currentTime, 0.04); }
   /** krátka ukážka skupiny, aj keď je hra pozastavená v menu */
   ukazka(k, potom) {
-    if (!this.c) this.start(); if (!this.c) return; this.mute = false; this.c.resume(); clearTimeout(this.uk); ({ lok: () => { this.click(0.5); this.puff(0.3, 0.7); }, jazda: () => this.kolo(0.6, 70), huk: () => { this.horn(true); setTimeout(() => this.horn(false), 500); }, dvere: () => this.dvere(1, 1), okolie: () => { this.bell(0.8); setTimeout(() => this.bell(0.8), 500); }, rych: () => { for (const t of [0, 420, 840]) setTimeout(() => this.beep(880, 0.12, 0.16, 'rych'), t); }, upoz: () => this.beep(1100, 0.25), radio: () => this.radio(0.7) }[k] || (() => {}))(); this.uk = setTimeout(potom, 1100);
+    if (!this.c) this.start(); if (!this.c) return; this.mute = false; this.c.resume(); clearTimeout(this.uk); ({ lok: () => { this.click(0.5); this.puff(0.3, 0.7); }, jazda: () => this.kolo(0.6, 70), huk: () => { this.horn(true); setTimeout(() => this.horn(false), 500); }, dvere: () => this.dvere(1, 1), priroda: () => this.priroda && this.priroda(), okolie: () => { this.bell(0.8); setTimeout(() => this.bell(0.8), 500); }, rych: () => { for (const t of [0, 420, 840]) setTimeout(() => this.beep(880, 0.12, 0.16, 'rych'), t); }, upoz: () => this.beep(1100, 0.25), radio: () => this.radio(0.7) }[k] || (() => {}))(); this.uk = setTimeout(potom, 1100);
   }
   /** pri každom štarte sa zvuk postaví nanovo: nový výstup sa napojí na práve používané reproduktory alebo slúchadlá */
   start(ctx) {
@@ -20,7 +20,7 @@ export class Sound {
     const c = this.c = ctx || new A(), out = this.out = c.createGain(); out.gain.value = this.vol * 1.25; const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 8; out.connect(lim); lim.connect(c.destination); this.g = {}; for (const k in ZVUKY) { const q = this.g[k] = c.createGain(); q.gain.value = this.sk[k]; q.connect(out); } const an = this.an = c.createAnalyser(); an.fftSize = 1024; lim.connect(an); this.ab = new Float32Array(1024); c.resume();
     // miesto poslucháča: každá skupina ide cez vlastný filter, v tuneli a pri húkačke pribudne ozvena
     const cez = (k, f) => { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = f; q.Q.value = 0.4; for (const z of k) { this.g[z].disconnect(); this.g[z].connect(q); } q.connect(out); return q; };
-    this.stroj = cez(['lok'], 9000); this.spodok = cez(['jazda'], 12000); this.vonok = cez(['huk', 'okolie'], 16000);
+    this.stroj = cez(['lok'], 9000); this.spodok = cez(['jazda'], 12000); this.vonok = cez(['huk', 'okolie', 'priroda'], 16000);
     const oz = (buf, z) => { const g = c.createGain(), k = c.createConvolver(); g.gain.value = 0; k.buffer = buf; for (const q of z) q.connect(g); g.connect(k); k.connect(out); return g; };
     this.tunS = oz(P.tunel(c), [this.stroj, this.spodok, this.vonok]); this.kraS = oz(P.krajina(c), [this.vonok]); this.kraS.gain.value = 0.35;
     const buf = this.buf = P.sum(c), dl = buf.duration, vl = c.createBufferSource(); vl.buffer = P.vlnenie(c); vl.loop = true; vl.start(0, Math.random() * 9);
@@ -46,6 +46,8 @@ export class Sound {
     // húkačka: tóny idú cez membránu a dva zvukovody, potom vzdialenosť
     { const f = this.hf = c.createGain(), w = c.createWaveShaper(), d = this.hd = c.createGain(); f.gain.value = 0.42; w.curve = P.membrana(); f.connect(w); for (const [x, q, a] of [[620, 0.9, 1], [1350, 1.3, 0.75], [2700, 1.2, 0.35]]) { const b = c.createBiquadFilter(), g = c.createGain(); b.type = 'bandpass'; b.frequency.value = x; b.Q.value = q; g.gain.value = a; w.connect(b); b.connect(g); g.connect(d); } d.connect(this.g.huk); }
   }
+  /** všetky trvalé zvuky vlaku stíchnu (depo); update() ich znova rozozvučí */
+  ticho() { if (!this.c) return; const t = this.c.currentTime; for (const k of ['roll', 'rum', 'hiss', 'trenie', 'dazd', 'auta', 'vent', 'vent2', 'hum', 'hum2', 'm1', 'm2', 'm3', 'zub', 'fan', 'comp', 'kom', 'd1', 'd2', 'd3', 'dn', 'tur', 'turs', 'me', 'me2', 'mimo', 'mimo2', 'am1', 'am2', 'amv']) if (this[k]) this[k].g.gain.setTargetAtTime(0, t, 0.1); this.pisk.gain.setTargetAtTime(0, t, 0.1); }
   pause(on) { this.mute = on; if (this.c) { if (on) this.c.suspend(); else this.c.resume(); } }
   set(v) { this.vol = v; if (this.c) this.out.gain.setTargetAtTime(v * 1.25, this.c.currentTime, 0.05); }
   /** hlasitosť, ktorá práve odchádza do reproduktorov (0–1) */
@@ -58,9 +60,9 @@ export class Sound {
     if (this.c.state !== 'running' && !this.mute) this.c.resume();
     if (++this.n % 30 === 0) { this.an.getFloatTimeDomainData(this.ab); if (!Number.isFinite(this.ab[0])) { this.start(); return; } }
     if (this.n % 3) return; // parametre stačí meniť 20-krát za sekundu
-    const t = this.c.currentTime, v = Math.min(260, Math.abs(kmh)), S = (p, x, k = 0.12) => p.setTargetAtTime(x, t, k), q = inside ? 0.8 : 1, near = inside || !o.far ? 1 : o.far, r = Math.min(1, v / 100), tu = o.tun ? 1 : 0;
+    const t = this.c.currentTime, v = Math.min(260, Math.abs(kmh)), S = (p, x, k = 0.12) => p.setTargetAtTime(x, t, k), q = inside ? (this.voz ? (this.voz > 1 ? 0.75 : 0.5) : 0.8) : 1, near = inside || !o.far ? 1 : o.far, r = Math.min(1, v / 100), tu = o.tun ? 1 : 0;
     // kabína tlmí výšky zvonku, strojovňa nie; z diaľky dôjdu len hlbšie tóny
-    S(this.stroj.frequency, o.room ? 14000 : inside ? 2600 : 1500 + 9500 * near); S(this.spodok.frequency, inside ? 1500 : 1300 + 11000 * near); S(this.vonok.frequency, inside ? 1700 : 1800 + 14000 * near); S(this.hd.gain, inside ? 0.85 : 0.25 + 0.75 * near);
+    S(this.stroj.frequency, o.room ? 14000 : inside ? 2600 : 1500 + 9500 * near); S(this.spodok.frequency, inside ? (this.voz ? (this.voz > 1 ? 1300 : 560) : o.okno ? 7000 : 1500) : 1300 + 11000 * near); S(this.vonok.frequency, inside ? (o.okno && !this.voz ? 9000 : 1700) : 1800 + 14000 * near); S(this.hd.gain, inside ? 0.85 : 0.25 + 0.75 * near);
     S(this.tunS.gain, tu * (inside ? 0.5 : 0.9), 0.25); S(this.kraS.gain, tu ? 0 : inside ? 0.3 : 0.55, 0.3); if (this.tu !== undefined && tu !== this.tu && v > 30) this.hit(Math.min(0.8, v / 160), 26); this.tu = tu;
     S(this.roll.g.gain, r * 0.55 * q * near * (1 + tu * 0.35)); S(this.roll.fl.frequency, 220 + v * (inside ? 6 : 12)); S(this.rum.g.gain, r * 0.42 * q * near); S(this.rum.fl.frequency, 300 + v * 5);
     { const a = o.ai, u = a ? Math.min(1, 14 / Math.max(6, a.d)) ** 1.3 * (inside ? 0.8 : 1) : 0, k = a ? Math.min(1, a.v / 33) * u : 0; S(this.mimo.g.gain, k * 1.1, 0.1); S(this.mimo2.g.gain, k * 0.55, 0.1);
@@ -105,7 +107,8 @@ export class Sound {
   beep(f = 1000, len = 0.12, v = 0.16, sk = 'upoz') { if (!this.c) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(0, t + len); o.connect(g); g.connect(this.g[sk]); o.start(t); o.stop(t + len + 0.02); }
   /** píšťalka výpravcu */
   pistala() { if (!this.c) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 2650; l.type = 'square'; l.frequency.value = 34; lg.gain.value = 170; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.setValueAtTime(0.16, t + 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95); o.connect(g); g.connect(this.g.upoz); o.start(t); l.start(t); o.stop(t + 1); l.stop(t + 1); }
-  bell(v) { if (!this.c) return; const c = this.c, t = c.currentTime; for (const [f, a, l] of [[1180, 1, 0.5], [1187, 0.45, 0.42], [2790, 0.4, 0.26], [4620, 0.2, 0.12], [592, 0.25, 0.6]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v * a * 0.35, t); g.gain.exponentialRampToValueAtTime(0.0005, t + l); o.connect(g); g.connect(this.g.okolie); o.start(t); o.stop(t + l + 0.05); } }
+  /** zvonenie priecestia: smer −1 až 1, k = zmena výšky pri približovaní a vzďaľovaní */
+  bell(v, smer = 0, k = 1) { if (!this.c) return; const c = this.c, t = c.currentTime, von = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (von.pan) von.pan.value = smer * 0.85; von.connect(this.g.okolie); for (const [f, a, l] of [[1180, 1, 0.5], [1187, 0.45, 0.42], [2790, 0.4, 0.26], [4620, 0.2, 0.12], [592, 0.25, 0.6]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(v * a * 0.35, t); g.gain.exponentialRampToValueAtTime(0.0005, t + l); o.connect(g); g.connect(von); o.start(t); o.stop(t + l + 0.05); } }
   horn(on) {
     if (!this.c) return; const c = this.c, t = c.currentTime;
     if (on && !this.h) {

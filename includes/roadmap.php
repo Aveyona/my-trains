@@ -64,6 +64,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.143.0', '26. 12. 2026', 'Zvuky okolia: dunenie na moste, pískanie v ostrom oblúku, odrazy od stien a svahov, ráz spriahadiel, vtáky, cvrčky, vietor, hrom, dážď na streche, ľudia v stanici, húkanie a brzdy ostatných vlakov, šumenie zberača, tichší vozeň, ozvena v depe. Kláves F počas jazdy otvorí okienko' ),
 		array( '0.142.1', '26. 12. 2026', 'Oprava: pri prechode z rušňa do vozňov už pohľad nespadne na koľaj, vnútro vozňov sa znova kreslí v jazde aj v depe.' ),
 		array( '0.142.0', '26. 12. 2026', 'Ďalších 37 staníc s vlastným modelom podľa fotografií, spolu ich je 428: Šarišské Lúky, Bánovce nad Ondavou, Pribeník, Brezová pod Bradlom, Hatalov, Budkovce, Gáň, Veľké Uherce, Veľké Bielice, Tesárske Mlyňany, Alekšince, Zbojská a ďalšie.' ),
 		array( '0.141.0', '26. 12. 2026', 'Skutočné športoviská na celom Slovensku podľa OpenStreetMap: futbalové, tenisové, basketbalové, volejbalové, viacúčelové, hokejbalové a detské ihriská, skateparky, jazdiarne, bežecké dráhy a tribúny. Majú čiary, bránky, siete, koše, ploty a sedadlá, v map editore sa dajú vybrať a skryť, vzory sú v Modeloch.' ),
