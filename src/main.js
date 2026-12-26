@@ -675,7 +675,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const tunnel = () => { const e = net.edges[S.front.e]; return e.tu.some((q) => S.front.s > q[0] && S.front.s < q[1]) ? 1 : 0; };
   let last = 0, tI = 0, slow = 0; const cc = new THREE.Vector3();
   /** kreslenie nikdy nečaká na grafickú kartu: čo ešte nemá pripravený program, sa ukáže o chvíľu */
-  function draw() { zostava = lenivo(renderer, kresli); }
+  function draw() { zostava = lenivo(renderer, kresli, 10, nac.on ? 24 : undefined); }
   function kresli() {
     if (!S.front) return;
     camera(); sky.update(cam, 0);
