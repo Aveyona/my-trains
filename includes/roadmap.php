@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.128.0', '26. 12. 2026', 'Ďalších 42 staníc s vlastným modelom podľa fotografií, spolu ich je 352: Rusovce, Bratislava-Lamač, Hlohovec, Hurbanovo, Podhájska, Michaľany, Čaňa, Strážske, Tvrdošín, Oravský Podzámok, Kremnické Bane, Vrbovce a ďalšie.' ),
 		array( '0.127.0', '26. 12. 2026', 'Ďalších 52 hlavných misií pre osobné vlaky, rýchliky, InterCity, nočné a nákladné vlaky, servis trate aj presuny rušňov. K osobným vlakom sa už neprideľujú posunovacie rušne.' ),
 		array( '0.126.0', '26. 12. 2026', 'Nové modely stromov: skutočné konáre, kôra a listy podľa druhu, všetky ročné obdobia. Pribudli buk, hrab, lipa, javor horský, jelša a jarabina, spolu je 22 druhov. V lesoch rastú stromy podľa mapy drevinového zloženia a vegetačných stupňov z Atlasu krajiny SR: borovice na Záhorí, duby v Tríbči, bučiny v Karpatoch, smreky a kosodrevina v Tatrách.' ),
 		array( '0.125.1', '26. 12. 2026', 'Depo je v hlavnom menu pod Nastaveniami.' ),
