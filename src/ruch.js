@@ -36,16 +36,16 @@ export class Ruch {
       const z = c.createGain(), dr = c.createGain(), lp = c.createBiquadFilter(), s = c.createBufferSource(), m = c.createGain(); z.gain.value = 0; dr.gain.value = 0.35; lp.type = 'lowpass'; lp.frequency.value = 17; m.gain.value = 11; s.buffer = snd.buf; s.loop = true; s.connect(lp); lp.connect(m); m.connect(dr.gain); s.start(0, R() * 5); dr.connect(z); z.connect(g.jazda); P.brana(z, g.jazda);
       n.obT = [[2410, 1], [2436, 0.7], [3870, 0.4], [5150, 0.18]].map(([f, a]) => { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = a * 0.5; o.connect(q); q.connect(dr); o.start(); return o; }); n.obluk = z.gain; n.such = sum('highpass', 3300, 0.6, g.jazda); }
     n.od = []; if (!snd.usp) { // odrazy od steny, nástupišťa alebo svahu: krátke oneskorenie na každej strane zvlášť
-      n.od = [-1, 1].map((s) => { const d = c.createDelay(0.2), z = c.createGain(), p = P.smerovac(c, snd.out); d.delayTime.value = 0.02; z.gain.value = 0; p.daj(s * 0.9); snd.spodok.connect(d); d.connect(z); z.connect(p.n); return { d: d.delayTime, g: z.gain }; }); }
+      n.od = [-1, 1].map((s) => { const d = c.createDelay(0.2), z = c.createGain(), p = P.smerovac(c, snd.pod); d.delayTime.value = 0.02; z.gain.value = 0; p.daj(s * 0.9); snd.spodok.connect(d); d.connect(z); z.connect(p.n); return { d: d.delayTime, g: z.gain }; }); }
     { // cvrčky: vysoký tón v rýchlych dávkach
       const z = c.createGain(), am = c.createGain(), l = c.createOscillator(), l2 = c.createOscillator(), a2 = c.createGain(), g1 = c.createGain(), g2 = c.createGain(); z.gain.value = 0; am.gain.value = 0.5; a2.gain.value = 0.5; g1.gain.value = 0.5; g2.gain.value = 0.5; l.type = 'square'; l.frequency.value = 31; l2.type = 'square'; l2.frequency.value = 2.3; l.connect(g1); g1.connect(am.gain); l2.connect(g2); g2.connect(a2.gain); for (const f of [4310, 4465, 4720]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = 0.3; o.connect(q); q.connect(am); o.start(); } am.connect(a2); a2.connect(z); z.connect(g.priroda); P.brana(z, g.priroda); l.start(); l2.start(); n.cvrcky = z.gain; }
     { // cudzí vlak: škrípanie bŕzd a kompresor stojaceho rušňa
       const p = pan(g.jazda), z = c.createGain(); z.gain.value = 0; z.connect(p.n); P.brana(z, p.n); for (const [f, a] of [[1760, 0.5], [1779, 0.35], [2870, 0.3], [4120, 0.15]]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f * (0.97 + R() * 0.06); q.gain.value = a; o.connect(q); q.connect(z); o.start(); } n.cbrz = { g: z.gain, daj: p.daj }; const pk = pan(g.jazda), k = c.createOscillator(), kz = c.createGain(); k.setPeriodicWave(P.valce(c, 2, 1.4, 9)); k.frequency.value = 11; kz.gain.value = 0; k.connect(kz); kz.connect(pk.n); P.brana(kz, pk.n); k.start(); n.ckom = { g: kz.gain, daj: pk.daj }; }
   }
   /** krátky šum: kvapka vzduchu, iskra, krok */
-  puk(kam, typ, f, q, a, l, kedy = 0, smer = 0) { const c = this.c, t = c.currentTime + kedy, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), p = this.pan(kam); p.daj(smer, R() - 0.3); s.buffer = this.h.snd.buf; fl.type = typ; fl.frequency.value = f; fl.Q.value = q; g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(0.0004, t + l); s.connect(fl); fl.connect(g); g.connect(p.n); s.start(t, R() * 5, l + 0.02); }
+  puk(kam, typ, f, q, a, l, kedy = 0, smer = 0) { if (!this.h.snd.miesto(a, kedy + l)) return; const c = this.c, t = c.currentTime + kedy, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), p = this.pan(kam); p.daj(smer, R() - 0.3); s.buffer = this.h.snd.buf; fl.type = typ; fl.frequency.value = f; fl.Q.value = q; g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(0.0004, t + l); s.connect(fl); fl.connect(g); g.connect(p.n); s.start(t, R() * 5, l + 0.02); }
   /** úder ocele do ocele: spriahadlo, náradie v hale */
-  ocel(kam, a, vyska, kedy = 0, smer = 0) { const c = this.c, K = P.kolesa(c), s = c.createBufferSource(), g = c.createGain(), p = this.pan(kam); p.daj(smer, R() - 0.3); s.buffer = K[R() * K.length | 0]; s.playbackRate.value = vyska * (0.94 + R() * 0.12); g.gain.value = a; s.connect(g); g.connect(p.n); s.start(c.currentTime + kedy); }
+  ocel(kam, a, vyska, kedy = 0, smer = 0) { if (!this.h.snd.miesto(a, kedy + 0.5)) return; const c = this.c, K = P.kolesa(c), s = c.createBufferSource(), g = c.createGain(), p = this.pan(kam); p.daj(smer, R() - 0.3); s.buffer = K[R() * K.length | 0]; s.playbackRate.value = vyska * (0.94 + R() * 0.12); g.gain.value = a; s.connect(g); g.connect(p.n); s.start(c.currentTime + kedy); }
   vtak(a, mesto) {
     const c = this.c, [f, roz, k, l, m, tvar] = mesto && R() < 0.7 ? VRABEC : VTAKY[R() * VTAKY.length | 0], p = this.pan(this.h.snd.g.priroda), g0 = c.createGain(), z = f * (0.92 + R() * 0.16); p.daj(R() * 1.8 - 0.9, R() * 2 - 1); g0.gain.value = a * (0.25 + R() * 0.75); g0.connect(p.n); let t = c.currentTime + 0.02;
     for (let i = 0; i < k; i++) { const o = c.createOscillator(), g = c.createGain(), u = z * (1 + (tvar === 3 ? (R() - 0.5) * roz : (i % 2 ? roz : 0) * 0.4)), d = l * (0.8 + R() * 0.4); o.frequency.setValueAtTime(u * (tvar === 1 ? 1 : 1 + roz * 0.5), t); o.frequency.exponentialRampToValueAtTime(u * (tvar === 1 ? 1 - roz * 0.5 : 1 - roz * 0.2), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + d * 0.25); g.gain.linearRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(g0); o.start(t); o.stop(t + d + 0.01); t += d + m * (0.8 + R() * 0.5); }
@@ -65,10 +65,10 @@ export class Ruch {
   /** vlaky v okolí: z grafikonu aj ostatní hráči */
   /** rýchlosť miesta, kde je hráč, v km/h */
   rychlost() { const { S } = this.h, p = this.h.peso && this.h.peso(); return (p && p.on ? (p.vo ? p.rych() : 0) : S.run ? S.v : 0) * 3.6; }
-  *vlaky() { yield* this.h.ai.V; yield* this.h.hraci(); }
+  *vlaky() { yield* this.h.ai.V; yield* this.h.hraci(); if (this.h.posunovaci) yield* this.h.posunovaci(); }
   /** najbližší cudzí vlak pre zvuk míňania; z = najbližší vlak z grafikonu */
   najblizsi(z) {
-    for (const [id, g] of this.h.hraci()) { const L = this.smer(g.L.body.position); let B = L; for (const w of g.V.voz) { const q = this.smer(w.G.position); if (q[1] < B[1]) B = q; } if (B[1] < 900 && (!z || B[1] < z.d)) z = { id, d: B[1], v: g.v, pan: B[0], vp: B[2], dl: L[1], panl: L[0], vpl: L[2], rad: g.rad, el: g.el }; }
+    for (const [id, g] of this.h.posunovaci ? [...this.h.hraci(), ...this.h.posunovaci()] : this.h.hraci()) { const L = this.smer(g.L.body.position); let B = L; for (const w of g.V.voz) { const q = this.smer(w.G.position); if (q[1] < B[1]) B = q; } if (B[1] < 900 && (!z || B[1] < z.d)) z = { id, d: B[1], v: g.v, pan: B[0], vp: B[2], dl: L[1], panl: L[0], vpl: L[2], rad: g.rad, el: g.el }; }
     return z;
   }
 
@@ -105,7 +105,7 @@ export class Ruch {
     // --- vozeň: klimatizácia a tichšie podvozky, pri dverách hlasnejšie
     const voz = dnu && vlak.car && S.run ? 1 : 0; set(n.klima.g, voz * 0.08); snd.voz = voz ? (Math.abs(S.wz || 0) > vlak.pol(vlak.car) - 3.45 ? 2 : 1) : 0;
     // --- počasie
-    const w = a.w ? Math.hypot(a.w[0], a.w[1]) : 2, vi = tu ? 0 : med((w - 1.5) / 11, 0, 1) * (0.55 + 0.45 * Math.sin(this.t * 0.37) * Math.sin(this.t * 0.83 + 1)); set(n.vietor.g, vi * 0.75, 0.7); set(n.vietor2.g, vi * vi * 0.4, 0.7); set(n.vietor.f, 260 + vi * 260, 0.8);
+    const w = a.w ? Math.hypot(a.w[0], a.w[1]) : 2, vi = tu ? 0 : med((w - 1.5) / 11, 0, 1) * (0.55 + 0.45 * Math.sin(this.t * 0.37) * Math.sin(this.t * 0.83 + 1)); set(n.vietor.g, vi * (dnu ? 0.42 : 0.75), 0.7); set(n.vietor2.g, vi * vi * (dnu ? 0.2 : 0.4), 0.7); set(n.vietor.f, 260 + vi * 260, 0.8);
     const kv = dnu && !tu ? (a.dazd || 0) : 0; if (kv > 0.03 && !n.kvap) { const s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = kvapky(this.c); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(snd.g.jazda); s.start(0, R() * 5); n.kvap = g.gain; } if (n.kvap) set(n.kvap, kv * 0.5, 0.6);
     x.burka = d ? d.kod >= 95 : rok === 'leto' && a.dazd > 0.6; if (x.burka && !tu && (this.dHr -= dt) < 0) { this.dHr = 14 + R() * 40; this.hrom(R()); }
     // --- príroda

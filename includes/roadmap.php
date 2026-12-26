@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.179.0', '26. 12. 2026', 'Vyvážený zvuk: kým hovorí vysielačka alebo rozhlas, ostatné zvuky sa stíšia, kabína je pri vyššej rýchlosti tichšia a počet zvukov naraz má strop. Nové zvuky: Posunovač, uviaznuté auto, chodec na trati, tímy pri každej nehode a psy na dvoroch' ),
 		array( '0.178.0', '26. 12. 2026', 'Vozne dlhé 26,4 m (Bmpeer a Ampeer), chôdza vlakom podľa skutočnej dĺžky každého vozňa, súprava Expres' ),
 		array( '0.177.0', '26. 12. 2026', 'Map editor rozlišuje trate: svetlomodrou sú tie, kde budovy stoja podľa mapy, tmavomodrou tie, kde majú aj vzhľad podľa fotografií.' ),
 		array( '0.176.0', '26. 12. 2026', 'Kto zaviní nehodu, tomu sa skončí misia a zaplatí vysokú pokutu: 1 500 € za auto alebo traktor, 2 000 € za motorku alebo nákladné auto, 2 500 € za autobus, 3 000 € za chodca a za zavinenú zrážku vlakov.' ),
