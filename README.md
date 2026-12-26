@@ -61,6 +61,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
 | `includes/kariera.php`, `includes/opotrebenie.php` | oprávnenia a výzvy, opotrebovanie a oprava vlastných vozidiel |
 | `src/upozornenia.js`, `includes/upozornenia.php`, `assets/sw.js` | upozornenia do prehliadača (potrebujú doplnok My Chat) a spolujazdci |
+| `src/tiene.js` | tiene slnka v troch pásmach, úprava shaderov three.js |
 | `src/zmena.js`, `includes/zmena.php` | zmena rušňovodiča: vlaky, ktoré na seba nadväzujú |
 | `includes/zamknute.php` | zamknutý vlak na bočnej koľaji |
 | `includes/navrat.php` | návrat do online vlaku po páde prehliadača alebo internetu |

@@ -72,8 +72,11 @@ export class Depo {
     Object.assign(P, { x: 6.4, y: 3.1, z: a - 4.5, yaw: 2.5, pitch: -0.09 }); if (!smie(P.x, P.y, P.z)) P.z = -18;
   }
   otvor() {
+    this.nastavTiene();
     if (this.otv) return; if (!this.scene) this.postav(); this.otv = true; this.el.hidden = false; this.h.app.classList.add('mt-vdepe'); this.dr.clear(); this.up = this.sup = null; this.von(); const id = this.h.model().id; if (!this.karta || !this.G.vozidla.length) this.karta = this.G.vozidla.length ? 'moje' : 'obchod'; if (!this.G.vozidla.length) this.obch = 'r'; this.vystav({ r: 1, id }); this.menu(true); this.obsah();
   }
+  /** tiene v hale podľa nastavenia: vyp, niz, norm */
+  nastavTiene() { const d = this.slnko, t = this.tiene || 'norm', s = d.shadow, m = t === 'norm' ? 4096 : 1024; if (this.tieneB === t) return; this.tieneB = t; d.castShadow = t !== 'vyp'; if (s.map) { s.map.dispose(); s.map = null; } s.mapSize.set(m, m); s.radius = t === 'norm' ? 0.03 : 1; s.bias = t === 'norm' ? -0.0003 : -0.0008; s.normalBias = t === 'norm' ? 0.02 : 0.07; }
   zavri() { if (!this.otv) return; this.h.renderer.shadowMap.autoUpdate = true; this.kB = ''; this.zahod(); this.sup = null; this.otv = false; this.el.hidden = true; this.h.app.classList.remove('mt-vdepe'); this.dr.clear(); this.vnutri = null; }
 
   // ---------------------------------------------------------------- kabína a vozeň

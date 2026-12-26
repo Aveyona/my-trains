@@ -340,7 +340,7 @@ export class Land {
       for (const f of F('landcover')) if (f.t === 3 && f.c === 'farmland') { if (zz === 12) fields(g, nul, f, Math.max(gx - R, f.x0), Math.max(gz - R, f.z0), Math.min(2 * R, Math.max(f.x1 - f.x0, f.z1 - f.z0)), false); else f1(f, ['#8a8a42', '#96904c', '#6f7f36'][Math.abs(Math.round(f.x0)) % 3]); if (++q % 40 === 0) yield; } yield;
       for (const t of dlazdice(T, zz === 12 ? ZP : ZD, gx - R, gz - R, gx + R, gz + R)) if (t.ok === 1) { dotravni(g, T, t, '#5a7030', '#2a3a1c'); yield; }
       for (const f of F('landuse')) if (f.t === 3) { if (f.c === 'residential') f1(f, '#76784f'); else if (f.c === 'industrial' || f.c === 'quarry' || f.c === 'commercial') f1(f, '#98948a'); } yield;
-      for (const f of F('landcover')) if (f.t === 3) { if (f.c === 'wood') f1(f, '#2a3a1c'); else if (f.c === 'rock') f1(f, '#8b877c'); } yield;
+      for (const f of F('landcover')) if (f.t === 3) { if (f.c === 'wood') f1(f, '#33451f'); else if (f.c === 'rock') f1(f, '#8b877c'); } yield;
       if (zz === 12) { g.lineCap = 'round'; for (const f of F('transportation')) if (f.t === 2 && ROADS[f.c] >= 5 && f.b !== 'tunnel') { g.strokeStyle = '#77756e'; g.lineWidth = Math.max(9, ROADS[f.c]); g.stroke(pathOf(f)); } for (const f of F('waterway')) if (f.t === 2 && f.c === 'river') { g.strokeStyle = '#0000ff'; g.lineWidth = 12; g.stroke(pathOf(f)); } }
       for (const f of F('water')) if (f.t === 3) f1(f, '#0000ff'); yield; img[zz] = { c, d: g.getImageData(0, 0, S, S).data, R, S }; yield;
     }

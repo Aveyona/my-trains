@@ -31,6 +31,7 @@ export function menuHtml(o) {
   <section data-s="nast" class="pl">${hlava('Nastavenia')}<div class="kar" role="tablist" aria-label="Nastavenia">${[['graf', 'Grafika'], ['zvuk', 'Zvuk'], ['hra', 'Hra'], ...(cfg.push ? [['upo', 'Upozornenia']] : [])].map(([k, t], i) => `<button type="button" role="tab" data-kar="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div>
     <div class="mr" data-k2="graf">
       ${pole('Kvalita detailov', seg('q', 'Kvalita detailov', [...Object.entries(o.qual).map(([k, v]) => [k, v.name]), ['vl', 'Vlastná']], ''))}
+      ${pole('Tiene', seg('tien', 'Tiene', [['vyp', 'Vypnuté'], ['niz', 'Nízke'], ['norm', 'Normálne']], ''), 'Normálne sú najkrajšie a ich jemnosť sa riadi kvalitou detailov. Nízke šetria grafickú kartu.')}
       ${pole('Ostrosť obrazu', seg('ostr', 'Ostrosť obrazu', [['auto', 'Automatická'], ['plna', 'Plná'], ['stredna', '80 %'], ['usporna', '60 %']], get('ostrost', 'auto')), 'Automatická sa prispôsobí rýchlosti zariadenia')}
       <label class="po"><b>Vzdialenosť generovania objektov<output data-m="dohladT"></output></b><small>Domy, stromy, stĺpy a stanice okolo vlaku</small><input type="range" min="400" max="4000" step="100" data-m="dohlad"></label>
       <label class="po"><b>Počet stromov<output data-m="stromyT"></output></b><small>Hustota lesov okolo trate</small><input type="range" min="0" max="200" step="5" data-m="stromy"></label>
