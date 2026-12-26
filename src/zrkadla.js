@@ -1,6 +1,12 @@
 // Spätné zrkadlá vlastného rušňa: obraz trate a vlaku za rušňom, kreslí sa len vtedy, keď zrkadlo vidno. Miesto sa hľadá samo tak, aby ho rušňovodič videl cez bočné okno.
 import * as THREE from 'three';
 import { vodic } from './vodic.js';
+import { jeMuv } from './kategorie.js';
+
+/** nájdené miesta zrkadiel podľa kabíny, spoločné pre jazdu aj depo */
+const KES = new WeakMap();
+/** polovica šírky skrine radu id */
+export const sirkaR = (id, spec) => (jeMuv(id) ? 1.11 : spec.osob ? spec.osob.sirka || 1.48 : 1.5);
 
 /** rady, ktoré majú kryty zrkadiel už v modeli: zvonku sa druhé neukazujú */
 const SVOJE = /^(812|840|671)$/;
@@ -12,7 +18,7 @@ const kryt = new THREE.BoxGeometry(W + 0.05, H + 0.05, 0.05).translate(0, 0, -0.
 export class Zrkadla {
   /** h = { scene, renderer, cab(), S, sirka(), nizka() } */
   constructor(h) {
-    this.h = h; this.n = 0; const G = this.G = new THREE.Group(); G.visible = false; h.scene.add(G); this.kam = new THREE.PerspectiveCamera(26, W / H, 0.12, 60000); this.muz = vodic(0); G.add(this.muz); this.kes = new WeakMap();
+    this.h = h; this.n = 0; const G = this.G = new THREE.Group(); G.visible = false; h.scene.add(G); this.kam = new THREE.PerspectiveCamera(26, W / H, 0.12, 60000); this.muz = vodic(0); G.add(this.muz); this.kes = KES;
     this.Z = [-1, 1].map((s) => {
       const rt = new THREE.WebGLRenderTarget(h.nizka() ? 144 : 256, h.nizka() ? 252 : 448, { type: THREE.HalfFloatType }), u = { t: { value: rt.texture }, uR: { value: 0 }, uS: { value: 1 }, uM: { value: 0 } }, g = new THREE.Group();
       const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShaderMaterial({ uniforms: u, vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);\n#include <logdepthbuf_vertex>\n}', fragmentShader: `#include <common>
@@ -43,8 +49,12 @@ export class Zrkadla {
   }
   /** rosa 0–1, mokro 0–1, svetlo 0–1; ukaz(true) ukáže vlastný vlak, ukaz(false) vráti pôvodný stav */
   kresli(cam, rosa, mokro, svetlo, ukaz) {
-    if (!this.G.visible || this.h.S.view !== 0) return; this.n++; this.G.updateMatrixWorld(true); FR.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const { renderer, scene, S } = this.h, f = S.flip > 0 ? 1 : -1, vid = this.Z.filter((z) => { if (!z.ok) return false; z.u.uR.value = this.ka ? 0 : rosa; z.u.uM.value = this.ka ? 0 : mokro; if (this.ka) return true; z.u.uS.value = svetlo; z.g.getWorldPosition(SF.center); SF.radius = 0.25; return FR.intersectsSphere(SF); });
-    const kaz = this.h.nizka() ? 5 : 3; if (!vid.length || this.n % kaz) return; const z = vid[(this.n / kaz | 0) % vid.length], k = this.kam; k.position.copy(z.g.position); if (SVOJE.test(this.h.id())) k.position.z += f * 0.75; /* až za krytom, ktorý je v modeli */ this.G.localToWorld(k.position); k.quaternion.copy(this.G.quaternion).multiply(Q.setFromEuler(new THREE.Euler(-0.045, (f > 0 ? Math.PI : 0) + z.s * 0.05, 0, 'YXZ'))); k.updateMatrixWorld(true);
+    if (!this.G.visible || this.h.S.view !== 0) return; this.n++; this.G.updateMatrixWorld(true); FR.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const { S } = this.h, vid = this.Z.filter((z) => { if (!z.ok) return false; z.u.uR.value = this.ka ? 0 : rosa; z.u.uM.value = this.ka ? 0 : mokro; if (this.ka) return true; z.u.uS.value = svetlo; z.g.getWorldPosition(SF.center); SF.radius = 0.25; return FR.intersectsSphere(SF); });
+    const kaz = this.h.nizka() ? 5 : 3; if (!vid.length || this.n % kaz) return; this.obraz(vid[(this.n / kaz | 0) % vid.length], ukaz);
+  }
+  /** nakreslí obraz jedného zrkadla */
+  obraz(z, ukaz) {
+    const { renderer, scene, S } = this.h, f = S.flip > 0 ? 1 : -1, k = this.kam; k.position.copy(z.g.position); if (SVOJE.test(this.h.id())) k.position.z += f * 0.75; /* až za krytom, ktorý je v modeli */ this.G.localToWorld(k.position); k.quaternion.copy(this.G.quaternion).multiply(Q.setFromEuler(new THREE.Euler(-0.045, (f > 0 ? Math.PI : 0) + z.s * 0.05, 0, 'YXZ'))); k.updateMatrixWorld(true);
     this.G.visible = false; ukaz(true); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(z.rt); renderer.clear(); renderer.render(scene, k); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; ukaz(false); this.G.visible = true;
   }
 }

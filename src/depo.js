@@ -8,6 +8,7 @@ import { Vlak, PODLAHA, paletaMojho, paletaVnutra } from './vlak.js';
 import { hala, smie, HALA } from './hala.js';
 import { farbyRusna, nafarbi } from './farby.js';
 import { celkom, prejdi, rozloz, dielSek } from './dvojica.js';
+import { Zrkadla, sirkaR } from './zrkadla.js';
 import { postupHtml } from './start.js';
 import { suma } from './misie.js';
 import { typ, vzhlad, nastavVzhlad, cenaUprav } from './moje.js';
@@ -38,10 +39,20 @@ export class Depo {
     this.lampy = [-9, 7, 23].flatMap((z) => [-5.25, 5.25].map((x) => { const l = new THREE.PointLight(0xffe6bd, z < 20 ? 62 : 0, 26, 1.6); l.position.set(x, 6.5, z); s.add(l); return l; }));
     const pm = new THREE.PMREMGenerator(R), t = pm.fromScene(s, 0.03, 0.5, 400); s.environment = t.texture; s.environmentIntensity = 0.55; pm.dispose(); this.hemi.intensity = 0.75;
     this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null);
+    // zrkadlá a rušňovodič ako v jazde; S je stav, ktorý trieda zrkadiel inak číta z jazdy
+    const h = this.h, m = () => h.model(); this.zS = { run: true, havaria: null, flip: 1, view: 1 }; this.zrk = new Zrkadla({ scene: s, renderer: R, S: this.zS, id: () => m().zaklad || m().id, cab: () => h.cab(), nizka: h.nizka, sirka: () => sirkaR(m().id, m().spec) }); this.zO = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
   }
   /** rušeň do haly; id = číslo radu alebo kód vlastného */
   dajRusen(id) {
-    this.gL.clear(); this.L = null; if (!id) return; this.h.ukaz(id); const m = this.h.model(), L = this.L = m.exterier(); rozloz(L, m.spec, L.par ? CELO - LZ + m.spec.len / 2 : 0); const zc = L.body.position.z + LZ - m.spec.len / 2; this.rozsah = [zc, zc + celkom(m.spec)]; this.gL.add(L.body, ...L.bogies); if (L.zberac) L.zberac(0); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); for (const o of [L.body, ...(L.par ? [L.par.body] : [])]) o.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, null);
+    this.gL.clear(); this.L = null; this.zNove = 0; if (!id) return; this.h.ukaz(id); const m = this.h.model(), L = this.L = m.exterier(); rozloz(L, m.spec, L.par ? CELO - LZ + m.spec.len / 2 : 0); const zc = L.body.position.z + LZ - m.spec.len / 2; this.rozsah = [zc, zc + celkom(m.spec)]; this.gL.add(L.body, ...L.bogies); if (L.zberac) L.zberac(0); L.lamps.forEach((l, k) => { l.white.visible = !k; l.red.visible = !!k; }); for (const o of [L.body, ...(L.par ? [L.par.body] : [])]) o.traverse((q) => { if (q.isMesh) q.receiveShadow = true; }); nafarbi(L, m, null); if (this.h.cab().dvojity) this.h.cab().nastavSek(0); this.gL.add(this.zrk.G); this.zNove = 1;
+  }
+  /** vlastný rušeň zmizne len pri pohľade z kabíny, v zrkadle ho vidno */
+  ukazL(v) { this.L.body.visible = v; this.L.bogies.forEach((b) => { b.visible = v; }); }
+  /** rušňovodič sedí v kabíne, len keď je hráč vonku; zrkadlá sú na strane stanovišťa, pri ktorom hráč stojí */
+  zrkadla(cam) {
+    if (!this.L) return; const c = this.h.cab(), S = this.zS, V = this.vnutri === 'rusen', i = V ? (c.dvojity ? (c.sek === 1 ? 1 : 0) : this.K.z < (c.os || 0) ? 0 : 1) : 0; S.view = V ? 0 : 1; S.flip = i ? -1 : 1; if (this.vnutri === 'rusen' && c.dvojity && c.sek > 1) { this.zrk.G.visible = false; return; }
+    this.zO.position.copy(c.dvojity ? dielSek(this.L, i).body.position : this.L.body.position); this.zrk.poloz(this.zO); this.zrk.G.updateMatrixWorld(true); const u = (v) => this.ukazL(v || !V);
+    if (V) { cam.updateMatrixWorld(); this.zrk.kresli(cam, 0, 0, 1, u); } else if (this.zNove && this.zrk.Z.some((z) => z.ok)) { this.zNove = 0; for (const z of this.zrk.Z) if (z.ok) this.zrk.obraz(z, u); }
   }
   /** vozne za rušňom, bez rušňa stojí prvý v strede haly */
   dajVozne(K) {
@@ -78,7 +89,7 @@ export class Depo {
   // ---------------------------------------------------------------- každý snímok
   krok(dt) {
     dt = Math.min(dt, 0.1); if (this.spin) { this.spin = 0; nastavVzhlad(this.up.kod, kopia(this.up.d)); this.tZm = performance.now(); } const D = this.dr, o = (a, b) => (D.has(a) ? 1 : 0) - (D.has(b) ? 1 : 0), f = o('f', 'b'), r = o('r', 'l'), u = o('u', 'd'), V = this.vnutri, k = V ? this.K : this.P, sh = D.has('shift') ? 2.6 : 1, s = Math.sin(k.yaw), c = Math.cos(k.yaw);
-    if (V) { const l = Math.hypot(f, r); if (l) { const v = 1.5 * Math.min(sh, 1.8) * dt / l, dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v, can = V === 'rusen' ? this.h.cab().can : (x, z) => Math.abs(z) < 11.45 && this.vlak.can(x, z); if (can(k.x + dx, k.z + dz)) { k.x += dx; k.z += dz; } else if (can(k.x + dx, k.z)) k.x += dx; else if (can(k.x, k.z + dz)) k.z += dz; if (V === 'rusen') { const n = prejdi(this.h.cab(), k.z); if (n !== null) k.z = n; } } } else {
+    if (V) { const l = Math.hypot(f, r); if (l) { const v = 1.5 * Math.min(sh, 1.8) * dt / l, dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v, can = V === 'rusen' ? this.h.cab().can : (x, z) => Math.abs(z) < this.vlak.pol(1) - 0.8 && this.vlak.can(x, z); if (can(k.x + dx, k.z + dz)) { k.x += dx; k.z += dz; } else if (can(k.x + dx, k.z)) k.x += dx; else if (can(k.x, k.z + dz)) k.z += dz; if (V === 'rusen') { const n = prejdi(this.h.cab(), k.z); if (n !== null) k.z = n; } } } else {
       // lietanie smerom pohľadu, plynulý rozbeh
       const q = Math.cos(k.pitch), W = this.W || (this.W = [0, 0, 0]), n = Math.max(1, Math.hypot(f, r, u)), v = 5.2 * sh / n, C = [(-s * q * f + c * r) * v, (Math.sin(k.pitch) * f + u) * v, (-c * q * f - s * r) * v], a = 1 - Math.exp(-dt * 9);
       for (let i = 0; i < 3; i++) W[i] += (C[i] - W[i]) * a; ['x', 'y', 'z'].forEach((e, i) => { const n1 = { x: k.x, y: k.y, z: k.z }; n1[e] += W[i] * dt; if (smie(n1.x, n1.y, n1.z)) k[e] = n1[e]; else W[i] = 0; }); }
@@ -95,9 +106,9 @@ export class Depo {
   }
   kresli() {
     if (!this.treba()) return; this.tK = performance.now(); { const s = this.h.renderer.shadowMap, tz = this.slnko.target.position.z; s.autoUpdate = false; if (this.tK - (this.tZm || 0) < 1500 || tz !== this.tzB) { s.needsUpdate = true; this.tzB = tz; } }
-    const { renderer: R, cam, cabCam } = this.h, V = this.vnutri; cam.fov = V ? 64 : this.up ? 70 : 58; if (this.L) { this.L.body.visible = V !== 'rusen'; this.L.bogies.forEach((b) => { b.visible = V !== 'rusen'; }); } const w = this.vlak.voz[0]; if (w) { w.G.visible = V !== 'vozen'; w.B.forEach((b) => { b.visible = V !== 'vozen'; }); }
+    const { renderer: R, cam, cabCam } = this.h, V = this.vnutri; if (cam.view && cam.view.enabled) cam.clearViewOffset(); /* posun obrazu z menu, inak výhľad nesedí s kabínou */ cam.fov = V ? 64 : this.up ? 70 : 58; if (this.L) { this.ukazL(V !== 'rusen'); } const w = this.vlak.voz[0]; if (w) { w.G.visible = V !== 'vozen'; w.B.forEach((b) => { b.visible = V !== 'vozen'; }); }
     if (V) { const K = this.K, O = V === 'rusen' ? this.gL : this.gV; cabCam.fov = 64; const vk = V === 'rusen' && this.h.cab().vyska; cabCam.far = V === 'rusen' && this.h.cab().dvojity ? 170 : V === 'vozen' || vk ? 70 : 20; cabCam.position.set(K.x, V === 'rusen' ? this.h.cab().eyeStand + (vk ? vk(K.z, K.x) : 0) : PODLAHA + 1.66, K.z); cabCam.rotation.set(K.pitch, K.yaw, 0, 'YXZ'); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).add(O.position); if (V === 'vozen' && w) cam.position.z += w.G.position.z; if (V === 'rusen') { const o = dielSek(this.L, this.h.cab().sek).body.position; cam.position.x += o.x; cam.position.z += o.z; } cam.quaternion.copy(cabCam.quaternion); } else { cam.position.set(this.P.x, this.P.y, this.P.z); cam.rotation.set(this.P.pitch, this.P.yaw, 0, 'YXZ'); }
-    this.zavadza.visible = !this.up; this.osvetli(cam.position.z); cam.updateProjectionMatrix(); this.h.svetla(cam); R.clear(); R.render(this.scene, cam); if (!V) return; R.clearDepth();
+    this.zavadza.visible = !this.up; this.osvetli(cam.position.z); cam.updateProjectionMatrix(); this.h.svetla(cam); this.zrkadla(cam); R.clear(); R.render(this.scene, cam); if (!V) return; R.clearDepth();
     if (V === 'rusen') { const c = this.h.cab(); if (c.sklo) c.sklo.opacity = 1; c.hemi.color.set(0xeef3f5); c.hemi.intensity = 1.0; c.sun.color.set(0xfff1d8); c.sun.intensity = 0.7; c.sun.position.set(-2, 4, -4); c.lamp.forEach((l) => { l.intensity = 1.5; }); R.render(c.scene, cabCam); } else { const v = this.vlak; v.hemi.color.set(0xeef3f5); v.hemi.intensity = 1.25; v.sun.color.set(0xfff1d8); v.sun.intensity = 0.5; v.sun.position.set(-3, 5, -4); R.render(v.sc, cabCam); }
   }
 

@@ -14,7 +14,7 @@ import { Dotyk } from './dotyk.js';
 import { Prvky, VYCH } from './prvky.js';
 import { Pristroje } from './pristroje.js';
 import { Poruchy } from './poruchy.js';
-import { Zrkadla } from './zrkadla.js';
+import { Zrkadla, sirkaR } from './zrkadla.js';
 import { posad } from './vodic.js';
 import { Peso } from './peso.js';
 import { obsad } from './modely/vagony/ludia.js';
@@ -388,7 +388,7 @@ function start(data, napD) {
   const prv = new Prvky(app, { start: (id) => start.klik(id), S, act, snd, toast, cab: () => cab, cam: cabCam, vozen: () => vlak.car > 0, udaje: () => udaje, hodnota: (id) => prist.hodnota(id), ostrek: () => { stier.ostrek(); snd.puff(0.05, 0.7); }, dot: { tah: (v) => dot.tah(v), brzda: (v) => dot.brzda(v) } });
   const prist = new Pristroje({ S, snd, start, VYCH, P: () => prv.P, toast: (t, c) => toast(t, c), cab: () => cab, spec: () => SPEC, vlak: () => vlak, tlak: () => model.tlak || 8.5, pocasie, tunel: () => S.front && tunnel(), noc: () => sky.night, ot: () => diesel.ot, voda: () => diesel.voda });
   const poruchy = new Poruchy({ app, S, snd, toast: (t, c) => toast(t, c), esc, start, prist, prv, spec: () => SPEC, noc: () => sky.night, zap: () => !!store.get('poruchy', 1) && !S.start && !udal.bezi && !neh.bezi && !vPretekoch() && !S.bezN && !S.sleduj && !turbo() && !odprac.akt && !(I.st && I.st.d < 900) }); prist.h.poruchy = poruchy;
-  const zrk = new Zrkadla({ scene, renderer, S, id: () => model.zaklad || model.id, cab: () => cab, nizka: () => qn === 'low', sirka: () => (jeMuv(model.id) ? 1.11 : SPEC.osob ? SPEC.osob.sirka || 1.48 : 1.5) });
+  const zrk = new Zrkadla({ scene, renderer, S, id: () => model.zaklad || model.id, cab: () => cab, nizka: () => qn === 'low', sirka: () => sirkaR(model.id, SPEC) });
   let chyt = null, posun = 0;
   const podM = (e) => { const r = cv.getBoundingClientRect(), z = document.pointerLockElement === cv, x = z ? r.width / 2 : e.clientX - r.left, y = z ? r.height / 2 : e.clientY - r.top; return [menu.hidden && help.hidden ? prv.najdi(x / r.width * 2 - 1, 1 - y / r.height * 2) : null, x, y]; };
   const PAKY = { tah: ['tah', 'power'], brzda: ['brzda', 'brake'], pbrzda: ['pbrzda', 'pb'] };
@@ -561,7 +561,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
 
   // ------------------------------------------------------------ depo
   // počas pozastavenej jazdy si depo vystavuje vlastný rušeň, vlak na trati ostane, aký je
-  let vystava = null; const vDepe = () => (vystava ? vystava.m : model), depo = new Depo({
+  let vystava = null; const vDepe = () => (vystava ? vystava.m : model), depo = new Depo({ nizka: () => qn === 'low',
     app, renderer, cam, cabCam, esc, store, touch, cfg: CFG, svetla: (k) => svetla(k, 0, null, false), model: vDepe, cab: () => (vystava ? vystava.cab || (vystava.cab = vystava.m.interier()) : cab), farby: (id) => mojeFarby[id],
     ukaz: (id) => { const m = najdiRusen(id); vystava = !m || m === model ? null : { m, cab: null }; }, menu: () => { depo.zavri(); vystava = null; openMenu(); }, post: (u, b) => posli(u, b),
     api: async (b) => { const r = await posli(CFG.hrac.garazUrl, b); CFG.hrac.garaz = r.garaz; for (const v of r.garaz.vozidla) if (!depo.up || depo.up.kod !== v.kod) nastavVzhlad(v.kod, v.d); if (r.profil) { CFG.hrac.profil = r.profil; M('prof').innerHTML = profilHtml(r.profil, CFG.hrac.meno, esc); } obnovGaraz(); return r; },
