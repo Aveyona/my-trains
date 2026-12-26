@@ -6,7 +6,7 @@ import { plocha, lano } from './plast.js';
 import { K as S } from './rad75x.js';
 import { CI, CH, AL, F, BG, kapota, zaluzia, zabradlie, spodok, pisar, kabinaVonku, zloz, reflektor, vnutro, opakovac } from './kapota.js';
 
-const L = 8.0, LB = 8.62, Y = 1.85, DY = 0.2, H = 0.83, ZE = 7.45, YV = 3.74, OS = -4.3, HK = 1.07, PIV = 4.33, R = 2.0, KO = 0.525;
+const L = 8.0, LB = 8.62, Y = 1.85, DY = 0.2, H = 0.83, ZE = 7.45, YV = 3.74, OS = -4.3, HK = 1.07, PIV = 4.33, KO = 0.525;
 const P = [[H, Y], [H, YV], [0.81, 3.92], [0.72, 4.09], [0.54, 4.23], [0.28, 4.32], [0, 4.35]], PASY = [2.78, 2.86, 2.94, 3.5, 3.58, 3.66], ZP = OS - HK, ZK = OS + HK;
 const okna = (d) => ({ bok: [[-5.16, -4.67, 2.87 - d, 3.58 - d], [-4.56, -4.06, 2.87 - d, 3.58 - d], [-3.96, -3.46, 2.87 - d, 3.58 - d]], celo: [[0.93, 1.39, 2.88 - d, 3.6 - d]] });
 const KAB = (d) => ({ vmax: 90, os: OS, HK, X: 1.47, H, YS: 3.72 - d, YT: 3.9 - d, plne: 0, pasy: d ? [] : [2.78], okna: okna(d), celo: okna(d).celo, pristr: -0.45 });
@@ -29,7 +29,7 @@ function kapoty(b, f) {
   }
 }
 /** trojnápravový podvozok: kyvné ramená ložísk, vinuté pružiny a tlmiče, rázvor 2 × 2 m */
-function podvozok3(farba) {
+export function podvozok3(farba, R = 2.0) {
   const B = new THREE.Group(), f = new Builder(); for (const s of [-1, 1]) {
     f.box(s * 1.06, 0.93, 0, 0.17, 0.26, 5.7, farba).box(s * 1.06, 0.79, 0, 0.21, 0.03, 5.6, farba); for (const k of [-1, 1]) f.box(s * 1.06, 0.86, k * 2.9, 0.19, 0.34, 0.14, farba);
     for (const z of [-R, 0, R]) { f.box(s * 1.1, KO, z, 0.27, 0.36, 0.36, 0x33373a).rod([s * 1.22, KO, z], [s * 1.3, KO, z], 0.15, 0x7a7f82, 20).rod([s * 1.3, KO, z], [s * 1.31, KO, z], 0.1, 0x55595b, 14); for (let i = 0; i < 4; i++) f.rod([s * 1.3, KO + Math.cos(i * 1.571 + 0.785) * 0.115, z + Math.sin(i * 1.571 + 0.785) * 0.115], [s * 1.318, KO + Math.cos(i * 1.571 + 0.785) * 0.115, z + Math.sin(i * 1.571 + 0.785) * 0.115], 0.016, 0xb3b6b4, 6);

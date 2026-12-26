@@ -87,10 +87,24 @@ export class Maliar {
   stlpec(x, y, w, h, v, max, n, u) { this.box(x - w / 2, y, w, h, this.col('#0c0d0e'), 3); this.box(x - w / 2 + 7, y + 18, w - 14, h - 26, this.sv('#ece8d8'), 2); const Y = (q) => y + h - 14 - (h - 40) * Math.min(1, Math.max(0, q / max)), k = this.sv('#202020'); for (let i = 0; i <= n * 5; i++) { const q = max * i / n / 5; this.ciara(x + 3, Y(q), x + (i % 5 ? 9 : 14), Y(q), i % 5 ? 1 : 1.8, k); if (!(i % 5)) this.T(String(Math.round(q * 10) / 10).replace('.', ','), x + 1, Y(q), 9.5, k, 'right'); } const { g } = this; g.fillStyle = this.sv('#c4301f'); g.beginPath(); g.moveTo(x + 2, Y(v)); g.lineTo(x + w / 2 - 8, Y(v) - 5); g.lineTo(x + w / 2 - 8, Y(v) + 5); g.fill(); this.T(u, x, y + 10, 10, this.sv('#e8e8e0')); }
 }
 
+/** pomôcky na stavbu pultu: plátna, prepínače, tlačidlá, páky; všetko pribúda do skupiny cab a do stavby p */
+export function pultar(mat) {
+  const V3 = new THREE.Vector3(), cab = new THREE.Group(), p = new Builder(), prvky = [], gomb = {}, PR = (id, q, r) => prvky.push({ id, p: q, r }), bodM = (M, x, y, z) => { V3.set(x, y, z).applyMatrix4(M); return [V3.x, V3.y, V3.z]; };
+  /** rovina s plátnom: M = matica (rovina xy, z von z panela), ppm = bodov na meter; bod(cx, cy, h) */
+  const doska = (M, w, h, ppm = 900) => { const mal = new Maliar(Math.round(w * ppm), Math.round(h * ppm)); cab.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h).applyMatrix4(M), new THREE.MeshBasicMaterial({ map: mal.tex, toneMapped: false }))); const bod = (cx, cy, z = 0) => bodM(M, cx / ppm - w / 2, h / 2 - cy / ppm, z); return { mal, bod, krk: (cx, cy, r, col, t = 0.005, z = 0.006) => lano(p, kruznica(30, (a) => bod(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z)), t, col, 7), M }; };
+  /** otočný prepínač; Mk = matica s osou y kolmo na dosku */
+  const gombik = (id, Mk, k = 1) => { const O = new THREE.Group(), W = new THREE.Group(), q = new Builder(), y = (a, d, r, col) => q.rod([0, a, 0], [0, d, 0], r * k, col, 20); O.applyMatrix4(Mk); y(0, 0.004, 0.03, 0x17191a); y(0.004, 0.02, 0.022, 0x0e0f10); q.box(0, 0.026, 0, 0.012 * k, 0.02, 0.046 * k, 0x0b0c0d).box(0, 0.0365, -0.013 * k, 0.003, 0.001, 0.016 * k, 0xf2f2ee); W.name = id; W.add(new THREE.Mesh(q.build(), mat)); O.add(W); cab.add(O); gomb[id] = [W]; PR(id, bodM(Mk, 0, 0.025, 0), 0.034 * k); };
+  /** tlačidlo: d, h = body na doske a nad ňou */
+  const tlac = (id, a, d, e, r, col) => { p.rod(a, d, r + 0.006, CH, 22).rod(d, e, r, col, 22); PR(id, d, r + 0.014); };
+  /** páka alebo volant; M = matica (os y kolmo na dosku, z k rušňovodičovi), točí sa okolo kolmice */
+  const paka = (meno, M, stav, len, nas) => { const O = new THREE.Group(), G = new THREE.Group(), q = new Builder(); O.applyMatrix4(M.clone().multiply(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)))); stav(q); G.add(new THREE.Mesh(q.build(), mat)); G.name = meno; Object.assign(G.userData, { len, nas }); O.add(G); cab.add(O); };
+  const brzdic = (x, y, z, stav) => { const G = new THREE.Group(), q = new Builder(); stav(q); G.add(new THREE.Mesh(q.build(), mat)); G.position.set(x, y, z); G.name = 'pBrzda'; cab.add(G); };
+  return { cab, p, prvky, gomb, PR, bodM, doska, gombik, tlac, paka, brzdic };
+}
 // ---------------------------------------------------------------- vnútro kabíny
 /** K = tvar kabíny, C = farby stien, postav(ctx) = stanovište pre smer −z; vráti páky a kreslenie panela */
 export function vnutro(K, C, von, postav) {
-  const { os, HK, X, YS, H, YT } = K, scene = new THREE.Scene(), root = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, metalness: 0.03 }), b = new Builder(), sk = new Builder(), c = [0, 2.6, os], ZA = os - HK + 0.05, V3 = new THREE.Vector3(); scene.add(root);
+  const { os, HK, X, YS, H, YT } = K, scene = new THREE.Scene(), root = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, metalness: 0.03 }), b = new Builder(), sk = new Builder(), c = [0, 2.6, os], ZA = os - HK + 0.05; scene.add(root);
   for (const S of steny(K)) { stena(b, (u, y) => S.f(u, y, -0.05), S.u0, S.u1, [F, 2.5, YS], S.okna, (y) => (y < 2.5 ? C.dole : C.hore), c, -1); for (const O of S.okna) { const P = obrys(O); lano(b, P.map(([u, y]) => S.f(u, y, -0.056)), 0.022, RUB, 7, true); lano(b, P.map(([u, y]) => S.f(u, y, -0.074)), 0.01, AL, 6, true); sklo(P, (q) => sk.quad(...q.map(([u, y]) => S.f(u, y, -0.03)), 0xffffff)); if (O[5]) b.rod(S.f((O[0] + O[1]) / 2, O[2], -0.04), S.f((O[0] + O[1]) / 2, O[3], -0.04), 0.022, RUB, 8); } }
   // strop: pri bokoch skosený, v strede rovný, z dierovaného plechu; podlaha s gumou
   const x1 = X - 0.05, x2 = 0.82, z0 = os - HK, z1 = os + HK; for (const s of [-1, 1]) { plocha(b, [[s * x1, YS, z0], [s * x1, YS, z1], [s * x2, YT, z1], [s * x2, YT, z0]], C.strop, c, -1); for (const z of [z0 + 0.05, z1 - 0.05]) plocha(b, [[s * x1, YS, z], [s * x2, YS, z], [s * x2, YT, z]], C.hore, c, -1); b.rod([s * x1, YS, z0], [s * x1, YS, z1], 0.014, C.lem, 7).rod([s * x2, YT, z0], [s * x2, YT, z1], 0.012, C.lem, 7); } plocha(b, [[-x2, YT, z0], [x2, YT, z0], [x2, YT, z1], [-x2, YT, z1]], C.strop, c, -1); for (const z of [z0 + 0.05, z1 - 0.05]) plocha(b, [[-x2, YS, z], [x2, YS, z], [x2, YT, z], [-x2, YT, z]], C.hore, c, -1); for (const z of [os - 0.45, os + 0.02, os + 0.48]) b.box(0, YT - 0.004, z, 2 * x2, 0.006, 0.014, C.lem);
@@ -107,16 +121,7 @@ export function vnutro(K, C, von, postav) {
   for (const s of [-1, 1]) { b.box(s * (x1 - 0.03), K.okna.bok[0][2] - 0.05, os, 0.07, 0.035, 2 * HK - 0.3, 0x24282a); b.rod([s * (x1 - 0.05), 3.47, os - 0.7], [s * (x1 - 0.05), 3.47, os + 0.7], 0.022, C.lem, 10); }
 
   // --- stanovište
-  const cab = new THREE.Group(), p = new Builder(), prvky = [], gomb = {}, PR = (id, q, r) => prvky.push({ id, p: q, r }), bodM = (M, x, y, z) => { V3.set(x, y, z).applyMatrix4(M); return [V3.x, V3.y, V3.z]; };
-  /** rovina s plátnom: M = matica (rovina xy, z von z panela), ppm = bodov na meter; bod(cx, cy, h) */
-  const doska = (M, w, h, ppm = 900) => { const mal = new Maliar(Math.round(w * ppm), Math.round(h * ppm)); cab.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h).applyMatrix4(M), new THREE.MeshBasicMaterial({ map: mal.tex, toneMapped: false }))); const bod = (cx, cy, z = 0) => bodM(M, cx / ppm - w / 2, h / 2 - cy / ppm, z); return { mal, bod, krk: (cx, cy, r, col, t = 0.005, z = 0.006) => lano(p, kruznica(30, (a) => bod(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z)), t, col, 7), M }; };
-  /** otočný prepínač; Mk = matica s osou y kolmo na dosku */
-  const gombik = (id, Mk, k = 1) => { const O = new THREE.Group(), W = new THREE.Group(), q = new Builder(), y = (a, d, r, col) => q.rod([0, a, 0], [0, d, 0], r * k, col, 20); O.applyMatrix4(Mk); y(0, 0.004, 0.03, 0x17191a); y(0.004, 0.02, 0.022, 0x0e0f10); q.box(0, 0.026, 0, 0.012 * k, 0.02, 0.046 * k, 0x0b0c0d).box(0, 0.0365, -0.013 * k, 0.003, 0.001, 0.016 * k, 0xf2f2ee); W.name = id; W.add(new THREE.Mesh(q.build(), mat)); O.add(W); cab.add(O); gomb[id] = [W]; PR(id, bodM(Mk, 0, 0.025, 0), 0.034 * k); };
-  /** tlačidlo: d, h = body na doske a nad ňou */
-  const tlac = (id, a, d, e, r, col) => { p.rod(a, d, r + 0.006, CH, 22).rod(d, e, r, col, 22); PR(id, d, r + 0.014); };
-  /** páka alebo volant; M = matica (os y kolmo na dosku, z k rušňovodičovi), točí sa okolo kolmice */
-  const paka = (meno, M, stav, len, nas) => { const O = new THREE.Group(), G = new THREE.Group(), q = new Builder(); O.applyMatrix4(M.clone().multiply(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)))); stav(q); G.add(new THREE.Mesh(q.build(), mat)); G.name = meno; Object.assign(G.userData, { len, nas }); O.add(G); cab.add(O); };
-  const brzdic = (x, y, z, stav) => { const G = new THREE.Group(), q = new Builder(); stav(q); G.add(new THREE.Mesh(q.build(), mat)); G.position.set(x, y, z); G.name = 'pBrzda'; cab.add(G); };
+  const { cab, p, prvky, gomb, PR, bodM, doska, gombik, tlac, paka, brzdic } = pultar(mat);
   const st = postav({ cab, p, PR, doska, gombik, tlac, paka, brzdic, bodM, mat, ZA });
   // ručná brzda na bočnej stene za sedadlom, hasiaci prístroj
   { const x = X - 0.17, y = 2.42, z = os + 0.62, P = (a, r = 0.16) => [x, y + Math.cos(a) * r, z + Math.sin(a) * r]; p.rod([X - 0.05, y, z], [x - 0.03, y, z], 0.03, C.lem, 14); lano(p, kruznica(28, (a) => P(a)), 0.013, C.lem, 8); for (let i = 0; i < 4; i++) p.rod(P(i * 1.5708, 0.02), P(i * 1.5708), 0.009, C.lem, 7); PR('rucka', P(0, 0), 0.15); }
