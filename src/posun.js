@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { posunDielu } from './dvojica.js';
 import { VAGONY } from './modely/vagony/index.js';
+import { ODZNAKY, suma } from './misie.js';
 
 const VOLNE = 12, OKOLIE = 1500, DRUHY = ['EAS', 'FAL', 'GAG', 'RES', 'SGS', 'ZAE', 'ZAS'], slovo = (n) => (n === 1 ? 'vozeň' : n < 5 ? 'vozne' : 'vozňov');
 const dlzka = (V) => V.reduce((a, v) => a + (v.z ? v.z.len : v), 0);
@@ -35,10 +36,10 @@ export function najdi(net, vl, ciel, zakaz, teraz = 0) {
 }
 
 export class Posun {
-  /** h = { app, S, net, scene, vlak, spr, celo(sg), spec(), stanica() → stanica, toast, dist, dist, esc, snd, klavesy(text), rucna() } */
+  /** h = { app, S, net, scene, vlak, spr, celo(sg), spec(), stanica() → stanica, toast, dist, dist, esc, snd, klavesy(text), rucna(), stanicaI() → číslo stanice, api(telo) alebo null pre neprihláseného } */
   constructor(h) { this.h = h; this.u = null; this.t = 0; const el = this.el = document.createElement('div'); el.className = 'mt-pos'; el.hidden = true; el.onclick = (e) => { const b = e.target.closest('[data-q]'); if (!b) return; b.blur(); if (b.dataset.q === 'dalsi') this.start(); else this.zrus(); }; this.mat = new THREE.MeshBasicMaterial({ color: 0xffb52e, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide }); }
   get akt() { return !!(this.u && !this.u.hotovo); }
-  zrus() { this.u = null; this.el.hidden = true; this.pas(null); }
+  zrus() { const u = this.u; if (u && u.id && !u.hotovo && this.h.api) this.h.api({ akcia: 'zrusit', id: u.id }).catch(() => {}); this.u = null; this.el.hidden = true; this.pas(null); }
   /** hrany, na ktorých stoja vozne; bez = súprava, ktorá sa nepočíta */
   zabrate(bez) { const o = new Set(); for (const q of this.h.spr.vsetky) if (q !== bez) for (const p of q.P) o.add(p.e); return o; }
   vlak() { const { vlak, celo, S } = this.h; return { celo: { 1: celo(1), '-1': celo(-1) }, P: vlak.P, flip: S.flip, L: vlak.len, stoji: (sg) => { const c = celo(sg); return this.h.spr.vsetky.some((o) => this.h.spr.konce(o).some((q) => q.l.e === c.l.e && (q.l.s - c.l.s) * c.l.d * sg > 0)); } }; }
@@ -62,7 +63,7 @@ export class Posun {
     const moje = new Set(vlak.P.map((p) => p.e)), stred = new Set(st.on.map((o) => o.e)), T = []; net.edges.forEach((E, e) => { if (!E || E.main || E.len < 60 || E.br.length || E.tu.length || moje.has(e)) return; const p = net.at(e, E.len / 2), d = Math.hypot(p.x - st.x, p.z - st.z); if (d < OKOLIE) T.push({ e, len: E.len, d: d + (stred.has(e) ? 400 : 0) }); });
     const vyber = (L) => L[rnd() * L.length | 0], typ = () => { const id = vyber(DRUHY.filter((q) => VAGONY[q])); return id; }, len = (V) => V.reduce((a, v) => a + ((VAGONY[v].roz || {}).len || 24.5), 0); const PLAN = [this.pristav, this.zostav, this.vyrad];
     for (let k = 0; k < 90; k++) { const blizko = T.filter((q) => q.d < (k < 45 ? 900 : OKOLIE)); if (blizko.length < 2) continue; const p = PLAN[(k + (rnd() * 3 | 0)) % 3].call(this, { vyber: (min, bez) => { const L = blizko.filter((q) => q.len >= min && !bez.includes(q.e)); return L.length ? vyber(L).e : -1; }, typ, len, rnd }); if (!p || !this.zvladne(p)) continue;
-      for (const q of p.sady) { const E = net.edges[q.e], s = E.len / 2 + len(q.voz) / 2; spr.postav('m' + ++spr.n, { voz: q.voz, P: [[q.e, 1]], e: q.e, s, d: 1 }); } this.u = { ...p, i: 0, t: 0, narazy: 0, spoje: 0, bolo: 0, stanica: st.name }; S.napVsade = 1; this.t = 0; this.krok(0.6); toast('<b>Posun: ' + esc(p.nazov) + '</b>. ' + p.t, 'ok'); return true; }
+      for (const q of p.sady) { const E = net.edges[q.e], s = E.len / 2 + len(q.voz) / 2; spr.postav('m' + ++spr.n, { voz: q.voz, P: [[q.e, 1]], e: q.e, s, d: 1 }); } this.u = { ...p, i: 0, t: 0, narazy: 0, spoje: 0, bolo: 0, stanica: st.name }; S.napVsade = 1; this.t = 0; this.prihlas(); this.krok(0.6); toast('<b>Posun: ' + esc(p.nazov) + '</b>. ' + p.t, 'ok'); return true; }
     toast('V stanici <b>' + esc(st.name) + '</b> nie je na posun dosť vhodných koľají. Vyber v menu väčšiu, napríklad Ružomberok, Vrútky alebo Trnavu.', 'bad'); return false;
   }
   pristav({ vyber, typ, len, rnd }) { const v = typ(), V = Array(1 + (rnd() * 3 | 0)).fill(v), a = vyber(len(V) + 25, []), b = vyber(len(V) + 30, [a]); return a < 0 || b < 0 ? null : { nazov: 'pristavenie vozňov', t: `Odvez ${V.length} ${slovo(V.length)} na vyznačenú koľaj.`, sady: [{ e: a, voz: V }], kroky: [{ vezmi: a }, { odstav: b, n: V.length }] }; }
@@ -79,12 +80,21 @@ export class Posun {
       const vst = r.nx & 1 ? -1 : 1, rus = q || r.kon === -vl.flip ? -vst : vst, m = E.len / 2, l = Math.min(m - 1, (R + L0(voz)) / 2), n = (s) => ({ l: { e: T, s: m + s * rus * l, d: rus }, over: 3 }); vl = { celo: { 1: n(1), '-1': n(-1) }, P: [{ e: T, d: rus }], flip: 1, L: R + L0(voz), stoji: (sg) => !q && sg === -1 };
     } return true;
   }
+  /** prihlásený hráč má za posun odmenu, sumu určí server */
+  async prihlas() { const u = this.u; if (!this.h.api) return; try { const r = await this.h.api({ akcia: 'posunzac', stanica: this.h.stanicaI(), vozne: Math.max(...u.kroky.filter((k) => k.n).map((k) => k.n), u.sady.reduce((a, q) => a + q.voz.length, 0)), kroky: u.kroky.length }); if (this.u !== u) return; u.id = r.id; u.eur = r.peniaze; u.xp = r.xp; if (u.hotovo) this.odmena(); } catch (e) { u.bez = e.message; } }
+  async odmena() { const u = this.u; if (!u.id || u.posl) return; u.posl = 1; for (let i = 0; i < 4 && this.u === u; i++) try { u.r = await this.h.api({ akcia: 'posunhotovo', id: u.id, narazy: u.narazy }); break; } catch (e) { u.bez = e.message; if (e.status) break; await new Promise((z) => setTimeout(z, 3000)); } if (this.u === u) this.zaver(); }
+  zaver() {
+    const u = this.u, { esc } = this.h, m = Math.floor(u.cas / 60), s = String(Math.floor(u.cas % 60)).padStart(2, '0'), r = u.r; this.vypis('Hotovo', `Čas ${m}:${s}, spojení ${u.spoje}, tvrdých nárazov ${u.narazy}.${u.narazy ? ' K vozňom choď najviac 5 km/h.' : ' Pekná práca.'}<br>` + (r ? `Odmena <b>${suma(r.peniaze)}</b> a <b>${r.xp} XP</b>.${r.nova ? ` Nová úroveň ${r.profil.uroven}!` : ''}${r.noveOdznaky.length ? ' Nový odznak: ' + r.noveOdznaky.map((q) => esc(ODZNAKY[q] || q)).join(', ') + '.' : ''}` : u.bez ? 'Bez odmeny: ' + esc(u.bez) : u.id ? 'Pripisujem odmenu…' : this.h.api ? '' : 'Peniaze a XP dostanú prihlásení hráči.'), true);
+  }
+  /** úloha sa ukladá s jazdou, po obnovení stránky pokračuje */
+  uloz() { const u = this.u; if (!this.akt) return null; const { gen, posl, ...q } = u; return q; }
+  obnov(q) { if (!q || !Array.isArray(q.kroky)) return; this.u = { ...q, bolo: this.h.vlak.voz.length }; this.t = 0; }
   /** hra hlási náraz do vozňov */
   naraz(kmh) { if (this.akt && kmh > 6) this.u.narazy++; }
   krok(dt) {
     const u = this.u; if (!u) return; const { S, net, vlak, spr, dist } = this.h; if (!S.run || S.online || S.plne || S.sleduj) return this.zrus(); if (net.gen !== (u.gen ??= net.gen)) return this.zrus(); if (u.hotovo) return; u.t += dt; if (vlak.voz.length > u.bolo) u.spoje++; u.bolo = vlak.voz.length; if ((this.t -= dt) > 0) return; this.t = 0.4;
     let k = u.kroky[u.i]; while (k && (k.vezmi !== undefined ? !spr.vsetky.some((o) => o.P.some((p) => p.e === k.vezmi)) : this.naKolaji(k.odstav) === k.n)) { u.i++; k = u.kroky[u.i]; if (k) this.h.snd.beep(990, 0.12); }
-    if (!k) { u.hotovo = true; this.pas(null); this.h.snd.beep(1320, 0.3); const m = Math.floor(u.t / 60), s = String(Math.floor(u.t % 60)).padStart(2, '0'); return this.vypis('Hotovo', `Čas ${m}:${s}, spojení ${u.spoje}, tvrdých nárazov ${u.narazy}.${u.narazy ? ' K vozňom choď najviac 5 km/h.' : ' Pekná práca.'}`, true); }
+    if (!k) { u.hotovo = true; this.pas(null); u.cas = u.t; this.odmena(); this.h.snd.beep(1320, 0.3); return this.zaver(); }
     const vl = this.vlak(), V = vlak.voz; let o = null, T = k.odstav, uloha; if (k.vezmi !== undefined) o = spr.vsetky.find((q) => q.P.some((p) => p.e === k.vezmi)); else if (V.length < k.n) { const hot = new Set(u.kroky.slice(0, u.i).map((q) => q.odstav)); o = spr.vsetky.filter((q) => !spr.konce(q).every((z) => hot.has(z.l.e))).sort((a, b) => a.voz.length - b.voz.length)[0]; if (!o) return this.vypis('Vozne sa stratili', 'Začni nový posun v menu.'); }
     const smer = S.rev > 0 ? 1 : -1, stoji = Math.abs(S.v) < 0.05; if (o) { uloha = `Pripoj ${o.voz.length} ${slovo(o.voz.length)}`; this.pas(new Set(o.P.map((p) => p.e))); const q = spr.najblizsie(); if (stoji && q && q.o === o && q.m <= 6 && (!V.length || q.sg === -S.flip)) return this.vypis(uloha, 'Si pri vozňoch. Pripoj ich klávesom <b>G</b>.'); }
     else { uloha = `Odstav ${k.n === V.length ? (V.length === 1 ? 'vozeň' : 'všetky vozne') : k.n === 1 ? 'posledný vozeň' : 'posledné ' + k.n + ' ' + slovo(k.n)}`; this.pas(new Set([T])); if (this.naKolaji(T) > k.n) return this.vypis(uloha, 'Na koľaji je priveľa vozňov. Pripoj ich späť (<b>G</b>) a odpoj len ' + k.n + '.'); if (this.naMieste(T, k.n)) return this.vypis(uloha, stoji ? 'Vozne sú na mieste. Stlač <b>G</b> a pri rušni nechaj ' + (V.length - k.n) + '.' : 'Vozne sú na mieste, <b>zastav</b>.'); }
@@ -94,7 +104,7 @@ export class Posun {
     const kam = r.sg > 0 ? 'vpred' : 'vzad'; if (r.sg !== smer) return this.vypis(uloha, stoji ? `Prepni smer <b>${kam}</b> (<b>R</b>) a choď ${dist(r.d)}.` : `<b>Zastav</b> a prepni smer ${kam}.`); const m = Math.max(0, r.d);
     this.vypis(uloha, `Choď <b>${kam}</b> ${dist(m)}` + (r.obrat ? ' za výhybku, potom sa smer zmení.' : o ? (m < 60 ? ', k vozňom najviac 5 km/h.' : ' k vozňom.') : ' na vyznačenú koľaj.'));
   }
-  vypis(a, b, koniec) { const u = this.u, t = `<small>Posun · ${koniec ? this.h.esc(u.stanica) : `krok ${u.i + 1} z ${u.kroky.length}`}</small><b>${a}</b><p>${this.h.klavesy(b)}</p><div>${koniec ? '<button type="button" data-q="dalsi">Ďalší posun</button><button type="button" data-q="koniec">Zavrieť</button>' : '<button type="button" data-q="koniec">Ukončiť posun</button>'}</div>`; if (t !== this.txt || this.el.hidden) { this.txt = t; this.el.innerHTML = t; } if (!this.el.isConnected) this.h.app.append(this.el); this.el.hidden = false; }
+  vypis(a, b, koniec) { const u = this.u, t = `<small>Posun · ${koniec ? this.h.esc(u.stanica) : `krok ${u.i + 1} z ${u.kroky.length}`}${!koniec && u.eur ? ` · odmena ${suma(u.eur)}` : ''}</small><b>${a}</b><p>${this.h.klavesy(b)}</p><div>${koniec ? '<button type="button" data-q="dalsi">Ďalší posun</button><button type="button" data-q="koniec">Zavrieť</button>' : '<button type="button" data-q="koniec">Ukončiť posun</button>'}</div>`; if (t !== this.txt || this.el.hidden) { this.txt = t; this.el.innerHTML = t; } if (!this.el.isConnected) this.h.app.append(this.el); this.el.hidden = false; }
   /** žltý pás medzi koľajnicami cieľovej koľaje */
   pas(H) {
     const id = H ? [...H].join() : ''; if (id === this.pasId) return; this.pasId = id; if (this.mesh) { this.h.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; } if (!H) return; const { net } = this.h, P = [], p = {}; for (const e of H) { const E = net.edges[e], n = Math.max(2, Math.ceil(E.len / 4)); let a = null; for (let i = 0; i <= n; i++) { const s = E.len * i / n; net.at(e, s, p); const y = net.y(e, s) + 0.02, b = [[p.x - p.tz * 0.35, y, p.z + p.tx * 0.35], [p.x + p.tz * 0.35, y, p.z - p.tx * 0.35]]; if (a) P.push(...a[0], ...a[1], ...b[1], ...a[0], ...b[1], ...b[0]); a = b; } }

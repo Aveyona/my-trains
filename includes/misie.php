@@ -102,6 +102,7 @@ function mytn_profil( $uid ) {
 		'pomocnik' => ( $d['bocna'] ?? 0 ) >= 10,
 		'zasah'    => ( $d['udalost'] ?? 0 ) >= 1,
 		'odprac'   => ( $d['nehoda'] ?? 0 ) >= 1,
+		'posunovac' => ( $d['posun'] ?? 0 ) >= 10,
 		'hrdina'   => ( $d['udalost'] ?? 0 ) >= 10,
 	) ) );
 	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
@@ -188,11 +189,14 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( ! empty( $in['nova'] ) && in_array( $a, array( 'prijat', 'pretekystart' ), true ) ) {
 		delete_user_meta( $uid, 'mytn_cheat' );
 	}
-	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost' ), true ) ) {
+	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo' ), true ) ) {
 		return new WP_Error( 'cheat', 'V tejto jazde bol zapnutý cheat, misie a odmeny sa nepočítajú. Začni novú jazdu.', array( 'status' => 409 ) );
 	}
 	if ( 'prijat' === $a && ! empty( $in['gvd'] ) ) {
 		return mytn_gvd_prijat( $uid, (int) $in['gvd'], (int) ( $in['od'] ?? 0 ), $now, max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 );
+	}
+	if ( 'posunzac' === $a ) {
+		return mytn_posun_zac( $uid, $in, $now );
 	}
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
@@ -256,6 +260,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'zrusit' === $a ) {
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );
+	}
+	if ( 'posun' === $m->druh ) {
+		return 'posunhotovo' === $a ? mytn_posun_hotovo( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
 	}
 	if ( 'preteky' === $m->druh ) { // preteky majú vlastné overenie času
 		return 'pretekyst' === $a ? mytn_pret_zastavka( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );

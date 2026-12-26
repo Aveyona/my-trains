@@ -61,7 +61,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/clen.js`, `src/efekty.js`, `src/zrazky.js` | postavy s úlohami pre zásahy, voda, dym a iskry, zrážky vlaku s autami a ľuďmi |
 | `src/havarie.js`, `src/odprac.js`, `includes/havarie.php` | nehody, vyšetrovanie a odstraňovanie z trate |
 | `src/spriahlo.js`, `includes/vozne.php` | odpojenie a pripojenie vozňov, spoločné odstavené vozne na trati |
-| `src/posun.js` | posun v stanici: úlohy s vozňami, navigátor cez výhybky s úvraťami |
+| `src/posun.js`, `includes/posun.php` | posun v stanici: úlohy s vozňami, navigátor cez výhybky s úvraťami, odmena na serveri |
 | `src/mapa.js`, `src/online.js`, `src/plan.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |
 | `server/premavka/`, `src/spojenie.js`, `src/kolajisko.js`, `includes/server.php` | nepovinný stály server premávky a spojenie s ním |
 | `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |

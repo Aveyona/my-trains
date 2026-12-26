@@ -1,0 +1,60 @@
+<?php
+/**
+ * My Trains: odmena za posun v stanici. Posun nemá na trati iných hráčov, preto server nepozná polohu vlaku:
+ * úlohu si zapíše na začiatku, odmenu určí sám podľa počtu vozňov a krokov a pri dokončení overí najkratší možný čas.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_POSUN_DENNE = 30; // najviac toľko platených posunov za 24 hodín
+
+/** Odmena za úlohu: array( €, XP ). */
+function mytn_posun_odmena( $voz, $kroky ) {
+	return array( 60 + 30 * $voz + 40 * ( $kroky - 1 ), 30 + 10 * $voz + 10 * $kroky );
+}
+
+/** Koľko posunov má hráč zaplatených za posledný deň. */
+function mytn_posun_dnes( $uid, $now ) {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND druh = 'posun' AND stav = 'hotova' AND koniec > %d", $uid, $now - 86400000 ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Začiatok úlohy: { stanica, vozne, kroky }. */
+function mytn_posun_zac( $uid, $in, $now ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_misie';
+	$s = (int) ( $in['stanica'] ?? -1 );
+	if ( ! isset( mytn_stanice_siet()[ $s ] ) ) {
+		return new WP_Error( 'posun', 'Takúto stanicu server nepozná.', array( 'status' => 400 ) );
+	}
+	if ( mytn_posun_dnes( $uid, $now ) >= MYTN_POSUN_DENNE ) {
+		return new WP_Error( 'posun', 'Dnes máš zaplatených už ' . MYTN_POSUN_DENNE . ' posunov, ďalší je bez odmeny.', array( 'status' => 409 ) );
+	}
+	$v = max( 1, min( 4, (int) ( $in['vozne'] ?? 1 ) ) );
+	$k = max( 2, min( 3, (int) ( $in['kroky'] ?? 2 ) ) );
+	$o = mytn_posun_odmena( $v, $k );
+	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => 'posun', 'zac' => $s, 'ciel' => $s, 'start' => $now, 'peniaze' => $o[0], 'xp' => $o[1], 'data' => wp_json_encode( array( 'v' => $v, 'k' => $k ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	return array( 'id' => (int) $wpdb->insert_id, 'peniaze' => $o[0], 'xp' => $o[1] );
+}
+
+/** Koniec úlohy $m: { narazy }. Za každý tvrdý náraz je odmena o 15 % nižšia, najmenej 40 %. */
+function mytn_posun_hotovo( $uid, $m, $in, $now ) {
+	global $wpdb;
+	$d = json_decode( (string) $m->data, true );
+	if ( $now - (int) $m->start < 1000 * ( 25 + 20 * (int) ( $d['k'] ?? 2 ) ) ) {
+		return new WP_Error( 'posun', 'Posun skončil príliš rýchlo, odmenu nemožno pripísať.', array( 'status' => 409 ) );
+	}
+	$n   = max( 0, min( 50, (int) ( $in['narazy'] ?? 0 ) ) );
+	$k   = max( 0.4, 1 - 0.15 * $n );
+	$eur = (int) round( $m->peniaze * $k );
+	$xp  = (int) round( $m->xp * $k );
+	if ( ! $wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'posun', 'Posun už bol započítaný.', array( 'status' => 409 ) );
+	}
+	$pred = mytn_profil( $uid );
+	mytn_pripis( $uid, $xp, $eur, 0, false, 'posun', true );
+	$po = mytn_profil( $uid );
+	return array( 'peniaze' => $eur, 'xp' => $xp, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+}
