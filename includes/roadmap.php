@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.199.0', '26. 12. 2026', 'Oprava: pri zložitej krajine sa niektoré nové veci ukázali až po dlhšom čase.' ),
 		array( '0.198.0', '26. 12. 2026', 'Pod obrazovkou načítania sa grafika pripravuje rýchlejšie, počas jazdy po menších dávkach.' ),
 		array( '0.197.0', '26. 12. 2026', 'Grafická karta dostáva nové programy po dávkach, obraz sa preto nezastaví ani pri prvom vstupe do kabíny a prepnutí pohľadu.' ),
 		array( '0.196.0', '26. 12. 2026', 'Návrat do online vlaku: keď spadne prehliadač alebo internet, vlak 5 minút počká v poslednej stanici a v menu je Pokračovať s odpočtom' ),
