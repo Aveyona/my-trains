@@ -41,6 +41,7 @@ function mytn_stat_pridaj( $uid, $in ) {
 		$s['rus'][ $r ] = (int) ( $s['rus'][ $r ] ?? 0 ) + (int) round( $m );
 	}
 	update_user_meta( (int) $uid, 'mytn_stat', wp_slash( wp_json_encode( $s ) ) );
+	return $cheat || ! is_array( $in['op'] ?? null ) ? array() : mytn_opotrebuj( (int) $uid, $in['op'], $m );
 }
 
 /** Všetko na kartu. */
@@ -63,6 +64,8 @@ function mytn_karta( $uid ) {
 		'foto'    => (string) get_avatar_url( $uid, array( 'size' => 128 ) ),
 		'od'      => $s['od'] && $z && $z->od ? min( (int) $s['od'], (int) ( $z->od / 1000 ) ) : (int) ( $s['od'] ? $s['od'] : ( $z ? $z->od / 1000 : 0 ) ),
 		'profil'  => mytn_profil( $uid ),
+		'kariera' => mytn_kariera( $uid, mytn_profil( $uid )['uroven'] ),
+		'vyzvy'   => mytn_vyzvy( $uid, (int) round( microtime( true ) * 1000 ) ),
 		'stat'    => array( 'rus' => (object) $s['rus'] ) + $s,
 		'hod'     => (int) round( (float) $wpdb->get_var( $wpdb->prepare( "SELECT AVG(NULLIF(hod, 0)) FROM $t WHERE user_id = %d AND stav = 'hotova'", $uid ) ) ), // phpcs:ignore WordPress.DB
 		'druhy'   => (object) ( is_array( $d ) ? $d : array() ),
@@ -84,12 +87,12 @@ add_action( 'rest_api_init', function () {
 			$in = json_decode( $q->get_body(), true );
 			$in = is_array( $in ) ? $in : array();
 			if ( ! empty( $in['stat'] ) && is_array( $in['stat'] ) ) {
-				mytn_stat_pridaj( get_current_user_id(), $in['stat'] );
+				$op = mytn_stat_pridaj( get_current_user_id(), $in['stat'] );
 			}
 			if ( ! empty( $in['rebricek'] ) ) {
 				return mytn_rebricek( get_current_user_id() );
 			}
-			return empty( $in['karta'] ) ? array( 'ok' => true ) : mytn_karta( get_current_user_id() );
+			return empty( $in['karta'] ) ? array( 'ok' => true, 'op' => (object) ( $op ?? array() ) ) : mytn_karta( get_current_user_id() );
 		},
 	) );
 } );

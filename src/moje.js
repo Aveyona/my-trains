@@ -18,17 +18,21 @@ async function nacitaj() {
 /** iný hráč si zmenil vozidlá: načítať znova tie, ktoré už hra pozná */
 export function obnov(K) { for (const k of K) if (rozloz(k) && VZHLAD.has(k)) vypytaj(k); }
 
+/** opotrebenie vlastných vozidiel hráča: kód → [kolesá, brzdy, motor] v stotinách percenta; cudzie vozidlá ho nemajú. Do 30 % sa nič nemení. */
+const OPOT = new Map(), slabne = (kod, i, naj) => { const o = OPOT.get(kod); return o ? naj * Math.max(0, (o[i] - 3000) / 7000) : 0; };
+export const opotrebenie = (kod) => OPOT.get(kod) || [0, 0, 0];
+export function nastavOpotrebenie(kod, o) { OPOT.set(kod, o || [0, 0, 0]); const m = ODVOD.get(kod); if (m) m.prepocitaj(); }
 const krat = (o, kluce, k) => { for (const q of kluce) if (o[q]) o[q] *= k; };
 /** model vlastného rušňa odvodený od typu z */
 export function odvodRusen(z, kod) {
   if (ODVOD.has(kod)) return ODVOD.get(kod); const m = Object.create(z); Object.assign(m, { id: kod, zaklad: z.id, moj: true, spec: { ...z.spec } });
-  Object.defineProperty(m, 'nazov', { get: () => vzhlad(kod).m || z.nazov }); m.prepocitaj = () => { const d = VZHLAD.get(kod) || {}; Object.assign(m.spec, z.spec); krat(m.spec, ['power', 'force', 'motor'], 1 + 0.05 * (d.vy || 0)); krat(m.spec, ['bv'], 1 + 0.06 * (d.br || 0)); };
+  Object.defineProperty(m, 'nazov', { get: () => vzhlad(kod).m || z.nazov }); m.prepocitaj = () => { const d = VZHLAD.get(kod) || {}; Object.assign(m.spec, z.spec); krat(m.spec, ['power', 'force', 'motor'], (1 + 0.05 * (d.vy || 0)) * (1 - slabne(kod, 2, 0.2))); krat(m.spec, ['bv'], (1 + 0.06 * (d.br || 0)) * (1 - slabne(kod, 1, 0.25))); m.spec.opK = slabne(kod, 0, 1); };
   ODVOD.set(kod, m); vzhlad(kod); m.prepocitaj(); return m;
 }
 /** model vlastného vozňa; roz = rozmery a brzdy tohto kusa */
 export function odvodVozen(z, kod, ROZ) {
   if (ODVOD.has(kod)) return ODVOD.get(kod); const m = Object.create(z), zr = z.roz || ROZ; Object.assign(m, { id: kod, zaklad: z.id, moj: true, roz: { ...zr } });
-  Object.defineProperty(m, 'nazov', { get: () => vzhlad(kod).m || z.nazov }); m.prepocitaj = () => { const d = VZHLAD.get(kod) || {}; m.roz.bv = (zr.bv ?? zr.mass * 0.00065) * (1 + 0.08 * (d.br || 0)); };
+  Object.defineProperty(m, 'nazov', { get: () => vzhlad(kod).m || z.nazov }); m.prepocitaj = () => { const d = VZHLAD.get(kod) || {}; m.roz.bv = (zr.bv ?? zr.mass * 0.00065) * (1 + 0.08 * (d.br || 0)) * (1 - slabne(kod, 1, 0.25)); };
   ODVOD.set(kod, m); vzhlad(kod); m.prepocitaj(); return m;
 }
 

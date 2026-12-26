@@ -32,7 +32,7 @@ export class Jazda {
   }
   /** otras: kolesá prešli styk alebo výhybku; sm = strana, v = rýchlosť v m/s */
   otras(vyh, v) {
-    if (v < 0.6) return; const V = this.h.vlak(), s = this.h.spec(), w = V.car > 0 ? V.voz[V.car - 1] : null, od = w ? Math.max(0, w.D - s.bogie) : 0, roz = 2 * (w ? w.z.bogie : s.bogie), k = Math.min(1, v / 26);
+    if (v < 0.6) return; const V = this.h.vlak(), s = this.h.spec(), w = V.car > 0 ? V.voz[V.car - 1] : null, od = w ? Math.max(0, w.D - s.bogie) : 0, zle = 1 + 0.8 * (w ? 0 : s.opK || 0), roz = 2 * (w ? w.z.bogie : s.bogie), k = Math.min(1, v / 26) * zle;
     if (vyh) { const sm = (this.sm = -(this.sm || 1)); for (const [i, u] of [[0, 1], [1, -0.7]]) { const t = (od + i * roz) / v; if (t > 9) continue; this.naraz('bok', sm * u * (0.02 + 0.05 * k), t); this.naraz('naklon', sm * u * (0.008 + 0.022 * k), t); this.naraz('zvis', -0.07 * (0.3 + k), t); } } else for (const i of [0, 1]) this.naraz('zvis', -0.045 * (0.2 + k), (od % 25 + i * roz) / v);
   }
   /** pružiny kabíny; a = zrýchlenie vlaku v smere jazdy */

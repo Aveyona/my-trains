@@ -58,6 +58,8 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/premavka.js`, `src/auta.js`, `src/vozidla.js`, `src/mosty.js` | premávka áut, ich hromadné kreslenie, modely vozidiel a cestné mosty |
 | `src/depo.js`, `src/hala.js`, `src/farby.js` | depo a farby rušňa |
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
+| `includes/kariera.php`, `includes/opotrebenie.php` | oprávnenia a výzvy, opotrebovanie a oprava vlastných vozidiel |
+| `src/spolocne.js`, `includes/spolocne.php` | spoločné misie dvoch hráčov |
 | `src/vyber.js`, `src/misie.js`, `src/praca.js` | výber online jazdy, ponuka misií, nakládka a pracoviská na trati |
 | `src/udalosti.js`, `src/zasah.js`, `includes/udalosti.php` | mimoriadne udalosti vo vlaku, zásah polície, colníkov, záchranky a hasičov, odmeny |
 | `src/clen.js`, `src/efekty.js`, `src/zrazky.js` | postavy s úlohami pre zásahy, voda, dym a iskry, zrážky vlaku s autami a ľuďmi |

@@ -37,6 +37,7 @@ function mytn_garaz_install() {
   cena int(10) unsigned NOT NULL DEFAULT 0,
   cas bigint(20) unsigned NOT NULL DEFAULT 0,
   data longtext NOT NULL,
+  op varchar(20) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   KEY user_id (user_id)
 ) {$wpdb->get_charset_collate()};" );
@@ -211,7 +212,7 @@ function mytn_garaz_stav( $uid ) {
 	global $wpdb;
 	$v = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d ORDER BY rusen DESC, id", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
-		$v[] = array( 'kod' => mytn_garaz_kod( $r ), 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => (int) $r->cena, 'd' => (object) json_decode( $r->data, true ) );
+		$v[] = array( 'kod' => mytn_garaz_kod( $r ), 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => (int) $r->cena, 'op' => mytn_op( $r ), 'oprava' => mytn_oprava_cena( $r ), 'd' => (object) json_decode( $r->data, true ) );
 	}
 	return array( 'vozidla' => $v, 'supravy' => mytn_garaz_supravy( $uid ), 'ceny' => MYTN_CENY_UPRAV, 'vykup' => MYTN_VYKUP );
 }
@@ -271,6 +272,10 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		}
 		return $ok( array( 'kody' => $kod ) );
 	}
+	if ( 'oprav' === $a ) {
+		$e = mytn_oprav( $uid, (string) ( $in['kod'] ?? '' ), (int) ( $in['cena'] ?? -1 ) );
+		return is_wp_error( $e ) ? $e : $ok( array( 'eur' => $e ) );
+	}
 	if ( 'uprav' === $a || 'predaj' === $a ) {
 		$r = mytn_garaz_vozidlo( $uid, (string) ( $in['kod'] ?? '' ) );
 		if ( ! $r ) {
@@ -280,7 +285,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 			if ( 1 !== (int) $wpdb->delete( $t, array( 'id' => (int) $r->id, 'user_id' => $uid ), array( '%d', '%d' ) ) ) { // phpcs:ignore WordPress.DB
 				return mytn_garaz_chyba( 'Vozidlo je už predané.', 409 );
 			}
-			$eur = (int) round( $r->cena * MYTN_VYKUP );
+			$eur = max( 0, (int) round( $r->cena * MYTN_VYKUP ) - mytn_oprava_cena( $r ) ); // opotrebované vozidlo sa predá lacnejšie
 			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze + %d WHERE user_id = %d", $eur, $uid ) ); // phpcs:ignore WordPress.DB
 			$kod = mytn_garaz_kod( $r );
 			$s   = array();

@@ -257,7 +257,7 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 	}
 	if ( 'voznevezmi' === $in['akcia'] ) {
 		$id = (int) ( $in['vozne'] ?? 0 );
-		$r  = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM $t WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
+		$r  = $wpdb->get_row( $wpdb->prepare( "SELECT user_id, cas, data FROM $t WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
 		$d  = $r ? json_decode( $r->data, true ) : null;
 		if ( $d && ! mytn_vozne_pri( $uid, $d['x'], $d['y'], $now ) ) {
 			return new WP_Error( 'vozne', 'Nestojíš pri týchto vozňoch, skús to o chvíľu.', array( 'status' => 400 ) );
@@ -268,6 +268,7 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 		if ( ! $d || 1 !== $wpdb->delete( $t, array( 'id' => $id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
 			return new WP_Error( 'vozne', 'Tieto vozne už vzal iný rušeň.', array( 'status' => 409 ) );
 		}
+		mytn_spol_vozne( $uid, (int) $r->user_id, count( $d['voz'] ), (int) $r->cas, $now );
 		return array( 'ok' => true );
 	}
 	$p = mytn_poloha_clean( $in['d'] ?? null );
