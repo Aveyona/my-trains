@@ -142,12 +142,13 @@ export class Mosty {
     return h;
   }
   /** po násypoch a zárezoch trate: nájazd na most dostane späť svoju výšku, aby na mostovku nadväzoval bez stupňa */
-  najazd(x, z, h, Ms, S) {
+  najazd(x, z, h, Ms, S, st = 2.5) {
+    // zárez cesty popod most nesmie podhrabať koniec nájazdu: vozovka v teréne siaha ešte jedno políčko siete pod mostovku
     let c0 = 0, c1 = 0, c2 = 0; for (const M of Ms) {
-      if (M.w < 4 || x < M.x0 || x > M.x1 || z < M.z0 || z > M.z1) continue; const { V, Y, L, w } = M, FL = w / 2 + 1.5; let v = -1e9, cesta = false;
-      for (let i = 1; i < V.length; i++) { const a = V[i - 1], b = V[i]; if (a[2] >= -0.01 && b[2] <= L + 0.01) continue; const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1e-9; let k = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; if ((i === 1 && k < 0) || (i === V.length - 1 && k > 1)) continue; const pod = (Math.abs(b[2]) < 0.01 && k > 1) || (Math.abs(a[2] - L) < 0.01 && k < 0), f = pod ? (k > 1 ? k - 1 : -k) * Math.sqrt(l2) : 0; if (f > 3) continue; k = Math.max(0, Math.min(1, k));
-        const d = Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z), s = a[2] + (b[2] - a[2]) * k, o = s < 0 ? -s : s - L; if (d > 24 || o > 60) continue; const lat = Math.sqrt(Math.max(0, d * d - f * f)), e = Math.max(0, lat - FL) / 1.6 + Math.max(0, f - 1.2) * 1.1, y = Y[i - 1] + (Y[i] - Y[i - 1]) * k - e - (pod ? 0.02 : 0) - 3 * sm(36, 60, o); if (y > v) { v = y; cesta = e <= 0; }
-        if (lat <= FL && f <= 1.2 && o < 45) { const q = 1 / (o + 0.6) ** 2 / (1 + lat * lat * 0.3); c0 += q; c1 += q * (Y[i - 1] + (Y[i] - Y[i - 1]) * k - (pod ? 0.02 : 0)); c2 = Math.max(c2, 1 - sm(18, 45, o)); } }
+      if (M.w < 4 || x < M.x0 || x > M.x1 || z < M.z0 || z > M.z1) continue; const { V, Y, L, w } = M, FL = w / 2 + 1.5; let v = -1e9, cesta = false; const HR = Math.max(1.2, Math.min(st * 1.45, L * 0.3)), kon = HR > 1.2 && !M.pod.some((q) => this.vzd(q.P, [x, z]) < q.w / 2 + 0.6) ? HR : 1.2;
+      for (let i = 1; i < V.length; i++) { const a = V[i - 1], b = V[i]; if (a[2] >= -0.01 && b[2] <= L + 0.01) continue; const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1e-9; let k = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; if ((i === 1 && k < 0) || (i === V.length - 1 && k > 1)) continue; const pod = (Math.abs(b[2]) < 0.01 && k > 1) || (Math.abs(a[2] - L) < 0.01 && k < 0), f = pod ? (k > 1 ? k - 1 : -k) * Math.sqrt(l2) : 0; if (f > Math.max(3, kon)) continue; k = Math.max(0, Math.min(1, k)); const yk = pod && f > 1.2 ? Math.min(this.bod(M, x, z)[1], Y[i - 1] + (Y[i] - Y[i - 1]) * k) - 0.06 : Y[i - 1] + (Y[i] - Y[i - 1]) * k - (pod ? 0.02 : 0);
+        const d = Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z), s = a[2] + (b[2] - a[2]) * k, o = s < 0 ? -s : s - L; if (d > 24 || o > 60) continue; const lat = Math.sqrt(Math.max(0, d * d - f * f)), e = Math.max(0, lat - FL) / 1.6 + Math.max(0, f - kon) * 1.1, y = yk - e - 3 * sm(36, 60, o); if (y > v) { v = y; cesta = e <= 0; }
+        if (lat <= FL && f <= kon && o < 45) { const q = 1 / (o + 0.6) ** 2 / (1 + lat * lat * 0.3); c0 += q; c1 += q * yk; c2 = Math.max(c2, 1 - sm(18, 45, o)); } }
       if (!M.kol || v <= h) continue; const [d, y] = this.kKolaji(S, x, z); if (d < 4.2 || v - y < 1.5) continue; h = cesta ? v : Math.max(h, Math.min(v, y - 0.4 + (d - 4.2) * 1.3)); }
     // vozovka tesne za mostom má posledné slovo, aj keď vedľa stojí lávka alebo ďalší most
     if (c0 > 0 && !(S.length && this.kKolaji(S, x, z)[0] < 4.2)) h += (c1 / c0 - h) * c2;

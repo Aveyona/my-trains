@@ -169,8 +169,8 @@ export class Land {
     const vo = vody(tiles, ox, oz, C, (x, z, k, q) => this.demGrid(x, z, k, q), (f) => this.hladinaJazera(f)), hl = vo ? dno(vo, g, m, ox - st, oz - st, st) : null;
     if (mos.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.teren(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos);
     const plo = this.world.plochy.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15); if (segs.length || blds.length || plo.length) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.conform(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], segs, blds, plo);
-    if (mos.length) { const ts = this.segs(ox - 40, oz - 40, ox + C + 40, oz + C + 40); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.najazd(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos, ts); }
-    if (ces && ces.length && segs.length && st < 6) zarezPodjazdy(ces, g, m, ox - st, oz - st, st, segs);
+    const najazdy = () => { const ts = this.segs(ox - 40, oz - 40, ox + C + 40, oz + C + 40); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.najazd(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos, ts, st); }; if (mos.length) najazdy();
+    if (ces && ces.length && segs.length && st < 6) zarezPodjazdy(ces, g, m, ox - st, oz - st, st, segs), mos.length && najazdy(); // zárez podjazdu nesmie podhrabať koniec cestného mosta
     // sieť so sukňou proti škáram
     const P = [], Nn = [], U = [], I = []; let mn = 1e9, mx = -1e9;
     const V = (i, j, dy) => { const k = (j + 1) * m + i + 1, h = g[k], nx = g[k - 1] - g[k + 1], nz = g[k - m] - g[k + m], l = Math.hypot(nx, 2 * st, nz); P.push(i * st, h - dy, j * st); Nn.push(nx / l, 2 * st / l, nz / l); U.push(i * st / C, 1 - j * st / C); if (h < mn) mn = h; if (h > mx) mx = h; };
