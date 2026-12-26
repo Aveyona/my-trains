@@ -238,6 +238,10 @@
    "n": "Prípojný vozeň osobného vlaku 2. triedy",
    "c": 6300
   },
+  "BDM": {
+   "n": "Regionálny vozeň 2. triedy s dverami v tretinách",
+   "c": 7800
+  },
   "EAS": {
    "n": "Vysokostenný vozeň s uhlím",
    "c": 3500

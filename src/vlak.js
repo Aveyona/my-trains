@@ -33,7 +33,7 @@ function typ(id) { if (HOTOVE[id]) return HOTOVE[id]; const m = VAGONY[id]; if (
 export const paletaVozna = (id) => paleta(typ(id).telo), premalujVozen = (id) => prefarbi(typ(id).telo, VAGONY[id].nove || new Map());
 function napisy(m) { const o = []; const N = (t, H, farba) => { const c = document.createElement('canvas'); c.height = 64; let g = c.getContext('2d'); g.font = '700 52px Arial'; c.width = Math.ceil(g.measureText(t).width) + 12; g = c.getContext('2d'); g.font = '700 52px Arial'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 34); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return [new THREE.PlaneGeometry(H * c.width / 64, H), new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })]; };
   if (m.texty) { for (const [t, H, y, z, f, x] of m.texty) { const q = N(t, H, f); for (const s of [-1, 1]) o.push([q, s, y, z, x]); } return o; }
-  const a = m.napis[0] ? N(m.napis[0], 0.3, m.napisF ? m.napisF[0] : m.novy ? '#ffffff' : '#b3151b') : null, b = N(m.napis[1], m.jedia ? 0.24 : 0.16, m.napisF ? m.napisF[1] : m.novy ? '#55595c' : '#f0e6cc'); for (const s of [-1, 1]) { if (a) for (const e of [-1, 1]) o.push([a, s, 2.55, e * 10.5]); o.push([b, s, m.nakl ? 1.08 : m.novy ? 1.5 : m.jedia ? 1.78 : 1.35, m.nakl ? -m.roz.len * 0.24 : 0]); } return o; }
+  const a = m.napis[0] ? N(m.napis[0], 0.3, m.napisF ? m.napisF[0] : m.novy ? '#ffffff' : '#b3151b') : null, b = N(m.napis[1], m.jedia ? 0.24 : 0.16, m.napisF ? m.napisF[1] : m.novy ? '#55595c' : '#f0e6cc'); for (const s of [-1, 1]) { if (a) for (const e of [-1, 1]) o.push([a, s, 2.55, e * (m.napisZ || 10.5)]); o.push([b, s, m.nakl ? 1.08 : m.novy ? 1.5 : m.jedia ? 1.78 : 1.35, m.nakl ? -m.roz.len * 0.24 : 0]); } return o; }
 
 /** cestujúci spoloční pre cudzie vlaky (this.spolu), aby sa nestavali zakaždým */
 const LUDIA = {};
@@ -52,9 +52,9 @@ export class Vlak {
       for (const q of seats) if (q.plne) L.sedi(q.x, F, q.z, q.ry, t.m.jedia ? (r() < 0.7 ? 'je' : 'kava') : null); lozka = []; for (const [x, y, z] of t.lezia) if (r() < t.m.lozka) L.lezi(x, y, z); else lozka.push({ x, y, z }); for (const [x, z, ry, o] of t.stoja) L.stoji(x, F, z, ry, o); hum = L.build(); if (this.spolu) LUDIA[t.m.zaklad || id] = { L: { n: L.n, od: L.od, vz: L.vz }, seats, hum, lozka }; }
       const telo = new THREE.Mesh(t.telo, t.mat || TELO), sklo = new THREE.Mesh(t.sklo, SKLO), vn = new THREE.Mesh(t.vn, LM), lu = new THREE.Mesh(hum, HM), sv = new THREE.Mesh(t.sv, t.svm || SV); telo.castShadow = telo.receiveShadow = vn.castShadow = vn.receiveShadow = lu.receiveShadow = true; sklo.renderOrder = 3; G.add(telo, sklo, vn, lu, sv, oknaVozna(z.len)); if (t.nal) G.add(t.nal.clone()); for (const [[g, m], s, y, z] of t.napis) { const q = new THREE.Mesh(g, m); q.position.set(s * 1.418, y, z + Math.sign(z) * predlz(t.m.roz ? t.m.roz.len : ROZ.len)); q.rotation.y = s * Math.PI / 2; G.add(q); }
       const B = [podvozok(), podvozok()]; this.scene.add(G, ...B); const I = new THREE.Group(), dv = []; I.add(new THREE.Mesh(t.vn, LM), new THREE.Mesh(hum, HM), new THREE.Mesh(t.sv, t.svm || SV)); // to isté pre pohľad zvnútra
-      const pr = predlz(z.len); for (const e of [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * (11.935 + pr), 0.8, 1], [(a + c) / 2, +(c - a).toFixed(2), e * (10.6 + pr), -Math.min(c - a - 0.05, 0.86), 0]]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
-      for (const q of kabinky(t.m.zadWC || t.m.zad, pr)) { const k = new THREE.Mesh(DWC || (DWC = dvereWC()), LM); k.position.set(q.x - q.s * 0.02, 0, q.z + 0.31); I.add(k); dv.push({ k, ...q, wc: 1, o: 0, chce: 0, tl: -9 }); }
-      const v = { t, z, G, B, I, dv, hum, seats, lozka, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(pr && { dvere: [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
+      const pr = predlz(z.len); for (const e of [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * (11.935 + pr), 0.8, 1], ...(t.m.priecky ? t.m.priecky.map((q) => [0, 0.84, e * q, 0.8, 0]) : [[(a + c) / 2, +(c - a).toFixed(2), e * (10.6 + pr), -Math.min(c - a - 0.05, 0.86), 0]])]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
+      for (const q of t.m.wc || kabinky(t.m.zadWC || t.m.zad, pr)) { const k = new THREE.Mesh(DWC || (DWC = dvereWC()), LM); k.position.set(q.x - q.s * 0.02, 0, q.z + 0.31); I.add(k); dv.push({ k, ...q, wc: 1, o: 0, chce: 0, tl: -9 }); }
+      const v = { t, z, G, B, I, dv, hum, seats, lozka, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...((pr || t.m.dvere) && { dvere: t.m.dvere || [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
     this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
@@ -164,13 +164,13 @@ export class Vlak {
   /** polovica dĺžky vozňa n: za ňou sa prechádza do susedného */
   pol(n) { return this.voz[n - 1].z.len / 2; }
   /** miesto pri nástupných dverách vozňa n */
-  pred(n) { return this.pol(n) - 1.15; }
+  pred(n) { const D = this.voz[n - 1].t.m.dvere; return D ? D[1] : this.pol(n) - 1.15; }
   /** poloha po prechode z vozňa a do susedného b */
   prechod(a, b, z) { const s = Math.sign(z); return z - s * (this.pol(a) + this.pol(b)); }
   can(x, z) {
     const v = this.voz[this.car - 1], a = Math.abs(z) - predlz(v.z.len); for (const d of v.dv) if (!d.wc && Math.abs(z - d.z) < 0.2 && d.o < 0.6) return false;
     for (const d of v.dv) if (d.wc && Math.abs(z - d.z) < 0.24) { const u = (d.x - x) * d.s; if (u > -0.3 && u <= -0.13) return true; if (u > -0.13 && u < d.h - 0.5) { if (u < 0.16) { d.tl = performance.now() / 1000; return Math.abs(z - d.z) < 0.2 && d.o > 0.6; } return true; } }
-    return (a >= 10.65 && a <= 11.6 && Math.abs(x) < 1.1) || (a >= 11.4 && a <= 12.6 && Math.abs(x) < 0.3) || v.t.m.chodba.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]);
+    return (!v.t.m.dvere && a >= 10.65 && a <= 11.6 && Math.abs(x) < 1.1) || (a >= 11.4 && a <= 12.6 && Math.abs(x) < 0.3) || v.t.m.chodba.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]);
   }
   /** voľná posteľ v oddiele pri bode, najnižšia */
   lozko(x, z) { let b = null; for (const q of this.voz[this.car - 1].lozka || []) if (Math.abs(q.z - z) < 0.95 && Math.abs(q.x - x) < 1.4 && (!b || q.y < b.y - 0.01 || (q.y < b.y + 0.01 && Math.abs(q.z - z) < Math.abs(b.z - z)))) b = q; return b; }

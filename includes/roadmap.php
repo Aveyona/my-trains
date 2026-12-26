@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.247.0', '27. 12. 2026', 'Regionálny vozeň Bdtmee: 26,4 m, dvojkrídlové dvere v tretinách, tri oddiely s 96 miestami, WC a miesto na bicykle, nová súprava so štyrmi vozňami' ),
 		array( '0.246.0', '27. 12. 2026', 'Autá na parkoviskách a stĺpy medzi koľajami sa už nemenia na kríky.' ),
 		array( '0.245.0', '27. 12. 2026', 'Map editor sa už nezasekne pri načítaní, keď je blízko sanitka, hasiči alebo polícia.' ),
 		array( '0.244.0', '26. 12. 2026', 'Budovy pri tratiach na celom Slovensku majú skutočnú výšku, tvar a farbu strechy a stromy stoja na zmeraných miestach. Zdrojom sú letecké laserové skenovanie a letecké snímky.' ),

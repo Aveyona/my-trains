@@ -2,6 +2,7 @@
 import { velkopriestorovy, prvaVelko, novyVelko, novyPrva, bistro, dlhyVelko, dlhyPrva } from './velkopriestorovy.js';
 import { kupe, kupePrva, sluzobny, lezadlovy, lozkovy, kombi, kupeNove } from './kupe.js';
 import { pripojny } from './pripojny.js';
+import { stredny } from './stredny.js';
 import { postovy } from './postovy.js';
 import { restauracny } from './restauracny.js';
 import { ROZ } from './spolocne.js';
@@ -11,13 +12,14 @@ import { NAKLADNE2 } from './nakladne2.js';
 import { SERVISNE, SUPRAVY_SERVIS, SUPRAVY_MUV } from './servisne.js';
 
 /** VAGONY.EAS je typ vozňa, VAGONY.EASQ1A vlastný vozeň hráča odvodený od typu */
-export const VAGONY = new Proxy({ B: velkopriestorovy, BC: kupe, BDS: sluzobny, WR: restauracny, AP: prvaVelko, A: kupePrva, LE: lezadlovy, WL: lozkovy, AB: kombi, BEE: kupeNove, BDT: novyVelko, APE: novyPrva, ARP: bistro, BMP: dlhyVelko, AMP: dlhyPrva, DS: postovy, BT: pripojny, ...NAKLADNE, ...NAKLADNE2, ...SERVISNE }, { get(o, k) { if (typeof k !== 'string' || o[k]) return o[k]; const r = rozloz(k), z = r && k === k.toUpperCase() && o[r.typ]; return z ? odvodVozen(z, k, ROZ) : undefined; } });
+export const VAGONY = new Proxy({ B: velkopriestorovy, BC: kupe, BDS: sluzobny, WR: restauracny, AP: prvaVelko, A: kupePrva, LE: lezadlovy, WL: lozkovy, AB: kombi, BEE: kupeNove, BDT: novyVelko, APE: novyPrva, ARP: bistro, BMP: dlhyVelko, AMP: dlhyPrva, DS: postovy, BT: pripojny, BDM: stredny, ...NAKLADNE, ...NAKLADNE2, ...SERVISNE }, { get(o, k) { if (typeof k !== 'string' || o[k]) return o[k]; const r = rozloz(k), z = r && k === k.toUpperCase() && o[r.typ]; return z ? odvodVozen(z, k, ROZ) : undefined; } });
 export { SUPRAVY_SERVIS, SUPRAVY_MUV };
 /** poradie za rušňom; IC podľa skutočného radenia IC 402 Šariš z roku 2008 (zelpage.cz): 350, Bp, Bp, Bmp, B, BDs, WRR, Ap, A */
-export const SUBORY = { B: 'velkopriestorovy.js', AP: 'velkopriestorovy.js', BC: 'kupe.js', A: 'kupe.js', BDS: 'kupe.js', LE: 'kupe.js', WL: 'kupe.js', WR: 'restauracny.js', AB: 'kupe.js', BEE: 'kupe.js', BDT: 'velkopriestorovy.js', APE: 'velkopriestorovy.js', ARP: 'velkopriestorovy.js', BMP: 'velkopriestorovy.js', AMP: 'velkopriestorovy.js', DS: 'postovy.js', BT: 'pripojny.js', ...Object.fromEntries(Object.keys(NAKLADNE2).map((k) => [k, 'nakladne2.js'])), ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };
+export const SUBORY = { B: 'velkopriestorovy.js', AP: 'velkopriestorovy.js', BC: 'kupe.js', A: 'kupe.js', BDS: 'kupe.js', LE: 'kupe.js', WL: 'kupe.js', WR: 'restauracny.js', AB: 'kupe.js', BEE: 'kupe.js', BDT: 'velkopriestorovy.js', APE: 'velkopriestorovy.js', ARP: 'velkopriestorovy.js', BMP: 'velkopriestorovy.js', AMP: 'velkopriestorovy.js', DS: 'postovy.js', BT: 'pripojny.js', BDM: 'stredny.js', ...Object.fromEntries(Object.keys(NAKLADNE2).map((k) => [k, 'nakladne2.js'])), ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };
 export const SUPRAVY = [
   { id: 'osobny', nazov: 'Osobný vlak, 8 vozňov', voz: ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'] },
   { id: 'pripojne', nazov: 'Osobný vlak s prípojnými vozňami, 3 vozne', voz: ['BT', 'BT', 'BT'] },
+  { id: 'regionalny', nazov: 'Regionálny vlak s dlhými vozňami, 4 vozne', voz: ['BDM', 'BDM', 'BDM', 'BT'] },
   { id: 'dlhy', nazov: 'Dlhý rýchlik, 12 vozňov', voz: ['B', 'B', 'B', 'B', 'BC', 'BC', 'BC', 'BDS', 'WR', 'AP', 'AP', 'A'] },
   { id: 'ic', nazov: 'IC Šariš, 8 vozňov', voz: ['B', 'B', 'B', 'BC', 'BDS', 'WR', 'AP', 'A'] },
   { id: 'nocny', nazov: 'Nočný rýchlik, 8 vozňov', voz: ['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL', 'LAA'] },
