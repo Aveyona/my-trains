@@ -16,18 +16,25 @@ function mytn_misie_moje() {
 	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ) );
 }
 
-/** Pripravené misie z data/misie-zaklad.json pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
+/** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json' );
+
 add_action( 'init', function () {
-	if ( (int) get_option( 'mytn_misie_zaklad', 0 ) >= 1 ) {
+	$mam = (int) get_option( 'mytn_misie_zaklad', 0 );
+	if ( $mam >= count( MYTN_MISIE_SADY ) ) {
 		return;
 	}
-	update_option( 'mytn_misie_zaklad', 1 );
-	$z = json_decode( (string) file_get_contents( MYTN_DIR . 'data/misie-zaklad.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-	if ( is_array( $z ) ) {
-		$o = mytn_misie_moje();
-		$z = mytn_misie_clean( $z );
-		update_option( 'mytn_misie_moje', array( 'hlavne' => $o['hlavne'] + $z['hlavne'], 'bocne' => $o['bocne'] + $z['bocne'], 'druhy' => $o['druhy'] ), false );
+	update_option( 'mytn_misie_zaklad', count( MYTN_MISIE_SADY ) );
+	$o = mytn_misie_moje();
+	foreach ( MYTN_MISIE_SADY as $n => $f ) {
+		$z = $n > $mam && is_file( MYTN_DIR . 'data/' . $f ) ? json_decode( (string) file_get_contents( MYTN_DIR . 'data/' . $f ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( is_array( $z ) ) {
+			$z            = mytn_misie_clean( $z );
+			$o['hlavne'] += $z['hlavne'];
+			$o['bocne']  += $z['bocne'];
+		}
 	}
+	update_option( 'mytn_misie_moje', $o, false );
 } );
 
 /** Číslo v rozsahu. */
@@ -150,7 +157,7 @@ function mytn_bocna_clean( $k, $s ) {
 /** Očistí celé nastavenie z formulára. */
 function mytn_misie_clean( $in ) {
 	$o = array( 'hlavne' => array(), 'bocne' => array(), 'druhy' => array() );
-	foreach ( is_array( $in['hlavne'] ?? null ) ? array_slice( $in['hlavne'], 0, 200, true ) : array() as $k => $s ) {
+	foreach ( is_array( $in['hlavne'] ?? null ) ? array_slice( $in['hlavne'], 0, 400, true ) : array() as $k => $s ) {
 		$m = is_array( $s ) && preg_match( '/^h[a-z0-9]{4,11}$/', (string) $k ) ? mytn_hlavna_clean( $s ) : null;
 		if ( $m ) {
 			$o['hlavne'][ $k ] = $m;
