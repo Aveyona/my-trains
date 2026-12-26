@@ -6,13 +6,13 @@ import { PODLAHA, Vlak } from './vlak.js';
 import { U } from './modely/vagony/materialy.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { prejdi, stredne } from './dvojica.js';
-import { jeMuv } from './kategorie.js';
 
 const OKO = 1.66, KROK = 0.8, SCHOD = 0.42, C = 200, DOSAH = 2.4, NECINNY = 180;
 const v = new THREE.Vector3(), eu = new THREE.Euler(), obrat = (l) => ({ e: l.e, s: l.s, d: -l.d });
 /** pohľad smerom [dx, dz] */
 const kam = (dx, dz) => Math.atan2(-dx, -dz);
 
+const NAJ = 24; // koľko vozidiel aj s rušňom uloží server (MYTN_MAX_VOZNOV)
 export class Peso {
   /** h = rozhranie hry z main.js */
   constructor(h) { Object.assign(this, { h, on: false, x: 0, y: 0, z: 0, vy: 0, bob: 0, krm: 0, vo: null, L: [], tL: 0, tN: 0, tri: null, caka: 0, ini: new Map(), way: null, kabiny: new Map(), dl: 3.6, dk: 3.6, tretia: h.store.get('pesoPohlad', 1), pa: 0, pw: 0, pf: 0, pt: 0, fig: null }); }
@@ -133,7 +133,7 @@ export class Peso {
     const { spr, S, toast, esc } = this.h, on = spr.h.online(), hr = this.h.online(); if (q.typ === 'odst' && String(q.id)[0] === 'd') return toast('Vlak sa práve odpája, skús to o chvíľu.');
     if (S.online && hr && hr.cp && !hr.cp.hotovo) return toast('Do iného rušňa presadneš, až keď dokončíš svoju jazdu podľa cestovného poriadku.', 'bad'); const dov = this.h.posun() ? 'Do iného rušňa presadneš, až keď skončíš posun.' : spr.h.povol(); if (dov) return toast(dov);
     const o = q.typ === 'odst' ? q.V : spr.cudzie().find((u) => u.c.typ === 'hrac' && u.c.id === q.id); if (!o) return toast('K tomuto rušňu sa teraz nedá dostať.'); const ids = q.typ === 'odst' ? o.voz.map((w) => w.t.m.id) : o.ids, i = q.typ === 'odst' ? q.car - 1 : 0; if (i && i !== ids.length - 1) return toast('Tento rušeň je zaradený uprostred vlaku, odtiaľ sa jazdiť nedá.');
-    const rus = ids[i].slice(1).toLowerCase(), r = this.h.najdi(rus), u = spr.sRusnom(this.h.vlak, this.h.loco(), this.h.model().id); if (!r) return toast('Tento rušeň sa riadiť nedá.'); if (jeMuv(this.h.model().id) || u.ids.some((k) => !spr.h.zname(k)) || u.ids.length > 15) return toast('Svoj vlak tu nemôžeš nechať stáť, je príliš dlhý alebo je to motorový vozík.', 'bad');
+    const rus = ids[i].slice(1).toLowerCase(), r = this.h.najdi(rus), u = spr.sRusnom(this.h.vlak, this.h.loco(), this.h.model().id); if (!r) return toast('Tento rušeň sa riadiť nedá.'); if (u.ids.length > NAJ) return toast(`Tvoj vlak má ${u.ids.length} vozidiel, stáť na trati ich môže ostať najviac ${NAJ}. Vráť sa do rušňa, odpoj časť vozňov (${this.h.klaves('spriahlo')}) a skús to znova.`, 'bad'); const cudzi = u.ids.find((k) => !spr.h.zname(k)); if (cudzi) return toast(`Vozidlo ${esc(cudzi)} v tvojom vlaku tu nemôže ostať stáť.`, 'bad');
     const [X, Y] = spr.h.zemepis(this.h.loco().body.position), stary = { voz: u.ids, nl: u.nakl, P: u.P.slice(-60).map((p) => [p.e, p.d]), e: u.H.e, s: +u.H.s.toFixed(2), d: u.H.d, x: X, y: Y }, novy = this.otoc(o, i, ids); let id = 'm' + ++spr.n; const sta = String(o.id || '')[0] === 'p' ? +String(o.id).slice(1) : 0;
     if (on) {
       this.caka = 30; const vz = String(o.id || '')[0] === 'v' ? +String(o.id).slice(1) : 0; let vzate = 0; try { if (q.typ === 'hrac') await on.api({ akcia: 'voznehrac', hrac: q.id }); else if (sta) await on.api({ akcia: 'voznestan', stan: sta }); else if (vz) await on.api({ akcia: 'voznevezmi', vozne: vz }); vzate = 1; const z = await on.api({ akcia: 'voznenechaj', d: stary, ver: spr.h.ver }); id = 'v' + z.id; } catch (e) {

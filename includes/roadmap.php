@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.212.0', '26. 12. 2026', 'Ľudia prídu na perón, až keď osobný vlak naozaj prichádza alebo tam stojí, inak čakajú pred stanicou. Do prázdneho rušňa sa dá presadnúť aj z motorového vozíka a z dlhšieho vlaku (do 24 vozidiel). Opravený pád hry pri rýchlom vystúpení.' ),
 		array( '0.211.0', '26. 12. 2026', 'Nastavenie tieňov: vypnuté, nízke, normálne s mäkkým okrajom a väčším dosahom podľa kvality; svetlejšia lesná pôda bez tmavých plôch' ),
 		array( '0.210.0', '26. 12. 2026', 'Krytý tovar nakladá vysokozdvižný vozík, vozne sa otvárajú, autá prechádzajú cez vlak na svoje miesto' ),
 		array( '0.209.0', '26. 12. 2026', 'Menej zastavení pri príchode do stanice: nové stavby a textúry sa na grafickú kartu posielajú po malých dávkach a stromy posielajú len to, čo je vidno.' ),
