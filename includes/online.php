@@ -87,6 +87,18 @@ function mytn_pesi_clean( $p ) {
 	return array( round( max( 16, min( 23, (float) $p[0] ) ), 6 ), round( max( 47, min( 50, (float) $p[1] ) ), 6 ), round( max( -7, min( 7, is_numeric( $p[2] ?? null ) ? (float) $p[2] : 0 ) ), 2 ), empty( $p[3] ) ? 0 : 1 );
 }
 
+/** Zoznam presne $n čísel, alebo null. */
+function mytn_praca_clean( $a, $n ) {
+	if ( ! is_array( $a ) || count( $a ) !== $n || array_filter( array_values( $a ), static function ( $v ) {
+		return ! is_int( $v ) && ! is_float( $v );
+	} ) ) {
+		return null;
+	}
+	return array_map( static function ( $v ) {
+		return is_int( $v ) ? max( -1, min( 10000000, $v ) ) : round( max( -10, min( 1000000, $v ) ), 2 );
+	}, array_values( $a ) );
+}
+
 function mytn_poloha_clean( $d ) {
 	if ( ! is_array( $d ) || ! isset( $d['e'], $d['s'], $d['x'], $d['y'] ) ) {
 		return null;
@@ -115,6 +127,8 @@ function mytn_poloha_clean( $d ) {
 		'c'    => mytn_dvojice( $d['c'] ?? null, 40 ),
 		'voz'  => $voz,
 		'nl'   => is_string( $d['nl'] ?? null ) && preg_match( '/^[0-9]{1,60}$/', $d['nl'] ) ? $d['nl'] : '', // náklad: číslica 0 až 9 za každé vozidlo, prázdne = všetko naložené
+		'nk'   => mytn_praca_clean( $d['nk'] ?? null, 2 ), // nakládka alebo vykládka: druh a hotové tisíciny
+		'ns'   => mytn_praca_clean( $d['ns'] ?? null, 6 ), // zásobník na nakladacej koľaji
 		'rus'  => is_string( $d['rus'] ?? null ) && preg_match( '/^[a-z0-9]{1,12}$/', $d['rus'] ) ? $d['rus'] : '350',
 		'st'   => (int) $n( 'st', -1, 5000, 0 ),
 		'stoji' => (int) $n( 'stoji', -1, 5000, 0 ),

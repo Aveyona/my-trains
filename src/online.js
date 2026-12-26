@@ -14,6 +14,7 @@ import { ZMENA } from './zmena.js';
 import { PlanStanice } from './plan.js';
 import { KolajiskoHry } from './kolajisko.js';
 import { Praca, preber } from './praca.js';
+import { odosli, cudzia } from './cudzia-praca.js';
 import { cestaStanic, poriadok, druhVlaku, postavCestu, hm } from './cestovny.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -48,7 +49,7 @@ export class Online {
   /** úplná poloha vlaku, aj pre záznam havárie */
   poza() {
     const { S, net, I, loko: center, celo } = this.h, V = this.h.vlak; if (!S.run || !S.front || !V.H || S.sleduj) return null; const os = I.sg * S.flip, vpred = (I.path || []).slice(1, 36).filter((p) => p.d0 < 5000).map((p) => [p.e, p.sign * os]); void celo;
-    return { e: V.H.e, s: +V.H.s.toFixed(2), d: V.H.d, te: V.T.e, ts: +V.T.s.toFixed(1), v: +(this.h.stoji() ? 0 : S.v * S.flip).toFixed(2), f: S.flip, x: +(net.raw.lon + center.x / net.raw.kx).toFixed(5), y: +(net.raw.lat - center.z / net.raw.ky).toFixed(5), a: +S.yaw.toFixed(2), cs: os < 0 ? -1 : 1, P: V.P.slice(-60).map((p) => [p.e, p.d]), c: vpred, voz: V.voz.map((v) => v.t.m.id), nl: V.nl, rus: this.h.rusen(), st: I.st ? I.st.i : -1, stoji: S.stopped, ciel: this.cp ? this.cp.ciel : -1, mes: this.cp ? this.meskanie() : 0, vlak: this.cp ? this.cp.cislo : S.plne ? 'vlastný vlak' : 'voľná jazda', misia: this.cp && this.cp.misia ? this.cp.misia.nazov : '', gvd: (this.cp && this.cp.gvd) || 0, zav: this.cp && this.cp.zav ? 1 : 0, por: this.porusenia(), rob: this.h.robi() ? 1 : 0, brz: S.cyl > 0.8 || S.emerg ? 1 : 0, pes: this.h.pes(), neh: this.h.neh(), hk: this.h.huka() ? 1 : 0, zv: 4 + ((S.zbv ?? 1) >= 0.98 ? 1 : 0) + (S.hv !== false ? 2 : 0), lim: I.lim || 0, ...this.kdeSom() };
+    return { e: V.H.e, s: +V.H.s.toFixed(2), d: V.H.d, te: V.T.e, ts: +V.T.s.toFixed(1), v: +(this.h.stoji() ? 0 : S.v * S.flip).toFixed(2), f: S.flip, x: +(net.raw.lon + center.x / net.raw.kx).toFixed(5), y: +(net.raw.lat - center.z / net.raw.ky).toFixed(5), a: +S.yaw.toFixed(2), cs: os < 0 ? -1 : 1, P: V.P.slice(-60).map((p) => [p.e, p.d]), c: vpred, voz: V.voz.map((v) => v.t.m.id), nl: V.nl, ...odosli(this.praca), rus: this.h.rusen(), st: I.st ? I.st.i : -1, stoji: S.stopped, ciel: this.cp ? this.cp.ciel : -1, mes: this.cp ? this.meskanie() : 0, vlak: this.cp ? this.cp.cislo : S.plne ? 'vlastný vlak' : 'voľná jazda', misia: this.cp && this.cp.misia ? this.cp.misia.nazov : '', gvd: (this.cp && this.cp.gvd) || 0, zav: this.cp && this.cp.zav ? 1 : 0, por: this.porusenia(), rob: this.h.robi() ? 1 : 0, brz: S.cyl > 0.8 || S.emerg ? 1 : 0, pes: this.h.pes(), neh: this.h.neh(), hk: this.h.huka() ? 1 : 0, zv: 4 + ((S.zbv ?? 1) >= 0.98 ? 1 : 0) + (S.hv !== false ? 2 : 0), lim: I.lim || 0, ...this.kdeSom() };
   }
   /** porušené pravidlá: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka (posledné tri svietia 5 minút) */
   porusenia() { const { S } = this.h, c = this.cp, t = Date.now(), ned = (x) => x && t - x < 3e5; return (S.over >= 4 ? 1 : 0) | (S.ev && S.ev.cervena ? 2 : 0) | (c && ned(c.bezpov) ? 4 : 0) | (c && ned(c.vynT) ? 8 : 0) | (S.zla ? 16 : 0); }
@@ -97,14 +98,14 @@ export class Online {
   posliZivo(now) {
     const s = this.h.spojenie && this.h.spojenie(); if (!s || !s.prihl || now - (this.tP || 0) < 240) return; const ja = this.rezim === 'dispecer' || (!this.ukaz && this.rezim !== 'online') ? null : this.poloha(), n = this.h.net, c = this.h.center;
     if (!ja) { if (this.bolZivo) { this.bolZivo = 0; s.posli({ k: 'stoj' }); } if (now - (this.tP || 0) < 2000) return; this.tP = now; s.posli({ k: 'kde', x: +(n.raw.lon + c.x / n.raw.kx).toFixed(5), y: +(n.raw.lat - c.z / n.raw.ky).toFixed(5) }); return; }
-    const { P, c: vp, cs, voz, nl, rus, ciel, vlak, misia, gvd, zav, pes, neh, ...d } = ja, kol = JSON.stringify([P, vp, cs, voz]), cele = s.cele || !this.bolZivo || kol !== this.kolZ, k = JSON.stringify(d); void pes; void neh; void nl; void rus; void ciel; void vlak; void misia; void gvd; void zav; if (!cele && k === this.polZ && now - this.tP < 2000) return; this.tP = now;
+    const { P, c: vp, cs, voz, nl, nk, ns, rus, ciel, vlak, misia, gvd, zav, pes, neh, ...d } = ja, kol = JSON.stringify([P, vp, cs, voz]), cele = s.cele || !this.bolZivo || kol !== this.kolZ, k = JSON.stringify(d); void pes; void neh; void nl; void nk; void ns; void rus; void ciel; void vlak; void misia; void gvd; void zav; if (!cele && k === this.polZ && now - this.tP < 2000) return; this.tP = now;
     if (s.posli({ k: 'ja', cele: cele ? 1 : 0, d: cele ? { ...d, P, c: vp, cs, voz } : d })) { this.bolZivo = 1; this.kolZ = kol; this.polZ = k; s.cele = 0; }
   }
   vek(q) { return q.vek + (performance.now() - q.t) / 1000; }
 
   // ---------------------------------------------------------------- každý snímok
   update(dt) {
-    const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || (S.run && (this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : 3000)) this.sync();
+    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || (S.run && (this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : 3000)) this.sync();
     if (treba || this.bolZivo) this.posliZivo(now); this.kol.krok(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
     if (this.cp && S.run && !S.sleduj && !S.havaria) { if (this.cp.zav) this.zavodKrok(dt); else this.poriadokBezi(); } if (!this.map.hidden && this.graf && now - (this.tK || 0) > 400) { this.tK = now; this.kresli(); if (now - (this.tZ || 0) > 2500) { this.tZ = now; this.zoznam(); } }
     // vlaky ostatných hráčov v okolí
@@ -113,11 +114,11 @@ export class Online {
   }
   duch(q, dt) {
     let g = this.duchovia.get(q.id); const kl = (q.d.rus || '350') + ':' + q.d.voz.join(); if (g && (g.kl !== kl || g.gen !== this.h.net.gen)) { if (g.gen === this.h.net.gen && !q.d.voz.length && g.L.body.visible) this.h.zanechane(g.V, q.id); g.zrus(); g = null; }
-    if (!g) { const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(q.fa, q.d.rus || '350'); V.spolu = true; V.set(q.d.voz, L.spec); V.telo = L.body; V.det = this.h.vlak.det; V.detail(V.det); g = { kl, fa: JSON.stringify(q.fa), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, zrus: () => { if (L.halo) bezHala(L.halo); V.set([], this.h.spec()); this.h.scene.remove(L.body, L.head, ...L.bogies); } }; this.h.scene.add(L.body, L.head, ...L.bogies); this.duchovia.set(q.id, g); }
-    g.V.nl = q.d.nl; if (q.gr !== g.gr) { if (g.gr !== undefined || q.gr) { if (g.gr !== undefined) this.h.obnovVzhlad([q.d.rus, ...q.d.voz]); } g.gr = q.gr || 0; }
+    if (!g) { const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(q.fa, q.d.rus || '350'); V.spolu = true; V.set(q.d.voz, L.spec); V.telo = L.body; V.det = this.h.vlak.det; V.detail(V.det); g = { kl, fa: JSON.stringify(q.fa), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, zrus: () => { if (g.pr) g.pr.zrus(); if (L.halo) bezHala(L.halo); V.set([], this.h.spec()); this.h.scene.remove(L.body, L.head, ...L.bogies); } }; this.h.scene.add(L.body, L.head, ...L.bogies); this.duchovia.set(q.id, g); }
+    if (q.gr !== g.gr) { if (g.gr !== undefined || q.gr) { if (g.gr !== undefined) this.h.obnovVzhlad([q.d.rus, ...q.d.voz]); } g.gr = q.gr || 0; }
     const fa = JSON.stringify(q.fa); if (fa !== g.fa) { g.fa = fa; this.h.natri(g.L, q.fa); }
-    const v = sleduj(g.V, g.N, q.d, this.vek(q), dt), ok = v !== null; g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); if (!ok) return;
-    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, q.d.f, g.w); g.V.pose(g.dist, g.w, v); g.V.blizko(this.h.cam);
+    const v = sleduj(g.V, g.N, q.d, this.vek(q), dt), ok = v !== null; g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); if (!ok) { if (g.pr) { g.pr.zrus(); g.pr = null; } return; }
+    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, q.d.f, g.w); g.V.pose(g.dist, g.w, v); cudzia(g, this, g.V, g.N, q.d, v, dt); g.V.blizko(this.h.cam);
   }
 
   // ---------------------------------------------------------------- sledovanie hráča
@@ -125,9 +126,10 @@ export class Online {
     const q = this.hraci.find((x) => x.id === id); if (!q) return this.h.toast('Tento hráč už nehrá.'); if (id === this.cfg.id) return; this.zavri(); this.h.toast('Pripájam sa k vlaku hráča <b>' + this.h.esc(q.meno) + '</b>…'); const X = q.d.x * 1e7, Y = q.d.y * 1e7; let k = 0, m = 1e18; this.st.forEach((s, i) => { const d = Math.hypot((s.lon - X) * 0.66, s.lat - Y); if (d < m) { m = d; k = i; } });
     await this.h.sledujStart(id, k, q);
   }
+  slKoniec() { if (this.slPr && this.slPr.pr) this.slPr.pr.zrus(); this.slPr = null; }
   sledujKrok(dt) {
     const { S, net } = this.h, V = this.h.vlak, q = this.hraci.find((x) => x.id === S.sleduj); if (!q || this.vek(q) > 20) { this.bez = (this.bez || 0) + dt; if (this.bez > 6) { this.bez = 0; this.h.sledujKoniec('Hráč skončil jazdu.'); } return; } this.bez = 0;
-    if (V.voz.map((v) => v.t.m.id).join() !== q.d.voz.join()) { if (!q.d.voz.length && V.loc) this.h.zanechane(V, q.id); V.set(q.d.voz, this.h.spec()); V.ids = null; V.loc = false; } V.nl = q.d.nl; const v = sleduj(V, net, q.d, this.vek(q), dt); if (v === null) return; S.flip = q.d.f; S.v = v * S.flip; S.rev = 1; S.dist += Math.abs(v) * dt; S.wheel = (S.wheel || 0) + S.v * dt / this.h.spec().wheel; this.h.locs(); this.panel.innerHTML = `<b>${this.h.esc(q.meno)}</b><span>${this.h.esc(q.d.vlak)} · ${Math.round(Math.abs(q.d.v) * 3.6)} km/h</span><span>${q.d.st >= 0 ? 'ide k stanici ' + this.h.esc(this.meno(q.d.st)) : ''}</span>`;
+    if (V.voz.map((v) => v.t.m.id).join() !== q.d.voz.join()) { if (!q.d.voz.length && V.loc) this.h.zanechane(V, q.id); V.set(q.d.voz, this.h.spec()); V.ids = null; V.loc = false; } if (this.slPr && this.slPr.id !== q.id) this.slKoniec(); const v = sleduj(V, net, q.d, this.vek(q), dt); if (v === null) return; S.flip = q.d.f; S.v = v * S.flip; S.rev = 1; S.dist += Math.abs(v) * dt; S.wheel = (S.wheel || 0) + S.v * dt / this.h.spec().wheel; this.h.locs(); cudzia(this.slPr || (this.slPr = { id: q.id, gen: net.gen }), this, V, net, q.d, v, dt, 1); this.panel.innerHTML = `<b>${this.h.esc(q.meno)}</b><span>${this.h.esc(q.d.vlak)} · ${Math.round(Math.abs(q.d.v) * 3.6)} km/h</span><span>${q.d.st >= 0 ? 'ide k stanici ' + this.h.esc(this.meno(q.d.st)) : ''}</span>`;
   }
 
   // ---------------------------------------------------------------- cestovný poriadok
