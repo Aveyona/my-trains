@@ -50,17 +50,20 @@ function mytn_admin_modely() {
 		<?php if ( isset( $text[ $stav ] ) ) : ?>
 			<div class="notice notice-<?php echo 'chyba' === $stav ? 'error' : 'success'; ?>"><p><?php echo esc_html( $text[ $stav ] ); ?></p></div>
 		<?php endif; ?>
+		<div class="mm-kat" role="group" aria-label="Kategória modelov"><button type="button" data-kat="vlaky" aria-pressed="true">Rušne a vozne <span></span></button><button type="button" data-kat="mapa" aria-pressed="false">Prostredie mapy <span></span></button></div>
+		<p class="description" data-k="katpopis">Rušne a vozne, ktorými sa jazdí, a pod nimi súpravy do menu hry.</p>
 		<div class="mm-uloz">
 			<div class="mm-zoznam" data-k="zoznam"><p>Načítavam modely…</p></div>
 			<div class="mm-nahlad">
 				<canvas data-k="platno"></canvas>
 				<div class="mm-lista"><button type="button" class="button" data-r="vonku">Zvonku</button> <button type="button" class="button" data-r="vnutri">Vnútri</button> <label>Miesto <input type="range" min="0" max="100" value="12" data-k="miesto"></label> <button type="button" class="button" data-k="stan" hidden>Stanovište 2</button></div>
-				<p class="description">Ťahaním otáčaš, kolieskom približuješ. Vnútri rušňa sedíš na stoličke rušňovodiča, vo vozni sa posúvaš posuvníkom.</p>
+				<p class="description">Ťahaním otáčaš, kolieskom približuješ.<span data-k="vnpopis"> Vnútri rušňa sedíš na stoličke rušňovodiča, vo vozni sa posúvaš posuvníkom.</span></p>
 				<p data-k="stanica" hidden><label>Ukázať stanicu <input type="text" list="mm-stanice" value="Liptovská Teplá" data-k="stvyber"></label><datalist id="mm-stanice" data-k="stlist"></datalist></p>
 				<h2 data-k="nazov"></h2>
 				<table class="widefat striped"><tbody data-k="udaje"></tbody></table>
 			</div>
 		</div>
+		<div data-k="cast">
 		<h2 id="supravy">Súpravy</h2>
 		<p>Vlaky, z ktorých sa vyberá v menu hry. Prvý vozeň je hneď za rušňom, poradie zmeníš šípkami. Najviac <?php echo (int) MYTN_MAX_VOZNOV; ?> vozňov.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-k="form">
@@ -69,6 +72,7 @@ function mytn_admin_modely() {
 			<div data-k="editor"></div>
 			<p><button type="button" class="button" data-k="nova">Pridať súpravu</button> <button class="button button-primary">Uložiť súpravy</button> <button class="button" name="obnovit" value="1" formnovalidate>Vrátiť predvolené</button></p>
 		</form>
+		</div>
 	</div>
 	<?php
 }
