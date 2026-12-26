@@ -45,7 +45,7 @@ export class Dym {
 export function previnenia(u, typ, druhy) {
   const D = []; let b = 0, p = (n, t) => { b += n; D.push(t); };
   if (u.typ === 'ai') { if (typ === 'zozadu' && u.naraza) p(2, 'automatika včas nezastavila'); return [b, D]; }
-  if (u.cervena) p(3, 'prešiel návestidlo Stoj'); if (u.bezpov) p(3, 'odišiel zo stanice bez povolenia'); if (u.naraza && typ === 'zozadu' && !druhy.cuval) p(u.vystraha >= 12 || u.stalPred ? 3 : 1, 'narazil do vlaku pred sebou'); if (u.vystraha >= 12 && !u.brzdil && u.v > 1) p(2, 'napriek výstrahe nebrzdil'); if (u.nadrych > 5) p(1, 'išiel o ' + Math.round(u.nadrych) + ' km/h rýchlejšie, než bolo povolené'); if (u.cuval) p(3, 'cúval proti vlaku'); if (typ === 'oproti' && u.v > 1 && u.vystraha >= 20 && !u.brzdil) p(1, 'nezastavil pred protiidúcim vlakom'); return [b, D];
+  if (u.cervena) p(3, 'prešiel návestidlo Stoj'); if (u.bezpov) p(3, 'odišiel zo stanice bez povolenia'); if (u.naraza && typ === 'zozadu' && !druhy.cuval) p(u.vystraha >= 12 || u.stalPred ? 3 : 1, druhy.typ === 'vozne' ? 'narazil do odstavených vozňov' : 'narazil do vlaku pred sebou'); if (u.vystraha >= 12 && !u.brzdil && u.v > 1) p(2, 'napriek výstrahe nebrzdil'); if (u.nadrych > 5) p(1, 'išiel o ' + Math.round(u.nadrych) + ' km/h rýchlejšie, než bolo povolené'); if (u.cuval) p(3, 'cúval proti vlaku'); if (typ === 'oproti' && u.v > 1 && u.vystraha >= 20 && !u.brzdil) p(1, 'nezastavil pred protiidúcim vlakom'); return [b, D];
 }
 export function vina(a, b, typ) { const A = previnenia(a, typ, b), B = previnenia(b, typ, a); return { a: A[0] >= 2, b: B[0] >= 2, da: A[1], db: B[1] }; }
 export function verdiktText(a, b, v) {

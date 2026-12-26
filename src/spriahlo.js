@@ -65,6 +65,12 @@ export class Spriahlo {
       const { net } = this.h, s = V.loko, dva = s.diely > 1 && L.par, zR = dva ? { len: s.len + posunDielu(s), bogie: posunDielu(s) / 2 + s.bogie } : { len: s.len, bogie: s.bogie };
       const u = Object.create(Vlak.prototype); let D = 0; const voz = [zR, ...V.voz.map((v) => v.z)].map((z) => { const w = { z, D: D + z.len / 2 }; D += z.len; return w; }), P = V.P.map((p) => ({ e: p.e, d: p.d })), H = { e: V.H.e, s: V.H.s, d: V.H.d }; net.move(H, s.len / 2 - s.bogie, null, (l) => P.push({ e: l.e, d: l.d })); Object.assign(u, { net, loko: BEZ, voz, P, H, L: D - voz[voz.length - 1].z.len / 2 + voz[voz.length - 1].z.bogie }); u.T = u.at(u.L); u.ids = ['R' + rus.toUpperCase(), ...V.voz.map((v) => v.t.m.id)]; return u;
   }
+  /** do vozňov o niekto narazil: zmiznú z odstavených a ostane z nich vrak; miesto = kde k nárazu došlo */
+  vrak(id, miesto) {
+    const o = this.M.get(id); if (!o || !o.voz.length) return null; const poz = this.zapis(o), a = o.voz[0].G.position, b = o.voz[o.voz.length - 1].G.position, r = { id: String(id)[0] === 'v' ? +String(id).slice(1) : 0, kod: String(id)[0] === 'v' ? String(id) : id + '-' + Date.now(), poz, zad: b.distanceTo(miesto) < a.distanceTo(miesto), strana: Math.random() < 0.5 ? 1 : -1 };
+    if (String(id)[0] === 'p') { const n = +String(id).slice(1), on = this.h.online(); this.bral.add(n); if (on) on.api({ akcia: 'voznestan', stan: n }).catch(() => {}); } // prázdny vlak zo stanice zmizne všetkým
+    this.vzate.set(String(id), performance.now()); this.zmaz(id); if (![...this.M.keys()].some((k) => String(k)[0] === 'm' || (this.nove && k === this.nove.id))) this.nech = false; return r;
+  }
   najblizsie(C = []) { let n = null; const { vlak, S } = this.h; for (const s of vlak.voz.length ? [-S.flip] : [-1, 1]) { const q = this.pred(s, 400, this.blizke(460).concat(C)); if (q && q.m > -8 && (!n || q.m < n.m)) { n = q; n.sg = s; } } return n; }
   async pripoj() {
     const { S, toast } = this.h, n = this.najblizsie(this.cudzie()); if (!n && this.h.vlak.voz.length) return; if (!n) return toast('Na tvojej koľaji nie sú žiadne odstavené vozne ani stojaci vlak. Prestav výhybky a príď k nim.'); if (n.m > DOSAH) return toast(`Vozne sú ďaleko, ešte <b>${Math.round(n.m)} m</b>. Príď k nim bližšie než na ${DOSAH} metrov.`);
