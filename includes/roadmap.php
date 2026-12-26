@@ -65,6 +65,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.149.0', '26. 12. 2026', '71 ďalších staníc a zastávok má vlastný model podľa fotiek, napríklad Dudince, Komjatice, Forbasy, Nižné Ružbachy, Kalinovo a Horné Srnie.' ),
 		array( '0.148.0', '26. 12. 2026', 'Nové Depo: kúp si vlastné rušne a vozne, prefarbi ich, popíš, posprejuj grafitmi, vylepši a zlož z nich vlastné súpravy. Úpravy vidia všetci hráči online. Map editor: modrou sú trate, pri ktorých stoja budovy podľa skutočnosti.' ),
 		array( '0.147.0', '26. 12. 2026', 'Ďalších 29 staníc a zastávok s vlastným modelom podľa fotografií, spolu ich je 506: Bratislava-Vinohrady, Brodské, Devínske Jazero, Tlmače, Plavecký Štvrtok, Kalša, Hertník, Pastovce, Nové Košariská, Borský Mikuláš, Závod, Sološnica a ďalšie.' ),
 		array( '0.146.0', '26. 12. 2026', 'Ďalších 49 staníc s vlastným modelom podľa fotografií, spolu ich je 477: Kuzmice, Slanec, Veľký Horeš, Pohronská Polhora, Podbiel, Poriadie, Jelenec, Kunova Teplica, Rybany, Svinná, Vlčany, Žihárec, Čata, Zlaté Moravce závody a ďalšie.' ),
