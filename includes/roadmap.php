@@ -64,6 +64,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.140.0', '25. 12. 2026', 'Motorová jednotka 813/913 „Bageta“: dva vozne spojené mechom, modrý pult podľa skutočného stanovišťa, prechod celou jednotkou' ),
 		array( '0.139.1', '26. 12. 2026', 'Stromy už nezasahujú do budov na celej mape: pri sadení sa ráta s obrysom domu aj so šírkou koruny. Strom tesne pri dome je menší, v dome sa nevysadí.' ),
 		array( '0.139.0', '26. 12. 2026', 'Znelky staníc pred hlásením: 14 staníc má úryvok ľudovej piesne (Bratislava, Košice, Prešov, Nitra, Zvolen, Banská Bystrica, Ružomberok a ďalšie), 22 staníc vlastnú melódiu, ostatné jednoduchý gong. Ukážka v Nastaveniach zvuku hrá znelku vybranej stanice' ),
 		array( '0.138.0', '26. 12. 2026', 'Ďalších 13 staníc s vlastným modelom podľa fotografií, spolu ich je 391: Jablonica, Nová Baňa, Kozárovce, Holíč nad Moravou, Sása-Pliešovce, Veľké Kapušany, Párnica, Mníšek nad Hnilcom, Boleráz, Kvetoslavov, Orechová Potôň, Vysoká pri Morave a Záhorská Ves.' ),
