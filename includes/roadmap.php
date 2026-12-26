@@ -65,6 +65,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.146.0', '26. 12. 2026', 'Ďalších 49 staníc s vlastným modelom podľa fotografií, spolu ich je 477: Kuzmice, Slanec, Veľký Horeš, Pohronská Polhora, Podbiel, Poriadie, Jelenec, Kunova Teplica, Rybany, Svinná, Vlčany, Žihárec, Čata, Zlaté Moravce závody a ďalšie.' ),
 		array( '0.145.0', '26. 12. 2026', 'Zásahy počas misie sú skutočné situácie. Policajti nastúpia, prejdú vozňom a vyvedú podozrivého, na zavolanie príde psovod alebo pyrotechnik. Hasiči natiahnu hadicu a hasia, dym z vozňa vidno už počas jazdy. Záchranári vynesú pacienta na nosidlách, colníci svietia do vozňov, mládež zlieza zo strechy. Robotníci na trati brúsia, podbíjajú, nosia podvaly, pília strom a opravujú trolej na rebríku. Na nástupišti ľudia čakajú len na osobný vlak, najviac 12 minút pred ním. Vlak vie zraziť auto aj človeka, vyšetrovanie nehôd pribudne neskôr.' ),
 		array( '0.144.0', '26. 12. 2026', 'Map editor: karta Pridať má okrem stromov aj športoviská. Vzor sa položí kliknutím, dá sa mu zmeniť druh, rozmery, otočenie a povrch, posunúť ho, kopírovať alebo odstrániť. Rovnako sa dá upraviť aj ihrisko z mapy.' ),
 		array( '0.143.0', '26. 12. 2026', 'Zvuky okolia: dunenie na moste, pískanie v ostrom oblúku, odrazy od stien a svahov, ráz spriahadiel, vtáky, cvrčky, vietor, hrom, dážď na streche, ľudia v stanici, húkanie a brzdy ostatných vlakov, šumenie zberača, tichší vozeň, ozvena v depe. Kláves F počas jazdy otvorí okienko' ),

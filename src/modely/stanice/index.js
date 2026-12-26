@@ -428,6 +428,55 @@ import { chrenovec } from './chrenovec.js';
 import { nastice } from './nastice.js';
 import { dstal } from './dstal.js';
 import { drahnov } from './drahnov.js';
+import { dlhenc } from './dlhenc.js';
+import { htesare } from './htesare.js';
+import { ozorovce } from './ozorovce.js';
+import { hriniste } from './hriniste.js';
+import { hucin } from './hucin.js';
+import { hul } from './hul.js';
+import { isokolec } from './isokolec.js';
+import { jelenec } from './jelenec.js';
+import { kteplica } from './kteplica.js';
+import { kuzmice } from './kuzmice.js';
+import { klacany } from './klacany.js';
+import { lubenik } from './lubenik.js';
+import { ludanice } from './ludanice.js';
+import { matejovcepp } from './matejovcepp.js';
+import { michalova } from './michalova.js';
+import { npravno } from './npravno.js';
+import { nsady } from './nsady.js';
+import { ochtina } from './ochtina.js';
+import { oslany } from './oslany.js';
+import { paprad } from './paprad.js';
+import { podbiel } from './podbiel.js';
+import { ppolhora } from './ppolhora.js';
+import { poriadie } from './poriadie.js';
+import { pockaj } from './pockaj.js';
+import { radosina } from './radosina.js';
+import { rbana } from './rbana.js';
+import { ruskovce } from './ruskovce.js';
+import { rybany } from './rybany.js';
+import { siladice } from './siladice.js';
+import { slavosovce } from './slavosovce.js';
+import { sol } from './sol.js';
+import { svinna } from './svinna.js';
+import { tluzany } from './tluzany.js';
+import { tesedikovo } from './tesedikovo.js';
+import { udavske } from './udavske.js';
+import { vkozmalovce } from './vkozmalovce.js';
+import { vripnany } from './vripnany.js';
+import { vhores } from './vhores.js';
+import { vlachovo } from './vlachovo.js';
+import { vlcany } from './vlcany.js';
+import { zmzavody } from './zmzavody.js';
+import { zmprilepy } from './zmprilepy.js';
+import { upor } from './upor.js';
+import { cakajovce } from './cakajovce.js';
+import { cata } from './cata.js';
+import { ziharec } from './ziharec.js';
+import { zirany } from './zirany.js';
+import { slanec } from './slanec.js';
+import { nmysla } from './nmysla.js';
 
 export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
   'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
@@ -449,4 +498,6 @@ export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepl
   'Rusovce': rusovce, 'Podunajské Biskupice': pbiskupice, 'Zlatná na Ostrove': zlatna, 'Hurbanovo': hurbanovo, 'Bajč': bajc, 'Úľany nad Žitavou': ulanynz, 'Podhájska': podhajska, 'Kalná nad Hronom': kalna, 'Šelpice': selpice, 'Šajdíkove Humence': humence, 'Križovany nad Dudváhom': krizovany, 'Rišňovce': risnovce, 'Vráble': vrable, 'Bošany': bosany, 'Žabokreky nad Nitrou': zabokreky, 'Vaďovce': vadovce, 'Banská Belá': bbela, 'Zemianske Kostoľany': zkostolany, 'Sklené pri Handlovej': sklene, 'Kremnické Bane': kremnickeb, 'Poltár': poltar, 'Dubová': dubova, 'Polomka': polomka, 'Heľpa': helpa, 'Medzibrodie nad Oravou': medzibrodie, 'Oravský Podzámok': opodzamok, 'Tvrdošín': tvrdosin, 'Lenartovce': lenartovce, 'Sečovce': secovce, 'Nižný Hrabovec': nhrabovec, 'Podolínec': podolinec, 'Strážske': strazske, 'Koškovce': koskovce, 'Stakčín': stakcin, 'Bratislava-Lamač': lamac, 'Nižná': nizna, 'Čaňa': cana, 'Michaľany': michalany, 'Vrbovce': vrbovce, 'Hlohovec': hlohovec, 'Hliník nad Hronom': hlinik, 'Veľké Leváre': vlevare,
   'Veľký Meder': vmeder, 'Šaštín-Stráže': sastin, 'Smolenice': smolenice, 'Topoľčianky': topolcianky, 'Chynorany': chynorany, 'Nováky': novaky, 'Dobrá Niva': dobraniva, 'Hontianske Nemce': hnemce, 'Kokava nad Rimavicou': kokava, 'Hnúšťa': hnusta, 'Želiezovce': zeliezovce, 'Žarnovica': zarnovica, 'Lúky pod Makytou': luky, 'Spišská Belá': spbela, 'Plavnica': plavnica, 'Raslavice': raslavice, 'Kapušany pri Prešove': kapusany, 'Čierne nad Topľou': ciernetop, 'Drienovská Nová Ves': drienovska, 'Prakovce': prakovce, 'Medzev': medzev, 'Radvaň nad Laborcom': radvannl, 'Horná Štubňa': hstubna, 'Rohožník': rohoznik, 'Gbely': gbely, 'Stará Turá': staratura,
   'Kvetoslavov': kvetoslavov, 'Orechová Potôň': orechpoton, 'Boleráz': boleraz, 'Jablonica': jablonica, 'Kozárovce': kozarovce, 'Nová Baňa': novabana, 'Mníšek nad Hnilcom': mnisek, 'Párnica': parnica, 'Veľké Kapušany': vkapusany, 'Vysoká pri Morave': vysokapm, 'Záhorská Ves': zahves, 'Holíč nad Moravou': holic, 'Sása-Pliešovce': sasa,
-  'Breznička': breznicka, 'Budkovce': budkovce, 'Bánov': banov, 'Chotín': chotin, 'Chľaba zastávka': chlabaz, 'Gáň': gan, 'Hatalov': hatalov, 'Jablonové': jablonove, 'Kapince': kapince, 'Koš': kos, 'Kuchyňa': kuchyna, 'Lok': lok, 'Maňa': mana, 'Mníchova Lehota': mlehota, 'Neded': neded, 'Plavecké Podhradie': plpodhradie, 'Pribeník': pribenik, 'Tesárske Mlyňany': tmlynany, 'Veľké Bielice': vbielice, 'Veľké Uherce': vuherce, 'Veľký Kýr': vkyr, 'Vojany': vojany, 'Zbehy': zbehy, 'Zbojská': zbojska, 'Zlatno': zlatno, 'Šarišské Lúky': sluky, 'Štítnik': stitnik, 'Švedlár': svedlar, 'Alekšince': aleksince, 'Bartošova Lehôtka': blehotka, 'Beša': besa, 'Brezová pod Bradlom': brezovapb, 'Bánovce nad Ondavou': banovceo, 'Chrenovec': chrenovec, 'Dolné Naštice': nastice, 'Dolný Štál': dstal, 'Drahňov': drahnov };
+  'Breznička': breznicka, 'Budkovce': budkovce, 'Bánov': banov, 'Chotín': chotin, 'Chľaba zastávka': chlabaz, 'Gáň': gan, 'Hatalov': hatalov, 'Jablonové': jablonove, 'Kapince': kapince, 'Koš': kos, 'Kuchyňa': kuchyna, 'Lok': lok, 'Maňa': mana, 'Mníchova Lehota': mlehota, 'Neded': neded, 'Plavecké Podhradie': plpodhradie, 'Pribeník': pribenik, 'Tesárske Mlyňany': tmlynany, 'Veľké Bielice': vbielice, 'Veľké Uherce': vuherce, 'Veľký Kýr': vkyr, 'Vojany': vojany, 'Zbehy': zbehy, 'Zbojská': zbojska, 'Zlatno': zlatno, 'Šarišské Lúky': sluky, 'Štítnik': stitnik, 'Švedlár': svedlar, 'Alekšince': aleksince, 'Bartošova Lehôtka': blehotka, 'Beša': besa, 'Brezová pod Bradlom': brezovapb, 'Bánovce nad Ondavou': banovceo, 'Chrenovec': chrenovec, 'Dolné Naštice': nastice, 'Dolný Štál': dstal, 'Drahňov': drahnov,
+  'Dlhé nad Cirochou': dlhenc, 'Hontianske Tesáre': htesare, 'Horné Ozorovce': ozorovce, 'Hrinište': hriniste, 'Hucín': hucin, 'Hul': hul, 'Ipeľský Sokolec': isokolec, 'Jelenec': jelenec, 'Kunova Teplica': kteplica, 'Kuzmice': kuzmice, 'Kľačany': klacany, 'Lubeník': lubenik, 'Ludanice': ludanice, 'Matejovce pri Poprade': matejovcepp, 'Michalová': michalova, 'Nitrianske Pravno': npravno, 'Nové Sady': nsady, 'Ochtiná': ochtina, 'Oslany': oslany, 'Paprad': paprad, 'Podbiel': podbiel, 'Pohronská Polhora': ppolhora, 'Poriadie': poriadie, 'Počkaj': pockaj, 'Radošina': radosina, 'Rimavská Baňa': rbana, 'Ruskovce': ruskovce, 'Rybany': rybany, 'Siladice': siladice, 'Slavošovce': slavosovce, 'Soľ': sol, 'Svinná': svinna, 'Tekovské Lužany': tluzany, 'Tešedíkovo': tesedikovo, 'Udavské': udavske, 'Veľké Kozmálovce': vkozmalovce, 'Veľké Ripňany': vripnany, 'Veľký Horeš': vhores, 'Vlachovo': vlachovo, 'Vlčany': vlcany, 'Zlaté Moravce závody': zmzavody, 'Zlaté Moravce-Prílepy': zmprilepy, 'Úpor': upor, 'Čakajovce': cakajovce, 'Čata': cata, 'Žihárec': ziharec, 'Žirany': zirany,
+  'Slanec': slanec, 'Nižná Myšľa': nmysla };
