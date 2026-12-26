@@ -33,7 +33,7 @@ function typ(id) { if (HOTOVE[id]) return HOTOVE[id]; const m = VAGONY[id]; if (
 export const paletaVozna = (id) => paleta(typ(id).telo), premalujVozen = (id) => prefarbi(typ(id).telo, VAGONY[id].nove || new Map());
 function napisy(m) { const o = []; const N = (t, H, farba) => { const c = document.createElement('canvas'); c.height = 64; let g = c.getContext('2d'); g.font = '700 52px Arial'; c.width = Math.ceil(g.measureText(t).width) + 12; g = c.getContext('2d'); g.font = '700 52px Arial'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 34); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return [new THREE.PlaneGeometry(H * c.width / 64, H), new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })]; };
   if (m.texty) { for (const [t, H, y, z, f, x] of m.texty) { const q = N(t, H, f); for (const s of [-1, 1]) o.push([q, s, y, z, x]); } return o; }
-  const a = m.napis[0] ? N(m.napis[0], 0.3, '#b3151b') : null, b = N(m.napis[1], m.jedia ? 0.24 : 0.16, '#f0e6cc'); for (const s of [-1, 1]) { if (a) for (const e of [-1, 1]) o.push([a, s, 2.55, e * 10.5]); o.push([b, s, m.nakl ? 1.08 : m.jedia ? 1.78 : 1.35, m.nakl ? -m.roz.len * 0.24 : 0]); } return o; }
+  const a = m.napis[0] ? N(m.napis[0], 0.3, m.novy ? '#ffffff' : '#b3151b') : null, b = N(m.napis[1], m.jedia ? 0.24 : 0.16, m.novy ? '#55595c' : '#f0e6cc'); for (const s of [-1, 1]) { if (a) for (const e of [-1, 1]) o.push([a, s, 2.55, e * 10.5]); o.push([b, s, m.nakl ? 1.08 : m.novy ? 1.5 : m.jedia ? 1.78 : 1.35, m.nakl ? -m.roz.len * 0.24 : 0]); } return o; }
 
 /** cestujúci spoloční pre cudzie vlaky (this.spolu), aby sa nestavali zakaždým */
 const LUDIA = {};

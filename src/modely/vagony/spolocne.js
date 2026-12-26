@@ -20,16 +20,18 @@ export function stena(b, x, s, z0, z1, pasy, otvory) {
 const ram = (b, s, [z0, z1, y0, y1], x, t, d, col) => { const zc = (z0 + z1) / 2, yc = (y0 + y1) / 2; b.box(s * x, y0, zc, d, t, z1 - z0 + t, col).box(s * x, y1, zc, d, t, z1 - z0 + t, col).box(s * x, yc, z0, d, y1 - y0, t, col).box(s * x, yc, z1, d, y1 - y0, t, col); };
 
 /** vonkajšok: vráti { telo, sklo } ako geometrie; L, P = okná na ľavej (−x) a pravej strane */
-export function skrina({ L, P, pas, batoz }) {
+/** moderný náter: sivý spodok, biely pás, červená okolo okien; prvá trieda má žltú linku */
+export const NOVY = [[0.96, 1.1, 0x8d9294], [1.1, 1.9, 0xe9ebea], [1.9, 3.34, 0xc4161c]], NOVY1 = [...NOVY.slice(0, 2), [1.9, 3.2, 0xc4161c], [3.2, 3.29, 0xf0c81e], [3.29, 3.34, 0xc4161c]];
+export function skrina({ L, P, pas, batoz, novy }) {
   const b = new Builder(), gl = new Builder(), N = 12, ob = [], pasy = pas || [[0.96, 1.92, R], [1.92, 3.12, CR], [3.12, 3.34, R]];
   for (let i = 0; i <= N; i++) { const a = i / N * Math.PI; ob.push([Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.62 * HW, 3.34 + Math.sin(a) ** 0.72 * 0.7]); }
-  for (let i = 0; i < N; i++) { const [x0, y0] = ob[i], [x1, y1] = ob[i + 1]; b.quad([x0, y0, KON], [x0, y0, -KON], [x1, y1, -KON], [x1, y1, KON], i === 0 || i === N - 1 ? 0x6f7578 : GY); }
+  for (let i = 0; i < N; i++) { const [x0, y0] = ob[i], [x1, y1] = ob[i + 1]; b.quad([x0, y0, KON], [x0, y0, -KON], [x1, y1, -KON], [x1, y1, KON], novy ? 0xb4b9ba : i === 0 || i === N - 1 ? 0x6f7578 : GY); }
   for (const [s, W] of [[-1, L], [1, P]]) {
     const H = [...W, ...dvere()]; stena(b, s * HW, s, -KON, KON, pasy, H); for (const h of H) { ram(b, s, h, HW, 0.045, 0.04, OC); const x = s * (HW - 0.012), Q = [[x, h[2], h[1]], [x, h[2], h[0]], [x, h[3], h[0]], [x, h[3], h[1]]]; gl.quad(...(s > 0 ? Q : Q.reverse()), 0x1b2a30); if (h[1] - h[0] > 1) b.box(s * HW, h[3] - 0.26, (h[0] + h[1]) / 2, 0.03, 0.025, h[1] - h[0], OC); }
     for (const e of [-1, 1]) { const z = e * 11.2; for (const k of [-0.41, 0.41]) b.box(s * HW, 2.18, z + k, 0.02, 2.0, 0.018, DK); b.box(s * HW, 3.17, z, 0.02, 0.018, 0.82, DK); for (const k of [-0.52, 0.52]) b.rod([s * 1.46, 1.45, z + k], [s * 1.46, 2.75, z + k], 0.015, OC); b.box(s * 1.43, 2.02, z - 0.28, 0.04, 0.03, 0.12, OC); for (const [y, x] of [[0.5, 1.36], [0.82, 1.32]]) b.box(s * x, y, z, 0.26, 0.035, 0.76, DK); b.box(s * 1.25, 0.72, z - 0.38, 0.1, 0.5, 0.02, DK).box(s * 1.25, 0.72, z + 0.38, 0.1, 0.5, 0.02, DK); b.box(s * (HW + 0.004), 2.5, e * 9.95, 0.01, 0.62, 0.5, 0xc7d0d2); ram(b, s, [e * 9.95 - 0.25, e * 9.95 + 0.25, 2.19, 2.81], HW, 0.035, 0.03, OC); }
-    b.box(s * (HW + 0.004), 1.92, 0, 0.012, 0.025, 2 * KON, 0xd8b45a).box(s * 1.36, 0.93, 0, 0.1, 0.1, 2 * KON, DK);
+    if (!novy) b.box(s * (HW + 0.004), 1.92, 0, 0.012, 0.025, 2 * KON, 0xd8b45a); b.box(s * 1.36, 0.93, 0, 0.1, 0.1, 2 * KON, DK);
   }
-  if (batoz) for (const s of [-1, 1]) { b.box(s * (HW + 0.02), 2.16, batoz, 0.05, 2.1, 1.9, 0xdcd3ba); for (let i = -4; i <= 4; i++) b.box(s * (HW + 0.05), 2.16, batoz + i * 0.21, 0.015, 2.0, 0.03, 0xb9b199); b.box(s * (HW + 0.05), 3.24, batoz - 0.6, 0.05, 0.05, 3.4, DK).box(s * (HW + 0.05), 2.1, batoz + 0.8, 0.05, 0.3, 0.04, OC); }
+  for (const batozS of [batoz || []].flat()) for (const s of [-1, 1]) { b.box(s * (HW + 0.02), 2.16, batozS, 0.05, 2.1, 1.9, 0xdcd3ba); for (let i = -4; i <= 4; i++) b.box(s * (HW + 0.05), 2.16, batozS + i * 0.21, 0.015, 2.0, 0.03, 0xb9b199); b.box(s * (HW + 0.05), 3.24, batozS - 0.6, 0.05, 0.05, 3.4, DK).box(s * (HW + 0.05), 2.1, batozS + 0.8, 0.05, 0.3, 0.04, OC); }
   for (const e of [-1, 1]) { // čelá, mechy, nárazníky
     const c = [0, 2.2, e * KON], pr = [[HW, 0.96], [HW, 3.34], ...ob, [-HW, 3.34], [-HW, 0.96]]; for (let i = 0; i < pr.length; i++) { const p = pr[i], q = pr[(i + 1) % pr.length], A = [c, [p[0], p[1], e * KON], [q[0], q[1], e * KON]]; b.tri(...(e > 0 ? A : [A[0], A[2], A[1]]), 0x8e1116); }
     b.box(0, 2.32, e * (KON + 0.005), 0.86, 2.02, 0.03, 0x4b5154).box(0, 2.6, e * (KON + 0.025), 0.42, 0.8, 0.02, 0x12181b); for (const s of [-1, 1]) { b.rod([s * 0.56, 1.3, e * (KON + 0.17)], [s * 0.56, 3.3, e * (KON + 0.17)], 0.15, RUB, 12); b.rod([s * 0.875, 1.05, e * (KON - 0.1)], [s * 0.875, 1.05, e * 12.18], 0.09, DK, 12).rod([s * 0.875, 1.05, e * 12.18], [s * 0.875, 1.05, e * 12.24], 0.24, 0x3b4043, 18); b.box(s * 1.2, 1.45, e * (KON + 0.02), 0.16, 0.16, 0.05, 0x7a0c0c); }
@@ -37,7 +39,7 @@ export function skrina({ L, P, pas, batoz }) {
   }
   b.quad([-1.36, 0.96, -KON], [1.36, 0.96, -KON], [1.36, 0.96, KON], [-1.36, 0.96, KON], DK); // spodok a skrine pod podlahou
   for (const [x, z, w, h, d, c] of [[-0.85, -3.2, 0.7, 0.5, 2.2, 0x3a3f42], [0.85, -2.6, 0.7, 0.45, 1.5, 0x33383a], [0.8, 1.1, 0.75, 0.5, 2.0, 0x3a3f42], [-0.85, 1.6, 0.7, 0.4, 1.6, 0x2e3335]]) b.box(x, 0.93 - h / 2, z, w, h, d, c); b.rod([0, 0.62, 3.2], [0, 0.62, 5.2], 0.2, 0x4a5053, 14).rod([-0.4, 0.55, -5.2], [-0.4, 0.55, -4.4], 0.17, 0x4a5053, 14);
-  for (const z of [-9.9, -5, 0, 5, 9.9]) b.box(0, 4.06, z, 0.5, 0.1, 0.42, 0x6f7578);
+  if (novy) { for (const z of [-8.6, 8.6]) { b.box(0, 4.04, z, 1.5, 0.16, 2.4, 0xb4b9ba); for (const k of [-0.6, 0.6]) b.rod([0, 4.1, z + k], [0, 4.135, z + k], 0.36, 0x3a3f42, 22).rod([0, 4.13, z + k], [0, 4.14, z + k], 0.12, 0x8d9394, 12); } for (const s of [-1, 1]) { b.box(s * 1.28, 0.66, -0.4, 0.06, 0.5, 6.6, 0x7d8385); for (const z of [-2.6, -1.0, 0.6, 2.0]) b.box(s * 1.315, 0.66, z, 0.012, 0.36, 1.1, 0x5f6567); } } else for (const z of [-9.9, -5, 0, 5, 9.9]) b.box(0, 4.06, z, 0.5, 0.1, 0.42, 0x6f7578);
   return { telo: b.build(), sklo: gl.build() };
 }
 

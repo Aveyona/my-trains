@@ -178,6 +178,30 @@
    "n": "Lôžkový vozeň",
    "c": 12900
   },
+  "AB": {
+   "n": "Kupéový vozeň 1. a 2. triedy",
+   "c": 8400
+  },
+  "BEE": {
+   "n": "Klimatizovaný kupéový vozeň 2. triedy",
+   "c": 10800
+  },
+  "BDT": {
+   "n": "Klimatizovaný veľkopriestorový vozeň 2. triedy",
+   "c": 10500
+  },
+  "APE": {
+   "n": "Klimatizovaný vozeň 1. triedy",
+   "c": 12900
+  },
+  "ARP": {
+   "n": "Vozeň 1. triedy s bistrom",
+   "c": 14100
+  },
+  "DS": {
+   "n": "Batožinový a poštový vozeň",
+   "c": 6000
+  },
   "EAS": {
    "n": "Vysokostenný vozeň s uhlím",
    "c": 3500
@@ -209,6 +233,50 @@
   "LAA": {
    "n": "Vozeň na autá",
    "c": 4600
+  },
+  "EAN": {
+   "n": "Vysokostenný vozeň so šrotom",
+   "c": 3800
+  },
+  "ES": {
+   "n": "Dvojnápravový vozeň s repou",
+   "c": 2900
+  },
+  "GBQ": {
+   "n": "Dvojnápravový krytý vozeň",
+   "c": 3500
+  },
+  "HBI": {
+   "n": "Dvojnápravový vozeň s posuvnými stenami",
+   "c": 3500
+  },
+  "HAD": {
+   "n": "Vozeň s posuvnými stenami",
+   "c": 3900
+  },
+  "TAE": {
+   "n": "Krytý vozeň s otváracou strechou",
+   "c": 3900
+  },
+  "RIL": {
+   "n": "Plošinový vozeň s plachtou",
+   "c": 4500
+  },
+  "SHI": {
+   "n": "Vozeň na zvitky plechu",
+   "c": 3200
+  },
+  "UAC": {
+   "n": "Vozeň na cement",
+   "c": 3600
+  },
+  "ZAC": {
+   "n": "Veľká cisterna",
+   "c": 3800
+  },
+  "TDS": {
+   "n": "Výsypný vozeň na obilie",
+   "c": 2800
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",

@@ -12,6 +12,6 @@ const { RUSNE, VAGONY } = await import(pathToFileURL(f)), sto = (n) => Math.roun
 const DRAHSIE = 3; // násobok cien vozidiel, jedným číslom sa zdraží alebo zlacní celý obchod
 /** jednotky sú z viacerých vozidiel, preto sú drahšie */
 const r = Object.fromEntries(RUSNE.map((m) => { const s = m.spec, kW = (s.motor || s.power) / 1000; return [m.id, { n: m.nazov, c: sto(DRAHSIE * (3000 + kW * 4 + s.vmax * 15 + (s.osob ? 1500 : 0) + ((s.diely || 1) - 1) * 2500)) }]; }));
-const PEVNE = { B: 2400, BC: 2500, BDS: 2300, A: 3200, AP: 3300, WR: 3900, LE: 3400, WL: 4300 };
+const PEVNE = { B: 2400, BC: 2500, BDS: 2300, A: 3200, AP: 3300, WR: 3900, LE: 3400, WL: 4300, AB: 2800, BEE: 3600, BDT: 3500, APE: 4300, ARP: 4700, DS: 2000 };
 const v = Object.fromEntries(Object.entries(VAGONY).map(([k, m]) => [k, { n: m.nazov, c: sto(DRAHSIE * (PEVNE[k] || 400 + (m.roz ? m.roz.len : 14) * 55 + (m.servis ? 500 : 0))) }]));
 writeFileSync('data/cennik.json', JSON.stringify({ r, v }, null, 1) + '\n'); console.log('cenník:', Object.keys(r).length, 'rušňov,', Object.keys(v).length, 'vozňov');

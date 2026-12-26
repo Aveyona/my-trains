@@ -13,7 +13,7 @@ import { navrhni, pouzi, smeryKolaji } from './obchadzka.js';
 import { NAKLADY, supravaVlaku } from './misie.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 
-const SUP = { osobak: [['B', 'BC', 'B'], ['B', 'B', 'BC', 'B']], rychlik: [['B', 'B', 'BC', 'BDS', 'WR', 'A'], ['B', 'BC', 'BDS', 'A', 'AP']], ic: [['B', 'B', 'BC', 'BDS', 'WR', 'AP', 'A']], nocny: [['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL']] };
+const SUP = { osobak: [['B', 'BC', 'B'], ['B', 'B', 'BC', 'B']], rychlik: [['BDT', 'BDT', 'BEE', 'ARP', 'APE'], ['DS', 'B', 'BC', 'BDT', 'AB'], ['B', 'B', 'BC', 'BDS', 'WR', 'A'], ['B', 'BC', 'BDS', 'A', 'AP']], ic: [['BDT', 'BDT', 'BDT', 'BEE', 'BDT', 'ARP', 'APE']], nocny: [['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL']] };
 const TAM = [...new Set([...Object.values(SUP).flat(2), ...NAKLADY.flatMap((q) => q[1]), ...SUPRAVY_MUV.flatMap((q) => q.voz)])];
 const BEZ = { len: 0, bogie: 0, wheel: 0.5 }, NUDZA = 1.15, ROZJ = 0.8; // vozne bez rušňa; núdzové brzdenie a rozjazd automatiky v m/s²
 const DOHLAD = 3200, brzd = (v) => (v || 0) * (v || 0) / 1.24; // brzdná dráha automatiky v metroch

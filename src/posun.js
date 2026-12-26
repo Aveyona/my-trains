@@ -5,7 +5,7 @@ import { posunDielu } from './dvojica.js';
 import { VAGONY } from './modely/vagony/index.js';
 import { ODZNAKY, suma } from './misie.js';
 
-const VOLNE = 12, OKOLIE = 1500, DRUHY = ['EAS', 'FAL', 'GAG', 'RES', 'SGS', 'ZAE', 'ZAS'], slovo = (n) => (n === 1 ? 'vozeň' : n < 5 ? 'vozne' : 'vozňov');
+const VOLNE = 12, OKOLIE = 1500, DRUHY = ['EAN', 'ES', 'GBQ', 'HBI', 'RIL', 'SHI', 'TAE', 'TDS', 'UAC', 'ZAC', 'EAS', 'FAL', 'GAG', 'RES', 'SGS', 'ZAE', 'ZAS'], slovo = (n) => (n === 1 ? 'vozeň' : n < 5 ? 'vozne' : 'vozňov');
 const dlzka = (V) => V.reduce((a, v) => a + (v.z ? v.z.len : v), 0);
 
 /** voľné miesto za vstupom nx: vráti výhybky [kľúč, poradie], alebo null, keď sa tam d metrov nezmestí */
