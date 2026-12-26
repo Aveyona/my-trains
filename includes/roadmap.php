@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.224.0', '26. 12. 2026', 'Nový rušeň 756 pre nákladné vlaky: skriňa podľa fotografií, vlastný pult s valcovými ovládačmi' ),
 		array( '0.223.0', '26. 12. 2026', 'Opravená výška domov pri Liptovskej Teplej.' ),
 		array( '0.222.0', '26. 12. 2026', 'Záznam jazdy: po misii sa dá jazda prehrať zvonku, s grafom rýchlosti a značkami, kde si stratil body' ),
 		array( '0.221.0', '26. 12. 2026', 'Na perónoch bez prístrešku čakajú ľudia v daždi s dáždnikom.' ),
