@@ -743,7 +743,8 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     M('mapa').onclick = () => { menu.hidden = true; online.otvor(); }; naOnline = () => { menu.hidden = true; okno.hidden = false; karta.innerHTML = '<h2>Jazda online</h2><p>Hľadám vlaky podľa poriadku…</p>'; online.vstup(karta); };
     addEventListener('pagehide', () => online.koniec());
   }
-  Vlak.rusen = (id) => lokoNova(null, id); let jazda = store.get('jazda', null); if (!jazda || !jazda.S || !jazda.P || Date.now() - jazda.t > 864e5 || jazda.ver !== CFG.trackVer) jazda = null;
+  Vlak.rusen = (id) => lokoNova(null, id); let jazda = store.get('jazda', null); if (!jazda || !jazda.S || !jazda.P || Date.now() - jazda.t > 864e5 || jazda.ver !== CFG.trackVer) jazda = null; const obnovene = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type === 'reload' && jazda && Date.now() - jazda.t < 12e4;
+  if (jazda && (jazda.cp || jazda.plne) && !obnovene) { jazda = null; store.set('jazda', null); } // online vlak po odchode hráča prevzala automatika, vrátiť sa dá len hneď po F5
   /** vráti vlak presne tam a tak, ako bol pri poslednom uložení */
   async function obnov(j) {
     sup = SUPRAVY.find((q) => q.id === j.supr) || sup; M('supr').value = sup.id; const X = j.x * 1e7, Y = j.y * 1e7; let k = 0, m = 1e18; net.stations.forEach((q, i) => { const d = Math.hypot((q.lon - X) * 0.66, q.lat - Y); if (d < m) { m = d; k = i; } });
@@ -752,8 +753,8 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     pose(); trees.last = null; for (let i = 0; i < 6; i++) world.update(center, 1); info(); hud(); help.hidden = true; toast('Pokračuješ tam, kde si skončil.'); return true;
   }
   if (jazda) { // po F5 sa pokračuje samo, inak z tlačidla
-    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; const b = el('button', 'ide', 'Posledná jazda'); b.dataset.m = 'posl'; M('back').after(b); b.onclick = async () => { b.disabled = true; await obnov(jazda); b.remove(); };
-    if (nav && nav.type === 'reload' && Date.now() - jazda.t < 6e5) { b.textContent = 'Obnovujem jazdu…'; b.click(); }
+    const b = el('button', 'ide', 'Pokračovať'); b.dataset.m = 'posl'; M('back').after(b); b.onclick = async () => { b.disabled = true; await obnov(jazda); b.remove(); }; const zmiz = setInterval(() => { if (!b.isConnected) clearInterval(zmiz); else if (S.run && !b.disabled) b.remove(); }, 1000);
+    if (obnovene) { b.textContent = 'Obnovujem jazdu…'; b.click(); }
   }
   addEventListener('resize', size); app.dataset.view = 0; app.dataset.map = mapMode; app.classList.add('mt-inmenu');
   obdobieKrajiny(); setHour(sel.hour); quality(); mark(); markR(); if (loading === 0) goTo(teplá, true); look.oy = 0.62; look.op = 0.12; look.dist = 21;
