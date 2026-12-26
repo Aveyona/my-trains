@@ -64,6 +64,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.136.0', '25. 12. 2026', 'Nový motorový vozeň 811 „Mandarínka“: elektrický prenos na obe nápravy, vlastná kabína a interiér podľa výkresu' ),
 		array( '0.135.0', '26. 12. 2026', 'Ďalších 26 staníc s vlastným modelom podľa fotografií, spolu ich je 378: Nováky, Chynorany, Šaštín-Stráže, Smolenice, Veľký Meder, Žarnovica, Lúky pod Makytou, Horná Štubňa, Dobrá Niva, Hontianske Nemce, Želiezovce, Stará Turá a ďalšie.' ),
 		array( '0.134.0', '26. 12. 2026', 'Map editor má kartu Sadiť: stromy po jednom, štetcom alebo podľa lesnej mapy Slovenska a guma na odstránenie. Každému stromu sa dá zmeniť druh, veľkosť, otočenie a miesto, dá sa kopírovať (kláves B).' ),
 		array( '0.133.0', '26. 12. 2026', 'Stromy sa riadia nastavením kvality: na Nízkej má strom asi polovicu trojuholníkov, na Strednej o tretinu menej, tvar koruny ostáva rovnaký. Vlastná kvalita berie detail stromov z naposledy vybranej úrovne.' ),
