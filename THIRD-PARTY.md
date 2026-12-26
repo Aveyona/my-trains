@@ -8,5 +8,6 @@
 | `assets/*.js` (zbalené) | [Three.js](https://threejs.org) 0.170 | MIT |
 | `assets/*.js` (zbalené) | [@mapbox/vector-tile](https://github.com/mapbox/vector-tile-js), [pbf](https://github.com/mapbox/pbf) | BSD-3-Clause |
 | Hlas rozhlasu (`assets/hlasy`) | vytvorený programom Piper s hlasom sk_SK-lili-medium, https://huggingface.co/rhasspy/piper-voices | CC0 |
+| Písmo Barlow a Barlow Condensed (`assets/pismo`) | [The Barlow Project Authors](https://github.com/jpt/barlow) | SIL OFL 1.1 |
 
 Uvedenie zdroja OpenStreetMap a ESA WorldCover musí v hre aj v editore ostať.
