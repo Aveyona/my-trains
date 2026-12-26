@@ -204,6 +204,8 @@ export class Online {
   /** vráti prevzatý vlak automatike */
   /** cheat 666: misia sa zruší, vlak ide ďalej bez odmien */
   cheat(on) { const c = on && this.cp; this.api({ akcia: 'cheat', on: on ? 1 : 0 }).catch(() => {}); if (c) { this.stop(); this.h.S.online = false; this.volny(); } return !!c; }
+  /** hráč presadol do iného vlaku: jazda sa skončí, vlak z cestovného poriadku ide ďalej s automatikou */
+  async uvolni() { const c = this.cp; if (!c) return; try { if (c.misia) await this.api({ akcia: 'zrusit', id: c.misia.id }); } catch (x) { /* už nebeží */ } this.stop(); this.h.S.online = false; this.sync(); }
   async odovzdaj() { const c = this.cp; if (!c) return; if (!c.odo) { c.odo = 1; this.cpPanel(); setTimeout(() => { c.odo = 0; if (this.cp === c) this.cpPanel(); }, 5000); return; } try { await this.api({ akcia: 'zrusit', id: c.misia.id }); } catch (x) { /* už nebeží */ } this.stop(); this.h.S.online = false; this.sync(); this.h.toast(`Vlak ${this.h.esc(c.cislo)} prevzala automatika. Získané body ti ostávajú, ďalej ideš voľnú jazdu.`); }
 
   cpPanel() {

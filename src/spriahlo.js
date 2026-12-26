@@ -122,7 +122,13 @@ export class Spriahlo {
   /** odstavené vozne v scéne; dt = sekundy */
   krok(dt, cam) {
     if (this.vyber && Math.abs(this.h.S.v) > 0.05) this.zavriVyber(); this.t += dt; this.tS -= dt; if (this.tS <= 0) { this.tS = 1; const L = this.h.vidno(); if (L) this.zosulad(L); else for (const o of this.vsetky) if (/^[vd]/.test(o.id)) this.zmaz(o.id); const Z = this.h.stanicne(); if (Z) this.stanicne(Z.L, Z.prec); else for (const o of this.vsetky) if (String(o.id)[0] === 'p') this.zmaz(o.id); } if (!this.M.size) return;
-    const p = this.t > 1; if (p) this.t = 0; for (const o of this.vsetky) { if (o.gen !== this.h.net.gen) { const { id, j, meno, q, kl } = o; this.zmaz(id); if (String(id)[0] === 'p' || !this.postav(id, q || j, meno)) continue; Object.assign(this.M.get(id), { q, kl }); } if (o.q && o.q.pos && this.M.has(o.id)) this.odvoz(this.M.get(o.id), dt); this.M.get(o.id).blizko(cam); if (p) this.M.get(o.id).pose(0, 0, 0); }
+    const p = this.t > 1; if (p) { this.t = 0; this.odvezOpustene(); } for (const o of this.vsetky) { if (o.gen !== this.h.net.gen) { const { id, j, meno, q, kl, opu } = o; this.zmaz(id); if (String(id)[0] === 'p' || !this.postav(id, q || j, meno)) continue; Object.assign(this.M.get(id), { q, kl, opu }); } if (o.q && o.q.pos && this.M.has(o.id)) this.odvoz(this.M.get(o.id), dt); this.M.get(o.id).blizko(cam); if (p) this.M.get(o.id).pose(0, 0, 0); }
+  }
+  /** vlak, z ktorého hráč presadol vo voľnej jazde: keď zavadzia na trati a hráč je preč, po 3 minútach ho odvezú. Online to robí server (mytn_posunovac) */
+  opusteny(id) { const o = this.M.get(id); if (o) o.opu = performance.now(); }
+  odvezOpustene() {
+    for (const o of this.vsetky) { if (!o.opu || performance.now() - o.opu < 180000) continue; const g = o.voz[0].G.position, c = this.h.center; if (Math.hypot(g.x - c.x, g.z - c.z) < 400) continue; let zav = false; for (let d = 0; d <= o.L && !zav; d += 12) zav = this.h.hlavna(o.at(d).e); if (!zav) { o.opu = 0; continue; }
+      this.zmaz(o.id); if (![...this.M.keys()].some((k) => String(k)[0] === 'm')) this.nech = false; this.h.toast('Tvoj pôvodný vlak zavadzal na trati, odviezol ho iný rušňovodič.'); }
   }
   /** posunovač ide po vozne, ktoré blokujú trať: raz to povie ich majiteľovi a tomu, kto je nablízku */
   oznam(q, d) {
