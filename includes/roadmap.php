@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.204.0', '26. 12. 2026', 'Plynulejšia jazda: obraz sa pri rýchlej jazde už nezastavuje, terén sa stavia po malých kúskoch vo viacerých snímkach a jeho povrch nekreslí grafická karta. Zrkadlá a odraz vo vode sa kreslia striedavo.' ),
 		array( '0.203.0', '26. 12. 2026', 'Cisterny a cement prečerpáva stroj na susednej koľaji, pracovník pripája hadicu' ),
 		array( '0.202.0', '26. 12. 2026', 'Upozornenia, aj keď hra nie je otvorená: pozvánka na spoločnú jazdu, čakajúci vlak, spolujazdec začal jazdiť, denné výzvy; záložka Spolujazdci na Karte rušňovodiča' ),
 		array( '0.201.0', '26. 12. 2026', 'Šrot, štrk a cukrovú repu nakladá a vykladá bager na susednej koľaji' ),

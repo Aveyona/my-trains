@@ -1,4 +1,5 @@
 // My Trains: simulátor rušňovodiča. Trať z OpenStreetMap, zatiaľ na holej lúke.
+import './platno.js';
 import { ROT } from './brzda.js';
 import { KAT_RUSNE, katRusna, moznosti, prepinac, skupiny, jeMuv, jeVozen } from './kategorie.js';
 import { polozDiel, polozModul, posunDielu, prejdi, dielSek } from './dvojica.js';
@@ -677,7 +678,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const tunnel = () => { const e = net.edges[S.front.e]; return e.tu.some((q) => S.front.s > q[0] && S.front.s < q[1]) ? 1 : 0; };
   let last = 0, tI = 0, slow = 0; const cc = new THREE.Vector3();
   /** kreslenie nikdy nečaká na grafickú kartu: čo ešte nemá pripravený program, sa ukáže o chvíľu */
-  function draw() { zostava = lenivo(renderer, kresli, nac.on ? 12 : 4, nac.on ? 10 : undefined); }
+  function draw() { renderer.snimka = (renderer.snimka || 0) + 1; /* zrkadlá a odraz vody sa kreslia v rôznych snímkach */ zostava = lenivo(renderer, kresli, nac.on ? 12 : 4, nac.on ? 10 : undefined); }
   function kresli() {
     if (!S.front) return;
     camera(); sky.update(cam, 0);
