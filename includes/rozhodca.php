@@ -152,13 +152,15 @@ function mytn_zrazka_body( $u ) {
 }
 
 const MYTN_UTEK = 3000; // €, pokuta navyše za odchod z miesta nehody
+const MYTN_UTEK_OD = 1798315453000; // nehody spred tohto pravidla sa spätne netrestajú
 
 /** Akcie zrazkazac (hneď po zrážke, server si odloží čiernu skrinku), zrazka (záver vyšetrovania) a zrazkautek (hráč počas vyšetrovania zavrel hru, volá sa pri jej ďalšom spustení). */
 function mytn_zrazka_rest( $uid, $in, $now ) {
 	global $wpdb;
 	$ut = 'zrazkautek' === $in['akcia'];
 	$s  = json_decode( (string) get_user_meta( $uid, 'mytn_zrazka', true ), true );
-	if ( $ut && ! is_array( $s ) ) {
+	if ( $ut && ( ! is_array( $s ) || $s['t'] < MYTN_UTEK_OD ) ) {
+		delete_user_meta( $uid, 'mytn_zrazka' );
 		return array( 'nic' => true );
 	}
 	$co = $ut ? (string) $s['co'] : (string) ( $in['co'] ?? '' );
