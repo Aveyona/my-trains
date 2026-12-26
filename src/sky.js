@@ -84,7 +84,7 @@ export class Sky {
   /** odraz oblohy pre lesklé plochy; kým karta pripravuje jeho programy, skúsi sa o chvíľu znova */
   obloha() {
     let e; this.znova = lenivo(this.renderer, () => { e = this.pmrem.fromScene(this.envScene, 0, 0.1, 100); }, 60) ? 12 : 0;
-    if (this.znova && this.env) { e.dispose(); return; } if (this.env) this.env.dispose(); this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45;
+    if (this.znova && this.env) { this.pmrem.volny = e; return; } if (this.env) this.pmrem.volny = this.env; /* dva obrazy sa striedajú */ this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45;
   }
 
   update(cam, dt, vonku = true) {

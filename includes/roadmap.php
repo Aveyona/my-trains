@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.237.0', '26. 12. 2026', 'Obraz sa pri jazde prestal na pol sekundy až sekundu zastavovať, najmä pred veľkými stanicami. Hra si pri každej obnove odlesku oblohy pripravovala nový program pre grafickú kartu, teraz používa ten istý.' ),
 		array( '0.236.0', '26. 12. 2026', 'Pokračovanie pešo: keď hru vypneš ako chodec, nabudúce stojíš na tom istom mieste, vo voľnej jazde aj online' ),
 		array( '0.235.0', '27. 12. 2026', 'Rušeň 181 „Šesťkolák“, starší príbuzný radu 183' ),
 		array( '0.234.0', '27. 12. 2026', 'Na mape sú už len vysielače, pri ktorých poznáme výšku, a známe televízne vysielače. Nízke stožiare sú bez svetla a červené svetlá na komínoch a vežiach majú menšiu žiaru.' ),
