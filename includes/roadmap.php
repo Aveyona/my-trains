@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.229.0', '26. 12. 2026', 'Rušeň 735 „Pilštyk“ s vlastnou kabínou, verné podvozky radu 736' ),
 		array( '0.228.0', '26. 12. 2026', 'Cestujúci sa hýbu aj v motorových vozňoch a jednotkách 811, 812, 813, 840, 861, 460, 660, 671 a 561 vrátane poschodia: chodia, idú k dverám, sadajú si a dá sa s nimi hovoriť. Ľudia vo vlaku pritom menej zaťažujú hru.' ),
 		array( '0.227.0', '26. 12. 2026', 'Rušeň 736 „Somár“ s vyvýšenou kabínou a vlastným pultom' ),
 		array( '0.226.0', '26. 12. 2026', 'Ľudia vo vlaku ožili: prejdú sa po vozni, pred stanicou idú k dverám, noví si sadnú a ozvú sa pri prudkom brzdení aj státí na trati. Klávesom L sa s nimi porozprávaš. V kabíne vlaku, v ktorom sa vezieš, sedí rušňovodič.' ),

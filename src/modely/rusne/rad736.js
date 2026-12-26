@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { plocha, lano } from './plast.js';
-import { podvozok, K as S } from './rad75x.js';
-import { CI, CH, F, BG, kapota, zaluzia, zabradlie, spodok, pisar, kabinaVonku, zloz, reflektor, vnutro, opakovac } from './kapota.js';
+import { K as S } from './rad75x.js';
+import { podvozokM } from './podvozok.js';
+import { CI, CH, F, BG, kapota, zaluzia, zabradlie, spodok, pisar, kabinaVonku, zloz, reflektor, vnutro, opakovac, vyssie, zdvihni } from './kapota.js';
 
 const L = 6.5, Y = 1.56, H = 1.02, ZC = 6.44, D = 0.58; // polovica rámu, výška ochodze, polovica šírky kapoty, čelo kapoty, o koľko je kabína vyššie než pri radoch 742 a 721
 const P = [[H, Y], [H, 3.33], [0.97, 3.43], [0, 3.47]], PAS = [2.64, 3.08];
 /** tvar kabíny v súradniciach spoločného základu (podlaha 1,66 m), celý sa posunie o D vyššie */
 const KAB = { vmax: 90, os: -3.28, HK: 1.0, X: 1.47, H, YS: 3.46, YT: 3.58, plne: 2, sk: { y: 2.7, x: 0.2, z: 0.13 }, okna: { bok: [[-4.17, -3.2, 2.76, 3.38, 0.05, 1], [-3.06, -2.4, 2.76, 3.38]], celo: [], plne: [[-1.34, -0.74, 2.77, 3.38], [-0.64, 0.64, 2.77, 3.38], [0.74, 1.34, 2.77, 3.38]] }, celo: [[-0.6, 0.6, 2.78, 3.38]] };
-const vyssie = (K) => ({ ...K, YS: K.YS + D, YT: K.YT + D, sk: { ...K.sk, y: K.sk.y + D }, okna: { bok: K.okna.bok.map(([a, c, y0, y1, ...z]) => [a, c, y0 + D, y1 + D, ...z]), celo: [], plne: K.okna.plne.map(([a, c, y0, y1]) => [a, c, y0 + D, y1 + D]) } });
 
 /** kapoty, skrinka pri kabíne, zábradlie; kreslia sa zvonku aj v pohľade z kabíny */
 function kapoty(b, f) {
@@ -32,7 +32,7 @@ function kapoty(b, f) {
 }
 
 function exterier(M) {
-  const b = new Builder(), sk = new Builder(), { HO, KA, KS, ST, PA, RAM, POD, HR } = M.f, KV = vyssie(KAB), { os, HK, X } = KAB, YS = KV.YS, zp = os - HK, zk = os + HK;
+  const b = new Builder(), sk = new Builder(), { HO, KA, KS, ST, PA, RAM, POD, HR } = M.f, KV = vyssie(KAB, D), { os, HK, X } = KAB, YS = KV.YS, zp = os - HK, zk = os + HK;
   spodok(b, { L, LB: 7.07, Y, y0: 1.14, RAM, HR, pruhy: [0xe3b62a, 0x1b1d1e] }); kapoty(b, M.f); kabinaVonku(b, sk, KV, Y, () => KA, 0xb8bab4, 0x2a3240);
   // náznak operadiel a pultov vo vyvýšenej kabíne
   for (const e of [-1, 1]) { b.box(-e * 0.55, 3.2, os + e * (HK - 0.24), 1.4, 0.1, 0.4, 0x2a3240).box(-e * 0.62, 3.2, os - e * 0.28, 0.44, 0.56, 0.08, 0x2f3d57); }
@@ -48,7 +48,7 @@ function exterier(M) {
   b.box(0, 0.76, -0.1, 2.5, 0.62, 1.9, HR); for (const s of [-1, 1]) { for (const z of [-0.55, 0.35]) { b.box(s * 1.262, 0.78, z, 0.014, 0.5, 0.84, RAM); for (const q of [-0.18, 0.18]) for (let k = 0; k < 4; k++) b.box(s * 1.272, 0.7 + k * 0.05, z + q, 0.012, 0.024, 0.2, 0x3a3e40); } for (const z of [-1.4, 1.22]) b.rod([s * 0.35, 0.76, z], [s * 1.3, 0.76, z], 0.25, 0x6d7274, 26).rod([s * 1.3, 0.76, z], [s * 1.33, 0.76, z], 0.17, 0x7f8486, 22); lano(b, [[s * 1.36, 1.08, -5], [s * 1.36, 1.08, 5]], 0.022, 0x3a3e40, 8); for (const z of [-3.7, 3.7]) b.rod([s * 1.45, 1.35, z], [s * 1.5, 1.35, z], 0.13, BG, 20); }
   const bz = ZC + 0.076, R = zloz(b, sk, [-1, 1].map((e) => ({ b: [[0.14, 3.3, e * (ZC + 0.12), 0.075], [0.76, 2.12, e * bz, 0.07]], c: [[0.76, 1.89, e * bz, 0.06]] }))), { napisy, label } = pisar(R.g); void ST;
   for (const s of [-1, 1]) { const r = s * Math.PI / 2; label(M.cislo, 0.8, 0.13, s * (X + 0.0235), 2.42, os, r); label('SK-ZSSKC 92 56 1 ' + M.cislo, 1.6, 0.1, s * (X + 0.006), 2.18, os, r, 'hlavna'); label('14,18 m', 0.5, 0.09, s * 1.5, 1.35, 2.3, r, 'ram'); label('Hmot. 64 t   90 km/h', 1.2, 0.09, s * 1.5, 1.35, -1.0, r, 'ram'); } for (const e of [-1, 1]) label(M.cislo, 0.82, 0.15, 0, 1.36, e * (L + 0.0235), e > 0 ? 0 : Math.PI);
-  return { body: R.g, head: R.head, bogies: [-1, 1].map(() => podvozok(POD)), lamps: R.lamps, spots: R.spots, napisy, dym: [0, 4.55, -0.95], ziara: { biela: [[-0.76, 2.12, 6.62], [0.76, 2.12, 6.62], [0, 3.3, 6.66]], cervena: [[-0.76, 1.89, 6.62], [0.76, 1.89, 6.62]] } };
+  return { body: R.g, head: R.head, bogies: [-1, 1].map(() => podvozokM(POD)), lamps: R.lamps, spots: R.spots, napisy, dym: [0, 4.55, -0.95], ziara: { biela: [[-0.76, 2.12, 6.62], [0.76, 2.12, 6.62], [0, 3.3, 6.66]], cervena: [[-0.76, 1.89, 6.62], [0.76, 1.89, 6.62]] } };
 }
 
 /** stanovište podľa fotografie: šikmý panel vľavo pred rušňovodičom, tmavomodrá doska, valcový ovládač ťahu, páčka smeru, otočný brzdič vpravo. Pôdorysy prvkov sú v „stopy“, aby sa dalo overiť, že sa neprekrývajú. */
@@ -101,11 +101,6 @@ function stanoviste({ cab, p, PR, doska, gombik, tlac, brzdic, bodM, mat, ZA }) 
   };
   return { SX: 0.62, kresli, stopy, paky: { tah: cb(0.74, 0.06, 0.12), smer: cb(0.225, 0.13, 0.2), brzda: cb(1.22, 0.08, 0.12) }, nazvy: { tah: 'Ovládač ťahu', displej: 'Obrazovka motora', mapa: 'Klávesnica: mapa' } };
 }
-/** posunie vnútro o D vyššie: obsah kabíny do vnorenej skupiny, svetlá a body na klikanie */
-function zdvihni(v, D1) {
-  const [root] = v.konce, g = new THREE.Group(); for (const c of [...root.children]) if (c !== v.konce[1]) g.add(c); g.position.y = D1; root.add(g); const svit = v.scene.children.find((o) => o.isPointLight && o.distance < 1.2); for (const l of v.lamp) l.position.y += D1; for (const q of v.prvky) q.p = [q.p[0], q.p[1] + D1, q.p[2]]; for (const q in v.paky) v.paky[q] = [v.paky[q][0], v.paky[q][1] + D1, v.paky[q][2]];
-  const panel = v.panel; return Object.assign(v, { panel: (d, n) => { panel(d, n); if (svit) svit.position.y = 2.95 + D1; }, eyeSit: v.eyeSit + D1, eyeStand: v.eyeStand + D1, okno: [v.okno[0] - 0.12, v.okno[1] + D1, v.okno[2], v.okno[3]], celo: v.celo.map((c) => ({ ...c, Y0: c.Y0 + D1, Y1: c.Y1 + D1 })) });
-}
 
 const C = { dole: 0x8d9296, hore: 0xb9bcb6, strop: 0xc3c6c0, lem: 0x5d6367, podl: 0x3a3e42, skr: 0x9a9fa2, skr2: 0x8a9093, sed: 0x2f3d57 };
 const f = { HO: 0x2f86c4, KA: 0x2f86c5, PA: 0xe8eae8, ST: 0x4a6f8c, KS: 0xcdbf99, RAM: 0x9a9d9c, HR: 0x8b8f8f, ZA: 0x2a2d2f, POD: 0x7d8180 };
@@ -121,6 +116,6 @@ const B = {
 const M = { cislo: '736 012-6', tab: 0x8e1a1d, f };
 export const rad736 = { id: '736', nazov: 'Rad 736 „Somár“', cislo: M.cislo, popis: 'Kapotový diesel po prestavbe, motor 990 kW, 90 km/h, vyvýšená kabína s výhľadom na obe strany', tlak: 9,
   start: [B.bat, B.zab, B.cerp, B.maz, B.motor, B.olej, B.komp, B.chlad, B.brz, B.svet, B.vys, B.nav, B.smer, B.odch],
-  spec: { mass: 64000, motor: 990000, power: 800000, force: 205000, vmax: 90, bv: 42, len: 14.18, bogie: 3.72, wheel: 0.5, floor: F + D, electric: false, ot: [600, 1800] },
+  spec: { mass: 64000, motor: 990000, power: 800000, force: 205000, vmax: 90, bv: 42, len: 14.18, bogie: 3.8, wheel: 0.5, floor: F + D, electric: false, ot: [600, 1800] },
   farby: [{ id: 'hlavna', nazov: 'Kapota', diely: [f.HO] }, { id: 'kabina', nazov: 'Kabína', diely: [f.KA] }, { id: 'pas', nazov: 'Pásy na kapote', diely: [f.PA] }, { id: 'streckab', nazov: 'Strecha kabíny', diely: [f.KS] }, { id: 'strecha', nazov: 'Strecha kapoty', diely: [f.ST] }, { id: 'ram', nazov: 'Rám', diely: [f.RAM, f.HR] }, { id: 'zabradlie', nazov: 'Zábradlie', diely: [f.ZA] }, { id: 'podvozok', nazov: 'Podvozky', diely: [f.POD] }],
   exterier: () => exterier(M), interier: () => zdvihni(vnutro(KAB, C, (v) => { const q = new Builder(); q.box(0, Y - 0.02, 0, 2.94, 0.034, 12.2, 0x2c2e2f); kapoty(q, f); for (let i = 1; i < q.p.length; i += 3) q.p[i] -= D; for (const a of ['p', 'n', 'c']) for (const x of q[a]) v[a].push(x); }, stanoviste), D) };
