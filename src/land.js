@@ -201,6 +201,15 @@ export class Land {
   kraj(x, z, y) { const T = this.t; return kraj(T.lat0 - z / T.ky, T.lon0 + x / T.kx, y + T.h0, Math.sin(x * 0.0017 + 1.1) * 0.6 + Math.cos(z * 0.0021 + x * 0.0006) * 0.4); }
   /** druh lesného stromu podľa Atlasu krajiny SR, −1 = nepozná ho */
   drevina(x, z, y, naozaj) { return drevina(this.t, x, z, y + this.t.h0, naozaj); }
+  /** stromy zasadené v map editore */
+  zasad(T, ox, oz) { for (const [u, x, z] of this.up ? this.up.sadene(ox, oz, C) : []) T.push([x, this.at(x, z)[0] - 0.12, z, u.q, u.s, u.a / 100, 0.78 + hash2(u.p[0], u.p[1]) % 40 / 100, u.k]); }
+  /** po úprave stromov prekreslí len stromy v okolí, terén a domy ostanú */
+  stromyNanovo(x, z, r) {
+    for (let a = Math.floor((x - r) / C); a <= Math.floor((x + r) / C); a++) for (let b = Math.floor((z - r) / C); b <= Math.floor((z + r) / C); b++) {
+      const c = this.ch.get(a + ',' + b); if (!c || !c.trees) continue; const T = c.trees.filter((t) => !t[7] && !this.up.skr('strom', t[0], t[2])); this.zasad(T, a * C, b * C);
+      if (c.imp) { c.G.remove(c.imp); c.imp.geometry.dispose(); c.imp = null; } c.trees = T; if (T.length) { c.imp = this.trees.impostors(T, a * C, b * C); c.G.add(c.imp); if (this.vrstvy) c.imp.layers.set(VR.stromy); }
+    } this.trees.last = null;
+  }
   y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
 
   objects(ch, tiles, segs, blds, mos = []) {
@@ -208,7 +217,7 @@ export class Land {
     const inC = (x, z) => x >= ox && x < ox + C && z >= oz && z < oz + C, T = [], nearT = (x, z, d) => { for (const s of segs) { if (s[6] === 2) continue; const dx = s[2] - s[0], dz = s[3] - s[1]; let k = ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9); k = k < 0 ? 0 : k > 1 ? 1 : k; if (Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z) < d) return true; } for (const b of blds) if (odBudovy(b, x, z) < 5) return true; for (const b of this.world.plochy) if (odBudovy(b, x, z) < 2) return true; return false; };
     const put = (x, z, t, s, free) => { if (!inC(x, z)) return; const a = this.at(x, z); if (a[2] > 90 || (free && a[1] < 90) || nearT(x, z, t === 4 ? 7.5 : 10)) return; const o = r() * 6.28, to = 0.78 + r() * 0.4; if ((this.up && this.up.skr('strom', x, z)) || (mos.length && this.mosty.naMoste(mos, x, z))) return; T.push([x, a[0] - 0.12, z, t, s, o, to]); };
     for (const [x, z, t, sc] of this.vysadba || []) if (inC(x, z) && !(this.up && this.up.skr('strom', x, z)) && !this.world.buildings.some((b) => odBudovy(b, x, z) < 1.5)) { const h = hash2(Math.round(x * 3), Math.round(z * 3)); T.push([x, this.at(x, z)[0] - 0.12, z, t, sc, h % 628 / 100, 0.78 + h % 40 / 100]); }
-    const D = 7.4 / Math.sqrt(this.dens), bl = this.world.blocked(ox + C / 2, oz + C / 2, C * 0.75);
+    this.zasad(T, ox, oz); const D = 7.4 / Math.sqrt(this.dens), bl = this.world.blocked(ox + C / 2, oz + C / 2, C * 0.75);
     for (let j = 0; j < C / D; j++) for (let i = 0; i < C / D; i++) { // les
       const x = ox + (i + 0.1 + r() * 0.8) * D, z = oz + (j + 0.1 + r() * 0.8) * D; if (!inC(x, z)) { r(); continue; } const a = this.at(x, z); if (a[3] < 150) continue;
       const kr = this.kraj(x, z, a[0]), con = (Math.sin(x * 0.006 + 1.3) + Math.cos(z * 0.0075)) * 0.29 + 0.5 < kr.p, e = this.at(x + (r() - 0.5) * 14, z + (r() - 0.5) * 14), rim = e && e[3] < 100;

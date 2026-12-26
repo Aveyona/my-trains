@@ -6,7 +6,7 @@
 
 - **Trať:** celá železničná sieť Slovenska podľa OpenStreetMap: koľaje, výhybky, rýchlosti, stanice, nástupištia, návestidlá, značky a priecestia.
 - **Krajina:** terén, hory, lesy, polia, voda, cesty a domy vznikajú počas jazdy podľa mapy. Ročné obdobia, počasie, deň a noc.
-- **Vlaky:** rušne radu 350 „Gorila“, 363 a 362 „Eso“, 163 a 162 „Peršing“ 263 „Princezná“, 361 a 383 „Vectron“, 240 a 230 „Laminátka“, 183, 131, posunovacie 110 a 210 „Žehlička“, dieselové 754 „Okuliarnik“, 750 „Brejlovec“, 757, 751 a 752 „Bardotka“, 742 „Kocúr“, 721 „Veľký Hektor“, motorový vozeň 812, motorové jednotky 840 a 861 „Húsenica“ a elektrické jednotky 460 „Pantograf“, 671 (poschodová) , 660 „Panter“ a 561 (poschodová KISS) s cestujúcimi priamo v riadenom vozidle, motorový vozík MUV 69 na servisné misie s vlastnými kabínami, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
+- **Vlaky:** rušne radu 350 „Gorila“, 363 a 362 „Eso“, 163 a 162 „Peršing“ 263 „Princezná“, 361 a 383 „Vectron“, 240 a 230 „Laminátka“, 183, 131, posunovacie 110 a 210 „Žehlička“, dieselové 754 „Okuliarnik“, 750 „Brejlovec“, 757, 751 a 752 „Bardotka“, 742 „Kocúr“, 721 „Veľký Hektor“, motorové vozne 811 „Mandarínka“ a 812, motorové jednotky 840 a 861 „Húsenica“ a elektrické jednotky 460 „Pantograf“, 671 (poschodová) , 660 „Panter“ a 561 (poschodová KISS) s cestujúcimi priamo v riadenom vozidle, motorový vozík MUV 69 na servisné misie s vlastnými kabínami, osobné a nákladné vozne, cestujúci, chôdza po celom vlaku.
 - **Prevádzka:** vlaky podľa skutočného cestovného poriadku, prevzatie vlaku, výpravca, misie, preteky, havárie, hra online.
 - **Prístroje v kabíne:** kompresor a zásoba vzduchu, prekĺzavanie a pieskovanie, chladenie motorov, kúrenie, rosenie skla, kúrenie a svetlo vo vozňoch, ručná a priamočinná brzda.
 - **Depo:** hala, v ktorej si každý prezrie rušeň a vozne, vojde do kabíny a nafarbí si rušeň. Správca tam upravuje modely.
@@ -50,7 +50,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/start.js` | spúšťanie rušňa v stanici; kroky určuje pole `start` v súbore rušňa |
 | `src/modely/stavby/` | preddefinované stavby mimo staníc (elektrárne, priehrady…), karta Stavby v editore |
 | `src/cestujuci.js`, `src/chodci.js`, `src/povrch.js` | ľudia na nástupištiach, chodci na chodníkoch, v uliciach a na zastávkach, výška podlahy pod nohami |
-| `src/premavka.js`, `src/auta.js`, `src/mosty.js` | autá, križovatky, priecestia a cestné mosty |
+| `src/premavka.js`, `src/auta.js`, `src/vozidla.js`, `src/mosty.js` | premávka áut, ich hromadné kreslenie, modely vozidiel a cestné mosty |
 | `src/depo.js`, `src/hala.js`, `src/farby.js` | depo a farby rušňa |
 | `src/upravy-modelov.js`, `includes/depo.php` | úpravy modelov od správcu, farby hráčov |
 | `src/vyber.js`, `src/misie.js`, `src/praca.js` | výber online jazdy, ponuka misií, nakládka a pracoviská na trati |

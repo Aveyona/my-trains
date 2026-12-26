@@ -64,10 +64,10 @@ const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('myt
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const QUAL = {
-  low: { name: 'Nízka', pr: 1, shadow: 0, half: 60, grass: 0, gr: 2, range: 800, tn: 45, dens: 0.55, cars: 35, ai: 2, ah: 1400, aa: false },
-  mid: { name: 'Stredná', pr: 1.25, shadow: 2048, half: 70, grass: 5, gr: 2, range: 1300, tn: 110, dens: 0.9, cars: 70, ai: 3, ah: 2200, aa: true },
-  high: { name: 'Vysoká', pr: 2, shadow: 4096, half: 95, grass: 10, gr: 3, range: 1900, tn: 180, dens: 1.15, cars: 115, ai: 6, ah: 3000, aa: true },
-  full: { name: 'Plné', pr: 2, shadow: 4096, half: 110, grass: 12, gr: 3, range: 2600, tn: 185, dens: 1.25, cars: 150, ai: 8, ah: 4200, aa: true },
+  low: { name: 'Nízka', pr: 1, shadow: 0, half: 60, grass: 0, gr: 2, range: 800, tn: 45, td: 0.45, dens: 0.55, cars: 35, ai: 2, ah: 1400, aa: false },
+  mid: { name: 'Stredná', pr: 1.25, shadow: 2048, half: 70, grass: 5, gr: 2, range: 1300, tn: 110, td: 0.7, dens: 0.9, cars: 70, ai: 3, ah: 2200, aa: true },
+  high: { name: 'Vysoká', pr: 2, shadow: 4096, half: 95, grass: 10, gr: 3, range: 1900, tn: 180, td: 0.85, dens: 1.15, cars: 115, ai: 6, ah: 3000, aa: true },
+  full: { name: 'Plné', pr: 2, shadow: 4096, half: 110, grass: 12, gr: 3, range: 2600, tn: 185, td: 1, dens: 1.25, cars: 150, ai: 8, ah: 4200, aa: true },
 };
 nastavMisie(CFG.misie); vsetky(CFG.modely); // úpravy modelov od správcu, musia byť pred prvým postavením modelov
 /** súpravy zostavené v administrácii majú prednosť pred predvolenými */
@@ -520,7 +520,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
 
   function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pr) * scale); renderer.setSize(w, h, false); cam.aspect = cabCam.aspect = w / h; cam.updateProjectionMatrix(); cabCam.updateProjectionMatrix(); sizeMap(); }
   let scale = 1, rychle = 0, cakajO = 12, zvysene = -1e9; let ostr = store.get('ostrost', 'auto'); const zacScale = () => ({ stredna: 0.8, usporna: 0.6 })[ostr] || 1;
-  function quality() { Q = vlast.on ? { ...QUAL[qn], range: vlast.d, dens: Math.max(0.02, vlast.s / 100), ah: Math.max(QUAL[qn].ah, vlast.d + 400) } : QUAL[qn]; cestujuci.max = Math.min(180, Q.cars + 20); scale = zacScale(); sky.shadow(Q.shadow || 512, Q.half); sky.tiene = !!Q.shadow; sky.sun.castShadow = sky.tiene && sky.sivo < 0.8; grass.set(Q.grass, Q.gr); world.range = Math.min(vlast.on ? 3000 : 1700, Q.range + 200); trees.nearR = Q.tn; trees.last = null; if (land.dens !== Q.dens) { land.dens = Q.dens; land.reset(); } land.range = Q.range; land.ah = world.ah = Q.ah; vlak.detail(qn === 'high' || qn === 'full'); cars.max = Q.cars; ai.max = Q.ai; if (land.full !== (qn === 'full')) { land.full = qn === 'full'; land.reset(); land.fRe = true; } size(); }
+  function quality() { Q = vlast.on ? { ...QUAL[qn], range: vlast.d, dens: Math.max(0.02, vlast.s / 100), ah: Math.max(QUAL[qn].ah, vlast.d + 400) } : QUAL[qn]; cestujuci.max = Math.min(180, Q.cars + 20); scale = zacScale(); sky.shadow(Q.shadow || 512, Q.half); sky.tiene = !!Q.shadow; sky.sun.castShadow = sky.tiene && sky.sivo < 0.8; grass.set(Q.grass, Q.gr); world.range = Math.min(vlast.on ? 3000 : 1700, Q.range + 200); trees.nearR = Q.tn; trees.detail(Q.td); trees.last = null; if (land.dens !== Q.dens) { land.dens = Q.dens; land.reset(); } land.range = Q.range; land.ah = world.ah = Q.ah; vlak.detail(qn === 'high' || qn === 'full'); cars.max = Q.cars; ai.max = Q.ai; if (land.full !== (qn === 'full')) { land.full = qn === 'full'; land.reset(); land.fRe = true; } size(); }
 
   // ------------------------------------------------------------ depo
   // počas pozastavenej jazdy si depo vystavuje vlastný rušeň, vlak na trati ostane, aký je

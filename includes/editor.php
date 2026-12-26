@@ -56,7 +56,7 @@ function mytn_editor_upravy( $zoz ) {
 		$k = is_array( $u ) && isset( $u['k'] ) ? (string) $u['k'] : '';
 		$d = isset( $u['d'] ) ? (string) $u['d'] : '';
 		$p = isset( $u['p'] ) && is_array( $u['p'] ) ? array_values( $u['p'] ) : array();
-		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || 'skry' !== ( $u['t'] ?? '' ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
+		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom' ), true ) || ( 'strom' === $u['t'] && 'strom' !== $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
 			return new WP_Error( 'zle', 'Neplatná úprava.', array( 'status' => 400 ) );
 		}
 		$x = (int) $p[0];
@@ -64,7 +64,7 @@ function mytn_editor_upravy( $zoz ) {
 		if ( $x < 165000000 || $x > 230000000 || $y < 475000000 || $y > 498000000 ) {
 			return new WP_Error( 'zle', 'Úprava je mimo Slovenska.', array( 'status' => 400 ) );
 		}
-		$q = array( 'k' => $k, 't' => 'skry', 'd' => $d, 'p' => array( $x, $y ) );
+		$q = array( 'k' => $k, 't' => $u['t'], 'd' => $d, 'p' => array( $x, $y ) );
 		$c = (int) ( $u['c'] ?? 0 ); // čas zmeny
 		if ( $c > 0 ) {
 			$q['c'] = min( $c, time() );
@@ -73,7 +73,14 @@ function mytn_editor_upravy( $zoz ) {
 		if ( '' !== $st ) {
 			$q['st'] = $st;
 		}
-		if ( 'strom' === $d ) {
+		if ( 'strom' === $u['t'] ) { // strom zasadený v editore: druh, veľkosť, otočenie
+			$q['q'] = (int) ( $u['q'] ?? -1 );
+			$q['s'] = round( (float) ( $u['s'] ?? 1 ), 2 );
+			$q['a'] = max( 0, min( 628, (int) ( $u['a'] ?? 0 ) ) );
+			if ( $q['q'] < 0 || $q['q'] > 21 || $q['s'] < 0.2 || $q['s'] > 3 ) {
+				return new WP_Error( 'zle', 'Neplatný strom.', array( 'status' => 400 ) );
+			}
+		} elseif ( 'strom' === $d ) {
 			$q['r'] = max( 1, min( 100, round( (float) ( $u['r'] ?? 1.6 ), 1 ) ) );
 		}
 		$o[ $k ] = $q;

@@ -147,6 +147,11 @@ export class Trees {
     });
     this.renderer = renderer; this.atlas(renderer);
   }
+  /** detail stromov zblízka podľa kvality (0–1); obrázky do diaľky ostávajú z plného modelu */
+  detail(d) {
+    if (d === (this.det || 1)) return; this.det = d; const N = d === 1 ? this.types : druhy(d);
+    this.types.forEach((t, i) => { for (const [m, g] of [[t.leafM, 'leaf'], [t.trunkM, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; } }); this.last = null;
+  }
   /** ročné obdobie: listnáče sa zazelenajú, zožltnú alebo ostanú holé */
   rok(k) {
     if (this.obd === k) return; this.obd = k; const N = {}; for (const q of this.types) { if (!SEZONNE.includes(q.tex)) continue; if (!N[q.tex]) { N[q.tex] = listie(q.tex, k); q.map.dispose(); } q.map = N[q.tex]; q.leafM.material.map = q.map; } this.kresliAtlas(); this.last = null;

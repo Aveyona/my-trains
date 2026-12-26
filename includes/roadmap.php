@@ -45,7 +45,8 @@ function mytn_roadmap() {
 			array( 'Základ: kamera, hľadanie, vrstvy, výber a skrytie objektov, koncept, zverejnenie, história', 1 ),
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Karta Stavby: presné modely mimo staníc, prvá Vodná elektráreň Bešeňová', 1 ),
-			array( 'Objekty a príroda: katalóg, pridať, posunúť, otočiť, kopírovať, štetec, vypínač automatickej prírody', 0 ),
+			array( 'Stromy: pridať, posunúť, otočiť, zmeniť druh a veľkosť, kopírovať, štetec a guma', 1 ),
+			array( 'Ostatné objekty: katalóg, pridať, posunúť, otočiť, kopírovať, vypínač automatickej prírody', 0 ),
 			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky), Liptovská Teplá, Lisková zastávka a Ružomberok', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
@@ -63,6 +64,11 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.137.0', '26. 12. 2026', 'Nové vozidlá na cestách: sedan, SUV, malé mestské auto, pickup, kamión s návesom, motorka a traktor, staré typy sú prerobené. Majú zaoblenú karosériu, sklá, disky, zrkadlá, ŠPZ a svietiace svetlá: predné stále, zadné v noci, brzdové pri brzdení, smerovky pri odbočovaní. Do diaľky sa kreslia ľahké modely, preto ich grafická karta zvláda lepšie než predtým. Autá cez seba nejazdia, pri zaraďovaní a odbočovaní si dávajú prednosť, pred priecestím čakajú a nevojdú naň, keď za koľajami nie je miesto.' ),
+		array( '0.136.0', '25. 12. 2026', 'Nový motorový vozeň 811 „Mandarínka“: elektrický prenos na obe nápravy, vlastná kabína a interiér podľa výkresu' ),
+		array( '0.135.0', '26. 12. 2026', 'Ďalších 26 staníc s vlastným modelom podľa fotografií, spolu ich je 378: Nováky, Chynorany, Šaštín-Stráže, Smolenice, Veľký Meder, Žarnovica, Lúky pod Makytou, Horná Štubňa, Dobrá Niva, Hontianske Nemce, Želiezovce, Stará Turá a ďalšie.' ),
+		array( '0.134.0', '26. 12. 2026', 'Map editor má kartu Sadiť: stromy po jednom, štetcom alebo podľa lesnej mapy Slovenska a guma na odstránenie. Každému stromu sa dá zmeniť druh, veľkosť, otočenie a miesto, dá sa kopírovať (kláves B).' ),
+		array( '0.133.0', '26. 12. 2026', 'Stromy sa riadia nastavením kvality: na Nízkej má strom asi polovicu trojuholníkov, na Strednej o tretinu menej, tvar koruny ostáva rovnaký. Vlastná kvalita berie detail stromov z naposledy vybranej úrovne.' ),
 		array( '0.132.0', '26. 12. 2026', 'Autá a ľudia sa už neprepadávajú popod mosty: most sa nakreslí znova, keď sa spresní jeho výška, a lávky majú rampy. Na úzkom nástupišti nikto nestojí mimo hrany a k budove sa ide po schodoch. Autá si dávajú prednosť na križovatkách, točia sa im kolesá, majú brzdové svetlá, smerovky a zvuk, v noci ich jazdí menej a pred očami nemiznú. Autobusy stoja na zastávkách. Chodci sú aj v uliciach a autá pred nimi zastavia. V daždi majú ľudia dáždniky, na vlak ich čaká toľko, ako o chvíľu ide, a vozne hráča sa plnia podľa nástupu.' ),
 		array( '0.131.0', '26. 12. 2026', 'Vernejšie zvuky: stereo a ozvena v tuneli aj v krajine, tlmený zvuk v kabíne, húkačka s nábehom vzduchu, údery jednotlivých náprav, kovové pískanie bŕzd, nerovnomerný chod dieselov a míňanie vlakov s motorom podľa radu' ),
 		array( '0.130.0', '25. 12. 2026', 'Nová elektrická jednotka 460 „Pantograf“: päť vozňov, prechod celým vlakom, kabína podľa skutočnosti' ),
