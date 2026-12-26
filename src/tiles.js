@@ -1,5 +1,6 @@
 // Mapové dlaždice počas jazdy: OpenFreeMap (lesy, polia, voda, cesty, domy) a Mapterhorn (výšky).
 // Nič sa neukladá na web; prehliadač stiahne len okolie vlaku a staré dlaždice zahodí.
+import { nacitajOkraj } from './okraj.js';
 import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import { nacitaj } from './polia.js';
@@ -11,7 +12,7 @@ const KEEP = { landcover: 1, landuse: 1, water: 1, waterway: 1, transportation: 
 
 export class Tiles {
   constructor(raw, polia) {
-    this.p = new Map(); this.l = new Map(); this.i = new Map(); this.polia = polia;
+    this.p = new Map(); this.o = new Map(); this.l = new Map(); this.i = new Map(); this.polia = polia;
     this.lat0 = raw.lat; this.lon0 = raw.lon; this.kx = raw.kx; this.ky = raw.ky; this.h0 = raw.h0; this.v = new Map(); this.d = new Map(); this.bytes = 0; this.fail = 0;
     this.tpl = fetch(VEC).then((r) => r.json()).then((j) => j.tiles[0]).catch(() => null);
   }
@@ -38,6 +39,8 @@ export class Tiles {
 
   ihr(a, b) { return this.get(this.i, 'loadIhr', 0, a, b); }
   loadIhr(z, a, b) { return this.polia ? nacitajIhriska(this.polia.replace(/polia\/$/, 'ihriska/'), a, b) : Promise.reject(new Error('404')); }
+  okr(z, x, y) { return this.get(this.o, 'loadOkr', z, x, y); }
+  loadOkr(z, x, y) { return this.polia ? nacitajOkraj(this.polia.replace(/polia\/$/, 'okraj/'), x, y) : Promise.reject(new Error('404')); }
   les(z, x, y) { return this.get(this.l, 'loadLes', z, x, y); }
   loadLes(z, x, y) { return this.polia ? nacitajLes(this.polia.replace(/polia\/$/, 'les/'), x, y) : Promise.reject(new Error('404')); }
 

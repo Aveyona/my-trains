@@ -41,6 +41,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/polia.js`, `assets/polia/` | kde sú naozaj polia a stromy, podľa satelitnej mapy porastu (vytvára `tools/polia.py`) |
 | `src/stromy.js` | modely 22 druhov stromov: kmeň, konáre, kôra, listy podľa druhu a ročného obdobia |
 | `src/les.js`, `assets/les/` | aké druhy stromov rastú v lese podľa Atlasu krajiny SR (vytvára `tools/les.py`) |
+| `src/okraj.js`, `assets/okraj/` | okolie trate podľa skutočnosti: garáže, paneláky, haly, maštale, chatky, ploty, múry, stromoradia a sady do 140 m od koľají (vytvára `tools/okraj.py`) |
 | `src/ihriska.js`, `assets/ihriska/` | športoviská: povrch, čiary, bránky, siete, ploty, tribúny, detské ihriská (vytvára `tools/ihriska.py`) |
 | `src/modely/stavby/mara.js` | priehrada Liptovská Mara: hrádza s cestou, vtokový objekt s modrým mostom a elektráreň |
 | `src/voda.js` | jazerá a rieky: vodorovná hladina, dno, vlny, priehľadnosť pri brehu a odraz krajiny podľa kvality |
