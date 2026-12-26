@@ -155,7 +155,7 @@ function mytn_zrazka_body( $u ) {
 function mytn_zrazka_rest( $uid, $in, $now ) {
 	global $wpdb;
 	$co = (string) ( $in['co'] ?? '' );
-	$t  = array( 'clovek' => array( 300, 80 ), 'autobus' => array( 250, 60 ), 'nakladne' => array( 200, 50 ), 'auto' => array( 150, 40 ), 'traktor' => array( 150, 40 ), 'motorka' => array( 200, 50 ) );
+	$t  = array( 'clovek' => array( 3000, 80 ), 'autobus' => array( 2500, 60 ), 'nakladne' => array( 2000, 50 ), 'auto' => array( 1500, 40 ), 'traktor' => array( 1500, 40 ), 'motorka' => array( 2000, 50 ) ); // pokuta v € a strata XP
 	if ( ! isset( $t[ $co ] ) ) {
 		return new WP_Error( 'zrazka', 'Takúto zrážku server nepozná.', array( 'status' => 400 ) );
 	}
@@ -176,11 +176,13 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 	$b         = mytn_zrazka_body( $s );
 	$vin       = $b[0] >= 2;
 	$tp        = $wpdb->prefix . 'mytn_profil';
+	$kon       = 0;
 	mytn_pripis( $uid, 0, 0, 0, false, $vin ? 'zrazkavina' : 'zrazka', false );
 	if ( $vin ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE $tp SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $t[ $co ][0], $t[ $co ][1], $t[ $co ][1], $uid ) ); // phpcs:ignore WordPress.DB
+		$kon = (int) $wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'havaria', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB -- vinníkovi sa misia končí
 	} else { // zdržanie pri vyšetrovaní nie je meškanie rušňovodiča
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB
 	}
-	return array( 'vinny' => $vin, 'dovody' => $b[1], 'peniaze' => $vin ? $t[ $co ][0] : 0, 'xp' => $vin ? $t[ $co ][1] : 0, 'profil' => mytn_profil( $uid ) );
+	return array( 'vinny' => $vin, 'dovody' => $b[1], 'peniaze' => $vin ? $t[ $co ][0] : 0, 'xp' => $vin ? $t[ $co ][1] : 0, 'misia' => $kon > 0, 'profil' => mytn_profil( $uid ) );
 }

@@ -428,12 +428,14 @@ function mytn_hav_text( $a, $b, $v, $da, $db ) {
 	return $t;
 }
 
-/** Zápis do profilu, vinník príde o 300 € a 60 XP (nikdy nie pod nulu). */
+const MYTN_HAV_POKUTA = 3000; // €, rovnaká suma je v texte v src/online.js
+
+/** Zápis do profilu, vinník príde o pokutu a 60 XP (nikdy nie pod nulu). */
 function mytn_hav_zapis( $uid, $vinny ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
 	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
-	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d, peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $vinny ? 1 : 0, $vinny ? 300 : 0, $vinny ? 60 : 0, $vinny ? 60 : 0, $uid ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d, peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $vinny ? 1 : 0, $vinny ? MYTN_HAV_POKUTA : 0, $vinny ? 60 : 0, $vinny ? 60 : 0, $uid ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Záver AI vyšetrovateľa alebo null. Do otázky idú len čísla a áno/nie, najviac 150 vyšetrení denne. */
