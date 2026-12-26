@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.211.0', '26. 12. 2026', 'Nastavenie tieňov: vypnuté, nízke, normálne s mäkkým okrajom a väčším dosahom podľa kvality; svetlejšia lesná pôda bez tmavých plôch' ),
 		array( '0.210.0', '26. 12. 2026', 'Krytý tovar nakladá vysokozdvižný vozík, vozne sa otvárajú, autá prechádzajú cez vlak na svoje miesto' ),
 		array( '0.209.0', '26. 12. 2026', 'Menej zastavení pri príchode do stanice: nové stavby a textúry sa na grafickú kartu posielajú po malých dávkach a stromy posielajú len to, čo je vidno.' ),
 		array( '0.208.0', '26. 12. 2026', 'Zmena rušňovodiča: skutočné vlaky, ktoré na seba nadväzujú, s príplatkom; zamknutie vlaku odstaveného na bočnej koľaji a návrat presne naň' ),
