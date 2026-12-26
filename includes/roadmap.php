@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.189.0', '26. 12. 2026', 'Kariéra s oprávneniami na druhy vlakov, denné a týždenné výzvy, opotrebovanie a oprava vlastných vozidiel, spoločné misie dvoch hráčov; oprava súčtu pokút na karte' ),
 		array( '0.188.0', '26. 12. 2026', 'Nové vozne a rušne 720, 770 a 781 aj medzi odstavenými vlakmi v staniciach' ),
 		array( '0.187.0', '26. 12. 2026', 'Oporné múry siahajú presne po vrch svahu, ktorý držia, a voľné plochy pri koľajach v staniciach majú trávu namiesto hnedej zeme.' ),
 		array( '0.186.0', '26. 12. 2026', 'Koniec cestného mosta už nepodhrabe cesta, ktorá ide popod neho, asfalt na mostovku plynulo nadväzuje. Oporné múry sa kreslia len tam, kde naozaj držia svah.' ),
