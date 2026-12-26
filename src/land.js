@@ -340,9 +340,9 @@ export class Land {
     // koľaje pribudli až po postavení štvorca: ak sa tým zmenila výška mosta, štvorec sa postaví znova
     if (this.pribudli && !miss) { this.pribudli = 0; for (const c of this.ch.values()) for (const m of c.mv || []) if (this.mosty.profil(m[0]).ver !== m[1]) { c.zle = 1; break; } }
     for (const c of this.ch.values()) if (c.zle && c.G.visible && !todo.some((q) => q[1] === c.cx && q[2] === c.cz)) todo.push([300, c.cx, c.cz, c.lod]);
-    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? 60 : 5; let made = 0;
+    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? this.lim || 60 : 5; let made = 0;
     for (const [, x, z, l] of todo) { if (this.build(x, z, l)) made++; if (performance.now() - t0 > lim) break; }
-    this.miss = miss; SHARE.uHole.value = Math.max(0, hole); this.trees.u.uHole.value = SHARE.uHole.value;
+    this.miss = miss; this.pokial = hole; SHARE.uHole.value = Math.max(0, hole); this.trees.u.uHole.value = SHARE.uHole.value;
     for (const [k, c] of this.ch) if (Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350 && !pre.has(k)) { this.drop(c); this.ch.delete(k); }
     this.farUpdate(center.x, center.z); if ((this.pr = (this.pr || 0) + dt) > 10) { this.pr = 0; this.t.prune(center.x, center.z, 4.6); }
     if (made) this.trees.last = null;
