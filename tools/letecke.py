@@ -127,13 +127,13 @@ def spracuj(b, q, d, ukaz=None):
         for n, a, b in d['c']: cv2.circle(v, (int((a - x0) / mp), int((y0 - b) / mp)), 4, (255, 0, 255), -1)
         cv2.imwrite(ukaz[0], v[max(0, Y - 500):Y + 500, max(0, X - 700):X + 700])
     return {'f': f, 's': S, 'c': C}
-_VYP = threading.Semaphore(2) # vyhodnotenie potrebuje veľa pamäte
+_VYP = threading.Semaphore(1) # vyhodnotenie potrebuje veľa pamäte
 def cely(q, d):
     im = pas(q[0], q[1], q, d); im = clen(q[0], q[1]) if im is None else im
     with _VYP: return spracuj(im, q, d)
 def beh(w, lim=1e9):
     os.makedirs(w + '/listy', exist_ok=True); L = pickle.load(open(w + '/praca.pkl', 'rb')); me = lambda q: w + '/listy/' + os.path.basename(q[1][0])[:-4] + '_' + q[0][:4] + '.json'; L = [q for q in L if not os.path.exists(me(q[0]))]; t0 = time.time(); h = [0, 0]; zam = threading.Semaphore(12)
-    with cf.ThreadPoolExecutor(9) as p:
+    with cf.ThreadPoolExecutor(int(os.environ.get("VLAKNA", 6))) as p:
         def u(z):
             if time.time() - t0 > float(lim): return
             with zam:

@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.223.0', '26. 12. 2026', 'Opravená výška domov pri Liptovskej Teplej.' ),
 		array( '0.222.0', '26. 12. 2026', 'Záznam jazdy: po misii sa dá jazda prehrať zvonku, s grafom rýchlosti a značkami, kde si stratil body' ),
 		array( '0.221.0', '26. 12. 2026', 'Na perónoch bez prístrešku čakajú ľudia v daždi s dáždnikom.' ),
 		array( '0.220.0', '26. 12. 2026', 'Život na stanici: niekto dobieha na vlak a občas ho nestihne, iný víta príchod známeho, v daždi sa ľudia schovajú pod prístrešok alebo dnu a autá privezú cestujúcich pred stanicu.' ),

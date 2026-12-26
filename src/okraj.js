@@ -99,7 +99,7 @@ export function objekt(B, g, n, q, ox, oz, gy, H) {
 /** rodinný dom, o ktorom mapa vie výšku, farbu alebo strechu: predpis pre bežné kreslenie domov */
 export function predpis(q, ax, az, juh) {
   if (!q || (!q.l && !q.f && !q.w && !q.s && !q.h)) return null; const mer = q.h > 1.5; const id = hash2(Math.round(ax * 2), Math.round(az * 2)), S = juh ? [[0.33, 0.10, 0.05], [0.26, 0.09, 0.05], [0.36, 0.13, 0.07]] : [[0.13, 0.05, 0.035], [0.10, 0.095, 0.09], [0.24, 0.075, 0.045], [0.16, 0.12, 0.09]], stena = FARBY[q.w] || OM[id % OM.length];
-  return { stena, strecha: FARBY[q.f] || S[(id >>> 4) % S.length], t: q.s === 1 || q.s === 5 ? 'p' : q.s === 3 ? 'v' : 's', kolmo: q.s === 4, z: mer && q.s > 1 && q.s < 5 ? Math.max(0.4, q.r) : 0, m: mer, h: mer ? q.h : q.l ? q.l * 2.75 + 0.65 + (q.s === 1 ? 0.3 : 0) : 3.4 + (id % 3) * 0.9, j: 1, k: 0, r: 0.6 + (id >>> 7) % 4 * 0.09, o: id % 3 ? null : stena.map((c) => c * 0.72) };
+  return { stena, strecha: FARBY[q.f] || S[(id >>> 4) % S.length], t: q.s === 1 || q.s === 5 ? 'p' : q.s === 3 ? 'v' : 's', kolmo: q.s === 4, hreb: mer && q.s > 1 && q.s < 5 ? Math.max(0.4, q.r) : 0, zmer: mer, h: mer ? q.h : q.l ? q.l * 2.75 + 0.65 + (q.s === 1 ? 0.3 : 0) : 3.4 + (id % 3) * 0.9, j: 1, k: 0, r: 0.6 + (id >>> 7) % 4 * 0.09, o: id % 3 ? null : stena.map((c) => c * 0.72) };
 }
 
 // ------------------------------------------------------------ ploty
