@@ -126,8 +126,8 @@ function exterier(M) {
     napisy = napisy.concat(L.napisy); if (!t) { hl = R; lamps.push(R.lamps[0]); }
     if (t === 1) { for (const k of ['white', 'red']) { const w = R.lamps[0][k]; w.geometry.rotateY(Math.PI); w.rotation.y = Math.PI; } /* poloha svetiel sa číta z geometrie */ lamps.push(R.lamps[0]); g.rotation.y = Math.PI; }
     diel.push(g); }
-  // vložený vozeň stojí na podvozkoch susedov; vlastnú dvojicu má len pre depo, kde je jednotka rozpojená
-  const body = new THREE.Group(), par = { body: new THREE.Group(), bogies: [podvozok(POD, false), podvozok(POD, true)] }, mod = { body: new THREE.Group(), bogies: [podvozok(POD, false), podvozok(POD, false)], e: HRM }; mod.body.add(diel[2]); mod.body.userData.wheels = []; par.body.userData.wheels = []; const st = { body: mod.body, dvere: [DM] }; body.userData.par = { body: par.body, f: 1, stred: [st] }; let bola = 0;
+  // vložený vozeň stojí na podvozkoch susedov; vlastné podvozky nemá
+  const body = new THREE.Group(), par = { body: new THREE.Group(), bogies: [podvozok(POD, false), podvozok(POD, true)] }, mod = { body: new THREE.Group(), bogies: [new THREE.Group(), new THREE.Group()], e: HRM }; mod.body.add(diel[2]); for (const g of [mod.body, ...mod.bogies]) g.userData.wheels = []; par.body.userData.wheels = []; const st = { body: mod.body, dvere: [DM] }; body.userData.par = { body: par.body, f: 1, stred: [st] }; let bola = 0;
   const strana = (f) => { if (f === bola) return; bola = f; body.userData.par.f = f; body.add(diel[f > 0 ? 0 : 1]); par.body.add(diel[f > 0 ? 1 : 0]); diel[2].rotation.y = f > 0 ? 0 : Math.PI; st.dvere = [f > 0 ? DM : -DM]; }; strana(1);
   return { body, head: hl.head, bogies: [podvozok(POD, true), podvozok(POD, false), ...par.bogies, par.body, mod.body, ...mod.bogies], par, strana, mod, mods: [mod], lamps, spots: hl.spots, napisy };
 }
