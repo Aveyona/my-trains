@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """My Trains: okolie trate podľa skutočnosti: druh, podlažia, strecha a farby budov, ploty, múry, živé ploty, stromy, sady a kríky do 140 m od koľají.
 
-Použitie:  python3 tools/okraj.py <raw> <cesty> assets/siet assets/okraj [farby.json]   (treba numpy a opencv)
-raw, cesty = priečinky s odpoveďami Overpass (out tags geom) po štvorcoch siete; farby.json = farba strechy podľa ortofotomozaiky {id budovy: číslo farby}
+Použitie:  python3 tools/okraj.py <raw> <cesty> assets/siet assets/okraj [orto.json]   (treba numpy a opencv)
+raw, cesty = priečinky s odpoveďami Overpass (out tags geom) po štvorcoch siete; orto.json = farby striech a stromy z ortofotomozaiky (tools/orto.py)
 Druh budovy bez značky v mape sa odhadne podľa veľkosti, susedov a využitia územia. Ploty záhrad k trati, ktoré v mape chýbajú, sú doplnené odhadom.
 Výstup (dlaždice 11): o = začiatok v 1e-6 stupňa, b = [dx, dy, druh, podlažia, strecha, farba strechy, farba stien, smer/10°], s = [dx, dy, druh stromu, mierka %], p = [druh plotu, výška dm, body...]
 Údaje © prispievatelia OpenStreetMap (ODbL); farby striech Ortofotomozaika SR © GKÚ Bratislava, NLC (CC BY 4.0).
 """
 import collections, glob, json, math, os, random, re, sys
 import cv2, numpy as np
-RAW, CES, NET, OUT = sys.argv[1:5]; FS = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
+RAW, CES, NET, OUT = sys.argv[1:5]; OR = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {'f': {}, 's': []}; FS = OR['f']
 ix = json.load(open(NET + '/index.json')); KY = 111200.0; ZO = 11
 DOM, GARAZ, PANELAK, HALA, SKLAD, MASTAL, BUDA, CHATKA, SKLENIK, OBCHOD, UZITOK, KOSTOL, TRAFO, RUINA, PRISTR, VODOJEM = range(1, 17)
 B2K = {'house': DOM, 'detached': DOM, 'semidetached_house': DOM, 'terrace': DOM, 'bungalow': DOM, 'residential': DOM, 'farm': DOM, 'garage': GARAZ, 'garages': GARAZ, 'apartments': PANELAK, 'dormitory': PANELAK, 'industrial': HALA, 'manufacture': HALA, 'hangar': HALA, 'sports_hall': HALA, 'riding_hall': HALA, 'warehouse': SKLAD, 'storage_tank': 0, 'barn': MASTAL, 'cowshed': MASTAL, 'stable': MASTAL, 'sty': MASTAL, 'farm_auxiliary': MASTAL, 'agricultural': MASTAL, 'shed': BUDA, 'hut': BUDA, 'container': BUDA, 'toilets': BUDA, 'outbuilding': BUDA, 'cabin': CHATKA, 'allotment_house': CHATKA, 'greenhouse': SKLENIK, 'retail': OBCHOD, 'supermarket': OBCHOD, 'kiosk': BUDA, 'mall': OBCHOD, 'commercial': UZITOK, 'office': UZITOK, 'school': UZITOK, 'kindergarten': UZITOK, 'university': UZITOK, 'college': UZITOK, 'hospital': UZITOK, 'hotel': UZITOK, 'civic': UZITOK, 'public': UZITOK, 'government': UZITOK, 'fire_station': UZITOK, 'church': KOSTOL, 'chapel': KOSTOL, 'cathedral': KOSTOL, 'monastery': UZITOK, 'service': TRAFO, 'transformer_tower': TRAFO, 'ruins': RUINA, 'collapsed': RUINA, 'roof': PRISTR, 'carport': PRISTR}
@@ -196,6 +196,13 @@ for ci, (nm, lo0, la0, *_) in enumerate(ix['c']):
                         z = w
                 i = j
     if ci % 40 == 0: print(nm, ci, len(bud), len(ploty), len(stromy), flush=True)
+# stromy z ortofotomozaiky, ktoré mapa nemá (do 3 m od známeho stromu je to ten istý)
+MR = collections.defaultdict(list)
+for q in stromy.values(): MR[int(q[0] / 5e-5), int(q[1] / 3.5e-5)].append(q)
+for i, (lo, la, r) in enumerate(OR['s']):
+    a, c = int(lo / 5e-5), int(la / 3.5e-5)
+    if any(math.hypot((q[0] - lo) * 73200, (q[1] - la) * KY) < 3 for x in (-1, 0, 1) for y in (-1, 0, 1) for q in MR.get((a + x, c + y), [])): continue
+    h = hs(lo, la); t = (4 if h < .5 else 15) if r < 1.9 else [15, 3, 6, 20, 10, 15, 17][int(h * 7)] if r < 3.2 else [18, 9, 19, 3, 2, 11, 16, 0][int(h * 8)]; stromy['o', i] = (lo, la, t, int(max(40, min(125, r / {4: 1.6, 15: 2.6, 0: 3.4}.get(t, 4.0) * 100)))); stat['strom zo snímky'] += 1
 # zápis po dlaždiciach
 n2 = 2 ** ZO; dl = collections.defaultdict(lambda: {'b': [], 's': [], 'p': []}); tx = lambda lo, la: (int((lo + 180) / 360 * n2), int((1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n2)); u6 = lambda v: round(v * 1e6)
 for b in bud.values(): dl[tx(b[0], b[1])]['b'].append((u6(b[0]), u6(b[1]), *b[2:]))
