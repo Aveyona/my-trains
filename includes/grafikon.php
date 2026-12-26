@@ -105,6 +105,9 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0 ) {
 	if ( $wpdb->get_var( $wpdb->prepare( "SELECT m.id FROM $t m LEFT JOIN {$wpdb->prefix}mytn_hraci h ON h.user_id = m.user_id WHERE m.gvd = %d AND m.stav = 'ide' AND m.user_id <> %d AND ( h.cas > %d OR m.start > %d ) LIMIT 1", $gvd, $uid, $now - 60000, $now - 60000 ) ) ) { // phpcs:ignore WordPress.DB
 		return new WP_Error( 'misia', 'Tento vlak práve vedie iný hráč.', array( 'status' => 409 ) );
 	}
+	if ( mytn_navrat_caka( (int) $gvd, $uid, $now ) ) {
+		return new WP_Error( 'misia', 'Tento vlak ešte čaká na svojho rušňovodiča. Skús to o pár minút.', array( 'status' => 409 ) );
+	}
 	$st = mytn_stanice_siet();
 	$km = 0;
 	for ( $i = $od + 1; $i < $n; $i++ ) {

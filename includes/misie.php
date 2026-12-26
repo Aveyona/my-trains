@@ -274,6 +274,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( ! $m ) {
 		return new WP_Error( 'misia', 'Misia už nie je aktívna.', array( 'status' => 409 ) );
 	}
+	if ( 'navrat' === $a ) {
+		return mytn_navrat_rest( $uid, $m, $in, $now );
+	}
 	if ( 'zrusit' === $a ) {
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );

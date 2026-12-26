@@ -750,7 +750,15 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     addEventListener('pagehide', () => online.koniec());
   }
   Vlak.rusen = (id) => lokoNova(null, id); let jazda = store.get('jazda', null); if (!jazda || !jazda.S || !jazda.P || Date.now() - jazda.t > 864e5 || jazda.ver !== CFG.trackVer) jazda = null; const obnovene = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type === 'reload' && jazda && Date.now() - jazda.t < 12e4;
-  if (jazda && (jazda.cp || jazda.plne) && !obnovene) { jazda = null; store.set('jazda', null); } // online vlak po odchode hráča prevzala automatika, vrátiť sa dá len hneď po F5
+  if (jazda && (jazda.cp || jazda.plne) && !obnovene) { // online vlak počká 5 minút v stanici, potom ho prevezme automatika (includes/navrat.php)
+    const j = jazda, c = j.cp; jazda = null; if (!online || Date.now() - j.t > 3e5 || j.S.cheat || (c && (c.zav || c.hotovo || !c.misia))) store.set('jazda', null); else cakaVlak(j).catch(() => {});
+  }
+  async function cakaVlak(j) {
+    const c = j.cp, r = c ? await online.api({ akcia: 'navrat', id: c.misia.id, len: 1 }) : { do: j.t + 3e5 - Date.now(), i: 0 }, kon = Date.now() + r.do; if (c && c.gvd) await online.grafP; const w = online.cakaV(j, r.i); if (!w || S.run) return;
+    const b = el('button', 'ide', 'Pokračovať'), s = el('small', 'caka'); b.dataset.m = 'posl'; b.append(s); M('back').after(b); const pis = () => { const t = Math.max(0, Math.round((kon - Date.now()) / 1000)); s.textContent = `${c ? c.cislo : 'Tvoj vlak'} čaká v stanici ${net.stations[w.st].name}, ešte ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; return t; }; pis();
+    const tik = setInterval(() => { if (!b.isConnected || (S.run && !b.disabled)) { clearInterval(tik); b.remove(); } else if (!b.disabled && !pis()) { clearInterval(tik); b.remove(); toast('Tvoj vlak už prevzala automatika.'); } }, 1000);
+    b.onclick = async () => { b.disabled = true; s.textContent = 'Vraciam ťa do vlaku…'; try { await online.navrat(j); } catch (x) { toast(esc(x.message), 'bad'); } b.remove(); };
+  }
   /** vráti vlak presne tam a tak, ako bol pri poslednom uložení */
   async function obnov(j) {
     sup = SUPRAVY.find((q) => q.id === j.supr) || sup; M('supr').value = sup.id; const X = j.x * 1e7, Y = j.y * 1e7; let k = 0, m = 1e18; net.stations.forEach((q, i) => { const d = Math.hypot((q.lon - X) * 0.66, q.lat - Y); if (d < m) { m = d; k = i; } });

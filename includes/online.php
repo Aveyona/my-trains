@@ -159,6 +159,10 @@ function mytn_sync( WP_REST_Request $q ) {
 	$dis = mytn_dispecer();
 
 	if ( ! empty( $in['koniec'] ) ) {
+		$r = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM $th WHERE user_id = %d AND rezim = 'online' AND cas > %d", $uid, $now - 150000 ) ); // phpcs:ignore WordPress.DB
+		if ( $r ) {
+			mytn_navrat_odchod( $uid, (array) json_decode( $r->data, true ), $now, $now );
+		}
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		if ( $dis && $dis['id'] === $uid ) {
 			delete_option( 'mytn_dispecer' );
@@ -189,6 +193,10 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 	}
 
+	if ( $data && 'online' === $rez ) {
+		mytn_navrat_spat( $uid, $data, $now );
+	}
+	mytn_navrat_spadnuti( $now );
 	if ( $data && mytn_rozhodca_zrazky( $uid, $data, $rez, $now ) ) {
 		mytn_server_ohlas( true );
 	}

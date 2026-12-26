@@ -288,6 +288,18 @@ export class Online {
     const G = this.graf, T = G.vlak(this.vybV), p = T && G.poloha(T); if (!p) return; const i = p.i, z = { ...(G.zas.get(T.id) || {}) }, st = this.meno(T.Z[i].st); delete z[i]; G.zas.set(T.id, z); T.S = null; const zakl = G.casy(T)[i].od, d = s === -1 ? 7200 : s === -2 ? Math.max(0, Math.ceil((Date.now() + 5000 - zakl) / 1000)) : s === 120 || s === 300 || s === 600 ? s + (p.stoji ? Math.max(0, Math.round((Date.now() - zakl) / 1000)) : 0) : 0; if (d) z[i] = d; T.S = null;
     this.posli({ typ: 'zasah', gvd: T.id, i, d }); this.zapis('Ty', s === -2 ? `${T.cislo}, odchod zo stanice ${st} povolený.` : `${T.cislo}, v stanici ${st} čakajte ${s === -1 ? 'do odvolania' : s / 60 + ' min'}.`); this.zapis(T.cislo, s === -2 ? 'Rozumiem, odchádzam.' : `Rozumiem, v stanici ${st} čakám.`); this.h.snd.radio(0.5); this.zoznam(true); this.kresli();
   }
+  /** stanica, kde na hráča čaká vlak uloženej jazdy j: { st, i, k }; i = zastávka z grafikonu od servera */
+  cakaV(j, i) { const c = j.cp, T = c && c.gvd && this.graf && this.graf.vlak(c.gvd); if (c && c.gvd) return T && T.Z[i] ? { st: T.Z[i].st, i, T } : null; if (c) { const k = Math.max(0, Math.min(c.i, c.body.length - 1) - 1); return { st: c.body[k].st, k }; } let b = 0, m = 1e18; this.st.forEach((s, n) => { const d = Math.hypot((s.lon / 1e7 - j.x) * 0.66, s.lat / 1e7 - j.y); if (d < m) { m = d; b = n; } }); return { st: b }; }
+  /** hráč sa vracia do vlaku, ktorý naňho čaká v stanici; misia, body, cestujúci aj hodnotenie ostávajú */
+  async navrat(j) {
+    await Promise.all([this.mapaP, this.grafP]); const c = j.cp; let cp = null, r = null; if (c) { r = await this.api({ akcia: 'navrat', id: c.misia.id }); if (r.zas && this.graf) this.graf.zasahy(r.zas); } const w = this.cakaV(j, r ? r.i : 0); if (!w) throw new Error('Vlak už nejazdí.');
+    if (c && c.gvd) { const G = this.graf, T = w.T, cak = Math.max(0, G.casy(T)[w.i].od - G.zaklad(T)[w.i].od); cp = G.rozpis(T, w.i, this.m.g); preber(cp, druhMisie(T), T, this.h.VAG); cp.cakal = cak; cp.misia = c.misia; if (c.ludia) cp.ludia = { ...c.ludia, i: 0 }; for (const k of ['hod', 'bp', 'co', 'tony']) if (c[k] !== undefined) cp[k] = c[k]; }
+    else if (c) {
+      cp = { ...c, odo: 0, i: 1 }; for (const k of ['bocna', 'ponuka', 'dalsia', 'povol']) delete cp[k]; const B = c.body.slice(w.k), d0 = B[0].d, ms = Math.max(0, Date.now() + 60000 - B[0].od); cp.body = B.map((b, i) => ({ ...b, d: b.d - d0, pr: b.pr + ms, od: b.od + ms, ...(i ? {} : { zast: true, stav: 'stoji', povol: 0 }) }));
+      cp.prace = (c.prace || []).map((p) => { const q = { ...p, i: p.stav || p.typ === 'nakladka' ? p.i - w.k : Math.max(1, p.i - w.k) }; delete q.ciel; return q; }); if (c.ludia) cp.ludia = { ...c.ludia, ...(c.ludia.i === undefined ? {} : { i: 0 }) };
+    }
+    if (this.h.S.run) this.h.koniecJazdy(); this.stop(); if (this.h.sel.st !== w.st) await this.h.dostan(w.st); if (j.rus) this.h.rusenAko(j.rus); if (cp) await this.h.onlineStart(!!(cp.body[0].k & 1), cp, j.voz); else { this.ukaz = 1; await this.h.volnyStart(j.voz, j.east); }
+  }
   /** hráč preberá vlak z grafikonu */
   async prevezmi(id, i) {
     if (this.h.S.havaria) this.h.koniecHavarie();
