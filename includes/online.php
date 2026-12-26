@@ -62,6 +62,8 @@ function mytn_hrac_cfg() {
 		'garazUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/garaz' ) ),
 		'garaz'    => mytn_garaz_stav( get_current_user_id() ),
 		'profil'   => mytn_profil( get_current_user_id() ),
+		'zamknute' => mytn_zamknute( get_current_user_id() ),
+		'zmena'    => mytn_zmena_stav( get_current_user_id() ),
 		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),
 	);
 }
@@ -160,7 +162,9 @@ function mytn_sync( WP_REST_Request $q ) {
 
 	if ( ! empty( $in['koniec'] ) ) {
 		$r = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM $th WHERE user_id = %d AND rezim = 'online' AND cas > %d", $uid, $now - 150000 ) ); // phpcs:ignore WordPress.DB
-		if ( $r ) {
+		if ( ! empty( $in['opustil'] ) ) { // hráč vlak opustil sám, nič naňho nečaká
+			$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		} elseif ( $r ) {
 			mytn_navrat_odchod( $uid, (array) json_decode( $r->data, true ), $now, $now );
 		}
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB

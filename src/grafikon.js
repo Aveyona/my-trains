@@ -96,14 +96,14 @@ export class Grafikon {
   /** odchody zo stanice v najbližšom čase */
   odchody(st, od, po) { const o = []; for (const T of this.dnes()) { const C = this.casy(T); for (let i = 0; i < C.length - 1; i++) if (C[i].st === st && C[i].od >= od && C[i].od <= po) { o.push({ T, i, od: C[i].od }); break; } } return o.sort((a, b) => a.od - b.od); }
   /** rozpis pre hráča od zastávky i: aj stanice, ktorými vlak iba prejde */
-  rozpis(T, i0, g) {
+  rozpis(T, i0, g, i1 = T.Z.length - 1) {
     const C = this.casy(T), B = [{ st: C[i0].st, d: 0, pr: C[i0].pr, od: C[i0].od, zast: true, stav: 'stoji', gi: i0 }]; let k = -1, d = 0;
-    for (let i = i0 + 1; i < C.length; i++) {
+    for (let i = i0 + 1; i <= i1; i++) {
       const a = C[i - 1], b = C[i], P = [1, 0].map((s) => cestaStanic(g, a.st * 2 + s, b.st)).filter(Boolean).sort((x, y) => x[x.length - 1].d - y[y.length - 1].d); let p = P[0]; const rov = k >= 0 && P.find((q) => q[0].k === k); if (rov && rov[rov.length - 1].d < p[p.length - 1].d * 1.3) p = rov;
       if (!p) p = [{ k: a.st * 2, d: 0 }, { k: b.st * 2, d: this.trat(a.st, b.st).d }]; if (k >= 0 && p[0].k !== k) B[B.length - 1].uvrat = true; if (k < 0) B[0].k = p[0].k; const L = p[p.length - 1].d;
       p.slice(1).forEach((q, j, A) => { const kon = j === A.length - 1, t = a.od + (b.pr - a.od) * q.d / L; B.push({ st: q.k >> 1, k: q.k, d: d + q.d, pr: kon ? b.pr : t, od: kon ? b.od : t, zast: kon, stav: '', ...(kon ? { gi: i } : {}) }); }); d += L; k = p[p.length - 1].k;
     }
-    return { cislo: T.cislo, nazov: T.nazov, druh: { osobak: 'Os', naklad: 'Pn', servis: 'Sl' }[druhMisie(T)] || 'R', body: B, i: 1, ciel: B[B.length - 1].st, gvd: T.id };
+    return { cislo: T.cislo, nazov: T.nazov, druh: { osobak: 'Os', naklad: 'Pn', servis: 'Sl' }[druhMisie(T)] || 'R', body: B, i: 1, ciel: B[B.length - 1].st, gvd: T.id, gdo: i1 };
   }
 }
 const DOVODY = ['dlhší výstup a nástup cestujúcich', 'čakanie na prestupujúcich', 'porucha dverí', 'kontrola súpravy', 'porucha rušňa', 'porucha zabezpečovacieho zariadenia', 'výmena rušňa', 'mimoriadna udalosť vo vlaku'];

@@ -71,7 +71,7 @@ function mytn_karta( $uid ) {
 		'druhy'   => (object) ( is_array( $d ) ? $d : array() ),
 		'nacas'   => (int) $wpdb->get_var( $wpdb->prepare( "SELECT nacas FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ), // phpcs:ignore WordPress.DB
 		'misie'   => array( 'zarobil' => (int) ( $z->zarobil ?? 0 ), 'hotove' => (int) ( $z->hotove ?? 0 ), 'zrusene' => (int) ( $z->zrusene ?? 0 ), 'havarie' => (int) ( $z->havarie ?? 0 ) ),
-		'trasy'   => array_map( $f, (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d AND stav <> 'ide' ORDER BY id DESC LIMIT 30", $uid ) ) ), // phpcs:ignore WordPress.DB
+		'trasy'   => array_map( $f, (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d AND stav NOT IN ('ide','caka') ORDER BY id DESC LIMIT 30", $uid ) ) ), // phpcs:ignore WordPress.DB
 		'caste'   => array_map( function ( $r ) {
 			return array( 'z' => (int) $r->zac, 'c' => (int) $r->ciel, 'n' => (int) $r->n, 'km' => (int) $r->km );
 		}, (array) $wpdb->get_results( $wpdb->prepare( "SELECT zac, ciel, COUNT(*) n, SUM(km) km FROM $t WHERE user_id = %d AND stav = 'hotova' GROUP BY zac, ciel ORDER BY n DESC, km DESC LIMIT 5", $uid ) ) ), // phpcs:ignore WordPress.DB

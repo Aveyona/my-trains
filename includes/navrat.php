@@ -40,8 +40,9 @@ function mytn_navrat_odchod( $uid, $d, $t, $now ) {
 			return;
 		}
 		$o['gvd'] = (int) $m->gvd;
-		$od       = (int) ( json_decode( $m->data, true )['od'] ?? 0 );
-		$o['i']   = max( $od, min( count( $v['z'] ) - 2, (int) ( $d['gi'] ?? 0 ) - ( empty( $d['vs'] ) ? 1 : 0 ) ) );
+		$md       = json_decode( $m->data, true );
+		$od       = (int) ( $md['od'] ?? 0 );
+		$o['i']   = max( $od, min( (int) ( $md['do'] ?? count( $v['z'] ) - 1 ) - 1, (int) ( $d['gi'] ?? 0 ) - ( empty( $d['vs'] ) ? 1 : 0 ) ) );
 		$o['p']   = (int) ( mytn_zasah( $o['gvd'] )[ $o['i'] ] ?? 0 );
 		mytn_navrat_drz( $o['gvd'], $o['i'], $t + MYTN_NAVRAT_MS, $o['p'], $now );
 	} elseif ( $m->gvd ) {

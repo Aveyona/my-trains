@@ -107,6 +107,7 @@ function mytn_profil( $uid ) {
 		'hrdina'   => ( $d['udalost'] ?? 0 ) >= 10,
 		'vyzyvatel' => ( $d['vyzva'] ?? 0 ) >= 10,
 		'dvojica'  => ( $d['spolu'] ?? 0 ) >= 5,
+		'zmena'    => ( $d['zmena'] ?? 0 ) >= 1,
 	) ) );
 	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'zamky' => (object) mytn_kariera_zamky( $uid, $u ), 'priplatok' => mytn_priplatok( $u ), 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
 }
@@ -206,6 +207,12 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	}
 	if ( in_array( $a, array( 'zrazkazac', 'zrazka', 'zrazkautek' ), true ) ) {
 		return mytn_zrazka_rest( $uid, $in, $now );
+	}
+	if ( in_array( $a, array( 'zamkni', 'odomkni', 'zamzrus' ), true ) ) {
+		return mytn_zam_rest( $uid, $in, $now );
+	}
+	if ( in_array( $a, array( 'zmenazac', 'zmenaplan', 'zmenakoniec' ), true ) ) {
+		return mytn_zmena_rest( $uid, $in, $now );
 	}
 	if ( in_array( $a, array( 'spolpozvi', 'spolpozvanka', 'spolano', 'spolnie', 'spolodchod', 'spolkoniec' ), true ) ) {
 		return mytn_spol_rest( $uid, $in, $now );
@@ -312,7 +319,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( $m->gvd ) { // pri vlaku z grafikonu pozná vynechané zastávky server
 		$v   = mytn_gvd( (int) $m->gvd );
 		$g   = json_decode( $m->data, true );
-		$vyn = $v && is_array( $g ) ? max( 0, count( $v['z'] ) - 1 - $g['od'] - $g['n'] ) : $vyn;
+		$vyn = $v && is_array( $g ) ? max( 0, ( $g['do'] ?? count( $v['z'] ) - 1 ) - $g['od'] - $g['n'] ) : $vyn;
 	}
 	$ryc   = max( 0, min( 20, (int) ( $in['rychlost'] ?? 0 ) ) );
 	$srv   = mytn_rozhodca_misia( $uid, $dat['sk'] ?? array(), $now ); // čo videl server
@@ -338,12 +345,13 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( $m->vypravca ) { // výpravca, ktorý misiu ponúkol, dostane pätinu
 		mytn_pripis( (int) $m->vypravca, (int) round( $xp / 5 ), (int) round( $eur / 5 ), 0, false, 'vypravca', false );
 	}
-	$spol  = mytn_spol_odmena( $uid, $eur, $xp, $m->gvd ? count( $v['z'] ) - 1 - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now );
+	$spol  = mytn_spol_odmena( $uid, $eur, $xp, $m->gvd ? (int) ( $dat['do'] ?? count( $v['z'] ) - 1 ) - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now );
+	$zmena = mytn_zmena_misia( $uid, $m, $eur, $xp, max( 1, $hod['b'] ), $mes, $now );
 	$vyzvy = mytn_vyzvy_vyhodnot( $uid, $now );
 	$po    = mytn_profil( $uid );
 	$opr   = array();
 	foreach ( array_diff_key( (array) $pred['zamky'], (array) $po['zamky'] ) as $o => $x ) {
 		$opr[] = MYTN_OPRAVNENIA[ $o ][0];
 	}
-	return array( 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return array( 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

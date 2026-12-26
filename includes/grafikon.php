@@ -110,7 +110,8 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0 ) {
 	}
 	$st = mytn_stanice_siet();
 	$km = 0;
-	for ( $i = $od + 1; $i < $n; $i++ ) {
+	$kon = mytn_zmena_koniec( $uid, $gvd, $od, $n );
+	for ( $i = $od + 1; $i <= $kon; $i++ ) {
 		$km += mytn_gvd_km( $st, $v['z'][ $i - 1 ]['st'], $v['z'][ $i ]['st'] );
 	}
 	$km   = max( 1, (int) round( $km * 1.08 ) );
@@ -122,7 +123,7 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0 ) {
 	}
 	mytn_spol_misia( $uid, $now );
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $n - 1 ]['st'], 'km' => $km, 'plan' => $v['z'][ $n - 1 ]['pr'], 'start' => $now, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	if ( ! $ok ) {
 		return new WP_Error( 'misia', 'Vlak sa nepodarilo prevziať, skús to znova.', array( 'status' => 500 ) );
 	}
