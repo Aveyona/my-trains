@@ -27,8 +27,6 @@ export function rozloz(L, spec, z0 = 0) {
   if (L.par) { const z = z0 + posunDielu(spec); L.strana(1); L.par.body.position.set(0, 0, z); L.par.bogies.forEach((b, k) => b.position.set(0, 0, z + (k ? 1 : -1) * spec.bogie)); }
   stredne(L).forEach((m, i) => { const z = z0 + stredZ(L, spec, i); m.body.position.set(0, 0, z); m.bogies.forEach((b, k) => b.position.set(0, 0, z + (k ? 1 : -1) * m.e)); });
 }
-/** jednotka z troch a viacerých vozňov v depe stojí rozpojená na troch koľajach vedľa seba; stredné vozne majú spoločnú koľaj a vidno len jeden */
-export function rozpoj(L, dx) { const z = L.body.position.z; for (const [d, x] of [[L.par, -dx], ...stredne(L).map((m) => [m, dx])]) { const p = d.body.position.z - z; for (const o of [d.body, ...d.bogies]) { o.position.x = x; o.position.z -= p; } } }
 /** prechod mechom do susedného dielu; vráti novú súradnicu z, alebo null. sek: 0 = prvé stanovište, 1 = druhé, 2 a viac = stredné vozne; dvojity.rad = poradie vozňov za sebou */
 export function prejdi(cab, z) {
   if (!cab.dvojity) return null; const { dl, hr } = cab.dvojity; if (cab.dvojity.zs) { /* vozne rôznej dĺžky: zs = polohy stredov, kr = od stredu krajného vozňa po mech */ const { rad: N, zs, kr } = cab.dvojity, i = N.indexOf(cab.sek), n = z > (i ? hr : kr) ? i + 1 : z < -(i < N.length - 1 ? hr : kr) ? i - 1 : -1; if (n < 0 || n >= N.length) return null; cab.nastavSek(N[n]); return z + zs[i] - zs[n]; }

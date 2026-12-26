@@ -12,10 +12,11 @@ import { rad721 } from './rad721.js';
 import { rad812 } from './rad812.js';
 import { rad840 } from './rad840.js';
 import { rad861 } from './rad861.js';
+import { rad460 } from './rad460.js';
 import { rad671 } from './rad671.js';
 import { rad660 } from './rad660.js';
 import { rad561 } from './rad561.js';
 import { muv69, muv69r } from './muv69.js';
 import { rad750, rad754, rad757 } from './rad75x.js';
 
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad742, rad721, rad383, rad240, rad230, rad183, rad131, rad110, rad210, rad812, rad840, rad861, rad671, rad660, rad561, muv69, muv69r];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad751, rad752, rad742, rad721, rad383, rad240, rad230, rad183, rad131, rad110, rad210, rad812, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];

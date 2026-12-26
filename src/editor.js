@@ -10,6 +10,7 @@ import { Zvyraznenie } from './zvyraznenie.js';
 import { STAVBY } from './modely/stavby/index.js';
 import { PREDLOHY } from './modely/stanice/index.js';
 import { detailTex, Grass, Trees } from './nature.js';
+import { STROMY } from './stromy.js';
 import { Okolie } from './okolie.js';
 import { Premavka } from './premavka.js';
 import { Cestujuci } from './cestujuci.js';
@@ -31,8 +32,6 @@ const VRSTVY = [
   ['stanice', 'Stanice a stavby', ['stanica', 'nastupiste', 'lavicka', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto', 'stavba']], ['domy', 'Domy a lampy', ['dom', 'lampa']], ['cesty', 'Cesty', null], ['stromy', 'Stromy a tráva', ['strom', 'balik']], ['premavka', 'Autá a premávka', null], ['ludia', 'Cestujúci a chodci', null], ['upravy', 'Moje úpravy', null],
 ].filter((v) => ADM || v[0] !== 'upravy');
 const ZNACKY = { km: 'Kilometrovník', v: 'Rýchlostník', w: 'Predzvesť rýchlosti', k: 'Výstražný kolík', z: 'Tabuľka pred zastávkou', s: 'Sklonovník', n: 'Koniec nástupišťa', ep: 'Pripravte sa na stiahnutie zberača', e1: 'Vypnite prúd', e4: 'Stiahnite zberač', e5: 'Zdvihnite zberač', e2: 'Zapnite prúd', e6: 'Koniec troleja' }, NAV = { m: 'Hlavné návestidlo', d: 'Predzvesť', s: 'Zriaďovacie návestidlo' };
-/** druhy stromov v poradí ako trees.types */
-const STROMY = ['Smrek', 'Smrek vysoký', 'Listnatý strom', 'Listnatý strom široký', 'Ker', 'Borovica', 'Breza', 'Smrek štíhly', 'Topoľ', 'Dub alebo buk', 'Vŕba', 'Agát', 'Smrekovec', 'Kosodrevina', 'Jedľa', 'Ovocný strom'];
 /** všetko, z čoho hra skladá krajinu: skupina a kľúče druhov (druh alebo druh:podtyp) */
 const KATALOG = [
   ['Stanica a nástupištia', ['stanica', 'nastupiste', 'lavicka', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'auto']],
@@ -52,7 +51,7 @@ function start(data, koncept, nap) {
   <header class="e-top"><b>${ADM ? 'Map editor' : 'Mapa krajiny'}</b><div class="e-hl"><input type="search" placeholder="Stanica, stavba alebo súradnice" aria-label="Hľadať stanicu" autocomplete="off"><div class="e-na" hidden></div></div>
     <span class="e-stav" role="status"></span>${ADM ? '<button data-a="spat" title="Krok späť (Ctrl+Z)">Späť</button><button data-a="znova" title="Znova (Ctrl+Y)">Znova</button><button data-a="historia">História</button>' : ''}<button data-a="pomoc" title="F1">Pomoc</button>${ADM ? '<button class="hl" data-a="zverejni">Zverejniť</button>' : `<a class="e-hra hl" href="${esc(CFG.hraUrl)}">Do hry</a>`}</header>
   <aside class="e-vr"><h2>Vrstvy</h2><ul></ul><label class="e-op">Krytie mapy OSM<input type="range" min="10" max="100" step="5"></label><h2>Pohľad</h2><div class="e-po"><button data-a="zhora" title="T">Zhora</button><button data-a="sever" title="N">Na sever</button></div><label class="e-op">Hodina <output></output><input type="range" min="0" max="23.5" step="0.5" data-h></label></aside>
-  <aside class="e-ob" aria-label="Zoznam staníc a objektov"></aside><div class="e-dole"><span data-k="pol"></span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, Mapterhorn, <a href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover 2021</a></span></div><div class="e-toast" role="status"></div><dialog class="e-dlg"></dialog>`;
+  <aside class="e-ob" aria-label="Zoznam staníc a objektov"></aside><div class="e-dole"><span data-k="pol"></span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, Mapterhorn, <a href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover 2021</a>, <a href="https://www.enviroportal.sk/atlas-krajiny-sr" target="_blank" rel="noopener">Atlas krajiny SR</a> (SAŽP)</span></div><div class="e-toast" role="status"></div><dialog class="e-dlg"></dialog>`;
   const K = (s) => app.querySelector(s), cv = K('.e-cv'), box = K('.e-ob'), dlg = K('.e-dlg'); let tT = 0; const toast = (t, zle) => { const e = K('.e-toast'); e.textContent = t; e.className = 'e-toast on' + (zle ? ' zle' : ''); clearTimeout(tT); tT = setTimeout(() => { e.className = 'e-toast'; }, zle ? 7000 : 3500); };
 
   // ------------------------------------------------------------ svet ako v hre

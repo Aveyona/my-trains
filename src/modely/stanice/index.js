@@ -310,6 +310,48 @@ import { madunice } from './madunice.js';
 import { moldavam } from './moldavam.js';
 import { bytca } from './bytca.js';
 import { salkova } from './salkova.js';
+import { rusovce } from './rusovce.js';
+import { pbiskupice } from './pbiskupice.js';
+import { zlatna } from './zlatna.js';
+import { hurbanovo } from './hurbanovo.js';
+import { bajc } from './bajc.js';
+import { ulanynz } from './ulanynz.js';
+import { podhajska } from './podhajska.js';
+import { kalna } from './kalna.js';
+import { selpice } from './selpice.js';
+import { humence } from './humence.js';
+import { krizovany } from './krizovany.js';
+import { risnovce } from './risnovce.js';
+import { vrable } from './vrable.js';
+import { bosany } from './bosany.js';
+import { zabokreky } from './zabokreky.js';
+import { vadovce } from './vadovce.js';
+import { bbela } from './bbela.js';
+import { zkostolany } from './zkostolany.js';
+import { sklene } from './sklene.js';
+import { kremnickeb } from './kremnickeb.js';
+import { poltar } from './poltar.js';
+import { dubova } from './dubova.js';
+import { polomka } from './polomka.js';
+import { helpa } from './helpa.js';
+import { medzibrodie } from './medzibrodie.js';
+import { opodzamok } from './opodzamok.js';
+import { tvrdosin } from './tvrdosin.js';
+import { lenartovce } from './lenartovce.js';
+import { secovce } from './secovce.js';
+import { nhrabovec } from './nhrabovec.js';
+import { podolinec } from './podolinec.js';
+import { strazske } from './strazske.js';
+import { koskovce } from './koskovce.js';
+import { stakcin } from './stakcin.js';
+import { lamac } from './lamac.js';
+import { nizna } from './nizna.js';
+import { cana } from './cana.js';
+import { michalany } from './michalany.js';
+import { vrbovce } from './vrbovce.js';
+import { hlohovec } from './hlohovec.js';
+import { hlinik } from './hlinik.js';
+import { vlevare } from './vlevare.js';
 
 export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
   'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
@@ -327,4 +369,5 @@ export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepl
   'Medzibrod': medzibrod, 'Brusno kúpele': brusno, 'Lopej': lopej, 'Chvatimech': chvatimech, 'Hronec': hronec, 'Brezno mesto': breznom, 'Brezno-Halny': breznoh, 'Brezno-Rohozná': rohozna, 'Gašparovo': gasparovo, 'Beňuš': benus, 'Červená Skala': cskala, 'Telgárt penzión': telgartp, 'Dobšinská Ľadová Jaskyňa': dljaskyna, 'Dedinky': dedinky, 'Hnilec': hnilec, 'Nálepkovo-Peklisko': peklisko, 'Nálepkovo': nalepkovo, 'Helcmanovce': helcmanovce, 'Gelnica mesto': gelnicam,
   'Stratená': stratena, 'Horná Štubňa obec': hstubnao,
   'Brodno': brodno, 'Oščadnica': oscadnica, 'Kysucké Nové Mesto': kysnm, 'Ochodnica': ochodnica, 'Dunajov': dunajov, 'Krásno nad Kysucou': krasno, 'Čadca mesto': cadcam, 'Čadca zastávka': cadcaz, 'Čierne pri Čadci': ciernecad, 'Čierne pri Čadci zastávka': ciernez, 'Čierne-Polesie': cierneip, 'Skalité zastávka': skalitez, 'Skalité-Kudlov': kudlov, 'Skalité': skalite, 'Raková': rakova, 'Staškov': staskov, 'Turzovka': turzovka, 'Vysoká nad Kysucou': vysokank, 'Nižný Kelčov': kelcov, 'Makov': makov, 'Bytčica': bytcica, 'Lietavská Lúčka': lietavska, 'Porúbka': porubka, 'Poluvsie': poluvsie, 'Rajecké Teplice': rajteplice, 'Konská pri Rajci': konska, 'Rajec': rajec, 'Nezbudská Lúčka-Strečno': strecno,
-  'Detva': detva, 'Prša': prsa, 'Čamovce': camovce, 'Blhovce': blhovce, 'Štrkovec': strkovec, 'Gemerská Hôrka': ghorka, 'Gemerská Panica': gpanica, 'Holiša': holisa, 'Jesenské zastávka': jesenskez, 'Slovenská Ľupča-Príboj': priboj, 'Lučatín': lucatin, 'Bujakovo zastávka': bujakovo, 'Vaľkovňa': valkovna, 'Nová Maša': novamasa, 'Trenčín-Opatová': opatova, 'Trstená': trstena, 'Važec': vazec, 'Drahovce zastávka': drahovcez, 'Belina': belina, 'Kostolná-Záriečie': kostolna, 'Bardejov': bardejov, 'Bratislava-Petržalka': petrzalka, 'Letanovce': letanovce, 'Rudina': rudina, 'Madunice': madunice, 'Moldava nad Bodvou mesto': moldavam, 'Bytča': bytca, 'Šalková': salkova };
+  'Detva': detva, 'Prša': prsa, 'Čamovce': camovce, 'Blhovce': blhovce, 'Štrkovec': strkovec, 'Gemerská Hôrka': ghorka, 'Gemerská Panica': gpanica, 'Holiša': holisa, 'Jesenské zastávka': jesenskez, 'Slovenská Ľupča-Príboj': priboj, 'Lučatín': lucatin, 'Bujakovo zastávka': bujakovo, 'Vaľkovňa': valkovna, 'Nová Maša': novamasa, 'Trenčín-Opatová': opatova, 'Trstená': trstena, 'Važec': vazec, 'Drahovce zastávka': drahovcez, 'Belina': belina, 'Kostolná-Záriečie': kostolna, 'Bardejov': bardejov, 'Bratislava-Petržalka': petrzalka, 'Letanovce': letanovce, 'Rudina': rudina, 'Madunice': madunice, 'Moldava nad Bodvou mesto': moldavam, 'Bytča': bytca, 'Šalková': salkova,
+  'Rusovce': rusovce, 'Podunajské Biskupice': pbiskupice, 'Zlatná na Ostrove': zlatna, 'Hurbanovo': hurbanovo, 'Bajč': bajc, 'Úľany nad Žitavou': ulanynz, 'Podhájska': podhajska, 'Kalná nad Hronom': kalna, 'Šelpice': selpice, 'Šajdíkove Humence': humence, 'Križovany nad Dudváhom': krizovany, 'Rišňovce': risnovce, 'Vráble': vrable, 'Bošany': bosany, 'Žabokreky nad Nitrou': zabokreky, 'Vaďovce': vadovce, 'Banská Belá': bbela, 'Zemianske Kostoľany': zkostolany, 'Sklené pri Handlovej': sklene, 'Kremnické Bane': kremnickeb, 'Poltár': poltar, 'Dubová': dubova, 'Polomka': polomka, 'Heľpa': helpa, 'Medzibrodie nad Oravou': medzibrodie, 'Oravský Podzámok': opodzamok, 'Tvrdošín': tvrdosin, 'Lenartovce': lenartovce, 'Sečovce': secovce, 'Nižný Hrabovec': nhrabovec, 'Podolínec': podolinec, 'Strážske': strazske, 'Koškovce': koskovce, 'Stakčín': stakcin, 'Bratislava-Lamač': lamac, 'Nižná': nizna, 'Čaňa': cana, 'Michaľany': michalany, 'Vrbovce': vrbovce, 'Hlohovec': hlohovec, 'Hliník nad Hronom': hlinik, 'Veľké Leváre': vlevare };

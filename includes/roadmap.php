@@ -63,6 +63,17 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.132.0', '26. 12. 2026', 'Autá a ľudia sa už neprepadávajú popod mosty: most sa nakreslí znova, keď sa spresní jeho výška, a lávky majú rampy. Na úzkom nástupišti nikto nestojí mimo hrany a k budove sa ide po schodoch. Autá si dávajú prednosť na križovatkách, točia sa im kolesá, majú brzdové svetlá, smerovky a zvuk, v noci ich jazdí menej a pred očami nemiznú. Autobusy stoja na zastávkách. Chodci sú aj v uliciach a autá pred nimi zastavia. V daždi majú ľudia dáždniky, na vlak ich čaká toľko, ako o chvíľu ide, a vozne hráča sa plnia podľa nástupu.' ),
+		array( '0.131.0', '26. 12. 2026', 'Vernejšie zvuky: stereo a ozvena v tuneli aj v krajine, tlmený zvuk v kabíne, húkačka s nábehom vzduchu, údery jednotlivých náprav, kovové pískanie bŕzd, nerovnomerný chod dieselov a míňanie vlakov s motorom podľa radu' ),
+		array( '0.130.0', '25. 12. 2026', 'Nová elektrická jednotka 460 „Pantograf“: päť vozňov, prechod celým vlakom, kabína podľa skutočnosti' ),
+		array( '0.129.0', '26. 12. 2026', 'Obrazovka načítania: vlak na koľaji ukazuje, koľko trate a krajiny je hotovej, a pod ním sa striedajú rady. Zobrazí sa pri štarte hry aj pri presune do inej stanice.' ),
+		array( '0.128.0', '26. 12. 2026', 'Ďalších 42 staníc s vlastným modelom podľa fotografií, spolu ich je 352: Rusovce, Bratislava-Lamač, Hlohovec, Hurbanovo, Podhájska, Michaľany, Čaňa, Strážske, Tvrdošín, Oravský Podzámok, Kremnické Bane, Vrbovce a ďalšie.' ),
+		array( '0.127.0', '26. 12. 2026', 'Ďalších 52 hlavných misií pre osobné vlaky, rýchliky, InterCity, nočné a nákladné vlaky, servis trate aj presuny rušňov. K osobným vlakom sa už neprideľujú posunovacie rušne.' ),
+		array( '0.126.0', '26. 12. 2026', 'Nové modely stromov: skutočné konáre, kôra a listy podľa druhu, všetky ročné obdobia. Pribudli buk, hrab, lipa, javor horský, jelša a jarabina, spolu je 22 druhov. V lesoch rastú stromy podľa mapy drevinového zloženia a vegetačných stupňov z Atlasu krajiny SR: borovice na Záhorí, duby v Tríbči, bučiny v Karpatoch, smreky a kosodrevina v Tatrách.' ),
+		array( '0.125.1', '26. 12. 2026', 'Depo je v hlavnom menu pod Nastaveniami.' ),
+		array( '0.125.0', '26. 12. 2026', 'Hlavné misie vznikajú náhodne podľa trate, dostupných rušňov, súprav a skutočného poriadku a majú príbeh. Pribudlo 22 zvláštnych hlavných misií po celom Slovensku a 8 bočných misií.' ),
+		array( '0.124.1', '25. 12. 2026', 'Bratislava-Petržalka podľa satelitu: hala za krytým nástupišťom a naprieč ňou valená presklená klenba s hlavným vchodom z mesta. Pri nových prístreškoch už nerastú stromy na nástupišti.' ),
+		array( '0.124.0', '25. 12. 2026', 'Depo je dlhé 168 m: všetky jednotky v ňom stoja celé a spojené, dajú sa prejsť pešo' ),
 		array( '0.123.0', '26. 12. 2026', 'Editor misií v administrácii: hlavné misie pred jazdou, bočné misie počas jazdy a sadzby za km. Peniaze, XP a body sa získavajú len v jazde online, kód 666 misiu zruší a do konca jazdy odmeny vypne.' ),
 		array( '0.122.0', '25. 12. 2026', 'Nová motorová jednotka 861 „Húsenica“: tri nízkopodlažné vozne, dva motory, prechod celým vlakom, kamery namiesto zrkadiel' ),
 		array( '0.121.0', '26. 12. 2026', 'Ďalších 28 staníc s vlastným modelom podľa fotografií, spolu ich je 310. Pribudli staršie, doteraz vynechané: Bytča, Važec, Bardejov, Bratislava-Petržalka, Trstená, Detva, Gemerská Hôrka, Blhovce, Drahovce zastávka, Moldava nad Bodvou mesto a ďalšie. Stromy už neprerastajú cez strechy prístreškov.' ),

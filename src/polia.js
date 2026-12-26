@@ -10,7 +10,7 @@ export async function nacitaj(base, z, x, y) {
 }
 
 /** dlaždice zasahujúce do obdĺžnika v metroch */
-export function dlazdice(T, z, x0, z0, x1, z1) { const o = []; for (let a = Math.floor(T.tx(x0, z)); a <= Math.floor(T.tx(x1, z)); a++) for (let b = Math.floor(T.ty(z0, z)); b <= Math.floor(T.ty(z1, z)); b++) o.push(T.pole(z, a, b)); return o; }
+export function dlazdice(T, z, x0, z0, x1, z1, fn = 'pole') { const o = []; for (let a = Math.floor(T.tx(x0, z)); a <= Math.floor(T.tx(x1, z)); a++) for (let b = Math.floor(T.ty(z0, z)); b <= Math.floor(T.ty(z1, z)); b++) o.push(T[fn](z, a, b)); return o; }
 
 /** hladký obrys polí v obdĺžniku: null = bez údajov (platí mapa), false = žiadne pole, inak { p: Path2D, je(x, z) } */
 export function obrys(T, x0, z0, x1, z1) {

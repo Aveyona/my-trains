@@ -171,7 +171,8 @@ function mytn_render() {
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>">
 </head>
 <body>
-<div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.</noscript></div>
+<div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.<style>#mytn-nac{display:none}</style></noscript></div>
+<div id="mytn-nac"><div class="nc"><b>My Trains</b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/></svg></div><small></small></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg ); ?>;</script>
 <script src="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>"></script>
 <?php do_action( 'my_stats_beacon', 'trains' ); ?>
