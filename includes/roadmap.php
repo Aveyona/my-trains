@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.226.0', '26. 12. 2026', 'Ľudia vo vlaku ožili: prejdú sa po vozni, pred stanicou idú k dverám, noví si sadnú a ozvú sa pri prudkom brzdení aj státí na trati. Klávesom L sa s nimi porozprávaš. V kabíne vlaku, v ktorom sa vezieš, sedí rušňovodič.' ),
 		array( '0.225.0', '26. 12. 2026', 'Záznam jazdy sa dá poslať kamarátovi odkazom, otvorí sa presne od vybraného miesta' ),
 		array( '0.224.0', '26. 12. 2026', 'Nový rušeň 756 pre nákladné vlaky: skriňa podľa fotografií, vlastný pult s valcovými ovládačmi' ),
 		array( '0.223.0', '26. 12. 2026', 'Opravená výška domov pri Liptovskej Teplej.' ),

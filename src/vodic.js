@@ -1,6 +1,7 @@
 // Postava rušňovodiča na sedadle, viditeľná zvonku cez okná stanovišťa. POZ = oči na prvom stanovišti [x, y, z] podľa cab.seats a cab.eyeSit.
 import * as THREE from 'three';
 import { Ludia } from './modely/vagony/ludia.js';
+import { typ } from './moje.js';
 import { HM } from './modely/vagony/materialy.js';
 
 const POZ = { 350: [0.62, 3.08, -6.42], 363: [0.62, 3.08, -6.64], 362: [0.62, 3.08, -6.64], 163: [0.62, 3.08, -6.64], 162: [0.62, 3.08, -6.64], 263: [0.62, 3.08, -6.64], 361: [0.62, 3.08, -6.64], 754: [0.62, 3.08, -6.26], 750: [0.62, 3.08, -6.26], 757: [0.62, 3.08, -6.26], 756: [0.62, 3.08, -6.26], 751: [0.76, 3.08, -6.34], 752: [0.76, 3.08, -6.34], 742: [0.86, 3.06, -3.33], 770: [0.86, 3.26, -4.27], 771: [0.86, 3.26, -4.27], 781: [0.8, 3.08, -6.62], 720: [0.98, 3.06, -3.87], 721: [0.98, 3.06, -4.33], 383: [0.5, 3.1, -7.62], 110: [0.8, 3.06, 0.03], 210: [0.8, 3.06, 0.03], 230: [0.5, 3.08, -6.08], 240: [0.5, 3.08, -6.08], 183: [0.64, 3.02, -7.38], 131: [0.62, 3.08, -6.84], 811: [0.54, 2.5, -5.72], 813: [0.54, 2.5, -5.72], 812: [0.52, 2.5, -5.74], 840: [0, 2.47, -7.62], 861: [0, 2.5, -9.84], 460: [0.62, 2.7, -10.22], 671: [0, 2.68, -11.62], 660: [0, 2.5, -10.92], 561: [0, 2.7, -11.52], '69muv': [0.78, 2.36, -2.28], '69muvr': [0.78, 2.36, -2.28] };
@@ -11,4 +12,6 @@ export function vodic(k = 0) {
   const m = new THREE.Mesh(G[k], HM); m.name = 'vodic'; return m;
 }
 /** posadí postavu do exteriéru cudzieho vlaku na predné stanovište */
-export function posad(L, id, k) { const p = POZ[id]; if (!p) return; const m = vodic(k); m.position.set(...p); L.body.add(m); L.vodic = m; }
+export function posad(L, id, k) { const p = POZ[typ(id)]; if (!p) return; const m = vodic(k); m.position.set(...p); L.body.add(m); L.vodic = m; }
+/** rušňovodič v kabíne, v ktorej sa hráč vezie ako hosť: sedí na stanovišti i, podobu má rovnakú ako zvonku */
+export function posadDnu(cab, L, i) { const s = cab.seats && cab.seats[i]; if (cab.vodic) cab.scene.remove(cab.vodic); cab.vodic = null; if (!s || !L) return; const m = L.vodic ? new THREE.Mesh(L.vodic.geometry, HM) : vodic(0); m.name = 'vodic'; m.position.set(s.x, cab.eyeSit, s.z); m.rotation.y = s.yaw || 0; cab.scene.add(m); cab.vodic = m; cab.vodicSek = i; }
