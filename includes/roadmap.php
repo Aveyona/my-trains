@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.157.0', '26. 12. 2026', '65 ďalších zastávok má vlastný model podľa fotiek, napríklad Tekovský Hrádok, Utekáč, Turček, Vernár, Somotor, Revúcka Lehota a Štítnik mesto.' ),
 		array( '0.156.0', '26. 12. 2026', 'Rušňovodič môže vystúpiť z vlaku (kláves O) a chodiť voľne po mape. Do cudzieho vlaku nastúpi v stanici do osobného vozňa bez lístka alebo do rušňa, keď ho rušňovodič pustí. Do prázdneho rušňa presadne a svoj vlak nechá stáť na trati. K ho vráti do vlastného rušňa. Online vidia ostatní, kde stojí.' ),
 		array( '0.155.0', '26. 12. 2026', 'Dlhé cestné a diaľničné mosty sú na celej mape súvislé: na hraniciach častí mapy sa už netrhajú a nemajú schod, vozovka má v celej dĺžke jednu výšku.' ),
 		array( '0.154.0', '26. 12. 2026', 'Nová voda: jazerá majú jednu dokonale rovnú hladinu od brehu po breh, rieky klesajú len po prúde. Vzhľad riadi Kvalita detailov: Nízka má jednoduchú hladinu, Stredná vlny, Vysoká priehľadnú vodu a penu pri brehu, Plné navyše skutočný odraz krajiny.' ),
