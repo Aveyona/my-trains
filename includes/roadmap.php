@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.118.1', '25. 12. 2026', 'Gorila 350: reproduktor nezasahuje do brzdiča' ),
 		array( '0.118.0', '25. 12. 2026', '28 nových staníc s vlastným modelom: Kysuce (Brodno, Kysucké Nové Mesto, Ochodnica, Dunajov, Krásno, Oščadnica, Čadca mesto a zastávka), Čierne a Skalité, trať do Makova, Rajecká dolina a Strečno.' ),
 		array( '0.117.1', '25. 12. 2026', 'Prekryté gombíky, popisy a držiaky na pultoch v kabínach' ),
 		array( '0.117.0', '25. 12. 2026', 'Hra má vlastnú adresu mytrains.hedlajner.sk, stará adresa hedlajner.sk/trains/ na ňu presmeruje. V Nástrojoch na webe je hneď za hrou My Snooker' ),
