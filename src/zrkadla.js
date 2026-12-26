@@ -5,7 +5,7 @@ import { vodic } from './vodic.js';
 /** rady, ktoré majú kryty zrkadiel už v modeli: zvonku sa druhé neukazujú */
 const SVOJE = /^(812|840|671)$/;
 /** rady s kamerami namiesto zrkadiel: obrazovky na stĺpikoch v kabíne [ľavá, pravá] */
-const KAMERY = { 383: [[0.1, 3.14, -8.28], [0.98, 3.14, -8.2]] };
+const KAMERY = { 383: [[0.1, 3.14, -8.28], [0.98, 3.14, -8.2]], 861: [[-0.84, 2.62, -10.8], [0.84, 2.62, -10.8]] };
 const W = 0.24, H = 0.42, V = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere();
 const kryt = new THREE.BoxGeometry(W + 0.05, H + 0.05, 0.05).translate(0, 0, -0.032), rameno = new THREE.CylinderGeometry(0.012, 0.012, 1, 6).rotateZ(Math.PI / 2), cierna = new THREE.MeshStandardMaterial({ color: 0x1c1f21, roughness: 0.6 });
 

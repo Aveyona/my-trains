@@ -27,7 +27,7 @@ export const TYPY_JAZDY = {
   servis: { n: 'Servis trate', t: 'S pracovníkmi opravuješ trať.' },
 };
 const SERVIS = [['oprava koľaje', 0], ['trakčné vedenie', 1], ['podbíjanie koľaje', 2], ['kontrola trate', 3]];
-const DIESEL = ['754', '757', '750', '751', '752', '742', '721', '812', '840', '69muv', '69muvr'], RUSNE_PRE = { osobak: ['163', '263', '162', '363', '812', '840', '671', '660', '561'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: ['69muv', '69muvr'] };
+const DIESEL = ['754', '757', '750', '751', '752', '742', '721', '812', '840', '861', '69muv', '69muvr'], RUSNE_PRE = { osobak: ['163', '263', '162', '363', '812', '840', '861', '671', '660', '561'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383'], rusen: ['363', '162', '754'], servis: ['69muv', '69muvr'] };
 /** rušeň k misii; el = false: trať nemá trolej, zoznam kódov = napätia na trase (src/napatie.js), mam = rušne v ponuke hry, d = dĺžka trasy v metroch; motorový vozeň len na kratšie osobné vlaky */
 export function rusenPre(druh, mam, el = true, rnd = Math.random, d = 1e9) { const mozno = (q) => mam.includes(q) && (!jeVozen(q) || (druh === 'osobak' && d < 7e4)), die = DIESEL.filter((q) => !jeMuv(q)), K = Array.isArray(el) ? el : null; let v = (druh === 'servis' || (el && !(K && K.includes(0))) ? RUSNE_PRE[druh] : die).filter((q) => mozno(q) && (!K || DIESEL.includes(q) || moze(systemy({ id: q, spec: { electric: true } }), K))); if (!v.length) v = die.filter(mozno); return v.length ? v[rnd() * v.length | 0] : ''; }
 export const jeDiesel = (id) => DIESEL.includes(id);

@@ -1,4 +1,4 @@
-// Vlaky z viacerých pevne spojených dielov: rušeň 131 a jednotka 840 majú dve polovice (diely: 2), jednotka 671 tri vozne (diely: 3, L.mod je stredný vozeň), 660 štyri (diely: 4, L.mods sú stredné vozne za sebou). spec.len je dĺžka jedného dielu.
+// Vlaky z viacerých pevne spojených dielov: rušeň 131 a jednotka 840 majú dve polovice (diely: 2), jednotky 671 a 861 tri vozne (diely: 3, L.mod je stredný vozeň), 660 štyri (diely: 4, L.mods sú stredné vozne za sebou). spec.len je dĺžka jedného dielu.
 // Jednotka s krajnými vozňami inej dĺžky (561): spec.len je dvojnásobok vzdialenosti od stredu podvozkov krajného vozňa po čelo, spec.posun vzdialenosť stredov krajných vozňov a spec.stredy polohy stredných vozňov za prvým.
 // L.body je vždy polovica, z ktorej sa vedie (stred S.front/S.rear), L.par je druhá; jej diely sú aj v L.bogies, aby ich hra pridávala, skrývala a farbila spolu s podvozkami.
 

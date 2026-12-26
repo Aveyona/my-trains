@@ -18,6 +18,7 @@ const HLAS = {
   754: { valce: 6, dol: [150, 300], klop: 1.05, turbo: [1.3, 1200, 2500], huk: [370, 440] }, 750: { valce: 6, dol: [150, 300], klop: 1.05, turbo: [1.3, 1200, 2500], huk: [330, 332, 440] }, 757: { valce: 6, dol: [120, 260], klop: 0.7, turbo: [2.1, 1900, 3300], huk: [370, 660], komp: 58 },
   751: { valce: 3, dol: [95, 210], klop: 1.7, turbo: [0.8, 900, 1700], huk: [349, 440], komp: 36 }, 752: { valce: 3, dol: [95, 210], klop: 1.7, turbo: [0.8, 900, 1700], huk: [349, 440], komp: 36 }, 721: { valce: 3, dol: [100, 190], klop: 1.9, turbo: [0.35, 800, 1300], huk: [392, 395], komp: 33 }, 742: { valce: 3, dol: [130, 290], klop: 1.35, turbo: [1.1, 1300, 2300], huk: [370, 440], komp: 41 },
   812: { valce: 3, dol: [260, 520], klop: 0.9, turbo: [0.9, 2100, 3000], m: [70, 14, 0.5], huk: [440, 554], komp: 66 }, 840: { valce: 6, dol: [230, 380], klop: 0.6, turbo: [1.2, 2400, 2600], huk: [370, 660], komp: 72 },
+  861: { valce: 6, dol: [190, 350], klop: 0.75, turbo: [1.0, 1900, 2700], huk: [370, 466, 660], komp: 70 },
   '69muv': { valce: 4, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], huk: [494, 498], komp: 60 }, '69muvr': { valce: 4, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], huk: [494, 498], komp: 60 },
 };
 export const hlas = (id) => ({ ...ZAKLAD, ...HLAS[id] });
