@@ -54,8 +54,8 @@ function mytn_admin_modely() {
 			<div class="mm-zoznam" data-k="zoznam"><p>Načítavam modely…</p></div>
 			<div class="mm-nahlad">
 				<canvas data-k="platno"></canvas>
-				<div class="mm-lista"><button type="button" class="button" data-r="vonku">Zvonku</button> <button type="button" class="button" data-r="vnutri">Vnútri</button> <label>Miesto <input type="range" min="0" max="100" value="12" data-k="miesto"></label></div>
-				<p class="description">Ťahaním otáčaš, kolieskom približuješ. Vnútri sa posúvaš posuvníkom.</p>
+				<div class="mm-lista"><button type="button" class="button" data-r="vonku">Zvonku</button> <button type="button" class="button" data-r="vnutri">Vnútri</button> <label>Miesto <input type="range" min="0" max="100" value="12" data-k="miesto"></label> <button type="button" class="button" data-k="stan" hidden>Stanovište 2</button></div>
+				<p class="description">Ťahaním otáčaš, kolieskom približuješ. Vnútri rušňa sedíš na stoličke rušňovodiča, vo vozni sa posúvaš posuvníkom.</p>
 				<p data-k="stanica" hidden><label>Ukázať stanicu <input type="text" list="mm-stanice" value="Liptovská Teplá" data-k="stvyber"></label><datalist id="mm-stanice" data-k="stlist"></datalist></p>
 				<h2 data-k="nazov"></h2>
 				<table class="widefat striped"><tbody data-k="udaje"></tbody></table>

@@ -63,6 +63,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.115.2', '25. 12. 2026', 'Modely a súpravy: tlačidlo Vnútri ukáže kabínu zo stoličky rušňovodiča, prepínač stanovišťa, väčšie náhľady modelov, opravené chýbajúce náhľady staníc, trate a stromov' ),
 		array( '0.115.1', '25. 12. 2026', 'Korytnická železnica v Ružomberku: doplnených 2,6 km trate od mosta cez Váh po koniec, prepojené štyri odbočky a priecestia.' ),
 		array( '0.115.0', '25. 12. 2026', 'Map editor: vo Vrstvách sa dajú zvýrazniť všetky trate červenou čiarou (kláves R), vidno ich aj z diaľky a presvitajú cez kopce, stromy a tunely.' ),
 		array( '0.114.1', '25. 12. 2026', 'Z 204 m komína Mondi SCP v Ružomberku stúpa biely dym, ktorý odnáša vietor.' ),
