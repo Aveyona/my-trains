@@ -77,6 +77,14 @@ function mytn_dvojice( $in, $max ) {
 	return $o;
 }
 
+/** Rušňovodič mimo svojho vlaku: [ dĺžka, šírka, natočenie, 1 = vo vlaku ] alebo null. */
+function mytn_pesi_clean( $p ) {
+	if ( ! is_array( $p ) || ! isset( $p[0], $p[1] ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
+		return null;
+	}
+	return array( round( max( 16, min( 23, (float) $p[0] ) ), 6 ), round( max( 47, min( 50, (float) $p[1] ) ), 6 ), round( max( -7, min( 7, is_numeric( $p[2] ?? null ) ? (float) $p[2] : 0 ) ), 2 ), empty( $p[3] ) ? 0 : 1 );
+}
+
 function mytn_poloha_clean( $d ) {
 	if ( ! is_array( $d ) || ! isset( $d['e'], $d['s'], $d['x'], $d['y'] ) ) {
 		return null;
@@ -118,6 +126,7 @@ function mytn_poloha_clean( $d ) {
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
 		'misia' => mb_substr( sanitize_text_field( is_string( $d['misia'] ?? null ) ? $d['misia'] : '' ), 0, 40 ),
 		'vlak' => mb_substr( sanitize_text_field( is_string( $d['vlak'] ?? null ) ? $d['vlak'] : '' ), 0, 24 ),
+		'pes'  => mytn_pesi_clean( $d['pes'] ?? null ),
 	);
 }
 
@@ -190,13 +199,19 @@ function mytn_sync( WP_REST_Request $q ) {
 				continue; // trasy a hlásenia posiela len výpravca
 			}
 			$komu = (int) ( $m['komu'] ?? 0 );
+		} elseif ( in_array( $typ, array( 'nastup', 'nastupAno', 'nastupNie' ), true ) ) { // prosba o miesto v rušni, len medzi hráčmi, ktorí sú pri sebe
+			$komu = (int) ( $m['komu'] ?? 0 );
+			if ( ! $data || $komu === $uid || ! mytn_vozne_pri( $komu, $data['pes'][0] ?? $data['x'], $data['pes'][1] ?? $data['y'], $now ) ) {
+				continue;
+			}
+			$m['text'] = '';
 		} elseif ( 'odpoved' === $typ && $dis && ! $ja_dis ) {
 			$komu = $dis['id'];
 		} else {
 			continue;
 		}
 		$text = mb_substr( sanitize_text_field( is_string( $m['text'] ?? null ) ? $m['text'] : '' ), 0, 200 );
-		if ( $komu > 0 && ( '' !== $text || in_array( $typ, array( 'trasa', 'misia' ), true ) ) ) {
+		if ( $komu > 0 && ( '' !== $text || in_array( $typ, array( 'trasa', 'misia', 'nastup', 'nastupAno', 'nastupNie' ), true ) ) ) {
 			$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $komu, 'typ' => $typ, 'text' => $text, 'ciel' => max( -1, min( 5000, (int) ( $m['ciel'] ?? -1 ) ) ), 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 		}
 	}

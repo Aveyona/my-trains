@@ -46,12 +46,12 @@ function mytn_vozne_teraz( $now ) {
 	return $o;
 }
 
-/** Hráč stojí pri danom mieste; polohu berie z posledného ohlásenia. */
+/** Hráč (alebo jeho vlak, keď je sám vonku) je pri danom mieste; polohu berie z posledného ohlásenia. */
 function mytn_vozne_pri( $uid, $x, $y, $now ) {
 	global $wpdb;
 	$h = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$p = $h ? json_decode( $h->data, true ) : null;
-	return $p && $now - (int) $h->cas <= 40000 && mytn_vzd( $p['x'], $p['y'], $x, $y ) <= 1.5;
+	return $p && $now - (int) $h->cas <= 40000 && ( mytn_vzd( $p['x'], $p['y'], $x, $y ) <= 1.5 || ( ! empty( $p['pes'] ) && mytn_vzd( $p['pes'][0], $p['pes'][1], $x, $y ) <= 1.5 ) );
 }
 
 function mytn_vozne_rest( $uid, $in, $now ) {

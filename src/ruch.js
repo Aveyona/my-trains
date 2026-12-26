@@ -89,10 +89,10 @@ export class Ruch {
   /** ráz spriahadlami, keď sa mení ťah na tlak: prebehne vlakom od rušňa dozadu */
   spriahadla(dt) {
     const { S, vlak, snd } = this.h, n = vlak.voz.length; if (!n) return; const a = (S.a || 0) * Math.sign(S.v || S.rev || 1); this.za = (this.za || 0) + (a - (this.za || 0)) * Math.min(1, dt * 5); const st = this.za > 0.035 ? 1 : this.za < -0.09 ? -1 : 0; if (!st || st === this.zs) return; this.zs = st; if (this.t - (this.tz || -9) < 2.5 || Math.abs(S.v) > 17) return; this.tz = this.t;
-    const nakl = !vlak.osob, sila = (nakl ? 0.5 : 0.17) * med(Math.abs(this.za) * 3 + 0.35, 0.35, 1) * (S.view === 0 ? 1 : 0.9), kr = nakl ? 0.13 : 0.075; for (let i = 0; i < Math.min(n, 16); i++) { const u = sila / (1 + i * 0.28), t = i * kr * (0.8 + R() * 0.4); this.ocel(snd.g.jazda, u, nakl ? 0.55 : 0.75, t); if (nakl) this.ocel(snd.g.jazda, u * 0.5, 0.95, t + 0.035); }
+    const nakl = !vlak.osob, sila = (nakl ? 0.5 : 0.17) * med(Math.abs(this.za) * 3 + 0.35, 0.35, 1) * (this.h.dnu() ? 1 : 0.9), kr = nakl ? 0.13 : 0.075; for (let i = 0; i < Math.min(n, 16); i++) { const u = sila / (1 + i * 0.28), t = i * kr * (0.8 + R() * 0.4); this.ocel(snd.g.jazda, u, nakl ? 0.55 : 0.75, t); if (nakl) this.ocel(snd.g.jazda, u * 0.5, 0.95, t + 0.035); }
   }
   obnov(dt) {
-    const { S, snd, cam, pocasie, sky, vlak, ai, cestujuci } = this.h, n = this.n, t = this.c.currentTime, set = (p, x, k = 0.25) => P.nastav(p, x, t, k, t), v = S.run && !S.sleduj ? Math.abs(S.v) * 3.6 : 0, dnu = S.view === 0, tu = S.front && this.h.tunel() ? 1 : 0, far = dnu ? 1 : med(26 / Math.max(26, cam.position.distanceTo(this.h.center)), 0, 1), okn = dnu && S.oknoO && !vlak.car ? 1 : 0, r = Math.min(1, v / 90), x = this.x, a = pocasie.a || {}, hod = sky.hour ?? 12, rok = pocasie.rok(), d = pocasie.skut() && pocasie.data, tep = d ? d.t : { zima: -3, jar: 11, leto: 24, jesen: 9 }[rok];
+    const { S, snd, cam, pocasie, sky, vlak, ai, cestujuci } = this.h, n = this.n, t = this.c.currentTime, set = (p, x, k = 0.25) => P.nastav(p, x, t, k, t), v = S.run && !S.sleduj ? Math.abs(S.v) * 3.6 : 0, dnu = this.h.dnu(), tu = S.front && this.h.tunel() ? 1 : 0, far = dnu ? 1 : med(26 / Math.max(26, cam.position.distanceTo(this.h.center)), 0, 1), okn = dnu && S.oknoO && !vlak.car ? 1 : 0, r = Math.min(1, v / 90), x = this.x, a = pocasie.a || {}, hod = sky.hour ?? 12, rok = pocasie.rok(), d = pocasie.skut() && pocasie.data, tep = d ? d.t : { zima: -3, jar: 11, leto: 24, jesen: 9 }[rok];
     // --- trať
     const mo = S.run && S.front ? this.most() : 0; set(n.most.g, mo * r ** 0.7 * 1.25 * far, 0.12); set(n.most2.g, mo * r * 0.85 * far, 0.12); set(n.most.f, 88 + v * 0.35);
     x.R = S.run && S.front && v > 6 ? this.polomer() : 1e5; const ob = v > 7 && v < 75 ? med((420 - x.R) / 260, 0, 1) * Math.min(1, (v - 7) / 12) * Math.min(1, (75 - v) / 20) * (1 - 0.7 * (a.dazd || 0)) : 0; this.obv = (this.obv || 0) + ((R() < 0.72 ? ob : ob * 0.15) - (this.obv || 0)) * 0.5; set(n.obluk, this.obv * 0.1 * far, 0.18); set(n.such.g, ob * 0.12 * far); n.obT.forEach((o, i) => set(o.frequency, [2410, 2436, 3870, 5150][i] * (0.96 + this.obv * 0.05 + R() * 0.012), 0.3));
@@ -126,7 +126,7 @@ export class Ruch {
   zatrub(rad, d, s, l, vp) { if (this.t - this.trub < 4) return; this.trub = this.t; this.truba(rad, d, s, l, vp); }
   /** jednotlivé zvuky medzi obnoveniami: kroky, iskry na zberači */
   dalsie(dt) {
-    const { snd, S } = this.h, dnu = S.view === 0, k = this.x.kr; if (k && (this.dKr -= dt) < 0) { this.dKr = 0.42 + R() * 0.16; this.puk(snd.g.priroda, 'bandpass', 900 + R() * 900, 1.2, 0.09 * (dnu ? 0.4 : 1) / (1 + k[1] / 5), 0.05, 0, this.smer(k[0])[0] * 0.8); }
+    const { snd, S } = this.h, dnu = this.h.dnu(), k = this.x.kr; if (k && (this.dKr -= dt) < 0) { this.dKr = 0.42 + R() * 0.16; this.puk(snd.g.priroda, 'bandpass', 900 + R() * 900, 1.2, 0.09 * (dnu ? 0.4 : 1) / (1 + k[1] / 5), 0.05, 0, this.smer(k[0])[0] * 0.8); }
     if (snd.voz) this.vagon(dt);
     if (this.iskra && R() < dt * this.iskra) { const m = 1 + (R() * 4 | 0); for (let i = 0; i < m; i++) this.puk(snd.g.lok, 'highpass', 2600 + R() * 2600, 0.6, 0.1 + R() * 0.22, 0.012 + R() * 0.05, i * 0.03 * R()); }
   }
