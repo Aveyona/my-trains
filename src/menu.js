@@ -9,9 +9,9 @@ const hlava = (t, spat = '') => `<header><button type="button" class="spat" data
 /** o = { esc, cfg, qual, supravy, sup, roky, pocasie, typy, hodiny, stanica, get(k, d), profil, touch, sk, vol, cela } */
 export function menuHtml(o) {
   const { esc, cfg, get } = o, zap = (k, m, a, b, d = 1) => seg(k, m, [[1, a], [0, b]], get(d === 1 ? { poru: 'poruchy', udal: 'udalosti', noc: 'noc', napaj: 'napajanie', ai: 'aivlaky', start: 'start' }[k] : k, 1) ? 1 : 0);
-  const nav = [['hrat', 'Hrať'], ['nast', 'Nastavenia'], ['karta', 'Karta rušňovodiča'], ['ovl', 'Ovládanie'], ['mapa', 'Mapa']];
+  const nav = [['hrat', 'Hrať'], ['nast', 'Nastavenia'], ['depo', 'Depo'], ['karta', 'Karta rušňovodiča'], ['ovl', 'Ovládanie'], ['mapa', 'Mapa']];
   return `<div class="hl"><h1>My Trains</h1>
-    <nav aria-label="Hlavné menu"><button type="button" data-m="back" class="ide" hidden>Pokračovať</button>${nav.map(([k, t]) => `<button type="button" data-str="${k}" data-m="${{ karta: 'karta', mapa: 'mapa' }[k] || 'n_' + k}">${t}</button>`).join('')}${o.cela ? '<button type="button" data-m="cela">Celá obrazovka <kbd>F11</kbd></button>' : ''}</nav>
+    <nav aria-label="Hlavné menu"><button type="button" data-m="back" class="ide" hidden>Pokračovať</button>${nav.map(([k, t]) => `<button type="button" data-str="${k}" data-m="${{ karta: 'karta', mapa: 'mapa', depo: 'depo' }[k] || 'n_' + k}">${t}</button>`).join('')}${o.cela ? '<button type="button" data-m="cela">Celá obrazovka <kbd>F11</kbd></button>' : ''}</nav>
     <div class="pa"><div data-m="prof">${o.profil}</div><p class="foot"><a href="${esc(cfg.homeUrl || '/')}">Hedlajner.sk</a> · verzia ${esc(cfg.version || '')} · mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <button type="button" class="od" data-str="zdroje">Zdroje údajov</button>${cfg.adminUrl ? ` · <a href="${esc(cfg.adminUrl)}">Administrácia</a>` : ''}</p></div></div>
   <section data-s="hrat">${hlava('Hrať')}<p class="mt-ide" data-m="ide"></p>
     <div class="rez" data-m="rezim" role="group" aria-label="Herný režim">${[['volna', 'Voľná jazda', 'Jazdíš, kam chceš. Cieľ vyberieš na mape, výhybky sa postavia samy.'], ['online', 'Jazda online', 'Osobný, nákladný alebo servisný vlak v skutočnej premávke.'], ['riadit', 'Riadenie premávky', 'Stavíš vlakom cesty, zadržíš ich a pomáhaš hráčom.']].map(([k, t, p]) => `<button type="button" data-v="${k}"${k !== 'volna' && !cfg.hrac ? ' disabled' : ''}><strong>${t}</strong>${p}</button>`).join('')}</div>
@@ -25,7 +25,7 @@ export function menuHtml(o) {
       <div data-m="okol" class="mr sir">${pole('Denná doba', seg('hour', 'Denná doba', o.hodiny, ''))}
       <label class="po"><b>Ročné obdobie</b><select data-m="rok">${o.roky.map(([k, t]) => `<option value="${k}"${k === o.pocasie.volba.rok ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="po"><b>Počasie</b><select data-m="poc">${Object.entries(o.typy).map(([k, t]) => `<option value="${k}"${k === o.pocasie.volba.typ ? ' selected' : ''}>${t[0]}</option>`).join('')}</select></label></div></div>
-    <div class="dole"><button type="button" data-m="depo">Depo a farby rušňa</button><i></i><button type="button" class="main" data-spat="hrat">Hotovo</button></div></section>
+    <div class="dole"><button type="button" data-m="depo2">Depo a farby rušňa</button><i></i><button type="button" class="main" data-spat="hrat">Hotovo</button></div></section>
   <section data-s="nast" class="pl">${hlava('Nastavenia')}<div class="kar" role="tablist" aria-label="Nastavenia">${[['graf', 'Grafika'], ['zvuk', 'Zvuk'], ['hra', 'Hra']].map(([k, t], i) => `<button type="button" role="tab" data-kar="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div>
     <div class="mr" data-k2="graf">
       ${pole('Kvalita detailov', seg('q', 'Kvalita detailov', [...Object.entries(o.qual).map(([k, v]) => [k, v.name]), ['vl', 'Vlastná']], ''))}
@@ -54,7 +54,7 @@ export class Menu {
   /** h = { kl, otvorKartu(), zavriKartu(), jeKarta(), zmena(stránka) } */
   constructor(el, h) {
     this.el = el; this.h = h; this.str = ''; this.chyta = null;
-    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !el.contains(b)) return; if (b.dataset.spat !== undefined) return this.otvor(b.dataset.spat); if (b.dataset.kar) return this.karta(b.dataset.kar); if (b.dataset.kl) return this.chyt(b); if (b.dataset.str && !/^(karta|mapa)$/.test(b.dataset.str)) this.otvor(b.dataset.str); });
+    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !el.contains(b)) return; if (b.dataset.spat !== undefined) return this.otvor(b.dataset.spat); if (b.dataset.kar) return this.karta(b.dataset.kar); if (b.dataset.kl) return this.chyt(b); if (b.dataset.str && !/^(karta|mapa|depo)$/.test(b.dataset.str)) this.otvor(b.dataset.str); });
     addEventListener('keydown', (e) => { if (!this.chyta || el.hidden) return; e.preventDefault(); e.stopImmediatePropagation(); const { id, i } = this.chyta; if (e.code === 'Escape') return this.chyt(null); const r = h.kl.nastav(id, i, /^(Delete|Backspace)$/.test(e.code) ? '' : e.code); if (r.chyba) return this.pis(r.chyba); this.chyta = null; this.klav(); this.pis(r.vzal ? `Kláves si vzal akcii „${r.vzal}“.` : 'Uložené.'); const n = el.querySelector(`[data-kl="${id}"][data-i="${i}"]`); if (n) n.focus({ preventScroll: true }); }, true);
     this.q('klavOn').onclick = () => { h.kl.predvolene(); this.chyta = null; this.klav(); this.pis('Klávesy sú predvolené.'); }; this.klav(); this.otvor('');
   }

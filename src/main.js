@@ -536,7 +536,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     api: (b) => apiPo(b), hotovo: (r) => { if (r.profil) { CFG.hrac.profil = r.profil; M('prof').innerHTML = profilHtml(r.profil, CFG.hrac.meno, esc); } } });
   const kartaR = new Karta(app, { hrac: CFG.hrac, S, posli, esc, login: CFG.loginUrl || '/', stanica: (i) => (net.stations[i] || {}).name || '?', rusen: () => model.id, menoRusna: (id) => (RUSNE.find((q) => q.id === id) || { nazov: 'Rad ' + id }).nazov,
     stav: () => (!S.run ? 'Mimo vlaku' : S.sleduj ? 'Sleduje iného hráča' : S.havaria ? 'Po havárii' : `Vedie ${S.online && online && online.cp ? 'vlak ' + online.cp.cislo : S.plne ? 'vlastný vlak' : 'voľnú jazdu'}, ${model.nazov}, ${Math.round(Math.abs(S.v) * 3.6)} km/h${I.st ? ', pri stanici ' + net.stations[I.st.i].name : ''}`) + (S.turbo ? ' · Šinkanzen zapnutý' : '') }); kartaR.h.zavrete = () => { if (!menu.hidden && mn.str === 'karta') mn.otvor(''); };
-  M('depo').onclick = () => { if (S.run && (S.online || S.plne || S.sleduj)) return toast('Do depa sa dostaneš, keď skončíš online jazdu.'); held.clear(); odomkni(); app.classList.remove('mt-walk'); depo.otvor(); };
+  M('depo').onclick = () => { if (S.run && (S.online || S.plne || S.sleduj)) return toast('Do depa sa dostaneš, keď skončíš online jazdu.'); held.clear(); odomkni(); app.classList.remove('mt-walk'); depo.otvor(); }; M('depo2').onclick = () => M('depo').click();
 
   // ------------------------------------------------------------ dozor nad jazdou a havária
   /** zbiera okolnosti pre vyšetrenie: návestidlá, výstrahy, brzdenie, rýchlosť */
