@@ -10,7 +10,7 @@ const hlava = (t, spat = '') => `<header><button type="button" class="spat" data
 export const supMoznosti = (S, sup, esc) => { const f = (L) => L.map((q) => `<option value="${q.id}"${q === sup ? ' selected' : ''}>${esc(q.nazov)}</option>`).join(''), M = S.filter((q) => q.moj); return M.length ? `<optgroup label="Moje">${f(M)}</optgroup><optgroup label="Z ponuky hry">${f(S.filter((q) => !q.moj))}</optgroup>` : f(S); };
 /** o = { esc, cfg, qual, supravy, sup, roky, pocasie, typy, hodiny, stanica, get(k, d), profil, touch, sk, vol, cela } */
 export function menuHtml(o) {
-  const { esc, cfg, get } = o, zap = (k, m, a, b, d = 1) => seg(k, m, [[1, a], [0, b]], get(d === 1 ? { poru: 'poruchy', udal: 'udalosti', noc: 'noc', napaj: 'napajanie', ai: 'aivlaky', start: 'start' }[k] : k, 1) ? 1 : 0);
+  const { esc, cfg, get } = o, zap = (k, m, a, b, d = 1) => seg(k, m, [[1, a], [0, b]], get(d === 1 ? { poru: 'poruchy', udal: 'udalosti', noc: 'noc', napaj: 'napajanie', ai: 'aivlaky', start: 'start', kyv: 'kyvanie' }[k] : k, 1) ? 1 : 0);
   const nav = [['hrat', 'Hrať'], ['nast', 'Nastavenia'], ['depo', 'Depo'], ['karta', 'Karta rušňovodiča'], ['ovl', 'Ovládanie'], ['mapa', 'Mapa']];
   return `<div class="hl"><h1>My Trains</h1>
     <nav aria-label="Hlavné menu"><button type="button" data-m="back" class="ide" hidden>Pokračovať</button>${nav.map(([k, t]) => `<button type="button" data-str="${k}" data-m="${{ karta: 'karta', mapa: 'mapa', depo: 'depo' }[k] || 'n_' + k}">${t}</button>`).join('')}${o.cela ? '<button type="button" data-m="cela">Celá obrazovka <kbd>F11</kbd></button>' : ''}</nav>
@@ -34,6 +34,7 @@ export function menuHtml(o) {
       ${pole('Ostrosť obrazu', seg('ostr', 'Ostrosť obrazu', [['auto', 'Automatická'], ['plna', 'Plná'], ['stredna', '80 %'], ['usporna', '60 %']], get('ostrost', 'auto')), 'Automatická sa prispôsobí rýchlosti zariadenia')}
       <label class="po"><b>Vzdialenosť generovania objektov<output data-m="dohladT"></output></b><small>Domy, stromy, stĺpy a stanice okolo vlaku</small><input type="range" min="400" max="4000" step="100" data-m="dohlad"></label>
       <label class="po"><b>Počet stromov<output data-m="stromyT"></output></b><small>Hustota lesov okolo trate</small><input type="range" min="0" max="200" step="5" data-m="stromy"></label>
+      ${pole('Kývanie kabíny', zap('kyv', 'Kývanie kabíny', 'Zapnuté', 'Vypnuté'), 'Pohľad sa jemne hýbe na výhybkách, stykoch a pri trhnutí.')}
       ${pole('Noc v jazde online', zap('noc', 'Noc v jazde online', 'Ako v skutočnosti', 'Vždy deň'))}
       ${o.cela ? pole('Celá obrazovka', seg('cela2', 'Celá obrazovka', [[0, 'Vypnutá'], [1, 'Zapnutá (F11)']], 0)) : ''}</div>
     <div class="mr" data-k2="zvuk" hidden data-m="zv"><label class="po sir"><b>Celková hlasitosť</b><input type="range" min="0" max="1" step="0.05" value="${o.vol}" data-m="vol"></label>${Object.entries(ZVUKY).map(([k, t]) => `<label class="po"><b>${t}</b><input type="range" min="0" max="1.5" step="0.05" value="${o.sk[k]}" data-z="${k}"></label>`).join('')}

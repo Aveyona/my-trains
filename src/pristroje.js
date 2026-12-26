@@ -29,7 +29,7 @@ export class Pristroje {
   /** ťažná sila po zmenšení teplom, voľbou motorov a priľnavosťou kolies */
   tah(F, dt) {
     const { S } = this.h, sp = this.h.spec(), pd = this.podiel, teplo = max(0.25, min(1, 1 - (this.tm - 145) / 30)), v = Math.abs(S.v) * 3.6; F *= pd * teplo;
-    const lim = sp.force * pd * 1.3 * this.kolaj * (0.75 + 11 / (v + 44)); this.smyk = max(0, min(1, this.smyk + (F > lim * (1 - this.smyk * 0.12) ? 0.8 : -1.3) * dt)); return this.smyk > 0 ? min(F, lim) * (1 - 0.5 * this.smyk) : F;
+    const lim = min(sp.force * 1.3, sp.mass * 9.81 * 0.36) * pd * this.kolaj * (0.75 + 11 / (v + 44)); this.smyk = max(0, min(1, this.smyk + (F > lim * (1 - this.smyk * 0.12) ? 0.8 : -1.3) * dt)); return this.smyk > 0 ? min(F, lim) * (1 - 0.5 * this.smyk) : F;
   }
   /** tlak v brzdovom valci, ktorý sa nedá povoliť, keď chýba vzduch */
   get samobrzda() { return max(0, min(4, (4.8 - this.h.S.vzd) * 5)); }

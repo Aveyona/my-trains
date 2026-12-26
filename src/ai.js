@@ -104,7 +104,7 @@ export class AiVlaky {
         if (p.stoji && rate && ja && T.Z[p.i + (p.i ? 0 : 0)] && p.i < T.Z.length - 1) { const u = this.trate.u[(this.trate.t[T.id % 10000] || [])[p.i]]; if (u) for (let k = 2; k < u.length; k += 2) { const e = u[k] >> 1, sg = u[k] & 1 ? -1 : 1, r = ja.M.get(e); if (this.ob.has(T.id) && this.ob.get(T.id).povodne.some((q) => q[0] === e)) continue; if ((r && r[2] * ja.sm === -sg && Math.abs(S.v) > 0.5) || (Math.abs(S.v) > 1 && moja.get(e) === -sg)) { rate = 0; break; } } }
       }
       if (!p.havaria) {
-        const q = g.pr, vc = p.v * rate, dtr = Math.min(0.3, ub / 1000), rozr = q && this.rozrusene(T.id, q.o, of), stare = g.novy || !g.ok || g.vs === undefined || ub > 1200 ? vc : g.vs; let vs = p.v < 0.01 ? 0 : Math.min(vc, stare + ROZJ * dtr); if (rozr && p.v >= 0.01) vs = Math.max(vs, Math.min(p.v, stare - NUDZA * dtr));
+        const q = g.pr, vc = g.nudza > Date.now() ? 0 : p.v * rate, dtr = Math.min(0.3, ub / 1000), nu = g.nudza > Date.now() && p.v >= 0.01, rozr = nu || (q && this.rozrusene(T.id, q.o, of)), stare = g.novy || !g.ok || g.vs === undefined || ub > 1200 ? vc : g.vs; let vs = p.v < 0.01 ? 0 : Math.min(vc, stare + ROZJ * dtr); if (rozr && p.v >= 0.01) vs = Math.max(vs, Math.min(p.v, stare - NUDZA * dtr));
         if (q && q.gap < 60) { if (g.kt !== q.o.id) { g.kt = q.o.id; g.kg = q.gap; } } else if (!q) g.kt = null;
         if (q && q.gap <= 0.3 && vs > 0) { const o = q.o, vr = Math.abs(q.oproti ? vs + Math.abs(o.v || 0) : vs - Math.abs(o.v || 0)); if (vr >= TUK && rozr && !o.hrac && g.kt === o.id && g.kg > 2 && (o.id !== 'ja' || S.havaria)) this.narazAi(T, g, q, vr, now, of); vs = 0; }
         g.vs = vs; rate = p.v > 0.01 ? vs / p.v : 1;
