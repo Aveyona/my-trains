@@ -238,7 +238,7 @@ function mytn_editor_render() {
 		'mapa'     => mytn_mapa_cfg(),
 		'mapy'     => mytn_mapy_url(),
 		'nonce'    => $spravca ? wp_create_nonce( 'wp_rest' ) : '',
-		'loginUrl' => is_user_logged_in() ? '' : wp_login_url( mytn_editor_url() ),
+		'loginUrl' => is_user_logged_in() ? '' : mytn_login_url( mytn_editor_url() ),
 		'hraUrl'   => mytn_url(),
 		'adminUrl' => $spravca ? admin_url( 'admin.php?page=my-trains' ) : '',
 	);

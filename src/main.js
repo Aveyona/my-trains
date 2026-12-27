@@ -57,6 +57,7 @@ import { Upravy, obnov } from './upravy.js';
 import { kabina951 } from './modely/rusne/rad671.js';
 import { Vlak, PODLAHA, obnovVozen } from './vlak.js';
 import { profilHtml } from './misie.js';
+import { prihlasovanie } from './prihlas.js';
 import { Online, prestav, retaz } from './online.js';
 import { SUPRAVY as ZAKLAD, SUPRAVY_SERVIS, SUPRAVY_MUV, VAGONY } from './modely/vagony/index.js';
 import { Sound, ZVUKY } from './sound.js';
@@ -560,6 +561,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const menu = el('div', 'mt-menu'), help = el('div', 'mt-help'); help.hidden = true; app.append(menu, help);
   const teplá = Math.max(0, net.stations.findIndex((s) => s.name === 'Liptovská Teplá')); const sel = { st: teplá, east: true, hour: store.get('hodina2', 'teraz') };
   menu.classList.add('mt-hm'); menu.innerHTML = menuHtml({ esc, cfg: CFG, qual: QUAL, supravy: SUPRAVY, sup, roky: ROKY, pocasie, typy: TYPY, hodiny: HOURS, stanica: net.stations[teplá].name, get: (k, d) => store.get(k, d), profil: CFG.hrac ? profilHtml(CFG.hrac.profil, CFG.hrac.meno, esc) : '', sk: snd.sk, vol: snd.vol, cela: cela.da(), touch });
+  prihlasovanie(app, CFG, esc, (t, c) => toast(t, c));
   const pomoc = () => { help.innerHTML = `<div class="mt-card mt-pom"><h2>Ovládanie</h2><div class="kly">${klavHtml(kl, false)}<div class="kls"><h3>Myš a stále klávesy</h3><div class="klr"><span>Koliesko: hore pridá ťah, dole brzdí</span></div><div class="klr"><span>S Ctrl približuje a odďaľuje</span><kbd>+ / −</kbd></div><div class="klr"><span>Ukáž na prvok v kabíne: klik ho prepne, páku ťaháš</span></div><div class="klr"><span>Ťahaním sa rozhliadaš, po vstaní stačí myšou hýbať</span></div><div class="klr"><span>Vo veľkej mape klik na stanicu nastaví trasu</span></div><div class="klr"><span>Menu</span><kbd>Esc</kbd></div>${cela.da() ? '<div class="klr"><span>Celá obrazovka</span><kbd>F11</kbd></div>' : ''}</div></div><div class="go"><button class="main">Rozumiem</button><button data-zmen>Zmeniť klávesy</button></div></div>`; help.querySelector('.main').onclick = () => { help.hidden = true; mysou(); }; help.querySelector('[data-zmen]').onclick = () => { help.hidden = true; openMenu(); mn.otvor('ovl'); }; };
   const M = (k) => menu.querySelector(`[data-m="${k}"]`), mark = () => { for (const [k, v] of [['east', sel.east ? '1' : '0'], ['hour', String(sel.hour)], ['q', vlast.on ? 'vl' : qn], ['tien', tienov()]]) M(k).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); posuv(); };
   const again = () => { if (!S.run && S.ready) place(sel.st, sel.east); };

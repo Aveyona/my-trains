@@ -68,6 +68,10 @@ add_action( 'wp_loaded', function () {
 		mytn_editor_render();
 		exit;
 	}
+	if ( '/prihlasenie' === untrailingslashit( $path ) && function_exists( 'my_users_render_auth' ) ) {
+		mytn_prihlasenie_stranka();
+		exit;
+	}
 	if ( '/sw.js' === $path ) { // služba na upozornenia musí byť v koreni adresy
 		header( 'Content-Type: text/javascript; charset=utf-8' );
 		header( 'Cache-Control: no-cache' );
@@ -165,7 +169,8 @@ function mytn_render() {
 		'mapy'    => mytn_mapy_url(),
 		'chat'    => mytn_chat_cfg(),
 		'push'    => mytn_push_cfg(),
-		'loginUrl' => wp_login_url( mytn_url() ),
+		'loginUrl' => mytn_login_url(),
+		'ucet'    => mytn_ucet_cfg(),
 		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-trains-modely' ) : '',
 		'verziaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/verzia' ) ),
 		'homeUrl' => 'https://' . mytn_base_host() . '/',

@@ -46,6 +46,7 @@ require_once MYTN_DIR . 'includes/trasa.php';
 require_once MYTN_DIR . 'includes/rebricek.php';
 require_once MYTN_DIR . 'includes/server.php';
 require_once MYTN_DIR . 'includes/mapy.php';
+require_once MYTN_DIR . 'includes/ucet.php';
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
