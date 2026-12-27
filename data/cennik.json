@@ -291,10 +291,6 @@
    "n": "Dvojnápravový krytý vozeň",
    "c": 3500
   },
-  "HBI": {
-   "n": "Dvojnápravový vozeň s posuvnými stenami",
-   "c": 3500
-  },
   "HAD": {
    "n": "Vozeň s posuvnými stenami",
    "c": 3900
@@ -350,6 +346,10 @@
   "HEI": {
    "n": "Trojitý vozeň s posuvnými stenami",
    "c": 8100
+  },
+  "HBI": {
+   "n": "Dvojnápravový vozeň s posuvnými stenami",
+   "c": 3500
   },
   "SGS": {
    "n": "Plošinový vozeň s kontajnermi",

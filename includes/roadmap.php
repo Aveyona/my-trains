@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.361.0', '27. 12. 2026', 'Vozeň Hbis prerobený podľa výkresu: posuvné steny, čelá, rám a palety v troch radoch; presnejšia strecha na Heirrs' ),
 		array( '0.360.0', '27. 12. 2026', 'Kontrola okolia všetkých 907 staníc: budovy, ktoré má mapa dvakrát, sa kreslia raz; zoznam zvyšných miest je v administrácii na stránke Kontrola mapy' ),
 		array( '0.359.0', '27. 12. 2026', 'Plynulejšia jazda v kabíne: displeje a budíky sa kreslia na grafickej karte, zmizli drobné seknutia.' ),
 		array( '0.358.0', '27. 12. 2026', 'Nový vozeň Rils s posuvnou plachtou a klanicami, vlak, misia a nakladanie oceľových rúr; oprava nápisov na Heirrs' ),

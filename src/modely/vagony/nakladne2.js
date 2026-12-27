@@ -59,7 +59,6 @@ function tds() {
 const D = (...a) => ({ ...V(...a), naprava: true });
 export const NAKLADNE2 = {
   GBQ: D('GBQ', 'Dvojnápravový krytý vozeň', 'Gbqs', 14.02, 4.0, 38000, () => { return kryty(14.02, 0x7a4632, 0x8a5540, 4.6, (b) => os2(b, 4.0)); }),
-  HBI: D('HBI', 'Dvojnápravový vozeň s posuvnými stenami', 'Hbis', 14.02, 4.0, 40000, () => posuvny(14.02, 2, SV, HN, true)),
   HAD: V('HAD', 'Vozeň s posuvnými stenami', 'Hadgs', 16.52, 5.25, 72000, () => posuvny(16.52, 4, 0xc3c7c6, 0x2f4a5c)),
   TAE: V('TAE', 'Krytý vozeň s otváracou strechou', 'Taes', 16.52, 5.25, 70000, taes),
   RIL: V('RIL', 'Plošinový vozeň s plachtou', 'Rilns', 19.9, 7.45, 72000, rilns),
