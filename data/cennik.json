@@ -266,10 +266,6 @@
    "n": "Vozeň na autá cestujúcich",
    "c": 4600
   },
-  "EAN": {
-   "n": "Vysokostenný vozeň so šrotom",
-   "c": 3800
-  },
   "ES": {
    "n": "Dvojnápravový vozeň s repou",
    "c": 2900
@@ -341,6 +337,14 @@
   "EAS": {
    "n": "Vysokostenný vozeň s uhlím",
    "c": 3500
+  },
+  "EAN": {
+   "n": "Vysokostenný vozeň so šrotom",
+   "c": 3800
+  },
+  "EAD": {
+   "n": "Vysokostenný vozeň so šrotom, dvoje dvere",
+   "c": 3800
   },
   "EAM": {
    "n": "Krátky vysokostenný vozeň",

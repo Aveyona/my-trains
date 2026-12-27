@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.321.0', '27. 12. 2026', 'Nové vozne na šrot Eanos podľa katalógu ZSSK Cargo: s jednými a s dvojmi dverami na každej strane, podvozky Y25, sivé vnútro' ),
 		array( '0.320.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Kúty – Trnava, Levice – Štúrovo, Košice – Čierna nad Tisou a Zvolen – Čata, úseky sú v Map editore hotové. Doplnené aj domy medzi Rožňavou a Haniskou a pri Štúrove, tie úseky ešte hotové nie sú' ),
 		array( '0.319.0', '27. 12. 2026', 'V pracovné dni ráno (5:30 – 8:30) a poobede (14:00 – 17:30) a v nedeľu poobede (14:00 – 20:00) je tvoj osobný vlak takmer plný. Cestujúci stoja v uličke, držia sa, hojdajú sa s vlakom a uhnú sa, keď prechádzaš. Keď vystúpia ľudia, stojacich ubudne.' ),
 		array( '0.318.0', '27. 12. 2026', 'Násypky na 37 skutočných miestach (lomy, bane, cementárne, silá, cukrovary) a nová úloha posunovača; stromy zo staníc už nezasahujú do koľají' ),

@@ -23,6 +23,7 @@ const PRACE = {
   FAN: { n: 'dopravnik', z: [4.4, 1.7, -3.9], zvuk: 70, co: [0x9a958c, 0x7f7a72], sype: ['strk', 110], klapky: 1 },
   ES: { n: 'drapak', z: [2.4, -2.4], do: 2.3, naber: 3.95, prenos: 4.5, poloz: [3.2, 4.1], zvuk: 38, co: [0xc2a67c, 0xb0946a, 0x9c825c], sype: ['repa', 45] },
   EAN: { n: 'drapak', z: [5.0, 0, -5.0], do: 2.6, naber: 4.1, prenos: 4.85, poloz: [3.5, 4.5], zvuk: 150, co: [0x6b4a3a, 0x7d4a30, 0x4a4d50, 0x3f5a6a, 0x8a2f24], kov: 1 },
+  EAD: { n: 'drapak', z: [5.0, 0, -5.0], do: 2.6, naber: 4.1, prenos: 4.85, poloz: [3.5, 4.5], zvuk: 150, co: [0x6b4a3a, 0x7d4a30, 0x4a4d50, 0x3f5a6a, 0x8a2f24], kov: 1 },
   /* vr = vrstva, do ktorej sa kladie; poradie je od predného konca */ RES: { n: 'popruhy', z: [7.05, 7.05, 2.35, 2.35, -2.35, -2.35, -7.05, -7.05], vr: [1, 0, 1, 0, 1, 0, 1, 0], do: 2.97, naber: 3.74, prenos: 4.85, poloz: [3.0, 3.74], zvuk: 60 },
   SNP: { n: 'klieste', z: [7.1, 7.1, 2.45, 2.45, -2.45, -2.45, -7.1, -7.1], do: 3.32, naber: 4.1, prenos: 4.85, poloz: [2.8, 4.2], zvuk: 70, dl: 2.02 },
   /* pole do, zas a dl = pre každý kontajner zvlášť: dosah, miesto na prekladacom vozni a polovica dĺžky rámu */ SGS: { n: 'spreader', z: ZS, zas: [3.045, 6.11], do: [6.825, 3.76], dl: [5.97, 2.9], naber: 4.3, prenos: 4.82, poloz: [4.3, 4.3], zvuk: 110 },
