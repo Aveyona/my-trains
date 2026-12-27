@@ -38,8 +38,8 @@ const PODLAHY = new Map();
 /** najviac NAJ postáv na celú hru; pri použití sa len prefarbia, sieť ostáva na grafickej karte */
 const ZNAK = { plet: 0x010000, vlasy: 0x020000, hore: 0x030000, dole: 0x040000, topanky: 0x050000 }, SKLAD = [], cc = new THREE.Color();
 function novaPostava(zena) {
-  const G = sprievodca(HM, { ...ZNAK, zena, ciapka: 0, uniforma: 0, prazdne: 1 }), D = [], K = Object.keys(ZNAK), V = K.map((k) => cc.set(ZNAK[k]).r); G.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.color, S = new Int8Array(a.count).fill(-1); for (let i = 0; i < a.count; i++) if (a.getY(i) === 0 && a.getZ(i) === 0) S[i] = V.findIndex((v) => Math.abs(v - a.getX(i)) < 1e-5); D.push([a, S]); });
-  return { G, zena, volna: true, farby: (o) => { const C = K.map((k) => { cc.set(o[k]); return [cc.r, cc.g, cc.b]; }); for (const [a, S] of D) { for (let i = 0; i < S.length; i++) if (S[i] >= 0) a.array.set(C[S[i]], i * 3); a.needsUpdate = true; } } };
+  const G = sprievodca(HM, { ...ZNAK, zena, ciapka: 0, uniforma: 0, prazdne: 1, volby: 1 }), D = [], K = Object.keys(ZNAK), V = K.map((k) => cc.set(ZNAK[k]).r); G.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.color, S = new Int8Array(a.count).fill(-1); for (let i = 0; i < a.count; i++) if (a.getY(i) === 0 && a.getZ(i) === 0) S[i] = V.findIndex((v) => Math.abs(v - a.getX(i)) < 1e-5); D.push([a, S]); });
+  return { G, zena, volna: true, farby: (o) => { G.userData.volby(o); const C = K.map((k) => { cc.set(o[k]); return [cc.r, cc.g, cc.b]; }); for (const [a, S] of D) { for (let i = 0; i < S.length; i++) if (S[i] >= 0) a.array.set(C[S[i]], i * 3); a.needsUpdate = true; } } };
 }
 const vezmi = (o) => { let p = SKLAD.find((q) => q.volna && q.zena === !!o.zena); if (!p && SKLAD.filter((q) => q.zena === !!o.zena).length < NAJ / 2) SKLAD.push((p = novaPostava(!!o.zena))); p = p || SKLAD.find((q) => q.volna); if (!p) return null; p.volna = false; p.farby(o); return p; };
 
