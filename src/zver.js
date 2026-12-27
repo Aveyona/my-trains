@@ -10,9 +10,11 @@ const f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, F =
 const FARBY = {
   ovca: F([[0xe6dfcc, 0x2a2420], [0xe0d8c4, 0xd8cfba], [0xeae4d4, 0x3a312a], [0xd9d0ba, 0xcfc4ac]]), kon: F([[0x6b3a1e, 0x1a1310], [0x8a4a22, 0x8a4a22], [0x2a1f1a, 0x15110f], [0xb9b2a6, 0x8f8a82], [0xb98a52, 0xe8dcc0]]),
   diviak: F([[0x3a322b, 0x1c1714], [0x463c33, 0x221c18]]), zajac: F([[0x8a6c4a, 0x8a6c4a], [0x7a6248, 0x7a6248]]), pes: F([[0x9a6a38, 0xf0e8da], [0x1c1917, 0xe9e2d4], [0xc9a870, 0xc9a870], [0x6b5138, 0x2a211a], [0xe6ded0, 0x3a2c20]]), macka: F([[0x6a645c, 0xf0ece4], [0x1a1816, 0x1a1816], [0xb8743a, 0xf3ead8], [0xe8e2d6, 0x3c352f]]),
-  holub: F([[0x8d95a0, 0x4a5a66], [0x7d8792, 0x3c4e5a], [0xb7bcc2, 0x7a8088], [0x5a6068, 0x343c44]]), havran: F([[0x17181c, 0x17181c]]), bocian: F([[0xf2efe8, 0xf2efe8]]) };
+  holub: F([[0x8d95a0, 0x4a5a66], [0x7d8792, 0x3c4e5a], [0xb7bcc2, 0x7a8088], [0x5a6068, 0x343c44]]), havran: F([[0x17181c, 0x17181c]]), bocian: F([[0xf2efe8, 0xf2efe8]]),
+  kacka: F([[0xa8a49c, 0x1f5a34], [0x8a6a4a, 0x7a5c40]]), labut: F([[0xf4f3ef, 0xf4f3ef]]), hus: F([[0xf2f0ea, 0xf2f0ea], [0xf2f0ea, 0xf2f0ea], [0xa8a096, 0x8a8278]]), sliepka: F([[0x9a4a22, 0x9a4a22], [0xeae4d6, 0xeae4d6], [0x2a2320, 0x2a2320], [0xc48a48, 0xc48a48]]), kohut: F([[0x7a2f1a, 0xc87a28], [0x3a2018, 0xb85a20]]), liska: F([[0xb0582a, 0xf0e4d4], [0x9c4c24, 0xe8dcca]]) };
 /** rýchlosť chôdze m/s, dĺžka kroku m, ako dlho sa zdrží na mieste s, mierka od–do, či líha */
-const DR = { ovca: [0.5, 0.75, 32, 0.92, 1.06, 0.25], kon: [0.8, 1.7, 40, 0.92, 1.05, 0.04], diviak: [0.7, 0.75, 22, 0.75, 1.08, 0], zajac: [0.5, 0.4, 18, 0.95, 1.1, 0], pes: [0.6, 0.6, 30, 0.7, 1.05, 0.45], macka: [0.45, 0.36, 40, 0.95, 1.1, 0.5], holub: [0.28, 0.1, 5, 0.95, 1.05, 0], havran: [0.35, 0.16, 7, 0.95, 1.1, 0], bocian: [0.45, 0.6, 14, 0.96, 1.04, 0] };
+const DR = { ovca: [0.5, 0.75, 32, 0.92, 1.06, 0.25], kon: [0.8, 1.7, 40, 0.92, 1.05, 0.04], diviak: [0.7, 0.75, 22, 0.75, 1.08, 0], zajac: [0.5, 0.4, 18, 0.95, 1.1, 0], pes: [0.6, 0.6, 30, 0.7, 1.05, 0.45], macka: [0.45, 0.36, 40, 0.95, 1.1, 0.5], holub: [0.28, 0.1, 5, 0.95, 1.05, 0], havran: [0.35, 0.16, 7, 0.95, 1.1, 0], bocian: [0.45, 0.6, 14, 0.96, 1.04, 0], kacka: [0.32, 0.16, 11, 0.92, 1.06, 0], labut: [0.3, 0.3, 24, 0.95, 1.06, 0], hus: [0.35, 0.3, 14, 0.94, 1.06, 0.15], sliepka: [0.32, 0.18, 6, 0.9, 1.08, 0], kohut: [0.35, 0.22, 11, 0.95, 1.08, 0], liska: [1.5, 0.75, 13, 0.92, 1.06, 0] };
+const VODNE = { kacka: 0.17, labut: 0.42 }, OBZOB = { holub: 1, havran: 1, kacka: 1, hus: 1, sliepka: 1, kohut: 1 }; // vodné vtáky: výška tela modelu; ktoré vtáky ďobú
 const hlad = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, uhol = (a, b, k) => { let e = b - a; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; return a + e * k; };
 
 export class Zverinec {
@@ -33,6 +35,8 @@ export class Zverinec {
     for (let i = 0; i < n; i++) { const u = i / n * 6.2832; B.push([x + Math.cos(u) * r, z + Math.sin(u) * r]); if (r > 6) B.push([x + Math.cos(u + 0.3) * r * 0.55, z + Math.sin(u + 0.3) * r * 0.55]); }
     for (const [X, Z] of B) { const q = land.at(X, Z); if (!q) return null; if (q[2] > 40 || q[3] > 60 || Math.abs(q[0] - a[0]) > r * 0.3 + 0.3) return false; if (q[1] < 110 && !(poleOk && this.pole(X, Z))) return false; if (!poleOk && this.pole(X, Z)) return false; if (land.vDome(X, Z, 4)) return false; } return true;
   }
+  /** hladina s polomerom r, ďalej od koľají a mostov; null = krajina tu ešte nie je */
+  voda(x, z, r) { const { land, net } = this.h, a = land.at(x, z); if (!a) return null; if (a[2] < 130 || net.near(x, z, r + 10) < r + 8) return false; for (let i = 0; i < 8; i++) { const u = i / 8 * 6.2832, q = land.at(x + Math.cos(u) * r, z + Math.sin(u) * r); if (!q) return null; if (q[2] < 130 || Math.abs(q[0] - a[0]) > 0.5) return false; } return true; }
   /** najbližší les: [x, z] alebo null */
   les(x, z, r) { const { land } = this.h; let n = null, m = 1e9; for (let d = 12; d <= r; d += 9) for (let i = 0; i < 12; i++) { const u = i / 12 * 6.2832, X = x + Math.cos(u) * d, Z = z + Math.sin(u) * d, q = land.at(X, Z); if (q && q[3] > 110 && d < m && this.h.net.near(X, Z, 9) > 8) { m = d; n = [X + Math.cos(u) * 9, Z + Math.sin(u) * 9]; } } return n; }
 
@@ -45,14 +49,18 @@ export class Zverinec {
       && daj(3, 0.2, (q) => { const s = najdi(3, 5, true, 18); return s && sk('zajac', s, q, 1 + nah(q, 3) * 2.4 | 0, 9, { plach: 45, kedy: () => 0.7 }); })
       && daj(4, 0.16, (q) => { const s = najdi(4, 6, true, 30, (x, z) => this.les(x, z, 60)); return s && sk('diviak', s, q, 3 + nah(q, 3) * 6 | 0, 8, { plach: 80, kedy: (t) => (t < 5.5 || t > 19.5 ? 0.9 : 0) }); })
       && daj(5, rok === 'jar' || rok === 'leto' ? 0.16 : 0, (q) => { const s = najdi(5, 6, true, 20); return s && sk('bocian', s, q, 1 + nah(q, 3) * 1.6 | 0, 14, { kedy: (t) => (t > 5.5 && t < 20 ? 0.8 : 0) }); })
-      && daj(6, rok === 'leto' ? 0.1 : 0.4, (q) => { const s = najdi(6, 8, true, 14); return s && sk('havran', s, q, 7 + nah(q, 3) * 12 | 0, 12, { let: 45, kedy: (t) => (t > 6.5 && t < 17.5 ? 0.8 : 0) }); });
+      && daj(6, rok === 'leto' ? 0.1 : 0.4, (q) => { const s = najdi(6, 8, true, 14); return s && sk('havran', s, q, 7 + nah(q, 3) * 12 | 0, 12, { let: 45, kedy: (t) => (t > 6.5 && t < 17.5 ? 0.8 : 0) }); })
+      && daj(7, 0.35, (q) => { const s = najdi(7, 5, true, 20); return s && sk('liska', s, q, 1, 20, { plach: 55, kedy: (t) => (t < 6 || t > 19 ? 0.65 : 0.05) }); })
+      && daj(8, 1, (q) => { // kačky a labute, ak je v štvorci voda
+        let v = null; for (let i = 0; i < 26 && !v; i++) { const x = X0 + nah(h, 8, i, 1) * W, z = Z1 - nah(h, 8, i, 2) * H, k = this.voda(x, z, 3.5); if (k === null) return null; if (k) v = { x, z, siroka: this.voda(x, z, 11) }; } if (!v) return false; const u = nah(q, 1); if (v.siroka && u < 0.3) return sk('labut', v, q, 1 + nah(q, 3) * 1.7 | 0, 8, { kedy: () => 0.85 }); return u < 0.85 && sk('kacka', v, q, 3 + nah(q, 3) * 7 | 0, v.siroka ? 8 : 3, { let: 0, clovek: 8, kedy: (t) => (t > 5.5 && t < 20 ? 0.85 : 0.4) }); });
     if (!ok) { for (const g of o) this.zrus(g); return null; } return o;
   }
   skupina(g) {
     const [, , T, m0, m1, li] = DR[g.typ], C = FARBY[g.typ], stado = nah(g.h, 9) * C.length | 0, krok = g.R * 0.9 / Math.sqrt(g.n);
     g.Z = Array.from({ length: g.n }, (_, i) => { const h = cislo(g.h, i, 77), a = i * 2.39996 + nah(g.h, 8) * 6.28, r = g.R * 0.93 * Math.sqrt((i + 0.5) / g.n) * (g.n > 1 ? 1 : 0.3), c = C[g.typ === 'ovca' && nah(h, 5) < 0.8 ? stado : nah(h, 6) * C.length | 0]; return { k: g.typ, h, X: g.x + Math.cos(a) * r, Z: g.z + Math.sin(a) * r, r: g.n > 1 ? krok : g.R * 0.7, T: T * (0.75 + nah(h, 1) * 0.5), ph: nah(h, 2) * T, li, m: m0 + nah(h, 3) * (m1 - m0), s: nah(h, 4), c1: c[0], c2: c[1], x: 0, z: 0, y: 0, a: 0, f: 0, w: 0, hl: 0, st: 0, p: 0, yx: 1e9, yz: 0 }; });
+    if (g.typ === 'sliepka' && g.n > 3) { const q = g.Z[0], c = FARBY.kohut[nah(q.h, 6) * 2 | 0]; q.k = 'kohut'; q.T = 11; q.c1 = c[0]; q.c2 = c[1]; q.m = 1; } if (g.typ === 'kacka') g.Z.forEach((q, i) => { const c = C[i % 2]; q.c1 = c[0]; q.c2 = c[1]; });
     if (g.typ === 'ovca' || g.typ === 'kon') g.Z.forEach((q, i) => { if (i > 1 && nah(q.h, 7) < 0.14) q.m *= 0.62; }); // mláďatá
-    g.dosah = { kon: VIDNO, ovca: 400, diviak: 280, bocian: 300, havran: 260, holub: 170, pes: 170, macka: 110, zajac: 130 }[g.typ]; return g;
+    g.dosah = { kon: VIDNO, ovca: 400, diviak: 280, bocian: 300, havran: 260, kacka: 200, labut: 340, hus: 170, sliepka: 130, liska: 220, holub: 170, pes: 170, macka: 110, zajac: 130 }[g.typ]; return g;
   }
   /** elektrický ohradník: drevené koly a dve biele pásky, pri vode napájačka */
   ohradnik(g) {
@@ -69,7 +77,7 @@ export class Zverinec {
   }
   /** mačky a psy pri domoch */
   pridomu(c) {
-    const { land, net } = this.h; for (const [k, ch] of land.ch) { if (!ch.hs || !ch.hs.length || Math.hypot(ch.hs[0].ax - c.x, ch.hs[0].az - c.z) > 420 || (ch._zv === ch.hs)) continue; ch._zv = ch.hs; const o = []; for (const d of ch.hs) { const id = miesto(net, d.ax, d.az), u = nah(id, 71), S = (d.x1 - d.x0) * (d.z1 - d.z0); if (u > 0.13 || S < 45 || S > 500) continue; const a = nah(id, 72) * 6.28; for (let r = 4; r < 22; r += 1) { const x = d.ax + Math.cos(a) * r, z = d.az + Math.sin(a) * r; if (land.vDome(x, z, 1.7)) continue; const q = land.at(x, z); if (q && q[2] < 40 && q[1] > 60 && net.near(x, z, 9) > 8) o.push(this.skupina({ typ: u < 0.075 ? 'macka' : 'pes', h: id, x, z, R: 1.3, n: 1, kedy: () => 0.75 })); break; } }
+    const { land, net } = this.h; for (const [k, ch] of land.ch) { if (!ch.hs || !ch.hs.length || Math.hypot(ch.hs[0].ax - c.x, ch.hs[0].az - c.z) > 420 || (ch._zv === ch.hs)) continue; ch._zv = ch.hs; const o = []; for (const d of ch.hs) { const id = miesto(net, d.ax, d.az), u = nah(id, 71), S = (d.x1 - d.x0) * (d.z1 - d.z0), dvor = u > 0.13; if (u > 0.23 || S < 45 || S > (dvor ? 260 : 500) || (dvor && ch.hs.length > 38)) continue; const a = nah(id, 72) * 6.28; for (let r = 4; r < 22; r += 1) { const x = d.ax + Math.cos(a) * r, z = d.az + Math.sin(a) * r; if (land.vDome(x, z, dvor ? 2.8 : 1.7)) continue; const q = land.at(x, z); if (q && q[2] < 40 && q[1] > 60 && net.near(x, z, 9) > 8) o.push(this.skupina(dvor ? { typ: u > 0.205 ? 'hus' : 'sliepka', h: id, x, z, R: 2.7, n: 4 + nah(id, 73) * 5 | 0, kedy: (t) => (t > 6 && t < 18.5 ? 0.85 : 0) } : { typ: u < 0.075 ? 'macka' : 'pes', h: id, x, z, R: 1.3, n: 1, kedy: () => 0.75 })); break; } }
       this.m.set('d' + k, Object.assign(o, { ch: k })); return; }
   }
 
@@ -79,7 +87,7 @@ export class Zverinec {
     const [v, kr] = DR[q.k], e = Math.floor((t + q.ph) / q.T), tt = t + q.ph - e * q.T; if (q.e !== e) { q.e = e; const B = (i) => { const u = nah(q.h, i, 11) * 6.2832, r = q.r * Math.sqrt(nah(q.h, i, 12)); return [q.X + Math.cos(u) * r, q.Z + Math.sin(u) * r]; }; q.A = B(e - 2); q.B = B(e - 1); q.C = B(e); q.a0 = Math.atan2(-(q.B[0] - q.A[0]), -(q.B[1] - q.A[1])); q.a1 = Math.atan2(-(q.C[0] - q.B[0]), -(q.C[1] - q.B[1])); q.D = Math.hypot(q.C[0] - q.B[0], q.C[1] - q.B[1]); const L = nah(q.h, Math.floor(t / 700), 13) < q.li; if (L !== !!q.lezi && (q.prvy === undefined || q.dal > 110)) q.lezi = L; q.prvy = 0; }
     if (q.lezi) { q.x = q.B[0]; q.z = q.B[1]; if (q.lx === undefined) { q.lx = q.x; q.lz = q.z; q.la = q.a1; } q.x = q.lx; q.z = q.lz; q.a = q.la; q.st = 3; q.w = 0; q.hl = 0.12 + 0.1 * Math.sin(t * 0.3 + q.s * 20); return; }
     q.lx = undefined; q.st = 0; const T0 = 2.2, d = Math.min(1, Math.max(0, tt - T0) * v / (q.D || 1)), ide = tt > T0 - 0.6 && d < 1; q.x = q.B[0] + (q.C[0] - q.B[0]) * d; q.z = q.B[1] + (q.C[1] - q.B[1]) * d; q.a = uhol(q.a0, q.a1, hlad((tt - 0.4) / 2.2)); q.f = d * q.D / (kr * q.m) * 6.2832; q.w = ide ? Math.min(1, (tt - T0 + 0.6) * 2, (1 - d) * q.D * 3 + 0.05) : 0;
-    const po = tt - T0 - q.D / v, vt = q.k === 'holub' || q.k === 'havran', stoji = nah(q.h, e, 14) < (q.k === 'pes' || q.k === 'macka' ? 0.8 : 0.18); if (vt) { q.hl = po > 0 && !stoji ? Math.max(0, Math.sin(po * 5 + q.s * 9)) ** 0.7 : ide ? 0.08 + 0.08 * Math.sin(q.f * 2) : 0; return; }
+    const po = tt - T0 - q.D / v, vt = OBZOB[q.k], stoji = nah(q.h, e, 14) < (q.k === 'pes' || q.k === 'macka' ? 0.8 : 0.18); if (vt) { q.hl = po > 0 && !stoji ? Math.max(0, Math.sin(po * (q.k === 'kacka' ? 1.6 : q.k === 'hus' ? 2.6 : 5) + q.s * 9)) ** 0.7 : ide ? 0.08 + 0.08 * Math.sin(q.f * 2) : 0; return; }
     const kon = q.T - tt; q.hl = stoji ? 0.1 + 0.06 * Math.sin(t * 0.5 + q.s * 9) : Math.min(hlad(po / 1.8), hlad(kon / 1.5)) * (0.94 + 0.06 * Math.sin(t * 1.7 + q.s * 9)) + 0.05;
     if (q.k === 'zajac') q.hl *= hlad(Math.sin(t * 0.21 + q.s * 40) * 3 + 2.2); // občas zdvihne hlavu a počúva
   }
@@ -87,7 +95,7 @@ export class Zverinec {
   leti(g, q, i, u) {
     const DO = 15 + q.s * 3, s = hlad(u / 2.6) * (1 - hlad((u - DO + 4.2) / 4.2)); if (u > DO) return false; const h = q.k === 'holub' ? 9 : 15, w = q.k === 'holub' ? 0.62 : 0.42, R = 13 + nah(q.h, 21) * 9 + (q.k === 'holub' ? 0 : 9), k = g.sm * (u * w + nah(q.h, 22) * 0.9) + nah(g.h, 23) * 6.28, X = g.x + Math.cos(k) * R, Z = g.z + Math.sin(k) * R, px = q.x, pz = q.z; q.x = q.B[0] + (X - q.B[0]) * s; q.z = q.B[1] + (Z - q.B[1]) * s; q.vy = s * (h + Math.sin(u * 0.9 + q.s * 20) * 2 + nah(q.h, 24) * 4); const dx = q.x - px, dz = q.z - pz; if (Math.hypot(dx, dz) > 0.01) q.a = uhol(q.a, Math.atan2(-dx, -dz), 0.25); q.st = 2; q.f = u * (q.k === 'holub' ? 34 : 24) + q.s * 9; q.w = 0.55 + 0.45 * Math.sin(u * 1.4 + q.s * 9) ** 2; q.hl = 0; return true;
   }
-  vyska(q, y0) { if (Math.abs(q.x - q.yx) + Math.abs(q.z - q.yz) < 0.12) return; const { land } = this.h; q.yx = q.x; q.yz = q.z; if (y0 !== undefined) { q.y = y0; q.p = 0; return; } const y = land.y(q.x, q.z, null); q.skry = y === null; if (y === null) return; q.y = y; const dx = -Math.sin(q.a) * 0.6, dz = -Math.cos(q.a) * 0.6; q.p = Math.max(-0.35, Math.min(0.35, Math.atan2(land.y(q.x + dx, q.z + dz, y) - land.y(q.x - dx, q.z - dz, y), 1.2) * 0.85)); }
+  vyska(q, y0) { const vo = VODNE[q.k]; if (vo) { const a = this.h.land.at(q.x, q.z); q.skry = !a || a[2] < 60; if (a) { q.y = a[0] + (0.02 - vo * 0.13) * q.m + Math.sin(CAS.value * 1.3 + q.s * 30) * 0.008; q.p = 0; } return; } if (Math.abs(q.x - q.yx) + Math.abs(q.z - q.yz) < 0.12) return; const { land } = this.h; q.yx = q.x; q.yz = q.z; if (y0 !== undefined) { q.y = y0; q.p = 0; return; } const y = land.y(q.x, q.z, null); q.skry = y === null; if (y === null) return; q.y = y; const dx = -Math.sin(q.a) * 0.6, dz = -Math.cos(q.a) * 0.6; q.p = Math.max(-0.35, Math.min(0.35, Math.atan2(land.y(q.x + dx, q.z + dz, y) - land.y(q.x - dx, q.z - dz, y), 1.2) * 0.85)); }
   /** nebezpečenstvo do r metrov: idúci vlak alebo človek pešo */
   hrozba(x, z, r, clovek) { for (const q of this.N) { const R = q.c ? clovek ?? r * 0.42 : r; if (Math.hypot(q.x - x, q.z - z) < R) return q; } return null; }
 
@@ -102,7 +110,7 @@ export class Zverinec {
       const V = [...this.m.values()].flat().concat([...this.nast.values()]); let n = 0; this.G = []; for (const g of V) g.d = Math.hypot(g.x - c.x, g.z - c.z);
       for (const g of V.sort((a, b) => a.d - b.d)) { if (g.d > g.dosah || n + g.n > this.max) { if (g.plot && g.d > g.dosah + 60) this.zrus(g); g.slot = undefined; continue; } if (g.kedy) { const sl = Math.floor(t / SLOT + nah(g.h, 90)), je = nah(g.h, sl, 91) < g.kedy(hod); if (g.slot === undefined || g.d > g.dosah * 0.6 || !g.je) { if (g.sl !== sl) g.prec = 0; g.sl = sl; if (g.slot === undefined || je !== g.je) g.je = je; } g.slot = sl; if (!g.je || g.prec) continue; } if (g.ohrada && this.h.kravy().some((q) => Math.hypot(q.x - g.x, q.z - g.z) < g.ohrada + 12)) continue; /* tu sa už pasú kravy */ if (g.ohrada && !g.plot) this.ohradnik(g); n += g.n; this.G.push(g); }
       this.N = []; for (const { v, V: W } of T || []) { if (Math.abs(v ?? W.lv ?? 0) < 2.5 || !W.H || !W.net.edges[W.H.e]) continue; const p = W.net.at(W.H.e, W.H.s, {}); this.N.push({ x: p.x, z: p.z }); } if (pesi) this.N.push({ x: pesi.x, z: pesi.z, c: 1 });
-      for (const g of this.G) if (g.let && !g.up) { const vl = Math.floor(t / 240 + nah(g.h, 92)); if (this.hrozba(g.x, g.z, g.let, g.clovek) || (g.vl !== undefined && g.vl !== vl && nah(g.h, vl, 93) < 0.5)) { g.up = t; g.sm = nah(g.h, 94) < 0.5 ? 1 : -1; } g.vl = vl; } else if (g.plach && !g.ut) { const q = this.hrozba(g.x, g.z, g.plach); if (q) { const u = g.les ? Math.atan2(g.les[1] - g.z, g.les[0] - g.x) : Math.atan2(g.z - q.z, g.x - q.x); g.ut = { t, x: Math.cos(u), z: Math.sin(u), d: g.les ? Math.hypot(g.les[0] - g.x, g.les[1] - g.z) + 8 : 60 }; } }
+      for (const g of this.G) if (g.let && !g.up) { const vl = Math.floor(t / 240 + nah(g.h, 92)); if (this.hrozba(g.x, g.z, g.let, g.clovek) || (g.vl !== undefined && g.vl !== vl && nah(g.h, vl, 93) < 0.5)) { g.up = t; g.sm = nah(g.h, 94) < 0.5 ? 1 : -1; } g.vl = vl; } else if (g.clovek && !g.up && g.let === 0) { if (this.N.some((n) => n.c && Math.hypot(n.x - g.x, n.z - g.z) < g.clovek + g.R * 0.5)) { g.up = t; g.sm = nah(g.h, 94) < 0.5 ? 1 : -1; } } else if (g.plach && !g.ut) { const q = this.hrozba(g.x, g.z, g.plach); if (q) { const u = g.les ? Math.atan2(g.les[1] - g.z, g.les[0] - g.x) : Math.atan2(g.z - q.z, g.x - q.x); g.ut = { t, x: Math.cos(u), z: Math.sin(u), d: g.les ? Math.hypot(g.les[0] - g.x, g.les[1] - g.z) + 8 : 60 }; } }
     }
     const L = this.L; L.length = 0;
     for (const g of this.G) {
@@ -110,7 +118,7 @@ export class Zverinec {
         q.dal = Math.hypot(q.x - c.x, q.z - c.z); q.vy = 0; const x0 = q.x, z0 = q.z, a0 = q.a, f0 = q.f; if (!g.ut) this.pasie(g, q, t);
         if (g.up) { const sx = q.x, sz = q.z; q.x = x0; q.z = z0; if (this.leti(g, q, i, t - g.up - q.s * 0.7)) { if (t - g.up - q.s * 0.7 < 0) { q.x = sx; q.z = sz; q.st = 0; q.vy = 0; } let_ = 1; } else { q.x = sx; q.z = sz; } }
         if (g.ut) { const u = t - g.ut.t - q.s * 1.1, [, kr] = DR[q.k], v = q.k === 'diviak' ? 7 : 9.5; q.lezi = false; if (q.U === undefined) q.U = [x0, z0, a0]; const s = u < 0 ? 0 : Math.min(g.ut.d, u < 1 ? v * u * u / 2 : v * (u - 0.5)), ko = s >= g.ut.d; q.x = q.U[0] + g.ut.x * s; q.z = q.U[1] + g.ut.z * s; q.a = uhol(q.U[2], Math.atan2(-g.ut.x, -g.ut.z), hlad(u * 2.5)); q.f = s / (kr * 3.2) * 6.2832; q.w = u < 0 || ko ? 0 : 1; q.st = q.w ? 1 : 0; q.hl = 0; if (!ko || !g.les) bezi = 1; if (ko && g.les) return; }
-        this.vyska(q, g.y0); if (q.skry) return; const y = q.y; L.push(q); if (q.vy) { q.y0 = y; q.y = y + q.vy; q.yx = 1e9; }
+        this.vyska(q, g.y0); if (VODNE[q.k] && q.st !== 2) { q.st = 3; q.w = 0; if (q.k === 'labut') q.hl = q.hl > 0.5 ? (q.hl - 0.5) * 0.9 : 0; } if (q.skry && !(q.vy > 1)) return; const y = q.y; L.push(q); if (q.vy) { q.y0 = y; q.y = y + q.vy; q.yx = 1e9; }
       });
       if (g.up && !let_) g.up = 0; if (g.ut && !bezi) { g.prec = 1; g.ut = null; for (const q of g.Z) { q.U = undefined; q.yx = 1e9; } } else if (g.ut && !g.les && g.d > 150) { g.ut = null; for (const q of g.Z) q.U = undefined; }
     }
@@ -128,7 +136,7 @@ export class Zverinec {
 }
 
 /** druhy pre zoznam modelov v administrácii: názov, rozostup kusov v m, koľko farieb ukázať */
-export const DRUHY_ZVERI = { ovca: ['Ovca', 0.9, 3], kon: ['Kôň', 1.5, 3], diviak: ['Diviak', 0.9, 2], zajac: ['Zajac', 0.45, 2], pes: ['Pes', 0.7, 3], macka: ['Mačka', 0.45, 3], holub: ['Holub', 0.3, 3], havran: ['Havran', 0.5, 1], bocian: ['Bocian', 0.8, 1] };
+export const DRUHY_ZVERI = { ovca: ['Ovca', 0.9, 3], kon: ['Kôň', 1.5, 3], diviak: ['Diviak', 0.9, 2], zajac: ['Zajac', 0.45, 2], pes: ['Pes', 0.7, 3], macka: ['Mačka', 0.45, 3], holub: ['Holub', 0.3, 3], havran: ['Havran', 0.5, 1], bocian: ['Bocian', 0.8, 1], kacka: ['Kačica divá', 0.5, 2], labut: ['Labuť', 0.9, 1], hus: ['Hus', 0.6, 3], sliepka: ['Sliepka', 0.45, 4], kohut: ['Kohút', 0.5, 2], liska: ['Líška', 0.8, 2] };
 /** ukážka do administrácie: kusy rôznych farieb vedľa seba */
 export function ukazka(k) {
   const G = new THREE.Group(), z = new Zver(G), [, s, n] = DRUHY_ZVERI[k], C = FARBY[k], L = []; for (let i = 0; i < n; i++) L.push({ k, x: (i - (n - 1) / 2) * s, y: 0, z: 0, a: 0, f: 0.6 + i, w: 0.2, hl: 0, m: 1, s: 0.2 + i * 0.27, st: 0, c1: C[i % C.length][0], c2: C[i % C.length][1] });

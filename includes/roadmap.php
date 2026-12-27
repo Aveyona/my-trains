@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.280.0', '27. 12. 2026', 'Zvieratá sa ozývajú: kravy, ovce, kone, psy, mačky, havrany, bociany, diviaky a srnky majú vlastné hlasy, ktoré slabnú so vzdialenosťou a v kabíne ich počuť menej. Na dvoroch v dedinách sú sliepky s kohútom a husi, na vode kačky a labute, v noci chodí pri lese líška. Vtáky majú pri lete celé krídla.' ),
 		array( '0.279.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Trenčín – Leopoldov – Trnava a Bratislava – Galanta, úseky sú v Map editore hotové' ),
 		array( '0.278.0', '26. 12. 2026', 'Osemvozňová súprava sa volá Rýchlik a výber vlaku vysvetlí, že osobný vlak má najviac 5 vozňov' ),
 		array( '0.277.0', '27. 12. 2026', 'Pribudli cyklisti: jazdia po cestách a cyklotrasách, autá ich obiehajú, len keď v protismere nič nejde. Pri staniciach stoja odložené bicykle. Medzi ľuďmi sú starší s paličkou, rodičia s kočíkom, ľudia s nákupom a školáci s taškou.' ),
