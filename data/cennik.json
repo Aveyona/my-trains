@@ -278,10 +278,6 @@
    "n": "Plošinový vozeň s kontajnermi",
    "c": 4500
   },
-  "RES": {
-   "n": "Plošinový vozeň s drevom",
-   "c": 4500
-  },
   "LAA": {
    "n": "Vozeň na autá",
    "c": 4600
@@ -349,6 +345,10 @@
   "SNP": {
    "n": "Vozeň na guľatinu",
    "c": 4600
+  },
+  "RES": {
+   "n": "Plošinový vozeň s rezivom",
+   "c": 4500
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",
