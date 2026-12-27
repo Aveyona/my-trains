@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.261.0', '26. 12. 2026', 'Rýchlejšia grafika: krajina v diaľke sa kreslí po celkoch, úspornejšie tiene a stromy, menej seknutí pri jazde. Voda má vlny, odraz len pri Plných detailoch' ),
 		array( '0.260.0', '27. 12. 2026', 'Poschodová súprava push-pull ZSSK: vložené vozne 051 a riadiaci vozeň 951. Dá sa v nej chodiť dolu aj po poschodí a s rušňom 381 alebo 263 sa vlak vedie aj zo stanovišťa na konci súpravy' ),
 		array( '0.259.0', '27. 12. 2026', 'Nový vzhľad má autobus, dodávka, sanitka, nákladné auto, kamión s návesom, hasičské auto a traktor: hladké karosérie, zakrivené čelné sklo, dvere, zrkadlá, stierače, podvozok a disky nákladných kolies.' ),
 		array( '0.258.0', '27. 12. 2026', 'Bešeňovské travertíny sú hladký kopec bez vysokých skalných stĺpov, farby ostali. Fasády podľa pohľadu z ulice pokračujú cez Liptovský Hrádok po Kráľovu Lehotu, spolu 175 budov, úsek je v Map editore tmavomodrý.' ),
