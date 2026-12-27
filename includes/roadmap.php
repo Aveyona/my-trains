@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.266.0', '27. 12. 2026', 'Fasády podľa pohľadu z ulice pokračujú z Kráľovej Lehoty cez Poprad, Spišskú Novú Ves a Kysak až do Košíc, spolu 460 budov. Úsek je v Map editore tmavomodrý.' ),
 		array( '0.265.0', '27. 12. 2026', 'Depá pri staniciach, oprava za polovicu a nakladanie v skladoch' ),
 		array( '0.264.0', '27. 12. 2026', 'Polia bez svetlých kruhov a bez náhodných stromov uprostred. Koľajnice po traktore pokračujú plynulo aj v diaľke.' ),
 		array( '0.263.0', '27. 12. 2026', 'Polia na celom Slovensku majú skutočné hranice, plodinu a smer riadkov podľa úradnej evidencie 2026, už nie sú posekané na vymyslené pásy. V kúpalisku Bešeňová nestoja stromy, kde nemajú byť, a výrobná hala medzi Liptovskou Teplou a Bešeňovou už nie je panelák. Stĺpy a drôty elektrického vedenia sú odstránené, troleje ostali.' ),
