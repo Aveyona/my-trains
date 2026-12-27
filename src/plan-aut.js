@@ -19,6 +19,9 @@ export const zRetazca = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h
 /** rad „náhod“ z jedného čísla, u každého hráča rovnaký */
 export const rad = (h) => { let i = 0; return () => nah(h, ++i); };
 
+/** ulice, na ktorých smetiari zbierajú odpad */
+export const zber = (l) => l.k[0] > 8 && l.k[0] < 14;
+
 export class PlanAut {
   /** o = miery plánu: P = ako dlho sa ide podľa plánu (s), DALEKO a NECH = kde sa smie objaviť a zmiznúť (m), hust(l) = koľko ich je na ceste, v(q, l) = rýchlosť; bez o sú to autá */
   constructor(pr, o) { this.pr = pr; this.o = { P, DALEKO, NECH, maj: 1, volno: 14, hust: (l) => l.len * l.k[2] * HUST, v: PlanAut.rychlost, ...o }; this.reset(); }
@@ -26,7 +29,7 @@ export class PlanAut {
   /** spoločný čas v sekundách */
   cas() { return (Date.now() + (this.pr.posun ? this.pr.posun() : 0)) / 1000; }
   /** rýchlosť, s akou plán počíta */
-  static rychlost(c, l) { return Math.min(DRUHY[c.k].v || 99, l.k[0] * c.f, c.maj ? 28 : 99) * 0.8; }
+  static rychlost(c, l) { return Math.min(DRUHY[c.k].v || 99, l.k[0] * c.f, c.maj ? 28 : 99, c.k === 17 && zber(l) ? 4 : 99) * 0.8; } // smetiari na uliciach stoja pri domoch
   update(cam, podiel) {
     const { pr } = this, t = this.cas(), L = pr.lines; if (!L.length) return; if (this.tl && Math.abs(t - this.tl) > 8) { this.reset(); pr.vycisti(); } this.tl = t; if (!this.t0) this.t0 = t;
     const prve = t - this.t0 < 10; if (Math.abs(t - this.tS) > 1) { this.tS = t; this.hladaj(t, podiel); }
