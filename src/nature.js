@@ -123,6 +123,14 @@ export class Grass {
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // prechod medzi skutočným stromom a jeho obrázkom: obe sa v páse 40 m prelínajú bod po bode
 const PREL = 'float prel(vec2 p){ return fract(52.9829189*fract(dot(floor(p),vec2(0.06711056,0.00583715)))); }';
+// Riedke koruny z diaľky: podiel zakrytej plochy sa neodreže, ale prejde na vzorky vyhladzovania (alebo na bodky, ak je vypnuté). Strom má tak rovnakú hustotu ako model aj ako obrázok.
+const KRYTIE = (a) => `{ float ka=${a};
+#ifdef ALPHA_TO_COVERAGE
+ka=clamp(ka+(prel(gl_FragCoord.xy+5.0)-0.5)*0.22*step(ka,0.97),0.0,1.0); if(ka<0.1) discard; diffuseColor.a=ka;
+#else
+if(ka<mix(0.15,0.75,prel(gl_FragCoord.xy+5.0))) discard; diffuseColor.a=1.0;
+#endif
+}`;
 const BLIZ = 'smoothstep(uNr-46.0,uNr-8.0,distance(';
 function prelina(m, u, id) {
   const f = m.onBeforeCompile, k = m.customProgramCacheKey; m.customProgramCacheKey = () => 'prel-' + id + (id === 'kmen' ? '' : k.call(m));
@@ -139,7 +147,7 @@ function tienPasma(o) {
 }
 export class Trees {
   constructor(renderer, scene) {
-    this.scene = scene; this.nearR = 110; this.CAP = 1500; this.last = null; this.u = { uNr: { value: 110 }, uAt: { value: new THREE.Vector3(1e9, 0, 0) }, uHole: { value: 0 } };
+    this.scene = scene; this.nearR = 110; this.CAP = 1500; this.last = null; this.u = { uNr: { value: 110 }, uAt: { value: new THREE.Vector3(1e9, 0, 0) }, uKr: { value: 1e9 }, uKb: { value: 1 }, uFr: { value: 6400 } }; this.a2c = !!renderer.getContext().getContextAttributes().antialias;
     const tex = {}, KO = {}, bark = (k) => KO[k] || (KO[k] = prelina(new THREE.MeshLambertMaterial({ map: kora(k), vertexColors: true }), this.u, 'kmen'));
     this.types = druhy().map((t) => {
       if (!tex[t.tex]) tex[t.tex] = listie(t.tex);
@@ -148,7 +156,9 @@ export class Trees {
         // zblízka sa karta videná takmer z boku zlisuje do dlhých pásov, preto sa skryje; koruna tesne pred kamerou sa rozplynie
         s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 { float vz=length(vViewPosition); if(vz<60.0){ float bok=${t.list ? "abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),vViewPosition/vz))" : '1.0'}, von=max((1.0-smoothstep(0.16,0.5,bok))*(1.0-smoothstep(28.0,60.0,vz)),1.0-smoothstep(1.5,6.0,vz)); if(prel(gl_FragCoord.xy+17.0)<von) discard; } }`); };
-      zasnez(mat, 'list' + (t.list ? 1 : 2), t.list || t.tex === 'mak' ? 0.55 : 0.8, MEADOW); prelina(mat, this.u, 'list');
+      zasnez(mat, 'list' + (t.list ? 1 : 2), t.list || t.tex === 'mak' ? 0.55 : 0.8, MEADOW); prelina(mat, this.u, 'list'); mat.alphaToCoverage = this.a2c;
+      { const p = mat.onBeforeCompile; mat.onBeforeCompile = (s, q) => { p.call(mat, s, q); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); lF=smoothstep(0.3,1.6,log2(max(max(lp.x,lp.y),0.01))); } diffuseColor.rgb/=mix(1.0,clamp(lA,0.2,1.0),lF*0.8);`).replace('#include <alphatest_fragment>', `${KRYTIE(`mix(clamp((lA-0.42)/max(fwidth(lA),0.001)+0.5,0.0,1.0),min(1.0,lA*${t.list || t.tex === 'mak' ? '1.25' : '1.8'}),lF)`)}`); }; }
       const mk = (g, m) => { const o = tienPasma(new THREE.InstancedMesh(g, m, this.CAP)); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
       return { ...t, map: tex[t.tex], leafM: mk(t.leaf, mat), trunkM: mk(t.trunk, bark(t.kora)), leafD: mk(t.leaf, mat), trunkD: mk(t.trunk, bark(t.kora)) };
     });
@@ -173,15 +183,15 @@ export class Trees {
     rt.scissorTest = false; renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); }; this.kresliAtlas();
     const p = [], nn = [], uv = [], ix = []; for (const [cx, cz] of [[1, 0], [0, 1]]) { const b = p.length / 3; for (const [a, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { p.push(cx * a / 2, y, cz * a / 2); const q = V(cx * a * 0.6, 0.35 + y * 0.6, cz * a * 0.6).normalize(); nn.push(q.x, q.y, q.z); uv.push(a / 2 + 0.5, y); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
     this.quad = { p: new THREE.Float32BufferAttribute(p, 3), n: new THREE.Float32BufferAttribute(nn, 3), uv: new THREE.Float32BufferAttribute(uv, 2), ix };
-    const LIS = this.types.map((t, i) => t.list || t.tex === 'mak' ? 'dr==' + i + '.0' : '').filter(Boolean).join('||'), m = this.impM = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.3, side: THREE.DoubleSide }), WH = this.types.map((t) => `vec2(${t.W.toFixed(2)},${t.H.toFixed(2)})`).join(',');
-    m.onBeforeCompile = (s) => {
+    const LIS = this.types.map((t, i) => t.list || t.tex === 'mak' ? 'dr==' + i + '.0' : '').filter(Boolean).join('||'), m = this.impM = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.3, side: THREE.DoubleSide, alphaToCoverage: this.a2c }), WH = this.types.map((t) => `vec2(${t.W.toFixed(2)},${t.H.toFixed(2)})`).join(',');
+    const preklad = (dial) => (s) => {
       Object.assign(s.uniforms, this.u, POC);
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${MEADOW}${SNEH}\nattribute vec4 ia; attribute vec3 ib; uniform float uNr; uniform vec3 uAt; varying float vT; varying float vSk; varying float vFd; varying float vLi; const vec2 WH[${n}]=vec2[${n}](${WH});`)
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${MEADOW}${SNEH}\nattribute vec4 ia; attribute vec3 ib; uniform float uNr,uKr,uKb,uFr; uniform vec3 uAt; varying float vT; varying float vSk; varying float vFd; varying float vLi; const vec2 WH[${n}]=vec2[${n}](${WH});`)
         .replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv=vec2((ib.x+0.0326+uv.x*0.9348)/${n}.0,uv.y); vT=ib.z;`)
         .replace('#include <beginnormal_vertex>', 'float cr=cos(ib.y),sr=sin(ib.y); vec3 objectNormal=vec3(normal.x*cr-normal.z*sr,normal.y,normal.x*sr+normal.z*cr);')
-        .replace('#include <begin_vertex>', 'vec2 wh=WH[int(ib.x+0.5)]*ia.w; vec3 transformed=vec3(position.x*wh.x,position.y*wh.y,position.z*wh.x); transformed.xz=vec2(transformed.x*cr-transformed.z*sr,transformed.x*sr+transformed.z*cr); vec3 wb=(modelMatrix*vec4(ia.xyz,1.0)).xyz; float nd=distance(wb.xz,uAt.xz); if(nd<uNr-46.0) transformed*=0.0; vFd=uNr>50.0?smoothstep(uNr-46.0,uNr-8.0,nd):1.0; transformed+=ia.xyz; { float dr=floor(ib.x+0.5); vLi=(' + LIS + ')?1.0:0.0; vSk=sneh(wb,1.0)*((' + LIS + ')?0.34:0.52)*(0.45+0.55*position.y); }');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying float vSk; varying float vFd; varying float vLi; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(vFd<1.0&&prel(gl_FragCoord.xy)>=vFd) discard;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat lm=dot(diffuseColor.rgb,vec3(0.33)); diffuseColor.rgb*=vT*mix(0.92,0.6,vLi); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.76,0.81,0.88),vSk*(0.55+0.45*smoothstep(0.02,0.12,lm)));').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
-    };
+        .replace('#include <begin_vertex>', 'vec2 wh=WH[int(ib.x+0.5)]*ia.w; vec3 transformed=vec3(position.x*wh.x,position.y*wh.y,position.z*wh.x); transformed.xz=vec2(transformed.x*cr-transformed.z*sr,transformed.x*sr+transformed.z*cr); vec3 wb=(modelMatrix*vec4(ia.xyz,1.0)).xyz; float nd=distance(wb.xz,uAt.xz); ' + (dial ? 'vFd=1.0; float kn=fract(ib.y*7.13); transformed*=clamp((nd-uKr+uKb-kn*uKb*0.77)/(uKb*0.23),0.0,1.0)*clamp((uFr-nd-kn*500.0)/120.0,0.0,1.0);' : 'if(nd<uNr-46.0) transformed*=0.0; vFd=uNr>50.0?smoothstep(uNr-46.0,uNr-8.0,nd):1.0; transformed*=clamp((uKr-nd-fract(ib.y*7.13)*uKb*0.77)/(uKb*0.23),0.0,1.0);') + ' transformed+=ia.xyz; { float dr=floor(ib.x+0.5); vLi=(' + LIS + ')?1.0:0.0; vSk=sneh(wb,1.0)*((' + LIS + ')?0.5:0.85)*(0.5+0.5*position.y); }');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying float vSk; varying float vFd; varying float vLi; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(vFd<1.0&&prel(gl_FragCoord.xy)>=vFd) discard;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=max((diffuseColor.rgb-vec3(0.0252,0.0452,0.0091)*(1.0-diffuseColor.a))/max(diffuseColor.a,0.08),0.0); float lm=dot(diffuseColor.rgb,vec3(0.33)); diffuseColor.rgb*=vT*mix(0.92,0.6,vLi); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.76,0.81,0.88),vSk*(0.75+0.25*smoothstep(0.02,0.12,lm)));').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <alphatest_fragment>', KRYTIE('min(1.0,diffuseColor.a*1.15)'));
+    }; m.onBeforeCompile = preklad(false); m.customProgramCacheKey = () => 'imp'; this.farM = m.clone(); this.farM.onBeforeCompile = preklad(true); this.farM.customProgramCacheKey = () => 'far';
   }
 
   between(cam, land, e) {
@@ -196,7 +206,7 @@ export class Trees {
     const a = new Float32Array(T.length * 4), b = new Float32Array(T.length * 3), s = new THREE.Sphere(); let y0 = 1e9, y1 = -1e9;
     for (let i = 0, j = 0, k = 0; i < T.length; i++) { const t = T[i], y = t[1]; a[j++] = t[0] - ox; a[j++] = y; a[j++] = t[2] - oz; a[j++] = t[4]; b[k++] = t[3]; b[k++] = t[5]; b[k++] = t[6]; if (y < y0) y0 = y; if (y + 20 > y1) y1 = y + 20; }
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', this.quad.p); g.setAttribute('normal', this.quad.n); g.setAttribute('uv', this.quad.uv); g.setIndex(this.quad.ix); g.setAttribute('ia', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('ib', new THREE.InstancedBufferAttribute(b, 3)); g.instanceCount = T.length;
-    s.center.set(100, (y0 + y1) / 2, 100); s.radius = 150 + (y1 - y0) / 2; g.boundingSphere = s; if (far) { s.radius = 9000; s.center.set(0, 0, 0); if (!this.farM) { this.farM = this.impM.clone(); this.farM.onBeforeCompile = (q) => { this.impM.onBeforeCompile(q); q.uniforms.uNr = this.u.uHole; }; this.farM.customProgramCacheKey = () => 'far'; } } return new THREE.Mesh(g, far ? this.farM : this.impM);
+    s.center.set(100, (y0 + y1) / 2, 100); s.radius = 150 + (y1 - y0) / 2; g.boundingSphere = s; if (far) { s.radius = 9000; s.center.set(0, 0, 0); } return new THREE.Mesh(g, far ? this.farM : this.impM);
   }
 
   /** skutočné stromy blízko kamery, ostatné sú obrázky */
