@@ -198,7 +198,7 @@ export class Peso {
       for (let d = 0.4; d < this.dl; d += 0.3) if (this.prekaza(...bod(d))) { m = Math.max(0.2, d - 0.35); break; } this.dk = m < this.dk ? m : this.dk + (m - this.dk) * 0.08; cam.position.set(...bod(this.dk)); return; }
     if (w.lezi) { // leží na lôžku a pozoruje vlak zvonku
       const g = this.G().position, d = this.dv || (this.dv = 24), cp = Math.cos(look.pitch), land = this.h.land; this.skry(true); cam.position.set(g.x + Math.sin(look.yaw) * cp * d, g.y + 2.4 - Math.sin(look.pitch) * d, g.z + Math.cos(look.yaw) * cp * d); if (land.t) cam.position.y = Math.max(cam.position.y, land.y(cam.position.x, cam.position.z, -99) + 1.5, g.y + 0.6); cam.lookAt(g.x, g.y + 2.2, g.z); return; }
-    const G = this.G(), K = w.cab; if (K && K.vodic) K.vodic.visible = !K.dvojity || (K.sek || 0) === K.vodicSek; const s = w.ws, y = s ? (w.car ? PODLAHA : s.y ?? K.F ?? PODLAHA) + 1.2 : (w.car ? PODLAHA + OKO : K.eyeStand + (K.vyska ? K.vyska(w.z, w.x) : 0)) + Math.sin(this.bob) * 0.018; this.skry(false);
+    const G = this.G(), K = w.cab; if (K && K.vodic) K.vodic.visible = !K.dvojity || (K.sek || 0) === K.vodicSek; const s = w.ws, y = s ? (w.car ? s.y ?? PODLAHA : s.y ?? K.F ?? PODLAHA) + 1.2 : (w.car ? w.V.podl(w.x, w.z) + OKO : K.eyeStand + (K.vyska ? K.vyska(w.z, w.x) : 0)) + Math.sin(this.bob) * 0.018; this.skry(false);
     cabCam.far = 70; cabCam.fov = fov; cabCam.position.set(s ? s.x : w.x, y, s ? s.z : w.z); cabCam.quaternion.setFromEuler(eu.set(look.pitch - 0.05, look.yaw, 0, 'YXZ')); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).applyQuaternion(G.quaternion).add(G.position); cam.quaternion.copy(G.quaternion).multiply(cabCam.quaternion);
   }
   /** je v bode dom, vozidlo alebo zem? */

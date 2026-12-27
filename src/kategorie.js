@@ -6,6 +6,9 @@ const VOZNE = new Set(['811', '812', '813', '840', '861', '460', '671', '660', '
 export const jeVozen = (id) => VOZNE.has(typ(String(id)));
 export const KAT_RUSNE = [['moj', 'Moje'], ['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové'], ['mot', 'Motorové a elektrické jednotky'], ['ser', 'Údržba trate']];
 export const KAT_VOZNE = [['os', 'Osobné'], ['nak', 'Nákladné'], ['ser', 'Údržba']];
+/** rušne s výstrojom push-pull: dajú sa riadiť zo stanovišťa vozňa 951 na konci vlaku */
+export const pushPull = (id) => ['263', '381'].includes(typ(String(id)));
+export const PUSHPULL = ['PV', 'PV', 'PR'];
 /** motorový vozík údržby: ťahá len prívesné vozíky */
 export const jeMuv = (id) => String(id).startsWith('69muv');
 export const katRusna = (r) => (r.moj ? 'moj' : jeVozen(r.id) ? 'mot' : NAPATIE[r.id] || 'die'), katVozna = (v) => (v.servis ? 'ser' : v.nakl ? 'nak' : 'os');

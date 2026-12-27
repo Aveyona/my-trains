@@ -246,6 +246,14 @@
    "n": "Regionálny vozeň 2. triedy s dverami v tretinách",
    "c": 7800
   },
+  "PV": {
+   "n": "Poschodový vložený vozeň 051",
+   "c": 12600
+  },
+  "PR": {
+   "n": "Poschodový riadiaci vozeň 951",
+   "c": 15600
+  },
   "EAS": {
    "n": "Vysokostenný vozeň s uhlím",
    "c": 3500
