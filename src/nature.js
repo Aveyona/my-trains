@@ -87,7 +87,7 @@ export class Grass {
   /** dlaždica trávy po dávkach, aby jej príprava nezastavila obraz */
   * stavaj(tx, tz) {
     const T = this.T, r = rng(hash2(tx, tz)), n = Math.round(T * T * this.density), a = new Float32Array(n * 4), hh = new Float32Array(n), cc = new Float32Array(n * 3); let k = 0, y0 = 0;
-    const ox = tx * T, oz = tz * T, segs = this.net.around(ox + T / 2, oz + T / 2, T).filter((s) => Net.segDist(s, ox + T / 2, oz + T / 2) < T * 0.75 + 4);
+    const ox = tx * T, oz = tz * T, segs = this.net.blizke(ox + T / 2, oz + T / 2, T * 0.75 + 4, T);
     const bl = this.blocked(ox + T / 2, oz + T / 2, T), an = this.land.riadky(ox + T / 2, oz + T / 2), ca = Math.cos(an || 0), sa = Math.sin(an || 0);
     for (let i = 0; i < n; i++) {
       if (i && !(i & 127)) yield; let x = r() * T, z = r() * T; const rot = r() * 6.28, sc = 0.6 + r() * 0.8; let ok = true;

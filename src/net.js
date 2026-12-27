@@ -81,6 +81,13 @@ export class Net {
     return out;
   }
 
+  /** úseky bližšie než r (d = polovica prehľadávaného štvorca) */
+  blizke(x, z, r, d = r) {
+    const R = Math.ceil(d / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
+    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) { if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > r + 21) continue; const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (Net.segDist(s, x, z) < r) out.push(s); }
+    return out;
+  }
+
   static segDist(s, x, z) {
     const dx = s[4] - s[2], dz = s[5] - s[3], ll = dx * dx + dz * dz || 1e-9;
     let k = ((x - s[2]) * dx + (z - s[3]) * dz) / ll;
@@ -94,7 +101,11 @@ export class Net {
   /** vzdialenosť k najbližšej koľaji (max r) */
   near(x, z, r, skip = -1) {
     let best = r;
-    for (const s of this.around(x, z, r)) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
+    const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell);
+    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
+      if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > best + 21) continue; // štvorec je ďalej než doterajší výsledok (úsek patrí do štvorcov po 20 m)
+      const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
+    }
     return best;
   }
 

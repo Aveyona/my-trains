@@ -17,16 +17,17 @@ export function obsad(L, t, hod, cam, doma, pred) {
 
 export class PriDomoch {
   constructor(net, land) { this.net = net; this.land = land; this.reset(); }
-  reset() { this.m = new Map(); this.L = []; }
+  reset() { this.m = new Map(); this.L = []; this.rob = null; }
   /** každé volanie pripraví najviac jeden štvorec mapy; vráti true, keď treba prekresliť */
   krok(c, cesty) {
-    if (!cesty || !cesty.lines.length) return false; let zm = false; for (const [k, q] of this.m) if (!this.land.ch.has(k) || Math.hypot(q.x - c.x, q.z - c.z) > VIDNO + 300) { this.m.delete(k); zm = true; }
-    for (const [k, ch] of this.land.ch) { if (!ch.hs || !ch.hs.length) continue; const x = ch.hs[0].ax, z = ch.hs[0].az; if (Math.hypot(x - c.x, z - c.z) > VIDNO + 200) continue; const q = this.m.get(k); if (q && q.hs === ch.hs && q.c === cesty.keys) continue; this.m.set(k, { hs: ch.hs, c: cesty.keys, x, z, L: this.stvorec(ch.hs, cesty.lines, q) }); zm = true; break; }
+    if (!cesty || !cesty.lines.length) { this.rob = null; return false; } let zm = false; for (const [k, q] of this.m) if (!this.land.ch.has(k) || Math.hypot(q.x - c.x, q.z - c.z) > VIDNO + 300) { this.m.delete(k); zm = true; }
+    if (this.rob) { const R = this.rob, t = performance.now(); let q; do q = R.it.next(); while (!q.done && performance.now() - t < 0.8); if (q.done) { this.rob = null; const h = this.land.ch.get(R.k); if (h && h.hs === R.hs) { this.m.set(R.k, { hs: R.hs, c: R.c, x: R.x, z: R.z, L: q.value }); zm = true; } } }
+    else for (const [k, ch] of this.land.ch) { if (!ch.hs || !ch.hs.length) continue; const x = ch.hs[0].ax, z = ch.hs[0].az; if (Math.hypot(x - c.x, z - c.z) > VIDNO + 200) continue; const q = this.m.get(k); if (q && q.hs === ch.hs && q.c === cesty.keys) continue; this.rob = { k, hs: ch.hs, c: cesty.keys, x, z, it: this.stvorec(ch.hs, cesty.lines, q) }; break; } // počíta sa po dome, najviac asi 0,8 ms v snímke
     if (zm) this.L = [...this.m.values()].flatMap((q) => q.L); return zm;
   }
-  stvorec(hs, lines, bolo) {
+  * stvorec(hs, lines, bolo) {
     const o = [], land = this.land, net = this.net, stare = new Map(bolo ? bolo.L.map((q) => [q.id, q]) : []); const H = hs.map((h) => ({ h, id: miesto(net, h.ax, h.az) })).filter((q) => nah(q.id, 31) < 0.62).sort((a, b) => a.id - b.id);
-    for (const { h, id } of H) { const S = (h.x1 - h.x0) * (h.z1 - h.z0); if (S < 35 || S > 700) continue; let b = null, D = 38;
+    for (const { h, id } of H) { yield; const S = (h.x1 - h.x0) * (h.z1 - h.z0); if (S < 35 || S > 700) continue; let b = null, D = 38;
       for (const l of lines) { const f = l.f; if (l.k[0] > 15 || f.b || h.ax < f.x0 - D || h.ax > f.x1 + D || h.az < f.z0 - D || h.az > f.z1 + D) continue; for (let i = 1; i < l.n; i++) { const x0 = l.g[2 * i - 2], z0 = l.g[2 * i - 1], dx = l.g[2 * i] - x0, dz = l.g[2 * i + 1] - z0, L = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((h.ax - x0) * dx + (h.az - z0) * dz) / (L * L))), d = Math.hypot(x0 + dx * k - h.ax, z0 + dz * k - h.az); if (d < D) { D = d; b = { l, x: x0 + dx * k, z: z0 + dz * k, tx: dx / L, tz: dz / L }; } } }
       if (!b || D < 5) continue; let sx = -b.tz, sz = b.tx; if ((h.ax - b.x) * sx + (h.az - b.z) * sz < 0) { sx = -sx; sz = -sz; } const kr = sirka(b.l.f) / 2;
       for (const typ of nah(id, 32) < 0.6 ? [1, 0] : [0, 1]) { // 1 = na príjazde k domu, 0 = pri kraji cesty

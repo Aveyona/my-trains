@@ -195,8 +195,9 @@ export class World {
   }
 
   /** funkcia, ktorá povie, či je bod na nástupišti alebo v budove; null = v okolí nič nie je */
+  obr = new WeakMap(); // obdĺžnik okolo nástupišťa
   blocked(x, z, r) {
-    const pl = this.platforms.filter((p) => p.rows.some((q) => Math.hypot(q[0] - x, q[1] - z) < r + 12)), bl = this.buildings.filter((b) => Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + r + 10);
+    const dos = r + 12, pl = this.platforms.filter((p) => { let o = this.obr.get(p); if (!o || o.n !== p.rows.length) { o = { n: p.rows.length, a: 1e9, b: -1e9, c: 1e9, d: -1e9 }; for (const q of p.rows) { o.a = Math.min(o.a, q[0]); o.b = Math.max(o.b, q[0]); o.c = Math.min(o.c, q[1]); o.d = Math.max(o.d, q[1]); } this.obr.set(p, o); } return x > o.a - dos && x < o.b + dos && z > o.c - dos && z < o.d + dos; }).filter((p) => p.rows.some((q) => Math.hypot(q[0] - x, q[1] - z) < r + 12)), bl = this.buildings.filter((b) => Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + r + 10);
     if (!pl.length && !bl.length) return null;
     return (u, w, m = 0.4) => {
       for (const b of bl) if (odBudovy(b, u, w) < m) return true;
