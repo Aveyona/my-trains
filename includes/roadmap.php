@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.251.0', '27. 12. 2026', 'V krajine sa pasú kravy a na okraj lesa vychádzajú srnky, pred vlakom utekajú do lesa. Map editor má prepínač Len uložené objekty, ktorý skryje všetko, čo si hra dopĺňa sama.' ),
 		array( '0.250.0', '26. 12. 2026', 'Fasády podľa pohľadu z ulice: 137 budov pri trati od Liptovskej Teplej cez Liptovský Mikuláš po Podtureň má skutočnú farbu stien. Úsek je v Map editore tmavomodrý.' ),
 		array( '0.249.0', '26. 12. 2026', 'Keď sa autá na križovatke navzájom zablokovali, stála celá ulica. Najdlhšie čakajúce auto teraz prejde a zvyšok sa pohne.' ),
 		array( '0.248.0', '26. 12. 2026', 'Pri stanici auto príde po ceste, zaparkuje a človek z neho ide na vlak, iný sa vráti k autu a odíde. Na zastávky chodia cez deň autobusy, ľudia z nich vystúpia a idú na stanicu a niektorí z vlaku pokračujú autobusom. K nehode prídu sanitka, polícia a hasiči po ceste s majákmi a autá im uhnú.' ),

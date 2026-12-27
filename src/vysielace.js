@@ -62,7 +62,7 @@ export class Vysielace {
   uprac() { for (const o of [...this.G.children]) { this.G.remove(o); if (o.isInstancedMesh) o.dispose(); else o.geometry.dispose(); } this.pod = ''; }
   update(cam, land, dt) {
     if ((this.cas += dt) < 0.8 || !this.L.length) return; this.cas = 0; const pl = land.full ? 1 : 0.6, S = [];
-    for (const q of this.L) { const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > q.R * pl * (q.vid ? 1.05 : 1)) { q.vid = false; continue; } q.vid = true; const a = land.at(q.x, q.z); q.yy = a ? a[0] : q.y; if (!q.k && !(q.v & 2) && d < 1500 && this.world.net.near(q.x, q.z, 7) < 7) { q.v |= 2; q.t = null; } S.push(q); }
+    for (const q of land.len ? [] : this.L) { const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > q.R * pl * (q.vid ? 1.05 : 1)) { q.vid = false; continue; } q.vid = true; const a = land.at(q.x, q.z); q.yy = a ? a[0] : q.y; if (!q.k && !(q.v & 2) && d < 1500 && this.world.net.near(q.x, q.z, 7) < 7) { q.v |= 2; q.t = null; } S.push(q); }
     const pod = S.map((q) => Math.round(q.x) + '_' + Math.round(q.yy * 5) + '_' + q.v).join(); if (pod === this.pod) return; this.uprac(); this.pod = pod; if (!S.length) return;
     MAT = MAT || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.1 }); const X = Math.round(cam.x), Z = Math.round(cam.z), M = new Map(), I = [], m = new THREE.Matrix4(); this.G.position.set(X, 0, Z);
     for (const q of S) { const t = q.t || (q.t = tvar(q.k, q.h, q.v)); if (!M.has(t)) M.set(t, []); M.get(t).push(q); const c = Math.cos(q.u), s = Math.sin(q.u), P = ([x, y, z]) => [q.x - X + x * c + z * s, q.yy + y, q.z - Z - x * s + z * c]; if (q.s) I.push([...P([0, t.H + 0.7, 0]), 1]); if (q.s === 2) for (const l of t.L) I.push([...P(l), (l[3] || 0) % 2]); }

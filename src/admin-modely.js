@@ -12,6 +12,7 @@ import { World } from './world.js';
 import { tvar } from './trolej.js';
 import { Trees } from './nature.js';
 import { STROMY } from './stromy.js';
+import { DRUHY as ZVERI, ukazka as zver } from './modely/zvierata/zviera.js';
 import { DRUHY_IHRISK, UKAZKY, ukazka } from './ihriska.js';
 import { model, NAZVY } from './vozidla.js';
 import { Premavka } from './premavka.js';
@@ -45,6 +46,7 @@ daj('ZAR', 'Trať', 'Zarážadlo', 'src/world.js', zBud((w, b) => w.buffer(b, { 
 daj('ZAV', 'Trať', 'Priecestie so závorami', 'src/premavka.js', () => { const G = new THREE.Group(), w = svet(), P = new Premavka(new THREE.Scene(), siet, w, null, { bell() {} }), g = { u: [1, 0], x: 0, z: 0, y: 0, a: 0, b: 0, w: 6, bar: true, sk: 1, m: [] }; P.gear(g); G.add(g.G); g.lamps.forEach((l, i) => { l.material = i % 2 ? P.red : P.off; l.children[0].visible = i % 2 === 1; }); const b = new Builder(); b.box(0, -0.06, 0, 16, 0.08, 6, 0x5a5a5b); G.add(new THREE.Mesh(b.build(), w.m.stat)); return G; });
 NAZVY.forEach((n, i) => daj('A' + i, 'Cestné vozidlá', n, 'src/vozidla.js', () => { const g = model(i, true), C = g.attributes.color, M = g.attributes.mt, f = new THREE.Color([0xc23a2a, 0x2f6db5, 0xf0f0ee, 0x3b7a4a, 0xd98a1e, 0x5d646b, 0x243a5e, 0xc9b27a, 0x7a2a1c, 0xe9eaec, 0x2f5f3f, 0x9c1f1f, 0x3b7a4a][i]); for (let k = 0; k < C.count; k++) if (M.getX(k) < 0.5) C.setXYZ(k, f.r, f.g, f.b); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.25 })); }));
 for (const u of UKAZKY) daj('I' + u[0], 'Športoviská', DRUHY_IHRISK[u[0]], 'src/ihriska.js', () => ukazka(u));
+for (const [k, z] of Object.entries(ZVERI)) daj('Z' + k, 'Zvieratá', z.nazov, 'src/modely/zvierata/zviera.js', () => zver(k), z.plemena.join(', '));
 let TR = null; STROMY.forEach((n, i) => daj('S' + i, 'Stromy', n, 'src/stromy.js', () => { TR = TR || new Trees(R, new THREE.Scene()); const t = TR.types[i], G = new THREE.Group(); G.add(new THREE.Mesh(t.leaf, t.leafM.material), new THREE.Mesh(t.trunk, t.trunkM.material)); return G; }));
 daj('L1', 'Ľudia', 'Cestujúci', 'src/modely/vagony/ludia.js', () => { const L = new Ludia(12); for (let i = 0; i < 6; i++) L.stoji((i - 2.5) * 0.75, 0, 0, 0); return new THREE.Mesh(L.build(), LIN); }); daj('L2', 'Ľudia', 'Sprievodca', 'src/modely/vagony/ludia.js', () => { const g = sprievodca(LIN); g.userData.hyb(0, 0, 0); return g; });
 
@@ -91,7 +93,7 @@ const obr = {};
 const katM = (m) => (m.r || m.v ? 'vlaky' : 'mapa'), POSL = {}; let KAT = location.hash === '#mapa' ? 'mapa' : 'vlaky';
 function prepni(k, start) {
   KAT = k; const mapa = k === 'mapa'; [...K('zoznam').children].forEach((d, i) => { d.hidden = !!i !== mapa; }); root.querySelectorAll('[data-kat]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.kat === k)); b.querySelector('span').textContent = '(' + ZOZ.filter((m) => katM(m) === b.dataset.kat).length + ')'; });
-  K('katpopis').textContent = mapa ? 'Objekty, ktoré hra rozmiestňuje pri tvorbe mapy: stanice, trať, autá, stromy a ľudia.' : 'Rušne a vozne, ktorými sa jazdí, a pod nimi súpravy do menu hry.'; K('cast').hidden = mapa; K('vnpopis').hidden = mapa; root.querySelector('[data-r="vnutri"]').hidden = mapa;
+  K('katpopis').textContent = mapa ? 'Objekty, ktoré hra rozmiestňuje pri tvorbe mapy: stanice, trať, autá, stromy, zvieratá a ľudia.' : 'Rušne a vozne, ktorými sa jazdí, a pod nimi súpravy do menu hry.'; K('cast').hidden = mapa; K('vnpopis').hidden = mapa; root.querySelector('[data-r="vnutri"]').hidden = mapa;
   if (start) return; history.replaceState(null, '', mapa ? '#mapa' : location.pathname + location.search); if (P.m) vyber(POSL[k] || ZOZ.find((m) => katM(m) === k));
 }
 root.querySelectorAll('[data-kat]').forEach((b) => { b.onclick = () => { if (b.dataset.kat !== KAT) prepni(b.dataset.kat); }; });
