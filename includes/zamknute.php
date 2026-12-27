@@ -53,7 +53,10 @@ function mytn_zam_rest( $uid, $in, $now ) {
 		}
 		$h = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND rezim = 'online' AND cas > %d", $uid, $now - 40000 ) ); // phpcs:ignore WordPress.DB
 		$h = $h ? json_decode( $h->data, true ) : null;
-		if ( ! $h || abs( $h['v'] ) > 0.3 || ! mytn_vozne_pri( $uid, $p['x'], $p['y'], $now ) ) {
+		if ( ! $h || ! mytn_vozne_pri( $uid, $p['x'], $p['y'], $now ) ) {
+			return $zle( 'Server práve nevidí tvoj vlak na trati. Počkaj pár sekúnd a skús to znova.' );
+		}
+		if ( abs( $h['v'] ) > 0.3 ) {
 			return $zle( 'Vlak musí stáť. Zastav a skús to o chvíľu.' );
 		}
 		if ( mytn_cheat( $uid ) ) {
