@@ -34,6 +34,9 @@ export function naplanuj(cp, druh, voz, VAG, rnd = Math.random) {
 /** misia na nakladacej koľaji: vlak sa nakladá za pomalej jazdy, treba na to viac času */
 export function naKolaj(cp) { const p = cp.prace.find((q) => q.typ === 'nakladka'); if (!p) return; p.nas = 1; const ms = 210000; cp.body.forEach((b, i) => { if (i) b.pr += ms; b.od += ms; }); }
 
+/** vlak s vozňami naloženými na násypke: už sa nenakladá, v cieli sa vyloží */
+export function nalozeny(cp, voz, VAG) { cp.tony = tony(voz.map(typ), VAG); cp.prace = [{ typ: 'vykladka', i: cp.body.length - 1, g: 0 }]; return cp; }
+
 /** vlak prevzatý z grafikonu je už naložený, v cieli sa vyloží; servisný má pracoviská pred sebou */
 export function preber(cp, druh, T, VAG) {
   if (druh === 'naklad') { const voz = supravaVlaku(druh, T.nazov, T.id); cp.co = T.nazov; cp.tony = tony(voz, VAG); cp.prace = [{ typ: 'vykladka', i: cp.body.length - 1, g: 0 }]; } else if (druh === 'osobak' || druh === 'rychlik' || druh === 'ic' || druh === 'nocny') cp.ludia = { kap: druh === 'osobak' ? 200 : 420, vo: 0, spolu: 0 };
