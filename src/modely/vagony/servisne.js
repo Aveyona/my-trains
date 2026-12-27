@@ -37,9 +37,9 @@ export const SERVISNE = {
 };
 export { SUPRAVY_MUV };
 export const SUPRAVY_SERVIS = [
-  { id: 'oprava', nazov: 'Opravný vlak, 6 vozňov', voz: ['UDI', 'UZE', 'UKO', 'UKO', 'FAL', 'UMU'] },
+  { id: 'oprava', nazov: 'Opravný vlak, 6 vozňov', voz: ['UDI', 'UZE', 'UKO', 'UKO', 'FAN', 'UMU'] },
   { id: 'trolej', nazov: 'Trolejársky vlak, 3 vozne', voz: ['UDI', 'UTR', 'UTR'] },
-  { id: 'podbijanie', nazov: 'Podbíjací vlak, 5 vozňov', voz: ['UPO', 'UDI', 'FAL', 'FAL', 'FAL'] },
+  { id: 'podbijanie', nazov: 'Podbíjací vlak, 5 vozňov', voz: ['UPO', 'UDI', 'FAN', 'FAN', 'FAN'] },
   { id: 'kontrola', nazov: 'Kontrolný vlak, 3 vozne', voz: ['UDI', 'UPO', 'UMU'] },
-  { id: 'muv', nazov: 'Servisný vlak s vozíkmi MUV 69, 4 vozne', voz: ['UDI', 'FAL', 'UMH', 'UMU'] },
+  { id: 'muv', nazov: 'Servisný vlak s vozíkmi MUV 69, 4 vozne', voz: ['UDI', 'FAN', 'UMH', 'UMU'] },
 ];

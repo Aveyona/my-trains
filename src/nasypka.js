@@ -8,7 +8,7 @@ import { odBudovy } from './world.js';
 /** najvyššia rýchlosť, pri ktorej sa vozeň stihne naplniť, v km/h */
 export const NAS_V = 6;
 /** náklad, ktorý sa sype zhora: [častice, farby prúdu a kopy] */
-const SYPKY = { EAS: ['uhlie', 0x1c1c1e], FAL: ['strk', 0x8a857b], ES: ['repa', 0xa98d62] };
+const SYPKY = { EAS: ['uhlie', 0x1c1c1e], FAL: ['uhlie', 0x1c1c1e], FAN: ['strk', 0x8a857b], ES: ['repa', 0xa98d62] };
 const druh = (w) => w.t.m.zaklad || w.t.m.id, med = (a, b, c) => Math.max(b, Math.min(c, a)), OK = 0x5f6f69, TM = 0x2b3033, PL = 0x9aa5a3, ZL = 0xe3a81c, POSUN = 190;
 /** vlak len z vozňov, ktoré sa dajú plniť zhora */
 export const naNasypku = (typy) => typy.length > 0 && typy.every((t) => SYPKY[t]);

@@ -262,10 +262,6 @@
    "n": "Vysokostenný vozeň s uhlím",
    "c": 3500
   },
-  "FAL": {
-   "n": "Výsypný vozeň so štrkom",
-   "c": 3300
-  },
   "ZAS": {
    "n": "Cisterna",
    "c": 3600
@@ -341,6 +337,14 @@
   "SGM": {
    "n": "Kĺbový vozeň na kontajnery",
    "c": 6100
+  },
+  "FAL": {
+   "n": "Výsypný vozeň s uhlím",
+   "c": 3400
+  },
+  "FAN": {
+   "n": "Výsypný vozeň so štrkom",
+   "c": 3400
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",

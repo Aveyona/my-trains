@@ -37,9 +37,9 @@ function sggmrss() {
 export const ZK = [10.81, 4.68, -4.68, -10.81];
 
 let PG = null; const PM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.25 });
-/** podvozok Y25: rázvor 1,8 m, rám s prehnutými bočnicami a vinutými pružinami */
-function y25() {
+/** podvozok Y25 (dz = o koľko je posunutý pozdĺž vozňa): rázvor 1,8 m, rám s prehnutými bočnicami a vinutými pružinami */
+export function y25(dz = 0) {
   if (!PG) { const f = new Builder(), C = 0x3a3e40; for (const s of [-1, 1]) { f.box(s * 1.0, 0.66, 0, 0.14, 0.24, 1.0, C); for (const e of [-1, 1]) { f.box(s * 1.0, 0.76, e * 0.86, 0.14, 0.16, 0.86, C).box(s * 1.0, 0.68, e * 0.45, 0.14, 0.3, 0.12, C).box(s * 1.02, 0.46, e * 0.9, 0.2, 0.26, 0.28, 0x2d3234).rod([s * 1.12, 0.46, e * 0.9], [s * 1.16, 0.46, e * 0.9], 0.1, 0x8a8f91, 12).box(s * 1.0, 0.6, e * 1.3, 0.16, 0.2, 0.08, C); for (const k of [-0.24, 0.24]) for (let i = 0; i < 4; i++) f.rod([s * 1.02, 0.42 + i * 0.065, e * 0.9 + k], [s * 1.02, 0.46 + i * 0.065, e * 0.9 + k], 0.075, i % 2 ? 0x6d7274 : 0x55595b, 10); } } f.box(0, 0.7, 0, 2.0, 0.22, 0.42, C); for (const e of [-1, 1]) { f.box(0, 0.72, e * 1.3, 2.0, 0.12, 0.09, C); for (const s of [-0.75, 0.75]) f.box(s, 0.5, e * 1.41, 0.12, 0.34, 0.05, 0x55595b); } PG = f.build(); }
-  const B = new THREE.Group(), m = new THREE.Mesh(PG, PM), w = []; m.castShadow = true; B.add(m); for (const z of [-0.9, 0.9]) { const q = naprava(); q.position.z = z; w.push(...q.userData.wheels); B.add(q); } B.userData.wheels = w; return B;
+  const B = new THREE.Group(), m = new THREE.Mesh(PG, PM), w = []; m.castShadow = true; m.position.z = dz; B.add(m); for (const z of [-0.9, 0.9]) { const q = naprava(); q.position.z = z + dz; w.push(...q.userData.wheels); B.add(q); } B.userData.wheels = w; return B;
 }
-export const SGM = { ...V('SGM', 'Kĺbový vozeň na kontajnery', 'Sggmrss', 29.59, CAP, 110000, sggmrss), stred: 1, podv: y25, texty: [-1, 1].flatMap((e) => [['Sggmrss 90´', 0.17, 0.86, e * 5.9, '#23282b', 1.208], ['29,59 m   29,5 t', 0.09, 0.66, e * 5.9, '#23282b', 1.208]]) };
+export const SGM = { ...V('SGM', 'Kĺbový vozeň na kontajnery', 'Sggmrss', 29.59, CAP, 110000, sggmrss), stred: 1, podv: () => y25(), texty: [-1, 1].flatMap((e) => [['Sggmrss 90´', 0.17, 0.86, e * 5.9, '#23282b', 1.208], ['29,59 m   29,5 t', 0.09, 0.66, e * 5.9, '#23282b', 1.208]]) };
