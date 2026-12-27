@@ -79,5 +79,5 @@ for i,v in V.items():
     f=list(FA.get(i,[0,0,0]));f[0]=ST.get(i,0);
     if i in VLASTNE: q=VLASTNE[i];ok=q['sloh'];f=[256+int(q['stena'],16),1+int(q['strecha'],16),1+int(q['helma'],16)]
     out.append([round(lo*1e6),round(la*1e6),D(v['gr']),D(math.degrees(g)),ok|kr<<3,*f,parts,T])
-for z in ZVONICE: out.append([round(z['p'][0]*1e6),round(z['p'][1]*1e6),D(z['nm']),D(z['uhol']),z['sloh']|z['kriz']<<3,256+int(z['stena'],16),1+int(z['strecha'],16),1+int(z['helma'],16),[vl_cast(*c) for c in z['casti']],[[D(a) for a in w[:5]]+[w[5],0,[]] for w in z['veze']]])
+for z in ZVONICE: out.append([round(z['p'][0]*1e6),round(z['p'][1]*1e6),D(z['nm']),D(z['uhol']),z['sloh']|z['kriz']<<3,256+int(z['stena'],16),1+int(z['strecha'],16),1+int(z['helma'],16),[vl_cast(*c) for c in z['casti']],[[D(a) for a in w[:5]]+[w[5],[D(a) for a in w[6]] if w[6] else 0,[D(a) for a in w[7]]] for w in z['veze']]])
 json.dump(dict(v=out),open(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json','w'),separators=(',',':'));print(len(out),st,os.path.getsize(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json'),'fi',math.degrees(fi))
