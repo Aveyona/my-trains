@@ -216,6 +216,7 @@ function mytn_sync( WP_REST_Request $q ) {
 			mytn_push_zacal( $uid );
 		}
 		mytn_navrat_spat( $uid, $data, $now );
+		mytn_trasa_pridaj( $uid, $data, $now );
 	}
 	mytn_navrat_spadnuti( $now );
 	if ( $data && mytn_rozhodca_zrazky( $uid, $data, $rez, $now ) ) {

@@ -52,6 +52,7 @@ function mytn_misie_install() {
   gvd bigint(20) unsigned NOT NULL DEFAULT 0,
   data varchar(200) NOT NULL DEFAULT '',
   hod tinyint(3) unsigned NOT NULL DEFAULT 0,
+  trasa varchar(160) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   KEY hrac (user_id,stav),
   KEY gvd (gvd)
@@ -325,6 +326,10 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$prace = 'servis' === $m->druh ? max( 0, min( (int) ( $dat['prace'] ?? 0 ), (int) ( $in['prace'] ?? 0 ) ) ) : 0;
 	if ( $now - (int) $m->start < $m->km / 1.25 / 175 * 3600000 + $prace * 35000 ) {
 		return new WP_Error( 'misia', 'Misia skončila príliš rýchlo, odmenu nemožno pripísať.', array( 'status' => 409 ) );
+	}
+	$zle = mytn_trasa_over( $uid, $m, $now );
+	if ( $zle ) {
+		return $zle;
 	}
 	$cak   = $m->gvd ? max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 : 0; // čakanie na križovanie nie je meškanie hráča
 	$mes   = max( 0, (int) round( ( $now - $cak - (int) $m->plan ) / 60000 ) );

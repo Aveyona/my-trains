@@ -42,6 +42,7 @@ require_once MYTN_DIR . 'includes/zmena.php';
 require_once MYTN_DIR . 'includes/zaznam.php';
 require_once MYTN_DIR . 'includes/upozornenia.php';
 require_once MYTN_DIR . 'includes/rozhodca.php';
+require_once MYTN_DIR . 'includes/trasa.php';
 require_once MYTN_DIR . 'includes/rebricek.php';
 require_once MYTN_DIR . 'includes/server.php';
 require_once MYTN_DIR . 'includes/mapy.php';

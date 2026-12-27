@@ -123,6 +123,10 @@ function mytn_pret_zastavka( $uid, $m, $in, $now ) {
 	for ( $k = $d['i'] + 1; $k <= $i; $k++ ) {
 		$min += mytn_gvd_km( $st, $p['z'][ $k - 1 ]['st'], $p['z'][ $k ]['st'] ) / 165 * 3600;
 	}
+	$zle = $i === count( $p['z'] ) - 1 ? mytn_trasa_over( $uid, $m, $now ) : null;
+	if ( $zle ) {
+		return $zle;
+	}
 	$dc = $c - (int) $d['c'];
 	if ( $dc < $min || $dc > ( $now - (int) $d['t'] ) / 1000 + 20 || $r < (int) $d['r'] || $r > 999999 ) {
 		return new WP_Error( 'preteky', 'Nameraný čas nesedí, zastávka sa nezapočítala.', array( 'status' => 409 ) );

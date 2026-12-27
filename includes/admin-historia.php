@@ -75,5 +75,7 @@ function mytn_admin_historia() {
 	if ( ! $n ) {
 		echo '<tr><td colspan="4">V tomto období sa nič nestalo.</td></tr>';
 	}
-	echo '</tbody></table>' . ( $n > 500 ? '<p>Zobrazených je najnovších 500 z ' . (int) $n . ' záznamov.</p>' : '' ) . '<p class="description">Server si históriu pamätá 30 dní.</p></div>';
+	echo '</tbody></table>' . ( $n > 500 ? '<p>Zobrazených je najnovších 500 z ' . (int) $n . ' záznamov.</p>' : '' ) . '<p class="description">Server si históriu pamätá 30 dní.</p>';
+	mytn_trasa_admin();
+	echo '</div>';
 }
