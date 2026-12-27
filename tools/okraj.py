@@ -94,7 +94,7 @@ for ci, (nm, lo0, la0, *_) in enumerate(ix['c']):
             if a < 11: k = BUDA
             elif lu == 5: k = CHATKA if a < 70 else DOM
             elif lu == 6 or (12 <= a < 42 and male >= 2): k = GARAZ
-            elif lev > 3: k = PANELAK
+            elif lev > 3 and not (lu in (2, 4) and a > 300): k = PANELAK
             elif a < 28: k = GARAZ if lu in (1, 3) and a > 14 and hs(b['id'], 1) < .45 else BUDA
             elif lu == 2: k = HALA if a > 260 else SKLAD if a > 60 else BUDA
             elif lu == 4: k = MASTAL if a > 110 else BUDA if a < 45 else DOM

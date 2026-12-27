@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.267.0', '27. 12. 2026', 'Fasády Ružomberok – Žilina, priemyselné budovy už nie sú paneláky (732 hál), farby ostatných domov podľa skutočného podielu fasád' ),
 		array( '0.266.0', '27. 12. 2026', 'Fasády podľa pohľadu z ulice pokračujú z Kráľovej Lehoty cez Poprad, Spišskú Novú Ves a Kysak až do Košíc, spolu 460 budov. Úsek je v Map editore tmavomodrý.' ),
 		array( '0.265.0', '27. 12. 2026', 'Depá pri staniciach, oprava za polovicu a nakladanie v skladoch' ),
 		array( '0.264.0', '27. 12. 2026', 'Polia bez svetlých kruhov a bez náhodných stromov uprostred. Koľajnice po traktore pokračujú plynulo aj v diaľke.' ),
