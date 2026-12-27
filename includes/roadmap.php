@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.407.0', '27. 12. 2026', 'Nový, krajší zvuk tlačidiel: krátky čistý tón ako na drevenej marimbe, naladený k hudbe v menu' ),
 		array( '0.406.0', '27. 12. 2026', 'Pri domoch kosí záhradný traktorík, suší sa bielizeň a na jeseň a v zime si ľudia skladajú drevo. V zime stoja pri lese kŕmidlá s jeleňmi, na jar je viac mláďat a na jeseň a na jar letia nad traťou kliny husí.' ),
 		array( '0.405.0', '27. 12. 2026', 'Hudba hrá už od začiatku načítavania hry. Tlačidlá v celej hre majú zvuk kliknutia, hlasitosť nastavíš v Nastaveniach zvuku' ),
 		array( '0.404.0', '27. 12. 2026', 'Nový reštauračný vozeň WRRmeer: reštaurácia s 24 miestami, kuchyňa, bar a bistro s 18 miestami. Čašník príde k stolu aj tu. Zaradený do rýchlika Bmz, expresu a InterCity.' ),
