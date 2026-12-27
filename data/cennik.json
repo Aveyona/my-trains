@@ -258,14 +258,6 @@
    "n": "Oddielový klimatizovaný vozeň Bmz",
    "c": 12000
   },
-  "ZAS": {
-   "n": "Cisterna",
-   "c": 3600
-  },
-  "ZAE": {
-   "n": "Cisterna, čierna",
-   "c": 3600
-  },
   "GAG": {
    "n": "Krytý vozeň",
    "c": 3900
@@ -353,6 +345,14 @@
   "EAM": {
    "n": "Krátky vysokostenný vozeň",
    "c": 3300
+  },
+  "ZAE": {
+   "n": "Cisterna s vyhrievaním",
+   "c": 3300
+  },
+  "ZAS": {
+   "n": "Cisterna bez vyhrievania",
+   "c": 3500
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",

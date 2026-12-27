@@ -1,4 +1,4 @@
-// Nákladné vozne: cisterna, krytý, kontajnery, autá. Do vnútra sa nechodí (nakl), každý má vlastné rozmery (roz).
+// Nákladné vozne: krytý, kontajnery, autá. Do vnútra sa nechodí (nakl), každý má vlastné rozmery (roz).
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { car } from '../../auta.js';
@@ -16,12 +16,6 @@ export function ram(L, col, sirka = 2.7) {
 export function hromada(b, w, l, y, vys, col, r) {
   const nx = 9, nz = Math.round(l / 0.55), h = [], c = new THREE.Color(col); for (let j = 0; j <= nz; j++) { h.push([]); for (let i = 0; i <= nx; i++) { const u = Math.abs(i / nx * 2 - 1), v = Math.abs(j / nz * 2 - 1); h[j].push(y + vys * (1 - u * u) * (1 - v ** 6) * (0.72 + 0.28 * Math.sin(j * 0.9) ** 2) + (r() - 0.5) * 0.16); } }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const X = (k) => -w / 2 + w * k / nx, Z = (k) => -l / 2 + l * k / nz, a = [X(i), h[j][i], Z(j)], q = [X(i + 1), h[j][i + 1], Z(j)], d = [X(i + 1), h[j + 1][i + 1], Z(j + 1)], e = [X(i), h[j + 1][i], Z(j + 1)], f = (k) => c.clone().multiplyScalar(k).getHex(); b.tri(a, e, d, f(0.75 + r() * 0.5)); b.tri(a, d, q, f(0.75 + r() * 0.5)); }
-}
-function cisterna(plast, pas) {
-  const L = 14.5, b = ram(L, DK, 2.5), l = 11.6, y = 2.72, R = 1.42, M = (z, s) => new THREE.Matrix4().makeScale(R, R, 0.42).setPosition(0, y, z * s); b.geo(new THREE.CylinderGeometry(R, R, l, 40, 1, true), plast, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, y, 0)); for (const s of [-1, 1]) b.geo(new THREE.SphereGeometry(1, 32, 16), plast, M(l / 2, s));
-  b.geo(new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.5, 40, 1, true), pas, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, y, 0)); for (const z of [-4.4, -2.1, 2.1, 4.4]) { b.geo(new THREE.CylinderGeometry(R + 0.02, R + 0.02, 0.07, 40, 1, true), OC, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, y, z)); } for (const z of [-4.4, 4.4]) for (const s of [-1, 1]) b.box(s * 0.85, 1.42, z, 0.5, 0.5, 0.5, DK, 0).box(s * 0.62, 1.3, z, 0.9, 0.24, 0.4, DK);
-  b.rod([0, y + R - 0.1, 0], [0, y + R + 0.2, 0], 0.34, plast, 22).rod([0, y + R + 0.2, 0], [0, y + R + 0.25, 0], 0.38, OC, 22); b.box(0, y + R + 0.03, 1.4, 0.7, 0.03, 1.9, OC).box(0, y + R + 0.03, -1.4, 0.7, 0.03, 1.9, OC); for (const s of [-1, 1]) { b.rod([s * 0.35, y + R + 0.5, -2.3], [s * 0.35, y + R + 0.5, 2.3], 0.018, OC, 6); for (const z of [-2.3, 0.9, -0.9, 2.3]) b.rod([s * 0.35, y + R, z], [s * 0.35, y + R + 0.5, z], 0.016, OC, 6); }
-  for (const s of [-1, 1]) { for (const k of [-0.2, 0.2]) b.rod([s * 1.52, 1.2, s * 0.6 + k], [s * 0.45, y + R + 0.1, s * 0.6 + k], 0.018, OC, 6); for (let i = 0; i < 9; i++) { const t = i / 9; b.rod([s * (1.52 - 1.07 * t), 1.2 + (y + R - 1.1) * t, s * 0.6 - 0.2], [s * (1.52 - 1.07 * t), 1.2 + (y + R - 1.1) * t, s * 0.6 + 0.2], 0.013, OC, 6); } b.box(s * 1.43, y, 2.9, 0.02, 0.42, 0.42, 0xe8731c).box(s * 1.443, y, 2.9, 0.01, 0.03, 0.4, 0x111111); } b.rod([0, 0.95, 0], [0, 1.3, 0], 0.12, OC, 12).rod([-1.2, 0.95, 0], [1.2, 0.95, 0], 0.07, OC, 10); return b;
 }
 /** dutá skriňa krytého vozňa: otvor dverí po oboch stranách od −o do o, podlaha, strop, čelá; vnútro svetlé drevo */
 export function skrina2(b, l, y0, y1, w, col, o, hor = 3.28) {
@@ -54,13 +48,11 @@ function autovozen() {
   b.box(0, 1.2, 0, 2.7, 0.05, l, 0x55595b).box(0, 2.98, 0, 2.7, 0.06, l, 0x9aa0a2); for (const s of [-1, 1]) { for (let i = 0; i <= 6; i++) b.box(s * 1.36, 2.2, -l / 2 + l * i / 6, 0.09, 2.1, 0.12, 0x9aa0a2); for (const y of [2.98, 3.4]) b.box(s * 1.38, y, 0, 0.05, 0.1, l, 0x9aa0a2); }
   const nk = b.nk = new Builder(), ot = NOS(G) > 0 ? -1 : 1; nk.casti = []; nk.farby = []; for (const y of [3.01, 1.225]) for (let i = 0; i < 4; i++) { const z = -l / 2 + l * (i + 0.5) / 4, t = F[r() * 6 | 0]; nk.farby.push(t); for (let k = 0; k < P.count; k++) { nk.p.push(ot * P.getX(k), P.getY(k) + y, ot * P.getZ(k) + z); nk.n.push(ot * N.getX(k), N.getY(k), ot * N.getZ(k)); const w = C.getX(k) > 0.5 && Math.abs(C.getX(k) - C.getZ(k)) < 0.05; nk.c.push(...(w ? t : [C.getX(k), C.getY(k), C.getZ(k)])); } nk.casti.push(nk.p.length / 3); } return b;
 }
-/** prázdne hmotnosti v kg: Eanos, Gbqs, Hbis, Hadgs, Taes, Rilns, Uacs, Zacns, Falls, Falns, Snps, Res, Eas a Eamos podľa skutočných vozňov, ostatné sú odhad */
-const TARA = { EAS: 22700, EAM: 20800, FAL: 26800, FAN: 26500, ZAS: 22500, ZAE: 23000, GAG: 24500, SGS: 20000, RES: 25000, LAA: 27000, EAN: 25000, ES: 11700, GBQ: 15000, HBI: 15500, HAD: 25000, HIR: 30750, SGM: 29500, SNP: 25000, TAE: 24400, RIL: 24000, SHI: 22500, UAC: 25000, ZAC: 22900, TDS: 12900 };
+/** prázdne hmotnosti v kg: Eanos, Gbqs, Hbis, Hadgs, Taes, Rilns, Uacs, Zacns, Falls, Falns, Snps, Res, Eas, Eamos, Zaes a Zas podľa skutočných vozňov, ostatné sú odhad */
+const TARA = { EAS: 22700, EAM: 20800, FAL: 26800, FAN: 26500, ZAS: 23700, ZAE: 26000, GAG: 24500, SGS: 20000, RES: 25000, LAA: 27000, EAN: 25000, ES: 11700, GBQ: 15000, HBI: 15500, HAD: 25000, HIR: 30750, SGM: 29500, SNP: 25000, TAE: 24400, RIL: 24000, SHI: 22500, UAC: 25000, ZAC: 22900, TDS: 12900 };
 /** f = skladačka vozňa; f().nk = náklad zvlášť (casti = hranice kusov, nh = o koľko klesne sypký náklad, keď je vozeň prázdny) */
 export const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, tara: TARA[id], nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass }, exterier: () => { const b = f(), k = b.nk; let naklad; if (k) { naklad = k.build(); Object.assign(naklad.userData, { casti: k.casti, farby: k.farby, nh: b.nh || 0, deli: k.deli }); } const telo = b.build(); if (b.cela) telo.userData.cela = b.cela; return { telo, naklad, kryty: b.kryty, deli: b.deli }; } });
 export const NAKLADNE = {
-  ZAS: V('ZAS', 'Cisterna', 'Zas', 14.5, 4.7, 76000, () => cisterna(0xc9cccb, 0x2459a6)),
-  ZAE: V('ZAE', 'Cisterna, čierna', 'Zaes', 14.5, 4.7, 78000, () => cisterna(0x26292b, 0xe8731c)),
   GAG: V('GAG', 'Krytý vozeň', 'Gags', 16.5, 5.5, 60000, kryty),
   SGS: V('SGS', 'Plošinový vozeň s kontajnermi', 'Sgnss', 19.74, 7.1, 74000, kontajnery),
   LAA: V('LAA', 'Vozeň na autá', 'Laaers', 20.4, 7.3, 38000, autovozen),

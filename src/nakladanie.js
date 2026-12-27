@@ -8,6 +8,7 @@ import { POZY } from './clen.js';
 import { efekty } from './efekty.js';
 import { NakladanieAut } from './nakladanie-auta.js';
 import { ram, paleta } from './modely/vagony/nakladne.js';
+import { ZV } from './modely/vagony/cisterny.js';
 import { balik } from './modely/vagony/res.js';
 import { podvozok } from './modely/vagony/spolocne.js';
 
@@ -30,7 +31,7 @@ const PRACE = {
   GAG: VOZIK([0, 0]), GBQ: VOZIK([0, 0]), TAE: VOZIK([0, 0]), HBI: VOZIK([3.18, -3.18]), HAD: VOZIK([5.7, -5.7]), HIR: VOZIK([10.23, 3.79, -3.79, -10.23]), RIL: VOZIK([5, -5]),
   TDS: { n: 'dopravnik', z: [2.0, -2.0], zvuk: 60 },
   // ventil = [x, y] prípojky na bližšom boku vozňa, plast = farba čerpacieho stroja
-  ZAS: { n: 'cerpadlo', z: [0], ventil: [1.2, 0.95], plast: 0xc8651b, zvuk: 120 }, ZAE: { n: 'cerpadlo', z: [0], ventil: [1.2, 0.95], plast: 0xc8651b, zvuk: 120 }, ZAC: { n: 'cerpadlo', z: [0], ventil: [1.2, 0.86], plast: 0x2b66ad, zvuk: 120 },
+  ZAS: { n: 'cerpadlo', z: [ZV.ZAS], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAE: { n: 'cerpadlo', z: [ZV.ZAE], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAC: { n: 'cerpadlo', z: [0], ventil: [1.2, 0.86], plast: 0x2b66ad, zvuk: 120 },
   UAC: { n: 'cerpadlo', z: [0], ventil: [1.18, 1.38], plast: 0xd9dcd8, zvuk: 150, vzduch: 1 },
 };
 const ZL = 0xe3a81c, DK = 0x23272a, KO = 0x7d8387, POL = 2.7, RAMENO = 2.9, HL = Math.PI / 2;
