@@ -3,6 +3,7 @@
 
 Použitie:  python3 tools/okraj.py <raw> <cesty> assets/siet assets/okraj [orto.json alebo stromy.json]   (treba numpy a opencv)
 raw, cesty = priečinky s odpoveďami Overpass (out tags geom) po štvorcoch siete; orto.json = farby striech a stromy z ortofotomozaiky (tools/orto.py)
+Po každom spustení treba znova zapísať fasády: python3 tools/fasady.py
 Druh budovy bez značky v mape sa odhadne podľa veľkosti, susedov a využitia územia. Ploty záhrad k trati, ktoré v mape chýbajú, sú doplnené odhadom.
 Výstup (dlaždice 11): o = začiatok v 1e-6 stupňa, b = [dx, dy, druh, podlažia, strecha, farba strechy, farba stien, smer/10°], s = [dx, dy, druh stromu, mierka %], p = [druh plotu, výška dm, body...]
 Údaje © prispievatelia OpenStreetMap (ODbL); stromy High Resolution Canopy Height Maps © Meta, WRI (CC BY 4.0); farby striech Ortofotomozaika SR © GKÚ Bratislava, NLC (CC BY 4.0).

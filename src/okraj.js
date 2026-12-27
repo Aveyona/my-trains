@@ -5,11 +5,12 @@ import { hash2, MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';
 import STRECHY from './strechy.json';
 
-export const VER = 4, ZO = 11;
+export const VER = 5, ZO = 11;
 /** druhy budov v údajoch */
 export const DRUH = { DOM: 1, GARAZ: 2, PANELAK: 3, HALA: 4, SKLAD: 5, MASTAL: 6, BUDA: 7, CHATKA: 8, SKLENIK: 9, OBCHOD: 10, UZITOK: 11, KOSTOL: 12, TRAFO: 13, RUINA: 14, PRISTRESOK: 15, VODOJEM: 16 };
 /** farby [strecha, stena] z údajov: poradie je rovnaké ako v tools/okraj.py */
 export const FARBY = [null, [0.30, 0.085, 0.045], [0.36, 0.14, 0.07], [0.17, 0.075, 0.05], [0.10, 0.06, 0.045], [0.07, 0.07, 0.072], [0.20, 0.20, 0.195], [0.42, 0.42, 0.40], [0.66, 0.66, 0.64], [0.08, 0.14, 0.09], [0.06, 0.11, 0.22], [0.24, 0.17, 0.11], [0.72, 0.66, 0.52], [0.70, 0.55, 0.28], [0.62, 0.36, 0.22], [0.60, 0.42, 0.38], [0.42, 0.56, 0.36], [0.36, 0.50, 0.64]];
+const FAS = new Map(), farbaSteny = (w) => { if (!(w >= 32768)) return FARBY[w]; let f = FAS.get(w); if (!f) FAS.set(w, f = [10, 5, 0].map((b) => (((w >> b & 31) + 0.5) / 32) ** 2.2)); return f; }; // fasáda videná z ulice (tools/fasady.py)
 for (const [i, f] of STRECHY.entries()) FARBY[20 + i] = f; // skutočné farby striech z leteckých snímok
 export const PLOT = { PLETIVO: 1, DOSKY: 2, BETON: 3, PLECH: 4, ZIVY: 5, MUR: 6, MURIK: 7 };
 
@@ -55,7 +56,7 @@ export function objekt(B, g, n, q, ox, oz, gy, H) {
   /** sedlová strecha nad celým obdĺžnikom */
   const sedlo = (h, c, vys, st, pr = 0.35) => { if (mer && q.r > 0.2) vys = q.r; const Q = (a, s, y) => [a * R.ux - s * R.uz, y, a * R.uz + s * R.ux], t = y0 + h, m = (R.c0 + R.c1) / 2, d = pr * vys / (W / 2), a0 = R.a0 - pr, a1 = R.a1 + pr, c0 = R.c0 - pr, c1 = R.c1 + pr, r0 = Q(a0, m, t + vys), r1 = Q(a1, m, t + vys), A = Q(a0, c0, t - d), D2 = Q(a1, c0, t - d), F = Q(a0, c1, t - d), G = Q(a1, c1, t - d), U = [O, O, [0, 3, 0], [0, 3, 0]], sf = kr(c, 0.55);
     quad(D2, A, r0, r1, c, U); quad(F, G, r1, r0, c, U); quad(A, D2, r1, r0, sf); quad(G, F, r0, r1, sf); for (const [a, s] of [[R.a0, 0], [R.a1, 1]]) { const x = Q(a, R.c0, t), y = Q(a, R.c1, t), z = Q(a, m, t + vys - 0.02); s ? tri(y, x, z, st) : tri(x, y, z, st); } return t + vys; };
-  const cel = (a) => { let b = dl[0], m = -2; for (const e of E) { if (e.l < 1.9) continue; const s = e.nx * Math.cos(a) + e.nz * Math.sin(a); if (s > m) { m = s; b = e; } } return b; }, stF = FARBY[q.f], omF = FARBY[q.w];
+  const cel = (a) => { let b = dl[0], m = -2; for (const e of E) { if (e.l < 1.9) continue; const s = e.nx * Math.cos(a) + e.nz * Math.sin(a); if (s > m) { m = s; b = e; } } return b; }, stF = FARBY[q.f], omF = farbaSteny(q.w);
 
   if (k === D.GARAZ) {
     const h = od(2.45), c = omF || OM[(id >>> 3) % OM.length], s = stF || [0.11, 0.105, 0.10], e = cel(q.a), m = Math.max(1, Math.round(e.l / 3.4)); steny(h, c);
@@ -100,7 +101,7 @@ export function objekt(B, g, n, q, ox, oz, gy, H) {
 }
 /** rodinný dom, o ktorom mapa vie výšku, farbu alebo strechu: predpis pre bežné kreslenie domov */
 export function predpis(q, ax, az, juh) {
-  if (!q || (!q.l && !q.f && !q.w && !q.s && !q.h)) return null; const mer = q.h > 1.5; const id = hash2(Math.round(ax * 2), Math.round(az * 2)), S = juh ? [[0.33, 0.10, 0.05], [0.26, 0.09, 0.05], [0.36, 0.13, 0.07]] : [[0.13, 0.05, 0.035], [0.10, 0.095, 0.09], [0.24, 0.075, 0.045], [0.16, 0.12, 0.09]], stena = FARBY[q.w] || OM[id % OM.length];
+  if (!q || (!q.l && !q.f && !q.w && !q.s && !q.h)) return null; const mer = q.h > 1.5; const id = hash2(Math.round(ax * 2), Math.round(az * 2)), S = juh ? [[0.33, 0.10, 0.05], [0.26, 0.09, 0.05], [0.36, 0.13, 0.07]] : [[0.13, 0.05, 0.035], [0.10, 0.095, 0.09], [0.24, 0.075, 0.045], [0.16, 0.12, 0.09]], stena = farbaSteny(q.w) || OM[id % OM.length];
   return { stena, strecha: FARBY[q.f] || S[(id >>> 4) % S.length], t: q.s === 1 || q.s === 5 ? 'p' : q.s === 3 ? 'v' : 's', kolmo: q.s === 4, hreb: mer && q.s > 1 && q.s < 5 ? Math.max(0.4, q.r) : 0, zmer: mer, h: mer ? q.h : q.l ? q.l * 2.75 + 0.65 + (q.s === 1 ? 0.3 : 0) : 3.4 + (id % 3) * 0.9, j: 1, k: 0, r: 0.6 + (id >>> 7) % 4 * 0.09, o: id % 3 ? null : stena.map((c) => c * 0.72) };
 }
 
