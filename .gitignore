@@ -5,3 +5,4 @@ node_modules/
 Thumbs.db
 server/premavka/zostavene/
 __pycache__/
+server/mapy/zostavene/
