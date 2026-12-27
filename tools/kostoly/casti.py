@@ -44,6 +44,7 @@ for i,o in O.items():
             while f>0 and s[f-1]>s[e]*.9: f-=1
             if (e-f)*.5>=1.5 and s[e]>=1.6: best=(f,e);break
         if best: f,e=best;w=float(np.median(s[f:e+1]));za=float(z[f])
+        elif v['mx']-rz<5 and s[-1]>6.2 and s[-1]>1.4*s[max(0,len(s)-4)]: continue # hrebeň strechy, nie veža
         else: e=len(z)-1;w=float(s[e]);za=float(z[e]);f=e
         he=[(round(float(z[q]),1),round(float(s[q]),2)) for q in range(f)]
         top=v['mx'];n,lab=cv2.connectedComponents((H>=za-.4).astype(np.uint8),connectivity=4);k=(lab==lab[v['py'],v['px']]);r_,q_=np.nonzero(k);
@@ -110,6 +111,7 @@ for i,o in O.items():
         A_,B_=C[a_],C[b_];na,nb=A_[0].area,B_[0].area
         if abs(A_[2]-B_[2])<1.5 and abs((A_[0].bounds[3]-A_[0].bounds[1])-(B_[0].bounds[3]-B_[0].bounds[1]))<2.5:
             e_,h_=(A_[1]*na+B_[1]*nb)/(na+nb),(A_[2]*na+B_[2]*nb)/(na+nb);C[a_]=(A_[0],e_,h_,A_[3]);C[b_]=(B_[0],e_,h_,B_[3])
+    gl=max([C[q] for q in ix],key=lambda q:q[0].area) if ix else (0,0,0);ne=min(gl[1],gl[2]-1.5);C=[(p_,max(min(e_,gl[2]-1.5),ne*.92),min(max(h_,ne*.92+1.5),gl[2]),y_) if y_[0]=='r' else (p_,e_,h_,y_) for p_,e_,h_,y_ in C] # rameno má odkvap ako loď
     out=[]
     C=[(max(kusy(t.simplify(.3).buffer(0),0),key=lambda p:p.area),a,b,c) for t,a,b,c in C if kusy(t.simplify(.3).buffer(0),0)]
     for t,ev,hr_,ty in C:

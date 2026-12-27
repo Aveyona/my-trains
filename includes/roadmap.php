@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.408.0', '27. 12. 2026', 'Kostoly podľa skutočnosti: 2 296 kostolov, kaplniek a synagóg do 2,5 km od tratí má skutočný pôdorys, výšku a tvar veže z laserového skenovania a farbu strechy z leteckých snímok; v noci sú nasvietené' ),
 		array( '0.407.0', '27. 12. 2026', 'Nový, krajší zvuk tlačidiel: krátky čistý tón ako na drevenej marimbe, naladený k hudbe v menu' ),
 		array( '0.406.0', '27. 12. 2026', 'Pri domoch kosí záhradný traktorík, suší sa bielizeň a na jeseň a v zime si ľudia skladajú drevo. V zime stoja pri lese kŕmidlá s jeleňmi, na jar je viac mláďat a na jeseň a na jar letia nad traťou kliny husí.' ),
 		array( '0.405.0', '27. 12. 2026', 'Hudba hrá už od začiatku načítavania hry. Tlačidlá v celej hre majú zvuk kliknutia, hlasitosť nastavíš v Nastaveniach zvuku' ),
