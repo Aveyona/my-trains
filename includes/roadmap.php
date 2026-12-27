@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.365.0', '27. 12. 2026', 'Po náraze je na rušni vidno pokrivený pluh a čelník, odreniny a pri silnom náraze aj rozbitý reflektor, na každom type. Vidia to aj ostatní hráči spolu s prachom na karosérii. Predok ti vyrovnajú v depe.' ),
 		array( '0.364.0', '27. 12. 2026', 'Vozeň Rilns prerobený podľa výkresu: sivé čelá, klanice, skladacia modrá plachta, náklad oceľových profilov a vlastná misia' ),
 		array( '0.363.0', '27. 12. 2026', 'Ploty nejdú ani cez cesty: pri ceste končia a za ňou pokračujú; stromy nestoja na vozovke' ),
 		array( '0.362.0', '27. 12. 2026', 'Keď vlak neopravuješ, začne sa v jazde online kaziť: ložisko podvozka, brzdy, motor alebo elektrina. Zastavíš a privoláš technika, ktorý príde autom a poruchu provizórne odstráni za 120 €. Ak sa to na trati nedá, vlak odtiahne iný rušeň do depa za 400 € a jazda sa skončí. Mechanici a záchranári po novom normálne kľačia.' ),

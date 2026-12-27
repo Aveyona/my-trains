@@ -8,19 +8,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** cena opravy pri úplnom opotrebovaní v percentách ceny vozidla: podvozok a kolesá, brzdy, motor, elektrina, náter, čistota, kontrola, znečistenie po zrážke, čelné sklo; posledná je krv na skle, tá sa umyje spolu so znečistením */
-const MYTN_OPRAVA = array( 3, 2, 4, 2, 2.5, 0.2, 0.4, 0.6, 0.9, 0 );
+/** cena opravy pri úplnom opotrebovaní v percentách ceny vozidla: podvozok a kolesá, brzdy, motor, elektrina, náter, čistota, kontrola, znečistenie po zrážke, čelné sklo, krv na skle (umyje sa spolu so znečistením) a pokrivený predok */
+const MYTN_OPRAVA = array( 3, 2, 4, 2, 2.5, 0.2, 0.4, 0.6, 0.9, 0, 1.5 );
 /** časť ceny opravy, keď vlak stojí v depe pri stanici */
 const MYTN_DEPO_ZLAVA = 0.5;
 /** časť ceny opravy požičaného vozidla, ktorú platí hráč */
 const MYTN_POZICANE = 0.5;
 
-/** Stav vozidla: desať čísel v stotinách percenta. */
+/** Stav vozidla: čísla v stotinách percenta. */
 function mytn_op( $r ) {
 	$o = array_map( 'intval', explode( ',', (string) ( $r->op ?? '' ) ) );
 	$p = array();
 	foreach ( MYTN_OPRAVA as $i => $x ) {
-		$ma  = $r->rusen ? true : ( 3 === $i ? ! empty( mytn_cennik()['v'][ $r->typ ]['o'] ) : ! in_array( $i, array( 2, 7, 8, 9 ), true ) );
+		$ma  = $r->rusen ? true : ( 3 === $i ? ! empty( mytn_cennik()['v'][ $r->typ ]['o'] ) : ! in_array( $i, array( 2, 7, 8, 9, 10 ), true ) );
 		$p[] = $ma ? max( 0, min( 10000, $o[ $i ] ?? 0 ) ) : 0;
 	}
 	return $p;
@@ -161,7 +161,7 @@ function mytn_poskod( $uid, $in, $now ) {
 	update_user_meta( $uid, 'mytn_poskod', $now );
 	$k = max( 0.2, min( 1, (float) ( $in['v'] ?? 0 ) / 90 ) );
 	$p = mytn_op( $r );
-	foreach ( array( 9, 7, 8, 0, 3, 4 ) as $i => $kam ) {
+	foreach ( array( 9, 7, 8, 0, 3, 4, 10 ) as $i => $kam ) {
 		$p[ $kam ] = (int) min( 10000, round( $p[ $kam ] + $T[ $co ][ $i ] * $k ) );
 	}
 	$p[6]  = 10000; // po zrážke treba kontrolu

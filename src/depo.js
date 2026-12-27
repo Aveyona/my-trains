@@ -162,7 +162,7 @@ export class Depo {
 
   /** opotrebenie vozidla a oprava */
   opot(v) {
-    const o = v.op || [], C = v.casti || [], ma = (i) => (v.rusen || ![2, 7, 8].includes(i)) && (i < 7 || o[i] > 0) && (i !== 3 || v.rusen || !(VAGONY[v.typ] || {}).nakl);
+    const o = v.op || [], C = v.casti || [], ma = (i) => i !== 9 && (v.rusen || ![2, 7, 8, 10].includes(i)) && (i < 7 || o[i] > 0) && (i !== 3 || v.rusen || !(VAGONY[v.typ] || {}).nakl);
     return `${v.oprava ? `<div class="dp-g"><button type="button" class="main" data-b="oprav">Opraviť všetko za ${suma(v.oprava)}</button></div><p class="dp-p">V depe pri stanici to celé stojí ${suma(lacnejsie(v))}.</p>` : ''}<div class="dp-op">${CASTI.map(([n, co], i) => (ma(i) ? `<div class="${o[i] > 7000 ? 'zle' : o[i] > 3000 ? 'str' : ''}"><span>${n}</span><i><u style="width:${Math.max(2, 100 - (o[i] || 0) / 100)}%"></u></i><span>${Math.round(100 - (o[i] || 0) / 100)} %</span>${ponuka(v, i) ? `<button type="button" data-co="${i}">${co} za ${suma(C[i])}</button>` : ''}</div>` : '')).join('')}</div>`;
   }
   /** požičané vozidlá, ktoré treba opraviť, a rušne znečistené vo voľnej jazde */

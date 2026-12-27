@@ -19,7 +19,7 @@ async function nacitaj() {
 export function obnov(K) { for (const k of K) if (rozloz(k) && VZHLAD.has(k)) vypytaj(k); }
 
 /** stav vozidiel hráča: kód (pri požičaných typ) → čísla podľa src/stav.js v stotinách percenta. Do 30 % sa nič nemení. */
-const NOVE = Array(10).fill(0), OPOT = new Map(), slabne = (kod, i, naj) => { const o = OPOT.get(kod); return o ? naj * Math.max(0, (o[i] - 3000) / 7000) : 0; };
+const NOVE = Array(11).fill(0), OPOT = new Map(), slabne = (kod, i, naj) => { const o = OPOT.get(kod); return o ? naj * Math.max(0, (o[i] - 3000) / 7000) : 0; };
 export const opotrebenie = (kod) => OPOT.get(kod) || NOVE;
 export function nastavOpotrebenie(kod, o) { OPOT.set(kod, o || NOVE); const m = ODVOD.get(kod) || POZIC.get(kod); if (m) m.prepocitaj(); }
 const POZIC = new Map();

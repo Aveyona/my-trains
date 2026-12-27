@@ -157,6 +157,7 @@ function mytn_poloha_clean( $d ) {
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
 		'pes'  => mytn_pesi_clean( $d['pes'] ?? null ),
 		'dv'   => mytn_dvere_clean( $d['dv'] ?? null ),
+		'pk'   => (int) $n( 'pk', 0, 1009, 0 ), // stopy na rušni: pokrivený predok v % krát 10 a stupeň prachu
 		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
 	);
 }
