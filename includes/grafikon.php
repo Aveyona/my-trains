@@ -86,6 +86,33 @@ function mytn_gvd( $gvd ) {
 	return array( 'cislo' => $t[0], 'typ' => strtok( $t[0], ' ' ), 'z' => $o );
 }
 
+/** Môže byť vlak z grafikonu teraz pri tomto mieste? Trať medzi stanicami nie je rovná a vlak môže meškať, preto s rezervou. */
+function mytn_gvd_pri( $gvd, $x, $y, $now ) {
+	$v = mytn_gvd( $gvd );
+	$s = mytn_stanice_siet();
+	if ( ! $v ) {
+		return false;
+	}
+	foreach ( $v['z'] as $i => $a ) {
+		$b = $v['z'][ $i + 1 ] ?? $a;
+		if ( $now < $a['pr'] - 1800000 || $now > $b['od'] + 14400000 || ! isset( $s[ $a['st'] ], $s[ $b['st'] ] ) ) {
+			continue;
+		}
+		$ax = $s[ $a['st'] ][1] / 1e7;
+		$ay = $s[ $a['st'] ][2] / 1e7;
+		$dx = ( $s[ $b['st'] ][1] / 1e7 - $ax ) * 73.2;
+		$dy = ( $s[ $b['st'] ][2] / 1e7 - $ay ) * 111.2;
+		$px = ( $x - $ax ) * 73.2;
+		$py = ( $y - $ay ) * 111.2;
+		$l  = $dx * $dx + $dy * $dy;
+		$k  = $l > 0 ? max( 0, min( 1, ( $px * $dx + $py * $dy ) / $l ) ) : 0;
+		if ( hypot( $px - $k * $dx, $py - $k * $dy ) <= 5 + 0.3 * sqrt( $l ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 function mytn_gvd_druh( $typ ) {
 	return array( 'Os' => 'osobak', 'REX' => 'osobak', 'Zr' => 'osobak', 'R' => 'rychlik', 'RRR' => 'rychlik', 'EN' => 'nocny', 'Pn' => 'naklad', 'Sl' => 'servis' )[ $typ ] ?? 'ic';
 }

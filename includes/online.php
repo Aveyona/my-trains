@@ -142,8 +142,8 @@ function mytn_poloha_clean( $d ) {
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
-		'misia' => mb_substr( sanitize_text_field( is_string( $d['misia'] ?? null ) ? $d['misia'] : '' ), 0, 40 ),
-		'vlak' => mb_substr( sanitize_text_field( is_string( $d['vlak'] ?? null ) ? $d['vlak'] : '' ), 0, 24 ),
+		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
+		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
 		'pes'  => mytn_pesi_clean( $d['pes'] ?? null ),
 		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
 	);
@@ -222,6 +222,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		mytn_server_ohlas( true );
 	}
 
+	$posl = empty( $in['poslat'] ) ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ts WHERE od = %d AND cas > %d", $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
 	foreach ( is_array( $in['poslat'] ?? null ) ? array_slice( $in['poslat'], 0, 5 ) : array() as $m ) {
 		$typ = is_array( $m ) ? ( $m['typ'] ?? '' ) : '';
 		if ( 'zasah' === $typ ) {
@@ -248,6 +249,9 @@ function mytn_sync( WP_REST_Request $q ) {
 			continue;
 		}
 		$text = mb_substr( sanitize_text_field( is_string( $m['text'] ?? null ) ? $m['text'] : '' ), 0, 200 );
+		if ( ++$posl > 30 || ( $komu > 0 && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $th WHERE user_id = %d AND cas > %d", $komu, $now - 60000 ) ) && ( ! $dis || $dis['id'] !== $komu ) ) ) { // phpcs:ignore WordPress.DB
+			continue; // najviac 30 správ za minútu a len hráčom, ktorí sú v hre
+		}
 		if ( $komu > 0 && ( '' !== $text || in_array( $typ, array( 'trasa', 'misia', 'nastup', 'nastupAno', 'nastupNie' ), true ) ) ) {
 			$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $komu, 'typ' => $typ, 'text' => $text, 'ciel' => max( -1, min( 5000, (int) ( $m['ciel'] ?? -1 ) ) ), 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 		}

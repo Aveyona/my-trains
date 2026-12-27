@@ -235,6 +235,14 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE gvd = %d AND stav = 'ide' LIMIT 1", $id ) ) ) { // phpcs:ignore WordPress.DB
 			return new WP_Error( 'vozne', 'Tento vlak vedie iný hráč.', array( 'status' => 409 ) );
 		}
+		$h = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND rezim = 'online' AND cas > %d", $uid, $now - 60000 ) ), true ); // phpcs:ignore WordPress.DB
+		$k = $h && ! empty( $h['pes'] ) ? $h['pes'] : array( $h['x'] ?? 0, $h['y'] ?? 0 );
+		if ( ! $h || ( ! mytn_gvd_pri( $id, $h['x'], $h['y'], $now ) && ! mytn_gvd_pri( $id, $k[0], $k[1], $now ) ) ) {
+			return new WP_Error( 'vozne', 'Tento vlak pri tebe nestojí.', array( 'status' => 409 ) );
+		}
+		if ( mytn_hav_casto( 'odtg', $uid, 20 ) ) {
+			return new WP_Error( 'vozne', 'Odtiahol si priveľa vlakov, skús to neskôr.', array( 'status' => 429 ) );
+		}
 		$o[] = array( $id, $now );
 		set_transient( 'mytn_odtiahnute', array_slice( $o, -60 ), DAY_IN_SECONDS );
 		return array( 'ok' => true );

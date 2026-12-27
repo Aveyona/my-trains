@@ -278,7 +278,11 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		$plan = min( $now + (int) ( $km / $p[2] * 3600000 * 1.6 ) + 1200000 + $pr * 180000, max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-		return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => $eur, 'xp' => $xp );
+		$id = (int) $wpdb->insert_id;
+		if ( $vy ) { // ponuka platí raz
+			$wpdb->delete( $wpdb->prefix . 'mytn_spravy', array( 'id' => (int) $in['ponuka'], 'komu' => $uid ), array( '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		}
+		return array( 'id' => $id, 'km' => $km, 'peniaze' => $eur, 'xp' => $xp );
 	}
 
 	$m = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d AND user_id = %d AND stav = 'ide'", (int) ( $in['id'] ?? 0 ), $uid ) ); // phpcs:ignore WordPress.DB
@@ -306,6 +310,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	}
 	if ( 'hotovo' !== $a ) {
 		return new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
+	}
+	if ( ! mytn_smie_odmenu( $uid ) ) {
+		return new WP_Error( 'misia', 'Odmena je len v jazde online.', array( 'status' => 409 ) );
 	}
 	// overenie: posledná poloha pri cieli a primeraný čas jazdy
 	if ( ! mytn_pri_stanici( $uid, $st[ (int) $m->ciel ], $now ) ) {

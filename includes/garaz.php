@@ -73,6 +73,12 @@ function mytn_text_slusny( $t ) {
 	return ! preg_match( '/(kokot|kurv|pic[aiou]|jeb[aeu]|chuj|hovn|curak|mrdk|buzerant|negr|cigan|heil|hitler|nazi|fuck|nigg|cunt|bitch)/', $t );
 }
 
+/** Krátky text, ktorý uvidia aj iní hráči: bez značiek a bez nadávok, inak prázdny. */
+function mytn_text_von( $t, $n ) {
+	$t = mb_substr( sanitize_text_field( is_string( $t ) ? $t : '' ), 0, $n );
+	return mytn_text_slusny( $t ) ? $t : '';
+}
+
 /** Vzhľad a úpravy vozidla. Čísla sú celé, aby sa staré a nové vrstvy dali porovnať. */
 function mytn_garaz_clean( $in, $rusen ) {
 	$in = is_array( $in ) ? $in : array();

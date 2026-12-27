@@ -12,7 +12,7 @@ import { stranka } from './stranka.mjs';
 import { VlakyNaTrati } from './vlaky.mjs';
 import { Zive } from './zive.mjs';
 
-const VER = '1.8.1', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk,https://mytrains.hedlajner.sk').split(',');
+const VER = '1.8.2', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk,https://mytrains.hedlajner.sk').split(',');
 const DEN = 864e5, F = (n) => path.join(DATA, n), citaj = (n, v) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return v; } }, zapis = (n, d) => { fs.writeFileSync(F(n) + '.tmp', typeof d === 'string' ? d : JSON.stringify(d)); fs.renameSync(F(n) + '.tmp', F(n)); }, log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 /** denné zálohy stavu a histórie v DATA/zalohy; keď je stav.json poškodený, použije sa najnovšia */
@@ -75,7 +75,9 @@ const srv = http.createServer(async (q, r) => {
   } catch (e) { log('chyba', e.message); if (!r.headersSent) js(400, { chyba: 'požiadavka' }); }
 });
 const zivo = new Zive(KLUC, st0.hash === HASH ? st0.vyh : [], () => VT), wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: { threshold: 1024 } });
-srv.on('upgrade', (q, s, h) => { const c = q.url.split('?')[0].replace(/^\/vlaky/, ''); if (c !== '/ws' || (q.headers.origin && !POVOD.includes(q.headers.origin)) || wss.clients.size > 500) { log('odmietnuté spojenie', String(q.headers.origin).slice(0, 80), c.slice(0, 40)); return s.destroy(); } wss.handleUpgrade(q, s, h, (w) => { w.zije = true; w.on('pong', () => { w.zije = true; }); w.on('error', () => {}); zivo.pridaj(w); w.send(JSON.stringify(cele())); }); });
+/** adresa hráča od Caddy; jedna adresa smie mať naraz najviac 25 spojení */
+const ip = (q) => String(q.headers['x-forwarded-for'] || '').split(',').pop().trim() || q.socket.remoteAddress, zIP = (q) => { const a = ip(q); let n = 0; for (const w of wss.clients) if (w.ip === a) n++; return n; };
+srv.on('upgrade', (q, s, h) => { const c = q.url.split('?')[0].replace(/^\/vlaky/, ''); if (c !== '/ws' || (q.headers.origin && !POVOD.includes(q.headers.origin)) || wss.clients.size > 500 || zIP(q) >= 25) { log('odmietnuté spojenie', String(q.headers.origin).slice(0, 80), c.slice(0, 40)); return s.destroy(); } wss.handleUpgrade(q, s, h, (w) => { w.zije = true; w.ip = ip(q); w.on('pong', () => { w.zije = true; }); w.on('error', () => {}); zivo.pridaj(w); w.send(JSON.stringify(cele())); }); });
 setInterval(() => { for (const w of wss.clients) { if (!w.zije) { w.terminate(); continue; } w.zije = false; w.ping(); } }, 30000);
 function posli(d) { if (typeof wss === 'undefined' || !wss.clients.size) return; const t = JSON.stringify(d); for (const w of wss.clients) if (w.readyState === 1 && w.bufferedAmount < 4e6) w.send(t); }
 for (const z of ['SIGTERM', 'SIGINT']) process.on(z, () => { uloz(); process.exit(0); });

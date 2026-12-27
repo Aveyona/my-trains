@@ -256,7 +256,7 @@ function mytn_editor_render() {
 <body>
 <div id="mytn-editor"><noscript><style>#mytn-enac{display:none}</style>Editor potrebuje zapnutý JavaScript.</noscript></div>
 <div id="mytn-enac" role="progressbar" aria-label="Načítanie mapy" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><div class="en"><b><?php echo $spravca ? 'Map editor' : 'Mapa krajiny'; ?></b><p role="status">Sťahujem editor…</p><ul></ul></div></div>
-<script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg ); ?>;</script>
+<script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 <script src="<?php echo esc_url( mytn_asset( 'editor-nac.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( mytn_asset( 'editor.js' ) ); ?>"></script>
 </body>

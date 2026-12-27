@@ -130,7 +130,7 @@ function mytn_rozhodca_zrazky( $uid, $d, $rez, $now ) {
 		}
 		$op = $b[10] * $z[10] < 0 && $b[3] > 1 && $z[3] > 1;
 		$ja = $b[3] >= $z[3];
-		$o  = mytn_hav_nahlas( $uid, array( 'gvd' => $d['gvd'], 'z' => array( 'typ' => $op ? 'oproti' : 'zozadu', 'sila' => min( 1, 0.2 + $vr / 22 ), 'x' => $d['x'], 'y' => $d['y'], 'zad' => ! $ja, 'poz' => $d, 'ja' => array( 'cislo' => $d['vlak'], 'v' => $b[3], 'naraza' => $ja, 'stalPred' => $z[3] < 0.5, 'brzdil' => true ), 'iny' => array( 'typ' => 'hrac', 'id' => $h, 'cislo' => $q['vlak'], 'v' => $z[3], 'naraza' => ! $ja, 'brzdil' => true ) ) ), $now );
+		$o  = mytn_hav_nahlas( $uid, array( 'gvd' => $d['gvd'], 'z' => array( 'typ' => $op ? 'oproti' : 'zozadu', 'sila' => min( 1, 0.2 + $vr / 22 ), 'x' => $d['x'], 'y' => $d['y'], 'zad' => ! $ja, 'poz' => $d, 'ja' => array( 'cislo' => $d['vlak'], 'v' => $b[3], 'naraza' => $ja, 'stalPred' => $z[3] < 0.5, 'brzdil' => true ), 'iny' => array( 'typ' => 'hrac', 'id' => $h, 'cislo' => $q['vlak'], 'v' => $z[3], 'naraza' => ! $ja, 'brzdil' => true ) ) ), $now, true );
 		return is_wp_error( $o ) ? 0 : $o['id'];
 	}
 	return 0;
