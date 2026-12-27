@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.279.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Trenčín – Leopoldov – Trnava a Bratislava – Galanta, úseky sú v Map editore hotové' ),
 		array( '0.278.0', '26. 12. 2026', 'Osemvozňová súprava sa volá Rýchlik a výber vlaku vysvetlí, že osobný vlak má najviac 5 vozňov' ),
 		array( '0.277.0', '27. 12. 2026', 'Pribudli cyklisti: jazdia po cestách a cyklotrasách, autá ich obiehajú, len keď v protismere nič nejde. Pri staniciach stoja odložené bicykle. Medzi ľuďmi sú starší s paličkou, rodičia s kočíkom, ľudia s nákupom a školáci s taškou.' ),
 		array( '0.276.0', '26. 12. 2026', 'Pri posune už neprichádzajú udalosti pre osobné vlaky, napríklad dym vo vozni' ),
