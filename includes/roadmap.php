@@ -66,8 +66,13 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+<<<<<<< Updated upstream
+		array( '0.331.0', '27. 12. 2026', 'Skutočné farby fasád sú prejdené pri všetkých tratiach na Slovensku, pribudli hotové úseky Rožňava – Haniska, Nové Zámky – Štúrovo a Kúty – Skalica' ),
 		array( '0.330.0', '27. 12. 2026', 'Na nástupišti občas čaká školský výlet v reflexných vestách s učiteľkou alebo partia turistov s ruksakmi. Na konci nástupišťa stoja fotografi, fotia vlaky a zamávajú ti, keď zahúkaš. Cestujúcemu na vozíku pomôže zamestnanec nastúpiť po rampe. Pribudli aj psy na vodítku na nástupišti a pes ležiaci v uličke vozňa.' ),
 		array( '0.329.0', '26. 12. 2026', 'Opravené farby fasád, ktoré boli pri niektorých tratiach posunuté na susedný dom, a doplnených ďalších asi 130 domov' ),
+=======
+		array( '0.329.0', '27. 12. 2026', 'Opravené farby fasád, ktoré boli pri niektorých tratiach posunuté na susedný dom, a doplnených ďalších asi 130 domov' ),
+>>>>>>> Stashed changes
 		array( '0.328.0', '27. 12. 2026', 'Nové vozne na zvitky plechu Shimmns podľa katalógu ZSSK Cargo: modrý a biely, plachta sa skladá ako harmonika' ),
 		array( '0.327.0', '27. 12. 2026', 'Keď si medzi cestujúcimi, občas prejde vozňom revízor a kontroluje lístky. Kto ho nemá, vyhovára sa a zaplatí alebo v ďalšej stanici vystúpi. Pribudla aj udalosť Čierny pasažier: v stanici ho prevezme hliadka a rozhodneš, či sa má zisťovať totožnosť.' ),
 		array( '0.326.0', '26. 12. 2026', 'Poistka: kontrola cesty misie nikdy neodmietne odmenu, keď si server jazdu nemohol zapisovať.' ),
