@@ -39,6 +39,9 @@ add_action( 'rest_api_init', function () {
 				update_option( 'mytn_mapy_vyp', empty( $in['on'] ) ? 1 : 0, true );
 				return array( 'ok' => 1 );
 			}
+			if ( 'zmeny' === $a ) {
+				return mytn_mapy_zmeny( (string) ( $in['k'] ?? '' ), (string) ( $in['stare'] ?? '' ), (string) ( $in['nove'] ?? '' ) );
+			}
 			$o = 'hladaj' === $a ? mytn_mapy_posli( '/hladaj', $in, 15 ) : ( 'prehlad' === $a ? mytn_mapy_posli( '/prehlad' ) : mytn_mapy_posli( '/riad', array_intersect_key( $in, array_flip( array( 'akcia', 'k', 'v' ) ) ), 20 ) );
 			if ( null === $o ) {
 				return new WP_Error( 'mapy', 'Služba mapových údajov neodpovedá.', array( 'status' => 502 ) );
@@ -47,3 +50,25 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+/** Úpravy z Map editora, pri ktorých sa medzi dvoma verziami údajov niečo zmenilo; správca ich potom pozrie v editore. */
+function mytn_mapy_zmeny( $k, $stare, $nove ) {
+	$U = array();
+	foreach ( (array) mytn_editor_stav()['stv'] as $s ) {
+		foreach ( (array) $s['u'] as $u ) {
+			$U[] = $u;
+		}
+	}
+	$o = $U ? mytn_mapy_posli( '/zmeny', array( 'k' => $k, 'stare' => $stare, 'nove' => $nove, 'r' => 12, 'B' => array_column( $U, 'p' ) ), 40 ) : array( 'L' => array() );
+	if ( null === $o || isset( $o['chyba'] ) ) {
+		return new WP_Error( 'mapy', $o['chyba'] ?? 'Služba mapových údajov neodpovedá.', array( 'status' => 409 ) );
+	}
+	$L = array();
+	foreach ( $o['L'] as $q ) {
+		$u = $U[ (int) $q[0] ] ?? null;
+		if ( $u && count( $L ) < 500 ) {
+			$L[] = array( 'd' => $u['d'], 't' => $u['t'], 'st' => (string) ( $u['st'] ?? '' ), 'url' => mytn_editor_url() . sprintf( '#%.5F,%.5F,60,0,1', $u['p'][1] / 1e7, $u['p'][0] / 1e7 ), 'zmizlo' => $q[1], 'pribudlo' => $q[2], 'zmenene' => $q[3] );
+		}
+	}
+	return array( 'uprav' => count( $U ), 'dotknute' => count( $o['L'] ), 'L' => $L );
+}

@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { PMTiles } from 'pmtiles';
 
-const VER = '1.0.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8098), RI = path.join(DATA, 'riadenie');
+const VER = '1.1.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8098), RI = path.join(DATA, 'riadenie');
 const citaj = (f, v = null) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return v; } }, zapis = (n, d) => { const f = path.join(RI, n); fs.writeFileSync(f + '.n', JSON.stringify(d)); fs.renameSync(f + '.n', f); };
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
@@ -51,6 +51,15 @@ function hladaj(p) {
   if (S.length) { const b = (q) => { const f = fold(q.nazov); return (f === q0 ? 20 : f.startsWith(q0) ? 8 : 0) + (VAHA[K.druhy.get(q.d).k] || 0); }; L = L.map((q) => [b(q), q]).sort((a, c) => c[0] - a[0]).map((q) => q[1]); } else if (r) L.sort((a, c) => vz(a) - vz(c));
   return { L: L.slice(0, lim).map((q) => ({ ...riadok(K, q), ...(r ? { d: Math.round(vz(q) * 1000) } : {}) })) };
 }
+/** čo sa medzi dvoma verziami krajiny zmenilo do r metrov od bodov B = [[lon*1e7, lat*1e7], …]; vráti [[poradie bodu, zmizlo, pribudlo, zmenené]] so značkami */
+function zmeny(p) {
+  const ok = (v) => /^\d{4}-\d\d-\d\d$/.test(v) && /^[a-z]{2}$/.test(p.k) && fs.existsSync(path.join(DATA, p.k, v, 'hladaj.db')); if (!ok(p.stare) || !ok(p.nove)) return { chyba: 'Predošlá verzia už na serveri nie je.' };
+  const r = Math.max(2, Math.min(60, +p.r || 12)), db = [p.stare, p.nove].map((v) => new DatabaseSync(path.join(DATA, p.k, v, 'hladaj.db'), { readOnly: true })), L = [];
+  try {
+    const Q = db.map((d) => d.prepare("SELECT o.t||o.osm i,o.x,o.y,o.m,o.zn,o.nazov,u.k,u.v FROM pole p JOIN o ON o.id=p.id JOIN druhy u ON u.id=o.d WHERE p.x1>=? AND p.x0<=? AND p.y1>=? AND p.y0<=? AND p.x1-p.x0<80000 AND u.k<>'boundary' LIMIT 60")), po = (q) => `${q.k}=${q.v}${q.nazov ? ' ' + q.nazov : ''}`;
+    (Array.isArray(p.B) ? p.B.slice(0, 20000) : []).forEach(([x, y], n) => { const dy = r * 90, dx = r * 90 / Math.cos(y / 1e7 * Math.PI / 180), [A, C] = Q.map((q) => new Map(q.all(x - dx, x + dx, y - dy, y + dy).map((w) => [w.i, w]))), pr = [...A.values()].filter((q) => !C.has(q.i)).map(po), no = [...C.values()].filter((q) => !A.has(q.i)).map(po), zm = [...A.values()].filter((q) => { const w = C.get(q.i); return w && (Math.abs(w.x - q.x) + Math.abs(w.y - q.y) > 5e-6 || Math.abs(w.m - q.m) > 0.5 || !Buffer.from(w.zn).equals(Buffer.from(q.zn))); }).map(po); if (pr.length || no.length || zm.length) L.push([n, pr, no, zm]); });
+  } finally { for (const d of db) d.close(); } return { L };
+}
 /** všetko pre stránku v administrácii */
 function prehlad() {
   const P = citaj(path.join(RI, 'platne.json'), {}), o = []; for (const k of fs.readdirSync(DATA)) { if (!/^[a-z]{2}$/.test(k)) continue; const V = fs.readdirSync(path.join(DATA, k)).filter((v) => /^\d{4}-\d\d-\d\d$/.test(v)).sort().reverse().map((v) => ({ v, info: citaj(path.join(DATA, k, v, 'info.json')), stav: citaj(path.join(DATA, k, v, 'stav.json')) })); const K = KR.find((q) => q.k === k); o.push({ k, platna: P[k] || '', V, druhy: K && K.druhy ? [...K.druhy.values()].sort((a, b) => b.n - a.n).slice(0, 400).map((d) => [d.k, d.v, d.n, d.km]) : [] }); }
@@ -74,7 +83,7 @@ http.createServer(async (q, r) => {
     }
     if (c === '/mapy/platne') { r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' }); return r.end(JSON.stringify({ zn: ZN, krajiny: KR.map((k) => ({ k: k.k, v: k.v, nazov: k.info.nazov })) })); }
     if (c === '/mapy/zdravie') return json(r, KR.length ? 200 : 503, { ok: !!KR.length, ver: VER, zn: ZN });
-    if (q.method === 'POST' && /^\/mapy\/(hladaj|prehlad|riad)$/.test(c)) { const B = []; let n = 0; for await (const b of q) { n += b.length; if (n > 20000) return json(r, 413, {}); B.push(b); } const b = Buffer.concat(B); if (!podpis(q, b)) return json(r, 403, { chyba: 'podpis' }); const p = b.length ? JSON.parse(b) : {}, t = performance.now(), o = c.endsWith('hladaj') ? hladaj(p) : c.endsWith('prehlad') ? prehlad() : riad(p); o.ms = +(performance.now() - t).toFixed(1); return json(r, 200, o); }
+    if (q.method === 'POST' && /^\/mapy\/(hladaj|prehlad|riad|zmeny)$/.test(c)) { const B = []; let n = 0; for await (const b of q) { n += b.length; if (n > (c.endsWith('zmeny') ? 600000 : 20000)) return json(r, 413, {}); B.push(b); } const b = Buffer.concat(B); if (!podpis(q, b)) return json(r, 403, { chyba: 'podpis' }); const p = b.length ? JSON.parse(b) : {}, t = performance.now(), o = c.endsWith('hladaj') ? hladaj(p) : c.endsWith('prehlad') ? prehlad() : c.endsWith('zmeny') ? zmeny(p) : riad(p); o.ms = +(performance.now() - t).toFixed(1); return json(r, 200, o); }
     json(r, 404, {});
   } catch (e) { log('chyba', e.message); if (!r.headersSent) json(r, 500, { chyba: 'Služba má problém.' }); else r.end(); }
 }).listen(PORT, () => log('mapy', VER, 'port', PORT));

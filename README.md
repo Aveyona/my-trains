@@ -28,7 +28,7 @@ npm install
 npm run build   # src/ → assets/trains.js, modely.js, editor.js
 ```
 
-Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/trat.py osm assets/siet`, potom `tools/perony.py`. Napätie troleja: `python3 -I tools/napatie.py osm/el.json assets/siet assets/napatie.json`. Cestovný poriadok pripraví `tools/grafikon.py`, nákladné a servisné vlaky doň potom doplní `tools/naklad.py assets`.
+Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/trat.py osm assets/siet`, potom `tools/perony.py`. Obnova bez zmeny čísel hrán z vlastného skladu: `tools/mapy/zeleznice.py` na serveri a `python3 -I tools/siet-obnova.py zel.json.gz assets/siet --zapis`. Napätie troleja: `python3 -I tools/napatie.py osm/el.json assets/siet assets/napatie.json`. Cestovný poriadok pripraví `tools/grafikon.py`, nákladné a servisné vlaky doň potom doplní `tools/naklad.py assets`.
 
 ## Kde čo je
 
