@@ -20,7 +20,7 @@ export class Pristroje {
   /** výkon, ktorý motorovému rušňu berie kúrenie osobných vozňov */
   get odber() { return this.h.spec().electric || !this.p('vlakkur') || this.vonku > 14 ? 0 : min(0.3, 28000 * this.h.vlak().osob / this.h.spec().power); }
   /** 1 = suchá koľaj; v tuneli neprší */
-  get kolaj() { const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, (a.dazd || 0) * 4), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return this.sype > 0 ? 1 - (1 - f) * 0.08 : f; }
+  get kolaj() { const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, max((a.dazd || 0) * 4, (this.h.pocasie.mokro || 0) * 1.3)), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return this.sype > 0 ? 1 - (1 - f) * 0.08 : f; }
   bezVzduchu() { return this.h.S.vzd < 4.8 || (this.por('motor') && this.p('radenie') !== 1) || (this.pokazeny && this.p('radenie') !== 1); }
   /** porucha, ktorú treba práve riešiť */
   por(d) { return !!this.h.poruchy && this.h.poruchy.je(d); }

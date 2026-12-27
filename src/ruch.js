@@ -23,7 +23,7 @@ const VTAKY = [[3900, 0.35, 5, 0.09, 0.07, 0], [2700, 0.25, 3, 0.2, 0.12, 1], [5
 
 export class Ruch {
   /** h = { snd, S, net, world, land, cam, center, ai, vlak, pocasie, sky, cestujuci, cars, path(), body(), spec(), tunel() } */
-  constructor(h) { this.h = h; this.t = 0; this.V = new Map(); this.zat = 0; this.trub = -9; this.zs = 0; this.x = {}; this.dVt = this.dHr = this.dKr = this.dVg = 2; this.bolo = new Set(); }
+  constructor(h) { this.h = h; this.t = 0; this.V = new Map(); this.zat = 0; this.trub = -9; this.zs = 0; this.x = {}; this.dVt = this.dKr = this.dVg = 2; this.bolo = new Set(); }
   stavba() {
     const { snd } = this.h, c = this.c = snd.c, g = snd.g; this.n = {};
     const sum = (typ, f, q, kam, buf = snd.buf) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), z = c.createGain(); s.buffer = buf; s.loop = true; fl.type = typ; fl.frequency.value = f; fl.Q.value = q; z.gain.value = 0; s.connect(fl); fl.connect(z); z.connect(kam); P.brana(z, kam); s.start(0, R() * buf.duration); return { f: fl.frequency, g: z.gain, z }; };
@@ -106,9 +106,9 @@ export class Ruch {
     // --- vozeň: klimatizácia a tichšie podvozky, pri dverách hlasnejšie
     const voz = dnu && vlak.car && S.run ? 1 : 0; set(n.klima.g, voz * (snd.vz ? snd.vz.k : 0.08)); snd.voz = voz ? (Math.abs(S.wz || 0) > vlak.pol(vlak.car) - 3.45 ? 2 : 1) : 0;
     // --- počasie
-    const w = a.w ? Math.hypot(a.w[0], a.w[1]) : 2, vi = tu ? 0 : med((w - 1.5) / 11, 0, 1) * (0.55 + 0.45 * Math.sin(this.t * 0.37) * Math.sin(this.t * 0.83 + 1)); set(n.vietor.g, vi * (dnu ? 0.42 : 0.75), 0.7); set(n.vietor2.g, vi * vi * (dnu ? 0.2 : 0.4), 0.7); set(n.vietor.f, 260 + vi * 260, 0.8);
+    const w = a.w ? Math.hypot(a.w[0], a.w[1]) * (this.h.pocasie.fuk || 1) : 2, vi = tu ? 0 : med((w - 1.5) / 11, 0, 1) * (0.55 + 0.45 * Math.sin(this.t * 0.37) * Math.sin(this.t * 0.83 + 1)); set(n.vietor.g, vi * (dnu ? 0.42 : 0.75), 0.7); set(n.vietor2.g, vi * vi * (dnu ? 0.2 : 0.4), 0.7); set(n.vietor.f, 260 + vi * 260, 0.8);
     const kv = dnu && !tu ? (a.dazd || 0) : 0; if (kv > 0.03 && !n.kvap) { const s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = kvapky(this.c); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(snd.g.jazda); s.start(0, R() * 5); n.kvap = g.gain; } if (n.kvap) set(n.kvap, kv * 0.5, 0.6);
-    x.burka = d ? d.kod >= 95 : rok === 'leto' && a.dazd > 0.6; if (x.burka && !tu && (this.dHr -= dt) < 0) { this.dHr = 14 + R() * 40; this.hrom(R()); }
+    x.burka = (a.burka || 0) > 0.4; { const H = this.h.pocasie.burka.H; while (H.length && H[0].t <= performance.now()) { const q = H.shift(); if (!tu && performance.now() - q.t < 3000) this.hrom(q.b); } } // hrom príde za bleskom podľa vzdialenosti
     // --- príroda
     const ticho = med(1 - v / 55, 0, 1) * (dnu ? (okn ? 0.8 : 0.4) : 1) * (tu ? 0 : 1), zle = Math.max(a.dazd || 0, a.sneh || 0), stan = cestujuci.on !== false && cestujuci.st.size > 0;
     const den = hod > 4 && hod < 20.5 ? (hod < 8.5 ? 1.5 : hod > 18 ? 0.9 : 0.6) : 0, vt = den * { jar: 1.2, leto: 0.9, jesen: 0.35, zima: 0.1 }[rok] * (1 - Math.min(1, zle * 1.6)) * ticho; x.vt = vt; if (vt > 0.02 && (this.dVt -= dt * vt * 2.2) < 0) { this.dVt = 0.5 + R() * 2.4; this.vtak(0.05 * Math.min(1, ticho + 0.2), stan); }
