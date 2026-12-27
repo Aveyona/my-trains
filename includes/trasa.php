@@ -92,7 +92,7 @@ function mytn_na_kolaji( $e, $x, $y ) {
 
 /** Došiel vlak do cieľa misie po koľajach? null = v poriadku, inak chyba pre hráča. */
 function mytn_trasa_over( $uid, $m, $now ) {
-	if ( (int) $m->start < MYTN_TRASA_OD ) {
+	if ( (int) $m->start < MYTN_TRASA_OD || ! property_exists( $m, 'trasa' ) ) { // bez stĺpca v databáze sa nekontroluje
 		return null;
 	}
 	$st = mytn_stanice_siet();
