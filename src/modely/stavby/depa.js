@@ -12,7 +12,7 @@ const vnutri = (P, x, y) => { let v = false; for (let i = 0, j = P.length - 1; i
 
 /** druh budovy: názov a vozne, ktoré sa v nej nakladajú a vykladajú; v depe sa opravuje */
 const KRYTE = ['GAG', 'GBQ', 'TAE', 'HBI', 'HAD', 'HIR', 'HAB', 'HBB', 'RIL'];
-export const DRUHY_HAL = { depo: { n: 'Depo' }, sklad: { n: 'Sklad', co: KRYTE, t: 'kryté vozne s paletami' }, prekladisko: { n: 'Prekladisko', co: [...KRYTE, 'SGS', 'SGM', 'SHI', 'SHB', 'RES', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, kontajnery, zvitky plechu, drevo a kovový šrot' }, vyroba: { n: 'Výrobná hala', co: [...KRYTE, 'SHI', 'SHB', 'RES', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, zvitky plechu, drevo a kovový šrot' } };
+export const DRUHY_HAL = { depo: { n: 'Depo' }, sklad: { n: 'Sklad', co: KRYTE, t: 'kryté vozne s paletami' }, prekladisko: { n: 'Prekladisko', co: [...KRYTE, 'SGS', 'SGM', 'SDG', 'SDC', 'SHI', 'SHB', 'RES', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, kontajnery, zvitky plechu, drevo a kovový šrot' }, vyroba: { n: 'Výrobná hala', co: [...KRYTE, 'SHI', 'SHB', 'RES', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, zvitky plechu, drevo a kovový šrot' } };
 /** jedna hala; miery sa počítajú až z načítanej koľajovej siete, aby brány presne sedeli na koľaj */
 function depo(d, i) {
   const m = { nazov: DRUHY_HAL[d.t || 'depo'].n + ' ' + d.s, depo: i, hrany: d.e, stanica: d.s, druh: d.t || 'depo', p: d.p, os: [1, 0], podlazia: 1, dosah: 80, zem: -0.32, casti: [], stred: [0, 0], obrys: [[0, 0]], oblast: true, stropy: [] };
