@@ -8,7 +8,7 @@ const add = (o) => ({ transparent: true, depthWrite: false, blending: THREE.Addi
 const HW = new THREE.SpriteMaterial(add({ map: ZIARA, color: 0xfff0cf })), HR = new THREE.SpriteMaterial(add({ map: ZIARA, color: 0xff2a18 })), BM = new THREE.MeshBasicMaterial(add({ map: LUC, side: THREE.DoubleSide })), OM = new THREE.MeshBasicMaterial(add({ map: OKNA, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
 const okG = (() => { const p = [], u = [], ix = []; for (const s of [-1, 1]) { const b = p.length / 3; p.push(s * 1.5, -0.12, -11, s * 1.5, -0.12, 11, s * 5.6, -0.5, 11, s * 5.6, -0.5, -11); u.push(0, 1, 1, 1, 1, 0, 0, 0); ix.push(b, b + 1, b + 2, b, b + 2, b + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); return g; })();
 /** svetlo z okien vozňa na zemi po oboch stranách */
-export const oknaVozna = (len = 24.5) => { const m = new THREE.Mesh(okG, OM); m.scale.z = len / 24.5; m.renderOrder = 2; return m; };
+export const oknaVozna = (len = 24.5) => { const m = new THREE.Mesh(okG, OM); m.scale.z = len / 24.5; m.renderOrder = 2; m.userData.okna = 1; return m; };
 
 const zoz = new Set();
 /** stredy svetiel podľa tvaru modelu, aby žiara nikdy nebola tam, kde svetlo nie je (dvojica vedľa seba má jednu) */

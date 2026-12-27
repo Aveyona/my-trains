@@ -15,6 +15,9 @@ export function shell(b, prof, w, col, inset = 0) { const n = prof.length; for (
 
 /** osobné auto na autovozeň */
 export const car = () => model(0, true);
+// v diaľke nad DALEKO m stačí jeden tvar pre podobné vozidlá natiahnutý na ich rozmer: na obraze majú pár bodov a kreslia sa jedným príkazom
+const DALEKO = 240, PODOBNE = { 1: [0, 5, 6, 7, 8, 20], 3: [9, 17, 18, 19, 22] }, ZASTUP = {}; for (const z in PODOBNE) for (const k of PODOBNE[z]) ZASTUP[k] = +z;
+const roz = (k) => { const g = tvar(k, 1); if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox.max; }, MIERKA = {}, mierka = (k) => MIERKA[k] || (MIERKA[k] = ((a, b) => new THREE.Vector3(a.x / b.x, a.y / b.y, a.z / b.z))(roz(k), roz(ZASTUP[k])));
 const BLIZKO = 85, NB = 40; // odkiaľ sa kreslí podrobný model a koľko najviac z jedného druhu
 /** jeden materiál pre všetky vozidlá: lak, sklo, guma aj svetlá podľa vrcholov, stav auta podľa inštancie; st = [prejdené metre, predné svetlá, zadné svetlá, smerovka] */
 function material() {
@@ -39,8 +42,8 @@ export class Flota {
   draw(cars, ox, oz, noc, cam) {
     this.mat.cas.value = (performance.now() / 1000) % 1000; const n = this.n, blik = performance.now() % 760 < 400; for (const q of n) q[0] = q[1] = 0; this.sv.zac(ox, oz);
     for (const c of cars) {
-      const dx = cam ? cam.x - c.x : 1e3, dz = cam ? cam.z - c.z : 0, D2 = dx * dx + dz * dz; let j = D2 < BLIZKO * BLIZKO ? 0 : 1; if (!j && n[c.k][0] >= this.m[c.k].kap) j = 1; const o = (j ? this.f : this.m)[c.k], i = n[c.k][j]; if (i >= o.kap) continue; n[c.k][j]++;
-      this._q.setFromEuler(this._e.set(c.p || 0, c.a, c.r || 0)); this._m.compose(this._p.set(c.x - ox, c.y, c.z - oz), this._q, this._1); o.setMatrixAt(i, this._m); o.setColorAt(i, this._c.setHex(c.c)); o.st.setXYZW(i, c.ro || 0, c.off ? 0 : noc ? 1.8 : 0.8, c.off ? 0 : c.brz ? 1.25 : noc ? 0.22 : 0.04, c.sm && blik ? c.sm : 0);
+      const dx = cam ? cam.x - c.x : 1e3, dz = cam ? cam.z - c.z : 0, D2 = dx * dx + dz * dz; let j = D2 < BLIZKO * BLIZKO ? 0 : 1; if (!j && n[c.k][0] >= this.m[c.k].kap) j = 1; const kr = j && cam && D2 > DALEKO * DALEKO && ZASTUP[c.k] !== undefined ? ZASTUP[c.k] : c.k, o = (j ? this.f : this.m)[kr], i = n[kr][j]; if (i >= o.kap) continue; n[kr][j]++;
+      this._q.setFromEuler(this._e.set(c.p || 0, c.a, c.r || 0)); this._m.compose(this._p.set(c.x - ox, c.y, c.z - oz), this._q, kr === c.k ? this._1 : mierka(c.k)); o.setMatrixAt(i, this._m); o.setColorAt(i, this._c.setHex(c.c)); o.st.setXYZW(i, c.ro || 0, c.off ? 0 : noc ? 1.8 : 0.8, c.off ? 0 : c.brz ? 1.25 : noc ? 0.22 : 0.04, c.sm && blik ? c.sm : 0);
       if (noc && !c.off && D2 < 1.4e6) { const h = pred(c.k) + 0.05, fx = -Math.sin(c.a), fz = -Math.cos(c.a); this._m.compose(this._p.set(c.x - ox + fx * h, c.y, c.z - oz + fz * h), this._q, this._1); this.sv.auto(this._m, c.x - ox, c.y + (c.k === 3 || c.k === 4 || c.k === 9 || c.k === 10 || c.k === 14 || c.k > 16 && c.k < 20 || c.k === 22 ? 0.2 : 0), c.z - oz, fx, fz, h, dx, dz, c.brz, c.k === 9 || c.k === 20 ? 1 : c.k === 10 || c.k === 21 ? 2 : 0, c.k === 11 || c.k === 16 ? 0.02 : 0.66); }
     }
     this.sv.hotovo(); for (const [j, M] of [this.m, this.f].entries()) M.forEach((o, k) => { const q = n[k][j]; o.count = q; o.visible = q > 0; if (!q) return; o.position.set(ox, 0, oz); for (const [a, v] of [[o.instanceMatrix, 16], [o.instanceColor, 3], [o.st, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, q * v); a.needsUpdate = true; } }); // na kartu ide len to, čo sa naozaj kreslí

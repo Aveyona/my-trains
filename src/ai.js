@@ -11,11 +11,13 @@ import { sleduj } from './online.js';
 import { vykolaj, Dym, kolajePri } from './havarie.js';
 import { navrhni, pouzi, smeryKolaji } from './obchadzka.js';
 import { NAKLADY, supravaVlaku } from './misie.js';
+import { dialka } from './dialka.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 
 const SUP = { osobak: [['BT', 'BT', 'BT'], ['BDM', 'BDM', 'BT', 'BDM']], rychlik: [['BMZ', 'BMZ', 'BMZ', 'BMP', 'AMP'], ['BDT', 'BDT', 'BEE', 'ARP', 'APE'], ['DS', 'B', 'BC', 'BDT', 'AB'], ['B', 'B', 'BC', 'BDS', 'WR', 'A'], ['B', 'BC', 'BDS', 'A', 'AP']], ic: [['BMP', 'BMP', 'BMP', 'BDT', 'ARP', 'AMP'], ['BDT', 'BDT', 'BDT', 'BEE', 'BDT', 'ARP', 'APE']], nocny: [['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL']] };
 const TAM = [...new Set([...PUSHPULL, ...Object.values(SUP).flat(2), ...NAKLADY.flatMap((q) => q[1]), ...SUPRAVY_MUV.flatMap((q) => q.voz)])];
 const BEZ = { len: 0, bogie: 0, wheel: 0.5 }, NUDZA = 1.15, ROZJ = 0.8; // vozne bez rušňa; núdzové brzdenie a rozjazd automatiky v m/s²
+const SKLAD = (navigator.deviceMemory || 8) >= 8 ? 16 : 4; // koľko postavených vlakov ostane v pamäti pripravených na ďalšie použitie
 const DOHLAD = 3200, brzd = (v) => (v || 0) * (v || 0) / 1.24; // brzdná dráha automatiky v metroch
 export const TUK = 4.2; // m/s (15 km/h): do tejto rýchlosti je náraz do stojaceho vlaku len ťuknutie nárazníkov
 
@@ -23,9 +25,9 @@ export class AiVlaky {
   /** h = rozhranie hry; druh(T) vráti druh súpravy */
   constructor(h, druh) { Object.assign(this, { h, druh, V: new Map(), sklad: [], max: 4, zap: true, trate: null, tV: 0, tN: 0, skryte: new Map(), ob: new Map(), pred: null, off: new Map(), volno: false, vraky: new Map(), dym: new Dym(h.scene), bliz: new Map(), ext: [], doc: new Map(), docV: [] }); }
   reset() { for (const [id, g] of this.V) this.von(id, g); for (const g of this.vraky.values()) this.zrus(g); this.vraky.clear(); this.off.clear(); this.bliz.clear(); this.skryte.clear(); this.ob.clear(); this.doc.clear(); this.docV = []; this.pred = null; }
-  von(id, g) { this.V.delete(id); this.vidno(g, false); if (g.gen === this.h.net.gen && this.sklad.length < 4 && !g.vrak) this.sklad.push(g); else this.zrus(g); }
-  zrus(g) { if (g.L.halo) bezHala(g.L.halo); g.V.set([], this.h.spec()); this.h.scene.remove(g.L.body, g.L.head, ...g.L.bogies); }
-  vidno(g, ok) { if (g.ok === ok) return; g.ok = ok; g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); }
+  von(id, g) { this.V.delete(id); this.vidno(g, false); if (g.gen === this.h.net.gen && this.sklad.length < SKLAD && !g.vrak) this.sklad.push(g); else this.zrus(g); }
+  zrus(g) { if (g.L.model) dialka(g, this.h.scene, null); if (g.L.halo) bezHala(g.L.halo); g.V.set([], this.h.spec()); this.h.scene.remove(g.L.body, g.L.head, ...g.L.bogies); }
+  vidno(g, ok) { if (g.ok === ok) return; g.ok = ok; if (!ok && g.L.model) dialka(g, this.h.scene, null); g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); }
 
   /** sled hrán okolo vlaku: K = [[hrana, smer]], x = poloha stredu vlaku od začiatku sledu */
   sled(T, p) {
@@ -52,11 +54,14 @@ export class AiVlaky {
   }
   /** kl = vozne, rus = typ rušňa, fa = farby hráča; ten istý vlak dostane vždy ten istý rušeň, aj po havárii */
   postav(kl, rus, fa) {
-    const kk = [kl.join(), rus, fa ? JSON.stringify(fa) : ''].join('|'), k = this.sklad.findIndex((g) => g.kk === kk && g.gen === this.h.net.gen); if (k >= 0) { const g = this.sklad.splice(k, 1)[0]; g.N.state = new Map(); g.V.loc = false; return g; } for (const g of this.sklad.splice(0)) if (g.gen !== this.h.net.gen || this.sklad.length > 1) this.zrus(g); else this.sklad.push(g);
+    const kk = [kl.join(), rus, fa ? JSON.stringify(fa) : ''].join('|'), k = this.sklad.findIndex((g) => g.kk === kk && g.gen === this.h.net.gen); if (k >= 0) { const g = this.sklad.splice(k, 1)[0]; g.N.state = new Map(); g.V.loc = false; return g; } for (const g of this.sklad.splice(0)) if (g.gen !== this.h.net.gen || this.sklad.length >= SKLAD - 3) this.zrus(g); else this.sklad.push(g);
     const N = Object.create(this.h.net); N.state = new Map(); const V = new Vlak(this.h.scene, N), L = this.h.lokoNova(fa, rus); V.spolu = true; V.set(kl, L.spec); V.telo = L.body; V.det = this.h.vlak.det; V.detail(V.det); this.h.scene.add(L.body, L.head, ...L.bogies); return { kk, kl: kl.join(), gen: this.h.net.gen, N, V, L, w: 0, dist: 0, ok: true };
   }
   /** cestujúci sa pripravia po jednom type vozňa ešte v menu */
-  priprav() { if (!this.zap || !this.trate) return; this.pr = this.pr || TAM.slice(); const t = this.pr.pop(); if (!t) return; const V = new Vlak(new THREE.Scene(), this.h.net); V.spolu = true; V.set([t], this.h.spec()); }
+  dl(g, s, c) { dialka(g, s, c); }
+  priprav() { if (!this.zap || !this.trate) return; this.pr = this.pr || TAM.slice(); const t = this.pr.pop(); if (!t) return; const V = new Vlak(new THREE.Scene(), this.h.net); V.spolu = true; V.set([t], this.h.spec()); return V.scene; }
+  /** podoby rušňov pre grafickú kartu: postaví sa jeden rušeň z radu a vráti sa na prípravu programov */
+  pripravRusen() { this.prR = this.prR || ['350', '757', '240', '840', '363', '131', '736', '861', '671']; const id = this.prR.shift(); if (!id || !najdiRusen(id)) return null; const L = this.h.lokoNova(null, id), G = new THREE.Group(); G.add(L.body, L.head, ...L.bogies); if (L.halo) bezHala(L.halo); return G; }
 
   // ---------------------------------------------------------------- nesprávna koľaj
   /** ide sa po hrane e smerom d proti obvyklému smeru? */
@@ -124,7 +129,7 @@ export class AiVlaky {
     const M = []; for (const [id, g] of [...this.V, ...this.vraky]) if (g.ok && g.vrak && g.hv) { const b = g.hv.zad ? (g.V.voz[g.V.voz.length - 1] || { G: g.L.body }).G.position : g.L.body.position; M.push([id, b.x, b.y, b.z, g.hv.ohen ? g.hv.sila || 0.5 : 0.12, g.hv.ohen]); } if (S.havaria) { const b = S.havaria.miesto; M.push(['ja', b.x, b.y, b.z, S.havaria.sila, 1]); } this.dym.update(M, dt, 1 - this.h.noc() * 0.85);
   }
   kresli(g, v, dt, hv) {
-    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, 1, g.w); g.V.pose(g.dist, g.w, v); g.V.blizko(this.h.cam);
+    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, 1, g.w); g.V.pose(g.dist, g.w, v); g.V.blizko(this.h.cam); if (g.L.model) dialka(g, this.h.scene, hv ? null : this.h.cam);
     if (hv) { const s = hv.stav && (hv.stav[g.kto] || hv.stav[g.T && g.T.id]) || {}; g.hv = { sila: hv.sila ?? 0.5, zad: s.zad }; const L = [[g.L.body, g.L.head, ...g.L.bogies], ...g.V.voz.map((w) => [w.G, ...w.B])]; if (hv.prace >= 2) { this.vidno(g, false); g.hv = null; return; } g.hv.ohen = hv.prace ? 0 : 1; for (const l of g.L.lamps || []) l.white.visible = l.red.visible = false; if (g.L.halo) g.L.halo.visible = false; vykolaj(s.zad ? L.reverse() : L, g.hv.sila, s.strana || 1); }
   }
   /** vraky vlakov hráčov, polohu poslal hráč pri havárii */

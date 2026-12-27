@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 
 const N = 4, POKOJ = 1.2, BUD = 560, ZEM = 1250, REZ = 90; // štvorcov na stranu; s pokoja pred spojením; od akej diaľky v m; rezerva proti prepínaniu
+const PAMAT = (navigator.deviceMemory || 8) >= 8; // pri dostatku pamäte ostanú textúry na karte, po rozpojení sa nemusia nahrávať znova
 const spoj = (A, T, n) => { const o = new T(n); let k = 0; for (const a of A) { o.set(a, k); k += a.length; } return o; };
 
 export class Spajanie {
@@ -19,6 +20,7 @@ export class Spajanie {
       let b = this.B.get(k); if (!b) this.B.set(k, b = { p: -1, od: 0, imp: null, bud: null, zem: null }); if (b.p !== q.p) { if (b.p !== -1) this.zrus(b); b.p = q.p; b.od = this.t; b.L = q.L; }
       const cele = q.L.length === N * N && q.L.every((c) => c.G.visible && !c.zle), dx = Math.max(0, q.a * S - cam.x, cam.x - q.a * S - S), dz = Math.max(0, q.b * S - cam.z, cam.z - q.b * S - S), d = Math.hypot(dx, dz);
       const chce = { imp: cele, bud: cele && d > BUD + (b.bud ? 0 : REZ), zem: cele && d > ZEM + (b.zem ? 0 : REZ) && q.L.every((c) => c.lod === 2) };
+      { const m = this.land.stromyD && d > this.land.stromyD + 60 ? 0 : 1; if (b.imp) b.imp.mesh.layers.mask = m; for (const c of q.L) if (c.imp) c.imp.layers.mask = m; } // stromy za nastavenou dohľadnosťou sa nekreslia
       for (const t of ['imp', 'bud', 'zem']) { if (!chce[t]) { if (b[t]) this.uvolni(b, t); } else if (!b[t] && !praca && this.t - b.od > POKOJ && !(b.nic && b.nic[t] === b.p)) { praca = true; if (t === 'zem') this.rob = { b, p: b.p, it: this.zem(b, q.a * S, q.b * S) }; else { this[t](b, q.a * S, q.b * S); if (!b[t]) (b.nic ||= {})[t] = b.p; } } }
     }
     for (const [k, b] of this.B) if (!M.has(k)) { this.zrus(b); this.B.delete(k); }
@@ -47,7 +49,7 @@ export class Spajanie {
     for (const c of L) { const i = ((c.cx % N) + N) % N, j = ((c.cz % N) + N) % N, p = c.geo.attributes.position.array, u = c.geo.attributes.uv.array, x = c.geo.index.array, n = p.length / 3, dx = c.G.position.x - X, dz = c.G.position.z - Z; ga.drawImage(c.mat.map.image, i * T, j * T, T, T); gm.drawImage(c.mat.userData.mask.value.image, i * K, j * K, K, K); P.set(p, k * 3); Q.set(c.geo.attributes.normal.array, k * 3);
       for (let e = 0; e < n; e++) { P[(k + e) * 3] += dx; P[(k + e) * 3 + 2] += dz; U[(k + e) * 2] = (i + u[e * 2]) / N; U[(k + e) * 2 + 1] = 1 - (j + 1 - u[e * 2 + 1]) / N; } for (let e = 0; e < x.length; e++) I[q + e] = x[e] + k; k += n; q += x.length; if (i % 2) yield; }
     yield; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(I, 1));
-    this.vloz(b, 'zem', g, this.land.matZeme(a, m, 1 / N), X, Z, L.map((c) => c.mesh), true); for (const c of L) { c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); } // pamäť karty: späť sa nahrajú, až keď ich treba
+    this.vloz(b, 'zem', g, this.land.matZeme(a, m, 1 / N), X, Z, L.map((c) => c.mesh), true); if (!PAMAT) for (const c of L) { c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); } // pamäť karty: späť sa nahrajú, až keď ich treba
   }
 }
 const land_von = (scene, m) => scene.remove(m);
