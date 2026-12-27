@@ -24,6 +24,8 @@ while t != s: n, i, f = Z[t]; p = E[i] if f else E[i][::-1]; P = p + P; t = n
 O = [P[0]]
 for p in P:
     if m(O[-1], p) > 60: O.append(p)
+from shapely.geometry import LineString # menej bodov, odchýlka do 8 m
+O = [(round(x / 73200 * 1e7), round(y / 111200 * 1e7)) for x, y in LineString([(p[0] / 1e7 * 73200, p[1] / 1e7 * 111200) for p in O]).simplify(8).coords]
 F = 'src/hotove.json'
 try: H = json.load(open(F))
 except OSError: H = []

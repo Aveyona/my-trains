@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.269.0', '27. 12. 2026', 'Ďalších 720 domov pri tratiach má skutočnú farbu fasády (spolu 2 270), v Map editore pribudli hotové úseky na západe, strede, Orave, Kysuciach a pod Tatrami' ),
 		array( '0.268.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach po celom Slovensku: ďalších 900 domov od Bratislavy po Humenné, Oravu, Kysuce, Zvolen, Brezno, Lučenec a Rožňavu' ),
 		array( '0.267.0', '27. 12. 2026', 'Fasády Ružomberok – Žilina, priemyselné budovy už nie sú paneláky (732 hál), farby ostatných domov podľa skutočného podielu fasád' ),
 		array( '0.266.0', '27. 12. 2026', 'Fasády podľa pohľadu z ulice pokračujú z Kráľovej Lehoty cez Poprad, Spišskú Novú Ves a Kysak až do Košíc, spolu 460 budov. Úsek je v Map editore tmavomodrý.' ),
