@@ -9,12 +9,13 @@ float sneh(vec3 w,float ny){ return snehN(mtN(w.xz*0.013)*0.4+mtN(w.xz*0.09)*0.3
 const vec3 SNF=vec3(0.76,0.81,0.88);`;
 /** pridá sneh na hotový materiál (koľajové lôžko, budovy, stromy) */
 export function zasnez(m, id, sila, luka) {
-  const f = m.onBeforeCompile; m.customProgramCacheKey = () => 'sneh-' + id;
-  m.onBeforeCompile = (s, r) => {
-    if (f) f.call(m, s, r); Object.assign(s.uniforms, POC);
+  const f = m.onBeforeCompile, U = { value: sila }, cisty = f === THREE.Material.prototype.onBeforeCompile;
+  const ja = m.onBeforeCompile = (s, r) => {
+    if (f) f.call(m, s, r); Object.assign(s.uniforms, POC); s.uniforms.uSila = U;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw; varying float vSy;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 sw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nsw=instanceMatrix*sw;\n#endif\nvSw=(modelMatrix*sw).xyz; vSy=inverseTransformDirection(transformedNormal,viewMatrix).y; }');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw; varying float vSy;' + luka + SNEH).replace('#include <alphatest_fragment>', `diffuseColor.rgb=mix(diffuseColor.rgb,SNF,sneh(vSw,vSy)*${sila.toFixed(2)});\n#include <alphatest_fragment>`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw; varying float vSy; uniform float uSila;' + luka + SNEH).replace('#include <alphatest_fragment>', `diffuseColor.rgb=mix(diffuseColor.rgb,SNF,sneh(vSw,vSy)*uSila);\n#include <alphatest_fragment>`);
   };
+  m.customProgramCacheKey = () => (cisty && m.onBeforeCompile === ja ? 'sneh' : 'sneh-' + id); // materiály, ktoré sa líšia len silou snehu, majú spoločný program
   return m;
 }
 /** obdobie podľa dátumu */

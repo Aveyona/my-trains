@@ -22,6 +22,19 @@ const ZMENY = [
   // odlesk oblohy sa obnovuje počas jazdy: podklad ostáva pripravený, inak karta zakaždým prekladala nový program a obraz stál aj pol sekundy
   ["\t\tconst backgroundMaterial = new MeshBasicMaterial( {\n\t\t\tname: 'PMREM.Background',\n\t\t\tside: BackSide,\n\t\t\tdepthWrite: false,\n\t\t\tdepthTest: false,\n\t\t} );\n\n\t\tconst backgroundBox = new Mesh( new BoxGeometry(), backgroundMaterial );", "\t\tconst backgroundBox = this.podklad || ( this.podklad = new Mesh( new BoxGeometry(), new MeshBasicMaterial( { name: 'PMREM.Background', side: BackSide, depthWrite: false, depthTest: false } ) ) ), backgroundMaterial = backgroundBox.material;"],
   ['\t\tbackgroundBox.geometry.dispose();\n\t\tbackgroundBox.material.dispose();\n', ''],
+  // menej programov: čo sa v programe nemôže prejaviť, nech ho ani nerozdeľuje. Každý program navyše zdržiava prvé spustenie, na niektorých počítačoch až sekundu
+  ['\t\tparameters.vertexUv1s = _activeChannels.has( 1 );', `\t\tif ( ! ( material.isMeshLambertMaterial || material.isMeshToonMaterial || material.isMeshPhongMaterial || material.isMeshStandardMaterial || material.isShadowMaterial || material.lights === true ) ) {
+\t\t\tfor ( const n of [ 'numDirLights', 'numPointLights', 'numSpotLights', 'numSpotLightMaps', 'numRectAreaLights', 'numHemiLights', 'numDirLightShadows', 'numPointLightShadows', 'numSpotLightShadows', 'numSpotLightShadowsWithMaps', 'numLightProbes' ] ) parameters[ n ] = 0;
+\t\t\tparameters.shadowMapEnabled = false; // materiál bez svetiel
+\t\t}
+\t\tif ( parameters.useFog === false ) { parameters.fog = false; parameters.fogExp2 = false; }
+\t\tif ( ! material.isShaderMaterial ) {
+\t\t\tconst cisty = material.onBeforeCompile === Material.prototype.onBeforeCompile;
+\t\t\tif ( parameters.flipSided === false || cisty ) { parameters.doubleSided = true; parameters.flipSided = false; } // pri jednostrannom materiáli je predná strana vždy predná
+\t\t\tif ( cisty && ! HAS_MAP && ! HAS_ALPHAMAP && ! HAS_ALPHATEST && material.opacity === 1 && ! parameters.vertexAlphas ) parameters.opaque = false; // priehľadnosť je aj tak 1
+\t\t}
+
+\t\tparameters.vertexUv1s = _activeChannels.has( 1 );`],
   ['\t\tthis._setSize( 256 );\n\n\t\tconst cubeUVRenderTarget = this._allocateTargets();', '\t\tthis._setSize( 256 );\n\n\t\tconst cubeUVRenderTarget = this.volny || this._allocateTargets(); this.volny = null;'],
 ];
 const lenive = { name: 'lenive-programy', setup(b) { b.onLoad({ filter: /three[\\/]build[\\/]three\.module\.js$/ }, (a) => { let s = fs.readFileSync(a.path, 'utf8'); for (const [z, na] of ZMENY) { if (s.split(z).length !== 2) throw new Error('Three.js sa zmenil, uprav tools/zostav.mjs: ' + z.trim().slice(0, 60)); s = s.replace(z, () => na); } return { contents: s, loader: 'js' }; }); } };
