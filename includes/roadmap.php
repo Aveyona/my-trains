@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.286.0', '27. 12. 2026', 'Točne pri depách: rušeň sa na nich dá otočiť a zájsť na stojisko, päť ďalších diep, v online jazde sa vlak klávesom V neotáča' ),
 		array( '0.285.0', '27. 12. 2026', 'Kĺbový kontajnerový vozeň Sggmrss 90´: dva články na spoločnom strednom podvozku, štyri kontajnery ukladané po jednom, nový kontajnerový vlak' ),
 		array( '0.284.0', '27. 12. 2026', 'Na cestách pribudlo smetiarske auto, miešačka na betón, auto s drevom, osobné auto s prívesom a v zime sypač s radlicou. Smetiari jazdia ráno po uliciach, stoja pri domoch a autá ich obchádzajú, bubon miešačky sa točí. Motorka má nový model s jazdcom, v zákrute sa nakláňa a v zime nejazdí.' ),
 		array( '0.283.0', '26. 12. 2026', 'Skutočné farby fasád pri tratiach Zvolen – Lučenec a Prešov – Bardejov, úseky sú v Map editore hotové' ),

@@ -1,4 +1,11 @@
 // Koľajová sieť SR (assets/siet): načítava sa po štvorcoch 8 km okolo vlaku. Hrany, výhybky, pohyb po koľaji, cesta vpredu.
+import TOCNE from '../assets/tocne.json';
+
+/** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
+export const TOC = 1000000, naTocni = (e) => e >= TOC;
+/** konce koľají pri jame točne: nie je tam zarážadlo */
+export const OKRAJ = new Set(TOCNE.flatMap((t) => t.k));
+
 export class Net {
   constructor(index, base, ver) {
     this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
@@ -6,7 +13,7 @@ export class Net {
     this.clear();
   }
 
-  clear() { this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Map(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Map(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
 
   /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
   setOrigin(st) {
@@ -44,7 +51,24 @@ export class Net {
       if (e.st) { const l = []; for (const [k, a] of e.st) { l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
       for (let k = 1; k < n; k++) { const m = Math.ceil((s[k] - s[k - 1]) / 20); let last = null; for (let t = 0; t <= m; t++) { const c = Math.floor((x[k - 1] + (x[k] - x[k - 1]) * t / m) / this.cell) + ',' + Math.floor((z[k - 1] + (z[k] - z[k - 1]) * t / m) / this.cell); if (c === last) continue; last = c; if (!this.grid.has(c)) this.grid.set(c, []); this.grid.get(c).push([i, k, x[k - 1], z[k - 1], x[k], z[k]]); } }
     });
+    this.pridajTocne();
     return out;
+  }
+
+  /** postaví mosty točien, ktorých koľaje sú už načítané */
+  pridajTocne() {
+    TOCNE.forEach((t, i) => {
+      if (this.toc.has(i) || !t.k.every((k) => this.edges[k >> 1])) return; const x = this.X(t.p[0]), z = this.Z(t.p[1]), p = {}; let r = 0, y = 0;
+      const K = t.k.map((k) => { const s = k & 1 ? this.edges[k >> 1].len : 0; this.at(k >> 1, s, p); r += Math.hypot(p.x - x, p.z - z) / t.k.length; y += this.y(k >> 1, s) / t.k.length; return { k, u: Math.atan2(p.z - z, p.x - x) }; }).sort((a, b) => a.u - b.u);
+      const e = TOC + i, len = 2 * r, F = (v) => Float64Array.from(v), E = { i: e, x: F([0, 0]), z: F([0, 0]), s: F([0, len]), c: F([0, len]), n: 2, h: Float32Array.from([y, y]), len, br: [], tu: [], v: [[0, 10]], main: 0, nap: Math.max(...t.k.map((k) => this.edges[k >> 1].nap)), el: t.k.some((k) => this.edges[k >> 1].el) };
+      this.edges[e] = E; const T = { i, e, x, z, r, y, K, stanica: t.s, u: 0, m: null }; this.toc.set(i, T); this.natocMost(T, K[0].u, true);
+    });
+  }
+  /** nastaví most do smeru u (kam ukazuje jeho koniec); spoj = most dorazil, prepojí sa s koľajami, na ktoré presne sedí */
+  natocMost(T, u, spoj) {
+    const E = this.edges[T.e], c = Math.cos(u), s = Math.sin(u), O = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); T.u = u; E.x[0] = T.x - c * T.r; E.z[0] = T.z - s * T.r; E.x[1] = T.x + c * T.r; E.z[1] = T.z + s * T.r;
+    for (const a of [T.e * 2, T.e * 2 + 1]) { for (const k of this.links.get(a) || []) this.links.delete(k); this.links.delete(a); } T.spoj = [null, null]; if (!spoj) return;
+    for (const g of [0, 1]) { const w = u + (g ? 0 : Math.PI), q = T.K.reduce((a, b) => (O(b.u - w) < O(a.u - w) ? b : a)); if (O(q.u - w) * T.r > 0.3) continue; this.links.set(T.e * 2 + g, [q.k]); this.links.set(q.k, [T.e * 2 + g]); T.spoj[g] = q; }
   }
 
   /** úseky koľají v okolí bodu */

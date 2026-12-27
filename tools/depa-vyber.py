@@ -5,7 +5,7 @@ Depo = hala na železničnom pozemku alebo pri značke výtopne, dielne či toč
 Druh budovy (t): bez neho je to depo, teda hala s točňou, dielňou alebo výtopňou v okolí či s tromi a viac koľajami. Ostatné sú sklad, prekladisko (veľká hala) alebo vyroba (priemyselný areál),
 tam sa neopravuje, ale nakladá a vykladá. Prípady, ktoré sa z mapy nedajú rozoznať, sú vo VYNIMKY.
 Výstup: [{t: druh, s: stanica, p: [lon*1e7, lat*1e7], h: výška z mapy, o: [[dlon, dlat]…] obrys voči p, e: [čísla hrán koľajovej siete, ktoré vchádzajú dnu]}]
-Čísla hrán platia pre aktuálnu assets/siet: po jej novom vygenerovaní treba oba nástroje spustiť znova.
+Čísla hrán platia pre aktuálnu assets/siet: po jej novom vygenerovaní treba oba nástroje spustiť znova, a predtým tools/tocne.py.
 
 Použitie: python3 tools/depa-vyber.py haly.json landuse.json.gz znacky.json
   landuse.json.gz: way["landuse"="railway"] zo SR, out tags geom;  znacky.json: railway=depot|engine_shed|roundhouse|workshop|turntable a budovy s názvom depo
@@ -60,6 +60,8 @@ for f in os.listdir(SIET):
         d = json.load(open(SIET + f)); E.update({d['g'] + q: e for q, e in enumerate(d['e'])})
 for i, e in E.items():
     for c in (e.get('a') or []) + (e.get('b') or []): adj[i].add(c >> 1); adj[c >> 1].add(i)
+for t in json.load(open(KOR + '/assets/tocne.json')):  # cez točňu sa dá prejsť na každú jej koľaj
+    for k in t['k']: adj[t['k'][0] >> 1].add(k >> 1); adj[k >> 1].add(t['k'][0] >> 1)
 vid = {i for i, e in E.items() if e.get('m') == 2}; Q = list(vid)
 while Q:
     for y in adj[Q.pop()]:

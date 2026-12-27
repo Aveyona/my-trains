@@ -15,7 +15,7 @@ const KRYTE = ['GAG', 'GBQ', 'TAE', 'HBI', 'HAD', 'HIR', 'RIL'];
 export const DRUHY_HAL = { depo: { n: 'Depo' }, sklad: { n: 'Sklad', co: KRYTE, t: 'kryté vozne s paletami' }, prekladisko: { n: 'Prekladisko', co: [...KRYTE, 'SGS', 'SGM', 'SHI', 'RES', 'EAN'], t: 'kryté vozne, kontajnery, zvitky plechu, drevo a kovový šrot' }, vyroba: { n: 'Výrobná hala', co: [...KRYTE, 'SHI', 'RES', 'EAN'], t: 'kryté vozne, zvitky plechu, drevo a kovový šrot' } };
 /** jedna hala; miery sa počítajú až z načítanej koľajovej siete, aby brány presne sedeli na koľaj */
 function depo(d, i) {
-  const m = { nazov: DRUHY_HAL[d.t || 'depo'].n + ' ' + d.s, depo: i, stanica: d.s, druh: d.t || 'depo', p: d.p, os: [1, 0], podlazia: 1, dosah: 80, zem: -0.32, casti: [], stred: [0, 0], obrys: [[0, 0]], oblast: true, stropy: [] };
+  const m = { nazov: DRUHY_HAL[d.t || 'depo'].n + ' ' + d.s, depo: i, hrany: d.e, stanica: d.s, druh: d.t || 'depo', p: d.p, os: [1, 0], podlazia: 1, dosah: 80, zem: -0.32, casti: [], stred: [0, 0], obrys: [[0, 0]], oblast: true, stropy: [] };
   /** false = koľaje ešte nie sú načítané */
   m.priprav = (net) => {
     const X0 = net.X(d.p[0]), Z0 = net.Z(d.p[1]), P = d.o.map(([a, b]) => [net.X(d.p[0] + a) - X0, net.Z(d.p[1] + b) - Z0]), K = []; for (const e of d.e) { const E = net.edges[e]; if (!E) return false; const q = []; for (let k = 0; k < E.n; k++) q.push([E.x[k] - X0, E.z[k] - Z0]); K.push(q); }

@@ -12,7 +12,7 @@ export const STANICE_S_DEPOM = [...new Set(DEPA_STAVBY.filter((m) => m.druh === 
 const CAS = 4, NAKLAD = 40, BLIZKO = 700, km = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
 
 export class Opravy {
-  /** h = { app, S, net, center, esc, toast, snd, vozidla() → vlastné vozidlá vo vlaku, meno(vozidlo), api(telo), prihlaseny, vidno() → server pozná polohu vlaku, volne() → nič dôležitejšie sa nedeje, vlak, misia() → vlak vezie náklad z misie, stroje() → Nakladanie alebo null } */
+  /** h = { app, S, net, center, esc, toast, snd, vozidla() → vlastné vozidlá vo vlaku, meno(vozidlo), api(telo), prihlaseny, vidno() → server pozná polohu vlaku, volne() → nič dôležitejšie sa nedeje, vlak, misia() → vlak vezie náklad z misie, stroje() → Nakladanie alebo null, ticho() → ukazuje sa panel točne } */
   constructor(h) {
     this.h = h; this.t = 0; this.g = -1; this.co = null; this.H = ''; this.d = null; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-opr'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E);
     E.onclick = (e) => { const q = e.target.closest('[data-n]'); if (q && !this.n) { q.blur(); const v = +q.dataset.n, u = this.h.vlak.uroven; this.n = { vykl: !!v, g: v ? 1 - u : u }; this.t = 0; return; } const b = e.target.closest('[data-k]'); if (!b || this.g >= 0 || this.caka) return; b.blur(); this.zacni(b.dataset.k); };
@@ -51,7 +51,7 @@ export class Opravy {
     if (this.g >= 0 && (!n || !n.dnu || !stoji)) { this.g = -1; this.co = null; this.h.toast('Oprava sa prerušila, vlak musí stáť v depe. Nič si nezaplatil.', 'bad'); }
     if (this.g >= CAS) this.hotovo();
     const m = ide && !(n && n.dnu) ? this.sklad() : null; if (!m) this.n = null; else { const t = this.nakladka(m, stoji, 0.25); this.el.hidden = false; this.el.dataset.s = ''; if (t !== this.H) { this.H = t; this.el.innerHTML = t; } return; }
-    if (!n) { this.el.hidden = true; this.kde = null; return; } if (!n.dnu) this.kde = null; const V = this.V; if (!n.dnu && !V.length) { this.el.hidden = true; return; }
+    if (!n) { this.el.hidden = true; this.kde = null; return; } if (!n.dnu) this.kde = null; const V = this.V; if (!n.dnu && (!V.length || this.h.ticho())) { this.el.hidden = true; return; }
     if (n.dnu && stoji && this.kde !== n.m && this.h.prihlaseny && this.h.vozidla().length) { this.kde = n.m; this.h.api({ akcia: 'stav' }).catch(() => {}); }
     let t; const hl = (p) => `<div class="hl"><b>${esc(n.m.nazov)}</b><span>${p}</span></div>`;
     if (!n.dnu) t = Math.abs(S.v) > 17 ? '' : hl(km(n.d)) + '<p>Zájdi s rušňom do haly, oprava je tu o polovicu lacnejšia.</p>';
