@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { sprievodca, obsad } from './modely/vagony/ludia.js';
 import { HM } from './modely/vagony/materialy.js';
 import { predlz, F } from './modely/vagony/spolocne.js';
+import { Deti, podoba } from './vylet.js';
+import { cislo } from './plan-aut.js';
 
 const R = Math.random, NAJ = 6, KROK = 0.15, vyber = (L) => L[R() * L.length | 0];
 const BRZDA = ['Hej, opatrne, vezieš ľudí!', 'Čo sa deje?', 'Preboha, skoro som spadol!', 'Rozlial som si kávu!', 'Držte sa!'], STOJI = ['Prečo stojíme? Veď tu nie je stanica.', 'Zase čakáme na návestidle…', 'Dúfam, že prípoj počká.', 'Už stojíme dlhšie, stalo sa niečo?'];
@@ -49,7 +51,7 @@ const LAHKE = new WeakMap(), lahka = (g) => { let k = LAHKE.get(g); if (!k) { k 
 
 export class VoVlaku {
   /** h = { S, vlak, cab(), telo(), osob(), rus(), peso(), toast, esc, rych(host) → m/s, ciel(host) → { id, m (metre), s (sekundy), nazov, mesk } alebo null, prsi(), hod() } */
-  constructor(h) { this.h = h; this.W = null; this.L = []; this.t = 0; this.a = 0; this.v = 0; this.tB = -99; this.tS = 0; this.tN = 8; this.kon = null; this.rad = []; this.skr = new Set(); this.vystupili = []; }
+  constructor(h) { this.h = h; this.W = null; this.L = []; this.t = 0; this.a = 0; this.v = 0; this.tB = -99; this.tS = 0; this.tN = 8; this.kon = null; this.rad = []; this.skr = new Set(); this.vystupili = []; this.deti = new Deti(this); }
   /** kde hráč je: vozeň za rušňom alebo diel motorovej jednotky; null = nie je medzi cestujúcimi */
   kde() {
     const { S, vlak } = this.h, p = this.h.peso(), w = p && p.vo; if (p && p.on && !w) return null; if (w && w.typ === 'odst') return null; const V = w ? w.V : vlak, i = w ? w.car : S.run ? vlak.car : 0, x = (w ? w.x : S.wx) || 0, z = (w ? w.z : S.wz) || 0;
@@ -59,17 +61,17 @@ export class VoVlaku {
   /** hráč vošiel do vozňa: nájde sieť ľudí, ich miesta a podlahu */
   vojdi(K) {
     this.von(); this.W = K.kto; let kluc, krok, dvere, h0 = F;
-    if (K.v) { const v = K.v, m = v.t.m, p = predlz(v.z.len); this.koren = v.I; this.lu = { sedia: v.sedia.map((s) => ({ x: s.x, y: s.y ?? F, z: s.z })), od: v.odL, vz: v.vzL }; this.od = v.od ? v : null; if (v.od) { v.miesta = v.miesta || v.seats.filter((s) => s.plne); this.obs = v.obs && v.obs.size === v.n ? v.obs : new Set(Array.from({ length: v.n }, (_, i) => i)); v.obs = this.obs; } else this.obs = new Set(v.sedia.map((_, i) => i)); v.I.traverse((o) => { if (o.isMesh && o.geometry === v.hum) this.M = o; }); kluc = m.id + ':' + v.z.len; dvere = m.dvere || [-11.1 - p, 11.1 + p]; if (m.podlaha) { h0 = m.F; krok = (x, z, h) => { const n = m.podlaha(x, z, h); return n !== null && Math.abs(n - h) < 0.3 ? n : null; }; } else krok = (x, z) => { const a = Math.abs(z) - p; return (!m.dvere && a >= 10.65 && a <= 11.6 && Math.abs(x) < 1.1) || m.chodba.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]) ? F : null; }; }
+    if (K.v) { const v = K.v, m = v.t.m, p = predlz(v.z.len); this.koren = v.I; this.lu = { sedia: v.sedia.map((s) => ({ x: s.x, y: s.y ?? F, z: s.z, ry: s.ry })), od: v.odL, vz: v.vzL }; this.od = v.od ? v : null; if (v.od) { v.miesta = v.miesta || v.seats.filter((s) => s.plne); this.obs = v.obs && v.obs.size === v.n ? v.obs : new Set(Array.from({ length: v.n }, (_, i) => i)); v.obs = this.obs; } else this.obs = new Set(v.sedia.map((_, i) => i)); v.I.traverse((o) => { if (o.isMesh && o.geometry === v.hum) this.M = o; }); kluc = m.id + ':' + v.z.len; dvere = m.dvere || [-11.1 - p, 11.1 + p]; if (m.podlaha) { h0 = m.F; krok = (x, z, h) => { const n = m.podlaha(x, z, h); return n !== null && Math.abs(n - h) < 0.3 ? n : null; }; } else krok = (x, z) => { const a = Math.abs(z) - p; return (!m.dvere && a >= 10.65 && a <= 11.6 && Math.abs(x) < 1.1) || m.chodba.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]) ? F : null; }; }
     else {
       const { C, sek, osob, telo } = K, par = telo && telo.userData.par, B = C.vyska ? C.eyeStand - 1.6 : C.F, vys = 'vys' in C; h0 = C.F; this.koren = C.scene; kluc = K.rus + ':' + sek; C.scene.updateMatrixWorld(true); C.scene.traverse((o) => { const l = o.isMesh && o.geometry.userData.ludia; if (l && Math.abs(new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).z) < 0.5) this.M = o; }); if (!this.M) return;
       const l = this.M.geometry.userData.ludia, v = new THREE.Vector3(); this.lu = { od: l.od, vz: l.vz, sedia: l.sedia.map((s) => { v.set(s.x, s.y ?? C.F, s.z).applyMatrix4(this.M.matrixWorld); return { x: v.x, y: v.y, z: v.z }; }) }; this.od = null; this.obs = new Set(l.sedia.map((_, i) => i));
       dvere = sek > 1 ? ([par && par.stred || []].flat()[sek - 2] || osob).dvere : par && par.dv ? par.dv[sek] : sek ? osob.dvere.map((z) => -z) : osob.dvere;
       krok = (x, z, h) => { if ((C.sek || 0) !== sek) return null; const p = C.vys; if (vys) C.vys = h; const ok = C.can(x, z) && C.vSalone(z), n = ok ? B + (C.vyska ? C.vyska(z, x) : 0) : null; if (vys) C.vys = p; return n; };
     }
-    if (!this.M) return; this.pov = this.M.geometry; this.g = lahka(this.pov); this.P = PODLAHY.get(kluc); if (!this.P) this.P = new Podlaha(krok, dvere, h0); this.kluc = kluc; this.siet();
+    if (!this.M) return; this.pov = this.M.geometry; this.g = lahka(this.pov); this.P = PODLAHY.get(kluc); if (!this.P) this.P = new Podlaha(krok, dvere, h0); this.kluc = kluc; if (K.v && K.v.od) this.deti.vojdi(K.v); this.siet();
   }
-  von() { if (!this.W) return; for (const q of this.L) this.zrus(q); this.L = []; this.rad = []; this.skr.clear(); this.vystupili = []; if (this.M && this.M.geometry === this.g) { this.M.geometry = this.pov; this.M.material = HM; } this.M = this.W = this.P = null; }
-  zrus(q) { const G = q.p.G; if (G.parent) G.parent.remove(G); G.visible = true; q.p.volna = true; }
+  von() { if (!this.W) return; this.deti.reset(); for (const q of this.L) this.zrus(q); this.L = []; this.rad = []; this.skr.clear(); this.vystupili = []; if (this.M && this.M.geometry === this.g) { this.M.geometry = this.pov; this.M.material = HM; } this.M = this.W = this.P = null; }
+  zrus(q) { const G = q.p.G; G.scale.setScalar(1); if (G.parent) G.parent.remove(G); G.visible = true; q.p.volna = true; }
   /** skryje alebo ukáže k-teho sediaceho */
   ukaz(k, ano) { if (ano) this.skr.delete(k); else this.skr.add(k); this.siet(); }
   /** obsadené sedadlá (obs), z ktorých práve nikto nevstal (skr): len sa zmení, ktoré časti siete sa kreslia */
@@ -90,12 +92,12 @@ export class VoVlaku {
   /** z nástupišťa nastúpil človek dverami z: prejde vozňom, uloží si batožinu a sadne si; niekto ostane stáť pri dverách */
   nastupil(w, z, q) {
     if (!this.tu(w)) { obsad(w, 1); w.obs = null; return; } const n = w.n; obsad(w, 1); if (w.n === n) return this.siet(); const { x, z: hz } = this.K, zena = !!(q.fl & 1), V = []; for (let k = 0; k < this.lu.od.length; k++) { const s = this.lu.sedia[k]; if (!this.obs.has(k) && !(s && Math.hypot(s.x - x, s.z - hz) < 0.6)) V.push([k, s ? Math.abs(s.z - z) + R() * 7 + (!!this.lu.vz[k].zena === zena ? 0 : 6) : 99]); }
-    if (!V.length) { w.obs = null; return this.siet(); } const k = V.reduce((a, b) => (b[1] < a[1] ? b : a))[0], s = this.lu.sedia[k]; this.obs.add(k); const p = s ? this.postava(k, 'sadnut', false, z) : null; if (p) { this.skr.add(k); if (R() < 0.16 && !q.host && !this.L.some((e) => e.stav === 'postoj')) { p.stav = 'postoj'; p.c = p.c.slice(0, Math.min(2, p.c.length)); p.i = Math.min(1, p.c.length); } } this.siet();
+    if (!V.length) { w.obs = null; return this.siet(); } const k = V.reduce((a, b) => (b[1] < a[1] ? b : a))[0], s = this.lu.sedia[k]; this.obs.add(k); const p = s ? this.postava(k, 'sadnut', false, z) : null, vy = q.sk === 'vylet' && q.dieta && s ? cislo(q.h, 31) : 0; if (vy) { this.skr.add(k); if (p) { p.vy = vy; const o = podoba(vy); p.p.farby(o); p.p.G.scale.setScalar(o.m); } else this.deti.sadni(k, vy); } else if (p) { this.skr.add(k); if (R() < 0.16 && !q.sk && !q.host && !this.L.some((e) => e.stav === 'postoj')) { p.stav = 'postoj'; p.c = p.c.slice(0, Math.min(2, p.c.length)); p.i = Math.min(1, p.c.length); } } this.siet();
   }
   /** dverami z niekto vystúpil: je to ten, kto pri nich čakal; farby oblečenia dostane aj postava na nástupišti */
   vystupil(w, z, q) {
-    if (!this.tu(w)) { obsad(w, -1); w.obs = null; return; } const n = w.n; obsad(w, -1); if (w.n === n) return this.siet(); const C = this.L.filter((e) => (e.stav === 'kdveram' || e.stav === 'postoj') && !e.koniec).sort((a, b) => Math.abs(a.z - z) + (a.i < a.c.length ? 9 : 0) - Math.abs(b.z - z) - (b.i < b.c.length ? 9 : 0)), e = C[0]; let k;
-    if (e && Math.abs(e.z - z) < 9) { k = e.k; e.koniec = 1; const o = this.lu.vz[k], f = (c) => { cc.set(c); return [cc.r, cc.g, cc.b]; }; if (o) { q.c0 = f(o.plet); q.c1 = f(o.hore); q.c2 = f(o.dole); q.c3 = f(o.vlasy); q.fl = (o.zena ? 1 : 0) + (e.bat === 1 ? 4 : e.bat === 2 ? 2 : 0); q.typ = 0; q.dieta = false; } }
+    if (!this.tu(w)) { obsad(w, -1); w.obs = null; return; } const n = w.n; obsad(w, -1); if (w.n === n) return this.siet(); if (q.sk === 'vylet' && q.dieta) { const k = this.deti.vstan(); if (k >= 0) { this.obs.delete(k); this.skr.delete(k); return this.siet(); } } const C = this.L.filter((e) => (e.stav === 'kdveram' || e.stav === 'postoj') && !e.koniec).sort((a, b) => Math.abs(a.z - z) + (a.i < a.c.length ? 9 : 0) - Math.abs(b.z - z) - (b.i < b.c.length ? 9 : 0)), e = C[0]; let k;
+    if (e && Math.abs(e.z - z) < 9) { k = e.k; e.koniec = 1; const o = this.lu.vz[k], f = (c) => { cc.set(c); return [cc.r, cc.g, cc.b]; }; if (o && !q.sk) { q.c0 = f(o.plet); q.c1 = f(o.hore); q.c2 = f(o.dole); q.c3 = f(o.vlasy); q.fl = (o.zena ? 1 : 0) + (e.bat === 1 ? 4 : e.bat === 2 ? 2 : 0); q.typ = 0; q.dieta = false; } }
     else { const { x, z: hz } = this.K, S = [...this.obs].filter((i) => !this.skr.has(i)), d = (i) => { const s = this.lu.sedia[i]; return s ? Math.hypot(s.x - x, s.z - hz) : 50; }; if (!S.length) { w.obs = null; return this.siet(); } k = S.reduce((a, b) => (d(b) > d(a) ? b : a)); } this.obs.delete(k); this.skr.delete(k); this.siet();
   }
   /** koľko ľudí vo vozni čaká na výstup dverami z */
@@ -119,6 +121,7 @@ export class VoVlaku {
     if (this.rad.length) { const i = this.rad.findIndex((r) => this.t >= r.t); if (i >= 0) { const r = this.rad.splice(i, 1)[0]; if (!this.skr.has(r.k) && this.obs.has(r.k)) { const q = this.vstan(r.k, r.stav); if (q) q.do = r.do; } } } // najviac jeden za snímku
     if (vSt && v < 0.05 && this.vystupili.length) { const i = this.vystupili.findIndex((q) => this.t >= q.t); if (i >= 0 && this.L.length < NAJ) { const q = this.vystupili.splice(i, 1)[0]; if (this.obs.has(q.k) && this.skr.has(q.k) && !this.postava(q.k, 'sadnut', false)) this.ukaz(q.k, true); } } // na ich miesta si sadnú noví
     let kon = 0; for (const q of this.L) { this.pohyb(q, dt, v, vSt); kon |= q.koniec; } if (kon) this.L = this.L.filter((q) => { if (q.koniec) this.zrus(q); return !q.koniec; });
+    this.deti.krok(dt, v, this.h.huka ? this.h.huka() : false);
     if (K.v) { K.V.ludia = this.L.length ? this.L.map((q) => q.z) : null; K.V.ludiaCar = K.i; } // dvere vo vozni sa pred nimi otvoria
   }
   pohyb(q, dt, v, vSt) {
@@ -127,7 +130,7 @@ export class VoVlaku {
     else if (q.i < q.c.length) {
       const [X, Y, Z] = q.c[q.i], dx = X - q.x, dz = Z - q.z, d = Math.hypot(dx, dz), hx = H.x - q.x, hz = H.z - q.z, hd = Math.hypot(hx, hz), stoji = hd < 0.6 && hx * dx + hz * dz > 0 && (q.uh = (q.uh || 0) + dt) < 4; if (hd > 1) q.uh = 0; const pred = !stoji && (this.casnik ? this.L.concat(this.casnik) : this.L).some((o) => { if (o === q || o.koniec || !o.p.G.visible || Math.abs(o.y - q.y) > 0.6) return false; const ax = o.x - q.x, az = o.z - q.z, D = Math.hypot(ax, az); return D < 0.62 && ax * dx + az * dz > 0.3 * D * d; }); if (pred) q.cak = (q.cak || 0) + dt; else if (q.cak > 0) q.cak -= dt * 0.3; const cakaj = pred && q.cak < 5; // hráčovi v uličke chvíľu počká, aj tomu, kto si práve ukladá batožinu
       if (d < 0.05) { q.i++; q.y = Y; } else if (!stoji && !cakaj) { const s = Math.min(d, q.r * dt * (Math.abs(Y - q.y) > 0.1 ? 0.7 : 1)); q.x += dx / d * s; q.z += dz / d * s; q.y += (Y - q.y) * s / d; ciel = Math.atan2(-dx, -dz); ide = 1; }
-    } else if (q.stav === 'sadnut') { q.koniec = 1; if (this.skr.has(q.k)) this.ukaz(q.k, true); return; }
+    } else if (q.stav === 'sadnut') { q.koniec = 1; if (q.vy) this.deti.sadni(q.k, q.vy); else if (this.skr.has(q.k)) this.ukaz(q.k, true); return; }
     else if (q.stav === 'odchod') { q.koniec = 1; obsad(this.W, -1); this.obs.delete(q.k); this.skr.delete(q.k); this.siet(); if (q.kam) q.kam(); return; } // hosť reštauračného vozňa ide do svojho vozňa
     else if (q.stav === 'prechadzka') { q.stav = 'wc'; q.t = 18 + R() * 25; G.visible = false; } else if (q.stav === 'wc') { if ((q.t -= dt) < 0) { G.visible = true; this.spat(q); } }
     else if (q.stav === 'postoj') ciel = q.x < 0 ? Math.PI / 2 : -Math.PI / 2;

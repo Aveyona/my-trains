@@ -54,7 +54,7 @@ export class HlasyZvierat {
   krok(dt) {
     if ((this.t -= dt) > 0) return; this.t = 0.4; const { zver, zvierata, snd } = this.h; if (!snd.c || snd.mute) return; const N = {}, p = this.h.cam.position, pridaj = (q, k = q.k) => { const D = DOSAH[k]; if (!D || q.ticho || Math.hypot(q.x - p.x, q.z - p.z) > D[0]) return; (N[k] || (N[k] = [])).push(q); };
     for (const q of zver.L) pridaj(q); for (const q of zvierata.L) if (q.x !== undefined && !q.prec) pridaj(q, q.d);
-    if (N.pes) { const q = N.pes.find((e) => (zver.N || []).some((n) => Math.hypot(n.x - e.x, n.z - e.z) < (n.c ? 7 : 38))); if (q && this.dal.pes > 1.2) { this.dal.pes = 1 + R() * 2.5; this.ozvi(q, 'pes', 1.1); } } // pes brešte na vlak a na cudzieho
+    if (N.pes) { const q = N.pes.find((e) => e.brese || (zver.N || []).some((n) => Math.hypot(n.x - e.x, n.z - e.z) < (n.c ? 7 : 38))); if (q && this.dal.pes > 1.2) { this.dal.pes = 1 + R() * 2.5; this.ozvi(q, 'pes', 1.1); } } // pes brešte na vlak a na cudzieho
     for (const k in N) { if ((this.dal[k] = (this.dal[k] ?? R() * 6) - 0.4) > 0) continue; const n = N[k].length, T = DOSAH[k][2] / Math.min(n, 9); this.dal[k] = T * (0.5 + R()); this.ozvi(N[k][R() * n | 0], k); }
   }
 }

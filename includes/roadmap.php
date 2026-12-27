@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.384.0', '27. 12. 2026', 'Popri koľaji občas kráča pochôdzkar, kontroluje ju a pred vlakom ustúpi a zakýva. Školský výlet nastúpi spolu do jedného vozňa, deti vo vozni vidno a počuť ich reči a po pár zastávkach s učiteľkou vystúpia. Pes pri dome beží popri plote za vlakom, mačka leží na múriku.' ),
 		array( '0.383.0', '27. 12. 2026', 'Vzdialené vlaky a autá sa kreslia rýchlejšie, vozidlá sa pripravia už v menu, v nastaveniach je dohľadnosť stromov' ),
 		array( '0.382.0', '27. 12. 2026', 'V poschodových vozňoch a jednotke 671 už spodok vozňa nepresahuje cez posledný dolný schod' ),
 		array( '0.381.0', '27. 12. 2026', 'Nárazníky osobných vozňov a rušňov sa v ostrom oblúku stlačia, kolesá poschodových vozňov a jednotky 671 už nezasahujú do podlahy' ),
