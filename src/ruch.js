@@ -100,8 +100,9 @@ export class Ruch {
     x.R = S.run && S.front && v > 6 ? this.polomer() : 1e5; const ob = v > 7 && v < 75 ? med((420 - x.R) / 260, 0, 1) * Math.min(1, (v - 7) / 12) * Math.min(1, (75 - v) / 20) * (1 - 0.7 * (a.dazd || 0)) : 0; this.obv = (this.obv || 0) + ((R() < 0.72 ? ob : ob * 0.15) - (this.obv || 0)) * 0.5; set(n.obluk, this.obv * 0.1 * far, 0.18); set(n.such.g, ob * 0.12 * far); n.obT.forEach((o, i) => set(o.frequency, [2410, 2436, 3870, 5150][i] * (0.96 + this.obv * 0.05 + R() * 0.012), 0.3));
     const st = S.run && S.front && v > 4 && !tu ? this.steny() : [[0, 10], [0, 10]]; n.od.forEach((o, i) => { set(o.g, st[i][0] * 0.5, 0.1); set(o.d, med(st[i][1] * 2 / 340, 0.008, 0.15), 0.3); });
     set(n.prud.g, okn * r ** 1.5 * 0.9 + (S.view === 3 ? 0.05 : 0), 0.3); set(n.prud.f, 380 + v * 4);
-    // --- zberač: šumenie po troleji, v mraze iskrí
-    const el = S.run && this.h.spec().electric && (S.zbv ?? 0) >= 0.98 && !S.bezN && v > 3, mraz = tep < 0.5 || a.sneh > 0.2; set(n.zber.g, el ? r * 0.075 * (dnu ? 0.45 : 1) * far * (mraz ? 1.6 : 1) : 0); this.iskra = el && mraz ? r * 5 * far : 0;
+    // --- zberač: šumenie po troleji, v mraze občas (raz za 10 a viac sekúnd) ticho zaiskrí; vo vozňoch ho nepočuť
+    const voz0 = dnu && vlak.car ? 1 : 0;
+    const el = S.run && this.h.spec().electric && (S.zbv ?? 0) >= 0.98 && !S.bezN && v > 3, mraz = tep < 0.5 || a.sneh > 0.2; set(n.zber.g, el ? r * 0.075 * (dnu ? 0.45 : 1) * far * (mraz ? 1.15 : 1) : 0); this.iskra = el && mraz && !voz0 ? r * 0.09 : 0; this.iskA = far * (dnu ? 0.35 : 1);
     // --- vozeň: klimatizácia a tichšie podvozky, pri dverách hlasnejšie
     const voz = dnu && vlak.car && S.run ? 1 : 0; set(n.klima.g, voz * (snd.vz ? snd.vz.k : 0.08)); snd.voz = voz ? (Math.abs(S.wz || 0) > vlak.pol(vlak.car) - 3.45 ? 2 : 1) : 0;
     // --- počasie
@@ -130,7 +131,7 @@ export class Ruch {
   dalsie(dt) {
     const { snd, S } = this.h, dnu = this.h.dnu(), k = this.x.kr; if (k && (this.dKr -= dt) < 0) { this.dKr = 0.42 + R() * 0.16; this.puk(snd.g.priroda, 'bandpass', 900 + R() * 900, 1.2, 0.09 * (dnu ? 0.4 : 1) / (1 + k[1] / 5), 0.05, 0, this.smer(k[0])[0] * 0.8); }
     if (snd.voz) this.vagon(dt);
-    if (this.iskra && R() < dt * this.iskra) { const m = 1 + (R() * 4 | 0); for (let i = 0; i < m; i++) this.puk(snd.g.lok, 'highpass', 2600 + R() * 2600, 0.6, 0.1 + R() * 0.22, 0.012 + R() * 0.05, i * 0.03 * R()); }
+    if (this.iskra && R() < dt * this.iskra) { const m = 1 + (R() * 3 | 0); for (let i = 0; i < m; i++) this.puk(snd.g.lok, 'highpass', 2600 + R() * 2600, 0.6, (0.04 + R() * 0.08) * this.iskA, 0.012 + R() * 0.05, i * 0.03 * R()); }
   }
 
   /** vo vozni: zakašľanie, noviny, sedadlo, v reštauračnom riad; sprievodca kráča a cvaká kliešťami */
