@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.418.0', '27. 12. 2026', 'Gotické kostoly majú oporné piliere a veľké okná; vlastné modely Dómu svätej Alžbety a Urbanovej veže v Košiciach, bazilík v Levoči a Bardejove a kostola v Spišskej Novej Vsi' ),
 		array( '0.417.0', '27. 12. 2026', 'Trolejový drôt ani drôt ku kotevnému stožiaru už nejde cez cestný most' ),
 		array( '0.416.0', '27. 12. 2026', 'Oprava chodcov po zrýchlení ich výpočtu' ),
 		array( '0.415.0', '27. 12. 2026', 'Páky Ťah a Brzda pri posúvaní cvakajú a syčia oveľa tichšie, na obrazovke, na klávesoch aj v kabíne' ),

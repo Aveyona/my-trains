@@ -9,6 +9,15 @@ ao=AreaOfInterest(16.8,47.7,22.6,49.6);tr=Transformer.from_crs(CRS.from_epsg(432
 ST={k:256+int(v,16) for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'steny.json'))).items()}
 D=lambda v:int(round(v*10));out=[];st=collections.Counter()
 ok_=lambda i:4 if E[i].get('building:material')=='wood' else 0
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from vlastne import VLASTNE,ZVONICE
+def vl_cast(p,e,r,st,hl):
+    if isinstance(p,tuple): u0,v0,u1,v1=p;p=[(u0,v0),(u1,v0),(u1,v1),(u0,v1)]
+    us=[a[0] for a in p];vs=[a[1] for a in p];H=dict(z=(0,min(us)),v=(0,max(us)),s=(1,min(vs)),j=(1,max(vs)));n=len(p);m=0;N=[]
+    for j in range(n):
+        A,B=p[j],p[(j+1)%n];ll=math.hypot(B[0]-A[0],B[1]-A[1]);N.append((A,(-(B[1]-A[1])/ll,(B[0]-A[0])/ll)))
+        if any(abs(A[H[c][0]]-H[c][1])<.01 and abs(B[H[c][0]]-H[c][1])<.01 for c in st): m|=1<<j
+    mx=max(min((x-A[0])*q[0]+(y-A[1])*q[1] for j,(A,q) in enumerate(N) if not m>>j&1) for x in np.linspace(min(us),max(us),33) for y in np.linspace(min(vs),max(vs),33))
+    return [D(e),int(round((r-e)/mx*100)),m,hl]+[D(a) for q in p for a in q]
 def kon(p): return p if p.geom_type=='Polygon' else max(p.geoms,key=lambda q:q.area)
 for i,v in V.items():
     l=L[i];t=E[i];lo,la=bk.transform(v['cx'],v['cy']);x0,y0=tr.transform(lo,la);x1,y1=tr.transform(lo,la+.001);fi=math.atan2(x1-x0,y1-y0) # sever v sieti: odchýlka v smere hodín
@@ -40,6 +49,7 @@ for i,v in V.items():
         sk=0 if c['fl'] else (c['r']-c['e'])/max(1,mx);sm=1.9 if ok_(i)!=4 else 2.4
         if sk>sm: c['e']=max(c['e'],min(c['r']-sm*mx,c['r']*.8));sk=sm
         parts.append([D(c['e']),int(round(sk*100)),m,int(h)]+[D(a) for p in q for a in p])
+    if i in VLASTNE: parts=[vl_cast(*c) for c in VLASTNE[i]['casti']]
     if not parts: continue
     T=[]
     for w in v['T']:
@@ -62,8 +72,12 @@ for i,v in V.items():
             if z<=za+.3 or (la0 and z>=la0[0]): continue
             if last is None or z-last>=max(.9,hh/7): pf+=[D(z),D(min(s,Wt+.6))];last=z
         T.append([D(w['u']),D(w['v']),D(Wt),D(za),D(top),ty,[D(a) for a in la0] if la0 else 0,pf if ty!=0 else []])
+    if i in VLASTNE: T=[[D(a) for a in w[:5]]+[w[5],[D(a) for a in w[6]] if w[6] else 0,[D(a) for a in w[7]]] for w in VLASTNE[i]['veze']]
     s=str(l['st'] or t.get('building:architecture') or '').lower();y=t.get('start_date','')[:4];ok=1 if 'goth' in s else 2 if 'roman' in s else 3 if any(k in s for k in('modern','functional','brutal')) or (y.isdigit() and int(y)>1935) else 0
     de=str(l['de'] or '');kr=2 if (t.get('religion')=='jewish' or l['b']=='synagogue') else 1 if 'greek' in de or 'orthodox' in de else 3 if de in('reformed',) else 0
-    if t.get('building:material')=='wood' or 'dreven' in (l['n'] or '').lower(): ok=4
-    f=list(FA.get(i,[0,0,0]));f[0]=ST.get(i,0);out.append([round(lo*1e6),round(la*1e6),D(v['gr']),D(math.degrees(g)),ok|kr<<3,*f,parts,T])
+    if t.get('building:material')=='wood' or i in ('w64794686',) or 'dreven' in (l['n'] or '').lower(): ok=4
+    f=list(FA.get(i,[0,0,0]));f[0]=ST.get(i,0);
+    if i in VLASTNE: q=VLASTNE[i];ok=q['sloh'];f=[256+int(q['stena'],16),1+int(q['strecha'],16),1+int(q['helma'],16)]
+    out.append([round(lo*1e6),round(la*1e6),D(v['gr']),D(math.degrees(g)),ok|kr<<3,*f,parts,T])
+for z in ZVONICE: out.append([round(z['p'][0]*1e6),round(z['p'][1]*1e6),D(z['nm']),D(z['uhol']),z['sloh']|z['kriz']<<3,256+int(z['stena'],16),1+int(z['strecha'],16),1+int(z['helma'],16),[vl_cast(*c) for c in z['casti']],[[D(a) for a in w[:5]]+[w[5],0,[]] for w in z['veze']]])
 json.dump(dict(v=out),open(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json','w'),separators=(',',':'));print(len(out),st,os.path.getsize(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json'),'fi',math.degrees(fi))
