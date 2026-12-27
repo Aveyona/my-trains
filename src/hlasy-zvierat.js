@@ -6,7 +6,7 @@ const SR = 22050, R = Math.random;
 /** hodnota na krivke [[čas 0–1, hodnota], …] */
 const kr = (K, u) => { if (typeof K === 'number') return K; let i = 1; while (i < K.length - 1 && K[i][0] < u) i++; const [a, x] = K[i - 1], [b, y] = K[i], k = Math.max(0, Math.min(1, (u - a) / (b - a || 1))); return x + (y - x) * k * k * (3 - 2 * k); };
 /** jeden hlas: d dĺžka s, f výška Hz, F rezonancie [[Hz, šírka, sila], …], s podiel šumu 0–1, o obálka, ch [rýchlosť, hĺbka] chvenie výšky, tr [rýchlosť, hĺbka] chvenie hlasitosti, dr drsnosť */
-function hlas({ d, f, F, s = 0.1, o = [[0, 0], [0.08, 1], [0.7, 0.8], [1, 0]], ch = [5, 0.01], tr = [0, 0], dr = 0 }) {
+export function hlas({ d, f, F, s = 0.1, o = [[0, 0], [0.08, 1], [0.7, 0.8], [1, 0]], ch = [5, 0.01], tr = [0, 0], dr = 0 }) {
   const N = d * SR | 0, y = new Float32Array(N), x = new Float32Array(N); let p = 0, j = 0, sub = 1; for (let i = 0; i < N; i++) {
     const u = i / N, t = i / SR; if (i % 64 === 0) j += ((R() - 0.5) * 0.02 - j) * 0.2; const h = kr(f, u) * (1 + Math.sin(t * ch[0] * 6.283) * ch[1] + j), q = h / SR; p += q; if (p >= 1) { p -= 1; sub = 1 - dr * R(); } let v = 1 - 2 * p; if (p < q) { const a = p / q; v += a + a - a * a - 1; } else if (p > 1 - q) { const a = (p - 1) / q; v += a * a + a + a + 1; }
     x[i] = (v * sub * (1 - s) + (R() * 2 - 1) * s) * kr(o, u) * (1 - tr[1] * (0.5 + 0.5 * Math.sin(t * tr[0] * 6.283)));
@@ -15,9 +15,10 @@ function hlas({ d, f, F, s = 0.1, o = [[0, 0], [0.08, 1], [0.7, 0.8], [1, 0]], c
   return y;
 }
 /** viac hlasov za sebou: [[začiatok s, hlas, sila], …] */
-const spolu = (L) => { const y = new Float32Array(Math.ceil(Math.max(...L.map(([t, h]) => t + h.length / SR)) * SR) + 1); for (const [t, h, v = 1] of L) { const o = t * SR | 0; for (let i = 0; i < h.length; i++) y[o + i] += h[i] * v; } return y; };
-const opak = (n, t, f) => spolu(Array.from({ length: n }, (_, i) => [i * t * (0.92 + R() * 0.16), f(i)])), r = (a, b) => a + R() * (b - a);
-const DR = {
+export const spolu = (L) => { const y = new Float32Array(Math.ceil(Math.max(...L.map(([t, h]) => t + h.length / SR)) * SR) + 1); for (const [t, h, v = 1] of L) { const o = t * SR | 0; for (let i = 0; i < h.length; i++) y[o + i] += h[i] * v; } return y; };
+const opak = (n, t, f) => spolu(Array.from({ length: n }, (_, i) => [i * t * (0.92 + R() * 0.16), f(i)]));
+export const r = (a, b) => a + R() * (b - a);
+export const DR = {
   krava: () => { const k = r(0.88, 1.12), u = r(0.18, 0.3); return hlas({ d: r(1.5, 2.3), f: [[0, 92 * k], [0.35, 138 * k], [0.7, 128 * k], [1, 96 * k]], F: [[[[0, 230], [u, 260], [u + 0.2, 480], [0.85, 420], [1, 280]], 90, 1], [[[0, 700], [u + 0.2, 880], [1, 760]], 130, 0.45], [2300, 260, 0.1]], s: 0.06, o: [[0, 0], [0.12, 0.45], [0.4, 1], [0.8, 0.85], [1, 0]], ch: [5.5, 0.012], dr: 0.12 }); },
   ovca: (m) => { const k = (m ? 1.55 : 1) * r(0.9, 1.12); return hlas({ d: r(0.7, 1.15), f: [[0, 190 * k], [0.15, 232 * k], [1, 196 * k]], F: [[720 * (m ? 1.15 : 1), 130, 1], [1350, 180, 0.6], [2700, 260, 0.25]], s: 0.12, o: [[0, 0], [0.06, 1], [0.75, 0.75], [1, 0]], ch: [r(7, 9), 0.035], tr: [r(7, 9), 0.62], dr: 0.15 }); },
   kon: () => { const k = r(0.9, 1.1), L = [[0, hlas({ d: 1.5, f: [[0, 620 * k], [0.12, 1120 * k], [0.4, 980 * k], [0.75, 700 * k], [1, 430 * k]], F: [[1150, 260, 1], [2350, 320, 0.7], [3600, 420, 0.3]], s: 0.14, o: [[0, 0], [0.06, 0.9], [0.5, 1], [1, 0.25]], ch: [r(10, 12.5), 0.06], tr: [r(10, 12.5), 0.55], dr: 0.2 })]]; L.push([1.45, hlas({ d: 0.55, f: [[0, 210], [1, 120]], F: [[520, 160, 1], [1300, 260, 0.4]], s: 0.4, tr: [22, 0.8], o: [[0, 0.5], [0.3, 0.7], [1, 0]] }), 0.6]); return spolu(L); },

@@ -70,7 +70,7 @@ export class PriDomoch {
   kto(P, k) { let i = nah(P.h, 7, k) * P.n | 0; if (i === (nah(P.h, 7, k - 1) * P.n | 0)) i = (i + 1) % P.n; return i; }
   hraj(s, T, dt) {
     const P = s.lopta, k = Math.floor(T / HRA), u = T / HRA - k, i0 = this.kto(P, k), i1 = this.kto(P, k + 1), miestoL = (j, i) => [P.H[i][0] + (nah(P.h, 8, j) - 0.5) * 3.4, P.H[i][1] + (nah(P.h, 9, j) - 0.5) * 3.4], B0 = miestoL(k, i0), B1 = miestoL(k + 1, i1), let0 = Math.min(1, u / 0.75), bl = 1 - (1 - let0) ** 1.7, bu = B0[0] + (B1[0] - B0[0]) * bl, bv = B0[1] + (B1[1] - B0[1]) * bl, [bx, bz] = P.W(bu, bv), d = Math.hypot(B1[0] - B0[0], B1[1] - B0[1]);
-    const by = this.h.land.y(bx, bz, 0) + (P.ruky ? 1.05 + Math.sin(let0 * Math.PI) * d * 0.13 : 0.12 + Math.abs(Math.sin(let0 * Math.PI)) * Math.min(1.6, d * 0.05)); this.gule.push([bx, by, bz, T * 7]);
+    const by = this.h.land.y(bx, bz, 0) + (P.ruky ? 1.05 + Math.sin(let0 * Math.PI) * d * 0.13 : 0.12 + Math.abs(Math.sin(let0 * Math.PI)) * Math.min(1.6, d * 0.05)); this.gule.push([bx, by, bz, T * 7]); if (s.kk !== k) { if (s.kk !== undefined && this.kop) this.kop(bx, bz, P.ruky); s.kk = k; }
     const kde = (i, j) => { const H = P.H[i], b = miestoL(j, this.kto(P, j)), c = this.kto(P, j) === i ? 0.9 : 0.18; return [H[0] + (b[0] - H[0]) * c, H[1] + (b[1] - H[1]) * c]; }, e = hl(u);
     for (const q of s.L) { const a = kde(q.i, k), b = kde(q.i, k + 1), [x, z] = P.W(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); this.posun(q, x, z, dt, bx, bz); }
   }
