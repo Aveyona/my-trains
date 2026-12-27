@@ -52,7 +52,7 @@ export class Zrkadla {
   /** rosa 0–1, mokro 0–1, svetlo 0–1; ukaz(true) ukáže vlastný vlak, ukaz(false) vráti pôvodný stav */
   kresli(cam, rosa, mokro, svetlo, ukaz) {
     if (!this.G.visible || this.h.S.view !== 0) return; this.n = this.h.renderer.snimka || 0; this.G.updateMatrixWorld(true); FR.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const { S } = this.h, vid = this.Z.filter((z) => { if (!z.ok) return false; z.u.uR.value = this.ka ? 0 : rosa; z.u.uM.value = this.ka ? 0 : mokro; if (this.ka) return true; z.u.uS.value = svetlo; z.g.getWorldPosition(SF.center); SF.radius = 0.25; return FR.intersectsSphere(SF); });
-    const kaz = this.h.nizka() ? 5 : 3; if (!vid.length || this.n % kaz) return; this.obraz(vid[(this.n / kaz | 0) % vid.length], ukaz);
+    const t = performance.now(); if (!vid.length || t - (this.tz || 0) < (this.h.nizka() ? 80 : 33)) return; this.tz = t; this.h.renderer.vedlajsi = this.h.renderer.snimka; this.obraz(vid[(this.kt = (this.kt || 0) + 1) % vid.length], ukaz); // striedajú sa, spolu najviac 30-krát za sekundu
   }
   /** nakreslí obraz jedného zrkadla */
   obraz(z, ukaz) {

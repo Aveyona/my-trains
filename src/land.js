@@ -210,7 +210,7 @@ export class Land {
     ch.mp = mp; ch.mv = mos.map((M) => [M, M.ver]); ch.mz = mos.map((M) => ({ ...M }));
     if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; ch.ihG = old.ihG; if (old.ihG) G.add(old.ihG); if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { // starý štvorec sa kreslí, kým nie je nový hotový
       this.stary = byv || null; this.robCh = { key, ch }; yield* this.objects(ch, tiles, segs, blds, mos); this.robCh = null; if (this.stary) this.drop(this.stary); this.stary = null; if (this.ch.get(key) !== ch) { this.drop(ch); return null; } }
-    this.ch.set(key, ch); this.scene.add(stoji(G)); if (this.oko && Math.abs(ox + C / 2 - this.oko.x) < 250 && Math.abs(oz + C / 2 - this.oko.z) < 250) this.blizko = true; return ch; // skutočné stromy sa prerátajú, len keď pribudol štvorec pri kamere
+    this.ch.set(key, ch); { const a = this.at(ox + C / 2, oz + C / 2); if (a && !this.vrstvy) G.kruh = new THREE.Sphere(new THREE.Vector3(ox + C / 2, a[0], oz + C / 2), 330); } /* mimo záberu sa štvorec preskočí naraz, okraj je pre mosty, stromy a svahy */ this.scene.add(stoji(G)); if (this.oko && Math.abs(ox + C / 2 - this.oko.x) < 250 && Math.abs(oz + C / 2 - this.oko.z) < 250) this.blizko = true; return ch; // skutočné stromy sa prerátajú, len keď pribudol štvorec pri kamere
   }
 
   matZeme(a, m, mier) { return groundMat(platno(a, true), platno(m, false), [], null, mier); }
@@ -443,9 +443,11 @@ export class Land {
   /** vzdialenosť s ohľadom na trať vpredu: pás pri koľaji sa pripraví skôr a hneď v plných detailoch */
   eff(X, Y, d) { let e = d; for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const q = Math.hypot(X - w[0], Y - w[1]); if (q < 420) e = Math.min(e, q + Math.max(0, w[2] - (this.full ? 850 : 500))); } return e; }
 
-  update(cam, center, sky, dt) {
-    this.oko = cam; this.vys.update(cam, this, dt);
+  /** plno = false: medzi snímkami pri vysokom FPS sa len dostavia rozrobené štvorce, okolie sa prechádza až v ďalšej */
+  update(cam, center, sky, dt, plno = true) {
+    this.oko = cam;
     SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value); SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
+    this.dtZ = (this.dtZ || 0) + dt; if (!plno && !this.fast) { if (this.rozrob && !this.pocka && !(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(); let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < 2.5); if (q.done) this.rozrob = null; } return; } dt = this.dtZ; this.dtZ = 0; this.vys.update(cam, this, dt);
     const R = Math.ceil(this.range / C) + 1, cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
       const X = (cx + a + 0.5) * C, Y = (cz + b + 0.5) * C, d = Math.hypot(X - center.x, Y - center.z); if (d > this.range + 100) continue; const c = this.ch.get((cx + a) + ',' + (cz + b)), e = this.eff(X, Y, d), l = this.lodOf(e, c ? c.lod : -1);
@@ -457,7 +459,7 @@ export class Land {
     if (this.pribudli && !miss) { this.pribudli = 0; for (const c of this.ch.values()) for (const m of c.mv || []) if (this.mosty.profil(m[0]).ver !== m[1]) { c.zle = 1; break; } }
     if (!miss) { const S = [...this.ch.values()]; for (let i = 0; i < 3 && S.length; i++) { const c = S[(this.km = ((this.km || 0) + 1) % S.length)]; if (!c.zle && c.mv.some((m) => this.mosty.profil(m[0]).ver !== m[1])) c.zle = 1; } } // výšky sa mohli spresniť aj neskôr
     for (const c of this.ch.values()) if (c.zle && c.G.visible && !todo.some((q) => q[1] === c.cx && q[2] === c.cz)) todo.push([300, c.cx, c.cz, c.lod]);
-    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? this.lim || 60 : this.pocka ? 0 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = 0;
+    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? this.lim || 60 : this.pocka ? 0 : dt < 0.02 && this.pokial > 700 ? 3 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = 0;
     if (this.robCh && (!this.rozrob || this.fast || this.ch.get(this.robCh.key) !== this.robCh.ch)) this.nechaj();
     if (this.fast) this.rozrob = null; else if (this.rozrob && lim) { for (;;) { const q = this.rozrob.next(); if (q.done) { this.rozrob = null; if (q.value) made++; break; } if (performance.now() - t0 > lim) break; } }
     if (!this.rozrob && performance.now() - t0 < lim) for (const [, x, z, l] of todo) { if (this.fast) { if (this.build(x, z, l)) made++; if (performance.now() - t0 > lim) break; continue; } const c = this.ch.get(x + ',' + z); if (c && c.lod === l && !c.zle) continue; const it = this.stavaj(x, z, l); let q; do q = it.next(); while (!q.done && performance.now() - t0 < lim); if (!q.done) { this.rozrob = it; break; } if (q.value) made++; if (performance.now() - t0 > lim) break; }
