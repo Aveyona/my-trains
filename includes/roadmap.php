@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.390.0', '27. 12. 2026', 'Prívesný vozeň 011 má hmotnosť 16 ton a opravené nápisy na boku' ),
 		array( '0.389.0', '27. 12. 2026', 'Rýchlejšie kreslenie vzdialenej trate, mostov, lámp a terénu, hlavne v mestách' ),
 		array( '0.388.0', '27. 12. 2026', 'Nový motorový vozeň 810 s kabínou a oddielom a prívesný vozeň 011, motoráčik ťahá jeden alebo dva prívesné vozne' ),
 		array( '0.387.0', '27. 12. 2026', 'Cez víkend je pri niektorých väčších staniciach trh: stánky, predavači, ľudia s taškami a ráno vykladanie z dodávok. V noci idú ľudia popri trati s baterkou a cestujúci vo vlaku drieme. Pri vode sedí rybár, na brehu stojí volavka a pláva bobor pri svojom hrade.' ),
