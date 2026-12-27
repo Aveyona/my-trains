@@ -10,15 +10,16 @@ import { restauracny } from './restauracny.js';
 import { ROZ } from './spolocne.js';
 import { rozloz, odvodVozen } from '../../moje.js';
 import { NAKLADNE } from './nakladne.js';
+import { SGM } from './sggmrss.js';
 import { HIR } from './hirrs.js';
 import { NAKLADNE2 } from './nakladne2.js';
 import { SERVISNE, SUPRAVY_SERVIS, SUPRAVY_MUV } from './servisne.js';
 
 /** VAGONY.EAS je typ vozňa, VAGONY.EASQ1A vlastný vozeň hráča odvodený od typu */
-export const VAGONY = new Proxy({ B: velkopriestorovy, BC: kupe, BDS: sluzobny, WR: restauracny, AP: prvaVelko, A: kupePrva, LE: lezadlovy, WL: lozkovy, AB: kombi, BEE: kupeNove, BDT: novyVelko, APE: novyPrva, ARP: bistro, BMP: dlhyVelko, AMP: dlhyPrva, DS: postovy, BT: pripojny, BDM: stredny, PV: vlozeny, PR: riadiaci, BMZ: oddielovy, ...NAKLADNE, ...NAKLADNE2, HIR, ...SERVISNE }, { get(o, k) { if (typeof k !== 'string' || o[k]) return o[k]; const r = rozloz(k), z = r && k === k.toUpperCase() && o[r.typ]; return z ? odvodVozen(z, k, ROZ) : undefined; } });
+export const VAGONY = new Proxy({ B: velkopriestorovy, BC: kupe, BDS: sluzobny, WR: restauracny, AP: prvaVelko, A: kupePrva, LE: lezadlovy, WL: lozkovy, AB: kombi, BEE: kupeNove, BDT: novyVelko, APE: novyPrva, ARP: bistro, BMP: dlhyVelko, AMP: dlhyPrva, DS: postovy, BT: pripojny, BDM: stredny, PV: vlozeny, PR: riadiaci, BMZ: oddielovy, ...NAKLADNE, ...NAKLADNE2, HIR, SGM, ...SERVISNE }, { get(o, k) { if (typeof k !== 'string' || o[k]) return o[k]; const r = rozloz(k), z = r && k === k.toUpperCase() && o[r.typ]; return z ? odvodVozen(z, k, ROZ) : undefined; } });
 export { SUPRAVY_SERVIS, SUPRAVY_MUV };
 /** poradie za rušňom; IC podľa skutočného radenia IC 402 Šariš z roku 2008 (zelpage.cz): 350, Bp, Bp, Bmp, B, BDs, WRR, Ap, A */
-export const SUBORY = { B: 'velkopriestorovy.js', AP: 'velkopriestorovy.js', BC: 'kupe.js', A: 'kupe.js', BDS: 'kupe.js', LE: 'kupe.js', WL: 'kupe.js', WR: 'restauracny.js', AB: 'kupe.js', BEE: 'kupe.js', BDT: 'velkopriestorovy.js', APE: 'velkopriestorovy.js', ARP: 'velkopriestorovy.js', BMP: 'velkopriestorovy.js', AMP: 'velkopriestorovy.js', DS: 'postovy.js', BT: 'pripojny.js', BDM: 'stredny.js', PV: 'poschodovy.js', PR: 'poschodovy.js', BMZ: 'oddielovy.js', HIR: 'hirrs.js', ...Object.fromEntries(Object.keys(NAKLADNE2).map((k) => [k, 'nakladne2.js'])), ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };
+export const SUBORY = { B: 'velkopriestorovy.js', AP: 'velkopriestorovy.js', BC: 'kupe.js', A: 'kupe.js', BDS: 'kupe.js', LE: 'kupe.js', WL: 'kupe.js', WR: 'restauracny.js', AB: 'kupe.js', BEE: 'kupe.js', BDT: 'velkopriestorovy.js', APE: 'velkopriestorovy.js', ARP: 'velkopriestorovy.js', BMP: 'velkopriestorovy.js', AMP: 'velkopriestorovy.js', DS: 'postovy.js', BT: 'pripojny.js', BDM: 'stredny.js', PV: 'poschodovy.js', PR: 'poschodovy.js', BMZ: 'oddielovy.js', HIR: 'hirrs.js', SGM: 'sggmrss.js', ...Object.fromEntries(Object.keys(NAKLADNE2).map((k) => [k, 'nakladne2.js'])), ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };
 export const SUPRAVY = [
   { id: 'osobny', nazov: 'Rýchlik, 8 vozňov', voz: ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'] },
   { id: 'pripojne', nazov: 'Osobný vlak s prípojnými vozňami, 3 vozne', voz: ['BT', 'BT', 'BT'] },
@@ -36,6 +37,7 @@ export const SUPRAVY = [
   { id: 'prazdne', nazov: 'Prázdne vozne na uhlie, 18 vozňov', voz: Array(18).fill('EAS'), prazdne: 1 },
   { id: 'kryte', nazov: 'Vlak s krytými vozňami Hirrs, 9 vozňov', voz: Array(9).fill('HIR') },
   { id: 'kontajnery', nazov: 'Kontajnerový vlak, 14 vozňov', voz: Array(14).fill('SGS') },
+  { id: 'klbove', nazov: 'Kontajnerový vlak s kĺbovými vozňami, 9 vozňov', voz: Array(9).fill('SGM') },
   { id: 'cisterny', nazov: 'Cisternový vlak, 14 vozňov', voz: ['ZAE', 'ZAE', 'ZAS', 'ZAS', 'ZAE', 'ZAE', 'ZAS', 'ZAE', 'ZAE', 'ZAS', 'ZAS', 'ZAE', 'ZAE', 'ZAE'] },
   { id: 'zmiesany', nazov: 'Zmiešaný nákladný vlak, 15 vozňov', voz: ['EAN', 'EAN', 'TAE', 'TAE', 'HBI', 'GBQ', 'GBQ', 'RIL', 'RIL', 'SHI', 'SHI', 'ZAC', 'UAC', 'HAD', 'ES'] },
   { id: 'oceliarsky', nazov: 'Vlak do oceliarne, 14 vozňov', voz: ['EAN', 'EAN', 'EAN', 'EAN', 'EAN', 'EAN', 'SHI', 'SHI', 'SHI', 'SHI', 'RIL', 'RIL', 'SHI', 'SHI'] },

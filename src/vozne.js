@@ -10,7 +10,7 @@ const OSOBNE = { BDS: SLUZ, DS: SLUZ, LE: SPACI, WL: SPACI, WR: { ...STARY, h: 0
 const zaklad = (m) => { const r = m.zaklad || (rozloz(m.id) || {}).typ || m.id; return String(r); };
 export const vnutro = (m) => OSOBNE[zaklad(m)] || STARY;
 /** druh nákladného vozňa podľa medzinárodného písmena: d = duniaca korba, c = cisterna, p = plošina s reťazami, k = kontajnery, z = zatvorený */
-export const nakladny = (m) => { if (!m.nakl || /^R\d/.test(m.id)) return ''; const t = zaklad(m); return t === 'SGS' ? 'k' : { E: 'd', F: 'd', Z: 'c', U: 'c', R: 'p', L: 'p', S: 'p', H: 'z', G: 'z', T: 'z' }[t[0]] || 'p'; };
+export const nakladny = (m) => { if (!m.nakl || /^R\d/.test(m.id)) return ''; const t = zaklad(m); return t === 'SGS' || t === 'SGM' ? 'k' : { E: 'd', F: 'd', Z: 'c', U: 'c', R: 'p', L: 'p', S: 'p', H: 'z', G: 'z', T: 'z' }[t[0]] || 'p'; };
 
 export class Vozne {
   /** h = { snd, ruch, S, vlak, cam, peso(), dnu() } */
