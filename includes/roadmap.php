@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.410.0', '27. 12. 2026', 'Hru si nainštaluješ ako aplikáciu, položka je v hlavnom menu úplne dole. Kde to prehliadač nevie sám, ukáže sa krátky návod' ),
 		array( '0.409.0', '27. 12. 2026', 'Z načítavania zmizla výzva na kliknutie, hudba sa spustí sama hneď, ako to prehliadač dovolí' ),
 		array( '0.408.0', '27. 12. 2026', 'Kostoly podľa skutočnosti: 2 296 kostolov, kaplniek a synagóg do 2,5 km od tratí má skutočný pôdorys, výšku a tvar veže z laserového skenovania a farbu strechy z leteckých snímok; v noci sú nasvietené' ),
 		array( '0.407.0', '27. 12. 2026', 'Nový, krajší zvuk tlačidiel: krátky čistý tón ako na drevenej marimbe, naladený k hudbe v menu' ),
