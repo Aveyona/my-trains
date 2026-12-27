@@ -87,6 +87,7 @@ add_action( 'wp_loaded', function () {
 		exit;
 	}
 	if ( '/robots.txt' === $path ) {
+		header( 'Document-Policy: js-profiling' ); // meranie rýchlosti hry v prehliadači
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		echo "User-agent: *\nAllow: /\n";
 		exit;
