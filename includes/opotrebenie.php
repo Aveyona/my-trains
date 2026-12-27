@@ -203,6 +203,52 @@ function mytn_v_depe( $uid ) {
 	return null;
 }
 
+const MYTN_SERVISAK = 120; // výjazd technika k poruche na trati v €
+const MYTN_ODTAH    = 400; // odtiahnutie vlaku do depa v €
+
+/** Technik na trati provizórne opraví jednu časť. Čím je zanedbanejšia, tým skôr to nejde a vlak musí do depa. $in: kod, rus = 1 pri rušni, cast = 0 až 3. */
+function mytn_servisak( $uid, $in, $now ) {
+	global $wpdb;
+	$kod = (string) ( $in['kod'] ?? '' );
+	$rus = ! empty( $in['rus'] );
+	$i   = (int) ( $in['cast'] ?? -1 );
+	if ( $i < 0 || $i > 3 || ! mytn_smie_odmenu( $uid ) || $now - (float) get_user_meta( $uid, 'mytn_servisak', true ) < 60000 ) {
+		return array( 'ok' => 1, 'eur' => 0 );
+	}
+	$P = mytn_pozicane( $uid );
+	$k = ( $rus ? 'r' : 'v' ) . $kod;
+	$r = mytn_garaz_cislo( $kod ) ? mytn_garaz_vozidlo( $uid, $kod ) : ( $P[ $k ] ?? null );
+	if ( ! $r ) {
+		return array( 'ok' => 1, 'eur' => 0 );
+	}
+	$p = mytn_op( $r );
+	if ( wp_rand( 0, 99 ) < ( $p[ $i ] >= 9500 ? 60 : ( $p[ $i ] >= 8000 ? 30 : 10 ) ) ) {
+		return array( 'ok' => 0 );
+	}
+	update_user_meta( $uid, 'mytn_servisak', $now );
+	$p[ $i ] = min( $p[ $i ], 5900 );
+	$r->op   = implode( ',', $p );
+	if ( empty( $r->poz ) ) {
+		$wpdb->update( $wpdb->prefix . 'mytn_garaz', array( 'op' => $r->op ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	} else {
+		mytn_pozicane_uloz( $uid, $P );
+	}
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d) WHERE user_id = %d", MYTN_SERVISAK, $uid ) ); // phpcs:ignore WordPress.DB
+	return array( 'ok' => 1, 'eur' => MYTN_SERVISAK, 'vozidlo' => mytn_vozidlo_von( $r ), 'profil' => mytn_profil( $uid ) );
+}
+
+/** Odtiahnutie vlaku s poruchou do depa: misia sa končí. */
+function mytn_odtah( $uid, $now ) {
+	global $wpdb;
+	if ( ! mytn_smie_odmenu( $uid ) || $now - (float) get_user_meta( $uid, 'mytn_odtah', true ) < 60000 ) {
+		return array( 'eur' => 0 );
+	}
+	update_user_meta( $uid, 'mytn_odtah', $now );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d) WHERE user_id = %d", MYTN_ODTAH, $uid ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'zrusena', koniec = %d WHERE user_id = %d AND stav = 'ide'", $now, $uid ) ); // phpcs:ignore WordPress.DB
+	return array( 'eur' => MYTN_ODTAH, 'profil' => mytn_profil( $uid ) );
+}
+
 /**
  * Oprava jedného vozidla ($kod) alebo všetkých (''); vráti zaplatenú sumu alebo chybu. $co = číslo časti alebo null = všetko.
  * $len = opraví sa len vlak s týmito kódmi v depe pri stanici, za polovicu.

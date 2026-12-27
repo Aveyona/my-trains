@@ -14,6 +14,7 @@ const TIM = {
   colnici: { ob: { hore: 0x24402f, dole: 0x1c2b23, ciapka: 0x24402f, uniforma: 0 }, plecia: 0xc9b24a, chrbat: 'COLNÍCI', vys: 0, k: 0xeef0ee, nap: 'COLNÁ SPRÁVA', col: 1 },
   zachranka: { ob: { hore: 0xe8462a, dole: 0xc93a22, ciapka: 0, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'ZÁCHRANÁR', vys: 1, k: 0xf6d21a, nap: 'ZÁCHRANKA' },
   odtah: { ob: { hore: 0xd8641a, dole: 0x2a2f36, ciapka: 0x2a2f36, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'ODŤAH', vys: 3, k: 0xe07a1c, nap: 'ODŤAHOVÁ SLUŽBA', oranz: 1 },
+  servis: { ob: { hore: 0xe0701c, dole: 0x26364e, ciapka: 0x26364e, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'SERVIS', vys: 0, k: 0xf1f1ec, nap: 'SERVIS VLAKOV', col: 1, oranz: 1 },
   hasici: { ob: { hore: 0x20242c, dole: 0x20242c, ciapka: 0xe0c41c, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'HASIČI', vys: 2, k: 0xc41c1c, nap: 'HASIČI' },
 };
 const MODRA = 0x1f62c4, ZLTA = 0xdcee2e, SKLO = 0x12181d;
@@ -183,6 +184,10 @@ export class Zasah {
   /** odťahovka: pracovník zaháči vrak a stojí pri ňom, vrak na plošinu presúva src/nehody.js */
   s_odtah() { const { d, T } = this, c = this.uniforma(T), k = this.pri(d, -1), v = this.pri(d, 0.9, 1.4); this.C = [c]; this.zAuta(c, 0, v, 1.6); c.cakaj(2.5, 'klaci', this.otoc(v, k)).robi(() => this.vPraci()).cakaj(9999, 'hlada', this.otoc(v, k)); }
   o_odtah() { this.C[0].zrus(); this.domov(this.C[0], 1.8); }
+
+  /** servisák pri poruche: technik kľačí pri podvozku alebo robí pri skrini, druhý podáva náradie */
+  s_servis() { const { d, T } = this, c = this.uniforma(T, { nastroj: (b) => b.rod([0, -0.52, -0.02], [0, -0.9, -0.1], 0.017, 0xaeb4b8, 7) }), e = this.uniforma(T, { nastroj: kufrik(0xc42b24) }), k = this.pri(d, 0), v = this.pri(d, 0.55), w = this.pri(d, 1.5, 1.5); this.C = [c, e]; this.zAuta(c, 0, v, 1.9).robi(() => this.vPraci()); const rob = () => { if (this.faza !== 'odchod') c.cakaj(6, 'klaci', this.otoc(v, k)).cakaj(4, 'praca', this.otoc(v, k)).robi(rob); }; rob(); this.zAuta(e, 1, w, 1.7).cakaj(9999, 'hlada', this.otoc(w, k)); }
+  o_servis() { this.C.forEach((c, i) => { c.zrus().cakaj(i * 0.8); this.domov(c, 1.6); }); }
 
   /** posila po rozhodnutí rušňovodiča: psovod, pyrotechnik, ďalšia hliadka alebo krabice pri colníkoch */
   posila() {

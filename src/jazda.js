@@ -16,7 +16,7 @@ export class Jazda {
     const H = this.H, n = H.length; if (!n || Math.abs(H[n - 1][1] - ciel) > 0.001) H.push([this.t, ciel]); while (H.length > 1 && H[1][0] < this.t - 8) H.shift();
     if (!n || ciel - this.pc > 0.25 && !this.br && Math.abs(S.v) > 1.5) { if (n) { this.br = 1; this.stlac(); } } if (ciel < 0.1) this.br = 0; this.pc = ciel;
     let F = S.cyl / 4 * silaBrzdy(this.h.spec()), i = H.length - 1; const vl = S.emerg ? VLNA_R : VLNA;
-    for (const q of this.c) { const kedy = this.t - q.D / vl; while (i > 0 && H[i][0] > kedy) i--; const c = H[i][1], r = q.os ? OS : NAKL; q.p += Math.max(-r[2] * dt, Math.min((S.emerg ? r[1] : r[0]) * dt, c - q.p)); F += q.p / 4 * q.sila; } return F;
+    for (const q of this.c) { const kedy = this.t - q.D / vl; while (i > 0 && H[i][0] > kedy) i--; const c = H[i][1], r = q.os ? OS : NAKL; q.p += Math.max(-r[2] * dt, Math.min((S.emerg ? r[1] : r[0]) * dt, c - q.p)); F += q.p / 4 * q.sila; } return F * (this.slabe || 1); // slabe = porucha bŕzd
   }
   /** tlak vo valci posledného vozňa */
   get zad() { return this.c.length ? this.c[this.c.length - 1].p : this.h.S.cyl; }

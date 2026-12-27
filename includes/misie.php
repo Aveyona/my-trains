@@ -206,6 +206,12 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
 	}
+	if ( 'servisak' === $a ) {
+		return mytn_servisak( $uid, $in, $now );
+	}
+	if ( 'odtah' === $a ) {
+		return mytn_odtah( $uid, $now );
+	}
 	if ( 'poskod' === $a ) {
 		return mytn_poskod( $uid, $in, $now );
 	}

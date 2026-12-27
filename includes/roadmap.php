@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.362.0', '27. 12. 2026', 'Keď vlak neopravuješ, začne sa v jazde online kaziť: ložisko podvozka, brzdy, motor alebo elektrina. Zastavíš a privoláš technika, ktorý príde autom a poruchu provizórne odstráni za 120 €. Ak sa to na trati nedá, vlak odtiahne iný rušeň do depa za 400 € a jazda sa skončí. Mechanici a záchranári po novom normálne kľačia.' ),
 		array( '0.361.0', '27. 12. 2026', 'Vozeň Hbis prerobený podľa výkresu: posuvné steny, čelá, rám a palety v troch radoch; presnejšia strecha na Heirrs' ),
 		array( '0.360.0', '27. 12. 2026', 'Kontrola okolia všetkých 907 staníc: budovy, ktoré má mapa dvakrát, sa kreslia raz; zoznam zvyšných miest je v administrácii na stránke Kontrola mapy' ),
 		array( '0.359.0', '27. 12. 2026', 'Plynulejšia jazda v kabíne: displeje a budíky sa kreslia na grafickej karte, zmizli drobné seknutia.' ),
