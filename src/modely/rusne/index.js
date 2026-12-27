@@ -14,6 +14,7 @@ import { rad721 } from './rad721.js';
 import { rad770, rad771 } from './rad771.js';
 import { rad781 } from './rad781.js';
 import { rad811 } from './rad811.js';
+import { rad810 } from './rad810.js';
 import { rad812 } from './rad812.js';
 import { rad813 } from './rad813.js';
 import { rad840 } from './rad840.js';
@@ -33,7 +34,7 @@ import { rad750, rad754, rad756, rad757 } from './rad75x.js';
 //  3. Dvere: spec.osob.dvere, pri dieloch s inými dverami body.userData.par (dv, stred). Od nich sa počítajú cesty, ktorými ľudia chodia (src/vovlaku.js).
 //  4. Rušňovodič: poloha očí v POZ v src/vodic.js, aby sedel aj v automatických vlakoch.
 //  5. Overiť: pred stanicou idú ľudia k dverám v každom diele, po zastavení si sadnú noví, klávesom L sa dá hovoriť.
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad756, rad749, rad751, rad752, rad742, rad735, rad736, rad720, rad721, rad770, rad771, rad781, rad381, rad383, rad240, rad230, rad181, rad183, rad130, rad131, rad110, rad210, rad811, rad812, rad813, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad756, rad749, rad751, rad752, rad742, rad735, rad736, rad720, rad721, rad770, rad771, rad781, rad381, rad383, rad240, rad230, rad181, rad183, rad130, rad131, rad110, rad210, rad810, rad811, rad812, rad813, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];
 
 import { rozloz, odvodRusen } from '../../moje.js';
 /** rušeň podľa čísla radu alebo podľa kódu vlastného vozidla (350q1a) */

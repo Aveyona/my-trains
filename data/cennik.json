@@ -144,6 +144,10 @@
    "n": "Rad 781 „Sergej“",
    "c": 31100
   },
+  "810": {
+   "n": "Rad 810, motorový vozeň",
+   "c": 19000
+  },
   "811": {
    "n": "Rad 811 „Mandarínka“",
    "c": 20000
@@ -257,6 +261,11 @@
   "BT": {
    "n": "Prípojný vozeň osobného vlaku 2. triedy",
    "c": 6300,
+   "o": 1
+  },
+  "PRI": {
+   "n": "Prívesný vozeň 011 k motorovému vozňu",
+   "c": 3500,
    "o": 1
   },
   "BDM": {

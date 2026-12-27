@@ -2,7 +2,7 @@
 // Pred hráčom, haváriou a pred obsadenou jednokoľajkou samy zastavia; keď sa to nedá stihnúť, zrazia sa.
 import * as THREE from 'three';
 import { Vlak } from './vlak.js';
-import { jeVozen, pushPull, PUSHPULL } from './kategorie.js';
+import { jeVozen, zaMotorom, pushPull, PUSHPULL } from './kategorie.js';
 import { typ as zakTyp, vzhlad } from './moje.js';
 import { ohoreny } from './farby.js';
 import { najdiRusen } from './modely/rusne/index.js';
@@ -15,7 +15,7 @@ import { dialka } from './dialka.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 
 const SUP = { osobak: [['BT', 'BT', 'BT'], ['BDM', 'BDM', 'BT', 'BDM']], rychlik: [['BMZ', 'BMZ', 'BMZ', 'BMP', 'AMP'], ['BDT', 'BDT', 'BEE', 'ARP', 'APE'], ['DS', 'B', 'BC', 'BDT', 'AB'], ['B', 'B', 'BC', 'BDS', 'WR', 'A'], ['B', 'BC', 'BDS', 'A', 'AP']], ic: [['BMP', 'BMP', 'BMP', 'BDT', 'ARP', 'AMP'], ['BDT', 'BDT', 'BDT', 'BEE', 'BDT', 'ARP', 'APE']], nocny: [['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL']] };
-const TAM = [...new Set([...PUSHPULL, ...Object.values(SUP).flat(2), ...NAKLADY.flatMap((q) => q[1]), ...SUPRAVY_MUV.flatMap((q) => q.voz)])];
+const TAM = [...new Set([...PUSHPULL, 'PRI', ...Object.values(SUP).flat(2), ...NAKLADY.flatMap((q) => q[1]), ...SUPRAVY_MUV.flatMap((q) => q.voz)])];
 const BEZ = { len: 0, bogie: 0, wheel: 0.5 }, NUDZA = 1.15, ROZJ = 0.8; // vozne bez rušňa; núdzové brzdenie a rozjazd automatiky v m/s²
 const SKLAD = (navigator.deviceMemory || 8) >= 8 ? 16 : 4; // koľko postavených vlakov ostane v pamäti pripravených na ďalšie použitie
 const DOHLAD = 3200, brzd = (v) => (v || 0) * (v || 0) / 1.24; // brzdná dráha automatiky v metroch
@@ -101,7 +101,7 @@ export class AiVlaky {
     for (const { T } of this.K || []) {
       const g0 = this.V.get(T.id); let of = this.off.get(T.id) || 0; if (g0 && g0.rate !== undefined && !T.hav) { const r = this.doc.has(T.id) || (ub > 1200 && g0.pr) ? 0 : g0.rate; if (r < 1) of += ub * (1 - r); else if (of > 0) of = Math.max(0, of - ub * 0.15); if (of > 9e5 && !(g0.pr && g0.pr.o.vrak) || (g0.pr && g0.pr.oproti && g0.pr.o.T && !g0.pr.o.vrak && g0.stal > 40 && g0.pr.o.v < 0.3 && T.id > g0.pr.o.T.id)) { /* dva automatické vlaky čelom proti sebe na jednej koľaji: jeden ustúpi */ this.skryte.set(T.id, t + 6e5); of = 0; } if (of) this.off.set(T.id, of); else this.off.delete(T.id); } const p = graf.poloha(T, now - of); if (!p || this.skryte.has(T.id)) { const g = this.V.get(T.id); if (g) { this.vidno(g, false); g.t = null; } continue; }
       { const h = this.doc.get(T.id); if (h) { if (T.hav || now > h.koniec) this.doc.delete(T.id); else { p.v = 0; p.havaria = h; } } }
-      let g = this.V.get(T.id); if (!g) { if (t - this.tN < 700) continue; this.tN = t; const dr = this.druh(T), v = SUP[dr], rus = this.h.rusenVlaku(T, dr); g = this.postav(jeVozen(rus) ? [] : dr === 'osobak' && pushPull(rus) ? PUSHPULL : v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id), rus); g.rad = rus; g.el = this.h.jeEl(rus); g.novy = 1; g.vrak = 0; g.t = null; g.rate = undefined; g.pr = null; this.V.set(T.id, g); } g.T = T;
+      let g = this.V.get(T.id); if (!g) { if (t - this.tN < 700) continue; this.tN = t; const dr = this.druh(T), v = SUP[dr], rus = this.h.rusenVlaku(T, dr); g = this.postav(jeVozen(rus) ? zaMotorom(rus, T.id) : dr === 'osobak' && pushPull(rus) ? PUSHPULL : v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id), rus); g.rad = rus; g.el = this.h.jeEl(rus); g.novy = 1; g.vrak = 0; g.t = null; g.rate = undefined; g.pr = null; this.V.set(T.id, g); } g.T = T;
       let rate = 1, d = this.hlas(T, p, g.V); if (d && !p.havaria && !this.volno && this.vyhniSa(T, g, d, O, t)) d = this.hlas(T, p, g.V); if (!d) { this.vidno(g, false); g.t = null; continue; }
       if (!p.havaria) { // brzdenie pred prekážkou a čakanie na voľnú jednokoľajku
         const q = this.prekazka([[d.e, d.d, d.s], ...d.c], O, T.id, 1800), cuz = q && (q.o.id === 'ja' || q.o.hrac || q.o.vrak || (q.oproti && q.o.ob && !this.ob.has(T.id)) || (!q.oproti && (q.o.v < 0.5 || of > 1500 || (this.off.get(q.o.id) || 0) > 1500)) || (q.gap < (q.oproti ? brzd(p.v) + brzd(q.o.v) : brzd(p.v) - brzd(q.o.v)) + 90)); g.pr = null;
