@@ -69,6 +69,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/tiene.js` | tiene slnka v troch pásmach, úprava shaderov three.js |
 | `src/zmena.js`, `includes/zmena.php` | zmena rušňovodiča: vlaky, ktoré na seba nadväzujú |
 | `includes/zaznam.php` | záznam jazdy poslaný odkazom: overenie, uloženie, zrušenie |
+| `src/spajanie.js` | spájanie terénu, budov a stromov v diaľke do väčších celkov, menej kresliacich príkazov |
 | `src/telefon.js` | hranie na telefóne: rozloženie hlásení, displej nezhasne, celá obrazovka, texty bez klávesov |
 | `src/zaznam.js` | záznam jazdy po misii: ukladanie do prehliadača, prehrávanie, kamery, graf rýchlosti |
 | `includes/zamknute.php` | zamknutý vlak na bočnej koľaji |
