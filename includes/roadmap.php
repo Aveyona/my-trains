@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.398.0', '27. 12. 2026', 'Mosty na celom Slovensku: dosť miesta nad koľajou aj nad cestou, miernejšie nájazdy, mosty tesne za sebou na seba plynulo nadväzujú, Prístavný most v Bratislave je nad koľajou' ),
 		array( '0.397.0', '27. 12. 2026', 'Stredné dvere vozňa Bdghmeer sa otvárajú tlačidlom, zdvíhacia plošina sa vysunie a spustí na nástupište. Pred odchodom sa zloží a vlak počká.' ),
 		array( '0.396.0', '27. 12. 2026', 'Cez víkend sa na veľkých ihriskách hrá zápas s divákmi a fanúšikovia potom idú na vlak. Pri dedinách cvičia hasiči s hadicami a mladí hasiči sa pozerajú. V pracovný deň chodí po ulici poštár a smetiari vyprázdňujú nádoby do auta.' ),
 		array( '0.395.0', '27. 12. 2026', 'Vlaky v malých zastávkach naozaj zastavia, otvoria dvere a počkajú, kým vystúpiš' ),

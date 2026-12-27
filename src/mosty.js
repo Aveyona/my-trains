@@ -78,7 +78,7 @@ export class Mosty {
   }
   /** body [x, z, vzdialenosť od začiatku mosta]; na nájazdoch záporná alebo väčšia než dĺžka */
   novy(P, a, b, c) {
-    const jem = (Q, s0, sg, max) => { const o = []; let s = 0; for (let i = 1; i < Q.length; i++) { const p = Q[i - 1], q = Q[i], d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 5) || 1; for (let k = 1; k <= n; k++) { const e = s + d * k / n; if (e > max + 0.01) return o; o.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, s0 + sg * e]); } s += d; } return o; };
+    const jem = (Q, s0, sg, max) => { const o = []; let s = 0; for (let i = 1; i < Q.length; i++) { const p = Q[i - 1], q = Q[i], d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 5) || 1; for (let k = 1; k <= n; k++) { const e = s + d * k / n; if (e > max + 0.01) { const f = (max - s) / d; if (max - (o.length ? Math.abs(o[o.length - 1][2] - s0) : 0) > 0.3) o.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, s0 + sg * max]); return o; } o.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, s0 + sg * e]); } s += d; } return o; };
     const B = [[P[0][0], P[0][1], 0], ...jem(P, 0, 1, 1e9)], L = B[B.length - 1][2]; if (L < 3) return null; const A = jem(a.P, 0, -1, a.D).reverse(), E = jem(b.P, L, 1, b.D), V = [...A, ...B, ...E], xs = V.map((p) => p[0]), zs = V.map((p) => p[1]);
     return { c, w: ROADS[c], L, La: a.D, Lb: b.D, B, V, na: A.length, nb: E.length, th: L < 15 ? 0.9 : L < 45 ? 1.25 : 1.7, x0: Math.min(...xs) - 32, x1: Math.max(...xs) + 32, z0: Math.min(...zs) - 32, z1: Math.max(...zs) + 32 };
   }
@@ -112,31 +112,58 @@ export class Mosty {
       const n = F.length, mx = F.reduce((a, q) => a + q[0], 0) / n, my = F.reduce((a, q) => a + q[1], 0) / n; let g = F.reduce((a, q) => a + (q[0] - mx) * (q[1] - my), 0) / F.reduce((a, q) => a + (q[0] - mx) ** 2, 0); g = Math.max(-0.06, Math.min(0.06, g)); return { e: Math.max(my - g * mx, h0 - 0.4), g }; };
     const a = kon(M.La, (s) => -s), b = kon(M.Lb, (s) => s - L), f = L > 100 ? 100 / L : 1, g0 = -a.g * f * L, g1 = b.g * f * L, zak = (s) => { const t = s / L, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a.e + (t3 - 2 * t2 + t) * g0 + (3 * t2 - 2 * t3) * b.e + (t3 - t2) * g1; };
     // podjazdná výška nad koľajou a nad cestou
-    let up = 0; if (M.kol) for (const p of M.B) for (const r of S) { if (r[6]) continue; const dx = r[2] - r[0], dz = r[3] - r[1], k = Math.max(0, Math.min(1, ((p[0] - r[0]) * dx + (p[1] - r[1]) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(r[0] + dx * k - p[0], r[1] + dz * k - p[1]) > w / 2 + 3) continue; const d = r[4] + (r[5] - r[4]) * k + 6.3 + th - zak(p[2]); if (d < 9) up = Math.max(up, d); }
+    let up = 0; const prek = []; if (M.kol) for (const p of M.B) for (const r of S) { if (r[6]) continue; const dx = r[2] - r[0], dz = r[3] - r[1], k = Math.max(0, Math.min(1, ((p[0] - r[0]) * dx + (p[1] - r[1]) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(r[0] + dx * k - p[0], r[1] + dz * k - p[1]) > w / 2 + 3) continue; const d = r[4] + (r[5] - r[4]) * k + 6.3 + th - zak(p[2]); if (d < 14) { up = Math.max(up, d); prek.push({ s: p[2], t: r[4] + (r[5] - r[4]) * k, H: 6.3 + th }); } }
+    const spol = this.spolocny(M, S); for (const q of spol) prek.push({ ...q, H: 6.3 + th });
     M.rez = []; for (const q of M.pod) { const H = (q.w >= 4 ? 4.3 : 3.2) + th, t = this.ter(q.x, q.z), d = t + H - zak(q.s) - up; if (d > 2.2) up += Math.min(5, d - 2.2); q.H = H; q.t = t; }
     for (const q of M.pod) { const y = zak(q.s) + up - q.H; if (q.t > y + 0.05 && q.t < y + 4) M.rez.push({ ...q, y }); }
     M.up = up; const naj = (d, La, k, hh) => { const u = up * (1 - sm(0, Math.max(La, 1), d)); if (La < 8) return k.e + up * (1 - Math.min(1, d / Math.max(4, La))); const m = sm(8, Math.min(34, La), d); return (k.e + k.g * d) * (1 - m) + hh * m + u; };
     M.Y = V.map((p, i) => (p[2] < 0 ? naj(-p[2], M.La, a, h[i]) : p[2] > L ? naj(p[2] - L, M.Lb, b, h[i]) : zak(p[2]) + up)); void na;
+    if (w >= 4) this.zaSebou(M);
+    M.potr = prek.map((q) => [q.s, q.t + q.H]);
     // most, ktorý sa pripája na iný most (estakáda, zjazd): konce majú rovnakú výšku
     const spoj = [null, null]; M.pocita = 1; for (const [e, i0, zv] of [[0, M.na, M.La < 1], [L, V.length - 1 - M.nb, M.Lb < 1]]) { if (!zv) continue; const p = V[i0]; let d = 1.2, y = null; for (const q of M.sus || []) { if (q === M || q.pocita || p[0] < q.x0 || p[0] > q.x1 || p[1] < q.z0 || p[1] > q.z1) continue; this.profil(q); const b = this.bod(q, p[0], p[1]); if (b[0] < d && b[2] > -1 && b[2] < q.L + 1) { d = b[0]; y = b[1]; } } if (y === null) continue; const o = y - M.Y[i0]; spoj[e ? 1 : 0] = y; V.forEach((v, i) => { const t = Math.max(0, Math.min(1, 1 - Math.abs(v[2] - e) / Math.max(L, 1))); if (v[2] >= -0.01 && v[2] <= L + 0.01) M.Y[i] += o * t * t * (3 - 2 * t); }); }
-    if (w >= 4 && (spoj[0] !== null || spoj[1] !== null)) this.poSpojeni(M, spoj);
+    let cudz = 0; if (w >= 4) for (const k of M.sus || []) { if (k === M || k.w < 4 || k.x0 > M.x1 || k.x1 < M.x0 || k.z0 > M.z1 || k.z1 < M.z0) continue; for (const e of [0, 1]) { if ((e ? k.Lb : k.La) >= 1) continue; const p = k.B[e ? k.B.length - 1 : 0], b = this.bod(M, p[0], p[1]); if (b[0] > 1.2 || b[2] < -0.5 || b[2] > L + 0.5) continue; if (!k.potr && !k.pocita) { M.pocita = 1; this.profil(k); M.pocita = 0; } for (const [s, y] of k.potr || []) { const v = y - 0.06 * (e ? k.L - s : s); if (v > b[1] + 0.5) { prek.push({ s: Math.max(0.1, Math.min(L - 0.1, b[2])), t: v, H: 0 }); cudz = 1; } } } }
+    if (w >= 4) this.miernyNajazd(M); if (cudz || spoj[0] !== null || spoj[1] !== null || spol.length) this.poSpojeni(M, spoj, prek);
     // lávka pre peších má za koncami vlastné rampy: kreslia sa aj chodí sa po nich v rovnakej výške
     { const kn = (i, j) => (V[j] ? M.Y[i] - this.ter(V[j][0], V[j][1]) : 0), sch = w < 4 ? Math.max(M.up, kn(M.na, M.na - 1), kn(V.length - 1 - M.nb, V.length - M.nb)) : 0; M.rampa = sch > 0.5 ? Math.min(APP, sch * 7) : 0; } M.Yk = w < 4 ? V.map((p, i) => { const pr = p[2] < 0 ? -p[2] : p[2] > L ? p[2] - L : 0; return pr > 0.01 ? Math.max(this.ter(p[0], p[1]) + 0.05, M.Y[p[2] < 0 ? M.na : V.length - 1 - M.nb] - pr / 7) : M.Y[i]; }) : null;
     M.pocita = 0; if (!M.Y0 || M.Y0.length !== M.Y.length || M.L !== M.L0 || M.Y.some((y, i) => Math.abs(y - M.Y0[i]) > 0.04)) { M.ver = (M.ver || 0) + 1; M.Y0 = M.Y.slice(); M.L0 = M.L; } return M;
   }
+  /** koľaj na tom istom moste pod vozovkou (Prístavný most): ide dlhšie popri osi cesty v páse, kde by sa vedľa nej nezmestila */
+  spolocny(M, S) {
+    const R = S.filter((r) => r[6] === 1), o = []; if (!R.length || M.L < 40) return o; let rad = [];
+    for (let i = 0; i <= M.B.length; i++) { const p = M.B[i]; let n = null; if (p) { const a = M.B[Math.max(0, i - 1)], b = M.B[Math.min(M.B.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; for (const r of R) { const dx = r[2] - r[0], dz = r[3] - r[1], m = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((p[0] - r[0]) * dx + (p[1] - r[1]) * dz) / (m * m))); if (Math.hypot(r[0] + dx * k - p[0], r[1] + dz * k - p[1]) > M.w / 2 + 1.5 || Math.abs((dx * (b[0] - a[0]) + dz * (b[1] - a[1])) / (m * l)) < 0.966) continue; n = { s: p[2], t: r[4] + (r[5] - r[4]) * k }; break; } }
+      if (n) rad.push(n); else { if (rad.length > 5) o.push(...rad); rad = []; } }
+    return o;
+  }
+  /** mosty tesne za sebou (koľaj a hneď za ňou cesta): zdvihnutý most klesá pred sebou plynule, najviac 7,5 %, a mosty aj nájazdy v tom istom smere sa mu prispôsobia, aby medzi nimi nevznikla jama */
+  zaSebou(M) {
+    const { V, na } = M, n = V.length, iL = n - 1 - M.nb, S = 0.075, smer = (P, a, b) => { const A = P[Math.max(0, a)], B = P[Math.min(P.length - 1, b)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return [(B[0] - A[0]) / l, (B[1] - A[1]) / l]; };
+    M.hr = [0, 1].map((e) => { const k = e ? iL : na, d = e ? smer(V, k - 1, k) : smer(V, k, k + 1), z = e ? 1 : -1; return { p: V[k], y: M.Y[k], dx: d[0] * z, dz: d[1] * z, N: e ? M.Lb : M.La, k: V[e ? n - 1 : 0] }; }); if (M.w < 9) return;
+    const P0 = M.pocita, K = []; M.pocita = 1; for (const k of M.sus || []) { if (k === M || k.w < 9 || k.x0 > M.x1 + 60 || k.x1 < M.x0 - 60 || k.z0 > M.z1 + 60 || k.z1 < M.z0 - 60) continue; if (!k.pocita) this.profil(k); if (k.hr && k.up > 2) for (const h of k.hr) K.push(h); }
+    // vlastný skrátený nájazd, na ktorom už začína ďalší most
+    if (M.up > 2) for (const h of M.hr) if (h.N < APP - 5 && (M.sus || []).some((k) => k !== M && k.w >= 9 && this.vOb(k, h.k) && this.vzd(k.V, h.k) < 12)) K.push(h); M.pocita = P0;
+    if (!K.length) return; const Y = M.Y.slice(); V.forEach((p, i) => { let d = null; for (const h of K) { const x = p[0] - h.p[0], z = p[1] - h.p[1], s = x * h.dx + z * h.dz, y = h.y - S * s; if (s < 0.5 || y <= Y[i] || Math.abs(x * h.dz - z * h.dx) > 10 + s * 0.12) continue; d = d || smer(V, i - 1, i + 1); if (Math.abs(d[0] * h.dx + d[1] * h.dz) > 0.85) Y[i] = y; } });
+    // zdvihnutá časť prechádza do zvyšku plynulo; keď by zlom vznikol až na konci nájazdu, ostane pôvodný tvar
+    const zd = (i) => Y[i] > M.Y[i] + 0.05; for (const [a, b, c] of [[1, n, 1], [n - 2, -1, -1]]) for (let i = a; i !== b; i += c) if (zd(i - c)) Y[i] = Math.max(Y[i], Y[i - c] - (S + 0.01) * Math.abs(V[i][2] - V[i - c][2]));
+    const vl = M.up > 2; for (const [e, i] of [[0, 0], [1, n - 1]]) if (Y[i] - M.Y[i] > 1.2 && !(M.hr[e].N < APP - 5) && !vl) return; M.Y = Y;
+  }
+  /** prudký zlom na nájazde (priepasť alebo násyp v teréne pred mostom) sa rozloží na celú dĺžku nájazdu */
+  miernyNajazd(M) {
+    const { V, na } = M, iL = V.length - 1 - M.nb; for (const [i0, ik, N] of [[na, 0, M.La], [iL, V.length - 1, M.Lb]]) { if (N < 40 || i0 === ik ) continue; const sg = Math.sign(ik - i0), d = (i) => Math.abs(V[i][2] - V[i0][2]); let mx = 0; for (let i = i0; i !== ik; i += sg) { let j = i + sg; while (j !== ik && d(j) - d(i) < 12) j += sg; if (d(j) - d(i) > 6) mx = Math.max(mx, Math.abs(M.Y[j] - M.Y[i]) / (d(j) - d(i))); }
+      const y0 = M.Y[i0], y1 = M.Y[ik], pr = Math.abs(y1 - y0) / N, E = 0.2; if (mx < 0.14 || pr / (1 - E) > mx - 0.01) continue;
+      for (let i = i0 + sg; i !== ik; i += sg) { const t = d(i) / N, f = t < E ? t * t / (2 * E * (1 - E)) : t > 1 - E ? 1 - (1 - t) ** 2 / (2 * E * (1 - E)) : (t - E / 2) / (1 - E); M.Y[i] = y0 + (y1 - y0) * f; } }
+  }
   /** most napojený na iný most: krátky zjazd z vysokej estakády dostane miernejší sklon aj s násypom za ním a nad podjazdmi sa mostovka po napojení znova zdvihne */
-  poSpojeni(M, spoj) {
-    const { V, L, na, th } = M, iL = V.length - 1 - M.nb;
-    if ((spoj[0] === null) !== (spoj[1] === null)) { const z = spoj[0] === null ? 1 : 0, y0 = spoj[z], yk = z ? M.Y[na] : M.Y[iL], N = z ? M.La : M.Lb, d = (p) => (z ? L - p[2] : p[2]); if ((y0 - yk) / L > 0.12 && N > 20) { const i = z ? 0 : V.length - 1, g = Math.max(0.08, (y0 - M.Y[i]) / (L + N - 6)); V.forEach((p, k) => { const s = d(p); if (s > 0) { const r = y0 - g * s - M.Y[k]; if (r > -1.5) M.Y[k] += r > 1.5 ? r : (r + 1.5) ** 2 / 6; } }); } }
-    // prudký koniec nájazdu na voľnej strane sa rozloží na celú jeho dĺžku
-    if ((spoj[0] === null) !== (spoj[1] === null)) { const z = spoj[0] === null, N = z ? M.La : M.Lb, i0 = z ? na : iL, ik = z ? 0 : V.length - 1, y0 = M.Y[i0]; let mx = 0; for (let i = Math.min(i0, ik) + 1; i <= Math.max(i0, ik); i++) mx = Math.max(mx, (M.Y[i - 1] - M.Y[i]) * (z ? -1 : 1) / Math.max(1, V[i][2] - V[i - 1][2])); if (mx > 0.15 && N > 40) { const g = Math.max(0.05, (y0 - M.Y[ik]) / N); if (g < 0.13) for (let i = Math.min(i0, ik); i <= Math.max(i0, ik); i++) M.Y[i] = Math.max(M.Y[i], y0 - g * (z ? -V[i][2] : V[i][2] - L)); } }
+  poSpojeni(M, spoj, prek) {
+    const { V, L, na } = M, iL = V.length - 1 - M.nb;
+    if (M.w >= 4 && (spoj[0] === null) !== (spoj[1] === null)) { const z = spoj[0] === null ? 1 : 0, y0 = spoj[z], yk = z ? M.Y[na] : M.Y[iL], N = z ? M.La : M.Lb, d = (p) => (z ? L - p[2] : p[2]); if ((y0 - yk) / L > 0.12 && N > 20) { const i = z ? 0 : V.length - 1, g = Math.max(0.08, (y0 - M.Y[i]) / (L + N - 6)); V.forEach((p, k) => { const s = d(p); if (s > 0) { const r = y0 - g * s - M.Y[k]; if (r > -1.5) M.Y[k] += r > 1.5 ? r : (r + 1.5) ** 2 / 6; } }); } }
     // podjazdy: mostovka stúpa najviac 7 %; napojené konce ostávajú na mieste
-    const vy = (s) => { let i = na + 1; while (i < iL && V[i][2] < s) i++; const a = V[i - 1], b = V[i]; return M.Y[i - 1] + (M.Y[i] - M.Y[i - 1]) * (s - a[2]) / Math.max(0.01, b[2] - a[2]); }, S = 0.07, Q = M.pod.filter((q) => q.t + q.H - vy(q.s) > 0.8); if (!Q.length) return;
+    const vy = (s) => { let i = na + 1; while (i < iL && V[i][2] < s) i++; const a = V[i - 1], b = V[i]; return M.Y[i - 1] + (M.Y[i] - M.Y[i - 1]) * (s - a[2]) / Math.max(0.01, b[2] - a[2]); }, S = M.w < 4 ? 0.3 : 0.07, Q = M.pod.concat(prek).filter((q) => q.t + q.H - vy(q.s) > 0.8); if (!Q.length) return;
     // vyššie miesta spája priamka, aby sa cesta medzi nimi neprepadala
     const H = []; for (const b of [[0, M.Y[na]], ...Q.map((q) => [q.s, Math.min(q.t + q.H, M.Y[na] + S * q.s, M.Y[iL] + S * (L - q.s))]).sort((a, b) => a[0] - b[0]), [L, M.Y[iL]]]) { while (H.length > 1) { const [a, c] = H.slice(-2); if ((c[1] - a[1]) * (b[0] - a[0]) <= (b[1] - a[1]) * (c[0] - a[0])) H.pop(); else break; } H.push(b); }
     let D = V.map((p, i) => { const s = p[2]; if (s <= 0 || s >= L) return 0; let k = 1; while (k < H.length - 1 && H[k][0] < s) k++; const a = H[k - 1], b = H[k]; return Math.max(0, a[1] + (b[1] - a[1]) * (s - a[0]) / Math.max(0.01, b[0] - a[0]) - M.Y[i]); });
     for (let k = 0; k < 6; k++) D = D.map((v, i) => (i <= na || i >= iL ? 0 : (D[i - 1] + 2 * v + D[i + 1]) / 4)); V.forEach((p, i) => { M.Y[i] += D[i]; });
-    M.rez = []; for (const q of M.pod) { const y = vy(q.s) - q.H; if (q.t > y + 0.05 && q.t < y + 4) M.rez.push({ ...q, y }); } void th;
+    M.rez = []; for (const q of M.pod) { const y = vy(q.s) - q.H; if (q.t > y + 0.05 && q.t < y + 4) M.rez.push({ ...q, y }); }
   }
   /** koľko výškových dlaždíc pod mostom je už načítaných: kým chýbajú, výšky sú len odhad */
   vysky(M) { const T = this.land.t; let n = 0; for (let i = Math.floor(T.tx(M.x0, Z)); i <= Math.floor(T.tx(M.x1, Z)); i++) for (let j = Math.floor(Math.min(T.ty(M.z0, Z), T.ty(M.z1, Z))); j <= Math.floor(Math.max(T.ty(M.z0, Z), T.ty(M.z1, Z))); j++) { const q = T.d.get(Z + '/' + i + '/' + j); if (q && q.ok === 1) n++; } return n; }
