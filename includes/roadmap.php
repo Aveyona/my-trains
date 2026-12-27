@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.291.0', '27. 12. 2026', 'Skutočné farby fasád pri ďalších tratiach: Zvolen – Kozárovce, Horná Štubňa – Zvolen, Diviaky – Banská Bystrica, Galanta – Leopoldov – Lužianky, Jesenské – Plešivec, Nitra – Šurany a Nové Mesto nad Váhom – Myjava' ),
 		array( '0.290.0', '27. 12. 2026', 'Obce ožili: na detských ihriskách behajú deti, na športoviskách hrá partia s loptou, ľudia sedia na lavičkách, pracujú v záhradách a na poli, susedia sa rozprávajú a v zime odhŕňajú sneh. Kto kde je, závisí od hodiny, ročného obdobia a počasia.' ),
 		array( '0.289.0', '27. 12. 2026', 'Výsypné vozne podľa výkresu: nový Falns na štrk, prerobený Falls na uhlie, vykládka bočnými klapkami vlastnou váhou, uhoľný a štrkový vlak' ),
 		array( '0.288.0', '26. 12. 2026', 'Plynulejší príchod do staníc: stanice, trolej a priecestia sa pripravujú po malých kúskoch. Keď prehliadač nepoužíva grafickú kartu, hra to povie a poradí, kde ju zapnúť' ),
