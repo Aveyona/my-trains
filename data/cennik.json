@@ -258,10 +258,6 @@
    "n": "Oddielový klimatizovaný vozeň Bmz",
    "c": 12000
   },
-  "EAS": {
-   "n": "Vysokostenný vozeň s uhlím",
-   "c": 3500
-  },
   "ZAS": {
    "n": "Cisterna",
    "c": 3600
@@ -349,6 +345,14 @@
   "RES": {
    "n": "Plošinový vozeň s rezivom",
    "c": 4500
+  },
+  "EAS": {
+   "n": "Vysokostenný vozeň s uhlím",
+   "c": 3500
+  },
+  "EAM": {
+   "n": "Krátky vysokostenný vozeň",
+   "c": 3300
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",

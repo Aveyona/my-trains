@@ -1,4 +1,4 @@
-// Nákladné vozne: uhlie, štrk, cisterna, krytý, kontajnery, autá. Do vnútra sa nechodí (nakl), každý má vlastné rozmery (roz).
+// Nákladné vozne: cisterna, krytý, kontajnery, autá. Do vnútra sa nechodí (nakl), každý má vlastné rozmery (roz).
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { car } from '../../auta.js';
@@ -16,12 +16,6 @@ export function ram(L, col, sirka = 2.7) {
 export function hromada(b, w, l, y, vys, col, r) {
   const nx = 9, nz = Math.round(l / 0.55), h = [], c = new THREE.Color(col); for (let j = 0; j <= nz; j++) { h.push([]); for (let i = 0; i <= nx; i++) { const u = Math.abs(i / nx * 2 - 1), v = Math.abs(j / nz * 2 - 1); h[j].push(y + vys * (1 - u * u) * (1 - v ** 6) * (0.72 + 0.28 * Math.sin(j * 0.9) ** 2) + (r() - 0.5) * 0.16); } }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const X = (k) => -w / 2 + w * k / nx, Z = (k) => -l / 2 + l * k / nz, a = [X(i), h[j][i], Z(j)], q = [X(i + 1), h[j][i + 1], Z(j)], d = [X(i + 1), h[j + 1][i + 1], Z(j + 1)], e = [X(i), h[j + 1][i], Z(j + 1)], f = (k) => c.clone().multiplyScalar(k).getHex(); b.tri(a, e, d, f(0.75 + r() * 0.5)); b.tri(a, d, q, f(0.75 + r() * 0.5)); }
-}
-function otvoreny(L, col, vys, naklad, kopa) {
-  const r = nahoda(L * 100 | 0), b = ram(L, col), l = L - 1.3, y0 = 1.18, y1 = y0 + vys; b.box(0, y0, 0, 2.7, 0.06, l, 0x3a2a22);
-  for (const s of [-1, 1]) { b.box(s * 1.4, (y0 + y1) / 2, 0, 0.05, vys, l, col).box(s * 1.43, y1, 0, 0.12, 0.1, l + 0.06, col); for (let i = 0; i <= 9; i++) b.box(s * 1.45, (y0 + y1) / 2, -l / 2 + l * i / 9, 0.09, vys, 0.09, col); for (const k of [-0.22, 0.22]) for (const h of [0.25, 0.6]) b.box(s * 1.46, y0 + vys * h, k * l, 0.05, 0.05, l * 0.21, 0x2c2f30); }
-  for (const e of [-1, 1]) { b.box(0, (y0 + y1) / 2, e * l / 2, 2.84, vys, 0.05, col).box(0, y1, e * l / 2, 2.9, 0.1, 0.1, col); for (const x of [-0.9, -0.3, 0.3, 0.9]) b.box(x, (y0 + y1) / 2, e * (l / 2 + 0.05), 0.08, vys, 0.07, col); }
-  hromada(b.nk = new Builder(), 2.74, l - 0.06, y1 - 0.3, kopa, naklad, r); b.nh = vys - 0.35; return b;
 }
 function cisterna(plast, pas) {
   const L = 14.5, b = ram(L, DK, 2.5), l = 11.6, y = 2.72, R = 1.42, M = (z, s) => new THREE.Matrix4().makeScale(R, R, 0.42).setPosition(0, y, z * s); b.geo(new THREE.CylinderGeometry(R, R, l, 40, 1, true), plast, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, y, 0)); for (const s of [-1, 1]) b.geo(new THREE.SphereGeometry(1, 32, 16), plast, M(l / 2, s));
@@ -60,12 +54,11 @@ function autovozen() {
   b.box(0, 1.2, 0, 2.7, 0.05, l, 0x55595b).box(0, 2.98, 0, 2.7, 0.06, l, 0x9aa0a2); for (const s of [-1, 1]) { for (let i = 0; i <= 6; i++) b.box(s * 1.36, 2.2, -l / 2 + l * i / 6, 0.09, 2.1, 0.12, 0x9aa0a2); for (const y of [2.98, 3.4]) b.box(s * 1.38, y, 0, 0.05, 0.1, l, 0x9aa0a2); }
   const nk = b.nk = new Builder(), ot = NOS(G) > 0 ? -1 : 1; nk.casti = []; nk.farby = []; for (const y of [3.01, 1.225]) for (let i = 0; i < 4; i++) { const z = -l / 2 + l * (i + 0.5) / 4, t = F[r() * 6 | 0]; nk.farby.push(t); for (let k = 0; k < P.count; k++) { nk.p.push(ot * P.getX(k), P.getY(k) + y, ot * P.getZ(k) + z); nk.n.push(ot * N.getX(k), N.getY(k), ot * N.getZ(k)); const w = C.getX(k) > 0.5 && Math.abs(C.getX(k) - C.getZ(k)) < 0.05; nk.c.push(...(w ? t : [C.getX(k), C.getY(k), C.getZ(k)])); } nk.casti.push(nk.p.length / 3); } return b;
 }
-/** prázdne hmotnosti v kg: Eanos, Gbqs, Hbis, Hadgs, Taes, Rilns, Uacs, Zacns, Falls, Falns, Snps a Res podľa skutočných vozňov, ostatné sú odhad */
-const TARA = { EAS: 22500, FAL: 26800, FAN: 26500, ZAS: 22500, ZAE: 23000, GAG: 24500, SGS: 20000, RES: 25000, LAA: 27000, EAN: 25000, ES: 11700, GBQ: 15000, HBI: 15500, HAD: 25000, HIR: 30750, SGM: 29500, SNP: 25000, TAE: 24400, RIL: 24000, SHI: 22500, UAC: 25000, ZAC: 22900, TDS: 12900 };
+/** prázdne hmotnosti v kg: Eanos, Gbqs, Hbis, Hadgs, Taes, Rilns, Uacs, Zacns, Falls, Falns, Snps, Res, Eas a Eamos podľa skutočných vozňov, ostatné sú odhad */
+const TARA = { EAS: 22700, EAM: 20800, FAL: 26800, FAN: 26500, ZAS: 22500, ZAE: 23000, GAG: 24500, SGS: 20000, RES: 25000, LAA: 27000, EAN: 25000, ES: 11700, GBQ: 15000, HBI: 15500, HAD: 25000, HIR: 30750, SGM: 29500, SNP: 25000, TAE: 24400, RIL: 24000, SHI: 22500, UAC: 25000, ZAC: 22900, TDS: 12900 };
 /** f = skladačka vozňa; f().nk = náklad zvlášť (casti = hranice kusov, nh = o koľko klesne sypký náklad, keď je vozeň prázdny) */
 export const V = (id, nazov, napis, len, bogie, mass, f) => ({ id, tara: TARA[id], nazov, napis: ['', napis], nakl: true, obsad: 0, roz: { len, bogie, wheel: 0.46, mass }, exterier: () => { const b = f(), k = b.nk; let naklad; if (k) { naklad = k.build(); Object.assign(naklad.userData, { casti: k.casti, farby: k.farby, nh: b.nh || 0, deli: k.deli }); } const telo = b.build(); if (b.cela) telo.userData.cela = b.cela; return { telo, naklad, kryty: b.kryty, deli: b.deli }; } });
 export const NAKLADNE = {
-  EAS: V('EAS', 'Vysokostenný vozeň s uhlím', 'Eas', 14.04, 4.5, 78000, () => otvoreny(14.04, HN, 1.95, 0x1c1c1e, 0.5)),
   ZAS: V('ZAS', 'Cisterna', 'Zas', 14.5, 4.7, 76000, () => cisterna(0xc9cccb, 0x2459a6)),
   ZAE: V('ZAE', 'Cisterna, čierna', 'Zaes', 14.5, 4.7, 78000, () => cisterna(0x26292b, 0xe8731c)),
   GAG: V('GAG', 'Krytý vozeň', 'Gags', 16.5, 5.5, 60000, kryty),

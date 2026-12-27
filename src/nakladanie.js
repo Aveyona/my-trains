@@ -14,7 +14,8 @@ import { podvozok } from './modely/vagony/spolocne.js';
 const VOZIK = (z) => ({ n: 'vozik', z, zvuk: 90 });
 /** druh vozňa → nástroj, miesta uchopenia od zadného konca vozňa (z), dosah do prekladacieho vozňa za jeho koniec, výšky hlavy ramena: naber, prenos, poloz (od – do podľa naplnenia) */
 const PRACE = {
-  EAS: { n: 'drapak', z: [4.6, 0, -4.6], do: 2.4, naber: 4.05, prenos: 4.7, poloz: [3.5, 4.35], zvuk: 45, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 90] },
+  EAS: { n: 'drapak', z: [4.6, 0, -4.6], do: 2.4, naber: 4.05, prenos: 4.85, poloz: [3.5, 4.35], zvuk: 45, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 90] },
+  EAM: { n: 'drapak', z: [3.8, 0, -3.8], do: 2.4, naber: 4.05, prenos: 4.85, poloz: [3.5, 4.35], zvuk: 45, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 90] },
   /* klapky = nakladá sa dopravníkom zhora, pri vykládke stroj netreba, náklad sa vysype bočnými klapkami */
   FAL: { n: 'dopravnik', z: [4.4, 1.7, -3.9], zvuk: 60, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 110], klapky: 1 },
   FAN: { n: 'dopravnik', z: [4.4, 1.7, -3.9], zvuk: 70, co: [0x9a958c, 0x7f7a72], sype: ['strk', 110], klapky: 1 },
