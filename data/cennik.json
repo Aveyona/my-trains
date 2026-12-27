@@ -266,10 +266,6 @@
    "n": "Vozeň na autá cestujúcich",
    "c": 4600
   },
-  "ES": {
-   "n": "Dvojnápravový vozeň s repou",
-   "c": 2900
-  },
   "GBQ": {
    "n": "Dvojnápravový krytý vozeň",
    "c": 3500
@@ -305,6 +301,10 @@
   "TDS": {
    "n": "Výsypný vozeň na obilie",
    "c": 2800
+  },
+  "ES": {
+   "n": "Dvojnápravový vozeň s repou",
+   "c": 2900
   },
   "HIR": {
    "n": "Dvojitý vozeň s posuvnými stenami",
