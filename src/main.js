@@ -41,7 +41,7 @@ import { Rozhlas } from './rozhlas.js';
 import { Ruch } from './ruch.js';
 import { Blizko } from './blizko.js';
 import { Technika } from './technika.js';
-import { Hudba } from './hudba.js';
+import { Klik } from './klik.js';
 import { Vozne } from './vozne.js';
 import { Miesta } from './miesta.js';
 import { znelka } from './znelky.js';
@@ -673,7 +673,9 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   /** online jazda sa v menu nezastaví: vlak ide ďalej aj so zvukom */
   const naTrati = () => !!(S.run && (S.online || S.plne) && !S.havaria), ideD = () => { const t = zive() ? 'Vlak ide ďalej, ' + Math.round(Math.abs(S.v) * 3.6) + ' km/h. Vlak vidia ostatní hráči, preto sa v menu nezastaví.' : ''; if (M('ide').textContent !== t) M('ide').textContent = t; };
   function openMenu() { if (menu.hidden) mn.otvor(''); menu.hidden = false; odomkni(); app.classList.add('mt-inmenu'); M('back').hidden = !S.run; M('leave').hidden = !jazdim(); M('go').hidden = jazdim(); markR(); snd.pause(!zive()); ideD(); }
-  const hudba = new Hudba({ url: CFG.test ? '' : CFG.hudba, on: +store.get('hudba', 1) === 1, vol: () => snd.vol, hra: () => !menu.hidden && !nac.on });
+  // hudbu spustil assets/hudba.js ešte pred hrou; hrá počas prvého načítania a potom len v menu
+  const hudba = window.MYTN_HUDBA || { h: {}, krok() {} }; let prve = nac.on; hudba.h.vol = () => snd.vol; hudba.h.hra = () => { if (prve && nac.on) return true; prve = false; return !menu.hidden && !nac.on; };
+  snd.klik = new Klik({ vol: () => snd.vol * snd.sk.tlac, menu: () => !menu.hidden, kabina: () => !!snd.h || performance.now() - Math.max(snd.tC || -1e9, snd.tH || -1e9) < 120 });
   const hudbaZap = (v) => { hudba.on = !!v; store.set('hudba', v ? 1 : 0); M('hudba').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(!!+b.dataset.v === !!v))); hudba.krok(); };
   volba('hudba', (v) => hudbaZap(+v));
   function closeMenu() { menu.hidden = true; kartaR.zavri(); app.classList.remove('mt-inmenu'); snd.pause(false); sizeMap(); if (S.run) mysou(); }
