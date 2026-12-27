@@ -8,9 +8,11 @@ const spoj = (A, T, n) => { const o = new T(n); let k = 0; for (const a of A) { 
 
 export class Spajanie {
   constructor(land, C) { this.land = land; this.C = C; this.B = new Map(); this.t = 0; }
+  /** kúsok rozrobeného celku */
+  krok() { if (this.rob) { const q = this.rob; if (q.b.p !== q.p || q.it.next().done) this.rob = null; } }
   /** každú snímku; naraz postaví najviac jeden celok */
   update(cam, dt) {
-    if (this.rob) { const q = this.rob; if (q.b.p !== q.p || q.it.next().done) this.rob = null; }
+    this.krok();
     this.t += dt; const { land, C } = this, S = C * N, M = new Map();
     for (const c of land.ch.values()) { const a = Math.floor(c.cx / N), b = Math.floor(c.cz / N), k = a + ',' + b; let q = M.get(k); if (!q) M.set(k, q = { a, b, L: [], p: 0 }); q.L.push(c); if (!c.sid) c.sid = this.id = (this.id || 0) + 1; q.p = (q.p * 31 + c.sid * 7 + (c.imp ? c.imp.id : 0) * 3 + (c.bld ? c.bld.id : 0) + (c.G.visible ? 1 : 0)) % 4294967291; }
     let praca = !!this.rob; for (const [k, q] of M) {
