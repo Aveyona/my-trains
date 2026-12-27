@@ -13,6 +13,7 @@ import { DEPA_STAVBY } from './depa.js';
 import { TOCNE_STAVBY } from './tocne.js';
 import { NASYPKY } from './nasypky.js';
 import { ulozisko } from './ulozisko.js';
+import { HRADY_STAVBY } from './hrady.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, kotolne, piliny, kominTexicom,
-  stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY];
+  stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY];
