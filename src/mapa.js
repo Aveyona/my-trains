@@ -1,10 +1,12 @@
-// Mapa pri jazde: skutočná mapa OpenStreetMap (v noci v nočných farbách), nad ňou zvýraznené koľaje (OpenFreeMap), trasa, stanice a zastávky vlaku.
+// Mapa pri jazde: vlastná kresba z údajov OpenStreetMap (podklad.js), mimo pripravenej krajiny ich obrázky (v noci v nočných farbách), nad ňou zvýraznené koľaje (OpenFreeMap), trasa, stanice a zastávky vlaku.
 // Dlaždice OSM sa sťahujú len pre viditeľný výrez, nič sa neprednačítava (pravidlá tile.openstreetmap.org).
 // Dlaždice sa kreslia raz do obrázka, mapa ich potom len skladá, preto jazdu nebrzdí.
 import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
+import { mapaDlazdica, vlastne } from './zdroj.js';
+import { podklad } from './podklad.js';
 
-const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', VEC = 'https://tiles.openfreemap.org/planet', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
+const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
 const REZ = ['Automaticky deň a noc', 'Denná mapa', 'Nočná mapa'];
 const hm = (t) => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }, kmt = (d) => (d < 950 ? Math.round(d / 50) * 50 + ' m' : (d / 1000).toFixed(d < 20000 ? 1 : 0).replace('.', ',') + ' km');
 const cakaj = () => new Promise((q) => setTimeout(q));
@@ -12,7 +14,7 @@ const cakaj = () => new Promise((q) => setTimeout(q));
 export class Mapa {
   /** h = { S, net, I, center, store, esc, ai, online, trasa, rucne, klik, rezim(m), yaw } */
   constructor(box, h) {
-    this.h = h; this.box = box; this.mode = Math.min(2, Math.max(0, h.store.get('mapa', 0) | 0)); this.mpp = [h.store.get('mapaM', 14), h.store.get('mapaV', 24)]; this.ox = this.oz = 0; this.D = new Map(); this.bezi = 0; this.rad = []; this.tpl = null; this.P = { k: '', L: [] }; this.g = null; this.zK = ''; this.rezN = h.store.get('mapaN', 0) | 0; this.O = new Map();
+    this.h = h; this.box = box; this.mode = Math.min(2, Math.max(0, h.store.get('mapa', 0) | 0)); this.mpp = [h.store.get('mapaM', 14), h.store.get('mapaV', 24)]; this.ox = this.oz = 0; this.D = new Map(); this.bezi = 0; this.rad = []; this.kr = Promise.resolve(); vlastne().then((v) => { this.nase = v; }); this.P = { k: '', L: [] }; this.g = null; this.zK = ''; this.rezN = h.store.get('mapaN', 0) | 0; this.O = new Map();
     box.innerHTML = `<canvas aria-label="Mapa trate"></canvas><div class="zas" hidden></div><div class="mb"><button data-n="1" class="v" title="Zväčšiť mapu">Zväčšiť</button><button data-n="0" class="m" title="Malá mapa">Zmenšiť</button><button data-n="2" title="Schovať mapu">Schovať</button></div><div class="mz"><button data-z="0.62" aria-label="Priblížiť">+</button><button data-z="1.6" aria-label="Oddialiť">−</button><button data-c class="c" title="Späť na môj vlak">Môj vlak</button></div><button class="pod" data-p></button><button data-n="0" class="o" title="Zobraziť mapu (M)">Mapa</button><em>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a></em>`; const pod = box.querySelector('[data-p]'), pt = () => { pod.textContent = REZ[this.rezN] || REZ[0]; }; pt(); pod.title = 'Prepnúť deň a noc na mape'; pod.onclick = () => { this.rezN = (this.rezN + 1) % 3; h.store.set('mapaN', this.rezN); pt(); this.kresli(); pod.blur(); };
     this.cv = box.querySelector('canvas'); this.c = this.cv.getContext('2d', { willReadFrequently: false }); this.zas = box.querySelector('.zas');
     box.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { h.rezim(+b.dataset.n); b.blur(); }; }); box.querySelectorAll('[data-z]').forEach((b) => { b.onclick = () => { this.zoom(+b.dataset.z); b.blur(); }; }); box.querySelector('[data-c]').onclick = (e) => { this.ox = this.oz = 0; this.kresli(); e.target.blur(); };
@@ -37,17 +39,23 @@ export class Mapa {
   }
   /** obrázok mapy OSM, len pre viditeľný výrez */
   obr(z, x, y, pyt) {
-    const k = z + '/' + x + '/' + y; let t = this.O.get(k); if (t) { this.O.delete(k); this.O.set(k, t); return t; } if (!pyt) return null; if (this.O.size > 300) for (const [q, o] of this.O) { if (this.O.size <= 240) break; if (o.ok) this.O.delete(q); }
-    t = { ok: 0 }; this.O.set(k, t); const i = new Image(); i.referrerPolicy = 'strict-origin-when-cross-origin'; i.decoding = 'async'; i.onload = () => { t.c = i; t.ok = 1; clearTimeout(this.tO); this.tO = setTimeout(() => this.kresli(), 60); }; i.onerror = () => { t.ok = -1; setTimeout(() => { if (this.O.get(k) === t) this.O.delete(k); }, 15000); }; i.src = OSM.replace('{z}', z).replace('{x}', x).replace('{y}', y); return t;
+    const k = z + '/' + x + '/' + y; let t = this.O.get(k); if (t) { this.O.delete(k); this.O.set(k, t); return t; } if (!pyt) return null; const max = this.nase ? 130 : 300; if (this.O.size > max) for (const [q, o] of this.O) { if (this.O.size <= max * 0.8) break; if (o.ok) this.O.delete(q); }
+    t = { ok: 0 }; this.O.set(k, t); const hot = () => { t.ok = 1; clearTimeout(this.tO); this.tO = setTimeout(() => this.kresli(), 60); };
+    // vlastné dlaždice sa kreslia po jednej, aby mapa nebrzdila jazdu
+    this.kr = this.kr.then(async () => { if (this.O.get(k) !== t) return; const c = (await vlastne()) && (await podklad(z, x, y).catch(() => null)); if (c) { t.c = c; hot(); } else this.obrazok(t, z, x, y, k, hot); }); return t;
+  }
+  /** obrázok z openstreetmap.org, len keď vlastné údaje pre toto miesto nie sú */
+  obrazok(t, z, x, y, k, hot) {
+    const i = new Image(); i.referrerPolicy = 'strict-origin-when-cross-origin'; i.decoding = 'async'; i.onload = () => { t.c = i; hot(); }; i.onerror = () => { t.ok = -1; setTimeout(() => { if (this.O.get(k) === t) this.O.delete(k); }, 15000); }; i.src = OSM.replace('{z}', z).replace('{x}', x).replace('{y}', y);
   }
   /** nočné farby: obrátený jas, farby ostanú (lesy zelené, voda modrá); pripraví sa raz pre každú dlaždicu */
   nocna(t) {
-    if (t.n) return t.n; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); if ('filter' in g) { g.filter = 'invert(1) hue-rotate(180deg) saturate(.75) brightness(.82) contrast(.88)'; g.drawImage(t.c, 0, 0); g.filter = 'none'; g.globalCompositeOperation = 'screen'; g.fillStyle = '#10161f'; } else { g.drawImage(t.c, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#4a5468'; } g.fillRect(0, 0, 256, 256); return (t.n = c);
+    if (t.n) return t.n; const c = document.createElement('canvas'); const V = t.c.width || 256; c.width = c.height = V; const g = c.getContext('2d'); if ('filter' in g) { g.filter = 'invert(1) hue-rotate(180deg) saturate(.75) brightness(.82) contrast(.88)'; g.drawImage(t.c, 0, 0); g.filter = 'none'; g.globalCompositeOperation = 'screen'; g.fillStyle = '#10161f'; } else { g.drawImage(t.c, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#4a5468'; } g.fillRect(0, 0, V, V); return (t.n = c);
   }
   async dalsia() {
     if (this.bezi >= 3 || !this.rad.length) return; const t = this.rad.pop(); if (this.rad.length > 40) for (const o of this.rad.splice(0, this.rad.length - 40)) this.D.delete(o.z + '/' + o.x + '/' + o.y); this.bezi++;
-    try { this.tpl = this.tpl || fetch(VEC).then((r) => r.json()).then((j) => j.tiles[0]); const u = await this.tpl, r = await fetch(u.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y)); if (!r.ok) throw new Error(r.status); await this.maluj(t, new VectorTile(new Pbf(await r.arrayBuffer()))); t.ok = 1; this.nove = 1; }
-    catch (e) { t.ok = -1; const k = t.z + '/' + t.x + '/' + t.y; if (!/^4/.test(e.message)) this.tpl = null; setTimeout(() => { if (this.D.get(k) === t) this.D.delete(k); }, 12000); }
+    try { const r = await mapaDlazdica(t.z, t.x, t.y); if (!r.ok) throw new Error(r.status); await this.maluj(t, new VectorTile(new Pbf(await r.arrayBuffer()))); t.ok = 1; this.nove = 1; }
+    catch (e) { t.ok = -1; const k = t.z + '/' + t.x + '/' + t.y; setTimeout(() => { if (this.D.get(k) === t) this.D.delete(k); }, 12000); }
     this.bezi--; this.dalsia();
   }
   async maluj(t, v) {
@@ -79,7 +87,7 @@ export class Mapa {
     // podklad
     const svet = OBVOD * Math.cos(net.raw.lat * Math.PI / 180) * sc, R = Math.hypot(W, Math.max(H, 2 * cy)) / 2 / sc, hw = cx / sc, hh = cy / sc; g.save(); g.translate(cx, cy);
     const vrstva = (z, n0, daj, os) => { const n = 2 ** z, x0 = Math.floor(this.wx(X0 - hw) * n), x1 = Math.floor(this.wx(X0 + hw) * n), y0 = Math.floor(this.wy(Z0 - hh) * n), y1 = Math.floor(this.wy(Z0 + hh) * n), sx = (x1 + x0) / 2, sy = (y1 + y0) / 2, zoz = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) zoz.push([x, y]); zoz.sort((q, w) => Math.hypot(w[0] - sx, w[1] - sy) - Math.hypot(q[0] - sx, q[1] - sy));
-      for (const [x, y] of zoz) { const t = daj(z, x, y, true), l = (this.mx(x / n) - X0) * sc, r = (this.mx((x + 1) / n) - X0) * sc, h = (this.mz(y / n) - Z0) * sc, d = (this.mz((y + 1) / n) - Z0) * sc; let o = t, k = 0; while (!(o && o.ok === 1) && k < 5) { k++; o = daj(z - k, x >> k, y >> k, false); } if (!(o && o.ok === 1)) continue; const m = n0 / 2 ** k; g.drawImage(os && noc ? this.nocna(o) : o.c, (x - ((x >> k) << k)) * m, (y - ((y >> k) << k)) * m, m, m, l, h, r - l + (os ? 0.7 : 0), d - h + (os ? 0.7 : 0)); } };
+      for (const [x, y] of zoz) { const t = daj(z, x, y, true), l = (this.mx(x / n) - X0) * sc, r = (this.mx((x + 1) / n) - X0) * sc, h = (this.mz(y / n) - Z0) * sc, d = (this.mz((y + 1) / n) - Z0) * sc; let o = t, k = 0; while (!(o && o.ok === 1) && k < 5) { k++; o = daj(z - k, x >> k, y >> k, false); } if (!(o && o.ok === 1)) continue; const m = (os ? o.c.width : n0) / 2 ** k; g.drawImage(os && noc ? this.nocna(o) : o.c, (x - ((x >> k) << k)) * m, (y - ((y >> k) << k)) * m, m, m, l, h, r - l + (os ? 0.7 : 0), d - h + (os ? 0.7 : 0)); } };
     vrstva(Math.max(7, Math.min(18, Math.round(Math.log2(svet / p / 256)))), 256, (...q) => this.obr(...q), true); if (mpp >= 4) vrstva(Math.max(8, Math.min(14, Math.ceil(Math.log2(svet / 600)))), N, (...q) => this.dlazdica(...q)); g.restore();
     // koľaje v okolí vlaku presne podľa hry, trasa oranžovou
     const cis = (E, s0, s1) => { const q = net.at(E.i, s0), w = net.at(E.i, s1, {}); g.moveTo(...T(q.x, q.z)); if (s0 < s1) { for (let k = 0; k < E.n; k++) if (E.s[k] > s0 && E.s[k] < s1) g.lineTo(...T(E.x[k], E.z[k])); } else for (let k = E.n - 1; k >= 0; k--) if (E.s[k] < s0 && E.s[k] > s1) g.lineTo(...T(E.x[k], E.z[k])); g.lineTo(...T(w.x, w.z)); };

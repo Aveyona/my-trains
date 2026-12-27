@@ -162,6 +162,7 @@ function mytn_render() {
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
 		'server'  => mytn_server_cfg(),
+		'mapy'    => mytn_mapy_url(),
 		'chat'    => mytn_chat_cfg(),
 		'push'    => mytn_push_cfg(),
 		'loginUrl' => wp_login_url( mytn_url() ),

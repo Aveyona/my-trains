@@ -44,6 +44,7 @@ require_once MYTN_DIR . 'includes/upozornenia.php';
 require_once MYTN_DIR . 'includes/rozhodca.php';
 require_once MYTN_DIR . 'includes/rebricek.php';
 require_once MYTN_DIR . 'includes/server.php';
+require_once MYTN_DIR . 'includes/mapy.php';
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
@@ -53,5 +54,6 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-garaz.php';
 	require_once MYTN_DIR . 'includes/admin-stanice.php';
 	require_once MYTN_DIR . 'includes/admin-historia.php';
+	require_once MYTN_DIR . 'includes/admin-mapy.php';
 	require_once MYTN_DIR . 'includes/admin-modely.php';
 }

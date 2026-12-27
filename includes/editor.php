@@ -236,6 +236,7 @@ function mytn_editor_render() {
 		'api'      => wp_make_link_relative( rest_url( 'my-trains/v1/editor' ) ),
 		'spravca'  => $spravca,
 		'mapa'     => mytn_mapa_cfg(),
+		'mapy'     => mytn_mapy_url(),
 		'nonce'    => $spravca ? wp_create_nonce( 'wp_rest' ) : '',
 		'loginUrl' => is_user_logged_in() ? '' : wp_login_url( mytn_editor_url() ),
 		'hraUrl'   => mytn_url(),
