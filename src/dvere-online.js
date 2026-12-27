@@ -23,6 +23,6 @@ export class DvereOnline {
     const { dvere } = this.h, on = this.h.online(); if (this.Z.length) this.Z = this.Z.filter((z) => z.w.G.parent && !(z.w.vd && z.w.vd.ide > 0.6)); if (!on) return; let N = null;
     for (const q of on.hraci) { if (q.id === on.cfg.id || !q.d.dv || on.vek(q) > 20) continue; for (const [id, d, i, c, s] of q.d.dv) { const k = id + ',' + d + ',' + i, t = q.dvT - s * 1000, p = (N = N || new Map()).get(k); if (!p || t > p.t) N.set(k, { id, d, i, c, t }); } }
     if (!N) return; const M = new Map(); for (const [id, L, V] of this.vlaky()) M.set(id, [L, V]); const W = new Map();
-    for (const n of N.values()) { const m = M.get(n.id); if (!m) continue; let D = W.get(n.id); if (!D) W.set(n.id, (D = DvereOnline.diely(...m))); const w = D[n.d]; if (!w || !Dvere.ma(w) || !w.t.dvv[n.i]) continue; const z = this.Z.find((x) => x.w === w && x.i === n.i); if (z && z.t >= n.t) continue; if (z) this.Z.splice(this.Z.indexOf(z), 1); if (z || n.c) dvere.cudzie(w, n.i, n.c); }
+    for (const n of N.values()) { const m = M.get(n.id); if (!m) continue; let D = W.get(n.id); if (!D) W.set(n.id, (D = DvereOnline.diely(...m))); const w = D[n.d]; if (!w || !Dvere.ma(w) || (!w.t.dvv[n.i] && Dvere.plos(w, n.i) < 0)) continue; const z = this.Z.find((x) => x.w === w && x.i === n.i); if (z && z.t >= n.t) continue; if (z) this.Z.splice(this.Z.indexOf(z), 1); if (z || n.c) dvere.cudzie(w, n.i, n.c); }
   }
 }

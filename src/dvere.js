@@ -1,7 +1,7 @@
 // Vonkajšie dvere osobných vozňov: v stanici ich otvorí rušňovodič cestujúcim, pešo alebo vo vozni ich otvorí hráč klávesom L. Keď sa vlak pohne, zatvoria sa.
 import * as THREE from 'three';
 import { latka, polozKridla, HD } from './modely/vagony/dvere-von.js';
-import { poloz } from './modely/vagony/plosina.js';
+import { poloz, HORE } from './modely/vagony/plosina.js';
 import { tlDnu } from './modely/vagony/dvere-jed.js';
 
 const NULA = Array(8).fill(0), CAS = 1.15, CASP = 6.5; // koľko sekúnd sa otvárajú dvere a spúšťa plošina
@@ -23,7 +23,7 @@ export class Dvere {
   static tlVon(k) { const { p, z } = k.w.t.dvv[k.i].tv; k.w.G.updateMatrixWorld(true); return k.w.G.localToWorld(new THREE.Vector3(p[0], p[1], p[2] + z * (k.w.vd ? k.w.vd.o[k.i] : 0))); }
   /** prvé tlačidlo, na ktoré mieri lúč z kamery cam cez bod nx, ny obrazovky */
   static mieri(cam, nx, ny, p) { cam.updateMatrixWorld(); const d = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize(), v = p.clone().sub(cam.position), l = v.length(); return l < 3.2 && v.dot(d) > 0 && d.multiplyScalar(v.dot(d)).distanceTo(v) < 0.13; }
-  stav(w) { if (!w.vd) { const n = w.t.dvv.length; w.vd = { o: Array(n).fill(0), c: Array(n).fill(0), st: Array(n).fill(-9), rem: Array(n).fill(-9), ide: 0, man: Array(n).fill(0), pl: Array(n).fill(0), py: [], pi: 0, x: 0, z: 0 }; } if (!this.A.has(w)) { /* od posledného otvorenia mohol vlak odísť inam */ const e = w.G.matrixWorld.elements; w.vd.x = e[12]; w.vd.z = e[14]; w.vd.ide = 0; this.A.add(w); } return w.vd; }
+  stav(w) { if (!w.vd) { const n = w.t.dvv.length; w.vd = { o: Array(n).fill(0), c: Array(n).fill(0), st: Array(n).fill(-9), rem: Array(n).fill(-9), ide: 0, man: Array(n).fill(0), pl: Array(n).fill(0), py: [], pi: 0, ur: Array(n).fill(1) /* kam má plošina ísť: 1 dole, HORE k podlahe */, drzi: Array(n).fill(0) /* nastupuje vozičkár */, x: 0, z: 0 }; } if (!this.A.has(w)) { /* od posledného otvorenia mohol vlak odísť inam */ const e = w.G.matrixWorld.elements; w.vd.x = e[12]; w.vd.z = e[14]; w.vd.ide = 0; this.A.add(w); } return w.vd; }
   otvorene(w, i) { const d = w.vd; return !!d && (d.man[i] > this.t || this.t - d.st[i] < 0.3 || (this.t - d.rem[i] < 0.3 && d.ide < 0.6)); }
   /** v tomto snímku majú byť otvorené (stojí v stanici a nastupuje sa) */
   drz(w, i) { this.stav(w).st[i] = this.t; }
@@ -31,17 +31,21 @@ export class Dvere {
   stanica(d) { const k = Dvere.kde(d.w, d.s, d.z, 1); if (!k) return false; this.drz(k.w, k.i); return true; }
   /** hráč otvorí alebo zatvorí; dlho = o koľko sekúnd sa zatvoria samy, 0 = až keď vlak pôjde */
   prepni(w, i, ano = !this.otvorene(w, i), dlho = 0) { const d = this.stav(w); d.man[i] = ano ? (dlho ? this.t + dlho : 1e9) : 0; d.rem[i] = -9; if (!ano) d.st[i] = -9; if (this.zasah) this.zasah(w, i, ano, dlho); return ano; }
+  /** plošinu dverí i poslať hore k podlahe (h = 1) alebo dole; ostatným hráčom ide ako ďalšie číslo za dverami */
+  uroven(w, i, h) { this.stav(w).ur[i] = h ? HORE : 1; if (this.zasah) this.zasah(w, w.t.dvv.length + w.t.dvv.slice(0, i).filter((q) => q.pl).length, h, 0); }
+  /** číslo i z iného hráča patrí plošine? Vráti číslo jej dverí alebo −1 */
+  static plos(w, i) { const D = w.t.dvv; let k = i - D.length; return k < 0 ? -1 : D.findIndex((q) => q.pl && k-- === 0); }
   /** dvere otvoril (c = 1) alebo zatvoril iný hráč, volá sa každý snímok (dvere-online.js) */
-  cudzie(w, i, c) { const d = this.stav(w); d.man[i] = 0; d.rem[i] = c ? this.t : -9; }
+  cudzie(w, i, c) { const d = this.stav(w), pl = Dvere.plos(w, i); if (pl >= 0) { d.ur[pl] = c ? HORE : 1; return; } d.man[i] = 0; d.rem[i] = c ? this.t : -9; }
   /** plošina i vozňa w sa po otvorení dverí vysunie a spustí, pred zatvorením sa zloží */
   plosina(w, i, c, dt) {
-    const d = w.vd, dole = c && d.o[i] >= 1 && !(d.man[i] > 0 && d.man[i] < 1e8), p = d.pl[i]; if (!p && !dole) return;
+    const d = w.vd, dole = c && d.o[i] >= 1 && !(d.man[i] > 0 && d.man[i] < 1e8), p = d.pl[i], kam = dole ? d.ur[i] : 0; if (!p && !dole) return;
     if (!p) { /* miesto, kam dosadne: najvyšší bod pod doskou */ const q = w.t.dvv[i]; w.G.updateMatrixWorld(true); let y = null; for (const x of [1.75, 2.15, 2.6]) for (const z of [-0.9, -0.15]) { const b = w.G.localToWorld(new THREE.Vector3(q.s * x, 0, q.z + z)), h = this.h.zem ? this.h.zem(b.x, b.z, b.y + 1.2) : null; if (h !== null && h !== undefined) { b.y = h; const l = w.G.worldToLocal(b).y; if (y === null || l > y) y = l; } } d.py[i] = Math.max(-0.35, Math.min(1.2, y ?? 0.2)); }
-    d.pl[i] = Math.max(0, Math.min(1, p + (dole ? 1 : -1) * dt / CASP * (d.ide > 0 ? 6 : 1)));
+    { const k = dt / CASP * (d.ide > 0 ? 6 : 1); d.pl[i] = p < kam ? Math.min(kam, p + k) : Math.max(kam, p - k); }
     if (d.pl[i] !== p && (d.pi -= dt) <= 0) { d.pi = 0.9; const e = w.G.matrixWorld.elements, { snd, cam } = this.h, l = Math.hypot(e[12] - cam.position.x, e[14] - cam.position.z); if (l < 40 && snd.beep) snd.beep(1150, 0.16, 0.05 / (1 + l * 0.12)); }
   }
   /** rušňovodič chce ísť: vysunuté plošiny sa zložia a dvere zatvoria; vráti, či ešte treba počkať */
-  sklop(voz) { let n = 0; for (const w of voz) if (w.vd && w.vd.pl) w.vd.pl.forEach((p, i) => { if (!w.t.dvv[i].pl || !(p > 0 || w.vd.o[i] > 0)) return; n++; if (this.otvorene(w, i)) this.prepni(w, i, false); }); return n > 0; }
+  sklop(voz) { let n = 0; for (const w of voz) if (w.vd && w.vd.pl) w.vd.pl.forEach((p, i) => { if (!w.t.dvv[i].pl || !(p > 0 || w.vd.o[i] > 0)) return; n++; if (w.vd.drzi[i]) return; if (this.otvorene(w, i)) this.prepni(w, i, false); }); return n > 0; }
   krok(dt) {
     this.t += dt; const { snd, cam } = this.h, E = this.h.vnutri && this.h.vnutri(); if (E) { const D = Dvere.diel(E.G), L = E.C.dvk && E.C.dvk[E.C.sek || 0]; if (D && L) polozKridla(L, D.w.vd ? D.w.vd.o : NULA); } /* jednotka, v ktorej hráč stojí */
     for (const w of this.A) {

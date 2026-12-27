@@ -12,12 +12,16 @@ function siete() {
   const m = new Builder(); m.rod([0, 0, 0], [0, VZP, 0], 0.02, ZLT, 12).rod([0, VZP, 0], [0.55, VZP, 0], 0.017, ZLT, 10).rod([0.55, VZP, 0], [0.55, 0.42, 0], 0.017, ZLT, 10).rod([0, 0.42, 0], [0.55, 0.42, 0], 0.014, ZLT, 10);
   const r = new Builder(); r.box(0.5, 0, 0, 1, 0.05, 0.045, OC); return (G = [d.build(), m.build(), r.build()]);
 }
+export const HORE = 0.46; // poloha, v ktorej je doska vysunutá vo výške podlahy vozňa; 1 = dole
+/** kde je doska pri polohe p a výške nástupišťa Y: x = stred, x0 a x1 = kraje od osi vozňa, z = stred od stredu dverí, sz = polovica šírky, y = výška */
+export function doska(p, Y) { const h = geom(p, Y); return { x: h.x + DL / 2, x0: h.x, x1: h.x + DL, z: ZS, sz: SIR / 2, y: h.y + 0.017 }; }
+const geom = (p, Y) => ({ x: XS + (XV - XS) * hlad(p, 0, 0.22), u: hlad(p, 0.12, 0.42), y: F + 0.03 - (F + 0.03 - Math.min(F, Y ?? 0.55) - 0.02) * hlad(p, HORE, 1) });
 /** plošiny vozňa s dverami dvv vložené do skupiny K */
 export function plosiny(K, dvv, mat) {
   const L = []; dvv.forEach((q, i) => { if (!q.pl) return; const g = new THREE.Group(), [d, m, r] = siete().map((x) => { const o = new THREE.Mesh(x, mat); o.castShadow = o.receiveShadow = true; g.add(o); return o; }); g.position.z = q.z + ZS; if (q.s < 0) { g.rotation.y = Math.PI; } K.add(g); L.push({ i, d, m, r, f: q.s }); }); poloz(L, [], []); return L;
 }
 /** P[i] = 0 zložená až 1 spustená, Y[i] = výška nástupišťa v súradniciach vozňa */
 export function poloz(L, P, Y) {
-  for (const { i, d, m, r, f } of L) { const p = P[i] || 0, x = XS + (XV - XS) * hlad(p, 0, 0.22), u = hlad(p, 0.12, 0.42), y = F + 0.03 - (F + 0.03 - Math.min(F, Y[i] ?? 0.55) - 0.02) * hlad(p, 0.46, 1), zm = -f * (SIR / 2 + 0.03);
+  for (const { i, d, m, r, f } of L) { const { x, u, y } = geom(P[i] || 0, Y[i]), zm = -f * (SIR / 2 + 0.03);
     d.position.set(x, y, 0); d.rotation.z = Math.PI / 2 * (1 - u); m.position.set(x, y, zm); m.scale.x = Math.max(0.05, u); const dx = x - STLP[0], dy = y + VZP - 0.05 - STLP[1]; r.position.set(STLP[0], STLP[1], zm); r.rotation.z = Math.atan2(dy, dx); r.scale.x = Math.max(0.06, Math.hypot(dx, dy)); }
 }
