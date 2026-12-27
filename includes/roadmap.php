@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.264.0', '27. 12. 2026', 'Polia bez svetlých kruhov a bez náhodných stromov uprostred. Koľajnice po traktore pokračujú plynulo aj v diaľke.' ),
 		array( '0.263.0', '27. 12. 2026', 'Polia na celom Slovensku majú skutočné hranice, plodinu a smer riadkov podľa úradnej evidencie 2026, už nie sú posekané na vymyslené pásy. V kúpalisku Bešeňová nestoja stromy, kde nemajú byť, a výrobná hala medzi Liptovskou Teplou a Bešeňovou už nie je panelák. Stĺpy a drôty elektrického vedenia sú odstránené, troleje ostali.' ),
 		array( '0.262.0', '27. 12. 2026', 'Cestujúci vo vlaku, sprievodca, výpravca, rušňovodiči, robotníci, záchranári aj tvoja postava majú novú podobu: tvár, uniformu so sakom a kravatou, služobnú čiapku alebo prilbu a pri chôdzi ohýbajú kolená.' ),
 		array( '0.261.0', '26. 12. 2026', 'Rýchlejšia grafika: krajina v diaľke sa kreslí po celkoch, úspornejšie tiene a stromy, menej seknutí pri jazde. Voda má vlny, odraz len pri Plných detailoch' ),
