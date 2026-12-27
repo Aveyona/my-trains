@@ -46,6 +46,8 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/vysielace.js`, `assets/vysielace.json` | vysielače a stožiare mobilných sietí celého Slovenska (vytvára `tools/vysielace.py`) |
 | `src/zvierata.js`, `src/modely/zvierata/` | zvieratá: kde sa pasú a čo robia; tvary tiel vytvára `tools/zvierata.mjs`, srsť a pohyb počíta grafická karta |
 | `src/ihriska.js`, `assets/ihriska/` | športoviská: povrch, čiary, bránky, siete, ploty, tribúny, detské ihriská (vytvára `tools/ihriska.py`) |
+| `src/modely/stavby/depa.js`, `assets/depa.json` | depá, sklady, prekladiská a výrobné haly, do ktorých vedie koľaj (vytvárajú `tools/depa-hladaj.mjs` a `tools/depa-vyber.py`; po novom vygenerovaní `assets/siet` ich treba spustiť znova) |
+| `src/opravy.js` | oprava vlaku v depe pri stanici za polovicu, nakládka a vykládka v skladoch |
 | `src/modely/stavby/mara.js` | priehrada Liptovská Mara: hrádza s cestou, vtokový objekt s modrým mostom a elektráreň |
 | `src/editor-nac.js` | obrazovka načítania map editora: koľajová sieť Slovenska, kreslí sa vo vlákne na pozadí |
 | `src/prud.js` | tečúca rieka: smer a rýchlosť prúdu, pereje podľa spádu, štrkové lavice a balvany |

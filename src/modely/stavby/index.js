@@ -9,7 +9,8 @@ import { komin204, komin120, kotolne } from './mondi.js';
 import { piliny } from './piliny.js';
 import { kominTexicom } from './texicom.js';
 import { mnich } from './mnich.js';
+import { DEPA_STAVBY } from './depa.js';
 import { ulozisko } from './ulozisko.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, kotolne, piliny, kominTexicom,
-  stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika];
+  stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY];

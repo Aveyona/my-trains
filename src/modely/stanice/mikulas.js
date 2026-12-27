@@ -1,4 +1,4 @@
-// Liptovský Mikuláš: hala so šikmou strechou a pásom okien pri hrebeni, dvojpodlažné západné krídlo, dlhé kryté nástupište s dreveným podhľadom, drevená budova na východe a modrý sklad oproti.
+// Liptovský Mikuláš: hala so šikmou strechou a pásom okien pri hrebeni, dvojpodlažné západné krídlo, dlhé kryté nástupište s dreveným podhľadom, drevená budova na východe.
 // Pôdorys je z OpenStreetMap, vzhľad od koľají podľa fotografií z Wikimedia Commons, strana od mesta podľa verejných snímok. Reklamy a nápisy obchodov sú vynechané.
 // Os x = východ pozdĺž koľají, z = od koľají na juh k mestu (prvá koľaj je na -8,6, druhá na -13,2), y = 0 temeno koľajnice, počiatok je v línii steny pri nástupišti, kde hala prechádza do nižšej časti.
 import * as THREE from 'three';
@@ -77,8 +77,7 @@ function postav(nazov, textMat) {
     okno('Z', x0, -1.4, F + 2, 1.3, 1.45, 2, 1); for (const x of [55, 62, 69, 83, 90]) okno('N', z0, x, F + 2.2, 1.5, 1.1, 2); for (const x of [58.5, 76, 95]) dvere('N', z0, x, 1.6, 2.4); for (const x of [56, 66, 76, 86, 94]) okno('S', z1, x, F + 2.2, 1.5, 1.1, 2); dvere('S', z1, 71, 2.4, 2.5); for (const x of [57, 72, 87]) b.box(x, yr + 0.2, 2.2, 0.6, 1.3, 0.6, 0x9b5a45); }
   for (let x = 47.75; x < 50.4; x += 0.16) b.rod([x, F + 0.1, -0.6], [x, F + 1.75, -0.6], 0.012, 0x6b6259, 4); for (const y of [0.15, 1.7]) b.rod([47.6, F + y, -0.6], [50.4, F + y, -0.6], 0.025, 0x6b6259, 5);
 
-  // --- modrý sklad na druhej strane koľají
-  { const x0 = -44.3, x1 = -17, z0 = -43.4, z1 = -36.9, y0 = -0.4, y = y0 + 3.5, yr = y0 + 5.7, zm = -40.15; b.box((x0 + x1) / 2, y0 - 0.1, zm, x1 - x0 + 0.1, 1, z1 - z0 + 0.1, 0x77736b); o.kvader(x0, x1, y0 + 0.4, y, z0, z1, 0x4a7fc4); for (const s of [-1, 1]) doska(b, [[x0 - 0.4, y - 0.12, zm + s * 3.85], [x1 + 0.4, y - 0.12, zm + s * 3.85], [x1 + 0.4, yr, zm], [x0 - 0.4, yr, zm]], 0.12, 0x7b3a33, 0x5b2a22); for (const x of [x0, x1]) stit(x, [[z0, y - 0.05], [z1, y - 0.05], [zm, yr - 0.14]], 0x4a7fc4); for (let i = 0; i < 8; i++) { const x = -42 + i * 3.2; na('S', z1, x, y0 + 1.95, 0.02, 0.95, 1.9, 0.08, i % 3 ? 0x4a3a30 : 0x39444a); na('N', z0, x, y0 + 1.95, 0.02, 0.95, 1.9, 0.08, 0x4a3a30); } b.box(-22, yr + 0.3, zm, 0.6, 1.2, 0.6, 0x8a4f40); }
+  // modré depo na druhej strane koľají je v stavby/depa.js, vedie doň koľaj
 
   // --- dlažba nástupišťa po betónové dosky, zábradlie na západnom konci
   b.box(3, F - 0.6, -2, 91, 1.2, 4, DLA); for (let z = -3.9; z < 0; z += 0.4) b.box(3, F + 0.002, z, 91, 0.008, 0.014, 0x6b6759); for (let x = -42; x < 48; x += 2) b.box(x, F + 0.002, -2, 0.014, 0.008, 4, 0x6b6759);
@@ -91,7 +90,7 @@ function postav(nazov, textMat) {
 
 export const mikulas = {
   nazov: 'Liptovský Mikuláš', p: [196053467, 490920368], os: [0.94673, 0.32202], podlazia: 2, zem: 0.28,
-  /** vrátane prestrešenia, aby v ňom nestál stĺp trakcie */ casti: [[-32, 48.5, -5.8, 0], [-12.6, 40.6, 0, 21.9], [40.6, 47.6, 0, 8.3], [-39.3, -12.6, 0.6, 18], [50.4, 98.5, -5.8, 7.8], [-44.3, -17, -43.6, -36.8]],
+  /** vrátane prestrešenia, aby v ňom nestál stĺp trakcie */ casti: [[-32, 48.5, -5.8, 0], [-12.6, 40.6, 0, 21.9], [40.6, 47.6, 0, 8.3], [-39.3, -12.6, 0.6, 18], [50.4, 98.5, -5.8, 7.8]],
   obrys: [[-39.3, 1.8], [-12.6, 0], [47.4, 0], [47.4, 8.3], [40.6, 8.3], [40.6, 20.3], [-12.6, 20.3], [-12.6, 16.3], [-39.3, 16.3]],
   plocha: [-43, 100, -4, 36], stred: [4, 9],
   perony: { dlazba: 0x9d988a, hrana: 0xa8a294, bok: 0x7d776c, pas: [0xe3c02a, 0xe3c02a], krok: 1.3, odstup: 0.75 },

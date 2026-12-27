@@ -153,7 +153,7 @@ export class World {
   }
   predlohy() {
     const net = this.net; for (const m of [...Object.values(PREDLOHY), ...STAVBY]) {
-      if (this.predl.has(m)) continue; const st = m.druh ? -1 : net.stations.findIndex((s) => s.name === m.nazov); if (!m.druh && (st < 0 || !net.stations[st].on.length)) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = m.nm ? m.nm - net.raw.h0 : net.yNear(x, z, m.dosah || 40); if (y === null) continue; this.predl.add(m);
+      if (this.predl.has(m)) continue; const st = m.druh ? -1 : net.stations.findIndex((s) => s.name === m.nazov); if (!m.druh && (st < 0 || !net.stations[st].on.length)) continue; const x = net.X(m.p[0]), z = net.Z(m.p[1]), y = m.nm ? m.nm - net.raw.h0 : net.yNear(x, z, m.dosah || 40); if (y === null || (m.priprav && !m.priprav(net))) continue; this.predl.add(m);
       const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, W = (u, v) => [x + u * ux - v * uz, z + u * uz + v * ux], pts = m.obrys.map((q) => W(...q)), stred = ([a, b, c, d]) => W((a + b) / 2, (c + d) / 2), ob = (q) => [x, z, ux, uz, ...q];
       for (const q of m.casti) { const [a, b, c, d] = q; this.buildings.push({ st, l: m.podlazia, pts: [[a, c], [b, c], [b, d], [a, d]].map((k) => W(...k)), c: stred(q), r: Math.hypot(b - a, d - c) / 2, y, ob: ob(q) }); }
       for (const [a, b, e, d, h] of m.plochy || []) this.plochy.push({ c: stred([a, b, e, d]), r: Math.hypot(b - a, d - e) / 2, y: y + h, ob: ob([a, b, e, d]) });

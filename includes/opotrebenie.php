@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** cena opravy pri úplnom opotrebovaní v percentách ceny vozidla: kolesá, brzdy, motor */
 const MYTN_OPRAVA = array( 3, 2, 4 );
+/** časť ceny opravy, keď vlak stojí v depe pri stanici */
+const MYTN_DEPO_ZLAVA = 0.5;
 
 function mytn_op( $r ) {
 	$o = array_map( 'intval', explode( ',', (string) ( $r->op ?? '' ) ) );
@@ -58,16 +60,51 @@ function mytn_opotrebuj( $uid, $in, $m ) {
 	return $o;
 }
 
-/** Oprava jedného vozidla ($kod) alebo všetkých (''); vráti zaplatenú sumu alebo chybu. */
-function mytn_oprav( $uid, $kod, $cena ) {
+/** V depe pri stanici stojí oprava polovicu ceny z depa v menu. */
+function mytn_oprava_stanica( $r ) {
+	$e = mytn_oprava_cena( $r );
+	return $e ? max( 1, (int) round( $e * MYTN_DEPO_ZLAVA ) ) : 0;
+}
+
+/** Vlak hráča, ktorý práve stojí v depe pri stanici: array( stanica, kódy vozidiel ) alebo null. Polohu hráč ohlasuje každé 3 sekundy. */
+function mytn_v_depe( $uid ) {
+	global $wpdb;
+	$h = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
+	$d = $h && microtime( true ) * 1000 - (int) $h->cas < 40000 ? json_decode( $h->data, true ) : null;
+	if ( ! is_array( $d ) || ! isset( $d['x'], $d['y'] ) || abs( $d['v'] ?? 0 ) > 0.5 ) {
+		return null;
+	}
+	foreach ( (array) json_decode( (string) file_get_contents( MYTN_DIR . 'assets/depa.json' ), true ) as $q ) { // phpcs:ignore WordPress.WP.AlternativeFunction
+		if ( ! empty( $q['t'] ) ) {
+			continue; // sklad alebo výrobná hala, tam sa neopravuje
+		}
+		$x = $q['p'][0] / 1e7;
+		$y = $q['p'][1] / 1e7;
+		if ( abs( $x - $d['x'] ) > 0.01 || abs( $y - $d['y'] ) > 0.01 ) {
+			continue;
+		}
+		$m = 0;
+		foreach ( $q['o'] as $b ) {
+			$m = max( $m, mytn_vzd( 0, 0, $b[0] / 1e7, $b[1] / 1e7 ) );
+		}
+		if ( mytn_vzd( $x, $y, $d['x'], $d['y'] ) <= $m + 0.04 ) {
+			return array( $q['s'], array_merge( array( (string) ( $d['rus'] ?? '' ) ), (array) ( $d['voz'] ?? array() ) ) );
+		}
+	}
+	return null;
+}
+
+/** Oprava jedného vozidla ($kod) alebo všetkých (''); vráti zaplatenú sumu alebo chybu. $len = opraví sa len vlak s týmito kódmi v depe pri stanici, za polovicu. */
+function mytn_oprav( $uid, $kod, $cena, $len = null ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_garaz';
 	$R = array();
 	$e = 0;
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
-		if ( ( '' === $kod || mytn_garaz_kod( $r ) === $kod ) && mytn_oprava_cena( $r ) ) {
+		$k = mytn_garaz_kod( $r );
+		if ( ( '' === $kod || $k === $kod ) && ( null === $len || in_array( $k, $len, true ) ) && mytn_oprava_cena( $r ) ) {
 			$R[] = (int) $r->id;
-			$e  += mytn_oprava_cena( $r );
+			$e  += null === $len ? mytn_oprava_cena( $r ) : mytn_oprava_stanica( $r );
 		}
 	}
 	if ( ! $R ) {

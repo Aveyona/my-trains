@@ -272,8 +272,15 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		}
 		return $ok( array( 'kody' => $kod ) );
 	}
+	if ( 'stav' === $a ) {
+		return $ok();
+	}
 	if ( 'oprav' === $a ) {
-		$e = mytn_oprav( $uid, (string) ( $in['kod'] ?? '' ), (int) ( $in['cena'] ?? -1 ) );
+		$v = empty( $in['stanica'] ) ? null : mytn_v_depe( $uid );
+		if ( ! empty( $in['stanica'] ) && ! $v ) {
+			return mytn_garaz_chyba( 'Server zatiaľ nevidí tvoj vlak v depe. Počkaj pár sekúnd a skús to znova.', 409 );
+		}
+		$e = mytn_oprav( $uid, (string) ( $in['kod'] ?? '' ), (int) ( $in['cena'] ?? -1 ), $v ? $v[1] : null );
 		return is_wp_error( $e ) ? $e : $ok( array( 'eur' => $e ) );
 	}
 	if ( 'uprav' === $a || 'predaj' === $a ) {
