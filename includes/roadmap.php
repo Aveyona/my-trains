@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.358.0', '27. 12. 2026', 'Nový vozeň Rils s posuvnou plachtou a klanicami, vlak, misia a nakladanie oceľových rúr; oprava nápisov na Heirrs' ),
 		array( '0.357.0', '27. 12. 2026', 'Plynulejšia jazda: krajina sa pri vysokom FPS dostavuje po menších častiach.' ),
 		array( '0.356.0', '27. 12. 2026', 'Pri oprave v hale depa aj v Depe v menu pracujú mechanici a robia práve to, čo si zaplatil: podvozok, brzdy, motor, elektrinu, náter, umývanie, kontrolu alebo výmenu skla. Keď skončia, odídu.' ),
 		array( '0.355.0', '27. 12. 2026', 'Ploty už nejdú cez koľaje, ale popri nich; trakčné stožiare nestoja cez seba, susedné brány majú spoločný stĺp; pod cestnými mostmi nie sú stožiare ani lampy a drôt sa mosta nedotýka' ),

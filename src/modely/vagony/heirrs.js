@@ -52,10 +52,10 @@ function heirrs() {
     for (const q of [-1, 1]) { b.box(X, 2.15, z + q * (w / 2 - 0.035), 0.03, 1.98, 0.07, SM); for (let i = 2; i < P.length; i++) b.rod([P[i - 1][0], P[i - 1][1], z + q * (w / 2 - 0.02)], [P[i][0], P[i][1], z + q * (w / 2 - 0.02)], 0.022, 0xa3b6be, 5); } b.box(X, Y0 + 0.05, z, 0.04, 0.1, w, MT).box(X, 3.14, z, 0.026, 0.05, w, MT); for (let i = 1; i < 6; i++) b.box(X - s * 0.02, 2.15, z - w / 2 + w * i / 6, 0.03, 1.96, 0.04, 0x1d3a6a);
     b.box(X + s * 0.02, 1.35, z - k * (w / 2 - 0.14), 0.05, 0.3, 0.06, OC).rod([X + s * 0.05, 1.3, z - k * (w / 2 - 0.14)], [X + s * 0.05, 1.85, z - k * (w / 2 - 0.14)], 0.014, OC, 6);
     { const x = X + s * 0.006, q = z + 0.1; b.rod([x, 1.72, q], [x + s * 0.01, 1.72, q], 0.2, CV, 24).rod([x, 1.72, q], [x + s * 0.013, 1.72, q], 0.165, BI, 24).box(x + s * 0.013, 1.72, q, 0.006, 0.07, 0.18, DK).rod([x + s * 0.016, 1.6, q - 0.12], [x + s * 0.016, 1.84, q + 0.12], 0.012, CV, 6); }
-    if ((s > 0) === (k > 0)) b.box(X + s * 0.004, 1.75, z + k * (w / 2 - 0.62), 0.012, 1.02, 1.0, 0x86a9b4); else b.box(X + s * 0.004, 2.2, z + k * (w / 2 - 0.62), 0.012, 1.86, 1.0, 0x3f9cc8);
+    if (k > 0) b.box(X + s * 0.004, 1.75, z + k * (w / 2 - 0.62), 0.012, 1.02, 1.0, 0x86a9b4); else b.box(X + s * 0.004, 2.2, z + k * (w / 2 - 0.62), 0.012, 1.86, 1.0, 0x3f9cc8);
     b.kryty.P.push({ n: b.p.length / 3 - n0, s, z, sm: -k }); }
   return b;
 }
-const TX = [S, 0, -S].flatMap((c, i) => [1, -1].flatMap((s) => { const z = c - s * (W / 2 + 0.03 + (W - 0.05) / 2 - 0.62); return s > 0 ? [['21 RIV', 0.14, 2.92, z], ['56 SK', 0.14, 2.72, z], ['2918 004-7', 0.13, 2.52, z], ['Heirrs ' + 'ACB'[i], 0.14, 2.3, z], ['3x 14,02 m', 0.09, 2.02, z], ['47,4 t', 0.1, 1.85, z], ['3x 98 m³', 0.09, 1.68, z]] : []; })).map((q) => [...q, '#f2f4f4', 1.56]);
+const TX = [S, 0, -S].flatMap((c, i) => [['21 RIV', 0.14, 2.92], ['56 SK', 0.14, 2.72], ['2918 004-7', 0.13, 2.52], ['Heirrs ' + 'ACB'[i], 0.14, 2.3], ['3x 14,02 m', 0.09, 2.02], ['47,4 t', 0.1, 1.85], ['3x 98 m³', 0.09, 1.68]].map((q) => [...q, c - W + 0.615, '#f2f4f4', 1.56]));
 export const HEI = { ...V('HEI', 'Trojitý vozeň s posuvnými stenami', 'Heirrs', 42.06, S, 107900, heirrs), troj: 7.01, stred: 1, texty: TX,
   podv: () => { const B = new THREE.Group(), w = []; for (const z of [-4, 4]) { const q = naprava(); q.position.z = z; w.push(...q.userData.wheels); B.add(q); } B.userData.wheels = w; return B; } };
