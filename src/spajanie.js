@@ -2,6 +2,7 @@
 // Stromy (obrázky) sa spájajú všade, budovy a terén až tam, kam nesiahajú tiene. Pôvodné štvorce ostávajú, len sa nekreslia;
 // keď sa niektorý zmení, spojený celok sa hneď zruší a o chvíľu postaví znova.
 import * as THREE from 'three';
+import { kluc, zlej, zahod } from './zlej.js';
 
 const N = 4, POKOJ = 1.2, BUD = 560, ZEM = 1250, REZ = 90; // štvorcov na stranu; s pokoja pred spojením; od akej diaľky v m; rezerva proti prepínaniu
 const PAMAT = (navigator.deviceMemory || 8) >= 8; // pri dostatku pamäte ostanú textúry na karte, po rozpojení sa nemusia nahrávať znova
@@ -19,13 +20,13 @@ export class Spajanie {
     let praca = !!this.rob; for (const [k, q] of M) {
       let b = this.B.get(k); if (!b) this.B.set(k, b = { p: -1, od: 0, imp: null, bud: null, zem: null }); if (b.p !== q.p) { if (b.p !== -1) this.zrus(b); b.p = q.p; b.od = this.t; b.L = q.L; }
       const cele = q.L.length === N * N && q.L.every((c) => c.G.visible && !c.zle), dx = Math.max(0, q.a * S - cam.x, cam.x - q.a * S - S), dz = Math.max(0, q.b * S - cam.z, cam.z - q.b * S - S), d = Math.hypot(dx, dz);
-      const chce = { imp: cele, bud: cele && d > BUD + (b.bud ? 0 : REZ), zem: cele && d > ZEM + (b.zem ? 0 : REZ) && q.L.every((c) => c.lod === 2) };
+      const chce = { imp: cele, bud: cele && d > BUD + (b.bud ? 0 : REZ), zem: cele && d > ZEM + (b.zem ? 0 : REZ) };
       { const m = this.land.stromyD && d > this.land.stromyD + 60 ? 0 : 1; if (b.imp) b.imp.mesh.layers.mask = m; for (const c of q.L) if (c.imp) c.imp.layers.mask = m; } // stromy za nastavenou dohľadnosťou sa nekreslia
       for (const t of ['imp', 'bud', 'zem']) { if (!chce[t]) { if (b[t]) this.uvolni(b, t); } else if (!b[t] && !praca && this.t - b.od > POKOJ && !(b.nic && b.nic[t] === b.p)) { praca = true; if (t === 'zem') this.rob = { b, p: b.p, it: this.zem(b, q.a * S, q.b * S) }; else { this[t](b, q.a * S, q.b * S); if (!b[t]) (b.nic ||= {})[t] = b.p; } } }
     }
     for (const [k, b] of this.B) if (!M.has(k)) { this.zrus(b); this.B.delete(k); }
   }
-  uvolni(b, t) { const o = b[t]; b[t] = null; land_von(this.land.scene, o.mesh); o.mesh.geometry.dispose(); if (o.mat) { o.mat.map.dispose(); o.mat.userData.mask.value.dispose(); o.mat.dispose(); } for (const q of o.skryte) q.visible = true; }
+  uvolni(b, t) { const o = b[t]; b[t] = null; for (const q of o.viac || []) { land_von(this.land.scene, q); zahod(q); } land_von(this.land.scene, o.mesh); o.mesh.geometry.dispose(); if (o.mat) { o.mat.map.dispose(); o.mat.userData.mask.value.dispose(); o.mat.dispose(); } for (const q of o.skryte) q.visible = true; }
   zrus(b) { for (const t of ['imp', 'bud', 'zem']) if (b[t]) this.uvolni(b, t); }
   reset() { this.rob = null; for (const b of this.B.values()) this.zrus(b); this.B.clear(); }
   vloz(b, t, g, mat, X, Z, skryte, vlastny) {
@@ -41,10 +42,13 @@ export class Spajanie {
     const L = []; for (const c of b.L) if (c.bld) for (const o of c.bld.children) if (o.isMesh && o.material === this.land.wall && o.geometry.attributes.wuv && !o.geometry.index) L.push([o, c]); const ploty = b.L.flatMap((c) => (c.bld ? c.bld.children.filter((o) => o.userData.plot) : [])); if (!L.length) return;
     const g = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['color', 3], ['wuv', 3]]) { const A = L.map(([o]) => o.geometry.attributes[k].array); g.setAttribute(k, new THREE.BufferAttribute(spoj(A, Float32Array, A.reduce((s, a) => s + a.length, 0)), n)); }
     const p = g.attributes.position.array; let k = 0; for (const [o, c] of L) { const n = o.geometry.attributes.position.array.length, dx = c.G.position.x - X, dz = c.G.position.z - Z; for (let i = k; i < k + n; i += 3) { p[i] += dx; p[i + 2] += dz; } k += n; }
-    this.vloz(b, 'bud', g, this.land.wall, X, Z, [...L.map(([o]) => o), ...ploty]);
+    // pouličné lampy, mosty a ďalšie časti so spoločným materiálom
+    const M = new Map(); for (const c of b.L) if (c.bld) c.bld.traverse((o) => { if (!o.visible || !(o.isMesh || o.isPoints) || o.material === this.land.wall || o.userData.plot || (o.isMesh && o.material.transparent) || o.children.length) return; const e = kluc(o); if (e) (M.get(e) || M.set(e, []).get(e)).push(o); });
+    const viac = [], skry = []; for (const q of M.values()) { if (q.length < 2) continue; const o = zlej(q, X, Z); this.land.scene.add(o); viac.push(o); skry.push(...q); }
+    this.vloz(b, 'bud', g, this.land.wall, X, Z, [...L.map(([o]) => o), ...ploty, ...skry]); b.bud.viac = viac;
   }
   * zem(b, X, Z) {
-    const L = b.L.filter((c) => c.mesh && !c.tun && !c.osm); if (L.length < 4) { (b.nic ||= {}).zem = b.p; return; } const T = L[0].mat.map.image.width, K = L[0].mat.userData.mask.value.image.width, plat = (n) => { const c = document.createElement('canvas'); c.width = c.height = n * N; return c; }, a = plat(T), m = plat(K), ga = a.getContext('2d'), gm = m.getContext('2d'); let np = 0, ni = 0; for (const c of L) { np += c.geo.attributes.position.count; ni += c.geo.index.count; }
+    const L = b.L.filter((c) => c.mesh && !c.tun && !c.osm); if (L.length < 4) { (b.nic ||= {}).zem = b.p; return; } const T = Math.min(...L.map((c) => c.mat.map.image.width)), K = Math.min(...L.map((c) => c.mat.userData.mask.value.image.width)), plat = (n) => { const c = document.createElement('canvas'); c.width = c.height = n * N; return c; }, a = plat(T), m = plat(K), ga = a.getContext('2d'), gm = m.getContext('2d'); let np = 0, ni = 0; for (const c of L) { np += c.geo.attributes.position.count; ni += c.geo.index.count; }
     const P = new Float32Array(np * 3), Q = new Float32Array(np * 3), U = new Float32Array(np * 2), I = new Uint32Array(ni); let k = 0, q = 0;
     for (const c of L) { const i = ((c.cx % N) + N) % N, j = ((c.cz % N) + N) % N, p = c.geo.attributes.position.array, u = c.geo.attributes.uv.array, x = c.geo.index.array, n = p.length / 3, dx = c.G.position.x - X, dz = c.G.position.z - Z; ga.drawImage(c.mat.map.image, i * T, j * T, T, T); gm.drawImage(c.mat.userData.mask.value.image, i * K, j * K, K, K); P.set(p, k * 3); Q.set(c.geo.attributes.normal.array, k * 3);
       for (let e = 0; e < n; e++) { P[(k + e) * 3] += dx; P[(k + e) * 3 + 2] += dz; U[(k + e) * 2] = (i + u[e * 2]) / N; U[(k + e) * 2 + 1] = 1 - (j + 1 - u[e * 2 + 1]) / N; } for (let e = 0; e < x.length; e++) I[q + e] = x[e] + k; k += n; q += x.length; if (i % 2) yield; }

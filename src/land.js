@@ -449,6 +449,11 @@ export class Land {
   /** vzdialenosť s ohľadom na trať vpredu: pás pri koľaji sa pripraví skôr a hneď v plných detailoch */
   eff(X, Y, d) { let e = d; for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const q = Math.hypot(X - w[0], Y - w[1]); if (q < 420) e = Math.min(e, q + Math.max(0, w[2] - (this.full ? 850 : 500))); } return e; }
 
+  /** vzdialenosť celku 4 × 4 štvorce, do ktorého štvorec patrí */
+  blok(x, z, o) { const S = C * 4, a = Math.floor(x / 4) * S, b = Math.floor(z / 4) * S; return Math.hypot(Math.max(0, a - o.x, o.x - a - S), Math.max(0, b - o.z, o.z - b - S)); }
+  /** štvorec sa nestavia? Pri veľkej dohľadnosti sa stavajú a rušia celé bloky, aby sa dali v diaľke spojiť a kresliť naraz */
+  mimo(x, z, d, o) { return this.celky ? this.blok(x, z, o) > this.range - 100 : d > this.range + 100; }
+
   /** koľko ms smie trvať dávka stavania: kým je okolie hotové až po okraj, stačí málo; keď jazda okraj dobieha, pridá sa. 0 = blízko, rozhodne volajúci */
   davka() { const k = this.pokial / this.range; return this.pokial <= 1200 ? 0 : k > 0.88 ? 1 : k > 0.75 ? 1.7 : 2.4; }
 
@@ -460,13 +465,13 @@ export class Land {
     if ((!plno || zlava) && !this.fast) {
       if (this.pocka) return; if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } else if (this.spaj && zlava) this.spaj.krok(); return;
     } dt = this.dtZ; this.dtZ = 0; this.vys.update(cam, this, dt);
-    const R = Math.ceil(this.range / C) + 1, cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
+    this.celky = this.range >= 1800 && !this.vrstvy; const R = Math.ceil(this.range / C) + (this.celky ? 5 : 1), cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
-      const X = (cx + a + 0.5) * C, Y = (cz + b + 0.5) * C, d = Math.hypot(X - center.x, Y - center.z); if (d > this.range + 100) continue; const c = this.ch.get((cx + a) + ',' + (cz + b)), e = this.eff(X, Y, d), l = this.lodOf(e, c ? c.lod : -1);
-      if (!c) { miss++; hole = Math.min(hole, Math.max(0, d - 145)); todo.push([e, cx + a, cz + b, l]); } else { c.G.visible = true; if (c.lod !== l) todo.push([e + (l > c.lod ? 12000 : e < 900 ? 700 : 2500), cx + a, cz + b, l]); }
+      const X = (cx + a + 0.5) * C, Y = (cz + b + 0.5) * C, d = Math.hypot(X - center.x, Y - center.z); if (this.mimo(cx + a, cz + b, d, center)) { if (d <= this.range + 100) hole = Math.min(hole, Math.max(0, d - 145)); continue; } const c = this.ch.get((cx + a) + ',' + (cz + b)), e = this.eff(X, Y, d), l = this.lodOf(e, c ? c.lod : -1);
+      if (!c) { if (d <= this.range + 100) { miss++; hole = Math.min(hole, Math.max(0, d - 145)); } todo.push([e, cx + a, cz + b, l]); } else { c.G.visible = true; if (c.lod !== l) todo.push([e + (l > c.lod ? 12000 : e < 900 ? 700 : 2500), cx + a, cz + b, l]); }
     }
     // za dohľadom: územie pri trati, kam vlak príde (zatiaľ sa nekreslí)
-    const pre = new Set(); for (const w of this.way || []) { if (w[2] > this.ah) { if (w[2] % 900 === 0) { this.t.vec(14, Math.floor(this.t.tx(w[0], 14)), Math.floor(this.t.ty(w[1], 14))); this.t.dem(14, Math.floor(this.t.tx(w[0], 14)), Math.floor(this.t.ty(w[1], 14))); } continue; } for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const x = Math.floor(w[0] / C) + a, z = Math.floor(w[1] / C) + b, k = x + ',' + z; if (pre.has(k)) continue; const d = Math.hypot((x + 0.5) * C - center.x, (z + 0.5) * C - center.z); if (d <= this.range + 100) continue; pre.add(k); const c = this.ch.get(k); if (c) c.G.visible = false; else todo.push([d + 1500, x, z, 2]); } }
+    const pre = new Set(); for (const w of this.way || []) { if (w[2] > this.ah) { if (w[2] % 900 === 0) { this.t.vec(14, Math.floor(this.t.tx(w[0], 14)), Math.floor(this.t.ty(w[1], 14))); this.t.dem(14, Math.floor(this.t.tx(w[0], 14)), Math.floor(this.t.ty(w[1], 14))); } continue; } for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const x = Math.floor(w[0] / C) + a, z = Math.floor(w[1] / C) + b, k = x + ',' + z; if (pre.has(k)) continue; const d = Math.hypot((x + 0.5) * C - center.x, (z + 0.5) * C - center.z); if (!this.mimo(x, z, d, center)) continue; pre.add(k); const c = this.ch.get(k); if (c) c.G.visible = false; else todo.push([d + 1500, x, z, 2]); } }
     // koľaje pribudli až po postavení štvorca: ak sa tým zmenila výška mosta, štvorec sa postaví znova
     if (this.pribudli && !miss) { this.pribudli = 0; for (const c of this.ch.values()) for (const m of c.mv || []) if (this.mosty.profil(m[0]).ver !== m[1]) { c.zle = 1; break; } }
     if (!miss) { const S = [...this.ch.values()]; for (let i = 0; i < 3 && S.length; i++) { const c = S[(this.km = ((this.km || 0) + 1) % S.length)]; if (!c.zle && c.mv.some((m) => this.mosty.profil(m[0]).ver !== m[1])) c.zle = 1; } } // výšky sa mohli spresniť aj neskôr
@@ -479,7 +484,7 @@ export class Land {
     for (const c of this.ch.values()) if (c.ihG && c.ihG.userData.drob) c.ihG.userData.drob.visible = Math.hypot((c.cx + 0.5) * C - cam.x, (c.cz + 0.5) * C - cam.z) < (this.ihD || 700); // bránky, siete a ploty z diaľky nevidno
     this.miss = miss; this.pokial = hole; SHARE.uHole.value = Math.max(0, hole);
     { const u = this.trees.u; let d = hole - u.uKr.value; u.uKb.value = this.range * 0.15; const D = this.stromyD || 0; u.uFr.value = D || (this.full ? 6400 : 4400); if (D && D < hole) d = D - u.uKr.value; u.uKr.value = this.fast || u.uKr.value > 1e6 ? u.uKr.value + d : u.uKr.value + Math.max(-600 * dt, Math.min(130 * dt, d)); } // hranica skutočných stromov sa posúva plynulo, stromy pri nej postupne vyrastajú
-    for (const [k, c] of this.ch) if (Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350 && !pre.has(k)) { this.drop(c); this.ch.delete(k); }
+    for (const [k, c] of this.ch) if (!pre.has(k) && (this.celky ? this.blok(c.cx, c.cz, center) > this.range + 50 : Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350)) { this.drop(c); this.ch.delete(k); }
     if (!this.vrstvy) (this.spaj ||= new Spajanie(this, C)).update(cam, dt); // v map editore ostávajú štvorce samostatné
     this.farUpdate(center.x, center.z); if ((this.pr = (this.pr || 0) + dt) > 10) { this.pr = 0; this.t.prune(center.x, center.z, 4.6); }
     if (made && this.blizko) { this.trees.last = null; this.blizko = false; }
