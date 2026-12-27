@@ -6,13 +6,14 @@ import { jeVoda } from './voda.js';
 
 // plodiny podľa ročného obdobia: [farba zeme zhora, výška porastu (0 = holá zem), farba stebiel, rozstup riadkov v m, druh]
 const PLODINY = {
-  leto: [['#b39a50', 1.9, '#bfa353'], ['#c0a75c', 2.0, '#c9ad5c'], ['#4f6a2b', 2.7, '#557a2a', 0.75], ['#a8a057', 1.6, '#b0a558'], ['#5a7a30', 1.1, '#5f8a2e'], ['#b49c62', 0.42, '#bfa566', 0.25, 'balik'], ['#a8922c', 1.6, '#d6ae1e', 0.75], ['#54682f', 0.9, '#4f7a2c', 0.75], ['#7a6146', 0]],
-  jar: [['#4f8430', 0.9, '#4f9a2c', 0.25], ['#5c9038', 0.75, '#5fa534', 0.25], ['#765d43', 0], ['#c6b01f', 1.8, '#e0c61c', 0.5], ['#806749', 0], ['#568a32', 0.9, '#58963a'], ['#7a6245', 0.4, '#5fa03a', 0.75], ['#649540', 0.7, '#68a83c', 0.25], ['#6b5540', 0]],
-  jesen: [['#a58f5b', 0.42, '#b59a5c', 0.25, 'balik'], ['#654f39', 0], ['#5a4634', 0], ['#94793f', 2.5, '#a5864a', 0.75], ['#6a6b3a', 0.32, '#5f9036', 0.25], ['#5f7a38', 0.4, '#5a9434', 0.25], ['#64783a', 0.8, '#6d8238'], ['#705840', 0], ['#ab9560', 0.4, '#b89e62', 0.25]],
-  zima: [['#58452f', 0], ['#64503a', 0], ['#5a6a38', 0.34, '#4f7a30', 0.25], ['#4f6434', 0.36, '#4a7430', 0.25], ['#948055', 0.4, '#a88f58', 0.25], ['#87734a', 0.36, '#9c8450', 0.25], ['#6f6a42', 0.45, '#7c7444'], ['#523f2d', 0], ['#7d6845', 0.4, '#8f7748', 0.75]],
+  leto: [['#b39a50', 1.9, '#bfa353'], ['#c0a75c', 2.0, '#c9ad5c'], ['#4f6a2b', 2.7, '#557a2a', 0.75], ['#a8a057', 1.6, '#b0a558'], ['#5a7a30', 1.1, '#5f8a2e'], ['#b49c62', 0.42, '#bfa566', 0.25, 'balik'], ['#a8922c', 1.6, '#d6ae1e', 0.75], ['#54682f', 0.9, '#4f7a2c', 0.75], ['#7a6146', 0], ['#66883a', 0.42, '#5f9434', 0.25]],
+  jar: [['#4f8430', 0.9, '#4f9a2c', 0.25], ['#5c9038', 0.75, '#5fa534', 0.25], ['#765d43', 0], ['#c6b01f', 1.8, '#e0c61c', 0.5], ['#806749', 0], ['#568a32', 0.9, '#58963a'], ['#7a6245', 0.4, '#5fa03a', 0.75], ['#649540', 0.7, '#68a83c', 0.25], ['#6b5540', 0], ['#5c8f36', 0.4, '#5a9a30', 0.25]],
+  jesen: [['#a58f5b', 0.42, '#b59a5c', 0.25, 'balik'], ['#654f39', 0], ['#5a4634', 0], ['#94793f', 2.5, '#a5864a', 0.75], ['#6a6b3a', 0.32, '#5f9036', 0.25], ['#5f7a38', 0.4, '#5a9434', 0.25], ['#64783a', 0.8, '#6d8238'], ['#705840', 0], ['#ab9560', 0.4, '#b89e62', 0.25], ['#5f7d36', 0.38, '#5c8c32', 0.25]],
+  zima: [['#58452f', 0], ['#64503a', 0], ['#5a6a38', 0.34, '#4f7a30', 0.25], ['#4f6434', 0.36, '#4a7430', 0.25], ['#948055', 0.4, '#a88f58', 0.25], ['#87734a', 0.36, '#9c8450', 0.25], ['#6f6a42', 0.45, '#7c7444'], ['#523f2d', 0], ['#7d6845', 0.4, '#8f7748', 0.75], ['#5e6e38', 0.32, '#567036', 0.25]],
 };
 export let CROPS = PLODINY.leto;
 let miesto = () => 'juh'; export const setMiesto = (f) => { miesto = f; };
+// posledná (9) sú krmoviny: ďatelina, lucerna, siate trávy; tie dávajú len skutočné polia
 // na severe je viac lúk (−1), zemiakov a obilia, na juhu kukurica, slnečnica a repka
 const SEVER = [0, 1, 4, -1, 4, 5, -1, 7, -1, 8, -1, 0, 5, -1], JUH = [0, 1, 2, 3, 2, 5, 6, 7, 8, 2, 6, 0];
 export const setRok = (r) => { CROPS = PLODINY[r] || PLODINY.leto; };
@@ -46,14 +47,14 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   const fill = (f, c, mk) => { const p = pathOf(f); g.fillStyle = c; g.fill(p, 'evenodd'); if (mk) { m.fillStyle = mk; m.fill(p, 'evenodd'); } };
   each('landuse', (f) => { if (f.t === 3 && LAND[f.c]) fill(f, LAND[f.c], f.c === 'residential' || f.c === 'cemetery' || f.c === 'school' ? '#d00000' : '#000000'); });
   const cover = (want) => each('landcover', (f) => {
-    if (f.t !== 3 || (f.c === 'wood' ? 2 : f.c === 'farmland' ? 0 : 1) !== want) return;
+    if (f.t !== 3 || (f.c === 'wood' ? 3 : f.pl !== undefined ? 2 : f.c === 'farmland' ? 0 : 1) !== want) return;
     if (f.c === 'wood') { fill(f, '#50602b', '#0000ff'); lesnaPoda(g, f, ox, oz, C, fine ? 5 : 10); }
-    else if (f.c === 'farmland') { if (rola !== false) fields(g, m, f, ox, oz, C, fine, rola); }
+    else if (f.c === 'farmland') { if (rola !== false || f.pl !== undefined) fields(g, m, f, ox, oz, C, fine, rola); }
     else if (f.c === 'rock' || f.c === 'sand') fill(f, '#94907f', '#000000');
     else if (f.c === 'wetland') fill(f, '#5b6b35', '#c80000');
     else fill(f, '#5d7a2f', '#ff0000');
   });
-  yield; cover(0); yield; cover(1); cover(2); yield;
+  yield; cover(0); yield; cover(1); cover(2); yield; cover(3); yield;
   each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk' || f.c === 'parking_svetly')) fill(f, f.c === 'pitch' && ihr ? '#668539' : LAND[f.c], '#000000'); });
   if (ihr && ihr.length) malujIhriska(g, m, ihr, k);
   const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
@@ -86,21 +87,23 @@ function kamene(g) { const p = g.createPattern(kamenVzor(), 'repeat'); p.setTran
 
 /** smer oráčiny podľa najdlhšej hranice poľa */
 export function uholPola(f) { if (f.an !== undefined) return f.an; const r = f.r[0]; let best = 0, an = 0; for (let i = 2; i < r.length; i += 2) { const dx = r[i] - r[i - 2], dz = r[i + 1] - r[i - 1], l = dx * dx + dz * dz; if (l > best) { best = l; an = Math.atan2(dz, dx); } } return (f.an = Math.round(an / 0.2618) * 0.2618); }
+function pasPola(f) { if (f.pp) return f.pp; const ca = Math.cos(f.an), sa = Math.sin(f.an); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (let i = 0, r = f.r[0]; i < r.length; i += 2) { const u = r[i] * ca + r[i + 1] * sa, v = -r[i] * sa + r[i + 1] * ca; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } return (f.pp = { x: u0, z: v0, h: hash2(f.id, 7), id: f.pl, L: u1 - u0, W: v1 - v0, ca, sa, u0, u1, v0, v1 }); }
 /** pásy plodín v pootočenej mriežke, ktoré zasahujú do štvorca; vždy rovnaké pre to isté miesto */
 export function pasy(f, ox, oz, C) {
+  if (f.pl !== undefined) return [pasPola(f)]; // skutočné pole má jednu plodinu
   const SM = (f.mi = f.mi || miesto(f.r[0][0], f.r[0][1])) === 'juh' ? JUH : SEVER, an = uholPola(f), ca = Math.cos(an), sa = Math.sin(an), L = 430, W = 88, o = []; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const [x, z] of [[ox, oz], [ox + C, oz], [ox, oz + C], [ox + C, oz + C]]) { const u = x * ca + z * sa, v = -x * sa + z * ca; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
   for (let b = Math.floor(v0 / W); b * W < v1; b++) { const sh = (hash2(b, 7) % 300); for (let a = Math.floor((u0 - sh) / L); a * L + sh < u1; a++) { const h = hash2(a, b); o.push({ x: a * L + sh, z: b * W, h, id: SM[h % SM.length], L, W, ca, sa, u0, u1, v0, v1 }); } } return o;
 }
 
 /** roľa: odtiene pôdy, riadky, koľajnice po traktore, súvrate na koncoch a trávnaté medze */
 export function fields(g, m, f, ox, oz, C, fine, rola) {
-  const P = pasy(f, ox, oz, C), p = pathOf(f); if (!P.length) return; const { ca, sa } = P[0];
+  const par = f.pl !== undefined, p = pathOf(f); let P = pasy(f, ox, oz, C); if (!P.length) return; const { ca, sa } = P[0]; if (par) { rola = null; const q = { ...P[0] }, U = [], V = []; for (const [x, z] of [[ox, oz], [ox + C, oz], [ox, oz + C], [ox + C, oz + C]]) { U.push(x * ca + z * sa); V.push(-x * sa + z * ca); } q.u0 = Math.max(q.u0, Math.min(...U)); q.u1 = Math.min(q.u1, Math.max(...U)); q.v0 = Math.max(q.v0, Math.min(...V)); q.v1 = Math.min(q.v1, Math.max(...V)); if (q.u1 <= q.u0 || q.v1 <= q.v0) return; P = [q]; }
   g.save(); g.clip(p, 'evenodd'); m.save(); m.clip(p, 'evenodd'); if (rola) { g.clip(rola.p, 'evenodd'); m.clip(rola.p, 'evenodd'); } m.fillStyle = '#000000'; m.fill(p, 'evenodd'); g.transform(ca, sa, -sa, ca, 0, 0); m.transform(ca, sa, -sa, ca, 0, 0);
   for (const { x, z, h, id, L, W, u0, u1, v0, v1 } of P) {
     if (id < 0) { g.fillStyle = '#5d7a2f'; g.fillRect(x, z, L + 0.3, W + 0.3); m.fillStyle = '#ff0000'; m.fillRect(x, z, L + 0.3, W + 0.3); continue; }
     const K = CROPS[id], e0 = Math.max(x, u0), e1 = Math.min(x + L, u1), f0 = Math.max(z, v0 - 2), f1 = Math.min(z + W, v1 + 2); g.fillStyle = K[0]; g.fillRect(x, z, L + 0.3, W + 0.3);
     if (K[1]) { m.fillStyle = `rgb(${64 + id * 8},0,0)`; m.fillRect(x + 1, z + 1.6, L - 2, W - 1.6); }
-    const medza = () => { g.fillStyle = '#5d7a2f'; g.fillRect(e0, z, e1 - e0, 1.6); g.fillRect(x, f0, 1, f1 - f0); m.fillStyle = '#ff0000'; m.fillRect(e0, z, e1 - e0, 1.6); m.fillRect(x, f0, 1, f1 - f0); }; if (e1 <= e0) continue; if (!fine) { medza(); continue; }
+    const medza = () => { if (par) return; g.fillStyle = '#5d7a2f'; g.fillRect(e0, z, e1 - e0, 1.6); g.fillRect(x, f0, 1, f1 - f0); m.fillStyle = '#ff0000'; m.fillRect(e0, z, e1 - e0, 1.6); m.fillRect(x, f0, 1, f1 - f0); }; if (e1 <= e0) continue; if (!fine) { medza(); continue; }
     for (let i = 0; i < 16; i++) { const q = hash2(h % 9973 + i * 31, i * 17 + 5), cx = x + q % L, cy = z + (q >>> 9) % W, r = 9 + (q >>> 16) % 26; if (cx + r * 2 < e0 || cx - r * 2 > e1) continue; g.fillStyle = q & 1 ? 'rgba(30,22,8,.075)' : 'rgba(255,240,190,.07)'; for (const k of [1, 0.72, 0.45]) { g.beginPath(); g.ellipse(cx, cy, r * 2 * k, r * 0.8 * k, 0, 0, 6.3); g.fill(); } }
     const hr = K[1] === 0 || K[3] === 0.75, st = hr ? 0.9 : 0.6, s0 = x + 9, s1 = x + L - 9, a0 = Math.max(e0, s0), a1 = Math.min(e1, s1); // riadky, na koncoch poľa naprieč (súvrať)
     g.fillStyle = K[1] === 0 ? 'rgba(24,16,8,.34)' : hr ? 'rgba(48,36,16,.36)' : 'rgba(40,34,14,.15)'; for (let q = z + 1.6; q < z + W; q += st) if (q > f0 && q < f1) g.fillRect(a0, q, Math.max(0, a1 - a0), st * 0.45);
@@ -109,5 +112,5 @@ export function fields(g, m, f, ox, oz, C, fine, rola) {
     if (K[1]) { g.fillStyle = 'rgba(70,54,28,.5)'; for (let q = z + 13; q < z + W; q += 24) for (const o of [0, 1.9]) g.fillRect(a0, q + o, Math.max(0, a1 - a0), 0.5); }
     medza();
   }
-  g.restore(); m.restore();
+  g.restore(); m.restore(); if (par) { g.strokeStyle = '#5d7a2f'; m.strokeStyle = '#ff0000'; g.lineWidth = m.lineWidth = 1.8; g.stroke(p); m.stroke(p); } // medza po skutočnom obryse
 }

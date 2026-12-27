@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.263.0', '27. 12. 2026', 'Polia na celom Slovensku majú skutočné hranice, plodinu a smer riadkov podľa úradnej evidencie 2026, už nie sú posekané na vymyslené pásy. V kúpalisku Bešeňová nestoja stromy, kde nemajú byť, a výrobná hala medzi Liptovskou Teplou a Bešeňovou už nie je panelák. Stĺpy a drôty elektrického vedenia sú odstránené, troleje ostali.' ),
 		array( '0.262.0', '27. 12. 2026', 'Cestujúci vo vlaku, sprievodca, výpravca, rušňovodiči, robotníci, záchranári aj tvoja postava majú novú podobu: tvár, uniformu so sakom a kravatou, služobnú čiapku alebo prilbu a pri chôdzi ohýbajú kolená.' ),
 		array( '0.261.0', '26. 12. 2026', 'Rýchlejšia grafika: krajina v diaľke sa kreslí po celkoch, úspornejšie tiene a stromy, menej seknutí pri jazde. Voda má vlny, odraz len pri Plných detailoch' ),
 		array( '0.260.0', '27. 12. 2026', 'Poschodová súprava push-pull ZSSK: vložené vozne 051 a riadiaci vozeň 951. Dá sa v nej chodiť dolu aj po poschodí a s rušňom 381 alebo 263 sa vlak vedie aj zo stanovišťa na konci súpravy' ),

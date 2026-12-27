@@ -20,7 +20,7 @@ for e in ET.fromstring(xml):
         W.append(([x.get('ref') for x in e.findall('nd')], t))
 g = lambda p: [round(p[0] * 1e7), round(p[1] * 1e7)]
 m = lambda p: math.hypot((p[0] - LON) * KX, (p[1] - LAT) * KY)
-o = dict(nazov=NM, zdroj='© prispievatelia OpenStreetMap (ODbL)', parkoviska=[], chodniky=[], prechody=[], zastavky=[], stlpy=[], vedenia=[], kontajnery=[], budovy=[], stromy=[])
+o = dict(nazov=NM, zdroj='© prispievatelia OpenStreetMap (ODbL)', parkoviska=[], chodniky=[], prechody=[], zastavky=[], kontajnery=[], budovy=[], stromy=[])
 for x, y, t in N.values():
     if m((x, y)) > R:
         continue
@@ -28,8 +28,6 @@ for x, y, t in N.values():
         o['prechody'].append(g((x, y)))
     elif t.get('highway') == 'bus_stop':
         o['zastavky'].append(dict(p=g((x, y)), n=t.get('name', NM), pristresok=int(t.get('shelter') == 'yes')))
-    elif t.get('power') == 'pole':
-        o['stlpy'].append(dict(p=g((x, y)), trafo=int('transformer' in t)))
     elif t.get('amenity') == 'recycling':
         o['kontajnery'].append(g((x, y)))
     elif t.get('natural') == 'tree':
@@ -45,8 +43,6 @@ for nd, t in W:
         o['parkoviska'].append(dict(p=pts, povrch='strk' if t.get('surface') in ('gravel', 'unpaved', 'ground') else 'asfalt'))
     elif t.get('highway') in ('footway', 'path', 'pedestrian', 'steps'):
         o['chodniky'].append(dict(p=pts, s=1.8))
-    elif t.get('power') in ('line', 'minor_line'):
-        o['vedenia'].append(pts)
     elif 'building' in t and (t.get('name') or t.get('building:colour') or t.get('building:levels')) and t.get('building') != 'train_station':
         c = [sum(q[0] for q in p[:-1]) / (len(p) - 1), sum(q[1] for q in p[:-1]) / (len(p) - 1)]
         q = dict(p=g(c))
