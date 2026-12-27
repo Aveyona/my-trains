@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.282.0', '26. 12. 2026', 'Opravené: vlak sa dá zamknúť a odstaviť aj po skončení alebo zrušení misie. Hláška povie, čo naozaj prekáža' ),
 		array( '0.281.0', '27. 12. 2026', 'Dvojitý nákladný vozeň Hirrs ZSSK Cargo: osem posuvných stien, nakládka paliet, v oblúku sa v strede láme, nový vlak s krytými vozňami' ),
 		array( '0.280.0', '27. 12. 2026', 'Zvieratá sa ozývajú: kravy, ovce, kone, psy, mačky, havrany, bociany, diviaky a srnky majú vlastné hlasy, ktoré slabnú so vzdialenosťou a v kabíne ich počuť menej. Na dvoroch v dedinách sú sliepky s kohútom a husi, na vode kačky a labute, v noci chodí pri lese líška. Vtáky majú pri lete celé krídla.' ),
 		array( '0.279.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Trenčín – Leopoldov – Trnava a Bratislava – Galanta, úseky sú v Map editore hotové' ),
