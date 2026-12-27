@@ -26,6 +26,12 @@ class Voz extends Builder {
     for (const r of [K[0], K[K.length - 1]]) { const c = [0, (r[0][1] + r[(n - 1) / 2][1]) / 2, r[0][2]]; for (let j = 0; j < n; j++) f(c, r[j], r[(j + 1) % n]); }
     const C = new THREE.Color(col); for (const t of F) for (const p of t.slice(0, 3)) { let m = t[3]; if (!m) { m = N.get(kl(p)); const l = Math.hypot(...m) || 1; m = m.map((q) => q / l); } this.p.push(...p); this.n.push(...m); this.c.push(C.r, C.g, C.b); } return this.dopln();
   }
+  /** hladká sieť zložená z rôznych povrchov: Q = [[a, b, c, d, povrch, farba] …], proti smeru hodín zvonka; normály sa spoja cez hranice povrchov, zrkadlí sa aj vľavo */
+  plech(Q) {
+    const N = new Map(), kl = (p) => p.map((v) => Math.round(v * 400)).join(), zr = ([x, y, z]) => [-x, y, z], nor = (a, b, c) => { const u = b.map((v, i) => v - a[i]), v = c.map((q, i) => q - a[i]); return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
+    const V = Q.concat(Q.map(([a, b, c, d, m, f]) => [zr(b), zr(a), zr(d), zr(c), m === PSM ? LSM : m, f])), T3 = []; for (const [a, b, c, d, m, f] of V) for (const t of [[a, b, c], [a, c, d]]) { const n = nor(...t); if (Math.hypot(...n) < 1e-7) continue; T3.push([t, m, f]); for (const p of t) { const k = kl(p), q = N.get(k) || [0, 0, 0]; n.forEach((w, i) => { q[i] += w; }); N.set(k, q); } }
+    const C = new THREE.Color(); for (const [t, m, f] of T3) { this.na(m); C.set(f); for (const p of t) { const n = N.get(kl(p)), l = Math.hypot(...n) || 1; this.p.push(...p); this.n.push(...n.map((q) => q / l)); this.c.push(C.r, C.g, C.b); } this.dopln(); } return this;
+  }
   /** štvoruholník na oboch bokoch, body [x, y, z] pre pravú stranu proti smeru hodín pri pohľade zvonka */
   boky(q, col) { this.quad(...q, col); this.quad(...[...q].reverse().map(([x, y, z]) => [-x, y, z]), col); }
   /** kolesá: nablízko tmavý blatník, pneumatika a disk s lúčmi, do diaľky len tmavý kruh; polomer a stred idú do kl, aby sa točili */
@@ -42,23 +48,37 @@ class Voz extends Builder {
 /** rez karosérie: polovičná šírka, spodok, výška pleca a stredu */
 const rez = (z, w, y0, y1, t, jem = 1) => (jem ? [[w - 0.12, y0, z], [w - 0.02, y0 + 0.09, z], [w, y0 + (y1 - y0) * 0.55, z], [w - 0.025, y1 - 0.07, z], [w - 0.1, y1, z], [w * 0.5, t - 0.008, z], [0, t, z]] : [[w - 0.04, y0, z], [w, y0 + (y1 - y0) * 0.6, z], [w - 0.07, y1, z], [0, t, z]]);
 
+/** karoséria osobného auta: obvod v pôdoryse vytiahnutý do výšky, svetlá, maska, škáry a sklá sú priamo jej plochy */
 function osobne(o, jem) {
-  const b = new Voz(), { L, w, h, yb, z0, z1, z2, z3 } = o, y0 = o.y0 || 0.2, yh = o.yh || yb - 0.1, yk = o.yk || yb, r = o.r || 0.32, q = (z, a, c, d, e) => rez(z, w - a, y0 + c, d, e, jem);
-  b.na(LAK).plast(jem ? [q(-L, 0.2, 0.12, yh - 0.2, yh - 0.17), q(-L + 0.07, 0.1, 0.03, yh - 0.08, yh - 0.05), q(-L + 0.3, 0.03, 0, yh - 0.02, yh + 0.02), q(z0 - 0.1, 0, 0, yb - 0.03, yb + 0.03), q(z0 + 0.5, 0, 0, yb, yb + 0.02), q(z3 - 0.3, 0, 0, yb, yb + 0.02), q(L - 0.28, 0.02, 0, yk - 0.01, yk + 0.01), q(L - 0.06, 0.08, 0.03, yk - 0.05, yk - 0.03), q(L, 0.16, 0.12, yk - 0.16, yk - 0.14)] : [q(-L, 0.12, 0.08, yh - 0.12, yh - 0.1), q(-L + 0.25, 0.02, 0, yh, yh), q(z0, 0, 0, yb, yb), q(L - 0.1, 0.02, 0, yk, yk), q(L, 0.1, 0.08, yk - 0.12, yk - 0.1)], W);
-  // kabína: sklo okolo, strecha a stĺpiky v laku
-  const wb = w - 0.07, wr = w - 0.24, ys = h - 0.07, bx = (y) => wb + (wr - wb) * (y - yb) / (ys - yb), zf = (y) => z0 + (z1 - z0) * (y - yb) / (ys - yb), zr = (y) => z3 + (z2 - z3) * (y - yb) / (ys - yb), S = (y, z, e = 0) => [bx(y) + e, y, z];
-  b.na(SKLO); b.boky([S(yb, z3), S(yb, z0), S(ys, z1), S(ys, z2)], G); b.quad([wb, yb, z0], [-wb, yb, z0], [-wr, ys, z1], [wr, ys, z1], G); b.quad([-wb, yb, z3], [wb, yb, z3], [wr, ys, z2], [-wr, ys, z2], G);
-  b.na(LAK).plast([[[wr, ys, z1], [wr * 0.6, ys + 0.015, z1], [0, ys + 0.02, z1]], [[wr, ys + 0.01, z1 + 0.18], [wr * 0.75, h - 0.01, z1 + 0.18], [0, h, z1 + 0.18]], [[wr, ys + 0.01, z2 - 0.15], [wr * 0.75, h - 0.01, z2 - 0.15], [0, h, z2 - 0.15]], [[wr, ys, z2], [wr * 0.6, ys + 0.015, z2], [0, ys + 0.02, z2]]], W);
-  const pas = (ya, yc, a0, a1, c0, c1, col = W) => b.boky([S(ya, a1, 0.007), S(ya, a0, 0.007), S(yc, c0, 0.007), S(yc, c1, 0.007)], col), ym = ys - 0.045;
+  const b = new Voz(), { L, w, h, yb, z0, z1, z2, z3 } = o, y0 = o.y0 || 0.2, yh = o.yh || yb - 0.1, yk = o.yk || yb, r = o.r || 0.32, Q = [], CI = 0x0b0c0e, tm = o.terenne ? 0x1d1f21 : 0;
+  // --- spodná časť: body obvodu od stredu vpredu po stred vzadu, výšky f = 0 prah … 1 plece
+  const px = jem ? [0, 0.27, 0.5, 0.57, 0.72, 0.86, 0.94, 0.985] : [0, 0.5, 0.86, 0.985], O = [], dv = jem ? [o.B[0] - 0.96, ...o.B, o.zd || z3 - 0.5].filter((z) => z < L - 0.45) : [];
+  for (const x of px) O.push({ x: x * w, z: -L + 0.1 * x * x + 0.24 * x ** 9, u: x, e: -1 }); O.push({ x: w, z: -L + 0.46, e: -1, u: 1.2 }); const S = [z0 - 0.02, ...(jem ? [0.2, z3 - 0.1] : [z3 - 0.1])]; for (const z of dv) S.push(z - 0.006, z + 0.006); for (const z of [...S].sort((a, c) => a - c)) if (z > -L + 0.5 && z < L - 0.4) O.push({ x: w, z, e: 0, u: 2 }); O.push({ x: w, z: L - 0.34, e: 1, u: 1.2 }); for (const x of [...px].reverse()) O.push({ x: x * w, z: L - 0.07 * x * x - 0.2 * x ** 9, u: x, e: 1 });
+  const top = (z) => { const a = Math.min(1, (z + L) / 0.34), c = Math.min(1, (L - z) / 0.22), kz = Math.max(0, Math.min(1, (z + L) / (z0 + L))), y = z < z0 ? yh + (yb - yh) * kz : z > z3 ? yk + (yb - yk) * Math.max(0, 1 - (z - z3) / 0.25) : yb; return y - 0.13 * (1 - a) ** 2.2 - 0.1 * (1 - c) ** 2.2; };
+  const FR = jem ? [[0, 0.075], [0.09, 0.02], [0.24, 0.004], [0.4, 0], [0.52, 0.01], [0.66, 0.004], [0.8, 0], [0.9, 0.012], [0.965, 0.045], [1, 0.1]] : [[0, 0.05], [0.4, 0], [0.62, 0.004], [0.86, 0], [1, 0.09]];
+  const bod = (q, [f, d]) => { const k = q.e ? Math.min(1, q.u) : 1, n = q.e ? Math.max(0, 1 - Math.max(0, q.u - 0.86) * 5) : 0; return [q.x * (1 - d / w * (q.e ? k : 1)), y0 + (top(q.z) - y0) * f + (q.e && f < 0.1 ? 0.03 : 0), q.z + (q.e < 0 ? d * n : q.e > 0 ? -d * n : 0)]; };
+  const povrch = (a, c, f0, f1) => { // čo je na ploche medzi bodmi a, c a výškami f0, f1
+    const f = (f0 + f1) / 2, u = (a.u + c.u) / 2, zad = a.e > 0 && c.e > 0, pr = a.e < 0 && c.e < 0; if (!a.e && !c.e && c.z - a.z < 0.014 && f > 0.1 && f < 0.95) return [MAT, 0x141517]; if (tm && f < 0.3) return [MAT, tm]; if (f < 0.09) return [MAT, P];
+    if (pr) { if (f > 0.66 && f < 0.9 && u > 0.55) return u > 0.99 ? [PSM, 0xd9832a] : [PRED, u < 0.7 ? 0x4a535b : u < 0.86 ? 0xf6f8fa : 0x8d979f]; if (f > 0.52 && f < 0.8 && u < 0.55) return [MAT, CI]; if (f > 0.09 && f < 0.24 && u < 0.8) return [MAT, CI]; if (!jem && f > 0.62 && f < 0.86 && u > 0.5) return [PRED, 0xdfe4e8]; }
+    if (zad) { const hi = o.vys ? 0.965 : 0.9, lo = o.vys ? 0.52 : 0.66; if (f > lo && f < hi && u > (o.vys ? 0.72 : 0.55)) return u > 0.99 && f < 0.8 ? [PSM, 0xb5551c] : [ZADNE, u > 0.86 ? 0x8e1410 : 0xa31a14]; if (f > 0.09 && f < 0.24 && u < 0.86) return [MAT, P]; if (!jem && f > 0.62 && f < 0.86 && u > 0.5) return [ZADNE, 0x8e1410]; } return [LAK, W]; };
+  for (let i = 1; i < O.length; i++) for (let k = 1; k < FR.length; k++) { const a = O[i - 1], c = O[i], A = bod(a, FR[k - 1]), B = bod(c, FR[k - 1]), C = bod(c, FR[k]), D = bod(a, FR[k]); Q.push([D, C, B, A, ...povrch(a, c, FR[k - 1][0], FR[k][0])]); }
+  // kapota, plocha pod oknami a kufor
+  const SR = jem ? [1, 0.93, 0.72, 0.4, 0] : [1, 0.5, 0], hor = (q, s) => { const e = bod(q, FR[FR.length - 1]), kap = q.z < z0 ? 0.045 : 0.02; return s === 1 ? e : [e[0] * s, e[1] + kap * (1 - s ** 2.6) * Math.min(1, (e[0] / w) * 1.4 + 0.1) + (jem && q.z < z0 && s === 0.72 ? 0.008 : 0), e[2]]; };
+  for (let i = 1; i < O.length; i++) for (let k = 1; k < SR.length; k++) Q.push([hor(O[i - 1], SR[k]), hor(O[i], SR[k]), hor(O[i], SR[k - 1]), hor(O[i - 1], SR[k - 1]), LAK, W]);
+  // --- kabína: sklá, stĺpiky a strecha
+  const wb = w - 0.085, wr = w - 0.25, ys = h - 0.055, yp = yb - 0.03, K = [], gx = jem ? [0, 0.45, 0.8, 0.9, 0.975] : [0, 0.9], st = [0, ...(jem ? [0.055, 0.3, 0.6, 0.9] : [0.06, 0.9]), 1], z = (s, a, c) => a + (c - a) * s;
+  for (const x of gx) K.push({ t: 0, x, m: x < 0.9 ? 1 : 0 }); const B2 = (jem ? o.B : []).map((q) => (q - z0) / (z3 - z0)), zc = 1 - (o.C || 0.16) / (z3 - z0) * 1.1; K.push({ t: 1, u: 0, x: 1 }); K.push({ t: 1, u: 0.05, x: 1 }); for (const q of B2) { K.push({ t: 1, u: q - 0.016, x: 1, p: 1 }); K.push({ t: 1, u: q + 0.016, x: 1 }); } K.push({ t: 1, u: Math.max(zc, (B2[B2.length - 1] || 0.4) + 0.08), x: 1, c: 1 }); K.push({ t: 1, u: 1, x: 1 }); for (const x of [...gx].reverse()) K.push({ t: 2, x });
+  const kab = (q, s) => { const Wd = z(s, wb, wr) + 0.03 * Math.sin(s * Math.PI) * (q.t === 1 ? 1 : q.x), y = z(s, yp, ys), F = z(s ** 1.06, z0, z1), Zd = z(s ** 1.1, z3, z2); if (q.t === 1) return [Wd, y, F + (Zd - F) * q.u + (q.u < 0.5 ? 0.05 : -0.04) * (1 - Math.abs(q.u * 2 - 1)) * 0]; const e = 1 - q.x ** 2.4; return [Wd * q.x, y, q.t ? Zd + 0.05 * e : F - 0.09 * e]; };
+  for (let i = 1; i < K.length; i++) for (let k = 1; k < st.length; k++) { const a = K[i - 1], c = K[i], f = (st[k - 1] + st[k]) / 2, sk = f > 0.05 && f < 0.92, okno = a.t === 0 && c.t === 0 ? c.x <= 0.9 : a.t === 2 && c.t === 2 ? a.x <= 0.9 : a.t === 1 && c.t === 1 && a.u >= 0.05 && !a.c && c.u < 1; Q.push([kab(a, st[k]), kab(c, st[k]), kab(c, st[k - 1]), kab(a, st[k - 1]), ...(sk && a.p ? [MAT, 0x111214] : sk && okno ? [SKLO, G] : f < 0.05 && a.t === 1 ? [MAT, 0x141517] : [LAK, W])]); }
+  const str = (q, s) => { const e = kab(q, 1); return s === 1 ? e : [e[0] * s, e[1] + (h - ys) * (1 - s ** 3) * (q.t === 1 ? Math.sin(Math.PI * (0.12 + 0.76 * q.u)) ** 0.5 : 0.25), e[2]]; }, sr = jem ? [1, 0.86, 0.5, 0] : [1, 0]; for (let i = 1; i < K.length; i++) for (let k = 1; k < sr.length; k++) Q.push([str(K[i - 1], sr[k]), str(K[i], sr[k]), str(K[i], sr[k - 1]), str(K[i - 1], sr[k - 1]), LAK, W]);
+  b.plech(Q);
   if (jem) {
-    pas(yb, ys, z0, z0 + 0.09, z1, z1 + 0.08); pas(yb, ys, z3 - (o.C || 0.16), z3, z2 - (o.C || 0.16) * 0.8, z2); pas(ym, ys, zf(ym), zr(ym), z1, z2); for (const z of o.B) pas(yb, ys, z - 0.045, z + 0.045, z - 0.04, z + 0.04, 0x111214); pas(yb, yb + 0.03, z0, z3, zf(yb + 0.03), zr(yb + 0.03));
-    b.na(MAT); for (const z of [...o.B, o.B[0] - 0.95, o.zd || z3 - 0.55]) b.box(0, (y0 + yb) / 2 + 0.06, z, 2 * w + 0.004, yb - y0 - 0.2, 0.012, 0x17181a); b.box(0, y0 + 0.07, 0.02, 2 * w - 0.02, 0.1, L * 1.15, P);
-    b.na(LAK); for (const s of [-1, 1]) { b.box(s * (w + 0.09), yb + 0.08, z0 + 0.3, 0.17, 0.12, 0.09, W); for (const z of o.B) b.box(s * (w - 0.005), yb - 0.14, z - 0.16, 0.03, 0.03, 0.15, W); }
-    b.na(MAT).box(0, y0 + 0.17, -L + 0.015, 2 * w - 0.5, 0.15, 0.08, P).box(0, yh - 0.24, -L + 0.03, w * 0.95, 0.12, 0.08, 0x0c0d0e).box(0, y0 + 0.16, L - 0.01, 2 * w - 0.46, 0.13, 0.08, P); b.na(FAR).box(0, y0 + 0.2, -L - 0.03, 0.52, 0.11, 0.015, 0xf1f1ec).box(0, yk - 0.3, L + 0.005, 0.52, 0.11, 0.02, 0xf1f1ec).box(0, yh - 0.17, -L + 0.0, 0.1, 0.07, 0.03, 0xd6dadd);
-    if (o.lyz) for (const s of [-1, 1]) b.rod([s * (wr - 0.04), h + 0.045, z1 + 0.25], [s * (wr - 0.04), h + 0.045, z2 - 0.2], 0.016, KOV, 5);
-  } else { pas(yb, ys, z0, z0 + 0.1, z1, z1 + 0.1); pas(yb, ys, z3 - 0.2, z3, z2 - 0.15, z2); }
-  if (o.korba) { b.na(MAT).box(0, yb + 0.012, (z3 + L) / 2 + 0.03, 2 * w - 0.3, 0.03, L - z3 - 0.25, 0x141516); b.na(LAK); for (const s of [-1, 1]) b.box(s * (w - 0.08), yb + 0.05, (z3 + L) / 2, 0.1, 0.12, L - z3 - 0.06, W); b.box(0, yb + 0.05, L - 0.07, 2 * w - 0.2, 0.12, 0.08, W); }
-  svetla(b, w - 0.1, -L + 0.05, L - 0.035, yh - 0.17, yk - 0.13, jem, o.vys);
+    b.na(MAT).box(0, y0 + 0.02, 0, 2 * w - 0.2, 0.06, 2 * L - 0.5, 0x0a0a0b);
+    for (const s of [-1, 1]) { b.na(LAK).geo(new THREE.SphereGeometry(1, 8, 6), W, new THREE.Matrix4().makeScale(0.095, 0.068, 0.06).setPosition(s * (w + 0.085), yb + 0.075, z0 + 0.36)); b.na(MAT).box(s * (w - 0.0), yb + 0.035, z0 + 0.36, 0.1, 0.03, 0.05, CI).box(s * (w + 0.09), yb + 0.078, z0 + 0.415, 0.13, 0.09, 0.012, 0x3a4650); for (const q of o.B) b.na(LAK).box(s * (w + 0.004), yb - 0.15, q - 0.17, 0.024, 0.026, 0.15, W); if (o.lyz) b.na(FAR).rod([s * (wr - 0.05), h + 0.025, z1 + 0.25], [s * (wr - 0.05), h + 0.025, z2 - 0.2], 0.016, KOV, 5); }
+    const yf = y0 + (top(-L) - y0) * 0.4, yz = y0 + (top(L) - y0) * (o.vys ? 0.6 : 0.42); b.na(FAR).box(0, yf, -L - 0.008, 0.52, 0.11, 0.015, 0xf1f1ec).box(0, yz, L + 0.008, 0.52, 0.11, 0.015, 0xf1f1ec); for (const s of [1, 2, 3]) b.na(FAR).box(0, y0 + (top(-L) - y0) * (0.53 + s * 0.055), -L + 0.0, 0.92 * w, 0.008, 0.02, 0x8b9196); b.box(0, y0 + (top(-L) - y0) * 0.7, -L - 0.008, 0.1, 0.075, 0.02, 0xd6dadd).box(0, y0 + (top(L) - y0) * 0.8, L + 0.004, 0.09, 0.07, 0.015, 0xd6dadd);
+    b.na(ZADNE).box(0, h - 0.045, z2 + 0.03, 0.34, 0.022, 0.03, 0x7a100c); b.na(MAT); for (const s of [-1, 1]) b.rod([s * 0.08, yb + 0.012, z0 - 0.06], [s * 0.08 - 0.44, yb + 0.05, z0 - 0.0], 0.008, CI, 4); b.rod([0.05, h, z2 - 0.18], [0.05, h + 0.13, z2 - 0.06], 0.006, CI, 4); b.na(FAR); for (const s of o.vys && !o.terenne ? [1] : [-1, 1]) b.rod([s * (w - 0.35), y0 + 0.03, L - 0.12], [s * (w - 0.35), y0 + 0.03, L + 0.005], 0.03, 0x8d9296, 8);
+  }
+  if (o.korba) { b.na(MAT).box(0, yb + 0.03, (z3 + L) / 2 + 0.03, 2 * w - 0.3, 0.03, L - z3 - 0.25, 0x141516); b.na(LAK); for (const s of [-1, 1]) b.box(s * (w - 0.1), yb + 0.05, (z3 + L) / 2, 0.1, 0.1, L - z3 - 0.1, W); b.box(0, yb + 0.05, L - 0.1, 2 * w - 0.24, 0.1, 0.08, W); }
   b.kolesa(w, o.ko, r, jem); if (o.navyse) o.navyse(b, jem); return b.hotovo();
 }
 /** predné a zadné svetlá so smerovkami; vys = zadné svetlá na výšku */
@@ -70,9 +90,9 @@ const O = {
   0: { L: 2.05, w: 0.88, h: 1.46, yb: 0.94, z0: -0.98, z1: -0.22, z2: 1.38, z3: 1.9, B: [0.32], ko: [-1.28, 1.26], C: 0.3, vys: 1 },
   1: { L: 2.3, w: 0.9, h: 1.48, yb: 0.95, z0: -1.1, z1: -0.36, z2: 1.86, z3: 2.2, B: [0.16, 1.12], ko: [-1.4, 1.36], lyz: 1, vys: 1 },
   5: { L: 2.32, w: 0.9, h: 1.43, yb: 0.93, yk: 0.99, z0: -1.02, z1: -0.26, z2: 0.95, z3: 1.62, B: [0.3], ko: [-1.4, 1.38], C: 0.24 },
-  6: { L: 2.25, w: 0.94, h: 1.7, yb: 1.08, y0: 0.32, z0: -1.12, z1: -0.5, z2: 1.72, z3: 2.12, B: [0.1, 1.08], ko: [-1.36, 1.34], r: 0.37, lyz: 1, vys: 1 },
+  6: { L: 2.25, w: 0.94, h: 1.7, yb: 1.08, y0: 0.32, z0: -1.12, z1: -0.5, z2: 1.72, z3: 2.12, B: [0.1, 1.08], ko: [-1.36, 1.34], r: 0.37, lyz: 1, vys: 1, terenne: 1 },
   7: { L: 1.75, w: 0.81, h: 1.5, yb: 0.95, z0: -1.05, z1: -0.42, z2: 1.2, z3: 1.62, B: [0.35], ko: [-1.16, 1.14], r: 0.29, C: 0.26, vys: 1 },
-  8: { L: 2.65, w: 0.95, h: 1.78, yb: 1.12, y0: 0.36, z0: -1.28, z1: -0.66, z2: 0.62, z3: 0.8, B: [-0.12], zd: 0.72, ko: [-1.66, 1.62], r: 0.39, C: 0.12, korba: 1, vys: 1 },
+  8: { L: 2.65, w: 0.95, h: 1.78, yb: 1.12, y0: 0.36, z0: -1.28, z1: -0.66, z2: 0.62, z3: 0.8, B: [-0.12], zd: 0.72, ko: [-1.66, 1.62], r: 0.39, C: 0.12, korba: 1, vys: 1, terenne: 1 },
 };
 function dodavka(jem, navyse) {
   const b = new Voz(), w = 0.99, R = (z, a, y0, y1, t) => rez(z, w - a, y0, y1, t, jem); b.na(LAK).plast([R(-2.8, 0.16, 0.42, 0.84, 0.88), R(-2.7, 0.06, 0.34, 1.0, 1.05), R(-2.2, 0.0, 0.3, 1.2, 1.28), R(-1.42, 0.04, 0.3, 2.06, 2.2), R(-1.1, 0.0, 0.3, 2.13, 2.27), R(2.68, 0.0, 0.3, 2.13, 2.27), R(2.8, 0.08, 0.4, 2.04, 2.16)], W);
@@ -82,8 +102,8 @@ function dodavka(jem, navyse) {
 }
 /** kabína nákladného auta: z = predok */
 function kabina(b, z, h, l, jem) {
-  const w = 1.2, R = (q, a, y0, y1, t) => rez(q, w - a, y0, y1, t, jem); b.na(LAK).plast([R(z, 0.1, 0.5, h - 0.35, h - 0.28), R(z + 0.12, 0.02, 0.42, h - 0.12, h - 0.03), R(z + 0.6, 0, 0.42, h - 0.02, h + 0.08), R(z + l, 0, 0.5, h, h + 0.1)], W); b.na(SKLO).box(0, h - 0.85, z + 0.05, 2.06, 0.82, 0.1, G); for (const s of [-1, 1]) b.box(s * (w - 0.005), h - 0.85, z + 0.72, 0.03, 0.7, 0.86, G);
-  b.na(MAT).box(0, 0.62, z - 0.0, 2.3, 0.36, 0.12, P).box(0, 1.25, z - 0.005, 1.3, 0.62, 0.05, 0x101113); if (jem) { for (let i = 0; i < 3; i++) b.box(0, 1.08 + i * 0.17, z - 0.035, 1.24, 0.03, 0.02, KOV); for (const s of [-1, 1]) b.box(s * 1.36, h - 0.7, z + 0.2, 0.2, 0.52, 0.12, P).box(s * 1.18, 0.62, z + 0.75, 0.12, 0.1, 0.5, 0x2a2c2e); b.na(FAR).box(0, 0.62, z - 0.07, 0.52, 0.11, 0.015, 0xf1f1ec); }
+  const w = 1.2, R = (q, a, y0, y1, t) => rez(q, w - a, y0, y1, t, jem); b.na(LAK).plast([R(z, 0.1, 0.5, h - 0.35, h - 0.28), R(z + 0.12, 0.02, 0.42, h - 0.12, h - 0.03), R(z + 0.6, 0, 0.42, h - 0.02, h + 0.08), R(z + l, 0, 0.5, h, h + 0.1)], W); b.na(SKLO).box(0, h - 0.85, z + 0.035, 2.06, 0.82, 0.1, G); for (const s of [-1, 1]) b.box(s * (w - 0.005), h - 0.85, z + 0.72, 0.03, 0.7, 0.86, G);
+  b.na(MAT).box(0, 0.62, z - 0.0, 2.3, 0.36, 0.12, P).box(0, 1.25, z - 0.005, 1.3, 0.62, 0.05, 0x101113); if (jem) { for (let i = 0; i < 3; i++) b.box(0, 1.08 + i * 0.17, z - 0.035, 1.24, 0.03, 0.02, KOV); b.box(0, h - 0.41, z - 0.07, 2.14, 0.1, 0.18, P); for (const s of [-0.2, 0.75]) b.rod([s, h - 1.25, z - 0.03], [s - 0.55, h - 1.0, z - 0.03], 0.012, 0x0b0c0e, 4); for (const s of [-1, 1]) b.box(s * 1.36, h - 0.7, z + 0.2, 0.2, 0.52, 0.12, P).box(s * 1.18, 0.62, z + 0.75, 0.12, 0.1, 0.5, 0x2a2c2e); b.na(FAR).box(0, 0.62, z - 0.07, 0.52, 0.11, 0.015, 0xf1f1ec); }
   for (const s of [-1, 1]) { b.na(PRED).box(s * 0.88, 0.86, z + 0.0, 0.42, 0.17, 0.1, 0xe9edf0); b.na(s > 0 ? PSM : LSM).box(s * 1.13, 0.86, z + 0.04, 0.1, 0.15, 0.12, 0xd9832a); }
 }
 const zadne = (b, z, y, x = 0.98) => { for (const s of [-1, 1]) { b.na(ZADNE).box(s * x, y, z, 0.3, 0.16, 0.06, 0x8e1410); b.na(s > 0 ? PSM : LSM).box(s * (x - 0.24), y, z, 0.14, 0.14, 0.06, 0xc9741e); } };

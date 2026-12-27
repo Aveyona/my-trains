@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.257.0', '27. 12. 2026', 'Osobné autá, kombi, SUV, pickupy a policajné autá majú nové hladké karosérie: svetlá, maska, sklá a škáry dverí sú súčasťou plechu, pribudli stierače, výfuky a antény. Kamiónom už neblikajú čelné sklá.' ),
 		array( '0.256.0', '27. 12. 2026', 'Zoznam modelov v administrácii ukazuje všetkých 11 druhov zvierat a všetky sú vidieť aj v Map editore.' ),
 		array( '0.255.0', '27. 12. 2026', 'Ľudia na nástupištiach a uliciach majú novú postavu: tvár, účesy, ohýbajú kolená aj lakte. Oblečenie sa mení podľa ročného obdobia: v zime bundy, kabáty, čiapky a šály, v lete tričká, kraťasy a sukne. Pribudli deti.' ),
 		array( '0.254.0', '27. 12. 2026', 'V priemyselných, obchodných a železničných areáloch už nestoja stromy tam, kde v skutočnosti nie sú. Letecké meranie si tam za stromy zamieňalo žeriavy a stohy materiálu, preto ich teraz musí potvrdiť aj satelit.' ),
