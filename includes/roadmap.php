@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.303.0', '27. 12. 2026', 'Bešeňová: hotel Akvamarín a nové spojené strechy hotelov, opravené vysoké stĺpy zo zvodidiel' ),
 		array( '0.302.0', '27. 12. 2026', 'Cisterny Zaes a Zas podľa výkresu: skutočné rozmery, lávky, plošina s brzdou, parné prípojky, hadica sa pripája na ventil' ),
 		array( '0.301.0', '26. 12. 2026', 'Bezpečnejšia hra online: nehodu možno nahlásiť len tam, kde vlak naozaj je, a nikto nemôže falošne obviniť iného hráča. Pribudli limity proti zneužitiu.' ),
 		array( '0.300.0', '27. 12. 2026', 'Po zrážke policajti pracujú naozaj: jeden fotí vlak s bleskom, druhý meracím kolieskom prejde brzdnú dráhu a tretí s tebou spisuje zápisnicu. Panel ukazuje, čo práve robia, vrátane dychovej skúšky. Sprievodca hlási stav cestujúcich a tí vo vozni nehodu komentujú. Pri vedľajšej koľaji policajti nechodia cez stojaci vlak.' ),

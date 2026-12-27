@@ -6,6 +6,7 @@ import { Mur, textura } from '../stanice/spolocne.js';
 import { MEADOW, rng } from '../../nature.js';
 import { zasnez } from '../../rocne.js';
 import { K } from './udaje-kupalisko.js';
+import { akvamarin, akvTextury } from './akvamarin.js';
 
 const SEV = -6.35, JUH = -7.35, yy = (z) => (z < 42 ? SEV : JUH); // terén: severná a južná časť areálu
 const STR = 0x35302f, DR = 0x6b4128, DR2 = 0x86563a, KREM = 0xe9dcc0, BI = 0xf3f1ea, KOV = 0x9aa3a8, DLA = 0xb49a86;
@@ -18,7 +19,11 @@ const mat = () => {
   const krytina = textura(256, 256, (g, w, h) => { for (let j = 0; j < 16; j++) for (let i = -1; i < 16; i++) { const v = 190 + r() * 65 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * 16 + (j % 2 ? 8 : 0), j * 16, 15, 14); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(i * 16 + (j % 2 ? 8 : 0), j * 16 + 14, 16, 2); } });
   const sklo = textura(256, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#5d7f8c'); q.addColorStop(0.5, '#89a9b3'); q.addColorStop(1, '#4b6a77'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#efece4'; for (let i = 0; i < 4; i++) { g.fillRect(i * 64, 0, 5, h); g.fillRect(0, i * 64, w, 5); } });
   const voda = textura(512, 512, (g, w) => { g.fillStyle = '#dff3f5'; g.fillRect(0, 0, w, w); g.lineCap = 'round'; for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * w; g.strokeStyle = `rgba(255,255,255,${0.25 + r() * 0.45})`; g.lineWidth = 1 + r() * 2.5; for (const a of [0, -w, w]) for (const c of [0, -w, w]) { g.beginPath(); g.moveTo(x + a, y + c); g.quadraticCurveTo(x + a + 26, y + c + 14 - (i % 7) * 5, x + a + 34 + (i % 5) * 6, y + c + 30 - (i % 9) * 7); g.stroke(); } } });
-  MM = { fas: m(fas), drevo: m(drevo), krytina: m(krytina, { roughness: 0.8 }), sklo: m(sklo, { roughness: 0.25, metalness: 0.15 }), voda: m(voda, { roughness: 0.18, metalness: 0.05 }), rura: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }), lat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }) };
+  // hrazdené poschodie: krémová omietka, tmavé trámy, okno s drevenou lištou
+  const hraz = textura(256, 232, (g, w, h) => { g.fillStyle = '#fff6de'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4a2f1f'; g.lineWidth = 13; g.beginPath(); for (const [a, c, d, e] of [[0, 7, w, 7], [0, h - 8, w, h - 8], [6, 0, 6, h], [w - 6, 0, w - 6, h], [8, h - 60, 62, h - 8], [w - 8, h - 60, w - 62, h - 8]]) { g.moveTo(a, c); g.lineTo(d, e); } g.stroke(); g.fillStyle = '#5b3a26'; g.fillRect(74, 40, 108, 132); g.fillStyle = '#26323a'; g.fillRect(83, 49, 42, 114); g.fillRect(131, 49, 42, 114); g.fillStyle = 'rgba(190,215,230,.35)'; g.fillRect(83, 49, 42, 34); g.fillRect(131, 49, 42, 34); });
+  const stit = textura(256, 256, (g, w) => { g.fillStyle = '#fff6de'; g.fillRect(0, 0, w, w); g.strokeStyle = '#4a2f1f'; g.lineWidth = 11; g.beginPath(); for (let i = 0; i <= 4; i++) { g.moveTo(i * 64, 0); g.lineTo(i * 64, w); } for (let i = 0; i <= 2; i++) { g.moveTo(0, i * 128); g.lineTo(w, i * 128); } g.moveTo(0, w); g.lineTo(64, 128); g.moveTo(w, w); g.lineTo(192, 128); g.stroke(); });
+  const AK = akvTextury(textura, r);
+  MM = { hraz: m(hraz), stit: m(stit), akvO: m(AK.akvO), akvB: m(AK.akvB, { roughness: 0.7 }), fas: m(fas), drevo: m(drevo), krytina: m(krytina, { roughness: 0.8 }), sklo: m(sklo, { roughness: 0.25, metalness: 0.15 }), voda: m(voda, { roughness: 0.18, metalness: 0.05 }), rura: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }), lat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }) };
   for (const k of ['krytina', 'lat']) zasnez(MM[k], 'kup-' + k, 0.92, MEADOW); return MM;
 };
 
@@ -34,13 +39,13 @@ const stred = (P) => [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p
 
 /** budovy: poschodia, materiál stien a strechy [x, z, šírka, hĺbka, uhol v stupňoch, výška odkvapu, sklon, vikiere] */
 const BUD = {
-  '0593': { h: 8.7, s: [[-158.4, 104.5, 13.2, 42.4, 20.1, 0.75, 1]] },
-  '0174': { h: 8.7, s: [[-167.5, 165, 15.5, 29, 6, 0.75, 1], [-149, 185.5, 37, 16, 6, 0.75, 1]], k: [[-168.4, 138.2, 10.2, 5]] },
+  '0593': { h: 8.7, r: [{ p: [[-151.1, 84.4], [-165.8, 124.6]], b: 6.7 }] },
+  '0174': { h: 8.7, r: [{ p: [[-166, 150.2], [-168.4, 173.6], [-159.4, 184.4], [-131, 187.4]], b: 7.8 }], k: [[-168.4, 138.2, 10.2, 5]] },
   '7143': { h: 11.6, s: [[-107.8, 194.2, 50, 20.6, 5.5, 0.7, 1], [-107.2, 194.2, 7, 34.4, 5.5, 0.8, 0]] },
-  '1254': { h: 8.7, s: [[-59.4, 203.1, 41, 14.8, 5.8, 0.8, 1]] }, '1261': { h: 5.8, k: [[-27.6, 215.2, 12.4, 6.5]] },
-  '1264': { h: 5.8, s: [[4, 227.5, 36.4, 14.6, 14.1, 0.8, 1], [4, 227.5, 42.8, 8.2, 14.1, 0.8, 0]] }, '1265': { h: 8.7, k: [[29.3, 237.4, 9, 6]] },
-  '1256': { h: 8.7, s: [[44.3, 174.5, 13, 113.2, 14, 0.85, 1]] },
-  '1451': { h: 8.7, s: [[33, 49.2, 72.4, 15, 3.7, 0.75, 1], [5.2, 61.3, 16.6, 41.5, 3.7, 0.75, 1], [60.9, 79.7, 13.8, 71, 3.7, 0.75, 1], [42.7, 83.5, 24, 18, 3.7, 0.6, 0]] },
+  '1254': { h: 8.7, r: [{ p: [[-79.6, 201], [-39.1, 205.2]], b: 7 }] }, '1261': { h: 8.7, k: [[-27.6, 215.2, 12.4, 6.5]] },
+  '1264': { h: 8.7, r: [{ p: [[-15.6, 222.6], [24, 232.4]], b: 7.3 }] }, '1265': { h: 8.7, k: [[29.3, 237.4, 9, 6]] },
+  '1256': { h: 8.7, r: [{ p: [[58, 119.6], [30.6, 229.4]], b: 6.4, sk: 0.85 }] },
+  // 1451 = hotel Akvamarín, má vlastný model (akvamarin.js)
   '0442': { h: 5.8, s: [[-126, 59.5, 43, 14.8, 6.6, 0.7, 1], [-127.5, 74, 43, 14.4, 6.6, 0.7, 1]] },
   '0600': { h: 5.8, s: [[-72, 62.7, 59, 11, 6.7, 0.8, 1]] }, '9790': { h: 4, s: [[-86.5, 76.3, 31.5, 8.6, 5.7, 0.6, 0]] },
   '0426': { h: 5.5, m: 'sklo', c: 0xffffff, s: [[-76.6, 87.6, 56, 16.5, -3.9, 0.5, 0], [-68, 90, 12, 24, -3.9, 0.7, 0]], sc: 0x5f6a62 },
@@ -51,8 +56,8 @@ const BUD = {
   '7586': { h: 3, m: 'drevo', c: DR, s: [[-82.6, 115.7, 9.2, 13.6, -36, 0.7, 0]] }, '1188': { h: 3, m: 'drevo', c: DR, s: [[-60.6, 165.1, 22.4, 7.4, 16.3, 0.65, 0]] },
 };
 
-function postav() {
-  const M = mat(), G = new THREE.Group(), b = new Builder(), o = new Mur(1.6), t = new Mur(0.62), svetla = [], P = { fas: new Plocha(), drevo: new Plocha(), krytina: new Plocha(), sklo: new Plocha(), voda: new Plocha() }, L = new Builder(), RU = new Builder(), r = rng(77);
+function postav(_, textMat) {
+  const M = mat(), G = new THREE.Group(), b = new Builder(), o = new Mur(1.6), t = new Mur(0.62), svetla = [], P = { hraz: new Plocha(), stit: new Plocha(), akvO: new Plocha(), akvB: new Plocha(), fas: new Plocha(), drevo: new Plocha(), krytina: new Plocha(), sklo: new Plocha(), voda: new Plocha() }, L = new Builder(), RU = new Builder(), r = rng(77);
   // ---------------------------------------------------------------- budovy
   const steny = (obr, y0, h, m, c, sir, vys) => { const Q = kladny(obr); let s = 0; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 0.05) return; const n = Math.max(1, Math.round(l / sir)), u0 = 0, u1 = l < sir * 0.6 ? 0.12 : n, v = h / vys; P[m].quad([p[0], y0, p[1]], [p[0], y0 + h, p[1]], [q[0], y0 + h, q[1]], [q[0], y0, q[1]], [u1, 0], [u1, v], [u0, v], [u0, 0], c); s += l; }); };
   /** sedlová strecha s presahom, štítmi a vikiermi */
@@ -65,10 +70,29 @@ function postav() {
         f([F[0], F[1], F[2], F[3]], [[0.12, 0.1], [0.88, 0.1], [0.88, 0.9], [0.12, 0.9]], 'fas', KREM); f([F[3], F[2], F[4]], [[0, 0], [0.8, 0], [0.4, 0.3]], 'drevo', DR2); f([F[2], F[1], Z[1]], [[0, 1], [0, 0], [1, 1]], 'drevo', DR); f([F[0], F[3], Z[0]], [[0, 0], [0, 1], [1, 1]], 'drevo', DR); f([F[2], Z[1], Z[2], F[4]], [[0, 0], [1, 0], [1, 0.5], [0, 0.5]], 'krytina', c); f([Z[0], F[3], F[4], Z[2]], [[1, 0], [0, 0], [0, 0.5], [1, 0.5]], 'krytina', c); }
     } b.rod(W(-A - pr, 0, y + H + 0.03), W(A + pr, 0, y + H + 0.03), 0.09, 0x2a2625, 5);
   };
+  /** súvislá sedlová strecha po lomenom hrebeni: v zlome sa roviny stretnú presne v nároží a úžľabí. Z hrebeňa vychádzajú priečne hrazdené štíty, medzi nimi sú strešné okná. */
+  const hreben = ({ p: V, b: B, sk = 0.78 }, y, yz) => {
+    const pr = 0.75, H = B * sk, yo = y - pr * sk, n = V.length, D = V.slice(1).map((q, i) => { const l = Math.hypot(q[0] - V[i][0], q[1] - V[i][1]); return [(q[0] - V[i][0]) / l, (q[1] - V[i][1]) / l, l]; });
+    const Q = (i, o, h, e = 0) => { const a = D[Math.max(0, i - 1)], d = D[Math.min(n - 2, i)], k = 1 + a[0] * d[0] + a[1] * d[1], mx = -(a[1] + d[1]) / k, mz = (a[0] + d[0]) / k, x = i === 0 ? -e : i === n - 1 ? e : 0; return [V[i][0] + mx * o + d[0] * x, h, V[i][1] + mz * o + d[1] * x]; };
+    const kus = (q, u, m, c, sp) => { P[m].quad(...q, ...u, c); if (sp) P[m].quad(...[...q].reverse(), ...[...u].reverse(), DR); };
+    for (let i = 0; i < n - 1; i++) { const L = D[i][2], dl = Math.hypot(B + pr, (B + pr) * sk);
+      for (const s of [-1, 1]) { const E = [Q(i, s * (B + pr), yo, pr), Q(i + 1, s * (B + pr), yo, pr), Q(i + 1, 0, y + H, pr), Q(i, 0, y + H, pr)], U = [[0, 0], [L / 3, 0], [L / 3, dl / 3], [0, dl / 3]]; if (s > 0) kus(E, U, 'krytina', STR, 1); else kus([E[1], E[0], E[3], E[2]], [U[1], U[0], U[3], U[2]], 'krytina', STR, 1); }
+      b.rod(Q(i, 0, y + H + 0.04, pr), Q(i + 1, 0, y + H + 0.04, pr), 0.1, 0x2a2625, 5);
+      const [dx, dz] = D[i], W = (u, v, h) => [V[i][0] + dx * u - dz * v, h, V[i][1] + dz * u + dx * v], hw = 3.7, Hg = Math.min(H - 0.5, 4.1), vF = B + 1.3, vZ = B - Hg / sk, od = i ? 6 : 3, po = i < n - 2 ? 6 : 3, m = Math.max(L > 12 ? 1 : 0, Math.round((L - od - po) / 16.5));
+      for (let k = 0; k < m; k++) { const u = od + (k + 0.5) * (L - od - po) / m; for (const s of [-1, 1]) { const w = (q, x, mt, c, sp) => { if (s > 0) { q = [...q].reverse(); x = [...x].reverse(); } if (q.length === 3) P[mt].tri(...q, ...x, c); else kus(q, x, mt, c, sp); }, X = (a, v, h) => W(u + a, s * v, h);
+        for (const [a, c, mt, vy] of [[yz - 0.8, yz + 2.9, 'fas', 3.7], [yz + 2.9, y, 'hraz', 2.9]]) { const f = (h) => (h - a) / vy, z = hw * 2 / 3.7; w([X(hw, vF, a), X(hw, vF, c), X(-hw, vF, c), X(-hw, vF, a)].reverse(), [[z, 0], [z, f(c)], [0, f(c)], [0, 0]].reverse(), mt, mt === 'fas' ? 0xcdb79a : KREM); for (const e of [-1, 1]) { const q = [X(e * hw, vF, a), X(e * hw, vF, c), X(e * hw, B - 0.1, c), X(e * hw, B - 0.1, a)], x = [[0.1, 0], [0.1, f(c)], [0, f(c)], [0, 0]]; if (e < 0) w(q.reverse(), x.reverse(), mt, KREM); else w(q, x, mt, KREM); } }
+        w([X(-hw, vF, y), X(hw, vF, y), X(0, vF, y + Hg)].reverse(), [[0, 0], [2, 0], [1, Hg / 3.7]].reverse(), 'stit', KREM);
+        const kx = 0.7, sg = Hg / hw; for (const e of [-1, 1]) { const q = [X(e * (hw + kx), vF + 0.8, y - kx * sg), X(e * (hw + kx), B + kx * sg / sk, y - kx * sg), X(0, vZ, y + Hg + 0.02), X(0, vF + 0.8, y + Hg + 0.02)], x = [[0, 0], [1, 0], [2, 1.8], [0, 1.8]]; if (e > 0) w(q.reverse(), x.reverse(), 'krytina', STR, 1); else w(q, x, 'krytina', STR, 1); }
+        for (const e of [-1, 1]) { const A = X(e * (hw + kx), vF + 0.82, y - kx * sg), C = X(0, vF + 0.82, y + Hg); b.rod(A, C, 0.13, 0x4a2f1f, 5); } } }
+      for (let k = 0; k <= m; k++) { const u = m ? od + k * (L - od - po) / m : L / 2; if (u < 2.4 || u > L - 2.4) continue; for (const s of [-1, 1]) { const v = B * 0.55, hv = y + H - v * sk, e = 0.42, f = (a, c) => { const q = v + c; return W(u + a, s * q, y + H - q * sk + 0.07); }, q = [f(-0.5, e), f(0.5, e), f(0.5, -e), f(-0.5, -e)]; void hv; if (s < 0) q.reverse(); b.quad(...q, 0x9fb4bd); } }
+    }
+    for (const [i, s] of [[0, -1], [n - 1, 1]]) { const T = [Q(i, -B, y), Q(i, B, y), Q(i, 0, y + H)], uv = [[0, 0], [B / 1.85, 0], [B / 3.7, H / 3.7]]; if (s > 0) P.stit.tri(T[1], T[0], T[2], uv[1], uv[0], uv[2], KREM); else P.stit.tri(...T, ...uv, KREM); }
+  };
   const kuzel = ([cx, cz, R, H], y, c = STR) => { for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, d = (i + 1) / 16 * 6.2832, q = (e) => [cx + Math.cos(e) * (R + 0.8), y - 0.4, cz + Math.sin(e) * (R + 0.8)], T = [cx, y + H, cz]; P.krytina.tri(q(d), q(a), T, [2.2, 0], [0, 0], [1.1, R / 2.6], c); P.krytina.tri(q(a), q(d), [cx, y - 0.4, cz], [0, 0], [1, 0], [0.5, 1], DR); } b.rod([cx, y + H - 0.2, cz], [cx, y + H + 1.4, cz], 0.12, KOV, 6); };
-  for (const [id, B] of Object.entries(BUD)) { const obr = K.budovy[id]; if (!obr) continue; const y0 = yy(stred(obr)[1]), m = B.m || 'fas', c = B.c || KREM; if (m === 'fas') { steny(obr, y0 - 0.8, 0.8 + 2.9, 'fas', 0xcdb79a, 3.2, 3.7); steny(obr, y0 + 2.9, B.h - 2.9, 'fas', c, 3.2, 2.9); } else steny(obr, y0 - 0.8, B.h + 0.8, m, c, m === 'sklo' ? 4 : 2.6, m === 'sklo' ? 4 : 2.6);
+  for (const [id, B] of Object.entries(BUD)) { const obr = K.budovy[id]; if (!obr) continue; const y0 = yy(stred(obr)[1]), m = B.m || 'fas', c = B.c || KREM; if (m === 'fas') { steny(obr, y0 - 0.8, 0.8 + 2.9, 'fas', 0xcdb79a, 3.2, 3.7); if (B.h > 6) steny(obr, y0 + 2.9, B.h - 5.8, 'fas', c, 3.2, 2.9); steny(obr, y0 + Math.max(2.9, B.h - 2.9), Math.min(2.9, B.h - 2.9), 'hraz', c, 3.2, 2.9); } else steny(obr, y0 - 0.8, B.h + 0.8, m, c, m === 'sklo' ? 4 : 2.6, m === 'sklo' ? 4 : 2.6);
     { const T = THREE.ShapeUtils.triangulateShape(obr.map((p) => new THREE.Vector2(...p)), []); for (const [i, j, k] of T) { const A = (n) => [obr[n][0], y0 + B.h, obr[n][1]], cr = (obr[j][0] - obr[i][0]) * (obr[k][1] - obr[i][1]) - (obr[k][0] - obr[i][0]) * (obr[j][1] - obr[i][1]); b.tri(A(i), cr > 0 ? A(k) : A(j), cr > 0 ? A(j) : A(k), 0x6d6964); } }
-    for (const s of B.s || []) sedlo(s, y0 + B.h, m === 'fas' ? DR2 : c, B.sc || STR); for (const k of B.k || []) kuzel(k, y0 + B.h); }
+    for (const s of B.s || []) sedlo(s, y0 + B.h, m === 'fas' ? DR2 : c, B.sc || STR); for (const h of B.r || []) hreben(h, y0 + B.h, y0); for (const k of B.k || []) kuzel(k, y0 + B.h); }
+  akvamarin(P, b, JUH, (x, y, z, ry, w) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.12), textMat('HOTEL AKVAMARÍN', { bg: '#d8452c', fg: '#ffffff', w: 1024, h: 123, frame: false })); q.position.set(x, y, z); q.rotation.y = ry; G.add(q); });
   for (const [cx, cz, w, h, a] of K.male) { const q = (u, v) => [cx + u * Math.cos(a) - v * Math.sin(a), cz + u * Math.sin(a) + v * Math.cos(a)], O = [q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2)], y = yy(cz); steny(O, y - 0.5, 3.4, 'drevo', DR, 2.6, 2.6); sedlo([cx, cz, w, h, a * 57.2958, 0.55, 0], y + 2.9, DR2); }
 
   // ---------------------------------------------------------------- bazény: hladina, biely okraj, modrý pás obkladu
