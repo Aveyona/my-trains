@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.293.0', '27. 12. 2026', 'Nový vozeň na guľatinu Snps podľa výkresu: deväť párov klaníc, štyri hromady dreva, nakládka po zväzkoch, vlak s guľatinou, misie s drevom' ),
 		array( '0.292.0', '27. 12. 2026', 'Pri domoch a na ihriskách počuť ľudí: deti sa smejú a pokrikujú, susedia a ľudia na lavičke sa potichu rozprávajú, počuť loptu, hrable aj lopatu na sneh. Zvuky sú slabé, počuť ich len zblízka a hlasitosť sa mení v nastaveniach zvukov prírody a ľudí.' ),
 		array( '0.291.0', '27. 12. 2026', 'Skutočné farby fasád pri ďalších tratiach: Zvolen – Kozárovce, Horná Štubňa – Zvolen, Diviaky – Banská Bystrica, Galanta – Leopoldov – Lužianky, Jesenské – Plešivec, Nitra – Šurany a Nové Mesto nad Váhom – Myjava' ),
 		array( '0.290.0', '27. 12. 2026', 'Obce ožili: na detských ihriskách behajú deti, na športoviskách hrá partia s loptou, ľudia sedia na lavičkách, pracujú v záhradách a na poli, susedia sa rozprávajú a v zime odhŕňajú sneh. Kto kde je, závisí od hodiny, ročného obdobia a počasia.' ),
