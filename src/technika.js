@@ -135,14 +135,14 @@ export class Technika {
   /** vodič c zatrúbi na chodca */
   zatrub(c, l) { const [s, d] = this.h.ruch.smer(c); this.klakson(s, d, druh(c.k), l); }
   /** dvojtónový klaksón osobného auta, hlbší pri nákladnom */
-  klakson(s, d, k, l, kedy = 0) { const z = k === 'v' ? 0.68 : k === 'j' ? 1.35 : 1, a = 0.16 * (this.h.dnu() ? 0.6 : 1) / (1 + (d / 35) ** 1.4); for (const f of [415, 498]) this.ton1(this.h.snd.g.okolie, P.vlna(this.c, 77, 11, 0.6), f * z * 0.98, f * z, a, 0.015, l, kedy, s, 1200 + 4200 / (1 + d / 60)); }
+  klakson(s, d, k, l, kedy = 0) { const z = k === 'v' ? 0.68 : k === 'j' ? 1.35 : 1, a = 0.06 * (this.h.dnu() ? 0.5 : 1) / (1 + (d / 20) ** 1.5); for (const f of [415, 498]) this.ton1(this.h.snd.g.okolie, P.vlna(this.c, 77, 11, 0.6), f * z * 0.98, f * z, a, 0.015, l, kedy, s, 1200 + 4200 / (1 + d / 60)); }
   zavory(dt, set) {
     const { cars, ruch, snd } = this.h, n = this.n; let naj = null, cak = null; if (this.m) for (const g of cars.groups || []) {
       if (!g.G) continue; const b = this.zav.get(g); this.zav.set(g, g.k); const q = ruch.smer(g), d = q[1]; if (d > 170) continue; if (g.closed && (!cak || d < cak[1])) cak = [g, d]; if (!g.bar || b === undefined || b === g.k) continue; const a = (this.h.dnu() ? 0.6 : 1) / (1 + (d / 18) ** 1.4); if (g.k > 0 && g.k < 1 && (!naj || d < naj[1])) naj = [q, d, a, g.k > b ? 1 : 0];
       if (b <= 0 || b >= 1) ruch.ocel(snd.g.okolie, a * 0.35, 1.2, 0, q[0]); if (g.k >= 1 || g.k <= 0) { ruch.puk(snd.g.okolie, 'lowpass', 330, 1, a * 1.1, 0.1, 0, q[0]); [0, 0.13, 0.22].forEach((t, i) => ruch.ocel(snd.g.okolie, a * (0.5 - i * 0.15), 0.95 + i * 0.1, t, q[0])); }
     } if (this.zav.size > 80) this.zav.clear(); set(n.za.g, naj ? naj[2] * 0.12 : 0, 0.1); if (naj) { n.za.p.daj(naj[0][0], naj[0][2], 0.15); set(n.za.f, naj[3] ? 128 : 146, 0.3); }
     // v kolóne niekto stráca trpezlivosť
-    const c = cak && cars.cars.find((q) => !q.dead && !q.zr && q.v < 0.3 && q.x !== undefined && Math.hypot(q.x - cak[0].x, q.z - cak[0].z) < 45); if (!c) { this.dTr = Math.max(this.dTr, 9); return; } if ((this.dTr -= dt) > 0) return; this.dTr = 16 + R() * 34; const [s, d] = ruch.smer(c), k = druh(c.k), r = R(); if (r < 0.45) { this.klakson(s, d, k, 0.16); this.klakson(s, d, k, 0.2, 0.3); } else this.klakson(s, d, k, r < 0.8 ? 0.35 : 1.1);
+    const c = cak && cars.cars.find((q) => !q.dead && !q.zr && q.v < 0.3 && q.x !== undefined && Math.hypot(q.x - cak[0].x, q.z - cak[0].z) < 45); if (!c) { this.dTr = Math.max(this.dTr, 15); return; } if ((this.dTr -= dt) > 0) return; this.dTr = 40 + R() * 60; const [s, d] = ruch.smer(c), k = druh(c.k), r = R(); if (r < 0.45) { this.klakson(s, d, k, 0.16); this.klakson(s, d, k, 0.2, 0.3); } else this.klakson(s, d, k, r < 0.8 ? 0.35 : 1.1);
   }
   /** depo: trvalé zvuky stíchnu */
   ticho() { if (!this.c || this.c !== this.h.snd.c) return; const t = this.c.currentTime, n = this.n; for (const p of [n.zb.g, n.un.g, n.un2.g, n.sm.g, n.sm2.g, n.za.g, ...this.A.flatMap((v) => [v.m, v.pn.g, v.vo.g])]) p.setTargetAtTime(0, t, 0.1); this.m = null; }
