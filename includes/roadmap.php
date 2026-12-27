@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.318.0', '27. 12. 2026', 'Násypky na 37 skutočných miestach (lomy, bane, cementárne, silá, cukrovary) a nová úloha posunovača; stromy zo staníc už nezasahujú do koľají' ),
 		array( '0.317.0', '27. 12. 2026', 'Nový vozeň na nové autá Laaers: dva články s vlastnými nápravami, 12 áut na dvoch plošinách, červený a sivý, vlak s novými autami' ),
 		array( '0.316.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Michaľany – Humenné, Kapušany – Strážske, Plešivec – Muráň a Nové Zámky – Komárno, úseky sú v Map editore hotové' ),
 		array( '0.315.0', '27. 12. 2026', 'Vo väčších staniciach čaká na niektoré automatické vlaky nový rušňovodič. Pôvodný vystúpi, podajú si ruky a nový nastúpi do kabíny. Vlaky na začiatku a na konci cesty prejdú dve upratovačky, jedna zametá a druhá utiera. Prídu aj do tvojho osobného vlaku, keď v stanici dlhšie stojíš. Odchod nezdržia.' ),

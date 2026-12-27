@@ -5,6 +5,7 @@ import { druhMisie } from './grafikon.js';
 import { poriadok, hm } from './cestovny.js';
 import { naplanuj, naKolaj } from './praca.js';
 import { naNasypku } from './nasypka.js';
+import { STANICE_S_NASYPKOU } from './posun.js';
 import { typ as zakTyp } from './moje.js';
 import { cestaStanic } from './cestovny.js';
 import { ODPRAC } from './havarie.js';
@@ -63,8 +64,8 @@ export const VYBER = {
   // --- posunovač: úlohy s vozňami v jednej stanici
   vyPosun(T, g) {
     const e = this.h.esc, y = this.vy, S = this.h.store, R = this.h.rusne().filter((r) => !jeVozen(r.id) && !r.udrzba), mam = (id) => R.some((r) => r.id === id), s0 = this.st[y.st]; let rus = S.get('jrusp', ''); if (!mam(rus)) rus = ['742', '720', '736', '735', '210', '110', '771', '770', '721', '751'].find(mam) || (R[0] || {}).id;
-    const blizko = [...new Set(this.h.stojace().map((q) => q[1]))].filter((i) => this.st[i] && i !== y.st && this.volna(i)).sort((a, b) => Math.hypot((this.st[a].lon - s0.lon) * 0.66, this.st[a].lat - s0.lat) - Math.hypot((this.st[b].lon - s0.lon) * 0.66, this.st[b].lat - s0.lat)).slice(0, 6);
-    T.innerHTML = `<label>Rušeň <select data-s="rus">${moznosti(skupiny(R, KAT_RUSNE, katRusna), rus, e)}</select></label><p>Dostaneš samotný rušeň a úlohu: pristaviť vozne, zostaviť vlak alebo vyradiť vozeň. Navigátor postaví výhybky a povie ti, kam ísť. Vlaky jazdia ďalej, preto si pred hlavnou koľajou over, či je voľná.</p><p class="odme">${suma(130)} až ${suma(260)} · 60 až 100 XP za úlohu</p>${blizko.length ? `<div class="cps"><div class="lab">Väčšie stanice v okolí s koľajami na posun</div>${blizko.map((i) => `<button data-n="${i}"><b>${e(this.meno(i))}</b></button>`).join('')}</div>` : ''}`;
+    const blizko = [...new Set(this.h.stojace().map((q) => q[1]))].filter((i) => this.st[i] && i !== y.st && this.volna(i)).sort((a, b) => Math.hypot((this.st[a].lon - s0.lon) * 0.66, this.st[a].lat - s0.lat) - Math.hypot((this.st[b].lon - s0.lon) * 0.66, this.st[b].lat - s0.lat)).slice(0, 6), dial = (i) => Math.hypot((this.st[i].lon - s0.lon) * 0.66, this.st[i].lat - s0.lat), NS = STANICE_S_NASYPKOU.map((n) => this.st.findIndex((q) => q.name === n)).filter((i) => i >= 0), nasyp = NS.filter((i) => i !== y.st && this.volna(i)).sort((a, b) => dial(a) - dial(b)).slice(0, 6), tu = NS.includes(y.st);
+    T.innerHTML = `<label>Rušeň <select data-s="rus">${moznosti(skupiny(R, KAT_RUSNE, katRusna), rus, e)}</select></label><p>Dostaneš samotný rušeň a úlohu: ${tu ? '<b>naložiť vozne na násypke</b>, ' : ''}pristaviť vozne, zostaviť vlak alebo vyradiť vozeň. Navigátor postaví výhybky a povie ti, kam ísť. Vlaky jazdia ďalej, preto si pred hlavnou koľajou over, či je voľná.</p><p class="odme">${suma(130)} až ${suma(260)} · 60 až 100 XP za úlohu</p>${blizko.length ? `<div class="cps"><div class="lab">Väčšie stanice v okolí s koľajami na posun</div>${blizko.map((i) => `<button data-n="${i}"><b>${e(this.meno(i))}</b></button>`).join('')}</div>` : ''}${nasyp.length ? `<div class="cps"><div class="lab">Najbližšie stanice s násypkou (lom, baňa, cementáreň, silo)</div>${nasyp.map((i) => `<button data-n="${i}"><b>${e(this.meno(i))}</b></button>`).join('')}</div>` : ''}`;
     g.textContent = 'Začať posun'; g.disabled = !rus; T.querySelector('[data-s="rus"]').onchange = (ev) => { rus = ev.target.value; S.set('jrusp', rus); }; T.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { y.st = +b.dataset.n; y.M = y.C = null; this.vyKresli(this.vyKarta); }; });
     g.onclick = async () => { await this.vyStart(g, { zac: y.st, voz: [], rus, posun: 1 }); if (this.h.S.run && !this.cp) this.h.posun(); };
   },

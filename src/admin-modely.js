@@ -8,7 +8,8 @@ import { ROZ } from './modely/vagony/spolocne.js';
 import { Vlak } from './vlak.js';
 import { Builder } from './build.js';
 import { Net } from './net.js';
-import { World } from './world.js';
+import { World, textMat } from './world.js';
+import { NASYPKY, NAKLAD } from './modely/stavby/nasypky.js';
 import { tvar } from './trolej.js';
 import { Trees } from './nature.js';
 import { STROMY } from './stromy.js';
@@ -48,6 +49,7 @@ daj('ZAV', 'Trať', 'Priecestie so závorami', 'src/premavka.js', () => { const 
 NAZVY.forEach((n, i) => daj('A' + i, 'Cestné vozidlá', n, 'src/vozidla.js', () => { const g = model(i, true), C = g.attributes.color, M = g.attributes.mt, f = new THREE.Color([0xc23a2a, 0x2f6db5, 0xf0f0ee, 0x3b7a4a, 0xd98a1e, 0x5d646b, 0x243a5e, 0xc9b27a, 0x7a2a1c, 0xe9eaec, 0x2f5f3f, 0x9c1f1f, 0x3b7a4a, 0xf2dc2a, 0xb81c16, 0xeef0f2, 0xb02a22, 0xd9762a, 0x2f6db5, 0x2f6b3f, 0x5d646b, 0x3f6f9a, 0xe87a1c][i]); for (let k = 0; k < C.count; k++) if (M.getX(k) < 0.5) C.setXYZ(k, f.r, f.g, f.b); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.25 })); }));
 for (const u of UKAZKY) daj('I' + u[0], 'Športoviská', DRUHY_IHRISK[u[0]], 'src/ihriska.js', () => ukazka(u));
 for (const [k, z] of Object.entries(ZVERI)) daj('Z' + k, 'Zvieratá', z.nazov, 'src/modely/zvierata/zviera.js', () => zver(k), z.plemena.join(', ')); for (const [k, [n]] of Object.entries(DRUHY_ZVERI)) daj('Z' + k, 'Zvieratá', n, 'src/zver-model.js', () => zverina(k));
+for (const [k, n] of Object.entries(NAKLAD)) { const L = NASYPKY.filter((m) => m.naklad === k), v = L.find((m) => m.d.h) || L[0]; if (v) daj('Y' + k, 'Násypky', 'Násypka: ' + n.n, 'src/modely/stavby/nasypky.js', () => { const w = svet(), q = v.postav(v.nazov, textMat); q.G.add(new THREE.Mesh(q.b.build(), w.m.stat)); return q.G; }, L.map((m) => m.nazov).join(', ')); }
 let TR = null; STROMY.forEach((n, i) => daj('S' + i, 'Stromy', n, 'src/stromy.js', () => { TR = TR || new Trees(R, new THREE.Scene()); const t = TR.types[i], G = new THREE.Group(); G.add(new THREE.Mesh(t.leaf, t.leafM.material), new THREE.Mesh(t.trunk, t.trunkM.material)); return G; }));
 daj('L1', 'Ľudia', 'Cestujúci', 'src/modely/vagony/ludia.js', () => { const L = new Ludia(12); for (let i = 0; i < 6; i++) L.stoji((i - 2.5) * 0.75, 0, 0, 0); return new THREE.Mesh(L.build(), LIN); }); daj('L2', 'Ľudia', 'Sprievodca', 'src/modely/vagony/ludia.js', () => { const g = sprievodca(LIN); g.userData.hyb(0, 0, 0); return g; });
 
