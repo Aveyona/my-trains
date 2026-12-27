@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.330.0', '27. 12. 2026', 'Na nástupišti občas čaká školský výlet v reflexných vestách s učiteľkou alebo partia turistov s ruksakmi. Na konci nástupišťa stoja fotografi, fotia vlaky a zamávajú ti, keď zahúkaš. Cestujúcemu na vozíku pomôže zamestnanec nastúpiť po rampe. Pribudli aj psy na vodítku na nástupišti a pes ležiaci v uličke vozňa.' ),
 		array( '0.329.0', '26. 12. 2026', 'Opravené farby fasád, ktoré boli pri niektorých tratiach posunuté na susedný dom, a doplnených ďalších asi 130 domov' ),
 		array( '0.328.0', '27. 12. 2026', 'Nové vozne na zvitky plechu Shimmns podľa katalógu ZSSK Cargo: modrý a biely, plachta sa skladá ako harmonika' ),
 		array( '0.327.0', '27. 12. 2026', 'Keď si medzi cestujúcimi, občas prejde vozňom revízor a kontroluje lístky. Kto ho nemá, vyhovára sa a zaplatí alebo v ďalšej stanici vystúpi. Pribudla aj udalosť Čierny pasažier: v stanici ho prevezme hliadka a rozhodneš, či sa má zisťovať totožnosť.' ),
