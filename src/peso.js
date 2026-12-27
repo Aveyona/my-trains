@@ -17,7 +17,7 @@ const kam = (dx, dz) => Math.atan2(-dx, -dz);
 const NAJ = 24; // koľko vozidiel aj s rušňom uloží server (MYTN_MAX_VOZNOV)
 export class Peso {
   /** h = rozhranie hry z main.js */
-  constructor(h) { Object.assign(this, { h, on: false, x: 0, y: 0, z: 0, vy: 0, bob: 0, krm: 0, vo: null, L: [], tL: 0, tN: 0, tri: null, caka: 0, ini: new Map(), way: null, kabiny: new Map(), dl: 3.6, dk: 3.6, tretia: h.store.get('pesoPohlad', 1), pa: 0, pw: 0, pf: 0, pt: 0, fig: null }); }
+  constructor(h) { Object.assign(this, { h, on: false, x: 0, y: 0, z: 0, vy: 0, bob: 0, krm: 0, vo: null, L: [], tL: 0, tN: 0, tri: null, caka: 0, ini: new Map(), way: null, kabiny: new Map(), dl: 3.6, dk: 3.6, tretia: h.store.get('pesoPohlad', 1), vid: new WeakMap(), pa: 0, pw: 0, pf: 0, pt: 0, fig: null }); }
 
   // ---------------------------------------------------------------- vozidlá v okolí
   /** všetky vozidlá do r metrov: { G, L = polovica dĺžky, typ, id, V, cislo, v, a pri rušni lok, sek, spec, pri vozni car } */
@@ -168,6 +168,9 @@ export class Peso {
   /** súprava o (H je predné spriahadlo) tak, aby rušeň i bol na čele: { voz, P, H } */
   otoc(o, i, ids) { const cis = (p) => ({ e: p.e, d: p.d }), nl = o.nakl ?? o.nl ?? ''; if (!i) return { voz: ids.slice(1), nl: nl.slice(1), P: o.P.map(cis), H: { e: o.H.e, s: o.H.s, d: o.H.d } }; const w = o.voz[o.voz.length - 1], K = o.at(w.D + w.z.len / 2), P = o.P.slice(Math.max(0, o.P.indexOf(K.p))).map(cis).reverse().map((p) => ({ e: p.e, d: -p.d })); return { voz: ids.slice(0, -1).reverse(), nl: [...nl.slice(0, -1)].reverse().join(''), P, H: obrat(K) }; }
 
+  /** stojí hráč na nástupišti? */
+  naPerone() { const { ces, world } = this.h; return world.platforms.some((p) => { const q = p.rows[p.rows.length >> 1]; return p.rows.length > 1 && Math.abs(q[0] - this.x) + Math.abs(q[1] - this.z) < ces.os(p).L + 40 && !!ces.naPerone(p, this.x, this.z, 0.4); }); }
+
   // ---------------------------------------------------------------- každý snímok
   /** f, r = chôdza vpred a vpravo, beh 0/1 */
   krok(dt, f, r, beh, noc) {
@@ -175,7 +178,7 @@ export class Peso {
     if (this.drzY > 0) { this.drzY -= dt; this.tri = null; this.postava(dt); return; } // po návrate počká, kým sa dokreslí okolie
     if ((this.tN += dt) > 0.2) { this.tN = 0; this.panel(); } if (this.caka && !this.vo) f = r = 0; if (this.vo) { this.postava(dt); return this.vnutri(dt, f, r, beh, noc); }
     if ((this.tL -= dt) <= 0) { this.tL = 0.35; this.L = this.vozidla(); }
-    for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q), s = m.x < 0 ? -1 : 1; if (Math.abs(m.x) > 1.7 || Math.abs(m.z) > q.L + 0.2) continue; const p = q.G.localToWorld(v.set(s * 2.1, 0, m.z)); this.x = p.x; this.z = p.z; if (Math.abs(q.v) > 0.3 && performance.now() - (this.tU || 0) > 4000) { this.tU = performance.now(); this.h.snd.hit(0.4, 80); this.h.toast('Pozor, vlak! Na poslednú chvíľu si uskočil.', 'bad'); } }
+    for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q), s = m.x < 0 ? -1 : 1; const od = this.vid.get(q.G), zije = od !== undefined && performance.now() - od > 600; if (od === undefined) this.vid.set(q.G, performance.now()); /* vlak, ktorý sa zjavil priamo na hráčovi, ho len odsunie */ if (Math.abs(m.x) > 1.7 || Math.abs(m.z) > q.L + 0.2) continue; if (Math.abs(q.v) > 1.4 && zije && this.h.zrazeny && (Math.abs(m.x) < 1.4 || ((f || r) && !this.naPerone()))) return this.h.zrazeny(Math.abs(q.v)); const p = q.G.localToWorld(v.set(s * 2.1, 0, m.z)); this.x = p.x; this.z = p.z; if (Math.abs(q.v) > 0.3 && performance.now() - (this.tU || 0) > 4000) { this.tU = performance.now(); this.h.snd.hit(0.4, 80); this.h.toast('Pozor, vlak! Na poslednú chvíľu si uskočil. Drž sa ďalej od kraja.', 'bad'); } }
     if (f || r) {
       const l = Math.hypot(f, r), d = (beh ? 5 : 1.9) * Math.min(1, l) * Math.min(dt, 0.1), n = Math.ceil(d / 0.25), yaw = this.h.look.yaw, s = Math.sin(yaw), c = Math.cos(yaw), dx = (-s * f + c * r) / l * d / n, dz = (-c * f - s * r) / l * d / n, stoji = this.volne(this.x, this.z), pl = this.h.ploty();
       for (let i = 0; i < n; i++) { let ok = 0; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) { if (!a && !b) continue; const X = this.x + a, Z = this.z + b; if ((stoji && !this.volne(X, Z)) || cezPlot(pl, this.x, this.z, X, Z)) continue; const h = this.podlaha(X, Z, this.y); if (h === null) continue; this.x = X; this.z = Z; ok = 1; if (h > this.y) this.y = h; break; } if (!ok) { if (this.vkroc(dx, dz)) return; break; } this.krm += d / n; }

@@ -213,3 +213,18 @@ function mytn_zver_trat( $uid, $now ) {
 	$n = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + %d WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", MYTN_ZVER_MS, $uid ) ); // phpcs:ignore WordPress.DB
 	return array( 'ok' => true, 'ms' => $n ? MYTN_ZVER_MS : 0 );
 }
+
+const MYTN_PODVLAK = array( 4000, 100 ); // pokuta v € a strata XP, keď hráč pešo vojde pod idúci vlak
+
+/** Hráč vošiel pešo pod idúci vlak: je na vine, dostane pokutu a misia sa mu končí. */
+function mytn_podvlakom( $uid, $now ) {
+	global $wpdb;
+	if ( ! mytn_smie_odmenu( $uid ) || $now - (float) get_user_meta( $uid, 'mytn_podvlakom', true ) < 20000 ) {
+		return array( 'peniaze' => 0, 'xp' => 0, 'profil' => mytn_profil( $uid ) );
+	}
+	update_user_meta( $uid, 'mytn_podvlakom', $now );
+	mytn_pripis( $uid, 0, 0, 0, false, 'podvlakom', false );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", MYTN_PODVLAK[0], MYTN_PODVLAK[1], MYTN_PODVLAK[1], $uid ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide'", $now, $uid ) ); // phpcs:ignore WordPress.DB
+	return array( 'peniaze' => MYTN_PODVLAK[0], 'xp' => MYTN_PODVLAK[1], 'profil' => mytn_profil( $uid ) );
+}
