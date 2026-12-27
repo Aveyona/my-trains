@@ -13,6 +13,7 @@ const MYTN_UDALOSTI = array(
 	'hrozba'    => array( 400, 1200, 60, 60 ),
 	'vytrznik'  => array( 120, 350, 20, 40 ),
 	'zlodej'    => array( 140, 400, 20, 45 ),
+	'ciernyp'   => array( 110, 320, 18, 38 ),
 	'dieta'     => array( 140, 300, 25, 35 ),
 	'porod'     => array( 260, 700, 40, 50 ),
 	'infarkt'   => array( 220, 600, 35, 45 ),
