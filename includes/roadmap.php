@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.272.0', '27. 12. 2026', 'Skutočné farby fasád pri trati Žilina – Púchov, úsek je v Map editore hotový' ),
 		array( '0.271.0', '27. 12. 2026', 'Tichšie autá: sirény sanitiek, hasičov a polície v premávke aj klaksóny pri priecestí sú len v pozadí a trúbi sa zriedkavejšie' ),
 		array( '0.270.0', '27. 12. 2026', 'Garáže a domy bez overenej farby už nemajú krikľavo zelené a žlté steny' ),
 		array( '0.269.0', '27. 12. 2026', 'Ďalších 720 domov pri tratiach má skutočnú farbu fasády (spolu 2 270), v Map editore pribudli hotové úseky na západe, strede, Orave, Kysuciach a pod Tatrami' ),
