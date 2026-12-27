@@ -92,7 +92,7 @@ export class World {
     return b.build();
   }
 
-  reset() { if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.brany = []; this.plochy = []; this.stropy = []; this.skryte = []; this.dlazby = []; this.oblasti = []; this.bezMostov = []; this.domin = []; }
+  reset() { this.zahod(); if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.predl = new Set(); this.brany = []; this.plochy = []; this.stropy = []; this.skryte = []; this.dlazby = []; this.oblasti = []; this.bezMostov = []; this.domin = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   /** stojí bod v dome z mapy alebo bližšie než r? Kým mapa nie je načítaná, null */
   domMapa(x, z, r = 0.3) {
@@ -108,7 +108,7 @@ export class World {
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
   dispose(g) { this.scene.remove(g); if (this.brany && g.userData.klic) this.brany = this.brany.filter((q) => q.klic !== g.userData.klic); g.traverse((o) => { if (o.geometry && o.geometry !== this.sleeperG && o.geometry !== this.mastG && o.geometry !== this.signG && !o.geometry.userData.spol) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
   put(x, z, kind, v) {
-    const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (!this.pieces.has(k)) this.pieces.set(k, { runs: [], plats: [], blds: [], sigs: [], stops: [], decks: [], tubes: [], cross: [], zn: [] }); this.pieces.get(k)[kind].push(v);
+    const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (this.robS && this.robS.k === k) this.zahod(); if (!this.pieces.has(k)) this.pieces.set(k, { runs: [], plats: [], blds: [], sigs: [], stops: [], decks: [], tubes: [], cross: [], zn: [] }); this.pieces.get(k)[kind].push(v);
     const g = this.loaded.get(k); if (g) { this.dispose(g); this.loaded.delete(k); }
   }
 
@@ -168,8 +168,8 @@ export class World {
       if (m.plocha) this.plochy.push({ c: stred(m.plocha), r: Math.hypot(m.plocha[1] - m.plocha[0], m.plocha[3] - m.plocha[2]) / 2, y: y + m.zem, ob: ob(m.plocha) }); if (m.dominanta) this.domin.push([x, z, m.dominanta]); const c = m.stred ? W(...m.stred) : stred(m.casti[0]); this.put(c[0], c[1], 'blds', { st, l: m.podlazia, pts, c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), y, m, x, z, ux, uz });
     }
   }
-  predloha(glowN, G, x, ox, oz) {
-    const M = materialy(), { G: g, b, o, t, svetla, lampy } = x.m.postav(x.m.nazov, textMat); for (const [u, h, v] of lampy || []) this.LA.push([x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, -0.17]); for (const [q, m] of [[b, this.m.stat], [o, M.omietka], [t, M.tehla]]) { const e = new THREE.Mesh(q.build(), m); e.castShadow = e.receiveShadow = true; g.add(e); }
+  * predloha(glowN, G, x, ox, oz) {
+    const M = materialy(), { G: g, b, o, t, svetla, lampy } = x.m.postav(x.m.nazov, textMat); yield; for (const [u, h, v] of lampy || []) this.LA.push([x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, -0.17]); for (const [q, m] of [[b, this.m.stat], [o, M.omietka], [t, M.tehla]]) { const e = new THREE.Mesh(q.build(), m); e.castShadow = e.receiveShadow = true; g.add(e); yield; }
     g.position.set(x.x - ox, 0, x.z - oz); g.rotation.y = Math.atan2(-x.uz, x.ux); G.add(g); for (const [u, h, v, w, d] of svetla) glowN.box(x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, w, 0.05, d, 0xffedc4, g.rotation.y);
   }
 
@@ -208,44 +208,51 @@ export class World {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); if (uvs) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g;
   }
 
-  build(key) {
+  /** postaví štvorec naraz */
+  build(key) { this.zahod(); const it = this.stavaj(key); for (;;) { const q = it.next(); if (q.done) return q.value; } }
+  /** rozrobený štvorec sa zahodí: pribudli mu koľaje, alebo treba stavať naraz */
+  zahod() { const r = this.robS; this.robS = null; if (r && r.G) this.dispose(r.G); }
+  /** postaví štvorec po krokoch, aby príprava stanice nezastavila obraz; do scény sa pridá až hotový */
+  * stavaj(key) {
     const sada = {}, SD = (v) => { const k = this.vrstvy ? v : 'vse'; return sada[k] || (sada[k] = { b: new Builder(), glow: new Builder(), glowN: new Builder(), T: new Cisla(), LA: [], v }); };
-    const d = this.pieces.get(key), [cx, cz] = key.split(',').map(Number), ox = cx * C, oz = cz * C, G = new THREE.Group(); G.position.set(ox, 0, oz);
+    const d = this.pieces.get(key), [cx, cz] = key.split(',').map(Number), ox = cx * C, oz = cz * C, G = new THREE.Group(); G.position.set(ox, 0, oz); if (this.robS) this.robS.G = G;
     const add = (g, m, cast, recv = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = recv; G.add(o); return o; };
     /* v editore má každá vrstva vlastné siete, v hre je všetko spolu */ const vo = (v, fn) => { const q = SD(v), n = G.children.length; this.T = q.T; this.LA = q.LA; fn(q.b, q.glow, q.glowN); if (this.vrstvy) for (let j = n; j < G.children.length; j++) G.children[j].traverse((o) => o.layers.set(VR[v])); };
+    const voP = function* (v, fn) { const q = SD(v), n = G.children.length; this.T = q.T; this.LA = q.LA; yield* fn.call(this, q.b, q.glow, q.glowN); if (this.vrstvy) for (let j = n; j < G.children.length; j++) G.children[j].traverse((o) => o.layers.set(VR[v])); }.bind(this); // to isté po krokoch
     this.ED = this.vrstvy ? (G.userData.ed = []) : null;
-    if (d.runs.length) vo('kolaje', () => {
+    if (d.runs.length) yield* voP('kolaje', function* () {
       add(this.sweep(d.runs, [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]], ox, oz, true), this.m.ballast, false);
-      const R = 0.7535, top = [], side = [];
+      yield; const R = 0.7535, top = [], side = [];
       for (const s of [-R, R]) { top.push([s - 0.036, 0, s + 0.036, 0]); side.push([s - 0.036, -0.045, s - 0.036, 0], [s - 0.012, -0.15, s - 0.012, -0.045], [s - 0.072, -0.17, s - 0.012, -0.145], [s + 0.036, 0, s + 0.036, -0.045], [s + 0.012, -0.045, s + 0.012, -0.15], [s + 0.012, -0.145, s + 0.072, -0.17]); }
-      add(this.sweep(d.runs, top, ox, oz), this.m.top, false); add(this.sweep(d.runs, side, ox, oz), this.m.side, false);
+      add(this.sweep(d.runs, top, ox, oz), this.m.top, false); yield; add(this.sweep(d.runs, side, ox, oz), this.m.side, false);
       // podvaly
       const S = [], q = new THREE.Quaternion(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
       for (const r of d.runs) {
-        const e = this.net.edges[r.e];
+        yield; const e = this.net.edges[r.e];
         for (let i = 1; i < r.pts.length; i++) {
           const a = r.pts[i - 1], b = r.pts[i], L = b[2] - a[2], h = Math.atan2(b[0] - a[0], b[1] - a[1]);
           for (let s = Math.ceil(a[2] / 0.61) * 0.61; s < b[2]; s += 0.61) { const k = (s - a[2]) / L; S.push([a[0] + (b[0] - a[0]) * k - ox, a[5] + (b[5] - a[5]) * k - 0.002 * (r.e % 6), a[1] + (b[1] - a[1]) * k - oz, h, e.main, Math.atan2(a[5] - b[5], L)]); }
         }
       }
       const sl = new THREE.InstancedMesh(this.sleeperG, this.m.sleeper, S.length), cA = new THREE.Color(0x8d8a83);
-      const eu = new THREE.Euler(0, 0, 0, 'YXZ'); S.forEach((s, i) => { q.setFromEuler(eu.set(s[5], s[3], 0)); m.compose(v.set(s[0], s[1], s[2]), q, one); sl.setMatrixAt(i, m); sl.setColorAt(i, cA); });
-      sl.receiveShadow = true; sl.computeBoundingSphere(); G.add(sl); G.userData.sleepers = sl;
-    }); if (d.runs.length) { this.SL = []; G.userData.klic = key; vo('trakcia', (b) => trolej(this, b, d.runs, G, ox, oz, key)); }
+      const eu = new THREE.Euler(0, 0, 0, 'YXZ'); for (let i = 0; i < S.length; i++) { const s = S[i]; if (!(i & 255)) yield; q.setFromEuler(eu.set(s[5], s[3], 0)); m.compose(v.set(s[0], s[1], s[2]), q, one); sl.setMatrixAt(i, m); sl.setColorAt(i, cA); }
+      sl.receiveShadow = true; yield; sl.computeBoundingSphere(); G.add(sl); G.userData.sleepers = sl;
+    }); if (d.runs.length) { this.SL = []; G.userData.klic = key; yield; yield* voP('trakcia', (b) => trolej(this, b, d.runs, G, ox, oz, key)); }
     const SL = this.SL || []; this.SL = null;
-    vo('kolaje', (b) => { for (const p of d.decks) this.deck(b, p, ox, oz); for (const p of d.tubes) this.tube(G, p, ox, oz); });
-    vo('stanice', (b, glow, glowN) => { for (const p of d.plats) this.platform(b, glowN, G, p, ox, oz); });
+    yield* voP('kolaje', function* (b) { for (const p of d.decks) { this.deck(b, p, ox, oz); yield; } for (const p of d.tubes) { this.tube(G, p, ox, oz); yield; } });
+    yield* voP('stanice', function* (b, glow, glowN) { for (const p of d.plats) { this.platform(b, glowN, G, p, ox, oz); yield; } });
+    const upP = (v, y, fn) => voP(v, function* (b, glow, glowN) { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; yield* fn.call(this, b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
     const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
-    for (const x of d.blds) if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) up('stanice', x.y, (b, glow, glowN) => this.building(b, glowN, G, x, ox, oz));
-    for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * 2.36, s.z + s.fx * 2.36, s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); }
+    for (const x of d.blds) { yield; if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) yield* upP('stanice', x.y, function* (b, glow, glowN) { if (x.m) yield* this.predloha(glowN, G, x, ox, oz); else this.building(b, glowN, G, x, ox, oz); }); } yield;
+    for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * 2.36, s.z + s.fx * 2.36, s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); yield; }
     for (const s of d.stops) this.obj('zarazadlo', s.x, s.z, s.y - 0.5, 1.6, 2); for (const [l, k] of [[d.decks, 'most'], [d.tubes, 'tunel']]) for (const q of l) { const p = this.net.at(q.e, (q.a + q.b) / 2); this.obj(k, p.x, p.z, this.net.y(q.e, (q.a + q.b) / 2) - 1.8, 2.6, k === 'most' ? 1.6 : 8, { dl: q.L }); }
     for (const s of d.stops) up('kolaje', s.y, (b) => this.buffer(b, s, ox, oz));
     vo('trakcia', (b, glow, glowN) => { for (const [x, y, z] of SL) glowN.box(x, y, z, 0.36, 0.05, 0.36, 0xffe2ae); });
-    vo('navestidla', (b) => { for (const z of d.zn) znacka(b, this.T, z, this, ox, oz); });
+    yield* voP('navestidla', function* (b) { for (const z of d.zn) { znacka(b, this.T, z, this, ox, oz); yield; } });
     G.userData.lamps = [];
-    for (const q of Object.values(sada)) vo(q.v, () => {
+    for (const q of Object.values(sada)) yield* voP(q.v, function* () {
       if (q.LA.length) G.add(lampy(q.LA.map((q) => [q[0], q[1], q[2], q[4] || [0, 0, 0, 0].fill(q[3] - 0.14)])));
-      if (!q.T.empty) add(q.T.build(), cisloMat(), false); if (!q.b.empty) add(q.b.build(), this.m.stat, true); if (!q.glow.empty) add(q.glow.build(), this.m.glow, false, false);
+      yield; if (!q.T.empty) add(q.T.build(), cisloMat(), false); yield; if (!q.b.empty) add(q.b.build(), this.m.stat, true); yield; if (!q.glow.empty) add(q.glow.build(), this.m.glow, false, false);
       if (!q.glowN.empty) { const o = add(q.glowN.build(), this.m.glow, false, false); o.visible = this.night > 0.4; G.userData.lamps.push(o); }
     });
     this.ED = null;
@@ -320,7 +327,7 @@ export class World {
     let ar = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; ar += p[0] * q[1] - q[0] * p[1]; }); const s = ar < 0 ? -1 : 1; P.forEach((p, i) => { const q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.floor(L / 2.9); if (n < 2) return; const dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L; for (let k = 1; k < n; k += 3) { const t = k * L / n; fn(p[0] + dx * t, p[1] + dz * t, dz * s, -dx * s); } });
   }
   building(b, glow, G, x, ox, oz) {
-    if (x.m) return this.predloha(glow, G, x, ox, oz); if (x.nad) return this.nadTratou(b, glow, G, x, ox, oz);
+    if (x.nad) return this.nadTratou(b, glow, G, x, ox, oz);
     let pts = x.pts.map((p) => [p[0] - ox, p[1] - oz]); let ar = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar < 0) pts = pts.reverse();
     const lv = Math.max(1, x.l), H = lv * 3.5 + 0.5, B = GROUND_Y - 0.1, wall = 0xd8bf86, base = 0x8d867a;
     // najdlhšia stena = os strechy
@@ -377,8 +384,9 @@ export class World {
 
   setNight(n) { this.night = n; for (const g of this.loaded.values()) for (const o of g.userData.lamps || []) o.visible = n > 0.4; }
 
-  update(cam, max = 1) {
-    (this.vozovky || (this.vozovky = new Vozovky(this))).update(cam);
+  /** max = koľko štvorcov naraz; davky = namiesto celého štvorca len toľko, čo sa stihne za pár milisekúnd */
+  update(cam, max = 1, davky = 0) {
+    (this.vozovky || (this.vozovky = new Vozovky(this))).update(cam, davky && !this.vrstvy);
     const R = Math.ceil(this.range / C), cx = Math.floor(cam.x / C), cz = Math.floor(cam.z / C), todo = [];
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
       const k = (cx + a) + ',' + (cz + b), d = Math.hypot((cx + a + 0.5) * C - cam.x, (cz + b + 0.5) * C - cam.z);
@@ -388,7 +396,11 @@ export class World {
     for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
     this.opravStoziare();
-    const tS = performance.now(); this.stavalo = false; for (const [, k] of todo.slice(0, max)) { this.stavalo = true; const g = this.build(k); g.userData.bezMapy = this.domMapa(g.position.x + C / 2, g.position.z + C / 2) === null; this.loaded.set(k, g); this.scene.add(g); if (max > 1 && performance.now() - tS > 60) break; }
+    const hotovo = (k, g) => { g.userData.bezMapy = this.domMapa(g.position.x + C / 2, g.position.z + C / 2) === null; this.loaded.set(k, g); this.scene.add(g); };
+    const tS = performance.now(); this.stavalo = false; if (davky && !this.vrstvy) {
+      const lim = todo.length && todo[0][0] < 320 ? 7 : 2.5; if (!this.robS && todo.length) { this.robS = { k: todo[0][1], G: null }; this.robS.it = this.stavaj(todo[0][1]); }
+      if (this.robS) { this.stavalo = true; let q; do q = this.robS.it.next(); while (!q.done && performance.now() - tS < lim); if (q.done) { const k = this.robS.k; this.robS = null; if (this.loaded.has(k)) this.dispose(q.value); else hotovo(k, q.value); } }
+    } else for (const [, k] of todo.slice(0, max)) { this.stavalo = true; hotovo(k, this.build(k)); if (max > 1 && performance.now() - tS > 60) break; }
     for (const [k, g] of this.loaded) {
       const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
       if (g.userData.sleepers) g.userData.sleepers.visible = d < 900;

@@ -7,6 +7,7 @@ const HTML = '<div class="nc"><b>My Trains</b><p role="status">Načítavam hru�
 export class Nacitanie {
   constructor() {
     this.el = document.getElementById('mytn-nac'); if (!this.el) { this.el = document.createElement('div'); this.el.id = 'mytn-nac'; document.body.append(this.el); } if (!this.el.firstElementChild) this.el.innerHTML = HTML;
+    { const d = document.createElement('div'); d.className = 'dlho'; d.textContent = 'Trvá to dlhšie ako zvyčajne. Pri prvom spustení si prehliadač pripravuje grafiku, nechaj ho chvíľu pracovať.'; this.q('.nc').append(d); } /* ukáže sa samo po 25 s, aj keď je hra práve zaneprázdnená */
     this.p = 0; this.on = !this.el.hidden; this.od = performance.now(); this.tip(); this.casovac = setInterval(() => this.on && this.tip(), 6000);
   }
   q(s) { return this.el.querySelector(s); }
@@ -15,6 +16,9 @@ export class Nacitanie {
   stav(p, text) { if (!this.on) return; this.p = Math.max(this.p, Math.min(1, p)); this.el.classList.add('js'); this.el.style.setProperty('--p', this.p.toFixed(3)); const e = this.q('p'); if (text && e.textContent !== text) e.textContent = text; }
   otvor(text) { if (this.on) { this.stav(0, text); return; } this.on = true; this.p = 0; this.od = performance.now(); this.el.classList.remove('von'); this.el.hidden = false; this.tip(); this.stav(0.02, text); }
   zavri() { if (!this.on) return; this.on = false; this.el.classList.add('von'); setTimeout(() => { if (!this.on) this.el.hidden = true; }, 450); }
+  /** správa hráčovi namiesto tipov; tl = [[nápis, funkcia], …] */
+  sprava(h, tl = []) { let e = this.q('.spr'); if (!e) { e = document.createElement('div'); e.className = 'spr'; e.setAttribute('role', 'alert'); this.q('.nc').append(e); } e.innerHTML = h; this.el.classList.add('sp'); if (tl.length) { const d = document.createElement('div'); for (const [t, fn] of tl) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; d.append(b); } e.append(d); } }
+  bezSpravy() { const e = this.q('.spr'); if (e) e.remove(); this.el.classList.remove('sp'); }
   /** nechá prehliadač nakresliť stav pred dlhou prácou */
   dych() { return new Promise((r) => { let h = 0; const k = () => { if (!h) { h = 1; r(); } }; requestAnimationFrame(() => setTimeout(k, 0)); setTimeout(k, 120); }); }
 }
