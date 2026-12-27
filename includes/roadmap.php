@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.348.0', '27. 12. 2026', 'Dvere, ktoré otvoríš alebo zavrieš, vidia aj ostatní hráči online, a to na vlastných, cudzích aj odstavených vozňoch. Opravené: po jazde sa dvere v ďalšej stanici otvoria už na prvé stlačenie' ),
 		array( '0.347.0', '27. 12. 2026', 'Prihlásenie a registrácia priamo v hre: Google, Facebook, Microsoft, prístupový kľúč alebo e-mail a heslo. V menu pribudli tlačidlá Prihlásiť sa, Vytvoriť účet a Odhlásiť sa.' ),
 		array( '0.346.0', '27. 12. 2026', 'Záchranársky vrtuľník pristane len tam, odkiaľ sa dá k vlaku prejsť bez plota v ceste.' ),
 		array( '0.345.0', '27. 12. 2026', 'Otvárať sa dajú dvere všetkých osobných vozňov aj motorových jednotiek. Pri každých dverách je tlačidlo, ktoré pri otvorených dverách svieti nazeleno. Pri nástupe ostane myš chytená a chôdza pokračuje' ),

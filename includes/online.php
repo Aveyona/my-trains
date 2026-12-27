@@ -99,6 +99,17 @@ function mytn_praca_clean( $a, $n ) {
 	}, array_values( $a ) );
 }
 
+/** Dvere, ktoré hráč otvoril alebo zatvoril: array( vlak, diel, dvere, 1 = otvoril, pred koľkými sekundami ), najviac 24. */
+function mytn_dvere_clean( $a ) {
+	$o = array();
+	foreach ( is_array( $a ) ? array_slice( array_values( $a ), 0, 24 ) : array() as $q ) {
+		if ( is_array( $q ) && 5 === count( $q ) && is_string( $q[0] ?? null ) && preg_match( '/^[hgvp][0-9]{1,10}$/D', $q[0] ) && is_int( $q[1] ?? null ) && is_int( $q[2] ?? null ) && is_numeric( $q[4] ?? null ) ) {
+			$o[] = array( $q[0], max( 0, min( 80, $q[1] ) ), max( 0, min( 7, $q[2] ) ), empty( $q[3] ) ? 0 : 1, round( max( 0, min( 99999, (float) $q[4] ) ), 1 ) );
+		}
+	}
+	return $o ? $o : null;
+}
+
 function mytn_poloha_clean( $d ) {
 	if ( ! is_array( $d ) || ! isset( $d['e'], $d['s'], $d['x'], $d['y'] ) ) {
 		return null;
@@ -145,6 +156,7 @@ function mytn_poloha_clean( $d ) {
 		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
 		'pes'  => mytn_pesi_clean( $d['pes'] ?? null ),
+		'dv'   => mytn_dvere_clean( $d['dv'] ?? null ),
 		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
 	);
 }
