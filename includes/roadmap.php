@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.353.0', '27. 12. 2026', 'Nová trojitá jednotka Heirrs s posuvnými stenami, vlastný vlak, misia a nakladanie paliet do všetkých troch vozňov' ),
 		array( '0.352.0', '27. 12. 2026', 'Vyššie FPS na výkonných počítačoch: menej práce procesora pri autách, krajine, zrkadlách a odraze vo vode. Obraz ostáva rovnaký.' ),
 		array( '0.351.0', '27. 12. 2026', 'Nový košový vozeň Sdgnss na cestné návesy: plachtový a chladiarenský náves, vlastný vlak, misia s návesmi, posun a nakladanie bagrom so štyrmi nohami' ),
 		array( '0.350.0', '27. 12. 2026', 'Po zrážke so zvieraťom, človekom alebo autom ostane na čelnom skle krv, špina alebo prasklina a rušeň potrebuje kontrolu a čistenie. Opotrebúvajú sa všetky rušne aj vozne vrátane požičaných: podvozok, brzdy, motor, elektrina, náter, čistota a pravidelná kontrola. Stav ostáva uložený. Opravy sú v Depe v menu alebo za polovicu v depe pri stanici, spolu aj po jednej.' ),

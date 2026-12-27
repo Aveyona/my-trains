@@ -39,7 +39,7 @@ const PRACE = {
   SHI: { n: 'hak', z: [4.06, 0, -4.06], do: 1.96, naber: 4.58, prenos: 5.06, poloz: [4.58, 4.58], zvuk: 60, lr: 2.4 },
   SHB: { n: 'hak', z: [3.07, 0, -3.07], do: 3.21, naber: 4.475, prenos: 5.0, poloz: [4.475, 4.475], zvuk: 60, lr: 2.4 },
   // kryté vozne: dvakrát za vozeň vojde vozík s paletou dnu, z = miesta, kde sa vozeň otvára
-  GAG: VOZIK([0, 0]), GBQ: VOZIK([0, 0]), TAE: VOZIK([0, 0]), HBI: VOZIK([3.18, -3.18]), HAD: VOZIK([5.7, -5.7]), HIR: VOZIK([10.23, 3.79, -3.79, -10.23]), HAB: VOZIK([8.3, 3.1, -3.1, -8.3]), HBB: VOZIK([3.75, -3.75]), RIL: VOZIK([5, -5]),
+  GAG: VOZIK([0, 0]), GBQ: VOZIK([0, 0]), TAE: VOZIK([0, 0]), HBI: VOZIK([3.18, -3.18]), HAD: VOZIK([5.7, -5.7]), HIR: VOZIK([10.23, 3.79, -3.79, -10.23]), HEI: VOZIK([17.23, 10.81, 3.21, -3.21, -10.81, -17.23]), HAB: VOZIK([8.3, 3.1, -3.1, -8.3]), HBB: VOZIK([3.75, -3.75]), RIL: VOZIK([5, -5]),
   TDS: { n: 'dopravnik', z: [2.0, -2.0], zvuk: 60 },
   // ventil = [x, y] prípojky na bližšom boku vozňa, plast = farba čerpacieho stroja
   ZAS: { n: 'cerpadlo', z: [ZV.ZAS], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAE: { n: 'cerpadlo', z: [ZV.ZAE], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAC: { n: 'cerpadlo', z: [0], ventil: [1.2, 0.86], plast: 0x2b66ad, zvuk: 120 },
