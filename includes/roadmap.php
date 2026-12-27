@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.341.0', '27. 12. 2026', 'V lesoch pribudli jelene s parožím a jelenice, v horách zriedka svorka vlkov a medveď, niekedy s mláďaťom. Najviac ich uvidíš za šera a v noci, medvede v zime spia. Jeleň a mimo zimy aj medveď môžu vojsť na trať, kontrola rušňa po strete vtedy trvá dlhšie. Vlky občas zavýjajú a jelene na jeseň ručia.' ),
 		array( '0.340.0', '27. 12. 2026', 'Na kraji lesa pri trati sa cez deň ťaží drevo. Drevorubač s prilbou píli kmeň motorovou pílou, traktor sťahuje kmene z lesa a hydraulická ruka ich z kopy nakladá na auto. V noci a v daždi sa nepracuje.' ),
 		array( '0.339.0', '26. 12. 2026', 'Búrka má blesky, ktoré osvetlia krajinu, hrom podľa vzdialenosti, tmavú oblohu a nárazy vetra. Vo voľnej jazde si ju môžeš vybrať. Koľaje a cesty po daždi schnú postupne.' ),
 		array( '0.338.0', '27. 12. 2026', 'Pri trati: domy majú dvere so schodmi a strieškou, parapety, odkvapy, okná v štítoch a celé rady okien; farby fasád bez overenia sa odhadujú podľa overených domov v okolí; opravené búdy a garáže s nezmyselnou výškou a domy príliš blízko koľají' ),

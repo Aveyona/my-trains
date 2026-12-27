@@ -32,9 +32,11 @@ export const DR = {
   liska: () => { const k = r(0.9, 1.1); return opak(1 + R() * 3 | 0, 1.1, () => hlas({ d: r(0.4, 0.6), f: [[0, 560 * k], [0.25, 930 * k], [0.7, 860 * k], [1, 520 * k]], F: [[1250, 240, 1], [2500, 320, 0.7]], s: 0.3, dr: 0.7, tr: [40, 0.3] })); },
   diviak: () => opak(1 + R() * 4 | 0, 0.4, () => hlas({ d: r(0.18, 0.34), f: [[0, 78], [0.4, 96], [1, 64]], F: [[330, 120, 1], [880, 200, 0.4]], s: 0.5, tr: [26, 0.5], dr: 0.6 })),
   bocian: () => { const n = 14 + R() * 12 | 0; return spolu(Array.from({ length: n }, (_, i) => [i * (0.105 - Math.min(i, 8) * 0.004), hlas({ d: 0.03, f: 200, F: [[1450, 220, 1], [2600, 320, 0.5]], s: 0.9, o: [[0, 1], [0.3, 0.4], [1, 0]] }), 0.4 + 0.6 * Math.sin(Math.PI * (i + 1) / (n + 1))])); },
+  vlk: () => { const k = r(0.88, 1.12); return hlas({ d: r(2.4, 3.6), f: [[0, 260 * k], [0.18, 500 * k], [0.3, 540 * k], [0.75, 480 * k], [1, 300 * k]], F: [[620, 150, 1], [1250, 220, 0.4]], s: 0.02, o: [[0, 0], [0.15, 0.7], [0.4, 1], [0.8, 0.8], [1, 0]], ch: [4.5, 0.012], dr: 0.05 }); },
+  jelen: () => { const k = r(0.88, 1.1); return hlas({ d: r(1.8, 2.8), f: [[0, 105 * k], [0.25, 165 * k], [0.7, 150 * k], [1, 85 * k]], F: [[380, 130, 1], [900, 200, 0.5]], s: 0.3, o: [[0, 0], [0.12, 0.9], [0.7, 1], [1, 0]], tr: [22, 0.35], dr: 0.4 }); },
   srnka: () => opak(1 + R() * 3 | 0, 0.75, () => hlas({ d: 0.26, f: [[0, 190], [0.2, 290], [1, 170]], F: [[620, 170, 1], [1250, 240, 0.6]], s: 0.45, dr: 0.7 })) };
 /** ako ďaleko ho počuť (m), hlasitosť a ako často sa jeden kus ozve (s) */
-export const DOSAH = { krava: [260, 0.75, 55], ovca: [220, 0.55, 45], kon: [280, 0.6, 130], pes: [300, 0.6, 55], macka: [55, 0.3, 90], havran: [260, 0.45, 35], kacka: [140, 0.42, 30], hus: [220, 0.5, 45], sliepka: [60, 0.3, 26], kohut: [380, 0.6, 75], liska: [280, 0.4, 60], diviak: [70, 0.4, 16], bocian: [220, 0.4, 70], srnka: [240, 0.4, 260] };
+export const DOSAH = { krava: [260, 0.75, 55], ovca: [220, 0.55, 45], kon: [280, 0.6, 130], pes: [300, 0.6, 55], macka: [55, 0.3, 90], havran: [260, 0.45, 35], kacka: [140, 0.42, 30], hus: [220, 0.5, 45], sliepka: [60, 0.3, 26], kohut: [380, 0.6, 75], liska: [280, 0.4, 60], diviak: [70, 0.4, 16], vlk: [460, 0.3, 170], jelen: [420, 0.32, 70], bocian: [220, 0.4, 70], srnka: [240, 0.4, 260] };
 
 export class HlasyZvierat {
   /** h = { snd, ruch, zver, zvierata, cam, dnu() } */
@@ -50,7 +52,7 @@ export class HlasyZvierat {
     const c = snd.c, n = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), p = P.smerovac(c, snd.g.priroda, snd.sluch); n.buffer = this.zvuk(k, q.m < 0.75); n.playbackRate.value = (0.95 + (q.s ?? R()) * 0.1); l.type = 'lowpass'; l.frequency.value = (dnu ? 900 : 7000) / (1 + d / 110); g.gain.value = v; p.daj(s, f); n.connect(l); l.connect(g); g.connect(p.n); n.start(); n.onended = () => { g.disconnect(); p.n.disconnect(); }; return true;
   }
   krok(dt) {
-    if ((this.t -= dt) > 0) return; this.t = 0.4; const { zver, zvierata, snd } = this.h; if (!snd.c || snd.mute) return; const N = {}, p = this.h.cam.position, pridaj = (q, k = q.k) => { const D = DOSAH[k]; if (!D || Math.hypot(q.x - p.x, q.z - p.z) > D[0]) return; (N[k] || (N[k] = [])).push(q); };
+    if ((this.t -= dt) > 0) return; this.t = 0.4; const { zver, zvierata, snd } = this.h; if (!snd.c || snd.mute) return; const N = {}, p = this.h.cam.position, pridaj = (q, k = q.k) => { const D = DOSAH[k]; if (!D || q.ticho || Math.hypot(q.x - p.x, q.z - p.z) > D[0]) return; (N[k] || (N[k] = [])).push(q); };
     for (const q of zver.L) pridaj(q); for (const q of zvierata.L) if (q.x !== undefined && !q.prec) pridaj(q, q.d);
     if (N.pes) { const q = N.pes.find((e) => (zver.N || []).some((n) => Math.hypot(n.x - e.x, n.z - e.z) < (n.c ? 7 : 38))); if (q && this.dal.pes > 1.2) { this.dal.pes = 1 + R() * 2.5; this.ozvi(q, 'pes', 1.1); } } // pes brešte na vlak a na cudzieho
     for (const k in N) { if ((this.dal[k] = (this.dal[k] ?? R() * 6) - 0.4) > 0) continue; const n = N[k].length, T = DOSAH[k][2] / Math.min(n, 9); this.dal[k] = T * (0.5 + R()); this.ozvi(N[k][R() * n | 0], k); }
