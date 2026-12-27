@@ -233,7 +233,9 @@ export class Vlak {
   /** polovica dĺžky vozňa n: za ňou sa prechádza do susedného */
   pol(n) { return this.voz[n - 1].z.len / 2; }
   /** miesto pri nástupných dverách vozňa n */
-  pred(n) { const D = this.voz[n - 1].t.m.dvere; return D ? D[1] : this.pol(n) - 1.15; }
+  /** kde má vozeň n nástupné dvere, −z až +z */
+  dvereZ(n) { const D = this.voz[n - 1].t.m.dvere; return D ? [...new Set(D)] : [-this.pred(n), this.pred(n)]; }
+  pred(n) { const D = this.voz[n - 1].t.m.dvere; return D ? Math.abs(D[1]) : this.pol(n) - 1.15; }
   /** poloha po prechode z vozňa a do susedného b */
   prechod(a, b, z) { const s = Math.sign(z); return z - s * (this.pol(a) + this.pol(b)); }
   can(x, z) {

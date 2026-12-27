@@ -78,7 +78,7 @@ export class Peso {
   von() {
     const { S, toast, vlak, cab, spec } = this.h; if (!S.run || S.sleduj || S.havaria || this.caka) return; if (this.on) return this.vo ? this.vystup() : this.nastup();
     const on = this.h.online(); if (S.online && on && on.cp && on.cp.zav) return toast('Počas pretekov z vlaku nevystúpiš.'); if (Math.abs(S.v) > 0.05) return toast('Vystúpiť môžeš, až keď vlak stojí.'); if (this.h.drzi()) return toast('Počkaj, kým sa skončí zásah.');
-    const G = vlak.car ? vlak.voz[vlak.car - 1].G : this.h.diel(), K = cab(), sp = spec(), z = vlak.car ? S.wz : S.sit >= 0 ? K.seats[S.sit].z : S.wz, D = vlak.car ? [-vlak.pred(vlak.car), vlak.pred(vlak.car)] : sp.osob && S.sit < 0 ? sp.osob.dvere.concat(sp.osob.dvere.map((q) => -q)) : [z];
+    const G = vlak.car ? vlak.voz[vlak.car - 1].G : this.h.diel(), K = cab(), sp = spec(), z = vlak.car ? S.wz : S.sit >= 0 ? K.seats[S.sit].z : S.wz, D = vlak.car ? vlak.dvereZ(vlak.car) : sp.osob && S.sit < 0 ? sp.osob.dvere.concat(sp.osob.dvere.map((q) => -q)) : [z];
     const vz = vlak.car ? vlak.voz[vlak.car - 1] : sp.osob && S.sit < 0 ? { G } : null; if (vlak.car) vlak.vstup(0); S.power = 0; S.tract = 0; S.emerg = false; S.brake = 10; S.ws = null; S.sit = S.flip > 0 ? 0 : 1; this.on = true; this.vo = null; this.vonku(); this.poloz(G, this.strana ? [z] : D, z); this.zaSebou(vz);
     toast(this.h.touch ? 'Si vonku, vlak stojí zabrzdený. Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš.' : 'Si vonku, vlak stojí zabrzdený: W A S D = chôdza, Shift = beh, O pri vlaku = nastúpiť, K = späť do svojho rušňa, C = pohľad.');
   }
@@ -134,7 +134,7 @@ export class Peso {
   rych() { const w = this.vo; return !w ? 0 : w.typ === 'ai' ? w.g.v || 0 : w.typ === 'hrac' ? ((this.h.online().hraci.find((q) => q.id === w.id) || { d: { v: 0 } }).d.v || 0) : 0; }
   zije() { const w = this.vo, on = this.h.online(); return w.typ === 'ai' ? this.h.ai.V.get(w.id) === w.g && w.g.ok && !w.g.vrak : w.typ === 'hrac' ? !!on && on.duchovia.get(w.id) === w.g : this.h.spr.vsetky.includes(w.V); }
   /** z cudzieho vlaku von */
-  vystup() { const w = this.vo; if (Math.abs(this.rych()) > 0.05) return this.h.toast('Vlak ide. Vystúpiš, až keď zastaví.'); const G = this.G(), o = !w.car && w.V.loko.osob, D = w.car ? [-w.V.pred(w.car), w.V.pred(w.car)] : o ? o.dvere.concat(o.dvere.map((q) => -q)) : [w.z]; const vz = w.car ? w.V.voz[w.car - 1] : o ? { G } : null; this.opust(); this.vonku(); this.poloz(G, this.strana ? [w.z] : D, w.z); this.zaSebou(vz); this.h.snd.dvere(1, 1); this.h.toast('Vystúpil si z vlaku ' + this.h.esc(w.cislo) + '.'); }
+  vystup() { const w = this.vo; if (Math.abs(this.rych()) > 0.05) return this.h.toast('Vlak ide. Vystúpiš, až keď zastaví.'); const G = this.G(), o = !w.car && w.V.loko.osob, D = w.car ? w.V.dvereZ(w.car) : o ? o.dvere.concat(o.dvere.map((q) => -q)) : [w.z]; const vz = w.car ? w.V.voz[w.car - 1] : o ? { G } : null; this.opust(); this.vonku(); this.poloz(G, this.strana ? [w.z] : D, w.z); this.zaSebou(vz); this.h.snd.dvere(1, 1); this.h.toast('Vystúpil si z vlaku ' + this.h.esc(w.cislo) + '.'); }
   opust() { const w = this.vo; if (!w) return; this.skry(true); if (w.car) { w.V.vstup(0); for (const g of w.V.spr) if (g.parent) g.parent.remove(g); } this.vo = null; }
   /** vozidlo, v ktorom hráč je, sa zvonku nekreslí */
   skry(vid) { const w = this.vo; if (!w) return; if (w.car) { w.V.voz.forEach((q, i) => { q.G.visible = vid || i !== w.car - 1; }); } else { w.L.body.visible = vid; for (const b of w.L.bogies) b.visible = vid; } }
