@@ -80,16 +80,17 @@ export class Grass {
 
   /** farby plodín podľa ročného obdobia */
   rok() { const co = new THREE.Color(); this.crops = CROPS.map(([c, h, s]) => (h ? [...co.set(s || c).toArray().map((v) => v * 1.12), h] : null)); }
-  clear() { for (const t of this.tiles.values()) { this.scene.remove(t); t.geometry.dispose(); } this.tiles.clear(); }
+  clear() { this.rob = null; for (const t of this.tiles.values()) { this.scene.remove(t); t.geometry.dispose(); } this.tiles.clear(); }
 
   set(density, R) { this.clear(); this.density = density; this.R = R; this.u.uR.value = R * this.T; }
 
-  build(tx, tz) {
+  /** dlaždica trávy po dávkach, aby jej príprava nezastavila obraz */
+  * stavaj(tx, tz) {
     const T = this.T, r = rng(hash2(tx, tz)), n = Math.round(T * T * this.density), a = new Float32Array(n * 4), hh = new Float32Array(n), cc = new Float32Array(n * 3); let k = 0, y0 = 0;
     const ox = tx * T, oz = tz * T, segs = this.net.around(ox + T / 2, oz + T / 2, T).filter((s) => Net.segDist(s, ox + T / 2, oz + T / 2) < T * 0.75 + 4);
     const bl = this.blocked(ox + T / 2, oz + T / 2, T), an = this.land.riadky(ox + T / 2, oz + T / 2), ca = Math.cos(an || 0), sa = Math.sin(an || 0);
     for (let i = 0; i < n; i++) {
-      let x = r() * T, z = r() * T; const rot = r() * 6.28, sc = 0.6 + r() * 0.8; let ok = true;
+      if (i && !(i & 127)) yield; let x = r() * T, z = r() * T; const rot = r() * 6.28, sc = 0.6 + r() * 0.8; let ok = true;
       if (an !== null) { const a0 = this.land.at(ox + x, oz + z), id = a0 && a0[1] >= 60 && a0[1] < 140 ? Math.round((a0[1] - 64) / 8) : -1, rs = id >= 0 && CROPS[id] && CROPS[id][3]; if (rs) { const X = ox + x, Z = oz + z, u = X * ca + Z * sa, v = Math.round((-X * sa + Z * ca) / rs) * rs + (r() - 0.5) * rs * 0.22; x = u * ca - v * sa - ox; z = u * sa + v * ca - oz; } }
       for (const s of segs) if (Net.segDist(s, ox + x, oz + z) < 3.0) { ok = false; break; }
       if (ok && bl) ok = !bl(ox + x, oz + z);
@@ -105,13 +106,12 @@ export class Grass {
   update(cam, dt) {
     this.u.uT.value += dt;
     if (!this.density) return;
-    const cx = Math.floor(cam.x / this.T), cz = Math.floor(cam.z / this.T); let made = 0;
+    const cx = Math.floor(cam.x / this.T), cz = Math.floor(cam.z / this.T);
     if (cam.y - this.land.y(cam.x, cam.z, cam.y) > 40) { for (const t of this.tiles.values()) t.visible = false; return; }
-    for (let d = 0; d <= this.R && made < 2; d++) for (let x = -d; x <= d && made < 2; x++) for (let z = -d; z <= d && made < 2; z++) {
-      if (Math.max(Math.abs(x), Math.abs(z)) !== d) continue;
-      const k = (cx + x) + ',' + (cz + z);
-      if (!this.tiles.has(k) && this.land.at((cx + x + 0.5) * this.T, (cz + z + 0.5) * this.T)) { const m = this.build(cx + x, cz + z); this.tiles.set(k, m); this.scene.add(m); made++; }
-    }
+    const t0 = performance.now(), lim = this.tiles.size < 30 ? 10 : 1.6; do {
+      if (!this.rob) { let q = null; for (let d = 0; d <= this.R && !q; d++) for (let x = -d; x <= d && !q; x++) for (let z = -d; z <= d && !q; z++) { if (Math.max(Math.abs(x), Math.abs(z)) !== d) continue; const k = (cx + x) + ',' + (cz + z); if (!this.tiles.has(k) && this.land.at((cx + x + 0.5) * this.T, (cz + z + 0.5) * this.T)) q = [k, cx + x, cz + z]; } if (!q) break; this.rob = { k: q[0], it: this.stavaj(q[1], q[2]) }; }
+      const q = this.rob.it.next(); if (q.done) { this.tiles.set(this.rob.k, q.value); this.scene.add(q.value); this.rob = null; }
+    } while (performance.now() - t0 < lim);
     for (const [k, t] of this.tiles) {
       const [x, z] = k.split(',').map(Number);
       if (Math.max(Math.abs(x - cx), Math.abs(z - cz)) > this.R + 1) { this.scene.remove(t); t.geometry.dispose(); this.tiles.delete(k); }
@@ -131,6 +131,12 @@ function prelina(m, u, id) {
   return m;
 }
 
+const ZJED = 65, ZJEDN = 0.5;
+/** do každého tieňového pásma idú len stromy, ktorých tieň doň môže padnúť (sú zoradené podľa vzdialenosti, o.userData.v) */
+function tienPasma(o) {
+  o.onBeforeShadow = (r, ob, c, sc) => { const v = o.userData.v; o.userData.n = o.count; if (!v || !v.length) return; const h = sc.right, y = Math.max(0.12, Math.abs(sc.matrixWorld.elements[9])), R = h * 0.62 + h * Math.hypot(1, 1 / y) + 38; let a = 0, b = v.length; while (a < b) { const m = (a + b) >> 1; if (v[m] < R) a = m + 1; else b = m; } o.count = Math.min(o.count, a); };
+  o.onAfterShadow = () => { o.count = o.userData.n; }; return o;
+}
 export class Trees {
   constructor(renderer, scene) {
     this.scene = scene; this.nearR = 110; this.CAP = 1500; this.last = null; this.u = { uNr: { value: 110 }, uAt: { value: new THREE.Vector3(1e9, 0, 0) }, uHole: { value: 0 } };
@@ -143,16 +149,18 @@ export class Trees {
         s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 { float vz=length(vViewPosition); if(vz<60.0){ float bok=${t.list ? "abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),vViewPosition/vz))" : '1.0'}, von=max((1.0-smoothstep(0.16,0.5,bok))*(1.0-smoothstep(28.0,60.0,vz)),1.0-smoothstep(1.5,6.0,vz)); if(prel(gl_FragCoord.xy+17.0)<von) discard; } }`); };
       zasnez(mat, 'list' + (t.list ? 1 : 2), t.list || t.tex === 'mak' ? 0.55 : 0.8, MEADOW); prelina(mat, this.u, 'list');
-      const mk = (g, m) => { const o = new THREE.InstancedMesh(g, m, this.CAP); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
-      return { ...t, map: tex[t.tex], leafM: mk(t.leaf, mat), trunkM: mk(t.trunk, bark(t.kora)) };
+      const mk = (g, m) => { const o = tienPasma(new THREE.InstancedMesh(g, m, this.CAP)); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
+      return { ...t, map: tex[t.tex], leafM: mk(t.leaf, mat), trunkM: mk(t.trunk, bark(t.kora)), leafD: mk(t.leaf, mat), trunkD: mk(t.trunk, bark(t.kora)) };
     });
-    this.renderer = renderer; this.atlas(renderer);
+    this.dalsie(); this.renderer = renderer; this.atlas(renderer);
   }
   /** detail stromov zblízka podľa kvality (0–1); obrázky do diaľky ostávajú z plného modelu */
   detail(d) {
     if (d === (this.det || 1)) return; this.det = d; const N = d === 1 ? this.types : druhy(d);
-    this.types.forEach((t, i) => { for (const [m, g] of [[t.leafM, 'leaf'], [t.trunkM, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; } }); this.last = null;
+    this.types.forEach((t, i) => { for (const [m, g] of [[t.leafM, 'leaf'], [t.trunkM, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; } }); this.dalsie(); this.last = null;
   }
+  /** od strednej vzdialenosti (ZJED m) majú stromy redšiu korunu z väčších vetiev */
+  dalsie() { const d = Math.max(0.35, (this.det || 1) * ZJEDN), N = druhy(d); this.types.forEach((t, i) => { for (const [m, g] of [[t.leafD, 'leaf'], [t.trunkD, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; } }); }
   /** ročné obdobie: listnáče sa zazelenajú, zožltnú alebo ostanú holé */
   rok(k) {
     if (this.obd === k) return; this.obd = k; const N = {}; for (const q of this.types) { if (!SEZONNE.includes(q.tex)) continue; if (!N[q.tex]) { N[q.tex] = listie(q.tex, k); q.map.dispose(); } q.map = N[q.tex]; q.leafM.material.map = q.map; } this.kresliAtlas(); this.last = null;
@@ -186,7 +194,7 @@ export class Trees {
 
   impostors(T, ox, oz, far) {
     const a = new Float32Array(T.length * 4), b = new Float32Array(T.length * 3), s = new THREE.Sphere(); let y0 = 1e9, y1 = -1e9;
-    T.forEach((t, i) => { a.set([t[0] - ox, t[1], t[2] - oz, t[4]], i * 4); b.set([t[3], t[5], t[6]], i * 3); y0 = Math.min(y0, t[1]); y1 = Math.max(y1, t[1] + 20); });
+    for (let i = 0, j = 0, k = 0; i < T.length; i++) { const t = T[i], y = t[1]; a[j++] = t[0] - ox; a[j++] = y; a[j++] = t[2] - oz; a[j++] = t[4]; b[k++] = t[3]; b[k++] = t[5]; b[k++] = t[6]; if (y < y0) y0 = y; if (y + 20 > y1) y1 = y + 20; }
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', this.quad.p); g.setAttribute('normal', this.quad.n); g.setAttribute('uv', this.quad.uv); g.setIndex(this.quad.ix); g.setAttribute('ia', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('ib', new THREE.InstancedBufferAttribute(b, 3)); g.instanceCount = T.length;
     s.center.set(100, (y0 + y1) / 2, 100); s.radius = 150 + (y1 - y0) / 2; g.boundingSphere = s; if (far) { s.radius = 9000; s.center.set(0, 0, 0); if (!this.farM) { this.farM = this.impM.clone(); this.farM.onBeforeCompile = (q) => { this.impM.onBeforeCompile(q); q.uniforms.uNr = this.u.uHole; }; this.farM.customProgramCacheKey = () => 'far'; } } return new THREE.Mesh(g, far ? this.farM : this.impM);
   }
@@ -197,11 +205,11 @@ export class Trees {
     if (this.dokresli && !--this.dokresli) this.kresliAtlas();
     const hid = eye ? this.between(cam, land, eye) : null, key = hid ? hid.size + ':' + [...hid].reduce((a, t) => a + t[0] * 7 + t[2], 0).toFixed(1) : '';
     this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = this.nearR; if (this.last && this.last.key === key && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 8) return; this.last = { x: cam.x, z: cam.z, key };
-    const R = this.nearR, C = 200, m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), p = V(0, 0, 0), sc = V(1, 1, 1), col = new THREE.Color(), N = this.types.map(() => 0), ox = Math.floor(cam.x / C) * C, oz = Math.floor(cam.z / C) * C;
-    for (let a = Math.floor((cam.x - R) / C); a <= Math.floor((cam.x + R) / C); a++) for (let b = Math.floor((cam.z - R) / C); b <= Math.floor((cam.z + R) / C); b++) { const c = land.ch.get(a + ',' + b); if (!c || !c.trees) continue; for (const t of c.trees) {
-      if ((hid && hid.has(t)) || Math.hypot(t[0] - cam.x, t[2] - cam.z) >= R || N[t[3]] >= this.CAP) continue; const T = this.types[t[3]], i = N[t[3]]++; q.setFromAxisAngle(up, t[5]); p.set(t[0] - ox, t[1], t[2] - oz); sc.setScalar(t[4]); m.compose(p, q, sc); col.setScalar(t[6]); T.leafM.setMatrixAt(i, m); T.leafM.setColorAt(i, col); T.trunkM.setMatrixAt(i, m);
-    } }
-    this.types.forEach((T, i) => { for (const o of [T.leafM, T.trunkM]) { o.count = N[i]; o.visible = N[i] > 0; o.position.set(ox, 0, oz); for (const [a, k] of [[o.instanceMatrix, 16], [o.instanceColor, 3]]) if (a && N[i]) { a.clearUpdateRanges(); if (o.userData.cele) a.addUpdateRange(0, N[i] * k); a.needsUpdate = true; } if (N[i]) o.userData.cele = 1; } }); // na kartu ide len obsadená časť zásobníka
+    const R = this.nearR, C = 200, m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), p = V(0, 0, 0), sc = V(1, 1, 1), col = new THREE.Color(), Z = this.types.map(() => []), ox = Math.floor(cam.x / C) * C, oz = Math.floor(cam.z / C) * C;
+    for (let a = Math.floor((cam.x - R) / C); a <= Math.floor((cam.x + R) / C); a++) for (let b = Math.floor((cam.z - R) / C); b <= Math.floor((cam.z + R) / C); b++) { const c = land.ch.get(a + ',' + b); if (!c || !c.trees) continue; for (const t of c.trees) { const d = Math.hypot(t[0] - cam.x, t[2] - cam.z); if (d < R && !(hid && hid.has(t))) Z[t[3]].push([d, t]); } }
+    const posli = (o, L, farba) => { const n = Math.min(L.length, this.CAP); o.userData.v = L.map((e) => e[0]); o.count = n; o.visible = n > 0; o.position.set(ox, 0, oz); for (let i = 0; i < n; i++) { const t = L[i][1]; q.setFromAxisAngle(up, t[5]); p.set(t[0] - ox, t[1], t[2] - oz); sc.setScalar(t[4]); o.setMatrixAt(i, m.compose(p, q, sc)); if (farba) o.setColorAt(i, col.setScalar(t[6])); }
+      for (const [a, k] of [[o.instanceMatrix, 16], [o.instanceColor, 3]]) if (a && n) { a.clearUpdateRanges(); if (o.userData.cele) a.addUpdateRange(0, n * k); a.needsUpdate = true; } if (n) o.userData.cele = 1; }; // na kartu ide len obsadená časť zásobníka
+    this.types.forEach((T, i) => { const L = Z[i].sort((a, b) => a[0] - b[0]); let k = 0; while (k < L.length && L[k][0] < ZJED) k++; const A = L.slice(0, k), B = L.slice(k); posli(T.leafM, A, 1); posli(T.trunkM, A); posli(T.leafD, B, 1); posli(T.trunkD, B); });
     this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = R;
   }
 }

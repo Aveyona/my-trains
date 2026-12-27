@@ -87,7 +87,7 @@ export class Tiene {
   krok(cam, dir, vonku) {
     if (!this.P.length) return; const { v, r, u } = this, f = cam.getWorldDirection(this.f).setY(0).normalize(); r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); this.n++;
     this.P.forEach((p, i) => {
-      const l = this.L[i], s = l.shadow; s.intensity = this.sila; if (this.sila <= 0) return; if (i === 2 && !vonku && this.n % 4 && s.map) return;
+      const l = this.L[i], s = l.shadow; s.intensity = this.sila; if (this.sila <= 0) return; if (i && s.map && this.n % ((vonku ? [1, 1, 3] : [1, 2, 6])[i] + (this.setri ? i * 2 : 0)) !== (i === 1 ? 0 : 1)) return; /* vzdialené pásma stačí obnoviť občas, každé v inej snímke */
       v.copy(cam.position).addScaledVector(f, p.h * 0.62); v.y -= 2; const a = Math.round(v.dot(r) / p.t) * p.t, b = Math.round(v.dot(u) / p.t) * p.t, c = Math.round(v.dot(dir)); l.target.position.copy(r).multiplyScalar(a).addScaledVector(u, b).addScaledVector(dir, c); l.position.copy(dir).multiplyScalar(350).add(l.target.position); l.updateMatrixWorld(); l.target.updateMatrixWorld(); s.needsUpdate = true;
     });
   }

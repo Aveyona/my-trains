@@ -36,7 +36,8 @@ function lesnaPoda(g, f, ox, oz, C, krok) {
   for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const u = (h & 255) / 255, v = (h >>> 8 & 255) / 255, w = (h >>> 16 & 255) / 255; g.globalAlpha = 0.25 + w * 0.3; g.fillStyle = PODA[h % PODA.length]; g.beginPath(); g.ellipse((i + u) * krok, (j + v) * krok, krok * (0.45 + w * 0.6), krok * (0.3 + u * 0.4), v * 3.14, 0, 6.2832); g.fill(); }
   g.restore();
 }
-export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
+/** maľuje po krokoch (generátor), aby sa dal rozložiť do viacerých snímok */
+export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   const k = sz / C, set = (c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
   set(g); set(m); g.fillStyle = '#5d7a2f'; g.fillRect(0, 0, sz, sz); m.fillStyle = '#ff0000'; m.fillRect(0, 0, sz, sz);
   g.setTransform(k, 0, 0, k, -ox * k, -oz * k); m.setTransform(k, 0, 0, k, -ox * k, -oz * k);
@@ -52,19 +53,19 @@ export function paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
     else if (f.c === 'wetland') fill(f, '#5b6b35', '#c80000');
     else fill(f, '#5d7a2f', '#ff0000');
   });
-  cover(0); cover(1); cover(2);
+  yield; cover(0); yield; cover(1); cover(2); yield;
   each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk' || f.c === 'parking_svetly')) fill(f, f.c === 'pitch' && ihr ? '#668539' : LAND[f.c], '#000000'); });
   if (ihr && ihr.length) malujIhriska(g, m, ihr, k);
   const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
   each('waterway', (f) => { if (f.t !== 2 || f.b === 'tunnel') return; const w = f.c === 'river' ? 9 : f.c === 'canal' ? 5 : f.c === 'stream' ? 2.4 : 1.4; line(f, w + 3, '#56682f', '#000000'); line(f, w, '#2f4a4a', '#00ff00'); });
   each('water', (f) => { if (f.t === 3 && f.b !== 'tunnel') { const v = jeVoda(f); fill(f, v ? '#5b563f' : '#2f4a4a', v ? '#00a000' : '#00ff00'); if (v && f.c === 'river' && fine) { g.globalAlpha = 0.5; g.fillStyle = kamene(g); g.fill(pathOf(f), 'evenodd'); g.globalAlpha = 1; } } }); // dno; hladinu kreslí voda.js, maska 160 jej určí breh
   for (const [a] of tracks) { g.strokeStyle = '#7c745f'; m.strokeStyle = '#000000'; g.lineWidth = m.lineWidth = 9; for (const c of [g, m]) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); c.stroke(); } }
-  const roads = []; each('transportation', (f) => { if (f.t === 2 && ROADS[f.c] && !f.b) roads.push(f); });
+  yield; const roads = []; each('transportation', (f) => { if (f.t === 2 && ROADS[f.c] && !f.b) roads.push(f); });
   roads.sort((a, b) => ROADS[a.c] - ROADS[b.c]);
   // najprv krajnice a okrajové čiary všetkých ciest, až potom asfalt: v križovatkách tak čiary neprechádzajú cez jazdné pruhy
   const cesta = (f, w, c, mk) => { line(f, w, c, mk); const K = klin(f); if (!K.length) return; g.lineCap = m.lineCap = 'butt'; for (const [p, d] of K) { g.lineWidth = w + d; g.stroke(p); if (mk) { m.lineWidth = w + d; m.stroke(p); } } g.lineCap = m.lineCap = 'round'; };
   for (const f of roads) { const w = sirka(f); if (w < 2 && !fine) continue; cesta(f, w + (w > 3 ? 2 : 1), w > 3 ? '#80795f' : '#6f7440', '#000000'); }
-  for (const f of roads) cesta(f, sirka(f), RC[f.c], '#000000');
+  yield; for (const f of roads) cesta(f, sirka(f), RC[f.c], '#000000'); yield;
   if (fine) { g.lineCap = 'butt'; for (const f of roads) if (ROADS[f.c] >= 6.5) { cesta(f, sirka(f) - 0.5, '#c9c8c0'); g.lineCap = 'butt'; } g.lineCap = 'round'; }
   for (const f of roads) { const b = ROADS[f.c] >= 6.5; cesta(f, sirka(f) - (b ? 0.9 : 0.5), RC[f.c]); if (fine && f.c === 'track') line(f, 0.7, '#6d7a3a'); }
   if (fine) { g.lineCap = 'butt'; g.strokeStyle = '#d8d7cf'; g.lineWidth = 0.16; for (const f of roads) { const w = sirka(f); if (w < 6.5) continue; g.setLineDash(w > 9 ? [6, 12] : [3, 6]); g.stroke(stred(f)); } g.setLineDash([]); g.lineCap = 'round'; }
