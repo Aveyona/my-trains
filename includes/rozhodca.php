@@ -198,3 +198,18 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 	}
 	return array( 'vinny' => $vin, 'dovody' => $b[1], 'co' => $co, 'peniaze' => $vin ? $eur : 0, 'utek' => $s['utek'] ? MYTN_UTEK : 0, 'xp' => $vin ? $t[ $co ][1] : 0, 'misia' => $kon > 0, 'profil' => mytn_profil( $uid ) );
 }
+
+const MYTN_ZVER_MS = 90000; // o koľko sa posunie plán po kontrole rušňa pri strete so zverou
+
+/** Stret so zverou: zdržanie pri kontrole rušňa nie je meškanie. Server overí, že vlak naozaj išiel a potom stál, najviac raz za 10 minút. */
+function mytn_zver_trat( $uid, $now ) {
+	global $wpdb;
+	$stal  = mytn_skrinka_sucet( $uid, $now, 11 );
+	$isiel = mytn_skrinka_sucet( $uid, $now, 70 );
+	if ( ! $stal || ! $stal['stal'] || ! $isiel || $isiel['stal'] || $now - (float) get_user_meta( $uid, 'mytn_zver_trat', true ) < 600000 ) {
+		return array( 'ok' => true, 'ms' => 0 );
+	}
+	update_user_meta( $uid, 'mytn_zver_trat', $now );
+	$n = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + %d WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", MYTN_ZVER_MS, $uid ) ); // phpcs:ignore WordPress.DB
+	return array( 'ok' => true, 'ms' => $n ? MYTN_ZVER_MS : 0 );
+}

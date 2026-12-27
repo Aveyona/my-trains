@@ -8,7 +8,7 @@ const UTEK = 2500, CAS = 150, KONTROLA = 20; // dokedy zastaviť (m, s) a ako dl
 const smer = (dx, dz) => Math.atan2(-dx, -dz);
 
 export class ZverTrat {
-  /** h = { S, net, land, ces, world, zver, zvierata, cas(), hod(), huka(), smie(), snd, toast, radio(kto, text), app } */
+  /** h = { S, net, land, ces, world, zver, zvierata, cas(), hod(), huka(), smie(), api() → volanie servera alebo null, posun(ms), snd, toast, radio(kto, text), app } */
   constructor(h) { this.h = h; this.T = 0; this.g = null; this.tC = 0; this.dalsi = 60; this.bol = new Set(); this.kon = null; this.svah = 8; this.cast = 1; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-nasl'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E); }
   reset() { this.zmaz(); this.kon = null; this.el.hidden = true; this.bol.clear(); this.dalsi = this.T + 60; }
   zmaz() { this.g = null; this.h.zver.navyse = []; this.h.zvierata.navyse = []; }
@@ -65,7 +65,7 @@ export class ZverTrat {
   }
   krokK(dt) {
     const K = this.kon, { S, h } = { S: this.h.S, h: this.h }, v = Math.abs(S.v); if (K.faza === 'hotovo') { if (this.T > K.t) { this.kon = null; this.el.hidden = true; } return; }
-    const hotovo = (t) => { K.faza = 'hotovo'; K.text = t; K.t = this.T + 9; h.radio('Výpravca', t); }; if (K.faza === 'zastav') { K.draha += v * dt; if (v < 0.05) K.faza = 'kontrola'; else if (K.draha > UTEK || this.T - K.od > CAS) hotovo('Dobre, pokračujte opatrne. Rušeň skontrolujú v najbližšej stanici.'); } else { if (v < 0.05) K.p += dt; else if (v > 1.5) hotovo('Dobre, pokračujte opatrne. Rušeň skontrolujú v najbližšej stanici.'); if (K.p > KONTROLA) { h.snd.beep(990, 0.2); hotovo('Rušeň je v poriadku, môžete pokračovať v jazde.'); } }
+    const hotovo = (t) => { K.faza = 'hotovo'; K.text = t; K.t = this.T + 9; h.radio('Výpravca', t); }; if (K.faza === 'zastav') { K.draha += v * dt; if (v < 0.05) K.faza = 'kontrola'; else if (K.draha > UTEK || this.T - K.od > CAS) hotovo('Dobre, pokračujte opatrne. Rušeň skontrolujú v najbližšej stanici.'); } else { if (v < 0.05) K.p += dt; else if (v > 1.5) hotovo('Dobre, pokračujte opatrne. Rušeň skontrolujú v najbližšej stanici.'); if (K.p > KONTROLA) { h.snd.beep(990, 0.2); hotovo('Rušeň je v poriadku, môžete pokračovať v jazde.'); const api = h.api && h.api(); if (api) api({ akcia: 'zvertrat' }).then((r) => { if (r && r.ms) h.posun(r.ms); }).catch(() => {}); /* zdržanie sa neráta ako meškanie */ } }
   }
   kresli() {
     const K = this.kon, E = this.el; if (!K) return; E.hidden = false; const p = Math.min(1, K.p / KONTROLA), H = K.faza === 'hotovo' ? `<div class="hl"><b>Kontrola po strete</b></div><p>${K.text}</p><p>Za stret so zverou nemôžeš, pokuta nie je.</p>` : K.faza === 'zastav' ? `<div class="hl"><b>Stret ${DR[K.k].koho}</b></div><p>Zastav vlak a skontroluj rušeň. Za stret so zverou nemôžeš, pokuta nehrozí.</p>` : `<div class="hl"><b>Kontrola rušňa</b><span>stoj</span></div><p>${['Prezeráš nárazníky a pluh.', 'Kontroluješ brzdové hadice.', 'Skúšaš svetlá a stierače.', 'Prezeráš podvozok.'][Math.min(3, Math.floor(p * 4))]}</p><i><u style="width:${Math.round(p * 20) * 5}%"></u></i>`; E.dataset.s = K.faza === 'hotovo' ? 'ok' : K.faza === 'zastav' ? 'pyta' : ''; if (H !== this.H) { this.H = H; E.innerHTML = H; }

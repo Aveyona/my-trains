@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.324.0', '27. 12. 2026', 'V dopravnej špičke cestujúci stoja v uličke aj v motorových jednotkách a voľné sedadlá sa zaplnia. Kontrola rušňa po strete so zverou sa ti v misii neráta ako meškanie. Opravené: postavy sa pri prvom ukázaní na chvíľu nezobrazia bez hlavy.' ),
 		array( '0.323.0', '26. 12. 2026', 'Koľajová sieť je obnovená z vlastných údajov: pribudlo 27 priecestí a 5 návestidiel. Administrácia ukáže úpravy z Map editora, ktorých sa dotkla aktualizácia mapy.' ),
 		array( '0.322.0', '27. 12. 2026', 'Nový vozeň na cukrovú repu Es podľa katalógu ZSSK Cargo: oceľové steny, dvojkrídlové dvere, čelné klapky' ),
 		array( '0.321.0', '27. 12. 2026', 'Nové vozne na šrot Eanos podľa katalógu ZSSK Cargo: s jednými a s dvojmi dverami na každej strane, podvozky Y25, sivé vnútro' ),
