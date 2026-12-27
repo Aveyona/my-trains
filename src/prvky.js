@@ -52,7 +52,7 @@ export class Prvky {
     } this.otoc();
   }
   /** priamočinná brzda: 0–10, brzdí len rušeň */
-  pbrzda(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, Math.round(v))); if (v === (S.pb || 0)) return; snd.puff(v < S.pb ? 0.08 : 0.05, 0.4); S.pb = v; }
+  pbrzda(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, Math.round(v))); if (v === (S.pb || 0)) return; snd.stupen('brzda', v < S.pb); S.pb = v; }
   /** otočí gombíky podľa ich polohy */
   otoc() { const { S, cab } = this.h, G = cab().gomb; if (!G) return; const set = (id, k, n) => { for (const m of G[id] || []) m.rotation.y = n > 1 ? 0.75 - 1.5 * k / (n - 1) : 0; }; for (const id in POL) set(id, this.P[id], POL[id][1].length); set('svetla', S.light ? 1 : 0, 2); set('stierace', S.stier || 0, 3); set('kabina', S.lampa ? 1 : 0, 2); set('zberac', S.zb === 0 ? 0 : 1, 2); set('kompresor', S.start && S.vzd < 6 ? 0 : this.P.kompresor, 3); set('ventil', S.vent === 0 ? 0 : this.P.ventil, 3); set('kluc', S.riad === 0 ? 0 : 1, 2); }
   /** bublina pri kurzore */

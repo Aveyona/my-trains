@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.415.0', '27. 12. 2026', 'Páky Ťah a Brzda pri posúvaní cvakajú a syčia oveľa tichšie, na obrazovke, na klávesoch aj v kabíne' ),
 		array( '0.414.0', '27. 12. 2026', 'Kostoly: preč falošné druhé veže nad vysokou strechou' ),
 		array( '0.413.0', '27. 12. 2026', 'Rýchlejší výpočet áut, chodcov, mostov a trávy pri staniciach, zaparkované autá sa pripravujú po kúskoch bez trhnutia; opravený pes na vodítku' ),
 		array( '0.412.0', '27. 12. 2026', 'Kostoly: skutočné farby striech pre takmer všetky kostoly pri trati a farby stien podľa fotografií pri ďalších' ),

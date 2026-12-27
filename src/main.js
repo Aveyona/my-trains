@@ -403,10 +403,10 @@ function start(data, napD) {
 
   // ------------------------------------------------------------ ovládanie
   const act = {
-    up() { S.emerg = false; if (S.brake > 0) { S.brake--; snd.puff(0.10, 0.5); } else if (S.power < 10) { S.power++; snd.click(); } },
-    down() { if (S.power > 0) { S.power--; snd.click(0.3); } else { S.brake = Math.min(10, S.brake + 1); snd.puff(0.06, 0.35); } },
-    brake() { S.power = 0; S.brake = Math.min(10, S.brake + 1); snd.puff(0.06, 0.35); },
-    release() { S.emerg = false; S.brake = Math.max(0, S.brake - 1); snd.puff(0.10, 0.5); },
+    up() { S.emerg = false; if (S.brake > 0) { S.brake--; snd.stupen('brzda', true); } else if (S.power < 10) { S.power++; snd.stupen('tah'); } },
+    down() { if (S.power > 0) { S.power--; snd.stupen('tah'); } else { S.brake = Math.min(10, S.brake + 1); snd.stupen('brzda'); } },
+    brake() { S.power = 0; S.brake = Math.min(10, S.brake + 1); snd.stupen('brzda'); },
+    release() { S.emerg = false; S.brake = Math.max(0, S.brake - 1); snd.stupen('brzda', true); },
     emerg() { S.emerg = !S.emerg; S.power = 0; if (S.emerg) { S.brake = 10; snd.puff(0.4, 2.2); toast('Rýchlobrzda', 'bad'); } },
     rev() { if (start.klaves('rev')) return; if (Math.abs(S.v) > 0.05) return toast('Smer sa dá zmeniť, až keď stojíš.'); S.rev = -S.rev; S.power = 0; toast(S.rev > 0 ? 'Smer: vpred' : 'Smer: vzad'); info(); },
     cabin(len) { if (S.online && len !== 'sed') return toast('V online jazde sa vlak klávesom otočiť nedá. Na druhé stanovište prejdi pešo, rušeň otočíš na točni pri depe.'); if (vlak.car) return toast('Najprv sa vráť do rušňa (K).'); if (S.ws) S.ws = null; if (Math.abs(S.v) > 0.05) return toast(vlak.voz.length ? 'Rušeň môže obehnúť vlak, až keď stojíš.' : 'Stanovište sa dá prejsť, až keď stojíš.');
