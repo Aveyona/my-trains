@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.309.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Prievidza – Horná Štubňa a Brezno – Jesenské, úseky sú v Map editore hotové' ),
 		array( '0.308.0', '27. 12. 2026', 'Cez trať občas prebehnú srnky, diviaky alebo líška, častejšie za šera a v noci. Keď zahúkaš, väčšinou ujdú späť do lesa. Občas niektoré zviera ostane stáť na koľaji a pomôže húkanie a brzdenie. Po strete zastav a skontroluj rušeň, pokuta za to nie je a prudké brzdenie sa vtedy nehodnotí.' ),
 		array( '0.307.0', '27. 12. 2026', 'Vozeň Sgnss podľa výkresu a nové kontajnery 20 a 40 stôp so skutočnými rozmermi, rám žeriava sa prispôsobí dĺžke kontajnera' ),
 		array( '0.306.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Čadca – Skalité a Žilina – Rajec, úseky sú v Map editore hotové' ),
