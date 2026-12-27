@@ -11,7 +11,7 @@ const VZHLAD = { '196051240,490924660': [0x4a7fc4, 0x77736b, 0x7b3a33] };
 const vnutri = (P, x, y) => { let v = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) v = !v; return v; };
 
 /** druh budovy: názov a vozne, ktoré sa v nej nakladajú a vykladajú; v depe sa opravuje */
-const KRYTE = ['GAG', 'GBQ', 'TAE', 'HBI', 'HAD', 'RIL'];
+const KRYTE = ['GAG', 'GBQ', 'TAE', 'HBI', 'HAD', 'HIR', 'RIL'];
 export const DRUHY_HAL = { depo: { n: 'Depo' }, sklad: { n: 'Sklad', co: KRYTE, t: 'kryté vozne s paletami' }, prekladisko: { n: 'Prekladisko', co: [...KRYTE, 'SGS', 'SHI', 'RES', 'EAN'], t: 'kryté vozne, kontajnery, zvitky plechu, drevo a kovový šrot' }, vyroba: { n: 'Výrobná hala', co: [...KRYTE, 'SHI', 'RES', 'EAN'], t: 'kryté vozne, zvitky plechu, drevo a kovový šrot' } };
 /** jedna hala; miery sa počítajú až z načítanej koľajovej siete, aby brány presne sedeli na koľaj */
 function depo(d, i) {
