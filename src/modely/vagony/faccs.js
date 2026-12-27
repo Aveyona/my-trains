@@ -1,4 +1,4 @@
-// Faccs: výsypný vozeň na štrk, vápenec a rudu. Násypka má šikmé čelá, materiál vypadáva dvomi výpustmi na každý bok. Rozmery sú odmerané z verejného katalógu dopravcu.
+// Faccs: výsypný vozeň na štrk, vápenec a rudu, a Uaddgs: ten istý vozeň so zakrytou násypkou na sypké substráty. Násypka má šikmé čelá, materiál vypadáva dvomi výpustmi na každý bok. Rozmery sú odmerané z verejného katalógu dopravcu.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { hranol } from './laaers.js';
@@ -6,7 +6,7 @@ import { hromada, V } from './nakladne.js';
 import { nahoda } from './ludia.js';
 import { naprava } from './spolocne.js';
 
-const DK = 0x24282a, PO = 0x33383b, OC = 0x8d9394, ZT = 0xe2b51c, CV = 0xc4261d, BI = 0xe9ebe8, COL = 0x97403a, TM = 0x672b26, VN = 0x80463f, CEL = 5.75, MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.25 });
+const DK = 0x24282a, PO = 0x33383b, OC = 0x8d9394, ZT = 0xe2b51c, CV = 0xc4261d, BI = 0xe9ebe8, CEL = 5.75, MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.25 });
 /* prstence násypky zhora nadol [výška, polovica šírky, polovica dĺžky] */
 const PR = [[4.0, 0.8, 4.2], [3.68, 1.15, 4.16], [3.25, 1.53, 3.72], [2.68, 1.55, 2.95], [2.42, 1.24, 2.62]];
 let PG = null;
@@ -17,8 +17,8 @@ function podvozok26() {
     b.box(0, 0.7, 0, 1.96, 0.22, 0.44, C); for (const e of [-1, 1]) b.box(0, 0.72, e * 1.42, 1.96, 0.12, 0.08, C); PG = b.build(); }
   const B = new THREE.Group(), m = new THREE.Mesh(PG, MAT), w = []; m.castShadow = true; B.add(m); for (const z of [-1, 1]) { const q = naprava(); q.position.z = z; w.push(...q.userData.wheels); B.add(q); } B.userData.wheels = w; return B;
 }
-function faccs() {
-  const b = new Builder(), obe = (A, c, ci = c) => { b.quad(...A, c); b.quad(...A.slice().reverse(), ci); }, R = (P, c = TM, r = 0.02) => { for (let i = 1; i < P.length; i++) b.rod(P[i - 1], P[i], r, c, 7); };
+function faccs(U) {
+  const COL = U ? 0x7e352e : 0x97403a, TM = U ? 0x54231f : 0x672b26, VN = U ? 0x5e2f29 : 0x80463f, b = new Builder(), obe = (A, c, ci = c) => { b.quad(...A, c); b.quad(...A.slice().reverse(), ci); }, R = (P, c = TM, r = 0.02) => { for (let i = 1; i < P.length; i++) b.rod(P[i - 1], P[i], r, c, 7); };
   // násypka: štyri steny z pásov, zosilnený lem, rebrá a priečky vnútri
   for (let i = 1; i < PR.length; i++) { const [y1, x1, z1] = PR[i - 1], [y0, x0, z0] = PR[i]; for (const s of [-1, 1]) { const A = [[s * x0, y0, s * z0], [s * x0, y0, -s * z0], [s * x1, y1, -s * z1], [s * x1, y1, s * z1]]; b.quad(...A, COL); b.quad(...A.slice().reverse(), VN); const E = [[-s * x0, y0, s * z0], [s * x0, y0, s * z0], [s * x1, y1, s * z1], [-s * x1, y1, s * z1]]; b.quad(...E, COL); b.quad(...E.slice().reverse(), VN); for (const z of [-1.85, 0, 1.85]) b.rod([s * (x1 + 0.004), y1, z], [s * (x0 + 0.004), y0, z], 0.014, TM, 5); } }
   { const [y, x, z] = PR[0]; R([[x, y, z], [x, y, -z], [-x, y, -z], [-x, y, z], [x, y, z]], COL, 0.045); } for (const z of [-1.85, 1.85]) b.box(0, 3.3, z, 2.9, 0.3, 0.05, VN);
@@ -40,10 +40,15 @@ function faccs() {
     b.box(0, 1.04, z + e * 0.06, 0.34, 0.28, 0.06, PO).rod([0, 1.02, z], [0, 0.98, e * (n + 0.04)], 0.045, DK, 8).rod([0, 1.02, e * n], [0, 0.6, e * (n - 0.03)], 0.033, DK, 8); for (const x of [-0.4, 0.4]) b.rod([x, 1.0, z], [x * 0.95, 0.6, e * (n - 0.17)], 0.026, DK, 6); }
   for (const x of [-0.75, -0.55]) b.rod([x, 1.24, -4.35], [x, 3.0, -4.3], 0.02, TM, 7).rod([x, 2.7, -4.31], [x, 3.0, -4.3], 0.028, CV, 7); // páky výsypu
   { b.rod([0.75, 1.24, 4.4], [0.75, 2.4, 4.4], 0.028, OC, 8); const C = (i) => [0.75 + Math.cos(i / 14 * 6.2832) * 0.2, 2.4, 4.4 + Math.sin(i / 14 * 6.2832) * 0.2]; for (let i = 0; i < 14; i++) b.rod(C(i), C(i + 1), 0.015, CV, 6); b.rod(C(0), C(7), 0.012, CV, 5); } // ručná brzda
-  hromada(b.nk = new Builder(), 2.76, 7.2, 3.28, 0.42, 0x9a958c, nahoda(699)); b.nh = 1.1; b.uz = 0.36; b.dl = 7.2;
+  if (U) { // strecha s tromi okrúhlymi násypnými otvormi, lávkou a madlom
+    for (const x of [-1, 1]) { const A = [[x * 0.8, 4.0, 4.2], [x * 0.8, 4.0, -4.2], [0, 4.13, -4.2], [0, 4.13, 4.2]]; if (x < 0) A.reverse(); b.quad(...A, COL); b.quad(...A.slice().reverse(), VN); } for (const e of [-1, 1]) { const A = [[-0.8, 4.0, e * 4.2], [0.8, 4.0, e * 4.2], [0, 4.13, e * 4.2]]; b.tri(...(e > 0 ? A : A.slice().reverse()), COL); }
+    for (const z of [-2.2, 0, 2.2]) { b.rod([0, 4.08, z], [0, 4.22, z], 0.33, COL, 24).rod([0, 4.22, z], [0, 4.255, z], 0.37, TM, 24).rod([0, 4.255, z], [0, 4.27, z], 0.12, OC, 12).box(0.42, 4.2, z, 0.16, 0.05, 0.1, TM).rod([-0.36, 4.24, z], [-0.5, 4.3, z], 0.018, OC, 6); b.box(-0.6, 4.09, z, 0.36, 0.03, 1.1, OC); } b.rod([0.55, 4.16, -3.9], [0.55, 4.16, 3.9], 0.018, TM, 6); for (let z = -3.9; z < 4; z += 1.3) b.rod([0.55, 4.03, z], [0.55, 4.16, z], 0.014, TM, 5); }
+  hromada(b.nk = new Builder(), 2.76, 7.2, 3.28, 0.42, U ? 0x3d2a1e : 0x9a958c, nahoda(699)); b.nh = 1.1; b.uz = 0.36; b.dl = 7.2;
   // klapky výpustí musia byť posledné, hra nimi otáča okolo horného závesu
   b.kryty = { od: b.p.length / 3, typ: 'klapky', krok: 0.55, tok: 1, P: [] };
   for (const s of [-1, 1]) for (const e of [-1, 1]) { const n0 = b.p.length / 3, z = e * 1.07, h = 0.74, A = [[s * 1.22, 2.26, z + s * h], [s * 1.22, 2.26, z - s * h], [s * 0.72, 1.32, z - s * h], [s * 0.72, 1.32, z + s * h]]; b.quad(...A, TM); b.quad(...A.slice().reverse(), COL); for (const [y, x] of [[2.0, 1.1], [1.6, 0.89]]) b.box(s * x, y, z, 0.05, 0.07, 2 * h, COL); b.kryty.P.push({ n: b.p.length / 3 - n0, s, z, X: s * 1.22, Y: 2.26 }); }
   return b;
 }
-export const FAC = { ...V('FAC', 'Výsypný vozeň s násypkou', 'Faccs', 12.74, 3.75, 80000, faccs), podv: podvozok26, texty: [['31 56', 0.12, 3.14, -2.0], ['6996 041-3', 0.12, 2.98, -2.0], ['Faccs', 0.12, 2.82, -2.0], ['12,74 m   38 m³', 0.09, 3.1, 0.9], ['23,0 t', 0.09, 2.96, 0.9], ['31 56 6996 041-3', 0.07, 1.09, 0.4]].map(([t, h, y, z], i) => [t, h, y, z, '#f2f4f4', i > 4 ? 1.418 : 1.556]) };
+const NAP = (cislo, rad, vaha) => [['31 56', 0.12, 3.14, -2.0], [cislo, 0.12, 2.98, -2.0], [rad, 0.12, 2.82, -2.0], ['12,74 m   38 m³', 0.09, 3.1, 0.9], [vaha, 0.09, 2.96, 0.9], ['31 56 ' + cislo, 0.07, 1.09, 0.4]].map(([t, h, y, z], i) => [t, h, y, z, '#f2f4f4', i > 4 ? 1.418 : 1.556]);
+export const FAC = { ...V('FAC', 'Výsypný vozeň s násypkou', 'Faccs', 12.74, 3.75, 80000, () => faccs()), podv: podvozok26, texty: NAP('6996 041-3', 'Faccs', '23,0 t') };
+export const UAD = { ...V('UAD', 'Zakrytý výsypný vozeň na substrát', 'Uaddgs', 12.74, 3.75, 57000, () => faccs(1)), podv: podvozok26, texty: NAP('9348 537-9', 'Uaddgs', '23,0 t') };
