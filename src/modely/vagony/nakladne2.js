@@ -28,13 +28,6 @@ function taes() {
   b.kryty = { od: b.p.length / 3, typ: 'dvere', krok: 1.94, P: [] }; for (const s of [-1, 1]) for (const k of [-1, 1]) { const n0 = b.p.length / 3; b.box(s * 1.45, 2.24, k * 0.98, 0.07, 1.98, 1.92, 0x8a4a38); for (const y of [1.6, 2.24, 2.9]) b.box(s * 1.49, y, k * 0.98, 0.03, 0.07, 1.86, col); b.kryty.P.push({ n: b.p.length / 3 - n0, s, k }); } return b;
 }
 /** Rilns: plošina s posuvnou plachtou na oblúkoch */
-function rilns() {
-  const L = 19.9, col = 0x9a2a24, b = ram(L, col), l = L - 1.3, P = [[1.4, 1.2], [1.42, 3.05], [1.33, 3.5], [1.05, 3.9], [0.6, 4.18], [0, 4.28]], n = 26, m = new THREE.Color(0x1f4f8a); b.box(0, 1.2, 0, 2.7, 0.08, l, 0x4a3a2c);
-  { const Z = []; for (let z = l / 2 - 0.9; z > -l / 2 + 0.7; z -= 1.35) Z.push(z); palety(b, Z, 1.24); }
-  const plachta = () => { b.kryty = { od: b.p.length / 3, typ: 'plachta', l: l - 0.32, P: [{ n: 0 }] }; for (let i = 0; i < n * 2; i++) { const z0 = -l / 2 + 0.16 + (l - 0.32) * i / n / 2, z1 = -l / 2 + 0.16 + (l - 0.32) * (i + 1) / n / 2, a = i % 2 ? 0.965 : 1.0, c = i % 2 ? 1.0 : 0.965, k = m.clone().multiplyScalar(i % 2 ? 0.86 : 1.06).getHex(); for (const s of [-1, 1]) for (let j = 1; j < P.length; j++) { const B = ([x, y], f, z) => [s * x * f, y > 3 ? y - (1 - f) * (y - 2.6) * 0.9 : y, z], [p, q] = [P[j - 1], P[j]], Q = [B(p, a, z0), B(p, c, z1), B(q, c, z1), B(q, a, z0)]; if (s > 0) Q.reverse(); b.quad(...Q, k); b.quad(...Q.slice().reverse(), 0x2a4a72); } } b.kryty.P[0].n = b.p.length / 3 - b.kryty.od; };
-  for (const e of [-1, 1]) { const z = e * (l / 2), T = [...P.map(([x, y]) => [x, y]), ...P.slice(0, -1).reverse().map(([x, y]) => [-x, y])]; for (let j = 0; j < T.length; j++) { const p = T[j], q = T[(j + 1) % T.length]; for (const w of [1, -1]) { const A = [[0, 2.4, z + w * e * 0.06], [p[0] * 1.02, p[1] + 0.03, z + w * e * 0.06], [q[0] * 1.02, q[1] + 0.03, z + w * e * 0.06]]; b.tri(...((e * w > 0) ? A : [A[0], A[2], A[1]]), col); } b.rod([p[0] * 1.02, p[1] + 0.03, z], [q[0] * 1.02, q[1] + 0.03, z], 0.06, col, 8); } for (const x of [-0.7, 0, 0.7]) b.box(x, 2.6, z + e * 0.09, 0.1, 2.7, 0.07, col); rebrik(b, e * 1.15, z + e * 0.16, 1.1, 2.6, OC, 0.02); }
-  for (const s of [-1, 1]) { b.box(s * 1.42, 1.22, 0, 0.06, 0.1, l, 0x55595b); for (const z of [-6.5, 0, 6.5]) b.box(s * 1.44, 1.42, z, 0.05, 0.22, 0.3, ZT); } plachta(); return b;
-}
 /** Uacs: štyri stojaté zásobníky na cement s kužeľovými výsypkami a vzduchovým potrubím */
 function uacs() {
   const L = 14.45, col = 0xb4b7b1, b = ram(L, DK, 2.5), Z = [-4.72, -1.58, 1.58, 4.72];
@@ -61,7 +54,6 @@ export const NAKLADNE2 = {
   GBQ: D('GBQ', 'Dvojnápravový krytý vozeň', 'Gbqs', 14.02, 4.0, 38000, () => { return kryty(14.02, 0x7a4632, 0x8a5540, 4.6, (b) => os2(b, 4.0)); }),
   HAD: V('HAD', 'Vozeň s posuvnými stenami', 'Hadgs', 16.52, 5.25, 72000, () => posuvny(16.52, 4, 0xc3c7c6, 0x2f4a5c)),
   TAE: V('TAE', 'Krytý vozeň s otváracou strechou', 'Taes', 16.52, 5.25, 70000, taes),
-  RIL: V('RIL', 'Plošinový vozeň s plachtou', 'Rilns', 19.9, 7.45, 72000, rilns),
   UAC: V('UAC', 'Vozeň na cement', 'Uacs', 14.45, 3.73, 77000, uacs),
   ZAC: V('ZAC', 'Veľká cisterna', 'Zacns', 15.52, 5.0, 89000, zacns),
   TDS: D('TDS', 'Výsypný vozeň na obilie', 'Tds', 9.64, 3.0, 39000, tds),

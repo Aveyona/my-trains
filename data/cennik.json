@@ -299,10 +299,6 @@
    "n": "Krytý vozeň s otváracou strechou",
    "c": 3900
   },
-  "RIL": {
-   "n": "Plošinový vozeň s plachtou",
-   "c": 4500
-  },
   "UAC": {
    "n": "Vozeň na cement",
    "c": 3600
@@ -389,6 +385,10 @@
   },
   "RIS": {
    "n": "Plošinový vozeň s posuvnou plachtou",
+   "c": 4500
+  },
+  "RIL": {
+   "n": "Plošinový vozeň s modrou plachtou",
    "c": 4500
   },
   "EAS": {
