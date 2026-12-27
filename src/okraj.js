@@ -31,7 +31,10 @@ export function budova(ts, net, x, z, r) { let b = null, m = r; for (const t of 
 export function mriezka(h) { const p = Math.floor((h - 0.35) / 2.95), z = h - 0.35 - p * 2.95; if (p < 0 || z < 0.72 || z > 2.3) return 1; const a = p > 0 ? (0.35 + p * 2.95 + 0.7) / h : 0, b = (0.35 + p * 2.95 + 2.32) / h; return a && 1 / a < b ? a : b; }
 /** laser z lietadla pri kôlni alebo garáži pod stromom zmeral korunu: výška, ktorú stavba s takým pôdorysom nemôže mať, sa zahodí */
 const VYS_MAX = { 1: [4, 0.85], 2: [3.6, 0.35], 7: [3.6, 0.35], 8: [4, 0.4] };
-export function rozumna(q, g, n) { const m = q && q.h > 4.5 && VYS_MAX[q.k]; if (!m) return q; let a = 0; for (let i = 0; i < n; i++) a += g[2 * i] * g[2 * i + 3] - g[2 * i + 2] * g[2 * i + 1]; return q.h > m[0] + m[1] * Math.sqrt(Math.abs(a) / 2) ? { ...q, h: 0, r: 0 } : q; }
+const VEZA = new Set([3, 4, 5, 10, 11]);
+export function rozumna(q, g, n) { const m = q && q.h > 4.5 && VYS_MAX[q.k], t = q && q.h > 20 && VEZA.has(q.k); if (!m && !t) return q; let a = 0; for (let i = 0; i < n; i++) a += g[2 * i] * g[2 * i + 3] - g[2 * i + 2] * g[2 * i + 1]; a = Math.sqrt(Math.abs(a) / 2);
+  if (t) return q.h > 3.6 * a ? { ...q, h: 0, r: 0, l: 0 } : q; // laser trafil komín alebo stožiar nad malou budovou
+  return q.h > m[0] + m[1] * a ? { ...q, h: 0, r: 0 } : q; }
 export const plotyV = (ts, net, cx, cz) => ts.flatMap((t) => (t.ok === 1 && v(0, t.data, net).P.get(cx + ',' + cz)) || []);
 export const stromyV = (ts, net, cx, cz) => ts.flatMap((t) => (t.ok === 1 && v(0, t.data, net).S.get(cx + ',' + cz)) || []);
 

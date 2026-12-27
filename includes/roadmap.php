@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.343.0', '27. 12. 2026', 'Kontrola v hre: v priemyselných areáloch už nestoja paneláky s balkónmi, ale haly a administratívne budovy; zmizli štíhle „veže“ s oknami tam, kde laser zmeral komín' ),
 		array( '0.342.0', '27. 12. 2026', 'Kto pešo vojde pod idúci vlak, tomu sa jazda skončí: hra napíše, že utrpel zranenia nezlučiteľné so životom, je na vine, dostane pokutu 4 000 € a stratí 100 XP, misia sa mu skončí a vráti sa do hlavného menu. Vo voľnej jazde sa pokuta nestrháva.' ),
 		array( '0.341.0', '27. 12. 2026', 'V lesoch pribudli jelene s parožím a jelenice, v horách zriedka svorka vlkov a medveď, niekedy s mláďaťom. Najviac ich uvidíš za šera a v noci, medvede v zime spia. Jeleň a mimo zimy aj medveď môžu vojsť na trať, kontrola rušňa po strete vtedy trvá dlhšie. Vlky občas zavýjajú a jelene na jeseň ručia.' ),
 		array( '0.340.0', '27. 12. 2026', 'Na kraji lesa pri trati sa cez deň ťaží drevo. Drevorubač s prilbou píli kmeň motorovou pílou, traktor sťahuje kmene z lesa a hydraulická ruka ich z kopy nakladá na auto. V noci a v daždi sa nepracuje.' ),
