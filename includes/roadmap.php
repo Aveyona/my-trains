@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.393.0', '27. 12. 2026', 'Plynulejší obraz: svetlá a priehľadné veci stoja procesor oveľa menej' ),
 		array( '0.392.0', '27. 12. 2026', 'Na nástupišti občas rodina s kvetmi odprevádza mladomanželov na vlak. V daždi si ľudia bez dáždnika dajú kapucňu a bežia pod strechu, autá stierajú sklá a od kolies im strieka voda. Pri trati stoja rozostavané domy, bager nakladá hlinu na nákladné auto a robotníci v prilbách murujú.' ),
 		array( '0.391.0', '27. 12. 2026', 'Hrady: nočné nasvietenie všetkých hradov a druhá séria – Bratislavský hrad, Bojnice, Beckov, Vígľaš, Fiľakovo, Ľupčiansky hrad, Šášov a Nitra; pouličné lampy nestoja v kmeňoch stromov' ),
 		array( '0.390.0', '27. 12. 2026', 'Prívesný vozeň 011 má hmotnosť 16 ton a opravené nápisy na boku' ),
