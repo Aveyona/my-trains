@@ -262,8 +262,8 @@
    "n": "Krytý vozeň",
    "c": 3900
   },
-  "LAA": {
-   "n": "Vozeň na autá",
+  "AUT": {
+   "n": "Vozeň na autá cestujúcich",
    "c": 4600
   },
   "EAN": {
@@ -361,6 +361,14 @@
   "HBB": {
    "n": "Dvojnápravový vozeň s veľkými stenami",
    "c": 3800
+  },
+  "LAA": {
+   "n": "Vozeň na nové autá, červený",
+   "c": 6300
+  },
+  "LAS": {
+   "n": "Vozeň na nové autá, sivý",
+   "c": 6300
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",
