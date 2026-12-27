@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.298.0', '27. 12. 2026', 'Pri dochádzaní k vozňom ti posunovač ukazuje rukami, po spojení ich medzi nárazníkmi zapojí a pri odpojení rozpojí. V úlohách posunu sa pri sunutí vezie na stupačke krajného vozňa. Stojaci nákladný vlak obíde vozmajster a kladivkom skontroluje brzdy. Jazdu nezdržia, keď sa vlak pohne, odstúpia.' ),
 		array( '0.297.0', '27. 12. 2026', 'Stromy neprerastajú cez protihlukové steny, ploty, lampy a trakciu a nerastú na asfalte parkovísk' ),
 		array( '0.296.0', '27. 12. 2026', 'Kto nastúpi z nástupišťa, prejde vozňom na svoje sedadlo a uloží si batožinu, niekto ostane stáť pri dverách. Pred stanicou si ľudia batožinu zložia a vystúpia práve tí, ktorí čakajú pri dverách. Sprievodca vystúpi z vlaku prvý, dá odchod, nastúpi a potom kontroluje lístky cestujúcich.' ),
 		array( '0.295.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Bratislava – Kúty, Topoľčany – Prievidza a Humenné – Medzilaborce, úseky sú v Map editore hotové' ),
