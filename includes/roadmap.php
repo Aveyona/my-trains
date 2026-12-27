@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.403.0', '27. 12. 2026', 'Na priecestí chodci a cyklisti zastanú pred závorami, pozerajú na vlak a deti zamávajú. Po otvorení prejdú po vozovke. Zriedka niekto prebehne ešte pred vlakom, po zahúkaní už nikto nevybehne.' ),
 		array( '0.402.0', '27. 12. 2026', 'Plynulejšia jazda mestami: cesty, mosty, rieky a okolie sa pripravujú po malých kúskoch, takže obraz menej trhá' ),
 		array( '0.401.0', '27. 12. 2026', 'Hudba v hlavnom menu: pomaly sa rozoznie z ticha, v hre stíchne a po návrate do menu pokračuje tam, kde skončila. Vypneš ju v Nastaveniach zvuku' ),
 		array( '0.400.0', '27. 12. 2026', 'Kontrola desiatich staníc: poštár chodí častejšie a nie cez koľaje, nádoby na odpad stoja vedľa cesty, plot so psom nezasahuje do cesty ani stromu, človek s baterkou neprejde stromom a rybár sedí nízko pri vode. Menej ohnísk a bobrov, trh býva častejšie a zápas vidno z väčšej diaľky.' ),
