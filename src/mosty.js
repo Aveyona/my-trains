@@ -29,9 +29,9 @@ export class Mosty {
   reset() { this.c.clear(); this.reg.clear(); this.rn = 0; this.zm++; }
 
   /** dlaždice pre štvorec doplnené tak, aby bol každý most, ktorý doň zasahuje (aj most, na ktorý sa pripája), celý; null = ešte sa načítavajú */
-  dlazdice(need, x0, z0, x1, z1) {
+  * dlazdice(need, x0, z0, x1, z1) {
     const T = this.land.t, S = new Map(need.map(([a]) => [a.x + '/' + a.y, a])); for (let kolo = 0; kolo < 6; kolo++) {
-      const o = this.z([...S.values()]), H = o.filter((M) => M.x1 > x0 && M.x0 < x1 && M.z1 > z0 && M.z0 < z1), n = S.size; let cakaj = false;
+      const o = yield* this.zPo([...S.values()]), H = o.filter((M) => M.x1 > x0 && M.x0 < x1 && M.z1 > z0 && M.z0 < z1), n = S.size; let cakaj = false;
       for (const M of H) for (const q of o) if (!H.includes(q) && H.length < 80 && (M.La < 1 || M.Lb < 1 || q.La < 1 || q.Lb < 1) && [M.B[0], M.B[M.B.length - 1]].some((p) => this.vOb(q, p)) && [q, M].some((a) => [a.B[0], a.B[a.B.length - 1]].some((p) => this.vzd((a === q ? M : q).B, p) < 1.5))) H.push(q);
       for (const M of H) { if (M.cely) continue; for (const [i, j] of this.kryje(M)) { const k = i + '/' + j; if (S.has(k)) continue; const a = T.vec(Z, i, j), b = T.dem(Z, i, j); if (!a.ok || !b.ok) cakaj = true; S.set(k, a); } }
       if (cakaj) return null; if (S.size === n) break; }
@@ -47,23 +47,26 @@ export class Mosty {
   }
 
   /** mosty z dlaždíc; ts = načítané dlaždice { x, y, data } */
-  z(ts) {
+  z(ts) { const it = this.zPo(ts); for (;;) { const q = it.next(); if (q.done) return q.value; } }
+  /** to isté po kúskoch, aby sa dalo rozložiť do viacerých snímok */
+  * zPo(ts) {
+    let t0 = performance.now(); const dost = () => performance.now() - t0 > 1.3;
     ts = ts.filter((t) => t.ok === 1).sort((a, b) => a.x - b.x || a.y - b.y); const k = ts.map((t) => t.x + '/' + t.y).sort().join(); let o = this.c.get(k); if (o) return o; const L = [], T = this.land.t, B = [];
     for (const t of ts) for (const f of t.data.transportation || []) if (f.t === 2 && f.b === 'bridge' && ROADS[f.c]) B.push(f);
     if (B.length) for (const t of ts) { // čiary orezané presne na dlaždicu, aby na hranici nadväzovali
       const X0 = T.mx(t.x, Z), X1 = T.mx(t.x + 1, Z), Z0 = T.mz(t.y, Z), Z1 = T.mz(t.y + 1, Z);
-      for (const f of t.data.transportation || []) { if (f.t !== 2 || f.b === 'tunnel' || !ROADS[f.c]) continue; const m = f.b === 'bridge'; if (!m && !B.some((b) => f.x1 > b.x0 - 110 && f.x0 < b.x1 + 110 && f.z1 > b.z0 - 110 && f.z0 < b.z1 + 110)) continue;
+      for (const f of t.data.transportation || []) { if (dost()) { yield; t0 = performance.now(); } if (f.t !== 2 || f.b === 'tunnel' || !ROADS[f.c]) continue; const m = f.b === 'bridge'; if (!m && !B.some((b) => f.x1 > b.x0 - 110 && f.x0 < b.x1 + 110 && f.z1 > b.z0 - 110 && f.z0 < b.z1 + 110)) continue;
         for (const g of f.r) { let P = []; const kon = () => { if (P.length > 1) L.push({ P, c: f.c, m, f }); P = []; };
           for (let i = 2; i < g.length; i += 2) { const x = g[i - 2], y = g[i - 1], dx = g[i] - x, dz = g[i + 1] - y; let a = 0, b = 1; for (const [p, q] of [[-dx, x - X0], [dx, X1 - x], [-dz, y - Z0], [dz, Z1 - y]]) { if (p === 0) { if (q < 0) a = 2; } else { const r = q / p; if (p < 0) a = Math.max(a, r); else b = Math.min(b, r); } } if (a >= b) { kon(); continue; } if (a > 0 || !P.length) { kon(); P.push([x + dx * a, y + dz * a]); } P.push([x + dx * b, y + dz * b]); if (b < 1) kon(); } kon(); } }
     }
-    // spájanie koncov
+    yield; t0 = performance.now(); // spájanie koncov
     const U = new Map(), kl = (x, z) => Math.round(x / 2) + ',' + Math.round(z / 2); L.forEach((l) => { l.P = l.P.filter((p, i) => !i || Math.hypot(p[0] - l.P[i - 1][0], p[1] - l.P[i - 1][1]) > 0.05); }); for (const l of L) if (l.P.length > 1) for (const e of [0, 1]) { const p = e ? l.P[l.P.length - 1] : l.P[0], q = kl(...p); if (!U.has(q)) U.set(q, []); U.get(q).push([l, e, p]); }
     const pri = (p) => { const r = [], a = Math.round(p[0] / 2), b = Math.round(p[1] / 2); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const u of U.get((a + i) + ',' + (b + j)) || []) if (Math.hypot(u[2][0] - p[0], u[2][1] - p[1]) < 1.1) r.push(u); return r; };
     const smer = (P) => { const b = P[P.length - 1]; let i = P.length - 2; while (i > 0 && Math.hypot(b[0] - P[i][0], b[1] - P[i][1]) < 4) i--; const l = Math.hypot(b[0] - P[i][0], b[1] - P[i][1]) || 1; return [(b[0] - P[i][0]) / l, (b[1] - P[i][1]) / l]; }, od = (l, e) => (e ? [...l.P].reverse() : l.P);
     /** najrovnejšie pokračovanie čiary P */
     const dalej = (P, c, uz, v = 0.55) => { const [dx, dz] = smer(P); let n = null; for (const [l, e] of pri(P[P.length - 1])) { if (uz.has(l)) continue; const q = od(l, e), s = smer([...q.slice(0, 3)].reverse()), k = -(s[0] * dx + s[1] * dz) - (l.c === c ? 0 : 0.2) ; if (k > v) { v = k; n = [l, q]; } } return n; };
     o = []; const hot = new Set();
-    for (const l of L) { if (!l.m || hot.has(l) || l.P.length < 2) continue; hot.add(l); let P = l.P; for (let s = 0; s < 2; s++) { for (let n; (n = dalej(P, l.c, hot)) && n[0].m && n[0].c === l.c;) { hot.add(n[0]); P = P.concat(n[1].slice(1)); } P = [...P].reverse(); }
+    for (const l of L) { if (!l.m || hot.has(l) || l.P.length < 2) continue; if (dost()) { yield; t0 = performance.now(); } hot.add(l); let P = l.P; for (let s = 0; s < 2; s++) { for (let n; (n = dalej(P, l.c, hot)) && n[0].m && n[0].c === l.c;) { hot.add(n[0]); P = P.concat(n[1].slice(1)); } P = [...P].reverse(); }
       const na = (P) => { const uz = new Set(hot), o = [P[P.length - 1]]; let D = 0, Q = P, nap = 0; while (D < APP) { const n = dalej(Q, l.c, uz) || dalej(Q, l.c, uz, -0.35); /* za mostom môže byť križovatka: nájazd zabočí */ if (!n) break; if (n[0].m) { if (!D) nap = 1; D /= 2; break; } uz.add(n[0]); Q = n[1]; for (let i = 1; i < Q.length && D < APP; i++) { const a = Q[i - 1], b = Q[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); o.push(b); D += d; } } return { P: o, D: Math.min(APP, D), nap }; };
       // nedokončený most: jeden koniec nenadväzuje na nijakú cestu; taký sa nekreslí a autá naň nejdú
       const visi = (Q) => { const p = Q[Q.length - 1]; if (ts.some((t) => [[p[0], T.mx(t.x, Z)], [p[0], T.mx(t.x + 1, Z)], [p[1], T.mz(t.y, Z)], [p[1], T.mz(t.y + 1, Z)]].some(([a, b]) => Math.abs(a - b) < 4))) return false; return !L.some((k) => !(k.m && hot.has(k) && P.includes(k.P[0]) && P.includes(k.P[k.P.length - 1])) && k.P.some((a, i) => { if (!i) return false; const b = k.P[i - 1], dx = a[0] - b[0], dz = a[1] - b[1], s = Math.max(0, Math.min(1, ((p[0] - b[0]) * dx + (p[1] - b[1]) * dz) / (dx * dx + dz * dz || 1e-9))); return Math.hypot(b[0] + dx * s - p[0], b[1] + dz * s - p[1]) < 6; })); };
@@ -71,7 +74,7 @@ export class Mosty {
       { const p = P[0], q = P[P.length - 1]; if (p[0] - q[0] > 0.5 || (Math.abs(p[0] - q[0]) <= 0.5 && p[1] > q[1])) P = [...P].reverse(); } // smer nezávisí od poradia dlaždíc
       const M = this.novy(P, na([...P].reverse()), na(P), l.c); if (M) { M.sus = o; if (M.w >= 6.5) M.ces = [...new Set(L.filter((k) => !k.m && ROADS[k.c] >= 6.5 && ROADS[k.c] > 9 === M.w > 9 && k.f.x1 > M.x0 && k.f.x0 < M.x1 && k.f.z1 > M.z0 && k.f.z0 < M.z1).map((k) => k.f))]; M.krA = this.kriz(M, L, hot, -1); M.krB = this.kriz(M, L, hot, 1); o.push(M); } }
     // cesty, ktoré idú popod
-    for (const M of o) { M.pod = []; for (const l of L) { if (l.m || ROADS[l.c] < 2.5) continue; for (let i = 1; i < l.P.length; i++) { const a = l.P[i - 1], b = l.P[i]; if (Math.max(a[0], b[0]) < M.x0 || Math.min(a[0], b[0]) > M.x1 || Math.max(a[1], b[1]) < M.z0 || Math.min(a[1], b[1]) > M.z1) continue; for (let j = 1; j < M.B.length; j++) { const p = M.B[j - 1], q = M.B[j], d = (b[0] - a[0]) * (q[1] - p[1]) - (b[1] - a[1]) * (q[0] - p[0]); if (Math.abs(d) < 1e-6) continue; const t = ((p[0] - a[0]) * (q[1] - p[1]) - (p[1] - a[1]) * (q[0] - p[0])) / d, u = ((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / d, s = p[2] + (q[2] - p[2]) * u; if (t < 0 || t > 1 || u < 0 || u > 1 || s < 1.5 || s > M.L - 1.5) continue; M.pod.push({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, s, w: ROADS[l.c], P: l.P }); } } } }
+    for (const M of o) { if (dost()) { yield; t0 = performance.now(); } M.pod = []; for (const l of L) { if (l.m || ROADS[l.c] < 2.5) continue; for (let i = 1; i < l.P.length; i++) { const a = l.P[i - 1], b = l.P[i]; if (Math.max(a[0], b[0]) < M.x0 || Math.min(a[0], b[0]) > M.x1 || Math.max(a[1], b[1]) < M.z0 || Math.min(a[1], b[1]) > M.z1) continue; for (let j = 1; j < M.B.length; j++) { const p = M.B[j - 1], q = M.B[j], d = (b[0] - a[0]) * (q[1] - p[1]) - (b[1] - a[1]) * (q[0] - p[0]); if (Math.abs(d) < 1e-6) continue; const t = ((p[0] - a[0]) * (q[1] - p[1]) - (p[1] - a[1]) * (q[0] - p[0])) / d, u = ((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / d, s = p[2] + (q[2] - p[2]) * u; if (t < 0 || t > 1 || u < 0 || u > 1 || s < 1.5 || s > M.L - 1.5) continue; M.pod.push({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, s, w: ROADS[l.c], P: l.P }); } } } }
     const mam = new Set(ts.map((t) => t.x + '/' + t.y)); for (let i = 0; i < o.length; i++) { const M = o[i]; M.kr = [M.B[0], M.B[M.B.length - 1]]; if (this.kryje(M).every(([a, b]) => mam.has(a + '/' + b) || (T.v.get(Z + '/' + a + '/' + b) || {}).ok < 0)) o[i] = this.jeden(M); }
     for (let i = o.length - 1; i > 0; i--) if (o.indexOf(o[i]) < i) o.splice(i, 1);
     if (this.c.size > 60) this.c.delete(this.c.keys().next().value); this.c.set(k, o); this.zm++; return o;
@@ -223,9 +226,10 @@ export class Mosty {
   }
 
   // ------------------------------------------------------------ kreslenie
-  kresli(grp, Ms, ox, oz, inC) {
+  * kresli(grp, Ms, ox, oz, inC) {
+    let t0 = performance.now(); const dost = () => performance.now() - t0 > 1.3;
     const b = new Builder(), cesty = new Map(), net = this.land.net;
-    for (const M of Ms) {
+    for (const M of Ms) { if (dost()) { yield; t0 = performance.now(); }
       const { V, Y, L, w, c, th } = M, R = w / 2 + kraj(c), W = R + (w >= 4 ? 0.55 : 0.2), velka = w >= 8, pesi = w < 4; const mostik = M.rampa || 0;
       // rady bodov: most s malým presahom na nájazdy, pri lávke aj rampy
       const Q = []; V.forEach((p, i) => { const pr = p[2] < 0 ? -p[2] : p[2] > L ? p[2] - L : 0; if (pr > 0.01 && pr > mostik) return; const y = (M.Yk || Y)[i]; const a = V[Math.max(0, i - 1)], e = V[Math.min(V.length - 1, i + 1)], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; Q.push({ x: p[0], z: p[1], y, s: p[2], tx: (e[0] - a[0]) / l, tz: (e[1] - a[1]) / l }); }); if (Q.length < 2) continue;
@@ -239,7 +243,7 @@ export class Mosty {
         if (velka) { const g = (R - 0.18) * sd; tyc(P(p, g, 0.68), P(q, g, 0.68), 0.045, 0.15, nx, nz, ZVOD); const n = Math.max(1, Math.round(l / 3)); for (let i = 0; i < n; i++) { const a = A((i + 0.5) / n, g + 0.1 * sd, 0.36); b.box(a[0], a[1], a[2], 0.1, 0.74, 0.07, OCEL, Math.atan2(-p.tz, p.tx)); } } };
       // čiary na moste nadväzujú na čiary cesty z oboch strán: začnú v rovnakej polohe a mierne sa natiahnu alebo skrátia
       let cA = 0, cK = 1; if (w >= 6.5) { const PP = w > 9 ? 18 : 9, ko = (s) => Q.reduce((a, q) => (Math.abs(q.s - s) < Math.abs(a.s - s) ? q : a)), a = this.faza(M, ko(0), PP), e = this.faza(M, ko(L), PP), d0 = Q[0].s; if (a !== null || e !== null) { const z = a ?? e - L; if (a !== null && e !== null) { let T = e - a; T += Math.round((L - T) / PP) * PP; if (T > L * 0.6 && T < L * 1.6) cK = T / L; } cA = z + d0 * cK + PP * 2 / 3; } }
-      for (let i = 1; i < Q.length; i++) {
+      for (let i = 1; i < Q.length; i++) { if (dost()) { yield; t0 = performance.now(); }
         const p = Q[i - 1], q = Q[i], mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, l = Math.hypot(q.x - p.x, q.z - p.z); vz += l; if (!inC(mx, mz)) continue; const mt = vozovka(c); let r = cesty.get(c); if (!r) cesty.set(c, (r = { p: [], n: [], u: [], m: mt }));
         for (const [v, o, t] of [[p, -R, 0], [p, R, 0], [q, R, 1], [p, -R, 0], [q, R, 1], [q, -R, 1]]) { r.p.push(...P(v, o, 0.045)); r.n.push(0, 1, 0); r.u.push(o < 0 ? 0 : 1, (cA + (vz - l + l * t) * cK) / mt.userData.P); }
         for (const sd of [-1, 1]) for (let k = 1; k < pr.length; k++) { const [o0, y0] = pr[k - 1], [o1, y1] = pr[k], u = [P(p, o0 * sd, y0), P(q, o0 * sd, y0), P(q, o1 * sd, y1), P(p, o1 * sd, y1)]; if (sd > 0) u.reverse(); b.quad(...u, fa[k - 1]); }
@@ -256,7 +260,7 @@ export class Mosty {
         const ry = Math.atan2(-q.tz, q.tx), y = q.y - (pesi ? 0.55 : th), t = this.ter(q.x, q.z) - 1.5, H = y - t; if (H < 2) continue; if (pesi) { b.rod([q.x - ox, t, q.z - oz], [q.x - ox, y, q.z - oz], 0.2, OCEL, 8); continue; }
         const s = W - 1.35; b.box(q.x - ox, y - 0.45, q.z - oz, 1.3, 0.9, 2 * s + 0.4, BET, ry); const m = W > 4.2 ? (W > 6.8 ? [-0.62, 0, 0.62] : [-0.55, 0.55]) : [0]; for (const f of m) { const x = q.x - q.tz * f * s - ox, z = q.z + q.tx * f * s - oz; b.rod([x, t, z], [x, y - 0.8, z], m.length > 1 ? 0.5 : 0.65, BE2, 14); } }
     }
-    const pridaj = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.userData.most = 1; grp.add(o); }; if (!b.empty) pridaj(b.build(), this.land.deckM);
+    const pridaj = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.userData.most = 1; grp.add(o); }; yield; if (!b.empty) pridaj(b.build(), this.land.deckM); yield;
     for (const r of cesty.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(r.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(r.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(r.u, 2)); pridaj(g, r.m); }
   }
 }

@@ -4,11 +4,13 @@ import * as THREE from 'three';
 
 const OD = 330, REZ = 40, HOTOVE = new Map(), LIMIT = 160; // od koľkých metrov; rezerva proti prepínaniu; najviac modelov v pamäti
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), SKLO = new THREE.Color(0x1a2226);
-const M = new THREE.Matrix4(), I = new THREE.Matrix4(), N3 = new THREE.Matrix3(), V = new THREE.Vector3(), C = new THREE.Color();
-let tB = 0;
+const I = new THREE.Matrix4(), N3 = new THREE.Matrix3(), V = new THREE.Vector3(), C = new THREE.Color();
+let rob = null, tR = 0; // práve skladaný model
+const DAVKA = 0.9; // ms na jeden krok skladania
 
 /** zlúči nepriehľadné časti telies; prvé teleso je vzťažné, ostatné (podvozky) sa pridajú podľa polohy voči nemu */
-function zluc(T, bez) {
+function* zluc(T, bez) {
+  let t0 = performance.now(); const dost = () => performance.now() - t0 > DAVKA;
   const L = []; T[0].updateMatrix(); I.copy(T[0].matrix).invert();
   const chod = (o, m) => {
     if (!o.visible || bez.includes(o)) return; const g = o.geometry, a = o.material;
@@ -18,23 +20,24 @@ function zluc(T, bez) {
     for (const c of o.children) { c.updateMatrix(); chod(c, new THREE.Matrix4().multiplyMatrices(m, c.matrix)); }
   };
   T.forEach((o, i) => { o.updateMatrix(); chod(o, i ? new THREE.Matrix4().multiplyMatrices(I, o.matrix) : new THREE.Matrix4()); });
-  let n = 0; for (const q of L) { const g = q[0], d = g.drawRange, max = g.index ? g.index.count : g.attributes.position.count; q[3] = d.start; q[4] = Math.max(0, Math.min(max, d.start + d.count) - d.start); n += q[4]; } if (!n) return null;
+  yield; t0 = performance.now(); let n = 0; for (const q of L) { const g = q[0], d = g.drawRange, max = g.index ? g.index.count : g.attributes.position.count; q[3] = d.start; q[4] = Math.max(0, Math.min(max, d.start + d.count) - d.start); n += q[4]; } if (!n) return null;
   const P = new Float32Array(n * 3), Q = new Int8Array(n * 3), F = new Uint8Array(n * 3); let k = 0;
   for (const [g, a, m, od, poc] of L) {
     const p = g.attributes.position, nn = g.attributes.normal, c = a.vertexColors && g.attributes.color, x = g.index; N3.getNormalMatrix(m);
     for (let i = od; i < od + poc; i++, k += 3) {
+      if (!(i & 255) && dost()) { yield; t0 = performance.now(); N3.getNormalMatrix(m); }
       const j = x ? x.getX(i) : i; V.fromBufferAttribute(p, j).applyMatrix4(m).toArray(P, k);
       if (nn) { V.fromBufferAttribute(nn, j).applyMatrix3(N3).normalize(); Q[k] = V.x * 127; Q[k + 1] = V.y * 127; Q[k + 2] = V.z * 127; } else Q[k + 1] = 127;
       if (a.transparent) C.copy(SKLO); else { C.copy(a.color || SKLO); if (c) { C.r *= c.getX(j); C.g *= c.getY(j); C.b *= c.getZ(j); } if (a.map) C.multiplyScalar(0.7); }
       F[k] = Math.min(255, C.r * 255 + 0.5); F[k + 1] = Math.min(255, C.g * 255 + 0.5); F[k + 2] = Math.min(255, C.b * 255 + 0.5);
     }
   }
-  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.BufferAttribute(Q, 3, true)); o.setAttribute('color', new THREE.BufferAttribute(F, 3, true)); o.computeBoundingSphere(); return o;
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.BufferAttribute(Q, 3, true)); o.setAttribute('color', new THREE.BufferAttribute(F, 3, true)); yield; o.computeBoundingSphere(); return o;
 }
-/** model z pamäte alebo nový; za štvrť sekundy sa zloží najviac jeden, dovtedy sa kreslí podrobný */
+/** model z pamäte alebo nový; skladá sa vždy len jeden a po malých kúskoch, dovtedy sa kreslí podrobný */
 function tvar(kl, T, bez) {
-  if (HOTOVE.has(kl)) { const g = HOTOVE.get(kl); HOTOVE.delete(kl); HOTOVE.set(kl, g); return g; } const t = performance.now(); if (t - tB < 250) return undefined; tB = t;
-  const g = zluc(T, bez); HOTOVE.set(kl, g); if (HOTOVE.size > LIMIT) { const [k, s] = HOTOVE.entries().next().value; HOTOVE.delete(k); if (s) s.dispose(); } return g;
+  if (HOTOVE.has(kl)) { const g = HOTOVE.get(kl); HOTOVE.delete(kl); HOTOVE.set(kl, g); return g; } const t = performance.now(); if (rob && t - rob.t > 2000) rob = null; /* vlak medzitým zmizol */ if (!rob) rob = { kl, it: zluc(T, bez), t }; if (rob.kl !== kl) return undefined; rob.t = t; if (t - tR < 4) return undefined; tR = t;
+  const q = rob.it.next(); if (!q.done) return undefined; const g = q.value; rob = null; HOTOVE.set(kl, g); if (HOTOVE.size > LIMIT) { const [k, s] = HOTOVE.entries().next().value; HOTOVE.delete(k); if (s) s.dispose(); } return g;
 }
 function prepni(scene, w, kl, T, bez, daleko) {
   if (!daleko) { if (w.dl) { scene.remove(w.dl); w.dl = null; scene.add(...T); } return; }

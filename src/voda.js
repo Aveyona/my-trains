@@ -20,38 +20,39 @@ export function hladina(f, dem) {
 
 let plat = null;
 /** vzdialenosť od brehu v metroch (vo vode kladná) v rastri 1 m */
-function vzdialenosti(F, ox, oz, N) {
+function* vzdialenosti(F, ox, oz, N) {
   if (!plat) { plat = document.createElement('canvas'); } if (plat.width !== N) plat.width = plat.height = N; const g = plat.getContext('2d', { willReadFrequently: true }); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.setTransform(1, 0, 0, 1, OK - ox, OK - oz); g.fillStyle = '#fff'; for (const f of F) g.fill(pathOf(f), 'evenodd');
   const p = g.getImageData(0, 0, N, N).data, D = new Float32Array(N * N), A = new Float32Array(N * N), B = new Float32Array(N * N); let je = false; for (let i = 0; i < D.length; i++) { const v = p[i * 4] > 127; if (v) je = true; A[i] = v ? 999 : 0; B[i] = v ? 0 : 999; } if (!je) return null;
-  for (const Q of [A, B]) { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; let m = Q[k]; if (!m) continue; if (i) m = Math.min(m, Q[k - 1] + 1); if (j) { m = Math.min(m, Q[k - N] + 1); if (i) m = Math.min(m, Q[k - N - 1] + 1.414); if (i < N - 1) m = Math.min(m, Q[k - N + 1] + 1.414); } Q[k] = m; }
+  for (const Q of [A, B]) { yield; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; let m = Q[k]; if (!m) continue; if (i) m = Math.min(m, Q[k - 1] + 1); if (j) { m = Math.min(m, Q[k - N] + 1); if (i) m = Math.min(m, Q[k - N - 1] + 1.414); if (i < N - 1) m = Math.min(m, Q[k - N + 1] + 1.414); } Q[k] = m; }
     for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) { const k = j * N + i; let m = Q[k]; if (!m) continue; if (i < N - 1) m = Math.min(m, Q[k + 1] + 1); if (j < N - 1) { m = Math.min(m, Q[k + N] + 1); if (i < N - 1) m = Math.min(m, Q[k + N + 1] + 1.414); if (i) m = Math.min(m, Q[k + N - 1] + 1.414); } Q[k] = m; } }
   for (let i = 0; i < D.length; i++) D[i] = A[i] ? A[i] - 0.5 : 0.5 - B[i]; return D;
 }
 
 /** vody v štvorci krajiny; lev(f) = hladina jazera, blizko = pri trati (rieka dostane balvany). null = nie je tu žiadna */
-export function vody(tiles, ox, oz, C, dem, lev, blizko) {
+export function* vody(tiles, ox, oz, C, dem, lev, blizko) {
   const N = C + 2 * OK, J = new Map(), R = []; for (const t of tiles) for (const f of t.water || []) { if (!jeVoda(f) || f.x1 < ox - OK || f.x0 > ox + C + OK || f.z1 < oz - OK || f.z0 > oz + C + OK) continue; if (f.c === 'river' || f.c === 'canal' || f.c === 'ocean') R.push(f); else { const h = lev(f), k = Math.round(h * 20); if (!J.has(k)) J.set(k, { h, F: [] }); J.get(k).F.push(f); } }
-  const S = []; for (const q of J.values()) { const D = vzdialenosti(q.F, ox, oz, N); if (D) S.push({ D, max: 3.4, y: () => q.h }); }
-  if (R.length) { const D = vzdialenosti(R, ox, oz, N); if (D) S.push({ D, max: 1.7, rieka: 1, y: rieka(D, N, ox, oz, C, dem) }); }
+  const S = []; for (const q of J.values()) { const D = yield* vzdialenosti(q.F, ox, oz, N); if (D) S.push({ D, max: 3.4, y: () => q.h }); }
+  if (R.length) { yield; const D = yield* vzdialenosti(R, ox, oz, N); if (D) { yield; S.push({ D, max: 1.7, rieka: 1, y: yield* rieka(D, N, ox, oz, C, dem) }); yield; } }
   if (!S.length) return null; const d = (s, x, z) => { const u = Math.max(0, Math.min(N - 1.001, x - ox + OK - 0.5)), v = Math.max(0, Math.min(N - 1.001, z - oz + OK - 0.5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * N + i, D = s.D; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + N] * (1 - a) + D[k + N + 1] * a) * b; };
   const V = { S, N, d, naj(x, z) { let b = null, m = -1e9; for (const s of S) { const q = d(s, x, z); if (q > m) { m = q; b = s; } } return [b, m]; } };
   const r = S.find((s) => s.rieka); if (r) { const dr = (x, z) => d(r, x, z), pr = prud(tiles, ox, oz, C, r, dr), LV = blizko ? lavice(ox, oz, C, 40, pr, dr) : [], B = blizko ? balvany(ox, oz, C, 12, pr, dr, LV) : []; V.prud = { t: platPrudu(ox, oz, pr, dr, B), r, d: dr, LV, lv: LV.filter(([x, z]) => x >= ox && x < ox + C && z >= oz && z < oz + C), B: B.filter(([x, z]) => x >= ox && x < ox + C && z >= oz && z < oz + C) }; }
   return V;
 }
 /** hladina rieky: v každom uzle 10 m nízka hodnota z výšok vody v okolí 30 m, preto naprieč nestúpa k brehu */
-function rieka(D, N, ox, oz, C, dem) {
+function* rieka(D, N, ox, oz, C, dem) {
   const n = Math.round((C + 2 * 50) / 5) + 1, g = dem(ox - 50, oz - 50, 5, n), P = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = i * 5 - 50 + OK, b = j * 5 - 50 + OK; if (D[Math.min(N - 1, b) * N + Math.min(N - 1, a)] > 1.5) P.push([i * 5 - 50, j * 5 - 50, g[j * n + i]]); }
   const M = C / KROK + 5, Y = new Float32Array(M * M).fill(NaN); if (!P.length) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = i * 5 - 50 + OK, b = j * 5 - 50 + OK; if (D[Math.min(N - 1, b) * N + Math.min(N - 1, a)] > -3) P.push([i * 5 - 50, j * 5 - 50, g[j * n + i]]); } if (!P.length) P.push([C / 2, C / 2, g[(n * n) >> 1]]);
-  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const x = (i - 2) * KROK, z = (j - 2) * KROK, L = []; let bd = 1e9, by = 0; for (const p of P) { const e = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (e < 900) L.push(p[2]); if (e < bd) { bd = e; by = p[2]; } } if (L.length > 3) { L.sort((a, b) => a - b); Y[j * M + i] = L[Math.floor(L.length * 0.3)]; } else Y[j * M + i] = by; }
+  let t0 = performance.now(); for (let j = 0; j < M; j++) { if (performance.now() - t0 > 1.2) { yield; t0 = performance.now(); } for (let i = 0; i < M; i++) { const x = (i - 2) * KROK, z = (j - 2) * KROK, L = []; let bd = 1e9, by = 0; for (const p of P) { const e = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (e < 900) L.push(p[2]); if (e < bd) { bd = e; by = p[2]; } } if (L.length > 3) { L.sort((a, b) => a - b); Y[j * M + i] = L[Math.floor(L.length * 0.3)]; } else Y[j * M + i] = by; } }
   for (let q = 0; q < 2; q++) { const B = Y.slice(); for (let j = 1; j < M - 1; j++) for (let i = 1; i < M - 1; i++) { const k = j * M + i; Y[k] = (B[k] * 2 + B[k - 1] + B[k + 1] + B[k - M] + B[k + M]) / 6; } }
   return (x, z) => { const u = Math.max(0, Math.min(M - 1.001, (x - ox) / KROK + 2)), v = Math.max(0, Math.min(M - 1.001, (z - oz) / KROK + 2)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * M + i; return (Y[k] * (1 - a) + Y[k + 1] * a) * (1 - b) + (Y[k + M] * (1 - a) + Y[k + M + 1] * a) * b; };
 }
 /** zníži terén g (mriežka m × m od x0, z0 s krokom st) na dno a pri brehu ho zarovná s hladinou; vráti výšky hladiny v uzloch */
-export function dno(V, g, m, x0, z0, st) {
-  const H = new Float32Array(m * m).fill(-1e9), br = st * 1.45; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+export function* dno(V, g, m, x0, z0, st) {
+  let t0 = performance.now();
+  const H = new Float32Array(m * m).fill(-1e9), br = st * 1.45; for (let j = 0; j < m; j++) { if (performance.now() - t0 > 1.2) { yield; t0 = performance.now(); } for (let i = 0; i < m; i++) {
     const k = j * m + i, x = x0 + i * st, z = z0 + j * st, [s, d] = V.naj(x, z); if (d < -OK + 2) continue; const y = s.y(x, z); if (d > -br) H[k] = y;
     if (d >= 0) g[k] = y - 0.15 - Math.min(s.max, d * 0.17); else if (d > -br) g[k] = Math.min(g[k], Math.max(y - 0.04, g[k] - 1.6)); else if (d > -br * 2.2) g[k] = Math.min(g[k], Math.max(y + (-d - br) * 0.7, g[k] - 1.6)); // breh nadväzuje plynulo, strmý svah ostane
-  } return H;
+  } } return H;
 }
 
 // ------------------------------------------------------------ vzhľad

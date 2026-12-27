@@ -22,7 +22,7 @@ export class Spajanie {
       const cele = q.L.length === N * N && q.L.every((c) => c.G.visible && !c.zle), dx = Math.max(0, q.a * S - cam.x, cam.x - q.a * S - S), dz = Math.max(0, q.b * S - cam.z, cam.z - q.b * S - S), d = Math.hypot(dx, dz);
       const chce = { imp: cele, bud: cele && d > BUD + (b.bud ? 0 : REZ), zem: cele && d > ZEM + (b.zem ? 0 : REZ) };
       { const m = this.land.stromyD && d > this.land.stromyD + 60 ? 0 : 1; if (b.imp) b.imp.mesh.layers.mask = m; for (const c of q.L) if (c.imp) c.imp.layers.mask = m; } // stromy za nastavenou dohľadnosťou sa nekreslia
-      for (const t of ['imp', 'bud', 'zem']) { if (!chce[t]) { if (b[t]) this.uvolni(b, t); } else if (!b[t] && !praca && this.t - b.od > POKOJ && !(b.nic && b.nic[t] === b.p)) { praca = true; if (t === 'zem') this.rob = { b, p: b.p, it: this.zem(b, q.a * S, q.b * S) }; else { this[t](b, q.a * S, q.b * S); if (!b[t]) (b.nic ||= {})[t] = b.p; } } }
+      for (const t of ['imp', 'bud', 'zem']) { if (!chce[t]) { if (b[t]) this.uvolni(b, t); } else if (!b[t] && !praca && this.t - b.od > POKOJ && !(b.nic && b.nic[t] === b.p)) { praca = true; if (t === 'zem' || t === 'bud') this.rob = { b, p: b.p, it: this[t](b, q.a * S, q.b * S) }; else { this[t](b, q.a * S, q.b * S); if (!b[t]) (b.nic ||= {})[t] = b.p; } } }
     }
     for (const [k, b] of this.B) if (!M.has(k)) { this.zrus(b); this.B.delete(k); }
   }
@@ -38,13 +38,13 @@ export class Spajanie {
     const o = L[0].imp.geometry, g = new THREE.InstancedBufferGeometry(); for (const q of ['position', 'normal', 'uv']) g.setAttribute(q, o.attributes[q].clone()); g.setIndex(o.index.clone()); g.setAttribute('ia', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('ib', new THREE.InstancedBufferAttribute(B, 3)); g.instanceCount = n;
     const S = this.C * N / 2; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(S, (y0 + y1) / 2 + 10, S), Math.hypot(S * 1.42, (y1 - y0) / 2 + 20) + 15); this.vloz(b, 'imp', g, L[0].imp.material, X, Z, L.map((c) => c.imp));
   }
-  bud(b, X, Z) {
-    const L = []; for (const c of b.L) if (c.bld) for (const o of c.bld.children) if (o.isMesh && o.material === this.land.wall && o.geometry.attributes.wuv && !o.geometry.index) L.push([o, c]); const ploty = b.L.flatMap((c) => (c.bld ? c.bld.children.filter((o) => o.userData.plot) : [])); if (!L.length) return;
-    const g = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['color', 3], ['wuv', 3]]) { const A = L.map(([o]) => o.geometry.attributes[k].array); g.setAttribute(k, new THREE.BufferAttribute(spoj(A, Float32Array, A.reduce((s, a) => s + a.length, 0)), n)); }
-    const p = g.attributes.position.array; let k = 0; for (const [o, c] of L) { const n = o.geometry.attributes.position.array.length, dx = c.G.position.x - X, dz = c.G.position.z - Z; for (let i = k; i < k + n; i += 3) { p[i] += dx; p[i + 2] += dz; } k += n; }
+  * bud(b, X, Z) {
+    const L = []; for (const c of b.L) if (c.bld) for (const o of c.bld.children) if (o.isMesh && o.material === this.land.wall && o.geometry.attributes.wuv && !o.geometry.index) L.push([o, c]); const ploty = b.L.flatMap((c) => (c.bld ? c.bld.children.filter((o) => o.userData.plot) : [])); if (!L.length) { (b.nic ||= {}).bud = b.p; return; }
+    const g = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['color', 3], ['wuv', 3]]) { const A = L.map(([o]) => o.geometry.attributes[k].array); g.setAttribute(k, new THREE.BufferAttribute(spoj(A, Float32Array, A.reduce((s, a) => s + a.length, 0)), n)); yield; }
+    const p = g.attributes.position.array; let k = 0; for (const [o, c] of L) { const n = o.geometry.attributes.position.array.length, dx = c.G.position.x - X, dz = c.G.position.z - Z; for (let i = k; i < k + n; i += 3) { p[i] += dx; p[i + 2] += dz; } k += n; } yield;
     // pouličné lampy, mosty a ďalšie časti so spoločným materiálom
     const M = new Map(); for (const c of b.L) if (c.bld) c.bld.traverse((o) => { if (!o.visible || !(o.isMesh || o.isPoints) || o.material === this.land.wall || o.userData.plot || (o.isMesh && o.material.transparent) || o.children.length) return; const e = kluc(o); if (e) (M.get(e) || M.set(e, []).get(e)).push(o); });
-    const viac = [], skry = []; for (const q of M.values()) { if (q.length < 2) continue; const o = zlej(q, X, Z); this.land.scene.add(o); viac.push(o); skry.push(...q); }
+    yield; const viac = [], skry = []; for (const q of M.values()) { if (q.length < 2) continue; viac.push(yield* zlej(q, X, Z)); skry.push(...q); yield; } for (const o of viac) this.land.scene.add(o);
     this.vloz(b, 'bud', g, this.land.wall, X, Z, [...L.map(([o]) => o), ...ploty, ...skry]); b.bud.viac = viac;
   }
   * zem(b, X, Z) {
