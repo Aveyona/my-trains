@@ -44,7 +44,7 @@ for i,o in O.items():
             while f>0 and s[f-1]>s[e]*.9: f-=1
             if (e-f)*.5>=1.5 and s[e]>=1.6: best=(f,e);break
         if best: f,e=best;w=float(np.median(s[f:e+1]));za=float(z[f])
-        elif v['mx']-rz<5 and s[-1]>6.2 and s[-1]>1.4*s[max(0,len(s)-4)]: continue # hrebeň strechy, nie veža
+        elif v['mx']-max(rz,o['hr'])<5 and s[-1]>(4.2 if T else 6.2) and s[-1]>1.4*s[max(0,len(s)-4)]: continue # hrebeň strechy, nie veža
         else: e=len(z)-1;w=float(s[e]);za=float(z[e]);f=e
         he=[(round(float(z[q]),1),round(float(s[q]),2)) for q in range(f)]
         top=v['mx'];n,lab=cv2.connectedComponents((H>=za-.4).astype(np.uint8),connectivity=4);k=(lab==lab[v['py'],v['px']]);r_,q_=np.nonzero(k);
