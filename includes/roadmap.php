@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.316.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Michaľany – Humenné, Kapušany – Strážske, Plešivec – Muráň a Nové Zámky – Komárno, úseky sú v Map editore hotové' ),
 		array( '0.315.0', '27. 12. 2026', 'Vo väčších staniciach čaká na niektoré automatické vlaky nový rušňovodič. Pôvodný vystúpi, podajú si ruky a nový nastúpi do kabíny. Vlaky na začiatku a na konci cesty prejdú dve upratovačky, jedna zametá a druhá utiera. Prídu aj do tvojho osobného vlaku, keď v stanici dlhšie stojíš. Odchod nezdržia.' ),
 		array( '0.314.0', '26. 12. 2026', 'Mapa a výšky celého Slovenska sú na našom serveri, hra ich už nesťahuje z cudzích služieb. Mapa v hre má vlastnú kresbu. V administrácii pribudla stránka Mapové údaje s vyhľadávaním.' ),
 		array( '0.313.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Trenčín – Chynorany, Humenné – Stakčín, Banská Štiavnica – Hronská Dúbrava a Kúty – Skalica, úseky sú v Map editore hotové' ),
