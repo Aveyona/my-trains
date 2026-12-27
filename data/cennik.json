@@ -299,10 +299,6 @@
    "n": "Vozeň na cement",
    "c": 3600
   },
-  "ZAC": {
-   "n": "Veľká cisterna",
-   "c": 3800
-  },
   "ES": {
    "n": "Dvojnápravový vozeň s repou",
    "c": 2900
@@ -414,6 +410,10 @@
   "ZAS": {
    "n": "Cisterna bez vyhrievania",
    "c": 3500
+  },
+  "ZAC": {
+   "n": "Veľká cisterna",
+   "c": 3700
   },
   "HAB": {
    "n": "Veľký vozeň s posuvnými stenami",
