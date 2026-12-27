@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.300.0', '27. 12. 2026', 'Po zrážke policajti pracujú naozaj: jeden fotí vlak s bleskom, druhý meracím kolieskom prejde brzdnú dráhu a tretí s tebou spisuje zápisnicu. Panel ukazuje, čo práve robia, vrátane dychovej skúšky. Sprievodca hlási stav cestujúcich a tí vo vozni nehodu komentujú. Pri vedľajšej koľaji policajti nechodia cez stojaci vlak.' ),
 		array( '0.299.0', '27. 12. 2026', 'Vysokostenné vozne podľa výkresu: prerobený Eas s dverami a vyklápacími čelami, nový kratší Eamos, uhoľný vlak z oboch' ),
 		array( '0.298.0', '27. 12. 2026', 'Pri dochádzaní k vozňom ti posunovač ukazuje rukami, po spojení ich medzi nárazníkmi zapojí a pri odpojení rozpojí. V úlohách posunu sa pri sunutí vezie na stupačke krajného vozňa. Stojaci nákladný vlak obíde vozmajster a kladivkom skontroluje brzdy. Jazdu nezdržia, keď sa vlak pohne, odstúpia.' ),
 		array( '0.297.0', '27. 12. 2026', 'Stromy neprerastajú cez protihlukové steny, ploty, lampy a trakciu a nerastú na asfalte parkovísk' ),

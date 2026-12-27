@@ -133,8 +133,13 @@ export class Zasah {
   /** colníci svietia do vozňov a chodia popri vlaku */
   obchodz(c, i) { const { d } = this; let n = i; const dalej = () => { if (this.faza === 'odchod') return; const u = [-5, 3, -1.5, 6][n++ % 4] + (i ? 7 : 0), v = this.pri(d, 0.9, u); c.chod(...this.pri(d, 1.5, u), 1.1).cakaj(3 + Math.random() * 2, n % 3 ? 'hlada' : 'klaci', this.otoc(this.pri(d, 1.5, u), v)).robi(dalej); }; dalej(); }
   /** po zrážke: policajti obchádzajú vlak a zapisujú okolnosti */
-  s_zrazka() { this.s_pasovane(); }
-  o_zrazka() { this.o_pasovane(); }
+  /** po zrážke: jeden policajt fotí vlak zo všetkých strán, druhý meria brzdnú dráhu, tretí pri kabíne vypočúva rušňovodiča */
+  s_zrazka() {
+    const { d, T } = this, C = (this.C = [0, 1, 2].map((i) => this.uniforma(T, { nastroj: i === 1 ? (b) => b.rod([0, -0.56, -0.02], [0, -1.32, -0.28], 0.012, 0xe8c21c, 5).geo(new THREE.TorusGeometry(0.15, 0.018, 5, 14).rotateY(Math.PI / 2), 0x1b1d1f, new THREE.Matrix4().setPosition(0, -1.36, -0.3)) : i === 0 ? (b) => b.box(0, -0.58, -0.05, 0.13, 0.09, 0.08, 0x16181a) : (b) => b.box(0, -0.58, -0.08, 0.17, 0.012, 0.23, 0xf1f1ec) }))), P = (o, u) => { const v = this.pri(d, o, u); return o > 0.8 && this.h.net.near(v[0], v[1], 6) < d.sch + Math.min(o, 1.2) ? this.pri(d, 0.75, u) : v; } /* pri vedľajšej koľaji ostávajú medzi koľajami */, kon = () => this.faza === 'odchod';
+    let n = 0; const foti = () => { if (kon()) return; const u = [0, 5.5, 8.5, 2.5, -4, -8][n % 6], v = P(2.3 + (n % 2) * 0.8, u); n++; C[0].chod(...v, 1.3).cakaj(1.1, 'foti', this.otoc(v, P(0, u))).robi(() => { if (this.ef && C[0].g.visible) this.ef.daj('blesk', [C[0].x, C[0].y + 1.55, C[0].z], [0, 0, 0], 1, 0, 0); }).cakaj(0.9, 'foti', this.otoc(v, P(0, u))).robi(foti); }; this.zAuta(C[0], 0, P(2.3, 0)); C[0].robi(() => { this.vPraci(); foti(); });
+    let m = 0; const meria = () => { if (kon()) return; const u = m++ % 2 ? 1 : -26; C[1].chod(...P(1.3, u), 1.15).cakaj(3.2, 'klaci').robi(meria); }; C[1].vzdy = 'meria'; this.zAuta(C[1], 1, P(1.3, 1)); C[1].robi(meria); const v = P(1.7, 0.4); this.zAuta(C[2], 2, v); C[2].robi(() => this.vPraci()).cakaj(9999, 'zapisuje', this.otoc(v, P(0, 0.4)));
+  }
+  o_zrazka() { this.C[1].vzdy = null; this.o_pasovane(); }
   s_pasovane() { const { d, T } = this; this.C = [0, 1, 2].map((i) => { const c = this.uniforma(T, { nastroj: i < 2 ? baterka : null }); this.zAuta(c, i, this.pri(d, 1.6, i * 2 - 2)); if (i < 2) c.robi(() => { this.vPraci(); this.obchodz(c, i); }); else c.cakaj(9999, 'nesie', this.otoc(this.pri(d, 1.6), d.von)); return c; }); }
   o_pasovane() { this.C.forEach((c, i) => { c.zrus().cakaj(i * 0.7); this.domov(c); }); }
 
