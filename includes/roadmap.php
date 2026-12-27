@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.359.0', '27. 12. 2026', 'Plynulejšia jazda v kabíne: displeje a budíky sa kreslia na grafickej karte, zmizli drobné seknutia.' ),
 		array( '0.358.0', '27. 12. 2026', 'Nový vozeň Rils s posuvnou plachtou a klanicami, vlak, misia a nakladanie oceľových rúr; oprava nápisov na Heirrs' ),
 		array( '0.357.0', '27. 12. 2026', 'Plynulejšia jazda: krajina sa pri vysokom FPS dostavuje po menších častiach.' ),
 		array( '0.356.0', '27. 12. 2026', 'Pri oprave v hale depa aj v Depe v menu pracujú mechanici a robia práve to, čo si zaplatil: podvozok, brzdy, motor, elektrinu, náter, umývanie, kontrolu alebo výmenu skla. Keď skončia, odídu.' ),
