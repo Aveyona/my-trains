@@ -35,15 +35,6 @@ function rilns() {
   for (const e of [-1, 1]) { const z = e * (l / 2), T = [...P.map(([x, y]) => [x, y]), ...P.slice(0, -1).reverse().map(([x, y]) => [-x, y])]; for (let j = 0; j < T.length; j++) { const p = T[j], q = T[(j + 1) % T.length]; for (const w of [1, -1]) { const A = [[0, 2.4, z + w * e * 0.06], [p[0] * 1.02, p[1] + 0.03, z + w * e * 0.06], [q[0] * 1.02, q[1] + 0.03, z + w * e * 0.06]]; b.tri(...((e * w > 0) ? A : [A[0], A[2], A[1]]), col); } b.rod([p[0] * 1.02, p[1] + 0.03, z], [q[0] * 1.02, q[1] + 0.03, z], 0.06, col, 8); } for (const x of [-0.7, 0, 0.7]) b.box(x, 2.6, z + e * 0.09, 0.1, 2.7, 0.07, col); rebrik(b, e * 1.15, z + e * 0.16, 1.1, 2.6, OC, 0.02); }
   for (const s of [-1, 1]) { b.box(s * 1.42, 1.22, 0, 0.06, 0.1, l, 0x55595b); for (const z of [-6.5, 0, 6.5]) b.box(s * 1.44, 1.42, z, 0.05, 0.22, 0.3, ZT); } plachta(); return b;
 }
-/** Shimmns: tri zasúvacie kryty nad piatimi kolískami, náklad tri zvitky plechu (od zadného). Kryty sa skladajú naposledy, aby ich hra vedela posúvať (b.kryty) */
-function shimmns() {
-  const L = 12.04, col = 0x2f4a5c, b = ram(L, col), l = L - 1.3, y1 = 2.55; b.box(0, 1.2, 0, 2.7, 0.08, l, 0x3a3f42);
-  for (const z of [-4.2, -2.1, 0, 2.1, 4.2]) for (const k of [-1, 1]) b.geo(new THREE.BoxGeometry(2.3, 0.08, 0.95), 0x55595b, new THREE.Matrix4().makeRotationX(k * 0.62).setPosition(0, 1.5, z + k * 0.52));
-  const nk = b.nk = new Builder(); nk.casti = []; for (const z of [4.2, 0, -4.2]) { const kr = (x, q, r, c, n) => { for (let i = 0; i < n; i++) { const A = (j) => [x, 2.1 + Math.sin(j / n * 6.2832) * q, z + Math.cos(j / n * 6.2832) * q]; nk.rod(A(i), A(i + 1), r, c, 4); } }; nk.rod([-0.62, 2.1, z], [0.62, 2.1, z], 0.78, 0x9aa0a4, 40).rod([-0.63, 2.1, z], [0.63, 2.1, z], 0.3, 0x24282a, 24); for (const x of [-0.632, 0.632]) for (const q of [0.45, 0.62]) kr(x, q, 0.008, 0x6d7274, 20); for (const x of [-0.25, 0.25]) kr(x, 0.79, 0.02, 0x3a3f42, 20); nk.casti.push(nk.p.length / 3); }
-  for (const e of [-1, 1]) { b.box(0, 1.9, e * (l / 2), 2.76, 1.36, 0.08, col); obluk(b, 0.08, 1.38, y1, 1.14, col, col, 14, e * l / 2); for (const x of [-0.8, 0, 0.8]) b.box(x, 2.1, e * (l / 2 + 0.06), 0.1, 1.8, 0.06, col); } for (const s of [-1, 1]) b.box(s * 1.42, 1.23, 0, 0.08, 0.07, l, DK);
-  const od = b.p.length / 3, d = 3.5, kryt = (zc, w, h, c) => { for (const s of [-1, 1]) b.box(s * w, (1.24 + y1) / 2, zc, 0.04, y1 - 1.24, d, c); obluk(b, d, w + 0.02, y1, h, c, undefined, 14, zc); for (let i = 0; i <= 4; i++) { const z = zc - d / 2 + d * i / 4; rebro(b, w + 0.03, y1, h + 0.01, z, 0.03, 0x8d9394, 14); for (const s of [-1, 1]) b.box(s * (w + 0.03), (1.24 + y1) / 2, z, 0.05, y1 - 1.24, 0.06, 0x8d9394); } for (const s of [-1, 1]) b.box(s * (w + 0.04), 1.6, zc - 1.25, 0.04, 0.05, 0.5, ZT); };
-  kryt(-3.52, 1.28, 1.04, 0xc3c8c8); const n = b.p.length / 3 - od; kryt(0, 1.34, 1.1, 0xd2d6d5); kryt(3.52, 1.4, 1.16, 0xc3c8c8); b.kryty = { od, typ: 'zvitky', krok: 3.52, P: [{ n }, { n }, { n }] }; return b;
-}
 /** Uacs: štyri stojaté zásobníky na cement s kužeľovými výsypkami a vzduchovým potrubím */
 function uacs() {
   const L = 14.45, col = 0xb4b7b1, b = ram(L, DK, 2.5), Z = [-4.72, -1.58, 1.58, 4.72];
@@ -72,7 +63,6 @@ export const NAKLADNE2 = {
   HAD: V('HAD', 'Vozeň s posuvnými stenami', 'Hadgs', 16.52, 5.25, 72000, () => posuvny(16.52, 4, 0xc3c7c6, 0x2f4a5c)),
   TAE: V('TAE', 'Krytý vozeň s otváracou strechou', 'Taes', 16.52, 5.25, 70000, taes),
   RIL: V('RIL', 'Plošinový vozeň s plachtou', 'Rilns', 19.9, 7.45, 72000, rilns),
-  SHI: V('SHI', 'Vozeň na zvitky plechu', 'Shimmns', 12.04, 3.5, 88000, shimmns),
   UAC: V('UAC', 'Vozeň na cement', 'Uacs', 14.45, 3.73, 77000, uacs),
   ZAC: V('ZAC', 'Veľká cisterna', 'Zacns', 15.52, 5.0, 89000, zacns),
   TDS: D('TDS', 'Výsypný vozeň na obilie', 'Tds', 9.64, 3.0, 39000, tds),

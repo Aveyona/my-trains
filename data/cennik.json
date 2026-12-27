@@ -286,10 +286,6 @@
    "n": "Plošinový vozeň s plachtou",
    "c": 4500
   },
-  "SHI": {
-   "n": "Vozeň na zvitky plechu",
-   "c": 3200
-  },
   "UAC": {
    "n": "Vozeň na cement",
    "c": 3600
@@ -305,6 +301,14 @@
   "ES": {
    "n": "Dvojnápravový vozeň s repou",
    "c": 2900
+  },
+  "SHI": {
+   "n": "Vozeň na zvitky plechu, modrý",
+   "c": 3200
+  },
+  "SHB": {
+   "n": "Vozeň na zvitky plechu, biely",
+   "c": 3300
   },
   "HIR": {
    "n": "Dvojitý vozeň s posuvnými stenami",

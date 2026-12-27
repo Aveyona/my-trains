@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.328.0', '27. 12. 2026', 'Nové vozne na zvitky plechu Shimmns podľa katalógu ZSSK Cargo: modrý a biely, plachta sa skladá ako harmonika' ),
 		array( '0.327.0', '27. 12. 2026', 'Keď si medzi cestujúcimi, občas prejde vozňom revízor a kontroluje lístky. Kto ho nemá, vyhovára sa a zaplatí alebo v ďalšej stanici vystúpi. Pribudla aj udalosť Čierny pasažier: v stanici ho prevezme hliadka a rozhodneš, či sa má zisťovať totožnosť.' ),
 		array( '0.326.0', '26. 12. 2026', 'Poistka: kontrola cesty misie nikdy neodmietne odmenu, keď si server jazdu nemohol zapisovať.' ),
 		array( '0.325.0', '26. 12. 2026', 'Odmenu za misiu server pripíše, len keď videl vlak prejsť cestu do cieľa po koľajach. Krátky výpadok internetu nevadí.' ),

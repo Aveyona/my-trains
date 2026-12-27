@@ -17,7 +17,7 @@ export const plosina = (z, pl) => { if (!pl) return HORE; z = Math.abs(z); let i
 export const MIESTA = [-12.75, -7.72, -2.7, 2.7, 7.72, 12.75];
 
 /** hranol: mnohouholník [z, y] vytiahnutý od x0 po x1 */
-function hranol(b, x0, x1, P, c) {
+export function hranol(b, x0, x1, P, c) {
   let S = 0; P.forEach(([z, y], i) => { const [u, v] = P[(i + 1) % P.length]; S += z * v - u * y; }); if (S > 0) P = P.slice().reverse(); const [a, d] = x0 < x1 ? [x0, x1] : [x1, x0], n = P.length;
   for (let i = 1; i < n - 1; i++) { const q = (x, k) => [x, P[k][1], P[k][0]]; b.tri(q(d, 0), q(d, i), q(d, i + 1), c); b.tri(q(a, 0), q(a, i + 1), q(a, i), c); }
   for (let i = 0; i < n; i++) { const [z, y] = P[i], [u, v] = P[(i + 1) % n]; b.quad([d, y, z], [a, y, z], [a, v, u], [d, v, u], c); }
