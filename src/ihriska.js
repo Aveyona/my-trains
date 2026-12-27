@@ -111,7 +111,7 @@ const PREDMETY = {
 };
 /** zostava detského ihriska: kde čo stojí a farba dopadovej plochy */
 const HRY = [['veza', 3.1], ['hojdacka', 2.9], ['pieskovisko', 2.1], ['vahadlo', 2.1], ['preliezka', 2.2], ['kolotoc', 1.8]];
-function zostava(q) {
+export function zostava(q) {
   if (q.zo) return q.zo; const o = q.zo = [], n = Math.max(1, Math.min(6, Math.round(q.L * q.W / 75))), na = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * q.L / q.W)))), nb = Math.ceil(n / na), vn = (u, v) => !q.pts || vPts(q.pts, q.x + u * q.c - v * q.s, q.z + u * q.s + v * q.c);
   for (let i = 0; i < n; i++) { const [k, r] = HRY[i], u = ((i % na + 0.5) / na - 0.5) * q.L * 0.88, v = ((Math.floor(i / na) + 0.5) / nb - 0.5) * q.W * 0.85; if (r * 2 > Math.min(q.L, q.W) * 1.25 || !vn(u, v)) continue; o.push({ k, r: r + 0.3, u, v, a: (q.h >>> (i * 2) & 3) * 0.785, f: k === 'pieskovisko' ? '#8b8a5a' : ['#b98a5a', '#c7b07c', '#8a5a48'][(q.h >>> 3) % 3] }); } return o;
 }
