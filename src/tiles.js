@@ -1,4 +1,4 @@
-// Mapové dlaždice počas jazdy: OpenFreeMap (lesy, polia, voda, cesty, domy) a Mapterhorn (výšky).
+// Mapové dlaždice počas jazdy (lesy, polia, voda, cesty, domy, výšky); odkiaľ sú, rieši zdroj.js.
 // Nič sa neukladá na web; prehliadač stiahne len okolie vlaku a staré dlaždice zahodí.
 import { nacitajOkraj } from './okraj.js';
 import { VectorTile } from '@mapbox/vector-tile';
@@ -7,15 +7,14 @@ import { nacitaj } from './polia.js';
 import { nacitajLes } from './les.js';
 import { nacitajParcely } from './parcely.js';
 import { nacitajIhriska } from './ihriska.js';
+import { mapaDlazdica, vyskyDlazdica } from './zdroj.js';
 
-const VEC = 'https://tiles.openfreemap.org/planet', DEM = 'https://tiles.mapterhorn.com';
 const KEEP = { landcover: 1, landuse: 1, water: 1, waterway: 1, transportation: 1, building: 1, poi: 1 };
 
 export class Tiles {
   constructor(raw, polia) {
     this.p = new Map(); this.o = new Map(); this.l = new Map(); this.i = new Map(); this.r = new Map(); this.polia = polia;
     this.lat0 = raw.lat; this.lon0 = raw.lon; this.kx = raw.kx; this.ky = raw.ky; this.h0 = raw.h0; this.v = new Map(); this.d = new Map(); this.bytes = 0; this.fail = 0;
-    this.tpl = fetch(VEC).then((r) => r.json()).then((j) => j.tiles[0]).catch(() => null);
   }
   /** metre -> svetové súradnice dlaždíc pri danom priblížení */
   tx(x, z) { return (this.lon0 + x / this.kx + 180) / 360 * 2 ** z; }
@@ -48,7 +47,7 @@ export class Tiles {
   loadLes(z, x, y) { return this.polia ? nacitajLes(this.polia.replace(/polia\/$/, 'les/'), x, y) : Promise.reject(new Error('404')); }
 
   async loadDem(z, x, y) {
-    const r = await fetch(`${DEM}/${z}/${x}/${y}.webp`);
+    const r = await vyskyDlazdica(z, x, y);
     if (!r.ok && z === 14) { const p = this.dem(12, x >> 2, y >> 2); await p.p; if (p.ok !== 1) throw new Error('404'); const h = p.data.h, ox = (x & 3) * 128, oy = (y & 3) * 128; return { up: 1, at: (i, j) => { const u = Math.min(510.99, ox + i / 4), v = Math.min(510.99, oy + j / 4), a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, k = b * 512 + a; return (h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + 512] * (1 - f) + h[k + 513] * f) * g; } }; } // za hranicou SR je podrobnosť nižšia
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const bl = await r.blob(); this.bytes += bl.size;
@@ -60,8 +59,7 @@ export class Tiles {
   }
 
   async loadVec(z, x, y) {
-    const tpl = await this.tpl; if (!tpl) throw new Error('404 mapa');
-    const r = await fetch(tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y)); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await mapaDlazdica(z, x, y); if (!r.ok) throw new Error('HTTP ' + r.status);
     const buf = await r.arrayBuffer(); this.bytes += buf.byteLength;
     const t = new VectorTile(new Pbf(buf)), out = {};
     for (const n of Object.keys(t.layers)) {
