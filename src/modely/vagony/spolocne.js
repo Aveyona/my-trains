@@ -1,6 +1,7 @@
 // Spoločné časti osobných vozňov: rozmery, skriňa, podvozky, steny, sedadlá. Vozeň 24,5 m, otočné čapy 17,2 m.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
+import { otvory, dvereVon, ramDveri, pohybDveri, HD } from './dvere-von.js';
 
 export const ROZ = { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 41000, bv: 65 };
 export const F = 1.25, HW = 1.41, IW = 1.34, KON = 11.95, STROP = 3.46, ROZT = 1.86, OK0 = 2.06, OK1 = 2.98;
@@ -11,7 +12,8 @@ const R = 0xb3151b, CR = 0xf0e6cc, GY = 0x868b8e, DK = 0x24282a, RUB = 0x141516,
 export const okna = (od = 0, po = 9, w = 1.36, y0 = OK0, y1 = OK1, fn = okno) => { const o = []; for (let i = od; i <= po; i++) o.push([fn(i) - w / 2, fn(i) + w / 2, y0, y1]); return o; };
 /** d = predĺženie konca vozňa oproti 24,5 m; stred ostáva, dvere, záchody a čelá sa posunú */
 export const predlz = (len) => (len - 24.5) / 2;
-const dvere = (d = 0) => [-1, 1].map((e) => [e * (11.2 + d) - 0.23, e * (11.2 + d) + 0.23, 2.12, 2.95]);
+/** obyčajné dvere na oboch koncoch vozňa */
+const dvere = (typ, d = 0) => ({ typ, z: [-11.2 - d, 11.2 + d] });
 
 /** stena x = konšt. s otvormi [z0, z1, y0, y1]; s = smer von, vodorovné pásy [y, y, farba] */
 export function stena(b, x, s, z0, z1, pasy, otvory) {
@@ -25,15 +27,15 @@ const ram = (b, s, [z0, z1, y0, y1], x, t, d, col) => { const zc = (z0 + z1) / 2
 /** moderný náter: sivý spodok, biely pás, červená okolo okien; prvá trieda má žltú linku */
 export const NOVY = [[0.96, 1.1, 0x8d9294], [1.1, 1.9, 0xe9ebea], [1.9, 3.34, 0xc4161c]], NOVY1 = [...NOVY.slice(0, 2), [1.9, 3.2, 0xc4161c], [3.2, 3.29, 0xf0c81e], [3.29, 3.34, 0xc4161c]];
 /** celo = farba čiel, dvereF = farba dverí, linka = zlatá linka pod oknami, cire = [strana, koniec] bez mliečneho okna, mriezka = [strana, z, y] vetracia mriežka, anteny = hladká strecha bez klimatizačných jednotiek, nastup(b, sklo, s) = vlastné dvere, keď nie sú na koncoch vozňa; okno môže mať piaty údaj: výšku priečky od vrchu, 0 = pevné okno */
-export function skrina({ L, P, pas, batoz, novy, d = 0, celo = 0x8e1116, dvereF, linka = !novy, cire = [], mriezka, nastup, anteny }) {
-  const K_ = KON + d, b = new Builder(), gl = new Builder(), N = 12, ob = [], pasy = pas || [[0.96, 1.92, R], [1.92, 3.12, CR], [3.12, 3.34, R]];
+export function skrina({ L, P, pas, batoz, novy, d = 0, celo = 0x8e1116, dvereF, linka = !novy, cire = [], mriezka, nastup, anteny, dv }) {
+  const DV = dv || dvere(novy ? 'posuv' : 'zalam', d), K_ = KON + d, b = new Builder(), gl = new Builder(), N = 12, ob = [], pasy = pas || [[0.96, 1.92, R], [1.92, 3.12, CR], [3.12, 3.34, R]];
   for (let i = 0; i <= N; i++) { const a = i / N * Math.PI; ob.push([Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.62 * HW, 3.34 + Math.sin(a) ** 0.72 * 0.7]); }
   for (let i = 0; i < N; i++) { const [x0, y0] = ob[i], [x1, y1] = ob[i + 1]; b.quad([x0, y0, K_], [x0, y0, -K_], [x1, y1, -K_], [x1, y1, K_], novy ? 0xb4b9ba : i === 0 || i === N - 1 ? 0x6f7578 : GY); }
   for (const [s, W] of [[-1, L], [1, P]]) {
-    const H = nastup ? W : [...W, ...dvere(d)]; stena(b, s * HW, s, -K_, K_, pasy, H); for (const h of H) { ram(b, s, h, HW, 0.045, 0.04, OC); const x = s * (HW - 0.012), Q = [[x, h[2], h[1]], [x, h[2], h[0]], [x, h[3], h[0]], [x, h[3], h[1]]]; gl.quad(...(s > 0 ? Q : Q.reverse()), 0x1b2a30); if (h[1] - h[0] > 1 && h[4] !== 0) b.box(s * HW, h[3] - (h[4] || 0.26), (h[0] + h[1]) / 2, 0.03, 0.025, h[1] - h[0], OC); }
-    if (nastup) nastup(b, gl, s); else for (const e of [-1, 1]) { const z = e * (11.2 + d); for (const k of [-0.41, 0.41]) b.box(s * HW, 2.18, z + k, 0.02, 2.0, 0.018, DK); b.box(s * HW, 3.17, z, 0.02, 0.018, 0.82, DK); for (const k of [-0.52, 0.52]) b.rod([s * 1.46, 1.45, z + k], [s * 1.46, 2.75, z + k], 0.015, OC); b.box(s * 1.43, 2.02, z - 0.28, 0.04, 0.03, 0.12, OC); for (const [y, x] of [[0.5, 1.36], [0.82, 1.32]]) b.box(s * x, y, z, 0.26, 0.035, 0.76, DK); b.box(s * 1.25, 0.72, z - 0.38, 0.1, 0.5, 0.02, DK).box(s * 1.25, 0.72, z + 0.38, 0.1, 0.5, 0.02, DK); if (!cire.some((c) => c[0] === s && c[1] === e)) { b.box(s * (HW + 0.004), 2.5, e * (9.95 + d), 0.01, 0.62, 0.5, 0xc7d0d2); ram(b, s, [e * (9.95 + d) - 0.25, e * (9.95 + d) + 0.25, 2.19, 2.81], HW, 0.035, 0.03, OC); }
-      if (dvereF) { const x = s * (HW + 0.003); b.box(x, 1.58, z, 0.006, 1.08, 0.8, dvereF).box(x, 3.05, z, 0.006, 0.2, 0.8, dvereF); for (const k of [-0.315, 0.315]) b.box(x, 2.535, z + k, 0.006, 0.83, 0.17, dvereF); b.box(s * (HW + 0.007), 2.05, z + 0.2, 0.006, 1.98, 0.014, DK); } }
-    if (linka) b.box(s * (HW + 0.004), 1.92, 0, 0.012, 0.025, 2 * K_, 0xd8b45a); b.box(s * 1.36, 0.93, 0, 0.1, 0.1, 2 * K_, DK);
+    stena(b, s * HW, s, -K_, K_, pasy, [...W, ...otvory(DV, 1.2)]); for (const h of W) { ram(b, s, h, HW, 0.045, 0.04, OC); const x = s * (HW - 0.012), Q = [[x, h[2], h[1]], [x, h[2], h[0]], [x, h[3], h[0]], [x, h[3], h[1]]]; gl.quad(...(s > 0 ? Q : Q.reverse()), 0x1b2a30); if (h[1] - h[0] > 1 && h[4] !== 0) b.box(s * HW, h[3] - (h[4] || 0.26), (h[0] + h[1]) / 2, 0.03, 0.025, h[1] - h[0], OC); }
+    if (nastup) nastup(b, gl, s); else for (const e of [-1, 1]) { const z = e * (11.2 + d); for (const k of novy ? [e * 0.52] : [-0.52, 0.52]) b.rod([s * 1.46, 1.45, z + k], [s * 1.46, 2.75, z + k], 0.015, OC); for (const [y, x] of [[0.5, 1.36], [0.82, 1.32]]) b.box(s * x, y, z, 0.26, 0.035, 0.76, DK); b.box(s * 1.25, 0.72, z - 0.38, 0.1, 0.5, 0.02, DK).box(s * 1.25, 0.72, z + 0.38, 0.1, 0.5, 0.02, DK); if (!cire.some((c) => c[0] === s && c[1] === e)) { b.box(s * (HW + 0.004), 2.5, e * (9.95 + d), 0.01, 0.62, 0.5, 0xc7d0d2); ram(b, s, [e * (9.95 + d) - 0.25, e * (9.95 + d) + 0.25, 2.19, 2.81], HW, 0.035, 0.03, OC); }
+    }
+    dvereVon(b, s, DV, dvereF ? [[0, 9, dvereF]] : pasy, linka); if (linka) { const Z = [-K_, ...DV.z.flatMap((z) => [z - HD[DV.typ] - 0.015, z + HD[DV.typ] + 0.015]), K_]; for (let i = 0; i < Z.length; i += 2) b.box(s * (HW + 0.004), 1.92, (Z[i] + Z[i + 1]) / 2, 0.012, 0.025, Z[i + 1] - Z[i], 0xd8b45a); } b.box(s * 1.36, 0.93, 0, 0.1, 0.1, 2 * K_, DK);
   }
   for (const batozS of [batoz || []].flat()) for (const s of [-1, 1]) { b.box(s * (HW + 0.02), 2.16, batozS, 0.05, 2.1, 1.9, 0xdcd3ba); for (let i = -4; i <= 4; i++) b.box(s * (HW + 0.05), 2.16, batozS + i * 0.21, 0.015, 2.0, 0.03, 0xb9b199); b.box(s * (HW + 0.05), 3.24, batozS - 0.6, 0.05, 0.05, 3.4, DK).box(s * (HW + 0.05), 2.1, batozS + 0.8, 0.05, 0.3, 0.04, OC); }
   for (const e of [-1, 1]) { // čelá, mechy, nárazníky
@@ -46,7 +48,7 @@ export function skrina({ L, P, pas, batoz, novy, d = 0, celo = 0x8e1116, dvereF,
   b.quad([-1.36, 0.96, -K_], [1.36, 0.96, -K_], [1.36, 0.96, K_], [-1.36, 0.96, K_], DK); // spodok a skrine pod podlahou
   for (const [x, z, w, h, d, c] of [[-0.85, -3.2, 0.7, 0.5, 2.2, 0x3a3f42], [0.85, -2.6, 0.7, 0.45, 1.5, 0x33383a], [0.8, 1.1, 0.75, 0.5, 2.0, 0x3a3f42], [-0.85, 1.6, 0.7, 0.4, 1.6, 0x2e3335]]) b.box(x, 0.93 - h / 2, z, w, h, d, c); b.rod([0, 0.62, 3.2], [0, 0.62, 5.2], 0.2, 0x4a5053, 14).rod([-0.4, 0.55, -5.2], [-0.4, 0.55, -4.4], 0.17, 0x4a5053, 14);
   if (novy) { if (anteny) for (const z of [-7.4, 7.4]) b.box(0, 4.05, z, 0.3, 0.05, 0.5, 0x8d9294).rod([0, 4.07, z], [0, 4.13, z], 0.14, 0xe6e8e8, 20); /* hladká strecha, len antény */ else for (const z of [-8.6 - d, 8.6 + d]) { b.box(0, 4.04, z, 1.5, 0.16, 2.4, 0xb4b9ba); for (const k of [-0.6, 0.6]) b.rod([0, 4.1, z + k], [0, 4.135, z + k], 0.36, 0x3a3f42, 22).rod([0, 4.13, z + k], [0, 4.14, z + k], 0.12, 0x8d9394, 12); } for (const s of [-1, 1]) { b.box(s * 1.28, 0.66, -0.4, 0.06, 0.5, 6.6, 0x7d8385); for (const z of [-2.6, -1.0, 0.6, 2.0]) b.box(s * 1.315, 0.66, z, 0.012, 0.36, 1.1, 0x5f6567); } } else for (const z of [-9.9 - d, -5, 0, 5, 9.9 + d]) b.box(0, 4.06, z, 0.5, 0.1, 0.42, 0x6f7578);
-  return { telo: b.build(), sklo: gl.build() };
+  return { telo: pohybDveri(b.build(), b), sklo: gl.build(), dvere: { typ: DV.typ, pasy: dvereF ? [[0, 9, dvereF]] : pasy, linka } };
 }
 
 let PG = null; const PM = [0.75, 0.5].map((r) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: 0.25 }));
@@ -73,10 +75,10 @@ export function wc(b, x0, x1, zm) {
 /** krídlo dverí WC: záves je v počiatku, krídlo ide do −z */
 export function dvereWC() { const b = new Builder(); b.box(0, 2.25, -0.31, 0.03, 1.95, 0.61, 0xb9a57f); for (const s of [-1, 1]) { b.box(s * 0.03, 2.2, -0.53, 0.03, 0.03, 0.1, OC).box(s * 0.018, 2.95, -0.31, 0.008, 0.14, 0.24, 0x2459a6); const P = (u, y) => [s * 0.024, 2.95 + y, -0.31 - s * u], c = (...B) => { for (let i = 1; i < B.length; i++) b.rod(P(...B[i - 1]), P(...B[i]), 0.007, 0xffffff, 5); }; c([-0.095, 0.045], [-0.075, -0.045], [-0.05, 0.03], [-0.025, -0.045], [-0.005, 0.045]); c([0.09, 0.035], [0.06, 0.047], [0.03, 0.03], [0.025, 0], [0.03, -0.03], [0.06, -0.047], [0.09, -0.035]); } return b.build(); }
 /** vnútorný plášť: podlaha, strop, steny s oknami, predstavky, záchody. zad = [ľavý blok po x, pravý blok od x] vpredu a vzadu */
-export function vnutro({ L, P, zad, steny = 0xe2dccb, spodok = 0x9c8b6e, podlaha = 0x5b5f62, koberec = 0x6b2a2e, zaves = 0x9a2f2a, d = 0, stred }) { // stred = nástupy nie sú na koncoch, rozdelenie si kreslí vozeň sám
+export function vnutro({ L, P, zad, steny = 0xe2dccb, spodok = 0x9c8b6e, podlaha = 0x5b5f62, koberec = 0x6b2a2e, zaves = 0x9a2f2a, d = 0, stred, dv }) { // stred = nástupy nie sú na koncoch, rozdelenie si kreslí vozeň sám
   const Z = KON + d - 0.04, b = new Builder(); b.quad([-IW, F, Z], [IW, F, Z], [IW, F, -Z], [-IW, F, -Z], podlaha); if (koberec) b.box(koberec[1] ?? 0, F + 0.004, 0, 0.56, 0.008, 18.5 + 2 * d, koberec[0] ?? koberec);
   const st = [[-IW, 3.2], [-1.12, 3.4], [-0.6, STROP], [0.6, STROP], [1.12, 3.4], [IW, 3.2]]; for (let i = 1; i < st.length; i++) b.quad([st[i - 1][0], st[i - 1][1], -Z], [st[i][0], st[i][1], -Z], [st[i][0], st[i][1], Z], [st[i - 1][0], st[i - 1][1], Z], 0xefece2);
-  for (const [s, W] of [[-1, L], [1, P]]) { const H = stred ? W : [...W, ...dvere(d)]; stena(b, s * IW, -s, -Z, Z, [[F, 1.9, spodok], [1.9, 3.2, steny]], H); for (const h of H) { ram(b, s, h, 1.372, 0.03, 0.075, RUB); if (h[1] - h[0] > 1) { b.box(s * (IW - 0.03), h[2] - 0.02, (h[0] + h[1]) / 2, 0.09, 0.03, h[1] - h[0] + 0.1, OC); if (zaves) for (const k of [0, 1]) for (let i = 0; i < 4; i++) b.box(s * (IW - 0.035 - (i % 2) * 0.012), (h[2] + h[3]) / 2 + 0.03, h[k] + (k ? -1 : 1) * (0.02 + i * 0.035), 0.012, h[3] - h[2] + 0.1, 0.036, i % 2 ? zaves : new THREE.Color(zaves).multiplyScalar(0.8).getHex()); b.rod([s * (IW - 0.04), h[3] + 0.09, h[0] - 0.05], [s * (IW - 0.04), h[3] + 0.09, h[1] + 0.05], 0.009, OC); } } if (!stred) b.box(s * (IW - 0.02), F + 0.09, 0, 0.05, 0.16, 18.6 + 2 * d, 0x4a4d4f); }
+  for (const [s, W] of [[-1, L], [1, P]]) { stena(b, s * IW, -s, -Z, Z, [[F, 1.9, spodok], [1.9, 3.2, steny]], [...W, ...otvory(dv || dvere('posuv', d), F)]); ramDveri(b, s, dv || dvere('posuv', d), F); for (const h of W) { ram(b, s, h, 1.372, 0.03, 0.075, RUB); if (h[1] - h[0] > 1) { b.box(s * (IW - 0.03), h[2] - 0.02, (h[0] + h[1]) / 2, 0.09, 0.03, h[1] - h[0] + 0.1, OC); if (zaves) for (const k of [0, 1]) for (let i = 0; i < 4; i++) b.box(s * (IW - 0.035 - (i % 2) * 0.012), (h[2] + h[3]) / 2 + 0.03, h[k] + (k ? -1 : 1) * (0.02 + i * 0.035), 0.012, h[3] - h[2] + 0.1, 0.036, i % 2 ? zaves : new THREE.Color(zaves).multiplyScalar(0.8).getHex()); b.rod([s * (IW - 0.04), h[3] + 0.09, h[0] - 0.05], [s * (IW - 0.04), h[3] + 0.09, h[1] + 0.05], 0.009, OC); } } if (!stred) b.box(s * (IW - 0.02), F + 0.09, 0, 0.05, 0.16, 18.6 + 2 * d, 0x4a4d4f); }
   [-1, 1].forEach((e, q) => { const [a, c] = zad[q], z0 = 9.35 + d, z1 = 10.55 + d, zm = e * (z0 + z1) / 2;
     // čelná stena s otvorom do prechodu, mech a plošinka medzi vozňami
     for (const s of [-1, 1]) b.box(s * 0.88, 2.35, e * (Z - 0.02), 0.94, 2.24, 0.03, 0xd9d4c4).box(s * 0.43, 2.27, e * (Z - 0.03), 0.05, 2.08, 0.06, 0x8f9695).box(s * 0.46, 2.27, e * (12.13 + d), 0.05, 2.1, 0.4, 0x1d1f21).box(s * 0.445, 2.27, e * (12.02 + d), 0.05, 2.06, 0.03, 0x34383a).box(s * 0.445, 2.27, e * (12.14 + d), 0.05, 2.06, 0.03, 0x34383a).box(s * 0.445, 2.27, e * (12.26 + d), 0.05, 2.06, 0.03, 0x34383a);
@@ -84,7 +86,7 @@ export function vnutro({ L, P, zad, steny = 0xe2dccb, spodok = 0x9c8b6e, podlaha
     if (stred) return;
     for (const [x0, x1] of [[-IW, a], [c, IW]]) { if (x1 - x0 < 0.1) continue; wc(b, x0, x1, zm); }
     for (const z of [z0, z1]) { b.box((Math.max(-IW, a) + Math.min(IW, c)) / 2, 3.38, e * z, c - a, 0.12, 0.05, 0x8f9695); for (const x of [a, c]) if (Math.abs(x) < 1.3) b.box(x, 2.3, e * z, 0.04, 2.1, 0.07, 0x8f9695); }
-    for (const s of [-1, 1]) b.box(s * (IW - 0.02), 2.0, e * (11.2 + d), 0.04, 0.03, 0.14, OC).box(s * 1.05, F + 0.006, e * (11.2 + d), 0.5, 0.012, 0.7, 0x3b3f41); b.box(-0.9, 1.75, e * (Z - 0.14), 0.4, 0.9, 0.2, 0x7f8786); b.rod([1.1, 1.5, e * (Z - 0.1)], [1.1, 1.95, e * (Z - 0.1)], 0.07, 0xc4261d, 12); });
+    for (const s of [-1, 1]) b.box(s * 1.05, F + 0.006, e * (11.2 + d), 0.5, 0.012, 0.7, 0x3b3f41); b.box(-0.9, 1.75, e * (Z - 0.14), 0.4, 0.9, 0.2, 0x7f8786); b.rod([1.1, 1.5, e * (Z - 0.1)], [1.1, 1.95, e * (Z - 0.1)], 0.07, 0xc4261d, 12); });
   return b;
 }
 /** krídlo posuvných dverí so sklom; stred x = 0 */
