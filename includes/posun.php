@@ -1,6 +1,6 @@
 <?php
 /**
- * My Trains: odmena za posun v stanici. Posun nemá na trati iných hráčov, preto server nepozná polohu vlaku:
+ * My Trains: odmena za posun v stanici. Posun sa hrá v jazde online, ale vozne úlohy vidí len hráč a server ich nepozná:
  * úlohu si zapíše na začiatku, odmenu určí sám podľa počtu vozňov a krokov a pri dokončení overí najkratší možný čas.
  */
 if ( ! defined( 'ABSPATH' ) ) {

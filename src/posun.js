@@ -1,4 +1,5 @@
 // Posun v stanici: úlohy s vozňami na odstavných koľajach. Navigátor hľadá cestu cez výhybky aj s úvraťami, stavia ich a hovorí, kam ísť.
+// Spúšťa sa z jazdy online (typ Posunovač v src/vyber.js), ostatné vlaky a hráči jazdia ďalej. Vozne úlohy vidí len hráč, na server sa neposielajú.
 // Vozne patria spriahlu (src/spriahlo.js). Smer sg = +1 vpred, −1 vzad z pohľadu rušňovodiča; vstup nx = hrana * 2 + koniec, ktorým sa na ňu ide.
 import * as THREE from 'three';
 import { posunDielu } from './dvojica.js';
@@ -36,7 +37,7 @@ export function najdi(net, vl, ciel, zakaz, teraz = 0) {
 }
 
 export class Posun {
-  /** h = { app, S, net, scene, vlak, spr, celo(sg), spec(), stanica() → stanica, toast, dist, dist, esc, snd, klavesy(text), rucna(), stanicaI() → číslo stanice, api(telo) alebo null pre neprihláseného } */
+  /** h = { app, S, net, scene, vlak, spr, celo(sg), spec(), stanica() → stanica, toast, dist, dist, esc, snd, klavesy(text), rucna(), blizi() → názov prichádzajúceho vlaku alebo '', stanicaI() → číslo stanice, api(telo) alebo null pre neprihláseného } */
   constructor(h) { this.h = h; this.u = null; this.t = 0; const el = this.el = document.createElement('div'); el.className = 'mt-pos'; el.hidden = true; el.onclick = (e) => { const b = e.target.closest('[data-q]'); if (!b) return; b.blur(); if (b.dataset.q === 'dalsi') this.start(); else this.zrus(); }; this.mat = new THREE.MeshBasicMaterial({ color: 0xffb52e, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide }); }
   get akt() { return !!(this.u && !this.u.hotovo); }
   zrus() { const u = this.u; if (u && u.id && !u.hotovo && this.h.api) this.h.api({ akcia: 'zrusit', id: u.id }).catch(() => {}); this.u = null; this.el.hidden = true; this.pas(null); }
@@ -60,12 +61,14 @@ export class Posun {
   /** pripraví novú úlohu; vráti false, keď na ňu stanica nemá koľaje */
   start(rnd = Math.random) {
     const { net, spr, vlak, S, toast, esc } = this.h, st = this.h.stanica(); this.zrus(); if (vlak.voz.length) { toast('Najprv odpoj svoje vozne (G).'); return false; } for (const o of spr.vsetky) if (String(o.id)[0] === 'm') spr.zmaz(o.id); spr.nech = false; spr.plny = 0;
-    const moje = new Set(vlak.P.map((p) => p.e)), stred = new Set(st.on.map((o) => o.e)), T = []; net.edges.forEach((E, e) => { if (!E || E.main || E.len < 60 || E.br.length || E.tu.length || moje.has(e)) return; const p = net.at(e, E.len / 2), d = Math.hypot(p.x - st.x, p.z - st.z); if (d < OKOLIE) T.push({ e, len: E.len, d: d + (stred.has(e) ? 400 : 0) }); });
+    const moje = new Set(vlak.P.map((p) => p.e)), cudz = this.cudz = this.obsadene(), stred = new Set(st.on.map((o) => o.e)), T = []; net.edges.forEach((E, e) => { if (!E || E.main || E.len < 60 || E.br.length || E.tu.length || moje.has(e) || cudz.has(e)) return; const p = net.at(e, E.len / 2), d = Math.hypot(p.x - st.x, p.z - st.z); if (d < OKOLIE) T.push({ e, len: E.len, d: d + (stred.has(e) ? 400 : 0) }); });
     const vyber = (L) => L[rnd() * L.length | 0], typ = () => { const id = vyber(DRUHY.filter((q) => VAGONY[q])); return id; }, len = (V) => V.reduce((a, v) => a + ((VAGONY[v].roz || {}).len || 24.5), 0); const PLAN = [this.pristav, this.zostav, this.vyrad];
     for (let k = 0; k < 90; k++) { const blizko = T.filter((q) => q.d < (k < 45 ? 900 : OKOLIE)); if (blizko.length < 2) continue; const p = PLAN[(k + (rnd() * 3 | 0)) % 3].call(this, { vyber: (min, bez) => { const L = blizko.filter((q) => q.len >= min && !bez.includes(q.e)); return L.length ? vyber(L).e : -1; }, typ, len, rnd }); if (!p || !this.zvladne(p)) continue;
       for (const q of p.sady) { const E = net.edges[q.e], s = E.len / 2 + len(q.voz) / 2; spr.postav('m' + ++spr.n, { voz: q.voz, nl: Math.random() < 0.5 ? '0'.repeat(q.voz.length) : '', P: [[q.e, 1]], e: q.e, s, d: 1 }); } this.u = { ...p, i: 0, t: 0, narazy: 0, spoje: 0, bolo: 0, stanica: st.name }; S.napVsade = 1; this.t = 0; this.prihlas(); this.krok(0.6); toast('<b>Posun: ' + esc(p.nazov) + '</b>. ' + p.t, 'ok'); return true; }
-    toast('V stanici <b>' + esc(st.name) + '</b> nie je na posun dosť vhodných koľají. Vyber v menu väčšiu, napríklad Ružomberok, Vrútky alebo Trnavu.', 'bad'); return false;
+    toast('V stanici <b>' + esc(st.name) + '</b> nie je na posun dosť vhodných koľají. Vyber v Jazde online väčšiu, napríklad Ružomberok, Vrútky alebo Trnavu.', 'bad'); return false;
   }
+  /** koľaje, na ktorých stoja cudzie vozne a vlaky */
+  obsadene() { const { spr } = this.h, o = new Set(); for (const q of spr.vsetky) if (String(q.id)[0] === 'v') for (const p of q.P) o.add(p.e); for (const q of spr.h.cudzie()) if (q.V.P) for (const p of q.V.P) o.add(p.e); return o; }
   pristav({ vyber, typ, len, rnd }) { const v = typ(), V = Array(1 + (rnd() * 3 | 0)).fill(v), a = vyber(len(V) + 25, []), b = vyber(len(V) + 30, [a]); return a < 0 || b < 0 ? null : { nazov: 'pristavenie vozňov', t: `Odvez ${V.length} ${slovo(V.length)} na vyznačenú koľaj.`, sady: [{ e: a, voz: V }], kroky: [{ vezmi: a }, { odstav: b, n: V.length }] }; }
   zostav({ vyber, typ, len, rnd }) { const A = Array(1 + (rnd() * 2 | 0)).fill(typ()), B = Array(1 + (rnd() * 2 | 0)).fill(typ()), a = vyber(len(A) + 25, []), b = vyber(len(B) + 25, [a]), c = vyber(len(A) + len(B) + 30, [a, b]); return a < 0 || b < 0 || c < 0 ? null : { nazov: 'zostavenie vlaku', t: 'Pozbieraj vozne z dvoch koľají a odstav ich spolu na tretej.', sady: [{ e: a, voz: A }, { e: b, voz: B }], kroky: [{ vezmi: a }, { vezmi: b }, { odstav: c, n: A.length + B.length }] }; }
   vyrad({ vyber, typ, len, rnd }) { const n = 2 + (rnd() * 2 | 0), V = Array.from({ length: n }, typ), a = vyber(len(V) + 25, []), b = vyber(60, [a]), c = vyber(len(V.slice(1)) + 40, [a, b]); return a < 0 || b < 0 || c < 0 ? null : { nazov: 'vyradenie vozňa', t: `Posledný vozeň odstav na jednu koľaj, ${n === 2 ? 'druhý' : 'ostatné'} na druhú.`, sady: [{ e: a, voz: V }], kroky: [{ vezmi: a }, { odstav: b, n: 1 }, { odstav: c, n: n - 1 }] }; }
@@ -73,7 +76,7 @@ export class Posun {
   zvladne(p) {
     const { net, vlak } = this.h, R = this.h.spec().len + posunDielu(this.h.spec()), L0 = (V) => V.reduce((a, v) => a + ((VAGONY[v].roz || {}).len || 24.5), 0); let vl = this.vlak(), voz = [], sady = p.sady.slice(); const plne = new Set();
     for (const k of p.kroky) {
-      const zak = new Set(plne), q = k.vezmi !== undefined && sady.find((s) => s.e === k.vezmi), T = q ? q.e : k.odstav; for (const s of sady) if (s !== q) zak.add(s.e); const E = net.edges[T], g = q ? 0 : L0(voz.slice(voz.length - k.n));
+      const zak = new Set([...plne, ...(this.cudz || [])]), q = k.vezmi !== undefined && sady.find((s) => s.e === k.vezmi), T = q ? q.e : k.odstav; for (const s of sady) if (s !== q) zak.add(s.e); const E = net.edges[T], g = q ? 0 : L0(voz.slice(voz.length - k.n));
       const c = q ? { hrany: new Set([T]), stoji: true, vstup: (nx, sg) => (voz.length && sg !== -vl.flip ? -1 : (E.len - L0(q.voz)) / 2), tu: () => -1 } : this.naKolaj(T, g, vl, zak), r = najdi(net, vl, c, zak); if (!r || r.nx < 0 || r.spolu > 5000) return false;
       if (q) { voz = voz.concat(q.voz); sady = sady.filter((s) => s !== q); } else { voz = voz.slice(0, voz.length - k.n); plne.add(T); }
       // ďalej sa počíta z tejto koľaje; rušeň je na strane, z ktorej prišiel, pri ťahaní na opačnej
@@ -92,18 +95,20 @@ export class Posun {
   /** hra hlási náraz do vozňov */
   naraz(kmh) { if (this.akt && kmh > 6) this.u.narazy++; }
   krok(dt) {
-    const u = this.u; if (!u) return; const { S, net, vlak, spr, dist } = this.h; if (!S.run || S.online || S.plne || S.sleduj) return this.zrus(); if (net.gen !== (u.gen ??= net.gen)) return this.zrus(); if (u.hotovo) return; u.t += dt; if (vlak.voz.length > u.bolo) u.spoje++; u.bolo = vlak.voz.length; if ((this.t -= dt) > 0) return; this.t = 0.4;
+    const u = this.u; if (!u) return; const { S, net, vlak, spr, dist } = this.h; if (!S.run || S.online || !S.plne || S.sleduj) return this.zrus(); if (net.gen !== (u.gen ??= net.gen)) return this.zrus(); if (u.hotovo) return; u.t += dt; if (vlak.voz.length > u.bolo) u.spoje++; u.bolo = vlak.voz.length; if ((this.t -= dt) > 0) return; this.t = 0.4;
     let k = u.kroky[u.i]; while (k && (k.vezmi !== undefined ? !spr.vsetky.some((o) => o.P.some((p) => p.e === k.vezmi)) : this.naKolaji(k.odstav) === k.n)) { u.i++; k = u.kroky[u.i]; if (k) this.h.snd.beep(990, 0.12); }
     if (!k) { u.hotovo = true; this.pas(null); u.cas = u.t; this.odmena(); this.h.snd.beep(1320, 0.3); return this.zaver(); }
-    const vl = this.vlak(), V = vlak.voz; let o = null, T = k.odstav, uloha; if (k.vezmi !== undefined) o = spr.vsetky.find((q) => q.P.some((p) => p.e === k.vezmi)); else if (V.length < k.n) { const hot = new Set(u.kroky.slice(0, u.i).map((q) => q.odstav)); o = spr.vsetky.filter((q) => !spr.konce(q).every((z) => hot.has(z.l.e))).sort((a, b) => a.voz.length - b.voz.length)[0]; if (!o) return this.vypis('Vozne sa stratili', 'Začni nový posun v menu.'); }
+    const vl = this.vlak(), V = vlak.voz; let o = null, T = k.odstav, uloha; if (k.vezmi !== undefined) o = spr.vsetky.find((q) => q.P.some((p) => p.e === k.vezmi)); else if (V.length < k.n) { const hot = new Set(u.kroky.slice(0, u.i).map((q) => q.odstav)); o = spr.vsetky.filter((q) => String(q.id)[0] === 'm' && !spr.konce(q).every((z) => hot.has(z.l.e))).sort((a, b) => a.voz.length - b.voz.length)[0]; if (!o) return this.vypis('Vozne sa stratili', 'Ukonči posun a začni nový.'); }
     const smer = S.rev > 0 ? 1 : -1, stoji = Math.abs(S.v) < 0.05; if (o) { uloha = `Pripoj ${o.voz.length} ${slovo(o.voz.length)}`; this.pas(new Set(o.P.map((p) => p.e))); const q = spr.najblizsie(); if (stoji && q && q.o === o && q.m <= 6 && (!V.length || q.sg === -S.flip)) return this.vypis(uloha, 'Si pri vozňoch. Pripoj ich klávesom <b>G</b>.'); }
     else { uloha = `Odstav ${k.n === V.length ? (V.length === 1 ? 'vozeň' : 'všetky vozne') : k.n === 1 ? 'posledný vozeň' : 'posledné ' + k.n + ' ' + slovo(k.n)}`; this.pas(new Set([T])); if (this.naKolaji(T) > k.n) return this.vypis(uloha, 'Na koľaji je priveľa vozňov. Pripoj ich späť (<b>G</b>) a odpoj len ' + k.n + '.'); if (this.naMieste(T, k.n)) return this.vypis(uloha, stoji ? 'Vozne sú na mieste. Stlač <b>G</b> a pri rušni nechaj ' + (V.length - k.n) + '.' : 'Vozne sú na mieste, <b>zastav</b>.'); }
     const zak = this.zabrate(o), r = najdi(net, vl, o ? this.kVoznom(o, vl, V.length) : this.naKolaj(T, dlzka(V.slice(V.length - k.n)), vl, zak), zak, stoji ? 0 : Math.sign(S.v)); this.r = r; if (S.start) return this.vypis(uloha, 'Najprv spusti rušeň podľa postupu hore.');
     if (!r) return this.vypis(uloha, V.length ? 'Odtiaľto sa tam nedostaneš. Popôjdi za výhybku, alebo rušeň prejde na druhý koniec vozňov (<b>V</b>).' : 'Odtiaľto tam cesta nevedie, popôjdi za najbližšiu výhybku.');
     if (!this.h.rucna() && (stoji || Math.sign(S.v) === r.sg)) for (const [key, i] of r.sw) if ((net.links.get(key) || []).length > 1 && net.state.get(key) !== i) { net.state.set(key, i); }
-    const kam = r.sg > 0 ? 'vpred' : 'vzad'; if (r.sg !== smer) return this.vypis(uloha, stoji ? `Prepni smer <b>${kam}</b> (<b>R</b>) a choď ${dist(r.d)}.` : `<b>Zastav</b> a prepni smer ${kam}.`); const m = Math.max(0, r.d);
+    const kam = r.sg > 0 ? 'vpred' : 'vzad'; if (r.sg !== smer) return this.vypis(uloha, stoji ? `Prepni smer <b>${kam}</b> (<b>R</b>) a choď ${dist(r.d)}.` : `<b>Zastav</b> a prepni smer ${kam}.`); const m = Math.max(0, r.d), bl = this.h.blizi && this.h.blizi(); if (bl && this.hlavnou(vl, r)) return this.vypis(uloha, `Pozor, blíži sa <b>${this.h.esc(bl)}</b>. ${stoji ? 'Počkaj' : 'Zastav pred výhybkou a počkaj'}, kým prejde.`);
     this.vypis(uloha, `Choď <b>${kam}</b> ${dist(m)}` + (r.obrat ? ' za výhybku, potom sa smer zmení.' : o ? (m < 60 ? ', k vozňom najviac 5 km/h.' : ' k vozňom.') : ' na vyznačenú koľaj.'));
   }
+  /** vedie najbližší kus posunu cez hlavnú koľaj, na ktorej ešte nestojím? */
+  hlavnou(vl, r) { const { net, vlak } = this.h, c = vl.celo[r.sg], ja = new Set(vlak.P.map((p) => p.e)); if ([...ja].some((e) => net.edges[e] && net.edges[e].main)) return false; return net.ahead(c.l, r.sg, Math.min(r.d + c.over, 400)).some((p) => !ja.has(p.e) && net.edges[p.e].main); }
   vypis(a, b, koniec) { const u = this.u, t = `<small>Posun · ${koniec ? this.h.esc(u.stanica) : `krok ${u.i + 1} z ${u.kroky.length}`}${!koniec && u.eur ? ` · odmena ${suma(u.eur)}` : ''}</small><b>${a}</b><p>${this.h.klavesy(b)}</p><div>${koniec ? '<button type="button" data-q="dalsi">Ďalší posun</button><button type="button" data-q="koniec">Zavrieť</button>' : '<button type="button" data-q="koniec">Ukončiť posun</button>'}</div>`; if (t !== this.txt || this.el.hidden) { this.txt = t; this.el.innerHTML = t; } if (!this.el.isConnected) this.h.app.append(this.el); this.el.hidden = false; }
   /** žltý pás medzi koľajnicami cieľovej koľaje */
   pas(H) {

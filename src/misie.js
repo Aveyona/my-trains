@@ -31,6 +31,7 @@ export const TYPY_JAZDY = {
   osobny: { n: 'Osobný vlak', t: 'Vozíš ľudí zo stanice do stanice.' },
   nakladny: { n: 'Nákladný vlak', t: 'Naložíš náklad a dovezieš ho do cieľa.' },
   servis: { n: 'Servis trate', t: 'S pracovníkmi opravuješ trať.' },
+  posun: { n: 'Posunovač', t: 'Zbieraš a odstavuješ vozne v stanici.' },
 };
 export const SERVIS = [['oprava koľaje', 0], ['trakčné vedenie', 1], ['podbíjanie koľaje', 2], ['kontrola trate', 3]];
 const DIESEL = ['754', '735', '736', '757', '756', '750', '749', '751', '752', '742', '720', '721', '770', '771', '781', '811', '812', '813', '840', '861', '69muv', '69muvr'], RUSNE_PRE = { osobak: ['163', '263', '381', '162', '363', '811', '812', '813', '840', '861', '671', '660', '561', '460'], rychlik: ['362', '350', '361'], ic: ['383', '350', '361'], nocny: ['362', '350'], naklad: ['363', '163', '383', '130', '131', '181', '183', '240', '230'], rusen: ['363', '162', '754', '110', '210', '742', '751'], servis: ['69muv', '69muvr'] };
