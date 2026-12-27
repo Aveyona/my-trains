@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.346.0', '27. 12. 2026', 'Záchranársky vrtuľník pristane len tam, odkiaľ sa dá k vlaku prejsť bez plota v ceste.' ),
 		array( '0.345.0', '27. 12. 2026', 'Otvárať sa dajú dvere všetkých osobných vozňov aj motorových jednotiek. Pri každých dverách je tlačidlo, ktoré pri otvorených dverách svieti nazeleno. Pri nástupe ostane myš chytená a chôdza pokračuje' ),
 		array( '0.344.0', '27. 12. 2026', 'Záchranársky vrtuľník: pri ohrození života, pôrode vo vlaku a vážnej nehode môže k vlaku priletieť vrtuľník. Pristane na voľnej rovine, posádka príde k pacientovi, záchranári ho na nosidlách prevezú k vrtuľníku a ten odletí. V búrke a chumelici nelieta a kde nie je miesto, príde len sanitka.' ),
 		array( '0.343.0', '27. 12. 2026', 'Kontrola v hre: v priemyselných areáloch už nestoja paneláky s balkónmi, ale haly a administratívne budovy; zmizli štíhle „veže“ s oknami tam, kde laser zmeral komín' ),

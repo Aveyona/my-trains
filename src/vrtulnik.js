@@ -5,6 +5,7 @@ import { Builder } from './build.js';
 import { Clen } from './clen.js';
 import { efekty } from './efekty.js';
 import { nah, cislo } from './plan-aut.js';
+import { cezPlot } from './zasah.js';
 
 const CERV = 0xc8261c, ZLTA = 0xf2c81e, BIELA = 0xf1f1ec, SKLO = 0x1b2a36, TMAVA = 0x24272a, PRILET = 17, KLESA = 7, STUPA = 6, ODLET = 16, VRCH = 26;
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), hlad = (k) => k * k * (3 - 2 * k), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -32,12 +33,12 @@ export class Vrtulnik {
   constructor(h) { this.h = h; this.A = null; this.bol = new WeakSet(); this.t0 = 0; this.t = 0; this.m = null; }
   /** voľná rovina na pristátie 24 až 62 m od pacienta, od ktorej sa dá prejsť bez križovania koľají */
   miesto(x, z, y0) {
-    const { net, land, world, ces, cars } = this.h, bl = world.blocked(x, z, 85), cisto = (X, Z, r) => { const q = land.at(X, Z); return !!q && q[2] < 60 && q[3] < 110 && !land.vDome(X, Z, r) && !(bl && bl(X, Z, 2.5)); };
+    const { net, land, world, ces, cars } = this.h, bl = world.blocked(x, z, 85), pl = this.h.ploty(), cisto = (X, Z, r) => { const q = land.at(X, Z); return !!q && q[2] < 60 && q[3] < 110 && !land.vDome(X, Z, r) && !(bl && bl(X, Z, 2.5)); };
     for (const r of [24, 30, 37, 45, 53, 62]) for (let i = 0; i < 20; i++) {
       const a = i / 20 * 6.2832, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (net.near(X, Z, 17) < 16 || world.buildings.some((b) => Math.hypot(b.c[0] - X, b.c[1] - Z) < b.r + 11) || cars.priCeste(X, Z, 9)) continue; const y = ces.zem(X, Z, y0); if (Math.abs(y - y0) > 6 || !cisto(X, Z, 9)) continue; let ok = true;
       for (let k = 0; k < 8 && ok; k++) { const b = k * 0.7854, u = X + Math.cos(b) * 7, w = Z + Math.sin(b) * 7; if (!cisto(u, w, 3) || Math.abs(ces.zem(u, w, y) - y) > 1.1) ok = false; } if (!ok) continue;
       for (const c of land.ch.values()) if (c.trees && Math.abs((c.cx + 0.5) * 200 - X) < 112 && Math.abs((c.cz + 0.5) * 200 - Z) < 112 && c.trees.some((t) => Math.abs(t[0] - X) < 9 && Math.abs(t[2] - Z) < 9)) { ok = false; break; } if (!ok) continue;
-      for (let k = 1; k < 14 && ok; k++) { const u = x + (X - x) * k / 14, w = z + (Z - z) * k / 14; if (net.near(u, w, 3) < 1.9 || (bl && bl(u, w, 0.6)) || land.vDome(u, w, 0.8)) ok = false; } if (ok) return { x: X, y, z: Z };
+      for (let k = 1; k < 14 && ok; k++) { const u = x + (X - x) * k / 14, w = z + (Z - z) * k / 14; if (net.near(u, w, 3) < 1.9 || (bl && bl(u, w, 0.6)) || land.vDome(u, w, 0.8)) ok = false; } if (ok && !cezPlot(pl, x, z, X, Z)) return { x: X, y, z: Z };
     } return null;
   }
   hladaj() {
