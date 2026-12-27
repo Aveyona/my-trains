@@ -148,6 +148,7 @@ function mytn_render() {
 	$cfg   = array(
 		'version' => MYTN_VERSION,
 		'track'   => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
+		'obce'     => mytn_data( 'obce.json' ),
 		'trackVer' => '?ver=' . ( is_file( MYTN_DIR . 'assets/siet/index.json' ) ? filemtime( MYTN_DIR . 'assets/siet/index.json' ) : 0 ),
 		'okolia'  => mytn_okolia(),
 		'mapa'    => mytn_mapa_cfg(),
