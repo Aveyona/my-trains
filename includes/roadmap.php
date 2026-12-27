@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.391.0', '27. 12. 2026', 'Hrady: nočné nasvietenie všetkých hradov a druhá séria – Bratislavský hrad, Bojnice, Beckov, Vígľaš, Fiľakovo, Ľupčiansky hrad, Šášov a Nitra; pouličné lampy nestoja v kmeňoch stromov' ),
 		array( '0.390.0', '27. 12. 2026', 'Prívesný vozeň 011 má hmotnosť 16 ton a opravené nápisy na boku' ),
 		array( '0.389.0', '27. 12. 2026', 'Rýchlejšie kreslenie vzdialenej trate, mostov, lámp a terénu, hlavne v mestách' ),
 		array( '0.388.0', '27. 12. 2026', 'Nový motorový vozeň 810 s kabínou a oddielom a prívesný vozeň 011, motoráčik ťahá jeden alebo dva prívesné vozne' ),

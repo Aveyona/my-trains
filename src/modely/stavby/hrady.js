@@ -1,16 +1,21 @@
-// Hrady pri trati: Likava, Strečno, Trenčín, Orava, Považský hrad, Budatín, Zvolen a Spiš. Pôdorysy a výšky sú v udaje-hrady.js (tools/hrady.py), tvary veží, striech a farby podľa fotografií.
+// Hrady pri trati: šestnásť hradov, zoznam je v tools/hrady.py. Pôdorysy a výšky sú v udaje-hrady.js (tools/hrady.py), tvary veží, striech a farby podľa fotografií.
 // Osi: x = východ, z = juh, y = 0 v päte hradu. Časti: b budova alebo veža, m múr po čiare s výškou terénu v každom bode, r pás múru s vlastným obrysom.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { MEADOW, rng, hash2 } from '../../nature.js';
 import { zasnez } from '../../rocne.js';
+import { SVET } from '../../dym.js';
 import { textura } from '../stanice/spolocne.js';
 import { HRADY } from './udaje-hrady.js';
 
-const STENA = [0xb9b0a0, 0xd9c8a6, 0xf4f1ea, 0xcfc6b4, 0xc0a888, 0xe0dac9], OMIETKA = new Set([1, 2, 4]), STRECHA = [0x5a4638, 0x3f4144, 0xa5503c], SKALA = 0xa39c8d;
+const STENA = [0xb9b0a0, 0xd9c8a6, 0xf4f1ea, 0xcfc6b4, 0xc0a888, 0xe0dac9, 0xd9c3a8], OMIETKA = new Set([1, 2, 4, 6]), STRECHA = [0x5a4638, 0x3f4144, 0xa5503c, 0x7a9f98, 0x56636f, 0x8a5644], SKALA = 0xa39c8d;
 let MAT = null;
+/** nočné nasvietenie teplým svetlom reflektorov zdola: steny najviac, skala a strecha len trochu; svieti od súmraku */
+function nasviet(m, sila) {
+  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uHradN = SVET.uNight || { value: 0 }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHradN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float hn=smoothstep(0.35,0.85,uHradN), sv=0.62+0.38*sin(vSw.x*0.21+1.3*sin(vSw.z*0.17))*sin(vSw.z*0.19); vec3 nh=normalize(cross(dFdx(vSw),dFdy(vSw))); sv*=0.62+0.5*abs(nh.x*0.83+nh.z*0.56); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.0,0.72,0.42)*(hn*sv*${sila.toFixed(2)}); }`); }; return m;
+}
 function materialy() {
-  if (MAT) return MAT; const m = (map, k) => { const q = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95 }); zasnez(q, 'hrad-' + k, 0.92, MEADOW); return q; };
+  if (MAT) return MAT; const m = (map, k) => { const q = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95 }); zasnez(q, 'hrad-' + k, 0.92, MEADOW); return nasviet(q, { kamen: 0.62, omietka: 0.62, skala: 0.22, sindel: 0.1 }[k]); };
   const kamen = textura(512, 512, (g, w) => { const r = rng(31); g.fillStyle = '#8f877a'; g.fillRect(0, 0, w, w); for (let y = 0, j = 0; j < 16; j++, y += 32) for (let x = -r() * 40; x < w; ) { const s = 26 + r() * 44, v = 178 + r() * 70 | 0; g.fillStyle = `rgb(${v},${v - 4 - r() * 8 | 0},${v - 14 - r() * 14 | 0})`; g.beginPath(); g.moveTo(x + 3, y + 3 + r() * 5); g.lineTo(x + s - 3 - r() * 4, y + 2 + r() * 4); g.lineTo(x + s - 2, y + 28 - r() * 4); g.lineTo(x + 2 + r() * 5, y + 30 - r() * 3); g.fill(); g.fillStyle = 'rgba(40,32,24,.16)'; g.fillRect(x + 4, y + 23, s - 8, 5); x += s; } });
   const om = textura(512, 512, (g, w) => { const r = rng(37); g.fillStyle = '#e9e5dc'; g.fillRect(0, 0, w, w); for (let i = 0; i < 150; i++) { const x = r() * w, y = r() * w, s = 24 + r() * 80, c = r() < 0.5 ? '255,252,244' : '120,104,84'; for (const [a, b] of [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]]) { const q = g.createRadialGradient(x + a, y + b, 1, x + a, y + b, s); q.addColorStop(0, `rgba(${c},.055)`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x + a - s, y + b - s, 2 * s, 2 * s); } } for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(70,58,44,${0.04 + r() * 0.12})`; g.fillRect(r() * w, r() * w, 1 + r() * 3, 1 + r() * 2); } });
   const sk = textura(512, 512, (g, w) => { const r = rng(43); g.fillStyle = '#d9d5cc'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * w, l = 8 + r() * 60, v = r() < 0.45 ? '70,66,58' : '255,253,246'; g.strokeStyle = `rgba(${v},${0.08 + r() * 0.2})`; g.lineWidth = 1 + r() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * l * 0.6, y + l * 0.5); g.lineTo(x + (r() - 0.5) * l, y + l); g.stroke(); } for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(86,104,58,${0.08 + r() * 0.16})`; g.beginPath(); g.ellipse(r() * w, r() * w, 4 + r() * 22, 2 + r() * 8, r(), 0, 7); g.fill(); } });
@@ -83,7 +88,7 @@ export function postavHrad(H) {
   const M = materialy(); for (const k in T) if (!T[k].prazdne) { const e = new THREE.Mesh(T[k].build(), M[k]); e.castShadow = e.receiveShadow = true; G.add(e); }
   return { G, b, o: new Builder(), t: new Builder(), svetla: [] };
 }
-const PO = { likava: 'zrúcanina', strecno: 'zrúcanina', povazsky: 'zrúcanina', budatin: 'zámok', zvolen: 'zámok' };
+const PO = { likava: 'zrúcanina', strecno: 'zrúcanina', povazsky: 'zrúcanina', beckov: 'zrúcanina', filakovo: 'zrúcanina', sasov: 'zrúcanina', budatin: 'zámok', zvolen: 'zámok', bojnice: 'zámok', viglas: 'zámok' };
 export const HRADY_STAVBY = Object.entries(HRADY).map(([k, H]) => {
   const casti = H.c.filter((q) => q.k === 'b').map((q) => { const P = dvojice(q.p), x = P.map((p) => p[0]), z = P.map((p) => p[1]); return [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)]; });
   return { nazov: H.nazov, druh: PO[k] || 'hrad', p: H.p, os: [1, 0], podlazia: 3, nm: H.nm, dominanta: H.dom, zem: 0, obrys: H.obrys, oblast: true, stred: [0, 0], casti: casti.length ? casti : [[-5, 5, -5, 5]], okolie: () => ({ vysadba: H.st.map(([x, z, t, s]) => ({ p: [H.p[0] + x / 0.011132 / Math.cos(H.p[1] / 1e7 * Math.PI / 180), H.p[1] - z / 0.01112], t, s })) }), postav: () => postavHrad(H) };
