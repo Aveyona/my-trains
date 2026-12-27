@@ -1,4 +1,4 @@
-// Bešeňovské travertíny (Červené terasy) a prameň Medokýš: popraskané hrdzavé kopy s terasami, oranžové potôčiky a kamenné žriedlo.
+// Bešeňovské travertíny (Červené terasy) a prameň Medokýš: hladké hrdzavé kopy, oranžové potôčiky a kamenné žriedlo.
 // Obrysy skál a potôčikov sú z OpenStreetMap (ODbL, © prispievatelia OpenStreetMap), tvar a farby podľa fotografií. Povrch sa kladie na terén hry.
 import * as THREE from 'three';
 import { Builder } from './build.js';
@@ -37,8 +37,8 @@ export function travertin(grp, net, ox, oz, inC, y, stat) {
   for (const P of SKALY) {
     const xs = P.map((q) => q[0]), zs = P.map((q) => q[1]), a0 = Math.min(...xs) - OKR, a1 = Math.max(...xs) + OKR, b0 = Math.min(...zs) - OKR - 3, b1 = Math.max(...zs) + OKR, n = Math.ceil((a1 - a0) / K), m = Math.ceil((b1 - b0) / K), ix = new Map(), w0 = [...VODA.filter((V) => V.some(([a, b]) => a > a0 && a < a1 && b > b0 && b < b1))];
     const bod = (i, j) => { const k = i + j * (n + 1); if (ix.has(k)) return ix.get(k); const u = a0 + i * K, w = b0 + j * K, [x, z] = g(u, w), v = vnutri(P, u, w), d = v ? ciara(P, u, w) : -ciara(P, u, w), vo = w0.length ? Math.min(...w0.map((V) => ciara(V, u, w))) : 99, kr = Math.max(d, 1.4 - vo) + (sum(u * 0.5, w * 0.5) - 0.5) * 2.4; if (kr < -1.5) { ix.set(k, -1); return -1; }
-      const f = (w - b0) / 3.4 + sum(u * 0.16, w * 0.16) * 1.9, fr = f - Math.floor(f), ter = (st(0.72, 0.98, fr) - fr) * 0.62, bu = bunky(u * 0.42, w * 0.42), pu = bunky(u * 1.15 + 3, w * 1.15), in_ = st(-1.6, 3.5, kr);
-      const h = 0.12 * st(-1.5, -0.9, kr) - 0.12 + in_ * (1.3 * st(0, 7, d) + 0.6 - ter * 1.5 + (sum(u * 0.8, w * 0.8) - 0.5) * 0.6 + (0.1 - st(0, 0.16, bu) * 0.1) * 0.9) - st(1.0, 0.25, vo) * 0.2 * in_;
+      const bu = bunky(u * 0.42, w * 0.42), pu = bunky(u * 1.15 + 3, w * 1.15), in_ = st(-1.6, 3.5, kr);
+      const h = 0.12 * st(-1.5, -0.9, kr) - 0.12 + in_ * (0.9 * st(0, 9, d) + 0.2 + (sum(u * 0.3, w * 0.3) - 0.5) * 0.35 + (sum(u * 1.4, w * 1.4) - 0.5) * 0.1) - st(1.0, 0.25, vo) * 0.1 * in_; // hladký kopec, terasy sú len vo farbe
       let q = mix(OKER, KREM, st(0.42, 0.72, sum(u * 0.35 + 20, w * 0.35))); q = mix(q, ORANZ, st(0.38, 0.66, sum(u * 0.22, w * 0.22 + 9)) * 0.85); q = mix(q, HRDZA, Math.max(st(1.5, 0.35, vo), st(0.12, 0, bu) * 0.55, (1 - st(0, 0.1, pu)) * 0.35)); q = mix(q, MACH, st(0.62, 0.78, sum(u * 0.6 + 40, w * 0.6)) * 0.7); q = mix(q, TRAVA, st(0.5, -1.2, kr)); if (vo < 0.3) q = [0.42, 0.12, 0.028]; const s = 0.86 + sum(u * 2.6, w * 2.6) * 0.3; q = q.map((e) => e * s);
       ix.set(k, p.length / 3); p.push(x - ox, y(x, z) + h - 0.02, z - oz); c.push(...q); U.push(u / 5, w / 5); return p.length / 3 - 1; };
         for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { if (!inC(...g(a0 + (i + 0.5) * K, b0 + (j + 0.5) * K))) continue; const A = bod(i, j), B = bod(i + 1, j), C = bod(i + 1, j + 1), D = bod(i, j + 1); if (A >= 0 && B >= 0 && D >= 0) I.push(A, D, B); if (B >= 0 && C >= 0 && D >= 0) I.push(B, D, C); }
