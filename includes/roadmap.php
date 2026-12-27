@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.276.0', '26. 12. 2026', 'Pri posune už neprichádzajú udalosti pre osobné vlaky, napríklad dym vo vozni' ),
 		array( '0.275.0', '26. 12. 2026', 'Posun v stanici je v Jazde online ako Posunovač, v hlavnom menu už nie je. Vlaky a hráči pri ňom jazdia ďalej a navigátor upozorní, keď sa blíži vlak. Opravený pád pri príprave krajiny' ),
 		array( '0.274.0', '27. 12. 2026', 'Oddielový klimatizovaný vozeň Bmz ZSSK: 11 oddielov po 6 miest, modré sedadlá so vzorom, presklená chodbička, nová súprava rýchlika' ),
 		array( '0.273.0', '27. 12. 2026', 'Koniec praskania pri jazde: zberač v mraze zaiskrí len občas a potichu, v kabíne a vo vozňoch ho takmer nepočuť' ),
