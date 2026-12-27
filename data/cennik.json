@@ -310,6 +310,14 @@
    "n": "Vozeň na zvitky plechu, biely",
    "c": 3300
   },
+  "LAD": {
+   "n": "Článkový vozeň na guľatinu",
+   "c": 5800
+  },
+  "FAC": {
+   "n": "Výsypný vozeň s násypkou",
+   "c": 3300
+  },
   "HIR": {
    "n": "Dvojitý vozeň s posuvnými stenami",
    "c": 5800

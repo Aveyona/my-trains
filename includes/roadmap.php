@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.333.0', '27. 12. 2026', 'Nové vozne: článkový Laas na guľatinu a výsypný Faccs na štrk, dva nové vlaky' ),
 		array( '0.332.0', '27. 12. 2026', 'Na niektorých poliach pri trati sa pracuje. V lete kosí kombajn s točiacou sa lištou a za ním zbiera slamu traktor s lisom, na jar traktor seje a na jeseň orie. V zime a v daždi sa nepracuje. Ročné obdobie sa dá prepnúť v menu.' ),
 		array( '0.331.0', '27. 12. 2026', 'Skutočné farby fasád sú prejdené pri všetkých tratiach na Slovensku, pribudli hotové úseky Rožňava – Haniska, Nové Zámky – Štúrovo a Kúty – Skalica' ),
 		array( '0.330.0', '27. 12. 2026', 'Na nástupišti občas čaká školský výlet v reflexných vestách s učiteľkou alebo partia turistov s ruksakmi. Na konci nástupišťa stoja fotografi, fotia vlaky a zamávajú ti, keď zahúkaš. Cestujúcemu na vozíku pomôže zamestnanec nastúpiť po rampe. Pribudli aj psy na vodítku na nástupišti a pes ležiaci v uličke vozňa.' ),

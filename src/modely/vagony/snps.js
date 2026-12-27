@@ -12,7 +12,7 @@ const SP = [[CEL, 0.94], [5.93, 0.94], [4.3, 0.51], [0, 0.51]];
 export const HROMADY = [7.1, 2.45, -2.45, -7.1];
 
 /** kmeň so svetlými čelami, bez zbytočných plôch */
-function kmen(b, x, y, z, l, R, c, n = 7) {
+export function kmen(b, x, y, z, l, R, c, n = 7) {
   const P = (i, e, k = 1) => { const a = i / n * 6.2832; return [x + Math.cos(a) * R * k, y + Math.sin(a) * R * k, z + e * l]; }, C = new THREE.Color(c), t = (k) => C.clone().multiplyScalar(k).getHex();
   for (let i = 0; i < n; i++) { b.quad(P(i, 1), P(i, -1), P(i + 1, -1), P(i + 1, 1), t(0.82 + (i * 5 % 7) * 0.05)); b.tri([x, y, z + l], P(i, 1), P(i + 1, 1), i % 2 ? 0xd9b888 : 0xcfab78); b.tri([x, y, z - l], P(i + 1, -1), P(i, -1), i % 2 ? 0xd9b888 : 0xcfab78); }
 }

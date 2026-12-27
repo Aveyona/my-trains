@@ -10,7 +10,7 @@ import { NAS_V } from './nasypka.js';
 
 /** stanice, z ktorých posunovač nakladá na násypke */
 export const STANICE_S_NASYPKOU = [...new Set(NASYPKY.map((m) => m.stanica))];
-const KU_NASYPKE = 2600, VOLNE = 12, OKOLIE = 1500, DRUHY = ['EAN', 'EAD', 'ES', 'GBQ', 'HBI', 'RIL', 'SHI', 'SHB', 'TAE', 'TDS', 'UAC', 'ZAC', 'EAS', 'EAM', 'FAL', 'FAN', 'HAB', 'HBB', 'RES', 'SGS', 'SNP', 'ZAE', 'ZAS'], slovo = (n) => (n === 1 ? 'vozeň' : n < 5 ? 'vozne' : 'vozňov');
+const KU_NASYPKE = 2600, VOLNE = 12, OKOLIE = 1500, DRUHY = ['EAN', 'EAD', 'ES', 'GBQ', 'HBI', 'RIL', 'SHI', 'SHB', 'TAE', 'TDS', 'UAC', 'ZAC', 'EAS', 'EAM', 'FAL', 'FAN', 'FAC', 'HAB', 'HBB', 'RES', 'SGS', 'SNP', 'LAD', 'ZAE', 'ZAS'], slovo = (n) => (n === 1 ? 'vozeň' : n < 5 ? 'vozne' : 'vozňov');
 const dlzka = (V) => V.reduce((a, v) => a + (v.z ? v.z.len : v), 0);
 
 /** voľné miesto za vstupom nx: vráti výhybky [kľúč, poradie], alebo null, keď sa tam d metrov nezmestí */

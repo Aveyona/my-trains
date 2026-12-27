@@ -8,7 +8,7 @@ import { odBudovy } from './world.js';
 /** najvyššia rýchlosť, pri ktorej sa vozeň stihne naplniť, v km/h */
 export const NAS_V = 6;
 /** náklad, ktorý sa sype zhora: [častice, farby prúdu a kopy] */
-const SYPKY = { EAS: ['uhlie', 0x1c1c1e], EAM: ['uhlie', 0x1c1c1e], FAL: ['uhlie', 0x1c1c1e], FAN: ['strk', 0x8a857b], ES: ['repa', 0xa98d62] };
+const SYPKY = { EAS: ['uhlie', 0x1c1c1e], EAM: ['uhlie', 0x1c1c1e], FAL: ['uhlie', 0x1c1c1e], FAN: ['strk', 0x8a857b], FAC: ['strk', 0x8a857b], ES: ['repa', 0xa98d62] };
 const druh = (w) => w.t.m.zaklad || w.t.m.id, med = (a, b, c) => Math.max(b, Math.min(c, a)), OK = 0x5f6f69, TM = 0x2b3033, PL = 0x9aa5a3, ZL = 0xe3a81c, POSUN = 190;
 /** vlak len z vozňov, ktoré sa dajú plniť zhora */
 export const naNasypku = (typy) => typy.length > 0 && typy.every((t) => SYPKY[t]);
@@ -80,7 +80,7 @@ export class Nasypka {
     else if (p.slabo && A < kon - 3) { p.slabo = 0; p.stoj = 0; }
   }
   /** kopa rastie od predného konca vozňa k miestu, kam už prešli rúry */
-  vid(w) { const n = w.nk; if (!n) return; const d = n.userData.d, f = Math.max(0.05, w.fr), l = w.z.len - 1.36; w.nc = 1; n.visible = w.nal > 0.01; n.scale.z = f; n.position.z = -(l / 2) * (1 - f); n.position.y = -(1 - Math.min(1, w.nal / f)) * d.nh; }
+  vid(w) { const n = w.nk; if (!n) return; const d = n.userData.d, f = Math.max(0.05, w.fr), l = d.dl || w.z.len - 1.36; w.nc = 1; n.visible = w.nal > 0.01; n.scale.set(1, 1, f); n.position.z = -(l / 2) * (1 - f); n.position.y = -(1 - Math.min(1, w.nal / f)) * d.nh; }
   /** riadky do panela */
   html() {
     const { vlak, S } = this.h, N = vlak.nakladne, A = this.A, v = Math.abs(S.v) * 3.6, b0 = vlak.loko.bogie; let t = 'pripravuje sa'; if (A !== null && this.p) { const z = N[N.length - 1], kon = z ? b0 + z.D + z.z.len / 2 : 0, pred = -A - (vlak.loko.len / 2 - b0), n = this.akt ? N.indexOf(this.akt) + 1 : 0; t = pred > 0 ? `zásobník je o ${Math.round(pred)} m, choď najviac ${NAS_V} km/h` : A >= kon ? `naložené na ${Math.round(vlak.uroven * 100)} %, vráť sa (R) alebo zastav a pôjdeš takto` : v > NAS_V + 0.6 ? `ideš ${Math.round(v)} km/h, spomaľ na ${NAS_V}` : n ? `plní sa vozeň ${n} z ${N.length}` : S.v === 0 ? 'pohni sa pomaly dopredu' : 'drž pomalú rýchlosť'; }
