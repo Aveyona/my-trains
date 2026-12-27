@@ -33,6 +33,7 @@ for i,v in V.items():
         else: d=d*1.25
         l=(l/255)**1.45*255*1.02;q=np.clip(l+d*.95,18,200);
         if R_>G: M=q[2];q[1]=min(q[1],M*(.64 if sy>.32 else 1));q[0]=min(q[0],M*(.5 if sy>.32 else 1));q[1]=np.clip(q[1],M*.42,M);q[0]=np.clip(min(q[0],q[1]*.92),M*.3,M)
+        elif q.max()>2.1*q.min() and q.mean()>=60: m_=q.max();q=m_-(m_-q)*(m_*.52/(m_-q.min())) # príliš sýta modrá a zelená
         elif q.mean()<88: q=q.mean()*np.array([1.03,1.01,.96])*1.05+8 # tmavá helma v tieni
         if q.mean()<52: q=q*52/max(1,q.mean())
         return (int(q[2])<<16|int(q[1])<<8|int(q[0]))+1
