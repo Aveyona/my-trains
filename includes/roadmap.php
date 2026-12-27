@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.288.0', '26. 12. 2026', 'Plynulejší príchod do staníc: stanice, trolej a priecestia sa pripravujú po malých kúskoch. Keď prehliadač nepoužíva grafickú kartu, hra to povie a poradí, kde ju zapnúť' ),
 		array( '0.287.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Prešov – Plaveč a Nitra – Topoľčany, úseky sú v Map editore hotové' ),
 		array( '0.286.0', '27. 12. 2026', 'Točne pri depách: rušeň sa na nich dá otočiť a zájsť na stojisko, päť ďalších diep, v online jazde sa vlak klávesom V neotáča' ),
 		array( '0.285.0', '27. 12. 2026', 'Kĺbový kontajnerový vozeň Sggmrss 90´: dva články na spoločnom strednom podvozku, štyri kontajnery ukladané po jednom, nový kontajnerový vlak' ),
