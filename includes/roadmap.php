@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.345.0', '27. 12. 2026', 'Otvárať sa dajú dvere všetkých osobných vozňov aj motorových jednotiek. Pri každých dverách je tlačidlo, ktoré pri otvorených dverách svieti nazeleno. Pri nástupe ostane myš chytená a chôdza pokračuje' ),
 		array( '0.344.0', '27. 12. 2026', 'Záchranársky vrtuľník: pri ohrození života, pôrode vo vlaku a vážnej nehode môže k vlaku priletieť vrtuľník. Pristane na voľnej rovine, posádka príde k pacientovi, záchranári ho na nosidlách prevezú k vrtuľníku a ten odletí. V búrke a chumelici nelieta a kde nie je miesto, príde len sanitka.' ),
 		array( '0.343.0', '27. 12. 2026', 'Kontrola v hre: v priemyselných areáloch už nestoja paneláky s balkónmi, ale haly a administratívne budovy; zmizli štíhle „veže“ s oknami tam, kde laser zmeral komín' ),
 		array( '0.342.0', '27. 12. 2026', 'Kto pešo vojde pod idúci vlak, tomu sa jazda skončí: hra napíše, že utrpel zranenia nezlučiteľné so životom, je na vine, dostane pokutu 4 000 € a stratí 100 XP, misia sa mu skončí a vráti sa do hlavného menu. Vo voľnej jazde sa pokuta nestrháva.' ),

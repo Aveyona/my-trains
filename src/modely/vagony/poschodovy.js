@@ -2,7 +2,9 @@
 // Skriňa aj vnútro sú spoločné s jednotkou 671 (podľa výrobného listu 951 je vozeň odvodený od jej riadiaceho vozňa), líši sa tu len ťahadlom, nárazníkmi a číslami.
 // Vozeň má tri výšky podlahy: dolu, na koncoch a hore. podlaha(x, z, y) vráti tú, ktorá je najbližšie k y; os = cesta sprievodcu [z, x, výška].
 import { Builder } from '../../build.js';
-import { karoseria, salon, PLAN, podvozok, LAMPY, stanVonku, celneNapisy, DOLU, KONIEC, HORE, SIRKA, DOL } from '../rusne/rad671.js';
+import { karoseria, salon, PLAN, podvozok, LAMPY, stanVonku, celneNapisy, DOLU, KONIEC, HORE, SIRKA, DOL, DVJ } from '../rusne/rad671.js';
+import { pohybDveri } from './dvere-von.js';
+import { vnutDvere } from './dvere-jed.js';
 import { zloz, pisar } from '../rusne/kapota.js';
 
 const f = { CE: 0xc0141b, BI: 0xe2e5e5, SE: 0x6b7276, ST: 0xb4babd, DV: 0xb5121a, POD: 0x3a3f43, ZL: 0xe0b41a }, M = { f, pp: 1 }, ROZ = (mass, bv) => ({ len: 26.4, bogie: 9.5, wheel: 0.46, mass, bv });
@@ -16,11 +18,11 @@ function vozen(t, o) {
   const otoc = (g) => (t === 3 ? g.rotateY(Math.PI) : g), dv = t === 3 ? [-6.205, 4.465] : [-6.205, 6.205], dolu = t === 3 ? [-5.22, 3.48] : [-5.22, 5.22];
   return { napis: ['', ''], novy: false, obsad: 0.45, zad: [[-0.42, 0.42], [-0.42, 0.42]], priecky: [], wc: [], dvere: dv, F: DOLU, sirka: SIRKA, podlaha: podlahaT(t), chodba: [], podv: () => podvozok(f.POD),
     os: t === 3 ? [...CESTA.slice(0, -2), [8.9, -0.23, KONIEC]] : CESTA, osD: [[dolu[0] - 1.1, 0, DOLU], [dolu[1] + 1.1, 0, DOLU]],
-    exterier() { const { b, sk } = karoseria(M, t); return { telo: otoc(b.build()), sklo: otoc(sk.build()) }; },
+    exterier() { const { b, sk } = karoseria(M, t), ot = t === 3 ? -1 : 1; b.dvo = ot; b.dvv = b.dvv.map((d) => ({ s: d.s * ot, z: d.z * ot, tv: { p: [d.tv.p[0] * ot, d.tv.p[1], d.tv.p[2] * ot], z: d.tv.z * ot } })); return { telo: otoc(pohybDveri(b.build(), b)), sklo: otoc(sk.build()), dvere: { ...b.dvd, ot } }; },
     interier() {
       const b = new Builder(), S = salon(b, t).map((q) => { const z = q.z + (q.ry ? 0.06 : -0.06); return t === 3 ? { x: -q.x, z: -z, y: q.y, ry: q.ry + Math.PI } : { ...q, z }; });
       if (t === 3) b.box(-0.79, KONIEC + 0.96, -10.63, 0.6, 1.94, 0.04, 0xc4c9cb).box(-0.56, KONIEC + 1.0, -10.6, 0.05, 0.16, 0.04, 0x1b1d1f).box(-0.79, KONIEC + 1.5, -10.605, 0.2, 0.2, 0.006, 0x2f5fa8);
-      return { b: { build: () => otoc(b.build()) }, S };
+      return { b: { build: () => otoc(vnutDvere(b, DVJ(t)).build()) }, S };
     },
     svetla() { const b = new Builder(), T = 0xfff3d6; b.box(0, 4.424, 0, 0.14, 0.012, 12.6, T); for (const s of [-1, 1]) b.box(s * 0.32, HORE - 0.142, 0, 0.1, 0.012, 13.0, T); for (const e of [-1, 1]) b.box(0, 3.394, e * 10.6, 0.14, 0.012, 2.4, T); return otoc(b.build()); }, ...o };
 }

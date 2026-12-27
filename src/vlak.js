@@ -7,6 +7,8 @@ import { vzhlad } from './moje.js';
 import { bok, nalepka, kresliNalepku, LAKY } from './nalepky.js';
 import { silaBrzdy, vaha } from './brzda.js';
 import { kabinky, dvereWC, ROZ, F, podvozok, naprava, kridlo, predlz } from './modely/vagony/spolocne.js';
+import { Dvere } from './dvere.js';
+import { kridlaJed } from './modely/vagony/dvere-jed.js';
 import { latka, kridlaVnutri, polozKridla } from './modely/vagony/dvere-von.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
@@ -183,7 +185,7 @@ export class Vlak {
   // --- prechod vlakom
   vstup(n) { this.car = n; this.vys = null; this.koren.clear(); if (n) for (const i of [n - 1, n, n - 2]) if (this.voz[i] && this.voz[i].I) { const I = this.voz[i].I; I.position.set(0, 0, 0); I.quaternion.identity(); this.koren.add(I); this.kridla(this.voz[i]); } }
   /** vonkajšie dvere vo vnútri vozňa sa postavia, až keď do neho hráč vojde */
-  kridla(v) { if (!v.t.dvv || v.dvK) return; v.dvK = kridlaVnutri(v.I, v.t.dvd, v.t.dvv, LM); if (v.vd) polozKridla(v.dvK, v.vd.o); }
+  kridla(v) { if (!v.t.dvv || v.dvK) return; v.dvK = v.t.dvd.jed ? kridlaJed(v.I, v.t.dvd, LM, v.t.dvd.ot) : kridlaVnutri(v.I, v.t.dvd, v.t.dvv, LM); if (v.vd) polozKridla(v.dvK, v.vd.o); }
   /** susedné vozne sa v pohľade zvnútra postavia tam, kde naozaj sú (aj v oblúku) */
   susedia() { const A = this.voz[this.car - 1].G, q = A.quaternion.clone().invert(); for (const i of [this.car - 2, this.car]) { const v = this.voz[i]; if (!v || !v.I) continue; v.I.position.copy(v.G.position).sub(A.position).applyQuaternion(q); v.I.quaternion.copy(q).multiply(v.G.quaternion); } }
   /** dvere sa otvoria samy, keď sa blíži hráč alebo sprievodca */
@@ -205,7 +207,7 @@ export class Vlak {
   can(x, z) {
     const v = this.voz[this.car - 1], a = Math.abs(z) - predlz(v.z.len); for (const d of v.dv) if (!d.wc && Math.abs(z - d.z) < 0.2 && d.o < 0.6) return false;
     for (const d of v.dv) if (d.wc && Math.abs(z - d.z) < 0.24) { const u = (d.x - x) * d.s; if (u > -0.3 && u <= -0.13) return true; if (u > -0.13 && u < d.h - 0.5) { if (u < 0.16) { d.tl = performance.now() / 1000; return Math.abs(z - d.z) < 0.2 && d.o > 0.6; } return true; } }
-    if (v.vd && Math.abs(x) > 0.9 && Math.abs(x) < 1.8) { const s = x < 0 ? -1 : 1; if (v.t.dvv.some((d, i) => d.s === s && v.vd.o[i] > 0.8 && Math.abs(z - d.z) < (v.t.dvd.typ === 'dvoj' ? 0.6 : 0.26))) return true; } // otvorenými dverami von
+    if (Dvere.von(v, x, z, this.vys)) return true; // otvorenými dverami von
     if (v.t.m.podlaha) { const h = v.t.m.podlaha(x, z, this.vys ?? null); return h !== null && (this.vys === null || this.vys === undefined || Math.abs(h - this.vys) < 0.3); }
     return (!v.t.m.dvere && a >= 10.65 && a <= 11.6 && Math.abs(x) < 1.1) || (a >= 11.4 && a <= 12.6 && Math.abs(x) < 0.3) || v.t.m.chodba.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]);
   }

@@ -2,6 +2,7 @@
 // Kabína je bližšie k prednému koncu (−z). Druhé stanovište je to isté, otočené okolo stredu kabíny.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
+import { pohybDveri } from '../vagony/dvere-von.js';
 import { zaobli, okolo, sklo, plocha, lano } from './plast.js';
 
 export const CI = 0x1f2224, BG = 0x3b3f42, RUB = 0x141516, AL = 0xd9dcda, CH = 0xc9cdcf, F = 1.66;
@@ -60,7 +61,7 @@ export function kabinaVonku(b, sk, K, Y0, farba, vnutri, pult) {
 }
 /** zloženie vonkajšieho modelu: karoséria, sklo, svetlá. sv = [{b: [[x, y, z, r]], c: […]}, …] pre predok a zadok */
 export function zloz(b, sk, sv, zr = 7) {
-  const g = new THREE.Group(), body = new THREE.Mesh(b.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.06 })), okna = new THREE.Mesh(sk.build(), SKLO_KAB); body.castShadow = body.receiveShadow = true; okna.renderOrder = 4; g.add(body, okna);
+  const g = new THREE.Group(), body = new THREE.Mesh(pohybDveri(b.build(), b), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.06 })), okna = new THREE.Mesh(sk.build(), SKLO_KAB); body.castShadow = body.receiveShadow = true; okna.renderOrder = 4; g.add(body, okna); if (b.dvv) g.userData.dvj = { t: { dvv: b.dvv, dvd: b.dvd }, G: g, dvT: body }; /* vonkajšie dvere jednotky, src/dvere.js */
   const lamps = sv.map((q, i) => { const e = i ? 1 : -1, m = new THREE.MeshBasicMaterial({ vertexColors: true }), [w, r] = [[q.b, 0xfff6dc], [q.c, 0xff2a1a]].map(([P, col]) => { const B = new Builder(); for (const [x, y, z, R] of P) for (const s of x ? [-1, 1] : [1]) B.rod([s * x, y, z], [s * x, y, z + e * 0.008], R, col, 22); const n = new THREE.Mesh(B.build(), m); g.add(n); return n; }); return { white: w, red: r }; });
   const head = new THREE.Group(), spots = [-1, 1].map((e) => { const s = new THREE.SpotLight(0xfff0d0, 0, 420, 0.24, 0.6, 1.1); s.position.set(0, 2.2, e * zr); s.target.position.set(0, 0.2, e * 60); head.add(s, s.target); return s; }); return { g, head, lamps, spots };
 }
