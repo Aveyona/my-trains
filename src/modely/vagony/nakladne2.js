@@ -42,13 +42,6 @@ function zacns() {
   for (const e of [-1, 1]) for (const s of [-1, 1]) b.rod([s * 1.1, 1.18, e * 7.0], [s * 1.1, 2.1, e * 7.0], 0.018, OC, 6).rod([s * 1.1, 2.1, e * 7.0], [s * 0.3, 2.1, e * 7.0], 0.018, OC, 6); b.rod([0, 0.86, 0], [0, 1.3, 0], 0.13, OC, 12).rod([-1.2, 0.86, 0], [1.2, 0.86, 0], 0.075, OC, 10); return b;
 }
 /** Tds: dvojnápravový výsypný vozeň so šikmými čelami a otvárateľnou strechou, na obilie a hnojivá */
-function tds() {
-  const L = 9.64, col = 0x1f7d92, b = ram(L, col, 2.5), P = [[0.42, 1.3], [1.4, 2.3], [1.42, 3.15], [0.62, 3.84], [0.5, 3.88]], zz = (y) => (y < 2.3 ? 2.1 + (y - 1.3) * 1.75 : y < 3.15 ? 3.85 : 3.85 - (y - 3.15) * 0.25), c2 = new THREE.Color(col).multiplyScalar(0.84).getHex(); os2(b, 3.0);
-  for (let i = 1; i < P.length; i++) { const [p, q] = [P[i - 1], P[i]], a = zz(p[1]), c = zz(q[1]); for (const s of [-1, 1]) { const Q = [[s * p[0], p[1], a], [s * p[0], p[1], -a], [s * q[0], q[1], -c], [s * q[0], q[1], c]]; b.quad(...(s > 0 ? Q : Q.reverse()), col); } for (const e of [-1, 1]) { const Q = [[-p[0], p[1], e * a], [p[0], p[1], e * a], [q[0], q[1], e * c], [-q[0], q[1], e * c]]; b.quad(...(e > 0 ? Q : Q.reverse()), c2); } }
-  obluk(b, 7.4, 0.62, 3.84, 0.24, 0xc9cdcb, 0x8d9394, 8); for (let i = 0; i <= 5; i++) { const z = -3.6 + i * 1.44; rebro(b, 0.63, 3.84, 0.25, z, 0.022, 0x8d9394, 8); for (const s of [-1, 1]) for (let k = 2; k < 4; k++) b.rod([s * (P[k - 1][0] + 0.01), P[k - 1][1], z], [s * (P[k][0] + 0.01), P[k][1], z], 0.03, col, 6); }
-  for (const s of [-1, 1]) { b.rod([s * 0.68, 3.86, -3.75], [s * 0.68, 3.86, 3.75], 0.035, DK, 8); for (const z of [-1.1, 1.1]) b.box(s * 0.62, 0.86, z, 0.75, 0.05, 1.0, 0x5a3a2a, 0, 0).box(s * 0.98, 0.72, z, 0.05, 0.36, 1.0, 0x5a3a2a); for (const z of [-3.1, 0, 3.1]) b.rod([s * 1.2, 1.2, z], [s * 1.36, 2.35, z], 0.05, col, 8); b.box(s * 1.425, 2.72, 0.4, 0.012, 0.62, 2.2, 0xe4e0d2); const T = (j) => [s * 1.36, 0.92 + Math.sin(j / 18 * 6.2832) * 0.2, Math.cos(j / 18 * 6.2832) * 0.2]; for (let j = 0; j < 18; j++) b.rod(T(j), T(j + 1), 0.016, ZT, 6); b.rod(T(0), T(9), 0.012, ZT, 6).rod(T(4), T(13), 0.012, ZT, 6); }
-  for (const e of [-1, 1]) { b.box(0, 1.24, e * 3.95, 2.4, 0.04, 0.7, 0x55595b); for (const s of [-1, 1]) b.rod([s * 1.15, 1.24, e * 4.2], [s * 1.15, 2.2, e * 4.2], 0.018, ZT, 6); b.rod([-1.15, 2.2, e * 4.2], [1.15, 2.2, e * 4.2], 0.018, ZT, 6); rebrik(b, e * 0.7, e * 3.98, 1.24, 4.0, OC, 0.02); } return b;
-}
 const D = (...a) => ({ ...V(...a), naprava: true });
 export const NAKLADNE2 = {
   GBQ: D('GBQ', 'Dvojnápravový krytý vozeň', 'Gbqs', 14.02, 4.0, 38000, () => { return kryty(14.02, 0x7a4632, 0x8a5540, 4.6, (b) => os2(b, 4.0)); }),
@@ -56,5 +49,4 @@ export const NAKLADNE2 = {
   TAE: V('TAE', 'Krytý vozeň s otváracou strechou', 'Taes', 16.52, 5.25, 70000, taes),
   UAC: V('UAC', 'Vozeň na cement', 'Uacs', 14.45, 3.73, 77000, uacs),
   ZAC: V('ZAC', 'Veľká cisterna', 'Zacns', 15.52, 5.0, 89000, zacns),
-  TDS: D('TDS', 'Výsypný vozeň na obilie', 'Tds', 9.64, 3.0, 39000, tds),
 };

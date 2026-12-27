@@ -307,10 +307,6 @@
    "n": "Veľká cisterna",
    "c": 3800
   },
-  "TDS": {
-   "n": "Výsypný vozeň na obilie",
-   "c": 2800
-  },
   "ES": {
    "n": "Dvojnápravový vozeň s repou",
    "c": 2900
@@ -390,6 +386,10 @@
   "RIL": {
    "n": "Plošinový vozeň s modrou plachtou",
    "c": 4500
+  },
+  "TDS": {
+   "n": "Výsypný vozeň na obilie",
+   "c": 2800
   },
   "EAS": {
    "n": "Vysokostenný vozeň s uhlím",

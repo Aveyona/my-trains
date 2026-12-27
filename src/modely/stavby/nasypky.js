@@ -10,7 +10,7 @@ export const NAKLAD = {
   strk: { co: ['FAN', 'FAC'], n: 'štrk', voz: 'samovýsypné vozne na štrk (Falns, Faccs)', c: 'strk', f: [0x8f897e, 0x7d776d, 0xa09a8e] },
   uhlie: { co: ['EAS', 'EAM', 'FAL'], n: 'uhlie', voz: 'vozne na uhlie (Eas, Eams, Falls)', c: 'uhlie', f: [0x232325, 0x1a1a1c, 0x2f2f32] },
   repa: { co: ['ES'], n: 'cukrová repa', voz: 'vozne na cukrovú repu (Es)', c: 'repa', f: [0xb79a70, 0xa78a62, 0xc6ab82] },
-  obilie: { co: ['TDS'], n: 'obilie', voz: 'vozne na obilie (Tds)', c: 'repa', f: [0xd8b565, 0xcaa655, 0xe3c47a] },
+  obilie: { co: ['TDS'], n: 'obilie', voz: 'vozne na obilie (Tdgns)', c: 'repa', f: [0xd8b565, 0xcaa655, 0xe3c47a] },
   cement: { co: ['UAC'], n: 'cement', voz: 'cisterny na cement (Uacs)', c: 'prach', f: [0xb9b7b0, 0xa9a7a0, 0xc6c4bd] },
 };
 /** výška ústia rúry nad koľajnicou */
