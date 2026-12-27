@@ -126,3 +126,11 @@ export class Zverinec {
     this.lano.visible = n > 0; if (n) { this.lano.position.set(c.x, c.y, c.z); this.lano.geometry.setDrawRange(0, n * 2); A.needsUpdate = true; }
   }
 }
+
+/** druhy pre zoznam modelov v administrácii: názov, rozostup kusov v m, koľko farieb ukázať */
+export const DRUHY_ZVERI = { ovca: ['Ovca', 0.9, 3], kon: ['Kôň', 1.5, 3], diviak: ['Diviak', 0.9, 2], zajac: ['Zajac', 0.45, 2], pes: ['Pes', 0.7, 3], macka: ['Mačka', 0.45, 3], holub: ['Holub', 0.3, 3], havran: ['Havran', 0.5, 1], bocian: ['Bocian', 0.8, 1] };
+/** ukážka do administrácie: kusy rôznych farieb vedľa seba */
+export function ukazka(k) {
+  const G = new THREE.Group(), z = new Zver(G), [, s, n] = DRUHY_ZVERI[k], C = FARBY[k], L = []; for (let i = 0; i < n; i++) L.push({ k, x: (i - (n - 1) / 2) * s, y: 0, z: 0, a: 0, f: 0.6 + i, w: 0.2, hl: 0, m: 1, s: 0.2 + i * 0.27, st: 0, c1: C[i % C.length][0], c2: C[i % C.length][1] });
+  z.kresli(L, { x: 0, z: 0 }); for (const o of G.children) { const g = o.geometry; g.computeBoundingBox(); g.boundingBox.min.x -= (n - 1) / 2 * s; g.boundingBox.max.x += (n - 1) / 2 * s; } return G;
+}

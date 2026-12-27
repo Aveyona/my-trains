@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.256.0', '27. 12. 2026', 'Zoznam modelov v administrácii ukazuje všetkých 11 druhov zvierat a všetky sú vidieť aj v Map editore.' ),
 		array( '0.255.0', '27. 12. 2026', 'Ľudia na nástupištiach a uliciach majú novú postavu: tvár, účesy, ohýbajú kolená aj lakte. Oblečenie sa mení podľa ročného obdobia: v zime bundy, kabáty, čiapky a šály, v lete tričká, kraťasy a sukne. Pribudli deti.' ),
 		array( '0.254.0', '27. 12. 2026', 'V priemyselných, obchodných a železničných areáloch už nestoja stromy tam, kde v skutočnosti nie sú. Letecké meranie si tam za stromy zamieňalo žeriavy a stohy materiálu, preto ich teraz musí potvrdiť aj satelit.' ),
 		array( '0.253.0', '27. 12. 2026', 'Rušeň 381 Zátopek: trojsystémový elektrický rušeň s tyrkysovým pultom, dvoma obrazovkami a priechodnou strojovňou' ),
