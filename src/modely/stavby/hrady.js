@@ -4,16 +4,12 @@ import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { MEADOW, rng, hash2 } from '../../nature.js';
 import { zasnez } from '../../rocne.js';
-import { SVET } from '../../dym.js';
+import { Plochy, nasviet } from '../../plochy.js';
 import { textura } from '../stanice/spolocne.js';
 import { HRADY } from './udaje-hrady.js';
 
 const STENA = [0xb9b0a0, 0xd9c8a6, 0xf4f1ea, 0xcfc6b4, 0xc0a888, 0xe0dac9, 0xd9c3a8], OMIETKA = new Set([1, 2, 4, 6]), STRECHA = [0x5a4638, 0x3f4144, 0xa5503c, 0x7a9f98, 0x56636f, 0x8a5644], SKALA = 0xa39c8d;
 let MAT = null;
-/** nočné nasvietenie teplým svetlom reflektorov zdola: steny najviac, skala a strecha len trochu; svieti od súmraku */
-function nasviet(m, sila) {
-  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uHradN = SVET.uNight || { value: 0 }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHradN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float hn=smoothstep(0.35,0.85,uHradN), sv=0.62+0.38*sin(vSw.x*0.21+1.3*sin(vSw.z*0.17))*sin(vSw.z*0.19); vec3 nh=normalize(cross(dFdx(vSw),dFdy(vSw))); sv*=0.62+0.5*abs(nh.x*0.83+nh.z*0.56); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.0,0.72,0.42)*(hn*sv*${sila.toFixed(2)}); }`); }; return m;
-}
 function materialy() {
   if (MAT) return MAT; const m = (map, k) => { const q = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95 }); zasnez(q, 'hrad-' + k, 0.92, MEADOW); return nasviet(q, { kamen: 0.62, omietka: 0.62, skala: 0.22, sindel: 0.1 }[k]); };
   const kamen = textura(512, 512, (g, w) => { const r = rng(31); g.fillStyle = '#8f877a'; g.fillRect(0, 0, w, w); for (let y = 0, j = 0; j < 16; j++, y += 32) for (let x = -r() * 40; x < w; ) { const s = 26 + r() * 44, v = 178 + r() * 70 | 0; g.fillStyle = `rgb(${v},${v - 4 - r() * 8 | 0},${v - 14 - r() * 14 | 0})`; g.beginPath(); g.moveTo(x + 3, y + 3 + r() * 5); g.lineTo(x + s - 3 - r() * 4, y + 2 + r() * 4); g.lineTo(x + s - 2, y + 28 - r() * 4); g.lineTo(x + 2 + r() * 5, y + 30 - r() * 3); g.fill(); g.fillStyle = 'rgba(40,32,24,.16)'; g.fillRect(x + 4, y + 23, s - 8, 5); x += s; } });
@@ -21,18 +17,6 @@ function materialy() {
   const sk = textura(512, 512, (g, w) => { const r = rng(43); g.fillStyle = '#d9d5cc'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * w, l = 8 + r() * 60, v = r() < 0.45 ? '70,66,58' : '255,253,246'; g.strokeStyle = `rgba(${v},${0.08 + r() * 0.2})`; g.lineWidth = 1 + r() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * l * 0.6, y + l * 0.5); g.lineTo(x + (r() - 0.5) * l, y + l); g.stroke(); } for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(86,104,58,${0.08 + r() * 0.16})`; g.beginPath(); g.ellipse(r() * w, r() * w, 4 + r() * 22, 2 + r() * 8, r(), 0, 7); g.fill(); } });
   const si = textura(256, 256, (g, w) => { const r = rng(41); g.fillStyle = '#7d7d7d'; g.fillRect(0, 0, w, w); for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const v = 170 + r() * 85 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * 16 + (j % 2 ? 8 : 0), j * 16 + 1, 15, 14); } });
   return (MAT = { kamen: m(kamen, 'kamen'), omietka: m(om, 'omietka'), sindel: m(si, 'sindel'), skala: m(sk, 'skala') });
-}
-const _c = new THREE.Color();
-/** plochy s textúrou v metroch; normála sa zadáva, poradie bodov sa podľa nej opraví */
-class Plochy {
-  constructor(m) { this.m = m; this.p = []; this.n = []; this.u = []; this.c = []; }
-  tri(a, b, c, n, col) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let k = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = Math.hypot(...k); if (l < 1e-6) return; if (k[0] * n[0] + k[1] * n[1] + k[2] * n[2] < 0) { [b, c] = [c, b]; k = k.map((v) => -v); }
-    _c.set(col); const N = k.map((v) => v / l), h = Math.hypot(N[0], N[2]), tx = h > 0.05 ? -N[2] / h : 1, tz = h > 0.05 ? N[0] / h : 0; for (const q of [a, b, c]) { this.p.push(...q); this.n.push(...N); this.c.push(_c.r, _c.g, _c.b); const s = q[0] * tx + q[2] * tz; this.u.push(s / this.m, (h > 0.05 ? q[1] / h : q[2]) / this.m); } }
-  quad(a, b, c, d, n, col) { this.tri(a, b, c, n, col); this.tri(a, c, d, n, col); }
-  /** vodorovná alebo šikmá plocha nad obrysom P, y = funkcia výšky */
-  kryt(P, y, n, col) { const V = P.map((p) => new THREE.Vector2(p[0], p[1])); for (const t of THREE.ShapeUtils.triangulateShape(V, [])) this.tri(...t.map((i) => [P[i][0], y(P[i][0], P[i][1], i), P[i][1]]), n, col); }
-  get prazdne() { return !this.p.length; }
-  build() { const g = new THREE.BufferGeometry(); for (const [k, v, s] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.u, 2], ['color', this.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, s)); return g; }
 }
 const dvojice = (a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i] / 10, a[i + 1] / 10]); return o; }, plocha = (P) => { let s = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; }); return s / 2; };
 /** obrys v smere, kde vonkajšia normála hrany (a, b) je (dz, −dx) */
