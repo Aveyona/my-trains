@@ -6,7 +6,7 @@ import { nah, cislo, miesto } from './plan-aut.js';
 import { chlad } from './dav-model.js';
 import { POC } from './rocne.js';
 
-const HRA = 2.3, CYK = 29, VIDNO = 240, NAJ = 40, mod = (a, n) => ((a % n) + n) % n, hl = (k) => k * k * (3 - 2 * k), f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+const HRA = 2.3, CYK = 29, VIDNO = 300, NAJ = 40, mod = (a, n) => ((a % n) + n) % n, hl = (k) => k * k * (3 - 2 * k), f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const DRESY = [[0xc42b24, 0x2f5fa0], [0xf2f2ee, 0x2f7a3f], [0xe9b21a, 0x23262e], [0x7a2f8a, 0xf2f2ee], [0xe0701c, 0x1f3f7a]], TREN = [0xf2f2ee, 0x1f2a44];
 const POST = [[-0.95, 0], ...[-0.62, -0.22, 0.22, 0.62].map((v) => [-0.56, v]), ...[-0.66, -0.24, 0.24, 0.66].map((v) => [-0.12, v]), [0.34, -0.26], [0.34, 0.26]]; // brankár, obrana, záloha, útok
 /** hrá sa teraz na ihrisku id? sobota alebo nedeľa, dve hodiny od začiatku */

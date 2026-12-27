@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.400.0', '27. 12. 2026', 'Kontrola desiatich staníc: poštár chodí častejšie a nie cez koľaje, nádoby na odpad stoja vedľa cesty, plot so psom nezasahuje do cesty ani stromu, človek s baterkou neprejde stromom a rybár sedí nízko pri vode. Menej ohnísk a bobrov, trh býva častejšie a zápas vidno z väčšej diaľky.' ),
 		array( '0.399.0', '27. 12. 2026', 'Na zdvíhacej plošine vozňa Bdghmeer sa dá zviezť. V staniciach ju občas použije cestujúci na vozíku, vezie sa v oddiele pre vozíčkarov a vlak naňho počká.' ),
 		array( '0.398.0', '27. 12. 2026', 'Mosty na celom Slovensku: dosť miesta nad koľajou aj nad cestou, miernejšie nájazdy, mosty tesne za sebou na seba plynulo nadväzujú, Prístavný most v Bratislave je nad koľajou' ),
 		array( '0.397.0', '27. 12. 2026', 'Stredné dvere vozňa Bdghmeer sa otvárajú tlačidlom, zdvíhacia plošina sa vysunie a spustí na nástupište. Pred odchodom sa zloží a vlak počká.' ),

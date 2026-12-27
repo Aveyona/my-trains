@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { nah } from './plan-aut.js';
+import { priStrome } from './stvorce.js';
 
 const DOSAH = 135, PLOT = 1.1;
 /** smer ku koľaji [nx, nz] alebo null, keď je ďalej ako r */
@@ -11,7 +12,7 @@ const trava = (land, net, x, z, r) => { const q = land.at(x, z); return !!q && q
 
 /** pripraví dvor pri prvom zobrazení; g.beh = kadiaľ pes behá, g.murik = natočenie múrika */
 export function dvor(g, { net, land }) {
-  g.dvor = 1; if (g.typ === 'macka') { if (nah(g.h, 81) < 0.6) { const m = nah(g.h, 82) * 3.1416, V = [-1.05, 0, 1.05].map((u) => land.y(g.x + u * Math.cos(m), g.z - u * Math.sin(m), 0)); if (Math.max(...V) - Math.min(...V) < 0.3) g.murik = m; } return; } const n = kKolaji(net, g.x, g.z, 75); if (!n) return; const t = [-n[1], n[0]], B = (s, o) => [g.x + t[0] * s + n[0] * o, g.z + t[1] * s + n[1] * o], ok = (s) => trava(land, net, ...B(s, 0), 0.7) && trava(land, net, ...B(s, PLOT), 0.3); if (!ok(0)) return;
+  if (g.typ === 'pes' && priStrome(land, g.x - 16, g.z - 16, g.x + 16, g.z + 16, 0) === null) return; g.dvor = 1; if (g.typ === 'macka') { if (nah(g.h, 81) < 0.6) { const m = nah(g.h, 82) * 3.1416, V = [-1.05, 0, 1.05].map((u) => land.y(g.x + u * Math.cos(m), g.z - u * Math.sin(m), 0)); if (Math.max(...V) - Math.min(...V) < 0.3) g.murik = m; } return; } const n = kKolaji(net, g.x, g.z, 75); if (!n) return; const t = [-n[1], n[0]], B = (s, o) => [g.x + t[0] * s + n[0] * o, g.z + t[1] * s + n[1] * o], ok = (s) => trava(land, net, ...B(s, 0), 0.7) && [-0.9, -0.45, 0, 0.45, 0.9].every((e) => trava(land, net, ...B(s + e, PLOT), 0.3)) && !priStrome(land, ...B(s - 0.9, PLOT), ...B(s + 0.9, PLOT), 0.7); if (!ok(0)) return;
   let a = 0, b = 0; while (a > -13 && ok(a - 1.5)) a -= 1.5; while (b < 13 && ok(b + 1.5)) b += 1.5; if (b - a >= 7) g.beh = { n, t, a, b, B };
 }
 /** bobrí hrad z konárov pri vode a ohryzený strom kúsok od neho; [sieť, výška] v súradniciach od g.hrad */

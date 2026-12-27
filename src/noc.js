@@ -1,7 +1,7 @@
 // Noc pri trati: ľudia sa s baterkou vracajú domov po lúke a popri koľaji. Svetlo je len kruh na zemi a slabý kužeľ, žiadne ďalšie svetlo scény.
 import * as THREE from 'three';
 import { nah, cislo, miesto } from './plan-aut.js';
-import { Stvorce } from './stvorce.js';
+import { Stvorce, priStrome } from './stvorce.js';
 
 const L = 76, KROK = 1.15, NAJ = 8, mod = (a, n) => ((a % n) + n) % n;
 /** kruh svetla: stred jasný, okraj čierny (sčítava sa s obrazom) */
@@ -17,7 +17,7 @@ export class Noc extends Stvorce {
   reset() { super.reset(); for (const o of Object.values(this.V || {})) o.count = 0; }
   miesta(ch) {
     const { net, domoch: D } = this.h, hs = ch.hs || [], id = cislo(miesto(net, (ch.cx + 0.5) * 200, (ch.cz + 0.5) * 200), 811); if (!hs.length || hs.length > 80 || nah(id, 1) > 0.6) return [];
-    for (let i = 0; i < 14; i++) { const x = (ch.cx + nah(id, 2, i)) * 200, z = (ch.cz + nah(id, 3, i)) * 200, n = net.near(x, z, 60); if (n < 13 || n > 55) continue; const a = nah(id, 4, i) * 6.283; let ok = true; for (let k = 0; k <= 11 && ok; k++) { const v = D.volne(x + Math.cos(a) * L * k / 11, z + Math.sin(a) * L * k / 11, 1.5, true); if (v === null) return null; if (!v) ok = false; } if (ok) return [{ typ: 'baterka', id: cislo(id, 5), x: x + Math.cos(a) * L / 2, z: z + Math.sin(a) * L / 2, a }]; } return [];
+    for (let i = 0; i < 14; i++) { const x = (ch.cx + nah(id, 2, i)) * 200, z = (ch.cz + nah(id, 3, i)) * 200, n = net.near(x, z, 60); if (n < 13 || n > 55) continue; const a = nah(id, 4, i) * 6.283; let ok = true; for (let k = 0; k <= 11 && ok; k++) { const v = D.volne(x + Math.cos(a) * L * k / 11, z + Math.sin(a) * L * k / 11, 1.5, true); if (v === null) return null; if (!v) ok = false; } if (ok) { const v = priStrome(this.h.land, x, z, x + Math.cos(a) * L, z + Math.sin(a) * L, 1.3); if (v === null) return null; if (v) ok = false; } if (ok) return [{ typ: 'baterka', id: cislo(id, 5), x: x + Math.cos(a) * L / 2, z: z + Math.sin(a) * L / 2, a }]; } return [];
   }
   sanca(s, H) { return this.h.noc() < 0.5 || this.h.ces.prsi ? 0 : H > 15.5 ? 0.7 : H > 4.4 && H < 9 ? 0.55 : 0.12; }
   obsad(s, h) { const n = nah(h, 2) < 0.6 ? 1 : 2; return Array.from({ length: n }, (_, i) => Object.assign(this.clovek(s, h, i, { x: s.x, z: s.z, a: 0 }), { i })); }

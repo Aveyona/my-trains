@@ -12,6 +12,12 @@ export function plocha({ net, land, world, ces, domoch, okolie }, x, z, a, u0, u
   for (let cx = Math.floor((X - R) / 200); cx <= Math.floor((X + R) / 200); cx++) for (let cz = Math.floor((Z - R) / 200); cz <= Math.floor((Z + R) / 200); cz++) { const q = land.ch.get(cx + ',' + cz); if (!q || !q.trees) return null; if (q.trees.some((t) => { const dx = t[0] - x, dz = t[2] - z, p = dx * c - dz * s, o = dx * s + dz * c; return p > u0 - 1.5 && p < u1 + 1.5 && Math.abs(o) < V + 1.4; })) return false; } // stromy
   const P = okolie ? okolie.ploty() : []; for (const v of [-V, 0, V]) if (cezPlot(P, ...W(u0, v), ...W(u1, v))) return false; for (const u of [u0, st, u1]) if (cezPlot(P, ...W(u, -V), ...W(u, V))) return false; return true;
 }
+/** stojí pri úsečke x0, z0 – x1, z1 strom bližšie ako r? true | false | null = stromy ešte nie sú */
+export function priStrome(land, x0, z0, x1, z1, r) {
+  const dx = x1 - x0, dz = z1 - z0, d2 = dx * dx + dz * dz || 1, f = (v) => Math.floor(v / 200);
+  for (let i = f(Math.min(x0, x1) - r); i <= f(Math.max(x0, x1) + r); i++) for (let j = f(Math.min(z0, z1) - r); j <= f(Math.max(z0, z1) + r); j++) { const q = land.ch.get(i + ',' + j); if (!q || !q.trees) return null; for (const t of q.trees) { const u = Math.max(0, Math.min(1, ((t[0] - x0) * dx + (t[2] - z0) * dz) / d2)); if (Math.hypot(x0 + dx * u - t[0], z0 + dz * u - t[2]) < r) return true; } }
+  return false;
+}
 const mod = (a, n) => ((a % n) + n) % n;
 export class Stvorce {
   /** h = { scene, net, land, ces, plan, hod(), domoch } */
