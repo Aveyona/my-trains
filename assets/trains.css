@@ -322,3 +322,4 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 .mt-tel .mt-dot .viac{max-height:calc(100% - 68px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}.mt-tel .mt-dot .viac button{touch-action:pan-y}
 @media (orientation:landscape){#mytn-app.mt-tel .mt-next{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:13px;padding:5px 12px}#mytn-app.mt-tel .mt-next span{font-size:13px}.mt-tel .mt-next p{flex:0 0 auto;order:2}.mt-tel .mt-next :is(.ry,p:nth-child(2)){order:0}.mt-tel .mt-next .nv{order:1}#mytn-app.mt-tel[data-map="0"] .mt-map{width:150px;height:112px}}
 @media (orientation:portrait){#mytn-app.mt-tel[data-map="0"] .mt-map{width:122px;height:122px}}
+.mt-casn .li{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#mytn-app .mt-casn button{min-height:44px;padding:6px 12px;font-size:14px}.mt-inmenu .mt-casn{display:none}
