@@ -4,7 +4,7 @@
 import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import { mapaDlazdica, vlastne } from './zdroj.js';
-import { podklad } from './podklad.js';
+import { ziadaj } from './podklad.js';
 
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
 const REZ = ['Automaticky deň a noc', 'Denná mapa', 'Nočná mapa'];
@@ -14,7 +14,7 @@ const cakaj = () => new Promise((q) => setTimeout(q));
 export class Mapa {
   /** h = { S, net, I, center, store, esc, ai, online, trasa, rucne, klik, rezim(m), yaw } */
   constructor(box, h) {
-    this.h = h; this.box = box; this.mode = Math.min(2, Math.max(0, h.store.get('mapa', 0) | 0)); this.mpp = [h.store.get('mapaM', 14), h.store.get('mapaV', 24)]; this.ox = this.oz = 0; this.D = new Map(); this.bezi = 0; this.rad = []; this.kr = Promise.resolve(); vlastne().then((v) => { this.nase = v; }); this.P = { k: '', L: [] }; this.g = null; this.zK = ''; this.rezN = h.store.get('mapaN', 0) | 0; this.O = new Map();
+    this.h = h; this.box = box; this.mode = Math.min(2, Math.max(0, h.store.get('mapa', 0) | 0)); this.mpp = [h.store.get('mapaM', 14), h.store.get('mapaV', 24)]; this.ox = this.oz = 0; this.D = new Map(); this.bezi = 0; this.rad = []; vlastne().then((v) => { this.nase = v; }); this.P = { k: '', L: [] }; this.g = null; this.zK = ''; this.rezN = h.store.get('mapaN', 0) | 0; this.O = new Map();
     box.innerHTML = `<canvas aria-label="Mapa trate"></canvas><div class="zas" hidden></div><div class="mb"><button data-n="1" class="v" title="Zväčšiť mapu">Zväčšiť</button><button data-n="0" class="m" title="Malá mapa">Zmenšiť</button><button data-n="2" title="Schovať mapu">Schovať</button></div><div class="mz"><button data-z="0.62" aria-label="Priblížiť">+</button><button data-z="1.6" aria-label="Oddialiť">−</button><button data-c class="c" title="Späť na môj vlak">Môj vlak</button></div><button class="pod" data-p></button><button data-n="0" class="o" title="Zobraziť mapu (M)">Mapa</button><em>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a></em>`; const pod = box.querySelector('[data-p]'), pt = () => { pod.textContent = REZ[this.rezN] || REZ[0]; }; pt(); pod.title = 'Prepnúť deň a noc na mape'; pod.onclick = () => { this.rezN = (this.rezN + 1) % 3; h.store.set('mapaN', this.rezN); pt(); this.kresli(); pod.blur(); };
     this.cv = box.querySelector('canvas'); this.c = this.cv.getContext('2d', { willReadFrequently: false }); this.zas = box.querySelector('.zas');
     box.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { h.rezim(+b.dataset.n); b.blur(); }; }); box.querySelectorAll('[data-z]').forEach((b) => { b.onclick = () => { this.zoom(+b.dataset.z); b.blur(); }; }); box.querySelector('[data-c]').onclick = (e) => { this.ox = this.oz = 0; this.kresli(); e.target.blur(); };
@@ -39,10 +39,9 @@ export class Mapa {
   }
   /** obrázok mapy OSM, len pre viditeľný výrez */
   obr(z, x, y, pyt) {
-    const k = z + '/' + x + '/' + y; let t = this.O.get(k); if (t) { this.O.delete(k); this.O.set(k, t); return t; } if (!pyt) return null; const max = this.nase ? 130 : 300; if (this.O.size > max) for (const [q, o] of this.O) { if (this.O.size <= max * 0.8) break; if (o.ok) this.O.delete(q); }
-    t = { ok: 0 }; this.O.set(k, t); const hot = () => { t.ok = 1; clearTimeout(this.tO); this.tO = setTimeout(() => this.kresli(), 60); };
-    // vlastné dlaždice sa kreslia po jednej, aby mapa nebrzdila jazdu
-    this.kr = this.kr.then(async () => { if (this.O.get(k) !== t) return; const c = (await vlastne()) && (await podklad(z, x, y).catch(() => null)); if (c) { t.c = c; hot(); } else this.obrazok(t, z, x, y, k, hot); }); return t;
+    const k = z + '/' + x + '/' + y; let t = this.O.get(k); if (t) { t.at = performance.now(); this.O.delete(k); this.O.set(k, t); return t; } if (!pyt) return null; const max = this.nase ? 130 : 300; if (this.O.size > max) for (const [q, o] of this.O) { if (this.O.size <= max * 0.8) break; if (o.ok) this.O.delete(q); }
+    t = { ok: 0, at: performance.now() }; this.O.set(k, t); const hot = () => { t.ok = 1; clearTimeout(this.tO); this.tO = setTimeout(() => this.kresli(), 60); };
+    const osm = () => this.obrazok(t, z, x, y, k, hot); vlastne().then((v) => (v ? ziadaj(z, x, y, () => this.O.get(k) === t && performance.now() - t.at < 6000, (c) => { if (c) { t.c = c; hot(); } else osm(); }, () => { if (this.O.get(k) === t) this.O.delete(k); }) : osm())); return t;
   }
   /** obrázok z openstreetmap.org, len keď vlastné údaje pre toto miesto nie sú */
   obrazok(t, z, x, y, k, hot) {
