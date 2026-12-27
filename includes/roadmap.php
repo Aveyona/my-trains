@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.356.0', '27. 12. 2026', 'Pri oprave v hale depa aj v Depe v menu pracujú mechanici a robia práve to, čo si zaplatil: podvozok, brzdy, motor, elektrinu, náter, umývanie, kontrolu alebo výmenu skla. Keď skončia, odídu.' ),
 		array( '0.355.0', '27. 12. 2026', 'Ploty už nejdú cez koľaje, ale popri nich; trakčné stožiare nestoja cez seba, susedné brány majú spoločný stĺp; pod cestnými mostmi nie sú stožiare ani lampy a drôt sa mosta nedotýka' ),
 		array( '0.354.0', '27. 12. 2026', 'Ďalšie zrýchlenie: autá, ľudia a tiene v kabíne zaťažujú procesor menej.' ),
 		array( '0.353.0', '27. 12. 2026', 'Nová trojitá jednotka Heirrs s posuvnými stenami, vlastný vlak, misia a nakladanie paliet do všetkých troch vozňov' ),

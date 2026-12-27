@@ -12,6 +12,7 @@ import { Zrkadla, sirkaR } from './zrkadla.js';
 import { postupHtml } from './start.js';
 import { suma } from './misie.js';
 import { STANICE_S_DEPOM } from './opravy.js';
+import { Mechanici, praceNa } from './mechanici.js';
 import { CASTI, lacnejsie, najviac, ponuka, treba } from './stav.js';
 import { typ, vzhlad, nastavVzhlad, cenaUprav } from './moje.js';
 
@@ -42,7 +43,7 @@ export class Depo {
     const d = this.slnko = new THREE.DirectionalLight(0xfff1d8, 2.6); d.position.set(-26, 38, -52); d.target.position.set(0, 0, -2); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -34, right: 34, top: 30, bottom: -30, near: 10, far: 130 }); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.04; s.add(d, d.target);
     this.lampy = [-9, 7, 23].flatMap((z) => [-5.25, 5.25].map((x) => { const l = new THREE.PointLight(0xffe6bd, z < 20 ? 62 : 0, 26, 1.6); l.position.set(x, 6.5, z); s.add(l); return l; }));
     const pm = new THREE.PMREMGenerator(R), t = pm.fromScene(s, 0.03, 0.5, 400); s.environment = t.texture; s.environmentIntensity = 0.55; pm.dispose(); this.hemi.intensity = 0.75;
-    this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null);
+    this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null); this.mech = new Mechanici(s, {});
     // zrkadlá a rušňovodič ako v jazde; S je stav, ktorý trieda zrkadiel inak číta z jazdy
     const h = this.h, m = () => h.model(); this.zS = { run: true, havaria: null, flip: 1, view: 1 }; this.zrk = new Zrkadla({ scene: s, renderer: R, S: this.zS, id: () => m().zaklad || m().id, cab: () => h.cab(), nizka: h.nizka, sirka: () => sirkaR(m().id, m().spec) }); this.zO = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
   }
@@ -65,7 +66,7 @@ export class Depo {
   }
   /** ukáže jedno vozidlo { r: rušeň? , id } alebo súpravu { rus, voz } */
   vystav(c, kamera = true) {
-    this.tZm = performance.now(); if (this.vnutri) this.von(); this.co = c; this.dajRusen(c.voz ? c.rus : c.r ? c.id : null); this.dajVozne(c.voz || (c.r ? [] : [c.id])); if (kamera) this.pohlad(c.voz ? 'celo' : 'sikmo'); this.tip();
+    this.tZm = performance.now(); if (this.vnutri) this.von(); if (this.mech) this.mech.reset(); this.co = c; this.dajRusen(c.voz ? c.rus : c.r ? c.id : null); this.dajVozne(c.voz || (c.r ? [] : [c.id])); if (kamera) this.pohlad(c.voz ? 'celo' : 'sikmo'); this.tip();
   }
   /** kde vozidlo stojí: [začiatok, koniec] v hale */
   miesto() { const w = this.vlak.voz; if (this.L) return [this.rozsah[0], w.length ? w[w.length - 1].G.position.z + VZ + w[w.length - 1].z.len / 2 : this.rozsah[1]]; return w.length ? [w[0].G.position.z + VZ - w[0].z.len / 2, w[w.length - 1].G.position.z + VZ + w[w.length - 1].z.len / 2] : [-8, 8]; }
@@ -95,7 +96,7 @@ export class Depo {
 
   // ---------------------------------------------------------------- každý snímok
   krok(dt) {
-    dt = Math.min(dt, 0.1); if (this.spin) { this.spin = 0; nastavVzhlad(this.up.kod, kopia(this.up.d)); this.tZm = performance.now(); } const D = this.dr, o = (a, b) => (D.has(a) ? 1 : 0) - (D.has(b) ? 1 : 0), f = o('f', 'b'), r = o('r', 'l'), u = o('u', 'd'), V = this.vnutri, k = V ? this.K : this.P, sh = D.has('shift') ? 2.6 : 1, s = Math.sin(k.yaw), c = Math.cos(k.yaw);
+    dt = Math.min(dt, 0.1); this.mech.krok(dt); if (this.tMe > 0 && (this.tMe -= dt) <= 0) this.mech.odidi(); if (this.spin) { this.spin = 0; nastavVzhlad(this.up.kod, kopia(this.up.d)); this.tZm = performance.now(); } const D = this.dr, o = (a, b) => (D.has(a) ? 1 : 0) - (D.has(b) ? 1 : 0), f = o('f', 'b'), r = o('r', 'l'), u = o('u', 'd'), V = this.vnutri, k = V ? this.K : this.P, sh = D.has('shift') ? 2.6 : 1, s = Math.sin(k.yaw), c = Math.cos(k.yaw);
     if (V) { const l = Math.hypot(f, r); if (l) { const v = 1.5 * Math.min(sh, 1.8) * dt / l, dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v, can = V === 'rusen' ? this.h.cab().can : (x, z) => Math.abs(z) < this.vlak.pol(1) - 0.8 && this.vlak.can(x, z); if (can(k.x + dx, k.z + dz)) { k.x += dx; k.z += dz; } else if (can(k.x + dx, k.z)) k.x += dx; else if (can(k.x, k.z + dz)) k.z += dz; if (V === 'rusen') { const n = prejdi(this.h.cab(), k.z); if (n !== null) k.z = n; } } } else {
       // lietanie smerom pohľadu, plynulý rozbeh
       const q = Math.cos(k.pitch), W = this.W || (this.W = [0, 0, 0]), n = Math.max(1, Math.hypot(f, r, u)), v = 5.2 * sh / n, C = [(-s * q * f + c * r) * v, (Math.sin(k.pitch) * f + u) * v, (-c * q * f - s * r) * v], a = 1 - Math.exp(-dt * 9);
@@ -109,7 +110,7 @@ export class Depo {
   }
   /** nehybná hala sa nekreslí stále dookola, šetrí to grafickú kartu; tiene sa počítajú len po zmene */
   treba() {
-    const k = this.vnutri ? this.K : this.P, t = performance.now(), c = [k.x, k.y || 0, k.z, k.yaw, k.pitch].map((q) => q.toFixed(4)).join() + innerWidth + 'x' + innerHeight + (this.vnutri || ''); if (c !== this.kB) { this.kB = c; this.tB = t; } return this.vnutri || t - (this.tB || 0) < 400 || t - (this.tZm || 0) < 1500 || t - (this.tK || 0) > 1000;
+    const k = this.vnutri ? this.K : this.P, t = performance.now(), c = [k.x, k.y || 0, k.z, k.yaw, k.pitch].map((q) => q.toFixed(4)).join() + innerWidth + 'x' + innerHeight + (this.vnutri || ''); if (c !== this.kB) { this.kB = c; this.tB = t; } return this.vnutri || this.mech.C.length > 0 || t - (this.tB || 0) < 400 || t - (this.tZm || 0) < 1500 || t - (this.tK || 0) > 1000;
   }
   kresli() {
     if (!this.treba()) return; this.tK = performance.now(); { const s = this.h.renderer.shadowMap, tz = this.slnko.target.position.z; s.autoUpdate = false; if (this.tK - (this.tZm || 0) < 1500 || tz !== this.tzB) { s.needsUpdate = true; this.tzB = tz; } }
@@ -181,9 +182,14 @@ export class Depo {
     this.b('predaj', (e) => { if (!e.dataset.iste) { e.dataset.iste = 1; e.textContent = 'Naozaj predať? Úpravy sa stratia'; e.classList.add('zle'); return; } this.posli({ akcia: 'predaj', kod: v.kod }, (r) => 'Predané, na účet pribudlo ' + suma(r.eur) + '.').then((r) => { if (r) { this.vystav({ r: 1, id: v.rusen ? v.typ : this.h.model().id }); this.obsah(); } }); });
   }
   cistenie() { this.T.querySelectorAll('[data-cisti]').forEach((b) => { b.onclick = () => { this.h.vycisti(b.dataset.cisti); this.sprava('Vyčistené.'); this.obsah(); }; }); }
+  /** mechanici pri vystavenom vozidle ukážu práve zaplatenú prácu */
+  cata(v, co) {
+    if (!v || !v.kod || this.up) return; const W = praceNa(v, co); if (!W.length) return; if (this.vnutri) this.von(); const w = this.vlak.voz[0], m = this.L && this.h.model(), G = v.rusen ? this.L && this.L.body : w && w.G; if (!G) return;
+    this.mech.zacni(G, { L: v.rusen ? m.spec.len : w.z.len, sir: v.rusen ? sirkaR(m.id, m.spec) : w.sirka || 1.45, casti: W, celo: -1, bok: 1, y: 0, von: 5 }); this.tMe = co === undefined ? 15 : 9; this.tZm = performance.now();
+  }
   /** tlačidlá opráv pri otvorenom vozidle */
   opravnik(opr) {
-    this.cistenie(); const oprav = (kod, cena, co) => this.posli({ akcia: 'oprav', kod, cena, ...(co === undefined ? {} : { co }) }, (r) => 'Hotovo, zaplatené ' + suma(r.eur) + '.').then((r) => { if (r) this.obsah(); }); this.b('opravv', () => oprav('', opr)); this.zoznam((id) => this.vozidlo(id).rusen);
+    this.cistenie(); const oprav = (kod, cena, co, stare = this.co && kopia(this.vozidlo(this.co.id))) => this.posli({ akcia: 'oprav', kod, cena, ...(co === undefined ? {} : { co }) }, (r) => 'Zaplatené ' + suma(r.eur) + ', čata sa púšťa do práce.').then((r) => { if (r) { this.cata(stare, co); this.obsah(); } }); this.b('opravv', () => oprav('', opr)); this.zoznam((id) => this.vozidlo(id).rusen);
     const v = this.co && this.vozidlo(this.co.id); if (!v) return; this.b('oprav', () => oprav(v.kod, v.oprava)); this.T.querySelectorAll('[data-co]').forEach((b) => { b.onclick = () => oprav(v.kod, v.casti[+b.dataset.co], +b.dataset.co); });
   }
   // --- obchod
