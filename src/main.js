@@ -77,6 +77,7 @@ import { kartaGrafiky, navodAkceleracia } from './karta-grafiky.js';
 import { Zrazky } from './zrazky.js';
 import { ZverTrat } from './zver-trat.js';
 import { Casnik } from './casnik.js';
+import { Stojaci, spicka } from './stojaci.js';
 import { Striedanie } from './striedanie.js';
 import { Jazda } from './jazda.js';
 import { Nasledky } from './nasledky.js';
@@ -220,7 +221,7 @@ function start(data, napD) {
   function place(si, east, mid) {
     spr.zrus(); posunU.zrus(); posLudia.reset(); zverT.reset(); striedR.reset(); odprac.ciel = 0;
     const best = mid || pick2(si, east); net.state.clear(); if (S.rv) setRv(0); S.flip = 1; S.ws = null; if (peso) peso.zrus(); if (vlak.car) { vlak.vstup(0); app.classList.remove('mt-walk'); }
-    const voz = SPEC.osob ? BEZ : sup.voz; if (vlak.loko !== SPEC || vlak.ids !== voz) { vlak.set(voz, SPEC); vlak.ids = voz; } vlak.nl = sup.prazdne && voz === sup.voz ? '0'.repeat(voz.length) : ''; for (const z of cab.znaky || []) z.visible = vlak.osob > 0; vlak.place({ e: best.e, s: best.s, d: best.d }, !!mid); locs();
+    const voz = SPEC.osob ? BEZ : sup.voz; if (vlak.loko !== SPEC || vlak.ids !== voz || (voz.length && vlak.plny !== !!Vlak.spicka())) { vlak.set(voz, SPEC); vlak.ids = voz; } vlak.nl = sup.prazdne && voz === sup.voz ? '0'.repeat(voz.length) : ''; for (const z of cab.znaky || []) z.visible = vlak.osob > 0; vlak.place({ e: best.e, s: best.s, d: best.d }, !!mid); locs();
     Object.assign(S, { v: 0, power: 0, tract: 0, brake: 4, cyl: 4, emerg: false, rev: 1, flip: 1, dist: 0, t: 0, stopped: si, ended: false, oknoO: 0, havaria: null, ev: null, sit: 0, wx: 0, wz: 0, noel: 0 }); look.yaw = look.pitch = 0;
     start.zrus(); side.pos = null; pose(); trees.last = null; for (let i = 0; i < 6; i++) world.update(center, 1); info(); draw();
   }
@@ -771,6 +772,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     const T = host.typ === 'ai' && host.g.T; if (!T || !graf) return null; const C = graf.casy(T), n = Date.now() - (ai.off.get(T.id) || 0), tu = C.findIndex((q) => n > q.pr - 12000 && n < q.od + 12000), k = C.findIndex((q) => q.pr > n); if (k < 0 && tu < 0) return null; const c = C[k < 0 ? tu : k]; return { id: T.id + ':' + (k < 0 ? tu : k), m: 0, s: Math.max(0, (c.pr - n) / 1000), nazov: net.stations[c.st].name, mesk: graf.meska(T, k < 0 ? tu : k), vStanici: tu >= 0 && Math.abs(peso.rych()) < 0.05 };
   } });
   const casnik = new Casnik({ vagon, ws: () => (peso.vo ? peso.vo.ws : S.ws) || null, app, toast: (t) => toast(t), esc });
+  const stojaci = new Stojaci({ vlak, vagon });
   const striedR = new Striedanie({ S, scene, net, ces: cestujuci, ai: () => ai.V, casy: (T) => graf.casy(T), strany: (b) => sprv.okna(b, 1).filter((s) => s.p.st >= 0), center });
   cestujuci.vozen = vagon; vlak.oslovSpr = () => toast('<b>Sprievodca:</b> ' + ['Dobrý deň, kolega. Vy lístok nepotrebujete.', 'Všetko v poriadku, lístky mám skontrolované.', 'Prejdite, prosím, idem kontrolovať lístky ďalej.'][Math.random() * 3 | 0]);
   const posLudia = new Posunovaci({ S, scene, net, ces: cestujuci, vlak, spr, loko: () => loco.body, posun: () => posunU.akt, ai: () => [...ai.V.values()].filter((g) => g.ok && !g.vrak), center, tuk: (c) => hlasyL.daj(c, 'kladivko') }); const zivot = new Zivot({ peso, ces: cestujuci, cars, net, neh, zasah, vypravca, sprievodca: sprv, nasl: () => nasl, hod: () => sky.hour ?? 12, trub: (c, l) => technika.zatrub(c, l), toast: (t, c) => toast(t, c), esc, odchod: (i) => { const o = graf && osobnyDo(i); if (!o) return null; const Z = o.T.Z, c = Z && Z[Z.length - 1], q = c && net.stations[c.st]; return { m: (o.od - Date.now()) / 60000, cislo: o.T.cislo, ciel: q && c.st !== i ? q.name : '' }; } });
@@ -801,7 +803,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     if (!S.ready) return;
     const zav = S.run && S.online && online && online.cp && online.cp.zav; ai.volno = !!zav; ai.zap = S.sleduj !== 'zaznam' && !!((S.run ? S.plne : !miestna()) || store.get('aivlaky', 1)); /* online sa ostatné vlaky vypnúť nedajú */ // preteky majú voľnú trať
     if (zav && zav.pauza) { S.tract = 0; } else if (S.run && S.sleduj) { if (S.sleduj === 'zaznam') zazn.krok(dt); else online.sledujKrok(dt); S.t += dt; walkStep(dt); } else if (S.run && (menu.hidden || S.online || S.plne || zive())) { const n = Math.ceil(dt / 0.02); for (let i = 0; i < n; i++) physics(dt / n); start.krok(dt); poruchy.krok(dt); prist.krok(dt); S.maz = prv.P.mazanie; snd.repro = prist.p('repro'); S.t += dt; walkStep(dt); if (S.havaria) { peso.zrus(); S.view = S.view || 1; kartaR.stoj(); } else kartaR.krok(dt, turbo()); }
-    udal.krok(dt); nasl.krok(dt); zverT.krok(dt); neh.krok(dt); zivot.krok(dt); vagon.krok(dt); casnik.krok(dt); if (S.online && online && !S.havaria) { hodn.krok(dt, online.cp); zazn.krokNahravania(dt); } zasah.krok(dt); if (online) { online.praca.nk.krok(dt); online.praca.ns.krok(dt); } spr.krok(dt, cam); posunU.krok(dt); posLudia.krok(dt); striedR.krok(dt); odprac.krok(dt); zrazky(dt); efekty(scene).krok(dt, renderer.domElement.height);
+    udal.krok(dt); nasl.krok(dt); zverT.krok(dt); neh.krok(dt); zivot.krok(dt); vagon.krok(dt); casnik.krok(dt); stojaci.krok(dt); if (S.online && online && !S.havaria) { hodn.krok(dt, online.cp); zazn.krokNahravania(dt); } zasah.krok(dt); if (online) { online.praca.nk.krok(dt); online.praca.ns.krok(dt); } spr.krok(dt, cam); posunU.krok(dt); posLudia.krok(dt); striedR.krok(dt); odprac.krok(dt); zrazky(dt); efekty(scene).krok(dt, renderer.domElement.height);
     rozhlas.krok(dt); diesel.krok(dt, SPEC, loco, sky.night);
     if (online) online.update(dt);
     { const h = (a) => kl.drzi(a, held), k = menu.hidden; peso.krok(dt, k ? h('chV') - h('chZ') + (S.tw || 0) : 0, k ? h('chP') - h('chL') + (S.tr || 0) : 0, h('beh'), sky.night); }
@@ -853,6 +855,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     M('mapa').onclick = () => { menu.hidden = true; online.otvor(); }; naOnline = () => { menu.hidden = true; okno.hidden = false; karta.innerHTML = '<h2>Jazda online</h2><p>Hľadám vlaky podľa poriadku…</p>'; online.vstup(karta); };
     addEventListener('pagehide', () => online.koniec());
   }
+  Vlak.spicka = () => spicka(sky.hour ?? 12);
   Vlak.rusen = (id) => lokoNova(null, id); let jazda = store.get('jazda', null); if (!jazda || !jazda.S || !jazda.P || Date.now() - jazda.t > 864e5 || jazda.ver !== CFG.trackVer) jazda = null; const obnovene = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type === 'reload' && jazda && !jazda.bezV && Date.now() - jazda.t < 12e4;
   if (jazda && (jazda.cp || jazda.plne) && !obnovene) { // online vlak počká 5 minút v stanici, potom ho prevezme automatika (includes/navrat.php)
     const j = jazda, c = j.cp; jazda = null; if (!online || Date.now() - j.t > 3e5 || j.bezV || j.S.cheat || (c && (c.zav || c.hotovo || !c.misia))) { if (online && j.pes && !j.S.cheat) ponukni(j); else store.set('jazda', null); } else cakaVlak(j).catch(() => { if (j.pes) ponukni(j); });
@@ -887,7 +890,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
   addEventListener('resize', size); app.dataset.view = 0; app.dataset.map = mapMode; app.classList.add('mt-inmenu');
   obdobieKrajiny(); setHour(sel.hour); quality(); mark(); markR(); if (loading === 0) goTo(teplá, true); look.oy = 0.62; look.op = 0.12; look.dist = 21;
-  window.MYTN = { striedR, casnik, posLudia, zverT, hlasyL, priDomoch, tocne, nasypky, hlasyZv, opravy, usporit, vagon, zazn, spol, kartaR, nasl, neh, zivot, hodn, zrazkyV, jazda1, physics, spec: () => SPEC, get peso() { return peso; }, blizko, technika, vozneZ, miesta, ruch, S, rozhlas, radio, get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, posunU, udal, zasah, cesta, start, cestujuci, zver, vypravca, sprv, depo, get loco() { return loco; }, RUSNE, zrk, poruchy, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, parkovanie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, loko, stop: false };
+  window.MYTN = { stojaci, Vlak, striedR, casnik, posLudia, zverT, hlasyL, priDomoch, tocne, nasypky, hlasyZv, opravy, usporit, vagon, zazn, spol, kartaR, nasl, neh, zivot, hodn, zrazkyV, jazda1, physics, spec: () => SPEC, get peso() { return peso; }, blizko, technika, vozneZ, miesta, ruch, S, rozhlas, radio, get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, posunU, udal, zasah, cesta, start, cestujuci, zver, vypravca, sprv, depo, get loco() { return loco; }, RUSNE, zrk, poruchy, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, parkovanie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, loko, stop: false };
   if (!CFG.test) requestAnimationFrame((t) => { last = t; loop(t); });
   else { window.MYTN.go = () => M('go').click(); }
 }
