@@ -114,6 +114,8 @@ export class AiVlaky {
         if (q && q.gap <= 0.3 && vs > 0) { const o = q.o, vr = Math.abs(q.oproti ? vs + Math.abs(o.v || 0) : vs - Math.abs(o.v || 0)); if (vr >= TUK && rozr && !o.hrac && g.kt === o.id && g.kg > 2 && (o.id !== 'ja' || S.havaria)) this.narazAi(T, g, q, vr, now, of); vs = 0; }
         g.vs = vs; rate = p.v > 0.01 ? vs / p.v : 1;
       } else g.vs = 0;
+      // hráč práve vystupuje alebo nastupuje: vlak ešte chvíľu počká
+      if (p.stoji || p.havaria) g.drz = 0; else if (g.stal > 0 && (g.drz || 0) < 45 && this.pocka && this.pocka(T.id)) { g.drz = (g.drz || 0) + ub / 1000; rate = 0; g.vs = 0; }
       g.rate = rate; d.v = p.v * rate; const v = sleduj(g.V, g.N, d, 0, dt); if (v === null) { this.vidno(g, false); g.t = null; continue; }
       { // na obsadenej koľaji sa vlak neukáže; kontrola platí pri každom novom zobrazení, nie len prvý raz
         const x = this.teleso(g.V, T.id), nove = g.novy || !g.ok, kryje = (o, m) => o.id !== T.id && x && [...x.M].some(([e, r]) => { const y = o.M.get(e); return y && y[0] < r[1] + m && y[1] > r[0] - m; });

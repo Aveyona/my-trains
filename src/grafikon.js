@@ -9,6 +9,7 @@ function polnoc(od, n) {
   return u - (p.hour * 60 + p.minute) * 60000;
 }
 
+const POBYT = 60000, S_LUDMI = new Set(['Os', 'REX', 'Zr', 'RRR', 'R', 'Ex', 'EC', 'IC', 'SC', 'RJ', 'rj', 'rjx', 'EN', 'LE']); // najkratšie státie vlaku s cestujúcimi v stanici
 const BRZDA = 15000; // ms jazdy, za ktoré vlak pred zastavením na trati zabrzdí (rovnako dlho sa rozbieha)
 /** zastavenia na trati v poradí: z = [[kedy, ako dlho], …] od servera (plynulé), stoj = pred nehodou */
 const zastavenia = (C) => { const o = C.stoj ? [[C.stoj.f, C.stoj.w, 0]] : []; for (const [f, w] of C.z || []) o.push([f, w, Math.min(BRZDA, w / 2, f)]); return o.sort((a, b) => a[0] - b[0]); };
@@ -72,6 +73,13 @@ export class Grafikon {
   casy(T) {
     return T.S || (T.S = this.zaklad(T));
   }
+  /** časy, podľa ktorých vlak v krajine naozaj ide. Poriadok má na malých zastávkach len jeden čas (príchod = odchod): vlak tam preto príde
+   *  o chvíľu skôr a stojí toľko, aby sa dalo nastúpiť aj vystúpiť. Odchod sa posunie, len keď je predchádzajúci úsek príliš krátky. */
+  casySkut(T) {
+    const C = this.casy(T); if (T.Sk && T.Sk0 === C) return T.Sk; T.Sk0 = C; if (!S_LUDMI.has(T.typ)) return (T.Sk = C); const A = T.Sk = C.map((c) => ({ ...c })), n = A.length - 1;
+    for (let i = 1; i < n; i++) { const p = A[i - 1], c = A[i], d = A[i + 1], w = c.od - c.pr; if (!(w >= 0 && w < POBYT) || c.od > 8e15 || d.pr > 8e15) continue; if (!(p.z && p.z.length) && !p.stoj) c.pr -= Math.max(0, Math.min(POBYT - w, (c.pr - p.od) * 0.22)); const k = c.od - c.pr; if (k < 45000 && !(c.z && c.z.length) && !c.stoj) c.od += Math.max(0, Math.min(45000 - k, (d.pr - c.od) * 0.2)); }
+    return A;
+  }
   /** dôvod náhodného meškania (includes/mimoriadnosti.php), kým ho vlak nedobehol */
   dovod(T, i) { const z = this.zas.get(T.id); if (!z || z.d === undefined) return ''; const k = +Object.keys(z).find((q) => q !== 'd'); return i >= k ? DOVODY[z.d] || '' : ''; }
   drzany(T, i) { return !!(this.zas.get(T.id) || {})[i]; }
@@ -85,7 +93,7 @@ export class Grafikon {
   /** poloha vlaku: { x, y, a, v, i, stoji } alebo null, keď práve nejazdí; i = zastávka, v ktorej stojí alebo ku ktorej ide */
   poloha(T, now = Date.now()) {
     if (T.hav) { if (now > T.hav.koniec) return null; if (now > T.hav.cas) { const h = T.hav, p = (h.zrusene || []).includes(T.id) ? null : this.poloha({ ...T, hav: null }, (h.tp && h.tp[T.id]) || h.cas); return p && { ...p, v: 0, havaria: h }; } }
-    const C = this.casy(T), n = C.length - 1; if (now < C[0].od - 240000 || now > C[n].pr + 90000) return null;
+    const C = this.casySkut(T), n = C.length - 1; if (now < C[0].od - 240000 || now > C[n].pr + 90000) return null;
     let i = 0; while (i < n && now >= C[i].od) i++;
     if (i === 0 || now >= C[i].pr) { const q = i ? this.trat(C[i - 1].st, C[i].st) : this.trat(C[0].st, C[1].st), j = i ? q.P.length - 1 : 0, k = i ? j - 1 : 1, A = i ? q.P[k] : q.P[0], B = i ? q.P[j] : q.P[k]; return { x: q.P[j][0], y: q.P[j][1], a: smer(A, B), v: 0, i, stoji: true }; }
     // rozjazd a brzdenie po 40 s, medzi nimi stála rýchlosť
