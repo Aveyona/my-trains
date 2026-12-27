@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { Builder } from './build.js';
 
 /** l = dĺžka, z = koľko vozidla je za jeho stredom (kamión aj s návesom), v = najvyššia rýchlosť m/s, sv = výška a rozchod svetiel */
-export const DRUHY = [{ l: 4.1 }, { l: 4.6 }, { l: 5.6 }, { l: 8.5, v: 23 }, { l: 11.8, v: 24 }, { l: 4.64 }, { l: 4.5 }, { l: 3.5 }, { l: 5.3 }, { l: 5.8, z: 13.6, v: 23 }, { l: 12.6 }, { l: 2.1 }, { l: 4.2, v: 8.5 }, { l: 5.6 }, { l: 8.5 }, { l: 4.6 }];
-export const NAZVY = ['Osobné auto', 'Kombi', 'Dodávka', 'Nákladné auto', 'Autobus', 'Sedan', 'SUV', 'Malé mestské auto', 'Pickup', 'Ťahač', 'Náves', 'Motorka', 'Traktor', 'Sanitka', 'Hasičské auto', 'Policajné auto'];
+export const DRUHY = [{ l: 4.1 }, { l: 4.6 }, { l: 5.6 }, { l: 8.5, v: 23 }, { l: 11.8, v: 24 }, { l: 4.64 }, { l: 4.5 }, { l: 3.5 }, { l: 5.3 }, { l: 5.8, z: 13.6, v: 23 }, { l: 12.6 }, { l: 2.1 }, { l: 4.2, v: 8.5 }, { l: 5.6 }, { l: 8.5 }, { l: 4.6 }, { l: 1.8, v: 5.6 }];
+export const NAZVY = ['Osobné auto', 'Kombi', 'Dodávka', 'Nákladné auto', 'Autobus', 'Sedan', 'SUV', 'Malé mestské auto', 'Pickup', 'Ťahač', 'Náves', 'Motorka', 'Traktor', 'Sanitka', 'Hasičské auto', 'Policajné auto', 'Bicykel'];
 export const pred = (k) => DRUHY[k].l / 2, zad = (k) => DRUHY[k].z ?? DRUHY[k].l / 2;
 const W = 0xffffff, G = 0x0d141a, T = 0x101011, P = 0x1a1b1d, KOV = 0x9a9fa3;
 // druh povrchu: 0 lak farbený podľa auta, 1 sklo, 2 matné, 3 predné svetlá, 4 zadné, 5 a 6 smerovky vľavo a vpravo, 7 lak vlastnej farby, 8 svietiaca tabuľa, 9 a 10 modré majáky, ktoré sa striedajú
@@ -161,6 +161,15 @@ function motorka(jem) {
   b.rod([0, 0.92, 0.2], [0, 1.4, -0.08], 0.17, 0x1d2126, jem ? 10 : 5); for (const k of [-1, 1]) b.rod([k * 0.13, 0.92, 0.2], [k * 0.2, 0.72, -0.2], 0.085, 0x23262b, 6).rod([k * 0.2, 0.72, -0.2], [k * 0.17, 0.32, 0.08], 0.06, 0x23262b, 6).rod([k * 0.2, 1.36, -0.08], [k * 0.29, 1.04, -0.38], 0.05, 0x1d2126, 6); b.na(LAK); gu(0, 1.58, -0.13, 0.135, 0.15, 0.155, W); b.na(SKLO); gu(0, 1.58, -0.2, 0.115, 0.07, 0.1, G);
   b.na(PRED).box(0, 0.88, -0.72, 0.17, 0.13, 0.05, 0xe9edf0); b.na(ZADNE).box(0, 0.8, 0.92, 0.15, 0.07, 0.04, 0x8e1410); for (const k of [-1, 1]) b.na(k > 0 ? PSM : LSM).box(k * 0.2, 0.86, -0.6, 0.07, 0.05, 0.05, 0xd9832a).box(k * 0.16, 0.74, 0.88, 0.07, 0.05, 0.05, 0xc9741e); return b.hotovo();
 }
+/** bicykel; jazdca kreslí Cestujuci (dav-model.js, typ 4), stred kľuky je v z = 0 */
+function bicykel(jem) {
+  const b = new Voz(), R = 0.34; for (const z of [-0.56, 0.52]) { const o = b.p.length / 3; b.na(MAT).geo(new THREE.TorusGeometry(R - 0.018, 0.019, jem ? 6 : 3, jem ? 22 : 9).rotateY(Math.PI / 2), T, new THREE.Matrix4().setPosition(0, R, z)); if (jem) { b.na(FAR).geo(new THREE.TorusGeometry(R - 0.045, 0.009, 4, 20).rotateY(Math.PI / 2), 0xb9bdc0, new THREE.Matrix4().setPosition(0, R, z)); for (let i = 0; i < 6; i++) b.box(0, R, z, 0.004, 2 * R - 0.08, 0.004, 0xb9bdc0, 0, i * 0.5236); b.rod([-0.045, R, z], [0.045, R, z], 0.022, 0x8d9296, 7); for (let i = o; i < b.p.length / 3; i++) b.kl.splice(i * 3, 3, R, z, R); } }
+  const n = jem ? 7 : 4, K = [0, 0.29, 0], S = [0, 0.83, 0.16], H = [0, 0.86, -0.36], h = [0, 0.7, -0.41]; b.na(LAK).rod(K, S, 0.019, W, n).rod(S, H, 0.017, W, n).rod(K, h, 0.021, W, n).rod(H, h, 0.022, W, n); for (const s of jem ? [-1, 1] : [0]) b.rod([s * 0.02, 0.29, 0], [s * 0.05, R, 0.52], 0.011, W, 5).rod([s * 0.012, 0.8, 0.16], [s * 0.05, R, 0.52], 0.009, W, 5).rod([s * 0.03, 0.7, -0.41], [s * 0.05, R, -0.56], 0.013, W, 5);
+  b.na(MAT).rod([0, 0.83, 0.16], [0, 0.93, 0.19], 0.013, KOV, 5).box(0, 0.945, 0.19, 0.13, 0.045, 0.24, 0x18191b).rod([0, 0.86, -0.36], [0, 1.0, -0.4], 0.014, 0x232527, 5).rod([-0.28, 1.01, -0.4], [0.28, 1.01, -0.4], 0.012, 0x232527, 5);
+  if (jem) { for (const s of [-1, 1]) b.rod([s * 0.2, 1.015, -0.4], [s * 0.3, 1.01, -0.36], 0.018, 0x101112, 6); b.geo(new THREE.TorusGeometry(0.085, 0.007, 4, 16).rotateY(Math.PI / 2), 0x55595c, new THREE.Matrix4().setPosition(0.045, 0.29, 0)); for (const y of [0.375, 0.205]) b.rod([0.045, y, 0], [0.045, R + (y > 0.29 ? 0.03 : -0.03), 0.52], 0.004, 0x55595c, 4); for (const s of [-1, 1]) { const o = b.p.length / 3; b.rod([s * 0.06, 0.29, 0], [s * 0.07, 0.29 + s * 0.165, 0], 0.01, 0x8d9296, 5).box(s * 0.11, 0.29 + s * 0.165, 0, 0.09, 0.02, 0.08, 0x18191b); for (let i = o; i < b.p.length / 3; i++) b.kl.splice(i * 3, 3, 0.29, 0, 0.73); }
+    for (const z of [-0.56, 0.52]) for (let i = 0; i < 5; i++) { const a = z < 0 ? 0.5 + i * 0.4 : 0.35 + i * 0.42, A = (q) => [0, R + Math.sin(q) * (R + 0.03), z + Math.cos(q) * (R + 0.03)]; b.rod(A(a), A(a + 0.42), 0.012, 0x232527, 4); } b.rod([-0.06, 0.72, 0.42], [-0.06, 0.72, 0.8], 0.006, 0x232527, 4).rod([0.06, 0.72, 0.42], [0.06, 0.72, 0.8], 0.006, 0x232527, 4).box(0, 0.72, 0.61, 0.13, 0.008, 0.03, 0x232527); }
+  b.na(PRED).box(0, 0.88, -0.425, 0.06, 0.06, 0.07, 0xe9edf0); b.na(ZADNE).box(0, 0.6, 0.79, 0.06, 0.045, 0.025, 0x8e1410); return b.hotovo();
+}
 function traktor(jem) {
   const b = new Voz(), n = jem ? 20 : 8, kol = (x, z, r, sir) => { const o = b.p.length / 3; b.na(MAT); b.geo(new THREE.CylinderGeometry(r, r, sir, n).rotateZ(Math.PI / 2), T, new THREE.Matrix4().setPosition(x, r, z)); if (jem) { b.na(FAR).geo(new THREE.CylinderGeometry(r * 0.56, r * 0.56, sir + 0.03, 14).rotateZ(Math.PI / 2), 0xd9b13a, new THREE.Matrix4().setPosition(x, r, z)); b.na(MAT); for (let i = 0; i < 9; i++) b.box(x, r, z, sir * 0.96, 2 * r + 0.05, 0.07, 0x1a1a1b, 0, i * 0.349); for (let i = o; i < b.p.length / 3; i++) b.kl.splice(i * 3, 3, r, z, r); } };
   const Q = []; for (const s of [-1, 1]) { kol(s * 0.82, 1.05, 0.85, 0.46); kol(s * 0.78, -1.32, 0.52, 0.32); }
@@ -186,4 +195,4 @@ function hasici(jem) {
   zadne(b, 4.22, 0.78); rampa(b, 2.97, -3.4, 0.95); mriezka(b, -4.3, 1.05, 0.55); for (const s of [-1, 1]) b.na(s < 0 ? MPR : MLA).box(s * 1.05, 2.98, 4.0, 0.22, 0.16, 0.2, 0x1c45c8); b.kolesa(1.2, [-3.2, 2.3], 0.48, jem, 1); return b.hotovo();
 }
 /** model druhu k; jem = podrobný */
-export function model(k, jem) { return O[k] ? osobne(O[k], jem) : { 2: dodavka, 3: nakladne, 4: autobus, 9: tahac, 10: naves, 11: motorka, 12: traktor, 13: (j) => dodavka(j, sanitka), 14: hasici, 15: (j) => osobne(O.policia, j) }[k](jem); }
+export function model(k, jem) { return O[k] ? osobne(O[k], jem) : { 2: dodavka, 3: nakladne, 4: autobus, 9: tahac, 10: naves, 11: motorka, 12: traktor, 13: (j) => dodavka(j, sanitka), 14: hasici, 15: (j) => osobne(O.policia, j), 16: bicykel }[k](jem); }

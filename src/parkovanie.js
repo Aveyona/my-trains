@@ -6,7 +6,7 @@ const uhol = (x, z) => Math.atan2(-x, -z), BUS = 480; // s, ako často môže na
 
 export class Parkovanie {
   /** h = { cars, okolie, ces, land, net } */
-  constructor(h) { this.h = h; this.reset(); h.okolie.zmenaMiesta = (c, V) => this.zmena(c, V); h.cars.dalsie = () => this.L; }
+  constructor(h) { this.h = h; this.reset(); h.okolie.zmenaMiesta = (c, V) => this.zmena(c, V); h.cars.dalsie = () => (h.bicykle ? this.L.concat(h.bicykle()) : this.L); }
   reset() { this.L = []; this.t = 0; this.bol = new Set(); }
   /** krivka z cesty na miesto; auto na nej nesmie zavadiť o dom ani o iné zaparkované auto */
   krivka(b, d, c) {

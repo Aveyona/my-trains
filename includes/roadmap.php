@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.277.0', '27. 12. 2026', 'Pribudli cyklisti: jazdia po cestách a cyklotrasách, autá ich obiehajú, len keď v protismere nič nejde. Pri staniciach stoja odložené bicykle. Medzi ľuďmi sú starší s paličkou, rodičia s kočíkom, ľudia s nákupom a školáci s taškou.' ),
 		array( '0.276.0', '26. 12. 2026', 'Pri posune už neprichádzajú udalosti pre osobné vlaky, napríklad dym vo vozni' ),
 		array( '0.275.0', '26. 12. 2026', 'Posun v stanici je v Jazde online ako Posunovač, v hlavnom menu už nie je. Vlaky a hráči pri ňom jazdia ďalej a navigátor upozorní, keď sa blíži vlak. Opravený pád pri príprave krajiny' ),
 		array( '0.274.0', '27. 12. 2026', 'Oddielový klimatizovaný vozeň Bmz ZSSK: 11 oddielov po 6 miest, modré sedadlá so vzorom, presklená chodbička, nová súprava rýchlika' ),

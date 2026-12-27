@@ -3,17 +3,21 @@
 // Kto kde kráča, vychádza zo spoločného plánu (plan-aut.js), takže ich všetci hráči vidia rovnako.
 import { sirka } from './paint.js';
 import { PlanAut, nah, cislo, zRetazca } from './plan-aut.js';
+import { kto, KROK } from './dav-model.js';
 const ULICA = { minor: 1, tertiary: 1, secondary: 1 };
 const R = 520, PESO = { footway: 1, pedestrian: 1, cycleway: 1 };
 export const jePesia = (f) => f.pe || (f.c === 'path' && PESO[f.s] === 1);
 
 export class Chodci {
   constructor(world, net, vzhlad) { Object.assign(this, { world, net, vzhlad, L: [], lines: [], t: 0, max: 60, bol: new Set() }); this.plan = new PlanAut(this, { P: 200, DALEKO: 170, NECH: 260, maj: 0, volno: 0, hust: (l) => Math.min(l.len, 1200) * (l.ul ? 1.6 : 1) / 75, v: (q) => q.r }); }
+  /** bicykle cyklistov na cyklotrasách pre hromadné kreslenie áut */
+  bicykle() { return this.L.filter((q) => q.bic && !q.skry && q.a !== null).map((q) => ({ k: 16, x: q.x, y: q.y - 0.01, z: q.z, a: q.a, c: [0x1c1d20, 0xb02a22, 0x2a62a8, 0x2f6b3f, 0xe9eaec][(q.bc >>> 0) % 5], ro: q.ro })); }
   posun() { return this.cars && this.cars.posun ? this.cars.posun() : 0; }
   pt(l, s, p) { return this.bod(l, s, 0, p); }
   inside(x, z) { return Math.hypot(x - this.c.x, z - this.c.z) < R; }
   vycisti() { this.L = this.L.filter((q) => q.zas); }
-  vlastnosti(l, h) { return { r: 1.05 + nah(h, 12) * 0.45 }; }
+  /** po cyklotrase jazdia aj cyklisti; starší s paličkou a rodič s kočíkom idú pomalšie */
+  vlastnosti(l, h) { if (l.f.s === 'cycleway' && nah(h, 13) < 0.6) return { r: 3.9 + nah(h, 12) * 1.4, bic: 1 }; return { r: (1.05 + nah(h, 12) * 0.45) * KROK[kto(h)] }; }
   /** ulica medzi domami: aspoň pri dvoch z piatich miest stojí do 32 m dom; null = krajina tu ešte nie je */
   obec(g) {
     if (g.ob !== undefined) return g.ob; let n = 0; for (let k = 0; k < 5; k++) { const i = Math.min(g.length / 2 - 1, Math.round(k / 4 * (g.length / 2 - 1))) * 2, x = g[i], z = g[i + 1], c = this.world.land.ch.get(Math.floor(x / 200) + ',' + Math.floor(z / 200)); if (!c) continue; if (c.hs.some((h) => x > h.x0 - 32 && x < h.x1 + 32 && z > h.z0 - 32 && z < h.z1 + 32)) n++; } if (!this.world.land.ch.has(Math.floor(g[0] / 200) + ',' + Math.floor(g[1] / 200))) return false; return (g.ob = n > 1);
@@ -37,7 +41,7 @@ export class Chodci {
   /** chodec zo spoločného plánu vyjde na cestu, niekedy vo dvojici */
   zPlanu(p) {
     const { l, h } = p, sir = l.f.pe ? 1.4 : 0.5, u = nah(h, 21), o = p.d * (l.ul ? l.ul + u * 0.25 : (0.25 + u * 0.5) * sir);
-    for (let i = 0, n = nah(h, 22) < 0.4 ? 2 : 1; i < n; i++) this.L.push({ ...this.vzhlad(cislo(h, 23, i)), h: i ? cislo(h, 23, i) : h, dieta: i ? nah(h, 25) < 0.4 : false, hn: p.hn, pl: p, l, s: p.s - i * (l.ul ? 0.9 : 0.2), d: p.d, o: l.ul ? o : o + i * 0.62 * (o > 0 ? -1 : 1), r: p.r, v: 1, w: 1, f: nah(h, 24, i) * 6, a: null });
+    for (let i = 0, n = !p.bic && nah(h, 22) < 0.4 ? 2 : 1; i < n; i++) this.L.push({ ...this.vzhlad(cislo(h, 23, i)), typ: p.bic ? 4 : i ? 0 : kto(h), bic: p.bic, bc: cislo(h, 14), ro: 0, h: i ? cislo(h, 23, i) : h, dieta: i ? nah(h, 25) < 0.4 : false, hn: p.hn, pl: p, l, s: p.s - i * (l.ul ? 0.9 : 0.2), d: p.d, o: l.ul ? o : o + i * 0.62 * (o > 0 ? -1 : 1), r: p.r, v: 1, w: 1, f: nah(h, 24, i) * 6, a: null });
   }
   dalsia(q) { const e = this.bod(q.l, q.d > 0 ? q.l.len : 0, 0, {}); let n = null, m = -1; for (const l of this.lines) { if (l.g === q.l.g || e.x < l.f.x0 - 3 || e.x > l.f.x1 + 3 || e.z < l.f.z0 - 3 || e.z > l.f.z1 + 3) continue; for (const k of [0, 1]) { const p = this.bod(l, k ? l.len : 0, 0, {}); if (Math.hypot(p.x - e.x, p.z - e.z) >= 2.5) continue; const u = nah(q.h, q.hn, l.kl, k); if (u > m) { m = u; n = { q: l, s: k ? l.len : 0, d: k ? -1 : 1 }; } } } return n; }
   /** na konci cesty nadviaže na susednú, inak sa otočí */
@@ -60,7 +64,7 @@ export class Chodci {
     const noc = hod < 5.5 || hod > 22 ? 0 : hod < 8 || hod > 19.5 ? 0.45 : 1, T = this.plan.cas(); this.plan.update(c, noc * (prsi ? 0.45 : 1) * Math.min(1, this.max / Math.max(1, (this.D || 0) / 75)));
     for (const q of this.L) { if (q.zas) { if (q.hov > 0) q.hov -= dt; continue; } const X = q.x, Z = q.z, H = this.pesi, hx = H && X !== undefined ? H.x - X : 99, hz = H && X !== undefined ? H.z - Z : 99; if (q.hov > 0 && X !== undefined) { q.hov -= dt; let e = Math.atan2(-hx, -hz) - q.a; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; if (Math.hypot(hx, hz) < 6) q.a += e * Math.min(1, dt * 5); q.v = 0; q.w *= Math.max(0, 1 - dt * 8); continue; } q.v = 1; q.w += (1 - q.w) * Math.min(1, dt * 8);
       { const bliz = Math.hypot(hx, hz) < 2.6 && Math.abs(H.y - q.y) < 2, st = q.tx === undefined ? 0 : hx * -q.tz + hz * q.tx; /* hráčovi sa vyhne nabok */ if (bliz && !q.vyh) q.vyh = st > 0 ? -1 : 1; if (!bliz) q.vyh = 0; q.uh = (q.uh || 0) + ((q.vyh || 0) * 0.8 - (q.uh || 0)) * Math.min(1, dt * 2.5); }
-      if (!q.daleko) q.s += q.d * q.r * dt; if (q.s > q.l.len || q.s < 0) this.dalej(q); this.bod(q.l, Math.max(0, Math.min(q.l.len, q.s)), q.o + (q.uh || 0), q); q.daleko = false; if (X !== undefined) { const ex = q.x - X, ez = q.z - Z, e = Math.hypot(ex, ez), m = q.r * dt * 1.6 + 0.01; if (e > m && e < 25) { q.x = X + ex / e * m; q.z = Z + ez / e * m; q.daleko = e > 0.8; if (q.daleko) { q.tx = ex / e * q.d; q.tz = ez / e * q.d; } } } const y = this.vyska(q); q.skry = y === null; if (y !== null) q.y = y + 0.03; if (y !== null && this.kolaj(q, y)) { if (q.ot > 0) { q.koniec = 1; q.skry = true; } q.ot = 1.5; q.d = -q.d; q.o = -q.o; q.s += q.d * q.r * dt * 2; } else if (q.ot > 0) q.ot -= dt; const a = Math.atan2(-q.tx * q.d, -q.tz * q.d); if (q.a === null) q.a = a; let e = a - q.a; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; q.a += e * Math.min(1, dt * 5); q.f += dt * q.r * 4.9; { const D = Math.hypot(q.x - c.x, q.z - c.z); if (D > R * 1.15) { q.koniec = 1; q.pl.st = 0; } else if (q.koniec || this.plan.koniec(q, T, D)) { q.koniec = 1; q.pl.st = 2; } } }
+      if (!q.daleko) q.s += q.d * q.r * dt; if (q.s > q.l.len || q.s < 0) this.dalej(q); this.bod(q.l, Math.max(0, Math.min(q.l.len, q.s)), q.o + (q.uh || 0), q); q.daleko = false; if (X !== undefined) { const ex = q.x - X, ez = q.z - Z, e = Math.hypot(ex, ez), m = q.r * dt * 1.6 + 0.01; if (e > m && e < 25) { q.x = X + ex / e * m; q.z = Z + ez / e * m; q.daleko = e > 0.8; if (q.daleko) { q.tx = ex / e * q.d; q.tz = ez / e * q.d; } } } const y = this.vyska(q); q.skry = y === null; if (y !== null) q.y = y + 0.03; if (y !== null && this.kolaj(q, y)) { if (q.ot > 0) { q.koniec = 1; q.skry = true; } q.ot = 1.5; q.d = -q.d; q.o = -q.o; q.s += q.d * q.r * dt * 2; } else if (q.ot > 0) q.ot -= dt; const a = Math.atan2(-q.tx * q.d, -q.tz * q.d); if (q.a === null) q.a = a; let e = a - q.a; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; q.a += e * Math.min(1, dt * 5); if (q.bic) { q.ro += dt * q.r; q.f = q.ro / 0.73 - 1.5708; q.w = 0; } else q.f += dt * q.r * 4.9; { const D = Math.hypot(q.x - c.x, q.z - c.z); if (D > R * 1.15) { q.koniec = 1; q.pl.st = 0; } else if (q.koniec || this.plan.koniec(q, T, D)) { q.koniec = 1; q.pl.st = 2; } } }
     this.L = this.L.filter((q) => !q.koniec);
   }
 }
