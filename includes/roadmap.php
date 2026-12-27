@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.380.0', '27. 12. 2026', 'Keď sa vlak s cestujúcimi na trati nedá opraviť, príde po koľaji náhradný motorový vozeň. Hasič k nemu ľudí prevedie popri trati, po jednom nastúpia a vozeň odíde. Až potom príde odťahový rušeň. Prestup sa dá preskočiť.' ),
 		array( '0.379.0', '27. 12. 2026', 'Stanice: druhy a veľkosti stromov podľa kraja, na zastávkach kríky a nižšie stromy; živé ploty, stojany na bicykle, kvetináče, koše a zábradlie pred stanicou; autá neparkujú na chodníku pred stanicou' ),
 		array( '0.378.0', '27. 12. 2026', 'Nákladné vozne v ostrých oblúkoch: nárazníky sa stláčajú a neprekrývajú, vzduchojemy Sdgnss už nezasahujú do kolies' ),
 		array( '0.377.0', '27. 12. 2026', 'V depe sa pracuje, aj keď sa nič neopravuje: mechanik zvára, ďalší vezie náradie, majster kontroluje papiere a upratovač zametá. Na trati občas pracuje čata, spomaľ na 50 km/h a zahúkaj, stráž zatrúbi a všetci ustúpia. Na vedľajších cestách jazdí v teple viac cyklistov.' ),

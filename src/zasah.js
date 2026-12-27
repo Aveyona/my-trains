@@ -49,7 +49,7 @@ export class Zasah {
   get ef() { return efekty(this.h.scene); }
   reset() {
     for (const c of this.L) c.zahod(); this.L = []; if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.m) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
-    this.G = this.A = this.maj = this.N = this.had = this.pes = this.scenar = null; this.faza = ''; if (!this.h.mimo) this.h.ces.navyse = null; this.d0 = null; this.zvuk = 0; this.postup = 0; this.prac = null;
+    this.G = this.A = this.maj = this.N = this.had = this.pes = this.scenar = null; this.faza = ''; if (!this.h.mimo || (this.nav && this.h.ces.navyse === this.nav)) this.h.ces.navyse = null; this.nav = null; this.d0 = null; this.zvuk = 0; this.postup = 0; this.prac = null;
   }
   auto(T, x, y, z, ry) {
     const b = new Builder(), g = new THREE.Group(), V = T.vys; let mj, tx;
@@ -93,7 +93,7 @@ export class Zasah {
   /** k = kľúč udalosti */
   prid(tim, st, k = '', d0 = null) {
     this.reset(); this.vrt = null; this.d0 = d0; const T = this.T = TIM[tim]; this.G = new THREE.Group(); this.h.scene.add(this.G); this.t = 0; this.k = k; this.tim = tim; const d = this.d = this.ciel({ dieta: -1, porod: 2, drogy: 1, zlodej: 1, infarkt: 1, unik: 1, pasovane: 0, vozne: 1, dym: this.kdeDym ?? 1 }[k] ?? 0);
-    this.prides(T, d); this.faza = 'prichod'; this.scenar = this['s_' + k] ? k : { policia: 'hliadka', zachranka: 'infarkt', hasici: 'dym', colnici: 'pasovane' }[tim]; if (!this.per && !d.nad) this.h.ces.navyse = [{ ...d, tv: 0 }];
+    this.prides(T, d); this.faza = 'prichod'; this.scenar = this['s_' + k] ? k : { policia: 'hliadka', zachranka: 'infarkt', hasici: 'dym', colnici: 'pasovane' }[tim]; if (!this.per && !d.nad) this.h.ces.navyse = this.nav = [{ ...d, tv: 0 }];
   }
   /** člen vystúpi z auta v poradí i a ide k bodu */
   zAuta(c, i, kam, r) { const A = this.A, y = this.d.w.G.position.y - 0.8, a = A.g ? A.g.rotation.y : 0, s = i % 2 ? 1 : -1, x = A.x + Math.cos(a) * s * 1.6 - Math.sin(a) * (i > 1 ? 1 : -0.6), z = A.z - Math.sin(a) * s * 1.6 - Math.cos(a) * (i > 1 ? 1 : -0.6); c.na(x, z, y); c.dom = [x, z]; c.cakaj(0.25 + i * 0.35); if (kam) c.chod(kam[0], kam[1], r); return c; }

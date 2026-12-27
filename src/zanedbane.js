@@ -2,6 +2,7 @@
 // ten ju na mieste provizórne opraví, alebo vlak odtiahne iný rušeň do depa. Cenu a stav zapisuje server (includes/opotrebenie.php).
 import { Zasah } from './zasah.js';
 import { Odtah } from './odtah.js';
+import { Nahradny } from './nahradny.js';
 import { opotrebenie } from './moje.js';
 import { suma } from './misie.js';
 
@@ -16,8 +17,8 @@ const OD = 6000, PRACA = 26, POKOJ = 45, SANCA = 0.035; // od akého opotrebenia
 
 export class Zanedbane {
   /** h = { app, S, snd, esc, toast, radio(kto, text), rusen(), kody() → kódy vlaku, zap(), zas = údaje pre Zasah, neh, telo() → skupina rušňa, net, brzda(k) = účinnosť bŕzd, api(telo), prijmi(vozidlo), profil(p), odtiahni(kód) = koniec jazdy a otvorí depo, tah = údaje pre Odtah, osoby() = veziem cestujúcich?, vagon() = ľudia vo vozni s hráčom } */
-  constructor(h) { this.h = h; this.d = null; this.T = 0; this.km = 0; this.dal = 6; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-zan'; E.hidden = true; E.dataset.s = 'zle'; E.setAttribute('role', 'status'); h.app.append(E); E.addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; b.blur(); if (b.dataset.z === 'servis') this.zavolaj(); else if (b.dataset.z === 'preskoc') this.od && this.od.koniec(); else this.odtiahni(b); }); this.od = null; }
-  reset() { if (this.od) { this.od.reset(); this.od = null; } if (this.ev) { this.ev.reset(); this.ev = null; } this.stoj = 0; if (this.z) { this.z.reset(); this.z = null; } this.koniecPoruchy(); this.el.hidden = true; this.H = ''; }
+  constructor(h) { this.h = h; this.d = null; this.T = 0; this.km = 0; this.dal = 6; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-zan'; E.hidden = true; E.dataset.s = 'zle'; E.setAttribute('role', 'status'); h.app.append(E); E.addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; b.blur(); if (b.dataset.z === 'servis') this.zavolaj(); else if (b.dataset.z === 'preskoc') this.od && this.od.koniec(); else if (b.dataset.z === 'prestup') this.presli(1); else this.odtiahni(b); }); this.od = null; }
+  reset() { if (this.nah) { this.nah.reset(); this.nah = null; } this.caka = this.presi = 0; if (this.od) { this.od.reset(); this.od = null; } if (this.ev) { this.ev.reset(); this.ev = null; } this.stoj = 0; if (this.z) { this.z.reset(); this.z = null; } this.koniecPoruchy(); this.el.hidden = true; this.el.innerHTML = this.H = ''; }
   koniecPoruchy() { this.stoj = 0; if (this.d === null) return; this.h.brzda(1); if (this.d === 3) this.h.S.hv = true; this.d = null; this.stav = ''; this.dal = POKOJ; }
   /** najhoršia časť rušňa, pri brzdách a podvozku celého vlaku: [časť, opotrebenie] alebo null */
   najhorsia() { let n = null; this.h.kody().forEach((k, i) => { const o = opotrebenie(k); for (const c of i ? [0, 1] : [0, 1, 2, 3]) if (o[c] >= OD && (!n || o[c] > n[1])) n = [c, o[c], k]; }); return n; }
@@ -41,13 +42,20 @@ export class Zanedbane {
     this.od = new Odtah({ ...h.tah, S: h.S, snd: h.snd, hotovo: hot }); if (!this.od.start()) return hot(); this.stav = 'tahaju'; if (this.z) this.z.odidi(false); h.radio('Výpravca', 'Po váš vlak ide iný rušeň. Zostaňte stáť, posunovač ho zavesí.'); this.kresli();
   }
   /** cestujúcich vyvedú hasiči na bezpečné miesto vedľa trate */
-  evakuuj() { const h = this.h; if (this.ev) return; h.radio('Sprievodca', 'Rozumiem. Cestujúcich s hasičmi vyvedieme z vlaku a prestúpia do náhradného.'); this.ev = new Zasah({ ...h.zas, mimo: 1, ine: () => h.neh.miesta(this.ev) }); this.ev.prid('hasici', -1, 'evak'); }
+  evakuuj() { const h = this.h; if (this.ev) return; h.radio('Sprievodca', 'Rozumiem. Cestujúcich s hasičmi vyvedieme z vlaku a prestúpia do náhradného.'); this.ev = new Zasah({ ...h.zas, mimo: 1, ine: () => h.neh.miesta(this.ev) }); this.ev.prid('hasici', -1, 'evak'); this.caka = 1; }
+  /** cestujúci sú preč z trate; skok = hráč nechcel čakať */
+  presli(skok) { const h = this.h; if (!this.caka) return; this.caka = 0; this.presi = 1; if (skok) { h.tah.vyprazdni(1); if (this.nah) { this.nah.reset(); this.nah = null; } if (this.ev) { this.ev.reset(); this.ev = null; } } this.kresli(); }
+  /** keď sú ľudia vonku, príde po nich motorový vozeň; bez voľnej koľaje pred vlakom počkajú pri trati */
+  nahradny() {
+    const h = this.h; this.nah = new Nahradny({ ...h.tah, rusen: h.tah.motorak, S: h.S, snd: h.snd, ev: this.ev, nastupili: () => h.radio('Sprievodca', 'Všetci cestujúci sú v náhradnom vlaku, odchádzajú. Ďakujem za pomoc.'), hotovo: () => { this.nah = null; this.presli(0); } });
+    if (this.nah.start()) h.radio('Výpravca', 'Náhradný vlak je na ceste, príde po vašej koľaji. Zostaňte stáť.'); else { this.nah = null; this.caka = 0; this.kresli(); }
+  }
   /** vlak s cestujúcimi stojí na trati: sprievodca hlási, ako to vyzerá vo vozňoch */
-  vlude(dt, v) { const h = this.h; if (v > 0.05 || !h.osoby()) return; const p = this.stoj || 0, n = (this.stoj = p + dt), cez = (t) => p < t && n >= t; if (cez(9)) { h.radio('Sprievodca', 'Cestujúcim som oznámil, že máme poruchu a chvíľu budeme stáť. Zatiaľ sú pokojní.'); h.vagon().porucha(); } else if (cez(55)) h.radio('Sprievodca', 'Ľudia sa pýtajú, kedy pôjdeme, a volajú domov. Roznášam vodu a zapisujem prípoje.'); else if (cez(130)) h.radio('Sprievodca', 'Už sú nervózni, najmä tí, čo prestupujú. Dajte vedieť, hneď ako budete vedieť viac.'); }
+  vlude(dt, v) { const h = this.h; if (this.presi || this.ev || v > 0.05 || !h.osoby()) return; const p = this.stoj || 0, n = (this.stoj = p + dt), cez = (t) => p < t && n >= t; if (cez(9)) { h.radio('Sprievodca', 'Cestujúcim som oznámil, že máme poruchu a chvíľu budeme stáť. Zatiaľ sú pokojní.'); h.vagon().porucha(); } else if (cez(55)) h.radio('Sprievodca', 'Ľudia sa pýtajú, kedy pôjdeme, a volajú domov. Roznášam vodu a zapisujem prípoje.'); else if (cez(130)) h.radio('Sprievodca', 'Už sú nervózni, najmä tí, čo prestupujú. Dajte vedieť, hneď ako budete vedieť viac.'); }
   krok(dt) {
     this.T += dt; const { S, h } = { S: this.h.S, h: this.h }, v = Math.abs(S.v); if (this.z) { this.z.krok(dt); if (!this.z.G) this.z = null; } if (this.ev) { this.ev.krok(dt); if (!this.ev.G) this.ev = null; } if (!S.run || S.sleduj || S.havaria) { if (this.d !== null || this.z) this.reset(); return; }
     if (this.d === null) { this.km += v * dt / 1000; if (this.km < 1) return; this.km -= 1; if ((this.dal -= 1) > 0 || v < 8 || !h.zap()) return; const n = this.najhorsia(); if (n && Math.random() < SANCA * Math.max(0.25, (n[1] - OD) / (1e4 - OD))) this.zacni(...n); return; }
-    this.vlude(dt, v); if (this.od) { this.od.krok(dt); if (!this.od) return; }
+    this.vlude(dt, v); if (this.caka) { if (!this.ev) this.presli(0); else if (this.nah) this.nah.krok(dt); else if (this.ev.namieste) this.nahradny(); } if (this.od) { this.od.krok(dt); if (!this.od) return; }
     if (this.d === 3) { S.power = 0; S.hv = false; } if (this.d === 2 && S.power > 3) S.power = 3;
     if (this.d === 0 && this.stav === 'ide') { this.rych = Math.max(0, this.rych + (v * 3.6 > 42 ? dt : -dt * 0.5)); if (this.rych > 25) { S.emerg = true; S.brake = 10; S.power = 0; if (!this.blok) { this.blok = 1; h.toast('Ložisko sa prehrialo a ochrana vlak zastavuje.', 'bad'); } if (v < 0.05) this.rych = 24; } else this.blok = 0; }
     if (this.stav === 'cesta' || this.stav === 'praca') { if (v > 0.6) { if (this.z) this.z.odidi(false); this.stav = 'ide'; this.g = 0; h.toast('Vlak sa pohol, technik odišiel.', 'bad'); } else if (this.stav === 'cesta' && ((this.z && this.z.namieste) || this.T - this.od > 35)) this.stav = 'praca'; else if (this.stav === 'praca' && (this.g += dt) > PRACA) this.hotovo(); }
@@ -55,7 +63,7 @@ export class Zanedbane {
   }
   kresli() {
     const p = ZANEDBANE[this.d], E = this.el; if (!p) return; const st = Math.abs(this.h.S.v) < 0.05, B = (servis) => `<div class="tl">${servis ? `<button type="button" class="main" data-z="servis"${st ? '' : ' disabled'}>Privolať servis</button>` : ''}<button type="button" ${servis ? '' : 'class="main" '}data-z="odtah"${st ? '' : ' disabled'}>Dať odtiahnuť do depa</button></div>`;
-    const H = `<div class="hl"><b>${p.n}</b><span>Porucha</span></div>` + (this.stav === 'ide' ? `<p>${p.t}${st ? '' : ' Zastav a privolaj servis.'}</p>${B(1)}` : this.stav === 'cesta' ? '<p>Technik je na ceste. Stoj a počkaj.</p>' : this.stav === 'praca' ? `<p>Technik opravuje ${p.r}. Stoj.</p><i><u style="width:${Math.min(100, Math.round(this.g / PRACA * 20) * 5)}%"></u></i>` : this.stav === 'nejde' ? `<p>Na trati sa to opraviť nedá. Vlak odtiahne iný rušeň, jazda sa tým skončí.</p>${B(0)}` : this.stav === 'tahaju' ? '<p>Po vlak prišiel iný rušeň, posunovač ho zavesí a odtiahne vás do depa.</p><div class="tl"><button type="button" data-z="preskoc">Preskočiť</button></div>' : '<p>Chvíľu počkaj…</p>');
-    E.hidden = false; if (H !== this.H) { if (E.querySelector('[data-iste]') && this.stav !== 'odtah' && st) return; this.H = H; E.innerHTML = H; }
+    const H = `<div class="hl"><b>${p.n}</b><span>Porucha</span></div>` + (this.stav === 'ide' ? `<p>${p.t}${st ? '' : ' Zastav a privolaj servis.'}</p>${B(1)}` : this.stav === 'cesta' ? '<p>Technik je na ceste. Stoj a počkaj.</p>' : this.stav === 'praca' ? `<p>Technik opravuje ${p.r}. Stoj.</p><i><u style="width:${Math.min(100, Math.round(this.g / PRACA * 20) * 5)}%"></u></i>` : this.stav === 'nejde' && this.caka ? `<p>${{ ide: 'Cestujúci vystupujú, po trati ide náhradný vlak.', prestup: 'Cestujúci prestupujú do náhradného vlaku.', zavri: 'Všetci nastúpili, náhradný vlak odchádza.', odchod: 'Všetci nastúpili, náhradný vlak odchádza.' }[this.nah ? this.nah.f : ''] || 'Hasiči idú vyviesť cestujúcich z vlaku.'} Stoj.</p><div class="tl"><button type="button" data-z="prestup">Preskočiť prestup</button></div>` : this.stav === 'nejde' ? `<p>Na trati sa to opraviť nedá. Vlak odtiahne iný rušeň, jazda sa tým skončí.</p>${B(0)}` : this.stav === 'tahaju' ? '<p>Po vlak prišiel iný rušeň, posunovač ho zavesí a odtiahne vás do depa.</p><div class="tl"><button type="button" data-z="preskoc">Preskočiť</button></div>' : '<p>Chvíľu počkaj…</p>');
+    E.hidden = false; if (H !== this.H) { if (E.querySelector('[data-iste]') && (this.stav === 'ide' || this.stav === 'nejde') && !this.caka && st) return; this.H = H; E.innerHTML = H; }
   }
 }
