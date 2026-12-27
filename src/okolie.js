@@ -8,9 +8,14 @@ import { popriKolaji } from './odsun.js';
 import { obsad, PriDomoch } from './parkuju.js';
 import { cislo, miesto } from './plan-aut.js';
 import { STAVBY } from './modely/stavby/index.js';
+import { ram, vysadba, postav } from './pred-stanicou.js';
+import { chlad } from './dav-model.js';
 
 const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72, 0.71, 0.67], red: [0.5, 0.2, 0.15], blue: [0.3, 0.4, 0.55], brown: [0.4, 0.3, 0.2], grey: [0.5, 0.5, 0.49], gray: [0.5, 0.5, 0.49], orange: [0.68, 0.42, 0.22], pink: [0.68, 0.5, 0.47], beige: [0.66, 0.6, 0.48] };
 
+/** dvere predlohy stanice vo svete [x, z, polovica šírky] */
+const dvereVo = (m, net) => { const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, X = net.X(m.p[0]), Z = net.Z(m.p[1]); return m.vchody.map(([d, k, u, w]) => { const [a, b] = d === 'N' || d === 'S' ? [u, k] : [k, u]; return [X + a * ux - b * uz, Z + a * uz + b * ux, w / 2]; }); };
+const NIC = { prek: [], stojan: null };
 export class Okolie {
   constructor(scene, net, land) { Object.assign(this, { scene, net, land }); this.d = new Map(); land.okolie = this; this.fl = new Flota(scene, 420); this.doma = new PriDomoch(net, land); }
   reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.doma.reset(); this.kde = this.cam = null; this.land.extra = null; this.land.over = []; this.land.vysadba = []; }
@@ -35,7 +40,7 @@ export class Okolie {
     for (const p of d.voda || []) E.water.push(feat(p.map((q) => this.xy(q)), 3, 'river'));
     for (const p of d.travniky || []) E.landcover.push(feat(p.map((q) => this.xy(q)), 3, 'grass'));
     for (const p of d.parkoviska || []) E.landuse.push(feat(p.p.map((q) => this.xy(q)), 3, p.povrch === 'strk' ? 'parking_strk' : p.povrch === 'svetly' ? 'parking_svetly' : 'parking')); for (const p of d.chodniky || []) E.transportation.push(feat(p.p.map((q) => this.xy(q)), 2, 'chodnik'));
-    for (const s of d.vysadba || []) { const [x, z] = this.xy(s.p); this.land.vysadba.push([x, z, s.t, s.s]); } // stromy a kríky na presnom mieste
+    o.R = ram(d, (p) => this.xy(p), o.s); this.land.vysadba.push(...vysadba(d, (p) => this.xy(p), o.s || this.net.stations.find((s) => s.name === d.nazov))); // stromy a kríky na presnom mieste
     for (const b of d.budovy || []) { const [x, z] = this.xy(b.p); this.land.over.push({ x, z, farba: FA[b.farba], h: b.poschodia ? b.poschodia * 3 : 0, valec: b.valec }); }
   }
   build(o) {
@@ -54,6 +59,7 @@ export class Okolie {
       { const V = popriKolaji(this.net, B, (x, y) => { const h = Y(x, y); return h === NIE ? (this.net.yNear(x, y, 20) ?? 0) : h; }); B.length = 0; for (const [x, y, , zle] of V) B.push([x - ox, Y(x, y), y - oz, zle]); } // plot nesmie ísť cez koľaj
       for (let i = 0; i < B.length; i++) { const p = B[i], n = p[3] ? undefined : B[i + 1], P = (o, h) => [o[0], o[1] + h, o[2]]; if (p[1] === NIE || (n && n[1] === NIE)) continue; /* terén pod ním ešte nie je načítaný, okolie sa postaví znova */ if (l.t === 'plot') { b.rod(P(p, -0.3), P(p, 2), 0.03, 0x7f8a85, 5); if (n) for (const h of [0.15, 0.6, 1.05, 1.5, 1.95]) b.rod(P(p, h), P(n, h), 0.008, 0x8b9691, 3); continue; } if (l.t !== 'beton') b.box(p[0], p[1] + 0.25, p[2], 0.1, 0.9, 0.1, 0x7f8689); if (!n) continue;
         const dx = n[0] - p[0], dz = n[2] - p[2], L = Math.hypot(dx, dz) || 1, X = -dz / L, Z = dx / L, S = (o, h, e) => [o[0] + X * e, o[1] + h, o[2] + Z * e], R = l.t === 'beton' ? [[-0.3, -0.2], [-0.3, 0.08], [-0.14, 0.34], [-0.1, 0.86], [0.1, 0.86], [0.14, 0.34], [0.3, 0.08], [0.3, -0.2]] : [[-0.09, 0.44], [-0.15, 0.52], [-0.09, 0.6], [-0.15, 0.68], [-0.09, 0.76], [0.09, 0.76], [0.15, 0.68], [0.09, 0.6], [0.15, 0.52], [0.09, 0.44]], c = l.t === 'beton' ? 0xc3beb1 : 0xa9b0b4; for (let j = 1; j < R.length; j++) { const [e0, h0] = R[j - 1], [e1, h1] = R[j]; b.quad(S(p, h0, e0), S(p, h1, e1), S(n, h1, e1), S(n, h0, e0), c); } } }
+    const R = ram(d, (p) => this.xy(p), st), M = R && [...this.land.world.predl].find((m) => !m.druh && m.nazov === st.name); o.caka = M && !M.vchody ? M : null; if (R && !o.caka) Object.assign(o, postav(R, { b, dvere: M ? dvereVo(M, this.net) : [], ox, oz, Y, NIE, je, zima: chlad() >= 1, volno: (x, z, r) => this.net.near(x, z, 6) > 3.2 + r && !this.land.world.domMapa(x, z, r), zelen: (x, z) => { const a = this.land.at(x, z); return !!a && a[1] >= 60 && a[2] < 90; } })); // drobnosti pred stanicou
     for (const z of d.zastavky || []) { const [x, y, q] = P(z.p); if (!je('zastavka', x, y, q, 1.6, 2.9)) continue; const X = x - ox, Z = q - oz; b.rod([X, y - 0.2, Z], [X, y + 2.7, Z], 0.04, 0x8f9598).box(X, y + 2.45, Z, 0.5, 0.5, 0.04, 0xe8c21c).box(X, y + 1.5, Z + 0.03, 0.42, 0.6, 0.03, 0xf2f2ec); b.box(X + 1.9, y + 0.45, Z, 1.6, 0.06, 0.4, 0x8a5a2c).box(X + 1.3, y + 0.2, Z, 0.08, 0.5, 0.36, 0x3a3f43).box(X + 2.5, y + 0.2, Z, 0.08, 0.5, 0.36, 0x3a3f43); }
     for (const k of d.kontajnery || []) { const [x, y, z] = P(k); if (!je('kontajner', x, y, z, 2.2, 1.6)) continue; [0x2f7a3a, 0x2b62a8, 0xd8b01e].forEach((c, i) => b.box(x - ox + i * 1.35, y + 0.65, z - oz, 1.15, 1.3, 1.0, c).box(x - ox + i * 1.35, y + 1.34, z - oz, 1.2, 0.1, 1.05, 0x2b2e30)); }
     for (const p of d.prechody || []) { const [x, z] = this.xy(p), y = this.net.yNear(x, z, 6); if (y === null) continue; const s = this.net.around(x, z, 6).sort((m, n) => this.net.constructor.segDist(m, x, z) - this.net.constructor.segDist(n, x, z))[0], a = Math.atan2(s[4] - s[2], s[5] - s[3]); { const w = d.prechodPas ? 3.4 : 2.2, c = d.prechodPas ? 0xa39687 : 0x8f8c85; b.box(x - ox, y - 0.09, z - oz, 1.36, 0.16, w, c, a); for (const e of [-1.2, 1.2]) b.box(x - ox + Math.cos(a) * e, y - 0.09, z - oz - Math.sin(a) * e, 0.8, 0.16, w, c, a); if (d.prechodPas) for (const v of [-1, 1]) for (let i = -4; i < 4; i++) { const u = (i + 0.5) * 0.4, V = v * (w / 2 - 0.12); if (Math.abs(Math.abs(u) - 0.75) > 0.12) b.box(x - ox + Math.cos(a) * u + Math.sin(a) * V, y - 0.004, z - oz - Math.sin(a) * u + Math.cos(a) * V, 0.4, 0.012, 0.15, i % 2 ? 0xe2c42e : 0x3b3a36, a); } } }
@@ -65,6 +71,10 @@ export class Okolie {
     obsad(o.cars, this.cas ? this.cas() : 0, this.hod(), { x: 1e9, z: 1e9 }); for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
   }
   vsetkyAuta() { return [...[...this.d.values()].flatMap((q) => q.cars || []), ...this.doma.L]; }
+  /** prekážky a stojan pred stanicou i: ľudia sa im vyhnú, bicykle stoja v stojane */
+  drobne(i) { const s = this.net.stations[i], o = s && this.d.get(s.name); return o && o.G && o.prek ? o : NIC; }
+  /** je bod na chodníku pred stanicou alebo k nemu bližšie než r? */
+  naDlazbe(x, z, r = 0) { for (const o of this.d.values()) { const R = o.R; if (R) for (const p of [R.A, R.B]) { const a = x - p.x, b = z - p.z; if (Math.abs(a * p.u[0] + b * p.u[1]) < p.L / 2 + r && Math.abs(a * p.u[1] - b * p.u[0]) < p.W / 2 + r) return true; } } return false; }
   prekresli() { if (this.kde) this.kresliAuta(...this.kde); }
   hod() { return (this.cesty && this.cesty.hod) ?? 12; }
   /** štyrikrát za sekundu: autá pri domoch po štvorcoch mapy, raz za 2 s výmena áut na miestach, kam hráč nevidí */
@@ -72,7 +82,7 @@ export class Okolie {
     const n = performance.now(); if (n - (this.tp || 0) < 250) return; this.tp = n; let zm = this.doma.krok(c, this.cesty); if (zm || n - (this.to || 0) > 2000) { this.to = n; const t = this.cas ? this.cas() : 0, h = this.hod(); if (obsad(this.doma.L, t, h, c, true)) zm = true; for (const o of this.d.values()) if (o.G && o.cars && obsad(o.cars, t, h, c, false, this.zmenaMiesta)) zm = true; }
     if (!zm) return; if (!this.cam) this.cam = { x: c.x, z: c.z }; this.kresliAuta(...(this.kde || [Math.round(c.x), Math.round(c.z)]));
   }
-  update(c) { this.blizko(c); this.parkuju(c); for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) { if (o.chyba.length && (o.cas = (o.cas || 0) + 1) % 90 === 0 && o.chyba.some(([x, z]) => this.land.at(x, z))) { this.scene.remove(o.G); o.G.traverse((q) => q.geometry && q.geometry.dispose()); this.build(o); } o.G.visible = D < 2300; if (D < 1200) this.auta(o, s); } } }
+  update(c) { this.blizko(c); this.parkuju(c); for (const [nm, o] of this.d) { if (!o.d) continue; const s = o.s || this.net.stations.find((q) => q.name === nm), D = Math.hypot(s.x - c.x, s.z - c.z); if (!o.G && D < 2100 && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150]].every(([a, b]) => this.land.at(s.x + a, s.z + b))) this.build(o); else if (o.G) { if ((o.caka && o.caka.vchody) || (o.chyba.length && (o.cas = (o.cas || 0) + 1) % 90 === 0 && o.chyba.some(([x, z]) => this.land.at(x, z)))) { this.scene.remove(o.G); o.G.traverse((q) => q.geometry && q.geometry.dispose()); this.build(o); } o.G.visible = D < 2300; if (D < 1200) this.auta(o, s); } } }
   /** zaparkované auto nesmie stáť v dome: keď sa domy v okolí postavia, posunie sa vedľa steny, a ak niet miesta, zmizne */
   /** podrobné modely zaparkovaných áut sú len blízko hráča: pri posune o 15 m sa vyberú znova */
   blizko(c) { if (!this.kde || (this.cam && Math.hypot(c.x - this.cam.x, c.z - this.cam.z) < 15)) return; this.cam = { x: c.x, z: c.z }; this.kresliAuta(Math.round(c.x), Math.round(c.z)); }

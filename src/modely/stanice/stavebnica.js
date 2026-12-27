@@ -8,6 +8,8 @@ import { lampaJZ } from '../../trolej.js';
 
 const PI = Math.PI;
 /** F = výška dlažby, OM = omietka, SOK = sokel, vs = výška sokla, RAM = rám okien a dverí, SK = sklo, OD = odkvap, KR = krytina, LEM = hrana strechy */
+/** dvere naposledy postavenej budovy [strana, rovina, stred, šírka]; world.js si ich po postavení odloží k predlohe */
+let VCHODY = []; export const vchody = () => VCHODY;
 export function stavebnica({ F = 0.35, OM = 0xefeee8, SOK = 0x6d6a63, vs = 0.7, RAM = 0xe9e7df, SK = 0x2a3338, OD = 0x9aa1a2, KR = 0x6b4038, LEM = 0x4a3026, DR = 0x5a3a2a } = {}, textMat) {
   const G = new THREE.Group(), b = new Builder(), o = new Mur(1.1), t = new Mur(0.62), svetla = [], lampy = [], X = {};
   const na = X.na = (d, k, u, y, v, w, h, hr, c) => (d === 'N' ? b.box(u, y, k - v, w, h, hr, c) : d === 'S' ? b.box(u, y, k + v, w, h, hr, c) : b.box(d === 'Z' ? k - v : k + v, y, u, hr, h, w, c));
@@ -15,7 +17,7 @@ export function stavebnica({ F = 0.35, OM = 0xefeee8, SOK = 0x6d6a63, vs = 0.7, 
   X.stena = (x0, x1, z0, z1, y1, c = OM, m = o) => { b.box((x0 + x1) / 2, F + vs / 2 - 0.4, (z0 + z1) / 2, x1 - x0 + 0.08, vs + 0.8, z1 - z0 + 0.08, SOK); m.kvader(x0, x1, F + vs, y1, z0, z1, c); };
   /** okno: n = počet krídel, p = priečka hore, mreza, c = rám */
   X.okno = (d, k, u, y, w, h, { n = 2, p = 1, mreza = 0, c = RAM, sam = 0, par = 1 } = {}) => { if (sam) { na(d, k, u, y, 0.005, w + 0.5, h + 0.5, 0.05, sam); } na(d, k, u, y, 0.02, w + 0.12, h + 0.12, 0.07, c); na(d, k, u, y, 0.045, w, h, 0.05, SK); for (let i = 1; i < n; i++) na(d, k, u - w / 2 + w * i / n, y, 0.075, 0.07, h, 0.03, c); if (p) na(d, k, u, y + h * 0.18, 0.075, w, 0.06, 0.03, c); if (par) na(d, k, u, y - h / 2 - 0.1, 0.07, w + 0.22, 0.05, 0.18, OD); if (mreza) { const m = Math.round(w / 0.17); for (let i = 0; i <= m; i++) na(d, k, u - w / 2 + w * i / m, y, 0.12, 0.018, h, 0.018, mreza === 1 ? 0x2b2a29 : mreza); na(d, k, u, y, 0.12, w, 0.025, 0.018, mreza === 1 ? 0x2b2a29 : mreza); } };
-  X.dvere = (d, k, u, w = 1, h = 2.1, { c = DR, sklo = 0, y = F, r = RAM } = {}) => { na(d, k, u, y + h / 2 + 0.03, 0.02, w + 0.16, h + 0.08, 0.07, r); na(d, k, u, y + h / 2, 0.05, w, h, 0.05, c); const n = w > 1.3 ? 2 : 1; if (sklo) for (let i = 0; i < n; i++) na(d, k, u + (i - (n - 1) / 2) * w / n, y + h * 0.6, 0.08, w / n - 0.26, h * 0.6, 0.02, SK); if (n > 1) na(d, k, u, y + h / 2, 0.08, 0.04, h, 0.02, 0x241a15); na(d, k, u + w * 0.08, y + 1.02, 0.1, 0.05, 0.15, 0.05, 0xd5d8d8); };
+  VCHODY = []; X.dvere = (d, k, u, w = 1, h = 2.1, { c = DR, sklo = 0, y = F, r = RAM } = {}) => { if (y < F + 1.5) VCHODY.push([d, k, u, w]); na(d, k, u, y + h / 2 + 0.03, 0.02, w + 0.16, h + 0.08, 0.07, r); na(d, k, u, y + h / 2, 0.05, w, h, 0.05, c); const n = w > 1.3 ? 2 : 1; if (sklo) for (let i = 0; i < n; i++) na(d, k, u + (i - (n - 1) / 2) * w / n, y + h * 0.6, 0.08, w / n - 0.26, h * 0.6, 0.02, SK); if (n > 1) na(d, k, u, y + h / 2, 0.08, 0.04, h, 0.02, 0x241a15); na(d, k, u + w * 0.08, y + 1.02, 0.1, 0.05, 0.15, 0.05, 0xd5d8d8); };
   X.zvod = (x, z, y1, c = OD) => b.rod([x, F, z], [x, y1, z], 0.05, c, 8);
   const P = (os, a, y, c) => (os ? [c, y, a] : [a, y, c]);
   /** trojuholníkový alebo mnohouholníkový štít obojstranne */

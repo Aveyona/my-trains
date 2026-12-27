@@ -31,7 +31,7 @@ export class PriDomoch {
       if (!b || D < 5) continue; let sx = -b.tz, sz = b.tx; if ((h.ax - b.x) * sx + (h.az - b.z) * sz < 0) { sx = -sx; sz = -sz; } const kr = sirka(b.l.f) / 2;
       for (const typ of nah(id, 32) < 0.6 ? [1, 0] : [0, 1]) { // 1 = na príjazde k domu, 0 = pri kraji cesty
         const p = (nah(id, 33) - 0.5) * 9, e = kr + (typ ? 3.1 : 1.2), x = b.x + b.tx * p + sx * e, z = b.z + b.tz * p + sz * e, sm = nah(id, 34) < 0.7, a = typ ? Math.atan2(-sx, -sz) + (sm ? 0 : Math.PI) : Math.atan2(-b.tx, -b.tz) + (sm ? 0 : Math.PI), ux = -Math.sin(a), uz = -Math.cos(a);
-        if ([-2.1, 0, 2.1].some((q) => land.vDome(x + ux * q, z + uz * q, 1)) || net.near(x, z, 8) < 6 || o.some((q) => Math.hypot(q.x - x, q.z - z) < 5.6) || this.naCeste(x, z, ux, uz, lines)) continue; const y = land.y(x, z, null); if (y === null) continue;
+        if ([-2.1, 0, 2.1].some((q) => land.vDome(x + ux * q, z + uz * q, 1) || (land.okolie && land.okolie.naDlazbe(x + ux * q, z + uz * q, 1))) || net.near(x, z, 8) < 6 || o.some((q) => Math.hypot(q.x - x, q.z - z) < 5.6) || this.naCeste(x, z, ux, uz, lines)) continue; const y = land.y(x, z, null); if (y === null) continue;
         const Y = (q, w) => land.y(x + ux * q - uz * w, z + uz * q + ux * w, y), P = Math.atan2(Y(1.4, 0) - Y(-1.4, 0), 2.8), R = Math.atan2(Y(0, 0.78) - Y(0, -0.78), 1.56); if (Math.abs(P) > 0.22 || Math.abs(R) > 0.16) continue;
         const s = stare.get(id); o.push(s && Math.hypot(s.x - x, s.z - z) < 0.5 ? Object.assign(s, { y: y + 0.02, p: P, r: R }) : { id, x, z, y: y + 0.02, a, p: P, r: R, k: 0, c: 0, off: true, nie: true }); break; } }
     return o;

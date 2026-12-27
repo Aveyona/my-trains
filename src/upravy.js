@@ -3,12 +3,12 @@
 
 export const DRUHY = {
   dom: 'Dom', stanica: 'Staničná budova', stavba: 'Stavba', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
-  lavicka: 'Lavička', lampast: 'Lampa na nástupišti', tabula: 'Tabuľa s názvom stanice', pristresok: 'Prístrešok', strecha: 'Strecha nástupišťa', zastavka: 'Autobusová zastávka', stlp: 'Elektrický stĺp', kontajner: 'Kontajnery',
+  lavicka: 'Lavička', lampast: 'Lampa na nástupišti', tabula: 'Tabuľa s názvom stanice', pristresok: 'Prístrešok', strecha: 'Strecha nástupišťa', zastavka: 'Autobusová zastávka', stlp: 'Elektrický stĺp', kontajner: 'Kontajnery', stojan: 'Stojan na bicykle', kos: 'Odpadkový kôš', kvetinac: 'Kvetináč', zabradlie: 'Zábradlie',
   most: 'Železničný most', cmost: 'Cestný most', tunel: 'Tunel', zarazadlo: 'Zarážadlo', auto: 'Zaparkované auto', balik: 'Balík slamy',
   ihrisko: 'Športovisko', tribuna: 'Tribúna', nastupiste: 'Nástupište', navestidlo: 'Návestidlo', priecestie: 'Priecestie', kolaj: 'Koľaj',
 };
 /** druhy, ktoré sa dajú skryť; ostatné majú v hre funkciu */
-const NAST = ['lavicka', 'lampast', 'tabula', 'pristresok', 'strecha'], OKOL = ['zastavka', 'stlp', 'kontajner'];
+const NAST = ['lavicka', 'lampast', 'tabula', 'pristresok', 'strecha'], OKOL = ['zastavka', 'stlp', 'kontajner', 'stojan', 'kos', 'kvetinac', 'zabradlie'];
 export const SKRYT = ['dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'ihrisko', 'tribuna', ...NAST, ...OKOL];
 /** čísla vrstiev kamery v editore; 0 = terén, obloha a svetlá */
 export const VR = { kolaje: 1, trakcia: 2, navestidla: 3, stanice: 4, domy: 5, stromy: 6, upravy: 7 };
