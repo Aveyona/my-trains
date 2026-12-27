@@ -5,24 +5,26 @@ import { Builder } from '../../build.js';
 
 const OC = 0xb9bdbb, RUB = 0x141516, SK = 0x1e2c32, X0 = 1.395, Y0 = 1.21, Y1 = 3.15;
 export const SKLOM = new THREE.MeshLambertMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
-export const HD = { zalam: 0.41, posuv: 0.41, dvoj: 0.82 };
+export const HD = { zalam: 0.41, posuv: 0.41, dvoj: 0.82, nakl: 1.02 };
+/** druh dverí so stredom z: D.nakl = stred širokých nakladacích dverí s plošinou, ostatné sú D.typ */
+export const typZ = (D, z) => (D.nakl !== undefined && D.nakl === z ? 'nakl' : D.typ);
 /** otvory v stene pre dvere so stredmi z: zvonku od prahu, zvnútra od podlahy F */
-export const otvory = (D, y0) => D.z.map((z) => [z - HD[D.typ], z + HD[D.typ], y0, 3.17]);
+export const otvory = (D, y0) => D.z.map((z) => [z - HD[typZ(D, z)], z + HD[typZ(D, z)], y0, 3.17]);
 /** krídla jedných dverí: k = druh pohybu (0, 1 = skladacie, 2 = posuvné), h = záves alebo kraj, d = smer, w = šírka, m = posun */
-const kridla = (typ, z) => { const e = Math.sign(z) || 1; if (typ === 'zalam') return [{ k: 0, h: z - e * 0.405, d: e, w: 0.4, m: e }, { k: 1, h: z - e * 0.405, d: e, w: 0.4, m: e, o: 0.405 }]; if (typ === 'posuv') return [{ k: 2, h: z - 0.4, d: 1, w: 0.8, m: -e * 0.86 }]; return [-1, 1].map((q) => ({ k: 2, h: z, d: q, w: 0.81, m: q * 0.8 })); };
+const kridla = (typ, z) => { const e = Math.sign(z) || 1; if (typ === 'zalam') return [{ k: 0, h: z - e * 0.405, d: e, w: 0.4, m: e }, { k: 1, h: z - e * 0.405, d: e, w: 0.4, m: e, o: 0.405 }]; if (typ === 'posuv') return [{ k: 2, h: z - 0.4, d: 1, w: 0.8, m: -e * 0.86 }]; const n = typ === 'nakl'; return [-1, 1].map((q) => ({ k: 2, h: z, d: q, w: n ? 1.01 : 0.81, m: q * (n ? 0.97 : 0.8) })); };
 /** nakreslí krídlo: x = stred hrúbky, s = strana, pasy = farby zvonku podľa výšky, sklo = 1 → v okne ostane diera (pohľad zvnútra) */
 function kridlo(b, x, s, z0, d, w, pasy, linka, sklo, H, typ) {
-  const zc = z0 + d * w / 2, o0 = 2.08, o1 = 2.95, ow = w > 0.6 ? 0.5 : 0.24, von = x + s * 0.0125, vn = x - s * 0.0125, P = (y0, y1, z, l) => { for (const [a, c, f] of pasy) { const p = Math.max(a, y0), q = Math.min(c, y1); if (q > p) b.box(von, (p + q) / 2, z, 0.015, q - p, l, f); } b.box(vn, (y0 + y1) / 2, z, 0.012, y1 - y0, l, 0xc9ccc8); };
+  const zc = z0 + d * w / 2, o0 = 2.08, o1 = 2.95, ow = w > 0.9 ? 0.36 : w > 0.6 ? 0.5 : 0.24, von = x + s * 0.0125, vn = x - s * 0.0125, P = (y0, y1, z, l) => { for (const [a, c, f] of pasy) { const p = Math.max(a, y0), q = Math.min(c, y1); if (q > p) b.box(von, (p + q) / 2, z, 0.015, q - p, l, f); } b.box(vn, (y0 + y1) / 2, z, 0.012, y1 - y0, l, 0xc9ccc8); };
   P(Y0, o0, zc, w); P(o1, Y1, zc, w); const k = (w - ow) / 2; for (const q of [-1, 1]) P(o0, o1, zc + q * (ow / 2 + k / 2), k);
   for (const y of [o0, o1]) b.box(x, y, zc, 0.042, 0.022, ow + 0.03, RUB); for (const q of [-1, 1]) b.box(x, (o0 + o1) / 2, zc + q * ow / 2, 0.042, o1 - o0, 0.022, RUB); if (!sklo) b.box(x, (o0 + o1) / 2, zc, 0.012, o1 - o0, ow, SK);
   for (const q of [-1, 1]) b.box(x, (Y0 + Y1) / 2, zc + q * (w / 2 - 0.006), 0.034, Y1 - Y0, 0.012, RUB); if (linka) b.box(x + s * 0.022, 1.92, zc, 0.006, 0.025, w, 0xd8b45a);
-  if (H) { const zk = z0 + d * (typ === 'posuv' ? w * 0.86 : w - 0.07); b.box(x + s * 0.035, 1.98, zk, 0.03, 0.2, 0.035, OC).box(x - s * 0.035, 1.98, zk, 0.03, 0.2, 0.035, OC); }
+  if (H) { const zk = z0 + d * (typ === 'posuv' ? w * 0.86 : typ === 'nakl' ? 0.2 : w - 0.07); b.box(x + s * 0.035, 1.98, zk, 0.03, 0.2, 0.035, OC).box(x - s * 0.035, 1.98, zk, 0.03, 0.2, 0.035, OC); }
 }
 /** dvere do siete vozňa; D = { typ, z }, zapíše b.dvr = rozsahy bodov pre pohyb a b.dvv = [{ s, z }] */
 export function dvereVon(b, s, D, pasy, linka) {
-  b.dvr = b.dvr || []; b.dvv = b.dvv || []; const hw = HD[D.typ];
-  for (const z of D.z) { const i = b.dvv.length; b.dvv.push({ s, z, ti: tlVozna(D, s, z), tv: tlacidlo(b, i + 1, { typ: D.typ, hw }, s, z) }); for (const q of [-1, 1]) b.box(s * 1.375, 2.19, z + q * (hw + 0.006), 0.085, 2.0, 0.018, 0x8f9695); b.box(s * 1.375, 3.18, z, 0.085, 0.025, 2 * hw + 0.03, 0x8f9695).box(s * 1.38, 1.195, z, 0.11, 0.03, 2 * hw, 0x6d7375);
-    for (const K of kridla(D.typ, z)) { const n = b.p.length / 3, z0 = K.h + K.d * (K.o || 0); kridlo(b, s * X0, s, z0, K.d, K.w, pasy, linka, 0, K.k !== 0, D.typ); b.dvr.push([n, b.p.length / 3, i + 1, K.k, K.k === 2 ? K.m : K.h, K.k === 2 ? 0 : K.d]); } }
+  b.dvr = b.dvr || []; b.dvv = b.dvv || [];
+  for (const z of D.z) { const i = b.dvv.length, typ = typZ(D, z), hw = HD[typ], nk = typ === 'nakl'; b.dvv.push({ s, z, ...(nk && { hw, pl: 1 }), ti: tlVozna(D, s, z), tv: tlacidlo(b, i + 1, { typ: nk ? 'dvoj' : typ, hw }, s, z) }); for (const q of [-1, 1]) b.box(s * 1.375, 2.19, z + q * (hw + 0.006), 0.085, 2.0, 0.018, 0x8f9695); b.box(s * 1.375, 3.18, z, 0.085, 0.025, 2 * hw + 0.03, 0x8f9695).box(s * 1.38, 1.195, z, 0.11, 0.03, 2 * hw, 0x6d7375);
+    for (const K of kridla(typ, z)) { const n = b.p.length / 3, z0 = K.h + K.d * (K.o || 0); kridlo(b, s * X0, s, z0, K.d, K.w, nk ? D.pasyN || pasy : pasy, linka, 0, K.k !== 0, typ); b.dvr.push([n, b.p.length / 3, i + 1, K.k, K.k === 2 ? K.m : K.h, K.k === 2 ? 0 : K.d]); } }
 }
 /** tlačidlo dverí zvonku do siete b: j = číslo dverí. Na posuvných dverách je na krídle a ide s ním, inak vedľa dverí; keď sú dvere otvorené, svieti nazeleno. Vráti { p, z = o koľko sa s krídlom posunie } */
 export function tlacidlo(b, j, D, s, z) {
@@ -33,9 +35,9 @@ const ZHAS = new THREE.MeshLambertMaterial({ color: 0x26302a }), SVIETI = new TH
 /** tlačidlo dverí vo vozni na mieste p */
 export function gombik(I, p, s, i, na = 0) { const o = new THREE.Mesh(KR0, OBRUC), t = new THREE.Mesh(KR1, ZHAS); o.position.set(...p); t.position.set(p[0] - s * 0.006, p[1], p[2]); if (na) { /* na kryte pri dverách, pozerá sa k ich stredu */ o.rotation.y = t.rotation.y = Math.PI / 2; t.position.set(p[0], p[1], p[2] + na * 0.006); } I.add(o, t); return { i, tl: t }; }
 /** miesto tlačidla vo vozni so spoločnou skriňou */
-export const tlVozna = (D, s, z) => (D.typ === 'dvoj' ? [s * 1.29, 2.2, z + (Math.sign(z) || 1) * 0.96] : [s * 1.325, 2.3, z + (Math.sign(z) || 1) * (HD[D.typ] + 0.1)]);
+export const tlVozna = (D, s, z) => (typZ(D, z) === 'nakl' ? [s * 1.325, 2.3, z + 1.2] : D.typ === 'dvoj' ? [s * 1.29, 2.2, z + (Math.sign(z) || 1) * 0.96] : [s * 1.325, 2.3, z + (Math.sign(z) || 1) * (HD[D.typ] + 0.1)]);
 /** rám dverí z vnútornej strany, zakryje škáru okolo krídel */
-export function ramDveri(b, s, D, F) { const h = HD[D.typ]; for (const z of D.z) { for (const q of [-1, 1]) b.box(s * 1.356, (F + 3.17) / 2, z + q * h, 0.034, 3.17 - F, 0.05, 0x8f9695); b.box(s * 1.356, 3.155, z, 0.034, 0.05, 2 * h + 0.05, 0x8f9695).box(s * 1.35, F + 0.012, z, 0.05, 0.024, 2 * h, 0x6d7375); } }
+export function ramDveri(b, s, D, F) { for (const z of D.z) { const h = HD[typZ(D, z)]; for (const q of [-1, 1]) b.box(s * 1.356, (F + 3.17) / 2, z + q * h, 0.034, 3.17 - F, 0.05, 0x8f9695); b.box(s * 1.356, 3.155, z, 0.034, 0.05, 2 * h + 0.05, 0x8f9695).box(s * 1.35, F + 0.012, z, 0.05, 0.024, 2 * h, 0x6d7375); } }
 /** po zložení siete pridá bodom údaje o pohybe dverí */
 export function pohybDveri(g, b) {
   if (!b.dvr || !b.dvr.length) return g; const ot = b.dvo || 1; const a = new Float32Array(g.attributes.position.count * 4); for (const [n0, n1, i, k, h, d] of b.dvr) for (let n = n0; n < n1; n++) { a[n * 4] = i; a[n * 4 + 1] = k; a[n * 4 + 2] = h * ot; a[n * 4 + 3] = d === 9 ? 9 : d * ot; }
@@ -54,7 +56,7 @@ export function latka(vzor, X = X0) {
 }
 /** krídla pre pohľad zvnútra: [{ i, k, … , g }] vložené do skupiny I */
 export function kridlaVnutri(I, D, dvv, mat) {
-  const o = []; dvv.forEach(({ s, z }, i) => { const K = kridla(D.typ, z), G = []; K.forEach((q, j) => { const g = new THREE.Group(), b = new Builder(); kridlo(b, 0, s, 0, q.d, q.w, D.pasy, D.linka, 1, q.k !== 0, D.typ); const sk = new THREE.Mesh(new THREE.PlaneGeometry(q.w > 0.6 ? 0.5 : 0.24, 0.87), SKLOM); sk.position.set(0, 2.515, q.d * q.w / 2); sk.rotation.y = Math.PI / 2; sk.renderOrder = 4; g.add(new THREE.Mesh(b.build(), mat), sk);
+  const o = []; dvv.forEach(({ s, z }, i) => { const typ = typZ(D, z), K = kridla(typ, z), G = []; K.forEach((q, j) => { const g = new THREE.Group(), b = new Builder(); kridlo(b, 0, s, 0, q.d, q.w, typ === 'nakl' ? D.pasyN || D.pasy : D.pasy, D.linka, 1, q.k !== 0, typ); const sk = new THREE.Mesh(new THREE.PlaneGeometry(q.w > 0.9 ? 0.36 : q.w > 0.6 ? 0.5 : 0.24, 0.87), SKLOM); sk.position.set(0, 2.515, q.d * q.w / 2); sk.rotation.y = Math.PI / 2; sk.renderOrder = 4; g.add(new THREE.Mesh(b.build(), mat), sk);
     if (q.k === 1) { g.position.z = q.d * 0.405; G[0].add(g); } else { g.position.set(s * X0, 0, q.h); I.add(g); } G.push(g); o.push({ i, s, g, q }); }); o.push(gombik(I, tlVozna(D, s, z), s, i)); }); return o;
 }
 const hlad = (x, a, b) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };

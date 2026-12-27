@@ -10,6 +10,7 @@ import { silaBrzdy, vaha } from './brzda.js';
 import { kabinky, dvereWC, ROZ, F, podvozok, naprava, kridlo, predlz } from './modely/vagony/spolocne.js';
 import { Dvere } from './dvere.js';
 import { kridlaJed } from './modely/vagony/dvere-jed.js';
+import { plosiny, poloz as polozPl } from './modely/vagony/plosina.js';
 import { latka, kridlaVnutri, polozKridla } from './modely/vagony/dvere-von.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
@@ -64,7 +65,7 @@ export class Vlak {
       const B = t.m.podv ? [t.m.podv(), t.m.podv()] : [podvozok(), podvozok()]; this.scene.add(G, ...B); const I = new THREE.Group(), dv = []; I.add(new THREE.Mesh(t.vn, LM), new THREE.Mesh(hum, HM), new THREE.Mesh(t.sv, t.svm || SV)); // to isté pre pohľad zvnútra
       const pr = predlz(z.len); for (const e of t.m.bezPrechodu ? [] : t.m.bezMecha ? [-1] : [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * (11.935 + pr), 0.8, 1], ...(t.m.priecky ? t.m.priecky.map((q) => [0, 0.84, e * q, 0.8, 0]) : [[(a + c) / 2, +(c - a).toFixed(2), e * (10.6 + pr), -Math.min(c - a - 0.05, 0.86), 0]])]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
       for (const q of t.m.wc || kabinky(t.m.zadWC || t.m.zad, pr)) { const k = new THREE.Mesh(DWC || (DWC = dvereWC()), LM); k.position.set(q.x - q.s * 0.02, 0, q.z + 0.31); I.add(k); dv.push({ k, ...q, wc: 1, o: 0, chce: 0, tl: -9 }); }
-      const v = { t, z, G, B, I, dv, dvT: telo, nar: new THREE.Vector4(), narM: [telo], narR: 1, hum, seats, lozka, plny, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(celo && { lampy: celo.lampy }), ...(t.m.F && { F: t.m.F, sirka: t.m.sirka }), ...((pr || t.m.dvere) && { dvere: t.m.dvere || [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
+      const v = { t, z, G, B, I, dv, dvT: telo, nar: new THREE.Vector4(), narM: [telo], narR: 1, hum, seats, lozka, plny, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(celo && { lampy: celo.lampy }), ...(t.m.F && { F: t.m.F, sirka: t.m.sirka }), ...((pr || t.m.dvere) && { dvere: t.m.dvere || [-11.2 - pr, 11.2 + pr] }) }; if (t.dvv && t.dvv.some((q) => q.pl)) { const K = new THREE.Group(); G.add(K); v.plG = plosiny(K, t.dvv, LM); v.vnut.push(K); } D += z.len; return v; });
     this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
@@ -216,7 +217,7 @@ export class Vlak {
   // --- prechod vlakom
   vstup(n) { this.car = n; this.vys = null; this.koren.clear(); if (n) for (const i of [n - 1, n, n - 2]) if (this.voz[i] && this.voz[i].I) { const I = this.voz[i].I; I.position.set(0, 0, 0); I.quaternion.identity(); this.koren.add(I); this.kridla(this.voz[i]); } }
   /** vonkajšie dvere vo vnútri vozňa sa postavia, až keď do neho hráč vojde */
-  kridla(v) { if (!v.t.dvv || v.dvK) return; v.dvK = v.t.dvd.jed ? kridlaJed(v.I, v.t.dvd, LM, v.t.dvd.ot) : kridlaVnutri(v.I, v.t.dvd, v.t.dvv, LM); if (v.vd) polozKridla(v.dvK, v.vd.o); }
+  kridla(v) { if (!v.t.dvv || v.dvK) return; v.dvK = v.t.dvd.jed ? kridlaJed(v.I, v.t.dvd, LM, v.t.dvd.ot) : kridlaVnutri(v.I, v.t.dvd, v.t.dvv, LM); if (v.vd) polozKridla(v.dvK, v.vd.o); if (v.plG) { v.plI = plosiny(v.I, v.t.dvv, LM); if (v.vd) polozPl(v.plI, v.vd.pl, v.vd.py); } }
   /** susedné vozne sa v pohľade zvnútra postavia tam, kde naozaj sú (aj v oblúku) */
   susedia() { const A = this.voz[this.car - 1].G, q = A.quaternion.clone().invert(); for (const i of [this.car - 2, this.car]) { const v = this.voz[i]; if (!v || !v.I) continue; v.I.position.copy(v.G.position).sub(A.position).applyQuaternion(q); v.I.quaternion.copy(q).multiply(v.G.quaternion); } }
   /** dvere sa otvoria samy, keď sa blíži hráč alebo sprievodca */
