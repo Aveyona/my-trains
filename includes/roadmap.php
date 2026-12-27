@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.296.0', '27. 12. 2026', 'Kto nastúpi z nástupišťa, prejde vozňom na svoje sedadlo a uloží si batožinu, niekto ostane stáť pri dverách. Pred stanicou si ľudia batožinu zložia a vystúpia práve tí, ktorí čakajú pri dverách. Sprievodca vystúpi z vlaku prvý, dá odchod, nastúpi a potom kontroluje lístky cestujúcich.' ),
 		array( '0.295.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Bratislava – Kúty, Topoľčany – Prievidza a Humenné – Medzilaborce, úseky sú v Map editore hotové' ),
 		array( '0.294.0', '27. 12. 2026', 'Vozeň Res podľa výkresu namiesto zjednodušeného Roos: balíky reziva, nakládka na popruhoch po vrstvách, nový vlak s rezivom' ),
 		array( '0.293.0', '27. 12. 2026', 'Nový vozeň na guľatinu Snps podľa výkresu: deväť párov klaníc, štyri hromady dreva, nakládka po zväzkoch, vlak s guľatinou, misie s drevom' ),
