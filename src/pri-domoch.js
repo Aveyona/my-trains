@@ -94,7 +94,7 @@ export class PriDomoch {
     }
     this.v.length = 0; for (const s of this.A || []) { if (!s.kresli) continue; if (s.lopta) this.hraj(s, T, dt);
       for (const q of s.L) { if (q.A) { const t = q.d / q.v, P = 2 * (t + q.st), e = mod(T + nah(q.h, 12) * 50, P), u = e < t ? e / t : e < t + q.st ? 1 : e < 2 * t + q.st ? 1 - (e - t - q.st) / t : 0, k = hl(u), n = e > t && e < t + q.st ? q.A : q.B; this.posun(q, q.A.x + (q.B.x - q.A.x) * k, q.A.z + (q.B.z - q.A.z) * k, dt, n.x, n.z); } else if (q.r) q.f = T % 10000 * q.r + nah(q.h, 3) * 9; this.v.push(q); } }
-    const G = this.gule.slice(0, 8); G.forEach((g, i) => this.lop.setMatrixAt(i, this.M.makeRotationX(g[3]).setPosition(g[0], g[1], g[2]))); this.lop.count = G.length; this.lop.visible = G.length > 0; if (G.length) this.lop.instanceMatrix.needsUpdate = true;
+    if (this.navyse) this.v.push(...this.navyse); /* zima.js */ const G = this.gule.slice(0, 8); G.forEach((g, i) => this.lop.setMatrixAt(i, this.M.makeRotationX(g[3]).setPosition(g[0], g[1], g[2]))); this.lop.count = G.length; this.lop.visible = G.length > 0; if (G.length) this.lop.instanceMatrix.needsUpdate = true;
   }
 }
 const vnutri = (g, x, z) => { let v = false; for (let i = 0, j = g.length - 2; i < g.length; j = i, i += 2) if ((g[i + 1] > z) !== (g[j + 1] > z) && x < (g[j] - g[i]) * (z - g[i + 1]) / (g[j + 1] - g[i + 1]) + g[i]) v = !v; return v; };

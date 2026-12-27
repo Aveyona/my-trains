@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.337.0', '27. 12. 2026', 'V zime sa deti sánkujú na svahoch pri domoch, vo dvoroch stoja snehuliaci a na ihriskách je klzisko s mantinelom. V horských staniciach čakajú lyžiari s lyžami. Od Mikuláša do Troch kráľov svieti pred stanicami vianočný stromček.' ),
 		array( '0.336.0', '27. 12. 2026', 'Osobné vozne majú skutočné vonkajšie dvere: skladacie, posuvné alebo dvojkrídlové. Klávesom L ich otvoríš z vozňa aj zo zeme a prejdeš nimi, v stanici sa otvárajú cestujúcim' ),
 		array( '0.335.0', '27. 12. 2026', 'Odvoz nákladu z násypky do cieľovej stanice; stromy, lampy a návestidlá už nestoja na cestách, koľajach ani v staničných budovách; stránka Kontrola mapy v administrácii' ),
 		array( '0.334.0', '27. 12. 2026', 'Nový zakrytý výsypný vozeň Uaddgs a misia so substrátom' ),
