@@ -354,6 +354,14 @@
    "n": "Cisterna bez vyhrievania",
    "c": 3500
   },
+  "HAB": {
+   "n": "Veľký vozeň s posuvnými stenami",
+   "c": 5000
+  },
+  "HBB": {
+   "n": "Dvojnápravový vozeň s veľkými stenami",
+   "c": 3800
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400

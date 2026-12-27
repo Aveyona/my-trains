@@ -29,7 +29,7 @@ const PRACE = {
   /* zas = miesto na prekladacom vozni (ten je vždy obyčajný Sgnss) */ SGM: { n: 'spreader', z: [10.81, 4.68, -4.68, -10.81], zas: 6.11, do: 3.76, dl: 2.9, naber: 4.3, prenos: 4.82, poloz: [4.3, 4.3], zvuk: 110 },
   SHI: { n: 'hak', z: [4.2, 0, -4.2], do: 1.82, naber: 4.3, prenos: 4.85, poloz: [4.3, 4.3], zvuk: 60, lr: 2.4 },
   // kryté vozne: dvakrát za vozeň vojde vozík s paletou dnu, z = miesta, kde sa vozeň otvára
-  GAG: VOZIK([0, 0]), GBQ: VOZIK([0, 0]), TAE: VOZIK([0, 0]), HBI: VOZIK([3.18, -3.18]), HAD: VOZIK([5.7, -5.7]), HIR: VOZIK([10.23, 3.79, -3.79, -10.23]), RIL: VOZIK([5, -5]),
+  GAG: VOZIK([0, 0]), GBQ: VOZIK([0, 0]), TAE: VOZIK([0, 0]), HBI: VOZIK([3.18, -3.18]), HAD: VOZIK([5.7, -5.7]), HIR: VOZIK([10.23, 3.79, -3.79, -10.23]), HAB: VOZIK([8.3, 3.1, -3.1, -8.3]), HBB: VOZIK([3.75, -3.75]), RIL: VOZIK([5, -5]),
   TDS: { n: 'dopravnik', z: [2.0, -2.0], zvuk: 60 },
   // ventil = [x, y] prípojky na bližšom boku vozňa, plast = farba čerpacieho stroja
   ZAS: { n: 'cerpadlo', z: [ZV.ZAS], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAE: { n: 'cerpadlo', z: [ZV.ZAE], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAC: { n: 'cerpadlo', z: [0], ventil: [1.2, 0.86], plast: 0x2b66ad, zvuk: 120 },

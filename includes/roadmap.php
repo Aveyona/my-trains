@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.312.0', '27. 12. 2026', 'Nové vozne Habbillns a Hbbillns podľa výkresu: veľké posuvné steny, palety, vlak s posuvnými stenami, vo vlakoch nahradili Gags' ),
 		array( '0.311.0', '27. 12. 2026', 'Skutočné farby fasád pri trati Bratislava – Dunajská Streda – Komárno, úseky sú v Map editore hotové' ),
 		array( '0.310.0', '27. 12. 2026', 'V reštauračnom vozni obsluhuje čašník: berie objednávky a na tácke nosí jedlo od baru k stolom. Keď si sadneš k stolu, príde aj k tebe a vyberieš si z lístka šiestich jedál a nápojov. Hostia prichádzajú z ostatných vozňov a po jedle sa vracajú.' ),
 		array( '0.309.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Prievidza – Horná Štubňa a Brezno – Jesenské, úseky sú v Map editore hotové' ),
