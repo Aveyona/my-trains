@@ -19,7 +19,7 @@ export { SUPRAVY_SERVIS, SUPRAVY_MUV };
 /** poradie za rušňom; IC podľa skutočného radenia IC 402 Šariš z roku 2008 (zelpage.cz): 350, Bp, Bp, Bmp, B, BDs, WRR, Ap, A */
 export const SUBORY = { B: 'velkopriestorovy.js', AP: 'velkopriestorovy.js', BC: 'kupe.js', A: 'kupe.js', BDS: 'kupe.js', LE: 'kupe.js', WL: 'kupe.js', WR: 'restauracny.js', AB: 'kupe.js', BEE: 'kupe.js', BDT: 'velkopriestorovy.js', APE: 'velkopriestorovy.js', ARP: 'velkopriestorovy.js', BMP: 'velkopriestorovy.js', AMP: 'velkopriestorovy.js', DS: 'postovy.js', BT: 'pripojny.js', BDM: 'stredny.js', PV: 'poschodovy.js', PR: 'poschodovy.js', BMZ: 'oddielovy.js', ...Object.fromEntries(Object.keys(NAKLADNE2).map((k) => [k, 'nakladne2.js'])), ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };
 export const SUPRAVY = [
-  { id: 'osobny', nazov: 'Osobný vlak, 8 vozňov', voz: ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'] },
+  { id: 'osobny', nazov: 'Rýchlik, 8 vozňov', voz: ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'] },
   { id: 'pripojne', nazov: 'Osobný vlak s prípojnými vozňami, 3 vozne', voz: ['BT', 'BT', 'BT'] },
   { id: 'regionalny', nazov: 'Regionálny vlak s dlhými vozňami, 4 vozne', voz: ['BDM', 'BDM', 'BDM', 'BT'] },
   { id: 'pushpull', nazov: 'Poschodová súprava push-pull 951, 3 vozne', voz: ['PV', 'PV', 'PR'] },
