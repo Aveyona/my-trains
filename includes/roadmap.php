@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.370.0', '27. 12. 2026', 'Stromy nestoja na ihriskách, lampy pri koľajach majú pätku až po terén a nestoja v zásobníkoch násypiek; zoznam v Kontrole mapy je aktualizovaný' ),
 		array( '0.369.0', '27. 12. 2026', 'Ľudia na nástupišti ustúpia od rýchlo prechádzajúceho vlaku a otočia sa zaň, pri húkaní sa obzrú a deti vlaku zamávajú. Keď sú závory dlho dole, niektorí šoféri vystúpia a počkajú pri aute.' ),
 		array( '0.368.0', '27. 12. 2026', 'Vyššie FPS za jazdy: krajina a okolie trate sa dopredu stavajú po menších kúskoch.' ),
 		array( '0.367.0', '27. 12. 2026', 'Od jari do jesene deti pri trati mávajú idúcemu vlaku, turisti s batohmi idú popri lese a pri ovciach stojí bača. V lete sú na lúkach deky s jedlom a pri domoch sa podvečer opeká.' ),

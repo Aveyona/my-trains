@@ -16,14 +16,20 @@
   const B = L.filter((q) => q.d === 'dom' || q.d === 'stanica' || q.d === 'stavba').map((q) => ({ q, P: q.pts || null })), D = new Map(); for (const b of B) { const q = b.q, n = Math.ceil((q.r + 1) / K), a = Math.floor(q.x / K), c = Math.floor(q.z / K); if (n > 12) continue; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const k = (a + i) + ',' + (c + j); (D.get(k) || D.set(k, []).get(k)).push(b); } }
   const vBud = (x, z, okr) => { for (const b of D.get(bun(x, z)) || []) { if (!b.P || Math.abs(b.q.x - x) > b.q.r + 1 || Math.abs(b.q.z - z) > b.q.r + 1) continue; if (vnutri(b.P, x, z) && hran(b.P, x, z) > okr) return b.q; } return null; }, nb = (q) => q.d === 'dom' ? 'dom' : (q.meno || (q.d === 'stanica' ? 'staničná budova' : 'stavba'));
   const TY = new Map(); for (const q of L) if (q.d === 'lampa' || q.d === 'stoziar' || q.d === 'stlp') { const k = bun(q.x, q.z); (TY.get(k) || TY.set(k, []).get(k)).push(q); }
+  const IH = L.filter((q) => (q.d === 'ihrisko' || q.d === 'tribuna') && q.pts);
   const VOLNE = { strom: 1, lampa: 1, stoziar: 1, stlp: 1, navestidlo: 1, znacka: 1, zastavka: 1, kontajner: 1, auto: 1, tabula: 1, lavicka: 1 };
   for (const q of L) {
     if (!VOLNE[q.d]) continue; const s = q.d === 'strom', a = land.at(q.x, q.z), k = kolaj(q.x, q.z, 6), n = s ? 'strom' : q.d, vk = q.d === 'lampa' || q.d === 'stlp' ? 1.9 : q.d === 'auto' ? 2.4 : s ? 3 : q.d === 'kontajner' ? 2.5 : 1.35;
     if (k < vk) chyba(n + ' na koľaji', q.x, q.z, s ? (q.k ? 'zasadený v editore' : '') : (q.zt || q.kind || ''), k);
     if (q.d !== 'auto' && q.d !== 'znacka' && q.d !== 'stoziar' && q.d !== 'tabula' && q.d !== 'lavicka') { const c = cesta(q.x, q.z); if (c && c[0] < -0.4 && !(q.d === 'lampa' && q.h > 8 && c[1] === 'service')) /* lampy pri koľajach stoja na kraji manipulačnej plochy zámerne */ chyba(n + ' na ceste', q.x, q.z, c[1], -c[0]); }
     if (q.d !== 'tabula' && q.d !== 'lavicka') { const b = vBud(q.x, q.z, 0.35); if (b && !((q.d === 'stoziar' || q.d === 'znacka' || q.d === 'navestidlo' || q.d === 'auto') && b.d === 'stavba')) chyba(n + ' v budove', q.x, q.z, nb(b), hran(b.pts, q.x, q.z)); }
+    if (s && !q.k) { // koruna v budove, strom vo vode a na ihrisku
+      const R = q.r / 0.64; let m = 0; for (const c of okol(D, q.x, q.z)) { const u = c.q; if (!c.P || c.q.h < 2.2 || Math.hypot(u.x - q.x, u.z - q.z) > u.r + R || u.meno) continue; const d = vnutri(c.P, q.x, q.z) ? 0 : hran(c.P, q.x, q.z); m = Math.max(m, R - d); } if (m > Math.max(1, R * 0.35)) chyba('koruna v budove', q.x, q.z, 'koruna ' + (2 * R).toFixed(1).replace('.', ',') + ' m', m);
+      if (a && a[2] > 128) chyba('strom vo vode', q.x, q.z, '', a[2] / 255);
+      for (const g of IH) if (Math.hypot(g.x - q.x, g.z - q.z) < g.r && vnutri(g.pts, q.x, q.z)) { chyba('strom na ihrisku', q.x, q.z, '', hran(g.pts, q.x, q.z)); break; }
+    }
     if (s) for (const t of okol(TY, q.x, q.z)) if (Math.hypot(t.x - q.x, t.z - q.z) < 0.7) { chyba('strom v stĺpe', q.x, q.z, t.d, Math.hypot(t.x - q.x, t.z - q.z)); break; }
-    if (a && (s || q.d === 'lampa' || q.d === 'stlp' || q.d === 'zastavka' || q.d === 'kontajner' || q.d === 'auto')) { const v = q.y - a[0]; if (v > 0.6 || v < -1.2) chyba(n + (v > 0 ? ' vo vzduchu' : ' v zemi'), q.x, q.z, '', v); }
+    if (a && (s || q.d === 'lampa' || q.d === 'stlp' || q.d === 'zastavka' || q.d === 'kontajner' || q.d === 'auto')) { const v = q.y - a[0]; if (v > (q.d === 'lampa' && q.h > 8 ? 2.6 : 0.6) || (v < -1.2 && v > -900)) /* lampy pri koľaji majú hlbokú pätku; pod −900 = terén sa ešte načítava */ chyba(n + (v > 0 ? ' vo vzduchu' : ' v zemi'), q.x, q.z, '', v); }
   }
   // budovy: cez koľaj, cez cestu, cez seba
   const por = new Set();
