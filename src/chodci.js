@@ -37,7 +37,7 @@ export class Chodci {
   /** chodec zo spoločného plánu vyjde na cestu, niekedy vo dvojici */
   zPlanu(p) {
     const { l, h } = p, sir = l.f.pe ? 1.4 : 0.5, u = nah(h, 21), o = p.d * (l.ul ? l.ul + u * 0.25 : (0.25 + u * 0.5) * sir);
-    for (let i = 0, n = nah(h, 22) < 0.4 ? 2 : 1; i < n; i++) this.L.push({ ...this.vzhlad(cislo(h, 23, i)), h, hn: p.hn, pl: p, l, s: p.s - i * (l.ul ? 0.9 : 0.2), d: p.d, o: l.ul ? o : o + i * 0.62 * (o > 0 ? -1 : 1), r: p.r, v: 1, w: 1, f: nah(h, 24, i) * 6, a: null });
+    for (let i = 0, n = nah(h, 22) < 0.4 ? 2 : 1; i < n; i++) this.L.push({ ...this.vzhlad(cislo(h, 23, i)), h: i ? cislo(h, 23, i) : h, dieta: i ? nah(h, 25) < 0.4 : false, hn: p.hn, pl: p, l, s: p.s - i * (l.ul ? 0.9 : 0.2), d: p.d, o: l.ul ? o : o + i * 0.62 * (o > 0 ? -1 : 1), r: p.r, v: 1, w: 1, f: nah(h, 24, i) * 6, a: null });
   }
   dalsia(q) { const e = this.bod(q.l, q.d > 0 ? q.l.len : 0, 0, {}); let n = null, m = -1; for (const l of this.lines) { if (l.g === q.l.g || e.x < l.f.x0 - 3 || e.x > l.f.x1 + 3 || e.z < l.f.z0 - 3 || e.z > l.f.z1 + 3) continue; for (const k of [0, 1]) { const p = this.bod(l, k ? l.len : 0, 0, {}); if (Math.hypot(p.x - e.x, p.z - e.z) >= 2.5) continue; const u = nah(q.h, q.hn, l.kl, k); if (u > m) { m = u; n = { q: l, s: k ? l.len : 0, d: k ? -1 : 1 }; } } } return n; }
   /** na konci cesty nadviaže na susednú, inak sa otočí */

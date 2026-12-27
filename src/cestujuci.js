@@ -6,6 +6,7 @@ import { hash2 } from './nature.js';
 import { Chodci } from './chodci.js';
 import { profilCesty } from './povrch.js';
 import { obsad } from './modely/vagony/ludia.js';
+import { postava, material, podoba, chlad } from './dav-model.js';
 import { nah, cislo, rad, zRetazca, miesto as bodMapy } from './plan-aut.js';
 import { F, R as CERV, CR } from './modely/vagony/spolocne.js';
 
@@ -13,27 +14,6 @@ const DOSAH = 650, RYCH = 1.3, SCH = 1.41, DV = 11.2;
 const PLET = [0xe8b896, 0xdca683, 0xf0c6a6, 0xc98f6a, 0xe3b08c, 0xa8714d], VLASY = [0x2a1c14, 0x4a3020, 0x6b4a2c, 0xb08a50, 0x16120f, 0x9a9690, 0x7a3a1c], HORE = [0x2f4a6b, 0x8c2f2f, 0x3f5f45, 0xc9c3b4, 0x44403c, 0xb77a34, 0x6a4a72, 0x2a7a86, 0xd9d6cf, 0x7a2f4a, 0x54606a, 0xc4a23a], DOLE = [0x24304a, 0x2b2b2e, 0x4c4238, 0x3a4a63, 0x6b6456];
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, P_ = PLET.map(lin), V_ = VLASY.map(lin), H_ = HORE.map(lin), D_ = DOLE.map(lin);
 
-/** postava: ia.x = farba (0 pleť, 1 vrch, 2 nohavice, 3 vlasy, 4 topánky, 5 batožina), ia.y = časť (0 trup, 1–2 nohy, 3–4 ruky, 5 dlhé vlasy, 6 kufor, 7 batoh) */
-function postava() {
-  const p = [], n = [], a = [], V = new THREE.Vector3(), N = new THREE.Vector3();
-  const pridaj = (g, m, col, cast) => { g = g.index ? g.toNonIndexed() : g; const nm = new THREE.Matrix3().getNormalMatrix(m), P = g.attributes.position, Q = g.attributes.normal; for (let i = 0; i < P.count; i++) { V.fromBufferAttribute(P, i).applyMatrix4(m); N.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); p.push(V.x, V.y, V.z); n.push(N.x, N.y, N.z); a.push(col, cast); } };
-  const M = () => new THREE.Matrix4(), gu = (x, y, z, rx, ry, rz, c, k, s = 8, t = 6) => pridaj(new THREE.SphereGeometry(1, s, t), M().makeScale(rx, ry, rz).setPosition(x, y, z), c, k), ty = (A, B, r0, r1, c, k, s = 7) => { const u = new THREE.Vector3(...A), v = new THREE.Vector3(...B), d = v.clone().sub(u), l = d.length(); pridaj(new THREE.CylinderGeometry(r1, r0, l, s, 1, true), M().compose(u.add(v).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)), c, k); }, kv = (x, y, z, w, h, d, c, k) => pridaj(new THREE.BoxGeometry(w, h, d), M().setPosition(x, y, z), c, k);
-  gu(0, 0.93, 0, 0.165, 0.13, 0.12, 2, 0); ty([0, 0.9, 0], [0, 1.4, 0], 0.155, 0.17, 1, 0, 10); gu(0, 1.4, 0, 0.205, 0.095, 0.11, 1, 0); ty([0, 1.42, 0], [0, 1.56, 0], 0.052, 0.048, 0, 0, 6); gu(0, 1.65, -0.005, 0.08, 0.108, 0.095, 0, 0, 10, 8); gu(0, 1.64, -0.1, 0.014, 0.02, 0.016, 0, 0, 4, 3); gu(0, 1.69, 0.018, 0.088, 0.088, 0.096, 3, 0); gu(0, 1.585, 0.055, 0.085, 0.14, 0.055, 3, 5);
-  for (const s of [-1, 1]) { const k = s < 0 ? 1 : 2, r = s < 0 ? 3 : 4; ty([s * 0.09, 0.9, 0], [s * 0.09, 0.46, 0], 0.09, 0.064, 2, k); ty([s * 0.09, 0.47, 0], [s * 0.09, 0.06, 0.01], 0.064, 0.048, 2, k); gu(s * 0.09, 0.045, -0.04, 0.048, 0.045, 0.13, 4, k, 6, 4); gu(s * 0.21, 1.41, 0, 0.066, 0.066, 0.066, 1, r, 6, 4); ty([s * 0.215, 1.41, 0], [s * 0.24, 1.14, 0.01], 0.057, 0.047, 1, r, 6); ty([s * 0.24, 1.15, 0.01], [s * 0.235, 0.9, -0.05], 0.047, 0.035, 1, r, 6); gu(s * 0.235, 0.86, -0.06, 0.035, 0.05, 0.037, 0, r, 5, 4); }
-  kv(0.36, 0.42, 0.16, 0.22, 0.56, 0.36, 5, 6); kv(0.36, 0.86, 0.3, 0.16, 0.34, 0.02, 4, 6); kv(0, 1.2, 0.2, 0.28, 0.42, 0.17, 5, 7);
-  ty([0.2, 1.55, -0.33], [0.2, 2.2, -0.33], 0.012, 0.012, 4, 8, 4); pridaj(new THREE.ConeGeometry(0.58, 0.24, 8, 1, true), M().setPosition(0.12, 2.16, -0.2), 6, 8); // dáždnik
-  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('ia', new THREE.Float32BufferAttribute(a, 2)); return g;
-}
-// poloha v svete a chôdza; rovnaký kúsok pre obraz aj pre tieň
-const HLAV = 'attribute vec2 ia; attribute vec4 im; attribute vec4 iw; attribute vec3 c1,c2,c3,c0; varying vec3 vPo; vec3 kyv(vec3 p,float y,float a){ p.y-=y; float c=cos(a),s=sin(a); p=vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c); p.y+=y; return p; } vec3 otoc(vec3 p){ float c=cos(im.w),s=sin(im.w); return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); }';
-const TELO = 'vec3 q=position; { float a=sin(iw.x)*0.52*iw.y, k=ia.y; if(k==1.0) q=kyv(q,0.88,a); else if(k==2.0) q=kyv(q,0.88,-a); else if(k==3.0) q=kyv(q,1.41,-a*0.85); else if(k==4.0) q=kyv(q,1.41,iw.z>=8.0?2.3:mod(iw.z,4.0)>=2.0?-0.35:a*0.85); if(k==5.0&&mod(iw.z,2.0)<1.0) q=vec3(0.0,1.6,0.0); if(k==6.0&&mod(iw.z,4.0)<2.0) q=vec3(0.0,0.9,0.0); if(k==8.0&&iw.z<8.0) q=vec3(0.0,1.2,0.0); if(k==7.0&&mod(iw.z,8.0)<4.0) q=vec3(0.0,1.2,0.0); q.y+=abs(sin(iw.x))*0.025*iw.y; q*=iw.w; } vec3 transformed=otoc(q)+im.xyz;';
-function material() {
-  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HLAV).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=otoc(normal);').replace('#include <begin_vertex>', TELO + ' vPo=ia.x<0.5?c0:ia.x<1.5?c1:ia.x<2.5?c2:ia.x<3.5?c3:ia.x<4.5?vec3(0.02):ia.x>5.5?c1*0.75+vec3(0.03):c2*0.5+vec3(0.02,0.015,0.012);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo;').replace('#include <color_fragment>', 'diffuseColor.rgb=vPo;'); };
-  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HLAV).replace('#include <begin_vertex>', TELO + ' vPo=vec3(0.0);'); };
-  return [m, d];
-}
 /** otvorené dvere vozňa: tmavý vchod a krídlo odklopené von */
 function dvereG() {
   const p = [], n = [], c = [], kv = (x, y, z, w, h, d, col) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(), k = new THREE.Color(col); for (let i = 0; i < g.attributes.position.count; i++) { p.push(g.attributes.position.getX(i) + x, g.attributes.position.getY(i) + y, g.attributes.position.getZ(i) + z); n.push(g.attributes.normal.getX(i), g.attributes.normal.getY(i), g.attributes.normal.getZ(i)); c.push(k.r, k.g, k.b); } };
@@ -43,13 +23,13 @@ function dvereG() {
 
 export class Cestujuci {
   constructor(scene, world, net, max = 180) {
-    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), sloty: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); const g = this.g = postava(), [m, d] = material(); this.A = {}; this.N = 300;
-    for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3]]) { const a = this.A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
-    const o = this.o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o);
+    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), sloty: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); const [m, d] = material(); this.N = 300; this.S = [1, 0].map((jem) => { const g = postava(jem), A = {};
+    for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3], ['iv', 4]]) { const a = A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
+    const o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o); return { g, A, o, n: 0 }; });
     const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1; this.chodci = new Chodci(world, net, (h) => this.vzhlad(h)); this.chodci.kStanici = (x, z, h) => this.zVozidla(x, z, h); this.chodci.naPerone = (p, x, z, m) => this.naPerone(p, x, z, m);
   }
-  reset() { this.chodci.reset(); this.L = []; this.st.clear(); this.sloty.clear(); this.vl.clear(); this.ob.clear(); this.g.instanceCount = 0; this.dv.count = 0; }
-  zap(on) { this.on = on; this.o.visible = this.dv.visible = on; if (!on) this.reset(); }
+  reset() { this.chodci.reset(); this.L = []; this.st.clear(); this.sloty.clear(); this.vl.clear(); this.ob.clear(); for (const q of this.S) q.g.instanceCount = 0; this.dv.count = 0; }
+  zap(on) { this.on = on; for (const q of this.S) q.o.visible = on; this.dv.visible = on; if (!on) this.reset(); }
 
   // --- nástupište ako rovná plocha
   os(p) { if (p.os) return p.os; let s = 0; const O = p.rows.map((r, i) => { const x = (r[0] + r[2]) / 2, z = (r[1] + r[3]) / 2, W = Math.hypot(r[2] - r[0], r[3] - r[1]) || 1; if (i) { const q = p.rows[i - 1]; s += Math.hypot(x - (q[0] + q[2]) / 2, z - (q[1] + q[3]) / 2); } return { x, z, y: r[4] + 0.38, W, ax: (r[2] - r[0]) / W, az: (r[3] - r[1]) / W, s }; }); return (p.os = { O, L: s, W: O.reduce((a, q) => a + q.W, 0) / O.length }); }
@@ -220,8 +200,12 @@ export class Cestujuci {
     this.L = this.L.filter((q) => !q.koniec); for (const q of nove) this.naBus(q); this.chodci.max = Math.round(this.max / 3); this.chodci.pesi = this.pesi; this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza' || q.pm).concat(this.chodci.L); this.kresli(c);
   }
   kresli(c) {
-    const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, { im, iw, c0, c1, c2, c3 } = this.A; let n = 0; for (const q of this.chodci.L.length ? this.L.concat(this.chodci.L) : this.L) { if (n >= this.N) break; if (q.skry) continue; im.setXYZW(n, q.x - ox, q.y, q.z - oz, q.a); if (q.dz === undefined) q.dz = this.nq(q) < 0.65 && !(q.fl & 2); iw.setXYZW(n, q.f, q.w || 0, q.fl + (this.prsi && q.dz ? 8 : 0), q.m); c0.setXYZ(n, ...q.c0); c1.setXYZ(n, ...q.c1); c2.setXYZ(n, ...q.c2); c3.setXYZ(n, ...q.c3); n++; }
-    this.g.instanceCount = n; for (const a of Object.values(this.A)) a.needsUpdate = true; this.o.position.set(ox, 0, oz); this.o.visible = n > 0 && this.on !== false;
+    const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, zima = chlad(), oko = this.oko || c, bl = this.max > 110 ? 36 : 18; let n = 0; for (const q of this.S) q.n = 0;
+    for (const q of this.chodci.L.length ? this.L.concat(this.chodci.L) : this.L) {
+      if (n >= this.N) break; if (q.skry) continue; const { A, n: i } = this.S[Math.hypot(q.x - oko.x, q.z - oko.z) < bl && this.S[0].n < 32 ? 0 : 1]; this.S[A === this.S[0].A ? 0 : 1].n++; n++; if (q.dz === undefined) q.dz = this.nq(q) < 0.65 && !(q.fl & 2); if (!q.iv || q.ivz !== zima) { q.iv = podoba(q, zima); q.ivz = zima; if (q.iv[4] < 1 && q.c3[0] > 0.2) q.c3 = V_[q.fl & 1 ? 3 : 1]; }
+      A.im.setXYZW(i, q.x - ox, q.y, q.z - oz, q.a); A.iw.setXYZW(i, q.f, q.w || 0, (q.iv[4] < 1 ? q.fl & ~2 : q.fl) + (this.prsi && q.dz ? 8 : 0), q.m * q.iv[4]); A.iv.setXYZW(i, q.iv[0], q.iv[1], q.iv[2], q.iv[3]); A.c0.setXYZ(i, ...q.c0); A.c1.setXYZ(i, ...q.c1); A.c2.setXYZ(i, ...q.c2); A.c3.setXYZ(i, ...q.c3);
+    }
+    for (const q of this.S) { q.g.instanceCount = q.n; if (q.n) for (const a of Object.values(q.A)) a.needsUpdate = true; q.o.position.set(ox, 0, oz); q.o.visible = q.n > 0 && this.on !== false; }
     const M = this._m || (this._m = new THREE.Matrix4()), Q = this._k || (this._k = new THREE.Matrix4()); let k = 0; for (const D of [this.navyse || [], ...[...this.vl.values()].map((z) => z.D || [])]) for (const d of D) { if (k >= 160) break; const o = Math.min(1, d.tv * 2.2); Q.makeRotationY(d.s > 0 ? 0 : Math.PI).scale(new THREE.Vector3(Math.max(0.05, o), 1, 1)).setPosition(d.s * d.sch, d.F - 0.06, d.z); this.dv.setMatrixAt(k++, M.multiplyMatrices(d.w.G.matrixWorld, Q)); } this.dv.count = k; this.dv.instanceMatrix.needsUpdate = true;
   }
 }

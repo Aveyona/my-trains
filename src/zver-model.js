@@ -6,7 +6,7 @@ import * as THREE from 'three';
 // povrch: 0 vlastná farba, 1 srsť, 2 druhá farba, 3 srsť so škvrnami druhej farby
 const SRST = 1, DRUHA = 2, SKVRNY = 3;
 
-class Telo {
+export class Telo {
   constructor(jem) { Object.assign(this, { p: [], c: [], z: [], w: [], i: [], jem }); }
   /** hladká rúra cez prierezy [y, z, polšírka, polvýška, x]; f(u, uhol) môže meniť polomer */
   rura(R, cast, povrch, col, o = {}) {
