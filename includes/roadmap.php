@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.413.0', '27. 12. 2026', 'Rýchlejší výpočet áut, chodcov, mostov a trávy pri staniciach, zaparkované autá sa pripravujú po kúskoch bez trhnutia; opravený pes na vodítku' ),
 		array( '0.412.0', '27. 12. 2026', 'Kostoly: skutočné farby striech pre takmer všetky kostoly pri trati a farby stien podľa fotografií pri ďalších' ),
 		array( '0.411.0', '27. 12. 2026', 'Dážď je výrazne tichší v kabíne aj vonku a s rýchlosťou už tak nesilnie' ),
 		array( '0.410.0', '27. 12. 2026', 'Hru si nainštaluješ ako aplikáciu, položka je v hlavnom menu úplne dole. Kde to prehliadač nevie sám, ukáže sa krátky návod' ),
