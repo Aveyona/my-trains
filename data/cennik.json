@@ -176,87 +176,108 @@
  "v": {
   "B": {
    "n": "Veľkopriestorový vozeň 2. triedy",
-   "c": 7200
+   "c": 7200,
+   "o": 1
   },
   "BC": {
    "n": "Kupéový vozeň 2. triedy",
-   "c": 7500
+   "c": 7500,
+   "o": 1
   },
   "BDS": {
    "n": "Služobný vozeň s batožinovým oddielom",
-   "c": 6900
+   "c": 6900,
+   "o": 1
   },
   "WR": {
    "n": "Reštauračný vozeň",
-   "c": 11700
+   "c": 11700,
+   "o": 1
   },
   "AP": {
    "n": "Veľkopriestorový vozeň 1. triedy",
-   "c": 9900
+   "c": 9900,
+   "o": 1
   },
   "A": {
    "n": "Kupéový vozeň 1. triedy",
-   "c": 9600
+   "c": 9600,
+   "o": 1
   },
   "LE": {
    "n": "Ležadlový vozeň",
-   "c": 10200
+   "c": 10200,
+   "o": 1
   },
   "WL": {
    "n": "Lôžkový vozeň",
-   "c": 12900
+   "c": 12900,
+   "o": 1
   },
   "AB": {
    "n": "Kupéový vozeň 1. a 2. triedy",
-   "c": 8400
+   "c": 8400,
+   "o": 1
   },
   "BEE": {
    "n": "Klimatizovaný kupéový vozeň 2. triedy",
-   "c": 10800
+   "c": 10800,
+   "o": 1
   },
   "BDT": {
    "n": "Klimatizovaný veľkopriestorový vozeň 2. triedy",
-   "c": 10500
+   "c": 10500,
+   "o": 1
   },
   "APE": {
    "n": "Klimatizovaný vozeň 1. triedy",
-   "c": 12900
+   "c": 12900,
+   "o": 1
   },
   "ARP": {
    "n": "Vozeň 1. triedy s bistrom",
-   "c": 14100
+   "c": 14100,
+   "o": 1
   },
   "BMP": {
    "n": "Dlhý veľkopriestorový vozeň 2. triedy",
-   "c": 11400
+   "c": 11400,
+   "o": 1
   },
   "AMP": {
    "n": "Dlhý veľkopriestorový vozeň 1. triedy",
-   "c": 13800
+   "c": 13800,
+   "o": 1
   },
   "DS": {
    "n": "Batožinový a poštový vozeň",
-   "c": 6000
+   "c": 6000,
+   "o": 1
   },
   "BT": {
    "n": "Prípojný vozeň osobného vlaku 2. triedy",
-   "c": 6300
+   "c": 6300,
+   "o": 1
   },
   "BDM": {
    "n": "Regionálny vozeň 2. triedy s dverami v tretinách",
-   "c": 7800
+   "c": 7800,
+   "o": 1
   },
   "PV": {
    "n": "Poschodový vložený vozeň 051",
-   "c": 12600
+   "c": 12600,
+   "o": 1
   },
   "PR": {
    "n": "Poschodový riadiaci vozeň 951",
-   "c": 15600
+   "c": 15600,
+   "o": 1
   },
   "BMZ": {
    "n": "Oddielový klimatizovaný vozeň Bmz",
-   "c": 12000
+   "c": 12000,
+   "o": 1
   },
   "GAG": {
    "n": "Krytý vozeň",

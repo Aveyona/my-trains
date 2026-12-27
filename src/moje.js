@@ -18,15 +18,21 @@ async function nacitaj() {
 /** iný hráč si zmenil vozidlá: načítať znova tie, ktoré už hra pozná */
 export function obnov(K) { for (const k of K) if (rozloz(k) && VZHLAD.has(k)) vypytaj(k); }
 
-/** opotrebenie vlastných vozidiel hráča: kód → [kolesá, brzdy, motor] v stotinách percenta; cudzie vozidlá ho nemajú. Do 30 % sa nič nemení. */
-const OPOT = new Map(), slabne = (kod, i, naj) => { const o = OPOT.get(kod); return o ? naj * Math.max(0, (o[i] - 3000) / 7000) : 0; };
-export const opotrebenie = (kod) => OPOT.get(kod) || [0, 0, 0];
-export function nastavOpotrebenie(kod, o) { OPOT.set(kod, o || [0, 0, 0]); const m = ODVOD.get(kod); if (m) m.prepocitaj(); }
+/** stav vozidiel hráča: kód (pri požičaných typ) → čísla podľa src/stav.js v stotinách percenta. Do 30 % sa nič nemení. */
+const NOVE = Array(10).fill(0), OPOT = new Map(), slabne = (kod, i, naj) => { const o = OPOT.get(kod); return o ? naj * Math.max(0, (o[i] - 3000) / 7000) : 0; };
+export const opotrebenie = (kod) => OPOT.get(kod) || NOVE;
+export function nastavOpotrebenie(kod, o) { OPOT.set(kod, o || NOVE); const m = ODVOD.get(kod) || POZIC.get(kod); if (m) m.prepocitaj(); }
+const POZIC = new Map();
+/** údaje rušňa, na ktorom hráč jazdí: požičaný má vlastnú kópiu zoslabenú stavom, aby sa nemenili vlaky automatiky */
+export function specHraca(m) { if (m.moj) return m.spec; let q = POZIC.get(m.id); if (!q) { q = { spec: { ...m.spec } }; q.prepocitaj = () => { Object.assign(q.spec, m.spec); oslab(q.spec, m.id); }; POZIC.set(m.id, q); } q.prepocitaj(); return q.spec; }
+/** účinnosť bŕzd požičaného vozňa */
+export const brzdaVozna = (id) => (rozloz(id) ? 1 : 1 - slabne(id, 1, 0.25));
 const krat = (o, kluce, k) => { for (const q of kluce) if (o[q]) o[q] *= k; };
+const oslab = (s, kod, vy = 1, br = 1) => { krat(s, ['power', 'force', 'motor'], vy * (1 - slabne(kod, 2, 0.2)) * (1 - slabne(kod, 3, 0.1))); krat(s, ['bv'], br * (1 - slabne(kod, 1, 0.25))); s.opK = slabne(kod, 0, 1); };
 /** model vlastného rušňa odvodený od typu z */
 export function odvodRusen(z, kod) {
   if (ODVOD.has(kod)) return ODVOD.get(kod); const m = Object.create(z); Object.assign(m, { id: kod, zaklad: z.id, moj: true, spec: { ...z.spec } });
-  Object.defineProperty(m, 'nazov', { get: () => vzhlad(kod).m || z.nazov }); m.prepocitaj = () => { const d = VZHLAD.get(kod) || {}; Object.assign(m.spec, z.spec); krat(m.spec, ['power', 'force', 'motor'], (1 + 0.05 * (d.vy || 0)) * (1 - slabne(kod, 2, 0.2))); krat(m.spec, ['bv'], (1 + 0.06 * (d.br || 0)) * (1 - slabne(kod, 1, 0.25))); m.spec.opK = slabne(kod, 0, 1); };
+  Object.defineProperty(m, 'nazov', { get: () => vzhlad(kod).m || z.nazov }); m.prepocitaj = () => { const d = VZHLAD.get(kod) || {}; Object.assign(m.spec, z.spec); oslab(m.spec, kod, 1 + 0.05 * (d.vy || 0), 1 + 0.06 * (d.br || 0)); };
   ODVOD.set(kod, m); vzhlad(kod); m.prepocitaj(); return m;
 }
 /** model vlastného vozňa; roz = rozmery a brzdy tohto kusa */

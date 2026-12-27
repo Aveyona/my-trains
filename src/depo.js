@@ -11,10 +11,11 @@ import { celkom, prejdi, rozloz, dielSek } from './dvojica.js';
 import { Zrkadla, sirkaR } from './zrkadla.js';
 import { postupHtml } from './start.js';
 import { suma } from './misie.js';
-import { lacnejsie, STANICE_S_DEPOM } from './opravy.js';
+import { STANICE_S_DEPOM } from './opravy.js';
+import { CASTI, lacnejsie, najviac, ponuka, treba } from './stav.js';
 import { typ, vzhlad, nastavVzhlad, cenaUprav } from './moje.js';
 
-const OP = ['Kolesá', 'Brzdy', 'Motor'], najviac = (v) => Math.round(Math.max(...(v.op || [0])) / 100);
+const pozic = (G) => G.pozicane || [];
 import { GRAF, PISMA, PRUHY, LAKY, REZIM } from './nalepky.js';
 import { POLIA, model, pouzi, povodne } from './upravy-modelov.js';
 
@@ -30,7 +31,7 @@ export class Depo {
   constructor(h) { this.h = h; this.otv = false; this.dr = new Set(); this.P = { x: 5.6, y: 2.6, z: -13.5, yaw: 0, pitch: 0 }; this.vnutri = null; this.karta = ''; this.co = null; this.up = null; this.sup = null; this.kat = { r: '', v: '' }; this.obch = 'r'; this.html(); }
   get G() { return (this.h.cfg.hrac && this.h.cfg.hrac.garaz) || { vozidla: [], supravy: [], ceny: null }; }
   get penaze() { const p = this.h.cfg.hrac && this.h.cfg.hrac.profil; return p ? p.peniaze : 0; }
-  vozidlo(kod) { return this.G.vozidla.find((v) => v.kod === kod); }
+  vozidlo(kod) { return this.G.vozidla.find((v) => v.kod === kod) || pozic(this.G).find((v) => v.kod === kod); }
   /** cenník úprav do vety */
   cenyText(r) { const C = this.G.ceny || this.h.cfg.cenyUprav, i = r ? 0 : 1; return [['Náter', C.plocha[i] + ' € za plochu'], ['Lak', C.lak[i] + ' €'], ['Nápis', C.text[i] + ' €'], ['Grafity a kresby', C.graf[i] + ' €'], ['Pruh', C.pruh[i] + ' €'], ['Voľný sprej', C.sprej[i] + ' €'], [r ? 'Výkon' : 'Vnútro', r ? C.vykon[0] + ' % ceny za stupeň' : C.vnutro[1] + ' € za plochu'], ['Brzdy', C.brzdy[i] + ' % ceny za stupeň']]; }
 
@@ -159,16 +160,31 @@ export class Depo {
   async posli(telo, ok) { if (this.caka) return null; this.caka = true; this.el.classList.add('dp-caka'); try { const r = await this.h.api(telo); if (ok) this.sprava(ok(r)); return r; } catch (e) { this.sprava(e.message, true); return null; } finally { this.caka = false; this.el.classList.remove('dp-caka'); } }
 
   /** opotrebenie vozidla a oprava */
-  opot(v) { const o = v.op || [0, 0, 0]; return `<div class="dp-op">${OP.slice(0, v.rusen ? 3 : 2).map((n, i) => `<div class="${o[i] > 7000 ? 'zle' : o[i] > 3000 ? 'str' : ''}"><span>${n}</span><i><u style="width:${Math.max(2, 100 - o[i] / 100)}%"></u></i><span>${Math.round(100 - o[i] / 100)} %</span></div>`).join('')}</div>${v.oprava ? `<div class="dp-g"><button type="button" data-b="oprav">Opraviť za ${suma(v.oprava)}</button></div><p class="dp-p">V depe pri stanici len za ${suma(lacnejsie(v))}.</p>` : ''}`; }
+  opot(v) {
+    const o = v.op || [], C = v.casti || [], ma = (i) => (v.rusen || ![2, 7, 8].includes(i)) && (i < 7 || o[i] > 0) && (i !== 3 || v.rusen || !(VAGONY[v.typ] || {}).nakl);
+    return `${v.oprava ? `<div class="dp-g"><button type="button" class="main" data-b="oprav">Opraviť všetko za ${suma(v.oprava)}</button></div><p class="dp-p">V depe pri stanici to celé stojí ${suma(lacnejsie(v))}.</p>` : ''}<div class="dp-op">${CASTI.map(([n, co], i) => (ma(i) ? `<div class="${o[i] > 7000 ? 'zle' : o[i] > 3000 ? 'str' : ''}"><span>${n}</span><i><u style="width:${Math.max(2, 100 - (o[i] || 0) / 100)}%"></u></i><span>${Math.round(100 - (o[i] || 0) / 100)} %</span>${ponuka(v, i) ? `<button type="button" data-co="${i}">${co} za ${suma(C[i])}</button>` : ''}</div>` : '')).join('')}</div>`;
+  }
+  /** požičané vozidlá, ktoré treba opraviť, a rušne znečistené vo voľnej jazde */
+  uPozicane() {
+    const { esc } = this.h, P = pozic(this.G).filter((v) => v.oprava), Z = this.h.cisti ? this.h.cisti() : [], men = (v) => esc(((v.rusen ? najdiRusen(v.typ) : VAGONY[v.typ]) || { nazov: v.typ }).nazov);
+    return (Z.length ? `<h3>Po voľnej jazde</h3><ul class="dp-zoz">${Z.map((id) => `<li><button type="button" class="dp-pol" data-cisti="${esc(id)}"><span><b>${esc((najdiRusen(id) || { nazov: id }).nazov)}</b><small>znečistený po zrážke</small></span><em>Vyčistiť zadarmo</em></button></li>`).join('')}</ul>` : '')
+      + (P.length ? `<h3>Požičané vozidlá</h3><p class="dp-p">Opotrebúvajú sa jazdou online. Platíš polovicu opravy, druhú platí dopravca.</p><ul class="dp-zoz">${P.map((v) => this.polozka(v.kod, men(v), treba(v) ? 'treba ' + treba(v) : `opotrebenie ${najviac(v)} %`, suma(v.oprava), () => this.opot(v))).join('')}</ul>` : '');
+  }
   // --- moje vozidlá
   uMoje() {
     const { esc, cfg } = this.h, V = this.G.vozidla, rad = (v) => { const m = v.rusen ? najdiRusen(v.kod) : VAGONY[v.kod]; if (!m) return ''; const z = v.rusen ? najdiRusen(v.typ) : VAGONY[v.typ], vl = vzhlad(v.kod).m, s = this.G.supravy.filter((q) => q.voz.includes(v.kod) || q.rus === v.kod).map((q) => q.nazov);
-      return this.polozka(v.kod, esc(m.nazov), esc([vl ? z.nazov : '', s.length ? 'v súprave ' + s.join(', ') : ''].filter(Boolean).join(' · ')), najviac(v) > 30 ? `opotrebenie ${najviac(v)} %` : '', () => `<div class="dp-g"><button type="button" class="main" data-b="uprav">Farby, grafity a úpravy</button>${v.rusen ? '<button type="button" data-b="jazdi">Jazdiť</button>' : ''}${v.rusen || !m.nakl ? '<button type="button" data-b="dnu"></button>' : ''}</div>${this.opot(v)}${this.udaje(m, v.rusen)}<div class="dp-g"><button type="button" data-b="predaj">Predať za ${suma(Math.max(0, Math.round(v.cena * this.G.vykup) - (v.oprava || 0)))}</button></div>`); };
-    if (!cfg.hrac) { this.T.innerHTML = this.login('Vlastné vozidlá sa ukladajú k účtu.'); return; }
-    if (!V.length) { this.T.innerHTML = `<div class="dp-nic"><b>Zatiaľ nemáš vlastné vozidlo</b><p>Kúp si v obchode rušeň alebo vozeň. Farby, nápisy, grafity a vylepšenia si zaplatíš na ňom a uvidia ich všetci hráči online. Vzhľad si môžeš v obchode vyskúšať ešte pred kúpou.</p><button type="button" class="main" data-b="ob">Otvoriť obchod</button></div>`; this.b('ob', () => { this.karta = 'obchod'; this.obsah(); }); return; }
-    const R = V.filter((v) => v.rusen), W = V.filter((v) => !v.rusen); const opr = V.reduce((a, v) => a + (v.oprava || 0), 0), kusov = V.filter((v) => v.oprava).length; this.T.innerHTML = (kusov > 1 ? `<div class="dp-g"><button type="button" data-b="opravv">Opraviť všetko za ${suma(opr)}</button></div>` : '') + (opr ? `<details class="dp-st"><summary>Kde je oprava za polovicu</summary><p class="dp-p">Príď s vlakom do haly depa pri stanici a zastav v nej: ${STANICE_S_DEPOM.map(esc).join(', ')}.</p></details>` : '') + (R.length ? `<h3>Rušne</h3><ul class="dp-zoz">${R.map(rad).join('')}</ul>` : '') + (W.length ? `<h3>Vozne <small>${W.length}</small></h3><ul class="dp-zoz">${W.map(rad).join('')}</ul>` : '') + '<p class="dp-p">S každým iným rušňom a vozňom z hry jazdíš naďalej zadarmo, len ho nemôžeš upraviť.</p>';
-    const oprav = (kod, cena) => this.posli({ akcia: 'oprav', kod, cena }, (r) => 'Opravené, zaplatené ' + suma(r.eur) + '.').then((r) => { if (r) this.obsah(); }); this.b('opravv', () => oprav('', opr)); this.zoznam((id) => this.vozidlo(id).rusen); const v = this.co && this.vozidlo(this.co.id); if (!v) return; this.b('oprav', () => oprav(v.kod, v.oprava)); this.b('uprav', () => this.zacniUpravy(v.kod)); this.b('jazdi', () => this.h.hraj({ rus: v.kod })); this.b('dnu', () => this.vstup(v.rusen ? 'rusen' : 'vozen'));
+      return this.polozka(v.kod, esc(m.nazov), esc([vl ? z.nazov : '', s.length ? 'v súprave ' + s.join(', ') : ''].filter(Boolean).join(' · ')), treba(v) ? 'treba ' + treba(v) : najviac(v) > 30 ? `opotrebenie ${najviac(v)} %` : '', () => `<div class="dp-g"><button type="button" class="main" data-b="uprav">Farby, grafity a úpravy</button>${v.rusen ? '<button type="button" data-b="jazdi">Jazdiť</button>' : ''}${v.rusen || !m.nakl ? '<button type="button" data-b="dnu"></button>' : ''}</div>${this.opot(v)}${this.udaje(m, v.rusen)}<div class="dp-g"><button type="button" data-b="predaj">Predať za ${suma(Math.max(0, Math.round(v.cena * this.G.vykup) - (v.oprava || 0)))}</button></div>`); };
+    if (!cfg.hrac) { this.T.innerHTML = this.login('Vlastné vozidlá sa ukladajú k účtu.') + this.uPozicane(); this.cistenie(); return; }
+    if (!V.length) { this.T.innerHTML = `<div class="dp-nic"><b>Zatiaľ nemáš vlastné vozidlo</b><p>Kúp si v obchode rušeň alebo vozeň. Farby, nápisy, grafity a vylepšenia si zaplatíš na ňom a uvidia ich všetci hráči online. Vzhľad si môžeš v obchode vyskúšať ešte pred kúpou.</p><button type="button" class="main" data-b="ob">Otvoriť obchod</button></div>` + this.uPozicane(); this.b('ob', () => { this.karta = 'obchod'; this.obsah(); }); this.opravnik(); return; }
+    const R = V.filter((v) => v.rusen), W = V.filter((v) => !v.rusen); const Q = [...V, ...pozic(this.G)], opr = Q.reduce((a, v) => a + (v.oprava || 0), 0), kusov = Q.filter((v) => v.oprava).length; this.T.innerHTML = (kusov > 1 ? `<div class="dp-g"><button type="button" data-b="opravv">Opraviť všetko za ${suma(opr)}</button></div>` : '') + (opr ? `<details class="dp-st"><summary>Kde je oprava za polovicu</summary><p class="dp-p">Príď s vlakom do haly depa pri stanici a zastav v nej: ${STANICE_S_DEPOM.map(esc).join(', ')}.</p></details>` : '') + (R.length ? `<h3>Rušne</h3><ul class="dp-zoz">${R.map(rad).join('')}</ul>` : '') + (W.length ? `<h3>Vozne <small>${W.length}</small></h3><ul class="dp-zoz">${W.map(rad).join('')}</ul>` : '') + this.uPozicane() + '<p class="dp-p">S každým iným rušňom a vozňom z hry jazdíš naďalej, len ho nemôžeš upraviť.</p>';
+    this.opravnik(opr); const v = this.co && this.G.vozidla.find((q) => q.kod === this.co.id); if (!v) return; this.b('uprav', () => this.zacniUpravy(v.kod)); this.b('jazdi', () => this.h.hraj({ rus: v.kod })); this.b('dnu', () => this.vstup(v.rusen ? 'rusen' : 'vozen'));
     this.b('predaj', (e) => { if (!e.dataset.iste) { e.dataset.iste = 1; e.textContent = 'Naozaj predať? Úpravy sa stratia'; e.classList.add('zle'); return; } this.posli({ akcia: 'predaj', kod: v.kod }, (r) => 'Predané, na účet pribudlo ' + suma(r.eur) + '.').then((r) => { if (r) { this.vystav({ r: 1, id: v.rusen ? v.typ : this.h.model().id }); this.obsah(); } }); });
+  }
+  cistenie() { this.T.querySelectorAll('[data-cisti]').forEach((b) => { b.onclick = () => { this.h.vycisti(b.dataset.cisti); this.sprava('Vyčistené.'); this.obsah(); }; }); }
+  /** tlačidlá opráv pri otvorenom vozidle */
+  opravnik(opr) {
+    this.cistenie(); const oprav = (kod, cena, co) => this.posli({ akcia: 'oprav', kod, cena, ...(co === undefined ? {} : { co }) }, (r) => 'Hotovo, zaplatené ' + suma(r.eur) + '.').then((r) => { if (r) this.obsah(); }); this.b('opravv', () => oprav('', opr)); this.zoznam((id) => this.vozidlo(id).rusen);
+    const v = this.co && this.vozidlo(this.co.id); if (!v) return; this.b('oprav', () => oprav(v.kod, v.oprava)); this.T.querySelectorAll('[data-co]').forEach((b) => { b.onclick = () => oprav(v.kod, v.casti[+b.dataset.co], +b.dataset.co); });
   }
   // --- obchod
   uObchod() {

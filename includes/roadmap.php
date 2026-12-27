@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.350.0', '27. 12. 2026', 'Po zrážke so zvieraťom, človekom alebo autom ostane na čelnom skle krv, špina alebo prasklina a rušeň potrebuje kontrolu a čistenie. Opotrebúvajú sa všetky rušne aj vozne vrátane požičaných: podvozok, brzdy, motor, elektrina, náter, čistota a pravidelná kontrola. Stav ostáva uložený. Opravy sú v Depe v menu alebo za polovicu v depe pri stanici, spolu aj po jednej.' ),
 		array( '0.349.0', '27. 12. 2026', 'Nový vozeň Sps: plošinový na guľatinu s ôsmimi pármi klaníc. Jazdí vo vlaku s drevom spolu s vozňami Snps, je v misii s drevom aj v posune a nakladá sa bagrom s klieštinami' ),
 		array( '0.348.0', '27. 12. 2026', 'Dvere, ktoré otvoríš alebo zavrieš, vidia aj ostatní hráči online, a to na vlastných, cudzích aj odstavených vozňoch. Opravené: po jazde sa dvere v ďalšej stanici otvoria už na prvé stlačenie' ),
 		array( '0.347.0', '27. 12. 2026', 'Prihlásenie a registrácia priamo v hre: Google, Facebook, Microsoft, prístupový kľúč alebo e-mail a heslo. V menu pribudli tlačidlá Prihlásiť sa, Vytvoriť účet a Odhlásiť sa.' ),

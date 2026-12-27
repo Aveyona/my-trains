@@ -37,7 +37,7 @@ function mytn_garaz_install() {
   cena int(10) unsigned NOT NULL DEFAULT 0,
   cas bigint(20) unsigned NOT NULL DEFAULT 0,
   data longtext NOT NULL,
-  op varchar(20) NOT NULL DEFAULT '',
+  op varchar(90) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   KEY user_id (user_id)
 ) {$wpdb->get_charset_collate()};" );
@@ -218,9 +218,9 @@ function mytn_garaz_stav( $uid ) {
 	global $wpdb;
 	$v = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d ORDER BY rusen DESC, id", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
-		$v[] = array( 'kod' => mytn_garaz_kod( $r ), 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => (int) $r->cena, 'op' => mytn_op( $r ), 'oprava' => mytn_oprava_cena( $r ), 'd' => (object) json_decode( $r->data, true ) );
+		$v[] = mytn_vozidlo_von( $r ) + array( 'd' => (object) json_decode( $r->data, true ) );
 	}
-	return array( 'vozidla' => $v, 'supravy' => mytn_garaz_supravy( $uid ), 'ceny' => MYTN_CENY_UPRAV, 'vykup' => MYTN_VYKUP );
+	return array( 'vozidla' => $v, 'pozicane' => array_values( array_map( 'mytn_vozidlo_von', mytn_pozicane( $uid ) ) ), 'supravy' => mytn_garaz_supravy( $uid ), 'ceny' => MYTN_CENY_UPRAV, 'vykup' => MYTN_VYKUP );
 }
 
 /** Strhne peniaze, len ak ich hráč má. */
@@ -286,7 +286,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		if ( ! empty( $in['stanica'] ) && ! $v ) {
 			return mytn_garaz_chyba( 'Server zatiaľ nevidí tvoj vlak v depe. Počkaj pár sekúnd a skús to znova.', 409 );
 		}
-		$e = mytn_oprav( $uid, (string) ( $in['kod'] ?? '' ), (int) ( $in['cena'] ?? -1 ), $v ? $v[1] : null );
+		$e = mytn_oprav( $uid, (string) ( $in['kod'] ?? '' ), (int) ( $in['cena'] ?? -1 ), $v ? $v[1] : null, isset( $in['co'] ) && is_int( $in['co'] ) ? $in['co'] : null );
 		return is_wp_error( $e ) ? $e : $ok( array( 'eur' => $e ) );
 	}
 	if ( 'uprav' === $a || 'predaj' === $a ) {

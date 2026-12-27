@@ -1,21 +1,19 @@
-// Oprava vlaku v depe pri stanici: vlastný rušeň zastaví v hale a čata opraví jeho aj pripojené vlastné vozne za polovicu ceny depa v menu.
+// Oprava vlaku v depe pri stanici: rušeň zastaví v hale a čata opraví jeho aj pripojené vozne, vlastné aj požičané, za polovicu ceny depa v menu.
 // Cenu aj to, či vlak v depe naozaj stojí, overuje server (includes/opotrebenie.php).
 import { DEPA_STAVBY, DRUHY_HAL } from './modely/stavby/depa.js';
 import { suma } from './misie.js';
 import { useky } from './nakladanie.js';
+import { CASTI, lacnejsie, treba, najviac, ponuka } from './stav.js';
 
-export const ZLAVA = 0.5;
-/** cena opravy vozidla v depe pri stanici, rovnako zaokrúhlená ako na serveri */
-export const lacnejsie = (v) => (v.oprava ? Math.max(1, Math.round(v.oprava * ZLAVA)) : 0);
 /** stanice, pri ktorých je depo */
 export const STANICE_S_DEPOM = [...new Set(DEPA_STAVBY.filter((m) => m.druh === 'depo').map((m) => m.stanica))].sort((a, b) => a.localeCompare(b, 'sk'));
 const CAS = 4, NAKLAD = 40, BLIZKO = 700, km = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
 
 export class Opravy {
-  /** h = { app, S, net, center, esc, toast, snd, vozidla() → vlastné vozidlá vo vlaku, meno(vozidlo), api(telo), prihlaseny, vidno() → server pozná polohu vlaku, volne() → nič dôležitejšie sa nedeje, vlak, misia() → vlak vezie náklad z misie, stroje() → Nakladanie alebo null, ticho() → ukazuje sa panel točne } */
+  /** h = { app, S, net, center, esc, toast, snd, vozidla() → vozidlá vlaku, ktoré majú záznam o stave, cisti() → rušeň je znečistený z voľnej jazdy, vycisti(), meno(vozidlo), api(telo), prihlaseny, vidno() → server pozná polohu vlaku, volne() → nič dôležitejšie sa nedeje, vlak, misia() → vlak vezie náklad z misie, stroje() → Nakladanie alebo null, ticho() → ukazuje sa panel točne } */
   constructor(h) {
     this.h = h; this.t = 0; this.g = -1; this.co = null; this.H = ''; this.d = null; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-opr'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E);
-    E.onclick = (e) => { const q = e.target.closest('[data-n]'); if (q && !this.n) { q.blur(); const v = +q.dataset.n, u = this.h.vlak.uroven; this.n = { vykl: !!v, g: v ? 1 - u : u }; this.t = 0; return; } const b = e.target.closest('[data-k]'); if (!b || this.g >= 0 || this.caka) return; b.blur(); this.zacni(b.dataset.k); };
+    E.onclick = (e) => { const q = e.target.closest('[data-n]'); if (q && !this.n) { q.blur(); const v = +q.dataset.n, u = this.h.vlak.uroven; this.n = { vykl: !!v, g: v ? 1 - u : u }; this.t = 0; return; } if (e.target.closest('[data-z]')) { this.h.vycisti(); this.t = 0; this.h.snd.beep(990, 0.2); this.h.toast('<b>Vyčistené.</b> Vo voľnej jazde zadarmo.', 'ok'); return; } const b = e.target.closest('[data-k]'); if (!b || this.g >= 0 || this.caka) return; b.blur(); this.zacni(b.dataset.k, b.dataset.co === undefined ? undefined : +b.dataset.co); };
   }
   /** najbližšie depo: { m, d = metre od stredu haly, dnu } */
   najdi() {
@@ -38,12 +36,12 @@ export class Opravy {
     if (this.h.misia()) return hl('') + '<p>Vezieš náklad z misie, ten sa vykladá v cieľovej stanici.</p>'; if (!vlak.nakladne.every((w) => D.co.includes(w.t.m.zaklad || w.t.m.id))) return hl('') + `<p>Tu sa nakladajú a vykladajú len ${D.t}.</p>`; if (!stoji) return hl('') + '<p>Zastav, vozne sa tu dajú naložiť aj vyložiť.</p>';
     const u = vlak.uroven; return hl(Math.round(u * 100) + ' % nákladu') + `<div class="tl">${u < 0.99 ? '<button type="button" class="main" data-n="0">Naložiť vlak</button>' : ''}${u > 0.01 ? `<button type="button"${u >= 0.99 ? ' class="main"' : ''} data-n="1">Vyložiť vlak</button>` : ''}</div>`;
   }
-  async zacni(kod) {
+  async zacni(kod, co) {
     this.caka = true; try { await this.h.api({ akcia: 'stav' }); } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); this.caka = false; return; } this.caka = false;
-    const V = this.V.filter((v) => !kod || v.kod === kod); if (!V.length || !this.d || !this.d.dnu) return; this.co = { V, cena: V.reduce((a, v) => a + lacnejsie(v), 0) }; this.g = 0; this.h.snd.beep(660, 0.12);
+    const V = this.V.filter((v) => (!kod || v.kod === kod) && lacnejsie(v, co)); if (!V.length || !this.d || !this.d.dnu) return; this.co = { V, co, cena: V.reduce((a, v) => a + lacnejsie(v, co), 0) }; this.g = 0; this.h.snd.beep(660, 0.12);
   }
   async hotovo() {
-    const { V } = this.co; this.g = -1; this.co = null; this.caka = true; let eur = 0, ch = ''; for (const v of V) { try { const r = await this.h.api({ akcia: 'oprav', stanica: 1, kod: v.kod, cena: lacnejsie(v) }); eur += r.eur; } catch (e) { ch = e.message; break; } }
+    const { V, co } = this.co; this.g = -1; this.co = null; this.caka = true; let eur = 0, ch = ''; for (const v of V) { try { const r = await this.h.api({ akcia: 'oprav', stanica: 1, kod: v.kod, cena: lacnejsie(v, co), ...(co === undefined ? {} : { co }) }); eur += r.eur; } catch (e) { ch = e.message; break; } }
     this.caka = false; if (eur) { this.h.snd.beep(990, 0.2); this.h.toast(`<b>Opravené.</b> Zaplatené ${suma(eur)}, polovica ceny depa v menu.`, 'ok'); } if (ch) this.h.toast(this.h.esc(ch), 'bad');
   }
   krok(dt) {
@@ -51,17 +49,19 @@ export class Opravy {
     if (this.g >= 0 && (!n || !n.dnu || !stoji)) { this.g = -1; this.co = null; this.h.toast('Oprava sa prerušila, vlak musí stáť v depe. Nič si nezaplatil.', 'bad'); }
     if (this.g >= CAS) this.hotovo();
     const m = ide && !(n && n.dnu) ? this.sklad() : null; if (!m) this.n = null; else { const t = this.nakladka(m, stoji, 0.25); this.el.hidden = false; this.el.dataset.s = ''; if (t !== this.H) { this.H = t; this.el.innerHTML = t; } return; }
-    if (!n) { this.el.hidden = true; this.kde = null; return; } if (!n.dnu) this.kde = null; const V = this.V; if (!n.dnu && (!V.length || this.h.ticho())) { this.el.hidden = true; return; }
+    if (!n) { this.el.hidden = true; this.kde = null; return; } if (!n.dnu) this.kde = null; const V = this.V; if (!n.dnu && ((!V.length && !this.h.cisti()) || this.h.ticho())) { this.el.hidden = true; return; }
     if (n.dnu && stoji && this.kde !== n.m && this.h.prihlaseny && this.h.vozidla().length) { this.kde = n.m; this.h.api({ akcia: 'stav' }).catch(() => {}); }
     let t; const hl = (p) => `<div class="hl"><b>${esc(n.m.nazov)}</b><span>${p}</span></div>`;
     if (!n.dnu) t = Math.abs(S.v) > 17 ? '' : hl(km(n.d)) + '<p>Zájdi s rušňom do haly, oprava je tu o polovicu lacnejšia.</p>';
-    else if (this.g >= 0) t = hl(suma(this.co.cena)) + `<p>Čata opravuje kolesá, brzdy a motor. Stoj.</p><i><u style="width:${Math.min(100, Math.round(this.g / CAS * 100))}%"></u></i>`;
-    else if (!this.h.prihlaseny) t = hl('') + '<p>Opravujú sa tu vlastné vozidlá. Najprv sa prihlás.</p>';
-    else if (!this.h.vozidla().length) t = hl('') + '<p>Opravujú sa tu len tvoje vlastné vozidlá. V tomto vlaku žiadne nemáš.</p>';
-    else if (!V.length) t = hl('') + '<p>Tvoje vozidlá sú v poriadku, nie je čo opravovať.</p>';
+    else if (this.g >= 0) t = hl(suma(this.co.cena)) + `<p>${this.co.co === undefined ? 'Čata opravuje, čistí a kontroluje vlak.' : esc(CASTI[this.co.co][0]) + ': čata na tom pracuje.'} Stoj.</p><i><u style="width:${Math.min(100, Math.round(this.g / CAS * 100))}%"></u></i>`;
+    else if (this.h.cisti()) t = hl('') + (stoji ? '<p>Rušeň je po zrážke znečistený.</p><div class="tl"><button type="button" class="main" data-z>Vyčistiť zadarmo</button></div>' : '<p>Zastav a čata rušeň po zrážke vyčistí.</p>');
+    else if (!this.h.prihlaseny || !V.length) t = hl('') + '<p>Vlak je v poriadku, nie je čo opravovať.</p>';
     else if (!stoji) t = hl('') + '<p>Si v depe. Zastav a čata môže začať.</p>';
     else if (!this.h.vidno()) t = hl('') + '<p>Opravu overuje server, ale tvoja poloha je skrytá. V mape online klikni na Na mape ma nevidno.</p>';
-    else { const sp = V.reduce((a, v) => a + lacnejsie(v), 0), pl = V.reduce((a, v) => a + v.oprava, 0), op = (v) => Math.round(Math.max(...(v.op || [0])) / 100); t = hl(suma(sp)) + `<p>Oprava za polovicu, v depe v menu stojí ${suma(pl)}.</p><div class="tl"><button type="button" class="main" data-k="">${V.length > 1 ? 'Opraviť celý vlak' : 'Opraviť ' + esc(this.h.meno(V[0]))} za ${suma(sp)}</button>${V.length > 1 ? V.slice(0, 6).map((v) => `<button type="button" data-k="${esc(v.kod)}">${esc(this.h.meno(v))}, opotrebenie ${op(v)} %: ${suma(lacnejsie(v))}</button>`).join('') : ''}</div>`; }
+    else { // celý vlak, jednotlivé vozidlá a pri rušni aj jednotlivé práce
+      const sp = V.reduce((a, v) => a + lacnejsie(v), 0), pl = V.reduce((a, v) => a + v.oprava, 0), R = V.find((v) => v.rusen), tl = (v, i) => `<button type="button" data-k="${esc(v.kod)}"${i === undefined ? '' : ` data-co="${i}"`}>`;
+      t = hl(suma(sp)) + `<p>Polovica ceny, v depe v menu stojí ${suma(pl)}.</p><div class="tl"><button type="button" class="main" data-k="">${V.length > 1 ? 'Všetko na celom vlaku' : 'Všetko, ' + esc(this.h.meno(V[0]))} za ${suma(sp)}</button>${R ? CASTI.map(([, c], i) => [c, i]).filter(([, i]) => ponuka(R, i)).map(([c, i]) => `${tl(R, i)}${c}: ${suma(lacnejsie(R, i))}</button>`).join('') : ''}${V.length > 1 ? V.filter((v) => !v.rusen).slice(0, 5).map((v) => `${tl(v)}${esc(this.h.meno(v))}, ${treba(v) ? 'treba ' + treba(v) : 'opotrebenie ' + najviac(v) + ' %'}: ${suma(lacnejsie(v))}</button>`).join('') : ''}</div>`;
+    }
     this.el.hidden = !t; this.el.dataset.s = n.dnu ? 'ok' : ''; if (t !== this.H) { this.H = t; this.el.innerHTML = t; }
   }
 }

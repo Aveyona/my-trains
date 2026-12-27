@@ -63,7 +63,7 @@ export class ZverTrat {
 
   // ------------------------------------------------ po strete
   stret(k, v) {
-    const { h } = this; h.snd.hit(Math.min(0.42, (DR[k].dlho ? 0.2 : 0.12) + v / 120), DR[k].dlho ? 60 : 80); if (this.kon) { this.kon.n++; return; } this.kon = { k, n: 1, faza: 'zastav', od: this.T, draha: 0, p: 0 };
+    const { h } = this; if (h.stopy) h.stopy(k, v); h.snd.hit(Math.min(0.42, (DR[k].dlho ? 0.2 : 0.12) + v / 120), DR[k].dlho ? 60 : 80); if (this.kon) { this.kon.n++; return; } this.kon = { k, n: 1, faza: 'zastav', od: this.T, draha: 0, p: 0 };
     setTimeout(() => this.kon && h.radio('Výpravca', `Rozumiem, stret ${DR[k].koho}. Zastavte, skontrolujte rušeň a potom môžete pokračovať. Poľovníkov posielam na miesto.`), 1800);
   }
   krokK(dt) {
