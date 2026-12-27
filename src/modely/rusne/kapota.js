@@ -71,7 +71,7 @@ export const reflektor = (b, x, y, z, e, r, col, h = 0.06) => b.rod([x, y, z - e
 // ---------------------------------------------------------------- maľovanie prístrojov
 /** plátno s prístrojmi; br = jas plechu, pd = podsvietenie */
 export class Maliar {
-  constructor(W, H, mk = 1.6) { this.W = W; this.H = H; this.mk = mk; this.cv = document.createElement('canvas'); this.cv.width = W * mk; this.cv.height = H * mk; this.g = this.cv.getContext('2d'); this.br = 1; this.pd = 0; this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8; }
+  constructor(W, H, mk = 1.6) { this.W = W; this.H = H; this.mk = mk; this.cv = document.createElement('canvas'); this.cv.width = W * mk; this.cv.height = H * mk; this.g = this.cv.getContext('2d', { willReadFrequently: false /* na karte: kópia do obrazu je zadarmo, softvérové plátno stálo 5 ms */ }); this.br = 1; this.pd = 0; this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8; }
   mix(h, k, w = 0) { const n = parseInt(h.slice(1), 16), c = (v, q) => Math.min(255, v * (k + w * q)) | 0; return `rgb(${c(n >> 16, 1)},${c(n >> 8 & 255, 0.8)},${c(n & 255, 0.5)})`; }
   col(h) { return this.mix(h, this.br); } sv(h) { return this.mix(h, this.br, this.pd * 0.62); }
   zac(night, osv, zaklad, zrno) { const { g, W, H, mk } = this; this.br = 1 - night * 0.86; this.pd = night * [0, 0.5, 0.85, 1.2][osv]; g.setTransform(mk, 0, 0, mk, 0, 0); g.textBaseline = 'middle'; g.fillStyle = this.col(zaklad); g.fillRect(0, 0, W, H); for (let i = 0; i < W * H / 420; i++) { g.fillStyle = this.col(zrno[i % 2]); g.fillRect((i * 397) % W, (i * 53) % H, 3, 2); } }

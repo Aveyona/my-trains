@@ -73,7 +73,7 @@ function interier(M) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8f877a, 1.1), sun = new THREE.DirectionalLight(0xffffff, 1.0), lamp = [0, 1, 2, 3].map((i) => { const l = new THREE.PointLight(0xffe2b8, 0, 4, 1.3); l.position.set(0, 2.6, i ? OS + i * 0.01 : OS - 0.4); if (i) l.userData.nic = 1; scene.add(l); return l; }), svit = new THREE.PointLight(0xffb868, 0, 1.1, 1.2); scene.add(hemi, sun, svit); for (const l of lamp.slice(1)) l.position.y = -50;
 
   // --- maľovanie prístrojov; br = jas plechu, pd = podsvietenie
-  const g = cv.getContext('2d'); let br = 1, pd = 0, podpis = '';
+  const g = cv.getContext('2d', { willReadFrequently: false /* na karte: kópia do obrazu je zadarmo, softvérové plátno stálo 5 ms */ }); let br = 1, pd = 0, podpis = '';
   const mix = (h, k, w = 0) => { const n = parseInt(h.slice(1), 16), c = (v, q) => Math.min(255, v * (k + w * q)) | 0; return `rgb(${c(n >> 16, 1)},${c(n >> 8 & 255, 0.8)},${c(n & 255, 0.5)})`; }, col = (h) => mix(h, br), sv = (h) => mix(h, br, pd * 0.62);
   const T = (t, x, y, s, c, a = 'left', w = 600) => { g.font = `${w} ${s}px Arial`; g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y); }, box = (x, y, w, h, c, r = 3) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }, kruh = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }, ciara = (x0, y0, x1, y1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
   /** automobilový prístroj s čiernym ciferníkom */
