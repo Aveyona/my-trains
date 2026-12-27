@@ -54,6 +54,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/prud.js` | tečúca rieka: smer a rýchlosť prúdu, pereje podľa spádu, štrkové lavice a balvany |
 | `src/voda.js` | jazerá a rieky: vodorovná hladina, dno, vlny, priehľadnosť pri brehu a odraz krajiny podľa kvality |
 | `src/trolej.js`, `src/drot.js` | trakčné vedenie, stožiare a tenké drôty |
+| `src/hudba.js`, `assets/hudba-menu.mp3` | hudba v hlavnom menu |
 | `src/rozhlas.js`, `assets/hlasy/` | rozhlas v stanici a vo vlaku skladaný z nahrávok (vytvára `tools/hlasy.py`) |
 | `src/napatie.js`, `assets/napatie.json` | trolej a napätie na každej koľaji, ktorý rušeň po nej môže ísť |
 | `src/zarez.js` | cesty zarezané do svahu |
