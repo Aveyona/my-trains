@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.368.0', '27. 12. 2026', 'Vyššie FPS za jazdy: krajina a okolie trate sa dopredu stavajú po menších kúskoch.' ),
 		array( '0.367.0', '27. 12. 2026', 'Od jari do jesene deti pri trati mávajú idúcemu vlaku, turisti s batohmi idú popri lese a pri ovciach stojí bača. V lete sú na lúkach deky s jedlom a pri domoch sa podvečer opeká.' ),
 		array( '0.366.0', '27. 12. 2026', 'Vozeň na obilie prerobený na skutočný Tdgns: odklápacia strecha pri nakládke, vysypávanie na oba boky; nápisy na Faccs a Uaddgs sa už nehýbu s klapkou' ),
 		array( '0.365.0', '27. 12. 2026', 'Po náraze je na rušni vidno pokrivený pluh a čelník, odreniny a pri silnom náraze aj rozbitý reflektor, na každom type. Vidia to aj ostatní hráči spolu s prachom na karosérii. Predok ti vyrovnajú v depe.' ),
