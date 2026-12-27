@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.387.0', '27. 12. 2026', 'Cez víkend je pri niektorých väčších staniciach trh: stánky, predavači, ľudia s taškami a ráno vykladanie z dodávok. V noci idú ľudia popri trati s baterkou a cestujúci vo vlaku drieme. Pri vode sedí rybár, na brehu stojí volavka a pláva bobor pri svojom hrade.' ),
 		array( '0.386.0', '27. 12. 2026', 'Hrady pri trati: Likava, Strečno, Trenčín, Oravský hrad, Považský hrad, Budatín, Zvolen a Spišský hrad podľa skutočných pôdorysov a fotografií, so skalnými bralami a stromami na svahoch; sú aj v Map editore medzi stavbami' ),
 		array( '0.385.0', '27. 12. 2026', 'Hľadanie obcí a staníc v menu aj na veľkej mape (kláves I) s nastavením trasy' ),
 		array( '0.384.0', '27. 12. 2026', 'Popri koľaji občas kráča pochôdzkar, kontroluje ju a pred vlakom ustúpi a zakýva. Školský výlet nastúpi spolu do jedného vozňa, deti vo vozni vidno a počuť ich reči a po pár zastávkach s učiteľkou vystúpia. Pes pri dome beží popri plote za vlakom, mačka leží na múriku.' ),

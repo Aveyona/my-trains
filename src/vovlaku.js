@@ -2,7 +2,7 @@
 // a dá sa s nimi porozprávať. Beží len vo vozni s hráčom, inde sú cestujúci jedna nehybná sieť (modely/vagony/ludia.js).
 import * as THREE from 'three';
 import { sprievodca, obsad } from './modely/vagony/ludia.js';
-import { HM } from './modely/vagony/materialy.js';
+import { HM, U } from './modely/vagony/materialy.js';
 import { predlz, F } from './modely/vagony/spolocne.js';
 import { Deti, podoba } from './vylet.js';
 import { cislo } from './plan-aut.js';
@@ -110,6 +110,7 @@ export class VoVlaku {
   krok(dt) {
     const K = this.kde(); if (!K) { if (this.W) this.von(); this.v = 0; return; } if (this.W !== K.kto || (this.M && !this.M.parent)) this.vojdi(K); this.K = K; dt = Math.min(dt, 0.1); this.t += dt; if (!this.M) return;
     if (!this.P.hotova) { if (this.P.pracuj(1)) PODLAHY.set(this.kluc, this.P); return; }
+    const Hn = this.h.hod(), noc = (this.noc = Hn > 21.8 || Hn < 4.4); U.uSpi.value = noc ? 0.62 : Hn > 21 || Hn < 5.3 ? 0.25 : 0; // v noci cestujúci drieme
     const v = Math.abs(this.h.rych(K.host)), a = dt > 0 ? (v - this.v) / dt : 0; this.v = v; if (Math.abs(a) < 6) this.a += (a - this.a) * Math.min(1, dt * 2.5); const C = (this.tC = (this.tC || 0) - dt) <= 0 ? ((this.tC = 0.5), (this.ciel = this.h.ciel(K.host))) : this.ciel;
     if (this.a < -0.95 && v > 2 && this.t - this.tB > 45) { this.tB = this.t; this.povedz(vyber(BRZDA)); }
     if (this.nh && v < 0.05 && this.t - this.tNh > (this.nh === 2 ? 4 : 22)) { this.povedz(this.nh-- === 2 ? vyber(['Čo to bolo? Do niečoho sme narazili!', 'Preboha, je niekto zranený?']) : vyber(['Vraj je tu nehoda, vonku stojí polícia.', 'Hlavne, že sa nám nič nestalo.', 'Zavolám domov, že prídem neskôr.'])); this.tR = this.t; }
@@ -117,7 +118,7 @@ export class VoVlaku {
     if (v < 0.05) this.tS += dt; else this.tS = 0; const vSt = C && C.vStanici; if (C && !vSt && this.tS > 50 && this.t - (this.tR ?? -99) > 150) { this.tR = this.t; this.povedz(vyber(STOJI)); }
     // pred stanicou niekoľko ľudí vstane a ide k dverám
     if (C && !vSt && C.s < 70 && v > 1 && this.kon !== C.id) { this.kon = C.id; const S = this.sediaci(); for (let n = Math.min(S.length, 2 + (R() * 3.4 | 0)); n > 0; n--) this.rad.push({ k: S.splice(R() * S.length | 0, 1)[0], stav: 'kdveram', t: this.t + R() * 9, do: this.t + C.s + 100 }); }
-    if ((this.tN -= dt) < 0) { this.tN = 14 + R() * 22; const S = this.sediaci(); if (!vSt && S.length && this.L.length < 2 && !(C && C.s < 90)) this.rad.push({ k: vyber(S), stav: 'prechadzka', t: this.t }); }
+    if ((this.tN -= dt) < 0) { this.tN = (14 + R() * 22) * (this.noc ? 3 : 1); const S = this.sediaci(); if (!vSt && S.length && this.L.length < 2 && !(C && C.s < 90)) this.rad.push({ k: vyber(S), stav: 'prechadzka', t: this.t }); }
     if (this.rad.length) { const i = this.rad.findIndex((r) => this.t >= r.t); if (i >= 0) { const r = this.rad.splice(i, 1)[0]; if (!this.skr.has(r.k) && this.obs.has(r.k)) { const q = this.vstan(r.k, r.stav); if (q) q.do = r.do; } } } // najviac jeden za snímku
     if (vSt && v < 0.05 && this.vystupili.length) { const i = this.vystupili.findIndex((q) => this.t >= q.t); if (i >= 0 && this.L.length < NAJ) { const q = this.vystupili.splice(i, 1)[0]; if (this.obs.has(q.k) && this.skr.has(q.k) && !this.postava(q.k, 'sadnut', false)) this.ukaz(q.k, true); } } // na ich miesta si sadnú noví
     let kon = 0; for (const q of this.L) { this.pohyb(q, dt, v, vSt); kon |= q.koniec; } if (kon) this.L = this.L.filter((q) => { if (q.koniec) this.zrus(q); return !q.koniec; });
@@ -145,6 +146,7 @@ export class VoVlaku {
   veta(n) {
     const C = this.ciel, e = this.h.esc, h = this.h.hod(), poz = h < 9 ? 'Dobré ráno' : h > 18 ? 'Dobrý večer' : 'Dobrý deň'; if (n === 'kdveram') return C ? `Vystupujem v stanici ${e(C.nazov)}. Pustíte ma, prosím?` : 'Vystupujem na najbližšej.'; if (n === 'prechadzka' || n === 'sadnut') return vyber(['Prepáčte, len prejdem.', 'Idem si pretiahnuť nohy.', 'Hľadám si miesto.']);
     const L = [`${poz}. Cestujem domov za rodinou.`, 'Rád sa pozerám z okna, tá krajina je nádherná.', 'Vlakom chodím do práce každý deň.', 'Dnes je tu celkom pokoj, dá sa aj čítať.']; if (!this.K.host) L.push('Vy ste rušňovodič? A kto teraz riadi?'); if (C) { L.push(`Ďalšia stanica je ${e(C.nazov)}, však?`); if (C.mesk > 2) L.push(`Meškáme už ${C.mesk} min. Dúfam, že stihnem prípoj.`, `Meškáme už ${C.mesk} min. Dúfam, že stihnem prípoj.`); else if (C.mesk !== null) L.push('Ideme načas, to sa mi páči.'); }
+    if (this.noc) { const N = ['Tíško, prosím, ľudia spia.', 'Och, asi som zadriemal. Kde sme?', 'Idem z nočnej, už sa teším do postele.', 'Posledný vlak som stihol o chlp.', 'Zobudíte ma, keď budeme na konečnej?']; return vyber(N); }
     if (this.h.prsi()) L.push('V takom daždi som rád, že nešoférujem.'); if (this.v * 3.6 > 110) L.push('To ale letíme!'); if (this.v < 0.05 && !(C && C.vStanici)) L.push('Neviete, prečo stojíme?'); let t; do t = R() * L.length | 0; while (L.length > 1 && L[t] === this.posl); return (this.posl = L[t]);
   }
 }
