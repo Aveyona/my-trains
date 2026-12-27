@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.374.0', '27. 12. 2026', 'Keď sa vlak na trati nedá opraviť, príde po koľaji druhý rušeň, posunovač ho zavesí a vlak odtiahne. Cestujúcich hasiči vyvedú na bezpečné miesto. Pri dlhom státí sprievodca hlási, ako to vyzerá vo vozňoch, a ľudia sa pýtajú a telefonujú.' ),
 		array( '0.373.0', '27. 12. 2026', 'Vozeň Hadgs prerobený podľa výkresu na voľne sypané obilie: tri strešné poklopy, podlahové výsypky, vlastný vlak a miesto v misii s obilím' ),
 		array( '0.372.0', '27. 12. 2026', 'Čadca: zjazd z estakády pri rieke má plynulý sklon s násypom a estakáda je nad podjazdmi dosť vysoko' ),
 		array( '0.371.0', '27. 12. 2026', 'Turistov a diek s jedlom je pri trati menej, aby to vyzeralo prirodzene.' ),

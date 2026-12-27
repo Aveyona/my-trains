@@ -102,6 +102,8 @@ export class VoVlaku {
   cakaju(w, z) { return this.tu(w) ? this.L.filter((e) => (e.stav === 'kdveram' || e.stav === 'postoj') && !e.koniec && Math.abs(e.c[e.c.length - 1][2] - z) < 4).length : 0; }
   /** vlak do niečoho narazil a teraz stojí */
   nehoda() { this.tNh = this.t; this.nh = 2; }
+  /** vlak pre poruchu dlho stojí: ľudia sa pýtajú, telefonujú a niektorí sa prejdú */
+  porucha() { this.po = 4; this.tPo = this.t + 6; }
   povedz(t) { this.h.toast('<b>Cestujúci:</b> ' + t); }
   krok(dt) {
     const K = this.kde(); if (!K) { if (this.W) this.von(); this.v = 0; return; } if (this.W !== K.kto || (this.M && !this.M.parent)) this.vojdi(K); this.K = K; dt = Math.min(dt, 0.1); this.t += dt; if (!this.M) return;
@@ -109,6 +111,7 @@ export class VoVlaku {
     const v = Math.abs(this.h.rych(K.host)), a = dt > 0 ? (v - this.v) / dt : 0; this.v = v; if (Math.abs(a) < 6) this.a += (a - this.a) * Math.min(1, dt * 2.5); const C = (this.tC = (this.tC || 0) - dt) <= 0 ? ((this.tC = 0.5), (this.ciel = this.h.ciel(K.host))) : this.ciel;
     if (this.a < -0.95 && v > 2 && this.t - this.tB > 45) { this.tB = this.t; this.povedz(vyber(BRZDA)); }
     if (this.nh && v < 0.05 && this.t - this.tNh > (this.nh === 2 ? 4 : 22)) { this.povedz(this.nh-- === 2 ? vyber(['Čo to bolo? Do niečoho sme narazili!', 'Preboha, je niekto zranený?']) : vyber(['Vraj je tu nehoda, vonku stojí polícia.', 'Hlavne, že sa nám nič nestalo.', 'Zavolám domov, že prídem neskôr.'])); this.tR = this.t; }
+    if (this.po && v < 0.05 && this.t > this.tPo) { this.povedz([, 'Volám zákazníkovi, že sa stretneme neskôr.', 'Haló, mama? Stojíme v poli, prídem neskôr.', 'Sprievodca, stihneme ešte prípoj?', 'Čo sa deje? Prečo je tu také ticho?'][this.po--]); this.tPo = this.t + 20 + R() * 12; this.tR = this.t; const S = this.sediaci(); if (S.length && this.L.length < 3) this.rad.push({ k: vyber(S), stav: 'prechadzka', t: this.t }); } if (v > 2) this.po = 0;
     if (v < 0.05) this.tS += dt; else this.tS = 0; const vSt = C && C.vStanici; if (C && !vSt && this.tS > 50 && this.t - (this.tR ?? -99) > 150) { this.tR = this.t; this.povedz(vyber(STOJI)); }
     // pred stanicou niekoľko ľudí vstane a ide k dverám
     if (C && !vSt && C.s < 70 && v > 1 && this.kon !== C.id) { this.kon = C.id; const S = this.sediaci(); for (let n = Math.min(S.length, 2 + (R() * 3.4 | 0)); n > 0; n--) this.rad.push({ k: S.splice(R() * S.length | 0, 1)[0], stav: 'kdveram', t: this.t + R() * 9, do: this.t + C.s + 100 }); }
