@@ -2,7 +2,8 @@
 // Rozmery sú odmerané z verejného výkresu výrobcu: 29,59 m cez nárazníky, čapy 2 × 12,025 m, ložná plocha 1,155 m, 18 sklopných tŕňov na článok.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
-import { kontajner, V } from './nakladne.js';
+import { V } from './nakladne.js';
+import { kontajner } from './sgnss.js';
 import { naprava } from './spolocne.js';
 
 const DK = 0x24282a, KRE = 0xe2ded0, KR2 = 0xc9c5b6, OC = 0x8d9394, ZT = 0xe2b51c, PO = 0x33383b, CEL = 14.175, CAP = 12.025, H = 1.15;
@@ -31,7 +32,7 @@ function clanok(b, e) {
 }
 function sggmrss() {
   const b = new Builder(), nk = b.nk = new Builder(), F = [0x2f7a4a, 0x1f5f9a, 0xb3301f, 0xd98a1e]; nk.casti = []; clanok(b, 1); b.deli = b.p.length / 3; clanok(b, -1);
-  ZK.forEach((z, i) => { kontajner(nk, z, F[i]); nk.casti.push(nk.p.length / 3); }); nk.deli = nk.casti[1]; return b;
+  ZK.forEach((z, i) => { kontajner(nk, z, F[i], undefined, i % 2 ? 1 : -1); nk.casti.push(nk.p.length / 3); }); nk.deli = nk.casti[1]; return b;
 }
 /** stredy štyroch dvadsaťstopových kontajnerov */
 export const ZK = [10.81, 4.68, -4.68, -10.81];

@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.307.0', '27. 12. 2026', 'Vozeň Sgnss podľa výkresu a nové kontajnery 20 a 40 stôp so skutočnými rozmermi, rám žeriava sa prispôsobí dĺžke kontajnera' ),
 		array( '0.306.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Čadca – Skalité a Žilina – Rajec, úseky sú v Map editore hotové' ),
 		array( '0.305.0', '27. 12. 2026', 'Skutočné farby fasád pri trati Brezno – Margecany, úsek je v Map editore hotový' ),
 		array( '0.304.0', '27. 12. 2026', 'Skutočné farby fasád pri trati Čadca – Makov, úsek je v Map editore hotový, doplnené domy v Bratislave, Malackách a Partizánskom' ),

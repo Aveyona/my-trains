@@ -262,10 +262,6 @@
    "n": "Krytý vozeň",
    "c": 3900
   },
-  "SGS": {
-   "n": "Plošinový vozeň s kontajnermi",
-   "c": 4500
-  },
   "LAA": {
    "n": "Vozeň na autá",
    "c": 4600
@@ -317,6 +313,10 @@
   "HIR": {
    "n": "Dvojitý vozeň s posuvnými stenami",
    "c": 5800
+  },
+  "SGS": {
+   "n": "Plošinový vozeň s kontajnermi",
+   "c": 4500
   },
   "SGM": {
    "n": "Kĺbový vozeň na kontajnery",
