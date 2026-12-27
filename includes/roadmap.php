@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.274.0', '27. 12. 2026', 'Oddielový klimatizovaný vozeň Bmz ZSSK: 11 oddielov po 6 miest, modré sedadlá so vzorom, presklená chodbička, nová súprava rýchlika' ),
 		array( '0.273.0', '27. 12. 2026', 'Koniec praskania pri jazde: zberač v mraze zaiskrí len občas a potichu, v kabíne a vo vozňoch ho takmer nepočuť' ),
 		array( '0.272.0', '27. 12. 2026', 'Skutočné farby fasád pri trati Žilina – Púchov, úsek je v Map editore hotový' ),
 		array( '0.271.0', '27. 12. 2026', 'Tichšie autá: sirény sanitiek, hasičov a polície v premávke aj klaksóny pri priecestí sú len v pozadí a trúbi sa zriedkavejšie' ),
