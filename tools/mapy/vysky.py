@@ -4,8 +4,14 @@ Zdroj: https://mapterhorn.com, licencie zdrojov https://mapterhorn.com/attributi
 import json, math, os, subprocess, sys
 from shapely.geometry import shape
 D, P = sys.argv[1:3]; U = 'https://download.mapterhorn.com/'
+# výšky sa takmer nemenia: rovnaký výrez z predošlej verzie sa len prepojí, nezaberá miesto a nič sa nesťahuje
+K = os.path.dirname(D.rstrip('/')); STARE = [K + '/' + v for v in sorted(os.listdir(K), reverse=True) if len(v) == 10 and K + '/' + v != D.rstrip('/') and os.path.exists(K + '/' + v + '/.hotovo')]
+rovnaky = lambda s, r: os.path.exists(f'{s}/{r}.geojson') and open(f'{s}/{r}.geojson').read() == open(f'{D}/{r}.geojson').read()
 def vyrez(src, out, region, z0, z1):
     if os.path.exists(out): return
+    for s in STARE:
+        q = s + '/' + os.path.basename(out)
+        if os.path.exists(q) and rovnaky(s, region): os.link(q, out); return
     subprocess.run(['pmtiles', 'extract', U + src, out + '.n', f'--region={D}/{region}.geojson', f'--minzoom={z0}', f'--maxzoom={z1}', '--download-threads=4'], check=True, stdout=subprocess.DEVNULL); os.replace(out + '.n', out)
 print('Sťahujem výšky do diaľky', flush=True); vyrez('planet.pmtiles', D + '/vysky-daleko.pmtiles', 'siroke', 9, 12)
 g = shape(json.load(open(D + '/blizke.geojson'))['features'][0]['geometry']); a, b, c, d = g.bounds; n = 64
