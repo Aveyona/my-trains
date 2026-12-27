@@ -1,6 +1,7 @@
 // Poškodený predok rušňa: náraz pokriví pluh, čelník a nárazníky, odrie čelo a rozbije jeden reflektor. Funguje na každom modeli, mení len kópiu jeho siete.
 import * as THREE from 'three';
 import { Builder } from './build.js';
+import { zlozRohy } from './narazniky.js';
 
 const v = new THREE.Vector3(), n3 = new THREE.Matrix3(), h = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }, hl = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /** hladký šum −1 až 1 */
@@ -9,8 +10,8 @@ const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.Doub
 
 /** L = postavený rušeň, len = jeho dĺžka, k = poškodenie 0 až 1. Druhé volanie s tou istou hodnotou nič nerobí. */
 export function predok(L, len, k) {
-  const st = Math.round(Math.max(0, Math.min(1, k)) * STUPNE); if ((L.predok || 0) === st) return; oprav(L); L.predok = st; if (!st) return; const B = L.body, q = st / STUPNE, I = new THREE.Matrix4(), M = new THREE.Matrix4(), P = (L.predokM = []), zp = -len / 2; B.updateWorldMatrix(true, true); I.copy(B.matrixWorld).invert();
-  const T = []; B.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.userData.nalepka && m.geometry.attributes.position) T.push(m); });
+  const st = Math.round(Math.max(0, Math.min(1, k)) * STUPNE); if ((L.predok || 0) === st) return; zlozRohy(L.body); oprav(L); L.predok = st; if (!st) return; const B = L.body, q = st / STUPNE, I = new THREE.Matrix4(), M = new THREE.Matrix4(), P = (L.predokM = []), zp = -len / 2; B.updateWorldMatrix(true, true); I.copy(B.matrixWorld).invert();
+  const T = []; B.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.userData.nalepka && !m.userData.roh && m.geometry.attributes.position) T.push(m); });
   for (const m of T) {
     const g0 = m.geometry, p0 = g0.attributes.position; if (p0.isInterleavedBufferAttribute) continue; if (!g0.boundingBox) g0.computeBoundingBox(); M.multiplyMatrices(I, m.matrixWorld); if (g0.boundingBox.clone().applyMatrix4(M).min.z > zp + 1.5) continue; const J = M.clone().invert(), a = p0.array.slice(), nr = g0.attributes.normal ? g0.attributes.normal.array.slice() : null; let zm = 0; n3.getNormalMatrix(M);
     for (let i = 0; i < p0.count; i++) { v.fromBufferAttribute(p0, i).applyMatrix4(M); const w = hl((zp + 1.5 - v.z) / 1.35) * hl((2.15 - v.y) / 1.0); if (w < 0.01) continue; zm = 1; const s1 = sum(v.x * 1.5 + 3.1, v.y * 1.3, 1), s2 = sum(v.x * 2.1, v.y * 1.7 + 9, 2), bok = 0.55 + 0.45 * hl((v.x + 1.6) / 2.6); v.z += w * q * bok * (0.2 + 0.24 * s1); v.y += w * q * bok * (0.14 * s2 - (v.y < 0.95 ? 0.05 : 0)); v.x += w * q * 0.09 * s1; v.applyMatrix4(J); a[3 * i] = v.x; a[3 * i + 1] = v.y; a[3 * i + 2] = v.z; if (nr) { nr[3 * i] += w * q * s2 * 0.45; nr[3 * i + 1] += w * q * s1 * 0.45; } }
@@ -28,4 +29,4 @@ function svetlo(L, P) {
   const m = L.lamps[0].white; if (!m || !m.isMesh || !m.geometry.attributes.position) return; const g0 = m.geometry, p = g0.attributes.position, ix = g0.index, n = ix ? ix.count : p.count, O = []; for (let i = 0; i + 2 < n; i += 3) { const T = [0, 1, 2].map((k) => (ix ? ix.getX(i + k) : i + k)), x = (p.getX(T[0]) + p.getX(T[1]) + p.getX(T[2])) / 3, y = (p.getY(T[0]) + p.getY(T[1]) + p.getY(T[2])) / 3; if (!(x > 0.25 && y < 2.4)) O.push(...T); }
   if (!O.length || O.length === n) return; const g = new THREE.BufferGeometry(); for (const x in g0.attributes) g.setAttribute(x, g0.attributes[x]); g.setIndex(O); g.userData = { ...g0.userData, hned: 1 }; P.push([m, g0, g]); m.geometry = g; L.predokSv = 1; L.predokH = m.children.filter((o) => o.isSprite && o.position.x > 0.25 && o.position.y < 2.4 && o.userData.v > 0); for (const o of L.predokH) { o.userData.v0 = o.userData.v; o.userData.v = 1e-4; } // zhasne aj žiara
 }
-export function oprav(L) { for (const o of L.predokH || []) o.userData.v = o.userData.v0; L.predokH = null; for (const [m, g0, g] of (L.predokM || []).reverse()) { if (m.geometry === g) m.geometry = g0; for (const k of ['position', 'normal']) if (g.attributes[k] !== g0.attributes[k]) g.deleteAttribute(k); } L.predokM = null; if (L.predokS) { L.body.remove(L.predokS); L.predokS.geometry.dispose(); L.predokS = null; } L.predok = 0; L.predokSv = 0; }
+export function oprav(L) { if (L.predokM) zlozRohy(L.body); for (const o of L.predokH || []) o.userData.v = o.userData.v0; L.predokH = null; for (const [m, g0, g] of (L.predokM || []).reverse()) { if (m.geometry === g) m.geometry = g0; for (const k of ['position', 'normal']) if (g.attributes[k] !== g0.attributes[k]) g.deleteAttribute(k); } L.predokM = null; if (L.predokS) { L.body.remove(L.predokS); L.predokS.geometry.dispose(); L.predokS = null; } L.predok = 0; L.predokSv = 0; }

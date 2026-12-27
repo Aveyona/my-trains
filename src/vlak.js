@@ -1,4 +1,5 @@
 // Súprava: vozne idú presne po stope rušňa (zoznam prejdených hrán), ľudia vo vnútri, sprievodca a prechod vlakom.
+import { rohy, volaRohov } from './narazniky.js';
 import * as THREE from 'three';
 import { VAGONY } from './modely/vagony/index.js';
 import { oknaVozna } from './svetla.js';
@@ -63,7 +64,7 @@ export class Vlak {
       const B = t.m.podv ? [t.m.podv(), t.m.podv()] : [podvozok(), podvozok()]; this.scene.add(G, ...B); const I = new THREE.Group(), dv = []; I.add(new THREE.Mesh(t.vn, LM), new THREE.Mesh(hum, HM), new THREE.Mesh(t.sv, t.svm || SV)); // to isté pre pohľad zvnútra
       const pr = predlz(z.len); for (const e of t.m.bezMecha ? [-1] : [-1, 1]) { const [a, c] = t.m.zad[e < 0 ? 0 : 1]; for (const [x, w, z, posun, typD] of [[0, 0.84, e * (11.935 + pr), 0.8, 1], ...(t.m.priecky ? t.m.priecky.map((q) => [0, 0.84, e * q, 0.8, 0]) : [[(a + c) / 2, +(c - a).toFixed(2), e * (10.6 + pr), -Math.min(c - a - 0.05, 0.86), 0]])]) { const k = new THREE.Group(), g = new THREE.Mesh(SG, LSK); g.scale.x = w - 0.24; g.position.y = F + 1.35; g.renderOrder = 4; k.add(new THREE.Mesh(kr(w), LM), g); k.position.set(x, 0, z); I.add(k); dv.push({ k, x, z, posun, prechod: typD, o: 0, chce: 0 }); } }
       for (const q of t.m.wc || kabinky(t.m.zadWC || t.m.zad, pr)) { const k = new THREE.Mesh(DWC || (DWC = dvereWC()), LM); k.position.set(q.x - q.s * 0.02, 0, q.z + 0.31); I.add(k); dv.push({ k, ...q, wc: 1, o: 0, chce: 0, tl: -9 }); }
-      const v = { t, z, G, B, I, dv, dvT: telo, hum, seats, lozka, plny, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(celo && { lampy: celo.lampy }), ...(t.m.F && { F: t.m.F, sirka: t.m.sirka }), ...((pr || t.m.dvere) && { dvere: t.m.dvere || [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
+      const v = { t, z, G, B, I, dv, dvT: telo, nar: new THREE.Vector4(), narM: [telo], narR: 1, hum, seats, lozka, plny, n: L.n, od: this.spolu ? null : L.od, odL: L.od, vzL: L.vz, sedia: seats.filter((s) => s.plne), D: D + z.len / 2, vnut: [vn, lu, sv], sklo, ...(celo && { lampy: celo.lampy }), ...(t.m.F && { F: t.m.F, sirka: t.m.sirka }), ...((pr || t.m.dvere) && { dvere: t.m.dvere || [-11.2 - pr, 11.2 + pr] }) }; D += z.len; return v; });
     this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
@@ -166,11 +167,21 @@ export class Vlak {
   }
   /** stred čela vozňa vo svete: e = 1 zadný koniec, -1 predný; ry = smer článku */
   static cielo(w, e, o) { const G = w.G, l = e * w.z.len / 2, h = w.H && w.H[e > 0 ? 0 : 1], a = h ? h.rotation.y : 0, x = h ? h.position.x + Math.sin(a) * l : 0, z = h ? h.position.z + Math.cos(a) * l : l, r = G.rotation.y, C = Math.cos(r), S = Math.sin(r); o.x = G.position.x + x * C + z * S; o.z = G.position.z - x * S + z * C; o.ry = r + a; return o; }
-  /** susedné nákladné vozne sa v oblúku opierajú vnútornými nárazníkmi, každý sa stlačí o polovicu */
+  /** susedné vozne a rušeň sa v oblúku opierajú vnútornými nárazníkmi, každý sa stlačí o polovicu */
   narazniky() {
-    const V = this.voz, oko = Vlak.oko; if (!oko) return; for (const w of V) if (w.nar) w.nar.set(0, 0, 0, 0);
-    for (let i = 0; i + 1 < V.length; i++) { const A = V[i], B = V[i + 1]; if (!A.nar || !B.nar || Math.abs(A.G.position.x - oko.x) + Math.abs(A.G.position.z - oko.z) > 180) continue; const a = Vlak.cielo(A, 1, KA), b = Vlak.cielo(B, -1, KB), Sa = Math.sin(a.ry), Ca = Math.cos(a.ry), Cb = Math.cos(b.ry), Sb = Math.sin(b.ry); for (const s of [1, -1]) { const dx = b.x + s * 0.875 * Cb - a.x - s * 0.875 * Ca, dz = b.z - s * 0.875 * Sb - a.z + s * 0.875 * Sa, q = Math.max(0, Math.min(0.12, -(dx * Sa + dz * Ca) / 2)); if (s > 0) { A.nar.x = q; B.nar.z = q; } else { A.nar.y = q; B.nar.w = q; } } }
-    for (const w of V) if (w.nar) { const n = w.nar, on = Math.max(n.x, n.y, n.z, n.w) > 0.012; if (on === !!w.narOn) continue; w.narOn = on; const [m0] = w.narM; if (on && !w.narT) { w.narT0 = m0.material; w.narT = pruzne(m0.material, n, w.z.len / 2); } for (const m of w.narM) m.material = on ? w.narT : w.narT0; }
+    const V = this.voz, oko = Vlak.oko; if (!oko || !V.length) return; for (const w of V) if (w.nar) w.nar.set(0, 0, 0, 0);
+    const daleko = (p) => Math.abs(p.x - oko.x) + Math.abs(p.z - oko.z) > 180, L = this.lokoKoniec(V[0]);
+    for (let i = L ? -1 : 0; i + 1 < V.length; i++) { const A = i < 0 ? L : V[i], B = V[i + 1]; if (!A.nar || !B.nar || daleko(A.G.position)) continue; const a = i < 0 ? L.celo(KA) : Vlak.cielo(A, 1, KA), b = Vlak.cielo(B, -1, KB), Sa = Math.sin(a.ry), Ca = Math.cos(a.ry), Cb = Math.cos(b.ry), Sb = Math.sin(b.ry);
+      for (const s of [1, -1]) { const dx = b.x + s * 0.875 * Cb - a.x - s * 0.875 * Ca, dz = b.z - s * 0.875 * Sb - a.z + s * 0.875 * Sa, q = Math.max(0, Math.min(0.12, (-(dx * Sa + dz * Ca) - (i < 0 ? L.vola : 0)) / 2)); if (s > 0) B.nar.z = q; else B.nar.w = q; if (i < 0) L.nar.setComponent(L.e > 0 ? (s > 0 ? 0 : 1) : (s > 0 ? 3 : 2), q); /* pri obrátenom rušni sú strany naopak */ else if (s > 0) A.nar.x = q; else A.nar.y = q; } }
+    for (const w of L ? [L, ...V] : V) if (w.nar) { const n = w.nar, on = Math.max(n.x, n.y, n.z, n.w) > 0.012; if (w.narR) { for (const m of w.narM) rohy(m, on ? n : null, w.z.len / 2); continue; } if (on === !!w.narOn) continue; w.narOn = on; const [m0] = w.narM; if (on && !w.narT) { w.narT0 = m0.material; w.narT = pruzne(m0.material, n, w.z.len / 2); } for (const m of w.narM) m.material = on ? w.narT : w.narT0; }
+  }
+  /** koniec rušňa (pri dvojdielnom druhého dielu), ku ktorému je pripojený prvý vozeň */
+  lokoKoniec(w) {
+    const s = this.loko, T = this.telo; if (!T || !s || !s.len || !w.nar) return null; /* poloha konca sa počíta z koľaje, karoséria sa pri vlastnom vlaku stavia až neskôr */
+    const D = posunDielu(s), a = this.at(D), b = this.at(D + 2 * s.bogie), k = this.lokK || (this.lokK = {}); this.net.at(a.e, a.s, KA); this.net.at(b.e, b.s, KB); const mx = (KA.x + KB.x) / 2, mz = (KA.z + KB.z) / 2, h = s.len / 2; k.ry = Math.atan2(KB.x - KA.x, KB.z - KA.z); k.x = mx + Math.sin(k.ry) * h; k.z = mz + Math.cos(k.ry) * h;
+    const P = T.userData.druhy || (T.userData.par && T.userData.par.body), od = (o) => Math.hypot(o.position.x - mx, o.position.z - mz), G = P && od(P) < od(T) ? P : T, pol = G.children.find((c) => c.isGroup); let L = this.lokN;
+    if (!L || L.G !== G || L.pol !== pol) { if (L) for (const m of L.narM) rohy(m, null); const M = [], hl = (o, r) => { for (const m of o.children) { if (m.isLOD || m.userData.roh || m.userData.nalepka || m.position.lengthSq() > 1e-6) continue; const q = Math.cos(m.rotation.y); if (Math.abs(q) < 0.99) continue; const f = q < 0 ? !r : r; if (m.isMesh && m.geometry.attributes.color) { m.userData.narOb = f; M.push(m); } hl(m, f); } }; hl(G, false); L = this.lokN = { G, pol, z: { len: s.len }, nar: new THREE.Vector4(), narM: M, narR: 1, e: 1, vola: volaRohov(M, h), celo: (o) => Object.assign(o, k) }; }
+    L.nar.set(0, 0, 0, 0); L.e = Math.cos(G.rotation.y - k.ry) >= 0 ? 1 : -1; return L;
   }
   /** krajné vozne nakrátko spojenej jednotky sa natočia podľa svojich dvojkolesí */
   zlom(w) { for (let j = 0; j < 2; j++) { const h = w.H[j], e = (j ? -1 : 1) * w.z.bogie, u = w.B[j ? 0 : 1].rotation.y - w.G.rotation.y; h.rotation.y = u; h.position.set(-e * Math.sin(u), 0, e * (1 - Math.cos(u))); } }

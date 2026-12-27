@@ -1,4 +1,5 @@
 // Stopy po zrážke a jazde: krv, špina a prasklina na čelnom skle, prach na karosérii. V jazde online stav ukladá server, vo voľnej jazde prehliadač.
+import { zlozRohy } from './narazniky.js';
 import T from '../data/poskodenie.json';
 import { opotrebenie } from './moje.js';
 import { KONTROLA, ZNECIST, SKLO, KRV, PREDOK } from './stav.js';
@@ -32,7 +33,7 @@ export class Poskodenie {
   /** predok a prach na rušni iného hráča; kod = číslo z online údajov */
   cudzi(L, len, kod) { if (L.stopy === kod) return; L.stopy = kod; for (const B of [L.body, L.par && L.par.body]) if (B) this.zaspin(B, kod % 10); predok(L, len, Math.floor(kod / 10) / 100); }
   zaspin(B, k, telo) {
-    if (B.userData.prach === k && this.M.has(B.uuid)) return; if (!k && !B.userData.prach) return; B.userData.prach = k; this.M.set(B.uuid, 1); B.traverse((m) => {
-      if (!m.isMesh || (telo && m.geometry !== telo) || m.userData.nalepka) return; const c = m.userData.cisty || m.material; if (Array.isArray(c) || c.isMeshBasicMaterial || c.isShaderMaterial || c.transparent || !c.vertexColors || !c.color) return; if (!k) { if (m.userData.cisty) { m.material = c; m.userData.cisty = null; } return; } const kl = c.uuid + k; let n = this.M.get(kl); if (!n) { n = c.clone(); n.onBeforeCompile = c.onBeforeCompile; n.customProgramCacheKey = c.customProgramCacheKey; const q = k / STUPNE * 0.75; n.color.copy(c.color); n.color.r *= 1 - q * (1 - HNEDA[0]); n.color.g *= 1 - q * (1 - HNEDA[1]); n.color.b *= 1 - q * (1 - HNEDA[2]); if (n.roughness !== undefined) n.roughness = Math.min(1, c.roughness + q * 0.5); this.M.set(kl, n); } m.userData.cisty = c; m.material = n; });
+    if (B.userData.prach === k && this.M.has(B.uuid)) return; if (!k && !B.userData.prach) return; B.userData.prach = k; this.M.set(B.uuid, 1); zlozRohy(B); B.traverse((m) => {
+      if (!m.isMesh || m.userData.roh || (telo && m.geometry !== telo) || m.userData.nalepka) return; const c = m.userData.cisty || m.material; if (Array.isArray(c) || c.isMeshBasicMaterial || c.isShaderMaterial || c.transparent || !c.vertexColors || !c.color) return; if (!k) { if (m.userData.cisty) { m.material = c; m.userData.cisty = null; } return; } const kl = c.uuid + k; let n = this.M.get(kl); if (!n) { n = c.clone(); n.onBeforeCompile = c.onBeforeCompile; n.customProgramCacheKey = c.customProgramCacheKey; const q = k / STUPNE * 0.75; n.color.copy(c.color); n.color.r *= 1 - q * (1 - HNEDA[0]); n.color.g *= 1 - q * (1 - HNEDA[1]); n.color.b *= 1 - q * (1 - HNEDA[2]); if (n.roughness !== undefined) n.roughness = Math.min(1, c.roughness + q * 0.5); this.M.set(kl, n); } m.userData.cisty = c; m.material = n; });
   }
 }

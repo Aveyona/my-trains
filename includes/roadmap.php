@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.381.0', '27. 12. 2026', 'Nárazníky osobných vozňov a rušňov sa v ostrom oblúku stlačia, kolesá poschodových vozňov a jednotky 671 už nezasahujú do podlahy' ),
 		array( '0.380.0', '27. 12. 2026', 'Keď sa vlak s cestujúcimi na trati nedá opraviť, príde po koľaji náhradný motorový vozeň. Hasič k nemu ľudí prevedie popri trati, po jednom nastúpia a vozeň odíde. Až potom príde odťahový rušeň. Prestup sa dá preskočiť.' ),
 		array( '0.379.0', '27. 12. 2026', 'Stanice: druhy a veľkosti stromov podľa kraja, na zastávkach kríky a nižšie stromy; živé ploty, stojany na bicykle, kvetináče, koše a zábradlie pred stanicou; autá neparkujú na chodníku pred stanicou' ),
 		array( '0.378.0', '27. 12. 2026', 'Nákladné vozne v ostrých oblúkoch: nárazníky sa stláčajú a neprekrývajú, vzduchojemy Sdgnss už nezasahujú do kolies' ),

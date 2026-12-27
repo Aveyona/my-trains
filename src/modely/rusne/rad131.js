@@ -85,7 +85,7 @@ function exterier() {
   });
   const body = new THREE.Group(), par = { body: new THREE.Group(), bogies: [0, 1].map(() => podvozok(POD)) }; par.body.userData.wheels = []; let bola = 0;
   /** ktorá polovica je vedúca: 1 = so stanovišťom 1 */
-  const strana = (f) => { if (f === bola) return; bola = f; body.add(pol[f > 0 ? 0 : 1]); par.body.add(pol[f > 0 ? 1 : 0]); }; strana(1);
+  const strana = (f) => { if (f === bola) return; bola = f; body.add(pol[f > 0 ? 0 : 1]); par.body.add(pol[f > 0 ? 1 : 0]); }; body.userData.druhy = par.body; strana(1);
   const zberac = (t) => { const k = t * t * (3 - 2 * t); for (const z of zb) if (z.morphTargetInfluences[0] !== k) z.morphTargetInfluences[0] = k; }; zberac(1);
   const head = new THREE.Group(), spots = [-1, 1].map((e) => { const s = new THREE.SpotLight(0xfff0d0, 0, 420, 0.24, 0.6, 1.1); s.position.set(0, 2.2, e * 8.5); s.target.position.set(0, 0.2, e * 60); head.add(s, s.target); return s; });
   return { body, head, bogies: [podvozok(POD), podvozok(POD), ...par.bogies, par.body], par, strana, lamps, spots, napisy, zberac, ziara: { biela: [[-0.74, 1.6, 8.24], [0.74, 1.6, 8.24], [0, 2.55, 8.3]], cervena: [[-1.02, 1.6, 8.22], [1.02, 1.6, 8.22]] } };
