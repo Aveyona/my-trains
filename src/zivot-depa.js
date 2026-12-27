@@ -16,7 +16,7 @@ export class ZivotDepa {
   constructor(scene, h = {}) { this.scene = scene; this.h = h; this.C = []; this.T = 0; this.kl = null; }
   get ide() { return this.C.length > 0; }
   reset() { for (const q of this.C) { q.c.zahod(); if (q.v) { this.scene.remove(q.v); q.v.geometry.dispose(); } } this.C = []; this.kl = null; if (this.blk) { this.scene.remove(this.blk); this.blk = null; } }
-  clen(y, o, vyb, x, z, a = 0) { const c = new Clen({ scene: this.scene, ces: { zem: () => y } }, mat, { hore: 0x2a4f86, dole: 0x26364e, ciapka: 0, uniforma: 0, vlasy: 0x3a2618, ...o }, vyb); c.na(x, z, y); c.y = y; c.a = a; const q = { c }; this.C.push(q); return q; }
+  clen(y, o, vyb, x, z, a = 0) { const c = new Clen({ scene: this.scene, ces: { zem: this.h.zem || (() => y) } }, mat, { hore: 0x2a4f86, dole: 0x26364e, ciapka: 0, uniforma: 0, vlasy: 0x3a2618, ...o }, vyb); c.na(x, z, y); c.y = y; c.a = a; const q = { c }; this.C.push(q); return q; }
   /** L = [{ kto, B: [[x, z, natočenie], …] }], y = podlaha */
   zacni(kl, L, y) {
     if (this.kl === kl) return; this.reset(); this.kl = kl; for (const { kto, B } of L) { const [x, z, a = 0] = B[0];

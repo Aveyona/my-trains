@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Builder } from './build.js';
 import { nah, cislo } from './plan-aut.js';
 import { model } from './vozidla.js';
-import { cezPlot } from './zasah.js';
+import { plocha } from './stvorce.js';
 
 const VIDNO = 330, OD = 5.6, OTV = 7.3, DO = 13.6, U = [-3.3, 0, 3.3], V0 = 2.7, N = U.length * 2, DR = 0x9a7246, mod = (a, n) => ((a % n) + n) % n;
 const PLACHTY = [[0xc42b24, 0xf2eee4], [0x2f6f4a, 0xf2eee4], [0x2f5fa0, 0xf2eee4], [0xd89a2a, 0xf2eee4]];
@@ -32,12 +32,8 @@ export class Trh {
   den() { const d = new Date(this.h.plan.cas() * 1000), k = d.getDay(); return this.vzdy || k === 0 || k === 6 ? d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate() : 0; }
   /** rovná voľná tráva pri stanici: { x, z, a } | false | null = krajina ešte nie je */
   miesto(i) {
-    const { net, land, world, ces, domoch: D, okolie } = this.h, s = net.stations[i], b = world.buildings.filter((q) => q.st === i && q.pts).sort((p, q) => q.r - p.r)[0], X = b ? b.c[0] : s.x, Z = b ? b.c[1] : s.z, r0 = b ? b.r : 8, P = okolie ? okolie.ploty() : [], C = ces.chodci.lines.filter((l) => l.ul), h = cislo(ces.klStanice(i), 841); let nic = false;
-    const cesta = (x, z) => C.some((l) => { for (let k = 2; k < l.g.length; k += 2) { const ax = l.g[k - 2], az = l.g[k - 1], dx = l.g[k] - ax, dz = l.g[k + 1] - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(ax + dx * u - x, az + dz * u - z) < l.ul + 1) return true; } return false; });
-    for (let k = 0; k < 90; k++) { const r = r0 + 8 + (k / 90) * 75, u = nah(h, 1) * 6.283 + k * 2.39996, x = X + Math.cos(u) * r, z = Z + Math.sin(u) * r, a = Math.atan2(X - x, Z - z) + 1.5708, ca = Math.cos(a), sa = Math.sin(a), y = land.y(x, z, null); if (y === null) { nic = true; continue; } if (net.near(x, z, 20) < 15) continue; let ok = true; const bl = world.blocked(x, z, 12);
-      for (const p of [-10.5, -8, -5.5, -3, 0, 3, 6]) for (const o of [-4.2, -1.5, 1.5, 4.2]) { if (!ok) break; const px = x + p * ca + o * sa, pz = z - p * sa + o * ca, v = D.volne(px, pz, 1.6); if (v === null) nic = true; if (!v || Math.abs(land.y(px, pz, 99) - y) > 0.42 || (bl && bl(px, pz, 1.5)) || cesta(px, pz)) ok = false; }
-      if (ok) for (let cx = Math.floor((x - 13) / 200); cx <= Math.floor((x + 13) / 200) && ok; cx++) for (let cz = Math.floor((z - 13) / 200); cz <= Math.floor((z + 13) / 200) && ok; cz++) { const c = land.ch.get(cx + ',' + cz); if (!c || !c.trees) { nic = true; ok = false; } else if (c.trees.some((t) => { const dx = t[0] - x, dz = t[2] - z, p = dx * ca - dz * sa, o = dx * sa + dz * ca; return p > -12.5 && p < 7 && Math.abs(o) < 5.6; })) ok = false; } /* stromy nie sú medzi stánkami */
-      if (ok && !cezPlot(P, x - 11 * ca, z + 11 * sa, x + 6 * ca, z - 6 * sa) && !cezPlot(P, x - 4.5 * sa, z - 4.5 * ca, x + 4.5 * sa, z + 4.5 * ca)) return { x, z, y, a }; } return nic ? null : false;
+    const { net, land, world, ces } = this.h, s = net.stations[i], b = world.buildings.filter((q) => q.st === i && q.pts).sort((p, q) => q.r - p.r)[0], X = b ? b.c[0] : s.x, Z = b ? b.c[1] : s.z, r0 = b ? b.r : 8, h = cislo(ces.klStanice(i), 841); let nic = false;
+    for (let k = 0; k < 90; k++) { const r = r0 + 8 + (k / 90) * 75, u = nah(h, 1) * 6.283 + k * 2.39996, x = X + Math.cos(u) * r, z = Z + Math.sin(u) * r, a = Math.atan2(X - x, Z - z) + 1.5708; if (net.near(x, z, 20) < 15) continue; const v = plocha(this.h, x, z, a, -11, 6, 4.2, 0.42); if (v === null) nic = true; else if (v) return { x, z, y: land.y(x, z, 0), a }; } return nic ? null : false;
   }
   W(m, u, v) { const c = Math.cos(m.a), s = Math.sin(m.a); return [m.x + u * c + v * s, m.z - u * s + v * c]; }
   postav(i, q, den) {

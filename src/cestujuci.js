@@ -8,6 +8,7 @@ import { Chodci } from './chodci.js';
 import { profilCesty } from './povrch.js';
 import { obsad } from './modely/vagony/ludia.js';
 import * as Vylet from './vylet.js';
+import * as Oslava from './oslava.js';
 import { postava, material, podoba, chlad, kto, KROK } from './dav-model.js';
 import { nah, cislo, rad, zRetazca, miesto as bodMapy } from './plan-aut.js';
 import { F, R as CERV, CR } from './modely/vagony/spolocne.js';
@@ -90,10 +91,10 @@ export class Cestujuci {
 
   /** niekde čaká školský výlet s učiteľkou alebo partia turistov; pre tú istú stanicu a vlak vždy rovnako. Vráti miesto n-tého čakajúceho v skupine alebo null */
   skupinka(i, kv, n, hod, chce, pl) {
-    const h = cislo(this.klStanice(i), kv, 901), u = nah(h, 1), typ = this.skupinaTyp || (u < 0.13 && hod > 7 && hod < 17 ? 'vylet' : u > 0.8 && hod > 5.5 && hod < 20 ? 'turisti' : u > 0.13 && u < 0.6 && hod > 6 && hod < 19 && chlad() > 0.8 && POC.uAlt.value + pl[0].rows[0][4] > 560 ? 'lyziari' : ''), N = typ === 'vylet' ? 9 + (nah(h, 2) * 5 | 0) : typ ? 3 + (nah(h, 2) * 3 | 0) : 0, k = n - 2; if (!N || k < 0 || k >= N || chce < N + 3) return null;
-    const p = pl[nah(h, 3) * pl.length | 0], { L, W } = this.os(p), s = nah(h, 4) < 0.5 ? 1 : -1, r = Math.max(0.3, W / 2 - 0.9), st = Math.max(6, Math.min(L - 6, this.vchod(p).u + (nah(h, 5) - 0.5) * 40)); if (typ === 'vylet' && !k) return { typ, k, p, u: st, o: s * Math.max(0, r - 1.3) }; const rad = typ === 'vylet' ? 5 : 3, j = (k - (typ === 'vylet' ? 1 : 0)), a = nah(h, k, 6) - 0.5; return { typ, k, p, u: Math.max(1.5, Math.min(L - 1.5, st + ((j % rad) - (rad - 1) / 2) * 0.72 + a * 0.3)), o: s * Math.max(0.1, r - Math.floor(j / rad) * 0.6 + a * 0.15) };
+    const h = cislo(this.klStanice(i), kv, 901), u = nah(h, 1), typ = this.skupinaTyp || (u < 0.13 && hod > 7 && hod < 17 ? 'vylet' : u > 0.6 && u < Oslava.SANCA(this.chodci.plan.cas()) && hod > 9 && hod < 19.5 ? 'svadba' : u > 0.8 && hod > 5.5 && hod < 20 ? 'turisti' : u > 0.13 && u < 0.6 && hod > 6 && hod < 19 && chlad() > 0.8 && POC.uAlt.value + pl[0].rows[0][4] > 560 ? 'lyziari' : ''), N = typ === 'svadba' ? 8 + (nah(h, 2) * 4 | 0) : typ === 'vylet' ? 9 + (nah(h, 2) * 5 | 0) : typ ? 3 + (nah(h, 2) * 3 | 0) : 0, k = n - 2; if (!N || k < 0 || k >= N || chce < N + 3) return null;
+    const p = pl[nah(h, 3) * pl.length | 0], { L, W } = this.os(p), s = nah(h, 4) < 0.5 ? 1 : -1, r = Math.max(0.3, W / 2 - 0.9), st = Math.max(6, Math.min(L - 6, this.vchod(p).u + (nah(h, 5) - 0.5) * 40)); if (typ === 'vylet' && !k) return { typ, k, p, u: st, o: s * Math.max(0, r - 1.3) }; if (typ === 'svadba' && k < 2) return { typ, k, p, u: st + (k ? 0.32 : -0.32), o: s * Math.max(0.1, r) }; const rad = typ === 'vylet' ? 5 : typ === 'svadba' ? 4 : 3, j = (k - (typ === 'vylet' ? 1 : 0)), a = nah(h, k, 6) - 0.5; return { typ, k, p, u: Math.max(1.5, Math.min(L - 1.5, st + ((j % rad) - (rad - 1) / 2) * 0.72 + a * 0.3)), o: s * Math.max(0.1, r - (typ === 'svadba' ? 1.1 : 0) - Math.floor(j / rad) * 0.6 + a * 0.15) };
   }
-  clenSkupinky(q, { typ, k }) { q.typ = 0; q.r = RYCH; q.sk = typ; if (typ === 'vylet') { if (k) { q.dieta = true; q.fl = (q.fl & 1) | 4; q.c1 = VESTA; } else { q.fl = 1; q.dieta = false; q.c1 = UCIT; } } else { q.dieta = false; q.fl = (q.fl & 1) | (typ === 'lyziari' ? 0 : 4); q.lyz = typ === 'lyziari'; q.c1 = TURISTI[k % TURISTI.length]; } }
+  clenSkupinky(q, { typ, k }) { q.typ = 0; q.r = RYCH; q.sk = typ; if (typ === 'svadba') return Oslava.oblec(q, k); if (typ === 'vylet') { if (k) { q.dieta = true; q.fl = (q.fl & 1) | 4; q.c1 = VESTA; } else { q.fl = 1; q.dieta = false; q.c1 = UCIT; } } else { q.dieta = false; q.fl = (q.fl & 1) | (typ === 'lyziari' ? 0 : 4); q.lyz = typ === 'lyziari'; q.c1 = TURISTI[k % TURISTI.length]; } }
 
   /** stanice v okolí: kto čaká, sa doplní; ďaleké sa zrušia */
   stanice(c, hod) {
@@ -139,11 +140,11 @@ export class Cestujuci {
   dobehni() {
     for (const [id, z] of this.vl) { if (!z.D || !z.D.length) continue;
       if (z.dob && this.t > z.dob) { z.dob = 0; const od = (k) => Math.abs(this.vchod(k.p).u - k.u), d = z.D.reduce((a, k) => (od(k) < od(a) ? k : a)), V = this.vchod(d.p); if (od(d) < 110 && this.L.length < this.N - 5) { const q = this.novy(d.p, V.u, V.o, 'prichod', cislo(z.kl, 501)); q.bezi = id; q.r = 2.9 + this.nq(q) * 0.5; q.fl &= ~2; q.typ = q.typ === 3 ? 3 : 0; q.cu = d.u; q.co = 0; if (V.cesta) { q.stav = 'prichadza'; q.V = V; q.cesta = [...V.cesta].reverse(); q.ci = 1; [q.x, q.z] = q.cesta[0]; q.y = this.schody(q); } } }
-      for (const q of this.L) { if (q.ine || q.caka || (q.stav !== 'stoji' && !(q.stav === 'prichod' && q.bezi === id))) continue; if (q.ine === undefined && !q.bezi && z.D.some((d) => d.p === q.p)) { q.ine = this.nq(q) < 0.12 ? 1 : 0; if (q.ine) continue; } /* niekto len čaká na príchod */ let b = null, m = 70; for (const d of z.D) if (d.p === q.p) { const e = Math.abs(d.u - q.u) + d.rad.length * 4; if (e < m) { m = e; b = d; } } if (b) { q.stav = 'kdveram'; q.d = b; q.c = 0; b.rad.push(q); } } }
+      for (const q of this.L) { if (q.ine || q.host || q.caka || (q.stav !== 'stoji' && !(q.stav === 'prichod' && q.bezi === id))) continue; if (q.ine === undefined && !q.bezi && z.D.some((d) => d.p === q.p)) { q.ine = this.nq(q) < 0.12 ? 1 : 0; if (q.ine) continue; } /* niekto len čaká na príchod */ let b = null, m = 70; for (const d of z.D) if (d.p === q.p) { const e = Math.abs(d.u - q.u) + d.rad.length * 4; if (e < m) { m = e; b = d; } } if (b) { q.stav = 'kdveram'; q.d = b; q.c = 0; b.rad.push(q); } } }
   }
   /** vystupujúceho niekto čaká: podíde k nemu, zvítajú sa a odídu spolu */
   privitaj(q) {
-    if (this.nq(q) > 0.8) return; const w = this.L.find((k) => k.ine && k.stav === 'stoji' && k.p === q.p && Math.abs(k.u - q.u) < 45); if (!w) return; const L = this.os(q.p).L, s = w.u > q.u ? 1 : -1; q.stav = w.stav = 'vitanie'; w.ine = 0; q.par = w; w.par = q; q.cu = Math.max(2, Math.min(L - 2, q.u + s * 2.5)); q.co = Math.sign(w.o || 1) * Math.max(0, this.os(q.p).W / 2 - 1); w.ide = 1; q.ide = 0; q.tv = w.tv = 0; q.tc = w.tc = 45;
+    if (this.nq(q) > 0.8) return; const w = this.L.find((k) => k.ine && !k.host && k.stav === 'stoji' && k.p === q.p && Math.abs(k.u - q.u) < 45); if (!w) return; const L = this.os(q.p).L, s = w.u > q.u ? 1 : -1; q.stav = w.stav = 'vitanie'; w.ine = 0; q.par = w; w.par = q; q.cu = Math.max(2, Math.min(L - 2, q.u + s * 2.5)); q.co = Math.sign(w.o || 1) * Math.max(0, this.os(q.p).W / 2 - 1); w.ide = 1; q.ide = 0; q.tv = w.tv = 0; q.tc = w.tc = 45;
   }
   /** kto na vlak nečaká na peróne, stojí pred stanicou; keď vlak prichádza, vojdú dnu a na perón vyjdú z budovy */
   predBudovou(i, vs, chce, prve) {
@@ -173,8 +174,8 @@ export class Cestujuci {
       z.D = this.dvere(V); if (!z.D.length) continue; if (this.obsluzeny(id, z.D[0].p.st, V) || !z.D.some((d) => Math.abs(d.u - this.vchod(d.p).u) < 110)) { z.D = []; continue; } // už mal odchod, alebo stojí mimo stanice
       { const kol = (s) => { const P = new Set(z.D.filter((d) => d.s === s).map((d) => d.p)); return P.size ? this.L.filter((q) => P.has(q.p) && !q.pm).length + [...P].reduce((a, p) => Math.max(a, this.os(p).W), 0) : -1; }, kd = (s) => { const d = z.D.find((q) => q.s === s); if (!d) return -1e6; const m = this.miesto(d.p, d.u, d.o, {}); return kol(s) - this.kBudove(d.p.st, m.x, m.z) * 25; }, s = kd(1) >= kd(-1) ? 1 : -1; /* najprv strana k budove */ z.D = z.D.filter((d) => d.s === s); } // otvorí sa len jedna strana
       const P = new Set(z.D.map((d) => d.p)), hal = this.net.stations[z.D[0].p.st].halt; z.kl = cislo(this.klStanice(z.D[0].p.st), this.klVlaku(id)); z.D.forEach((d, j) => { d.kl = cislo(z.kl, j); d.von = nah(d.kl, 1) < (hal ? 0.3 : 0.6) ? 1 + (nah(d.kl, 2) * (hal ? 2 : 3.6) | 0) : 0; if (this.vozen) d.von = Math.max(d.von, this.vozen.cakaju(d.w, d.z)); /* kto stojí pri dverách, vystúpi */ });
-      Vylet.zastavka(z.D); Vylet.kDveram(this.L, z.D);
-      for (const q of this.L) if (P.has(q.p) && !q.caka && (q.stav === 'stoji' || q.stav === 'prichod') && nah(q.h, z.kl, 3) < 0.88) { let b = null, m = 1e9; for (const d of z.D) if (d.p === q.p) { const e = Math.abs(d.u - q.u) + d.rad.length * 5; if (e < m) { m = e; b = d; } } if (b && m < 160) { q.ine = 0; q.stav = 'kdveram'; q.d = b; q.c = this.nq(q) * 2.5; b.rad.push(q); } }
+      Vylet.zastavka(z.D); Vylet.kDveram(this.L, z.D); Oslava.kDveram(this.L, z.D);
+      for (const q of this.L) if (P.has(q.p) && !q.caka && (q.stav === 'stoji' || q.stav === 'prichod') && !q.host && nah(q.h, z.kl, 3) < 0.88) { let b = null, m = 1e9; for (const d of z.D) if (d.p === q.p) { const e = Math.abs(d.u - q.u) + d.rad.length * 5; if (e < m) { m = e; b = d; } } if (b && m < 160) { q.ine = 0; q.stav = 'kdveram'; q.d = b; q.c = this.nq(q) * 2.5; b.rad.push(q); } }
       for (const q of this.L) if (P.has(q.p) && (q.stav === 'stoji' || q.stav === 'prichod')) q.ine = 1; /* títo na niekoho čakajú */ if (nah(z.kl, 5) < 0.4) { z.dob = this.t + 5 + nah(z.kl, 6) * 12; } }
     if ((this.tD = (this.tD || 0) - dt) <= 0) { this.tD = 0.7; this.dobehni(); }
     for (const [id, z] of this.vl) if (!je.has(id)) this.odchod(id, z);
