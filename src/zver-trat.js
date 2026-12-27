@@ -1,0 +1,77 @@
+// Zver na trati: srnky, diviaky a líšky prebiehajú cez koľaje pred vlakom hráča. Kde a kedy čakajú, vychádza z miesta na mape a zo spoločného času,
+// či prebehnú, zastanú alebo sa zľaknú húkania, závisí od vlaku. Pri strete zviera zmizne, nič sa neukazuje a hráč za to nemôže; má zastaviť a skontrolovať rušeň.
+import { nah, cislo } from './plan-aut.js';
+import { FARBY } from './zver.js';
+
+const KUS = 400, SLOT = 900, DR = { srnka: { v: 10, n: 4, naj: 1, koho: 'so srnkou', kto: 'Srnka stojí' }, diviak: { v: 7, n: 6, naj: 2, koho: 's diviakom', kto: 'Diviak stojí' }, liska: { v: 6.5, n: 1, naj: 1, koho: 's líškou', kto: 'Líška stojí' } };
+const UTEK = 2500, CAS = 150, KONTROLA = 20; // dokedy zastaviť (m, s) a ako dlho trvá kontrola rušňa
+const smer = (dx, dz) => Math.atan2(-dx, -dz);
+
+export class ZverTrat {
+  /** h = { S, net, land, ces, world, zver, zvierata, cas(), hod(), huka(), smie(), snd, toast, radio(kto, text), app } */
+  constructor(h) { this.h = h; this.T = 0; this.g = null; this.tC = 0; this.dalsi = 60; this.bol = new Set(); this.kon = null; this.svah = 8; this.cast = 1; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-nasl'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E); }
+  reset() { this.zmaz(); this.kon = null; this.el.hidden = true; this.bol.clear(); this.dalsi = this.T + 60; }
+  zmaz() { this.g = null; this.h.zver.navyse = []; this.h.zvierata.navyse = []; }
+  /** na trati pred vlakom stojí zver alebo sa rieši stret: prudké brzdenie sa nehodnotí */
+  get bezi() { return !!(this.kon || (this.g && this.g.Z.some((q) => q.st === 'stoji' || q.st === 'bezi'))); }
+
+  // ------------------------------------------------ kde
+  /** ako ďaleko od koľaje na strane s je voľné miesto; 0 = nedá sa, null = krajina ešte nie je */
+  strana(p, s, y) {
+    const { net, land, ces } = this.h; for (let o = 3; o <= 46; o += 1.5) { const x = p.x + p.tz * s * o, z = p.z - p.tx * s * o, a = land.at(x, z); if (!a) return null; if (a[2] > 50 || land.vDome(x, z, 5) || Math.abs(ces.zem(x, z, y) - y) > 4.5) return 0; if (o > 11 && net.near(x, z, 11) > 9.5) { const X = p.x + p.tz * s * (o + 14), Z = p.z - p.tx * s * (o + 14), b = land.at(X, Z); if (!b) return null; return b[2] < 50 && !land.vDome(X, Z, 3) && Math.abs(b[0] - y) < this.svah && net.near(X, Z, 8) > 7 ? o : 0; } } return 0;
+  }
+  /** skupina zveri na hrane e v mieste s; null = krajina tam ešte nie je, false = nevhodné miesto */
+  skupina(e, s, h, k, m) {
+    const { net, land, world } = this.h, E = net.edges[e], p = net.at(e, s, {}), y = net.y(e, s), a0 = land.at(p.x, p.z); if (!a0) return null; if ([...E.br, ...E.tu].some((q) => s > q[0] - 50 && s < q[1] + 50) || world.platforms.some((q) => { const r = q.rows[q.rows.length >> 1]; return r && Math.hypot(r[0] - p.x, r[1] - p.z) < 260; })) return false;
+    const A = this.strana(p, 1, y), B = this.strana(p, -1, y); if (A === null || B === null) return null; if (!A || !B) return false; const les = (S, o) => (land.at(p.x + p.tz * S * (o + 10), p.z - p.tx * S * (o + 10)) || [0, 0, 0, 0])[3], od = les(1, A) === les(-1, B) ? (nah(h, 1) < 0.5 ? 1 : -1) : les(1, A) > les(-1, B) ? 1 : -1, D = DR[k], n = k === 'liska' ? 1 : D.naj + (nah(h, 2) * D.n | 0), C = FARBY[k];
+    const Z = Array.from({ length: n }, (_, i) => { const c = C && C[nah(h, i, 3) * C.length | 0]; return { k, d: k, i, riad: 1, h: cislo(h, i), st: 'caka', o: od * ((od > 0 ? A : B) + nah(h, i, 4) * 3), u: (i - (n - 1) / 2) * 2.2 + (nah(h, i, 5) - 0.5) * 2, cak: i * 0.45 + nah(h, i, 6) * 0.5, s: nah(h, i, 7), n: nah(h, i, 7), p: k === 'srnka' ? (i ? 0 : +(nah(h, 8) < 0.45)) : 0, m: i && nah(h, i, 9) < 0.35 ? 0.72 : 0.96, c1: c && c[0], c2: c && c[1], f: 0, w: 0, hl: 0, b: 0, g: 0, t: 0, a: 0, sf: 0, sb: 0, x: 0, z: 0, y }; });
+    return { e, s, p, y, od, A, B, k, m: m ?? nah(h, 10), h, Z, hukal: 0 };
+  }
+  hladaj() {
+    const { S, net } = this.h, od = Math.max(260, S.v * 13), max = od + 420, t = this.h.cas(), hod = this.h.hod(), noc = hod < 7.5 || hod > 17.5;
+    for (const q of net.ahead(S.front, 1, max)) for (let i = 0; i * KUS < net.edges[q.e].len; i++) {
+      const s = (i + 0.5) * KUS; if (s > net.edges[q.e].len) break; const d = q.d0 + (s - q.from) * q.sign; if (d < Math.max(q.d0, od) || d > max) continue; const p = net.at(q.e, s, {}), id = cislo(Math.round((net.raw.lon + p.x / net.raw.kx) * 1500), Math.round((net.raw.lat - p.z / net.raw.ky) * 2200), Math.floor(t / SLOT)); if (this.bol.has(id)) continue;
+      if (nah(id, 21) > (noc ? 0.075 : 0.03) * this.cast) { this.bol.add(id); continue; } const u = nah(id, 22), g = this.skupina(q.e, s, id, noc ? (u < 0.45 ? 'srnka' : u < 0.8 ? 'diviak' : 'liska') : u < 0.88 ? 'srnka' : 'liska'); if (g === null) continue; this.bol.add(id); if (g) { this.g = g; return; }
+    }
+    if (this.bol.size > 600) this.bol.clear();
+  }
+
+  // ------------------------------------------------ čo robia
+  /** ku: +1 cez koľaj na druhú stranu, −1 späť do lesa */
+  bez(q, ku) { const g = this.g; if (q.st === 'prec' || q.st === 'zrazena') return; q.st = 'bezi'; q.ciel = ku > 0 ? -g.od * ((g.od > 0 ? g.B : g.A) + 14) : g.od * ((g.od > 0 ? g.A : g.B) + 14); q.zas = 0; }
+  krokG(dt) {
+    const g = this.g, { S, net, ces } = this.h, F = net.at(S.front.e, S.front.s, {}), sg = S.front.d, fx = F.tx * sg, fz = F.tz * sg, v = Math.max(0, S.v), vz = (g.p.x - F.x) * fx + (g.p.z - F.z) * fz, dial = Math.hypot(g.p.x - F.x, g.p.z - F.z) * (vz < 0 ? -1 : 1), tt = dial / Math.max(v, 0.1), D = DR[g.k], huk = this.h.huka() && dial > -30 && dial < 480;
+    if (dial < -260 || dial > 1600) return this.zmaz(); if (huk && !g.hukal) { g.hukal = 1; if (g.Z.every((q) => q.st === 'caka')) { const spat = nah(g.h, 11) < 0.75; for (const q of g.Z) { q.st = 'chce'; q.tc = 0.2 + q.cak; q.ku = spat || tt < 5 ? -1 : 1; } } }
+    if (huk) for (const q of g.Z) if (q.st === 'stoji' && !q.boji) q.boji = 0.35 + q.s * 0.5;
+    if (g.Z[0].st === 'caka' && dial > 0) { const neskoro = g.m > 0.82; if (v < 1.5 ? dial < 60 : neskoro ? tt < 3.6 : tt < 13 || dial < 150) for (const q of g.Z) { q.st = 'chce'; q.tc = q.cak * (neskoro ? 0.7 : 1); q.ku = !neskoro && tt < 4 ? -1 : 1; q.zas = !neskoro && g.m > 0.5 && q.i === g.Z.length - 1 ? 1 : 0; } }
+    let ziju = 0; for (const q of g.Z) {
+      const x0 = q.x, z0 = q.z; if (q.st === 'chce' && (q.tc -= dt) <= 0) { if (q.ku > 0 && dial > 0 && tt < 1.6 && Math.abs(q.o) > 6) q.ku = -1; const z = q.zas; this.bez(q, q.ku); q.zas = z; }
+      if (q.st === 'stoji') { q.ts += dt; if (q.boji && (q.boji -= dt) <= 0) this.bez(q, 1); else if ((dial < 14 && v < 3) || (v < 0.5 && q.ts > 5) || (tt < 2.1 && !q.skok)) { q.skok = 1; if (v < 3 || nah(q.h, 12) < 0.45) this.bez(q, 1); } }
+      let r = 0; if (q.st === 'bezi') { const s = Math.sign(q.ciel - q.o); q.ry = Math.min(D.v, (q.ry || 1.5) + dt * 11); q.o += s * q.ry * dt; r = q.ry; if (q.zas && Math.abs(q.o) < 0.5) { q.st = 'stoji'; q.ts = 0; q.zas = q.ry = 0; if (!g.hlas) { g.hlas = 1; this.h.toast(`${D.kto} na trati. Zahúkaj a brzdi.`); } } if ((q.ciel - q.o) * s <= 0) q.st = 'prec'; }
+      if (q.st === 'prec' || q.st === 'zrazena') continue; ziju++; q.x = g.p.x + g.p.tz * q.o + g.p.tx * q.u; q.z = g.p.z - g.p.tx * q.o + g.p.tz * q.u; if (Math.abs(q.x - (q.yx ?? 1e9)) + Math.abs(q.z - (q.yz ?? 0)) > 0.1) { q.y = ces.zem(q.x, q.z, g.y - 0.4); q.yx = q.x; q.yz = q.z; }
+      // pohyb a natočenie
+      const ka = r ? smer(q.x - x0, q.z - z0) : smer(F.x - q.x, F.z - q.z); let da = ka - q.a; da = Math.atan2(Math.sin(da), Math.cos(da)); if (r) q.a += da * Math.min(1, dt * 9); else if (q.st === 'caka' && q.a === 0) q.a = smer(g.p.x - q.x, g.p.z - q.z) + (q.s - 0.5) * 1.6;
+      const pas = q.st === 'caka' && Math.sin(this.T * 0.35 + q.s * 9) > 0; if (g.k === 'srnka') { const K = Math.min(1, dt * 5); q.b += ((r ? 1 : 0) - q.b) * K; q.g += ((pas ? 0.95 : 0) - q.g) * K * 0.4; let c = r || pas ? 0 : ka - q.a; c = Math.atan2(Math.sin(c), Math.cos(c)); q.t += (Math.max(-1.1, Math.min(1.1, c)) - q.t) * K * 0.6; q.f += r ? dt * 13 : 0; } else { q.st_ = r ? 1 : 0; q.w = r ? 1 : 0; q.f += r * dt / (0.75 * 3.2) * 6.2832; q.hl += ((pas ? 0.9 : 0.1) - q.hl) * Math.min(1, dt * 2); }
+      // stret s predkom vlaku
+      const l = (q.x - F.x) * fx + (q.z - F.z) * fz, o = Math.abs((q.x - F.x) * -fz + (q.z - F.z) * fx); if (S.v > 1.2 && l < 0.7 && l > -3 - v * dt && o < 1.35) { q.st = 'zrazena'; this.stret(g.k, v); }
+    }
+    if (!ziju) return this.zmaz(); const L = g.Z.filter((q) => q.st !== 'prec' && q.st !== 'zrazena' && q.yx !== undefined); if (g.k === 'srnka') this.h.zvierata.navyse = L; else this.h.zver.navyse = L.map((q) => { q.kr = q.kr || { ...q }; return Object.assign(q.kr, { x: q.x, y: q.y, z: q.z, a: q.a, f: q.f, w: q.w, hl: q.hl, st: q.st_ || 0 }); });
+  }
+
+  // ------------------------------------------------ po strete
+  stret(k, v) {
+    const { h } = this; h.snd.hit(Math.min(0.35, 0.12 + v / 120), 80); if (this.kon) { this.kon.n++; return; } this.kon = { k, n: 1, faza: 'zastav', od: this.T, draha: 0, p: 0 };
+    setTimeout(() => this.kon && h.radio('Výpravca', `Rozumiem, stret ${DR[k].koho}. Zastavte, skontrolujte rušeň a potom môžete pokračovať. Poľovníkov posielam na miesto.`), 1800);
+  }
+  krokK(dt) {
+    const K = this.kon, { S, h } = { S: this.h.S, h: this.h }, v = Math.abs(S.v); if (K.faza === 'hotovo') { if (this.T > K.t) { this.kon = null; this.el.hidden = true; } return; }
+    const hotovo = (t) => { K.faza = 'hotovo'; K.text = t; K.t = this.T + 9; h.radio('Výpravca', t); }; if (K.faza === 'zastav') { K.draha += v * dt; if (v < 0.05) K.faza = 'kontrola'; else if (K.draha > UTEK || this.T - K.od > CAS) hotovo('Dobre, pokračujte opatrne. Rušeň skontrolujú v najbližšej stanici.'); } else { if (v < 0.05) K.p += dt; else if (v > 1.5) hotovo('Dobre, pokračujte opatrne. Rušeň skontrolujú v najbližšej stanici.'); if (K.p > KONTROLA) { h.snd.beep(990, 0.2); hotovo('Rušeň je v poriadku, môžete pokračovať v jazde.'); } }
+  }
+  kresli() {
+    const K = this.kon, E = this.el; if (!K) return; E.hidden = false; const p = Math.min(1, K.p / KONTROLA), H = K.faza === 'hotovo' ? `<div class="hl"><b>Kontrola po strete</b></div><p>${K.text}</p><p>Za stret so zverou nemôžeš, pokuta nie je.</p>` : K.faza === 'zastav' ? `<div class="hl"><b>Stret ${DR[K.k].koho}</b></div><p>Zastav vlak a skontroluj rušeň. Za stret so zverou nemôžeš, pokuta nehrozí.</p>` : `<div class="hl"><b>Kontrola rušňa</b><span>stoj</span></div><p>${['Prezeráš nárazníky a pluh.', 'Kontroluješ brzdové hadice.', 'Skúšaš svetlá a stierače.', 'Prezeráš podvozok.'][Math.min(3, Math.floor(p * 4))]}</p><i><u style="width:${Math.round(p * 20) * 5}%"></u></i>`; E.dataset.s = K.faza === 'hotovo' ? 'ok' : K.faza === 'zastav' ? 'pyta' : ''; if (H !== this.H) { this.H = H; E.innerHTML = H; }
+  }
+  krok(dt) {
+    this.T += dt; const { S, h } = { S: this.h.S, h: this.h }; if (!S.run || S.sleduj || S.havaria) { if (this.g || this.kon) this.reset(); return; }
+    if (this.g) { this.krokG(dt); if (!this.g) this.dalsi = this.T + 200 + Math.random() * 120; } else if (S.v > 6 && this.T > this.dalsi && (this.tC -= dt) <= 0) { this.tC = 1; if (h.smie() && !this.kon) this.hladaj(); } if (this.kon) { this.krokK(dt); this.kresli(); }
+  }
+}

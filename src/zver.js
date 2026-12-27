@@ -7,7 +7,7 @@ import { nah, cislo, miesto, zRetazca } from './plan-aut.js';
 
 const DLON = 0.0033, DLAT = 0.0022, VIDNO = 460, SLOT = 1200; // štvorec mapy asi 240 m; dokiaľ ich vidno; ako dlho je zver na jednom mieste (s)
 const f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, F = (a) => a.map((q) => q.map(f3));
-const FARBY = {
+export const FARBY = {
   ovca: F([[0xe6dfcc, 0x2a2420], [0xe0d8c4, 0xd8cfba], [0xeae4d4, 0x3a312a], [0xd9d0ba, 0xcfc4ac]]), kon: F([[0x6b3a1e, 0x1a1310], [0x8a4a22, 0x8a4a22], [0x2a1f1a, 0x15110f], [0xb9b2a6, 0x8f8a82], [0xb98a52, 0xe8dcc0]]),
   diviak: F([[0x3a322b, 0x1c1714], [0x463c33, 0x221c18]]), zajac: F([[0x8a6c4a, 0x8a6c4a], [0x7a6248, 0x7a6248]]), pes: F([[0x9a6a38, 0xf0e8da], [0x1c1917, 0xe9e2d4], [0xc9a870, 0xc9a870], [0x6b5138, 0x2a211a], [0xe6ded0, 0x3a2c20]]), macka: F([[0x6a645c, 0xf0ece4], [0x1a1816, 0x1a1816], [0xb8743a, 0xf3ead8], [0xe8e2d6, 0x3c352f]]),
   holub: F([[0x8d95a0, 0x4a5a66], [0x7d8792, 0x3c4e5a], [0xb7bcc2, 0x7a8088], [0x5a6068, 0x343c44]]), havran: F([[0x17181c, 0x17181c]]), bocian: F([[0xf2efe8, 0xf2efe8]]),
@@ -122,7 +122,7 @@ export class Zverinec {
       });
       if (g.up && !let_) g.up = 0; if (g.ut && !bezi) { g.prec = 1; g.ut = null; for (const q of g.Z) { q.U = undefined; q.yx = 1e9; } } else if (g.ut && !g.les && g.d > 150) { g.ut = null; for (const q of g.Z) q.U = undefined; }
     }
-    this.psy(c, L); this.zver.kresli(L, c, this.max > 60 ? 85 : 45);
+    if (this.navyse) L.push(...this.navyse); /* zver na trati, zver-trat.js */ this.psy(c, L); this.zver.kresli(L, c, this.max > 60 ? 85 : 45);
   }
   /** niektorí chodci vedú psa na vodítku */
   psy(c, L) {
