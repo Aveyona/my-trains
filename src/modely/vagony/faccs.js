@@ -11,7 +11,7 @@ const DK = 0x24282a, PO = 0x33383b, OC = 0x8d9394, ZT = 0xe2b51c, CV = 0xc4261d,
 const PR = [[4.0, 0.8, 4.2], [3.68, 1.15, 4.16], [3.25, 1.53, 3.72], [2.68, 1.55, 2.95], [2.42, 1.24, 2.62]];
 let PG = null;
 /** starší podvozok 26-2.8 s plechovou bočnicou a listovými pružinami, rázvor 2 m */
-function podvozok26() {
+export function podvozok26() {
   if (!PG) { const b = new Builder(), C = 0x34393b; for (const s of [-1, 1]) { hranol(b, s * 0.98, s * 1.06, [[-1.5, 0.66], [1.5, 0.66], [1.34, 0.86], [-1.34, 0.86]], C); hranol(b, s * 0.98, s * 1.06, [[-0.4, 0.36], [0.4, 0.36], [0.66, 0.67], [-0.66, 0.67]], C); b.rod([s * 1.0, 0.58, 0], [s * 1.068, 0.58, 0], 0.15, 0x1a1d1e, 18).box(s * 1.02, 0.36, 0, 0.14, 0.03, 0.84, C).box(s * 1.02, 0.87, 0, 0.14, 0.03, 2.7, C);
       for (const e of [-1, 1]) { b.box(s * 1.04, 0.46, e, 0.2, 0.24, 0.28, 0x2d3234).rod([s * 1.14, 0.46, e], [s * 1.18, 0.46, e], 0.1, OC, 12); for (let i = 0; i < 4; i++) b.box(s * 1.05, 0.6 + i * 0.024, e, 0.1, 0.02, 0.4 + i * 0.13, i % 2 ? 0x55595b : 0x3b4043); for (const k of [-0.42, 0.42]) b.box(s * 1.05, 0.72, e + k, 0.08, 0.14, 0.06, DK); } }
     b.box(0, 0.7, 0, 1.96, 0.22, 0.44, C); for (const e of [-1, 1]) b.box(0, 0.72, e * 1.42, 1.96, 0.12, 0.08, C); PG = b.build(); }

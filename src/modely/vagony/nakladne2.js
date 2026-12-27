@@ -14,12 +14,6 @@ const rebro = (b, w, y1, h, z, r, col, n = 10) => { let p = null; for (let i = 0
 const rebrik = (b, x, z, y0, y1, col = OC, d = 0.36) => { for (const k of [-d / 2, d / 2]) b.rod([x, y0, z + k], [x, y1, z + k], 0.016, col, 6); for (let y = y0 + 0.15; y < y1; y += 0.3) b.rod([x, y, z - d / 2], [x, y, z + d / 2], 0.012, col, 6); };
 
 /** vozeň s posuvnými stenami: n dielov na každej strane, dve = dvojnápravový */
-function posuvny(L, n, stena, celo, dve) {
-  const b = ram(L, celo), l = L - 1.3, y0 = 1.16, y1 = 3.42, w = l / n; if (dve) os2(b, 4.0); b.box(0, y0 + 0.03, 0, 2.66, 0.06, l, 0x6b5136).box(0, y1 - 0.02, 0, 2.66, 0.04, l, 0xb9bdbb); { const Z = []; for (let i = n - 1; i >= 0; i--) for (let z = w / 2 - 0.7; z > -w / 2 + 0.6; z -= 1.3) Z.push(-l / 2 + w * (i + 0.5) + z); palety(b, Z, y0 + 0.06); } obluk(b, l, 1.42, y1, 0.72, 0xc9cdcb, celo, 12);
-  const steny = () => { b.kryty = { od: b.p.length / 3, typ: 'steny', krok: w, P: [] }; for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const n0 = b.p.length / 3, z = -l / 2 + w * (i + 0.5), o = i % 2 ? 0.03 : 0; b.box(s * (1.37 + o), (y0 + y1) / 2, z, 0.05, y1 - y0 - 0.04, w - 0.04, stena); for (let k = 0; k < Math.round(w / 0.32); k++) b.box(s * (1.4 + o), (y0 + y1) / 2 + 0.05, z - w / 2 + 0.2 + k * 0.32, 0.018, y1 - y0 - 0.5, 0.05, 0x9da3a4); for (const y of [y0 + 0.12, y1 - 0.1]) b.box(s * (1.41 + o), y, z, 0.03, 0.1, w - 0.04, 0x8d9394); b.box(s * (1.43 + o), 1.75, z - w / 2 + 0.45, 0.04, 0.06, 0.42, ZT).rod([s * (1.44 + o), 1.3, z - w / 2 + 0.45], [s * (1.44 + o), 2.1, z - w / 2 + 0.45], 0.018, DK, 6); b.kryty.P.push({ n: b.p.length / 3 - n0, s, i, z }); } };
-  for (const s of [-1, 1]) { b.box(s * 1.45, y1 + 0.02, 0, 0.08, 0.07, l, DK).box(s * 1.45, y0 - 0.02, 0, 0.08, 0.06, l, DK); }
-  for (const e of [-1, 1]) { b.box(0, (y0 + y1) / 2, e * (l / 2), 2.86, y1 - y0 + 0.06, 0.07, celo); for (const x of [-1.05, -0.35, 0.35, 1.05]) b.box(x, (y0 + y1) / 2, e * (l / 2 + 0.05), 0.08, y1 - y0, 0.06, celo); rebro(b, 1.44, y1, 0.74, e * l / 2, 0.035, DK, 12); rebrik(b, -e * 1.25, e * (l / 2 + 0.12), 1.1, 2.4, OC, 0.02); } for (let i = 1; i < n; i++) rebro(b, 1.425, y1, 0.725, -l / 2 + w * i, 0.02, 0x8d9394, 12); steny(); return b;
-}
 /** Taes: krytý vozeň s otvárateľnou strechou z oblúkových dielov, kľuka na čele, zásuvné dvere */
 function taes() {
   const L = 16.52, col = 0x7a4030, b = ram(L, col), l = L - 1.3, y0 = 1.18, y1 = 3.3; skrina2(b, l, y0, y1, 1.38, col, 1.9, 3.24); { const Z = []; for (let z = l / 2 - 0.75; z > 0.6; z -= 1.25) Z.push(z, -z); palety(b, Z, y0 + 0.04); } obluk(b, l, 1.42, y1, 0.8, 0xa3a8a7, col, 12); for (let i = 0; i <= 14; i++) rebro(b, 1.43, y1, 0.81, -l / 2 + l * i / 14, 0.03, 0x868c8c, 12);
@@ -45,7 +39,6 @@ function zacns() {
 const D = (...a) => ({ ...V(...a), naprava: true });
 export const NAKLADNE2 = {
   GBQ: D('GBQ', 'Dvojnápravový krytý vozeň', 'Gbqs', 14.02, 4.0, 38000, () => { return kryty(14.02, 0x7a4632, 0x8a5540, 4.6, (b) => os2(b, 4.0)); }),
-  HAD: V('HAD', 'Vozeň s posuvnými stenami', 'Hadgs', 16.52, 5.25, 72000, () => posuvny(16.52, 4, 0xc3c7c6, 0x2f4a5c)),
   TAE: V('TAE', 'Krytý vozeň s otváracou strechou', 'Taes', 16.52, 5.25, 70000, taes),
   UAC: V('UAC', 'Vozeň na cement', 'Uacs', 14.45, 3.73, 77000, uacs),
   ZAC: V('ZAC', 'Veľká cisterna', 'Zacns', 15.52, 5.0, 89000, zacns),

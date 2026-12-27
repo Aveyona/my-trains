@@ -99,7 +99,7 @@ export class Vlak {
   /** bočné klapky výsypného vozňa otvorené na k = 0 až 1, otáčajú sa okolo horného závesu */
   static klapky(w, k, dt) { const K = w.t.kryty, a = w.otv + Math.max(-0.45 * dt, Math.min(0.7 * dt, k - w.otv)); if (a === w.otv) return; w.otv = a; w.kr.forEach((m, i) => { const q = K.P[i]; if (q.str) return; const r = q.s * a * K.krok, c = Math.cos(r), s = Math.sin(r); m.rotation.z = r; m.position.set(q.X - q.X * c + q.Y * s, q.Y - q.X * s - q.Y * c, 0); }); }
   /** odklápacia strecha výsypného vozňa otvorená na k = 0 až 1, otáča sa okolo pántu na boku */
-  static strecha(w, k, dt) { const K = w.t.kryty, i = K ? K.P.findIndex((q) => q.str) : -1; if (i < 0) return; const o = w.str || 0, a = o + Math.max(-0.35 * dt, Math.min(0.35 * dt, k - o)); if (a === o) return; w.str = a; const q = K.P[i], m = w.kr[i], r = q.str * a * a * (3 - 2 * a), c = Math.cos(r), s = Math.sin(r); m.rotation.z = r; m.position.set(q.X - q.X * c + q.Y * s, q.Y - q.X * s - q.Y * c, 0); }
+  static strecha(w, k, dt) { const K = w.t.kryty; if (!K || !K.P.some((q) => q.str)) return; const o = w.str || 0, a = o + Math.max(-0.35 * dt, Math.min(0.35 * dt, k - o)); if (a === o) return; w.str = a; K.P.forEach((q, i) => { if (!q.str) return; const m = w.kr[i], r = q.str * a * a * (3 - 2 * a), c = Math.cos(r), s = Math.sin(r); m.rotation.z = r; m.position.set(q.X - q.X * c + q.Y * s, q.Y - q.X * s - q.Y * c, 0); }); }
   /** vozne, ktoré vozia náklad */
   get nakladne() { return this.voz.filter((w) => w.t.m.tara); }
   /** naložený podiel celého vlaku 0 až 1 */

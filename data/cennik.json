@@ -291,10 +291,6 @@
    "n": "Dvojnápravový krytý vozeň",
    "c": 3500
   },
-  "HAD": {
-   "n": "Vozeň s posuvnými stenami",
-   "c": 3900
-  },
   "TAE": {
    "n": "Krytý vozeň s otváracou strechou",
    "c": 3900
@@ -390,6 +386,10 @@
   "TDS": {
    "n": "Výsypný vozeň na obilie",
    "c": 2800
+  },
+  "HAD": {
+   "n": "Krytý vozeň na obilie",
+   "c": 3900
   },
   "EAS": {
    "n": "Vysokostenný vozeň s uhlím",

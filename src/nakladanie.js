@@ -12,6 +12,7 @@ import { ZV } from './modely/vagony/cisterny.js';
 import { ZS } from './modely/vagony/sgnss.js';
 import { NAVES } from './modely/vagony/sdgnss.js';
 import { balik } from './modely/vagony/res.js';
+import { POKLOPY } from './modely/vagony/hadgs.js';
 import { ZVAZKY } from './modely/vagony/rils.js';
 import { podvozok } from './modely/vagony/spolocne.js';
 
@@ -42,7 +43,8 @@ const PRACE = {
   SHB: { n: 'hak', z: [3.07, 0, -3.07], do: 3.21, naber: 4.475, prenos: 5.0, poloz: [4.475, 4.475], zvuk: 60, lr: 2.4 },
   /* zväzok visí na popruhoch, prekladací vozeň je Res */ RIS: RURY, RIL: RURY,
   // kryté vozne: dvakrát za vozeň vojde vozík s paletou dnu, z = miesta, kde sa vozeň otvára
-  GAG: VOZIK([0, 0]), GBQ: VOZIK([0, 0]), TAE: VOZIK([0, 0]), HBI: VOZIK([3.18, -3.18]), HAD: VOZIK([5.7, -5.7]), HIR: VOZIK([10.23, 3.79, -3.79, -10.23]), HEI: VOZIK([17.23, 10.81, 3.21, -3.21, -10.81, -17.23]), HAB: VOZIK([8.3, 3.1, -3.1, -8.3]), HBB: VOZIK([3.75, -3.75]),
+  GAG: VOZIK([0, 0]), GBQ: VOZIK([0, 0]), TAE: VOZIK([0, 0]), HBI: VOZIK([3.18, -3.18]), HIR: VOZIK([10.23, 3.79, -3.79, -10.23]), HEI: VOZIK([17.23, 10.81, 3.21, -3.21, -10.81, -17.23]), HAB: VOZIK([8.3, 3.1, -3.1, -8.3]), HBB: VOZIK([3.75, -3.75]),
+  /* zrno cez strešné poklopy, von podlahovými výsypkami */ HAD: { n: 'dopravnik', z: POKLOPY, zvuk: 60, co: [0xd9b45a, 0xc9a24a], sype: ['zrno', 110], klapky: 1 },
   TDS: { n: 'dopravnik', z: [2.0, -2.0], zvuk: 60, co: [0xd9b45a, 0xc9a24a], sype: ['zrno', 170], klapky: 1 },
   // ventil = [x, y] prípojky na bližšom boku vozňa, plast = farba čerpacieho stroja
   ZAS: { n: 'cerpadlo', z: [ZV.ZAS], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAE: { n: 'cerpadlo', z: [ZV.ZAE], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAC: { n: 'cerpadlo', z: [0], ventil: [1.2, 0.86], plast: 0x2b66ad, zvuk: 120 },
@@ -119,7 +121,7 @@ let _s = null; const SKLO = () => _s || (_s = new THREE.MeshStandardMaterial({ c
 
 /** prúd sypkého nákladu spod otvorených klapiek: tri podoby, ktoré sa rýchlo striedajú */
 const PRUDY = {}; function prud({ co, sype }, K) {
-  const T = K.tok, k = sype[0] + (T ? 'V' : ''), hl = T === 1 ? 0.8 : T || 2.45, [dx, dy] = T === 1 ? [-0.22, -0.56] : T ? [-0.24, -0.29] : [0, 0]; if (!PRUDY[k]) { MAT = MAT || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 }); const C = new THREE.Color(co[0]); PRUDY[k] = [0, 1, 2].map(() => { const b = new Builder(), q = () => Math.random() - 0.5; for (const s of [-1, 1]) for (const z0 of K.P.filter((p) => p.s === s).map((p) => p.z)) { const A = []; for (let i = 0; i <= 16; i++) { const z = z0 - hl + i * hl / 8; A.push([[s * (1.3 + dx), 1.02 + dy, z], [s * (1.62 + dx + q() * 0.14), 0.62 + dy * 0.7 + q() * 0.1, z + q() * 0.12], [s * (1.86 + q() * 0.2), 0.12 + q() * 0.12, z + q() * 0.2], [s * (2.25 + q() * 0.4), -0.32, z + q() * 0.2]]); } for (let i = 0; i < 16; i++) for (let j = 0; j < 3; j++) { const Q = [A[i][j], A[i][j + 1], A[i + 1][j + 1], A[i + 1][j]], c = C.clone().multiplyScalar(0.7 + Math.random() * 0.6).getHex(); if (s < 0) Q.reverse(); b.quad(...Q.reverse(), c); } } return b.build(); }); }
+  const T = K.tok, k = sype[0] + (T ? 'V' + T : ''), hl = T === 1 ? 0.8 : T || 2.45, [dx, dy] = T === 1 ? [-0.22, -0.56] : T ? [-0.24, -0.29] : [0, 0]; if (!PRUDY[k]) { MAT = MAT || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 }); const C = new THREE.Color(co[0]); PRUDY[k] = [0, 1, 2].map(() => { const b = new Builder(), q = () => Math.random() - 0.5; for (const s of [-1, 1]) for (const z0 of K.P.filter((p) => p.s === s).map((p) => p.z)) { const A = []; for (let i = 0; i <= 16; i++) { const z = z0 - hl + i * hl / 8; A.push([[s * (1.3 + dx), 1.02 + dy, z], [s * (1.62 + dx + q() * 0.14), 0.62 + dy * 0.7 + q() * 0.1, z + q() * 0.12], [s * (1.86 + q() * 0.2), 0.12 + q() * 0.12, z + q() * 0.2], [s * (2.25 + q() * 0.4), -0.32, z + q() * 0.2]]); } for (let i = 0; i < 16; i++) for (let j = 0; j < 3; j++) { const Q = [A[i][j], A[i][j + 1], A[i + 1][j + 1], A[i + 1][j]], c = C.clone().multiplyScalar(0.7 + Math.random() * 0.6).getHex(); if (s < 0) Q.reverse(); b.quad(...Q.reverse(), c); } } return b.build(); }); }
   return PRUDY[k].map((g) => { const m = new THREE.Mesh(g, MAT); m.receiveShadow = true; m.visible = false; return m; });
 }
 export class Nakladanie {
@@ -162,7 +164,7 @@ export class Nakladanie {
   /** výsypné vozne: pri vykládke sa otvoria bočné klapky a náklad padá na obe strany, susedná koľaj netreba */
   vysyp(vykl, dt, tp) {
     const { vlak, ai, S } = this.h, cam = ai.h.cam.position; for (const w of vlak.nakladne) { const c = PRACE[druh(w)]; if (!c || !c.klapky) continue; const ide = vykl && w.nal > 0.01 && w.nal < 0.995; if (!ide && !w.otv) continue; Vlak.klapky(w, ide ? 1 : 0, dt); const tecie = ide && w.otv > 0.35; if (tecie && !w.prud) w.G.add(...(w.prud = prud(c, w.t.kryty))); if (w.prud) w.prud.forEach((m, i) => { m.visible = tecie && i === Math.floor(tp * 14) % 3; m.scale.y = Math.min(1, w.otv); }); if (!tecie) continue; const p = w.G.position, d = Math.hypot(p.x - cam.x, p.z - cam.z); if (d > 170) continue;
-      w.G.updateWorldMatrix(true, false); const E = efekty(this.h.scene); for (const s of [-1, 1]) for (const z of w.t.kryty.tok === 0.42 ? [-1.95, -1.6, 1.6, 1.95] : w.t.kryty.tok ? [-1.5, -0.7, 0.7, 1.5] : [-4.1, -1.4, 2.1, 4.7]) { V3.set(s * (w.t.kryty.tok ? 1.35 : 1.85), w.t.kryty.tok ? 0.6 : 1.0, z).applyMatrix4(w.G.matrixWorld); E.daj(c.sype[0], [V3.x, V3.y, V3.z], [0, -1.2, 0], 60 * dt, 0.8, 0.5); if (Math.random() < dt * 0.8) E.daj('prach', [V3.x, V3.y - 0.4, V3.z], [0, 0.3, 0], 1, 0.7, 0.4); }
+      w.G.updateWorldMatrix(true, false); const E = efekty(this.h.scene); for (const s of [-1, 1]) for (const z of w.t.kryty.tok < 1 ? w.t.kryty.P.filter((p) => p.s > 0).map((p) => p.z) : w.t.kryty.tok ? [-1.5, -0.7, 0.7, 1.5] : [-4.1, -1.4, 2.1, 4.7]) { V3.set(s * (w.t.kryty.tok ? 1.35 : 1.85), w.t.kryty.tok ? 0.6 : 1.0, z).applyMatrix4(w.G.matrixWorld); E.daj(c.sype[0], [V3.x, V3.y, V3.z], [0, -1.2, 0], 60 * dt, 0.8, 0.5); if (Math.random() < dt * 0.8) E.daj('prach', [V3.x, V3.y - 0.4, V3.z], [0, 0.3, 0], 1, 0.7, 0.4); }
       if (Math.random() < dt * 7) this.h.snd.hit((0.1 + Math.random() * 0.16) * Math.max(0, 1 - d / 120) * (S.view === 0 ? 0.35 : 1), c.zvuk * (0.9 + Math.random() * 0.9)); }
   }
   /** jeden stroj: v cykle naberie, zdvihne, otočí sa, položí a vráti sa; k ďalšiemu miestu sa presúva, kým je rameno nad prekladacím vozňom */
