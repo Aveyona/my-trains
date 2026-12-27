@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.323.0', '26. 12. 2026', 'Koľajová sieť je obnovená z vlastných údajov: pribudlo 27 priecestí a 5 návestidiel. Administrácia ukáže úpravy z Map editora, ktorých sa dotkla aktualizácia mapy.' ),
 		array( '0.322.0', '27. 12. 2026', 'Nový vozeň na cukrovú repu Es podľa katalógu ZSSK Cargo: oceľové steny, dvojkrídlové dvere, čelné klapky' ),
 		array( '0.321.0', '27. 12. 2026', 'Nové vozne na šrot Eanos podľa katalógu ZSSK Cargo: s jednými a s dvojmi dverami na každej strane, podvozky Y25, sivé vnútro' ),
 		array( '0.320.0', '27. 12. 2026', 'Skutočné farby fasád pri tratiach Kúty – Trnava, Levice – Štúrovo, Košice – Čierna nad Tisou a Zvolen – Čata, úseky sú v Map editore hotové. Doplnené aj domy medzi Rožňavou a Haniskou a pri Štúrove, tie úseky ešte hotové nie sú' ),
