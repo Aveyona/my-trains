@@ -26,7 +26,9 @@ function kombajn(c) {
   G.add(sietka(b.build())); const h = new Builder(); valec(h, 0, 0, 0, 0.05, 5.8, HL, 8); for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4, y = Math.sin(a) * 0.48, z = Math.cos(a) * 0.48; h.rod([-2.88, y, z], [2.88, y, z], 0.022, 0xc42b24, 5); for (let j = 0; j < 14; j++) h.box(-2.8 + j * 0.43, y - 0.1, z, 0.015, 0.2, 0.015, 0x55595c); for (const s of [-2.6, 0, 2.6]) h.rod([s, 0, 0], [s, y, z], 0.015, 0xc42b24, 4); } const m = sietka(h.build()); m.position.set(0, 1.02, -4.65); G.add(m); G.userData.toc = m; return G;
 }
 /** traktor z cestnej premávky v danej farbe */
-function traktor(c) { const z = model(12, true), g = new THREE.BufferGeometry(), k = z.attributes.color.clone(), f = new THREE.Color(c), m = z.attributes.mt, w = m.itemSize; for (let i = 0; i < k.count; i++) if (Math.round(m.array[i * w]) === 0) k.setXYZ(i, k.getX(i) * f.r, k.getY(i) * f.g, k.getZ(i) * f.b); g.setAttribute('position', z.attributes.position); g.setAttribute('normal', z.attributes.normal); g.setAttribute('color', k); if (z.index) g.setIndex(z.index); return sietka(g); }
+const traktor = (c) => sietka(zafarbene(12, c));
+/** vozidlo z cestnej premávky so zafarbeným lakom ako hotová sieť */
+export function zafarbene(kt, c) { const z = model(kt, true), g = new THREE.BufferGeometry(), k = z.attributes.color.clone(), f = new THREE.Color(c), m = z.attributes.mt, w = m.itemSize; for (let i = 0; i < k.count; i++) if (Math.round(m.array[i * w]) === 0) k.setXYZ(i, k.getX(i) * f.r, k.getY(i) * f.g, k.getZ(i) * f.b); g.setAttribute('position', z.attributes.position); g.setAttribute('normal', z.attributes.normal); g.setAttribute('color', k); if (z.index) g.setIndex(z.index); return g; }
 /** čo traktor ťahá; záves je v [0, 0.6, 0], stroj ide dozadu (+z) */
 const NARADIE = {
   lis: (b) => { b.rod([0, 0.6, 0], [0, 0.6, 1.5], 0.06, HL, 6); koleso(b, -1.25, 2.9, 0.5, 0.35, KOV); koleso(b, 1.25, 2.9, 0.5, 0.35, KOV); valec(b, 0, 1.45, 3.1, 1.05, 1.9, 0x2f7a3a, 22); b.box(0, 1.1, 2.0, 1.9, 1.1, 1.3, 0x2f7a3a).box(0, 0.32, 1.6, 2.1, 0.12, 0.5, 0xd9b13a); for (const s of [-1, 1]) b.box(s * 0.97, 1.45, 3.1, 0.02, 0.5, 1.2, 0xe9e6dc); },

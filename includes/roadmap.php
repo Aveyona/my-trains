@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.340.0', '27. 12. 2026', 'Na kraji lesa pri trati sa cez deň ťaží drevo. Drevorubač s prilbou píli kmeň motorovou pílou, traktor sťahuje kmene z lesa a hydraulická ruka ich z kopy nakladá na auto. V noci a v daždi sa nepracuje.' ),
 		array( '0.339.0', '26. 12. 2026', 'Búrka má blesky, ktoré osvetlia krajinu, hrom podľa vzdialenosti, tmavú oblohu a nárazy vetra. Vo voľnej jazde si ju môžeš vybrať. Koľaje a cesty po daždi schnú postupne.' ),
 		array( '0.338.0', '27. 12. 2026', 'Pri trati: domy majú dvere so schodmi a strieškou, parapety, odkvapy, okná v štítoch a celé rady okien; farby fasád bez overenia sa odhadujú podľa overených domov v okolí; opravené búdy a garáže s nezmyselnou výškou a domy príliš blízko koľají' ),
 		array( '0.337.0', '27. 12. 2026', 'V zime sa deti sánkujú na svahoch pri domoch, vo dvoroch stoja snehuliaci a na ihriskách je klzisko s mantinelom. V horských staniciach čakajú lyžiari s lyžami. Od Mikuláša do Troch kráľov svieti pred stanicami vianočný stromček.' ),
