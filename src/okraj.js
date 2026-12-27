@@ -5,7 +5,7 @@ import { hash2, MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';
 import STRECHY from './strechy.json';
 
-export const VER = 27, ZO = 11;
+export const VER = 28, ZO = 11;
 /** druhy budov v údajoch */
 export const DRUH = { DOM: 1, GARAZ: 2, PANELAK: 3, HALA: 4, SKLAD: 5, MASTAL: 6, BUDA: 7, CHATKA: 8, SKLENIK: 9, OBCHOD: 10, UZITOK: 11, KOSTOL: 12, TRAFO: 13, RUINA: 14, PRISTRESOK: 15, VODOJEM: 16 };
 /** farby [strecha, stena] z údajov: poradie je rovnaké ako v tools/okraj.py */
@@ -27,6 +27,11 @@ function rozbal(d, net) {
 const v = (T, d, net) => (d.m && d.m.raw === net.raw ? d.m : (d.m = rozbal(d, net)));
 /** záznam budovy, ktorej stred je najbližšie k miestu */
 export function budova(ts, net, x, z, r) { let b = null, m = r; for (const t of ts) if (t.ok === 1) { const M = v(0, t.data, net).D, i = Math.floor(x / 8), j = Math.floor(z / 8); for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) for (const q of M.get((i + a) + ',' + (j + c)) || []) { const e = Math.hypot(q.x - x, q.z - z); if (e < m) { m = e; b = q; } } } return b; }
+/** mierka mriežky okien (poschodie 2,95 m), pri ktorej sa pod odkvap zmestia len celé okná */
+export function mriezka(h) { const p = Math.floor((h - 0.35) / 2.95), z = h - 0.35 - p * 2.95; if (p < 0 || z < 0.72 || z > 2.3) return 1; const a = p > 0 ? (0.35 + p * 2.95 + 0.7) / h : 0, b = (0.35 + p * 2.95 + 2.32) / h; return a && 1 / a < b ? a : b; }
+/** laser z lietadla pri kôlni alebo garáži pod stromom zmeral korunu: výška, ktorú stavba s takým pôdorysom nemôže mať, sa zahodí */
+const VYS_MAX = { 1: [4, 0.85], 2: [3.6, 0.35], 7: [3.6, 0.35], 8: [4, 0.4] };
+export function rozumna(q, g, n) { const m = q && q.h > 4.5 && VYS_MAX[q.k]; if (!m) return q; let a = 0; for (let i = 0; i < n; i++) a += g[2 * i] * g[2 * i + 3] - g[2 * i + 2] * g[2 * i + 1]; return q.h > m[0] + m[1] * Math.sqrt(Math.abs(a) / 2) ? { ...q, h: 0, r: 0 } : q; }
 export const plotyV = (ts, net, cx, cz) => ts.flatMap((t) => (t.ok === 1 && v(0, t.data, net).P.get(cx + ',' + cz)) || []);
 export const stromyV = (ts, net, cx, cz) => ts.flatMap((t) => (t.ok === 1 && v(0, t.data, net).S.get(cx + ',' + cz)) || []);
 
@@ -42,7 +47,7 @@ export function objekt(B, g, n, q, ox, oz, gy, H) {
   // hrany pri pohľade zvonka zľava doprava: a, b, dĺžka, vonkajšia normála
   const E = []; for (let i = 0; i < n; i++) { let a = [g[2 * i], g[2 * i + 1]], b = [g[2 * i + 2], g[2 * i + 3]]; if (cw > 0) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 0.05) E.push({ a, b, l, tx: (b[0] - a[0]) / l, tz: (b[1] - a[1]) / l, nx: -(b[1] - a[1]) / l, nz: (b[0] - a[0]) / l }); }
   if (E.length < 3) return 0; const dl = E.slice().sort((a, b) => b.l - a.l), base = lo - 0.6, y0 = Math.max(hi, lo + 0.3), P = (e, u, y, o) => [e.a[0] + e.tx * u + e.nx * o, y, e.a[1] + e.tz * u + e.nz * o];
-  const steny = (h, c, okna = 0) => { for (const e of E) { const m = Math.max(1, Math.round(e.l / 2.9)) * 2.9, w = okna && e.l > 2.2 ? sd : 0, z = base - y0; quad(P(e, 0, base, 0), P(e, e.l, base, 0), P(e, e.l, y0 + h, 0), P(e, 0, y0 + h, 0), c, [[0, z, w], [m, z, w], [m, h, w], [0, h, w]]); } };
+  const steny = (h, c, okna = 0) => { for (const e of E) { const m = Math.max(1, Math.round(e.l / 2.9)) * 2.9, w = okna && e.l > 2.2 ? sd : 0, mo = w ? mriezka(h) : 1, z = (base - y0) * mo, H = h * mo; quad(P(e, 0, base, 0), P(e, e.l, base, 0), P(e, e.l, y0 + h, 0), P(e, 0, y0 + h, 0), c, [[0, z, w], [m, z, w], [m, H, w], [0, H, w]]); } };
   /** doska na stene: stred u, dolu y, šírka, výška, vystúpenie */
   const dos = (e, u, y, w, h, o, c) => { const a = u - w / 2, b = u + w / 2, Y = y0 + y, F = (s, t, z) => P(e, s, Y + t, z); quad(F(a, 0, o), F(b, 0, o), F(b, h, o), F(a, h, o), c); if (o > 0.12) { quad(F(a, h, o), F(b, h, o), F(b, h, 0), F(a, h, 0), kr(c, 1.05)); quad(F(b, 0, o), F(a, 0, o), F(a, 0, 0), F(b, 0, 0), kr(c, 0.6)); quad(F(b, 0, o), F(b, 0, 0), F(b, h, 0), F(b, h, o), kr(c, 0.85)); quad(F(a, 0, 0), F(a, 0, o), F(a, h, o), F(a, h, 0), kr(c, 0.85)); } };
   const ploch = (y, c) => { const ct = []; for (let i = 0; i < n; i++) ct.push(new THREE.Vector2(g[2 * i], g[2 * i + 1])); for (const f of THREE.ShapeUtils.triangulateShape(ct, [])) { const p = f.map((i) => [ct[i].x, y, ct[i].y]), s = (p[1][0] - p[0][0]) * (p[2][2] - p[0][2]) - (p[1][2] - p[0][2]) * (p[2][0] - p[0][0]); s > 0 ? tri(p[0], p[2], p[1], c) : tri(p[0], p[1], p[2], c); } };
