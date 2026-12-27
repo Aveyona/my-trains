@@ -40,12 +40,13 @@ const KL = [[0, 0, 0.3, -1.25, -0.3, 0], [0.16, 0, 0.22, -1.75, -0.95, 1], [0.3,
 function tabula() { const c = document.createElement('canvas'); c.width = 512; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#f4c21a'; g.fillRect(0, 0, 512, 300); g.strokeStyle = '#16181a'; g.lineWidth = 14; g.strokeRect(12, 12, 488, 276); g.fillStyle = '#16181a'; g.textAlign = 'center'; g.font = '900 76px Arial, sans-serif'; g.fillText('STAVBA', 256, 118); g.font = '700 38px Arial, sans-serif'; g.fillText('Zákaz vstupu', 256, 186); g.fillText('nepovolaným osobám', 256, 238); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const G = new THREE.Group(), z = new Builder(); z.box(0, 0, -0.012, 1.5, 0.88, 0.02, 0x8d9296); G.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.88), new THREE.MeshLambertMaterial({ map: t })), siet(z)); return G; }
 
 export class Stavba extends Stvorce {
-  constructor(h) { super(h, 330, 2592000); this.m = null; this.T = 0; }
+  /** P = [soľ, šanca na štvorec, od a do koľko metrov od koľaje, u0, u1, polovičná šírka, najväčší rozdiel výšky, najviac domov v štvorci]; používa to aj cvicenie.js */
+  constructor(h, P = [861, 0.12, 22, 85, U0, U1, V, 0.55, 90]) { super(h, 330, 2592000); this.P = P; this.m = null; this.T = 0; }
   reset() { super.reset(); this.zrus(); }
-  zrus() { const m = this.m; if (!m) return; m.lud.reset(); this.h.scene.remove(m.G); m.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== mat) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.m = null; }
+  zrus() { const m = this.m; if (!m) return; m.lud && m.lud.reset(); this.h.scene.remove(m.G); m.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== mat) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.m = null; }
   miesta(ch) {
-    const { net } = this.h, hs = ch.hs || [], id = cislo(miesto(net, (ch.cx + 0.5) * 200, (ch.cz + 0.5) * 200), 861, new Date(this.h.plan.cas() * 1000).getMonth()); if (!hs.length || hs.length > 90 || nah(id, 1) > (this.cast ?? 0.12)) return [];
-    let nic = false; for (let i = 0; i < 26; i++) { const x = (ch.cx + nah(id, 2, i)) * 200, z = (ch.cz + nah(id, 3, i)) * 200, n = net.near(x, z, 90); if (n < 22 || n > 85) continue; let na = 0, md = 1e9; for (let k = 0; k < 16; k++) { const a = k * 0.3927, e = net.near(x + Math.cos(a) * 9, z + Math.sin(a) * 9, 99); if (e < md) { md = e; na = a; } } const a = Math.atan2(Math.cos(na), Math.sin(na)), v = plocha(this.h, x, z, a, U0, U1, V, 0.55); /* dlhšou stranou k trati */ if (v === null) nic = true; else if (v) return [{ typ: 'stavba', id: cislo(id, 4), x, z, a }]; } return nic ? null : [];
+    const { net } = this.h, [sol, san, n0, n1, u0, u1, sir, dY, domov] = this.P, hs = ch.hs || [], id = cislo(miesto(net, (ch.cx + 0.5) * 200, (ch.cz + 0.5) * 200), sol, new Date(this.h.plan.cas() * 1000).getMonth()); if (!hs.length || hs.length > domov || nah(id, 1) > (this.cast ?? san)) return [];
+    let nic = false; for (let i = 0; i < 26; i++) { const x = (ch.cx + nah(id, 2, i)) * 200, z = (ch.cz + nah(id, 3, i)) * 200, n = net.near(x, z, n1 + 5); if (n < n0 || n > n1) continue; let na = 0, md = 1e9; for (let k = 0; k < 16; k++) { const a = k * 0.3927, e = net.near(x + Math.cos(a) * 9, z + Math.sin(a) * 9, 99); if (e < md) { md = e; na = a; } } const a = Math.atan2(Math.cos(na), Math.sin(na)), v = plocha(this.h, x, z, a, u0, u1, sir, dY); /* dlhšou stranou k trati */ if (v === null) nic = true; else if (v) return [{ typ: 'stavba', id: cislo(id, 4), x, z, a }]; } return nic ? null : [];
   }
   sanca() { return 1; }
   obsad() { return []; }
@@ -62,8 +63,14 @@ export class Stavba extends Stvorce {
     L.slucka(muz(0, {}, { nastroj: lyz }, S(-0.75, -1.2, Math.PI / 2)), [S(-0.75, -1.2, Math.PI / 2), S(-0.75, 0.4, Math.PI / 2), S(-0.75, 1.4, Math.PI / 2)], 0.8, [16, 'praca']); const n = muz(1, {}, { nastroj: teh }, S(0.4, 3.9, Math.PI)); n.c.vzdy = 'nesie'; L.slucka(n, [S(0.4, 3.9, Math.PI), S(-0.55, 2.1, Math.PI / 2)], 0.95, [4, 'nesie']); L.slucka(muz(2, {}, { nastroj: pap }, S(-0.2, -5.4, Math.PI / 2)), [S(-0.2, -5.4, 0.9), S(0.9, 0.3, Math.PI / 2), S(5.6, 4.6, 0.4)], 0.9, [13, 'zapisuje']); L.slucka(muz(3, {}, {}, S(6.0, 5.2, 0.5)), [S(6.0, 5.2, 0.5), S(5.3, 5.6, 0.5)], 0.8, [9, 'mava']);
   }
   poloz(f) { const { B, na } = this.m; let i = 1; while (i < KL.length - 1 && KL[i][0] < f) i++; const a = KL[i - 1], c = KL[i], k = hl(Math.max(0, Math.min(1, (f - a[0]) / (c[0] - a[0])))), v = (j) => a[j] + (c[j] - a[j]) * k; B.T.rotation.y = v(1); B.B.rotation.x = v(2); B.R.rotation.x = v(3); B.L.rotation.x = v(4); B.hr.visible = v(5) > 0.5; void na; return v(5) < a[5] - 0.02 && a[5] > 0; }
+  /** smie teraz stáť? cvičenie hasičov je len v určené dni */
+  kedy() { return true; }
+  /** nájde najbližšiu a postaví ju mimo očí hráča */
+  najdi(dt, c) {
+    this.T += dt; if ((this.tH -= dt) <= 0) { this.hladaj(c); const s = this.A[0]; if (this.m && (!s || s.id !== this.m.id)) { const D = Math.hypot(this.m.x - c.x, this.m.z - c.z); if (D > 200 || !this.A.some((q) => q.id === this.m.id)) this.zrus(); } if (this.m && !this.kedy() && Math.hypot(this.m.x - c.x, this.m.z - c.z) > 130) this.zrus(); if (!this.m && s && this.kedy() && (s.D > 70 || !this.bol)) this.postav(s); this.bol = 1; } return this.m;
+  }
   krok(dt, c) {
-    this.T += dt; if ((this.tH -= dt) <= 0) { this.hladaj(c); const s = this.A[0]; if (this.m && (!s || s.id !== this.m.id)) { const D = Math.hypot(this.m.x - c.x, this.m.z - c.z); if (D > 200 || !this.A.some((q) => q.id === this.m.id)) this.zrus(); } if (!this.m && s && (s.D > 70 || !this.bol)) this.postav(s); this.bol = 1; } const m = this.m; if (!m) return;
+    const m = this.najdi(dt, c); if (!m) return;
     const cas = this.h.plan.cas(), H = this.h.hod(), D = Math.hypot(m.x - c.x, m.z - c.z), rob = H > 6.5 && H < 17 && !this.h.ces.prsi && new Date(cas * 1000).getDay() !== 0; if (rob !== !!m.rob && (m.rob === undefined || D > 110 || rob)) { m.rob = rob; if (rob) this.ludia(m); else m.lud.reset(); }
     if (m.rob) { const t = cas / CYKLUS, n = Math.floor(t), sype = this.poloz(t - n); m.na.scale.y = 0.25 + ((n + (t - n > 0.58 ? 1 : 0)) % 9) * 0.075; if (sype && D < 130) { const [x, z] = this.W(m, 7.9, 2.2); efekty(this.h.scene).daj('substrat', [x, m.y + 2.6, z], [0, -0.5, 0], 30 * dt, 0.4, 0.3); } if (D < 160) m.lud.krok(dt); }
   }

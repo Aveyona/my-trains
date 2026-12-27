@@ -9,6 +9,7 @@ import { profilCesty } from './povrch.js';
 import { obsad } from './modely/vagony/ludia.js';
 import * as Vylet from './vylet.js';
 import * as Oslava from './oslava.js';
+import * as Fan from './zapas.js';
 import { postava, material, podoba, chlad, kto, KROK } from './dav-model.js';
 import { nah, cislo, rad, zRetazca, miesto as bodMapy } from './plan-aut.js';
 import { F, R as CERV, CR } from './modely/vagony/spolocne.js';
@@ -91,10 +92,10 @@ export class Cestujuci {
 
   /** niekde čaká školský výlet s učiteľkou alebo partia turistov; pre tú istú stanicu a vlak vždy rovnako. Vráti miesto n-tého čakajúceho v skupine alebo null */
   skupinka(i, kv, n, hod, chce, pl) {
-    const h = cislo(this.klStanice(i), kv, 901), u = nah(h, 1), typ = this.skupinaTyp || (u < 0.13 && hod > 7 && hod < 17 ? 'vylet' : u > 0.6 && u < Oslava.SANCA(this.chodci.plan.cas()) && hod > 9 && hod < 19.5 ? 'svadba' : u > 0.8 && hod > 5.5 && hod < 20 ? 'turisti' : u > 0.13 && u < 0.6 && hod > 6 && hod < 19 && chlad() > 0.8 && POC.uAlt.value + pl[0].rows[0][4] > 560 ? 'lyziari' : ''), N = typ === 'svadba' ? 8 + (nah(h, 2) * 4 | 0) : typ === 'vylet' ? 9 + (nah(h, 2) * 5 | 0) : typ ? 3 + (nah(h, 2) * 3 | 0) : 0, k = n - 2; if (!N || k < 0 || k >= N || chce < N + 3) return null;
+    const h = cislo(this.klStanice(i), kv, 901), u = nah(h, 1), typ = this.skupinaTyp || (u < 0.13 && hod > 7 && hod < 17 ? 'vylet' : u > 0.6 && u < Oslava.SANCA(this.chodci.plan.cas()) && hod > 9 && hod < 19.5 ? 'svadba' : u > 0.68 && u < Fan.SANCA(this.chodci.plan.cas(), hod) ? 'fanusikovia' : u > 0.8 && hod > 5.5 && hod < 20 ? 'turisti' : u > 0.13 && u < 0.6 && hod > 6 && hod < 19 && chlad() > 0.8 && POC.uAlt.value + pl[0].rows[0][4] > 560 ? 'lyziari' : ''), N = typ === 'fanusikovia' ? 5 + (nah(h, 2) * 4 | 0) : typ === 'svadba' ? 8 + (nah(h, 2) * 4 | 0) : typ === 'vylet' ? 9 + (nah(h, 2) * 5 | 0) : typ ? 3 + (nah(h, 2) * 3 | 0) : 0, k = n - 2; if (!N || k < 0 || k >= N || chce < N + 3) return null;
     const p = pl[nah(h, 3) * pl.length | 0], { L, W } = this.os(p), s = nah(h, 4) < 0.5 ? 1 : -1, r = Math.max(0.3, W / 2 - 0.9), st = Math.max(6, Math.min(L - 6, this.vchod(p).u + (nah(h, 5) - 0.5) * 40)); if (typ === 'vylet' && !k) return { typ, k, p, u: st, o: s * Math.max(0, r - 1.3) }; if (typ === 'svadba' && k < 2) return { typ, k, p, u: st + (k ? 0.32 : -0.32), o: s * Math.max(0.1, r) }; const rad = typ === 'vylet' ? 5 : typ === 'svadba' ? 4 : 3, j = (k - (typ === 'vylet' ? 1 : 0)), a = nah(h, k, 6) - 0.5; return { typ, k, p, u: Math.max(1.5, Math.min(L - 1.5, st + ((j % rad) - (rad - 1) / 2) * 0.72 + a * 0.3)), o: s * Math.max(0.1, r - (typ === 'svadba' ? 1.1 : 0) - Math.floor(j / rad) * 0.6 + a * 0.15) };
   }
-  clenSkupinky(q, { typ, k }) { q.typ = 0; q.r = RYCH; q.sk = typ; if (typ === 'svadba') return Oslava.oblec(q, k); if (typ === 'vylet') { if (k) { q.dieta = true; q.fl = (q.fl & 1) | 4; q.c1 = VESTA; } else { q.fl = 1; q.dieta = false; q.c1 = UCIT; } } else { q.dieta = false; q.fl = (q.fl & 1) | (typ === 'lyziari' ? 0 : 4); q.lyz = typ === 'lyziari'; q.c1 = TURISTI[k % TURISTI.length]; } }
+  clenSkupinky(q, { typ, k }) { q.typ = 0; q.r = RYCH; q.sk = typ; if (typ === 'svadba') return Oslava.oblec(q, k); if (typ === 'fanusikovia') return Fan.oblec(q, k); if (typ === 'vylet') { if (k) { q.dieta = true; q.fl = (q.fl & 1) | 4; q.c1 = VESTA; } else { q.fl = 1; q.dieta = false; q.c1 = UCIT; } } else { q.dieta = false; q.fl = (q.fl & 1) | (typ === 'lyziari' ? 0 : 4); q.lyz = typ === 'lyziari'; q.c1 = TURISTI[k % TURISTI.length]; } }
 
   /** stanice v okolí: kto čaká, sa doplní; ďaleké sa zrušia */
   stanice(c, hod) {

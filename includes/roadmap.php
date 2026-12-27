@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.396.0', '27. 12. 2026', 'Cez víkend sa na veľkých ihriskách hrá zápas s divákmi a fanúšikovia potom idú na vlak. Pri dedinách cvičia hasiči s hadicami a mladí hasiči sa pozerajú. V pracovný deň chodí po ulici poštár a smetiari vyprázdňujú nádoby do auta.' ),
 		array( '0.395.0', '27. 12. 2026', 'Vlaky v malých zastávkach naozaj zastavia, otvoria dvere a počkajú, kým vystúpiš' ),
 		array( '0.394.0', '27. 12. 2026', 'Nový vozeň Bdghmeer: 47 miest, detský oddiel, oddiel pre vozíčkarov, päť miest pre bicykle, zdvíhacia plošina a bezbariérové WC. Zaradený do rýchlika Bmz, expresu a InterCity.' ),
 		array( '0.393.0', '27. 12. 2026', 'Plynulejší obraz: svetlá a priehľadné veci stoja procesor oveľa menej' ),

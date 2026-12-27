@@ -40,7 +40,7 @@ export class PriDomoch {
   sanca(s, H, R) {
     const den = H > 8 && H < (R === 2 ? 16.5 : R ? 18.5 : 20.3), po = H > 13.5; if (!den || this.h.ces.prsi) return 0;
     if (s.typ === 'zahrada') return R === 2 ? (H < 12 ? 0.75 : 0.4) : R ? 0.55 : H > 11.5 && H < 15.5 ? 0.12 : 0.5; if (s.typ === 'lavicka' || s.typ === 'stanica') return R === 2 ? 0.05 : R ? 0.4 : 0.65; if (s.typ === 'susedia') return R === 2 ? 0.35 : 0.55; if (s.typ === 'deti') return po ? (R === 2 ? 0.45 : 0.6) : 0.15;
-    if (s.typ === 'ihrisko') return R === 2 ? (po ? 0.35 : 0.15) : po ? 0.9 : 0.5; if (s.typ === 'lopta') return R === 2 ? 0 : po ? 0.6 : 0.2; if (s.typ === 'pole') return R === 1 && H < 17 ? 0.7 : 0; return 0;
+    if (s.typ === 'ihrisko') return R === 2 ? (po ? 0.35 : 0.15) : po ? 0.9 : 0.5; if (s.typ === 'lopta') return s.q.zapas || R === 2 ? 0 : po ? 0.6 : 0.2; if (s.typ === 'pole') return R === 1 && H < 17 ? 0.7 : 0; return 0;
   }
   // ------------------------------------------------ kto tam je
   obsad(s, h, R) {
@@ -89,7 +89,7 @@ export class PriDomoch {
       for (let i = X - 2; i <= X + 2; i++) for (let j = Z - 2; j <= Z + 2; j++) { const k = i + ',' + j, ch = land.ch.get(k); if (!ch) continue; zive.add(k); const s = this.S.get(k); if ((s && s.ch === ch && s.hs === ch.hs && s.n === (ch.hs || []).length) || nove <= 0) continue; nove--; const o = this.miesta(ch); if (o) this.S.set(k, { ch, hs: ch.hs, n: (ch.hs || []).length, o }); } if (nove < 1) this.t = 0.15; for (const k of this.S.keys()) if (!zive.has(k)) this.S.delete(k); this.stanice(c);
       const A = []; for (const o of [...[...this.S.values()].map((s) => s.o), ...[...this.st.values()].map((s) => s.L)]) for (const s of o) { const D = Math.hypot(s.x - c.x, s.z - c.z); s.D = D; if (D > DOSAH) { s.kl = undefined; s.L = null; continue; }
         const kl = Math.floor((T + mod(s.id, USEK)) / USEK), je = nah(s.id, kl, 30) < this.sanca(s, H, R); if (s.kl === undefined || ((s.kl !== kl || s.je !== je) && (D > 110 || (!je && ces.prsi && D > 45)))) { s.kl = kl; s.je = je; if (je) this.obsad(s, cislo(s.id, kl), R); else { s.L = null; s.lopta = null; } } A.push(s); } // pred očami nikto nezmizne ani sa nezjaví
-      A.sort((a, b) => a.D - b.D); this.A = A; let n = 0; for (const s of A) { s.kresli = !!(s.L && s.L.length && n + s.L.length <= max); if (s.kresli) n += s.L.length; }
+      A.sort((a, b) => a.D - b.D); this.A = A; let n = 0; for (const s of A) { s.kresli = !!(s.L && s.L.length && !(s.lopta && s.q.zapas) && n + s.L.length <= max); if (s.kresli) n += s.L.length; }
       let i = 0; for (const s of A) if ((s.typ === 'lavicka' || s.typ === 'stanica') && i < 48) { const y = land.y(s.x, s.z, null); if (y !== null) this.lav.setMatrixAt(i++, this.M.makeRotationY(s.a).setPosition(s.x, y, s.z)); } this.lav.count = i; this.lav.visible = i > 0; this.lav.instanceMatrix.needsUpdate = true;
     }
     this.v.length = 0; for (const s of this.A || []) { if (!s.kresli) continue; if (s.lopta) this.hraj(s, T, dt);

@@ -35,7 +35,7 @@ const CIV = [{ hore: 0x6c6f73, dole: 0x2b3440, ciapka: 0x3a2f28 }, { hore: 0x7a2
 const nah = (n) => Math.random() * n | 0;
 
 /** model rovnaký ako v premávke (auto prišlo po ceste), lak zafarbený natrvalo */
-const LAKY = { 13: 0xf2dc2a, 14: 0xb81c16, 15: 0xeef0f2 }, vozidlo = (k) => { const z = model(k, true), g = new THREE.BufferGeometry(), c = z.attributes.color.clone(), m = z.attributes.mt, f = new THREE.Color(LAKY[k]); for (let i = 0; i < m.count; i++) if (m.getX(i) < 0.5) c.setXYZ(i, c.getX(i) * f.r, c.getY(i) * f.g, c.getZ(i) * f.b); g.setAttribute('position', z.attributes.position); g.setAttribute('normal', z.attributes.normal); g.setAttribute('color', c); return g; };
+const LAKY = { 13: 0xf2dc2a, 14: 0xb81c16, 15: 0xeef0f2 }; export const vozidlo = (k) => { const z = model(k, true), g = new THREE.BufferGeometry(), c = z.attributes.color.clone(), m = z.attributes.mt, f = new THREE.Color(LAKY[k]); for (let i = 0; i < m.count; i++) if (m.getX(i) < 0.5) c.setXYZ(i, c.getX(i) * f.r, c.getY(i) * f.g, c.getZ(i) * f.b); g.setAttribute('position', z.attributes.position); g.setAttribute('normal', z.attributes.normal); g.setAttribute('color', c); return g; };
 /** pretína úsečka niektorý plot? */
 export const cezPlot = (P, x, z, X, Z) => { for (const [a, b, c, d] of P) { if (Math.min(a, c) > Math.max(x, X) || Math.max(a, c) < Math.min(x, X) || Math.min(b, d) > Math.max(z, Z) || Math.max(b, d) < Math.min(z, Z)) continue; const o = (p, q, r, s, t, u) => (r - p) * (u - q) - (s - q) * (t - p); if (o(a, b, c, d, x, z) * o(a, b, c, d, X, Z) < 0 && o(x, z, X, Z, a, b) * o(x, z, X, Z, c, d) < 0) return true; } return false; };
 
