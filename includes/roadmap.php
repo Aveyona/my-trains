@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.354.0', '27. 12. 2026', 'Ďalšie zrýchlenie: autá, ľudia a tiene v kabíne zaťažujú procesor menej.' ),
 		array( '0.353.0', '27. 12. 2026', 'Nová trojitá jednotka Heirrs s posuvnými stenami, vlastný vlak, misia a nakladanie paliet do všetkých troch vozňov' ),
 		array( '0.352.0', '27. 12. 2026', 'Vyššie FPS na výkonných počítačoch: menej práce procesora pri autách, krajine, zrkadlách a odraze vo vode. Obraz ostáva rovnaký.' ),
 		array( '0.351.0', '27. 12. 2026', 'Nový košový vozeň Sdgnss na cestné návesy: plachtový a chladiarenský náves, vlastný vlak, misia s návesmi, posun a nakladanie bagrom so štyrmi nohami' ),
