@@ -24,6 +24,7 @@ const MYTN_UDALOSTI = array(
 	'unik'      => array( 260, 800, 40, 60 ),
 	'vozne'     => array( 160, 450, 25, 40 ),
 	'uviaznute' => array( 90, 250, 20, 14 ), // zastavenie pred autom na priecestí, src/nehody.js
+	'cata'      => array( 70, 180, 15, 12 ), // pomalá jazda a húkanie pri pracovnej čate, src/cata-trat.js
 	// pôvodné bočné misie, odmeny rovnaké ako v MYTN_BOCNE
 	'presne'    => array( 60, 150, 15, 20 ),
 	'balik'     => array( 90, 250, 20, 28 ),

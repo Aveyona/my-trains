@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.377.0', '27. 12. 2026', 'V depe sa pracuje, aj keď sa nič neopravuje: mechanik zvára, ďalší vezie náradie, majster kontroluje papiere a upratovač zametá. Na trati občas pracuje čata, spomaľ na 50 km/h a zahúkaj, stráž zatrúbi a všetci ustúpia. Na vedľajších cestách jazdí v teple viac cyklistov.' ),
 		array( '0.376.0', '27. 12. 2026', 'Stromy v diaľke vyzerajú rovnako ako zblízka a neobjavujú sa skokom' ),
 		array( '0.375.0', '27. 12. 2026', 'Veľká cisterna prerobená na Zans 88 m³ podľa údajov výrobcu: nový kotol s obručami, rebrík, lávka a vlastný vlak' ),
 		array( '0.374.0', '27. 12. 2026', 'Keď sa vlak na trati nedá opraviť, príde po koľaji druhý rušeň, posunovač ho zavesí a vlak odtiahne. Cestujúcich hasiči vyvedú na bezpečné miesto. Pri dlhom státí sprievodca hlási, ako to vyzerá vo vozňoch, a ľudia sa pýtajú a telefonujú.' ),
