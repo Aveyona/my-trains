@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.490.0', '28. 12. 2026', 'Farby domov 48 až 60 m od trate podľa skutočnosti: Bardejov, Prešov, Kendice, Kysak, Košice, Čaňa, Vranov nad Topľou, Trebišov, Medzilaborce, Humenné, Belá nad Cirochou, Drahňov a Veľké Kapušany' ),
 		array( '0.489.0', '28. 12. 2026', 'Surround zvuk pre reproduktory vpredu aj vzadu, zapnutý sám, v Nastaveniach zvuku aj Stereo, Slúchadlá a skúška reproduktorov. Pípania, dvere, hlavný vypínač, zberač a hrom sú tichšie' ),
 		array( '0.488.0', '28. 12. 2026', 'Farby domov 48 až 60 m od trate podľa skutočnosti: Tornaľa, Rimavská Seč, Spišská Belá, Kežmarok, Levoča, Spišská Nová Ves, Smižany, Rožňava, Plešivec, Stará Ľubovňa, Spišské Vlachy, Lipany, Sabinov, Krompachy a Gelnica' ),
 		array( '0.487.0', '28. 12. 2026', 'Posledné staré nákladné vozne Gags, Taes, Gbqs a Uacs sú prerobené podľa skutočných. V depe má históriu každý nákladný vozeň a doplnené sú roky výroby rušňov a dejiny výrobcov' ),
