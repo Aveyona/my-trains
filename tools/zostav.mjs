@@ -22,6 +22,8 @@ const ZMENY = [
   // odlesk oblohy sa obnovuje počas jazdy: podklad ostáva pripravený, inak karta zakaždým prekladala nový program a obraz stál aj pol sekundy
   ["\t\tconst backgroundMaterial = new MeshBasicMaterial( {\n\t\t\tname: 'PMREM.Background',\n\t\t\tside: BackSide,\n\t\t\tdepthWrite: false,\n\t\t\tdepthTest: false,\n\t\t} );\n\n\t\tconst backgroundBox = new Mesh( new BoxGeometry(), backgroundMaterial );", "\t\tconst backgroundBox = this.podklad || ( this.podklad = new Mesh( new BoxGeometry(), new MeshBasicMaterial( { name: 'PMREM.Background', side: BackSide, depthWrite: false, depthTest: false } ) ) ), backgroundMaterial = backgroundBox.material;"],
   ['\t\tbackgroundBox.geometry.dispose();\n\t\tbackgroundBox.material.dispose();\n', ''],
+  // balíky krajiny (src/baliky.js): jeden objekt, viac úsekov jedným príkazom
+  ['\t\t\tif ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( object._multiDrawInstances', '\t\t\tif ( object.isBatchedMesh || object.kusy !== undefined ) {\n\n\t\t\t\tif ( object._multiDrawInstances'],
   // maticu pre normály si karta vypočíta z polohy objektu: jeden príkaz a jedno obracanie matice menej na každý objekt
   ["\t\t\t'uniform mat3 normalMatrix;',", "\t\t\t'mat3 mytnNM( mat4 m ) { vec3 a = m[ 0 ].xyz, b = m[ 1 ].xyz, c = m[ 2 ].xyz; return mat3( a / max( dot( a, a ), 1e-12 ), b / max( dot( b, b ), 1e-12 ), c / max( dot( c, c ), 1e-12 ) ); }',\n\t\t\t'#define normalMatrix mytnNM( modelViewMatrix )',"],
   ['\t\t\tobject.normalMatrix.getNormalMatrix( object.modelViewMatrix );\n\n\t\t\tmaterial.onBeforeRender(', '\t\t\tmaterial.onBeforeRender('],

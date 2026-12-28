@@ -397,7 +397,7 @@ export class World {
     b.box(X, 1.05, Z, 2.4, 0.34, 0.22, 0xc4261d, ry); for (const k of [-0.6, 0.6]) b.box(X + rx * k - s.fx * 0.01, 1.05, Z + rz * k - s.fz * 0.01, 0.4, 0.345, 0.225, 0xf2f2ee, ry);
   }
 
-  setNight(n) { this.night = n; for (const g of this.loaded.values()) for (const o of g.userData.lamps || []) o.visible = n > 0.4; }
+  setNight(n) { this.night = n; for (const g of this.loaded.values()) for (const o of g.userData.lamps || []) o.visible = n > 0.4 && !o.vBaliku; }
 
   /** max = koľko štvorcov naraz; davky = namiesto celého štvorca len toľko, čo sa stihne za pár milisekúnd */
   update(cam, max = 1, davky = 0) {
@@ -418,8 +418,7 @@ export class World {
     } else for (const [, k] of todo.slice(0, max)) { this.stavalo = true; hotovo(k, this.build(k)); if (max > 1 && performance.now() - tS > 60) break; }
     for (const [k, g] of this.loaded) {
       const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
-      if (g.userData.sleepers) g.userData.sleepers.visible = d < 900;
-      if (g.userData.wire) g.userData.wire.visible = d < 1500;
+      for (const [s, m] of [[g.userData.sleepers, 900], [g.userData.wire, 1500]]) if (s) { s.blizko = d < m; if (!s.vBaliku) s.visible = s.blizko; }
       if (d > this.range + 250 && !pre.has(k)) { this.dispose(g); this.loaded.delete(k); }
     }
     return todo.length;
