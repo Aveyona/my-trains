@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.443.0', '27. 12. 2026', 'Skutočné farby striech a veží 250 kostolov podľa fotografií' ),
 		array( '0.442.0', '27. 12. 2026', 'Poštár už chodí aj ulicami cez koľaje: pred závorami počká na vlak a potom prejde, na konci ulice prejde na druhú stranu. V Thermal Parku Bešeňová chodia hostia z parkoviska a medzi bazénmi, v lete v plavkách a v chlade v župane, a nad teplou vodou sa v zime parí. V elektrárňach a v Mondi obchádzajú zariadenia zamestnanci.' ),
 		array( '0.441.0', '27. 12. 2026', 'Vyššie FPS: časti krajiny a trate, ktoré sa už kreslia v balíkoch, sa pri kreslení preskočia naraz.' ),
 		array( '0.440.0', '27. 12. 2026', 'Skutočné farby stien ďalších 167 kostolov podľa fotografií' ),
