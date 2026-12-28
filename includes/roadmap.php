@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.495.0', '28. 12. 2026', 'Nové jednotky: trojvozňový Panter 661 a dvojvozňová Húsenica 861.1' ),
 		array( '0.494.0', '28. 12. 2026', 'Nové rušne: Bobina 140 s okrúhlymi oknami, posunovací 731 a malá Rosnička 710, všetky s vlastnou kabínou' ),
 		array( '0.493.0', '28. 12. 2026', 'Pribudol poschodový lôžkový vozeň WLABm, batožinové dvere vozňov BDs a Ds sa otvárajú, riadiaci vozeň 951 má stierač aj zvonku a vložený vozeň 051 má 130 miest' ),
 		array( '0.492.0', '28. 12. 2026', 'Pribudlo sedem vozňov ZSSK: Bdmpeer, Bdteer, Bpeer, Bmeer, BDsheer, Bdgtmee a lôžkový WLABmee, a štyri nové súpravy' ),
