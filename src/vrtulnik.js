@@ -6,6 +6,7 @@ import { Clen } from './clen.js';
 import { efekty } from './efekty.js';
 import { nah, cislo } from './plan-aut.js';
 import { cezPlot } from './zasah.js';
+import { smerovac } from './priestor.js';
 
 const CERV = 0xc8261c, ZLTA = 0xf2c81e, BIELA = 0xf1f1ec, SKLO = 0x1b2a36, TMAVA = 0x24272a, PRILET = 17, KLESA = 7, STUPA = 6, ODLET = 16, VRCH = 26;
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), hlad = (k) => k * k * (3 - 2 * k), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -80,9 +81,9 @@ export class Vrtulnik {
   }
   /** tichý zvuk: tepanie listov a vzdialený hukot, doznie do ~700 m */
   zvuk(on) {
-    const { snd, ruch } = this.h, c = snd.c; let n = this.n; if (!c || !snd.buf || (!on && !n)) return; if (!on) { if (n.on) { n.on = 0; n.g.gain.setTargetAtTime(0, c.currentTime, 0.3); } return; }
-    if (!n) { const g = c.createGain(), p = c.createStereoPanner(), s = c.createBufferSource(), f = c.createBiquadFilter(), am = c.createGain(), l = c.createOscillator(), lg = c.createGain(), t = c.createOscillator(), tg = c.createGain(); g.gain.value = 0; s.buffer = snd.buf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 300; am.gain.value = 0.5; l.frequency.value = 17; lg.gain.value = 0.5; t.type = 'sine'; t.frequency.value = 410; tg.gain.value = 0.02; s.connect(f); f.connect(am); l.connect(lg); lg.connect(am.gain); am.connect(g); t.connect(tg); tg.connect(g); g.connect(p); p.connect(snd.g.okolie || snd.g.lok); s.start(); l.start(); t.start(); n = this.n = { g, p, f, l, t, on: 0 }; }
-    n.on = 1; const [s, d] = ruch.smer(this.m.g.position), T = c.currentTime, A = this.A, v = 0.3 / (1 + (d / 55) ** 1.35) * Math.max(0, 1 - d / 760) * (this.h.dnu() ? 0.45 : 1) * (0.6 + 0.4 * A.ot); n.g.gain.setTargetAtTime(v, T, 0.15); n.p.pan.setTargetAtTime(s * 0.8, T, 0.15); n.f.frequency.setTargetAtTime(170 + 700 / (1 + d / 60), T, 0.2); n.l.frequency.setTargetAtTime(17 * A.ot, T, 0.2); n.t.frequency.setTargetAtTime(410 * A.ot, T, 0.2);
+    const { snd, ruch } = this.h, c = snd.c; let n = this.n; if (n && n.c !== c) n = this.n = null; if (!c || !snd.buf || (!on && !n)) return; if (!on) { if (n.on) { n.on = 0; n.g.gain.setTargetAtTime(0, c.currentTime, 0.3); } return; }
+    if (!n) { const g = c.createGain(), p = smerovac(c, snd.g.okolie || snd.g.lok, snd.sluch), s = c.createBufferSource(), f = c.createBiquadFilter(), am = c.createGain(), l = c.createOscillator(), lg = c.createGain(), t = c.createOscillator(), tg = c.createGain(); g.gain.value = 0; s.buffer = snd.buf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 300; am.gain.value = 0.5; l.frequency.value = 17; lg.gain.value = 0.5; t.type = 'sine'; t.frequency.value = 410; tg.gain.value = 0.02; s.connect(f); f.connect(am); l.connect(lg); lg.connect(am.gain); am.connect(g); t.connect(tg); tg.connect(g); g.connect(p.n); s.start(); l.start(); t.start(); n = this.n = { c, g, p, f, l, t, on: 0 }; }
+    n.on = 1; const [s, d, vp] = ruch.smer(this.m.g.position), T = c.currentTime, A = this.A, v = 0.3 / (1 + (d / 55) ** 1.35) * Math.max(0, 1 - d / 760) * (this.h.dnu() ? 0.45 : 1) * (0.6 + 0.4 * A.ot); n.g.gain.setTargetAtTime(v, T, 0.15); n.p.daj(s, vp, 0.15); n.f.frequency.setTargetAtTime(170 + 700 / (1 + d / 60), T, 0.2); n.l.frequency.setTargetAtTime(17 * A.ot, T, 0.2); n.t.frequency.setTargetAtTime(410 * A.ot, T, 0.2);
   }
   reset() { const A = this.A; this.zvuk(0); if (!A) return; for (const c of A.C) c.zahod(); if (A.Z.G === A.zG) A.Z.vrt = null; this.h.scene.remove(this.m.g); this.A = null; }
 }

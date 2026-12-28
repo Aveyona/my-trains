@@ -44,10 +44,25 @@ export const valce = (c, V, klop, s) => {
 };
 /** jemné skreslenie membrány húkačky */
 export const membrana = () => raz('m', () => { const d = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; d[i] = Math.tanh(x * 2.1 + 0.18) - Math.tanh(0.18); } return d; });
-/** smer zvuku: stereo do reproduktorov, alebo pri slúchadlách priestorový (počuť aj to, čo je vzadu). daj(x, z, k): x = −1 vľavo až 1 vpravo, z = −1 vzadu až 1 vpredu */
+/** štyri kanály v poradí vľavo vpredu, vpravo vpredu, vľavo vzadu, vpravo vzadu; stereo do nich vstúpi vpredu */
+export const styri = (n) => { n.channelCount = 4; n.channelCountMode = 'explicit'; n.channelInterpretation = 'speakers'; return n; };
+/** do ozveny: prehliadač ju počíta len v stereu a pri zlučovaní štyroch kanálov by zvuk zoslabil na polovicu */
+export const doOzveny = (c, kam, rez) => { if (rez !== 2) return kam; const g = c.createGain(); g.gain.value = 2; g.connect(kam); return g; };
+/** zvuk všade okolo (dážď, vietor, kolesá, ozvena): vpredu ako doteraz, vzadu oneskorený a s vymenenými stranami, aby nesplynul do jedného miesta. rez: 0 stereo, 1 slúchadlá, 2 reproduktory vpredu aj vzadu; zad = sila vzadu */
+export const okolo = (c, kam, rez, zad = 0.7, usp = false) => {
+  if (!rez || usp) return kam; const v = c.createGain(), s = c.createChannelSplitter(2); v.channelCount = 2; v.channelCountMode = 'explicit'; v.connect(s);
+  const z = [0.019, 0.027].map((t) => { const d = c.createDelay(0.1), g = c.createGain(); d.delayTime.value = t; g.gain.value = zad; d.connect(g); return { d, g }; }); s.connect(z[0].d, 1); s.connect(z[1].d, 0);
+  if (rez === 2) { const m = c.createChannelMerger(4); s.connect(m, 0, 0); s.connect(m, 1, 1); z[0].g.connect(m, 0, 2); z[1].g.connect(m, 0, 3); m.connect(kam); return v; }
+  v.connect(kam); z.forEach((q, i) => { const n = c.createPanner(); n.panningModel = 'HRTF'; n.distanceModel = 'linear'; n.rolloffFactor = 0; if (n.positionX) { n.positionX.value = i ? 0.8 : -0.8; n.positionZ.value = 0.8; } q.g.connect(n); n.connect(kam); }); return v;
+};
+/** smer zvuku: stereo, pri slúchadlách (1) priestorový, pri reproduktoroch vpredu aj vzadu (2) medzi štyri kanály. daj(x, z, k): x = −1 vľavo až 1 vpravo, z = −1 vzadu až 1 vpredu */
 export const smerovac = (c, kam, sluch) => {
   const daj = (p, v, k) => (k ? p.setTargetAtTime(v, c.currentTime, k) : (p.value = v));
-  if (sluch && c.createPanner) { const n = c.createPanner(); n.panningModel = 'HRTF'; n.distanceModel = 'linear'; n.rolloffFactor = 0; n.connect(kam); if (n.positionX) { n.positionZ.value = -1; return { n, daj: (x, z = 0.5, k) => { daj(n.positionX, x, k); daj(n.positionZ, -(Math.abs(z) < 0.15 ? 0.15 : z), k); } }; } n.disconnect(); }
+  if (sluch === 2) {
+    const n = c.createGain(), m = c.createChannelMerger(4), G = [0, 1, 2, 3].map((i) => { const g = c.createGain(); g.gain.value = i < 2 ? 0.65 : 0.27; n.connect(g); g.connect(m, 0, i); return g.gain; }); n.channelCount = 1; n.channelCountMode = 'explicit'; m.connect(kam); // súčet výkonov je vždy rovnaký
+    return { n, daj: (x, z = 0.5, k) => { const a = (Math.max(-1, Math.min(1, x || 0)) + 1) * 0.7853982, b = (Math.max(-1, Math.min(1, z)) + 1) * 0.7853982, l = Math.cos(a), r = Math.sin(a), p = Math.sin(b), q = Math.cos(b); [l * p, r * p, l * q, r * q].forEach((v, i) => daj(G[i], v, k)); } };
+  }
+  if (sluch === 1 && c.createPanner) { const n = c.createPanner(); n.panningModel = 'HRTF'; n.distanceModel = 'linear'; n.rolloffFactor = 0; n.connect(kam); if (n.positionX) { n.positionZ.value = -1; return { n, daj: (x, z = 0.5, k) => { daj(n.positionX, x, k); daj(n.positionZ, -(Math.abs(z) < 0.15 ? 0.15 : z), k); } }; } n.disconnect(); }
   if (c.createStereoPanner) { const n = c.createStereoPanner(); n.connect(kam); return { n, daj: (x, z, k) => daj(n.pan, x * 0.85, k) }; }
   const n = c.createGain(); n.connect(kam); return { n, daj() {} };
 };

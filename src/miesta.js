@@ -13,12 +13,12 @@ export class Miesta {
   stavba() {
     const { snd } = this.h, c = this.c = snd.c, g = snd.g, n = this.n = {}; const zis = (kam) => { const z = c.createGain(); z.gain.value = 0; z.connect(kam); P.brana(z, kam); return z; };
     const sum = (typ, f, q, kam) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), z = zis(kam); s.buffer = snd.buf; s.loop = true; fl.type = typ; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); fl.connect(z); s.start(0, R() * 5); return { g: z.gain, f: fl.frequency }; };
-    n.ruch = sum('bandpass', 420, 0.5, g.priroda); n.lis = sum('highpass', 2700, 0.5, g.priroda); n.lis2 = sum('bandpass', 1500, 0.8, g.priroda); n.poP = P.smerovac(c, g.priroda, snd.sluch); n.pot = sum('bandpass', 1300, 0.7, n.poP.n); n.pot2 = sum('bandpass', 2600, 1.4, n.poP.n);
+    n.ruch = sum('bandpass', 420, 0.5, snd.o.priroda); n.lis = sum('highpass', 2700, 0.5, snd.o.priroda); n.lis2 = sum('bandpass', 1500, 0.8, snd.o.priroda); n.poP = P.smerovac(c, g.priroda, snd.sluch); n.pot = sum('bandpass', 1300, 0.7, n.poP.n); n.pot2 = sum('bandpass', 2600, 1.4, n.poP.n);
     { const p = n.sP = P.smerovac(c, g.priroda, snd.sluch), z = zis(p.n), f = c.createBiquadFilter(), o = c.createOscillator(); f.type = 'lowpass'; o.connect(f); f.connect(z); o.start(); n.s = { g: z.gain, o, l: f.frequency }; } // vzdialený stroj
     this.oz = null; this.W = {}; for (const k in STROJE) this.W[k] = P.valce(c, STROJE[k][0], 1.1, 180 + k.length);
   }
   /** ozvena haly sa pripojí, až keď ju treba */
-  ozvena(x, t) { const { snd } = this.h; if (snd.usp) return; if (!this.oz) { if (x < 0.02) return; const c = this.c, k = c.createConvolver(), z = this.oz = c.createGain(); k.buffer = hala(c); z.gain.value = 0; for (const q of [snd.vonok, snd.spodok, snd.g.stan]) q.connect(z); z.connect(k); const v = c.createGain(); v.gain.value = 0.8; k.connect(v); v.connect(snd.pod); } this.oz.gain.setTargetAtTime(x, t, 0.4); }
+  ozvena(x, t) { const { snd } = this.h; if (snd.usp) return; if (!this.oz) { if (x < 0.02) return; const c = this.c, k = c.createConvolver(), z = this.oz = c.createGain(); k.buffer = hala(c); z.gain.value = 0; for (const q of [snd.vonok, snd.spodok, snd.g.stan]) q.connect(z); z.connect(P.doOzveny(c, k, snd.sluch)); const v = c.createGain(); v.gain.value = 0.8; k.connect(v); v.connect(snd.o.pod); } this.oz.gain.setTargetAtTime(x, t, 0.4); }
   /** 0 zastávka, 1 stanica, 2 veľká stanica, 3 hala; −1 mimo stanice */
   velkost(x, z) {
     const { net, world } = this.h; if (this.h.strecha(x, z)) return 3; let b = null, m = 320; for (const s of net.stations) { const d = Math.hypot(s.x - x, s.z - z); if (d < m) { m = d; b = s; } } if (!b) return -1; if (b.halt) return 0; const N = new Set(); for (const p of world.platforms) { const w = p.rows[p.rows.length >> 1]; if (w && Math.hypot(w[0] - b.x, w[1] - b.z) < 420) N.add(p); } return N.size >= 4 ? 2 : 1;

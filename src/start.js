@@ -30,11 +30,11 @@ export class Start {
     const { S, snd } = this.h, k = this.k; if (!k || this.bezi) return; const on = () => { this.bezi = true; this.t = 0; this.kresli(); };
     switch (k.druh) {
       case 'riadenie': snd.click(0.6); snd.beep(900, 0.09, 0.08); S.riad = 1; on(); break;
-      case 'zberac': S.zb = 1; snd.puff(0.35, 1.6); on(); break;
+      case 'zberac': S.zb = 1; snd.puff(0.2, 1.6); on(); break;
       case 'vysielacka': this.ohlas(); on(); break;
       case 'skuska': snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
-      case 'motor': S.hv = true; snd.beep(620, 0.1, 0.07); snd.hit(0.5, 60); on(); break;
-      case 'hv': S.hv = true; snd.hit(0.55, 80); on(); break;
+      case 'motor': S.hv = true; snd.beep(620, 0.1, 0.07); snd.hit(0.28, 60); on(); break;
+      case 'hv': S.hv = true; snd.hit(0.25, 80); on(); break;
       case 'kompresor': snd.click(0.4); on(); break;
       case 'ventil': S.vent = 1; snd.click(0.5); on(); break;
       case 'svetla': S.light = 1; snd.click(0.3); on(); break;
@@ -60,7 +60,7 @@ export class Start {
   /** hlasitosť strojov: vypnutý rušeň je tichý */
   get hluk() { const { S } = this.h; return S.start ? (S.vent || (S.hv && this.K && this.K.some((q) => q.druh === 'motor')) ? 1 : S.hv ? 0.4 : 0.03) : 1; }
   krok(dt) {
-    const { S, snd } = this.h; if (S.zbv === undefined) return; const z = S.zbv; S.zbv = Math.max(0, Math.min(1, z + (S.zb ? dt / 5.5 : -dt / 4))); if (z < 1 && S.zbv === 1) snd.hit(0.35, 140); if (z > 0 && S.zbv === 0) snd.hit(0.3, 70); if (S.zbv < 0.98 && S.hv) { S.hv = false; S.power = 0; snd.hit(0.4, 90); }
+    const { S, snd } = this.h; if (S.zbv === undefined) return; const z = S.zbv; S.zbv = Math.max(0, Math.min(1, z + (S.zb ? dt / 5.5 : -dt / 4))); if (z < 1 && S.zbv === 1) snd.hit(0.2, 140); if (z > 0 && S.zbv === 0) snd.hit(0.3, 70); if (S.zbv < 0.98 && S.hv) { S.hv = false; S.power = 0; snd.hit(0.4, 90); }
     const k = this.k; if (!k) { this.r.hidden = true; return; } const cas = k.cas || 0.6, d = k.druh; if (this.bezi) this.t += dt;
     if (d !== 'odchod') { if (S.power > 0) { S.power = 0; this.najprv(); } if (S.brake < 3) S.brake = 3; }
     if ((d === 'navestidlo' || d === 'cakaj') && !this.bezi) { this.bezi = true; this.t = 0; }

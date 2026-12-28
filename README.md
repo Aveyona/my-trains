@@ -56,6 +56,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/trolej.js`, `src/drot.js` | trakčné vedenie, stožiare a tenké drôty |
 | `src/hudba.js`, `assets/hudba-menu.mp3` | hudba pri načítaní a v hlavnom menu (samostatný súbor `assets/hudba.js`) |
 | `src/klik.js` | zvuk klikania na tlačidlá |
+| `src/priestor.js`, `vystupy()` v `src/sound.js` | smer zvuku a surround: 4, 6 alebo 8 kanálov, slúchadlá (HRTF), stereo |
 | `src/instalacia.js` | inštalácia hry ako aplikácie z hlavného menu |
 | `src/rozhlas.js`, `assets/hlasy/` | rozhlas v stanici a vo vlaku skladaný z nahrávok (vytvára `tools/hlasy.py`) |
 | `src/napatie.js`, `assets/napatie.json` | trolej a napätie na každej koľaji, ktorý rušeň po nej môže ísť |
