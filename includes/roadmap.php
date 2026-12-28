@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.469.0', '27. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Turiec, Kremnica, Zvolen, Banská Bystrica, Krupina, Orava, Stankovany a Horehronie' ),
 		array( '0.468.0', '27. 12. 2026', 'Menej trhania: programy grafickej karty sa vyskúšajú už pri načítaní, nie až počas jazdy.' ),
 		array( '0.467.0', '27. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Šurany, Levice, Kysuce, Žilina, Turiec, Prievidza, Handlová a dolné Pohronie' ),
 		array( '0.466.0', '27. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Záhorie, Bratislava, Trnava, Považie, Trenčín, Nitra a Komárno' ),
