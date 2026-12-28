@@ -5,7 +5,7 @@ import { hash2, MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';
 import STRECHY from './strechy.json';
 
-export const VER = 31, ZO = 11;
+export const VER = 32, ZO = 11;
 /** druhy budov v údajoch */
 export const DRUH = { DOM: 1, GARAZ: 2, PANELAK: 3, HALA: 4, SKLAD: 5, MASTAL: 6, BUDA: 7, CHATKA: 8, SKLENIK: 9, OBCHOD: 10, UZITOK: 11, KOSTOL: 12, TRAFO: 13, RUINA: 14, PRISTRESOK: 15, VODOJEM: 16 };
 /** farby [strecha, stena] z údajov: poradie je rovnaké ako v tools/okraj.py */
