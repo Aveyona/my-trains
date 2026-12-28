@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.428.0', '27. 12. 2026', 'Rýchlejšie kreslenie: domy a stromy v diaľke sa spájajú do veľkých celkov aj počas jazdy, menej príkazov pre grafickú kartu' ),
 		array( '0.427.0', '27. 12. 2026', 'Kostoly, hrady a vodojemy sa v diaľke vynárajú plynule' ),
 		array( '0.426.0', '28. 12. 2026', 'Každý rušeň má stierače podľa skutočnosti: správne uchytenie na skrini, počet, dĺžka a pokojová poloha, rovnaké v kabíne aj vonku. Vonku sa hýbu, v daždi aj na cudzích vlakoch.' ),
 		array( '0.425.1', '28. 12. 2026', 'Priemysel pri tratiach podľa skutočnosti na celom Slovensku: 720 komínov, chladiace veže, nádrže, portálové žeriavy, dopravníky a nadzemné potrubia s výškami podľa laserového merania; v továrňach a kameňolomoch stoja haly, sklady a prevádzkové budovy namiesto rodinných domov' ),
