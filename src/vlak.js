@@ -16,7 +16,7 @@ import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
 import { Ludia, nahoda, sprievodca } from './modely/vagony/ludia.js';
 
-const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x20333a, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.6, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.5 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
+const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x7f979b, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.35, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ color: new THREE.Color(5, 4.4, 4.2), vertexColors: true, roughness: 0.12, metalness: 0.3 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
 const KR = {}, kr = (w) => KR[w] || (KR[w] = kridlo(w)), LSK = new THREE.MeshLambertMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), SG = new THREE.PlaneGeometry(1, 1.02), TELOD = latka(TELO); /* skriňa s vonkajšími dverami */
 const HOTOVE = {};
 const SVM = [];
@@ -51,7 +51,7 @@ function pruzne(zaklad, n, l) {
 const KA = {}, KB = {};
 export class Vlak {
   constructor(scene, net) {
-    this.scene = scene; this.net = net; this.voz = []; this.P = []; this.H = this.T = null; this.L = 0; this.car = 0; this.det = true;
+    this.scene = scene; this.net = net; this.voz = []; this.P = []; this.H = this.T = null; this.L = 0; this.car = 0; this.det = 190;
     const s = this.sc = new THREE.Scene(); this.hemi = new THREE.HemisphereLight(0xffffff, 0x9a9184, 1); this.sun = new THREE.DirectionalLight(0xffffff, 1); this.koren = new THREE.Group(); s.add(this.hemi, this.sun, this.koren);
     this.spr = [sprievodca(HM), sprievodca(HM)]; this.con = { car: 1, z: -6, x: 0, dir: 1, pauza: 0, krok: 0, w: 1, ry: 0 }; // jeden pre pohľad zvonku, druhý pre vnútro
   }
@@ -123,7 +123,9 @@ export class Vlak {
   get riadiaci() { const w = this.voz[this.voz.length - 1]; return w && w.t.m.riadiaci ? w : null; }
   /** koľko vozňov za rušňom sa dá prejsť pešo */
   spocitaj() { let n = 0; while (this.voz[n] && !this.voz[n].t.m.nakl) n++; this.osob = n; }
-  detail(on) { this.det = on; for (const v of this.voz) if (v.sklo) v.sklo.material = on ? SKLO : TMA; }
+  /** na koľko metrov od kamery vidno vnútro vozňov (0 = nikdy); ďalej majú okná nepriehľadné sklo */
+  detail(m) { this.det = m === true ? 190 : m || 0; for (const v of this.voz) if (v.sklo) v.sklo.material = this.det ? SKLO : TMA; }
+  dnuVidno(w, p) { const n = this.det > 0 && Math.hypot(w.G.position.x - p.x, w.G.position.y - p.y, w.G.position.z - p.z) < this.det; for (const m of w.vnut) m.visible = n; if (w.sklo && w.sklo.material !== (n ? SKLO : TMA)) w.sklo.material = n ? SKLO : TMA; }
   get ludi() { return this.voz.reduce((a, v) => a + v.n, (this.loko && this.loko.osob && this.loko.osob.ludi) || 0); }
   /** vezie tento vlak cestujúcich? motorový vozeň ich má priamo v riadenom vozidle (spec.osob) */
   get vezie() { return this.osob > 0 || !!(this.loko && this.loko.osob); }
@@ -137,7 +139,7 @@ export class Vlak {
   /** presná poloha podľa hlásenia iného hráča */
   zPolohy(d) { this.P = d.P.map(([e, q]) => ({ e, d: q })); this.H = { e: d.e, s: Math.min(d.s, this.net.edges[d.e].len), d: d.d }; let j = this.P.length - 1; while (j >= 0 && (this.P[j].e !== d.e || this.P[j].d !== d.d)) j--; if (j < 0) this.P = [{ e: d.e, d: d.d }]; else this.P.length = j + 1; this.T = this.at(this.L); }
   /** ľudia a interiér sa kreslia len blízko kamery */
-  blizko(cam) { const p = cam.position; for (const w of this.voz) { const n = this.det && Math.hypot(w.G.position.x - p.x, w.G.position.y - p.y, w.G.position.z - p.z) < 190; for (const m of w.vnut) m.visible = n; } }
+  blizko(cam) { for (const w of this.voz) this.dnuVidno(w, cam.position); }
   vpred(d, hit) { return Math.abs(this.net.move(this.H, d, hit, (l) => this.P.push({ e: l.e, d: l.d }))); }
   vzad(d, hit) { return Math.abs(this.net.move(this.T, -d, hit, (l) => this.P.unshift({ e: l.e, d: l.d }))); }
   /** posun celej súpravy; ds v smere osi vlaku */
@@ -208,7 +210,7 @@ export class Vlak {
     if (!(c.pauza > 0)) c.listok = 0; if (blizko && this.oslovSpr && !c.osl) { c.osl = 1; this.oslovSpr(); } if (!blizko && hrac && (hrac.car !== c.car || Math.abs(hrac.z - c.z) > 4)) c.osl = 0;
     const [A, B] = this.spr; for (const g of [A, B]) { g.position.set(c.x, c.y ?? F, c.z); g.rotation.y = c.ry; g.userData.hyb(c.krok, c.w, U.uCas.value); if (c.listok && c.w < 0.3) { const r = g.userData.ruky, t = U.uCas.value; r[0].rotation.x = 1.15; r[1].rotation.x = 1.2 + Math.max(0, Math.sin(t * 5)) * 0.18; g.userData.hlava.rotation.set(-0.38, 0, 0); } } if (A.parent !== v.G) v.G.add(A); if (this.car && Math.abs(this.car - c.car) < 2) { if (B.parent !== v.I) v.I.add(B); } else if (B.parent) B.parent.remove(B);
     this.dvere(dt, hrac);
-    const [p] = [cam.position]; for (const w of this.voz) { const near = this.det && Math.hypot(w.G.position.x - p.x, w.G.position.y - p.y, w.G.position.z - p.z) < 190; for (const m of w.vnut) m.visible = near; } A.visible = v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
+    for (const w of this.voz) this.dnuVidno(w, cam.position); A.visible = v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
   }
 
   /** sprievodca nastúpil dverami vozňa w pri z a začne kontrolovať lístky */

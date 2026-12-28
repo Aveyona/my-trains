@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const OD = 330, REZ = 40, HOTOVE = new Map(), LIMIT = 160; // od koľkých metrov; rezerva proti prepínaniu; najviac modelov v pamäti
-const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), SKLO = new THREE.Color(0x1a2226);
+const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), SKLO = new THREE.Color(0x4a585c);
 const I = new THREE.Matrix4(), N3 = new THREE.Matrix3(), V = new THREE.Vector3(), C = new THREE.Color();
 let rob = null, tR = 0; // práve skladaný model
 const DAVKA = 0.9; // ms na jeden krok skladania

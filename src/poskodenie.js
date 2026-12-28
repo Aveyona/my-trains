@@ -17,13 +17,15 @@ export class Poskodenie {
   /** co = druh zvieraťa, vozidla alebo clovek; v = rýchlosť v m/s */
   zrazka(co, v) {
     const p = T[co], h = this.h; if (!Array.isArray(p) || this.T - (this.z || -9) < 5) return; this.z = this.T; const id = h.rusen(), k = Math.max(0.2, Math.min(1, v * 3.6 / 90)), sam = () => { const l = this.L[id] || []; this.L[id] = [0, 1, 2, 6].map((j, i) => Math.round(Math.min(1e4, (l[i] || 0) + p[j] * k))); h.store.set('poskodenie', this.L); };
-    this.umyte = 0; this.t = 0; if (!h.online()) return sam(); // hneď vidno odhad, potom platí stav zo servera
+    this.umyte = 0; this.uR = id; this.zotrel(id); this.t = 0; if (!h.online()) return sam(); // hneď vidno odhad, potom platí stav zo servera
     const o = [...opotrebenie(id)]; [[KRV, 0], [ZNECIST, 1], [SKLO, 2], [PREDOK, 6]].forEach(([i, n]) => { o[i] = Math.min(1e4, (o[i] || 0) + p[n] * k); }); this.odhad = { id, o }; h.api({ akcia: 'poskod', rus: id, co, v: Math.round(v * 3.6) }).then((r) => { this.odhad = null; if (r && r.vozidlo) h.prijmi(r.vozidlo); else sam(); }).catch(() => { this.odhad = null; sam(); }).finally(() => { this.t = 0; });
     setTimeout(() => h.toast(`<b>${h.meno()}</b> potrebuje kontrolu a čistenie. V depe pri stanici je to za polovicu, v depe v menu hneď.`, ''), 9000);
   }
+  zotrel(id) { const Z = this.h.store.get('zotrete', {}) || {}; if ((Z[id] || 0) === this.umyte) return; if (this.umyte) Z[id] = this.umyte; else delete Z[id]; this.h.store.set('zotrete', Z); }
   get T() { return performance.now() / 1000; }
   krok(dt, stier) {
-    if (stier.ost > 0 && this.umyte < 1) this.umyte = Math.min(1, (this.umyte || 0) + dt / 9); // ostrekovač časť zmyje, zvyšok treba vyčistiť v depe
+    const rus = this.h.rusen(), rez = stier.ost > 0 ? 2 : this.h.S.stier || 0; if (this.uR !== rus) { this.uR = rus; this.umyte = (this.h.store.get('zotrete', {}) || {})[rus] || 0; }
+    if (rez && (this.umyte || 0) < 1) { this.umyte = Math.min(1, (this.umyte || 0) + dt * (stier.ost > 0 ? 1 / 7 : (rez > 1 ? 2 : 1) * (0.016 + 0.05 * Math.min(1, Math.max(stier.mokro || 0, stier.zas || 0) * 1.5)))); if (this.umyte === 1) this.zotrel(rus); } // nasucho pol minúty až minúta, v daždi a s ostrekovačom rýchlo; mimo záberu stierača ostane špina do čistenia v depe
     const u = stier.u, ci = this.ci || (this.ci = { krv: 0, spina: 0, sklo: 0, prach: 0 }); u.uK.value = ci.krv; u.uZ.value = Math.min(1, ci.spina + ci.prach * 0.3); u.uC.value = ci.sklo; u.uU.value = this.umyte || 0; if ((this.t -= dt) > 0) return; this.t = 0.6;
     const id = this.h.rusen(), s = this.stav(id), O = this.odhad && this.odhad.id === id ? this.odhad.o : null; if (O) { s.krv = Math.max(s.krv, O[KRV] / 1e4); s.spina = Math.max(s.spina, O[ZNECIST] / 1e4); s.sklo = Math.max(s.sklo, O[SKLO] / 1e4); s.predok = Math.max(s.predok, O[PREDOK] / 1e4); } Object.assign(ci, s, { prach: (opotrebenie(id)[5] || 0) / 1e4 }); this.karoserie(id); predok(this.h.loco(), this.h.dlzka(), s.predok); this.kod = Math.round(s.predok * 100) * 10 + (this.h.loco().body.userData.prach || 0);
     if (this.h.S.run && this.v0 !== id) { this.v0 = id; const o = opotrebenie(id); if (this.h.online() && (o[KONTROLA] >= 1e4 || o[ZNECIST] > 0)) this.h.toast(`<b>${this.h.meno()}</b> čaká na ${o[ZNECIST] > 0 ? 'čistenie po zrážke' : 'kontrolu'}. Kým ju neurobíš, opotrebúva sa rýchlejšie.`, ''); } else if (!this.h.S.run) this.v0 = null;
