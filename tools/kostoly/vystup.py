@@ -80,4 +80,7 @@ for i,v in V.items():
     if i in VLASTNE: q=VLASTNE[i];ok=q['sloh'];f=[256+int(q['stena'],16),1+int(q['strecha'],16),1+int(q['helma'],16)]
     out.append([round(lo*1e6),round(la*1e6),D(v['gr']),D(math.degrees(g)),ok|kr<<3,*f,parts,T])
 for z in ZVONICE: out.append([round(z['p'][0]*1e6),round(z['p'][1]*1e6),D(z['nm']),D(z['uhol']),z['sloh']|z['kriz']<<3,256+int(z['stena'],16),1+int(z['strecha'],16),1+int(z['helma'],16),[vl_cast(*c) for c in z['casti']],[[D(a) for a in w[:5]]+[w[5],[D(a) for a in w[6]] if w[6] else 0,[D(a) for a in w[7]]] for w in z['veze']]])
+if os.path.exists(W+'vodojemy.json'): # vodárenské veže z vodojemy.py: sloh 6, druh v bitoch kríža
+    for i,z in json.load(open(W+'vodojemy.json')).items():
+        lo,la=z['p'];x0,y0=tr.transform(lo,la);x1,y1=tr.transform(lo,la+.001);r=max(1.4,z['v'][0]/10*(.4 if z['d']==2 else 1));out.append([round(lo*1e6),round(la*1e6),D(z['nm']),D(-math.degrees(math.atan2(x1-x0,y1-y0))),6|z['d']<<3,int(z['f'])+256 if z['f'] else 0,0,0,[[30,0,0,0]+[D(a) for a in (-r,-r,r,-r,r,r,-r,r)]],[z['v']]])
 json.dump(dict(v=out),open(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json','w'),separators=(',',':'));print(len(out),st,os.path.getsize(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json'),'fi',math.degrees(fi))

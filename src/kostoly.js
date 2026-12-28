@@ -9,7 +9,7 @@ import { zasnez } from './rocne.js';
 import { textura } from './modely/stanice/spolocne.js';
 import { ZVONY } from './zvony.js';
 
-/** zvýšiť pri zmene údajov */ const VER = 5;
+/** zvýšiť pri zmene údajov */ const VER = 6;
 const SKLO = 0x1e2a33, RAM = 0xf3efe6, KAMEN = 0xb9b2a4, DVERE = 0x4a2f1f, ZLATA = 0xc9a24a, TMAVA = 0x2a2624, B8 = Math.SQRT2 - 1;
 const STENY = [0xf1ece0, 0xf6f4ee, 0xeedfb4, 0xe9d6a6, 0xe6c98f, 0xdcc7a4, 0xe3dccd, 0xc9bfae, 0xb09c84, 0xa8604a, 0x6b4a32, 0xdfe4e2, 0xe8c9b0];
 const STRECHY = [0x9a4a35, 0xb0563c, 0x7c3f30, 0x5d3a2c, 0x54504c, 0x3f4144, 0x6e7072, 0x9b9c9a, 0xc4c5c2, 0x7fa593, 0x5f8d7c, 0x4d6a5c, 0x8a3040, 0x4f6472, 0x7d6a55, 0xa2927c];
@@ -25,14 +25,29 @@ const vn = (P, x, z) => { let v = false; for (let i = 0, j = P.length - 1; i < P
 /** časť obrysu P v polrovine a·x + b·z ≤ c */
 const orez = (P, a, b, c) => { const o = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], u = a * p[0] + b * p[1] - c, v = a * q[0] + b * q[1] - c; if (u <= 0) o.push(p); if ((u < 0 && v > 0) || (u > 0 && v < 0)) { const t = u / (u - v); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); return o; };
 
-/** veža, ktorá nemá steny a strechu ako kostol: 0 vodárenská veža, 1 pylón Mosta SNP s vyhliadkou UFO */
+/** veža, ktorá nemá steny a strechu ako kostol: 0 Bellušov vodojem, 1 pylón Mosta SNP s vyhliadkou UFO, 2 guľový hydroglóbus, 3 vodojem v tvare kalicha, 4 stará murovaná vodárenská veža */
 function postavInu(q) {
   const [, , , uhol, sl, fs, fr, fh, , veze] = q, b = new Builder(), [A, B, C, D] = veze[0].map((v) => v / 10), ste = fs - 256, G = new THREE.Group(), M = (y) => new THREE.Matrix4().setPosition(0, y, 0), kuzel = (r1, r0, y0, y1, c, n = 28) => b.geo(new THREE.CylinderGeometry(r1, r0, y1 - y0, n), c, M((y0 + y1) / 2));
-  if (sl >> 3 === 1) { // dve nohy s priečkami, hore tanier s oknami dookola
+  const k = sl >> 3, h0 = hash2(q[0] & 0xffff, q[1] & 0xffff);
+  if (k === 2) { // oceľový driek, guľa so zvarmi, rebrík, zábradlie na vrchu, prípadne kotviace laná
+    const T = veze[0][4] / 10, R = A, y = T - R, d = Math.max(0.55, R * 0.27), far = fs ? ste : [0xd3d8da, 0xc6cdd0, 0xdfe2e0, 0xb9c2c6][h0 & 3], tma = new THREE.Color(far).multiplyScalar(0.78).getHex(), dr = (h0 >> 3) % 7 ? far : [0x7fa3b5, 0x8aa38a][h0 >> 5 & 1];
+    b.geo(new THREE.SphereGeometry(R, 28, 18), far, M(y)); for (const e of [-0.45, 0, 0.45]) kuzel(R * Math.cos(Math.asin(e)) + 0.025, R * Math.cos(Math.asin(e)) + 0.025, y + e * R - 0.05, y + e * R + 0.05, tma);
+    kuzel(R * 0.72, d, y - R * 1.35, y - R * 0.66, far, 20); kuzel(d, d, 0.5, y - R * 1.3, dr, 18); kuzel(d * 1.15, d * 1.9, 0.3, 2.6, dr, 18); kuzel(d * 2.6, d * 2.8, -3, 0.35, 0xa9a69d, 18); b.box(d * 1.55, 1.25, 0, 0.3, 1.9, 0.9, 0x55606a);
+    for (const e of [-0.2, 0.2]) b.rod([d + 0.25, 2.8, e], [d + 0.25, y - R * 1.3, e], 0.035, 0x6f777b, 4); for (let u = 3; u < y - R * 1.35; u += 1.2) b.box(d + 0.25, u, 0, 0.04, 0.04, 0.42, 0x6f777b);
+    kuzel(0.5, 0.5, T - 0.1, T + 0.45, tma, 12); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = (i + 1) * Math.PI / 4, r = R * 0.34, u = T - R * 0.06; b.rod([Math.cos(a) * r, u, Math.sin(a) * r], [Math.cos(a) * r, u + 1.05, Math.sin(a) * r], 0.03, 0x7a8286, 4).rod([Math.cos(a) * r, u + 1.05, Math.sin(a) * r], [Math.cos(c) * r, u + 1.05, Math.sin(c) * r], 0.03, 0x7a8286, 4); } if (h0 & 64) b.rod([0.6, T, 0], [0.6, T + 3.2, 0], 0.05, 0x8b9397, 5);
+    if (B) for (let i = 0; i < Math.round(B * 10); i++) { const a = C * Math.PI / 180 + i * 2 * Math.PI / (B * 10), c = Math.cos(a), s = Math.sin(a); b.rod([c * R * 0.7, y - R * 0.7, s * R * 0.7], [c * D, 0.4, s * D], 0.045, 0x4d5357, 4).box(c * D, -0.1, s * D, 1.1, 1.3, 1.1, 0xa9a69d, -a); }
+  } else if (k === 3) { // betónový driek, nádrž rozšírená ako kalich, nízka kužeľová strecha s domčekom
+    const T = veze[0][4] / 10 - 1, R = A, d = Math.max(1.5, R * 0.3), st = [0xc9c6bd, 0xd8d5cc, 0xb9b6ad][h0 % 3], sh = [0xdfe0dc, 0xcfd2cf, 0x9aa0a0][(h0 >> 2) % 3], hn = Math.min(T * 0.42, R * 1.15), y0 = T - R * 0.16 - hn;
+    kuzel(d, d * 1.12, -4, y0 + 0.2, st, 24); kuzel(R * 0.62, d, y0, y0 + hn * 0.34, st, 32); kuzel(R * 0.97, R * 0.62, y0 + hn * 0.34, y0 + hn * 0.8, st, 32); kuzel(R, R * 0.97, y0 + hn * 0.8, y0 + hn, st, 32); kuzel(R * 1.02, R * 1.02, y0 + hn - 0.25, y0 + hn + 0.05, sh, 32); kuzel(R * 0.16, R, y0 + hn, T, sh, 32); kuzel(1.1, 1.1, T - 0.2, T + 1.5, st, 14); kuzel(1.3, 1.3, T + 1.5, T + 1.7, sh, 14); b.box(d * 1.05, 1.1, 0, 0.3, 2.2, 1.1, 0x55606a); for (let u = 5; u < y0 - 2; u += 5) b.box(d * 1.06, u, 0, 0.16, 1.1, 0.6, 0x2c363d); kuzel(d * 1.7, d * 1.8, -3, 0.4, 0xa9a69d, 24);
+  } else if (k === 4) { // murovaný driek s oknami, rímsa, širšia nádrž, strecha podľa nameranej výšky
+    const T = veze[0][4] / 10, R = A, r = R * 0.8, ys = T - B, yn = Math.max(T * 0.3, ys - Math.min(ys * 0.45, R * 1.5)), te = h0 % 3 === 0, st = te ? 0x9c5a45 : [0xcbbfa8, 0xbdb3a0, 0xd6cbb4][(h0 >> 2) % 3], na = te ? 0xc4b69c : [0x9c5a45, 0xc6bca6, 0x8a6f55][(h0 >> 4) % 3], n = 16;
+    kuzel(r, r * 1.08, -4, yn - R * 0.24, st, n); kuzel(R, r, yn - R * 0.24, yn, st, n); kuzel(R * 1.03, R * 1.03, yn, yn + 0.3, RAM, n); kuzel(R, R, yn + 0.3, ys, na, n); kuzel(R * 1.08, R * 1.05, ys - 0.25, ys + 0.05, RAM, n); if (B > 0.3) { kuzel(0.35, R * 1.12, ys, T - 0.3, 0x5a4a42, n); kuzel(0.4, 0.4, T - 0.4, T + 0.5, 0x6b5a50, 8); } else { kuzel(R * 1.02, R * 1.02, ys, ys + 0.3, 0x77736b, n); kuzel(0.7, 0.7, ys, ys + 1.1, 0x8b877f, 10); } kuzel(r * 1.16, r * 1.2, -3, 0.7, KAMEN, n);
+    for (let i = 0; i < 4; i++) { const a = (i + 0.5) * Math.PI / 2 - Math.PI / 4, c = Math.cos(a), s = Math.sin(a); for (let u = i ? 2.2 : 4.6; u < yn - 2.2; u += 3.6) b.box(c * r * 1.03, u + 0.7, s * r * 1.03, 0.2, 1.7, 1.05, RAM, -a).box(c * r * 1.045, u + 0.7, s * r * 1.045, 0.22, 1.4, 0.75, SKLO, -a); } b.box(r * 1.07, 1.2, 0, 0.25, 2.5, 1.5, RAM).box(r * 1.09, 1.1, 0, 0.25, 2.2, 1.1, DVERE); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.39; b.box(Math.cos(a) * R, (yn + ys) / 2 + 0.2, Math.sin(a) * R, 0.14, ys - yn - 0.6, 0.35, RAM, -a); }
+  } else if (k === 1) { // dve nohy s priečkami, hore tanier s oknami dookola
     for (const e of [-1, 1]) { const n = 10; for (let i = 0; i < n; i++) { const x = (t) => e * (A - 5.5 * t), y = (t) => -3 + (C + 3) * t, a = i / n, c = (i + 1) / n; b.geo(new THREE.BoxGeometry(4.2 - 1.2 * a, (C + 3) / n + 0.6, 5.2 - 1.4 * a).applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.atan2(e * 5.5, C + 3))), ste, new THREE.Matrix4().setPosition((x(a) + x(c)) / 2, (y(a) + y(c)) / 2, 0)); } }
     b.box(0, 13, 0, 26, 2.4, 4.6, ste).box(0, C - 3, 0, 17, 3, 5, ste); kuzel(B, B * 0.45, C, C + 4, fh - 1); kuzel(B, B, C + 4, C + 6.2, 0x232c34); kuzel(B * 0.9, B, C + 6.2, C + 7, fh - 1); kuzel(B * 0.55, B * 0.62, C + 7, D - 1.2, fr - 1); b.rod([0, D - 1.2, 0], [0, D + 3, 0], 0.12, 0xd8dcde, 6);
   } else { kuzel(A, A * 1.08, -4, C - 4, ste); kuzel(B, A, C - 4, C, ste); kuzel(B, B, C, D, ste); kuzel(B * 1.02, B * 1.02, D - 2.6, D - 1.2, 0x2c363d); kuzel(B * 1.03, B * 1.03, D, D + 0.5, fr - 1); kuzel(2.6, 2.6, D + 0.5, veze[0][4] / 10, ste, 16); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; b.box(Math.cos(a) * A * 1.03, (C - 4) / 2, Math.sin(a) * A * 1.03, 0.5, C - 4, 0.5, fr - 1, -a); } }
-  const g = b.build(), u = new Float32Array(g.attributes.position.count * 2).fill(0.013); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); const o = new THREE.Mesh(g, materialy().stena); o.castShadow = o.receiveShadow = true; G.add(o); G.rotation.y = -uhol / 10 * Math.PI / 180; G.userData.veze = []; return G;
+  const g = b.build(), u = new Float32Array(g.attributes.position.count * 2).fill(0.013); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); const o = new THREE.Mesh(g, k > 1 ? materialy().stenaTma : materialy().stena); o.castShadow = o.receiveShadow = true; G.add(o); G.rotation.y = -uhol / 10 * Math.PI / 180; G.userData.veze = []; return G;
 }
 /** model kostola; q = záznam z údajov, vráti skupinu (y = 0 na teréne) a miesta veží so zvonmi */
 export function postavKostol(q) {
@@ -120,6 +135,8 @@ export class Kostoly {
   }
   /** kostol, ktorý stojí na mieste domu z mapy, alebo null */
   naDome(x, z) { for (const k of this.L) if (Math.abs(k.x - x) < k.r + 1 && Math.abs(k.z - z) < k.r + 1 && (Math.hypot(k.x - x, k.z - z) < 2.5 || k.O.some((o) => vn(o, x, z)))) { const d = Math.hypot(k.x - x, k.z - z); if (k.dm === undefined || d <= k.dm) { k.dm = d; k.ax = x; k.az = z; } const a = this.world.land.at(k.x, k.z); k.yy = a ? a[0] : k.y; return k; } return null; }
+  /** vodárenské veže v okolí, aby na nich nerástli stromy */
+  okolo(x0, z0, x1, z1) { return this.L.filter((k) => (k.q[4] & 7) === 6 && k.x > x0 && k.x < x1 && k.z > z0 && k.z < z1); }
   zrus(k) { if (!k.g) return; this.G.remove(k.g); k.g.traverse((o) => o.geometry && o.geometry.dispose()); k.g = null; }
   uprac() { for (const k of this.L) this.zrus(k); }
   update(cam, land, dt) {

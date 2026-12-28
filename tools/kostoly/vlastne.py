@@ -24,6 +24,6 @@ ZVONICE = [
  dict(p=(17.585557, 48.377909), nm=144.6, uhol=-15.9, sloh=0, kriz=4, stena='ece2c4', strecha='6f9a86', helma='6f9a86', casti=[((-5.2, -5.2, 5.2, 5.2), 14, 15, '', 0)], veze=[(0, 0, 10.4, 29, 57.7, 1, (40, 45.5, 4.7), [31, 9.7, 34, 9.3, 37, 7.3])]),  # Mestská veža, Trnava
  dict(p=(18.740755, 49.223993), nm=344.5, uhol=-49.7, sloh=0, kriz=4, stena='ded6c4', strecha='4b4a48', helma='4b4a48', casti=[((-4.8, -4.8, 4.8, 4.8), 12, 13, '', 0)], veze=[(0, 0, 10.4, 26, 47.3, 1, (37, 42.5, 3), [28, 8.8, 31, 6.9, 34, 5.1])]),  # Burianova veža, Žilina
  dict(p=(17.105022, 48.10416), nm=133.9, uhol=29.7, sloh=3, kriz=0, stena='f2f1ec', strecha='7a3a30', helma='7a3a30', casti=[((-1.8, -1.8, 1.8, 1.8), 8, 8.5, '', 0)], veze=[(0, 0, 4.4, 37, 43, 0, 0, [])]),  # kostolná veža, Petržalka
- dict(p=(17.60167, 48.38483), nm=153.3, uhol=0, sloh=6, kriz=0, stena='c9c6bd', strecha='8d8f8e', helma='8d8f8e', casti=[((-7, -7, 7, 7), 4, 4, '', 0)], veze=[(5.4, 9.6, 38, 50, 56, 0, 0, [])]),  # Bellušov vodojem, Trnava
+ dict(p=(17.60167, 48.38483), nm=153.3, uhol=0, sloh=6, kriz=0, stena='dcdad2', strecha='3f9fcf', helma='3f9fcf', casti=[((-7, -7, 7, 7), 4, 4, '', 0)], veze=[(5.4, 9.6, 38, 50, 56, 0, 0, [])]),  # Bellušov vodojem, Trnava
  dict(p=(17.10459, 48.13687), nm=136.1, uhol=0, sloh=6, kriz=1, stena='9aa3a6', strecha='6d767a', helma='c7ccce', casti=[((-17.5, -6, -10.5, 6), 4, 4, '', 0), ((10.5, -6, 17.5, 6), 4, 4, '', 0), ((-13, -13, 13, 13), 4, 4, '', 0)], veze=[(14, 13, 84, 95, 95, 0, 0, [])]),  # pylón Mosta SNP s vyhliadkou UFO, Bratislava
 ]

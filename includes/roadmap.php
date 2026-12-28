@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.421.0', '27. 12. 2026', 'Vodárenské veže podľa skutočnosti: 181 veží do 2,5 km od tratí (guľové hydroglóbusy aj s kotviacimi lanami, betónové kalichy a staré murované veže pri staniciach), výšky z laserového skenovania' ),
 		array( '0.420.0', '27. 12. 2026', 'Kratšie prvé spustenie po aktualizácii: grafická karta pripravuje asi o pätinu menej programov, vzhľad je rovnaký' ),
 		array( '0.419.0', '27. 12. 2026', 'Výškové domy a strojovne výťahov už nevyzerajú ako vysielače (257 stavieb pri tratiach); pribudli Michalská veža a UFO v Bratislave, mestská veža a Bellušov vodojem v Trnave, Burianova veža v Žiline, Urbanova veža má skutočnú výšku' ),
 		array( '0.418.0', '27. 12. 2026', 'Gotické kostoly majú oporné piliere a veľké okná; vlastné modely Dómu svätej Alžbety a Urbanovej veže v Košiciach, bazilík v Levoči a Bardejove a kostola v Spišskej Novej Vsi' ),
