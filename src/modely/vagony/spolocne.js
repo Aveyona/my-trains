@@ -48,7 +48,7 @@ export function skrina({ L, P, pas, batoz, novy, d = 0, celo = 0x8e1116, dvereF,
   b.quad([-1.36, 0.96, -K_], [1.36, 0.96, -K_], [1.36, 0.96, K_], [-1.36, 0.96, K_], DK); // spodok a skrine pod podlahou
   for (const [x, z, w, h, d, c] of [[-0.85, -3.2, 0.7, 0.5, 2.2, 0x3a3f42], [0.85, -2.6, 0.7, 0.45, 1.5, 0x33383a], [0.8, 1.1, 0.75, 0.5, 2.0, 0x3a3f42], [-0.85, 1.6, 0.7, 0.4, 1.6, 0x2e3335]]) b.box(x, 0.93 - h / 2, z, w, h, d, c); b.rod([0, 0.62, 3.2], [0, 0.62, 5.2], 0.2, 0x4a5053, 14).rod([-0.4, 0.55, -5.2], [-0.4, 0.55, -4.4], 0.17, 0x4a5053, 14);
   if (novy) { if (anteny) for (const z of [-7.4, 7.4]) b.box(0, 4.05, z, 0.3, 0.05, 0.5, 0x8d9294).rod([0, 4.07, z], [0, 4.13, z], 0.14, 0xe6e8e8, 20); /* hladká strecha, len antény */ else for (const z of [-8.6 - d, 8.6 + d]) { b.box(0, 4.04, z, 1.5, 0.16, 2.4, 0xb4b9ba); for (const k of [-0.6, 0.6]) b.rod([0, 4.1, z + k], [0, 4.135, z + k], 0.36, 0x3a3f42, 22).rod([0, 4.13, z + k], [0, 4.14, z + k], 0.12, 0x8d9394, 12); } for (const s of [-1, 1]) { b.box(s * 1.28, 0.66, -0.4, 0.06, 0.5, 6.6, 0x7d8385); for (const z of [-2.6, -1.0, 0.6, 2.0]) b.box(s * 1.315, 0.66, z, 0.012, 0.36, 1.1, 0x5f6567); } } else for (const z of [-9.9 - d, -5, 0, 5, 9.9 + d]) b.box(0, 4.06, z, 0.5, 0.1, 0.42, 0x6f7578);
-  return { telo: pohybDveri(b.build(), b), sklo: gl.build(), dvere: { typ: DV.typ, nakl: DV.nakl, pasyN: pasy, pasy: dvereF ? [[0, 9, dvereF]] : pasy, linka } };
+  return { telo: pohybDveri(b.build(), b), sklo: gl.build(), dvere: { typ: DV.typ, nakl: DV.nakl, bat: DV.bat, pasyN: pasy, pasy: dvereF ? [[0, 9, dvereF]] : pasy, linka } };
 }
 
 let PG = null; const PM = [0.75, 0.5].map((r) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: 0.25 }));

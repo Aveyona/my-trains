@@ -6,6 +6,7 @@ import { karoseria, salon, PLAN, podvozok, LAMPY, stanVonku, celneNapisy, DOLU, 
 import { pohybDveri } from './dvere-von.js';
 import { vnutDvere } from './dvere-jed.js';
 import { zloz, pisar } from '../rusne/kapota.js';
+import { celoStieracov } from '../rusne/stierac.js';
 
 const f = { CE: 0xc0141b, BI: 0xe2e5e5, SE: 0x6b7276, ST: 0xb4babd, DV: 0xb5121a, POD: 0x3a3f43, ZL: 0xe0b41a }, M = { f, pp: 1 }, ROZ = (mass, bv) => ({ len: 26.4, bogie: 9.5, wheel: 0.46, mass, bv });
 /** kabína 951 je na konci vlaku (+z), preto je celý vozeň otočený; ZK = dvere do kabíny */
@@ -31,4 +32,4 @@ export const vlozeny = vozen(2, { id: 'PV', nazov: 'Poschodový vložený vozeň
 export const riadiaci = vozen(3, { id: 'PR', nazov: 'Poschodový riadiaci vozeň 951', riadiaci: 1, bezMecha: 1, roz: ROZ(46200, 68),
   texty: [['SK-ZSSK 96 56 4 951 001-7', 0.09, 0.66, 0, '#ffffff', SIRKA + 0.006], ['160 km/h', 0.07, 0.66, -2.6, '#ffffff', SIRKA + 0.006], ['2', 0.28, 2.25, -7.2, '#b3161c', SIRKA + 0.006], ['2', 0.28, 2.25, 5.46, '#b3161c', SIRKA + 0.006]],
   /** čelo: svetlá, stanovište za sklom a číslo; každý vozeň má vlastné, aby sa dali svetlá prepínať */
-  celo() { const sk = new Builder(); sk.box(0, 2, -11.5, 0.001, 0.001, 0.001, 0); const R = zloz(stanVonku(), sk, LAMPY, 13.3), g = R.g; celneNapisy(pisar(g), g, '951 001-7', 'Žilina'); g.rotation.y = Math.PI; return { g, lampy: R.lamps[0] }; } });
+  celo() { const sk = new Builder(); sk.box(0, 2, -11.5, 0.001, 0.001, 0.001, 0); const R = zloz(stanVonku(), sk, LAMPY, 13.3), g = R.g; celneNapisy(pisar(g), g, '951 001-7', 'Žilina'); const st = celoStieracov('671'); g.add(st.G); g.rotation.y = Math.PI; return { g, lampy: R.lamps[0], stier: [st] }; } });
