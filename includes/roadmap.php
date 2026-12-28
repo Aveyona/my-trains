@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.434.0', '27. 12. 2026', 'Farby 198 domov pri trati vo Svite, v Poprade, Štrbe, Liptovskom Mikuláši a Liptovských Vlachoch podľa skutočnosti; odhad farieb okolitých domov je spresnený' ),
 		array( '0.433.0', '27. 12. 2026', 'Administrácia Modely a súpravy ukazuje všetky objekty hry. Prostredie mapy je rozdelené na budovy, vozidlá, živé tvory a trať s okolím, pribudli postavy, zamestnanci, záchranári, stroje, domy, hrady aj všetky stanice a hľadanie.' ),
 		array( '0.432.0', '28. 12. 2026', 'Nový vozeň Bdgteer do osobných vlakov: 80 miest, miestnosť na bicykle so sklopnými sedadlami a služobný oddiel. Nová súprava Zrýchlený vlak. Vozeň Ampeer má skutočnú hmotnosť 49 ton.' ),
 		array( '0.431.0', '27. 12. 2026', 'Skutočné farby stien ďalších 23 kostolov podľa fotografií' ),
