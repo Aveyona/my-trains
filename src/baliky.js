@@ -2,10 +2,13 @@
 // Štvorec sa do balíka len pridá alebo sa z neho odoberie, nič sa neprerába nanovo. Procesor tak posiela karte zlomok príkazov, karta má výkonu dosť.
 import * as THREE from 'three';
 import { kluc } from './zlej.js';
+import { nehotove } from './lenive.js';
 
 const BUD = 560, REZ = 90, BLOK = 1600; // odkiaľ sú v balíkoch budovy (bližšie vrhajú tiene); rezerva proti prepínaniu; strana bloku stromov
 const M4 = new THREE.Matrix4(), S0 = new THREE.Sphere();
 
+/** Ktorý úsek zásobníka sa má poslať na kartu. Prehliadač na Windows pri každom poslaní pracuje s celým zásobníkom, preto sa pri viacerých zmenách pošle jeden spoločný úsek. */
+function zmena(a, z, n) { const U = a.updateRanges, p = U[U.length - 1]; if (p && p.start + p.count === z) { p.count += n; return; } if (U.length < 3) { a.addUpdateRange(z, n); return; } let k = z + n; for (const u of U) { z = Math.min(z, u.start); k = Math.max(k, u.start + u.count); } U.length = 1; U[0].start = z; U[0].count = k - z; }
 /** pridelovanie súvislých úsekov v zásobníku */
 class Miesto {
   constructor(n) { this.V = [[0, n]]; this.n = n; this.obs = 0; }
@@ -26,8 +29,8 @@ class Zasobnik {
   /** údaje = {názov: pole}, ix = indexy; vráti kus alebo null, keď nie je miesto */
   pridaj(udaje, nv, ix, dx, dy, dz, gula, navyse) {
     const z = this.v.daj(nv); if (z < 0) return null; const ni = ix ? ix.length : 0, j = ni ? this.i.daj(ni) : 0; if (j < 0) { this.v.vrat(z, nv); return null; }
-    for (const [k, n] of this.atr) { const a = this.g.attributes[k], q = udaje[k]; if (typeof q === 'number') a.array.fill(q, z * n, (z + nv) * n); else a.array.set(q.length === nv * n ? q : q.subarray(0, nv * n), z * n); if (k === 'position' && (dx || dy || dz)) for (let i = z * 3, e = i + nv * 3, A = a.array; i < e; i += 3) { A[i] += dx; A[i + 1] += dy; A[i + 2] += dz; } a.addUpdateRange(z * n, nv * n); a.needsUpdate = true; }
-    if (ni) { const a = this.g.index; for (let i = 0; i < ni; i++) a.array[j + i] = ix[i] + z; a.addUpdateRange(j, ni); a.needsUpdate = true; }
+    for (const [k, n] of this.atr) { const a = this.g.attributes[k], q = udaje[k]; if (typeof q === 'number') a.array.fill(q, z * n, (z + nv) * n); else a.array.set(q.length === nv * n ? q : q.subarray(0, nv * n), z * n); if (k === 'position' && (dx || dy || dz)) for (let i = z * 3, e = i + nv * 3, A = a.array; i < e; i += 3) { A[i] += dx; A[i + 1] += dy; A[i + 2] += dz; } zmena(a, z * n, nv * n); a.needsUpdate = true; }
+    if (ni) { const a = this.g.index; for (let i = 0; i < ni; i++) a.array[j + i] = ix[i] + z; zmena(a, j, ni); a.needsUpdate = true; }
     const c = gula.center, K = { b: this, z, nv, j, ni, x: c.x + dx + this.X, y: c.y + dy, zz: c.z + dz + this.Z, r: gula.radius, vid: true, ...navyse }; this.K.add(K); return K;
   }
   uber(K) { this.K.delete(K); this.v.vrat(K.z, K.nv); if (K.ni) this.i.vrat(K.j, K.ni); }
@@ -86,10 +89,10 @@ class Les {
   }
   pridaj(imp, X, Z) {
     const g0 = imp.geometry, n = g0.instanceCount; let z = this.m.daj(n); if (z < 0) { this.zaloz(Math.max(this.m.n * 2, this.m.n + n)); z = this.m.daj(n); } const g = this.g, a = g.attributes.ia, b = g.attributes.ib, dx = X - this.X, dz = Z - this.Z; a.array.set(g0.attributes.ia.array.subarray(0, n * 4), z * 4); b.array.set(g0.attributes.ib.array.subarray(0, n * 3), z * 3);
-    for (let i = z, A = a.array; i < z + n; i++) { A[i * 4] += dx; A[i * 4 + 2] += dz; const y = A[i * 4 + 1]; if (y < this.y0) this.y0 = y; if (y > this.y1) this.y1 = y; } a.addUpdateRange(z * 4, n * 4); b.addUpdateRange(z * 3, n * 3); a.needsUpdate = b.needsUpdate = true; g.instanceCount = Math.max(g.instanceCount, z + n);
+    for (let i = z, A = a.array; i < z + n; i++) { A[i * 4] += dx; A[i * 4 + 2] += dz; const y = A[i * 4 + 1]; if (y < this.y0) this.y0 = y; if (y > this.y1) this.y1 = y; } zmena(a, z * 4, n * 4); zmena(b, z * 3, n * 3); a.needsUpdate = b.needsUpdate = true; g.instanceCount = Math.max(g.instanceCount, z + n);
     g.boundingSphere.center.y = (this.y0 + this.y1) / 2 + 10; g.boundingSphere.radius = Math.hypot(BLOK * 0.71, (this.y1 - this.y0) / 2 + 20) + 20; const K = { l: this, z, n }; this.K.add(K); return K;
   }
-  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const a = this.g.attributes.ia; for (let i = K.z; i < K.z + K.n; i++) a.array[i * 4 + 3] = 0; a.addUpdateRange(K.z * 4, K.n * 4); a.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) this.g.instanceCount = Math.min(this.g.instanceCount, p[0]); }
+  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const a = this.g.attributes.ia; for (let i = K.z; i < K.z + K.n; i++) a.array[i * 4 + 3] = 0; zmena(a, K.z * 4, K.n * 4); a.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) this.g.instanceCount = Math.min(this.g.instanceCount, p[0]); }
   zahod() { this.scene.remove(this.mesh); this.g.dispose(); }
 }
 /** hromadne kreslené veci s rovnakým tvarom (lampy, stĺpiky) */
@@ -101,9 +104,9 @@ class Hromada {
   }
   pridaj(o) {
     const n = o.count; let z = this.m.daj(n); if (z < 0) { this.zaloz(Math.max(this.m.n * 2, this.m.n + n)); z = this.m.daj(n); } const m = this.mesh, P = m.instanceMatrix.array, e = o.matrixWorld.elements, dx = e[12] - this.X, dy = e[13], dz = e[14] - this.Z; P.set(o.instanceMatrix.array.subarray(0, n * 16), z * 16); for (let i = z; i < z + n; i++) { P[i * 16 + 12] += dx; P[i * 16 + 13] += dy; P[i * 16 + 14] += dz; } if (z === 0 || !this.K.size) m.boundingSphere.center.y = P[z * 16 + 13];
-    m.instanceMatrix.addUpdateRange(z * 16, n * 16); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) { m.instanceColor.array.set(o.instanceColor.array.subarray(0, n * 3), z * 3); m.instanceColor.addUpdateRange(z * 3, n * 3); m.instanceColor.needsUpdate = true; } m.count = Math.max(m.count, z + n); const K = { l: this, z, n }; this.K.add(K); return K;
+    zmena(m.instanceMatrix, z * 16, n * 16); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) { m.instanceColor.array.set(o.instanceColor.array.subarray(0, n * 3), z * 3); zmena(m.instanceColor, z * 3, n * 3); m.instanceColor.needsUpdate = true; } m.count = Math.max(m.count, z + n); const K = { l: this, z, n }; this.K.add(K); return K;
   }
-  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const m = this.mesh; m.instanceMatrix.array.fill(0, K.z * 16, (K.z + K.n) * 16); m.instanceMatrix.addUpdateRange(K.z * 16, K.n * 16); m.instanceMatrix.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) m.count = Math.min(m.count, p[0]); }
+  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const m = this.mesh; m.instanceMatrix.array.fill(0, K.z * 16, (K.z + K.n) * 16); zmena(m.instanceMatrix, K.z * 16, K.n * 16); m.instanceMatrix.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) m.count = Math.min(m.count, p[0]); }
   zahod() { this.scene.remove(this.mesh); this.mesh.dispose(); }
 }
 
@@ -112,15 +115,18 @@ const prazdna = (o) => { if (!o.visible) return true; if (o.isMesh || o.isLine |
 const oznac = (G) => { let n = true; for (const c of G.children) { if (c.children.length) c.nic = prazdna(c); if (n && !(c.nic || prazdna(c))) n = false; } G.nic = n; };
 export class Baliky {
   /** matZem(obrázky, maska) = materiál povrchu s vrstvami */
-  constructor(land, renderer, matZem) { Object.assign(this, { land, renderer, matZem }); this.S = []; this.Z = new Map(); this.B = new Map(); this.L = new Map(); this.H = new Map(); this.I = new Map(); this.D = new Map(); this.t = 0; }
+  constructor(land, renderer, matZem) { Object.assign(this, { land, renderer, matZem }); this.S = []; this.rad = new Set(); this.Z = new Map(); this.B = new Map(); this.L = new Map(); this.H = new Map(); this.I = new Map(); this.D = new Map(); this.t = 0; }
   // --- povrch zeme
-  pridajZem(c) {
+  /** Nový štvorec čaká v rade. Kým karta pripravuje programy, do balíka sa nič neposiela: prehliadač by pri obrázku čakal, kým karta skončí, aj niekoľko sekúnd. Dovtedy sa štvorec kreslí samostatne. */
+  pridajZem(c) { this.rad.add(c); }
+  zRadu(lim) { if (!this.rad.size || nehotove(this.renderer)) return; const t0 = performance.now(); for (const c of this.rad) { this.rad.delete(c); if (this.land.ch.get(c.cx + ',' + c.cz) === c) this.vlozZem(c); if (performance.now() - t0 > lim) return; } }
+  vlozZem(c) {
     if (c.tun || c.osm || this.Z.has(c)) return; const a = c.mat.map.image, b = c.mat.userData.mask.value.image, g = c.geo, nv = g.attributes.position.count, ix = g.index.array, G = c.G.position, S = a.width; if (!S || b.width !== S >> 1) return; if (!g.boundingSphere) g.computeBoundingSphere();
     const u = { position: g.attributes.position.array, normal: g.attributes.normal.array, uv: g.attributes.uv.array, vr: 0 }; let k = null, s; for (s of this.S) { if (s.S !== S || !s.V.length) continue; u.vr = s.V[s.V.length - 1]; if ((k = s.z.pridaj(u, nv, ix, G.x - s.z.X, 0, G.z - s.z.Z, g.boundingSphere))) break; }
     if (!k) { const l = Math.min(2, c.lod), n = VR[l], r = [7300, 2100, 620][l]; s = new Strana(this.land.scene, this.renderer, this.matZem, S, n, Math.max(r, nv), Math.max(r * 6, ix.length), Math.round(G.x / 1000) * 1000, Math.round(G.z / 1000) * 1000); this.S.push(s); u.vr = s.V[s.V.length - 1]; k = s.z.pridaj(u, nv, ix, G.x - s.z.X, 0, G.z - s.z.Z, g.boundingSphere); }
     const v = s.V.pop(); s.a.nahraj(a, v); s.b.nahraj(b, v); k.vid = c.G.visible; c.mesh.visible = false; if (!this.nechaj) { a.width = a.height = 0; if (!c.vod) b.width = b.height = 0; } /* plátna už netreba, pamäť sa uvoľní; masku ešte používa hladina vody */ this.Z.set(c, { k, s, v });
   }
-  uberZem(c) { const q = this.Z.get(c); if (!q) return; this.Z.delete(c); if (this.nechaj) { c.mesh.visible = true; c.G.nic = false; } q.s.z.uber(q.k); q.s.V.push(q.v); if (q.s.z.prazdny && this.S.filter((s) => s.S === q.s.S).length > 1) { q.s.zahod(); this.S.splice(this.S.indexOf(q.s), 1); } }
+  uberZem(c) { this.rad.delete(c); const q = this.Z.get(c); if (!q) return; this.Z.delete(c); if (this.nechaj) { c.mesh.visible = true; c.G.nic = false; } q.s.z.uber(q.k); q.s.V.push(q.v); if (q.s.z.prazdny && this.S.filter((s) => s.S === q.s.S).length > 1) { q.s.zahod(); this.S.splice(this.S.indexOf(q.s), 1); } }
   // --- stromy
   strom(c, chce) {
     const m = c.imp, q = m && this.L.get(m); if (chce && !q) { const X = Math.floor(c.G.position.x / BLOK) * BLOK, Z = Math.floor(c.G.position.z / BLOK) * BLOK, k = X + ',' + Z; let l = this.I.get(k); if (!l) this.I.set(k, l = new Les(this.land.scene, m, X, Z)); this.L.set(m, l.pridaj(m, c.G.position.x, c.G.position.z)); m.visible = false; } else if (!chce && q) this.von(m);
@@ -145,6 +151,7 @@ export class Baliky {
       if (c.imp) { IM.add(c.imp); const chce = v && !(D && d > D + 60); this.strom(c, chce); c.imp.layers.mask = chce ? 1 : 0; }
       if (c.bld) { BM.add(c.bld); const q = this.D.get(c.bld), chce = v && d > BUD + (q ? 0 : REZ); if (q && !chce) this.domVon(c.bld); else if (!q && chce && (land.fast || performance.now() - t0 < 1.2)) this.D.set(c.bld, this.dom(c.bld)); }
     }
+    this.zRadu(1.5);
     for (const m of this.L.keys()) if (!IM.has(m)) this.von(m); for (const b of this.D.keys()) if (!BM.has(b)) this.domVon(b); for (const c of this.Z.keys()) if (land.ch.get(c.cx + ',' + c.cz) !== c) this.uberZem(c);
     if ((this.tU = (this.tU || 0) + dt) > 5) { this.tU = 0; for (const [k, l] of this.I) if (!l.K.size) { l.zahod(); this.I.delete(k); } for (const [k, h] of this.H) if (!h.K.size) { h.zahod(); this.H.delete(k); } for (const b of this.B.values()) b.uprac(); }
   }
