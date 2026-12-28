@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.470.0', '27. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Horehronie, Poltár, Lučenec, Fiľakovo, Tisovec, Rimavská Sobota, Slavošovce, Štítnik a Kežmarok' ),
 		array( '0.469.0', '27. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Turiec, Kremnica, Zvolen, Banská Bystrica, Krupina, Orava, Stankovany a Horehronie' ),
 		array( '0.468.0', '27. 12. 2026', 'Menej trhania: programy grafickej karty sa vyskúšajú už pri načítaní, nie až počas jazdy.' ),
 		array( '0.467.0', '27. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Šurany, Levice, Kysuce, Žilina, Turiec, Prievidza, Handlová a dolné Pohronie' ),
