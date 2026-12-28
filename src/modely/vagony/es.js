@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { hromada, V } from './nakladne.js';
-import { os2 } from './nakladne2.js';
+import { os2 } from './kryte.js';
 import { nahoda } from './ludia.js';
 
 const DK = 0x24282a, PO = 0x33383b, OC = 0x8d9394, CV = 0xc02a20, COL = 0x7c3b34, TM = 0x552823, VN = 0x6f6560, CEL = 4.38, POD = 1.24, TOP = 2.74, DNO = 0.91, OS = 3.0;

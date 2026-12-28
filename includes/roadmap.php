@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.487.0', '28. 12. 2026', 'Posledné staré nákladné vozne Gags, Taes, Gbqs a Uacs sú prerobené podľa skutočných. V depe má históriu každý nákladný vozeň a doplnené sú roky výroby rušňov a dejiny výrobcov' ),
 		array( '0.486.0', '28. 12. 2026', 'Farby domov 48 až 60 m od trate podľa skutočnosti: Orava, Ružomberok, Liptov, Banská Bystrica, Sliač, Detva, Horehronie, Poltár, Lučenec, Fiľakovo, Muráň, Tisovec, Hnúšťa a Rimavská Sobota' ),
 		array( '0.485.0', '28. 12. 2026', 'Farby domov 48 až 60 m od trate podľa skutočnosti: Žilina, Rajecká dolina, Turiec, Martin, Vrútky, Prievidza, Handlová, Turček, Žiar, Štúrovo, Skalité, Zvolen, Dobrá Niva, Krupina, Šahy a Dolný Kubín' ),
 		array( '0.484.0', '28. 12. 2026', 'Posledné staré osobné vozne sú prerobené podľa skutočných: oddielový Aeer 1. triedy, reštauračný WRReer s bistrom, batožinový Ds a dvojposchodový autovozeň DDm na desať áut' ),

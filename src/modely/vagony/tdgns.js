@@ -3,7 +3,7 @@ import { Builder } from '../../build.js';
 import { hranol } from './laaers.js';
 import { hromada, V } from './nakladne.js';
 import { nahoda } from './ludia.js';
-import { os2 } from './nakladne2.js';
+import { os2 } from './kryte.js';
 
 const COL = 0x5a3d36, TM = 0x3f2b27, SV = 0x64463e, VN = 0x7d665c, DK = 0x24282a, PO = 0x33383b, OC = 0x8d9394, ZT = 0xe8c81e, CV = 0xb3282a, BI = 0xe9ebe8, PL = 0xc6cbc7, N = 4.82, CEL = 4.2, ZV = 1.79;
 /* prstence násypky zhora nadol [výška, polovica šírky, polovica dĺžky]; od najširšieho miesta sa boky zbiehajú pod uhlom 45° */

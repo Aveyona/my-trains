@@ -48,7 +48,7 @@ const PRACE = {
   TDS: { n: 'dopravnik', z: [2.0, -2.0], zvuk: 60, co: [0xd9b45a, 0xc9a24a], sype: ['zrno', 170], klapky: 1 },
   // ventil = [x, y] prípojky na bližšom boku vozňa, plast = farba čerpacieho stroja
   ZAS: { n: 'cerpadlo', z: [ZV.ZAS], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAE: { n: 'cerpadlo', z: [ZV.ZAE], ventil: [1.2, 0.72], plast: 0xc8651b, zvuk: 120 }, ZAC: { n: 'cerpadlo', z: [ZV.ZAC], ventil: [1.2, 0.72], plast: 0x2b66ad, zvuk: 120 },
-  UAC: { n: 'cerpadlo', z: [0], ventil: [1.18, 1.38], plast: 0xd9dcd8, zvuk: 150, vzduch: 1 },
+  UAC: { n: 'cerpadlo', z: [0.3], ventil: [1.5, 1.38], plast: 0xd9dcd8, zvuk: 150, vzduch: 1 },
 };
 const ZL = 0xe3a81c, DK = 0x23272a, KO = 0x7d8387, POL = 2.7, RAMENO = 2.9, HL = Math.PI / 2;
 const med = (a, b, c) => Math.max(b, Math.min(c, a)), hl = (x, a, b) => { const k = med((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };

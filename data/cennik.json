@@ -318,24 +318,24 @@
    "c": 14400,
    "o": 1
   },
-  "GAG": {
-   "n": "Krytý vozeň",
-   "c": 3900
-  },
   "AUT": {
    "n": "Autovozeň DDm na autá cestujúcich",
    "c": 5600
   },
-  "GBQ": {
-   "n": "Dvojnápravový krytý vozeň",
-   "c": 3500
-  },
-  "TAE": {
-   "n": "Krytý vozeň s otváracou strechou",
+  "GAG": {
+   "n": "Krytý vozeň Gags",
    "c": 3900
   },
+  "TAE": {
+   "n": "Krytý vozeň Taes s odsuvnou strechou",
+   "c": 3900
+  },
+  "GBQ": {
+   "n": "Dvojnápravový krytý vozeň Gbqs",
+   "c": 3500
+  },
   "UAC": {
-   "n": "Vozeň na cement",
+   "n": "Vozeň na cement Uacs",
    "c": 3600
   },
   "ES": {
