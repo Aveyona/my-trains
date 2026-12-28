@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.465.0', '27. 12. 2026', 'Pred odchodom s vozňami príde vozmajster a urobí s tebou skúšku brzdy: ukáže zabrzdiť, prejde popri vozňoch, ukáže odbrzdiť a zdvihnutou rukou potvrdí, že brzda je v poriadku. Kontroluje skutočné brzdy, občas nájde zatvorený kohút. Skúška je aj po pripojení vozňov, dá sa preskočiť a nezdrží ťa, keď sa pohneš' ),
 		array( '0.464.0', '27. 12. 2026', 'Skutočné farby ďalších 272 kostolov podľa fotografií' ),
 		array( '0.463.0', '28. 12. 2026', 'Oddielový vozeň B a veľkopriestorový Bt prerobené podľa skutočnosti' ),
 		array( '0.462.0', '28. 12. 2026', 'Farby ďalších jednotlivých domov pri tratiach podľa skutočnosti: Spiš, Šariš, Prešov, Košice, Zemplín, Medzilaborce, Humenné a Snina' ),

@@ -13,7 +13,7 @@ Object.assign(POZY, {
 
 export class Posunovaci {
   /** h = { S, scene, net, ces, vlak, spr, loko() → teleso rušňa, posun() → prebieha úloha posunu, ai() → automatické vlaky, center, snd, toast } */
-  constructor(h) { this.h = h; this.T = 0; this.p = null; this.m = null; this.tH = 0; this.mat = new THREE.MeshLambertMaterial({ vertexColors: true }); this.dal = 0; h.spr.spriahnute = (co, w, ref) => { this.spoj = { co, w, ref, t: this.T }; }; }
+  constructor(h) { this.h = h; this.T = 0; this.p = null; this.m = null; this.tH = 0; this.mat = new THREE.MeshLambertMaterial({ vertexColors: true }); this.dal = 0; h.spr.spriahnute = (co, w, ref) => { this.spoj = { co, w, ref, t: this.T }; if (co === 'spoj' && this.spojene) this.spojene(); }; }
   reset() { for (const k of ['p', 'm']) if (this[k]) { this[k].c.zahod(); this[k] = null; } this.spoj = null; }
   /** koniec vozňa w, ktorý je bližšie k bodu r: [znamienko z, polovica dĺžky] */
   koniec(w, r) { const L = w.z.len / 2; w.G.updateMatrixWorld(true); const a = w.G.localToWorld(v.set(0, 0, L)).distanceTo(r), b = w.G.localToWorld(v.set(0, 0, -L)).distanceTo(r); return [a < b ? 1 : -1, L]; }
@@ -51,7 +51,7 @@ export class Posunovaci {
     let b = null, m = 260; for (const g of this.h.ai()) { if (Math.abs(g.v || 0) > 0.05 || !g.V || !g.V.voz.length || !nakl(g.V)) continue; const p = g.L.body.position, d = Math.hypot(p.x - center.x, p.z - center.z); if (d < m) { m = d; b = { V: g.V, L: g.L.body, v: () => Math.abs(g.v || 0) }; } } return b;
   }
   krokM(dt) {
-    const { center } = this.h; let m = this.m; if (!m) { if ((this.dal -= dt) > 0) return; this.dal = 3; const q = this.vlakNaPrehliadku(); if (!q || q.V.prezrety === q.V.voz) { this.kand = null; return; } if (this.kand !== q.V.voz) { this.kand = q.V.voz; return; } // stojí aspoň pár sekúnd
+    const { center } = this.h; let m = this.m; if (!m) { if ((this.dal -= dt) > 0) return; this.dal = 3; const q = this.vlakNaPrehliadku(); if (!q || q.V.prezrety === q.V.voz || (q.V === this.h.vlak && this.skusa && this.skusa())) { this.kand = null; return; } if (this.kand !== q.V.voz) { this.kand = q.V.voz; return; } // stojí aspoň pár sekúnd
       const w = q.V.voz[0], [e, L] = this.koniec(w, q.L.position), s = this.strana(w, 0), [x, z, y] = this.svet(w, s * BOK, e * (L + 0.4)); if (Math.hypot(x - center.x, z - center.z) > 260) return; m = this.m = { ...q, voz: q.V.voz, c: this.novy(1), s, i: 0 }; q.V.prezrety = q.V.voz; m.c.na(x, z, y); m.c.r = 1.7; this.plan(m); }
     if (m.stav !== 'von' && (m.v() > 0.12 || m.V.voz !== m.voz)) { m.stav = 'von'; const c = m.c, w = m.voz[Math.min(m.i, m.voz.length - 1)]; c.zrus(); if (w.G.parent) { const q = w.G.worldToLocal(v.set(c.x, c.y, c.z)), z = q.z, [x, zz] = this.svet(w, m.s * (BOK + 1.0), z); if (this.h.net.near(x, zz, 3) > 1.9) c.chod(x, zz, 2); } c.cakaj(14, 'volny').zmiz(); }
     m.c.krok(dt, this.T); if (m.c.akt === 'klepe' && Math.hypot(m.c.x - center.x, m.c.z - center.z) < 70) { const k = Math.floor((this.T + m.c.f) * 5 / 6.2832 - 0.25); if (k !== m.kl) { m.kl = k; if (this.h.tuk) this.h.tuk(m.c); } } if (m.c.hotovy || Math.hypot(m.c.x - center.x, m.c.z - center.z) > 420) { m.c.zahod(); this.m = null; this.dal = 6; }
