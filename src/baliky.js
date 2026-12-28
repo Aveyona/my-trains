@@ -7,6 +7,8 @@ import { nehotove } from './lenive.js';
 const BUD = 560, REZ = 90, BLOK = 1600; // odkiaľ sú v balíkoch budovy (bližšie vrhajú tiene); rezerva proti prepínaniu; strana bloku stromov
 const M4 = new THREE.Matrix4(), S0 = new THREE.Sphere();
 
+/** Ktorý úsek zásobníka sa má poslať na kartu. Prehliadač na Windows pri každom poslaní pracuje s celým zásobníkom, preto sa pri viacerých zmenách pošle jeden spoločný úsek. */
+function zmena(a, z, n) { const U = a.updateRanges, p = U[U.length - 1]; if (p && p.start + p.count === z) { p.count += n; return; } if (U.length < 3) { a.addUpdateRange(z, n); return; } let k = z + n; for (const u of U) { z = Math.min(z, u.start); k = Math.max(k, u.start + u.count); } U.length = 1; U[0].start = z; U[0].count = k - z; }
 /** pridelovanie súvislých úsekov v zásobníku */
 class Miesto {
   constructor(n) { this.V = [[0, n]]; this.n = n; this.obs = 0; }
@@ -27,8 +29,8 @@ class Zasobnik {
   /** údaje = {názov: pole}, ix = indexy; vráti kus alebo null, keď nie je miesto */
   pridaj(udaje, nv, ix, dx, dy, dz, gula, navyse) {
     const z = this.v.daj(nv); if (z < 0) return null; const ni = ix ? ix.length : 0, j = ni ? this.i.daj(ni) : 0; if (j < 0) { this.v.vrat(z, nv); return null; }
-    for (const [k, n] of this.atr) { const a = this.g.attributes[k], q = udaje[k]; if (typeof q === 'number') a.array.fill(q, z * n, (z + nv) * n); else a.array.set(q.length === nv * n ? q : q.subarray(0, nv * n), z * n); if (k === 'position' && (dx || dy || dz)) for (let i = z * 3, e = i + nv * 3, A = a.array; i < e; i += 3) { A[i] += dx; A[i + 1] += dy; A[i + 2] += dz; } a.addUpdateRange(z * n, nv * n); a.needsUpdate = true; }
-    if (ni) { const a = this.g.index; for (let i = 0; i < ni; i++) a.array[j + i] = ix[i] + z; a.addUpdateRange(j, ni); a.needsUpdate = true; }
+    for (const [k, n] of this.atr) { const a = this.g.attributes[k], q = udaje[k]; if (typeof q === 'number') a.array.fill(q, z * n, (z + nv) * n); else a.array.set(q.length === nv * n ? q : q.subarray(0, nv * n), z * n); if (k === 'position' && (dx || dy || dz)) for (let i = z * 3, e = i + nv * 3, A = a.array; i < e; i += 3) { A[i] += dx; A[i + 1] += dy; A[i + 2] += dz; } zmena(a, z * n, nv * n); a.needsUpdate = true; }
+    if (ni) { const a = this.g.index; for (let i = 0; i < ni; i++) a.array[j + i] = ix[i] + z; zmena(a, j, ni); a.needsUpdate = true; }
     const c = gula.center, K = { b: this, z, nv, j, ni, x: c.x + dx + this.X, y: c.y + dy, zz: c.z + dz + this.Z, r: gula.radius, vid: true, ...navyse }; this.K.add(K); return K;
   }
   uber(K) { this.K.delete(K); this.v.vrat(K.z, K.nv); if (K.ni) this.i.vrat(K.j, K.ni); }
@@ -87,10 +89,10 @@ class Les {
   }
   pridaj(imp, X, Z) {
     const g0 = imp.geometry, n = g0.instanceCount; let z = this.m.daj(n); if (z < 0) { this.zaloz(Math.max(this.m.n * 2, this.m.n + n)); z = this.m.daj(n); } const g = this.g, a = g.attributes.ia, b = g.attributes.ib, dx = X - this.X, dz = Z - this.Z; a.array.set(g0.attributes.ia.array.subarray(0, n * 4), z * 4); b.array.set(g0.attributes.ib.array.subarray(0, n * 3), z * 3);
-    for (let i = z, A = a.array; i < z + n; i++) { A[i * 4] += dx; A[i * 4 + 2] += dz; const y = A[i * 4 + 1]; if (y < this.y0) this.y0 = y; if (y > this.y1) this.y1 = y; } a.addUpdateRange(z * 4, n * 4); b.addUpdateRange(z * 3, n * 3); a.needsUpdate = b.needsUpdate = true; g.instanceCount = Math.max(g.instanceCount, z + n);
+    for (let i = z, A = a.array; i < z + n; i++) { A[i * 4] += dx; A[i * 4 + 2] += dz; const y = A[i * 4 + 1]; if (y < this.y0) this.y0 = y; if (y > this.y1) this.y1 = y; } zmena(a, z * 4, n * 4); zmena(b, z * 3, n * 3); a.needsUpdate = b.needsUpdate = true; g.instanceCount = Math.max(g.instanceCount, z + n);
     g.boundingSphere.center.y = (this.y0 + this.y1) / 2 + 10; g.boundingSphere.radius = Math.hypot(BLOK * 0.71, (this.y1 - this.y0) / 2 + 20) + 20; const K = { l: this, z, n }; this.K.add(K); return K;
   }
-  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const a = this.g.attributes.ia; for (let i = K.z; i < K.z + K.n; i++) a.array[i * 4 + 3] = 0; a.addUpdateRange(K.z * 4, K.n * 4); a.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) this.g.instanceCount = Math.min(this.g.instanceCount, p[0]); }
+  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const a = this.g.attributes.ia; for (let i = K.z; i < K.z + K.n; i++) a.array[i * 4 + 3] = 0; zmena(a, K.z * 4, K.n * 4); a.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) this.g.instanceCount = Math.min(this.g.instanceCount, p[0]); }
   zahod() { this.scene.remove(this.mesh); this.g.dispose(); }
 }
 /** hromadne kreslené veci s rovnakým tvarom (lampy, stĺpiky) */
@@ -102,9 +104,9 @@ class Hromada {
   }
   pridaj(o) {
     const n = o.count; let z = this.m.daj(n); if (z < 0) { this.zaloz(Math.max(this.m.n * 2, this.m.n + n)); z = this.m.daj(n); } const m = this.mesh, P = m.instanceMatrix.array, e = o.matrixWorld.elements, dx = e[12] - this.X, dy = e[13], dz = e[14] - this.Z; P.set(o.instanceMatrix.array.subarray(0, n * 16), z * 16); for (let i = z; i < z + n; i++) { P[i * 16 + 12] += dx; P[i * 16 + 13] += dy; P[i * 16 + 14] += dz; } if (z === 0 || !this.K.size) m.boundingSphere.center.y = P[z * 16 + 13];
-    m.instanceMatrix.addUpdateRange(z * 16, n * 16); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) { m.instanceColor.array.set(o.instanceColor.array.subarray(0, n * 3), z * 3); m.instanceColor.addUpdateRange(z * 3, n * 3); m.instanceColor.needsUpdate = true; } m.count = Math.max(m.count, z + n); const K = { l: this, z, n }; this.K.add(K); return K;
+    zmena(m.instanceMatrix, z * 16, n * 16); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) { m.instanceColor.array.set(o.instanceColor.array.subarray(0, n * 3), z * 3); zmena(m.instanceColor, z * 3, n * 3); m.instanceColor.needsUpdate = true; } m.count = Math.max(m.count, z + n); const K = { l: this, z, n }; this.K.add(K); return K;
   }
-  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const m = this.mesh; m.instanceMatrix.array.fill(0, K.z * 16, (K.z + K.n) * 16); m.instanceMatrix.addUpdateRange(K.z * 16, K.n * 16); m.instanceMatrix.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) m.count = Math.min(m.count, p[0]); }
+  uber(K) { this.K.delete(K); this.m.vrat(K.z, K.n); const m = this.mesh; m.instanceMatrix.array.fill(0, K.z * 16, (K.z + K.n) * 16); zmena(m.instanceMatrix, K.z * 16, K.n * 16); m.instanceMatrix.needsUpdate = true; const V = this.m.V, p = V[V.length - 1]; if (p && p[0] + p[1] === this.m.n) m.count = Math.min(m.count, p[0]); }
   zahod() { this.scene.remove(this.mesh); this.mesh.dispose(); }
 }
 
