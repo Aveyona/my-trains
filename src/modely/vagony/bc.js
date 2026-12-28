@@ -7,8 +7,8 @@ export const X = 0.6, CER = 0xb91a20, PASB = [[0.96, 1.1, 0x8d9294], [1.1, 1.92,
 const DR = 0xa8652e, DR2 = 0x7e4820, RAM = 0x6d675c, BI = 0xf4f3ee, W = okna(0, 9, 1.24).map((o) => [...o, 0.44]), P = [...W, ...[-1, 1].map((e) => [e * 9.95 - 0.36, e * 9.95 + 0.36, 2.06, 2.98, 0.4])], ZAD = [[0.5, 1.34], [0.5, 1.34]];
 
 /** stena oddielu do chodbičky so sklom a odsunutými dverami; d = farba panelov, r = farba rámov */
-export function stenaCh(b, z, d, r) {
-  for (const e of [-1, 1]) { const q = z + e * 0.635; b.box(X, F + 0.44, q, 0.045, 0.88, 0.59, d).box(X, 3.31, q, 0.045, 0.3, 0.59, d); for (const k of [-0.275, 0.275]) b.box(X, 2.65, q + k, 0.05, 1.04, 0.045, r); for (const y of [F + 0.9, 3.15]) b.box(X, y, q, 0.05, 0.04, 0.59, r); }
+export function stenaCh(b, z, d, r, pol = 0.93) { // pol = polovica dĺžky oddielu
+  const w = pol - 0.34; for (const e of [-1, 1]) { const q = z + e * (0.34 + w / 2); b.box(X, F + 0.44, q, 0.045, 0.88, w, d).box(X, 3.31, q, 0.045, 0.3, w, d); for (const k of [0.02 - w / 2, w / 2 - 0.02]) b.box(X, 2.65, q + k, 0.05, 1.04, 0.045, r); for (const y of [F + 0.9, 3.15]) b.box(X, y, q, 0.05, 0.04, w, r); }
   b.box(X, 3.31, z, 0.045, 0.3, 0.68, d).box(X, F + 0.006, z, 0.1, 0.012, 0.66, OC); { const c = z + 0.64, x = X + 0.045; b.box(x, F + 0.42, c, 0.026, 0.8, 0.55, r).box(x + 0.015, F + 0.42, c, 0.004, 0.66, 0.42, d).box(x, 3.12, c, 0.026, 0.08, 0.55, r); for (const k of [-0.25, 0.25]) b.box(x, 2.6, c + k, 0.026, 1.0, 0.05, r); b.rod([x + 0.045, F + 0.95, c - 0.25], [x + 0.045, F + 1.2, c - 0.25], 0.012, OC, 7); }
 }
 /** bodky na látke: rovina f(u, v), rozsah u0 až u1 a v0 až v1, n bodiek */
