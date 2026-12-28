@@ -11,6 +11,7 @@ import { celkom, prejdi, rozloz, dielSek } from './dvojica.js';
 import { Zrkadla, sirkaR } from './zrkadla.js';
 import { postupHtml } from './start.js';
 import { suma } from './misie.js';
+import { zalozky, oVyrobe } from './historia.js';
 import { STANICE_S_DEPOM } from './opravy.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { Mechanici, praceNa } from './mechanici.js';
@@ -147,12 +148,18 @@ export class Depo {
   obsah() {
     const { cfg } = this.h, y = this.T.scrollTop; this.E.textContent = cfg.hrac ? suma(this.penaze) : ''; this.N.hidden = !!(this.up || this.sup); this.F.hidden = true; this.F.innerHTML = ''; this.pn.querySelector('h2').textContent = this.up ? 'Úprava vozidla' : this.sup ? 'Súprava' : 'Depo'; this.pn.querySelector('[data-a="menu"]').textContent = this.up || this.sup ? '‹ Späť' : '‹ Menu';
     this.N.innerHTML = [['moje', 'Moje'], ['obchod', 'Obchod'], ['supravy', 'Súpravy'], ...(cfg.depoSprava ? [['sprava', 'Správa']] : [])].map(([k, t]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === this.karta}">${t}</button>`).join('');
-    if (this.up) this.uUprava(); else if (this.sup) this.uSuprava(); else ({ moje: () => this.uMoje(), obchod: () => this.uObchod(), supravy: () => this.uSupravy(), sprava: () => this.uSprava() })[this.karta](); this.T.scrollTop = y; this.tip(); this.znacky();
+    if (this.up) this.uUprava(); else if (this.sup) this.uSuprava(); else ({ moje: () => this.uMoje(), obchod: () => this.uObchod(), supravy: () => this.uSupravy(), sprava: () => this.uSprava() })[this.karta](); this.zalKlik(); this.T.scrollTop = y; this.tip(); this.znacky();
   }
   login(t) { return `<p class="dp-p">${t} <a href="${this.h.esc(this.h.cfg.loginUrl || '/')}">Prihlás sa</a>, peniaze zarobíš misiami v jazde online.</p>`; }
   udaje(m, r) {
     const s = r ? m.spec : m.roz || { len: 24.5, mass: 41000, bv: 65 }, R = r ? [s.motor ? ['Naftový motor', cis(s.motor / 1000) + ' kW'] : ['Výkon', cis(s.power / 1000) + ' kW'], ['Ťažná sila', cis(s.force / 1000) + ' kN'], ['Najvyššia rýchlosť', s.vmax + ' km/h'], ['Rýchlobrzda zo ' + Math.min(s.vmax, 100) + ' km/h', 'asi ' + cis(Math.round(draha(s, Math.min(s.vmax, 100)) / 10) * 10) + ' m'], ['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Dĺžka', cis(celkom(s), 1) + ' m']] : [['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Brzdiaca hmotnosť', cis(s.bv ?? s.mass * 0.00065, 1) + ' t'], ['Dĺžka', cis(s.len, 1) + ' m']];
-    return `<table>${R.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`;
+    const { esc, cfg } = this.h, C = cfg.cennik || {}, id = typ(m.id), t = `<table>${[...oVyrobe(id), ...R].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`;
+    return zalozky(id, this.zal, t, esc, (i) => { const q = (C.r || {})[i] ? najdiRusen(i) : (C.v || {})[i] ? VAGONY[i] : null; return q && [q.nazov, !!(C.r || {})[i]]; });
+  }
+  /** záložky Údaje, História a Výrobca; ďalšie vozidlo výrobcu sa otvorí v obchode */
+  zalKlik() {
+    this.T.querySelectorAll('[data-zal]').forEach((b) => { b.onclick = () => { this.zal = b.dataset.zal; this.obsah(); const n = this.T.querySelector(`[data-zal="${this.zal}"]`); if (n) n.focus({ preventScroll: true }); }; });
+    this.T.querySelectorAll('[data-dalsi]').forEach((b) => { b.onclick = () => { const id = b.dataset.dalsi, r = !!((this.h.cfg.cennik || {}).r || {})[id]; this.karta = 'obchod'; this.obch = r ? 'r' : 'v'; this.kat[this.obch] = ''; this.vystav({ r: r ? 1 : 0, id }); this.obsah(); const n = this.T.querySelector(`[data-v="${id}"]`); if (n) { n.focus({ preventScroll: true }); n.parentNode.scrollIntoView({ block: 'nearest' }); } }; });
   }
   je(id) { return this.co && !this.co.voz && this.co.id === id; }
   polozka(id, hore, dole, vpravo, telo) { const o = this.je(id); return `<li class="${o ? 'on' : ''}"><button type="button" class="dp-pol" data-v="${id}" aria-expanded="${o}"><span><b>${hore}</b>${dole ? `<small>${dole}</small>` : ''}</span><em>${vpravo}</em></button>${o ? `<div class="dp-det">${telo()}</div>` : ''}</li>`; }
