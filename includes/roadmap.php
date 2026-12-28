@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.457.0', '27. 12. 2026', 'Vyššie FPS: rieky, jazerá a domy nablízku aj s tieňmi sa kreslia v spoločných balíkoch.' ),
 		array( '0.456.0', '28. 12. 2026', 'Vozne Beer a Ampeer prerobené podľa skutočnosti' ),
 		array( '0.455.0', '28. 12. 2026', 'Farby ďalších jednotlivých domov pri tratiach podľa skutočnosti: Považie, Ponitrie, Požitavie, Kysuce a horná Nitra' ),
 		array( '0.454.0', '28. 12. 2026', 'Päť starších vozňov prerobených podľa skutočnosti: Bdteer, Apeer, ARpeer, Bmpeer a lôžkový WLAB' ),
