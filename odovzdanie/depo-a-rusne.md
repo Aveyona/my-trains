@@ -1,0 +1,84 @@
+# Odovzdanie: depo, rušne, jednotky a vozne
+
+Stav k 28. 12. 2026. Posledná verzia z tejto časti je 0.495.0, na webe aj v gite je už 0.496.0 od iného vlákna. Všeobecné pravidlá sú v `CLAUDE.md`, plán v My Notes v poznámke `plan-my-trains`. Tu je len to, čo inde nie je.
+
+Pri každom bode je napísané, či ide o požiadavku majiteľa, alebo len o moje rozhodnutie či odhad.
+
+## 1. Čo je hotové
+- **Vozidlá:** 35 rušňov, 12 jednotiek, 2 podoby MUV 69, 36 osobných, 38 nákladných (s autovozňami) a 11 služobných vozňov.
+- **Depo:** hala, lietanie, vstup do kabíny a vozňa, farby hráčov, správa modelov pre správcu, výber podľa kategórií a abecedy, záložky Údaje, História a Výrobca.
+- **Kabíny:** funkčné prepínače, spúšťanie rušňa, stierače, zrkadlá, rušňovodič, vlastný zvuk radu, poruchy.
+- **Vozne:** chôdza, sedadlá, záchody, dvere so zeleným tlačidlom, batožinové dvere BDs a Ds, plošina pre vozíčkarov, reštauračné vozne, nakládka, spájanie a posun.
+- **Posledné vydania:** 0.487 staré nákladné vozne a história, 0.492 sedem osobných vozňov, 0.493 poschodový WLABm, stierač 951 a 130 miest vo vozni 051, 0.494 rušne 140, 731 a 710, 0.495 jednotky 661 a 861.1.
+
+## 2. Čo je rozrobené
+Nič. Žiadna zmena nečaká na zlúčenie ani na nahratie.
+
+## 3. Čo má nasledovať
+Nič z toho nie je začaté.
+- **730, 753, 850 a jednotka 813.11 „Mravec“:** chýbajú použiteľné podklady kabíny. Majiteľovi som napísal, že ich dorobím, ak pošle fotky pultov. Zatiaľ neodpovedal. 730 je zvonku takmer ako 731 (`rad731.js`), 813.11 vychádza z `rad813.js`.
+- **746:** majiteľ ho odložil, podklady nie sú úplné.
+- **Tatranská 425.95:** hra nemá úzkorozchodné koľaje.
+- **350:** čelo a pravý bok by sa dali spresniť podľa fotiek.
+- **Neoverené:** mobil, druhý hráč, stierač 951 online, vozíčkar vo vozni BDsheer, pohľad zvonku počas jazdy na 140, 731, 710, 661 a 861.1. V jednotke 661 test chôdze zastal v poslednom vozni pri záchode (išiel stále rovno), prechod až do zadnej kabíny nie je potvrdený.
+
+## 4. Kde čo je
+| Súbor | Obsah |
+|---|---|
+| `src/modely/rusne/radXXX.js` | rušne a jednotky, zoznam `RUSNE` je v `index.js` |
+| `rusne/plast.js`, `podvozok.js`, `stroje.js`, `pultu.js`, `kapota.js`, `wc.js` | spoločné diely rušňov |
+| `src/modely/vagony/` | vozne, registrácia v `index.js` |
+| `vagony/dvere-von.js`, `dvere-jed.js`, `plosina.js` | dvere vozňov a jednotiek, plošina |
+| `src/depo.js`, `hala.js`, `zivot-depa.js`, `admin-modely.js` | depo a správa modelov |
+| `src/dvojica.js`, `vlak.js`, `vovlaku.js`, `prvky.js` | viacdielne jednotky, súprava, chôdza, ovládače |
+| `src/historia.js` | texty histórie a výrobcov |
+
+**Súbory pre viac radov** (zmena sa prejaví na všetkých):
+- `rad183.js`: 183, 181, 130 a 140 (prepínače `N1`, `N3`, `N4`, skrátenie `DZ`)
+- `rad660.js`: 660 a 661; `rad861.js`: 861 a 861.1 (zoznam vozňov `T`)
+- `rad742.js`: pult aj pre 731; `rad721.js`: stanovište aj pre 710
+- `oddielovy.js`: Bmz, Bmeer; `bmpeer.js`: Bmpeer, Bdmpeer; `stredny.js`: Bdgtmee; `bdteer.js`; `wlab.js`
+
+Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúšalo.
+
+**Nový rušeň treba doplniť aj sem:** `rusne/index.js`, `stierac.js` a `data/stierace.json` (vyrobí `tools/stierace.py RAD`), `hlasy.js`, `vodic.js`, `kategorie.js`, `misie.js`, `historia.js`, README. Pri elektrických aj `napatie.js`, pri jednotkách `zrkadla.js`. Ak je rad v súbore iného radu, aj `admin-modely.js`.
+
+**Nový vozeň:** `vagony/index.js`, `historia.js`, `vozne.js`, `praca.js`, `ai.js` a `tools/cennik.mjs`.
+
+## 5. Na čo si dať pozor
+- Pri zmene spoločného súboru porovnaj hotové vozidlá pred zmenou a po nej. Skripty `otl.sh` a `otr.mjs` sú v hedlajner-my v `tools/my-trains-pomocne/`. `otr.mjs` sa pri 181, 183 a 130 zasekne, tie porovnaj obrázkom z depa.
+- Obrázky z trate sú v testovacom prehliadači čierne: hra dokresľuje materiály postupne. Nie je to chyba hry. Tvar kontroluj v depe (`lk.py`, `jd.py`).
+- V triede `Builder` sa `tri` a `quad` nedajú reťaziť, `box`, `rod` a `geo` áno.
+- Skripty na vydanie (`vsetko.sh`, `balik.sh`) vracajú kópiu hedlajner-my na stav v gite. Neuložené zmeny v nej by sa stratili.
+- Priečinok `odovzdanie/` na web nepatrí. `balik.sh` ho vynecháva, `tools/sync-my-trains.sh` ho do hedlajner-my skopíruje.
+- V jednom pracovnom prostredí ostali staré lokálne vetvy s názvom „tmp“ z 25. 12. Sú to pracovné medzistavy z rušňov, ktoré odvtedy vyšli. Do gitu nešli a netreba ich.
+
+**Odhady, nie overené údaje:**
+- hmotnosť a brzdenie 861.1 a WLABm; brzdenie 140, 731, 710 a 661; hmotnosť 661, Bdmpeer a Bdteer 22-70
+- WLABm: výška a vnútorné rozmery, 24 z približne 30 lôžok; BDsheer má nakreslených menej ako 25 bicyklov
+- pulty 731 a 710 sú upravené z príbuzných rušňov podľa malých fotiek; pult a strojovňa 140 vychádzajú z radov 183 a 130
+- 051: počet 130 miest sedí, ktoré štyri sedadlá chýbajú, je odhad
+
+## 6. Požiadavky majiteľa, ktoré inde zapísané nie sú
+**Čo pridávať**
+- Len rušne s úplnými podkladmi, teda model aj kabína.
+- Len vozidlá, ktoré jazdia na Slovensku. České vozne Sggmrrs a Smmp nepridávať. Vynechané sú aj WRRm a rušeň 125.
+- Najprv overiť podklady. Fotky hľadať na internete.
+
+**Ako to má vyzerať**
+- Skutočné rozmiestnenie sedadiel, schodov a záchodov, skutočná hmotnosť a brzdenie.
+- Predmety sa nesmú prekrývať. V kabíne skontrolovať, či tlačidlá a páky do ničoho nenarážajú.
+- Sklá priehľadné ako v skutočnosti.
+- Vozidlá triediť podľa kategórie a abecedy.
+- Poruchy len ojedinele a pri dlhých jazdách.
+- V depe pri každom vozidle technické údaje, história a výrobca.
+
+**Podklady**
+- Majiteľ dovolil použiť stiahnuté modely ako predlohu pre vlastné modely. Pracoval som s nimi tak, že sa z nich nekopíruje tvar, textúra, fotka ani zvuk a nič z nich nejde do gitu ani na web.
+- Vlastné pravidlá, ktoré som dodržiaval: žiadne logá firiem, nevymýšľať neoverené čísla vozidiel, nespúšťať programy zo stiahnutých archívov.
+
+**Spolupráca**
+- Hlavne nič neprepísať, na projekte robí viac vlákien. Mapu, krajinu, stanice, online, ľudí, zvuky a editor robili iné vlákna.
+- Návrhy vzhľadu posielať ako obrázok, nie ako text.
+- Odpovedať krátko a jednoducho: čo je hotové, čo je odhad, čo sa neskúšalo.
+- 28. 12. dal pokyn dorobiť zvyšné rušne a vozne bez ďalších otázok. Platil pre tú prácu, ktorá je hotová.
