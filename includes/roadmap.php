@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.452.0', '27. 12. 2026', 'Farby ďalších domov pri tratiach podľa skutočnosti: Gemer, Kežmarok, Spiš, Gelnica, Sabinov, Bardejov, Prešov, Košice, Medzilaborce a Snina' ),
 		array( '0.451.0', '27. 12. 2026', 'Zoznam modelov v administrácii ukazuje aj kamión pri nakládke, vysokozdvižný vozík a vrátnicu.' ),
 		array( '0.450.0', '27. 12. 2026', 'Načítanie stanice už nezamŕza na niekoľko sekúnd a krajina sa vkladá do balíkov plynulejšie.' ),
 		array( '0.449.0', '27. 12. 2026', 'Život pri skladoch a halách pri trati: pred bránou stojí nákladné auto alebo kamión s otvorenými dverami, vysokozdvižný vozík doň nosí palety, skladník ich dováža ručným vozíkom, majster zapisuje a vodič čaká pri kabíne. Kde je miesto, stojí pri vjazde vrátnica so závorou a strážnikom. V noci a v nedeľu je zatvorené.' ),
