@@ -1,6 +1,6 @@
 // Vozne s oddielmi a bočnou chodbičkou vpravo: kupé 2. a 1. triedy, ležadlový, lôžkový a služobný s batožinovým oddielom.
 import * as THREE from 'three';
-import { skrina, vnutro, svetla, sedadlo, okna, okno, F, OC, ROZT, R, CR, NOVY } from './spolocne.js';
+import { skrina, vnutro, svetla, sedadlo, okna, okno, F, OC, ROZT, R, CR } from './spolocne.js';
 import { nahoda } from './ludia.js';
 
 const X = 0.6, ZLTA = [[0.96, 1.92, R], [1.92, 3.12, CR], [3.12, 3.2, 0xe8bd2c], [3.2, 3.34, R]], NOC = [[0.96, 1.7, 0x23365c], [1.7, 1.78, CR], [1.78, 3.34, 0x23365c]];
@@ -37,4 +37,3 @@ export const kupePrva = { id: 'A', nazov: 'Kupéový vozeň 1. triedy', napis: [
 export const sluzobny = { id: 'BDS', nazov: 'Služobný vozeň s batožinovým oddielom', napis: ['2', 'BDs  bicykle a batožina'], obsad: 0.5, ...vozen({ n: 6, seed: 45, farba: 0x2f6a5a, zaves: 0x2f6a5a }) };
 export const lezadlovy = { id: 'LE', nazov: 'Ležadlový vozeň', napis: ['2', 'Bc  ležadlový vozeň'], obsad: 0, lozka: 0.6, ...vozen({ druh: 'lez', pas: NOC, seed: 57, zaves: 0x2f4a78, kob: 0x33445c }) };
 export const kombi = { id: 'AB', nazov: 'Kupéový vozeň 1. a 2. triedy', napis: ['1/2', 'AB  1. a 2. trieda, kupé'], obsad: 0.5, ...vozen({ pol: 4, seed: 81, pas: [[0.96, 1.92, R], [1.92, 3.12, CR], [3.12, 3.2, 0xe8bd2c], [3.2, 3.34, R]] }) };
-export const kupeNove = { id: 'BEE', nazov: 'Klimatizovaný kupéový vozeň 2. triedy', napis: ['2', 'Beer  klimatizovaný'], novy: true, obsad: 0.6, ...vozen({ novy: true, pas: NOVY, seed: 93, farba: 0x2a3f6a, drevo: 0xc3b9a4, zaves: 0x9a2028, kob: 0x3a4250, steny: 0xeceeec }) };

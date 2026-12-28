@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.456.0', '28. 12. 2026', 'Vozne Beer a Ampeer prerobené podľa skutočnosti' ),
 		array( '0.455.0', '28. 12. 2026', 'Farby ďalších jednotlivých domov pri tratiach podľa skutočnosti: Považie, Ponitrie, Požitavie, Kysuce a horná Nitra' ),
 		array( '0.454.0', '28. 12. 2026', 'Päť starších vozňov prerobených podľa skutočnosti: Bdteer, Apeer, ARpeer, Bmpeer a lôžkový WLAB' ),
 		array( '0.453.0', '27. 12. 2026', 'Brána expedície je len pri halách a skladoch, nie pri kancelárskych budovách. Keď pri rampe nestojí auto, vozík prevezie paletu po dvore a odnesie ju späť.' ),
