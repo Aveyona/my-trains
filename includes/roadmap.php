@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.476.0', '27. 12. 2026', 'Farby vzdialenejších domov pri tratiach podľa skutočnosti: Horehronie, Novohrad, Gemer, Spiš, Šariš, Košice, Zemplín, Medzilaborce a Snina' ),
 		array( '0.475.0', '27. 12. 2026', 'Skutočné farby posledných 237 kostolov s fotografiou' ),
 		array( '0.474.0', '28. 12. 2026', 'Farby vzdialenejších domov pri tratiach podľa skutočnosti: Kysuce, Žilina, Turiec, Prievidza, Pohronie, Krupina, Orava, Ružomberok, Banská Bystrica a Zvolen' ),
 		array( '0.473.0', '28. 12. 2026', 'Farby vzdialenejších domov pri tratiach podľa skutočnosti: Záhorie, Trnava, Trenčín, Nitra, Topoľčany, Vráble a Šurany' ),
