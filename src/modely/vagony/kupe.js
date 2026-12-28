@@ -32,6 +32,5 @@ function batozina(b, z0, r) {
   b.box(-0.86, F + 1.2, z0 + 1.6, 0.9, 0.05, 0.05, OC); for (let i = 0; i < 16; i++) { const h = 0.24 + r() * 0.3; b.box(-1.0 + (i % 3) * 0.42, F + 0.02 + h / 2 + (i > 8 ? 0.5 : 0), z0 + 3.4 + (i % 9 / 3 | 0) * 0.62, 0.36, h, 0.5, [0xa3814f, 0xb8925a, 0x7a2a24, 0x2c4f70, 0x33302e, 0x8a6a3a][r() * 6 | 0], (r() - 0.5) * 0.2); }
   b.box(-0.98, F + 0.74, z0 + 5.9, 0.66, 0.04, 1.1, 0x8a6238).box(-0.98, F + 0.37, z0 + 5.42, 0.6, 0.72, 0.04, 0x8a6238).box(-0.98, F + 0.37, z0 + 6.38, 0.6, 0.72, 0.04, 0x8a6238).box(-1.0, F + 0.77, z0 + 5.8, 0.3, 0.02, 0.22, 0xf0ece0); for (let z = z0 + 0.6; z < z0 + 6.4; z += 1.2) b.box(-1.3, F + 1.0, z, 0.05, 1.9, 0.06, 0x8d9394);
 }
-export const kupe = { id: 'BC', nazov: 'Kupéový vozeň 2. triedy', napis: ['2', 'B  kupé'], obsad: 0.55, ...vozen({}) };
 export const kupePrva = { id: 'A', nazov: 'Kupéový vozeň 1. triedy', napis: ['1', 'A  1. trieda, kupé'], obsad: 0.4, ...vozen({ farba: 0x7a2238, drevo: 0x7d5433, pas: ZLTA, seed: 33, prva: true, zaves: 0x7a2230, kob: 0x5a2030 }) };
 export const kombi = { id: 'AB', nazov: 'Kupéový vozeň 1. a 2. triedy', napis: ['1/2', 'AB  1. a 2. trieda, kupé'], obsad: 0.5, ...vozen({ pol: 4, seed: 81, pas: [[0.96, 1.92, R], [1.92, 3.12, CR], [3.12, 3.2, 0xe8bd2c], [3.2, 3.34, R]] }) };

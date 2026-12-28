@@ -9,13 +9,15 @@ import { nahoda } from './ludia.js';
 const W5 = okna(0, 4, 1.24).map((o) => [...o, 0.44]), ZU = 1.7, ZS = 5.9, ZK = 10.5, ZD = 3.6, ZA = 7.3, KR = 0xe6e0cf, RAM = 0x8fa3b4, DR = 0xa8652e, BI = 0xf0efe8, uz = (z, s, v, t) => [z - s / 2, z + s / 2, 2.06, 2.98, v, t];
 const L = [...W5, uz(0.86, 0.6, 0.4, 1), uz(ZA, 0.6, 0, 1), uz(9.75, 1.1, 0.4, 1)], P = [uz(-9.95, 0.72, 0.4), ...L];
 
-/** lavica pre štyroch: dve dvojsedadlá s ušami pri hlave a opierkou v strede; d = +1 pozerá na +z */
-function lavica(b, z, d, r, S) {
-  const t = -d * 0.13, C = Math.cos(t), Q = Math.sin(t), yc = F + 0.86, zc = z - d * 0.26; for (const x of [-0.84, 0.06]) { b.box(x, F + 0.4, z + d * 0.03, 0.84, 0.15, 0.54, LAT).box(x, yc, zc, 0.82, 0.86, 0.1, LAT, 0, t); bodky(b, (u, v) => [x + u, yc + v * C - d * 0.0535 * Q, zc + v * Q + d * 0.0535 * C], -0.38, 0.35, -0.36, 0.38, 16, r, d < 0); bodky(b, (u, v) => [x + u, F + 0.4775, z + d * (0.03 - v)], -0.38, 0.35, -0.24, 0.2, 8, r, d < 0); }
-  for (const x of [-1.27, -0.39, 0.5]) b.box(x, F + 1.22, z - d * 0.2, 0.08, 0.24, 0.18, MOD); b.box(-0.39, F + 0.72, z - d * 0.12, 0.07, 0.4, 0.1, MOD); for (const x of [-1.3, 0.53]) b.box(x, F + 0.58, z + d * 0.02, 0.05, 0.2, 0.4, MOD); b.box(-0.39, F + 0.18, z - d * 0.04, 1.7, 0.3, 0.4, 0x55595b); for (const x of [-1.05, -0.62, -0.16, 0.27]) S.push({ x, z, ry: d > 0 ? Math.PI : 0 });
+/** lavica pre štyroch: dve dvojsedadlá s ušami pri hlave a opierkou v strede; d = +1 pozerá na +z, K = [sedák, operadlo, uši a opierky, bodky, bodky, bodky aj na operadle] */
+export function lavica(b, z, d, r, S, K = [LAT, LAT, MOD, 0x8fc0f4, 0xe59a62, 1]) {
+  const t = -d * 0.13, C = Math.cos(t), Q = Math.sin(t), yc = F + 0.86, zc = z - d * 0.26; for (const x of [-0.84, 0.06]) { b.box(x, F + 0.4, z + d * 0.03, 0.84, 0.15, 0.54, K[0]).box(x, yc, zc, 0.82, 0.86, 0.1, K[1], 0, t); if (K[5]) bodky(b, (u, v) => [x + u, yc + v * C - d * 0.0535 * Q, zc + v * Q + d * 0.0535 * C], -0.38, 0.35, -0.36, 0.38, 16, r, d < 0, K[3], K[4]); bodky(b, (u, v) => [x + u, F + 0.4775, z + d * (0.03 - v)], -0.38, 0.35, -0.24, 0.2, 8, r, d < 0, K[3], K[4]); }
+  for (const x of [-1.27, -0.39, 0.5]) b.box(x, F + 1.22, z - d * 0.2, 0.08, 0.24, 0.18, K[2]); b.box(-0.39, F + 0.72, z - d * 0.12, 0.07, 0.4, 0.1, K[2]); for (const x of [-1.3, 0.53]) b.box(x, F + 0.58, z + d * 0.02, 0.05, 0.2, 0.4, K[2]); b.box(-0.39, F + 0.18, z - d * 0.04, 1.7, 0.3, 0.4, 0x55595b); for (const x of [-1.05, -0.62, -0.16, 0.27]) S.push({ x, z, ry: d > 0 ? Math.PI : 0 });
 }
+/** dve police nad sebou na strane d */
+export function police(b, z, d, r) { for (const [y, a] of [[3.12, 0.4], [2.82, 0.26]]) { for (let k = 0; k < 4; k++) b.rod([-1.32, y, z - d * (0.88 - k * a / 3)], [X - 0.03, y, z - d * (0.88 - k * a / 3)], 0.009, OC, 5); for (const x of [-1.2, 0.46]) b.box(x, y - 0.015, z - d * (0.88 - a / 2), 0.03, 0.02, a, 0x8d9394); } for (let k = 0; k < 3; k++) if (r() < 0.45) b.box(-1.02 + k * 0.55, 3.23, z - d * 0.7, 0.42, 0.19, 0.32, [0x2c4f70, 0x7a2a24, 0x33302e, 0x37553a][r() * 4 | 0]); }
 export const bds = {
-  id: 'BDS', nazov: 'Služobný vozeň BDs s batožinou', napis: ['', ''], obsad: 0.5, zad: [[0.5, 1.34], [-1.34, 1.34]], priecky: [[0.92, 0.84, -10.6, -0.79]], wc: [{ x: 0.5, s: 1, h: 1.84, z: -9.95 }], roz: { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 39000, bv: 60 },
+  id: 'BDS', nazov: 'Služobný vozeň BDs s batožinou', napis: ['', ''], obsad: 0.5, zad: [[0.5, 1.34], [-1.34, 1.34]], priecky: [[0.92, 0.84, -10.6, -0.79]], wc: [{ x: 0.5, s: 1, h: 1.84, z: -9.95 }], roz: { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 37000, bv: 59 },
   texty: [['SK-ZSSK  BDsee  50 56 82-48 017-1', 0.085, 1.02, 0.6, '#23282b', HW + 0.006], ['140 km/h', 0.07, 1.02, -6.4, '#23282b', HW + 0.006], ['2', 0.3, 2.78, -9.27, '#f1f1ec', HW + 0.006]],
   exterier: () => skrina({ L, P, pas: PASB, celo: CER, dvereF: CER, linka: false, cire: [[1, -1], [1, 1], [-1, 1]],
     znak(b, s) {
@@ -29,7 +31,7 @@ export const bds = {
   interier() {
     const r = nahoda(8248), S = [], b = vnutro({ L, P, zad: [[0.5, 1.34], [-1.34, 1.34]], koberec: 0, podlaha: 0x4a4c4e, zaves: 0x9aa3ab, steny: KR, spodok: 0xd9d2bf }), xm = (X - 1.34) / 2, l = X + 1.34;
     for (let i = 0; i <= 5; i++) { const z = (i - 5) * ROZT; b.box(xm, 2.34, z, l, 2.2, 0.05, KR); for (const s of [-1, 1]) if ((i || s > 0) && (i < 5 || s < 0)) b.box(xm, F + 1.62, z + s * 0.028, l - 0.04, 0.56, 0.008, DR); }
-    for (let i = 0; i < 5; i++) { const z = okno(i); stenaCh(b, z, KR, RAM); for (const d of [-1, 1]) { lavica(b, z - d * 0.6, d, r, S); for (const [y, a] of [[3.12, 0.4], [2.82, 0.26]]) { for (let k = 0; k < 4; k++) b.rod([-1.32, y, z - d * (0.88 - k * a / 3)], [X - 0.03, y, z - d * (0.88 - k * a / 3)], 0.009, OC, 5); for (const x of [-1.2, 0.46]) b.box(x, y - 0.015, z - d * (0.88 - a / 2), 0.03, 0.02, a, 0x8d9394); } for (let k = 0; k < 3; k++) if (r() < 0.45) b.box(-1.02 + k * 0.55, 3.23, z - d * 0.7, 0.42, 0.19, 0.32, [0x2c4f70, 0x7a2a24, 0x33302e, 0x37553a][r() * 4 | 0]); b.box(-1.2, F + 0.72, z - d * 0.2, 0.24, 0.025, 0.3, BI); }
+    for (let i = 0; i < 5; i++) { const z = okno(i); stenaCh(b, z, KR, RAM); for (const d of [-1, 1]) { lavica(b, z - d * 0.6, d, r, S); police(b, z, d, r); b.box(-1.2, F + 0.72, z - d * 0.2, 0.24, 0.025, 0.3, BI); }
       b.box(-1.29, F + 0.6, z, 0.08, 0.22, 0.2, 0x6d7375).box(-0.37, 3.43, z, 0.9, 0.04, 0.16, 0xfff6e2); if (r() < 0.6) b.rod([-1.18, F + 0.735, z + 0.24], [-1.18, F + 0.93, z + 0.24], 0.03, 0x6fb4d8, 10); }
     // --- umyváreň so zavretými dverami
     b.box(X, 2.34, (0 + ZU) / 2, 0.05, 2.2, ZU, KR).box(xm, 2.34, ZU, l, 2.2, 0.05, KR).box(X + 0.03, 2.27, 0.86, 0.012, 2.0, 0.66, 0xd2ccb8).box(X + 0.045, F + 1.0, 1.1, 0.03, 0.03, 0.12, OC).box(X + 0.038, F + 1.5, 0.86, 0.004, 0.14, 0.14, 0x2459a6);

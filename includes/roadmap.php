@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.463.0', '28. 12. 2026', 'Oddielový vozeň B a veľkopriestorový Bt prerobené podľa skutočnosti' ),
 		array( '0.462.0', '28. 12. 2026', 'Farby ďalších jednotlivých domov pri tratiach podľa skutočnosti: Spiš, Šariš, Prešov, Košice, Zemplín, Medzilaborce, Humenné a Snina' ),
 		array( '0.461.0', '28. 12. 2026', 'Farby ďalších jednotlivých domov pri tratiach podľa skutočnosti: Horehronie, Novohrad, Gemer a Spiš' ),
 		array( '0.460.0', '28. 12. 2026', 'Ležadlový vozeň Bc a služobný vozeň BDs prerobené podľa skutočnosti' ),

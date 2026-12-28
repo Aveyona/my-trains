@@ -19,5 +19,4 @@ function vozen(prva, N) {
     os: barZ ? [[-11.9, 0], [-9.6, 0], [-9.0, os], [-0.2, os], [0.4, 0.2], [2.4, 0.22], [3.2, 0.96], [10.5, 0.96], [10.9, 0.1], [11.9, 0]] : [[-11.9 - d, 0], [-9.6 - d, 0], [-K9, os], [K9, os], [9.6 + d, 0], [11.9 + d, 0]], chodba: barZ ? [[os - 0.2, os + 0.2, -9.5, 0.3], [-0.24, 0.2, -10.8, -9.2], [-0.45, 0.5, 0.0, 3.45], [0, 1.2, 2.5, 3.45], [0.74, 1.2, 2.6, 10.8]] : [...(N && N.bic ? [[-0.6, 0.6, 7.6, 9.2]] : []), [os - 0.2, os + 0.2, -9.5 - d, 9.5 + d], [-0.24, 0.2, -10.8 - d, -9.2 - d], [-0.24, 0.2, 9.2 + d, 10.8 + d]],
   };
 }
-export const velkopriestorovy = { id: 'B', nazov: 'Veľkopriestorový vozeň 2. triedy', napis: ['2', 'B  2. trieda'], obsad: 0.6, ...vozen(false) };
 export const prvaVelko = { id: 'AP', nazov: 'Veľkopriestorový vozeň 1. triedy', napis: ['1', 'A  1. trieda'], obsad: 0.45, ...vozen(true) };
