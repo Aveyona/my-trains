@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.473.0', '28. 12. 2026', 'Farby vzdialenejších domov pri tratiach podľa skutočnosti: Záhorie, Trnava, Trenčín, Nitra, Topoľčany, Vráble a Šurany' ),
 		array( '0.472.0', '28. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Spiš, Stará Ľubovňa, Sabinov, Bardejov, Prešov, Košice, Vranov, Trebišov, Medzilaborce a Humenné' ),
 		array( '0.471.0', '28. 12. 2026', 'Oddielové vozne A a AB sú nanovo vymodelované podľa skutočných: 54 miest v 1. triede a 24 + 40 miest v zmiešanom vozni, žltý pás prvej triedy, sklenené steny oddielov' ),
 		array( '0.470.0', '27. 12. 2026', 'Farby domov v druhom rade pri tratiach podľa skutočnosti: Horehronie, Poltár, Lučenec, Fiľakovo, Tisovec, Rimavská Sobota, Slavošovce, Štítnik a Kežmarok' ),
