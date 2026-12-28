@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.482.0', '28. 12. 2026', 'Oprava pomocných skriptov: kontrola konfliktov už nehlási vlastný text, návod v README' ),
 		array( '0.481.0', '28. 12. 2026', 'V depe sú pod vybraným vozidlom záložky Údaje, História a Výrobca. Rušne, jednotky a väčšina osobných vozňov majú roky výroby, pôvodné označenie a krátku históriu' ),
 		array( '0.480.0', '27. 12. 2026', 'Farby domov 48 až 60 m od trate podľa skutočnosti: Ponitrie, Levice, Čierne, Skalité, Svrčinovec, Čadca, Raková, Staškov, Podvysoká, Krásno, Dunajov, Kysucké Nové Mesto a okolie Žiliny' ),
 		array( '0.479.0', '27. 12. 2026', 'Most SNP v Bratislave: naklonený pylón, laná a tanier UFO podľa skutočnosti' ),

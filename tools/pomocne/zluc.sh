@@ -14,6 +14,6 @@ p='my-trains.php';s=open(p,encoding='utf8').read()
 s=re.sub(r'<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n',r'\1',s,flags=re.S)
 s=re.sub(r'(\* Version: )[\d.]+',r'\g<1>'+nv,s);s=re.sub(r"(MYTN_VERSION = ')[\d.]+",r'\g<1>'+nv,s);open(p,'w',encoding='utf8').write(s)
 E
-if grep -rl "<<<<<<< " src tools includes my-trains.php; then echo KONFLIKT; exit 1; fi
+if grep -rlE "^<<<<<<< " src tools includes my-trains.php; then echo KONFLIKT; exit 1; fi
 npm run build 2>&1 | grep -iE " error" ; if [ -z "$RYCHLO" ]; then bash /tmp/kontrola.sh > /tmp/kon.txt 2>&1; tail -2 /tmp/kon.txt; grep -q "kolaje volne" /tmp/kon.txt || exit 1; fi
 git add -A; git -c core.editor=true rebase --continue >/dev/null 2>&1; git commit -q --amend -m "My Trains $NV: $M"; git push -q 2>&1 | tail -1; git status -sb | head -2; git log --oneline -3; grep -n "'$NV'\|'$OV'" includes/roadmap.php | cut -c1-90
