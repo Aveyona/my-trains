@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.445.0', '27. 12. 2026', 'Zimné ráno a večer pri trati: z komínov domov stúpa dym, najviac ráno a večer. Zaparkované autá sú zasnežené, ráno im ľudia škrabú sklá pri bežiacom motore a sklo sa postupne očistí. Pred stanicou niekto odhŕňa sneh a ľuďom blízko teba vidno v zime dych.' ),
 		array( '0.444.0', '27. 12. 2026', 'Farby ďalších domov pri tratiach podľa skutočnosti: Záhorie, Trnava, Piešťany, Nové Mesto nad Váhom, Trenčín, Topoľčany, Nitra, Šurany, Prievidza, Turiec, Žilina a Kysuce' ),
 		array( '0.443.0', '27. 12. 2026', 'Skutočné farby striech a veží 250 kostolov podľa fotografií' ),
 		array( '0.442.0', '27. 12. 2026', 'Poštár už chodí aj ulicami cez koľaje: pred závorami počká na vlak a potom prejde, na konci ulice prejde na druhú stranu. V Thermal Parku Bešeňová chodia hostia z parkoviska a medzi bazénmi, v lete v plavkách a v chlade v župane, a nad teplou vodou sa v zime parí. V elektrárňach a v Mondi obchádzajú zariadenia zamestnanci.' ),
