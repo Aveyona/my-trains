@@ -7,6 +7,7 @@ import { nacitaj } from './polia.js';
 import { nacitajLes } from './les.js';
 import { nacitajParcely } from './parcely.js';
 import { nacitajIhriska } from './ihriska.js';
+import { otvorPodjazdy } from './podjazdy.js';
 import { mapaDlazdica, vyskyDlazdica } from './zdroj.js';
 
 const KEEP = { landcover: 1, landuse: 1, water: 1, waterway: 1, transportation: 1, building: 1, poi: 1 };
@@ -72,7 +73,7 @@ export class Tiles {
           a.push({ t: f.type, id: p.id || 0, c: p.class || '', s: p.subclass || '', b: p.brunnel || '', h: p.render_height || 0, o: Math.sign(p.oneway || 0), pe: p.class === 'service' && p.foot === 'yes' && p.bicycle === 'yes' ? 1 : 0, za: p.access === 'no' ? 1 : 0, r: rings, x0, x1, z0, z1 });
         }
       }
-      if (n === 'transportation' && z === 14) cesty(a);
+      if (n === 'transportation' && z === 14) { await otvorPodjazdy(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky); cesty(a); }
       await new Promise((q) => setTimeout(q)); // neblokovať kreslenie
     }
     return out;

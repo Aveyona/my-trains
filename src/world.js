@@ -289,7 +289,7 @@ export class World {
     for (let i = 1; i <= n; i++) { const p = Q[i - 1], q = Q[i];
       b.quad(at(p, -W, -0.5), at(p, W, -0.5), at(q, W, -0.5), at(q, -W, -0.5), c); b.quad(at(p, W, h), at(p, -W, h), at(q, -W, h), at(q, W, h), c); b.quad(at(p, -W, h), at(p, -W, -0.1), at(q, -W, -0.1), at(q, -W, h), c); b.quad(at(p, W, -0.1), at(p, W, h), at(q, W, h), at(q, W, -0.1), c);
       for (const s of [-W, W]) { const near = net.vedla(p.x + ox + p.rx * s * 1.7, p.z + oz + p.rz * s * 1.7, p.y, 4, d.e); if (near < 2.6) continue; b.rod(at(p, s, -0.1), at(p, s, 1.0), 0.03, g, 5); for (const y of [0.5, 1.0]) b.rod(at(p, s, y), at(q, s, y), 0.024, g, 5); } }
-    for (const [q, on] of [[Q[0], d.p0], [Q[n], d.p1]]) if (on) b.box(q.x, q.y - 0.6 - (pod ? 4.7 : 2.8), q.z, 5.4, pod ? 9.4 : 5.6, 1.2, 0x9a958a, Math.atan2(-q.rz, q.rx));
+    for (const [q, on] of [[Q[0], d.p0], [Q[n], d.p1]]) if (on) { const v = pod ? 9.4 : L < 24 ? 20 : 5.6; /* krátky most vo vysokom násype má opory až po cestu */ b.box(q.x, q.y - 0.6 - v / 2, q.z, 5.4, v, 1.2, 0x9a958a, Math.atan2(-q.rz, q.rx)); }
     if (L > 34) { const m = Math.round(L / 24); for (let i = 1; i < m; i++) { const i0 = Math.round(n * i / m), q = [0, 1, -1, 2, -2].map((k) => Q[i0 + k]).find((v) => v && net.vedla(v.x + ox, v.z + oz, v.y, 5, d.e, true) > 3.9); /* pilier nestojí na koľaji pod mostom */ if (!q) continue; b.box(q.x, q.y - 11, q.z, 3.6, 19, 1.5, 0x9a958a, Math.atan2(-q.rz, q.rx)); } }
   }
 

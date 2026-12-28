@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.429.0', '27. 12. 2026', 'Podjazdy pod traťou na celom Slovensku: 269 ciest a poľných ciest, ktoré sa končili v násype, prechádza popod trať; trať má nad nimi most s oporami až po cestu' ),
 		array( '0.428.0', '27. 12. 2026', 'Rýchlejšie kreslenie: domy a stromy v diaľke sa spájajú do veľkých celkov aj počas jazdy, menej príkazov pre grafickú kartu' ),
 		array( '0.427.0', '27. 12. 2026', 'Kostoly, hrady a vodojemy sa v diaľke vynárajú plynule' ),
 		array( '0.426.0', '28. 12. 2026', 'Každý rušeň má stierače podľa skutočnosti: správne uchytenie na skrini, počet, dĺžka a pokojová poloha, rovnaké v kabíne aj vonku. Vonku sa hýbu, v daždi aj na cudzích vlakoch.' ),
