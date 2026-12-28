@@ -6,6 +6,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `pohlad.py`: krajina zhora z Map editora.
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
+- `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `vynaranie.py`: plynulé vynáranie stavieb v diaľke.
 - `galeria.py`: modely kostolov, veží a hradov vedľa seba; hrad sa zadáva skratkou, napríklad `["trencin","orava"]`.
 - `usadenie.py`: sedia kostoly a veže na teréne hry? K tomu zábery hradov od trate.
