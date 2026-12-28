@@ -33,7 +33,7 @@ export class Expedicia extends Stavba {
   constructor(h) { super(h); this.DOSAH = 330; }
   /** pôdorysy hál v štvorci [P body, plocha, výška, istota] */
   haly(ch) {
-    const { world, net } = this.h, L = []; for (const d of ch.hs || []) { if (d.druh !== DRUH.HALA && d.druh !== DRUH.SKLAD && d.druh !== DRUH.UZITOK) continue; let S = 0; const P = []; for (let i = 0; i < d.n; i++) { P.push([d.g[2 * i], d.g[2 * i + 1]]); S += d.g[2 * i] * d.g[2 * i + 3] - d.g[2 * i + 2] * d.g[2 * i + 1]; } S = Math.abs(S) / 2; if (S > 280 && d.vy > 3.9 && net.near(d.ax, d.az, 270) < 260) L.push([P, S, d.vy, 0.6]); }
+    const { world, net } = this.h, L = []; for (const d of ch.hs || []) { if (d.druh !== DRUH.HALA && d.druh !== DRUH.SKLAD && (d.druh !== DRUH.UZITOK || d.vy > 8.5)) continue; /* vyššia úžitková budova má kancelárie */ let S = 0; const P = []; for (let i = 0; i < d.n; i++) { P.push([d.g[2 * i], d.g[2 * i + 1]]); S += d.g[2 * i] * d.g[2 * i + 3] - d.g[2 * i + 2] * d.g[2 * i + 1]; } S = Math.abs(S) / 2; if (S > 280 && d.vy > 3.9 && net.near(d.ax, d.az, 270) < 260) L.push([P, S, d.vy, 0.6]); }
     for (const m of world.predl) { if (m.depo === undefined || m.druh === 'depo' || !m.geo) continue; const X = net.X(m.p[0]), Z = net.Z(m.p[1]); if (Math.floor(X / 200) !== ch.cx || Math.floor(Z / 200) !== ch.cz) continue; const [ux, uz] = m.os; L.push([m.geo.O.map(([u, v]) => [X + u * ux - v * uz, Z + u * uz + v * ux]), 1e6, m.geo.H, 1]); }
     return L.sort((a, b) => b[1] - a[1]);
   }
@@ -77,7 +77,7 @@ export class Expedicia extends Stavba {
     const m = this.najdi(dt, c); if (!m) return; const D = Math.hypot(m.x - c.x, m.z - c.z); if (D > 170 && this.slot() !== m.kl) { this.zrus(); return; } if (this.prac() !== m.rob && D > 60) this.stav(); if (!m.rob) return;
     const T = this.h.plan.cas(), K = R - 1.75 - 2.5 + 5.6 + 2.5 * Math.PI / 2, CY = [7, 9, 2.4, 1.8, 1.2, 1.8, 1.8, 9], P = CY.reduce((a, b) => a + b, 0); let t = (T + (m.id >>> 0) % 997) % P, i = 0; while (i < 7 && t >= CY[i]) t -= CY[i++]; const k = hl(t / CY[i]), Z = 1.05; let s = 0, v = 0.08, nes = false;
     if (i === 0) s = 0; else if (i === 1) { s = K * k; nes = true; v = 0.16; } else if (i === 2) { s = K; v = 0.16 + (1.3 - 0.16) * k; nes = true; } else if (i === 3) { s = K + Z * k; v = 1.3; nes = true; } else if (i === 4) { s = K + Z; v = 1.3 - 0.12 * k; nes = k < 0.5; } else if (i === 5) { s = K + Z * (1 - k); v = 1.18; } else if (i === 6) { s = K; v = 1.18 - 1.1 * k; } else s = K * (1 - k);
-    if (!m.je) { nes = i >= 1 && i < 4; } // auto práve odišlo: palety sa chystajú na dvore
+    if (!m.je) { nes = i > 0; v = 0.16; s = Math.min(s, K); } // auto práve odišlo: vozík paletu len prevezie po dvore a odnesie späť
     const [u, w, a] = this.draha(s), { W, V, nes: N, maj } = m.V; W.visible = s > 0.4; W.position.set(u, m.Y(u, Math.max(0.6, w)) + 0.05, w); W.rotation.y = a; V.position.y = v; N.visible = nes; maj.visible = T % 1 < 0.5; if (D < 170) m.lud.krok(dt);
   }
 }

@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.453.0', '27. 12. 2026', 'Brána expedície je len pri halách a skladoch, nie pri kancelárskych budovách. Keď pri rampe nestojí auto, vozík prevezie paletu po dvore a odnesie ju späť.' ),
 		array( '0.452.0', '27. 12. 2026', 'Farby ďalších domov pri tratiach podľa skutočnosti: Gemer, Kežmarok, Spiš, Gelnica, Sabinov, Bardejov, Prešov, Košice, Medzilaborce a Snina' ),
 		array( '0.451.0', '27. 12. 2026', 'Zoznam modelov v administrácii ukazuje aj kamión pri nakládke, vysokozdvižný vozík a vrátnicu.' ),
 		array( '0.450.0', '27. 12. 2026', 'Načítanie stanice už nezamŕza na niekoľko sekúnd a krajina sa vkladá do balíkov plynulejšie.' ),
