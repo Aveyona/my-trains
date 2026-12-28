@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.446.0', '28. 12. 2026', 'Nové vozne z Vrútok: Bdmpz 2. triedy s miestnosťou na 6 bicyklov a Ampz 1. triedy s 52 kreslami' ),
 		array( '0.445.0', '27. 12. 2026', 'Zimné ráno a večer pri trati: z komínov domov stúpa dym, najviac ráno a večer. Zaparkované autá sú zasnežené, ráno im ľudia škrabú sklá pri bežiacom motore a sklo sa postupne očistí. Pred stanicou niekto odhŕňa sneh a ľuďom blízko teba vidno v zime dych.' ),
 		array( '0.444.0', '27. 12. 2026', 'Farby ďalších domov pri tratiach podľa skutočnosti: Záhorie, Trnava, Piešťany, Nové Mesto nad Váhom, Trenčín, Topoľčany, Nitra, Šurany, Prievidza, Turiec, Žilina a Kysuce' ),
 		array( '0.443.0', '27. 12. 2026', 'Skutočné farby striech a veží 250 kostolov podľa fotografií' ),
