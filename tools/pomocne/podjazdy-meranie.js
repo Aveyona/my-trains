@@ -1,0 +1,3 @@
+([la,lo])=>{const M=MYTNED,L=M.land||M.world.land,N=L.net||M.net,x=N.X(lo*1e7),z=N.Z(la*1e7);const S=L.segs(x-20,z-20,x+20,z+20);let b=null,d=1e9;for(const r of S){const dx=r[2]-r[0],dz=r[3]-r[1],k=Math.max(0,Math.min(1,((x-r[0])*dx+(z-r[1])*dz)/(dx*dx+dz*dz||1e-9))),e=Math.hypot(r[0]+dx*k-x,r[1]+dz*k-z);if(e<d){d=e;b=[r[4]+(r[5]-r[4])*k,r[6],dx,dz]}}
+if(!b)return{ziadna:1};const l=Math.hypot(b[2],b[3])||1,n=[-b[3]/l,b[2]/l],h=(u,v)=>+(L.at(x+n[0]*u+b[2]/l*v,z+n[1]*u+b[3]/l*v)[0]-b[0]).toFixed(1);
+return{d:+d.toFixed(1),br:b[1],os:h(0,0),napriec:[-30,-20,-12,-8,-4,0,4,8,12,20,30].map(u=>h(u,0)),pozdlz:[-8,-5,-3,0,3,5,8].map(v=>h(0,v))}}

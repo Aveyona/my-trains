@@ -1,0 +1,1 @@
+()=>{const L=MYTNED.land||MYTNED.world.land;let n=0,t=0,m=0;for(const c of L.ch.values()){n+=(c.trees||[]).length;if(c.bld)c.bld.traverse(o=>{if(o.isMesh){m++;t+=o.geometry.attributes.position.count/3}})}return JSON.stringify({stromy:n,trojuh:t|0,sieti:m,okr:[...L.t.o.values()].map(q=>q.ok)})}

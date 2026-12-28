@@ -1,0 +1,4 @@
+([la,lo])=>{const M=MYTNED,L=M.land||M.world.land,n=M.net,mo=L.mosty,X=n.X(lo*1e7),Z=n.Z(la*1e7);const R=[];
+for(const q of new Set([...L.ch.values()].flatMap(c=>c.mz||[]))){if(!q.Y||X<q.x0||X>q.x1||Z<q.z0||Z>q.z1)continue;const e=mo.bod(q,X,Z);if(e[0]>8||e[2]<0||e[2]>q.L)continue;
+R.push({c:q.c,w:q.w,th:q.th,L:+q.L.toFixed(1),La:+q.La.toFixed(1),Lb:+q.Lb.toFixed(1),s:+e[2].toFixed(1),top:+e[1].toFixed(2),up:+q.up.toFixed(2),kol:q.kol,k:q.k,kteraz:L.segs(q.x0,q.z0,q.x1,q.z1).length,seg:L.segs(X-9,Z-9,X+9,Z+9).filter(r=>{const dx=r[2]-r[0],dz=r[3]-r[1],k=Math.max(0,Math.min(1,((X-r[0])*dx+(Z-r[1])*dz)/(dx*dx+dz*dz||1e-9)));return Math.hypot(r[0]+dx*k-X,r[1]+dz*k-Z)<6}).map(r=>[+r[4].toFixed(2),+r[5].toFixed(2),r[6]]).slice(0,4),Y:q.Y.filter((y,i)=>i%4==0).map(y=>+y.toFixed(1)).join(' ')})}
+return {y:n.yNear(X,Z,6),R:R.filter((q,i)=>R.findIndex(p=>p.top===q.top&&p.w===q.w)===i)}}
