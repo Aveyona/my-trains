@@ -5,7 +5,7 @@ import { rozloz } from './moje.js';
 const R = Math.random, med = (v, a, b) => Math.max(a, Math.min(b, v));
 /** h = hrkot, v = vŕzganie, k = vzduch z kúrenia alebo klimatizácie, q = hluk kolies, f = ako vysoko prejde, jed = kuchyňa */
 const STARY = { h: 1, v: 1, k: 0.03, q: 1.12, f: 1.25 }, SLUZ = { h: 1.6, v: 1.1, k: 0.01, q: 1.35, f: 1.6 }, SPACI = { h: 0.35, v: 0.6, k: 0.035, q: 0.72, f: 0.7 }, KLIMA = { h: 0.1, v: 0.1, k: 0.12, q: 0.6, f: 0.62 };
-const OSOBNE = { BDS: SLUZ, DS: SLUZ, LE: SPACI, WL: SPACI, WR: { ...STARY, h: 0.7, v: 0.6, k: 0.05, jed: 1 }, ARP: { ...KLIMA, jed: 1 }, BDT: KLIMA, APE: KLIMA, BEE: KLIMA, BMP: KLIMA, BMZ: KLIMA, BDG: KLIMA, BPZ: KLIMA, BDZ: KLIMA, APZ: KLIMA, WRM: { ...KLIMA, jed: 1 }, PV: KLIMA, PR: KLIMA, AMP: KLIMA };
+const OSOBNE = { BDS: SLUZ, DS: SLUZ, LE: SPACI, WL: SPACI, WLM: { ...SPACI, h: 0.15, k: 0.05 }, WR: { ...STARY, h: 0.7, v: 0.6, k: 0.05, jed: 1 }, ARP: { ...KLIMA, jed: 1 }, BDT: KLIMA, APE: KLIMA, BEE: KLIMA, BMP: KLIMA, BMZ: KLIMA, BDG: KLIMA, BPZ: KLIMA, BDZ: KLIMA, APZ: KLIMA, WRM: { ...KLIMA, jed: 1 }, PV: KLIMA, PR: KLIMA, AMP: KLIMA, BDP: KLIMA, BDO: KLIMA, BPE: KLIMA, BME: { ...KLIMA, h: 0.3, v: 0.4, k: 0.06 }, BDH: { ...KLIMA, h: 0.4 }, BGT: { ...KLIMA, h: 0.35, k: 0.05 } };
 /** typ bez pridaného čísla vlastného vozňa hráča */
 const zaklad = (m) => { const r = m.zaklad || (rozloz(m.id) || {}).typ || m.id; return String(r); };
 export const vnutro = (m) => OSOBNE[zaklad(m)] || STARY;

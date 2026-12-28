@@ -16,14 +16,14 @@ function sed(b, x, z, d, r) {
   const q = (f, a, v, l, c) => { const p = [[a, v], [a + l, v], [a + l, v + 0.011], [a, v + 0.011]].map(([u, k]) => f(u, k)); b.quad(...(d > 0 ? p : p.reverse()), c); }, op = (a, v) => [x + a, yc + v * C - d * 0.0435 * S, zc + v * S + d * 0.0435 * C], se = (a, v) => [x + a, F + 0.4675, z + d * (0.02 - v)];
   for (let i = 0; i < 12; i++) q(op, -0.2 + r() * 0.28, -0.29 + i * 0.05, 0.05 + r() * 0.07, FARBY[r() * 5 | 0]); for (let i = 0; i < 7; i++) q(se, -0.2 + r() * 0.28, -0.2 + i * 0.056, 0.05 + r() * 0.07, FARBY[r() * 5 | 0]);
 }
-function dvojica(b, s, z, d, r, S) { const m = s * 0.82; for (const x of [s * 0.58, s * 1.06]) { sed(b, x, z, d, r); S.push({ x, z, ry: d > 0 ? Math.PI : 0 }); } b.box(m, F + 0.32, z, 0.92, 0.05, 0.4, 0x5b6165).rod([s * 0.66, F, z + d * 0.02], [s * 0.72, F + 0.3, z], 0.04, SKR, 8).box(s * 1.3, F + 0.3, z, 0.06, 0.06, 0.4, 0x5b6165); for (const x of [s * 0.335, s * 1.3]) b.box(x, F + 0.65, z + d * 0.02, 0.035, 0.03, 0.36, 0x4b5155).box(x, F + 0.55, z - d * 0.15, 0.025, 0.2, 0.04, 0x4b5155); }
+export function dvojica(b, s, z, d, r, S) { const m = s * 0.82; for (const x of [s * 0.58, s * 1.06]) { sed(b, x, z, d, r); S.push({ x, z, ry: d > 0 ? Math.PI : 0 }); } b.box(m, F + 0.32, z, 0.92, 0.05, 0.4, 0x5b6165).rod([s * 0.66, F, z + d * 0.02], [s * 0.72, F + 0.3, z], 0.04, SKR, 8).box(s * 1.3, F + 0.3, z, 0.06, 0.06, 0.4, 0x5b6165); for (const x of [s * 0.335, s * 1.3]) b.box(x, F + 0.65, z + d * 0.02, 0.035, 0.03, 0.36, 0x4b5155).box(x, F + 0.55, z - d * 0.15, 0.025, 0.2, 0.04, 0x4b5155); }
 /** bicykel opretý pozdĺž steny, zc = stred */
 function bicykel(b, x, zc, c) {
   const p = (y, z) => [x, F + y, zc + z], A = p(0.34, -0.5), B = p(0.34, 0.5), k = p(0.32, -0.06), s = p(0.84, -0.2), h = p(0.86, 0.32), r = p(1.02, 0.28); for (const q of [A, B]) b.geo(new THREE.TorusGeometry(0.32, 0.018, 6, 22), CI, new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(...q));
   for (const [u, v] of [[A, k], [A, s], [k, s], [s, h], [k, h], [h, B], [h, r]]) b.rod(u, v, 0.015, c, 6); b.box(x, F + 0.88, zc - 0.22, 0.13, 0.05, 0.24, CI).rod([x - 0.17, r[1], r[2]], [x + 0.17, r[1], r[2]], 0.012, CI, 6);
 }
 /** sklopené sedadlo pri stene */
-function sklopne(b, s, z) { b.box(s * 1.27, F + 0.5, z, 0.09, 0.42, 0.44, SKR).box(s * 1.222, F + 0.5, z, 0.012, 0.2, 0.05, 0x2c3033).box(s * 1.24, F + 0.75, z, 0.16, 0.09, 0.43, LAT).box(s * 1.31, F + 0.84, z, 0.04, 0.14, 0.43, LAT); for (let i = 0; i < 4; i++) b.box(s * 1.24, F + 0.797, z - 0.15 + i * 0.09, 0.012, 0.003, 0.06, FARBY[i]); }
+export function sklopne(b, s, z) { b.box(s * 1.27, F + 0.5, z, 0.09, 0.42, 0.44, SKR).box(s * 1.222, F + 0.5, z, 0.012, 0.2, 0.05, 0x2c3033).box(s * 1.24, F + 0.75, z, 0.16, 0.09, 0.43, LAT).box(s * 1.31, F + 0.84, z, 0.04, 0.14, 0.43, LAT); for (let i = 0; i < 4; i++) b.box(s * 1.24, F + 0.797, z - 0.15 + i * 0.09, 0.012, 0.003, 0.06, FARBY[i]); }
 
 export const bdmpz = {
   id: 'BDZ', nazov: 'Vozeň Bdmpz 2. triedy s miestom na bicykle', napis: ['', ''], novy: true, obsad: 0.55, zad: [[-0.42, 0.42], [-0.42, 0.42]], priecky: [[0, 0.84, -9.7, 0.8], [0, 0.84, ZP, 0.8]], wc: [-1, 1].map((q) => ({ x: q * 0.42, s: -q, h: 0.92, z: -(9.95 + D) })), podv: podvozokSF, roz: { len: 26.4, bogie: 9.5, wheel: 0.46, mass: 48000, bv: 76 },

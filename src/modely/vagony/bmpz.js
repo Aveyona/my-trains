@@ -44,9 +44,9 @@ export function koniec(b, e, reg, { dub = DUB, wc2 } = {}) {
 /** mliečne okno WC so sklopnou hornou časťou */
 export function oknoWC(b, s, z) { b.box(s * (HW + 0.004), 2.52, z, 0.01, 0.92, 0.56, 0xc3ced1).box(s * (HW + 0.012), 2.76, z, 0.012, 0.035, 0.56, 0xc9cdcb); for (const y of [2.05, 2.99]) b.box(s * (HW + 0.01), y, z, 0.02, 0.05, 0.64, 0xc9cdcb); for (const k of [-0.3, 0.3]) b.box(s * (HW + 0.01), 2.52, z + k, 0.02, 0.94, 0.05, 0xc9cdcb); }
 /** strop so svetelnými pásmi, dlhé police so sklom a číslami miest, obrazovky v uličke */
-export function strop(b, r, po, OB = [-6.2, -2.1, 2.1, 6.2], od = -po) { const zs = (od + po) / 2, dl = po - od;
-  for (const s of [-1, 1]) { b.box(s * 1.13, 3.03, zs, 0.4, 0.05, dl, 0xd9d3c0).box(s * 0.94, 3.07, zs, 0.03, 0.1, dl, 0x34383a).box(s * 0.78, 3.41, 0, 0.36, 0.05, 2 * KZ - 0.1, KREM); for (let i = 0; i < 20; i++) { const z = (i - 9.5) * 0.93; if (z > od && z < po - 0.25) b.box(s * 0.922, 3.07, z, 0.006, 0.05, 0.1, 0x3a62e0).box(s * 0.922, 3.07, z + 0.2, 0.006, 0.045, 0.2, 0xe9ebe6); }
-    for (let z = od + 0.4; z < po - 0.3; z += 0.72) if (r() < 0.5) { const h = 0.16 + r() * 0.08; b.box(s * 1.13, 3.06 + h / 2, z, 0.32, h, 0.36 + r() * 0.16, [0x7a2a24, 0x2c4f70, 0x37553a, 0x33302e, 0x8a6a3a][r() * 5 | 0]); } }
+export function strop(b, r, po, OB = [-6.2, -2.1, 2.1, 6.2], od = -po, pp = po) { // pp = koniec police vpravo
+  for (const s of [-1, 1]) { const kon = s > 0 ? pp : po, zs = (od + kon) / 2, dl = kon - od; b.box(s * 1.13, 3.03, zs, 0.4, 0.05, dl, 0xd9d3c0).box(s * 0.94, 3.07, zs, 0.03, 0.1, dl, 0x34383a).box(s * 0.78, 3.41, 0, 0.36, 0.05, 2 * KZ - 0.1, KREM); for (let i = 0; i < 20; i++) { const z = (i - 9.5) * 0.93; if (z > od && z < kon - 0.25) b.box(s * 0.922, 3.07, z, 0.006, 0.05, 0.1, 0x3a62e0).box(s * 0.922, 3.07, z + 0.2, 0.006, 0.045, 0.2, 0xe9ebe6); }
+    for (let z = od + 0.4; z < kon - 0.3; z += 0.72) if (r() < 0.5) { const h = 0.16 + r() * 0.08; b.box(s * 1.13, 3.06 + h / 2, z, 0.32, h, 0.36 + r() * 0.16, [0x7a2a24, 0x2c4f70, 0x37553a, 0x33302e, 0x8a6a3a][r() * 5 | 0]); } }
   for (const z of OB) b.box(0, 3.33, z, 0.56, 0.32, 0.09, 0xe4e5e2).box(0, 3.33, z + 0.047, 0.5, 0.26, 0.006, CI).box(0, 3.33, z - 0.047, 0.5, 0.26, 0.006, CI);
 }
 export function svetlaPas() { const o = new Builder(); for (const s of [-1, 1]) o.box(s * 0.57, STROP - 0.05, 0, 0.08, 0.03, 2 * KZ - 0.3, 0xffeec4); for (const e of [-1, 1]) o.box(0, STROP - 0.03, e * 10.6, 0.34, 0.03, 0.2, 0xfff6e2).box(0, STROP - 0.03, e * 12.1, 0.5, 0.03, 0.16, 0xfff6e2); return o.build(); }

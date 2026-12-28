@@ -2,10 +2,12 @@
 import { a1, ab } from './a.js';
 import { privesny } from './privesny.js';
 import { pripojny } from './pripojny.js';
-import { stredny } from './stredny.js';
+import { stredny, bdgtmee } from './stredny.js';
 import { vlozeny, riadiaci } from './poschodovy.js';
-import { oddielovy } from './oddielovy.js';
+import { oddielovy, bmeer } from './oddielovy.js';
 import { ds } from './ds.js';
+import { bpeer } from './bpeer.js';
+import { bdsheer } from './bdsheer.js';
 import { wrreer } from './wrreer.js';
 import { ROZ } from './spolocne.js';
 import { rozloz, odvodVozen } from '../../moje.js';
@@ -34,11 +36,11 @@ import { b2 } from './b.js';
 import { bt } from './bt.js';
 import { bc } from './bc.js';
 import { bds } from './bds.js';
-import { bdteer } from './bdteer.js';
+import { bdteer, bdteer22 } from './bdteer.js';
 import { apeer } from './apeer.js';
 import { arpeer } from './arpeer.js';
-import { bmpeer } from './bmpeer.js';
-import { wlab } from './wlab.js';
+import { bmpeer, bdmpeer } from './bmpeer.js';
+import { wlab, wlabmee } from './wlab.js';
 import { bdmpz } from './bdmpz.js';
 import { ampz } from './ampz.js';
 import { bmpz } from './bmpz.js';
@@ -52,10 +54,10 @@ import { UACS } from './uacs.js';
 import { SERVISNE, SUPRAVY_SERVIS, SUPRAVY_MUV } from './servisne.js';
 
 /** VAGONY.EAS je typ vozňa, VAGONY.EASQ1A vlastný vozeň hráča odvodený od typu */
-export const VAGONY = new Proxy({ B: bt, BC: b2, BDS: bds, WR: wrreer, AP: aeer, A: a1, LE: bc, WL: wlab, AB: ab, BEE: beer, BDT: bdteer, APE: apeer, ARP: arpeer, BMP: bmpeer, AMP: ampeer, DS: ds, BT: pripojny, PRI: privesny, BDM: stredny, PV: vlozeny, PR: riadiaci, BMZ: oddielovy, BDG: bdghmeer, BDE: bdgteer, BPZ: bmpz, BDZ: bdmpz, APZ: ampz, WRM: wrrmeer, ...NAKLADNE, ...KRYTE, UAC: UACS, ES, ...SHIMMNS, LAD, FAC, UAD, HIR, HEI, HBI, SGS, SGM, ...VYSYPNE, SNP, SPS, ...SDGNSS, RES, RIS, RIL, TDS, HAD, ...VYSOKE, ...CISTERNY, ...POSUVNE, ...LAAERS, ...SERVISNE }, { get(o, k) { if (typeof k !== 'string' || o[k]) return o[k]; const r = rozloz(k), z = r && k === k.toUpperCase() && o[r.typ]; return z ? odvodVozen(z, k, ROZ) : undefined; } });
+export const VAGONY = new Proxy({ B: bt, BC: b2, BDS: bds, WR: wrreer, AP: aeer, A: a1, LE: bc, WL: wlab, AB: ab, BEE: beer, BDT: bdteer, APE: apeer, ARP: arpeer, BMP: bmpeer, AMP: ampeer, DS: ds, BT: pripojny, PRI: privesny, BDM: stredny, PV: vlozeny, PR: riadiaci, BMZ: oddielovy, BDG: bdghmeer, BDE: bdgteer, BPZ: bmpz, BDZ: bdmpz, APZ: ampz, WRM: wrrmeer, BDP: bdmpeer, BDO: bdteer22, BPE: bpeer, BME: bmeer, BDH: bdsheer, WLM: wlabmee, BGT: bdgtmee, ...NAKLADNE, ...KRYTE, UAC: UACS, ES, ...SHIMMNS, LAD, FAC, UAD, HIR, HEI, HBI, SGS, SGM, ...VYSYPNE, SNP, SPS, ...SDGNSS, RES, RIS, RIL, TDS, HAD, ...VYSOKE, ...CISTERNY, ...POSUVNE, ...LAAERS, ...SERVISNE }, { get(o, k) { if (typeof k !== 'string' || o[k]) return o[k]; const r = rozloz(k), z = r && k === k.toUpperCase() && o[r.typ]; return z ? odvodVozen(z, k, ROZ) : undefined; } });
 export { SUPRAVY_SERVIS, SUPRAVY_MUV };
 /** poradie za rušňom; IC podľa skutočného radenia IC 402 Šariš z roku 2008 (zelpage.cz): 350, Bp, Bp, Bmp, B, BDs, WRR, Ap, A */
-export const SUBORY = { B: 'bt.js', AP: 'beer.js', BC: 'b.js', A: 'a.js', BDS: 'bds.js', LE: 'bc.js', WL: 'wlab.js', WR: 'wrreer.js', AB: 'a.js', BEE: 'beer.js', BDT: 'bdteer.js', APE: 'apeer.js', ARP: 'arpeer.js', BMP: 'bmpeer.js', AMP: 'ampeer.js', DS: 'ds.js', BT: 'pripojny.js', PRI: 'privesny.js', BDM: 'stredny.js', PV: 'poschodovy.js', PR: 'poschodovy.js', BMZ: 'oddielovy.js', BDG: 'bdghmeer.js', BDE: 'bdgteer.js', BPZ: 'bmpz.js', BDZ: 'bdmpz.js', APZ: 'ampz.js', WRM: 'wrrmeer.js', HIR: 'hirrs.js', HEI: 'heirrs.js', HBI: 'heirrs.js', ES: 'es.js', LAD: 'laas.js', FAC: 'faccs.js', UAD: 'faccs.js', SHI: 'shimmns.js', SHB: 'shimmns.js', LAA: 'laaers.js', LAS: 'laaers.js', SGS: 'sgnss.js', SGM: 'sggmrss.js', FAL: 'vysypne.js', FAN: 'vysypne.js', SNP: 'snps.js', SPS: 'sps.js', SDG: 'sdgnss.js', SDC: 'sdgnss.js', RES: 'res.js', RIS: 'rils.js', RIL: 'rils.js', TDS: 'tdgns.js', HAD: 'hadgs.js', EAS: 'vysokostenne.js', EAM: 'vysokostenne.js', EAN: 'vysokostenne.js', EAD: 'vysokostenne.js', ZAE: 'cisterny.js', ZAC: 'cisterny.js', ZAS: 'cisterny.js', HAB: 'posuvne.js', HBB: 'posuvne.js', UAC: 'uacs.js', ...Object.fromEntries(Object.keys(KRYTE).map((k) => [k, 'kryte.js'])), ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };
+export const SUBORY = { B: 'bt.js', AP: 'beer.js', BC: 'b.js', A: 'a.js', BDS: 'bds.js', LE: 'bc.js', WL: 'wlab.js', WR: 'wrreer.js', AB: 'a.js', BEE: 'beer.js', BDT: 'bdteer.js', APE: 'apeer.js', ARP: 'arpeer.js', BMP: 'bmpeer.js', AMP: 'ampeer.js', DS: 'ds.js', BT: 'pripojny.js', PRI: 'privesny.js', BDM: 'stredny.js', PV: 'poschodovy.js', PR: 'poschodovy.js', BMZ: 'oddielovy.js', BDG: 'bdghmeer.js', BDE: 'bdgteer.js', BPZ: 'bmpz.js', BDZ: 'bdmpz.js', APZ: 'ampz.js', WRM: 'wrrmeer.js', BDP: 'bmpeer.js', BDO: 'bdteer.js', BPE: 'bpeer.js', BME: 'oddielovy.js', BDH: 'bdsheer.js', WLM: 'wlab.js', BGT: 'stredny.js', HIR: 'hirrs.js', HEI: 'heirrs.js', HBI: 'heirrs.js', ES: 'es.js', LAD: 'laas.js', FAC: 'faccs.js', UAD: 'faccs.js', SHI: 'shimmns.js', SHB: 'shimmns.js', LAA: 'laaers.js', LAS: 'laaers.js', SGS: 'sgnss.js', SGM: 'sggmrss.js', FAL: 'vysypne.js', FAN: 'vysypne.js', SNP: 'snps.js', SPS: 'sps.js', SDG: 'sdgnss.js', SDC: 'sdgnss.js', RES: 'res.js', RIS: 'rils.js', RIL: 'rils.js', TDS: 'tdgns.js', HAD: 'hadgs.js', EAS: 'vysokostenne.js', EAM: 'vysokostenne.js', EAN: 'vysokostenne.js', EAD: 'vysokostenne.js', ZAE: 'cisterny.js', ZAC: 'cisterny.js', ZAS: 'cisterny.js', HAB: 'posuvne.js', HBB: 'posuvne.js', UAC: 'uacs.js', ...Object.fromEntries(Object.keys(KRYTE).map((k) => [k, 'kryte.js'])), ...Object.fromEntries(Object.keys(NAKLADNE).map((k) => [k, 'nakladne.js'])), ...Object.fromEntries(Object.keys(SERVISNE).map((k) => [k, 'servisne.js'])) };
 export const SUPRAVY = [
   { id: 'osobny', nazov: 'Rýchlik, 8 vozňov', voz: ['B', 'B', 'BC', 'BC', 'BDS', 'WR', 'AP', 'A'] },
   { id: 'pripojne', nazov: 'Osobný vlak s prípojnými vozňami, 3 vozne', voz: ['BT', 'BT', 'BT'] },
@@ -66,6 +68,10 @@ export const SUPRAVY = [
   { id: 'pushpull', nazov: 'Poschodová súprava push-pull 951, 3 vozne', voz: ['PV', 'PV', 'PR'] },
   { id: 'oddielovy', nazov: 'Rýchlik s oddielovými vozňami Bmz, 8 vozňov', voz: ['BMZ', 'BMZ', 'BMZ', 'BDG', 'WRM', 'BMP', 'BMP', 'AMP'] },
   { id: 'novy', nazov: 'Rýchlik s novými vozňami z Vrútok, 7 vozňov', voz: ['BMZ', 'BDZ', 'BPZ', 'BPZ', 'WRM', 'BPZ', 'APZ'] },
+  { id: 'bicykle', nazov: 'Rýchlik pre cyklistov, 7 vozňov', voz: ['BME', 'BME', 'BDH', 'BPE', 'WRM', 'BDP', 'APE'] },
+  { id: 'oranzovy', nazov: 'Rýchlik s vozňami Bdteer, 6 vozňov', voz: ['BDO', 'BDO', 'BDO', 'BDP', 'BDO', 'APZ'] },
+  { id: 'regionalny2', nazov: 'Zrýchlený vlak s vozňami Bdgtmee, 4 vozne', voz: ['BGT', 'BGT', 'BGT', 'BGT'] },
+  { id: 'nocny2', nazov: 'Nočný rýchlik s vozňami WLABmee, 8 vozňov', voz: ['BME', 'BME', 'BDH', 'LE', 'LE', 'WLM', 'WLM', 'WLM'] },
   { id: 'dlhy', nazov: 'Dlhý rýchlik, 12 vozňov', voz: ['B', 'B', 'B', 'B', 'BC', 'BC', 'BC', 'BDS', 'WR', 'AP', 'AP', 'A'] },
   { id: 'ic', nazov: 'IC Šariš, 8 vozňov', voz: ['B', 'B', 'B', 'BC', 'BDS', 'WR', 'AP', 'A'] },
   { id: 'nocny', nazov: 'Nočný rýchlik, 8 vozňov', voz: ['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL', 'AUT'] },

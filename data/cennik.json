@@ -318,6 +318,41 @@
    "c": 14400,
    "o": 1
   },
+  "BDP": {
+   "n": "Vozeň Bdmpeer 2. triedy s miestom na bicykle",
+   "c": 12000,
+   "o": 1
+  },
+  "BDO": {
+   "n": "Vozeň Bdteer 2. triedy s oranžovými sedadlami",
+   "c": 11700,
+   "o": 1
+  },
+  "BPE": {
+   "n": "Vozeň Bpeer 2. triedy",
+   "c": 11100,
+   "o": 1
+  },
+  "BME": {
+   "n": "Oddielový vozeň Bmeer 2. triedy",
+   "c": 10800,
+   "o": 1
+  },
+  "BDH": {
+   "n": "Vozeň BDsheer pre bicykle a vozíčkarov",
+   "c": 12000,
+   "o": 1
+  },
+  "WLM": {
+   "n": "Lôžkový vozeň WLABmee",
+   "c": 15600,
+   "o": 1
+  },
+  "BGT": {
+   "n": "Regionálny vozeň Bdgtmee s dverami v tretinách",
+   "c": 9000,
+   "o": 1
+  },
   "AUT": {
    "n": "Autovozeň DDm na autá cestujúcich",
    "c": 5600

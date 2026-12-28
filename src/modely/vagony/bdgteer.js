@@ -20,7 +20,7 @@ function sed(b, x, z, d, r) {
 /** dvojica sedadiel so spoločnou nohou a opierkami */
 function dvojica(b, xs, z, d, r, S) { const m = (xs[0] + xs[1]) / 2; for (const x of xs) { sed(b, x, z, d, r); S.push({ x, z, ry: d > 0 ? Math.PI : 0 }); } b.box(m, F + 0.31, z, 0.92, 0.05, 0.42, OPI).box(m, F + 0.145, z - d * 0.03, 0.2, 0.29, 0.3, OPI); for (const x of [m - 0.475, m, m + 0.475]) b.box(x, F + 0.64, z + d * 0.02, 0.04, 0.035, 0.38, OPI).box(x, F + 0.54, z - d * 0.17, 0.03, 0.22, 0.05, OPI); }
 /** bicykel zavesený za predné koleso pod stropom, stojí kolmo na bočnú stenu */
-function zaveseny(b, z, c) {
+export function zaveseny(b, z, c) {
   const T = (x, y) => b.geo(new THREE.TorusGeometry(0.33, 0.018, 6, 22), CI, new THREE.Matrix4().makeTranslation(x, y, z)), p = [0.92, F + 1.62, z], q = [0.92, F + 0.56, z], k = [0.9, F + 1.0, z], s = [0.42, F + 0.86, z], h = [0.5, F + 1.42, z]; T(p[0], p[1]); T(q[0], q[1]);
   for (const [a, e] of [[p, h], [h, k], [h, s], [s, k], [k, q], [q, s]]) b.rod(a, e, 0.015, c, 6); b.box(0.34, F + 0.84, z, 0.05, 0.22, 0.1, CI).rod([0.4, F + 1.46, z - 0.22], [0.4, F + 1.46, z + 0.22], 0.012, CI, 6);
 }
