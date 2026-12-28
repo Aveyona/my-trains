@@ -521,7 +521,7 @@ function start(data, napD) {
   let opE = null, camT = 0;
   function camera() {
     if (S.view === 3 && (!S.run || Math.abs(S.v) > 0.08 || !S.okno || look.fa === undefined || S.havaria)) { S.view = 0; app.dataset.view = 0; } // vlak sa pohol: späť do kabíny
-    if (S.run && S.view !== 1) opE = null; const nr = S.view === 3 || (S.view === 4 && !peso.vo) ? 0.15 : 0.5; if (cam.near !== nr) cam.near = nr;
+    if (S.run && S.view !== 1) opE = null; const nr = S.view === 3 ? 0.15 : S.view === 4 && !peso.vo ? 0.22 : 0.5; if (cam.near !== nr) cam.near = nr;
     const cabv = S.run && S.view === 0, vz = cabv ? vlak.car : -1; loco.body.visible = vz !== 0 || !!S.rv; loco.bogies.forEach((b) => { b.visible = vz !== 0 || !!S.rv; }); vlak.voz.forEach((v, i) => { v.G.visible = vz !== i + 1 && !(S.rv && vz === 0 && i === vlak.voz.length - 1); });
     cam.fov = cabv ? fov : S.view === 3 ? look.ff : S.view === 2 && S.run ? side.fov || 40 : 50;
     if (cabv) {

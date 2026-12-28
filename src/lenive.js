@@ -15,7 +15,8 @@ const gula = new Sphere();
 export function vidno(R, fr, o, cam) {
   const g = o.geometry; let s = o.boundingSphere; if (s === undefined) { if (g.boundingSphere === null) g.computeBoundingSphere(); s = g.boundingSphere; } else if (s === null) { o.computeBoundingSphere(); s = o.boundingSphere; }
   gula.copy(s).applyMatrix4(o.matrixWorld); if (!fr.intersectsSphere(gula)) return false; const t = R.getRenderTarget(), e = cam.matrixWorld.elements, c = gula.center, d = Math.hypot(c.x - e[12], c.y - e[13], c.z - e[14]) - gula.radius; if (d < 20) return true;
-  const px = gula.radius / d * cam.projectionMatrix.elements[5] * (t ? t.height : R.domElement.height) * 0.5, m = o.material; return px > (t ? 2.5 : m.transparent && m.map && gula.radius < 1.5 ? 4 : 1.1); // nápisy na vozňoch sú čitateľné až zblízka
+  const px = gula.radius / d * cam.projectionMatrix.elements[5] * (t ? t.height : R.domElement.height) * 0.5, m = o.material; const min = t ? 2.5 : m.transparent && m.map && gula.radius < 1.5 ? 4 : 1.1; if (t) return px > min; return o.bolVidno = px > (o.bolVidno ? min * 0.75 : min); // čo už vidno, zmizne až keď je o štvrtinu menšie, inak by na hranici preblikávalo
+  // nápisy na vozňoch sú čitateľné až zblízka
 }
 /** vykoná f a vráti počet vecí, ktoré sa ešte nenakreslili */
 export function lenivo(R, f, prvych = 4, naraz = NARAZ) {
