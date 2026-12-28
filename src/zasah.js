@@ -1,6 +1,7 @@
 // Zásah pri mimoriadnej udalosti: auto s majákom príde k vlaku, tím urobí svoju prácu a odíde. Polícia prejde vozňom a vyvedie podozrivého,
 // hasiči natiahnu hadicu a hasia, záchranári vynesú pacienta na nosidlách, colníci prezrú vozne. Každá udalosť má vlastný scenár v SCENAR.
 import * as THREE from 'three';
+import { spolu } from './odev.js';
 import { Builder } from './build.js';
 import { shell, wheels } from './auta.js';
 import { model } from './vozidla.js';
@@ -11,22 +12,21 @@ import { F as PODLAHA } from './modely/vagony/spolocne.js';
 // policajti podľa skutočnosti: čierna bunda so sivými plecami, tmavozelené nohavice, čierna šiltovka
 const TIM = {
   policia: { ob: { hore: 0x16181b, dole: 0x1d2a22, ciapka: 0x141518, uniforma: 0 }, plecia: 0x767b80, chrbat: 'POLÍCIA', vys: 0, k: 0xaeb4b8, nap: 'POLÍCIA' },
-  colnici: { ob: { hore: 0x24402f, dole: 0x1c2b23, ciapka: 0x24402f, uniforma: 0 }, plecia: 0xc9b24a, chrbat: 'COLNÍCI', vys: 0, k: 0xeef0ee, nap: 'COLNÁ SPRÁVA', col: 1 },
-  zachranka: { ob: { hore: 0xe8462a, dole: 0xc93a22, ciapka: 0, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'ZÁCHRANÁR', vys: 1, k: 0xf6d21a, nap: 'ZÁCHRANKA' },
-  odtah: { ob: { hore: 0xd8641a, dole: 0x2a2f36, ciapka: 0x2a2f36, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'ODŤAH', vys: 3, k: 0xe07a1c, nap: 'ODŤAHOVÁ SLUŽBA', oranz: 1 },
-  servis: { ob: { hore: 0xe0701c, dole: 0x26364e, ciapka: 0x26364e, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'SERVIS', vys: 0, k: 0xf1f1ec, nap: 'SERVIS VLAKOV', col: 1, oranz: 1 },
-  hasici: { ob: { hore: 0x20242c, dole: 0x20242c, ciapka: 0xe0c41c, uniforma: 0 }, plecia: 0xe6f03a, chrbat: 'HASIČI', vys: 2, k: 0xc41c1c, nap: 'HASIČI' },
+  colnici: { ob: { hore: 0x24402f, dole: 0x1c2b23, ciapka: 0x24402f, uniforma: 0, bunda: 1 }, plecia: 0xc9b24a, chrbat: 'COLNÍCI', vys: 0, k: 0xeef0ee, nap: 'COLNÁ SPRÁVA', col: 1 },
+  zachranka: { ob: { hore: 0xe8462a, dole: 0xc93a22, ciapka: 0, uniforma: 0, prac: 1 }, plecia: 0xe6f03a, chrbat: 'ZÁCHRANÁR', vys: 1, k: 0xf6d21a, nap: 'ZÁCHRANKA' },
+  odtah: { ob: { hore: 0xd8641a, dole: 0x2a2f36, ciapka: 0x2a2f36, uniforma: 0, prac: 1 }, plecia: 0xe6f03a, chrbat: 'ODŤAH', vys: 3, k: 0xe07a1c, nap: 'ODŤAHOVÁ SLUŽBA', oranz: 1 },
+  servis: { ob: { hore: 0xe0701c, dole: 0x26364e, ciapka: 0x26364e, uniforma: 0, prac: 1 }, plecia: 0xe6f03a, chrbat: 'SERVIS', vys: 0, k: 0xf1f1ec, nap: 'SERVIS VLAKOV', col: 1, oranz: 1 },
+  hasici: { ob: { hore: 0x20242c, dole: 0x20242c, ciapka: 0xe0c41c, uniforma: 0, prac: 1 }, plecia: 0xe6f03a, chrbat: 'HASIČI', vys: 2, k: 0xc41c1c, nap: 'HASIČI' },
 };
 const MODRA = 0x1f62c4, ZLTA = 0xdcee2e, SKLO = 0x12181d;
 /** nápis ako priehľadná tabuľka šírky w */
 function napis(t, w, farba) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.height = 64; g.font = '900 52px Arial, sans-serif'; const s = Math.ceil(g.measureText(t).width) + 12; c.width = s; g.font = '900 52px Arial, sans-serif'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 35); const m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, w * 64 / s), new THREE.MeshLambertMaterial({ map: m, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); }
 
 // ---------------------------------------------------------------- výbava
-const telo = (b, T) => { for (const s of [-1, 1]) b.box(s * 0.125, 1.475, 0, 0.13, 0.025, 0.14, T.plecia, 0); };
-const prilba = (c, kl = 0x14202a) => (b) => { b.geo(new THREE.SphereGeometry(0.128, 14, 9, 0, 6.3, 0, 1.75), c, new THREE.Matrix4().setPosition(0, 1.665, 0.005)); b.box(0, 1.655, -0.112, 0.17, 0.075, 0.03, kl); b.geo(new THREE.CylinderGeometry(0.15, 0.158, 0.02, 16), c, new THREE.Matrix4().setPosition(0, 1.64, 0.012)); };
-const spolu = (...f) => (b) => f.forEach((q) => q && q(b));
-const flasa = (b) => { b.rod([0, 1.02, 0.2], [0, 1.44, 0.2], 0.075, 0xd9c21a, 10).box(0, 1.24, 0.135, 0.24, 0.4, 0.05, 0x22262a); for (const y of [0.98, 1.2]) b.box(0, y, 0, 0.36, 0.045, 0.31, 0xe9ee5a); }; // dýchací prístroj a reflexné pásy
-const vesta = (b) => b.box(0, 1.2, 0, 0.37, 0.42, 0.3, 0x23272b).box(-0.1, 1.08, -0.16, 0.1, 0.12, 0.05, 0x181b1e).box(0.1, 1.08, -0.16, 0.1, 0.12, 0.05, 0x181b1e);
+const telo = (b, T) => { for (const s of [-1, 1]) b.geo(new THREE.BoxGeometry(0.085, 0.012, 0.055), T.plecia, new THREE.Matrix4().makeRotationZ(-s * 0.5).setPosition(s * 0.137, 1.449, 0.008)); }; // nárameníky ležia na pleciach
+const prilba = (c, kl = 0x14202a) => Object.assign((b) => { b.geo(new THREE.SphereGeometry(0.128, 14, 9, 0, 6.3, 0, 1.75), c, new THREE.Matrix4().setPosition(0, 1.665, 0.005)); b.box(0, 1.655, -0.112, 0.17, 0.075, 0.03, kl); b.geo(new THREE.CylinderGeometry(0.15, 0.158, 0.02, 16), c, new THREE.Matrix4().setPosition(0, 1.64, 0.012)); }, { o: { schov: 1 } });
+const flasa = (b) => { b.rod([0, 1.02, 0.2], [0, 1.44, 0.2], 0.075, 0xd9c21a, 10).box(0, 1.24, 0.135, 0.24, 0.4, 0.05, 0x22262a); }; // dýchací prístroj a reflexné pásy
+const vesta = (b) => b.geo(new THREE.CylinderGeometry(0.2, 0.19, 0.42, 14).scale(1, 1, 0.74), 0x23272b, new THREE.Matrix4().setPosition(0, 1.2, 0)).box(-0.1, 1.08, -0.16, 0.1, 0.12, 0.05, 0x181b1e).box(0.1, 1.08, -0.16, 0.1, 0.12, 0.05, 0x181b1e);
 const stit = (b) => b.box(-0.1, -0.42, -0.22, 0.52, 1.05, 0.03, 0x2a3036).box(-0.1, -0.12, -0.225, 0.4, 0.2, 0.035, 0x7f97a5);
 const kufrik = (c) => (b) => b.box(0.02, -0.72, -0.04, 0.16, 0.26, 0.4, c).box(0.02, -0.57, -0.04, 0.03, 0.04, 0.14, 0x1a1c1e);
 const baterka = (b) => b.rod([0.02, -0.57, -0.1], [0.02, -0.57, -0.3], 0.022, 0x1a1c1e, 7).rod([0.02, -0.57, -0.3], [0.02, -0.57, -0.31], 0.03, 0xfff6cf, 8);

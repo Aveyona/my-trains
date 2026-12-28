@@ -48,7 +48,7 @@ export class Vrtulnik {
   }
   zacni(Z, o) {
     const id = cislo(Math.round(o.x), Math.round(o.z)), { scene, ces } = this.h; if (!this.m) this.m = model(); const M = this.m; scene.add(M.g); // prilieta ponad voľnú krajinu, nie ponad vlak
-    const od = Math.atan2(o.z - Z.d.von[1], o.x - Z.d.von[0]) + (nah(id, 3) - 0.5) * 1.4, C = [0, 1].map((i) => new Clen({ scene, ces }, mat, { hore: 0xc8261c, dole: 0xb82218, ciapka: 0, uniforma: 0, vlasy: i ? 0x3a2618 : 0x7a5a34 }, { doplnky: (b) => { b.geo(new THREE.SphereGeometry(0.133, 14, 9, 0, 6.3, 0, 1.8), BIELA, new THREE.Matrix4().setPosition(0, 1.665, 0.005)).box(0, 1.66, -0.115, 0.18, 0.08, 0.03, SKLO); for (const y of [1.05, 1.28]) b.box(0, y, 0, 0.36, 0.045, 0.27, 0xe9ee5a); }, nastroj: i ? null : (b) => b.box(0.02, -0.72, -0.04, 0.16, 0.28, 0.42, 0xd8301c).box(0.02, -0.56, -0.04, 0.03, 0.04, 0.14, 0x1a1c1e) }));
+    const od = Math.atan2(o.z - Z.d.von[1], o.x - Z.d.von[0]) + (nah(id, 3) - 0.5) * 1.4, C = [0, 1].map((i) => new Clen({ scene, ces }, mat, { hore: 0xc8261c, dole: 0xb82218, prac: 1, ciapka: 0, uniforma: 0, vlasy: i ? 0x3a2618 : 0x7a5a34 }, { doplnky: (b) => { b.geo(new THREE.SphereGeometry(0.133, 14, 9, 0, 6.3, 0, 1.8), BIELA, new THREE.Matrix4().setPosition(0, 1.665, 0.005)).box(0, 1.66, -0.115, 0.18, 0.08, 0.03, SKLO); }, nastroj: i ? null : (b) => b.box(0.02, -0.72, -0.04, 0.16, 0.28, 0.42, 0xd8301c).box(0.02, -0.56, -0.04, 0.03, 0.04, 0.14, 0x1a1c1e) }));
     this.A = { Z, zG: Z.G, o, id, od, f: 'prilet', t: 0, C, ot: 1, h: Math.atan2(Math.cos(od), Math.sin(od)), kon: od + 2.2 + nah(id, 4) * 0.8 }; this.stav(0);
   }
   /** dvere na strane bližšie k pacientovi */

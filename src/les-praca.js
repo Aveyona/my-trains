@@ -1,6 +1,7 @@
 // Práca v lese: na kraji lesa pri trati drevorubač píli kmeň, traktor sťahuje kmene ku kope a hydraulická ruka ich nakladá na auto.
 // Miesto aj to, či sa práve pracuje, vychádza z miesta na mape a zo spoločného času (plan-aut.js), všetci hráči vidia to isté.
 import * as THREE from 'three';
+import { odev } from './odev.js';
 import { Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { efekty } from './efekty.js';
@@ -16,7 +17,7 @@ const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), sietka = (b) 
 /** auto na drevo bez zloženej ruky, namiesto nej je pohyblivá */
 function bezRuky(g0) { const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position, c = g.attributes.color, F = [0xc8741c, 0xd9832a].map((h) => new THREE.Color(h)), I = []; for (let i = 0; i < p.count; i += 3) if (!F.some((f) => Math.abs(c.getX(i) - f.r) + Math.abs(c.getY(i) - f.g) + Math.abs(c.getZ(i) - f.b) < 0.02) || p.getY(i) < 1.25) I.push(i, i + 1, i + 2); g.setIndex(I); return g; }
 const pila = (b) => { b.box(0, -0.6, -0.08, 0.16, 0.17, 0.3, 0xd8641a).box(0, -0.66, -0.45, 0.02, 0.09, 0.5, 0xb9bec2).rod([-0.09, -0.52, -0.02], [0.09, -0.52, -0.02], 0.014, 0x17181a, 5); };
-const prilba = (b) => { b.geo(new THREE.SphereGeometry(0.128, 12, 8, 0, 6.3, 0, 1.7), 0xe8701c, new THREE.Matrix4().setPosition(0, 1.67, 0.005)).box(0, 1.665, -0.13, 0.18, 0.02, 0.08, 0xe8701c); for (const s of [-1, 1]) b.box(s * 0.105, 1.63, 0.01, 0.035, 0.085, 0.07, 0xd9b13a); b.box(0, 1.16, 0, 0.37, 0.05, 0.27, 0xe9ee5a); };
+const prilba = odev(0xe8701c, (b) => { for (const s of [-1, 1]) b.rod([s * 0.088, 1.63, 0.01], [s * 0.125, 1.63, 0.01], 0.042, 0xd9b13a, 12); });
 
 export class LesPraca {
   /** h = { scene, net, land, ces, cas(), hod(), prsi(), center } */

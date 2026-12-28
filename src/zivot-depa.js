@@ -1,5 +1,6 @@
 // Bežný deň v depe: mechanik pri pracovnom stole, človek s vozíkom, majster s papiermi a upratovač. V Depe v menu aj v halách pri staniciach.
 import * as THREE from 'three';
+import { monterky, kukla, papier, metla } from './odev.js';
 import { Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { efekty } from './efekty.js';
@@ -7,23 +8,23 @@ import { nah, cislo } from './plan-aut.js';
 
 POZY.zameta = (G, t) => { const s = Math.sin(t * 3.4); G.children[4].rotation.set(0.62 + s * 0.1, 0, 0.42); G.children[5].rotation.set(0.36 + s * 0.12, 0, -0.1 + s * 0.16); G.rotation.x = -0.12; G.children[1].rotation.x = -0.3; };
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), REF = 0xe6ee4a;
-const prilba = (c) => (b) => { b.geo(new THREE.SphereGeometry(0.128, 12, 8, 0, 6.3, 0, 1.7), c, new THREE.Matrix4().setPosition(0, 1.67, 0.005)).box(0, 1.665, -0.13, 0.18, 0.02, 0.08, c).box(0, 1.24, 0, 0.355, 0.045, 0.262, REF); };
-const metla = (b) => { b.rod([0, -0.2, -0.02], [0, -1.4, -0.02], 0.015, 0xb58a55, 6).box(0, -1.41, -0.02, 0.44, 0.07, 0.07, 0x7a3a1c).box(0, -1.47, -0.02, 0.42, 0.08, 0.06, 0x2a2a2c); }, papier = (b) => b.box(0, -0.58, -0.08, 0.2, 0.014, 0.28, 0xf1f1ec), zvaracka = (b) => b.rod([0, -0.52, 0], [0, -0.72, -0.16], 0.02, 0x2b2e31, 6).rod([0, -0.72, -0.16], [0, -0.78, -0.3], 0.008, 0xc8a050, 5);
-function vozik() { const b = new Builder(); b.box(0, 0.32, 0, 0.62, 0.05, 1.0, 0x55595c).box(0, 0.62, 0, 0.6, 0.05, 0.98, 0x55595c); for (const x of [-0.27, 0.27]) { for (const z of [-0.44, 0.44]) b.rod([x, 0.1, z], [x, 0.66, z], 0.018, 0x2b62a0, 6).rod([x - 0.02, 0.08, z], [x + 0.02, 0.08, z], 0.08, 0x17181a, 10); b.rod([x, 0.62, 0.48], [x, 0.98, 0.62], 0.018, 0x2b62a0, 6); } b.rod([-0.27, 0.98, 0.62], [0.27, 0.98, 0.62], 0.02, 0x17181a, 7); b.box(-0.12, 0.72, -0.18, 0.28, 0.16, 0.42, 0xc42b24).box(0.17, 0.7, 0.1, 0.16, 0.12, 0.3, 0x3a7a4a).rod([-0.1, 0.45, 0.2], [0.18, 0.45, 0.2], 0.1, 0x8d9296, 12).box(0.05, 0.41, -0.25, 0.4, 0.12, 0.3, 0xb58a55); const m = new THREE.Mesh(b.build(), mat); m.castShadow = true; return m; }
+const prilba = monterky;
+const zvaracka = (b) => b.rod([0, -0.52, 0], [0, -0.72, -0.16], 0.02, 0x2b2e31, 6).rod([0, -0.72, -0.16], [0, -0.78, -0.3], 0.008, 0xc8a050, 5);
+function vozik() { const b = new Builder(); b.box(0, 0.32, 0, 0.62, 0.05, 1.0, 0x55595c).box(0, 0.62, 0, 0.6, 0.05, 0.98, 0x55595c); for (const x of [-0.27, 0.27]) { for (const z of [-0.44, 0.44]) b.rod([x, 0.1, z], [x, 0.66, z], 0.018, 0x2b62a0, 6).rod([x - 0.02, 0.08, z], [x + 0.02, 0.08, z], 0.08, 0x17181a, 10); b.rod([x, 0.62, 0.48], [x, 1.03, 0.6], 0.018, 0x2b62a0, 6); } b.rod([-0.27, 1.03, 0.6], [0.27, 1.03, 0.6], 0.02, 0x17181a, 7); b.box(-0.12, 0.72, -0.18, 0.28, 0.16, 0.42, 0xc42b24).box(0.17, 0.7, 0.1, 0.16, 0.12, 0.3, 0x3a7a4a).rod([-0.1, 0.45, 0.2], [0.18, 0.45, 0.2], 0.1, 0x8d9296, 12).box(0.05, 0.41, -0.25, 0.4, 0.12, 0.3, 0xb58a55); const m = new THREE.Mesh(b.build(), mat); m.castShadow = true; return m; }
 
 export class ZivotDepa {
   /** scene = kde sa kreslí; h = { efekt = iskry len v jazde } */
   constructor(scene, h = {}) { this.scene = scene; this.h = h; this.C = []; this.T = 0; this.kl = null; }
   get ide() { return this.C.length > 0; }
   reset() { for (const q of this.C) { q.c.zahod(); if (q.v) { this.scene.remove(q.v); q.v.geometry.dispose(); } } this.C = []; this.kl = null; if (this.blk) { this.scene.remove(this.blk); this.blk = null; } }
-  clen(y, o, vyb, x, z, a = 0) { const c = new Clen({ scene: this.scene, ces: { zem: this.h.zem || (() => y) } }, mat, { hore: 0x2a4f86, dole: 0x26364e, ciapka: 0, uniforma: 0, vlasy: 0x3a2618, ...o }, vyb); c.na(x, z, y); c.y = y; c.a = a; const q = { c }; this.C.push(q); return q; }
+  clen(y, o, vyb, x, z, a = 0) { const c = new Clen({ scene: this.scene, ces: { zem: this.h.zem || (() => y) } }, mat, { hore: 0x2a4f86, dole: 0x2a4f86, ciapka: 0, uniforma: 0, vlasy: 0x3a2618, ...o }, vyb); c.na(x, z, y); c.y = y; c.a = a; const q = { c }; this.C.push(q); return q; }
   /** L = [{ kto, B: [[x, z, natočenie], …] }], y = podlaha */
   zacni(kl, L, y) {
     if (this.kl === kl) return; this.reset(); this.kl = kl; for (const { kto, B } of L) { const [x, z, a = 0] = B[0];
-      if (kto === 'zvarac') { const q = this.clen(y, { hore: 0x5a4a3a, dole: 0x2f2c28 }, { doplnky: (b) => { prilba(0x2b2e31)(b); b.box(0, 1.6, -0.13, 0.2, 0.24, 0.03, 0x1a1c1e); }, nastroj: zvaracka }, x, z, a); q.zv = 1; q.a = a; q.c.cakaj(1e6, 'praca', a); }
+      if (kto === 'zvarac') { const q = this.clen(y, { hore: 0x5a4a3a, dole: 0x3a3630 }, { doplnky: prilba(0x2b2e31, kukla), nastroj: zvaracka }, x, z, a); q.zv = 1; q.a = a; q.c.cakaj(1e6, 'praca', a); }
       else if (kto === 'vozik') { const q = this.clen(y, {}, { doplnky: prilba(0xd8641a) }, x, z, a); q.c.vzdy = 'tlaci'; q.v = vozik(); this.scene.add(q.v); this.slucka(q, B, 1.05, [4, 'volny']); }
-      else if (kto === 'majster') { const q = this.clen(y, { hore: 0x5d646b, dole: 0x23272b, vlasy: 0x9a958c }, { doplnky: prilba(0xf1f1ec), nastroj: papier }, x, z, a); this.slucka(q, B, 0.95, [9, 'zapisuje']); }
-      else { const q = this.clen(y, { hore: 0x3a6a4a, dole: 0x2c3a30 }, { doplnky: (b) => b.box(0, 1.24, 0, 0.355, 0.045, 0.262, REF), nastroj: metla }, x, z, a); q.c.vzdy = 'zameta'; this.slucka(q, B, 0.32, [1.2, 'zameta']); } }
+      else if (kto === 'majster') { const q = this.clen(y, { hore: 0x4a5866, dole: 0x2b3440, vlasy: 0x9a958c }, { doplnky: prilba(0xf1f1ec, null, 0xff6a12), nastroj: papier }, x, z, a); this.slucka(q, B, 0.95, [9, 'zapisuje']); }
+      else { const q = this.clen(y, { hore: 0x3a6a4a, dole: 0x3a6a4a }, { doplnky: prilba(0), nastroj: metla }, x, z, a); q.c.vzdy = 'zameta'; this.slucka(q, B, 0.32, [1.2, 'zameta']); } }
   }
   /** chodí medzi bodmi stále dookola, na konci sa zastaví */
   slucka(q, B, r, [t, poza]) { let i = 0; const dalej = () => { i = (i + 1) % B.length; const [x, z, a] = B[i]; q.c.chod(x, z, r).cakaj(t * (0.7 + nah(i, 5) * 0.8), poza, a).robi(dalej); }; q.c.cakaj(0.5 + nah(B.length, 3) * 3, poza, B[0][2]).robi(dalej); }
@@ -41,4 +42,4 @@ export class ZivotDepa {
   }
 }
 // pre prehľad modelov v administrácii (katalog.js)
-export { prilba, metla, papier, zvaracka, vozik };
+export { prilba, metla, papier, zvaracka, vozik, kukla };

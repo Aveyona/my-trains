@@ -20,7 +20,8 @@ function ruky(G, a, b, za = 0, zb = 0) { G.children[4].rotation.set(a, 0, za); G
 export class Clen {
   /** h = { scene, ces }, mat = materiál, o = oblečenie, doplnky(b) = výbava na trupe, nastroj(b) = vec v pravej ruke, m = veľkosť */
   constructor(h, mat, o, { doplnky, nastroj, m = 1 } = {}) {
-    this.h = h; const novy = () => { const g = sprievodca(mat, { ...o, prazdne: 1 }); for (const [f, k] of [[doplnky, g], [nastroj, g.children[5]]]) if (f) { const b = new Builder(); f(b); if (!b.empty) k.add(new THREE.Mesh(b.build(), mat)); } g.traverse((q) => { if (q.isMesh) q.castShadow = true; }); g.rotation.order = 'YXZ'; g.scale.setScalar(m); return g; };
+    this.h = h; if (doplnky && doplnky.o) o = { ...o, ...doplnky.o }; // výbava môže so sebou niesť aj oblečenie (odev.js)
+    const novy = () => { const g = sprievodca(mat, { ...o, prazdne: 1 }); for (const [f, k] of [[doplnky, g], [nastroj, g.children[5]], [nastroj && nastroj.lava, g.children[4]]]) if (f) { const b = new Builder(); f(b); if (!b.empty) k.add(new THREE.Mesh(b.build(), mat)); } g.traverse((q) => { if (q.isMesh) q.castShadow = true; }); g.rotation.order = 'YXZ'; g.scale.setScalar(m); return g; };
     this.novy = novy; this.g = novy(); this.g.visible = false; h.scene.add(this.g); this.U = []; this.x = this.y = this.z = 0; this.a = 0; this.f = Math.random() * 6; this.w = 0; this.kr = Math.random() * 9; this.poza = 'volny'; this.voz = null; this.lx = this.lz = 0; this.hotovy = false; this.r = 1.5;
   }
   na(x, z, y) { this.x = x; this.z = z; this.y = this.h.ces.zem(x, z, y ?? this.y); this.voz = null; this.g.visible = true; return this; }

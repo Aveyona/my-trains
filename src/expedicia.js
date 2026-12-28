@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { Stavba } from './stavba.js';
-import { ZivotDepa, prilba, papier } from './zivot-depa.js';
+import { ZivotDepa } from './zivot-depa.js';
+import { odev, papier } from './odev.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { priStrome } from './stvorce.js';
 import { cezPlot } from './zasah.js';
@@ -12,7 +13,7 @@ import { vysokozdvih } from './nakladanie.js';
 import { DRUH } from './okraj.js';
 import { textMat } from './world.js';
 
-const R = 6.6, VA = 6.1, SLOT = 3300, TM = 0x2b2d30, ZL = 0xe3b01c, REF = 0xe6ee4a, FARBY = [0xc42b24, 0x2f5fa0, 0xf0f0ec, 0x2f6f4a, 0xd98a1e, 0x5d646b], mat = new THREE.MeshLambertMaterial({ vertexColors: true }), hl = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const R = 6.6, VA = 6.1, SLOT = 3300, TM = 0x2b2d30, ZL = 0xe3b01c, FARBY = [0xc42b24, 0x2f5fa0, 0xf0f0ec, 0x2f6f4a, 0xd98a1e, 0x5d646b], mat = new THREE.MeshLambertMaterial({ vertexColors: true }), hl = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const siet = (b) => { const o = new THREE.Mesh(b.build ? b.build() : b, mat); o.castShadow = o.receiveShadow = true; return o; };
 /** cestné vozidlo s lakom natrvalo */
 function vozidlo(k, farba) { const z = model(k, true), g = new THREE.BufferGeometry(), c = z.attributes.color.clone(), m = z.attributes.mt, f = new THREE.Color(farba); for (let i = 0; i < m.count; i++) if (m.getX(i) < 0.5) c.setXYZ(i, c.getX(i) * f.r, c.getY(i) * f.g, c.getZ(i) * f.b); g.setAttribute('position', z.attributes.position); g.setAttribute('normal', z.attributes.normal); g.setAttribute('color', c); return siet(g); }
@@ -64,7 +65,7 @@ export class Expedicia extends Stavba {
   /** pracuje sa, alebo je zatvorené */
   stav() { const m = this.m, r = this.prac(); if (r === m.rob) return; m.rob = r; m.A.visible = r && m.je; m.V.W.visible = r; m.tma.visible = r; m.br.visible = !r; if (r) this.ludia(m); else m.lud.reset(); }
   ludia(m) {
-    const L = m.lud, y = m.y, S = (u, v, a) => [...this.W(m, u, v), m.a + a], vesta = (c) => (b) => { if (c) prilba(c)(b); for (const q of [1.02, 1.24]) b.box(0, q, 0, 0.36, 0.045, 0.265, REF); }, muz = (o, vyb, B) => L.clen(y, o, vyb, B[0], B[1], B[2]), PI = Math.PI;
+    const L = m.lud, y = m.y, S = (u, v, a) => [...this.W(m, u, v), m.a + a], vesta = odev, muz = (o, vyb, B) => L.clen(y, o, vyb, B[0], B[1], B[2]), PI = Math.PI;
     const ma = [S(2.4, 3.2, PI), S(R - 1.6, 4.0, -PI / 2), S(-1.9, 3.0, PI)];
     L.zacni({}, [{ kto: 'vozik', B: [S(-1.9, 4.9, PI), S(-4.6, 4.9, PI)] }], y); // zacni() zmaže predošlých, preto sa ostatní pridajú až potom
     L.kl = m; L.slucka(muz({ hore: 0x5d646b, dole: 0x23272b, vlasy: 0x9a958c }, { doplnky: vesta(0xf1f1ec), nastroj: papier }, ma[0]), ma, 0.95, [13, 'zapisuje']);

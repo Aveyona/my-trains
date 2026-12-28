@@ -1,13 +1,14 @@
 // Pracovná čata na trati: robotníci vymieňajú podvaly alebo režú kríky, stráž pred nimi pozoruje vlaky. Rušňovodič spomalí a zahúka,
 // stráž zatrúbi a všetci ustúpia. Na koľaji nikdy nikto neostane, ani keď rušňovodič nespomalí.
 import * as THREE from 'three';
+import { odev } from './odev.js';
 import { Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { efekty } from './efekty.js';
 
 const VMAX = 50, mat = new THREE.MeshLambertMaterial({ vertexColors: true }), ORANZ = 0xff6a12, REF = 0xf4f0c0, ZEL = 0x3f6a34;
 POZY.trubi = (G, t) => { G.children[4].rotation.set(0.1, 0, 0.1); G.children[5].rotation.set(2.05, 0, 0.42); G.children[1].rotation.x = 0.12; void t; }; POZY.krovinorez = (G, t) => { const s = Math.sin(t * 1.4) * 0.35; G.children[4].rotation.set(0.75, 0, 0.35); G.children[5].rotation.set(0.45, 0, -0.1); G.rotation.y += s; G.rotation.x = -0.1; G.children[1].rotation.x = -0.25; };
-const prilba = (c) => (b) => { b.geo(new THREE.SphereGeometry(0.128, 12, 8, 0, 6.3, 0, 1.7), c, new THREE.Matrix4().setPosition(0, 1.67, 0.005)).box(0, 1.665, -0.13, 0.18, 0.02, 0.08, c); for (const y of [1.0, 1.24]) b.box(0, y, 0, 0.36, 0.05, 0.265, REF); };
+const prilba = odev;
 const paca = (b) => b.rod([0, -0.35, 0.1], [0, -1.25, -0.35], 0.02, 0x8d9296, 7), lopata = (b) => b.rod([0, -0.3, 0.1], [0, -1.1, -0.2], 0.017, 0xb58a55, 6).box(0, -1.2, -0.24, 0.22, 0.26, 0.02, 0x6d7173), kosa = (b) => b.rod([0, -0.35, 0.45], [0, -0.75, -1.15], 0.016, 0x8d9296, 7).box(0, -0.4, 0.5, 0.2, 0.18, 0.24, 0xe8641c).rod([0, -0.75, -1.16], [0, -0.79, -1.17], 0.13, 0x9aa0a4, 14), roh = (b) => b.rod([0, -0.52, 0], [0, -0.62, -0.05], 0.018, 0xc8a050, 8).rod([0, -0.62, -0.05], [0, -0.78, -0.12], 0.045, 0xc8a050, 10);
 
 export class CataTrat {

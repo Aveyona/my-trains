@@ -5,7 +5,7 @@ import { Clen } from './clen.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 
 const SLOT = 1500, SANCA = 0.1, USEK = 260, IDE = 17, KUK = 8, mat = new THREE.MeshLambertMaterial({ vertexColors: true }); // s; pravdepodobnosť na km koľaje; m; s chôdze; s kontroly
-const vybava = (b) => { for (const y of [1.0, 1.24]) b.box(0, y, 0, 0.36, 0.05, 0.265, 0xf4f0c0); b.box(-0.23, 0.92, 0.03, 0.12, 0.26, 0.3, 0x4a3524).rod([-0.2, 1.02, 0.03], [0.13, 1.47, 0.01], 0.011, 0x4a3524, 5); }, kladivo = (b) => b.rod([0, -0.5, 0.04], [0, -1.18, -0.2], 0.015, 0xb58a55, 6).box(0, -1.2, -0.21, 0.05, 0.05, 0.18, 0x5c6267);
+const vybava = (b) => { b.box(-0.23, 0.92, 0.03, 0.12, 0.26, 0.3, 0x4a3524).rod([-0.2, 1.02, 0.03], [0.13, 1.47, 0.01], 0.011, 0x4a3524, 5); }, kladivo = (b) => b.rod([0, -0.5, 0.04], [0, -1.18, -0.2], 0.015, 0xb58a55, 6).box(0, -1.2, -0.21, 0.05, 0.05, 0.18, 0x5c6267);
 
 export class Pochodzkar {
   /** h = { S, I, scene, net, world, ces, center, cas(), hod(), prsi(), vlaky() → polohy vozidiel, huka(), volne() = nie je tu iná práca } */

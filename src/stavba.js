@@ -1,6 +1,7 @@
 // Stavba domu pri trati: rozostavané múry, lešenie, plot s tabuľou, bager nakladá hlinu na nákladné auto a robotníci v prilbách murujú.
 // Kde stojí, vychádza z mapy a z mesiaca, čo práve robí bager zo spoločného času. Naraz sa kreslí len najbližšia stavba. Pracuje sa cez deň okrem nedele a dažďa.
 import * as THREE from 'three';
+import { odev, papier } from './odev.js';
 import { Builder } from './build.js';
 import { shell, wheels } from './auta.js';
 import { ZivotDepa } from './zivot-depa.js';
@@ -58,8 +59,8 @@ export class Stavba extends Stvorce {
     m.lud = new ZivotDepa(scene, { zem: (x, z, y) => this.h.land.y(x, z, y) }); this.poloz(0);
   }
   ludia(m) {
-    const L = m.lud, y = m.y, H = (c) => (b) => { b.geo(new THREE.SphereGeometry(0.128, 12, 8, 0, 6.3, 0, 1.7), c, new THREE.Matrix4().setPosition(0, 1.67, 0.005)).box(0, 1.665, -0.13, 0.18, 0.02, 0.08, c); for (const h of [1.02, 1.24]) b.box(0, h, 0, 0.36, 0.045, 0.265, REF); }, S = (u, v, a) => [...this.W(m, u, v), m.a + a], muz = (i, o, vyb, B) => L.clen(y, { hore: [0xe0701c, 0x2a4f86, 0x5d646b, 0xe0701c][i], dole: [0x2c3a52, 0x3a3a3c, 0x23272b, 0x4a4438][i], vlasy: [0x3a2618, 0x1d1713, 0x9a958c, 0x6b4a2c][i], ...o }, { doplnky: H([0xf2d022, 0xf2d022, 0xf4f4ee, 0xe0701c][i]), ...vyb }, B[0], B[1], B[2]); L.kl = m;
-    const lyz = (b) => b.rod([0, -0.52, 0], [0, -0.66, -0.05], 0.017, 0x9a6a3c, 6).box(0, -0.72, -0.1, 0.1, 0.015, 0.2, 0xaeb4b8), pap = (b) => b.box(0, -0.58, -0.08, 0.2, 0.014, 0.28, 0xf1f1ec), teh = (b) => b.box(-0.2, -0.5, -0.22, 0.4, 0.24, 0.26, TEHLA[0]); // murár, nosič tehál, majster, pomocník pri bagri
+    const L = m.lud, y = m.y, H = odev, S = (u, v, a) => [...this.W(m, u, v), m.a + a], muz = (i, o, vyb, B) => L.clen(y, { hore: [0xe0701c, 0x2a4f86, 0x5d646b, 0xe0701c][i], dole: [0x2c3a52, 0x3a3a3c, 0x23272b, 0x4a4438][i], vlasy: [0x3a2618, 0x1d1713, 0x9a958c, 0x6b4a2c][i], ...o }, { doplnky: H([0xf2d022, 0xf2d022, 0xf4f4ee, 0xe0701c][i]), ...vyb }, B[0], B[1], B[2]); L.kl = m;
+    const lyz = (b) => b.rod([0, -0.52, 0], [0, -0.66, -0.05], 0.017, 0x9a6a3c, 6).box(0, -0.72, -0.1, 0.1, 0.015, 0.2, 0xaeb4b8), pap = papier, teh = (b) => b.box(-0.2, -0.5, -0.22, 0.4, 0.24, 0.26, TEHLA[0]); // murár, nosič tehál, majster, pomocník pri bagri
     L.slucka(muz(0, {}, { nastroj: lyz }, S(-0.75, -1.2, Math.PI / 2)), [S(-0.75, -1.2, Math.PI / 2), S(-0.75, 0.4, Math.PI / 2), S(-0.75, 1.4, Math.PI / 2)], 0.8, [16, 'praca']); const n = muz(1, {}, { nastroj: teh }, S(0.4, 3.9, Math.PI)); n.c.vzdy = 'nesie'; L.slucka(n, [S(0.4, 3.9, Math.PI), S(-0.55, 2.1, Math.PI / 2)], 0.95, [4, 'nesie']); L.slucka(muz(2, {}, { nastroj: pap }, S(-0.2, -5.4, Math.PI / 2)), [S(-0.2, -5.4, 0.9), S(0.9, 0.3, Math.PI / 2), S(5.6, 4.6, 0.4)], 0.9, [13, 'zapisuje']); L.slucka(muz(3, {}, {}, S(6.0, 5.2, 0.5)), [S(6.0, 5.2, 0.5), S(5.3, 5.6, 0.5)], 0.8, [9, 'mava']);
   }
   poloz(f) { const { B, na } = this.m; let i = 1; while (i < KL.length - 1 && KL[i][0] < f) i++; const a = KL[i - 1], c = KL[i], k = hl(Math.max(0, Math.min(1, (f - a[0]) / (c[0] - a[0])))), v = (j) => a[j] + (c[j] - a[j]) * k; B.T.rotation.y = v(1); B.B.rotation.x = v(2); B.R.rotation.x = v(3); B.L.rotation.x = v(4); B.hr.visible = v(5) > 0.5; void na; return v(5) < a[5] - 0.02 && a[5] > 0; }

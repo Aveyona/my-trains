@@ -1,5 +1,6 @@
 // Čata v depe: pri oprave robí na vozidle práve tie práce, ktoré si hráč zaplatil. Rovnaká čata je v hale pri stanici aj v Depe v menu.
 import * as THREE from 'three';
+import { monterky, papier } from './odev.js';
 import { Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { efekty } from './efekty.js';
@@ -11,9 +12,9 @@ POZY.svieti = (G, t) => { ruky(G, 0.75, 1.0 + Math.sin(t * 0.9) * 0.2, 0.3, Math
 
 const MODRA = 0x2a4f86, ORANZ = 0xe0701c, REF = 0xe6ee4a, KOV = 0xaeb4b8, TM = 0x1c1f22;
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), sklo = new THREE.MeshLambertMaterial({ color: 0xa8cfe0, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
-const prilba = (c) => (b) => { b.geo(new THREE.SphereGeometry(0.128, 12, 8, 0, 6.3, 0, 1.7), c, new THREE.Matrix4().setPosition(0, 1.67, 0.005)).box(0, 1.665, -0.13, 0.18, 0.02, 0.08, c); for (const y of [1.02, 1.24]) b.box(0, y, 0, 0.355, 0.045, 0.262, REF); };
+const prilba = monterky;
 const kluc = (b) => b.rod([0, -0.52, -0.02], [0, -0.92, -0.1], 0.017, KOV, 7).box(0, -0.95, -0.11, 0.075, 0.07, 0.03, KOV), kefa = (b) => b.rod([0, -0.45, 0], [0, -2.0, 0], 0.017, 0xb9bec2, 7).box(0, -2.02, 0, 0.42, 0.07, 0.1, 0x2a62a8).box(0, -2.08, 0, 0.4, 0.07, 0.08, 0xe9e2c8), valcek = (b) => b.rod([0, -0.48, 0], [0, -1.25, 0], 0.014, KOV, 6).rod([-0.13, -1.28, 0], [0.13, -1.28, 0], 0.045, 0xc8261c, 10);
-const kladivo = (b) => b.rod([0, -0.5, 0], [0, -0.92, 0], 0.016, 0x9a6a3c, 7).box(0, -0.94, 0, 0.06, 0.06, 0.17, 0x55595c), kefaD = (b) => b.rod([0, -0.45, 0], [0, -2.75, 0], 0.017, 0xb9bec2, 7).box(0, -2.77, 0, 0.42, 0.07, 0.1, 0x2a62a8).box(0, -2.83, 0, 0.4, 0.07, 0.08, 0xe9e2c8), baterka = (b) => b.rod([0, -0.55, 0], [0, -0.78, -0.03], 0.024, TM, 8).rod([0, -0.78, -0.03], [0, -0.83, -0.035], 0.034, 0xfff2c0, 9), papier = (b) => b.box(0, -0.58, -0.08, 0.2, 0.014, 0.28, 0xf1f1ec), merak = (b) => b.box(0, -0.6, -0.05, 0.09, 0.05, 0.17, 0xe8b820).box(0, -0.572, -0.08, 0.06, 0.006, 0.06, 0x24302a).rod([0, -0.6, -0.14], [0.05, -0.72, -0.34], 0.008, 0xc42b24, 5);
+const kladivo = (b) => b.rod([0, -0.5, 0], [0, -0.92, 0], 0.016, 0x9a6a3c, 7).box(0, -0.94, 0, 0.06, 0.06, 0.17, 0x55595c), kefaD = (b) => b.rod([0, -0.45, 0], [0, -2.75, 0], 0.017, 0xb9bec2, 7).box(0, -2.77, 0, 0.42, 0.07, 0.1, 0x2a62a8).box(0, -2.83, 0, 0.4, 0.07, 0.08, 0xe9e2c8), baterka = (b) => b.rod([0, -0.55, 0], [0, -0.78, -0.03], 0.024, TM, 8).rod([0, -0.78, -0.03], [0, -0.83, -0.035], 0.034, 0xfff2c0, 9), merak = (b) => b.box(0, -0.6, -0.05, 0.09, 0.05, 0.17, 0xe8b820).box(0, -0.572, -0.08, 0.06, 0.006, 0.06, 0x24302a).rod([0, -0.6, -0.14], [0.05, -0.72, -0.34], 0.008, 0xc42b24, 5);
 
 /** čo robí ktorá práca: [počet ľudí, miesto (u = −1 čelo, 0 stred, 1 koniec pri polovičnej dĺžke; o = od boku), poza, nástroj, chodí popri vozidle] */
 const PRACE = [
@@ -30,7 +31,7 @@ export class Mechanici {
     this.reset(); this.G = G; const J = []; for (const i of casti) if (PRACE[i]) for (const q of PRACE[i]) J.push({ ...q, i }); const nie = casti.length > 3; // pri veľkej oprave robí na každej práci jeden, aby sa nepreháňali
     const V = nie ? J.filter((q, k) => q.tab || J.findIndex((r) => r.i === q.i) === k) : J, ces = { zem: () => y }; G.updateWorldMatrix(true, false);
     V.sort((p, q) => (q.celo || 0) - (p.celo || 0)).slice(0, naj).forEach((q, k) => {
-      const c = new Clen({ scene: this.scene, ces }, mat, { hore: q.i === 3 ? ORANZ : MODRA, dole: 0x26364e, ciapka: 0, uniforma: 0, vlasy: [0x3a2618, 0x1d1713, 0x7a5a34][k % 3] }, { doplnky: prilba(q.i === 6 ? 0xf1f1ec : q.i === 3 ? 0xe8b820 : 0xd8641a), nastroj: q.n }), s = bok * (q.celo ? 1 : nie && k % 2 && !q.ide ? -1 : 1);
+      const c = new Clen({ scene: this.scene, ces }, mat, { hore: q.i === 3 ? ORANZ : MODRA, dole: q.i === 3 ? 0x26364e : MODRA, ciapka: 0, uniforma: 0, vlasy: [0x3a2618, 0x1d1713, 0x7a5a34][k % 3] }, { doplnky: q.i === 6 ? prilba(0xf1f1ec, null, 0xff6a12) : prilba(q.i === 3 ? 0xe8b820 : 0xd8641a), nastroj: q.n }), s = bok * (q.celo ? 1 : nie && k % 2 && !q.ide ? -1 : 1);
       const P = q.celo ? { x: q.x, z: celo * (L / 2 + (q.tab ? 1.05 : q.i === 10 ? 0.55 : 1.9)) } : { x: s * (sir + q.o), z: -celo * q.u * (L / 2 - 1.2) }; Object.assign(q, { c, s, P, x: P.x, z: P.z }); const D = this.svet(q.celo ? bok * (sir + von) : s * (sir + von), q.celo ? P.z : P.z); q.dom = D; c.na(...D, y); c.y = y; c.cakaj(0.15 + k * 0.45); const [X, Z] = this.svet(P.x, P.z);
       c.chod(X, Z, 1.8).robi(() => { q.tu = 1; }); this.robi(q); this.C.push(q);
     });
