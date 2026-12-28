@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { MEADOW, rng, hash2 } from '../../nature.js';
+import { FARBY_HRADOV } from './farby-hradov.js';
 import { zasnez } from '../../rocne.js';
 import { Plochy, nasviet, vynaraj, dohlad } from '../../plochy.js';
 import { textura } from '../stanice/spolocne.js';
@@ -29,11 +30,12 @@ const orez = (P, a, b, c) => { const o = []; P.forEach((p, i) => { const q = P[(
 function obdlznik(P) { let B = null; P.forEach((p, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 0.8) return; const u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const r of P) { const s = r[0] * u[0] + r[1] * u[1], t = -r[0] * u[1] + r[1] * u[0]; a = Math.min(a, s); b = Math.max(b, s); c = Math.min(c, t); d = Math.max(d, t); } const S = (b - a) * (d - c); if (!B || S < B.S - 0.01) { const s = (a + b) / 2, t = (c + d) / 2, x = s * u[0] - t * u[1], z = s * u[1] + t * u[0]; B = b - a >= d - c ? { S, x, z, u, L: (b - a) / 2, W: (d - c) / 2 } : { S, x, z, u: [-u[1], u[0]], L: (d - c) / 2, W: (b - a) / 2 }; } }); return B; }
 
 export function postavHrad(H) {
+  const F = FARBY_HRADOV[Object.keys(HRADY).find((k) => HRADY[k] === H)] || {}, farba = (t, z, i) => (F[t] && F[t][i]) ?? z[i];
   const G = new THREE.Group(), b = new Builder(), T = { kamen: new Plochy(5), omietka: new Plochy(9), sindel: new Plochy(3.2), skala: new Plochy(11) };
   const okno = (x, y, z, n, w, h, ruina, col) => { const t = [-n[1], n[0]], q = (w, y0, y1, d, c) => { const A = [x + t[0] * w + n[0] * d, 0, z + t[1] * w + n[1] * d], B = [x - t[0] * w + n[0] * d, 0, z - t[1] * w + n[1] * d]; b.quad([A[0], y0, A[2]], [A[0], y1, A[2]], [B[0], y1, B[2]], [B[0], y0, B[2]], c); b.quad([B[0], y0, B[2]], [B[0], y1, B[2]], [A[0], y1, A[2]], [A[0], y0, A[2]], c); }; if (!ruina) q(w / 2 + 0.16, y - h / 2 - 0.18, y + h / 2 + 0.16, 0.05, col); q(w / 2, y - h / 2, y + h / 2, 0.09, ruina ? 0x1d1a17 : 0x232a30); };
   const cimburie = (P, y, S) => P.forEach((p, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.floor(l / 2.1), a = Math.atan2(-(q[1] - p[1]), q[0] - p[0]), m = von(p, q); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; b.box(p[0] + (q[0] - p[0]) * t - m[0] * 0.28, y + 0.55, p[1] + (q[1] - p[1]) * t - m[1] * 0.28, 1.15, 1.2, 0.5, S, a); } });
   const strecha = (P0, y, q, S) => { // strecha s presahom nad obrysom; pri lomenom obryse sa stena dotiahne až po strechu
-    const o = (q.o || 0) / 10, P = odsad(P0, o), v = q.v / 10, col = STRECHA[q.r || 0], R = T.sindel;
+    const o = (q.o || 0) / 10, P = odsad(P0, o), v = q.v / 10, col = farba('r', STRECHA, q.r || 0), R = T.sindel;
     if (q.s === 2) { const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]), B = obdlznik(P), k = q.g ? 0 : o * v / Math.max(1, B.W); P.forEach((p, i) => { const r = P[(i + 1) % P.length], n = von(p, r); R.tri([p[0], y - k, p[1]], [r[0], y - k, r[1]], [B.x, y + v, B.z], [n[0], 0.6, n[1]], col); R.tri([p[0], y - k, p[1]], [r[0], y - k, r[1]], [c[0], y - k, c[1]], [0, -1, 0], 0x6a5a4a); }); b.rod([B.x, y + v - 0.2, B.z], [B.x, y + v + 1.3, B.z], 0.06, 0x2c2c2c, 5); return; }
     const B = obdlznik(P), sk = v / B.W, V = (x, z) => { const s = (x - B.x) * B.u[0] + (z - B.z) * B.u[1], t = -(x - B.x) * B.u[1] + (z - B.z) * B.u[0]; return y - o * sk + sk * Math.max(0, Math.min(q.s === 3 ? 1e9 : B.L - Math.abs(s), B.W - Math.abs(t))); }, u = B.u, w = [-u[1], u[0]], cu = B.x * u[0] + B.z * u[1], cw = B.x * w[0] + B.z * w[1];
     for (const e of [1, -1]) { // dve dlhé strany a dve valby
@@ -47,7 +49,7 @@ export function postavHrad(H) {
       const V = q.r.map((r) => { const o = []; for (let i = 0; i < r.length; i += 3) o.push([r[i] / 10, r[i + 1] / 10, r[i + 2] / 10]); return o; });
       for (let i = 0; i < V.length - 1; i++) for (let j = 0; j < V[i].length - 1; j++) { const t = [SKALA, 0x98917f, 0xaea798][hash2(i * 7 + ci, j) % 3]; T.skala.quad(V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1], [0, 1, 0], t); } continue;
     }
-    const col = q.col = STENA[q.c], S = OMIETKA.has(q.c) ? T.omietka : T.kamen;
+    const col = q.col = farba('c', STENA, q.c), S = OMIETKA.has(q.c) ? T.omietka : T.kamen;
     if (q.k === 'b') {
       const P = smer(dvojice(q.p)), a = q.a / 10, h = q.h / 10, z0 = q.z0 / 10; P.forEach((p, i) => { const r = P[(i + 1) % P.length], n = von(p, r), N = [n[0], 0, n[1]], l = Math.hypot(r[0] - p[0], r[1] - p[1]); const d = q.sk ? h - q.sk / 10 : a; S.quad([p[0], d, p[1]], [r[0], d, r[1]], [r[0], h, r[1]], [p[0], h, p[1]], N, col);
         if (q.sk) { const R = odsad(P, 1), w = (v) => [R[v][0] - P[v][0], R[v][1] - P[v][1]], A = w(i), C = w((i + 1) % P.length), m = Math.max(1, Math.round(l / 3)), K = Math.max(1, Math.ceil((d - a) / 3.4)), B = (k, j) => { const t = k / m, x = p[0] + (r[0] - p[0]) * t, z = p[1] + (r[1] - p[1]) * t, f = hash2(Math.round(x * 5) & 0xffff, (Math.round(z * 5) + j * 31) & 0xffff), s = (j / K) * (d - a) + (j && j < K ? (f % 100) / 60 : 0), e = j ? s * 0.24 + ((f >>> 8) % 100) / 38 : 0.12; return [x + (A[0] + (C[0] - A[0]) * t) * e, d - s, z + (A[1] + (C[1] - A[1]) * t) * e]; }; for (let k = 0; k < m; k++) for (let j = 0; j < K; j++) { const c = [SKALA, 0x9b9484, 0xaaa393][hash2(k + i * 9, j) % 3], [e, f, g, o] = [B(k, j), B(k + 1, j), B(k + 1, j + 1), B(k, j + 1)]; if ((k + j) % 2) T.skala.quad(e, f, g, o, N, c); else T.skala.quad(f, g, o, e, N, c); } }

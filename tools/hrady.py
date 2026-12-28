@@ -5,6 +5,7 @@ Použitie: python3 tools/hrady.py <pracovný priečinok>
   Chýbajúce údaje si stiahne z overpass.freemap.sk. Výšky veží, tvary striech a farby sú podľa fotografií v tabuľke HRADY.
 Časť hradu: (tvar, čo, vlastnosti). Čo = koniec čísla prvku v mape alebo vlastné body v metroch od stredu (východ, juh).
   b budova: T výška hornej hrany v m n. m. alebo h nad terénom, s strecha (0 plochá, 1 valba, 2 ihlan alebo kužeľ, 3 sedlo), v výška strechy, o presah, c stena, r strecha, w rady okien, z cimburie, g drevená galéria, a pás pod atikou
+  Odtiene farieb jednotlivých hradov sú v src/modely/stavby/farby-hradov.js.
   m múr po čiare: T alebo h, j rozoklanosť koruny, t hrúbka, w otvory, z cimburie, od/po body čiary; r pás múru, ktorý má v mape vlastný obrys
 """
 import json, math, os, random, subprocess, sys
