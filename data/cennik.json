@@ -189,7 +189,7 @@
    "o": 1
   },
   "BDS": {
-   "n": "Služobný vozeň s batožinovým oddielom",
+   "n": "Služobný vozeň BDs s batožinou",
    "c": 6900,
    "o": 1
   },
@@ -209,7 +209,7 @@
    "o": 1
   },
   "LE": {
-   "n": "Ležadlový vozeň",
+   "n": "Ležadlový vozeň Bc",
    "c": 10200,
    "o": 1
   },

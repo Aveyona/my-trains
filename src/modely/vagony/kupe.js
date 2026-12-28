@@ -34,6 +34,4 @@ function batozina(b, z0, r) {
 }
 export const kupe = { id: 'BC', nazov: 'Kupéový vozeň 2. triedy', napis: ['2', 'B  kupé'], obsad: 0.55, ...vozen({}) };
 export const kupePrva = { id: 'A', nazov: 'Kupéový vozeň 1. triedy', napis: ['1', 'A  1. trieda, kupé'], obsad: 0.4, ...vozen({ farba: 0x7a2238, drevo: 0x7d5433, pas: ZLTA, seed: 33, prva: true, zaves: 0x7a2230, kob: 0x5a2030 }) };
-export const sluzobny = { id: 'BDS', nazov: 'Služobný vozeň s batožinovým oddielom', napis: ['2', 'BDs  bicykle a batožina'], obsad: 0.5, ...vozen({ n: 6, seed: 45, farba: 0x2f6a5a, zaves: 0x2f6a5a }) };
-export const lezadlovy = { id: 'LE', nazov: 'Ležadlový vozeň', napis: ['2', 'Bc  ležadlový vozeň'], obsad: 0, lozka: 0.6, ...vozen({ druh: 'lez', pas: NOC, seed: 57, zaves: 0x2f4a78, kob: 0x33445c }) };
 export const kombi = { id: 'AB', nazov: 'Kupéový vozeň 1. a 2. triedy', napis: ['1/2', 'AB  1. a 2. trieda, kupé'], obsad: 0.5, ...vozen({ pol: 4, seed: 81, pas: [[0.96, 1.92, R], [1.92, 3.12, CR], [3.12, 3.2, 0xe8bd2c], [3.2, 3.34, R]] }) };
