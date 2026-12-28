@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.461.0', '28. 12. 2026', 'Farby ďalších jednotlivých domov pri tratiach podľa skutočnosti: Horehronie, Novohrad, Gemer a Spiš' ),
 		array( '0.460.0', '28. 12. 2026', 'Ležadlový vozeň Bc a služobný vozeň BDs prerobené podľa skutočnosti' ),
 		array( '0.459.0', '28. 12. 2026', 'Farby ďalších jednotlivých domov pri tratiach podľa skutočnosti: Pohronie, Žilina, Turiec, Orava, Stankovany, Ľubochňa, Švošov, Lučatín, Banská Bystrica a Zvolen' ),
 		array( '0.458.0', '27. 12. 2026', 'Nové pracovné oblečenie postáv: mechanici, zvárač, skladník, majster a upratovač v depe majú poriadne montérky, golier, vrecká a prilby so šiltom, majster reflexnú vestu a dosky s papierom v ruke. Reflexné pásy na bundách kopírujú telo aj u traťových robotníkov, stavbárov, hasičov, servisu a záchranárov' ),
