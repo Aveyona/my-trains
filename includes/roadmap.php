@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.439.0', '27. 12. 2026', 'Vyššie FPS: povrch zeme, domy, lesy v diaľke a celá trať sa kreslia v spoločných balíkoch, procesor posiela grafickej karte takmer o polovicu menej príkazov.' ),
 		array( '0.438.0', '27. 12. 2026', 'Farby domov pri trati v Martine a vo Vrútkach podľa skutočnosti' ),
 		array( '0.437.0', '27. 12. 2026', 'Farby 122 domov pri trati v Ružomberku, Rybárpoli, Hrboltovej a Liskovej podľa skutočnosti' ),
 		array( '0.436.0', '27. 12. 2026', 'Administrácia Modely a súpravy má novú kategóriu Areály a objekty: Thermal Park Bešeňová, elektrárne, priehrada, vysielače, hrady, okolie všetkých staníc a objekty pridané v map editore. Areál je aj s parkoviskami, chodníkmi, plotmi a stromami a tlačidlo Ukázať na mape otvorí jeho miesto v map editore.' ),
