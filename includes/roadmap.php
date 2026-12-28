@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.440.0', '27. 12. 2026', 'Skutočné farby stien ďalších 167 kostolov podľa fotografií' ),
 		array( '0.439.0', '27. 12. 2026', 'Vyššie FPS: povrch zeme, domy, lesy v diaľke a celá trať sa kreslia v spoločných balíkoch, procesor posiela grafickej karte takmer o polovicu menej príkazov.' ),
 		array( '0.438.0', '27. 12. 2026', 'Farby domov pri trati v Martine a vo Vrútkach podľa skutočnosti' ),
 		array( '0.437.0', '27. 12. 2026', 'Farby 122 domov pri trati v Ružomberku, Rybárpoli, Hrboltovej a Liskovej podľa skutočnosti' ),
