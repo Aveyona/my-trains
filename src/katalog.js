@@ -10,6 +10,8 @@ import { textMat } from './world.js';
 import { materialy } from './modely/stanice/spolocne.js';
 import { PREDLOHY } from './modely/stanice/index.js';
 import { STAVBY } from './modely/stavby/index.js';
+import { DRUHY_IHRISK } from './ihriska.js';
+import { areal, miestoOkolia } from './areal.js';
 import { NASYPKY } from './modely/stavby/nasypky.js';
 import { DEPA_STAVBY } from './modely/stavby/depa.js';
 import { TOCNE_STAVBY } from './modely/stavby/tocne.js';
@@ -73,8 +75,10 @@ function predloha(M) { if (M.tocna !== undefined && !M.T) M.T = { r: TOCNE[M.toc
 const plot = (t, h) => () => { const B = { p: [], n: [], c: [], u: [] }, L = ploty([[t, h, -5, 0, 5, 0]], B, 0, 0, () => 0, () => true) || [], G = new THREE.Group(); for (const o of Array.isArray(L) ? L : [L]) if (o && o.isObject3D) G.add(o); if (B.p.length) { const o = new THREE.BufferGeometry(); for (const [k, v] of [['position', B.p], ['normal', B.n], ['color', B.c]]) o.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); G.add(new THREE.Mesh(o, LIN)); } return G; };
 const SLOHY = ['Kostol', 'Gotický kostol', 'Románsky kostol', 'Novodobý kostol', 'Drevený kostol', null, 'Vodárenská veža']; // podľa tools/kostoly/vystup.py
 
+/** meno, pod akým areál poznajú ľudia */
+const MENO = { 'Termálne kúpalisko Bešeňová': 'Thermal Park Bešeňová' };
 /** daj(id, druh, názov, súbor, postav, popis, kategória, ľahký) ; base = priečinok assets/ */
-export function katalog(daj, base, auto) {
+export function katalog(daj, base, auto, { strom, ihrisko, okolia = {}, pridane = [] } = {}) {
   // ------------------------------------------------ ľudia
   const C = (id, n, f, p) => daj('L' + id, 'Ľudia: cestujúci a chodci', n, 'src/dav-model.js', f, p, 'tvory');
   C('muz', 'Muži v lete', () => dav([1, 2, 3].map((h) => ({ h: h * 31 })))); C('zena', 'Ženy v lete', () => dav([1, 2, 3].map((h) => ({ h: h * 37, zena: 1 })))); C('deti', 'Deti', () => dav([{ dieta: true, h: 20 }, { dieta: true, zena: 1, h: 33 }, { dieta: true, h: 71, fl: 4 }])); C('zimni', 'Ľudia v zime', () => dav([{ zima: 1, h: 8 }, { zima: 1, zena: 1, h: 21 }, { zima: 1, h: 45 }, { zima: 1, zena: 1, h: 64 }]), 'čiapky, šály, bundy, kabáty');
@@ -110,15 +114,22 @@ export function katalog(daj, base, auto) {
   S('dop', NK, 'Dopravník na sypký náklad', 'src/nakladanie.js', () => Na.dopravnik(1, 0, 12), 'obilie, uhlie, štrk'); S('cer', NK, 'Čerpadlo pre cisterny', 'src/nakladanie.js', () => Na.cerpadlo(P.ZAS, 1, 0)); S('plo', NK, 'Plošina s vysokozdvižným vozíkom', 'src/nakladanie.js', () => Na.plosina(1), 'palety do krytých vozňov'); S('vrt', 'Vzduchom', 'Záchranársky vrtuľník', 'src/vrtulnik.js', () => { const q = vrtulnik(); return q.g || q.G || q; }); S('dvz', 'Stroje na nakládke', 'Dielenský vozík', 'src/zivot-depa.js', () => { const q = Zd.vozik(); return q.isObject3D || q.isBufferGeometry ? m(q) : q; });
 
   // ------------------------------------------------ budovy
-  const B = (id, d, n, s, f, p, l) => daj('B' + id, d, n, s, f, p, 'budovy', l), DO = 'Domy a hospodárske budovy';
+  const B = (id, d, n, s, f, p, l, x) => daj('B' + id, d, n, s, f, p, 'budovy', l, x), DO = 'Domy a hospodárske budovy';
   B('d1', DO, 'Rodinný dom na juhu', 'src/land.js', dom(11, 9, 5, 0, 40)); B('d2', DO, 'Rodinný dom na severe', 'src/land.js', dom(11, 9, 5, 1, 84)); B('d3', DO, 'Poschodový dom', 'src/land.js', dom(13, 10, 8, 0, 130)); B('d4', DO, 'Mestský dom', 'src/land.js', dom(24, 13, 14, 0, 222));
   for (const [k, n, L, W, q] of [['GARAZ', 'Garáže', 14, 6], ['PANELAK', 'Panelový dom', 36, 12, { l: 8 }], ['HALA', 'Priemyselná hala', 44, 22], ['SKLAD', 'Sklad', 30, 14], ['MASTAL', 'Maštaľ', 42, 12], ['BUDA', 'Kôlňa', 5, 4], ['CHATKA', 'Chatka', 7, 5.5], ['SKLENIK', 'Skleník', 20, 8], ['OBCHOD', 'Obchod', 32, 20], ['UZITOK', 'Verejná budova', 34, 14, { l: 2 }], ['TRAFO', 'Trafostanica', 4, 4], ['RUINA', 'Ruina', 13, 8], ['PRISTRESOK', 'Prístrešok', 9, 6], ['VODOJEM', 'Vodojem', 14, 10]]) B(k, DO, n, 'src/okraj.js', druh(DRUH[k], L, W, q));
   B('hr', DO, 'Rozostavaný dom', 'src/stavba.js', () => { const b = new Builder(); St.hruba(b); return new THREE.Mesh(b.build(), LIN); }, 'stavba pri trati');
   const PR = 'Priemysel', pt = (t, h, r) => () => { const o = new THREE.Mesh(priemysel(t), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 })), G = sk(o); o.scale.set(r, h, r); return G; }; B('k0', PR, 'Betónový komín', 'src/priemysel.js', pt(0, 60, 1.8)); B('k1', PR, 'Murovaný komín', 'src/priemysel.js', pt(1, 34, 1.3)); B('k2', PR, 'Oceľový komín', 'src/priemysel.js', pt(2, 25, 0.7)); B('k3', PR, 'Komín s výstražnými pásmi', 'src/priemysel.js', pt(3, 130, 3)); B('k4', PR, 'Chladiaca veža', 'src/priemysel.js', pt(4, 96, 36)); B('k5', PR, 'Nádrž', 'src/priemysel.js', pt(5, 12, 9)); B('k6', PR, 'Plynojem', 'src/priemysel.js', pt(6, 22, 14)); B('ze', PR, 'Portálový žeriav', 'src/priemysel.js', () => { const b = new Builder(); zeriav(b, 0, 0, 0, 0, 32, 12, 14, (x) => x); return new THREE.Mesh(b.build(), LIN); });
   [['Stožiar mobilnej siete', 30, 1], ['Priehradová veža', 60, 0], ['Kotvený vysielač', 150, 0], ['Televízna veža na Kamzíku', 194, 0]].forEach(([n, h, v], k) => B('v' + k, 'Vysielače', n, 'src/vysielace.js', () => new THREE.Mesh(vysielac(k, h, v).g, LIN)));
-  const inak = new Set([...NASYPKY, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...HRADY_STAVBY]), stav = (L, d, s) => L.forEach((M, i) => B(d[0] + d[1] + i, d, M.nazov || M.druh, s, () => predloha(M), M.popis, 1));
-  stav(STAVBY.filter((q) => !inak.has(q)), 'Významné stavby', 'src/modely/stavby'); stav(HRADY_STAVBY, 'Hrady a zámky', 'src/modely/stavby/hrady.js'); stav(DEPA_STAVBY, 'Depá a haly', 'src/modely/stavby/depa.js'); stav(TOCNE_STAVBY, 'Točne', 'src/modely/stavby/tocne.js');
-  Object.entries(PREDLOHY).sort((a, b) => a[0].localeCompare(b[0], 'sk')).forEach(([n, M]) => B('st' + n, 'Staničné budovy podľa skutočnosti', n, 'src/modely/stanice', () => predloha(M), undefined, 1));
+  const inak = new Set([...NASYPKY, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...HRADY_STAVBY]), stav = (L, d, s) => L.forEach((M, i) => B(d[0] + d[1] + i, d, M.nazov || M.druh, s, () => predloha(M), M.popis, 1, { p: M.p }));
+  stav(DEPA_STAVBY, 'Depá a haly', 'src/modely/stavby/depa.js'); stav(TOCNE_STAVBY, 'Točne', 'src/modely/stavby/tocne.js');
+  Object.entries(PREDLOHY).sort((a, b) => a[0].localeCompare(b[0], 'sk')).forEach(([n, M]) => B('st' + n, 'Staničné budovy podľa skutočnosti', n, 'src/modely/stanice', () => predloha(M), undefined, 1, { p: M.p }));
+  // ------------------------------------------------ areály a objekty s presným miestom na mape
+  const A = (id, d, n, s, f, p, x) => daj('M' + id, d, n, s, f, p, 'arealy', 1, x), Mv = STAVBY.filter((q) => !inak.has(q)), cele = (q) => !!q.oblast || !!q.okolie, sOkolim = (M) => () => areal(M, predloha(M), M.okolie ? M.okolie() : {}, M.p, strom, auto);
+  Mv.forEach((M, i) => A('a' + i, cele(M) ? 'Areály' : 'Samostatné stavby', MENO[M.nazov] || M.nazov, 'src/modely/stavby', sOkolim(M), M.druh, { p: M.p })); HRADY_STAVBY.forEach((M, i) => A('h' + i, 'Hrady a zámky', M.nazov, 'src/modely/stavby/hrady.js', sOkolim(M), M.druh, { p: M.p }));
+  pridane.forEach((u, i) => { if (u.t === 'ihr') A('e' + i, 'Pridané v map editore', DRUHY_IHRISK[u.q] || 'Športovisko', 'databáza, map editor', () => ihrisko([u.q, u.l, u.w, u.po]), u.st ? 'pri stanici ' + u.st : 'športovisko', { p: u.p }); });
+  const ST = new Map(); for (const u of pridane) if (u.t === 'strom') { const k = u.st || ''; if (!ST.has(k)) ST.set(k, []); ST.get(k).push(u); }
+  [...ST].forEach(([n, L], i) => A('t' + i, 'Pridané v map editore', 'Stromy' + (n ? ' pri stanici ' + n : ' v krajine'), 'databáza, map editor', () => areal(null, null, { vysadba: L.map((u) => ({ p: u.p, t: u.q, s: u.s })) }, L[0].p, strom, auto), 'počet stromov: ' + L.length, { p: L[0].p }));
+  Object.keys(okolia).sort((a, b) => a.localeCompare(b, 'sk')).forEach((n) => { const M = PREDLOHY[n], x = { p: M && M.p, pred: async () => { x.d = x.d || await fetch(okolia[n]).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); x.p = x.p || miestoOkolia(x.d); return x.p; } }; A('o' + n, 'Okolie staníc', n, 'databáza, okolie staníc', () => areal(M, M && predloha(M), x.d, x.p || [195000000, 490000000], strom, auto), 'plochy, stromy a autá pred stanicou', x); });
 
   // ------------------------------------------------ trať a okolie
   const E = (id, d, n, s, f, p) => daj('E' + id, d, n, s, f, p, 'trat'), ZN = (t, v) => () => { const b = new Builder(), T2 = new Cisla(); znacka(b, T2, { t, v, x: 0, z: 0, y: 0.6, fx: 0, fz: 1 }, { net: { near: () => 9 }, blocked: () => null }, -2.45, 0); const G = sk(new THREE.Mesh(b.build(), LIN)); if (!T2.empty) G.add(new THREE.Mesh(T2.build(), cisloMat())); return G; };
