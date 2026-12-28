@@ -23,7 +23,7 @@ import { Vysielace } from './vysielace.js';
 import { Kostoly } from './kostoly.js';
 import { Priemysel } from './priemysel.js';
 import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihriska.js';
-import { Spajanie } from './spajanie.js';
+import { Baliky } from './baliky.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 import { ZVONY } from './zvony.js';
 import { vody, dno, siet, hladina, kvalitaVody, Odraz, odrazVyp } from './voda.js';
@@ -42,8 +42,8 @@ vec3 waterCol(vec3 wp, vec3 vd){ vec2 q=wp.xz; float t=uT; vec2 n=vec2(mtN(q*0.9
 const UNI = 'uniform vec3 uSun,uSunC,uZen,uHor,uCam; uniform float uT,uNight,uHole,uSvit; uniform sampler2D uDet;';
 
 const NOT = new THREE.Vector4(1e7, 1e7, 1e7, 1e7);
-function groundMat(map, mask, tun, osm, mier = 1) { // mier = koľkú časť obrázka zaberá jeden štvorec na stranu
-  const m = new THREE.MeshLambertMaterial({ map }), ta = [], th = []; for (let i = 0; i < 8; i++) { const s = tun[i]; ta.push(s ? new THREE.Vector4(s[0], s[1], s[2], s[3]) : NOT); th.push(s ? Math.min(s[4], s[5]) : 1e6); }
+function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obrázky sú vrstvy jednej textúry, číslo vrstvy je pri vrcholoch; // mier = koľkú časť obrázka zaberá jeden štvorec na stranu
+  const m = new THREE.MeshLambertMaterial(pole ? {} : { map }), ta = [], th = []; for (let i = 0; i < 8; i++) { const s = tun[i]; ta.push(s ? new THREE.Vector4(s[0], s[1], s[2], s[3]) : NOT); th.push(s ? Math.min(s[4], s[5]) : 1e6); }
   m.userData.mask = { value: mask };
   m.onBeforeCompile = (s) => {
     if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th }, uMier: { value: mier } });
@@ -62,6 +62,11 @@ function groundMat(map, mask, tun, osm, mier = 1) { // mier = koľkú časť obr
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF*(0.93+0.09*g2),sk)*cshade(vW.xz); gWater=smoothstep(0.72,0.88,mk.g);` + (osm ? ' { vec4 os=texture2D(uOsm,vMapUv); float ok=uOsmK*os.a; diffuseColor.rgb=mix(diffuseColor.rgb,os.rgb,ok); gWater*=1.0-ok; }' : ''))
       .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);\n#include <opaque_fragment>');
   };
+  if (pole) {
+    const f = m.onBeforeCompile; m.customProgramCacheKey = () => 'zem-pole'; m.onBeforeCompile = (s) => { f(s); Object.assign(s.uniforms, { uPoleM: { value: map }, uPoleK: { value: mask } }); delete s.uniforms.uMask;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float vr; varying vec3 vMu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMu=vec3(uv,vr);');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMu; uniform highp sampler2DArray uPoleM,uPoleK;').replace('uniform sampler2D uMask;', '').replaceAll('texture2D(map,vMapUv)', 'texture(uPoleM,vMu)').replaceAll('texture2D(uMask,vMapUv)', 'texture(uPoleK,vMu)').replace('texture2D(uMask,vMapUv+vec2(cos(u),-sin(u))*(((i&1)==0?3.2:7.5)/200.0)*uMier+vec2(sm,-sm)*0.004*uMier)', 'texture(uPoleK,vec3(vMu.xy+vec2(cos(u),-sin(u))*(((i&1)==0?3.2:7.5)/200.0)*uMier+vec2(sm,-sm)*0.004*uMier,vMu.z))'); };
+  }
   return m;
 }
 
@@ -215,11 +220,12 @@ export class Land {
     ch.mp = mp; ch.mv = mos.map((M) => [M, M.ver]); ch.mz = mos.map((M) => ({ ...M }));
     if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; ch.ihG = old.ihG; if (old.ihG) G.add(old.ihG); if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { // starý štvorec sa kreslí, kým nie je nový hotový
       this.stary = byv || null; this.robCh = { key, ch }; yield* this.objects(ch, tiles, segs, blds, mos); this.robCh = null; if (this.stary) this.drop(this.stary); this.stary = null; if (this.ch.get(key) !== ch) { this.drop(ch); return null; } }
-    this.ch.set(key, ch); { const a = this.at(ox + C / 2, oz + C / 2); if (a && !this.vrstvy) G.kruh = new THREE.Sphere(new THREE.Vector3(ox + C / 2, a[0], oz + C / 2), 330); } /* mimo záberu sa štvorec preskočí naraz, okraj je pre mosty, stromy a svahy */ this.scene.add(stoji(G)); if (this.oko && Math.abs(ox + C / 2 - this.oko.x) < 250 && Math.abs(oz + C / 2 - this.oko.z) < 250) this.blizko = true; return ch; // skutočné stromy sa prerátajú, len keď pribudol štvorec pri kamere
+    this.ch.set(key, ch); { const a = this.at(ox + C / 2, oz + C / 2); if (a && !this.vrstvy) G.kruh = new THREE.Sphere(new THREE.Vector3(ox + C / 2, a[0], oz + C / 2), 330); } /* mimo záberu sa štvorec preskočí naraz, okraj je pre mosty, stromy a svahy */ this.scene.add(stoji(G)); if (this.spaj) this.spaj.pridajZem(ch); if (this.oko && Math.abs(ox + C / 2 - this.oko.x) < 250 && Math.abs(oz + C / 2 - this.oko.z) < 250) this.blizko = true; return ch; // skutočné stromy sa prerátajú, len keď pribudol štvorec pri kamere
   }
 
-  matZeme(a, m, mier) { return groundMat(platno(a, true), platno(m, false), [], null, mier); }
-  drop(c, keep) { this.scene.remove(c.G); if (c.bal3) c.bal3.dispose(); if (c.lav3) c.lav3.geometry.dispose(); if (c.vod) c.vod.userData.uprac(); if (!keep && c.ihG) c.ihG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); c.geo.dispose(); c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); c.mat.dispose(); if (c.osm) c.osm.dispose(); if (!keep) { if (c.imp) c.imp.geometry.dispose(); if (c.bld) c.bld.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
+  /** kreslenie krajiny v balíkoch (v map editore ostávajú štvorce samostatné) */
+  baliky(renderer) { this.spaj = new Baliky(this, renderer, (a, b) => groundMat(a, b, [], null, 1, true)); }
+  drop(c, keep) { this.scene.remove(c.G); if (this.spaj) this.spaj.uberZem(c); if (c.bal3) c.bal3.dispose(); if (c.lav3) c.lav3.geometry.dispose(); if (c.vod) c.vod.userData.uprac(); if (!keep && c.ihG) c.ihG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); c.geo.dispose(); c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); c.mat.dispose(); if (c.osm) c.osm.dispose(); if (!keep) { if (c.imp) c.imp.geometry.dispose(); if (c.bld) c.bld.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
 
   /** výška povrchu a druh: [y, lúka 0–255, voda, les]; null = ešte nie je vygenerované */
   at(x, z) {
@@ -489,7 +495,7 @@ export class Land {
     this.miss = miss; this.pokial = hole; SHARE.uHole.value = Math.max(0, hole);
     { const u = this.trees.u; let d = hole - u.uKr.value; u.uKb.value = this.range * 0.15; const D = this.stromyD || 0; u.uFr.value = D || (this.full ? 6400 : 4400); if (D && D < hole) d = D - u.uKr.value; u.uKr.value = this.fast || u.uKr.value > 1e6 ? u.uKr.value + d : u.uKr.value + Math.max(-600 * dt, Math.min(130 * dt, d)); } // hranica skutočných stromov sa posúva plynulo, stromy pri nej postupne vyrastajú
     for (const [k, c] of this.ch) if (!pre.has(k) && (this.celky ? this.blok(c.cx, c.cz, center) > this.range + 50 : Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350)) { this.drop(c); this.ch.delete(k); }
-    if (!this.vrstvy) (this.spaj ||= new Spajanie(this, C)).update(cam, dt); // v map editore ostávajú štvorce samostatné
+    if (this.spaj && !this.vrstvy) this.spaj.update(cam, dt); // v map editore ostávajú štvorce samostatné
     this.farUpdate(center.x, center.z); if ((this.pr = (this.pr || 0) + dt) > 10) { this.pr = 0; this.t.prune(center.x, center.z, 4.6); }
     if (made && this.blizko) { this.trees.last = null; this.blizko = false; }
   }

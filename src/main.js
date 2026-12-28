@@ -122,7 +122,7 @@ import { Start } from './start.js';
 import { nafarbi, prekresliRusne } from './farby.js';
 import { vsetky } from './upravy-modelov.js';
 import { Klavesy } from './klavesy.js';
-import { SpajanieTrate } from './zlej.js';
+import { BalikTrate } from './baliky.js';
 import { Hladanie, HladacMapy, fold, kmt } from './hladanie.js';
 import { Nacitanie } from './nacitanie.js';
 import { nastavMisie } from './misie-moje.js';
@@ -165,6 +165,7 @@ function start(data, napD) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, 0.5, 60000), cabCam = new THREE.PerspectiveCamera(62, 1, 0.03, 20);
   const net = new Net(data, CFG.track, CFG.trackVer); net.nap = napD || null; const sky = new Sky(renderer, scene), world = new World(scene, net), blocked = world.blocked.bind(world);
   const land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), grass = new Grass(scene, net, blocked, land), okolie = new Okolie(scene, net, land), snd = new Sound(), cars = new Premavka(scene, net, world, land, snd), cestujuci = new Cestujuci(scene, world, net), povel = (id, co, zast) => { if (id !== 'ja') return; if (co === 'pisk') { snd.pistala(); setTimeout(() => snd.pistala(), 1050); } else if (co === 'dvere') { snd.dvere(0, 0.8); toast('<b>Sprievodca</b> nastúpil, dvere sú zatvorené. Odchod!', 'ok'); } }, sprv = new Vypravca(scene, cestujuci, world, net, povel), vypravca = new Vypravca(scene, cestujuci, world, net, povel, sprv);
+land.baliky(renderer); // krajina sa kreslí v balíkoch
   cars.posun = () => (spojenie ? spojenie.posun : 0); okolie.cas = () => cars.plan.cas(); okolie.cesty = cars; cestujuci.okolie = okolie; cestujuci.chodci.cars = cars; cars.vzhlad = (h) => cestujuci.vzhlad(h); const parkovanie = new Parkovanie({ cars, okolie, ces: cestujuci, land, net, bicykle: () => cestujuci.bicykle(sky.hour ?? 12).concat(cestujuci.chodci.bicykle()) }), zvierata = new Zvierata(scene, net, land); zvierata.cas = () => cars.plan.cas(); const zver = new Zverinec({ scene, net, world, land, plan: cars.plan, ces: cestujuci, kravy: () => zvierata.L, pole: (x, z) => zvierata.pole(x, z), rok: () => pocasie.rok(), hod: () => sky.hour ?? 12 }); const priDomoch = new PriDomoch({ scene, net, land, world, ces: cestujuci, plan: cars.plan, hod: () => sky.hour ?? 12 }); const osobnyDo = (i) => { const n = Date.now(); return graf.odchody(i, n - 15000, n + 1800000).find((q) => ['osobak', 'rychlik', 'ic', 'nocny'].includes(druhMisie(q.T))); };
   /** osobné vlaky, ktoré v stanici i stoja alebo do nej o chvíľu prídu: [{ k, E }], k = koľko ľudí ich čaká, E = hrany ich koľaje. Rozhoduje skutočný vlak v krajine, nie cestovný poriadok: meškajúci, zrušený ani prechádzajúci vlak na perón nikoho nevyláka */
   const PRED = 150, blizi = new Map(), osobne = (i) => {
@@ -896,7 +897,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
         renderer.clearDepth(); renderer.render(K.scene, cabCam); }
     }
   }
-  const spajTrat = new SpajanieTrate(world, scene, 200); let dA = 0, dB = 0, dobieha = false; // dobiehacie kroky po pomalej snímke nestavajú terén, inak by sa spomalenie samo predlžovalo
+  const spajTrat = new BalikTrate(world, scene); let dA = 0, dB = 0, dobieha = false; // dobiehacie kroky po pomalej snímke nestavajú terén, inak by sa spomalenie samo predlžovalo
   function step(dt) {
     if (!S.ready) return;
     const zav = S.run && S.online && online && online.cp && online.cp.zav; ai.volno = !!zav; ai.zap = S.sleduj !== 'zaznam' && !!((S.run ? S.plne : !miestna()) || store.get('aivlaky', 1)); /* online sa ostatné vlaky vypnúť nedajú */ // preteky majú voľnú trať
