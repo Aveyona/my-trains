@@ -41,7 +41,7 @@ Nič z toho nie je začaté.
 
 Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúšalo.
 
-**Nový rušeň treba doplniť aj sem:** `rusne/index.js`, `stierac.js` a `data/stierace.json` (vyrobí `tools/stierace.py RAD`), `hlasy.js`, `vodic.js`, `kategorie.js`, `misie.js`, `historia.js`, README. Pri elektrických aj `napatie.js`, pri jednotkách `zrkadla.js`. Ak je rad v súbore iného radu, aj `admin-modely.js`.
+**Nový rušeň treba doplniť aj sem:** `rusne/index.js`, `stierac.js` a `data/stierace.json` (vyrobí `tools/stierace.py RAD`), `hlasy.js`, `vodic.js`, `misie.js`, `historia.js`, README. Pri elektrických a jednotkách aj `kategorie.js` a `napatie.js`, podľa typu `zrkadla.js`. Ak je rad v súbore iného radu, aj `admin-modely.js`.
 
 **Nový vozeň:** `vagony/index.js`, `historia.js`, `vozne.js`, `praca.js`, `ai.js` a `tools/cennik.mjs`.
 
