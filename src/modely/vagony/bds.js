@@ -16,14 +16,21 @@ export function lavica(b, z, d, r, S, K = [LAT, LAT, MOD, 0x8fc0f4, 0xe59a62, 1]
 }
 /** dve police nad sebou na strane d */
 export function police(b, z, d, r) { for (const [y, a] of [[3.12, 0.4], [2.82, 0.26]]) { for (let k = 0; k < 4; k++) b.rod([-1.32, y, z - d * (0.88 - k * a / 3)], [X - 0.03, y, z - d * (0.88 - k * a / 3)], 0.009, OC, 5); for (const x of [-1.2, 0.46]) b.box(x, y - 0.015, z - d * (0.88 - a / 2), 0.03, 0.02, a, 0x8d9394); } for (let k = 0; k < 3; k++) if (r() < 0.45) b.box(-1.02 + k * 0.55, 3.23, z - d * 0.7, 0.42, 0.19, 0.32, [0x2c4f70, 0x7a2a24, 0x33302e, 0x37553a][r() * 4 | 0]); }
+/** batožinové dvere so zamrežovanými okienkami; K = [farba dolu, farba hore, škáry] */
+export function vrata(b, s, ZD, K = [0xdedacb, 0xa8161c, 0x6e1014], sch = 0x24282a) {
+  const x = s * (HW + 0.012), t = (y, z, h, l, c, o = 0) => b.box(x + s * o, y, z, 0.03, h, l, c); for (const k of [-0.42, 0.42]) { t(1.51, ZD + k, 0.82, 0.8, K[0]); t(2.6, ZD + k, 1.36, 0.8, K[1]); t(2.68, ZD + k, 0.86, 0.3, 0x1b2a30, 0.006); for (let i = 0; i < 9; i++) t(2.3 + i * 0.095, ZD + k, 0.014, 0.3, OC, 0.012); } // batožinové dvere so zamrežovanými okienkami
+      for (const k of [-0.84, 0, 0.84]) t(2.18, ZD + k, 2.2, 0.03, K[2], 0.006); t(3.3, ZD, 0.04, 1.74, 0x24282a, 0.02); b.rod([x + s * 0.03, 1.75, ZD - 0.08], [x + s * 0.03, 2.1, ZD - 0.08], 0.014, OC, 7).rod([x + s * 0.03, 1.75, ZD + 0.08], [x + s * 0.03, 2.1, ZD + 0.08], 0.014, OC, 7); for (const y of [0.62, 0.86]) b.box(s * 1.36, y, ZD, 0.2, 0.03, 1.3, sch);
+}
+/** arkierové okno služobného oddielu */
+export function arkier(b, s, ZA, CER_ = CER) {
+  const a = s * (HW + 0.07); b.box(a, 3.06, ZA, 0.14, 0.08, 0.98, CER_).box(a, 1.96, ZA, 0.14, 0.08, 0.98, CER_); for (const k of [-0.32, 0.32]) b.box(a, 2.52, ZA + k, 0.14, 1.06, 0.05, CER_); for (const k of [-0.46, 0.46]) b.box(a, 2.52, ZA + k, 0.14, 1.06, 0.03, CER_).box(a + s * 0.02, 2.52, ZA + k * 0.85, 0.07, 0.9, 0.1, 0x1b2a30); // arkierové okno
+}
 export const bds = {
   id: 'BDS', nazov: 'Služobný vozeň BDs s batožinou', napis: ['', ''], obsad: 0.5, zad: [[0.5, 1.34], [-1.34, 1.34]], priecky: [[0.92, 0.84, -10.6, -0.79]], wc: [{ x: 0.5, s: 1, h: 1.84, z: -9.95 }], roz: { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 37000, bv: 59 },
   texty: [['SK-ZSSK  BDsee  50 56 82-48 017-1', 0.085, 1.02, 0.6, '#23282b', HW + 0.006], ['140 km/h', 0.07, 1.02, -6.4, '#23282b', HW + 0.006], ['2', 0.3, 2.78, -9.27, '#f1f1ec', HW + 0.006]],
   exterier: () => skrina({ L, P, pas: PASB, celo: CER, dvereF: CER, linka: false, cire: [[1, -1], [1, 1], [-1, 1]],
     znak(b, s) {
-      const x = s * (HW + 0.012), t = (y, z, h, l, c, o = 0) => b.box(x + s * o, y, z, 0.03, h, l, c); for (const k of [-0.42, 0.42]) { t(1.51, ZD + k, 0.82, 0.8, 0xdedacb); t(2.6, ZD + k, 1.36, 0.8, 0xa8161c); t(2.68, ZD + k, 0.86, 0.3, 0x1b2a30, 0.006); for (let i = 0; i < 9; i++) t(2.3 + i * 0.095, ZD + k, 0.014, 0.3, OC, 0.012); } // batožinové dvere so zamrežovanými okienkami
-      for (const k of [-0.84, 0, 0.84]) t(2.18, ZD + k, 2.2, 0.03, 0x6e1014, 0.006); t(3.3, ZD, 0.04, 1.74, 0x24282a, 0.02); b.rod([x + s * 0.03, 1.75, ZD - 0.08], [x + s * 0.03, 2.1, ZD - 0.08], 0.014, OC, 7).rod([x + s * 0.03, 1.75, ZD + 0.08], [x + s * 0.03, 2.1, ZD + 0.08], 0.014, OC, 7); for (const y of [0.62, 0.86]) b.box(s * 1.36, y, ZD, 0.2, 0.03, 1.3, 0x24282a);
-      const a = s * (HW + 0.07); b.box(a, 3.06, ZA, 0.14, 0.08, 0.98, CER).box(a, 1.96, ZA, 0.14, 0.08, 0.98, CER); for (const k of [-0.32, 0.32]) b.box(a, 2.52, ZA + k, 0.14, 1.06, 0.05, CER); for (const k of [-0.46, 0.46]) b.box(a, 2.52, ZA + k, 0.14, 1.06, 0.03, CER).box(a + s * 0.02, 2.52, ZA + k * 0.85, 0.07, 0.9, 0.1, 0x1b2a30); // arkierové okno
+      const x = s * (HW + 0.012), t = (y, z, h, l, c, o = 0) => b.box(x + s * o, y, z, 0.03, h, l, c); vrata(b, s, ZD); arkier(b, s, ZA);
       for (const [y, z, h, l] of [[2.78, 5.3, 0.014, 0.36], [2.42, 5.3, 0.014, 0.36], [2.6, 5.12, 0.36, 0.014], [2.6, 5.48, 0.36, 0.014], [2.58, 5.3, 0.16, 0.22], [2.68, 5.3, 0.03, 0.08]]) t(y, z, h, l, 0xf1f1ec, -0.006); znakBicykla(b, s * (HW + 0.006), 5.3); // kufor a bicykel
       t(1.5, -0.1, 0.4, 0.3, 0xc9c5b6, -0.004); for (let i = 0; i < 6; i++) t(1.36 + i * 0.056, -0.1, 0.016, 0.26, 0x8d9294, 0.004);
     } }),

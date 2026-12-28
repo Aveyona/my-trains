@@ -194,12 +194,12 @@
    "o": 1
   },
   "WR": {
-   "n": "Reštauračný vozeň",
+   "n": "Reštauračný vozeň WRReer s bistrom",
    "c": 11700,
    "o": 1
   },
   "AP": {
-   "n": "Veľkopriestorový vozeň 1. triedy",
+   "n": "Oddielový vozeň Aeer 1. triedy",
    "c": 9900,
    "o": 1
   },
@@ -254,7 +254,7 @@
    "o": 1
   },
   "DS": {
-   "n": "Batožinový a poštový vozeň",
+   "n": "Služobný a batožinový vozeň Ds",
    "c": 6000,
    "o": 1
   },
@@ -323,8 +323,8 @@
    "c": 3900
   },
   "AUT": {
-   "n": "Vozeň na autá cestujúcich",
-   "c": 4600
+   "n": "Autovozeň DDm na autá cestujúcich",
+   "c": 5600
   },
   "GBQ": {
    "n": "Dvojnápravový krytý vozeň",

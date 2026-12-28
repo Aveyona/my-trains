@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.484.0', '28. 12. 2026', 'Posledné staré osobné vozne sú prerobené podľa skutočných: oddielový Aeer 1. triedy, reštauračný WRReer s bistrom, batožinový Ds a dvojposchodový autovozeň DDm na desať áut' ),
 		array( '0.483.0', '28. 12. 2026', 'Nástroje na výrobu kostolov a skúšky hry sú v gite, opravené dátumy v zozname zmien' ),
 		array( '0.482.0', '28. 12. 2026', 'Oprava pomocných skriptov: kontrola konfliktov už nehlási vlastný text, návod v README' ),
 		array( '0.481.0', '28. 12. 2026', 'V depe sú pod vybraným vozidlom záložky Údaje, História a Výrobca. Rušne, jednotky a väčšina osobných vozňov majú roky výroby, pôvodné označenie a krátku históriu' ),

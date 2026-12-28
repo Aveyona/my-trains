@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import { Builder } from './build.js';
 import { sprievodca, obsad } from './modely/vagony/ludia.js';
 import { HM } from './modely/vagony/materialy.js';
-import { F, okno } from './modely/vagony/spolocne.js';
+import { F } from './modely/vagony/spolocne.js';
 
-const R = Math.random, vyber = (L) => L[R() * L.length | 0], BAR = [0.2, 3.1], ULICKA = 0.14, STOLY = [0, 1, 2, 3, 4, 5].map(okno);
-/** kde čašník pracuje: bar, ulička, stoly a rozsah uličky; iný vozeň má svoje v t.m.casnik */
-const WR = { bar: BAR, ulicka: ULICKA, stoly: STOLY, z0: -10.5, z1: 2.9, pohlad: Math.PI }, miesta = (w) => w && w.t && w.t.m && (w.t.m.casnik || (w.t.m.id === 'WR' ? WR : null));
+const R = Math.random, vyber = (L) => L[R() * L.length | 0];
+/** kde čašník pracuje: bar, ulička, stoly a rozsah uličky má každý vozeň v m.casnik */
+const miesta = (w) => (w && w.t && w.t.m && w.t.m.casnik) || null;
 /** jedálny lístok: názov, farby jedla na tanieri (alebo nápoj v šálke) */
 const LISTOK = [['Rezeň so zemiakmi', [0xb8792c, 0xe8d06a]], ['Bryndzové halušky', [0xefe6c8, 0x9a4a28]], ['Kapustnica', [0xb0401c, 0xd86a2a], 1], ['Palacinky', [0xd9a552, 0x6a2a1c]], ['Káva', [0x2a1610], 2], ['Čaj s citrónom', [0xb5651d], 2]];
 const PRAZDNY = [null, null];

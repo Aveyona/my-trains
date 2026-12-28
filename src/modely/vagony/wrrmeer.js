@@ -11,12 +11,12 @@ const ZR = -10.42, ZK = -2.6, ZB = 2.3, ZE = 10.36, X = 0.42; // priečky: vesti
 const CER = 0xc4161c, BIE = 0xe6e7e4, SIV = 0x8d9294, CI = 0x17191b, STE = 0xeedfb6, RAM = 0xb4b7b6, BOR = 0x7a1a30, BO2 = 0x631226, DR = 0xc79a5c, STOL = 0x4b342a, PRES = 0xe4d8c6, MOD = 0x1c3c86, MO2 = 0x16306e, GRA = 0xb3aea8, NER = 0x9aa1a4, NE2 = 0x7d8487;
 
 /** stolička z dvojice alebo jednotlivá: d = +1 pozerá na +z */
-function kreslo(b, x, z, d, S) {
+export function kreslo(b, x, z, d, S) {
   const t = -d * 0.12; b.box(x, F + 0.42, z + d * 0.02, 0.48, 0.12, 0.48, BOR).box(x, F + 0.35, z + d * 0.01, 0.44, 0.03, 0.44, SIV).box(x, F + 0.74, z - d * 0.24, 0.48, 0.5, 0.09, BOR, 0, t).box(x, F + 1.03, z - d * 0.275, 0.42, 0.12, 0.085, BO2, 0, t).box(x, F + 0.8, z - d * 0.292, 0.46, 0.58, 0.02, SIV, 0, t);
   for (const s of [-1, 1]) { b.box(x + s * 0.255, F + 0.64, z + d * 0.0, 0.05, 0.035, 0.34, DR).rod([x + s * 0.255, F + 0.62, z - d * 0.12], [x + s * 0.235, F + 0.36, z - d * 0.1], 0.013, SIV, 7); } b.rod([x, F + 0.02, z - d * 0.05], [x, F + 0.35, z], 0.03, SIV, 10).rod([x, F, z - d * 0.05], [x, F + 0.02, z - d * 0.05], 0.13, SIV, 18); S.push({ x, z, ry: d > 0 ? Math.PI : 0 });
 }
 /** stôl pri okne: s = strana, sir = šírka od steny; prestieranie, lampa, stojanček s jedálnym lístkom */
-function stol(b, z, s, sir, xs) {
+export function stol(b, z, s, sir, xs) {
   const xm = s * (1.34 - sir / 2), kr = s * (1.34 - sir), y = F + 0.74; b.box(xm, y, z, sir, 0.03, 0.72, STOL).box(xm, y, z - 0.367, sir - 0.06, 0.04, 0.016, SIV).box(xm, y, z + 0.367, sir - 0.06, 0.04, 0.016, SIV).box(kr, y, z, 0.016, 0.04, 0.66, SIV); for (const k of [-1, 1]) b.rod([kr + s * 0.035, y - 0.02, z + k * 0.332], [kr + s * 0.035, y + 0.02, z + k * 0.332], 0.043, SIV, 14);
   b.rod([kr + s * 0.13, F, z], [kr + s * 0.13, y, z], 0.028, SIV, 12).rod([kr + s * 0.13, F, z], [kr + s * 0.13, F + 0.015, z], 0.08, SIV, 16); for (const x of xs) for (const k of [-1, 1]) b.box(x, y + 0.0165, z + k * 0.21, 0.4, 0.003, 0.27, PRES).box(x + 0.17, y + 0.02, z + k * 0.21, 0.014, 0.004, 0.18, 0xc9cdd0).box(x - 0.17, y + 0.02, z + k * 0.21, 0.018, 0.004, 0.18, 0xc9cdd0);
   const lx = s * 1.24; b.rod([lx, y + 0.015, z - 0.05], [lx, y + 0.03, z - 0.05], 0.055, OC, 16).rod([lx, y + 0.03, z - 0.05], [lx, y + 0.2, z - 0.05], 0.009, OC, 8).geo(new THREE.CylinderGeometry(0.022, 0.075, 0.12, 20, 1, true), 0xffe9bd, new THREE.Matrix4().makeTranslation(lx, y + 0.22, z - 0.05)).geo(new THREE.CylinderGeometry(0.075, 0.022, 0.12, 20, 1, true).rotateX(Math.PI), 0xffe9bd, new THREE.Matrix4().makeTranslation(lx, y + 0.22, z - 0.05));
@@ -35,6 +35,30 @@ export function box(b, z, S, r, s = 1, K = [MOD, MO2, GRA, 0x86a9ee, 0xe08a4a]) 
 }
 /** priečka naprieč vozňom s otvorom x0 až x1, krídlo je zasunuté */
 export function priecka(b, z, x0, x1, tl = 1, STE = 0xeedfb6) { b.box((-1.34 + x0) / 2, 2.35, z, x0 + 1.34, 2.22, 0.05, STE).box((x1 + 1.34) / 2, 2.35, z, 1.34 - x1, 2.22, 0.05, STE).box((x0 + x1) / 2, 3.38, z, x1 - x0, 0.17, 0.05, STE).box((x0 + x1) / 2, 3.27, z, x1 - x0, 0.06, 0.08, RAM).box((x0 + x1) / 2, F + 0.006, z, x1 - x0, 0.012, 0.08, OC); for (const x of [x0, x1]) b.box(x, 2.27, z, 0.05, 2.04, 0.08, RAM); if (tl) for (const k of [-1, 1]) b.rod([x1 + 0.1, F + 1.02, z + k * 0.026], [x1 + 0.1, F + 1.02, z + k * 0.036], 0.022, 0x2fa65c, 12).box(x1 + 0.1, F + 1.16, z + k * 0.028, 0.06, 0.06, 0.004, 0x2459a6); }
+
+/** bar: oblý pult s doskou a mosadzným madlom, chladnička, kávovar */
+export function barPult(b, { GRA: D2 = GRA, ST = 0xf0e2ba } = {}) {
+    // --- bar: oblý pult so žulovou doskou a mosadzným madlom
+    { const C = [[-1.33, 3.98]]; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; C.push([-0.55 + Math.sin(a) ** 0.8 * 0.95, 2.98 + Math.cos(a) ** 0.8 * 1.0]); } C.push([0.4, 2.36]); pas(b, C, F + 0.12, F + 1.06, 0.05, ST); pas(b, C, F, F + 0.12, 0.05, NER); const M = C.map(([x, z]) => [x * 0.96 - 0.02, z - 0.1]); pas(b, M, F + 1.06, F + 1.1, 0.36, D2); const V = C.slice(1, -1).map(([x, z], i) => [x + Math.sin(i / 12 * 1.571) * 0.07, z + Math.cos(i / 12 * 1.571) * 0.07]); for (let i = 1; i < V.length; i++) b.rod([V[i - 1][0], F + 1.0, V[i - 1][1]], [V[i][0], F + 1.0, V[i][1]], 0.014, 0xd1b06a, 8);
+      b.box(-1.08, F + 0.8, 2.62, 0.5, 1.6, 0.52, 0xf0f0ec).box(-1.08, F + 0.85, 2.885, 0.42, 1.36, 0.012, 0x1b262b); for (let y = 0; y < 4; y++) for (let i = 0; i < 5; i++) b.rod([-1.24 + i * 0.08, F + 0.24 + y * 0.32, 2.9], [-1.24 + i * 0.08, F + 0.42 + y * 0.32, 2.9], 0.026, [0x2f6b3a, 0xc4261d, 0xe0a020, 0x9fc4d0, 0x7a3a1c][(i + y * 2) % 5], 9); // presklená chladnička
+      b.box(-1.1, F + 0.44, 3.4, 0.42, 0.88, 0.9, ST === 0xf0e2ba ? 0xe4d6ae : ST).box(-1.1, F + 0.9, 3.4, 0.46, 0.03, 0.94, NER).box(-1.12, F + 1.1, 3.25, 0.36, 0.38, 0.4, 0xaab0b3).box(-0.935, F + 1.18, 3.25, 0.012, 0.1, 0.32, CI).box(-0.92, F + 1.0, 3.25, 0.06, 0.03, 0.2, CI).rod([-0.9, F + 0.92, 3.25], [-0.9, F + 0.98, 3.25], 0.028, 0xffffff, 12); for (let i = 0; i < 8; i++) b.rod([-1.2 + (i % 4) * 0.075, F + 0.915, 3.62 + (i >> 2) * 0.08], [-1.2 + (i % 4) * 0.075, F + 1.02, 3.62 + (i >> 2) * 0.08], 0.028, 0xdbe7ea, 10); // kávovar a poháre
+      b.box(0.13, F + 1.2, 2.72, 0.2, 0.2, 0.26, 0x2a2d2f, -0.3).box(-0.2, F + 1.14, 3.72, 0.24, 0.07, 0.17, 0xc4261d); for (let i = 0; i < 5; i++) b.box(-0.28 + i * 0.045, F + 1.2, 3.72, 0.02, 0.1, 0.11, [0xe8d06a, 0xb8552c, 0x5f8f3a, 0xf0e6cc, 0x7a3a1c][i]); }
+
+}
+/** bistro: barový pult pri oknách so stoličkami a tri oblúkové boxy so stredmi Z */
+export function bistro(b, S, r, { K, Z = [8, 9, 10].map(w) } = {}) {
+  const [M1, M2, D2, V1, V2] = K || [MOD, MO2, GRA, 0x86a9ee, 0xe08a4a];
+    // --- bistro: vľavo barový pult pri oknách so stoličkami, vpravo tri oblúkové boxy
+    b.box(-1.19, F + 1.06, 7.2, 0.3, 0.035, 6.2, D2).rod([-1.0, F + 0.98, 4.12], [-1.0, F + 0.98, 10.28], 0.016, 0xd1b06a, 10); for (let z = 4.5; z < 10.3; z += 1.9) b.box(-1.24, F + 0.96, z - 0.05, 0.18, 0.16, 0.025, OC); b.box(-1.325, F + 0.1, 7.3, 0.03, 0.2, 6, 0x3b3f41);
+    for (let i = 0; i < 6; i++) { const z = 4.95 + i * 0.96, x = -0.74; b.rod([x, F, z], [x, F + 0.03, z], 0.16, 0xd6d8d6, 26).rod([x, F + 0.03, z], [x, F + 0.7, z], 0.027, 0xd6d8d6, 12).rod([x, F + 0.7, z], [x, F + 0.79, z], 0.175, M1, 28).rod([x, F + 0.79, z], [x, F + 0.795, z], 0.16, M2, 28); b.geo(new THREE.TorusGeometry(0.1, 0.011, 8, 22).rotateX(Math.PI / 2), OC, new THREE.Matrix4().makeTranslation(x - 0.12, F + 0.32, z)).rod([x, F + 0.3, z], [x, F + 0.34, z], 0.036, OC, 12); for (let k = 0; k < 9; k++) { const a = k * 2.4, q = 0.03 + (k * 0.037) % 0.12; b.box(x + Math.cos(a) * q, F + 0.797, z + Math.sin(a) * q, 0.016, 0.003, 0.012, k % 3 ? V1 : V2); } S.push({ x: x + 0.02, z, ry: Math.PI / 2, y: F + 0.31 }); if (r() < 0.5) b.rod([-1.14, F + 1.08, z + 0.1], [-1.14, F + 1.19, z + 0.1], 0.03, 0xd9a53a, 12); }
+    for (const z of Z) box(b, z, S, r, 1, K); for (const s of [-1, 1]) polica(b, s, 4.5, ZE - 0.1, r, 0.3);
+
+}
+/** koniec pri bistre: záchod a skriňa s rozvádzačom */
+export function koniec(b, ST = 0xe6d09b) {
+    // --- koniec pri bistre: záchod a skriňa s rozvádzačom
+    wc(b, -1.34, -0.42, 10.96); b.box(0.92, 2.35, 10.96, 0.84, 2.22, 1.16, ST); for (const [z, y, h] of [[10.68, 2.85, 1.0], [11.24, 2.85, 1.0], [10.68, 1.8, 0.98], [11.24, 1.8, 0.98]]) b.box(0.494, y, z, 0.012, h, 0.53, ST === 0xe6d09b ? 0xf0dcab : 0xf2efe6).box(0.484, y - h * 0.3, z + 0.18, 0.012, 0.1, 0.05, 0x8d9294); b.box(0.484, 3.0, 10.68, 0.006, 0.13, 0.13, 0xe8c21c).rod([0.95, 1.5, 12.76], [0.95, 1.95, 12.76], 0.07, 0xc4261d, 12); b.box(-0.92, 1.95, 12.6, 0.6, 1.3, 0.4, ST);
+}
 
 export const wrrmeer = {
   id: 'WRM', nazov: 'Reštauračný vozeň WRRmeer s bistrom', napis: ['', ''], novy: true, obsad: 0.5, jedia: true, zad: [[-1.34, 1.34], [-1.34, 1.34]], priecky: [], wc: [{ x: -0.42, s: 1, h: 0.92, z: 10.96 }], dvere: [-11.2 - D, -11.2 - D], roz: { len: 26.4, bogie: 9.5, wheel: 0.46, mass: 46000, bv: 70 },
@@ -70,19 +94,7 @@ export const wrrmeer = {
       b.box(-0.99, 2.35, ZB, 0.7, 2.22, 0.05, STE).box(0.14, 2.35, ZB, 0.56, 2.22, 0.05, STE).box(-0.39, 3.36, ZB, 0.5, 0.2, 0.05, STE); for (const x of [-0.64, -0.14]) b.box(x, 2.27, ZB, 0.05, 2.04, 0.08, RAM); }
     b.box(1.2, F + 0.45, ZK + 0.24, 0.27, 0.9, 0.36, 0xe4d6ae).box(1.2, F + 0.91, ZK + 0.24, 0.29, 0.03, 0.4, 0xf4f2ea); for (let i = 0; i < 4; i++) b.rod([1.2, F + 0.925 + i * 0.012, ZK + 0.24], [1.2, F + 0.935 + i * 0.012, ZK + 0.24], 0.11, 0xffffff, 20); b.rod([1.28, 1.98, -2.0], [1.28, 1.98, 4.0], 0.016, OC, 8); // odkladací stolík v chodbičke a madlo
 
-    // --- bar: oblý pult so žulovou doskou a mosadzným madlom
-    { const C = [[-1.33, 3.98]]; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; C.push([-0.55 + Math.sin(a) ** 0.8 * 0.95, 2.98 + Math.cos(a) ** 0.8 * 1.0]); } C.push([0.4, 2.36]); pas(b, C, F + 0.12, F + 1.06, 0.05, 0xf0e2ba); pas(b, C, F, F + 0.12, 0.05, NER); const M = C.map(([x, z]) => [x * 0.96 - 0.02, z - 0.1]); pas(b, M, F + 1.06, F + 1.1, 0.36, GRA); const V = C.slice(1, -1).map(([x, z], i) => [x + Math.sin(i / 12 * 1.571) * 0.07, z + Math.cos(i / 12 * 1.571) * 0.07]); for (let i = 1; i < V.length; i++) b.rod([V[i - 1][0], F + 1.0, V[i - 1][1]], [V[i][0], F + 1.0, V[i][1]], 0.014, 0xd1b06a, 8);
-      b.box(-1.08, F + 0.8, 2.62, 0.5, 1.6, 0.52, 0xf0f0ec).box(-1.08, F + 0.85, 2.885, 0.42, 1.36, 0.012, 0x1b262b); for (let y = 0; y < 4; y++) for (let i = 0; i < 5; i++) b.rod([-1.24 + i * 0.08, F + 0.24 + y * 0.32, 2.9], [-1.24 + i * 0.08, F + 0.42 + y * 0.32, 2.9], 0.026, [0x2f6b3a, 0xc4261d, 0xe0a020, 0x9fc4d0, 0x7a3a1c][(i + y * 2) % 5], 9); // presklená chladnička
-      b.box(-1.1, F + 0.44, 3.4, 0.42, 0.88, 0.9, 0xe4d6ae).box(-1.1, F + 0.9, 3.4, 0.46, 0.03, 0.94, NER).box(-1.12, F + 1.1, 3.25, 0.36, 0.38, 0.4, 0xaab0b3).box(-0.935, F + 1.18, 3.25, 0.012, 0.1, 0.32, CI).box(-0.92, F + 1.0, 3.25, 0.06, 0.03, 0.2, CI).rod([-0.9, F + 0.92, 3.25], [-0.9, F + 0.98, 3.25], 0.028, 0xffffff, 12); for (let i = 0; i < 8; i++) b.rod([-1.2 + (i % 4) * 0.075, F + 0.915, 3.62 + (i >> 2) * 0.08], [-1.2 + (i % 4) * 0.075, F + 1.02, 3.62 + (i >> 2) * 0.08], 0.028, 0xdbe7ea, 10); // kávovar a poháre
-      b.box(0.13, F + 1.2, 2.72, 0.2, 0.2, 0.26, 0x2a2d2f, -0.3).box(-0.2, F + 1.14, 3.72, 0.24, 0.07, 0.17, 0xc4261d); for (let i = 0; i < 5; i++) b.box(-0.28 + i * 0.045, F + 1.2, 3.72, 0.02, 0.1, 0.11, [0xe8d06a, 0xb8552c, 0x5f8f3a, 0xf0e6cc, 0x7a3a1c][i]); }
-
-    // --- bistro: vľavo barový pult pri oknách so stoličkami, vpravo tri oblúkové boxy
-    b.box(-1.19, F + 1.06, 7.2, 0.3, 0.035, 6.2, GRA).rod([-1.0, F + 0.98, 4.12], [-1.0, F + 0.98, 10.28], 0.016, 0xd1b06a, 10); for (let z = 4.5; z < 10.3; z += 1.9) b.box(-1.24, F + 0.96, z - 0.05, 0.18, 0.16, 0.025, OC); b.box(-1.325, F + 0.1, 7.3, 0.03, 0.2, 6, 0x3b3f41);
-    for (let i = 0; i < 6; i++) { const z = 4.95 + i * 0.96, x = -0.74; b.rod([x, F, z], [x, F + 0.03, z], 0.16, 0xd6d8d6, 26).rod([x, F + 0.03, z], [x, F + 0.7, z], 0.027, 0xd6d8d6, 12).rod([x, F + 0.7, z], [x, F + 0.79, z], 0.175, MOD, 28).rod([x, F + 0.79, z], [x, F + 0.795, z], 0.16, MO2, 28); b.geo(new THREE.TorusGeometry(0.1, 0.011, 8, 22).rotateX(Math.PI / 2), OC, new THREE.Matrix4().makeTranslation(x - 0.12, F + 0.32, z)).rod([x, F + 0.3, z], [x, F + 0.34, z], 0.036, OC, 12); for (let k = 0; k < 9; k++) { const a = k * 2.4, q = 0.03 + (k * 0.037) % 0.12; b.box(x + Math.cos(a) * q, F + 0.797, z + Math.sin(a) * q, 0.016, 0.003, 0.012, k % 3 ? 0x86a9ee : 0xe08a4a); } S.push({ x: x + 0.02, z, ry: Math.PI / 2, y: F + 0.31 }); if (r() < 0.5) b.rod([-1.14, F + 1.08, z + 0.1], [-1.14, F + 1.19, z + 0.1], 0.03, 0xd9a53a, 12); }
-    for (const i of [8, 9, 10]) box(b, w(i), S, r); for (const s of [-1, 1]) polica(b, s, 4.5, ZE - 0.1, r, 0.3);
-
-    // --- koniec pri bistre: záchod a skriňa s rozvádzačom
-    wc(b, -1.34, -0.42, 10.96); b.box(0.92, 2.35, 10.96, 0.84, 2.22, 1.16, 0xe6d09b); for (const [z, y, h] of [[10.68, 2.85, 1.0], [11.24, 2.85, 1.0], [10.68, 1.8, 0.98], [11.24, 1.8, 0.98]]) b.box(0.494, y, z, 0.012, h, 0.53, 0xf0dcab).box(0.484, y - h * 0.3, z + 0.18, 0.012, 0.1, 0.05, 0x8d9294); b.box(0.484, 3.0, 10.68, 0.006, 0.13, 0.13, 0xe8c21c).rod([0.95, 1.5, 12.76], [0.95, 1.95, 12.76], 0.07, 0xc4261d, 12); b.box(-0.92, 1.95, 12.6, 0.6, 1.3, 0.4, 0xe6d09b);
+    barPult(b); bistro(b, S, r); koniec(b);
     return { b, S, stoja: [[-0.42, 3.15, Math.PI, { hore: 0xf4f2ec, dole: 0x18191c, zena: true, vlasy: 0x6b4a2c }], [-0.45, 0.2, -Math.PI / 2, { hore: 0xf6f5f0, dole: 0x55595c, zastera: 1, zena: false, vlasy: 0x2a1c14 }]] };
   },
   os: [[-12.85, 0], [-11.9, 0], [-10.4, 0.28], [-3.3, 0.28], [-2.2, 0.78], [3.2, 0.86], [4.1, 0.42], [4.7, -0.08], [10.4, -0.02], [11.9, 0], [12.85, 0]],
