@@ -601,3 +601,5 @@ function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba, rez, priem, V,
   return TV.druh !== 'plocha' ? top + 3.2 : top;
 }
 function boxT(tri, x, z, r, y0, y1, col) { const R = [0, 0, 0]; for (const [a, b, c, d] of [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]]) { const p = [x + c, y0, z + d], q = [x + a, y0, z + b], u = [x + a, y1, z + b], v = [x + c, y1, z + d]; tri(p, q, u, col, R, R, R); tri(p, u, v, col, R, R, R); } const q = (a, b) => [x + a * r, y1, z + b * r]; tri(q(-1, -1), q(-1, 1), q(1, 1), col, R, R, R); tri(q(-1, -1), q(1, 1), q(1, -1), col, R, R, R); }
+// pre prehľad modelov v administrácii (katalog.js)
+export { house, wallMat };

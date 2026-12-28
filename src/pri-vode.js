@@ -32,3 +32,5 @@ export class PriVode extends Stvorce {
     for (const o of Object.values(this.V)) { o.count = A.length; o.visible = true; o.instanceMatrix.needsUpdate = true; } this.vl.position.set(c.x, c.y, c.z); this.vl.geometry.setDrawRange(0, A.length * 2); p.needsUpdate = true; this.vl.visible = true; domoch.navyse = (domoch.navyse || []).concat(A.map((s) => s.L[0]));
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { vybava };

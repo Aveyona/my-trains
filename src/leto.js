@@ -57,3 +57,5 @@ export class Leto {
     D.navyse = (D.navyse || []).concat(V);
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { ohnisko, deka, palica };

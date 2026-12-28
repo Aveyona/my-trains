@@ -50,3 +50,5 @@ export class Zapas {
     for (const q of m.P) { const r = ra ? nah(q.h, k >> 2, 7) < 0.8 : nah(q.h, k >> 1, 8) < 0.06, t = r ? 10 : 0; if (q.typ !== t) { q.typ = t; q.iv = null; } if (t) q.f = T % 1000 * (8 + nah(q.h, 9) * 4); let a = Math.atan2(-(bx - q.x), -(bz - q.z)) - q.a; a = Math.atan2(Math.sin(a), Math.cos(a)); q.a += a * Math.min(1, dt * 3); P.push(q); }
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { sal };

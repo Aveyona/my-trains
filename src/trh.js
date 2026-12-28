@@ -59,3 +59,5 @@ export class Trh {
     V.deb.count = nd; V.deb.instanceMatrix.needsUpdate = true; if (m.D === undefined || m.D < 260) domoch.navyse = (domoch.navyse || []).concat(P);
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { stanok, debna, dodavka };

@@ -70,3 +70,5 @@ export class Vysielace {
     if (I.length) this.G.add(vystrazne(I));
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { tvar };

@@ -52,3 +52,5 @@ export class Mechanici {
 }
 /** práce, ktoré na vozidle treba: podľa cien častí, alebo len jedna vybraná */
 export const praceNa = (v, co) => (co === undefined ? (v.casti || []).map((e, i) => (e > 0 ? i : -1)).filter((i) => i >= 0 && ((v.op || [])[i] >= 800 || i >= 7)) : [co]);
+// pre prehľad modelov v administrácii (katalog.js)
+export { prilba, kluc, kefa, valcek };

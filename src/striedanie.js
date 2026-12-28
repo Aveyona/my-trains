@@ -66,3 +66,5 @@ export class Striedanie {
     for (const c of [...this.L]) { c.krok(dt, this.T); if (c.prec || Math.hypot(c.x - center.x, c.z - center.z) > DOHLAD + 150) { this.het(c); for (const U of this.U.values()) if (U.C.includes(c)) c.von = 1; } }
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { taska };

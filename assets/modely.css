@@ -17,3 +17,7 @@
 #mytn-modely .mm-kat{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 #mytn-modely .mm-kat button{min-height:44px;padding:0 18px;font-size:15px;font-weight:600;background:#fff;color:#1d2327;border:1px solid #8c8f94;border-radius:4px;cursor:pointer}#mytn-modely .mm-kat button span{font-weight:400}
 #mytn-modely .mm-kat button[aria-pressed=true]{background:#2271b1;border-color:#2271b1;color:#fff}#mytn-modely .mm-kat button:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
+#mytn-modely .mm-kat b{align-self:center;margin-left:8px}
+#mytn-modely .mm-hladaj{width:100%;min-height:36px;margin:0 0 8px}
+#mytn-modely .mm-zoznam summary{margin:14px 0 6px;font-size:14px;font-weight:600;cursor:pointer}#mytn-modely .mm-zoznam details:first-child summary{margin-top:0}
+#mytn-modely .mm-zoznam [hidden]{display:none}

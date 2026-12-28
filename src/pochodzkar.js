@@ -34,3 +34,5 @@ export class Pochodzkar {
     if (d > 60) { c.x = x; c.z = z; } if (d > (c.sto ? 0.4 : 0.12)) { c.sto = 0; c.chod(x, z, ust ? 1.9 : Math.min(1.8, 1.05 + d * 0.25)); } else { c.sto = 1; const p = m.v && ust ? m.v.p : null, A = p ? Math.atan2(-(p.x - c.x), -(p.z - c.z)) : ust || co ? Math.atan2(-(kx - c.x), -(kz - c.z)) : Math.atan2(-a.tx * sm, -a.tz * sm); c.cakaj(1, ust ? (m.mav > this.T ? 'mava' : 'volny') : co || 'volny', A); } c.krok(dt, this.T);
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { vybava, kladivo };

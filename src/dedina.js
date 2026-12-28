@@ -46,3 +46,5 @@ export class Dedina {
     for (const k of this.Z.keys()) if (!zive.has(k)) this.Z.delete(k); for (const e of this.N) { if (vzate.has(e.id)) continue; daj(e.x, e.y, e.z, e.a, 0, e.h); if (nah(e.h, 2) < 0.45) daj(e.x + Math.cos(e.a) * 0.72, e.y, e.z - Math.sin(e.a) * 0.72, e.a + 0.1, 0, cislo(e.h, 3)); } this.nad.count = n; this.nad.visible = n > 0; if (n) { this.nad.instanceMatrix.needsUpdate = true; this.nad.instanceColor.needsUpdate = true; }
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { nadoba, taska };

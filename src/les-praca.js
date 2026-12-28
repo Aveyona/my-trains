@@ -60,3 +60,5 @@ export class LesPraca {
     const [p, m] = A.C, pil = (T * 0.09 + nah(o.id, 11)) % 1 < 0.7; p.zrus().cakaj(1, pil ? 'pili' : 'volny', p.a0); m.zrus().cakaj(1, (T * 0.13) % 1 < 0.35 ? 'ukazuje' : 'volny', m.a0); for (const c of A.C) c.krok(dt, this.T); if (pil && cam && Math.hypot(cam.x - A.pk[0], cam.z - A.pk[1]) < 130) efekty(this.h.scene).daj('biely', [A.pk[0], A.pz + 0.3, A.pk[1]], [0, 0.3, 0], 3 * dt, 0.3, 0.1);
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { pila, prilba };

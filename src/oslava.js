@@ -33,3 +33,5 @@ export class Oslava {
     this.k.count = n; this.k.visible = n > 0; this.z.count = this.s.count = z; this.z.visible = this.s.visible = z > 0; if (n) this.k.instanceMatrix.needsUpdate = true; if (z) this.z.instanceMatrix.needsUpdate = this.s.instanceMatrix.needsUpdate = true;
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { kytica, zavoj, saty };

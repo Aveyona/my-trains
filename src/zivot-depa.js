@@ -40,3 +40,5 @@ export class ZivotDepa {
     const L = P.map(([u, v, e], i) => { const [x, z] = S(u, v), [x2, z2] = S(e, v), a = Math.atan2(-ux, -uz); return { kto: ['majster', 'upratovac', 'vozik'][i], B: e - u > 2 ? [[x, z, a], [x2, z2, a + Math.PI]] : [[x, z, a], [x + 0.01, z, a + 1.5]] }; }); if (L[2] && P[2][2] - P[2][0] < 4) L.pop(); this.zacni(m, L, y0 - 0.05); return true;
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { prilba, metla, papier, zvaracka, vozik };

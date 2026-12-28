@@ -75,3 +75,5 @@ export class Stavba extends Stvorce {
     if (m.rob) { const t = cas / CYKLUS, n = Math.floor(t), sype = this.poloz(t - n); m.na.scale.y = 0.25 + ((n + (t - n > 0.58 ? 1 : 0)) % 9) * 0.075; if (sype && D < 130) { const [x, z] = this.W(m, 7.9, 2.2); efekty(this.h.scene).daj('substrat', [x, m.y + 2.6, z], [0, -0.5, 0], 30 * dt, 0.4, 0.3); } if (D < 160) m.lud.krok(dt); }
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { auto as sklapac, bager, dom as hruba, tabula };

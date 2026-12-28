@@ -63,3 +63,5 @@ export class Posunovaci {
   }
   krok(dt) { this.T += dt; if (!this.h.S.run || this.h.S.sleduj || this.h.S.havaria) { if (this.p || this.m) this.reset(); this.spoj = null; return; } this.krokP(dt); this.krokM(dt); }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { VEST };

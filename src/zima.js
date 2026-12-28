@@ -69,3 +69,5 @@ export class Zima {
     this.P = this.P.filter((p) => { const k = chce.get(p.i); if (k && Math.hypot(k[0] - p.x, k[1] - p.z) < 0.5) { chce.delete(p.i); return true; } this.h.scene.remove(p.G); return false; }); for (const [i, [x, z]] of chce) { if (!this.T) this.T = stromcek(); const G = new THREE.Group(), a = new THREE.Mesh(this.T[0], this.mat); a.castShadow = true; G.add(a, new THREE.Mesh(this.T[1], this.sv)); G.position.set(x, ces.zem(x, z, land.y(x, z, 0)) - 0.03, z); this.h.scene.add(G); this.P.push({ i, x, z, G }); }
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { sanky, snehuliak, lyze, stromcek };

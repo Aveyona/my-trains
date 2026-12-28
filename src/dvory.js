@@ -61,3 +61,5 @@ export class Dvory extends Stvorce {
     for (const [k, o] of Object.entries(this.V)) { o.count = n[k] || 0; o.visible = o.count > 0; if (o.count) o.instanceMatrix.needsUpdate = true; } if (P.length) domoch.navyse = (domoch.navyse || []).concat(P);
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { traktorik, snura, kopa, hranica };

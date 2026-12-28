@@ -216,3 +216,5 @@ export class Nakladanie {
   svet(a, P, co, n, v = [0, 0.3, 0], roz = 0.8, r = 0.2) { const C = Math.cos(a.ry), S = Math.sin(a.ry); efekty(this.h.scene).daj(co, [a.x + P[0] * C + P[2] * S, a.y + P[1], a.z - P[0] * S + P[2] * C], v, n, roz, r); }
 }
 const V3 = new THREE.Vector3(), druh = (w) => w.t.m.zaklad || w.t.m.id;
+// pre prehľad modelov v administrácii (katalog.js)
+export { bager, cerpadlo, dopravnik, plosina, PRACE };

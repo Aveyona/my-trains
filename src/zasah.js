@@ -241,3 +241,5 @@ export class Zasah {
   }
   krokVrak(dt) { const V = this.vrak, { m } = V; V.t += dt; const o = [m.x, m.y + 1.1, m.z], q = Math.max(0.15, 1 - (V.postup || 0)); this.ef.daj('dym', o, [0, 1.6, 0], 30 * q * dt, 0.6, 1.3); if (q > 0.3) this.ef.daj('ohen', [m.x, m.y + 0.5, m.z], [0, 1.5, 0], 45 * q * dt, 0.5, 1.2); this.zvuk = V.ide ? 0.8 : 0; for (const c of V.C) { c.krok(dt, V.t); if (!V.ide || !c.U[0] || c.U[0].u !== 'cakaj') continue; const R = c.ruka(new THREE.Vector3()), dx = o[0] - R.x, dz = o[2] - R.z, l = Math.hypot(dx, dz) || 1, t = l / 12, vy = (o[1] - R.y + 4.9 * t * t) / t; this.ef.daj('voda', [R.x, R.y, R.z], [dx / t, vy, dz / t], 130 * dt, 0.35, 0.03); this.ef.daj('para', o, [0, 1.4, 0], 9 * dt, 0.6, 0.8); } }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { TIM, CIV, napis, telo, prilba, spolu, flasa, vesta, stit, kufrik, baterka, prudnica };

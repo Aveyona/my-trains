@@ -50,10 +50,10 @@ function mytn_admin_modely() {
 		<?php if ( isset( $text[ $stav ] ) ) : ?>
 			<div class="notice notice-<?php echo 'chyba' === $stav ? 'error' : 'success'; ?>"><p><?php echo esc_html( $text[ $stav ] ); ?></p></div>
 		<?php endif; ?>
-		<div class="mm-kat" role="group" aria-label="Kategória modelov"><button type="button" data-kat="vlaky" aria-pressed="true">Rušne a vozne <span></span></button><button type="button" data-kat="mapa" aria-pressed="false">Prostredie mapy <span></span></button></div>
+		<div class="mm-kat" role="group" aria-label="Kategória modelov"><button type="button" data-kat="vlaky" aria-pressed="true">Rušne a vozne <span></span></button><b>Prostredie mapy:</b><button type="button" data-kat="budovy" aria-pressed="false">Budovy <span></span></button><button type="button" data-kat="vozidla" aria-pressed="false">Vozidlá <span></span></button><button type="button" data-kat="tvory" aria-pressed="false">Živé tvory <span></span></button><button type="button" data-kat="trat" aria-pressed="false">Trať a okolie <span></span></button></div>
 		<p class="description" data-k="katpopis">Rušne a vozne, ktorými sa jazdí, a pod nimi súpravy do menu hry.</p>
 		<div class="mm-uloz">
-			<div class="mm-zoznam" data-k="zoznam"><p>Načítavam modely…</p></div>
+			<div><input type="search" class="mm-hladaj" data-k="hladaj" placeholder="Hľadať model" aria-label="Hľadať model"><p data-k="nic" hidden>Nič sa nenašlo.</p><div class="mm-zoznam" data-k="zoznam"><p>Načítavam modely…</p></div></div>
 			<div class="mm-nahlad">
 				<canvas data-k="platno"></canvas>
 				<div class="mm-lista"><button type="button" class="button" data-r="vonku">Zvonku</button> <button type="button" class="button" data-r="vnutri">Vnútri</button> <label>Miesto <input type="range" min="0" max="100" value="12" data-k="miesto"></label> <button type="button" class="button" data-k="stan" hidden>Stanovište 2</button></div>

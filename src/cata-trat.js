@@ -50,3 +50,5 @@ export class CataTrat {
   }
   kresli() { const m = this.m, E = this.el; if (!m || m.skry) return; if (m.pres && !m.vys) return; const d = m.d, H = m.vys ? `<div class="hl"><b>Pracovná čata</b></div><p>${m.vys}</p>${m.odm ? `<p class="odm2">${m.odm}</p>` : ''}` : `<div class="hl"><b>Pracovná čata pri koľaji</b><span>${d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(0, Math.round(d / 10) * 10) + ' m'}</span></div><p>${Math.abs(this.h.S.v) * 3.6 > VMAX + 4 ? `Spomaľ na ${VMAX} km/h.` : 'Rýchlosť je v poriadku.'} ${m.huk ? 'Čata o tebe vie a ustupuje.' : d < 750 ? 'Zahúkaj.' : 'Keď budeš bližšie, zahúkaj.'}</p>`; E.dataset.s = m.vys ? (m.ok ? 'ok' : 'zle') : 'pyta'; E.hidden = false; if (H !== this.H) { this.H = H; E.innerHTML = H; } }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { prilba, paca, lopata, kosa, roh };

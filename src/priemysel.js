@@ -88,3 +88,5 @@ export class Priemysel {
     if (b.empty) { this.K.set(k, null); return; } MAT2 = MAT2 || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 }); const o = new THREE.Mesh(b.build(), MAT2); o.position.set(ox, 0, oz); o.castShadow = o.receiveShadow = true; this.H.add(o); this.K.set(k, o);
   }
 }
+// pre prehľad modelov v administrácii (katalog.js)
+export { tvar, zeriav };
