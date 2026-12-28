@@ -66,13 +66,9 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
-<<<<<<< Updated upstream
-		array( '0.425.0', '27. 12. 2026', 'Priemysel pri tratiach podľa skutočnosti na celom Slovensku: 720 komínov, chladiace veže, nádrže, portálové žeriavy, dopravníky a nadzemné potrubia s výškami podľa laserového merania; v továrňach a kameňolomoch stoja haly, sklady a prevádzkové budovy namiesto rodinných domov' ),
+		array( '0.425.1', '28. 12. 2026', 'Priemysel pri tratiach podľa skutočnosti na celom Slovensku: 720 komínov, chladiace veže, nádrže, portálové žeriavy, dopravníky a nadzemné potrubia s výškami podľa laserového merania; v továrňach a kameňolomoch stoja haly, sklady a prevádzkové budovy namiesto rodinných domov' ),
 		array( '0.424.0', '27. 12. 2026', 'Menej blikania pri pohybe pohľadu: okná domov a lesy v diaľke sú pokojnejšie, malé veci na hranici viditeľnosti nepreblikávajú' ),
-		array( '0.423.0', '27. 12. 2026', 'Križovatky mostov (Prešov): cesta je rovná a zábradlie nejde cez vozovku; krátke mosty už nemajú prudký zlom; nájazdy pred ďalším mostom nepadajú do zárezu trate' ),
-=======
 		array( '0.423.0', '28. 12. 2026', 'Križovatky mostov (Prešov): cesta je rovná a zábradlie nejde cez vozovku; krátke mosty už nemajú prudký zlom; nájazdy pred ďalším mostom nepadajú do zárezu trate' ),
->>>>>>> Stashed changes
 		array( '0.422.0', '28. 12. 2026', 'Stierače po zrážke zotrú z čelného skla krv aj špinu: najprv ich rozmažú, potom sklo vyčistia, v daždi a s ostrekovačom rýchlejšie. Okná vozňov sú svetlejšie a pri strednej kvalite vidno dovnútra blízkych vozňov.' ),
 		array( '0.421.0', '27. 12. 2026', 'Vodárenské veže podľa skutočnosti: 181 veží do 2,5 km od tratí (guľové hydroglóbusy aj s kotviacimi lanami, betónové kalichy a staré murované veže pri staniciach), výšky z laserového skenovania' ),
 		array( '0.420.0', '27. 12. 2026', 'Kratšie prvé spustenie po aktualizácii: grafická karta pripravuje asi o pätinu menej programov, vzhľad je rovnaký' ),
