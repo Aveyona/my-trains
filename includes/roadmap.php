@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.498.0', '29. 12. 2026', 'Most SNP má skutočnú výšku vozovky a v Dunaji nemá piliere, zjazdy naň plynule nadväzujú' ),
 		array( '0.497.0', '29. 12. 2026', 'Súprava Rýchlik s poštou sa volá Rýchlik so služobným vozňom, lebo poštový vozeň v nej nie je' ),
 		array( '0.496.0', '28. 12. 2026', 'Šestnásť hradov má vlastné farby stien a striech podľa fotografií' ),
 		array( '0.495.0', '28. 12. 2026', 'Nové jednotky: trojvozňový Panter 661 a dvojvozňová Húsenica 861.1' ),

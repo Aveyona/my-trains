@@ -3,7 +3,9 @@
 # Ide na Linuxe aj na Windows (Git Bash): Python hľadá pod menami python3, py a python, konce riadkov necháva LF. Bez PHP sa kontrola zápisu roadmapy preskočí s upozornením.
 set -e; cd "$(dirname "$0")/.."; [ -n "$2" ] || { sed -n 2p "$0"; exit 1; }
 PY=; for p in python3 "py -3" python; do $p -c 'import sys; sys.exit(sys.version_info < (3, 6))' >/dev/null 2>&1 && { PY=$p; break; }; done; [ -n "$PY" ] || { echo "CHÝBA PYTHON 3"; exit 1; } # vo Windows je python3 často len odkaz do obchodu
-git add -A; git diff --cached --quiet || git commit -qm "$2"; Z=$(git rev-parse HEAD); export TEXT="$1"
+git add -A; git diff --cached --quiet || git commit -qm "$2"
+git fetch -q origin main; ! git merge-base --is-ancestor HEAD origin/main || git commit -q --allow-empty -m "$2" # odoslaný commit sa nesmie prepísať (amend nižšie)
+Z=$(git rev-parse HEAD); export TEXT="$1"
 for i in 1 2 3; do
   git checkout -q --detach "$Z"; git fetch -q origin main
   if ! git rebase origin/main >/tmp/rb 2>&1; then # zostavené súbory sa neriešia ručne, vyrobia sa znova
