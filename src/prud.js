@@ -64,7 +64,10 @@ export function vlnky() {
   const t = new THREE.DataTexture(Q, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return (vlnkyT = t);
 }
 /** časť programu hladiny: vlnky unášané prúdom; dva posunuté obrazy sa prelínajú, preto pohyb nikdy neskočí */
-export const PRUD_GLSL = `uniform sampler2D uP,uV;
+export const PRUD_GLSL = `#ifndef POLE
+uniform sampler2D uP;
+#endif
+uniform sampler2D uV;
 vec3 prud(vec2 p,vec2 v,float t,float m,float T,float o){ float f0=fract(t/T+o), f1=fract(f0+0.5); return mix(texture2D(uV,(p-v*T*(f0-0.5))/m).rgb,texture2D(uV,(p-v*T*(f1-0.5))/m+vec2(0.37,0.61)).rgb,abs(1.0-2.0*f0)); }
 `;
 

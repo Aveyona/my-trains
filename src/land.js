@@ -26,7 +26,7 @@ import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihri
 import { Baliky } from './baliky.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 import { ZVONY } from './zvony.js';
-import { vody, dno, siet, hladina, kvalitaVody, Odraz, odrazVyp } from './voda.js';
+import { vody, dno, siet, vodaPole, hladina, kvalitaVody, Odraz, odrazVyp } from './voda.js';
 
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
 const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
@@ -224,7 +224,7 @@ export class Land {
   }
 
   /** kreslenie krajiny v balíkoch (v map editore ostávajú štvorce samostatné) */
-  baliky(renderer) { this.spaj = new Baliky(this, renderer, (a, b) => groundMat(a, b, [], null, 1, true)); }
+  baliky(renderer) { this.spaj = new Baliky(this, renderer, (a, b) => groundMat(a, b, [], null, 1, true), (r, D, M, P) => vodaPole(r, SHARE, D, M, P)); }
   drop(c, keep) { this.scene.remove(c.G); if (this.spaj) this.spaj.uberZem(c); if (c.bal3) c.bal3.dispose(); if (c.lav3) c.lav3.geometry.dispose(); if (c.vod) c.vod.userData.uprac(); if (!keep && c.ihG) c.ihG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); c.geo.dispose(); c.mat.map.dispose(); c.mat.userData.mask.value.dispose(); c.mat.dispose(); if (c.osm) c.osm.dispose(); if (!keep) { if (c.imp) c.imp.geometry.dispose(); if (c.bld) c.bld.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
 
   /** výška povrchu a druh: [y, lúka 0–255, voda, les]; null = ešte nie je vygenerované */
@@ -279,7 +279,7 @@ export class Land {
   /** odraz krajiny vo vode len pri najvyšších detailoch, volá sa pred kreslením obrazu; skry = drobnosti, ktoré vo vlnách nevidno */
   odraz(renderer, scene, cam, skry) {
     if (this.bezOdrazu) { odrazVyp(); return; } const T = this.trees, U = T.u.uNr, n = U.value, dal = () => { const o = []; for (const c of this.ch.values()) { if (Math.hypot((c.cx + 0.5) * C - cam.position.x, (c.cz + 0.5) * C - cam.position.z) > 1300) o.push(c.G); else if (c.bld) for (const q of c.bld.children) if (q.userData.plot) o.push(q); } return o; };
-    (this.odr ||= new Odraz()).kresli(renderer, scene, cam, this.hladiny(), () => [...skry, ...T.types.flatMap((t) => [t.leafM, t.trunkM, t.leafD, t.trunkD]), ...dal()], () => { U.value = 1; }, () => { U.value = n; });
+    (this.odr ||= new Odraz()).kresli(renderer, scene, cam, this.hladiny(), () => [...skry, ...this.hladinyBalik(), ...T.types.flatMap((t) => [t.leafM, t.trunkM, t.leafD, t.trunkD]), ...dal()], () => { U.value = 1; }, () => { U.value = n; });
   }
   /** po úprave stromov prekreslí len stromy v okolí, terén a domy ostanú */
   stromyNanovo(x, z, r) {
@@ -291,8 +291,9 @@ export class Land {
   /** hladina jazera je rovnaká vo všetkých dlaždiciach mapy, do ktorých zasahuje */
   hladinaJazera(f) { const k = f.id || f; let h = this.hlad.get(k); if (h === undefined) this.hlad.set(k, h = hladina(f, (x, z, s, n) => this.demGrid(x, z, s, n))); return h; }
   hladiny() { const o = []; for (const c of this.ch.values()) if (c.vod) o.push(c.vod); return o; }
+  hladinyBalik() { return this.spaj ? this.spaj.W.map((w) => w.z.mesh) : []; }
   /** kvalita vody 0–3 */
-  voda(vk) { kvalitaVody(vk, this.hladiny()); }
+  voda(vk) { kvalitaVody(vk, [...this.hladiny(), ...this.hladinyBalik()]); }
   y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
 
   * objects(ch, tiles, segs, blds, mos = []) {
@@ -473,7 +474,7 @@ export class Land {
     SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value); SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
     this.dtZ = (this.dtZ || 0) + dt; const zlava = plno && !this.fast && this.pokial > 1200 && this.dtZ < 0.06; /* okolie je pripravené ďaleko dopredu: stačí ho prejsť asi 15-krát za sekundu */
     if ((!plno || zlava) && !this.fast) {
-      if (this.pocka) return; if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } else if (this.spaj && zlava) this.spaj.krok(); return;
+      if (this.pocka) return; if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } return;
     } dt = this.dtZ; this.dtZ = 0; this.vys.update(cam, this, dt); this.priemysel.update(cam, this, dt); this.kostoly.update(cam, this, dt);
     this.celky = this.range >= 1800 && !this.vrstvy; const R = Math.ceil(this.range / C) + (this.celky ? 5 : 1), cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {

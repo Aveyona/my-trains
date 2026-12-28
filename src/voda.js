@@ -61,7 +61,13 @@ const VERT = `varying vec3 vW; varying vec2 vU; varying float vE; attribute floa
 uniform mat4 uRM; varying vec4 vR;
 #endif
 #include <fog_pars_vertex>
+#ifdef POLE
+attribute float vr; varying float vL;
+#endif
 void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vU=(position.xz+4.0)/208.0; vE=ae; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;
+#ifdef POLE
+vU=uv; vL=vr;
+#endif
 #ifdef ODRAZ
 vR=uRM*w;
 #endif
@@ -70,7 +76,19 @@ vR=uRM*w;
 const frag = () => `#ifdef RIEKA
 ${PRUD_GLSL}
 #endif
-uniform vec3 uSun,uSunC,uZen,uHor; uniform float uT,uNight,uMok; uniform vec2 uSn; uniform sampler2D uD,uMask; varying vec3 vW; varying vec2 vU; varying float vE;
+uniform vec3 uSun,uSunC,uZen,uHor; uniform float uT,uNight,uMok; uniform vec2 uSn; varying vec3 vW;
+#ifdef POLE
+uniform highp sampler2DArray uD,uMask,uP; varying float vL;
+#define tD(q) texture(uD,vec3(q,vL))
+#define tP(q) texture(uP,vec3(q,vL))
+#define tK(q) texture(uMask,vec3(q,vL)).r
+#else
+uniform sampler2D uD,uMask;
+#define tD(q) texture2D(uD,q)
+#define tP(q) texture2D(uP,q)
+#define tK(q) texture2D(uMask,vec2((q).x,1.0-(q).y)).g
+#endif
+ varying vec2 vU; varying float vE;
 #ifdef ODRAZ
 uniform sampler2D uRef; uniform float uRY,uRK; varying vec4 vR;
 ${BEZ_TONOV}
@@ -92,8 +110,8 @@ vec3 vietor(vec2 p,float ds){ vec3 o=vec3(0.0); vec2 q=p+vec2(mtN(p*0.045),mtN(p
   float k=v.z, vid=1.0-smoothstep(130.0,420.0,ds*k*0.55); if(vid<=0.0) continue; float f=dot(q,v.xy)*k-uT*sqrt(9.8*k)*0.62, s=sin(f)*0.5+0.5, h=s*s; o.xy-=v.xy*(2.0*s*cos(f)*0.5)*v.w*2.6*vid*po; o.z+=h*v.w*vid*po; }
  return o; }
 void main(){
- float mk=texture2D(uMask,vec2(vU.x*1.04-0.02,1.0-(vU.y*1.04-0.02))).g, okr=smoothstep(0.22,0.42,mk); if(okr<0.02||vE<0.0) discard;
- float breh=texture2D(uD,vU).r*24.0, hl=breh*0.17+0.1, ds=length(vW-cameraPosition); vec3 vd=(vW-cameraPosition)/ds; float t=uT, jem=1.0-smoothstep(30.0,260.0,ds), sila=mix(1.0,0.28,smoothstep(60.0,900.0,ds))*(1.0+uMok*0.5)*smoothstep(-0.5,5.0,breh+1.5);
+ float mk=tK(vU*1.04-0.02), okr=smoothstep(0.22,0.42,mk); if(okr<0.02||vE<0.0) discard;
+ float breh=tD(vU).r*24.0, hl=breh*0.17+0.1, ds=length(vW-cameraPosition); vec3 vd=(vW-cameraPosition)/ds; float t=uT, jem=1.0-smoothstep(30.0,260.0,ds), sila=mix(1.0,0.28,smoothstep(60.0,900.0,ds))*(1.0+uMok*0.5)*smoothstep(-0.5,5.0,breh+1.5);
 #if VK >= 2
  float e=0.14+ds*0.0022;
 #else
@@ -104,7 +122,7 @@ void main(){
  vec3 vi=vietor(p,ds); float vs=smoothstep(0.0,9.0,breh)*(1.0+uMok*0.6); N=normalize(N+vec3(vi.x,0.0,vi.y)*vs); h0+=vi.z*1.1*vs;
 #endif
 #ifdef RIEKA
- vec4 pd=texture2D(uP,vU); float rv=pd.b*3.0, jr=smoothstep(0.05,0.3,rv), pn=0.0; vec2 sr=(pd.rg*2.0-1.0)*rv; if(jr>0.0){ // vlnky unáša prúd, v perejach sú vyššie a spenené
+ vec4 pd=tP(vU); float rv=pd.b*3.0, jr=smoothstep(0.05,0.3,rv), pn=0.0; vec2 sr=(pd.rg*2.0-1.0)*rv; if(jr>0.0){ // vlnky unáša prúd, v perejach sú vyššie a spenené
   float fo=mtN(p*0.06)*2.0, dal=1.0-smoothstep(120.0,700.0,ds)*0.6; vec3 a=prud(p,sr*0.8,t,15.0,5.0,fo); vec2 gr=(a.rg-0.498)*0.75; float hv=a.b*0.6;
 #if VK >= 1
   vec3 b=prud(p,sr,t,5.3,2.6,fo*1.7); gr+=(b.rg-0.498)*0.62*jem; hv+=b.b*0.4;
@@ -148,7 +166,7 @@ void main(){
 }`;
 /** spoločné hodnoty odrazu; VODA.vk je stupeň 0–3 */
 export const VODA = { vk: 3, u: { uRef: { value: null }, uRM: { value: new THREE.Matrix4() }, uRY: { value: 0 }, uRK: { value: 0 } } };
-const definy = (r) => ({ ...(r ? { RIEKA: 1 } : {}), VK: VODA.vk, ...(VODA.vk >= 3 ? { ODRAZ: 1 } : {}) });
+const definy = (r, pole) => ({ ...(r ? { RIEKA: 1 } : {}), ...(pole ? { POLE: 1 } : {}), VK: VODA.vk, ...(VODA.vk >= 3 ? { ODRAZ: 1 } : {}) });
 
 /** hladina v štvorci: sieť 10 m, presný breh určí maska povrchu */
 export function siet(V, ox, oz, C, svet, mask) {
@@ -160,12 +178,17 @@ export function siet(V, ox, oz, C, svet, mask) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('ae', new THREE.Float32BufferAttribute(ae, 1)); g.setIndex(ix);
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(V.prud), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: t }, uMask: { value: mask } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k];
   if (V.prud) { m.uniforms.uP = { value: V.prud.t }; m.uniforms.uV = { value: vlnky() }; }
-  const o = new THREE.Mesh(g, m); o.renderOrder = -1; o.userData.rieka = !!V.prud; o.userData.hy = y0 / pocet; o.userData.uprac = () => { g.dispose(); t.dispose(); m.dispose(); if (V.prud) V.prud.t.dispose(); }; return o;
+  const o = new THREE.Mesh(g, m); o.renderOrder = -1; o.userData.rieka = !!V.prud; o.userData.hy = y0 / pocet; o.userData.pd = Q; o.userData.pp = V.prud ? V.prud.t.image.data : null; o.userData.uprac = () => { g.dispose(); t.dispose(); m.dispose(); if (V.prud) V.prud.t.dispose(); }; return o;
+}
+/** materiál pre viac hladín naraz: hĺbka D, brehy M a prúd P sú vo vrstvách textúr */
+export function vodaPole(rieka, svet, D, M, P) {
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(rieka, true), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: D }, uMask: { value: M } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k];
+  if (rieka) { m.uniforms.uP = { value: P }; m.uniforms.uV = { value: vlnky() }; } return m;
 }
 /** voda bez odrazu krajiny (pomalší počítač) */
 export const odrazVyp = () => { VODA.u.uRK.value = 0; };
 /** zmena kvality na už postavených hladinách */
-export function kvalitaVody(vk, siete) { if (VODA.vk === vk) return; VODA.vk = vk; if (vk < 3) VODA.u.uRK.value = 0; for (const o of siete) { o.material.defines = definy(o.userData.rieka); o.material.needsUpdate = true; } }
+export function kvalitaVody(vk, siete) { if (VODA.vk === vk) return; VODA.vk = vk; if (vk < 3) VODA.u.uRK.value = 0; for (const o of siete) { o.material.defines = definy(o.userData.rieka, o.userData.pole); o.material.needsUpdate = true; } }
 
 /** skutočný odraz krajiny na najbližšej hladine; kreslí sa len pri plných detailoch a keď je voda na dohľad */
 export class Odraz {
