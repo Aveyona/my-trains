@@ -1,7 +1,7 @@
 // Zoznam rušňov v menu. Nový rušeň = nový súbor v tomto priečinku a riadok v zozname.
 import { rad350 } from './rad350.js';
 import { rad131 } from './rad131.js';
-import { rad130, rad181, rad183 } from './rad183.js';
+import { rad130, rad140, rad181, rad183 } from './rad183.js';
 import { rad110, rad210 } from './rad110.js';
 import { rad240, rad230 } from './rad240.js';
 import { rad162, rad163, rad263, rad361, rad362, rad363 } from './rad36x.js';
@@ -9,6 +9,8 @@ import { rad383 } from './rad383.js';
 import { rad381 } from './rad381.js';
 import { rad749, rad751, rad752 } from './rad751.js';
 import { rad742 } from './rad742.js';
+import { rad731 } from './rad731.js';
+import { rad710 } from './rad710.js';
 import { vonkuStierace } from './stierac.js';
 import { rad720 } from './rad720.js';
 import { rad721 } from './rad721.js';
@@ -35,7 +37,7 @@ import { rad750, rad754, rad756, rad757 } from './rad75x.js';
 //  3. Dvere: spec.osob.dvere, pri dieloch s inými dverami body.userData.par (dv, stred). Od nich sa počítajú cesty, ktorými ľudia chodia (src/vovlaku.js).
 //  4. Rušňovodič: poloha očí v POZ v src/vodic.js, aby sedel aj v automatických vlakoch.
 //  5. Overiť: pred stanicou idú ľudia k dverám v každom diele, po zastavení si sadnú noví, klávesom L sa dá hovoriť.
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad756, rad749, rad751, rad752, rad742, rad735, rad736, rad720, rad721, rad770, rad771, rad781, rad381, rad383, rad240, rad230, rad181, rad183, rad130, rad131, rad110, rad210, rad810, rad811, rad812, rad813, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad757, rad756, rad749, rad751, rad752, rad742, rad735, rad736, rad731, rad710, rad720, rad721, rad770, rad771, rad781, rad381, rad383, rad240, rad230, rad181, rad183, rad130, rad140, rad131, rad110, rad210, rad810, rad811, rad812, rad813, rad840, rad861, rad460, rad671, rad660, rad561, muv69, muv69r];
 
 for (const r of RUSNE) { const e = r.exterier, i = r.interier; r.exterier = (...a) => vonkuStierace(r.id, e.apply(r, a)); r.interier = (...a) => Object.assign(i.apply(r, a), { typStier: r.id }); }
 
