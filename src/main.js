@@ -927,7 +927,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     }
   }
   // na pozadí prehliadač nekreslí a zastaví requestAnimationFrame: jazdu vtedy posúva časovač vo vlastnom vlákne
-  const pozadie = () => { const t = performance.now(); if (!last || depo.otv || (!document.hidden && t - last < 400)) return; /* aj viditeľné, ale zakryté okno */ let d = Math.min(5, (t - last) / 1000); last = t; while (d > 0.001) { const k = Math.min(0.1, d); step(k); d -= k; } };
+  const pozadie = () => { const t = performance.now(); if (!last || depo.otv || (!document.hidden && t - last < 400)) return; /* aj viditeľné, ale zakryté okno */ let d = Math.min(nac.on ? 0.1 : 5, (t - last) / 1000); last = t; dobieha = !nac.on; while (d > 0.001) { const k = Math.min(0.1, d); step(k); d -= k; if (!document.hidden && performance.now() - t > 150) break; } dobieha = false; last = performance.now(); /* čas strávený dobiehaním sa nesmie dobiehať znova: pri načítaní tak hra stála aj 20 sekúnd */ };
   if (!CFG.test) { try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' }))); w.onmessage = pozadie; w.onerror = () => setInterval(pozadie, 250); } catch (e) { setInterval(pozadie, 250); } }
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (nac.on) nac.sprava('<b>Grafická karta prestala odpovedať</b>Zavri iné karty a prehliadače s 3D hrami a obnov stránku.' + (CFG.karta ? '<i>' + esc(CFG.karta) + '</i>' : ''), [['Obnoviť stránku', () => location.reload()]]); }); cv.addEventListener('webglcontextrestored', () => { land.reset(); land.fRe = true; grass.clear(); trees.last = null; });
   // uloženie jazdy: keby prehliadač kartu zahodil, dá sa pokračovať
