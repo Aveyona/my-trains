@@ -107,6 +107,9 @@ class Hromada {
   zahod() { this.scene.remove(this.mesh); this.mesh.dispose(); }
 }
 
+/** nemá v sebe nič, čo by sa kreslilo? Taká skupina sa pri kreslení preskočí naraz (nic) */
+const prazdna = (o) => { if (!o.visible) return true; if (o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight || o.isLOD) return false; for (const c of o.children) if (!prazdna(c)) return false; return true; };
+const oznac = (G) => { let n = true; for (const c of G.children) { if (c.children.length) c.nic = prazdna(c); if (n && !(c.nic || prazdna(c))) n = false; } G.nic = n; };
 export class Baliky {
   /** matZem(obrázky, maska) = materiál povrchu s vrstvami */
   constructor(land, renderer, matZem) { Object.assign(this, { land, renderer, matZem }); this.S = []; this.Z = new Map(); this.B = new Map(); this.L = new Map(); this.H = new Map(); this.I = new Map(); this.D = new Map(); this.t = 0; }
@@ -117,12 +120,12 @@ export class Baliky {
     if (!k) { const l = Math.min(2, c.lod), n = VR[l], r = [7300, 2100, 620][l]; s = new Strana(this.land.scene, this.renderer, this.matZem, S, n, Math.max(r, nv), Math.max(r * 6, ix.length), Math.round(G.x / 1000) * 1000, Math.round(G.z / 1000) * 1000); this.S.push(s); u.vr = s.V[s.V.length - 1]; k = s.z.pridaj(u, nv, ix, G.x - s.z.X, 0, G.z - s.z.Z, g.boundingSphere); }
     const v = s.V.pop(); s.a.nahraj(a, v); s.b.nahraj(b, v); k.vid = c.G.visible; c.mesh.visible = false; if (!this.nechaj) { a.width = a.height = 0; if (!c.vod) b.width = b.height = 0; } /* plátna už netreba, pamäť sa uvoľní; masku ešte používa hladina vody */ this.Z.set(c, { k, s, v });
   }
-  uberZem(c) { const q = this.Z.get(c); if (!q) return; this.Z.delete(c); if (this.nechaj) c.mesh.visible = true; q.s.z.uber(q.k); q.s.V.push(q.v); if (q.s.z.prazdny && this.S.filter((s) => s.S === q.s.S).length > 1) { q.s.zahod(); this.S.splice(this.S.indexOf(q.s), 1); } }
+  uberZem(c) { const q = this.Z.get(c); if (!q) return; this.Z.delete(c); if (this.nechaj) { c.mesh.visible = true; c.G.nic = false; } q.s.z.uber(q.k); q.s.V.push(q.v); if (q.s.z.prazdny && this.S.filter((s) => s.S === q.s.S).length > 1) { q.s.zahod(); this.S.splice(this.S.indexOf(q.s), 1); } }
   // --- stromy
   strom(c, chce) {
     const m = c.imp, q = m && this.L.get(m); if (chce && !q) { const X = Math.floor(c.G.position.x / BLOK) * BLOK, Z = Math.floor(c.G.position.z / BLOK) * BLOK, k = X + ',' + Z; let l = this.I.get(k); if (!l) this.I.set(k, l = new Les(this.land.scene, m, X, Z)); this.L.set(m, l.pridaj(m, c.G.position.x, c.G.position.z)); m.visible = false; } else if (!chce && q) this.von(m);
   }
-  von(m) { const q = this.L.get(m); this.L.delete(m); q.l.uber(q); m.visible = true; }
+  von(m) { const q = this.L.get(m); this.L.delete(m); q.l.uber(q); m.visible = true; if (m.parent) m.parent.nic = false; }
   // --- budovy a ostatné časti štvorca
   dom(b) {
     const K = [], skr = [], G = b.parent; b.traverse((o) => {
@@ -133,12 +136,12 @@ export class Baliky {
       if (!g.boundingSphere) g.computeBoundingSphere(); const u = {}; for (const k in g.attributes) u[k] = g.attributes[k].array; K.push(q.pridaj(u, nv, g.index && g.index.array, w[12], w[13], w[14], g.boundingSphere)); skr.push(o);
     }); for (const o of skr) o.visible = false; return { K, skr, G };
   }
-  domVon(b) { const q = this.D.get(b); this.D.delete(b); for (const k of q.K) { if (k.b) k.b.uber(k); else k.l.uber(k); } for (const o of q.skr) o.visible = true; }
+  domVon(b) { b.nic = false; if (b.parent) b.parent.nic = false; const q = this.D.get(b); this.D.delete(b); for (const k of q.K) { if (k.b) k.b.uber(k); else k.l.uber(k); } for (const o of q.skr) o.visible = true; }
   /** asi 15-krát za sekundu: čo pribudlo, zmizlo alebo zmenilo vzdialenosť */
   update(cam, dt) {
-    this.t += dt; const t0 = performance.now(), { land } = this, IM = new Set(), BM = new Set(), D = land.stromyD || 0;
+    this.t += dt; const t0 = performance.now(), { land } = this, IM = new Set(), BM = new Set(), D = land.stromyD || 0; let i = 0; this.kolo = (this.kolo || 0) + 1;
     for (const c of land.ch.values()) {
-      const z = this.Z.get(c), v = c.G.visible; if (z) z.k.vid = v; const d = Math.hypot(c.G.position.x + 100 - cam.x, c.G.position.z + 100 - cam.z);
+      if ((i++ & 7) === (this.kolo & 7)) oznac(c.G); const z = this.Z.get(c), v = c.G.visible; if (z) z.k.vid = v; const d = Math.hypot(c.G.position.x + 100 - cam.x, c.G.position.z + 100 - cam.z);
       if (c.imp) { IM.add(c.imp); const chce = v && !(D && d > D + 60); this.strom(c, chce); c.imp.layers.mask = chce ? 1 : 0; }
       if (c.bld) { BM.add(c.bld); const q = this.D.get(c.bld), chce = v && d > BUD + (q ? 0 : REZ); if (q && !chce) this.domVon(c.bld); else if (!q && chce && (land.fast || performance.now() - t0 < 1.2)) this.D.set(c.bld, this.dom(c.bld)); }
     }
@@ -164,10 +167,10 @@ export class BalikTrate {
   }
   /** podvaly a trolej sa kreslia len do určitej vzdialenosti */
   zblizka(p) { const { o } = p; if (o.blizko && !p.k) { p.k = this.vezmi(o, false); if (p.k) { o.vBaliku = true; o.visible = false; } } else if (!o.blizko && p.k) { this.von(p.k); p.k = null; o.vBaliku = false; } }
-  uber(g, q) { for (const k of q.K) this.von(k); for (const { o, k } of q.P) { if (k) this.von(k); o.vBaliku = false; o.visible = !!o.blizko; } for (const o of q.O) { o.vBaliku = false; o.visible = true; } this.G.delete(g); }
+  uber(g, q) { g.nic = false; for (const k of q.K) this.von(k); for (const { o, k } of q.P) { if (k) this.von(k); o.vBaliku = false; o.visible = !!o.blizko; } for (const o of q.O) { o.vBaliku = false; o.visible = true; } this.G.delete(g); }
   update(cam, dt) {
-    const T = new Set(), t0 = performance.now(), { w } = this, noc = w.night > 0.4; if (noc !== this.jeNoc) { this.jeNoc = noc; for (const b of this.B.values()) if (b.noc) { b.skryty = !noc; for (const q of b.L) q.mesh.visible = noc; } }
-    for (const g of w.loaded.values()) { T.add(g); let q = this.G.get(g); if (!q) { if (this.G.size && performance.now() - t0 > 2) continue; this.pridaj(g); q = this.G.get(g); } for (const p of q.P) this.zblizka(p); }
+    let i = 0; this.kolo = (this.kolo || 0) + 1; const T = new Set(), t0 = performance.now(), { w } = this, noc = w.night > 0.4; if (noc !== this.jeNoc) { this.jeNoc = noc; for (const b of this.B.values()) if (b.noc) { b.skryty = !noc; for (const q of b.L) q.mesh.visible = noc; } }
+    for (const g of w.loaded.values()) { T.add(g); let q = this.G.get(g); if (!q) { if (this.G.size && performance.now() - t0 > 2) continue; this.pridaj(g); q = this.G.get(g); oznac(g); } else if ((i++ & 7) === (this.kolo & 7)) oznac(g); for (const p of q.P) this.zblizka(p); }
     for (const [g, q] of this.G) if (!T.has(g)) this.uber(g, q);
     if ((this.tU += dt) > 5) { this.tU = 0; for (const [k, h] of this.H) if (!h.K.size) { h.zahod(); this.H.delete(k); } for (const b of this.B.values()) b.uprac(); }
   }
