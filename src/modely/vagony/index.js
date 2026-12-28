@@ -79,7 +79,7 @@ export const SUPRAVY = [
   { id: 'nocny', nazov: 'Nočný rýchlik, 8 vozňov', voz: ['B', 'BC', 'BDS', 'LE', 'LE', 'WL', 'WL', 'AUT'] },
   { id: 'moderny', nazov: 'Klimatizovaný rýchlik, 8 vozňov', voz: ['BDT', 'BDT', 'BDT', 'BEE', 'BEE', 'BDT', 'ARP', 'APE'] },
   { id: 'expres', nazov: 'Expres s dlhými vozňami, 9 vozňov', voz: ['BMP', 'BMP', 'BMP', 'BMP', 'BDG', 'BEE', 'WRM', 'AMP', 'AMP'] },
-  { id: 'kombinovany', nazov: 'Rýchlik s poštou, 6 vozňov', voz: ['DS', 'BDT', 'BDT', 'B', 'BC', 'AB'] },
+  { id: 'kombinovany', nazov: 'Rýchlik so služobným vozňom, 6 vozňov', voz: ['DS', 'BDT', 'BDT', 'B', 'BC', 'AB'] },
   { id: 'nakladny', nazov: 'Nákladný vlak, 16 vozňov', voz: ['EAS', 'EAS', 'EAS', 'FAL', 'FAN', 'ZAS', 'ZAE', 'ZAS', 'HAB', 'HBB', 'SGS', 'SGS', 'RES', 'SNP', 'LAA', 'LAS'] },
   { id: 'uhlie', nazov: 'Uhoľný vlak, 18 vozňov', voz: [...Array(9).fill('EAS'), ...Array(9).fill('EAM')] },
   { id: 'vysypne', nazov: 'Uhoľný vlak z výsypných vozňov, 16 vozňov', voz: Array(16).fill('FAL') },
