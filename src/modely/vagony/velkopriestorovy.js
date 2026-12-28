@@ -31,8 +31,4 @@ function vozen(prva, N) {
 }
 export const velkopriestorovy = { id: 'B', nazov: 'Veľkopriestorový vozeň 2. triedy', napis: ['2', 'B  2. trieda'], obsad: 0.6, ...vozen(false) };
 export const prvaVelko = { id: 'AP', nazov: 'Veľkopriestorový vozeň 1. triedy', napis: ['1', 'A  1. trieda'], obsad: 0.45, ...vozen(true) };
-export const novyVelko = { id: 'BDT', nazov: 'Klimatizovaný veľkopriestorový vozeň 2. triedy', napis: ['2', 'Bdteer  bicykle, Wi-Fi'], novy: true, obsad: 0.6, ...vozen(false, { rad: 9, bic: true }) };
-export const novyPrva = { id: 'APE', nazov: 'Klimatizovaný vozeň 1. triedy', napis: ['1', 'Apeer  1. trieda'], novy: true, obsad: 0.45, ...vozen(true, { rad: 10 }) };
-export const bistro = { id: 'ARP', nazov: 'Vozeň 1. triedy s bistrom', napis: ['1', 'ARpeer  bistro'], novy: true, obsad: 0.45, ...vozen(true, { rad: 5, bar: true }) };
-export const dlhyVelko = { id: 'BMP', nazov: 'Dlhý veľkopriestorový vozeň 2. triedy', napis: ['2', 'Bmpeer  Wi-Fi'], novy: true, obsad: 0.6, ...vozen(false, { rad: 11, len: 26.4, mass: 43000 }) };
 export const dlhyPrva = { id: 'AMP', nazov: 'Dlhý veľkopriestorový vozeň 1. triedy', napis: ['1', 'Ampeer  1. trieda'], novy: true, obsad: 0.45, ...vozen(true, { rad: 9, R: 2.2, len: 26.4, mass: 49000, sklo: true }) };

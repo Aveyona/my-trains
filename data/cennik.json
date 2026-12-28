@@ -214,7 +214,7 @@
    "o": 1
   },
   "WL": {
-   "n": "Lôžkový vozeň",
+   "n": "Lôžkový vozeň WLAB",
    "c": 12900,
    "o": 1
   },
@@ -229,22 +229,22 @@
    "o": 1
   },
   "BDT": {
-   "n": "Klimatizovaný veľkopriestorový vozeň 2. triedy",
+   "n": "Vozeň Bdteer 2. triedy s bistro zónou",
    "c": 10500,
    "o": 1
   },
   "APE": {
-   "n": "Klimatizovaný vozeň 1. triedy",
+   "n": "Vozeň Apeer 1. triedy",
    "c": 12900,
    "o": 1
   },
   "ARP": {
-   "n": "Vozeň 1. triedy s bistrom",
+   "n": "Vozeň ARpeer 1. triedy s bistrom",
    "c": 14100,
    "o": 1
   },
   "BMP": {
-   "n": "Dlhý veľkopriestorový vozeň 2. triedy",
+   "n": "Vozeň Bmpeer 2. triedy",
    "c": 11400,
    "o": 1
   },
