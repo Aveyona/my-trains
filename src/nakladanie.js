@@ -106,15 +106,21 @@ function dopravnik(st, vy, L, co = [0xd9b45a, 0xc9a24a]) {
   const sp = vy ? [k * (D - 1.42), 0.42, 0] : [st * 1.5, 0.42, -(3.3 + L / 2 - 1.1)], dolA = vy ? [k * 0.3, 2.42, 0] : [st * 0.5, 2.42, 0.1], dolM = vy ? null : [st * 1.5, 1.2, -2.3], s = vy ? pas(sp, dolA, 0.42) : pas(sp, dolM, 0.42), s2 = dolM && pas(dolM, dolA, 0.42); c.box(sp[0], sp[1] + 0.02, sp[2], 0.6, 0.12, 0.9, Z); G.add(mesh(c));
   const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffa11a, fog: false })); f.position.set(-0.5, 2.68, 1.3); G.add(f); Object.assign(G.userData, { maj: f, pasy: [h, s, s2].filter(Boolean), hor: [hor[0], HR - 0.32, hor[2]], sp: [sp[0] - (vy ? -k * 0.25 : st * 0.25), 0.8, sp[2]], fp: 0 }); return G;
 }
+/** vysokozdvižný vozík s vodičom: W = celý, V = vidlice (výška), nes = paleta na vidliciach; predok = −z */
+function vysokozdvih() {
+  MAT = MAT || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 });
+  const W = new THREE.Group(), w = new Builder(); w.box(0, 0.5, 0.35, 1.0, 0.5, 1.5, 0xd9611c).box(0, 0.62, 1.05, 1.02, 0.7, 0.34, DK).box(0, 0.86, 0.45, 0.5, 0.12, 0.5, DK).box(0, 1.12, 0.72, 0.48, 0.5, 0.1, DK).box(0, 1.96, 0.35, 1.0, 0.05, 1.1, DK); for (const x of [-0.46, 0.46]) { w.rod([x, 0.7, -0.15], [x, 1.95, -0.1], 0.03, DK, 6).rod([x, 0.9, 0.9], [x, 1.95, 0.85], 0.03, DK, 6); for (const z of [-0.2, 0.85]) w.rod([x * 0.92, 0.22, z], [x * 1.12, 0.22, z], 0.22, 0x17181a, 18); w.box(x * 0.62, 1.05, -0.5, 0.08, 1.95, 0.1, 0x4a5053); } w.box(0, 1.95, -0.5, 0.64, 0.08, 0.1, 0x4a5053).rod([0, 0.95, 0.05], [0, 1.2, 0.18], 0.02, DK, 6); W.add(mesh(w)); const V = new THREE.Group(), v = new Builder(); v.box(0, 0.35, -0.58, 0.8, 0.6, 0.05, DK); for (const x of [-0.22, 0.22]) v.box(x, 0.07, -1.15, 0.11, 0.045, 1.1, 0x4a5053); V.add(mesh(v)); const c = new Builder(); paleta(c, 0, 0.03, -1.2, HL); const nes = mesh(c); nes.visible = false; V.add(nes); W.add(V);
+  { const h = sprievodca(MAT, { hore: 0x2459a6, dole: 0x23262b, ciapka: 0xe3a81c, uniforma: 0, prazdne: 1 }); h.children[2].rotation.x = h.children[3].rotation.x = 1.45; h.children[4].rotation.x = h.children[5].rotation.x = 0.9; h.position.set(0, 0.06, 0.5); W.add(h); }
+  const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 7), new THREE.MeshBasicMaterial({ color: 0xffa11a, fog: false })); f.position.set(0.3, 2.04, 0.7); W.add(f); 
+  return { W, V, nes, maj: f };
+}
 /** plošinový vozeň s paletami, mostík k vlaku a vysokozdvižný vozík; počiatok je pri dverách vozňa */
 const PAL = []; for (let i = 4; i >= 0; i--) for (const x of [0.62, -0.62]) PAL.push([x, -4.6 - i * 1.3]);
 function plosina(st) {
   MAT = MAT || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 }); const G = new THREE.Group(), k = -st, L = 14.6, zc = -4.3, r = ram(L, 0x3f5f4a), d = mesh(r); r.p.length = 0; d.position.z = zc; G.add(d); const b = new Builder(); b.box(0, 1.2, zc, 2.7, 0.06, L - 1.3, 0x6b5136); for (const z of [-4.2, 4.2]) { const B = podvozok(); B.position.z = zc + z; G.add(B); } for (const z of [zc - 6.6, zc + 6.6]) b.box(0, 1.42, z, 2.6, 0.4, 0.06, ZL); G.add(mesh(b));
   const M = new THREE.Group(), m = new Builder(); M.position.set(k * 1.32, 1.21, 0); m.box(k * 1.0, 0, 0, 2.05, 0.05, 1.7, 0x8d9394); for (const z of [-0.84, 0.84]) m.box(k * 1.0, 0.05, z, 2.05, 0.08, 0.04, ZL); M.add(mesh(m)); G.add(M);
   const p = new Builder(); p.casti = []; for (const [x, z] of PAL) { paleta(p, x, 1.23, z, HL); p.casti.push(p.p.length / 3); } const P = mesh(p); G.add(P);
-  const W = new THREE.Group(), w = new Builder(); w.box(0, 0.5, 0.35, 1.0, 0.5, 1.5, 0xd9611c).box(0, 0.62, 1.05, 1.02, 0.7, 0.34, DK).box(0, 0.86, 0.45, 0.5, 0.12, 0.5, DK).box(0, 1.12, 0.72, 0.48, 0.5, 0.1, DK).box(0, 1.96, 0.35, 1.0, 0.05, 1.1, DK); for (const x of [-0.46, 0.46]) { w.rod([x, 0.7, -0.15], [x, 1.95, -0.1], 0.03, DK, 6).rod([x, 0.9, 0.9], [x, 1.95, 0.85], 0.03, DK, 6); for (const z of [-0.2, 0.85]) w.rod([x * 0.92, 0.22, z], [x * 1.12, 0.22, z], 0.22, 0x17181a, 18); w.box(x * 0.62, 1.05, -0.5, 0.08, 1.95, 0.1, 0x4a5053); } w.box(0, 1.95, -0.5, 0.64, 0.08, 0.1, 0x4a5053).rod([0, 0.95, 0.05], [0, 1.2, 0.18], 0.02, DK, 6); W.add(mesh(w)); const V = new THREE.Group(), v = new Builder(); v.box(0, 0.35, -0.58, 0.8, 0.6, 0.05, DK); for (const x of [-0.22, 0.22]) v.box(x, 0.07, -1.15, 0.11, 0.045, 1.1, 0x4a5053); V.add(mesh(v)); const c = new Builder(); paleta(c, 0, 0.03, -1.2, HL); const nes = mesh(c); nes.visible = false; V.add(nes); W.add(V);
-  { const h = sprievodca(MAT, { hore: 0x2459a6, dole: 0x23262b, ciapka: 0xe3a81c, uniforma: 0, prazdne: 1 }); h.children[2].rotation.x = h.children[3].rotation.x = 1.45; h.children[4].rotation.x = h.children[5].rotation.x = 0.9; h.position.set(0, 0.06, 0.5); W.add(h); }
-  const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 7), new THREE.MeshBasicMaterial({ color: 0xffa11a, fog: false })); f.position.set(0.3, 2.04, 0.7); W.add(f); G.add(W); Object.assign(G.userData, { maj: f, M, P, casti: p.casti, W, V, nes, k }); return G;
+  const { W, V, nes, maj: f } = vysokozdvih(); G.add(W); Object.assign(G.userData, { maj: f, M, P, casti: p.casti, W, V, nes, k }); return G;
 }
 const POLOHA_D = 4.72;
 let _s = null; const SKLO = () => _s || (_s = new THREE.MeshStandardMaterial({ color: 0x20333a, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.5, depthWrite: false }));
@@ -217,4 +223,4 @@ export class Nakladanie {
 }
 const V3 = new THREE.Vector3(), druh = (w) => w.t.m.zaklad || w.t.m.id;
 // pre prehľad modelov v administrácii (katalog.js)
-export { bager, cerpadlo, dopravnik, plosina, PRACE };
+export { vysokozdvih, bager, cerpadlo, dopravnik, plosina, PRACE };
