@@ -1,5 +1,7 @@
 // AI vlaky v krajine: vlaky z grafikonu okolo hráča idú po skutočných koľajach (assets/trate.json) presne podľa hodín.
 // Pred hráčom, haváriou a pred obsadenou jednokoľajkou samy zastavia; keď sa to nedá stihnúť, zrazia sa.
+import { hybStieracmi } from './modely/rusne/stierac.js';
+import { DAZD } from './auta.js';
 import * as THREE from 'three';
 import { Vlak } from './vlak.js';
 import { jeVozen, zaMotorom, pushPull, PUSHPULL } from './kategorie.js';
@@ -131,7 +133,7 @@ export class AiVlaky {
     const M = []; for (const [id, g] of [...this.V, ...this.vraky]) if (g.ok && g.vrak && g.hv) { const b = g.hv.zad ? (g.V.voz[g.V.voz.length - 1] || { G: g.L.body }).G.position : g.L.body.position; M.push([id, b.x, b.y, b.z, g.hv.ohen ? g.hv.sila || 0.5 : 0.12, g.hv.ohen]); } if (S.havaria) { const b = S.havaria.miesto; M.push(['ja', b.x, b.y, b.z, S.havaria.sila, 1]); } this.dym.update(M, dt, 1 - this.h.noc() * 0.85);
   }
   kresli(g, v, dt, hv) {
-    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, 1, g.w); g.V.pose(g.dist, g.w, v); g.V.blizko(this.h.cam); if (g.L.model) dialka(g, this.h.scene, hv ? null : this.h.cam);
+    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, 1, g.w); g.V.pose(g.dist, g.w, v); hybStieracmi(g.L, dt, DAZD.value, v < 0); g.V.blizko(this.h.cam); if (g.L.model) dialka(g, this.h.scene, hv ? null : this.h.cam);
     if (hv) { const s = hv.stav && (hv.stav[g.kto] || hv.stav[g.T && g.T.id]) || {}; g.hv = { sila: hv.sila ?? 0.5, zad: s.zad }; const L = [[g.L.body, g.L.head, ...g.L.bogies], ...g.V.voz.map((w) => [w.G, ...w.B])]; if (hv.prace >= 2) { this.vidno(g, false); g.hv = null; return; } g.hv.ohen = hv.prace ? 0 : 1; for (const l of g.L.lamps || []) l.white.visible = l.red.visible = false; if (g.L.halo) g.L.halo.visible = false; vykolaj(s.zad ? L.reverse() : L, g.hv.sila, s.strana || 1); }
   }
   /** vraky vlakov hráčov, polohu poslal hráč pri havárii */

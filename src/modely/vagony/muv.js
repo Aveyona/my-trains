@@ -17,7 +17,7 @@ export function ramMuv(b, { ramF, plosF, pruhy }, prives) {
   if (prives) { b.box(0, YP - 0.02, (Z0 + K) / 2, 2.5, 0.05, K - Z0, plosF); for (const s of [-1, 1]) for (const z of [-3.1, 0, 3.1]) b.box(s * 1.2, YP + 0.2, z, 0.07, 0.42, 0.07, ramF); return; }
   b.box(0.1, 0.72, 0.5, 0.7, 0.34, 1.4, 0x33383a).rod([0.1, 0.5, 0.5], [0.1, 0.5, 2.0], 0.05, 0x55595b, 10).box(-0.72, 0.78, -0.4, 0.4, 0.3, 0.9, 0x3a4043).rod([0.75, 0.76, -1.2], [0.75, 0.76, -0.2], 0.14, 0x4a5053, 14).rod([-0.9, 0.55, 1.2], [-0.9, 0.55, 1.9], 0.05, 0x5a3a2a, 8);
 }
-function kabinaMuv(b, sk, { telo, hore }) {
+function kabinaMuv(b, sk, { telo, hore, stier }) {
   // kabína: plné spodné steny, stĺpiky, nadokenný pás, strecha s okapom
   const pas = (y0, y1, col) => { for (const s of [-1, 1]) { const zt = (y) => (y <= YO ? Z1 : Z1 + (ZS - Z1) * (y - YO) / (YH - YO)); os2(b, [s * X, y0, Z0], [s * X, y0, zt(y0)], [s * X, y1, zt(y1)], [s * X, y1, Z0], col); } };
   const celo = (x0, x1, y0, y1, col, o = 0) => { const z = (y) => (y <= YO ? Z1 : Z1 + (ZS - Z1) * (y - YO) / (YH - YO)) + o; os2(b, [x0, y0, z(y0)], [x1, y0, z(y0)], [x1, y1, z(y1)], [x0, y1, z(y1)], col); };
@@ -27,7 +27,7 @@ function kabinaMuv(b, sk, { telo, hore }) {
   // sklá s gumou
   const okno = (P) => { sk.quad(...P, 0xffffff); for (let i = 0; i < 4; i++) b.rod(P[i], P[(i + 1) % 4], 0.014, CI, 5); }, zc = (y) => Z1 + (ZS - Z1) * (y - YO) / (YH - YO) + 0.004;
   for (const s of [-1, 1]) { const [y0, y1] = [YO + 0.04, YH - 0.03]; for (const [a, c] of [[Z0 + 0.12, 1.34], [1.5, 2.26], [2.39, 2.98]]) okno([[s * X, y0, a], [s * X, y0, c + (c > 2.9 ? 0.1 : 0)], [s * X, y1, c], [s * X, y1, a]]); okno([[s * 0.07, y0, zc(y0)], [s * 1.06, y0, zc(y0)], [s * 1.06, y1, zc(y1)], [s * 0.07, y1, zc(y1)]]); okno([[s * 0.11, y0, Z0 - 0.03], [s * 1.02, y0, Z0 - 0.03], [s * 1.02, y1, Z0 - 0.03], [s * 0.11, y1, Z0 - 0.03]]);
-    b.rod([s * 0.62, YH, zc(YH) + 0.03], [s * 0.42, YO + 0.2, zc(YO + 0.2) + 0.03], 0.011, CI, 5);
+    if (!stier) b.rod([s * 0.62, YH, zc(YH) + 0.03], [s * 0.42, YO + 0.2, zc(YO + 0.2) + 0.03], 0.011, CI, 5);
     // dvere, madlo, stupienok
     for (const z of [1.44, 2.32]) b.box(s * (X + 0.006), 1.95, z, 0.012, 1.6, 0.016, CI); b.box(s * (X + 0.02), 1.85, 1.56, 0.03, 0.03, 0.12, SV).rod([s * (X + 0.05), 1.5, 2.4], [s * (X + 0.05), 2.4, 2.4], 0.012, SV, 7).box(s * 1.24, 0.62, 1.88, 0.2, 0.03, 0.5, 0x3a3e40).box(s * 1.24, 0.76, 1.66, 0.02, 0.28, 0.02, 0x3a3e40).box(s * 1.24, 0.76, 2.1, 0.02, 0.28, 0.02, 0x3a3e40);
     // reflektory a červené svetlá na streche vpredu aj vzadu

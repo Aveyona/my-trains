@@ -47,7 +47,7 @@ function polovica() {
     b.box(s * 1.476, 2.02, Z(5.76), 0.012, 0.2, 0.13, 0x20262a).box(s * 1.476, 1.12, Z(5.7), 0.012, 0.24, 0.24, 0x1a2026); // tabuľky pri dverách
     // čelo: žlté rámy okien, stierače, madlá, svetlá
     const v = T(okno.celne(s, 0.014, -0.03)), d = T(okno.celne(s, 0.014, 0.045)); for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; plocha(b, [v[k], v[n], d[n], d[k]], ZL1, cK); } obvod(b, T(okno.celne(s, 0.012, 0.045)), 0.014, RUB, 6); obvod(b, v, 0.01, ZL1, 6); plocha(sk, T(okno.celne(s, -0.004, 0.04)), 0xffffff, cK);
-    const C = (px, y, o) => [s * px, y, Z(zf(y) + o)]; b.rod(C(0.74, 2.66, 0.05), C(0.52, 3.0, 0.045), 0.011, DK).rod(C(0.79, 2.66, 0.05), C(0.55, 3.02, 0.045), 0.009, DK).rod(C(0.42, 2.84, 0.035), C(0.62, 3.36, 0.03), 0.013, DK).rod(C(0.52, 3.0, 0.045), C(0.5, 3.05, 0.03), 0.014, DK).box(s * 0.76, 2.6, Z(zf(2.6) + 0.03), 0.16, 0.1, 0.05, ZE);
+    const C = (px, y, o) => [s * px, y, Z(zf(y) + o)]; b.box(s * 0.76, 2.6, Z(zf(2.6) + 0.03), 0.16, 0.1, 0.05, ZE);
     b.rod(C(0.34, 2.6, 0.05), C(0.62, 2.6, 0.05), 0.013, 0xc9cdcc, 6).rod(C(0.92, 2.6, 0.05), C(1.18, 2.6, 0.05), 0.013, 0xc9cdcc, 6); for (const px of [0.36, 0.6, 0.94, 1.16]) b.rod(C(px, 2.6, 0.05), C(px, 2.6, 0), 0.009, 0xc9cdcc, 5);
     for (const px of [0.74, 1.02]) b.rod([s * px, 1.6, Z(7.8)], [s * px, 1.6, Z(7.91)], 0.13, 0x232628, 22).rod([s * px, 1.6, Z(7.9)], [s * px, 1.6, Z(7.916)], 0.1, 0xb9bdbb, 22);
     // čelník, nárazníky, hadice, pluh so žltočiernym pruhom

@@ -1,4 +1,6 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
+import { hybStieracmi } from './modely/rusne/stierac.js';
+import { DAZD } from './auta.js';
 import { bezHala } from './svetla.js';
 import { hodHtml } from './hodnotenie.js';
 import { pozvankyHtml, ROLE } from './spolocne.js';
@@ -120,7 +122,7 @@ export class Online {
     if (q.gr !== g.gr) { if (g.gr !== undefined || q.gr) { if (g.gr !== undefined) this.h.obnovVzhlad([q.d.rus, ...q.d.voz]); } g.gr = q.gr || 0; }
     const fa = JSON.stringify(q.fa); if (fa !== g.fa) { g.fa = fa; this.h.natri(g.L, q.fa); } this.h.stopy.cudzie(g.L, q.d.pk || 0);
     const v = sleduj(g.V, g.N, q.d, this.vek(q), dt), ok = v !== null; g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); if (!ok) { if (g.pr) { g.pr.zrus(); g.pr = null; } return; }
-    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, q.d.f, g.w); g.V.pose(g.dist, g.w, v); cudzia(g, this, g.V, g.N, q.d, v, dt); g.V.blizko(this.h.cam);
+    g.dist += Math.abs(v) * dt; g.w += v * dt / this.h.spec().wheel; this.h.polozLoko(g.L, g.V, q.d.f, g.w); g.V.pose(g.dist, g.w, v); hybStieracmi(g.L, dt, DAZD.value, v < 0); cudzia(g, this, g.V, g.N, q.d, v, dt); g.V.blizko(this.h.cam);
   }
 
   // ---------------------------------------------------------------- sledovanie hráča

@@ -42,7 +42,7 @@ function exterier(M) {
     plocha(b, [[s * W, YS, e * ZK], [s * W, YS, e * zv(W)], [s * W, 3.52, e * zv(W)]], HO, c);
     // čelné sklo, stierač, bočné okná
     { const O = okno.celne(s, 0.006).map(E); sklo(CEL, (q) => plocha(sk, q.map(([x, y]) => E([s * x, y, zf(x, y) - 0.012])), 0xffffff, c)); lano(b, O, 0.02, RUB, 6, true); lano(b, okno.celne(s, 0.02).map(E), 0.007, 0xb9bdbb, 5, true);
-      const B = (x, y, o) => E([s * x, y, zf(x, y) + o]); b.rod(B(0.62, 2.78, 0.05), B(0.42, 3.12, 0.05), 0.01, DK).rod(B(0.3, 2.9, 0.035), B(0.53, 3.33, 0.035), 0.011, DK).rod(B(0.62, 2.78, 0), B(0.62, 2.78, 0.06), 0.018, DK); }
+    }
     for (const f of ['dvere', 'bocne']) { const O = okno[f](s, 0.004).map(E); lano(b, O, 0.02, RUB, 6, true); lano(b, okno[f](s, 0.016).map(E), 0.008, 0xb9bdbb, 5, true); sklo(okno[f](1, 0).map((p) => [p[2], p[1]]), (q) => plocha(sk, q.map(([z, y]) => [s * (W - 0.012), y, e * z]), 0xffffff, [0, 3, e * 6.4])); }
     // dvere, madlá, stúpačky
     for (const z of [5.77, 6.46]) b.box(s * 1.483, 2.45, e * z, 0.014, 1.78, 0.02, RUB); b.box(s * 1.483, 3.445, e * 6.115, 0.014, 0.018, 0.7, RUB).box(s * 1.485, 1.62, e * 6.115, 0.02, 0.02, 0.68, RUB).box(s * 1.5, 2.1, e * 6.34, 0.04, 0.03, 0.12, CH); for (const z of [5.68, 6.52]) { lano(b, [[1.48, 1.75], [1.55, 1.8], [1.55, 2.62], [1.48, 2.68]].map(([x, y]) => [s * x, y, e * z]), 0.015, AL, 7); }

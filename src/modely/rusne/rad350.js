@@ -72,7 +72,7 @@ function exterier() {
   for (const e of [-1, 1]) {
     // čelné okná
     const S = (x, t, o) => { const y = 2.62 + 1.28 * t; return [x, y + o * 0.58, e * (zf(y) + o * 0.81)]; }, pane = (B, x0, x1, t0, t1, o, c) => out(B, [S(x0, t0, o), S(x1, t0, o), S(x1, t1, o), S(x0, t1, o)], c, [0, 2, 0]);
-for (const s of [-1, 1]) { pane(b, s * 0.05, s * 1.13, 0.085, 0.122, 0.012, RUB); pane(b, s * 0.05, s * (okX(3.72) + 0.01), 0.832, 0.868, 0.012, RUB); const p = S(s * 0.75, 0.05, 0.05), q = S(s * 0.35, 0.55, 0.05); b.rod(p, q, 0.012, DK); b.rod(S(s * 0.2, 0.2, 0.045), S(s * 0.48, 0.78, 0.045), 0.012, DK); b.rod([s * 1.12, 2.5, e * 8.03], [s * 0.35, 2.5, e * 8.05], 0.015, 0xdfe2e0, 7); }
+for (const s of [-1, 1]) { pane(b, s * 0.05, s * 1.13, 0.085, 0.122, 0.012, RUB); pane(b, s * 0.05, s * (okX(3.72) + 0.01), 0.832, 0.868, 0.012, RUB); b.rod([s * 1.12, 2.5, e * 8.03], [s * 0.35, 2.5, e * 8.05], 0.015, 0xdfe2e0, 7); }
     // horný reflektor
     b.box(0, 3.86, e * 7.36, 0.52, 0.22, 0.44, 0x9b9f9f); b.box(0, 3.99, e * 7.2, 0.5, 0.05, 0.6, KA);
     // dvojité svetlomety a tabuľka

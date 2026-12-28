@@ -9,6 +9,7 @@ import { Sky } from './sky.js';
 import { Grafikon, druhMisie } from './grafikon.js';
 import { AiVlaky, TUK } from './ai.js';
 import { Stierace } from './stierace.js';
+import { rozmery, lista, skrina } from './modely/rusne/stierac.js';
 import { halo, svetla } from './svetla.js';
 import { teplo } from './kraj.js';
 import { Dotyk } from './dotyk.js';
@@ -247,7 +248,7 @@ function start(data, napD) {
   const mozeRv = () => !!vlak.riadiaci && pushPull(model.zaklad || model.id), vedie = () => (S.rv && vlak.riadiaci ? vlak.riadiaci.G : loco.body);
   function setRv(on) {
     if (!!S.rv === !!on) return; const s = loco.spots[1], G = on ? rvG : loco.head; scene.add(rvG);
-    if (on) { cabR = cabR || kabina951(); stierR = stierR || new Stierace(cabR); cabL = cab; stierL = stier; cab = cabR; stier = stierR; S.flip = -1; if (s) s.userData.z = s.position.z; } else { cab = cabL; stier = stierL; S.flip = 1; S.sit = S.sit >= 0 || !vlak.car ? 0 : S.sit; }
+    if (on) { cabR = cabR || kabina951(); stierR = stierR || new Stierace(cabR, '671'); cabL = cab; stierL = stier; cab = cabR; stier = stierR; S.flip = -1; if (s) s.userData.z = s.position.z; } else { cab = cabL; stier = stierL; S.flip = 1; S.sit = S.sit >= 0 || !vlak.car ? 0 : S.sit; }
     S.rv = on ? 1 : 0; if (s) { s.position.z = on ? 13.4 : s.userData.z; G.add(s, s.target); } if (prv.obnov) prv.obnov(); locs();
   }
   const diel = () => (S.rv ? vedie() : cab.sek > 1 ? dielSek(loco, cab.sek).body : cab.dvojity && cab.sek !== (S.flip > 0 ? 0 : 1) ? loco.par.body : loco.body);
@@ -693,6 +694,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   let obd = ''; function obdobieKrajiny() { const r = pocasie.rok(); if (r === obd) return; const prve = !obd; obd = r; setRok(r); POC.uRok.value.set(r === 'zima' ? 1 : 0, r === 'jesen' ? 1 : 0, r === 'jar' ? 1 : 0); trees.rok(r); grass.rok(); if (!prve) { land.reset(); land.fRe = true; grass.clear(); } }
   /** počasie: online platí skutočné, vo voľnej jazde výber z menu */
   let tPr = 0, tO = 0, tip = false; function pocasieKrok(dt) {
+    if (S.run && !(S.view === 0 && !vlak.car)) { const a = pocasie.a || {}; stier.update(dt, S.stier || 0, a.dazd || 0, a.sneh || 0, 1 - sky.night * 0.86, sky.u.hor.value); } if (loco.stier) loco.stier.forEach((c, i) => c.nastav(i === (S.flip < 0 ? loco.stier.length - 1 : 0) ? stier.faza : 0));
     if (S.view === 0 && !vlak.car) { const a = pocasie.a || {}, t = S.front && tunnel(); stier.u.uR.value = prist.rosa; if (stier.update(dt, S.stier || 0, t ? 0 : a.dazd || 0, t ? 0 : a.sneh || 0, 1 - sky.night * 0.86, sky.u.hor.value)); if (!tip && S.run && !S.stier && ((a.dazd || 0) > 0.15 || (a.sneh || 0) > 0.15) && S.t > 6) { tip = true; toast('Na sklo padá ' + (a.sneh > 0.15 ? 'sneh' : 'dážď') + ', stierače zapneš klávesom <b>D</b>.'); } }
     const real = S.run && (S.online || !!S.plne || (!!S.sleduj && S.sleduj !== 'zaznam')); if (real !== pocasie.real) { pocasie.real = real; pocasie.a = null; obdobieKrajiny(); if (vPretekoch() || S.sleduj === 'zaznam') obloha(); else setHour(real ? 'teraz' : sel.hour); }
     if ((tO += dt) > 40) { tO = 0; if (vPretekoch() || S.sleduj === 'zaznam') obloha(); else if (real || sel.hour === 'teraz') setHour('teraz'); else obloha(); } if (S.ready && net.raw) pocasie.nacitaj(net.raw.lon + center.x / net.raw.kx, net.raw.lat - center.z / net.raw.ky, center.y + POC.uAlt.value); if (pocasie.update(dt, cam, center.y + POC.uAlt.value, !!(S.run && S.front && tunnel()))) obloha();
@@ -988,7 +990,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
   addEventListener('resize', size); app.dataset.view = 0; app.dataset.map = mapMode; app.classList.add('mt-inmenu');
   obdobieKrajiny(); setHour(sel.hour); quality(); mark(); markR(); if (loading === 0) goTo(teplá, true); look.oy = 0.62; look.op = 0.12; look.dist = 21;
-  window.MYTN = { dvory, krdel, vozPl, zapasT, cvicenie, dedina, stavba, oslava, dazdT, pocasie, spajTrat, nocT, trh, priVode, pochodz, zver, cataT, zivotD, reakcie, leto, idVlak, zaned, cata, posk, get stier() { return stier; }, vrtulnik, podV, lesP, zima, naPoli, strojePole, fotografi, vozickar, pesV, revizor, stojaci, Vlak, striedR, casnik, posLudia, zverT, hlasyL, priDomoch, tocne, nasypky, hlasyZv, opravy, usporit, vagon, zazn, spol, kartaR, nasl, neh, zivot, hodn, zrazkyV, jazda1, physics, spec: () => SPEC, get peso() { return peso; }, blizko, technika, vozneZ, miesta, ruch, S, rozhlas, radio, get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, posunU, udal, zasah, cesta, start, cestujuci, zver, vypravca, sprv, depo, get loco() { return loco; }, RUSNE, zrk, poruchy, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, parkovanie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, loko, stop: false };
+  window.MYTN = { stierace: { rozmery, lista, skrina, T: THREE }, dvory, krdel, vozPl, zapasT, cvicenie, dedina, stavba, oslava, dazdT, pocasie, spajTrat, nocT, trh, priVode, pochodz, zver, cataT, zivotD, reakcie, leto, idVlak, zaned, cata, posk, get stier() { return stier; }, vrtulnik, podV, lesP, zima, naPoli, strojePole, fotografi, vozickar, pesV, revizor, stojaci, Vlak, striedR, casnik, posLudia, zverT, hlasyL, priDomoch, tocne, nasypky, hlasyZv, opravy, usporit, vagon, zazn, spol, kartaR, nasl, neh, zivot, hodn, zrazkyV, jazda1, physics, spec: () => SPEC, get peso() { return peso; }, blizko, technika, vozneZ, miesta, ruch, S, rozhlas, radio, get spojenie() { return spojenie; }, usekyMiest, kolajePri, odprac, spr, posunU, udal, zasah, cesta, start, cestujuci, zver, vypravca, sprv, depo, get loco() { return loco; }, RUSNE, zrk, poruchy, prist, prv, cabCam, mapa, ai, navest, havaria, get graf() { return graf; }, pocasie, sky, POC, obdobieKrajiny, get online() { return online; }, scene, vlak, snd, cars, okolie, parkovanie, cam, goTo, choose, get cab() { return cab; }, S, net, act, step, draw, info, I, look, place, setHour, world, land, trees, renderer, sel, center, loko, stop: false };
   if (!CFG.test) requestAnimationFrame((t) => { last = t; loop(t); });
   else { window.MYTN.go = () => M('go').click(); }
 }
