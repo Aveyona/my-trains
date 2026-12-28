@@ -22,6 +22,25 @@ export function vidno(R, fr, o, cam) {
 }
 /** vykoná f a vráti počet vecí, ktoré sa ešte nenakreslili */
 export function lenivo(R, f, prvych = 4, naraz = NARAZ) {
-  const st = [R.lenive, R.caka]; R.lenive = true; R.caka = 0; R.nehotove = nehotove(R); R.prvych = prvych; R.naraz = naraz; R.davka = prvych > 4 ? Infinity : DAVKA; R.smie = smie; R.vidno = vidno; try { f(); } finally { const n = R.caka; [R.lenive, R.caka] = st; R.poslCaka = n; } return R.poslCaka;
+  const st = [R.lenive, R.caka]; R.lenive = true; R.caka = 0; R.prvych = prvych; R.naraz = naraz; R.davka = prvych > 4 ? Infinity : DAVKA; R.smie = smie; R.vidno = vidno; R.hotovy = hotovy; zahrej(R, prvych > 4 ? 6 : 2); R.nehotove = nehotove(R); try { f(); } finally { const n = R.caka; [R.lenive, R.caka] = st; R.poslCaka = n; } return R.poslCaka;
 }
-export const nehotove = (R) => R.info.programs.reduce((a, p) => a + (p.uzPouzity || p.isReady() ? 0 : 1), 0);
+/** Ovládač karty dokončí program až pri jeho prvom kreslení, čo zastavilo obraz aj na sekundu. Hotový program sa preto najprv použije nanečisto
+ *  (mimo obrazu, najradšej pod obrazovkou načítania) a skutočné veci sa ním kreslia, až keď karta ohlási, že skúšku dokončila. */
+const VZOR = { 35678: 11, 35680: 12, 35682: 13, 36289: 14, 35679: 15, 36298: 11, 36306: 11, 36293: 12, 36292: 14 }, SKUS = new WeakMap(), JEDN = new Int32Array(16);
+export function zahrej(R, najviac = 1) {
+  const gl = R.getContext(); let n = 0, z = SKUS.get(R); if (gl.isContextLost()) return;
+  for (const p of R.info.programs) {
+    if (p.uzPouzity || p.teply === 2) continue;
+    if (p.teply === 1) { const s = gl.getSyncParameter(p.plot, gl.SYNC_STATUS) === gl.SIGNALED; if (s || performance.now() - p.tepT > 8000) { gl.deleteSync(p.plot); p.plot = null; p.teply = 2; } continue; }
+    if (n >= najviac || !p.isReady()) continue; const P = p.program;
+    if (!n++) { if (!z) { z = { f: gl.createFramebuffer(), t: gl.createTexture(), d: gl.createRenderbuffer(), v: gl.createVertexArray() }; SKUS.set(R, z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, z.t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 4, 4); gl.bindRenderbuffer(gl.RENDERBUFFER, z.d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, 4, 4); gl.bindFramebuffer(gl.FRAMEBUFFER, z.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, z.t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z.d); }
+      R.resetState(); gl.bindFramebuffer(gl.FRAMEBUFFER, z.f); gl.viewport(0, 0, 4, 4); gl.bindVertexArray(z.v); gl.enable(gl.DEPTH_TEST); for (let i = 11; i < 16; i++) { gl.activeTexture(gl.TEXTURE0 + i); for (const t of [gl.TEXTURE_2D, gl.TEXTURE_CUBE_MAP, gl.TEXTURE_2D_ARRAY, gl.TEXTURE_3D]) gl.bindTexture(t, null); } }
+    if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { p.teply = 2; continue; } gl.useProgram(P);
+    for (let i = 0, k = gl.getProgramParameter(P, gl.ACTIVE_UNIFORMS); i < k; i++) { const u = gl.getActiveUniform(P, i), j = u && VZOR[u.type]; if (j) gl.uniform1iv(gl.getUniformLocation(P, u.name), JEDN.fill(j).subarray(0, u.size)); } // každý druh textúry má vlastné miesto
+    gl.drawArrays(gl.TRIANGLES, 0, 3); p.plot = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); p.tepT = performance.now(); p.teply = 1;
+  }
+  if (n) { gl.bindVertexArray(null); R.resetState(); R.setRenderTarget(null); gl.flush(); }
+}
+/** program je pripravený a vyskúšaný */
+export const hotovy = (p) => p.uzPouzity === true || p.teply === 2;
+export const nehotove = (R) => R.info.programs.reduce((a, p) => a + (hotovy(p) ? 0 : 1), 0);
