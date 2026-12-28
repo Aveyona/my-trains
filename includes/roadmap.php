@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.479.0', '27. 12. 2026', 'Most SNP v Bratislave: naklonený pylón, laná a tanier UFO podľa skutočnosti' ),
 		array( '0.478.0', '27. 12. 2026', 'Farby domov 48 až 60 m od trate podľa skutočnosti: Radošina, Nitra, Komárno, Púchovská dolina, Dubnica, Bánovce a Topoľčany' ),
 		array( '0.477.0', '27. 12. 2026', 'Farby domov 48 až 60 m od trate podľa skutočnosti: Záhorie, Bratislava, Trnava, Žitný ostrov, Považie a Trenčín' ),
 		array( '0.476.0', '27. 12. 2026', 'Farby vzdialenejších domov pri tratiach podľa skutočnosti: Horehronie, Novohrad, Gemer, Spiš, Šariš, Košice, Zemplín, Medzilaborce a Snina' ),
