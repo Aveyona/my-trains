@@ -122,7 +122,7 @@ export class Grass {
 // --- stromy (modely sú v stromy.js)
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // prechod medzi skutočným stromom a jeho obrázkom: obe sa v páse 40 m prelínajú bod po bode
-const PREL = 'float prel(vec2 p){ return fract(52.9829189*fract(dot(floor(p),vec2(0.06711056,0.00583715)))); }';
+export const PREL = 'float prel(vec2 p){ return fract(52.9829189*fract(dot(floor(p),vec2(0.06711056,0.00583715)))); }';
 // Riedke koruny z diaľky: podiel zakrytej plochy sa neodreže, ale prejde na vzorky vyhladzovania (alebo na bodky, ak je vypnuté). Strom má tak rovnakú hustotu ako model aj ako obrázok.
 const KRYTIE = (a) => `{ float ka=${a};
 #ifdef ALPHA_TO_COVERAGE

@@ -3,7 +3,7 @@
 // Súradnice modelu: x = os lode, z = naprieč, y = 0 na teréne; celý model sa natočí o uhol osi.
 import * as THREE from 'three';
 import { Builder } from './build.js';
-import { Plochy, nasviet } from './plochy.js';
+import { Plochy, nasviet, vynaraj, dohlad } from './plochy.js';
 import { MEADOW, rng, hash2 } from './nature.js';
 import { zasnez } from './rocne.js';
 import { textura } from './modely/stanice/spolocne.js';
@@ -14,11 +14,12 @@ const SKLO = 0x1e2a33, RAM = 0xf3efe6, KAMEN = 0xb9b2a4, DVERE = 0x4a2f1f, ZLATA
 const STENY = [0xf1ece0, 0xf6f4ee, 0xeedfb4, 0xe9d6a6, 0xe6c98f, 0xdcc7a4, 0xe3dccd, 0xc9bfae, 0xb09c84, 0xa8604a, 0x6b4a32, 0xdfe4e2, 0xe8c9b0];
 const STRECHY = [0x9a4a35, 0xb0563c, 0x7c3f30, 0x5d3a2c, 0x54504c, 0x3f4144, 0x6e7072, 0x9b9c9a, 0xc4c5c2, 0x7fa593, 0x5f8d7c, 0x4d6a5c, 0x8a3040, 0x4f6472, 0x7d6a55, 0xa2927c];
 let MAT = null, VSETKO = null;
+/** podiel dohľadu, z ktorého sa stavby kreslia (pri nižšej kvalite je menší) */ const DOHLAD = { value: 1 };
 function materialy() {
   if (MAT) return MAT;
   const st = textura(512, 512, (g, w) => { const r = rng(137); g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, w); for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * w, s = 24 + r() * 80, c = r() < 0.5 ? '255,255,250' : '120,106,88'; for (const [a, b] of [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]]) { const q = g.createRadialGradient(x + a, y + b, 1, x + a, y + b, s); q.addColorStop(0, `rgba(${c},.05)`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x + a - s, y + b - s, 2 * s, 2 * s); } } });
   const si = textura(256, 256, (g, w) => { const r = rng(141); g.fillStyle = '#8b8b8b'; g.fillRect(0, 0, w, w); for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const v = 198 + r() * 57 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * 16 + (j % 2 ? 8 : 0), j * 16 + 1, 15, 14); } });
-  const m = (map, k, sv, ro) => { const q = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: ro }); zasnez(q, 'kostol-' + k, 0.92, MEADOW); return sv ? nasviet(q, sv) : q; };
+  const m = (map, k, sv, ro) => { const q = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: ro }); zasnez(q, 'kostol-' + k, 0.92, MEADOW); return vynaraj(sv ? nasviet(q, sv) : q, DOHLAD); };
   return (MAT = { stena: m(st, 'stena', 0.42, 0.94), stenaTma: m(st, 'stena-tma', 0, 0.94), strecha: m(si, 'strecha', 0.07, 0.8) });
 }
 const vn = (P, x, z) => { let v = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) v = !v; return v; };
@@ -130,7 +131,7 @@ export class Kostoly {
   zaciatok(raw, base) {
     this.uprac(); this.L = []; this.ok = false; const T = this.raw = raw;
     (VSETKO || (VSETKO = fetch(base + 'kostoly.json?v=' + VER).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => d.v))).then((V) => { if (this.raw !== T) return; this.L = V.map((q) => {
-      const x = (q[0] / 1e6 - raw.lon) * raw.kx, z = (raw.lat - q[1] / 1e6) * raw.ky, a = q[3] / 10 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), O = q[8].map((p) => { const o = []; for (let i = 4; i < p.length; i += 2) o.push([x + (p[i] * c - p[i + 1] * s) / 10, z + (p[i] * s + p[i + 1] * c) / 10]); return o; }), r = Math.max(...O.flat().map((p) => Math.hypot(p[0] - x, p[1] - z))), v = Math.max(9, ...q[9].map((t) => t[4] / 10)); return { q, x, z, y: q[2] / 10 - raw.h0, O, r, R: Math.max(700, Math.min(4200, v * 105)), S: O.reduce((a, P) => a + Math.abs(P.reduce((v, p, i) => { const c = P[(i + 1) % P.length]; return v + p[0] * c[1] - c[0] * p[1]; }, 0)) / 2, 0), hl: Math.max(3, ...q[8].map((p) => p[0] / 10 + 2)), ax: x, az: z, g: null };
+      const x = (q[0] / 1e6 - raw.lon) * raw.kx, z = (raw.lat - q[1] / 1e6) * raw.ky, a = q[3] / 10 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), O = q[8].map((p) => { const o = []; for (let i = 4; i < p.length; i += 2) o.push([x + (p[i] * c - p[i + 1] * s) / 10, z + (p[i] * s + p[i + 1] * c) / 10]); return o; }), r = Math.max(...O.flat().map((p) => Math.hypot(p[0] - x, p[1] - z))), v = Math.max(9, ...q[9].map((t) => t[4] / 10)); return { q, x, z, y: q[2] / 10 - raw.h0, O, r, R: Math.max(820, Math.min(4900, v * 123)), S: O.reduce((a, P) => a + Math.abs(P.reduce((v, p, i) => { const c = P[(i + 1) % P.length]; return v + p[0] * c[1] - c[0] * p[1]; }, 0)) / 2, 0), hl: Math.max(3, ...q[8].map((p) => p[0] / 10 + 2)), ax: x, az: z, g: null };
     }).filter((k) => !this.world.oblasti.some((o) => vn(o, k.x, k.z))); this.ok = true; }).catch(() => { VSETKO = null; if (this.raw === T) this.ok = true; });
   }
   /** kostol, ktorý stojí na mieste domu z mapy, alebo null */
@@ -140,9 +141,9 @@ export class Kostoly {
   zrus(k) { if (!k.g) return; this.G.remove(k.g); k.g.traverse((o) => o.geometry && o.geometry.dispose()); k.g = null; }
   uprac() { for (const k of this.L) this.zrus(k); }
   update(cam, land, dt) {
-    if ((this.cas += dt) < 0.25 || !this.L.length) return; this.cas = 0; const pl = land.full ? 1 : 0.55; let naj = null, m = 1e9;
+    if ((this.cas += dt) < 0.25 || !this.L.length) return; this.cas = 0; const pl = DOHLAD.value = land.full ? 1 : 0.55; let naj = null, m = 1e9;
     for (const k of this.L) { const d = Math.hypot(k.x - cam.x, k.z - cam.z); if (d > k.R * pl * (k.g ? 1.06 : 1)) { if (k.g) this.zrus(k); continue; } if (land.up && land.up.skr('dom', k.ax, k.az)) { this.zrus(k); continue; } if (!k.g) { if (d < m) { m = d; naj = k; } continue; } const a = land.at(k.x, k.z), y = a ? a[0] : k.y; if (Math.abs(k.g.position.y - y) > 0.02) k.g.position.y = y; }
     if (!naj || this.world.oblasti.some((o) => vn(o, naj.x, naj.z))) { if (naj) naj.R = 0; return; } // miesto, kde už stojí vlastný model
-    const k = naj, a = land.at(k.x, k.z), g = k.g = postavKostol(k.q); g.position.set(k.x, a ? a[0] : k.y, k.z); g.updateMatrixWorld(); this.G.add(g); const c = Math.cos(-g.rotation.y), s = Math.sin(-g.rotation.y); for (const [x, z] of g.userData.veze) { const X = k.x + x * c - z * s, Z = k.z + x * s + z * c; ZVONY.set(Math.round(X / 8) + ':' + Math.round(Z / 8), [X, Z]); }
+    const k = naj, a = land.at(k.x, k.z), g = k.g = postavKostol(k.q); g.position.set(k.x, a ? a[0] : k.y, k.z); g.updateMatrixWorld(); g.traverse((o) => { if (o.isMesh) dohlad(o.geometry, k.R); }); this.G.add(g); const c = Math.cos(-g.rotation.y), s = Math.sin(-g.rotation.y); for (const [x, z] of g.userData.veze) { const X = k.x + x * c - z * s, Z = k.z + x * s + z * c; ZVONY.set(Math.round(X / 8) + ':' + Math.round(Z / 8), [X, Z]); }
   }
 }

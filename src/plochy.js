@@ -1,12 +1,22 @@
 // Plochy s textúrou v metroch a nočné nasvietenie stien, spoločné pre hrady a kostoly.
 import * as THREE from 'three';
 import { SVET } from './dym.js';
+import { PREL } from './nature.js';
 
 const _c = new THREE.Color();
 /** nočné nasvietenie teplým svetlom reflektorov zdola: steny najviac, skala a strecha len trochu; svieti od súmraku */
 export function nasviet(m, sila) {
   const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uHradN = SVET.uNight || { value: 0 }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHradN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float hn=smoothstep(0.35,0.85,uHradN), sv=0.62+0.38*sin(vSw.x*0.21+1.3*sin(vSw.z*0.17))*sin(vSw.z*0.19); vec3 nh=normalize(cross(dFdx(vSw),dFdy(vSw))); sv*=0.62+0.5*abs(nh.x*0.83+nh.z*0.56); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.0,0.72,0.42)*(hn*sv*${sila.toFixed(2)}); }`); }; return m;
 }
+const CELY = { value: 1 };
+/** plynulé vynáranie v diaľke: v poslednej sedmine dohľadu (atribút aR v metroch) sa stavba skladá z bodov ako les; bez atribútu je vidno celú */
+export function vynaraj(m, podiel = CELY) {
+  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uDohlad = podiel;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aR; uniform float uDohlad; varying float vVy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvVy=1.0; if(aR>0.0){ float dR=aR*uDohlad; vVy=clamp((dR-distance(modelMatrix[3].xz,cameraPosition.xz))/(dR*0.15),0.0,1.0); }');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vVy; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(vVy<1.0&&prel(gl_FragCoord.xy)>=vVy) discard;'); }; return m;
+}
+/** odkiaľ v metroch stavbu vidno */
+export function dohlad(g, R) { g.setAttribute('aR', new THREE.BufferAttribute(new Uint16Array(g.attributes.position.count).fill(R), 1)); return g; }
 /** plochy s textúrou v metroch; normála sa zadáva, poradie bodov sa podľa nej opraví */
 export class Plochy {
   constructor(m) { this.m = m; this.p = []; this.n = []; this.u = []; this.c = []; }

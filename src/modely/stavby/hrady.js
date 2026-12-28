@@ -4,14 +4,14 @@ import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { MEADOW, rng, hash2 } from '../../nature.js';
 import { zasnez } from '../../rocne.js';
-import { Plochy, nasviet } from '../../plochy.js';
+import { Plochy, nasviet, vynaraj, dohlad } from '../../plochy.js';
 import { textura } from '../stanice/spolocne.js';
 import { HRADY } from './udaje-hrady.js';
 
 const STENA = [0xb9b0a0, 0xd9c8a6, 0xf4f1ea, 0xcfc6b4, 0xc0a888, 0xe0dac9, 0xd9c3a8], OMIETKA = new Set([1, 2, 4, 6]), STRECHA = [0x5a4638, 0x3f4144, 0xa5503c, 0x7a9f98, 0x56636f, 0x8a5644], SKALA = 0xa39c8d;
 let MAT = null;
 function materialy() {
-  if (MAT) return MAT; const m = (map, k) => { const q = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95 }); zasnez(q, 'hrad-' + k, 0.92, MEADOW); return nasviet(q, { kamen: 0.62, omietka: 0.62, skala: 0.22, sindel: 0.1 }[k]); };
+  if (MAT) return MAT; const m = (map, k) => { const q = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95 }); zasnez(q, 'hrad-' + k, 0.92, MEADOW); return vynaraj(nasviet(q, { kamen: 0.62, omietka: 0.62, skala: 0.22, sindel: 0.1 }[k])); };
   const kamen = textura(512, 512, (g, w) => { const r = rng(31); g.fillStyle = '#8f877a'; g.fillRect(0, 0, w, w); for (let y = 0, j = 0; j < 16; j++, y += 32) for (let x = -r() * 40; x < w; ) { const s = 26 + r() * 44, v = 178 + r() * 70 | 0; g.fillStyle = `rgb(${v},${v - 4 - r() * 8 | 0},${v - 14 - r() * 14 | 0})`; g.beginPath(); g.moveTo(x + 3, y + 3 + r() * 5); g.lineTo(x + s - 3 - r() * 4, y + 2 + r() * 4); g.lineTo(x + s - 2, y + 28 - r() * 4); g.lineTo(x + 2 + r() * 5, y + 30 - r() * 3); g.fill(); g.fillStyle = 'rgba(40,32,24,.16)'; g.fillRect(x + 4, y + 23, s - 8, 5); x += s; } });
   const om = textura(512, 512, (g, w) => { const r = rng(37); g.fillStyle = '#e9e5dc'; g.fillRect(0, 0, w, w); for (let i = 0; i < 150; i++) { const x = r() * w, y = r() * w, s = 24 + r() * 80, c = r() < 0.5 ? '255,252,244' : '120,104,84'; for (const [a, b] of [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]]) { const q = g.createRadialGradient(x + a, y + b, 1, x + a, y + b, s); q.addColorStop(0, `rgba(${c},.055)`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x + a - s, y + b - s, 2 * s, 2 * s); } } for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(70,58,44,${0.04 + r() * 0.12})`; g.fillRect(r() * w, r() * w, 1 + r() * 3, 1 + r() * 2); } });
   const sk = textura(512, 512, (g, w) => { const r = rng(43); g.fillStyle = '#d9d5cc'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * w, l = 8 + r() * 60, v = r() < 0.45 ? '70,66,58' : '255,253,246'; g.strokeStyle = `rgba(${v},${0.08 + r() * 0.2})`; g.lineWidth = 1 + r() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * l * 0.6, y + l * 0.5); g.lineTo(x + (r() - 0.5) * l, y + l); g.stroke(); } for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(86,104,58,${0.08 + r() * 0.16})`; g.beginPath(); g.ellipse(r() * w, r() * w, 4 + r() * 22, 2 + r() * 8, r(), 0, 7); g.fill(); } });
@@ -69,7 +69,7 @@ export function postavHrad(H) {
       if (q.w && i % 2 === 0) for (let k = 0; k < q.w; k++) { const y = Math.min(h[i], h[j]) - 2.6 - k * 4; if (y < Math.max(g[i], g[j]) + 1.6) break; if (hash2(ci * 13 + i, k) % 5 === 0) continue; for (const s of [1, -1]) okno((P[i][0] + P[j][0]) / 2 + n[0] * t * s, y, (P[i][1] + P[j][1]) / 2 + n[1] * t * s, [n[0] * s, n[1] * s], 1.1 + (hash2(i, k) % 5) / 10, 1.7, true); } }
     if (!kr) for (const [i, s] of [[0, -1], [m - 1, 1]]) { const d = i ? [P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]] : [P[1][0] - P[0][0], P[1][1] - P[0][1]]; S.quad([L[i][0], g[i] - 5, L[i][1]], [R[i][0], g[i] - 5, R[i][1]], [R[i][0], h[i], R[i][1]], [L[i][0], h[i], L[i][1]], [d[0] * s, 0, d[1] * s], col); }
   }
-  const M = materialy(); for (const k in T) if (!T[k].prazdne) { const e = new THREE.Mesh(T[k].build(), M[k]); e.castShadow = e.receiveShadow = true; G.add(e); }
+  const M = materialy(); for (const k in T) if (!T[k].prazdne) { const e = new THREE.Mesh(H.dom ? dohlad(T[k].build(), H.dom) : T[k].build(), M[k]); e.castShadow = e.receiveShadow = true; G.add(e); }
   return { G, b, o: new Builder(), t: new Builder(), svetla: [] };
 }
 const PO = { likava: 'zrúcanina', strecno: 'zrúcanina', povazsky: 'zrúcanina', beckov: 'zrúcanina', filakovo: 'zrúcanina', sasov: 'zrúcanina', budatin: 'zámok', zvolen: 'zámok', bojnice: 'zámok', viglas: 'zámok' };
