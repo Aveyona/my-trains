@@ -28,8 +28,11 @@ void main(){ float d=length(vU); if(d>1.0||vA<0.004) discard; float f=n(vU*1.9+v
 }` });
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; o.visible = false; o.raycast = () => {}; o.name = 'dym domov'; return o;
 }
-/** škrabka v pravej ruke */
-function skrabka() { const b = new Builder(); b.rod([0.21, 1.1, -0.36], [0.17, 1.2, -0.66], 0.014, 0xc42b24, 6).box(0.165, 1.215, -0.69, 0.11, 0.012, 0.07, 0xd8b01e, 0, 0.4); return b.build(); }
+/** škrabka: počiatok v dlani, mieri v smere predlaktia (−y) */
+function skrabka() { const b = new Builder(); b.rod([0, 0.06, 0], [0, -0.24, 0], 0.014, 0xc42b24, 6).box(0, -0.27, 0, 0.11, 0.07, 0.012, 0xd8b01e); return b.build(); }
+/** kde má pravú dlaň, kto stojí a hýbe rukou (typ 9 v dav-model.js); M = miesto človeka */
+const RX = new THREE.Matrix4(), T1 = new THREE.Matrix4();
+function vDlani(M, f, m = 1) { const a = 1.35 + 0.25 * Math.sin(f), b = 0.3 + 0.12 * Math.sin(f * 0.61); return M.multiply(T1.makeScale(m, m, m)).multiply(T1.makeTranslation(0.229, 1.41, 0)).multiply(RX.makeRotationX(b)).multiply(T1.makeTranslation(0, 1.13 - 1.41, 0)).multiply(RX.makeRotationX(a)).multiply(T1.makeTranslation(-0.012, 0.82 - 1.13, -0.02)); }
 
 export class ZimaRano {
   /** h = { scene, net, land, ces, plan, hod(), domoch, okolie, cam } */
@@ -68,7 +71,7 @@ export class ZimaRano {
       if (s.hotovo || s.zle) { s.q = null; continue; } if (!s.q) s.q = Object.assign(domoch.clovek(s.r[2], { x: A.x, z: A.z, y: A.y, a: 0, typ: 0, dieta: false }), { nova: 1 });
       const P = 62, e = mod(T + s.r[2] % 97, 2 * P), t = e < P ? e : 2 * P - e; let b = 0, i = 0; for (; i < CAS.length - 1; i++) { if (t < b + CAS[i][0] + CAS[i][1]) break; b += CAS[i][0] + CAS[i][1]; } const u = Math.max(0, Math.min(1, (t - b - CAS[i][0]) / (CAS[i][1] || 1))), X = TRASA[i], Y = TRASA[Math.min(TRASA.length - 1, i + 1)], ide = u > 0 && u < 1, dl = [(X[0] + (Y[0] - X[0]) * u) * sm, X[1] + (Y[1] - X[1]) * u], [x, z] = s.W(...dl), q = s.q;
       const ciel = ide ? Math.atan2(-(q.x === undefined ? 0 : 1) * (s.W(Y[0] * sm, Y[1])[0] - s.W(X[0] * sm, X[1])[0]) * (e < P ? 1 : -1), -(s.W(Y[0] * sm, Y[1])[1] - s.W(X[0] * sm, X[1])[1]) * (e < P ? 1 : -1)) : Math.atan2(-(s.W(X[2] * sm, X[3])[0] - x), -(s.W(X[2] * sm, X[3])[1] - z)); let r = ciel - q.a; r = Math.atan2(Math.sin(r), Math.cos(r)); q.a += q.nova ? r : r * Math.min(1, dt * 5); q.nova = 0;
-      const y = land.y(x, z, A.y); q.x = x; q.z = z; q.y = y + 0.02; const typ = ide || !CAS[i][0] ? 0 : 9; if (q.typ !== typ) { q.typ = typ; q.iv = null; } q.w = ide ? 0.7 : 0; q.f = ide ? T % 10000 * 4.6 : T % 10000 * 7.5; V.push(q); if (n < 8 && typ) { this.M.makeRotationY(q.a).setPosition(x - Math.sin(q.a) * 0.05 * Math.sin(q.f), q.y + 0.04 * Math.sin(q.f), z - Math.cos(q.a) * 0.05 * Math.sin(q.f)); this.skr.setMatrixAt(n++, this.M); } }
+      const y = land.y(x, z, A.y); q.x = x; q.z = z; q.y = y + 0.02; const typ = ide || !CAS[i][0] ? 0 : 9; if (q.typ !== typ) { q.typ = typ; q.iv = null; } q.w = ide ? 0.7 : 0; q.f = ide ? T % 10000 * 4.6 : T % 10000 * 7.5; V.push(q); if (n < 8 && typ) { vDlani(this.M.makeRotationY(q.a).setPosition(x, q.y, z), q.f, q.m); this.skr.setMatrixAt(n++, this.M); } }
     this.skr.count = n; this.skr.visible = n > 0; if (n) this.skr.instanceMatrix.needsUpdate = true;
   }
 
@@ -94,4 +97,4 @@ const TRASA = [[-1.2, -0.75, 0, -0.95], [-1.2, 0.45, 0, 0.45], [-1.25, 2.55, 0, 
 /** [ako dlho škrabe, ako dlho ide ďalej] v sekundách */
 const CAS = [[15, 1.6], [7, 2.8], [0, 1.8], [9, 1.6], [0, 2.8], [7, 1.6], [12, 0]];
 // pre prehľad modelov v administrácii (katalog.js)
-export { skrabka };
+export { skrabka, vDlani };
