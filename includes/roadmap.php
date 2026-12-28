@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.431.0', '27. 12. 2026', 'Skutočné farby stien ďalších 23 kostolov podľa fotografií' ),
 		array( '0.430.0', '27. 12. 2026', 'Rýchlejšie kreslenie pri vode v diaľke: odraz sa obnovuje podľa vzdialenosti' ),
 		array( '0.429.0', '27. 12. 2026', 'Podjazdy pod traťou na celom Slovensku: 269 ciest a poľných ciest, ktoré sa končili v násype, prechádza popod trať; trať má nad nimi most s oporami až po cestu' ),
 		array( '0.428.0', '27. 12. 2026', 'Rýchlejšie kreslenie: domy a stromy v diaľke sa spájajú do veľkých celkov aj počas jazdy, menej príkazov pre grafickú kartu' ),

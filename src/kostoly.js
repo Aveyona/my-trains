@@ -9,7 +9,7 @@ import { zasnez } from './rocne.js';
 import { textura } from './modely/stanice/spolocne.js';
 import { ZVONY } from './zvony.js';
 
-/** zvýšiť pri zmene údajov */ const VER = 6;
+/** zvýšiť pri zmene údajov */ const VER = 7;
 const SKLO = 0x1e2a33, RAM = 0xf3efe6, KAMEN = 0xb9b2a4, DVERE = 0x4a2f1f, ZLATA = 0xc9a24a, TMAVA = 0x2a2624, B8 = Math.SQRT2 - 1;
 const STENY = [0xf1ece0, 0xf6f4ee, 0xeedfb4, 0xe9d6a6, 0xe6c98f, 0xdcc7a4, 0xe3dccd, 0xc9bfae, 0xb09c84, 0xa8604a, 0x6b4a32, 0xdfe4e2, 0xe8c9b0];
 const STRECHY = [0x9a4a35, 0xb0563c, 0x7c3f30, 0x5d3a2c, 0x54504c, 0x3f4144, 0x6e7072, 0x9b9c9a, 0xc4c5c2, 0x7fa593, 0x5f8d7c, 0x4d6a5c, 0x8a3040, 0x4f6472, 0x7d6a55, 0xa2927c];
