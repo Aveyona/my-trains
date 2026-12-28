@@ -1,7 +1,7 @@
 # My Trains: pracovný krok výroby assets/okraj (poradie: orto.py priprava, letecke.py, vysky.py, laser.py, spoj-okolie.py, okraj.py, riedke.py). Cesty /tmp/orto a /tmp/okraj sú pracovné priečinky.
 # python3 pas.py zoznam | beh DMP1|DMR5 [vlákna]
 from li import *
-import gzip,math,os,threading,concurrent.futures as cf,bisect,pickle,imagecodecs as ic
+import gzip,math,os,threading,concurrent.futures as cf,bisect,pickle
 sys.path.insert(0,'/home/claude/my-trains/tools')
 ORI={'DMP1':(-591662.0,-1132310.0),'DMR5':(-594413.0,-1132310.0)}
 def tr():

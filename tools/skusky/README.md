@@ -1,0 +1,12 @@
+# Skúšky hry v prehliadači bez okna
+
+Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/bin/google-chrome`). Najprv `npm ci` a `npm run build`. Obrázky sa ukladajú do priečinka `VYSTUP` (predvolene `/tmp/skusky`). Spúšťaj vždy len jednu skúšku naraz, berú veľa pamäte.
+
+- `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
+- `pohlad.py`: krajina zhora z Map editora.
+- `zboku.py`: stavba z ľubovoľného miesta.
+- `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
+- `vynaranie.py`: plynulé vynáranie stavieb v diaľke.
+- `galeria.py`: modely kostolov a veží vedľa seba.
+
+Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred uložením obrázka treba nakresliť aspoň 14 snímok, inak na ňom časť stavieb chýba. Čas kreslenia sa tu nedá merať, lebo bez grafickej karty je kreslenie veľmi pomalé.

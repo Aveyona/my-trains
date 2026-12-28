@@ -93,6 +93,9 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |
 | `includes/` | časť pre WordPress: stránka hry, REST, administrácia, plán vývoja (`roadmap.php`) |
 | `tools/` | príprava trate, staníc a cestovného poriadku |
+| `tools/kostoly/` | výroba kostolov, mestských veží, vodojemov a Mosta SNP aj s medzivýsledkami (návod v `README.md` priečinka) |
+| `tools/skusky/` | kontrola hry a obrázky stavieb v prehliadači bez okna |
+| `tools/vydaj.sh` | nová verzia: commit, rebase, zostavenie, push |
 | `tools/pomocne/` | pracovné skripty: farby domov podľa skutočnosti, kontroly siete a mostov, vydanie (návod je v `tools/pomocne/README.md`) |
 
 ## Server premávky (nepovinný)

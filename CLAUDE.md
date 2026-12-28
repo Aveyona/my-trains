@@ -10,3 +10,4 @@
 - Plán je v My Notes v poznámke `plan-my-trains`, priebežne ju aktualizovať.
 - Repozitár je verejný: nesmú sem ísť heslá, kľúče, osobné údaje ani adresy serverov.
 - Doplnky My Users a My Hermes volať len cez `function_exists()`.
+- Pomocné nástroje: `tools/vydaj.sh "text zmeny" "správa"` (commit, rebase, verzia, zostavenie, push), `tools/skusky/` (kontrola hry v prehliadači), `tools/kostoly/` (kostoly, veže, Most SNP). Každý priečinok má README.
