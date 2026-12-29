@@ -13,7 +13,7 @@ const zvaracka = (b) => b.rod([0, -0.52, 0], [0, -0.72, -0.16], 0.02, 0x2b2e31, 
 function vozik() { const b = new Builder(); b.box(0, 0.32, 0, 0.62, 0.05, 1.0, 0x55595c).box(0, 0.62, 0, 0.6, 0.05, 0.98, 0x55595c); for (const x of [-0.27, 0.27]) { for (const z of [-0.44, 0.44]) b.rod([x, 0.1, z], [x, 0.66, z], 0.018, 0x2b62a0, 6).rod([x - 0.02, 0.08, z], [x + 0.02, 0.08, z], 0.08, 0x17181a, 10); b.rod([x, 0.62, 0.48], [x, 1.03, 0.6], 0.018, 0x2b62a0, 6); } b.rod([-0.27, 1.03, 0.6], [0.27, 1.03, 0.6], 0.02, 0x17181a, 7); b.box(-0.12, 0.72, -0.18, 0.28, 0.16, 0.42, 0xc42b24).box(0.17, 0.7, 0.1, 0.16, 0.12, 0.3, 0x3a7a4a).rod([-0.1, 0.45, 0.2], [0.18, 0.45, 0.2], 0.1, 0x8d9296, 12).box(0.05, 0.41, -0.25, 0.4, 0.12, 0.3, 0xb58a55); const m = new THREE.Mesh(b.build(), mat); m.castShadow = true; return m; }
 
 export class ZivotDepa {
-  /** scene = kde sa kreslí; h = { efekt = iskry len v jazde } */
+  /** scene = kde sa kreslí; h = { efekt = iskry len v jazde, trasa(x, z, X, Z) = body cesty okolo prekážok, inak sa ide rovno } */
   constructor(scene, h = {}) { this.scene = scene; this.h = h; this.C = []; this.T = 0; this.kl = null; }
   get ide() { return this.C.length > 0; }
   reset() { for (const q of this.C) { q.c.zahod(); if (q.v) { this.scene.remove(q.v); q.v.geometry.dispose(); } } this.C = []; this.kl = null; if (this.blk) { this.scene.remove(this.blk); this.blk = null; } }
@@ -27,13 +27,13 @@ export class ZivotDepa {
       else { const q = this.clen(y, { hore: 0x3a6a4a, dole: 0x3a6a4a }, { doplnky: prilba(0), nastroj: metla }, x, z, a); q.c.vzdy = 'zameta'; this.slucka(q, B, 0.32, [1.2, 'zameta']); } }
   }
   /** chodí medzi bodmi stále dookola, na konci sa zastaví */
-  slucka(q, B, r, [t, poza]) { let i = 0; const dalej = () => { i = (i + 1) % B.length; const [x, z, a] = B[i]; q.c.chod(x, z, r).cakaj(t * (0.7 + nah(i, 5) * 0.8), poza, a).robi(dalej); }; q.c.cakaj(0.5 + nah(B.length, 3) * 3, poza, B[0][2]).robi(dalej); }
+  slucka(q, B, r, [t, poza]) { let i = 0; const dalej = () => { i = (i + 1) % B.length; const [x, z, a] = B[i]; for (const [X, Z] of this.h.trasa ? this.h.trasa(q.c.x, q.c.z, x, z) : [[x, z]]) q.c.chod(X, Z, r); q.c.cakaj(t * (0.7 + nah(i, 5) * 0.8), poza, a).robi(dalej); }; q.c.cakaj(0.5 + nah(B.length, 3) * 3, poza, B[0][2]).robi(dalej); }
   krok(dt) {
     if (!this.C.length) return; this.T += dt; for (const q of this.C) { const c = q.c; c.krok(dt, this.T); if (q.v) { q.v.position.set(c.x - Math.sin(c.a) * 1.0, c.y, c.z - Math.cos(c.a) * 1.0); q.v.rotation.y = c.a; }
       if (q.zv) { const on = (this.T * 0.23) % 1 < 0.62; if (!this.blk) { this.blk = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 0), new THREE.MeshBasicMaterial({ color: 0xcfe6ff, fog: false })); this.scene.add(this.blk); } const R = c.ruka(new THREE.Vector3(0, -0.8, -0.32)); this.blk.position.copy(R); this.blk.visible = on && Math.sin(this.T * 61) > -0.4; this.blk.scale.setScalar(0.7 + Math.abs(Math.sin(this.T * 47)) * 0.8); if (on && this.h.efekt) efekty(this.scene).daj('iskry', [R.x, R.y, R.z], [0, 0.8, 0], 22 * dt, 1.8, 0.02); } }
   }
   /** Depo v menu */
-  menu() { this.zacni('menu', [{ kto: 'zvarac', B: [[15.1, -13, -Math.PI / 2]] }, { kto: 'vozik', B: [[6.7, 2], [6.7, 34], [13.4, 34], [13.4, 2]] }, { kto: 'majster', B: [[-6.4, -10, -Math.PI / 2], [-6.4, 4, -Math.PI / 2], [6.2, -17, 0.6]] }, { kto: 'upratovac', B: [[-6.6, 9], [-6.6, 24], [-5.7, 24], [-5.7, 9]] }], 0); }
+  menu() { this.zacni('menu', [{ kto: 'zvarac', B: [[15.1, -13, -Math.PI / 2]] }, { kto: 'vozik', B: [[7.3, 12], [7.3, 34], [5.4, 34], [5.4, 12]] }, { kto: 'majster', B: [[-6.4, -10, -Math.PI / 2], [-6.4, 4, -Math.PI / 2], [6.2, -17, 0.6]] }, { kto: 'upratovac', B: [[-6.6, 9], [-6.6, 24], [-5.7, 24], [-5.7, 9]] }], 0); }
   /** hala pri stanici: miesta sa hľadajú podľa pôdorysu, ďaleko od koľají; false = nedá sa */
   stanica(m, net) {
     if (this.kl === m) return true; if (!m.geo) return false; const { B, V } = m.geo, [ux, uz] = m.os, X0 = net.X(m.p[0]), Z0 = net.Z(m.p[1]), kol = (u, v) => { let d = 99; for (const [p, q] of V) { const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((u - p[0]) * dx + (v - p[1]) * dz) / (dx * dx + dz * dz || 1e-9))); d = Math.min(d, Math.hypot(p[0] + dx * t - u, p[1] + dz * t - v)); } return d; }, ok = (u, v) => m.vnutri(u + 0.8, v + 0.8) && m.vnutri(u - 0.8, v - 0.8) && kol(u, v) > 3.3, S = (u, v) => [X0 + u * ux - v * uz, Z0 + u * uz + v * ux], y0 = net.yNear(X0, Z0, 60), h = cislo(m.depo, 31), P = [];

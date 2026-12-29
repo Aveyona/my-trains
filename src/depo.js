@@ -14,6 +14,7 @@ import { suma } from './misie.js';
 import { zalozky, oVyrobe } from './historia.js';
 import { STANICE_S_DEPOM } from './opravy.js';
 import { ZivotDepa } from './zivot-depa.js';
+import { Podlaha } from './depo-podlaha.js';
 import { Mechanici, praceNa } from './mechanici.js';
 import { CASTI, lacnejsie, najviac, ponuka, treba } from './stav.js';
 import { typ, vzhlad, nastavVzhlad, cenaUprav } from './moje.js';
@@ -45,7 +46,7 @@ export class Depo {
     const d = this.slnko = new THREE.DirectionalLight(0xfff1d8, 2.6); d.position.set(-26, 38, -52); d.target.position.set(0, 0, -2); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -34, right: 34, top: 30, bottom: -30, near: 10, far: 130 }); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.04; s.add(d, d.target);
     this.lampy = [-9, 7, 23].flatMap((z) => [-5.25, 5.25].map((x) => { const l = new THREE.PointLight(0xffe6bd, z < 20 ? 62 : 0, 26, 1.6); l.position.set(x, 6.5, z); s.add(l); return l; }));
     const pm = new THREE.PMREMGenerator(R), t = pm.fromScene(s, 0.03, 0.5, 400); s.environment = t.texture; s.environmentIntensity = 0.55; pm.dispose(); this.hemi.intensity = 0.75;
-    this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null); this.mech = new Mechanici(s, {}); this.zivot = new ZivotDepa(s);
+    this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null); const Po = (this.podl = new Podlaha(H.G, () => this.stoja())), ch = { zem: (x, z) => Po.zem(x, z), trasa: (...a) => Po.trasa(...a) }; this.mech = new Mechanici(s, ch); this.zivot = new ZivotDepa(s, ch);
     // zrkadlá a rušňovodič ako v jazde; S je stav, ktorý trieda zrkadiel inak číta z jazdy
     const h = this.h, m = () => h.model(); this.zS = { run: true, havaria: null, flip: 1, view: 1 }; this.zrk = new Zrkadla({ scene: s, renderer: R, S: this.zS, id: () => m().zaklad || m().id, cab: () => h.cab(), nizka: h.nizka, sirka: () => sirkaR(m().id, m().spec) }); this.zO = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
   }
@@ -72,6 +73,8 @@ export class Depo {
   }
   /** kde vozidlo stojí: [začiatok, koniec] v hale */
   miesto() { const w = this.vlak.voz; if (this.L) return [this.rozsah[0], w.length ? w[w.length - 1].G.position.z + VZ + w[w.length - 1].z.len / 2 : this.rozsah[1]]; return w.length ? [w[0].G.position.z + VZ - w[0].z.len / 2, w[w.length - 1].G.position.z + VZ + w[w.length - 1].z.len / 2] : [-8, 8]; }
+  /** pôdorysy vystavených vozidiel [x0, x1, z0, z1] */
+  stoja() { const w = this.vlak.voz; if (!this.L && !w.length) return []; const s = Math.max(this.L ? sirkaR(this.h.model().id, this.h.model().spec) : 0, ...w.map((q) => q.sirka || 1.45)), [a, b] = this.miesto(); return [[LX - s, LX + s, a, b]]; }
   pohlad(k) {
     const [a, b] = this.miesto(), P = this.P; this.W = null; if (k === 'p' || k === 'l') { const l = Math.min(b - a, 26), as = this.h.cam.aspect || 1.6, d = Math.max(4.6, Math.min(14.5, l / 2 / (Math.tan(35 * Math.PI / 180) * as) * (as > 1.2 ? 1.4 : 1) + 1.6)), s = k === 'p' ? 1 : -1, posun = as > 1.2 ? l * 0.2 : 0; return Object.assign(P, { x: s * d, y: as > 1.2 ? 2.7 : 1.2, z: (this.L && !this.up ? a + l / 2 : (a + Math.min(b, a + l)) / 2) + s * posun, yaw: s * Math.PI / 2, pitch: -0.02 }); }
     Object.assign(P, { x: 6.4, y: 3.1, z: a - 4.5, yaw: 2.5, pitch: -0.09 }); if (!smie(P.x, P.y, P.z)) P.z = -18;
