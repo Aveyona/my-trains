@@ -66,6 +66,8 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.520.0', '29. 12. 2026', 'Depo: ľudia už nechodia cez montážne jamy, obchádzajú ich aj stroje a vozidlá.' ),
+		array( '0.519.0', '29. 12. 2026', 'Pri misii si vyberieš obtiažnosť: ľahká bez prekážok, normálna s dvojnásobnou odmenou v eurách a náročná s päťnásobnou, so štartom kľúčom, tlačidlom bdelosti a poruchami podľa stavu vlaku.' ),
 		array( '0.518.0', '29. 12. 2026', 'Grafika PC Ultra pre výkonné počítače: dohľad 4 km, hustejšie lesy, podrobné stromy do 350 m, tiene do 600 m, viac áut a vlakov.' ),
 		array( '0.517.0', '29. 12. 2026', 'Odmena v ponuke misií a vlakov z poriadku je tá istá, akú pripíše server. Pri misii je napísané, ako dlho trvá. Udalosť s toaletou sa volá Zamknutá toaleta. Pripravená je obtiažnosť misií, zatiaľ vypnutá. Tlačidlo bdelosti má výstražný tón, staršie rušne bzučiak a novšie dvojitý tón.' ),
 		array( '0.516.0', '29. 12. 2026', 'Hra sa už krátko nezasekne, keď prvýkrát zaznejú kolesá, dážď, ľudia v stanici alebo zvieratá. Zvuky sa pripravia vopred pri načítaní.' ),
