@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.532.0', '29. 12. 2026', 'Na nesprávnej koľaji už proti tebe vlak nepríde: počká v stanici alebo zastane na trati a ty máš Stoj. Po misii si vyberieš: ďalšia misia pre ten istý vlak, voľná jazda alebo iná misia.' ),
 		array( '0.531.0', '29. 12. 2026', 'Tri nové misie: Prvý vlak po búrke, Posledná služba pána Ondreja a Chladnička do nemocnice.' ),
 		array( '0.530.0', '29. 12. 2026', 'Štyri nové situácie na trati. Spadnutý strom: zastav a počkaj, kým ho čata odpíli. Priecestie bez závor: zastav, počkaj na znamenie, zahúkaj a prejdi najviac 20 km/h. Výluka: najviac 30 km/h, kým úsek neprejde celý vlak. Chorý cestujúci: rozhodneš, či hľadať lekára vo vlaku, alebo volať sanitku. Úloha, ktorá sa na trase nedá zadať, ťa už nepripraví o bonus.' ),
 		array( '0.529.0', '29. 12. 2026', 'Šesť nových misií na pokračovanie: Ženích vo vlaku, Ukradnutý obraz, Zoo sa sťahuje, Dedina bez prúdu, Posledný prípoj a Prvý deň sprievodcu. Za všetky splnené úlohy je odmena za jazdu o 25 % vyššia. Sprievodca sa ti prihlási menom a pýta sa na rozhodnutia. Prípoje sú skutočné vlaky z cestovného poriadku. Dlhší nákladný vlak sa nakladá a vykladá po častiach.' ),
