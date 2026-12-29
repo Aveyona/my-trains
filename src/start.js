@@ -59,7 +59,7 @@ export class Start {
   }
   najprv() { const t = performance.now(); if (t - (this.tN || 0) < 1500) return; this.tN = t; this.h.snd.click(0.2); this.h.toast('Najprv: <b>' + this.h.esc(this.k.nazov) + '</b>.'); }
   /** klávesy, ktoré majú pri spúšťaní iný význam */
-  klaves(a) { const k = this.k; if (!k) return false; if (a === 'radio' && k.druh === 'vysielacka') { this.spusti(); return true; } if (a === 'rev') { if (k.druh === 'smer') this.spusti(); else this.najprv(); return true; } if (a === 'light' && !this.h.S.riad) { this.najprv(); return true; } return false; }
+  klaves(a) { const k = this.k; if (!k) return false; if (a === 'radio' && k.druh === 'vysielacka') { this.spusti(); return true; } if (a === 'rev') { if (k.druh === 'smer' && !this.bezi) this.spusti(); else if (this.h.S.rev) return false; /* páka smeru je už zaradená, do prvého rozbehnutia si vodič môže vybrať aj cúvanie */ else this.najprv(); return true; } if (a === 'light' && !this.h.S.riad) { this.najprv(); return true; } return false; }
   get kompresor() { const k = this.k; return !!k && k.druh === 'kompresor' && this.bezi; }
   /** hlasitosť strojov: vypnutý rušeň je tichý */
   get hluk() { const { S } = this.h; return S.start ? (S.vent || (S.hv && this.K && this.K.some((q) => q.druh === 'motor')) ? 1 : S.hv ? 0.4 : 0.03) : 1; }

@@ -30,7 +30,7 @@ src += '''
         zly('nedočkal: '+js[:200]); return False
     def foto(pg,n):
         d=pg.evaluate("async()=>{const M=MYTN;for(let i=0;i<60;i++){M.draw();await new Promise(r=>setTimeout(r,60));if(i>14&&!M.renderer.poslCaka)break}M.renderer.clear();M.draw();return M.renderer.domElement.toDataURL('image/jpeg',.9)}"); open(V+'spolu_'+n+'.jpg','wb').write(base64.b64decode(d.split(',')[1]))
-    try: exec(open(T+'/smer_kroky.py',encoding='utf-8').read())
+    try: exec(open(T+'/'+os.environ.get('KROKY','smer_kroky')+'.py',encoding='utf-8').read())
     finally: print(ZL or 'OK')
 '''
 exec(src)
