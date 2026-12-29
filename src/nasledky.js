@@ -1,6 +1,6 @@
 // Následky zrážky s autom alebo človekom: vlak musí zastaviť, príde polícia, vlak čaká na vyšetrenie a potom sa určí vina.
 // Kto húkal, brzdil a dodržal rýchlosť, za nič nemôže. Vyšetrenie robí online server (includes/rozhodca.php), pravidlá sú rovnaké.
-import { suma } from './misie.js';
+import { trestText } from './misie.js';
 
 const PO = { auto: 'auto', autobus: 'autobus', nakladne: 'nákladné auto', motorka: 'motorku', traktor: 'traktor', clovek: 'chodca' }, TRVA = { clovek: 60, autobus: 55, nakladne: 45 };
 const UTEK = 2500, CAS = 170; // metre a sekundy, dokedy treba po zrážke zastaviť
@@ -20,8 +20,7 @@ export class Nasledky {
   async posli(api, b) {
     const { store, uid } = this.h; store.set('zrazka', { uid, b }); let ch = ''; for (let i = 0; i < 3; i++) try { if (i) await new Promise((q) => setTimeout(q, 2000)); const r = await api(b); store.set('zrazka', null); return r; } catch (e) { ch = e.message; if (e.status) { store.set('zrazka', null); break; } } throw new Error(ch);
   }
-  trestText(r) { return `Pokuta ${suma(r.peniaze)}${r.utek ? `, z toho ${suma(r.utek)} za útek z miesta nehody,` : ''} a strata ${r.xp} XP.`; }
-  utiekol(r) { if (r.profil) this.h.profil(r.profil); if (r.vinny) this.h.toast(`<b>Útek z miesta nehody.</b> ${this.trestText(r)}${r.misia ? ' Misia sa pre teba skončila.' : ''}`, 'bad'); }
+  utiekol(r) { if (r.profil) this.h.profil(r.profil); if (r.vinny) this.h.toast(`<b>Útek z miesta nehody.</b> ${trestText(r)}${r.misia ? ' Misia sa pre teba skončila.' : ''}`, 'bad'); }
   /** odchod do menu alebo do inej jazdy počas vyšetrovania je útek */
   async odchod(u) { const api = this.h.server(); u.kon = 1; if (!(await u.ok) || !api) { if (u.pusti) u.pusti(); return; } try { this.utiekol(await this.posli(api, { akcia: 'zrazka', co: u.co, brz: u.brz ? 1 : 0, utek: this.h.S.havaria ? 0 : 1 })); } catch (e) { void e; } if (u.pusti) u.pusti(); }
   /** pri spustení hry: neuložený záver alebo vyšetrovanie, ktoré hráč prerušil zavretím stránky */
@@ -40,7 +39,7 @@ export class Nasledky {
   async uzavri() {
     const u = this.u, h = this.h; if (!u || u.kon) return; u.kon = 1; this.u = null; if (u.faza === 'stoji') h.zasah.odidi(false); const [b, d] = previnenia(u); let r = { vinny: b >= 2, dovody: d, peniaze: 0, xp: 0 }, poz = 'Vo voľnej jazde sa nič nestrháva.';
     this.vys = { ...r, co: u.co, u, poz: u.ok ? 'Zapisujem záver…' : poz, t: this.T + 20 }; this.kresli(1); const api = h.api(); const zap = !!(u.ok && (await u.ok) && api); if (zap) { try { r = await this.posli(api, { akcia: 'zrazka', co: u.co, brz: u.brz ? 1 : 0, utek: u.utek ? 1 : 0 }); poz = ''; } catch (e) { poz = 'Server záver nezapísal: ' + e.message; } } if (u.pusti) u.pusti();
-    poz = poz || (r.vinny ? this.trestText(r) : 'O nič neprichádzaš a zdržanie sa ti neráta ako meškanie.'); if (!r.vinny && u.ok) h.posun(); const kon = zap && r.vinny && h.koniecMisie(); if (kon) poz += ' Misia sa pre teba skončila.'; if (r.profil) h.profil(r.profil); this.vys = { ...r, co: u.co, u, poz, t: this.T + 16 }; h.snd.beep(r.vinny ? 420 : 990, 0.25); h.radio('Polícia', u.utek ? 'Rušňovodič odišiel z miesta nehody, vec odovzdávame vyšetrovateľovi.' : r.vinny ? 'Vyšetrenie je uzavreté, zavinenie je na strane rušňovodiča. ' + (kon ? 'Z tejto jazdy ste odvolaný.' : 'Môžete pokračovať.') : 'Vyšetrenie je uzavreté, rušňovodič nehodu nezavinil. Môžete pokračovať.'); this.kresli(1);
+    poz = poz || (r.vinny ? trestText(r) : 'O nič neprichádzaš a zdržanie sa ti neráta ako meškanie.'); if (!r.vinny && u.ok) h.posun(); const kon = zap && r.vinny && h.koniecMisie(); if (kon) poz += ' Misia sa pre teba skončila.'; if (r.profil) h.profil(r.profil); this.vys = { ...r, co: u.co, u, poz, t: this.T + 16 }; h.snd.beep(r.vinny ? 420 : 990, 0.25); h.radio('Polícia', u.utek ? 'Rušňovodič odišiel z miesta nehody, vec odovzdávame vyšetrovateľovi.' : r.vinny ? 'Vyšetrenie je uzavreté, zavinenie je na strane rušňovodiča. ' + (kon ? 'Z tejto jazdy ste odvolaný.' : 'Môžete pokračovať.') : 'Vyšetrenie je uzavreté, rušňovodič nehodu nezavinil. Môžete pokračovať.'); this.kresli(1);
   }
   krok(dt) {
     this.T += dt; const { S, center } = this.h; if (this.h.huka()) this.tHuk = this.T; if (S.cyl > 0.8 || S.emerg || S.brake > 2) this.tBrz = this.T; if (!S.run || S.sleduj || S.havaria) { if (this.u || this.vys) this.reset(); return; }

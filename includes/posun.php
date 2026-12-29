@@ -28,6 +28,10 @@ function mytn_posun_zac( $uid, $in, $now ) {
 	if ( ! isset( mytn_stanice_siet()[ $s ] ) ) {
 		return new WP_Error( 'posun', 'Takúto stanicu server nepozná.', array( 'status' => 400 ) );
 	}
+	$x = mytn_preukaz_chyba( $uid, 'posun' );
+	if ( $x ) {
+		return $x;
+	}
 	if ( mytn_posun_dnes( $uid, $now ) >= MYTN_POSUN_DENNE ) {
 		return new WP_Error( 'posun', 'Dnes máš zaplatených už ' . MYTN_POSUN_DENNE . ' posunov, ďalší je bez odmeny.', array( 'status' => 409 ) );
 	}

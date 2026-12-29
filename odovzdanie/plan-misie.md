@@ -61,10 +61,10 @@ Majiteľ zapnutie všetkým schválil 29. 12. 2026. Vypnúť sa dá v administr�
 - Zranenia sa neukazujú, ako doteraz.
 - **Oblasť:** ľudia, zvieratá a misie.
 
-### 3b. Väčšie tresty za zavinené nehody [Z, 29. 12. 2026]
-Majiteľ chce za dopravné nehody väčšie tresty: peniaze, XP a trestné body. Robí sa hneď po krokoch 1 až 3. Čísla sú návrh **[N]**.
+### 3b. Väčšie tresty za zavinené nehody [Z] (hotové 29. 12. 2026)
+Majiteľ chce za dopravné nehody väčšie tresty: peniaze, XP a trestné body. Čísla schválil 29. 12. 2026. Sú v `MYTN_TRESTY` (`includes/tresty.php`), skúša ich `tools/skusky/tresty.php`.
 
-| Nehoda, ktorú hráč zavinil | Dnes | Návrh | Trestné body |
+| Nehoda, ktorú hráč zavinil | Predtým | Teraz | Trestné body |
 |---|---|---|---|
 | Auto alebo traktor | 1 500 € a 40 XP | 4 000 € a 300 XP | 3 |
 | Motorka alebo nákladné auto | 2 000 € a 50 XP | 5 000 € a 400 XP | 4 |
@@ -75,12 +75,12 @@ Majiteľ chce za dopravné nehody väčšie tresty: peniaze, XP a trestné body.
 | Navyše, ak vlak prešiel návestidlo Stoj | nič | nič | 2 |
 | Hráč pešo vojde pod vlak | 4 000 € a 100 XP | bez zmeny | 0 |
 
-Pre porovnanie: bežná misia do 50 km dáva dnes asi 500 až 1 100 € a 250 až 570 XP. Trestné body dnes hra nemá, počíta len počet zavinených havárií.
+Pre porovnanie: bežná misia do 50 km dáva dnes asi 500 až 1 100 € a 250 až 570 XP. Trestné body predtým hra nemala.
 
 - **Vina sa určuje ako dnes:** nehúkal, nebrzdil, išiel rýchlo, prešiel Stoj, ušiel. Kto za nehodu nemôže, nedostane nič a misia mu pokračuje.
-- Tresty sú pri každej obtiažnosti rovnaké. Peniaze ani XP nejdú pod nulu a získané oprávnenia sa pre stratu XP neodoberú. Dnes hra oprávnenia počíta z úrovne, takže ich treba začať ukladať.
+- Tresty sú pri každej obtiažnosti rovnaké. Peniaze ani XP nejdú pod nulu a získané oprávnenia sa pre stratu XP neodoberú. Hra si ich pred trestom zapamätá.
 - **Od 6 bodov** upozornenie pri výbere misie.
-- **Pri 12 bodoch** má hráč na 24 hodín pozastavený preukaz: môže jazdiť voľne, osobné vlaky a údržbu trate, ostatné misie nie. Potom sa mu body znížia na 6.
+- **Pri 12 bodoch** má hráč na 24 hodín pozastavený preukaz: môže jazdiť voľne, osobné vlaky a údržbu trate, ostatné misie, posun ani preteky nie. Potom sa mu body znížia na 6.
 - **Mazanie:** jeden bod zmizne za každých 100 km v dokončených misiách bez zavinenej nehody a jeden za každých 7 dní bez zavinenej nehody.
 - Body počíta a ukladá server. Hráč ich vidí v profile a v závere vyšetrovania aj s dôvodom.
 - Nehody spred vydania sa spätne netrestajú.

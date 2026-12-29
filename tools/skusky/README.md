@@ -32,6 +32,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `chodza.mjs`: dá sa prejsť celým vozidlom? `node tools/skusky/chodza.mjs 850 "-8,0,9.6"` vypíše, na ktoré miesta sa dá dôjsť. Pri radoch 753 a 756 aj to, či sa neprekrývajú ovládače na pulte.
 - `spoluhraci.py` (kroky v `spoluhraci_kroky.py`): dvaja hráči naraz, vidia sa vo vozni, v rušni, počas jazdy aj vonku? Treba aj PHP. `CAST=rusen` preskočí vozne, celá skúška trvá asi 5 minút.
 - `odmeny.mjs` a `odmeny.php`: sedí odmena v ponuke s odmenou zo servera? `node tools/skusky/odmeny.mjs | php tools/skusky/odmeny.php`, pár sekúnd.
+- `tresty.php`: pokuty, XP, trestné body, pozastavený preukaz a mazanie bodov na kóde servera. `php tools/skusky/tresty.php`, pár sekúnd. Základ (`server-zaklad.php`) má spoločný s `misie-server.php`.
 - `misie-server.php`: prijme a dokončí misie na skutočnom kóde servera s databázou v pamäti, kontroluje násobok obtiažnosti a vlak z poriadku. `php tools/skusky/misie-server.php`, pár sekúnd.
 - `auta-v-domoch.py`: nestojí zaparkované auto (pri stanici, pri dome) v budove alebo na koľaji, ani keď sa okolie postaví znova? `python3 tools/skusky/auta-v-domoch.py 0/3 4` alebo so súradnicami `šírka,dĺžka`, asi 15 s na miesto.
 

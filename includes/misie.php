@@ -110,7 +110,7 @@ function mytn_profil( $uid ) {
 		'dvojica'  => ( $d['spolu'] ?? 0 ) >= 5,
 		'zmena'    => ( $d['zmena'] ?? 0 ) >= 1,
 	) ) );
-	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'zamky' => (object) mytn_kariera_zamky( $uid, $u ), 'priplatok' => mytn_priplatok( $u ), 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
+	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'zamky' => (object) mytn_kariera_zamky( $uid, $u ), 'tresty' => mytn_tresty( $uid, $km ), 'priplatok' => mytn_priplatok( $u ), 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
 }
 
 /** Pripíše odmenu. */
@@ -324,7 +324,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		if ( ! empty( $in['ponuka'] ) ) { // ponuka od výpravcu
 			$vy = (int) $wpdb->get_var( $wpdb->prepare( "SELECT od FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'misia' AND ciel = %d", (int) $in['ponuka'], $uid, $c ) ); // phpcs:ignore WordPress.DB
 		}
-		$zam = $vl || $vy ? null : mytn_kariera_chyba( $uid, $druh, $km ); // zvláštne misie a ponuky výpravcu oprávnenie nepotrebujú
+		$zam = $vl || $vy ? mytn_preukaz_chyba( $uid, $druh ) : mytn_kariera_chyba( $uid, $druh, $km ); // zvláštne misie a ponuky výpravcu oprávnenie nepotrebujú
 		if ( $zam ) {
 			return $zam;
 		}
