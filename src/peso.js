@@ -18,7 +18,7 @@ const kam = (dx, dz) => Math.atan2(-dx, -dz);
 const NAJ = 24; // koľko vozidiel aj s rušňom uloží server (MYTN_MAX_VOZNOV)
 export class Peso {
   /** h = rozhranie hry z main.js */
-  constructor(h) { Object.assign(this, { h, on: false, x: 0, y: 0, z: 0, vy: 0, bob: 0, krm: 0, vo: null, L: [], tL: 0, tN: 0, tri: null, caka: 0, ini: new Map(), way: null, kabiny: new Map(), dl: 3.6, dk: 3.6, tretia: h.store.get('pesoPohlad', 1), vid: new WeakMap(), pa: 0, pw: 0, pf: 0, pt: 0, fig: null }); }
+  constructor(h) { Object.assign(this, { h, on: false, x: 0, y: 0, z: 0, vy: 0, bob: 0, krm: 0, vo: null, L: [], tL: 0, tN: 0, tri: null, caka: 0, way: null, kabiny: new Map(), dl: 3.6, dk: 3.6, tretia: h.store.get('pesoPohlad', 1), vid: new WeakMap(), pa: 0, pw: 0, pf: 0, pt: 0, fig: null }); }
 
   // ---------------------------------------------------------------- vozidlá v okolí
   /** všetky vozidlá do r metrov: { G, L = polovica dĺžky, typ, id, V, cislo, v, a pri rušni lok, sek, spec, pri vozni car } */
@@ -186,7 +186,7 @@ export class Peso {
   // ---------------------------------------------------------------- každý snímok
   /** f, r = chôdza vpred a vpravo, beh 0/1 */
   krok(dt, f, r, beh, noc) {
-    this.ini_(dt); if (!this.on) return void this.postava(dt); const { S } = this.h; S.power = 0; if (this.caka > 0) { this.caka -= dt; if (this.caka <= 0) { this.caka = 0; const p = this.potom; this.potom = null; if (p) p(); else if (this.ziada) { this.ziada = null; this.h.toast('Rušňovodič neodpovedal.'); } } }
+    if (this.el && !this.on && !this.el.hidden) { this.el.hidden = true; this.pk = ''; } if (!this.on) return void this.postava(dt); const { S } = this.h; S.power = 0; if (this.caka > 0) { this.caka -= dt; if (this.caka <= 0) { this.caka = 0; const p = this.potom; this.potom = null; if (p) p(); else if (this.ziada) { this.ziada = null; this.h.toast('Rušňovodič neodpovedal.'); } } }
     if (this.drzY > 0) { this.drzY -= dt; this.tri = null; this.postava(dt); return; } // po návrate počká, kým sa dokreslí okolie
     if ((this.tN += dt) > 0.2) { this.tN = 0; this.panel(); } if (this.caka && !this.vo) f = r = 0; if (this.vo) { this.postava(dt); return this.vnutri(dt, f, r, beh, noc); }
     if ((this.tL -= dt) <= 0) { this.tL = 0.35; this.L = this.vozidla(); }
@@ -227,7 +227,7 @@ export class Peso {
       for (let d = 0.4; d < this.dl; d += 0.3) if (this.prekaza(...bod(d))) { m = Math.max(0.2, d - 0.35); break; } this.dk = m < this.dk ? m : this.dk + (m - this.dk) * 0.08; cam.position.set(...bod(this.dk)); return; }
     if (w.lezi) { // leží na lôžku a pozoruje vlak zvonku
       const g = this.G().position, d = this.dv || (this.dv = 24), cp = Math.cos(look.pitch), land = this.h.land; this.skry(true); cam.position.set(g.x + Math.sin(look.yaw) * cp * d, g.y + 2.4 - Math.sin(look.pitch) * d, g.z + Math.cos(look.yaw) * cp * d); if (land.t) cam.position.y = Math.max(cam.position.y, land.y(cam.position.x, cam.position.z, -99) + 1.5, g.y + 0.6); cam.lookAt(g.x, g.y + 2.2, g.z); return; }
-    const G = this.G(), K = w.cab; if (K && K.vodic) K.vodic.visible = !K.dvojity || (K.sek || 0) === K.vodicSek; const s = w.ws, y = s ? (w.car ? s.y ?? PODLAHA : s.y ?? K.F ?? PODLAHA) + 1.2 : (w.car ? w.V.podl(w.x, w.z) + OKO : K.eyeStand + (K.vyska ? K.vyska(w.z, w.x) : 0)) + Math.sin(this.bob) * 0.018; this.skry(false);
+    const G = this.G(), K = w.cab; if (K && K.vodic) K.vodic.visible = (!K.dvojity || (K.sek || 0) === K.vodicSek) && !(w.typ === 'hrac' && this.h.vstal(w.id)); const s = w.ws, y = s ? (w.car ? s.y ?? PODLAHA : s.y ?? K.F ?? PODLAHA) + 1.2 : (w.car ? w.V.podl(w.x, w.z) + OKO : K.eyeStand + (K.vyska ? K.vyska(w.z, w.x) : 0)) + Math.sin(this.bob) * 0.018; this.skry(false);
     cabCam.far = 70; cabCam.fov = fov; cabCam.position.set(s ? s.x : w.x, y, s ? s.z : w.z); cabCam.quaternion.setFromEuler(eu.set(look.pitch - 0.05, look.yaw, 0, 'YXZ')); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).applyQuaternion(G.quaternion).add(G.position); cam.quaternion.copy(G.quaternion).multiply(cabCam.quaternion);
   }
   /** je v bode dom, vozidlo alebo zem? */
@@ -245,16 +245,6 @@ export class Peso {
   /** ide vlak, v ktorom sa hráč vezie, tunelom? */
   tunel() { const w = this.vo, V = w && w.V, l = V && V.H, E = l && this.h.net.edges[l.e]; return E && E.tu.some((q) => l.s > q[0] && l.s < q[1]) ? 1 : 0; }
 
-  // ---------------------------------------------------------------- lišta a ostatní peší hráči
+  // ---------------------------------------------------------------- lišta (ostatných hráčov kreslí spoluhraci.js)
   panel() { const e = this.el || (this.el = this.h.panel(() => (this.rec ? this.sadni() : this.von()))), [t, b, rec] = this.popis(), k = t + '|' + b; if (e.hidden) e.hidden = false; if (k === this.pk) return; this.pk = k; this.rec = rec; e.querySelector('b').textContent = t; const B = e.querySelector('button'); B.hidden = !b; B.textContent = b + (this.h.touch ? '' : ' (' + this.h.klaves(rec ? 'walk' : 'von') + ')'); }
-  /** peší hráči online v okolí */
-  ini_(dt) {
-    if (this.el && !this.on && !this.el.hidden) { this.el.hidden = true; this.pk = ''; } const on = this.h.online(), { net, scene, center } = this.h, je = new Set(); if (on && this.h.S.run) for (const q of on.hraci) {
-      const p = q.d && q.d.pes; if (!p || p[3] || q.id === on.cfg.id || on.vek(q) > 20) continue; const X = net.X(p[0] * 1e7), Z = net.Z(p[1] * 1e7); if (Math.hypot(X - center.x, Z - center.z) > 500) continue; je.add(q.id); let g = this.ini.get(q.id);
-      if (!g) { this.mat = this.mat || new THREE.MeshLambertMaterial({ vertexColors: true }); g = { G: sprievodca(this.mat, { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b, prazdne: 1 }), x: X, z: Z, y: net.yNear(X, Z, 200) ?? center.y, f: 0, t: 0, w: 0 }; g.G.traverse((m) => { if (m.isMesh) m.castShadow = true; }); scene.add(g.G); this.ini.set(q.id, g); }
-      const dx = X - g.x, dz = Z - g.z, l = Math.hypot(dx, dz), s = l > 40 ? l : Math.min(l, Math.max(1.2, l / 2.5) * dt); if (l > 0.05) { g.x += dx / l * s; g.z += dz / l * s; } const ide = l > 0.15; g.w += ((ide ? 1 : 0) - g.w) * Math.min(1, dt * 6); g.f += s * 4.2; g.t += dt; g.y = this.h.ces.zem(g.x, g.z, g.y); g.G.position.set(g.x, g.y, g.z); g.G.rotation.y = ide ? kam(dx, dz) : p[2]; g.G.userData.hyb(g.f, g.w, g.t); }
-    for (const [id, g] of this.ini) if (!je.has(id)) { scene.remove(g.G); g.G.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.ini.delete(id); }
-  }
-  /** pre server: [dĺžka, šírka, natočenie, 1 = vo vlaku] */
-  poloha() { if (!this.on) return null; const r = this.h.net.raw; let a = this.h.look.yaw % 6.2832; return [+(r.lon + this.x / r.kx).toFixed(6), +(r.lat - this.z / r.ky).toFixed(6), +a.toFixed(2), this.vo ? 1 : 0]; }
 }
