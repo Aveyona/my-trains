@@ -15,17 +15,30 @@ export const VYCH = (id) => POL[id][2];
 /** prvky, ktoré menia jazdu; pri pozeraní cudzej jazdy nič nerobia */
 const LEN_JAZDA = /^(tah|brzda|pbrzda|rucka|smer|hribik|hvzap|hvvyp|motorzap|motorvyp|zberac|bdel[12]?|hukacka)$/;
 
+/** kde sa páka drží: stred najvzdialenejšej časti od čapu, v miestnych súradniciach páky */
+function uchop(G) {
+  if (G.userData.uch) return G.userData.uch; const B = [], inv = new THREE.Matrix4(), m = new THREE.Matrix4(), q = new THREE.Vector3(); G.updateWorldMatrix(true, true); inv.copy(G.matrixWorld).invert(); let d = 0;
+  G.traverse((o) => { const p = o.geometry && o.geometry.attributes.position; if (!p) return; m.multiplyMatrices(inv, o.matrixWorld); for (let i = 0; i < p.count; i++) { const c = q.fromBufferAttribute(p, i).applyMatrix4(m).clone(); B.push(c); d = Math.max(d, c.length()); } });
+  const u = new THREE.Vector3(); let n = 0; for (const c of B) if (c.length() >= d * 0.75) { u.add(c); n++; } if (!n) return (G.userData.uch = u.set(0, G.userData.len || 0.18, 0)); u.divideScalar(n); if (u.length() < d * 0.55) new THREE.Box3().setFromPoints(B).getCenter(u); /* volant: stred */ return (G.userData.uch = u);
+}
+const PAKY = { tah: 'power', brzda: 'brake', smer: 'rev' };
+
 export class Prvky {
   constructor(app, h) {
     this.h = h; this.P = {}; for (const k in POL) this.P[k] = POL[k][2]; this.ray = new THREE.Raycaster(); this.v = new THREE.Vector3(); this.q = new THREE.Vector3(); this.id = null;
     const E = this.el = document.createElement('div'); E.className = 'mt-pop'; E.hidden = true; E.innerHTML = '<b></b><span></span><i></i>'; this.app = app;
   }
   strana() { const { S } = this.h; const c = this.h.cab(); return S.sit >= 0 ? S.sit : c.dvojity ? c.sek : S.wz < (c.os || 0) ? 0 : 1; }
+  /** skutočná poloha prvku v kabíne na stanovišti, kde rušňovodič sedí; null, keď ho kabína nemá. Podľa nej sa kreslí aj krúžok. */
+  miesto(id, v = new THREE.Vector3()) {
+    const C = this.h.cab(), st = this.strana(), m = st ? -1 : 1, L = C.levers && C.levers[st], G = L && L[PAKY[id]]; if (G) return G.localToWorld(v.copy(uchop(G)));
+    const q = (C.prvky || []).find((k) => k.id === id); return q ? v.set(q.p[0] * m, q.p[1], q.p[2] * m + (st ? 2 * (C.os || 0) : 0)) : null;
+  }
   /** prvok pod bodom obrazovky (−1 až 1), alebo null */
   najdi(x, y) {
     const { S, cab, cam } = this.h, C = cab(); if (!C.prvky || !S.run || S.view !== 0 || S.ws || this.h.vozen()) return null; const st = this.strana(), m = st ? -1 : 1, L = C.levers[st]; if (!L) return null; let b = null, bs = 1;
-    this.ray.setFromCamera({ x, y }, cam); const R = this.ray.ray, skus = (id, p, r) => { this.q.copy(p).sub(R.origin); const t = this.q.dot(R.direction); if (t < 0.1 || t > 2) return; const k = Math.sqrt(Math.max(0, this.q.lengthSq() - t * t)) / r; if (k < bs) { bs = k; b = id; } };
-    for (const [id, G] of [['smer', L.rev], ['tah', L.power]]) { const l = G.userData.len || 0.18; skus(id, G.localToWorld(this.v.set(0, l, 0)), 0.055); skus(id, G.localToWorld(this.v.set(0, l * 0.55, 0)), 0.035); } skus('brzda', L.brake.localToWorld(this.v.set(0.02, 0.13, 0)), 0.09); if (b) return b;
+    this.ray.setFromCamera({ x, y }, cam); const R = this.ray.ray, skus = (id, p, r) => { this.q.copy(p).sub(R.origin); const t = this.q.dot(R.direction); if (t < 0.1 || t > 2.6) return; const k = Math.sqrt(Math.max(0, this.q.lengthSq() - t * t)) / r; if (k < bs) { bs = k; b = id; } };
+    for (const [id, G] of [['smer', L.rev], ['tah', L.power]]) { const l = G.userData.len || 0.18; skus(id, G.localToWorld(this.v.set(0, l, 0)), 0.055); skus(id, G.localToWorld(this.v.set(0, l * 0.55, 0)), 0.035); skus(id, this.miesto(id, this.v), 0.05); } skus('brzda', this.miesto('brzda', this.v), 0.06); skus('brzda', L.brake.localToWorld(this.v.set(0.02, 0.13, 0)), 0.09); // páka nezakryje tlačidlo, na ktoré hráč mieri presne
     for (const q of C.prvky) skus(q.id, this.v.set(q.p[0] * m, q.p[1], q.p[2] * m + (st ? 2 * (C.os || 0) : 0)), q.r); return b;
   }
   /** názov, hodnota a čo robí klik */

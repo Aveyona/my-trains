@@ -64,3 +64,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `motor.mjs [rušeň] [FPS] [sekúnd] [rušeň pred ním]`: čo počas jazdy vypne motor. Vypíše každú zmenu motora a ťahu s miestom v kóde. S `NAOZAJ=1` beží hra v skutočnom čase aj s kreslením, bez grafickej karty má asi 1 FPS, a vypíše aj kroky so záporným časom. Tak sa našla chyba, pri ktorej po zaseknutí obrazu zhasol motor.
 
 `rozjazd.mjs [rušne] [priečinok]`: nápoveda k rozjazdu (`src/rozjazd.js`). Vypne a zabrzdí na rušni naraz všetko a rozbehne ho len podľa nápovedy. Overí aj, že nápoveda mlčí pri zámernom státí a v náročnej misii nič neurobí za hráča. `MOBIL=1` skúša dotykový telefón.
+
+`skuska-brzdy.mjs [rušne] [priečinok]`: skúška brzdy v troch obtiažnostiach. Overí, že jej stav vidno aj pri poslednom kroku spúšťania, že nezačne uprostred nakládky a že prejde celá. `MOBIL=1` skúša dotykový telefón. Asi minúta a štvrť na rušeň.
+
+`oznacenie.mjs [vsetky alebo rušne] [začiatok názvu obrázkov]`: či krúžok v každom kroku spúšťania ukazuje na správny prvok kabíny na oboch stanovištiach, či ho klik splní a či žiadny krok nevisí. Nakreslí aj výrezy kabíny na kontrolu okom.
