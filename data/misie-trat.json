@@ -1,0 +1,208 @@
+{
+ "hlavne": {
+  "hburka1": {
+   "nazov": "Prvý vlak po búrke",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "",
+   "ciel": "",
+   "kmod": 30,
+   "kmdo": 90,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "t": "V noci sa pre búrku vôbec nejazdilo. Vediete prvý ranný vlak a nikto presne nevie, čo na trati nájdete.",
+   "z": "Trať je prejdená a voľná. Dispečer hlási: po vás môžu ísť aj ostatní.",
+   "zz": "Do cieľa ste došli, no po vás išla ešte kontrolná jazda.",
+   "eur": 0,
+   "xp": 0,
+   "uroven": 1,
+   "opak": "vzdy",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "strom",
+    "xcajbur",
+    "priecestie"
+   ]
+  },
+  "hzavory": {
+   "nazov": "Posledná služba pána Ondreja",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "",
+   "ciel": "",
+   "kmod": 25,
+   "kmdo": 80,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "t": "Pán Ondrej celý život spúšťal závory. Dnes slúži naposledy a jeho vnuk ide vaším vlakom s prekvapením, o ktorom Ondrej nevie.",
+   "z": "Ondrej dostal na pamiatku svoju červenú zástavku v ráme. Vraj ju aj tak vyberie a pôjde mávať vlakom.",
+   "zz": "Ondrej sa dozvedel o prekvapení skôr, než malo prísť. Tváril sa, že nič nevie.",
+   "eur": 0,
+   "xp": 0,
+   "uroven": 1,
+   "opak": "vzdy",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xramik1",
+    "priecestie",
+    "xoslava"
+   ]
+  },
+  "hdarca1": {
+   "nazov": "Chladnička do nemocnice",
+   "druh": "rychlik",
+   "zap": 1,
+   "zac": "",
+   "ciel": "",
+   "kmod": 40,
+   "kmdo": 130,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "t": "Vo vlaku je chladiaci box s krvou pre nemocnicu a zdravotníčka, ktorá ho nespustí z očí. Trať pritom práve opravujú.",
+   "z": "Box je v nemocnici s rezervou a zdravotníčka si konečne dala kávu.",
+   "zz": "Box je v nemocnici. Prišiel na poslednú chvíľu, ale prišiel.",
+   "eur": 0,
+   "xp": 0,
+   "uroven": 2,
+   "opak": "vzdy",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "vyluka",
+    "xlad001",
+    "lekar"
+   ]
+  }
+ },
+ "bocne": {
+  "xcajbur": {
+   "n": "Čaj pre energetikov",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "V stanici čaká čata, ktorá celú noc opravovala vedenie. Máme pre nich termosky s čajom.",
+   "u": "Sprievodca odovzdá termosky na nástupišti.",
+   "stoji": "Energetici si berú čaj.",
+   "konce": [
+    "Termosky sú prázdne a čata sa po noci prvý raz usmiala."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 240,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xramik1": {
+   "n": "Zabudnutý rámik",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Vnuk nechal rámik s darčekom u rámara pri stanici. Rámar ho prinesie na nástupište.",
+   "u": "Rámar prinesie darček na nástupište.",
+   "stoji": "Vnuk preberá rámik.",
+   "konce": [
+    "Rámik je vo vlaku. Vnuk ho drží oboma rukami."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 240,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xoslava": {
+   "n": "Tajná oslava",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": 90,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Ondrejovi kolegovia nastúpia v ďalšej stanici aj s koláčmi. Prosia, aby sme sa nezdržali, Ondrej už čaká.",
+   "u": "Príď skôr, než vyprší čas.",
+   "stoji": "Kolegovia nastupujú s koláčmi.",
+   "konce": [
+    "Všetci sú vo vlaku a nacvičujú pieseň."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 320,
+   "xp": 120,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xlad001": {
+   "n": "Suchý ľad",
+   "zap": 1,
+   "v": "os",
+   "kto": "Zdravotníčka",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 24,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Box potrebuje doplniť ľad. Lekárnik čaká v stanici, vymeníme ho za chvíľu.",
+   "u": "Lekárnik doplní ľad pri vlaku.",
+   "stoji": "Zdravotníčka a lekárnik dopĺňajú ľad.",
+   "konce": [
+    "Teplota v boxe je v poriadku."
+   ],
+   "konceB": [
+    "Teplota je v poriadku a máme aj ľad do zásoby."
+   ],
+   "volba": [
+    "Lekárnik má aj ľad do zásoby. Naložiť ho?",
+    [
+     "Naložiť zásobu",
+     15,
+     1
+    ],
+    [
+     "Netreba"
+    ]
+   ],
+   "dalej": null,
+   "eur": 300,
+   "xp": 110,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1
+  }
+ }
+}
