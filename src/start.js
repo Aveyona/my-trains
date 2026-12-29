@@ -15,16 +15,20 @@ export class Start {
     q('[data-u]').onclick = (e) => { this.urob(); e.target.blur(); }; q('[data-x]').onclick = () => this.preskoc(); q('[data-z]').onclick = (e) => { const o = q('ol'); o.hidden = !o.hidden; e.target.setAttribute('aria-expanded', String(!o.hidden)); e.target.blur(); };
   }
   get k() { return this.K && this.K[this.i]; }
-  /** vypnutý rušeň na začiatku jazdy v stanici */
-  zacni(model) {
-    const { S } = this.h; if (!model.start || !model.start.length) return false; this.K = model.start; this.i = 0; this.t = 0; this.bezi = false; this.tl = model.tlak || 8.5;
+  /** koľko sekúnd skutočného času trvá alebo trvalo spúšťanie; čakanie na odchod sa už neráta. O toľko sa v náročnej misii posúva odchod. */
+  get trvalo() { return this.T0 ? Math.round(((this.T1 || Date.now()) - this.T0) / 1000) : 0; }
+  /** spúšťanie sa skončilo, ostáva už len odchod; hotovo(sekundy) sa zavolá raz */
+  dokoncene() { if (!this.T0 || this.T1) return; this.T1 = Date.now(); const f = this.poHot; this.poHot = null; if (f) f(this.trvalo); }
+  /** vypnutý rušeň na začiatku jazdy v stanici; bezPreskoc = postup sa nedá preskočiť, hotovo(s) = koľko sekúnd trval */
+  zacni(model, { bezPreskoc = false, hotovo = null } = {}) {
+    const { S } = this.h; this.T0 = this.T1 = 0; this.poHot = null; this.bezPreskoc = false; if (!model.start || !model.start.length) return false; this.T0 = Date.now(); this.poHot = hotovo; this.bezPreskoc = !!bezPreskoc; this.q('[data-x]').hidden = this.bezPreskoc; this.K = model.start; this.i = 0; this.t = 0; this.bezi = false; this.tl = model.tlak || 8.5;
     Object.assign(S, { start: { povol: 0 }, riad: 0, zb: 0, zbv: 0, hv: false, vent: 0, vzd: this.tl * 0.55, ...(model.spec.electric ? null : { zb: 1, zbv: 1 }), light: 0, rev: 0, brake: 4, cyl: 1.6, power: 0, tract: 0 }); if (!this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = false; this.app.classList.add('mt-startuje'); this.q('ol').innerHTML = this.K.map((k) => `<li>${this.h.esc(k.nazov)}</li>`).join(''); this.kresli(); return true;
   }
   /** rušeň pripravený na jazdu */
-  zrus() { const { S } = this.h; this.K = null; Object.assign(S, { start: null, riad: 1, zb: 1, zbv: 1, hv: true, vent: 1, vzd: this.tl || 8.6 }); if (!S.rev) S.rev = 1; this.el.hidden = this.r.hidden = true; this.app.classList.remove('mt-startuje'); clearTimeout(this.tR); }
-  preskoc() { this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
+  zrus() { const { S } = this.h; this.K = null; this.bezPreskoc = false; this.poHot = null; this.T1 = this.T1 || Date.now(); Object.assign(S, { start: null, riad: 1, zb: 1, zbv: 1, hv: true, vent: 1, vzd: this.tl || 8.6 }); if (!S.rev) S.rev = 1; this.el.hidden = this.r.hidden = true; this.app.classList.remove('mt-startuje'); clearTimeout(this.tR); }
+  preskoc() { if (this.bezPreskoc) return; this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
   kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = bezKlaves(k.popis); q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
-  dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (this.i >= this.K.length) { this.zrus(); this.h.toast('Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
+  dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (!this.k || this.k.druh === 'odchod') this.dokoncene(); if (this.i >= this.K.length) { this.zrus(); this.h.toast('Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
   /** spustí aktuálny krok; vráti false, keď sa spustiť nedá */
   spusti() {
     const { S, snd } = this.h, k = this.k; if (!k || this.bezi) return; const on = () => { this.bezi = true; this.t = 0; this.kresli(); };

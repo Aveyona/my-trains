@@ -24,6 +24,12 @@ const SKUSKY = {
     const s = c.seats[0]; C.fov = 40; C.updateProjectionMatrix(); for (const q of P) { C.position.set(s.x, c.eyeSit, s.z); C.lookAt(...q.p); C.updateMatrixWorld(); M.renderer.setRenderTarget(null); M.renderer.autoClear = true; M.renderer.render(c.scene, C); I.push(document.querySelector('.mt-cv').toDataURL('image/jpeg', 0.9).split(',')[1]); }
     const G = M.prist.bd.G; S.bdel = 0; M.prist.krok(0.01); return { v: { tlacidla: P.length - 1, kliky: n, svetiel: G.children.length, poVypnuti: G.visible }, I };
   },
+  /** celý postup bez preskočenia po krokoch; hodiny sú posunuté, aby sa nečakalo naozaj */
+  start() {
+    const M = MYTN, S = M.S, st = M.start, m = M.depo.h.model(), X = st.q('[data-x]'), v = {}; let t = 0; const D = Date.now, t0 = D(); Date.now = () => t0 + t * 1000; v.kluc = MYTN.RUSNE.filter((r) => !r.start.some((k) => k.prvok === 'kluc') || !r.start.some((k) => k.druh === 'odchod')).map((r) => r.id);
+    let h = []; st.zrus(); st.zacni(m, { bezPreskoc: true, hotovo: (s) => h.push(s) }); v.tlacidloSkryte = getComputedStyle(X).display === 'none'; st.preskoc(); X.click(); v.stalePrebieha = !!st.k; st.klik('kluc'); for (let i = 0; i < 4000 && st.k && st.k.druh !== 'odchod'; i++) { t += 0.1; if (st.k.druh === 'brzda') S.brake = 6; st.odp = 1; st.urob(); S.cyl = Math.min(2.4, S.cyl + 0.05); st.krok(0.1); }
+    v.poslednyKrok = st.k && st.k.druh; v.sekund = +t.toFixed(1); t += 100; v.trvalo = st.trvalo; v.hotovo = h.join(); S.power = 1; S.brake = 0; st.krok(0.1); v.koniec = !st.k; v.trvaloPo = st.trvalo; st.zacni(m); v.tlacidloSpat = getComputedStyle(X).display !== 'none'; st.preskoc(); v.preskocene = !st.k; Date.now = D; return { v };
+  },
 };
 const o = await g.evaluate(`(${SKUSKY[co].toString().replace(/^(async )?\w+/, '$1function')})()`); console.log(id, JSON.stringify(o.v)); let n = 0; for (const i of o.I || []) await writeFile(`${kam}-${++n}.jpg`, Buffer.from(i, 'base64'));
 console.log(chyby.length ? 'CHYBY ' + chyby.join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exitCode = chyby.length ? 1 : 0;
