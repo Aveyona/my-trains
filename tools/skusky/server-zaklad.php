@@ -45,7 +45,7 @@ function delete_user_meta( $u, $k ) { global $META; $j = isset( $META[ $u ][ $k 
 function get_transient( $k ) { global $TR; return $TR[ $k ] ?? false; }
 function set_transient( $k, $v ) { global $TR; $TR[ $k ] = $v; return true; }
 function delete_transient( $k ) { global $TR; unset( $TR[ $k ] ); return true; }
-function get_current_user_id() { return 1; }
+if ( ! function_exists( 'get_current_user_id' ) ) { function get_current_user_id() { return 1; } }
 function get_userdata( $u ) { return (object) array( 'ID' => $u, 'display_name' => 'Hráč ' . $u, 'user_login' => 'h' . $u ); }
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 function wp_json_encode( $x, $f = 0 ) { return json_encode( $x, $f ); }

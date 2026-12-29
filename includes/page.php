@@ -169,6 +169,7 @@ function mytn_render() {
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
+		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ) ),
 		'server'  => mytn_server_cfg(),
 		'mapy'    => mytn_mapy_url(),
 		'chat'    => mytn_chat_cfg(),
