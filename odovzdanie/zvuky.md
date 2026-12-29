@@ -1,0 +1,88 @@
+# Odovzdanie: zvuky, hudba a surround
+
+Stav k 29. 12. 2026. Posledná verzia z tejto časti je 0.489.0, na webe aj v gite je už 0.507.0 od iných vlákien. Všeobecné pravidlá sú v `CLAUDE.md`, plán v My Notes v poznámke `plan-my-trains`. Tu je len to, čo inde nie je.
+
+Pri bodoch je napísané, či ide o požiadavku majiteľa, alebo len o moje rozhodnutie či odhad.
+
+## 1. Čo je hotové
+- **Rušne:** každý rad má vlastné čísla pre motor, prevody, ventilátory, kompresor a húkačku. V kabíne sa tlmia výšky, v tuneli a pri stenách je ozvena.
+- **Trať a vlak:** styky, výhybky, mosty, oblúky, spriahadlá, brzdy, vozne podľa typu, míňanie vlakov.
+- **Okolie:** autá, sirény, priecestia, zvieratá, počasie, ľudia, kroky, stierače (aj škrípanie na suchom skle), kostolné zvony, hala, ročné obdobia, posun, poruchy.
+- **Stanice:** znelky pred hlásením (ľudové nápevy podľa zbierok z 19. storočia, inak vlastné motívy), malé zastávky majú gong.
+- **Hudba v hlavnom menu:** 0.401.0, od začiatku načítania 0.405.0, bez výzvy na kliknutie 0.409.0.
+- **Klikanie tlačidiel v celej hre:** 0.405.0, zvuk drevenej marimby 0.407.0. Majiteľ ho schválil („teraz je zvuk dobrý“).
+- **Inštalácia ako aplikácia:** posledná položka hlavného menu, 0.410.0.
+- **Tichší dážď** 0.411.0 (majiteľ: „už je to dobré“), **tichšie páky Ťah a Brzda** 0.415.0.
+- **Surround a vyrovnané hlasitosti:** 0.489.0. Výber Surround (predvolený), Stereo, Slúchadlá a skúška reproduktorov.
+
+## 2. Čo je rozrobené
+Nič. Žiadna zmena nečaká na zlúčenie ani na nahratie, žiadna vlastná vetva neostala.
+
+## 3. Čo má nasledovať
+Nič z toho nie je začaté.
+
+**Otvorené v `plan-my-trains`:**
+- **Zvuky 3, telefón:** samostatné vyváženie pre malý reproduktor. Zvuk na telefóne sa zatiaľ neskúšal vôbec. Predpoklad: hĺbky rušňa zaniknú a syčanie bude ostré.
+- **Zvuky 4, hudba v menu:** striedanie viacerých skladieb s plynulým prechodom, keď majiteľ dodá ďalšie. Teraz hrá jedna dookola.
+- **Doladiť zvuky, znelky a zvuky okolia podľa Roba** (tri body): čaká sa na jeho pripomienky z hrania, nie je čo robiť vopred.
+
+**Čaká na posúdenie majiteľom, spätnú väzbu zatiaľ nedal:**
+- Surround na jeho zostave: či hrajú zadné reproduktory a či nie sú vymenené strany.
+- Hlasitosti po 0.489.0 a páky po 0.415.0.
+
+**Návrh, nie požiadavka:** rady 850 a 753 (po prestavbe) pridalo iné vlákno, ich zvuk som neladil ani nemeral. Rad 730 v `hlasy.js` treba pri vydaní skontrolovať.
+
+## 4. Kde čo je
+| Súbor | Obsah |
+|---|---|
+| `src/sound.js` | jadro: skupiny hlasitosti `ZVUKY`, zvuky rušňa, `click`, `hit`, `puff`, `beep`, `stupen` (páky), `vystupy` (4, 6 a 8 kanálov), `skuskaRep` |
+| `src/priestor.js` | `smerovac` (smer zvuku), `okolo` (zvuk všade okolo), `doOzveny`, `styri`, ozveny a šum |
+| `src/hlasy.js` | čísla zvuku pre každý rad |
+| `src/ruch.js` | svet okolo vlaku: mosty, odrazy, príroda, počasie, húkačky ostatných vlakov |
+| `src/blizko.js`, `src/zvony.js` | kroky, zásahy, stierače, zvony |
+| `src/technika.js` | posun, spájanie, štart, zberač, hlavný vypínač, autá a závory, poruchy, vykoľajenie |
+| `src/vozne.js`, `src/miesta.js` | vozne podľa typu; stanice, haly a ročné obdobia |
+| `src/znelky.js`, `src/rozhlas.js` | znelky; hlásenia z nahrávok v `assets/hlasy` (rozhlas robilo iné vlákno) |
+| `src/klik.js` | klikanie tlačidiel; ďalšie hotové podoby (`sklo`, `bublinka`, `zamat`) sa zapnú zmenou `PODOBA` |
+| `src/hudba.js` | hudba v menu, zostavuje sa zvlášť do `assets/hudba.js` a stránka ju načíta pred hrou |
+| `src/instalacia.js` | inštalácia; ponuku prehliadača zachytáva `includes/page.php` |
+| `src/menu.js`, `src/main.js` | nastavenia zvuku a ich obsluha (`vystup`, `vystText`, `zvRezim`) |
+
+Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasitosť počítajú bez prehliadača: `mx.sh` meria situácie, `ud.sh` všetky krátke zvuky, `KAN=4 VYS=2` jednotlivé kanály, `sur.py` nastavenia.
+
+## 5. Na čo si dať pozor
+- **Nový zvuk so smerom** pripájať cez `P.smerovac(c, skupina, snd.sluch)` a `daj(vpravo, vpredu)`, nie cez `createStereoPanner`. Inak hrá len vpredu.
+- **Nový zvuk bez smeru** (šum, dážď) pripájať do `snd.o.jazda`, `lok`, `okolie` alebo `priroda`, nie do `snd.g`. Inak ho zadné reproduktory nehrajú.
+- **Do ozveny** vždy cez `P.doOzveny`. Prehliadač ju počíta len v stereu a zvuk by bol o polovicu slabší.
+- **Zvuk sa môže postaviť nanovo** (zmena výstupu alebo zvukového zariadenia). Uložené uzly treba porovnať s aktuálnym `snd.c`.
+- **Surround sa zapne len pri 4 a viac kanáloch**, inak hrá stereo. Úsporná kvalita zvuku hrá vždy stereo. Pri 4 kanáloch hra basový reproduktor neovláda, to robí zostava.
+- **Hudba bez kliknutia:** prehliadač ju môže zablokovať a hra to obísť nevie. Začne pri prvom stlačení myši alebo klávesy. Trvalo pomôže povoliť stránke zvuk v prehliadači. Pri nainštalovanej aplikácii by mala hrať sama, neskúšané.
+- **Hudba a klikanie** majú vlastný zvukový kontext, lebo zvuky hry sa v menu zastavujú. Hrajú len vpredu.
+- **Zvuky ostatných hráčov a vlakov** (húkačka, zberač) prenáša server premávky v poliach `hk` a `zv`. Pri jeho zmene ich treba zachovať.
+- **Skúšky v prehliadači bez okna** bežia asi na jednu snímku za sekundu, časovanie sa z nich nedá posudzovať. Playwright `evaluate` sa počíta ako kliknutie, blokovanie zvuku skúšať cez `hm.py`.
+- **Zvuky som nikdy nepočul, len meral.** Či sú pekné, vie posúdiť len majiteľ.
+
+**Odhady, nie overené údaje:** čísla v `hlasy.js` (tóny húkačiek, prevodov, ventilátorov) a pomer hlasitosti predných a zadných reproduktorov. 5.1 a 7.1 sú skúšané len výpočtom.
+
+## 6. Požiadavky majiteľa, ktoré inde zapísané nie sú
+**Hlasitosť**
+- Najčastejšia výhrada je „príliš silné“: húkačky áut, dážď, páky. Nové zvuky robiť radšej tichšie.
+- Žiadne praskanie. Iskrenie zberača v mraze bolo príliš časté, teraz je asi raz za 10 sekúnd a ticho.
+- Zvuky nemajú znieť umelo. Tlačidlá majú mať pekný, moderný a solídny zvuk.
+
+**Hudba v menu**
+- Spustiť ako úplne prvú vec, už pri načítavaní. Nabehnúť z ticha, nie príliš nahlas.
+- Po odchode do hry stíchne a po návrate pokračuje tam, kde skončila. V nastaveniach sa dá vypnúť.
+- Na obrazovke načítania nesmie byť výzva na kliknutie, dal ju odstrániť.
+
+**Autorské práva**
+- Znelky staníc len vlastné alebo voľné, žiadne prevzaté nahrávky (zvuky z YouTube odmietol).
+- Pesničku v menu vytvoril sám v službe Suno, je len pre túto hru a nevzťahuje sa na ňu GPL (`THIRD-PARTY.md`).
+
+**Surround**
+- Má zostavu 4+1 (predok a zadok), jeho Chrome hlási 4 kanály. Surround má byť predvolene zapnutý, stereo na výber.
+
+**Spolupráca**
+- Toto vlákno malo robiť len zvuky a nesmelo prepísať prácu iných.
+- Zvuky skúša sám pri hraní, dlhé skúšky nechce.
+- Pri viacerých možnostiach mu poslať krátku ukážku na vypočutie.
