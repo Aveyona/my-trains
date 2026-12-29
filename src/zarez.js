@@ -11,9 +11,11 @@ const autom = (f) => f.t === 2 && !f.b && !f.pe && ROADS[f.c] >= 4;
 /** pri trati: svah násypu či zárezu sa začína pri štrku (4,7 m) a končí na kraji cesty, nie pod ňou */
 function priTrati(segs, x, z, h, w) {
   const R = w + 2.2; let lo = -1e9, hi = 1e9, bd = 1e9, by = 0;
-  for (const s of segs) { if (s[6]) continue; const dx = s[2] - s[0], dz = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z); if (d > 32) continue; const y = s[4] + (s[5] - s[4]) * k + GROUND_Y, e = Math.max(0, d - 4.7 - R) / 1.75; if (y - e > lo) lo = y - e; if (y + e < hi) hi = y + e; if (d < bd) { bd = d; by = y; } }
-  return lo > hi ? (bd < 4.7 + R ? by : (lo + hi) / 2) : h < lo ? lo : h > hi ? hi : h;
+  for (const s of segs) { if (s[6]) continue; const dx = s[2] - s[0], dz = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z); if (d > 34) continue; const y = s[4] + (s[5] - s[4]) * k + GROUND_Y, e = Math.max(0, d - 4.7 - R) / 1.75; if (y - e > lo) lo = y - e; if (y + e < hi) hi = y + e; if (d < bd) { bd = d; by = y; } }
+  const v = lo > hi ? (bd < 4.7 + R ? by : (lo + hi) / 2) : h < lo ? lo : h > hi ? hi : h;
+  return v + (h - v) * doStratena(bd, 18, 34); // na kraji dosahu trate plynule prejde do terénu, inak má cesta v prudkom svahu schod
 }
+export const doStratena = (d, a, b) => { const t = Math.max(0, Math.min(1, (d - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** podjazdy: miesta, kde cesta ide popod železničný most; [x, z, os cesty s vzdialenosťou, 0, výška pred, výška za, dĺžka, zníženie] */
 function podjazdy(land, tiles, ox, oz, C) {
@@ -35,7 +37,7 @@ function vPodjazde(U, x, z) {
 /** úseky ciest v štvorci s okrajom: [x0, z0, y0, x1, z1, y1, polovica šírky]; o.sklon = najväčší rozdiel výšok medzi okrajmi vozovky */
 export function useky(land, tiles, ox, oz, C) {
   const o = []; o.sklon = 0; const R = DOSAH + 6, vn = (x, z) => x > ox - R && x < ox + C + R && z > oz - R && z < oz + C + R;
-  const T = land.segs(ox - 45, oz - 45, ox + C + 45, oz + C + 45), VA = [1, 3, 4, 3, 1]; // váhy priemeru, dosah 16 m
+  const T = land.segs(ox - 67, oz - 67, ox + C + 67, oz + C + 67), VA = [1, 3, 4, 3, 1]; // váhy priemeru, dosah 16 m
   const U = podjazdy(land, tiles, ox, oz, C);
   const vys = (p, w) => { if (p[2] === null) { const g = land.demGrid(p[0] - 16, p[1] - 16, 8, 5); let s = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) s += g[j * 5 + i] * VA[i] * VA[j]; p[2] = priTrati(T, p[0], p[1], s / 144, w); p[3] = 0; if (U.length) { const v = vPodjazde(U, p[0], p[1]); if (v) { p[2] += (v[0] - p[2]) * v[1]; p[3] = v[1]; } } } return p[2]; };
   for (const t of tiles) for (const f of t.transportation || []) {

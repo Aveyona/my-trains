@@ -26,8 +26,10 @@ with sync_playwright() as p:
     for q in sys.argv[2:]:
         pg=b.new_page(viewport={'width':500,'height':300});pg.on('pageerror',lambda e:print('CHYBA',str(e)[:300]))
         pg.goto(f'http://127.0.0.1:{S.server_port}/e.html#{q},400,70,20');pg.wait_for_function('window.MYTNED&&MYTNED.ready',timeout=90000)
-        for i in range(60):
+        kl=0
+        for i in range(90):
             m=pg.evaluate('()=>{const M=MYTNED,t=performance.now();while(performance.now()-t<700)M.krok(0.05);return M.land.miss}');time.sleep(.2)
-            if i>12 and m==0: break
+            kl=kl+1 if m==0 else 0
+            if i>12 and kl>9: break
         V[q]=pg.evaluate(JS,int(os.environ.get('R',500)));print(q,len(V[q]));[print('  ',*v) for v in V[q]];pg.close()
     json.dump(V,open(sys.argv[1],'w'))
