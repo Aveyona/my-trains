@@ -14,6 +14,8 @@ export function krokyMisie(vl, ob, d) {
 /** riadok pri výbere misie */
 export function krokyText(vl, ob) { const K = krokyMisie(vl, ob, 0), n = (vl && NALADA[vl.nalada]) || ''; return [n, K ? `${ULOHA(K.L.length)} počas jazdy, za všetky o ${KROKY_BONUS} % viac` : ''].filter(Boolean).join(' · '); }
 /** zoznam krokov do panela; čo ešte len príde, hráč vopred nevie */
-export const krokyHtml = (K, e) => (K ? `<div class="boc kro"><b>Úlohy misie</b>${K.L.map((q, i) => `<span data-s="${q.s}">${q.s === 'ok' ? '✓' : q.s === 'zle' ? '✗' : i + 1 + '.'} ${q.s ? e(q.n) : 'príde počas jazdy'}</span>`).join('')}</div>` : '');
-/** veta na kartu v cieli; r = odpoveď servera [splnené, všetky] */
-export const krokyKoniec = (r) => (r ? `<p class="${r[0] === r[1] ? 'nova' : ''}">Splnené úlohy: ${r[0]} z ${r[1]}${r[0] === r[1] ? `, odmena za jazdu je o ${KROKY_BONUS} % vyššia` : ''}.</p>` : '');
+export const krokyHtml = (K, e) => (K ? `<div class="boc kro"><b>Úlohy misie</b>${K.L.map((q, i) => `<span data-s="${q.s}">${q.s === 'ok' ? '✓' : q.s === 'zle' ? '✗' : q.s === 'nic' ? '–' : i + 1 + '.'} ${q.s ? e(q.n) + (q.s === 'nic' ? ' (neráta sa)' : '') : 'príde počas jazdy'}</span>`).join('')}</div>` : '');
+/** do požiadavky na dokončenie: úlohy, ktoré hra na tejto trase nemala kde alebo kedy zadať; server ich do bonusu neráta */
+export const krokyNic = (K) => { const nic = K ? K.L.filter((q) => !q.s || q.s === 'nic').map((q) => q.k) : []; return nic.length ? { nic } : {}; };
+/** veta na kartu v cieli; r = odpoveď servera [splnené, všetky, neráta sa] */
+export const krokyKoniec = (r) => (r ? `<p class="${r[0] === r[1] ? 'nova' : ''}">Splnené úlohy: ${r[0]} z ${r[1]}${r[0] === r[1] ? `, odmena za jazdu je o ${KROKY_BONUS} % vyššia` : ''}.${r[2] ? ` ${r[2] === 1 ? 'Jedna úloha sa' : r[2] + ' úlohy sa'} na tejto jazde ${r[2] === 1 ? 'nedala zadať, preto sa neráta' : 'nedali zadať, preto sa nerátajú'}.` : ''}</p>` : '');

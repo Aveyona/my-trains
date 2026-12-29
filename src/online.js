@@ -1,6 +1,6 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
 import { pripojZo, pripojDo } from './pripoj.js';
-import { krokyHtml, krokyKoniec } from './kroky.js';
+import { krokyHtml, krokyKoniec, krokyNic } from './kroky.js';
 import { hybStieracmi } from './modely/rusne/stierac.js';
 import { DAZD } from './auta.js';
 import { bezHala } from './svetla.js';
@@ -180,7 +180,7 @@ export class Online {
   /** splnená misia: server overí polohu a pripíše odmenu */
   async dokonci() {
     const c = this.cp, m = c && c.misia; if (!m || m.koniec) return; if (this.h.udalCaka(c.ciel)) { c.caka = 1; return; } // úloha v cieľovej stanici sa najprv dorieši
-    m.koniec = 1; const e = this.h.esc; let r = null, chyba = ''; for (let i = 0; i < 3 && !r; i++) { try { await this.sync(); if (c.gvd) await this.zastavka(c.body.length - 1).catch(() => {}); r = await this.api({ akcia: 'hotovo', id: m.id, ...this.nocApi(), vynechane: c.vyn || 0, prace: this.praca.hotovych(c), ludia: c.ludia ? c.ludia.spolu : 0, rychlost: c.ryc || 0, hod: this.h.hodnotenie.telo(c), zastavok: Math.max(1, c.body.filter((b) => b.zast !== false).length - 1), cak: Math.round((c.cakal || 0) / 1000), kriz: Math.round((c.kriz || 0) / 1000) }); } catch (x) { chyba = x.message; await new Promise((q) => setTimeout(q, 2500)); } }
+    m.koniec = 1; const e = this.h.esc; let r = null, chyba = ''; for (let i = 0; i < 3 && !r; i++) { try { await this.sync(); if (c.gvd) await this.zastavka(c.body.length - 1).catch(() => {}); r = await this.api({ akcia: 'hotovo', id: m.id, ...krokyNic(m.kroky), ...this.nocApi(), vynechane: c.vyn || 0, prace: this.praca.hotovych(c), ludia: c.ludia ? c.ludia.spolu : 0, rychlost: c.ryc || 0, hod: this.h.hodnotenie.telo(c), zastavok: Math.max(1, c.body.filter((b) => b.zast !== false).length - 1), cak: Math.round((c.cakal || 0) / 1000), kriz: Math.round((c.kriz || 0) / 1000) }); } catch (x) { chyba = x.message; await new Promise((q) => setTimeout(q, 2500)); } }
     if (r && m.vl) { splnena(m.vl); if (this.vy) this.vy.V = null; }
     const zz = r && await this.h.zazn().hotovo(m.id, r).catch(() => false);
     const zm = r && r.zmena; if (zm) { this.cfg.zmena = zm.stav; if (zm.zas && this.graf) this.graf.zasahy(zm.zas); }
