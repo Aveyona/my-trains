@@ -1,4 +1,4 @@
-"""Nájde miesta v kóde, ktoré pri jazde držia výpočet naraz dlhšie než zadaný počet ms (zaseknutie obrazu). Potrebuje nezmenšené zostavenie hry.
+"""Nájde miesta v kóde, ktoré pri jazde držia výpočet naraz dlhšie než zadaný počet ms (zaseknutie obrazu). Potrebuje nezmenšené zostavenie hry: kópia tools/zostav.mjs s minify: false a výstupom mimo assets.
 python3 tools/skusky/zasek.py <nezmenšený trains.js> full "Kraľovany" [krokov po 1 m] [ms]"""
 import sys, re, http.server, threading, time, json, os, collections
 from playwright.sync_api import sync_playwright

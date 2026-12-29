@@ -19,16 +19,11 @@ Pri návrhoch a pravidlách je napísané, čo chcel majiteľ a čo je len môj 
 Nič. Žiadna zmena nečaká na zlúčenie ani na nahratie. Vetvy `auta-a-ludia`, `krajsie-auta`, `peso-po-mape` a `zasahy` na GitHube sú celé v hlavnej vetve.
 
 ## 3. Čo má nasledovať
-Nič z toho nie je začaté.
+Okrem prvého bodu nič z toho nie je začaté.
 
-### Hráči sa vo vlaku nevidia (nahlásil majiteľ 28. 12.)
-Príčina je z kódu, s dvoma účtami naraz sa to neskúšalo. Hra posiela polohu hráča, ktorý vstal alebo vystúpil (`poloha()` v `src/peso.js`, pole `pes` v `includes/online.php`), web ju však používa len na kontrolu vzdialenosti. Druhý hráč z nej nič nekreslí. Rušňovodič v cudzom rušni je len figúrka.
-
-Môj návrh opravy, **majiteľ ho ešte nepotvrdil**:
-1. postava hráča s menom, vonku, vo vozni aj v kabíne,
-2. poloha vo vlaku podľa vozňa a miesta v ňom, nie podľa mapy, inak by postava v idúcom vlaku poskakovala,
-3. keď rušňovodič vstane, figúrka na sedadle zmizne,
-4. najprv cez web (poloha asi raz za 3 sekundy, pohyb medzi tým dopočítať), potom cez server premávky (`server/premavka/zive.mjs`), ktorý posiela polohu vlakov štyrikrát za sekundu. Pole `pes` sa doň dnes neposiela, `posliZivo()` v `src/online.js` ho vynecháva.
+### Hráči sa vo vlaku nevidia (nahlásil majiteľ 28. 12.): hotové cez web
+Hotové 29. 12. v `src/spoluhraci.js`. Peší hráč vonku sa kreslil už predtým, chýbal hráč vo vlaku: hra jeho polohu dostala, ale vynechala ju, a kto vstal vo vlastnom vlaku, neposielal nič. Teraz pole `pes` nesie aj vlak, diel a miesto v ňom (opis je na začiatku súboru, server ho čistí v `mytn_pesi_clean()`).
+Ostáva: poloha chodí asi raz za 3 sekundy. Plynulejší pohyb cez server premávky by potreboval zmenu v `server/premavka/zive.mjs` a v `posliZivo()`.
 
 ### Lepšie misie a Hermes (zadal majiteľ 28. 12., zatiaľ len plán)
 **Čo chce majiteľ:** misie sa opakujú. Hermes ich má náhodne vytvárať, dohliadať na automatické vlaky a ovládať automatické výhybky. Zároveň chce pridať témy zo zoznamu nižšie.
@@ -75,7 +70,7 @@ V jednoduchej podobe už hra má: „Prípoj nečaká“ (`presne`), chorého ce
 | `src/clen.js`, `src/odev.js` | postava so zoznamom úloh a postoje `POZY`; pracovné oblečenie, prilba, kukla, metla, papier |
 | `src/cestujuci.js`, `vovlaku.js`, `stojaci.js`, `revizor.js`, `casnik.js`, `spolucest.js` | cestujúci a ľudia vo vlaku |
 | `src/vypravca.js`, `posunovaci.js`, `skuska-brzdy.js`, `striedanie.js`, `mechanici.js`, `zivot-depa.js`, `cata-trat.js`, `pochodzkar.js` | železničiari |
-| `src/peso.js`, `zivot.js`, `reakcie.js` | hráč pešo, rozhovory, reakcie na vlak |
+| `src/peso.js`, `spoluhraci.js`, `zivot.js`, `reakcie.js` | hráč pešo, ostatní hráči ako postavy, rozhovory, reakcie na vlak |
 | `src/zasah.js`, `nehody.js`, `nasledky.js`, `odtah.js`, `nahradny.js`, `vrtulnik.js` | zásahy a nehody |
 | `src/plan-aut.js`, `premavka.js`, `auta.js`, `vozidla.js`, `chodci.js` | spoločný plán áut, cesty, modely, chodci |
 | `src/zver.js`, `zver-model.js`, `zver-trat.js`, `zvierata.js`, `krdel.js`, `modely/zvierata` | zvieratá |
