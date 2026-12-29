@@ -47,7 +47,7 @@ const formB = (m) => `${cast('Základ', txt('Názov misie', 'n', m.n, { max: 60,
   ${cast('Odmena', cis('Peniaze', 'eur', m.eur, 0, 20000, { j: '€' }) + cis('Skúsenosti', 'xp', m.xp, 0, 5000, { j: 'XP' }) + cis('Body', 'body', m.body, 0, 500))}`;
 
 const nahladH = (m) => { const o = odmena(m); return `<b>${esc(m.nazov || 'Bez názvu')} › ${esc(m.ciel || 'cieľová stanica')}</b><p>${esc(m.t || DRUHY[m.druh].t)}</p><small>${o.km} · ${DRUH[m.druh]}${m.uroven > 1 ? ' · od úrovne ' + m.uroven : ''}</small><em>${o.eur} · ${o.xp}</em>`; };
-const nahladB = (m) => `<b>${esc(m.n || 'Bez názvu')}</b><em>${suma(m.eur)} · ${m.xp} XP · ${m.body} bodov</em><p>${esc(m.kto)}: ${esc(m.t.replace('@', 'poštu') || '…')} Zastaviť treba ${m.kde === 'stanica' ? 'v stanici ' + esc(m.stan || 'Ružomberok') : m.kde === 'trat' ? 'na trati mimo stanice' : m.kde === 'hned' ? 'čo najskôr' : 'hneď, vlak brzdí sám'}.</p>`;
+const nahladB = (m) => `<b>${esc(m.n || 'Bez názvu')}</b><em>${suma(m.eur)} · ${m.xp} XP · ${m.body} bodov</em><p>${esc(m.kto)}: ${esc(m.t.replace('@', /o @/i.test(m.t) ? '1,5 km' : 'poštu') || '…')} Zastaviť treba ${m.kde === 'stanica' ? 'v stanici ' + esc(m.stan || 'Ružomberok') : m.kde === 'trat' ? 'na trati mimo stanice' : m.kde === 'hned' ? 'čo najskôr' : 'hneď, vlak brzdí sám'}.</p>`;
 
 // ---------------------------------------------------------------- obrazovky
 const polozka = (k, n, pod, zn) => `<button type="button" class="mi-pol" data-id="${k}" aria-pressed="${vyb[karta] === k}"><b>${esc(n || 'Bez názvu')}</b><small>${esc(pod)}</small>${zn ? `<i>${zn}</i>` : ''}</button>`;
