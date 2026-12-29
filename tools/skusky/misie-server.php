@@ -1,6 +1,6 @@
 <?php
 /**
- * Prijme a dokončí misie na skutočnom kóde servera s napodobneným WordPressom a databázou v pamäti a skontroluje násobok obtiažnosti.
+ * Prijme a dokončí misie na skutočnom kóde servera s napodobneným WordPressom a databázou v pamäti a skontroluje násobok obtiažnosti a nočný príplatok.
  * Spustenie z priečinka my-trains: php tools/skusky/misie-server.php (treba pdo_sqlite)
  */
 require __DIR__ . '/server-zaklad.php';
@@ -67,6 +67,41 @@ if ( $vl ) {
 	over( 'vlak počas zmeny bez násobku', $a['peniaze'], $b['peniaze'] ?? null );
 } else {
 	echo "vlak z poriadku sa nenašiel, táto časť je preskočená\n";
+}
+// nočný príplatok: čas jazdy v noci, zapnutá noc pri prijatí aj dokončení, zamknutý vlak sa neráta
+$h = fn( $t ) => ( new DateTimeImmutable( $t, new DateTimeZone( 'Europe/Bratislava' ) ) )->getTimestamp() * 1000;
+foreach ( array(
+	array( 'celá v noci', '2026-12-29 23:00', '2026-12-30 01:00', 1.4 ),
+	array( 'leto, celá v noci', '2026-07-10 22:00', '2026-07-10 23:00', 1.4 ),
+	array( 'cez deň', '2026-12-29 12:00', '2026-12-29 14:00', 1 ),
+	array( 'presne polovica večer', '2026-12-29 21:00', '2026-12-29 23:00', 1.4 ),
+	array( 'menej ako polovica večer', '2026-12-29 20:58', '2026-12-29 23:00', 1 ),
+	array( 'polovica ráno', '2026-12-30 05:00', '2026-12-30 07:00', 1.4 ),
+	array( 'menej ako polovica ráno', '2026-12-30 05:00', '2026-12-30 07:02', 1 ),
+) as $q ) {
+	over( 'noc, ' . $q[0], (float) $q[3], (float) mytn_noc_nasobok( array( 'noc' => $h( $q[1] ) ), true, $h( $q[2] ) ) );
+}
+$d = array( 'noc' => $h( '2026-12-29 18:00' ), 'stal' => array( array( $h( '2026-12-29 19:00' ), $h( '2026-12-30 09:00' ) ) ) );
+over( 'noc, vlak stál v noci zamknutý', 1, mytn_noc_nasobok( $d, true, $h( '2026-12-30 10:00' ) ) );
+over( 'noc, vypnutá v nastaveniach', array( 1, 1 ), array( mytn_noc_nasobok( array( 'noc' => $h( '2026-12-29 23:00' ) ), false, $h( '2026-12-30 01:00' ) ), mytn_noc_nasobok( array(), true, $h( '2026-12-30 01:00' ) ) ) );
+$now = (int) round( microtime( true ) * 1000 );
+$x = array();
+foreach ( array( 0, 1 ) as $n ) { // rovnaká jazda bez noci a s ňou; začiatok sa posunie tak, aby bola aspoň spolovice v noci
+	unset( $META[1] );
+	foreach ( array( 'profil', 'misie' ) as $t ) { $wpdb->query( "DELETE FROM wp_mytn_$t" ); }
+	$p = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => 'osobak', 'zac' => $z, 'ciel' => $c, 'plan' => $now + 9e6, 'obt' => 'narocna', 'noc' => $n ) );
+	$wpdb->query( 'UPDATE wp_mytn_misie SET start = ' . min( MYTN_TRASA_OD - 1000, $now - 7200000 ) );
+	$od = $now - 7200000;
+	while ( mytn_noc_ms( $od, $now ) < ( $now - $od ) / 2 && $now - $od < 2e8 ) { $od -= 600000; }
+	$o = json_decode( $wpdb->get_var( 'SELECT data FROM wp_mytn_misie WHERE id = ' . $p['id'] ), true );
+	over( "noc zapnutá $n, začiatok zapísal server", (bool) $n, abs( ( $o['noc'] ?? 0 ) - $now ) < 60000 );
+	if ( $n && mytn_noc_ms( $od, $now ) * 2 >= $now - $od ) { $o['noc'] = $od; $wpdb->update( 'wp_mytn_misie', array( 'data' => json_encode( $o ) ), array( 'id' => $p['id'] ) ); }
+	$x[] = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array(), 'noc' => $n ) );
+}
+if ( empty( $x[1]['noc'] ) ) {
+	echo "o tomto čase sa polovica jazdy v noci nedá nasimulovať, porovnanie odmien je preskočené\n";
+} else {
+	over( 'náročná v noci: eurá 1,4×, XP rovnaké', array( (int) round( $x[0]['peniaze'] * 1.4 ), $x[0]['xp'], $x[1]['peniaze'] - $x[0]['peniaze'] ), array( $x[1]['peniaze'], $x[1]['xp'], $x[1]['noc']['eur'] ) );
 }
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

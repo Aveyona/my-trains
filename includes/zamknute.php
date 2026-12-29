@@ -105,6 +105,11 @@ function mytn_zam_rest( $uid, $in, $now ) {
 	}
 	$wpdb->update( $tm, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	if ( $mis ) {
+		$x = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM $tm WHERE id = %d AND stav = 'caka'", $mis ) ), true ); // phpcs:ignore WordPress.DB
+		if ( is_array( $x ) && ! empty( $x['noc'] ) ) { // státie zamknutého vlaku sa do nočnej jazdy neráta
+			$x['stal'][] = array( (int) $r->cas, $now );
+			$wpdb->update( $tm, array( 'data' => wp_json_encode( $x ) ), array( 'id' => $mis, 'stav' => 'caka' ), array( '%s' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		}
 		$wpdb->query( $wpdb->prepare( "UPDATE $tm SET stav = 'ide', plan = plan + %d WHERE id = %d AND stav = 'caka'", $now - (int) $r->cas + 60000, $mis ) ); // phpcs:ignore WordPress.DB
 	}
 	return array( 'ok' => true, 'jazda' => $d['jz'], 'stal' => $now - (int) $r->cas, 'zamknute' => mytn_zamknute( $uid ) );
