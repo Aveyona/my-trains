@@ -46,9 +46,9 @@ function mytn_roadmap() {
 			array( 'Základ: kamera, hľadanie, vrstvy, výber a skrytie objektov, koncept, zverejnenie, história', 1 ),
 			array( 'Zoznam staníc a všetkých objektov, stanica ako skupina objektov', 1 ),
 			array( 'Karta Stavby: presné modely mimo staníc, prvá Vodná elektráreň Bešeňová', 1 ),
-			array( 'Stromy: pridať, posunúť, otočiť, zmeniť druh a veľkosť, kopírovať, štetec a guma', 1 ),
+			array( 'Stromy: pridať, posunúť, otočiť, zmeniť druh a veľkosť, kopírovať, štetec, guma a plocha bez automatických stromov', 1 ),
 			array( 'Športoviská: pridať vzor na mapu, zmeniť druh, rozmery, otočenie a povrch, posunúť, kopírovať', 1 ),
-			array( 'Ostatné objekty: katalóg, pridať, posunúť, otočiť, kopírovať, vypínač automatickej prírody', 0 ),
+			array( 'Ostatné objekty: katalóg, pridať, posunúť, otočiť, kopírovať', 0 ),
 			array( 'Preddefinované stanice: presné modely podľa fotiek, Liptovské Vlachy (stena od koľaje a západný koniec čakajú na fotky), Liptovská Teplá, Lisková zastávka a Ružomberok', 1 ),
 			array( 'Presné modely staníc s nástupišťami, prvá Liptovská Teplá', 0 ),
 			array( 'Trať: stožiare, vedenie, návestidlá, značky, rýchlosti, priecestia', 0 ),
@@ -66,6 +66,11 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.507.0', '29. 12. 2026', 'Nový rušeň 753 po prestavbe s motorom Caterpillar a novým pultom.' ),
+		array( '0.506.0', '29. 12. 2026', 'Nový motorový vozeň 850 so salónom pre 48 cestujúcich, strojovňou a dvomi kabínami.' ),
+		array( '0.505.0', '29. 12. 2026', 'Map editor: vyznačená plocha, v ktorej hra nesadí stromy ani kríky' ),
+		array( '0.504.0', '29. 12. 2026', 'Rušeň 350 podľa fotiek: nové čelo a náter, okná a žalúzie na správnych bokoch, číslo 350 012-1' ),
+		array( '0.503.0', '29. 12. 2026', 'Mapa Slovenska: vlak, ktorý jazdí automaticky podľa poriadku, si môžeš pozrieť v 3D a potom sa vrátiť k svojej jazde.' ),
 		array( '0.502.0', '29. 12. 2026', 'Uprostred polí už nerastú vymyslené kríky a stromy' ),
 		array( '0.501.0', '29. 12. 2026', 'Nový rušeň 730 Ponorka s kabínou a dvoma pultmi' ),
 		array( '0.500.0', '29. 12. 2026', 'Kostoly, veže a vodojemy majú správnu výšku podľa terénu, kaplnky v lese už nie sú vysoké ako stromy' ),

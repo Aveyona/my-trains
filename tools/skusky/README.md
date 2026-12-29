@@ -11,6 +11,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `vynaranie.py`: plynulé vynáranie stavieb v diaľke.
 - `galeria.py`: modely kostolov, veží a hradov vedľa seba; hrad sa zadáva skratkou, napríklad `["trencin","orava"]`.
 - `jednotka.mjs 661,660`: prechod jednotkou pešo z kabíny do kabíny a späť, aj okolo záchoda v poslednom vozni. Spúšťa sa cez Node (`node tools/skusky/jednotka.mjs 661`) s balíkom `playwright`. Na Windows nastav `CHROME` na `C:/Program Files/Google/Chrome/Application/chrome.exe`. Nespúšťaj dve skúšky naraz: postava sa vtedy nemusela pohnúť a skúška hlásila chybu, ktorá v hre nie je.
+- `plocha.py`: Map editor ako správca, vyznačí myšou plochu bez stromov a overí ju, aj sadenie v nej, krok späť a uloženie. V hustom lese trvá dlho.
 - `usadenie-vysky.py`: všetky kostoly, veže a vodojemy naraz proti výškovej mape, bez prehliadača, asi minútu. S voľbou `--zapis` obnoví `tools/kostoly/teren.json`.
 - `usadenie.py`: sedia kostoly a veže na teréne hry? K tomu zábery hradov od trate.
 
@@ -20,3 +21,4 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 
 - `rusen.mjs`: obrázky rušňa v depe zvonku a z kabíny, krátky rozbeh a brzdenie (`node tools/skusky/rusen.mjs 730 x jazda`), meranie stieračov.
 - `odtlacok.mjs`: porovná tvar rušňov s druhou zostavenou kópiou hry, či sa úpravou spoločného základu nezmenili iné rušne.
+- `chodza.mjs`: dá sa prejsť celým vozidlom? `node tools/skusky/chodza.mjs 850 "-8,0,9.6"` vypíše, na ktoré miesta sa dá dôjsť. Pri radoch 753 a 756 aj to, či sa neprekrývajú ovládače na pulte.
