@@ -31,7 +31,7 @@ const v = await g.evaluate(async ([fps, cas, po, naozaj]) => {
     return { zmeny: Z.slice(0, 40), priebeh: o };
   }
   while (T < cas) {
-    const d = i % 100 === 99 ? [0.7, 2, 6, 30][(i / 100 | 0) % 4] : 1 / fps; i++; T += d; L(d); if (Math.abs(S.v) * 3.6 > 50) { S.v = Math.sign(S.v) * 50 / 3.6; } if (T > 20) min = Math.min(min, M.prist.h.ot());
+    const d = i % 100 === 99 ? [0.7, 2, 6, 30][(i / 100 | 0) % 4] : 1 / fps; i++; T += d; L(d); if (i % 100 === 0) M.step(-0.2); /* čas dozadu po zaseknutí, taký krok robí loop() po pozadie() */ if (Math.abs(S.v) * 3.6 > 50) { S.v = Math.sign(S.v) * 50 / 3.6; } if (T > 20) min = Math.min(min, M.prist.h.ot());
     if (T - posl > cas / 12) { posl = T; o.push([Math.round(T) + ' s', Math.round(S.v * 3.6) + ' km/h', 'ťah ' + S.power + '/' + S.tract.toFixed(2), 'motor ' + S.hv, Math.round(M.prist.h.ot()) + ' ot', 'vzduch ' + (+S.vzd).toFixed(1), n.d2 ? 'zvuk ' + n.d2.g.gain.value.toFixed(3) : '', (document.querySelector('.mt-toast') || {}).textContent].join(', ')); }
     await new Promise((r) => setTimeout(r, i % 5 ? 0 : 8)); if (S.havaria || (i > 60 && Math.abs(S.v) < 0.01 && S.power)) { o.push('stojí v ' + T.toFixed(0) + ' s'); S.v = 0; S.havaria = null; break; }
   }
