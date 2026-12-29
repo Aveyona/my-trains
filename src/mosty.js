@@ -43,16 +43,16 @@ export class Mosty {
   vOb(q, p) { return p[0] > q.x0 && p[0] < q.x1 && p[1] > q.z0 && p[1] < q.z1; }
   vzd(V, p) { let m = 1e9; for (let i = 1; i < V.length; i++) { const a = V[i - 1], b = V[i], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1e-9))); m = Math.min(m, Math.hypot(a[0] + dx * k - p[0], a[1] + dz * k - p[1])); } return m; }
   ramec(l) { if (!l.bb) { const b = l.bb = [1e9, -1e9, 1e9, -1e9]; for (const p of l.P) { b[0] = Math.min(b[0], p[0]); b[1] = Math.max(b[1], p[0]); b[2] = Math.min(b[2], p[1]); b[3] = Math.max(b[3], p[1]); } } return l.bb; }
-  /** vzdialenosť medzi bodmi a, b po čiare P; bod ďalej než tol od čiary = 1e9 */
-  poCiare(P, a, b, tol = 1.5) {
-    let s = 0, da = tol, db = tol, sa = -1, sb = -1; for (let i = 1; i < P.length; i++) { const p = P[i - 1], q = P[i], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1e-9; for (const [k, r] of [[0, a], [1, b]]) { const t = Math.max(0, Math.min(1, ((r[0] - p[0]) * dx + (r[1] - p[1]) * dz) / (l * l))), d = Math.hypot(p[0] + dx * t - r[0], p[1] + dz * t - r[1]); if (k ? d < db : d < da) { if (k) { db = d; sb = s + t * l; } else { da = d; sa = s + t * l; } } } s += l; }
-    return sa < 0 || sb < 0 ? 1e9 : Math.abs(sa - sb);
-  }
-  /** cesty dosiahnuteľné po cestách zo začiatočných čiar Z do max metrov: [{ P, D = vzdialenosť po ceste v každom bode, w }]; zac(l, p) = vzdialenosť bodu p začiatočnej čiary od miesta */
-  siet(L, Z, zac, max) {
+  /** poloha bodu r po čiare P v metroch od jej začiatku; bod ďalej než tol od čiary = -1 */
+  poloha(P, r, tol = 1.5) { let s = 0, m = tol, o = -1; for (let i = 1; i < P.length; i++) { const p = P[i - 1], q = P[i], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1e-9, t = Math.max(0, Math.min(1, ((r[0] - p[0]) * dx + (r[1] - p[1]) * dz) / (l * l))), d = Math.hypot(p[0] + dx * t - r[0], p[1] + dz * t - r[1]); if (d < m) { m = d; o = s + t * l; } s += l; } return o; }
+  /** polohy všetkých bodov čiary naraz; bod s rovnakými súradnicami (koniec uzavretej cesty) má polohu prvého z nich */
+  polohy(l) { if (l.S) return l.S; const P = l.P, S = l.S = [], uz = new Map(); let s = 0; for (let i = 0; i < P.length; i++) { const p = P[i], k = p[0] + ',' + p[1]; if (i) s += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) || 1e-9; if (!uz.has(k)) uz.set(k, s); S.push(uz.get(k)); } return S; }
+  /** cesty dosiahnuteľné po cestách zo začiatočných čiar Z do max metrov: [{ P, D = vzdialenosť po ceste v každom bode, w }]; zac(l) = polohy na začiatočnej čiare, od ktorých sa meria; cas = { dost(), znova() } na rozloženie do snímok */
+  * siet(L, Z, zac, max, tol, cas) {
     const o = [], uz = new Set(), F = Z.map((l) => ({ l, d: 0, z: null })); while (F.length && o.length < 24) {
-      let k = 0; for (let i = 1; i < F.length; i++) if (F[i].d < F[k].d) k = i; const { l, z, d } = F.splice(k, 1)[0]; if (uz.has(l)) continue; uz.add(l); const D = l.P.map((p) => (z ? d + this.poCiare(l.P, z, p) : zac(l, p))), P = l.P; if (!z && l.P.length < 2) continue; o.push({ P, D, w: ROADS[l.c] });
-      const v = (p) => { let m = 1e9; if (z) m = d + this.poCiare(P, z, p); else m = zac(l, p); return m; }, b = this.ramec(l);
+      if (cas.dost()) { yield; cas.znova(); }
+      let k = 0; for (let i = 1; i < F.length; i++) if (F[i].d < F[k].d) k = i; const { l, z, d } = F.splice(k, 1)[0]; if (uz.has(l)) continue; uz.add(l); const P = l.P, A = z ? [this.poloha(P, z)].filter((s) => s >= 0) : zac(l), od = (s) => { let m = 1e9; if (s >= 0) for (const a of A) { const e = Math.abs(a - s); if (e < m) m = e; } return d + m; }, D = this.polohy(l).map(od); if (!z && P.length < 2) continue; o.push({ P, D, w: ROADS[l.c] });
+      const v = (p) => od(this.poloha(P, p, z ? 1.5 : tol)), b = this.ramec(l);
       for (const q of L) { if (q.m || uz.has(q) || ROADS[q.c] < 2.5) continue; const c = this.ramec(q); if (c[0] > b[1] + 1.3 || c[1] < b[0] - 1.3 || c[2] > b[3] + 1.3 || c[3] < b[2] - 1.3) continue; let n = null; for (const [A, B] of [[q.P, P], [P, q.P]]) for (const p of [A[0], A[A.length - 1]]) if (this.vzd(B, p) < 1.2) { const e = v(p); if (e < max && (!n || e < n.d)) n = { l: q, d: e, z: p }; } if (n) F.push(n); } }
     return o;
   }
@@ -73,7 +73,7 @@ export class Mosty {
   z(ts) { const it = this.zPo(ts); for (;;) { const q = it.next(); if (q.done) return q.value; } }
   /** to isté po kúskoch, aby sa dalo rozložiť do viacerých snímok */
   * zPo(ts) {
-    let t0 = performance.now(); const dost = () => performance.now() - t0 > 1.3;
+    let t0 = performance.now(); const dost = () => performance.now() - t0 > 1.3, cas = { dost, znova: () => { t0 = performance.now(); } };
     ts = ts.filter((t) => t.ok === 1).sort((a, b) => a.x - b.x || a.y - b.y); const k = ts.map((t) => t.x + '/' + t.y).sort().join(); let o = this.c.get(k); if (o) return o; const L = [], T = this.land.t, B = [];
     for (const t of ts) for (const f of t.data.transportation || []) if (f.t === 2 && f.b === 'bridge' && ROADS[f.c]) B.push(f);
     if (B.length) for (const t of ts) { // čiary orezané presne na dlaždicu, aby na hranici nadväzovali
@@ -99,9 +99,10 @@ export class Mosty {
     // cesty, ktoré idú popod
     for (const M of o) { if (dost()) { yield; t0 = performance.now(); } M.pod = []; for (const l of L) { if (l.m || ROADS[l.c] < 2.5) continue; for (let i = 1; i < l.P.length; i++) { const a = l.P[i - 1], b = l.P[i]; if (Math.max(a[0], b[0]) < M.x0 || Math.min(a[0], b[0]) > M.x1 || Math.max(a[1], b[1]) < M.z0 || Math.min(a[1], b[1]) > M.z1) continue; for (let j = 1; j < M.B.length; j++) { const p = M.B[j - 1], q = M.B[j], d = (b[0] - a[0]) * (q[1] - p[1]) - (b[1] - a[1]) * (q[0] - p[0]); if (Math.abs(d) < 1e-6) continue; const t = ((p[0] - a[0]) * (q[1] - p[1]) - (p[1] - a[1]) * (q[0] - p[0])) / d, u = ((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / d, s = p[2] + (q[2] - p[2]) * u; if (t < 0 || t > 1 || u < 0 || u > 1 || s < 1.5 || s > M.L - 1.5) continue; M.pod.push({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, s, w: ROADS[l.c], P: l.P, l }); } } } }
     // zárez pod mostom klesá mierne po ceste aj po cestách, ktoré sa na ňu napájajú; násyp nájazdu nezasype cestu, ktorá ide vedľa neho
-    for (const M of o) { for (const q of M.pod) { if (dost()) { yield; t0 = performance.now(); } if (q.l) q.siet = this.siet(L, [q.l], (l, p) => (l === q.l ? this.poCiare(l.P, [q.x, q.z], p) : 1e9), REZ); delete q.l; }
+    for (const M of o) { for (const q of M.pod) { if (dost()) { yield; t0 = performance.now(); } if (q.l) q.siet = yield* this.siet(L, [q.l], (l) => [this.poloha(l.P, [q.x, q.z])].filter((s) => s >= 0), REZ, 1.5, cas); delete q.l; }
       if (M.w < 4) continue; if (dost()) { yield; t0 = performance.now(); } const R = [M.V.filter((p) => p[2] < 0.01), M.V.filter((p) => p[2] > M.L - 0.01)].filter((p) => p.length > 1), K = L.filter((l) => { if (l.m || ROADS[l.c] < 2.5) return false; const b = this.ramec(l); return b[0] < M.x1 && b[1] > M.x0 && b[2] < M.z1 && b[3] > M.z0 && R.some((V) => V.some((p) => p[0] > b[0] - 30 && p[0] < b[1] + 30 && p[1] > b[2] - 30 && p[1] < b[3] + 30)); });
-      const na = K.filter((l) => l.P.some((p) => R.some((V) => this.vzd(V, p) < 1.2)) || R.some((V) => V.some((p) => this.vzd(l.P, p) < 0.6))), si = this.siet(K, na, (l, p) => { let m = 1e9; for (const V of R) for (const r of V) { const d = this.poCiare(l.P, r, p, 1.2); if (d < m) m = d; } return m; }, 40), mam = new Set(si.map((s) => s.P)); M.ved = si.concat(K.filter((l) => !mam.has(l.P)).map((l) => ({ P: l.P, D: l.P.map(() => 1e9), w: ROADS[l.c] }))); }
+      const pri = (l, p) => { const b = this.ramec(l); return p[0] > b[0] - 1.3 && p[0] < b[1] + 1.3 && p[1] > b[2] - 1.3 && p[1] < b[3] + 1.3; }, RB = R.map((V) => ({ V, l: { P: V } })), na = []; for (const l of K) { if (dost()) { yield; t0 = performance.now(); } if (l.P.some((p) => RB.some((r) => pri(r.l, p) && this.vzd(r.V, p) < 1.2)) || R.some((V) => V.some((p) => pri(l, p) && this.vzd(l.P, p) < 0.6))) na.push(l); }
+      const si = yield* this.siet(K, na, (l) => { const o = []; for (const V of R) for (const r of V) if (pri(l, r)) { const s = this.poloha(l.P, r, 1.2); if (s >= 0) o.push(s); } return o; }, 40, 1.2, cas), mam = new Set(si.map((s) => s.P)); M.ved = si.concat(K.filter((l) => !mam.has(l.P)).map((l) => ({ P: l.P, D: l.P.map(() => 1e9), w: ROADS[l.c] }))); }
     const mam = new Set(ts.map((t) => t.x + '/' + t.y)); for (let i = 0; i < o.length; i++) { const M = o[i]; M.kr = [M.B[0], M.B[M.B.length - 1]]; if (this.kryje(M).every(([a, b]) => mam.has(a + '/' + b) || (T.v.get(Z + '/' + a + '/' + b) || {}).ok < 0)) o[i] = this.jeden(M); }
     for (let i = o.length - 1; i > 0; i--) if (o.indexOf(o[i]) < i) o.splice(i, 1);
     if (this.c.size > 60) this.c.delete(this.c.keys().next().value); this.c.set(k, o); this.zm++; return o;
