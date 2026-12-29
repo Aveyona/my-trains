@@ -39,3 +39,10 @@ export function dotravni(g, T, t, farba, les) {
   for (let i = 0; i < t.data.length; i++) { const f = F[t.data[i]]; d[4 * i] = f >> 16; d[4 * i + 1] = (f >> 8) & 255; d[4 * i + 2] = f & 255; d[4 * i + 3] = t.data[i] === 1 ? 0 : 255; } h.putImageData(im, 0, 0);
   const x = T.mx(t.x, t.z), z = T.mz(t.y, t.z); g.drawImage(c, x, z, T.mx(t.x + 1, t.z) - x, T.mz(t.y + 1, t.z) - z);
 }
+
+/** je bod uprostred poľa? Satelit tu aj všade dookola (3 × 3 body, asi 20 m) vidí len pole, preto tu medza ani strom nie je */
+export function cistePole(T, x, z) {
+  const i = Math.floor(T.tx(x, ZP) * N), j = Math.floor(T.ty(z, ZP) * N);
+  for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const t = T.p.get(ZP + '/' + ((i + a) >> 10) + '/' + ((j + b) >> 10)); if (!t || t.ok !== 1 || t.data[((j + b) & 1023) * N + ((i + a) & 1023)] !== 1) return false; }
+  return true;
+}
