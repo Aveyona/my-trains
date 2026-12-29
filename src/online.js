@@ -1,4 +1,5 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
+import { pripojZo, pripojDo } from './pripoj.js';
 import { krokyHtml, krokyKoniec } from './kroky.js';
 import { hybStieracmi } from './modely/rusne/stierac.js';
 import { DAZD } from './auta.js';
@@ -209,16 +210,21 @@ export class Online {
     const c = this.cp, b = c && c.body[k]; if (!b || !c.misia || b.gi === undefined || b.ohl) return; b.ohl = 1; let r = null, ch = null; for (let i = 0; i < 3 && !r; i++) { try { while (this.bezi) await new Promise((q) => setTimeout(q, 150)); await this.sync(); r = await this.api({ akcia: 'zastavka', id: c.misia.id, i: b.gi, cak: Math.round((c.cakal || 0) / 1000) }); } catch (x) { ch = x; await new Promise((q) => setTimeout(q, 2000)); } } if (!r) throw ch;
     c.bodov = (c.bodov || 0) + r.body; this.h.toast(`${this.h.esc(this.meno(b.st))}: ${r.mes > 0 ? 'meškanie ' + r.mes + ' min' : 'načas'}, <b>+${r.body} bodov, +${r.xp} XP</b>`); if (this.cp === c) this.cpPanel();
   }
+  /** skutočný vlak, na ktorý sa dá prestúpiť v stanici st; a vlak, z ktorého chcú prestúpiť k hráčovi */
+  ja(st) { const c = this.cp, i = c.body.findIndex((b, k) => k >= c.i - 1 && b.st === st); return { gvd: c.gvd, dalej: c.body.slice(i < 0 ? c.i : i + 1).map((b) => b.st) }; }
+  pripoj(st, pr) { return this.cp ? pripojZo(this.graf, (i) => this.meno(i), st, pr, this.ja(st)) : null; }
+  prestupuju(st, od) { return this.cp ? pripojDo(this.graf, (i) => this.meno(i), st, od, this.ja(st)) : null; }
   /** bočné misie počas jazdy */
   bocne(now) {
     if (this.h.udalost()) return;
     const c = this.cp, { S } = this.h, p = c.body[c.i - 1], stoji = S.v === 0 && p && S.stopped === p.st ? c.i - 1 : -1;
     if (c.bocna) {
       const q = c.bocna, r = krokBocna(q, { stoji, i: c.i, now, prisiel: c.pris || now, prudko: S.emerg || (S.brake >= 8 && Math.abs(S.v) > 3), over: S.over >= 8 }); if (q.zmena) { q.zmena = 0; this.radio('Výpravca', `Vlak ${c.cislo}, naložené. Teraz ${q.u}.`); this.cpPanel(); } if (!r) return; c.bocna = null; c.bolTyp = q.typ; c.dalsia = now + 90000 + Math.random() * 120000; this.cpPanel();
+      if (q.pri) this.h.partak.prestup(q.pri, q.st, r === 'ok');
       if (r === 'zle') return this.radio('Výpravca', `Vlak ${c.cislo}, bočná misia ${(BOCNE[q.typ] || { n: "" }).n} sa nepodarila. Pokračujte podľa rozpisu.`);
       (async () => { let o = null, ch = null; for (let i = 0; i < 4 && !o; i++) { await new Promise((z) => setTimeout(z, i ? 2500 : 1500)); try { o = await this.api({ akcia: 'bocna', id: c.misia.id, typ: q.typ }); } catch (x) { ch = x; } } if (!o) return this.h.toast(this.h.esc(ch.message), 'bad'); c.bocnych = (c.bocnych || 0) + 1; c.bodov = (c.bodov || 0) + o.body; this.h.toast(`Bočná misia splnená: <b>+${suma(o.peniaze)}, +${o.xp} XP, +${o.body} bodov</b>`); if (this.cp === c) this.cpPanel(); })(); return;
     }
-    if (!c.dalsia) c.dalsia = Math.max(now, c.body[c.i - 1].od) + 30000 + Math.random() * 40000; if (now < c.dalsia || stoji >= 0 || Math.abs(S.v) < 5 || c.ponuka) return; const q = ponukaBocna(c, (i) => this.meno(i), hm, this.meskanie()); c.dalsia = now + 150000; if (!q) return; if (q.typ === 'presne') q.do = c.body[q.a].pr + 60000; const o = BOCNE[q.typ]; c.ponuka = 1; const zrus = setTimeout(() => { c.ponuka = 0; }, 60000);
+    if (!c.dalsia) c.dalsia = Math.max(now, c.body[c.i - 1].od) + 30000 + Math.random() * 40000; if (now < c.dalsia || stoji >= 0 || Math.abs(S.v) < 5 || c.ponuka) return; const q = ponukaBocna(c, (i) => this.meno(i), hm, this.meskanie(), Math.random, (st, pr) => this.pripoj(st, pr)); c.dalsia = now + 150000; if (!q) return; const o = BOCNE[q.typ]; c.ponuka = 1; const zrus = setTimeout(() => { c.ponuka = 0; }, 60000);
     this.radio(this.dispecer ? this.dispecer.meno : 'Výpravca', `Vlak ${c.cislo}, bočná misia: ${q.t} Odmena ${suma(o.eur)} a ${o.xp} XP.`, () => { clearTimeout(zrus); c.ponuka = 0; if (this.cp !== c || c.hotovo) return; if (c.i > q.a) return this.h.toast('Táto stanica je už za tebou, misia prepadla.', 'bad'); c.bocna = q; this.cpPanel(); }, () => { clearTimeout(zrus); c.ponuka = 0; });
   }
   // ---------------------------------------------------------------- havárie

@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak, pripoj; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -7,7 +7,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id, kam = '/tmp/narocna', co = 'bdelost'] = process.argv.slice(2);
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
-{ const o = { hlavne: [], bocne: {} }; for (const n of ['misie-zaklad', 'misie-kroky']) { const d = JSON.parse(await readFile(`${R}/data/${n}.json`, 'utf8')); o.hlavne.push(...Object.entries(d.hlavne).map(([id, m]) => ({ id, ...m }))); Object.assign(o.bocne, d.bocne); } CFG.misie = { ...o, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }; }
+{ const o = { hlavne: [], bocne: {} }; for (const n of ['misie-zaklad', 'misie-kroky', 'misie-pripoj']) { const d = JSON.parse(await readFile(`${R}/data/${n}.json`, 'utf8')); o.hlavne.push(...Object.entries(d.hlavne).map(([id, m]) => ({ id, ...m }))); Object.assign(o.bocne, d.bocne); } if (co === 'pripoj') CFG.grafikon = '/assets/grafikon.json'; CFG.misie = { ...o, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }; }
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
@@ -59,6 +59,16 @@ const SKUSKY = {
     chod(); vyber(3); kus(80); M.radio.volba(0); huka = true; const s1 = cp.ludia.sp; kus(1); huka = false; v.huka = cp.ludia.sp - s1; mes = 4; kus(60); v.meska = posl(); M.radio.volba(1); mes = 1; stoj(2); const s2 = cp.ludia.sp; kus(1); v.slub = cp.ludia.sp - s2; v.slubText = posl();
     now = cp.body[2].od - 1e4; beh = [1]; kus(1); v.bezi = posl(); M.radio.volba(0); kus(1); v.drzi = P.drzi(); v.odchodStoji = !cp.body[2].povol; beh = []; const vo = cp.ludia.vo; kus(2); v.nastupil = cp.ludia.vo - vo; v.poDrzi = P.drzi(); P.P.pyt = 0; beh = [1]; now = cp.body[2].od - 1e4; kus(1); M.radio.volba(1); v.nechany = nech;
     chod(); vyber(2); kus(100); const n = R.length, s3 = cp.ludia.sp; kus(45); v.bezOdpovede = cp.ludia.sp - s3; v.tlacidlaPreč = M.radio.el.querySelectorAll('.log button').length; stoj(3); cp.hotovo = 1; kus(1); v.zaver = posl(); v.karta = P.koniec(cp); v.spokojnost = cp.ludia.sp; v.sprav = R.length; void n; void t0; Date.now = D; return { v, I: [] };
+  },
+  /** prípojný vlak: skutočné vlaky z poriadku na dnešné poludnie; koľko staníc prípoj má, úloha na prestup, čakanie na vlak, z ktorého ľudia prestupujú */
+  async pripoj() {
+    const M = MYTN, S = M.S, P = M.partak, U = M.udal, O = M.online, h = P.h, v = {}, R = []; M.start.preskoc(); if (S.start) M.start.zrus(); await O.grafP; const G = O.graf, D = Date.now, d = new Date(); d.setHours(12, 0, 0, 0); let now = d.getTime(); Date.now = () => now;
+    let st = -1, a = null, b = null, na = 0, z = 0, vel = 0; O.cp = { cislo: 'R 1', ciel: 1, i: 1, body: [{ st: 0 }], ludia: { kap: 200, vo: 80, spolu: 80, i: 0, dnu: 80, von: 0 }, misia: { id: 7, eur: 1, xp: 1, nazov: 'Skúška' } };
+    O.st.forEach((s, i) => { if (s.halt || G.odchody(i, now, now + 36e5).length < 2) return; vel++; const p = O.pripoj(i, now + 3e5), q = O.prestupuju(i, now + 1e5); na += p ? 1 : 0; z += q ? 1 : 0; if (p && q && st < 0) { st = i; a = p; b = q; } }); v.staniceSVlakmi = vel; v.saPrestupit = na; v.prestupujuKuMne = z; v.stanica = O.meno(st); v.na = a.cislo + ' ' + a.ciel; v.min = [(a.od - now) / 6e4, (a.do - now) / 6e4];
+    S.online = true; S.plne = 1; O.panel.hidden = false; O.api = async () => ({ peniaze: 1, xp: 1, body: 1 }); h.vezie = () => true; h.klud = () => true; h.meska = () => 0; h.dalej = () => 1e5; h.otazky = () => true; h.ces = { bezci: () => [], nechaj() {} }; O.cp.body = [{ st: 0, zast: true, pr: now, od: now }, { st, zast: true, pr: now + 5e4, od: now + 1e5 }, { st: O.st.length - 1, zast: true, pr: now + 9e5, od: now + 9e5 }];
+    const r0 = h.radio, r1 = U.h.radio; h.radio = (...x) => { R.push(x[1]); return r0(...x); }; U.h.radio = (...x) => { R.push(x[1]); return r1(...x); }; const kus = (s) => { for (let i = 0; i < s * 2; i++) { now += 500; P.krok(0.5); } }, posl = () => R[R.length - 1]; S.v = 0; S.stopped = 0; kus(3); S.v = 20; S.stopped = -1;
+    U.reset(); U.pred = () => [{ st, d: 6000 }]; M.I.lim = 100; v.ponuka = U.vyvolaj('presne'); v.text = posl(); U.prijmi(); v.pokyn = U.u.q.u; v.zostava = U.u.cas; const vo = O.cp.ludia.vo; U.u.faza = 'stoji'; await U.uspech(); v.prestupilo = vo - O.cp.ludia.vo; v.hlasenie = posl(); P.prestup(a, st, false); v.usiel = posl();
+    now = d.getTime() + 7e4; O.cp.i = 2; S.v = 0; S.stopped = st; kus(3); v.otazka = posl(); M.radio.volba(0); kus(1); v.drzi = P.drzi(); O.cpPanel(); v.panel = O.panel.querySelector('[data-pr]').innerText; const w = O.cp.ludia.vo, t = now; while (P.drzi() && now < t + 4e5) kus(1); v.cakal = Math.round((now - t) / 1000); v.pristupilo = O.cp.ludia.vo - w; v.po = posl(); Date.now = D; return { v, I: [] };
   },
   /** žreb porúch podľa stavu: 2000 jázd po 20 km pre každé opotrebenie, bez kreslenia; potom každá porucha ložiska až do konca */
   poruchy() {

@@ -1,5 +1,8 @@
 // Sprievodca ako parťák: v osobnej misii online má meno, hlási, čo sa deje vo vozňoch, a pýta sa rušňovodiča. Odpoveď niečo zmení: vlak počká
 // na oneskorenca, postojí dlhšie alebo má dobehnúť meškanie. Podľa toho rastie a klesá spokojnosť a s ňou počet ľudí, ktorí ďalej nastúpia (praca.js).
+import { dalsi, prichod } from './pripoj.js';
+import { hm } from './cestovny.js';
+
 const MENA = ['Marek', 'Peter', 'Milan', 'Juraj', 'Jozef', 'Tomáš', 'Ondrej', 'Rudo'];
 /** prosby cestou: T = [tlačidlo, tlačidlo, čo povie rušňovodič], a / b = čo odpoveď spôsobí: sp = spokojnosť, stoj = sekundy navyše v ďalšej stanici, huka = treba zahúkať */
 export const PROSBY = [
@@ -21,12 +24,17 @@ export class Partak {
   meno(kto) { return this.P && kto === 'Sprievodca' ? 'Sprievodca ' + this.P.m : kto; }
   povedz(t) { this.P.t = this.T; this.h.radio('Sprievodca', t); }
   spokoj(n) { const L = this.L; L.sp = Math.max(0, Math.min(100, Math.round(L.sp + n))); this.h.panel(); }
+  /** ľudia z vlaku mali prestúpiť na prípoj p v stanici st; ok = stihli to */
+  prestup(p, st, ok) {
+    const L = this.P && this.L; if (!L) return; if (ok) { const n = Math.min(L.vo, 3 + Math.round(L.vo * (0.05 + Math.random() * 0.12))); L.vo -= n; L.von = (L.von || 0) + n; this.spokoj(6); this.povedz(n ? `Na vlak ${p.cislo} od nás prestúpilo ${LUDI(n)}. Stihli to všetci.` : 'Prípoj sme stihli.'); return; }
+    const d = dalsi(this.h.graf(), this.h.meno, st, p); this.spokoj(-8); this.povedz(`Vlak ${p.cislo} odišiel bez našich ľudí. ${d ? `Ďalší im ide o ${hm(d.od)}, vlak ${d.cislo}.` : 'Dnes im už iný nejde, výpravca hľadá náhradu.'}`);
+  }
   /** otázka s dvomi odpoveďami; bez odpovede do 40 s platí druhá */
   pytaj(t, T, ano, nie) { const P = this.P, q = (P.q = { od: this.T }), hot = (f) => () => { if (P.q !== q) return; P.q = null; P.t = this.T; if (this.P === P) f(); }; q.nie = hot(nie); q.zrus = this.h.radio('Sprievodca', t, hot(ano), q.nie, T); P.t = this.T; }
   /** zruší otvorenú otázku aj čakanie */
-  zrus() { const P = this.P; if (P && P.q) { P.q.zrus(); P.q = null; } if (P) P.beg = 0; }
+  zrus() { const P = this.P; if (P && P.q) { P.q.zrus(); P.q = null; } if (P) { P.beg = 0; P.prip = null; } }
   /** vlak čaká na oneskorenca, ktorého chce rušňovodič zobrať */
-  drzi() { return !!(this.P && this.P.beg); }
+  drzi() { return !!(this.P && (this.P.beg || this.P.prip)); }
   /** odpoveď na prosbu */
   sprav(o) { const P = this.P; if (o.stoj) { P.stoj = o; return; } if (o.huka) { P.huk = { o, do: this.T + 25 }; return; } this.spokoj(o.sp || 0); if (o.t) this.povedz(o.t); }
   krok(dt) {
@@ -36,14 +44,16 @@ export class Partak {
     if (c.hotovo) { if (!P.kon) { P.kon = 1; this.zrus(); this.pocitaj(c, L); this.povedz(ZAVER.find(([n]) => L.sp >= n)[1]); } return; }
     if (P.huk) { if (this.h.huka()) { const o = P.huk.o; P.huk = null; this.spokoj(o.sp); this.povedz(o.t); } else if (this.T > P.huk.do) { this.povedz(P.huk.o.zle); P.huk = null; this.spokoj(-3); } }
     if (P.q && this.T - P.q.od > 40) { const q = P.q; q.zrus(); q.nie(); } if (!P.poz) { if (L.i !== undefined) { P.poz = 1; this.povedz(`Dobrý deň, tu ${P.m}, dnes som vaším sprievodcom. Nastúpilo ${LUDI(L.vo)}, ideme do stanice ${this.h.meno(c.ciel)}. Keby niečo, ozvem sa.`); } return; }
-    if (stoji) this.vStanici(c, p, d); else { P.beg = 0; this.naTrati(c, L, ticho, d); }
+    if (stoji) this.vStanici(c, p, d); else { P.beg = 0; if (P.prip) { P.prip = null; this.spokoj(-6); this.povedz('Prestupujúcich sme nechali na nástupišti. To ich nepotešilo.'); } this.naTrati(c, L, ticho, d); }
   }
   /** čo sa cestou pokazilo alebo podarilo */
   pocitaj(c, L) { const P = this.P, m = this.h.meska(); let n = m <= 2 ? 3 : m > 5 ? -4 : -1; if ((c.vyn || 0) > P.vyn) n -= 10 * (c.vyn - P.vyn); P.vyn = c.vyn || 0; if ((c.ryc || 0) > P.ryc) n -= 2 * (c.ryc - P.ryc); P.ryc = c.ryc || 0; if (P.slub !== undefined) { const ok = m < P.slub; n += ok ? 8 : -8; P.vysl = ok ? 'Meškanie sme stiahli, ľudia vám tlieskajú.' : 'Sľúbili sme, že to dobehneme, a meškáme ďalej. Ľudia sa hnevajú.'; P.slub = undefined; } void L; this.spokoj(n); }
   vStanici(c, p, dt) {
-    const P = this.P, { ces } = this.h, i = c.i - 1; if (P.i !== i) { P.i = i; P.pyt = 0; if (i > 0) { this.pocitaj(c, this.L); if (P.vysl) { this.povedz(P.vysl); P.vysl = ''; } if (P.stoj) { const n = P.stoj.stoj * 1000; P.cak = { o: P.stoj, do: Date.now() + n }; p.od = Math.max(p.od, Date.now() + n); P.stoj = null; this.h.panel(); } } }
+    const P = this.P, { ces } = this.h, i = c.i - 1; if (P.i !== i) { P.i = i; P.pyt = 0; P.pytP = 0; if (i > 0) { this.pocitaj(c, this.L); if (P.vysl) { this.povedz(P.vysl); P.vysl = ''; } if (P.stoj) { const n = P.stoj.stoj * 1000; P.cak = { o: P.stoj, do: Date.now() + n }; p.od = Math.max(p.od, Date.now() + n); P.stoj = null; this.h.panel(); } } }
     if (P.cak && Date.now() >= P.cak.do) { const o = P.cak.o; P.cak = null; this.spokoj(o.sp); this.povedz(o.t); }
     const B = ces.bezci('ja'); if (P.beg) { P.beg -= dt; if (!B.length || P.beg <= 0) { const ok = !B.length; P.beg = 0; this.spokoj(ok ? 5 : 1); if (ok) { this.L.vo++; this.L.spolu++; } this.povedz(ok ? 'Už je vo vlaku, celý zadýchaný. Ďakuje, že ste počkali.' : 'Nestihol to. Môžeme ísť.'); } return; }
+    if (P.prip) { const n = P.prip, pr = prichod(this.h.graf(), n); if (Date.now() > n.naj) { P.prip = null; this.spokoj(1); this.povedz(`Vlak ${n.cislo} ešte nešiel a dlhšie čakať nemôžeme. Odchádzame.`); } else if (Date.now() > pr + 40000) { const k = Math.min(this.L.kap - this.L.vo, 2 + (Math.random() * 12 | 0)); P.prip = null; this.L.vo += k; this.L.spolu += k; this.spokoj(7); this.povedz(`Z vlaku ${n.cislo} prestúpilo ${LUDI(k)}. Ďakujú, že sme počkali, môžeme ísť.`); } return; }
+    if (i >= 0 && !P.pytP && !P.q && !p.povol && !P.cak && this.h.klud() && this.h.otazky() && p.od - Date.now() < 30000) { P.pytP = 1; const n = this.h.prestupuju(p.st, p.od); if (n) { this.pytaj(`Vlak ${n.cislo} zo stanice ${n.z} príde o ${hm(n.pr)} a niekoľko ľudí z neho chce prestúpiť k nám. Počkáme na nich?`, ['Počkáme', 'Ideme načas', 'Počkáme na prípoj.', 'Nepočkáme, ideme načas.'], () => { if (S0(this.h, p)) { P.prip = { ...n, naj: Date.now() + 330000 }; this.h.panel(); } }, () => this.spokoj(-4)); return; } }
     if (B.length && !P.pyt && !P.q && !p.povol && this.h.klud() && p.od - Date.now() < 25000) { P.pyt = 1; this.pytaj('Po nástupišti ešte niekto beží a máva na nás. Počkáme naňho?', ['Počkáme', 'Ideme', 'Počkáme naňho.', 'Nepočkáme, ideme načas.'], () => { if (S0(this.h, p)) P.beg = 35; }, () => { ces.nechaj('ja'); this.spokoj(-3); }); }
   }
   naTrati(c, L, ticho, dt) {
@@ -57,7 +67,7 @@ export class Partak {
   }
   /** veta pri stretnutí so sprievodcom vo vozni */
   oslov() { const P = this.P, L = this.L; if (!P) return ['Dobrý deň, kolega. Vy lístok nepotrebujete.', 'Všetko v poriadku, lístky mám skontrolované.', 'Prejdite, prosím, idem kontrolovať lístky ďalej.'][Math.random() * 3 | 0]; return L.sp >= 75 ? `Vo vlaku je ${LUDI(L.vo)} a všetci sa usmievajú.` : L.sp >= 45 ? `Vo vlaku je ${LUDI(L.vo)}, lístky mám skontrolované.` : 'Ľudia sú dnes nespokojní, skúste jazdiť pokojnejšie a načas.'; }
-  html(L) { return L.par ? `<span>Sprievodca ${L.par.m} · spokojnosť <strong>${L.sp} %</strong></span>` : ''; }
+  html(L) { return L.par ? `<span>Sprievodca ${L.par.m} · spokojnosť <strong>${L.sp} %</strong></span>${L.par.prip ? `<div class="boc"><b>Čakáš na prípoj</b>vlak ${L.par.prip.cislo} príde o ${hm(prichod(this.h.graf(), L.par.prip))}</div>` : ''}` : ''; }
   koniec(c) { const L = c.ludia; return L && L.par ? `<p>Spokojnosť cestujúcich: <b>${L.sp} %</b>. Sprievodca ${L.par.m} ti ďakuje za jazdu.</p>` : ''; }
 }
 const S0 = (h, p) => h.S.v === 0 && h.S.stopped === p.st;

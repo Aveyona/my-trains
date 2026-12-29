@@ -7,7 +7,7 @@ require __DIR__ . '/server-zaklad.php';
 foreach ( $INIT[10] as $f ) { if ( 'misie-editor.php' === basename( ( new ReflectionFunction( $f ) )->getFileName() ) ) { $f(); } } // pridá pripravené sady misií
 $V = mytn_misie_moje()['hlavne'];
 $K = array_filter( $V, fn( $m ) => $m['kroky'] );
-over( 'misie s krokmi v pripravenej sade', array( 'hzenich', 'hobraz1', 'hzoo001', 'htrafo1' ), array_values( array_intersect( array( 'hzenich', 'hobraz1', 'hzoo001', 'htrafo1' ), array_keys( $K ) ) ) );
+over( 'misie s krokmi v pripravenej sade', array(), array_diff( array( 'hzenich', 'hobraz1', 'hzoo001', 'htrafo1', 'hpripoj', 'hprvyde' ), array_keys( $K ) ) );
 foreach ( $K as $k => $m ) { over( "$k: všetky úlohy existujú", count( $m['bocne'] ), count( mytn_misia_kroky( array( 'vl' => $k ) ) ) ); }
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
 $c = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
