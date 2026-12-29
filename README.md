@@ -54,7 +54,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/prud.js` | tečúca rieka: smer a rýchlosť prúdu, pereje podľa spádu, štrkové lavice a balvany |
 | `src/voda.js` | jazerá a rieky: vodorovná hladina, dno, vlny, priehľadnosť pri brehu a odraz krajiny podľa kvality |
 | `src/trolej.js`, `src/drot.js` | trakčné vedenie, stožiare a tenké drôty |
-| `src/hudba.js`, `assets/hudba-menu.mp3` | hudba pri načítaní a v hlavnom menu (samostatný súbor `assets/hudba.js`) |
+| `src/hudba.js`, `assets/hudba-menu.mp3`, `assets/hudba-menu-2.mp3` | hudba pri načítaní a v hlavnom menu (samostatný súbor `assets/hudba.js`) |
 | `src/klik.js` | zvuk klikania na tlačidlá |
 | `src/priestor.js`, `vystupy()` v `src/sound.js` | smer zvuku a surround: 4, 6 alebo 8 kanálov, slúchadlá (HRTF), stereo |
 | `src/instalacia.js` | inštalácia hry ako aplikácie z hlavného menu |

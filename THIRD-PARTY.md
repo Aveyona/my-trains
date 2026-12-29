@@ -13,6 +13,7 @@
 | Hlas rozhlasu (`assets/hlasy`) | vytvorený programom Piper s hlasom sk_SK-lili-medium, https://huggingface.co/rhasspy/piper-voices | CC0 |
 | Ľudové nápevy v znelkách staníc (`src/znelky.js`), úryvky zahrané nanovo | Slovenské spevy I (zápisy 1867 – 1881), čítané na [ludoslovensky.sk](https://ludoslovensky.sk/piesne); F. Bartoš: [Národní písně moravské v nově nasbírané](https://archive.org/details/narodni_pisne_moravske), 1889, č. 640 | ľudové, voľné dielo |
 | Hudba v hlavnom menu (`assets/hudba-menu.mp3`) | „My Trains – Theme“, vytvoril majiteľ projektu v službe [Suno](https://suno.com) | len na použitie v hre My Trains, nevzťahuje sa na ňu GPL |
+| Hudba v hlavnom menu (`assets/hudba-menu-2.mp3`) | „Railroad Dreams“, vytvoril majiteľ projektu v službe [Suno](https://suno.com) | len na použitie v hre My Trains, nevzťahuje sa na ňu GPL |
 | Písmo Barlow a Barlow Condensed (`assets/pismo`) | [The Barlow Project Authors](https://github.com/jpt/barlow) | SIL OFL 1.1 |
 
 Uvedenie zdroja OpenStreetMap, ESA WorldCover, Atlasu krajiny SR, ÚGKK SR (v znení „Zdroj produktov LLS: ÚGKK SR“) a Ortofotomozaiky SR musí v hre aj v editore ostať.
