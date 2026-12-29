@@ -14,6 +14,7 @@ import { splnena } from './misie-moje.js';
 import { BOCNE, ponuka as ponukaBocna, krok as krokBocna } from './bocne.js';
 import { ZAVOD } from './preteky.js';
 import { VYBER } from './vyber.js';
+import { JO } from './jo.js';
 import { OBT, START_NAJ } from './obtiaznost.js';
 import { NOCNY } from './nocny.js';
 import { DALSIA } from './dalsia.js';
@@ -383,5 +384,5 @@ export class Online {
   }
 
 }
-Object.assign(Online.prototype, ZAVOD, VYBER, ZMENA, OBT, NOCNY, DALSIA);
+Object.assign(Online.prototype, ZAVOD, VYBER, JO, ZMENA, OBT, NOCNY, DALSIA);
 const F = '"Segoe UI", system-ui, sans-serif', UZ = new Set(['Bratislava hlavná stanica', 'Trnava', 'Trenčín', 'Žilina osobná stanica', 'Liptovský Mikuláš', 'Poprad-Tatry', 'Košice', 'Prešov', 'Banská Bystrica', 'Zvolen osobná stanica', 'Nitra', 'Nové Zámky', 'Lučenec', 'Humenné', 'Prievidza', 'Čadca']);
