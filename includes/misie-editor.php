@@ -30,6 +30,9 @@ function mytn_obtiaznosti() {
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
 const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json' );
 
+const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
+const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom' ); // úlohy s prekážkou na trati, v ľahkej misii nie sú; rovnako src/obtiaznost.js
+
 add_action( 'init', function () {
 	$mam = (int) get_option( 'mytn_misie_zaklad', 0 );
 	if ( $mam >= count( MYTN_MISIE_SADY ) ) {
@@ -138,6 +141,9 @@ function mytn_hlavna_clean( $s ) {
 		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 100000 ),
 		'xp'     => mytn_cislo( $s['xp'] ?? 0, 0, 20000 ),
 		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
+		'zz'     => mytn_text( $s['zz'] ?? '', 300 ),
+		'nalada' => in_array( $s['nalada'] ?? '', array( 'pokojna', 'napinava' ), true ) ? $s['nalada'] : '',
+		'kroky'  => empty( $s['kroky'] ) ? 0 : 1, // bočné misie idú po poradí ako kroky príbehu
 		'opak'   => in_array( $s['opak'] ?? '', array( 'den', 'raz' ), true ) ? $s['opak'] : 'vzdy',
 		'bocne'  => array_slice( array_values( array_filter( array_map( 'strval', array_filter( (array) ( $s['bocne'] ?? array() ), 'is_scalar' ) ), fn( $k ) => (bool) preg_match( '/^[a-z0-9_]{2,16}$/', $k ) ) ), 0, 5 ),
 	);
@@ -176,7 +182,7 @@ function mytn_bocna_clean( $k, $s ) {
 		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 20000 ),
 		'xp'     => mytn_cislo( $s['xp'] ?? 0, 0, 5000 ),
 		'body'   => mytn_cislo( $s['body'] ?? 0, 0, 500 ),
-		'vaha'   => mytn_cislo( $s['vaha'] ?? 2, 1, 5, 2 ),
+		'vaha'   => mytn_cislo( $s['vaha'] ?? 2, 0, 5, 2 ),
 		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
 	);
 	$v = $s['volba'] ?? null; // otázka, [tlačidlo, sekundy navyše, vyššia odmena], [tlačidlo]
@@ -239,6 +245,25 @@ function mytn_udalost_def( $k ) {
 		return $z ? array( $z[0], $z[1], $z[2], $z[3], false, 1 ) : null;
 	}
 	return empty( $m['zap'] ) ? null : array( (int) $m['xp'], (int) $m['eur'], (int) $m['body'], max( 5, ( $m['dalej'] ? (int) $m['dalej']['stoj'] : (int) $m['stoj'] ) - 2 ), ! $z, (int) $m['uroven'] );
+}
+
+/** Úlohy, ktoré má hráč v misii s krokmi splniť: poradie v misii => kľúč úlohy. Prázdne = misia kroky nemá. */
+function mytn_misia_kroky( $d ) {
+	$m = empty( $d['vl'] ) ? null : ( mytn_misie_moje()['hlavne'][ $d['vl'] ] ?? null );
+	return empty( $m['kroky'] ) ? array() : array_filter( $m['bocne'], fn( $k ) => mytn_udalost_def( $k ) && ! ( 'lahka' === ( $d['ob'] ?? '' ) && in_array( $k, MYTN_PREKAZKY, true ) ) );
+}
+
+/** Je úloha nesplneným krokom rozbehnutej misie? Vráti array( riadok misie, jej údaje, poradie ) alebo null. */
+function mytn_misia_krok( $uid, $typ ) {
+	global $wpdb;
+	$m = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' ORDER BY id DESC LIMIT 1", $uid ) ); // phpcs:ignore WordPress.DB
+	$d = $m ? json_decode( (string) $m->data, true ) : null;
+	foreach ( is_array( $d ) ? mytn_misia_kroky( $d ) : array() as $i => $k ) {
+		if ( $k === $typ && ! ( (int) ( $d['kr'] ?? 0 ) >> $i & 1 ) ) {
+			return array( $m, $d, $i );
+		}
+	}
+	return null;
 }
 
 /** Kedy hráč naposledy splnil vlastné hlavné misie: id => čas v sekundách. */

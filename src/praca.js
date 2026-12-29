@@ -8,6 +8,7 @@ import { POZY } from './clen.js';
 import { efekty } from './efekty.js';
 import { Nakladanie, useky } from './nakladanie.js';
 import { Nasypka } from './nasypka.js';
+import { Pristavenie, CAST, PRED, ZA, POMALY, navyse } from './pristavenie.js';
 
 /** t = koľko sekúnd treba stáť; km = kontrolný úsek v metroch pri najviac vmax km/h */
 export const PRACE = {
@@ -16,15 +17,18 @@ export const PRACE = {
   trolej: { n: 'Oprava trakčného vedenia', t: 50, z: 'uvoľnil sa záves trolejového vedenia' }, izolator: { n: 'Výmena izolátora', t: 45, z: 'na stožiari praskol izolátor' }, strom: { n: 'Odstránenie stromu', t: 40, z: 'pri koľaji leží spadnutý strom' },
   kontrola: { n: 'Kontrolná jazda', km: 1000, vmax: 40, z: 'odmeriame stav koľaje' },
 };
+/** ihličnaté vetvy okolo ležiaceho kmeňa, os = smer k vrcholcu; pri vrcholci sú kratšie */
+function vetvy(c, os, i) { const o = new THREE.Vector3(...os).normalize(), b = new THREE.Vector3(-o.z, 0, o.x), h = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), V1 = new THREE.Vector3(1, 1, 1), L = 1.75 - i * 0.24; for (let j = 0; j < 26; j++) { const f = j * 2.4, u = (j / 26 - 0.5) * 1.5, d = L * (0.8 + ((j * 7) % 5) * 0.08); s.copy(b).multiplyScalar(Math.cos(f)).addScaledVector(h, Math.sin(f)).addScaledVector(o, 0.75).normalize(); if (s.y < -0.12) s.y = -0.12; const p = s.clone().multiplyScalar(d / 2).addScaledVector(o, u); p.y += 0.28; c.geo(new THREE.ConeGeometry(0.2, d, 5), [0x20382a, 0x294631, 0x1b3024][j % 3], M.compose(p, Q.setFromUnitVectors(h, s.normalize()), V1)); } }
 const PRE = { trolej: ['trolej', 'izolator', 'strom', 'trolej'], podbijanie: ['podbitie', 'podbitie', 'kontrola', 'podval'], kontrola: ['kontrola', 'kontrola', 'podbitie', 'strom'], sam: ['kontrola', 'strom', 'izolator', 'kontrola'], oprava: ['podval', 'kolajnica', 'podbitie', 'strom'] };
 const km = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(0, Math.round(d / 10) * 10) + ' m');
+const cas = (p) => (p.us ? p.us.n * CAST[p.typ] : PRACE[p.typ].t);
 const naMieste = (p) => p.typ === 'nakladka' || p.typ === 'vykladka';
 
 /** doplní do poriadku prácu a posunie časy; voz = súprava, VAG = vozne */
 export function naplanuj(cp, druh, voz, VAG, rnd = Math.random) {
   voz = voz.map(typ); // vlastný vozeň sa počíta ako jeho typ
   const B = cp.body, z = B.length - 1, posun = (i, ms) => { for (let k = i; k <= z; k++) { if (k > i || i === 0) B[k].pr += k ? ms : 0; B[k].od += ms; } }; cp.prace = [];
-  if (druh === 'naklad' && voz.length) { posun(0, PRACE.nakladka.t * 1000 + 15000); cp.prace = [{ typ: 'nakladka', i: 0, g: 0 }, { typ: 'vykladka', i: z, g: 0 }]; cp.tony = tony(voz, VAG); }
+  if (druh === 'naklad' && voz.length) { const T = voz.filter((v) => VAG[v] && VAG[v].tara), nav = T.every((v) => VAG[v].autovoz) ? 0 : navyse(T.length, PRACE.nakladka.t) * 1000; posun(0, PRACE.nakladka.t * 1000 + 15000 + nav); cp.prace = [{ typ: 'nakladka', i: 0, g: 0, nav }, { typ: 'vykladka', i: z, g: 0 }]; cp.tony = tony(voz, VAG); }
   else if (druh === 'servis') {
     const T = PRE[!voz.length ? 'sam' : voz.includes('UTR') || voz.includes('UPP') ? 'trolej' : voz.includes('UKO') || voz.includes('UZE') || voz.includes('UPK') ? 'oprava' : voz.length > 2 || voz.includes('UPS') ? 'podbijanie' : 'kontrola'], U = []; for (let i = 1; i <= z; i++) if (B[i].d - B[i - 1].d > 1900) U.push(i); const n = Math.min(4, U.length, 1 + Math.floor(B[z].d / 8000)); for (let k = 0; k < n; k++) { const i = U[Math.floor((k + 0.5) * U.length / n)], typ = T[(k + (rnd() * 4 | 0)) % 4]; cp.prace.push({ typ, i, f: 0.3 + rnd() * 0.4, g: 0 }); const o = PRACE[typ]; for (let q = i; q <= z; q++) { const ms = (o.t || 60) * 1000 + 100000; B[q].pr += ms; B[q].od += ms; } }
   } else if (druh !== 'rusen') cp.ludia = { kap: voz.reduce((a, v) => a + (VAG[v] && !VAG[v].nakl ? (v === 'DS' ? 0 : v === 'WR' || v === 'WRM' ? 12 : v === 'WL' || v === 'WLM' || v === 'WLP' ? 30 : v === 'BDH' ? 26 : v === 'LE' ? 54 : 62) : 0), 0) || 90, vo: 0, spolu: 0 };
@@ -32,7 +36,7 @@ export function naplanuj(cp, druh, voz, VAG, rnd = Math.random) {
 }
 
 /** misia na nakladacej koľaji: vlak sa nakladá za pomalej jazdy, treba na to viac času */
-export function naKolaj(cp) { const p = cp.prace.find((q) => q.typ === 'nakladka'); if (!p) return; p.nas = 1; const ms = 210000; cp.body.forEach((b, i) => { if (i) b.pr += ms; b.od += ms; }); }
+export function naKolaj(cp) { const p = cp.prace.find((q) => q.typ === 'nakladka'); if (!p) return; p.nas = 1; const ms = 210000 - (p.nav || 0); p.nav = 0; cp.body.forEach((b, i) => { if (i) b.pr += ms; b.od += ms; }); }
 
 /** vlak s vozňami naloženými na násypke: už sa nenakladá, v cieli sa vyloží */
 export function nalozeny(cp, voz, VAG) { cp.tony = tony(voz.map(typ), VAG); cp.prace = [{ typ: 'vykladka', i: cp.body.length - 1, g: 0 }]; return cp; }
@@ -45,14 +49,14 @@ export function preber(cp, druh, T, VAG) {
 const tony = (voz, VAG) => Math.round(voz.reduce((a, v) => a + (VAG[v] && VAG[v].tara ? VAG[v].roz.mass - VAG[v].tara : 0), 0) / 1000);
 
 export class Praca {
-  constructor(o) { this.o = o; this.h = o.h; this.t = 0; this.tH = 0; this.d = null; this.nk = new Nakladanie(o); this.ns = new Nasypka(o, this); }
+  constructor(o) { this.o = o; this.h = o.h; this.t = 0; this.tH = 0; this.d = null; this.nk = new Nakladanie(o); this.ns = new Nasypka(o, this); this.pris = new Pristavenie(this); }
   /** cestujúci pri zastavení: časť vystúpi, noví nastúpia; v cieli vystúpia všetci */
   zastavka(c, i) {
-    const L = c.ludia, b = c.body[i]; if (!L || !b || L.i === i || !b.zast) return; L.i = i; const s = this.o.st[b.st], kon = i >= c.body.length - 1, von = kon ? L.vo : Math.round(L.vo * (0.06 + Math.random() * 0.22) * (s && s.halt ? 0.5 : 1)), volne = L.kap - L.vo + von, dnu = kon ? 0 : Math.min(volne, Math.round(L.kap * (i ? 0.05 + Math.random() * 0.13 : 0.28 + Math.random() * 0.25) * (s && s.halt ? 0.35 : 1)));
+    const L = c.ludia, b = c.body[i]; if (!L || !b || L.i === i || !b.zast) return; L.i = i; const s = this.o.st[b.st], kon = i >= c.body.length - 1, von = kon ? L.vo : Math.round(L.vo * (0.06 + Math.random() * 0.22) * (s && s.halt ? 0.5 : 1)), volne = L.kap - L.vo + von, dnu = kon ? 0 : Math.min(volne, Math.round(L.kap * (i ? 0.05 + Math.random() * 0.13 : 0.28 + Math.random() * 0.25) * (s && s.halt ? 0.35 : 1) * (0.7 + (L.sp ?? 60) / 200)) /* spokojní cestujúci prilákajú ďalších */);
     L.vo += dnu - von; L.spolu += dnu; L.dnu = dnu; L.von = von;
   }
   /** nákladný vlak nesmie odísť, kým sa nakladá */
-  drzi(c) { const p = c && c.prace && c.prace[0]; return !!(p && p.typ === 'nakladka' && !p.stav && (p.nas || this.h.S.stopped === c.body[0].st)); }
+  drzi(c) { const p = c && c.prace && c.prace[0]; return !!(p && p.typ === 'nakladka' && !p.stav && (p.nas || (p.us && p.us.i) || this.h.S.stopped === c.body[0].st)); }
   zostava(c) { return !!(c.prace || []).find((p) => p.typ === 'vykladka' && !p.stav); }
   hotovych(c) { return (c.prace || []).filter((p) => p.stav === 'hotova').length; }
   hovor(c, t) { this.o.radio('Dispečer údržby', `Vlak ${c.cislo}, ${t}`); }
@@ -72,28 +76,43 @@ export class Praca {
   /** náklad vo vozňoch ide podľa nakládky a vykládky, vozeň po vozni */
   napln(c) {
     const V = this.h.vlak, n = c.prace.find((p) => p.typ === 'nakladka'), v = c.prace.find((p) => p.typ === 'vykladka'); if (!v || !V.nakladne.length || (n && n.nas && !n.stav)) return;
-    if (n && n.stav !== 'vynechana' && !v.g) { const k = n.stav ? 1 : n.g / PRACE.nakladka.t; if (n.uz !== k) { n.uz = k; V.naloz(k, 0, useky(V.nakladne.length)); } } else if (v.g > 0) { const k = v.stav === 'hotova' ? 0 : 1 - v.g / PRACE.vykladka.t; if (v.uz !== k) { v.uz = k; V.naloz(k, 1, useky(V.nakladne.length)); } }
+    const p = n && n.stav !== 'vynechana' && !v.g ? n : v.g > 0 ? v : null; if (!p) return; const vy = p === v, h = p.stav === 'hotova' ? 1 : p.g / cas(p); if (p.uz === h) return; p.uz = h; const u = p.us && !p.stav ? p.us : null, k = u ? this.podiel(p) : h; V.naloz(vy ? 1 - k : k, vy ? 1 : 0, u ? u.n : useky(V.nakladne.length), u ? u.i : -1);
+  }
+  /** hotový podiel práve robenej časti vlaku */
+  podiel(p) { return Math.max(0, Math.min(1, p.g / CAST[p.typ] - p.us.i)); }
+  /** nakládka alebo vykládka stojaceho vlaku; po každej hotovej časti treba vlak popotiahnuť */
+  naloz(c, p, dt) {
+    const vy = p.typ === 'vykladka'; if (p.us === undefined) { const ide = this.pris.zacni(p); if (ide) this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, ${vy ? 'vykladáme' : 'nakladáme'} na ${p.us.n} časti. Stojte, po každej časti vlak kúsok popotiahnete.`); else if (p.nav && !p.g) { c.body.forEach((q, i) => { if (i) q.pr -= p.nav; q.od -= p.nav; }); this.o.cpPanel(); } p.nav = 0; }
+    const u = p.us; if (u && u.m) { const d = this.pris.kolko(u.m); if (d !== null && (d > PRED || d < -ZA)) { p.st = 0; if (d < -ZA && !p.za) { p.za = 1; this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, zašli ste o ${Math.round(-d)} m ďalej. Cúvnite, kláves R mení smer.`); } return; } if ((p.st = (p.st || 0) + dt) < 1.5) return; u.m = null; p.za = 0; p.st = 0; this.h.snd.beep(880, 0.15); this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, dobre, stojte. ${vy ? 'Vykladáme' : 'Nakladáme'} ${u.i + 1}. časť.`); }
+    p.g += dt; if (u && u.i < u.n - 1 && p.g >= (u.i + 1) * CAST[p.typ]) { p.g = (u.i + 1) * CAST[p.typ]; const m = this.pris.dalsia(p); this.napln(c); this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, ${u.i}. časť je ${vy ? 'vyložená' : 'naložená'}. Popotiahnite o ${m} m, najviac ${POMALY} km/h.`); return; }
+    const k = u ? this.podiel(p) : Math.min(1, p.g / cas(p)); this.nk.pracuj(vy, vy ? 1 - k : k, u); if (p.g >= cas(p)) this.hotova(c, p);
   }
   krok(c) {
     const now = performance.now(), dt = Math.min(0.5, (now - this.t) / 1000); this.t = now; if (c.prace && c.prace.length) this.napln(c); const { S } = this.h, st = S.v === 0; if (!c.prace || !c.prace.length) { if (c.ludia && c.ludia.i === undefined) this.zastavka(c, 0); return; } let akt = null;
     for (const p of c.prace) {
       if (p.stav) continue; const o = PRACE[p.typ]; if (p.nas) { if (c.i > p.i + 1) { p.stav = 'vynechana'; continue; } break; }
-      if (naMieste(p)) { const b = c.body[p.i], tu = S.stopped === b.st; if (tu && st && c.i === p.i + 1) { akt = p; p.g += dt; const vy = p.typ === 'vykladka'; this.nk.pracuj(vy, vy ? Math.max(0, 1 - p.g / o.t) : Math.min(1, p.g / o.t)); if (p.g >= o.t) this.hotova(c, p); } else if (p.typ === 'nakladka' && !tu && Math.abs(S.v) > 1) { p.stav = 'vynechana'; this.o.radio('Výpravca', `Vlak ${c.cislo}, odišli ste skôr, ako sa dokončila nakládka. Odmena bude nižšia.`); } break; }
+      if (naMieste(p)) { const b = c.body[p.i], tu = S.stopped === b.st || !!(p.us && (c.hotovo || p.us.i) && Math.abs(S.v) < 5) /* pri popotiahnutí môže stred vlaku vyjsť z okolia stanice */; if (tu && st && c.i === p.i + 1) { akt = p; this.naloz(c, p, dt); } else if (p.typ === 'nakladka' && !tu && Math.abs(S.v) > 1) { p.stav = 'vynechana'; this.o.radio('Výpravca', `Vlak ${c.cislo}, odišli ste skôr, ako sa dokončila nakládka. Odmena bude nižšia.`); } break; }
       if (c.i > p.i) { p.stav = 'vynechana'; this.hovor(c, `pracovisko ${o.n.toLowerCase()} ste vynechali, urobí ho iný vlak.`); this.o.cpPanel(); continue; } if (c.i < p.i) break; akt = p; const m = this.miesto(c, p); if (!m) break; const d = (this.d = this.kolko(m));
       if (!p.h1 && d < 1700) { p.h1 = 1; this.hovor(c, o.km ? `o ${km(d)} začína kontrolný úsek dlhý 1 km, ${o.z}. Choďte najviac ${o.vmax} km/h.` : `o ${km(d)} je pracovisko: ${o.z}. Zastavte pri pracovníkoch v oranžovom.`); }
       if (o.km) { if (d < 0) { const v = Math.abs(S.v) * 3.6; if (v <= o.vmax + 3) { p.g += Math.abs(S.v) * dt; p.nad = 0; } else if (!p.nad) { p.nad = 1; this.h.toast(`Pri kontrolnej jazde choď najviac <b>${o.vmax} km/h</b>, rýchlejší úsek sa nepočíta.`, 'bad'); } if (p.g >= o.km) this.hotova(c, p); } }
       else if (st && d > -80 && d < 45) { p.g += dt; if (p.g >= o.t) this.hotova(c, p); } else if (d < -140 && !p.h2) { p.h2 = 1; this.hovor(c, 'prešli ste pracovisko. Zastavte a vráťte sa, kláves R mení smer. Ak pôjdete ďalej, práca sa nezapočíta.'); }
       break;
     }
-    this.kresli(akt && akt.m && !akt.stav ? akt : null); if (now - this.tH > 400) { this.tH = now; const e = this.o.panel.querySelector('[data-pr]'); if (e) e.innerHTML = this.html(c); }
+    this.kresli(akt && akt.m && !akt.stav ? akt : null); if (now - this.tH > (akt && akt.us && akt.us.m ? 150 : 400)) { this.tH = now; const e = this.o.panel.querySelector('[data-pr]'); if (e) e.innerHTML = this.html(c); }
   }
   /** koľko ton je práve vo vozňoch */
   vaha(c) { const [a, b] = this.h.vlak.tony; return b ? (a > b - 0.5 ? Math.round(b) + ' t' : Math.round(a) + ' z ' + Math.round(b) + ' t') : c.tony + ' t'; }
   /** riadky do panela s poriadkom */
   html(c) {
-    const e = this.h.esc, L = c.ludia; let H = ''; if (L) H += `<span>Vo vlaku <strong>${L.vo}</strong> ľudí${L.i !== undefined && (L.dnu || L.von) ? `, nastúpilo ${L.dnu}, vystúpilo ${L.von}` : ''} · spolu ${L.spolu}</span>`; if (c.co || c.tony) H += `<span>Náklad: ${e(c.co || 'zmiešaný')}${c.tony ? ', ' + this.vaha(c) : ''}</span>`; const P = c.prace || [], p = P.find((q) => !q.stav); if (!P.length) return H; const tr = P.filter((q) => !naMieste(q)); if (tr.length) H += `<span>Pracoviská: hotové ${tr.filter((q) => q.stav === 'hotova').length} z ${tr.length}</span>`; if (!p) return H;
-    const o = PRACE[p.typ], k = Math.min(100, Math.round(p.g / (o.t || o.km) * 100)), d = this.d; let t = ''; if (p.nas) return H + this.ns.html(); if (p.typ === 'nakladka') t = 'stoj v stanici, kým sa nenaloží'; else if (p.typ === 'vykladka') t = c.hotovo ? 'stoj, vykladá sa' : 'v cieľovej stanici'; else if (!p.m || c.i !== p.i || d === null) t = `medzi stanicami ${e(this.o.meno(c.body[p.i - 1].st))} a ${e(this.o.meno(c.body[p.i].st))}`; else if (o.km) t = d > 0 ? `začne o ${km(d)}, najviac ${o.vmax} km/h` : `drž najviac ${o.vmax} km/h`; else t = d >= 45 ? `o ${km(d)}, zastav pri pracovníkoch` : d > -80 ? (this.h.S.v === 0 ? 'pracuje sa, stoj' : 'zastav tu') : `${km(-d)} za tebou, vráť sa (R)`;
+    const e = this.h.esc, L = c.ludia; let H = ''; if (L) H += `<span>Vo vlaku <strong>${L.vo}</strong> ľudí${L.i !== undefined && (L.dnu || L.von) ? `, nastúpilo ${L.dnu}, vystúpilo ${L.von}` : ''} · spolu ${L.spolu}</span>${this.h.partak.html(L)}`; if (c.co || c.tony) H += `<span>Náklad: ${e(c.co || 'zmiešaný')}${c.tony ? ', ' + this.vaha(c) : ''}</span>`; const P = c.prace || [], p = P.find((q) => !q.stav); if (!P.length) return H; const tr = P.filter((q) => !naMieste(q)); if (tr.length) H += `<span>Pracoviská: hotové ${tr.filter((q) => q.stav === 'hotova').length} z ${tr.length}</span>`; if (!p) return H;
+    const o = PRACE[p.typ], k = Math.min(100, Math.round(p.g / (o.km || cas(p)) * 100)), d = this.d; let t = ''; if (p.nas) return H + this.ns.html(); if (p.us && !p.stav) return H + this.poCastiach(p); if (p.typ === 'nakladka') t = 'stoj v stanici, kým sa nenaloží'; else if (p.typ === 'vykladka') t = c.hotovo ? 'stoj, vykladá sa' : 'v cieľovej stanici'; else if (!p.m || c.i !== p.i || d === null) t = `medzi stanicami ${e(this.o.meno(c.body[p.i - 1].st))} a ${e(this.o.meno(c.body[p.i].st))}`; else if (o.km) t = d > 0 ? `začne o ${km(d)}, najviac ${o.vmax} km/h` : `drž najviac ${o.vmax} km/h`; else t = d >= 45 ? `o ${km(d)}, zastav pri pracovníkoch` : d > -80 ? (this.h.S.v === 0 ? 'pracuje sa, stoj' : 'zastav tu') : `${km(-d)} za tebou, vráť sa (R)`;
     return H + `<div class="boc"><b>${o.n}</b>${t}${k > 0 ? `<i class="pg"><u style="width:${k}%"></u></i>` : ''}</div>`;
+  }
+  /** panel pri nakládke po častiach: čo má rušňovodič urobiť a koľko je vo vozňoch */
+  poCastiach(p) {
+    const u = p.us, vy = p.typ === 'vykladka', N = this.h.vlak.nakladne, v = Math.abs(this.h.S.v) * 3.6, d = u.m ? this.pris.kolko(u.m) : 0, od = Math.round(u.i * N.length / u.n), po = Math.round((u.i + 1) * N.length / u.n); let t;
+    if (!u.m) t = `${u.i + 1}. časť z ${u.n}, stoj`; else if (d === null) t = 'zastav, ďalšia časť sa urobí tu'; else if (d < -ZA) t = `cúvni o ${Math.round(-d)} m (R)`; else if (d <= PRED) t = v > 0.2 ? 'zastav tu' : 'stoj'; else t = v > POMALY + 1 ? `spomaľ na ${POMALY} km/h, ešte ${Math.round(d)} m` : `popotiahni o ${Math.round(d)} m`;
+    return `<div class="boc"><b>${PRACE[p.typ].n}</b>${t}<i class="nv">${N.map((w, i) => `<u${i >= od && i < po ? ' class="on"' : ''}><s style="height:${Math.round((w.nal || 0) * 100)}%"></s></u>`).join('')}</i></div>`;
   }
   skry() { if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry && !o.userData.spol) o.geometry.dispose(); }); this.G = null; this.p = null; } this.d = null; }
   /** náradie do ruky podľa práce; i = poradie robotníka */
@@ -122,7 +141,7 @@ export class Praca {
     if (!PRACE[p.typ].km) for (const [u, o, na, c] of [[-3.4, 2.9, 1, 0xf2d022], [-1.2, 2.5, 1, 0xf2d022], [1.4, 2.6, 1, 0xf4f4ee], [3.6, 3.1, 1, 0xf2d022], [6.4, 3.4, 0, 0xc4231d]]) { const g = sprievodca(m, { hore: 0xff6a12, dole: 0x2c3a52, ciapka: c, uniforma: 0, prazdne: 1 }), q = bod(u, o); g.position.set(q[0] - a.x, q[1], q[2] - a.z); g.rotation.y = na ? Math.atan2(nx * s, nz * s) : Math.atan2(a.tx, a.tz) + u; const T = this.nastroj(p.typ, this.Z.length); if (T) g.children[5].add(new THREE.Mesh(T.build(), m)); g.rotation.order = 'YXZ'; g.traverse((x) => { if (x.isMesh) x.castShadow = true; }); G.add(g); Object.assign(g.userData, { u, o, u0: u, o0: o, kr: u, w: 0, otoc: Math.atan2(nx * s, nz * s), hor: 0 }); this.Z.push(g); }
     const b = new Builder(), ry = Math.atan2(a.tx, a.tz), kv = (u, o, h, w, v, l, c) => { const q = bod(u, o); b.box(q[0] - a.x, q[1] + h, q[2] - a.z, w, v, l, c, ry); }, tyc = (u, o, h0, h1, r, c) => { const q = bod(u, o); b.rod([q[0] - a.x, q[1] + h0, q[2] - a.z], [q[0] - a.x, q[1] + h1, q[2] - a.z], r, c, 10); };
     for (const u of PRACE[p.typ].km ? [0] : [-45, 45]) { tyc(u, 2.6, -0.4, 1.75, 0.03, 0xd8d8d2); const q = bod(u, 2.6), R = new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(new THREE.Matrix4().makeRotationY(ry)); b.geo(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 24), 0xf4f4ee, R.clone().setPosition(q[0] - a.x, q[1] + 1.85, q[2] - a.z)); b.geo(new THREE.CylinderGeometry(0.28, 0.28, 0.045, 24), 0xff6a12, R.clone().setPosition(q[0] - a.x, q[1] + 1.85, q[2] - a.z)); }
-    if (!PRACE[p.typ].km) { kv(5.4, 3.6, 0.35, 0.8, 0.7, 1.3, 0xe9b21a); kv(5.4, 3.6, 0.75, 0.6, 0.12, 1.0, 0x33383a); if (strom) { const D = this.tm.kusy = []; for (let i = 0; i < 6; i++) { const c = new Builder(), q0 = bod(-4 + i * 1.45, 3.7 - i * 0.62), q1 = bod(-4 + (i + 1) * 1.45, 3.7 - (i + 1) * 0.62), x0 = [(q0[0] + q1[0]) / 2, Math.max(q0[1], q1[1]), (q0[2] + q1[2]) / 2]; c.rod([q0[0] - x0[0], 0.3, q0[2] - x0[2]], [q1[0] - x0[0], 0.27, q1[2] - x0[2]], 0.2 - i * 0.018, 0x5c4029, 9); if (i > 2) for (let j = 0; j < 7; j++) c.geo(new THREE.IcosahedronGeometry(0.42, 0), j % 2 ? 0x3f5f2f : 0x4c6e36, new THREE.Matrix4().setPosition(Math.sin(j * 2.4) * 0.65, 0.45 + (j % 3) * 0.24, Math.cos(j * 2.4) * 0.65)); const e = new THREE.Mesh(c.build(), m); e.castShadow = true; e.position.set(x0[0] - a.x, x0[1], x0[2] - a.z); G.add(e); const k = bod(-7.5 - (i % 3) * 0.45, 4.2 + Math.floor(i / 3) * 0.3); D.push({ e, z: e.position.clone(), do: new THREE.Vector3(k[0] - a.x, k[1] + Math.floor(i / 3) * 0.32, k[2] - a.z) }); } } else if (p.typ === 'trolej' || p.typ === 'izolator') { for (const o of [2.7, 3.15]) { tyc(0, o, 0, 5.2, 0.035, 0xc3c8c8); } for (let h = 0.4; h < 5.2; h += 0.35) kv(0, 2.92, h, 0.42, 0.035, 0.035, 0xc3c8c8); } else for (let i = 0; i < 5; i++) kv(-6.6 + (i % 2) * 0.1, 3.3, 0.1 + i * 0.17, 0.26, 0.15, 2.3, i % 2 ? 0x9c988e : 0x8b877d); tyc(7.6, 3.2, 0, 1.6, 0.04, 0x33383a); }
+    if (!PRACE[p.typ].km) { kv(5.4, 3.6, 0.35, 0.8, 0.7, 1.3, 0xe9b21a); kv(5.4, 3.6, 0.75, 0.6, 0.12, 1.0, 0x33383a); if (strom) { const D = this.tm.kusy = []; for (let i = 0; i < 6; i++) { const c = new Builder(), q0 = bod(-4 + i * 1.45, 3.7 - i * 0.62), q1 = bod(-4 + (i + 1) * 1.45, 3.7 - (i + 1) * 0.62), x0 = [(q0[0] + q1[0]) / 2, Math.max(q0[1], q1[1]), (q0[2] + q1[2]) / 2]; c.rod([q0[0] - x0[0], 0.3, q0[2] - x0[2]], [q1[0] - x0[0], 0.27, q1[2] - x0[2]], 0.2 - i * 0.018, 0x5c4029, 9); if (i > 1) vetvy(c, [q1[0] - q0[0], 0, q1[2] - q0[2]], i); const e = new THREE.Mesh(c.build(), m); e.castShadow = true; e.position.set(x0[0] - a.x, x0[1], x0[2] - a.z); G.add(e); const k = bod(-7.5 - (i % 3) * 0.45, 4.2 + Math.floor(i / 3) * 0.3); D.push({ e, z: e.position.clone(), do: new THREE.Vector3(k[0] - a.x, k[1] + Math.floor(i / 3) * 0.32, k[2] - a.z) }); } } else if (p.typ === 'trolej' || p.typ === 'izolator') { for (const o of [2.7, 3.15]) { tyc(0, o, 0, 5.2, 0.035, 0xc3c8c8); } for (let h = 0.4; h < 5.2; h += 0.35) kv(0, 2.92, h, 0.42, 0.035, 0.035, 0xc3c8c8); } else for (let i = 0; i < 5; i++) kv(-6.6 + (i % 2) * 0.1, 3.3, 0.1 + i * 0.17, 0.26, 0.15, 2.3, i % 2 ? 0x9c988e : 0x8b877d); tyc(7.6, 3.2, 0, 1.6, 0.04, 0x33383a); }
     const o = new THREE.Mesh(b.build(), m); o.castShadow = o.receiveShadow = true; G.add(o); const q = bod(PRACE[p.typ].km ? 0 : 7.6, PRACE[p.typ].km ? 2.6 : 3.2); this.maj = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffa11a, fog: false })); this.maj.position.set(q[0] - a.x, q[1] + (PRACE[p.typ].km ? 2.4 : 1.7), q[2] - a.z); G.add(this.maj); scene.add(G);
   }
 }

@@ -161,8 +161,18 @@ Majiteľ chce šetriť, limit neurčil. **[Z]** Výpočet je odhad pre model gem
 
 ## Poradie po obtiažnosti [N]
 8. Misie s viacerými krokmi a prvé tri kocky: sprievodca ako parťák, prípojný vlak, nakládka a vykládka.
+   - **Viac krokov (hotové 29. 12. 2026):** hlavná misia má v administrácii zapínač „Úlohy sú kroky príbehu“, náladu a druhý záver. Úlohy idú po poradí a rozložia sa na celú trasu (`src/kroky.js`). Splnené si zapisuje server, za všetky je odmena za jazdu o 25 % vyššia (`MYTN_KROKY_BONUS`) [N]. Štyri hotové misie sú v `data/misie-kroky.json`. Skúša to `tools/skusky/kroky.php` a `narocna.mjs … kroky`.
+   - **Sprievodca ako parťák (hotové 29. 12. 2026):** `src/partak.js`. V osobnej misii online má sprievodca meno, hlási dianie vo vozňoch a pýta sa: počkať na oneskorenca (prerobené dobiehanie vlaku), postáť dlhšie, zahúkať deťom, čo povedať pri meškaní. Odpovede menia odchod a spokojnosť cestujúcich a tá počet ľudí, ktorí ďalej nastúpia. Peniaze navyše nedáva, server stráži najvyšší počet cestujúcich ako doteraz. Skúša to `narocna.mjs … partak`.
+   - **Prípojný vlak (hotové 29. 12. 2026):** `src/pripoj.js`. Prerobená úloha „Prípoj nečaká“: prípoj je skutočný osobný vlak z cestovného poriadku, hráč musí prísť aspoň minútu pred jeho odchodom a postáť 20 s, kým ľudia prestúpia. Keď ujde, sprievodca povie, kedy ide ďalší. Naopak, sprievodca sa opýta, či počkať na vlak, z ktorého chcú ľudia prestúpiť k hráčovi. Misie „Posledný prípoj“ a „Prvý deň sprievodcu“ sú v `data/misie-pripoj.json`. Skúša to `narocna.mjs … pripoj`.
+   - **Nakládka a vykládka s posúvaním vlaku (hotové 29. 12. 2026):** `src/pristavenie.js`, napojené v `src/praca.js`. Vlak so 4 až 8 nákladnými vozňami sa nakladá na 2 časti, dlhší na 3. Stroj má jedno stanovište, po každej časti hráč popotiahne vlak o dĺžku časti (tolerancia 5 m pred a 4 m za). Ak pred vlakom po návestidlo niet miesta, vlak sa pred začiatkom misie pristaví ďalej vzadu, inak sa nakladá naraz ako predtým. Naraz sa nakladajú aj autá na autovozňoch a vlaky s menej ako 4 vozňami, zásobník na nakladacej koľaji ostal bez zmeny. Skúša to `narocna.mjs … nakladka`.
 9. Hermes skladá misie z hotových kociek.
 10. Spadnutý strom, ručne riadené priecestie, chorý cestujúci, výluka s pomalou jazdou.
+   - **Hotové 29. 12. 2026.** Úlohy na trati sú v `src/trat-ulohy.js` a prídu ako bežné mimoriadne udalosti v každej jazde, dajú sa použiť aj ako krok misie. Miesto si vyberú na ceste vlaku mimo staníc, tunelov a mostov, strom len tam, kde pri koľaji naozaj rastú stromy.
+   - Strom: zastaviť najviac 180 m pred ním, čata ho píli 45 s. V ľahkej misii nie je (`PREKAZKY`, `MYTN_PREKAZKY`).
+   - Priecestie: zastaviť najviac 150 m pred ním, počkať 9 s na zastavenie áut, zahúkať a prejsť najviac 20 km/h.
+   - Výluka: najviac 30 km/h na 700 m, kým úsek neprejde celý vlak. Pri trati sú návesti predzvesť, Z a K.
+   - Chorý cestujúci (`src/chory.js`): sprievodca sa opýta, či hľadať lekára vo vlaku (nájde sa v 6 z 10 prípadov), alebo hneď volať sanitku. Prudké brzdenie stav zhoršuje. [N] Čísla sú návrh.
+   - Skúša to `narocna.mjs … trat`, `tratobr` (snímky) a `chory`.
 11. Lepšie pravidlá pre automatické vlaky a výhybky na serveri.
 12. Hermes ako dispečer.
 13. Ostatné témy: nebezpečný náklad, poštový vozeň, historický vlak, prevoz zvierat, školský výlet, zabudnutá batožina, oneskorenci, výhybky, trolej, steward, pomoc pri nástupe, inštruktor.

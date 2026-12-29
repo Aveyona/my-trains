@@ -184,6 +184,10 @@ export class Cestujuci {
     for (const [id, z] of this.vl) if (!je.has(id)) this.odchod(id, z);
   }
   /** je po nástupe a výstupe? */
+  /** kto ešte dobieha na vlak */
+  bezci(id) { return this.L.filter((q) => q.bezi === id && q.stav !== 'dnu'); }
+  /** vlak na oneskorencov nepočká: spomalia a ostanú na nástupišti */
+  nechaj(id) { const z = this.vl.get(id); if (z) z.dob = 0; for (const q of this.bezci(id)) { q.bezi = 0; q.r = 1.1; q.nesti = 1; q.ine = 1; if (q.d) { q.d.rad = q.d.rad.filter((x) => x !== q); q.d = null; if (q.stav === 'kdveram' || q.stav === 'rad') { q.stav = 'prichod'; [q.cu, q.co] = this.cakaj(q.p, () => this.nq(q)); } } } }
   hotovo(id) { const z = this.vl.get(id); return !!z && !!z.D && !z.D.some((d) => d.von || d.rad.some((q) => Math.abs(q.u - d.u) < 40)) && !this.L.some((q) => q.d && z.D.includes(q.d) && (q.stav === 'dnu' || q.stav === 'vystup')); }
   /** vlak, ktorý už v tejto stanici dostal odchod, sa znova neotvára, ani keď ešte pri nástupišti zastane; platí, kým neodíde ďalej alebo sa nezmení súprava */
   obsluzeny(id, st, V) { const o = this.ob.get(id); if (!o) return false; const s = this.net.stations[o.st], W = V ? V.prevoz() : [], g = W.length ? W[0].G.position : null; if ((V && o.voz !== V.voz) || (g && Math.hypot(g.x - s.x, g.z - s.z) > 1200)) { this.ob.delete(id); return false; } return o.st === st; }
