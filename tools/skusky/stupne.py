@@ -38,9 +38,11 @@ with sync_playwright() as p:
             print(q,'obrázky',M,round(time.time()-t0),'s',E,flush=True); b.close(); continue
         g.evaluate("()=>{for(let i=0;i<3;i++){MYTN.step(.02);MYTN.draw()}}")
         for _ in range(12): g.evaluate("()=>{MYTN.step(.02);MYTN.draw()}")
+        # snímky nakreslené tesne po sebe čakajú v rade; bez karty ich dobehnutie trvá aj 15 s a zarátalo by sa do prvého kroku, ktorý sa karty na niečo opýta
+        CAKAJ="()=>{const g=MYTN.renderer.getContext(),t=performance.now();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));return performance.now()-t}"; rad=g.evaluate(CAKAJ)
         g.evaluate("MYTN.go()"); A=[]
         for _ in range(30): A+=g.evaluate("()=>{const a=[];for(let i=0;i<20;i++){MYTN.S.v=33;MYTN.S.brake=0;MYTN.S.emerg=0;const t=performance.now();MYTN.step(.03);a.push(performance.now()-t)}return a}"); time.sleep(.02)
         A.sort(); g.evaluate("()=>{const i=MYTN.renderer.info;i.autoReset=false;i.reset();MYTN.draw()}")
         o=g.evaluate("()=>{const I=MYTN.renderer.info,t=MYTN.trees;return {prikazy:I.render.calls,troj_mil:+(I.render.triangles/1e6).toFixed(2),obr_MB:VR.t/1e6|0,zasob_MB:VR.b/1e6|0,RAM_MB:performance.memory.usedJSHeapSize/1e6|0,stromov:t.types.reduce((a,x)=>a+x.leafM.count+x.leafD.count,0),najviac:Math.max(...t.types.map(x=>Math.max(x.leafM.count,x.leafD.count))),miesto:t.CAP}}")
-        print(q,'štvorce/chýba/pokiaľ',M,'postavené za',round(ts),'s; krok ms med',round(A[len(A)//2],2),'p95',round(A[int(len(A)*.95)],1),'p99',round(A[int(len(A)*.99)],1),'max',round(A[-1],1),o,E,flush=True)
+        print(q,'štvorce/chýba/pokiaľ',M,'postavené za',round(ts),'s; krok ms med',round(A[len(A)//2],2),'p95',round(A[int(len(A)*.95)],1),'p99',round(A[int(len(A)*.99)],1),'max',round(A[-1],1),'rad kreslenia pred meraním',round(rad),'ms',o,E,flush=True)
         b.close()
