@@ -16,7 +16,9 @@ Nič. Žiadna zmena nečaká na zlúčenie ani na nahratie.
 
 ## 3. Čo má nasledovať
 Nič z toho nie je začaté.
-- **730, 753, 850 a jednotka 813.11 „Mravec“:** chýbajú použiteľné podklady kabíny. Majiteľovi som napísal, že ich dorobím, ak pošle fotky pultov. Zatiaľ neodpovedal. 730 je zvonku takmer ako 731 (`rad731.js`), 813.11 vychádza z `rad813.js`.
+- **850:** hotové 29. 12. 2026, vzor je ZSSK 850 039-9. Rozmery a priečky sú z typového výkresu, kabína podľa fotiek vozňov 850 002, 022 a M 286.0044. Predlohy: prototypy.cz (gallery_name=850bo), Wikimedia Commons (kategória CZ Classes 850 and 851), railpictures.net 534014 a 290301. Odhad: hmotnosť brzdenia, výkon na kolesách, červené svetlá v hornom ovále, rozmiestnenie vecí v strojovni a v batožinovom priestore, názvy na prepínačoch. Nástupné dvere sa v hre odsúvajú, skutočné sa otvárajú na pántoch.
+- **753:** podklady sú na prototypy.cz (gallery_name=753bo): typové výkresy, stará kabína 753 237-7 aj nový pult 753 723-6. Nezačaté.
+- **813.11 „Mravec“:** fotky zvonku a údaje sú (vlaky.net, galéria 2061 a článok 6564), fotka kabíny sa zatiaľ nenašla. Vychádza z `rad813.js`.
 - **746:** majiteľ ho odložil, podklady nie sú úplné.
 - **Tatranská 425.95:** hra nemá úzkorozchodné koľaje.
 - **350:** hotové 29. 12. 2026, vzor je 350 012-1. Čelo, náter, pravý bok (okná pri chodbičke) aj ľavý (žalúzie) sú podľa fotiek. Predlohy: flickr.com/photos/103686760@N03/galleries/72157713122514873 a galéria vlaky.net č. 7594 (snímky 11 a 30 sú priamo z boku). Odhad: skriňa na streche nad kabínou a drobné rozmery. Predtým mal model číslo 350 001-4, ktoré na fotkách tento náter nemá.
