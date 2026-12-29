@@ -17,7 +17,7 @@ Nič. Žiadna zmena nečaká na zlúčenie ani na nahratie.
 ## 3. Čo má nasledovať
 Nič z toho nie je začaté.
 - **850:** hotové 29. 12. 2026, vzor je ZSSK 850 039-9. Rozmery a priečky sú z typového výkresu, kabína podľa fotiek vozňov 850 002, 022 a M 286.0044. Predlohy: prototypy.cz (gallery_name=850bo), Wikimedia Commons (kategória CZ Classes 850 and 851), railpictures.net 534014 a 290301. Odhad: hmotnosť brzdenia, výkon na kolesách, červené svetlá v hornom ovále, rozmiestnenie vecí v strojovni a v batožinovom priestore, názvy na prepínačoch. Nástupné dvere sa v hre odsúvajú, skutočné sa otvárajú na pántoch.
-- **753:** podklady sú na prototypy.cz (gallery_name=753bo): typové výkresy, stará kabína 753 237-7 aj nový pult 753 723-6. Nezačaté.
+- **753:** hotové 29. 12. 2026 ako prestavba 753.7, vzor je 753 706-1 (fotený pri Zvolene). Je v `rad75x.js` spolu s radmi 750, 754, 756 a 757. Predlohy: typový výkres 753.7 a pult 753 723-6 na prototypy.cz (gallery_name=753bo), railpictures.net 367794, 472891 a 618216, údaje loco-info.com 14669 a atlaslokomotiv.net/loko-7537.html. Odhad: výkon na kolesách, brzdenie, presné miesta ovládačov a popisy na pravej strane pultu, sedadlá, zadná stena kabíny a strojovňa (spoločná s radom 754). Ľavý panel s vysielačkou je v skutočnosti natočený k rušňovodičovi, v hre je rovno. Logo dopravcu chýba zámerne. Pôvodný rad 753 pred prestavbou (zelený pult 753 237-7) v hre nie je.
 - **813.11 „Mravec“:** fotky zvonku a údaje sú (vlaky.net, galéria 2061 a článok 6564), fotka kabíny sa zatiaľ nenašla. Vychádza z `rad813.js`.
 - **746:** majiteľ ho odložil, podklady nie sú úplné.
 - **Tatranská 425.95:** hra nemá úzkorozchodné koľaje.
