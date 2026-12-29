@@ -59,6 +59,31 @@ Kroky 1 až 6 tvoria zadanie, každý sa dá vydať samostatne. Krok 7 je návrh
 - Zranenia sa neukazujú, ako doteraz.
 - **Oblasť:** ľudia, zvieratá a misie.
 
+### 3b. Väčšie tresty za zavinené nehody [Z, 29. 12. 2026]
+Majiteľ chce za dopravné nehody väčšie tresty: peniaze, XP a trestné body. Robí sa hneď po krokoch 1 až 3. Čísla sú návrh **[N]**.
+
+| Nehoda, ktorú hráč zavinil | Dnes | Návrh | Trestné body |
+|---|---|---|---|
+| Auto alebo traktor | 1 500 € a 40 XP | 4 000 € a 300 XP | 3 |
+| Motorka alebo nákladné auto | 2 000 € a 50 XP | 5 000 € a 400 XP | 4 |
+| Autobus | 2 500 € a 60 XP | 7 000 € a 500 XP | 5 |
+| Človek | 3 000 € a 80 XP | 8 000 € a 600 XP | 6 |
+| Iný vlak alebo odstavené vozne | 3 000 € a 60 XP | 10 000 € a 800 XP | 6 |
+| Navyše za útek z miesta | 3 000 € | 6 000 € a 300 XP | 3 |
+| Navyše, ak vlak prešiel návestidlo Stoj | nič | nič | 2 |
+| Hráč pešo vojde pod vlak | 4 000 € a 100 XP | bez zmeny | 0 |
+
+Pre porovnanie: bežná misia do 50 km dáva dnes asi 500 až 1 100 € a 250 až 570 XP. Trestné body dnes hra nemá, počíta len počet zavinených havárií.
+
+- **Vina sa určuje ako dnes:** nehúkal, nebrzdil, išiel rýchlo, prešiel Stoj, ušiel. Kto za nehodu nemôže, nedostane nič a misia mu pokračuje.
+- Tresty sú pri každej obtiažnosti rovnaké. Peniaze ani XP nejdú pod nulu a získané oprávnenia sa pre stratu XP neodoberú. Dnes hra oprávnenia počíta z úrovne, takže ich treba začať ukladať.
+- **Od 6 bodov** upozornenie pri výbere misie.
+- **Pri 12 bodoch** má hráč na 24 hodín pozastavený preukaz: môže jazdiť voľne, osobné vlaky a údržbu trate, ostatné misie nie. Potom sa mu body znížia na 6.
+- **Mazanie:** jeden bod zmizne za každých 100 km v dokončených misiách bez zavinenej nehody a jeden za každých 7 dní bez zavinenej nehody.
+- Body počíta a ukladá server. Hráč ich vidí v profile a v závere vyšetrovania aj s dôvodom.
+- Nehody spred vydania sa spätne netrestajú.
+- **Oblasť:** misie a nehody.
+
 ### 4. Štart kľúčom [Z]
 - Ľahká a normálna: rušeň je pripravený, stačí odbrzdiť a pridať ťah.
 - Náročná: hráč otočí kľúčom a prejde celý postup, tlačidlo Preskočiť chýba. Čas na spustenie sa pripočíta k odchodu, aby nevzniklo meškanie. [N]
@@ -112,7 +137,23 @@ V jednoduchej podobe už hra má prípojný vlak, chorého cestujúceho, školsk
 - Každá téma je hotová stavebná kocka s postavami a pravidlami. Hermes z nich zloží misiu: trasu, vlak, 2 až 4 udalosti, príbeh, rozhovory a záver.
 - Misie sa pripravia dopredu, napríklad v noci. Server skontroluje trasu, vlak a čas a odmenu počíta sám, aj s násobkom obtiažnosti. Keď Hermes nejde, ostanú dnešné misie.
 - Ako dispečer rozhoduje Hermes len pri meškaní, nehode, výluke alebo plnej stanici. Výhybky stavia server podľa pravidiel a pevná poistka nikdy nepustí dva vlaky proti sebe, ani na príkaz Hermesa.
+- Prvé misie schvaľuje majiteľ v administrácii: vidí trasu, vlak, udalosti a texty a dá Schváliť, Upraviť alebo Zahodiť. Až potom ich vidia hráči. **[Z]**
+- Misie budú pokojné aj napínavé. **[Z]** V každej dávke asi polovica takých a polovica takých, pri misii bude napísané, aká je. [N]
+- Misie sú spoločné pre všetkých hráčov, aby stačilo málo volaní AI. [N, vychádza zo „šetrne“]
 - Obtiažnosť platí aj pre tieto misie. Spadnutý strom je prekážka na trati, v ľahkej teda nebude.
+
+## Cena AI
+Majiteľ chce šetriť, limit neurčil. **[Z]** Výpočet je odhad pre model gemini-3.8-flash, ktorý My Hermes používa dnes. Podľa cenníka Google (ai.google.dev/pricing, pozreté 29. 12. 2026) stojí od 1. 1. 2027 milión vstupných tokenov 1,50 $ a výstupných 7,50 $, do konca roka polovicu.
+
+| Čo | Volaní za mesiac | Odhad za mesiac |
+|---|---|---|
+| Nové misie: raz týždenne jedno volanie, 5 misií naraz, s rezervou na opravy | 10 (asi 6 000 tokenov dnu, 8 000 von) | 0,70 $ |
+| Dispečer pri meškaní a nehodách (až krok 12) | najviac 100 (asi 2 000 dnu, 1 000 von) | 1,10 $ |
+
+- **Pevný strop 3 $ za mesiac** pre misie a dispečera spolu. [N] Pred každým volaním server spočíta, čo sa už minulo. Po dosiahnutí stropu sa AI do konca mesiaca nevolá, hrajú sa už schválené a dnešné misie a vlaky riadia pevné pravidlá.
+- Hráč svojou hrou volanie pre misie nikdy nespustí, takže viac hráčov cenu nezvýši.
+- Strop pôjde zmeniť v administrácii. Skutočnú spotrebu ukáže prehľad v My Hermes.
+- Vyšetrovanie havárií už dnes používa AI s vlastným limitom 150 volaní za deň a do tohto stropu sa neráta.
 
 ## Poradie po obtiažnosti [N]
 8. Misie s viacerými krokmi a prvé tri kocky: sprievodca ako parťák, prípojný vlak, nakládka a vykládka.
@@ -123,7 +164,4 @@ V jednoduchej podobe už hra má prípojný vlak, chorého cestujúceho, školsk
 13. Ostatné témy: nebezpečný náklad, poštový vozeň, historický vlak, prevoz zvierat, školský výlet, zabudnutá batožina, oneskorenci, výhybky, trolej, steward, pomoc pri nástupe, inštruktor.
 
 ## Otázky k novým misiám
-1. Má prvé misie od Hermesa schvaľovať majiteľ a neskôr pôjdu do hry samy?
-2. Majú byť spoločné pre všetkých, alebo každému hráčovi na mieru? Odporúčam začať spoločnými.
-3. Aký je mesačný limit na AI pre hru?
-4. Majú byť misie skôr pokojné, alebo napínavé?
+Majiteľ odpovedal 29. 12. 2026: prvé misie chce schvaľovať sám, majú byť pokojné aj napínavé, limit na AI nevie a chce to šetrne. Otvorené ostáva len to, kedy pôjdu misie do hry bez schvaľovania. Kým to nepovie, schvaľuje všetky.
