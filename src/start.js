@@ -74,7 +74,7 @@ export class Start {
     if (d !== 'odchod') { if (S.power > 0) { S.power = 0; this.najprv(); } if (S.brake < 3) S.brake = 3; }
     if ((d === 'navestidlo' || d === 'cakaj') && !this.bezi) { this.bezi = true; this.t = 0; }
     let p = this.bezi ? Math.min(1, this.t / cas) : 0, hot = this.bezi && this.t >= cas; if (d === 'zberac') { p = S.zbv; hot = S.zbv >= 1; } else if (d === 'vysielacka') hot = this.bezi && !!this.odp; else if (d === 'kompresor') { if (this.bezi) S.vzd = Math.min(this.tl, S.vzd + dt * this.tl * 0.45 / cas); p = this.bezi ? S.vzd / this.tl : 0; hot = S.vzd >= this.tl - 0.01; } else if (d === 'svetla' && S.light && !this.bezi) this.bezi = true; else if (d === 'brzda') { p = Math.min(1, S.cyl / 2); hot = S.brake >= 5 && S.cyl >= 1.95; }
-    else if (d === 'odchod') { hot = S.power > 0 && S.brake < 0.5 && !(this.h.online() && this.h.online().zakaz()); p = 0; }
+    else if (d === 'odchod') { const o = this.h.online(), v = Math.abs(S.v); hot = S.brake < 0.5 && ((S.power > 0 && (v > 0.1 || !(o && o.zakaz()))) || v > 1.5); p = 0; /* vlak sa už hýbe: krok je splnený aj pri nakládke, posune či pred návestidlom Stoj, kde povolenie na odchod nie je */ }
     if (d === 'navestidlo' && hot) { S.start.povol = 1; snd.beep(1500, 0.12, 0.1); } this.q('u').style.width = Math.round(p * 100) + '%'; this.terc(k); if (hot) this.dalej();
   }
   /** krúžok na prvku, ktorý treba použiť; mimo obrazovky ukazuje smer na okraji */
