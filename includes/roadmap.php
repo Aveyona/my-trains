@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.521.0', '29. 12. 2026', 'Za zavinené nehody sú vyššie pokuty a strata XP a pribúdajú trestné body. Pri 12 bodoch je preukaz na 24 hodín pozastavený, dovtedy sa dajú viesť osobné vlaky, opravovať trať a jazdiť voľne. Body miznú za jazdu a čas bez nehody.' ),
 		array( '0.520.0', '29. 12. 2026', 'Depo: ľudia už nechodia cez montážne jamy, obchádzajú ich aj stroje a vozidlá.' ),
 		array( '0.519.0', '29. 12. 2026', 'Pri misii si vyberieš obtiažnosť: ľahká bez prekážok, normálna s dvojnásobnou odmenou v eurách a náročná s päťnásobnou, so štartom kľúčom, tlačidlom bdelosti a poruchami podľa stavu vlaku.' ),
 		array( '0.518.0', '29. 12. 2026', 'Grafika PC Ultra pre výkonné počítače: dohľad 4 km, hustejšie lesy, podrobné stromy do 350 m, tiene do 600 m, viac áut a vlakov.' ),
