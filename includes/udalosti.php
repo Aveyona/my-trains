@@ -25,10 +25,13 @@ const MYTN_UDALOSTI = array(
 	'vozne'     => array( 160, 450, 25, 40 ),
 	'uviaznute' => array( 90, 250, 20, 14 ), // zastavenie pred autom na priecestí, src/nehody.js
 	'cata'      => array( 70, 180, 15, 12 ), // pomalá jazda a húkanie pri pracovnej čate, src/cata-trat.js
+	'strom'      => array( 180, 500, 30, 50 ), // úlohy na trati, src/trat-ulohy.js
+	'priecestie' => array( 110, 300, 20, 25 ),
+	'vyluka'     => array( 110, 300, 20, 60 ),
 	// pôvodné bočné misie, odmeny rovnaké ako v MYTN_BOCNE
 	'presne'    => array( 60, 150, 15, 20 ),
 	'balik'     => array( 90, 250, 20, 28 ),
-	'lekar'     => array( 70, 200, 15, 60 ),
+	'lekar'     => array( 70, 200, 15, 45 ),
 	'plynulo'   => array( 80, 200, 20, 20 ),
 );
 const MYTN_UDALOST_ODSTUP = 180; // sekúnd medzi dvoma odmenami
