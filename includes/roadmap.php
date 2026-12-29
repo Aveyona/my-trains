@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.508.0', '29. 12. 2026', 'Cesty a mosty bez schodov v Skalitom a Bratislave, budovy v Polomke a Tlmačoch nestoja na koľaji' ),
 		array( '0.507.0', '29. 12. 2026', 'Nový rušeň 753 po prestavbe s motorom Caterpillar a novým pultom.' ),
 		array( '0.506.0', '29. 12. 2026', 'Nový motorový vozeň 850 so salónom pre 48 cestujúcich, strojovňou a dvomi kabínami.' ),
 		array( '0.505.0', '29. 12. 2026', 'Map editor: vyznačená plocha, v ktorej hra nesadí stromy ani kríky' ),
