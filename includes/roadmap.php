@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.523.0', '29. 12. 2026', 'V hlavnom menu hrá aj druhá pesnička Railroad Dreams. Skladby na seba plynulo nadväzujú a striedajú sa dookola.' ),
 		array( '0.522.0', '29. 12. 2026', 'Depo: chodíš vlastným rušňovodičom z pohľadu tretej osoby a nastúpiš do rušňa aj do vozňov.' ),
 		array( '0.521.0', '29. 12. 2026', 'Za zavinené nehody sú vyššie pokuty a strata XP a pribúdajú trestné body. Pri 12 bodoch je preukaz na 24 hodín pozastavený, dovtedy sa dajú viesť osobné vlaky, opravovať trať a jazdiť voľne. Body miznú za jazdu a čas bez nehody.' ),
 		array( '0.520.0', '29. 12. 2026', 'Depo: ľudia už nechodia cez montážne jamy, obchádzajú ich aj stroje a vozidlá.' ),
