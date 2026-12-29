@@ -1,0 +1,8 @@
+// Trasy a odmeny tak, ako ich ukáže ponuka misií v hre; výstup číta odmeny.php.
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { pathToFileURL } from 'url'; import { build } from 'esbuild';
+const K = path.resolve(import.meta.dirname, '../..'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'odm-')), cti = (f) => JSON.parse(fs.readFileSync(path.join(K, f)));
+await build({ stdin: { contents: "export { ciel, odhad } from './src/misie.js';", resolveDir: K }, bundle: true, format: 'esm', platform: 'node', outfile: T + '/m.mjs', logLevel: 'error', plugins: [{ name: 'bez-modelov', setup(b) { b.onLoad({ filter: /src.modely.vagony.servisne\.js$/ }, () => ({ contents: 'export const SUPRAVY_MUV = [{ voz: [] }], servisne = {};' })); b.onLoad({ filter: /src.(kategorie|moje|napatie)\.js$/ }, () => ({ contents: 'const f = () => ""; export { f as typ, f as moze, f as systemy, f as jeMuv, f as jeVozen, f as zaMotorom, f as pushPull, f as PUSHPULL };' })); } }] });
+const { ciel, odhad } = await import(pathToFileURL(T + '/m.mjs')), g = cti('assets/mapa-sr.json').g, S = cti('assets/siet/index.json').st.map((s) => s[0]), O = [], daj = (a, b, d) => { const c = a !== b && a >= 0 && b >= 0 && ciel(g, a, b); if (c) { const o = odhad(d, c.d); O.push([a, b, d, o.eur, o.xp]); } };
+for (const f of ['data/misie-zaklad.json', 'data/misie-zaklad-2.json']) for (const m of Object.values(cti(f).hlavne)) if (m.zac && m.ciel) daj(S.indexOf(m.zac), S.indexOf(m.ciel), m.druh);
+for (let i = 0; i < 300; i++) daj(Math.random() * S.length | 0, Math.random() * S.length | 0, ['osobak', 'naklad', 'ic'][i % 3]);
+fs.rmSync(T, { recursive: true }); console.log(JSON.stringify(O));

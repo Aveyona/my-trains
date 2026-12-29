@@ -41,7 +41,7 @@ export class PriZavorach {
     const { g } = e, cl = g.closed || g.k > 0.6, h = q.h; if (e.dnu) { if (q.mavz) this.mavaj(q, 0); q.caz = 0; return (q.beh || cl) && !q.bic ? Math.max(1, BEZI * (q.beh ? 1 : 0.62) / q.r) : 1; }
     if (!e.blizko || !cl) { q.caz = 0; if (q.mavz) this.mavaj(q, 0); return 1; } // zastane, len keď k nemu dôjde: každý trochu inde
     if (q.beh) return BEZI / q.r; if (!q.caz && e.zost > nah(h, 81) * 1.7) return 1; q.caz = (q.caz || 0) + dt;
-    if (!q.bic && !q.dieta && !g.behal && g.kvlaku && kto(h) === 0 && nah(h, 82, Math.floor(this.ch.plan.cas() / 60)) < 0.09 && g.vt < 15 && g.vt > 2 * this.stop(g) / BEZI + 4.5 && !this.huka(g)) { g.behal = 1; q.beh = 1; q.caz = 0; return BEZI / q.r; } // stihne to s rezervou, po zahúkaní už nikto nevybehne
+    if (!q.bic && !q.dieta && !g.behal && !(this.ch.bezPrek && this.ch.bezPrek()) && g.kvlaku && kto(h) === 0 && nah(h, 82, Math.floor(this.ch.plan.cas() / 60)) < 0.09 && g.vt < 15 && g.vt > 2 * this.stop(g) / BEZI + 4.5 && !this.huka(g)) { g.behal = 1; q.beh = 1; q.caz = 0; return BEZI / q.r; } // stihne to s rezervou, po zahúkaní už nikto nevybehne
     const m = q.dieta && g.vx && g.vx.d < 90 && nah(h, 64) < 0.7 ? 1 : 0; if (m !== (q.mavz || 0)) this.mavaj(q, m); return 0;
   }
   huka(g) { const H = this.ch.huka && this.ch.huka(); return !!H && Math.hypot(H.x - g.x, H.z - g.z) < 500; }

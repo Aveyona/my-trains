@@ -18,7 +18,7 @@ function odchody(G, zab, profil, t, hodin) {
  * Každá zmena je [{ T, i, k, dr, od, pr, ciel }], i = kde vlak preberieš, k = kde ho odovzdáš.
  */
 export function najdiZmeny(G, zab, profil, st, hodin, vlakov = 0, kolko = 3, t = Date.now(), M = null) {
-  M = M || odchody(G, zab, profil, t, hodin); const ciel = hodin * 36e5, N = []; let uzly = 0; const smie = new Map(), ok = (q) => { const k = (q.T.id * 128 + q.i) * 128 + q.k; if (!smie.has(k)) smie.set(k, !zamok(profil, q.dr, G.dlzka(q.T, q.i, q.k) * 1.08)); return smie.get(k); };
+  M = M || odchody(G, zab, profil, t, hodin); const ciel = hodin * 36e5, N = []; let uzly = 0; const smie = new Map(), ok = (q) => { const k = (q.T.id * 128 + q.i) * 128 + q.k; if (!smie.has(k)) smie.set(k, !zamok(profil, q.dr, G.dlzka(q.T, q.i, q.k))); return smie.get(k); };
   const skore = (P) => { const d = P[P.length - 1].pr - P[0].od, cak = P.reduce((a, q, k) => a + (k ? q.od - P[k - 1].pr : 0), 0); return (vlakov ? d * 0.3 : Math.abs(d - ciel)) + cak * 0.6 - new Set(P.map((q) => q.dr)).size * 9 * MIN - (P[P.length - 1].ciel === st ? 12 * MIN : 0) + P.length * 2 * MIN; };
   const id = (s, t0, P, prvy) => {
     if (uzly++ > 6000) return; if (P.length >= 2 || (vlakov && P.length === vlakov)) { const d = P[P.length - 1].pr - P[0].od; if (vlakov ? P.length === vlakov : d > ciel * 0.7) { const k = skore(P); if (!prvy.n || k < prvy.k) { prvy.n = P.slice(); prvy.k = k; } if (vlakov || d > ciel * 0.95) return; } } if (P.length >= (vlakov || 6)) return;

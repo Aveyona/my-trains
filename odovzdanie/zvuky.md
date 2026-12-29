@@ -65,6 +65,7 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - **Nový zvuk bez smeru** (šum, dážď) pripájať do `snd.o.jazda`, `lok`, `okolie` alebo `priroda`, nie do `snd.g`. Inak ho zadné reproduktory nehrajú.
 - **Do ozveny** vždy cez `P.doOzveny`. Prehliadač ju počíta len v stereu a zvuk by bol o polovicu slabší.
 - **Dlhší výpočet zvuku nesmie prísť za jazdy**, zastaví obraz. Hotové vzorky sa pripravujú vopred v `src/zvuky-vopred.js` (načítanie a menu), nové treba pridať do jeho zoznamu.
+- **Tlačidlo bdelosti:** `snd.bdelost(1)` spustí prerušovaný tón, `snd.bdelost(0)` ho vypne, dá sa volať aj v každej snímke. Pri konci jazdy, nehode a návrate do menu treba zavolať `bdelost(0)`. Druhý údaj vynúti typ (0 bzučiak, 1 novší tón), inak rozhoduje `novaBdelost` v `hlasy.js`. Výšky tónov aj rozdelenie radov sú odhad. Hrá v skupine „Ostatné upozornenia“.
 - **Zvuk sa môže postaviť nanovo** (zmena výstupu alebo zvukového zariadenia). Uložené uzly treba porovnať s aktuálnym `snd.c`.
 - **Surround sa zapne len pri 4 a viac kanáloch**, inak hrá stereo. Úsporná kvalita zvuku hrá vždy stereo. Pri 4 kanáloch hra basový reproduktor neovláda, to robí zostava.
 - **Hudba bez kliknutia:** prehliadač ju môže zablokovať a hra to obísť nevie. Začne pri prvom stlačení myši alebo klávesy. Trvalo pomôže povoliť stránke zvuk v prehliadači. Pri nainštalovanej aplikácii by mala hrať sama, neskúšané.

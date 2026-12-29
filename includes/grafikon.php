@@ -52,12 +52,27 @@ function mytn_zasahy_od( $zv, $now ) {
 	return $o;
 }
 
-/** Vlak z grafikonu so skutočnými časmi (ms) alebo null. Výpočet je rovnaký ako v src/grafikon.js. */
-function mytn_gvd( $gvd ) {
+function mytn_gvd_subor() {
 	static $g = null;
 	if ( null === $g ) {
 		$g = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/grafikon.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
+	return $g;
+}
+
+/** Dĺžka trate medzi susednými stanicami vlaku v km, rovnako ako trat() v src/grafikon.js; bez záznamu vzdušná čiara. */
+function mytn_gvd_trat( $st, $a, $b ) {
+	$g = mytn_gvd_subor()['g'][ $a . '-' . $b ] ?? array();
+	$d = 0;
+	for ( $i = 2, $n = count( $g ); $i < $n; $i += 2 ) {
+		$d += hypot( $g[ $i ] / 1e4 * 73.2, $g[ $i + 1 ] / 1e4 * 111.2 );
+	}
+	return $d ? $d : mytn_gvd_km( $st, $a, $b );
+}
+
+/** Vlak z grafikonu so skutočnými časmi (ms) alebo null. Výpočet je rovnaký ako v src/grafikon.js. */
+function mytn_gvd( $gvd ) {
+	$g   = mytn_gvd_subor();
 	$den = intdiv( (int) $gvd, 10000 );
 	$t   = $g['tr'][ (int) $gvd % 10000 ] ?? null;
 	if ( isset( $g['mim'] ) && (int) $gvd % 10000 >= $g['mim'] && ! mytn_mimoriadnosti()['naklad'] ) {
@@ -118,7 +133,7 @@ function mytn_gvd_druh( $typ ) {
 }
 
 /** Prevzatie vlaku hráčom od zastávky $od. */
-function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0 ) {
+function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '' ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_misie';
 	$v = mytn_gvd( $gvd );
@@ -139,22 +154,24 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0 ) {
 	$km = 0;
 	$kon = mytn_zmena_koniec( $uid, $gvd, $od, $n );
 	for ( $i = $od + 1; $i <= $kon; $i++ ) {
-		$km += mytn_gvd_km( $st, $v['z'][ $i - 1 ]['st'], $v['z'][ $i ]['st'] );
+		$km += mytn_gvd_trat( $st, $v['z'][ $i - 1 ]['st'], $v['z'][ $i ]['st'] );
 	}
-	$km   = max( 1, (int) round( $km * 1.08 ) );
+	$km   = max( 1, (int) round( $km ) );
 	$druh = mytn_gvd_druh( $v['typ'] );
 	$p    = mytn_misia_druh( $druh );
 	$zam  = mytn_kariera_chyba( $uid, $druh, $km );
 	if ( $zam ) {
 		return $zam;
 	}
+	$nas = mytn_zmena( $uid ) ? null : ( mytn_obtiaznosti()[ $ob ] ?? null ); // počas zmeny sa obtiažnosť nevyberá
+	$eur = (int) round( ( 80 + $km * $p[0] ) * ( $nas ?? 1 ) );
 	mytn_spol_misia( $uid, $now );
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	if ( ! $ok ) {
 		return new WP_Error( 'misia', 'Vlak sa nepodarilo prevziať, skús to znova.', array( 'status' => 500 ) );
 	}
-	return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => 80 + $km * $p[0], 'xp' => 40 + $km * $p[1] );
+	return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'ob' => $nas ? $ob : '' );
 }
 
 function mytn_gvd_km( $st, $a, $b ) {

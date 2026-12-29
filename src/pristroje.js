@@ -1,15 +1,29 @@
 // Účinok prepínačov v kabíne: vzduch a kompresor, prekĺzavanie a pieskovanie, chladenie motorov, voľba motorov, kúrenie, rosenie skla,
 // kúrenie a osvetlenie vlaku, palivové čerpadlo, ručná a priamočinná brzda. Polohy prepínačov drží Prvky (P), stav jazdy S.
+import * as THREE from 'three';
 import { silaBrzdy } from './brzda.js';
 
 const n1 = (v) => v.toFixed(1).replace('.', ','), st = (v) => Math.round(v) + ' °C', ku = (x, c, dt, T) => x + (c - x) * (1 - Math.exp(-dt / T)), min = Math.min, max = Math.max;
 const ROK = { jar: 9, leto: 25, jesen: 8, zima: -4 };
 
+/** žltá kontrolka bdelosti: svieti na tlačidle bdelosti a nad rýchlomerom, na obidvoch stanovištiach. Stav S.bdel: 0 nič, 1 svieti, 2 bliká */
+class KontrolkaBdelosti {
+  obraz() { if (this.mat) return this.mat; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), G = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [k, f] of [[0, 'rgba(255,244,190,1)'], [0.2, 'rgba(255,214,70,1)'], [0.32, 'rgba(255,176,20,.55)'], [1, 'rgba(255,150,0,0)']]) G.addColorStop(k, f); g.fillStyle = G; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (this.mat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false })); }
+  postav(C) {
+    this.C = C; this.G = new THREE.Group(); const P = C.prvky || [], r = P.find((q) => q.id === 'rychlo'), M = P.filter((q) => /^bdel[12]?$/.test(q.id)).map((q) => [q.p, 0.085]); if (r) M.push([[r.p[0], r.p[1] + r.r, r.p[2]], 0.06]);
+    for (const m of C.levers && C.levers[1] ? [1, -1] : [1]) for (const [p, d] of M) {
+      const s = new THREE.Sprite(this.obraz()), B = new THREE.Vector3(p[0] * m, p[1], p[2] * m + (m < 0 ? 2 * (C.os || 0) : 0)), v = new THREE.Vector3(); s.position.copy(B); s.scale.setScalar(d); s.renderOrder = 4;
+      s.onBeforeRender = (R, S, cam) => { v.setFromMatrixPosition(cam.matrixWorld).sub(B).setLength(0.05).add(B); s.matrixWorld.setPosition(v); }; this.G.add(s); // kúsok pred tlačidlom, aby svetlo nezapadlo do pultu
+    } C.scene.add(this.G);
+  }
+  krok(C, st) { if (!st) { if (this.G) this.G.visible = false; return; } if (!C || !C.scene) return; if (this.C !== C) { if (this.G) this.G.removeFromParent(); this.postav(C); } this.G.visible = st < 2 || performance.now() % 500 < 280; }
+}
+
 export class Pristroje {
   /** h = { S, snd, toast, start, P(), VYCH, cab(), spec(), vlak(), tlak(), pocasie, tunel(), noc(), turbo(), ot(), voda() } */
-  constructor(h) { this.h = h; this.nova(); }
+  constructor(h) { this.h = h; this.bd = new KontrolkaBdelosti(); this.nova(); }
   /** nová jazda: plný vzduchojem a piesok, studené motory */
-  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; }
+  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; this.bd.krok(null, 0); }
   /** poloha prepínača; čo rušeň v kabíne nemá, beží samo */
   p(id) { const c = this.h.cab(); if (this.kab !== c) { this.kab = c; this.ma = new Set((c.prvky || []).map((q) => q.id)); } return this.ma.has(id) ? this.h.P()[id] : this.h.VYCH(id); }
   povedz(k, t, c = 'bad', po = 45) { const n = performance.now(); if (n - (this.T[k] || -1e9) < po * 1000) return; this.T[k] = n; this.h.toast(t, c); }
@@ -38,7 +52,7 @@ export class Pristroje {
   /** brzdná sila samotného rušňa v N: priamočinná a ručná brzda; ť. sila sa k nej nepočíta */
   brzdaR() { const { S } = this.h, sp = this.h.spec(); return max(0, (S.pb || 0) * 0.4 - S.cyl) / 4 * silaBrzdy(sp) + (S.rucka ? sp.mass * 9.81 * 0.1 : 0); }
   krok(dt) {
-    const { S, snd } = this.h, el = this.h.spec().electric, V = this.h.vlak(), tl = this.h.tlak(), prud = this.prud, vo = this.vonku, noc = this.h.noc();
+    const { S, snd } = this.h, el = this.h.spec().electric, V = this.h.vlak(), tl = this.h.tlak(), prud = this.prud, vo = this.vonku, noc = this.h.noc(); this.bd.krok(this.h.cab(), S.bdel);
     // vzduch: odbrzdenie plní potrubie celého vlaku, brzdenie valce
     if (S.start) this.komp = this.h.start.kompresor ? 1 : 0; else {
       const dc = S.cyl - this.kc, db = this.br - S.brake, n = 1 + V.voz.length * 0.05; let u = 0.0035; S.vzd ??= tl;

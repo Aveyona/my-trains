@@ -13,7 +13,18 @@ const MYTN_DRUHY_MISII = array( 'osobak', 'rychlik', 'ic', 'nocny', 'naklad', 's
 function mytn_misie_moje() {
 	$o = get_option( 'mytn_misie_moje' );
 	$o = is_array( $o ) ? $o : array();
-	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ) );
+	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ), 'obt' => (array) ( $o['obt'] ?? array() ) + array( 'zap' => 0 ) + MYTN_OBTIAZNOST );
+}
+
+/** Obtiažnosť misie: násobok eur za jazdu. XP, udalosti, výzvy a príplatky sa nenásobia. Jediné miesto s hodnotami, správca ich mení v Misiách. */
+const MYTN_OBTIAZNOST = array( 'lahka' => 1, 'normalna' => 2, 'narocna' => 5 );
+
+const MYTN_START_MS = 600000; // o koľko najviac sa v náročnej misii posunie odchod kvôli spúšťaniu rušňa
+
+/** Násobky pre hru, null = hráči výber ešte nevidia a server obtiažnosť neberie. */
+function mytn_obtiaznosti() {
+	$o = (array) ( get_option( 'mytn_misie_moje' )['obt'] ?? array() );
+	return empty( $o['zap'] ) ? null : array_intersect_key( $o, MYTN_OBTIAZNOST ) + MYTN_OBTIAZNOST;
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
@@ -36,6 +47,19 @@ add_action( 'init', function () {
 	}
 	update_option( 'mytn_misie_moje', $o, false );
 } );
+
+/** Udalosť s toaletou sa volala rovnako ako iná udalosť, „Čierny pasažier“; raz sa premenuje aj v uloženom nastavení. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_mena' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_mena', 1 );
+	$o = mytn_misie_moje();
+	if ( 'Čierny pasažier' === ( $o['bocne']['xrevizor']['n'] ?? '' ) ) {
+		$o['bocne']['xrevizor']['n'] = 'Zamknutá toaleta';
+		update_option( 'mytn_misie_moje', $o, false );
+	}
+}, 11 );
 
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
@@ -179,6 +203,11 @@ function mytn_misie_clean( $in ) {
 			}
 		}
 	}
+	$r = is_array( $in['obt'] ?? null ) ? $in['obt'] : array();
+	$o['obt'] = array( 'zap' => empty( $r['zap'] ) ? 0 : 1 );
+	foreach ( MYTN_OBTIAZNOST as $k => $n ) {
+		$o['obt'][ $k ] = is_numeric( $r[ $k ] ?? null ) ? round( max( 0.5, min( 10, (float) $r[ $k ] ) ), 1 ) : $n;
+	}
 	return $o;
 }
 
@@ -245,5 +274,5 @@ function mytn_misie_cfg() {
 			$l[] = array( 'id' => (string) $k ) + $m;
 		}
 	}
-	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'] );
+	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti() );
 }
