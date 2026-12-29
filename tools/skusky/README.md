@@ -6,6 +6,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, automatický výber a zachovanie starších nastavení (asi 40 s).
 - `stupne.py full,ultra "Kraľovany" 100`: porovná stupne grafiky v jednej stanici: príkazy na kreslenie, trojuholníky, pamäť, čas výpočtu, obrázky (asi 4 minúty).
 - `zasek.py`: nájde miesta v kóde, ktoré pri jazde zaseknú obraz; potrebuje nezmenšené zostavenie (návod je na začiatku skriptu, asi 2 minúty).
+- `stretnutia.mjs`: križovanie vlakov na jednokoľajke Rišňovce – Zbehy podľa poriadku, záchrana pri zaseknutí čelom k sebe a nárazy hráča do hráča a do automatického vlaku (asi 4 minúty).
 - `pohlad.py`: krajina zhora z Map editora.
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
@@ -52,3 +53,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 ## Hudba v menu
 `hudba.cjs` (asi 40 s) prehrá konce oboch skladieb a vypíše hlasitosť počas prechodu. Nemá v nej byť diera (hodnota výrazne pod susednými) a po prechode má hrať jeden prvok. Skúša aj odchod z menu počas prechodu a náhradný spôsob pre iPhone.
+
+`smer.mjs` overí vo všetkých kabínach na oboch stanovištiach, že sa dá páka smeru chytiť myšou a prehodiť. `smer.py` pustí dvoch hráčov: prvý vedie, druhý ho pozerá z kabíny a skúša smer myšou aj klávesom. S `KROKY=smer_vodic_kroky` skúša smer u samotného vodiča: po spustení rušňa, za jazdy, v stoji, keď ho niekto pozerá, aj ťahaním páky myšou.

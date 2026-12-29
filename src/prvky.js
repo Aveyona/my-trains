@@ -12,6 +12,9 @@ const POL = {
 
 export const VYCH = (id) => POL[id][2];
 
+/** prvky, ktoré menia jazdu; pri pozeraní cudzej jazdy nič nerobia */
+const LEN_JAZDA = /^(tah|brzda|pbrzda|rucka|smer|hribik|hvzap|hvvyp|motorzap|motorvyp|zberac|bdel[12]?|hukacka)$/;
+
 export class Prvky {
   constructor(app, h) {
     this.h = h; this.P = {}; for (const k in POL) this.P[k] = POL[k][2]; this.ray = new THREE.Raycaster(); this.v = new THREE.Vector3(); this.q = new THREE.Vector3(); this.id = null;
@@ -26,7 +29,9 @@ export class Prvky {
     for (const q of C.prvky) skus(q.id, this.v.set(q.p[0] * m, q.p[1], q.p[2] * m + (st ? 2 * (C.os || 0) : 0)), q.r); return b;
   }
   /** názov, hodnota a čo robí klik */
-  popis(id) { const t = this.popis_(id), n = this.h.cab().nazvy; if (t && n && n[id]) t[0] = n[id]; return t; }
+  popis(id) { const t = this.popis_(id), n = this.h.cab().nazvy; if (t && n && n[id]) t[0] = n[id]; if (t && this.h.S.sleduj && LEN_JAZDA.test(id)) t[2] = this.pozeras(); return t; }
+  /** pri pozeraní cudzej jazdy sa vlak ovládať nedá, hráč má vedieť prečo */
+  pozeras() { const s = this.h.S.sleduj; return s === 'zaznam' ? 'Pozeráš záznam jazdy' : s === 'gvd' ? 'Tento vlak len pozeráš, ide sám podľa poriadku' : 'Tento vlak len pozeráš, vedie ho iný hráč'; }
   popis_(id) {
     const { S, udaje } = this.h, d = udaje(), zap = (v) => ZV[v ? 1 : 0], q = POL[id]; if (q) { const x = this.h.hodnota ? this.h.hodnota(id) : ''; return [q[0], q[1][this.P[id]] + (x ? ', ' + x : ''), id === 'ostrek' ? 'klik ostriekne sklo' : 'klik prepne']; }
     const paka = 'klik pridá, pravý klik uberie, ťahaním nastavíš'; switch (id) {
@@ -42,6 +47,7 @@ export class Prvky {
   }
   /** klik (sm = 1) alebo pravý klik (sm = −1) */
   klik(id, sm = 1) {
+    if (LEN_JAZDA.test(id) && this.h.S.sleduj) { this.h.snd.click(0.3, 'prep'); this.h.toast(this.pozeras() + ', preto sa odtiaľto neovláda. Pozeranie skončíš tlačidlom v paneli vľavo hore.'); return; }
     if (this.h.start && this.h.start(id)) return this.otoc(); // pri spúšťaní rušňa rozhoduje postup
     const { S, act, snd, dot, toast } = this.h, q = POL[id]; if (q) { if (id === 'ostrek') { snd.click(0.3, 'tlac'); this.h.ostrek(); return; } const n = q[1].length; this.P[id] = (this.P[id] + sm + n) % n; snd.click(0.3, 'prep'); this.otoc(); return; }
     const c = () => snd.click(0.3, ['kontrola', 'klav', 'bdel', 'bdel1', 'bdel2'].includes(id) ? 'tlac' : 'prep'); switch (id) {
