@@ -21,7 +21,7 @@ w('bufferData',a=>{const o=bb[a[0]];o&&add('b',B,o,typeof a[1]==='number'?a[1]:a
 with sync_playwright() as p:
     for q in Q:
         b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info']); g=b.new_page(viewport={'width':900,'height':520}); g.set_default_timeout(150000); E=[]
-        g.on('pageerror',lambda e:E.append(str(e)[:300])); g.add_init_script(INI+f"localStorage.setItem('mytn_detaily','\"{q}\"');localStorage.setItem('mytn_ostrost','\"plna\"')")
+        g.on('pageerror',lambda e:E.append(str(e)[:300])); g.add_init_script(INI+''.join(f'localStorage.setItem("mytn_{k}",{json.dumps(json.dumps(v))});' for k,v in {'detaily':q,'ostrost':'plna','pocasie':{'rok':'leto','typ':'jasno'}}.items()))
         g.goto(f'http://127.0.0.1:{N}/e.html'); g.wait_for_function('window.MYTN&&MYTN.S.ready'); g.evaluate("MYTN.stop=true")
         g.evaluate("(n)=>{const i=MYTN.net.stations.findIndex(s=>s.name===n);if(i<0)throw Error('stanica '+n);MYTN.choose(i)}",ST); time.sleep(3); t0=time.time(); M=[]
         while time.time()-t0<LIM:
@@ -29,7 +29,8 @@ with sync_playwright() as p:
             if M[1]==0 and time.time()-t0>8: break
         ts=time.time()-t0
         if OBR: # len obrázky, bez merania
-            g.evaluate("()=>{MYTN.setHour&&MYTN.setHour(12);for(let i=0;i<4;i++)MYTN.step(.02);MYTN.draw()}")
+            x=g.evaluate("""async()=>{const M=MYTN;M.setHour&&M.setHour(10);M.go();for(let i=0;i<14;i++){M.S.v=0;M.S.view=1;M.step(.02);M.draw();await new Promise(r=>setTimeout(r,10))}const s=M.sky.tiene;M.draw();return [M.renderer.domElement.toDataURL('image/jpeg',.9),JSON.stringify([s.sila,s.P.map(p=>p.h+':'+p.m),M.sky.dir.toArray().map(q=>+q.toFixed(2)),M.sky.sun.intensity])]}""")
+            open(V+f'stupne-{q}-vlak.jpg','wb').write(base64.b64decode(x[0].split(',')[1])); print(q,'tiene',x[1],flush=True)
             F=g.evaluate("""async()=>{const M=MYTN,c=M.cam,F=[];let sc=M.land.trees.scene;c.updateMatrixWorld();const W=c.position.clone().setFromMatrixPosition(c.matrixWorld),d=c.getWorldDirection(c.position.clone());d.y=0;d.normalize();
               for(const [n,v,s] of [['zhora',60,-.12],['trat',0,-.06]]){const K=c.clone();K.near=.5;K.far=60000;K.position.copy(W).addScaledVector(d,v?0:9);K.position.y+=v;K.up.set(0,1,0);K.lookAt(K.position.x+d.x,K.position.y+s,K.position.z+d.z);K.updateProjectionMatrix();K.updateMatrixWorld();
                 for(let i=0;i<14;i++){M.renderer.render(sc,K);await new Promise(r=>setTimeout(r,10))}M.renderer.render(sc,K);F.push([n,M.renderer.domElement.toDataURL('image/jpeg',.9)])}return F}""")
@@ -38,8 +39,8 @@ with sync_playwright() as p:
         g.evaluate("()=>{for(let i=0;i<3;i++){MYTN.step(.02);MYTN.draw()}}")
         for _ in range(12): g.evaluate("()=>{MYTN.step(.02);MYTN.draw()}")
         g.evaluate("MYTN.go()"); A=[]
-        for _ in range(25): A+=g.evaluate("()=>{const a=[];for(let i=0;i<20;i++){MYTN.S.v=33;MYTN.S.brake=0;MYTN.S.emerg=0;const t=performance.now();MYTN.step(.0091);a.push(performance.now()-t)}return a}"); time.sleep(.02)
+        for _ in range(30): A+=g.evaluate("()=>{const a=[];for(let i=0;i<20;i++){MYTN.S.v=33;MYTN.S.brake=0;MYTN.S.emerg=0;const t=performance.now();MYTN.step(.03);a.push(performance.now()-t)}return a}"); time.sleep(.02)
         A.sort(); g.evaluate("()=>{const i=MYTN.renderer.info;i.autoReset=false;i.reset();MYTN.draw()}")
         o=g.evaluate("()=>{const I=MYTN.renderer.info,t=MYTN.trees;return {prikazy:I.render.calls,troj_mil:+(I.render.triangles/1e6).toFixed(2),obr_MB:VR.t/1e6|0,zasob_MB:VR.b/1e6|0,RAM_MB:performance.memory.usedJSHeapSize/1e6|0,stromov:t.types.reduce((a,x)=>a+x.leafM.count+x.leafD.count,0),najviac:Math.max(...t.types.map(x=>Math.max(x.leafM.count,x.leafD.count))),miesto:t.CAP}}")
-        print(q,'štvorce/chýba/pokiaľ',M,'postavené za',round(ts),'s; krok ms med',round(A[len(A)//2],2),'p95',round(A[int(len(A)*.95)],1),'max',round(A[-1],1),o,E,flush=True)
+        print(q,'štvorce/chýba/pokiaľ',M,'postavené za',round(ts),'s; krok ms med',round(A[len(A)//2],2),'p95',round(A[int(len(A)*.95)],1),'p99',round(A[int(len(A)*.99)],1),'max',round(A[-1],1),o,E,flush=True)
         b.close()
