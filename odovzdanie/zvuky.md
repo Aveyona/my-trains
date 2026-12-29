@@ -30,7 +30,13 @@ Nič z toho nie je začaté.
 - Surround na jeho zostave: či hrajú zadné reproduktory a či nie sú vymenené strany.
 - Hlasitosti po 0.489.0 a páky po 0.415.0.
 
-**Návrh, nie požiadavka:** rady 850 a 753 (po prestavbe) pridalo iné vlákno, ich zvuk som neladil ani nemeral. Rad 730 v `hlasy.js` treba pri vydaní skontrolovať.
+**Motory 730, 753, 850 a 813.1 (skontrolované 29. 12. 2026):**
+- `valce` v `hlasy.js` je počet zážihov na jednu otáčku. Štvortaktný motor ich má polovicu z počtu valcov, dvojtaktný (781) toľko, koľko má valcov.
+- 850 malo 12, správne je 6: K 12 V 170 DR je štvortaktný dvanásťvalec, voľnobeh 650, najviac 1 400 otáčok (atlaslokomotiv.net, kpzs.logout.cz).
+- 813.1 malo 6, správne je 3: TEDOM TD310 R6H (railwaygazette.com). Že ide o ležatý radový šesťvalec, je odvodené z označenia motora.
+- 730 (K 6 S 230 DR, 510 až 1 150 otáčok) a 753 (Caterpillar 3512 B) boli správne. 730 a 731 majú rovnaký motor, preto rovnaké čísla.
+- Húkačky, turbodúchadlá, kompresory a dunenie týchto radov sú stále odhad.
+- Na overenie: 810, 811 a 813 majú tiež 6, hoci by mali mať radový šesťvalec, teda 3. Zatiaľ nezmenené.
 
 ## 4. Kde čo je
 | Súbor | Obsah |
