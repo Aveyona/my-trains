@@ -129,7 +129,7 @@ export class Land {
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
     this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999; this.hlad = new Map();
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;
-    this.farInit(); this.fh = farHouses(); this.extra = null; this.over = []; this.full = false; this.mosty = new Mosty(this);
+    this.farInit(); this.fh = farHouses(); this.extra = null; this.over = []; this.full = false; this.tienD = 560; /* m, do akej diaľky vrhajú budovy tieň */ this.mosty = new Mosty(this);
   }
 
   /** nový začiatok (iná stanica) */
@@ -212,7 +212,7 @@ export class Land {
     edge((i) => [i, 0]); edge((i) => [i, n - 1]); edge((i) => [0, i]); edge((i) => [n - 1, i]);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
     yield; // povrch
-    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), ga = a.getContext('2d'), gb = b.getContext('2d', { willReadFrequently: true });
+    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), ga = a.getContext('2d'), gb = b.getContext('2d', { willReadFrequently: true });
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
     yield* paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tilesP.map((t) => ({ ...t, transportation: [] })) : tilesP, tr, lod === 0, rola, ih); yield;
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = platno;

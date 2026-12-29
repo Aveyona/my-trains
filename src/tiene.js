@@ -69,17 +69,17 @@ const FUNKCIA = /* glsl */`
 
 /** pásma podľa kvality: [polovica šírky v m, veľkosť mapy]; r = spôsob rozostrenia */
 const PASMA = {
-  norm: { low: [[[50, 2048]], 0], mid: [[[32, 2048], [125, 2048]], 0], high: [[[30, 4096], [140, 4096]], 1], full: [[[26, 4096], [95, 4096], [330, 4096]], 1] },
+  norm: { low: [[[50, 2048]], 0], mid: [[[32, 2048], [125, 2048]], 0], high: [[[30, 4096], [140, 4096]], 1], full: [[[26, 4096], [95, 4096], [330, 4096]], 1], ultra: [[[26, 4096], [105, 4096], [600, 4096]], 1] },
   niz: { low: [[[50, 1024]], 2], mid: [[[60, 1024]], 2], high: [[[75, 2048]], 2], full: [[[75, 2048]], 2] },
 };
 export class Tiene {
   constructor(scene, sun) { this.sun = sun; this.scene = scene; this.L = [sun]; this.sila = 1; this.n = 0; this.P = []; this.v = new THREE.Vector3(); this.r = new THREE.Vector3(); this.u = new THREE.Vector3(); this.f = new THREE.Vector3(); }
   /** rezim = vyp, niz alebo norm; kval = low až full */
   nastav(rezim, kval, naj = 4096) {
-    const [P, r] = rezim === 'vyp' ? [[], 0] : PASMA[rezim][kval] || PASMA[rezim].full; this.P = P.map(([h, m]) => ({ h, m: Math.min(m, naj) })); while (this.L.length < P.length) { const l = new THREE.DirectionalLight(0xffffff, 0); this.L.push(l); }
+    const [P, r] = rezim === 'vyp' ? [[], 0] : PASMA[rezim][kval] || PASMA[rezim].full; this.P = P.map(([h, m]) => ({ h, m: Math.min(m, naj), d: DALEKO * Math.max(1, h / 330) })); /* d = hĺbka, širšie pásmo potrebuje svetlo ďalej */ while (this.L.length < P.length) { const l = new THREE.DirectionalLight(0xffffff, 0); this.L.push(l); }
     this.L.forEach((l, i) => {
       const p = this.P[i], s = l.shadow, c = s.camera; l.castShadow = !!p; if (i) { if (p) this.scene.add(l, l.target); else this.scene.remove(l, l.target); } if (s.map) { s.map.dispose(); s.map = null; } if (!p) return; const t = (p.t = 2 * p.h / p.m);
-      s.mapSize.set(p.m, p.m); c.left = c.bottom = -p.h; c.right = c.top = p.h; c.near = 1; c.far = DALEKO; c.updateProjectionMatrix(); s.radius = r === 1 ? SLNKO * (DALEKO - 1) / (2 * p.h) : r === 2 ? 1 : 0; s.bias = -(0.02 + t * (r === 1 ? 0.5 : 1.2)) / (DALEKO - 1); s.normalBias = 0.01 + t * (r === 1 ? 1 : 1.6); s.autoUpdate = false; s.needsUpdate = true;
+      s.mapSize.set(p.m, p.m); c.left = c.bottom = -p.h; c.right = c.top = p.h; c.near = 1; c.far = p.d; c.updateProjectionMatrix(); s.radius = r === 1 ? SLNKO * (p.d - 1) / (2 * p.h) : r === 2 ? 1 : 0; s.bias = -(0.02 + t * (r === 1 ? 0.5 : 1.2)) / (p.d - 1); s.normalBias = 0.01 + t * (r === 1 ? 1 : 1.6); s.autoUpdate = false; s.needsUpdate = true;
     });
   }
   get zap() { return this.P.length > 0; }
@@ -88,7 +88,7 @@ export class Tiene {
     if (!this.P.length) return; const { v, r, u } = this, f = cam.getWorldDirection(this.f).setY(0).normalize(); r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); this.n++;
     this.P.forEach((p, i) => {
       const l = this.L[i], s = l.shadow; s.intensity = this.sila; if (this.sila <= 0) return; if ((i || !vonku) && s.map && this.n % ((vonku ? [1, 1, 3] : [2, 4, 8])[i] + (this.setri ? i * 2 : 0)) !== [0, 1, 3][i] % ((vonku ? [1, 1, 3] : [2, 4, 8])[i] + (this.setri ? i * 2 : 0))) return; /* vzdialené pásma stačí obnoviť občas, každé v inej snímke */
-      v.copy(cam.position).addScaledVector(f, p.h * 0.62); v.y -= 2; const a = Math.round(v.dot(r) / p.t) * p.t, b = Math.round(v.dot(u) / p.t) * p.t, c = Math.round(v.dot(dir)); l.target.position.copy(r).multiplyScalar(a).addScaledVector(u, b).addScaledVector(dir, c); l.position.copy(dir).multiplyScalar(350).add(l.target.position); l.updateMatrixWorld(); l.target.updateMatrixWorld(); s.needsUpdate = true;
+      v.copy(cam.position).addScaledVector(f, p.h * 0.62); v.y -= 2; const a = Math.round(v.dot(r) / p.t) * p.t, b = Math.round(v.dot(u) / p.t) * p.t, c = Math.round(v.dot(dir)); l.target.position.copy(r).multiplyScalar(a).addScaledVector(u, b).addScaledVector(dir, c); l.position.copy(dir).multiplyScalar(p.d / 2).add(l.target.position); l.updateMatrixWorld(); l.target.updateMatrixWorld(); s.needsUpdate = true;
     });
   }
 }

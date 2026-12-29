@@ -4,6 +4,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, automatický výber a zachovanie starších nastavení (asi 40 s).
+- `stupne.py full,ultra "Kraľovany" 100`: porovná stupne grafiky v jednej stanici: príkazy na kreslenie, trojuholníky, pamäť, čas výpočtu, obrázky (asi 4 minúty).
+- `zasek.py`: nájde miesta v kóde, ktoré pri jazde zaseknú obraz; potrebuje nezmenšené zostavenie (návod je na začiatku skriptu, asi 2 minúty).
 - `pohlad.py`: krajina zhora z Map editora.
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.

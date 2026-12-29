@@ -5,7 +5,7 @@ import { kluc } from './zlej.js';
 import { nehotove } from './lenive.js';
 import { PN } from './prud.js';
 
-const BUD = 560, REZ = 90, BLOK = 1600; // odkiaľ sú v balíkoch budovy (bližšie vrhajú tiene); rezerva proti prepínaniu; strana bloku stromov
+const REZ = 90, BLOK = 1600; // rezerva proti prepínaniu budov s tieňmi a bez nich (hranica je land.tienD); strana bloku stromov
 const M4 = new THREE.Matrix4(), S0 = new THREE.Sphere();
 
 /** Ktorý úsek zásobníka sa má poslať na kartu. Prehliadač na Windows pri každom poslaní pracuje s celým zásobníkom, preto sa pri viacerých zmenách pošle jeden spoločný úsek. */
@@ -170,7 +170,7 @@ export class Baliky {
   domVon(b) { b.nic = false; if (b.parent) b.parent.nic = false; const q = this.D.get(b); this.D.delete(b); for (const k of q.K) { if (k.b) k.b.uber(k); else k.l.uber(k); } for (const o of q.skr) o.visible = true; }
   /** asi 15-krát za sekundu: čo pribudlo, zmizlo alebo zmenilo vzdialenosť */
   update(cam, dt) {
-    this.t += dt; const t0 = performance.now(), { land } = this, IM = new Set(), BM = new Set(), D = land.stromyD || 0; let i = 0; this.kolo = (this.kolo || 0) + 1;
+    this.t += dt; const t0 = performance.now(), { land } = this, IM = new Set(), BM = new Set(), D = land.stromyD || 0, BUD = land.tienD; let i = 0; this.kolo = (this.kolo || 0) + 1;
     for (const c of land.ch.values()) {
       if ((i++ & 7) === (this.kolo & 7)) oznac(c.G); const z = this.Z.get(c), v = c.G.visible; if (z) z.k.vid = v; const d = Math.hypot(c.G.position.x + 100 - cam.x, c.G.position.z + 100 - cam.z);
       if (c.imp) { IM.add(c.imp); const chce = v && !(D && d > D + 60); this.strom(c, chce); c.imp.layers.mask = chce ? 1 : 0; }
