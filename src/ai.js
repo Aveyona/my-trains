@@ -14,6 +14,7 @@ import { vykolaj, Dym, kolajePri } from './havarie.js';
 import { navrhni, pouzi, smeryKolaji } from './obchadzka.js';
 import { NAKLADY, supravaVlaku } from './misie.js';
 import { dialka } from './dialka.js';
+import { Zhlavia } from './zhlavie.js';
 import { Stretnutia } from './stretnutie.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 
@@ -26,9 +27,9 @@ export const TUK = 4.2; // m/s (15 km/h): do tejto rýchlosti je náraz do stoja
 
 export class AiVlaky {
   /** h = rozhranie hry; druh(T) vráti druh súpravy */
-  constructor(h, druh) { Object.assign(this, { h, druh, V: new Map(), sklad: [], max: 4, zap: true, trate: null, tV: 0, tN: 0, skryte: new Map(), ob: new Map(), pred: null, off: new Map(), volno: false, vraky: new Map(), dym: new Dym(h.scene), bliz: new Map(), ext: [], doc: new Map(), docV: [] }); this.str = new Stretnutia(this); }
-  reset() { for (const [id, g] of this.V) this.von(id, g); for (const g of this.vraky.values()) this.zrus(g); this.vraky.clear(); this.off.clear(); this.bliz.clear(); this.skryte.clear(); this.ob.clear(); this.doc.clear(); this.docV = []; this.pred = null; this.str.reset(); }
-  von(id, g) { this.V.delete(id); this.vidno(g, false); if (g.gen === this.h.net.gen && this.sklad.length < SKLAD && !g.vrak) this.sklad.push(g); else this.zrus(g); }
+  constructor(h, druh) { Object.assign(this, { h, druh, V: new Map(), sklad: [], max: 4, zap: true, trate: null, tV: 0, tN: 0, skryte: new Map(), ob: new Map(), pred: null, off: new Map(), volno: false, vraky: new Map(), dym: new Dym(h.scene), bliz: new Map(), ext: [], doc: new Map(), docV: [] }); this.str = new Stretnutia(this); this.zhl = new Zhlavia(this); }
+  reset() { for (const [id, g] of this.V) this.von(id, g); for (const g of this.vraky.values()) this.zrus(g); this.vraky.clear(); this.off.clear(); this.bliz.clear(); this.skryte.clear(); this.ob.clear(); this.doc.clear(); this.docV = []; this.pred = null; this.str.reset(); this.zhl.reset(); }
+  von(id, g) { this.V.delete(id); this.zhl.zmaz(id); this.vidno(g, false); if (g.gen === this.h.net.gen && this.sklad.length < SKLAD && !g.vrak) this.sklad.push(g); else this.zrus(g); }
   zrus(g) { if (g.L.model) dialka(g, this.h.scene, null); if (g.L.halo) bezHala(g.L.halo); g.V.set([], this.h.spec()); this.h.scene.remove(g.L.body, g.L.head, ...g.L.bogies); }
   vidno(g, ok) { if (g.ok === ok) return; g.ok = ok; if (!ok && g.L.model) dialka(g, this.h.scene, null); g.L.body.visible = g.L.head.visible = ok; g.L.bogies.forEach((b) => { b.visible = ok; }); g.V.voz.forEach((w) => { w.G.visible = ok; w.B.forEach((b) => { b.visible = ok; }); }); }
 
@@ -95,6 +96,15 @@ export class AiVlaky {
   zataras(graf, now, O) {
     if (this.volno) return; const { net, center } = this.h, C = this.zat || (this.zat = new Map()); for (const h of graf.hav) { if (now > h.koniec || !h.x) { C.delete(h.id); continue; } const x = net.X(h.x * 1e7), z = net.Z(h.y * 1e7); if (Math.hypot(x - center.x, z - center.z) > DOHLAD) continue; let q = C.get(h.id); if (!q || q.gen !== net.gen || (!q.o.M.size && now - q.t > 3000)) { const M = new Map(); for (const [e, s] of kolajePri(net, x, z)) M.set(e, [Math.max(0, s - 28), Math.min(net.edges[e].len, s + 28), 1]); q = { gen: net.gen, t: now, o: { id: 'z' + h.id, M, v: 0, vrak: true, cislo: 'havarovaný vlak' } }; C.set(h.id, q); } if (q.o.M.size) O.push(q.o); }
   }
+  /** úseky, pred ktorými má mať hráč Stoj: vlak oproti alebo vlak na zhlaví */
+  get prek() { return this.str.prek.concat(this.zhl.prek); }
+  /** cesty hráčov pre zhlavia: koľaje pod vlakom a pred ním, [hrana, smer, vzdialenosť začiatku od čela] */
+  cestyHracov(ja, cesta, O) {
+    const H = [], pod = (o) => { const P = [...o.M].map(([e, r]) => [e, r[2] * (o.sm || 1), -1]); return (o.sm || 1) < 0 ? P.reverse() : P; }, S = this.h.S, spoj = (P, C) => { for (const c of C) { const z = P[P.length - 1]; if (z && z[0] === c[0]) continue; P.push(c); } return P; };
+    if (ja && S.front && S.run) { const n = this.h.navest && (this.h.navest.L || []).find((q) => q.n.kind === 'm' && q.stav === 'stoj'); H.push({ id: 'ja', v: S.v, stoj: n ? n.d : undefined, P: spoj(pod(ja), cesta.map((q) => [q.e, q.sign, q.d0])) }); }
+    for (const o of O) if (o.hrac && o.id !== 'ja') { const P = pod(o), C = []; let d = 0; const z = P[P.length - 1]; if (z && this.h.net.edges[z[0]]) { const E = this.h.net.edges[z[0]], r = o.M.get(z[0]); d = z[1] > 0 ? E.len - r[1] : r[0]; } for (const [e, s] of o.cesta || []) { const E = this.h.net.edges[e]; if (!E) break; if (o.M.has(e)) continue; C.push([e, s, d]); d += E.len; } H.push({ id: 'h' + o.id, v: o.v, P: spoj(P, C) }); }
+    return H;
+  }
   /** najbližšia prekážka na ceste [[hrana, smer, odkiaľ]]: { gap, o, oproti } */
   prekazka(C, O, sam, max) {
     const N = this.h.net; let d = 0, best = null; for (const [e, q, s0] of C) { const E = N.edges[e]; if (!E || d > max) break; const s = s0 === undefined ? (q > 0 ? 0 : E.len) : s0; for (const o of O) { if (o.id === sam) continue; const r = o.M.get(e); if (!r) continue; const x = q > 0 ? (r[1] < s ? 1e9 : Math.max(0, r[0] - s)) : (r[0] > s ? 1e9 : Math.max(0, s - r[1])); if (x < 1e8 && (!best || d + x < best.gap)) best = { gap: d + x, o, oproti: r[2] * (o.sm || 1) === -q }; } if (best) return best; d += q > 0 ? E.len - s : s; } return null;
@@ -109,6 +119,7 @@ export class AiVlaky {
     const ja = this.teleso(this.h.vlak, 'ja', { v: S.v, sm: S.v * S.flip < -0.1 ? -1 : 1 }), O = this.volno ? [] : (cudzi || []).slice(), HR = O.length; if (ja && S.front) O.push(ja); if (this.h.odstavene) for (const V of this.h.odstavene()) { const o = this.teleso(V, 'odst' + V.id, { v: 0, sm: 1, cislo: 'odstavené vozne' }); if (o) O.push(o); } this.zataras(graf, now, O); for (const g of this.vraky.values()) if (g.t) O.push(g.t); for (const [id, g] of this.V) if (g.ok && g.t) O.push(g.t); void HR;
     const cesta = this.h.I.path || [], moja = new Map(); for (const q of cesta) { if (q.d0 > 4500) break; moja.set(q.e, q.sign); }
     if (ja) ja.cesta = new Map(cesta.map((q) => [q.e, q.sign]));
+    const naV = new Set([...this.V].filter(([, g]) => g.ok && g.t).map(([id]) => id)); for (const id of [...this.zhl.Z.keys()]) if (typeof id !== 'string' && !naV.has(id)) this.zhl.zmaz(id); /* skrytý vlak nič neberie */ if (!this.volno) this.zhl.hraci(this.cestyHracov(ja, cesta, O), Math.min(1, ub / 1000));
     for (const { T } of this.K || []) {
       const g0 = this.V.get(T.id); let of = this.off.get(T.id) || 0; if (g0 && g0.rate !== undefined && !T.hav) { const r = this.doc.has(T.id) || (ub > 1200 && g0.pr) ? 0 : g0.rate; if (r < 1) of += ub * (1 - r); else if (of > 0) of = Math.max(0, of - ub * 0.15); if (of > 9e5 && !(g0.pr && g0.pr.o.vrak) || (g0.pr && g0.pr.oproti && g0.pr.o.T && !g0.pr.o.vrak && g0.stal > 40 && g0.pr.o.v < 0.3 && T.id > g0.pr.o.T.id)) { /* dva automatické vlaky čelom proti sebe na jednej koľaji: jeden ustúpi */ this.skryte.set(T.id, t + 6e5); of = 0; } if (of) this.off.set(T.id, of); else this.off.delete(T.id); } const p = graf.poloha(T, now - of); if (!p || this.skryte.has(T.id)) { const g = this.V.get(T.id); if (g) { this.vidno(g, false); g.t = null; } continue; }
       { const h = this.doc.get(T.id); if (h) { if (T.hav || now > h.koniec) this.doc.delete(T.id); else { p.v = 0; p.havaria = h; } } }
@@ -118,6 +129,10 @@ export class AiVlaky {
         const q = this.prekazka([[d.e, d.d, d.s], ...d.c], O, T.id, 1800), cuz = q && (q.o.id === 'ja' || q.o.hrac || q.o.vrak || (q.oproti && q.o.ob && !this.ob.has(T.id)) || (!q.oproti && (q.o.v < 0.5 || of > 1500 || (this.off.get(q.o.id) || 0) > 1500)) || (q.gap < (q.oproti ? brzd(p.v) + brzd(q.o.v) : brzd(p.v) - brzd(q.o.v)) + 90)); g.pr = null;
         if (cuz) { const gap = q.gap - 3.4, ciel = q.oproti && Math.abs(q.o.v) > 1 && (q.o.id === 'ja' || q.o.hrac) ? 160 : 45, vm = Math.sqrt(Math.max(0, 2 * 0.62 * (gap - ciel))); g.pr = { ...q, gap }; if (p.stoji && gap < 900) rate = 0; else if (vm < p.v) rate = p.v ? vm / p.v : 1; }
         if (p.stoji && rate && ja && T.Z[p.i + (p.i ? 0 : 0)] && p.i < T.Z.length - 1) { const u = this.trate.u[(this.trate.t[T.id % 10000] || [])[p.i]]; if (u) for (let k = 2; k < u.length; k += 2) { const e = u[k] >> 1, sg = u[k] & 1 ? -1 : 1, r = ja.M.get(e); if (this.ob.has(T.id) && this.ob.get(T.id).povodne.some((q) => q[0] === e)) continue; if ((r && r[2] * ja.sm === -sg && Math.abs(S.v) > 0.5) || (Math.abs(S.v) > 1 && moja.get(e) === -sg)) { rate = 0; break; } } }
+      }
+      if (!p.havaria && !this.volno) { // zhlavie, cez ktoré má cestu hráč alebo iný vlak
+        const kam = this.zhl.vlak(T.id, d, g.vs === undefined ? p.v : g.vs, g.V.len, p.stoji, Math.min(1, ub / 1000)); if (kam < 0 && kam !== null) { g.novy = 1; g.t = null; for (let k = O.length - 1; k >= 0; k--) if (O[k].id === T.id) O.splice(k, 1); this.skryte.set(T.id, t + (kam === -1 ? 6e5 : 15000)); if (kam === -1) this.off.delete(T.id); this.vidno(g, false); continue; }
+        if (kam !== null) { if (p.stoji) { if (kam < 300) rate = 0; } else { const vm = Math.sqrt(2 * 0.62 * Math.max(0, kam - 2)); if (vm < p.v * rate) rate = vm / p.v; } }
       }
       if (!p.havaria) {
         const q = g.pr, vc = g.nudza > Date.now() ? 0 : p.v * rate, dtr = Math.min(0.3, ub / 1000), nu = g.nudza > Date.now() && p.v >= 0.01, zast = this.str.stop.has(T.id) && g.vs !== undefined, rozr = nu || (q && this.rozrusene(T.id, q.o, of)), stare = g.novy || !g.ok || g.vs === undefined || ub > 1200 ? vc : g.vs; let vs = p.v < 0.01 ? 0 : Math.min(vc, zast ? Math.max(0, stare - 0.7 * dtr) : stare + ROZJ * dtr); if (rozr && p.v >= 0.01) vs = Math.max(vs, Math.min(p.v, stare - NUDZA * dtr));
@@ -139,7 +154,7 @@ export class AiVlaky {
       // pre závory na priecestiach
       const path = new Map(); let q0 = d.d > 0 ? net.edges[d.e].len - d.s : d.s; path.set(d.e, { d0: 0, from: d.s, sign: d.d }); for (const [e, q] of d.c) { const E = net.edges[e]; if (!E || q0 > 1600) break; path.set(e, { d0: q0, from: q > 0 ? 0 : E.len, sign: q }); q0 += E.len; } this.ext.push({ path, v: Math.abs(v), veh: [[g.L.body.position.x, g.L.body.position.z, 16], ...g.V.voz.map((w) => [w.G.position.x, w.G.position.z, 19])] });
     }
-    this.vrakyHracov(graf, dt, now); this.O = O; this.hrac(O, ja, cesta, t);
+    this.vrakyHracov(graf, dt, now); this.O = O; { const Q = new Set(); for (const o of O) if (o.id !== 'ja' && Math.abs(o.v || 0) < 0.3) for (const e of o.M.keys()) Q.add(e); net.stojace = Q; } this.zhl.stoj(S.run && !S.havaria && !this.volno ? cesta : [], (id) => { const g = this.V.get(id); return g ? g.T.cislo : ''; }); this.hrac(O, ja, cesta, t);
     const M = []; for (const [id, g] of [...this.V, ...this.vraky]) if (g.ok && g.vrak && g.hv) { const b = g.hv.zad ? (g.V.voz[g.V.voz.length - 1] || { G: g.L.body }).G.position : g.L.body.position; M.push([id, b.x, b.y, b.z, g.hv.ohen ? g.hv.sila || 0.5 : 0.12, g.hv.ohen]); } if (S.havaria) { const b = S.havaria.miesto; M.push(['ja', b.x, b.y, b.z, S.havaria.sila, 1]); } this.dym.update(M, dt, 1 - this.h.noc() * 0.85);
   }
   kresli(g, v, dt, hv) {
