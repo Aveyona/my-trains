@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.526.0', '29. 12. 2026', 'Dva vlaky už nevojdú proti sebe na jednu koľaj. Automatický vlak počká v stanici, kým prejdeš, alebo dostaneš Stoj. Ak sa predsa stretnete, automatický vlak vycúva a uvoľní trať. Čakanie sa nepočíta ako meškanie.' ),
 		array( '0.525.0', '29. 12. 2026', 'Smer sa dá prehodiť hneď po spustení rušňa, ešte pred prvým rozbehnutím.' ),
 		array( '0.524.0', '29. 12. 2026', 'Pri pozeraní cudzej jazdy kabína napíše, prečo sa vlak nedá ovládať.' ),
 		array( '0.523.0', '29. 12. 2026', 'V hlavnom menu hrá aj druhá pesnička Railroad Dreams. Skladby na seba plynulo nadväzujú a striedajú sa dookola.' ),
