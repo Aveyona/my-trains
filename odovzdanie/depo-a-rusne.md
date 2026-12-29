@@ -19,7 +19,7 @@ Nič z toho nie je začaté.
 - **730, 753, 850 a jednotka 813.11 „Mravec“:** chýbajú použiteľné podklady kabíny. Majiteľovi som napísal, že ich dorobím, ak pošle fotky pultov. Zatiaľ neodpovedal. 730 je zvonku takmer ako 731 (`rad731.js`), 813.11 vychádza z `rad813.js`.
 - **746:** majiteľ ho odložil, podklady nie sú úplné.
 - **Tatranská 425.95:** hra nemá úzkorozchodné koľaje.
-- **350:** čelo a pravý bok by sa dali spresniť podľa fotiek.
+- **350:** hotové 29. 12. 2026, vzor je 350 012-1. Čelo, náter, pravý bok (okná pri chodbičke) aj ľavý (žalúzie) sú podľa fotiek. Predlohy: flickr.com/photos/103686760@N03/galleries/72157713122514873 a galéria vlaky.net č. 7594 (snímky 11 a 30 sú priamo z boku). Odhad: skriňa na streche nad kabínou a drobné rozmery. Predtým mal model číslo 350 001-4, ktoré na fotkách tento náter nemá.
 - **Neoverené:** mobil, druhý hráč, stierač 951 online, vozíčkar vo vozni BDsheer, pohľad zvonku počas jazdy na 140, 731, 710, 661 a 861.1. V jednotke 661 test chôdze zastal v poslednom vozni pri záchode (išiel stále rovno), prechod až do zadnej kabíny nie je potvrdený.
 
 ## 4. Kde čo je
