@@ -60,9 +60,7 @@ Zoznam v administrácii (Kontrola mapy, 44 miest) stromy neobsahuje, sú v ňom 
 ## 4. Čo má nasledovať
 Nič z toho nie je začaté. Poradie je môj návrh, majiteľ ho nepotvrdil.
 
-1. **Tri kostoly sú možno príliš nízko.** Zem pri nich je z merania o 3 až 4 m vyššie než v hre: Nitra 48.3133, 18.0558; Trnava 48.3783, 17.5848; Bratislava 48.1575, 17.0989. Neoverené, či je zle terén hry, alebo meranie.
-2. **Skontrolovať usadenie všetkých kostolov pri tratiach.** Hotová je len vzorka pri 21 staniciach (v pláne je omylom 22): 145 stavieb, medián odchýlky 0,2 m.
-3. **Kostol vo Vígľaši** 48.555797, 19.293761 stojí v svahu s rozdielom 3,2 m. Pozrieť, či nevyčnieva základ.
+1. až 3. **Hotové 29. 12.:** výška všetkých 2 484 kostolov, veží a vodojemov je porovnaná s terénom hry. Terén bol správny, zlé boli uložené výšky stavieb; opravených je 384. Kostol vo Vígľaši stojí dobre, základ na zráze siaha až po terén. Kontrola: `tools/skusky/usadenie-vysky.py`.
 4. **Stromy na širej trati a v areáloch**, viď časť 3.
 
 ### Z plánu `plan-my-trains` pre túto oblasť ostáva

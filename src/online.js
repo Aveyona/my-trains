@@ -148,7 +148,7 @@ export class Online {
   gvdKrok(dt) {
     const { S, net } = this.h, V = this.h.vlak, G = this.graf, T = G && G.vlak(S.gvd), r = T && this.h.ai.pozerany(T, V, G); if (!r) return this.h.sledujKoniec('Vlak skončil jazdu.'); if (this.zabrate().has(S.gvd)) return this.h.sledujKoniec('Vlak prevzal hráč.');
     const { p, d } = r, v = d && sleduj(V, net, d, 0, dt), m = G.meska(T, p.i), s = this.meno(T.Z[p.i].st); this.slPanel(T.cislo + (T.nazov ? ' ' + T.nazov : ''), T.z + ' › ' + T.ciel, p.havaria ? 'Havaroval' : (p.stoji ? 'Stojí v stanici ' + s : Math.round(Math.abs(p.v) * 3.6) + ' km/h, ide do stanice ' + s) + (m > 0 ? ', mešká ' + m + ' min' : ''));
-    if (!d || v === null) { if ((this.bez = (this.bez || 0) + dt) > 3) { this.bez = -5; this.h.sledujTrat(p.x, p.y); } return; } this.bez = 0; S.flip = 1; S.v = v; S.rev = 1; S.dist += Math.abs(v) * dt; S.wheel = (S.wheel || 0) + v * dt / this.h.spec().wheel; this.h.locs();
+    if (!d || v === null) { if ((this.bez = (this.bez || 0) + dt) > 3) { this.bez = -5; this.h.sledujTrat(p.x, p.y); } return; } this.bez = 0; S.flip = 1; S.v = p.v; /* rýchlosť podľa poriadku, v obsahuje aj dobiehanie po sekaní */ S.rev = 1; S.dist += Math.abs(v) * dt; S.wheel = (S.wheel || 0) + v * dt / this.h.spec().wheel; this.h.locs();
   }
   slKoniec() { if (this.slPr && this.slPr.pr) this.slPr.pr.zrus(); this.slPr = null; }
   sledujKrok(dt) {

@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.500.0', '29. 12. 2026', 'Kostoly, veže a vodojemy majú správnu výšku podľa terénu, kaplnky v lese už nie sú vysoké ako stromy' ),
 		array( '0.499.0', '29. 12. 2026', 'Mapa: budovy sa neprekrývajú a nepreblikávajú, stožiare trolejí nestoja v domoch, koľaj vchádza do haly bránou a cesta popod dom prejazdom' ),
 		array( '0.498.0', '29. 12. 2026', 'Most SNP má skutočnú výšku vozovky a v Dunaji nemá piliere, zjazdy naň plynule nadväzujú' ),
 		array( '0.497.0', '29. 12. 2026', 'Súprava Rýchlik s poštou sa volá Rýchlik so služobným vozňom, lebo poštový vozeň v nej nie je' ),

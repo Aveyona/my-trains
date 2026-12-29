@@ -84,4 +84,27 @@ for z in ZVONICE: out.append([round(z['p'][0]*1e6),round(z['p'][1]*1e6),D(z['nm'
 if os.path.exists(W+'vodojemy.json'): # vodárenské veže z vodojemy.py: sloh 6, druh v bitoch kríža
     for i,z in json.load(open(W+'vodojemy.json')).items():
         lo,la=z['p'];x0,y0=tr.transform(lo,la);x1,y1=tr.transform(lo,la+.001);r=max(1.4,z['v'][0]/10*(.4 if z['d']==2 else 1));out.append([round(lo*1e6),round(la*1e6),D(z['nm']),D(-math.degrees(math.atan2(x1-x0,y1-y0))),6|z['d']<<3,int(z['f'])+256 if z['f'] else 0,0,0,[[30,0,0,0]+[D(a) for a in (-r,-r,r,-r,r,r,-r,r)]],[z['v']]])
+# Zem sa odhadla z povrchu okolo stavby. Kde sú naokolo stromy, strechy alebo zráz, vyšla inde než terén hry a stavba bola o ten rozdiel nízka alebo vysoká.
+# teren.json (tools/skusky/usadenie-vysky.py --zapis) má terén hry pod stavbou: výšky sa posunú tak, aby strecha ostala v nameranej nadmorskej výške.
+F=os.path.join(os.path.dirname(os.path.abspath(__file__)),'teren.json');TE=json.load(open(F)) if os.path.exists(F) else {}
+def plocha(c): p=list(zip(c[4::2],c[5::2]));return abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(p,p[1:]+p[:1])))/200
+po=[0,0]
+for q in out:
+    te=TE.get('%d,%d'%(q[0],q[1]));d=0 if te is None else q[2]-D(te);S=q[4]&7;pl=sum(map(plocha,q[8]));lod=not q[9] and pl<140
+    if (S,q[4]>>3)==(6,1) or abs(d)<10: d=0 # Most SNP má výšky opísané ručne od 137 m n. m.
+    if d>50 and pl<100 and q[9] and S!=6: d=0 # kaplnka v lese, namerané sú koruny stromov
+    if d:
+        po[0]+=1;q[2]-=d
+        if S==6:
+            for w in q[9]:
+                for k in ((2,3,4) if q[4]>>3==0 else (4,)): w[k]=max(60,w[k]+d)
+        else:
+            for c in q[8]: c[0]=max(min(c[0],22),c[0]+d)
+            for w in q[9]: # telo, vrchol, lucerna a silueta helmy
+                e=max(d,min(0,30-w[3]));w[3]+=e;w[4]+=e;w[7]=[a if k%2 else a+e for k,a in enumerate(w[7])]
+                if w[6]: w[6]=[w[6][0]+e,w[6][1]+e,w[6][2]]
+    if lod and S!=6 and max(c[0] for c in q[8])/10>1.3*math.sqrt(pl)+.6: # kaplnka bez veže vyššia než širšia: laser zmeral stromy nad ňou, výška je odhad podľa veľkosti
+        po[1]+=1;e=D(.55*math.sqrt(pl)+1.2)
+        for c in q[8]: c[0]=min(c[0],e if c[3] else D(2.6));c[1]=min(c[1],100)
+print('výšky posunuté podľa terénu:',po[0],'| kaplnky s výškou stromov:',po[1])
 json.dump(dict(v=out),open(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json','w'),separators=(',',':'));print(len(out),st,os.path.getsize(sys.argv[1] if len(sys.argv)>1 else W+'kostoly.json'),'fi',math.degrees(fi))
