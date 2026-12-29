@@ -368,3 +368,4 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app.mt-sled .mt-cp:not(.siroky) button[type]{display:block}
 #mytn-app .mt-bdel{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 22px;border:2px solid #ffc65c;border-radius:14px;background:rgba(16,21,15,.95);color:#ffc65c;font-size:18px;touch-action:manipulation}#mytn-app .mt-bdel[hidden]{display:none}#mytn-app .mt-bdel span{padding:2px 9px;border:1px solid currentColor;border-radius:6px;font-size:15px}#mytn-app .mt-bdel[data-s="2"]{background:#ffc65c;color:#161d14}
 @media(pointer:coarse){#mytn-app .mt-bdel{top:44%}}
+.mt-cp .kro span{font-size:13px}.mt-cp .kro [data-s=ide]{color:#fff;font-weight:700}.mt-cp .kro [data-s=ok]{color:#9fe08a}.mt-cp .kro [data-s=zle]{color:#ffb4a6}.mt-on .cps .kro{font-weight:600}
