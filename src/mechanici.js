@@ -23,24 +23,26 @@ const PRACE = [
 ];
 
 export class Mechanici {
-  /** scene = kde sa kreslí; h = { snd, efekt = kvapky a iskry (len v jazde) } */
+  /** scene = kde sa kreslí; h = { snd, efekt = kvapky a iskry (len v jazde), zem(x, z, y) = výška podlahy, trasa(x, z, X, Z) = body cesty okolo prekážok } */
   constructor(scene, h = {}) { this.scene = scene; this.h = h; this.C = []; this.T = 0; this.tz = 0; }
   get robia() { return this.C.length > 0 && !this.kon; }
   /** G = vozidlo, L = dĺžka, sir = polovica šírky, casti = čísla prác zo stav.js, celo = −1 alebo 1 (ktorý koniec), bok = strana, y = výška podlahy, von = z akej diaľky prídu */
   zacni(G, { L, sir = 1.5, casti, celo = -1, bok = 1, y, von = 4.5, naj = 7 }) {
     this.reset(); this.G = G; const J = []; for (const i of casti) if (PRACE[i]) for (const q of PRACE[i]) J.push({ ...q, i }); const nie = casti.length > 3; // pri veľkej oprave robí na každej práci jeden, aby sa nepreháňali
-    const V = nie ? J.filter((q, k) => q.tab || J.findIndex((r) => r.i === q.i) === k) : J, ces = { zem: () => y }; G.updateWorldMatrix(true, false);
+    const V = nie ? J.filter((q, k) => q.tab || J.findIndex((r) => r.i === q.i) === k) : J, ces = { zem: this.h.zem || (() => y) }; G.updateWorldMatrix(true, false);
     V.sort((p, q) => (q.celo || 0) - (p.celo || 0)).slice(0, naj).forEach((q, k) => {
       const c = new Clen({ scene: this.scene, ces }, mat, { hore: q.i === 3 ? ORANZ : MODRA, dole: q.i === 3 ? 0x26364e : MODRA, ciapka: 0, uniforma: 0, vlasy: [0x3a2618, 0x1d1713, 0x7a5a34][k % 3] }, { doplnky: q.i === 6 ? prilba(0xf1f1ec, null, 0xff6a12) : prilba(q.i === 3 ? 0xe8b820 : 0xd8641a), nastroj: q.n }), s = bok * (q.celo ? 1 : nie && k % 2 && !q.ide ? -1 : 1);
       const P = q.celo ? { x: q.x, z: celo * (L / 2 + (q.tab ? 1.05 : q.i === 10 ? 0.55 : 1.9)) } : { x: s * (sir + q.o), z: -celo * q.u * (L / 2 - 1.2) }; Object.assign(q, { c, s, P, x: P.x, z: P.z }); const D = this.svet(q.celo ? bok * (sir + von) : s * (sir + von), q.celo ? P.z : P.z); q.dom = D; c.na(...D, y); c.y = y; c.cakaj(0.15 + k * 0.45); const [X, Z] = this.svet(P.x, P.z);
-      c.chod(X, Z, 1.8).robi(() => { q.tu = 1; }); this.robi(q); this.C.push(q);
+      this.chod(c, D, [X, Z], 1.8); c.robi(() => { q.tu = 1; }); this.robi(q); this.C.push(q);
     });
     const T = this.C.filter((q) => q.tab); if (T.length === 2) { const p = (this.tab = new THREE.Group()), m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.95), sklo), b = new Builder(); for (const e of [-1, 1]) b.box(e * 0.8, 0, 0, 0.03, 0.97, 0.03, TM).box(0, e * 0.475, 0, 1.62, 0.03, 0.03, TM); p.add(m, new THREE.Mesh(b.build(), mat)); this.scene.add(p); }
   }
+  /** z miesta a na miesto b; v depe okolo jám a strojov */
+  chod(c, a, b, r) { for (const [x, z] of this.h.trasa ? this.h.trasa(...a, ...b) : [b]) c.chod(x, z, r); return c; }
   svet(x, z) { const v = this.G.localToWorld(new THREE.Vector3(x, 0, z)); return [v.x, v.z]; }
   /** natočenie k vozidlu: ľudia pri boku k boku, pri čele k čelu */
   smer(q) { const [x, z] = this.svet(q.x, q.z), [X, Z] = q.celo ? this.svet(q.x, 0) : this.svet(0, q.z); return Math.atan2(-(X - x), -(Z - z)); }
-  robi(q) { const c = q.c; if (!q.ide) { c.cakaj(9999, q.p, this.smer(q)); return; } c.cakaj(2.6 + (q.i % 3) * 0.7, q.p, this.smer(q)).robi(() => { if (this.kon) return; q.sm = Math.abs(q.z + (q.sm || -1) * q.ide * 1.6) > Math.abs(q.P.z) + 3 ? -(q.sm || -1) : q.sm || -1; q.z += q.sm * q.ide * 1.6; c.chod(...this.svet(q.x, q.z), 0.9); this.robi(q); }); }
+  robi(q) { const c = q.c; if (!q.ide) { c.cakaj(9999, q.p, this.smer(q)); return; } c.cakaj(2.6 + (q.i % 3) * 0.7, q.p, this.smer(q)).robi(() => { if (this.kon) return; q.sm = Math.abs(q.z + (q.sm || -1) * q.ide * 1.6) > Math.abs(q.P.z) + 3 ? -(q.sm || -1) : q.sm || -1; q.z += q.sm * q.ide * 1.6; this.chod(c, [c.x, c.z], this.svet(q.x, q.z), 0.9); this.robi(q); }); }
   krok(dt) {
     this.T += dt; if (!this.C.length) return; let tu = 0; for (const q of this.C) if (!q.c.hotovy) { tu++; q.c.krok(dt, this.T); } if (!tu) return this.reset();
     if (this.tab) { const T = this.C.filter((q) => q.tab), [a, b] = T.map((q) => q.c), k = this.kon ? 1 : 0; this.tab.visible = !k; this.tab.position.set((a.x + b.x) / 2, a.y + 1.25, (a.z + b.z) / 2); const dx = a.x - b.x, dz = a.z - b.z; if (Math.hypot(dx, dz) > 0.3 && T.every((q) => q.tu)) this.tab.rotation.y = Math.atan2(-dz, dx); else this.tab.rotation.y = a.a; }
@@ -48,7 +50,7 @@ export class Mechanici {
     if (this.h.snd && (this.tz -= dt) <= 0) { this.tz = 0.9 + Math.random() * 1.6; if (this.C.some((q) => q.tu && q.n === kluc)) this.h.snd.click(0.1 + Math.random() * 0.06); }
   }
   /** práca je hotová, čata odíde nabok */
-  odidi() { if (!this.C.length || this.kon) return; this.kon = 1; this.C.forEach((q, k) => { q.c.zrus().cakaj(0.2 + k * 0.25).chod(...q.dom, 1.7).zmiz(); }); }
+  odidi() { if (!this.C.length || this.kon) return; this.kon = 1; this.C.forEach((q, k) => { q.c.zrus().cakaj(0.2 + k * 0.25); this.chod(q.c, [q.c.x, q.c.z], q.dom, 1.7).zmiz(); }); }
   reset() { for (const q of this.C) q.c.zahod(); this.C = []; this.kon = 0; if (this.tab) { this.scene.remove(this.tab); this.tab.traverse((o) => o.geometry && o.geometry.dispose()); this.tab = null; } }
 }
 /** práce, ktoré na vozidle treba: podľa cien častí, alebo len jedna vybraná */

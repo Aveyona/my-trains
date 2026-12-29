@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const R = path.resolve(import.meta.dirname, '../..'), [id, kam, co = 'bdelost'] = process.argv.slice(2);
+const R = path.resolve(import.meta.dirname, '../..'), [id, kam = '/tmp/narocna', co = 'bdelost'] = process.argv.slice(2);
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);

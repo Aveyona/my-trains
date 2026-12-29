@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 
-export const HALA = { x: 17, z0: -21, z1: 147, jama: [-9, 138], y: 8.6, hreben: 11.6, kol: [-10.5, 0, 10.5], branaW: 2.75, branaH: 6.3 };
+export const HALA = { x: 17, z0: -21, z1: 147, jama: [-9, 138], y: 8.6, hreben: 11.6, kol: [-10.5, 0, 10.5], branaW: 2.75, branaH: 6.3, jamy: [-10.5, 0], jw: 0.55, zw: 1.3, zl: -0.192 }; // jamy = koľaje s montážnou jamou, jw a zw = polovica šírky jamy a žľabu, zl = dno žľabu
 const { x: HX, z0: Z0, z1: Z1, y: HY, hreben: HR, kol: KOL, branaW: BW, branaH: BH, jama: JZ } = HALA, POLI = Math.round((Z1 - Z0) / 6); // hala je dlhá 168 m, aby sa do nej zmestila celá aj najdlhšia jednotka 561 (156 m)
 const strecha = (x) => HR - (HR - HY) * Math.abs(x) / HX;
 
@@ -30,7 +30,7 @@ export function hala() {
   const rov = (x0, x1, z0, z1, y, m) => G.add(doska([x0, y, z1], [1, 0, 0], [0, 0, -1], x1 - x0, z1 - z0, m));
 
   // --- podlaha: koľaje ležia v žľabe pod úrovňou podlahy, medzi koľajnicami sú montážne jamy
-  const JW = 0.55, JH = 1.35, ZW = 1.3, ZL = -0.192, jama = (k) => k !== KOL[2]; let x = -HX; for (const k of KOL) { rov(x, k - ZW, Z0, Z1, 0, mBet); x = k + ZW; } rov(x, HX, Z0, Z1, 0, mBet);
+  const { jw: JW, zw: ZW, zl: ZL } = HALA, JH = 1.35, jama = (k) => HALA.jamy.includes(k); let x = -HX; for (const k of KOL) { rov(x, k - ZW, Z0, Z1, 0, mBet); x = k + ZW; } rov(x, HX, Z0, Z1, 0, mBet);
   for (const k of KOL) { const L = Z1 - Z0 + 5, zp = Z0 - 5; for (const s of [-1, 1]) rov(...(s < 0 ? [k - ZW, k - JW] : [k + JW, k + ZW]), zp, Z1, ZL, mJama); if (jama(k)) { rov(k - JW, k + JW, zp, JZ[0], ZL, mJama); rov(k - JW, k + JW, JZ[1], Z1, ZL, mJama); } else rov(k - JW, k + JW, zp, Z1, ZL, mJama);
     G.add(doska([k - ZW, ZL, Z1], [0, 0, -1], [0, 1, 0], L, -ZL, mJama), doska([k + ZW, ZL, zp], [0, 0, 1], [0, 1, 0], L, -ZL, mJama)); for (const s of [-1, 1]) b.box(k + s * (ZW + 0.03), 0.004, (Z0 + Z1) / 2, 0.07, 0.012, Z1 - Z0, 0x5a6063).box(k + s * (ZW + 0.13), 0.004, (Z0 + Z1) / 2, 0.1, 0.008, Z1 - Z0, 0xe2b21c); }
   for (const k of KOL) if (jama(k)) { rov(k - JW, k + JW, JZ[0], JZ[1], -JH, mJama); const L = JZ[1] - JZ[0], H = JH + ZL; G.add(doska([k - JW, -JH, JZ[1]], [0, 0, -1], [0, 1, 0], L, H, mJama), doska([k + JW, -JH, JZ[0]], [0, 0, 1], [0, 1, 0], L, H, mJama), doska([k - JW, -JH, JZ[0]], [1, 0, 0], [0, 1, 0], 2 * JW, H, mJama), doska([k + JW, -JH, JZ[1]], [-1, 0, 0], [0, 1, 0], 2 * JW, H, mJama));
@@ -103,7 +103,7 @@ export function hala() {
 }
 /** kde sa dá lietať: vnútri haly, cez brány von na dvor */
 export function smie(x, y, z) {
-  if (y < 0.35 && !(y > -1 && z > JZ[0] + 0.4 && z < JZ[1] - 0.4 && KOL.slice(0, 2).some((k) => Math.abs(x - k) < 0.3))) return false; // montážna jama
+  if (y < 0.35 && !(y > -1 && z > JZ[0] + 0.4 && z < JZ[1] - 0.4 && HALA.jamy.some((k) => Math.abs(x - k) < 0.3))) return false; // montážna jama
   if (z > Z1 - 0.6 || z < Z0 - 95) return false; const vnutri = z > Z0 - 0.5; if (vnutri && z < Z0 + 0.4) return y < BH - 0.3 && KOL.some((k) => Math.abs(x - k) < BW - 0.35);
   return vnutri ? Math.abs(x) < HX - 0.6 && y < Math.min(HY - 0.5 + (HR - HY) * (1 - Math.abs(x) / HX), HR - 0.5) : Math.abs(x) < 45 && y < 24;
 }
