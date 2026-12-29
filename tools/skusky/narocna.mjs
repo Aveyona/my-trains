@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak, pripoj, nakladka, trat, tratobr, chory, noc; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak, pripoj, nakladka, pribehy, trat, tratobr, chory, noc; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -51,6 +51,11 @@ const SKUSKY = {
     const jed = (m) => { S.v = 20; S.dist += m; for (let i = 0; i < 50; i++) U.krok(1); }; S.v = 20; for (let i = 0; i < 100; i++) U.krok(1); v.predCasom = !!U.u; let n = 0;
     for (let i = 0; i < 40 && L.some((q) => !q.s); i++) { jed(1000); if (!U.u) continue; v.poradie.push(U.u.k + ' ' + Math.round((S.dist - d0) / 1000) + ' km ' + U.u.faza); U.kresli(1); if (!n) v.okno = U.el.innerText; if (n++ === 1) U.neuspech('skúška'); else { U.u.faza = 'stoji'; U.u.g = 0; await U.uspech(); } v.stavy.push(L.map((q) => q.s).join()); for (let j = 0; j < 12; j++) U.krok(1); }
     v.panelNaKonci = O.panel.querySelector('.kro').innerText; U.vyvolaj('dieta'); U.u.faza = 'stoji'; U.u.st = 1; O.cp.hotovo = 1; await O.dokonci(); v.cakaVCieli = O.cp.caka === 1 && !O.cp.misia.koniec; U.koniec('', ''); O.poriadokBezi(); await new Promise((r) => setTimeout(r, 50)); v.poDorieseni = O.cp.misia.koniec === 1; O.cp.misia.koniec = 0; O.cp.hotovo = 0; O.cpPanel(); return { v, I: [] };
+  },
+  /** misie zo sady misie-trat.json: rozbehne sa každá úloha ako krok misie? */
+  pribehy() {
+    const M = MYTN, S = M.S, U = M.udal, O = M.online, v = {}; M.start.preskoc(); if (S.start) M.start.zrus(); O.api = async () => ({}); U.h.zap = () => true; U.pred = () => [{ st: 5, d: 4000 }]; S.online = true; S.plne = 1; S.v = 20;
+    for (const L of [['strom', 'xcajbur', 'priecestie'], ['xramik1', 'priecestie', 'xoslava'], ['vyluka', 'xlad001', 'lekar']]) for (const k of L) { U.reset(); M.trat.zrus(); const kr = { k, s: '' }, ok = U.vyvolaj(k, 0, kr, '1/3 · '); U.kresli(1); v[k] = [ok, U.u && U.u.faza, U.el.innerText.replace(/\n+/g, ' | ')]; } return { v };
   },
   /** sprievodca: predstavenie, prosba so státím navyše, húkanie, sľub pri meškaní, oneskorenec a spokojnosť */
   partak() {
