@@ -24,6 +24,8 @@ Potrebné moduly: numpy, opencv, shapely, pyproj, rasterio.
 
 ## Poznámky
 
+- Terén pod stavbou je v `teren.json`. Zem odhadnutá z laserového povrchu je medzi stromami, strechami a na zráze zlá, preto `vystup.py` výšky posunie tak, aby strecha ostala v nameranej nadmorskej výške. Po celom postupe od začiatku spusti `../skusky/usadenie-vysky.py --zapis` a potom `obnov.sh`.
+- Kaplnky bez veže, pri ktorých laser zmeral stromy, majú výšku odhadnutú podľa veľkosti pôdorysu.
 - Tanier UFO je v mape OSM nakreslený asi 25 m vedľa. Preto má Most SNP vo `vlastne.py` tretiu časť, ktorá to miesto zakrýva. Bez nej hra na moste postaví valcovú budovu.
 - Laná Mosta SNP sa držia výšky vozovky, akú má most v hre (`naMost()` v `src/kostoly.js`).
 - Plynulé vynáranie v diaľke robia `vynaraj()` a `dohlad()` v `src/plochy.js`, používajú ich aj hrady.
