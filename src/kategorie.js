@@ -2,7 +2,7 @@
 import { typ } from './moje.js';
 const NAPATIE = { '69muv': 'ser', '69muvr': 'ser', 110: 'js', 130: 'js', 140: 'js', 131: 'js', 162: 'js', 163: 'js', 181: 'js', 183: 'js', 210: 'st', 230: 'st', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 381: 'viac', 383: 'viac' };
 /** motorové vozne a jednotky: cestujúcich vezú priamo v riadenom vozidle, vozne za ne hra nezapája */
-const VOZNE = new Set(['810', '811', '812', '813', '840', '850', '861', '8611', '460', '671', '660', '661', '561']);
+const VOZNE = new Set(['810', '811', '812', '813', '8131', '840', '850', '861', '8611', '460', '671', '660', '661', '561']);
 export const jeVozen = (id) => VOZNE.has(typ(String(id)));
 /** motorový vozeň 810 ťahá jeden až dva prívesné vozne 011, ostatné jazdia samy; i = poradie, podľa neho sa dĺžka vlaku strieda */
 const PRIVESNE = { 810: [['PRI'], [], ['PRI', 'PRI']] };
