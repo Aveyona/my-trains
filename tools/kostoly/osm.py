@@ -3,7 +3,7 @@ import json,math,os,time,urllib.request,urllib.parse
 from scipy.spatial import cKDTree
 W=os.environ.get('KOSTOLY','/tmp/kostoly').rstrip('/')+'/';os.makedirs(W,exist_ok=True)
 def op(f,q):
-    if not os.path.exists(W+f): open(W+f,'wb').write(urllib.request.urlopen(urllib.request.Request('https://overpass.freemap.sk/api/interpreter',data=urllib.parse.urlencode({'data':q}).encode(),headers={'User-Agent':'my-trains'}),timeout=300).read())
+    if not os.path.exists(W+f): open(W+f,'wb').write(urllib.request.urlopen(urllib.request.Request('https://overpass.freemap.sk/api/interpreter',data=urllib.parse.urlencode({'data':q}).encode(),headers={'User-Agent':'python-urllib3'}),timeout=300).read())
     return json.load(open(W+f))['elements']
 A='[out:json][timeout:280];area["ISO3166-1"="SK"][admin_level=2]->.a;';B='["building"~"^(church|chapel|cathedral|monastery|synagogue|temple|basilica)$"](area.a);'
 O=op('k.json',A+'(way'+B+'relation'+B+'way["building"]["amenity"="place_of_worship"](area.a);relation["building"]["amenity"="place_of_worship"](area.a););out tags geom;')
@@ -11,7 +11,7 @@ R=op('r.json',A+'way["railway"~"^(rail|narrow_gauge)$"]["service"!~"."](area.a);
 Q=sorted({o['tags']['wikidata'] for o in O if o['tags'].get('wikidata','')[1:].isdigit()});D={}
 for i in range(0,len(Q),300):
     s='SELECT ?i ?im ?st ?h WHERE{VALUES ?i {%s} OPTIONAL{?i wdt:P18 ?im} OPTIONAL{?i wdt:P149 ?s.?s rdfs:label ?st filter(lang(?st)="en")} OPTIONAL{?i wdt:P2048 ?h}}'%' '.join('wd:'+x for x in Q[i:i+300])
-    for b in json.load(urllib.request.urlopen(urllib.request.Request('https://query.wikidata.org/sparql',data=urllib.parse.urlencode({'query':s,'format':'json'}).encode(),headers={'User-Agent':'my-trains'}),timeout=90))['results']['bindings']: D.setdefault(b['i']['value'].split('/')[-1],{}).update({x:b[x]['value'] for x in ('im','st','h') if x in b})
+    for b in json.load(urllib.request.urlopen(urllib.request.Request('https://query.wikidata.org/sparql',data=urllib.parse.urlencode({'query':s,'format':'json'}).encode(),headers={'User-Agent':'python-urllib3'}),timeout=90))['results']['bindings']: D.setdefault(b['i']['value'].split('/')[-1],{}).update({x:b[x]['value'] for x in ('im','st','h') if x in b})
     time.sleep(1)
 M=111200;C=math.cos(math.radians(48.7));P=[]
 for w in R:
