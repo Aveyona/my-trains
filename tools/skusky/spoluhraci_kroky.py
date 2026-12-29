@@ -30,5 +30,5 @@ if os.environ.get('CAST') != 'rusen': # CAST=rusen preskočí vozne
 B.evaluate("()=>{const M=MYTN,P=M.peso;if(P.vo)P.opust();P.on=true;P.vonku();const g=M.online.duchovia.get(1);P.y=g.L.body.position.y;P.x=g.L.body.position.x;P.z=g.L.body.position.z;P.L=P.vozidla();const q=P.L.find(k=>k.typ==='hrac'&&k.lok);P.vojdi(q,0)}"); A.evaluate("()=>{const M=MYTN;M.S.sit=0;M.look.yaw=2.6;M.look.pitch=-.1}"); A.wait_for_timeout(5000); s = stav(A, 2); je('B je u A v rušni', s and s['dnu'], s, D[2][1]['pes']); foto(A, 'A_vidi_B_v_rusni')
 B.wait_for_timeout(2000); je('A opäť vedie, postava zmizla', stav(B, 1) is None and B.evaluate("MYTN.online.duchovia.get(1).L.vodic.visible"))
 # 8. B vystúpi, A ho vidí vonku
-B.evaluate("()=>MYTN.peso.vystup()"); A.wait_for_timeout(5000); s = stav(A, 2); je('A vidí B vonku', s and not s['O'], s, D[2][1]['pes'])
-A.evaluate("()=>{const M=MYTN;M.S.sit=0;M.S.view=1;M.look.dist=9;M.look.oy=.9;M.look.op=.1}"); foto(A, 'B_vonku')
+B.evaluate("()=>MYTN.peso.vystup()"); A.wait_for_timeout(5000); s = stav(A, 2); zem = A.evaluate("([x,y,z])=>[MYTN.peso.podlaha(x,z,MYTN.loko.y+1),MYTN.loko.y]", s['svet']) if s else [0]; je('A vidí B vonku', s and not s['O'] and abs(s['svet'][1] - zem[0]) < .4, s, 'zem a koľaj', zem, D[2][1]['pes'])
+A.evaluate("()=>{const M=MYTN,g=M.spoluhr.P.get(2).G.position,P=M.peso;P.on=true;P.vo=null;P.vonku();P.tretia=0;P.x=g.x+2.5;P.z=g.z+2.5;P.y=P.oko=g.y;P.drzY=1e9;M.look.yaw=Math.atan2(2.5,2.5);M.look.pitch=-.15}"); foto(A, 'B_vonku')
