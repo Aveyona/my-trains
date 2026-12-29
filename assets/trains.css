@@ -361,3 +361,5 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 
 #mytn-app .mt-hm nav .ins{min-height:40px;font-size:20px;color:var(--ti)}#mytn-app .mt-hm nav .ins[hidden]{display:none}
 @media (max-width:900px) and (max-height:700px) and (orientation:portrait){#mytn-app .mt-hm nav button{min-height:44px}#mytn-app .mt-hm nav .ins{min-height:38px}}
+
+#mytn-app.mt-sled .mt-cp:not(.siroky) button[type]{display:block}
