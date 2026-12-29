@@ -45,4 +45,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 ## Tlačidlo bdelosti
 `bdelost.cjs [priečinok] [rady]` porovná výstražný tón s hlukom kabíny. Pri plnom ťahu má byť aspoň 8 dB nad hlukom v najpočuteľnejšom pásme, celkovo však nie oveľa hlasnejší než vlak. S priečinkom uloží aj dve ukážky na vypočutie.
+- `depo-postava.mjs 350,671,350+A+BMP /tmp/obr [pc|mobil|lezato]`: vlastná postava v depe. Náhodná chôdza (jama, stroje, vlak, kamera), nastúpenie do každého dielu, vystúpenie a snímky.
 - `depo-chodza.mjs 350,661 /tmp/obr`: chodia ľudia v depe len po podlahe? Stráži jamy, stroje a vozidlo a nakreslí plán haly s trasami.
