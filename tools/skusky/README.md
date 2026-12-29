@@ -15,6 +15,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `galeria.py`: modely kostolov, veží a hradov vedľa seba; hrad sa zadáva skratkou, napríklad `["trencin","orava"]`.
 - `jednotka.mjs 661,660`: prechod jednotkou pešo z kabíny do kabíny a späť, aj okolo záchoda v poslednom vozni. Spúšťa sa cez Node (`node tools/skusky/jednotka.mjs 661`) s balíkom `playwright`. Na Windows nastav `CHROME` na `C:/Program Files/Google/Chrome/Application/chrome.exe`. Nespúšťaj dve skúšky naraz: postava sa vtedy nemusela pohnúť a skúška hlásila chybu, ktorá v hre nie je.
 - `plocha.py`: Map editor ako správca, vyznačí myšou plochu bez stromov a overí ju, aj sadenie v nej, krok späť a uloženie. V hustom lese trvá dlho.
+- `predmety.py`: Map editor: položenie, zmena, posun a odstránenie drobných objektov (lavičky, lampy, tabule), asi 2 minúty
+- `predmety-hra.py`: či hra nakreslí zverejnené drobné objekty
 - `usadenie-vysky.py`: všetky kostoly, veže a vodojemy naraz proti výškovej mape, bez prehliadača, asi minútu. S voľbou `--zapis` obnoví `tools/kostoly/teren.json`.
 - `usadenie.py`: sedia kostoly a veže na teréne hry? K tomu zábery hradov od trate.
 

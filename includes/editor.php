@@ -7,7 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'stojan', 'kos', 'kvetinac', 'zabradlie', 'ihrisko', 'tribuna' );
+const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'stojan', 'kos', 'kvetinac', 'zabradlie', 'ihrisko', 'tribuna', 'objekt' );
+const MYTN_EDITOR_PREDMETY = 22; // počet drobných objektov v src/drobne.js
 
 function mytn_editor_url() {
 	return get_option( 'mytn_subdomain_ok' ) ? mytn_url() . 'editor/' : 'https://' . mytn_base_host() . '/trains/editor/';
@@ -56,7 +57,7 @@ function mytn_editor_upravy( $zoz ) {
 		$k = is_array( $u ) && isset( $u['k'] ) ? (string) $u['k'] : '';
 		$d = isset( $u['d'] ) ? (string) $u['d'] : '';
 		$p = isset( $u['p'] ) && is_array( $u['p'] ) ? array_values( $u['p'] ) : array();
-		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom', 'ihr', 'plocha' ), true ) || ( 'ihr' === $u['t'] && ! in_array( $d, array( 'ihrisko', 'tribuna' ), true ) ) || ( in_array( $u['t'], array( 'strom', 'plocha' ), true ) && 'strom' !== $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
+		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom', 'ihr', 'plocha', 'obj' ), true ) || ( 'ihr' === $u['t'] && ! in_array( $d, array( 'ihrisko', 'tribuna' ), true ) ) || ( in_array( $u['t'], array( 'strom', 'plocha' ), true ) && 'strom' !== $d ) || ( 'obj' === $u['t'] ) !== ( 'objekt' === $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
 			return new WP_Error( 'zle', 'Neplatná úprava.', array( 'status' => 400 ) );
 		}
 		$x = (int) $p[0];
@@ -96,6 +97,16 @@ function mytn_editor_upravy( $zoz ) {
 			}
 			$q['b'] = $b;
 			$q['r'] = max( 1, min( 1001, (int) ( $u['r'] ?? 1 ) ) );
+		} elseif ( 'obj' === $u['t'] ) { // drobný objekt pridaný v editore: druh, otočenie, nápis na tabuli
+			$q['q'] = (int) ( $u['q'] ?? -1 );
+			$q['a'] = max( 0, min( 3599, (int) ( $u['a'] ?? 0 ) ) );
+			if ( $q['q'] < 0 || $q['q'] >= MYTN_EDITOR_PREDMETY ) {
+				return new WP_Error( 'zle', 'Neplatný objekt.', array( 'status' => 400 ) );
+			}
+			$n = mb_substr( sanitize_text_field( is_string( $u['n'] ?? null ) ? $u['n'] : '' ), 0, 40 );
+			if ( '' !== $n ) {
+				$q['n'] = $n;
+			}
 		} elseif ( 'strom' === $d ) {
 			$q['r'] = max( 1, min( 100, round( (float) ( $u['r'] ?? 1.6 ), 1 ) ) );
 		}
