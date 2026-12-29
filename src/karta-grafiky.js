@@ -11,3 +11,10 @@ export function navodAkceleracia(ua = navigator.userAgent) {
   const p = /OPR\//.test(ua) ? ['Opere', 'opera://settings/system'] : /Edg\//.test(ua) ? ['Edge', 'edge://settings/system'] : /Firefox\//.test(ua) ? ['Firefoxe', 'about:preferences, časť Výkon'] : /Chrome\//.test(ua) ? ['prehliadači', 'chrome://settings/system'] : null;
   return p ? `V ${p[0]} otvor adresu <b>${p[1]}</b>, zapni hardvérovú (grafickú) akceleráciu a prehliadač reštartuj.` : 'V nastaveniach prehliadača zapni hardvérovú akceleráciu a prehliadač reštartuj.';
 }
+// Zabudované karty Intel bez Iris a Arc: plné detaily na ne nestačia.
+const SLABA = /intel(?!.*\b(iris|arc)\b).*\bu?hd graphics/i;
+/** stupeň grafiky pre voľbu Automaticky. touch = ovláda sa prstom, meno = karta, pamat = GB podľa prehliadača (nie každý ju hlási), strana = kratšia strana obrazovky */
+export function stupenZariadenia({ touch, meno = '', pamat, strana = 0 }) {
+  if (touch) return strana >= 700 && !(pamat <= 4) ? 'mid' : 'low';
+  return pamat <= 4 || SLABA.test(meno) ? 'mid' : 'full';
+}

@@ -80,7 +80,7 @@ import { Nehody } from './nehody.js';
 import { Zivot } from './zivot.js';
 import { EXPOZICIA } from './tonovanie.js';
 import { lenivo, nehotove } from './lenive.js';
-import { kartaGrafiky, navodAkceleracia } from './karta-grafiky.js';
+import { kartaGrafiky, navodAkceleracia, stupenZariadenia } from './karta-grafiky.js';
 import { Zrazky } from './zrazky.js';
 import { ZverTrat } from './zver-trat.js';
 import { Casnik } from './casnik.js';
@@ -144,10 +144,10 @@ const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('myt
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const QUAL = {
-  low: { name: 'Nízka', pr: 1, grass: 0, gr: 2, range: 800, tn: 45, td: 0.45, dens: 0.55, cars: 35, ai: 2, ah: 1400, aa: false },
-  mid: { name: 'Stredná', pr: 1.25, grass: 5, gr: 2, range: 1300, tn: 110, td: 0.7, dens: 0.9, cars: 70, ai: 3, ah: 2200, aa: true },
-  high: { name: 'Vysoká', pr: 2, grass: 10, gr: 3, range: 1900, tn: 180, td: 0.85, dens: 1.15, cars: 115, ai: 6, ah: 3000, aa: true },
-  full: { name: 'Plné', pr: 2, grass: 12, gr: 3, range: 2600, tn: 185, td: 1, dens: 1.25, cars: 150, ai: 8, ah: 4200, aa: true },
+  low: { name: 'Mobil', pr: 1, grass: 0, gr: 2, range: 800, tn: 45, td: 0.45, dens: 0.55, cars: 35, ai: 2, ah: 1400, aa: false },
+  mid: { name: 'Tablet a slabší PC', pr: 1.25, grass: 5, gr: 2, range: 1300, tn: 110, td: 0.7, dens: 0.9, cars: 70, ai: 3, ah: 2200, aa: true },
+  high: { /* bývalá Vysoká, v ponuke už nie je, ostáva ako základ vlastnej kvality */ pr: 2, grass: 10, gr: 3, range: 1900, tn: 180, td: 0.85, dens: 1.15, cars: 115, ai: 6, ah: 3000, aa: true },
+  full: { name: 'PC', pr: 2, grass: 12, gr: 3, range: 2600, tn: 185, td: 1, dens: 1.25, cars: 150, ai: 8, ah: 4200, aa: true },
 };
 nastavMisie(CFG.misie); vsetky(CFG.modely); // úpravy modelov od správcu, musia byť pred prvým postavením modelov
 /** súpravy zostavené v administrácii majú prednosť pred predvolenými */
@@ -161,8 +161,10 @@ fetch(CFG.track + 'index.json' + (CFG.trackVer || '')).then((r) => { if (!r.ok) 
   start(d, n); }).catch((e) => { nac.zavri(); app.innerHTML = '<div class="mt-load"><b>My Trains</b><span>Hru sa nepodarilo spustiť: ' + esc(e.message) + '. Skús obnoviť stránku.</span></div>'; });
 
 function start(data, napD) {
-  let qn = CFG.soft ? 'low' : store.get('detaily', touch ? 'low' : 'full'); if (!QUAL[qn]) qn = 'full';
-  let Q = QUAL[qn]; const vlast = Object.assign({ on: 0, d: Q.range, s: Math.round(Q.dens * 100) }, store.get('vlastne', {}));
+  // qv = čo si hráč zvolil (aj 'auto'), qn = stupeň, ktorý z toho platí
+  const samQ = CFG.soft ? 'low' : stupenZariadenia({ touch, meno: CFG.karta, pamat: navigator.deviceMemory, strana: Math.min(screen.width, screen.height) });
+  let qv = CFG.soft ? 'low' : store.get('detaily', 'auto'); if (qv !== 'auto' && !QUAL[qv]) qv = 'auto'; let qn = qv === 'auto' ? samQ : qv;
+  let Q = QUAL[qn]; const vlast = Object.assign({ on: 0, d: Q.range, s: Math.round(Q.dens * 100) }, store.get('vlastne', {})); if (qn === 'high' && !vlast.on) { Object.assign(vlast, { on: 1, d: Q.range, s: Math.round(Q.dens * 100) }); store.set('vlastne', vlast); } // bývalá Vysoká pokračuje ako Vlastná s rovnakými hodnotami
   let renderer; const cv = el('canvas', 'mt-cv');
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: 'high-performance' }); } catch (e) { throw new Error('prehliadač nemá zapnutú 3D grafiku (WebGL)'); }
   renderer.debug.checkShaderErrors = !!CFG.test; /* kontrola by na každý program čakala */ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = EXPOZICIA; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false;
@@ -604,7 +606,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   menu.classList.add('mt-hm'); menu.innerHTML = menuHtml({ esc, cfg: CFG, qual: QUAL, supravy: SUPRAVY, sup, roky: ROKY, pocasie, typy: TYPY, hodiny: HOURS, stanica: net.stations[teplá].name, get: (k, d) => store.get(k, d), profil: CFG.hrac ? profilHtml(CFG.hrac.profil, CFG.hrac.meno, esc) : '', sk: snd.sk, vol: snd.vol, cela: cela.da(), touch });
   prihlasovanie(app, CFG, esc, (t, c) => toast(t, c));
   const pomoc = () => { help.innerHTML = `<div class="mt-card mt-pom"><h2>Ovládanie</h2><div class="kly">${klavHtml(kl, false)}<div class="kls"><h3>Myš a stále klávesy</h3><div class="klr"><span>Koliesko: hore pridá ťah, dole brzdí</span></div><div class="klr"><span>S Ctrl približuje a odďaľuje</span><kbd>+ / −</kbd></div><div class="klr"><span>Ukáž na prvok v kabíne: klik ho prepne, páku ťaháš</span></div><div class="klr"><span>Ťahaním sa rozhliadaš, po vstaní stačí myšou hýbať</span></div><div class="klr"><span>Vo veľkej mape klik na stanicu nastaví trasu, hore sa dá hľadať obec alebo stanica</span></div><div class="klr"><span>Menu</span><kbd>Esc</kbd></div>${cela.da() ? '<div class="klr"><span>Celá obrazovka</span><kbd>F11</kbd></div>' : ''}</div></div><div class="go"><button class="main">Rozumiem</button><button data-zmen>Zmeniť klávesy</button></div></div>`; help.querySelector('.main').onclick = () => { help.hidden = true; mysou(); }; help.querySelector('[data-zmen]').onclick = () => { help.hidden = true; openMenu(); mn.otvor('ovl'); }; };
-  const M = (k) => menu.querySelector(`[data-m="${k}"]`), mark = () => { for (const [k, v] of [['east', sel.east ? '1' : '0'], ['hour', String(sel.hour)], ['q', vlast.on ? 'vl' : qn], ['tien', tienov()]]) M(k).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); posuv(); };
+  const M = (k) => menu.querySelector(`[data-m="${k}"]`), mark = () => { for (const [k, v] of [['east', sel.east ? '1' : '0'], ['hour', String(sel.hour)], ['q', vlast.on ? 'vl' : qv], ['tien', tienov()]]) M(k).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); posuv(); };
   const again = () => { if (!S.run && S.ready) place(sel.st, sel.east); };
   // výber stanice: hľadanie bez diakritiky v zozname celej SR
   const inp = M('st'), list = menu.querySelector('.list'), names = net.stations.map((q, i) => [fold(q.name), i]); let cur = 0;
@@ -638,11 +640,11 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   volba('ai', (v) => { store.set('aivlaky', +v); ai.zap = !!+v; });
   M('hour').onclick = (e) => { if (e.target.dataset.v) { const v = e.target.dataset.v; sel.hour = v === 'teraz' ? v : +v; store.set('hodina2', sel.hour); setHour(sel.hour); mark(); } };
   // kvalita: hotový stupeň, alebo vlastná vzdialenosť objektov a počet stromov
-  M('q').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; if (v === 'vl') vlast.on = 1; else { qn = v; vlast.on = 0; vlast.d = QUAL[qn].range; vlast.s = Math.round(QUAL[qn].dens * 100); } store.set('detaily', qn); store.set('vlastne', vlast); quality(); mark(); };
+  M('q').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; if (v === 'vl') { vlast.on = 1; qv = qn; } else { qv = v; qn = v === 'auto' ? samQ : v; vlast.on = 0; vlast.d = QUAL[qn].range; vlast.s = Math.round(QUAL[qn].dens * 100); } store.set('detaily', qv); store.set('vlastne', vlast); quality(); mark(); };
   const stromyDT = (v) => { M('stromyDT').textContent = v ? v.toLocaleString('sk') + ' m' : 'podľa kvality'; }; M('stromyD').oninput = (e) => stromyDT(+e.target.value); M('stromyD').onchange = (e) => { store.set('stromyD', +e.target.value); quality(); posuv(); };
-  const posuv = () => { { const v = +store.get('stromyD', 0) || 0; M('stromyD').value = v; stromyDT(v); } const f = (v) => v.toLocaleString('sk'), d = vlast.on ? vlast.d : QUAL[qn].range, s = vlast.on ? vlast.s : Math.round(QUAL[qn].dens * 100); M('dohlad').value = d; M('stromy').value = s; M('dohladT').textContent = f(d) + ' m'; M('stromyT').textContent = s + ' %'; };
+  const posuv = () => { M('qT').textContent = qv === 'auto' && !vlast.on ? 'Podľa zariadenia: ' + QUAL[qn].name : ''; { const v = +store.get('stromyD', 0) || 0; M('stromyD').value = v; stromyDT(v); } const f = (v) => v.toLocaleString('sk'), d = vlast.on ? vlast.d : QUAL[qn].range, s = vlast.on ? vlast.s : Math.round(QUAL[qn].dens * 100); M('dohlad').value = d; M('stromy').value = s; M('dohladT').textContent = f(d) + ' m'; M('stromyT').textContent = s + ' %'; };
   for (const [k, p, j] of [['dohlad', 'd', ' m'], ['stromy', 's', ' %']]) { M(k).oninput = (e) => { M(k + 'T').textContent = (+e.target.value).toLocaleString('sk') + j; }; M(k).onchange = (e) => { if (!vlast.on) { vlast.d = QUAL[qn].range; vlast.s = Math.round(QUAL[qn].dens * 100); } vlast.on = 1; vlast[p] = +e.target.value; store.set('vlastne', vlast); quality(); mark(); }; }
-  M('grafOn').onclick = () => { M('q').querySelector(`[data-v=${touch ? 'low' : 'full'}]`).click(); M('ostr').querySelector('[data-v=auto]').click(); M('noc').querySelector('[data-v="1"]').click(); store.set('tiene', ''); quality(); mark(); };
+  M('grafOn').onclick = () => { M('q').querySelector('[data-v=auto]').click(); M('ostr').querySelector('[data-v=auto]').click(); M('noc').querySelector('[data-v="1"]').click(); store.set('tiene', ''); quality(); mark(); };
   M('tien').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; store.set('tiene', v); quality(); mark(); };
   const celaT = () => { const on = cela.je(); if (M('cela2')) M('cela2').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (on ? '1' : '0')))); if (M('cela')) M('cela').firstChild.textContent = on ? 'Zavrieť celú obrazovku ' : 'Celá obrazovka '; };
   if (M('cela')) { M('cela').onclick = () => cela.prepni(); M('cela2').onclick = (e) => { if (e.target.dataset.v) cela.prepni(e.target.dataset.v === '1'); }; for (const q of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(q, celaT); }
