@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak, pripoj, nakladka, pribehy, trat, tratobr, chory, noc; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, odchod, poruchy, misia, kroky, partak, pripoj, nakladka, pribehy, trat, tratobr, chory, noc; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -32,6 +32,11 @@ const SKUSKY = {
     const M = MYTN, S = M.S, st = M.start, m = M.depo.h.model(), X = st.q('[data-x]'), v = {}; let t = 0; const D = Date.now, t0 = D(); Date.now = () => t0 + t * 1000; v.kluc = MYTN.RUSNE.filter((r) => !r.start.some((k) => k.prvok === 'kluc') || !r.start.some((k) => k.druh === 'odchod')).map((r) => r.id);
     let h = []; st.zrus(); st.zacni(m, { bezPreskoc: true, hotovo: (s) => h.push(s) }); v.tlacidloSkryte = getComputedStyle(X).display === 'none'; st.preskoc(); X.click(); v.stalePrebieha = !!st.k; st.klik('kluc'); for (let i = 0; i < 4000 && st.k && st.k.druh !== 'odchod'; i++) { t += 0.1; if (st.k.druh === 'brzda') S.brake = 6; st.odp = 1; st.urob(); S.cyl = Math.min(2.4, S.cyl + 0.05); st.krok(0.1); }
     v.poslednyKrok = st.k && st.k.druh; v.sekund = +t.toFixed(1); t += 100; v.trvalo = st.trvalo; v.hotovo = h.join(); S.power = 1; S.brake = 0; st.krok(0.1); v.koniec = !st.k; v.trvaloPo = st.trvalo; st.zacni(m); v.tlacidloSpat = getComputedStyle(X).display !== 'none'; st.preskoc(); v.preskocene = !st.k; Date.now = D; return { v };
+  },
+  /** posledný krok „Odbrzdi a rozbehni sa“ sa splní, len čo sa vlak pohne, aj keď odchod ešte nie je povolený (nakládka po častiach, Stoj) */
+  odchod() {
+    const M = MYTN, S = M.S, st = M.start, O = M.online, v = {}, m = M.depo.h.model(); O.cpPanel = () => {}; O.api = async () => ({}); const now = Date.now(), pre = (zakaz) => { st.zrus(); S.v = 0; S.online = true; S.plne = 1; O.cp = { i: 1, body: [{ od: now + 6e5, st: 0 }, { pr: now + 9e5, od: now + 9e5, st: 1 }], misia: { id: 7, ob: 'narocna' } }; O.zakaz = () => zakaz; st.zacni(m, { bezPreskoc: true }); S.riad = 1; S.zb = S.zbv = 1; S.hv = true; S.vent = 1; S.vzd = 9; S.rev = 1; st.i = st.K.length - 1; st.bezi = false; st.dokoncene(); st.kresli(); };
+    for (const [n, z] of [['nakladka', true], ['volno', false]]) { pre(z); const x = {}; for (let i = 0; i < 20; i++) st.krok(0.05); x.stojiBezTahu = !!st.k; S.brake = 0; S.emerg = false; S.pb = 0; for (let i = 0; i < 400; i++) { M.physics(0.02); st.krok(0.02); } x.odbrzdenyBezTahu = !!st.k; S.v = 0; S.power = 3; let i = 0; for (; i < 6000 && st.k; i++) { M.physics(0.02); st.krok(0.02); } x.splneny = !st.k; x.sekund = +(i * 0.02).toFixed(1); x.kmh = +(S.v * 3.6).toFixed(1); x.okno = !st.el.hidden; S.power = 0; v[n] = x; } return { v };
   },
   /** celá obtiažnosť napojená na misiu: štart, bdelosť, prekážky a poruchy v ľahkej, normálnej, náročnej a bez obtiažnosti */
   async misia() {
