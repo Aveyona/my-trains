@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.517.0', '29. 12. 2026', 'Odmena v ponuke misií a vlakov z poriadku je tá istá, akú pripíše server. Pri misii je napísané, ako dlho trvá. Udalosť s toaletou sa volá Zamknutá toaleta. Pripravená je obtiažnosť misií, zatiaľ vypnutá. Tlačidlo bdelosti má výstražný tón, staršie rušne bzučiak a novšie dvojitý tón.' ),
 		array( '0.516.0', '29. 12. 2026', 'Hra sa už krátko nezasekne, keď prvýkrát zaznejú kolesá, dážď, ľudia v stanici alebo zvieratá. Zvuky sa pripravia vopred pri načítaní.' ),
 		array( '0.515.0', '29. 12. 2026', 'Jazda okolo cestných mostov je plynulejšia: príprava mostov už nezastaví obraz na desatiny sekundy.' ),
 		array( '0.514.0', '29. 12. 2026', 'Z polí pri tratiach zmizlo 73 355 stromov a kríkov, ktoré tam v skutočnosti nie sú. Map editor: karta Pridať má 22 drobných objektov, napríklad lavičky, lampy, tabule, koše, kvetináče a zábradlie. Dajú sa položiť na zem aj na nástupište, otočiť, posunúť, kopírovať a odstrániť, na tabule sa dá napísať vlastný text. Lampy v noci svietia.' ),
