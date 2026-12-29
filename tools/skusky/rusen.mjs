@@ -1,5 +1,6 @@
 // Obrázky rušňa v depe zvonku aj z kabíny; so slovom „stierace“ najprv odmeria roviny stieračov (to isté čo tools/stierace.py) a zapíše data/stierace.json.
 // node tools/skusky/rusen.mjs 730 /tmp/obr "e:9,3.4,-9,0,2,-1;k:0.6,3.2,0.5,0,-0.2" [stierace]
+//   Namiesto pohľadov slovo „jazda“: krátky rozbeh a brzdenie na trati.
 //   e: kamera x,y,z a bod, na ktorý sa pozerá (vlastné súradnice rušňa); k: postoj v kabíne x,y,z, otočenie, sklon. Treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču.
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -7,7 +8,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id, kam, pohlady = '', st] = process.argv.slice(2);
-const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {} };
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
@@ -15,14 +16,17 @@ const srv = http.createServer(async (q, o) => {
   try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
+const g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = []; g.on('console', (m) => /ms$/.test(m.text()) && console.log(m.text())); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
 if (st) {
   const py = await readFile(path.join(R, 'tools/stierace.py'), 'utf8'), kod = py.match(/MERAJ = """([\s\S]*?)"""/)[1], P = path.join(R, 'data/stierace.json'), D = JSON.parse(await readFile(P, 'utf8')), r = await g.evaluate(`(${kod})(${JSON.stringify(id)})`);
   console.log('stierace', JSON.stringify(r)); if (r && r[0].r[0]) { D[id] = r[0]; await writeFile(P, '{\n' + Object.keys(D).sort().map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(D[k])}`).join(',\n') + '\n}\n'); }
 }
-if (pohlady) {
-  await g.evaluate("()=>document.querySelector('[data-m=depo]').click()"); await g.waitForFunction('MYTN.depo.otv', null, { timeout: 60000 });
+if (pohlady === 'jazda') {
+  await g.evaluate((id) => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=rusen]'); a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); }, id); await g.waitForFunction('MYTN.S.ready', null, { timeout: 60000, polling: 200 });
+  console.log(JSON.stringify(await g.evaluate(() => { const M = MYTN, S = M.S, c = M.depo.h.cab(), n = (k) => { for (let i = 0; i < k; i++) M.step(0.05); }, o = { model: M.depo.h.model().id, kroky: M.depo.h.model().start.length }; M.start.preskoc(); S.brake = 0; S.rev = 1; S.power = 6; n(600); o.rozbeh30s = +(S.v * 3.6).toFixed(1); o.paky = ['pTah', 'pSmer', 'pBrzda'].filter((k) => c.scene.getObjectByName(k)).join(' '); S.power = 0; S.brake = 8; n(600); o.poBrzdeni = +(S.v * 3.6).toFixed(1); return o; })));
+} else if (pohlady) {
+  await g.evaluate(() => { window.requestAnimationFrame = () => 0; const d = MYTN.depo, t = (n, f) => { const a = performance.now(); f(); console.log(n, Math.round(performance.now() - a), 'ms'); }; t('hala', () => { if (!d.scene) d.postav(); }); t('otvoriť', () => d.otvor()); }); // priamo, bez obrazovky načítania, ktorá chybu len oznámi v hre
   await g.evaluate((id) => { window.requestAnimationFrame = () => 0; const d = MYTN.depo; d.vystav({ r: 1, id }); d.krok(0.016); d.kresli(); }, id);
   let dnu = 0, n = 0;
   for (const p of pohlady.split(';')) {

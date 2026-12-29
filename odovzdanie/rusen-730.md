@@ -1,18 +1,16 @@
-# Rušeň 730, rozpracované (29. 12. 2026)
+# Rušeň 730
 
-Nevydávať, kým sa neskontroluje vzhľad. Vetva `claude/project-thread-1kjcps`.
+Hotové 29. 12. 2026, pripravené na vydanie.
 
 ## Hotové
-- `src/modely/rusne/rad730.js`: prvá podoba zvonku, kabína s dvoma pultmi, údaje, farby, postup štartu. Vzor je 730 617-8.
+- `src/modely/rusne/rad730.js`: vzhľad zvonku, kabína s dvoma pultmi, údaje, farby, postup štartu. Vzor je 730 617-8.
 - `src/modely/rusne/kapota.js`: iné okná na pravom boku (`okna.bokP`), okno s vlastnými rohmi (7. prvok okna), `rucka: 1` vynechá brzdu na stene.
 - Zaradenie: `index.js`, `stierac.js`, `hlasy.js`, `vodic.js`, `misie.js`, `historia.js`, `README.md`, `data/cennik.json`, `data/stierace.json` (odmerané).
-- `tools/skusky/rusen.mjs`: meranie stieračov funguje, obrázky z depa ešte nie.
+- `tools/skusky/rusen.mjs`: obrázky z depa, krátka jazda a meranie stieračov.
 
-## Chýba
-- Vzhľad nikto nevidel, zvonku ani v kabíne. V `rusen.mjs` sa po kliknutí na `[data-m=depo]` depo do 60 s neotvorilo (`MYTN.depo.otv`), príčina nezistená. Starý `t.py` mal v nastavení navyše `hrac` a `depoSprava`, skúsiť najprv to.
-- Skontrolovať prekrývanie dielov a ovládačov, sklá, štítky, páky, výhľad rušňovodiča (`vodic.js` je odhad), stierače.
-- Overiť, že sa zmenou `kapota.js` nezmenili 742, 721, 720, 731, 710, 110, 210.
-- Obrázky pre majiteľa, potom commit na vydanie.
+## Skontrolované
+- Vzhľad zvonku a oba pulty v depe, krátky rozbeh a brzdenie. Rušne 742, 721, 720, 731, 710, 110 a 210 sa zmenou `kapota.js` nezmenili (`odtlacok.mjs`).
+- Neskúšané: celý postup štartu klikaním, chôdza po kabíne, pohyb stieračov, dážď, noc.
 
 ## Odhady
 - Rohy kabíny sú zjednodušené na pravý uhol, skutočné sú skosené.

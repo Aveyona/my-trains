@@ -1,0 +1,13 @@
+// Odtlačok tvaru rušňov: porovná dve zostavené hry, či sa úpravou spoločného základu nezmenili iné rušne.
+// node tools/skusky/odtlacok.mjs 742,721,731 /cesta/k/druhej/kopii   (druhá kópia = napr. git worktree z main, zostavená)
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright'), ids = process.argv[2].split(','), K = [path.resolve(import.meta.dirname, '../..'), path.resolve(process.argv[3])];
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const V = await Promise.all(K.map(async (R) => {
+  const srv = http.createServer(async (q, o) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end('<!doctype html><meta charset=utf-8><div id=mytn-app></div><script>window.MYTN_CONFIG={version:"t",test:1,track:"/assets/siet/",trackVer:"",okolia:{},modely:{}}</script><script src=/assets/trains.js></script>'); } const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); } try { const d = await readFile(f); o.setHeader('Content-Type', f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream'); o.end(d); } catch { o.statusCode = 404; o.end(); } }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+  const g = await b.newPage(); await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.RUSNE', null, { timeout: 60000 });
+  const v = await g.evaluate((ids) => { window.requestAnimationFrame = () => 0; const h = (O) => { let a = 7, n = 0; O.updateMatrixWorld?.(true); O.traverse((o) => { if (!o.geometry) return; for (const k of ['position', 'color']) { const q = o.geometry.attributes[k]; if (q) for (const x of q.array) { a = (Math.imul(a, 31) + Math.round(x * 1e4)) | 0; n++; } } for (const x of o.matrixWorld.elements) a = (Math.imul(a, 31) + Math.round(x * 1e4)) | 0; }); return n + ':' + a; }; return ids.map((id) => { const r = MYTN.RUSNE.find((q) => q.id === id); if (!r) return 'chýba'; const T = r.exterier(), i = r.interier(); return h(T.body) + ' / ' + h(i.scene || i.cab || i); }); }, ids); srv.close(); return v; }));
+let zle = 0; ids.forEach((id, i) => { const ok = V[0][i] === V[1][i]; if (!ok) zle++; console.log(ok ? 'rovnaký ' : 'INÝ     ', id, V[0][i], ok ? '' : V[1][i]); }); await b.close(); process.exit(zle ? 1 : 0);
