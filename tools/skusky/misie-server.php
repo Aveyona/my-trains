@@ -53,6 +53,8 @@ function get_userdata( $u ) { return (object) array( 'ID' => $u, 'display_name' 
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 function wp_json_encode( $x, $f = 0 ) { return json_encode( $x, $f ); }
 function __return_true() { return true; }
+$INIT = array();
+function add_action( $k, $f, $p = 10 ) { global $INIT; if ( 'init' === $k && $f instanceof Closure ) { $INIT[ $p ][] = $f; } }
 foreach ( array( 'add_action', 'add_filter', 'add_shortcode', 'register_activation_hook', 'register_deactivation_hook', 'do_action', 'wp_next_scheduled', 'wp_schedule_event', 'wp_cache_get', 'wp_cache_set', 'wp_cache_delete', 'is_admin', 'current_user_can' ) as $f ) {
 	if ( ! function_exists( $f ) ) { eval( "function $f() { return false; }" ); }
 }
@@ -91,6 +93,13 @@ function jazda( $obt, $c ) {
 	$wpdb->query( 'UPDATE wp_mytn_misie SET start = ' . min( MYTN_TRASA_OD - 1000, $now - 7200000 ) );
 	return array( $p, rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array() ) ) );
 }
+over( 'bez nastavenia je výber zapnutý', MYTN_OBTIAZNOST, mytn_obtiaznosti() );
+update_option( 'mytn_misie_moje', array( 'obt' => array( 'zap' => 0, 'normalna' => 3 ) ) ); // tak to ostalo uložené z verzie, v ktorej bol výber vypnutý
+$INIT[12][0]();
+over( 'uložené vypnutie sa raz zapne, násobky ostanú', array( 1, 3 ), array( mytn_misie_moje()['obt']['zap'], mytn_obtiaznosti()['normalna'] ) );
+update_option( 'mytn_misie_moje', mytn_misie_clean( array( 'obt' => array( 'zap' => 0 ) ) ) );
+$INIT[12][0]();
+over( 'vypnutie správcom platí ďalej', null, mytn_obtiaznosti() );
 $r = jazda( 'narocna', $c );
 over( 'vypnutý výber, prijatie', array( $zakl, $xp, '' ), array( $r[0]['peniaze'], $r[0]['xp'], $r[0]['ob'] ) );
 $e1 = $r[1]['peniaze'];

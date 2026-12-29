@@ -13,7 +13,7 @@ const MYTN_DRUHY_MISII = array( 'osobak', 'rychlik', 'ic', 'nocny', 'naklad', 's
 function mytn_misie_moje() {
 	$o = get_option( 'mytn_misie_moje' );
 	$o = is_array( $o ) ? $o : array();
-	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ), 'obt' => (array) ( $o['obt'] ?? array() ) + array( 'zap' => 0 ) + MYTN_OBTIAZNOST );
+	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ), 'obt' => (array) ( $o['obt'] ?? array() ) + array( 'zap' => 1 ) + MYTN_OBTIAZNOST );
 }
 
 /** Obtiažnosť misie: násobok eur za jazdu. XP, udalosti, výzvy a príplatky sa nenásobia. Jediné miesto s hodnotami, správca ich mení v Misiách. */
@@ -21,9 +21,9 @@ const MYTN_OBTIAZNOST = array( 'lahka' => 1, 'normalna' => 2, 'narocna' => 5 );
 
 const MYTN_START_MS = 600000; // o koľko najviac sa v náročnej misii posunie odchod kvôli spúšťaniu rušňa
 
-/** Násobky pre hru, null = hráči výber ešte nevidia a server obtiažnosť neberie. */
+/** Násobky pre hru, null = správca výber vypol, hráči ho nevidia a server obtiažnosť neberie. */
 function mytn_obtiaznosti() {
-	$o = (array) ( get_option( 'mytn_misie_moje' )['obt'] ?? array() );
+	$o = mytn_misie_moje()['obt'];
 	return empty( $o['zap'] ) ? null : array_intersect_key( $o, MYTN_OBTIAZNOST ) + MYTN_OBTIAZNOST;
 }
 
@@ -60,6 +60,19 @@ add_action( 'init', function () {
 		update_option( 'mytn_misie_moje', $o, false );
 	}
 }, 11 );
+
+/** Výber obtiažnosti sa hráčom raz zapne aj tam, kde je v nastavení uložený ešte ako vypnutý; keď ho správca neskôr vypne, ostane vypnutý. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_obt' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_obt', 1 );
+	$o = mytn_misie_moje();
+	if ( empty( $o['obt']['zap'] ) ) {
+		$o['obt']['zap'] = 1;
+		update_option( 'mytn_misie_moje', $o, false );
+	}
+}, 12 );
 
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {

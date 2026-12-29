@@ -43,8 +43,8 @@ Kroky 1 až 6 tvoria zadanie, každý sa dá vydať samostatne. Krok 7 je návrh
 - **Hráč uvidí:** správnu odmenu a čas ešte pred prijatím misie.
 - **Oblasť:** misie.
 
-### 2. Výber obtiažnosti a násobok [Z] (hotové 29. 12. 2026, vypnuté)
-Zapína sa v administrácii: Misie, záložka so sadzbami, „Ukázať výber obtiažnosti hráčom“. Hodnoty sú v `MYTN_OBTIAZNOST` (`includes/misie-editor.php`). Podiel výpravcu a príplatok za zmenu sa rátajú bez násobku.
+### 2. Výber obtiažnosti a násobok [Z] (hotové, zapnuté pre všetkých)
+Majiteľ zapnutie všetkým schválil 29. 12. 2026. Vypnúť sa dá v administrácii: Misie, záložka so sadzbami, „Ukázať výber obtiažnosti hráčom“. Hodnoty sú v `MYTN_OBTIAZNOST` (`includes/misie-editor.php`). Podiel výpravcu a príplatok za zmenu sa rátajú bez násobku.
 
 - Prepínač Ľahká, Normálna, Náročná pri výbere misie, hra si zapamätá poslednú voľbu.
 - Obtiažnosť sa určí pri prijatí a počas jazdy sa nemení. Uloží ju server a odmenu násobí sám, aby sa nedala podvrhnúť.
@@ -54,7 +54,7 @@ Zapína sa v administrácii: Misie, záložka so sadzbami, „Ukázať výber ob
 - **Hráč uvidí:** pri každej misii odmenu už vynásobenú a krátky popis obtiažnosti.
 - **Oblasť:** misie. Kým nie sú hotové kroky 3 až 6, prepínač sa hráčom neukáže, inak by dostali 5× odmenu za dnešnú jazdu.
 
-### 3. Prekážky podľa obtiažnosti [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
+### 3. Prekážky podľa obtiažnosti [Z] (hotové 29. 12. 2026)
 - Ľahká: žiadny chodec, uviaznuté auto, zver ani pracovná čata. Vypnú sa aj udalosti so srnkami a snehom na trati. Udalosti vo vozňoch ostanú. [N]
 - Normálna aj náročná: tak často ako dnes. Viac by bolo podľa majiteľa už extrémne. [Z, 29. 12. 2026]
 - Skutočné vlaky, návestidlá a nehody iných hráčov ostanú vždy, sú spoločné pre všetkých.
@@ -86,19 +86,19 @@ Pre porovnanie: bežná misia do 50 km dáva dnes asi 500 až 1 100 € a 250 a�
 - Nehody spred vydania sa spätne netrestajú.
 - **Oblasť:** misie a nehody.
 
-### 4. Štart kľúčom [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
+### 4. Štart kľúčom [Z] (hotové 29. 12. 2026)
 - Ľahká a normálna: rušeň je pripravený, stačí odbrzdiť a pridať ťah.
 - Náročná: hráč otočí kľúčom a prejde celý postup, tlačidlo Preskočiť chýba. Čas na spustenie sa pripočíta k odchodu, aby nevzniklo meškanie. [N]
 - **Zasahuje do Depa:** postup spúšťania a kabíny.
 
-### 5. Tlačidlo bdelosti [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
+### 5. Tlačidlo bdelosti [Z] (hotové 29. 12. 2026)
 Kláves Z, tlačidlo na obrazovke alebo tlačidlo v kabíne. Časy sú v `src/bdelost.js`.
 - Funguje len v náročnej. Keď sa hráč asi 30 sekúnd nedotkne ovládania, rozsvieti sa kontrolka, po 3 sekundách sa ozve tón a po ďalších 4 vlak zabrzdí rýchlobrzdou. [N, časy sa doladia skúšaním]
 - Potvrdí sa klávesom, klikom na tlačidlo v kabíne alebo tlačidlom na mobile. Potvrdením je aj každá zmena ťahu, brzdy a húkanie. Keď vlak stojí, bdelosť čaká. [N]
 - Zásah bdelosti zhorší známku ako každá rýchlobrzda. [N]
 - **Zasahuje do Depa:** kabíny, kontrolka a chýbajúce tlačidlá. **Do Zvukov:** výstražný tón.
 
-### 6. Poruchy podľa stavu [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
+### 6. Poruchy podľa stavu [Z] (hotové 29. 12. 2026)
 Šance sú návrh: do 20 % opotrebenia nič, pri 60 % asi 1 zo 6 jázd, pri 100 % asi 1 z 3.
 - Nové alebo opravené vozidlo poruchu nemá nikdy. Navrhujem hranicu opotrebenia 20 %, od nej šanca pomaly rastie. [N hranica]
 - Porucha príde na časti, ktorá je opotrebovaná: zlý motor znamená poruchu motora. Najviac jedna za jazdu. [N]
