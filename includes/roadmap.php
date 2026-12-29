@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.525.0', '29. 12. 2026', 'Smer sa dá prehodiť hneď po spustení rušňa, ešte pred prvým rozbehnutím.' ),
 		array( '0.524.0', '29. 12. 2026', 'Pri pozeraní cudzej jazdy kabína napíše, prečo sa vlak nedá ovládať.' ),
 		array( '0.523.0', '29. 12. 2026', 'V hlavnom menu hrá aj druhá pesnička Railroad Dreams. Skladby na seba plynulo nadväzujú a striedajú sa dookola.' ),
 		array( '0.522.0', '29. 12. 2026', 'Depo: chodíš vlastným rušňovodičom z pohľadu tretej osoby a nastúpiš do rušňa aj do vozňov.' ),
