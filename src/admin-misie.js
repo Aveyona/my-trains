@@ -18,8 +18,8 @@ const def = (k) => D.bocne[k] || PRED[k], rovnake = (a, b) => JSON.stringify(Obj
 const zmena = () => { zmenene = true; q('[data-k=stav]').textContent = 'Zmeny ešte nie sú uložené.'; };
 const stanica = (n) => STAN.find((s) => s[0] === n), sadzba = (d) => D.druhy[d] || { eur: DRUHY[d].eur, xp: DRUHY[d].xp, zap: 1 };
 const vzdial = (a, b) => Math.round(1.25 * Math.hypot((a[1] - b[1]) / 1e7 * 73.2, (a[2] - b[2]) / 1e7 * 111.2));
-/** odmena podľa vzdialenosti tak, ako ju počíta server */
-const odmena = (m) => { const s = sadzba(m.druh), a = stanica(m.zac), b = stanica(m.ciel), f = (k) => [80 + k * s.eur, 40 + k * s.xp]; if (a && b) { const k = vzdial(a, b); return { km: k + ' km', eur: suma(m.eur || f(k)[0]), xp: (m.xp || f(k)[1]) + ' XP' }; } const x = f(m.kmod), y = f(m.kmdo); return { km: m.kmod + ' až ' + m.kmdo + ' km', eur: m.eur ? suma(m.eur) : suma(x[0]) + ' až ' + suma(y[0]), xp: (m.xp || x[1] + ' až ' + y[1]) + ' XP' }; };
+/** približná odmena podľa vzdialenosti; server ju počíta z dĺžky trasy po koľajach */
+const odmena = (m) => { const s = sadzba(m.druh), a = stanica(m.zac), b = stanica(m.ciel), f = (k) => [80 + k * s.eur, 40 + k * s.xp]; if (a && b) { const k = vzdial(a, b); return { km: 'asi ' + k + ' km', eur: (m.eur ? '' : 'asi ') + suma(m.eur || f(k)[0]), xp: (m.xp ? '' : 'asi ') + (m.xp || f(k)[1]) + ' XP' }; } const x = f(m.kmod), y = f(m.kmdo); return { km: m.kmod + ' až ' + m.kmdo + ' km', eur: m.eur ? suma(m.eur) : suma(x[0]) + ' až ' + suma(y[0]), xp: (m.xp || x[1] + ' až ' + y[1]) + ' XP' }; };
 
 // ---------------------------------------------------------------- polia formulára; data-p = cesta v objekte
 const pole = (n, h, pod = '', c = '') => `<div class="mi-pole ${c}"><label>${n}${h}</label>${pod ? `<small>${pod}</small>` : ''}</div>`;

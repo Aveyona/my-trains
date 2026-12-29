@@ -144,6 +144,42 @@ function mytn_vzd( $x1, $y1, $x2, $y2 ) {
 	return hypot( ( $x1 - $x2 ) * 73.2, ( $y1 - $y2 ) * 111.2 );
 }
 
+/**
+ * Dĺžka najkratšej trasy medzi stanicami v km po koľajach, bez zmeny smeru cestou, rovnako ako ciel() v src/misie.js.
+ * Keď trasa v grafe nie je, odhadne sa zo vzdušnej čiary.
+ */
+function mytn_trasa_km( $z, $c ) {
+	static $g = null;
+	if ( null === $g ) {
+		$j = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/mapa-sr.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$g = is_array( $j ) && isset( $j['g'] ) ? $j['g'] : array();
+	}
+	$d = array( 2 * $z => 0, 2 * $z + 1 => 0 );
+	$h = new SplPriorityQueue();
+	$h->setExtractFlags( SplPriorityQueue::EXTR_BOTH );
+	$h->insert( 2 * $z, 0 );
+	$h->insert( 2 * $z + 1, 0 );
+	while ( ! $h->isEmpty() ) {
+		$q = $h->extract();
+		$k = $q['data'];
+		if ( -$q['priority'] > $d[ $k ] ) {
+			continue;
+		}
+		if ( $k >> 1 === $c ) {
+			return max( 1, (int) round( $d[ $k ] / 1000 ) );
+		}
+		foreach ( $g[ $k >> 1 ][ $k & 1 ] ?? array() as $s ) {
+			$v = $d[ $k ] + $s[1];
+			if ( ! isset( $d[ $s[0] ] ) || $v < $d[ $s[0] ] ) {
+				$d[ $s[0] ] = $v;
+				$h->insert( $s[0], -$v );
+			}
+		}
+	}
+	$s = mytn_stanice_siet();
+	return max( 1, (int) round( 1.25 * mytn_vzd( $s[ $z ][1] / 1e7, $s[ $z ][2] / 1e7, $s[ $c ][1] / 1e7, $s[ $c ][2] / 1e7 ) ) );
+}
+
 /** Hlásil hráč v posledných 40 s polohu pri stanici? */
 function mytn_pri_stanici( $uid, $c, $now ) {
 	global $wpdb;
@@ -264,7 +300,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		if ( ! isset( MYTN_MISIE[ $druh ], $st[ $z ], $st[ $c ] ) || $z === $c ) {
 			return new WP_Error( 'misia', 'Takúto misiu server nepozná.', array( 'status' => 400 ) );
 		}
-		$km = (int) round( 1.25 * mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) );
+		$km = mytn_trasa_km( $z, $c );
 		$p  = mytn_misia_druh( $druh );
 		$vl = null; // misia z editora
 		$eur = 80 + $km * $p[0];

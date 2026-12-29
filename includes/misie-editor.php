@@ -37,6 +37,19 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', $o, false );
 } );
 
+/** Udalosť s toaletou sa volala rovnako ako iná udalosť, „Čierny pasažier“; raz sa premenuje aj v uloženom nastavení. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_mena' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_mena', 1 );
+	$o = mytn_misie_moje();
+	if ( 'Čierny pasažier' === ( $o['bocne']['xrevizor']['n'] ?? '' ) ) {
+		$o['bocne']['xrevizor']['n'] = 'Zamknutá toaleta';
+		update_option( 'mytn_misie_moje', $o, false );
+	}
+}, 11 );
+
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
 	return is_numeric( $v ) ? max( $lo, min( $hi, (int) round( (float) $v ) ) ) : $d;

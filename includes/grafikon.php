@@ -52,12 +52,27 @@ function mytn_zasahy_od( $zv, $now ) {
 	return $o;
 }
 
-/** Vlak z grafikonu so skutočnými časmi (ms) alebo null. Výpočet je rovnaký ako v src/grafikon.js. */
-function mytn_gvd( $gvd ) {
+function mytn_gvd_subor() {
 	static $g = null;
 	if ( null === $g ) {
 		$g = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/grafikon.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
+	return $g;
+}
+
+/** Dĺžka trate medzi susednými stanicami vlaku v km, rovnako ako trat() v src/grafikon.js; bez záznamu vzdušná čiara. */
+function mytn_gvd_trat( $st, $a, $b ) {
+	$g = mytn_gvd_subor()['g'][ $a . '-' . $b ] ?? array();
+	$d = 0;
+	for ( $i = 2, $n = count( $g ); $i < $n; $i += 2 ) {
+		$d += hypot( $g[ $i ] / 1e4 * 73.2, $g[ $i + 1 ] / 1e4 * 111.2 );
+	}
+	return $d ? $d : mytn_gvd_km( $st, $a, $b );
+}
+
+/** Vlak z grafikonu so skutočnými časmi (ms) alebo null. Výpočet je rovnaký ako v src/grafikon.js. */
+function mytn_gvd( $gvd ) {
+	$g   = mytn_gvd_subor();
 	$den = intdiv( (int) $gvd, 10000 );
 	$t   = $g['tr'][ (int) $gvd % 10000 ] ?? null;
 	if ( isset( $g['mim'] ) && (int) $gvd % 10000 >= $g['mim'] && ! mytn_mimoriadnosti()['naklad'] ) {
@@ -139,9 +154,9 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0 ) {
 	$km = 0;
 	$kon = mytn_zmena_koniec( $uid, $gvd, $od, $n );
 	for ( $i = $od + 1; $i <= $kon; $i++ ) {
-		$km += mytn_gvd_km( $st, $v['z'][ $i - 1 ]['st'], $v['z'][ $i ]['st'] );
+		$km += mytn_gvd_trat( $st, $v['z'][ $i - 1 ]['st'], $v['z'][ $i ]['st'] );
 	}
-	$km   = max( 1, (int) round( $km * 1.08 ) );
+	$km   = max( 1, (int) round( $km ) );
 	$druh = mytn_gvd_druh( $v['typ'] );
 	$p    = mytn_misia_druh( $druh );
 	$zam  = mytn_kariera_chyba( $uid, $druh, $km );

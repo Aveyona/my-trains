@@ -26,6 +26,8 @@ Hotové 29. 12. v `src/spoluhraci.js`. Peší hráč vonku sa kreslil už predt�
 Ostáva: poloha chodí asi raz za 3 sekundy. Plynulejší pohyb cez server premávky by potreboval zmenu v `server/premavka/zive.mjs` a v `posliZivo()`.
 
 ### Lepšie misie a Hermes (zadal majiteľ 28. 12., zatiaľ len plán)
+Spoločný plán obtiažnosti, tém a Hermesa je v `plan-misie.md`, ďalej sa upravuje len tam.
+
 **Čo chce majiteľ:** misie sa opakujú. Hermes ich má náhodne vytvárať, dohliadať na automatické vlaky a ovládať automatické výhybky. Zároveň chce pridať témy zo zoznamu nižšie.
 
 **Môj návrh, na ktorý ešte neodpovedal:**
