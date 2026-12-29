@@ -16,6 +16,9 @@ const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72
 /** dvere predlohy stanice vo svete [x, z, polovica šírky] */
 const dvereVo = (m, net) => { const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, X = net.X(m.p[0]), Z = net.Z(m.p[1]); return m.vchody.map(([d, k, u, w]) => { const [a, b] = d === 'N' || d === 'S' ? [u, k] : [k, u]; return [X + a * ux - b * uz, Z + a * uz + b * ux, w / 2]; }); };
 const NIC = { prek: [], stojan: null };
+/** sklon auta podľa terénu pod kolesami; Y(x, z) = výška */
+const naklon = (c, Y) => { const s = -Math.sin(c.a), k = -Math.cos(c.a), h = (a, b) => Y(c.x + s * a - k * b, c.z + k * a + s * b); c.p = Math.atan2(h(1.4, 0) - h(-1.4, 0), 2.8); c.r = Math.atan2(h(0, 0.78) - h(0, -0.78), 1.56); };
+
 export class Okolie {
   constructor(scene, net, land) { Object.assign(this, { scene, net, land }); this.d = new Map(); land.okolie = this; this.fl = new Flota(scene, 420); this.doma = new PriDomoch(net, land); }
   reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.doma.reset(); this.kde = this.cam = null; this.land.extra = null; this.land.over = []; this.land.vysadba = []; }
@@ -67,8 +70,8 @@ export class Okolie {
       const [x, z] = this.xy(q.p); let h = null, D = 12; for (const c of this.land.ch.values()) for (const e of c.hs) { const m = Math.hypot((e.x0 + e.x1) / 2 - x, (e.z0 + e.z1) / 2 - z); if (m < D) { D = m; h = e; } } if (!h) continue; let B = null; for (let i = 0; i < h.n; i++) { const p = [h.g[2 * i], h.g[2 * i + 1]], r = [h.g[2 * i + 2], h.g[2 * i + 3]], l = Math.hypot(r[0] - p[0], r[1] - p[1]); if (l < 5) continue; const mx = (p[0] + r[0]) / 2, mz = (p[1] + r[1]) / 2; let nx = (r[1] - p[1]) / l, nz = -(r[0] - p[0]) / l; if ((mx - (h.x0 + h.x1) / 2) * nx + (mz - (h.z0 + h.z1) / 2) * nz < 0) { nx = -nx; nz = -nz; } const g = this.land.at(mx + nx * 6, mz + nz * 6), sc = l * 0.1 + (g && g[1] + g[2] + g[3] < 200 ? 5 : 0) + (Math.hypot(mx - ox, mz - oz) < Math.hypot(x - ox, z - oz) ? 1 : 0); if (!B || sc > B.sc) B = { sc, mx, mz, nx, nz, l }; } if (!B) continue;
       const W = Math.min(B.l * 0.7, 1.4 + q.n.length * 0.17, 6), m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 0.15 + 0.25), textMat(q.n, { bg: '#f2efe4', fg: '#22301f', h: Math.round(1024 * (W * 0.15 + 0.25) / W) })); m.position.set(B.mx + B.nx * 0.14 - ox, Y(B.mx + B.nx, B.mz + B.nz) + 2.95, B.mz + B.nz * 0.14 - oz); m.rotation.y = Math.atan2(B.nx, B.nz); G.add(m); }
     const m = new THREE.Mesh(b.build(), this.land.deckM); m.castShadow = m.receiveShadow = true; G.add(m);
-    for (const c of o.cars) { const s = -Math.sin(c.a), k = -Math.cos(c.a), h = (a, b) => Y(c.x + s * a - k * b, c.z + k * a + s * b); c.p = Math.atan2(h(1.4, 0) - h(-1.4, 0), 2.8); c.r = Math.atan2(h(0, 0.78) - h(0, -0.78), 1.56); }
-    obsad(o.cars, this.cas ? this.cas() : 0, this.hod(), { x: 1e9, z: 1e9 }); for (const c of o.cars) o.ed.push({ d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
+    for (const c of o.cars) naklon(c, Y);
+    obsad(o.cars, this.cas ? this.cas() : 0, this.hod(), { x: 1e9, z: 1e9 }); for (const c of o.cars) o.ed.push(c.ed = { d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); o.ak = undefined; o.at = -1; /* autá sú znova na pôvodných miestach, treba ich hneď porovnať s domami */ this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
   }
   vsetkyAuta() { return [...[...this.d.values()].flatMap((q) => q.cars || []), ...this.doma.L]; }
   /** prekážky a stojan pred stanicou i: ľudia sa im vyhnú, bicykle stoja v stojane */
@@ -90,7 +93,8 @@ export class Okolie {
   auta(o, s) {
     const L = this.land; if (!o.cars || !o.cars.length || (o.at = (o.at || 0) + 1) % 30) return; let k = 0; const a = Math.floor(s.x / 200), b = Math.floor(s.z / 200); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const c = L.ch.get(i + ',' + j); if (c) k += c.hs.length + 1; } if (k === o.ak) return; o.ak = k; let zm = false;
     const zle = (x, z, u) => { const sx = -Math.sin(u), sz = -Math.cos(u); return [-2, 0, 2].some((e) => L.vDome(x + sx * e, z + sz * e, 1.1)); };
-    o.cars = o.cars.filter((c) => { if (!zle(c.x, c.z, c.a)) return true; zm = true; for (let r = 1.5; r < 14; r += 1.5) for (let q = 0; q < 12; q++) { const x = c.x + Math.cos(q * Math.PI / 6) * r, z = c.z + Math.sin(q * Math.PI / 6) * r; if (this.net.near(x, z, 6) < 5.5 || zle(x, z, c.a) || o.cars.some((e) => e !== c && Math.hypot(e.x - x, e.z - z) < 2.6)) continue; c.x = x; c.z = z; c.y = L.y(x, z, c.y) + 0.04; return true; } return false; });
+    const cesta = (x, z, u) => this.cesty && this.cesty.lines && this.doma.naCeste(x, z, -Math.sin(u), -Math.cos(u), this.cesty.lines);
+    o.cars = o.cars.filter((c) => { if (!zle(c.x, c.z, c.a)) return true; zm = true; for (let r = 1.5; r < 14; r += 1.5) for (let q = 0; q < 12; q++) { const x = c.x + Math.cos(q * Math.PI / 6) * r, z = c.z + Math.sin(q * Math.PI / 6) * r; if (this.net.near(x, z, 6) < 5.5 || zle(x, z, c.a) || o.cars.some((e) => e !== c && Math.hypot(e.x - x, e.z - z) < 2.6) || cesta(x, z, c.a)) continue; c.x = x; c.z = z; c.y = L.y(x, z, c.y) + 0.04; naklon(c, (a, b) => L.y(a, b, c.y)); if (c.ed) Object.assign(c.ed, { x, y: c.y, z }); return true; } if (o.ed) o.ed = o.ed.filter((e) => e !== c.ed); return false; });
     if (zm) { const st = o.s || s; this.kresliAuta(st.x, st.z); }
   }
 }
