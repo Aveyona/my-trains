@@ -30,6 +30,8 @@ Pylón, laná a tanier UFO sú hotové z iného vlákna (0.479.0, `src/kostoly.j
 - **Pozor:** vynechanie pilierov nad vodou by zmenilo všetky mosty cez rieky. Bezpečnejšie je to nastaviť len pre Most SNP. Laná sa výške vozovky prispôsobia samy (`naMost()`), po zmene skontrolovať aj nájazdy na oboch brehoch a cesty pod mostom.
 
 ### Kontrola mapy
+**29. 12. 2026: opravené, v `assets/kontrola.json` ostalo 9 miest.** Dvojité budovy (aj z dvoch štvorcov) sa nekreslia, stožiare a stĺpy brán sa po načítaní mapy presunú von z domov, koľaj vchádza do haly bránou a cesta popod dom prejazdom (`src/brany.js`). Zostáva: Nováky 48.71798, Podbiel a Spišská Belá (prístavby, vyzerajú správne), Polomka a Tlmače 48.29224 (koľaj zachádza pár metrov do haly), Svrčinovec a Žilina (návestidlo na kraji cesty), Petržalka 48.12134 (návestidlo pod strechou stanice), Lisková (auto v dome, patrí k autám). Ďalej je pôvodný stav z 28. 12.
+
 Stránka v administrácii ukazuje 44 miest a žiadne nie je odškrtnuté. Zoznam je z verzie 0.360.0. Zmerané 28. 12. na všetkých 44 miestach: **38 chýb trvá, 6 sa už nenašlo**. Zoznam `assets/kontrola.json` som neprepisoval.
 
 Už sa nenašli: Bratislava hlavná stanica 48.15547, 17.11087 (budovy cez seba), Zvolenská Slatina 48.55956, 19.25801 (budovy cez seba), Šaštín-Stráže 48.63754, 17.13874 (budovy cez seba), Piešťany 48.59563, 17.81457 (stožiar v budove), Prešov 48.98226, 21.2497 (stožiar v budove), Zvolen nákladná stanica 48.57305, 19.14077 (stožiar v budove). Pred odškrtnutím sa na ne pozrieť v editore.
