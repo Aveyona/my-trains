@@ -9,7 +9,7 @@ import { zasnez } from './rocne.js';
 import { textura } from './modely/stanice/spolocne.js';
 import { ZVONY } from './zvony.js';
 
-/** zvýšiť pri zmene údajov */ const VER = 12;
+/** zvýšiť pri zmene údajov */ const VER = 13;
 const SKLO = 0x1e2a33, RAM = 0xf3efe6, KAMEN = 0xb9b2a4, DVERE = 0x4a2f1f, ZLATA = 0xc9a24a, TMAVA = 0x2a2624, B8 = Math.SQRT2 - 1;
 const STENY = [0xf1ece0, 0xf6f4ee, 0xeedfb4, 0xe9d6a6, 0xe6c98f, 0xdcc7a4, 0xe3dccd, 0xc9bfae, 0xb09c84, 0xa8604a, 0x6b4a32, 0xdfe4e2, 0xe8c9b0];
 const STRECHY = [0x9a4a35, 0xb0563c, 0x7c3f30, 0x5d3a2c, 0x54504c, 0x3f4144, 0x6e7072, 0x9b9c9a, 0xc4c5c2, 0x7fa593, 0x5f8d7c, 0x4d6a5c, 0x8a3040, 0x4f6472, 0x7d6a55, 0xa2927c];
@@ -61,8 +61,8 @@ function postavInu(q) {
   } else { kuzel(A, A * 1.08, -4, C - 4, ste); kuzel(B, A, C - 4, C, ste); kuzel(B, B, C, D, ste); kuzel(B * 1.02, B * 1.02, D - 2.6, D - 1.2, 0x2c363d); kuzel(B * 1.03, B * 1.03, D, D + 0.5, fr - 1); kuzel(2.6, 2.6, D + 0.5, veze[0][4] / 10, ste, 16); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; b.box(Math.cos(a) * A * 1.03, (C - 4) / 2, Math.sin(a) * A * 1.03, 0.5, C - 4, 0.5, fr - 1, -a); } }
   const g = b.build(), u = new Float32Array(g.attributes.position.count * 2).fill(0.013); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); const o = new THREE.Mesh(g, k > 1 ? materialy().stenaTma : materialy().stena); o.castShadow = o.receiveShadow = true; G.add(o); G.rotation.y = -uhol / 10 * Math.PI / 180; G.userData.veze = []; return G;
 }
-/** model kostola; q = záznam z údajov, vráti skupinu (y = 0 na teréne) a miesta veží so zvonmi */
-export function postavKostol(q) {
+/** model kostola; q = záznam z údajov, zaklad = hĺbka múrov pod terénom, vráti skupinu (y = 0 na teréne) a miesta veží so zvonmi */
+export function postavKostol(q, zaklad = 4.5) {
   if ((q[4] & 7) === 6) return postavInu(q);
   const [lo, la, , uhol, sl, fs, fr, fh, casti, veze] = q, h0 = hash2(lo & 0xffff, la & 0xffff), sloh = sl & 7, kriz = sl >> 3, S = new Plochy(9), R = new Plochy(3.2), b = new Builder(), drevo = sloh === 4;
   const stena = drevo ? 0x6b4a32 : fs ? (fs > 255 ? fs - 256 : STENY[(fs - 1) % STENY.length]) : STENY[[0, 1, 2, 3, 0, 5, 6, 1, 4, 0, 2, 12, 0, 3, 1, 6][h0 & 15]], strecha = fr ? fr - 1 : STRECHY[[0, 1, 2, 0, 3, 4, 6, 0][h0 >> 4 & 7]], helma = fh ? fh - 1 : fr && (h0 >> 8) % 3 ? strecha : STRECHY[[4, 9, 5, 10, 6, 2, 11, 4][h0 >> 8 & 7]], RA = drevo ? 0x8a6a4a : new THREE.Color(stena).getHSL({}).l > 0.86 ? 0xd8cfbd : RAM;
@@ -77,7 +77,7 @@ export function postavKostol(q) {
   const hodiny = (x, y, z, n, r) => { const k = (rr, o, c) => { const t = [-n[1], n[0]], B = []; for (let i = 0; i < 20; i++) B.push([x + t[0] * Math.cos(i * Math.PI / 10) * rr + n[0] * o, y + Math.sin(i * Math.PI / 10) * rr, z + t[1] * Math.cos(i * Math.PI / 10) * rr + n[1] * o]); for (let i = 1; i < 19; i++) S.tri(B[0], B[i], B[i + 1], [n[0], 0, n[1]], c); }; k(r, 0.06, 0x3a352e); k(r * 0.88, 0.09, 0xf4f1e6); const t = [-n[1], n[0]]; for (const [a, l] of [[0.9, 0.52], [2.3, 0.74]]) b.rod([x + n[0] * 0.12, y, z + n[1] * 0.12], [x + n[0] * 0.12 + t[0] * Math.cos(a) * r * l, y + Math.sin(a) * r * l, z + n[1] * 0.12 + t[1] * Math.cos(a) * r * l], 0.045, 0x1c1a18, 4); };
   const krizik = (x, y, z, v, naprieč) => { if (kriz === 2 || kriz === 4) { b.rod([x, y, z], [x, y + v * 0.8, z], 0.05, ZLATA, 5); return; } const g = kriz ? ZLATA : h0 & 512 ? ZLATA : 0x3a3a3a, r = Math.max(0.045, v * 0.032), u = v * 0.27, A = (s) => (naprieč ? [x, 0, z + s] : [x + s, 0, z]), pr = (yy, d, sk = 0) => { const p = A(-d), c = A(d); b.rod([p[0], yy + sk, p[2]], [c[0], yy - sk, c[2]], r, g, 4); }; b.rod([x, y, z], [x, y + v, z], r, g, 5); if (kriz === 3) { b.box(x, y + v, z, 0.5, 0.35, 0.06, g, naprieč ? Math.PI / 2 : 0); return; } pr(y + v * 0.68, u); if (kriz === 1) { pr(y + v * 0.86, u * 0.55); pr(y + v * 0.36, u * 0.6, v * 0.06); } };
   for (const c of C) for (const s of c.H) s.spoj = s.stit && vMure((s.a[0] + s.c[0]) / 2 + s.n[0] * 0.5, c.e - 0.6, (s.a[1] + s.c[1]) / 2 + s.n[1] * 0.5, c); // štít, na ktorý nadväzuje ďalšia časť
-  const dolu = -4.5;
+  const dolu = -zaklad;
   // lode, kňazisko a prístavby: steny až po strechu, strecha má sklon od každej vonkajšej hrany dovnútra
   for (const c of C) {
     for (const s of c.H) {
@@ -157,6 +157,6 @@ export class Kostoly {
     if ((this.cas += dt) < 0.25 || !this.L.length) return; this.cas = 0; const pl = DOHLAD.value = land.full ? 1 : 0.55; let naj = null, m = 1e9;
     for (const k of this.L) { const d = Math.hypot(k.x - cam.x, k.z - cam.z); if (d > k.R * pl * (k.g ? 1.06 : 1)) { if (k.g) this.zrus(k); continue; } if (land.up && land.up.skr('dom', k.ax, k.az)) { this.zrus(k); continue; } if (!k.g) { if (d < m) { m = d; naj = k; } continue; } const a = land.at(k.x, k.z), y = a ? a[0] : k.y; if (Math.abs(k.g.position.y - y) > 0.02) k.g.position.y = y; if (k.g.userData.lana) this.naMost(k.g, land); }
     if (!naj || this.world.oblasti.some((o) => vn(o, naj.x, naj.z))) { if (naj) naj.R = 0; return; } // miesto, kde už stojí vlastný model
-    const k = naj, a = land.at(k.x, k.z), g = k.g = postavKostol(k.q); g.position.set(k.x, a ? a[0] : k.y, k.z); g.updateMatrixWorld(); g.traverse((o) => { if (o.isMesh) dohlad(o.geometry, k.R); }); this.G.add(g); const c = Math.cos(-g.rotation.y), s = Math.sin(-g.rotation.y); for (const [x, z] of g.userData.veze) { const X = k.x + x * c - z * s, Z = k.z + x * s + z * c; ZVONY.set(Math.round(X / 8) + ':' + Math.round(Z / 8), [X, Z]); }
+    const k = naj, a = land.at(k.x, k.z), lo = Math.min(...k.O.flat().map((p) => (land.at(p[0], p[1]) || a || [k.y])[0])), g = k.g = postavKostol(k.q, Math.max(4.5, (a ? a[0] : k.y) - lo + 1)); /* na zráze siaha základ až po terén */ g.position.set(k.x, a ? a[0] : k.y, k.z); g.updateMatrixWorld(); g.traverse((o) => { if (o.isMesh) dohlad(o.geometry, k.R); }); this.G.add(g); const c = Math.cos(-g.rotation.y), s = Math.sin(-g.rotation.y); for (const [x, z] of g.userData.veze) { const X = k.x + x * c - z * s, Z = k.z + x * s + z * c; ZVONY.set(Math.round(X / 8) + ':' + Math.round(Z / 8), [X, Z]); }
   }
 }
