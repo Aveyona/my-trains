@@ -36,14 +36,16 @@ Pri každom bode je napísané, či ho zadal majiteľ **[Z]**, alebo je to návr
 ## Kroky
 Kroky 1 až 6 tvoria zadanie, každý sa dá vydať samostatne. Krok 7 je návrh navyše a nadväzuje naň časť B.
 
-### 1. Oprava dnešných chýb [N]
+### 1. Oprava dnešných chýb [N] (hotové 29. 12. 2026, čaká na vydanie)
 - Odmena v ponuke a odmena zo servera sa budú rátať z rovnakej vzdialenosti. Dnes „Zemplínčania do mesta“ ukazujú 1 800 €, základ zo servera je 1 232 €.
 - Dve rôzne udalosti sa volali „Čierny pasažier“. Tá s toaletou bude „Zamknutá toaleta“.
 - Pri misii bude napísané, ako dlho trvá.
 - **Hráč uvidí:** správnu odmenu a čas ešte pred prijatím misie.
 - **Oblasť:** misie.
 
-### 2. Výber obtiažnosti a násobok [Z]
+### 2. Výber obtiažnosti a násobok [Z] (hotové 29. 12. 2026, vypnuté)
+Zapína sa v administrácii: Misie, záložka so sadzbami, „Ukázať výber obtiažnosti hráčom“. Hodnoty sú v `MYTN_OBTIAZNOST` (`includes/misie-editor.php`). Podiel výpravcu a príplatok za zmenu sa rátajú bez násobku.
+
 - Prepínač Ľahká, Normálna, Náročná pri výbere misie, hra si zapamätá poslednú voľbu.
 - Obtiažnosť sa určí pri prijatí a počas jazdy sa nemení. Uloží ju server a odmenu násobí sám, aby sa nedala podvrhnúť.
 - Platí pre misie a vlaky z poriadku. Preteky, posun a zmena ostanú, ako sú. [N]
@@ -52,7 +54,7 @@ Kroky 1 až 6 tvoria zadanie, každý sa dá vydať samostatne. Krok 7 je návrh
 - **Hráč uvidí:** pri každej misii odmenu už vynásobenú a krátky popis obtiažnosti.
 - **Oblasť:** misie. Kým nie sú hotové kroky 3 až 6, prepínač sa hráčom neukáže, inak by dostali 5× odmenu za dnešnú jazdu.
 
-### 3. Prekážky podľa obtiažnosti [Z]
+### 3. Prekážky podľa obtiažnosti [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
 - Ľahká: žiadny chodec, uviaznuté auto, zver ani pracovná čata. Vypnú sa aj udalosti so srnkami a snehom na trati. Udalosti vo vozňoch ostanú. [N]
 - Normálna aj náročná: tak často ako dnes. Viac by bolo podľa majiteľa už extrémne. [Z, 29. 12. 2026]
 - Skutočné vlaky, návestidlá a nehody iných hráčov ostanú vždy, sú spoločné pre všetkých.

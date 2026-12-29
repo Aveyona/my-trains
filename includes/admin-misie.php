@@ -19,6 +19,7 @@ add_action( 'admin_enqueue_scripts', function () {
 		'hlavne'  => (object) $o['hlavne'],
 		'bocne'   => (object) $o['bocne'],
 		'druhy'   => (object) $o['druhy'],
+		'obt'     => $o['obt'],
 		'supravy' => mytn_supravy(),
 		'stanice' => array_map( fn( $s ) => array( $s[0], $s[1], $s[2], empty( $s[3] ) ? 0 : 1 ), mytn_stanice_siet() ),
 	), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ';', 'before' );

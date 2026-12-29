@@ -2,6 +2,7 @@
 // Odmenu a najkratší čas stráži server (includes/udalosti.php). Nová udalosť = nový záznam v UDALOSTI a v MYTN_UDALOSTI.
 import { suma } from './misie.js';
 import { CO } from './bocne.js';
+import { PREKAZKY } from './obtiaznost.js';
 
 /** kde: stanica = najbližšia vhodná stanica, trat = mimo stanice, hned = čo najskôr kdekoľvek; stoj = sekundy státia; lim = najvyššia rýchlosť; plyn = bez prudkého brzdenia; do = koľko sekúnd je na príchod navyše
     volba = rozhodnutie počas státia: [text, [tlačidlo, sekundy navyše, vyššia odmena], [tlačidlo]]; konce = ako to dopadlo, konceB = po dôkladnejšom riešení */
@@ -34,6 +35,8 @@ export class Udalosti {
     this.h = h; this.T = 0; this.u = null; this.jazda = 0; this.dal = 100 + Math.random() * 80; this.tH = 0; this.posl = ''; const E = (this.el = document.createElement('div')); E.className = 'mt-ud'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E);
     E.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { this.volba(+b.dataset.v); b.blur(); } });
   }
+  /** ľahká misia: bez udalostí s prekážkou na trati */
+  get bezP() { return !!(this.h.bezPrek && this.h.bezPrek()); }
   get bezi() { return !!this.u; }
   /** počas zásahu sprievodca nevypraví vlak */
   get drzi() { return !!(this.u && this.u.faza === 'stoji'); }
@@ -42,7 +45,7 @@ export class Udalosti {
   pred() { const { I, net } = this.h, o = []; for (const p of I.path || []) for (const q of net.onEdge.get(p.e) || []) { const d = p.d0 + (q.s - p.from) * p.sign; if (d > 0 && d >= p.d0 && d <= p.d0 + p.len && !/^Výhybňa/.test(net.stations[q.st].name) && !o.some((x) => x.st === q.st)) o.push({ st: q.st, d }); } return o.sort((a, b) => a.d - b.d); }
   /** vyvolá udalosť; vráti false, keď teraz nie je kde */
   vyvolaj(typ, hned) {
-    const { S, net } = this.h, V = this.h.vlak(), os = V.vezie, nak = V.voz.length && !os, ur = this.h.uroven(), K = Object.keys(UDALOSTI).flatMap((k) => { const q = UDALOSTI[k]; return (q.uroven || 1) > ur || (q.bocna && !q.vl && !hned && this.h.gvd()) || (q.stan && !this.pred().some((x) => net.stations[x.st].name === q.stan)) ? [] : Array(q.vaha || (q.bocna ? 2 : 1)).fill(k); }).filter((k) => { /* bočné misie sú v losovaní dvakrát, vlak podľa poriadku ich ponúka sám */ const v = UDALOSTI[k].v; return v === 'vs' ? V.voz.length : v === 'os' ? os : nak; }), brz = Math.max(1500, S.v * S.v / (2 * (this.Turbo ? 1.5 : 0.45)) + 500); let k = typ && UDALOSTI[typ] ? typ : nah(K.filter((x) => x !== this.posl).length ? K.filter((x) => x !== this.posl) : K); if (!k) return false;
+    const { S, net } = this.h, V = this.h.vlak(), os = V.vezie, nak = V.voz.length && !os, ur = this.h.uroven(), K = Object.keys(UDALOSTI).flatMap((k) => { const q = UDALOSTI[k]; return (q.uroven || 1) > ur || (q.bocna && !q.vl && !hned && this.h.gvd()) || (this.bezP && PREKAZKY.includes(k)) || (q.stan && !this.pred().some((x) => net.stations[x.st].name === q.stan)) ? [] : Array(q.vaha || (q.bocna ? 2 : 1)).fill(k); }).filter((k) => { /* bočné misie sú v losovaní dvakrát, vlak podľa poriadku ich ponúka sám */ const v = UDALOSTI[k].v; return v === 'vs' ? V.voz.length : v === 'os' ? os : nak; }), brz = Math.max(1500, S.v * S.v / (2 * (this.Turbo ? 1.5 : 0.45)) + 500); let k = typ && UDALOSTI[typ] ? typ : nah(K.filter((x) => x !== this.posl).length ? K.filter((x) => x !== this.posl) : K); if (!k) return false;
     let q = UDALOSTI[k], ciel = null; if (q.kde === 'stanica') { ciel = this.pred().find((x) => x.d > brz && (!q.stan || net.stations[x.st].name === q.stan)); if (!ciel) { if (typ) return false; const l = K.filter((x) => UDALOSTI[x].kde !== 'stanica' && (UDALOSTI[x].kde !== 'brzda' || S.v > 8)); if (!hned || !l.length) return false; k = nah(l); q = UDALOSTI[k]; } } if (q.kde === 'brzda' && S.v < 8) return hned && !typ ? this.vyvolaj('dym', 1) : false;
     if (q.t.includes('@')) q = { ...q, t: q.t.replace('@', nah(CO)) }; this.posl = k; this.u = { k, q, faza: q.kde === 'brzda' ? 'cesta' : 'ponuka', st: ciel ? ciel.st : -1, d: ciel ? ciel.d : 0, od: this.T, g: 0, treba: q.stoj, min: 1e9, zle: 0, bonus: 0 }; const u = this.u; u.kam = ciel ? 'v stanici ' + net.stations[ciel.st].name : q.kde === 'trat' ? 'na trati mimo stanice' : 'čo najskôr'; if (q.do !== undefined) u.cas = q.kde === 'hned' ? q.do : Math.round(ciel.d / Math.max(17, Math.min(28, this.h.I.lim / 3.6 * 0.75))) + q.do;
     this.h.radio(q.kto, q.t + (q.kde === 'brzda' ? '' : ciel ? ` Najbližšia vhodná stanica je ${net.stations[ciel.st].name}.` : '')); this.h.snd.beep(1040, 0.18); setTimeout(() => this.h.snd.beep(1040, 0.18), 260); if (q.kde === 'brzda') { this.prijmi(); this.h.brzda(); } this.kresli(1); return true;
@@ -61,7 +64,7 @@ export class Udalosti {
   }
   krok(dt) {
     this.T += dt; /* vlastné hodiny: herný čas sa online zosúlaďuje so skutočným */ const { S, net, center } = this.h, u = this.u; if (!S.run || S.sleduj || S.havaria) { if (u || this.vys) { this.u = this.vys = null; this.el.hidden = true; this.h.zasah.reset(); } return; }
-    if (!u) { if (this.vys && this.T > this.vys.t) { this.vys = null; this.el.hidden = true; } if (Math.abs(S.v) > 6) this.jazda += dt; if (this.jazda > this.dal && !this.vys && this.h.zap()) { const P = this.h.pridelene(), i = P.findIndex((k) => UDALOSTI[k] && this.vyvolaj(k)); if (i >= 0) P.splice(i, 1); else if (!this.vyvolaj()) this.dal = this.jazda + 15; } return; }
+    if (!u) { if (this.vys && this.T > this.vys.t) { this.vys = null; this.el.hidden = true; } if (Math.abs(S.v) > 6) this.jazda += dt; if (this.jazda > this.dal && !this.vys && this.h.zap()) { const P = this.h.pridelene(), i = P.findIndex((k) => UDALOSTI[k] && !(this.bezP && PREKAZKY.includes(k)) && this.vyvolaj(k)); if (i >= 0) P.splice(i, 1); else if (!this.vyvolaj()) this.dal = this.jazda + 15; } return; }
     const q = u.q, v = Math.abs(S.v), kmh = v * 3.6, stoji = v < 0.05; if (u.faza === 'ponuka') { if (this.T - u.od > 40) return this.koniec(q.bocna ? 'Neodpovedal si, misiu dostane iný vlak.' : 'Neodpovedal si, vybaví to sprievodca.', ''); this.kresli(); return; }
     this.h.zasah.postup = u.faza === 'stoji' ? u.g / u.treba : 0; this.h.zasah.sleduj(u, dt); const s = u.st >= 0 ? net.stations[u.st] : null, r = s ? Math.hypot(s.x - center.x, s.z - center.z) : 0; if (u.faza === 'cesta') {
       if (u.cas !== undefined && this.T - u.od > u.cas) return this.neuspech(q.tim === 'zachranka' ? 'Prišiel si neskoro. Sanitka vlak dobehla na priecestí, všetko dopadlo dobre, ale bez odmeny.' : 'Nestihol si to včas.');
