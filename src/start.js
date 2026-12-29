@@ -14,6 +14,7 @@ export class Start {
     this.r = el('div', 'mt-terc'); this.r.hidden = true; const q = this.q = (s) => E.querySelector(s);
     q('[data-u]').onclick = (e) => { this.urob(); e.target.blur(); }; q('[data-x]').onclick = () => this.preskoc(); q('[data-z]').onclick = (e) => { const o = q('ol'); o.hidden = !o.hidden; e.target.setAttribute('aria-expanded', String(!o.hidden)); e.target.blur(); };
   }
+  /* spec() = údaje práve vedeného rušňa, doplní ich src/pristroje.js */
   get k() { return this.K && this.K[this.i]; }
   /** koľko sekúnd skutočného času trvá alebo trvalo spúšťanie; čakanie na odchod sa už neráta. O toľko sa v náročnej misii posúva odchod. */
   get trvalo() { return this.T0 ? Math.round(((this.T1 || Date.now()) - this.T0) / 1000) : 0; }
@@ -64,7 +65,8 @@ export class Start {
   /** hlasitosť strojov: vypnutý rušeň je tichý */
   get hluk() { const { S } = this.h; return S.start ? (S.vent || (S.hv && this.K && this.K.some((q) => q.druh === 'motor')) ? 1 : S.hv ? 0.4 : 0.03) : 1; }
   krok(dt) {
-    const { S, snd } = this.h; if (S.zbv === undefined) return; const z = S.zbv; S.zbv = Math.max(0, Math.min(1, z + (S.zb ? dt / 5.5 : -dt / 4))); if (z < 1 && S.zbv === 1) snd.hit(0.2, 140); if (z > 0 && S.zbv === 0) snd.hit(0.3, 70); if (S.zbv < 0.98 && S.hv) { S.hv = false; S.power = 0; snd.hit(0.4, 90); }
+    const { S, snd } = this.h; if (S.zbv === undefined || !(dt > 0)) return; /* záporný krok času nesmie spustiť zberač */ const z = S.zbv; S.zbv = Math.max(0, Math.min(1, z + (S.zb ? dt / 5.5 : -dt / 4))); if (z < 1 && S.zbv === 1) snd.hit(0.2, 140); if (z > 0 && S.zbv === 0) snd.hit(0.3, 70);
+    if (this.spec && !this.spec().electric) S.zb = S.zbv = 1; /* naftový motor od zberača nezávisí */ else if (S.zbv < 0.98 && S.hv) { S.hv = false; S.power = 0; snd.hit(0.4, 90); if (!S.start) this.h.toast('Zberač je dole, hlavný vypínač sa vypol a motory nemajú ťah. Zdvihni zberač a vypínač znova zapni.', 'bad'); }
     const k = this.k; if (!k) { this.r.hidden = true; return; } const cas = k.cas || 0.6, d = k.druh; if (this.bezi) this.t += dt;
     if (d !== 'odchod') { if (S.power > 0) { S.power = 0; this.najprv(); } if (S.brake < 3) S.brake = 3; }
     if ((d === 'navestidlo' || d === 'cakaj') && !this.bezi) { this.bezi = true; this.t = 0; }
