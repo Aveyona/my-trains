@@ -4,7 +4,7 @@ Pravidlá sú v tools/kontrola.js. Výsledok: JSON { miesto: [[druh, dĺžka*1e7
 Použitie: python3 tools/kontrola.py vystup.json [diel/počet] [šírka,dĺžka …]   (bez miest prejde všetky stanice zo siete; potrebuje playwright a Chrome)"""
 import http.server, json, os, random, sys, threading, time, glob
 from playwright.sync_api import sync_playwright
-KOR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); von = sys.argv[1]; A = sys.argv[2:]; diel = (0, 1); R = int(os.environ.get('R', 620))
+KOR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); von = sys.argv[1]; A = sys.argv[2:]; diel = (0, 1); R = int(os.environ.get('R', 620)); PX = os.environ.get('HTTPS_PROXY')
 if A and '/' in A[0]: diel = tuple(int(v) for v in A.pop(0).split('/'))
 OK = {json.load(open(f))['nazov']: '/data/stanice/' + os.path.basename(f) for f in glob.glob(KOR + '/data/stanice/*.json')}
 CFG = {'version': 't', 'test': 1, 'track': '/assets/siet/', 'trackVer': '', 'okolia': OK, 'api': '/x', 'spravca': False, 'mapa': {'stv': {}, 'url': '/x/'}, 'nonce': '', 'loginUrl': '', 'hraUrl': '/', 'adminUrl': ''}
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         if n in V: continue
         if b is None or i % 25 == 0:
             if b: b.close()
-            b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+            b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), proxy={'server': PX, 'bypass': '127.0.0.1'} if PX else None, args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         t = time.time(); cx = b.new_context(viewport={'width': 300, 'height': 200}, ignore_https_errors=True); pg = cx.new_page()
         try:
             pg.goto(f'http://127.0.0.1:{P}/e.html#{la},{lo},200,0,1.5'); pg.wait_for_function('window.MYTNED&&MYTNED.ready', timeout=60000)
