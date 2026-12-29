@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.503.0', '29. 12. 2026', 'Mapa Slovenska: vlak, ktorý jazdí automaticky podľa poriadku, si môžeš pozrieť v 3D a potom sa vrátiť k svojej jazde.' ),
 		array( '0.502.0', '29. 12. 2026', 'Uprostred polí už nerastú vymyslené kríky a stromy' ),
 		array( '0.501.0', '29. 12. 2026', 'Nový rušeň 730 Ponorka s kabínou a dvoma pultmi' ),
 		array( '0.500.0', '29. 12. 2026', 'Kostoly, veže a vodojemy majú správnu výšku podľa terénu, kaplnky v lese už nie sú vysoké ako stromy' ),
