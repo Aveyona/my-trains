@@ -57,11 +57,6 @@ const SKUSKY = {
     const M = MYTN, S = M.S, U = M.udal, O = M.online, v = {}; M.start.preskoc(); if (S.start) M.start.zrus(); O.api = async () => ({}); U.h.zap = () => true; U.pred = () => [{ st: 5, d: 4000 }]; S.online = true; S.plne = 1; S.v = 20;
     for (const L of [['strom', 'xcajbur', 'priecestie'], ['xramik1', 'priecestie', 'xoslava'], ['vyluka', 'xlad001', 'lekar']]) for (const k of L) { U.reset(); M.trat.zrus(); const kr = { k, s: '' }, ok = U.vyvolaj(k, 0, kr, '1/3 · '); U.kresli(1); v[k] = [ok, U.u && U.u.faza, U.el.innerText.replace(/\n+/g, ' | ')]; } return { v };
   },
-  /** misie zo sady misie-trat.json: rozbehne sa každá úloha ako krok misie? */
-  pribehy() {
-    const M = MYTN, S = M.S, U = M.udal, O = M.online, v = {}; M.start.preskoc(); if (S.start) M.start.zrus(); O.api = async () => ({}); U.h.zap = () => true; U.pred = () => [{ st: 5, d: 4000 }]; S.online = true; S.plne = 1; S.v = 20;
-    for (const L of [['strom', 'xcajbur', 'priecestie'], ['xramik1', 'priecestie', 'xoslava'], ['vyluka', 'xlad001', 'lekar']]) for (const k of L) { U.reset(); M.trat.zrus(); const kr = { k, s: '' }, ok = U.vyvolaj(k, 0, kr, '1/3 · '); U.kresli(1); v[k] = [ok, U.u && U.u.faza, U.el.innerText.replace(/\n+/g, ' | ')]; } return { v };
-  },
   /** sprievodca: predstavenie, prosba so státím navyše, húkanie, sľub pri meškaní, oneskorenec a spokojnosť */
   partak() {
     const M = MYTN, S = M.S, P = M.partak, O = M.online, h = P.h, v = {}, R = []; M.start.preskoc(); if (S.start) M.start.zrus(); let now = Date.now(), mes = 0, huka = false, beh = [], nech = 0; const D = Date.now; Date.now = () => now; const t0 = now;
