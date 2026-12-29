@@ -24,6 +24,8 @@ export const OBT = {
   obt() { const N = this.obtNas(), k = this.h.store.get('obtiaznost', 'normalna'); return N ? (N[k] ? k : 'normalna') : ''; },
   /** do požiadavky na prijatie misie */
   obtApi() { const k = this.obt(); return k ? { obt: k } : {}; },
+  /** „náročná, odmena 5×“ do vlakového príkazu */
+  obtText() { const k = this.obt(); return k ? `${OBTIAZNOSTI[k].n.toLowerCase()}, odmena ${String(this.obtNas()[k]).replace('.', ',')}×` : ''; },
   eurObt(eur) { const k = this.obt(); return k ? Math.round(eur * this.obtNas()[k]) : eur; },
   /** náročná: stav najhoršej časti vlaku a ako často sa niečo pokazí; K = kódy vlaku, prvý je rušeň */
   rizikoHtml(K) {
@@ -32,8 +34,9 @@ export const OBT = {
   },
   /** prepínač nad zoznamom misií */
   obtVyber(T, znova) {
-    const N = this.obtNas(), k = this.obt(); if (!N) return; const D = document.createElement('div'), x = (n) => String(n).replace('.', ',') + '×';
+    const N = this.obtNas(), k = this.obt(); if (!N) return; const D = document.createElement('div'), x = (n) => String(n).replace('.', ',') + '×', J = T.closest('.jo'), zmen = (n) => { this.h.store.set('obtiaznost', n); znova(); };
+    if (J) { const O = J.querySelector('[data-o="obt"]'); O.innerHTML = `<div class="obt" role="group" aria-label="Obtiažnosť">${Object.entries(OBTIAZNOSTI).map(([i, o]) => `<button type="button" data-ob="${i}" aria-pressed="${i === k}">${o.n}<small>${x(N[i])} €</small></button>`).join('')}</div><p>${OBTIAZNOSTI[k].t}</p>`; O.querySelectorAll('[data-ob]').forEach((b) => { b.onclick = () => zmen(b.dataset.ob); }); return; }
     D.innerHTML = `<label>Obtiažnosť <select data-obt>${Object.entries(OBTIAZNOSTI).map(([i, o]) => `<option value="${i}"${i === k ? ' selected' : ''}>${o.n}, ${x(N[i])} €</option>`).join('')}</select></label><p>${OBTIAZNOSTI[k].t}</p>`;
-    T.prepend(D); D.querySelector('select').onchange = (e) => { this.h.store.set('obtiaznost', e.target.value); znova(); };
+    T.prepend(D); D.querySelector('select').onchange = (e) => zmen(e.target.value);
   },
 };
