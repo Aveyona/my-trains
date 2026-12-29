@@ -392,6 +392,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		return $zle;
 	}
 	$cak   = $m->gvd ? max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 : 0; // čakanie na križovanie nie je meškanie hráča
+	$cak  += max( 0, min( 1800, (int) ( $in['kriz'] ?? 0 ) ) ) * 1000; // státie pred protiidúcim vlakom, najviac 30 minút
 	$mes   = max( 0, (int) round( ( $now - $cak - (int) $m->plan ) / 60000 ) );
 	$nacas = $mes <= 3;
 	$vyn   = max( 0, min( 20, (int) ( $in['vynechane'] ?? 0 ) ) );
