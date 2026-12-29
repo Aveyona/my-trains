@@ -27,3 +27,6 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `chodza.mjs`: dá sa prejsť celým vozidlom? `node tools/skusky/chodza.mjs 850 "-8,0,9.6"` vypíše, na ktoré miesta sa dá dôjsť. Pri radoch 753 a 756 aj to, či sa neprekrývajú ovládače na pulte.
 - `spoluhraci.py` (kroky v `spoluhraci_kroky.py`): dvaja hráči naraz, vidia sa vo vozni, v rušni, počas jazdy aj vonku? Treba aj PHP. `CAST=rusen` preskočí vozne, celá skúška trvá asi 5 minút.
 - `auta-v-domoch.py`: nestojí zaparkované auto (pri stanici, pri dome) v budove alebo na koľaji, ani keď sa okolie postaví znova? `python3 tools/skusky/auta-v-domoch.py 0/3 4` alebo so súradnicami `šírka,dĺžka`, asi 15 s na miesto.
+
+## Zvuk motorov
+`motory.mjs <priečinok src> <rad:voľnobeh:max> ...` vypočíta bez prehliadača zvuk naftových motorov pri voľnobehu a plnom výkone, v kabíne aj vonku, a vypíše hlasitosť (dBA), podiel hĺbok a najsilnejší tón. Spúšťa sa v pomocnom priečinku mimo repozitára po `npm i node-web-audio-api esbuild` (na Linuxe treba balík `libpipewire-0.3`). Viac radov je rýchlejšie spustiť naraz ako samostatné príkazy. Príklad: `node ../my-trains/tools/skusky/motory.mjs ../my-trains/src 850:650:1400`.
