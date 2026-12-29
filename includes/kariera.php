@@ -48,6 +48,7 @@ function mytn_kariera_pocty( $uid ) {
 /** Oprávnenia s podmienkami: array( id, n, t, ma, pod => array( array( text, mám, treba ) ) ). */
 function mytn_kariera( $uid, $uroven ) {
 	$p = mytn_kariera_pocty( $uid );
+	$u = mytn_tresty_stav( $uid )['o']; // získané pred trestom, pre stratu XP sa neodoberajú
 	$m = array( '*' => 'splnené misie', 'osobak' => 'osobné vlaky', 'naklad' => 'nákladné vlaky', 'rychlik' => 'rýchliky' );
 	$o = array();
 	foreach ( MYTN_OPRAVNENIA as $id => $q ) {
@@ -61,7 +62,7 @@ function mytn_kariera( $uid, $uroven ) {
 		if ( $q[3] ) {
 			$c[] = array( 'priemer bodov za jazdu', (int) round( $p['priemer'] ), $q[3] );
 		}
-		$ok = ! empty( $p[ $id ] ); // kto taký vlak už doviezol do cieľa, oprávnenie má
+		$ok = ! empty( $p[ $id ] ) || in_array( $id, $u, true ); // kto taký vlak už doviezol do cieľa, oprávnenie má
 		$o[] = array( 'id' => $id, 'n' => $q[0], 't' => $q[4], 'ma' => $ok || ! array_filter( $c, function ( $x ) {
 			return $x[1] < $x[2];
 		} ), 'pod' => $c );
@@ -88,6 +89,10 @@ function mytn_kariera_zamky( $uid, $uroven ) {
 
 /** null, keď hráč smie viesť taký vlak, inak chyba. */
 function mytn_kariera_chyba( $uid, $druh, $km ) {
+	$x = mytn_preukaz_chyba( $uid, $druh );
+	if ( $x ) {
+		return $x;
+	}
 	$z = (array) mytn_profil( $uid )['zamky'];
 	$k = 'naklad' === $druh && ! isset( $z['naklad'] ) && $km > MYTN_DIALKA ? 'dialka' : $druh;
 	return isset( $z[ $k ] ) ? new WP_Error( 'opravnenie', 'Na tento vlak ešte nemáš oprávnenie „' . MYTN_OPRAVNENIA[ $k ][0] . '“. Chýba: ' . $z[ $k ] . '.', array( 'status' => 403 ) ) : null;

@@ -92,6 +92,10 @@ function mytn_pret_start( $uid, $id, $now ) {
 	if ( ! $p ) {
 		return new WP_Error( 'preteky', 'Takéto preteky server nepozná.', array( 'status' => 400 ) );
 	}
+	$x = mytn_preukaz_chyba( $uid, 'preteky' );
+	if ( $x ) {
+		return $x;
+	}
 	$t  = $wpdb->prefix . 'mytn_misie';
 	$st = mytn_stanice_siet();
 	$km = 0;

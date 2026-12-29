@@ -151,21 +151,18 @@ function mytn_zrazka_body( $u ) {
 	return array( $b, $t );
 }
 
-const MYTN_UTEK = 3000; // €, pokuta navyše za odchod z miesta nehody
-const MYTN_UTEK_OD = 1798315453000; // nehody spred tohto pravidla sa spätne netrestajú
 
 /** Akcie zrazkazac (hneď po zrážke, server si odloží čiernu skrinku), zrazka (záver vyšetrovania) a zrazkautek (hráč počas vyšetrovania zavrel hru, volá sa pri jej ďalšom spustení). */
 function mytn_zrazka_rest( $uid, $in, $now ) {
 	global $wpdb;
 	$ut = 'zrazkautek' === $in['akcia'];
 	$s  = json_decode( (string) get_user_meta( $uid, 'mytn_zrazka', true ), true );
-	if ( $ut && ( ! is_array( $s ) || $s['t'] < MYTN_UTEK_OD ) ) {
-		delete_user_meta( $uid, 'mytn_zrazka' );
+	if ( $ut && ( ! is_array( $s ) || empty( $s['tb'] ) ) ) {
+		delete_user_meta( $uid, 'mytn_zrazka' ); // nehody spred vyšších trestov sa spätne netrestajú
 		return array( 'nic' => true );
 	}
 	$co = $ut ? (string) $s['co'] : (string) ( $in['co'] ?? '' );
-	$t  = array( 'clovek' => array( 3000, 80 ), 'autobus' => array( 2500, 60 ), 'nakladne' => array( 2000, 50 ), 'auto' => array( 1500, 40 ), 'traktor' => array( 1500, 40 ), 'motorka' => array( 2000, 50 ) ); // pokuta v € a strata XP
-	if ( ! isset( $t[ $co ] ) ) {
+	if ( ! isset( MYTN_TRESTY[ $co ] ) || in_array( $co, array( 'vlak', 'utek', 'stoj' ), true ) ) {
 		return new WP_Error( 'zrazka', 'Takúto zrážku server nepozná.', array( 'status' => 400 ) );
 	}
 	if ( 'zrazkazac' === $in['akcia'] ) {
@@ -173,7 +170,7 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 			return array( 'ok' => true, 'bez' => 1 );
 		}
 		$x = mytn_skrinka_sucet( $uid, $now, 25 );
-		update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 't' => $now, 'co' => $co, 'huk' => empty( $in['huk'] ) ? 0 : 1, 'nad' => max( min( 200, max( 0, (int) ( $in['nad'] ?? 0 ) ) ), $x ? $x['nad'] : 0 ), 'cer' => ! empty( $in['cer'] ) || ( $x && $x['stoj'] ) ? 1 : 0 ) ) );
+		update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'huk' => empty( $in['huk'] ) ? 0 : 1, 'nad' => max( min( 200, max( 0, (int) ( $in['nad'] ?? 0 ) ) ), $x ? $x['nad'] : 0 ), 'cer' => ! empty( $in['cer'] ) || ( $x && $x['stoj'] ) ? 1 : 0 ) ) );
 		return array( 'ok' => true );
 	}
 	if ( ! is_array( $s ) || ! delete_user_meta( $uid, 'mytn_zrazka' ) ) {
@@ -186,17 +183,16 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 	}
 	$b         = mytn_zrazka_body( $s );
 	$vin       = $b[0] >= 2;
-	$eur       = $t[ $co ][0] + ( $s['utek'] ? MYTN_UTEK : 0 );
-	$tp        = $wpdb->prefix . 'mytn_profil';
 	$kon       = 0;
+	$tr        = array( 'peniaze' => 0, 'utek' => 0, 'xp' => 0 );
 	mytn_pripis( $uid, 0, 0, 0, false, $vin ? 'zrazkavina' : 'zrazka', false );
 	if ( $vin ) {
-		$wpdb->query( $wpdb->prepare( "UPDATE $tp SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $eur, $t[ $co ][1], $t[ $co ][1], $uid ) ); // phpcs:ignore WordPress.DB
+		$tr  = mytn_potrestaj( $uid, $co, $s['utek'], ! empty( $s['cer'] ), $now );
 		$kon = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide' AND start <= %d", $now, $uid, $s['t'] ) ); // phpcs:ignore WordPress.DB -- vinníkovi sa misia končí, misia prijatá až po nehode ostáva
 	} else { // zdržanie pri vyšetrovaní nie je meškanie rušňovodiča
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB
 	}
-	return array( 'vinny' => $vin, 'dovody' => $b[1], 'co' => $co, 'peniaze' => $vin ? $eur : 0, 'utek' => $s['utek'] ? MYTN_UTEK : 0, 'xp' => $vin ? $t[ $co ][1] : 0, 'misia' => $kon > 0, 'profil' => mytn_profil( $uid ) );
+	return array( 'vinny' => $vin, 'dovody' => $b[1], 'co' => $co, 'misia' => $kon > 0, 'profil' => mytn_profil( $uid ) ) + $tr;
 }
 
 const MYTN_ZVER_MS = 90000; // o koľko sa posunie plán po kontrole rušňa pri strete so zverou
@@ -224,7 +220,7 @@ function mytn_podvlakom( $uid, $now ) {
 	}
 	update_user_meta( $uid, 'mytn_podvlakom', $now );
 	mytn_pripis( $uid, 0, 0, 0, false, 'podvlakom', false );
-	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", MYTN_PODVLAK[0], MYTN_PODVLAK[1], MYTN_PODVLAK[1], $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_strhni( $uid, MYTN_PODVLAK[0], MYTN_PODVLAK[1] );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide'", $now, $uid ) ); // phpcs:ignore WordPress.DB
 	return array( 'peniaze' => MYTN_PODVLAK[0], 'xp' => MYTN_PODVLAK[1], 'profil' => mytn_profil( $uid ) );
 }

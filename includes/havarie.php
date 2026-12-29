@@ -466,14 +466,14 @@ function mytn_hav_vysetri( $uid, $id, $now ) {
 		$d['verdikt'] = $tx;
 		$d['podpis']  = $po;
 		if ( 1 === $wpdb->query( $wpdb->prepare( "UPDATE $t SET stav = 'hotova', data = %s WHERE id = %d AND stav = 'vysetruje'", wp_json_encode( $d, JSON_UNESCAPED_UNICODE ), $id ) ) ) { // phpcs:ignore WordPress.DB
-			mytn_hav_zapis( (int) $r->a, $v[0] );
+			mytn_hav_zapis( (int) $r->a, $v[0], $id, $hr[0]['cervena'], $now );
 			if ( $r->b && empty( $ne ) ) {
-				mytn_hav_zapis( (int) $r->b, $v[1] );
+				mytn_hav_zapis( (int) $r->b, $v[1], $id, $hr[1]['cervena'], $now );
 			}
 		}
 		$r->data = wp_json_encode( $d );
 	}
-	return mytn_hav_ven( $r ) + array( 'profil' => mytn_profil( $uid ) );
+	return mytn_hav_ven( $r ) + array( 'trest' => mytn_trest_hav( $uid, $id ), 'profil' => mytn_profil( $uid ) );
 }
 
 function mytn_hav_text( $a, $b, $v, $da, $db ) {
@@ -486,14 +486,15 @@ function mytn_hav_text( $a, $b, $v, $da, $db ) {
 	return $t;
 }
 
-const MYTN_HAV_POKUTA = 3000; // €, rovnaká suma je v texte v src/online.js
-
-/** Zápis do profilu, vinník príde o pokutu a 60 XP (nikdy nie pod nulu). */
-function mytn_hav_zapis( $uid, $vinny ) {
+/** Zápis do profilu, vinník dostane aj trest (includes/tresty.php). */
+function mytn_hav_zapis( $uid, $vinny, $id, $stoj, $now ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
 	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
-	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d, peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $vinny ? 1 : 0, $vinny ? MYTN_HAV_POKUTA : 0, $vinny ? 60 : 0, $vinny ? 60 : 0, $uid ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d WHERE user_id = %d", $vinny ? 1 : 0, $uid ) ); // phpcs:ignore WordPress.DB
+	if ( $vinny ) {
+		mytn_potrestaj( $uid, 'vlak', false, ! empty( $stoj ), $now, (int) $id );
+	}
 }
 
 /** Záver AI vyšetrovateľa alebo null. Do otázky idú len čísla a áno/nie, najviac 150 vyšetrení denne. */
