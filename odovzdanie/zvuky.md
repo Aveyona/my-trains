@@ -23,7 +23,7 @@ Nič z toho nie je začaté.
 
 **Otvorené v `plan-my-trains`:**
 - **Zvuky 3, telefón:** samostatné vyváženie pre malý reproduktor. Zvuk na telefóne sa zatiaľ neskúšal vôbec. Predpoklad: hĺbky rušňa zaniknú a syčanie bude ostré.
-- **Zvuky 4, hudba v menu:** striedanie viacerých skladieb s plynulým prechodom, keď majiteľ dodá ďalšie. Teraz hrá jedna dookola.
+- **Zvuky 4, hudba v menu:** dve skladby sa striedajú s plynulým prechodom (29. 12. 2026). Ďalšia sa pridá do zoznamu na konci `src/hudba.js` a do `includes/page.php`; `pred` a `stlm` treba nastaviť podľa konca predošlej skladby, aby pri prechode nevznikla diera. Skúška: `tools/skusky/hudba.cjs`. Na iPhone neskúšané, tam druhá skladba môže začať bez prelínania.
 - **Doladiť zvuky, znelky a zvuky okolia podľa Roba** (tri body): čaká sa na jeho pripomienky z hrania, nie je čo robiť vopred.
 
 **Čaká na posúdenie majiteľom, spätnú väzbu zatiaľ nedal:**
