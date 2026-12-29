@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.514.0', '29. 12. 2026', 'Z polí pri tratiach zmizlo 73 355 stromov a kríkov, ktoré tam v skutočnosti nie sú. Map editor: karta Pridať má 22 drobných objektov, napríklad lavičky, lampy, tabule, koše, kvetináče a zábradlie. Dajú sa položiť na zem aj na nástupište, otočiť, posunúť, kopírovať a odstrániť, na tabule sa dá napísať vlastný text. Lampy v noci svietia.' ),
 		array( '0.513.0', '29. 12. 2026', 'Zaparkované autá pri staniciach nestoja v domoch ani po opätovnom postavení okolia (Lisková) a v Map editore sa označujú tam, kde naozaj stoja.' ),
 		array( '0.512.0', '29. 12. 2026', 'Nová motorová jednotka 813.1/913.1 „Mravec“: nové čelo, klimatizácia, nízka podlaha s bezbariérovým záchodom a vlastná kabína. Opravený zvuk motorov vozňov 810, 811 a 850, jednotiek 813 a 813.1 „Mravec“ a vozíka MUV 69: hlbší tón podľa skutočného počtu valcov.' ),
 		array( '0.511.0', '29. 12. 2026', 'Haly a sklady majú výšku podľa zamerania, pri trati medzi Liptovskou Teplou a Mikulášom aj skutočné farby stien' ),
