@@ -51,3 +51,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 ## Hudba v menu
 `hudba.cjs` (asi 40 s) prehrá konce oboch skladieb a vypíše hlasitosť počas prechodu. Nemá v nej byť diera (hodnota výrazne pod susednými) a po prechode má hrať jeden prvok. Skúša aj odchod z menu počas prechodu a náhradný spôsob pre iPhone.
+
+`smer.mjs` overí vo všetkých kabínach na oboch stanovištiach, že sa dá páka smeru chytiť myšou a prehodiť. `smer.py` pustí dvoch hráčov: prvý vedie, druhý ho pozerá z kabíny a skúša smer myšou aj klávesom.
