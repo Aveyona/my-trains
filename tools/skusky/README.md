@@ -57,3 +57,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `smer.mjs` overí vo všetkých kabínach na oboch stanovištiach, že sa dá páka smeru chytiť myšou a prehodiť. `smer.py` pustí dvoch hráčov: prvý vedie, druhý ho pozerá z kabíny a skúša smer myšou aj klávesom. S `KROKY=smer_vodic_kroky` skúša smer u samotného vodiča: po spustení rušňa, za jazdy, v stoji, keď ho niekto pozerá, aj ťahaním páky myšou.
 
 `motor.mjs [rušeň] [FPS] [sekúnd] [rušeň pred ním]`: čo počas jazdy vypne motor. Vypíše každú zmenu motora a ťahu s miestom v kóde. S `NAOZAJ=1` beží hra v skutočnom čase aj s kreslením, bez grafickej karty má asi 1 FPS, a vypíše aj kroky so záporným časom. Tak sa našla chyba, pri ktorej po zaseknutí obrazu zhasol motor.
+
+`rozjazd.mjs [rušne] [priečinok]`: nápoveda k rozjazdu (`src/rozjazd.js`). Vypne a zabrzdí na rušni naraz všetko a rozbehne ho len podľa nápovedy. Overí aj, že nápoveda mlčí pri zámernom státí a v náročnej misii nič neurobí za hráča. `MOBIL=1` skúša dotykový telefón.
