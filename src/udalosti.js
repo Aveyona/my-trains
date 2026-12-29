@@ -53,7 +53,7 @@ export class Udalosti {
   zahod() { if (this.u && this.u.kr) this.u.kr.s = ''; this.u = null; }
   /** krok misie: keď hráč prešiel svoj diel trasy, príde ďalšia úloha po poradí; vráti true, kým nejaká ostáva */
   krokMisie() {
-    const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const { S } = this.h, od = (n) => K.d * (n + 0.35) / (K.L.length + 0.2); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
+    const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const { S } = this.h, od = (n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
     if (this.jazda < 45 || d < od(i) || this.vys || !this.h.zap(1)) return true; if (this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `)) return true;
     this.jazda = 40; if (i < K.L.length - 1 && d > od(i + 1)) { K.L[i].s = 'nic'; /* nebolo ju kde zadať, do bonusu sa neráta */ this.h.zmena(); } return true;
   }

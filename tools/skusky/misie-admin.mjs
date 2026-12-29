@@ -1,0 +1,16 @@
+// Administrácia misií v prehliadači: pridanie, úprava a uloženie variácie. node tools/skusky/misie-admin.mjs /tmp/admin.png (treba zostavenú hru, balík playwright, php)
+import { readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright'), R = path.resolve(import.meta.dirname, '../..'), obr = process.argv[2] || '/tmp/misie-admin.png';
+const D = { hlavne: {}, bocne: {}, druhy: {}, obt: { zap: 1, lahka: 1, normalna: 2, narocna: 5 } }; for (const n of ['misie-kroky', 'misie-pripoj', 'misie-trat', 'misie-variacie']) { const d = JSON.parse(await readFile(`${R}/data/${n}.json`, 'utf8')); Object.assign(D.hlavne, d.hlavne); Object.assign(D.bocne, d.bocne); for (const [k, v] of Object.entries(d.var || {})) D.hlavne[k].var = v; }
+const S = ['Ružomberok', 'Vrútky', 'Žilina'].map((n, i) => [n, 193e6 + i * 1e6, 490e6, 0]);
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), g = await b.newPage({ viewport: { width: 1280, height: 1100 } }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e)));
+await g.setContent(`<style>body{font:13px sans-serif;background:#f0f0f1;padding:20px}</style><div id="mytn-misie"><form data-k="form"><div data-k="obsah"></div><input type="hidden" name="misie"><input type="hidden" name="karta"><input type="hidden" name="vybrana"><button>Uložiť</button><span data-k="stav"></span></form></div>`); await g.addStyleTag({ path: `${R}/assets/misie.css` });
+await g.evaluate((c) => { window.MYTN_MISIE = c; document.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); setTimeout(() => { window.ulozene = document.querySelector('[name=misie]').value; }); }); }, { ...D, stanice: S }); await g.addScriptTag({ path: `${R}/assets/misie.js` });
+const v = {}; await g.click('[data-id=hzenich]'); v.variacii = await g.locator('.mi-var').count(); await g.click('.mi-var >> nth=1 >> summary'); await g.fill('[data-p="var.1.zac"]', 'Vrútky'); await g.selectOption('[data-p="var.1.poc"]', 'hmla'); await g.selectOption('[data-p="var.1.bocne.0"]', 'xgaler3'); v.upozorni = await g.locator('[data-sucet="1"]').innerText(); await g.locator('.mi-var >> nth=1').screenshot({ path: obr });
+await g.click('[data-a=varnova]'); v.poPridani = await g.locator('.mi-var').count(); await g.fill('[data-p="var.2.n"]', 'Moja'); await g.fill('[data-p="var.2.t"]', 'Iné zadanie.'); await g.click('.mi-var >> nth=0 >> summary'); await g.click('[data-a=varzmaz][data-i="0"]'); v.poZmazani = await g.locator('.mi-var summary').allInnerTexts(); await g.click('form > button'); await g.waitForFunction('window.ulozene');
+const u = await g.evaluate('window.ulozene'); await writeFile('/tmp/misie-admin.json', u);
+v.server = JSON.parse(execFileSync('php', ['-r', `ob_start(); require '${R}/tools/skusky/server-zaklad.php'; ob_end_clean(); echo json_encode( mytn_misie_clean( json_decode( file_get_contents( '/tmp/misie-admin.json' ), true ) )['hlavne']['hzenich']['var'] );`], { encoding: 'utf8' }));
+console.log(JSON.stringify(v, null, 1)); console.log(chyby.length ? 'CHYBY ' + chyby.join('\n') : 'bez chýb'); await b.close(); process.exitCode = chyby.length ? 1 : 0;

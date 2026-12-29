@@ -18,7 +18,7 @@ function jazda( $id, $druh, $U, $obt = 'normalna', $noc = 0, $nic = array() ) {
 	foreach ( array( 'profil', 'misie', 'hraci' ) as $t ) { $wpdb->query( "DELETE FROM wp_mytn_$t" ); }
 	$now = (int) round( microtime( true ) * 1000 );
 	$wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $now, 'data' => json_encode( array( 'x' => $st[ $c ][1] / 1e7, 'y' => $st[ $c ][2] / 1e7, 'v' => 0 ) ) ) );
-	$p = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'plan' => $now + 9e6, 'vlastna' => $id, 'obt' => $obt, 'noc' => $noc ) );
+	$p = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'plan' => $now + 9e6, 'vlastna' => $id, 'obt' => $obt, 'noc' => $noc ) + ( empty( $GLOBALS['VA'] ) ? array() : array( 'va' => $GLOBALS['VA'] ) ) );
 	$o = array();
 	foreach ( $U as $u ) {
 		rest( array( 'akcia' => 'udalostzac', 'typ' => $u, 'st' => $c ) );
@@ -63,6 +63,38 @@ $n = jazda( 'hzenich', 'osobak', array( $U[0] ), 'normalna', 0, array( $U[0], $U
 over( 'splnená sa nevynechá, nesplnená bonus zruší', array( 1, 2, 1 ), $n[1]['kroky'] );
 $n = jazda( 'hzenich', 'osobak', array(), 'normalna', 0, $U );
 over( 'bez jedinej splnenej úlohy bonus nie je', array( null, $a[1]['peniaze'] ), array( $n[1]['kroky'], $n[1]['peniaze'] ) );
+// variácie: každá má existujúce úlohy s porovnateľnou odmenou, server uzná kroky vybranej variácie a jazdu zaplatí ako základnú misiu
+$J = array( 'eur' => array( 'strom' => 500, 'priecestie' => 300, 'vyluka' => 300, 'presne' => 150, 'lekar' => 200 ), 'xp' => array( 'strom' => 180, 'priecestie' => 110, 'vyluka' => 110, 'presne' => 60, 'lekar' => 70 ) );
+$B = mytn_misie_moje()['bocne'];
+foreach ( $K as $k => $m ) {
+	over( "$k: má aspoň dve variácie bez podmienky času", true, count( array_filter( $m['var'], fn( $v ) => '' === $v['kedy'] ) ) >= 2 );
+	foreach ( $m['var'] as $i => $v ) {
+		over( "$k/{$v['n']}: všetky úlohy existujú", array( count( $m['bocne'] ), count( $m['bocne'] ) ), array( count( $v['bocne'] ), count( mytn_misia_kroky( array( 'vl' => $k, 'va' => $i + 1 ) ) ) ) );
+		foreach ( array( 'eur', 'xp' ) as $q ) {
+			$sum = fn( $l ) => array_sum( array_map( fn( $u ) => $B[ $u ][ $q ] ?? $J[ $q ][ $u ], $l ) );
+			over( "$k/{$v['n']}: odmena $q", true, abs( $sum( $v['bocne'] ) / $sum( $m['bocne'] ) - 1 ) < 0.1 );
+		}
+	}
+}
+$VA = 1;
+$w  = jazda( 'hzenich', 'rychlik', $K['hzenich']['var'][0]['bocne'] );
+over( 'variácia: jej úlohy sa počítajú', array( 3, 3, 0 ), $w[1]['kroky'] );
+over( 'variácia s iným druhom vlaku zaplatí rovnako', true, abs( $w[1]['peniaze'] / ( 1 + $w[1]['priplatok'] / 100 ) - $a[1]['peniaze'] / ( 1 + $a[1]['priplatok'] / 100 ) * 1.25 ) <= 3 );
+over( 'údaje variácie sa zmestia do stĺpca', true, $w[2] < 160 );
+over( 'server si pamätá poslednú variáciu', array( 'hzenich' => 1 ), mytn_var_posledne( 1 ) );
+over( 'základný druh vlaku vo variácii neprejde', true, is_wp_error( mytn_hlavna_over( 1, 'hzenich', 'osobak', $z, $c, 40, 1 ) ) );
+over( 'neznáma variácia neprejde', true, is_wp_error( mytn_hlavna_over( 1, 'hzenich', 'osobak', $z, $c, 40, 9 ) ) );
+$VA = 0;
+// web, kde už päť sád je a správca misiu upravil: pribudnú len variácie
+$q = mytn_misie_moje();
+foreach ( $q['hlavne'] as $id => $m ) { unset( $q['hlavne'][ $id ]['var'] ); }
+$q['hlavne']['hzenich']['nazov'] = 'Moja svadba';
+unset( $q['hlavne']['hzoo001'], $q['bocne']['xprsten'] );
+update_option( 'mytn_misie_moje', $q );
+update_option( 'mytn_misie_zaklad', 5 );
+foreach ( $INIT[10] as $f ) { if ( 'misie-editor.php' === basename( ( new ReflectionFunction( $f ) )->getFileName() ) ) { $f(); } }
+$q = mytn_misie_moje();
+over( 'správcova zmena ostala, variácie pribudli, zmazaná misia sa nevrátila', array( 'Moja svadba', 2, false, true ), array( $q['hlavne']['hzenich']['nazov'], count( $q['hlavne']['hzenich']['var'] ), isset( $q['hlavne']['hzoo001'] ), isset( $q['bocne']['xprsten'] ) ) );
 $o = mytn_misie_moje();
 $o['hlavne']['hzenich']['bocne'][2] = 'xsrnka';
 update_option( 'mytn_misie_moje', $o );
