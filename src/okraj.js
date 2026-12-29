@@ -5,7 +5,7 @@ import { hash2, MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';
 import STRECHY from './strechy.json';
 
-export const VER = 54, ZO = 11;
+export const VER = 55, ZO = 11;
 /** druhy budov v údajoch */
 export const DRUH = { DOM: 1, GARAZ: 2, PANELAK: 3, HALA: 4, SKLAD: 5, MASTAL: 6, BUDA: 7, CHATKA: 8, SKLENIK: 9, OBCHOD: 10, UZITOK: 11, KOSTOL: 12, TRAFO: 13, RUINA: 14, PRISTRESOK: 15, VODOJEM: 16 };
 /** farby [strecha, stena] z údajov: poradie je rovnaké ako v tools/okraj.py */
@@ -61,6 +61,7 @@ export function objekt(B, g, n, q, ox, oz, gy, H) {
   if (k === D.PANELAK && q.a > 0 && Math.abs(R.ux * Math.cos(q.a) + R.uz * Math.sin(q.a)) < 0.7) R = { S: R.S, ux: -R.uz, uz: R.ux, a0: R.c0, a1: R.c1, c0: -R.a1, c1: -R.a0 };
   if (mer && q.kolmo) R = { S: R.S, ux: -R.uz, uz: R.ux, a0: R.c0, a1: R.c1, c0: -R.a1, c1: -R.a0 };
   const obd = ar / R.S > (mer ? 0.7 : 0.88), W = R.c1 - R.c0, LL = R.a1 - R.a0;
+  if (mer && (k === D.HALA || k === D.SKLAD) && q.r > 0.9 * Math.min(W, LL) / 2) q = { ...q, r: 0.18 * Math.min(W, LL) }; // laser trafil vežu alebo komín na hale: strecha strmšia ako 42° na nej nie je
   /** sedlová strecha nad celým obdĺžnikom */
   const sedlo = (h, c, vys, st, pr = 0.35) => { if (mer && q.r > 0.2) vys = q.r; const Q = (a, s, y) => [a * R.ux - s * R.uz, y, a * R.uz + s * R.ux], t = y0 + h, m = (R.c0 + R.c1) / 2, d = pr * vys / (W / 2), a0 = R.a0 - pr, a1 = R.a1 + pr, c0 = R.c0 - pr, c1 = R.c1 + pr, r0 = Q(a0, m, t + vys), r1 = Q(a1, m, t + vys), A = Q(a0, c0, t - d), D2 = Q(a1, c0, t - d), F = Q(a0, c1, t - d), G = Q(a1, c1, t - d), U = [O, O, [0, 3, 0], [0, 3, 0]], sf = kr(c, 0.55);
     quad(D2, A, r0, r1, c, U); quad(F, G, r1, r0, c, U); quad(A, D2, r1, r0, sf); quad(G, F, r0, r1, sf); for (const [a, s] of [[R.a0, 0], [R.a1, 1]]) { const x = Q(a, R.c0, t), y = Q(a, R.c1, t), z = Q(a, m, t + vys - 0.02); s ? tri(y, x, z, st) : tri(x, y, z, st); } return t + vys; };

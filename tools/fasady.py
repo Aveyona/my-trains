@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""My Trains: farby fasád podľa pohľadu z ulice. Zoznam {id budovy v OSM: [lon, lat, farba, skutočný druh budovy, ak ho mapa má zle]} je v tools/fasady.json, farby sa zapisujú ručne po pozretí domu.
+"""My Trains: farby fasád podľa pohľadu z ulice. Zoznam {id budovy v OSM: [lon, lat, farba, skutočný druh budovy, ak ho mapa má zle (0 = nemeniť), výška po odkvap m, výška strechy m]} je v tools/fasady.json, farby sa zapisujú ručne po pozretí domu.
 Použitie: python3 tools/fasady.py   (zapíše farby do dlaždíc assets/okraj; po prezretí okolia zvýš VER v src/okraj.js)
 Farba steny v dlaždici: 32768 + r·1024 + g·32 + b (po 5 bitov, sRGB)."""
 import collections, glob, json, math, os, sys
@@ -18,6 +18,7 @@ for (x, y), L in sorted(G.items()):
         if m > 2 and (m > 11 or V[-1][0] < 1.8 * m): # stred vrcholov a stred plochy sa pri členitom dome líšia
             zle += 1; print('nenašla sa', i, round(m, 1)); continue
         b[j + 6] = kod(c); ok += 1
-        if dr: b[j + 2] = dr[0]; b[j + 3] = 0
+        if dr and dr[0]: b[j + 2] = dr[0]; b[j + 3] = 0
+        if len(dr) > 2: b[j + 4] = b[j + 4] or 2; b[j + 8], b[j + 9] = round(dr[1] * 10), round(dr[2] * 10) # výška podľa fotky, kde laser nič nenameral
     json.dump(d, open(f, 'w'), separators=(',', ':'))
 print('fasád', ok, 'nenájdených', zle)
