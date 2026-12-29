@@ -61,7 +61,7 @@ def priprava(raw, net, out):
 def jeden(q):
     x, y, K, B = q; N = 1300; O = 25.0; la = 2 * math.atan(math.exp((y + .5) * A / R)) - math.pi / 2; k = math.cos(la); W = A + 2 * O # okraj 25 m
     u = '%s?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=%s&STYLES=&SRS=EPSG:3857&BBOX=%.1f,%.1f,%.1f,%.1f&WIDTH=%d&HEIGHT=%d&FORMAT=image/jpeg' % (WMS, LAY, x * A - O, y * A - O, (x + 1) * A + O, (y + 1) * A + O, N, N)
-    d = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'my-trains (hedlajner.sk)'}), timeout=60).read(); im = cv2.imdecode(np.frombuffer(d, np.uint8), 1)
+    d = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'python-urllib3'}), timeout=60).read(); im = cv2.imdecode(np.frombuffer(d, np.uint8), 1)
     if im is None: raise ValueError(d[:160])
     s = N / W; mp = k / s; bm = np.zeros((N, N), np.uint8); f = {}
     for i, P in B.items():

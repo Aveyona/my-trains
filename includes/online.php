@@ -79,12 +79,16 @@ function mytn_dvojice( $in, $max ) {
 	return $o;
 }
 
-/** Rušňovodič mimo svojho vlaku: [ dĺžka, šírka, natočenie, 1 = vo vlaku ] alebo null. */
+/** Rušňovodič, ktorý vstal zo svojho stanovišťa: [ dĺžka, šírka, natočenie, 1 = vo vlaku ], vo vlaku aj [ vlak, diel, x, z, y, 0 stojí | 1 sedí | 2 leží ], alebo null. */
 function mytn_pesi_clean( $p ) {
 	if ( ! is_array( $p ) || ! isset( $p[0], $p[1] ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
 		return null;
 	}
-	return array( round( max( 16, min( 23, (float) $p[0] ) ), 6 ), round( max( 47, min( 50, (float) $p[1] ) ), 6 ), round( max( -7, min( 7, is_numeric( $p[2] ?? null ) ? (float) $p[2] : 0 ) ), 2 ), empty( $p[3] ) ? 0 : 1 );
+	$o = array( round( max( 16, min( 23, (float) $p[0] ) ), 6 ), round( max( 47, min( 50, (float) $p[1] ) ), 6 ), round( max( -7, min( 7, is_numeric( $p[2] ?? null ) ? (float) $p[2] : 0 ) ), 2 ), empty( $p[3] ) ? 0 : 1 );
+	if ( $o[3] && is_string( $p[4] ?? null ) && preg_match( '/^[hgvp][0-9]{1,10}$/D', $p[4] ) && is_int( $p[5] ?? null ) && is_numeric( $p[6] ?? null ) && is_numeric( $p[7] ?? null ) && is_numeric( $p[8] ?? null ) ) {
+		array_push( $o, $p[4], max( 0, min( 80, $p[5] ) ), round( max( -2, min( 2, (float) $p[6] ) ), 2 ), round( max( -20, min( 20, (float) $p[7] ) ), 2 ), round( max( 0, min( 6, (float) $p[8] ) ), 2 ), max( 0, min( 2, is_numeric( $p[9] ?? null ) ? (int) $p[9] : 0 ) ) );
+	}
+	return $o;
 }
 
 /** Zoznam presne $n čísel, alebo null. */
