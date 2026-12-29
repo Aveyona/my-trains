@@ -12,13 +12,13 @@ foreach ( $K as $k => $m ) { over( "$k: všetky úlohy existujú", count( $m['bo
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
 $c = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
 /** jazda so splnením úloh $U v tomto poradí; vráti odpoveď servera v cieli */
-function jazda( $id, $druh, $U, $obt = 'normalna' ) {
+function jazda( $id, $druh, $U, $obt = 'normalna', $noc = 0 ) {
 	global $wpdb, $st, $z, $c, $META;
 	unset( $META[1] );
 	foreach ( array( 'profil', 'misie', 'hraci' ) as $t ) { $wpdb->query( "DELETE FROM wp_mytn_$t" ); }
 	$now = (int) round( microtime( true ) * 1000 );
 	$wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $now, 'data' => json_encode( array( 'x' => $st[ $c ][1] / 1e7, 'y' => $st[ $c ][2] / 1e7, 'v' => 0 ) ) ) );
-	$p = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'plan' => $now + 9e6, 'vlastna' => $id, 'obt' => $obt ) );
+	$p = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'plan' => $now + 9e6, 'vlastna' => $id, 'obt' => $obt, 'noc' => $noc ) );
 	$o = array();
 	foreach ( $U as $u ) {
 		rest( array( 'akcia' => 'udalostzac', 'typ' => $u, 'st' => $c ) );
@@ -29,7 +29,14 @@ function jazda( $id, $druh, $U, $obt = 'normalna' ) {
 	}
 	$dl = strlen( (string) $wpdb->get_var( 'SELECT data FROM wp_mytn_misie WHERE id = ' . $p['id'] ) );
 	$wpdb->query( 'UPDATE wp_mytn_misie SET start = ' . min( MYTN_TRASA_OD - 1000, $now - 7200000 ) );
-	return array( $o, rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array() ) ), $dl );
+	if ( $noc ) { // začiatok jazdy sa posunie tak, aby bola aspoň polovica v noci
+		$od = $now - 7200000;
+		while ( mytn_noc_ms( $od, $now ) < ( $now - $od ) * 0.51 && $now - $od < 2e8 ) { $od -= 600000; }
+		$q = json_decode( $wpdb->get_var( 'SELECT data FROM wp_mytn_misie WHERE id = ' . $p['id'] ), true );
+		$GLOBALS['vnoci'] = ! empty( $q['noc'] ) && mytn_noc_ms( $od, $now ) * 2 >= $now - $od;
+		$wpdb->update( 'wp_mytn_misie', array( 'data' => json_encode( array( 'noc' => $od ) + $q ) ), array( 'id' => $p['id'] ) );
+	}
+	return array( $o, rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array(), 'noc' => $noc ) ), $dl );
 }
 $U = $K['hzenich']['bocne'];
 $a = jazda( 'hzenich', 'osobak', array() );
@@ -40,6 +47,13 @@ over( 'všetky splnené', array( 3, 3 ), $b[1]['kroky'] );
 echo "bez úloh {$a[1]['peniaze']} €, so všetkými {$b[1]['peniaze']} €, násobky ", $a[1]['mes'], ' ', $b[1]['mes'], "\n";
 over( 'odmena za jazdu je o štvrtinu vyššia', true, abs( $b[1]['peniaze'] / ( 1 + $b[1]['priplatok'] / 100 ) - $a[1]['peniaze'] / ( 1 + $a[1]['priplatok'] / 100 ) * 1.25 ) <= 3 );
 over( 'údaje misie sa zmestia do stĺpca', true, $b[2] < 150 );
+$den = jazda( 'hzenich', 'osobak', array(), 'lahka' );
+$noc = jazda( 'hzenich', 'osobak', $U, 'narocna', 1 );
+if ( $vnoci ) {
+	$cist = fn( $q ) => $q[1]['peniaze'] / ( 1 + $q[1]['priplatok'] / 100 );
+	over( 'náročná 5×, všetky úlohy 1,25× a noc 1,4× sa násobia', true, abs( $cist( $noc ) / $cist( $den ) - 5 * 1.25 * 1.4 ) < 0.05 );
+	over( 'XP zvýšia len úlohy, obtiažnosť a noc nie', $b[1]['xp'], $noc[1]['xp'] );
+}
 $b = jazda( 'hzenich', 'osobak', array( $U[0], $U[0] ) );
 over( 'ten istý krok dvakrát: druhý raz platí bežný odstup', array( array( true, false ), array( 1, 3 ) ), array( $b[0], $b[1]['kroky'] ) );
 over( 'neúplné kroky odmenu nezvyšujú', $a[1]['peniaze'], $b[1]['peniaze'] );
