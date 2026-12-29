@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, noc; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -49,6 +49,16 @@ const SKUSKY = {
     const jazdy = (o, stav, voz, N = 2000, km = 20) => { ob = o; K = voz ? [K[0], 'skuska'] : [K[0]]; stv(K[0], 1, stav); if (voz) stv('skuska', 0, voz); c = 0; D = {}; let max = 0; for (let j = 0; j < N; j++) { const a = c; P.reset(); Z.dal = 6; Z.km = 0; for (let i = 0; i < km * 5; i++) { P.krok(10); Z.krok(10); } max = Math.max(max, c - a); } return { poruch: +(c / N * 100).toFixed(1) + ' %', najviacZaJazdu: max, druhy: D }; };
     const s = (a, b, m, e) => [a * 100, b * 100, m * 100, e * 100, 0, 0, 0, 0, 0, 0, 0]; v.nova = jazdy('narocna', s(0, 0, 0, 0)); v.do20 = jazdy('narocna', s(19, 20, 18, 20)); v.motor40 = jazdy('narocna', s(5, 5, 40, 5)); v.vsetko55 = jazdy('narocna', s(55, 55, 55, 55)); v.motor100 = jazdy('narocna', s(0, 0, 100, 0)); v.vozenBrzdy50 = jazdy('narocna', s(0, 0, 0, 0), s(0, 50, 0, 0)); v.lahka = jazdy('lahka', s(99, 99, 99, 99)); v.normalna = jazdy('normalna', s(99, 99, 99, 99)); v.volna400km = jazdy('', s(0, 0, 0, 0), null, 200, 400); v.volnaZanedbana = jazdy('', s(0, 0, 100, 0), null, 500);
     P.zacni = zac; Z.zacni = zl; h.zap = () => false; ob = 'narocna'; P.reset(); S.v = 20; v.zaciatok = P.zacni(null, ['lozisko'], true); v.text = P.el.querySelector('p').textContent; P.krok(0.1); S.v = 10; P.krok(0.1); for (let i = 0; i < 300; i++) P.krok(0.1); S.v = 14; P.krok(0.1); S.v = 10; for (let i = 0; i < 390; i++) P.krok(0.1); v.predcasne = !P.d; for (let i = 0; i < 20; i++) P.krok(0.1); v.vyriesene = !P.d; h.zap = zap; Z.h.zap = zz; return { v };
+  },
+  /** nočný príplatok: ponuka misií, panel jazdy a karta po misii o 12:00 a o 23:00, noc zapnutá a vypnutá */
+  async noc() {
+    const O = MYTN.online, S = O.h.store, v = {}, D = Date.now, stare = S.get('noc', 1), volal = []; S.set('obtiaznost', 'normalna'); await O.mapaP; await O.grafP; O.api = async (b) => { volal.push([b.akcia, b.noc]); return { ms: 0, peniaze: 1400, xp: 100, km: 40, mes: 0, nacas: true, noc: { n: 1.4, eur: 400 }, hod: { b: 80, z: 2, c: [] }, noveOdznaky: [], profil: { uroven: 1, odznaky: [], zamky: {} } }; };
+    for (const [h, noc] of [[12, 1], [23, 1], [23, 0]]) {
+      const t = Date.parse(`2026-12-29T${h}:00:00+01:00`); Date.now = () => t; S.set('noc', noc); const K = O.h.karta(); await O.vstup(K);
+      const cp = { i: 1, body: [{ od: t, st: 0 }, { pr: t + 36e5, od: t + 36e5, st: 1 }], ciel: 1, cislo: 'Os 1', misia: { id: 7, eur: 1000, xp: 100, nazov: 'Skúška' } }; const stary = O.cp; O.cp = cp; O.cpPanel(); O.cp = stary;
+      v[h + (noc ? '' : ' vypnutá')] = { ponuka: [...K.querySelectorAll('.odme')].slice(0, 2).map((q) => q.textContent), dalsie: [...K.querySelectorAll('.odme')].filter((q) => /nočným/.test(q.textContent)).length + ' z ' + K.querySelectorAll('.odme').length, panel: (O.panel.textContent.match(/[\d\s]+€[^X]*XP[^.]*?×?(?=načas|meškanie|$)/) || [O.panel.textContent.slice(0, 160)])[0] };
+    }
+    Date.now = D; S.set('noc', stare); v.volal = volal; return { v };
   },
 };
 const o = await g.evaluate(`(${SKUSKY[co].toString().replace(/^(async )?\w+/, '$1function')})()`); console.log(id, JSON.stringify(o.v)); let n = 0; for (const i of o.I || []) await writeFile(`${kam}-${++n}.jpg`, Buffer.from(i, 'base64'));
