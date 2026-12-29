@@ -33,7 +33,7 @@ export const OBT = {
   /** prepínač nad zoznamom misií */
   obtVyber(T, znova) {
     const N = this.obtNas(), k = this.obt(); if (!N) return; const D = document.createElement('div'), x = (n) => String(n).replace('.', ',') + '×';
-    D.innerHTML = `<label>Obtiažnosť <select data-obt>${Object.entries(OBTIAZNOSTI).map(([i, o]) => `<option value="${i}"${i === k ? ' selected' : ''}>${o.n}, odmena v € ${x(N[i])}</option>`).join('')}</select></label><p>${OBTIAZNOSTI[k].t}</p>`;
+    D.innerHTML = `<label>Obtiažnosť <select data-obt>${Object.entries(OBTIAZNOSTI).map(([i, o]) => `<option value="${i}"${i === k ? ' selected' : ''}>${o.n}, ${x(N[i])} €</option>`).join('')}</select></label><p>${OBTIAZNOSTI[k].t}</p>`;
     T.prepend(D); D.querySelector('select').onchange = (e) => { this.h.store.set('obtiaznost', e.target.value); znova(); };
   },
 };

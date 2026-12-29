@@ -86,18 +86,20 @@ Pre porovnanie: bežná misia do 50 km dáva dnes asi 500 až 1 100 € a 250 a�
 - Nehody spred vydania sa spätne netrestajú.
 - **Oblasť:** misie a nehody.
 
-### 4. Štart kľúčom [Z]
+### 4. Štart kľúčom [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
 - Ľahká a normálna: rušeň je pripravený, stačí odbrzdiť a pridať ťah.
 - Náročná: hráč otočí kľúčom a prejde celý postup, tlačidlo Preskočiť chýba. Čas na spustenie sa pripočíta k odchodu, aby nevzniklo meškanie. [N]
 - **Zasahuje do Depa:** postup spúšťania a kabíny.
 
-### 5. Tlačidlo bdelosti [Z]
+### 5. Tlačidlo bdelosti [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
+Kláves Z, tlačidlo na obrazovke alebo tlačidlo v kabíne. Časy sú v `src/bdelost.js`.
 - Funguje len v náročnej. Keď sa hráč asi 30 sekúnd nedotkne ovládania, rozsvieti sa kontrolka, po 3 sekundách sa ozve tón a po ďalších 4 vlak zabrzdí rýchlobrzdou. [N, časy sa doladia skúšaním]
 - Potvrdí sa klávesom, klikom na tlačidlo v kabíne alebo tlačidlom na mobile. Potvrdením je aj každá zmena ťahu, brzdy a húkanie. Keď vlak stojí, bdelosť čaká. [N]
 - Zásah bdelosti zhorší známku ako každá rýchlobrzda. [N]
 - **Zasahuje do Depa:** kabíny, kontrolka a chýbajúce tlačidlá. **Do Zvukov:** výstražný tón.
 
-### 6. Poruchy podľa stavu [Z]
+### 6. Poruchy podľa stavu [Z] (hotové 29. 12. 2026, platí až po zapnutí kroku 2)
+Šance sú návrh: do 20 % opotrebenia nič, pri 60 % asi 1 zo 6 jázd, pri 100 % asi 1 z 3.
 - Nové alebo opravené vozidlo poruchu nemá nikdy. Navrhujem hranicu opotrebenia 20 %, od nej šanca pomaly rastie. [N hranica]
 - Porucha príde na časti, ktorá je opotrebovaná: zlý motor znamená poruchu motora. Najviac jedna za jazdu. [N]
 - Rozhoduje stav, ktorý pozná server.

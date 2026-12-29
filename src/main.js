@@ -127,7 +127,7 @@ import { Cesta } from './cesta.js';
 import { Start } from './start.js';
 import { nafarbi, prekresliRusne } from './farby.js';
 import { vsetky } from './upravy-modelov.js';
-import { Klavesy } from './klavesy.js';
+import { AKCIE, Klavesy } from './klavesy.js';
 import { BalikTrate } from './baliky.js';
 import { Hladanie, HladacMapy, fold, kmt } from './hladanie.js';
 import { Nacitanie } from './nacitanie.js';
@@ -462,6 +462,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     help() { if (help.hidden) pomoc(); help.hidden = !help.hidden; mysou(); }, menu() { menu.hidden ? openMenu() : closeMenu(); }, horn(on) { snd.horn(on !== false); }, hud() { app.classList.toggle('mt-nohud'); },
   };
   for (const n of ['up', 'down', 'brake', 'release', 'emerg', 'rev', 'cabin', 'spriahlo', 'vyhL', 'vyhP', 'light', 'wiper', 'view', 'okno', 'krok', 'horn', 'bdelost']) { const f = act[n]; act[n] = (...a) => (peso.on ? (n === 'view' ? peso.pohlad() : undefined) : f.apply(act, a)); } // mimo rušňa sa neovláda
+  if (!(CFG.misie && CFG.misie.obt)) AKCIE[0][1].splice(AKCIE[0][1].findIndex((q) => q[0] === 'bdelost'), 1); // kým je výber obtiažnosti vypnutý, kláves bdelosti sa v zozname neukazuje
   const kl = new Klavesy(store); kl.zmena = () => { vyPopis(); if (mn) mn.klav(); };
   const ONCE = { up: 0, down: 0 };
   if (cela.da()) addEventListener('keydown', (e) => { if (e.code === 'F11' && !e.repeat) { e.preventDefault(); cela.prepni(); } });
