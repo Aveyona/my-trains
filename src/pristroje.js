@@ -21,9 +21,9 @@ class KontrolkaBdelosti {
 
 export class Pristroje {
   /** h = { S, snd, toast, start, P(), VYCH, cab(), spec(), vlak(), tlak(), pocasie, tunel(), noc(), turbo(), ot(), voda() } */
-  constructor(h) { this.h = h; this.bd = new KontrolkaBdelosti(); this.nova(); }
+  constructor(h) { this.h = h; if (h.start) h.start.spec = h.spec; this.bd = new KontrolkaBdelosti(); this.nova(); }
   /** nová jazda: plný vzduchojem a piesok, studené motory */
-  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; this.bd.krok(null, 0); }
+  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; S.hv = true; S.zb = S.zbv = 1; /* zložený zberač ani zhasnutý motor sa neprenáša z minulej jazdy */ this.bd.krok(null, 0); }
   /** poloha prepínača; čo rušeň v kabíne nemá, beží samo */
   p(id) { const c = this.h.cab(); if (this.kab !== c) { this.kab = c; this.ma = new Set((c.prvky || []).map((q) => q.id)); } return this.ma.has(id) ? this.h.P()[id] : this.h.VYCH(id); }
   povedz(k, t, c = 'bad', po = 45) { const n = performance.now(); if (n - (this.T[k] || -1e9) < po * 1000) return; this.T[k] = n; this.h.toast(t, c); }
@@ -57,7 +57,7 @@ export class Pristroje {
     if (S.start) this.komp = this.h.start.kompresor ? 1 : 0; else {
       const dc = S.cyl - this.kc, db = this.br - S.brake, n = 1 + V.voz.length * 0.05; let u = 0.0035; S.vzd ??= tl;
       if (dc > 0) S.vzd -= dc * 0.06 * n; if (db > 0) S.vzd -= db * 0.03 * n; if (this.sype > 0) u += 0.012; if (snd.h) u += 0.04; S.vzd = max(3.6, S.vzd - u * dt);
-      const k = this.p('kompresor'), bol = this.komp; if (this.por('unik')) S.vzd = max(5.2, S.vzd - 0.075 * dt); if (!k || !prud || (k === 1 && this.por('kompresor'))) this.komp = 0; else if (k === 2) this.komp = 1; else if (S.vzd < tl - 1.5) this.komp = 1; else if (S.vzd >= tl) this.komp = 0;
+      const k = this.p('kompresor'), bol = this.komp; if (this.por('unik')) S.vzd = max(5.2, S.vzd - 0.075 * dt); if (!k || !prud || (k === 1 && this.por('kompresor'))) this.komp = 0; else if (k === 2) this.komp = 1; else if (S.vzd < max(tl - 1.5, 6.3)) this.komp = 1; /* skôr než hlásenie o nedostatku vzduchu */ else if (S.vzd >= tl) this.komp = 0;
       if (this.komp) S.vzd += 0.05 * dt; if (k === 2 && S.vzd > tl + 0.5) { S.vzd = tl + 0.35; snd.puff(0.25, 1.1); } if (bol && !this.komp && k) snd.puff(0.2, 0.9);
       if (S.vzd < 6 && !this.komp) this.povedz('vzduch', 'Vo vzduchojeme je len ' + n1(S.vzd) + ' bar. ' + (k ? 'Kompresor nemá prúd.' : 'Zapni <b>kompresor</b>.')); if (S.vzd < 4.8) this.povedz('brzdi', 'Málo vzduchu: brzdy sa zaťahujú samy a motory nemajú ťah.');
     } this.kc = S.cyl; this.br = S.brake;
