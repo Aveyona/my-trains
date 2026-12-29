@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.512.0', '29. 12. 2026', 'Nová motorová jednotka 813.1/913.1 „Mravec“: nové čelo, klimatizácia, nízka podlaha s bezbariérovým záchodom a vlastná kabína. Opravený zvuk motorov vozňov 810, 811 a 850, jednotiek 813 a 813.1 „Mravec“ a vozíka MUV 69: hlbší tón podľa skutočného počtu valcov.' ),
 		array( '0.511.0', '29. 12. 2026', 'Haly a sklady majú výšku podľa zamerania, pri trati medzi Liptovskou Teplou a Mikulášom aj skutočné farby stien' ),
 		array( '0.510.0', '29. 12. 2026', 'Hráči sa vidia aj vo vlaku: postava s menom stojí, sedí alebo chodí vo vozni a v rušni, aj počas jazdy.' ),
 		array( '0.509.0', '29. 12. 2026', 'Nastavenia grafiky: Automaticky podľa zariadenia, Mobil, Tablet a slabší PC, PC alebo Vlastná.' ),
