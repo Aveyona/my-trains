@@ -32,3 +32,6 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 
 ## Zvuk motorov
 `motory.mjs <priečinok src> <rad:voľnobeh:max> ...` vypočíta bez prehliadača zvuk naftových motorov pri voľnobehu a plnom výkone, v kabíne aj vonku, a vypíše hlasitosť (dBA), podiel hĺbok a najsilnejší tón. Spúšťa sa v pomocnom priečinku mimo repozitára po `npm i node-web-audio-api esbuild` (na Linuxe treba balík `libpipewire-0.3`). Viac radov je rýchlejšie spustiť naraz ako samostatné príkazy. Príklad: `node ../my-trains/tools/skusky/motory.mjs ../my-trains/src 850:650:1400`.
+
+- `bdelost.mjs`: vypíše rušne, ktoré v kabíne nemajú tlačidlo bdelosti.
+- `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
