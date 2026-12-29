@@ -1,0 +1,29 @@
+// Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+import http from 'node:http';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(import.meta.dirname, '../..'), [id, kam, co = 'bdelost'] = process.argv.slice(2);
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]);
+  if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); }
+  try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = []; g.on('console', (m) => /ms$/.test(m.text()) && console.log(m.text())); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
+await g.evaluate((id) => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=rusen]'); a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); }, id); await g.waitForFunction('MYTN.S.ready', null, { timeout: 60000, polling: 200 });
+const SKUSKY = {
+  /** snímky kontrolky z pohľadu sediaceho rušňovodiča na každé tlačidlo bdelosti a na rýchlomer, klik na tlačidlo */
+  bdelost() {
+    const M = MYTN, S = M.S, c = M.cab, C = M.cabCam.clone(), I = [], P = c.prvky.filter((q) => /^bdel/.test(q.id) || q.id === 'rychlo'); let n = 0; M.start.preskoc(); M.act.bdelost = () => n++; for (const q of P) if (q.id !== 'rychlo') M.prv.klik(q.id); S.bdel = 1; M.prist.krok(0.01);
+    const s = c.seats[0]; C.fov = 40; C.updateProjectionMatrix(); for (const q of P) { C.position.set(s.x, c.eyeSit, s.z); C.lookAt(...q.p); C.updateMatrixWorld(); M.renderer.setRenderTarget(null); M.renderer.autoClear = true; M.renderer.render(c.scene, C); I.push(document.querySelector('.mt-cv').toDataURL('image/jpeg', 0.9).split(',')[1]); }
+    const G = M.prist.bd.G; S.bdel = 0; M.prist.krok(0.01); return { v: { tlacidla: P.length - 1, kliky: n, svetiel: G.children.length, poVypnuti: G.visible }, I };
+  },
+};
+const o = await g.evaluate(`(${SKUSKY[co].toString().replace(/^(async )?\w+/, '$1function')})()`); console.log(id, JSON.stringify(o.v)); let n = 0; for (const i of o.I || []) await writeFile(`${kam}-${++n}.jpg`, Buffer.from(i, 'base64'));
+console.log(chyby.length ? 'CHYBY ' + chyby.join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exitCode = chyby.length ? 1 : 0;
