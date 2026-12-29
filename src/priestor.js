@@ -28,6 +28,12 @@ export const krajina = (c) => raz('k' + c.sampleRate, () => {
   for (let k = 0; k < 2; k++) { const d = B.getChannelData(k); for (const [t0, a, l] of [[0.19 + k * 0.03, 0.6, 0.1], [0.47 - k * 0.04, 1, 0.22], [0.86 + k * 0.07, 0.75, 0.32], [1.42 - k * 0.05, 0.4, 0.45]]) { let y = 0; const i0 = Math.round(t0 * c.sampleRate), m = Math.min(n - i0, Math.round(l * 3 * c.sampleRate)), u = 0.32 / (1 + t0 * 2.4); for (let i = 0; i < m; i++) { const t = i / c.sampleRate; y += u * (Math.random() * 2 - 1 - y); d[i0 + i] += y * a * Math.exp(-t / l * 2.2) * Math.min(1, t / 0.03); } } }
   return B;
 });
+/** tlačidlo bdelosti, slučka 0,7 s: 0 = starší bzučiak (drsný tón 0,38 s), 1 = novší dvojitý tón; okraje sú zaoblené, aby necvakalo */
+export const bdelost = (c, novy) => raz('b' + novy + c.sampleRate, () => {
+  const sr = c.sampleRate, n = Math.round(sr * 0.7), B = c.createBuffer(1, n, sr), d = B.getChannelData(0), T = novy ? [[0, 0.13], [0.22, 0.13]] : [[0, 0.38]];
+  for (const [t0, l] of T) { const i0 = Math.round(t0 * sr), m = Math.round(l * sr); for (let i = 0; i < m; i++) { const t = i / sr, o = Math.min(1, t / 0.008, (l - t) / 0.02), w = 6.28318531 * t; let v = 0; if (novy) v = Math.sin(w * 1175) * 0.8 + Math.sin(w * 2350) * 0.16; else { for (let k = 1; k < 10; k += 2) v += Math.sin(w * 415 * k) / k ** 0.4 * 0.36; v *= 0.72 + 0.28 * Math.sin(w * 100); } d[i0 + i] = v * o; } }
+  return B;
+});
 /** úder kolesa na styku koľajníc: tupý náraz a krátke zazvonenie ocele, päť rôznych podôb */
 export const kolesa = (c) => raz('o' + c.sampleRate, () => [1, 2, 3, 4, 5].map((s) => {
   const N = nahoda(s * 7717), n = Math.round(c.sampleRate * 0.34), B = c.createBuffer(1, n, c.sampleRate), d = B.getChannelData(0), P = [[86, 1, 26], [187, 0.55, 34], [412, 0.24, 30], [873, 0.15, 26], [1490, 0.1, 30], [2310, 0.065, 38], [3420, 0.035, 52]].map(([f, a, k]) => [f * (0.94 + N() * 0.12), a * (0.7 + N() * 0.6), k, N() * 6.28]); let y = 0;

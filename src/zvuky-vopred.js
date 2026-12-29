@@ -7,7 +7,7 @@ export class ZvukyVopred {
   /** h = { snd, hlasy (HlasyZvierat) } */
   constructor(h) { this.h = h; }
   /** nový zoznam prác; c stačí vzorkovanie a výroba prázdneho zvuku, zvuk ešte nemusí hrať */
-  zoznam(c) { return [P.kolesa, P.membrana, P.sum, P.vlnenie, ...(this.h.snd.usp ? [] : [P.tunel, P.krajina, hala]), strkB, oblukB, kvapky, vrava].map((f) => () => f(c)); }
+  zoznam(c) { return [P.kolesa, P.membrana, P.sum, P.vlnenie, ...(this.h.snd.usp ? [] : [P.tunel, P.krajina, hala]), strkB, oblukB, kvapky, vrava, (v) => P.bdelost(v, 0), (v) => P.bdelost(v, 1)].map((f) => () => f(c)); }
   /** jedna práca na snímku */
   krok() {
     if (this.hotovo) return; if (!this.L) {
