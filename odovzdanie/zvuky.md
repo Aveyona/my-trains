@@ -36,7 +36,11 @@ Nič z toho nie je začaté.
 - 813.1 malo 6, správne je 3: TEDOM TD310 R6H (railwaygazette.com). Že ide o ležatý radový šesťvalec, je odvodené z označenia motora.
 - 730 (K 6 S 230 DR, 510 až 1 150 otáčok) a 753 (Caterpillar 3512 B) boli správne. 730 a 731 majú rovnaký motor, preto rovnaké čísla.
 - Húkačky, turbodúchadlá, kompresory a dunenie týchto radov sú stále odhad.
-- Na overenie: 810, 811 a 813 majú tiež 6, hoci by mali mať radový šesťvalec, teda 3. Zatiaľ nezmenené.
+- 810, 811 a 813 mali 6, správne je 3: štvortaktné šesťvalce LIAZ ML 634 (atlaslokomotiv.net), LIAZ (kutiluv-zapisnik.cz; označenie typu sa v zdrojoch líši) a MAN D 2876.
+- MUV 69 mal 4, správne je 3: Tatra T-912-3 je štvortaktný šesťvalec (valka.cz).
+- Podľa zdrojov sedia: 710, 720, 721, 731, 735, 736, 742, 749, 751, 752, 754, 757, 770, 771, 781 a 840. Pri 735 zdroj neuvádza počet taktov.
+- 750, 756 a 812 zdroj priamo overený nemajú, čísla zodpovedajú príbuzným radom 754, 757 a 813.
+- Neoverené sú 861 a 861.1: zdroje uvádzajú len MAN 588 kW, počet valcov nie. Ostáva 6 (dvanásťvalec).
 
 ## 4. Kde čo je
 | Súbor | Obsah |
