@@ -12,8 +12,10 @@ const autom = (f) => f.t === 2 && !f.b && !f.pe && ROADS[f.c] >= 4;
 function priTrati(segs, x, z, h, w) {
   const R = w + 2.2; let lo = -1e9, hi = 1e9, bd = 1e9, by = 0;
   for (const s of segs) { if (s[6]) continue; const dx = s[2] - s[0], dz = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z); if (d > 32) continue; const y = s[4] + (s[5] - s[4]) * k + GROUND_Y, e = Math.max(0, d - 4.7 - R) / 1.75; if (y - e > lo) lo = y - e; if (y + e < hi) hi = y + e; if (d < bd) { bd = d; by = y; } }
-  return lo > hi ? (bd < 4.7 + R ? by : (lo + hi) / 2) : h < lo ? lo : h > hi ? hi : h;
+  const v = lo > hi ? (bd < 4.7 + R ? by : (lo + hi) / 2) : h < lo ? lo : h > hi ? hi : h;
+  return v + (h - v) * doStratena(bd, 23, 32); // na kraji dosahu trate plynule prejde do terénu, inak má cesta v prudkom svahu schod
 }
+export const doStratena = (d, a, b) => { const t = Math.max(0, Math.min(1, (d - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** podjazdy: miesta, kde cesta ide popod železničný most; [x, z, os cesty s vzdialenosťou, 0, výška pred, výška za, dĺžka, zníženie] */
 function podjazdy(land, tiles, ox, oz, C) {

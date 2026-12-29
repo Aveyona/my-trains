@@ -17,7 +17,7 @@ import { VR } from './upravy.js';
 import { Mosty, krytieMosta } from './mosty.js';
 import { vjazdy } from './brany.js';
 import { domyBezRezov, tvarStrechy } from './strechy.js';
-import { useky, zarez, zarezPodjazdy } from './zarez.js';
+import { doStratena, useky, zarez, zarezPodjazdy } from './zarez.js';
 import { obrys, dlazdice, dotravni, strom, cistePole, ZP, ZD } from './polia.js';
 import { drevina, ZL } from './les.js';
 import { Vysielace } from './vysielace.js';
@@ -157,6 +157,7 @@ export class Land {
       if (s[6]) { if (d < 5 && y - 1.3 < hi) hi = y - 1.3; continue; }
       if (y - e > lo) lo = y - e; if (y + e < hi) hi = y + e; if (d < bd) { bd = d; by = y; }
     }
+    if (bd > 20 && bd < 1e8) { const w = doStratena(bd, 20, REACH), v = h < lo ? lo : h > hi ? hi : h; if (lo <= hi) { lo = Math.min(lo, v + (h - v) * w); hi = Math.max(hi, v + (h - v) * w); } } // na kraji dosahu trate sa svah plynule stratí
     if (blds) for (const b of blds) { if (b.ob) continue; if (Math.hypot(x - b.c[0], z - b.c[1]) > b.r + 14) continue; const d = Math.max(0, odBudovy(b, x, z) - 1.5), y = b.y + GROUND_Y; if (d < 12) { lo = Math.max(lo, y - d / 1.6); hi = Math.min(hi, y + d / 1.6); } }
     if (plo) for (const b of plo) if (b.kruh && Math.hypot(x - b.c[0], z - b.c[1]) < b.kruh) return b.y; // jama točne, koľaje končia na jej okraji
     if (plo && bd > FLAT - 0.4) for (const b of plo) { if (b.kruh) continue; const d = odBudovy(b, x, z); if (b.jama) { if (d < 0.6) return Math.min(h, b.y); continue; } if (d < 0.6) return b.y; if (d < 12) { lo = Math.max(lo, b.y - d / 1.6); hi = Math.max(lo, Math.min(hi, b.y + d / 1.6)); } }
@@ -356,9 +357,11 @@ export class Land {
       if (this.up && this.up.skr('dom', ax, az)) continue;
       const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const vl = vlastnyDom(this.net, ax, az), kos = poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), sx = (f.x0 + f.x1) / 2, sz = (f.z0 + f.z1) / 2, b0 = ov || vl || kos || rez ? null : rozumna(budova(okr, this.net, sx, sz, Math.min(4, 0.9 + Math.hypot(f.x1 - f.x0, f.z1 - f.z0) * 0.12)), g, n), vP = (b0 ? b0.k === DRUH.PANELAK || b0.k === DRUH.DOM : !(this.len || ov || vl || kos || rez || kl || f.h >= 35)) && PR.some((q) => q.pr && ax > q.x0 && ax < q.x1 && az > q.z0 && az < q.z1 && vnutri(q.P, ax, az)), bu = vP && !b0 ? vAreali(g, n, f, sx, sz) : vP ? { ...b0, k: b0.k === DRUH.DOM ? (b0.h > 5.2 || b0.l > 1 ? DRUH.UZITOK : DRUH.SKLAD) : hlbka(g, n) > 15 ? DRUH.HALA : DRUH.UZITOK } : b0;
       if (this.len && !ov && !vl && !bu && !kl) continue; // len uložené objekty: dom, o ktorom nemáme žiadne údaje, sa nekreslí
-      if (!kl) { const u = odKolaje(g, n, f, segs); if (u) { g = g.map((q, i) => q + u[i & 1]); ax += u[0]; az += u[1]; f = { ...f, x0: f.x0 + u[0], x1: f.x1 + u[0], z0: f.z0 + u[1], z1: f.z1 + u[1] }; dom.c = [dom.c[0] + u[0], dom.c[1] + u[1]]; for (const q of dom.pts) { q[0] += u[0]; q[1] += u[1]; } } }
+      const kol = f.x0 < ox - 20 || f.x1 > ox + C + 20 || f.z0 < oz - 20 || f.z1 > oz + C + 20 ? this.segs(f.x0 - 5, f.z0 - 5, f.x1 + 5, f.z1 + 5) : segs; // dlhá hala presahuje štvorec, koľaje treba aj spoza neho
+      if (!kl) { const u = odKolaje(g, n, f, kol); if (u) { g = g.map((q, i) => q + u[i & 1]); ax += u[0]; az += u[1]; f = { ...f, x0: f.x0 + u[0], x1: f.x1 + u[0], z0: f.z0 + u[1], z1: f.z1 + u[1] }; dom.c = [dom.c[0] + u[0], dom.c[1] + u[1]]; for (const q of dom.pts) { q[0] += u[0]; q[1] += u[1]; } } 
+        const o = !u && !vl && skratDom(g, n, kol, bu && bu.h > 1.5 && bu.h < 2.9); if (o) { g = o; dom.pts.length = 0; for (let i = 0; i < n; i++) dom.pts.push([g[2 * i], g[2 * i + 1]]); const X = dom.pts.map((q) => q[0]), Z = dom.pts.map((q) => q[1]); f = { ...f, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; dom.c = [(f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2]; ax = X.reduce((q, v) => q + v) / n; az = Z.reduce((q, v) => q + v) / n; } }
       const r0 = B.p.length; const tp = kl ? kl.yy + kl.hl : bu && bu.k > 1 && bu.k !== DRUH.KOSTOL ? objekt(B, g, n, bu, ox, oz, (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0], f.h || 0) : house(B, g, n, ov && ov.h ? ov.h : f.h || 5, ax, az, ox, oz, (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[0]; }, KR, kos, ov && ov.farba, rez, ov && ov.valec ? 2 : vysoka(this.net, f.h, ax, az) || n >= 7 && PR.some((q) => ax > q.x0 && ax < q.x1 && az > q.z0 && az < q.z1 && vnutri(q.P, ax, az)), vl || blizky(predpis(bu, ax, az, KR.p < 0.1 || KR.m[0] === 11), ax, az), nadstavba(tiles, f, ax, az));
-      const vj = !tp || kl ? 0 : bu && bu.k === DRUH.PRISTRESOK ? 2 : vjazdy(B, g, n, r0, f, segs, CP, ox, oz, (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0]);
+      const vj = !tp || kl ? 0 : bu && bu.k === DRUH.PRISTRESOK ? 2 : vjazdy(B, g, n, r0, f, kol, CP, ox, oz, (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0]);
       if (tp) ch.hs.push({ g, n, ax, az, top: tp, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r0, r1: B.p.length, vy: tp - this.at(ax, az)[0], kom: B.kom, druh: bu ? bu.k : 0, vj }); B.kom = undefined;
       const h = hash2(Math.round(ax), Math.round(az)); if (h % 3 === 0 && T.length < 4000) { const an = h % 628 / 100, q = h % 5 ? KR.o[(h >>> 3) % KR.o.length] : 4, m = 0.5 + (h % 40) / 100, R = this.trees.types[q].W * m * 0.5 + 0.7; let d = 11 + h % 7; while (d < 60 && odBudovy(dom, ax + Math.cos(an) * d, az + Math.sin(an) * d) < R) d += 2; put(ax + Math.cos(an) * d, az + Math.sin(an) * d, q, m); }
     }
@@ -554,6 +557,18 @@ function odKolaje(g, n, f, segs) {
       skus(ax, az, ...bod(ax, az, s[0], s[1], s[2], s[3])); for (const [x, z] of [[s[0], s[1]], [s[2], s[3]]]) skus(...bod(x, z, ax, az, bx, bz), x, z); } return [m, v]; };
   let u = 0, w = 0; for (let i = 0; i < 3; i++) { const [m, v] = naj(u, w); if (m >= ODSTUP - 0.02) return i ? [u, w] : null; if (!v || m < 0.02) return null; u += v[0] / m * (ODSTUP - m); w += v[1] / m * (ODSTUP - m); }
   return naj(u, w)[0] >= ODSTUP - 0.1 ? [u, w] : null;
+}
+/** koľaj, ktorá odreže roh haly alebo sa skončí pár metrov v nízkej kôlni, kam by vozeň nevošiel (nizky): stena sa posunie dnu za koľaj, zvyšok domu ostane na mieste */
+function skratDom(g, n, segs, nizky) {
+  const P = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, ar = 0; for (let i = 0; i < n; i++) { const x = g[2 * i], z = g[2 * i + 1]; P.push([x, z]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); ar += x * g[2 * i + 3] - g[2 * i + 2] * z; }
+  const S = segs.filter((s) => !s[6] && Math.max(s[0], s[2]) > x0 && Math.min(s[0], s[2]) < x1 && Math.max(s[1], s[3]) > z0 && Math.min(s[1], s[3]) < z1), V = []; if (!S.length) return null;
+  for (const s of S) { const k = Math.max(1, Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 0.5)); for (let i = 0; i <= k; i++) { const x = s[0] + (s[2] - s[0]) * i / k, z = s[1] + (s[3] - s[1]) * i / k; if (vnutri(P, x, z)) V.push([x, z]); } } if (!V.length) return null;
+  const W = [], vedla = (x, z) => segs.some((q) => { const dx = q[2] - q[0], dz = q[3] - q[1], k = Math.max(0, Math.min(1, ((x - q[0]) * dx + (z - q[1]) * dz) / (dx * dx + dz * dz || 1e-9))), X = q[0] + dx * k, Z = q[1] + dz * k; return !q[6] && Math.hypot(X - x, Z - z) < 4.2 && !vnutri(P, X, Z) && W.push([x, z, X, Z]); }); // výhybka: vetva sa končí pri hlavnej koľaji, ktorá ide vedľa haly
+  for (const s of S) for (const [x, z] of [[s[0], s[1]], [s[2], s[3]]]) if (vnutri(P, x, z) && segs.filter((q) => Math.hypot(q[0] - x, q[1] - z) < 0.3 || Math.hypot(q[2] - x, q[3] - z) < 0.3).length < 2 && !vedla(x, z) && !nizky) return null; // koľaj sa končí v hale, vchádza do nej bránou
+  let naj = null; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 3) continue; const nx = -(b[1] - a[1]) / l * Math.sign(ar), nz = (b[0] - a[0]) / l * Math.sign(ar), h = (x, z) => (x - a[0]) * nx + (z - a[1]) * nz, d = Math.max(...V.map((v) => h(v[0], v[1])));
+    if (d > 3.8 || (naj && d >= naj.d) || ![...S, ...W].some((s) => { const p = h(s[0], s[1]), q = h(s[2], s[3]); if (p * q >= 0) return false; const k = p / (p - q), t = ((s[0] + (s[2] - s[0]) * k - a[0]) * (b[0] - a[0]) + (s[1] + (s[3] - s[1]) * k - a[1]) * (b[1] - a[1])) / (l * l); return t > 0 && t < 1; })) continue;
+    const m = d + ODSTUP, c = P[(i + n - 1) % n], e = P[(i + 2) % n], hc = h(...c), he = h(...e); if (Math.min(hc, he) < m + 3) continue; naj = { d, i, m, A: [a[0] + (c[0] - a[0]) * m / hc, a[1] + (c[1] - a[1]) * m / hc], B: [b[0] + (e[0] - b[0]) * m / he, b[1] + (e[1] - b[1]) * m / he] }; }
+  if (!naj) return null; P[naj.i] = naj.A; P[(naj.i + 1) % n] = naj.B; const o = P.flat(); o.push(o[0], o[1]); return o;
 }
 /** vysoké stavby, ktorých tvar z obrysu nevidno: komíny so štvorcovým obrysom (2) a okrúhle časti budov, ktoré komín nie sú (3); [dĺžka, šírka, druh] */
 const VYSOKE = [[18.65151, 48.03725, 2], [19.59414, 49.06463, 2], [17.11687, 48.14343, 3], [21.25031, 48.71723, 3], [18.57799, 48.77997, 3], [18.57758, 48.77992, 3]];
