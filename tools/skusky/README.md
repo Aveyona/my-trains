@@ -43,6 +43,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 `motory.mjs <priečinok src> <rad:voľnobeh:max> ...` vypočíta bez prehliadača zvuk naftových motorov pri voľnobehu a plnom výkone, v kabíne aj vonku, a vypíše hlasitosť (dBA), podiel hĺbok a najsilnejší tón. Spúšťa sa v pomocnom priečinku mimo repozitára po `npm i node-web-audio-api esbuild` (na Linuxe treba balík `libpipewire-0.3`). Viac radov je rýchlejšie spustiť naraz ako samostatné príkazy. Príklad: `node ../my-trains/tools/skusky/motory.mjs ../my-trains/src 850:650:1400`.
 
 - `bdelost.mjs`: vypíše rušne, ktoré v kabíne nemajú tlačidlo bdelosti.
+- `narocna.mjs 350 /tmp/obr medzernik`: skutočné stlačenia klávesnice a myši: čo potvrdí bdelosť, čo nie, rýchlobrzda, písanie do poľa a pripravený rušeň vo voľnej jazde.
 - `narocna.mjs 350 /tmp/obr variacie`: variácie misií (`src/variacie.js`), 40 prijatí po sebe, či sa tá istá nezopakuje. `misie-admin.mjs /tmp/admin.png`: úprava variácií v administrácii. Údaje a odmeny kontroluje `kroky.php`.
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
 ## Príprava zvukov
@@ -57,3 +58,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `hudba.cjs` (asi 40 s) prehrá konce oboch skladieb a vypíše hlasitosť počas prechodu. Nemá v nej byť diera (hodnota výrazne pod susednými) a po prechode má hrať jeden prvok. Skúša aj odchod z menu počas prechodu a náhradný spôsob pre iPhone.
 
 `smer.mjs` overí vo všetkých kabínach na oboch stanovištiach, že sa dá páka smeru chytiť myšou a prehodiť. `smer.py` pustí dvoch hráčov: prvý vedie, druhý ho pozerá z kabíny a skúša smer myšou aj klávesom. S `KROKY=smer_vodic_kroky` skúša smer u samotného vodiča: po spustení rušňa, za jazdy, v stoji, keď ho niekto pozerá, aj ťahaním páky myšou.
+
+`motor.mjs [rušeň] [FPS] [sekúnd] [rušeň pred ním]`: čo počas jazdy vypne motor. Vypíše každú zmenu motora a ťahu s miestom v kóde. S `NAOZAJ=1` beží hra v skutočnom čase aj s kreslením, bez grafickej karty má asi 1 FPS, a vypíše aj kroky so záporným časom. Tak sa našla chyba, pri ktorej po zaseknutí obrazu zhasol motor.
+
+`rozjazd.mjs [rušne] [priečinok]`: nápoveda k rozjazdu (`src/rozjazd.js`). Vypne a zabrzdí na rušni naraz všetko a rozbehne ho len podľa nápovedy. Overí aj, že nápoveda mlčí pri zámernom státí a v náročnej misii nič neurobí za hráča. `MOBIL=1` skúša dotykový telefón.

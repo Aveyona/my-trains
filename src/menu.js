@@ -10,7 +10,7 @@ const hlava = (t, spat = '') => `<header><button type="button" class="spat" data
 export const supMoznosti = (S, sup, esc) => { const f = (L) => L.map((q) => `<option value="${q.id}"${q === sup ? ' selected' : ''}>${esc(q.nazov)}</option>`).join(''), M = S.filter((q) => q.moj); return M.length ? `<optgroup label="Moje">${f(M)}</optgroup><optgroup label="Z ponuky hry">${f(S.filter((q) => !q.moj))}</optgroup>` : f(S); };
 /** o = { esc, cfg, qual, supravy, sup, roky, pocasie, typy, hodiny, stanica, get(k, d), profil, touch, sk, vol, cela } */
 export function menuHtml(o) {
-  const { esc, cfg, get } = o, zap = (k, m, a, b, d = 1) => seg(k, m, [[1, a], [0, b]], get(d === 1 ? { poru: 'poruchy', udal: 'udalosti', noc: 'noc', napaj: 'napajanie', ai: 'aivlaky', start: 'start', kyv: 'kyvanie' }[k] : k, 1) ? 1 : 0);
+  const { esc, cfg, get } = o, zap = (k, m, a, b, d = 1) => seg(k, m, [[1, a], [0, b]], get(d === 1 ? { poru: 'poruchy', udal: 'udalosti', noc: 'noc', napaj: 'napajanie', ai: 'aivlaky', start: 'start', kyv: 'kyvanie' }[k] : k, k === 'start' ? 0 : 1) ? 1 : 0);
   const nav = [['hrat', 'Hrať'], ['nast', 'Nastavenia'], ['depo', 'Depo'], ['karta', 'Karta rušňovodiča'], ['ovl', 'Ovládanie'], ['mapa', 'Mapa']];
   return `<div class="hl"><h1>My Trains</h1>
     <nav aria-label="Hlavné menu"><button type="button" data-m="back" class="ide" hidden>Pokračovať</button>${nav.map(([k, t]) => `<button type="button" data-str="${k}" data-m="${{ karta: 'karta', mapa: 'mapa', depo: 'depo' }[k] || 'n_' + k}">${t}</button>`).join('')}${o.cela ? `<button type="button" data-m="cela">Celá obrazovka${o.touch ? ' ' : ' <kbd>F11</kbd>'}</button>` : ''}<button type="button" data-m="inst" class="ins" hidden>Nainštalovať ako aplikáciu</button></nav>
@@ -44,7 +44,7 @@ export function menuHtml(o) {
       ${pole('Rýchla voľba', `<div class="seg" data-m="zvpr" role="group" aria-label="Rýchla voľba"><button type="button" data-v="kabina">Tichá kabína</button><button type="button" data-v="okolie">Výrazné okolie</button></div>`, 'Nastaví posuvníky naraz')}
       <div class="snd sir"><button type="button" data-m="snd">Vyskúšať zvuk</button><i><u></u></i><span></span></div><div class="go sir"><button type="button" data-m="zvOn">Vrátiť predvolené</button><button type="button" data-m="zvOff">Všetko stlmiť</button></div></div>
     <div class="mr" data-k2="hra" hidden>
-      ${pole('Poruchy rušňa', zap('poru', 'Poruchy rušňa', 'Zapnuté', 'Vypnuté'))}${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde')}
+      ${pole('Poruchy rušňa', zap('poru', 'Poruchy rušňa', 'Zapnuté', 'Vypnuté'))}${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde a s vlastným vlakom')}
       ${pole('Ostatné vlaky', zap('ai', 'Ostatné vlaky', 'Podľa poriadku', 'Vypnuté'), 'Vo voľnej jazde')}${pole('Misie a udalosti počas jazdy', zap('udal', 'Misie a udalosti počas jazdy', 'Zapnuté', 'Vypnuté'), 'V jazde online')}
       ${pole('Elektrické rušne', zap('napaj', 'Elektrické rušne', 'Len pod trolejom', 'Jazdia všade'))}</div>
     <div class="mr" data-k2="upo" data-m="upo" hidden></div>
