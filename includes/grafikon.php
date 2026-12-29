@@ -133,7 +133,7 @@ function mytn_gvd_druh( $typ ) {
 }
 
 /** Prevzatie vlaku hráčom od zastávky $od. */
-function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '' ) {
+function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '', $noc = false ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_misie';
 	$v = mytn_gvd( $gvd );
@@ -167,7 +167,7 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '' ) {
 	$eur = (int) round( ( 80 + $km * $p[0] ) * ( $nas ?? 1 ) );
 	mytn_spol_misia( $uid, $now );
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( $noc ? array( 'noc' => max( $now, (int) $v['z'][ $od ]['od'] ) ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	if ( ! $ok ) {
 		return new WP_Error( 'misia', 'Vlak sa nepodarilo prevziať, skús to znova.', array( 'status' => 500 ) );
 	}
