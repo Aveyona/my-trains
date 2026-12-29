@@ -10,7 +10,8 @@ const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: 
 export const kruznica = (n, f) => [...Array(n + 1)].map((_, i) => f(i / n * 6.2832));
 
 // ---------------------------------------------------------------- steny s oknami, kapoty, spodok
-export const obrys = ([a, c, y0, y1, r = 0.06]) => zaobli([[a, y0, r], [c, y0, r], [c, y1, r], [a, y1, r]], 4);
+/** obrys okna so zaoblenými rohmi; tvar = vlastné rohy [u, y] vnútri obdĺžnika, keď okno nie je pravouhlé */
+export const obrys = ([a, c, y0, y1, r = 0.06, , tvar]) => zaobli(tvar ? tvar.map(([u, y]) => [u, y, r]) : [[a, y0, r], [c, y0, r], [c, y1, r], [a, y1, r]], 4);
 /** stena s oknami: f(u, y) = bod steny, Y = hranice farebných pásov, okna = [u0, u1, y0, y1] */
 export function stena(B, f, u0, u1, Y, okna, farba, c, von = 1) {
   const rad = (L) => [...new Set(L)].sort((a, q) => a - q), U = rad([u0, u1, ...okna.flatMap((o) => [o[0], o[1]])]), V = rad([...Y, ...okna.flatMap((o) => [o[2], o[3]])]);
@@ -21,7 +22,7 @@ export function stena(B, f, u0, u1, Y, okna, farba, c, von = 1) {
 export const sikmo = (K) => { const q = K.sk || { y: 99, x: 0, z: 0 }; return { ...q, t: (y) => (K.sk ? Math.max(0, Math.min(1, (y - q.y) / (K.YS - q.y))) : 0), pas: K.sk ? [q.y] : [] }; };
 /** steny kabíny: boky, čelá vedľa kapoty (alebo celé čelo, keď tam kapota nie je) */
 export function steny(K) {
-  const { X, os, HK, H, okna, plne } = K, S = [], Q = sikmo(K); for (const s of [-1, 1]) S.push({ f: (u, y, o = 0) => [s * (X - Q.x * Q.t(y) + o), y, os + (u - os) * (1 + Q.z * Q.t(y) / HK)], u0: os - HK, u1: os + HK, okna: okna.bok });
+  const { X, os, HK, H, okna, plne } = K, S = [], Q = sikmo(K); for (const s of [-1, 1]) S.push({ f: (u, y, o = 0) => [s * (X - Q.x * Q.t(y) + o), y, os + (u - os) * (1 + Q.z * Q.t(y) / HK)], u0: os - HK, u1: os + HK, okna: (s > 0 && okna.bokP) || okna.bok }); // bokP = iné okná na pravom boku
   for (const e of [-1, 1]) { const f = (u, y, o = 0) => [u * (1 - Q.x * Q.t(y) / X), y, os + e * (HK + Q.z * Q.t(y) + o)]; if (plne === e || plne === 2) S.push({ f, u0: -X, u1: X, okna: okna.plne, celo: e }); else for (const s of [-1, 1]) { const m = ([a, c, ...z]) => (s > 0 ? [a, c, ...z] : [-c, -a, ...z]), [a, c] = m([H, X]); S.push({ f, u0: a, u1: c, okna: okna.celo.map(m), celo: e }); } } return S;
 }
 /** kapota: P = polovičný prierez [x, y] zdola po stred, farba(y) */
@@ -126,8 +127,8 @@ export function vnutro(K, C, von, postav) {
   // --- stanovište
   const { cab, p, prvky, gomb, PR, bodM, doska, gombik, tlac, paka, brzdic } = pultar(mat);
   const st = postav({ cab, p, PR, doska, gombik, tlac, paka, brzdic, bodM, mat, ZA });
-  // ručná brzda na bočnej stene za sedadlom, hasiaci prístroj
-  { const x = X - 0.17, y = 2.42, z = os + 0.62, P = (a, r = 0.16) => [x, y + Math.cos(a) * r, z + Math.sin(a) * r]; p.rod([X - 0.05, y, z], [x - 0.03, y, z], 0.03, C.lem, 14); lano(p, kruznica(28, (a) => P(a)), 0.013, C.lem, 8); for (let i = 0; i < 4; i++) p.rod(P(i * 1.5708, 0.02), P(i * 1.5708), 0.009, C.lem, 7); PR('rucka', P(0, 0), 0.15); }
+  // ručná brzda na bočnej stene za sedadlom, ak ju nemá pult (st.rucka)
+  if (!st.rucka) { const x = X - 0.17, y = 2.42, z = os + 0.62, P = (a, r = 0.16) => [x, y + Math.cos(a) * r, z + Math.sin(a) * r]; p.rod([X - 0.05, y, z], [x - 0.03, y, z], 0.03, C.lem, 14); lano(p, kruznica(28, (a) => P(a)), 0.013, C.lem, 8); for (let i = 0; i < 4; i++) p.rod(P(i * 1.5708, 0.02), P(i * 1.5708), 0.009, C.lem, 7); PR('rucka', P(0, 0), 0.15); }
   // sedadlo
   { const x = st.SX, z = os + 0.03; p.rod([x, F, z], [x, F + 0.36, z], 0.045, 0x55595b, 14).box(x, F + 0.02, z, 0.34, 0.04, 0.34, CI).box(x, F + 0.41, z, 0.44, 0.1, 0.42, C.sed).rod([x - 0.2, F + 0.41, z - 0.21], [x + 0.2, F + 0.41, z - 0.21], 0.05, C.sed, 12).box(x, F + 0.76, z + 0.25, 0.42, 0.46, 0.08, C.sed, 0, 0.12).rod([x - 0.19, F + 0.99, z + 0.28], [x + 0.19, F + 0.99, z + 0.28], 0.042, C.sed, 12); for (const s of [-1, 1]) p.rod([x + s * 0.18, F + 0.38, z + 0.2], [x + s * 0.17, F + 0.7, z + 0.26], 0.014, 0x8d9294, 8); }
   cab.add(new THREE.Mesh(p.build(), mat)); const cab2 = cab.clone(); cab2.rotation.y = Math.PI; cab2.position.z = 2 * os; root.add(cab, cab2); const levers = [cab, cab2].map((q) => ({ rev: q.getObjectByName('pSmer'), power: q.getObjectByName('pTah'), brake: q.getObjectByName('pBrzda') })); for (const id in gomb) gomb[id].push(cab2.getObjectByName(id));
@@ -143,7 +144,7 @@ export function vnutro(K, C, von, postav) {
 /** farebné časti spoločné pre oba panely: návestný opakovač na zvislom páse */
 export const opakovac = (m, d, x, y, r = 9, krok = 24) => [['#ffb02a', d.over], ['#e8331f', d.emerg || (d.ziv && !d.lim)], ['#ffb02a', d.ziv && d.lim > 0 && d.lim < 60], ['#2fd07a', d.ziv && d.lim >= 60], ['#3f63ff', d.ziv]].forEach(([c, on], i) => { m.kruh(x, y + i * krok, r * 1.3, m.col('#3a3e40')); m.kruh(x, y + i * krok, r, on ? c : m.mix(c, m.br * 0.28)); });
 /** kabína vyvýšená o D nad výšku radov 742 a 721: tvar pre pohľad zvonku */
-export const vyssie = (K, D) => ({ ...K, YS: K.YS + D, YT: K.YT + D, sk: { ...K.sk, y: K.sk.y + D }, okna: { bok: K.okna.bok.map(([a, c, y0, y1, ...z]) => [a, c, y0 + D, y1 + D, ...z]), celo: [], plne: K.okna.plne.map(([a, c, y0, y1]) => [a, c, y0 + D, y1 + D]) } });
+export const vyssie = (K, D) => { const o = ([a, c, y0, y1, r, d, t]) => [a, c, y0 + D, y1 + D, r, d, t && t.map(([u, y]) => [u, y + D])]; return { ...K, YS: K.YS + D, YT: K.YT + D, sk: { ...K.sk, y: K.sk.y + D }, okna: { bok: K.okna.bok.map(o), ...(K.okna.bokP ? { bokP: K.okna.bokP.map(o) } : {}), celo: [], plne: K.okna.plne.map(o) } }; };
 /** posunie vnútro o D vyššie: obsah kabíny do vnorenej skupiny, svetlá a body na klikanie */
 export function zdvihni(v, D1) {
   const [root] = v.konce, g = new THREE.Group(); for (const c of [...root.children]) if (c !== v.konce[1]) g.add(c); g.position.y = D1; root.add(g); const svit = v.scene.children.find((o) => o.isPointLight && o.distance < 1.2); for (const l of v.lamp) l.position.y += D1; for (const q of v.prvky) q.p = [q.p[0], q.p[1] + D1, q.p[2]]; for (const q in v.paky) v.paky[q] = [v.paky[q][0], v.paky[q][1] + D1, v.paky[q][2]];
