@@ -167,6 +167,12 @@ Majiteľ chce šetriť, limit neurčil. **[Z]** Výpočet je odhad pre model gem
    - **Nakládka a vykládka s posúvaním vlaku (hotové 29. 12. 2026):** `src/pristavenie.js`, napojené v `src/praca.js`. Vlak so 4 až 8 nákladnými vozňami sa nakladá na 2 časti, dlhší na 3. Stroj má jedno stanovište, po každej časti hráč popotiahne vlak o dĺžku časti (tolerancia 5 m pred a 4 m za). Ak pred vlakom po návestidlo niet miesta, vlak sa pred začiatkom misie pristaví ďalej vzadu, inak sa nakladá naraz ako predtým. Naraz sa nakladajú aj autá na autovozňoch a vlaky s menej ako 4 vozňami, zásobník na nakladacej koľaji ostal bez zmeny. Skúša to `narocna.mjs … nakladka`.
 9. Hermes skladá misie z hotových kociek.
 10. Spadnutý strom, ručne riadené priecestie, chorý cestujúci, výluka s pomalou jazdou.
+   - **Hotové 29. 12. 2026.** Úlohy na trati sú v `src/trat-ulohy.js` a prídu ako bežné mimoriadne udalosti v každej jazde, dajú sa použiť aj ako krok misie. Miesto si vyberú na ceste vlaku mimo staníc, tunelov a mostov, strom len tam, kde pri koľaji naozaj rastú stromy.
+   - Strom: zastaviť najviac 180 m pred ním, čata ho píli 45 s. V ľahkej misii nie je (`PREKAZKY`, `MYTN_PREKAZKY`).
+   - Priecestie: zastaviť najviac 150 m pred ním, počkať 9 s na zastavenie áut, zahúkať a prejsť najviac 20 km/h.
+   - Výluka: najviac 30 km/h na 700 m, kým úsek neprejde celý vlak. Pri trati sú návesti predzvesť, Z a K.
+   - Chorý cestujúci (`src/chory.js`): sprievodca sa opýta, či hľadať lekára vo vlaku (nájde sa v 6 z 10 prípadov), alebo hneď volať sanitku. Prudké brzdenie stav zhoršuje. [N] Čísla sú návrh.
+   - Skúša to `narocna.mjs … trat`, `tratobr` (snímky) a `chory`.
 11. Lepšie pravidlá pre automatické vlaky a výhybky na serveri.
 12. Hermes ako dispečer.
 13. Ostatné témy: nebezpečný náklad, poštový vozeň, historický vlak, prevoz zvierat, školský výlet, zabudnutá batožina, oneskorenci, výhybky, trolej, steward, pomoc pri nástupe, inštruktor.

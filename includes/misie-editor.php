@@ -33,6 +33,9 @@ const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.js
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom' ); // úlohy s prekážkou na trati, v ľahkej misii nie sú; rovnako src/obtiaznost.js
 
+const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
+const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom' ); // úlohy s prekážkou na trati, v ľahkej misii nie sú; rovnako src/obtiaznost.js
+
 add_action( 'init', function () {
 	$mam = (int) get_option( 'mytn_misie_zaklad', 0 );
 	if ( $mam >= count( MYTN_MISIE_SADY ) ) {
