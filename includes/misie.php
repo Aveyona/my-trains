@@ -414,6 +414,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$ludia = in_array( $m->druh, array( 'osobak', 'rychlik', 'ic', 'nocny' ), true ) ? max( 0, min( 1500, 150 + (int) $m->km * 10, (int) ( $in['ludia'] ?? 0 ) ) ) : 0;
 	$bonus = $prace * 220 + (int) round( $ludia / 2 );
 	$k    *= 1 === $hod['z'] ? 1.1 : 1; // jazda na jednotku
+	$ulohy = is_array( $dat ) ? mytn_misia_kroky( $dat ) : array(); // misia s krokmi: za všetky splnené je odmena vyššia
+	$splne = count( array_filter( array_keys( $ulohy ), fn( $i ) => (int) ( $dat['kr'] ?? 0 ) >> $i & 1 ) );
+	$k    *= $ulohy && count( $ulohy ) === $splne ? MYTN_KROKY_BONUS : 1;
 	$pred  = mytn_profil( $uid );
 	$jazda = (int) round( $m->peniaze * $k * ( 1 + $pred['priplatok'] / 100 ) );
 	$eur   = $jazda + $bonus;
@@ -434,5 +437,5 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	foreach ( array_diff_key( (array) $pred['zamky'], (array) $po['zamky'] ) as $o => $x ) {
 		$opr[] = MYTN_OPRAVNENIA[ $o ][0];
 	}
-	return array( 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return array( 'kroky' => $ulohy ? array( $splne, count( $ulohy ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

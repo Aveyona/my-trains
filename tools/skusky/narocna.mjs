@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -7,6 +7,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id, kam, co = 'bdelost'] = process.argv.slice(2);
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+{ const o = { hlavne: [], bocne: {} }; for (const n of ['misie-zaklad', 'misie-kroky']) { const d = JSON.parse(await readFile(`${R}/data/${n}.json`, 'utf8')); o.hlavne.push(...Object.entries(d.hlavne).map(([id, m]) => ({ id, ...m }))); Object.assign(o.bocne, d.bocne); } CFG.misie = { ...o, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }; }
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
@@ -40,6 +41,14 @@ const SKUSKY = {
     O.cp = cp('narocna'); S.v = 20; S.emerg = false; S.power = 4; S.brake = 0; B.reset(); B.krok(0.1); const T = (n) => { for (let i = 0; i < n; i++) B.krok(1); }; T(32); v.tlacidlo = !B.el.hidden && B.el.isConnected && B.el.getBoundingClientRect().width > 0; v.text = B.el.textContent; B.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); v.poDotyku = S.bdel; T(32); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyZ', bubbles: true })); v.poKlavese = S.bdel; T(32); S.power = 5; B.krok(0.1); v.poTahu = S.bdel; v.ton = ton.join('');
     S.v = 0; O.cp = cp('narocna', Date.now() - 1e5); await O.nastartovane(80); v.posun = Math.round((O.cp.body[1].pr - Date.now()) / 1000); await O.nastartovane(80); v.volani = JSON.stringify(volal); O.cp = cp('narocna', Date.now() + 6e4); await O.nastartovane(30); v.predCasom = volal.length; O.cp = { ...cp('narocna', Date.now() - 9e5), gvd: 5 }; await O.nastartovane(5000); v.gvdStrop = O.cp.cakal;
     O.cp = cp('narocna'); S.v = 20; S.power = 4; B.reset(); B.krok(0.1); T(34); M.act.view(0); return { v, I: [] };
+  },
+  /** misia s krokmi: úlohy prídu po poradí podľa prejdenej trasy, bez ponuky; jedna sa nesplní; cieľ počká na úlohu, ktorá sa v ňom rieši */
+  async kroky() {
+    const M = MYTN, S = M.S, U = M.udal, O = M.online, v = { poradie: [], stavy: [] }, h = U.h; M.start.preskoc(); if (S.start) M.start.zrus(); O.api = async (b) => (b.akcia === 'udalost' ? { peniaze: 1, xp: 1, body: 1 } : b.akcia === 'hotovo' ? new Promise(() => {}) : {}); const now = Date.now(), L = ['xkytica', 'xkapela', 'xtorta1'].map((k) => ({ k, n: M.UDALOSTI[k].n, s: '' }));
+    O.cp = { cislo: 'Os 1', ciel: 1, i: 1, body: [{ od: now, st: 0, zast: true }, { pr: now + 6e5, od: now + 6e5, st: 1, zast: true }], misia: { id: 7, ob: 'normalna', eur: 1, xp: 1, nazov: 'Skúška', kroky: { L, d: 30000 } } }; S.online = true; S.plne = 1; O.panel.hidden = false; h.zap = () => true; U.pred = () => [{ st: 5, d: 4000 }]; U.reset(); O.cpPanel(); v.panelNaZaciatku = O.panel.querySelector('.kro').innerText; const d0 = S.dist;
+    const jed = (m) => { S.v = 20; S.dist += m; for (let i = 0; i < 50; i++) U.krok(1); }; S.v = 20; for (let i = 0; i < 100; i++) U.krok(1); v.predCasom = !!U.u; let n = 0;
+    for (let i = 0; i < 40 && L.some((q) => !q.s); i++) { jed(1000); if (!U.u) continue; v.poradie.push(U.u.k + ' ' + Math.round((S.dist - d0) / 1000) + ' km ' + U.u.faza); U.kresli(1); if (!n) v.okno = U.el.innerText; if (n++ === 1) U.neuspech('skúška'); else { U.u.faza = 'stoji'; U.u.g = 0; await U.uspech(); } v.stavy.push(L.map((q) => q.s).join()); for (let j = 0; j < 12; j++) U.krok(1); }
+    v.panelNaKonci = O.panel.querySelector('.kro').innerText; U.vyvolaj('dieta'); U.u.faza = 'stoji'; U.u.st = 1; O.cp.hotovo = 1; await O.dokonci(); v.cakaVCieli = O.cp.caka === 1 && !O.cp.misia.koniec; U.koniec('', ''); O.poriadokBezi(); await new Promise((r) => setTimeout(r, 50)); v.poDorieseni = O.cp.misia.koniec === 1; O.cp.misia.koniec = 0; O.cp.hotovo = 0; O.cpPanel(); return { v, I: [] };
   },
   /** žreb porúch podľa stavu: 2000 jázd po 20 km pre každé opotrebenie, bez kreslenia; potom každá porucha ložiska až do konca */
   poruchy() {
