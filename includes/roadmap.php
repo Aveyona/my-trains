@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.506.0', '29. 12. 2026', 'Nový motorový vozeň 850 so salónom pre 48 cestujúcich, strojovňou a dvomi kabínami.' ),
 		array( '0.505.0', '29. 12. 2026', 'Map editor: vyznačená plocha, v ktorej hra nesadí stromy ani kríky' ),
 		array( '0.504.0', '29. 12. 2026', 'Rušeň 350 podľa fotiek: nové čelo a náter, okná a žalúzie na správnych bokoch, číslo 350 012-1' ),
 		array( '0.503.0', '29. 12. 2026', 'Mapa Slovenska: vlak, ktorý jazdí automaticky podľa poriadku, si môžeš pozrieť v 3D a potom sa vrátiť k svojej jazde.' ),
