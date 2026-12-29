@@ -94,7 +94,7 @@ Pre porovnanie: bežná misia do 50 km dáva dnes asi 500 až 1 100 € a 250 a�
 ### 5. Tlačidlo bdelosti [Z] (hotové 29. 12. 2026)
 Kláves Z, tlačidlo na obrazovke alebo tlačidlo v kabíne. Časy sú v `src/bdelost.js`.
 - Funguje len v náročnej. Keď sa hráč asi 30 sekúnd nedotkne ovládania, rozsvieti sa kontrolka, po 3 sekundách sa ozve tón a po ďalších 4 vlak zabrzdí rýchlobrzdou. [N, časy sa doladia skúšaním]
-- Potvrdí sa klávesom, klikom na tlačidlo v kabíne alebo tlačidlom na mobile. Potvrdením je aj každá zmena ťahu, brzdy a húkanie. Keď vlak stojí, bdelosť čaká. [N]
+- Potvrdí sa medzerníkom, rýchlobrzda je na X [Z]. Potvrdí ju aj tlačidlo v kabíne alebo na mobile a každý iný úkon na rušni [Z]: ťah, brzda, smer, húkačka, svetlá, stierače, prepínače, výhybky a vysielačka. Držaný kláves ju potvrdí len raz, otáčanie pohľadu nie. Keď vlak stojí, bdelosť čaká. [N]
 - Zásah bdelosti zhorší známku ako každá rýchlobrzda. [N]
 - **Zasahuje do Depa:** kabíny, kontrolka a chýbajúce tlačidlá. **Do Zvukov:** výstražný tón.
 
