@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -29,6 +29,17 @@ const SKUSKY = {
     const M = MYTN, S = M.S, st = M.start, m = M.depo.h.model(), X = st.q('[data-x]'), v = {}; let t = 0; const D = Date.now, t0 = D(); Date.now = () => t0 + t * 1000; v.kluc = MYTN.RUSNE.filter((r) => !r.start.some((k) => k.prvok === 'kluc') || !r.start.some((k) => k.druh === 'odchod')).map((r) => r.id);
     let h = []; st.zrus(); st.zacni(m, { bezPreskoc: true, hotovo: (s) => h.push(s) }); v.tlacidloSkryte = getComputedStyle(X).display === 'none'; st.preskoc(); X.click(); v.stalePrebieha = !!st.k; st.klik('kluc'); for (let i = 0; i < 4000 && st.k && st.k.druh !== 'odchod'; i++) { t += 0.1; if (st.k.druh === 'brzda') S.brake = 6; st.odp = 1; st.urob(); S.cyl = Math.min(2.4, S.cyl + 0.05); st.krok(0.1); }
     v.poslednyKrok = st.k && st.k.druh; v.sekund = +t.toFixed(1); t += 100; v.trvalo = st.trvalo; v.hotovo = h.join(); S.power = 1; S.brake = 0; st.krok(0.1); v.koniec = !st.k; v.trvaloPo = st.trvalo; st.zacni(m); v.tlacidloSpat = getComputedStyle(X).display !== 'none'; st.preskoc(); v.preskocene = !st.k; Date.now = D; return { v };
+  },
+  /** celá obtiažnosť napojená na misiu: štart, bdelosť, prekážky a poruchy v ľahkej, normálnej, náročnej a bez obtiažnosti */
+  async misia() {
+    const M = MYTN, S = M.S, B = M.bdelost, v = {}, O = M.online, ton = []; M.snd.bdelost = (n) => ton.push(n); O.cpPanel = () => {}; O.praca.drzi = () => false; const volal = []; O.api = async (b) => { volal.push(b); return { ms: b.ms }; };
+    const cp = (ob, od = Date.now()) => ({ i: 1, body: [{ od, st: 0 }, { pr: od + 6e5, od: od + 6e5, st: 1 }], misia: { id: 7, ob } });
+    for (const ob of ['', 'lahka', 'normalna', 'narocna']) { if (S.start) M.start.zrus(); O.cp = cp(ob); S.online = true; S.plne = 1; M.startuj(); const x = { start: !!S.start, preskocit: !M.start.q('[data-x]').hidden && !!S.start, svetla: S.light }; if (S.start) M.start.zrus();
+      S.v = 20; S.power = 4; S.brake = 0; S.emerg = false; B.reset(); B.krok(0.1); const st = []; for (let t = 0; t < 45; t++) { B.krok(1); st.push(S.bdel || 0); if (S.emerg) { x.brzdi = t; break; } } x.stupne = [st.indexOf(1), st.indexOf(2)]; if (S.emerg) { S.emerg = false; S.brake = 0; B.krok(0.1); x.drziBrzdu = S.emerg; S.v = 0; B.krok(0.1); S.emerg = false; B.krok(0.1); x.poZastaveni = S.emerg; }
+      v[ob || 'bez'] = x; }
+    O.cp = cp('narocna'); S.v = 20; S.emerg = false; S.power = 4; S.brake = 0; B.reset(); B.krok(0.1); const T = (n) => { for (let i = 0; i < n; i++) B.krok(1); }; T(32); v.tlacidlo = !B.el.hidden; v.text = B.el.textContent; B.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); v.poDotyku = S.bdel; T(32); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyZ', bubbles: true })); v.poKlavese = S.bdel; T(32); S.power = 5; B.krok(0.1); v.poTahu = S.bdel; v.ton = ton.join('');
+    S.v = 0; O.cp = cp('narocna', Date.now() - 1e5); await O.nastartovane(80); v.posun = Math.round((O.cp.body[1].pr - Date.now()) / 1000); await O.nastartovane(80); v.volani = JSON.stringify(volal); O.cp = cp('narocna', Date.now() + 6e4); await O.nastartovane(30); v.predCasom = volal.length; O.cp = { ...cp('narocna', Date.now() - 9e5), gvd: 5 }; await O.nastartovane(5000); v.gvdStrop = O.cp.cakal;
+    O.cp = cp('narocna'); S.v = 20; S.power = 4; B.reset(); B.krok(0.1); T(34); M.act.view(0); return { v, I: [] };
   },
   /** žreb porúch podľa stavu: 2000 jázd po 20 km pre každé opotrebenie, bez kreslenia; potom každá porucha ložiska až do konca */
   poruchy() {

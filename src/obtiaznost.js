@@ -1,3 +1,6 @@
+import { opotrebenie } from './moje.js';
+import { najhorsiaCast, riziko } from './stav.js';
+
 // Obtiažnosť misie. Hráč ju vyberie pred jazdou, server si ju pri prijatí uloží a sám násobí odmenu (includes/misie-editor.php, MYTN_OBTIAZNOST).
 // Násobky prídu v nastavení misie.obt; kým výber správca nezapne, je tam null a misie idú ako doteraz.
 export const OBTIAZNOSTI = {
@@ -5,8 +8,12 @@ export const OBTIAZNOSTI = {
   normalna: { n: 'Normálna', t: 'Na trati môžu byť chodci, autá a zver. Rušeň je pripravený na jazdu.' },
   narocna: { n: 'Náročná', t: 'Rušeň spúšťaš kľúčom, potvrdzuješ bdelosť a opotrebovaný vlak sa môže pokaziť.' },
 };
+/** obtiažnosť misie, ktorá práve beží, alebo '' */
+export const obtiaznost = (cp) => (cp && cp.misia && !cp.misia.koniec && cp.misia.ob) || '';
 /** ľahká misia: na trati nie sú chodci, uviaznuté autá, zver, čata ani udalosti s prekážkou */
-export const bezPrekazok = (cp) => !!(cp && cp.misia && cp.misia.ob === 'lahka');
+export const bezPrekazok = (cp) => obtiaznost(cp) === 'lahka';
+/** odchod sa kvôli spúšťaniu posunie najviac o toľko sekúnd, rovnako na serveri (MYTN_START_MS) */
+export const START_NAJ = 600;
 /** udalosti s prekážkou na trati (data/misie-zaklad.json) */
 export const PREKAZKY = ['xsrnka', 'xsneh01'];
 
@@ -18,6 +25,11 @@ export const OBT = {
   /** do požiadavky na prijatie misie */
   obtApi() { const k = this.obt(); return k ? { obt: k } : {}; },
   eurObt(eur) { const k = this.obt(); return k ? Math.round(eur * this.obtNas()[k]) : eur; },
+  /** náročná: stav najhoršej časti vlaku a ako často sa niečo pokazí; K = kódy vlaku, prvý je rušeň */
+  rizikoHtml(K) {
+    if (this.obt() !== 'narocna') return ''; const c = najhorsiaCast(K.filter(Boolean), opotrebenie); if (!c) return ''; const r = riziko(c.p);
+    return `<small>${r ? `Porucha hrozí asi v 1 z ${Math.max(2, Math.round(1 / r))} jázd. Najhoršie: ${c.n.toLowerCase()}${c.rusen ? ' rušňa' : ' vozňa'}, opotrebenie ${Math.round(c.p)} %` : 'Vlak je v dobrom stave, porucha nehrozí'}</small>`;
+  },
   /** prepínač nad zoznamom misií */
   obtVyber(T, znova) {
     const N = this.obtNas(), k = this.obt(); if (!N) return; const D = document.createElement('div'), x = (n) => String(n).replace('.', ',') + '×';

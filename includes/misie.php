@@ -351,6 +351,15 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );
 	}
+	if ( 'nastartovane' === $a ) { // náročná misia: čas spúšťania rušňa nie je meškanie, posunie sa raz
+		$d  = json_decode( (string) $m->data, true );
+		$ms = max( 0, min( MYTN_START_MS, $now - (int) $m->start, (int) ( $in['ms'] ?? 0 ) ) );
+		if ( $m->gvd || ! is_array( $d ) || 'narocna' !== ( $d['ob'] ?? '' ) || ! empty( $d['st'] ) || ! mytn_misia_data( $m, $d + array( 'st' => 1 ) ) ) {
+			return array( 'ms' => 0 );
+		}
+		$wpdb->update( $t, array( 'plan' => (int) $m->plan + $ms ), array( 'id' => $m->id ), array( '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+		return array( 'ms' => $ms );
+	}
 	if ( 'posun' === $m->druh ) {
 		return 'posunhotovo' === $a ? mytn_posun_hotovo( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
 	}

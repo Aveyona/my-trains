@@ -102,6 +102,18 @@ foreach ( array( '' => 1, 'lahka' => 1, 'normalna' => 2, 'narocna' => 5, 'vymysl
 	over( "zapnutý výber „{$k}“, prijatie", array( $zakl * $n, $xp ), array( $r[0]['peniaze'], $r[0]['xp'] ) );
 	over( "zapnutý výber „{$k}“, dokončenie", array( true, $x1 ), array( abs( $r[1]['peniaze'] - $e1 * $n ) <= $n, $r[1]['xp'] ) );
 }
+// náročná: čas spúšťania rušňa posunie plán raz a najviac o 10 minút alebo o toľko, koľko od prijatia prešlo
+foreach ( array( 'narocna' => array( 90000, 0 ), 'normalna' => array( 0, 0 ) ) as $k => $ma ) {
+	unset( $META[1] );
+	$p = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => 'osobak', 'zac' => $z, 'ciel' => $c, 'obt' => $k ) );
+	$wpdb->query( 'UPDATE wp_mytn_misie SET start = start - 5000000 WHERE id = ' . $p['id'] );
+	$a = (int) $wpdb->get_var( 'SELECT plan FROM wp_mytn_misie WHERE id = ' . $p['id'] );
+	$r = array( rest( array( 'akcia' => 'nastartovane', 'id' => $p['id'], 'ms' => 90000 ) )['ms'], rest( array( 'akcia' => 'nastartovane', 'id' => $p['id'], 'ms' => 90000 ) )['ms'] );
+	over( "čas spúšťania, $k", array( $ma, $ma[0] ), array( $r, (int) $wpdb->get_var( 'SELECT plan FROM wp_mytn_misie WHERE id = ' . $p['id'] ) - $a ) );
+}
+$p = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => 'osobak', 'zac' => $z, 'ciel' => $c, 'obt' => 'narocna' ) );
+$wpdb->query( 'UPDATE wp_mytn_misie SET start = start - 5000000 WHERE id = ' . $p['id'] );
+over( 'čas spúšťania má strop', MYTN_START_MS, rest( array( 'akcia' => 'nastartovane', 'id' => $p['id'], 'ms' => 4000000 ) )['ms'] );
 // vlak z poriadku, ktorý práve odchádza; počas zmeny sa nenásobí
 $now = (int) round( microtime( true ) * 1000 );
 $den = (int) floor( ( $now / 1000 - strtotime( mytn_gvd_subor()['od'] . ' 00:00:00 Europe/Bratislava' ) ) / 86400 );
