@@ -92,6 +92,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/mapa.js`, `src/online.js`, `src/plan.js`, `src/grafikon.js`, `src/ai.js` | mapa, hra online, cestovný poriadok, ostatné vlaky |
 | `server/premavka/`, `src/spojenie.js`, `src/kolajisko.js`, `includes/server.php` | nepovinný stály server premávky a spojenie s ním |
 | `src/editor.js`, `src/upravy.js` | map editor a úpravy krajiny |
+| `src/drobne.js` | drobné objekty z map editora (lavičky, lampy, tabule, koše…): tvary a kreslenie |
 | `includes/` | časť pre WordPress: stránka hry, REST, administrácia, plán vývoja (`roadmap.php`) |
 | `tools/` | príprava trate, staníc a cestovného poriadku |
 | `tools/kostoly/` | výroba kostolov, mestských veží, vodojemov a Mosta SNP aj s medzivýsledkami (návod v `README.md` priečinka) |

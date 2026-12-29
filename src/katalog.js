@@ -7,6 +7,7 @@ import { Ludia, sprievodca } from './modely/vagony/ludia.js';
 import { Clen, POZY } from './clen.js';
 import { novaPostava } from './vovlaku.js';
 import { textMat } from './world.js';
+import { PREDMETY, ukazka as predmet } from './drobne.js';
 import { materialy } from './modely/stanice/spolocne.js';
 import { PREDLOHY } from './modely/stanice/index.js';
 import { STAVBY } from './modely/stavby/index.js';
@@ -137,6 +138,7 @@ export function katalog(daj, base, auto, { strom, ihrisko, okolia = {}, pridane 
   for (const [t, n, v] of [['km', 'Kilometrovník', 12300], ['v', 'Rýchlostník', 80], ['w', 'Predvestník rýchlosti', 60], ['n', 'Koniec nástupišťa', 0], ['k', 'Námedzník', 0], ['z', 'Vlak sa blíži k zastávke', 0], ['s', 'Sklonovník', 8], ['ep', 'Pripravte sa na stiahnutie zberača', 0], ['e1', 'Vypnite prúd', 0], ['e2', 'Zapnite prúd', 0], ['e4', 'Stiahnite zberač', 0], ['e5', 'Zdvihnite zberač', 0]]) E('z' + t, 'Značky pri trati', n, 'src/znacky.js', ZN(t, v));
   for (const [t, n, h] of [['PLETIVO', 'Pletivo', 1.6], ['DOSKY', 'Drevený plot', 1.6], ['BETON', 'Betónový plot', 2], ['PLECH', 'Plechový plot', 2], ['ZIVY', 'Živý plot', 1.7], ['MUR', 'Múr', 2], ['MURIK', 'Pletivo na múriku', 1.6]]) E('p' + t, 'Ploty', n, 'src/okraj.js', plot(PLOT[t], h));
   const X = 'Veci v okolí'; for (const [k, n, s, f, p] of [['stan', 'Trhový stánok', 'trh', () => m(Tr.stanok(1))], ['deb', 'Debna s ovocím', 'trh', () => m(Tr.debna())], ['nad', 'Nádoba na odpad', 'dedina', () => new THREE.Mesh(De.nadoba(), new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xe2b21a, side: 2 }))], ['snu', 'Šnúra s bielizňou', 'dvory', () => m(Dv.snura(1))], ['hra', 'Hranica dreva', 'dvory', () => m(Dv.hranica())], ['ohn', 'Ohnisko', 'leto', () => m(Le.ohnisko())], ['sne', 'Snehuliak', 'zima', () => m(Zi.snehuliak())], ['san', 'Sánky', 'zima', () => m(Zi.sanky())], ['lyz', 'Lyže', 'zima', () => m(Zi.lyze())], ['tab', 'Tabuľa stavby', 'stavba', () => St.tabula()]]) E(k, X, n, 'src/' + s + '.js', f, p);
+  PREDMETY.forEach((q, i) => E('dr' + i, 'Drobné objekty z map editora', q.n, 'src/drobne.js', () => predmet(i, LIN), q.s));
   E('via', X, 'Vianočný stromček', 'src/zima.js', () => { const q = Zi.stromcek(), G = new THREE.Group(); for (const g of Array.isArray(q) ? q : Object.values(q)) if (g && (g.isBufferGeometry || g.isObject3D)) G.add(m(g)); return G; }, 'na staniciach v decembri');
 
   // kostoly sú v údajoch: z každého slohu niekoľko skutočných
