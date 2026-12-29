@@ -64,7 +64,7 @@ Nič z toho nie je začaté. Poradie je môj návrh, majiteľ ho nepotvrdil.
 4. **Stromy na širej trati a v areáloch**, zmerané 29. 12. na 27 náhodných miestach medzi stanicami (`tools/kontrola-stromov.py`, 149-tisíc stromov): na koľaji, ceste, v dome ani vo vode žiadny. Vymyslené kríky a stromy stáli uprostred polí (483), opravuje to `cistePole()` v `src/polia.js`, volá ho `put` v `src/land.js`. Stromy v areáloch, ktoré ostali, sú z mapy, z lasera alebo z lesa a satelit ich zväčša potvrdzuje.
 
 ### Z plánu `plan-my-trains` pre túto oblasť ostáva
-- **E2 Objekty a príroda v editore:** štetec na stromy, vypínač automatickej prírody pre celú trať aj pre vyznačenú plochu, klásť, otáčať a kopírovať objekty. Hotový je len prepínač „Len uložené objekty“. Časť z ostatného už v editore môže byť, pred prácou overiť.
+- **E2 Objekty a príroda v editore:** štetec, guma, presun, otočenie a kopírovanie stromov sú hotové od 0.134.0, plocha bez automatických stromov pribudla 29. 12. (`t: 'plocha'` v `src/upravy.js`). Ostáva: vypnutie prírody pre celú trať naraz a katalóg ostatných objektov (lavičky, lampy, značky…): klásť, otáčať, kopírovať. Stromy veľmi ďaleko od kamery (`farT` v `src/land.js`) úpravy z editora neberú do úvahy, vo veľkej ploche preto zmiznú až po priblížení.
 - **M9c:** po ročnej aktualizácii mapových údajov obnoviť aj okolie tratí, polia a lesy.
 - **Overiť na živom webe**, či oprava v depe strhne polovičnú cenu, a dvoch hráčov naraz pri jednej točni.
 - **Odložené, nerobiť:** steny asi 1 500 kaplniek a kostolov bez fotografie.

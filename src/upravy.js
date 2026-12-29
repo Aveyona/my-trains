@@ -1,5 +1,5 @@
 // Úpravy krajiny z map editora. Krajinu ďalej generuje hra z mapy, tu sú len rozdiely: čo sa má skryť (neskôr aj posunúť a pridať).
-// Pridané športovisko: { k, t: 'ihr', d: 'ihrisko' alebo 'tribuna', p, q: druh (src/ihriska.js), l, w: rozmery v decimetroch, a: uhol v desatinách stupňa, po: povrch }. Pridaný strom: { k, t: 'strom', d: 'strom', p, q: druh (poradie v stromy.js), s: veľkosť, a: otočenie v stotinách radiánu }. Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Miesto je zemepisné, prežije aj novú verziu mapy.
+// Pridané športovisko: { k, t: 'ihr', d: 'ihrisko' alebo 'tribuna', p, q: druh (src/ihriska.js), l, w: rozmery v decimetroch, a: uhol v desatinách stupňa, po: povrch }. Pridaný strom: { k, t: 'strom', d: 'strom', p, q: druh (poradie v stromy.js), s: veľkosť, a: otočenie v stotinách radiánu }. Úprava: { k: kľúč, t: 'skry', d: druh, p: [lon·1e7, lat·1e7], r: polomer v metroch (len stromy) }. Plocha bez automatických stromov: { k, t: 'plocha', d: 'strom', p: stred, r: polomer opísaného kruhu, b: [dx, dy, …] rohy od stredu v 1e-7 stupňa }, ostávajú v nej len stromy zasadené v editore. Miesto je zemepisné, prežije aj novú verziu mapy.
 
 export const DRUHY = {
   dom: 'Dom', stanica: 'Staničná budova', stavba: 'Stavba', stoziar: 'Trakčný stožiar', znacka: 'Značka pri trati', lampa: 'Pouličná lampa', strom: 'Strom',
@@ -14,6 +14,9 @@ export const SKRYT = ['dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 
 export const VR = { kolaje: 1, trakcia: 2, navestidla: 3, stanice: 4, domy: 5, stromy: 6, upravy: 7 };
 const B = 5000, STV = 20; // jemná mriežka na hľadanie (0,0005°) a štvorce na ukladanie (0,05°)
 export const stvorec = (p) => Math.floor(p[0] / 1e7 * STV) + '_' + Math.floor(p[1] / 1e7 * STV);
+
+/** leží zemepisné miesto a, b vo vyznačenej ploche? */
+export const vPloche = (u, a, b) => { const P = u.b, x = a - u.p[0], y = b - u.p[1]; let v = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > y) !== (P[j + 1] > y) && x < (P[j] - P[i]) * (y - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) v = !v; return v; };
 
 export class Upravy {
   /** zoz = { štvorec: verzia } zverejnených úprav, url = adresa štvorca bez názvu */
@@ -30,6 +33,7 @@ export class Upravy {
   /** úprava, ktorá skrýva objekt druhu d na mieste x, z */
   naj(d, x, z) {
     if (!this.g.size) return null; const [a, b] = this.gps(x, z), l = this.g.get(Math.floor(a / B) + ',' + Math.floor(b / B)); if (!l) return null; const r = this.net.raw;
+    if (d === 'strom') for (const u of l) if (u.t === 'plocha' && vPloche(u, a, b)) return u;
     for (const u of l) if (u.t === 'skry' && u.d === d && Math.hypot((u.p[0] - a) / 1e7 * r.kx, (u.p[1] - b) / 1e7 * r.ky) <= (u.r || 1.6)) return u; return null;
   }
   /** stromy zasadené v editore v štvorci od x0, z0 so stranou C: [úprava, x, z] */
