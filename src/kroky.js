@@ -9,10 +9,10 @@ export const NALADA = { pokojna: 'Pokojná misia', napinava: 'Napínavá misia' 
 const ULOHA = (n) => n + (n === 1 ? ' úloha' : n < 5 ? ' úlohy' : ' úloh');
 /** kroky misie z editora, v ľahkej bez prekážok na trati; d = dĺžka trasy v metroch; null = misia kroky nemá */
 export function krokyMisie(vl, ob, d) {
-  const L = vl && vl.kroky ? vl.bocne.filter((k) => UDALOSTI[k] && !(ob === 'lahka' && PREKAZKY.includes(k))).map((k) => ({ k, n: UDALOSTI[k].n, s: '' })) : []; return L.length ? { L, d } : null;
+  const L = vl && vl.kroky ? vl.bocne.filter((k) => UDALOSTI[k] && !(ob === 'lahka' && PREKAZKY.includes(k))).map((k) => ({ k, n: UDALOSTI[k].n, s: '', p: Math.random() * 0.4 - 0.2 /* miesto na trase, zakaždým trochu iné */ })) : []; return L.length ? { L, d } : null;
 }
 /** riadok pri výbere misie */
-export function krokyText(vl, ob) { const K = krokyMisie(vl, ob, 0), n = (vl && NALADA[vl.nalada]) || ''; return [n, K ? `${ULOHA(K.L.length)} počas jazdy, za všetky o ${KROKY_BONUS} % viac` : ''].filter(Boolean).join(' · '); }
+export function krokyText(vl, ob) { const K = krokyMisie(vl, ob, 0), n = (vl && NALADA[vl.nalada]) || ''; return [n, K ? `${ULOHA(K.L.length)} počas jazdy, za všetky o ${KROKY_BONUS} % viac` : '', vl && vl.var && vl.var.length ? 'zakaždým prebehne inak' : ''].filter(Boolean).join(' · '); }
 /** zoznam krokov do panela; čo ešte len príde, hráč vopred nevie */
 export const krokyHtml = (K, e) => (K ? `<div class="boc kro"><b>Úlohy misie</b>${K.L.map((q, i) => `<span data-s="${q.s}">${q.s === 'ok' ? '✓' : q.s === 'zle' ? '✗' : q.s === 'nic' ? '–' : i + 1 + '.'} ${q.s ? e(q.n) + (q.s === 'nic' ? ' (neráta sa)' : '') : 'príde počas jazdy'}</span>`).join('')}</div>` : '');
 /** do požiadavky na dokončenie: úlohy, ktoré hra na tejto trase nemala kde alebo kedy zadať; server ich do bonusu neráta */

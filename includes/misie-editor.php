@@ -28,7 +28,7 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom' ); // úlohy s prekážkou na trati, v ľahkej misii nie sú; rovnako src/obtiaznost.js
@@ -44,9 +44,15 @@ add_action( 'init', function () {
 	foreach ( MYTN_MISIE_SADY as $n => $f ) {
 		$z = $n > $mam && is_file( MYTN_DIR . 'data/' . $f ) ? json_decode( (string) file_get_contents( MYTN_DIR . 'data/' . $f ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( is_array( $z ) ) {
+			$var          = (array) ( $z['var'] ?? array() );
 			$z            = mytn_misie_clean( $z );
 			$o['hlavne'] += $z['hlavne'];
 			$o['bocne']  += $z['bocne'];
+			foreach ( $var as $id => $l ) { // variácie k misii, ktorá už je uložená; ostatné jej nastavenie sa nemení
+				if ( isset( $o['hlavne'][ $id ] ) && empty( $o['hlavne'][ $id ]['var'] ) ) {
+					$o['hlavne'][ $id ]['var'] = mytn_var_clean( $l, $o['hlavne'][ $id ]['druh'] );
+				}
+			}
 		}
 	}
 	update_option( 'mytn_misie_moje', $o, false );
@@ -111,6 +117,66 @@ function mytn_stanica_index( $n ) {
 	return $m[ $n ] ?? -1;
 }
 
+/** Zoznam bočných misií k hlavnej, najviac päť. */
+function mytn_bocne_zoznam( $l ) {
+	return array_slice( array_values( array_unique( array_filter( array_map( 'strval', array_filter( (array) $l, 'is_scalar' ) ), fn( $k ) => (bool) preg_match( '/^[a-z0-9_]{2,16}$/', $k ) ) ) ), 0, 5 );
+}
+
+const MYTN_VAR_POCASIE = array( 'jasno', 'oblacno', 'zamracene', 'dazd', 'sneh', 'hmla', 'burka' );
+const MYTN_VAR_MAX     = 7;
+
+/** Typ jazdy podľa druhu vlaku; variácia smie druh zmeniť len v rámci neho. */
+function mytn_druh_typ( $d ) {
+	return in_array( $d, array( 'osobak', 'rychlik', 'ic', 'nocny' ), true ) ? 'osobny' : ( 'servis' === $d ? 'servis' : 'nakladny' );
+}
+
+/** Očistí variácie hlavnej misie: prázdna hodnota = rovnako ako v základnej misii. */
+function mytn_var_clean( $l, $druh ) {
+	$o = array();
+	foreach ( is_array( $l ) ? array_slice( array_values( $l ), 0, MYTN_VAR_MAX ) : array() as $i => $s ) {
+		if ( ! is_array( $s ) ) {
+			continue;
+		}
+		$d    = (string) ( is_scalar( $s['druh'] ?? '' ) ? $s['druh'] ?? '' : '' );
+		$zac  = mytn_text( $s['zac'] ?? '', 80 );
+		$ciel = mytn_text( $s['ciel'] ?? '', 80 );
+		$od   = empty( $s['kmod'] ) ? 0 : mytn_cislo( $s['kmod'], 3, 700 );
+		$o[]  = array(
+			'n'     => mytn_text( $s['n'] ?? '', 60 ) ?: 'Variácia ' . ( $i + 1 ),
+			'druh'  => $d !== $druh && in_array( $d, MYTN_DRUHY_MISII, true ) && mytn_druh_typ( $d ) === mytn_druh_typ( $druh ) ? $d : '',
+			'zac'   => mytn_stanica_index( $zac ) >= 0 ? $zac : '',
+			'ciel'  => mytn_stanica_index( $ciel ) >= 0 ? $ciel : '',
+			'kmod'  => $od,
+			'kmdo'  => empty( $s['kmdo'] ) ? 0 : max( $od + 5, mytn_cislo( $s['kmdo'], 5, 800 ) ),
+			'kedy'  => in_array( $s['kedy'] ?? '', array( 'den', 'noc' ), true ) ? $s['kedy'] : '',
+			'poc'   => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
+			't'     => mytn_text( $s['t'] ?? '', 300 ),
+			'z'     => mytn_text( $s['z'] ?? '', 300 ),
+			'zz'    => mytn_text( $s['zz'] ?? '', 300 ),
+			'bocne' => mytn_bocne_zoznam( $s['bocne'] ?? array() ),
+		);
+	}
+	return $o;
+}
+
+/** Misia vo variácii $i (0 = základná). Peniaze a XP sa rátajú podľa druhu základnej misie, aby boli všetky variácie rovnocenné. To isté robí src/variacie.js. */
+function mytn_hlavna_var( $m, $i ) {
+	$v = $i > 0 ? ( $m['var'][ $i - 1 ] ?? null ) : null;
+	if ( ! $v ) {
+		return $m;
+	}
+	$z = $m['druh'];
+	if ( $v['druh'] ) { // iný druh vlaku si rušeň a súpravu vyberie sám
+		$m = array( 'rus' => '', 'supr' => '' ) + $m;
+	}
+	unset( $v['n'] );
+	$m = array_filter( $v ) + $m;
+	if ( $m['kmdo'] < $m['kmod'] + 5 ) {
+		$m['kmdo'] = $m['kmod'] + 5;
+	}
+	return array( 'sadz' => $z ) + $m;
+}
+
 /** Očistí jednu hlavnú misiu, null = neplatná. */
 function mytn_hlavna_clean( $s ) {
 	$n = mytn_text( $s['nazov'] ?? '', 70 );
@@ -146,7 +212,8 @@ function mytn_hlavna_clean( $s ) {
 		'nalada' => in_array( $s['nalada'] ?? '', array( 'pokojna', 'napinava' ), true ) ? $s['nalada'] : '',
 		'kroky'  => empty( $s['kroky'] ) ? 0 : 1, // bočné misie idú po poradí ako kroky príbehu
 		'opak'   => in_array( $s['opak'] ?? '', array( 'den', 'raz' ), true ) ? $s['opak'] : 'vzdy',
-		'bocne'  => array_slice( array_values( array_filter( array_map( 'strval', array_filter( (array) ( $s['bocne'] ?? array() ), 'is_scalar' ) ), fn( $k ) => (bool) preg_match( '/^[a-z0-9_]{2,16}$/', $k ) ) ), 0, 5 ),
+		'bocne'  => mytn_bocne_zoznam( $s['bocne'] ?? array() ),
+		'var'    => mytn_var_clean( $s['var'] ?? array(), $d ),
 	);
 }
 
@@ -251,7 +318,7 @@ function mytn_udalost_def( $k ) {
 /** Úlohy, ktoré má hráč v misii s krokmi splniť: poradie v misii => kľúč úlohy. Prázdne = misia kroky nemá. */
 function mytn_misia_kroky( $d ) {
 	$m = empty( $d['vl'] ) ? null : ( mytn_misie_moje()['hlavne'][ $d['vl'] ] ?? null );
-	return empty( $m['kroky'] ) ? array() : array_filter( $m['bocne'], fn( $k ) => mytn_udalost_def( $k ) && ! ( 'lahka' === ( $d['ob'] ?? '' ) && in_array( $k, MYTN_PREKAZKY, true ) ) );
+	return empty( $m['kroky'] ) ? array() : array_filter( mytn_hlavna_var( $m, (int) ( $d['va'] ?? 0 ) )['bocne'], fn( $k ) => mytn_udalost_def( $k ) && ! ( 'lahka' === ( $d['ob'] ?? '' ) && in_array( $k, MYTN_PREKAZKY, true ) ) );
 }
 
 /** Je úloha nesplneným krokom rozbehnutej misie? Vráti array( riadok misie, jej údaje, poradie ) alebo null. */
@@ -288,9 +355,10 @@ function mytn_hlavna_volna( $m, $kedy ) {
 }
 
 /** Overí prijatie vlastnej hlavnej misie; vráti misiu alebo WP_Error. */
-function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km ) {
+function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 	$m  = mytn_misie_moje()['hlavne'][ $id ] ?? null;
 	$zl = fn( $t ) => new WP_Error( 'misia', $t, array( 'status' => 409 ) );
+	$m  = $m && $va && ! isset( $m['var'][ $va - 1 ] ) ? null : ( $m ? mytn_hlavna_var( $m, $va ) : null );
 	if ( ! $m || empty( $m['zap'] ) || $m['druh'] !== $druh || ( $m['zac'] && mytn_stanica_index( $m['zac'] ) !== $z ) || ( $m['ciel'] && mytn_stanica_index( $m['ciel'] ) !== $c ) || ( ! $m['ciel'] && ( $km < $m['kmod'] * 0.45 || $km > $m['kmdo'] * 1.4 ) ) ) {
 		return $zl( 'Táto misia sa medzitým zmenila. Obnov stránku a vyber ju znova.' );
 	}
@@ -303,6 +371,21 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km ) {
 	return $m;
 }
 
+/** Ktorú variáciu mal hráč pri ktorej misii naposledy: id => poradie, aby sa hneď nezopakovala. */
+function mytn_var_posledne( $uid ) {
+	global $wpdb;
+	$o = array();
+	if ( $uid && array_filter( mytn_misie_moje()['hlavne'], fn( $m ) => ! empty( $m['var'] ) ) ) {
+		foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND data LIKE %s ORDER BY id DESC LIMIT 200", $uid, '%"vl":"%' ) ) as $r ) { // phpcs:ignore WordPress.DB
+			$d = json_decode( (string) $r, true );
+			if ( ! empty( $d['vl'] ) ) {
+				$o += array( $d['vl'] => (int) ( $d['va'] ?? 0 ) );
+			}
+		}
+	}
+	return $o;
+}
+
 /** Nastavenie pre hru: bez vypnutých hlavných misií, so splnenými misiami hráča. */
 function mytn_misie_cfg() {
 	$o = mytn_misie_moje();
@@ -313,5 +396,5 @@ function mytn_misie_cfg() {
 			$l[] = array( 'id' => (string) $k ) + $m;
 		}
 	}
-	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti() );
+	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ) );
 }

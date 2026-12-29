@@ -8,8 +8,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id, kam = '/tmp/narocna', co = 'bdelost'] = process.argv.slice(2);
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
 if (co === 'nakladka') CFG.supravy = [{ id: 'skuska', nazov: 'Uhlie', voz: Array(12).fill('EAS') }];
-{ const o = { hlavne: [], bocne: {} }; for (const n of ['misie-zaklad', 'misie-kroky', 'misie-pripoj', 'misie-trat']) { const t = await readFile(`${R}/data/${n}.json`, 'utf8').catch(() => ''); if (!t) continue; const d = JSON.parse(t); // sady, ktoré majiteľ ešte neschválil, chýbajú
-    o.hlavne.push(...Object.entries(d.hlavne).map(([id, m]) => ({ id, ...m }))); Object.assign(o.bocne, d.bocne); } if (co === 'pripoj') CFG.grafikon = '/assets/grafikon.json'; CFG.misie = { ...o, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }; }
+{ const o = { hlavne: [], bocne: {} }; for (const n of ['misie-zaklad', 'misie-kroky', 'misie-pripoj', 'misie-trat', 'misie-variacie']) { const t = await readFile(`${R}/data/${n}.json`, 'utf8').catch(() => ''); if (!t) continue; const d = JSON.parse(t); // sady, ktoré majiteľ ešte neschválil, chýbajú
+    o.hlavne.push(...Object.entries(d.hlavne || {}).map(([id, m]) => ({ id, ...m }))); Object.assign(o.bocne, d.bocne); for (const m of o.hlavne) if (d.var && d.var[m.id]) m.var = d.var[m.id]; } if (co === 'pripoj') CFG.grafikon = '/assets/grafikon.json'; CFG.misie = { ...o, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }; }
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
@@ -56,6 +56,15 @@ const SKUSKY = {
   pribehy() {
     const M = MYTN, S = M.S, U = M.udal, O = M.online, v = {}; M.start.preskoc(); if (S.start) M.start.zrus(); O.api = async () => ({}); U.h.zap = () => true; U.pred = () => [{ st: 5, d: 4000 }]; S.online = true; S.plne = 1; S.v = 20;
     for (const L of [['strom', 'xcajbur', 'priecestie'], ['xramik1', 'priecestie', 'xoslava'], ['vyluka', 'xlad001', 'lekar']]) for (const k of L) { U.reset(); M.trat.zrus(); const kr = { k, s: '' }, ok = U.vyvolaj(k, 0, kr, '1/3 · '); U.kresli(1); v[k] = [ok, U.u && U.u.faza, U.el.innerText.replace(/\n+/g, ' | ')]; } return { v };
+  },
+  /** variácie: 40-krát po sebe prijatá tá istá misia sa nikdy nezopakuje v tej istej podobe, vystrieda všetky; každá nová úloha sa dá zadať; počasie z variácie */
+  async variacie() {
+    const M = MYTN, S = M.S, U = M.udal, O = M.online, v = { misie: {}, ulohy: {} }; M.start.preskoc(); if (S.start) M.start.zrus(); const st = M.net.stations.findIndex((s) => s.name === 'Ružomberok'), posl = {}; O.api = async (b) => { posl.va = b.va || 0; return { id: 1, peniaze: 1, xp: 1, ob: b.obt || 'normalna' }; };
+    await O.mapaP; await O.grafP; O.sync = async () => {}; O.cfg.profil = { uroven: 5, odznaky: [], zamky: {}, xp: 1, od: 0, do: 9, peniaze: 1, misie: 1, km: 1 }; const card = document.createElement('div'), box = document.createElement('div'); box.append(card); document.body.append(box); O.vyKarta = card;
+    await O.vstup(card); for (const typ of ['osobny', 'nakladny']) { Object.assign(O.vy, { st, typ, ako: 'misia', M: null, V: null, C: null }); O.vyKresli(card); for (const id of O.vy.V.tu.map((q) => q.vl).filter((q) => q.var && q.var.length).map((q) => q.id)) { const L = []; let opak = 0; for (let i = 0; i < 40; i++) { O.vy.V = null; O.vyKresli(card); const q = O.vy.V.tu.find((x) => x.vl.id === id); if (!q) { L.push('-'); continue; } const cp = await O.prijmi({ ...q, zac: st }); if (posl.va !== q.vl.va) opak += 100; if (L.at(-1) === q.vl.va) opak++; L.push(q.vl.va); v.misie[id] = { opak, vsetky: [...new Set(L)].sort().join(), poc: cp.misia.poc }; } } }
+    v.text = card.innerText.match(/.*zakaždým.*/)?.[0]; U.h.zap = () => true; U.pred = () => [{ st: 5, d: 4000 }]; S.online = true; S.plne = 1; S.v = 20;
+    for (const q of MYTN_CONFIG.misie.hlavne) for (const w of q.var || []) for (const k of w.bocne) { U.reset(); M.trat.zrus(); if (!U.vyvolaj(k, 0, { k, s: '' }, '1/3 · ')) v.ulohy[k] = 'nejde'; } U.reset(); M.trat.zrus();
+    const P = M.pocasie; if (P) { P.real = true; const a = P.ciel(); P.mis = 'dazd'; const b = P.ciel(); P.mis = 'sneh'; const c = P.ciel(); P.mis = ''; v.pocasie = [a.dazd, b.dazd, c.sneh || c.dazd]; } return { v, I: [] };
   },
   /** sprievodca: predstavenie, prosba so státím navyše, húkanie, sľub pri meškaní, oneskorenec a spokojnosť */
   partak() {

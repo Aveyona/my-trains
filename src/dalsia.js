@@ -22,8 +22,8 @@ export const DALSIA = {
   /** misie pre môj vlak zo stanice st: najviac dve zvláštne a po jednej z každého pásma vzdialenosti */
   mojeMisie(st, rnd = Math.random) {
     const V = this.mojVlak(), C = this.mojeCiele(st, V), co = nakladVlaku(V.voz), ur = (this.cfg.profil && this.cfg.profil.uroven) || 1, o = [], inde = []; for (const typ of new Set(C.map((c) => TYP_DRUHU[c.druh]))) {
-      const H = hlavneMisie({ typ, st, stanice: this.st, C, g: this.m.g, mam: [V.rus], el: () => true, uroven: ur, supravy: [] }, rnd), sedi = (m) => !m.supr && (!m.rus || m.rus === V.rus) && (m.druh !== 'servis') && (!m.co || m.co === co);
-      o.push(...H.tu.filter((q) => sedi(q.vl) && !preukaz(this.cfg.profil, q.druh) && C.some((c) => c.ciel === q.ciel && c.druh === q.druh)).sort(() => rnd() - 0.5).slice(0, 2)); inde.push(...H.inde.filter((q) => q.st >= 0 && sedi(q.m)));
+      const sedi = (m) => !m.supr && (!m.rus || m.rus === V.rus) && (m.druh !== 'servis') && (!m.co || m.co === co), H = hlavneMisie({ typ, st, stanice: this.st, C, g: this.m.g, mam: [V.rus], el: () => true, uroven: ur, supravy: [], sedi: (q) => sedi(q.vl) && C.some((c) => c.ciel === q.ciel && c.druh === q.druh) }, rnd);
+      o.push(...H.tu.filter((q) => !preukaz(this.cfg.profil, q.druh)).sort(() => rnd() - 0.5).slice(0, 2)); inde.push(...H.inde.filter((q) => q.st >= 0 && sedi(q.m)));
     }
     for (const [a, b] of PASMA) { const L = C.filter((c) => c.d >= a && c.d < b && !zamok(this.cfg.profil, c.druh, c.d) && !o.some((q) => q.ciel === c.ciel)); if (L.length) { const N = L.sort(() => rnd() - 0.5).slice(0, 6), c = N.find((q) => this.vpred(st, q)) || N[0]; /* radšej tam, kam sa dá pokračovať z miesta */ o.push({ ...c, co: c.druh === 'naklad' ? co : c.druh === 'servis' ? 'údržba trate' : '', od: odhad(c.druh, c.d) }); } }
     return { tu: o.map((q) => ({ ...q, zac: st, rus: V.rus, voz: V.voz, vpred: this.vpred(st, q) })).sort((a, b) => !!b.vpred - !!a.vpred), inde: this.okolie(st, inde) };
