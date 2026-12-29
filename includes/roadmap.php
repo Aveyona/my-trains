@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.529.0', '29. 12. 2026', 'Šesť nových misií na pokračovanie: Ženích vo vlaku, Ukradnutý obraz, Zoo sa sťahuje, Dedina bez prúdu, Posledný prípoj a Prvý deň sprievodcu. Za všetky splnené úlohy je odmena za jazdu o 25 % vyššia. Sprievodca sa ti prihlási menom a pýta sa na rozhodnutia. Prípoje sú skutočné vlaky z cestovného poriadku. Dlhší nákladný vlak sa nakladá a vykladá po častiach.' ),
 		array( '0.528.0', '29. 12. 2026', 'Misia v noci má 1,4× viac eur. Platí, keď máš v nastaveniach zapnutú noc a aspoň polovica jazdy pripadne na čas od 22:00 do 6:00.' ),
 		array( '0.527.0', '29. 12. 2026', 'Páka smeru sa dá prehodiť aj ťahaním myšou. Pri pozeraní cudzieho vlaku ti hra povie, prečo sa neovláda, aj keď použiješ klávesy.' ),
 		array( '0.526.0', '29. 12. 2026', 'Dva vlaky už nevojdú proti sebe na jednu koľaj. Automatický vlak počká v stanici, kým prejdeš, alebo dostaneš Stoj. Ak sa predsa stretnete, automatický vlak vycúva a uvoľní trať. Čakanie sa nepočíta ako meškanie.' ),
