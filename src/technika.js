@@ -6,9 +6,9 @@ const R = Math.random, med = (v, a, b) => Math.max(a, Math.min(b, v)), C = new M
 /** krátka vypočítaná vzorka; vznikne raz a použije sa znova */
 const vzorka = (c, k, s, f) => { const q = k + c.sampleRate; if (!C.has(q)) { const n = Math.round(c.sampleRate * s), B = c.createBuffer(1, n, c.sampleRate); f(B.getChannelData(0), n, c.sampleRate); C.set(q, B); } return C.get(q); };
 /** elektrický oblúk: praskanie v rytme striedavého prúdu */
-const oblukB = (c) => vzorka(c, 'ob', 0.9, (d, n, sr) => { let y = 0; for (let i = 0; i < n; i++) { const t = i / sr, k = Math.abs(Math.sin(314.16 * t)) ** 5; y = R() < 0.012 * k ? 1 : y * 0.9; d[i] = ((R() * 2 - 1) * k * 0.55 + y * (R() < 0.5 ? -1 : 1)) * Math.exp(-t * 3.2) * Math.min(1, i / 60); } });
+export const oblukB = (c) => vzorka(c, 'ob', 0.9, (d, n, sr) => { let y = 0; for (let i = 0; i < n; i++) { const t = i / sr, k = Math.abs(Math.sin(314.16 * t)) ** 5; y = R() < 0.012 * k ? 1 : y * 0.9; d[i] = ((R() * 2 - 1) * k * 0.55 + y * (R() < 0.5 ? -1 : 1)) * Math.exp(-t * 3.2) * Math.min(1, i / 60); } });
 /** štrk vyletujúci spod kolies: stovky kamienkov, na konci redšie */
-const strkB = (c) => vzorka(c, 'st', 4.5, (d, n, sr) => { for (let j = 0; j < 1900; j++) { const i0 = R() ** 1.7 * (n - 900) | 0, f = 700 + R() * 3300, a = R() ** 3 * 0.7, u = 90 + R() * 260; for (let i = 0; i < 700; i++) { const t = i / sr; d[i0 + i] += Math.sin(6.2832 * f * t) * a * Math.exp(-t * u); } } });
+export const strkB = (c) => vzorka(c, 'st', 4.5, (d, n, sr) => { for (let j = 0; j < 1900; j++) { const i0 = R() ** 1.7 * (n - 900) | 0, f = 700 + R() * 3300, a = R() ** 3 * 0.7, u = 90 + R() * 260; for (let i = 0; i < 700; i++) { const t = i / sr; d[i0 + i] += Math.sin(6.2832 * f * t) * a * Math.exp(-t * u); } } });
 /** druh motora auta: [zážihy na otáčku, voľnobeh, otáčky od, prírastok, m/s na stupeň, dolný priepust, sila] */
 const MOTOR = { m: [2, 820, 1350, 1300, 7, 420, 1], v: [3, 560, 850, 800, 5, 300, 2.1], t: [2, 650, 1500, 500, 9, 520, 2.2], j: [1, 1300, 3000, 3200, 9, 1500, 1.5] };
 const druh = (k) => (k === 3 || k === 4 || k === 9 ? 'v' : k === 12 ? 't' : k === 11 ? 'j' : 'm');

@@ -5,7 +5,7 @@ import { hlas } from './hlasy.js';
 const C = new Map(), raz = (k, f) => { if (!C.has(k)) C.set(k, f()); return C.get(k); };
 const R = Math.random, med = (v, a, b) => Math.max(a, Math.min(b, v));
 /** vrava v stanici: niekoľko hlasov, ktoré hovoria slabiky bez slov; slučka 9 s */
-const vrava = (c) => raz('vr', () => {
+export const vrava = (c) => raz('vr', () => {
   const sr = 16000, n = sr * 9, B = c.createBuffer(2, n, sr), S = [[700, 1150], [320, 2100], [450, 900], [500, 1700], [300, 800], [600, 1400]];
   for (let h = 0; h < 11; h++) {
     const f0 = h % 2 ? 175 + R() * 55 : 98 + R() * 38, pan = R(), L = B.getChannelData(0), Q = B.getChannelData(1), a = 0.35 + R() * 0.65; let i = 0, ph = 0, y1 = 0, y2 = 0, z1 = 0, z2 = 0;
@@ -15,7 +15,7 @@ const vrava = (c) => raz('vr', () => {
   return B;
 });
 /** kvapky na plechovej streche: stovky krátkych ťuknutí v slučke */
-const kvapky = (c) => raz('kv', () => { const sr = 22050, n = sr * 5, B = c.createBuffer(2, n, sr); for (let k = 0; k < 2; k++) { const d = B.getChannelData(k); for (let j = 0; j < 1500; j++) { const i0 = R() * n | 0, f = 500 + R() * 1900, a = R() ** 3 * 0.5, u = 90 + R() * 160; for (let i = 0; i < 500; i++) { const t = i / sr; d[(i0 + i) % n] += Math.sin(6.2832 * f * t) * a * Math.exp(-t * u); } } } return B; });
+export const kvapky = (c) => raz('kv', () => { const sr = 22050, n = sr * 5, B = c.createBuffer(2, n, sr); for (let k = 0; k < 2; k++) { const d = B.getChannelData(k); for (let j = 0; j < 1500; j++) { const i0 = R() * n | 0, f = 500 + R() * 1900, a = R() ** 3 * 0.5, u = 90 + R() * 160; for (let i = 0; i < 500; i++) { const t = i / sr; d[(i0 + i) % n] += Math.sin(6.2832 * f * t) * a * Math.exp(-t * u); } } } return B; });
 /** ozvena veľkej haly */
 export const hala = (c) => raz('ha' + c.sampleRate, () => { const n = Math.round(c.sampleRate * 3.2), B = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = B.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate; y += Math.max(0.06, 0.5 - t * 0.2) * (R() * 2 - 1 - y); d[i] = y * Math.exp(-t * 2.1) * Math.min(1, t / 0.02); } } return B; });
 /** vtáky: [výška Hz, rozsah, počet slabík, dĺžka slabiky, medzera, tvar] */

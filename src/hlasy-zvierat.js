@@ -41,10 +41,17 @@ export const DOSAH = { krava: [260, 0.75, 55], ovca: [220, 0.55, 45], kon: [280,
 export class HlasyZvierat {
   /** h = { snd, ruch, zver, zvierata, cam, dnu() } */
   constructor(h) { Object.assign(this, { h, B: new Map(), t: 0, dal: {} }); }
-  /** hotový zvuk; každý druh má niekoľko obmien, ďalšia sa vypočíta až pri ďalšom ozvaní */
+  /** obmeny jedného hlasu; mláďa má vlastné len tam, kde znie inak */
+  obmeny(k, m) { const id = k + (m && DR[k].length ? 'm' : ''); let L = this.B.get(id); if (!L) this.B.set(id, (L = [])); return L; }
+  /** vypočíta ďalšiu obmenu, najstaršia zo štyroch vypadne */
+  nova(c, k, m, L = this.obmeny(k, m)) { const y = DR[k](m); let mx = 1e-6; for (const v of y) mx = Math.max(mx, Math.abs(v)); const b = c.createBuffer(1, y.length, SR), d = b.getChannelData(0); for (let i = 0; i < y.length; i++) d[i] = Math.tanh(y[i] / mx * 1.5) * 0.7; if (L.length >= 4) L.shift(); L.push(b); return b; }
+  /** pred jazdou: pri každom volaní jedna obmena; false = všetky sú hotové */
+  priprav(c) { for (const k in DR) for (const m of DR[k].length ? [false, true] : [false]) { const L = this.obmeny(k, m); if (L.length < 4) { this.nova(c, k, m, L); return true; } } return false; }
+  /** hotový zvuk; každý druh má štyri obmeny, občas sa jedna vymení za novú, ale len vo voľnej chvíli prehliadača */
   zvuk(k, m) {
-    const c = this.h.snd.c, id = k + (m ? 'm' : ''); let L = this.B.get(id); if (!L || L.c !== c) this.B.set(id, (L = Object.assign([], { c }))); if (L.length >= 4 && R() < 0.96) return L[R() * L.length | 0];
-    const y = DR[k](m); let mx = 1e-6; for (const v of y) mx = Math.max(mx, Math.abs(v)); const b = c.createBuffer(1, y.length, SR), d = b.getChannelData(0); for (let i = 0; i < y.length; i++) d[i] = Math.tanh(y[i] / mx * 1.5) * 0.7; if (L.length >= 4) L.shift(); L.push(b); return b;
+    const c = this.h.snd.c, L = this.obmeny(k, m); if (!L.length) return this.nova(c, k, m, L);
+    if ((L.length < 4 || R() < 0.04) && !this.caka && window.requestIdleCallback) { this.caka = 1; requestIdleCallback((q) => { this.caka = 0; if (q.timeRemaining() > 10) this.nova(c, k, m, L); }); }
+    return L[R() * L.length | 0];
   }
   /** zviera q = { k, x, z, m } sa ozve; vráti, či ho bolo počuť */
   ozvi(q, k = q.k, sila = 1) {
