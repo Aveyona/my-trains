@@ -19,7 +19,7 @@ export class KolajiskoHry {
   }
   kto(id) { const q = this.o.hraci.find((x) => x.id === id); return q ? (q.d.vlak ? q.d.vlak + ' (' + q.meno + ')' : q.meno) : 'iný vlak'; }
   /** koľaje obsadené inými hráčmi alebo postavené pre opačný smer; trasa sa im podľa možnosti vyhne */
-  kreslenie() { const M = new Map(); for (const q of this.ine.values()) q.z.forEach(([e, s], i) => M.set(e, i < q.n ? 0 : s)); this.h.net.drzane = M; }
+  kreslenie() { const M = new Map(), P = new Map(); for (const q of this.ine.values()) q.z.forEach(([e, s], i) => { M.set(e, i < q.n ? 0 : s); if (i < q.n) P.set(e, s); }); this.h.net.drzane = M; this.h.net.predomnou = P; /* kam ide vlak, ktorý na koľaji stojí */ }
   /** výpravca prestavil výhybku: na ceste, ktorú vlak ešte nemá pridelenú, platí jeho voľba a automatika ju nemení */
   odVypravcu(k, c) { if (!this.jazdim()) return; const { net, I, rucne, toast, dist } = this.h, p = (I.path || []).find((q) => q.key === k), l = net.links.get(k); if (!p || !l) return; const j = l.findIndex((q) => q >> 1 === c), v = this.vsetky.get(this.o.cfg.id); if (j < 0 || (v && v.z.slice(0, v.n + 1).some(([e]) => e === p.e))) return; if ((net.state.get(k) || 0) !== j) toast('Výpravca prestavil výhybku pred tebou o <b>' + dist(p.d0 + p.len) + '</b>.'); net.state.set(k, j); rucne.add(k); }
   prestavVyh(key, ciel) { const s = this.spoj(); if (!s) return this.h.toast('Server premávky teraz neodpovedá, výhybka sa nedá prestaviť.', 'bad'); s.posli({ k: 'vyp', kom: 'vyh', key, ciel }); }

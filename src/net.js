@@ -37,6 +37,9 @@ export class Net {
     return Promise.all(jobs);
   }
 
+  /** sú načítané všetky koľaje do r metrov od miesta? */
+  nacitane(x, z, r = 4000) { if (!this.idx) return true; for (const [nm, lon, lat] of this.idx.c) if (Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)) <= r + this.idx.cs / 2) { const c = this.cells.get(nm); if (!c || c.ok !== 1) return false; } return true; }
+
   add(d) {
     const out = [];
     d.e.forEach((e, q) => {
