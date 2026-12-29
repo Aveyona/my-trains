@@ -35,3 +35,8 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 
 - `bdelost.mjs`: vypíše rušne, ktoré v kabíne nemajú tlačidlo bdelosti.
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
+## Príprava zvukov
+Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `src/zvuky-vopred.js`. `zvuky-vopred.cjs` (Node s balíkom `playwright`, po `npm ci`) vypíše, koľko milisekúnd zastaví obraz ich príprava a koľko prvé použitie po nej. Prvé použitie (`koleso`, `zver`) má byť pod 2 ms, `chyby` prázdne.
+
+## Tlačidlo bdelosti
+`bdelost.cjs [priečinok] [rady]` porovná výstražný tón s hlukom kabíny. Pri plnom ťahu má byť aspoň 8 dB nad hlukom v najpočuteľnejšom pásme, celkovo však nie oveľa hlasnejší než vlak. S priečinkom uloží aj dve ukážky na vypočutie.
