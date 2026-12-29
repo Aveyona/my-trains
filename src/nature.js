@@ -170,6 +170,11 @@ float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); 
     if (d === (this.det || 1)) return; this.det = d; const N = d === 1 ? this.types : druhy(d);
     this.types.forEach((t, i) => { for (const [m, g] of [[t.leafM, 'leaf'], [t.trunkM, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; } }); this.dalsie(); this.last = null;
   }
+  /** najviac podrobných stromov jedného druhu; čo sa nezmestí, by v krajine chýbalo */
+  miesto(n) {
+    if (n === this.CAP) return; this.CAP = n; this.last = null;
+    for (const t of this.types) for (const o of [t.leafM, t.trunkM, t.leafD, t.trunkD]) { o.dispose(); o.count = 0; o.userData.cele = 0; o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16); if (o.instanceColor) o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); }
+  }
   /** od strednej vzdialenosti (ZJED m) majú stromy redšiu korunu z väčších vetiev */
   dalsie() { const d = Math.max(0.35, (this.det || 1) * ZJEDN), N = druhy(d); this.types.forEach((t, i) => { for (const [m, g] of [[t.leafD, 'leaf'], [t.trunkD, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; } }); }
   /** ročné obdobie: listnáče sa zazelenajú, zožltnú alebo ostanú holé */
