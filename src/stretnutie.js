@@ -30,6 +30,11 @@ export class Stretnutia {
     if (D) for (const [e, s, a, b] of D.H) { const z = K[K.length - 1]; if (z[0] !== e || z[1] !== s) K.push([e, s, b - a]); } const x = v.p.stoji ? J.A : J.A + (J.B - J.A) * v.p.f; let h = J.H.findIndex((q) => q[3] > x); if (h < 0) h = J.H.length - 1;
     const zle = (e, s) => Z.get(e) === -s, nie = !navrhni(net, K, h, J.H[h][3] - x, h, zle, zle, vid, (e) => this.pod.has(e)); this.obch.set(id, { t: now, vid, nie }); return nie;
   }
+  /** stihne hráč prejsť spoločný úsek M skôr, než naň vlak v príde? V stanici tak nečaká na vlak, ktorý je ešte ďaleko; pred dlhou jednokoľajkou áno. */
+  stihne(v, M, C) {
+    let d = 0, kon = 0; for (const [e, q] of v.M) { if (M.has(e)) break; d += q[1] - q[0]; } for (const e of M.keys()) { const c = C.get(e); kon = Math.max(kon, c.d0 + c.len); }
+    const { h } = this.ai; return d / Math.max(5, v.p.v) > (kon + (h.vlak.L || 0) + 100) / Math.max(10, Math.abs(h.S.v)) * 1.3 + 60;
+  }
   /** najbližších 400 m vlaku, ktorý pred hráčom stojí */
   kus(M) { const o = new Map(); let d = 400; for (const [e, [a, b, s]] of M) { const l = Math.min(d, b - a); o.set(e, s > 0 ? [a, a + l, s] : [b - l, b, s]); d -= l; if (d <= 0) break; } return o; }
 
@@ -44,12 +49,12 @@ export class Stretnutia {
       if (this.bez.has(v.T.id)) { // hráč ide po nesprávnej koľaji a vlak nemá kade: zastane na trati, a keď hráč nejde ďalej, vráti sa
         const id = v.T.id, g = ai.V.get(id), vid = g && g.ok; if (this.idem && now - this.stoji > STAL * 1000) { this.cuva.set(id, { stav: vid ? 'cuva' : 'prec', t: now, v: 0, x: 0 }); if (vid) this.cuvam(v.T); continue; }
         this.stop.add(id); if (!g) ai.off.set(id, v.of + (stop0.has(id) ? dt : Math.min(dt, 1200))); this.prek.push({ id: 'ide' + id, cislo: v.T.cislo, v: 0, sm: 1, M: this.kus(v.M) }); continue; }
-      const M = new Map(); for (const [e, q] of v.M) { const c = C.get(e); if (c && c.sign === -q[2] && !ai.zla(e, c.sign)) M.set(e, q); } if (M.size) this.prek.push({ id: 'ide' + v.T.id, cislo: v.T.cislo, v: 0, sm: 1, M }); }
+      const M = new Map(); for (const [e, q] of v.M) { const c = C.get(e); if (c && c.sign === -q[2] && !ai.zla(e, c.sign)) M.set(e, q); } if (M.size && !this.stihne(v, M, C)) this.prek.push({ id: 'ide' + v.T.id, cislo: v.T.cislo, v: 0, sm: 1, M }); }
     // cesta, ktorú má hráč: koľaj pod vlakom a po najbližšie návestidlo, za chôdze aj ďalej, kým neprejde na Stoj
     const R = new Map(), N = this.hlavne(cesta), W = this.stoj(cesta, N); for (const [e, r] of ja.M) R.set(e, r[2] * ja.sm); let kon = N.length ? N[0] : 1e9; if (now - this.idem < 90000) for (let i = 0; i < N.length && N[i] < VOPRED && !W(i); i++) kon = i + 1 < N.length ? N[i + 1] : 1e9; for (const q of cesta) { if (q.d0 >= kon) break; if (!R.has(q.e)) R.set(q.e, q.sign); }
     this.R = R; for (const v of vlaky) {
       const { T, p, of } = v, r = this.cuva.get(T.id); if (r && r.stav === 'prec') { if (now - r.t < NAJ && (this.bez.has(T.id) || this.proti(v, R))) { ai.skryte.set(T.id, performance.now() + 15000); continue; } this.cuva.delete(T.id); }
-      if (!p.stoji || graf.casySkut(T)[p.i].od - (now - of) > 3000 || !(this.bez.has(T.id) || this.proti(v, R))) continue; if (this.bez.has(T.id) && this.idem && !r && now - this.stoji > STAL * 1000) { this.cuva.set(T.id, { stav: 'prec', t: now, v: 0, x: 0 }); ai.skryte.set(T.id, performance.now() + 15000); continue; } this.drz.add(T.id); if (!ai.V.has(T.id)) ai.off.set(T.id, of + (drz0.has(T.id) ? dt : Math.min(dt, 1200))); // mimo dohľadu; vlak v krajine zdrží AiVlaky
+      if (!p.stoji || graf.casySkut(T)[p.i].od - (now - of) > 3000 || !(this.bez.has(T.id) || this.proti(v, R))) continue; if (this.idem && !r && ((this.bez.has(T.id) && now - this.stoji > STAL * 1000) || (now - this.stoji > 12e4 && N.length && N[0] < 300 && W(0)))) /* hráč stojí pred stanicou na koľaji, po ktorej má vlak odísť: jeden musí ustúpiť */ { this.cuva.set(T.id, { stav: 'prec', t: now, v: 0, x: 0 }); ai.skryte.set(T.id, performance.now() + 15000); continue; } this.drz.add(T.id); if (!ai.V.has(T.id)) ai.off.set(T.id, of + (drz0.has(T.id) ? dt : Math.min(dt, 1200))); // mimo dohľadu; vlak v krajine zdrží AiVlaky
     }
   }
   /** je i-te návestidlo pre hráča na Stoj? */
