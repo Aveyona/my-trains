@@ -4,13 +4,14 @@ import { UDALOSTI } from './udalosti.js';
 import { BOCNE } from './bocne.js';
 import { jeVozen } from './kategorie.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
+import { nastavPosledne, obmena, poradieVariacii } from './variacie.js';
 
 export const TYP_DRUHU = { osobak: 'osobny', rychlik: 'osobny', ic: 'osobny', nocny: 'osobny', naklad: 'nakladny', rusen: 'nakladny', servis: 'servis' };
 let HLAVNE = [];
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
-  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : [];
+  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl);
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
     if (!b.zap) { delete UDALOSTI[k]; delete BOCNE[k]; continue; }
@@ -20,13 +21,19 @@ export function nastavMisie(cfg) {
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
 export const splnena = (id) => { HLAVNE = HLAVNE.filter((m) => m.id !== id || m.opak === 'vzdy'); };
 
-/** hlavné misie z editora pre typ jazdy; o = { typ, st = stanica, stanice, C = ciele(), g, mam = rušne, el(c), uroven, supravy } → { tu: [misie], inde: [{ m, st }] } */
+/** hlavné misie z editora pre typ jazdy; o = { typ, st = stanica, stanice, C = ciele(), g, mam = rušne, el(c), uroven, supravy, sedi(q) = berie len vhodné } → { tu: [misie], inde: [{ m, st }] } */
 export function hlavneMisie(o, rnd = Math.random) {
-  const tu = [], inde = [], idx = (n) => (n ? o.stanice.findIndex((s) => s.name === n) : -1); for (const m of HLAVNE) {
-    if (TYP_DRUHU[m.druh] !== o.typ) continue; const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) continue; if (m.uroven > o.uroven) { inde.push({ m, st: -1 }); continue; } if (z >= 0 && z !== o.st) { inde.push({ m, st: z }); continue; } if (c === o.st) continue;
-    let k = null; if (c >= 0) k = ciel(o.g, o.st, c); else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) continue;
-    const rus = m.rus && o.mam.includes(m.rus) ? m.rus : rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && NAKLADY.find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : jeVozen(rus) ? [] : nak ? nak[1] : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.druh, k.d);
-    tu.push({ druh: m.druh, ...k, voz, rus, co: m.co || (m.druh === 'naklad' ? 'uhlie' : ''), od: { eur: m.eur || od.eur, xp: m.xp || od.xp }, vl: m });
+  const tu = [], inde = [], idx = (n) => (n ? o.stanice.findIndex((s) => s.name === n) : -1); for (const z0 of HLAVNE) {
+    if (TYP_DRUHU[z0.druh] !== o.typ) continue; if (z0.uroven > o.uroven) { const z = idx(z0.zac), c = idx(z0.ciel); if ((!z0.zac || z >= 0) && (!z0.ciel || c >= 0)) inde.push({ m: z0, st: -1 }); continue; }
+    let q = null, kde = -1; for (const i of poradieVariacii(z0, rnd)) { const m = obmena(z0, i), r = zostav(m, o, rnd, idx); if (typeof r === 'number') { if (r >= 0 && kde < 0) kde = r; continue; } if (o.sedi && !o.sedi(r)) continue; q = r; break; }
+    if (q) tu.push(q); else if (kde >= 0) inde.push({ m: z0, st: kde });
   }
   return { tu, inde };
+}
+/** misia zo stanice o.st s trasou a vlakom; číslo = začína v inej stanici (-1 = nedá sa) */
+function zostav(m, o, rnd, idx) {
+  const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) return -1; if (z >= 0 && z !== o.st) return z; if (c === o.st) return -1;
+  let k = null; if (c >= 0) k = ciel(o.g, o.st, c); else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) return -1;
+  const rus = m.rus && o.mam.includes(m.rus) ? m.rus : rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && NAKLADY.find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : jeVozen(rus) ? [] : nak ? nak[1] : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
+  return { druh: m.druh, ...k, voz, rus, co: m.co || (m.druh === 'naklad' ? 'uhlie' : ''), od: { eur: m.eur || od.eur, xp: m.xp || od.xp }, vl: m };
 }

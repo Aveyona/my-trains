@@ -9,7 +9,7 @@ const lum = (c) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
 
 export class Pocasie {
   constructor(scene, sky, url) {
-    this.sky = sky; this.url = url; this.volba = { rok: 'teraz', typ: 'teraz' }; this.real = false; this.data = null; this.cas = 0; this.kde = null; this.a = null; this.tS = 0;
+    this.sky = sky; this.url = url; this.volba = { rok: 'teraz', typ: 'teraz' }; this.real = false; this.mis = ''; /* počasie, ktoré určuje misia */ this.data = null; this.cas = 0; this.kde = null; this.a = null; this.tS = 0;
     const box = [46, 26, 46], u = this.u = { uC: { value: new THREE.Vector3() }, uT: { value: 0 }, uW: { value: new THREE.Vector2(1, 0.4) }, uO: { value: new THREE.Vector2() }, uF: { value: 1 }, uP: { value: 900 } }, B = `vec3(${box.map((v) => v.toFixed(1)).join(',')})`, N = this.N = 14000, r = new Float32Array(N * 3); for (let i = 0; i < r.length; i++) r[i] = Math.random();
     const tail = '#include <tonemapping_fragment>\n#include <colorspace_fragment>', gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.BufferAttribute(r, 3));
     this.sn = new THREE.Points(gs, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, vertexShader: `uniform vec3 uC; uniform vec2 uO; uniform float uT,uP; varying float vA; void main(){ vec3 b=${B}, p=position*b; float k=0.75+0.5*fract(position.x*37.0); p.y-=uT*1.35*k; p.xz+=uO*k+vec2(sin(uT*1.1+position.y*40.0),cos(uT*0.9+position.x*50.0))*0.35; p=mod(p-uC,b)-b*0.5+uC; vec4 m=viewMatrix*vec4(p,1.0); float d=length(m.xyz); vA=smoothstep(2.2,4.0,d)*smoothstep(23.0,15.0,d); gl_Position=projectionMatrix*m; gl_PointSize=clamp(uP*0.034*(0.7+0.7*fract(position.z*53.0))/max(0.5,-m.z),1.6,13.0); }`, fragmentShader: `uniform float uF; varying float vA; void main(){ float d=length(gl_PointCoord-0.5); gl_FragColor=vec4(vec3(0.92,0.95,1.0)*uF,vA*smoothstep(0.5,0.18,d)*0.9); ${'\n' + tail} }` }));
@@ -23,6 +23,10 @@ export class Pocasie {
   skut() { return this.real || this.volba.typ === 'teraz'; }
   /** cieľový stav: oblačnosť, sivosť, dohľadnosť, dážď, sneženie, hranica a pokrytie snehom, vietor */
   ciel() {
+    const o = this.zaklad(), t = this.real && TYPY[this.mis]; if (!t || !t.length || t.length < 4) return o; const sn = t[5] && this.rok() !== 'zima' ? TYPY.dazd : t; /* mimo zimy namiesto snehu prší */
+    Object.assign(o, { obl: sn[1], sivo: sn[2], vis: sn[3], dazd: sn[4] || 0, sneh: sn[5] || 0, burka: this.mis === 'burka' ? 1 : 0 }); if (o.sneh) Object.assign(o, { hr: -500, pok: 1 }); if (o.burka) o.w = [6, 3.2]; return o;
+  }
+  zaklad() {
     const r = this.rok(), d = this.data; let o;
     if (this.skut() && d) {
       const z = Math.max(0, d.zr || 0), sn = d.kod >= 71 && d.kod <= 77 || d.kod === 85 || d.kod === 86, prsi = !sn && (z > 0.05 || (d.kod >= 51 && d.kod <= 67) || (d.kod >= 80 && d.kod <= 82) || d.kod >= 95), ob = (d.obl ?? 40) / 100, m = d.kod === 45 || d.kod === 48;

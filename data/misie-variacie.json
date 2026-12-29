@@ -1,0 +1,1296 @@
+{
+ "var": {
+  "hzenich": [
+   {
+    "n": "Cestuje nevesta",
+    "druh": "rychlik",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "Dnes cestuje nevesta s družičkou a pol vozňa hostí. Ženích čaká v cieli a dúfa, že nikto na nič nezabudol. Zabudli.",
+    "z": "Závoj vlál, torta prežila a ženích plakal ako prvý.",
+    "zz": "Svadba bola aj tak krásna. Závoj nahradil obrus a všimol si to len fotograf.",
+    "bocne": [
+     "xzavoj1",
+     "xkapela",
+     "xtorta1"
+    ]
+   },
+   {
+    "n": "Stratené obrúčky",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "Vo vlaku cestuje ženích so svedkom. Ženích je pokojný. Svedok už tretí raz prehľadáva vrecká.",
+    "z": "Obrúčky sú na prstoch a svedok dostal prípitok navyše. Vraj za nervy.",
+    "zz": "Povedali si áno s požičanými obrúčkami. Tie pravé prišli na druhý deň poštou.",
+    "bocne": [
+     "xkapela",
+     "xprsten",
+     "xkytica"
+    ]
+   }
+  ],
+  "hobraz1": [
+   {
+    "n": "Muž v kabáte je detektív",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "Pravý obraz je späť v galérii a kópia visí v kancelárii detektíva. Vraj sa mu páči viac.",
+    "zz": "Galéria má svoj obraz späť, ale časť skupiny ešte behá po svete.",
+    "bocne": [
+     "xgaler1",
+     "xgaler4",
+     "xgaler5"
+    ]
+   },
+   {
+    "n": "Zlodej je čašník",
+    "druh": "ic",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "Obraz visí na mieste a galeristka odvtedy pije kávu len z termosky.",
+    "zz": "Obraz je zachránený. Čo všetko čašník podával na vozíku, sa už nikto nedozvie.",
+    "bocne": [
+     "xgaler2",
+     "xgaler6",
+     "xgaler7"
+    ]
+   }
+  ],
+  "hzoo001": [
+   {
+    "n": "Surikaty a kozy",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "Do novej zoo cestujú surikaty, dve kozy a stará korytnačka. Ošetrovateľ ich rátal trikrát a zakaždým mu vyšlo iné číslo.",
+    "z": "Zvieratá sú v nových výbehoch. Surikaty si hneď postavili stráž a kozy zjedli uvítaciu tabuľu.",
+    "zz": "Všetci dorazili. Ošetrovateľ si pre istotu berie na zajtra voľno.",
+    "bocne": [
+     "xkozy01",
+     "xsurika",
+     "xkorytn"
+    ]
+   },
+   {
+    "n": "Tučniaky na prechádzke",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "Tučniaky vošli do zoo v rade po jednom a papagáj im k tomu hlásil odchod.",
+    "zz": "Zvieratá sú v cieli. Tučniaky by sa ešte rady previezli.",
+    "bocne": [
+     "xlama01",
+     "xpapaga",
+     "xtucna2"
+    ]
+   }
+  ],
+  "htrafo1": [
+   {
+    "n": "Pôrodnica",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "dazd",
+    "t": "",
+    "z": "V nemocnici je svetlo aj teplo. Prvé bábätko po búrke dostalo prezývku Iskra.",
+    "zz": "Prúd je späť. V pôrodnici zatiaľ kolovali všetky deky z okolia.",
+    "bocne": [
+     "xelektr",
+     "xzeriav",
+     "xinkuba"
+    ]
+   },
+   {
+    "n": "Pekáreň",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "zamracene",
+    "t": "",
+    "z": "Nemocnica svieti a v dedine ráno rozvoňiaval chlieb. Prvý bochník poslali do depa.",
+    "zz": "Prúd zapli. Chlieb sa v ten deň piekol až na obed.",
+    "bocne": [
+     "xnaklad",
+     "xpekar1",
+     "xbateri"
+    ]
+   }
+  ],
+  "hpripoj": [
+   {
+    "n": "Huslista",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "Polovica vlaku dnes prestupuje a každá minúta sa ráta. Vo vozni sedí aj mladý huslista, ktorý má večer prvý koncert.",
+    "z": "Prípoje sedeli a koncert mal tri prídavky. Posledný venoval rušňovodičovi.",
+    "zz": "Niektorí si na ďalší vlak počkali. Koncert sa začal o chvíľu neskôr a potlesk bol rovnaký.",
+    "bocne": [
+     "xstruna",
+     "presne",
+     "xkoncer"
+    ]
+   },
+   {
+    "n": "Stará láska",
+    "druh": "ic",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "Polovica vlaku dnes prestupuje a každá minúta sa ráta. Pri okne sedí starší pán s kyticou. Ide za niekým, koho nevidel štyridsať rokov.",
+    "z": "Do cieľa došli už dvaja a držali sa za ruky. Na prípoj nikto nemeškal.",
+    "zz": "Kytica trochu zvädla, no stretli sa. Povedali si, že počkali aj dlhšie.",
+    "bocne": [
+     "xadresa",
+     "presne",
+     "xlaska1"
+    ]
+   }
+  ],
+  "hprvyde": [
+   {
+    "n": "Čiapka a rozhlas",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "Nový sprievodca má prvú službu, čerstvo vyžehlenú uniformu a trému. Pomôžte mu, nech deň dopadne dobre.",
+    "z": "Prvá služba je za ním. Čiapku si odložil na čestné miesto, vedľa tej, ktorá mu uletela.",
+    "zz": "Deň sa trochu zamotal. Zajtra už vraj ohlási správnu stanicu.",
+    "bocne": [
+     "xciapka",
+     "xhlasen",
+     "xdennik"
+    ]
+   },
+   {
+    "n": "Dedko vlakvedúci",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "Dedko mu na konci podal ruku a svoje staré kliešte na lístky.",
+    "zz": "Dedko povedal, že jeho prvý deň bol oveľa horší. To pomohlo najviac.",
+    "bocne": [
+     "xpessam",
+     "xlistky",
+     "xinstru"
+    ]
+   },
+   {
+    "n": "Prvá nočná služba",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "noc",
+    "poc": "",
+    "t": "Sprievodca má dnes prvú nočnú. Termosku má plnú, no cestujúci zaspávajú a on ich má budiť v správnej stanici.",
+    "z": "Nikto neprespal cieľ a sprievodca zaspal až doma.",
+    "zz": "Noc bola dlhá. Na zajtra si kúpil druhý budík.",
+    "bocne": [
+     "xpistal",
+     "xzaspal",
+     "xinstru"
+    ]
+   }
+  ],
+  "hburka1": [
+   {
+    "n": "Voda pri trati",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "dazd",
+    "t": "",
+    "z": "Voda klesla a trať je voľná. Dispečer si do hlásenia zapísal: prvý vlak prešiel vzorne.",
+    "zz": "Do cieľa ste došli. Násyp ešte ráno prezrú za svetla.",
+    "bocne": [
+     "priecestie",
+     "xpodmyt",
+     "vyluka"
+    ]
+   },
+   {
+    "n": "Trieda na výlete",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "zamracene",
+    "t": "",
+    "z": "Trať je voľná a trieda nakreslila obrázok: vlak, strom a veľká píla. Visí u dispečera.",
+    "zz": "Do cieľa ste došli. Deti tvrdia, že to bol najlepší výlet, hoci ešte len začal.",
+    "bocne": [
+     "xcajbur",
+     "strom",
+     "xskolak"
+    ]
+   }
+  ],
+  "hzavory": [
+   {
+    "n": "Harmonika",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "Ondrej počul harmoniku skôr než vlak. Potom už len držal starú zástavku a usmieval sa.",
+    "zz": "Oslava bola, len pesnička začala o strofu neskôr.",
+    "bocne": [
+     "priecestie",
+     "xharmon",
+     "xzastav"
+    ]
+   },
+   {
+    "n": "Fotka z prvého dňa",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "Kroniku si listovali do večera. Pribudla v nej nová fotka: Ondrej, vnuk a váš vlak.",
+    "zz": "Oslava bola aj bez prekvapenia. Ondrej aj tak najradšej rozprával o vlakoch.",
+    "bocne": [
+     "xkronik",
+     "xoslava",
+     "priecestie"
+    ]
+   }
+  ],
+  "hdarca1": [
+   {
+    "n": "Teplota stúpa",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "Vo vlaku je chladiaci box s krvou pre nemocnicu a zdravotníčka, ktorá každých päť minút kontroluje teplomer.",
+    "z": "Krv je v nemocnici včas a teplomer sa ani raz nedostal do červeného poľa.",
+    "zz": "Box je v nemocnici. Laboratórium ho muselo preveriť, ale použiť sa dá.",
+    "bocne": [
+     "xpapier",
+     "vyluka",
+     "xteplot"
+    ]
+   },
+   {
+    "n": "Dva boxy",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "V nemocnici sú obidva boxy. Zdravotníčka vám poslala kávu, tentoraz teplú.",
+    "zz": "Boxy sú v nemocnici. Druhý prišiel tesne, no prišiel.",
+    "bocne": [
+     "lekar",
+     "xbox002",
+     "xlad001"
+    ]
+   }
+  ]
+ },
+ "bocne": {
+  "xzavoj1": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Závoj na vešiaku",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Závoj ostal visieť doma na dverách. Neter ho nesie na nástupište v najbližšej stanici.",
+   "u": "Neter podá závoj na nástupišti.",
+   "stoji": "Neter podáva závoj do vlaku.",
+   "konce": [
+    "Závoj je vo vlaku a drží ho celé kupé, aby sa nepokrčil.",
+    "Neter nastúpila aj so závojom. Na svadbu ide s nami."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xprsten": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Kde sú obrúčky?",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Svedok prehľadal všetky vrecká a obrúčky nikde. Klenotník ich našiel na pulte a posiela ich do najbližšej stanice.",
+   "u": "Klenotník prinesie krabičku k vlaku.",
+   "stoji": "Svedok prepočítava obrúčky.",
+   "konce": [
+    "Obrúčky sú vo vlaku. Odteraz ich nesie ženích."
+   ],
+   "konceB": [
+    "Pasujú obe. Svedok si konečne sadol."
+   ],
+   "volba": [
+    "Klenotník navrhuje obrúčky pre istotu vyskúšať.",
+    [
+     "Vyskúšať ich",
+     18,
+     1
+    ],
+    [
+     "Netreba, ideme"
+    ]
+   ],
+   "dalej": null,
+   "eur": 240,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xgaler4": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Obraz je kópia",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 25,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Galeristka obraz rozbalila a zbledla. Je to kópia, pravý má niekto iný v tomto vlaku. V najbližšej stanici pristúpi znalec.",
+   "u": "Pristúpi znalec na obrazy.",
+   "stoji": "Znalec nastupuje do vlaku.",
+   "konce": [
+    "Znalec potvrdil kópiu. Farba je ešte mäkká, zlodej bol pri obraze dnes ráno."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 260,
+   "xp": 100,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xgaler5": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Detektív v sivom kabáte",
+   "kto": "Polícia",
+   "tim": "policia",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 35,
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "t": "Muž v sivom kabáte je detektív poisťovne a zlodeja už našiel. V najbližšej stanici ho prevezmeme, brzdite zľahka.",
+   "u": "Brzdi zľahka, bez rýchlobrzdy.",
+   "stoji": "Hliadka nastupuje do vlaku.",
+   "konce": [
+    "Pravý obraz bol zašitý v podšívke kabáta. Komplic však vystúpil skôr."
+   ],
+   "konceB": [
+    "V kufríku boli ešte dva ukradnuté obrazy. Detektív si prvý raz zložil klobúk."
+   ],
+   "volba": [
+    "Obraz máme. Zadržaný odmieta povedať, čo je v kufríku.",
+    [
+     "Otvoriť kufrík",
+     25,
+     1
+    ],
+    [
+     "Obraz stačí"
+    ]
+   ],
+   "dalej": null,
+   "eur": 500,
+   "xp": 180,
+   "body": 30,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xgaler6": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Čašník navyše",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Obraz je preč a jedálenský vozeň má dnes o jedného čašníka viac. V najbližšej stanici nenápadne pristúpi policajtka.",
+   "u": "Pristúpi policajtka v civile.",
+   "stoji": "Policajtka si sadá k stolu.",
+   "konce": [
+    "Policajtka si objednala čaj. Čašník nevedel, kde sú lyžičky."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xgaler7": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Účet, prosím",
+   "kto": "Polícia",
+   "tim": "policia",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 35,
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "t": "Falošný čašník má obraz pod obrusom na vozíku. Zadržíme ho v najbližšej stanici, brzdite zľahka, nech nič netuší.",
+   "u": "Brzdi zľahka, bez rýchlobrzdy.",
+   "stoji": "Zásahovka vstupuje do jedálenského vozňa.",
+   "konce": [
+    "Čašníka máme aj s obrazom. Pravý čašník sa zatiaľ nenašiel."
+   ],
+   "konceB": [
+    "Pravý čašník sedel zamknutý v sklade s koláčmi. Je v poriadku a koláče tiež."
+   ],
+   "volba": [
+    "Čašníka máme. Zo skladu sa ozýva klopanie.",
+    [
+     "Pozrieť sklad",
+     25,
+     1
+    ],
+    [
+     "Ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 500,
+   "xp": 180,
+   "body": 30,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xsurika": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Chýba jedna surikata",
+   "kto": "Ošetrovateľ",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 22,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Surikát má byť dvanásť a ja ich mám jedenásť. V stanici prejdem celý kontajner.",
+   "u": "Ošetrovateľ prepočíta surikaty.",
+   "stoji": "Ošetrovateľ ráta surikaty.",
+   "konce": [
+    "Je ich dvanásť. Jedna stála na stráži za dverami."
+   ],
+   "konceB": [
+    "Je ich trinásť! Jedna sa narodila cestou."
+   ],
+   "volba": [
+    "Teraz mi vyšlo trinásť.",
+    [
+     "Prerátať ich znova",
+     18,
+     1
+    ],
+    [
+     "Dvanásť stačí"
+    ]
+   ],
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xkozy01": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Kozy zjedli papiere",
+   "kto": "Ošetrovateľ",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Kozy zjedli prepravné listy aj s pečiatkou. V najbližšej stanici nám vytlačia nové.",
+   "u": "Výpravca donesie nové papiere.",
+   "stoji": "Výpravca opečiatkuje nové papiere.",
+   "konce": [
+    "Papiere máme. Teraz ich mám schované pod čiapkou.",
+    "Nové papiere sú laminované. Kozy sú sklamané."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xkorytn": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Korytnačka na chrbte",
+   "kto": "Ošetrovateľ",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 60,
+   "plyn": 1,
+   "rych": 0,
+   "t": "Korytnačka sa prevrátila na chrbát a otočím ju až v stanici. Choďte najviac 60 km/h a bez prudkého brzdenia.",
+   "u": "Najviac 60 km/h a bez rýchlobrzdy.",
+   "stoji": "Ošetrovateľ otáča korytnačku.",
+   "konce": [
+    "Korytnačka stojí na nohách a ide sa pozrieť, kto brzdil."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 260,
+   "xp": 100,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xtucna2": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Tučniaky v uličke",
+   "kto": "Ošetrovateľ",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 24,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Tučniaky si otvorili dvierka a stoja v uličke v rade ako na lístky. V stanici ich odvediem späť.",
+   "u": "Ošetrovateľ vráti tučniaky do kontajnera.",
+   "stoji": "Tučniaky pochodujú na miesto.",
+   "konce": [
+    "Všetky sú späť. Posledný si odniesol píšťalku.",
+    "Išli späť samy, v rade a poslušne."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xzeriav": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Žeriav do nemocnice",
+   "kto": "Dispečer",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 28,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Generátor treba v cieli zložiť a ich žeriav nejde. Žeriavnik s prenosným kladkostrojom čaká v najbližšej stanici.",
+   "u": "Pristúpi žeriavnik s kladkostrojom.",
+   "stoji": "Nakladá sa kladkostroj.",
+   "konce": [
+    "Kladkostroj je naložený, v cieli nestratíme ani minútu."
+   ],
+   "konceB": [
+    "Kladkostroj aj náhradné laná sú naložené. Na istotu."
+   ],
+   "volba": [
+    "Žeriavnik má aj náhradné laná.",
+    [
+     "Naložiť aj laná",
+     20,
+     1
+    ],
+    [
+     "Stačí kladkostroj"
+    ]
+   ],
+   "dalej": null,
+   "eur": 320,
+   "xp": 120,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xinkuba": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Teplo pre pôrodnicu",
+   "kto": "Nemocnica",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 25,
+   "do": 60,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "V pôrodnici klesá teplota. Prvý generátor preberie v najbližšej stanici ich technik.",
+   "u": "Príď skôr, než vyprší čas.",
+   "stoji": "Technik preberá generátor.",
+   "konce": [
+    "V pôrodnici sa opäť kúri.",
+    "Technik beží s generátorom na vozíku. Už je na ceste."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 450,
+   "xp": 170,
+   "body": 30,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xpekar1": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Pekáreň bez prúdu",
+   "kto": "Dispečer",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 22,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Pekár v najbližšej stanici má plné plechy a studenú pec. Nechajte mu tam jeden malý generátor.",
+   "u": "Vyloží sa malý generátor.",
+   "stoji": "Pekár si odváža generátor.",
+   "konce": [
+    "Pec už hreje a pre posádku je v kabíne vrecko rožkov."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xstruna": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Prasknutá struna",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Huslistovi praskla struna a náhradnú nemá. Učiteľka hudby mu ju prinesie na nástupište v najbližšej stanici.",
+   "u": "Učiteľka prinesie strunu k vlaku.",
+   "stoji": "Huslista preberá strunu.",
+   "konce": [
+    "Struna drží. Teraz ladí a celý vozeň mlčí."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xkoncer": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Orchester nepočká",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 15,
+   "do": 60,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Dirigent posunul skúšku a huslista ju nestihne. V najbližšej stanici na neho čaká kolegyňa s autom.",
+   "u": "Príď skôr, než vyprší čas.",
+   "stoji": "Huslista vystupuje aj s husľami.",
+   "konce": [
+    "Je v aute. Z okna ešte zahral dva takty."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 360,
+   "xp": 140,
+   "body": 25,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xadresa": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Rozmazaná adresa",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Pánovi sa na lístku rozmazala adresa. Poštárka v najbližšej stanici vraj tú pani pozná.",
+   "u": "Poštárka príde k vlaku.",
+   "stoji": "Poštárka lúšti adresu.",
+   "konce": [
+    "Poštárka adresu spoznala. Tú pani pozná celý kraj."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xlaska1": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Čaká na nástupišti",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": 60,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Tá pani volala! Čaká už v najbližšej stanici, ale zdržať sa môže len chvíľu.",
+   "u": "Príď skôr, než vyprší čas.",
+   "stoji": "Na nástupišti sa práve spoznali.",
+   "konce": [
+    "Spoznali sa hneď. Pani nastúpila a idú ďalej spolu."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 360,
+   "xp": 140,
+   "body": 25,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xciapka": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Čiapka za oknom",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Vyklonil som sa z okna a prišiel som o čiapku. Výpravca v najbližšej stanici má jednu náhradnú.",
+   "u": "Výpravca prinesie čiapku.",
+   "stoji": "Sprievodca si skúša čiapku.",
+   "konce": [
+    "Je o číslo väčšia. Vraj do nej dorastiem.",
+    "Sedí ako uliata. Teraz ma už aj počúvajú."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xhlasen": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Zle ohlásená stanica",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 22,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Ohlásil som inú stanicu a pol vozňa stojí s kuframi pri dverách. Počas státia im to vysvetlím.",
+   "u": "Počkaj, kým sa cestujúci vrátia na miesta.",
+   "stoji": "Sprievodca vysvetľuje omyl.",
+   "konce": [
+    "Všetci sedia. Jeden pán vystúpiť chcel, vraj sa mu tu páči."
+   ],
+   "konceB": [
+    "Celý vozeň vie, kde sme. Dostal som potlesk."
+   ],
+   "volba": [
+    "Vzadu ma nepočuli, tlačidlo rozhlasu sa zaseklo.",
+    [
+     "Prejsť vozne osobne",
+     18,
+     1
+    ],
+    [
+     "Stačí to"
+    ]
+   ],
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xpessam": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Pes bez pána",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "V prvom vozni sedí pes a nikto sa k nemu nehlási. Podľa známky na obojku má pána v najbližšej stanici.",
+   "u": "Pán si psa prevezme na nástupišti.",
+   "stoji": "Pes víta svojho pána.",
+   "konce": [
+    "Pán bežal popri vlaku a pes ho čakal pri okne.",
+    "Vraj takto cestuje každý utorok."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xinstru": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Vzácna návšteva",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 12,
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 1,
+   "t": "V poslednom vozni sedí môj dedko, štyridsať rokov robil vlakvedúceho. Trhnutie spozná aj poslepiačky, jazdite hladko.",
+   "u": "Bez rýchlobrzdy a bez prekročenia rýchlosti.",
+   "stoji": "Dedko kýva hlavou.",
+   "konce": [
+    "Dedko povedal: ujde to. Viac od neho ešte nikto nepočul."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 240,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xzaspal": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Prespaná stanica",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Pán v treťom vozni zaspal a prešiel svoju stanicu. V najbližšej mu výpravca nájde vlak späť.",
+   "u": "Výpravca sa pána ujme.",
+   "stoji": "Pán hľadá druhú topánku.",
+   "konce": [
+    "Vlak späť mu ide o chvíľu. Budík dostal od výpravcu."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xpodmyt": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Voda pri násype",
+   "kto": "Dispečer",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 28,
+   "do": null,
+   "lim": 40,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Potok sa vylial až k trati. Choďte najviac 40 km/h, v najbližšej stanici traťováci prezrú podvozky.",
+   "u": "Najviac 40 km/h do najbližšej stanice.",
+   "stoji": "Traťováci prezerajú podvozky.",
+   "konce": [
+    "Podvozky sú čisté a násyp drží. Voda už klesá."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 440,
+   "xp": 160,
+   "body": 25,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xskolak": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Trieda na nástupišti",
+   "kto": "Výpravca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 24,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Skorší vlak pre búrku nešiel a celá trieda čaká vo vestibule. Vezmite ich, prosím.",
+   "u": "Počkaj, kým trieda nastúpi.",
+   "stoji": "Učiteľka ráta deti.",
+   "konce": [
+    "Trieda sedí. Prvú hodinu už aj tak zmeškali a netrápi ich to."
+   ],
+   "konceB": [
+    "Sú všetci. Dvojičky sa schovali za automat na čaj."
+   ],
+   "volba": [
+    "Učiteľke chýbajú dvaja.",
+    [
+     "Počkať na nich",
+     18,
+     1
+    ],
+    [
+     "Prídu ďalším vlakom"
+    ]
+   ],
+   "dalej": null,
+   "eur": 300,
+   "xp": 110,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xharmon": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Dedkova harmonika",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Vnuk chcel dedkovi zahrať, no harmonika je ešte v oprave. Opravár ju nesie na najbližšiu stanicu.",
+   "u": "Opravár prinesie harmoniku.",
+   "stoji": "Vnuk skúša harmoniku.",
+   "konce": [
+    "Hrá ako nová. Vo vozni sa už spieva."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 240,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xzastav": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Zástavka z prvej služby",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": 90,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Výpravca našiel v sklade zástavku, s ktorou Ondrej začínal. Podá nám ju, ale o chvíľu mu končí služba.",
+   "u": "Príď skôr, než vyprší čas.",
+   "stoji": "Výpravca podáva zástavku.",
+   "konce": [
+    "Zástavka je vo vlaku. Má na nej vyšité meno."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 320,
+   "xp": 120,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xkronik": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Stará kronika",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 20,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "V kronike stanice je Ondrejova fotka z prvého dňa. Výpravca nám ju požičia, len ju treba prevziať.",
+   "u": "Výpravca prinesie kroniku.",
+   "stoji": "Vnuk hľadá správnu stranu.",
+   "konce": [
+    "Na fotke má Ondrej fúzy. Vnuk ho skoro nespoznal."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 240,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xpapier": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Chýba podpis",
+   "kto": "Zdravotníčka",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "V papieroch k boxu chýba podpis a bez neho mi ho nemocnica neprevezme. Lekár čaká v najbližšej stanici.",
+   "u": "Lekár podpíše papiere pri vlaku.",
+   "stoji": "Lekár podpisuje papiere.",
+   "konce": [
+    "Podpísané na troch miestach. Papiere sú v poriadku."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 70,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xteplot": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Teplota stúpa",
+   "kto": "Zdravotníčka",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 22,
+   "do": 75,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Teplomer na boxe pomaly stúpa. Náhradný box nám pripravili v najbližšej stanici, treba prísť včas.",
+   "u": "Príď skôr, než vyprší čas.",
+   "stoji": "Zdravotníčka prekladá náklad do nového boxu.",
+   "konce": [
+    "Nový box chladí, ako má. Stihli sme to."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 300,
+   "xp": 110,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xbox002": {
+   "zap": 1,
+   "v": "vs",
+   "n": "Druhý box",
+   "kto": "Zdravotníčka",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 22,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Nemocnica prosí ešte o jeden box. Kuriérka ho už nesie na nástupište v najbližšej stanici.",
+   "u": "Kuriérka naloží druhý box.",
+   "stoji": "Nakladá sa druhý box.",
+   "konce": [
+    "Vezieme dva boxy a oba chladia."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 300,
+   "xp": 110,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1
+  }
+ }
+}

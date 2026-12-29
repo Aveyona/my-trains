@@ -11,6 +11,7 @@ import { typ as zakTyp } from './moje.js';
 import { cestaStanic } from './cestovny.js';
 import { ODPRAC } from './havarie.js';
 import { hlavneMisie } from './misie-moje.js';
+import { zapisVariaciu } from './variacie.js';
 
 /** ako dlho misia trvá podľa poriadku, aj s nakládkou a prácou na trati */
 const trva = (ms) => { const m = Math.max(5, Math.round(ms / 300000) * 5), h = Math.floor(m / 60); return 'asi ' + (h ? h + ' h' + (m % 60 ? ' ' : '') : '') + (m % 60 ? m % 60 + ' min' : ''); };
@@ -105,7 +106,7 @@ export const VYBER = {
   async odvez(q) { const box = document.createElement('div'), card = document.createElement('div'); box.append(card); this.vyKarta = card; await this.vyStart(document.createElement('button'), q); },
   /** prijme misiu na serveri a vráti jej rozpis; q.voz a q.rus sú vlak, ktorým pôjde */
   async prijmi(q) {
-    const cp = poriadok(this.st, q.p, DRUHY[q.druh].d, Math.ceil(Date.now() / 60000) * 60000 + 60000); if (q.nalozene) nalozeny(cp, q.voz, this.h.VAG); else naplanuj(cp, q.druh, q.prace || q.voz, this.h.VAG); const nas = q.nalozene || (q.nasyp && q.druh === 'naklad' && naNasypku(q.voz.map(zakTyp))); if (nas && !q.nalozene) naKolaj(cp); cp.co = q.druh === 'naklad' ? q.co : ''; const m = await this.api({ akcia: 'prijat', nova: 1, druh: q.druh, zac: q.zac, ciel: q.ciel, plan: cp.body[cp.body.length - 1].pr, prace: cp.prace.length, ...(nas ? { nasyp: 1 } : {}), ...(q.vl ? { vlastna: q.vl.id } : {}), ...this.obtApi(), ...this.nocApi() }); cp.bp = q.vl ? [...q.vl.bocne] : []; cp.misia = { ...(q.vl ? { vl: q.vl.id, t: q.vl.t, z: q.vl.z, zz: q.vl.zz } : q.pr ? { t: q.pr.t } : {}), id: m.id, nazov: (q.vl ? q.vl.nazov : nazovMisie(q)) + ' do stanice ' + this.meno(q.ciel), eur: m.peniaze, xp: m.xp, ob: m.ob, kroky: krokyMisie(q.vl, m.ob, q.d) }; return cp;
+    const cp = poriadok(this.st, q.p, DRUHY[q.druh].d, Math.ceil(Date.now() / 60000) * 60000 + 60000); if (q.nalozene) nalozeny(cp, q.voz, this.h.VAG); else naplanuj(cp, q.druh, q.prace || q.voz, this.h.VAG); const nas = q.nalozene || (q.nasyp && q.druh === 'naklad' && naNasypku(q.voz.map(zakTyp))); if (nas && !q.nalozene) naKolaj(cp); cp.co = q.druh === 'naklad' ? q.co : ''; const m = await this.api({ akcia: 'prijat', nova: 1, druh: q.druh, zac: q.zac, ciel: q.ciel, plan: cp.body[cp.body.length - 1].pr, prace: cp.prace.length, ...(nas ? { nasyp: 1 } : {}), ...(q.vl ? { vlastna: q.vl.id, ...(q.vl.va ? { va: q.vl.va } : {}) } : {}), ...this.obtApi(), ...this.nocApi() }); if (q.vl) zapisVariaciu(q.vl.id, q.vl.va); cp.bp = q.vl ? [...q.vl.bocne] : []; cp.misia = { ...(q.vl ? { vl: q.vl.id, t: q.vl.t, z: q.vl.z, zz: q.vl.zz, poc: q.vl.poc || '' } : q.pr ? { t: q.pr.t } : {}), id: m.id, nazov: (q.vl ? q.vl.nazov : nazovMisie(q)) + ' do stanice ' + this.meno(q.ciel), eur: m.peniaze, xp: m.xp, ob: m.ob, kroky: krokyMisie(q.vl, m.ob, q.d) }; return cp;
   },
   /** spustí vybranú jazdu; bez druhu = online bez misie */
   async vyStart(b, q) {

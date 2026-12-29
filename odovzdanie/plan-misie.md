@@ -124,6 +124,8 @@ Na zváženie: najdrahší rušeň stojí 106 200 €. Základ misie „Krížom
 
 # B. Nové misie, témy a Hermes
 
+**Variácie misií, hotové 29. 12. 2026 [Z].** Hlavná misia má v poli `var` variácie, každá mení len to, čo má vyplnené: druh vlaku, trasu, deň alebo noc, počasie, texty, úlohy a ich poradie. Hra vyberá náhodne, tú istú nedá dvakrát po sebe. Odmena za jazdu je rovnaká, úlohy majú vyjsť podobne. Údaje `data/misie-variacie.json`, hra `src/variacie.js`, server `mytn_hlavna_var`. Nové misie majú mať aspoň dve variácie.
+
 Zadanie z 28. 12. 2026: misie sa opakujú. Hermes ich má náhodne vytvárať, dohliadať na automatické vlaky a ovládať automatické výhybky. K tomu majú pribudnúť témy nižšie. **[Z]**
 
 ## Témy [Z]
