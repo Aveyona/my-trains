@@ -56,7 +56,7 @@ function mytn_editor_upravy( $zoz ) {
 		$k = is_array( $u ) && isset( $u['k'] ) ? (string) $u['k'] : '';
 		$d = isset( $u['d'] ) ? (string) $u['d'] : '';
 		$p = isset( $u['p'] ) && is_array( $u['p'] ) ? array_values( $u['p'] ) : array();
-		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom', 'ihr' ), true ) || ( 'ihr' === $u['t'] && ! in_array( $d, array( 'ihrisko', 'tribuna' ), true ) ) || ( 'strom' === $u['t'] && 'strom' !== $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
+		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom', 'ihr', 'plocha' ), true ) || ( 'ihr' === $u['t'] && ! in_array( $d, array( 'ihrisko', 'tribuna' ), true ) ) || ( in_array( $u['t'], array( 'strom', 'plocha' ), true ) && 'strom' !== $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
 			return new WP_Error( 'zle', 'Neplatná úprava.', array( 'status' => 400 ) );
 		}
 		$x = (int) $p[0];
@@ -87,6 +87,15 @@ function mytn_editor_upravy( $zoz ) {
 			if ( $q['q'] < 0 || $q['q'] > 21 || $q['s'] < 0.2 || $q['s'] > 3 ) {
 				return new WP_Error( 'zle', 'Neplatný strom.', array( 'status' => 400 ) );
 			}
+		} elseif ( 'plocha' === $u['t'] ) { // plocha bez automatických stromov: rohy od stredu v 1e-7 stupňa
+			$b = isset( $u['b'] ) && is_array( $u['b'] ) ? array_values( $u['b'] ) : array();
+			if ( count( $b ) < 6 || count( $b ) > 120 || count( $b ) % 2 || array_filter( $b, function ( $v ) {
+				return ! is_int( $v ) || abs( $v ) > 200000;
+			} ) ) {
+				return new WP_Error( 'zle', 'Neplatná plocha.', array( 'status' => 400 ) );
+			}
+			$q['b'] = $b;
+			$q['r'] = max( 1, min( 1001, (int) ( $u['r'] ?? 1 ) ) );
 		} elseif ( 'strom' === $d ) {
 			$q['r'] = max( 1, min( 100, round( (float) ( $u['r'] ?? 1.6 ), 1 ) ) );
 		}
