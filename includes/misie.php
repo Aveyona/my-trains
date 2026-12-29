@@ -446,6 +446,8 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$bonus = $prace * 220 + (int) round( $ludia / 2 );
 	$k    *= 1 === $hod['z'] ? 1.1 : 1; // jazda na jednotku
 	$ulohy = is_array( $dat ) ? mytn_misia_kroky( $dat ) : array(); // misia s krokmi: za všetky splnené je odmena vyššia
+	$nic   = array_filter( $ulohy, fn( $k, $i ) => ! ( (int) ( $dat['kr'] ?? 0 ) >> $i & 1 ) && in_array( $k, array_slice( (array) ( $in['nic'] ?? array() ), 0, 5 ), true ), ARRAY_FILTER_USE_BOTH ); // hra ich nemala kde zadať, do bonusu sa nerátajú
+	$ulohy = array_diff_key( $ulohy, $nic );
 	$splne = count( array_filter( array_keys( $ulohy ), fn( $i ) => (int) ( $dat['kr'] ?? 0 ) >> $i & 1 ) );
 	$k    *= $ulohy && count( $ulohy ) === $splne ? MYTN_KROKY_BONUS : 1;
 	$pred  = mytn_profil( $uid );
@@ -470,5 +472,5 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	foreach ( array_diff_key( (array) $pred['zamky'], (array) $po['zamky'] ) as $o => $x ) {
 		$opr[] = MYTN_OPRAVNENIA[ $o ][0];
 	}
-	return array( 'kroky' => $ulohy ? array( $splne, count( $ulohy ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return array( 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

@@ -12,7 +12,7 @@ foreach ( $K as $k => $m ) { over( "$k: všetky úlohy existujú", count( $m['bo
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
 $c = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
 /** jazda so splnením úloh $U v tomto poradí; vráti odpoveď servera v cieli */
-function jazda( $id, $druh, $U, $obt = 'normalna', $noc = 0 ) {
+function jazda( $id, $druh, $U, $obt = 'normalna', $noc = 0, $nic = array() ) {
 	global $wpdb, $st, $z, $c, $META;
 	unset( $META[1] );
 	foreach ( array( 'profil', 'misie', 'hraci' ) as $t ) { $wpdb->query( "DELETE FROM wp_mytn_$t" ); }
@@ -36,14 +36,14 @@ function jazda( $id, $druh, $U, $obt = 'normalna', $noc = 0 ) {
 		$GLOBALS['vnoci'] = ! empty( $q['noc'] ) && mytn_noc_ms( $od, $now ) * 2 >= $now - $od;
 		$wpdb->update( 'wp_mytn_misie', array( 'data' => json_encode( array( 'noc' => $od ) + $q ) ), array( 'id' => $p['id'] ) );
 	}
-	return array( $o, rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array(), 'noc' => $noc ) ), $dl );
+	return array( $o, rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array(), 'noc' => $noc, 'nic' => $nic ) ), $dl );
 }
 $U = $K['hzenich']['bocne'];
 $a = jazda( 'hzenich', 'osobak', array() );
-over( 'bez úloh', array( 0, 3 ), $a[1]['kroky'] );
+over( 'bez úloh', array( 0, 3, 0 ), $a[1]['kroky'] );
 $b = jazda( 'hzenich', 'osobak', $U );
 over( 'tri úlohy hneď po sebe server uzná', array( true, true, true ), $b[0] );
-over( 'všetky splnené', array( 3, 3 ), $b[1]['kroky'] );
+over( 'všetky splnené', array( 3, 3, 0 ), $b[1]['kroky'] );
 echo "bez úloh {$a[1]['peniaze']} €, so všetkými {$b[1]['peniaze']} €, násobky ", $a[1]['mes'], ' ', $b[1]['mes'], "\n";
 over( 'odmena za jazdu je o štvrtinu vyššia', true, abs( $b[1]['peniaze'] / ( 1 + $b[1]['priplatok'] / 100 ) - $a[1]['peniaze'] / ( 1 + $a[1]['priplatok'] / 100 ) * 1.25 ) <= 3 );
 over( 'údaje misie sa zmestia do stĺpca', true, $b[2] < 150 );
@@ -55,12 +55,18 @@ if ( $vnoci ) {
 	over( 'XP zvýšia len úlohy, obtiažnosť a noc nie', $b[1]['xp'], $noc[1]['xp'] );
 }
 $b = jazda( 'hzenich', 'osobak', array( $U[0], $U[0] ) );
-over( 'ten istý krok dvakrát: druhý raz platí bežný odstup', array( array( true, false ), array( 1, 3 ) ), array( $b[0], $b[1]['kroky'] ) );
+over( 'ten istý krok dvakrát: druhý raz platí bežný odstup', array( array( true, false ), array( 1, 3, 0 ) ), array( $b[0], $b[1]['kroky'] ) );
 over( 'neúplné kroky odmenu nezvyšujú', $a[1]['peniaze'], $b[1]['peniaze'] );
+$n = jazda( 'hzenich', 'osobak', array( $U[0], $U[1] ), 'normalna', 0, array( $U[2] ) );
+over( 'úloha, ktorá sa nedala zadať, sa neráta a bonus ostane', array( array( 2, 2, 1 ), true ), array( $n[1]['kroky'], abs( $n[1]['peniaze'] / ( 1 + $n[1]['priplatok'] / 100 ) - $a[1]['peniaze'] / ( 1 + $a[1]['priplatok'] / 100 ) * 1.25 ) <= 3 ) );
+$n = jazda( 'hzenich', 'osobak', array( $U[0] ), 'normalna', 0, array( $U[0], $U[2] ) );
+over( 'splnená sa nevynechá, nesplnená bonus zruší', array( 1, 2, 1 ), $n[1]['kroky'] );
+$n = jazda( 'hzenich', 'osobak', array(), 'normalna', 0, $U );
+over( 'bez jedinej splnenej úlohy bonus nie je', array( null, $a[1]['peniaze'] ), array( $n[1]['kroky'], $n[1]['peniaze'] ) );
 $o = mytn_misie_moje();
 $o['hlavne']['hzenich']['bocne'][2] = 'xsrnka';
 update_option( 'mytn_misie_moje', $o );
-over( 'v ľahkej sa úloha s prekážkou nepočíta', array( 0, 2 ), jazda( 'hzenich', 'osobak', array(), 'lahka' )[1]['kroky'] );
+over( 'v ľahkej sa úloha s prekážkou nepočíta', array( 0, 2, 0 ), jazda( 'hzenich', 'osobak', array(), 'lahka' )[1]['kroky'] );
 $q = mytn_hlavna_clean( $K['hobraz1'] );
 over( 'uloženie v administrácii nič nestratí', $K['hobraz1'], $q );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
