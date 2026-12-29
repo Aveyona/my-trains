@@ -172,6 +172,46 @@ function mytn_dispecer() {
 	return is_array( $d ) && ! empty( $d['id'] ) && ( time() - (int) $d['cas'] ) <= MYTN_ZIVY ? array( 'id' => (int) $d['id'], 'meno' => mytn_meno( (int) $d['id'] ) ) : null;
 }
 
+/** Riadenie premávky je pre hráčov od tohto počtu XP, mení sa v administrácii (My Trains, Prehľad). */
+const MYTN_RIADENIE_XP = 5000;
+
+function mytn_riadenie_xp() {
+	return max( 0, (int) get_option( 'mytn_riadenie_xp', MYTN_RIADENIE_XP ) );
+}
+
+/** Smie hráč začať riadiť premávku? Správca vždy. */
+function mytn_riadenie_smie( $uid ) {
+	global $wpdb;
+	if ( user_can( (int) $uid, 'manage_options' ) ) {
+		return true;
+	}
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT xp FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ) >= mytn_riadenie_xp(); // phpcs:ignore WordPress.DB
+}
+
+add_action( 'admin_post_mytn_riadenie', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Nemáš oprávnenie.' );
+	}
+	check_admin_referer( 'mytn_riadenie' );
+	update_option( 'mytn_riadenie_xp', max( 0, min( 10000000, (int) ( $_POST['xp'] ?? MYTN_RIADENIE_XP ) ) ), true );
+	wp_safe_redirect( admin_url( 'admin.php?page=my-trains&ulozene=1' ) );
+	exit;
+} );
+
+function mytn_riadenie_form() {
+	$xp = mytn_riadenie_xp();
+	?>
+	<div class="card" style="max-width:900px">
+		<h2>Riadenie premávky</h2>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="mytn_riadenie">
+			<?php wp_nonce_field( 'mytn_riadenie' ); ?>
+			<p><label>Odomkne sa od <input type="number" name="xp" min="0" max="10000000" step="100" value="<?php echo esc_attr( $xp ); ?>" style="width:110px"> XP</label> <button class="button button-primary">Uložiť</button><br><span class="description">Teraz to je úroveň <?php echo esc_html( mytn_uroven( $xp ) ); ?>. Nula odomkne riadenie každému prihlásenému. Správca ho má vždy. Kto už riadi, dokončí to, aj keby mu XP kleslo.</span></p>
+		</form>
+	</div>
+	<?php
+}
+
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/sync', array(
 		'methods'             => 'POST',
@@ -205,7 +245,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		return array( 'ok' => true );
 	}
 	// úloha výpravcu: jeden naraz, kto príde prvý
-	if ( 'dispecer' === $rez && ( ! $dis || $dis['id'] === $uid ) ) {
+	if ( 'dispecer' === $rez && ( $dis ? $dis['id'] === $uid : mytn_riadenie_smie( $uid ) ) ) { // kto už riadi, toho pokles XP nevyhodí
 		update_option( 'mytn_dispecer', array( 'id' => $uid, 'cas' => time() ), false );
 		$dis = array( 'id' => $uid, 'meno' => mytn_meno( $uid ) );
 	} elseif ( 'dispecer' !== $rez && $dis && $dis['id'] === $uid ) {

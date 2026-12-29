@@ -1,7 +1,7 @@
 // Klávesy hry: predvolené, hráčom zmenené a ich názvy. Každá akcia má dve miesta.
 export const AKCIE = [
   ['Jazda', [
-    ['up', 'Pridať ťah, odbrzdiť', 'KeyW', 'ArrowUp'], ['down', 'Ubrať ťah, brzdiť', 'KeyS', 'ArrowDown'], ['emerg', 'Rýchlobrzda (znova = povoliť)', 'KeyX', 'Space'], ['rev', 'Smer vpred / vzad, keď stojíš', 'KeyR'], ['bdelost', 'Potvrdiť bdelosť (náročná misia, má prednosť)', 'Space'],
+    ['up', 'Pridať ťah, odbrzdiť', 'KeyW', 'ArrowUp'], ['down', 'Ubrať ťah, brzdiť', 'KeyS', 'ArrowDown'], ['emerg', 'Rýchlobrzda (znova = povoliť)', 'KeyX'], ['rev', 'Smer vpred / vzad, keď stojíš', 'KeyR'], ['bdelost', 'Potvrdiť bdelosť (náročná misia)', 'Space'],
     ['vyhL', 'Najbližšia výhybka vľavo', 'KeyQ'], ['vyhP', 'Najbližšia výhybka vpravo', 'KeyE'], ['horn', 'Húkačka', 'KeyH'], ['light', 'Svetlá', 'KeyA', 'KeyP'], ['wiper', 'Stierače', 'KeyD', 'KeyJ'],
     ['spriahlo', 'Odpojiť alebo pripojiť vozne', 'KeyG'], ['cabin', 'Prejsť na druhý koniec vlaku', 'KeyV'], ['krok', 'Ďalší krok pri spúšťaní rušňa', 'KeyN']]],
   ['Pohľad a mapa', [['view', 'Pohľad: kabína, zvonku, pri trati', 'KeyC'], ['okno', 'Okienko: v stanici vyzrieť, počas jazdy otvoriť', 'KeyF'], ['map', 'Mapa: malá, veľká, schovaná', 'KeyM'], ['hladaj', 'Hľadať obec alebo stanicu na mape', 'KeyI'], ['hud', 'Skryť údaje', 'KeyU']]],
@@ -10,7 +10,7 @@ export const AKCIE = [
 ];
 /** úkony vodiča na rušni: v náročnej misii vynulujú čas bdelosti rovnako ako jej tlačidlo */
 export const UKON = /^(up|down|brake|release|emerg|rev|horn|light|wiper|cabin|spriahlo|krok|okno|vyh[LP]|radio|bdelost)$/;
-/** bdelosť a rýchlobrzda smú mať spoločný kláves: v náročnej misii potvrdí bdelosť, inak brzdí */
+/** Hráč smie dať bdelosti a rýchlobrzde spoločný kláves: v náročnej misii potvrdí bdelosť, inak brzdí. Predvolený medzerník mimo náročnej misie nerobí nič. */
 const SPOLU = (a, b) => a !== b && [a, b].every((x) => x === 'emerg' || x === 'bdelost');
 const VSET = AKCIE.flatMap((s) => s[1]), CH = /^(ch[VZLP]|beh)$/, NEDA = /^(Escape|F\d+|Tab|Enter|NumpadEnter|Meta|OS|Control|Alt|ContextMenu|CapsLock|NumLock|ScrollLock|PrintScreen|NumpadAdd|NumpadSubtract)/;
 const MENA = { Space: 'Medzerník', ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◄', ArrowRight: '►', ShiftLeft: 'Shift', ShiftRight: 'Shift vpravo', Backspace: 'Backspace', Delete: 'Delete', Insert: 'Insert', Home: 'Home', End: 'End', PageUp: 'Page Up', PageDown: 'Page Down', Backquote: ';', Minus: '=', Equal: '´', BracketLeft: 'ú', BracketRight: 'ä', Semicolon: 'ô', Quote: '§', Backslash: 'ň', Comma: ',', Period: '.', Slash: '-' };
