@@ -1,5 +1,5 @@
-// Stretnutia vlakov na jednej koľaji: križovanie na trati Rišňovce – Zbehy podľa poriadku, záchrana pri zaseknutí a nárazy všetkých dvojíc.
-// CHROME=… node tools/skusky/stretnutia.mjs [krizovanie|zachrana|narazy]   (treba zostavenú hru a balík playwright; čas v hre beží umelo, 1 krok = 0,1 s)
+// Stretnutia vlakov na jednej koľaji: križovanie na trati Rišňovce – Zbehy podľa poriadku, záchrana pri zaseknutí nárazy všetkých dvojíc a jazda po nesprávnej koľaji dvojkoľajnej trate pri Ivanke pri Dunaji.
+// CHROME=… node tools/skusky/stretnutia.mjs [krizovanie|zachrana|narazy|nespravna]   (treba zostavenú hru a balík playwright; čas v hre beží umelo, 1 krok = 0,1 s)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -33,6 +33,11 @@ const zle = await g.evaluate(async (LEN) => {
     { const susedna = net.edges[5389] && net.edges[5389]; hod('03:00:00'); poloz(hrac, pred(600)); for (let i = 0; i < 900 && !hav; i++) krok(20, 0.1, [{ id: 'h2', hrac: 2, v: 20, sm: 1, cislo: 'h2', M: new Map([[999999, [0, 500, 1]]]) }]); ok('susedná koľaj', !hav); void susedna; } ai.max = 4;
     const aiv = async (n, v, od, cas0, cakam) => { hod(cas0); poloz(hrac, od); ai.str.krok = () => { ai.str.prek = []; }; for (let i = 0; i < 2400 && !hav; i++) { krok(v); if (i % 300 === 0) await new Promise((r) => setTimeout(r)); } delete ai.str.krok; ok(n, !!hav === cakam, hav ? `${hav.typ}, ${Math.round(hav.vr * 3.6)} km/h, ${hav.o.cislo}` : 'bez nehody, najbližší ' + JSON.stringify(ai.pred && [ai.pred.cislo, Math.round(ai.pred.d)])); };
     await aiv('hráč do automatického vlaku čelne', 20, 7600, '22:30:30', true); await aiv('automatický vlak pred stojacim hráčom zabrzdí', 0, 9200, '22:30:00', false);
+  }
+  if (!LEN || LEN === 'nespravna') { // z Bernolákova do Bratislavy-Rače po koľaji, po ktorej vlaky chodia oproti
+    const id = (n) => net.stations.findIndex((q) => q.name === n); await M.goTo(id('Ivanka pri Dunaji'), false); await net.load(M.center.x, M.center.z, 16000, (o, d) => M.world.add ? M.world.add(o, d) : 0).catch(() => {}); for (let i = 0; i < 200 && !(net.nacitane ? net : { nacitane: () => i > 60 }).nacitane(M.center.x, M.center.z, 13000); i++) await new Promise((r) => setTimeout(r, 100));
+    const C0 = [[3031, -1], [3030, -1], [3029, -1]]; const ciel = net.stations[id('Bratislava-Rača')], B = ['Ivanka pri Dunaji', 'Bratislava-Vajnory', 'Bratislava-Rača'].map(id), vCieli = () => Math.hypot(ciel.x - M.center.x, ciel.z - M.center.z) < 700;
+    for (const t of ['06:20:00', '09:25:00', '12:10:00', '15:20:00', '19:15:00']) { hod(t); poloz(C0, net.edges[3031].len + 300); let n = 0, stop = new Set(), ob = new Set(), drz = new Set(); const r = await jazda(33, 3600, () => { if (n++ % 25 === 0) { let k = 0; const c = M.center; for (let i = 0; i < 2; i++) if (c.x < net.stations[B[i]].x - 300) k = i + 1; M.postavCestu(net, M.online.h.celo(1).l, B.slice(k)); for (const i of ai.str.stop || []) stop.add(i); for (const i of ai.ob.keys()) ob.add(i); for (const i of ai.str.drz) drz.add(i); } return vCieli(); }); ok('nesprávna koľaj, ' + t, vCieli() && !hav && r.stoj < 420, `v cieli ${vCieli()}, stál ${r.stoj} s ${r.preco}, najbližšie oproti ${r.min} m, obišlo ${ob.size}, zastalo na trati ${stop.size}, čakalo v stanici ${drz.size}, ${hav ? 'NEHODA ' + hav.typ + ' ' + Math.round(hav.vr * 3.6) + ' km/h ' + hav.o.cislo + ', ' : ''}${new Date(cas).toISOString().slice(11, 19)}Z`); }
   }
   return Z;
 }, LEN).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return []; });
