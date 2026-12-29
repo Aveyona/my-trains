@@ -1,0 +1,18 @@
+pg.evaluate("()=>{let t=performance.now();setInterval(()=>{const n=performance.now(),d=Math.min(.3,(n-t)/1000);t=n;if(MYTN.S.ready)MYTN.step(d)},150)}");kr=lambda:(pg.evaluate("()=>{for(let i=0;i<6;i++)MYTN.draw()}"));stav('zac')
+pg.evaluate("()=>{MYTN.go();}"); time.sleep(6); pg.evaluate("()=>{MYTN.S.start=null;MYTN.S.v=8;MYTN.S.brake=0;MYTN.S.cyl=0}"); time.sleep(4); stav('vlastna jazda')
+pg.evaluate("()=>MYTN.online.otvor()"); time.sleep(3)
+print(pg.evaluate("()=>{const G=MYTN.graf,A=G.dnes().map(T=>({T,p:G.poloha(T)})).filter(q=>q.p&&!q.p.stoji&&q.p.v>12&&q.p.f<.6);window.TT=A[3].T;MYTN.online.vyberVlak(TT.id);return [A.length,TT.cislo,A[3].p]}"))
+time.sleep(1); pg.screenshot(path=V+'p1.png',timeout=100000)
+pg.click('.mt-mapa .main[data-a=pozriv]'); cak("MYTN.S.sleduj==='gvd'"); time.sleep(12); stav('pozera'); kr();pg.screenshot(path=V+'p2.png',timeout=100000)
+for i in range(3): time.sleep(5); stav('ide'); print(pg.evaluate("()=>{const p=MYTN.graf.poloha(TT);return [p.x,p.y,p.v]}"))
+kr();pg.screenshot(path=V+'p3.png',timeout=100000)
+pg.click('.mt-cp button',timeout=60000); cak("!MYTN.S.sleduj&&MYTN.S.run"); time.sleep(5); stav('naspat'); kr();pg.screenshot(path=V+'p4.png',timeout=100000)
+# online vlastny vlak: pozerat a vratit sa
+pg.evaluate("()=>{const O=MYTN.online;MYTN.S.v=0;O.prevezmi(MYTN.graf.dnes().map(T=>({T,p:MYTN.graf.poloha(T)})).filter(q=>q.p&&q.p.i<q.T.Z.length-3)[2].T.id).catch(e=>console.error('P '+e.message))}")
+cak("MYTN.S.run&&MYTN.S.online&&MYTN.online.cp"); time.sleep(4); stav('online'); print(pg.evaluate("[MYTN.online.cp.cislo,MYTN.online.cp.gvd]"))
+pg.evaluate("()=>{MYTN.online.otvor();const G=MYTN.graf,A=G.dnes().map(T=>({T,p:G.poloha(T)})).filter(q=>q.p&&!q.p.stoji&&q.p.v>12&&q.p.f<.6);MYTN.online.sledujVlak(A[5].T.id)}")
+cak("MYTN.S.sleduj==='gvd'"); time.sleep(8); stav('pozera2'); kr(); pg.screenshot(path=V+'p5.png',timeout=100000)
+pg.keyboard.press('Escape'); cak("!MYTN.S.sleduj&&MYTN.S.run"); time.sleep(4); stav('naspat2'); print(pg.evaluate("[MYTN.online.cp&&MYTN.online.cp.cislo]"))
+# koniec bez vlastnej jazdy
+pg.evaluate("()=>{MYTN.S.run=false;MYTN.S.online=false;MYTN.S.plne=0;MYTN.online.stop();const G=MYTN.graf,A=G.dnes().map(T=>({T,p:G.poloha(T)})).filter(q=>q.p&&!q.p.stoji);MYTN.online.sledujVlak(A[1].T.id)}")
+cak("MYTN.S.sleduj==='gvd'"); time.sleep(4); stav('pozera3'); pg.evaluate("()=>{const p=MYTN.graf.poloha.bind(MYTN.graf);MYTN.graf.poloha=(T,n)=>T.id===MYTN.S.gvd?null:p(T,n)}"); cak("!MYTN.S.sleduj&&MYTN.S.ready"); time.sleep(3); stav('koniec'); pg.screenshot(path=V+'p6.png',timeout=100000)
