@@ -61,7 +61,7 @@ Zoznam v administrácii (Kontrola mapy, 44 miest) stromy neobsahuje, sú v ňom 
 Nič z toho nie je začaté. Poradie je môj návrh, majiteľ ho nepotvrdil.
 
 1. až 3. **Hotové 29. 12.:** výška všetkých 2 484 kostolov, veží a vodojemov je porovnaná s terénom hry. Terén bol správny, zlé boli uložené výšky stavieb; opravených je 384. Kostol vo Vígľaši stojí dobre, základ na zráze siaha až po terén. Kontrola: `tools/skusky/usadenie-vysky.py`.
-4. **Stromy na širej trati a v areáloch**, viď časť 3.
+4. **Stromy na širej trati a v areáloch**, zmerané 29. 12. na 27 náhodných miestach medzi stanicami (`tools/kontrola-stromov.py`, 149-tisíc stromov): na koľaji, ceste, v dome ani vo vode žiadny. Vymyslené kríky a stromy stáli uprostred polí (483), opravuje to `cistePole()` v `src/polia.js`, volá ho `put` v `src/land.js`. Stromy v areáloch, ktoré ostali, sú z mapy, z lasera alebo z lesa a satelit ich zväčša potvrdzuje.
 
 ### Z plánu `plan-my-trains` pre túto oblasť ostáva
 - **E2 Objekty a príroda v editore:** štetec na stromy, vypínač automatickej prírody pre celú trať aj pre vyznačenú plochu, klásť, otáčať a kopírovať objekty. Hotový je len prepínač „Len uložené objekty“. Časť z ostatného už v editore môže byť, pred prácou overiť.

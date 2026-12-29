@@ -66,6 +66,8 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.502.0', '29. 12. 2026', 'Uprostred polí už nerastú vymyslené kríky a stromy' ),
+		array( '0.501.0', '29. 12. 2026', 'Nový rušeň 730 Ponorka s kabínou a dvoma pultmi' ),
 		array( '0.500.0', '29. 12. 2026', 'Kostoly, veže a vodojemy majú správnu výšku podľa terénu, kaplnky v lese už nie sú vysoké ako stromy' ),
 		array( '0.499.0', '29. 12. 2026', 'Mapa: budovy sa neprekrývajú a nepreblikávajú, stožiare trolejí nestoja v domoch, koľaj vchádza do haly bránou a cesta popod dom prejazdom' ),
 		array( '0.498.0', '29. 12. 2026', 'Most SNP má skutočnú výšku vozovky a v Dunaji nemá piliere, zjazdy naň plynule nadväzujú' ),

@@ -17,3 +17,6 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred uložením obrázka treba nakresliť aspoň 14 snímok, inak na ňom časť stavieb chýba. Čas kreslenia sa tu nedá merať, lebo bez grafickej karty je kreslenie veľmi pomalé.
 - `pozeranie.py` (kroky v `pozeranie_kroky.py`): pozeranie vlaku podľa poriadku z Mapy Slovenska, návrat do voľnej jazdy aj do online vlaku a koniec vlaku; hráč a server sú napodobnené, snímky sú v `/tmp/skusky`.
 - `sklony.py von.json lat,lon …`: mosty strmšie ako 12 % a prudké cesty do 60 m od mostov.
+
+- `rusen.mjs`: obrázky rušňa v depe zvonku a z kabíny, krátky rozbeh a brzdenie (`node tools/skusky/rusen.mjs 730 x jazda`), meranie stieračov.
+- `odtlacok.mjs`: porovná tvar rušňov s druhou zostavenou kópiou hry, či sa úpravou spoločného základu nezmenili iné rušne.
