@@ -1,0 +1,211 @@
+{
+ "hlavne": {
+  "hpripoj": {
+   "nazov": "Posledný prípoj",
+   "druh": "rychlik",
+   "zap": 1,
+   "zac": "",
+   "ciel": "",
+   "kmod": 40,
+   "kmdo": 130,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "t": "Polovica vlaku dnes prestupuje a každá minúta sa ráta. Vo vozni sedí aj študentka, ktorá ide na najdôležitejšiu skúšku v živote.",
+   "z": "Prípoje sedeli a študentka skúšku urobila. Poslala pohľadnicu na adresu: Rušňovodič, dnešný vlak.",
+   "zz": "Niektorí si na ďalší vlak počkali, no domov sa dostali všetci.",
+   "eur": 0,
+   "xp": 0,
+   "uroven": 1,
+   "opak": "vzdy",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xucebn1",
+    "presne",
+    "xskuska"
+   ]
+  },
+  "hprvyde": {
+   "nazov": "Prvý deň sprievodcu",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "",
+   "ciel": "",
+   "kmod": 30,
+   "kmdo": 90,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "t": "Sprievodca má dnes prvú službu. Lístky pozná naspamäť, ľudí ešte nie. Ukážte mu, že na vlak nie je sám.",
+   "z": "Prvá služba je za ním. Do denníka si zapísal: dobrý vlak, dobrý rušňovodič.",
+   "zz": "Prvý deň bol ťažký, zajtra to pôjde ľahšie. Aj tak si vás zapísal medzi priateľov.",
+   "eur": 0,
+   "xp": 0,
+   "uroven": 1,
+   "opak": "vzdy",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xpistal",
+    "xlistky",
+    "xdennik"
+   ]
+  }
+ },
+ "bocne": {
+  "xucebn1": {
+   "n": "Zabudnuté poznámky",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Študentka nechala poznámky na lavičke v stanici, kde nastúpila. Výpravca ich poslal autom, čakajú v najbližšej stanici.",
+   "u": "Preberie ich sprievodca na nástupišti.",
+   "stoji": "Sprievodca preberá poznámky.",
+   "konce": [
+    "Poznámky má. Učí sa ich nahlas celému vozňu."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xskuska": {
+   "n": "Ešte jedna minúta",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 15,
+   "do": 60,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Študentka práve zistila, že skúška sa začína o pol hodiny skôr. V najbližšej stanici na ňu čaká otec s autom.",
+   "u": "Príď skôr, než vyprší čas.",
+   "stoji": "Študentka vystupuje a beží k autu.",
+   "konce": [
+    "Sedí v aute a kýva vám knihou."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 360,
+   "xp": 140,
+   "body": 25,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xpistal": {
+   "n": "Stratená píšťalka",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 18,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Je mi to trápne, ale nemám píšťalku. Bez nej nemôžem dať odchod. Výpravca v najbližšej stanici mi jednu požičia.",
+   "u": "Sprievodca si vezme píšťalku od výpravcu.",
+   "stoji": "Sprievodca skúša píšťalku.",
+   "konce": [
+    "Píska výborne. Možno až priveľmi.",
+    "Je po starom výpravcovi a píska ako parný rušeň."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xlistky": {
+   "n": "Rad na lístky",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 24,
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "t": "Celý turistický oddiel si kupuje lístky naraz a pokladnica sa mi zasekla. V stanici by som to stihol dorátať.",
+   "u": "Počkaj, kým sprievodca vydá lístky.",
+   "stoji": "Sprievodca vydáva lístky oddielu.",
+   "konce": [
+    "Všetci majú lístky a jeden koláčik ostal pre vás."
+   ],
+   "konceB": [
+    "Mince sú spočítané do posledného centa. Sedí to!"
+   ],
+   "volba": [
+    "Ostávajú dvaja, čo platia samými mincami.",
+    [
+     "Počkať aj na nich",
+     18,
+     1
+    ],
+    [
+     "Doplatia cestou"
+    ]
+   ],
+   "dalej": null,
+   "eur": 200,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  },
+  "xdennik": {
+   "n": "Skúška z odvahy",
+   "zap": 1,
+   "v": "os",
+   "kto": "Sprievodca",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "stoj": 12,
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 1,
+   "t": "Vedúca staníc ide v poslednom vozni a sleduje, ako sa nám darí. Jazdite tak, aby sa jej nerozlial čaj.",
+   "u": "Bez rýchlobrzdy a bez prekročenia rýchlosti.",
+   "stoji": "Vedúca píše hodnotenie.",
+   "konce": [
+    "Čaj ostal v pohári. Hodnotenie: výborne, obaja."
+   ],
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 240,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1
+  }
+ }
+}

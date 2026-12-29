@@ -51,6 +51,7 @@ function is_wp_error( $x ) { return $x instanceof WP_Error; }
 function wp_json_encode( $x, $f = 0 ) { return json_encode( $x, $f ); }
 function __return_true() { return true; }
 $INIT = array();
+function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); }
 function add_action( $k, $f, $p = 10 ) { global $INIT; if ( 'init' === $k && $f instanceof Closure ) { $INIT[ $p ][] = $f; } }
 foreach ( array( 'add_action', 'add_filter', 'add_shortcode', 'register_activation_hook', 'register_deactivation_hook', 'do_action', 'wp_next_scheduled', 'wp_schedule_event', 'wp_cache_get', 'wp_cache_set', 'wp_cache_delete', 'is_admin', 'current_user_can' ) as $f ) {
 	if ( ! function_exists( $f ) ) { eval( "function $f() { return false; }" ); }
