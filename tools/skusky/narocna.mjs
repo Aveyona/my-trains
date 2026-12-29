@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak, pripoj; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak, pripoj, nakladka; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -7,6 +7,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id, kam = '/tmp/narocna', co = 'bdelost'] = process.argv.slice(2);
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+if (co === 'nakladka') CFG.supravy = [{ id: 'skuska', nazov: 'Uhlie', voz: Array(12).fill('EAS') }];
 { const o = { hlavne: [], bocne: {} }; for (const n of ['misie-zaklad', 'misie-kroky', 'misie-pripoj']) { const d = JSON.parse(await readFile(`${R}/data/${n}.json`, 'utf8')); o.hlavne.push(...Object.entries(d.hlavne).map(([id, m]) => ({ id, ...m }))); Object.assign(o.bocne, d.bocne); } if (co === 'pripoj') CFG.grafikon = '/assets/grafikon.json'; CFG.misie = { ...o, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }; }
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
@@ -69,6 +70,16 @@ const SKUSKY = {
     const r0 = h.radio, r1 = U.h.radio; h.radio = (...x) => { R.push(x[1]); return r0(...x); }; U.h.radio = (...x) => { R.push(x[1]); return r1(...x); }; const kus = (s) => { for (let i = 0; i < s * 2; i++) { now += 500; P.krok(0.5); } }, posl = () => R[R.length - 1]; S.v = 0; S.stopped = 0; kus(3); S.v = 20; S.stopped = -1;
     U.reset(); U.pred = () => [{ st, d: 6000 }]; M.I.lim = 100; v.ponuka = U.vyvolaj('presne'); v.text = posl(); U.prijmi(); v.pokyn = U.u.q.u; v.zostava = U.u.cas; const vo = O.cp.ludia.vo; U.u.faza = 'stoji'; await U.uspech(); v.prestupilo = vo - O.cp.ludia.vo; v.hlasenie = posl(); P.prestup(a, st, false); v.usiel = posl();
     now = d.getTime() + 7e4; O.cp.i = 2; S.v = 0; S.stopped = st; kus(3); v.otazka = posl(); M.radio.volba(0); kus(1); v.drzi = P.drzi(); O.cpPanel(); v.panel = O.panel.querySelector('[data-pr]').innerText; const w = O.cp.ludia.vo, t = now; while (P.drzi() && now < t + 4e5) kus(1); v.cakal = Math.round((now - t) / 1000); v.pristupilo = O.cp.ludia.vo - w; v.po = posl(); Date.now = D; return { v, I: [] };
+  },
+  /** nakládka a vykládka po častiach: popotiahnutie, prejdenie ďalej, náklad vo vozňoch, pohľad iného hráča a práca naraz, keď niet miesta */
+  async nakladka() {
+    const M = MYTN, S = M.S, O = M.online, P = O.praca, V = O.h.vlak, v = {}, R = [], I = []; M.start.preskoc(); if (S.start) M.start.zrus(); O.api = async () => ({}); S.online = true; S.plne = 1; O.panel.hidden = false; const r0 = O.radio; O.radio = (k, t) => { R.push(t); }; const D = performance.now.bind(performance); let t = D(); performance.now = () => t;
+    const kus = (s) => { for (let i = 0; i < s * 10; i++) { t += 100; P.krok(O.cp); P.nk.krok(0.1); } }, nl = () => V.nl, st = S.stopped = S.stopped >= 0 ? S.stopped : O.kdeSom && M.I.st ? M.I.st.i : 0; const posun = (m) => { S.v = 2; for (let i = 0; i < Math.abs(m) * 2; i++) { V.move(Math.sign(m) / 2, () => {}); S.dist += 0.5; } kus(0.2); S.v = 0; };
+    const nova = (typ) => { const now = Date.now(); O.cp = { cislo: 'Pn 1', ciel: 1, tony: 500, co: 'uhlie', i: 1, body: [{ st, zast: true, pr: now, od: now + 3e5 }, { st: 1, zast: true, pr: now + 9e5, od: now + 9e5 }], prace: [{ typ, i: 0, g: 0, nav: 15e4 }, ...(typ === 'nakladka' ? [{ typ: 'vykladka', i: 1, g: 0 }] : [])], misia: { id: 7, eur: 1, xp: 1, nazov: 'Skúška' } }; S.dist = 0; S.v = 0; S.stopped = st; return O.cp.prace[0]; };
+    v.voznov = V.nakladne.length; v.miesto = Math.round(P.pris.volno()); let p = nova('nakladka'); kus(1); v.casti = p.us && p.us.n; if (p.us) {
+      const z = []; for (let i = 0; i < p.us.n; i++) { kus(25); if (i === 1) { v.strojov = P.nk.L.length; { const u = P.nk.uloha; v.uloha = u && [u.us.i, u.us.n, +u.k.toFixed(2)]; const C = M.cudziaPraca; { const q = new C.CudziaPraca(O, V, O.h.net, true), o = C.odosli(P); v.prenos = o.nk; const z = nl(); V.naloz(0, 0); q.krok({ nk: o.nk, nl: z }, 0, 0.1); v.vidiIny = nl(); v.jehoStroj = q.nk.L.length; q.zrus(); V.nl = z; } } } kus(26); z.push(nl()); if (!p.us.m) break; const m = Math.round(P.pris.kolko(p.us.m)); O.cpPanel(); if (!i) { v.panel = O.panel.querySelector('.boc').innerText; posun(m - 12); kus(3); v.skoro = p.g; posun(20); kus(3); v.zaDaleko = R[R.length - 1]; posun(-8); } else posun(m); kus(3); } v.nalozene = z; v.stav = p.stav; v.tony = V.tony.map(Math.round);
+      p = nova('vykladka'); O.dokonci = () => { v.dokoncil = (v.dokoncil || 0) + 1; }; kus(1); v.vykladka = p.us ? p.us.n : 'naraz'; const y = []; for (let i = 0; i < 4 && !p.stav; i++) { kus(p.us ? 41 : 62); y.push(nl()); if (p.us && p.us.m) { posun(Math.round(P.pris.kolko(p.us.m))); kus(2); } } v.vylozene = y; v.stav2 = p.stav; }
+    V.naloz(1, 0); const w0 = P.pris.volno; P.pris.volno = () => -500; p = nova('nakladka'); const od = O.cp.body[0].od; kus(1); v.bezMiesta = p.us; v.odchodSkor = (od - O.cp.body[0].od) / 1000; kus(76); v.stav3 = p.stav; P.pris.volno = w0; v.reci = R; O.radio = r0; performance.now = D; return { v, I };
   },
   /** žreb porúch podľa stavu: 2000 jázd po 20 km pre každé opotrebenie, bez kreslenia; potom každá porucha ložiska až do konca */
   poruchy() {
