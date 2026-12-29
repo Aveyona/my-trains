@@ -7,6 +7,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
+- `cesty.py`: sklon všetkých ciest po 4 m, porovnaním pred zmenou a po nej ukáže, kde schod na ceste zmizol alebo pribudol.
 - `troleje.py`: dĺžka drôtov, stožiare a brány okolo zadaných miest; porovnaním výstupu pred zmenou a po nej sa overí, že sa troleje nestratili.
 - `vynaranie.py`: plynulé vynáranie stavieb v diaľke.
 - `galeria.py`: modely kostolov, veží a hradov vedľa seba; hrad sa zadáva skratkou, napríklad `["trencin","orava"]`.
