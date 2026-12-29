@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, poruchy, misia, kroky, partak; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -49,6 +49,16 @@ const SKUSKY = {
     const jed = (m) => { S.v = 20; S.dist += m; for (let i = 0; i < 50; i++) U.krok(1); }; S.v = 20; for (let i = 0; i < 100; i++) U.krok(1); v.predCasom = !!U.u; let n = 0;
     for (let i = 0; i < 40 && L.some((q) => !q.s); i++) { jed(1000); if (!U.u) continue; v.poradie.push(U.u.k + ' ' + Math.round((S.dist - d0) / 1000) + ' km ' + U.u.faza); U.kresli(1); if (!n) v.okno = U.el.innerText; if (n++ === 1) U.neuspech('skúška'); else { U.u.faza = 'stoji'; U.u.g = 0; await U.uspech(); } v.stavy.push(L.map((q) => q.s).join()); for (let j = 0; j < 12; j++) U.krok(1); }
     v.panelNaKonci = O.panel.querySelector('.kro').innerText; U.vyvolaj('dieta'); U.u.faza = 'stoji'; U.u.st = 1; O.cp.hotovo = 1; await O.dokonci(); v.cakaVCieli = O.cp.caka === 1 && !O.cp.misia.koniec; U.koniec('', ''); O.poriadokBezi(); await new Promise((r) => setTimeout(r, 50)); v.poDorieseni = O.cp.misia.koniec === 1; O.cp.misia.koniec = 0; O.cp.hotovo = 0; O.cpPanel(); return { v, I: [] };
+  },
+  /** sprievodca: predstavenie, prosba so státím navyše, húkanie, sľub pri meškaní, oneskorenec a spokojnosť */
+  partak() {
+    const M = MYTN, S = M.S, P = M.partak, O = M.online, h = P.h, v = {}, R = []; M.start.preskoc(); if (S.start) M.start.zrus(); let now = Date.now(), mes = 0, huka = false, beh = [], nech = 0; const D = Date.now; Date.now = () => now; const t0 = now;
+    const cp = (O.cp = { cislo: 'Os 1', ciel: 3, i: 1, body: [0, 1, 2, 3].map((i) => ({ st: i, zast: true, pr: now + i * 3e5, od: now + i * 3e5 + 3e4 })), ludia: { kap: 200, vo: 80, spolu: 80, i: 0, dnu: 80, von: 0 }, misia: { id: 7, ob: 'normalna', eur: 1, xp: 1, nazov: 'Skúška' } }); S.online = true; S.plne = 1; O.panel.hidden = false; h.vezie = () => true; h.klud = () => true; h.meska = () => mes; h.dalej = () => 1e5; h.huka = () => huka; h.otazky = () => true; h.ces = { bezci: () => beh, nechaj: () => { nech++; beh = []; } };
+    const r0 = h.radio; h.radio = (...a) => { R.push(a[1]); return r0(...a); }; const kus = (s) => { for (let i = 0; i < s * 2; i++) { now += 500; P.krok(0.5); } }, posl = () => R[R.length - 1], chod = () => { S.stopped = -1; S.v = 20; }, stoj = (i) => { S.v = 0; S.stopped = i; if (cp.i === i) cp.i++; }, vyber = (n) => { P.P.bol = P.PROSBY.filter((q, i) => i !== n); P.P.dal = 0; }; P.PROSBY = P.constructor.PROSBY;
+    S.v = 0; S.stopped = 0; kus(3); O.cpPanel(); v.uvod = posl(); v.meno = O.panel.innerText.match(/Sprievodca[^\n]*/)[0]; chod(); vyber(0); kus(60); v.prosba = posl(); v.tlacidla = [...M.radio.el.querySelectorAll('.log button')].map((b) => b.textContent).join('|'); v.klaves = M.radio.volba(0); const od = cp.body[1].od; now = cp.body[1].od; stoj(1); kus(1); v.odchodNavyse = Math.round((cp.body[1].od - now) / 1000); const s0 = cp.ludia.sp; kus(22); v.poStati = cp.ludia.sp - s0; void od;
+    chod(); vyber(3); kus(80); M.radio.volba(0); huka = true; const s1 = cp.ludia.sp; kus(1); huka = false; v.huka = cp.ludia.sp - s1; mes = 4; kus(60); v.meska = posl(); M.radio.volba(1); mes = 1; stoj(2); const s2 = cp.ludia.sp; kus(1); v.slub = cp.ludia.sp - s2; v.slubText = posl();
+    now = cp.body[2].od - 1e4; beh = [1]; kus(1); v.bezi = posl(); M.radio.volba(0); kus(1); v.drzi = P.drzi(); v.odchodStoji = !cp.body[2].povol; beh = []; const vo = cp.ludia.vo; kus(2); v.nastupil = cp.ludia.vo - vo; v.poDrzi = P.drzi(); P.P.pyt = 0; beh = [1]; now = cp.body[2].od - 1e4; kus(1); M.radio.volba(1); v.nechany = nech;
+    chod(); vyber(2); kus(100); const n = R.length, s3 = cp.ludia.sp; kus(45); v.bezOdpovede = cp.ludia.sp - s3; v.tlacidlaPreč = M.radio.el.querySelectorAll('.log button').length; stoj(3); cp.hotovo = 1; kus(1); v.zaver = posl(); v.karta = P.koniec(cp); v.spokojnost = cp.ludia.sp; v.sprav = R.length; void n; void t0; Date.now = D; return { v, I: [] };
   },
   /** žreb porúch podľa stavu: 2000 jázd po 20 km pre každé opotrebenie, bez kreslenia; potom každá porucha ložiska až do konca */
   poruchy() {

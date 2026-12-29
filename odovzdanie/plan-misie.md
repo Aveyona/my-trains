@@ -162,6 +162,7 @@ Majiteľ chce šetriť, limit neurčil. **[Z]** Výpočet je odhad pre model gem
 ## Poradie po obtiažnosti [N]
 8. Misie s viacerými krokmi a prvé tri kocky: sprievodca ako parťák, prípojný vlak, nakládka a vykládka.
    - **Viac krokov (hotové 29. 12. 2026):** hlavná misia má v administrácii zapínač „Úlohy sú kroky príbehu“, náladu a druhý záver. Úlohy idú po poradí a rozložia sa na celú trasu (`src/kroky.js`). Splnené si zapisuje server, za všetky je odmena za jazdu o 25 % vyššia (`MYTN_KROKY_BONUS`) [N]. Štyri hotové misie sú v `data/misie-kroky.json`. Skúša to `tools/skusky/kroky.php` a `narocna.mjs … kroky`.
+   - **Sprievodca ako parťák (hotové 29. 12. 2026):** `src/partak.js`. V osobnej misii online má sprievodca meno, hlási dianie vo vozňoch a pýta sa: počkať na oneskorenca (prerobené dobiehanie vlaku), postáť dlhšie, zahúkať deťom, čo povedať pri meškaní. Odpovede menia odchod a spokojnosť cestujúcich a tá počet ľudí, ktorí ďalej nastúpia. Peniaze navyše nedáva, server stráži najvyšší počet cestujúcich ako doteraz. Skúša to `narocna.mjs … partak`.
 9. Hermes skladá misie z hotových kociek.
 10. Spadnutý strom, ručne riadené priecestie, chorý cestujúci, výluka s pomalou jazdou.
 11. Lepšie pravidlá pre automatické vlaky a výhybky na serveri.
