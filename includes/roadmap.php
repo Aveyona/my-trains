@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.536.0', '30. 12. 2026', 'Zvláštne misie s viacerými úlohami prebehnú zakaždým inak. Menia sa postavy, úlohy, ich poradie aj záver, niekedy druh vlaku a počasie.' ),
 		array( '0.535.0', '30. 12. 2026', 'Keď sa vlak nepohne, hra ukáže jeden najbližší krok a označí prvok v kabíne. Zhasnutý motor naštartuješ jedným tlačidlom.' ),
 		array( '0.534.0', '29. 12. 2026', 'Vlaky sa na výhybkách pri staniciach už nezrazia a nezablokujú. Automatický vlak počká, kým prejdeš, a keď je tam skôr on, máš Stoj.' ),
 		array( '0.533.0', '29. 12. 2026', 'Motor sa pri nízkom FPS už sám nevypne.' ),
