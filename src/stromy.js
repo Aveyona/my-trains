@@ -95,6 +95,8 @@ class Karty {
   quad(o, u, v, nor, c) { const b = this.p.length / 3; for (const [a, d] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = o.clone().addScaledVector(u, a).addScaledVector(v, d); this.bod(q, nor.isVector3 ? nor : nor(q), a / 2 + 0.5, d / 2 + 0.5, c); } this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   /** ohnutá vetva: body stredu B, polovičná šírka s (vektor) v každom bode */
   vetva(B, S, nor, C) { const b = this.p.length / 3; B.forEach((q, i) => { for (const d of [-1, 1]) this.bod(q.clone().addScaledVector(S[i], d), nor, i / (B.length - 1), d / 2 + 0.5, C[i]); if (i) { const a = b + i * 2; this.i.push(a - 2, a, a + 1, a - 2, a + 1, a - 1); } }); }
+  /** previsnutý záves: obrázok visí od prvého bodu (hore) po posledný (dole) */
+  zaves(B, S, nor, C) { const b = this.p.length / 3; B.forEach((q, i) => { for (const d of [-1, 1]) this.bod(q.clone().addScaledVector(S, d * (i ? 1 : 0.6)), nor[i], d / 2 + 0.5, 1 - i / (B.length - 1), C[i]); if (i) { const a = b + i * 2; this.i.push(a - 2, a - 1, a + 1, a - 2, a + 1, a); } }); }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); return g; }
 }
 class Drevo extends Karty {
@@ -134,6 +136,22 @@ function listnac(seed, o) {
   });
   if (o.vis) for (let i = 0; i < o.vis; i++) { if (i % 10 >= DET * 10) { r(); r(); r(); r(); continue; } const a = i * ZLATY, q = 0.12 + r() * 0.74, m = obr(q), R = W / 2 * m * (0.72 + r() * 0.3), L = (o.visL || 1.7) * (0.75 + r() * 0.5), y = yb + hc * q - L * 0.55, sm = V(Math.cos(a), 0, Math.sin(a)), t = V(-Math.sin(a), 0, Math.cos(a)); c.quad(V(Math.cos(a) * R, Math.max(L + 0.35, y), Math.sin(a) * R), t.multiplyScalar(o.visS || 0.8), V(sm.x * -0.14, 1, sm.z * -0.14).multiplyScalar(L), V(sm.x, 0.55, sm.z).normalize(), (0.8 + r() * 0.4) * svetlo); }
   return vysledok(c, D, { tex: o.tex, kora: o.kora || 'brazdy', list: true });
+}
+
+/** smutná vŕba: z klenby konárov sa prúty najprv oblúkom rozchádzajú von a potom visia, každý trs inak dlhý a inak natočený, aby koruna nebola plochý záves */
+function vrba(seed) {
+  const H = 10.5, W = 9.6, r = rng(seed), c = new Karty(), D = new Drevo(), col = farba(0x75664f), os = kmen(D, r, H * 0.42, 0.36, 0.24, col, 0.16), T = [];
+  for (let i = 0; i < 9; i++) { // hlavné konáre idú šikmo hore, na konci sa skláňajú; medzi nimi je vidieť oblohu
+    const a = i * ZLATY + r() * 0.5, d = i ? W * (0.17 + r() * 0.13) : 0.3, y = H * (0.68 + r() * 0.2 + (i ? 0 : 0.06)), A = os(H * (0.3 + 0.12 * r())), P = V(Math.cos(a) * d, y, Math.sin(a) * d), M = A.clone().lerp(P, 0.5).add(V(0, 0.45, 0)); D.rura([A, M, P], [0.17, 0.11, 0.04], 5, () => col); T.push([P, a, 0.85 + r() * 0.3]);
+  }
+  const N = Math.round(150 * DET), z = Math.pow(1 / DET, 0.4);
+  for (let i = 0; i < N; i++) {
+    const [P, a0, ton] = T[i % 9], dnu = i % 4 === 3, a = i % 9 ? a0 + (r() - 0.5) * 2.3 : r() * 6.283, sm = V(Math.cos(a), 0, Math.sin(a)), v = (dnu ? 0.35 : 0.8) + r() * (dnu ? 0.5 : 0.95), A = P.clone().addScaledVector(sm, r() * 0.35).add(V((r() - 0.5) * 0.9, 0.1 + r() * 0.65, (r() - 0.5) * 0.9));
+    const R = Math.hypot(A.x + sm.x * v, A.z + sm.z * v), k = R > W * 0.49 ? W * 0.49 / R : 1, B = A.clone().addScaledVector(sm, v * 0.62).add(V(0, 0.12 - v * 0.12, 0)), dl = H * (0.2 + r() * r() * 0.42), C = A.clone().addScaledVector(sm, v).add(V(0, -dl * 0.42, 0)), E = C.clone().addScaledVector(sm, 0.12 + r() * 0.1).add(V(0, -dl * 0.62, 0)); for (const q of [B, C, E]) { q.x *= k; q.z *= k; } E.y = Math.max(0.7 + r() * 0.8, E.y); C.y = Math.max(C.y, E.y + 0.5);
+    const t = a + 1.5708 + (r() - 0.5) * 1.9, S = V(Math.cos(t), 0, Math.sin(t)).multiplyScalar((0.42 + r() * 0.34) * z), h = dnu ? 0.62 : 0.86 + r() * 0.26, n = V(sm.x, 0.5, sm.z).normalize();
+    c.zaves([A, B, C, E], S, [V(sm.x * 0.35, 1, sm.z * 0.35).normalize(), V(sm.x * 0.7, 0.9, sm.z * 0.7).normalize(), n, n], [1.12, 1.1, 0.92, 0.74].map((q) => q * h * ton));
+  }
+  return vysledok(c, D, { tex: 'vrba', kora: 'brazdy', list: true });
 }
 
 /** Ihličnan: H výška, w dĺžka spodných konárov, e tvar kužeľa, y0 začiatok koruny, kr odstup praslenov, n konárov, pad ovísanie, zv = previsnuté vetvičky pod konármi */
@@ -178,7 +196,7 @@ const zoznam = () => [
   ihlicnan(21, { H: 16.5, w: 2.1, e: 0.62, n: 5, pad: 0.5 }), // horský smrek, úzky
   listnac(31, { H: 21, W: 3.9, y0: 0.1, s: 0.36, p: 2.1, n: 46, f: 8, b: 0.2, z: 0.62, k: 0.27, vet: 14, uh: 2.4, tex: 'topol', col: 0x82786a }), // topoľ
   listnac(33, { H: 16, W: 13, y0: 0.22, s: 0.44, p: 2.4, n: 46, f: 9, b: 0.13, z: 0.98, k: 0.44, vet: 11, uh: 0.42, tex: 'dub', col: 0x6f6253, vln: 0.22 }), // dub
-  listnac(35, { H: 10.5, W: 9.6, y0: 0.26, s: 0.6, p: 2.4, n: 20, f: 6, b: 0.15, z: 0.9, k: 0.36, vet: 9, uh: 0.8, tex: 'vrba', col: 0x75664f, vis: 130, visL: 1.75, visS: 0.85, svetlo: 0.95 }), // vŕba
+  vrba(35),
   listnac(37, { H: 14, W: 7.8, y0: 0.32, s: 0.56, n: 24, f: 9, b: 0.17, z: 0.82, k: 0.24, vet: 12, uh: 0.95, tex: 'agat', col: 0x74624c, vln: 0.34 }), // agát
   ihlicnan(39, { H: 16.5, w: 2.9, e: 0.74, y0: 0.14, kr: 0.86, n: 6, pad: 0.26, zv: 0.8, dvih: 1, tex: 'mak', col: 0x7c5f4a }), // smrekovec
   kosodrevina(41),
