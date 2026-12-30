@@ -231,9 +231,9 @@ function mytn_vlast_kus_urob( $in, $co, $nahrada ) {
 		return 'prevod' === $co ? array( mytn_sta_admin_prevod( $st, $od, $komu ), 0 ) : mytn_sta_admin_odober( $st, $od, $nahrada );
 	}
 	if ( 'prevod' === $co ) {
-		return array( 'farma' === $typ ? mytn_far_admin_prevod( $st, $od, $komu ) : ( 'bana' === $typ ? mytn_ban_admin_prevod( $st, $komu ) : mytn_syp_admin_prevod( $st, $komu ) ), 0 );
+		return array( 'farma' === $typ ? mytn_far_admin_prevod( $st, $od, $komu ) : ( 'bana' === $typ ? mytn_ban_admin_prevod( $st, $od, $komu ) : mytn_syp_admin_prevod( $st, $od, $komu ) ), 0 );
 	}
-	return 'farma' === $typ ? mytn_far_admin_odober( $st, $od, $nahrada ) : ( 'bana' === $typ ? mytn_ban_admin_odober( $st, $nahrada ) : mytn_syp_admin_odober( $st, $nahrada ) );
+	return 'farma' === $typ ? mytn_far_admin_odober( $st, $od, $nahrada ) : ( 'bana' === $typ ? mytn_ban_admin_odober( $st, $od, $nahrada ) : mytn_syp_admin_odober( $st, $od, $nahrada ) );
 }
 
 /** Ceny posledných $ks percent hráča v stanici, tých, na ktoré siahne zásah. */
@@ -272,8 +272,8 @@ function mytn_vlast_pod_plan( $in ) {
 		return $zle( 'Napíš dôvod, hráč ho uvidí v hre.' );
 	}
 	$p = $kus ? $kus['naj'] . ( $s->n === $s->kde ? ' v stanici ' : ' ' ) . $s->m : 'podiel ' . $in['ks'] . ' % stanice ' . $in['st'];
-	if ( 'prevod' === $in['co'] && in_array( $in['typ'], array( 'farma', 'priemysel', 'letisko', 'stadion' ), true ) && mytn_vlast_kus( $in['typ'], $in['st'], $in['komu'] ) ) {
-		return $zle( 'farma' === $in['typ'] ? 'Tento hráč už takú farmu má.' : ( array( 'letisko' => 'Tento hráč už toto letisko má.', 'stadion' => 'Tento hráč už tento štadión má.' )[ $in['typ'] ] ?? 'Tento hráč už taký podnik má.' ) ); // tú istú farmu aj podnik môže mať viac hráčov, ale každý len raz
+	if ( 'prevod' === $in['co'] && $kus && mytn_vlast_kus( $in['typ'], $in['st'], $in['komu'] ) ) {
+		return $zle( 'Tento hráč už ' . ( array( 'letisko' => 'toto letisko', 'stadion' => 'tento štadión', 'priemysel' => 'taký podnik', 'farma' => 'takú farmu' )[ $in['typ'] ] ?? 'túto ' . $kus['naj'] ) . ' má.' ); // to isté môže mať viac hráčov, ale každý len raz
 	}
 	if ( 'prevod' === $in['co'] ) {
 		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )

@@ -242,8 +242,9 @@ function mytn_vlast_sypky( $s, $hlas ) {
 	}
 	$V = '' === $s ? $R : array_filter( $R, fn( $r ) => str_contains( mytn_vlast_hladaj( mytn_meno( (int) $r->user_id ) . '|' . $r->st ), mytn_vlast_hladaj( $s ) ) );
 	$j = sanitize_text_field( wp_unslash( $_GET['jazdy'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- len čítanie
+	$m = absint( $_GET['maj'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification -- to isté silo môže mať viac hráčov
 	?>
-	<p>Obilné silá, ktoré si hráči kúpili. Majiteľ dostane peniaze za každý vlak hráča, ktorý z jeho sila odvezie obilie.</p>
+	<p>Obilné silá, ktoré si hráči kúpili. To isté silo môže mať viac hráčov, každý má svoj zárobok a svoju zásobu. Majiteľ dostane peniaze za každý vlak hráča, ktorý z jeho sila odvezie obilie.</p>
 	<div class="st-k">
 		<div><span>Kúpené sýpky</span><b><?php echo count( $R ); ?></b></div>
 		<div><span>Odvezené vlaky</span><b><?php echo (int) array_sum( array_column( $R, 'vlaky' ) ); ?></b></div>
@@ -253,15 +254,15 @@ function mytn_vlast_sypky( $s, $hlas ) {
 	<form class="st-o" method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>"><input type="hidden" name="page" value="my-trains-vlastnictvo"><input type="hidden" name="sypky" value="1"><input type="search" name="s" value="<?php echo esc_attr( $s ); ?>" placeholder="Hráč alebo stanica" aria-label="Hráč alebo stanica"><button class="button">Hľadať</button><?php echo '' === $s ? '' : ' <a class="button" href="' . esc_url( mytn_vlast_pod_url( '', 0, '', 'sypka' ) ) . '">Všetko</a>'; ?></form>
 	<div class="st-w"><table class="widefat striped"><thead><tr><th>Stanica</th><th>Hráč</th><th>Kúpené</th><th class="c">Zaplatil</th><th class="c">Vlaky</th><th class="c">Zarobilo</th><th></th></tr></thead><tbody>
 	<?php foreach ( $V as $r ) : ?>
-		<tr><td><strong><?php echo esc_html( $r->st ); ?></strong></td><td><?php echo mytn_vlast_hrac( (int) $r->user_id ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td><td class="vl-l"><?php echo esc_html( mytn_vlast_datum( $r->cas ) ); ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $r->plat ) ); ?></td><td class="c"><?php echo (int) $r->vlaky ? '<a href="' . esc_url( mytn_vlast_pod_url( '', 0, '', 'sypka' ) . '&jazdy=' . rawurlencode( $r->st ) ) . '">' . (int) $r->vlaky . '</a>' : '0'; ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $r->zar ) ); ?></td><td class="c"><a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'prevod', 'sypka' ) ); ?>">Previesť</a> <a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'odober', 'sypka' ) ); ?>">Odobrať</a></td></tr>
+		<tr><td><strong><?php echo esc_html( $r->st ); ?></strong></td><td><?php echo mytn_vlast_hrac( (int) $r->user_id ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td><td class="vl-l"><?php echo esc_html( mytn_vlast_datum( $r->cas ) ); ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $r->plat ) ); ?></td><td class="c"><?php echo (int) $r->vlaky ? '<a href="' . esc_url( mytn_vlast_pod_url( '', 0, '', 'sypka' ) . '&jazdy=' . rawurlencode( $r->st ) . '&maj=' . (int) $r->user_id ) . '">' . (int) $r->vlaky . '</a>' : '0'; ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $r->zar ) ); ?></td><td class="c"><a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'prevod', 'sypka' ) ); ?>">Previesť</a> <a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'odober', 'sypka' ) ); ?>">Odobrať</a></td></tr>
 	<?php endforeach; ?>
 	<?php echo $V ? '' : '<tr><td colspan="7">' . ( $R ? 'Nič také sa nenašlo.' : 'Zatiaľ si nikto sýpku nekúpil.' ) . '</td></tr>'; ?>
 	</tbody></table></div>
 	<?php
-	if ( '' !== $j && in_array( $j, array_column( $R, 'st' ), true ) ) {
-		echo '<h2>Posledné odvezené náklady: ' . esc_html( $j ) . '</h2><div class="st-w"><table class="widefat striped"><thead><tr><th>Kedy</th><th>Kto odviezol</th><th class="c">Majiteľ dostal</th></tr></thead><tbody>';
-		$J = mytn_syp_jazdy( $j, 50 );
-		echo $J ? '' : '<tr><td colspan="3">Súčasnému majiteľovi zatiaľ nikto nič neodviezol.</td></tr>';
+	if ( '' !== $j && array_filter( $R, fn( $r ) => $r->st === $j && (int) $r->user_id === $m ) ) {
+		echo '<h2>Posledné odvezené náklady: ' . esc_html( $j . ', ' . mytn_meno( $m ) ) . '</h2><div class="st-w"><table class="widefat striped"><thead><tr><th>Kedy</th><th>Kto odviezol</th><th class="c">Majiteľ dostal</th></tr></thead><tbody>';
+		$J = mytn_syp_jazdy( $j, $m, 50 );
+		echo $J ? '' : '<tr><td colspan="3">Tomuto majiteľovi zatiaľ nikto nič neodviezol.</td></tr>';
 		foreach ( $J as $r ) {
 			$r = (object) $r;
 			echo '<tr><td>' . esc_html( mytn_vlast_datum( $r->cas ) ) . '</td><td>' . mytn_vlast_hrac( (int) $r->kto ) . '</td><td class="c">' . esc_html( mytn_rv_eur( (int) $r->eur ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
@@ -273,7 +274,7 @@ function mytn_vlast_sypky( $s, $hlas ) {
 
 /** Bane hráčov. */
 function mytn_vlast_bane( $s, $hlas ) {
-	mytn_vlast_kusy_tab( 'bana', $s, $hlas, 'Zlaté bane, ktoré si hráči kúpili. Každú môže mať naraz len jeden hráč. Majiteľ dostane peniaze za každý vlak hráča, ktorý z jeho bane odvezie zlato.', array( 'Kúpené bane', 'Odvezené vlaky', 'Bane zarobili' ), 'Zatiaľ si nikto baňu nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
+	mytn_vlast_kusy_tab( 'bana', $s, $hlas, 'Zlaté bane, ktoré si hráči kúpili. Tú istú baňu môže mať viac hráčov, každý má svoj zárobok a svoju zásobu. Majiteľ dostane peniaze za každý vlak hráča, ktorý z jeho bane odvezie zlato.', array( 'Kúpené bane', 'Odvezené vlaky', 'Bane zarobili' ), 'Zatiaľ si nikto baňu nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
 }
 
 /** Priemyselné podniky hráčov. */

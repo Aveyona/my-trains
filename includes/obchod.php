@@ -254,6 +254,9 @@ function mytn_obch_miesto( $druh, $vec, $ks, $uid ) {
 	if ( 'priemysel' === $druh && mytn_prm_riadok( $vec, $uid ) ) {
 		return 'Kupujúci už tento podnik má.';
 	}
+	if ( ( 'sypka' === $druh && mytn_syp_silo( $vec, $uid ) ) || ( 'bana' === $druh && mytn_ban_riadok( $vec, $uid ) ) ) {
+		return 'bana' === $druh ? 'Kupujúci už túto baňu má.' : 'Kupujúci už toto silo má.';
+	}
 	if ( 'priemysel' === $druh && $kolko( mytn_prm_tab() ) >= mytn_prm_nast()['najviac'] ) {
 		return 'Kupujúci už má najviac podnikov, koľko sa dá (' . mytn_prm_nast()['najviac'] . ').';
 	}

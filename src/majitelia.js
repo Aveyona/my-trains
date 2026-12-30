@@ -1,4 +1,4 @@
-// Kto vlastní miesto v Mojom biznise: podniky, farmy a stanice majú viac majiteľov. V = [[herné meno, som to ja, percentá (len pri staniciach)]] zo servera (mytn_biz_majitelia, mytn_pod_majitelia), stanice od najväčšieho podielu.
+// Kto vlastní miesto v Mojom biznise: všetko okrem pozemkov na depo môže mať viac majiteľov. V = [[herné meno, som to ja, percentá (len pri staniciach)]] zo servera (mytn_biz_majitelia, mytn_pod_majitelia), stanice od najväčšieho podielu.
 
 /** krátko do menovky na mape: prvý majiteľ a počet ďalších */
 export function ktoMa(V) {
