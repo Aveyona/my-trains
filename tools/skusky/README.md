@@ -29,6 +29,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `editor-misie.py`: Map editor, vrstva staníc s misiami, otvorenie editora na stanici cez adresu, filter a vypnutie vrstvy.
 - `strom.py`: jeden druh stromu zblízka: podrobný model, model od strednej vzdialenosti a obrázok do diaľky.
 - `blikanie.py PORT Stanica kabina|zvonku KROKY`: blikajú stromy pri pohybe? Skok pri výmene modelu, rozplynutie stromu pred rušňom, chvenie pri posune o 1 cm, čas snímky a trojuholníky. Obrázky do VYSTUP.
+- `koruny.py PORT Stanica meno`: chvenie korún blízkych stromov pri plynulej jazde v číslach, aj ostrosť a jas koruny; pred zmenou a po nej v rovnakom ročnom období (ROK).
 - `nadoby.py`: koľko nádob na odpad stojí pri cestách okolo stanice dnes a koľko, keby sa zbieralo na všetkých uliciach naraz.
 - `stromy-vysky.py`: stoja stromy, domy a lampy popri trati na zemi? Vlak prejde 1,5 km vo vzorke miest a výšky sa porovnajú s trojuholníkmi terénu, ktoré sa kreslia.
 - `objekty.py`: čoho je pri tratiach na kilometer priveľa a čo stojí na koľaji, na ceste, v dome alebo vo vode.
