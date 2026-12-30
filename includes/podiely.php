@@ -91,12 +91,12 @@ function mytn_pod_ma_vlastnika( $st ) {
 /**
  * Stanice so špeciálnymi misiami a či ich hráč už môže hrať. Zoznam dáva mytn_misie_stanic() ( misie ), kým nie je, vráti prázdne pole:
  * array( array( 'st' => 'Liptovský Mikuláš', 'n' => 'Opravárske misie', 'kto' => 'niekto' alebo 'ja', 'm' => array( array( 'n' => názov, 'hraci' => 1 alebo 2 ) ) ) )
- * kto = čí podiel misie odomkne: 'ja' vlastný, 'niekto' stačí podiel ktoréhokoľvek hráča. Pribudne ok = misie sú odomknuté.
+ * kto = čí podiel misie odomkne: 'ja' vlastný, 'niekto' stačí podiel ktoréhokoľvek hráča. Pribudne ok = misie sú odomknuté, pod = podmienka slovami, obe z mytn_misie_pod() v includes/misie-stanic.php.
  */
 function mytn_pod_misie_stanic( $uid ) {
 	$o = array();
 	foreach ( function_exists( 'mytn_misie_stanic' ) ? (array) mytn_misie_stanic() : array() as $q ) {
-		$q['ok'] = 'ja' === $q['kto'] ? mytn_podiel_ma( $uid, $q['st'] ) || ( $uid > 0 && mytn_pod_cisla( $q['st'], $uid ) ) : mytn_pod_ma_vlastnika( $q['st'] );
+		list( $q['ok'], $q['pod'] ) = mytn_misie_pod( $uid, $q['st'], $q['kto'] ?? '' );
 		$o[]     = $q;
 	}
 	return $o;
@@ -437,7 +437,7 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 	$n   = mytn_pod_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'podiel', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_pod_stav( $uid, $st ) + array( 'profil' => mytn_profil( $uid ), 'stanice' => mytn_pod_stanice() );
+	$ok  = fn() => mytn_pod_stav( $uid, $st ) + array( 'profil' => mytn_profil( $uid ), 'stanice' => mytn_pod_stanice() ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() );
 	if ( 'stav' === $a ) {
 		return mytn_pod_stav( $uid, $st );
 	}
