@@ -38,7 +38,7 @@ class DB {
 }
 $wpdb = new DB();
 $wpdb->query( 'CREATE TABLE wp_options (option_name TEXT PRIMARY KEY, option_value TEXT, autoload TEXT)' );
-function dbDelta( $q ) { global $wpdb; $q = is_array( $q ) ? $q : array( $q ); foreach ( $q as $s ) { $s = preg_replace( array( '/\bbigint\(\d+\) unsigned NOT NULL AUTO_INCREMENT/', '/,\s*PRIMARY KEY\s+\(id\)/', '/,\s*(UNIQUE )?KEY [^\n]*?\)(?=,|\s*\n)/', '/unsigned/' ), array( 'integer PRIMARY KEY AUTOINCREMENT', '', '', '' ), $s ); $wpdb->query( $s ); } }
+function dbDelta( $q ) { global $wpdb; $q = is_array( $q ) ? $q : array( $q ); if ( isset( $wpdb->mysql ) ) { foreach ( $q as $s ) { $wpdb->query( $s ); } return; } foreach ( $q as $s ) { $s = preg_replace( array( '/\bbigint\(\d+\) unsigned NOT NULL AUTO_INCREMENT/', '/,\s*PRIMARY KEY\s+\(id\)/', '/,\s*(UNIQUE )?KEY [^\n]*?\)(?=,|\s*\n)/', '/unsigned/' ), array( 'integer PRIMARY KEY AUTOINCREMENT', '', '', '' ), $s ); $wpdb->query( $s ); } }
 function get_option( $k, $d = false ) { global $OPT, $wpdb; return $OPT[ $k ] ?? ( str_starts_with( $k, 'mytn_sutaz_v_' ) ? $wpdb->get_var( "SELECT option_value FROM wp_options WHERE option_name = '$k'" ) : null ) ?? $d; }
 function update_option( $k, $v ) { global $OPT; $OPT[ $k ] = $v; return true; }
 function get_user_meta( $u, $k = '', $s = false ) { global $META; if ( '' === $k ) { return array_map( fn( $v ) => array( $v ), $META[ $u ] ?? array() ); } return $META[ $u ][ $k ] ?? ( $s ? '' : array() ); }
@@ -69,7 +69,7 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier korytnica vojna karci drezina-misie sypky farmy zlato bane priemysel korytnica-kupele bana-misie banka biznis bohati' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier korytnica vojna karci drezina-misie sypky farmy zlato bane priemysel korytnica-kupele bana-misie restart banka obchod biznis bohati' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {

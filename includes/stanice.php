@@ -45,6 +45,7 @@ function mytn_db_install() {
 	mytn_priemysel_install();
 	mytn_kupele_install();
 	mytn_banka_install();
+	mytn_obchod_install();
 	mytn_pd_install();
 	mytn_preteky_install();
 	mytn_editor_install();

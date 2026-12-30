@@ -3,7 +3,7 @@
  * My Trains: misie zlatých baní pod zemou (src/bana-misie.js, pre Hodrušu a Pezinok src/bana-dalsie.js). Hrá ich majiteľ tej bane, ktorej misia patrí, vo dvojici stačí, že baňu má jeden z dvoch (rola banik v includes/spolocne.php).
  * Priebeh drží každý hráč vo vlastnej user meta mytn_bm_ide, aby si dvaja navzájom neprepisovali údaje: id misie, z začiatok (spoločný kľúč), ob obtiažnosť, p druhý hráč, vedie,
  * k hotové kroky (len u vedúceho), kc čas posledného kroku, kt časy krokov, ev udalosti hráča (čerpadlá, telefón, voľno, úlohy závozníka), poz posledná poloha, pok znížená odmena.
- * Splnené misie sú v mytn_bm: s = id => kedy prvýkrát.
+ * Splnené misie sú v mytn_bm: s = id => kedy prvýkrát, posl = posledná začatá a nedokončená misia, id => začiatok (includes/restart.php).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -133,8 +133,9 @@ function mytn_bm_vyplat( $uid, $d, $pok, $now ) {
 	}
 	if ( $prvy ) {
 		$s['s'][ $d['id'] ] = $now;
-		update_user_meta( $uid, 'mytn_bm', $s );
 	}
+	unset( $s['posl'] ); // splnená misia sa nereštartuje
+	update_user_meta( $uid, 'mytn_bm', $s );
 	mytn_pripis( $uid, $xp, 0, 0, false, 'bana', false ); // založí aj herný účet
 	$ma = $eur > 0 && mytn_na_ucet( $uid, $eur, 'uloha', 'Misia bane: ' . $m['n'], 'bm:' . $uid . ':' . $d['id'] . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) ) );
 	$o  = array( 'eur' => $ma ? $eur : 0, 'xp' => $xp, 'prvy' => $prvy ? 1 : 0, 'pok' => $pok ) + mytn_bm_dalsia( $uid, $d['id'] );
@@ -165,11 +166,18 @@ function mytn_bm_rest( $uid, $in, $now ) {
 		if ( '' !== $p ) {
 			return $zle( $p );
 		}
+		if ( ! empty( $in['restart'] ) && function_exists( 'mytn_res_plat' ) ) {
+			$p = mytn_res_plat( $uid, 'bm-' . $id, '', $now );
+			if ( $p ) {
+				return $p;
+			}
+		}
 		$ob = mytn_obtiaznosti() ? (string) ( $in['obt'] ?? '' ) : '';
 		$ob = isset( mytn_obtiaznosti()[ $ob ] ) ? $ob : '';
 		$on = $x && mytn_bm_misie()[ $id ]['hraci'][1] > 1 ? (int) $x['s'] : 0;
 		$d  = array( 'id' => $id, 'z' => $now, 'ob' => $ob, 'p' => $on, 'vedie' => 1, 'k' => 0, 'kc' => $now, 'ev' => array() );
 		mytn_bm_uloz( $uid, $d );
+		update_user_meta( $uid, 'mytn_bm', array( 'posl' => array( $id => $now ) ) + mytn_bm_stav( $uid ) ); // rozohratá misia pre reštart
 		if ( $on ) {
 			mytn_bm_uloz( $on, array( 'p' => $uid, 'vedie' => 0 ) + $d );
 			mytn_spol_sprava( $uid, $on, 'spolbana', $id, -1, $now );
