@@ -1,6 +1,6 @@
 // Kategórie rušňov a vozňov a zoznamy na výber: v kategórii podľa abecedy. Nový elektrický rušeň treba dopísať do NAPATIE, ostatné sa berú ako dieselové.
 import { typ } from './moje.js';
-const NAPATIE = { '69muv': 'ser', '69muvr': 'ser', 110: 'js', 130: 'js', 140: 'js', 131: 'js', 162: 'js', 163: 'js', 181: 'js', 183: 'js', 210: 'st', 230: 'st', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 381: 'viac', 383: 'viac', 193: 'viac', 1932: 'viac', 1933: 'viac', 1934: 'viac', 1935: 'viac' };
+const NAPATIE = { elektraren: 'spec', '69muv': 'ser', '69muvr': 'ser', 110: 'js', 130: 'js', 140: 'js', 131: 'js', 162: 'js', 163: 'js', 181: 'js', 183: 'js', 210: 'st', 230: 'st', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 381: 'viac', 383: 'viac', 193: 'viac', 1932: 'viac', 1933: 'viac', 1934: 'viac', 1935: 'viac' };
 /** motorové vozne a jednotky: cestujúcich vezú priamo v riadenom vozidle, vozne za ne hra nezapája */
 const VOZNE = new Set(['810', '811', '812', '813', '8131', '840', '850', '861', '8611', '460', '671', '660', '661', '561']);
 export const jeVozen = (id) => VOZNE.has(typ(String(id)));
@@ -8,8 +8,8 @@ export const jeVozen = (id) => VOZNE.has(typ(String(id)));
 const PRIVESNE = { 810: [['PRI'], [], ['PRI', 'PRI']] };
 export const zaMotorom = (id, i = 0) => { const L = PRIVESNE[typ(String(id))]; return L ? L[Math.abs(i) % L.length] : []; };
 /** smie vozidlo id ťahať vozne V? rušeň áno, motorový vozeň len svoje prívesné vozne */
-export const smieTahat = (id, V) => !jeVozen(id) || !V.length || (zaMotorom(id).length > 0 && V.length < 3 && V.every((v) => typ(v) === 'PRI'));
-export const KAT_RUSNE = [['moj', 'Moje'], ['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové'], ['mot', 'Motorové a elektrické jednotky'], ['ser', 'Údržba trate']];
+export const smieTahat = (id, V) => !(typ(String(id)) === 'elektraren' && V.length) && (!jeVozen(id) || !V.length || (zaMotorom(id).length > 0 && V.length < 3 && V.every((v) => typ(v) === 'PRI')));
+export const KAT_RUSNE = [['moj', 'Moje'], ['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové'], ['mot', 'Motorové a elektrické jednotky'], ['ser', 'Údržba trate'], ['spec', 'Špeciálne vozidlá']];
 export const KAT_VOZNE = [['os', 'Osobné'], ['nak', 'Nákladné'], ['ser', 'Údržba']];
 /** rušne s výstrojom push-pull: dajú sa riadiť zo stanovišťa vozňa 951 na konci vlaku */
 export const pushPull = (id) => ['263', '381'].includes(typ(String(id)));

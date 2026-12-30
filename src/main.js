@@ -228,7 +228,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   };
   const MU = CFG.mapa || {}, upravy = world.up = land.up = new Upravy(net, MU.stv, MU.url); // úpravy z map editora
   const pocasie = new Pocasie(scene, sky, CFG.pocasie); Object.assign(pocasie.volba, store.get('pocasie', {}));
-  nastavZdroj(CFG.vzhladUrl); const vPonuke = RUSNE.filter((r) => !r.udrzba), RUS = vPonuke.length ? vPonuke : [...RUSNE];
+  nastavZdroj(CFG.vzhladUrl); const vPonuke = RUSNE.filter((r) => !r.udrzba && !r.lenKupa), RUS = vPonuke.length ? vPonuke : [...RUSNE];
   /** kúpené vozidlá hráča pridá do zoznamu rušňov a súprav */
   const vlozMoje = () => { const G = CFG.hrac && CFG.hrac.garaz; for (const P of [RUS, SUPRAVY]) for (let i = P.length - 1; i >= 0; i--) if (P[i].moj) P.splice(i, 1); if (!G) return; for (const v of G.vozidla) if (v.rusen) { const m = najdiRusen(v.kod); if (m) RUS.push(m); } const V = new Set(G.vozidla.map((v) => v.kod)); SUPRAVY.push(...G.supravy.map((q) => ({ ...q, moj: 1, voz: q.voz.filter((k) => V.has(k) && VAGONY[k]) }))); };
   /** stav vlastných aj požičaných vozidiel zo servera */
