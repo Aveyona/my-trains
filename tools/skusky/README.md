@@ -190,6 +190,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vlastne-server.mjs`: vlaky mimo grafikonu na serveri. Druhy, dôvod, prednosť vlakov z poriadku, celá jazda, stiahnutie, polnoc a obnova po reštarte. Asi 30 sekúnd.
 - `vlastne-medzery.mjs`: koľko vlakov mimo grafikonu server prijme a ako dlho na trati čakajú.
 - `stoj-ai.mjs`: kde v staniciach stoja automatické vlaky a koľko ich prekáža na výhybke. Asi 3 sekundy.
+- `server-udaje.php`: serveru premávky sa nový grafikon, trate a zastavenia ohlásia naraz, až keď sa zmení číslo verzie hry.
 - `../nastupistia-vlakov.mjs --len-suhrn --podrobne`: vlaky s cestujúcimi pri koľaji bez nástupišťa, vlaky, ktoré v stanici preskočia na inú koľaj, a spojené vlaky zapísané dvakrát. Bez prepínača ich opraví, potom treba `node tools/zastavenia.mjs`.
 - `../nastupistia-foto.mjs`: nástupištia, ktoré v OpenStreetMap chýbajú, podľa leteckej snímky. Spúšťa sa po `perony.py`, potom `zastavenia.mjs`.
 - `riadenie-gvd.php`: prevzatie, zdržanie a stiahnutie vlaku mimo grafikonu, vlak podľa grafikonu stiahne len správca.
