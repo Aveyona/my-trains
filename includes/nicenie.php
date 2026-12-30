@@ -23,7 +23,7 @@ function mytn_nicenie_install() {
   cas bigint(20) unsigned NOT NULL,
   kto bigint(20) unsigned NOT NULL,
   ciel varchar(24) NOT NULL,
-  data varchar(200) NOT NULL,
+  data varchar(600) NOT NULL,
   PRIMARY KEY  (id),
   KEY cas (cas),
   KEY ciel (ciel)
