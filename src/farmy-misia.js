@@ -35,11 +35,11 @@ export class FarmaMisia {
   constructor(h) { this.h = h; this.id = 0; this.t = 0; this.C = []; this.tab = []; }
   get m() { const o = this.h.online(), c = o && o.cp, m = c && !c.hotovo && c.misia; return this.h.S.online && m && MISIE[m.vl] ? m : null; }
   /** do požiadavky na dokončenie */
-  telo(m) { return m && MISIE[m.vl] ? { nak: this.id === m.id ? this.n : 50 } : {}; }
+  telo(m) { const p = this.posl; return m && MISIE[m.vl] ? { nak: p && p.id === m.id ? p.n : 50 } : {}; }
   html() { const m = this.m; return m && this.id === m.id ? nakazaHtml(this.n) : ''; }
-  uloz() { try { sessionStorage.setItem(KLUC, JSON.stringify({ id: this.id, n: this.n, f: this.f === 'jazda' ? 'jazda' : 'pecat', u: [...this.U] })); } catch { /* bez úložiska sa po obnovení stránky začína od nuly */ } }
+  uloz() { this.posl = { id: this.id, n: this.n }; /* odosiela sa až v cieli, keď už misia v hre nebeží */ try { sessionStorage.setItem(KLUC, JSON.stringify({ id: this.id, n: this.n, f: this.f === 'jazda' ? 'jazda' : 'pecat', u: [...this.U] })); } catch { /* bez úložiska sa po obnovení stránky začína od nuly */ } }
   zacni(m) {
-    this.zrus(); let z = null; try { z = JSON.parse(sessionStorage.getItem(KLUC)); } catch { /* nič */ } if (!z || z.id !== m.id) z = null; Object.assign(this, { id: m.id, M: MISIE[m.vl], n: z ? z.n : 0, U: new Set(z ? z.u : []), p: 0, brz: 0, stal: 0, rych: 0, od: this.h.S.dist }); this.f = this.M.plne && !(z && z.f === 'jazda') ? 'pecat' : 'jazda'; this.panel();
+    this.zrus(); let z = null; try { z = JSON.parse(sessionStorage.getItem(KLUC)); } catch { /* nič */ } if (!z || z.id !== m.id) z = null; Object.assign(this, { id: m.id, M: MISIE[m.vl], n: z ? z.n : 0, U: new Set(z ? z.u : []), p: 0, brz: 0, stal: 0, rych: 0, od: this.h.S.dist }); this.f = this.M.plne && !(z && z.f === 'jazda') ? 'pecat' : 'jazda'; this.posl = { id: this.id, n: this.n }; this.panel();
   }
   zrus() { this.id = 0; this.f = ''; this.zrusRampu(); for (const c of this.C) c.zahod(); this.C = []; for (const o of this.tab) { o.removeFromParent(); o.geometry.dispose(); } this.tab = []; if (this.h.volby.je('farma')) this.h.volby.ukaz('farma', null); }
   panel() { const o = this.h.online(); if (o && o.cp) o.cpPanel(); }
