@@ -7,6 +7,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+require_once __DIR__ . '/peniaze.php'; // mytn_zaplat(); vďaka tomu hra funguje aj počas nahrávania, keď je my-trains.php ešte starší
 
 const MYTN_GARAZ_MAX   = 150; // vozidiel na hráča
 const MYTN_VRSTVY_MAX  = 12;
