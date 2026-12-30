@@ -1,5 +1,5 @@
 // Posun vo dvojici od pozvánky po odmenu: dva prehliadače, skutočný PHP kód servera (posun-dvaja-server.php) a rušeň, ktorý ide podľa pokynov hry.
-// CHROME=… node tools/skusky/posun-dvaja.mjs [stanica | vsetky]   (treba zostavenú hru; predvolene Ružomberok; snímky do VYSTUP, RYCHLO=1 bez snímok, MOBIL=1 výhybkár na telefóne)
+// CHROME=… node tools/skusky/posun-dvaja.mjs [stanica | vsetky]   (treba zostavenú hru; predvolene Ružomberok; snímky do VYSTUP, RYCHLO=1 bez snímok, MOBIL=1 výhybkár na telefóne, PONUKA=1 len karta misie s históriou miesta)
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -23,6 +23,11 @@ const pockaj = async (g, f, t = 30000) => { const T = Date.now(); while (Date.no
 await P.evaluate(() => { const O = MYTN.online, p = O.sync.bind(O); O.sync = async () => { await p(); }; window.posli = setInterval(() => O.sync(), 1500); });
 
 const chcem = process.argv[2] === 'vsetky' ? await J.evaluate(async () => (await MYTN.online.api({ akcia: 'pdzoznam' })).misie.map((m) => m.st)) : (process.argv[2] || 'Ružomberok').split(',');
+if (process.env.PONUKA) { // len karta misie: história miesta z data/historia.json, video až po kliknutí
+  for (const ST of chcem) { await J.evaluate((s) => MYTN.posunD.ponuka(s), ST); await pockaj(J, () => !!document.querySelector('[data-v=vyberKomu]')); const h = await J.evaluate(() => { const q = document.querySelector('.mt-pdv .hist'); if (!q) return null; q.scrollIntoView(); return { sirka: q.scrollWidth <= q.clientWidth + 1 && q.getBoundingClientRect().right <= innerWidth, video: !!q.querySelector('[data-yt]'), ram: document.querySelectorAll('.mt-pdv iframe').length }; });
+    ok(ST + ': história je v karte a nepretŕča', h && h.sirka && !h.ram, h); await snim(J, 'historia-' + chcem.indexOf(ST)); if (h && h.video) { await J.click('.mt-pdv [data-yt]'); ok('video sa otvorí až po kliknutí', await J.evaluate(() => /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(document.querySelector('.mt-pdv iframe').src))); } }
+  chcem.length = 0;
+}
 for (const ST of chcem) {
   console.log(ST); await P.evaluate(async () => { await MYTN.online.api({ ja: 1, akcia: 'x' }); await fetch(MYTN.online.cfg.sync, { method: 'POST', body: JSON.stringify({ ja: { x: 19, y: 48.7, v: 0, vlak: 'P', st: -1, stoji: -1 } }) }); });
   await J.evaluate((s) => MYTN.posunD.ponuka(s), ST); ok('ponuka ukazuje misie a hráča', await pockaj(J, () => document.querySelectorAll('.pv-m li').length === 6 && !!document.querySelector('[data-v=vyberKomu]'))); await J.evaluate(() => document.querySelector('[data-v=vyberKomu]').click()); if (ST === chcem[0]) await snim(J, 'ponuka'); await J.evaluate(() => document.querySelector('[data-v=pozvi]').click());
