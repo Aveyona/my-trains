@@ -472,7 +472,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     karta() { odomkni(); kartaR.otvor(); },
     volba1() { if (!udal.volba(0)) radio.volba(0); }, volba2() { if (!udal.volba(1)) radio.volba(1); },
     chat() { if (!chat) return toast('Chat teraz nie je dostupný.'); odomkni(); chat.prepni(); },
-    radio() { if (start.klaves('radio')) return; radio.toggle(); }, krok() { start.urob(); },
+    radio() { if (start.klaves('radio')) return; radio.toggle(); }, hovor() { radio.hovorit(true); }, krok() { start.urob(); },
     help() { if (help.hidden) pomoc(); help.hidden = !help.hidden; mysou(); }, menu() { menu.hidden ? openMenu() : closeMenu(); }, horn(on) { snd.horn(on !== false); }, hud() { app.classList.toggle('mt-nohud'); },
   };
   for (const n of ['up', 'down', 'brake', 'release', 'emerg', 'rev', 'cabin', 'spriahlo', 'vyhL', 'vyhP', 'light', 'wiper', 'view', 'okno', 'krok', 'horn', 'bdelost']) { const f = act[n]; act[n] = (...a) => (peso.on ? (n === 'view' ? peso.pohlad() : undefined) : f.apply(act, a)); } // mimo rušňa sa neovláda
@@ -491,7 +491,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   });
   /** úkon vodiča vynuluje čas bdelosti; volá sa len pri stlačení, nie pri držaní */
   const ukon = (k) => { if (UKON.test(k) && !vlak.car && !peso.on) bdelost.potvrd(); };
-  const held = new Set(); addEventListener('keyup', (e) => { if (e.code === 'Space' && held.has(e.code)) e.preventDefault(); /* medzerník nestlačí označené tlačidlo */ held.delete(e.code); if (kl.je('horn', e.code)) snd.horn(false); });
+  const held = new Set(); addEventListener('keyup', (e) => { if (e.code === 'Space' && held.has(e.code)) e.preventDefault(); /* medzerník nestlačí označené tlačidlo */ held.delete(e.code); if (kl.je('horn', e.code)) snd.horn(false); if (kl.je('hovor', e.code)) radio.hovorit(false); });
   addEventListener('blur', () => { snd.horn(false); held.clear(); });
   /** L pri vonkajších dverách vozňa alebo kliknutie na ich tlačidlo: otvoriť alebo zatvoriť */
   const dvereL = (o, x, z, v, vys) => { const k = Dvere.vnutri(o, x, z, vys); return k ? prepniDv(k, v) : false; };
@@ -1029,7 +1029,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     M('mapa').onclick = () => { menu.hidden = true; online.otvor(); }; naOnline = () => { menu.hidden = true; okno.hidden = false; karta.innerHTML = '<h2>Jazda online</h2><p>Hľadám vlaky podľa poriadku…</p>'; online.vstup(karta); }; naPreteky = () => { if (rv.stoj()) return; menu.hidden = true; okno.hidden = false; online.vstupPreteky(karta); };
     addEventListener('pagehide', () => online.koniec());
   }
-  radio.pripoj({ S, I, net, navest, ai, vlak, zaned, poruchy, zverT, udal, posunU, start, pocasie, store, esc, dist, cfg: CFG.hrac, celo: (sg) => celo(sg), toast: (t, c) => toast(t, c), odomkni: () => odomkni(), graf: () => graf, online: () => online,
+  radio.pripoj({ S, I, net, navest, ai, vlak, zaned, poruchy, zverT, udal, posunU, start, pocasie, store, esc, dist, cfg: CFG.hrac, celo: (sg) => celo(sg), toast: (t, c) => toast(t, c), odomkni: () => odomkni(), graf: () => graf, online: () => online, spoj: () => spojenie,
     meno: () => (S.online && online && online.cp && online.cp.cislo) || (model.cislo || '350 001').replace(/-\d$/, ''), st: () => (net.stations[sel.st] || {}).name || '', jazdi: () => S.run && menu.hidden && !depo.otv && !S.sleduj && !S.havaria,
     ja: () => (net.raw ? [net.raw.lon + center.x / net.raw.kx, net.raw.lat - center.z / net.raw.ky] : null), vzdial: (x, y) => Math.hypot(net.X(x * 1e7) - center.x, net.Z(y * 1e7) - center.z), klud: () => !udal.bezi && !udal.vys && !neh.bezi && !nasl.bezi && zaned.d === null && !poruchy.d && !S.emerg && !(online && online.cp && online.cp.ponuka) });
   Vlak.spicka = () => spicka(sky.hour ?? 12);
