@@ -15,6 +15,7 @@ function esc_url( $s ) { return esc_html( $s ); }
 function admin_url( $s ) { return '/wp-admin/' . $s; }
 function get_avatar_url() { return ''; }
 function wp_parse_args( $a, $b ) { return $a + $b; }
+require MYTN_DIR . 'includes/admin-peniaze.php';
 require MYTN_DIR . 'includes/admin-rusnovodici.php';
 require MYTN_DIR . 'includes/admin-statistika.php';
 $wpdb->query( 'CREATE TABLE wp_usermeta (user_id int, meta_key text, meta_value text)' );

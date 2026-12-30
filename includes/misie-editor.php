@@ -31,7 +31,7 @@ function mytn_obtiaznosti() {
 const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
-const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom' ); // úlohy s prekážkou na trati, v ľahkej misii nie sú; rovnako src/obtiaznost.js
+const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
 
 
 add_action( 'init', function () {
@@ -275,6 +275,9 @@ function mytn_bocna_clean( $k, $s ) {
 		'vaha'   => mytn_cislo( $s['vaha'] ?? 2, 0, 5, 2 ),
 		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
 	);
+	if ( isset( $s['chyba'] ) ) { // 1 = chyba alebo prekážka, ktorá sa nedá odmietnuť (src/chyby.js), 0 = dobrovoľná bočná misia
+		$o['chyba'] = empty( $s['chyba'] ) ? 0 : 1;
+	}
 	$v = $s['volba'] ?? null; // otázka, [tlačidlo, sekundy navyše, vyššia odmena], [tlačidlo]
 	if ( is_array( $v ) && isset( $v[1][0], $v[2][0] ) && '' !== mytn_text( $v[0] ?? '', 200 ) && '' !== mytn_text( $v[1][0], 40 ) && '' !== mytn_text( $v[2][0], 40 ) ) {
 		$o['volba']  = array( mytn_text( $v[0], 200 ), array( mytn_text( $v[1][0], 40 ), mytn_cislo( $v[1][1] ?? 20, 5, 120, 20 ), 1 ), array( mytn_text( $v[2][0], 40 ) ) );
