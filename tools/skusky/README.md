@@ -244,6 +244,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `ludia-hra.mjs`: ľudia v hre na každom stupni kvality: obrázok, kreslenia, trojuholníky, chyby shaderov
 - `historia.mjs`: skutočná história pri misiách stanice: zdroje, videá, priznaná vymyslená časť
 - `pancier.php`: misie zo Zvolena na serveri: podiel, povinná misia pre dvoch, šiesta po piatich, rušeň len raz a nikdy na predaj. `php tools/skusky/pancier.php`, sekunda.
+- `korytnica.php`: Korytnička na serveri: vypnutý prepínač, zámok kúpou kúpeľov, poradie štyroch misií, rušne ku kúpe a za misie. Chýbajúce stanice a rušne si doplní len do dočasnej kópie. `php tools/skusky/korytnica.php`, sekunda.
 - `chrapanie.mjs`: ukážka chrápania z nočného vlaku alebo Matejovej pesničky ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav] [piesen]`, pár sekúnd.
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
 - `sprievodca-ulohy.mjs`: prosby cestujúcich podľa hodnosti sprievodcu, vždy jedna správna odpoveď. `node tools/skusky/sprievodca-ulohy.mjs`, sekunda. V hre ich skúša `nastup-mapa.mjs hodnost`, asi minúta.
