@@ -22,6 +22,7 @@ const HLAS = {
   drezina: { sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // poháňa ju človek, motor nemá
   banik: { sila: 0, sum: 0, m: [90, 26, 0.9], hum: [50, 100, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 62 }, // batérie a jednosmerný motor: počuť len ozubenie
   u37: { para: { koleso: 0.8 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] },
+  t47: { valce: 6, dol: [130, 290], klop: 1.3, turbo: [0, 0, 0], komp: 40, m: [62, 11, 0.8] }, // dvanásťvalec do V bez turbodúchadla
   3202: { para: { koleso: 1.04 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // parný rušeň, zvuk robí src/para.js
   350: {},
   363: PULZ, 362: { ...PULZ, m: [60, 5.7, 0.7] }, 163: { ...PULZ, hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 162: { ...PULZ, m: [60, 5.7, 0.7], hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 263: { ...PULZ, hum: [100, 200, 1.7], vent: [820, 0.85, 247] }, 361: { ...PULZ, hum: [100, 400, 0.8], vent: [880, 0.7, 262] },

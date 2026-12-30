@@ -263,6 +263,10 @@
   "u37": {
    "n": "Rad U 37, parný rušeň Korytničky",
    "c": 60000
+  },
+  "t47": {
+   "n": "Rad T 47, motorový rušeň Korytničky",
+   "c": 90000
   }
  },
  "v": {
@@ -625,6 +629,11 @@
   "KOB": {
    "n": "Drevený osobný vozeň Korytničky z roku 1908",
    "c": 2600,
+   "o": 1
+  },
+  "KBA": {
+   "n": "Osobný vozeň Balm/u Korytničky z roku 1965",
+   "c": 3600,
    "o": 1
   },
   "KOZ": {
