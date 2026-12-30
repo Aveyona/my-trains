@@ -358,7 +358,7 @@ export class Online {
     if (c && c.gvd) { const G = this.graf, T = w.T, cak = Math.max(0, G.casy(T)[w.i].od - G.zaklad(T)[w.i].od); cp = G.rozpis(T, w.i, this.m.g, c.gdo); preber(cp, druhMisie(T), T, this.h.VAG); cp.cakal = cak; cp.misia = c.misia; if (c.ludia) cp.ludia = { ...c.ludia, i: 0 }; for (const k of ['hod', 'bp', 'co', 'tony']) if (c[k] !== undefined) cp[k] = c[k]; }
     else if (c) {
       cp = { ...c, odo: 0, i: 1 }; for (const k of ['bocna', 'ponuka', 'dalsia', 'povol']) delete cp[k]; const B = c.body.slice(w.k), d0 = B[0].d, ms = Math.max(0, Date.now() + 60000 - B[0].od); cp.body = B.map((b, i) => ({ ...b, d: b.d - d0, pr: b.pr + ms, od: b.od + ms, ...(i ? {} : { zast: true, stav: 'stoji', povol: 0 }) }));
-      cp.prace = (c.prace || []).map((p) => { const q = { ...p, i: p.stav || p.typ === 'nakladka' ? p.i - w.k : Math.max(1, p.i - w.k) }; delete q.ciel; return q; }); if (c.ludia) cp.ludia = { ...c.ludia, ...(c.ludia.i === undefined ? {} : { i: 0 }) };
+      cp.prace = (c.prace || []).map((p) => { const q = { ...p, i: p.stav || p.typ === 'nakladka' ? p.i - w.k : Math.max(1, p.i - w.k) }; delete q.ciel; if (q.us) q.us = { ...q.us, m: null }; /* vlak stojí inde ako predtým, pokračuje sa na mieste */ return q; }); if (c.ludia) cp.ludia = { ...c.ludia, ...(c.ludia.i === undefined ? {} : { i: 0 }) };
     }
     if (this.h.S.run) this.h.koniecJazdy(); this.stop(); if (this.h.sel.st !== w.st || j.znova) await this.h.dostan(w.st); if (j.rus) this.h.rusenAko(j.rus); if (cp) await this.h.onlineStart(!!(cp.body[0].k & 1), cp, j.voz); else { this.ukaz = 1; await this.h.volnyStart(j.voz, j.east); }
   }
