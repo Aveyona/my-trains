@@ -16,7 +16,7 @@ export class MojeDepo {
   /** h = { app, url, hrac, esc, posli(url, telo), prisla(odpoveď) → uloží profil a garáž, zmena() → depá v krajine sa načítajú znova, renderer, ukaz(pozemok) → pohľad v hre } */
   constructor(h) {
     this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-md'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Moje stavby'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild; this.O = []; this.vyb = null; this.uhol = 0.6; this.tab = 'depo';
-    this.P = new Podiely({ esc: h.esc, url: (h.url || '').replace(/pozemky(?=$|[?&])/, 'podiely'), posli: h.posli, nacitaj: async (u) => { const r = await fetch(u, { credentials: 'same-origin' }); if (!r.ok) throw new Error('Stanice sa nepodarilo načítať. Skús to o chvíľu znova.'); return r.json(); }, penaze: () => this.penaze, hlas: (t, z) => this.hlas(t, z), hore: () => { this.el.scrollTop = 0; }, prisla: (r) => { h.prisla({ garaz: h.hrac.garaz, ...r }); this.K.querySelector('.md-h b').textContent = suma(this.penaze); } });
+    this.P = new Podiely({ dvojica: h.dvojica && { ma: h.dvojica.ma, ukaz: (n) => { this.zavri(); h.dvojica.ukaz(n); } }, esc: h.esc, url: (h.url || '').replace(/pozemky(?=$|[?&])/, 'podiely'), posli: h.posli, nacitaj: async (u) => { const r = await fetch(u, { credentials: 'same-origin' }); if (!r.ok) throw new Error('Stanice sa nepodarilo načítať. Skús to o chvíľu znova.'); return r.json(); }, penaze: () => this.penaze, hlas: (t, z) => this.hlas(t, z), hore: () => { this.el.scrollTop = 0; }, prisla: (r) => { h.prisla({ garaz: h.hrac.garaz, ...r }); this.K.querySelector('.md-h b').textContent = suma(this.penaze); } });
     E.addEventListener('input', (e) => { if (this.tab === 'st') this.P.vstup(e.target); });
     E.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (e.target.closest('[data-x]')) this.zavri(); else if (b && !b.disabled) this.klik(b.dataset.a, b.dataset.v); }); E.addEventListener('keydown', (e) => this.klaves(e));
     E.addEventListener('change', (e) => { const v = e.target.dataset.voz; if (v) this.vystavVozidlo(v, e.target.checked); }); E.addEventListener('submit', (e) => { e.preventDefault(); this.formular(e.target); });
@@ -24,6 +24,8 @@ export class MojeDepo {
   get zmenene() { return !!this.ja && JSON.stringify(this.O) !== JSON.stringify(this.ja.o); }
   get penaze() { return (this.h.hrac.profil && this.h.hrac.profil.peniaze) || 0; }
   zavri() { if (this.zmenene && !this.odist) { this.odist = 1; return this.hlas('Nekúpené zmeny sa stratia. Klikni na Zavrieť ešte raz, alebo ich najprv kúp.', 1); } this.el.hidden = true; this.koniecNahladu(); }
+  /** otvorí stanicu n na karte Stanice */
+  otvorStanicu(n) { this.tab = 'st'; this.P.chcem = n; return this.otvor(); }
   async otvor() {
     this.el.hidden = false; this.odist = this.istota = 0; this.K.innerHTML = '<h2>Moje stavby</h2><p>Načítavam…</p><div class="go"><button type="button" data-x>Zavrieť</button></div>';
     try { this.prijmi(await this.h.posli(this.h.url, { akcia: 'stav' })); } catch (e) { this.K.innerHTML = `<h2>Moje stavby</h2><p>${this.h.esc(e.message)}</p><div class="go"><button type="button" data-x>Zavrieť</button></div>`; }

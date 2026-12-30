@@ -47,6 +47,7 @@ require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/spolocne.php';
 require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
+require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/navrat.php';
 require_once MYTN_DIR . 'includes/zamknute.php';
 require_once MYTN_DIR . 'includes/zmena.php';
