@@ -6,6 +6,7 @@ import Pbf from 'pbf';
 import { mapaDlazdica, vlastne } from './zdroj.js';
 import { ziadaj } from './podklad.js';
 import { Mapka } from './mapka.js';
+import { naMape } from './drezina-navod.js';
 
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
 const REZ = ['Automaticky deň a noc', 'Denná mapa', 'Nočná mapa'];
@@ -115,7 +116,8 @@ export class Mapa {
     if (mpp < 90) for (const { p: q, vrak } of ai.body()) { const [x, y] = T(q.x, q.z); g.fillStyle = vrak ? '#ff4b3a' : '#7bc96f'; g.strokeStyle = '#10150f'; g.lineWidth = 1.5 * p; g.beginPath(); g.arc(x, y, 5 * p, 0, 7); g.fill(); g.stroke(); }
     // ostatní hráči; pretekár bliká
     { const o = this.h.hraci(); for (const q of o ? o.hraci : []) { if (q.id === o.cfg.id || o.vek(q) > 25) continue; const [x, y] = T(net.X(q.d.x * 1e7), net.Z(q.d.y * 1e7)); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.save(); if (q.d.zav && Date.now() % 1000 < 400) g.globalAlpha = 0.3; g.translate(x, y); g.rotate(-q.d.a); g.fillStyle = q.d.zav ? '#c98bff' : '#ffb02e'; g.strokeStyle = '#10150f'; g.lineWidth = 2 * p; g.beginPath(); g.moveTo(0, -10 * p); g.lineTo(7 * p, 8 * p); g.lineTo(0, 4 * p); g.lineTo(-7 * p, 8 * p); g.closePath(); g.fill(); g.stroke(); g.restore(); menovka((q.d.zav ? 'Preteky · ' : '') + q.meno, x, y, `700 ${12 * p}px ${F}`, '#fff', { bg: q.d.zav ? 'rgba(94,44,140,.94)' : 'rgba(90,58,4,.94)', v: 13 }, 19); } }
-    { const [x, y] = T(center.x, center.z); g.save(); g.translate(x, y); g.rotate(-S.yaw); g.fillStyle = '#2f9be6'; g.strokeStyle = '#fff'; g.lineWidth = 2 * p; g.beginPath(); g.moveTo(0, -12 * p); g.lineTo(8 * p, 9 * p); g.lineTo(0, 5 * p); g.lineTo(-8 * p, 9 * p); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    if (big && this.h.ciel) naMape(g, T, p, this.h.ciel(), center);
+    { const [x, y] = T(center.x, center.z); g.save(); g.translate(x, y); g.rotate(-((this.h.smer && this.h.smer()) ?? S.yaw)); g.fillStyle = '#2f9be6'; g.strokeStyle = '#fff'; g.lineWidth = 2 * p; g.beginPath(); g.moveTo(0, -12 * p); g.lineTo(8 * p, 9 * p); g.lineTo(0, 5 * p); g.lineTo(-8 * p, 9 * p); g.closePath(); g.fill(); g.stroke(); g.restore(); }
     this.box.classList.toggle('noc', noc); this.box.classList.toggle('posun', big && !!(this.ox || this.oz)); if (big) this.zoznam(Q);
   }
   zoznam(Q) {
