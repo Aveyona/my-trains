@@ -158,6 +158,7 @@ function mytn_admin_pozemky() {
 		<?php mytn_admin_farmy(); ?>
 		<?php mytn_admin_bane(); ?>
 		<?php mytn_admin_priemysel(); ?>
+		<?php mytn_admin_kupele(); ?>
 		<?php mytn_admin_letiska(); ?>
 		<?php mytn_admin_zivy(); ?>
 	</div>

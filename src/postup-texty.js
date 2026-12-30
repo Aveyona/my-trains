@@ -7,6 +7,8 @@ const BALOG = 'aspoň 1 % stanice Čierny Balog; elektráreň ti na misiu poži�
 const NAKAZA = 'Pečate a dezinfekciu neobíď. V stanici s ľuďmi nestoj dlhšie, než treba.', FZLE = 'Panel ukazuje nákazu od 0 do 100. Zvyšuje ju rýchla jazda s nákladom, prudké brzdenie, vynechaná úloha a státie pri ľuďoch. Pri 100 sa misia končí.', FEUR = 'Od nákazy 50 je odmena polovičná.', VET = 'Keď veterinár neurobí nič, dostaneš polovicu a misia sa farme neráta. Inak dostane za prácu až polovicu tvojej odmeny.', NEZAP = (k) => `Keď ${k} neurobí ani jednu úlohu, misia sa nezapíše.`, VSETKY5 = 'splnených všetkých päť predošlých misií';
 const STRELBA = 'Sadne si ku kanónu, nabije, zamieri a vystrelí. Náboje na misiu má zadarmo.';
 
+const KORYT = 'kúpené kúpele Korytnica';
+
 const LET = (n) => `kúpené letisko ${n} v Mojom biznise`, TAXI = 'Klikni na Pokračovať taxíkom a odvez cestujúcich na letisko, máš na to 3 hodiny od príchodu vlaku.', TEUR = 'Odmena má dve časti, za vlak a za taxík. Pri vlaku pomáha príchod načas a jazda bez chýb. Náraz taxíka uberie z jeho časti 20 %, prekročený limit 30 %.', TZLE = 'Vlakovú časť ukončí zavinená nehoda (je za ňu aj pokuta) alebo odchod z misie. Keď taxíkom do 3 hodín nepôjdeš, misia sa nedokončí.';
 
 const STADION = 'aspoň jeden futbalový štadión v Mojom biznise, stačí ktorýkoľvek';
@@ -51,6 +53,11 @@ export const POSTUPY = {
   hcie4: { treba: CIERNA, k: ['Vezieš ľudí a výstavu fotografií, choď pokojne.', 'Pri úlohe zastav v stanici, ktorú určí panel, a počkaj.', 'Keď panel určí rýchlosť, neprekroč ju a brzdi zľahka.'] },
   hcie5: { treba: CIERNA + ', stačí jednému z vás', rola: 'vozmajster', druhy: 'V staniciach hľadá chyby na vozňoch a opravuje ich.', k: ['Zastav v stanici, ktorú určí panel.', 'Stoj, kým vozmajster chybu nájde a opraví.', 'Pohni sa, až keď panel napíše, že je hotovo.'], zle2: NEZAP('vozmajster') },
   hcie6: { treba: CIERNA + ' a ' + VSETKY5 + '; je to dlhá jazda', k: ['Palivo sa v cisternách prelieva, rozbiehaj sa aj brzdi plynulo.', 'V staniciach, ktoré určí panel, zastav a počkaj, kým sa úloha skončí.', 'Do Košíc príď načas a zastav bez rýchlobrzdy.'] },
+  // --- Korytnička
+  hkor1: { treba: KORYT + '; rušeň U 37 s vozňami ti na misiu požičajú', k: ['Trať stúpa a smie sa najviac 30 km/h. Rozbiehaj sa zľahka, vo vozni hrá kapela.', 'Keď panel vyzve zastaviť, zabrzdi hladko a bez rýchlobrzdy.', 'V Patočinách zastav a počkaj na lekára.', 'V Korytnici zastav hladko pri nástupišti a stoj, kým hostia vystúpia.'] },
+  hkor2: { treba: KORYT + '; rušeň U 37 s vozňami vody ti na misiu požičajú', k: ['Celou cestou klesáš. Brzdi skoro a zľahka, rýchlobrzda by rozbila fľaše.', 'Keď panel vyzve zastaviť, zabrzdi hladko a počkaj.', 'V Podsuchej zastav a stoj, kým sa doplní voda do rušňa.', 'V Trlenskej doline zastav a počkaj, kým bude trať voľná.'] },
+  hkor3: { treba: KORYT + '; rušeň U 37 s vozňami ti na misiu požičajú', k: ['Choď plynulo a bez rýchlobrzdy, vo vozni ošetrujú ranených.', 'V Liptovskej Osade zastav hladko, čaká tam pomoc pre ranených.', 'V Patočinách zastav a nehýb sa, kým lekár neskončí.', 'V Korytnici zastav čo najjemnejšie a počkaj, kým všetkých prenesú.'] },
+  hkor4: { treba: KORYT + '; motorový rušeň T 47 s vozňami ti na misiu požičajú', k: ['Trať klesá, brzdiť začni skôr a neprekroč 30 km/h.', 'V Patočinách, v Liptovskej Osade a v Podsuchej zastav a počkaj, ľudia sa lúčia s vlakom.', 'V Bielom Potoku zastav a stoj, kým nastúpia všetci.'] },
   // --- Karči
   hkarci1: { treba: BALOG, rola: 'domino', sam: 1, druhy: 'Je Domino: nakladá drevo, prikuruje a zapája kábel. Bez neho to urobí hra.', k: ['Zastav pri sklade a počkaj, kým sa naloží drevo do kotla.', 'Keď panel vyzve, zastav znova a prikúr.', 'V Čiernom Balogu zastav pri stanici, zapojí sa kábel a rozsvietia sa svetlá.'] },
   hkarci2: { treba: BALOG, rola: 'domino', sam: 1, druhy: 'Je Domino: pri zastávkach kontroluje brzdy. Bez neho to urobí hra.', k: ['Zastavuj presne a plynulo, skúšajú sa nové brzdy.', 'Do oblúka choď najviac 10 km/h.', 'Pri poslednej skúške brzdi zľahka, bez rýchlobrzdy.'] },
