@@ -151,7 +151,7 @@ function mytn_res_rest( $uid, $in, $now ) {
 	}
 	$p = mytn_res_posledna( $vod, $vod === $uid && is_string( $in['vl'] ?? null ) ? $in['vl'] : '', $now );
 	if ( ! $p ) {
-		return $zle( $vod === $uid ? 'Táto misia sa už reštartovať nedá, vyber si ju znova v Jazde online.' : 'Vodič teraz nemá misiu, ktorá sa dá reštartovať.' );
+		return $zle( $vod === $uid ? 'Táto misia sa už reštartovať nedá, vyber si ju znova v ponuke Hrať online.' : 'Vodič teraz nemá misiu, ktorá sa dá reštartovať.' );
 	}
 	$druhy = mytn_res_druhy( $uid, $now );
 	$cena  = mytn_res_cena( $p['id'] );

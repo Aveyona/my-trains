@@ -145,12 +145,12 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `narocna.mjs 350 /tmp/obr posun`: návod pri posune a pripájaní vozňov (`src/navod-posun.js`). Robot robí len to, čo píše panel: vezme vozne vo Vrútkach, odstaví ich na vyznačenú koľaj, nesmie tvrdo naraziť. Asi dve minúty.
 - `narocna.mjs 350 /tmp/obr baterka`: baterka vozmajstra (`src/baterka.js`) pri skúške brzdy, v noci svieti a cez deň nie. Uloží päť snímok: znamenie z rušňa, pri brzde, pohľad ako v zrkadle, chôdza a deň.
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
-- `vyber.mjs /tmp/obr`: obrazovka Jazda online (`src/jo.js`, `src/jo-mapa.js`) na počítači a telefóne: výber v zozname a na mape, zamknutá misia, obtiažnosť, všetky druhy jazdy, obsadená stanica. Asi 2 minúty, snímky uloží do priečinka.
+- `vyber.mjs /tmp/obr`: obrazovka Hrať online (`src/jo.js`, `src/jo-mapa.js`) na počítači a telefóne: výber v zozname a na mape, zamknutá misia, obtiažnosť, všetky druhy jazdy, obsadená stanica. Asi 2 minúty, snímky uloží do priečinka.
 - `podiel-misie.mjs [/tmp/obr]`: po kúpe podielu v Liptovskom Mikuláši sú opravárske misie v Príbehoch staníc hneď, bez načítania hry. Kúpu robí skutočný kód servera. Asi 10 sekúnd.
 - `stanica-ludia.mjs "Liptovská Teplá" "Ružomberok"`: či v stanici nikto nechodí po koľajach mimo priecestia a spevneného prechodu; `PODROBNE=1` vypíše cesty k nástupištiam. Asi minúta na stanicu.
 - `vypravca.mjs "Čadca" "Zohor"`: či výpravca vyjde z budovy k prechádzajúcemu vlaku, zakýva mu, vráti sa a nestojí v koľaji; `OBRAZ=/tmp/vy` uloží snímku. Asi minúta na stanicu.
 - `chodci-zem.mjs "Čadca" "Zohor"`: či ľudia naozaj chodia (nie na mieste) a či stoja na nakreslenej zemi, aj na nájazdoch priecestí. Asi minúta na stanicu.
-- `pribehy.mjs /tmp/obr`: Príbehy staníc (`src/pribehy-stanic.js`) v Jazde online na počítači a telefóne: zoznam po staniciach, vlak a trasa každej misie, zamknuté s cenou a kúpou podielu, spustenie misie. Asi 2 minúty.
+- `pribehy.mjs /tmp/obr`: Príbehy staníc (`src/pribehy-stanic.js`) v ponuke Hrať online na počítači a telefóne: zoznam po staniciach, vlak a trasa každej misie, zamknuté s cenou a kúpou podielu, spustenie misie. Asi 2 minúty.
 ## Príprava zvukov
 Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `src/zvuky-vopred.js`. `zvuky-vopred.cjs` (Node s balíkom `playwright`, po `npm ci`) vypíše, koľko milisekúnd zastaví obraz ich príprava a koľko prvé použitie po nej. Prvé použitie (`koleso`, `zver`) má byť pod 2 ms, `chyby` prázdne.
 

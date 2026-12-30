@@ -16,7 +16,7 @@ $ziak   = fn( $u, $in ) => mytn_res_rest( $u, $in, $ms() );
 $daj( 1, 4000 ); $daj( 2, 9000 );
 
 over( 'cena: polovica podielu na misiu, najviac polovica odmeny', array( 1500, 0 ), array( mytn_res_cena( 'hkarci1' ), mytn_res_cena( 'hskuska' ) ) );
-over( 'bez misie nie je čo reštartovať', 'Táto misia sa už reštartovať nedá, vyber si ju znova v Jazde online.', $chyba( $ziak( 1, array( 'akcia' => 'resinfo', 'vl' => 'hkarci1' ) ) ) );
+over( 'bez misie nie je čo reštartovať', 'Táto misia sa už reštartovať nedá, vyber si ju znova v ponuke Hrať online.', $chyba( $ziak( 1, array( 'akcia' => 'resinfo', 'vl' => 'hkarci1' ) ) ) );
 $a = $prijmi( 'hkarci1' );
 over( 'obyčajný začiatok je zadarmo', 4000, $ucet( 1 ) );
 $q = rest( array( 'akcia' => 'resinfo', 'vl' => 'hkarci1' ) );
