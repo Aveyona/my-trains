@@ -19,8 +19,8 @@ function spodok(b) {
   for (const z of [-2.35, -1.2, 0, 1.2, 2.75]) b.box(0, 0.6, z, 1.24, 0.14, 0.12, 0x4d4338);
   for (const [z, e] of [[-2.4, -1], [2.8, 1]]) b.box(0, 0.58, z, 1.7, 0.2, 0.09, TRAM).box(0, 0.5, z + e * 0.09, 0.2, 0.2, 0.1, CI).rod([-0.13, 0.5, z + e * 0.16], [0.13, 0.5, z + e * 0.16], 0.075, 0x3a3e40, 14).rod([0, 0.38, z + e * 0.12], [0, 0.66, z + e * 0.12], 0.018, HRD, 8);
   for (let i = 0; i < 37; i++) b.box(0, F - 0.035, -2.4 + i * 0.143, 2 * W + 0.04, 0.07, 0.141, doska(i + 300)); b.box(0, F - 0.085, OS, 2 * W, 0.02, ZZ - ZP, 0x3f382f); // podlaha z dosák naprieč, pod ňou podbitie, aby cez škáry nebolo vidno štrk
-  // zadná plošina: lavica, zábradlie, stupienok
-  b.box(0, F + 0.44, 1.78, 1.5, 0.045, 0.32, 0x8a7a63); for (const s of [-1, 1]) { b.box(s * 0.62, F + 0.21, 1.78, 0.07, 0.42, 0.26, TRAM).rod([s * 0.93, F, 2.72], [s * 0.93, F + 0.95, 2.72], 0.02, HRD, 8).rod([s * 0.93, F + 0.95, 2.72], [s * 0.93, F + 0.95, ZZ], 0.018, HRD, 8).rod([s * 0.93, F + 0.95, 2.72], [s * 0.42, F + 0.95, 2.72], 0.018, HRD, 8).rod([s * 0.42, F + 0.95, 2.72], [s * 0.42, F, 2.72], 0.018, HRD, 8).box(s * 0.9, 0.42, 2.3, 0.24, 0.04, 0.5, TRAM).box(s * 0.82, 0.58, 2.1, 0.03, 0.34, 0.03, HRD).box(s * 0.82, 0.58, 2.5, 0.03, 0.34, 0.03, HRD); }
+  // zadná plošina: lavica z každej strany dverí, zábradlie, stupienok
+  for (const s of [-1, 1]) { b.box(s * 0.66, F + 0.44, 1.78, 0.54, 0.045, 0.32, 0x8a7a63).box(s * 0.62, F + 0.21, 1.78, 0.07, 0.42, 0.26, TRAM).rod([s * 0.93, F, 2.72], [s * 0.93, F + 0.95, 2.72], 0.02, HRD, 8).rod([s * 0.93, F + 0.95, 2.72], [s * 0.93, F + 0.95, ZZ], 0.018, HRD, 8).rod([s * 0.93, F + 0.95, 2.72], [s * 0.42, F + 0.95, 2.72], 0.018, HRD, 8).rod([s * 0.42, F + 0.95, 2.72], [s * 0.42, F, 2.72], 0.018, HRD, 8).box(s * 0.9, 0.42, 2.3, 0.24, 0.04, 0.5, TRAM).box(s * 0.82, 0.58, 2.1, 0.03, 0.34, 0.03, HRD).box(s * 0.82, 0.58, 2.5, 0.03, 0.34, 0.03, HRD); }
 }
 /** prístrešok: zvislé zvetrané dosky, trámy, sedlová strecha s vetracím nadstavcom */
 function buda(b) {

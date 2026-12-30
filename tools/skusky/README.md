@@ -354,3 +354,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 - `php tools/skusky/cierna.php`: misie Suchý prístav na serveri (podiel, misia pre dvoch, šiesta po piatich, odznak, cena reštartu). Celá jazda: `SADA=cierna VOZIDLO=131 STANICA=Vrútky OB=lahka LAD=700 node tools/skusky/karci-jazda.mjs hcie1`.
 - `node tools/skusky/zaciatok-misie.mjs`: začiatok misie v stanici, kde stojí vlak iného hráča: vedľajšia koľaj, opustený vlak, skúšobný účet, voľná jazda, vlak pri ďalšej zastávke a hláška s menom, keď je všetko obsadené. Asi minútu. Uvoľnenie koľaje na serveri skúša `stan-vlak.php`.
+
+`domino.mjs [misia] [variácia] [priečinok na obrázky]`: Domino a ľudia v Karčiho misiách pri stojacom vlaku (vystúpi, obíde miesta, vráti sa, ľudia nastúpia a vystúpia) a druhý hráč v úlohe Domina. `SADA=laznicky`, `UL=xkar21,xkar33` len niektoré úlohy.
