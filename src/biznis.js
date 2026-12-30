@@ -6,7 +6,7 @@ import { misieHtml, zlatoHtml } from './podiely.js';
 import { spocitaj, stlpce } from './biznis-financie.js';
 import { misieStanic, jeSpecialna, nastavMisieStanic } from './misie-stanic.js';
 
-const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky na depo'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Sýpky'], ['farma', 'Farmy'], ['bana', 'Zlaté bane']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
+const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky na depo'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['bana', 'Zlaté bane']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 
 const IKONA = { depo: '<path d="M4 6h16v13H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3.5 2.2"/><path d="M12 9v7M8.5 12.5h7" stroke="currentColor" stroke-width="2"/>', stanica: '<path d="M4 10 12 5l8 5v10h-6v-5h-4v5H4z"/>', sypka: '<path d="M3 9.5 7.5 6 12 9.5V20H3zM12.8 9.5 17 6l4.5 3.5V20h-8.7z"/>', farma: '<path d="M3 11 7 5h10l4 6v9h-5.5v-7h-7v7H3z"/>', bana: '<path d="M10 4h4l4.5 16h-4v-5a2.5 2.5 0 0 0-5 0v5h-4z"/>' };
 
