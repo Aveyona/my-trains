@@ -1,5 +1,6 @@
 // Vlastné depá hráčov v krajine: vidia ich všetci. Zoznam sa pýta zo servera, len keď je hráč pri niektorom pozemku, potom raz za minútu.
 import * as THREE from 'three';
+import { nastavPripojky, dostavPripojky } from './pripojky.js';
 import { pozemok, POZEMKY, rohy, KOLAJ } from './depo-pravidla.js';
 import { postavDepo, zrusDepo } from './depo-tvary.js';
 import { lampy } from './svetla.js';
@@ -26,7 +27,7 @@ export class VlastneDepa {
   /** zem(x, z) = výška terénu alebo null, kým krajina nie je hotová; h = { url, nizka() } */
   constructor(scene, net, land, world, zem, h) { Object.assign(this, { scene, net, land, world, zem, h }); this.D = new Map(); this.M = new Map(); this.t = this.tN = 0; this.L = []; this.tabule = new SypkyTabule(scene, net, (h.url || '').replace(/pozemky(?=$|[?&])/, 'sypky')); }
   async nacitaj() { this.tN = performance.now(); this.tabule.tN = 0; if (!this.h.url) return; try { const r = await fetch(this.h.url, { credentials: 'same-origin' }); if (r.ok) this.nastav(await r.json()); } catch { /* skúsi sa o minútu */ } }
-  nastav(L) { this.D = new Map((Array.isArray(L) ? L : []).filter((q) => pozemok(q.p)).map((q) => [q.p, { n: q.n, m: q.m, o: q.o.map(([t, x, z, r, v]) => ({ t, x, z, r, v })) }])); this.t = 0; }
+  nastav(L) { this.D = new Map((Array.isArray(L) ? L : []).filter((q) => pozemok(q.p)).map((q) => [q.p, { n: q.n, m: q.m, k: q.k || 0, o: q.o.map(([t, x, z, r, v]) => ({ t, x, z, r, v })) }])); nastavPripojky(Object.fromEntries([...this.D].filter(([, q]) => q.k).map(([k, q]) => [k, q.k]))); if (this.h.pridaj && this.net.raw) dostavPripojky(this.net, this.world, this.land, this.h.pridaj, obnovMiesto); this.t = 0; }
   zrus(k) { const q = this.M.get(k); if (!q) return; for (const v of q.voz) zrusVozidla(v); zrusDepo(q.G); this.scene.remove(q.G); this.M.delete(k); }
   /** na kúpenom pozemku nerastú stromy */
   bezStromov(p, x, z) {
@@ -42,7 +43,7 @@ export class VlastneDepa {
     this.bezStromov(p, x, z); const a = p.u * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), H = new Map(), zem = (X, Z) => { const k = Math.round(X * 4) + ',' + Math.round(Z * 4); let y = H.get(k); if (y === undefined) { y = this.zem(x + X * c - Z * s, z + X * s + Z * c); H.set(k, y === null || y === undefined ? null : y); } return y ?? null; };
     // terén sa spresňuje postupne, preto sa výšky v rohoch objektov porovnávajú každú sekundu
     const V = []; for (const o of D.o) for (const [X, Z] of [...rohy(o), [o.x, o.z]]) { const y = zem(X, Z); if (y === null) return; V.push(Math.round(y * 20)); } const kluc = JSON.stringify(D) + V.join(); let q = this.M.get(p.id);
-    if (!q || q.kluc !== kluc) { this.zrus(p.id); const r = postavDepo(D, p, (X, Z) => zem(X, Z) ?? V[0] / 20, this.world.m.stat); q = { ...r, kluc, voz: [] }; r.G.position.set(x, 0, z); r.G.rotation.y = -a; if (r.lampy.length) { const L = lampy(r.lampy.map(([X, y, Z]) => { const R = 9, h = (i, j) => [X + i * R, (zem(X + i * R, Z + j * R) ?? y - 7.7) + 0.14, Z + j * R]; return [X, y, Z, [h(-1, -1), h(1, -1), h(1, 1), h(-1, 1)]]; })); r.G.add(L); } this.scene.add(r.G); this.M.set(p.id, q); }
+    if (!q || q.kluc !== kluc) { this.zrus(p.id); const r = postavDepo({ ...D, ky: p.y / 100 - this.net.raw.h0 }, p, (X, Z) => zem(X, Z) ?? V[0] / 20, this.world.m.stat); q = { ...r, kluc, voz: [] }; r.G.position.set(x, 0, z); r.G.rotation.y = -a; if (r.lampy.length) { const L = lampy(r.lampy.map(([X, y, Z]) => { const R = 9, h = (i, j) => [X + i * R, (zem(X + i * R, Z + j * R) ?? y - 7.7) + 0.14, Z + j * R]; return [X, y, Z, [h(-1, -1), h(1, -1), h(1, 1), h(-1, 1)]]; })); r.G.add(L); } this.scene.add(r.G); this.M.set(p.id, q); }
     const chce = d < (this.h.nizka() ? VOZIDLA / 2 : VOZIDLA) + (q.voz.length ? 60 : 0); if (chce && !q.voz.length) { for (const k of q.kolaje) { const v = k.v.length && vystav(k); if (v) { q.G.add(v); q.voz.push(v); } } } else if (!chce && q.voz.length) { for (const v of q.voz) zrusVozidla(v); q.voz = []; }
   }
 }

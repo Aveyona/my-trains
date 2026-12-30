@@ -64,7 +64,7 @@ function mytn_let_polia() {
 		$p[ 'let_' . $id ]   = array( $b['n'] . ': zisk za jeden prílet alebo odlet (€)', 0, 1000000, $b['let'] );
 		$p[ 'letov_' . $id ] = array( $b['n'] . ': letov za bežný deň', 1, 3000, $b['letov'] );
 	}
-	return $p;
+	return $p + ( function_exists( 'mytn_lej_polia' ) ? mytn_lej_polia() : array() );
 }
 
 function mytn_let_nast() {
@@ -255,11 +255,11 @@ function mytn_let_stav( $uid ) {
 	foreach ( MYTN_LETISKA as $id => $b ) {
 		$V   = $K[ $id ] ?? array();
 		$r   = current( array_filter( $V, fn( $q ) => (int) $q->user_id === (int) $uid ) );
-		$o[] = array( 'id' => $id, 'n' => $b['n'], 'st' => $b['st'], 'lo' => $b['lo'], 'la' => $b['la'], 'cena' => $n[ 'cena_' . $id ], 'let' => $n[ 'let_' . $id ], 'letov' => $n[ 'letov_' . $id ], 'bezny' => $n[ 'let_' . $id ] * $n[ 'letov_' . $id ], 'caka' => mytn_let_caka( $id ), 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ),
+		$o[] = array( 'id' => $id, 'n' => $b['n'], 'st' => $b['st'], 'lo' => $b['lo'], 'la' => $b['la'], 'cena' => $n[ 'cena_' . $id ], 'let' => $n[ 'let_' . $id ], 'letov' => $n[ 'letov_' . $id ], 'bezny' => $n[ 'let_' . $id ] * $n[ 'letov_' . $id ], 'taxi' => $n[ 'taxi_' . $id ] ?? 0, 'caka' => mytn_let_caka( $id ), 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ),
 			'd' => array_map( fn( $q ) => array( $q->den, (int) $q->pril, (int) $q->odl, (int) $q->eur, (int) $q->skut ), mytn_let_posledne( $id ) ) )
 			+ ( $r ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vykup' => mytn_let_vykup( $r, $n ) ) : array() );
 	}
-	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_LET_CISLA + array( 'zap' => 1 ) );
+	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_LET_CISLA + array( 'zap' => 1, 'jazd' => 1, 'maj' => 1, 'majx' => 1 ) );
 }
 
 function mytn_let_zmaz( $r ) {
@@ -278,9 +278,12 @@ function mytn_let_rest( WP_REST_Request $q ) {
 	$n   = mytn_let_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'letisko', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_let_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
+	$ok  = fn() => mytn_let_stav( $uid ) + array( 'profil' => mytn_profil( $uid ), 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ); // s letiskom sa odomkli alebo zamkli misie
 	if ( 'stav' === $a ) {
 		return mytn_let_stav( $uid );
+	}
+	if ( in_array( $a, array( 'jazdy', 'jazda', 'krok', 'ciel', 'jzrus' ), true ) ) { // taxík na letisko
+		return mytn_lej_rest( $uid, $in, (int) round( microtime( true ) * 1000 ) );
 	}
 	if ( ! isset( MYTN_LETISKA[ $id ] ) ) {
 		return $zle( 'Toto letisko nie je v ponuke.', 400 );

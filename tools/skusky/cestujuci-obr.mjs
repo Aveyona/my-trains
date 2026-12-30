@@ -14,7 +14,7 @@ const srv = http.createServer(async (q, o) => {
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await (await b.newContext({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 2 })).newPage(), chyby = []; g.setDefaultTimeout(90000);
 g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 400))); g.on('console', (m) => { if (/shader|WebGLProgram|not iterable/i.test(m.text())) chyby.push(m.text().slice(0, 600)); });
-await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo&&MYTN.S.ready', null, { timeout: 90000 });
 await g.evaluate(() => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=supr]'), o = [...a.options].find((q) => /rých|expres/i.test(q.textContent)) || a.options[1]; a.value = o.value; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); });
 for (let i = 0; i < 300 && !await g.evaluate('!!(MYTN.S.ready&&MYTN.S.run)'); i++) await g.waitForTimeout(300); await g.waitForTimeout(3000);
 await g.evaluate((q) => { document.querySelector('.mt-help').hidden = true; MYTN.start.preskoc(); MYTN.S.v = 0; MYTN.S.brake = 8; document.querySelector(`[data-m=q] [data-v=${q}]`).click(); MYTN.step(0.05); MYTN.setHour(11); MYTN.act.vlak(); MYTN.S.run = true; }, Q);

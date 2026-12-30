@@ -1,5 +1,6 @@
 // Vlastný rušňovodič v depe: chodí po hale z pohľadu tretej osoby a nastupuje do vystaveného vlaku.
 // Pohľad drží Depo v P (yaw, pitch mení ťahanie myšou alebo prstom), tu sa z neho počíta miesto kamery za postavou. Kadiaľ sa dá ísť, vie src/depo-podlaha.js.
+import { HV } from './modely/vagony/materialy.js';
 import * as THREE from 'three';
 import { smie } from './hala.js';
 import { Dvere } from './dvere.js';
@@ -54,7 +55,7 @@ export class DepoPeso {
     for (let d = 0.3; d <= this.dal + 0.2; d += 0.2) { const b = bod(d); if (!smie(...b) || (b[1] < 4.5 && podl.auto(b[0], b[2], 0.25, V))) { m = Math.max(0.15, d - 0.3); break; } } this.dk = m < this.dk ? m : this.dk + (m - this.dk) * Math.min(1, dt * 5); const b = bod(this.dk); P.x = b[0]; P.y = b[1]; P.z = b[2];
   }
   /** rovnaká uniforma ako pri chôdzi po mape (src/peso.js) */
-  figura() { const M = new THREE.MeshLambertMaterial({ vertexColors: true }), G = (this.fig = sprievodca(M, { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b, prazdne: 1 })); G.rotation.order = 'YXZ'; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); /* tiene v hale sa počítajú len po zmene, preto má postava vlastný */ this.tien = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); this.tien.rotation.x = -Math.PI / 2; this.tien.position.y = 0.015; G.add(this.tien); this.d.scene.add(G); }
+  figura() { const M = HV, G = (this.fig = sprievodca(M, { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b, prazdne: 1 })); G.rotation.order = 'YXZ'; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); /* tiene v hale sa počítajú len po zmene, preto má postava vlastný */ this.tien = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); this.tien.rotation.x = -Math.PI / 2; this.tien.position.y = 0.015; G.add(this.tien); this.d.scene.add(G); }
 
   // ---------------------------------------------------------------- tlačidlá pri dolnom okraji
   lista() {
