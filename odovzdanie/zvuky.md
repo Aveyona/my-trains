@@ -42,6 +42,13 @@ Nič z toho nie je začaté.
 - 750, 756 a 812 zdroj priamo overený nemajú, čísla zodpovedajú príbuzným radom 754, 757 a 813.
 - Neoverené sú 861 a 861.1: zdroje uvádzajú len MAN 588 kW, počet valcov nie. Ostáva 6 (dvanásťvalec).
 
+**Húkačky a vysielačka, návrh z 30. 12. 2026 (hra ich zatiaľ nepoužíva):**
+- `src/hukacka.js`: hlboký tón 370 Hz, vysoký 660 Hz a píšťala, každé zvlášť. Dnes hra hrá naraz súzvuk, pri väčšine radov 370 a 440 alebo 466 Hz, čo je mimo oboch pásiem normy.
+- Overené: pásma 320–430 a 590–760 Hz pre EN 15153-2 (railwaynews.net), tóny 370 a 660 Hz (katalóg Zöllner Makrofon), oddelený nízky a vysoký tón a píšťala (návod k 742.71, zofsmost.mzf.cz; nízky tón pedálom).
+- Odhad: farba tónu, nábeh, výška píšťaly a rozdiely medzi radmi. So skutočnou nahrávkou slovenského rušňa neporovnané.
+- `src/radio-zvuk.js`: kliknutie, šum počas hovoru, dozvuk a zafarbenie hlasu. Hlas, ktorý číta prehliadač, sa zafarbiť nedá.
+- Majiteľ si má ukážky najprv vypočuť, až potom sa napoja.
+
 ## 4. Kde čo je
 | Súbor | Obsah |
 |---|---|
