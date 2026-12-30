@@ -321,6 +321,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec' ), true ) ) {
 		return mytn_listok_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_vezie_rest' ) && in_array( $a, array( 'vezpozvi', 'vezodp', 'vezrec' ), true ) ) {
+		return mytn_vezie_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_stali_rest' ) && in_array( $a, array( 'stalinfo', 'stalkrok' ), true ) ) {
 		return mytn_stali_rest( $uid, $in, $now );
 	}
