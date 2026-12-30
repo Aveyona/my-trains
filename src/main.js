@@ -98,6 +98,7 @@ import { Zima } from './zima.js';
 import { PodVlakom } from './podvlakom.js';
 import { Odvolanie } from './odvolanie.js';
 import { Rusnovodic } from './rusnovodic.js';
+import { Vycvik } from './vycvik.js';
 import { LesPraca } from './les-praca.js';
 import { Vrtulnik } from './vrtulnik.js';
 import { Poskodenie } from './poskodenie.js';
@@ -879,6 +880,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   // ------------------------------------------------------------ pešo po mape
   const dvereV = cestujuci.dvereV = new Dvere({ snd, cam, zem: (x, z, y) => (peso ? peso.podlaha(x, z, y) : null), vnutri: () => (!S.run ? null : peso.on ? (peso.vo && peso.vo.cab ? { G: peso.G(), C: peso.vo.cab } : null) : S.view === 0 && !vlak.car && SPEC.osob ? { G: diel(), C: cab } : null) }); vlak.dvereV = dvereV; const dvereO = new DvereOnline({ dvere: dvereV, online: () => online, ai, spr, ja: () => ({ id: S.sleduj || (CFG.hrac && CFG.hrac.id), L: loco, V: vlak }) });
   const rv = new Rusnovodic({ app, hrac: CFG.hrac, esc, toast: (t, c) => toast(t, c), posli: (u, b) => posli(u, b), profil: (p) => { M('prof').innerHTML = profilHtml(p, CFG.hrac.meno, esc); }, jazdi: () => S.run || odvol.on, vyhod: () => { if (jazdim() && (S.online || S.plne)) odvol.h.menu(); } });
+  new Vycvik({ app, hrac: CFG.hrac, esc, toast: (t, c) => toast(t, c), posli: (u, b) => posli(u, b), profil: (p) => { M('prof').innerHTML = profilHtml(p, CFG.hrac.meno, esc); } });
   const odvol = new Odvolanie({ app, esc, menu: () => { if (oknoOn) oknoOn.hidden = true; if (okno3) okno3.parentNode.hidden = true; poSled = null; store.set('jazda', null); if (jazdim()) { peso.zrus(); bezRozl = true; M('leave').onclick(); bezRozl = false; } else { S.run = S.online = false; S.havaria = null; S.plne = 0; if (online) online.stop(); openMenu(); } menu.querySelectorAll('[data-m=posl]').forEach((q) => q.remove()); store.set('jazda', null); } });
   const podV = new PodVlakom({ app, snd, api: () => nasl.h.api(), profil: (p) => nasl.h.profil(p), koniecMisie: () => nasl.h.koniecMisie(), toast: (t, c) => toast(t, c), menu: () => { peso.zrus(); store.set('jazda', null); M('leave').click(); store.set('jazda', null); } });
   const spoluhr = new Spoluhraci({ S, scene, net, ces: cestujuci, center, cam, look, vlak, ai, spr, peso: () => peso, online: () => online, ja: () => (CFG.hrac && CFG.hrac.id) || 0, loco: () => loco, cab: () => cab, diel: () => diel() });
