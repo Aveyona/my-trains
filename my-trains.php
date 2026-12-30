@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 0.619.0
+ * Version: 0.620.0
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '0.619.0';
+const MYTN_VERSION = '0.620.0';
 define( 'MYTN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYTN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -78,6 +78,9 @@ require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách pancierových vlakov
+require_once MYTN_DIR . 'includes/korytnica.php'; // Korytnička: prepínač a misie
+require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na kúpu
+require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch

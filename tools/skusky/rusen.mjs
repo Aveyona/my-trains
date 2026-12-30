@@ -1,6 +1,7 @@
 // Obrázky rušňa v depe zvonku aj z kabíny; so slovom „stierace“ najprv odmeria roviny stieračov (to isté čo tools/stierace.py) a zapíše data/stierace.json.
 // node tools/skusky/rusen.mjs 730 /tmp/obr "e:9,3.4,-9,0,2,-1;k:0.6,3.2,0.5,0,-0.2" [stierace]
 //   Namiesto pohľadov slovo „jazda“: krátky rozbeh a brzdenie na trati, s OBRAZ=1 aj obrázok z kabíny, s POHLAD=1 zvonku zblízka, HODINA=12 = denná doba (o minútu dlhšie).
+//   VOZ=KOB,KOZ = za rušeň pripojí vozne, krytým otvorí dvere na pravej strane.
 //   e: kamera x,y,z a bod, na ktorý sa pozerá (vlastné súradnice rušňa); k: postoj v kabíne x,y,z, otočenie, sklon. Treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču.
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id, kam, pohlady = '', st] = process.argv.slice(2);
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
-const KUP = ['elektraren', '3202'].includes(id); if (KUP) CFG.hrac.garaz = { vozidla: [{ kod: id + 'q1', typ: id, rusen: 1, cena: 99000, op: Array(11).fill(0), casti: [], oprava: 0, d: {} }], pozicane: [], supravy: [], ceny: {}, vykup: 0.7 }; // v ponuke je len pre toho, kto ju má
+const KUP = ['elektraren', '3202', 'u37', 't47'].includes(id); if (KUP) CFG.hrac.garaz = { vozidla: [{ kod: id + 'q1', typ: id, rusen: 1, cena: 99000, op: Array(11).fill(0), casti: [], oprava: 0, d: {} }], pozicane: [], supravy: [], ceny: {}, vykup: 0.7 }; // v ponuke je len pre toho, kto ju má
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
@@ -30,7 +31,7 @@ if (pohlady === 'jazda') {
   if (process.env.OBRAZ) { for (const [k, pohlad] of [[1, +(process.env.POHLAD || 0)]]) { await g.evaluate(([v, h]) => { const M = MYTN; M.S.view = v; M.S.brake = 0; M.S.power = 6; if (v && M.look) { M.look.dist = 7; M.look.op = 0.12; M.look.oy = 0.9; } document.querySelector('.mt-help').hidden = true; if (h) M.setHour(+h); for (let i = 0; i < 90; i++) { M.step(0.05); if (i % 9 === 0) M.draw(); } }, [pohlad, process.env.HODINA]); await g.evaluate(async () => { const M = MYTN, r = M.depo.h.renderer; for (let i = 0; i < 60; i++) { M.step(0.05); M.draw(); await new Promise((q) => setTimeout(q, 80)); if (i > 25 && !r.poslCaka) break; } }); await g.screenshot({ path: `${kam}-jazda${k}.jpg`, type: 'jpeg', quality: 90 }); } }
 } else if (pohlady) {
   await g.evaluate(() => { window.requestAnimationFrame = () => 0; const d = MYTN.depo, t = (n, f) => { const a = performance.now(); f(); console.log(n, Math.round(performance.now() - a), 'ms'); }; t('hala', () => { if (!d.scene) d.postav(); }); t('otvoriť', () => d.otvor()); if (d.pesi) d.pesi.on = false; }); // priamo, bez obrazovky načítania, ktorá chybu len oznámi v hre
-  await g.evaluate((id) => { window.requestAnimationFrame = () => 0; const d = MYTN.depo; d.vystav({ r: 1, id }); d.krok(0.016); d.kresli(); }, id);
+  await g.evaluate(([id, voz]) => { window.requestAnimationFrame = () => 0; const d = MYTN.depo; d.vystav(voz ? { voz: voz.split(','), rus: id } : { r: 1, id }); d.krok(0.016); if (voz) for (const w of d.vlak.voz) if (w.kr) d.vlak.constructor.kryt(w, { s: 1, z: 0 }, 1e9); d.kresli(); }, [KUP ? id + 'q1' : id, process.env.VOZ || '']);
   let dnu = 0, n = 0;
   for (const p of pohlady.split(';')) {
     const [t, v] = [p[0], p.slice(2).split(',').map(Number)];

@@ -282,6 +282,11 @@ function mytn_vlast_priemysel( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'priemysel', $s, $hlas, 'Priemyselné podniky, ktoré si hráči kúpili. Ten istý podnik môže mať viac hráčov, každý má svoj zárobok a svoje miesta pre vlaky. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z jeho podniku alebo mu dovezie surovinu.', array( 'Kúpené podniky', 'Vlaky s nákladom', 'Podniky zarobili' ), 'Zatiaľ si nikto podnik nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
 }
 
+/** Kúpele Korytnica. */
+function mytn_vlast_kupele( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'kupele', $s, $hlas, 'Hráči, ktorí si kúpili kúpele Korytnica. Každý hráč ich môže mať raz a má vlastný zárobok z vlakov s minerálnou vodou a s hosťami. Nový majiteľ dostane pri prevode aj parný rušeň, pôvodnému jeho rušeň ostane.', array( 'Majitelia', 'Vlaky s vodou a hosťami', 'Kúpele zarobili' ), 'Zatiaľ si kúpele nikto nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
+}
+
 /** Letiská hráčov. */
 function mytn_vlast_letiska( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'letisko', $s, $hlas, 'Letiská, ktoré si hráči kúpili. To isté letisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne podľa skutočných letov.', array( 'Kúpené letiská', 'Vyplatené dni', 'Letiská zarobili' ), 'Zatiaľ si nikto letisko nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
@@ -403,7 +408,7 @@ function mytn_vlast_detail( $r, $hlas ) {
 	}
 	mytn_rv_hlaska( $hlas );
 	$z = mytn_vlast_zarobky()[ (int) $r->id ] ?? array( 'spolu' => 0, 'd30' => 0 );
-	$d = mytn_poz_ma( $r, 'kanc' ) ? mytn_rv_eur( mytn_poz_denne( $r->poz ) ) . ' za deň s dokončenou jazdou' : 'nezarába, chýba kancelária';
+	$d = mytn_poz_ma( $r, 'kanc' ) ? mytn_rv_eur( mytn_poz_denne( $r->poz, $r->plat ) ) . ' za deň s dokončenou jazdou' : 'nezarába, chýba kancelária';
 	$b = fn( $co, $n, $t = '' ) => '<a class="button' . $t . '" href="' . esc_url( mytn_vlast_url( $r->id, $co ) ) . '">' . $n . '</a>';
 	echo '<div class="vl-h">' . $b( 'prevod', 'Previesť na iného hráča', ' button-primary' ) . $b( 'nazov', 'Premenovať' ) . ( $r->skry ? $b( 'ukaz', 'Znova ukázať v hre' ) : $b( 'skry', 'Skryť v hre' ) ) . $b( 'odober', 'Odobrať depo' ); // phpcs:ignore WordPress.Security.EscapeOutput
 	echo ( $m ? '<a class="button" target="_blank" rel="noopener" href="' . esc_url( sprintf( 'https://www.openstreetmap.org/?mlat=%1$.6F&mlon=%2$.6F#map=18/%1$.6F/%2$.6F', $m['la'] / 1e7, $m['lo'] / 1e7 ) ) . '">Miesto na mape</a>' : '' ) . '</div>';

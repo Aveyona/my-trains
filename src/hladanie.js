@@ -6,7 +6,8 @@ export const kmt = (d) => (d < 950 ? Math.round(d / 50) * 50 + ' m' : (d / 1000)
 const dl = (a, b) => Math.hypot((a.lon - b.lon) / 1e7 * 111320 * Math.cos(a.lat / 1e7 * Math.PI / 180), (a.lat - b.lat) / 1e7 * 111200);
 
 export class Hladanie {
-  constructor(net, url) { this.net = net; this.url = url; this.O = null; this.S = net.stations.map((s, i) => ({ n: s.name, f: fold(s.name), i })); }
+  constructor(net, url) { this.net = net; this.url = url; this.O = null; }
+  get S() { return this.net.stations.map((s, i) => ({ n: s.name, f: fold(s.name), i })).filter((s) => s.f); }
   /** načíta obce; hotovo sa zavolá, len keď pribudli */
   nacitaj(hotovo) {
     if (this.O || !this.url) return; if (this.p) { this.p.then((ok) => ok && hotovo()); return; }

@@ -1,5 +1,6 @@
 // Trh pri stanici: cez víkend od rána stoja na tráve pri väčšej stanici stánky, predavači a ľudia s taškami. Ráno sa z dodávok vykladá tovar.
 // Kde a kedy je, vychádza zo stanice a z dátumu, takže všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js), tu sú stánky, debny a dodávky.
+import { naPozemku } from './mimo-pozemkov.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { nah, cislo, skDatum } from './plan-aut.js';
@@ -33,7 +34,7 @@ export class Trh {
   /** rovná voľná tráva pri stanici: { x, z, a } | false | null = krajina ešte nie je */
   miesto(i) {
     const { net, land, world, ces } = this.h, s = net.stations[i], b = world.buildings.filter((q) => q.st === i && q.pts).sort((p, q) => q.r - p.r)[0], X = b ? b.c[0] : s.x, Z = b ? b.c[1] : s.z, r0 = b ? b.r : 8, h = cislo(ces.klStanice(i), 841); let nic = false;
-    for (let k = 0; k < 90; k++) { const r = r0 + 8 + (k / 90) * 75, u = nah(h, 1) * 6.283 + k * 2.39996, x = X + Math.cos(u) * r, z = Z + Math.sin(u) * r, a = Math.atan2(X - x, Z - z) + 1.5708; if (net.near(x, z, 20) < 15) continue; const v = plocha(this.h, x, z, a, -11, 6, 4.2, 0.42); if (v === null) nic = true; else if (v) return { x, z, y: land.y(x, z, 0), a }; } return nic ? null : false;
+    for (let k = 0; k < 90; k++) { const r = r0 + 8 + (k / 90) * 75, u = nah(h, 1) * 6.283 + k * 2.39996, x = X + Math.cos(u) * r, z = Z + Math.sin(u) * r, a = Math.atan2(X - x, Z - z) + 1.5708; if (net.near(x, z, 20) < 15 || naPozemku(net, x, z, 12)) continue; const v = plocha(this.h, x, z, a, -11, 6, 4.2, 0.42); if (v === null) nic = true; else if (v) return { x, z, y: land.y(x, z, 0), a }; } return nic ? null : false;
   }
   W(m, u, v) { const c = Math.cos(m.a), s = Math.sin(m.a); return [m.x + u * c + v * s, m.z - u * s + v * c]; }
   postav(i, q, den) {
