@@ -333,3 +333,111 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE cas < %d", $now - MYTN_VOZNE_DNI * DAY_IN_SECONDS * 1000 ) ); // phpcs:ignore WordPress.DB
 	return array( 'id' => $id );
 }
+
+const MYTN_PRIS_MS = 40000; // koľko čaká žiadosť o prisadnutie na odpoveď vodiča
+
+/** Kód vozidla, ktoré si hráč kúpil (napr. 350q1a). */
+function mytn_je_kupene( $d ) {
+	foreach ( array_merge( array( $d['rus'] ?? '' ), (array) ( $d['voz'] ?? array() ) ) as $k ) {
+		if ( mytn_garaz_cislo( $k ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** Vlak iného hráča, ktorý stojí v stanici a hráč ho vidí vo výbere online jazdy: prevzatie prázdneho a prosba o prisadnutie do obsadeného. */
+function mytn_stanvlak_rest( $uid, $in, $now ) {
+	global $wpdb;
+	$a   = $in['akcia'];
+	$h   = (int) ( $in['hrac'] ?? 0 );
+	$th  = $wpdb->prefix . 'mytn_hraci';
+	$ts  = $wpdb->prefix . 'mytn_spravy';
+	$zle = function ( $t, $s = 409 ) {
+		return new WP_Error( 'stanvlak', $t, array( 'status' => $s ) );
+	};
+	$vlak = function ( $id ) use ( $wpdb, $th, $now ) { // len živý vlak, ktorý stojí; po výpadku vodiča tu nie je a čaká naňho includes/navrat.php
+		$r = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas, rezim FROM $th WHERE user_id = %d AND cas > %d", $id, $now - MYTN_ZIVY * 1000 ) ); // phpcs:ignore WordPress.DB
+		$d = $r ? json_decode( $r->data, true ) : null;
+		return $d && abs( $d['v'] ) <= 0.1 ? array( $d, $r ) : null;
+	};
+
+	if ( 'prisadniodp' === $a ) { // odpoveď vodiča; h = kto sa pýta
+		$z = get_transient( 'mytn_pris_' . $uid );
+		if ( ! $z || $z['od'] !== $h || $now - $z['cas'] > MYTN_PRIS_MS || 'caka' !== $z['stav'] ) {
+			return $zle( 'Hráč už na odpoveď nečaká.' );
+		}
+		if ( ! empty( $in['ano'] ) && ! $vlak( $uid ) ) {
+			return $zle( 'Prisadnúť sa dá, len keď vlak stojí.' );
+		}
+		$z['stav'] = empty( $in['ano'] ) ? 'nie' : 'ano';
+		set_transient( 'mytn_pris_' . $uid, $z, 120 );
+		if ( empty( $in['ano'] ) ) {
+			set_transient( 'mytn_prisn_' . $h . '_' . $uid, 1, 5 * MINUTE_IN_SECONDS ); // odmietnutý sa hneď znova nepýta
+		}
+		return array( 'ok' => true );
+	}
+	if ( 'prisadnistav' === $a || 'prisadnizrus' === $a ) {
+		$z = get_transient( 'mytn_pris_' . $h );
+		if ( ! $z || $z['od'] !== $uid ) {
+			return array( 'stav' => 'nic' );
+		}
+		if ( 'prisadnizrus' === $a ) {
+			delete_transient( 'mytn_pris_' . $h );
+			return array( 'stav' => 'nic' );
+		}
+		if ( 'caka' === $z['stav'] ) {
+			return array( 'stav' => $now - $z['cas'] > MYTN_PRIS_MS ? 'vyprsalo' : 'caka' );
+		}
+		delete_transient( 'mytn_pris_' . $h ); // súhlas platí raz
+		return array( 'stav' => $z['stav'] );
+	}
+
+	$v = $h !== $uid ? $vlak( $h ) : null;
+	if ( ! $v ) {
+		return $zle( 'Vlak tu už nestojí.' );
+	}
+	list( $d, $r ) = $v;
+	if ( ! empty( $d['zav'] ) ) {
+		return $zle( 'Tento hráč ide preteky na čas.' );
+	}
+	if ( 'prisadni' === $a ) {
+		$z = get_transient( 'mytn_pris_' . $h );
+		if ( get_transient( 'mytn_prisn_' . $uid . '_' . $h ) ) {
+			return $zle( 'Tento hráč ťa pred chvíľou odmietol. Skús to neskôr alebo vyber iný vlak.', 429 );
+		}
+		if ( $z && 'caka' === $z['stav'] && $now - $z['cas'] < MYTN_PRIS_MS ) {
+			return $zle( $z['od'] === $uid ? 'Na odpoveď ešte čakáš.' : 'Vodič práve odpovedá inému hráčovi, skús to o chvíľu.', 429 );
+		}
+		if ( $now - (int) get_transient( 'mytn_prisz_' . $uid ) < 15000 || mytn_hav_casto( 'prisadni', $uid, 20 ) ) {
+			return $zle( 'Pýtaš sa priveľmi často, chvíľu počkaj.', 429 );
+		}
+		set_transient( 'mytn_prisz_' . $uid, $now, 60 );
+		set_transient( 'mytn_pris_' . $h, array( 'od' => $uid, 'cas' => $now, 'stav' => 'caka' ), 120 );
+		$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $h, 'typ' => 'prisadni', 'text' => '', 'ciel' => -1, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		return array( 'ok' => true, 'ms' => MYTN_PRIS_MS );
+	}
+	// stanprevezmi: prázdny vlak
+	if ( 'online' !== $r->rezim || ! empty( $d['rob'] ) || $now - (int) ( $d['sod'] ?? $now ) < MYTN_VOZNE_NECINNY * 1000 ) {
+		return $zle( 'Vo vlaku je vodič. Môžeš ho požiadať o prisadnutie.' );
+	}
+	if ( mytn_je_kupene( $d ) ) {
+		return $zle( 'Vlak patrí hráčovi ' . mytn_meno( $h ) . ', má v ňom vozidlá zo svojho depa.', 423 );
+	}
+	if ( empty( $d['P'] ) || ! array_filter( mytn_stanice_siet(), function ( $s ) use ( $d ) {
+		return mytn_vzd( $s[1] / 1e7, $s[2] / 1e7, $d['x'], $d['y'] ) <= 1.5;
+	} ) ) {
+		return $zle( 'Vlak nestojí v stanici.' );
+	}
+	if ( mytn_hav_casto( 'stanp', $uid, 12 ) ) {
+		return $zle( 'Prevzal si priveľa vlakov, skús to neskôr.', 429 );
+	}
+	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE user_id = %d AND cas = %d", $h, (int) $r->cas ) ) ) { // phpcs:ignore WordPress.DB
+		return $zle( 'Vlak sa práve pohol alebo ho prevzal niekto iný, skús to znova.' );
+	}
+	// misia sa ruší bez odmeny, nový vodič dostane len vlak: odmena sa nedá získať dvakrát
+	$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $h, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $h, 'typ' => 'odtiahnute', 'text' => 'prevzal', 'ciel' => -1, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+	mytn_server_ohlas( true );
+	return array( 'ok' => true, 'd' => array_intersect_key( $d, array_flip( array( 'e', 's', 'd', 'f', 'x', 'y', 'P', 'c', 'cs', 'voz', 'nl', 'rus' ) ) ) );
+}

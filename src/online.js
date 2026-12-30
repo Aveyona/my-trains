@@ -1,4 +1,5 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
+import { STANV } from './stan-vlak.js';
 import { kde } from './miesta-nakladky.js';
 import { DLHA } from './dlha-trasa.js';
 import { navodMisie } from './navod.js';
@@ -280,9 +281,9 @@ export class Online {
   // ---------------------------------------------------------------- vysielačka
   radio(kto, text, odp, nie, T) { this.h.radio.prijmi(kto, text, odp, nie, T); }
   sprava(m) {
-    if (m.typ === 'odtiahnute') { if (!this.h.S.run || this.h.S.havaria) return; const K = this.h.karta(); this.h.koniecJazdy(); this.stop(); K.innerHTML = `<h2>Tvoj vlak odtiahli</h2><p>Dlho stál bez pohybu, preto si ho pripojil hráč <b>${this.h.esc(m.meno)}</b> a odtiahol ho z trate.</p><div class="go"><button class="main" data-d>Vybrať iný vlak</button></div>`; K.querySelector('[data-d]').onclick = () => this.vstup(K); return; }
+    if (m.typ === 'odtiahnute') { if (!this.h.S.run || this.h.S.havaria) return; const K = this.h.karta(); this.h.koniecJazdy(); this.stop(); K.innerHTML = `<h2>Tvoj vlak ${m.text === 'prevzal' ? 'prevzal iný hráč' : 'odtiahli'}</h2><p>Dlho stál bez pohybu, preto ${m.text === 'prevzal' ? `ho prevzal hráč <b>${this.h.esc(m.meno)}</b>.` : `si ho pripojil hráč <b>${this.h.esc(m.meno)}</b> a odtiahol ho z trate.`}</p><div class="go"><button class="main" data-d>Vybrať iný vlak</button></div>`; K.querySelector('[data-d]').onclick = () => this.vstup(K); return; }
     if (m.typ === 'vys' || m.typ === 'vysm') return this.h.radio.cudzia(m);
-    if (this.h.spol.sprava(m)) return; if (/^nastup/.test(m.typ)) return this.h.nastup(m);
+    if (this.h.spol.sprava(m)) return; if (/^nastup/.test(m.typ)) return this.h.nastup(m); if (m.typ === 'prisadni') return this.otazkaPrisadnut(m);
     if (m.typ === 'odpoved') { this.zapis(m.meno, m.text); this.h.snd.radio(0.6); return; } if (this.cp && this.cp.zav && (m.typ === 'trasa' || m.typ === 'misia')) return this.posli({ typ: 'odpoved', text: 'Idem preteky na čas, inú trasu teraz neberiem.' }); if (!this.h.S.online && m.typ === 'trasa') { const T = this.trasaDo(m.ciel); if (!T || !T.length) { this.posli({ typ: 'odpoved', text: 'Do stanice ' + this.meno(m.ciel) + ' sa týmto smerom nedostanem.' }); return this.radio(m.meno, 'Trasa do stanice ' + this.meno(m.ciel) + ', ale týmto smerom k nej koľaj nevedie.'); } return this.radio(m.meno, `Trasa do stanice ${this.meno(m.ciel)}. ${m.text || ''}`, () => { this.h.trasa(T); this.posli({ typ: 'odpoved', text: 'Rozumiem, idem do stanice ' + this.meno(m.ciel) + '.' }); }); }
     if (m.typ === 'misia') { const u = this.uzolVpredu(), c = u && this.m && cestaStanic(this.m.g, u.k, m.ciel), voz = this.h.vlak.voz.map((v) => v.t.m.id), dr = this.typMisie(voz, c); if (!c) return this.posli({ typ: 'odpoved', text: 'Misiu nemôžem vziať, týmto smerom sa tam nedostanem.' }); const o = odhad(dr, c[c.length - 1].d);
       return this.radio(m.meno, `Ponúkam misiu: ${DRUHY[dr].n} do stanice ${this.meno(m.ciel)}, ${km(c[c.length - 1].d)}, odmena ${suma(this.eurNoc(this.eurObt(o.eur), Date.now(), Date.now() + c[c.length - 1].d / 18 * 1000))} a ${o.xp} XP. ${m.text || ''}`, async () => { if (!this.h.S.online) { this.h.S.online = true; this.rezim = 'online'; } this.sprava({ ...m, typ: 'trasa', ticho: 1 }); if (!this.cp) return; try { const v = u.d === 0 && this.h.S.stopped >= 0 ? this.h.S.stopped : u.st, q = await this.api({ akcia: 'prijat', druh: dr, zac: v === m.ciel ? c[0].k >> 1 : v, ciel: m.ciel, plan: this.cp.body[this.cp.body.length - 1].pr, ponuka: m.id, ...this.obtApi(), ...this.nocApi() }); this.cp.misia = { id: q.id, nazov: DRUHY[dr].n + ' do stanice ' + this.meno(m.ciel), eur: q.peniaze, xp: q.xp, ob: q.ob, st: 1 }; if (this.h.novaMisia) this.h.novaMisia(); this.cp.vyn = this.cp.ryc = 0; this.cpPanel(); this.posli({ typ: 'odpoved', text: 'Misiu prijímam, idem do stanice ' + this.meno(m.ciel) + '.' }); } catch (x) { this.h.toast(this.h.esc(x.message), 'bad'); } }, () => this.posli({ typ: 'odpoved', text: 'Misiu teraz neberiem.' })); }
@@ -394,5 +395,5 @@ export class Online {
   }
 
 }
-Object.assign(Online.prototype, ZAVOD, VYBER, JO, ZMENA, OBT, NOCNY, DLHA, DALSIA);
+Object.assign(Online.prototype, ZAVOD, VYBER, JO, STANV, ZMENA, OBT, NOCNY, DLHA, DALSIA);
 const F = '"Segoe UI", system-ui, sans-serif', UZ = new Set(['Bratislava hlavná stanica', 'Trnava', 'Trenčín', 'Žilina osobná stanica', 'Liptovský Mikuláš', 'Poprad-Tatry', 'Košice', 'Prešov', 'Banská Bystrica', 'Zvolen osobná stanica', 'Nitra', 'Nové Zámky', 'Lučenec', 'Humenné', 'Prievidza', 'Čadca']);
