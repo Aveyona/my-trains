@@ -5,19 +5,21 @@
 import * as THREE from 'three';
 import { stredne } from './dvojica.js';
 import { Ludia, sprievodca } from './modely/vagony/ludia.js';
-import { HM } from './modely/vagony/materialy.js';
+import { HM, HV } from './modely/vagony/materialy.js';
 import { PODLAHA } from './vlak.js';
 
 const OKO = 1.66, SED = 1.2, VONKU = 500, DNU = 120, NAJ = 16, ODEV = { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b };
 /** cestujúci majú civilné oblečenie, každý hráč stále rovnaké; sprievodca a rušňovodič uniformu */
-const CIVIL = [[0x9a3b2c, 0x2b3a55], [0x2f6b4f, 0x23262b], [0xc98a1b, 0x35415a], [0x6b3f7a, 0x2a2c33], [0x2b7a9b, 0x4a4036]].map(([hore, dole]) => ({ hore, dole, ciapka: 0, uniforma: 0 })), odev = (q) => (q.k && !q.spr ? CIVIL[q.id % CIVIL.length] : ODEV);
+const CIVIL = [[0x9a3b2c, 0x2b3a55], [0x2f6b4f, 0x23262b], [0xc98a1b, 0x35415a], [0x6b3f7a, 0x2a2c33], [0x2b7a9b, 0x4a4036]], PLET = [0xe8b896, 0xdca683, 0xf0c6a6, 0xe3b08c], VLASY = [0x2a1c14, 0x4a3020, 0x6b4a2c, 0xb08a50, 0x16120f], KTO = new Map();
+/** podoba hráča podľa jeho čísla: tvár, vlasy aj oblečenie má u všetkých hráčov stále rovnaké */
+const podoba = (id, civ) => { const k = (civ ? 'c' : 'u') + id; let o = KTO.get(k); if (!o) { const [hore, dole] = CIVIL[id % CIVIL.length], n = Math.imul(id + 7, 0x9E3779B1) >>> 0; KTO.set(k, (o = { ...(civ ? { hore, dole, ciapka: 0, uniforma: 0, civil: 1 } : { ...ODEV, uniforma: 1 }), id, plet: PLET[n % 4], vlasy: VLASY[(n >>> 4) % 5], sem: (n >>> 8) / 16777216 })); } return o; }, odev = (q) => podoba(q.id, !!(q.k && !q.spr));
 /** oblečenie hráča, ktorý hrá ako cestujúci: rovnaké, v akom ho vidia ostatní */
-export const civil = (id) => CIVIL[id % CIVIL.length];
+export const civil = (id) => podoba(id, true), vUniforme = (id) => podoba(id, false);
 const v = new THREE.Vector3(), q0 = new THREE.Vector3(), q1 = new THREE.Vector3();
 const kam = (dx, dz) => Math.atan2(-dx, -dz), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a)), z2 = (n) => +n.toFixed(2);
 const POLOHA = [null, 'sedi', 'lezi'], GEO = {};
 /** sediaca (počiatok v očiach) alebo ležiaca postava, sieť je spoločná pre všetkých */
-function telo(k, o = ODEV) { const c = k; k = k + ':' + o.hore; if (!GEO[k]) { const L = new Ludia(77, true); if (c === 1) L.sedi(0, -SED, 0.02, 0, 'nic', { zena: false, plet: 0xe0ae8a, vlasy: 0x5a4636, topanky: 0x111111, plesaty: false, okuliare: false, sluch: false, m: 1, uniforma: 1, ...o }); else L.lezi(0, 0, 0); GEO[k] = L.build(); } const m = new THREE.Mesh(GEO[k], HM); m.name = POLOHA[c]; return m; }
+function telo(k, o) { const c = k; k = k + ':' + o.id + ':' + o.uniforma; if (!GEO[k]) { const L = new Ludia(77); if (c === 1) L.sedi(0, -SED, 0.02, 0, 'nic', { zena: false, plet: 0xe0ae8a, vlasy: 0x5a4636, topanky: 0x111111, plesaty: false, okuliare: false, sluch: false, m: 1, uniforma: 1, ...o }); else L.lezi(0, 0, 0, o); GEO[k] = L.build(); } const m = new THREE.Mesh(GEO[k], HM); m.name = POLOHA[c]; return m; }
 function menovka(t, max = 24) {
   const c = document.createElement('canvas'), F = '600 34px Arial'; let g = c.getContext('2d'); g.font = F; t = t.length > max ? t.slice(0, max - 1) + '…' : t; c.width = Math.ceil(g.measureText(t).width) + 28; c.height = 50; g = c.getContext('2d'); g.font = F; g.fillStyle = 'rgba(14,20,30,.62)'; g.beginPath(); g.roundRect(0, 0, c.width, 50, 12); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 14, 27);
   const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthWrite: false, fog: false })); s.scale.set(0.17 * c.width / 50, 0.17, 1); s.renderOrder = 6; return s;
@@ -25,7 +27,7 @@ function menovka(t, max = 24) {
 
 export class Spoluhraci {
   /** h = { S, scene, net, ces, center, cam, vlak, ai, spr, peso(), online(), ja() → id hráča, loco(), cab(), diel() = časť rušňa, v ktorej hráč je } */
-  constructor(h) { this.h = h; this.P = new Map(); this.tK = 0; this.kl = ''; this.mat = new THREE.MeshLambertMaterial({ vertexColors: true }); }
+  constructor(h) { this.h = h; this.P = new Map(); this.tK = 0; this.kl = ''; this.mat = HV; }
 
   // ---------------------------------------------------------------- vlaky, ktoré poznajú aj ostatní
   /** diely vlaku od čela; otoc = rušeň sa vedie zozadu, L.body je vtedy zadný diel */

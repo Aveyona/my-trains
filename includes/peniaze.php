@@ -90,6 +90,29 @@ function mytn_zaplat( $uid, $eur, $druh = 'ine', $popis = '', $raz = null ) {
 	return $ok;
 }
 
+/**
+ * Požiadavky jedného hráča na kúpu a predaj idú po jednej: $co() sa spustí, až keď skončí predošlá.
+ * Kúpa zapíše vec skôr, ako ju zaplatí; bez tohto by sa dala v druhom okne predať ešte nezaplatená. Zámok drží databáza a pri páde požiadavky ho sama uvoľní.
+ */
+function mytn_po_jednom( $uid, $co ) {
+	global $wpdb;
+	$zam = 'mytn_hrac_' . substr( md5( DB_NAME . $wpdb->prefix ), 0, 12 ) . '_' . (int) $uid; // databázový server môže mať viac webov
+	if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $zam ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'mytn_caka', 'Tvoja predošlá požiadavka sa ešte spracúva. Skús to o chvíľu znova.', array( 'status' => 409 ) );
+	}
+	try {
+		return $co();
+	} finally {
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $zam ) ); // phpcs:ignore WordPress.DB
+	}
+}
+
+/** To isté pre adresu s kúpou a predajom. Samotné čítanie stavu nečaká. */
+function mytn_rest_po_jednom( $q, $f ) {
+	$in = json_decode( $q->get_body(), true );
+	return 'stav' === ( is_array( $in ) ? $in['akcia'] ?? '' : '' ) ? $f( $q ) : mytn_po_jednom( get_current_user_id(), fn() => $f( $q ) );
+}
+
 /** Strhne najviac toľko, koľko hráč má. Vráti, koľko sa naozaj strhlo. */
 function mytn_z_uctu( $uid, $eur, $druh, $popis = '' ) {
 	global $wpdb;

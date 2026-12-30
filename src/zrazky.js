@@ -7,7 +7,7 @@ const v = new THREE.Vector3(), POL = 1.45, DRUH = { 4: 'autobus', 11: 'motorka',
 /** druh vozidla pre vyšetrovanie a poškodenie rušňa */
 export const druhAuta = (k) => DRUH[k] || 'auto';
 export class Zrazky {
-  /** h = { S, loco(), spec(), vlak(), cars, ces, snd, stalo(co, v), cudzie() = [{ g, V, L, meno, gvd alebo hrac }], staloCudzi(vlak, co, v), hmota() = kg vlaku hráča, scene, nic(), zvuk(), slabe(), uid, miesto(lon, lat) → [x, z],
+  /** h = { S, loco(), spec(), vlak(), cars, ces, snd, stalo(co, v), cudzie() = [{ g, V, L, meno, gvd alebo hrac, v = rýchlosť, ktorú vlak posiela }], staloCudzi(vlak, co, v), hmota() = kg vlaku hráča, scene, nic(), zvuk(), slabe(), uid, miesto(lon, lat) → [x, z],
    *  autaHracov() = [{ id, ja, k, c, x, y, z, a, v }] a autoKoniec({ x, y, z, kmh, vlak, vysledok }) dodá jazda autom, hlas(o, c, r, U, T) pošle zrážku auta hráča na server } */
   constructor(h) { this.h = h; this.t = 0; this.tc = new WeakMap(); this.vraky = new VrakyAut(h); this.videl = new Map(); this.zle = new Map(); }
   /** vozidlá vlaku ako [skupina, polovica dĺžky] */
@@ -18,7 +18,7 @@ export class Zrazky {
     this.t += dt; this.vraky.krok(); const { S } = this.h; if (S.run && !S.sleduj && !S.havaria && Math.abs(S.v) >= 0.8) { const r = Math.abs(S.v), b = this.h.loco(); this.vlak(this, b, () => this.casti(b, this.h.spec(), this.h.vlak()), r, (co, m, c) => { this.spomal(m); this.h.snd.naraz(Math.min(0.7, 0.15 + r / 45)); this.h.stalo(co, r, c); }, (q) => { this.h.snd.hit(0.4, 80); this.h.stalo('clovek', r, q); }); }
     // cudzie vlaky stačí pozrieť každý druhý krok; rýchlosť sa berie z ich pohybu
     this.dc = (this.dc || 0) + dt; if ((this.par = !this.par)) return; const d = this.dc; this.dc = 0; if (!this.h.cudzie || !(d > 0)) return; const ja = this.h.autaHracov && this.h.autaHracov().find((q) => q.ja); this.ja = ja && !this.jeVrak(ja.id) ? ja : null;
-    for (const o of this.h.cudzie()) { const b = o.L.body, m = o.g.zrM, r = m ? Math.hypot(b.position.x - m.x, b.position.z - m.z) / d : 0; if (r < 0.8 || r > 70) { o.g.zrM = b.position.clone(); continue; } this.vlak(o.g, b, () => this.casti(b, o.V.loko, o.V), r, (co, t, c) => { this.h.snd.naraz(Math.min(0.5, 0.15 + r / 45) * Math.min(1, 40 / Math.max(40, this.dial(b)))); this.h.staloCudzi(o, co, r, c); }, (q) => this.h.staloCudzi(o, 'clovek', r, q), this.ja && ((c, vx, vz, T) => this.mojeAuto(o, c, r, vx, vz, T))); }
+    for (const o of this.h.cudzie()) { const b = o.L.body, m = o.g.zrM, p = m ? Math.hypot(b.position.x - m.x, b.position.z - m.z) / d : 0, r = p >= 0.8 && p <= 70 && Number.isFinite(o.v) ? o.v : p; /* vlak iného hráča posiela svoju rýchlosť, z pohybu by pri dobiehaní polohy vyšla vyššia */ if (r < 0.8 || r > 70) { o.g.zrM = b.position.clone(); continue; } this.vlak(o.g, b, () => this.casti(b, o.V.loko, o.V), r, (co, t, c) => { this.h.snd.naraz(Math.min(0.5, 0.15 + r / 45) * Math.min(1, 40 / Math.max(40, this.dial(b)))); this.h.staloCudzi(o, co, r, c); }, (q) => this.h.staloCudzi(o, 'clovek', r, q), this.ja && ((c, vx, vz, T) => this.mojeAuto(o, c, r, vx, vz, T))); }
   }
   /** prekrýva sa auto c so skriňou vozidla G? L = polovica dĺžky */
   zasiahol(c, G, L) { if (Math.abs(c.x - G.position.x) + Math.abs(c.z - G.position.z) > L + 22 || Math.abs(c.y - G.position.y) > 2.6) return false; const pol = this.h.cars.pol(c.k), sm = Math.abs(Math.sin(c.a - G.rotation.y)), sir = 0.9 + sm * (pol - 0.9), dl = pol - sm * (pol - 0.9); v.set(c.x, G.position.y, c.z); G.worldToLocal(v); return Math.abs(v.x) <= POL + sir - 0.15 && Math.abs(v.z) <= L + dl; }

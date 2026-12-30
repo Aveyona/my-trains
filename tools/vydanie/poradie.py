@@ -10,7 +10,7 @@ Z = [l.split('\t') for l in g('diff', '--no-renames', '--name-status', stare, no
 ver = re.search(r"MYTN_VERSION = '([^']+)'", g('show', stare + ':my-trains.php'))[1]
 N = sorted(f for s, f in Z if s == 'A'); M = sorted(f for s, f in Z if s == 'M'); D = [f for s, f in Z if s == 'D']
 if D: print('Zmazané súbory, na webe sa nemusia mazať: ' + ', '.join(D), file=sys.stderr)
-SKOR = ['includes/zlato.php', 'includes/banka.php']  # volajú ich nové súbory alebo zmenené PHP
+SKOR = ['includes/peniaze.php', 'includes/misie.php', 'includes/zmena.php', 'includes/zlato.php', 'includes/banka.php']  # volajú ich nové súbory alebo zmenené PHP
 KOD = ['assets/trains.css', 'assets/editor.css', 'assets/modely.js', 'assets/misie.js', 'assets/editor.js', 'assets/trains.js']
 php = lambda f: f.startswith('includes/'); ind = lambda L: sorted(L, key=lambda f: (f.rsplit('/', 1)[0], f.endswith('index.json'), f))
 O = ind(f for f in N if not php(f)) + [f for f in N if php(f)] + [f for f in SKOR if f in M] + ['my-trains.php@' + ver]

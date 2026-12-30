@@ -2,13 +2,14 @@
 // Výpravca (rola stanica) je len v staniciach: keď ide vlak, vyjde z budovy, sleduje ho, zakýva mu a vráti sa dnu. Terčík nemá, na zastávkach nie je.
 import * as THREE from 'three';
 import { sprievodca } from './modely/vagony/ludia.js';
+import { HV } from './modely/vagony/materialy.js';
 
 const MAVA = 3.4, PISK = 1.9; // sekundy mávania a pískania pred nástupom sprievodcu
 export class Vypravca {
   /** ces = cestujúci (súradnice nástupíšť a dvere vlakov), povel(id, co) = pisk | dvere, spr = sprievodca (keď je zadaný, táto postava je výpravca) */
   constructor(scene, ces, world, net, povel, spr = null) {
-    Object.assign(this, { scene, ces, world, net, povel, spr, vlak: !spr, q: null, st: -1, t: 0, T: null, gen: -1 }); const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    this.G = [sprievodca(m, { ciapka: 0xc41616, hore: 0x18233d, dole: 0x141b30, prazdne: 1 }), sprievodca(m, { vypravka: 1 })]; for (const g of this.G) { g.visible = false; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); }
+    Object.assign(this, { scene, ces, world, net, povel, spr, vlak: !spr, q: null, st: -1, t: 0, T: null, gen: -1 }); const m = HV;
+    this.G = [sprievodca(m, { sem: 0.71, plet: 0xdca683, vlasy: 0x9a9690, ciapka: 0xc41616, hore: 0x18233d, dole: 0x141b30, prazdne: 1 }), sprievodca(m, { vypravka: 1 })]; for (const g of this.G) { g.visible = false; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); }
   }
   reset() { this.q = this.mi = null; this.vonku = false; this.mavaj = 0; if (this.vd) this.vd.clear(); this.st = -1; this.T = null; for (const g of this.G) g.visible = false; }
   /** nástupištia pri okienku rušňa: [{ s: strana, p, u, o, W }]; flip = predné stanovište */
