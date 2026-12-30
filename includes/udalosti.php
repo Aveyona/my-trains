@@ -32,6 +32,7 @@ const MYTN_UDALOSTI = array(
 	'lavina'     => array( 180, 500, 30, 50 ),
 	'kamene'     => array( 180, 500, 30, 50 ),
 	'uzovka'     => array( 180, 500, 30, 50 ),
+	'medved'     => array( 180, 500, 30, 15 ),
 	'utek'       => array( 180, 500, 30, 40 ),
 	'dymrus'     => array( 180, 500, 30, 45 ),
 	'iskry'      => array( 180, 500, 30, 45 ),
@@ -58,7 +59,7 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 		return new WP_Error( 'udalost', 'Táto misia je od úrovne ' . $o[5] . '.', array( 'status' => 409 ) );
 	}
 	if ( 'udalostzac' === $in['akcia'] ) {
-		update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => $typ, 't' => $t, 'st' => (int) ( $in['st'] ?? -1 ), 'odm' => (int) ( $s['odm'] ?? 0 ) ) ) );
+		update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => $typ, 't' => $t, 'st' => (int) ( $in['st'] ?? -1 ), 'odm' => (int) ( $s['odm'] ?? 0 ), 'kr' => $s['kr'] ?? array( '', 0 ) ) ) );
 		return array( 'ok' => true );
 	}
 	if ( ( $s['typ'] ?? '' ) !== $typ || $t - (int) $s['t'] < $o[3] || $t - (int) $s['t'] > 5400 ) {
@@ -67,7 +68,8 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 	if ( ! mytn_smie_odmenu( $uid ) ) {
 		return new WP_Error( 'udalost', 'Odmena je len v jazde online.', array( 'status' => 409 ) );
 	}
-	if ( ! $krok && $t - (int) $s['odm'] < MYTN_UDALOST_ODSTUP ) {
+	$kr = (array) ( $s['kr'] ?? array( '', 0 ) ); // posledná splnená úloha misie a jej čas: tá istá druhý raz čaká, iná udalosť po nej nie
+	if ( ! $krok && ( $t - (int) $s['odm'] < MYTN_UDALOST_ODSTUP || ( $kr[0] === $typ && $t - (int) $kr[1] < MYTN_UDALOST_ODSTUP ) ) ) {
 		return new WP_Error( 'udalost', 'Od poslednej udalosti prešlo málo času.', array( 'status' => 429 ) );
 	}
 	$h  = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
@@ -76,7 +78,7 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 	if ( ! $d || $now - (int) $h->cas > 40000 || abs( (float) $d['v'] ) > 15 || ( (int) $s['st'] >= 0 && ( ! isset( $st[ (int) $s['st'] ] ) || ! mytn_pri_stanici( $uid, $st[ (int) $s['st'] ], $now ) ) ) ) {
 		return new WP_Error( 'udalost', 'Vlak nestojí na mieste udalosti.', array( 'status' => 409 ) );
 	}
-	if ( ! update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => '', 't' => 0, 'st' => -1, 'odm' => $t ) ), get_user_meta( $uid, 'mytn_udalost', true ) ) ) {
+	if ( ! update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => '', 't' => 0, 'st' => -1, 'odm' => $krok ? (int) $s['odm'] : $t, 'kr' => $krok ? array( $typ, $t ) : $kr ) ), get_user_meta( $uid, 'mytn_udalost', true ) ) ) {
 		return new WP_Error( 'udalost', 'Udalosť už bola započítaná.', array( 'status' => 409 ) );
 	}
 	if ( $krok && ! mytn_misia_data( $krok[0], array( 'kr' => (int) ( $krok[1]['kr'] ?? 0 ) | 1 << $krok[2] ) + $krok[1] ) ) { // krok sa počíta raz
