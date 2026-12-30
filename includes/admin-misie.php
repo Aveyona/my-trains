@@ -9,7 +9,7 @@ add_action( 'admin_menu', function () {
 }, 10 );
 
 add_action( 'admin_enqueue_scripts', function () {
-	if ( ! isset( $_GET['page'] ) || 'my-trains-misie' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! isset( $_GET['page'] ) || 'my-trains-misie' !== $_GET['page'] || 'stanice' === ( $_GET['pohlad'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		return;
 	}
 	$o = mytn_misie_moje();
@@ -48,11 +48,16 @@ function mytn_admin_misie() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
+	if ( 'stanice' === ( $_GET['pohlad'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		mytn_admin_misie_zoznam();
+		return;
+	}
 	$stav = isset( $_GET['stav'] ) ? sanitize_key( $_GET['stav'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	$text = array( 'ok' => 'Misie sú uložené. V hre platia po obnovení stránky.', 'cast' => 'Uložené, ale misia bez názvu, zadania alebo s rovnakou začiatočnou a cieľovou stanicou sa neuložila.', 'chyba' => 'Neuložené, skús to znova.' );
 	?>
 	<div class="wrap" id="mytn-misie">
 		<h1>My Trains: misie</h1>
+		<?php mytn_mz_prepinac( false ); ?>
 		<?php if ( isset( $text[ $stav ] ) ) : ?>
 			<div class="notice notice-<?php echo 'ok' === $stav ? 'success' : 'warning'; ?>"><p><?php echo esc_html( $text[ $stav ] ); ?></p></div>
 		<?php endif; ?>

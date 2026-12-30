@@ -131,6 +131,9 @@ function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0, $l
 	if ( $eur ) {
 		mytn_pohyb( $uid, $eur, $misia ? 'jazda' : ( 'sutaz' === $druh ? 'sutaz' : 'uloha' ), MYTN_POHYB_CO[ $druh ] ?? '' );
 	}
+	if ( $misia && function_exists( 'mytn_akcia_bonus' ) ) { // vyššia odmena počas akcie, includes/akcie.php
+		mytn_akcia_bonus( $uid, $eur, $xp, $druh );
+	}
 }
 
 /** Stanice zo siete: array( názov, dĺžka, šírka ). */
@@ -314,6 +317,12 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( function_exists( 'mytn_dvaja_rest' ) && in_array( $a, array( 'dvudal', 'dvkrok', 'dvchyba', 'dvlis' ), true ) ) {
 		return mytn_dvaja_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec' ), true ) ) {
+		return mytn_listok_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_stali_rest' ) && in_array( $a, array( 'stalinfo', 'stalkrok' ), true ) ) {
+		return mytn_stali_rest( $uid, $in, $now );
+	}
 	if ( 'preteky' === $a ) {
 		return mytn_pret_info( $uid, (string) ( $in['trat'] ?? '' ) );
 	}
@@ -491,9 +500,10 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( $m->vypravca ) { // výpravca, ktorý misiu ponúkol, dostane pätinu
 		mytn_pripis( (int) $m->vypravca, (int) round( $xp / 5 ), (int) round( $zakl / 5 ), 0, false, 'vypravca', false );
 	}
-	$dom   = mytn_karci_domino( $uid, $now ); // pred odmenou, tá stav dvojice vynuluje
+	$kar   = function_exists( 'mytn_karci_hotova' );
+	$dom   = $kar ? mytn_karci_domino( $uid, $now ) : 0; // pred odmenou, tá stav dvojice vynuluje
 	$dom   = $dom && mytn_karci_podiel( mytn_spol_meta( $uid ) ) > 0 ? $dom : 0;
-	$karci = mytn_karci_hotova( $uid, (string) ( $dat['vl'] ?? '' ), $now );
+	$karci = $kar ? mytn_karci_hotova( $uid, (string) ( $dat['vl'] ?? '' ), $now ) : null;
 	if ( $karci && $dom ) {
 		mytn_karci_hotova( $dom, (string) $dat['vl'], $now );
 	}

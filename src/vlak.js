@@ -15,7 +15,7 @@ import { plosiny, poloz as polozPl } from './modely/vagony/plosina.js';
 import { latka, kridlaVnutri, polozKridla } from './modely/vagony/dvere-von.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
-import { Ludia, nahoda, sprievodca, hrubi } from './modely/vagony/ludia.js';
+import { Ludia, nahoda, sprievodca, hruba as hrubaS, hrubaPrec, hrubiSklad, PRAZDNA } from './modely/vagony/ludia.js';
 
 const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x7f979b, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.35, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ color: new THREE.Color(5, 4.4, 4.2), vertexColors: true, roughness: 0.12, metalness: 0.3 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
 const KR = {}, kr = (w) => KR[w] || (KR[w] = kridlo(w)), LSK = new THREE.MeshLambertMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), SG = new THREE.PlaneGeometry(1, 1.02), TELOD = latka(TELO); /* skriňa s vonkajšími dverami */
@@ -51,11 +51,7 @@ function pruzne(zaklad, n, l) {
   if (abs(position.z) > uNarL && abs(position.x) > 0.6 && abs(position.x) < 1.14 && position.y > 0.8 && position.y < 1.32) { vec2 nq = position.z > 0.0 ? uNar.xy : uNar.zw; transformed.z -= sign(position.z) * (position.x > 0.0 ? nq.x : nq.y); }`); }; m.customProgramCacheKey = () => 'narazniky'; return m;
 }
 const KA = {}, KB = {};
-/** jednoduchší ľudia na diaľku: sieť cestujúcich → { g } hotová alebo { it } rozrobená; skladá sa po ms v snímke */
-const PRAZDNA = new THREE.BufferGeometry(), HRUBI = new WeakMap(), RAD = []; const BLIZ = 32;
-const hrubiSklad = (ms) => { const t = performance.now(); while (RAD.length) { const q = RAD[0]; const r = q.it.next(); if (r.done) { q.g = r.value; q.it = null; RAD.shift(); if (q.koniec) q.g.dispose(); } if (performance.now() - t > ms) return; } };
-const hruba = (v) => { let q = HRUBI.get(v.hum); if (!q) { if (!v.odL || !v.odL.length) return null; HRUBI.set(v.hum, (q = { it: hrubi(v.hum, v.odL), g: null })); RAD.push(q); } if (!q.g) return null; const c = v.hum.drawRange.count, O = q.g.userData.od; if (q.c !== c) { q.c = c; const i = c === Infinity ? O.length : v.odL.indexOf(c) + 1; q.g.setDrawRange(0, i ? O[i - 1] : 0); } return q.g; };
-const hrubaPrec = (hum) => { const q = HRUBI.get(hum); if (!q) return; q.koniec = 1; if (q.g) q.g.dispose(); HRUBI.delete(hum); };
+const BLIZ = 32;
 export class Vlak {
   constructor(scene, net) {
     this.scene = scene; this.net = net; this.voz = []; this.P = []; this.H = this.T = null; this.L = 0; this.car = 0; this.det = 190;
@@ -137,8 +133,8 @@ export class Vlak {
   spocitaj() { let n = 0; while (this.voz[n] && !this.voz[n].t.m.nakl) n++; this.osob = n; }
   /** na koľko metrov od kamery vidno vnútro vozňov (0 = nikdy); ďalej majú okná nepriehľadné sklo */
   detail(m) { this.det = m === true ? 190 : m || 0; for (const v of this.voz) if (v.sklo) v.sklo.material = this.det ? SKLO : TMA; }
-  dnuVidno(w, p, i) { const d = Math.hypot(w.G.position.x - p.x, w.G.position.y - p.y, w.G.position.z - p.z), n = this.det > 0 && d < this.det, vz = n && !(this.znutra && Math.abs(i + 1 - this.car) < 2); /* hráč vnútri vidí tieto vozne z druhej scény, dvakrát sa nekreslia */ for (const m of w.vnut) m.visible = vz;
-    if (w.lu && vz) { const g = d > BLIZ + (w.lu.geometry === w.hum ? 3 : 0) ? hruba(w) || w.hum : w.hum; if (w.lu.geometry !== g) w.lu.geometry = g; w.vn.castShadow = d < 70; }
+  dnuVidno(w, p, i) { const d = Math.hypot(w.G.position.x - p.x, w.G.position.y - p.y, w.G.position.z - p.z), n = this.det > 0 && d < this.det, vz = n && !(this.znutra && performance.now() - this.tV > 2500 && Math.abs(i + 1 - this.car) < 2); /* hráč vnútri vidí tieto vozne z druhej scény, dvakrát sa nekreslia; prvé chvíle ešte áno, kým karta pripraví vnútro */ for (const m of w.vnut) m.visible = vz;
+    if (w.lu && vz) { const g = d > BLIZ + (w.lu.geometry === w.hum ? 3 : 0) ? hrubaS(w.hum, w.odL) || w.hum : w.hum; if (w.lu.geometry !== g) w.lu.geometry = g; w.vn.castShadow = d < 70; }
     if (w.sklo && w.sklo.material !== (n ? SKLO : TMA)) w.sklo.material = n ? SKLO : TMA; }
   get ludi() { return this.voz.reduce((a, v) => a + v.n, (this.loko && this.loko.osob && this.loko.osob.ludi) || 0); }
   /** vezie tento vlak cestujúcich? motorový vozeň ich má priamo v riadenom vozidle (spec.osob) */
@@ -216,7 +212,7 @@ export class Vlak {
   /** sprievodca chodí vlakom, pristavuje sa pri cestujúcich */
   update(dt, cam, noc, hrac) {
     Vlak.oko = cam.position; hrubiSklad(0.8);
-    U.uCas.value += dt; U.uLit.value = (0.26 + noc * 0.42) * (this.jasLamp ?? 1); svetloVozna(this.jasLamp ?? 1); if (!this.osob) { for (const g of this.spr) if (g.parent) g.parent.remove(g); return; } const c = this.con, os = (v, z) => { const O = v.t.m.os; let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; const k = Math.max(0, Math.min(1, (z - O[i - 1][0]) / (O[i][0] - O[i - 1][0]))); c.y = O[0].length > 2 ? O[i - 1][2] + (O[i][2] - O[i - 1][2]) * k : F; return O[i - 1][1] + (O[i][1] - O[i - 1][1]) * k; }; let v = this.voz[c.car - 1]; const blizko = hrac && hrac.car === c.car && Math.abs((c.y ?? F) - (this.vys ?? F)) < 0.9 && Math.hypot(hrac.x - c.x, hrac.z - c.z) < 1.15;
+    U.uCas.value += dt; { const j = (this.jasLamp ?? 1) * Vlak.prit; /* v noci je vo vozni prítmie, src/noc-vlaku.js */ U.uLit.value = (0.26 + noc * 0.42) * j; svetloVozna(j); } if (!this.osob) { for (const g of this.spr) if (g.parent) g.parent.remove(g); return; } const c = this.con, os = (v, z) => { const O = v.t.m.os; let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; const k = Math.max(0, Math.min(1, (z - O[i - 1][0]) / (O[i][0] - O[i - 1][0]))); c.y = O[0].length > 2 ? O[i - 1][2] + (O[i][2] - O[i - 1][2]) * k : F; return O[i - 1][1] + (O[i][1] - O[i - 1][1]) * k; }; let v = this.voz[c.car - 1]; const blizko = hrac && hrac.car === c.car && Math.abs((c.y ?? F) - (this.vys ?? F)) < 0.9 && Math.hypot(hrac.x - c.x, hrac.z - c.z) < 1.15;
     if (blizko) { c.w += (0 - c.w) * Math.min(1, dt * 8); c.cil = Math.atan2(-(hrac.x - c.x), -(hrac.z - c.z)); }
     else if (c.pauza > 0) { c.pauza -= dt; c.w += (0 - c.w) * Math.min(1, dt * 6); c.cil = c.str; }
     else { c.w += (1 - c.w) * Math.min(1, dt * 6); c.z += c.dir * 0.75 * dt; c.krok += dt * 5.4; c.cil = c.dir > 0 ? Math.PI : 0; const x = os(v, c.z); c.cil += Math.atan2((x - c.x) * -1, 0.6) * c.dir * -0.4; c.x += (x - c.x) * Math.min(1, dt * 5); if (Math.abs(c.z) < 11 && (c.dalsi = (c.dalsi ?? 1) - dt) < 0) { // skontroluje lístok najbližšiemu cestujúcemu, po stanici chodí častejšie
@@ -225,14 +221,14 @@ export class Vlak {
     if (!(c.pauza > 0)) c.listok = 0; if (blizko && this.oslovSpr && !c.osl) { c.osl = 1; this.oslovSpr(); } if (!blizko && hrac && (hrac.car !== c.car || Math.abs(hrac.z - c.z) > 4)) c.osl = 0;
     const [A, B] = this.spr; for (const g of [A, B]) { g.position.set(c.x, c.y ?? F, c.z); g.rotation.y = c.ry; g.userData.hyb(c.krok, c.w, U.uCas.value); if (c.listok && c.w < 0.3) { const r = g.userData.ruky, t = U.uCas.value; r[0].rotation.x = 1.15; r[1].rotation.x = 1.2 + Math.max(0, Math.sin(t * 5)) * 0.18; g.userData.hlava.rotation.set(-0.38, 0, 0); } } if (A.parent !== v.G) v.G.add(A); if (this.car && Math.abs(this.car - c.car) < 2) { if (B.parent !== v.I) v.I.add(B); } else if (B.parent) B.parent.remove(B);
     this.dvere(dt, hrac);
-    this.voz.forEach((w, i) => this.dnuVidno(w, cam.position, i)); if (this.car) for (const i of [this.car - 2, this.car]) { const w = this.voz[i], g = w && w.luH && hruba(w); if (!g) continue; const v = this.voz[this.car - 1], h = !!hrac && v.z.len / 2 - hrac.z * Math.sign(w.D - v.D) > 6; /* pri dverách ich už vidno zblízka */ w.luH.geometry = g; w.luH.visible = h; w.luI.visible = !h; } /* do susedných vozňov vidno len cez dvere */ A.visible = v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
+    this.voz.forEach((w, i) => this.dnuVidno(w, cam.position, i)); if (this.car) for (const i of [this.car - 2, this.car]) { const w = this.voz[i], g = w && w.luH && hrubaS(w.hum, w.odL); if (!g) continue; const v = this.voz[this.car - 1], h = !!hrac && v.z.len / 2 - hrac.z * Math.sign(w.D - v.D) > 6; /* pri dverách ich už vidno zblízka */ w.luH.geometry = g; w.luH.visible = h; w.luI.visible = !h; } /* do susedných vozňov vidno len cez dvere */ A.visible = v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
   }
 
   /** sprievodca nastúpil dverami vozňa w pri z a začne kontrolovať lístky */
   sprNastupil(w, z) { const i = this.voz.indexOf(w); if (i < 0 || i >= this.osob) return; Object.assign(this.con, { car: i + 1, z: Math.max(-w.z.len / 2 + 1.3, Math.min(w.z.len / 2 - 1.3, z)), x: 0, dir: i === 0 ? 1 : i === this.osob - 1 ? -1 : Math.random() < 0.5 ? -1 : 1, pauza: 0, nove: 14, dalsi: 1 }); }
 
   // --- prechod vlakom
-  vstup(n) { for (const v of this.voz) if (v.luH) { v.luH.visible = false; v.luI.visible = true; } this.car = n; this.vys = null; this.koren.clear(); if (n) for (const i of [n - 1, n, n - 2]) if (this.voz[i] && this.voz[i].I) { const I = this.voz[i].I; I.position.set(0, 0, 0); I.quaternion.identity(); this.koren.add(I); this.kridla(this.voz[i]); } }
+  vstup(n) { for (const v of this.voz) if (v.luH) { v.luH.visible = false; v.luI.visible = true; } if (!this.car) this.tV = performance.now(); this.car = n; this.vys = null; this.koren.clear(); if (n) for (const i of [n - 1, n, n - 2]) if (this.voz[i] && this.voz[i].I) { const I = this.voz[i].I; I.position.set(0, 0, 0); I.quaternion.identity(); this.koren.add(I); this.kridla(this.voz[i]); } }
   /** vonkajšie dvere vo vnútri vozňa sa postavia, až keď do neho hráč vojde */
   kridla(v) { if (!v.t.dvv || v.dvK) return; v.dvK = v.t.dvd.jed ? kridlaJed(v.I, v.t.dvd, LM, v.t.dvd.ot) : kridlaVnutri(v.I, v.t.dvd, v.t.dvv, LM); if (v.vd) polozKridla(v.dvK, v.vd.o); if (v.plG) { v.plI = plosiny(v.I, v.t.dvv, LM); if (v.vd) polozPl(v.plI, v.vd.pl, v.vd.py); } }
   /** susedné vozne sa v pohľade zvnútra postavia tam, kde naozaj sú (aj v oblúku) */
@@ -271,4 +267,5 @@ export class Vlak {
   lah(s) { const l = this.lozko(s.x, s.z); if (l) return { ...l, uh: -Math.PI / 2 }; const R = this.voz[this.car - 1].seats.filter((q) => !q.plne && Math.abs((q.y ?? F) - (s.y ?? F)) < 0.1 && Math.abs(q.ry - s.ry) < 0.1), os = Math.abs(Math.sin(s.ry)) > 0.5 ? 'z' : 'x', na = os === 'x' ? 'z' : 'x', V = R.filter((q) => Math.abs(q[na] - s[na]) < 0.15).sort((a, b) => a[os] - b[os]), i = V.findIndex((q) => Math.abs(q[os] - s[os]) < 0.05); if (i < 0) return null; let a = i, b = i; while (a > 0 && V[a][os] - V[a - 1][os] < 0.72) a--; while (b < V.length - 1 && V[b + 1][os] - V[b][os] < 0.72) b++; if (b - a < 2) return null; const p = V[a], k = V[b], o = { x: (p.x + k.x) / 2, z: (p.z + k.z) / 2, y: (s.y ?? F) + 0.52 }; return { ...o, uh: os === 'x' ? (o.x < 0 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, sed: 1 }; }
   svetlo(sky, tun, yaw) { this.susedia(); const n = sky.night; this.hemi.color.copy(sky.hemi.color); this.hemi.intensity = (0.25 + sky.hemi.intensity * 0.95) * (1 - tun * 0.75); this.sun.color.copy(sky.sun.color); this.sun.intensity = sky.sun.intensity * 0.2 * (1 - tun) * (1 - n); this.sun.position.copy(sky.dir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -yaw).multiplyScalar(5); }
 }
+Vlak.prit = 1;
 export { F as PODLAHA };

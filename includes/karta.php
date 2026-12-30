@@ -130,6 +130,10 @@ add_action( 'rest_api_init', function () {
 			if ( ! empty( $in['stat'] ) && is_array( $in['stat'] ) ) {
 				$op = mytn_stat_pridaj( get_current_user_id(), $in['stat'] );
 			}
+			if ( isset( $in['kod'] ) ) {
+				$r = mytn_kod_pouzi( get_current_user_id(), $in['kod'] );
+				return is_wp_error( $r ) ? $r : array( 'text' => $r, 'karta' => mytn_karta( get_current_user_id() ) );
+			}
 			if ( ! empty( $in['rebricek'] ) ) {
 				return mytn_rebricek( get_current_user_id() );
 			}

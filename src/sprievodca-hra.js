@@ -1,6 +1,7 @@
 // Hráč ako sprievodca: kontroluje lístky, ohlasuje stanice, dáva pokyn na odchod a problém nahlási rušňovodičovi.
 // Rušňovodič automatiky odpovie sám, hráčovi príde otázka do vysielačky (správy sprhlas a sprodp). Prácu a odmenu overuje server (includes/sprievodca.php).
 import { nahoda } from './modely/vagony/ludia.js';
+import { HODNOSTI, NOVE, uloha } from './sprievodca-ulohy.js';
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }, DEN = 864e5, den = (t) => { const d = new Date(t); return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear(); };
 const PRVA = /^(A|AP|APE|AMP|APZ)$/, KOLKO = 8; // koľko lístkov v jednom vozni stačí skontrolovať
@@ -19,16 +20,17 @@ export function listok(kluc, c, ciel, prva, dnes) {
 }
 
 export class SprievodcaHra {
-  /** h = { S, volby, vagon, rozh, esc, toast, snd, ctx() → { trasa, presli, z, dalsia, s = sekundy do stanice, vStanici, odchod = čas odchodu alebo 0, st }, radio(kto, text), posli(typ, text) = správa rušňovodičovi, ktorý je hráč, ai() = vlak vedie automatika, api(telo), hlas(st) = vlakový rozhlas, vystup(), touch } */
+  /** h = { S, volby, vagon, rozh, esc, toast, snd, ctx() → { trasa, presli, z, dalsia, s = sekundy do stanice, vStanici, odchod = čas odchodu alebo 0, st }, radio(kto, text), posli(typ, text) = správa rušňovodičovi, ktorý je hráč, ai() = vlak vedie automatika, api(telo), hlas(st) = vlakový rozhlas, vystup(), touch, odchody(st, od, do) } */
   constructor(h) { this.h = h; this.P = null; this.t = 0; }
   get on() { return !!this.P && !!this.h.S.vezie && this.h.S.vezie.rola === 'sprievodca'; }
   zacni() {
-    this.P = { ok: 0, zle: 0, stan: 0, hl: '', odch: '', voz: new Map(), pr: [], od: Date.now() }; this.h.api({ akcia: 'sprstart', vlak: this.h.S.vezie.k }).then((r) => { if (this.P) this.P.srv = r.id || 1; }).catch((e) => this.h.toast(this.h.esc(e.message), 'bad'));
+    this.P = { ok: 0, zle: 0, stan: 0, ul: 0, hodn: 0, tU: this.t + 45, hl: '', odch: '', voz: new Map(), pr: [], od: Date.now() }; this.h.api({ akcia: 'sprstart', vlak: this.h.S.vezie.k }).then((r) => { if (!this.P) return; this.P.srv = r.id || 1; this.P.hodn = r.hodn || 0; if (r.hodn !== undefined) this.h.toast(`Si sprievodca tohto vlaku, hodnosť <b>${HODNOSTI[r.hodn]}</b>.${this.doDalsej(r)}`); }).catch((e) => this.h.toast(this.h.esc(e.message), 'bad'));
     this.h.toast('Si sprievodca tohto vlaku. Choď k cestujúcemu a ' + (this.h.touch ? 'ťukni na tlačidlo v paneli' : 'stlač 1') + ', skontroluješ mu lístok. Čo máš robiť, píše panel hore.');
   }
+  doDalsej(r) { return r.dalsia ? ` Do hodnosti ${HODNOSTI[r.hodn + 1]} ti chýba ${r.dalsia - r.body} b.` : ''; }
   /** koniec práce: server spočíta odmenu */
   async koniec() {
-    const P = this.P; this.P = null; this.lis = null; this.h.volby.ukaz('sprievodca', null); if (!P || !P.srv || !(P.ok + P.stan)) return; try { const r = await this.h.api({ akcia: 'sprkoniec', ok: P.ok, zle: P.zle, stan: P.stan }); this.h.toast(`<b>Služba sprievodcu sa skončila.</b> Správne lístky: ${P.ok}, chyby: ${P.zle}, stanice: ${P.stan}. Odmena: <b>${r.eur} €</b> a ${r.xp} XP.`, 'ok'); } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); }
+    const P = this.P; this.P = null; this.lis = null; this.h.volby.ukaz('sprievodca', null); if (!P || !P.srv || !(P.ok + P.stan + P.ul)) return; try { const r = await this.h.api({ akcia: 'sprkoniec', ok: P.ok, zle: P.zle, stan: P.stan, ul: P.ul }); this.h.toast(`<b>Služba sprievodcu sa skončila.</b> Správne lístky: ${P.ok}, chyby: ${P.zle}, stanice: ${P.stan}${P.ul ? `, vybavené prosby: ${P.ul}` : ''}. Odmena: <b>${r.eur} €</b> a ${r.xp} XP.${r.nova ? ` <b>Povýšenie: ${HODNOSTI[r.hodn]}!</b> ${NOVE[r.hodn]}` : r.hodn !== undefined ? this.doDalsej(r) : ''}`, 'ok'); } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); }
   }
   // ------------------------------------------------ lístky
   /** ďalšia možnosť v rozhovore s cestujúcim */
@@ -38,7 +40,7 @@ export class SprievodcaHra {
     this.kresliL(dnu ? '<i>Cestujúci hľadá po vreckách a lístok nenachádza.</i>' : `<span class="lis"><b>${e(L.z)} – ${e(L.do)}</b><br>Platí: ${L.den}, ${L.trieda}. trieda<br>${L.zlava ? `Zľava: ${L.zlava}, preukaz ${L.preukaz ? 'ukázal' : '<b>nemá</b>'}` : 'Plné cestovné'}</span><small>Dnes je ${den(Date.now())}, vozeň ${PRVA.test(id) ? 1 : 2}. triedy, ďalšia stanica ${e(c.dalsia || 'konečná')}.</small>`,
       dnu ? [['Nemá platný lístok', () => this.rozhodni(0)]] : [['V poriadku', () => this.rozhodni(1)], ['Neplatí', () => this.rozhodni(0)]]);
   }
-  kresliL(text, V) { this.lis.t = this.t; this.h.volby.ukaz('sprievodca', { nadpis: 'Kontrola lístka', text, volby: V.map(([t, f]) => ({ t, f })) }); }
+  kresliL(text, V, n = 'Kontrola lístka') { this.lis.t = this.t; this.h.volby.ukaz('sprievodca', { nadpis: n, text, volby: V.map(([t, f]) => ({ t, f })) }); }
   rozhodni(plati) {
     const { L, q, o } = this.lis, P = this.P, dobre = plati === (L.chyba ? 0 : 1), ch = CHYBY[L.chyba], e = this.h.esc; q.skontr = 1; const k = this.voz(); k.n++; if (dobre) { P.ok++; this.h.dv().listky(P.ok); } else P.zle++;
     if (plati) { this.lis = null; this.h.snd.beep(dobre ? 990 : 300, 0.12); this.h.toast(dobre ? '<b>Cestujúci:</b> Ďakujem, pekný deň.' : `Toto si prehliadol: <b>${e(ch.n)}</b>.`, dobre ? '' : 'bad'); return this.panel(1); }
@@ -54,6 +56,15 @@ export class SprievodcaHra {
   odpoved(p, ano) { p.stav = ano ? 'vystupi' : 'necha'; if (ano) this.h.toast('Rušňovodič o tom vie. Cestujúci v najbližšej stanici vystúpi.', 'ok'); }
   /** odpoveď rušňovodiča, ktorý je hráč */
   sprava(m) { if (m.typ !== 'sprodp' || !this.P) return; const p = this.P.pr.find((q) => q.stav === 'caka'); this.h.radio(m.meno, m.text); if (p) this.odpoved(p, m.ciel === 1); }
+  // ------------------------------------------------ prosby cestujúcich, od hodnosti Sprievodca
+  /** občas sa niekto v tomto vozni prihlási; P.u = { k, W, u, t } */
+  prosba(c) {
+    const P = this.P, V = this.h.vagon; if (P.u) { if (P.u.W !== V.W || !V.kdeJe(V.W, P.u.k) || V.skr.has(P.u.k) || this.t - P.u.t > 150) { P.u = null; P.tU = this.t + 40; } return; }
+    if (!P.hodn || this.t < P.tU || !V.W || !V.K || c.vStanici || c.s < 130) return; const L = V.sediaci().filter((k) => !V.spi(k)); P.tU = this.t + 20; if (!L.length) return;
+    const u = uloha(P.hodn, { trasa: c.trasa || [], presli: c.presli, z: c.z, teraz: Date.now(), esc: this.h.esc, voz: V.K.i || 1, odchody: this.h.odchody }, Math.random, P.bola); if (!u) return; L.sort((a, b) => Math.abs(V.lu.sedia[a].z - V.K.z) - Math.abs(V.lu.sedia[b].z - V.K.z)); P.u = { k: L[Math.min(L.length - 1, Math.random() * 6 | 0)], W: V.W, u, t: this.t }; P.bola = u.druh; this.h.snd.beep(740, 0.15);
+  }
+  vypocuj() { const { u, W } = this.P.u; this.h.rozh.koniec(); this.lis = { W, ul: 1 }; this.kresliL(u.text, [...u.v.map(([t, ok]) => [t, () => this.vybav(ok)]), ...(u.poriadok ? [['Pozrieť poriadok', () => this.kresliL(u.poriadok, [['Späť k otázke', () => this.vypocuj()]], 'Cestovný poriadok')]] : [])], u.n); }
+  vybav(ok) { const P = this.P, { u } = P.u; P.u = null; P.tU = this.t + 80 + Math.random() * 60; this.lis = null; if (ok) { P.ul++; if (u.radio) { this.h.radio('Ty', u.radio); setTimeout(() => { if (this.P === P) this.h.radio('Výpravca', 'Rozumiem, dám prípoju vedieť.'); }, 2400); } } else P.zle++; this.h.snd.beep(ok ? 990 : 300, 0.12); this.h.toast(ok ? `<b>Cestujúci:</b> ${u.dobre}` : `To nebolo správne. ${u.zle}`, ok ? 'ok' : 'bad'); this.panel(1); }
   // ------------------------------------------------ vlak
   voz() { const W = this.h.vagon.W, M = this.P.voz; let k = M.get(W); if (!k) M.set(W, (k = { n: 0 })); return k; }
   /** najbližší neskontrolovaný cestujúci na dosah */
@@ -64,10 +75,11 @@ export class SprievodcaHra {
     if (n >= 0) L.push({ t: 'Skontrolovať lístok', main: 1, f: () => { const vz = V.lu.vz[n]; this.ukazListok({ q: this.h.rozh.clovek(V.W, n, vz, `${this.h.S.vezie.k}:${V.K.i ?? V.K.sek}:${n}`, vz.co), k: n }); } });
     if (c.vStanici) { if (P.odch !== kl && c.odchod) { const s = Math.round((c.odchod - Date.now()) / 1000); if (s <= 25) { teraz = 'Dvere sú voľné, daj pokyn na odchod.'; L.unshift({ t: 'Pokyn na odchod', main: 1, f: () => { P.odch = kl; P.stan++; if (this.h.dv().d && c.st >= 0) this.h.dvOdchod(c.st); this.h.snd.beep(1700, 0.5); this.h.radio('Ty', 'Tu sprievodca, súhlas na odchod.'); this.panel(1); } }); } else teraz = `Stojíme v stanici, ľudia nastupujú. Pokyn na odchod dáš o ${s - 25} s.`; } for (const p of P.pr) if (p.stav === 'vystupi' && p.W === V.W && V.obs && V.obs.has(p.k) && !V.skr.has(p.k)) { p.stav = 'hotovo'; const q = V.vstan(p.k, 'kdveram'); if (q) q.do = V.t + 900; } }
     else if (c.s < 110 && c.dalsia && P.hl !== kl) { teraz = `Blíži sa stanica ${e(c.dalsia)}, ohlás ju.`; L.unshift({ t: 'Ohlásiť stanicu', main: 1, f: () => { P.hl = kl; P.stan++; this.h.hlas(c.st, c.dalsia); this.panel(1); } }); }
+    this.prosba(c); if (P.u && !c.vStanici) { const p = V.kdeJe(V.W, P.u.k), d = p ? p[1] - V.K.z : 0, tu = p && Math.hypot(p[0] - V.K.x, d) < 1.6; if (tu) L.unshift({ t: 'Vypočuť cestujúceho', main: 1, f: () => this.vypocuj() }); if (!teraz) teraz = tu ? 'Cestujúci od teba niečo potrebuje, vypočuj ho.' : `Cestujúci ťa volá. Prejdi ${Math.max(1, Math.round(Math.abs(d)))} m ${d > 0 ? 'dozadu' : 'dopredu'}.`; }
     if (!teraz) teraz = !k ? 'Choď medzi cestujúcich.' : k.n < treba ? `Skontroluj lístky v tomto vozni: ${k.n} z ${treba}. ${n >= 0 ? '' : 'Pristúp k niekomu, kto sedí.'}` : 'Tento vozeň je hotový, prejdi do ďalšieho.';
     const u = this.h.dv().sprievodca(); if (u) { teraz = u.moj ? this.h.esc(u.teraz) : `${teraz} <small>${u.teraz}</small>`; L.unshift(...u.volby); }
     if (c.vStanici) L.push({ t: 'Vystúpiť', f: () => this.h.vystup() }); L.forEach((v, i) => { v.main = i === 0 && v.main; });
-    this.h.volby.ukaz('sprievodca', { nadpis: u ? u.n : 'Sprievodca', pod: `správne ${P.ok}, chyby ${P.zle}`, text: `<b>Teraz:</b> ${teraz}`, volby: L });
+    this.h.volby.ukaz('sprievodca', { nadpis: u ? u.n : HODNOSTI[P.hodn], pod: `správne ${P.ok}, chyby ${P.zle}`, text: `<b>Teraz:</b> ${teraz}`, volby: L });
   }
   krok(dt) { this.t += dt; if ((this.tP = (this.tP || 0) + dt) < 0.4) return; this.tP = 0; if (this.P) this.panel(); }
 }

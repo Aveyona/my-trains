@@ -47,6 +47,6 @@ foreach ( MYTN_DREZ as $j => $k ) {
 $g = fn( $u ) => (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_mytn_garaz WHERE user_id = $u AND typ = 'drezina'" ); over( 'drezinu majú obaja po jednej', array( 1, 1 ), array( $g( 1 ), $g( 2 ) ) );
 over( 'v ten istý deň sa misia neponúka', array(), array_values( array_diff( $po(), array() ) ) );
 $wpdb->query( "UPDATE wp_mytn_misie SET koniec = koniec - 90000000" ); delete_user_meta( 2, 'mytn_drez_den_hdrez1' ); $a = $eu( 2 ); $r = $jazda( 'hdrez1', 2 ); over( 'opakovanie za štvrtinu aj pre parťáka', array( 3000, $r['peniaze'], 0 ), array( $r['prij'], $eu( 2 ) - $a, $r['drez']['dar'] ) );
-$META[3] = $META[4] = array(); over( 'kúpiť sa nedá', 'Drezina sa nedá kúpiť, získaš ju za misie, ktoré sa začínajú vo Vrútkach.', $ch( mytn_garaz_rest( new WP_REST_Request( array( 'akcia' => 'kup', 'rusen' => 1, 'typ' => 'drezina' ) ) ) ) );
+$META[3] = $META[4] = array(); over( 'kúpiť sa nedá', 'Toto vozidlo sa nepredáva, dá sa získať len za misie.', $ch( mytn_garaz_rest( new WP_REST_Request( array( 'akcia' => 'kup', 'rusen' => 1, 'typ' => 'drezina' ) ) ) ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );
