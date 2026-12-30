@@ -32,7 +32,7 @@ function sps() {
   }
   // rošt a drevená podlaha z priečnych fošní, nosníky pri klaniciach vystupujú nad ňu
   b.box(0, 0.98, 0, 0.42, 0.36, 2 * CEL, TM); for (let i = -8; i <= 8; i++) b.box(0, 1.1, i * 1.125, 2.58, 0.18, 0.1, TM);
-  for (let i = 0; i < 82; i++) { const z = -9.225 + i * 0.2278; b.box(0, H - 0.02, z, 2.56, 0.04, 0.2, r() < 0.5 ? DR : D2); } b.box(0, H - 0.045, 0, 2.5, 0.02, 2 * CEL - 0.1, 0x3a1c19);
+  for (let i = 0; i < 82; i++) { const z = -9.225 + i * 0.2278; b.box(0, H - 0.024, z, 2.56, 0.04, 0.2, r() < 0.5 ? DR : D2); } b.box(0, H - 0.045, 0, 2.5, 0.02, 2 * CEL - 0.1, 0x3a1c19);
   for (const z of KL) b.box(0, H + 0.045, z, 2.68, 0.09, 0.16, COL);
   // brzda: vzduchojem, rozvádzač, valec, tiahlo
   b.rod([-0.6, 0.74, 1.0], [-0.6, 0.74, 2.1], 0.18, PO, 18).box(0.5, 0.74, 0.5, 0.34, 0.3, 0.42, PO).rod([0.5, 0.74, -0.7], [0.5, 0.74, -0.2], 0.12, OC, 14).rod([0.2, 0.7, -5.9], [0.2, 0.7, 5.9], 0.022, DK, 6);

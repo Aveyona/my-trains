@@ -514,10 +514,11 @@ function mytn_hav_text( $a, $b, $v, $da, $db ) {
 function mytn_hav_zapis( $uid, $vinny, $id, $stoj, $now, $co = 'vlak' ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
+	$dych = mytn_dych_vyber( $uid, $now );
 	mytn_profil_zaloz( $uid );
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d WHERE user_id = %d", $vinny ? 1 : 0, $uid ) ); // phpcs:ignore WordPress.DB
 	if ( $vinny ) {
-		mytn_potrestaj( $uid, $co, false, ! empty( $stoj ), $now, (int) $id );
+		mytn_potrestaj( $uid, $co, false, ! empty( $stoj ), $now, (int) $id, $dych );
 	}
 }
 

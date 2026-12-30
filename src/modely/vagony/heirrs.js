@@ -15,7 +15,7 @@ const pridaj = (b, q, dz) => { for (let i = 0; i < q.p.length; i += 3) { b.p.pus
 function vozen(von) {
   const b = new Builder();
   // rám: stredný nosník, pozdĺžniky, priehradová výstuha medzi nápravami, podlaha s krajnými plechmi
-  b.box(0, 0.98, 0, 0.5, 0.3, 2 * K, DK).box(0, 1.08, 0, 2.6, 0.06, 2 * K, DK).box(0, Y0 + 0.01, 0, 2.06, 0.05, 2 * l - 0.1, 0x5d4a38); for (const s of [-1, 1]) b.box(s * 1.24, Y0 + 0.012, 0, 0.42, 0.05, 2 * l - 0.1, 0x4a5053); for (let i = 1; i < 40; i++) b.box(0, Y0 + 0.037, -l + i * 0.3215, 2.04, 0.004, 0.014, 0x3a2d22);
+  b.box(0, 0.98, 0, 0.5, 0.3, 2 * K, DK).box(0, 1.08, 0, 2.6, 0.06, 2 * K, DK).box(0, Y0 + 0.01, 0, 2.06, 0.05, 2 * l - 0.1, 0x5d4a38); for (const s of [-1, 1]) b.box(s * 1.2375, Y0 + 0.012, 0, 0.415, 0.05, 2 * l - 0.1, 0x4a5053); for (let i = 1; i < 40; i++) b.box(0, Y0 + 0.037, -l + i * 0.3215, 2.04, 0.004, 0.014, 0x3a2d22);
   for (const s of [-1, 1]) {
     b.box(s * 1.27, 1.0, 0, 0.1, 0.2, 2 * K, RA).box(s * 1.47, Y0 - 0.05, 0, 0.1, 0.07, 2 * l, NO); for (const z of [-5.6, -3.3, -1.1, 1.1, 3.3, 5.6]) b.box(s * 1.42, 1.02, z, 0.14, 0.12, 0.22, RA);
     hranol(b, s * 1.2, s * 1.28, [[-1.6, 0.46], [1.6, 0.46], [1.6, 0.56], [-1.6, 0.56]], RA); for (const e of [-1, 1]) { hranol(b, s * 1.2, s * 1.28, e > 0 ? [[1.6, 0.46], [2.85, 0.92], [2.7, 0.94], [1.55, 0.56]] : [[-1.6, 0.46], [-1.55, 0.56], [-2.7, 0.94], [-2.85, 0.92]], RA); b.box(s * 1.24, 0.74, e * 1.55, 0.07, 0.4, 0.09, RA); } b.box(s * 1.24, 0.74, 0, 0.07, 0.4, 0.09, RA);
@@ -27,7 +27,7 @@ function vozen(von) {
     for (let i = 1; i < O.length; i++) { const p = O[i - 1], q = O[i], h = 0.13, A = [[s * (p[0] - 0.05), p[1] - 0.02, h], [s * (p[0] - 0.05), p[1] - 0.02, -h], [s * (q[0] - 0.05), q[1] - 0.03, -h], [s * (q[0] - 0.05), q[1] - 0.03, h]]; if (s < 0) A.reverse(); b.quad(...A, 0xa89a86); b.quad(...A.slice().reverse(), 0x7d766b); }
   }
   b.rod([-0.55, 0.72, -0.9], [-0.55, 0.72, 0.4], 0.18, PO, 16).box(0.55, 0.74, 0.9, 0.36, 0.3, 0.44, PO).rod([0.5, 0.72, -0.9], [0.5, 0.72, -0.3], 0.12, OC, 14).rod([0.15, 0.68, -3.4], [0.15, 0.68, 3.4], 0.022, OC, 6);
-  b.box(0, 4.225, 0, 1.24, 0.09, 2 * l + 0.04, C2).box(0, 4.11, 0, 0.9, 0.16, 2 * l - 0.1, NO); for (const s of [-1, 1]) b.box(s * 0.62, 4.2, 0, 0.05, 0.14, 2 * l + 0.04, NO); // strešný nosník s vodidlami stien
+  b.box(0, 4.225, 0, 1.24, 0.09, 2 * l + 0.04, C2).box(0, 4.11, 0, 0.9, 0.16, 2 * l - 0.1, NO); for (const s of [-1, 1]) b.box(s * 0.62, 4.2, 0, 0.05, 0.146, 2 * l + 0.048, NO); // strešný nosník s vodidlami stien
   for (const e of [-1, 1]) {
     // čelo: plech, rebrá, dva zužujúce sa nosníky od rámu po strechu, šikmé vzpery k rohom, páky zatvárania
     const z = e * (l - 0.05), T = [...O.map(([x, y]) => [x, y + 0.01]), ...O.slice().reverse().map(([x, y]) => [-x, y + 0.01])], Q = (x, y, d, w, h, t, c) => b.box(x, y, z + e * d, w, h, t, c), N = (P, r, c) => { for (let i = 1; i < P.length; i++) b.rod(P[i - 1], P[i], r, c, 7); };
