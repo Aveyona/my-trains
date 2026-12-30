@@ -61,6 +61,7 @@ function mytn_hrac_cfg() {
 		return null;
 	}
 	$f = MYTN_DIR . 'assets/mapa-sr.json';
+	mytn_profil_zaloz( get_current_user_id() );
 	return array(
 		'id'       => get_current_user_id(),
 		'meno'     => mytn_meno( get_current_user_id() ),

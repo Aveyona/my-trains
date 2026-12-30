@@ -65,7 +65,7 @@ add_action( 'admin_post_mytn_rv', function () {
 	} elseif ( get_transient( $raz ) ) {
 		$r = new WP_Error( 'raz', 'Tento zásah je už zapísaný, druhýkrát sa nevykonal.' );
 	} else {
-		$in = array( 'n' => (int) ( $_POST['n'] ?? 0 ) );
+		$in = array( 'n' => (int) ( $_POST['n'] ?? 0 ), 'raz' => $raz );
 		foreach ( array( 'jed', 'do' ) as $k ) {
 			$in[ $k ] = sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) );
 		}
@@ -314,8 +314,7 @@ function mytn_rv_strana_hraca( $uid, $hlas ) {
 		<div class="rv-b"><h3>Trestné body</h3><p>Pri <?php echo (int) MYTN_TB_MAX; ?> bodoch sa preukaz pozastaví na 24 hodín.</p>
 			<?php mytn_rv_form( $uid, 'body' ); ?><div class="r"><select name="smer" aria-label="Pridať alebo ubrať"><option value="uber">Ubrať</option><option value="pridaj">Pridať</option></select><input type="number" name="n" min="1" max="12" value="1" aria-label="Počet bodov"></div><?php $text( 'Dôvod, nepovinný' ); ?><button class="button">Zmeniť body</button></form>
 		</div>
-		<div class="rv-b"><h3>Odmena</h3><p>Herné eurá na účet hráča, napríklad za polepšenie.</p>
-			<?php mytn_rv_form( $uid, 'odmena' ); ?><div class="r"><label><input type="number" name="n" min="1" max="1000000" value="1000"> €</label></div><?php $text( 'Za čo je odmena', 1 ); ?><button class="button">Poslať odmenu</button></form>
+		<div class="rv-b"><h3>Odmena</h3><p>Herné eurá na účet hráča, napríklad za polepšenie alebo na nákup v depe.</p><p><a class="button" href="<?php echo esc_url( mytn_pen_url( $uid ) ); ?>">Poslať peniaze</a> <a class="button" href="<?php echo esc_url( mytn_fin_url( $uid ) ); ?>">Financie hráča</a></p>
 		</div>
 		<div class="rv-b"><h3>Pokuta</h3><p>Strhne sa z herných peňazí, najviac toľko, koľko hráč má.</p>
 			<?php mytn_rv_form( $uid, 'pokuta' ); ?><div class="r"><label><input type="number" name="n" min="1" max="1000000" value="1000"> €</label></div><?php $text( 'Za čo je pokuta', 1 ); ?><button class="button">Dať pokutu</button></form>
