@@ -5,7 +5,7 @@ python3 tools/skusky/wordpress.py <priečinok s rozbaleným WordPressom> [stará
 Treba php s mysqli a mariadb-server. WordPress bez sťahovania z wordpress.org: npm pack @wp-playground/wordpress-builds, vnútri je wp-6.5.zip.
 Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta.
 PORADIE=súbor so zoznamom ciest: skúsi nahrávanie po jednom súbore v tomto poradí a po každom otvorí stránky. my-trains.php@0.614.0 = nové require so starým číslom verzie."""
-import os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
+import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); WP0 = os.path.realpath(sys.argv[1]); STARA = sys.argv[2] if len(sys.argv) > 2 else 'origin/main'
 D = tempfile.mkdtemp(prefix='mytn-wp-'); W = D + '/w'; S = D + '/s'; ZLE = []; P = W + '/wp-content/plugins/my-trains'
 def over(co, ok, x=''):
@@ -93,6 +93,12 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
     k, t = otvor('/wp-admin/index.php', ck); over('nástenka administrácie', k == 200 and 'wpadminbar' in t, str(k)); M = sorted(set(re.findall(r"page=(mytn[\w-]*|my-trains[\w-]*)", t))); over('menu My Trains', len(M) > 3, ', '.join(M))
     for m in [m for m in M if m != 'my-trains-editor']: # Map editor presmeruje na hru, skúša sa vyššie
         k, t = otvor('/wp-admin/admin.php?page=' + m, ck); over('administrácia ' + m, k == 200 and 'critical error' not in t and '</html>' in t, f'{k}, {len(t)} znakov')
+    # pôžička a podnik pre dvoch hráčov cez skutočné rozhranie a databázu
+    o, e, k = php(ZAV + r"""$R=function($u,$c,$b){wp_set_current_user($u);$q=new WP_REST_Request('POST','/my-trains/v1/'.$c);$q->set_header('Content-Type','application/json');$q->set_body(json_encode($b));$r=rest_do_request($q);return $r->is_error()?$r->as_error()->get_error_message():$r->get_data();};
+$a=wp_create_user('skuska-a',wp_generate_password(),'a@example.test');$b=wp_create_user('skuska-b',wp_generate_password(),'b@example.test');foreach(array($a,$b) as $u){mytn_profil_zaloz($u);}$P=fn($u)=>(int)mytn_profil($u)['peniaze'];
+$z=$P($a);$s=$R($a,'banka',array('akcia'=>'stav'));$l=mytn_banka_splatka(50000,30,$s['urok']);$r=$R($a,'banka',array('akcia'=>'pozicaj','suma'=>50000,'dni'=>30,'splatka'=>$l));$o=array('poz'=>is_array($r)?$P($a)-$z:$r);$r2=$R($a,'banka',array('akcia'=>'pozicaj','suma'=>50000,'dni'=>30,'splatka'=>$l));$o['druha']=is_string($r2);mytn_na_ucet($a,1000,'uloha','skúška');$r=$R($a,'banka',array('akcia'=>'splat','cena'=>$r['p']['vsetko']??0));$o['splat']=is_array($r)&&null===$r['p']?$P($a)-$z:$r;
+$n=mytn_prm_nast();$id=array_key_first(mytn_prm_miesta());foreach(array($a,$b) as $u){mytn_na_ucet($u,$n['cena_'.$id],'uloha','skúška');$r=$R($u,'priemysel',array('akcia'=>'kup','podnik'=>$id,'cena'=>$n['cena_'.$id]));$o['kup'][]=is_array($r)?1:$r;}$o['maj']=count(mytn_prm_riadky($id)[$id]??array());echo json_encode($o,JSON_UNESCAPED_UNICODE);"""); o = o or '{}'
+    j = json.loads(o[o.index('{"'):] if '{"' in o else '{}'); over('pôžička: peniaze na účte, druhá nie, splatenie aj s úrokom', j.get('poz') == 50000 and j.get('druha') and j.get('splat') == 900, o[-200:] + e[-300:]); over('podnik kúpia dvaja hráči', j.get('kup') == [1, 1] and j.get('maj') == 2)
     k, t = otvor('/trains', ck); over('hra pre prihláseného', k == 200, str(k))
     L = open(D + '/php.log').read() if os.path.exists(D + '/php.log') else ''; L = [re.sub(r'^\[[^\]]*\] ', '', l) for l in L.splitlines()]; H = sorted(set(l for l in L if re.search(r'Fatal|Uncaught|Parse|database error|my-trains', l))); over('v zázname nie je chyba doplnku', not H)
     for l in H[:25]: print('       ', l.replace(P, '')[:420])

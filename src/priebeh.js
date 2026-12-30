@@ -19,7 +19,7 @@ Vlak.rusen = (id) => { const M = najdiRusen(id), L = M.exterier(); L.model = M; 
 const FARBA = { zac: '#8fe07a', radio: '#7cc4ff', miesto: '#ffcf6b', text: '#c3cbb9', koniec: '#ff9d6b' }, SLOVO = { zac: 'Začiatok', radio: 'Vysielačka', miesto: 'Úloha', text: 'Pravidlo', koniec: 'Koniec' };
 
 export class Priebeh {
-  /** h = { app, net, scene, cam, T, P, assets, esc, toast, zem(x, z), prejdi(lon, lat, d), nacitaj(x, z), ready(), sr = mapa staníc, api(cesta), zavri() } */
+  /** h = { app, net, scene, cam, T, P, assets, esc, toast, zem(x, z), prejdi(lon, lat, d), nacitaj(x, z), ready(), sr = adresa súboru mapa-sr.json, api(cesta), zavri() } */
   constructor(h) {
     this.h = h; this.E = []; this.Z = []; this.cis = 0; this.rate = 1; this.sleduj = true; this.v3 = new THREE.Vector3(); this.G = new THREE.Group(); h.scene.add(this.G); const a = (this.el = document.createElement('aside')); a.className = 'e-pm'; a.setAttribute('aria-label', 'Priebeh misie'); h.app.append(a); const z = (this.U = document.createElement('div')); z.className = 'e-pz'; h.app.querySelector('.e-cv').after(z);
     a.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; const D = b.dataset; if (D.p === 'zavri') this.zavri(); else if (D.p === 'hraj') this.hraj(); else if (D.p === 'znova') this.znova(); else if (D.p === 'dalsi') this.dalsi(); else if (D.p === 'krok') this.ukaz(+D.i); });
@@ -35,10 +35,12 @@ export class Priebeh {
     this.U.innerHTML = ''; this.Z = []; this.pas = null; this.E = []; this.T = null; this.J = null; this.O = null; this.S = null; this.lud = null; this.TR = null; this.gen = this.genL = -1; this.ide = false; this.chyba = '';
   }
   // ------------------------------------------------------------ príprava misie
+  /** trať medzi stanicami (časť g súboru mapa-sr.json), stiahne sa raz; po chybe sa dá skúsiť znova */
+  geo() { return (this.gP ||= fetch(this.h.sr).then((r) => { if (!r.ok) throw new Error('mapa trate sa nenačítala (' + r.status + ')'); return r.json(); }).then((d) => d.g).catch((e) => { this.gP = null; throw e; })); }
   async priprav(va) {
     const c = ++this.cis, { net, esc } = this.h, r = this.r, plati = () => c === this.cis; this.uprac(); this.va = va; this.typ = TYP(r); this.kresliPanel('Hľadám trasu misie…'); const st = net.stations.findIndex((s) => s.name === r.st);
     try {
-      if (this.typ === 'vlak') { const J = (this.J = jazda(r, va, net, this.h.sr.g)); if (!J) throw new Error('Trasa misie sa v sieti staníc nenašla.'); const T = await najdiTrasu(net, J.S, (k) => { if (plati()) this.stav(`Hľadám trasu po koľajach, ${Math.round(k * 100)} %`); }, plati); if (!plati()) return; this.T = T; this.L = T.L; this.E = kroky(J, r, T, net); this.dlz = J.voz.reduce((a, v) => a + ((VAGONY[v].roz || {}).len || 24.5), 20); if (T.nahradna) this.chyba = 'Súvislá koľaj sa nenašla, trasa je len naznačená cez stanice a vlak sa nekreslí.'; }
+      if (this.typ === 'vlak') { const g = await this.geo(); if (!plati()) return; const J = (this.J = jazda(r, va, net, g)); if (!J) throw new Error('Trasa misie sa v sieti staníc nenašla.'); const T = await najdiTrasu(net, J.S, (k) => { if (plati()) this.stav(`Hľadám trasu po koľajach, ${Math.round(k * 100)} %`); }, plati); if (!plati()) return; this.T = T; this.L = T.L; this.E = kroky(J, r, T, net); this.dlz = J.voz.reduce((a, v) => a + ((VAGONY[v].roz || {}).len || 24.5), 20); if (T.nahradna) this.chyba = 'Súvislá koľaj sa nenašla, trasa je len naznačená cez stanice a vlak sa nekreslí.'; }
       else if (this.typ === 'bana') await this.bana(st, plati); else if (this.typ === 'peso') await this.pripravPeso(va, plati); else await this.pripravPosun(st, plati);
       if (!plati()) return; this.vynuluj(); this.kresliPanel(); if (this.typ !== 'bana') { const p = this.gps(0); await this.h.prejdi(p.lon, p.lat, this.typ === 'vlak' ? 220 : this.typ === 'posun' ? 420 : 150); if (plati() && this.typ === 'posun') this.zacPosun(0); }
     } catch (e) { if (plati()) { this.E = []; this.kresliPanel('Priebeh sa nepodarilo pripraviť: ' + esc(e.message || 'chyba')); } }

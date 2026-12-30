@@ -1,8 +1,8 @@
-// Zvuky, ktoré sa počítajú dlhšie (údery kolies, kvapky, vrava, hala, štrk, hlasy zvierat a ľudí), sa pripravia pri načítaní hry a v menu, aby za jazdy nezastavili obraz.
+// Zvuky, ktoré sa počítajú dlhšie (údery kolies, kvapky, hala, štrk, hlasy zvierat a ľudí), sa pripravia pri načítaní hry a v menu, aby za jazdy nezastavili obraz.
 import { udolie, rozmaz } from './ozvena.js';
 import { pistalka, tabula } from './stanica-zvuky.js';
 import * as P from './priestor.js';
-import { hala, kvapky, vrava } from './ruch.js';
+import { hala, kvapky } from './ruch.js';
 import { oblukB, strkB } from './technika.js';
 import { paraVopred } from './para.js';
 import { deloVopred } from './delo.js';
@@ -12,7 +12,7 @@ export class ZvukyVopred {
   /** h = { snd, hlasy (HlasyZvierat) } */
   constructor(h) { this.h = h; }
   /** nový zoznam prác; c stačí vzorkovanie a výroba prázdneho zvuku, zvuk ešte nemusí hrať */
-  zoznam(c) { return [P.kolesa, P.membrana, P.sum, P.vlnenie, ...(this.h.snd.usp ? [] : [P.tunel, P.krajina, hala, udolie, rozmaz]), pistalka, tabula, strkB, oblukB, kvapky, vrava, (v) => P.bdelost(v, 0), (v) => P.bdelost(v, 1), ...paraVopred, ...deloVopred, ...narazVopred].map((f) => () => f(c)); }
+  zoznam(c) { return [P.kolesa, P.membrana, P.sum, P.vlnenie, ...(this.h.snd.usp ? [] : [P.tunel, P.krajina, hala, udolie, rozmaz]), pistalka, tabula, strkB, oblukB, kvapky, (v) => P.bdelost(v, 0), (v) => P.bdelost(v, 1), ...paraVopred, ...deloVopred, ...narazVopred].map((f) => () => f(c)); }
   /** jedna práca na snímku */
   krok() {
     if (this.hotovo) return; if (!this.L) {

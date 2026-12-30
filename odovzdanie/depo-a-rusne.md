@@ -149,8 +149,9 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Skúška `tools/skusky/zoradenie.mjs`.
 
 ## Elektráreň na koľajniciach (id `elektraren`)
-- Model a kabína `src/modely/rusne/elektraren.js` podľa záberov z filmovamista.cz (zábery v gite nie sú). Rozchod 760 mm, dĺžka 5,8 m, 40 km/h, 30 kW a hmotnosť 4,2 t sú odhad. V zadnej stene sú dvere, aby sa dalo jazdiť aj dozadu, vo filme ich nevidno.
+- Model a kabína `src/modely/rusne/elektraren.js` podľa záberov z filmovamista.cz (zábery v gite nie sú). Rozchod 760 mm, dĺžka 5,8 m, 40 km/h, 24 kW a hmotnosť 4,2 t sú odhad. V zadnej stene sú dvere, aby sa dalo jazdiť aj dozadu, vo filme ich nevidno.
 - `spec.rozchod` = 760, na bežné koľaje nepatrí. Ponuku podľa rozchodu robí vlákno úzkorozchodných tratí. `lenKupa` = v ponuke ju má len ten, kto ju vlastní (`src/main.js`), v depe v Prenajatých nie je.
+- Pohon je kotol na drevo a malý stojatý parný stroj, lebo misie hovoria o dreve a kotle. Vo filme kotol nevidno, preto je jeho tvar, tlak 12 barov, 400 l vody a 150 kg dreva odhad a herný doplnok. `spec.para = { drevo, voda, palivo, oblak }` určuje palivo, zásoby a veľkosť dymu, logika je spoločná v `src/kotol.js`. Prvok s `pevny` je v kabíne len raz a zo zadného stanoviska sa nezrkadlí.
 - Výroba prúdu: `src/elektraren.js`, `zapniPrud(1)` zapne, `prud()` vráti rozbeh 0 až 1, `MIESTA` sú miesta na sedenie. V kabíne červená páka na rozvádzači (prvok `dynamo`).
 - Server: `mytn_elektraren_daruj( $uid )` ju pripíše zadarmo a len raz. Cena 0 znamená odmenu: predať sa nedá, opravy sa počítajú z cenníka (`mytn_zaklad`). Skúška `tools/skusky/dar-vozidla.php`.
 - Pri vydaní nahrať `includes/opotrebenie.php` pred `includes/garaz.php`.
@@ -213,4 +214,9 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 ### Rada „brzdi“ podľa skutočného vlaku (30. 12.)
 - `src/brzdna.js` dostáva z `Jazda.brzdenie()` (src/jazda.js) spomalenie daného vlaku: brzdiaca hmotnosť, opotrebenie, porucha bŕzd a klesanie. Ráta so šiestym stupňom brzdy z desiatich, v prudkom klesaní nad 40 km/h až s ôsmym. Vlak so silnejšími brzdami má radu rovnakú ako predtým, nikdy nie neskôr.
 - Používa ju návod v misii, inštruktor aj trenažér. Skúška `tools/skusky/brzdna.mjs`.
-- Hranica rýchlosti v návode je podľa trate, nie podľa rušňa. Hurban má najviac 50 km/h, z kopca sa však rozbehne aj na 78 km/h a návod to povolí.
+- Návod radí nižšiu z rýchlosti trate a najvyššej rýchlosti rušňa (`hranica` v src/navod.js). Je to len rada: tresty, inštruktor aj ukazovateľ hore ostávajú podľa trate.
+
+### Časy podľa najvyššej rýchlosti rušňa (30. 12., schválil majiteľ)
+- `priemer` v src/cestovny.js: rušeň pomalší ako 100 km/h má v poriadku priemer najviac 75 % svojej najvyššej rýchlosti, do 60 km/h 65 % (Hurban 32,5 km/h). Od 100 km/h sa nič nemení. Rušeň do 60 km/h má navyše do cieľa rezervu desatinu času, najmenej 4 minúty, lebo do kopca ide pomalšie, ako smie (Hurban k Starej Kremničke asi 32 km/h na plný výkon). Podiely sú odhad overený jazdou podľa návodu v misiách hzvo1 a hzvo3.
+- Server ráta rovnako (`mytn_priemer` v includes/misie.php), zoznam pomalých rušňov je `MYTN_POMALE`. Nový pomalý rušeň treba pridať aj tam, kontroluje to `tools/skusky/casy.mjs`. Kto dlhší čas dostane na pomalý rušeň a príde rýchlejším, tomu platí bežný termín.
+- Rovnako úlohy na čas v src/udalosti.js. Misie fariem s limitom majú pre rušeň pomalší ako 80 km/h limit pomerne dlhší (`limitMisie`, `mytn_far_plan`). Skutočné vlaky z grafikonu, preteky a odmeny sa nemenili.

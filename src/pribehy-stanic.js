@@ -1,4 +1,4 @@
-// Príbehy staníc: všetky misie, ktoré dávajú stanice, po staniciach. Otvára ich hlavné menu aj ľavý stĺpec Jazdy online, obe miesta ukážu ten istý zoznam.
+// Príbehy staníc: všetky misie, ktoré dávajú stanice, po staniciach. Otvára ich ľavý stĺpec Jazdy online.
 // Odomknutú misiu hráč prijme rovno odtiaľto, hra ho presunie do jej stanice a pripraví vlak. Pri zamknutej vidí podmienku, cenu podielu a tlačidlo na jeho kúpu. Zoznam zostavuje server (includes/misie-stanic.php).
 import { misieStanic } from './misie-stanic.js';
 import { misiaPodla } from './misie-moje.js';

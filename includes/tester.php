@@ -147,6 +147,7 @@ function mytn_tester_vynuluj( $uid ) {
 	$wpdb->update( $p . 'mytn_misie', array( 'stav' => 'zrusena', 'koniec' => (int) round( microtime( true ) * 1000 ) ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	$wpdb->delete( $p . 'mytn_hraci', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 	$wpdb->delete( $p . 'mytn_pohyby', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	$wpdb->delete( $p . 'mytn_pozicky', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 	$wpdb->delete( $p . 'mytn_zasahy_rv', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 	foreach ( array_keys( (array) get_user_meta( $uid ) ) as $k ) { // tresty, zákazy, žiadosti, rozrobená zmena a návrat do jazdy
 		if ( 0 === strpos( $k, 'mytn_' ) ) {
