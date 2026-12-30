@@ -47,10 +47,12 @@ function mytn_v_hre( $now ) {
 function mytn_bez_vlaku( $uid, $now ) {
 	$o = array();
 	$t = in_array( (int) $uid, mytn_testeri(), true ) ? array() : mytn_testeri(); // skúšobné účty vidia len seba navzájom
-	foreach ( mytn_v_hre( $now ) as $id => $s ) {
-		if ( 2 === $s && $id !== (int) $uid && ! in_array( $id, $t, true ) && count( $o ) < 60 ) {
-			$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) );
-		}
+	$L = array_slice( array_diff( array_keys( mytn_v_hre( $now ), 2, true ), $t, array( (int) $uid ) ), 0, 60 );
+	if ( $L && function_exists( 'cache_users' ) ) {
+		cache_users( $L ); // mená naraz: pýta sa to každá hra raz za 3 až 20 sekúnd, po jednom by to boli dva dotazy na hráča
+	}
+	foreach ( $L as $id ) {
+		$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) );
 	}
 	return $o;
 }
@@ -71,18 +73,6 @@ function mytn_pozvat_preco( $uid, $komu, $je, $now ) {
 function mytn_spol_znova( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
 	return $d && $d['vodic'] === (int) $uid && (int) ( $d['poz'] ?? 0 ) === (int) $uid;
-}
-
-/** Odmena za misiu, ktorú vodič opakuje na pozvánku: za deň najviac toľko, koľko dá jedna jazda. Vráti, čo sa má pripísať [eurá, XP]; $op = opakovaná jazda. */
-function mytn_spol_strop( $uid, $id, $eur, $xp, $op, $now ) {
-	$den = wp_date( 'Ymd', (int) ( $now / 1000 ) );
-	$d   = json_decode( (string) get_user_meta( $uid, 'mytn_spol_dnes', true ), true );
-	$d   = is_array( $d ) && ( $d['den'] ?? '' ) === $den ? $d : array( 'den' => $den, 'm' => array() );
-	$uz  = $d['m'][ $id ] ?? array( 0, 0 );
-	$o   = $op ? array( max( 0, $eur - $uz[0] ), max( 0, $xp - $uz[1] ) ) : array( $eur, $xp );
-	$d['m'][ $id ] = array( $uz[0] + $o[0], $uz[1] + $o[1] );
-	update_user_meta( $uid, 'mytn_spol_dnes', wp_json_encode( $d ) );
-	return $o;
 }
 
 add_action( 'rest_api_init', function () {
@@ -263,7 +253,7 @@ function mytn_spol_podiel( $d, $zast ) {
 }
 
 /** Po splnenej misii: príplatok vodičovi a odmena pomocníkovi. Vráti údaje na kartu alebo null. */
-function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '', $op = false ) {
+function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '' ) {
 	$d = mytn_spol( $uid, $now );
 	if ( ! $d || $d['vodic'] !== $uid ) {
 		return null;
@@ -286,13 +276,9 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '', $op = false )
 	mytn_spol_uloz( $uid, $d );
 	if ( $p > 0 && ! mytn_cheat( $d['s'] ) ) {
 		$jxp = (int) round( $xp * $pol * $p );
-		if ( '' !== $vl ) {
-			list( $o['eur'], $o['xp'] ) = mytn_spol_strop( $uid, $vl . ':v', $o['eur'], $o['xp'], $op, $now );
-			list( $o['jeho'], $jxp )    = mytn_spol_strop( $d['s'], $vl, $o['jeho'], $jxp, $op, $now );
-		}
 		mytn_pripis( $uid, $o['xp'], $o['eur'], 0, false, 'spolu', false );
 		mytn_pripis( $d['s'], $jxp, $o['jeho'], 0, false, 'spolu', false );
-		mytn_spol_sprava( $uid, $d['s'], 'spolodmena', $o['jeho'] . ' € a ' . $jxp . ' XP' . ( $op && ! $o['jeho'] ? ' (dnes si odmenu za túto misiu už dostal)' : '' ), -1, $now );
+		mytn_spol_sprava( $uid, $d['s'], 'spolodmena', $o['jeho'] . ' € a ' . $jxp . ' XP', -1, $now );
 	}
 	return $o;
 }
