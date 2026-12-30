@@ -1,0 +1,42 @@
+// Úzkorozchodné trate v Tatrách (TEŽ a ozubnica Štrba – Štrbské Pleso): koľajnice, podvaly a ozubnica pre rozchod 1000 mm, údaje robí tools/uzkorozchodne.py.
+import * as THREE from 'three';
+import { Builder } from './build.js';
+
+/** úzkorozchodná hrana siete */
+export const uzka = (E) => !!E && E.rz === 1000;
+/** dá sa zo stanice začať? Kým hra nemá úzkorozchodné vozidlo, zastávky v Tatrách sa neponúkajú */
+export const ponuka = (s) => s.rz !== 1000;
+/** rozchod vozidla v mm */
+export const rozchod = (m) => (m && m.spec && m.spec.rozchod) || 1435;
+/** sústava pre tvar trolejového vedenia: 1 = jednosmerná (3 kV a 1,5 kV), 2 = striedavá */
+export const sustava = (nap) => (nap === 2 || nap === 3 ? 2 : 1);
+
+const R = 0.532, PODV = 0.61;
+let zubG = null, podvG = null;
+/** meter ozubnice: zuby po 10 cm medzi dvomi lamelami */
+const zuby = () => {
+  if (zubG) return zubG; const b = new Builder(), c = 0x6e6a64, w = 0.03, y0 = -0.03, y1 = 0.055;
+  for (let i = 0; i < 10; i++) { const z = -0.45 + i * 0.1, a = 0.036, d = 0.016; b.quad([-w, y0, z + a], [w, y0, z + a], [w, y1, z + d], [-w, y1, z + d], c); b.quad([-w, y1, z + d], [w, y1, z + d], [w, y1, z - d], [-w, y1, z - d], 0x9a958c); b.quad([-w, y1, z - d], [w, y1, z - d], [w, y0, z - a], [-w, y0, z - a], c); }
+  zubG = b.build(); zubG.userData.spol = 1; return zubG;
+};
+
+/** nakreslí úzke koľaje štvorca mapy; W = World, runs = úseky koľají, add = pridá sieť do štvorca */
+export function* uzkeKolaje(W, runs, G, ox, oz, add) {
+  const net = W.net, GY = -0.6; add(W.sweep(runs, [[-2.5, GY - 0.05, -1.45, -0.2], [-1.45, -0.2, 1.45, -0.2], [1.45, -0.2, 2.5, GY - 0.05]], ox, oz, true), W.m.ballast, false); yield;
+  const top = [], side = []; for (const s of [-R, R]) { top.push([s - 0.032, 0, s + 0.032, 0]); side.push([s - 0.032, -0.04, s - 0.032, 0], [s - 0.01, -0.13, s - 0.01, -0.04], [s - 0.062, -0.17, s - 0.01, -0.13], [s + 0.032, 0, s + 0.032, -0.04], [s + 0.01, -0.04, s + 0.01, -0.13], [s + 0.01, -0.13, s + 0.062, -0.17]); }
+  add(W.sweep(runs, top, ox, oz), W.m.top, false); yield; add(W.sweep(runs, side, ox, oz), W.m.side, false);
+  const S = [], O = [], lista = []; for (const r of runs) {
+    yield; const e = net.edges[r.e], oz1 = (s) => e.oz.some((q) => s >= q[0] && s <= q[1]); let rad = null;
+    for (let i = 1; i < r.pts.length; i++) {
+      const a = r.pts[i - 1], b = r.pts[i], L = b[2] - a[2]; if (L <= 0) continue; const h = Math.atan2(b[0] - a[0], b[1] - a[1]), sk = Math.atan2(a[5] - b[5], L), daj = (o, s, y) => { const k = (s - a[2]) / L; o.push([a[0] + (b[0] - a[0]) * k - ox, a[5] + (b[5] - a[5]) * k + y, a[1] + (b[1] - a[1]) * k - oz, h, sk]); };
+      for (let s = Math.ceil(a[2] / PODV) * PODV; s < b[2]; s += PODV) daj(S, s, -0.002 * (r.e % 6)); if (!e.oz.length) continue;
+      for (let s = Math.ceil(a[2]); s < b[2]; s++) if (oz1(s)) daj(O, s, 0);
+      if (oz1((a[2] + b[2]) / 2)) { if (!rad) lista.push(rad = { e: r.e, pts: [a] }); rad.pts.push(b); } else rad = null;
+    }
+  }
+  podvG = podvG || (() => { const g = new THREE.BoxGeometry(1.8, 0.18, 0.24); g.translate(0, -0.26, 0); g.userData.spol = 1; return g; })();
+  const rad = function* (g, m, P, f) { const M = new THREE.InstancedMesh(g, m, P.length), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), x = new THREE.Matrix4(), v = new THREE.Vector3(), j = new THREE.Vector3(1, 1, 1); for (let i = 0; i < P.length; i++) { const s = P[i]; if (!(i & 255)) yield; x.compose(v.set(s[0], s[1], s[2]), q.setFromEuler(e.set(s[4], s[3], 0)), j); M.setMatrixAt(i, x); if (f) M.setColorAt(i, f); } M.receiveShadow = true; M.computeBoundingSphere(); G.add(M); return M; };
+  G.userData.podvalyUz = yield* rad(podvG, W.m.sleeper, S, new THREE.Color(0x8d8a83));
+  if (!O.length) return; const w = 0.047; add(W.sweep(lista, [[-w, -0.16, -w, 0.03], [-w, 0.03, -0.03, 0.03], [0.03, 0.03, w, 0.03], [w, 0.03, w, -0.16]], ox, oz), W.m.side, false);
+  G.userData.zuby = yield* rad(zuby(), W.m.stat, O);
+}

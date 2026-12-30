@@ -1,0 +1,253 @@
+<?php
+/**
+ * My Trains: zásahy správcu do majetku hráčov a ich záznam. Stránka je v includes/admin-vlastnictvo.php, samotné depá v includes/pozemky.php.
+ * Tabuľka mytn_vlast_log: kto zasiahol, kedy, typ majetku (depo, podiel), vec = jeho číslo, kde, od koho, komu, čo urobil, koľko sa vrátilo, dôvod a pred = stav pred zásahom, aby sa dal omyl napraviť, raz = kľúč z potvrdenia.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_VLAST_CO = array( 'prevod' => 'Prevedené', 'odober' => 'Odobraté', 'zbur' => 'Zbúrané', 'nazov' => 'Premenované', 'skry' => 'Skryté v hre', 'ukaz' => 'Znova ukázané' );
+
+function mytn_vlast_tab() {
+	global $wpdb;
+	return $wpdb->prefix . 'mytn_vlast_log';
+}
+
+function mytn_vlast_install() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$t = mytn_vlast_tab();
+	dbDelta( "CREATE TABLE $t (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  cas bigint(20) NOT NULL,
+  kto bigint(20) unsigned NOT NULL,
+  typ varchar(12) NOT NULL,
+  vec bigint(20) unsigned NOT NULL DEFAULT 0,
+  kde varchar(80) NOT NULL DEFAULT '',
+  od bigint(20) unsigned NOT NULL DEFAULT 0,
+  komu bigint(20) unsigned NOT NULL DEFAULT 0,
+  co varchar(12) NOT NULL,
+  popis varchar(200) NOT NULL DEFAULT '',
+  eur bigint(20) NOT NULL DEFAULT 0,
+  dovod varchar(200) NOT NULL DEFAULT '',
+  pred longtext NOT NULL,
+  raz varchar(40) DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY raz (raz),
+  KEY vec (typ,vec)
+) {$wpdb->get_charset_collate()};" );
+}
+
+/** Zapíše zásah. $z = stĺpce tabuľky okrem id a cas. Vráti, či sa to podarilo. */
+function mytn_vlast_zapis( $z ) {
+	global $wpdb;
+	$z  = array( 'cas' => mytn_rv_teraz() ) + $z + array( 'pred' => '' );
+	return 1 === (int) $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO ' . mytn_vlast_tab() . ' (' . implode( ',', array_keys( $z ) ) . ') VALUES (' . implode( ',', array_fill( 0, count( $z ), '%s' ) ) . ')', array_values( $z ) ) ); // phpcs:ignore WordPress.DB -- IGNORE: opakovaný kľúč raz nie je chyba, len sa nezapíše
+}
+
+function mytn_vlast_depo( $id ) {
+	global $wpdb;
+	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mytn_poz_tab() . ' WHERE id = %d', $id ) ); // phpcs:ignore WordPress.DB
+}
+
+function mytn_vlast_kde( $r ) {
+	return mytn_poz_miesta()[ $r->poz ]['n'] ?? $r->poz;
+}
+
+/** Koľko hráč za depo zaplatil. Pri $obj len za tento objekt. */
+function mytn_vlast_plat( $r, $obj = 0 ) {
+	$O = mytn_poz_objekty( $r );
+	return (int) ( $obj ? array_sum( array_column( array_filter( $O, fn( $o ) => $o['i'] === $obj ), 'c' ) ) : $r->plat + array_sum( array_column( $O, 'c' ) ) );
+}
+
+/** Suma, ktorá sa pri zásahu vráti: nic, vykup = ako pri predaji, vsetko. Pri zmazanom účte niet komu. */
+function mytn_vlast_vrat( $r, $ako, $obj = 0 ) {
+	$e = mytn_vlast_plat( $r, $obj );
+	return ! get_userdata( (int) $r->user_id ) ? 0 : ( 'vsetko' === $ako ? $e : ( 'vykup' === $ako ? (int) round( $e * mytn_poz_nast()['vykup'] / 100 ) : 0 ) );
+}
+
+/**
+ * Skontroluje zásah do depa. $in: co, obj, komu, nazov, vrat, text. Vráti WP_Error, alebo { co, eur, popis, od = správa majiteľovi, komu = správa novému majiteľovi }.
+ */
+function mytn_vlast_plan( $r, $in ) {
+	global $wpdb;
+	$zle = fn( $t ) => new WP_Error( 'vlast', $t );
+	$co  = $in['co'] ?? '';
+	if ( ! $r ) {
+		return $zle( 'Toto depo už neexistuje.' );
+	}
+	if ( ! isset( MYTN_VLAST_CO[ $co ] ) ) {
+		return $zle( 'Taký zásah stránka nepozná.' );
+	}
+	if ( '' === $in['text'] ) {
+		return $zle( 'Napíš dôvod, hráč ho uvidí v hre.' );
+	}
+	$depo = '„' . $r->nazov . '“ (' . mytn_vlast_kde( $r ) . ')';
+	$eur  = in_array( $co, array( 'prevod', 'odober', 'zbur' ), true ) ? mytn_vlast_vrat( $r, $in['vrat'], 'zbur' === $co ? $in['obj'] : 0 ) : 0;
+	$v    = $eur ? ' Na účet sa ti vrátilo ' . mytn_rv_eur( $eur ) . '.' : '';
+	$o    = array( 'co' => $co, 'eur' => $eur, 'popis' => '', 'komu' => '' );
+	switch ( $co ) {
+		case 'prevod':
+			if ( ! get_userdata( $in['komu'] ) || (int) $r->user_id === $in['komu'] ) {
+				return $zle( 'Vyber hráča, ktorý depo dostane.' );
+			}
+			if ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mytn_poz_tab() . ' WHERE user_id = %d AND druh = %s', $in['komu'], $r->druh ) ) ) { // phpcs:ignore WordPress.DB
+				return $zle( mytn_meno( $in['komu'] ) . ' už depo má. Každý hráč môže mať jedno.' );
+			}
+			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v Mojich stavbách.' ) + $o;
+		case 'odober':
+			return array( 'od' => 'Správca ti odobral depo ' . $depo . '.' . $v ) + $o;
+		case 'zbur':
+			$x = array_column( mytn_poz_objekty( $r ), null, 'i' )[ $in['obj'] ] ?? null;
+			if ( ! $x ) {
+				return $zle( 'Tento objekt už v depe nie je.' );
+			}
+			$n = mytn_poz_druhy()[ $x['t'] ]['n'] ?? $x['t'];
+			return array( 'popis' => $n, 'od' => 'Správca zbúral v tvojom depe ' . $depo . ' objekt ' . $n . '.' . $v ) + $o;
+		case 'nazov':
+			if ( '' === $in['nazov'] || $in['nazov'] === $r->nazov ) {
+				return $zle( 'Napíš nový názov, najviac 28 znakov.' );
+			}
+			return array( 'popis' => 'Z „' . $r->nazov . '“ na „' . $in['nazov'] . '“', 'od' => 'Správca premenoval tvoje depo ' . $depo . ' na „' . $in['nazov'] . '“.' ) + $o;
+		default:
+			if ( (int) $r->skry === ( 'skry' === $co ? 1 : 0 ) ) {
+				return $zle( 'skry' === $co ? 'Depo už skryté je.' : 'Depo je v hre už vidieť.' );
+			}
+			return array( 'od' => 'skry' === $co ? 'Správca skryl tvoje depo ' . $depo . ', ostatní hráči ho v hre nevidia.' : 'Tvoje depo ' . $depo . ' je v hre znova vidieť.' ) + $o;
+	}
+}
+
+/** Urobí potvrdený zásah. $rev a $eur sú z potvrdenia: keď sa depo alebo suma medzitým zmenili, nestane sa nič. Vráti text alebo WP_Error. */
+function mytn_vlast_urob( $id, $rev, $eur, $in, $kto ) {
+	global $wpdb;
+	$t   = mytn_poz_tab();
+	$r   = mytn_vlast_depo( $id );
+	$p   = $r && (int) $r->rev !== $rev ? new WP_Error( 'vlast', 'Depo sa medzitým zmenilo, nič sa nestalo. Skontroluj ho a skús to znova.' ) : mytn_vlast_plan( $r, $in );
+	$zle = function ( $x ) use ( $wpdb ) {
+		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB
+		return new WP_Error( 'vlast', $x );
+	};
+	if ( is_wp_error( $p ) ) {
+		return $p;
+	}
+	if ( $p['eur'] !== $eur ) {
+		return new WP_Error( 'vlast', 'Suma na vrátenie sa medzitým zmenila, nič sa nestalo. Potvrď zásah znova.' );
+	}
+	$uid = (int) $r->user_id;
+	$O   = mytn_poz_objekty( $r );
+	// phpcs:disable WordPress.DB -- zásah, peniaze, záznam aj správa naraz, alebo nič; číslo rev pustí len prvé kliknutie
+	$wpdb->query( 'START TRANSACTION' );
+	switch ( $p['co'] ) {
+		case 'odober':
+			$n = $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE id = %d AND rev = %d", $id, $rev ) );
+			break;
+		case 'prevod': // vystavené vozidlá patria pôvodnému majiteľovi, na koľajach neostanú
+			$n = $wpdb->query( $wpdb->prepare( "UPDATE $t SET user_id = %d, data = %s, rev = rev + 1 WHERE id = %d AND rev = %d", $in['komu'], wp_json_encode( array_map( fn( $o ) => isset( $o['v'] ) ? array( 'v' => array() ) + $o : $o, $O ) ), $id, $rev ) );
+			break;
+		case 'zbur':
+			$n = $wpdb->query( $wpdb->prepare( "UPDATE $t SET data = %s, rev = rev + 1 WHERE id = %d AND rev = %d", wp_json_encode( array_values( array_filter( $O, fn( $o ) => $o['i'] !== $in['obj'] ) ) ), $id, $rev ) );
+			break;
+		case 'nazov':
+			$n = $wpdb->query( $wpdb->prepare( "UPDATE $t SET nazov = %s, rev = rev + 1 WHERE id = %d AND rev = %d", $in['nazov'], $id, $rev ) );
+			break;
+		default:
+			$n = $wpdb->query( $wpdb->prepare( "UPDATE $t SET skry = %d, rev = rev + 1 WHERE id = %d AND rev = %d", 'skry' === $p['co'] ? 1 : 0, $id, $rev ) );
+	}
+	// phpcs:enable
+	if ( 1 !== (int) $n ) {
+		return $zle( 'Depo sa medzitým zmenilo, nič sa nestalo. Skontroluj ho a skús to znova.' );
+	}
+	$komu = 'prevod' === $p['co'] ? $in['komu'] : 0;
+	if ( ! mytn_vlast_zapis( array( 'kto' => $kto, 'typ' => 'depo', 'vec' => $id, 'kde' => mytn_vlast_kde( $r ), 'od' => $uid, 'komu' => $komu, 'co' => $p['co'], 'popis' => mb_substr( $p['popis'], 0, 200 ), 'eur' => $eur, 'dovod' => $in['text'], 'pred' => wp_json_encode( $r ) ) ) ) {
+		$e = $zle( 'Zásah sa nepodarilo zapísať do záznamu, preto sa nič nestalo. Skús to znova.' );
+		mytn_vlast_install(); // tabuľka po vydaní nevznikla
+		return $e;
+	}
+	if ( $eur && ! mytn_na_ucet( $uid, $eur, 'depo', 'Vrátené od správcu, ' . mytn_vlast_kde( $r ) ) ) {
+		return $zle( 'Peniaze sa nepodarilo vrátiť, preto sa nič nestalo.' );
+	}
+	if ( get_userdata( $uid ) ) {
+		mytn_rv_zapis( $uid, $kto, 'majetok', $p['od'], $in['text'] );
+	}
+	if ( $komu ) {
+		mytn_rv_zapis( $komu, $kto, 'majetok', $p['komu'], $in['text'] );
+	}
+	$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB
+	return MYTN_VLAST_CO[ $p['co'] ] . '. ' . ( $eur ? 'Na účet sa vrátilo ' . mytn_rv_eur( $eur ) . '. ' : '' ) . ( get_userdata( $uid ) || $komu ? 'Hráč dostal v hre správu.' : '' );
+}
+
+/** Koľko depá zarobili svojmu terajšiemu majiteľovi: číslo depa => { spolu, d30 }. Rátajú sa len denné príjmy od kúpy alebo posledného prevodu. */
+function mytn_vlast_zarobky() {
+	global $wpdb;
+	$o = array();
+	$l = mytn_vlast_tab();
+	$q = "SELECT p.id, SUM(q.suma) spolu, SUM(CASE WHEN q.cas >= %d THEN q.suma ELSE 0 END) d30 FROM " . mytn_poz_tab() . " p JOIN {$wpdb->prefix}mytn_pohyby q ON q.user_id = p.user_id AND q.druh = 'depo' AND q.raz LIKE %s
+		WHERE q.cas >= p.cas * 1000 AND q.cas >= COALESCE((SELECT MAX(z.cas) FROM $l z WHERE z.typ = 'depo' AND z.vec = p.id AND z.co = 'prevod'), 0) GROUP BY p.id";
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( $q, mytn_rv_teraz() - 30 * 86400000, 'depo-%' ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$o[ (int) $r->id ] = array( 'spolu' => (int) $r->spolu, 'd30' => (int) $r->d30 );
+	}
+	return $o;
+}
+
+// ---------------------------------------------------------------- podiely v staniciach (includes/podiely.php)
+
+/** Ceny posledných $ks percent hráča v stanici, tých, na ktoré siahne zásah. */
+function mytn_vlast_pod_ceny( $st, $uid, $ks ) {
+	global $wpdb;
+	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT plat FROM ' . mytn_pod_tab() . ' WHERE st = %s AND user_id = %d ORDER BY cas DESC, c DESC LIMIT %d', $st, $uid, $ks ) ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Skontroluje zásah do podielu. $in: co (prevod, odober), st, hrac, ks, komu, vrat, text. Vráti WP_Error alebo { co, eur, od, komu }. */
+function mytn_vlast_pod_plan( $in ) {
+	$zle = fn( $t ) => new WP_Error( 'vlast', $t );
+	if ( ! in_array( $in['co'], array( 'prevod', 'odober' ), true ) ) {
+		return $zle( 'Taký zásah stránka nepozná.' );
+	}
+	$C = $in['ks'] > 0 ? mytn_vlast_pod_ceny( $in['st'], $in['hrac'], $in['ks'] ) : array();
+	if ( ! $C || count( $C ) < $in['ks'] ) {
+		return $zle( 'Toľko percent tejto stanice hráč nemá.' );
+	}
+	if ( '' === $in['text'] ) {
+		return $zle( 'Napíš dôvod, hráč ho uvidí v hre.' );
+	}
+	$p = $in['ks'] . ' % stanice ' . $in['st'];
+	if ( 'prevod' === $in['co'] ) {
+		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý podiel dostane.' )
+			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol tvoj podiel ' . $p . ' na iného hráča.', 'komu' => 'Správca ti dal podiel ' . $p . '. Nájdeš ho v Mojich stavbách.' );
+	}
+	$e = 'vsetko' === $in['vrat'] ? array_sum( $C ) : 0;
+	return array( 'co' => 'odober', 'eur' => $e, 'od' => 'Správca ti odobral podiel ' . $p . '.' . ( $e ? ' Na účet sa ti vrátilo ' . mytn_rv_eur( $e ) . '.' : '' ), 'komu' => '' );
+}
+
+/** Urobí potvrdený zásah do podielu. Kľúč $raz z potvrdenia sa zapíše do záznamu ako prvý, preto druhé kliknutie nič neurobí. */
+function mytn_vlast_pod_urob( $eur, $raz, $in, $kto ) {
+	global $wpdb;
+	$p = strlen( $raz ) < 12 ? new WP_Error( 'vlast', 'Formulár je neúplný, vyplň ho znova.' ) : mytn_vlast_pod_plan( $in );
+	if ( is_wp_error( $p ) ) {
+		return $p;
+	}
+	if ( $p['eur'] !== $eur ) {
+		return new WP_Error( 'vlast', 'Podiel sa medzitým zmenil, nič sa nestalo. Potvrď zásah znova.' );
+	}
+	$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB
+	$zle = function ( $x ) use ( $wpdb ) {
+		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB
+		return new WP_Error( 'vlast', $x );
+	};
+	if ( ! mytn_vlast_zapis( array( 'kto' => $kto, 'typ' => 'podiel', 'kde' => mb_substr( $in['st'], 0, 80 ), 'od' => $in['hrac'], 'komu' => 'prevod' === $p['co'] ? $in['komu'] : 0, 'co' => $p['co'], 'popis' => $in['ks'] . ' % stanice', 'eur' => $eur, 'dovod' => $in['text'], 'raz' => substr( md5( $raz ), 0, 32 ) ) ) ) {
+		$e = $zle( 'Tento zásah je už hotový alebo sa nedal zapísať, druhýkrát sa nič nestalo.' );
+		mytn_vlast_install();
+		return $e;
+	}
+	$n = 'prevod' === $p['co'] ? array( mytn_pod_admin_prevod( $in['st'], $in['hrac'], $in['komu'], $in['ks'] ), 0 ) : mytn_pod_admin_odober( $in['st'], $in['hrac'], $in['ks'], $eur > 0 );
+	if ( array( $in['ks'], $eur ) !== array( (int) $n[0], (int) $n[1] ) ) {
+		return $zle( 'Podiel sa medzitým zmenil, nič sa nestalo. Skontroluj ho a skús to znova.' );
+	}
+	mytn_rv_zapis( $in['hrac'], $kto, 'majetok', $p['od'], $in['text'] );
+	if ( $p['komu'] ) {
+		mytn_rv_zapis( $in['komu'], $kto, 'majetok', $p['komu'], $in['text'] );
+	}
+	$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB
+	return MYTN_VLAST_CO[ $p['co'] ] . ': ' . $in['ks'] . ' % stanice ' . $in['st'] . '. ' . ( $eur ? 'Na účet sa vrátilo ' . mytn_rv_eur( $eur ) . '. ' : '' ) . 'Hráč dostal v hre správu.';
+}
