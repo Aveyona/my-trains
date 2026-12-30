@@ -20,6 +20,10 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `siet.py . 15`: sťahovanie súborov pri štarte, aj so serverom, ktorý pri viac ako 15 žiadostiach za sekundu odmieta (asi minúta).
 - `zasek.py`: nájde miesta v kóde, ktoré pri jazde zaseknú obraz; potrebuje nezmenšené zostavenie (návod je na začiatku skriptu, asi 2 minúty).
 - `zhlavia.mjs STANICA ČAS MINÚTY ODKIAĽ KAM`: jazda hráča cez veľkú stanicu, či sa vlaky na výhybkách nezrazia a nezablokujú, napr. `zhlavia.mjs "Žilina osobná stanica" 07:05:00 30 "Varín" "Dolný Hričov"` (asi 20 s na jednu jazdu).
+- `nicenie.mjs /tmp/nic [sily | hra]`: pokrčenie a vykoľajenie vlaku po náraze, zarážadlo, zásahy kanónom a karta zničeného hráča, obrázky pred a po, čas krčenia a návrat pôvodného tvaru (`TELEFON=1` = úsporná podoba). Celé trvá asi 40 sekúnd.
+- `kanon.mjs /tmp/k`: kanón pancierového vlaku v hre: sadnutie, mierenie, zásah terča aj vlaku, cvičné náboje, prekážky, delový vozeň, nástup druhého hráča z mapy ako strelec a povolenie rušňovodiča. `TELEFON=1` = veľkosť telefónu. Trvá asi minútu.
+- `kanon.php`: náboje na serveri: prvé zadarmo, kúpa, strop, čas nabíjania, kto smie strieľať a kedy sa zásah uzná.
+- `nicenie.php`: pravidlá kanóna na serveri: tri pokusy na cudzích hráčov, náhrada 30 000 €, povolenie, odpratanie trate za 1 000 € a trest za prerazené zarážadlo.
 - `stretnutia.mjs`: križovanie vlakov na jednokoľajke Rišňovce – Zbehy podľa poriadku, záchrana pri zaseknutí čelom k sebe nárazy hráča do hráča a do automatického vlaku a jazda po nesprávnej koľaji pri Ivanke pri Dunaji (časti sa dajú spustiť zvlášť a naraz, spolu asi 6 minút).
 - `pohlad.py`: záber krajiny zhora; `OKOLIA` pridá okolie stanice, `ROK=leto` zvolí ročné obdobie (popis v hlavičke).
 - `z-vlaku.py`: čo vidí hráč z vlaku, pohľad z kabíny a z okien vľavo a vpravo na zadaných miestach a hodinách, počet volaní a trojuholníkov.

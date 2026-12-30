@@ -47,6 +47,8 @@ require_once MYTN_DIR . 'includes/pocasie.php';
 require_once MYTN_DIR . 'includes/lietadla.php';
 require_once MYTN_DIR . 'includes/grafikony.php';
 require_once MYTN_DIR . 'includes/havarie.php';
+require_once MYTN_DIR . 'includes/kanon.php'; // náboje, výstrely a strelec pancierového vlaku
+require_once MYTN_DIR . 'includes/nicenie.php'; // zásahy kanónom
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
 require_once MYTN_DIR . 'includes/mimoriadnosti.php';
@@ -114,6 +116,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-modely.php';
 	require_once MYTN_DIR . 'includes/admin-akcie.php';
 	require_once MYTN_DIR . 'includes/admin-ekonomika.php';
+	require_once MYTN_DIR . 'includes/admin-kanon.php';
 	require_once MYTN_DIR . 'includes/admin-dennik.php';
 	require_once MYTN_DIR . 'includes/admin-hermes.php';
 	require_once MYTN_DIR . 'includes/admin-ponuka.php';
