@@ -36,6 +36,14 @@ let n = 0; await naraz(D, 10, async ([x, y]) => {
 });
 console.log('čiar', L.length);
 
+// ---------------------------------------------------------------- odbočky: mapa v tomto priblížení vynecháva body, koniec cesty preto často leží na inej ceste bez spoločného bodu; tam sa bod doplní
+{
+  const G = new Map(), kr = 0.002, bu = (a, b) => Math.floor(a / kr) + ',' + Math.floor(b / kr); L.forEach((l, li) => { for (let i = 1; i < l.P.length; i++) { const a = l.P[i - 1], b = l.P[i], n = Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) / kr) + 1; const bol = new Set(); for (let q = 0; q <= n; q++) { const k = bu(a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n); if (bol.has(k)) continue; bol.add(k); if (!G.has(k)) G.set(k, []); G.get(k).push([li, i]); } } });
+  const V = new Map(); let d = 0, z = 0; L.forEach((l, li) => { for (const p of [l.P[0], l.P[l.P.length - 1]]) { const bol = new Set(), a = Math.floor(p[0] / kr), b = Math.floor(p[1] / kr); let n0 = null, D = 9; for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const [m, n] of G.get(i + ',' + j) || []) { if (m === li || bol.has(m + ':' + n)) continue; bol.add(m + ':' + n); const A = L[m].P[n - 1], B = L[m].P[n], x = (B[0] - A[0]) * 73200, y = (B[1] - A[1]) * 111200, u = (p[0] - A[0]) * 73200, v = (p[1] - A[1]) * 111200, t = Math.max(0, Math.min(1, (u * x + v * y) / (x * x + y * y || 1))), e = Math.hypot(u - x * t, v - y * t); if (e < D) { D = e; n0 = { m, n, t, A, B }; } }
+    if (!n0) continue; const { m, n, t, A, B } = n0, W = VZ(A, p) < VZ(B, p) ? A : B; if (VZ(W, p) < 6) { if (W[0] !== p[0] || W[1] !== p[1]) { p[0] = W[0]; p[1] = W[1]; z++; } } else { const k = m + ':' + n; if (!V.has(k)) V.set(k, []); V.get(k).push([t, p]); } } });
+  for (const [k, Q] of [...V].sort((a, b) => b[0].split(':')[1] - a[0].split(':')[1])) { const [m, n] = k.split(':').map(Number); Q.sort((a, b) => a[0] - b[0]); const o = []; for (const [, p] of Q) if (!o.length || VZ(o[o.length - 1], p) > 1) o.push([...p]); L[m].P.splice(n, 0, ...o); d += o.length; } console.log('doplnených odbočiek', d, 'posunutých koncov', z);
+}
+
 // ---------------------------------------------------------------- uzly: spoločné vrcholy; na hranách dlaždíc sa spoja body do 6 m
 const kl = (p) => Math.round(p[0] * 1e5 / 2) + ',' + Math.round(p[1] * 1e5 / 2), U = []; const mr = new Map(), najdi = (p) => { const a = Math.round(p[0] * 1e4), b = Math.round(p[1] * 1e4); let m = 6, o = -1; for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const q of mr.get(i + ',' + j) || []) { const d = VZ(U[q], p); if (d < m) { m = d; o = q; } } if (o < 0) { o = U.length; U.push(p); const k = a + ',' + b; if (!mr.has(k)) mr.set(k, []); mr.get(k).push(o); } return o; };
 const poc = new Map(); for (const l of L) l.P.forEach((p, i) => { const k = kl(p); poc.set(k, (poc.get(k) || 0) + (i === 0 || i === l.P.length - 1 ? 5 : 1)); });
