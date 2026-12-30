@@ -6,6 +6,7 @@ import { lano, sklo, zaobli } from './plast.js';
 import { naprava } from '../vagony/spolocne.js';
 import { vozik, zadok, FARBY_MUV, textyMuv, DLZKA_MUV } from '../vagony/muv.js';
 import { K } from './rad75x.js';
+import { STAV, kontrolka } from '../../kontrolky.js';
 
 const CI = 0x1f2224, CH = 0xc9cdcf, RUB = 0x141516, F = 1.13, OS = -1.87, HK = 1.35; // OS = stred kabíny, HK = polovica jej dĺžky
 const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide });
@@ -81,11 +82,11 @@ function interier(M) {
   const stit = (t, x, y, w) => { box(x - w / 2, y - 7, w, 14, col('#101112'), 2); T(t, x, y + 1, 8.5, sv('#e8e8e0'), 'center'); };
   function panel(d, night) {
     const osv = d.osv === undefined ? 2 : d.osv; night = Math.round(night * 20) / 20; svit.position.set(...(d.sed === 1 ? [-0.7, 2.15, 2 * OS + 2.7] : [0.7, 2.15, -2.7])); svit.intensity = night * osv * 0.1;
-    const vz = d.vzd ?? 7, ot = d.ot || 0, ol = d.olej || 0, tO = d.olejt ?? 45, pal = d.palivo ?? 0.9, ziv = d.zap !== false, bezi = d.hv !== false && ot > 300, ps = [Math.round(d.v * 2), Math.round(ot / 12), Math.round(ol * 20), Math.round(tO), Math.round(pal * 100), Math.round(d.pipe * 25), Math.round(d.cyl * 25), d.emerg, d.over, d.hv, ziv, Math.round(vz * 10), Math.floor((d.km || 0) * 10), d.lim, night, osv].join(); if (ps === podpis) return; podpis = ps;
+    const vz = d.vzd ?? 7, ot = d.ot || 0, ol = d.olej || 0, tO = d.olejt ?? 45, pal = d.palivo ?? 0.9, ziv = d.zap !== false, bezi = d.hv !== false && ot > 300, ps = [Math.round(d.v * 2), Math.round(ot / 12), Math.round(ol * 20), Math.round(tO), Math.round(pal * 100), Math.round(d.pipe * 25), Math.round(d.cyl * 25), d.emerg, d.over, d.hv, ziv, Math.round(vz * 10), Math.floor((d.km || 0) * 10), d.lim, night, osv, STAV.k].join(); if (ps === podpis) return; podpis = ps;
     br = 1 - night * 0.86; pd = night * [0, 0.5, 0.85, 1.2][osv]; g.setTransform(MK, 0, 0, MK, 0, 0); g.textBaseline = 'middle'; g.fillStyle = col('#8f8e87'); g.fillRect(0, 0, CW, CV); for (let i = 0; i < 380; i++) { g.fillStyle = col(i % 2 ? '#98978f' : '#85847d'); g.fillRect((i * 397) % CW, (i * 53) % CV, 3, 2); }
     bud(118, 118, 99, d.v, 80, 8, 'km/h', 14, 60); { const a = (-225 + 270 * Math.min(1, (d.lim || 0) / 80)) * Math.PI / 180; kruh(118 + Math.cos(a) * 92, 118 + Math.sin(a) * 92, 4.5, d.over ? '#ff5a3a' : '#e8c53a'); } box(84, 166, 68, 20, col('#e8e6da'), 2); T((d.km || 0).toFixed(1).replace('.', ',').padStart(6, '0'), 118, 177, 14, col('#17191a'), 'center');
     const H = { vzduch: [vz, 10, 5, 'bar', -4], valec: [d.pipe, 10, 5, 'bar', null, d.cyl], otacky: [ot / 100, 25, 5, '× 100', 20], olejb: [ol, 6, 3, 'bar', -1], olejt: [tO, 120, 4, '°C', 100], palivo: [pal * 172, 180, 3, 'l', -20] }, N = { vzduch: 'VZDUCH', valec: 'BRZDA', otacky: 'OTÁČKY', olejb: 'TLAK OLEJA', olejt: 'OLEJ °C', palivo: 'NAFTA' }; for (const [id, x, y] of BUD) { const [v, hi, n, u, c, v2] = H[id]; bud(x, y, 43, v, hi, n, u, 9.5, c, v2 ?? null); stit(N[id], x, y + 56, 66); }
-    for (const [n, x, y, s] of [['ŠTART', 548, 74], ['STOP', 608, 74], ['HÚKAČKA', 668, 74], ['KĽÚČ', 724, 74], ['SVETLÁ', 548, 158], ['STIERAČE', 604, 158], ['KABÍNA', 660, 158], ['KÚRENIE', 716, 158], ['BDELOSŤ', 541, 238, 44], ['MAPA', 588, 238, 44], ['POHĽAD', 635, 238, 44], ['VSTAŤ', 682, 238, 44]]) stit(n, x, y, s || 52); [['#e8331f', ziv && !bezi], ['#ffb02a', d.over || d.emerg], ['#2fd07a', bezi]].forEach(([c, on], i) => { kruh(724, 188 + i * 22, 8, col('#3a3e40')); kruh(724, 188 + i * 22, 6, on ? c : mix(c, br * 0.3)); });
+    for (const [n, x, y, s] of [['ŠTART', 548, 74], ['STOP', 608, 74], ['HÚKAČKA', 668, 74], ['KĽÚČ', 724, 74], ['SVETLÁ', 548, 158], ['STIERAČE', 604, 158], ['KABÍNA', 660, 158], ['KÚRENIE', 716, 158], ['BDELOSŤ', 541, 238, 44], ['MAPA', 588, 238, 44], ['POHĽAD', 635, 238, 44], ['VSTAŤ', 682, 238, 44]]) stit(n, x, y, s || 52); [['#e8331f', ziv && !bezi], ['#ffb02a', d.over || d.emerg], ['#2fd07a', bezi]].forEach(([c, on], i) => { kruh(724, 188 + i * 22, 8, col('#3a3e40')); kruh(724, 188 + i * 22, 6, mix(c, br * 0.3)); kontrolka(g, ['MOTOR', 'VYSTRAHA', 'CHOD'][i], 724, 188 + i * 22, 6, c, on); });
     tex.needsUpdate = true;
   }
   // chodí sa len v uličke pri dverách a za kapotou motora
