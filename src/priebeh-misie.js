@@ -7,6 +7,7 @@ import { posunKroku } from './kroky.js';
 import { DOMINO } from './karci.js';
 import { VETERINAR } from './farmy-ulohy.js';
 import { STRAZCA } from './zlato-ulohy.js';
+import { HANDLOVA, KROKY as HANDL, handlovaMeno } from './handlova-ulohy.js';
 import { PARTAK } from './pumpari.js';
 import { MISIE as FARMY, RAMPA, RYCH } from './farmy-misia.js';
 import { NOC } from './zlato.js';
@@ -18,7 +19,7 @@ const DRUHY2 = [[DOMINO, 'Domino alebo vozmajster'], [VETERINAR, 'Veterinár'], 
 export const TYP = (m) => (m.h ? 'vlak' : m.bm ? 'bana' : m.id.startsWith('pd:') ? 'posun' : m.id === 'drezina' ? 'peso' : '');
 /** úloha druhého hráča slovami; q = [čo, tlačidlo, tlačidlá alebo hľadanie, koľkokrát, hotovo] */
 function uloha([co, tl, n, ok]) { const L = Array.isArray(tl) ? tl : typeof tl === 'object' ? [`${tl.kl || 'Klopnúť na ďalší kus'} (${tl.n} kusov, chybný je zakaždým iný)`, tl.ozn || 'Označiť chybný'] : [`${tl}, ${n}-krát`]; return { co, L, ok }; }
-function druhy(k) { for (const [D, kto] of DRUHY2) if (D[k]) return { kto, ...uloha(D[k]) }; return null; }
+function druhy(k) { if (HANDLOVA[k]) return { kto: handlovaMeno(k), ...uloha(HANDLOVA[k]) }; for (const [D, kto] of DRUHY2) if (D[k]) return { kto, ...uloha(D[k]) }; return null; }
 
 /** variácie misie: [názov] */
 export const variacie = (m) => ['Základný priebeh', ...((m.h && m.h.var) || []).map((v, i) => v.n || `Obmena ${i + 1}`), ...(m.id === 'drezina' ? VAR.slice(1).map((_, i) => `Kľúč a hliadka ${i + 2}`) : [])];
@@ -39,7 +40,7 @@ export function kroky(J, r, T, net) {
   if (F && F.plne) O.push({ d: Math.min(RAMPA, T.L), typ: 'miesto', n: 'Dezinfekčná rampa', t: `Celý vlak prejde rampou najviac ${RYCH} km/h.` });
   if (F && F.cas) O.push({ d: 0, typ: 'text', n: 'Termín', t: `Do cieľa treba prísť do ${F.cas} minút.` });
   let pos = 0; L.forEach(({ k }, i) => {
-    const q = UDALOSTI[k], c = `${i + 1}/${L.length}`, st = q.kde === 'stanica'; let od, z = null;
+    const q = { ...UDALOSTI[k], ...HANDL[k] }, c = `${i + 1}/${L.length}`, st = q.kde === 'stanica'; let od, z = null;
     if (uzka) { const V = Z.filter((x) => x.d > pos + 300), r0 = L.length - i, j = i ? Math.max(0, V.length - r0) : 0; od = j ? V[j - 1].d + 30 : pos + 40; if (st) z = V[j] || null; } else {
       od = Math.max(miestoKroku(K, i), pos + 300); if (st) { const v = T.rychlost(od), brz = Math.max(v < 12 ? 700 : 1500, v * v / 0.9 + 500); z = Z.find((x) => x.d - brz > od && (!q.stan || meno(x) === q.stan)) || null; if (z) od = Math.max(od, z.d - 9000); }
     }
