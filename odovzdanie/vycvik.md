@@ -20,6 +20,9 @@ Pri prvom spustení sa zapne pre nových hráčov, tak rozhodol majiteľ 30. 12.
 - Zásahy mimo výcviku: `includes/online.php` (mytn_riadenie_smie), `includes/page.php` (riadenie.os, riadenie.kurz), `src/main.js` (riadZam, new Vycvik), `src/menu.js` (položka Výcvik), `src/online.js` (skuskaHtml), `src/misie.js`, `includes/misie.php`, `kariera.php`, `tresty.php`, `admin.php`.
 - Dĺžku skutočného kurzu výpravcu sme nenašli, preto pri lekciách nie sú hodiny.
 
+## Kolok
+Pred záverečnou skúškou sa platí kolok, predvolene 66 € (`MYTN_VY_KOLOK`, mení sa v administrácii pri výcviku, 0 = zadarmo). Platí sa zvlášť za rušňovodiča a výpravcu, v cene sú dva opravné pokusy. Po treťom neúspechu sa platí znova. Že opravné pokusy sú v cene, je naše čítanie zadania.
+
 ## Zdroje
 - Výpravca: vyhláška 351/2010 Z. z. § 14 až § 23, ponuka práce na úrade práce (upsvr.gov.sk), článok noviny.sk 425456 (niekoľko mesiacov zaškoľovania).
 - Výcvik a skúšky: vyhláška 245/2010 Z. z. (od 1. 1. 2027 v znení 368/2026 Z. z.), zákon 514/2009 Z. z. Pravidlá jazdy: vyhláška 351/2010 Z. z. Návesti: predpis Ž 1.

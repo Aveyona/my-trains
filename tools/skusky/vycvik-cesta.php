@@ -39,6 +39,15 @@ foreach ( $K as $k => $q ) {
 	foreach ( array_keys( $q['c'] ) as $i ) { $s = mytn_vycvik( 1 ); $s['r'] = 1; mytn_vycvik_uloz( 1, $s ); v( array( 'akcia' => 'precital', 'k' => $k, 'i' => $i ) ); }
 }
 over( 'všetky testy z kapitol sa dajú urobiť', array(), testy() );
+$eur = fn( $n = null ) => null === $n ? (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 1' ) : $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = $n WHERE user_id = 1" );
+mytn_profil( 1 ); $eur( 0 );
+over( 'bez kolku sa skúška nezačne', 'Najprv zaplať kolok za skúšku.', test( 'pis' ) );
+over( 'bez peňazí poradí osobný vlak', true, str_contains( v( array( 'akcia' => 'kolok', 'suma' => 66 ) ), 'osobný vlak' ) );
+$r = jazda(); over( 'jeden osobný vlak na kolok stačí', true, $eur() >= 66 ); $pred = $eur();
+over( 'kolok so starou cenou neprejde', array( true, $pred ), array( is_string( v( array( 'akcia' => 'kolok', 'suma' => 50 ) ) ), $eur() ) );
+over( 'kolok stojí 66 € a platí sa raz', array( true, 'Kolok už máš zaplatený.', $pred - 66 ), array( v( array( 'akcia' => 'kolok', 'suma' => 66 ) )['kolok']['ma'], v( array( 'akcia' => 'kolok', 'suma' => 66 ) ), $eur() ) );
+$wpdb->query( 'DELETE FROM wp_mytn_misie' );
+over( 'výpravca má vlastný kolok', false, v( array( 'akcia' => 'stav', 'kurz' => 'v' ) )['kolok']['ma'] );
 over( 'písomná a ústna', array( true, true ), array( test( 'pis' ), test( 'ust' ) ) );
 over( 'skúšobná jazda čaká na cvičné', 'Najprv dokonči cvičné jazdy.', v( array( 'akcia' => 'jazda' ) ) );
 for ( $i = 0; $i < 3; $i++ ) { $r = jazda(); if ( ! is_array( $r ) ) { over( 'cvičná jazda', 'hotová', $r ); } }
@@ -51,7 +60,8 @@ over( 'nehoda: nevyhovel', array( 0, 2 ), array( ( $r = jazda( 'nehoda' ) )['jaz
 v( array( 'akcia' => 'jazda' ) );
 over( 'tretí neúspech vráti hráča k testom, učivo ostáva', array( false, 0, 'Najprv urob testy zo všetkých kapitol.' ), array( jazda( array( 'stoj' => 1 ) )['skuska']['ok'], mytn_vycvik( 1 )['n'], v( array( 'akcia' => 'jazda' ) ) ) );
 over( 'osobné vlaky môže jazdiť ďalej', true, is_array( jazda() ) );
-over( 'testy, písomná a ústna sa dajú zopakovať', array( array(), true, true ), array( testy(), test( 'pis' ), test( 'ust' ) ) );
+over( 'testy sa dajú zopakovať, kolok sa platí znova', array( array(), 'Najprv zaplať kolok za skúšku.', true ), array( testy(), test( 'pis' ), is_array( v( array( 'akcia' => 'kolok', 'suma' => 66 ) ) ) ) );
+over( 'písomná a ústna sa dajú zopakovať', array( true, true ), array( test( 'pis' ), test( 'ust' ) ) );
 v( array( 'akcia' => 'jazda' ) );
 over( 'dobrá skúšobná jazda dá preukaz', true, jazda()['skuska']['ok'] );
 over( 'zámok je preč a nákladný vlak dostane', array( false, true ), array( mytn_vycvik_zamok( 1 ), is_array( jazda( array(), 'naklad' ) ) || ! str_contains( jazda( array(), 'naklad' ), 'preukaz' ) ) );
