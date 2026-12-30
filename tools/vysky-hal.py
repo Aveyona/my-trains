@@ -7,7 +7,7 @@ Použitie:  python3 tools/vysky-hal.py hladaj    nájde ich v assets/okraj, pôd
            python3 tools/vysky-hal.py zapis     zapíše ich do assets/okraj; spúšťa sa po okraj.py, dá sa opakovať, potom zvýš VER v src/okraj.js
 vysky-hal.json: [lon, lat, tvar strechy, odkvap dm, strecha dm]. Treba numpy, opencv, pyproj, urllib3, mapbox-vector-tile."""
 import collections, glob, json, math, os, sys, numpy as np
-KOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = os.path.join(KOR, 'tools/vysky-hal.json'); W = '/tmp/vysky-hal/'; LI = '/tmp/orto/li/'; n = 2 ** 14; X0, Y0, NX = -591662, -1132310, -(-426914 // 128)
+KOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = os.environ.get('VYSTUP') or os.path.join(KOR, 'tools/vysky-hal.json'); W = '/tmp/vysky-hal/'; LI = '/tmp/orto/li/'; n = 2 ** 14; X0, Y0, NX = -591662, -1132310, -(-426914 // 128)
 def dlazdice():
     for f in sorted(glob.glob(os.path.join(KOR, 'assets/okraj/*.json'))):
         d = json.load(open(f)); b = d['b']; X, Y = d['o']; L = []
@@ -73,16 +73,16 @@ def zmeraj():
             if M < 2.2: C['v čase merania nestála'] += 1; continue
             if M > 60: C['komín alebo veža, ostáva'] += 1; continue
             if 19.42 < lon < 19.45 and 49.09 < lat < 49.112: C['Bešeňová, ručne'] += 1; continue
-            if e < 1 and e < .75 * od(q - M) and .03 < s < 1.6 and s * po >= 1 and z > 1.5: C['šikmá'] += 1; Z.append([lon, lat, tv, round(z * 10), round(s * po * 10)]); continue
+            if e < 1 and e < .75 * od(q - M) and .03 < s < 1.6 and s * po >= 1 and z > 1.5: C['šikmá'] += 1; Z.append([lon, lat, tv, round(z * 10), round(s * po * 10), round(1 - e / max(.01, od(q - M)), 2)]); continue
         if M < 2.2: C['v čase merania nestála'] += 1; Z.append([lon, lat, 1, 0, 0]); continue
         s = np.sort(q); k = np.searchsorted(s, s + 2, 'right') - np.arange(len(s)); i = int(k.argmax()) # najväčšia časť strechy v jednej výške (do 2 m)
         if k[i] >= .4 * len(s): C['plochá'] += 1; M = float(np.median(s[i:i + k[i]]))
         else: C['členitá'] += 1; M = min(M, vrch) # viac úrovní alebo komín na okraji: stredná výška, nie nad pôvodne nameraný vrch
-        Z.append([lon, lat, 1, 0, 0] if M < 2.2 else [lon, lat, 1, round(M * 10), 0])
-    if OB: U = {(q[0], q[1]) for q in Z}; Z = [q for q in json.load(open(J)) if (q[0], q[1]) not in U] + Z
+        Z.append([lon, lat, 1, 0, 0] if M < 2.2 else [lon, lat, 1, round(M * 10), 0, round(float(k[i] / len(s)), 2)]) # posledné číslo = ako dobre tvar sedí
+    if OB: U = {(q[0], q[1]) for q in Z}; Z = [q for q in (json.load(open(J)) if os.path.exists(J) else []) if (q[0], q[1]) not in U] + Z
     json.dump(Z, open(J, 'w'), separators=(',', ':')); print(dict(C))
 def zapis():
-    G = {(round(q[0] * 1e6), round(q[1] * 1e6)): q[2:] for q in json.load(open(J))}; N = 0
+    G = {(round(q[0] * 1e6), round(q[1] * 1e6)): q[2:5] for q in json.load(open(J))}; N = 0
     for f, d, L in dlazdice():
         z = 0
         for j, lo, la in L:
