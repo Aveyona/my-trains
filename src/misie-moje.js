@@ -33,6 +33,8 @@ export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne:
 const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
 export const POZICANE = new Set(['elektraren', 'drezina']);
+/** misie dňa, ktoré hráč dnes ešte nesplnil (includes/misie-dna.php) */
+export const misieDna = () => HLAVNE.filter((m) => m.dna);
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
 export const splnena = (id) => { HLAVNE = HLAVNE.filter((m) => m.id !== id || m.opak === 'vzdy'); };
 

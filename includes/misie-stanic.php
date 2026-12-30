@@ -88,7 +88,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 	}
 	$ur = $uid ? (int) mytn_profil( $uid )['uroven'] : 1;
 	$h  = mytn_hlavne_hotove( $uid );
-	foreach ( mytn_misie_moje()['hlavne'] as $id => $m ) {
+	foreach ( mytn_misie_moje()['hlavne'] + ( function_exists( 'mytn_dna_dnes' ) ? mytn_dna_dnes() : array() ) as $id => $m ) {
 		if ( empty( $m['zap'] ) || isset( $ma[ $id ] ) || ! mytn_misie_st( $m['zac'] ?? '' ) ) {
 			continue;
 		}
