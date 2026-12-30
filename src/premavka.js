@@ -9,6 +9,7 @@ import { sirka } from './paint.js';
 import { PlanAut, nah, cislo, miesto, HUST, stupne, zber } from './plan-aut.js';
 import { Majak } from './majak.js';
 import { POC } from './rocne.js';
+import { vPodjazdeAuto } from './podjazdy.js';
 
 const KL = { motorway: [31, 2.6, 2.6], trunk: [25, 2.2, 2], primary: [21, 1.8, 1.7], secondary: [19, 1.7, 1.2], tertiary: [15, 1.6, 0.9], minor: [10.5, 1.45, 0.32], service: [6, 1.15, 0.1] }; // rýchlosť m/s, odstup pruhu, hustota
 const R = 1000, R2 = 1500; // m, kde autá jazdia a z akého okolia sa berú cesty (kto odíde kúsok za okraj, ide ďalej podľa plánu)
@@ -178,7 +179,7 @@ export class Premavka {
     if (!best) return lim > 5 || !l.f.o ? null : this.dalsia(c, 17); const o = this.pt(best.q, best.s), b = (-o.tx * fz + o.tz * fx) * best.d; best.sm = b > 0.36 ? 1 : b < -0.36 ? -1 : 0; return best;
   }
   ground(c, p, os) { // výška cesty: most, priecestie alebo terén; os = bod v osi cesty pre kraj mosta
-    const f = c.l.f, o = os || p; let y = this.land.mosty.auto(o, p.x, p.z); if (y === null && f.b === 'bridge') { y = this.land.mosty.vyska(f, p.x, p.z); if (os) y = y ?? this.land.mosty.vyska(f, os.x, os.z); if (y === null && c.l.len > 8) return null; /* most tu nie je nakreslený: auto radšej nevidno, než by išlo popod */ } y = y ?? this.land.y(p.x, p.z, null);
+    const f = c.l.f, o = os || p; let y = this.land.mosty.auto(o, p.x, p.z); if (y === null && f.b === 'bridge') { y = this.land.mosty.vyska(f, p.x, p.z); if (os) y = y ?? this.land.mosty.vyska(f, os.x, os.z); if (y === null && c.l.len > 8) return null; /* most tu nie je nakreslený: auto radšej nevidno, než by išlo popod */ } if (y === null) { y = this.land.y(p.x, p.z, null); if (y !== null) y = vPodjazdeAuto(c.l, c.s, y, this.land, p.x, p.z); }
     if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
   }
 
