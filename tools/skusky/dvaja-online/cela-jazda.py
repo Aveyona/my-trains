@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Celá jazda jedného hráča na skutočnom WordPresse a MariaDB s odmenou: vlastný vlak podľa plánu so zastávkami alebo voda z kúpeľov Korytnica.
 python3 -I tools/skusky/dvaja-online/cela-jazda.py /priečinok/s/wordpressom plan|voda|hlev1 [priečinok na obrázky]   ZAC, CEZ (stanice oddelené čiarkou), CIEL, PORT, HRA, LIMIT v sekundách
-Zrýchlený čas ako fanusikovia-dvaja.py. Treba node, playwright, zostavenú hru, mariadb-server a balík faketime."""
+POSUN = sekundy k dnešnému času, napríklad -600 (zopakovanie jazdy z webu s tými istými vlakmi z poriadku). Zrýchlený čas ako fanusikovia-dvaja.py. Treba node, playwright, zostavenú hru, mariadb-server a balík faketime."""
 import json, os, re, shutil, signal, subprocess, sys, tempfile, time
 from pathlib import Path
 R = Path(os.environ.get('HRA') or Path(__file__).resolve().parents[3]).resolve(); M = sys.argv[2]; TU = Path(__file__).resolve().parent; OBR = sys.argv[3] if len(sys.argv) > 3 else ''; D = Path(tempfile.mkdtemp(prefix='mytn-fan-')); W = D / 'w'; S = D / 's'; CAS = D / 'cas'; PORT = int(os.environ.get('PORT', 8293))
@@ -25,7 +25,7 @@ try:
     php('for($i=0;$i<9;$i++){mytn_nova_verzia();}foreach(array(2=>"Jana",3=>"Peter") as $i=>$m){wp_insert_user(array("user_login"=>"h$i","user_pass"=>"skuska","user_email"=>"h$i@example.com","display_name"=>$m));mytn_profil_zaloz($i);mytn_na_ucet($i,5000000,"spravca","x","x$i");mytn_pripis($i,3000,0,0,false,"rychlik",false);$s=mytn_vycvik($i);$s["ok"]=time()*1000;mytn_vycvik_uloz($i,$s);}foreach(array("bratislava","kosice","poprad") as $l){$wpdb->insert(mytn_let_tab(),array("letisko"=>$l,"user_id"=>2,"cas"=>1));}')
     for i, q in enumerate(filter(None, os.environ.get('PODIEL', '').split(','))): sql(f"INSERT INTO wp_mytn_podiely (st, c, user_id, cas) VALUES ('{q}', {i + 1}, 2, 1); INSERT INTO wp_mytn_pod_vstupy (st, user_id, cas) VALUES ('{q}', 2, 1)")  # misie odomknuté podielom v stanici
     if os.environ.get('PODIEL'): print('odomknuté', php('wp_set_current_user(2);echo mytn_podiel_ma(2,"Čierny Balog")?1:0," ",mytn_karci_preco(2,"hkarci1")," ",count(mytn_misie_cfg()["hlavne"]);'), sql('SELECT st,c,user_id FROM wp_mytn_podiely'))
-    CAS.write_text('+0\n'); srv = subprocess.Popen(['php', '-d', 'serialize_precision=100', '-S', f'127.0.0.1:{PORT}', '-t', str(W)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '6', 'TZ': 'UTC', 'LD_PRELOAD': str(FT), 'FAKETIME_TIMESTAMP_FILE': str(CAS), 'FAKETIME_NO_CACHE': '1', 'FAKETIME_DONT_FAKE_MONOTONIC': '1'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
+    CAS.write_text('%+d\n' % int(os.environ.get('POSUN') or 0)); srv = subprocess.Popen(['php', '-d', 'serialize_precision=100', '-S', f'127.0.0.1:{PORT}', '-t', str(W)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '6', 'TZ': 'UTC', 'LD_PRELOAD': str(FT), 'FAKETIME_TIMESTAMP_FILE': str(CAS), 'FAKETIME_NO_CACHE': '1', 'FAKETIME_DONT_FAKE_MONOTONIC': '1'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
     if OBR: Path(OBR).mkdir(parents=True, exist_ok=True)
     k = subprocess.run(['node', str(TU / os.environ.get('SKRIPT', 'cela-jazda.mjs')), f'http://127.0.0.1:{PORT}/', str(CAS), OBR], env={**os.environ, 'REZIM': M}).returncode
     if M != 'nehoda' and not k and sql("SELECT stav FROM wp_mytn_misie ORDER BY id DESC LIMIT 1") != 'hotova': k = 1; print('ZLE   misia nie je zapísaná ako hotová, odmena sa nepripísala')

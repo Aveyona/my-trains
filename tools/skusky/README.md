@@ -363,3 +363,12 @@ Treba node s playwright, zostavenú hru, mariadb-server a balík faketime. `HRA`
 - `telefon.mjs priečinok`: prejde menu, jazdu, chôdzu a depo prstom (`LEN=menu|jazda|pesi|depo`). Spúšťa sa s `telefon-oko.mjs`, ktoré z ľubovoľnej skúšky spraví telefón a pri každom obrázku vypíše prekryté tlačidlá, tlačidlá pod 34 bodov, prvky mimo obrazovky a texty o klávesnici: `TEL=360x660 node --import ./tools/skusky/telefon-oko.mjs tools/skusky/telefon.mjs /tmp/tel`. Naležato 740x340 a 844x360. Skúšky, ktoré merajú šírku na počítači, pod ním skončia chybou.
 
 - `php tools/skusky/cierna.php`: misie Suchý prístav na serveri (podiel, misia pre dvoch, šiesta po piatich, odznak, cena reštartu). Celá jazda: `SADA=cierna VOZIDLO=131 STANICA=Vrútky OB=lahka LAD=700 node tools/skusky/karci-jazda.mjs hcie1`.
+
+### Skutočný web so skúšobnými účtami (po vydaní)
+Všetko ide cez `web-spojenie.mjs`, treba `KOPIA` (priečinok s vydanou hrou), `CHROME` a `NODE_PATH`.
+- `web-biznis.mjs`: všetky karty Môjho biznisu, história nákupov, kto čo vlastní a stav všetkých častí. `KRATKO=1` vynechá karty.
+- `web-svetlo.mjs [1|2] [misia|plan] [stanica s podielom] [obrázky]`: celá misia v skutočnom čase až po odmenu. `plan` = vlastný vlak s okľukou (`ZAC`, `CEZ`, `CIEL`), krátke okľuky nájde `okluka-hladaj.php`.
+- `web-herna.mjs [sekúnd] [obrázky]`: dvaja hráči naraz pri rulete, počíta odpovede 502.
+- `web-odist.mjs`: skúšobné účty odídu z jazdy a vypíše sa, kto je online. `LEN=zoznam` nič neruší. Pustiť po každej prerušenej skúške, inak vlak obsadzuje stanicu iným.
+
+Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja-online/cela-jazda.py`. DIAG vypíše každých 5 s návestidlo a vlak vpredu.
