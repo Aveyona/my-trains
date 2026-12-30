@@ -131,23 +131,25 @@ ka=clamp(ka+(prel(gl_FragCoord.xy+5.0)-0.5)*0.22*step(ka,0.97),0.0,1.0); if(ka<0
 if(ka<mix(0.15,0.75,prel(gl_FragCoord.xy+5.0))) discard; diffuseColor.a=1.0;
 #endif
 }`;
-const BLIZ = 'smoothstep(uNr-46.0,uNr-8.0,distance(';
+const ZJED = 57, PZ = 5, OKRAJ = 9, ZJEDN = 0.5, SKRYT = 350; // podrobný a riedky model sa prelínajú ZJED ± PZ m od kamery; zoznamy sa skladajú každých 8 m, preto okraj; skrytie stromu trvá SKRYT ms
+// Farba inštancie: x = jas stromu, y = skrytie 0–1 (strom medzi kamerou a rušňom sa rozplynie). „dal“ majú len riedke modely (leafD, trunkD), inde je 0.
+const FARBA = (jas) => THREE.ShaderChunk.color_vertex.replace('vColor.xyz *= instanceColor.xyz;', (jas ? 'vColor.xyz*=instanceColor.x; ' : '') + 'vSkr=instanceColor.y;');
 function prelina(m, u, id) {
   const f = m.onBeforeCompile, k = m.customProgramCacheKey; m.customProgramCacheKey = () => 'prel-' + id + (id === 'kmen' ? '' : k.call(m));
-  m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uNr; uniform vec3 uAt; varying float vFd;').replace('#include <project_vertex>', `#include <project_vertex>\nvFd=0.0;\n#ifdef USE_INSTANCING\nvFd=${BLIZ}(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz,uAt.xz));\n#endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFd; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(vFd>0.0&&prel(gl_FragCoord.xy)<vFd) discard;'); };
+  m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uNr; uniform vec3 uAt; attribute float dal; varying float vFd,vFb,vSkr;').replace('#include <color_vertex>', 'vSkr=0.0;\n' + FARBA(id !== 'kmen')).replace('#include <project_vertex>', `#include <project_vertex>\nvFd=0.0; vFb=-1.0;\n#ifdef USE_INSTANCING\n{ float nd=distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz,uAt.xz), zb=smoothstep(${ZJED - PZ}.0,${ZJED + PZ}.0,nd); vFd=smoothstep(uNr-46.0,uNr-8.0,nd);
+if(dal>0.5) vFb=zb<1.0?zb:-1.0; else vFd=max(vFd,zb); if(vFd>=1.0||vFb==0.0||vSkr>=1.0) gl_Position=vec4(0.0,0.0,-2.0,1.0); }\n#endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFd,vFb,vSkr; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float pb=prel(gl_FragCoord.xy); if((vFd>0.0&&pb<vFd)||(vFb>=0.0&&pb>=vFb)||(vSkr>0.0&&prel(gl_FragCoord.xy+31.0)<vSkr)) discard; }'); };
   return m;
 }
 
-const ZJED = 65, ZJEDN = 0.5;
 /** do každého tieňového pásma idú len stromy, ktorých tieň doň môže padnúť (sú zoradené podľa vzdialenosti, o.userData.v) */
 function tienPasma(o) {
-  o.onBeforeShadow = (r, ob, c, sc) => { const v = o.userData.v; o.userData.n = o.count; if (!v || !v.length) return; const h = sc.right, y = Math.max(0.12, Math.abs(sc.matrixWorld.elements[9])), R = h * 0.62 + h * Math.hypot(1, 1 / y) + 38; let a = 0, b = v.length; while (a < b) { const m = (a + b) >> 1; if (v[m] < R) a = m + 1; else b = m; } o.count = Math.min(o.count, a); };
+  o.onBeforeShadow = (r, ob, c, sc) => { const v = o.userData.v; o.userData.n = o.count; if (!v || !v.length) return; const h = sc.right, y = Math.max(0.12, Math.abs(sc.matrixWorld.elements[9])), R = h * 0.62 + h * Math.hypot(1, 1 / y) + 38; let a = 0, b = v.length; while (a < b) { const m = (a + b) >> 1; if (v[m] < R) a = m + 1; else b = m; } o.count = Math.min(o.count, a, o.userData.tien ?? 1e9); };
   o.onAfterShadow = () => { o.count = o.userData.n; }; return o;
 }
 export class Trees {
   constructor(renderer, scene) {
-    this.scene = scene; this.nearR = 110; this.CAP = 1500; this.last = null; this.u = { uNr: { value: 110 }, uAt: { value: new THREE.Vector3(1e9, 0, 0) }, uKr: { value: 1e9 }, uKb: { value: 1 }, uFr: { value: 6400 } }; this.a2c = !!renderer.getContext().getContextAttributes().antialias;
+    this.scene = scene; this.nearR = 110; this.CAP = 1500; this.last = null; this.skr = new Map(); this.casT = 0; this.u = { uNr: { value: 110 }, uAt: { value: new THREE.Vector3(1e9, 0, 0) }, uKr: { value: 1e9 }, uKb: { value: 1 }, uFr: { value: 6400 } }; this.a2c = !!renderer.getContext().getContextAttributes().antialias;
     const tex = {}, KO = {}, bark = (k) => KO[k] || (KO[k] = prelina(new THREE.MeshLambertMaterial({ map: kora(k), vertexColors: true }), this.u, 'kmen'));
     this.types = druhy().map((t) => {
       if (!tex[t.tex]) tex[t.tex] = listie(t.tex);
@@ -173,10 +175,10 @@ float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); 
   /** najviac podrobných stromov jedného druhu; čo sa nezmestí, by v krajine chýbalo */
   miesto(n) {
     if (n === this.CAP) return; this.CAP = n; this.last = null;
-    for (const t of this.types) for (const o of [t.leafM, t.trunkM, t.leafD, t.trunkD]) { o.dispose(); o.count = 0; o.userData.cele = 0; o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16); if (o.instanceColor) o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); }
+    for (const t of this.types) for (const o of [t.leafM, t.trunkM, t.leafD, t.trunkD]) { o.dispose(); o.count = 0; o.userData.cele = 0; o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16); o.instanceColor = null; }
   }
   /** od strednej vzdialenosti (ZJED m) majú stromy redšiu korunu z väčších vetiev */
-  dalsie() { const d = Math.max(0.35, (this.det || 1) * ZJEDN), N = druhy(d); this.types.forEach((t, i) => { for (const [m, g] of [[t.leafD, 'leaf'], [t.trunkD, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; } }); }
+  dalsie() { const d = Math.max(0.35, (this.det || 1) * ZJEDN), N = druhy(d); this.types.forEach((t, i) => { for (const [m, g] of [[t.leafD, 'leaf'], [t.trunkD, 'trunk']]) { if (m.geometry !== t[g]) m.geometry.dispose(); m.geometry = N[i][g]; const G = m.geometry; if (!G.attributes.dal) G.setAttribute('dal', new THREE.BufferAttribute(new Uint8Array(G.attributes.position.count).fill(1), 1)); } }); }
   /** ročné obdobie: listnáče sa zazelenajú, zožltnú alebo ostanú holé */
   rok(k) {
     if (this.obd === k) return; this.obd = k; const N = {}; for (const q of this.types) { if (!SEZONNE.includes(q.tex)) continue; if (!N[q.tex]) { N[q.tex] = listie(q.tex, k); q.map.dispose(); } q.map = N[q.tex]; q.leafM.material.map = q.map; } this.kresliAtlas(); this.last = null;
@@ -200,12 +202,19 @@ float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); 
     }; m.onBeforeCompile = preklad(false); m.customProgramCacheKey = () => 'imp'; this.farM = m.clone(); this.farM.onBeforeCompile = preklad(true); this.farM.customProgramCacheKey = () => 'far';
   }
 
+  /** stromy, ktoré zakrývajú rušeň; už skrytý strom sa vráti, až keď je bezpečne mimo */
   between(cam, land, e) {
-    const out = new Set(), C = 200, dx = e[0] - cam.x, dy = e[1] - cam.y, dz = e[2] - cam.z, ll = dx * dx + dz * dz || 1e-9, m = 7;
+    const out = new Set(), C = 200, dx = e[0] - cam.x, dy = e[1] - cam.y, dz = e[2] - cam.z, ll = dx * dx + dz * dz || 1e-9, m = 8;
     for (let a = Math.floor((Math.min(cam.x, e[0]) - m) / C); a <= Math.floor((Math.max(cam.x, e[0]) + m) / C); a++) for (let b = Math.floor((Math.min(cam.z, e[2]) - m) / C); b <= Math.floor((Math.max(cam.z, e[2]) + m) / C); b++) { const c = land.ch.get(a + ',' + b); if (!c || !c.trees) continue; for (const t of c.trees) {
-      const T = this.types[t[3]], r = T.W * t[4] * 0.5 + 1; let k = ((t[0] - cam.x) * dx + (t[2] - cam.z) * dz) / ll; k = k < 0 ? 0 : k > 1 ? 1 : k; if (Math.hypot(cam.x + dx * k - t[0], cam.z + dz * k - t[2]) < r && cam.y + dy * k < t[1] + T.H * t[4] + 0.5) out.add(t);
+      const T = this.types[t[3]], r = T.W * t[4] * 0.5 + (this.skr.has(t) ? 2.5 : 1); let k = ((t[0] - cam.x) * dx + (t[2] - cam.z) * dz) / ll; k = k < 0 ? 0 : k > 1 ? 1 : k; if (Math.hypot(cam.x + dx * k - t[0], cam.z + dz * k - t[2]) < r && cam.y + dy * k < t[1] + T.H * t[4] + (this.skr.has(t) ? 1.5 : 0.5)) out.add(t);
     } }
     return out;
+  }
+
+  cas() { return performance.now(); }
+  /** skrytie jedného stromu v už zloženom zozname */
+  zosvetli(t, v) {
+    const T = this.types[t[3]]; for (const o of [T.leafM, T.leafD]) { const L = o.userData.L, a = o.instanceColor, i = L ? L.indexOf(t) - o.userData.od : -1; if (!a || i < 0 || i >= o.count) continue; a.array[i * 3 + 1] = v; a.addUpdateRange(i * 3 + 1, 1); a.needsUpdate = true; }
   }
 
   impostors(T, ox, oz, far) {
@@ -219,15 +228,17 @@ float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); 
   /** eye = [x, y, z] rušňa: stromy medzi kamerou a rušňom sa nekreslia; null = bez skrývania */
   update(cam, land, eye) {
     if (this.dokresli && !--this.dokresli) this.kresliAtlas();
-    const hid = eye ? this.between(cam, land, eye) : null, key = hid ? hid.size + ':' + [...hid].reduce((a, t) => a + t[0] * 7 + t[2], 0).toFixed(1) : '';
-    this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = this.nearR; if (this.last && this.last.key === key && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 8) return; this.last = { x: cam.x, z: cam.z, key };
+    const hid = eye ? this.between(cam, land, eye) : null, T1 = this.cas(), dt = Math.min(100, T1 - this.casT) / SKRYT; this.casT = T1;
+    if (hid) for (const t of hid) if (!this.skr.has(t)) this.skr.set(t, 0);
+    for (const [t, v] of this.skr) { const c = hid && hid.has(t) ? 1 : 0; if (v === c && c) continue; const n = c ? Math.min(1, v + dt) : Math.max(0, v - dt); if (n || c) this.skr.set(t, n); else this.skr.delete(t); if (n !== v) this.zosvetli(t, n); }
+    this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = this.nearR; if (this.last && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 8) return; this.last = { x: cam.x, z: cam.z };
     const R = this.nearR, C = 200, Z = this.types.map(() => []), ox = Math.floor(cam.x / C) * C, oz = Math.floor(cam.z / C) * C;
-    for (let a = Math.floor((cam.x - R) / C); a <= Math.floor((cam.x + R) / C); a++) for (let b = Math.floor((cam.z - R) / C); b <= Math.floor((cam.z + R) / C); b++) { const c = land.ch.get(a + ',' + b); if (!c || !c.trees) continue; for (const t of c.trees) { const dx = t[0] - cam.x, dz = t[2] - cam.z, d = dx * dx + dz * dz; if (d < R * R && !(hid && hid.has(t))) { t.vz = d; Z[t[3]].push(t); } } }
+    for (let a = Math.floor((cam.x - R) / C); a <= Math.floor((cam.x + R) / C); a++) for (let b = Math.floor((cam.z - R) / C); b <= Math.floor((cam.z + R) / C); b++) { const c = land.ch.get(a + ',' + b); if (!c || !c.trees) continue; for (const t of c.trees) { const dx = t[0] - cam.x, dz = t[2] - cam.z, d = dx * dx + dz * dz; if (d < R * R) { t.vz = d; Z[t[3]].push(t); } } }
     // polohy sa zapisujú priamo do zásobníka: kmeň a koruna majú rovnaké, počítajú sa raz
-    const posli = (o, k, L, od, n) => { const v = o.userData.v = k.userData.v = new Array(n), P = o.instanceMatrix.array, F = (o.instanceColor || (o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.CAP * 3).fill(1), 3))).array;
-      for (let i = 0, j = 0; i < n; i++, j += 16) { const t = L[od + i], s = t[4], c = Math.cos(t[5]) * s, q = Math.sin(t[5]) * s, f = t[6]; v[i] = Math.sqrt(t.vz); P[j] = c; P[j + 1] = 0; P[j + 2] = -q; P[j + 3] = 0; P[j + 4] = 0; P[j + 5] = s; P[j + 6] = 0; P[j + 7] = 0; P[j + 8] = q; P[j + 9] = 0; P[j + 10] = c; P[j + 11] = 0; P[j + 12] = t[0] - ox; P[j + 13] = t[1]; P[j + 14] = t[2] - oz; P[j + 15] = 1; F[i * 3] = F[i * 3 + 1] = F[i * 3 + 2] = f; }
+    const posli = (o, k, L, od, n) => { const v = o.userData.v = k.userData.v = new Array(n), P = o.instanceMatrix.array, F = (o.instanceColor || (o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.CAP * 3).fill(1), 3))).array; k.instanceColor = o.instanceColor; o.userData.L = L; o.userData.od = od;
+      for (let i = 0, j = 0; i < n; i++, j += 16) { const t = L[od + i], s = t[4], c = Math.cos(t[5]) * s, q = Math.sin(t[5]) * s, f = t[6]; v[i] = Math.sqrt(t.vz); P[j] = c; P[j + 1] = 0; P[j + 2] = -q; P[j + 3] = 0; P[j + 4] = 0; P[j + 5] = s; P[j + 6] = 0; P[j + 7] = 0; P[j + 8] = q; P[j + 9] = 0; P[j + 10] = c; P[j + 11] = 0; P[j + 12] = t[0] - ox; P[j + 13] = t[1]; P[j + 14] = t[2] - oz; P[j + 15] = 1; F[i * 3] = f; F[i * 3 + 1] = this.skr.get(t) || 0; }
       k.instanceMatrix.array.set(n < this.CAP ? P.subarray(0, n * 16) : P); for (const e of [o, k]) { e.count = n; e.visible = n > 0; e.position.set(ox, 0, oz); for (const [a, w] of [[e.instanceMatrix, 16], [e.instanceColor, 3]]) if (a && n) { a.clearUpdateRanges(); if (e.userData.cele) a.addUpdateRange(0, n * w); a.needsUpdate = true; } if (n) e.userData.cele = 1; } }; // na kartu ide len obsadená časť zásobníka
-    this.types.forEach((T, i) => { const L = Z[i].sort((a, b) => a.vz - b.vz); let k = 0; while (k < L.length && L[k].vz < ZJED * ZJED) k++; posli(T.leafM, T.trunkM, L, 0, Math.min(k, this.CAP)); posli(T.leafD, T.trunkD, L, k, Math.min(L.length - k, this.CAP)); });
-    this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = R;
+    const poVzd = (L, d) => { d *= d; let k = 0; while (k < L.length && L[k].vz < d) k++; return k; };
+    this.types.forEach((T, i) => { const L = Z[i].sort((a, b) => a.vz - b.vz), od = poVzd(L, ZJED - PZ - OKRAJ), k = poVzd(L, ZJED + PZ + OKRAJ); posli(T.leafM, T.trunkM, L, 0, Math.min(k, this.CAP)); posli(T.leafD, T.trunkD, L, od, Math.min(L.length - od, this.CAP)); T.leafM.userData.tien = T.trunkM.userData.tien = od; }); // v pásme oboch modelov vrhá tieň len riedky
   }
 }
