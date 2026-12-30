@@ -398,6 +398,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'posun' === $m->druh ) {
 		return 'posunhotovo' === $a ? mytn_posun_hotovo( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
 	}
+	if ( 'preteky' === $m->druh && 'pretekystav' === $a ) { // hráč sa vracia do zavretej hry
+		return array( 'ok' => true );
+	}
 	if ( 'preteky' === $m->druh ) { // preteky majú vlastné overenie času
 		return 'pretekyst' === $a ? mytn_pret_zastavka( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
 	}
