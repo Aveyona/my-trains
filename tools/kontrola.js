@@ -17,9 +17,8 @@
   const vBud = (x, z, okr) => { for (const b of D.get(bun(x, z)) || []) { if (!b.P || Math.abs(b.q.x - x) > b.q.r + 1 || Math.abs(b.q.z - z) > b.q.r + 1) continue; if (vnutri(b.P, x, z) && hran(b.P, x, z) > okr) return b.q; } return null; }, nb = (q) => q.d === 'dom' ? 'dom' : (q.meno || (q.d === 'stanica' ? 'staničná budova' : 'stavba'));
   const TY = new Map(); for (const q of L) if (q.d === 'lampa' || q.d === 'stoziar' || q.d === 'stlp') { const k = bun(q.x, q.z); (TY.get(k) || TY.set(k, []).get(k)).push(q); }
   const IH = L.filter((q) => (q.d === 'ihrisko' || q.d === 'tribuna') && q.pts);
-  // zem pod kmeňom podľa trojuholníkov, ktoré sa naozaj kreslia (land.at je na strmom svahu iné aj o meter), najnižší bod ako v land.pata
-  const zem = (x, z) => { const c = land.ch.get(Math.floor(x / 200) + ',' + Math.floor(z / 200)); if (!c || !c.g) return null; const u = (x - c.cx * 200) / c.st, v = (z - c.cz * 200) / c.st, n = 200 / c.st, i = Math.min(n - 1, Math.floor(u)), j = Math.min(n - 1, Math.floor(v)), e = u - i, f = v - j, h = (p, q) => c.g[(q + 1) * c.m + p + 1], A = h(i, j), B = h(i + 1, j), C = h(i, j + 1), D = h(i + 1, j + 1); if ((i + j) & 1) return e + f <= 1 ? A + (B - A) * e + (C - A) * f : D + (C - D) * (1 - e) + (B - D) * (1 - f); return e > f ? A + (B - A) * e + (D - B) * f : A + (C - A) * f + (D - C) * e; };
-  const podKmenom = (q) => { let m = 1e9; const r = 0.3 * (q.s || 1); for (const [e, f] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const h = zem(q.x + e, q.z + f); if (h !== null) m = Math.min(m, h); } return m > 1e8 ? null : m; };
+  // zem pod kmeňom podľa trojuholníkov, ktoré sa naozaj kreslia (land.at je na strmom svahu iné aj o meter)
+  const podKmenom = (q) => land.ch.get(Math.floor(q.x / 200) + ',' + Math.floor(q.z / 200)) ? land.pata(q.x, q.z, q.s || 1) + 0.1 : null;
   const VOLNE = { strom: 1, lampa: 1, stoziar: 1, stlp: 1, navestidlo: 1, znacka: 1, zastavka: 1, kontajner: 1, auto: 1, tabula: 1, lavicka: 1 };
   for (const q of L) {
     if (!VOLNE[q.d]) continue; const s = q.d === 'strom', a = land.at(q.x, q.z), k = kolaj(q.x, q.z, 6), n = s ? 'strom' : q.d, vk = q.d === 'lampa' || q.d === 'stlp' ? 1.9 : q.d === 'auto' ? 2.4 : s ? 3 : q.d === 'kontajner' ? 2.5 : 1.35;
