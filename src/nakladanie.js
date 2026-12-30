@@ -159,6 +159,8 @@ export class Nakladanie {
   kus(O, od, po) { let i = O.findIndex((q) => q.D >= od), j = i; if (i < 0 || !O[i].ok) return null; while (i > 0 && O[i - 1].ok) i--; while (j < O.length - 1 && O[j + 1].ok) j++; return O[j].D >= Math.min(po, O[O.length - 1].D) ? [O[i].D, O[j].D] : null; }
   /** je susedná koľaj v bode q taká hlavná ako tá pod vlakom? na vedľajšej stroj neprekáža vlakom, preto má prednosť */
   hlavna(q) { const { net } = this.h; const m = net.edges[this.h.vlak.H.e]; return net.around(q.x, q.z, 0.6).some((x) => net.edges[x[0]].main >= Math.max(1, m ? m.main : 1)); }
+  /** vedie vedľa prvej z n častí vlaku voľná koľaj, na ktorú sa zmestí nakladací stroj? Autá sa nakladajú rampou, tie koľaj nepotrebujú */
+  miestoPreStroj(n) { if (NakladanieAut.vhodny(this.h.vlak)) return true; const W = this.h.vlak.nakladne, w = W.slice(0, Math.round(W.length / n)); if (!w.some((q) => PRACE[druh(q)])) return true; const z = w[w.length - 1], od = w[0].D - w[0].z.len / 2 - 25, po = z.D + z.z.len / 2 + 2; for (const s of [1, -1]) { this.dP = -1; const O = this.susedna(s, od - 242, po + 4); /* rovnaký začiatok merania ako v postav() */ if (this.kus(O, od, po) && !this.obsadene.call({ h: this.h, o: this.o, O, bod: this.bod }, { od, po })) { this.dP = -1; return true; } } this.dP = -1; return false; }
   /** rozdelí vlak na úseky a ku každému postaví stroj; stroj, ktorý tu už je, príde zo svojho miesta, inak príde po koľaji zďaleka. st = stanica, v ktorej stroj čaká na prichádzajúci vlak */
   postav(us, st) {
     const stare = this.L.filter((q) => q.Dm !== undefined && !q.obs).map((q) => this.bod(this.O, q.Dm)), kolko = this.kolko; this.zrus(); this.kolko = kolko; this.dP = -1; const { vlak, scene, net, S } = this.h, W = vlak.nakladne; if (!W.length || !W.some((w) => PRACE[druh(w)])) return; const n = us ? us.n : useky(W.length), a = W[0], b = W[W.length - 1], OKOLO = 240, D0 = a.D - a.z.len / 2 - 27 - (st ? 720 : OKOLO), D1 = st ? 40 : b.D + b.z.len / 2 + 6 + OKOLO; let naj = null;
@@ -169,9 +171,10 @@ export class Nakladanie {
     }
     this.gen = net.gen; if (!naj) return; this.s = naj.s; this.O = naj.O; this.tI = 0; const m = (this.mat = this.mat || new THREE.MeshLambertMaterial({ vertexColors: true }));
     for (const u of naj.U) { if (!u.ok) continue; const c = sprievodca(m, { hore: 0xff6a12, dole: 0x2c3a52, ciapka: 0xf4f4ee, uniforma: 0, prazdne: 1 }); c.rotation.order = 'YXZ'; c.traverse((x) => { if (x.isMesh) x.castShadow = true; }); scene.add(c); Object.assign(c.userData, { kr: 0, w: 0 }); this.L.push({ ...u, P: [], c, G: {}, zas: {}, dn: null, f0: 0 }); for (const w of u.w) { const p = PRACE[druh(w)]; (p ? p.z : [0]).forEach((z, i) => this.L[this.L.length - 1].P.push({ w, z, p, t: druh(w), v: p && p.vr ? p.vr[i] : undefined })); } this.L[this.L.length - 1].P.reverse(); }
+    const bol = stare.length > 0; /* stroj tu už stál, ostatné k nemu musia prísť po koľaji, nie sa zjaviť */
     this.L.forEach((q, i) => {
       q.P.sort((x, y) => y.w.D + y.z - x.w.D - x.z); q.obs = this.obsadene(q); const [k0, k1] = q.K, vpredu = k0 + 28 + i * 26, vzadu = k1 - 4 - i * 26; /* odíde na ten koniec, ktorý je ďalej od vlaku */ q.far = q.od - vpredu > vzadu - q.po ? vpredu : vzadu; if (st) { q.Dm = q.cakaD; return; }
-      if (this.hned || (S.dist < 30 && !stare.length && !(this.uloha && this.uloha.vykl))) return; /* začiatok misie: stroj tu stojí skôr, ako hráč príde */
+      if (this.hned || (S.dist < 30 && !bol && !(this.uloha && this.uloha.vykl))) return; /* začiatok misie: stroj tu stojí skôr, ako hráč príde */
       let D = q.far, m = 12; for (const s of stare) for (const o of this.O) { const d = o.ok ? Math.hypot(o.x - s.x, o.z - s.z) : 1e9; if (d < m) { m = d; /* presne medzi bodmi koľaje, +D ide v smere (sin ry, cos ry) */ D = med(o.D + (s.x - o.x) * Math.sin(o.ry) + (s.z - o.z) * Math.cos(o.ry), k0 + 26, k1 - 2); } } if (m < 12) stare.length = 0; q.Dm = D; q.prich = 1;
     });
   }

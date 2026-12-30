@@ -44,6 +44,17 @@ function mytn_meno( $uid ) {
 	return '' !== $n ? mb_substr( $n, 0, 40 ) : 'Hráč ' . (int) $uid;
 }
 
+/** Čísla skúšobných účtov (includes/tester.php). V pretekoch, výhrach a rebríčkoch sa nerátajú. */
+function mytn_testeri() {
+	return array_values( array_filter( array_map( 'intval', (array) get_option( 'mytn_testeri', array() ) ) ) );
+}
+
+/** Podmienka do otázky, ktorá skúšobné účty vynechá; prázdna, keď žiadne nie sú. */
+function mytn_bez_testerov( $stlpec = 'user_id' ) {
+	$t = mytn_testeri();
+	return $t ? ' AND ' . $stlpec . ' NOT IN (' . implode( ',', $t ) . ')' : '';
+}
+
 /** Údaje pre stránku hry, neprihlásenému null. */
 function mytn_hrac_cfg() {
 	if ( ! is_user_logged_in() ) {
@@ -283,7 +294,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		mytn_server_ohlas( true );
 	}
 
-	$posl = empty( $in['poslat'] ) ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ts WHERE od = %d AND cas > %d", $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
+	$posl = empty( $in['poslat'] ) ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ts WHERE od = %d AND cas > %d AND typ NOT IN ('vys', 'vysm')", $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
 	foreach ( is_array( $in['poslat'] ?? null ) ? array_slice( $in['poslat'], 0, 5 ) : array() as $m ) {
 		$typ = is_array( $m ) ? ( $m['typ'] ?? '' ) : '';
 		if ( 'zasah' === $typ ) {

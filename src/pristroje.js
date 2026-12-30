@@ -4,16 +4,18 @@ import * as THREE from 'three';
 import { silaBrzdy } from './brzda.js';
 import { efekty } from './efekty.js';
 import { dotyk } from './telefon.js';
+import { STAV, zapis } from './kontrolky.js';
+import { Dvere } from './dvere.js';
 
 const n1 = (v) => v.toFixed(1).replace('.', ','), st = (v) => Math.round(v) + ' °C', ku = (x, c, dt, T) => x + (c - x) * (1 - Math.exp(-dt / T)), min = Math.min, max = Math.max;
 const ROK = { jar: 9, leto: 25, jesen: 8, zima: -4 };
 
 /** svetlo kontroliek na pulte, zvyčajne bdelosti: svieti na tlačidle bdelosti a nad rýchlomerom, na obidvoch stanovištiach. Stav S.bdel: 0 nič, 1 svieti, 2 bliká */
 class KontrolkaBdelosti {
-  constructor(re = /^bdel[12]?$/) { this.re = re; this.bdel = re.test('bdel'); }
-  obraz() { if (this.mat) return this.mat; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), G = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [k, f] of [[0, 'rgba(255,244,190,1)'], [0.2, 'rgba(255,214,70,1)'], [0.32, 'rgba(255,176,20,.55)'], [1, 'rgba(255,150,0,0)']]) G.addColorStop(k, f); g.fillStyle = G; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (this.mat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false })); }
+  constructor(re = /^bdel[12]?$/, f = '255,176,20', d = 0.085) { this.re = re; this.f = f; this.d = d; this.bdel = re.test('bdel'); }
+  obraz() { if (this.mat) return this.mat; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), G = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [k, f] of [[0, 'rgba(255,250,225,1)'], [0.2, `rgba(${this.f},1)`], [0.32, `rgba(${this.f},.55)`], [1, `rgba(${this.f},0)`]]) G.addColorStop(k, f); g.fillStyle = G; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (this.mat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false })); }
   postav(C) {
-    this.C = C; this.G = new THREE.Group(); const P = C.prvky || [], r = this.bdel && P.find((q) => q.id === 'rychlo'), M = P.filter((q) => this.re.test(q.id)).map((q) => [q.p, 0.085]); if (r) M.push([[r.p[0], r.p[1] + r.r, r.p[2]], 0.06]);
+    this.C = C; this.G = new THREE.Group(); const P = C.prvky || [], r = this.bdel && P.find((q) => q.id === 'rychlo'), M = P.filter((q) => this.re.test(q.id)).map((q) => [q.p, this.d]); if (r) M.push([[r.p[0], r.p[1] + r.r, r.p[2]], 0.06]);
     for (const m of C.levers && C.levers[1] ? [1, -1] : [1]) for (const [p, d] of M) {
       const s = new THREE.Sprite(this.obraz()), B = new THREE.Vector3(p[0] * m, p[1], p[2] * m + (m < 0 ? 2 * (C.os || 0) : 0)), v = new THREE.Vector3(); s.position.copy(B); s.scale.setScalar(d); s.renderOrder = 4;
       s.onBeforeRender = (R, S, cam) => { v.setFromMatrixPosition(cam.matrixWorld).sub(B).setLength(0.05).add(B); s.matrixWorld.setPosition(v); }; this.G.add(s); // kúsok pred tlačidlom, aby svetlo nezapadlo do pultu
@@ -24,7 +26,7 @@ class KontrolkaBdelosti {
 
 export class Pristroje {
   /** h = { S, snd, toast, start, P(), VYCH, cab(), spec(), vlak(), tlak(), pocasie, tunel(), noc(), turbo(), ot(), voda() } */
-  constructor(h) { this.h = h; if (h.start) { h.start.spec = h.spec; h.start.prist = this; } this.bd = new KontrolkaBdelosti(); this.kz = new KontrolkaBdelosti(/^zaver$/); this.kp = new KontrolkaBdelosti(/^prietok$/); this.nova(); }
+  constructor(h) { this.h = h; if (h.start) { h.start.spec = h.spec; h.start.prist = this; } this.bd = new KontrolkaBdelosti(); this.kz = new KontrolkaBdelosti(/^zaver$/); this.kp = new KontrolkaBdelosti(/^prietok$/); this.ks = new KontrolkaBdelosti(/^piesok$/, '255,190,40', 0.075); this.kh = new KontrolkaBdelosti(/^hvzap$/, '50,230,110', 0.06); this.kv = new KontrolkaBdelosti(/^hvvyp$/, '255,60,40', 0.06); this.kq = new KontrolkaBdelosti(/^kontrola$/, '255,60,40', 0.07); this.nova(); }
   /** nová jazda: plný vzduchojem a piesok, studené motory */
   nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, treba: false, zaver: false, prietok: 0, plni: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; S.hv = true; S.zb = S.zbv = 1; if (this.h.start) { this.h.start.nap.nova(); const P = this.h.P(); if (P) Object.assign(P, { cerpadlo: 1, kompresor: 1, radenie: 0, piesok: 1 }); const q = this.h.start.nap.prv(); if (q) { q.otoc(); q.tlacidloPiesok(null); } } /* zložený zberač ani zhasnutý motor sa neprenáša z minulej jazdy */ this.bd.krok(null, 0); }
   /** poloha prepínača; čo rušeň v kabíne nemá, beží samo; piesok má vždy aj kláves */
@@ -67,8 +69,8 @@ export class Pristroje {
       if (S.vzd < 6 && !this.komp) this.povedz('vzduch', 'Vo vzduchojeme je len ' + n1(S.vzd) + ' bar. ' + (k ? 'Kompresor nemá prúd.' : 'Zapni <b>kompresor</b>.')); if (S.vzd < 4.8) this.povedz('brzdi', 'Málo vzduchu: brzdy sa zaťahujú samy a motory nemajú ťah.');
     }
     // kontrolky brzdy: prietok svieti pri plnení potrubia, záver, keď je zabrzdené a tlak sa už nemení
-    if (S.cyl < this.kc - 1e-4) this.plni = 1.2 + V.voz.length * 0.12; else this.plni = max(0, this.plni - dt); this.stoji = S.cyl > 0.2 && Math.abs(S.cyl - this.kc) < 1e-4 ? (this.stoji || 0) + dt : 0; this.zaver = this.stoji > 0.4 && !S.emerg; this.prietok = this.plni > 0; const po = performance.now() < (this.skus || 0), nap = S.hv !== false || !S.start; this.kz.krok(this.h.cab(), nap && (this.zaver || po) ? 1 : 0); this.kp.krok(this.h.cab(), nap && (this.prietok || po) ? 1 : 0);
-    this.kc = S.cyl; this.br = S.brake;
+    if (S.cyl < this.kc - 1e-4) this.plni = 1.2 + V.voz.length * 0.12; else this.plni = max(0, this.plni - dt); this.stoji = S.cyl > 0.2 && Math.abs(S.cyl - this.kc) < 1e-4 ? (this.stoji || 0) + dt : 0; this.zaver = this.stoji > 0.4 && !S.emerg; this.prietok = this.plni > 0; const po = performance.now() < STAV.skusDo, nap = S.hv !== false || !S.start; this.kz.krok(this.h.cab(), nap && (this.zaver || po) ? 1 : 0); this.kp.krok(this.h.cab(), nap && (this.prietok || po) ? 1 : 0);
+    this.kontrolky(po); this.kc = S.cyl; this.br = S.brake;
     // piesok
     const pi = this.p('piesok'), da = this.piesok > 0 && S.vzd > 5; if (this.sype > 0) { this.sype -= dt; this.piesok = max(0, this.piesok - dt / 420); if ((this.sT = (this.sT || 0) - dt) < 0) { this.sT = 0.5; snd.puff(this.sypal ? 0.075 : 0.17, 0.6); this.sypal = true; } this.zrna(dt); } else this.sypal = false;
     if (da && !S.start && (pi === 2 ? Math.abs(S.v) > 0.05 || S.tract > 0.05 : pi === 1 && (this.smyk > 0.25 || (S.cyl > 3.4 && Math.abs(S.v) > 1 && this.sucha < 0.9) || (this.sype > 0 && this.treba)))) this.sype = max(this.sype, pi === 2 ? 0.3 : 3); this.sucha = this.sype > 0 ? this.sucha ?? 1 : this.kolaj; if (pi === 2 && !(S.tract > 0.05) && Math.abs(S.v) < 0.05) this.sype = 0;
@@ -87,6 +89,18 @@ export class Pristroje {
     if (!el && !S.start && S.hv !== false && !this.p('cerpadlo')) { this.suche += dt; if (this.suche > 7) { S.hv = false; S.power = 0; this.suche = 0; snd.hit(0.4, 55); this.povedz('palivo', 'Motor zhasol, nemá palivo. Zapni <b>palivové čerpadlo</b> a naštartuj.', 'bad', 1); } } else this.suche = 0;
     if (this.pokazeny && S.power > 0 && this.p('radenie') !== 1) this.povedz('motor', 'Motory druhého podvozka sú pokazené. Voľbu motorov nechaj na <b>podvozku 1</b>.', 'bad', 20);
     if (S.rucka && S.tract > 0.05) this.povedz('rucka', 'Ručná brzda je zatiahnutá.', 'bad', 15); if (S.pb > 0 && S.tract > 0.05) this.povedz('pb', 'Priamočinná brzda rušňa je zabrzdená.', 'bad', 15);
+  }
+  /** skutočný stav pre kontrolky na pulte a pre svetlá v tlačidlách; po = beží skúška kontroliek */
+  kontrolky(po) {
+    const { S } = this.h, C = this.h.cab(), ziv = S.riad !== 0, el = this.h.spec().electric, hv = S.hv !== false && (!el || (S.zbv ?? 1) >= 0.98), V = this.h.vlak(), k1 = this.p('kurenie'), sm = this.smyk > 0.25, por = !!(this.h.poruchy && this.h.poruchy.d) || this.pokazeny;
+    zapis({ ziv, skus: po, dvere: !this.otvorene(V), sype: this.sype > 0, smyk: sm, kur: k1 > 0 && (el ? this.prud : this.h.voda() > 35), vlakkur: !!this.p('vlakkur') && this.prud, por, ohen: this.tm > 146 || (!el && this.h.voda() > 105), svetla: !!S.light, bdel: S.bdel || 0, vent: !!this.p('ventil') && this.prud && !(this.p('ventil') === 1 && this.por('ventil')), komp: !!this.komp });
+    this.ks.krok(C, ziv && (STAV.sype || po) ? 1 : 0); this.kh.krok(C, el && ziv && (hv || po) ? 1 : 0); this.kv.krok(C, el && ziv && (!hv || po) ? 1 : 0); this.kq.krok(C, C.kontPor && ziv && (por || S.emerg || !hv || po) ? 1 : 0);
+  }
+  /** sú niekde vo vlaku alebo na jednotke otvorené dvere? */
+  otvorene(V) {
+    const n = performance.now(), ot = (w) => !!(w && w.vd && w.vd.o.some((o) => o > 0.02)); if (V.voz.some(ot)) return true; if (!this.h.spec().osob || !V.H || !V.scene) return false;
+    if (n > (this.telT || 0)) { this.telT = n + 2000; const H = V.at(this.h.spec().bogie || 0), q = V.net.at(H.e, H.s, {}); let b = null, bd = 6; for (const o of V.scene.children) if (o.userData.typ) { const d = Math.hypot(o.position.x - q.x, o.position.z - q.z); if (d < bd) { bd = d; b = o; } } this.tel = b ? [b, b.userData.par && b.userData.par.body].filter(Boolean) : []; }
+    return this.tel.some((o) => { const D = Dvere.diel(o); return !!D && ot(D.w); });
   }
   /** prečo piesok nesype, aj keď je zapnutý; prázdne = všetko v poriadku */
   dovod() { const { S } = this.h, pi = this.p('piesok'); return !this.piesok ? 'Zásoba piesku sa minula.' : S.vzd <= 5 ? 'Piesok nesype, vo vzduchojeme je málo vzduchu.' : pi === 2 && Math.abs(S.v) < 0.05 && !(S.tract > 0.05) ? 'Začne sypať, keď sa pohneš.' : ''; }
