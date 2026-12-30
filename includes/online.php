@@ -224,19 +224,36 @@ function mytn_vypravcovia_mapa() {
 	}, mytn_vypravcovia() );
 }
 
-/** Zapíše alebo odhlási výpravcu; poradie ostatných sa nemení. $st = stanica, ktorú práve riadi, inak -1. */
-function mytn_vypravca_zapis( $uid, $je, $st = -1 ) {
+/** Zapíše alebo odhlási výpravcu; poradie ostatných sa nemení. $st = stanica, ktorú práve riadi, inak -1; $pl = názov stanice, ktorej plán má otvorený, aj keď ju riadi niekto iný. */
+function mytn_vypravca_zapis( $uid, $je, $st = -1, $pl = '' ) {
 	$v = mytn_vypravcovia();
 	$k = array_search( (int) $uid, array_column( $v, 'id' ), true );
 	if ( $je && false === $k ) {
-		$v[] = array( 'id' => (int) $uid, 'cas' => time(), 'st' => (int) $st );
+		$v[] = array( 'id' => (int) $uid, 'cas' => time(), 'st' => (int) $st, 'pl' => (string) $pl );
 	} elseif ( $je ) {
 		$v[ $k ]['cas'] = time();
 		$v[ $k ]['st']  = (int) $st;
+		$v[ $k ]['pl']  = (string) $pl;
 	} elseif ( false !== $k ) {
 		array_splice( $v, $k, 1 );
 	}
 	$v ? update_option( 'mytn_dispecer', array_slice( $v, 0, 50 ), false ) : delete_option( 'mytn_dispecer' );
+}
+
+/**
+ * Prednosť pri výhybkách stanice má hráč s najväčším podielom v nej. Vráti array( pl, id, meno, tu ) alebo null, keď tu podiel nikto nemá.
+ * tu = práve riadi premávku a má otvorený plán tejto stanice. Vtedy mu ju výpravca, ktorý ju ovláda, po dokončení postavenej cesty odovzdá (src/riad-prednost.js).
+ */
+function mytn_vypravca_prednost( $pl ) {
+	$id = '' !== $pl && function_exists( 'mytn_podiel_najvacsi' ) ? mytn_podiel_najvacsi( $pl ) : 0;
+	if ( ! $id ) {
+		return null;
+	}
+	$tu = false;
+	foreach ( mytn_vypravcovia() as $q ) {
+		$tu = $tu || ( (int) $q['id'] === $id && ( $q['pl'] ?? '' ) === $pl );
+	}
+	return array( 'pl' => $pl, 'id' => $id, 'meno' => mytn_meno( $id ), 'tu' => $tu );
 }
 
 /** Riadenie premávky je pre hráčov od tohto počtu XP, mení sa v administrácii (My Trains, Prehľad). */
@@ -332,7 +349,8 @@ function mytn_sync( WP_REST_Request $q ) {
 	}
 	// úloha výpravcu: viacerí naraz, každý svoja stanica (stráži server premávky); so starším serverom len jeden, kto príde prvý
 	if ( 'dispecer' === $rez && ( $dis && $dis['id'] === $uid || ( ( ! $dis || get_option( 'mytn_server_viac' ) ) && mytn_riadenie_smie( $uid ) ) ) ) { // kto už riadi, toho pokles XP nevyhodí
-		mytn_vypravca_zapis( $uid, true, max( -1, min( 9999, is_numeric( $in['st'] ?? null ) ? (int) $in['st'] : -1 ) ) );
+		$plan = is_string( $in['pl'] ?? null ) ? mb_substr( sanitize_text_field( $in['pl'] ), 0, 60 ) : '';
+		mytn_vypravca_zapis( $uid, true, max( -1, min( 9999, is_numeric( $in['st'] ?? null ) ? (int) $in['st'] : -1 ) ), $plan );
 		$dis = array( 'id' => $uid, 'meno' => mytn_meno( $uid ) );
 	} elseif ( 'dispecer' !== $rez && $dis && $dis['id'] === $uid ) {
 		mytn_vypravca_zapis( $uid, false );
@@ -467,7 +485,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
 	}
 	mytn_server_ohlas();
-	$r = new WP_REST_Response( array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'nic' => function_exists( 'mytn_nic_stav' ) ? mytn_nic_stav( $uid, array_column( $hr, 'id' ), $now ) : null, 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
+	$r = new WP_REST_Response( array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'nic' => function_exists( 'mytn_nic_stav' ) ? mytn_nic_stav( $uid, array_column( $hr, 'id' ), $now ) : null, 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'prv' => $ja_dis && ! empty( $plan ) ? mytn_vypravca_prednost( $plan ) : null, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
 	$r->header( 'Cache-Control', 'no-store' );
 	return $r;
 }

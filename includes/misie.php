@@ -331,6 +331,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_res_rest' ) && in_array( $a, array( 'resinfo', 'resziadaj', 'resodp' ), true ) ) {
+		return mytn_res_rest( $uid, $in, $now );
+	}
 	if ( 0 === strpos( $a, 'bm' ) ) {
 		return mytn_bm_rest( $uid, $in, $now );
 	}
@@ -434,6 +437,12 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		$zam = $vl || $vy ? mytn_preukaz_chyba( $uid, $druh ) : mytn_kariera_chyba( $uid, $druh, $km ); // zvláštne misie a ponuky výpravcu oprávnenie nepotrebujú
 		if ( $zam ) {
 			return $zam;
+		}
+		if ( $vl && ! empty( $in['restart'] ) && function_exists( 'mytn_res_plat' ) ) { // začiatok odznova za polovicu ceny odomknutia, includes/restart.php
+			$res = mytn_res_plat( $uid, (string) $in['vlastna'], $in['restart'], $now );
+			if ( $res ) {
+				return $res;
+			}
 		}
 		mytn_spol_misia( $uid, $now, $vl ? (string) $in['vlastna'] : '' );
 		$pr   = 'servis' === $druh ? max( 0, min( 4, (int) ( $in['prace'] ?? 0 ) ) ) : 0; // počet pracovísk na trati

@@ -259,6 +259,7 @@ function mytn_editor_render() {
 		'okolia'   => mytn_okolia(),
 		'api'      => wp_make_link_relative( rest_url( 'my-trains/v1/editor' ) ),
 		'spravca'  => $spravca,
+		'priebeh'  => $spravca ? mytn_asset( 'priebeh.js' ) : '',
 		'mapa'     => mytn_mapa_cfg(),
 		'mapy'     => mytn_mapy_url(),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( 0 ) : array(), // 0 = podmienky, ako ich vidí nový hráč

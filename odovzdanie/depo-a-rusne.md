@@ -230,3 +230,6 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Prístrojovú dosku parných rušňov kreslí spoločný src/modely/rusne/pult-para.js, hnacie kolesá s tyčami `pohon()` a zadnú stenu kotla `celoKotla()` z rad3202.js.
 - Vozne ťahá len `u37` a `t47` (UZKE v src/kategorie.js). V ponuke ani v obchode nie sú, rušeň vidí len ten, komu ho hra darovala.
 - Obrázky aj s vozňami: `VOZ=KOZ,KOB node tools/skusky/rusen.mjs u37 /tmp/w "e:…"`.
+
+## Bočné zrkadlá (30. 12. 2026)
+Tvar je v `src/zrkadlo-tvar.js` (oblý kryt, rám, dve ramená, držiak), polohu a obraz robí `src/zrkadla.js`. Miesto držiaka hľadá `kotva()` lúčom na skrini rušňa raz pre každú kabínu. Tvar je všeobecný odhad, nie podľa konkrétneho radu. Skúška `tools/skusky/zrkadla.mjs`.

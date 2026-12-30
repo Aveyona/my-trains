@@ -6,6 +6,7 @@ import { Builder } from '../../build.js';
 import { Mur } from './spolocne.js';
 import { doska } from './tepla.js';
 import { lampaJZ } from '../../trolej.js';
+import { rucicky, tabulaVlakov } from '../../stanicne-hodiny.js';
 
 const F = 0.35, OM = 0xf0efe9, SOK = 0x3b302c, KAM = 0xc9b48d, HN = 0x3a2822, KR = 0x6d4640, KR2 = 0x704a40, KR3 = 0x7c4b3c, POD = 0x8a5230, LEM = 0x5b2a22, SK = 0x20282c, OC = 0x2b2523, DLA = 0x7f7a6b, BET = 0xa8a294, TRA = 0xc4b49a, MO = 0x2a4a9a, PI = Math.PI;
 const ZE = -5.7, YE = F + 3.75, SN = 0.293, Y = (z) => YE + (z - ZE) * SN;
@@ -58,7 +59,7 @@ function postav(nazov, textMat) {
   const tab = (txt, w, h, x, y, z, sm = PI, bg = '#2f56a5') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), textMat(txt, { bg, fg: '#ffffff', w: 1024, h: Math.round(1024 * h / w) })); m.position.set(x, y, z); m.rotation.y = sm; G.add(m); };
   for (const x of [-6.5, 20.5]) { b.box(x, YE - 0.1, ZE - 0.24, 4.9, 0.95, 0.16, 0xc6c8c4); tab(nazov.toUpperCase(), 4.74, 0.8, x, YE - 0.1, ZE - 0.33); } b.box(-19, F + 5.05, 1.55, 4.7, 0.8, 0.1, 0xc6c8c4); tab(nazov.toUpperCase(), 4.6, 0.7, -19, F + 5.05, 1.49);
   for (const x of [-10.2, 9.6]) { b.box(x, F + 2.75, -3.6, 0.09, 0.42, 1.7, 0x23252c); for (const s of [-1, 1]) tab('VÝCHOD', 1.6, 0.36, x + s * 0.055, F + 2.75, -3.6, s * PI / 2, '#23304f'); for (const z of [-4.2, -3]) b.rod([x, F + 2.95, z], [x, F + 3.5, z], 0.02, OC, 4); }
-  b.box(-7.2, F + 2.85, -3.6, 0.14, 0.62, 0.62, 0x3a3d3e); for (const s of [-1, 1]) b.box(-7.2 + s * 0.075, F + 2.85, -3.6, 0.01, 0.54, 0.54, 0xf1f1ea).box(-7.2 + s * 0.085, F + 2.94, -3.6, 0.01, 0.2, 0.035, 0x1c1c1c).box(-7.2 + s * 0.085, F + 2.85, -3.52, 0.01, 0.035, 0.18, 0x1c1c1c); for (const x of [35.4, 5.6]) { b.box(x, F + 2.75, -2.1, 0.2, 0.72, 1.7, 0x1d1f20); for (const s of [-1, 1]) for (const e of [0.16, -0.02, -0.2]) b.box(x + s * 0.105, F + 2.75 + e, -2.1, 0.01, 0.08, 1.35, 0xc7c43c); for (const z of [-2.7, -1.5]) b.rod([x, F + 3.1, z], [x, F + 3.6, z], 0.02, OC, 4); }
+  b.box(-7.2, F + 2.85, -3.6, 0.14, 0.62, 0.62, 0x3a3d3e); for (const s of [-1, 1]) b.box(-7.2 + s * 0.075, F + 2.85, -3.6, 0.01, 0.54, 0.54, 0xf1f1ea); for (const s of [-1, 1]) { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; b.box(-7.2 + s * 0.082, F + 2.85 + Math.cos(a) * 0.225, -3.6 + Math.sin(a) * 0.225, 0.01, i % 3 ? 0.03 : 0.045, i % 3 ? 0.03 : 0.045, 0x1c1c1c); } G.add(rucicky(-7.2 + s * 0.092, F + 2.85, -3.6, s * Math.PI / 2, 0.23)); } for (const x of [35.4, 5.6]) { b.box(x, F + 2.75, -2.1, 0.2, 0.72, 1.7, 0x1d1f20); for (const s of [-1, 1]) G.add(tabulaVlakov(nazov, 'svetelna', 1.6, 0.64, x + s * 0.106, F + 2.75, -2.1, s * Math.PI / 2)); for (const z of [-2.7, -1.5]) b.rod([x, F + 3.1, z], [x, F + 3.6, z], 0.02, OC, 4); }
   // lavičky a koše
   const lav = (x) => { for (const e of [0, 0.13, 0.26, 0.39]) b.box(x, F + 0.46, -0.98 + e, 2.3, 0.045, 0.1, 0x4a3b30); for (const e of [0.6, 0.74, 0.88]) b.box(x, F + e, -0.52 + (e - 0.6) * 0.3, 2.3, 0.1, 0.04, 0x4a3b30); for (const s of [-0.95, 0, 0.95]) b.box(x + s, F + 0.23, -0.78, 0.07, 0.46, 0.5, OC); }; for (const x of [32, 25.4, 22.4, 19, 15.8, 12.6, 9.4, -6.6, -9.4, -16]) lav(x); for (const x of [17.2, 5.2, -4.4]) b.rod([x, F, -1], [x, F + 0.95, -1], 0.24, 0xcfd2cf, 10); for (const [x, c] of [[34.7, 0xe9b521]]) b.box(x + 14.4, F + 0.5, -4.6, 1.2, 0.8, 0.8, c);
 
