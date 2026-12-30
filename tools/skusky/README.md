@@ -35,8 +35,9 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `spoluhraci.py` (kroky v `spoluhraci_kroky.py`): dvaja hráči naraz, vidia sa vo vozni, v rušni, počas jazdy aj vonku? Treba aj PHP. `CAST=rusen` preskočí vozne, celá skúška trvá asi 5 minút.
 - `odmeny.mjs` a `odmeny.php`: sedí odmena v ponuke s odmenou zo servera? `node tools/skusky/odmeny.mjs | php tools/skusky/odmeny.php`, pár sekúnd.
 - `tresty.php`: pokuty, XP, trestné body, pozastavený preukaz a mazanie bodov na kóde servera. `php tools/skusky/tresty.php`, pár sekúnd. Základ (`server-zaklad.php`) má spoločný s `misie-server.php`.
-- `kroky.php`: misia s viacerými krokmi na kóde servera, vyššia odmena za všetky úlohy. `php tools/skusky/kroky.php`, pár sekúnd. V hre to isté skúša `narocna.mjs 350 /tmp/obr kroky`. Rozhovory so sprievodcom skúša `narocna.mjs 350 /tmp/obr partak`. Prestup na skutočné vlaky z poriadku skúša `narocna.mjs 350 /tmp/obr pripoj`. Nakládku a vykládku po častiach skúša `narocna.mjs 363 /tmp/obr nakladka`. Režim `dalsia` skúša voľby po skončení misie (ďalšia misia pre ten istý vlak, voľná jazda, iná misia).
+- `kroky.php`: misia s viacerými krokmi na kóde servera, vyššia odmena za všetky úlohy. `php tools/skusky/kroky.php`, pár sekúnd. V hre to isté skúša `narocna.mjs 350 /tmp/obr kroky`. Rozhovory so sprievodcom skúša `narocna.mjs 350 /tmp/obr partak`. Prestup na skutočné vlaky z poriadku skúša `narocna.mjs 350 /tmp/obr pripoj`. Nakládku a vykládku po častiach skúša `narocna.mjs 363 /tmp/obr nakladka`. Režim `baterka` skúša baterku vozmajstra, `navod` návod pri nakládke a `navodmisia` pokyny počas celej misie: robot robí len to, čo píše riadok s pokynom, a musí prísť do cieľa. Režim `dalsia` skúša voľby po skončení misie (ďalšia misia pre ten istý vlak, voľná jazda, iná misia).
 - `misie-server.php`: prijme a dokončí misie na skutočnom kóde servera s databázou v pamäti, kontroluje násobok obtiažnosti a vlak z poriadku. `php tools/skusky/misie-server.php`, pár sekúnd.
+- `miesta-nakladky.mjs`: ponuka nákladných misií nakladá a vykladá len na miestach zo `src/miesta-nakladky.js` a všetky sú v sieti hry. `node tools/skusky/miesta-nakladky.mjs`, pár sekúnd.
 - `auta-v-domoch.py`: nestojí zaparkované auto (pri stanici, pri dome) v budove alebo na koľaji, ani keď sa okolie postaví znova? `python3 tools/skusky/auta-v-domoch.py 0/3 4` alebo so súradnicami `šírka,dĺžka`, asi 15 s na miesto.
 
 ## Zvuk motorov
@@ -70,3 +71,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `skuska-brzdy.mjs [rušne] [priečinok]`: skúška brzdy v troch obtiažnostiach. Overí, že jej stav vidno aj pri poslednom kroku spúšťania, že nezačne uprostred nakládky a že prejde celá. `MOBIL=1` skúša dotykový telefón. Asi minúta a štvrť na rušeň.
 
 `oznacenie.mjs [vsetky alebo rušne] [začiatok názvu obrázkov]`: či krúžok v každom kroku spúšťania ukazuje na správny prvok kabíny na oboch stanovištiach, či ho klik splní a či žiadny krok nevisí. Nakreslí aj výrezy kabíny na kontrolu okom.
+
+`start-navod.mjs [vsetky alebo rušne] [priečinok]`: návod pri spúšťaní rušňa (`src/start-navod.js`). Vypíše vety ku každému kroku a overí, že nikde nechýba čo urobiť, kde to je a prečo, a že nesprávny úkon dostane vysvetlenie. Asi päť sekúnd na rušeň.
+
+`svetla.mjs [rušne] [začiatok názvu obrázkov]`: nočné svetlá rušňa z kabíny, spredu, zozadu, zboku a koniec vlaku. `CAS=1` zmeria kreslenie. Asi dve minúty na rušeň.
