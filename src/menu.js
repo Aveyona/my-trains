@@ -2,7 +2,6 @@
 import { PRIBEHY } from './pribehy-stanic.js';
 import { AKCIE } from './klavesy.js';
 import { ZVUKY } from './sound.js';
-const ZASAHY = false; // voľba sa ukáže, až keď bude v hre kanón (0.615.0); uložená hodnota ostáva
 
 const seg = (k, meno, L, on) => `<div class="seg" data-m="${k}" role="group" aria-label="${meno}">${L.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(on)}">${t}</button>`).join('')}</div>`;
 const pole = (meno, obsah, pod = '') => `<div class="po"><b>${meno}</b>${pod ? `<small>${pod}</small>` : ''}${obsah}</div>`;
@@ -53,7 +52,7 @@ export function menuHtml(o) {
       ${o.domov ? pole('Domáca stanica<output data-m="domT">' + esc(o.domov) + '</output>', '<div class="seg"><button type="button" data-m="domZ">Zmeniť na karte rušňovodiča</button></div>', 'Stojí v nej tvoj vlak a z nej sa ponúkajú jazdy online') : ''}
       ${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde a s vlastným vlakom')}
       ${pole('Ostatné vlaky', zap('ai', 'Ostatné vlaky', 'Podľa poriadku', 'Vypnuté'), 'Vo voľnej jazde')}${pole('Misie a udalosti počas jazdy', zap('udal', 'Misie a udalosti počas jazdy', 'Zapnuté', 'Vypnuté'), 'V jazde online')}
-      ${ZASAHY && cfg.hrac ? pole('Zásahy z pancierového vlaku', zap('nicim', 'Zásahy z pancierového vlaku', 'Môj vlak smú zničiť', 'Len podľa pravidiel', 0), 'Bez povolenia ti každý hráč môže zničiť vlak najviac raz a dostaneš 30 000 €. S povolením to smú opakovane a bez náhrady.') : ''}${pole('Elektrické rušne', zap('napaj', 'Elektrické rušne', 'Len pod trolejom', 'Jazdia všade'))}</div>
+      ${cfg.hrac ? `<div style="display:none">${pole('Zásahy z pancierového vlaku', zap('nicim', 'Zásahy z pancierového vlaku', 'Môj vlak smú zničiť', 'Len podľa pravidiel', 0), 'Bez povolenia ti každý hráč môže zničiť vlak najviac raz a dostaneš 30 000 €. S povolením to smú opakovane a bez náhrady.')}</div>` /* voľba sa ukáže s kanónom v 0.615.0, dovtedy stačí obal zrušiť; main.js prvok potrebuje */ : ''}${pole('Elektrické rušne', zap('napaj', 'Elektrické rušne', 'Len pod trolejom', 'Jazdia všade'))}</div>
     <div class="mr" data-k2="upo" data-m="upo" hidden></div>
     <div class="dole" data-dole="graf"><span>Zmeny vidíš hneď v pozadí.</span><button type="button" data-m="grafOn">Vrátiť predvolené</button></div></section>
   <section data-s="ovl" class="pl">${hlava('Ovládanie')}<div class="mr"${o.touch ? '' : ' hidden'}>${pole('Páky na dotykovom displeji', seg('paky', 'Strana pák', [['lp', 'Brzda vľavo, ťah vpravo'], ['pl', 'Ťah vľavo, brzda vpravo']], get('paky', 'lp')))}${pole('Veľkosť pák', seg('pakyV', 'Veľkosť pák', [['0.85', 'Malé'], ['1', 'Stredné'], ['1.2', 'Veľké']], get('pakyV', '1')))}${pole('Celá obrazovka v jazde na telefóne', seg('telcela', 'Celá obrazovka v jazde na telefóne', [[1, 'Zapne sa sama'], [0, 'Len ručne']], +get('telcela', 1)))}</div>${o.touch ? '<ul class="zdr"><li>Páky: potiahni alebo ťukni na stupnicu.</li><li>Výhľad: potiahnutím sa rozhliadneš, dvoma prstami priblížiš.</li><li>Pri pákach sú rýchlobrzda, smer, pohľad a húkačka. Húkačku drž.</li><li>Tri bodky vpravo hore: svetlá, stierače, vysielačka, chôdza a ostatné.</li><li>Mapka: ťuknutím sa zväčší.</li></ul>' : ''}
