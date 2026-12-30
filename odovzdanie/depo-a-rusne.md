@@ -169,3 +169,10 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Batožina je na konci siete od `userData.bezKufrov`, v depe sa nekreslí (depo.js, kresli). V jedálenskej časti na policiach nie je.
 - Nový pomocník, ktorý balí skladačku (ako posun.js), musí mať aj `kufor`.
 - Výšky, rozostupy a smer sedadiel a lôžok ostali rovnaké. Obrus v WR visí o 13 cm menej, aby neprechádzal cez kolená.
+
+## Platené vylepšenia vlastných vozidiel
+- Platí sa len virtuálnymi hernými eurami. Kódy, ceny a kam patria: `MYTN_VYLEPSENIA` v `includes/garaz.php`, názvy a popisy `src/vylepsenia.js`. Uložené sú v údajoch vozidla ako zoznam `x`. Raz kúpené server nikdy neodoberie. Prenajaté vozidlá ich nemajú.
+- Ceny aj sila účinkov sú návrh. Otázka na vylepšenie v hre: `maVyl(kód, 'led')`, v prístrojoch `vyl('sklz')`.
+- Účinky: `led` svetla-typy.js a svetla.js (druh led2), `sklz` a `kab` pristroje.js, `temp` trieda Tempomat, `podv`, `nat`, `celo` includes/opotrebenie.php, `huk` hukSila v main.js (zver.js, zver-trat.js, sound.js), `poh` praca.js, `nos` hmotnosť v moje.js a odmena `mytn_nosnost`.
+- Tempomat nepotvrdzuje bdelosť. Ovláda sa tlačidlom vľavo, kláves nemá.
+- Skúšky `tools/skusky/vylepsenia.php` (server) a `vylepsenia.mjs` (depo, jazda, obrázky v noci a na telefóne). Neskúšané: skutočný server a jazda online.
