@@ -1,9 +1,8 @@
 // Výber stanice v ponuke Hrať online: okno so zoznamom všetkých staníc, hľadaním a mapou, na ktorú sa dá ťuknúť. Otvára ho pole stanice vľavo (src/jo.js) a plán trasy vlastného vlaku (src/vyber.js).
-// Je tu aj plán trasy vlastného vlaku: cesta cez zastávky zvoleným smerom a pomenovanie smerov.
+// Je tu aj pomenovanie smerov zo stanice. Cestu a jej dĺžku ráta src/trasa-planu.js.
 import { JoMapa } from './jo-mapa.js';
 import { uzlove } from './cestovny.js';
 import { dosah } from './plan-jazdy.js';
-import { cielCez } from './misie.js';
 import { domovSt, najdiStanice } from './domov.js';
 
 const POSL = 'jostanice', IKM = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>';
@@ -17,12 +16,6 @@ export function smery(g, S, st) {
   for (const s of [1, 0]) { const A = D[s], B = D[1 - s]; if (!A) continue; const L = (I) => I.filter((i) => i !== st && A.has(i) && !(B && B.get(i) <= A.get(i))).sort((a, b) => A.get(a) - A.get(b))[0]; let i = L(U); if (i === undefined || A.get(i) > 9e4) i = L([...A.keys()].filter((k) => !S[k].halt)) ?? i ?? L([...A.keys()]); if (i !== undefined) o[s] = S[i].name; }
   return o;
 }
-
-/** trasa vlastného vlaku P = { ciel, cez, smer }: { ciel, p, s, d, priamo = dĺžka najkratšej cesty } alebo null */
-export function trasaPlanu(g, st, P) { const c = cielCez(g, st, P.cez, P.ciel, P.smer === undefined ? [1, 0] : [P.smer]); if (!c) return null; const z = cielCez(g, st, [], P.ciel); return { ...c, cez: [...P.cez], priamo: z ? z.d : c.d }; }
-
-/** pridá zastávku i na miesto, kde cestu predĺži najmenej; null = cez ňu sa do cieľa nedá */
-export function vlozZastavku(g, st, P, i) { let b = null; for (let k = 0; k <= P.cez.length; k++) { const cez = [...P.cez.slice(0, k), i, ...P.cez.slice(k)], c = trasaPlanu(g, st, { ...P, cez }); if (c && (!b || c.d < b.d - 1)) b = { d: c.d, cez }; } return b && b.cez; }
 
 export const VYBERST = {
   /** otvorí výber stanice; q = { nadpis, st = teraz vybratá, od = stanica, okolo ktorej sú blízke, tl = text tlačidla, vsade = aj banské stanice, obsadene = označiť stanice s vlakom hráča, bez = [stanice, ktoré sa vybrať nedajú], hotovo(i) } */
