@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { silaBrzdy } from './brzda.js';
 import { efekty } from './efekty.js';
+import { dotyk } from './telefon.js';
 
 const n1 = (v) => v.toFixed(1).replace('.', ','), st = (v) => Math.round(v) + ' °C', ku = (x, c, dt, T) => x + (c - x) * (1 - Math.exp(-dt / T)), min = Math.min, max = Math.max;
 const ROK = { jar: 9, leto: 25, jesen: 8, zima: -4 };
@@ -25,7 +26,7 @@ export class Pristroje {
   /** h = { S, snd, toast, start, P(), VYCH, cab(), spec(), vlak(), tlak(), pocasie, tunel(), noc(), turbo(), ot(), voda() } */
   constructor(h) { this.h = h; if (h.start) { h.start.spec = h.spec; h.start.prist = this; } this.bd = new KontrolkaBdelosti(); this.kz = new KontrolkaBdelosti(/^zaver$/); this.kp = new KontrolkaBdelosti(/^prietok$/); this.nova(); }
   /** nová jazda: plný vzduchojem a piesok, studené motory */
-  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, treba: false, zaver: false, prietok: 0, plni: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; S.hv = true; S.zb = S.zbv = 1; if (this.h.start) { this.h.start.nap.nova(); const P = this.h.P(); if (P) Object.assign(P, { cerpadlo: 1, kompresor: 1, radenie: 0, piesok: 1 }); const q = this.h.start.nap.prv(); if (q) q.otoc(); } /* zložený zberač ani zhasnutý motor sa neprenáša z minulej jazdy */ this.bd.krok(null, 0); }
+  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, treba: false, zaver: false, prietok: 0, plni: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; S.hv = true; S.zb = S.zbv = 1; if (this.h.start) { this.h.start.nap.nova(); const P = this.h.P(); if (P) Object.assign(P, { cerpadlo: 1, kompresor: 1, radenie: 0, piesok: 1 }); const q = this.h.start.nap.prv(); if (q) { q.otoc(); q.tlacidloPiesok(null); } } /* zložený zberač ani zhasnutý motor sa neprenáša z minulej jazdy */ this.bd.krok(null, 0); }
   /** poloha prepínača; čo rušeň v kabíne nemá, beží samo; piesok má vždy aj kláves */
   p(id) { const c = this.h.cab(); if (this.kab !== c) { this.kab = c; this.ma = new Set((c.prvky || []).map((q) => q.id)); } return this.ma.has(id) || id === 'piesok' ? this.h.P()[id] : this.h.VYCH(id); }
   povedz(k, t, c = 'bad', po = 45) { const n = performance.now(); if (n - (this.T[k] || -1e9) < po * 1000) return; this.T[k] = n; this.h.toast(t, c); }
@@ -71,7 +72,7 @@ export class Pristroje {
     // piesok
     const pi = this.p('piesok'), da = this.piesok > 0 && S.vzd > 5; if (this.sype > 0) { this.sype -= dt; this.piesok = max(0, this.piesok - dt / 420); if ((this.sT = (this.sT || 0) - dt) < 0) { this.sT = 0.5; snd.puff(this.sypal ? 0.075 : 0.17, 0.6); this.sypal = true; } this.zrna(dt); } else this.sypal = false;
     if (da && !S.start && (pi === 2 ? Math.abs(S.v) > 0.05 || S.tract > 0.05 : pi === 1 && (this.smyk > 0.25 || (S.cyl > 3.4 && Math.abs(S.v) > 1 && this.sucha < 0.9) || (this.sype > 0 && this.treba)))) this.sype = max(this.sype, pi === 2 ? 0.3 : 3); this.sucha = this.sype > 0 ? this.sucha ?? 1 : this.kolaj; if (pi === 2 && !(S.tract > 0.05) && Math.abs(S.v) < 0.05) this.sype = 0;
-    if (this.smyk > 0.45) this.povedz('smyk', 'Kolesá sa šmýkajú, uber ťah (S)' + (!da ? '. ' + this.dovod() : pi === 2 ? '. Piesok už sype.' : ' a zapni piesok (Y).'), 'bad', 12); if (!this.piesok) this.povedz('piesok', 'Piesok sa minul.', 'bad', 600);
+    if (this.smyk > 0.45) this.povedz('smyk', 'Kolesá sa šmýkajú, uber ťah (S)' + (!da ? '. ' + this.dovod() : pi === 2 ? '. Piesok už sype.' : (dotyk ? ' a ťukni na <b>Piesok</b>.' : ' a zapni piesok (Y) alebo klikni na <b>Piesok</b>.')), 'bad', 12); this.sm8 = this.smyk > 0.25 ? 8 : max(0, (this.sm8 || 0) - dt); { const q = this.h.start && this.h.start.nap.prv(), zas = Math.round(this.piesok * 100) + ' %'; if (q && q.tlacidloPiesok) q.tlacidloPiesok(S.start || S.sleduj || !(pi === 2 || (this.sm8 > 0 && this.piesok)) ? null : pi === 2 ? (this.sype > 0 ? 'sype, vypnúť · ' : 'zapnutý, vypnúť · ') + zas : 'zapnúť · ' + zas, pi === 2); } if (!this.piesok) this.povedz('piesok', 'Piesok sa minul.', 'bad', 600);
     // teplota trakčných motorov
     const ve = this.p('ventil'), fu = ve && prud && !(ve === 1 && this.por('ventil')); this.tm += (S.tract * S.tract * (S.run ? 0.42 : 0) - (this.tm - vo) * (fu ? (ve === 2 ? 0.0055 : 0.0045) : 0.0011)) * dt; if (this.tm > 130) this.povedz('teplo', 'Trakčné motory majú ' + st(this.tm) + (ve ? '. Uber ťah.' : '. Zapni <b>ventilátory motorov</b>.')); if (this.tm > 146) this.povedz('teplo2', 'Motory sú prehriate, ochrana znižuje ťah.');
     // stanovište: slabé kúrenie drží 20 °C, naplno hreje stále
@@ -97,7 +98,7 @@ export class Pristroje {
   /** čo prístroj práve robí, do bubliny pri prvku */
   hodnota(id) {
     const { S } = this.h, sm = this.p(id); switch (id) {
-      case 'kompresor': return (this.komp ? 'beží' : 'stojí') + ', ' + n1(S.vzd ?? this.h.tlak()) + ' bar'; case 'piesok': return (this.sype > 0 ? 'sype, ' : '') + 'zásoba ' + Math.round(this.piesok * 100) + ' %'; case 'dovod': return this.dovod(); case 'zaver': return this.zaver ? 'svieti' : 'nesvieti'; case 'prietok': return this.prietok ? 'svieti' : 'nesvieti'; case 'ventil': return 'motory ' + st(this.tm); case 'kurenie': case 'vetranie': case 'nohy': return 'na stanovišti ' + st(this.tk);
+      case 'kompresor': return (this.komp ? 'beží' : 'stojí') + ', ' + n1(S.vzd ?? this.h.tlak()) + ' bar'; case 'piesok': return (this.sype > 0 && sm !== 2 ? 'práve sype, ' : '') + 'zásoba ' + Math.round(this.piesok * 100) + ' %'; case 'dovod': return this.dovod(); case 'zaver': return this.zaver ? 'svieti' : 'nesvieti'; case 'prietok': return this.prietok ? 'svieti' : 'nesvieti'; case 'ventil': return 'motory ' + st(this.tm); case 'kurenie': case 'vetranie': case 'nohy': return 'na stanovišti ' + st(this.tk);
       case 'sklo': return this.rosa > 0.12 ? 'sklo je zarosené' : 'sklo je čisté'; case 'zrkadla': return this.rosaZ > 0.12 ? 'zrkadlá sú zarosené' : 'zrkadlá sú čisté'; case 'vlakkur': return this.h.vlak().vezie ? 'vo vozňoch ' + st(this.tv) : 'bez cestujúcich'; case 'radenie': return sm ? 'polovičný ťah' : ''; case 'cerpadlo': return sm ? '' : 'motor zhasne'; default: return '';
     }
   }
