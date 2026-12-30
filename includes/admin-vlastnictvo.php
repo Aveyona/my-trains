@@ -256,7 +256,9 @@ function mytn_vlast_sypky( $s, $hlas ) {
 	<?php
 	if ( '' !== $j && in_array( $j, array_column( $R, 'st' ), true ) ) {
 		echo '<h2>Posledné odvezené náklady: ' . esc_html( $j ) . '</h2><div class="st-w"><table class="widefat striped"><thead><tr><th>Kedy</th><th>Kto odviezol</th><th class="c">Majiteľ dostal</th></tr></thead><tbody>';
-		foreach ( mytn_syp_jazdy( $j, 50 ) as $r ) {
+		$J = mytn_syp_jazdy( $j, 50 );
+		echo $J ? '' : '<tr><td colspan="3">Súčasnému majiteľovi zatiaľ nikto nič neodviezol.</td></tr>';
+		foreach ( $J as $r ) {
 			$r = (object) $r;
 			echo '<tr><td>' . esc_html( mytn_vlast_datum( $r->cas ) ) . '</td><td>' . mytn_vlast_hrac( (int) $r->kto ) . '</td><td class="c">' . esc_html( mytn_rv_eur( (int) $r->eur ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		}
