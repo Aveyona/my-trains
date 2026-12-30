@@ -8,7 +8,7 @@ import { DLHA } from './dlha-trasa.js';
 import { navodMisie } from './navod.js';
 import { dotyk } from './telefon.js';
 import { pripojZo, pripojDo } from './pripoj.js';
-import { bezCasu, farmaKarta, farmaZmena } from './farmy-misia.js';
+import { bezCasu, limitMisie, farmaKarta, farmaZmena } from './farmy-misia.js';
 import { krokyHtml, krokyKoniec, krokyNic } from './kroky.js';
 import { hybStieracmi } from './modely/rusne/stierac.js';
 import { DAZD } from './auta.js';
@@ -210,7 +210,7 @@ export class Online {
   }
   /** záver príbehu: iný, keď hráč nesplnil všetky kroky */
   zaver(m, r, e) { const t = (r.kroky && r.kroky[0] < r.kroky[1] && m.zz) || m.z; return t ? `<p>${e(t)}</p>` : ''; }
-  meskanie() { if (this.cp.zav || bezCasu(this.cp.misia)) return 0; const b = this.cp.body[Math.min(this.cp.i, this.cp.body.length - 1)], p = this.cp.body[this.cp.i - 1]; const m = (this.h.S.stopped === (p && p.st) && this.h.S.v === 0 ? Date.now() - p.od : Date.now() - b.pr) - (this.cp.cakal || 0) - (this.cp.kriz || 0) - (this.cp.nakl || 0); return m > 0 ? Math.round(m / 60000) : 0; }
+  meskanie() { if (this.cp.zav || bezCasu(this.cp.misia)) return 0; const b = this.cp.body[limitMisie(this.cp.misia) ? this.cp.body.length - 1 : Math.min(this.cp.i, this.cp.body.length - 1)], p = this.cp.body[this.cp.i - 1]; const m = (this.h.S.stopped === (p && p.st) && this.h.S.v === 0 && !limitMisie(this.cp.misia) ? Date.now() - p.od : Date.now() - b.pr) - (this.cp.cakal || 0) - (this.cp.kriz || 0) - (this.cp.nakl || 0); return m > 0 ? Math.round(m / 60000) : 0; }
   /** jeden pokyn, čo má hráč urobiť práve teraz (src/navod.js) */
   navodHtml() { const n = navodMisie(this, dotyk), e = this.h.esc, k = this.h.klText || ((x) => x); return n ? `<div class="boc nvd${n.zle ? ' zle' : ''}"><b>Teraz</b><span class="teraz">${k(e(n.t))}</span>${n.p ? `<small>${k(e(n.p))}</small>` : ''}</div>` : ''; }
   navodKresli() { const t = performance.now(); if (t - (this.tNv || 0) < 300) return; this.tNv = t; const E = this.panel.querySelector('[data-nv]'); if (!E) return; const H = this.navodHtml(); if (H !== E.h0) { E.h0 = H; E.innerHTML = H; } }

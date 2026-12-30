@@ -17,7 +17,7 @@ export class NastupMapa {
   async nastup(k, rola) {
     const { S, toast, act, vlak, touch, cfg } = this.h, on = this.h.online(); if (this.bezi || !on) return; if (rola === 'sprievodca' && !smieSpr(cfg)) return toast('Ako sprievodca môžeš nastúpiť, keď si spravíš krátky výcvik.');
     this.bezi = 1; try { if (S.vezie) { await this.h.sprH.koniec(); S.vezie = null; }
-      await on.pozriZ(k); if (!S.run || !S.sleduj || S.sleduj === 'zaznam') return; if (!vlak.osob && !this.h.spec().osob) return toast('Tento vlak nevezie cestujúcich, môžeš ho len pozerať.');
+      await on.pozriZ(k); if (!S.run || !S.sleduj || S.sleduj === 'zaznam') return; if (rola === 'veterinar') return toast('Ideš vo vlaku ako <b>veterinár</b>. Úlohy sa ti ukážu, keď vlak zastaví.'); if (!vlak.osob && !this.h.spec().osob) return toast('Tento vlak nevezie cestujúcich, môžeš ho len pozerať.');
       S.vezie = { rola, k, od: Date.now() }; act.vlak(); if (rola === 'sprievodca') this.h.sprH.zacni(); else { this.h.cesta.zacni(); toast('Vezieš sa ako cestujúci. ' + (touch ? 'Sadnúť = sadneš si alebo sa porozprávaš, Vystúpiť je v paneli vlaku.' : 'L = sadnúť si alebo sa porozprávať, C = vlak zvonku, O = vystúpiť v stanici.')); }
     } finally { this.bezi = 0; }
   }
