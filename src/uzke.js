@@ -17,6 +17,8 @@ export const sustava = (nap) => (nap === 2 || nap === 3 ? 2 : 1);
 
 /** [polovica rozchodu a hlavy koľajnice, rozostup podvalov, dĺžka podvalu, mierka koľajnice, polovica lôžka] */
 const TVAR = { 1000: [0.532, 0.61, 1.8, 1, 1.45], 760: [0.405, 0.7, 1.5, 0.78, 1.15], 600: [0.32, 0.75, 1.05, 0.55, 0.72] };
+/** [vzdialenosť stredu koľajnice od osi koľaje, polovica šírky hlavy] */
+export const kolajnica = (rz) => { const t = TVAR[rz]; return t ? [t[0], 0.032 * t[3]] : [0.754, 0.032]; };
 const podvG = {}; let zubG = null;
 /** meter ozubnice: zuby po 10 cm medzi dvomi lamelami */
 const zuby = () => {

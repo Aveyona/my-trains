@@ -27,7 +27,10 @@ over( 'viac než 20 % nejde a nič sa nestrhne', array( 'Jeden hráč môže ma�
 $P( array( 'akcia' => 'kup', 'st' => $B, 'ks' => 20, 'cena' => 20 * $c ), 2 );
 over( 'cez 49 % nejde', array( 'Voľných je už len 9 %. Nič sme ti nestrhli.', 0, 1000000 ), array( $P( array( 'akcia' => 'kup', 'st' => $B, 'ks' => 10, 'cena' => 10 * $c ), 3 ), $ks( 3, $B ), $ma( 3 ) ) );
 $P( array( 'akcia' => 'kup', 'st' => $B, 'ks' => 9, 'cena' => 9 * $c ), 3 );
-over( 'spolu presne 49 %', 49, mytn_pod_stav( 1, $B )['maj'][0][1] + mytn_pod_stav( 1, $B )['maj'][1][1] + mytn_pod_stav( 1, $B )['maj'][2][1] );
+$mj = ( (array) mytn_pod_stav( 1 )['maja'] )[ $B ]; over( 'spolu presne 49 %, najväčší podiel navrchu a ja označený', array( 49, true, 1 ), array( array_sum( array_column( $mj, 2 ) ), $mj[0][2] >= $mj[1][2] && $mj[1][2] >= $mj[2][2], count( array_filter( array_column( $mj, 1 ) ) ) ) );
+foreach ( array( array( 1, 8, 100 ), array( 2, 8, 200 ), array( 3, 9, 50 ), array( 4, 9, 60 ), array( 5, 7, 10 ) ) as $q ) { $wpdb->insert( mytn_pod_tab(), array( 'st' => 'Skúšobná', 'c' => $q[0], 'user_id' => $q[1], 'plat' => 1, 'cas' => $q[2] ) ); }
+over( 'najväčší podiel: pri zhode ten, kto ho dosiahol skôr, inde nikto', array( 9, 0 ), array( mytn_podiel_najvacsi( 'Skúšobná' ), mytn_podiel_najvacsi( 'Nikde' ) ) );
+$wpdb->query( "UPDATE " . mytn_pod_tab() . " SET cas = 300 WHERE st = 'Skúšobná' AND c = 4" ); over( 'kto druhé percento získal neskôr, je druhý', 8, mytn_podiel_najvacsi( 'Skúšobná' ) ); $wpdb->query( "DELETE FROM " . mytn_pod_tab() . " WHERE st = 'Skúšobná'" );
 over( 'potom vypredané', 'Všetky podiely tejto stanice sú predané. Nič sme ti nestrhli.', $P( array( 'akcia' => 'kup', 'st' => $B, 'ks' => 1, 'cena' => $c ), 3 ) );
 over( 'v deň kúpy nezarába', 0, mytn_pod_prijem( 1 ) );
 $wpdb->query( 'UPDATE wp_mytn_podiely SET cas = cas - 172800' );

@@ -220,7 +220,7 @@ function mytn_vlast_riadky( $typ ) {
 function mytn_vlast_kus_urob( $in, $co, $nahrada ) {
 	list( $typ, $st, $od, $komu ) = array( $in['typ'], $in['st'], $in['hrac'], $in['komu'] );
 	if ( 'priemysel' === $typ ) {
-		return 'prevod' === $co ? array( mytn_prm_admin_prevod( $st, $komu ), 0 ) : mytn_prm_admin_odober( $st, $nahrada );
+		return 'prevod' === $co ? array( mytn_prm_admin_prevod( $st, $od, $komu ), 0 ) : mytn_prm_admin_odober( $st, $od, $nahrada );
 	}
 	if ( 'prevod' === $co ) {
 		return array( 'farma' === $typ ? mytn_far_admin_prevod( $st, $od, $komu ) : ( 'bana' === $typ ? mytn_ban_admin_prevod( $st, $komu ) : mytn_syp_admin_prevod( $st, $komu ) ), 0 );
@@ -264,8 +264,8 @@ function mytn_vlast_pod_plan( $in ) {
 		return $zle( 'Napíš dôvod, hráč ho uvidí v hre.' );
 	}
 	$p = $kus ? $kus['naj'] . ( $s->n === $s->kde ? ' v stanici ' : ' ' ) . $s->m : 'podiel ' . $in['ks'] . ' % stanice ' . $in['st'];
-	if ( 'prevod' === $in['co'] && 'farma' === $in['typ'] && mytn_vlast_kus( 'farma', $in['st'], $in['komu'] ) ) {
-		return $zle( 'Tento hráč už takú farmu má.' ); // tú istú farmu môže mať viac hráčov, ale každý len raz
+	if ( 'prevod' === $in['co'] && in_array( $in['typ'], array( 'farma', 'priemysel' ), true ) && mytn_vlast_kus( $in['typ'], $in['st'], $in['komu'] ) ) {
+		return $zle( 'farma' === $in['typ'] ? 'Tento hráč už takú farmu má.' : 'Tento hráč už taký podnik má.' ); // tú istú farmu aj podnik môže mať viac hráčov, ale každý len raz
 	}
 	if ( 'prevod' === $in['co'] ) {
 		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )

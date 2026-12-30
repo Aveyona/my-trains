@@ -278,7 +278,7 @@ function mytn_vlast_bane( $s, $hlas ) {
 
 /** Priemyselné podniky hráčov. */
 function mytn_vlast_priemysel( $s, $hlas ) {
-	mytn_vlast_kusy_tab( 'priemysel', $s, $hlas, 'Priemyselné podniky, ktoré si hráči kúpili. Každý môže mať naraz len jeden hráč. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z jeho podniku alebo mu dovezie surovinu.', array( 'Kúpené podniky', 'Vlaky s nákladom', 'Podniky zarobili' ), 'Zatiaľ si nikto podnik nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
+	mytn_vlast_kusy_tab( 'priemysel', $s, $hlas, 'Priemyselné podniky, ktoré si hráči kúpili. Ten istý podnik môže mať viac hráčov, každý má svoj zárobok a svoje miesta pre vlaky. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z jeho podniku alebo mu dovezie surovinu.', array( 'Kúpené podniky', 'Vlaky s nákladom', 'Podniky zarobili' ), 'Zatiaľ si nikto podnik nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
 }
 
 /** Farmy hráčov aj s postupom v ich misiách. */

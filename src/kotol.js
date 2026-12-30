@@ -6,11 +6,13 @@ import { dotyk } from './telefon.js';
 
 const med = (x, a, b) => Math.max(a, Math.min(b, x));
 /** stav kotla rušňa, ktorý hráč vedie: tlak v baroch, voda = vodoznak 0 až 1, ohen 0 až 1, uhlie a nadrz = zásoby 0 až 1, prik/nap = sekundy do konca prikladania a napájania, dvere = otvorenie dvierok */
-export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1 };
+export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1, v: 0, sp: 1 };
+/** zásoby podľa spec.para: true = rušeň 320.2, inak { drevo: 1 = kúri sa drevom, voda: m³, palivo: t, oblak: mierka dymu } */
+export const zasoby = () => { const p = PARA.sp; return { voda: p.voda || 5, palivo: p.palivo || 2, drevo: !!p.drevo, co: p.drevo ? 'drevo' : 'uhlie', coho: p.drevo ? 'dreva' : 'uhlia' }; };
 export const MAXT = 13;
 export function novaPara() { Object.assign(PARA, { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0 }); }
 /** priloženie uhlia; vráti text, keď sa nedá */
-export function priloz() { const P = PARA; if (P.prik > 0) return 'Uhlie sa práve prikladá.'; if (P.uhlie <= 0.001) return 'Zásobník uhlia je prázdny. Doplní sa, keď zastavíš v stanici.'; if (P.ohen > 0.92) return 'V ohnisku je uhlia dosť, ďalšie by oheň udusilo.'; P.prik = 5; return ''; }
+export function priloz() { const P = PARA, z = zasoby(); if (P.prik > 0) return `${z.drevo ? 'Drevo' : 'Uhlie'} sa práve prikladá.`; if (P.uhlie <= 0.001) return `Zásoba ${z.coho} je prázdna. Doplní sa, keď zastavíš v stanici.`; if (P.ohen > 0.92) return `V ohnisku je ${z.coho} dosť, ďalšie by oheň udusilo.`; P.prik = 5; return ''; }
 /** injektor doplní vodu z nádrže do kotla */
 export function napajaj() { const P = PARA; if (P.nap > 0) { P.nap = 0; return 'Napájanie kotla je zastavené.'; } if (P.nadrz <= 0.001) return 'Nádrž je prázdna. Voda sa doplní, keď zastavíš v stanici.'; if (P.voda > 0.9) return 'Voda v kotle je vysoko, ďalšia netreba.'; P.nap = 14; return ''; }
 /** podiel ťahu podľa tlaku pary; nikdy neklesne na nulu, aby vlak neostal stáť na trati */
@@ -18,7 +20,7 @@ export const silaPary = () => med((PARA.tlak - 2.5) / 7, 0.25, 1);
 
 /** h = { S, snd, spec, sam: () => stará sa o kotol kurič?, stanica: () => stojí vlak v stanici?, povedz(k, text, c, po) } */
 export function krokPara(dt, h) {
-  const { S, snd } = h, zv = snd.para, P = PARA, sp = h.spec, start = !!S.start, zap = S.hv !== false, zat = zap ? med(Math.abs(S.F || 0) * Math.max(Math.abs(S.v), 1.5) / sp.power, 0, 1.15) : 0; P.sam = h.sam() ? 1 : 0; if (zv) zv.auto = false; /* prikladanie, napájanie a poistný ventil počuť vtedy, keď sa naozaj dejú */
+  const { S, snd } = h, zv = snd.para, P = PARA, sp = h.spec, start = !!S.start, zap = S.hv !== false, zat = zap ? med(Math.abs(S.F || 0) * Math.max(Math.abs(S.v), 1.5) / sp.power, 0, 1.15) : 0; P.sam = h.sam() ? 1 : 0; P.sp = sp.para; P.v = Math.abs(S.v); const Z = zasoby(); if (zv) zv.auto = false; /* prikladanie, napájanie a poistný ventil počuť vtedy, keď sa naozaj dejú */
   if (P.sam && zap) { if (P.ohen < 0.58 + zat * 0.2 && P.prik <= 0) priloz(); if (P.voda < 0.52 && P.nap <= 0) napajaj(); }
   if (P.prik > 0) { P.prik -= dt; const q = Math.min(dt / 5, P.prik > 0 ? 1 : 0.2) * 0.16; P.ohen = Math.min(1, P.ohen + q); P.uhlie = Math.max(0, P.uhlie - q * 0.055); const l = Math.floor(P.prik / 1.2); if (l !== P.lop) { P.lop = l; if (zv) zv.lopata(S.view === 0 ? 1 : 0.4); } }
   P.dvere += ((P.prik > 0 ? 1 : 0) - P.dvere) * Math.min(1, dt * 5);
@@ -28,9 +30,9 @@ export function krokPara(dt, h) {
   if (P.tlak >= MAXT && !P.otv) { P.otv = 1; if (zv) zv.ventil(0.7, 4); } if (P.otv) { P.tlak -= dt * 0.12; if (P.tlak < MAXT - 0.5) P.otv = 0; } // poistné ventily
   if (Math.abs(S.v) < 0.1 && h.stanica()) { P.nadrz = Math.min(1, P.nadrz + dt / 70); P.uhlie = Math.min(1, P.uhlie + dt / 90); }
   if (start || !zap || !S.run) return; const kl = dotyk ? 'ťukni' : 'klikni';
-  if (!P.sam) { if (P.ohen < 0.38) h.povedz('ohen', `Oheň v kotle slabne. Prilož uhlie, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
-  if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${P.tlak.toFixed(1).replace('.', ',')} baru, rušeň má menšiu silu.${P.sam ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
-  if (P.nadrz < 0.12) h.povedz('nadrz', 'Voda v nádrži sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120); if (P.uhlie < 0.1) h.povedz('uhlie', 'Uhlie sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120);
+  if (!P.sam) { if (P.ohen < 0.38) h.povedz('ohen', `Oheň v kotle slabne. Prilož ${Z.co}, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
+  if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${P.tlak.toFixed(1).replace('.', ',')} baru, ${Z.drevo ? 'stroj' : 'rušeň'} má menšiu silu.${P.sam ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
+  if (P.nadrz < 0.12) h.povedz('nadrz', 'Voda v nádrži sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120); if (P.uhlie < 0.1) h.povedz('uhlie', `${Z.drevo ? 'Drevo' : 'Uhlie'} sa míňa. Doplní sa, keď zastavíš v stanici.`, 'bad', 120);
 }
 
 /** para a dym: údery z komína podľa otáčok kolies, para z poistných ventilov, píšťaly a valcov */
@@ -39,6 +41,7 @@ export class ParaDym {
   /** kučeravý oblak zložený z viacerých mäkkých kruhov */
   priprav() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); for (let i = 0; i < 22; i++) { const a = i * 2.4, d = i ? 12 + (i * 7) % 24 : 0, r = 15 + (i * 5) % 13, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, q = g.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.5)'); q.addColorStop(0.55, 'rgba(255,255,255,.26)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); } this.mapa = new THREE.CanvasTexture(c); this.D = Array.from({ length: dotyk ? 18 : 60 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.mapa, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; this.scene.add(s); return { s, t: 9, T: 1, v: new THREE.Vector3(), k: 0, r0: 0.3, r1: 2 }; }); }
   oblak(o, p, v, { T = 2, k = 0.4, r0 = 0.3, r1 = 2.6, svet = 0.9, noc = 0 }) {
+    const m = PARA.sp.oblak || 1; r0 *= m; r1 *= m; if (m < 1) v = v.map((q) => q * Math.sqrt(m));
     const d = this.D.find((q) => !q.s.visible) || this.D.reduce((a, q) => (q.t / q.T > a.t / a.T ? q : a)), y = o.rotation.y, C = Math.cos(y), Q = Math.sin(y), vz = this.S.v * 0.4 * (this.S.flip || 1), [a, b, c] = v; o.localToWorld(this.v.set(...p)); d.s.position.copy(this.v); d.v.set(a * C + c * Q - Q * vz, b, -a * Q + c * C - C * vz); Object.assign(d, { t: 0, T, k, r0, r1 }); d.s.material.color.setScalar(svet * (1 - noc * 0.82)); d.s.material.rotation = Math.random() * 6; d.s.visible = true;
   }
   krok(dt, spec, L, noc, huka) {

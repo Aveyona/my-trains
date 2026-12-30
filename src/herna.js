@@ -19,7 +19,7 @@ const CHOD = { KeyW: [1, 0], ArrowUp: [1, 0], KeyS: [-1, 0], ArrowDown: [-1, 0],
 const bez = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Herna {
-  /** h = { app, url, hrac, esc, posli(url, telo), prisla(odpoveď) → uloží profil a garáž, smie() → '' alebo prečo sa nedá vojsť, prihlasit() → '' alebo výzva, vnutri(áno/nie) → vojdenie a odchod, von(dvere) → postaví hráča pred budovu, klaves() → názov klávesu na dvere, kody(úkon) → kódy klávesov hráča, krokZvuk(beh), toast, hlasitost() → 0 až 1 } */
+  /** h = { app, url, hrac, esc, posli(url, telo), prisla(odpoveď) → uloží profil a garáž, smie() → '' alebo prečo sa nedá vojsť, prihlasit() → '' alebo výzva, vnutri(áno/nie) → vojdenie a odchod, von(dvere) → postaví hráča pred budovu, klaves() → názov klávesu na dvere, kody(úkon) → kódy klávesov hráča, krokZvuk(beh), toast, hraci() → koho možno pozvať, radio(kto, text, áno, nie, tlačidlá), pripravene() → hra je načítaná, kRulete(), doRuzomberka() → začne ako cestujúci v stanici, hlasitost() → 0 až 1 } */
   constructor(h) {
     this.h = h; this.hry = h.hry || { snooker: '', byt: { je: false } }; this.otv = false; this.S = {}; this.hist = []; this.held = new Set(); this.zeton = 10; this.poradie = []; this.minule = null; const E = (this.el = document.createElement('div')); E.className = 'mt-her'; E.hidden = true; E.tabIndex = -1; E.setAttribute('role', 'dialog'); E.setAttribute('aria-modal', 'true'); E.setAttribute('aria-label', 'Herňa Disrespect'); h.app.append(E);
     E.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled') === 'true') return; if (b.dataset.x !== undefined) this.zavri(); else if (b.dataset.p) this.poloz(b.dataset.p); else if (b.dataset.u !== undefined) this.ukon(); else if (b.dataset.a) this.akcia(b.dataset.a, b.dataset.v); });
@@ -144,7 +144,31 @@ export class Herna {
   zetony() { if (this.I) this.I.zetony({ ...(this.moje ? this.moje.s : {}), ...this.S }, this.cudzie()); }
   ukazStol() {
     const r = this.stav, ten = r.kolo === this.kolo, L = r.stol, e = this.h.esc, vys = ten && r.cislo !== null && !this.toci && this.hotove === r.kolo;
-    this.q('stol').innerHTML = `<h3>Pri stole ${L.length}<small>${ten ? `${vys ? 'výhry' : 'stavené'} ${suma(L.reduce((x, q) => x + (vys ? q.v || 0 : q.e), 0))}` : ''}</small></h3><ul>${L.slice(0, 7).map((q) => { const E = ten ? q.e : 0; return `<li${q.ja ? ' class="ja"' : ''}><b>${q.ja ? 'Ty' : e(q.m)}</b><span${vys && q.v ? ' class="v"' : ''}>${!E ? 'nestavil' : vys ? (q.v ? `výhra ${suma(q.v)}` : `prehra ${suma(E)}`) : `stávka ${suma(E)}`}</span></li>`; }).join('').replaceAll('>nestavil<', '>bez stávky<')}</ul>${L.length > 7 ? `<p>a ďalší ${L.length - 7}</p>` : ''}`;
+    const H = `<h3>Pri stole ${L.length}<small>${ten ? `${vys ? 'výhry' : 'stavené'} ${suma(L.reduce((x, q) => x + (vys ? q.v || 0 : q.e), 0))}` : ''}</small></h3><ul>${L.slice(0, 7).map((q) => { const E = ten ? q.e : 0; return `<li${q.ja ? ' class="ja"' : ''}><b>${q.ja ? 'Ty' : e(q.m)}</b><span${vys && q.v ? ' class="v"' : ''}>${!E ? 'nestavil' : vys ? (q.v ? `výhra ${suma(q.v)}` : `prehra ${suma(E)}`) : `stávka ${suma(E)}`}</span></li>`; }).join('').replaceAll('>nestavil<', '>bez stávky<')}</ul>${L.length > 7 ? `<p>a ďalší ${L.length - 7}</p>` : ''}<button type="button" data-a="pozvat">Pozvať hráča</button>`; if (H !== this.stolH || !this.q('stol').firstChild) this.q('stol').innerHTML = this.stolH = H; // prepísanie počas kliknutia by tlačidlo zahodilo
+  }
+  // ---------------------------------------------------------------- pozvánky
+  /** okno pri stole: koho pozvať; h.hraci() → [{ id, meno, hra }] */
+  async pozvat() {
+    const G = '<div class="go"><button type="button" data-a="bytzavri">Zavrieť</button></div>', N = 'Pozvať hráča k rulete', e = this.h.esc; this.bytOkno(`<h3>${N}</h3><p>Hľadám hráčov…</p>${G}`, N); let L = []; try { L = await this.h.hraci(); } catch { /* bez zoznamu */ } if (!this.otv || !this.bo || this.kde !== 'izba') return; const tu = new Set(this.stav.stol.map((q) => q.id)); L = L.filter((q) => !tu.has(q.id));
+    this.bytOkno(`<h3>${N}</h3><p>${L.length ? 'Vyber hráča. Keď pozvánku prijme, príde pešo do herne.' : 'Teraz nehrá nikto iný. Kamaráta mimo hry môžeš pozvať, keď si ho pridáš medzi spolujazdcov na Karte rušňovodiča.'}</p>${L.length ? `<div class="hp">${L.map((q) => `<button type="button" data-a="pozvi" data-v="${q.id}"><b>${e(q.meno)}</b><small>${q.hra ? 'je v hre' : 'mimo hry'}</small></button>`).join('')}</div>` : ''}<p class="pz" role="status"></p>${G}`, N);
+  }
+  async pozvi(id) {
+    const E = this.el.querySelector('.by'), b = E.querySelector(`[data-a=pozvi][data-v="${id}"]`), z = E.querySelector('.pz'); if (!b || b.disabled) return; b.disabled = true; const m = b.querySelector('b').textContent;
+    try { await this.server({ akcia: 'pozvi', komu: +id }); b.querySelector('small').textContent = 'pozvaný'; z.className = 'pz'; z.textContent = `Pozvánka pre hráča ${m} odišla. Môžeš hrať ďalej, odpoveď sa ti ukáže tu.`; } catch (x) { b.disabled = false; z.className = 'pz zle'; z.textContent = x.message; }
+  }
+  odpovedz(id, ano, hned = 0) { return this.h.posli(this.h.url, { akcia: 'odpoved', pozvanka: id, ano, hned }).catch((x) => { if (ano) throw x; }); }
+  /** pozvaný hráč prijal: h.kRulete() → 'tu' = už je pešo v stanici, 'volny' = nejazdí, '' = má jazdu alebo misiu, o ktorú nesmie prísť */
+  async pridem(id) {
+    await this.h.pripravene(); const v = this.h.kRulete(), dnu = 'Vojdi do budovy stanice a v hale choď po schodoch hore. Dvere s nápisom <b>Disrespect</b> sú na poschodí.';
+    try { await this.odpovedz(id, 1, v ? 1 : 0); if (v === 'volny') await this.h.doRuzomberka(); this.h.toast(v ? dnu : 'Tvoja jazda pokračuje. Keď ju dokončíš, začni ako cestujúci v stanici <b>Ružomberok</b>, herňa je v budove na poschodí.', 'ok', 15000); } catch (x) { this.h.toast(this.h.esc(x.message), 'bad'); }
+  }
+  /** správy od servera (cez src/kamarat.js); true = spracovaná */
+  sprava(m) {
+    if (!/^her/.test(m.typ)) return false; const n = m.meno, hlas = (t) => { if (this.otv) this.povedz(t); else this.h.toast(this.h.esc(t)); };
+    if (m.typ === 'herano') { hlas(m.text ? `${n} prijal pozvánku a ide do herne.` : `${n} príde, keď dokončí svoju jazdu.`); if (this.otv) this.cink(1); } else if (m.typ === 'hernie') hlas(`${n} teraz nemôže prísť.`);
+    else if (m.typ === 'herpozvi') { if (this.otv) { this.povedz(this.kde === 'izba' ? `${n} ťa volá k ruletovému stolu.` : `${n} ťa volá k rulete. Choď po schodoch hore, herňa je na poschodí.`); this.odpovedz(m.id, 1, 1).catch(() => 0); return true; }
+      const v = this.h.kRulete(); this.h.radio(n, `Hrám ruletu v herni Disrespect na stanici Ružomberok. Prídeš si zahrať?${v ? '' : ' Jazdu nemusíš prerušiť, stačí prísť po nej.'}`, () => this.pridem(m.id), () => this.odpovedz(m.id, 0), [v === 'volny' ? 'Ísť do Ružomberka' : v ? 'Idem' : 'Prídem po jazde', 'Odmietnuť', v ? 'Už idem.' : 'Prídem po jazde.', 'Teraz nemôžem.']); }
+    return true;
   }
   /** hodiny kola: stávky, losovanie, výsledok */
   tik() {
@@ -176,7 +200,7 @@ export class Herna {
   }
   akcia(a, v) {
     if (a === 'zeton') { this.zeton = +v; this.kresli(); } else if (a === 'spat') { const [k, e] = this.poradie.pop(); this.S[k] -= e; if (!this.S[k]) delete this.S[k]; this.povedz('Žetón je späť u teba.'); this.kresli(); } else if (a === 'zmaz') { this.S = {}; this.poradie = []; this.povedz('Stôl je prázdny. Prosím, stávky.'); this.kresli(); }
-    else if (a === 'znova') { let ok = true; for (const [k, e] of Object.entries(this.minule)) ok = this.poloz(k, e, 1) && ok; if (ok) this.povedz('Rovnaké stávky ako naposledy.'); this.kresli(); } else if (a === 'vstan') this.vstan(); else if (a === 'bytkup') this.bytKup(); else if (a === 'bytzavri') this.bytOkno(); else if (a === 'starsie') this.starsie(); else if (a === 'bytvojdi') this.hra('Ružomberský byt', this.hry.byt.url); else if (a === 'potvrd') this.potvrd(); else if (a === 'vlak') this.vlakOkno(!this.vl); else if (a === 'vlakzavri') this.vlakOkno(false); else if (a === 'vlakkup') this.vlakKup();
+    else if (a === 'znova') { let ok = true; for (const [k, e] of Object.entries(this.minule)) ok = this.poloz(k, e, 1) && ok; if (ok) this.povedz('Rovnaké stávky ako naposledy.'); this.kresli(); } else if (a === 'vstan') this.vstan(); else if (a === 'bytkup') this.bytKup(); else if (a === 'bytzavri') this.bytOkno(); else if (a === 'starsie') this.starsie(); else if (a === 'bytvojdi') this.hra('Ružomberský byt', this.hry.byt.url); else if (a === 'potvrd') this.potvrd(); else if (a === 'pozvat') this.pozvat(); else if (a === 'pozvi') this.pozvi(v); else if (a === 'vlak') this.vlakOkno(!this.vl); else if (a === 'vlakzavri') this.vlakOkno(false); else if (a === 'vlakkup') this.vlakKup();
   }
   /** pošle žetóny na server; tá istá stávka poslaná dvakrát sa zaplatí raz */
   async potvrd() {

@@ -70,6 +70,37 @@ function mytn_karci_podiel( $d ) {
 	return max( 0, $n / $z );
 }
 
+/** Misie povinne pre dvoch, ktoré sa zapíšu, len keď pomocník urobil aspoň jednu úlohu: id => jeho rola. */
+function mytn_dvaja_povinne() {
+	return ( defined( 'MYTN_VOJNA' ) ? array_fill_keys( MYTN_VOJNA, 'strelec' ) : array() ) + ( defined( 'MYTN_PANCIER_DVAJA' ) ? array( MYTN_PANCIER_DVAJA => 'vozmajster' ) : array() );
+}
+
+/** Prečo sa misia pre dvoch v cieli nezapíše: 0 = zapíše sa, 1 = pomocník nič neurobil, 2 = pomocník už vo dvojici nie je. Volať pred odmenou, tá prácu dvojice vynuluje. */
+function mytn_dvaja_nezapise( $uid, $id, $now ) {
+	$r = mytn_dvaja_povinne()[ $id ] ?? '';
+	if ( '' === $r ) {
+		return 0;
+	}
+	$d = mytn_spol( $uid, $now );
+	return ! $d || $d['rola'] !== $r || $d['vodic'] !== $uid ? 2 : ( mytn_karci_podiel( mytn_spol_meta( $uid ) ) > 0 ? 0 : 1 );
+}
+
+/** Koľko dnes hráč za misiu už dostal [eurá, XP]. Nezapísaná misia sa dá ísť hneď znova, ale jej odmena sa za deň vyplatí len raz. */
+function mytn_dvaja_dnes( $uid, $id, $now ) {
+	global $wpdb;
+	$o = array( 0, 0 );
+	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) ) {
+		return $o;
+	}
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec, peniaze, xp FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND koniec > %d", $uid, $now - 90000000 ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$d = json_decode( (string) $r->data, true );
+		if ( ( $d['vl'] ?? '' ) === $id && wp_date( 'Ymd', (int) ( $r->koniec / 1000 ) ) === wp_date( 'Ymd', (int) ( $now / 1000 ) ) ) {
+			$o = array( $o[0] + (int) $r->peniaze, $o[1] + (int) $r->xp );
+		}
+	}
+	return $o;
+}
+
 /** Úlohy pomocníka v rozbehnutej misii; prázdne = misia k jeho práci nepatrí. Veterinár: includes/farmy.php. */
 function mytn_karci_ulohy( $rola, $m ) {
 	if ( ! in_array( $m['vl'] ?? '', mytn_praca_roly()[ $rola ] ?? array(), true ) ) {
