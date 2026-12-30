@@ -156,8 +156,9 @@ function mytn_admin_rusnovodici() {
 		.rv{max-width:1180px}.rv small{color:#50575e}.rv td{vertical-align:middle}.rv td.c,.rv th.c{text-align:right;white-space:nowrap}
 		.rv-s{display:inline-block;margin:1px 0;padding:2px 8px;border-radius:3px;background:#e7e8ea;color:#1d2327;font-size:12px;line-height:1.5}.rv-s.z{background:#8a1f1f;color:#fff}.rv-s.p{background:#fbe3cf;color:#6e2f00}.rv-s.d{background:#d8efdc;color:#0b4a1c}
 		.rv-z{background:#fff;border:1px solid #c3c4c7;border-left:4px solid #c2410c;padding:14px 18px;margin:0 0 12px}.rv-z h3{margin:0 0 6px;font-size:15px}.rv-z blockquote{margin:10px 0;padding:0;font-size:14px;white-space:pre-line}.rv-z form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rv-z input[type=text]{flex:1 1 260px}
-		.rv-u{display:flex;flex-wrap:wrap;gap:4px 34px;margin:14px 0 18px;padding:14px 18px;background:#fff;border:1px solid #c3c4c7}.rv-u div{min-width:90px}.rv-u b{display:block;font-size:19px;line-height:1.4}
+		.rv-u{display:flex;flex-wrap:wrap;gap:4px 34px;margin:14px 0 18px;padding:14px 18px;background:#fff;border:1px solid #c3c4c7}.rv-u div{min-width:90px}.rv-u b{display:block;font-size:19px;line-height:1.4}.rv-u b small{display:block;font-size:12px;font-weight:400}
 		.rv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin:0 0 22px}.rv-b{background:#fff;border:1px solid #c3c4c7;padding:4px 18px 16px}.rv-b h3{margin:12px 0 4px}.rv-b p{margin:0 0 10px;color:#50575e}.rv-b form+form{margin-top:12px;padding-top:12px;border-top:1px solid #e2e4e7}.rv-b .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.rv-b input[type=text]{width:100%;margin:0 0 8px}.rv-b input[type=number]{width:92px}
+		@media(max-width:782px){.rv-t thead{display:none}.rv-t tr{display:flex;flex-wrap:wrap;gap:0 18px;padding:8px 0}.rv-t td{display:block;padding:4px 10px}.rv-t td.c{text-align:left;white-space:normal}.rv-t td[data-n]::before{content:attr(data-n);display:block;color:#50575e;font-size:12px}.rv-g{grid-template-columns:minmax(0,1fr)}}
 		.rv-n label{display:block;margin:8px 0}.rv-n input[type=number]{width:84px}
 	</style>
 	<div class="wrap rv">
@@ -223,15 +224,15 @@ function mytn_rv_strana_zoznamu( $hlas, $hladaj ) {
 	?>
 	<h2><?php echo '' === $hladaj ? 'Problémoví rušňovodiči' : 'Nájdení hráči'; ?></h2>
 	<form method="get" style="margin:0 0 10px"><input type="hidden" name="page" value="my-trains-rusnovodici"><input type="search" name="s" value="<?php echo esc_attr( $hladaj ); ?>" placeholder="Meno hráča" aria-label="Meno hráča"> <button class="button">Hľadať medzi všetkými</button><?php echo '' === $hladaj ? '' : ' <a href="' . esc_url( mytn_rv_url() ) . '">Späť na problémových</a>'; ?></form>
-	<table class="widefat striped"><thead><tr><th>Hráč</th><th>Stav</th><th class="c">Trestné body</th><th class="c">Zavinené nehody</th><th class="c">Peniaze</th><th class="c">XP</th><th></th></tr></thead><tbody>
+	<table class="widefat striped rv-t"><thead><tr><th>Hráč</th><th>Stav</th><th class="c">Trestné body</th><th class="c">Zavinené nehody</th><th class="c">Peniaze</th><th class="c">XP</th><th></th></tr></thead><tbody>
 	<?php foreach ( $L as $h ) : ?>
 		<tr>
 			<td><a href="<?php echo esc_url( mytn_rv_url( $h['id'] ) ); ?>"><b><?php echo esc_html( mytn_meno( $h['id'] ) ); ?></b></a><br><small>úroveň <?php echo (int) mytn_uroven( (int) $h['p']->xp ); ?></small></td>
 			<td><?php mytn_rv_stitky( $h ); ?></td>
-			<td class="c"><?php echo (int) $h['t']['b']; ?> z <?php echo (int) MYTN_TB_MAX; ?></td>
-			<td class="c"><?php mytn_rv_vina( $h ); ?></td>
-			<td class="c"><?php echo esc_html( mytn_rv_eur( (int) $h['p']->peniaze ) ); ?></td>
-			<td class="c"><?php echo esc_html( number_format( (int) $h['p']->xp, 0, ',', ' ' ) ); ?></td>
+			<td class="c" data-n="Trestné body"><?php echo (int) $h['t']['b']; ?> z <?php echo (int) MYTN_TB_MAX; ?></td>
+			<td class="c" data-n="Zavinené nehody"><?php mytn_rv_vina( $h ); ?></td>
+			<td class="c" data-n="Peniaze"><?php echo esc_html( mytn_rv_eur( (int) $h['p']->peniaze ) ); ?></td>
+			<td class="c" data-n="XP"><?php echo esc_html( number_format( (int) $h['p']->xp, 0, ',', ' ' ) ); ?></td>
 			<td class="c"><a class="button" href="<?php echo esc_url( mytn_rv_url( $h['id'] ) ); ?>">Spravovať</a></td>
 		</tr>
 	<?php endforeach; ?>
@@ -277,7 +278,8 @@ function mytn_rv_strana_hraca( $uid, $hlas ) {
 		<div><small>Zavinené nehody</small><b><?php mytn_rv_vina( $h ); ?></b></div>
 		<div><small>Pozastavení za <?php echo (int) mytn_rv_nast()['okno']; ?> dní</small><b><?php echo count( array_filter( $d['st'], function ( $t ) use ( $now ) { return $t > $now - mytn_rv_nast()['okno'] * MYTN_RV_DEN; } ) ); ?></b></div>
 		<div><small>Peniaze</small><b><?php echo esc_html( mytn_rv_eur( (int) $h['p']->peniaze ) ); ?></b></div>
-		<div><small>XP, úroveň</small><b><?php echo esc_html( number_format( (int) $h['p']->xp, 0, ',', ' ' ) . ', ' . mytn_uroven( (int) $h['p']->xp ) ); ?></b></div>
+		<div><small>XP</small><b><?php echo esc_html( number_format( (int) $h['p']->xp, 0, ',', ' ' ) ); ?></b></div>
+		<div><small>Úroveň</small><b><?php echo (int) mytn_uroven( (int) $h['p']->xp ); ?></b></div>
 		<div><small>Splnené misie</small><b><?php echo (int) $h['p']->misie; ?></b></div>
 	</div>
 	<?php
