@@ -24,7 +24,7 @@ const MYTN_BANKA_CISLA = array(
 const MYTN_BANKA_MIN    = 1000; // najmenšia pôžička v €
 const MYTN_BANKA_LEHOTY = array( 10, 30, 60, 90 );
 const MYTN_BANKA_DNI    = 7; // príjem nového hráča sa delí aspoň toľkými dňami, jeden dobrý deň nestačí
-const MYTN_BANKA_PRIJEM = array( 'jazda', 'uloha', 'bdepo', 'bdepoh', 'bstanica', 'bstanicah', 'bherna', 'bsypka', 'bfarma', 'bbana', 'bpriemysel' ); // druhy z mytn_biz_druh()
+const MYTN_BANKA_PRIJEM = array( 'jazda', 'uloha', 'bdepo', 'bdepoh', 'bstanica', 'bstanicah', 'bherna', 'bsypka', 'bfarma', 'bbana', 'bpriemysel', 'bkupele', 'bletisko', 'bcbanka', 'bstadion' ); // druhy z mytn_biz_druh()
 const MYTN_BANKA_PRED   = array( 'pozicka', 'oprava', 'pokuta', 'kolok', 'ine' ); // platby, pred ktorými banka omeškané splátky nesťahuje, aby hráč mohol jazdiť ďalej
 
 function mytn_banka_tab() {
@@ -86,18 +86,22 @@ function mytn_banka_splatka( $suma, $dni, $urok ) {
 
 /** Priemerný čistý príjem hráča za deň: zárobky bez opráv a pokút. */
 function mytn_banka_prijem( $uid, $n ) {
+	return mytn_banka_prijmy( $n, $uid )[ (int) $uid ] ?? 0;
+}
+
+/** To isté pre všetkých naraz: hráč => € za deň. $len = len tento hráč, 0 = všetci. Používa to aj rebríček hráčov (includes/bohati.php). */
+function mytn_banka_prijmy( $n, $len = 0 ) {
 	global $wpdb;
-	$s = 0;
-	$z = 0;
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT cas, druh, suma, raz FROM {$wpdb->prefix}mytn_pohyby WHERE user_id = %d AND cas >= %d AND suma <> 0 ORDER BY cas", $uid, mytn_polnoc( $n['okno'] - 1 ) ) ) as $r ) { // phpcs:ignore WordPress.DB
+	$S = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, cas, druh, suma, raz FROM {$wpdb->prefix}mytn_pohyby WHERE ( user_id = %d OR %d = 0 ) AND cas >= %d AND suma <> 0 ORDER BY cas", $len, $len, mytn_polnoc( $n['okno'] - 1 ) ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = mytn_biz_druh( $r->druh, (int) $r->suma, (string) $r->raz );
 		if ( $r->suma > 0 ? in_array( $d, MYTN_BANKA_PRIJEM, true ) : in_array( $d, array( 'oprava', 'pokuta' ), true ) ) {
-			$s += (int) $r->suma;
-			$z  = $z ? $z : (int) $r->cas;
+			$u       = (int) $r->user_id;
+			$S[ $u ] = array( ( $S[ $u ][0] ?? 0 ) + (int) $r->suma, $S[ $u ][1] ?? (int) $r->cas );
 		}
 	}
-	$dni = $z ? (int) ceil( ( mytn_polnoc( -1 ) - $z ) / 86400000 ) : 0;
-	return max( 0, intdiv( $s, max( min( MYTN_BANKA_DNI, $n['okno'] ), min( $n['okno'], $dni ) ) ) );
+	$zajtra = mytn_polnoc( -1 );
+	return array_map( fn( $q ) => max( 0, intdiv( $q[0], max( min( MYTN_BANKA_DNI, $n['okno'] ), min( $n['okno'], (int) ceil( ( $zajtra - $q[1] ) / 86400000 ) ) ) ) ), $S );
 }
 
 function mytn_banka_riadok( $uid ) {

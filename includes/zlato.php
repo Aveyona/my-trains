@@ -80,10 +80,16 @@ function mytn_zlato_dukat( $uid, $vl, $now ) {
 	}
 }
 
+/** Misie, ktoré sa bez strážcu nedajú začať: zlato z Kremnice a prevoz do centrálnej banky (includes/centrala-misie.php). */
+function mytn_zlato_dvaja() {
+	return array_merge( MYTN_ZLATO_DVAJA, defined( 'MYTN_CB_DVAJA' ) ? MYTN_CB_DVAJA : array() );
+}
+
 /** Prečo sa misia teraz nedá začať: treba strážcu. V ponuke sa ukáže aj bez neho. */
 function mytn_zlato_prijat( $uid, $id, $now ) {
-	$d = in_array( $id, MYTN_ZLATO_DVAJA, true ) ? mytn_zlato_dvojica( $uid, $now ) : null;
-	return ! in_array( $id, MYTN_ZLATO_DVAJA, true ) || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
+	$s = in_array( $id, mytn_zlato_dvaja(), true );
+	$d = $s ? mytn_zlato_dvojica( $uid, $now ) : null;
+	return ! $s || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Nová ponuka hlavných misií, keď sa hráčovi otvorila ďalšia. */
@@ -103,11 +109,11 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 			$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 2, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) );
 		}
 	}
-	$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Zlato z Kremnice', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_zlato_podiel( $uid ) ? null : mytn_misie_kup_podiel( MYTN_POD_ZLATO, mytn_pod_nast()['zlmisie'] ) );
+	$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Zlato z Kremnice', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_zlato_podiel( $uid ) ? null : mytn_misie_kup_podiel( MYTN_POD_ZLATO, mytn_pod_nast()['zlmisie'] ) );
 	$p   = $H[ MYTN_ZLATO_PRIBEH ] ?? array();
 	if ( ! empty( $p['zap'] ) ) {
 		$e   = (int) $p['eur'];
-		$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Misie zlatej bane', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => array( array( 'id' => MYTN_ZLATO_PRIBEH, 'n' => $p['nazov'], 't' => $p['t'], 'hraci' => 2, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, MYTN_ZLATO_PRIBEH ) ) ) );
+		$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => array( array( 'id' => MYTN_ZLATO_PRIBEH, 'n' => $p['nazov'], 't' => $p['t'], 'hraci' => 2, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, MYTN_ZLATO_PRIBEH ) ) ) );
 	}
 	return $o;
 } );

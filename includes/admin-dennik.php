@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_DEN_TYP = array( 'peniaze' => 'Peniaze', 'hrac' => 'Rušňovodiči', 'majetok' => 'Vlastníctvo', 'oznam' => 'Oznamy', 'akcia' => 'Akcie a kódy', 'hermes' => 'Cez Hermesa' );
+const MYTN_DEN_TYP = array( 'peniaze' => 'Peniaze', 'hrac' => 'Rušňovodiči', 'majetok' => 'Vlastníctvo', 'obchod' => 'Obchody hráčov', 'oznam' => 'Oznamy', 'akcia' => 'Akcie a kódy', 'hermes' => 'Cez Hermesa' );
 const MYTN_DEN_STR = 50;
 
 add_action( 'admin_menu', function () {
@@ -22,7 +22,7 @@ function mytn_dennik() {
 		$o[] = $d( $r->cas, $r->kto, in_array( $r->co, array( 'odmena', 'pokuta' ), true ) ? 'peniaze' : 'hrac', $r->user_id, $r->text, $r->dovod );
 	}
 	foreach ( $q( 'SELECT * FROM ' . mytn_vlast_tab() . ' WHERE 1 = 1' ) as $r ) {
-		$o[] = $d( $r->cas, $r->kto, 'majetok', $r->od, ( MYTN_VLAST_CO[ $r->co ] ?? $r->co ) . ': ' . trim( $r->popis . ', ' . $r->kde, ', ' ) . ( (int) $r->komu ? ', nový majiteľ ' . mytn_meno( (int) $r->komu ) : '' ) . ( (int) $r->eur ? ', vrátené ' . mytn_rv_eur( (int) $r->eur ) : '' ), $r->dovod );
+		$o[] = $d( $r->cas, $r->kto, 'majetok', $r->od, ( MYTN_VLAST_CO[ $r->co ] ?? $r->co ) . ': ' . trim( $r->popis . ', ' . $r->kde, ', ' ) . ( (int) $r->komu ? ', nový majiteľ ' . mytn_meno( (int) $r->komu ) : '' ) . ( (int) $r->eur ? ( 'vratit' === $r->co ? ', stiahnuté ' : ', vrátené ' ) . mytn_rv_eur( (int) $r->eur ) : '' ), $r->dovod );
 	}
 	foreach ( $q( "SELECT * FROM {$p}mytn_oznamy WHERE kto > 0" ) as $r ) {
 		$o[] = $d( $r->od, $r->kto, 'oznam', $r->komu, ( (int) $r->komu ? 'Správa: ' : 'Oznam všetkým: ' ) . $r->text );
@@ -35,6 +35,9 @@ function mytn_dennik() {
 	}
 	foreach ( $q( "SELECT * FROM {$p}mytn_hermes WHERE 1 = 1" ) as $r ) { // príkazy z chatu, oznamy a správy sú vyššie
 		$o[] = $d( $r->cas, $r->kto, 'hermes', 0, $r->text );
+	}
+	foreach ( $q( 'SELECT id, druh, popis, cena, poplatok, koniec, plati, dostane FROM ' . mytn_obch_tab() . " WHERE stav = 'hotova'" ) as $r ) { // prevody medzi hráčmi; tu ich nerobí správca, ale hráč, ktorý platí
+		$o[] = $d( 1000 * $r->koniec, $r->plati, 'obchod', $r->dostane, ( 'eur' === $r->druh ? 'Hráč poslal hráčovi ' . mytn_meno( (int) $r->dostane ) . ' ' : 'Hráč kúpil od hráča ' . mytn_meno( (int) $r->dostane ) . ': ' . $r->popis . ' za ' ) . mytn_rv_eur( (int) $r->cena ) . ( (int) $r->poplatok ? ', poplatok banke ' . mytn_rv_eur( (int) $r->poplatok ) : '' ) );
 	}
 	usort( $o, fn( $a, $b ) => $b['cas'] <=> $a['cas'] );
 	return $o;

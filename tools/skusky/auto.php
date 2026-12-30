@@ -1,0 +1,53 @@
+<?php
+/** Skúška servera pre jazdu autom: poloha auta zo spojenia, zoznam pre ostatných, skrytý hráč, platnosť, cena taxíka a málo peňazí. Spustenie: php tools/skusky/auto.php (treba pdo_sqlite) */
+class WP_REST_Response { public $data; function __construct( $d = null ) { $this->data = $d; } }
+require __DIR__ . '/server-zaklad.php';
+foreach ( array( 'listok', 'garaz', 'auto' ) as $f ) {
+	require_once MYTN_DIR . "includes/$f.php";
+}
+$t = (int) round( microtime( true ) * 1000 );
+foreach ( array( 1 => 1000, 2 => 5 ) as $u => $e ) {
+	$wpdb->insert( 'wp_mytn_profil', array( 'user_id' => $u, 'xp' => 100, 'peniaze' => $e, 'km' => 0, 'misie' => 0, 'druhy' => '{}' ) );
+}
+$wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_usermeta (user_id INTEGER, meta_key TEXT, meta_value TEXT)' );
+$pis = function ( $u, $d, $taj = 0 ) use ( $t ) { // zapíše cez hru a výsledok dá aj do tabuľky, z ktorej sa číta zoznam
+	global $META, $wpdb;
+	mytn_auto_zapis( $u, $d, $t, $taj );
+	$wpdb->query( "DELETE FROM wp_usermeta WHERE user_id = $u" );
+	if ( ! empty( $META[ $u ]['mytn_auto'] ) ) {
+		$wpdb->insert( 'wp_usermeta', array( 'user_id' => $u, 'meta_key' => 'mytn_auto', 'meta_value' => $META[ $u ]['mytn_auto'] ) );
+	}
+};
+$auto = array( 'x' => 19.6057, 'y' => 49.0896, 'a' => 1.2, 'v' => 13.4, 't' => 'auto', 'k' => 5, 'c' => 0x3f6f9a, 'n' => 'Sedan "S"', 'ciel' => 382 );
+$pis( 1, $auto );
+$L = mytn_auta_zoznam( 2, $t + 2000 );
+over( 'druhý hráč auto vidí', array( 1, 1, 19.6057, 'auto', 382, 2.0, false ), array( count( $L ), $L[0]['id'], $L[0]['x'], $L[0]['t'], $L[0]['ciel'], (float) $L[0]['vek'], isset( $L[0]['taj'] ) ) );
+over( 'sám seba v zozname nemá', 0, count( mytn_auta_zoznam( 1, $t ) ) );
+over( 'poloha pre zrážky', array( 'x' => 19.6057, 'y' => 49.0896, 'v' => 13.4, 'taxi' => 0 ), mytn_auto_poloha( 1, $t + 1000 ) );
+over( 'po 25 sekundách neplatí', array( null, 0 ), array( mytn_auto_poloha( 1, $t + 26000 ), count( mytn_auta_zoznam( 2, $t + 26000 ) ) ) );
+$pis( 1, array( 't' => 'taxi', 'v' => 999, 'k' => 99 ) + $auto, 1 );
+over( 'skrytého nevidno, server ho pozná', array( 0, 1, 60 ), array( count( mytn_auta_zoznam( 2, $t ) ), mytn_auto_poloha( 1, $t )['taxi'], (int) mytn_auto_poloha( 1, $t )['v'] ) );
+$pis( 1, array( 'x' => 'abc', 'y' => 1 ) );
+over( 'nezmysel alebo vystúpenie polohu zmaže', null, mytn_auto_poloha( 1, $t ) );
+$S = mytn_stanice_siet();
+$i = fn( $n ) => array_search( $n, array_column( $S, 0 ), true );
+$x = mytn_auto_rest( 1, array( 'akcia' => 'taxi', 'z' => $i( 'Liptovský Mikuláš' ), 'st' => $i( 'Ružomberok' ) ), $t );
+over( 'taxík Liptovský Mikuláš – Ružomberok sa zaplatí', array( true, 1000 - $x['eur'] ), array( $x['eur'] > 25 && $x['eur'] < 50, (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 1' ) ) );
+$wpdb->query( 'CREATE UNIQUE INDEX IF NOT EXISTS taxi_raz ON wp_mytn_pohyby (raz)' );
+$ma  = fn() => (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 1' );
+$ide = fn( $k, $cas = 0 ) => mytn_auto_rest( 1, array( 'akcia' => 'taxi', 'z' => $i( 'Liptovský Mikuláš' ), 'st' => $i( 'Ružomberok' ) ) + ( $k ? array( 'k' => $k ) : array() ), $t + $cas );
+$e   = $ma();
+for ( $j = 0; $j < 4; $j++ ) {
+	$x = $ide( 'objednavka1' );
+}
+over( 'štyri rovnaké objednávky zaplatia raz', array( true, $e - $x['eur'] ), array( $x['ok'], $ma() ) );
+$x = $ide( 'objednavka2' );
+over( 'nová objednávka sa platí znova', $e - 2 * $x['eur'], $ma() );
+$ide( '' );
+$ide( '' );
+over( 'bez čísla objednávky raz za 30 sekúnd', $e - 2 * $x['eur'], $ma() );
+over( 'bez peňazí neodvezie', true, is_wp_error( mytn_auto_rest( 2, array( 'akcia' => 'taxi', 'z' => $i( 'Liptovský Mikuláš' ), 'st' => $i( 'Košice' ) ), $t ) ) );
+over( 'neznáma stanica', true, is_wp_error( mytn_auto_rest( 1, array( 'akcia' => 'taxi', 'z' => 1, 'st' => 99999 ), $t ) ) );
+over( 'auto si smie vziať', array( 'ok' => true ), mytn_auto_rest( 1, array( 'akcia' => 'autovezmi' ), $t ) );
+echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
+exit( $zle ? 1 : 0 );

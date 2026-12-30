@@ -11,8 +11,10 @@ export const odmena = (e) => !e ? 'podľa výkonu' : e[0] === e[1] ? eur(e[0]) :
 const hviezda = (sp) => `<i class="e-hv${sp ? ' sp' : ''}" aria-hidden="true">★</i>`, spec = (st) => misieSt(st).some(jeSpecialna);
 /** riadok v zozname staníc */
 export const misieOdznak = (st) => S.has(st) ? `<small class="mi">${slovo(misieSt(st).length)}</small>` : '';
-/** misie jednej stanice do panela */
-export const misieHtml = (st, esc) => !S.has(st) ? '' : `<h3>Misie v tejto stanici</h3><ul class="e-mi">${misieSt(st).map((m) => `<li><b>${hviezda(jeSpecialna(m))} ${esc(m.n)}</b><small>${jeSpecialna(m) ? 'Špeciálna misia' : 'Základná misia'}</small>${m.t ? `<p>${esc(m.t)}</p>` : ''}<dl><div><dt>Odmena</dt><dd>${esc(odmena(m.eur))}</dd></div><div><dt>Odomknutie</dt><dd>${esc(m.pod || 'bez podmienky')}</dd></div>${m.hraci > 1 ? '<div><dt>Hráči</dt><dd>dvaja</dd></div>' : ''}${m.kde ? `<div><dt>Kde sa spustí</dt><dd>${esc(m.kde)}</dd></div>` : ''}</dl></li>`).join('')}</ul>`;
+/** misie, ktorých priebeh si správca môže pozrieť (src/priebeh.js); zoznam údajov aj tak stráži server */
+const maPriebeh = (m) => jeSpecialna(m) || /^(drezina|hdrez\d+)$/.test(m.id);
+/** misie jednej stanice do panela; priebeh = ukázať aj tlačidlo na priebeh a simuláciu */
+export const misieHtml = (st, esc, priebeh) => !S.has(st) ? '' : `<h3>Misie v tejto stanici</h3><ul class="e-mi">${misieSt(st).map((m) => `<li><b>${hviezda(jeSpecialna(m))} ${esc(m.n)}</b><small>${jeSpecialna(m) ? 'Špeciálna misia' : 'Základná misia'}</small>${m.t ? `<p>${esc(m.t)}</p>` : ''}<dl><div><dt>Odmena</dt><dd>${esc(odmena(m.eur))}</dd></div><div><dt>Odomknutie</dt><dd>${esc(m.pod || 'bez podmienky')}</dd></div>${m.hraci > 1 ? '<div><dt>Hráči</dt><dd>dvaja</dd></div>' : ''}${m.kde ? `<div><dt>Kde sa spustí</dt><dd>${esc(m.kde)}</dd></div>` : ''}</dl>${priebeh && maPriebeh(m) ? `<button class="pb" data-pb="${esc(m.id)}">Priebeh a simulácia</button>` : ''}</li>`).join('')}</ul>`;
 
 /** značky nad stanicami; klik(i) = poradie stanice */
 export class ZnackyMisii {

@@ -2,6 +2,13 @@
 /** Desať misií cez vysielačku na serveri: odmena, najkratší čas, splnenie počas jazdy a zdržanie, ktoré sa neráta ako meškanie. php tools/skusky/radio-misie.php (treba pdo_sqlite) */
 require __DIR__ . '/server-zaklad.php';
 $js = file_get_contents( MYTN_DIR . 'src/udalosti.js' );
+// úlohy zapísané naraz pre viac čísel ([1, 2, 3].map((i) => ['kahan' + i, {…}])) rozpíš na samostatné riadky
+preg_match_all( "/\[([\d, ]+)\]\.map\(\(i\) => \['(\w+)' \+ i, (\{.*\})\]\)/", $js, $hr, PREG_SET_ORDER );
+foreach ( $hr as $h ) {
+	foreach ( explode( ',', $h[1] ) as $c ) {
+		$js .= "\n  " . $h[2] . trim( $c ) . ': ' . $h[3];
+	}
+}
 $i = array_key_first( $st );
 foreach ( MYTN_RADIO_MISIE as $k => $r ) {
 	$o = MYTN_UDALOSTI[ $k ];

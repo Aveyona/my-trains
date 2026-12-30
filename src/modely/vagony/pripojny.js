@@ -17,7 +17,7 @@ export function lavica(b, x, z, q, SED = CERV, SED2 = CERV2) {
 }
 /** priečka s dvernou medzerou uprostred a sklom hore */
 export function priecka(b, z, vpravo = true) {
-  for (const s of vpravo ? [-1, 1] : [-1]) { b.box(s * 0.88, F + 0.5, z, 0.92, 1.0, 0.04, LAM).box(s * 0.88, F + 2.05, z, 0.92, 0.2, 0.04, LAM).box(s * 0.88, F + 1.02, z, 0.92, 0.04, 0.05, OC); for (const x of [0.44, 1.32]) b.box(s * x, F + 1.07, z, 0.045, 2.14, 0.055, KOV); }
+  for (const s of vpravo ? [-1, 1] : [-1]) { b.box(s * 0.895, F + 0.5, z, 0.89, 1.0, 0.04, LAM).box(s * 0.895, F + 2.05, z, 0.89, 0.2, 0.04, LAM).box(s * 0.88, F + 1.02, z, 0.92, 0.04, 0.05, OC); for (const x of [0.44, 1.32]) b.box(s * x, F + 1.07, z, 0.045, 2.14, 0.055, KOV); }
   b.box(0, F + 2.1, z, vpravo ? 2.64 : 1.0, 0.09, 0.055, KOV);
 }
 export function bicykel(b, x, y, z, c) { // zavesený za predné koleso na priečke za z, kolesá v rovine YZ

@@ -2,10 +2,11 @@
 // Pôdorys je z OpenStreetMap, vzhľad od koľají podľa fotografií z Wikimedia Commons, strana od mesta podľa verejných snímok. Reklamy a nápisy obchodov sú vynechané.
 // Os x = východ pozdĺž koľají, z = od koľají na juh k mestu (prvá koľaj je na -8,6, druhá na -13,2), y = 0 temeno koľajnice, počiatok je v línii steny pri nástupišti, kde hala prechádza do nižšej časti.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from './spolocne.js';
 import { doska } from './tepla.js';
 import { lampaJZ } from '../../trolej.js';
+import { rucicky, tabulaVlakov } from '../../stanicne-hodiny.js';
 
 const F = 0.35, OM = 0xf0efe9, SOK = 0x3b302c, KAM = 0xc9b48d, HN = 0x3a2822, KR = 0x6d4640, KR2 = 0x704a40, KR3 = 0x7c4b3c, POD = 0x8a5230, LEM = 0x5b2a22, SK = 0x20282c, OC = 0x2b2523, DLA = 0x7f7a6b, BET = 0xa8a294, TRA = 0xc4b49a, MO = 0x2a4a9a, PI = Math.PI;
 const ZE = -5.7, YE = F + 3.75, SN = 0.293, Y = (z) => YE + (z - ZE) * SN;
@@ -30,7 +31,7 @@ function postav(nazov, textMat) {
   doska(b, [[0, YJ, ZJ], [41.6, YJ, ZJ], [41.6, YK, ZK], [0, YK, ZK]], 0.16, KR2, LEM);
   // pás okien pod hrebeňom, pozerá k mestu
   b.box(20.3, (YK + YR) / 2 - 0.2, ZK - 0.25, 40.6, YR - YK - 0.1, 0.4, HN); { const n = 30, d = 39.6 / n; for (let i = 0; i < n; i++) { const x = 0.5 + (i + 0.5) * d; b.box(x, YK + 0.95, ZK - 0.02, d - 0.3, 0.85, 0.06, 0x7f929c); } } b.box(20.3, YR - 0.32, ZR + 0.03, 40.7, 0.62, 0.1, LEM); b.box(20.3, YK + 0.12, ZK + 0.05, 40.6, 0.24, 0.12, 0x9aa0a2);
-  for (const [x, c] of [[40.58, OM], [0.02, HN]]) stit(x, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.45], [ZK, YK - 0.1], [ZK, YR - 0.45], [ZK - 0.3, Y(ZK - 0.3) - 0.17], [0, Y(0) - 0.17]], c); stit(47.38, [[0, F + 3.4], [8.3, F + 3.4], [8.3, Y(8.3) - 0.17], [0, Y(0) - 0.17]], OM); stit(-12.62, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.6], [ZW, YW - 0.17], [0, Y(0) - 0.17]], OM);
+  for (const [x, c] of [[40.58, OM], [0.02, HN]]) stit(x, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.45], [ZK, YK - 0.1], [ZK, YR - 0.45], [ZK - 0.3, Y(ZK - 0.3) - 0.17], [0, Y(0) - 0.17]], c); stit(47.38, [[0, F + 3.4], [8.3, F + 3.4], [8.3, Y(8.3) - 0.17], [0, Y(0) - 0.17]], OM); stit(-12.61, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.6], [ZW, YW - 0.17], [0, Y(0) - 0.17]], OM);
   for (let i = 0; i < 5; i++) { const x = 44 - i * 3.6, z = 3.4 + (i % 2) * 2.2; b.box(x, Y(z) + 0.25, z, 0.2, 0.5, 0.2, 0x9b9088).box(x, Y(z) + 0.55, z, 0.3, 0.07, 0.3, 0x77706a); } // vetracie komínky
   b.rod([-12.7, YE - 0.1, ZE - 0.08], [48.4, YE - 0.1, ZE - 0.08], 0.08, LEM, 6).rod([-12.7, YJ - 0.1, ZJ + 0.08], [41.6, YJ - 0.1, ZJ + 0.08], 0.08, HN, 6);
   { const m = (x, z, k) => { const y = YJ + (ZJ - z) * k; b.box(x, y + 0.1, z, 0.85, 0.08, 1.25, 0x3a4348, 0, Math.atan(k)); }; for (const x of [-10.4, -9.2, -5, -3.8]) m(x, 17.6, (YW - YJ) / (ZJ - ZW)); } // strešné okná
@@ -58,7 +59,7 @@ function postav(nazov, textMat) {
   const tab = (txt, w, h, x, y, z, sm = PI, bg = '#2f56a5') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), textMat(txt, { bg, fg: '#ffffff', w: 1024, h: Math.round(1024 * h / w) })); m.position.set(x, y, z); m.rotation.y = sm; G.add(m); };
   for (const x of [-6.5, 20.5]) { b.box(x, YE - 0.1, ZE - 0.24, 4.9, 0.95, 0.16, 0xc6c8c4); tab(nazov.toUpperCase(), 4.74, 0.8, x, YE - 0.1, ZE - 0.33); } b.box(-19, F + 5.05, 1.55, 4.7, 0.8, 0.1, 0xc6c8c4); tab(nazov.toUpperCase(), 4.6, 0.7, -19, F + 5.05, 1.49);
   for (const x of [-10.2, 9.6]) { b.box(x, F + 2.75, -3.6, 0.09, 0.42, 1.7, 0x23252c); for (const s of [-1, 1]) tab('VÝCHOD', 1.6, 0.36, x + s * 0.055, F + 2.75, -3.6, s * PI / 2, '#23304f'); for (const z of [-4.2, -3]) b.rod([x, F + 2.95, z], [x, F + 3.5, z], 0.02, OC, 4); }
-  b.box(-7.2, F + 2.85, -3.6, 0.14, 0.62, 0.62, 0x3a3d3e); for (const s of [-1, 1]) b.box(-7.2 + s * 0.075, F + 2.85, -3.6, 0.01, 0.54, 0.54, 0xf1f1ea).box(-7.2 + s * 0.085, F + 2.94, -3.6, 0.01, 0.2, 0.035, 0x1c1c1c).box(-7.2 + s * 0.085, F + 2.85, -3.52, 0.01, 0.035, 0.18, 0x1c1c1c); for (const x of [35.4, 5.6]) { b.box(x, F + 2.75, -2.1, 0.2, 0.72, 1.7, 0x1d1f20); for (const s of [-1, 1]) for (const e of [0.16, -0.02, -0.2]) b.box(x + s * 0.105, F + 2.75 + e, -2.1, 0.01, 0.08, 1.35, 0xc7c43c); for (const z of [-2.7, -1.5]) b.rod([x, F + 3.1, z], [x, F + 3.6, z], 0.02, OC, 4); }
+  b.box(-7.2, F + 2.85, -3.6, 0.14, 0.62, 0.62, 0x3a3d3e); for (const s of [-1, 1]) b.box(-7.2 + s * 0.075, F + 2.85, -3.6, 0.01, 0.54, 0.54, 0xf1f1ea); for (const s of [-1, 1]) { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; b.box(-7.2 + s * 0.082, F + 2.85 + Math.cos(a) * 0.225, -3.6 + Math.sin(a) * 0.225, 0.01, i % 3 ? 0.03 : 0.045, i % 3 ? 0.03 : 0.045, 0x1c1c1c); } G.add(rucicky(-7.2 + s * 0.092, F + 2.85, -3.6, s * Math.PI / 2, 0.23)); } for (const x of [35.4, 5.6]) { b.box(x, F + 2.75, -2.1, 0.2, 0.72, 1.7, 0x1d1f20); for (const s of [-1, 1]) G.add(tabulaVlakov(nazov, 'svetelna', 1.6, 0.64, x + s * 0.106, F + 2.75, -2.1, s * Math.PI / 2)); for (const z of [-2.7, -1.5]) b.rod([x, F + 3.1, z], [x, F + 3.6, z], 0.02, OC, 4); }
   // lavičky a koše
   const lav = (x) => { for (const e of [0, 0.13, 0.26, 0.39]) b.box(x, F + 0.46, -0.98 + e, 2.3, 0.045, 0.1, 0x4a3b30); for (const e of [0.6, 0.74, 0.88]) b.box(x, F + e, -0.52 + (e - 0.6) * 0.3, 2.3, 0.1, 0.04, 0x4a3b30); for (const s of [-0.95, 0, 0.95]) b.box(x + s, F + 0.23, -0.78, 0.07, 0.46, 0.5, OC); }; for (const x of [32, 25.4, 22.4, 19, 15.8, 12.6, 9.4, -6.6, -9.4, -16]) lav(x); for (const x of [17.2, 5.2, -4.4]) b.rod([x, F, -1], [x, F + 0.95, -1], 0.24, 0xcfd2cf, 10); for (const [x, c] of [[34.7, 0xe9b521]]) b.box(x + 14.4, F + 0.5, -4.6, 1.2, 0.8, 0.8, c);
 

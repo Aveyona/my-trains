@@ -1,7 +1,7 @@
 // Misie fariem proti nákaze (data/misie-farmy.json): kontrola pečatí pred odchodom, dezinfekčná rampa, žlté tabuľky na vozňoch a ukazovateľ nákazy 0 až 100.
 // Nákaza rastie len chybami. Pod 50 je odmena celá, od 50 polovičná a pri 100 sa misia hneď končí. Odmenu počíta server (includes/farmy.php).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { textMat } from './world.js';
 import { Clen } from './clen.js';
 import { efekty } from './efekty.js';
@@ -13,7 +13,7 @@ import { OBLEK, kapucna } from './farmy.js';
 
 /** plne = vezie zapečatený náklad: pečate, rampa, bez rýchlobrzdy a státia pri ľuďoch; hladko = krehký alebo živý náklad, bez rýchlobrzdy; dvaja = hrá sa s veterinárom;
  * pred = čo veterinár urobí pred odchodom; cas = limit v minútach (rovnaký je v includes/farmy.php) */
-const MISIE = { hfarma1: {}, hfarma2: { plne: 1 }, hfarma3: { plne: 1 }, hfarma4: { dvaja: 1, hladko: 'box s vakcínou' }, hfarma5: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma6: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma7: { dvaja: 1, cas: 45 }, hfarma8: { dvaja: 1, cas: 80, pred: 'vzorky', hladko: 'box so vzorkami' }, hfarma9: { dvaja: 1, cas: 155, pred: 'stado', hladko: 'stádo' } };
+export const MISIE = { hfarma1: {}, hfarma2: { plne: 1 }, hfarma3: { plne: 1 }, hfarma4: { dvaja: 1, hladko: 'box s vakcínou' }, hfarma5: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma6: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma7: { dvaja: 1, cas: 45 }, hfarma8: { dvaja: 1, cas: 80, pred: 'vzorky', hladko: 'box so vzorkami' }, hfarma9: { dvaja: 1, cas: 155, pred: 'stado', hladko: 'stádo' } };
 const PRED = { pecat: ['Veterinár kontroluje pečate', 'pečate na kontajneroch', 'kontroly pečatí'], vzorky: ['Veterinár odoberá vzorky', 'vzorky', 'vzoriek'], stado: ['Veterinár kontroluje stádo', 'zvieratá pred cestou', 'kontroly stáda'] };
 export const PECATE = 4, RAMPA = 60, RYCH = 10, NAK = { pecat: 25, rampa: 25, uloha: 25, brzda: 10, stanica: 10, cas: 5 }, STOJ = 25;
 const hod = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${m / 60 | 0} h ${m % 60} min` : `${m} min`; };

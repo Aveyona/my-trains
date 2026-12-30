@@ -12,7 +12,7 @@ const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6,
 function telo(b) {
   b.box(0, F - 0.03, 0, 2 * W, 0.06, 2 * KZ, 0x3b4043); for (let i = 0; i < 9; i++) b.box(0, F + 0.004, -KZ + 0.08 + i * 0.15, 2 * W - 0.1, 0.012, 0.05, 0x565c5f); // rebrovaná podlaha
   for (const s of [-1, 1]) {
-    b.box(s * 0.44, 0.34, 0, 0.09, 0.22, 2 * LZ, CI).box(s * 0.46, 0.62, 0, 0.05, 0.4, 0.5, ZLT); // pozdĺžnik, nízky bok; vedľa neho sa nastupuje
+    b.box(s * 0.44, 0.34, 0, 0.09, 0.22, 2 * LZ, CI).box(s * 0.46, 0.62, 0, 0.056, 0.4, 0.5, ZLT); // pozdĺžnik, nízky bok; vedľa neho sa nastupuje
     for (const z of [-NAP, NAP]) b.box(s * 0.43, 0.24, z, 0.09, 0.2, 0.24, 0x2f3436).rod([s * 0.475, R, z], [s * 0.492, R, z], 0.055, SED, 14);
     for (const z of [-KZ + 0.03, KZ - 0.03]) b.rod([s * (W - 0.04), F, z], [s * (W - 0.04), YS, z], 0.022, ZL2, 10);
     b.rod([s * (W - 0.04), 0.95, -KZ + 0.03], [s * (W - 0.04), 0.95, -0.27], 0.014, CH, 8).rod([s * (W - 0.04), 0.95, KZ - 0.03], [s * (W - 0.04), 0.95, 0.27], 0.014, CH, 8);
@@ -54,8 +54,8 @@ function interier() {
   p.box(-0.4, 1.45, -0.6, 0.11, 0.17, 0.09, 0x2f4a3c).rod([-0.4, 1.4, -0.555], [-0.4, 1.4, -0.549], 0.032, RUB, 18).rod([-0.4, 1.5, -0.555], [-0.4, 1.5, -0.54], 0.012, 0xc4261d, 12); PR('vysiel', [-0.4, 1.45, -0.55], 0.075);
   p.rod([0.3, F, -0.42], [0.3, 0.92, -0.42], 0.018, SED, 10).rod([0.3, 0.92, -0.42], [0.21, 0.94, -0.42], 0.011, SED, 8).rod([0.21, 0.94, -0.42], [0.21, 1.02, -0.42], 0.015, RUB, 10); PR('rucka', [0.23, 0.97, -0.42], 0.065); // ručná brzda s kľukou
   const paka = (meno, x, y, z, stav, len) => { const G = new THREE.Group(), q = new Builder(); stav(q); G.add(new THREE.Mesh(q.build(), mat)); G.position.set(x, y, z); G.name = meno; G.userData.len = len; cab.add(G); };
-  p.box(0.4, 1.12, -0.5, 0.05, 0.12, 0.16, SED); paka('pTah', 0.4, 1.17, -0.5, (q) => q.rod([0, 0, 0], [0, 0.13, 0], 0.009, CH, 10).rod([0, 0.11, 0], [0, 0.2, 0], 0.017, 0xc4261d, 14), 0.18);
-  p.rod([-0.38, 1.02, -0.5], [-0.38, 1.17, -0.5], 0.028, SED, 20); paka('pBrzda', -0.38, 1.17, -0.5, (q) => q.rod([0, 0, 0], [0, 0.025, 0], 0.024, 0xa98a4e, 20).rod([0, 0.016, 0], [0.04, 0.02, 0.06], 0.009, 0xa98a4e, 10).rod([0.036, 0.02, 0.054], [0.07, 0.024, 0.1], 0.013, RUB, 12), 0.09); PR('brzda', [-0.34, 1.2, -0.44], 0.06); p.rod([-0.3, 1.14, -0.52], [-0.3, 1.16, -0.52], 0.024, 0xd42a2e, 20); PR('hribik', [-0.3, 1.16, -0.52], 0.032);
+  p.box(0.4, 1.12, -0.5, 0.05, 0.12, 0.16, SED).box(0.355, 1.1, -0.55, 0.06, 0.06, 0.05, SED); /* konzola k pultu */ paka('pTah', 0.4, 1.17, -0.5, (q) => q.rod([0, 0, 0], [0, 0.13, 0], 0.009, CH, 10).rod([0, 0.11, 0], [0, 0.2, 0], 0.017, 0xc4261d, 14), 0.18);
+  p.box(-0.345, 1.09, -0.555, 0.12, 0.05, 0.17, SED); p.rod([-0.38, 1.02, -0.5], [-0.38, 1.17, -0.5], 0.028, SED, 20); paka('pBrzda', -0.38, 1.17, -0.5, (q) => q.rod([0, 0, 0], [0, 0.025, 0], 0.024, 0xa98a4e, 20).rod([0, 0.016, 0], [0.04, 0.02, 0.06], 0.009, 0xa98a4e, 10).rod([0.036, 0.02, 0.054], [0.07, 0.024, 0.1], 0.013, RUB, 12), 0.09); PR('brzda', [-0.34, 1.2, -0.44], 0.06); p.rod([-0.342, 1.11, -0.605], [-0.342, 1.145, -0.605], 0.012, CI, 12).rod([-0.342, 1.145, -0.605], [-0.342, 1.165, -0.605], 0.024, 0xd42a2e, 20); PR('hribik', [-0.342, 1.165, -0.605], 0.032);
   p.box(-0.3, F + 0.02, -0.36, 0.1, 0.04, 0.24, CI); paka('pSmer', -0.3, F + 0.04, -0.36, (q) => q.rod([0, 0, 0], [0, 0.42, 0], 0.011, CH, 10).rod([0, 0.39, 0], [0, 0.5, 0], 0.018, RUB, 14), 0.46);
   cab.add(new THREE.Mesh(p.build(), mat), ...gm); const cab2 = cab.clone(); cab2.rotation.y = Math.PI; root.add(cab, cab2); for (const c of [cab, cab2]) levers.push({ rev: c.getObjectByName('pSmer'), power: c.getObjectByName('pTah'), brake: c.getObjectByName('pBrzda') }); for (const id in gomb) gomb[id].push(cab2.getObjectByName(id));
   const sk = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }); sk.visible = false;

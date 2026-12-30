@@ -1,5 +1,6 @@
 // Zvuky parného rušňa: výfuk pary do komína v rytme kolies, státie pod parou, odvodnenie valcov, vzduchová pumpa, injektor, prikladanie, poistný ventil a píšťala.
 // Nahrávky v hre nie sú, zvuk je počítaný. Priebeh a farba výfuku sú odmerané z nahrávok freesound.org 321180, 125211 a 453192, státie zo 752568 a 125211, píšťala z 453192 (835 Hz) a 321180 (906 Hz).
+// Malý úzkorozchodný U 37.0 (id u37): dva valce 290 × 400 mm, koleso 800 mm (loco-info.com), najviac 35 km/h. Tie isté zvuky sú kratšie a vyššie, píšťala má 1 060 Hz. Koľko, je odhad.
 // Rušeň 320.2: dva valce, štyri výfuky na otáčku, koleso 1 040 mm. Zvuk práve tohto radu sa nezachoval, preto ide o podobu z iných rušňov.
 import * as P from './priestor.js';
 import { nahoda } from './priestor.js';
@@ -24,16 +25,16 @@ const uhlie = (c, i) => raz(c, 'lop' + i, () => { const Z = nahoda(i + 31), T = 
 export const paraVopred = [...Array.from({ length: 16 }, (_, i) => (c) => vyfuk1(c, i >> 3, i & 7)), ...Object.keys(SL).map((k) => (c) => sl(c, k)), ...[0, 1, 2].map((i) => (c) => uhlie(c, i))];
 
 export class Para {
-  /** snd = Sound, kam = kam ide zvuk stroja, o = { koleso: priemer v m } */
-  constructor(snd, kam, { koleso = 1.04 } = {}) {
-    const c = this.c = snd.c; this.snd = snd; this.kam = kam; this.Q = koleso * Math.PI / 4; this.m = 0; this.i = 0; this.t0 = c.currentTime; this.koh = 0; this.stal = 9; this.auto = true; this.tI = 25 + R() * 30; this.tL = 12 + R() * 15; this.tV = 70 + R() * 90; this.tP = 0; this.blok = {};
-    const pol = (k, typ, f, q = 0.5) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = sl(c, k); s.loop = true; fl.type = typ; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(kam); P.brana(g, kam); s.start(0, R() * 4); return { g: g.gain, f: fl.frequency }; };
+  /** snd = Sound, kam = kam ide zvuk stroja, o = { koleso: priemer v m, vyska: o koľko je zvuk vyšší a kratší (1 = 320.2), sila, pist: výška píšťaly v Hz } */
+  constructor(snd, ven, { koleso = 1.04, vyska = 1, sila = 1 } = {}) {
+    const c = this.c = snd.c, kam = c.createGain(); kam.gain.value = sila; kam.connect(ven); this.vys = vyska; this.snd = snd; this.kam = kam; this.Q = koleso * Math.PI / 4; this.m = 0; this.i = 0; this.t0 = c.currentTime; this.koh = 0; this.stal = 9; this.auto = true; this.tI = 25 + R() * 30; this.tL = 12 + R() * 15; this.tV = 70 + R() * 90; this.tP = 0; this.blok = {};
+    const pol = (k, typ, f, q = 0.5) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = sl(c, k); s.loop = true; s.playbackRate.value = vyska; fl.type = typ; fl.frequency.value = f * vyska; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(kam); P.brana(g, kam); s.start(0, R() * 4); return { g: g.gain, f: fl.frequency }; };
     this.sip = pol('sip', 'highpass', 600); // para uniká z tesnení
     this.kot = pol('kot', 'lowpass', 1800); // kotol a ťah v komíne
     this.val = pol('val', 'highpass', 500); // otvorené odvodňovacie ventily valcov
   }
   /** krátky zvuk z hotového šumu */
-  hraj(B, a, t, rych = 1, f = 0, l = 9) { const c = this.c; if (a < 0.002 || !this.snd.miesto(a, t - c.currentTime + Math.min(l, B.duration))) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = B; s.playbackRate.value = rych; g.gain.value = a; let k = s; if (f) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = f; q.Q.value = 0.4; s.connect(q); k = q; } k.connect(g); g.connect(this.kam); s.start(t); }
+  hraj(B, a, t, rych = 1, f = 0, l = 9) { const c = this.c; if (a < 0.002 || !this.snd.miesto(a, t - c.currentTime + Math.min(l, B.duration))) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = B; s.playbackRate.value = rych * this.vys; g.gain.value = a; let k = s; if (f) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = f * this.vys; q.Q.value = 0.4; s.connect(q); k = q; } k.connect(g); g.connect(this.kam); s.start(t); }
   /** v = km/h, tah = 0–1, o = { near, dnu, smyk, dist (prejdené metre), uhol (natočenie kolesa v radiánoch, výfuk potom sedí s parou v obraze), komp } */
   krok(v, tah, { near = 1, dnu = 0, smyk = 0, dist, uhol, komp = 0, len = 0 } = {}) {
     const c = this.c, t = c.currentTime, dt = med(t - this.t0, 0, 0.5); this.t0 = t; if (this.mlci) this.mlci = 0;
@@ -82,8 +83,8 @@ export class Para {
   ticho() { if (this.mlci) return; this.mlci = 1; const t = this.c.currentTime; for (const q of [this.sip, this.kot, this.val]) q.g.setTargetAtTime(0, t, 0.1); }
 }
 /** parná píšťala: tón po otvorení stúpa asi tretinu sekundy, silný je tretí násobok a dych pary; druh n = hlbšia, v a nv = naplno, p = krátko a ticho. Vráti stop(kedy) */
-export function parnaPistala(c, kam, druh, sum, t = c.currentTime) {
-  const plna = /v/.test(druh), F = plna ? 905 : 835, a = druh === 'p' ? 0.45 : 1, von = c.createGain(), O = [], nab = plna ? 0.26 : 0.36; von.gain.setValueAtTime(0, t); von.gain.linearRampToValueAtTime(0.25 * a, t + 0.03); von.gain.linearRampToValueAtTime(a, t + nab); von.connect(kam);
+export function parnaPistala(c, kam, druh, sum, t = c.currentTime, vyska = 835) {
+  const plna = /v/.test(druh), F = plna ? vyska * 1.084 : vyska, a = druh === 'p' ? 0.45 : 1, von = c.createGain(), O = [], nab = plna ? 0.26 : 0.36; von.gain.setValueAtTime(0, t); von.gain.linearRampToValueAtTime(0.25 * a, t + 0.03); von.gain.linearRampToValueAtTime(a, t + nab); von.connect(kam);
   const s = c.createBufferSource(), lp = c.createBiquadFilter(), v = c.createGain(), am = c.createGain(); s.buffer = sum; s.loop = true; lp.type = 'lowpass'; lp.frequency.value = 30; v.gain.value = 75; am.gain.value = 1.1; s.connect(lp); lp.connect(v); lp.connect(am); am.connect(von.gain);
   for (const [k, d] of [[1, 0], [2, -16], [3, -8], [4, -16], [5, -17], [6, -19], [7, -26], [8, -24]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(F * k * 0.82, t); o.frequency.setTargetAtTime(F * k * 0.89, t, 0.03); o.frequency.setTargetAtTime(F * k, t + nab * 0.55, 0.045); g.gain.value = 0.2 * 10 ** (d / 20); v.connect(o.detune); o.connect(g); g.connect(von); o.start(t); O.push([o, k]); }
   for (const [f, q, z] of [[F * 1.02, 5, 0.5], [2700, 0.6, 0.12], [6000, 0.5, 0.07]]) { const b = c.createBiquadFilter(), g = c.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = z; s.connect(b); b.connect(g); g.connect(von); } s.start(t, R() * 4);

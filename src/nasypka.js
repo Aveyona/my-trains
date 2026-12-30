@@ -1,6 +1,6 @@
 // Nakladacia koľaj: nad koľajou pred vlakom stojí zásobník s dvoma výsuvnými rúrami po stranách trolejového drôtu. Vlak popod neho pomaly prechádza a vozne sa plnia podľa toho, ako dlho sú pod rúrami.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Vlak } from './vlak.js';
 import { efekty } from './efekty.js';
 import { odBudovy } from './world.js';
@@ -8,7 +8,7 @@ import { odBudovy } from './world.js';
 /** najvyššia rýchlosť, pri ktorej sa vozeň stihne naplniť, v km/h */
 export const NAS_V = 6;
 /** náklad, ktorý sa sype zhora: [častice, farby prúdu a kopy] */
-const SYPKY = { EAS: ['uhlie', 0x1c1c1e], EAM: ['uhlie', 0x1c1c1e], FAL: ['uhlie', 0x1c1c1e], FAN: ['strk', 0x8a857b], FAC: ['strk', 0x8a857b], ES: ['repa', 0xa98d62] };
+const SYPKY = { EAS: ['uhlie', 0x1c1c1e], UHP: ['uhlie', 0x1c1c1e], EAM: ['uhlie', 0x1c1c1e], FAL: ['uhlie', 0x1c1c1e], FAN: ['strk', 0x8a857b], FAC: ['strk', 0x8a857b], ES: ['repa', 0xa98d62] };
 const druh = (w) => w.t.m.zaklad || w.t.m.id, med = (a, b, c) => Math.max(b, Math.min(c, a)), OK = 0x5f6f69, TM = 0x2b3033, PL = 0x9aa5a3, ZL = 0xe3a81c, POSUN = 190;
 /** vlak len z vozňov, ktoré sa dajú plniť zhora */
 export const naNasypku = (typy) => typy.length > 0 && typy.every((t) => SYPKY[t]);

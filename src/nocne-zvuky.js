@@ -26,7 +26,7 @@ export class NocneZvuky {
   vyber(L) { return L.length ? L[R() * L.length | 0] : null; }
   sova(q) { const h = this.r.hlasy; h.ozvi(q, 'sovaL', 1); if (R() < 0.5) this.po(4.9 + R() * 1.5, () => h.ozvi({ x: q.x + 60, z: q.z - 40 }, 'sovaF', 1)); }
   /** v dedine sa rozšteká jeden pes, druhý mu odpovie */
-  psy(A, B) { const h = this.r.hlasy; let t = 0; for (let i = 0, n = 3 + R() * 5 | 0; i < n; i++) { this.po(t, () => h.ozvi(A, 'pes', 0.9)); if (B && i > 1 && R() < 0.6) this.po(t + 0.4, () => h.ozvi(B, 'pes', 0.7)); t += 0.5 + R() * 0.9; } }
+  psy(A, B) { const h = this.r.hlasy; if (!h.ozvi(A, 'pes', 0.9)) return; if (B && R() < 0.6) this.po(2.6 + R() * 2, () => h.ozvi(B, 'pes', 0.7, true)); if (R() < 0.5) this.po(6 + R() * 3, () => h.ozvi(A, 'pes', 0.8, true)); }
   /** vlak na inej trati: hukot sa priblíži a stratí, niekedy zahúka */
   vlak(sila = 1) { const { r: ru } = this, { snd } = ru.h, c = snd.c, t = c.currentTime + 0.05, L = 20 + R() * 12, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = P.smerovac(c, snd.g.priroda, snd.sluch), a = R() < 0.5 ? -0.8 : 0.8, v = (ru.h.dnu() ? 0.3 : 1) * 0.075 * sila; s.buffer = snd.buf; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(130, t); f.frequency.linearRampToValueAtTime(330, t + L * 0.5); f.frequency.linearRampToValueAtTime(120, t + L); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + L * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + L); p.daj(a, 0.2); p.daj(-a, 0.2, L / 3); s.connect(f); f.connect(g); g.connect(p.n); s.start(t, R() * 5); s.stop(t + L + 0.1); if (R() < 0.6) this.po(L * 0.3, () => ru.truba(['350', '754', '363'][R() * 3 | 0], 620, a * 0.6, 1.1, 0.2)); }
   /** odložené udalosti idú podľa času hry, pri pauze počkajú */
@@ -42,7 +42,7 @@ export class NocneZvuky {
     // slávik spieva dlho z jedného kra, potom stíchne; v horách nežije
     if (rok === 'jar' && p.y < 550 && M.ker.length + M.les.length && cas('sl', 0)) { if (!this.sl || this.sl.M !== M || --this.sl.n < 0) { const prvy = !this.sl; this.sl = { M, n: 14 + R() * 20 | 0, q: this.vyber(M.ker.length ? M.ker : M.les) }; d.sl = prvy ? 0.5 : 20 + R() * 60; } else { ru.hlasy.ozvi(this.sl.q, 'slavik', 0.8 + R() * 0.4); d.sl = 2.6 + R() * 2.6; } }
     if ((rok === 'jar' || rok === 'leto') && M.voda.length && cas('zab', 0)) { if (!this.zb || --this.zb < 0) { this.zb = 20 + R() * 50 | 0; d.zab = this.zc ? 6 + R() * 15 : 0.5; this.zc = 1; } else { ru.hlasy.ozvi(this.vyber(M.voda.slice(0, 6)), 'zaba', (rok === 'jar' ? 1 : 0.7) * (0.6 + R() * 0.5)); d.zab = 0.5 + R() * 2.2; } }
-    if (M.domy.length > 2 && cas('pes', 45 + R() * 90)) { const q = () => { const b = this.vyber(M.domy); return { x: b.c[0], z: b.c[1] }; }; this.psy(q(), q()); }
+    if (M.domy.length > 2 && cas('pes', 150 + R() * 240)) { const q = () => { const b = this.vyber(M.domy); return { x: b.c[0], z: b.c[1] }; }; this.psy(q(), q()); }
     if (rych < 8 && cas('vlak', 240 + R() * 300)) this.vlak();
   }
 }

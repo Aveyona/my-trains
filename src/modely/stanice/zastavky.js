@@ -89,7 +89,7 @@ export const ZASTAVKY = {
   'Sykavka': pristresok({ nazov: 'Sykavka', p: [204707158, 488459953], os: [0.99529, -0.09696], typ: 'p', w: 5, d: 2.2, c: 0x9a4038, dl: 3, otv: [0.15, 0.6] }), // odhad: červený plechový prístrešok.
   'Dvorianky': pristresok({ nazov: 'Dvorianky', p: [216778510, 487292774], os: [0.32130, -0.94698], typ: 'm', w: 5.5, d: 2.8, c: 0xdcd3bc, dl: 3, r: 0x745046, sedlo: 1.1, otv: [0.25, 0.75] }), // odhad: svetlá murovaná čakáreň so sedlovou strechou.
   'Kežmarok-Pradiareň': pristresok({ nazov: 'Kežmarok-Pradiareň', p: [204476134, 491629213], os: [0.48967, -0.87191], typ: 'b', w: 4, d: 2.2, c: 0x6b4a38, dl: 3, otv: [0.3, 0.7] }), // odhad: hnedý drevený prístrešok.
-  'Toporec': pristresok({ nazov: 'Toporec', p: [205087053, 492459510], os: [0.72401, -0.68979], typ: 'm', w: 5, d: 2.8, c: 0xcfc9ba, dl: 3, r: 0x57504a, otv: [0.35, 0.8] }), // odhad: svetlá murovaná čakáreň s plochou strechou.
+  'Toporec': pristresok({ nazov: 'Toporec', p: [205089302, 492462883], os: [-0.72401, 0.68979], typ: 'm', w: 5, d: 2.8, c: 0xcfc9ba, dl: 3, r: 0x57504a, otv: [0.35, 0.8] }), // odhad: svetlá murovaná čakáreň s plochou strechou.
   'Čirč': pristresok({ nazov: 'Čirč', p: [209103465, 492900571], os: [-0.00867, -0.99996], typ: 'p', w: 4, d: 2.2, c: 0x7f8c86, dl: 3, otv: [0.2, 0.8] }), // odhad: sivozelený plechový prístrešok.
   'Laškovce': pristresok({ nazov: 'Laškovce', p: [218534282, 486977858], os: [0.53714, -0.84349], typ: 'p', w: 4.5, d: 2.2, c: 0x3f6a94, dl: 3, otv: [0.25, 0.75] }), // odhad: modrý plechový prístrešok.
   'Nacina Ves': pristresok({ nazov: 'Nacina Ves', p: [218445144, 488169391], os: [-0.47571, -0.87960], typ: 'p', w: 5, d: 2.2, c: 0x9a4038, dl: 3, otv: [0.15, 0.6] }), // odhad: červený plechový prístrešok.

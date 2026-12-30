@@ -1,7 +1,7 @@
 // Stroje pri nakládke a vykládke: na susednej koľaji ide dvojcestný bager s teleskopickým ramenom a pred ním vozeň, z ktorého náklad prekladá (pri vykládke do neho).
 // Vedľa staničnej koľaje býva hneď ďalšia koľaj (4,7 m), cestný stroj by sa tam nezmestil. Rameno ostáva pod trolejou. Kde susedná koľaj nie je alebo je obsadená, náklad pribúda bez stroja.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Vlak } from './vlak.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { POZY } from './clen.js';
@@ -23,6 +23,7 @@ const VOZIK = (z) => ({ n: 'vozik', z, zvuk: 90 });
 /** druh vozňa → nástroj, miesta uchopenia od zadného konca vozňa (z), dosah do prekladacieho vozňa za jeho koniec, výšky hlavy ramena: naber, prenos, poloz (od – do podľa naplnenia) */
 const PRACE = {
   EAS: { n: 'drapak', z: [4.6, 0, -4.6], do: 2.4, naber: 4.05, prenos: 4.85, poloz: [3.5, 4.35], zvuk: 45, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 90] },
+  UHP: { n: 'drapak', z: [4.6, 0, -4.6], do: 2.4, naber: 4.05, prenos: 4.85, poloz: [3.5, 4.35], zvuk: 45, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 90] },
   EAM: { n: 'drapak', z: [3.8, 0, -3.8], do: 2.4, naber: 4.05, prenos: 4.85, poloz: [3.5, 4.35], zvuk: 45, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 90] },
   /* klapky = nakladá sa dopravníkom zhora, pri vykládke stroj netreba, náklad sa vysype bočnými klapkami */
   FAL: { n: 'dopravnik', z: [4.4, 1.7, -3.9], zvuk: 60, co: [0x1c1c1e, 0x2a2a2d], sype: ['uhlie', 110], klapky: 1 },

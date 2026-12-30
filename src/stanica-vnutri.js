@@ -3,7 +3,8 @@
 // ODHAD (vnútro stanice nikde nie je zverejnené): priečky, schodisko, pokladne, lavičky, dlažba, farby, ľudia a výhľad z okien.
 // Os x = pozdĺž koľají, z = od koľají k prednádražiu, y = 0 podlaha prízemia; x = 0 je hlavný vchod, v osiach modelu budovy je to 45,05.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
+import { rucicky, tabulaVlakov } from './stanicne-hodiny.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { suma } from './misie.js';
 import { ruzomberok } from './modely/stanice/ruzomberok.js';
@@ -42,7 +43,9 @@ const text = (t, bg, fg, kr) => (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0
 export class Vestibul {
   /** hry = adresy a stav hier za dverami pri hlavnom vchode (includes/hry-stanice.php) */
   constructor(noc, hry) {
-    this.nazov = 'Stanica Ružomberok'; this.hry = hry; this.noc = noc; const S = (this.scena = new THREE.Scene()), v = (this.volne = []); S.background = new THREE.Color(noc ? 0x0c0d0f : 0xb4c3d0); this.t = 0; this.ludia = []; this.tL = 0;
+    this.nazov = 'Stanica Ružomberok'; this.hry = hry; this.noc = noc; const S = (this.scena = new THREE.Scene()), v = (this.volne = []); S.background = new THREE.Color(noc ? 0x0c0d0f : 0xb4c3d0); this.t = 0; this.ludia = [];
+    /** živé hodiny a tabule: materiál majú spoločný, s halou sa ruší len tvar */
+    this.pridaj = (m) => { v.push(m.geometry); S.add(m); };
     this.M = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); v.push(g, m); if (m.map) v.push(m.map); S.add(q); return q; };
     /** prekážky na prízemí: [x0, x1, z0, z1] */
     this.prek = [[3.55, W, 3.9, 9.3], [-1.55, 1.55, 5.05, 6.15], [-1.55, 1.55, 8.05, 9.15], [-3.95, -3.35, 12.9, 13.9]];
@@ -99,11 +102,11 @@ export class Vestibul {
     for (const z of [5.6, 8.6]) { for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) b.box(0, 0.45, z + s * (0.12 + i * 0.1), 2.8, 0.035, 0.085, T1); for (let i = 0; i < 3; i++) b.box(0, 0.6 + i * 0.13, z + s * (0.055 + 0.0 * i), 2.8, 0.1, 0.03, T1); } for (const x of [-1.2, 0, 1.2]) k.box(x, 0.22, z, 0.06, 0.44, 0.86, 0x2b2f31).box(x, 0.68, z, 0.05, 0.5, 0.06, 0x2b2f31); }
     // radiátory pod oknami, kôš, kvetináč, tabuľa s oznamami
     for (const x of [-1.7, 1.15]) for (let i = 0; i < 10; i++) k.box(x - 0.45 + i * 0.1, 0.5, ZA + 0.1, 0.075, 0.62, 0.1, 0xe9e6da); k.rod([3.7, 0, 10.2], [3.7, 0.7, 10.2], 0.17, 0x3f5a48, 16); k.rod([-3.65, 0, 13.4], [-3.65, 0.42, 13.4], 0.24, 0x9a5a3a, 16); const r = nah(9); for (let i = 0; i < 22; i++) { const a = r() * 6.28, q = 0.12 + r() * 0.3, y = 0.9 + r() * 0.8; k.rod([-3.65, 0.4, 13.4], [-3.65 + Math.cos(a) * q, y, 13.4 + Math.sin(a) * q], 0.008, 0x4f6b34, 4); k.box(-3.65 + Math.cos(a) * q, y, 13.4 + Math.sin(a) * q, 0.14, 0.02, 0.09, i % 2 ? 0x4f7a34 : 0x5f8438, a, 0.4); }
-    this.tab(1.45, 1, (g, w, h) => { g.fillStyle = '#5a3a24'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9b48a'; g.fillRect(w * 0.03, h * 0.05, w * 0.94, h * 0.9); const p = (x, a, t) => { g.fillStyle = '#fbf8ef'; g.fillRect(x * w, h * 0.13, a * w, h * 0.74); g.fillStyle = '#1b3f94'; g.fillRect(x * w, h * 0.13, a * w, h * 0.1); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${h * 0.07}px BarlowC, Arial`; g.fillText(t, (x + a / 2) * w, h * 0.185); g.fillStyle = '#9aa0a4'; for (let i = 0; i < 16; i++) g.fillRect((x + 0.02) * w, h * (0.27 + i * 0.036), (a - 0.04) * w * (0.6 + r() * 0.4), 2); }; p(0.07, 0.4, 'ODCHODY'); p(0.53, 0.4, 'PRÍCHODY'); }, 2.55, 1.75, ZA + 0.04, 0);
+    this.pridaj(tabulaVlakov('Ružomberok', 'hala', 1.45, 1, 2.55, 1.75, ZA + 0.04, 0));
     this.hryDvere(b, k); if (this.hry.karci) this.navodTab(b);
     this.M(b.build(), sten({ roughness: 0.5 })); this.M(k.build(), sten({ roughness: 0.4 }));
     // hodiny nad východom na nástupište ukazujú skutočný čas
-    const H = this.tab(0.7, 0.7, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = '#26323a'; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, 7); g.fill(); g.fillStyle = '#fbf8ef'; g.beginPath(); g.arc(w / 2, w / 2, w * 0.45, 0, 7); g.fill(); g.strokeStyle = '#15171a'; for (let i = 0; i < 60; i++) { const a = i * PI / 30, q = i % 5 ? 0.42 : 0.37; g.lineWidth = i % 5 ? 3 : 9; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * w * q, w / 2 + Math.sin(a) * w * q); g.lineTo(w / 2 + Math.cos(a) * w * 0.44, w / 2 + Math.sin(a) * w * 0.44); g.stroke(); } }, X - 0.1, 3.5, 6.6, -PI / 2, { priesvit: 1, px: 384 }); this.ruc = [[0.2, 0.024], [0.29, 0.016]].map(([l, w], i) => { const g = new THREE.PlaneGeometry(w, l).translate(0, l * 0.42, 0.008 + i * 0.004), m = new THREE.MeshBasicMaterial({ color: 0x15171a }), q = new THREE.Mesh(g, m); this.volne.push(g, m); H.add(q); return q; });
+    this.tab(0.7, 0.7, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = '#26323a'; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, 7); g.fill(); g.fillStyle = '#fbf8ef'; g.beginPath(); g.arc(w / 2, w / 2, w * 0.45, 0, 7); g.fill(); g.strokeStyle = '#15171a'; for (let i = 0; i < 60; i++) { const a = i * PI / 30, q = i % 5 ? 0.42 : 0.37; g.lineWidth = i % 5 ? 3 : 9; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * w * q, w / 2 + Math.sin(a) * w * q); g.lineTo(w / 2 + Math.cos(a) * w * 0.44, w / 2 + Math.sin(a) * w * 0.44); g.stroke(); } }, X - 0.1, 3.5, 6.6, -PI / 2, { priesvit: 1, px: 384 }); this.pridaj(rucicky(X - 0.115, 3.5, 6.6, -PI / 2, 0.31, { c: 0x15171a }));
     // svietidlá
     const s = new Builder(); for (const [x, z] of [[0, 3.6], [0, 7.4], [0, 12.4]]) { s.box(x, H1 - 0.3, z, 1.5, 0.05, 0.22, 0xfff3d8); for (const e of [-0.6, 0.6]) s.rod([x + e, H1, z], [x + e, H1 - 0.28, z], 0.008, KO, 5); } for (const x of [-5.5, -2, 2, 5]) s.rod([x, H2 - 0.45, 3.2], [x, H2 - 0.2, 3.2], 0.16, 0xffe9c2, 18); for (const e of [-1, 1]) s.rod([e * 0.95, Y2 + 1.8, ZH - 0.12], [e * 0.95, Y2 + 2.02, ZH - 0.12], 0.06, 0xffdf9e, 14); this.M(s.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   }
@@ -113,7 +116,7 @@ export class Vestibul {
     this.tab(s, v, (g, w, h) => {
       const T = (t, px, py, vel, f, a = 'left', m = w * 0.92) => { g.fillStyle = f; g.textAlign = a; g.textBaseline = 'middle'; g.font = `600 ${h * vel}px BarlowC, Arial Narrow, sans-serif`; g.fillText(t, px * w, py * h, m); };
       g.fillStyle = '#fbf8ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b3f94'; g.fillRect(0, 0, w, h * 0.24); T('MISIE V ČIERNOM BALOGU', 0.5, 0.09, 0.1, '#ffffff', 'center'); T('Ako ich získaš', 0.5, 0.18, 0.065, '#ffe2a0', 'center');
-      [['Kúp podiel v stanici', `Môj biznis, raz za ${suma(K.cena)}`], ['Vyber si misiu', 'Hrať, Jazda online, Osobný vlak'], [`Splň všetky ${K.m.length}`, 'Elektráreň na koľajach ti ostane']].forEach(([a, c], i) => { const q = 0.355 + i * 0.185; g.fillStyle = '#c0392b'; g.beginPath(); g.arc(0.095 * w, q * h, 0.062 * h, 0, 7); g.fill(); T(String(i + 1), 0.095, q + 0.005, 0.09, '#ffffff', 'center'); T(a, 0.18, q - 0.033, 0.085, '#15171a', 'left', w * 0.78); T(c, 0.18, q + 0.043, 0.06, '#4a4f55', 'left', w * 0.78); });
+      [['Kúp podiel v stanici', `Môj biznis, raz za ${suma(K.cena)}`], ['Vyber si misiu', 'Hrať online, Osobný vlak'], [`Splň všetky ${K.m.length}`, 'Elektráreň na koľajach ti ostane']].forEach(([a, c], i) => { const q = 0.355 + i * 0.185; g.fillStyle = '#c0392b'; g.beginPath(); g.arc(0.095 * w, q * h, 0.062 * h, 0, 7); g.fill(); T(String(i + 1), 0.095, q + 0.005, 0.09, '#ffffff', 'center'); T(a, 0.18, q - 0.033, 0.085, '#15171a', 'left', w * 0.78); T(c, 0.18, q + 0.043, 0.06, '#4a4f55', 'left', w * 0.78); });
       g.fillStyle = '#e8e0cc'; g.fillRect(0, h * 0.86, w, h * 0.14); T('Príď bližšie a otvor si celý návod', 0.5, 0.932, 0.065, '#15171a', 'center');
     }, x, y, ZA + 0.06, 0, { px: 1024 });
   }
@@ -159,6 +162,6 @@ export class Vestibul {
   }
   /** kde hráč stojí po vojdení: dvere budovy alebo herňa */
   vstup(id) { return { S: { x: 0, y: 0, z: ZB - 1.1, yaw: 0 }, N1: { x: -4.0, y: 0, z: ZA + 1, yaw: PI }, N2: { x: 3.4, y: 0, z: ZA + 1, yaw: PI }, herna: { x: 0, y: Y2, z: ZH - 1.1, yaw: 0 } }[id]; }
-  krok(dt) { this.t += dt; this.ludia.forEach((G, i) => G.userData.hyb(0, 0, this.t + i * 7.3)); if ((this.tL -= dt) <= 0) { this.tL = 5; const d = new Date(), m = d.getMinutes(), h = d.getHours() % 12 + m / 60; this.ruc[0].rotation.z = -h * PI / 6; this.ruc[1].rotation.z = -m * PI / 30; } }
+  krok(dt) { this.t += dt; this.ludia.forEach((G, i) => G.userData.hyb(0, 0, this.t + i * 7.3)); }
   zrus() { for (const q of this.volne) q.dispose(); this.scena.clear(); }
 }

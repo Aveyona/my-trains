@@ -3,6 +3,7 @@
 import { nah, cislo, miesto } from './plan-aut.js';
 import { kto } from './dav-model.js';
 import { povrch } from './priecestie.js';
+import { naPriecesti } from './zem-ludi.js';
 
 const BEZI = 4.6, R = 480;
 export class PriZavorach {
@@ -46,10 +47,16 @@ export class PriZavorach {
   }
   huka(g) { const H = this.ch.huka && this.ch.huka(); return !!H && Math.hypot(H.x - g.x, H.z - g.z) < 500; }
   mavaj(q, m) { q.mavz = m; q.typ = m ? 10 : 0; q.iv = null; }
-  /** výška vozovky priecestia; null = mimo neho platí bežná výška cesty */
-  vyska(q) { const g = q.zav; return g && g.m.length ? povrch(g.m, this.ch.world.land, q.x, q.z)[0] : null; }
+  /** výška vozovky priecestia aj jej nájazdu; y = výška okolitej zeme, null = mimo vozovky platí bežná výška cesty */
+  vyska(q, y) {
+    const { G } = this; if (!G.length && !q.zav) return null; const land = this.ch.world.land, h = naPriecesti(G, land, q.x, q.z, y ?? null, q.l && q.l.ul && !q.daleko ? q : null); if (h !== null || !q.zav || !q.zav.m.length) return h;
+    const [k, d] = povrch(q.zav.m, land, q.x, q.z); return d < 1.5 ? k : null; // vedľa vozovky, ale nad koľajou: ide sa po lôžku v úrovni koľajníc
+  }
   /** kam sa čakajúci pozerá: na vlak, keď je blízko, inak pred seba */
   pohlad(q, a) { const g = this.G.find((k) => Math.abs(k.x - q.x) < 40 && Math.abs(k.z - q.z) < 40), v = g && g.vx; if (!v || q.bic) return a; let e = Math.atan2(-(v.x - q.x), -(v.z - q.z)) - a; e = Math.atan2(Math.sin(e), Math.cos(e)); return a + Math.max(-1.2, Math.min(1.2, e)); }
-  /** cez koľaje sa ide po vozovke priecestia, nie popri stĺpiku závory; k = 0 až 1 */
-  os(q, dt) { const g = q.zav, w = g ? Math.max(0.35, Math.min(Math.abs(q.o), g.w / 2 - 0.55)) : 0; q.kz = Math.max(0, Math.min(1, (q.kz || 0) + (g ? dt * 1.1 : -dt * 0.7))); if (g) q.oz = Math.sign(q.o || 1) * w; return q.kz > 0 ? (q.oz - q.o) * q.kz : 0; }
+  /** cez koľaje sa ide po vozovke priecestia, nie popri stĺpiku závory ani po štrku vedľa nej, aj keď chodník v mape vedie mimo vozovky; k = 0 až 1 */
+  os(q, dt) {
+    const g = q.zav, W = g ? g.w / 2 - 0.55 : 0; q.kz = Math.max(0, Math.min(1, (q.kz || 0) + (g ? dt * 1.1 : -dt * 0.7)));
+    if (g) { const n = q.tz * g.u[1] + q.tx * g.u[0]; q.oz = Math.sign(q.o || 1) * Math.max(0.35, Math.min(Math.abs(q.o), W)); if (!q.l.ul && Math.abs(n) > 0.5 && !q.daleko && q.osi !== undefined) { const v = -(q.x - g.x) * g.u[1] + (q.z - g.z) * g.u[0] - n * q.osi; /* os chodníka voči osi cesty */ q.oz = (Math.max(-W, Math.min(W, v + n * q.o)) - v) / n; } }
+    return q.kz > 0 ? (q.oz - q.o) * q.kz : 0; }
 }

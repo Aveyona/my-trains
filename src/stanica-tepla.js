@@ -3,7 +3,8 @@
 // ODHAD (vnútro nikde nie je zverejnené): priečky, pokladňa, lavičky, dlažba, farby, ľudia a výhľad z okien. Základný kameň je vymyslený, v skutočnej stanici nie je.
 // Os x = pozdĺž koľají na východ, z = od koľají do dvora, y = 0 podlaha; x = 0 je v osiach modelu budovy 11,2.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
+import { rucicky, tabulaVlakov } from './stanicne-hodiny.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { nah, obr, sten, vyhlad } from './herna-izba.js';
 
@@ -20,7 +21,9 @@ function zula(g, w, h) { const r = nah(77); g.fillStyle = '#8b8984'; g.fillRect(
 
 export class Tepla {
   constructor(noc) {
-    this.nazov = 'Stanica Liptovská Teplá'; this.noc = noc; const S = (this.scena = new THREE.Scene()), v = (this.volne = []); S.background = new THREE.Color(noc ? 0x0c0d0f : 0xb4c3d0); this.t = 0; this.ludia = []; this.tL = 0;
+    this.nazov = 'Stanica Liptovská Teplá'; this.noc = noc; const S = (this.scena = new THREE.Scene()), v = (this.volne = []); S.background = new THREE.Color(noc ? 0x0c0d0f : 0xb4c3d0); this.t = 0; this.ludia = [];
+    /** živé hodiny a tabule: materiál majú spoločný, s halou sa ruší len tvar */
+    this.pridaj = (m) => { v.push(m.geometry); S.add(m); };
     this.M = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); v.push(g, m); if (m.map) v.push(m.map); S.add(q); return q; };
     /** prekážky: [x0, x1, z0, z1] */
     this.prek = [[KX - 0.55, KX + 0.55, KZ - 0.95, KZ + 0.95], [-2.4, 0.6, 5.45, ZB], [2.1, 4.6, 5.45, ZB], [4.35, X1, 2.2, 4.2]];
@@ -56,10 +59,10 @@ export class Tepla {
     for (const x of [-1.9, 2.0]) { b.box(x, H - 0.24, 3.2, 1.4, 0.04, 0.2, 0xd8d8d2); }
     this.M(b.build(), sten({ roughness: 0.55 })); const s = new Builder(); for (const x of [-1.9, 2.0]) s.box(x, H - 0.275, 3.2, 1.3, 0.03, 0.15, 0xfff3d8); this.M(s.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
     const M = '#1b3f94', B = '#ffffff'; this.tab(1.4, 0.26, napis('POKLADŇA', M, B), X1 - 0.02, 2.5, 3.2, -PI / 2); this.tab(0.5, 0.13, napis('SLUŽOBNÉ', '#f4f1e8', '#26323a'), X0 + 0.07, 1.6, 2.9, PI / 2, { px: 384 }); for (const x of [-3.6, 3.4]) this.tab(1.2, 0.24, napis('K VLAKOM', M, B), x, 2.52, ZA + 0.02, 0); this.tab(1.2, 0.24, napis('VÝCHOD', M, B), -4.05, 2.52, ZB - 0.02, PI);
-    const r = nah(9); this.tab(1.3, 0.95, (g, w, h) => { g.fillStyle = '#5a3a24'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9b48a'; g.fillRect(w * 0.03, h * 0.05, w * 0.94, h * 0.9); for (const [x, t] of [[0.07, 'ODCHODY'], [0.53, 'PRÍCHODY']]) { g.fillStyle = '#fbf8ef'; g.fillRect(x * w, h * 0.13, 0.4 * w, h * 0.74); g.fillStyle = M; g.fillRect(x * w, h * 0.13, 0.4 * w, h * 0.1); g.fillStyle = B; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${h * 0.07}px BarlowC, Arial`; g.fillText(t, (x + 0.2) * w, h * 0.185); g.fillStyle = '#9aa0a4'; for (let i = 0; i < 16; i++) g.fillRect((x + 0.02) * w, h * (0.27 + i * 0.036), 0.36 * w * (0.6 + r() * 0.4), 2); } }, 0.15, 1.72, ZA + 0.02, 0);
+    this.pridaj(tabulaVlakov('Liptovská Teplá', 'hala', 1.3, 0.95, 0.15, 1.72, ZA + 0.02, 0));
     // hodiny nad pokladňou ukazujú skutočný čas
     this.tab(0.44, 0.44, (g, w) => { g.clearRect(0, 0, w, w); for (const [q, c] of [[0.5, '#26323a'], [0.45, '#fbf8ef']]) { g.fillStyle = c; g.beginPath(); g.arc(w / 2, w / 2, w * q, 0, 7); g.fill(); } g.strokeStyle = '#15171a'; for (let i = 0; i < 12; i++) { const a = i * PI / 6; g.lineWidth = 9; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * w * 0.36, w / 2 + Math.sin(a) * w * 0.36); g.lineTo(w / 2 + Math.cos(a) * w * 0.43, w / 2 + Math.sin(a) * w * 0.43); g.stroke(); } }, X1 - 0.02, 2.4, 4.65, -PI / 2, { priesvit: 1, px: 384 });
-    this.ruc = [[0.12, 0.02], [0.18, 0.013]].map(([l, w], i) => { const g = new THREE.PlaneGeometry(w, l); g.translate(0, l / 2 - 0.02, 0); const m = this.M(g, new THREE.MeshBasicMaterial({ color: 0x15171a }), X1 - 0.03 - i * 0.005, 2.4, 4.65); m.rotation.set(0, -PI / 2, 0, 'YXZ'); return m; });
+    this.pridaj(rucicky(X1 - 0.035, 2.4, 4.65, -PI / 2, 0.19, { c: 0x15171a }));
   }
   /** žulový balvan s vyleštenou plochou a zlatým písmom */
   kamen() {
@@ -87,6 +90,6 @@ export class Tepla {
   }
   /** kde hráč stojí po vojdení */
   vstup(id) { const d = DVERE_T.find((q) => q.id === id) || DVERE_T[0], x = d.u - U0, z = d.s < 0 ? ZA + 0.9 : ZB - 0.9; return { x: Math.max(X0 + 0.5, x), y: 0, z, yaw: Math.atan2(-(KX - x), -(KZ - z)) }; }
-  krok(dt) { this.t += dt; this.ludia.forEach((G, i) => G.userData.hyb(0, 0, this.t + i * 7.3)); if ((this.tL -= dt) <= 0) { this.tL = 5; const d = new Date(), m = d.getMinutes(), h = d.getHours() % 12 + m / 60; this.ruc[0].rotation.z = -h * PI / 6; this.ruc[1].rotation.z = -m * PI / 30; } }
+  krok(dt) { this.t += dt; this.ludia.forEach((G, i) => G.userData.hyb(0, 0, this.t + i * 7.3)); }
   zrus() { for (const q of this.volne) q.dispose(); this.scena.clear(); }
 }

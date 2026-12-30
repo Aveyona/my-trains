@@ -1,6 +1,7 @@
 // Podrobné okolie stanice uložené v databáze (tabuľka mytn_stanice): parkovisko s autami, zastávka, chodníky, stĺpy, prechody, nápisy.
+import { prechod } from './cesta-stanica.js';
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Flota, FARBY } from './auta.js';
 import { textMat } from './world.js';
 import { rng, hash2 } from './nature.js';
@@ -32,7 +33,7 @@ export class Okolie {
       const skus = (n) => fetch(zoz[nm]).then((q) => { if (!q.ok) throw Object.assign(new Error(q.status), { nie: q.status >= 400 && q.status < 500 && q.status !== 408 && q.status !== 429 }); return q.json(); }).then((d) => { if (!plati()) return; o.d = d; o.bad = false; this.prep(o, d); if (n) this.premaluj(st); })
         .catch((e) => { o.bad = true; if (plati() && !e.nie && n < ZNOVA.length) setTimeout(() => { if (plati()) skus(n + 1); }, ZNOVA[n] * (0.85 + Math.random() * 0.3)); }); // hosting občas vráti 502, okolie sa po chvíli vyžiada znova; na opakovanie sa pri načítaní nečaká
       jobs.push(skus(0)); }
-    for (const m of STAVBY) if (m.okolie && !this.d.has(m.nazov) && Math.hypot(this.net.X(m.p[0]) - x, this.net.Z(m.p[1]) - z) < r) { const o = {}; this.d.set(m.nazov, o); o.d = { nazov: m.nazov, ...m.okolie() }; o.s = { x: this.net.X(m.p[0]), z: this.net.Z(m.p[1]) }; this.prep(o, o.d); } // plochy okolo stavieb
+    for (const m of STAVBY) if (m.okolie && !this.d.has(m.nazov) && Math.hypot(this.net.X(m.p[0]) - x, this.net.Z(m.p[1]) - z) < r) { const o = {}; this.d.set(m.nazov, o); o.d = { nazov: m.nazov, ...m.okolie() }; o.s = { x: this.net.X(m.p[0]), z: this.net.Z(m.p[1]) }; this.prep(o, o.d); if (o.d.stromy) o.d.stromy(this.land, (p) => this.xy(p)); } // plochy okolo stavieb
     return Promise.all(jobs);
   }
   /** okolie prišlo neskoro: hotové štvorce krajiny pri stanici sa prestavajú aj s jeho plochami */
@@ -84,6 +85,7 @@ export class Okolie {
     for (const c of o.cars) naklon(c, Y);
     obsad(o.cars, this.cas ? this.cas() : 0, this.hod(), { x: 1e9, z: 1e9 }); for (const c of o.cars) o.ed.push(c.ed = { d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); o.ak = undefined; o.at = -1; /* autá sú znova na pôvodných miestach, treba ich hneď porovnať s domami */ this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
   }
+  priechody() { const o = []; for (const q of this.d.values()) if (q.d && q.G && q.d.prechody) { if (q.pcG !== q.G) { q.pcG = q.G; q.pc = q.d.prechody.map((p) => prechod(this.net, ...this.xy(p), q.d.prechodPas ? 1.7 : 1.1)).filter(Boolean); } o.push(...q.pc); } return o; } // spevnené prechody cez koľaje, podľa nich chodia ľudia
   vsetkyAuta() { return [...[...this.d.values()].flatMap((q) => q.cars || []), ...this.doma.L]; }
   /** prekážky a stojan pred stanicou i: ľudia sa im vyhnú, bicykle stoja v stojane */
   drobne(i) { const s = this.net.stations[i], o = s && this.d.get(s.name); return o && o.G && o.prek ? o : NIC; }

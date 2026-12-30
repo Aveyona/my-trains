@@ -2,12 +2,13 @@
 // vlak bez vysielačky, pes pri trati, fotografi a nočný kľud. Ponuku, panel a odmenu rieši src/udalosti.js (záznamy s poľom radio), tu je miesto a priebeh.
 // Stretnutia sú vždy so skutočným vlakom z poriadku. Keď sa misia nedá dokončiť nie vinou hráča, skončí sa bez výčitky aj bez odmeny.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen } from './clen.js';
 import { vetvy } from './praca.js';
 import { Zver } from './zver-model.js';
 import { hladaj } from './obchadzka.js';
 import { druhMisie } from './grafikon.js';
+import { pridajHandlovu } from './handlova.js';
 
 export const LIM = { burka: 40, pes: 40, foto: 40, klud: 60 }, BURKA_M = 1500, ODPOVED_S = 15, OTAZKA_S = 30, KLUD_M = 800, STRETNE_S = 900, CAKA_S = 600;
 const NAVYSE = 45, mat = new THREE.MeshLambertMaterial({ vertexColors: true }), nah = (l) => l[Math.random() * l.length | 0], m0 = (d) => Math.max(0, Math.round(d / 10) * 10), RYCH = new Set(['rychlik', 'ic', 'nocny']);
@@ -164,3 +165,4 @@ export class RadioMisie {
     s.txt = v * 3.6 > LIM.klud + 4 ? `Spomaľ na ${LIM.klud} km/h!` : s.hk ? 'Už raz si zahúkal mimo priecestia. Ďalej jazdi potichu.' : `Tichá jazda, ešte ${m0(d + KLUD_M)} m.`; if (d < -KLUD_M) this.hotovo(true, 'Obec spí ďalej. Ďakujeme za tichú jazdu.');
   }
 }
+pridajHandlovu(RadioMisie.prototype);

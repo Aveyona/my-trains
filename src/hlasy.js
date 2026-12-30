@@ -22,6 +22,8 @@ const HLAS = {
   drezina: { sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // poháňa ju človek, motor nemá
   banik: { sila: 0, sum: 0, m: [90, 26, 0.9], hum: [50, 100, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 62 }, // batérie a jednosmerný motor: počuť len ozubenie
   3202: { para: { koleso: 1.04 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // parný rušeň, zvuk robí src/para.js
+  u37: { para: { koleso: 0.8, vyska: 1.24, sila: 0.8, pist: 1060 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // malý úzkorozchodný parný rušeň U 37.0
+  t47: { valce: 6, zlozky: K12V230, sila: 0.62, sum: 1.3, dol: [300, 600], klop: 0.9, turbo: [0, 0, 0], m: [74, 15, 0.7], vent: [700, 0.9, 150], komp: 62 }, // T 47.0: vidlicový dvanásťvalec 12 V 170 DR bez turba, 650 až 1 250 ot/min, elektrický prenos (atlaslokomotiv.net); farba podľa 754, iný dvanásťvalec sa nenašiel
   350: {},
   363: PULZ, 362: { ...PULZ, m: [60, 5.7, 0.7] }, 163: { ...PULZ, hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 162: { ...PULZ, m: [60, 5.7, 0.7], hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 263: { ...PULZ, hum: [100, 200, 1.7], vent: [820, 0.85, 247] }, 361: { ...PULZ, hum: [100, 400, 0.8], vent: [880, 0.7, 262] },
   110: { m: [52, 9.6, 1.4], hum: [90, 180, 0.4], vent: [520, 1.2, 168], stup: 26, komp: 40 }, 210: { ...PULZ, m: [54, 9.4, 1], hum: [100, 200, 1.6], vent: [600, 1.15, 188], komp: 44 },
@@ -38,7 +40,7 @@ const HLAS = {
   810: { valce: 3, dol: [180, 360], klop: 1.35, turbo: [0.25, 1500, 2300], m: [66, 13, 0.8], komp: 54 }, 811: { valce: 3, zlozky: M813, sila: 0.86, sum: 1.1, dol: [270, 470], klop: 1.0, turbo: [0.7, 1800, 2700], m: [64, 13, 0.75], komp: 58 }, 813: { valce: 3, zlozky: M813, sila: 0.76, sum: 1.2, dol: [300, 520], klop: 0.85, turbo: [1.0, 2000, 2900], m: [70, 14, 0.45], komp: 66 }, 8131: { valce: 3, zlozky: M813, sila: 0.78, sum: 1.1, dol: [290, 500], klop: 0.75, turbo: [1.0, 1900, 2800], m: [70, 14, 0.4], komp: 66 }, 812: { valce: 3, zlozky: M813, sila: 0.78, sum: 1.2, dol: [300, 550], klop: 0.9, turbo: [0.9, 2100, 3000], m: [70, 14, 0.5], komp: 66 }, 840: { valce: 6, zlozky: M840, sila: 0.93, sum: 1, dol: [330, 520], klop: 0.6, turbo: [1.2, 2400, 2600], komp: 72 },
   850: { valce: 6, dol: [150, 300], klop: 1.1, turbo: [1.1, 1700, 2600], komp: 58 },
   861: { valce: 6, zlozky: M861, sum: 1.2, dol: [300, 480], klop: 0.75, turbo: [1.0, 1900, 2700], komp: 70 }, 8611: { valce: 6, zlozky: M861, sum: 1.2, dol: [300, 480], klop: 0.75, turbo: [1.0, 1900, 2700], komp: 70 },
-  elektraren: { valce: 1, dol: [150, 260], klop: 1.8, turbo: [0, 0, 0], m: [60, 14, 0.4], komp: 48 }, '69muv': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 }, '69muvr': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 },
+  elektraren: { para: { koleso: 1.6 }, sila: 0, sum: 0, m: [60, 14, 0.4], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] } /* malý parný stroj s prevodom, preto menej výfukov na meter */, '69muv': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 }, '69muvr': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 },
 };
 export const hlas = (id) => ({ ...ZAKLAD, ...HLAS[/^193[2-5]?$/.test(id) ? 383 : id] });
 /** tón bdelosti: 1 = novší dvojitý tón (nové a prestavané vozidlá), 0 = starší bzučiak; rozdelenie je odhad */
