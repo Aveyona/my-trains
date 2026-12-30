@@ -557,9 +557,7 @@
    "xp": 3800,
    "uroven": 4,
    "opak": "vzdy",
-   "bocne": [
-    "xkolesa"
-   ]
+   "bocne": []
   },
   "horvdre": {
    "nazov": "Drevo z Oravy",
@@ -758,7 +756,6 @@
    "uroven": 3,
    "opak": "den",
    "bocne": [
-    "xkolesa",
     "vozne"
    ]
   },
