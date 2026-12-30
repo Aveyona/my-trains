@@ -273,6 +273,7 @@ function mytn_editor_render() {
 <meta name="theme-color" content="#10150f">
 <link rel="icon" type="image/svg+xml" href="<?php echo esc_url( mytn_asset( 'icon.svg' ) ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'editor.css' ) ); ?>">
+<?php mytn_bez_ponuky(); ?>
 </head>
 <body>
 <div id="mytn-editor"><noscript><style>#mytn-enac{display:none}</style>Editor potrebuje zapnutý JavaScript.</noscript></div>

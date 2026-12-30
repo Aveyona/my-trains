@@ -2,18 +2,10 @@
 // a ten sa len posúva a otáča, nanovo sa kreslí až po väčšom posune. Ťuknutie otvorí veľkú mapu (mapa.js), koliesko alebo dva prsty menia mierku.
 import { ziadaj } from './podklad.js';
 
-const F = '"Segoe UI", system-ui, sans-serif', NAV = { stoj: ['Stoj', '#ff4b3a'], vystraha: ['Výstraha', '#ffb21e'], volno: ['Voľno', '#3ddc68'] }, NIZKO = 0.68, OKRAJ = 40;
-const km = (d) => (d < 950 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(d < 20000 ? 1 : 0).replace('.', ',') + ' km'), hm = (t) => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
-
-/** riadky pod mapkou: [názov, hodnota, trieda], najviac štyri, dôležitejšie prvé */
-export function riadky({ nav, st, nl, pred, ciel }) {
-  const R = []; if (pred && (pred.vrak || pred.oproti || pred.d < 1500)) R.push([pred.vrak ? 'Havária na trati' : pred.oproti ? 'Oproti ide ' + pred.cislo : 'Pred tebou ' + pred.cislo, km(pred.d), pred.vrak || pred.oproti ? 'stoj' : 'vystraha']);
-  if (nav) R.push(['Návestidlo', NAV[nav.stav][0] + ', ' + km(nav.d), nav.stav]); if (nl) R.push(['Rýchlosť', nl.v + ' km/h, ' + km(nl.d), '']); if (st) R.push([st.n, km(st.d), 'vystraha']); if (ciel && (!st || ciel.n !== st.n)) R.push(['Cieľ ' + ciel.n, ciel.t ? hm(ciel.t) : '', '']);
-  return R.slice(0, 4);
-}
+const F = '"Segoe UI", system-ui, sans-serif', NAV = { stoj: '#ff4b3a', vystraha: '#ffb21e', volno: '#3ddc68' }, NIZKO = 0.68, OKRAJ = 40, ZDROJ = '© prispievatelia OpenStreetMap';
 
 export class Mapka {
-  constructor(mapa) { this.m = mapa; this.O = new Map(); this.b = document.createElement('canvas'); this.kb = ''; this.verz = 0; this.tB = 0; this.kI = ''; const i = this.inf = document.createElement('div'); i.className = 'inf'; mapa.box.append(i); }
+  constructor(mapa) { this.m = mapa; this.O = new Map(); this.b = document.createElement('canvas'); this.kb = ''; this.verz = 0; this.tB = 0; }
   /** dlaždica podkladu bez nápisov, tie by po otočení boli hore nohami */
   obr(z, x, y, pyt) {
     const k = z + '/' + x + '/' + y, t0 = performance.now(); let t = this.O.get(k); if (t && !(t.ok < 0 && t0 - t.at > 15000)) { this.O.delete(k); this.O.set(k, t); if (t.ok >= 0) t.at = t0; return t; } if (!pyt) return null;
@@ -41,21 +33,26 @@ export class Mapka {
     // odstavené vozidlá, vlaky a ostatní hráči
     const bod = (x, y, col, k) => { if (!vnutri(x, y, 6)) return; g.fillStyle = col; g.strokeStyle = '#10150f'; g.lineWidth = 1.5 * p; g.beginPath(); g.arc(x, y, k * p, 0, 7); g.fill(); g.stroke(); }; for (const o of m.h.odst ? m.h.odst() : []) { const u = o.voz[0].G.position; bod(...T(u.x, u.z), '#c9b98a', 3.5); } for (const { p: q, vrak } of ai.body()) bod(...T(q.x, q.z), vrak ? '#ff4b3a' : '#7bc96f', 5.5);
     { const o = m.h.hraci(); for (const q of o ? o.hraci : []) { if (q.id === o.cfg.id || o.vek(q) > 25) continue; const [x, y] = T(net.X(q.d.x * 1e7), net.Z(q.d.y * 1e7)); if (vnutri(x, y, 10)) this.sipka(g, x, y, a - q.d.a, p * 0.8, q.d.zav ? '#c98bff' : '#ffb02e', '#10150f'); } }
+    // zdroj mapy oblúkom dolu pri okraji (vyžaduje ho licencia); na mobile sa posunie doprava, aby ho nezakryli tlačidlá. Značky na okraji mu uhnú k stredu
+    const zf = Math.max(9.5, Math.min(10.5, D / 25)) * p, zr = R - 8.5 * p, zs = (D >= 180 ? 90 : innerWidth <= 560 ? 20 : 72) * Math.PI / 180; g.font = `600 ${zf}px ${F}`; const zp = (g.measureText(ZDROJ).width + ZDROJ.length * 0.35 * p) / zr / 2, uhni = (b) => (Math.abs(Math.atan2(Math.sin(b - zs), Math.cos(b - zs))) < zp + 0.16 ? 13 * p : 0);
     // stanice: najbližšia zastávka mimo kruhu ostane na okraji v smere, kde leží
     const moje = Q.Z.find((q) => q.dalsia), men = [], stanica = (x, y, col, k) => { const h = 9 * k * p; g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 1.8 * p; g.beginPath(); g.roundRect(x - h, y - h, 2 * h, 2 * h, 4.5 * k * p); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.fillRect(x - h / 2, y - h * 0.42, h, h * 0.24); g.fillRect(x - h / 2, y + h * 0.18, h, h * 0.24); };
     for (const [i, u] of net.stations.entries()) { if (Math.abs(u.x - center.x) + Math.abs(u.z - center.z) > 3 * D * mpp || (moje && moje.st === i) || (u.halt && mpp > 14)) continue; const [x, y] = T(u.x, u.z); if (vnutri(x, y, 12)) { stanica(x, y, '#5b6787', 0.75); men.push([u.name, x, y, 0]); } }
     // návestidlá na ceste vlaku, hlavné so svetlom podľa stavu
-    (m.h.navest ? m.h.navest() : []).filter((q) => q.n.kind === 'm').slice(0, 3).forEach((q) => { const [x, y] = T(q.n.x, q.n.z), X = x + 14 * p; if (!vnutri(X, y, 16)) return; const s = NAV[q.stav]; g.fillStyle = '#15181b'; g.strokeStyle = '#fff'; g.lineWidth = 1.4 * p; g.beginPath(); g.roundRect(X - 6 * p, y - 12 * p, 12 * p, 24 * p, 6 * p); g.fill(); g.stroke(); ['stoj', 'vystraha', 'volno'].forEach((k, i) => { g.fillStyle = k === q.stav ? s[1] : '#4a4f52'; g.beginPath(); g.arc(X, y + (i - 1) * 7 * p, (k === q.stav ? 3.4 : 2.3) * p, 0, 7); g.fill(); }); });
+    (m.h.navest ? m.h.navest() : []).filter((q) => q.n.kind === 'm').slice(0, 3).forEach((q) => { const [x, y] = T(q.n.x, q.n.z), X = x + 14 * p; if (!vnutri(X, y, 16)) return; const s = NAV[q.stav]; g.fillStyle = '#15181b'; g.strokeStyle = '#fff'; g.lineWidth = 1.4 * p; g.beginPath(); g.roundRect(X - 6 * p, y - 12 * p, 12 * p, 24 * p, 6 * p); g.fill(); g.stroke(); ['stoj', 'vystraha', 'volno'].forEach((k, i) => { g.fillStyle = k === q.stav ? s : '#4a4f52'; g.beginPath(); g.arc(X, y + (i - 1) * 7 * p, (k === q.stav ? 3.4 : 2.3) * p, 0, 7); g.fill(); }); });
     // sever
-    { const o = R - 14 * p, x = cx + si * o, y = R - co * o; g.fillStyle = '#10150f'; g.beginPath(); g.arc(x, y, 9 * p, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${11 * p}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('S', x, y + 0.5 * p); }
-    if (moje) { const u = net.stations[moje.st]; let [x, y] = T(u.x, u.z); if (vnutri(x, y, 14)) men.unshift([u.name, x, y, 1]); else { const b = Math.atan2(y - R, x - cx), o = R - 15 * p; x = cx + Math.cos(b) * o; y = R + Math.sin(b) * o; } stanica(x, y, '#1c3fae', 1); }
+    { const o = R - 14 * p - uhni(Math.atan2(-co, si)), x = cx + si * o, y = R - co * o; g.fillStyle = '#10150f'; g.beginPath(); g.arc(x, y, 9 * p, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${11 * p}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('S', x, y + 0.5 * p); }
+    if (moje) { const u = net.stations[moje.st]; let [x, y] = T(u.x, u.z); if (vnutri(x, y, 14)) men.unshift([u.name, x, y, 1]); else { const b = Math.atan2(y - R, x - cx), o = R - 15 * p - uhni(b); x = cx + Math.cos(b) * o; y = R + Math.sin(b) * o; } stanica(x, y, '#1c3fae', 1); }
     // mená staníc len na väčšej mapke a keď sa celé zmestia do kruhu
     if (D >= 200) { g.font = `600 ${11.5 * p}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const B = []; for (const [t, x, y, d] of men) { const w = g.measureText(t).width / 2 + 6 * p, h = 9 * p; for (const Y of [y + 22 * p, y - 22 * p]) { if (![[x - w, Y - h], [x + w, Y - h], [x - w, Y + h], [x + w, Y + h]].every((q) => vnutri(...q, 2)) || B.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - Y) < 2 * h) || (Math.abs(Y - cy) < 2 * h && Math.abs(x - cx) < w + 10 * p)) continue; B.push([x, Y, w]); g.fillStyle = d ? 'rgba(28,63,174,.94)' : 'rgba(16,21,15,.8)'; g.beginPath(); g.roundRect(x - w, Y - h, 2 * w, 2 * h, 5 * p); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x, Y + 0.5 * p); break; } } }
-    this.sipka(g, cx, cy, 0, p * Math.max(0.85, Math.min(1.1, D / 260)), '#2f9be6', '#fff'); m.box.classList.toggle('noc', noc); this.info(Q);
+    this.sipka(g, cx, cy, 0, p * Math.max(0.85, Math.min(1.1, D / 260)), '#2f9be6', '#fff'); m.box.classList.toggle('noc', noc);
+    this.zdroj(g, cx, R, zr, zs, zp, zf, p, noc);
+  }
+  /** nápis po obvode, písmená stoja na vonkajšom okraji a čítajú sa zľava doprava */
+  zdroj(g, cx, cy, r, stred, pol, f, p, noc) {
+    g.lineCap = 'round'; g.lineWidth = 13 * p; g.strokeStyle = noc ? 'rgba(16,22,32,.82)' : 'rgba(255,255,255,.86)'; g.beginPath(); g.arc(cx, cy, r, stred - pol, stred + pol); g.stroke();
+    g.font = `600 ${f}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = noc ? '#e4e9f3' : '#1d211b'; let u = stred + pol; for (const z of ZDROJ) { const w = (g.measureText(z).width + 0.35 * p) / r; u -= w / 2; g.save(); g.translate(cx + Math.cos(u) * r, cy + Math.sin(u) * r); g.rotate(u - Math.PI / 2); g.fillText(z, 0, 0.5 * p); g.restore(); u -= w / 2; }
+    this.zd = { r: r / p, stred, pol, f: f / p };
   }
   sipka(g, x, y, u, k, col, kraj) { g.save(); g.translate(x, y); g.rotate(u); g.scale(k, k); g.fillStyle = col; g.strokeStyle = kraj; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5.5); g.lineTo(-9, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); }
-  info(Q) {
-    const { I, net, ai, esc, navest } = this.m.h, nav = navest && navest().find((q) => q.n.kind === 'm'), c = Q.Z.find((q) => q.ciel && !q.bol), R = riadky({ nav, nl: I.nl, st: I.st && { n: net.stations[I.st.i].name, d: Math.max(0, I.st.d) }, pred: ai.pred, ciel: c && { n: net.stations[c.st].name, t: c.t } });
-    const h = R.map(([n, v, k]) => `<p><span>${esc(n)}</span><b${k ? ` data-s="${k}"` : ''}>${v}</b></p>`).join(''); if (h !== this.kI) { this.kI = h; this.inf.innerHTML = h; this.inf.hidden = !h; }
-  }
 }
