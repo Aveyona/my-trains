@@ -1,0 +1,12 @@
+// Rádio v kabíne: žiadne dve plochy telesa nesmú ležať v jednej rovine a prekrývať sa, inak v hre blikajú. Bez hry a bez prehliadača.
+// node tools/skusky/kabradio-plochy.mjs
+import path from 'node:path'; import { build } from 'esbuild';
+const R = path.resolve(import.meta.dirname, '../..'), v = await build({ stdin: { contents: "export { teleso, ROZMER } from './src/kabradio-model.js'", resolveDir: R }, bundle: true, write: false, format: 'esm' }), { teleso, ROZMER } = await import('data:text/javascript;base64,' + Buffer.from(v.outputFiles[0].text).toString('base64'));
+const g = teleso(), P = g.attributes.position, I = g.index, T = [], EPS = 0.0004;
+const pridaj = (b) => { const u = b[1].map((q, i) => q - b[0][i]), w = b[2].map((q, i) => q - b[0][i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n); if (l > 1e-10) { const k = n.map((q) => q / l); T.push({ b, n: k, d: k.reduce((a, q, i) => a + q * b[0][i], 0) }); } };
+for (let i = 0; i < I.count; i += 3) pridaj([0, 1, 2].map((k) => { const j = I.getX(i + k); return [P.getX(j), P.getY(j), P.getZ(j)]; }));
+{ const x = (ROZMER[0] - 0.008) / 2, y = (ROZMER[1] - 0.016) / 2, z = ROZMER[2] / 2 + 0.0008, c = ROZMER[1] / 2, A = [[-x, c - y, z], [x, c - y, z], [x, c + y, z], [-x, c + y, z]]; pridaj([A[0], A[1], A[2]]); pridaj([A[0], A[2], A[3]]); } // displej
+/** prekrytie dvoch trojuholníkov v rovine: oddeľujúca os */
+const cez = (a, b, n) => { for (const t of [a, b]) for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3], e = q.map((x, k) => x - p[k]), o = [n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]], l = Math.hypot(...o), r = (t) => t.map((x) => (x[0] * o[0] + x[1] * o[1] + x[2] * o[2]) / l), A = r(a), B = r(b); if (Math.min(Math.max(...A), Math.max(...B)) - Math.max(Math.min(...A), Math.min(...B)) < 1e-4) return false; } return true; };
+const Z = []; for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const a = T[i], b = T[j]; if (a.n[0] * b.n[0] + a.n[1] * b.n[1] + a.n[2] * b.n[2] > 0.9999 && Math.abs(a.d - b.d) < EPS && cez(a.b, b.b, a.n)) Z.push([a.n.map((q) => +q.toFixed(2)), +a.d.toFixed(4)]); }
+console.log(Z.length ? 'ZLE, plochy v jednej rovine: ' + JSON.stringify([...new Set(Z.map((q) => JSON.stringify(q)))]) : 'bez chýb, ' + T.length + ' trojuholníkov'); process.exitCode = Z.length ? 1 : 0;
