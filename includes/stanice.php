@@ -34,6 +34,7 @@ function mytn_db_install() {
 	mytn_grafikon_install();
 	mytn_havarie_install();
 	mytn_nicenie_install();
+	mytn_av_install();
 	mytn_vozne_install();
 	mytn_garaz_install();
 	mytn_znacky_install();
