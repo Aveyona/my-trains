@@ -25,7 +25,7 @@ add_action( 'admin_post_mytn_obchod_nast', function () {
 /** Dvojice hráčov, medzi ktorými za posledných 30 dní prešlo najviac peňazí: jeden poslal druhému alebo mu zaplatil iné ako hodnotu veci. */
 function mytn_obch_podozrive() {
 	global $wpdb;
-	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT plati, dostane, COUNT(*) n, SUM(CASE WHEN druh = %s THEN cena ELSE 0 END) eur, SUM(CASE WHEN druh <> %s THEN cena - hodnota ELSE 0 END) nad FROM ' . mytn_obch_tab() . " WHERE stav = 'hotova' AND koniec > %d GROUP BY plati, dostane HAVING n > 2 OR eur > 0 ORDER BY eur + ABS(nad) DESC LIMIT 20", 'eur', 'eur', time() - 30 * 86400 ) ); // phpcs:ignore WordPress.DB
+	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ( SELECT plati, dostane, COUNT(*) n, SUM(CASE WHEN druh = %s THEN cena ELSE 0 END) eur, SUM(CASE WHEN druh <> %s THEN cena - hodnota ELSE 0 END) nad FROM ' . mytn_obch_tab() . " WHERE stav = 'hotova' AND koniec > %d GROUP BY plati, dostane ) s WHERE n > 2 OR eur > 0 ORDER BY eur + ABS(nad) DESC LIMIT 20", 'eur', 'eur', time() - 30 * 86400 ) ); // phpcs:ignore WordPress.DB
 }
 
 function mytn_admin_obchod() {
