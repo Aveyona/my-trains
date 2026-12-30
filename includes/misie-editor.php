@@ -285,8 +285,8 @@ function mytn_bocna_clean( $k, $s ) {
 		$o['konceB'] = mytn_texty( $s['konceB'] ?? array() );
 	}
 	$d = $s['dalej'] ?? null; // druhá časť v ďalšej stanici
-	if ( is_array( $d ) && 'stanica' === $kde ) {
-		$o['dalej'] = array( 'u' => mytn_text( $d['u'] ?? '', 200 ) ?: 'Odovzdaj zásielku.', 'stoj' => mytn_cislo( $d['stoj'] ?? 15, 5, 300, 15 ), 'stoji' => mytn_text( $d['stoji'] ?? '', 160 ) ?: 'Čakaj, kým nebude hotovo.', 't' => mytn_text( $d['t'] ?? '', 300 ) ?: 'Naložené. Odovzdajte v ďalšej stanici na trati.' );
+	if ( is_array( $d ) && ( 'stanica' === $kde || ! empty( $d['spat'] ) ) ) { // spat = návrat do stanice za vlakom
+		$o['dalej'] = array( 'u' => mytn_text( $d['u'] ?? '', 200 ) ?: 'Odovzdaj zásielku.', 'stoj' => mytn_cislo( $d['stoj'] ?? 15, 5, 300, 15 ), 'stoji' => mytn_text( $d['stoji'] ?? '', 160 ) ?: 'Čakaj, kým nebude hotovo.', 't' => mytn_text( $d['t'] ?? '', 300 ) ?: 'Naložené. Odovzdajte v ďalšej stanici na trati.' ) + ( empty( $d['spat'] ) ? array() : array( 'spat' => 1 ) );
 	}
 	return $o;
 }
