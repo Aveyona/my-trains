@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Doplnok na skutočnom WordPresse s databázou MariaDB: prechod zo starej verzie na novú, nová databáza, tabuľky, verejné stránky, rozhranie a všetky stránky administrácie.
 
-python3 tools/skusky/wordpress.py <priečinok s rozbaleným WordPressom> [stará verzia v gite, napr. origin/main]
+python3 tools/skusky/wordpress.py <priečinok s rozbaleným WordPressom> [stará verzia v gite, napr. origin/main] [ďalšie mu-plugins]
 Treba php s mysqli a mariadb-server. WordPress bez sťahovania z wordpress.org: npm pack @wp-playground/wordpress-builds, vnútri je wp-6.5.zip.
 Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta."""
 import os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
@@ -43,6 +43,7 @@ $table_prefix='wp_';define('WP_DEBUG',true);define('WP_DEBUG_LOG','{D}/php.log')
 define('WP_HOME','{U}');define('WP_SITEURL','{U}');define('AUTOMATIC_UPDATER_DISABLED',true);
 if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'wp-settings.php';
 """)
+    os.makedirs(W + '/wp-content/mu-plugins'); [shutil.copy(m, W + '/wp-content/mu-plugins/') for m in sys.argv[3:]]
     def novy_web():
         sql_root = ['mariadb', '-S', S, '-e', 'DROP DATABASE IF EXISTS wp; CREATE DATABASE wp']; subprocess.run(sql_root, check=True)
         o, e, k = php(f"$_SERVER['HTTP_HOST']='127.0.0.1:{PO}';define('WP_INSTALLING',true);require 'wp-load.php';require 'wp-admin/includes/upgrade.php';wp_install('Skúška','spravca','s@example.com',true,'','skuska');echo 'ok';"); assert o.endswith('ok'), (o, e)

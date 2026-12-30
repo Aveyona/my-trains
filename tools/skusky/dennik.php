@@ -29,7 +29,7 @@ $D = mytn_dennik_zmien();
 $V = array_column( $D, 'v' );
 $vsetky = array_unique( array_column( mytn_changelog(), 0 ) );
 $bez = array_values( array_diff( array_filter( $vsetky, 'mytn_na_webe' ), $V ) );
-over( 'zmien v denníku, vynechaná je len 0.65.0 o tajnom kóde', ! array_diff( $bez, array( '0.65.0' ) ), count( $V ) . ', bez ' . implode( ' ', $bez ) );
+over( 'zmien v denníku, žiadna nechýba', ! $bez, count( $V ) . ', bez ' . implode( ' ', $bez ) );
 over( 'tajný kód hráči nevidia', ! preg_match( '/\b666\b|cheat/iu', json_encode( array( $D, mytn_clanky(), MYTN_MILNIKY ), JSON_UNESCAPED_UNICODE ) . file_get_contents( MYTN_DIR . 'data/dennik.json' ) ) );
 over( 'každá má dátum a nadpis', ! array_filter( $D, function ( $z ) { return ! preg_match( '/^20\d\d-\d\d-\d\d$/', $z['d'] ) || '' === $z['n']; } ) );
 over( 'bez vnútorných vecí', ! array_filter( $D, function ( $z ) { return preg_match( '~zneužit|tools/|README|\.js\b|\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{8}\b~u', $z['n'] . ' ' . $z['t'] ); } ) );
