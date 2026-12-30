@@ -21,6 +21,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `zasek.py`: nájde miesta v kóde, ktoré pri jazde zaseknú obraz; potrebuje nezmenšené zostavenie (návod je na začiatku skriptu, asi 2 minúty).
 - `zhlavia.mjs STANICA ČAS MINÚTY ODKIAĽ KAM`: jazda hráča cez veľkú stanicu, či sa vlaky na výhybkách nezrazia a nezablokujú, napr. `zhlavia.mjs "Žilina osobná stanica" 07:05:00 30 "Varín" "Dolný Hričov"` (asi 20 s na jednu jazdu).
 - `nicenie.mjs /tmp/nic [sily | hra]`: pokrčenie a vykoľajenie vlaku po náraze, zarážadlo, zásahy kanónom a karta zničeného hráča, obrázky pred a po, čas krčenia a návrat pôvodného tvaru (`TELEFON=1` = úsporná podoba). Celé trvá asi 40 sekúnd.
+- `zrazky-aut.mjs /tmp/za`: zrážka vlaku s autom, dodávkou, nákladným autom a motorkou pri rôznych rýchlostiach: tvar vraku, strata rýchlosti vlaku podľa hmotnosti, čas krčenia, zrážka auta iného hráča zo servera a zrážka auta tohto hráča (`TELEFON=1` = úsporná podoba). Trvá asi minútu.
 - `navod-rychlost.mjs`: návod radí nižšiu z rýchlosti trate a rušňa, bez prehliadača.
 - `navod-rychlost.mjs`: návod radí nižšiu z rýchlosti trate a rušňa, bez prehliadača.
 - `casy.mjs`: poriadok a časy úloh podľa najvyššej rýchlosti rušňa. Rušne od 100 km/h nesmú mať zmenu a zoznam pomalých rušňov na serveri musí sedieť s modelmi.
@@ -28,6 +29,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `kanon.mjs /tmp/k`: kanón pancierového vlaku v hre: sadnutie, mierenie, zásah terča aj vlaku, cvičné náboje, prekážky, delový vozeň, nástup druhého hráča z mapy ako strelec a povolenie rušňovodiča. `TELEFON=1` = veľkosť telefónu. Trvá asi minútu.
 - `kanon.php`: náboje na serveri: prvé zadarmo, kúpa, strop, čas nabíjania, kto smie strieľať a kedy sa zásah uzná.
 - `nicenie.php`: pravidlá kanóna na serveri: tri pokusy na cudzích hráčov, náhrada 30 000 €, povolenie, odpratanie trate za 1 000 € a trest za prerazené zarážadlo.
+- `autovlak.php`: vlak zrazil auto, ktoré šoféruje hráč: overenie polohy, kto je vinný, pokuta, náhrada, zákaz auta, taxík a vyšetrovanie rušňovodiča.
 - `havarie-naraz.php`: dvaja hráči nahlásia tú istú zrážku v tej istej chvíli (dva procesy naraz, treba Linux s pcntl): jeden záznam, každému jedna nehoda.
 - `stretnutia.mjs`: križovanie vlakov na jednokoľajke Rišňovce – Zbehy podľa poriadku, záchrana pri zaseknutí čelom k sebe nárazy hráča do hráča a do automatického vlaku a jazda po nesprávnej koľaji pri Ivanke pri Dunaji (časti sa dajú spustiť zvlášť a naraz, spolu asi 6 minút).
 - `pohlad.py`: záber krajiny zhora; `OKOLIA` pridá okolie stanice, `ROK=leto` zvolí ročné obdobie (popis v hlavičke).
@@ -79,6 +81,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `sklony.py von.json lat,lon …`: mosty strmšie ako 12 % a prudké cesty do 60 m od mostov.
 
 - `rusen.mjs`: obrázky rušňa v depe zvonku a z kabíny, krátky rozbeh a brzdenie (`node tools/skusky/rusen.mjs 730 x jazda`), meranie stieračov.
+- `zrkadla.mjs`: držiaky spätných zrkadiel, sedia pri každom rade na pevnej stene? `node tools/skusky/zrkadla.mjs [rady]`
 - `vlak-obrazky.mjs`: rušeň s celou súpravou na trati zvonku, pri parnom vypíše aj stav kotla. `node tools/skusky/vlak-obrazky.mjs 3202 hurban /tmp/obr "x,y,z,tx,ty,tz;…" [hodina]`
 - `kresby.mjs /tmp/kr maskac,hory 754 BDS,EAS`: kresby cez celé vozidlo v depe, na celom vlaku aj na zjednodušenom vlaku v diaľke.
 - `spina.mjs /tmp/sp 183 EAS,BDS 0-0,50-30,100-100`: špina a hrdza v depe podľa opotrebenia (čistota-náter v percentách). KRESBA=hory skúša vozidlá s kresbou, CAS=1 porovná čas snímky.
@@ -144,6 +147,8 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
 - `vyber.mjs /tmp/obr`: obrazovka Jazda online (`src/jo.js`, `src/jo-mapa.js`) na počítači a telefóne: výber v zozname a na mape, zamknutá misia, obtiažnosť, všetky druhy jazdy, obsadená stanica. Asi 2 minúty, snímky uloží do priečinka.
 - `podiel-misie.mjs [/tmp/obr]`: po kúpe podielu v Liptovskom Mikuláši sú opravárske misie v Príbehoch staníc hneď, bez načítania hry. Kúpu robí skutočný kód servera. Asi 10 sekúnd.
+- `stanica-ludia.mjs "Liptovská Teplá" "Ružomberok"`: či v stanici nikto nechodí po koľajach mimo priecestia a spevneného prechodu; `PODROBNE=1` vypíše cesty k nástupištiam. Asi minúta na stanicu.
+- `vypravca.mjs "Čadca" "Zohor"`: či výpravca vyjde z budovy k prechádzajúcemu vlaku, zakýva mu, vráti sa a nestojí v koľaji; `OBRAZ=/tmp/vy` uloží snímku. Asi minúta na stanicu.
 - `chodci-zem.mjs "Čadca" "Zohor"`: či ľudia naozaj chodia (nie na mieste) a či stoja na nakreslenej zemi, aj na nájazdoch priecestí. Asi minúta na stanicu.
 - `pribehy.mjs /tmp/obr`: Príbehy staníc (`src/pribehy-stanic.js`) v Jazde online na počítači a telefóne: zoznam po staniciach, vlak a trasa každej misie, zamknuté s cenou a kúpou podielu, spustenie misie. Asi 2 minúty.
 ## Príprava zvukov
@@ -247,7 +252,9 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dar-vozidla.php`: vozidlo zadarmo za misie, len raz a bez možnosti predať. `php tools/skusky/dar-vozidla.php`, sekunda.
 - `jednotka-ludia.mjs 660,812`: cestujúci motorových jednotiek zblízka podrobní, ďalej jednoduchší, a počet trojuholníkov. `node tools/skusky/jednotka-ludia.mjs 660`, jednotka asi 20 sekúnd.
 - `listok.php`: cesta s cieľom na kóde servera (cena, platba, pečiatky, strop XP). `php tools/skusky/listok.php`, sekunda. V hre ju skúša `nastup-mapa.mjs cesta`, asi minúta.
+- `auto.mjs`: jazda autom a taxíkom v celej hre (nástup, jazda, priecestie, navigácia, taxikár, preskočenie cesty), `CAST=auto`, `taxi` alebo `tunel` pustí len jednu časť, každá asi 2 minúty. `auto.php`: poloha auta a cena taxíka na kóde servera, sekunda.
 - `cestujuci.php`: cestujúci bez lístka na kóde servera (pokuta raz za jazdu, XP rušňovodiča, lístok, kontrola hráčom, ktorý je sprievodca, nastavenie), sekunda. `cestujuci-online.mjs [mobil]`: celá hra ako cestujúci od výberu stanice po výstup, asi minúta; `SNIM=1,7,9` alebo `SNIM=vsetko` uloží obrázky, `LADI=1` vypíše priebeh jazdy.
+- `stanice-pesi.mjs "Žilina osobná stanica,Košice" [priečinok]`: prejde stanicu pešo ako cestujúci všade, kam sa dá, a hlási nedostupné nástupištia, chôdzu cez steny, kameru v stene, zlý výstup z vlaku, odchody a lístok v telefóne. Do priečinka uloží plán (zelená = dá sa tam dôjsť, ružová = cez stenu). Asi minúta na stanicu, `PODROBNE=1` vypíše miesta, `LISTKY=1` skúsi len telefón.
 - `kamarat.php`: dvaja hráči v jednom vozni na kóde servera (kto sa kde vezie, pozvánka, rozhovor, stlmenie), sekunda. `kamarat.mjs [mobil] [jednotka]`: to isté v dvoch oknách hry, asi minúta až dve, spúšťať samostatne (dve hry berú veľa pamäte).
 - `chrapanie.mjs`: ukážka chrápania z nočného vlaku ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav]`, pár sekúnd.
 - `znacky-foto.py`: všetky druhy zarážadiel, námedzník, označník a priecestie bez svetiel zblízka. `navest-miesto.py`: ktoré návestidlo alebo značka stojí na ceste či v dome a kam ju posunúť. Zmysel návestí na celej sieti (predzvesti, rýchlostníky) kontroluje `tools/kontrola-navesti.mjs`.
@@ -289,3 +296,6 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dvaja-online/` viac hráčov naraz na skutočnom WordPresse (zrážka, cestujúci, Zvolen pre dvoch, bane), opis je v jeho README.
 
 - `node tools/skusky/presla-stanica.mjs hkarci1`: vlak prejde stanice bez zastavenia; hláška „K ďalšej stanici nevedie cesta týmto smerom“ sa smie ukázať len v opačnom smere a za cieľom (RYCH=km/h, SADA, VOZIDLO, STANICA ako pri karci-jazda.mjs).
+- `hlasenia.mjs [stanica …]`: vety staničného rozhlasu za dve hodiny prevádzky, či majú smer, koľaj a pravidelný odchod podľa tabule a či má každý kúsok vety nahrávku v `tools/hlasy.py`. Bez zvuku, asi minútu a pol. Koľaj bez čísla je tam, kde ju nemá ani mapa.
+- `../hlasenia/ukazky.mjs`: vyrobí ukážky staničných hlásení na vypočutie so znelkou a ozvenou ako v hre, bez spustenia hry.
+- `telefon.mjs priečinok`: prejde menu, jazdu, chôdzu a depo prstom (`LEN=menu|jazda|pesi|depo`). Spúšťa sa s `telefon-oko.mjs`, ktoré z ľubovoľnej skúšky spraví telefón a pri každom obrázku vypíše prekryté tlačidlá, tlačidlá pod 34 bodov, prvky mimo obrazovky a texty o klávesnici: `TEL=360x660 node --import ./tools/skusky/telefon-oko.mjs tools/skusky/telefon.mjs /tmp/tel`. Naležato 740x340 a 844x360. Skúšky, ktoré merajú šírku na počítači, pod ním skončia chybou.
