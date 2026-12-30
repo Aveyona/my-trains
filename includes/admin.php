@@ -39,6 +39,7 @@ function mytn_admin_page() {
 		<?php mytn_riadenie_form(); ?>
 		<?php mytn_dlha_form(); ?>
 		<?php mytn_sutaz_form(); ?>
+		<?php function_exists( 'mytn_tester_form' ) && mytn_tester_form(); ?>
 		<?php mytn_mimoriadnosti_form(); ?>
 		<p><a class="button button-primary" href="<?php echo esc_url( mytn_editor_url() ); ?>" target="_blank" rel="noopener">Map editor</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-modely' ) ); ?>">Modely a súpravy</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-stanice' ) ); ?>">Okolie staníc</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-plan' ) ); ?>">Plán vývoja a denník zmien</a></p>
 	</div>
