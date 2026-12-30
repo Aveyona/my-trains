@@ -286,6 +286,11 @@ function mytn_vlast_letiska( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'letisko', $s, $hlas, 'Letiská, ktoré si hráči kúpili. To isté letisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne podľa skutočných letov.', array( 'Kúpené letiská', 'Vyplatené dni', 'Letiská zarobili' ), 'Zatiaľ si nikto letisko nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
 }
 
+/** Futbalové štadióny hráčov. */
+function mytn_vlast_stadiony( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'stadion', $s, $hlas, 'Futbalové štadióny, ktoré si hráči kúpili. Ten istý štadión môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí za každý domáci zápas. Zápasy a výsledky sú na stránke Futbal.', array( 'Kúpené štadióny', 'Vyplatené zápasy', 'Štadióny zarobili' ), 'Zatiaľ si nikto štadión nekúpil.', 'Zápasy', fn( $r ) => (int) $r->zapasy, fn( $R ) => (int) array_sum( array_column( $R, 'zapasy' ) ) );
+}
+
 /** Farmy hráčov aj s postupom v ich misiách. */
 function mytn_vlast_farmy( $s, $hlas ) {
 	$hot = fn( $r ) => count( array_filter( array_keys( MYTN_FARMY[ $r->st ]['m'] ?? array() ), fn( $i ) => (int) $r->hotove >> $i & 1 ) );
