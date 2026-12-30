@@ -192,3 +192,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `drezina-hliadka.mjs`: nočná hliadka bez prehliadača: čo vidí a počuje, naháňa a stratí stopu (sekunda).
 - `drezina-hra.mjs`: ponuka a celá nočná misia v prehliadači, od kľúča po útek (`BEZ_SNIMOK=1` bez snímok, asi minúta).
 - `drezina-dvaja.mjs`: drezina pre dvoch v prehliadači: rytmus, konár na koľaji, úloha parťáka a noc (`BEZ_SNIMOK=1` bez snímok, asi minúta).
+- `drezina-misia.mjs`: drezina nie je v ponuke, obchode ani v prenájme, v misii však ide a potom sa vráti pôvodný rušeň. `node tools/skusky/drezina-misia.mjs`, asi pol minúty.
