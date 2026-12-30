@@ -1,7 +1,7 @@
 // Stroje pri nakládke a vykládke: na susednej koľaji ide dvojcestný bager s teleskopickým ramenom a pred ním vozeň, z ktorého náklad prekladá (pri vykládke do neho).
 // Vedľa staničnej koľaje býva hneď ďalšia koľaj (4,7 m), cestný stroj by sa tam nezmestil. Rameno ostáva pod trolejou. Kde susedná koľaj nie je alebo je obsadená, náklad pribúda bez stroja.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Vlak } from './vlak.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { POZY } from './clen.js';

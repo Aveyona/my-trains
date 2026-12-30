@@ -30,7 +30,7 @@ function mytn_admin_hermes() {
 	echo '<form method="post" class="st-b">';
 	wp_nonce_field( 'mytn_hermes' );
 	echo '<h2>Nastavenie</h2>';
-	foreach ( array( 'zap' => 'Výpravca odpovedá v miestnostiach Stanica a Misie', 'report' => 'Posiela report o 8:00, 12:00, 18:00 a 21:00', 'koment' => 'Píše komentáre k nehodám, veľkým meškaniam a dlhým jazdám' ) as $k => $t ) {
+	foreach ( array( 'zap' => 'Výpravca odpovedá v miestnostiach Stanica a Misie', 'report' => 'Posiela report o 8:00, 12:00, 18:00 a 21:00', 'koment' => 'Píše dôležité udalosti: nehody, nákupy, dokončené príbehy, rekordy v pretekoch a jazdy od 300 km' ) as $k => $t ) {
 		echo '<p><label><input type="checkbox" name="' . esc_attr( $k ) . '" value="1"' . checked( $n[ $k ], 1, false ) . '> ' . esc_html( $t ) . '</label></p>';
 	}
 	echo '<p><label>Strop na umelú inteligenciu za mesiac v dolároch<br><input type="text" inputmode="decimal" name="strop" class="small-text" value="' . esc_attr( str_replace( '.', ',', (string) mytn_ai_strop() ) ) . '"></label></p>';

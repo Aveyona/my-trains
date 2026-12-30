@@ -14,17 +14,48 @@ function mytn_nad_limit( $v, $lim ) {
 	return max( 0, abs( $v ) * 3.6 - ( $lim ? $lim : 160 ) );
 }
 
+/**
+ * Čo sa dá o rýchlosti vlaku dokázať, aj keď hlásenia prišli oneskorene alebo v zhluku: array( rýchlosť v m/s, prekročenie v km/h ).
+ * Hra pošle ďalšie hlásenie až po odpovedi na predošlé. Hlásenie č. $i teda nemohlo vzniknúť skôr, než server prijal hlásenie č. $i - 1,
+ * a vlak mal na cestu z miesta $i až sem najviac čas od prijatia $i - 1. Pri dlhšom úseku je táto rezerva zanedbateľná, preto sa skúšajú všetky.
+ */
+function mytn_skrinka_iste( $cb, $d, $now ) {
+	$v   = 0;
+	$nad = 0;
+	$lim = $d['lim'] ? $d['lim'] : 160;
+	$po  = array( $now, $d['x'], $d['y'] );
+	for ( $i = count( $cb ) - 1; $i > 0; $i-- ) {
+		$q   = $cb[ $i ];
+		$s0  = ( $po[0] - $cb[ $i - 1 ][0] ) / 1000;
+		$lim = max( $lim, $q[5] ? $q[5] : 160 );
+		if ( $s0 <= 0 || 1000 * mytn_vzd( $q[1], $q[2], $po[1], $po[2] ) / $s0 > 90 ) { // vlak sa premiestnil, staršie hlásenia sú z iného miesta
+			break;
+		}
+		$w   = 0.96 * 1000 * mytn_vzd( $q[1], $q[2], $d['x'], $d['y'] ) / ( ( $now - $cb[ $i - 1 ][0] ) / 1000 ) - 1;
+		$v   = max( $v, $w );
+		$nad = max( $nad, mytn_nad_limit( $w, $lim ) );
+		$po  = $q;
+	}
+	return array( $v, $nad );
+}
+
 /** Doplní do ohlásenej polohy $d čiernu skrinku 'cb' a počítadlo porušení 'sk' = array( sekúnd nad rýchlosť, koľkokrát, prejdených Stoj ). */
 function mytn_skrinka_pridaj( $pr, $d, $now ) {
 	$cb = is_array( $pr['cb'] ?? null ) ? $pr['cb'] : array();
 	$sk = is_array( $pr['sk'] ?? null ) ? $pr['sk'] : array( 0, 0, 0 );
 	$p  = $cb ? end( $cb ) : null;
 	$v  = abs( $d['v'] );
+	$lim = max( $d['lim'], $p ? $p[5] : 0 );
+	$nad = mytn_nad_limit( $v, $lim );
 	if ( $p && $now - $p[0] > 1200 && $now - $p[0] < 15000 ) { // skutočná rýchlosť podľa prejdenej vzdialenosti, vzdušná čiara je vždy kratšia než koľaj
 		$sv = 1000 * mytn_vzd( $p[1], $p[2], $d['x'], $d['y'] ) / ( ( $now - $p[0] ) / 1000 );
-		$v  = $sv < 90 ? max( $v, 0.96 * $sv - 1 ) : $v;
+		$sv = $sv < 90 ? 0.96 * $sv - 1 : 0;
+		if ( $sv > $v ) { // hlásenie sa mohlo oneskoriť: platí len toľko, koľko sa dá dokázať
+			$ist = mytn_skrinka_iste( $cb, $d, $now );
+			$nad = max( $nad, min( mytn_nad_limit( $sv, $lim ), $ist[1] ) );
+			$v   = max( $v, min( $sv, $ist[0] ) );
+		}
 	}
-	$nad  = mytn_nad_limit( $v, max( $d['lim'], $p ? $p[5] : 0 ) );
 	$bolo = $p ? $p[7] : 0;
 	if ( $nad > 6 && $p && $now - $p[0] < 15000 ) {
 		$sk[0] += (int) round( ( $now - $p[0] ) / 1000 );

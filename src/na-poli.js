@@ -2,7 +2,7 @@
 // Pole, stroj aj jeho poloha vychádzajú z miesta na mape a zo spoločného času (plan-aut.js), všetci hráči vidia to isté a server o tom nevie.
 import { naPozemku } from './mimo-pozemkov.js';
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { model } from './vozidla.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { efekty } from './efekty.js';

@@ -1,7 +1,7 @@
 // Drobné objekty položené v Map editore: lavičky, lampy, tabule, koše a podobne. Úprava: { k, t: 'obj', d: 'objekt', p, q: poradie v PREDMETY, a: otočenie v desatinách stupňa, n: nápis na tabuli }.
 // Nový predmet sa pridáva vždy na koniec PREDMETY, lebo v databáze je uložené jeho poradie; počet treba zvýšiť aj v includes/editor.php (MYTN_EDITOR_PREDMETY).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { textMat } from './world.js';
 import { lampy } from './svetla.js';
 import { PriKolaji } from './pri-kolaji.js';

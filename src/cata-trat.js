@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { odev, spolu } from './odev.js';
 import { DRUHY, poradie, paca, lopata, kosa, roh } from './cata-druhy.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen, POZY, dorobPostavy } from './clen.js';
 import { efekty } from './efekty.js';
 import { nah, cislo } from './plan-aut.js';
