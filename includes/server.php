@@ -25,13 +25,14 @@ function mytn_server() {
 function mytn_server_hash() {
 	$a = MYTN_DIR . 'assets/grafikon.json';
 	$b = MYTN_DIR . 'assets/trate.json';
+	$z = MYTN_DIR . 'assets/zastavenia.json'; // kde vlaky v staniciach stoja, nemusí byť
 	if ( ! is_file( $a ) || ! is_file( $b ) ) {
 		return '';
 	}
-	$k = filemtime( $a ) . '-' . filesize( $a ) . '-' . filemtime( $b ) . '-' . filesize( $b );
+	$k = filemtime( $a ) . '-' . filesize( $a ) . '-' . filemtime( $b ) . '-' . filesize( $b ) . ( is_file( $z ) ? '-' . filemtime( $z ) . '-' . filesize( $z ) : '' );
 	$o = get_option( 'mytn_server_hash' );
 	if ( ! is_array( $o ) || $o[0] !== $k ) {
-		$o = array( $k, substr( md5( md5_file( $a ) . md5_file( $b ) ), 0, 16 ) );
+		$o = array( $k, substr( md5( md5_file( $a ) . md5_file( $b ) . ( is_file( $z ) ? md5_file( $z ) : '' ) ), 0, 16 ) );
 		update_option( 'mytn_server_hash', $o, true );
 	}
 	return $o[1];
@@ -152,7 +153,7 @@ function mytn_server_ohlas( $hned = false ) {
 			$s = array_map( function ( $q ) {
 				return array( $q[0], $q[1], $q[2] );
 			}, $i['st'] ?? array() );
-			$d = '{"hash":' . wp_json_encode( mytn_server_hash() ) . ',"stanice":' . wp_json_encode( $s ) . ',"grafikon":' . file_get_contents( MYTN_DIR . 'assets/grafikon.json' ) . ',"trate":' . file_get_contents( MYTN_DIR . 'assets/trate.json' ) . '}'; // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$d = '{"hash":' . wp_json_encode( mytn_server_hash() ) . ',"stanice":' . wp_json_encode( $s ) . ',"grafikon":' . file_get_contents( MYTN_DIR . 'assets/grafikon.json' ) . ',"trate":' . file_get_contents( MYTN_DIR . 'assets/trate.json' ) . ( is_file( MYTN_DIR . 'assets/zastavenia.json' ) ? ',"zastavenia":' . file_get_contents( MYTN_DIR . 'assets/zastavenia.json' ) : '' ) . '}'; // phpcs:ignore WordPress.WP.AlternativeFunctions
 			mytn_server_posli( '/data', gzencode( $d, 6 ), 25 );
 		}
 	}, 99 );

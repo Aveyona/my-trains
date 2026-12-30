@@ -1,12 +1,13 @@
 // Vlaky z cestovného poriadku a hráči na spoločných koľajach: kade a kedy pôjde vlak, ktorý už vyšiel, a na čo majú čakať vlaky, ktoré ešte stoja v stanici.
 import { casJazdy } from '../../src/grafikon.js';
 import { smeryKolaji } from '../../src/obchadzka.js';
+import { StojAi } from '../../src/stoj-ai.js';
 
 const BRZDA = 15000, ODSTUP = 60, NAJDLHSIE = 9e5, VYJDE = 10000, DOZADU = 250, RYCHLOST = 14;
 export class VlakyNaTrati {
-  /** G = Grafikon, X = trate.json */
-  constructor(G, X) {
-    this.G = G; this.X = X; this.len = new Map(); this.usek = new Map(); this.t = 0; this.I = null; this.smer = smeryKolaji(X); this.ob = new Map();
+  /** G = Grafikon, X = trate.json, Q = zastavenia.json alebo null */
+  constructor(G, X, Q = null) {
+    this.G = G; this.sto = new StojAi(Q, X); this.X = X; this.len = new Map(); this.usek = new Map(); this.t = 0; this.I = null; this.smer = smeryKolaji(X); this.ob = new Map();
     X.u.forEach((u, j) => { // hrana -> koľajový úsek, v ktorom leží, a smer voči nemu
       if (!u) return; const H = this.hrany(u), a = u[0] / 1e4, z = H[H.length - 1], R = X.r[j] || [], A = H[0][1] > 0 ? a * H[0][2] : (1 - a) * H[0][2], B = H.reduce((s, q) => s + q[2], 0) - (z[1] > 0 ? 1 - u[1] / 1e4 : u[1] / 1e4) * z[2]; let x = 0;
       for (const [e, d, l] of H) { this.len.set(e, l); const f = ((Math.max(A, x) + Math.min(B, x + l)) / 2 - A) / Math.max(1, B - A) * 1000; x += l; if (this.usek.has(e) || f < 0 || f > 1000) continue; for (let q = 0; q < R.length; q += 3) if (f >= R[q + 1] - 1 && f <= R[q + 2] + 1) { this.usek.set(e, [R[q] >> 1, (R[q] & 1 ? -1 : 1) * d]); break; } }
@@ -61,7 +62,7 @@ export class VlakyNaTrati {
     const C = T.S, p = this.G.poloha(T, now), R = this.X.t[T.id % 10000]; if (!C || !R || !p) return null; const j0 = p.stoji ? Math.max(0, p.i - 1) : p.i - 1, K = []; let cel = 0;
     for (let j = j0; j < Math.min(R.length, j0 + 6); j++) {
       const u = this.X.u[R[j]]; if (!u || !C[j + 1] || C[j + 1].pr > 8e15) break; const H = this.hrany(u), L = H.reduce((s, q) => s + q[2], 0), z = H[H.length - 1], A = H[0][1] > 0 ? u[0] / 1e4 * H[0][2] : (1 - u[0] / 1e4) * H[0][2], B = L - (z[1] > 0 ? 1 - u[1] / 1e4 : u[1] / 1e4) * z[2], od = C[j].od, pr = C[j + 1].pr, kon = j + 2 < C.length ? C[j + 1].od : pr, cas = (x) => od + Math.max(0, Math.min(1, (x - A) / Math.max(1, B - A))) * (pr - od), l = K[K.length - 1];
-      if (j === j0) cel = A + (B - A) * (p.stoji ? (p.i ? 1 : 0) : p.f) + (/^(Pn|Sl)/.test(T.cislo) ? 100 : 55); if (l && (l[0] !== H[0][0] || l[1] !== H[0][1])) break; // úvrať: ďalej sa cesta počíta až po nej
+      if (j === j0) { const f = p.stoji ? (p.i ? 1 : 0) : p.f, pol = /^(Pn|Sl)/.test(T.cislo) ? 100 : 55; cel = A + (B - A) * f + this.sto.posun(T, j, f, pol * 2) /* vlak nestojí presne v bode stanice */ + pol; } if (l && (l[0] !== H[0][0] || l[1] !== H[0][1])) break; // úvrať: ďalej sa cesta počíta až po nej
       let x = 0; H.forEach(([e, d, q], i) => { const a = i || l ? cas(x) : C[j].pr, b = i === H.length - 1 ? kon : cas(x + q); x += q; if (!i && l) l[4] = b; else K.push([e, d, q, a, b]); });
     } return { K, x: cel, stoji: p.stoji, i: p.i };
   }

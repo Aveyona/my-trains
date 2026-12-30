@@ -18,7 +18,7 @@ const KRATKY = 300, DLHY = 1.5; // sekundy jazdy úseku, ktorý ešte nie je dlh
 /** vlastný text dôvodu: len obyčajné písmená, číslice a znamienka, bez odkazov, adries a dlhých čísel, skrátený. Platí výsledok servera */
 export function cistyText(t) { return String(t || '').slice(0, 400).normalize('NFC').replace(/\S*(:\/\/|www\.|@)\S*/gi, ' ').replace(/\S+\.(sk|cz|com|net|org|eu|info|io|ru|gg|tv)\b\S*/gi, ' ').replace(/[^\p{L}\p{N} .,!?():%+-]/gu, ' ').replace(/\d[\d ]{6,}\d/g, ' ').replace(/(.)\1{3,}/gu, '$1$1').replace(/\s+/g, ' ').trim().slice(0, NAJ_TEXT).trim(); }
 /** kto, kedy a prečo pustil vlak q, pre karty na mape */
-export const dovodVl = (q) => [DOVODY_VL[q.dovod], q.text].filter(Boolean).join(', ');
+export const dovodVl = (q) => [q.dovod === 'ine' && q.text ? '' : DOVODY_VL[q.dovod], q.text].filter(Boolean).join(', ');
 export const MIMO = 'mimo grafikonu ŽSR';
 export function mimoHtml(T, e) { const q = T.vlastny; if (!q) return ''; const d = dovodVl(q), c = q.kedy ? new Date(q.kedy).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bratislava' }) : ''; return `<p class="mimo"><b>Vlak ${MIMO}</b> Pustil ho výpravca${q.kym ? ' ' + e(q.kym) : ''}${c ? ' o ' + c : ''}.${d ? ' Dôvod: ' + e(d) + '.' : ''}</p>`; }
 
