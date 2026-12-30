@@ -8,6 +8,7 @@ import { tovar } from './sypky.js';
 import { stadionHtml, stavkyHtml } from './stadiony.js';
 import { spocitaj, stlpce } from './biznis-financie.js';
 import { misieStanic, jeSpecialna, jeMiesto, nastavMisieStanic } from './misie-stanic.js';
+import { nastavHlavne } from './misie-moje.js';
 
 const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky na depo'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['priemysel', 'Priemyselné podniky'], ['bana', 'Zlaté bane'], ['letisko', 'Letiská'], ['stadion', 'Štadióny']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 
@@ -152,7 +153,7 @@ export class Biznis {
     else if (a === 'bkup' && k === 'farma') { const f = this.A.farmy.find((q) => q.id === id); this.posli('farmy', { akcia: 'kup', farma: id, cena: f.cena }, `${f.n} je tvoja farma. Prvá misia sa začína v stanici ${f.m[0].zac}.`); } else return false; return true;
   }
   formular(f) { const n = f.nazov.value.trim(); if (!n) return this.h.hlas('Napíš názov depa.', 1); this.robim(() => this.h.depoKup(this.vyb.id, n), 'Pozemok je tvoj. Teraz na ňom postav prvý objekt.'); }
-  posli(k, b, ok) { return this.robim(async () => { const r = await this.h.posli(this.h.url(k), b); nastavMisieStanic(r.misieStanic); this.h.prisla(r); if (k === 'sypky') this.h.zmena(); if (k === 'farmy') this.h.farmaZmena(r); }, ok); }
+  posli(k, b, ok) { return this.robim(async () => { const r = await this.h.posli(this.h.url(k), b); nastavMisieStanic(r.misieStanic); if (r.hlavne) nastavHlavne(r.hlavne); /* štadión otvára misie s fanúšikmi */ this.h.prisla(r); if (k === 'sypky') this.h.zmena(); if (k === 'farmy') this.h.farmaZmena(r); }, ok); }
   async robim(f, ok) {
     if (this.caka) return; this.caka = 1; this.B.classList.add('caka'); let t = ok, z = 0; try { await f(); } catch (e) { t = e.message; z = 1; }
     try { await this.nacitaj(); this.kresli(); } catch { /* ostane starý stav */ } this.caka = 0; this.B.classList.remove('caka'); this.h.hlas(t, z); this.h.hore();

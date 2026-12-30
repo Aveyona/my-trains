@@ -32,6 +32,9 @@ function mytn_res_odomknutie() {
 	if ( defined( 'MYTN_VOJNA' ) ) {
 		$daj( MYTN_VOJNA, mytn_poz_nast()['c']['bunker'] ?? 0 );
 	}
+	if ( defined( 'MYTN_FAN' ) ) { // otvorí ich aj najlacnejší štadión
+		$daj( MYTN_FAN, min( array_intersect_key( mytn_sta_nast(), array_flip( array_map( fn( $k ) => 'cena_' . $k, array_keys( MYTN_STADIONY ) ) ) ) ) );
+	}
 	if ( defined( 'MYTN_ZLATO_DVAJA' ) ) {
 		$daj( MYTN_ZLATO_DVAJA, $n['zlcena'] * $n['zlmisie'] );
 	}
