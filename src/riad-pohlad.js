@@ -1,0 +1,56 @@
+// Živý pohľad na pulte výpravcu: vybraná stanica alebo vlak v malom okienku. Kreslí ho tá istá hra do zmenšeného plátna, nie druhá krajina.
+// Pult predtým kreslil celú hru za mapou; teraz sa kreslí len okienko a so zavretým okienkom nič.
+const KV = [ // úspora krajiny (usporit v main.js), snímky za sekundu, rozlíšenie
+  { n: 'Jednoduchá', u: 3, fps: 12, pr: 1 }, { n: 'Stredná', u: 1, fps: 25, pr: 1 }, { n: 'Pekná', u: 0, fps: 50, pr: 2 }];
+
+export class Pohlad {
+  /** o = Online, h = časti hry z main.js */
+  constructor(o, h) { this.o = o; this.h = h; const s = h.store.get('pohlad', {}); this.zap = s.zap === undefined ? 1 : s.zap; this.kv = KV[s.kv] ? s.kv : 0; this.ciel = this.je = ''; this.velky = this.male = 0; this.t = this.tT = 0; this.zmenene = 0; this.text = ''; }
+  uloz() { this.h.store.set('pohlad', { zap: this.zap, kv: this.kv }); }
+  html() {
+    const el = this.el = document.createElement('div'); el.className = 'mt-poh'; el.hidden = true; el.innerHTML = `<div class="ph1"><b></b><button data-p="velky">Zväčšiť</button><button data-p="zavri" aria-label="Zavrieť živý pohľad">×</button></div><div class="plocha"><span></span></div><label>Kvalita<select>${KV.map((q, i) => `<option value="${i}">${q.n}</option>`).join('')}</select></label>`; this.o.O('bok').parentNode.append(el);
+    const z = this.zapni = document.createElement('button'); z.className = 'mt-pohz'; z.textContent = 'Živý pohľad'; z.hidden = true; z.onclick = () => { this.zap = 1; this.uloz(); }; el.parentNode.append(z); const v = this.spatB = document.createElement('button'); v.className = 'mt-pohs'; v.textContent = 'Späť na pult'; v.hidden = true; v.onclick = () => this.spat(); this.h.app.append(v);
+    el.querySelector('select').value = this.kv; el.querySelector('select').onchange = (e) => { this.kv = +e.target.value; this.uloz(); this.kvalita(); }; el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'zavri') { this.zap = 0; this.uloz(); this.skry(); } else this.zvacsi(); });
+    addEventListener('resize', () => { this.rozmer = ''; }); addEventListener('keydown', (e) => { if (this.velky && e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); this.spat(); } }, true);
+  }
+  /** pult výpravcu je na obrazovke */
+  get pult() { return this.o.rezim === 'dispecer' && !this.o.map.hidden; }
+  vyber() { const o = this.o; return o.vybV ? 'v' + o.vybV : o.vyb && o.vyb !== o.cfg.id ? 'h' + o.vyb : o.vStan >= 0 ? 's' + o.vStan : o.plan.st >= 0 ? 's' + o.plan.st : ''; }
+  /** zakrýva okienko na mobile koľajový plán alebo okno vlastného vlaku? */
+  get zakryte() { return innerWidth <= 760 && (this.o.plan.otvoreny || this.o.plan.trasa.otvoreny); }
+  /** volá hlavná slučka v každej snímke; true = kreslenie si riadi okienko */
+  slucka(raw, t) {
+    if (this.velky) { if (t - this.tT > 3000) { this.tT = t; if (this.o.rezim === 'dispecer') this.o.sync(); } return false; }
+    if (!this.pult) { if (this.je || this.male) this.koniec(); return false; } if (!this.el) this.html(); const jazdi = this.h.jazdim(); if (t - this.tT > 200) { this.tT = t; this.stav(jazdi); } if (jazdi) return false;
+    this.cas = (this.cas || 0) + Math.min(1, raw); const lim = this.male ? 1 / KV[this.kv].fps : 0.3; if (this.cas < lim - 0.004) return true; const dt = this.cas; this.cas = 0; this.h.krok(dt); if (this.male) { this.h.kresli(); this.n = (this.n || 0) + 1; } return true;
+  }
+  /** podľa výberu na pulte ukáže, prepne alebo skryje okienko */
+  stav(jazdi) {
+    const c = this.vyber(); this.zapni.hidden = !(c && !this.zap); if (!c || !this.zap || this.zakryte) { if (!this.el.hidden || this.male) this.skry(); return; } if (this.el.hidden) { this.el.hidden = false; this.rozmer = ''; }
+    if (jazdi) return this.pis('Živý pohľad uvidíš, keď opustíš svoj vlak.'); if (c !== this.ciel) { this.ciel = c; this.od = performance.now(); this.pis('Načítavam pohľad…'); this.nadpis(c); } if (!this.bezi && this.je !== c && performance.now() - this.od > 350) this.prepni(c);
+    if (this.je === c && !this.bezi && this.zle !== c) { if (!this.male) this.zmensi(); this.umiestni(); const hot = this.h.hotovo() || performance.now() - this.nac > 9000; this.pis(hot ? '' : 'Staviam krajinu…'); this.h.S.pohladN = hot ? 0 : 1; }
+  }
+  nadpis(c) { const o = this.o, id = +c.slice(1), T = c[0] === 'v' && o.graf.vlak(id), q = c[0] === 'h' && o.hraci.find((x) => x.id === id); this.el.querySelector('b').textContent = T ? T.cislo : q ? q.meno : c[0] === 's' ? o.meno(id) : ''; }
+  pis(t) { if (t === this.text) return; this.text = t; const s = this.el.querySelector('.plocha span'); s.textContent = t; }
+  async prepni(c) {
+    this.bezi = 1; this.zle = ''; const id = +c.slice(1), o = this.o, S = this.h.S; try {
+      this.h.zvuk(false); if (c[0] === 's') { this.zmenene = 1; await this.h.stanica(id); }
+      else { let d = null; const q = o.hraci.find((x) => (c[0] === 'h' ? x.id === id : x.d.gvd === id && o.vek(x) < 25)); if (q) d = [q.id, q]; else if (c[0] === 'v') { const T = o.graf.vlak(id), p = T && o.graf.poloha(T); if (p && this.h.ai.trate) { const { rus, voz } = this.h.ai.zlozenie(T); o.bez = 0; S.gvd = id; d = ['gvd', { meno: T.cislo, d: { x: p.x, y: p.y, rus, voz } }]; } } if (!d) throw new Error('Vlak už nejazdí.'); this.zmenene = 1; await this.h.vlak(d[0], o.naj(d[1].d.x, d[1].d.y), d[1]); }
+      this.je = c; this.nac = performance.now(); if (!this.pult || !this.zap) return this.skry(); this.h.zvuk(false); this.kvalita();
+    } catch (e) { this.je = this.zle = c; this.pis(e.message || 'Pohľad sa nepodarilo načítať.'); this.uvolni(); } finally { this.bezi = 0; }
+  }
+  /** plátno hry presne nad okienko */
+  umiestni() { const r = this.el.querySelector('.plocha').getBoundingClientRect(), a = this.h.app.getBoundingClientRect(), k = [r.left - a.left, r.top - a.top, r.width, r.height].map(Math.round), t = k.join(); if (t === this.rozmer || !k[2]) return; this.rozmer = t; const s = this.h.cv.style; [s.left, s.top, s.width, s.height] = k.map((x) => x + 'px'); this.h.S.okno3d = { w: k[2], h: k[3], pr: Math.min(devicePixelRatio, KV[this.kv].pr) }; this.h.size(); }
+  zmensi() { this.male = 1; this.rozmer = ''; this.h.app.classList.add('mt-pohlad'); this.kvalita(); this.umiestni(); }
+  kvalita() { if (!this.male) return; if (this.usp === undefined) this.usp = this.h.usporit(); this.h.usporit(KV[this.kv].u); this.rozmer = ''; this.umiestni(); }
+  /** plátno späť na celú obrazovku s nastavením hráča */
+  uvolni() { if (!this.male) return; this.male = 0; this.h.app.classList.remove('mt-pohlad'); const s = this.h.cv.style; s.left = s.top = s.width = s.height = ''; this.h.S.okno3d = null; this.h.S.pohladN = 0; if (this.usp !== undefined) { this.h.usporit(this.usp); this.usp = undefined; } this.h.size(); }
+  skry() { this.uvolni(); if (this.el) this.el.hidden = true; this.ciel = ''; if (!this.bezi && this.je) { this.h.stoj(); this.je = ''; } }
+  zvacsi() { if (!this.male || this.bezi || this.je !== this.ciel) return; this.uvolni(); this.velky = 1; this.spatB.hidden = false; this.o.map.hidden = true; this.h.app.classList.add('mt-pohladV'); this.h.zvuk(true); }
+  /** z celej hry späť na pult s tým istým výberom */
+  spat() { if (!this.velky) return; this.velky = 0; this.spatB.hidden = true; this.h.app.classList.remove('mt-pohladV'); this.o.map.hidden = false; this.h.zvuk(false); this.o.kresli(); this.o.zoznam(true); }
+  /** pozeraný vlak skončil jazdu alebo hráč odišiel; true = vybavené tu */
+  skoncil(t) { if (!this.je && !this.bezi && !this.velky) return false; this.spat(); if (!t) return true; /* tlačidlo Skončiť pozeranie */ this.h.stoj(); this.uvolni(); this.zle = this.je; this.pis(t); return true; }
+  /** pult sa zavrel: hra sa vráti do stanice z menu */
+  koniec() { this.skry(); this.je = ''; if (this.zapni) this.zapni.hidden = true; if (this.zmenene && !this.bezi) { this.zmenene = 0; this.h.vrat(); } }
+}
