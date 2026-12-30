@@ -23,6 +23,13 @@ if ( defined( 'MYTN_PANCIER' ) && in_array( $argv[1] ?? '', MYTN_PANCIER, true )
 	if ( 'hzvo6' === $argv[1] ) { update_user_meta( 1, 'mytn_pancier', array_slice( MYTN_PANCIER, 0, 5 ) ); }
 	if ( MYTN_PANCIER_DVAJA === $argv[1] ) { foreach ( array( 1 => 2, 2 => 1 ) as $a => $b ) { mytn_spol_uloz( $a, array( 's' => $b, 'vodic' => 1, 'rola' => 'vozmajster', 'od' => (int) round( microtime( true ) * 1000 ), 'cis' => 5, 'st' => array(), 'voz' => 0, 'kar' => 7, 'karn' => 3 ) ); } }
 }
+if ( defined( 'MYTN_VOJNA' ) && in_array( $argv[1] ?? '', MYTN_VOJNA, true ) ) { // vojenské misie: pancierový vlak, bunker, strelec, ktorý už niečo trafil, pri šiestej päť splnených
+	$wpdb->insert( 'wp_mytn_garaz', array( 'user_id' => 1, 'rusen' => 1, 'typ' => MYTN_PANCIER_RUSEN, 'cena' => 0, 'cas' => 1, 'data' => '{}' ) );
+	$wpdb->query( 'DELETE FROM ' . mytn_poz_tab() );
+	$wpdb->insert( mytn_poz_tab(), array( 'poz' => 'TT1', 'user_id' => 1, 'druh' => 'depo', 'data' => '[{"i":1,"t":"bunker"}]' ) );
+	if ( 'hbun6' === $argv[1] ) { update_user_meta( 1, 'mytn_vojna', array_slice( MYTN_VOJNA, 0, 5 ) ); }
+	foreach ( array( 1 => 2, 2 => 1 ) as $a => $b ) { mytn_spol_uloz( $a, array( 's' => $b, 'vodic' => 1, 'rola' => 'strelec', 'od' => (int) round( microtime( true ) * 1000 ), 'cis' => 5, 'st' => array(), 'voz' => 0, 'kar' => 7, 'karn' => 3 ) ); }
+}
 $q = json_decode( stream_get_contents( STDIN ), true );
 $i = fn( $n ) => (int) array_key_first( array_filter( $st, fn( $s ) => $n === $s[0] ) );
 $r = null;

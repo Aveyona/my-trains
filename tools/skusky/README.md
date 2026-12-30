@@ -270,3 +270,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `para-zvuk.cjs priečinok [jazda,kabina,pistala,stojky,delo]`: parný rušeň 320.2 a kanón tankového vozňa.
 
 - `dvaja-online/` viac hráčov naraz na skutočnom WordPresse (zrážka, cestujúci, Zvolen pre dvoch, bane), opis je v jeho README.
+- `web-kontrola.mjs`: krátka kontrola skutočného webu so skúšobným účtom: misie v Príbehoch staníc, rádiá, ruleta, cestujúci s lístkom. `PODNIK=ladce,250000,125000` podnik aj kúpi a predá. Asi minúta a pol.
