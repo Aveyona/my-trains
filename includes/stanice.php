@@ -44,6 +44,7 @@ function mytn_db_install() {
 	mytn_rv_install();
 	mytn_statistika_install();
 	mytn_peniaze_install();
+	mytn_vlast_install();
 	mytn_push_naplanuj();
 }
 
