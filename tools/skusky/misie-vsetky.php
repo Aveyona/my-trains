@@ -16,7 +16,7 @@ $ch  = fn( $r ) => is_wp_error( $r ) ? $r->get_error_message() : '';
 $uc  = fn( $u ) => array_map( 'intval', array_values( (array) $wpdb->get_row( "SELECT peniaze, xp FROM wp_mytn_profil WHERE user_id = $u" ) ) );
 foreach ( array( 1, 2 ) as $u ) {
 	mytn_pripis( $u, 5000000, 5000000, 0, false, 'jazda', false );
-	foreach ( array_unique( array( 'Čierny Balog', 'Liptovský Mikuláš', MYTN_POD_ZLATO, MYTN_PANCIER_ST, MYTN_HANDLOVA_ST, MYTN_CIERNA_ST ) ) as $s ) {
+	foreach ( array_unique( array( 'Čierny Balog', 'Liptovský Mikuláš', MYTN_POD_ZLATO, MYTN_PANCIER_ST, MYTN_HANDLOVA_ST, MYTN_CIERNA_ST, MYTN_CADCA_ST ) ) as $s ) {
 		$wpdb->query( "INSERT INTO wp_mytn_pod_vstupy (st, user_id, cas, hral) VALUES ('$s', $u, 1, 0)" );
 		for ( $i = 1; $i <= 12; $i++ ) { $wpdb->insert( mytn_pod_tab(), array( 'st' => $s, 'c' => $u * 20 + $i, 'user_id' => $u, 'cas' => 1, 'plat' => 0 ) ); }
 	}

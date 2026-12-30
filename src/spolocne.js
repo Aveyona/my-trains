@@ -25,7 +25,8 @@ export class Spolocne {
   /** sprievodca nastúpi do vlaku vodiča */
   nastup() { const d = this.d; if (d && d.rola === 'taxikar') { if (!d.vediem && d.let && this.druhy()) this.h.nastup('h' + d.s, 'cestujuci'); return; } if (d && !d.vediem && VEZIE.includes(d.rola) && this.druhy()) this.h.nastup('h' + d.s, d.rola); }
   taxik() { this.h.taxik(); }
-  druhy() { return this.d && this.h.on().hraci.find((x) => x.id === this.d.s); }
+  /** druhý hráč, kým je v hre. Kto sa vezie vo vlaku vodiča, nie je v zozname vlakov, vodičovi to preto povie server (vovlaku) */
+  druhy() { const d = this.d; return d && (this.h.on().hraci.find((x) => x.id === d.s) || (d.vediem && d.vovlaku ? { id: d.s, meno: d.meno, vezie: 1, d: { v: 0, stoji: -1 } } : undefined)); }
   /** správy medzi hráčmi; true = spracovaná */
   sprava(m) {
     if (!/^spol/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.on(), kto = m.meno;
