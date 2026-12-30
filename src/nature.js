@@ -155,13 +155,19 @@ export class Trees {
       if (!tex[t.tex]) tex[t.tex] = listie(t.tex);
       const mat = new THREE.MeshLambertMaterial({ map: tex[t.tex], alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true });
       const uLs = { value: new THREE.Vector2(t.list ? 1 : 0, t.list || t.tex === 'mak' ? 1.25 : 1.8) }; // druhy stromov majú spoločný program, líšia sa len hodnotami
-      mat.onBeforeCompile = (s) => { s.uniforms.uLs = uLs; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uLs;').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
+      mat.onBeforeCompile = (s) => { s.uniforms.uLs = uLs; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uLs; float gVon=0.0;').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
         // zblízka sa karta videná takmer z boku zlisuje do dlhých pásov, preto sa skryje; koruna tesne pred kamerou sa rozplynie
         s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-{ float vz=length(vViewPosition); if(vz<60.0){ float bok=mix(1.0,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),vViewPosition/vz)),uLs.x), von=max((1.0-smoothstep(0.16,0.5,bok))*(1.0-smoothstep(28.0,60.0,vz)),1.0-smoothstep(1.5,6.0,vz)); if(prel(gl_FragCoord.xy+17.0)<von) discard; } }`); };
+{ float vz=length(vViewPosition); if(vz<60.0){ float bok=mix(1.0,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),vViewPosition/vz)),uLs.x), von=max((1.0-smoothstep(0.16,0.5,bok))*(1.0-smoothstep(28.0,60.0,vz)),1.0-smoothstep(1.5,6.0,vz)); 
+#ifdef ALPHA_TO_COVERAGE
+gVon=von; if(von>0.97) discard; // rozplynie sa cez vzorky vyhladzovania, bez bodiek
+#else
+if(prel(gl_FragCoord.xy+17.0)<von) discard;
+#endif
+} }`); };
       zasnez(mat, 'list', t.list || t.tex === 'mak' ? 0.55 : 0.8, MEADOW); prelina(mat, this.u, 'list'); mat.alphaToCoverage = this.a2c;
       { const p = mat.onBeforeCompile; mat.onBeforeCompile = (s, q) => { p.call(mat, s, q); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); lF=smoothstep(0.3,1.6,log2(max(max(lp.x,lp.y),0.01))); } diffuseColor.rgb/=mix(1.0,clamp(lA,0.2,1.0),lF*0.8);`).replace('#include <alphatest_fragment>', `${KRYTIE(`mix(clamp((lA-0.42)/max(fwidth(lA),0.001)+0.5,0.0,1.0),min(1.0,lA*uLs.y),lF)`)}`); }; }
+float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); lF=smoothstep(0.3,1.6,log2(max(max(lp.x,lp.y),0.01))); } diffuseColor.rgb/=mix(1.0,clamp(lA,0.2,1.0),lF*0.8);`).replace('#include <alphatest_fragment>', `${KRYTIE(`(1.0-gVon)*mix(clamp((lA-0.42)/max(fwidth(lA),0.001)+0.5,0.0,1.0),min(1.0,lA*uLs.y),lF)`)}`); }; }
       const mk = (g, m) => { const o = tienPasma(new THREE.InstancedMesh(g, m, this.CAP)); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
       return { ...t, map: tex[t.tex], leafM: mk(t.leaf, mat), trunkM: mk(t.trunk, bark(t.kora)), leafD: mk(t.leaf, mat), trunkD: mk(t.trunk, bark(t.kora)) };
     });
