@@ -15,7 +15,7 @@ export class Sypky {
   constructor(h) { this.h = h; this.st = ''; this.istota = 0; }
   async otvor(B) {
     this.B = B; this.istota = 0; B.innerHTML = '<p>Načítavam silá…</p>';
-    try { const ine = async (k, p) => { try { return (await this.h.posli(this.h.adresa(k), { akcia: 'stav' }))[p] || []; } catch { return null; } }; /* výpadok fariem alebo baní silá nezastaví */ [this.R, this.F, this.Z, this.I, this.L, this.K] = await Promise.all([this.h.posli(this.h.url, { akcia: 'stav' }), ine('farmy', 'farmy'), ine('bane', 'bane'), ine('priemysel', 'p'), ine('kupele', 'p'), ine('letiska', 'p')]); if (this.B === B) this.kresli(); } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
+    try { const ine = async (k, p) => { try { return (await this.h.posli(this.h.adresa(k), { akcia: 'stav' }))[p] || []; } catch { return null; } }; /* výpadok fariem alebo baní silá nezastaví */ [this.R, this.F, this.Z, this.I, this.L, this.K, this.T] = await Promise.all([this.h.posli(this.h.url, { akcia: 'stav' }), ine('farmy', 'farmy'), ine('bane', 'bane'), ine('priemysel', 'p'), ine('kupele', 'p'), ine('letiska', 'p'), ine('stadiony', 'p')]); if (this.B === B) this.kresli(); } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   moje(st) { return this.R.ja.find((j) => j.st === st); }
   teraz() {
@@ -34,7 +34,8 @@ export class Sypky {
       <h3>Farmy</h3>${this.zoznam('farma', this.F, (f) => [f.n, `Stanica ${f.st}`, f.ja ? (f.zach ? `Tvoja, +${suma(f.prijem)} za deň` : 'Tvoja, čaká na záchranu') : suma(f.cena), f.ja])}
       <h2 class="sy-n">Priemysel</h2><h3>Priemyselné podniky</h3>${this.zoznam('priemysel', this.I && [...this.I].sort((a, b) => !!b.ja - !!a.ja || a.cena - b.cena), (p) => [p.n, tovar(p), p.ja ? `Tvoj, zarobil ${suma(p.zar)}` : suma(p.cena) + ((p.v || []).length ? `, už ho ${p.v.length === 1 ? 'má 1 hráč' : p.v.length < 5 ? `majú ${p.v.length} hráči` : `má ${p.v.length} hráčov`}` : ''), p.ja])}
       ${(this.K || []).length ? `<h3>Kúpele</h3>${this.zoznam('kupele', this.K, (k) => [k.n, `Stanica ${k.st}`, k.ja ? `Tvoje, zarobili ${suma(k.zar)}` : suma(k.cena), k.ja])}` : ''}<h3>Zlaté bane</h3>${this.zoznam('bana', this.Z, (b) => [b.n, `Stanica ${b.st}`, b.ja ? 'Tvoja' : b.m ? `Patrí hráčovi ${b.m}` : suma(b.cena), b.ja])}
-      <h2 class="sy-n">Letiská</h2>${this.zoznam('letisko', this.L, (p) => [p.n, 'Zisk zo skutočných príletov a odletov', p.ja ? `Tvoje, zarobilo ${suma(p.zar)}` : p.caka ? 'Predaj sa pripravuje' : suma(p.cena), p.ja])}`;
+      <h2 class="sy-n">Letiská</h2>${this.zoznam('letisko', this.L, (p) => [p.n, 'Zisk zo skutočných príletov a odletov', p.ja ? `Tvoje, zarobilo ${suma(p.zar)}` : p.caka ? 'Predaj sa pripravuje' : suma(p.cena), p.ja])}
+      <h2 class="sy-n">Futbalové štadióny</h2>${this.zoznam('stadion', this.T && this.T.filter((p) => p.ja || !p.mimo), (p) => [`${p.n}, ${p.m}`, 'Zisk za domáce zápasy, stávky pre majiteľov', p.ja ? `Tvoj, zarobil ${suma(p.zar)}` : suma(p.cena), p.ja])}`;
   }
   /** farmy, podniky a bane: riadok otvorí miesto na mape, kde sú podrobnosti a kúpa */
   zoznam(k, L, f) {

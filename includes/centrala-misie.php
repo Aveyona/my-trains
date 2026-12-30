@@ -60,7 +60,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	}
 	if ( $m ) {
 		$n   = mytn_cb_nast();
-		$o[] = array( 'st' => MYTN_CB_MIESTO['st'], 'n' => MYTN_CB_MIESTO['n'], 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_cb_ma( $uid ) || ! $n['zap'] || count( mytn_cb_diely() ) >= MYTN_CB_DIELY ? null : array( 'cbanka', 'cbanka', mytn_cb_cena( $n ), 25 ) );
+		$o[] = array( 'st' => MYTN_CB_MIESTO['st'], 'n' => MYTN_CB_MIESTO['n'], 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_cb_ma( $uid ) || ! $n['zap'] || count( mytn_cb_diely() ) >= MYTN_CB_DIELY ? null : array( 'cbanka', 'cbanka', mytn_cb_cena( $n ), 25 ) );
 	}
 	return $o;
 } );

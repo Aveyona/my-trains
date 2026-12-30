@@ -31,6 +31,10 @@ require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
+require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
+require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
+require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
+require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
 require_once MYTN_DIR . 'includes/restart.php'; // reštart misie za polovicu ceny odomknutia
 require_once MYTN_DIR . 'includes/banka.php'; // pôžičky od banky
@@ -76,6 +80,7 @@ require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách pancierových vlakov
 require_once MYTN_DIR . 'includes/korytnica.php'; // Korytnička: prepínač a misie
 require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na kúpu
+require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
 require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
@@ -121,6 +126,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-banka.php';
 	require_once MYTN_DIR . 'includes/admin-centrala.php';
 	require_once MYTN_DIR . 'includes/admin-obchod.php';
+	require_once MYTN_DIR . 'includes/admin-futbal.php'; // výsledky zápasov
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc

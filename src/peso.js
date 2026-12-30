@@ -5,11 +5,11 @@ import { cezPlot } from './zasah.js';
 import { odBudovy } from './world.js';
 import * as THREE from 'three';
 import { PODLAHA, Vlak } from './vlak.js';
-import { HM, U } from './modely/vagony/materialy.js';
+import { HM, HV, U } from './modely/vagony/materialy.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { prejdi, stredne } from './dvojica.js';
 import { Dvere } from './dvere.js';
-import { civil } from './spoluhraci.js';
+import { civil, vUniforme } from './spoluhraci.js';
 import { doska, HORE } from './modely/vagony/plosina.js';
 
 const OKO = 1.66, KROK = 0.8, VYLEZ = 1.05 /* na nástupište sa dá zo zeme vyliezť */, SCHOD = 0.42, C = 200, DOSAH = 2.4, NECINNY = 180;
@@ -94,7 +94,8 @@ export class Peso {
   podlaha(x, z, y, model = true) {
     const { world, land, net, ces } = this.h, a = land.t && land.at(x, z), N = []; let np = null, t = a ? a[0] + 0.03 : null; const d = net.near(x, z, 3.1);
     if (d < 3.1) { const r = net.yNear(x, z, 4); if (r !== null && Math.abs(r - y) < 2.6) { const p = world.crossings.some((c) => Math.abs(c.x - x) < 6 && Math.abs(c.z - z) < 6) ? r + 0.02 : r - 0.17 - Math.max(0, d - 1.95) * 0.39; if (t !== null && t > r + 2.2) return d < 2.5 ? p : null; /* tunel */ if (t !== null && d <= 1.95 && t < r + 0.5) t = Math.min(t, p); N.push(p); } }
-    for (const p of world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > ces.os(p).L + 40) continue; const n = ces.naPerone(p, x, z, 0.1); if (!n) continue; const h = ces.miesto(p, n[0], 0, this._m || (this._m = {})).y; if (h > y + VYLEZ && h < y + 1.9) return null; /* bok vysokého nástupišťa je stena, dovnútra sa nevojde */ if (h > y + KROK && h <= y + VYLEZ) np = h; else N.push(h); }
+    const VY = this.h.vylez && this.h.vylez() || VYLEZ;
+    for (const p of world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > ces.os(p).L + 40) continue; const n = ces.naPerone(p, x, z, 0.1); if (!n) continue; const h = ces.miesto(p, n[0], 0, this._m || (this._m = {})).y; if (h > y + VY && h < y + 1.9) return null; /* bok vysokého nástupišťa je stena, dovnútra sa nevojde */ if (h > y + KROK && h <= y + VY) np = h; else N.push(h); }
     for (const { ob: [X, Z, ux, uz, a0, b0, c0, d0], y: h } of world.dlazby || []) { const dx = x - X, dz = z - Z, u = dx * ux + dz * uz, w = -dx * uz + dz * ux; if (u >= a0 && u <= b0 && w >= c0 && w <= d0) N.push(h); }
     if (land.t) for (const M of land.mosty.pri(x, z)) { if (!M.V || !(M.Yk || M.Y)) continue; const e = land.mosty.bod(M, x, z), r = (M.rampa || 0) + 0.5; if (e[0] < M.w / 2 + 0.3 && e[2] > -r && e[2] < M.L + r) N.push(e[1] + 0.05); }
     { const P = this.plocha(x, z); if (P) N.push(P.y); }
@@ -300,7 +301,7 @@ export class Peso {
   }
   /** vlastná postava v uniforme, cestujúci v civilnom oblečení */
   postava(dt) {
-    this.postavaDnu(dt); const ci = this.cest(); if (this.fig && this.figC !== ci) { this.fig.removeFromParent(); this.fig.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.fig = null; } this.figC = ci; const vid = this.on && !this.vo && !this.auto && this.tretia && this.dk > 0.75; if (!vid) { if (this.fig) this.fig.visible = false; return; } if (!this.fig) { this.mat = this.mat || new THREE.MeshLambertMaterial({ vertexColors: true }); this.fig = sprievodca(this.mat, { ...(ci ? civil(this.h.ja()) : { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b }), prazdne: 1 }); this.fig.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.h.scene.add(this.fig); }
+    this.postavaDnu(dt); const ci = this.cest(); if (this.fig && this.figC !== ci) { this.fig.removeFromParent(); this.fig.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.fig = null; } this.figC = ci; const vid = this.on && !this.vo && !this.auto && this.tretia && this.dk > 0.75; if (!vid) { if (this.fig) this.fig.visible = false; return; } if (!this.fig) { this.mat = HV; this.fig = sprievodca(this.mat, { ...(ci ? civil(this.h.ja()) : vUniforme(this.h.ja())), prazdne: 1 }); this.fig.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.h.scene.add(this.fig); }
     const G = this.fig, dx = this.x - (this.px ?? this.x), dz = this.z - (this.pz ?? this.z), l = Math.hypot(dx, dz), v = l / Math.max(dt, 1e-3); this.px = this.x; this.pz = this.z; if (l < 3) { if (v > 0.2) { let e = kam(dx, dz) - this.pa; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; this.pa += e * Math.min(1, dt * 11); } this.pf += l * (v > 3.2 ? 2.7 : 4.2); } else this.pa = this.h.look.yaw;
     this.pw += ((v > 0.2 ? (v > 3.2 ? 1.6 : 1) : 0) - this.pw) * Math.min(1, dt * 9); this.pt += dt; G.visible = true; G.position.set(this.x, this.oko ?? this.y, this.z); G.rotation.order = 'YXZ'; G.rotation.set(v > 3.2 ? -0.13 : 0, this.pa, 0); G.userData.hyb(this.pf, this.pw, this.pt);
   }

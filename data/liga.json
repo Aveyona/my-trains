@@ -1,0 +1,9 @@
+{
+ "zdroj": "Rozpis ligy: nikeliga.sk, den = prvý deň kola",
+ "kola": [
+  {"kolo": 19, "den": "2027-02-06", "z": [["komarno", "podbrezova"], ["dstreda", "trencin"], ["michalovce", "ruzomberok"], ["skalica", "bystrica"], ["zilina", "bratislava"], ["kosice", "trnava"]]},
+  {"kolo": 20, "den": "2027-02-13", "z": [["trencin", "zilina"], ["ruzomberok", "kosice"], ["trnava", "dstreda"], ["bystrica", "michalovce"], ["bratislava", "komarno"], ["podbrezova", "skalica"]]},
+  {"kolo": 21, "den": "2027-02-20", "z": [["bystrica", "trencin"], ["zilina", "ruzomberok"], ["michalovce", "dstreda"], ["skalica", "bratislava"], ["komarno", "kosice"], ["trnava", "podbrezova"]]},
+  {"kolo": 22, "den": "2027-02-27", "z": [["kosice", "michalovce"], ["bratislava", "trnava"], ["trencin", "skalica"], ["ruzomberok", "komarno"], ["dstreda", "zilina"], ["podbrezova", "bystrica"]]}
+ ]
+}
