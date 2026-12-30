@@ -79,7 +79,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/priestor.js`, `vystupy()` v `src/sound.js` | smer zvuku a surround: 4, 6 alebo 8 kanálov, slúchadlá (HRTF), stereo |
 | `src/instalacia.js` | inštalácia hry ako aplikácie z hlavného menu |
 | `src/rozhlas.js`, `assets/hlasy/` | rozhlas v stanici a vo vlaku skladaný z nahrávok (vytvára `tools/hlasy.py`) |
-| `src/napatie.js`, `assets/napatie.json` | trolej a napätie na každej koľaji, ktorý rušeň po nej môže ísť |
+| `src/napatie.js`, `assets/napatie.json` | trolej a napätie na každej koľaji, ktorý rušeň po nej môže ísť; úseky bez troleja medzi stanicami dopĺňa `tools/napatie-useky.py` (spustiť po `tools/napatie.py` a `tools/mapa.py`) |
 | `src/zarez.js` | cesty zarezané do svahu |
 | `src/sky.js`, `src/pocasie.js`, `src/rocne.js` | obloha, počasie, ročné obdobia |
 | `src/modely/` | modely rušňov a vozňov, zoznam pre menu |

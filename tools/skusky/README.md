@@ -358,3 +358,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `node tools/skusky/zaciatok-misie.mjs`: začiatok misie v stanici, kde stojí vlak iného hráča: vedľajšia koľaj, opustený vlak, skúšobný účet, voľná jazda, vlak pri ďalšej zastávke a hláška s menom, keď je všetko obsadené. Asi minútu. Uvoľnenie koľaje na serveri skúša `stan-vlak.php`.
 
 `domino.mjs [misia] [variácia] [priečinok na obrázky]`: Domino a ľudia v Karčiho misiách pri stojacom vlaku (vystúpi, obíde miesta, vráti sa, ľudia nastúpia a vystúpia) a druhý hráč v úlohe Domina. `SADA=laznicky`, `UL=xkar21,xkar33` len niektoré úlohy.
+
+`bez-troleja.mjs`: trať bez troleja, ktorý rušeň hra požičia a čo povie riadok Teraz (bez prehliadača). `bez-troleja-hra.mjs [priečinok na obrázky]`: to isté v hre, obchádzka Martin-Sever, Martin, Priekopa a okno Jazdiť aj bez prúdu.

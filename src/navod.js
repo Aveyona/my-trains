@@ -43,7 +43,7 @@ export function pokyn(q) {
   if (q.obrat) return stoji ? { t: `Vlak tu mení smer. Vstaň${K(' (L)', ' tlačidlom Vstať')}, prejdi na druhé stanovište a sadni si.`, p: `Ďalej ide${kam} opačným smerom.` } : { t: `Zastav: ${brzdi}.`, p: `Týmto smerom sa${kam} nedostaneš.`, zle: 1 };
   // tesne pri tabuli drží jeden pokyn až do zastavenia, inak by hráč vo svahu brzdu povolil a vlak by sa kotúľal späť
   if (!stoji && !q.spat && c && c.presne && c.typ === 'st' && c.d < (kmh < 4 ? 40 : 15) && kmh < 8 && S.brake > 0.5) return { t: `Zastav tu v stanici ${c.n}: ${brzdi}.`, p: c.p };
-  const sm = q.spat ? -1 : 1; if (!stoji && Math.sign(S.v) !== sm && v < 2 && Math.sign(S.rev) === sm && !S.emerg) return S.brake > 0.5 && S.power < 4 ? { t: `Vlak sa kotúľa späť. Povoľ brzdu a hneď pridaj ťah${K(' (W)', '')}.`, zle: 1 } : { t: `Vlak sa kotúľa späť, pridaj viac ťahu${K(' (W)', ' pákou Ťah')}.`, p: 'V stúpaní sa pohne správnym smerom, až keď je ťah dosť silný.', zle: 1 };
+  const sm = q.spat ? -1 : 1, bez = S.bezN === 1 || S.bezN === 2; /* bez prúdu */ if (!bez && !stoji && Math.sign(S.v) !== sm && v < 2 && Math.sign(S.rev) === sm && !S.emerg) return S.brake > 0.5 && S.power < 4 ? { t: `Vlak sa kotúľa späť. Povoľ brzdu a hneď pridaj ťah${K(' (W)', '')}.`, zle: 1 } : { t: `Vlak sa kotúľa späť, pridaj viac ťahu${K(' (W)', ' pákou Ťah')}.`, p: 'V stúpaní sa pohne správnym smerom, až keď je ťah dosť silný.', zle: 1 };
   if (!stoji && Math.sign(S.v) !== sm) return { t: `Ideš opačným smerom, zastav: ${brzdi}.`, zle: 1 };
   // červená: prečo svieti a kedy pred ňou zastaviť
   const n = q.nav, preco = n && n.stav === 'stoj' ? (n.pre ? `Cestu má vlak ${n.pre}, po ňom príde zelená.` : 'Trať pred tebou je obsadená, zelená príde, keď sa uvoľní.') : '';
@@ -60,6 +60,7 @@ export function pokyn(q) {
   if (q.zaVlakom === 'drz' && kmh > q.lim + (S.brake > 0.5 ? 0 : 3) && kmh <= trat + 3) return { t: `Spomaľ na ${q.lim} km/h, pred tebou ide pomalší vlak.`, p: `${brzdi[0].toUpperCase()}${brzdi.slice(1)}. ${q.dalej}` };
   if (kmh > q.lim + 3) return { t: `Spomaľ na ${q.lim} km/h: ${brzdi}.`, ...(q.zaVlakom ? { p: q.dalej } : {}), zle: 1 };
   if (q.nl && q.nl.v < q.lim && kmh > q.nl.v + 2 && q.nl.d < brzdna(v, q.nl.v / 3.6, q.nakl, q.brz) * drz) return { t: `Spomaľ na ${q.nl.v} km/h${K(' (S)', ' pákou Brzda')}, platí to o ${dl(q.nl.d)}.` };
+  if (bez && v > 0.3) return { t: 'Chýba prúd, vlak ide len zotrvačnosťou.', p: S.bezN === 2 ? 'Trolej má iné napätie, ako potrebuje tvoj rušeň. Keď vlak zastaví, hra ponúkne jazdu aj bez prúdu.' : 'Koľaj je bez troleja. Keď pod trolej nedôjdeš a vlak zastaví, hra ponúkne jazdu aj bez prúdu.' };
   if (q.smyk && S.power) return { t: `Kolesá sa šmýkajú, uber ťah${K(' (S)', ' pákou Ťah')}.`, p: 'Keď sa kolesá chytia, pridávaj ťah po troche. Šmýkajúci sa rušeň ťahá len napoly.', zle: 1 };
   const kd = c ? `${kam}${c.d === undefined ? '' : ', ostáva ' + (c.presne ? '' : 'asi ') + dl(c.d)}` : '', r = rozbehni(S, sm, q.dotyk, `Smer${kd}.`); if (r) return r;
   if (q.cez) return { t: `Stanicou ${q.cez} prejdi bez zastavenia, najviac ${naj} km/h.`, p: kd ? `Ideš${kd}.` : '' };
