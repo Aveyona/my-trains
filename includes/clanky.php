@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'futbalove-stadiony', 'v' => '0.619.0', 't' => 'Kúp si futbalový štadión', 'p' => 'Dvanásť štadiónov najvyššej ligy zarába za domáce zápasy a ich majitelia môžu na zápasy stavať.', 'i' => array( 'stadiony', 'Štadión pod Dubňom na mape v Mojom biznise.' ), 'o' => array(
+			'Na mape v Mojom biznise nájdeš štadióny od Skalice po Michalovce. Za každý domáci ligový zápas dostaneš osminu ceny štadióna, pri výhre domácich ešte o štvrtinu viac. Peniaze prídu samy, aj keď práve nejazdíš.',
+			'Liga sa hrá podľa skutočného rozpisu a po zimnej prestávke pokračuje 6. februára. Dovtedy sa každý tretí deň hrajú prípravné zápasy a štadióny zarábajú aj z nich, len menej.',
+			array( 'Pri každom výsledku je napísané, či je skutočný alebo ho vyžrebovala hra.', 'Kto má aspoň jeden štadión, môže stavať na výhru domácich, remízu alebo výhru hostí. Stavia sa len za herné eurá, najviac 500 € na zápas a 2 000 € za deň.', 'Stávky sa zatvoria v deň zápasu o 10:00.' ),
+			'Ten istý štadión môže mať viac hráčov, každý zaplatí plnú cenu a dostáva celý zisk. Pri predaji sa vráti 80 % ceny.',
+		), 'k' => 'Otvor Môj biznis, klikni na mape na štadión a pozri si najbližšie zápasy.' ),
 		array( 's' => 'autom-a-taxikom-po-slovensku', 'v' => '0.618.0', 't' => 'Autom a taxíkom po Slovensku', 'p' => 'Pri stanici si môžeš sadnúť do auta alebo sa nechať odviezť taxíkom.', 'i' => array( 'auto', 'Taxík v uliciach Liptovského Mikuláša.' ), 'o' => array(
 			'Keď si pešo, príď na parkovisko pri stanici k niektorému autu a sadni si za volant. Šoféruješ po skutočných cestách podľa mapy OpenStreetMap, od diaľnice až po ulice v obci.',
 			'Navigácia ťa dovedie k stanici, ktorú si vyberieš. Diaľnice a cesty prvej až tretej triedy z celého Slovenska má hra uložené, menšie cesty a krajina sa pripravujú počas jazdy.',
