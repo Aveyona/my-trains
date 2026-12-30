@@ -263,7 +263,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'pozemok', $x, array( 'status' => $s ) );
 	$ok  = function () use ( $uid ) {
 		mytn_poz_opravy( $uid, true );
-		return mytn_poz_stav( $uid ) + array( 'profil' => mytn_profil( $uid ), 'garaz' => mytn_garaz_stav( $uid ) );
+		return mytn_poz_stav( $uid ) + array( 'profil' => mytn_profil( $uid ), 'garaz' => mytn_garaz_stav( $uid ) ) + ( function_exists( 'mytn_vojna_vlak' ) && mytn_vojna_vlak( $uid ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ); // bunker otvára vojenské misie hneď, bez nového načítania hry
 	};
 	$eur = fn( $e ) => number_format( $e, 0, ',', ' ' ) . ' €';
 	if ( 'stav' === $a ) {

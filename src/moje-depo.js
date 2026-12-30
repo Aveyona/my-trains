@@ -47,7 +47,7 @@ export class MojeDepo {
   async chod(t, id) { this.tab = t; if (t === 'ma' && id) { this.karty.ma.chcem = id; id = 0; } await this.kresli(); if (id && this.karty[t] && this.tab === t) this.karty[t].vyber(id); this.el.scrollTop = 0; }
   prijmi(r, bez) { this.ja = r.ja; this.obs = new Set(r.obs); this.N = r.nast; this.zam = new Set(r.zamok || []); this.O = r.ja ? kopia(r.ja.o) : []; this.vyb = null; this.istota = this.odist = 0; this.volba = null; if (r.profil) this.h.prisla(r); if (!bez) this.kresli(); else this.K.querySelector('.md-h b').textContent = suma(this.penaze); }
   async posli(b) {
-    if (this.caka) return; this.caka = 1; this.K.classList.add('caka'); try { const r = await this.h.posli(this.h.url, b); this.prijmi(r); this.h.zmena(); return true; } catch (e) { this.hlas(e.message, 1); return false; } finally { this.caka = 0; this.K.classList.remove('caka'); }
+    if (this.caka) return; this.caka = 1; this.K.classList.add('caka'); try { const r = await this.h.posli(this.h.url, b); this.prijmi(r); this.h.zmena(); if (r.hlavne && this.h.misie) this.h.misie(r); /* bunker otvára vojenské misie */ return true; } catch (e) { this.hlas(e.message, 1); return false; } finally { this.caka = 0; this.K.classList.remove('caka'); }
   }
   hlas(t, zleT) { const e = this.K.querySelector('.md-hl'); if (e) { e.textContent = t || ''; e.classList.toggle('zle', !!zleT); } }
 

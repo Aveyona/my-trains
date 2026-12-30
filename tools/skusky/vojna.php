@@ -19,7 +19,7 @@ $prijmi = function ( $id, $u = 1 ) use ( $z ) { $GLOBALS['UID'] = $u; $m = $z['h
 over( 'bez vlaku pošle do Zvolena', true, str_contains( $pre( 1, 'hbun1' ), 'zo Zvolena' ) );
 $wpdb->insert( 'wp_mytn_garaz', array( 'user_id' => 1, 'rusen' => 1, 'typ' => MYTN_PANCIER_RUSEN, 'data' => '{}' ) );
 over( 's vlakom chýba bunker', true, str_contains( $pre( 1, 'hbun1' ), 'bunker' ) );
-$BUNKER[] = 1; if ( ! mytn_bunker_ma( 1 ) ) { $wpdb->query( 'DELETE FROM ' . mytn_poz_tab() ); $wpdb->insert( mytn_poz_tab(), array( 'poz' => 'TT1', 'user_id' => 1, 'objekty' => '[{"i":1,"t":"bunker"}]' ) ); }
+$BUNKER[] = 1; if ( ! mytn_bunker_ma( 1 ) ) { $wpdb->query( 'DELETE FROM ' . mytn_poz_tab() ); $wpdb->insert( mytn_poz_tab(), array( 'poz' => 'TT1', 'user_id' => 1, 'druh' => 'depo', 'data' => '[{"i":1,"t":"bunker"}]' ) ); }
 over( 'vlak aj bunker otvoria prvých päť', array( 'hbun1', 'hbun2', 'hbun3', 'hbun4', 'hbun5' ), $pon( 1 ) );
 over( 'cudzí hráč nič', array(), $pon( 2 ) );
 over( 'sám nezačne', true, str_contains( (string) $prijmi( 'hbun1' ), 'ako strelca' ) );

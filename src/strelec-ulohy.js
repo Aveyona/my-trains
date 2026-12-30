@@ -1,5 +1,5 @@
 // Úlohy strelca vo vojenských misiách s pancierovým vlakom. Samostatne, aby src/karci.js neťahal zvyšok hry.
-/** úlohy strelca: [čo robiť teraz, tlačidlo alebo hľadanie, koľkokrát, hotovo]; kreslí ich src/karci.js. Skutočné mierenie pribudne s kanónom (src/kanon.js), ciele sú v CIELE. */
+/** úlohy strelca: [čo robiť teraz, tlačidlo alebo hľadanie, koľkokrát, hotovo]; kreslí ich src/karci.js. Úlohy, ktoré sú aj v CIELE, sa robia skutočnou streľbou (src/strelba.js), tlačidlá sú pri nich len náhrada, keď vlak kanón nemá alebo už odišiel. */
 export const STRELEC = {
   xbun11: ['Traf prvý terč.', ['Nabiť cvičný náboj', 'Zamieriť na stred', 'Vystreliť'], 3, 'Terč má dieru presne v strede.'],
   xbun12: ['Traf dva terče za sebou.', ['Nabiť', 'Zamieriť na bližší terč', 'Vystreliť', 'Znova nabiť', 'Zamieriť na vzdialený terč', 'Vystreliť'], 6, 'Oba terče sú dole.'],
@@ -16,7 +16,7 @@ export const STRELEC = {
   xbun41: ['Zhoď ľad visiaci nad koľajou.', ['Nabiť', 'Zamieriť na korene ľadu', 'Vystreliť'], 3, 'Ľad je dole.'],
   xbun42: ['Lám ľad kúsok po kúsku.', 'Vystreliť do ľadu', 4, 'Cesta je o kus dlhšia.'],
   xbun43: ['Zbúraj stenu, začni naspodku.', ['Nabiť', 'Rana naspodok', 'Nabiť', 'Rana doprostred', 'Nabiť', 'Rana navrch'], 6, 'Stena je dole.'],
-  xbun44: ['Rozohrej kanón a vyskúšaj ho.', ['Priložiť ohrievač', 'Otočiť vežou', 'Nabiť', 'Vystreliť do ľadu'], 4, 'Kanón sa zase hýbe.'],
+  xbun44: ['Rozohrej kanón a vyskúšaj ho na ľade.', ['Priložiť ohrievač', 'Otočiť vežou', 'Nabiť', 'Vystreliť do ľadu'], 4, 'Kanón sa zase hýbe.'],
   xbun51: ['Nájdi v diaľke svetlá vlaku.', { n: 8, co: 'svetlo', zle: 'sa hýbe po koľaji', dobre: 'je len pouličná lampa', kl: 'Pozrieť na ďalšie', ozn: 'To je vlak' }, 1, 'Vlak je na dohľad.'],
   xbun52: ['Traf anténu na streche lokomotívy.', ['Nabiť', 'Zamieriť na strechu', 'Vystreliť na anténu'], 3, 'Anténa je preč.'],
   xbun53: ['Zastav lokomotívu, vozne nechaj celé.', ['Nabiť', 'Zamieriť na lokomotívu', 'Prvá rana', 'Znova nabiť', 'Druhá rana'], 5, 'Lokomotíva stojí.'],
@@ -26,9 +26,9 @@ export const STRELEC = {
   xbun63: ['Dokonči cvičenie na vyradenom rušni.', ['Pozrieť, či je rušeň prázdny', 'Nabiť', 'Prvá rana', 'Znova nabiť', 'Posledná rana'], 5, 'Cvičenie je splnené.'],
   xbun64: ['Máš jediný pokus, zamier poriadne.', ['Nabiť', 'Zamieriť', 'Zadržať dych', 'Vystreliť'], 4, 'Trafené na prvý raz.'],
 };
-/** na čo sa pri úlohe strieľa: [druh cieľa pre kanon.ciel(), koľko cieľov, koľko zásahov každý vydrží] */
+/** na čo sa pri úlohe strieľa (hľadanie vozňa a svetiel tu nie je): [druh cieľa pre kanon.ciel(), koľko cieľov, koľko zásahov každý vydrží] */
 export const CIELE = {
   xbun11: ['terc', 1, 1], xbun12: ['terc', 2, 1], xbun13: ['terc', 2, 1], xbun14: ['terc', 1, 1], xbun21: ['skala', 1, 2], xbun22: ['skala', 1, 1], xbun23: ['skala', 1, 3], xbun24: ['skala', 1, 1],
-  xbun31: ['vozen', 1, 1], xbun32: ['vozen', 1, 1], xbun33: ['vozen', 1, 2], xbun34: ['vozen', 1, 1], xbun41: ['lad', 1, 1], xbun42: ['lad', 2, 2], xbun43: ['lad', 3, 1], xbun44: ['lad', 1, 1],
-  xbun51: ['rusen', 1, 1], xbun52: ['rusen', 1, 1], xbun53: ['rusen', 1, 2], xbun54: ['rusen', 1, 1], xbun61: ['terc', 2, 1], xbun62: ['lad', 1, 3], xbun63: ['rusen', 1, 2], xbun64: ['terc', 1, 1],
+  xbun32: ['vozen', 1, 1], xbun33: ['vozen', 1, 2], xbun41: ['lad', 1, 1], xbun42: ['lad', 2, 2], xbun43: ['lad', 3, 1], xbun44: ['lad', 1, 1],
+  xbun52: ['rusen', 1, 1], xbun53: ['rusen', 1, 2], xbun54: ['rusen', 1, 1], xbun61: ['terc', 2, 1], xbun62: ['lad', 1, 3], xbun63: ['rusen', 1, 2], xbun64: ['terc', 1, 1],
 };
