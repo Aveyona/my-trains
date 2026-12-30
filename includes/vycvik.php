@@ -177,6 +177,10 @@ function mytn_vycvik_po( $uid, $m, $hod, $mes, $dat ) {
 	if ( ! empty( $hod['c']['navestidla'] ) ) {
 		$zle[] = 'prejdené návestidlo Stoj';
 	}
+	$z = (int) ( $hod['c']['zastavky'] ?? 0 ) / 8; // zrážka je 8 bodov za zastávku, najviac 24
+	if ( $z > 0 ) {
+		$zle[] = $z < 2 ? 'vlak nezastavil v jednej predpísanej stanici' : 'vlak nezastavil v ' . ( $z < 3 ? 'dvoch' : 'troch alebo viacerých' ) . ' predpísaných staniciach';
+	}
 	if ( $hod['b'] < MYTN_VY_JAZDA[1] ) {
 		$zle[] = 'málo bodov za jazdu, treba ' . MYTN_VY_JAZDA[1];
 	}

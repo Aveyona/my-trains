@@ -77,6 +77,8 @@ function jazda( $km, $b, $c = array(), $d = array( 'ob' => 'narocna' ), $druh = 
 over( 'krátka jazda sa nehodnotí', array( 'nie' => 'jazda musí mať aspoň 10 km' ), jazda( 5, 90 ) );
 over( 'nákladný vlak sa nehodnotí', array( 'nie' => 'skúša sa na osobnom vlaku' ), jazda( 50, 90, array(), $d, 'naklad' ) );
 if ( $nar ) { over( 'ľahká jazda sa nehodnotí', array( 'nie' => 'jazda musí byť v náročnej obtiažnosti' ), jazda( 20, 90, array(), array( 'ob' => 'lahka' ) ) ); }
+over( 'vynechaná zastávka je neúspech aj pri 92 bodoch', array( false, array( 'vlak nezastavil v jednej predpísanej stanici' ) ), array( ( $r = jazda( 20, 92, array( 'zastavky' => 8 ) ) )['ok'], $r['zle'] ) );
+stav( array( 'n' => 0, 'j' => 1 ) );
 over( 'prejdené Stoj je neúspech aj pri 80 bodoch', array( false, array( 'prejdené návestidlo Stoj' ) ), array( ( $r = jazda( 20, 80, array( 'navestidla' => 20 ) ) )['ok'], $r['zle'] ) );
 over( 'po neúspechu treba jazdu začať znova', null, jazda( 20, 95 ) );
 v( array( 'akcia' => 'jazda' ) ); misia( 'osobak', 20, 0, 'havaria', mytn_vycvik_teraz() + 5 );
