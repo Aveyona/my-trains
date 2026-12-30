@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 0.617.0
+ * Version: 0.619.0
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '0.617.0';
+const MYTN_VERSION = '0.619.0';
 define( 'MYTN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYTN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -30,9 +30,13 @@ require_once MYTN_DIR . 'includes/farmy.php'; // farmy a misie proti nákaze
 require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
+require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
 require_once MYTN_DIR . 'includes/restart.php'; // reštart misie za polovicu ceny odomknutia
 require_once MYTN_DIR . 'includes/banka.php'; // pôžičky od banky
+require_once MYTN_DIR . 'includes/centrala.php'; // centrálna banka v Bratislave, podnik s podielmi
+require_once MYTN_DIR . 'includes/centrala-misie.php'; // tri misie s prevozom peňazí a zlata do banky
+require_once MYTN_DIR . 'includes/obchod.php'; // obchodovanie medzi hráčmi a posielanie eur
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/bohati.php'; // rebríček najbohatších hráčov
 require_once MYTN_DIR . 'includes/online.php';
@@ -54,6 +58,7 @@ require_once MYTN_DIR . 'includes/grafikony.php';
 require_once MYTN_DIR . 'includes/havarie.php';
 require_once MYTN_DIR . 'includes/kanon.php'; // náboje, výstrely a strelec pancierového vlaku
 require_once MYTN_DIR . 'includes/nicenie.php'; // zásahy kanónom
+require_once MYTN_DIR . 'includes/autovlak.php'; // zrážka vlaku s autom, ktoré šoféruje hráč
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
 require_once MYTN_DIR . 'includes/mimoriadnosti.php';
@@ -69,6 +74,7 @@ require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách pancierových vlakov
+require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
 require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
 require_once MYTN_DIR . 'includes/hry-stanice.php'; // snooker a Ružomberský byt v stanici Ružomberok
@@ -77,6 +83,7 @@ require_once MYTN_DIR . 'includes/drezina-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
+require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
 require_once MYTN_DIR . 'includes/cestujuci.php'; // kontrola lístka a pokuta
 require_once MYTN_DIR . 'includes/noviny.php';
@@ -110,6 +117,8 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-chyby.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
 	require_once MYTN_DIR . 'includes/admin-banka.php';
+	require_once MYTN_DIR . 'includes/admin-centrala.php';
+	require_once MYTN_DIR . 'includes/admin-obchod.php';
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc
@@ -125,6 +134,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-akcie.php';
 	require_once MYTN_DIR . 'includes/admin-ekonomika.php';
 	require_once MYTN_DIR . 'includes/admin-kanon.php';
+	require_once MYTN_DIR . 'includes/admin-autovlak.php';
 	require_once MYTN_DIR . 'includes/admin-dennik.php';
 	require_once MYTN_DIR . 'includes/admin-hermes.php';
 	require_once MYTN_DIR . 'includes/admin-ponuka.php';

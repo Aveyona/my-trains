@@ -170,13 +170,17 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 			return array( 'ok' => true, 'bez' => 1 );
 		}
 		$x = mytn_skrinka_sucet( $uid, $now, 25 );
+		if ( function_exists( 'mytn_av_vlaku' ) && mytn_av_vlaku( $uid, $now ) ) { // do cesty vošlo auto iného hráča: platí len to, čo zaznamenala čierna skrinka
+			update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'hrac' => 1, 'huk' => 1, 'nad' => $x ? $x['nad'] : 0, 'cer' => $x && $x['stoj'] ? 1 : 0 ) ) );
+			return array( 'ok' => true );
+		}
 		update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'huk' => empty( $in['huk'] ) ? 0 : 1, 'nad' => max( min( 200, max( 0, (int) ( $in['nad'] ?? 0 ) ) ), $x ? $x['nad'] : 0 ), 'cer' => ! empty( $in['cer'] ) || ( $x && $x['stoj'] ) ? 1 : 0 ) ) );
 		return array( 'ok' => true );
 	}
 	if ( ! is_array( $s ) || ! delete_user_meta( $uid, 'mytn_zrazka' ) ) {
 		return new WP_Error( 'zrazka', 'Túto zrážku server nemá zapísanú.', array( 'status' => 409 ) );
 	}
-	$s['brz']  = ! empty( $in['brz'] );
+	$s['brz']  = ! empty( $in['brz'] ) || ! empty( $s['hrac'] );
 	$s['utek'] = $ut || ! empty( $in['utek'] );
 	if ( 'clovek' !== $co ) { // počas jednej nehody mohol vlak zraziť aj chodca, inak platí prvé hlásenie
 		$co = $s['co'];

@@ -1,5 +1,5 @@
 // Ľudia, ktorí dávajú odchod. Sprievodca (rola vlak) po nástupe zamáva zeleným terčíkom, zapíska a nastúpi, potom sa zatvoria dvere.
-// Výpravca (rola stanica) je len v staniciach: stojí pri budove, sleduje vlaky a nemá terčík. Na zastávkach nie je.
+// Výpravca (rola stanica) je len v staniciach: keď ide vlak, vyjde z budovy, sleduje ho, zakýva mu a vráti sa dnu. Terčík nemá, na zastávkach nie je.
 import * as THREE from 'three';
 import { sprievodca } from './modely/vagony/ludia.js';
 
@@ -10,7 +10,7 @@ export class Vypravca {
     Object.assign(this, { scene, ces, world, net, povel, spr, vlak: !spr, q: null, st: -1, t: 0, T: null, gen: -1 }); const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.G = [sprievodca(m, { ciapka: 0xc41616, hore: 0x18233d, dole: 0x141b30, prazdne: 1 }), sprievodca(m, { vypravka: 1 })]; for (const g of this.G) { g.visible = false; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); }
   }
-  reset() { this.q = null; this.st = -1; this.T = null; for (const g of this.G) g.visible = false; }
+  reset() { this.q = this.mi = null; this.vonku = false; this.mavaj = 0; if (this.vd) this.vd.clear(); this.st = -1; this.T = null; for (const g of this.G) g.visible = false; }
   /** nástupištia pri okienku rušňa: [{ s: strana, p, u, o, W }]; flip = predné stanovište */
   okna(body, flip) {
     const v = this._v || (this._v = new THREE.Vector3()), o = []; body.updateMatrixWorld(true); for (const s of [1, -1]) { v.set(s * 2.35, 0, -6.62 * flip).applyMatrix4(body.matrixWorld); const x = v.x, z = v.z; for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > this.ces.os(p).L + 80) continue; const n = this.ces.naPerone(p, x, z, 0.8); if (!n || Math.abs(this.ces.miesto(p, n[0], 0).y - body.position.y) > 1.3) continue; v.set(s * 2.35, 0, 14 * flip).applyMatrix4(body.matrixWorld); const k = this.ces.naPerone(p, v.x, v.z, 3); o.push({ s, p, u: n[0], o: n[1], W: n[2], dz: k ? Math.sign(k[0] - n[0]) || 1 : 1 }); break; } } return o;
@@ -48,17 +48,33 @@ export class Vypravca {
     }
     q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.4; q.ruka += (zdvih - q.ruka) * Math.min(1, dt * 5); const g = this.G[1]; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t, q.ruka, mava, piska);
   }
-  /** výpravca: stojí pri staničnej budove a hlavou aj telom sleduje vlak, ktorý je najbližšie; vlaky nevypravuje */
-  dozera(st, vl, dt) {
-    const n = this.ces.chodci.lines.length + ':' + this.world.buildings.length; if (!this.q || (this.kde !== n && this.t > 0)) { this.kde = n; const d = this.priBudove(st); if (d) this.q = Object.assign(this.q || { a: Math.random() * 6, w: 0, f: 0 }, d); } const q = this.q, g = this.G[0]; this.G[1].visible = false; g.visible = !!q; if (!q) return;
-    let b = null, m = 260; for (const e of vl) { const p = e.body.position, d = Math.hypot(p.x - q.x, p.z - q.z); if (d < m) { m = d; b = p; } } // čelo vlaku, inak sa pozerá na koľaje a občas sa rozhliadne
-    const a = b ? Math.atan2(-(b.x - q.x), -(b.z - q.z)) : q.von + Math.sin(this.t * 0.12) * 0.7; let r = a - q.von; while (r > Math.PI) r -= 6.283185; while (r < -Math.PI) r += 6.283185; this.ces.natoc(q, q.von + Math.max(-1.25, Math.min(1.25, r)), dt * 1.6); g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(0, 0, this.t);
+  /** ide tadiaľto vlak? [prichádza alebo práve prechádza, najbližší vlak, komu zakývať]; stojaci vlak výpravcu drží vonku len chvíľu */
+  prechod(q, vl, dt) {
+    const D = this.vd || (this.vd = new Map()), je = new Set(); let ide = false, b = null, m = 260; for (const e of vl) { const p = e.body.position, d = Math.hypot(p.x - q.x, p.z - q.z), v = Math.abs(e.v); if (d > 900) continue; je.add(e.id); let z = D.get(e.id); if (!z) D.set(e.id, (z = { d, k: 0, st: 0 })); if (Math.abs(d - z.d) > 0.02) z.bl = d < z.d; z.d = d; if (d < m) { m = d; b = p; }
+      if (v > 0.5) { z.st = 0; if (d < 170 || (z.bl && d < v * 24)) ide = true; if (z.bl && d < Math.max(45, v * 3.2) && !z.k) { z.k = 1; this.mavaj = 4.2; } if (d > 320) z.k = 0; } else if (d < 170 && (z.st += dt) < 50 && this.vonku) ide = true; }
+    for (const id of D.keys()) if (!je.has(id)) D.delete(id); return [ide, b];
   }
-  /** pred stenou budovy smerom ku koľajam, bokom od vchodu; bez budovy na nástupišti */
+  /** výpravca: keď sa blíži vlak, vyjde z budovy, postaví sa na spevnenú plochu, vlak sleduje a zakýva mu, potom sa vráti dnu; vlaky nevypravuje */
+  dozera(st, vl, dt) {
+    const n = this.ces.chodci.lines.length + ':' + this.world.buildings.length + ':' + (this.world.dlazby || []).length, g = this.G[0]; this.G[1].visible = false; if (!this.mi || this.kde !== n) { this.kde = n; const d = this.priBudove(st); if (d) { this.mi = d; if (this.q && !this.q.cesta) { this.q.x = d.x; this.q.z = d.z; this.q.y = d.y; } } } const M = this.mi; if (!M) { this.q = null; g.visible = false; return; }
+    let [ide, b] = this.prechod(M, vl, dt); { const p = this.hrac && this.hrac(); if (p && Math.hypot(p.x - M.x, p.z - M.z) < 25) { ide = true; if (!b && Math.hypot(p.x - M.x, p.z - M.z) < 6) b = p; } } /* k hráčovi, ktorý príde pešo, vyjde tiež */ if (ide) this.pokoj = 0; else this.pokoj = (this.pokoj || 0) + dt; const dv = M.dv, chce = !dv || ide || (this.vonku && this.pokoj < 5); let q = this.q;
+    if (chce && !q) { q = this.q = { a: M.von, w: 0, f: 0, ruka: 0, r: 1.5, x: dv ? dv[0] : M.x, z: dv ? dv[1] : M.z, y: M.y }; this.mavaj = 0; } if (!q) { g.visible = false; return; } g.visible = true; this.vonku = chce;
+    const [X, Z] = chce ? [M.x, M.z] : dv, dx = X - q.x, dz = Z - q.z, d = Math.hypot(dx, dz), hov = q.hov > 0; if (hov) q.hov -= dt; q.v = 0; q.cesta = d > 0.05;
+    if (d > 0.05 && !hov) { const k = Math.min(1, q.r * dt / d); q.x += dx * k; q.z += dz * k; q.v = 1; this.ces.natoc(q, Math.atan2(-dx, -dz), dt * 7); q.y += (this.ces.zem(q.x, q.z, q.y) - q.y) * Math.min(1, dt * 9); if (this.mavaj > 0) this.mavaj = Math.max(this.mavaj, 3); }
+    else if (!chce && !hov) { this.q = null; this.vonku = false; g.visible = false; return; }
+    else if (!hov) { const a = b ? Math.atan2(-(b.x - q.x), -(b.z - q.z)) : M.von + Math.sin(this.t * 0.12) * 0.7; let r = a - M.von; while (r > Math.PI) r -= 6.283185; while (r < -Math.PI) r += 6.283185; this.ces.natoc(q, M.von + Math.max(-1.25, Math.min(1.25, r)), dt * 2.4); } // čelo vlaku, inak koľaje
+    const kyva = !q.v && !hov && this.mavaj > 0; if (kyva) this.mavaj -= dt; q.ruka += ((kyva ? 1 : 0) - q.ruka) * Math.min(1, dt * 5); q.w += (q.v - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 6.6; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t);
+    const R = g.userData.ruky[1].rotation; if (q.ruka > 0.02) R.x += (2.75 - R.x) * q.ruka; R.z = Math.sin(this.t * 6) * 0.38 * q.ruka;
+  }
+  /** miesto pri stene staničnej budovy, najradšej na dlažbe alebo nástupišti, s výhľadom na koľaje: { x, z, y, von: natočenie, dv: miesto pri stene, odkiaľ vychádza }; bez budovy na nástupišti (bez dv) */
   priBudove(st) {
-    const d = this.doma(st); if (!d) return null; const p = this.ces.miesto(d.p, d.u, 0, {}), B = this.world.buildings.filter((b) => b.st === st).sort((a, b) => b.r - a.r)[0], vnutri = (x, z) => this.world.buildings.some((b) => { if (Math.hypot(b.c[0] - x, b.c[1] - z) > b.r + 3) return false; let v = false; const P = b.pts; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) v = !v; return v; });
-    if (B) { const C = this.ces.vchod(d.p).cesta, w = this.ces.stena(B, ...(C ? C[C.length - 1] : [p.x, p.z])); { let m = 1e9; for (const r of this.ces.os(d.p).O) { const e = Math.hypot(r.x - w[0], r.z - w[1]); if (e < m) { m = e; p.x = r.x; p.z = r.z; p.y = r.y; } } } const dx = p.x - w[0], dz = p.z - w[1], l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; const naD = (x, z) => (this.world.dlazby || []).some(({ ob: [X, Z, a, b, u0, u1, v0, v1] }) => { const e = x - X, f = z - Z, u = e * a + f * b, v = -e * b + f * a; return u > u0 + 0.4 && u < u1 - 0.4 && v > v0 + 0.4 && v < v1 - 0.4; }); for (const dl of [1, 0]) for (const od of [2.2, 1.4, 3.2]) for (const k of [2.6, -2.6, 0, 5, -5]) { const x = w[0] + ux * od - uz * k, z = w[1] + uz * od + ux * k; if (dl && !naD(x, z)) continue; if (l < 80 && l > od && this.net.near(x, z, 4) > 2.6 && !vnutri(x, z)) return { x, z, y: this.ces.zem(x, z, p.y), von: Math.atan2(-ux, -uz) }; } }
-    const q = this.ces.miesto(d.p, d.u, d.o, {}), k = this.ces.miesto(d.p, d.u, d.o + 1, {}); return { x: q.x, z: q.z, y: q.y, von: Math.atan2(-(k.x - q.x), -(k.z - q.z)) };
+    const d = this.doma(st); if (!d) return null; const { ces, net, world } = this, p = ces.miesto(d.p, d.u, 0, {}), P = world.platforms.filter((q) => q.st === st && q.rows.length > 1), D = (world.dlazby || []).map((q) => q.ob); let n = null;
+    const vnutri = (x, z) => world.buildings.some((b) => { if (Math.hypot(b.c[0] - x, b.c[1] - z) > b.r + 3) return false; let v = false; const B = b.pts; for (let i = 0, j = B.length - 1; i < B.length; j = i++) if ((B[i][1] > z) !== (B[j][1] > z) && x < (B[j][0] - B[i][0]) * (z - B[i][1]) / (B[j][1] - B[i][1]) + B[i][0]) v = !v; return v; });
+    const dlazba = (x, z) => D.some(([X, Z, a, b, u0, u1, v0, v1]) => { const e = x - X, f = z - Z, u = e * a + f * b, v = -e * b + f * a; return u > u0 + 0.4 && u < u1 - 0.4 && v > v0 + 0.4 && v < v1 - 0.4; }) || P.some((q) => ces.naPerone(q, x, z, -0.5));
+    for (const b of world.buildings) { if (b.st !== st || b.pts.length < 3) continue; for (let i = 0; i < b.pts.length; i++) { const a = b.pts[i], c = b.pts[(i + 1) % b.pts.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 4) continue; const ex = (c[0] - a[0]) / L, ez = (c[1] - a[1]) / L;
+      for (let u = 1.5; u < L - 1; u += 2.5) for (const s of [1, -1]) for (const od of [1.8, 1.2]) { const wx = a[0] + ex * u, wz = a[1] + ez * u, nx = -ez * s, nz = ex * s, x = wx + nx * od, z = wz + nz * od, k = net.near(x, z, 26); if (k < 2.7 || k > 25) continue; const dl = dlazba(x, z), m = k - Math.min(20, b.r) * 0.6 - (dl ? 14 : 0) + Math.abs(u / L - 0.5) * 6; if (n && n.m <= m) continue; if (net.near(x + nx * 2, z + nz * 2, 30) > k - 1.5 || vnutri(x, z) || vnutri(wx + nx * 0.4, wz + nz * 0.4)) continue; const y = ces.zem(x, z, p.y); if (Math.abs(y - p.y) > 1.6 || [-1.2, 1.2].some((q) => Math.abs(ces.zem(x + ex * q, z + ez * q, y) - y) > 0.25)) continue; n = { m, x, z, y, von: Math.atan2(-nx, -nz), dv: [wx - nx * 0.5, wz - nz * 0.5], nx, nz }; } } }
+    if (n) { const { x, z, nx, nz } = n; for (let e = 0.4; e < 9; e += 0.4) { const a = x + nx * e, c = z + nz * e; if (net.near(a, c, 5) < 3.1 || vnutri(a, c) || !dlazba(a, c) || Math.abs(ces.zem(a, c, n.y) - n.y) > 0.2) break; n.x = a; n.z = c; } return n; } // bližšie ku koľaji, len po dlažbe a nástupišti
+    const q = ces.miesto(d.p, d.u, d.o, {}), k = ces.miesto(d.p, d.u, d.o + 1, {}); return { x: q.x, z: q.z, y: q.y, von: Math.atan2(-(k.x - q.x), -(k.z - q.z)) };
   }
   /** miesto pri vlaku: pár metrov za okienkom, aby naň rušňovodič videl */
   ku(s, d = 8.5) { if (s.dv) d = Math.max(2, d - 6.5); const L = this.ces.os(s.p).L; let u = s.u + s.dz * d; if (u < 1 || u > L - 1) u = Math.max(1, Math.min(L - 1, u)); return u; }

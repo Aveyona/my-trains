@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { cislo } from './plan-aut.js';
 import { Zasah } from './zasah.js';
 import { Clen } from './clen.js';
+import { tazke } from './vrak-auta.js';
 
 export const DRUHY_N = ['auto', 'autobus', 'nakladne', 'motorka', 'traktor', 'clovek'];
 const dl = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
@@ -62,7 +63,7 @@ export class Nehody {
       if (D === null || D < brz * 0.9) { g.uNehody = 0; continue; } /* už by nezastavil, alebo ide inam */ if (g.uNehody || D < brz + 130) { g.uNehody = 1; g.nudza = t + 2500; } }
   }
   /** vrak odvezie odťahovka; väčšie vozidlá sa na ňu nezmestia, tie zmiznú až v diaľke alebo po čase */
-  naOdtah(c) { if (!c || !c.zr || this.odt || [3, 4, 9].includes(c.k)) return; c.zr.drz = 1; this.odt = { c, t: this.T + 16, k: 0, z: null }; }
+  naOdtah(c) { if (!c || !c.zr || this.odt || tazke(c.k) || c.k === 12) return; c.zr.drz = 1; this.odt = { c, t: this.T + 16, k: 0, z: null }; }
   zrusOdt() { const o = this.odt; if (!o) return; if (o.z) o.z.reset(); if (o.c.zr) { o.c.zr.drz = 0; if (o.k > 0) o.c.dead = true; } this.odt = null; }
   krokOdt(dt) {
     const o = this.odt; if (!o) return; const c = o.c; if (c.dead || !c.zr || Math.hypot(c.x - this.h.center.x, c.z - this.h.center.z) > 1200) return this.zrusOdt(); if (!o.z) { if (this.T < o.t) return; const k = { plan: [], tymy: [] }; this.tim(k, 'odtah', 'odtah', { ...this.bod(c.x, this.h.ces.zem(c.x, c.z, c.y), c.z, c.a, 1.2), cesta: o.zle ? null : this.h.cars.priCeste(c.x, c.z) }, 0); for (const q of k.plan) q.f(); o.z = k.tymy[0]; const A = o.z.A; if (!A || !A.g || !A.S) { /* sem sa autom nedostane, skúsi iné miesto */ (o.zle = o.zle || []).push([A.x, A.z]); o.z.reset(); o.z = null; o.t = this.T + 0.3; if (o.zle.length > 9) this.zrusOdt(); } return; }
@@ -100,12 +101,12 @@ export class Nehody {
   async odmena() { const v = this.vys; try { await this.z; const r = await this.h.api({ akcia: 'udalost', typ: 'uviaznute' }); if (v) { v.odm = `+${r.peniaze} €, +${r.xp} XP, +${r.body} bodov`; v.t = this.T + 9; } if (r.profil) this.h.profil(r.profil); this.kresli(); } catch (e) { void e; } }
 
   // ---------------------------------------------------------------- nehody ostatných hráčov
-  /** pre server: [dĺžka, šírka, druh, natočenie], kým na mieste pracujú tímy */
-  poloha() { const n = this.n; if (!n || n.faza !== 'zasah') return null; const r = this.h.net.raw; return [+(r.lon + n.x / r.kx).toFixed(6), +(r.lat - n.z / r.ky).toFixed(6), DRUHY_N.indexOf(n.co), +((n.a || 0) % 6.2832).toFixed(2)]; }
+  /** pre server: [dĺžka, šírka, druh, natočenie, model auta, farba, semeno, tvar vraku 4×], kým na mieste pracujú tímy */
+  poloha() { const n = this.n; if (!n || n.faza !== 'zasah') return null; const r = this.h.net.raw; return [+(r.lon + n.x / r.kx).toFixed(6), +(r.lat - n.z / r.ky).toFixed(6), DRUHY_N.indexOf(n.co), +((n.c ? n.c.a : n.a || 0) % 6.2832).toFixed(2), ...(n.c && n.c.vrk ? [n.c.k, n.c.c, Math.abs((n.c.h || 1) % 9973), ...n.c.vrk.U.map((q) => +q.toFixed(2))] : [])]; }
   ini(dt) {
     const on = this.h.online(), { net, center, S, cars } = this.h, je = new Set(); if (on && S.run) for (const q of on.hraci) {
       const p = q.d && q.d.neh; if (!p || q.id === on.cfg.id || on.vek(q) > 25) continue; const X = net.X(p[0] * 1e7), Z = net.Z(p[1] * 1e7); if (Math.hypot(X - center.x, Z - center.z) > 900) continue; je.add(q.id); if (this.cudzie.has(q.id)) continue; const y = this.h.ces.zem(X, Z, net.yNear(X, Z, 60) ?? center.y), k = { plan: [], tymy: [] }, d = this.bod(X, y, Z, p[3], 1.2), auto = p[2] < 5; this.cudzie.set(q.id, k);
-      if (auto && !cars.cars.some((c) => c.zr && Math.hypot(c.x - X, c.z - Z) < 12)) { const c = { k: { 1: 4, 2: 3, 3: 11, 4: 12 }[p[2]] || 0, x: X, y: y + 0.02, z: Z, a: p[3], r: 0, p: 0, v: 0, c: 0x8a9096, nc: 0xe9eaec, zr: { stoji: 1, t: 0, vx: 0, vy: 0, vz: 0, drz: 1 } }; cars.cars.push(c); k.c = c; }
+      if (auto && !cars.cars.some((c) => c.zr && Math.hypot(c.x - X, c.z - Z) < 12)) { const c = { k: p[4] ?? ({ 1: 4, 2: 3, 3: 11, 4: 12 }[p[2]] || 0), h: p[6] || 1, x: X, y: y + 0.02, z: Z, a: p[3], r: 0, p: 0, v: 0, c: p[5] ?? 0x8a9096, nc: 0xe9eaec, zr: { stoji: 1, t: 0, vx: 0, vy: 0, vz: 0, drz: 1 } }; cars.cars.push(c); if (p.length > 10) this.h.vraky().zo(c, p.slice(7, 11)); k.c = c; }
       this.tim(k, 'zachranka', 'lekar', { ...d, z: -2.6 }, 0.5); this.tim(k, 'policia', 'hliadka', { ...d, z: 5 }, 2); if (auto) this.tim(k, 'hasici', 'vrak', d, 4);
     }
     for (const [id, k] of this.cudzie) { this.casovac(k); for (const z of k.tymy) z.krok(dt); if (!je.has(id)) { if (!k.von) { k.von = 1; this.odvolaj(k); for (const z of k.tymy) z.odidi(false); if (k.c) { k.c.zr.drz = 0; k.c.zr.t = 240; } } if (k.tymy.every((z) => !z.G)) this.cudzie.delete(id); } }

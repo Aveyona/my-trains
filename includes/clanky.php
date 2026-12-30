@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'autom-a-taxikom-po-slovensku', 'v' => '0.618.0', 't' => 'Autom a taxíkom po Slovensku', 'p' => 'Pri stanici si môžeš sadnúť do auta alebo sa nechať odviezť taxíkom.', 'i' => array( 'auto', 'Taxík v uliciach Liptovského Mikuláša.' ), 'o' => array(
+			'Keď si pešo, príď na parkovisko pri stanici k niektorému autu a sadni si za volant. Šoféruješ po skutočných cestách podľa mapy OpenStreetMap, od diaľnice až po ulice v obci.',
+			'Navigácia ťa dovedie k stanici, ktorú si vyberieš. Diaľnice a cesty prvej až tretej triedy z celého Slovenska má hra uložené, menšie cesty a krajina sa pripravujú počas jazdy.',
+			array( 'Cez koľaje sa dá prejsť len na priecestí, spustené závory auto nepustia.', 'Pri väčších staniciach stojí taxík. Vyberieš stanicu, zaplatíš hernými eurami a taxikár ťa odvezie. Cestu môžeš aj preskočiť.', 'Auto, z ktorého vystúpiš, ostane stáť tam, kde si ho nechal.' ),
+			'Ďaleko od tratí je krajina zatiaľ jednoduchšia, presné budovy a objekty sú len popri železnici.',
+		), 'k' => 'Zvoľ v Jazde online Cestujúci, začni v stanici Liptovský Mikuláš a choď na parkovisko.' ),
 		array( 's' => 'krajsi-ludia-na-trati', 'v' => '0.611.0', 't' => 'Krajší ľudia na staniciach aj vo vlaku', 'p' => 'Postavy v hre majú nové tváre, vlasy aj oblečenie.', 'i' => array( 'ludia', 'Nové postavy v zime a v lete, kvalita PC Ultra.' ), 'o' => array(
 			'Ľudia na nástupištiach a uliciach dostali nové tváre, účesy, brady a okuliare. Oblečenie má vzory a farby, takže dav na stanici už nevyzerá ako niekoľko opakujúcich sa figúrok.',
 			'Najjemnejšie postavy uvidíš v kvalite PC Ultra. Na telefóne a slabšom počítači sú jednoduchšie, aby hra bežala plynulo.',
