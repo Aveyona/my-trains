@@ -5,7 +5,7 @@
  * c = kapitola => koľko častí prečítal, r = kedy začal čítať poslednú časť, t = kapitola => array( najlepší výsledok v %, pokusy ), q = rozbehnutý test,
  * n = neúspechy na záverečnej skúške, pis a ust = čas úspešnej časti, j = od kedy beží skúšobná jazda, jp = zápis o poslednej jazde, ok = kedy získal preukaz.
  * Kurz výpravcu (kz = 'v') má učivo v data/vycvik/vypravca/*.txt, stav v mytn_vypravca a namiesto jazdy skúšku na cvičnom pulte (includes/vycvik-pult.php); cv = kedy zvládol cvičenie na pulte.
- * Zámok misií pre hráčov bez výcviku je v nastavení mytn_vycvik_nast a predvolene je VYPNUTÝ. Kto výcvik dokončí, má všetky oprávnenia vždy.
+ * Zámok misií pre hráčov bez výcviku je v nastavení mytn_vycvik_nast a pri prvom spustení sa zapne pre nových hráčov. Kto výcvik dokončí, má všetky oprávnenia vždy.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -94,6 +94,10 @@ function mytn_vycvik_ma( $uid ) {
 /** zap = zámok platí, stari = hráči s misiou dokončenou pred zapnutím výcvik nepotrebujú, od = kedy bol zapnutý. */
 function mytn_vycvik_nast() {
 	$n = get_option( 'mytn_vycvik_nast' );
+	if ( ! is_array( $n ) ) { // prvé spustenie: zámok platí pre nových hráčov (rozhodol majiteľ 30. 12. 2026), kto dovtedy dokončil misiu, výcvik nepotrebuje
+		$n = array( 'zap' => 1, 'stari' => 1, 'od' => mytn_vycvik_teraz(), 'vypr' => 1 );
+		update_option( 'mytn_vycvik_nast', $n, true );
+	}
 	return ( is_array( $n ) ? $n : array() ) + array( 'zap' => 0, 'stari' => 1, 'od' => 0, 'vypr' => 0 );
 }
 

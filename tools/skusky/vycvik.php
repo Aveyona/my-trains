@@ -85,7 +85,12 @@ over( 'zavinená nehoda je neúspech', array( 0, 2, array( 'zavinená nehoda' ) 
 
 // zámok misií
 $wpdb->query( 'DELETE FROM wp_mytn_misie' );
-over( 'zámok je predvolene vypnutý', array( false, null ), array( mytn_vycvik_zamok( 1 ), mytn_vycvik_chyba( 1, 'rychlik' ) ) );
+unset( $OPT['mytn_vycvik_nast'] ); $n = mytn_vycvik_nast();
+over( 'po vydaní sa zámok zapne pre nových a čas zapnutia sa už nemení', array( 1, 1, 1, true, $n ), array( $n['zap'], $n['stari'], $n['vypr'], $n['od'] >= $teraz, mytn_vycvik_nast() ) );
+over( 'po vydaní: nový hráč má zámok', true, mytn_vycvik_zamok( 1 ) );
+misia( 'osobak', 20, 50 ); over( 'po vydaní: kto už dokončil misiu, zámok nemá', false, mytn_vycvik_zamok( 1 ) ); $wpdb->query( 'DELETE FROM wp_mytn_misie' );
+$OPT['mytn_vycvik_nast'] = array( 'zap' => 0 );
+over( 'vypnutý zámok nič nebráni', array( false, null ), array( mytn_vycvik_zamok( 1 ), mytn_vycvik_chyba( 1, 'rychlik' ) ) );
 $OPT['mytn_vycvik_nast'] = array( 'zap' => 1, 'stari' => 1, 'od' => $teraz );
 over( 'zapnutý zámok: nový hráč len osobné vlaky a servis', array( true, true, true, false ), array( mytn_vycvik_zamok( 1 ), is_wp_error( mytn_preukaz_chyba( 1, 'rychlik' ) ), is_wp_error( mytn_preukaz_chyba( 1, 'posun' ) ), is_wp_error( mytn_preukaz_chyba( 1, 'osobak' ) ) ) );
 misia( 'osobak', 20, 50 );
