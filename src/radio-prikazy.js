@@ -53,7 +53,7 @@ export const PRIKAZY = [
     odp: (c) => ({ t: tu(c, `rozumiem. ${c.stoji ? 'Zostaňte stáť, kým nebude trať voľná.' : 'Zastavte pred ňou, ak to stihnete.'} Upozorním ostatné vlaky.`), opak: c.stoji ? 'Rozumiem, stojím.' : 'Rozumiem, brzdím.', robi: 'prekazka' }) },
   { id: 'cuvanie', n: 'Požiadať o cúvanie', kedy: (c) => jazda(c) && c.stoji && !c.posun && !(c.cp && c.cp.zav), text: (c) => volam(c, 'žiadam o povolenie cúvať.'),
     odp: (c) => { const z = c.za || { d: 0, co: '' }, m = Math.min(CUV, Math.floor((z.d - VOLNO_CUV) / 50) * 50); return m < 50 ? { t: tu(c, `cúvať nemôžete, za vami ${z.co === 'koniec koľaje' ? 'je koniec koľaje' : z.co ? 'stojí alebo ide ' + z.co : 'nie je voľno'}.`), opak: 'Rozumiem, necúvam.' } : { t: tu(c, `cúvanie dovolené, najviac ${m} m, rýchlosťou do 20 km/h. Potom zastavte.`), opak: `Rozumiem, cúvam najviac ${m} m.`, robi: 'cuvanie', m }; } },
-  { id: 'posun', n: 'Požiadať o posun', kedy: (c) => jazda(c) && c.stoji && !!c.vStanici && !c.cp && !c.posun, text: (c) => volam(c, `žiadam o posun v stanici ${c.stanica}.`),
+  { id: 'posun', n: 'Požiadať o posun', kedy: (c) => jazda(c) && c.plne && c.stoji && !!c.vStanici && !c.cp && !c.posun, text: (c) => volam(c, `žiadam o posun v stanici ${c.stanica}.`),
     odp: (c) => (c.vozne ? { t: tu(c, 'posun dovolím, keď odpojíte svoje vozne.'), opak: 'Rozumiem.' } : { t: tu(c, 'posun dovolený. Riaďte sa pokynmi posunovača.'), opak: 'Rozumiem, posun dovolený.', robi: 'posun' }) },
   { id: 'skuska', n: 'Skúška spojenia', kedy: (c) => c.bezi, text: (c) => volam(c, 'skúška spojenia. Ako ma počujete?'), odp: (c) => ({ t: tu(c, 'počujem vás dobre.') }) },
 ];

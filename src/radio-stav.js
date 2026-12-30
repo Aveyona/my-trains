@@ -17,7 +17,7 @@ export function kedyUvolni(graf, cislo, now) {
 
 export function stav(h, now = Date.now()) {
   const { S, I } = h, on = h.online(), cp = (S.online && on && on.cp) || null, graf = h.graf(), n = h.navest.najblizsie, p = h.ai.pred, st = I.st && h.net.stations[I.st.i], vSt = S.stopped >= 0 ? h.net.stations[S.stopped] : null;
-  const c = { now, vlak: h.meno(), kto: (on && on.dispecer && on.dispecer.meno) || '', zivy: !!(on && on.dispecer && on.rezim === 'online'), v: Math.abs(S.v) * 3.6, stoji: Math.abs(S.v) < 0.05, bezi: !!S.run && !S.sleduj, priprava: !!(h.start && h.start.k), vozne: h.vlak.voz.length,
+  const c = { now, vlak: h.meno(), kto: (on && on.dispecer && on.dispecer.meno) || '', zivy: !!(on && on.dispecer && on.rezim === 'online'), v: Math.abs(S.v) * 3.6, stoji: Math.abs(S.v) < 0.05, bezi: !!S.run && !S.sleduj, plne: !!S.plne && !S.online, priprava: !!(h.start && h.start.k), vozne: h.vlak.voz.length,
     vStanici: vSt ? vSt.name : '', stanica: vSt ? vSt.name : st ? st.name : h.st(), dalsia: st ? { meno: st.name, d: Math.max(0, I.st.d), zast: !!st.halt, i: I.st.i } : null, vedlajsia: false,
     nav: n ? { stav: n.stav, d: n.d, pre: n.pre || '', kedy: n.stav === 'stoj' ? kedyUvolni(graf, n.pre, now) : 0 } : null, pred: p ? { d: p.d, cislo: p.cislo, oproti: !!p.oproti, v: p.v * 3.6, vrak: !!p.vrak } : null,
     cp: null, por: '', zan: null, hav: null, zver: !!(h.zverT && (h.zverT.bezi || h.zverT.pozor)), udal: !!(h.udal && h.udal.bezi), hmla: !!(h.pocasie && h.pocasie.a && h.pocasie.a.vis < 1000), posun: !!(h.posunU && h.posunU.akt), klud: h.klud ? h.klud() : true, havaria: !!S.havaria };
