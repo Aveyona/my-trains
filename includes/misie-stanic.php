@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Stanice, ktorých misie odomyká podiel: kto 'ja' = vlastný podiel, 'niekto' = stačí podiel ktoréhokoľvek hráča; id = misie z administrácie, dvaja = tie, ktoré sa hrajú vo dvojici. */
 const MYTN_MISIE_PODIEL = array(
-	'Čierny Balog'      => array( 'n' => 'Karčiho misie', 'kto' => 'ja', 'id' => array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4' ), 'dvaja' => array() ),
+	'Čierny Balog'      => array( 'n' => 'Karčiho misie', 'kto' => 'ja', 'id' => array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4', 'hkarci5', 'hkarci6' ), 'dvaja' => array() ),
 	'Liptovský Mikuláš' => array( 'n' => 'Opravárske misie', 'kto' => 'niekto', 'id' => array( 'hmik1', 'hmik2', 'hmik3', 'hmik4', 'hmik5', 'hmik6' ), 'dvaja' => array( 'hmik4', 'hmik5', 'hmik6' ) ),
 );
 
