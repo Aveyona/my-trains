@@ -215,7 +215,7 @@ import { nabite } from './fanusikovia-ulohy.js';
 import { maFarmuDvaja, FarmaMisia, farmaZmena } from './farmy-misia.js';
 import { bezPrekazok, obtiaznost } from './obtiaznost.js';
 import { navodPrekazky } from './navod-prekazky.js';
-import { kotula, vpredu } from './navod.js';
+import { kotula, predo } from './navod.js';
 import { cielMisie } from './ciel-misie.js';
 import { Bdelost } from './bdelost.js';
 import { dlzka, vCeste } from './zaciatok.js';
@@ -1022,7 +1022,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     if (m) { navest.minule = null; if (online && online.cp) online.cp.odch = 0; if (m.stav === 'stoj' && now - m.od > 1500 && Math.abs(S.v) > 0.8) { e.cervena = now; e.stoj = 1; toast('Prešiel si návestidlo <b>Stoj</b>. Okamžite zastav!', 'bad'); snd.beep(700, 0.6); } } if (e.cervena && now - e.cervena > 3e5) e.cervena = 0; if (Math.abs(S.v) < 0.05) e.stoj = 0; /* e.stoj číta návod, kým vlak nezastaví */
     { const q = ai.pred; if (q && !q.vrak && q.v < 0.3 && q.d < 160 && q.d > 3 && Math.abs(S.v) > 0.3 && S.kVlaku !== q.id) { S.kVlaku = q.id; toast(`Pred tebou stojí <b>${esc(q.cislo)}</b>. Príď k nemu pomaly, do 5 km/h, zastav pri nárazníkoch a pripoj ho klávesom <b>G</b>.`); } else if (!q || q.d > 600) S.kVlaku = 0; }
     const over = Math.abs(S.v) * 3.6 - I.lim; e.nadrych = Math.max(0, over > 3 ? over : e.nadrych - dt * 2); const p = ai.pred; if (S.brake >= 4 || S.emerg) e.brzdil = true;
-    if (vpredu(p, Math.abs(S.v)) === 'stoj' && (p.oproti || p.vrak || Math.abs(S.v) > p.v + 1) && Math.abs(S.v) > (p.vrak || p.v > 0.3 ? 1 : TUK)) { if (e.kto !== p.id) { e.kto = p.id; e.vystraha = now; e.brzdil = S.brake >= 4 || S.emerg; radio.prijmi(online && online.dispecer ? online.dispecer.meno : 'Výpravca', `Pozor, ${p.vrak ? 'pred vami je havária na trati' : p.oproti ? 'oproti vám ide ' + p.cislo + ' po tej istej koľaji' : 'pred vami je ' + p.cislo}, vzdialenosť ${dist(p.d)}. Okamžite zastavte!`); } if ((tD += dt) > 1.2) { tD = 0; snd.beep(1100, 0.18); } } else if (!p || p.d > 2600 || (!p.oproti && Math.abs(S.v) <= p.v)) { if (e.kto && (!p || p.id !== e.kto)) { e.kto = null; e.vystraha = 0; } }
+    if (predo(S, p, Math.abs(S.v)) === 'stoj' && (p.oproti || p.vrak || Math.abs(S.v) > p.v + 1) && Math.abs(S.v) > (p.vrak || p.v > 0.3 ? 1 : TUK)) { if (e.kto !== p.id) { e.kto = p.id; e.vystraha = now; e.brzdil = S.brake >= 4 || S.emerg; radio.prijmi(online && online.dispecer ? online.dispecer.meno : 'Výpravca', `Pozor, ${p.vrak ? 'pred vami je havária na trati' : p.oproti ? 'oproti vám ide ' + p.cislo + ' po tej istej koľaji' : 'pred vami je ' + p.cislo}, vzdialenosť ${dist(p.d)}. Okamžite zastavte!`); } if ((tD += dt) > 1.2) { tD = 0; snd.beep(1100, 0.18); } } else if (!p || p.d > 2600 || (!p.oproti && Math.abs(S.v) <= p.v)) { if (e.kto && (!p || p.id !== e.kto)) { e.kto = null; e.vystraha = 0; } }
   }
   /** zrážka s vlakom o; q = { typ, naraza: 'ja' | 'iny', vr } */
   function havaria(o, q) {

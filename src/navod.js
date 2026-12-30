@@ -12,11 +12,17 @@ const dl = (d) => (d >= 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : 
 const minuty = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 /** vlak alebo vrak vpredu, p = ai.pred, v = rýchlosť v m/s: 'stoj' = hneď brzdiť, 'cakaj' = stáť, 'pomaly' = priblížiť sa krokom, 'drz' = nejsť rýchlejšie ako on, '' = nič. Podľa toho istého hlási aj výpravca (main.js, dozor).
  * Vlak, ktorý ide tým istým smerom a je ďaleko, stačí dobiehať pomaly ('drz'), stáť treba až pri malej vzdialenosti. za = už ideš za ním, pokyn preto platí až do 1 250 m a nestrieda sa na hranici 700 m */
-export function vpredu(p, v, za) {
+export function vpredu(p, v, za, pr) {
   if (!p) return ''; const st = p.v <= 0.3, proti = p.oproti && !st, ide = !st && !p.oproti && !p.vrak;
   if (p.d >= Math.max(700, v * v * 1.25 + 250)) return za && ide && v > 0.05 && p.d < 1250 ? 'drz' : '';
   if (v <= 0.05) return p.d < 150 || proti ? 'cakaj' : st ? 'pomaly' : ''; if (ide && (v <= p.v + 1 || p.d > (v - p.v) ** 2 / 0.5 + v * 7 + 100)) return 'drz';
-  return !proti && v < 6.2 && p.d > (v * v) / 0.5 + v * 7 + 60 ? 'pomaly' : 'stoj';
+  return !proti && v < 6.2 && p.d > (v * v) / 0.5 + (pr ? 20 : v * 7 + 60) ? 'pomaly' : 'stoj';
+}
+/** vpredu() s pamäťou, aby sa pokyny pri dobiehaní k stojacemu vlaku nestriedali: raz začaté Zastav do 250 m od neho platí až do zastavenia. Keď hráč zastavuje v stanici ešte pred ním (S.prZ), vedie ho zastavenie v stanici a stačí menší odstup */
+export function predo(S, p, v) {
+  const pr = !!p && S.prZ === p.cislo && !p.vrak && p.v <= 0.3; let r = vpredu(p, v, p && S.zaVl === p.cislo, pr);
+  if (!p || pr || v <= 0.05 || p.v > 0.3 || p.d > 300 || S.dorazZa !== p.cislo) S.dorazZa = null; else if (r === 'pomaly') r = 'stoj';
+  if (r === 'stoj' && !pr && p.v <= 0.3 && p.d < 250) S.dorazZa = p.cislo; return r;
 }
 const PRIBLIZ = 20; // km/h k stojacemu vlaku
 /** rýchlosť za idúcim vlakom po 5 km/h, aby sa číslo nemenilo stále: ďaleko podľa neho, najmenej 20, blízko (od 300 m, kým odstup nenarastie na 600 m) o niečo menej */
@@ -27,7 +33,7 @@ export const kotula = (S) => Math.abs(S.v) > 0.05 && Math.sign(S.v) !== Math.sig
 /** protiidúci vlak na tej istej koľaji: kým neprejde, platí jeden pokyn stáť zabrzdený, aj keď sa vlak v stúpaní trochu pohne. Keď protiidúci 90 s stojí ďaleko, dá sa k nemu priblížiť. Vráti pokyn alebo null */
 function proti(S, p, dotyk) {
   const v = Math.abs(S.v), now = Date.now(), { K } = slova(dotyk); let m = S.proti || null;
-  if (!kotula(S)) { const ten = m && p && m.c === p.cislo; m = p && p.oproti && !p.vrak && p.d < (ten ? 1250 : 700) && (p.v > 0.3 || p.d < 150 || (ten && now - m.t < 90000)) ? { c: p.cislo, t: p.v > 0.3 || !ten ? now : m.t, p: ktoVpredu(p) } : null; S.proti = m; }
+  if (!kotula(S)) { const ten = m && p && m.c === p.cislo; m = p && p.oproti && !p.vrak && p.d < (ten ? 1250 : 700) && (p.v > 0.3 || (p.d < 150 && S.prZ !== p.cislo) || (ten && now - m.t < 90000)) ? { c: p.cislo, t: p.v > 0.3 || !ten ? now : m.t, p: ktoVpredu(p) } : null; S.proti = m; }
   if (!m || v >= 0.6 || S.emerg) return null;
   return { t: S.brake > 0.5 ? 'Stoj zabrzdený a počkaj.' : `Zatiahni brzdu${K(' (S)', ' pákou Brzda')}, stoj a počkaj.`, p: `${m.p} Keď sa cesta dlho neuvoľní, prestav výhybky na mape alebo cúvni.` };
 }
@@ -36,7 +42,7 @@ function nutne(S, h, dotyk) {
   const v = Math.abs(S.v), { brzdi, K } = slova(dotyk), e = S.ev; if (v <= 0.05) return null;
   if (e && e.stoj) return { t: `Zastav: ${brzdi}.`, p: e.stoj === 2 ? 'Prešiel si povolenú dĺžku cúvania.' : 'Prešiel si návestidlo Stoj.', zle: 1 };
   const o = proti(S, h.pred, dotyk); if (o) return o;
-  if (vpredu(h.pred, v) === 'stoj' && !(kotula(S) && v <= 1 && h.pred.d > 25)) return { t: `Zastav: ${brzdi}.`, p: ktoVpredu(h.pred), zle: 1 };
+  if (predo(S, h.pred, v) === 'stoj' && !(kotula(S) && v <= 1 && h.pred.d > 25)) return { t: `Zastav: ${brzdi}.`, p: ktoVpredu(h.pred), zle: 1 };
   if (S.bdel) return { t: 'Potvrď bdelosť, inak vlak zabrzdí rýchlobrzdou.', p: K('Kláves je napísaný na tlačidle Potvrď bdelosť, stačí aj iný úkon na rušni.', 'Ťukni na svietiace tlačidlo so zvončekom, stačí aj iný úkon na rušni.'), zle: 1 };
   if (h.vyk) return { t: `Spomaľ na ${h.vyk.v} km/h: ${brzdi}.`, p: h.vyk.tu ? 'Vlak sa v zákrute nakláňa, pri tejto rýchlosti sa môže vykoľajiť.' : 'Pred tebou je ostrá zákruta, rýchlejšie by sa vlak vykoľajil.', zle: 1 };
   const n = h.nav, sk = h.por || h.zver || (h.farma && h.farma.t) || (h.ud && h.ud.sc && /^kahan/.test(h.ud.sc.k)); if (sk && n && n.stav === 'stoj' && n.d - 25 < brzdna(v, 0, 1, h.brz)) return { t: `Uber ťah a brzdi${K(' (S)', ' pákou Brzda')}. Zastavíš pred červenou o ${dl(n.d)}.`, zle: 1 };
@@ -51,6 +57,7 @@ export function pokyn(q) {
   if (q.von && stoji) return { t: `Môžeš ísť. Vráť sa do rušňa${K(q.von === 'vlak' ? ' (K)' : ' (E pri rušni)', q.von === 'vlak' ? ' tlačidlom Do vlaku' : ' tlačidlom Vystúpiť')}.` };
   if (q.zastav) return { t: `Zastav ${q.zastav.kam}: ${brzdi}.`, p: q.zastav.preco, zle: 1 };
   if (q.obrat) return stoji ? { t: `Vlak tu mení smer. Vstaň${K(' (L)', ' tlačidlom Vstať')}, prejdi na druhé stanovište a sadni si.`, p: `Ďalej ide${kam} opačným smerom.` } : { t: `Zastav: ${brzdi}.`, p: `Týmto smerom sa${kam} nedostaneš.`, zle: 1 };
+  const pr = !!(c && c.presne && q.pred && c.d < q.pred.d - 20); /* zastavuje sa ešte pred tým vlakom */ if (stoji || !kotula(S)) S.prZ = pr ? q.pred.cislo : null;
   const op = Math.sign(S.rev) === (q.spat ? -1 : 1) ? proti(S, q.pred, q.dotyk) : null; if (op) return op;
   // tesne pri tabuli drží jeden pokyn až do zastavenia, inak by hráč vo svahu brzdu povolil a vlak by sa kotúľal späť
   if (!stoji && !q.spat && c && c.presne && c.typ === 'st' && c.d < (kmh < 4 ? 40 : 15) && kmh < 8 && S.brake > 0.5) return { t: `Zastav tu v stanici ${c.n}: ${brzdi}.`, p: c.p };
@@ -59,7 +66,7 @@ export function pokyn(q) {
   // červená: prečo svieti a kedy pred ňou zastaviť
   const n = q.nav, preco = n && n.stav === 'stoj' ? (n.pre ? `Cestu má vlak ${n.pre}, po ňom príde zelená.` : 'Trať pred tebou je obsadená, zelená príde, keď sa uvoľní.') : '';
   if (preco && stoji && n.d < 250) return { t: 'Stoj, na návestidle je červená. Čakaj na zelenú.', p: preco };
-  const vp = !stoji || Math.sign(S.rev) === sm ? vpredu(q.pred, v, q.pred && S.zaVl === q.pred.cislo) : '', trat = q.lim, pr = c && c.presne && c.d < (q.pred ? q.pred.d - 20 : 0); // pr = zastavuje sa ešte pred tým vlakom
+  const vp = !stoji || Math.sign(S.rev) === sm ? predo(S, q.pred, v) : '', trat = q.lim;
   S.zaVl = vp === 'drz' || (vp === 'stoj' && S.zaVl === q.pred.cislo) ? q.pred.cislo : null;
   if (vp === 'stoj') return { t: `Zastav: ${brzdi}.`, p: ktoVpredu(q.pred), zle: 1 };
   if (vp === 'cakaj' && !pr) return { t: `Stoj a počkaj. ${ktoVpredu(q.pred)}`, p: q.pred.vrak ? 'Trať treba najprv odpratať.' : 'Keď sa nepohne, prestav výhybky na mape alebo cúvni.' };
