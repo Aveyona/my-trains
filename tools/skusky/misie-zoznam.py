@@ -13,7 +13,7 @@ try:
     ok('stránka pre správcu, nie pre hráča', [s, H.f(Z)[0]], [200, 403]); ok('sú v nej všetky misie z nastavenia', [m['nazov'] for k, m in M.items() if k != b and html.escape(m['nazov'], True).replace('&#x27;', '&#039;') not in h], [])
     ok('vypnutá, odstránená, úroveň a ošetrený názov', [R[M[a]['nazov']].startswith('"vyp"'), R[M[list(M)[2]]['nazov']].startswith('"zmaz"'), 'Skúška &lt;b&gt;x' in h, 'Od úrovne 7' in h], [True] * 4)
     ok('preteky, drezina a odkazy', ['Preteky Košice – Bratislava' in t, 'Misie s drezinou' in t, 'my-trains-editor&#038;stanica=Vr%C3%BAtky' in h or 'my-trains-editor&stanica=Vr%C3%BAtky' in t, f'#hlavne/{b}' in h], [True] * 4)
-    if X['k']: ok('spoločný zoznam: Karči a opravárske', ['Prvé svetlo' in t, 'Najprv predchádzajúca misia: Prvé svetlo' in t, 'Opravárske misie' in t], [True] * 3)
+    if X['k']: ok('spoločný zoznam: Karči a opravárske', ['Prvé svetlo' in t, 'Najprv predchádzajúca misia: Prvé svetlo' in t, 'Opravárske misie' in t, h.index('Prvé svetlo</b>') < h.index('Automatické brzdy</b>') < h.index('Svadba bez prúdu</b>'), h.count('data-t="specialna"') >= 6], [True] * 5)
     if (P / 'includes/herna.php').exists(): ok('herňa', 'Herňa Disrespect' in t)
     e = A.f(S)[1]; ok('editor ostal a má prepínač', ['window.MYTN_MISIE' in e, 'pohlad=stanice' in e, 'window.MYTN_MISIE' in h], [True, True, False])
     print('misií:', len(R), dict((k, h.count(f'<tr data-s="{k}"')) for k in ('hra', 'vyp', 'prip', 'zmaz')))

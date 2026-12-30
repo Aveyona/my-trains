@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_MZ_STAV = array( 'hra' => 'V hre', 'vyp' => 'Vypnutá', 'prip' => 'Pripravuje sa', 'zmaz' => 'Odstránená' );
-const MYTN_MZ_PLAN = array( array( 'Vrútky', 'Misie s drezinou', 'niekto' ) ); // sľúbené skupiny, ktoré ešte nemajú misie; zmiznú, keď ich pridá filter
+const MYTN_MZ_PLAN = array( array( 'Vrútky', 'Misie s drezinou', '' ) ); // sľúbené skupiny, ktoré ešte nemajú misie; zmiznú, keď ich pridá filter
 
 /** Adresa Map editora na danej stanici. */
 function mytn_mz_mapa( $st ) {
@@ -19,6 +19,14 @@ function mytn_mz_mapa( $st ) {
 /** Podmienka skupiny zo spoločného zoznamu slovami. */
 function mytn_mz_kto( $kto ) {
 	return array( 'ja' => 'Hráč musí mať podiel v tejto stanici', 'niekto' => 'Podiel v stanici musí mať aspoň jeden hráč' )[ $kto ] ?? '';
+}
+
+const MYTN_MZ_TYP = array( 'zakladna' => 'Základné misie', 'specialna' => 'Špeciálne misie' );
+
+/** Základná alebo špeciálna: rozhoduje spoločný zoznam (mytn_misia_typ), bez neho je špeciálna tá, ktorú odomyká podiel. */
+function mytn_mz_typ( $id, $podiel ) {
+	$t = function_exists( 'mytn_misia_typ' ) ? mytn_misia_typ( $id ) : '';
+	return isset( MYTN_MZ_TYP[ $t ] ) && ! ( $podiel && 'zakladna' === $t ) ? $t : ( $podiel ? 'specialna' : 'zakladna' );
 }
 
 /** Odmena hlavnej misie: array( najmenej, najviac, XP ) podľa obtiažnosti; null = závisí od vzdialenosti. */
@@ -36,7 +44,7 @@ function mytn_mz_odmena( $m ) {
 	return array( (int) round( $eur * min( $ob ) ), (int) round( $eur * max( $ob ) ), (int) round( $xp ) );
 }
 
-/** Všetky misie: st = začiatočná stanica alebo prázdne, id, n, t, kam, eur (pole z mytn_mz_odmena, text alebo null), pod = podmienky, stav, edit = dá sa upraviť v editore misií, dalej = ďalšie začiatky z variácií. */
+/** Všetky misie: st = začiatočná stanica alebo prázdne, id, n, t, kam, eur (pole z mytn_mz_odmena, text alebo null), pod = podmienky, stav, typ, por = poradie v stanici, edit = dá sa upraviť v editore misií, dalej = ďalšie začiatky z variácií. */
 function mytn_mz_zoznam() {
 	$moje = mytn_misie_moje();
 	$o    = array();
@@ -79,7 +87,7 @@ function mytn_mz_zoznam() {
 			$p[]  = 'Tento druh vlaku je vypnutý v Sadzbách';
 		}
 		$dal = array_values( array_unique( array_diff( array_filter( array_column( (array) ( $m['var'] ?? array() ), 'zac' ) ), array( $st ) ) ) );
-		$o[] = array( 'st' => $st, 'id' => $id, 'n' => (string) ( $m['nazov'] ?? '' ), 't' => (string) ( $m['t'] ?? '' ), 'kam' => (string) ( $m['ciel'] ?? '' ), 'eur' => mytn_mz_odmena( $m ), 'pod' => $p, 'stav' => $stav, 'edit' => isset( $moje['hlavne'][ $id ] ), 'dalej' => $dal );
+		$o[] = array( 'st' => $st, 'id' => $id, 'n' => (string) ( $m['nazov'] ?? '' ), 't' => (string) ( $m['t'] ?? '' ), 'kam' => (string) ( $m['ciel'] ?? '' ), 'eur' => mytn_mz_odmena( $m ), 'pod' => $p, 'stav' => $stav, 'typ' => mytn_mz_typ( $id, isset( $pod[ $id ] ) ), 'por' => (int) $i, 'edit' => isset( $moje['hlavne'][ $id ] ), 'dalej' => $dal );
 	}
 	$ma = array();
 	foreach ( function_exists( 'mytn_misie_stanic' ) ? mytn_misie_stanic() : array() as $s ) { // herňa, posun a iné misie mimo editora
@@ -89,7 +97,7 @@ function mytn_mz_zoznam() {
 				continue;
 			}
 			$e   = $m['eur'] ?? null;
-			$o[] = array( 'st' => $s['st'], 'id' => (string) ( $m['id'] ?? '' ), 'n' => $m['n'], 't' => (string) ( $m['t'] ?? '' ), 'kam' => '', 'eur' => $e ? array( (int) ( is_array( $e ) ? min( $e ) : $e ), (int) ( is_array( $e ) ? max( $e ) : $e ), 0 ) : '', 'pod' => array_filter( array( mytn_mz_kto( $s['kto'] ?? '' ), 2 === (int) ( $m['hraci'] ?? 1 ) ? 'Pre dvoch hráčov' : '', empty( $s['kde'] ) ? '' : 'Spúšťa sa: ' . $s['kde'] ) ), 'stav' => 'hra', 'edit' => false, 'dalej' => array() );
+			$o[] = array( 'st' => $s['st'], 'id' => (string) ( $m['id'] ?? '' ), 'n' => $m['n'], 't' => (string) ( $m['t'] ?? '' ), 'kam' => '', 'eur' => $e ? array( (int) ( is_array( $e ) ? min( $e ) : $e ), (int) ( is_array( $e ) ? max( $e ) : $e ), 0 ) : '', 'pod' => array_filter( array( mytn_mz_kto( $s['kto'] ?? '' ), 2 === (int) ( $m['hraci'] ?? 1 ) ? 'Pre dvoch hráčov' : '', empty( $s['kde'] ) ? '' : 'Spúšťa sa: ' . $s['kde'] ) ), 'stav' => 'hra', 'typ' => mytn_mz_typ( (string) ( $m['id'] ?? '' ), ! empty( $s['kto'] ) || 'specialna' === ( $m['typ'] ?? ( $s['typ'] ?? '' ) ) ), 'por' => 0, 'edit' => false, 'dalej' => array() );
 		}
 	}
 	$plan = MYTN_MZ_PLAN;
@@ -100,17 +108,17 @@ function mytn_mz_zoznam() {
 	}
 	foreach ( $plan as list( $st, $n, $kto ) ) {
 		if ( ! isset( $ma[ $st ] ) ) {
-			$o[] = array( 'st' => $st, 'id' => '', 'n' => $n, 't' => 'Misie sa ešte vyrábajú.', 'kam' => '', 'eur' => '', 'pod' => array(), 'stav' => 'prip', 'edit' => false, 'dalej' => array() );
+			$o[] = array( 'st' => $st, 'id' => '', 'n' => $n, 't' => 'Misie sa ešte vyrábajú.', 'kam' => '', 'eur' => '', 'pod' => array_filter( array( mytn_mz_kto( $kto ) ) ) ?: array( 'Ešte sa určí' ), 'stav' => 'prip', 'typ' => 'specialna', 'por' => 0, 'edit' => false, 'dalej' => array() );
 		}
 	}
 	$sut = mytn_sutaz();
 	foreach ( MYTN_PRETEKY as $id => $q ) {
 		$e   = MYTN_SUTAZ_TRAT === $id ? (int) $sut['eur'] : 0;
-		$o[] = array( 'st' => $q['z'][0][0], 'id' => $id, 'n' => 'Preteky ' . $q['nazov'], 't' => 'Jazda na čas so zastávkami skutočného expresu.', 'kam' => $q['z'][ count( $q['z'] ) - 1 ][0], 'eur' => $e ? array( $e, $e, MYTN_PRET_XP ) : '', 'pod' => array( 'Len online' ), 'stav' => 'hra', 'edit' => false, 'dalej' => array() );
+		$o[] = array( 'st' => $q['z'][0][0], 'id' => $id, 'n' => 'Preteky ' . $q['nazov'], 't' => 'Jazda na čas so zastávkami skutočného expresu.', 'kam' => $q['z'][ count( $q['z'] ) - 1 ][0], 'eur' => $e ? array( $e, $e, MYTN_PRET_XP ) : '', 'pod' => array( 'Len online' ), 'stav' => 'hra', 'typ' => 'zakladna', 'por' => 0, 'edit' => false, 'dalej' => array() );
 	}
 	$c = class_exists( 'Collator' ) ? new Collator( 'sk_SK' ) : null;
 	$k = fn( $a, $b ) => $c ? $c->compare( $a, $b ) : strcasecmp( remove_accents( $a ), remove_accents( $b ) );
-	usort( $o, fn( $a, $b ) => ( '' === $a['st'] ) <=> ( '' === $b['st'] ) ?: ( $k( $a['st'], $b['st'] ) ?: $k( $a['n'], $b['n'] ) ) );
+	usort( $o, fn( $a, $b ) => ( '' === $a['st'] ) <=> ( '' === $b['st'] ) ?: ( $k( $a['st'], $b['st'] ) ?: ( $a['por'] <=> $b['por'] ?: $k( $a['n'], $b['n'] ) ) ) );
 	return $o;
 }
 
@@ -134,6 +142,11 @@ function mytn_admin_misie_zoznam() {
 	foreach ( MYTN_MZ_STAV as $k => $t ) {
 		echo isset( $po[ $k ] ) ? '<option value="' . esc_attr( $k ) . '">' . esc_html( $t ) . ' (' . (int) $po[ $k ] . ')</option>' : '';
 	}
+	echo '</select></label><label>Druh<select data-k="typ"><option value="">Základné aj špeciálne</option>';
+	$ty = array_count_values( array_column( $L, 'typ' ) );
+	foreach ( MYTN_MZ_TYP as $k => $t ) {
+		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $t ) . ' (' . (int) ( $ty[ $k ] ?? 0 ) . ')</option>';
+	}
 	echo '</select></label><span data-k="pocet" role="status"></span></div><div class="k"><table class="widefat"><thead><tr><th style="width:36%">Misia</th><th>Kam</th><th>Odmena</th><th>Podmienka</th><th>Stav</th></tr></thead>';
 	foreach ( $S as $st => $R ) {
 		$st = (string) $st;
@@ -143,7 +156,7 @@ function mytn_admin_misie_zoznam() {
 			$e  = $r['eur'];
 			$n  = $r['edit'] ? '<a href="' . esc_url( admin_url( 'admin.php?page=my-trains-misie#hlavne/' . $r['id'] ) ) . '">' . esc_html( $r['n'] ) . '</a>' : esc_html( $r['n'] );
 			// phpcs:ignore WordPress.Security.EscapeOutput -- názov s odkazom je ošetrený vyššie
-			echo '<tr data-s="' . esc_attr( $r['stav'] ) . '" data-h="' . esc_attr( $hl ) . '"><td><b>' . $n . '</b><small>' . esc_html( $r['t'] ) . '</small>' . ( $r['dalej'] ? '<small>Vo variáciách aj zo staníc: ' . esc_html( implode( ', ', $r['dalej'] ) ) . '</small>' : '' ) . '</td><td>' . esc_html( $r['kam'] ?: ( $r['edit'] ? 'Náhodný cieľ' : '' ) ) . '</td><td class="e">';
+			echo '<tr data-s="' . esc_attr( $r['stav'] ) . '" data-t="' . esc_attr( $r['typ'] ) . '" data-h="' . esc_attr( $hl ) . '"><td><b>' . $n . '</b>' . ( 'specialna' === $r['typ'] ? ' <span class="st-f">Špeciálna</span>' : '' ) . '<small>' . esc_html( $r['t'] ) . '</small>' . ( $r['dalej'] ? '<small>Vo variáciách aj zo staníc: ' . esc_html( implode( ', ', $r['dalej'] ) ) . '</small>' : '' ) . '</td><td>' . esc_html( $r['kam'] ?: ( $r['edit'] ? 'Náhodný cieľ' : '' ) ) . '</td><td class="e">';
 			if ( is_array( $e ) ) {
 				echo esc_html( $e[0] === $e[1] ? mytn_rv_eur( $e[0] ) : number_format( $e[0], 0, ',', ' ' ) . ' až ' . mytn_rv_eur( $e[1] ) ) . ( $e[2] ? '<small>' . esc_html( mytn_st_c( $e[2] ) ) . ' XP</small>' : '' );
 			} else {
@@ -154,5 +167,5 @@ function mytn_admin_misie_zoznam() {
 		echo '</tbody>';
 	}
 	echo '</table></div><p>Bočné misie počas jazdy nie sú viazané na stanicu, nájdeš ich v časti Upraviť misie.</p></div>';
-	echo "<script>(() => { const r = document.querySelector('.mz'), h = r.querySelector('[data-k=hladaj]'), s = r.querySelector('[data-k=stav]'), p = r.querySelector('[data-k=pocet]'), n = (t) => t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); const f = () => { let c = 0; const q = n(h.value.trim()); for (const b of r.querySelectorAll('tbody')) { let v = 0; for (const t of b.querySelectorAll('tr[data-s]')) { t.hidden = !((!s.value || t.dataset.s === s.value) && t.dataset.h.includes(q)); v += !t.hidden; } b.hidden = !v; c += v; } p.textContent = q || s.value ? 'Nájdené: ' + c : ''; }; h.addEventListener('input', f); s.addEventListener('change', f); f(); })();</script>";
+	echo "<script>(() => { const r = document.querySelector('.mz'), h = r.querySelector('[data-k=hladaj]'), s = r.querySelector('[data-k=stav]'), y = r.querySelector('[data-k=typ]'), p = r.querySelector('[data-k=pocet]'), n = (t) => t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); const f = () => { let c = 0; const q = n(h.value.trim()); for (const b of r.querySelectorAll('tbody')) { let v = 0; for (const t of b.querySelectorAll('tr[data-s]')) { t.hidden = !((!s.value || t.dataset.s === s.value) && (!y.value || t.dataset.t === y.value) && t.dataset.h.includes(q)); v += !t.hidden; } b.hidden = !v; c += v; } p.textContent = q || s.value || y.value ? 'Nájdené: ' + c : ''; }; h.addEventListener('input', f); s.addEventListener('change', f); y.addEventListener('change', f); f(); })();</script>";
 }
