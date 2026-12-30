@@ -27,5 +27,6 @@ ok( 'iná stanica ako na lístku', mytn_listok_rest( 1, array( 'akcia' => 'cesko
 $r = mytn_listok_rest( 1, array( 'akcia' => 'ceskoniec', 'st' => $c, 'miesto' => 1 ), $t + 3000000 ); ok( 'nová pečiatka a XP', $r['nova'] && 1 === $r['pec'] && $r['xp'] === $XP && $XP > 30, $r );
 ok( 'druhýkrát sa ten istý lístok neuzná', mytn_listok_rest( 1, array( 'akcia' => 'ceskoniec', 'st' => $c ), $t + 3000001 ) instanceof WP_Error ); $P = 9999; $XP = 0; $t += 2 * 3600000;
 $r = null; for ( $k = 0; $k < 20; $k++ ) { mytn_listok_rest( 1, array( 'akcia' => 'cesstart', 'z' => $a, 'dal' => $c, 'st' => $c ), $t + $k * 90000 ); $r = mytn_listok_rest( 1, array( 'akcia' => 'ceskoniec', 'st' => $c ), $t + $k * 90000 + 61000 ); } ok( 'strop XP za hodinu, stará pečiatka nie je nová', 300 === $XP && ! $r['nova'] && 1 === $r['pec'], array( $XP, $r ) );
+$P = 100; $r0 = mytn_listok_rest( 1, array( 'akcia' => 'cesstart', 'z' => $a, 'st' => $c ), $t )['eur']; ok( 'lôžko stojí príplatok', $r0 + 12 === mytn_listok_rest( 1, array( 'akcia' => 'cesstart', 'z' => $a, 'st' => $c, 'lozko' => 1 ), $t )['eur'] );
 $P = 0; ok( 'bez peňazí lístok nie je', mytn_listok_rest( 1, array( 'akcia' => 'cesstart', 'z' => $a, 'st' => $c ), $t ) instanceof WP_Error );
 echo $zle ? "CHYBA\n" : "bez chýb\n"; exit( $zle ? 1 : 0 );

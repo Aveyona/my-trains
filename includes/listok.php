@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_CESTA = array( 'zaklad' => 1, 'km_eur' => 0.06, 'xp' => 5, 'xp_km' => 0.2, 'xp_max' => 60, 'xp_nova' => 25, 'xp_miesto' => 5, 'vmax' => 200, 'min' => 60000, 'strop' => 300 ); // strop = najviac XP za hodinu
+const MYTN_CESTA = array( 'zaklad' => 1, 'km_eur' => 0.06, 'xp' => 5, 'xp_km' => 0.2, 'xp_max' => 60, 'xp_nova' => 25, 'xp_miesto' => 5, 'vmax' => 200, 'min' => 60000, 'strop' => 300, 'lozko' => 12 ); // strop = najviac XP za hodinu, lozko = príplatok v €
 
 /** Cena lístka v € podľa kilometrov. */
 function mytn_cesta_cena( $km ) {
@@ -42,7 +42,7 @@ function mytn_listok_rest( $uid, $in, $now ) {
 		} ) );
 		return array( 'ceny' => array_map( function ( $c ) use ( $z ) {
 			return mytn_cesta_cena( mytn_trasa_km( $z, $c ) );
-		}, $st ), 'bol' => $bol, 'pec' => count( $p ), 'vsetkych' => count( $s ) );
+		}, $st ), 'bol' => $bol, 'pec' => count( $p ), 'vsetkych' => count( $s ), 'lozko' => MYTN_CESTA['lozko'] );
 	}
 	$c = (int) ( $in['st'] ?? -1 );
 	if ( ! isset( $s[ $c ] ) ) {
@@ -54,7 +54,7 @@ function mytn_listok_rest( $uid, $in, $now ) {
 		}
 		$km  = mytn_trasa_km( $z, $c );
 		$dal = (int) ( $in['dal'] ?? $z );
-		$eur = mytn_cesta_cena( $km );
+		$eur = mytn_cesta_cena( $km ) + ( empty( $in['lozko'] ) ? 0 : MYTN_CESTA['lozko'] );
 		mytn_profil_zaloz( $uid );
 		if ( ! mytn_zaplat( $uid, $eur, 'ine', 'Lístok ' . $s[ $z ][0] . ' – ' . $s[ $c ][0] ) ) {
 			return $zle( 'Na lístok nemáš dosť peňazí.' );
