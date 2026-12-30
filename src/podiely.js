@@ -1,4 +1,4 @@
-// Podiely v staniciach v okne Moje stavby: vyťaženosť, hodnota a zisk každej stanice, kúpa a predaj. Čísla počíta a kúpu overuje server (includes/podiely.php).
+// Podiely v staniciach v okne Môj biznis: vyťaženosť, hodnota a zisk každej stanice, kúpa a predaj. Čísla počíta a kúpu overuje server (includes/podiely.php).
 import { suma } from './misie.js';
 
 const HRACI = 49, bez = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), cislo = (n, d = 0) => n.toLocaleString('sk', { maximumFractionDigits: d }), den = (n) => (n < 100 ? cislo(n, 1) + ' €' : suma(n));

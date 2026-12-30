@@ -1,4 +1,4 @@
-// Sýpky v okne Moje stavby: kúpa skutočných obilných síl, zásoba, zárobok z odvezených vlakov a predaj. Čísla počíta a kúpu overuje server (includes/sypky.php).
+// Sýpky v okne Môj biznis: kúpa skutočných obilných síl, zásoba, zárobok z odvezených vlakov a predaj. Čísla počíta a kúpu overuje server (includes/sypky.php).
 import { suma } from './misie.js';
 import OBRYS from './sypky-obrys.json';
 
