@@ -40,6 +40,9 @@ function mytn_boh_majetok( $len = 0 ) {
 	foreach ( mytn_prm_prehlad() as $r ) {
 		$daj( $r->user_id, 'priemysel', mytn_prm_miesta()[ $r->podnik ]['n'] ?? $r->podnik, $r->podnik, 0, $r->plat, $r->zar, $r->cas );
 	}
+	foreach ( mytn_let_prehlad() as $r ) {
+		$daj( $r->user_id, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
+	}
 	foreach ( function_exists( 'mytn_kup_prehlad' ) ? mytn_kup_prehlad() : array() as $r ) {
 		$daj( $r->user_id, 'kupele', MYTN_KUP_MIEST['korytnica']['n'], 'korytnica', 0, $r->plat, $r->zar, $r->cas );
 	}
