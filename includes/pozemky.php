@@ -100,14 +100,6 @@ function mytn_poz_opravy( $uid, $znova = false ) {
 	return $p[ $uid ];
 }
 
-/** Pripíše peniaze späť na účet. */
-function mytn_poz_vrat( $uid, $eur ) {
-	global $wpdb;
-	if ( $eur > 0 ) {
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze + %d WHERE user_id = %d", $eur, $uid ) ); // phpcs:ignore WordPress.DB
-	}
-}
-
 /** Denný príjem z kancelárie po dokončenej jazde online, najviac raz za deň. Vráti pripísané eurá. */
 function mytn_poz_prijem( $uid ) {
 	global $wpdb;
@@ -117,11 +109,8 @@ function mytn_poz_prijem( $uid ) {
 	if ( ! $r || $eur <= 0 || $r->prijem === $den || ! mytn_poz_ma( $r, 'kanc' ) ) {
 		return 0;
 	}
-	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_poz_tab() . ' SET prijem = %s WHERE id = %d AND prijem <> %s', $den, $r->id, $den ) ) ) { // phpcs:ignore WordPress.DB
-		return 0;
-	}
-	mytn_poz_vrat( $uid, $eur );
-	return $eur;
+	$wpdb->update( mytn_poz_tab(), array( 'prijem' => $den ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	return mytn_na_ucet( $uid, $eur, 'depo', 'Denný príjem z depa', 'depo-' . $uid . '-' . $den ) ? $eur : 0; // kľúč s dňom nepustí druhú výplatu ani po predaji a novej kúpe
 }
 
 /** Rohy objektu na pozemku v metroch. */
@@ -279,7 +268,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE poz = %s", $p ) ) || ! $wpdb->insert( $t, array( 'poz' => $p, 'user_id' => $uid, 'nazov' => $naz, 'data' => '[]', 'plat' => (int) $n['pozemok'], 'cas' => time() ), array( '%s', '%d', '%s', '%s', '%d', '%d' ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Tento pozemok práve kúpil iný hráč, nič sme ti nestrhli. Vyber si iný voľný.' );
 		}
-		if ( ! mytn_zaplat( $uid, (int) $n['pozemok'] ) ) {
+		if ( ! mytn_zaplat( $uid, (int) $n['pozemok'], 'depo', 'Pozemok ' . $m['n'] ) ) {
 			$wpdb->delete( $t, array( 'poz' => $p, 'user_id' => $uid ), array( '%s', '%d' ) ); // phpcs:ignore WordPress.DB
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
@@ -304,7 +293,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 			return $zle( 'Za depo dostaneš ' . $eur( $e ) . '. Potvrď predaj znova.' );
 		}
 		if ( 1 === (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE id = %d AND rev = %d", $r->id, $r->rev ) ) ) { // phpcs:ignore WordPress.DB
-			mytn_poz_vrat( $uid, $e );
+			mytn_na_ucet( $uid, $e, 'depo', 'Predaj depa' );
 		}
 		return $ok();
 	}
@@ -347,11 +336,11 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		if ( (int) ( $in['cena'] ?? 0 ) !== $e ) {
 			return $zle( 'Cena sa zmenila na ' . $eur( $e ) . '. Potvrď ju znova.' );
 		}
-		if ( ! mytn_zaplat( $uid, max( 0, $e ) ) ) {
+		if ( ! mytn_zaplat( $uid, max( 0, $e ), 'depo', 'Stavba v depe' ) ) {
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
 		$ide = 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET data = %s, rev = rev + 1 WHERE id = %d AND rev = %d", wp_json_encode( $O ), $r->id, $r->rev ) ); // phpcs:ignore WordPress.DB
-		mytn_poz_vrat( $uid, $ide ? max( 0, -$e ) : max( 0, $e ) ); // vrátené za zbúrané, alebo celá platba, keď sa depo medzitým zmenilo
+		mytn_na_ucet( $uid, $ide ? max( 0, -$e ) : max( 0, $e ), 'depo', $ide ? 'Zbúrané v depe' : 'Vrátená platba za stavbu' ); // vrátené za zbúrané, alebo celá platba, keď sa depo medzitým zmenilo
 		return $ide ? $ok() : $zle( 'Depo sa medzitým zmenilo v inom okne. Otvor ho znova.' );
 	}
 	return $zle( 'Neznáma akcia.', 400 );

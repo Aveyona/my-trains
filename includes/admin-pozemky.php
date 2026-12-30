@@ -62,7 +62,7 @@ add_action( 'admin_post_mytn_poz_zasah', function () {
 	} elseif ( $r && in_array( $co, array( 'vezmi', 'vezminah' ), true ) ) {
 		$e = $r->plat + array_sum( array_column( mytn_poz_objekty( $r ), 'c' ) );
 		if ( 1 === (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE id = %d AND rev = %d", $id, $r->rev ) ) && 'vezminah' === $co ) { // phpcs:ignore WordPress.DB
-			mytn_poz_vrat( (int) $r->user_id, (int) $e );
+			mytn_na_ucet( (int) $r->user_id, (int) $e, 'depo', 'Náhrada za depo od správcu' );
 		}
 	}
 	mytn_poz_admin_spat( 2 );
