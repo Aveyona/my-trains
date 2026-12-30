@@ -9,6 +9,8 @@ import { efekty } from './efekty.js';
 import { Nakladanie, useky } from './nakladanie.js';
 import { Nasypka } from './nasypka.js';
 import { Pristavenie, CAST, PRED, ZA, POMALY, navyse } from './pristavenie.js';
+import { navod } from './navod-nakladky.js';
+import { dotyk } from './telefon.js';
 
 /** t = koľko sekúnd treba stáť; km = kontrolný úsek v metroch pri najviac vmax km/h */
 export const PRACE = {
@@ -78,20 +80,22 @@ export class Praca {
     const V = this.h.vlak, n = c.prace.find((p) => p.typ === 'nakladka'), v = c.prace.find((p) => p.typ === 'vykladka'); if (!v || !V.nakladne.length || (n && n.nas && !n.stav)) return;
     const p = n && n.stav !== 'vynechana' && !v.g ? n : v.g > 0 ? v : null; if (!p) return; const vy = p === v, h = p.stav === 'hotova' ? 1 : p.g / cas(p); if (p.uz === h) return; p.uz = h; const u = p.us && !p.stav ? p.us : null, k = u ? this.podiel(p) : h; V.naloz(vy ? 1 - k : k, vy ? 1 : 0, u ? u.n : useky(V.nakladne.length), u ? u.i : -1);
   }
+  /** ide vlak smerom k miestu, kde sa má pokračovať? vtedy rýchlejšia jazda prácu nezruší */
+  kStroju(p) { const d = p.us && p.us.m ? this.pris.kolko(p.us.m) : null; return d !== null && d * this.h.S.v * (this.h.S.flip < 0 ? -1 : 1) > 0; }
   /** hotový podiel práve robenej časti vlaku */
   podiel(p) { return Math.max(0, Math.min(1, p.g / CAST[p.typ] - p.us.i)); }
   /** nakládka alebo vykládka stojaceho vlaku; po každej hotovej časti treba vlak popotiahnuť */
   naloz(c, p, dt) {
     const vy = p.typ === 'vykladka'; if (p.us === undefined) { const ide = this.pris.zacni(p); if (ide) this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, ${vy ? 'vykladáme' : 'nakladáme'} na ${p.us.n} časti. Stojte, po každej časti vlak kúsok popotiahnete.`); else if (p.nav && !p.g) { c.body.forEach((q, i) => { if (i) q.pr -= p.nav; q.od -= p.nav; }); this.o.cpPanel(); } p.nav = 0; }
-    const u = p.us; if (u && u.m) { const d = this.pris.kolko(u.m); if (d !== null && (d > PRED || d < -ZA)) { p.st = 0; if (d < -ZA && !p.za) { p.za = 1; this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, zašli ste o ${Math.round(-d)} m ďalej. Cúvnite, kláves R mení smer.`); } return; } if ((p.st = (p.st || 0) + dt) < 1.5) return; u.m = null; p.za = 0; p.st = 0; this.h.snd.beep(880, 0.15); this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, dobre, stojte. ${vy ? 'Vykladáme' : 'Nakladáme'} ${u.i + 1}. časť.`); }
-    p.g += dt; if (u && u.i < u.n - 1 && p.g >= (u.i + 1) * CAST[p.typ]) { p.g = (u.i + 1) * CAST[p.typ]; const m = this.pris.dalsia(p); this.napln(c); this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, ${u.i}. časť je ${vy ? 'vyložená' : 'naložená'}. Popotiahnite o ${m} m, najviac ${POMALY} km/h.`); return; }
+    const u = p.us; if (u && u.m) { const d = this.pris.kolko(u.m); if (d !== null && (d > PRED || d < -ZA)) { p.st = 0; if (d < -ZA && !p.za) { p.za = 1; this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, zašli ste o ${Math.round(-d)} m ďalej. Zastavte a cúvnite, postup máte v paneli ${PRACE[p.typ].n}.`); } return; } if ((p.st = (p.st || 0) + dt) < 1.5) return; u.m = null; p.za = 0; p.st = 0; this.h.snd.beep(880, 0.15); this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, dobre, stojte. ${vy ? 'Vykladáme' : 'Nakladáme'} ${u.i + 1}. časť.`); }
+    p.g += dt; if (u && u.i < u.n - 1 && p.g >= (u.i + 1) * CAST[p.typ]) { p.g = (u.i + 1) * CAST[p.typ]; const m = this.pris.dalsia(p); this.napln(c); this.o.radio('Obsluha nakládky', `Vlak ${c.cislo}, ${u.i}. časť je ${vy ? 'vyložená' : 'naložená'}. ${m ? `Popotiahnite o ${m} m, najviac ${POMALY} km/h.` : 'Zostaňte stáť, ďalšiu časť urobíme tu.'}`); return; }
     const k = u ? this.podiel(p) : Math.min(1, p.g / cas(p)); this.nk.pracuj(vy, vy ? 1 - k : k, u); if (p.g >= cas(p)) this.hotova(c, p);
   }
   krok(c) {
     const now = performance.now(), dt = Math.min(0.5, (now - this.t) / 1000); this.t = now; if (c.prace && c.prace.length) this.napln(c); const { S } = this.h, st = S.v === 0; if (!c.prace || !c.prace.length) { if (c.ludia && c.ludia.i === undefined) this.zastavka(c, 0); return; } let akt = null;
     for (const p of c.prace) {
       if (p.stav) continue; const o = PRACE[p.typ]; if (p.nas) { if (c.i > p.i + 1) { p.stav = 'vynechana'; continue; } break; }
-      if (naMieste(p)) { const b = c.body[p.i], tu = S.stopped === b.st || !!(p.us && (c.hotovo || p.us.i) && Math.abs(S.v) < 5) /* pri popotiahnutí môže stred vlaku vyjsť z okolia stanice */; if (tu && st && c.i === p.i + 1) { akt = p; this.naloz(c, p, dt); } else if (p.typ === 'nakladka' && !tu && Math.abs(S.v) > 1) { p.stav = 'vynechana'; this.o.radio('Výpravca', `Vlak ${c.cislo}, odišli ste skôr, ako sa dokončila nakládka. Odmena bude nižšia.`); } break; }
+      if (naMieste(p)) { const b = c.body[p.i], tu = S.stopped === b.st || !!(p.us && (c.hotovo || p.us.i) && (Math.abs(S.v) < 5 || this.kStroju(p))) /* pri popotiahnutí môže stred vlaku vyjsť z okolia stanice */; if (tu && st && c.i === p.i + 1) { akt = p; this.naloz(c, p, dt); } else if (p.typ === 'nakladka' && !tu && Math.abs(S.v) > 1) { p.stav = 'vynechana'; this.o.radio('Výpravca', `Vlak ${c.cislo}, odišli ste skôr, ako sa dokončila nakládka. Odmena bude nižšia.`); } break; }
       if (c.i > p.i) { p.stav = 'vynechana'; this.hovor(c, `pracovisko ${o.n.toLowerCase()} ste vynechali, urobí ho iný vlak.`); this.o.cpPanel(); continue; } if (c.i < p.i) break; akt = p; const m = this.miesto(c, p); if (!m) break; const d = (this.d = this.kolko(m));
       if (!p.h1 && d < 1700) { p.h1 = 1; this.hovor(c, o.km ? `o ${km(d)} začína kontrolný úsek dlhý 1 km, ${o.z}. Choďte najviac ${o.vmax} km/h.` : `o ${km(d)} je pracovisko: ${o.z}. Zastavte pri pracovníkoch v oranžovom.`); }
       if (o.km) { if (d < 0) { const v = Math.abs(S.v) * 3.6; if (v <= o.vmax + 3) { p.g += Math.abs(S.v) * dt; p.nad = 0; } else if (!p.nad) { p.nad = 1; this.h.toast(`Pri kontrolnej jazde choď najviac <b>${o.vmax} km/h</b>, rýchlejší úsek sa nepočíta.`, 'bad'); } if (p.g >= o.km) this.hotova(c, p); } }
@@ -105,15 +109,17 @@ export class Praca {
   /** riadky do panela s poriadkom */
   html(c) {
     const e = this.h.esc, L = c.ludia; let H = ''; if (L) H += `<span>Vo vlaku <strong>${L.vo}</strong> ľudí${L.i !== undefined && (L.dnu || L.von) ? `, nastúpilo ${L.dnu}, vystúpilo ${L.von}` : ''} · spolu ${L.spolu}</span>${this.h.partak.html(L)}`; if (c.co || c.tony) H += `<span>Náklad: ${e(c.co || 'zmiešaný')}${c.tony ? ', ' + this.vaha(c) : ''}</span>`; const P = c.prace || [], p = P.find((q) => !q.stav); if (!P.length) return H; const tr = P.filter((q) => !naMieste(q)); if (tr.length) H += `<span>Pracoviská: hotové ${tr.filter((q) => q.stav === 'hotova').length} z ${tr.length}</span>`; if (!p) return H;
-    const o = PRACE[p.typ], k = Math.min(100, Math.round(p.g / (o.km || cas(p)) * 100)), d = this.d; let t = ''; if (p.nas) return H + this.ns.html(); if (p.us && !p.stav) return H + this.poCastiach(p); if (p.typ === 'nakladka') t = 'stoj v stanici, kým sa nenaloží'; else if (p.typ === 'vykladka') t = c.hotovo ? 'stoj, vykladá sa' : 'v cieľovej stanici'; else if (!p.m || c.i !== p.i || d === null) t = `medzi stanicami ${e(this.o.meno(c.body[p.i - 1].st))} a ${e(this.o.meno(c.body[p.i].st))}`; else if (o.km) t = d > 0 ? `začne o ${km(d)}, najviac ${o.vmax} km/h` : `drž najviac ${o.vmax} km/h`; else t = d >= 45 ? `o ${km(d)}, zastav pri pracovníkoch` : d > -80 ? (this.h.S.v === 0 ? 'pracuje sa, stoj' : 'zastav tu') : `${km(-d)} za tebou, vráť sa (R)`;
+    const o = PRACE[p.typ], k = Math.min(100, Math.round(p.g / (o.km || cas(p)) * 100)), d = this.d; let t = ''; if (p.nas) return H + this.ns.html(); if (naMieste(p) && !p.stav && this.h.vlak.nakladne.length && (p.us || (this.h.S.v === 0 && c.i === p.i + 1 && this.h.S.stopped === c.body[p.i].st))) return H + this.poCastiach(p); if (p.typ === 'nakladka') t = 'stoj v stanici, kým sa nenaloží'; else if (p.typ === 'vykladka') t = c.hotovo ? 'stoj, vykladá sa' : 'v cieľovej stanici'; else if (!p.m || c.i !== p.i || d === null) t = `medzi stanicami ${e(this.o.meno(c.body[p.i - 1].st))} a ${e(this.o.meno(c.body[p.i].st))}`; else if (o.km) t = d > 0 ? `začne o ${km(d)}, najviac ${o.vmax} km/h` : `drž najviac ${o.vmax} km/h`; else t = d >= 45 ? `o ${km(d)}, zastav pri pracovníkoch` : d > -80 ? (this.h.S.v === 0 ? 'pracuje sa, stoj' : 'zastav tu') : `${km(-d)} za tebou, vráť sa (R)`;
     return H + `<div class="boc"><b>${o.n}</b>${t}${k > 0 ? `<i class="pg"><u style="width:${k}%"></u></i>` : ''}</div>`;
   }
-  /** panel pri nakládke po častiach: čo má rušňovodič urobiť a koľko je vo vozňoch */
+  /** panel pri nakládke a vykládke: čo má rušňovodič urobiť práve teraz, koľko je vo vozňoch a prečo svieti Stoj */
   poCastiach(p) {
-    const u = p.us, vy = p.typ === 'vykladka', N = this.h.vlak.nakladne, v = Math.abs(this.h.S.v) * 3.6, d = u.m ? this.pris.kolko(u.m) : 0, od = Math.round(u.i * N.length / u.n), po = Math.round((u.i + 1) * N.length / u.n); let t;
-    if (!u.m) t = `${u.i + 1}. časť z ${u.n}, stoj`; else if (d === null) t = 'zastav, ďalšia časť sa urobí tu'; else if (d < -ZA) t = `cúvni o ${Math.round(-d)} m (R)`; else if (d <= PRED) t = v > 0.2 ? 'zastav tu' : 'stoj'; else t = v > POMALY + 1 ? `spomaľ na ${POMALY} km/h, ešte ${Math.round(d)} m` : `popotiahni o ${Math.round(d)} m`;
-    return `<div class="boc"><b>${PRACE[p.typ].n}</b>${t}<i class="nv">${N.map((w, i) => `<u${i >= od && i < po ? ' class="on"' : ''}><s style="height:${Math.round((w.nal || 0) * 100)}%"></s></u>`).join('')}</i></div>`;
+    const u = p.us, vy = p.typ === 'vykladka', N = this.h.vlak.nakladne, d = u && u.m ? this.pris.kolko(u.m) : 0, od = u ? Math.round(u.i * N.length / u.n) : 0, po = u ? Math.round((u.i + 1) * N.length / u.n) : N.length, k = u ? this.podiel(p) : Math.min(1, p.g / cas(p)), i = Math.min(po, od + 1 + Math.floor(k * (po - od)));
+    const q = navod(this.h.S, d, `${vy ? 'vykladá' : 'nakladá'} sa vozeň ${i} z ${N.length}`, dotyk), kl = this.h.klText || ((x) => x);
+    return `<div class="boc${q.zle ? ' zle' : ''}"><b>${PRACE[p.typ].n}</b><span class="teraz">${kl(q.t)}</span><i class="nv">${N.map((w, i) => `<u${i >= od && i < po ? ' class="on"' : ''}><s style="height:${Math.round((w.nal || 0) * 100)}%"></s></u>`).join('')}</i><small>${vy ? 'Misia sa skončí po vyložení všetkých vozňov.' : 'Na návestidle je Stoj. Zelená príde po naložení všetkých vozňov.'}</small></div>`;
   }
+  /** prečo je na návestidle Stoj, krátko k údaju o návestidle */
+  dovod(c) { const p = c && c.prace && c.prace[0]; return p && !p.nas && this.drzi(c) ? 'zelená po naložení' : ''; }
   skry() { if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry && !o.userData.spol) o.geometry.dispose(); }); this.G = null; this.p = null; } this.d = null; }
   /** náradie do ruky podľa práce; i = poradie robotníka */
   nastroj(typ, i) {
