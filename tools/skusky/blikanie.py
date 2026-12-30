@@ -28,6 +28,16 @@ src+='''
         B=im(pg.evaluate("(x)=>{T_.kam(x);T_.up(1);return T_.foto()}",x+i*.01))
         if P is not None: CH.append(bod(P,B))
         P=B
+    r=pg.evaluate("""async([x])=>{const M=MYTN,Y=M.trees,R=M.renderer,gl=R.getContext(),o={};T_.kam(x);T_.up(1000);
+      // stromy medzi kamerou a rušňom: pomyselný rušeň sa schová za najbližší väčší strom v zábere
+      let n=null;const D=T_.C.getWorldDirection(new T_.C.position.constructor()),c=T_.C.position;for(const ch of M.land.ch.values())for(const t of ch.trees||[]){const dx=t[0]-c.x,dz=t[2]-c.z,d=Math.hypot(dx,dz);if(d>18&&d<60&&(dx*D.x+dz*D.z)/d>.9&&Y.types[t[3]].H*t[4]>9&&(!n||d<n[0]))n=[d,t]}
+      const f=[],e0=T_.e;if(n){const t=n[1],k=1+8/n[0];T_.up(17);f.push(T_.foto());T_.e=[c.x+(t[0]-c.x)*k,t[1]+3,c.z+(t[2]-c.z)*k];for(let i=0;i<16;i++){T_.up(33);f.push(T_.foto())}T_.e=e0;for(let i=0;i<16;i++){T_.up(33);f.push(T_.foto())}}
+      const p=new Uint8Array(4),kr=()=>{R.info.reset();R.clear();R.render(T_.sc,T_.C);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)};for(let i=0;i<4;i++)kr();const T=[],U=[];for(let i=0;i<24;i++){const a=performance.now();kr();T.push(performance.now()-a)}for(let i=0;i<60;i++){Y.last=null;const a=performance.now();T_.up(17);U.push(performance.now()-a)}for(let i=0,a=performance.now();i<1;i++){for(let j=0;j<2000;j++)T_.up(17);o.bezzmeny=(performance.now()-a)/2000}
+      const m=q=>q.sort((a,b)=>a-b)[q.length>>1];kr();return {f,d:n&&n[0],t:m(T),u:m(U),b:o.bezzmeny,tr:R.info.render.triangles,c:R.info.render.calls}}""",[x])
+    F=[im(q) for q in r['f']];J=[bod(F[i],F[i+1]) for i in range(len(F)-1)]
+    print('skrytie stromu %.0f m: celkom %.2f %%, najviac v jednej snímke %.2f %%'%(r['d'] or 0,bod(F[0],F[16]) if F else 0,max(J or [0])),'| snímka %.0f ms, %d trojuholníkov, %d kreslení | zoznam %.2f ms, bez zmeny %.4f ms'%(r['t'],r['tr'],r['c'],r['u'],r['b']))
+    for k in (0,5,16):
+        if F: open(V+'skryt_%s_%d.png'%(PO,k),'wb').write(base64.b64decode(r['f'][k].split(',')[1]))
     print(PO,'krokov',len(SK),'| preskočenie v % bodov: najviac',sorted(SK,reverse=True)[:6],'spolu',round(sum(q[0] for q in SK),1),'| chvenie pri 1 cm: %.2f %% bodov'%np.median(CH),'|',round(time.time()-t0),'s');print([q for q in E if 'TUNNEL' not in q][:9])
 '''
 exec(src)
