@@ -25,6 +25,8 @@ export function nastavMisie(cfg) {
   }
   for (const m of HLAVNE) for (const x of [m, ...(m.var || [])]) if (x.bocne) x.bocne = x.bocne.filter((k) => !ZRUSENE.has(k));
 }
+/** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
+export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** misia s príbehom nesmie uviaznuť v stúpaní: s 9 naloženými vozňami prejde aj 19 ‰ */
 const NAJ_VOZNOV = 9;
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
