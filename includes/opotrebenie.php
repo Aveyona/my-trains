@@ -29,8 +29,9 @@ function mytn_op( $r ) {
 /** Ceny opravy jednotlivých častí v eurách, 0 = nie je čo opravovať. */
 function mytn_oprava_casti( $r ) {
 	$c = array();
+	$k = empty( $r->poz ) ? ( function_exists( 'mytn_poz_opravy' ) ? mytn_poz_opravy( (int) ( $r->user_id ?? 0 ) ) : 1 ) : MYTN_POZICANE; // vlastná hala a sklad opravy zlacnia (includes/pozemky.php)
 	foreach ( mytn_op( $r ) as $i => $v ) {
-		$e   = $r->cena * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * ( empty( $r->poz ) ? 1 : MYTN_POZICANE );
+		$e   = $r->cena * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * $k;
 		$c[] = $e > 0 ? max( 1, (int) round( $e ) ) : 0;
 	}
 	return $c;
