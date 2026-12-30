@@ -1,4 +1,5 @@
 // Koľajová sieť SR (assets/siet): načítava sa po štvorcoch 8 km okolo vlaku. Hrany, výhybky, pohyb po koľaji, cesta vpredu.
+import { Mriezka } from './mriezka.js';
 import TOCNE from '../assets/tocne.json';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
@@ -25,7 +26,7 @@ export class Net {
     this.clear();
   }
 
-  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Map(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
 
   /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
   setOrigin(st) {
@@ -90,7 +91,7 @@ export class Net {
   around(x, z, r) {
     const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
     for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
-      const g = this.grid.get(a + ',' + b);
+      const g = this.grid.na(a, b);
       if (g) for (const s of g) out.push(s);
     }
     return out;
@@ -99,7 +100,7 @@ export class Net {
   /** úseky bližšie než r (d = polovica prehľadávaného štvorca) */
   blizke(x, z, r, d = r) {
     const R = Math.ceil(d / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
-    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) { if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > r + 21) continue; const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (Net.segDist(s, x, z) < r) out.push(s); }
+    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) { if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > r + 21) continue; const g = this.grid.na(a, b); if (g) for (const s of g) if (Net.segDist(s, x, z) < r) out.push(s); }
     return out;
   }
 
@@ -119,7 +120,7 @@ export class Net {
     const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell);
     for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
       if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > best + 21) continue; // štvorec je ďalej než doterajší výsledok (úsek patrí do štvorcov po 20 m)
-      const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
+      const g = this.grid.na(a, b); if (g) for (const s of g) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
     }
     return best;
   }
