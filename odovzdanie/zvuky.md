@@ -144,7 +144,7 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Podľa meraní: tóny kolesa 450, 1 090, 1 900 až 2 000 a 2 380 Hz (správa FRA o akustickej skúške kolies), náraz podľa freesound 219627 (CC0, úder do železného venca kolesa). Nahrávka z hry sa nepoužíva, zvuk sa počíta.
 - Odhad: dĺžka doznievania kolesa pod vozňom, umlčanie pritlačeným klátikom, celý zvuk klátika.
 
-## Ozvena húkačky, stanica a noc (30. 12. 2026, čaká na vypočutie majiteľom)
+## Ozvena húkačky, stanica a noc (30. 12. 2026, majiteľ schválil)
 - `src/ozvena.js`: odrazy podľa výšok krajiny do 1,1 km, lesa a domov (najviac 4, úsporný zvuk 2), doznievanie údolia. Spoločná ozvena krajiny v `src/sound.js` sa podľa toho stíši (`snd.kra`). Doznievanie podľa freesound 332072 a 195727.
 - `src/stanica-zvuky.js`: píšťalka pri odchode osobného vlaku (cudzí vlak v stanici do 170 m namiesto zahúkania), klapková tabuľa a posun vo veľkých staniciach, staničné hodiny, v noci bzučanie osvetlenia. Podľa freesound 466839 a 23025.
 - `src/nocne-zvuky.js`: sova lesná, slávik a žaby na jar, psy v dedine, vzdialený vlak, hukot mesta. Podľa freesound 63220, 454842, 97603, 188619 a 519272.
