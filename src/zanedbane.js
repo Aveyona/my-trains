@@ -27,7 +27,7 @@ export class Zanedbane {
   }
   /** servisák príde autom k rušňu */
   zavolaj() {
-    const { S, h } = { S: this.h.S, h: this.h }; if (this.stav !== 'ide' || Math.abs(S.v) > 0.05) return; this.stav = 'cesta'; this.g = 0; this.od = this.T; h.radio('Servis', 'Vlak máme na mape, technik vyráža. Zostaňte stáť.'); const G = h.telo(); G.updateWorldMatrix(true, false);
+    const { S, h } = { S: this.h.S, h: this.h }; if (this.stav !== 'ide' || Math.abs(S.v) > 0.05) return; this.stav = 'cesta'; this.g = 0; this.odC = this.T; h.radio('Servis', 'Vlak máme na mape, technik vyráža. Zostaňte stáť.'); const G = h.telo(); G.updateWorldMatrix(true, false);
     const m = (s) => { let n = 0; for (const o of [3, 5, 8]) { const p = G.localToWorld(G.position.clone().set(s * o, 0, 0)); n += Math.min(8, h.net.near(p.x, p.z, 8)) - Math.min(4, Math.abs(h.zas.ces.zem(p.x, p.z, G.position.y - 0.8) - G.position.y + 0.8)) * 0.8; } return n; }, d = { w: { G }, s: m(1) >= m(-1) ? 1 : -1, z: this.d === 0 ? 3.6 : -1.5, sch: 1.5, F: 1.2, nad: true };
     this.z = new Zasah({ ...h.zas, mimo: 1, ine: () => h.neh.miesta(this.z) }); this.z.prid('servis', -1, 'servis', d); this.kresli();
   }
@@ -59,7 +59,7 @@ export class Zanedbane {
     this.vlude(dt, v); if (this.caka) { if (!this.ev) this.presli(0); else if (this.nah) this.nah.krok(dt); else if (this.ev.namieste) this.nahradny(); } if (this.od) { this.od.krok(dt); if (!this.od) return; }
     if (this.d === 3) { S.power = 0; S.hv = false; } if (this.d === 2 && S.power > 3) S.power = 3;
     if (this.d === 0 && this.stav === 'ide') { this.rych = Math.max(0, this.rych + (v * 3.6 > 42 ? dt : -dt * 0.5)); if (this.rych > 25) { S.emerg = true; S.brake = 10; S.power = 0; if (!this.blok) { this.blok = 1; h.toast('Ložisko sa prehrialo a ochrana vlak zastavuje.', 'bad'); } if (v < 0.05) this.rych = 24; } else this.blok = 0; }
-    if (this.stav === 'cesta' || this.stav === 'praca') { if (v > 0.6) { if (this.z) this.z.odidi(false); this.stav = 'ide'; this.g = 0; h.toast('Vlak sa pohol, technik odišiel.', 'bad'); } else if (this.stav === 'cesta' && ((this.z && this.z.namieste) || this.T - this.od > 35)) this.stav = 'praca'; else if (this.stav === 'praca' && (this.g += dt) > PRACA) this.hotovo(); }
+    if (this.stav === 'cesta' || this.stav === 'praca') { if (v > 0.6) { if (this.z) this.z.odidi(false); this.stav = 'ide'; this.g = 0; h.toast('Vlak sa pohol, technik odišiel.', 'bad'); } else if (this.stav === 'cesta' && ((this.z && this.z.namieste) || this.T - this.odC > 35)) this.stav = 'praca'; else if (this.stav === 'praca' && (this.g += dt) > PRACA) this.hotovo(); }
     if ((this.tK = (this.tK || 0) - dt) <= 0) { this.tK = 0.3; this.kresli(); }
   }
   kresli() {

@@ -17,7 +17,7 @@ export class Spolocne {
   }
   restart() { this.h.on().restart(); }
   odisiel() { this.cak = 0; this.kresli(); }
-  async volaj(b, ok) { try { const r = await this.h.api(b); if (r.spol !== undefined) this.stav(r.spol); if (ok) this.h.toast(ok); return r; } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); return null; } }
+  async volaj(b, ok) { try { const r = await this.h.api(b); if (r.spol !== undefined) this.stav(r.spol); if (r.hlavne && this.h.misie) this.h.misie(r); if (ok) this.h.toast(ok); return r; } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); return null; } }
   /** pozve hráča id; pomaham = pracovať chce ten, kto pozýva */
   pozvi(id, rola, pomaham) { return this.volaj({ akcia: 'spolpozvi', komu: id, rola, pomaham: pomaham ? 1 : 0 }, 'Pozvánka odišla, počkaj na odpoveď.'); }
   async koniec(b) { if (!b.dataset.iste) { b.dataset.iste = 1; b.textContent = 'Naozaj ukončiť?'; return; } await this.volaj({ akcia: 'spolkoniec' }, 'Spoločná jazda sa skončila.'); this.d = null; this.kresli(); }

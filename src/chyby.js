@@ -20,7 +20,7 @@ const POKRACUJ = 'Pokračuj v jazde', KROKY = {
 };
 /** postup pre prebiehajúcu chybu u: { L: kroky, i: ktorý je na rade } */
 export function postup(u) {
-  if (u.sc) { const s = u.sc, L = KROKY[s.k] || KROKY.strom; return { L, i: s.k === 'vyluka' ? +(s.d <= 0) : { cesta: 0, volno: 2 }[s.faza] ?? 1 }; }
+  if (u.sc) { const s = u.sc, L = (KROKY[s.k] || KROKY.strom).map((t) => (s.kto ? t.replace('pracovník', s.kto) : t)); return { L, i: s.k === 'vyluka' ? +(s.d <= 0) : { cesta: 0, volno: 2 }[s.faza] ?? 1 }; }
   return { L: [u.st >= 0 ? `Zastav ${u.kam}` : u.q.kde === 'trat' ? 'Zastav na trati mimo stanice' : u.q.kde === 'brzda' ? 'Vlak zastavuje sám' : 'Zastav čo najskôr', u.q.stoji.replace(/\.$/, '') + ', stoj', POKRACUJ], i: +(u.faza === 'stoji') };
 }
 /** kroky ako zoznam, hotové sú odškrtnuté a ten, ktorý je na rade, zvýraznený; e = ochrana textu */

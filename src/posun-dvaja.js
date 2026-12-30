@@ -144,7 +144,7 @@ export class PosunMisia {
   async ponuka(st, komu) {
     const h = this.h; if (this.d) return this.h.toast('Posun vo dvojici už hráš.'); this.st = st || ''; this.komu = komu || 0; this.okno('<p>Načítavam misie…</p>'); try { const [r] = await Promise.all([h.api({ akcia: 'pdzoznam' }), h.on().sync()]); this.M = r.misie; if (!this.M.some((m) => m.st === this.st && m.moja)) this.st = (this.M.find((m) => m.moja && !m.dnes) || this.M.find((m) => m.moja) || { st: this.st }).st; this.ponukaKresli(); } catch (e) { this.okno(`<h2>Posun vo dvojici</h2><p>${h.esc(e.message)}</p><div class="tl2"><button data-v="zavri">Zavrieť</button></div>`); }
   }
-  hraci() { const o = this.h.on(); return o.hraci.filter((q) => q.id !== o.cfg.id); }
+  hraci() { const o = this.h.on(); return [...o.hraci, ...(o.bv || [])].filter((q, i, L) => q.id !== o.cfg.id && L.findIndex((x) => x.id === q.id) === i); /* bv = hráči v menu */ }
   ponukaKresli() {
     const e = this.h.esc, H = this.hraci(), m = this.M.find((q) => q.st === this.st && q.moja), ho = H.find((q) => q.id === this.komu), jeden = !this.M.some((q) => q.moja);
     const teraz = jeden ? 'Kúp si aspoň 1 % niektorej z týchto staníc. Bez podielu ťa môže pozvať jej majiteľ.' : !m ? 'Vyber svoju stanicu.' : m.dnes ? 'Odmenu z tejto stanice si dnes už dostal. Vyber inú alebo príď zajtra.' : !H.length ? 'Teraz nie je v hre nikto ďalší. Skús to, keď sa pripojí iný hráč.' : !ho ? 'Vyber hráča, ktorý bude posunovať.' : 'Pošli pozvánku.';

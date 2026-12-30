@@ -31,8 +31,8 @@ export function postupMisie(j) {
   if (P && !P.cely) k.push(P.koniec || 'Po zastavení v cieľovej stanici sa misia ukončí sama a uvidíš odmenu.'); else if (!P) k.push(`${j.do ? 'V stanici ' + j.do : 'V cieľovej stanici'} zastav pri ${j.druh === 'naklad' || dr || j.druh === 'servis' ? 'tabuli, ktorú ukáže riadok Teraz' : 'nástupišti'}.${j.vykl ? ` Vykládka: ${j.vykl}.` : ''} Misia sa ukončí sama a uvidíš odmenu.`);
   const r = P && P.rola, dva = r && !P.sam, R = [];
   if (P && P.treba) R.push(['Čo treba', P.treba]);
-  if (r) R.push(['Druhý hráč', `${dva ? 'Treba ho' : 'Netreba ho, môže sa pridať'}. ${P.druhy}`], ['Ako ho pozvať', r === 'posun' ? 'Tlačidlom Pozvať hráča v tomto príkaze, potom počkaj, kým pozvánku prijme.' : `V hlavnom menu otvor Mapu, ťukni na hráča a vyber „${POZVANKA[r]}“. Známych hráčov pozveš aj z Karty rušňovodiča v časti Spolujazdci.${dva ? ' Misiu začni, až keď pozvánku prijme.' : ''}`]);
-  R.push(['Čo mení odmenu', P && P.eur ? P.eur : (j.druh === 'servis' ? EURS : EUR) + (SPOLU[r] || '')], ['Kedy zlyhá', P && P.zle ? P.zle : ZLE + (P && P.zle2 ? ' ' + P.zle2 : '')]); return { k, r: R, k2: (P && P.k2) || null, pozvi: !!r && r !== 'posun' };
+  if (r) R.push(['Druhý hráč', `${dva ? 'Treba ho' : 'Netreba ho, môže sa pridať'}. ${P.druhy}`], ['Ako ho pozvať', r === 'posun' ? 'Tlačidlom Pozvať hráča v tomto príkaze, potom počkaj, kým pozvánku prijme.' : `V hlavnom menu otvor Mapu, ťukni na hráča a vyber „${POZVANKA[r]}“. Hráča, ktorý práve nejazdí, na Mape nevidno. Toho pozveš z Karty rušňovodiča v časti Spolujazdci, stačí, keď má hru otvorenú v hlavnom menu.${dva ? ' Misiu začni, až keď pozvánku prijme.' : ''}`]);
+  R.push(['Čo mení odmenu', P && P.eur ? P.eur : (j.druh === 'servis' ? EURS : EUR) + ((P && P.cela ? CELA : SPOLU[r]) || '')], ['Kedy zlyhá', P && P.zle ? P.zle : ZLE + (P && P.zle2 ? ' ' + P.zle2 : '')]); return { k, r: R, k2: (P && P.k2) || null, pozvi: !!r && r !== 'posun' };
 }
 /** kroky misie s príbehom v jednom odseku, na kartu ďalšej misie; '' = misia ich nemá */
 export const postupKratky = (id) => (POSTUPY[id] ? POSTUPY[id].k.map((t, i) => `${i + 1}. ${t}`).join(' ') : '');

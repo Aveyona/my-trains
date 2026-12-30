@@ -12,7 +12,7 @@ export function miestenka(voz, osob, od, r = Math.random(), lozko = 0) {
 }
 
 export class Listok {
-  /** h = { S, vlak, volby, miesto() → { car, ws, von }, trat() → { Z: [{ st, pr }] ďalšie zastávky, z = stanica nástupu } alebo null, ciel(), meno(st), api, toast, esc, touch, vystup() } */
+  /** h = { S, vlak, volby, miesto() → { car, ws, von }, casom() = lístok do stanice nemá, ale platí mu lístok na čas, trat() → { Z: [{ st, pr }] ďalšie zastávky, z = stanica nástupu } alebo null, ciel(), meno(st), api, toast, esc, touch, vystup() } */
   constructor(h) { this.h = h; this.P = null; this.t = 0; }
   get on() { const { S } = this.h, v = S.vezie; return !!this.P && (!!S.cest || (!!v && v.rola === 'cestujuci')); }
   /** vlak, v ktorom hráč je: z mapy jeho vlastný objekt, na nástupišti nastúpil do cudzieho (hra ako cestujúci) */
@@ -36,7 +36,7 @@ export class Listok {
   naMieste(s) { const m = this.P.m; return !!(m && s && s.ws && s.car === m.car && Math.hypot(s.ws.x - m.x, s.ws.z - m.z) < 0.6); }
   /** čo má cestujúci robiť teraz (bez slova Teraz), aj do panela pri sedení */
   teraz() {
-    if (!this.on || this.P.faza !== 'cesta' || this.P.zly) return ''; const P = this.P, { h } = this, X = h.esc(h.meno(P.st)), s = h.miesto(), c = h.ciel(), blizko = c && c.st === P.st;
+    if (!this.on || this.P.faza !== 'cesta' || this.P.zly || (this.h.S.cest && this.h.casom && this.h.casom())) return ''; const P = this.P, { h } = this, X = h.esc(h.meno(P.st)), s = h.miesto(), c = h.ciel(), blizko = c && c.st === P.st;
     if (blizko && c.vStanici) return `Si v stanici ${X}. Vystúp.`; if (blizko && c.s < 100) return `Blíži sa stanica ${X}. ${s && s.ws ? 'Vstaň a choď' : 'Choď'} k dverám.`; if (P.sedel || (s && s.ws) || !P.m) return `Vezieš sa do stanice ${X}, príchod o ${hm(P.pr)}.`;
     const d = P.m.car - ((s && s.car) || 1); if (d) return `Tvoje ${this.co()} je vo vozni ${P.m.car}, číslo ${P.m.cislo}. Prejdi o ${Math.abs(d)} ${vz(Math.abs(d))} ${d > 0 ? 'dozadu' : 'dopredu'}.`; const m = P.m.z - (s && s.w ? s.w.z : h.S.wz); return Math.abs(m) > 1.2 ? `Tvoje ${this.co()} číslo ${P.m.cislo} je ${Math.round(Math.abs(m))} m ${m > 0 ? 'dozadu' : 'dopredu'}, ${P.m.x > 0 ? 'pri pravej' : 'pri ľavej'} strane v smere jazdy.` : `Tu je tvoje ${this.co()} číslo ${P.m.cislo}. ${h.touch ? 'Ťukni na Sadnúť.' : 'Sadni si klávesom ' + h.klaves() + '.'}`;
   }
@@ -48,6 +48,7 @@ export class Listok {
   }
   krok(dt) {
     if ((this.t += dt) < 0.5) return; this.t = 0; const { h } = this, P = this.P; if (!P) return; if (!this.on) return this.zrus(); const s = h.miesto(), e = h.esc; if (h.S.cest && !(s && s.w)) return h.volby.ukaz('cesta', null); /* na nástupišti vedie src/cestujuci-online.js */
+    if (h.S.cest && P.faza === 'cesta' && h.casom && h.casom()) return h.volby.ukaz('cesta', null); /* vo vlaku mimo svojho lístka cestuje na lístok na čas */
     if (P.zly) return h.volby.ukaz('cesta', { nadpis: 'Tento vlak tam nejde', text: `<b>Teraz:</b> Do stanice ${e(h.meno(P.st))} tento vlak nejde. Vystúp v najbližšej stanici, alebo si kúp nový lístok.`, volby: [{ t: 'Nový lístok', main: 1, f: () => this.zacni() }, { t: 'Len sa veziem', f: () => this.zrus() }] });
     if (P.faza === 'vyber') { if (!P.info) return; const bol = new Set(P.info.bol || []); return h.volby.ukaz('cesta', { nadpis: 'Kam cestuješ?', pod: `pečiatky ${P.info.pec} z ${P.info.vsetkych}`, text: '<b>Teraz:</b> Vyber si stanicu a kúp si lístok.', volby: [...P.Z.map((q, i) => ({ t: `${e(h.meno(q.st))}, ${hm(q.pr)}, ${P.info.ceny[i] + (P.lozko ? P.info.lozko : 0)} €${bol.has(q.st) ? ' ✓' : ''}`, main: !i, f: () => this.kup(i) })), ...(P.info.lozko && (P.jeL ??= miestenka(this.V().voz, this.V().osob, 1, 0, 1) ? 1 : 0) ? [{ t: P.lozko ? 'Radšej sedadlo' : `Chcem lôžko, +${P.info.lozko} €`, f: () => { P.lozko = P.lozko ? 0 : 1; this.t = 1; } }] : []), { t: 'Len sa veziem', f: () => this.zrus() }] }); }
     if (!P.sedel && this.naMieste(s)) { P.sedel = 1; h.toast(P.m.lozko ? 'Toto je tvoje lôžko. Môžeš si ľahnúť a pospať si.' : 'Sedíš na svojom mieste.', 'ok'); } const c = h.ciel(), tu = c && c.st === P.st && c.vStanici; if (c && c.st === P.st) P.pri = 1;

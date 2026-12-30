@@ -55,13 +55,13 @@ export class Kamarat {
   async pozvi(id, meno) { this.chce = 1; try { await this.h.online().sync(); await this.h.online().api({ akcia: 'vezpozvi', komu: id }); this.h.toast(`Pozvánka pre hráča <b>${this.h.esc(meno)}</b> odišla. Keď ju prijme, prisadne si k tebe.`); this.otv = ''; this.t = 1; } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); } }
   async zoznam() { this.otv = 'pozvi'; this.L = null; this.t = 1; const tu = new Set(this.spolu().map((q) => q.id)), L = await this.hraci(); this.L = L.filter((q) => !tu.has(q.id)).slice(0, 5); this.t = 1; }
   /** koho možno pozvať: spolujazdci, aj mimo hry, keď majú upozornenia, a hráči v hre */
-  async hraci() { const on = this.h.online(), M = new Map(); try { const U = this.h.upo(), d = U && U.h.cfg && await U.api({ akcia: 'stav' }); for (const q of (d && d.spolu) || []) if (q.hra || q.push) M.set(q.id, { id: q.id, meno: q.meno, hra: q.hra }); } catch { /* bez spolujazdcov */ } for (const q of on ? [...on.vezu, ...on.hraci] : []) if (q.id !== on.cfg.id) M.set(q.id, { id: q.id, meno: q.meno, hra: 1 }); return [...M.values()]; }
+  async hraci() { const on = this.h.online(), M = new Map(); try { const U = this.h.upo(), d = U && U.h.cfg && await U.api({ akcia: 'stav' }); for (const q of (d && d.spolu) || []) if (q.hra || q.push) M.set(q.id, { id: q.id, meno: q.meno, hra: q.hra }); } catch { /* bez spolujazdcov */ } for (const q of on ? [...on.vezu, ...on.hraci, ...(on.bv || [])] : []) if (q.id !== on.cfg.id) M.set(q.id, { id: q.id, meno: q.meno, hra: 1 }); return [...M.values()]; }
   /** pozvánku prijal: nastúpi do vlaku toho, kto volá, a sadne si k nemu */
   async prijmi(id) {
     const { toast, esc } = this.h, on = this.h.online(); let r; try { r = await on.api({ akcia: 'vezodp', pozvanka: id, ano: 1 }); } catch (e) { return toast(esc(e.message), 'bad'); } for (let i = 0; i < 120 && !this.h.pripravene(); i++) await new Promise((q) => setTimeout(q, 500)); /* hra otvorená z upozornenia sa ešte načítava */
     this.chce = 1; await this.kHracovi(naMapu(r.k), r.od);
   }
-  async kHracovi(k, id) { if (k[0] === 'h' && !this.h.online().hraci.some((q) => q.id === +k.slice(1))) await this.h.online().sync(); await this.h.nastup(k, 'cestujuci'); if (this.h.S.vezie && this.h.S.vezie.k === k) { this.h.online().sync(); this.k(id); } }
+  async kHracovi(k, id) { if (k[0] === 'h' && !this.h.online().hraci.some((q) => q.id === +k.slice(1))) await this.h.online().sync(); const vo = await this.h.nastup(k, 'cestujuci', id); if (vo === true && this.h.S.cest) { this.chce = 1; this.h.online().sync(); for (let i = 0; i < 16 && this.vCest(); i++) { await new Promise((r) => setTimeout(r, 500)); const q = this.spolu().find((x) => x.id === id); if (q && q.tu && q.pes[9] === 1 && i > 1) return this.vedla(q); } return; } /* chodí vlastnou postavou, sadne si vedľa kamaráta */ if (this.h.S.vezie && this.h.S.vezie.k === k) { this.h.online().sync(); this.k(id); } }
   /** pozvánka k rulete z upozornenia (src/herna.js) */
   kRulete(id, ano) { return ano ? this.h.herna().pridem(id) : this.h.herna().odpovedz(id, 0); }
   /** správy od servera; true = spracovaná */
