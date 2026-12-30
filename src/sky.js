@@ -4,6 +4,7 @@ import { Tiene } from './tiene.js';
 import { lenivo } from './lenive.js';
 import { POC } from './rocne.js';
 import { TMA } from './tma.js';
+import { Hmla } from './hmla.js';
 
 const C = (h) => new THREE.Color(h);
 // výška slnka (°) -> zenit, obzor, slnko, sila slnka, sila oblohy
@@ -56,7 +57,7 @@ export class Sky {
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat);
     this.dome.frustumCulled = false; this.dome.renderOrder = -1000;
     scene.add(this.dome);
-    scene.fog = new THREE.FogExp2(0xbcd3e6, 0.00005);
+    this.hmla = new Hmla(0xbcd3e6); scene.fog = this.hmla.f;
     this.sun = new THREE.DirectionalLight(0xffffff, 3); POC.uMh.value = this.u.hor.value; POC.uMz.value = this.u.zen.value; POC.uMs.value = this.u.sun.value; POC.uMc.value = this.u.sunC.value; // tie isté farby odrážajú mokré plochy
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x5a6a35, 1);
     scene.add(this.sun, this.sun.target, this.hemi);
@@ -79,7 +80,7 @@ export class Sky {
     let i = 1; while (i < RAMP.length - 1 && RAMP[i][0] < E) i++;
     const a = RAMP[i - 1], b = RAMP[i], k = Math.min(1, Math.max(0, (E - a[0]) / (b[0] - a[0])));
     this.u.zen.value.lerpColors(a[1], b[1], k); this.u.hor.value.lerpColors(a[2], b[2], k); this.u.sunC.value.lerpColors(a[3], b[3], k);
-    const s = this.sivo, siv = (c, k) => { const l = (c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * k; c.r += (l * 0.95 - c.r) * s; c.g += (l * 0.99 - c.g) * s; c.b += (l * 1.06 - c.b) * s; }; siv(this.u.hor.value, 0.78); siv(this.u.zen.value, 1.55); this.u.sivo.value = s; this.u.cloud.value = this.obl; this.u.tma.value = this.tma; if (this.tma > 0.01) { this.u.hor.value.multiplyScalar(1 - 0.5 * this.tma); this.u.zen.value.multiplyScalar(1 - 0.58 * this.tma); } const hm = Math.max(0, 1 - this.vis / 5000); this.u.zen.value.lerp(this.u.hor.value, hm); this.scene.fog.density = Math.max(0.00005, 1.73 / this.vis);
+    const s = this.sivo, siv = (c, k) => { const l = (c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * k; c.r += (l * 0.95 - c.r) * s; c.g += (l * 0.99 - c.g) * s; c.b += (l * 1.06 - c.b) * s; }; siv(this.u.hor.value, 0.78); siv(this.u.zen.value, 1.55); this.u.sivo.value = s; this.u.cloud.value = this.obl; this.u.tma.value = this.tma; if (this.tma > 0.01) { this.u.hor.value.multiplyScalar(1 - 0.5 * this.tma); this.u.zen.value.multiplyScalar(1 - 0.58 * this.tma); } const hm = Math.max(0, 1 - this.vis / 5000); this.u.zen.value.lerp(this.u.hor.value, hm); this.E = E;
     this.u.zor.value = POC.uLesk.value > 0.5 ? THREE.MathUtils.smoothstep(E, -8, -1.5) * (1 - THREE.MathUtils.smoothstep(E, 3, 13)) * (1 - THREE.MathUtils.smoothstep(s, 0.25, 0.8)) * Math.max(0, 1 - 1500 / this.vis) : 0; this.u.zs.value.set(-Math.sin(az), Math.cos(az));
     const e2 = E < -4 ? 0.7 : Math.max(el, 0.035); // v noci svieti „mesiac“
     this.dir.set(-Math.sin(az) * Math.cos(e2), Math.sin(e2), Math.cos(az) * Math.cos(e2)).normalize();
@@ -97,7 +98,7 @@ export class Sky {
     if (this.znova && this.env) { this.pmrem.volny = e; return; } if (this.env) this.pmrem.volny = this.env; /* dva obrazy sa striedajú */ this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45 + this.night * (1.6 + 6 * (1 - Math.max(this.sivo, this.obl * 0.6))); /* v noci slabé svetlo z okolia, aby rušne a vozne neboli čierne; zem a stromy to nemení, tie odraz oblohy nemajú; jasná nočná obloha je tmavšia ako mraky, treba viac */
   }
 
-  update(cam, dt, vonku = true) { POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
+  update(cam, dt, vonku = true) { POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (!dt) this.hmla.krok(cam.position, { vis: this.vis, E: this.E ?? 30, h: this.hour ?? 12, den: this.den, sivo: this.sivo, prsi: POC.uPrsi.value, mokro: POC.uMok.value, efekt: POC.uLesk.value > 0.5 }); if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
     this.u.t.value += dt; if (this.znova && !--this.znova) this.obloha();
     this.sun.target.position.copy(cam.position); this.sun.position.copy(this.dir).multiplyScalar(350).add(cam.position); this.tiene.krok(cam, this.dir, vonku);
   }
