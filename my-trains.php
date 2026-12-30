@@ -43,6 +43,7 @@ require_once MYTN_DIR . 'includes/centrala-misie.php'; // tri misie s prevozom p
 require_once MYTN_DIR . 'includes/obchod.php'; // obchodovanie medzi hráčmi a posielanie eur
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/bohati.php'; // rebríček najbohatších hráčov
+require_once MYTN_DIR . 'includes/nakupy.php'; // história nákupov a kto čo vlastní
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
