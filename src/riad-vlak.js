@@ -1,6 +1,7 @@
 // Vlastný nákladný vlak výpravcu, okno na mape: tovar, nakládka, stanice po ceste a vykládka. Trasu počíta src/riad-trasa.js, vlak vypraví server premávky.
 import { nakladaSa, vykladaSa } from './miesta-nakladky.js';
 import { NAKLADY } from './misie.js';
+import { PULT_F } from './pult-schema.js';
 import { NAJ_ZAST, naplanuj, usekyStanic } from './riad-trasa.js';
 const hm = (t) => new Date(t).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bratislava' }), trva = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
 
@@ -64,7 +65,7 @@ export class TrasaVlaku {
   }
   /** trasa na mape: plánovaná alebo môjho vlaku */
   kresli(g) {
-    if (!this.otvoreny) return; const q = this.moj(), Z = q ? q.Z : this.r && this.r.Z, { graf, o } = { graf: this.o.graf, o: this.o }; if (!Z) return; g.save(); g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 1; i < Z.length; i++) graf.trat(Z[i - 1][0], Z[i][0]).P.forEach((p, k) => { const [x, y] = o.xy(p[0], p[1]); if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.strokeStyle = '#10150f'; g.lineWidth = 8; g.stroke(); g.strokeStyle = '#4fb3ff'; g.lineWidth = 4.5; g.stroke();
-    const B = q ? q.P.map((w) => Z[w[0]][0]) : [this.z, ...this.cez, this.c]; for (const s of B) { const S = o.st[s], [x, y] = o.xy(S.lon / 1e7, S.lat / 1e7); g.beginPath(); g.arc(x, y, 6, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#4fb3ff'; g.lineWidth = 3; g.stroke(); } g.restore();
+    if (!this.otvoreny) return; const q = this.moj(), Z = q ? q.Z : this.r && this.r.Z, { graf, o } = { graf: this.o.graf, o: this.o }; if (!Z) return; g.save(); g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 1; i < Z.length; i++) graf.trat(Z[i - 1][0], Z[i][0]).P.forEach((p, k) => { const [x, y] = o.xy(p[0], p[1]); if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.strokeStyle = PULT_F.pod; g.lineWidth = 8; g.stroke(); g.strokeStyle = PULT_F.vyb; g.lineWidth = 4.5; g.stroke();
+    const B = q ? q.P.map((w) => Z[w[0]][0]) : [this.z, ...this.cez, this.c]; for (const s of B) { const S = o.st[s], [x, y] = o.xy(S.lon / 1e7, S.lat / 1e7); g.beginPath(); g.arc(x, y, 6, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = PULT_F.vyb; g.lineWidth = 3; g.stroke(); } g.restore();
   }
 }
