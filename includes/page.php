@@ -225,6 +225,7 @@ function mytn_render() {
 		'mapa'    => mytn_mapa_cfg(),
 		'supravy' => mytn_supravy(),
 		'misie'   => mytn_misie_cfg(),
+		'misieStanic' => mytn_misie_stanic_cfg( get_current_user_id() ),
 		'cennik'  => mytn_cennik(),
 		'cenyUprav' => mytn_ceny_uprav(),
 		'vzhladUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/vzhlad' ) ),
