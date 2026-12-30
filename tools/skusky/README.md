@@ -36,6 +36,12 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `spoluhraci.py` (kroky v `spoluhraci_kroky.py`): dvaja hráči naraz, vidia sa vo vozni, v rušni, počas jazdy aj vonku? Treba aj PHP. `CAST=rusen` preskočí vozne, celá skúška trvá asi 5 minút.
 - `odmeny.mjs` a `odmeny.php`: sedí odmena v ponuke s odmenou zo servera? `node tools/skusky/odmeny.mjs | php tools/skusky/odmeny.php`, pár sekúnd.
 - `tresty.php`: pokuty, XP, trestné body, pozastavený preukaz a mazanie bodov na kóde servera. `php tools/skusky/tresty.php`, pár sekúnd. Základ (`server-zaklad.php`) má spoločný s `misie-server.php`.
+- `rusnovodici.mjs`: obrázky stránky Rušňovodiči z administrácie a skúška okna Preukaz rušňovodiča v hre. `node tools/skusky/rusnovodici.mjs /tmp/obr`, minúta; `HRA=0` len stránka správcu (`rusnovodici-strana.php`).
+- `rusnovodici.php`: žiadosť o vrátenie preukazu, priepustka, výnimka, zákaz jazdy online s varovaním, nehoda pri posune, pokuta a odmena od správcu. `php tools/skusky/rusnovodici.php`, pár sekúnd.
+- `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`.
+- `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
+- `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).
+- `narocna.mjs 350 /tmp/obr odvoz`: misijný vlak po zavinenej nehode preberie iný rušeň a odvezie ho. Serverovú časť kontroluje `tresty.php`.
 - `kroky.php`: misia s viacerými krokmi na kóde servera, vyššia odmena za všetky úlohy. `php tools/skusky/kroky.php`, pár sekúnd. V hre to isté skúša `narocna.mjs 350 /tmp/obr kroky`. Rozhovory so sprievodcom skúša `narocna.mjs 350 /tmp/obr partak`. Prestup na skutočné vlaky z poriadku skúša `narocna.mjs 350 /tmp/obr pripoj`. Nakládku a vykládku po častiach skúša `narocna.mjs 363 /tmp/obr nakladka`. Režim `baterka` skúša baterku vozmajstra, `navod` návod pri nakládke a `navodmisia` pokyny počas celej misie: robot robí len to, čo píše riadok s pokynom, a musí prísť do cieľa. Režim `dalsia` skúša voľby po skončení misie (ďalšia misia pre ten istý vlak, voľná jazda, iná misia).
 - `misie-server.php`: prijme a dokončí misie na skutočnom kóde servera s databázou v pamäti, kontroluje násobok obtiažnosti a vlak z poriadku. `php tools/skusky/misie-server.php`, pár sekúnd.
 - `miesta-nakladky.mjs`: ponuka nákladných misií nakladá a vykladá len na miestach zo `src/miesta-nakladky.js` a všetky sú v sieti hry. `node tools/skusky/miesta-nakladky.mjs`, pár sekúnd.
@@ -50,6 +56,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `narocna.mjs 350 /tmp/obr variacie`: variácie misií (`src/variacie.js`), 40 prijatí po sebe, či sa tá istá nezopakuje. `misie-admin.mjs /tmp/admin.png`: úprava variácií v administrácii. Údaje a odmeny kontroluje `kroky.php`.
 - `narocna.mjs 363 /tmp/obr nakladka`: nakládka a vykládka po častiach vrátane príchodu stroja; `skok` je najväčší posun stroja za 0,1 s, `cakanie` sekundy, kým vlak čaká na stroj.
 - `CAST=0/3 node tools/skusky/narocna.mjs 363 /tmp/obr stroje`: na skutočných miestach nakládky overí, či má stroj vedľa vlaku koľaj. Tri časti (0/3, 1/3, 2/3) môžu bežať naraz, viac nie, spolu pár minút. Stanice bez koľaje patria do `BEZ` v `src/miesta-nakladky.js`.
+- `narocna.mjs 350 /tmp/obr zver`: nočné zvieratá pri trati na štyroch miestach, prechod cez koľaj s húkaním, bez neho a v ľahkej obtiažnosti (`pozor` 1 = zatrúb, 2 = uteká, za ním metre pred vlakom) a obraz z kabíny s očami v reflektore. Asi minúta.
 - `narocna.mjs 350 /tmp/obr navod`: návod pri nakládke (`src/navod-nakladky.js`). Robot robí len to, čo píše panel: vráti sa od návestidla, naloží celý vlak a musí dostať zelenú.
 - `narocna.mjs 350 /tmp/obr baterka`: baterka vozmajstra (`src/baterka.js`) pri skúške brzdy, v noci svieti a cez deň nie. Uloží päť snímok: znamenie z rušňa, pri brzde, pohľad ako v zrkadle, chôdza a deň.
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
@@ -79,4 +86,6 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 `svetla.mjs [rušne] [začiatok názvu obrázkov]`: nočné svetlá rušňa z kabíny, spredu, zozadu, zboku a koniec vlaku. `CAS=1` zmeria kreslenie. Asi dve minúty na rušeň.
 - `pomaly.py [spomalenie] [sekundy]`: jazda bez grafickej karty (asi 1 až 3 FPS), každých 5 s vypíše FPS, ako rýchlo ide čas v hre a či sa sama znížila kvalita.
+- `koncovky.mjs [začiatok názvu obrázkov] [druhy, vsetky, vozne alebo rusne] [1 noc, 0 deň]`: prehľad zadných čiel všetkých vozňov a rušňov, či majú dve červené svetlá na správnom mieste. Asi minútu.
+- `koniec-vlaku.mjs [začiatok názvu obrázkov] [rušeň]`: červené svieti len na konci vlaku, aj po zmene smeru, odpojení, pripojení a pri cudzom vlaku. `FOTO=0` len skúšky (pol minúty), `FOTO=osobny` jeden nočný obrázok (minúta a pol; druhy: osobny, nakladny, cisterna, zdialky, dazd).
 - `piesok.mjs [rušne] [priečinok]`: piesok a šmyk. Klik na skutočné miesto prepínača, hlášky, kláves, spotreba, zvuk, zrnká, kontrolky Záver a Prietok a pri akom ťahu sa kolesá šmýkajú na suchu, v daždi a na snehu (vypnutý piesok / automaticky / stále).

@@ -110,7 +110,7 @@ function mytn_profil( $uid ) {
 		'dvojica'  => ( $d['spolu'] ?? 0 ) >= 5,
 		'zmena'    => ( $d['zmena'] ?? 0 ) >= 1,
 	) ) );
-	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'zamky' => (object) mytn_kariera_zamky( $uid, $u ), 'tresty' => mytn_tresty( $uid, $km ), 'priplatok' => mytn_priplatok( $u ), 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
+	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'zrazky' => array( (int) ( $d['zrazka'] ?? 0 ) + (int) ( $d['zrazkavina'] ?? 0 ), (int) ( $d['zrazkavina'] ?? 0 ) ), 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'zamky' => (object) mytn_kariera_zamky( $uid, $u ), 'tresty' => mytn_tresty( $uid, $km ), 'priplatok' => mytn_priplatok( $u ), 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
 }
 
 /** Pripíše odmenu. */
@@ -397,6 +397,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	}
 	if ( 'posun' === $m->druh ) {
 		return 'posunhotovo' === $a ? mytn_posun_hotovo( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
+	}
+	if ( 'preteky' === $m->druh && 'pretekystav' === $a ) { // hráč sa vracia do zavretej hry
+		return array( 'ok' => true );
 	}
 	if ( 'preteky' === $m->druh ) { // preteky majú vlastné overenie času
 		return 'pretekyst' === $a ? mytn_pret_zastavka( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );

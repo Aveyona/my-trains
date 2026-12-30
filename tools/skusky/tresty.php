@@ -4,6 +4,7 @@
  * Spustenie z priečinka my-trains: php tools/skusky/tresty.php (treba pdo_sqlite)
  */
 require __DIR__ . '/server-zaklad.php';
+function mytn_server_ohlas() {}
 $teraz = fn() => (int) round( microtime( true ) * 1000 );
 function novy( $eur = 100000, $xp = 5000 ) {
 	global $wpdb, $META, $teraz;
@@ -20,6 +21,7 @@ function posun_cas( $ms, $km = 0 ) { // ako keby od trestu prešiel čas a km
 	global $META, $wpdb;
 	$s = json_decode( $META[1]['mytn_tresty'], true );
 	$s['t'] -= $ms;
+	$s['nt'] -= $ms;
 	$s['s'] = $s['s'] ? $s['s'] - $ms : 0;
 	$META[1]['mytn_tresty'] = json_encode( $s );
 	$wpdb->query( "UPDATE wp_mytn_profil SET km = km + $km" );
@@ -56,7 +58,11 @@ $r = rest( array( 'akcia' => 'vysetri', 'havaria' => $id ) );
 over( 'zrážka vlakov po Stoj', array( 10000, 800, 8, 90000, 4200, 8, 1 ), array( $r['trest']['peniaze'], $r['trest']['xp'], $r['trest']['tb']['n'], $r['profil']['peniaze'], $r['profil']['xp'], $r['profil']['tresty']['b'], $r['profil']['zavinene'] ) );
 $r = rest( array( 'akcia' => 'vysetri', 'havaria' => $id ) );
 over( 'druhé načítanie nestrhne znova', array( 8, 90000 ), array( $r['trest']['tb']['n'], $r['profil']['peniaze'] ) );
+// tá istá nehoda: vlak zrazil človeka a hneď narazil do vlaku
+$r = zraz( 'clovek', 0, 0 );
+over( 'druhý trest do minúty body nepridá, peniaze áno', array( 0, 8, 8000 ), array( $r['tb']['n'], $r['tb']['b'], $r['peniaze'] ) );
 // 12 bodov
+posun_cas( 61000 );
 $r = zraz( 'autobus', 0, 0 );
 over( 'preukaz pozastavený, najviac 12 bodov', array( 12, true ), array( $r['tb']['b'], abs( $r['tb']['s'] - $teraz() - 86400000 ) < 5000 ) );
 $st = mytn_stanice_siet();
@@ -85,5 +91,31 @@ $pred = $ma();
 for ( $i = 0; $i < 4; $i++ ) { zraz( 'clovek', 0, 0 ); }
 over( 'oprávnenia po páde na úroveň ' . mytn_profil( 1 )['uroven'], $pred, $ma() );
 over( 'medzi nimi rýchlik a diaľkový nákladný', true, ! array_diff( array( 'rychlik', 'dialka' ), $pred ) );
+// vlak podľa grafikonu prevezme automatika tam, kde stojí
+novy();
+$g = mytn_gvd_subor(); $den = ( new DateTimeImmutable( $g['od'] ) )->diff( new DateTimeImmutable( 'today' ) )->days; $now = $teraz(); $si = mytn_stanice_siet();
+for ( $k = 0, $gv = 0; $k < count( $g['tr'] ) && ! $gv; $k++ ) { $t = mytn_gvd( $den * 10000 + $k ); if ( $t ) { foreach ( $t['z'] as $i => $q ) { if ( $i && isset( $t['z'][ $i + 1 ] ) && $q['od'] < $now - 600000 && $q['od'] > $now - 3600000 && $t['z'][ $i + 1 ]['pr'] - $q['od'] > 240000 ) { $gv = $den * 10000 + $k; $zi = $i; break; } } } }
+if ( $gv ) {
+	$a = $si[ $t['z'][ $zi ]['st'] ]; $b = $si[ $t['z'][ $zi + 1 ]['st'] ];
+	$wpdb->query( 'DELETE FROM wp_mytn_hraci' ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $now, 'data' => json_encode( array( 'x' => ( $a[1] + $b[1] ) / 2e7, 'y' => ( $a[2] + $b[2] ) / 2e7, 'v' => 0, 'gvd' => $gv, 'gi' => $zi + 1 ) ) ) );
+	$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'druh' => 'osobak', 'zac' => 1, 'ciel' => 2, 'km' => 20, 'stav' => 'ide', 'gvd' => $gv, 'start' => $now - 60000 ) );
+	$r = zraz( 'auto', 0, 0 ); $n = mytn_gvd( $gv ); $pol = ( $now - $n['z'][ $zi ]['od'] ) / ( $n['z'][ $zi + 1 ]['pr'] - $n['z'][ $zi ]['od'] );
+	over( 'automatika pokračuje z miesta nehody', true, $r['misia'] && $pol > 0.3 && $pol < 0.55 ); echo '  v polovici cesty, poloha ' . round( $pol, 2 ) . "\n";
+	over( 'druhé hlásenie nestrhne znova', true, is_wp_error( rest( array( 'akcia' => 'zrazka', 'co' => 'auto' ) ) ) );
+} else { echo "Vlak na skúšku sa nenašiel\n"; }
+// vlak z misie bez cestovného poriadku odvezie po zavinenej nehode iný rušňovodič
+$V = array( 'e' => 100, 's' => 20, 'd' => 1, 'x' => 19.3, 'y' => 49.08, 'P' => array( array( 100, 1 ) ), 'voz' => array( 'EAS', 'EAS', 'R350Q1A' ), 'nl' => '999' );
+$odv = function ( $gvd, $vlak, $huk = 0, $druh = 'naklad' ) use ( $wpdb, $teraz ) {
+	novy(); $wpdb->query( 'DELETE FROM wp_mytn_vozne' ); $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'druh' => $druh, 'zac' => 1, 'ciel' => 2, 'km' => 20, 'stav' => 'ide', 'gvd' => $gvd, 'start' => $teraz() - 60000 ) );
+	rest( array( 'akcia' => 'zrazkazac', 'co' => 'auto', 'huk' => $huk, 'nad' => 0, 'cer' => 0 ) );
+	return array( rest( array( 'akcia' => 'zrazka', 'co' => 'auto', 'brz' => $huk, 'vlak' => $vlak ) ), mytn_vozne_teraz( $teraz() ) );
+};
+list( $r, $L ) = $odv( 0, $V ); $o = $L[0] ?? array( 'pos' => array( 0, 0, 0 ), 'voz' => array() );
+over( 'misijný vlak preberie iný rušňovodič', array( true, 1, 'EAS,EAS,R350', 30, true ), array( isset( $r['odvoz'] ) && $r['odvoz'] === $o['pos'][2], count( $L ), implode( ',', $o['voz'] ), (int) round( ( $o['pos'][0] - $teraz() ) / 1000 ), $r['misia'] ) ); echo '  do stanice ' . ( mytn_stanice_siet()[ $r['odvoz'] ][0] ?? 'žiadnej' ) . "\n";
+over( 'odovzdaný vlak si nikto nevezme', true, is_wp_error( rest( array( 'akcia' => 'voznevezmi', 'vozne' => $o['id'] ?? 0 ) ) ) );
+$wpdb->query( "UPDATE wp_mytn_vozne SET data = REPLACE( data, '" . $o['pos'][1] . "', '" . ( $teraz() - 10 ) . "' ), cas = cas - 300000" ); delete_transient( 'mytn_posunovac' ); $L = mytn_vozne_teraz( $teraz() );
+over( 'po odvoze stojí na bočnej koľaji', true, 1 === count( $L ) && empty( $L[0]['pos'] ) && empty( $L[0]['hav'] ) && $L[0]['e'] !== 100 );
+list( $r, $L ) = $odv( 0, $V, 1 ); over( 'nevinnému vlak ostane', array( false, 0 ), array( $r['vinny'], count( $L ) ) );
+list( $r, $L ) = $odv( 0, array( 'x' => 21.2 ) + $V ); over( 'vlak inde, než hráč stojí, server neuloží', array( true, 0, false ), array( $r['vinny'], count( $L ), isset( $r['odvoz'] ) ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );
