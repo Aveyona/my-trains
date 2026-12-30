@@ -1,16 +1,13 @@
 // Podiely v staniciach v okne Môj biznis: vyťaženosť, hodnota a zisk každej stanice, kúpa a predaj. Čísla počíta a kúpu overuje server (includes/podiely.php).
 import { suma } from './misie.js';
-import { misieStanic, nastavMisieStanic } from './misie-stanic.js';
+import { misieStanic, jeSpecialna, nastavMisieStanic } from './misie-stanic.js';
 
 const HRACI = 49, bez = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), cislo = (n, d = 0) => n.toLocaleString('sk', { maximumFractionDigits: d }), den = (n) => (n < 100 ? cislo(n, 1) + ' €' : suma(n));
 const TRIED = { v: ['Najvyťaženejšie', (a, b) => b.vl - a.vl], z: ['Najziskovejšie', (a, b) => b.z - a.z], c: ['Najlacnejšie', (a, b) => a.c - b.c || b.vl - a.vl], n: ['Podľa abecedy', (a, b) => a.n.localeCompare(b.n, 'sk')] };
 
-const misia = (m, esc) => `<li>${esc(m.n)}${m.hraci > 1 ? ' <em>pre dvoch hráčov</em>' : ''}</li>`, dalsie = (st) => misieStanic().filter((m) => m.st === st && !m.hl);
-/** stanice s misiami: mi sú skupiny naviazané na podiel (mytn_pod_misie_stanic), ostatné misie zo spoločného zoznamu */
-export const maMisie = (st, mi) => (mi || []).some((q) => q.st === st) || dalsie(st).length > 0;
-export const misieHtml = (st, mi, esc) => {
-  const D = dalsie(st); return (mi || []).filter((q) => q.st === st).map((q) => `<div class="ps-mi"><h4>${esc(q.n)}</h4><ul>${q.m.map((m) => misia(m, esc)).join('')}</ul><p>${q.ok ? (q.kto ? 'Tieto misie sú už odomknuté.' : 'Hrať ich môžeš hneď.') : esc(q.pod)}</p></div>`).join('') + (D.length ? `<div class="ps-mi"><h4>${(mi || []).some((q) => q.st === st) ? 'Ďalšie misie, ktoré tu začínajú' : 'Misie, ktoré tu začínajú'}</h4><ul>${D.map((m) => misia(m, esc)).join('')}</ul><p>Podiel na ne nepotrebuješ.</p></div>` : '');
-};
+const DRUHY = [['Špeciálne misie', (m) => jeSpecialna(m)], ['Základné misie', (m) => !jeSpecialna(m)]];
+/** misie, ktoré v stanici začínajú, zo spoločného zoznamu (src/misie-stanic.js): špeciálne treba odomknúť, základné sú pre každého */
+export const misieHtml = (st, esc) => DRUHY.map(([t, f]) => { const L = misieStanic().filter((m) => m.st === st && f(m)); return L.length ? `<div class="ps-mi${f({ typ: 'specialna' }) ? ' sp' : ''}"><h4>${t}</h4><ul>${L.map((m) => `<li><b>${esc(m.n)}</b>${m.hraci > 1 ? ' <em>pre dvoch hráčov</em>' : ''}${m.ok ? '' : `<small>${esc(m.pod || 'Zatiaľ zamknutá.')}</small>`}</li>`).join('')}</ul></div>` : ''; }).join('');
 
 export class Podiely {
   /** h ako v moje-depo.js; url = …/podiely, hlas(text, chyba), zostatok() → prepíše peniaze v hlavičke okna */
@@ -46,7 +43,7 @@ export class Podiely {
     const { esc } = this.h, s = this.S.find((x) => x.n === this.st), j = this.moje(this.st), N = this.R.nast; if (!s) { this.st = ''; return this.zoznam(); }
     const mam = j ? j.ks : 0, max = Math.min(HRACI - s.p, N.hrac - mam), ks = (this.ks = Math.max(1, Math.min(this.ks || 1, max))), pr = (this.pr = Math.max(1, Math.min(this.pr || 1, mam))), h = s.v[3] / 60, P = this.R.maj;
     this.B.innerHTML = `<p class="md-t"><b>Teraz:</b> ${this.teraz()}</p><button type="button" data-a="spatst">Späť na zoznam</button><h3 class="ps-n">${esc(s.n)}</h3>
-      <dl class="ps-d">${s.m ? '' : `<div><dt>Hodnota stanice</dt><dd>${suma(s.c * 100)}</dd></div>`}<div><dt>Priemerný zisk za deň</dt><dd>${suma(s.z)}</dd></div><div><dt>Včerajší zisk</dt><dd>${suma(s.y)}</dd></div><div><dt>Vlaky stoja v stanici spolu</dt><dd>${h < 1 ? cislo(s.v[3]) + ' min' : cislo(h, 1) + ' h'} za deň</dd></div></dl>${this.herna(s, mam)}${misieHtml(s.n, this.R.mi, esc)}
+      <dl class="ps-d">${s.m ? '' : `<div><dt>Hodnota stanice</dt><dd>${suma(s.c * 100)}</dd></div>`}<div><dt>Priemerný zisk za deň</dt><dd>${suma(s.z)}</dd></div><div><dt>Včerajší zisk</dt><dd>${suma(s.y)}</dd></div><div><dt>Vlaky stoja v stanici spolu</dt><dd>${h < 1 ? cislo(s.v[3]) + ' min' : cislo(h, 1) + ' h'} za deň</dd></div></dl>${this.herna(s, mam)}${misieHtml(s.n, esc)}
       <h3>Vlaky, ktoré tu za deň zastavia</h3>${this.graf(s)}${s.m ? `<p>Táto stanica nezarába na vlakoch, ale na nových hráčoch. Za každého, kto s podielom dokončí svoju prvú misiu, získa ${suma(s.mn)}, teda ${suma(s.mn / 100)} na každé 1 %. Včera ich bolo ${s.mz[2]}.</p>` : ''}<h3>Kto stanicu vlastní</h3><div class="ps-v" role="img" aria-label="Štát 51 %, hráči ${s.p} %, voľné ${HRACI - s.p} %"><i style="flex:51">Štát 51 %</i>${s.p ? `<i class="hr" style="flex:${s.p}">${s.p > 13 ? `Hráči ${s.p} %` : ''}</i>` : ''}${HRACI - s.p ? `<i class="vo" style="flex:${HRACI - s.p}">${HRACI - s.p > 13 ? `Voľné ${HRACI - s.p} %` : ''}</i>` : ''}</div>${P.length ? `<p>${P.map((p) => `${esc(p[0])} ${p[1]} %`).join(', ')}</p>` : ''}
       ${s.m ? this.misie(s) : max > 0 && N.zap ? `<h3>Kúpiť podiel</h3><div class="ps-k">${this.pocet('ks', ks, max)}<span>Zarobí priemerne <b>${den(s.z * ks / 100)}</b> za deň</span><button type="button" class="main" data-a="kupp"${s.c * ks > this.h.penaze() ? ' disabled' : ''}>Kúpiť ${ks} % za ${suma(s.c * ks)}</button></div>${s.c * ks > this.h.penaze() ? `<p class="zle">Chýba ti ${suma(s.c * ks - this.h.penaze())}.</p>` : ''}` : `<p>${!N.zap ? 'Kupovanie podielov je teraz vypnuté.' : s.p >= HRACI ? 'Všetky podiely sú predané. Uvoľnia sa, keď niektorý hráč svoj podiel predá.' : `Máš najviac, koľko môže mať jeden hráč, ${N.hrac} %.`}</p>`}
       ${mam && !s.m ? `<h3>Predať podiel</h3><p>Máš ${mam} %${j.nove ? `, z toho ${j.nove} % zarába až od zajtra` : ''}. Pri predaji dostaneš späť ${N.vykup} % z ceny, ktorú si zaplatil, alebo z dnešnej ceny, ak je nižšia.</p><div class="ps-k">${this.pocet('pr', pr, mam)}<button type="button" data-a="predajp">${this.istota ? 'Naozaj predať' : 'Predať'} ${pr} % za ${suma(j.vykup[pr - 1])}</button></div>` : ''}
