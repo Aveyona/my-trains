@@ -84,6 +84,28 @@ add_action( 'init', function () {
 	}
 }, 12 );
 
+/** Porucha vlaku nie je doplnková misia: „Horúce ložisko“ sa raz odstráni aj z uloženého nastavenia, v náročnej misii ho rieši src/poruchy.js. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_por' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_por', 1 );
+	$o = mytn_misie_moje();
+	unset( $o['bocne']['xkolesa'] );
+	foreach ( $o['hlavne'] as $id => $h ) {
+		$bez = fn( $l ) => array_values( array_diff( (array) $l, array( 'xkolesa' ) ) );
+		if ( isset( $h['bocne'] ) ) {
+			$o['hlavne'][ $id ]['bocne'] = $bez( $h['bocne'] );
+		}
+		foreach ( (array) ( $h['var'] ?? array() ) as $i => $v ) {
+			if ( isset( $v['bocne'] ) ) {
+				$o['hlavne'][ $id ]['var'][ $i ]['bocne'] = $bez( $v['bocne'] );
+			}
+		}
+	}
+	update_option( 'mytn_misie_moje', $o, false );
+}, 13 );
+
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
 	return is_numeric( $v ) ? max( $lo, min( $hi, (int) round( (float) $v ) ) ) : $d;

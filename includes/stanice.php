@@ -14,6 +14,7 @@ function mytn_table() {
 	return $wpdb->prefix . 'mytn_stanice';
 }
 
+/** Vytvorí a doplní všetky tabuľky hry. */
 function mytn_db_install() {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -41,34 +42,93 @@ function mytn_db_install() {
 	mytn_rv_install();
 	mytn_statistika_install();
 	mytn_push_naplanuj();
-	foreach ( (array) glob( MYTN_DIR . 'data/stanice/*.json' ) as $f ) {
-		$raw = (string) file_get_contents( $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		$d   = json_decode( $raw, true );
+}
+
+/**
+ * Uloží predlohy staníc, ktoré sa oproti databáze zmenili; ručné úpravy neprepíše. Vráti pozíciu, od ktorej treba pokračovať, alebo -1, keď je hotovo.
+ * Najviac $sek sekúnd na jednu požiadavku, zvyšok dokončí ďalšia.
+ */
+function mytn_stanice_predlohy( $od = 0, $sek = 1.5 ) {
+	global $wpdb;
+	$t     = mytn_table();
+	$start = microtime( true );
+	$mam   = array();
+	foreach ( (array) $wpdb->get_results( "SELECT nazov, upravene, MD5(data) AS h FROM $t" ) as $r ) { // phpcs:ignore WordPress.DB
+		$mam[ $r->nazov ] = $r->upravene ? '' : $r->h;
+	}
+	$subory = (array) glob( MYTN_DIR . 'data/stanice/*.json' );
+	for ( $i = $od, $n = count( $subory ); $i < $n; $i++ ) {
+		$d = json_decode( (string) file_get_contents( $subory[ $i ] ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( ! is_array( $d ) || empty( $d['nazov'] ) ) {
 			continue;
 		}
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, upravene FROM $t WHERE nazov = %s", $d['nazov'] ) ); // phpcs:ignore WordPress.DB
-		if ( $row && $row->upravene ) {
-			continue; // ručné úpravy sa neprepisujú
+		$h = $mam[ $d['nazov'] ] ?? null;
+		if ( '' === $h || md5( mytn_stanica_json( $d['nazov'], $d ) ) === $h ) {
+			continue;
 		}
-		mytn_stanica_save( $d['nazov'], $d, 0 );
+		// medzitým ju mohol niekto upraviť ručne, preto ešte raz priamo z databázy
+		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT upravene FROM $t WHERE nazov = %s", $d['nazov'] ) ) ) { // phpcs:ignore WordPress.DB
+			mytn_stanica_save( $d['nazov'], $d, 0 );
+		}
+		if ( microtime( true ) - $start > $sek ) {
+			return $i + 1 < $n ? $i + 1 : -1;
+		}
 	}
-	update_option( 'mytn_db', MYTN_DB_VERSION . '-' . MYTN_VERSION, true );
+	return -1;
+}
+
+/** Hodnota nastavenia priamo z databázy, mimo pamäte tejto požiadavky. */
+function mytn_db_stav( $k ) {
+	global $wpdb;
+	return (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $k ) ); // phpcs:ignore WordPress.DB
+}
+
+/**
+ * Po nahratí novej verzie doplní tabuľky a potom zmenené stanice. Robí to naraz len jedna požiadavka, ostatné idú hneď ďalej so starými údajmi.
+ * Zámok drží databáza (GET_LOCK) len počas spojenia, takže sa uvoľní aj po páde požiadavky a prácu dokončí ďalšia.
+ */
+function mytn_nova_verzia() {
+	global $wpdb;
+	$v = MYTN_DB_VERSION . '-' . MYTN_VERSION;
+	if ( get_option( 'mytn_db' ) === $v && get_option( 'mytn_db_st' ) === $v ) {
+		return;
+	}
+	$zamok = 'mytn_' . md5( DB_NAME . $wpdb->prefix );
+	if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $zamok ) ) ) {
+		return; // už to robí iná požiadavka; keď databáza zámky nepozná (NULL), pokračuje sa bez neho
+	}
+	ignore_user_abort( true );
+	try {
+		if ( mytn_db_stav( 'mytn_db' ) !== $v ) {
+			mytn_db_install();
+			update_option( 'mytn_db', $v, true );
+		}
+		$st = mytn_db_stav( 'mytn_db_st' );
+		if ( $st !== $v ) {
+			$p = mytn_stanice_predlohy( 0 === strpos( $st, $v . '|' ) ? (int) substr( $st, strlen( $v ) + 1 ) : 0 );
+			update_option( 'mytn_db_st', $p < 0 ? $v : $v . '|' . $p, true );
+		}
+	} finally {
+		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $zamok ) );
+	}
 }
 
 add_action( 'init', function () {
-	if ( get_option( 'mytn_db' ) !== MYTN_DB_VERSION . '-' . MYTN_VERSION ) {
-		mytn_db_install();
-	}
+	mytn_nova_verzia();
 } );
+
+/** Podoba okolia stanice, v akej je uložená v databáze. */
+function mytn_stanica_json( $nazov, array $d ) {
+	$d['nazov'] = $nazov;
+	return wp_json_encode( $d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+}
 
 /** Uloží okolie stanice. Vráti true, ak sa zápis podaril. */
 function mytn_stanica_save( $nazov, array $d, $upravene = 1 ) {
 	global $wpdb;
-	$d['nazov'] = $nazov;
-	$row        = array( 'nazov' => $nazov, 'data' => wp_json_encode( $d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), 'upravene' => $upravene ? 1 : 0, 'zmena' => current_time( 'mysql' ) );
-	$id         = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mytn_table() . ' WHERE nazov = %s', $nazov ) ); // phpcs:ignore WordPress.DB
-	$ok         = $id ? $wpdb->update( mytn_table(), $row, array( 'id' => $id ), array( '%s', '%s', '%d', '%s' ), array( '%d' ) ) : $wpdb->insert( mytn_table(), $row, array( '%s', '%s', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$row = array( 'nazov' => $nazov, 'data' => mytn_stanica_json( $nazov, $d ), 'upravene' => $upravene ? 1 : 0, 'zmena' => current_time( 'mysql' ) );
+	$id  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mytn_table() . ' WHERE nazov = %s', $nazov ) ); // phpcs:ignore WordPress.DB
+	$ok  = $id ? $wpdb->update( mytn_table(), $row, array( 'id' => $id ), array( '%s', '%s', '%d', '%s' ), array( '%d' ) ) : $wpdb->insert( mytn_table(), $row, array( '%s', '%s', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	return false !== $ok;
 }
 
