@@ -346,7 +346,7 @@ Treba node s playwright, zostavenú hru, mariadb-server a balík faketime. `HRA`
 
 - `dvaja-online/cela-jazda.py <wordpress> plan|voda|nehoda|<kód misie> [obrázky]`: celá jazda jedného hráča až po odmenu. `plan` je vlastný vlak so zastávkami (`ZAC`, `CEZ`, `CIEL`), `voda` kúpi kúpele Korytnica a odvezie minerálnu vodu, `nehoda` jazdí chaoticky, zaviní zrážku a urobí preskúšanie vo Výcviku.
   `VYPADOK=1` vypne internet tesne pred cieľom a minútu po príchode ho vráti. `PODIEL="Čierny Balog"` odomkne misie, ktoré dáva podiel v stanici (`hkarci1` je celá za minútu a pol). Skúška neprejde, keď server misiu nezapíše ako hotovú.
-- `SKRIPT=korytnicka-dvaja.mjs dvaja-online/cela-jazda.py <wordpress> voda [obrázky]`: dvaja hráči s dvomi vlakmi naraz na Korytničke.
+- `SKRIPT=korytnicka-dvaja.mjs dvaja-online/cela-jazda.py <wordpress> voda [obrázky]`: dvaja majitelia kúpeľov naraz. Prvý odvezie vodu, druhý vlak z obsadenej stanice hra správne neponúkne (očakávaný riadok ZLE „jazda nie je v ponuke“).
 - Skúšobné servery bežia so `serialize_precision=100` ako hosting. Bez toho sa 30. 12. neukázala chyba, pre ktorú hráč prišiel o odmenu.
 - `dvaja-online/misia-dvaja.py <wordpress> hcad4|hcie5 [obrázky]`: misia pre dvoch od pozvánky po odmenu oboch. `TICHO=1` vypne pomocníkovi ukazovanie ostatným.
 - `dvaja-online/zmena.php`: príplatok za zmenu rušňovodiča na databáze, aj tri žiadosti naraz.
