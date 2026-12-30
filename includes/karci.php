@@ -1,6 +1,6 @@
 <?php
 /**
- * My Trains: štyri Karčiho misie s elektrárňou na koľajniciach. Prvá je úvod hry, ďalšie odomkne podiel v stanici Čierny Balog. Idú za sebou a elektráreň je v nich požičaná.
+ * My Trains: štyri Karčiho misie s elektrárňou na koľajniciach. Nie sú povinné ani zvýraznené. Všetky odomkne podiel v stanici Čierny Balog, idú za sebou a elektráreň je v nich požičaná.
  * Kto splní všetky štyri, dostane ju natrvalo. Vo dvojici sa misia ráta Karčimu (vodič) aj Dominovi (pomocník).
  * Postup hráča je v user meta mytn_karci: s = splnené misie, dar = čas, kedy elektráreň dostal.
  */
@@ -22,11 +22,8 @@ function mytn_karci_preco( $uid, $id ) {
 	if ( false === $i ) {
 		return '';
 	}
-	if ( ! $uid ) {
-		return 'Karčiho misie sú pre prihlásených hráčov.';
-	}
-	if ( $i >= MYTN_KARCI_ZDARMA && ( ! function_exists( 'mytn_podiel_ma' ) || ! mytn_podiel_ma( $uid, 'Čierny Balog' ) ) ) {
-		return 'Ďalšie Karčiho misie sa odomknú kúpou podielu v stanici Čierny Balog.';
+	if ( ! $uid || ! function_exists( 'mytn_podiel_ma' ) || ! mytn_podiel_ma( $uid, 'Čierny Balog' ) ) {
+		return 'Karčiho misie sa odomknú kúpou podielu v stanici Čierny Balog.';
 	}
 	return $i && ! in_array( MYTN_KARCI[ $i - 1 ], mytn_karci_stav( $uid )['s'], true ) ? 'Najprv splň predchádzajúcu Karčiho misiu.' : '';
 }
@@ -47,7 +44,6 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 	return array( 'n' => count( $d['s'] ), 'z' => count( MYTN_KARCI ), 'dar' => $dar );
 }
 
-const MYTN_KARCI_ZDARMA = 1; // toľko prvých misií je úvod hry a netreba na ne podiel
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
 
 /** Číslo pomocníka, keď je vo dvojici Domino a $uid vedie; inak 0. */
