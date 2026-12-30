@@ -47,7 +47,7 @@ function mytn_misie_pod( $uid, $st, $kto ) {
 	return array( true, '' );
 }
 
-/** Zoznam pre hru, jeden riadok na misiu: st, id, n, t, hraci, eur = [od, do] podľa obtiažnosti alebo null, pod = podmienka slovami, ok = hráč ju smie hrať, druh, kde, hl = 1 pri misiách odomykaných podielom. */
+/** Zoznam pre hru, jeden riadok na misiu: st, id, n, t, hraci, eur = [od, do] podľa obtiažnosti alebo null, pod = podmienka slovami, ok = hráč ju smie hrať, druh, kde, typ = 'specialna' pri misiách, ktoré treba odomknúť, inak 'zakladna', hl = 1 pri misiách odomykaných podielom. */
 function mytn_misie_stanic_cfg( $uid ) {
 	$o   = array();
 	$ma  = array();
@@ -58,7 +58,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 		foreach ( $s['m'] as $m ) {
 			$id   = (string) ( $m['id'] ?? '' );
 			$prec = $ok && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : '';
-			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'hl' => 1 );
+			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => empty( $s['kto'] ) ? 'zakladna' : 'specialna', 'hl' => 1 );
 			$ma[ $id ] = 1;
 		}
 	}
@@ -72,7 +72,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 			continue;
 		}
 		$pod = $ur < (int) $m['uroven'] ? 'Od úrovne ' . (int) $m['uroven'] . '.' : ( mytn_hlavna_volna( $m, $h[ $id ] ?? 0 ) ? '' : 'Dnes si ju už splnil.' );
-		$o[] = array( 'st' => $m['zac'], 'id' => (string) $id, 'n' => $m['nazov'], 't' => $m['t'], 'hraci' => 1, 'eur' => $eur( (int) $m['eur'], true ), 'pod' => $pod, 'ok' => '' === $pod, 'druh' => 'pribeh', 'kde' => 'Hrať, Jazda online', 'hl' => 0 );
+		$o[] = array( 'st' => $m['zac'], 'id' => (string) $id, 'n' => $m['nazov'], 't' => $m['t'], 'hraci' => 1, 'eur' => $eur( (int) $m['eur'], true ), 'pod' => $pod, 'ok' => '' === $pod, 'druh' => 'pribeh', 'kde' => 'Hrať, Jazda online', 'typ' => 'zakladna', 'hl' => 0 );
 	}
 	return $o;
 }

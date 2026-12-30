@@ -497,9 +497,10 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( $m->vypravca ) { // výpravca, ktorý misiu ponúkol, dostane pätinu
 		mytn_pripis( (int) $m->vypravca, (int) round( $xp / 5 ), (int) round( $zakl / 5 ), 0, false, 'vypravca', false );
 	}
-	$dom   = mytn_karci_domino( $uid, $now ); // pred odmenou, tá stav dvojice vynuluje
+	$kar   = function_exists( 'mytn_karci_hotova' );
+	$dom   = $kar ? mytn_karci_domino( $uid, $now ) : 0; // pred odmenou, tá stav dvojice vynuluje
 	$dom   = $dom && mytn_karci_podiel( mytn_spol_meta( $uid ) ) > 0 ? $dom : 0;
-	$karci = mytn_karci_hotova( $uid, (string) ( $dat['vl'] ?? '' ), $now );
+	$karci = $kar ? mytn_karci_hotova( $uid, (string) ( $dat['vl'] ?? '' ), $now ) : null;
 	if ( $karci && $dom ) {
 		mytn_karci_hotova( $dom, (string) $dat['vl'], $now );
 	}
