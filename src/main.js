@@ -96,6 +96,7 @@ import { ZverTrat } from './zver-trat.js';
 import { Casnik } from './casnik.js';
 import { Zima } from './zima.js';
 import { PodVlakom } from './podvlakom.js';
+import { Vzad } from './vzad.js';
 import { Odvolanie } from './odvolanie.js';
 import { Rusnovodic } from './rusnovodic.js';
 import { Vycvik } from './vycvik.js';
@@ -1032,6 +1033,16 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     M('mapa').onclick = () => { menu.hidden = true; online.otvor(); }; naOnline = () => { menu.hidden = true; okno.hidden = false; karta.innerHTML = '<h2>Jazda online</h2><p>Hľadám vlaky podľa poriadku…</p>'; online.vstup(karta); }; naPreteky = () => { if (rv.stoj()) return; menu.hidden = true; okno.hidden = false; online.vstupPreteky(karta); };
     addEventListener('pagehide', () => online.koniec());
   }
+  // Vzad v prehliadači: zavrie to, čo je navrchu, z podstránky ide do hlavného menu a až tam sa pýta na ukončenie hry
+  const vidno = (e) => !!e && e.getClientRects().length > 0, vzad = new Vzad({ app, esc, jazda: () => jazdim(), koniecUrl: CFG.track.replace(/siet\/$/, 'koniec.html'), naMenu: () => { if (S.run) openMenu(); }, krok: () => {
+    const klik = (q) => { const b = [...app.querySelectorAll(q)].filter((e) => !e.closest('.mt-vz') && vidno(e)).pop(); if (b) b.click(); return !!b; };
+    if (nac.on || odvol.on || podV.on) return ''; if (klik('[data-x]')) return ''; if (!help.hidden) { help.hidden = true; return ''; } if (S.sleduj) { sledujKoniec(); return ''; }
+    if (depo.otv) { dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' })); return ''; }
+    if (online && online.map && !online.map.hidden) { if (!klik('.mt-plan .ph button')) online.zavri(true); return ''; }
+    if ([oknoOn, okno3 && okno3.parentNode].some((o) => o && !o.hidden)) { klik('.mt-on .jo-spat') || klik('.mt-on [data-z]:not(.main)') || klik('.mt-on [data-m]') || klik('.mt-on [data-d]'); return ''; }
+    if (!menu.hidden) { if (mn.chyta) mn.chyt(null); else if (mn.str === 'vlak') mn.otvor('hrat'); else if (mn.str && !(mn.str === 'hrat' && innerWidth > 900)) mn.otvor(''); else return 'koniec'; return ''; }
+    if (S.run) return 'menu'; openMenu(); return '';
+  } });
   radio.pripoj({ S, I, net, navest, ai, vlak, zaned, poruchy, zverT, udal, posunU, start, pocasie, store, esc, dist, cfg: CFG.hrac, celo: (sg) => celo(sg), toast: (t, c) => toast(t, c), odomkni: () => odomkni(), graf: () => graf, online: () => online, spoj: () => spojenie,
     meno: () => (S.online && online && online.cp && online.cp.cislo) || (model.cislo || '350 001').replace(/-\d$/, ''), st: () => (net.stations[sel.st] || {}).name || '', jazdi: () => S.run && menu.hidden && !depo.otv && !S.sleduj && !S.havaria,
     ja: () => (net.raw ? [net.raw.lon + center.x / net.raw.kx, net.raw.lat - center.z / net.raw.ky] : null), vzdial: (x, y) => Math.hypot(net.X(x * 1e7) - center.x, net.Z(y * 1e7) - center.z), klud: () => !udal.bezi && !udal.vys && !neh.bezi && !nasl.bezi && zaned.d === null && !poruchy.d && !S.emerg && !(online && online.cp && online.cp.ponuka) });
