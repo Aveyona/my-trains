@@ -2,6 +2,7 @@
 import { znamka } from './hodnotenie.js';
 import { statHtml } from './statistika.js';
 import { majHtml } from './majetok.js';
+import { domovHtml, domovZmena } from './domov.js';
 import { DRUHY, ODZNAKY, suma, preukaz, TB_MAX } from './misie.js';
 
 const c = (n) => Math.round(n || 0).toLocaleString('sk'), km = (m) => (m / 1000).toLocaleString('sk', { maximumFractionDigits: m < 1e5 ? 1 : 0 }) + ' km', cas = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${c(h)} h ${m} min` : `${m} min`; };
@@ -13,7 +14,7 @@ export class Karta {
   /** h = { hrac, S, posli(url, telo), esc, toast, stanica(i), rusen(), menoRusna(id), stav(), login } */
   constructor(app, h) {
     this.h = h; this.nula(); this.d0 = null; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Karta rušňovodiča'); E.innerHTML = '<div class="mt-card"></div>'; app.append(E); this.K = E.firstChild;
-    E.addEventListener('click', (e) => { if (e.target === E || e.target.closest('[data-x]')) this.zavri(); const t = e.target.closest('[data-tab]'); if (t) { const k = t.dataset.tab; this.reb = 0; if (k === 'reb') this.rebricek(); else if (k === 'spj') this.h.spolujazdci(this.K, this.zal('spj')); else if (!this.d) this.otvor(); else if (k === 'sta') this.kresliSta(); else if (k === 'kar') this.kresliKar(); else if (k === 'vyz') this.kresliVyz(); else this.kresli(); } const q = e.target.closest('[data-kedy]'); if (q) { this.kedy = q.dataset.kedy; this.kresliReb(); } const zz = e.target.closest('[data-zaz]'); if (zz) { this.zavri(); this.h.zaznamy.otvor(+zz.dataset.zaz); } const v = e.target.closest('[data-viac]'); if (v) { this.vsetko = 1; this.kresli(); } }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.zavri(); });
+    E.addEventListener('click', (e) => { if (e.target === E || e.target.closest('[data-x]')) this.zavri(); const t = e.target.closest('[data-tab]'); if (t) { const k = t.dataset.tab; this.reb = 0; if (k === 'reb') this.rebricek(); else if (k === 'spj') this.h.spolujazdci(this.K, this.zal('spj')); else if (!this.d) this.otvor(); else if (k === 'sta') this.kresliSta(); else if (k === 'kar') this.kresliKar(); else if (k === 'vyz') this.kresliVyz(); else this.kresli(); } const dz = e.target.closest('[data-domz]'); if (dz) domovZmena(dz.closest('[data-dom]'), { esc: h.esc, st: () => h.stanice(), meno: () => h.domov(), uloz: (i) => h.ulozDomov(i) }); const q = e.target.closest('[data-kedy]'); if (q) { this.kedy = q.dataset.kedy; this.kresliReb(); } const zz = e.target.closest('[data-zaz]'); if (zz) { this.zavri(); this.h.zaznamy.otvor(+zz.dataset.zaz); } const v = e.target.closest('[data-viac]'); if (v) { this.vsetko = 1; this.kresli(); } }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.zavri(); });
     E.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('.kod')) this.kod(e.target); });
     if (h.hrac) { setInterval(() => this.odosli(), 60000); addEventListener('pagehide', () => this.odosli()); }
   }
@@ -58,6 +59,7 @@ export class Karta {
     const e = this.h.esc, d = this.d, p = d.profil, s = d.stat, M = d.misie, D = d.druhy, st = (i) => e(this.h.stanica(i)), r = (n, v, x) => `<div><dt>${n}</dt><dd>${v}${x ? `<small>${x}</small>` : ''}</dd></div>`, sek = (n, h) => `<h3>${n}</h3><dl>${h}</dl>`, hod = s.sek / 3600, R = Object.entries(s.rus).sort((x, y) => y[1] - x[1]), pct = Math.max(2, Math.min(100, (p.xp - p.od) / Math.max(1, p.do - p.od) * 100)), T = this.vsetko ? d.trasy : d.trasy.slice(0, 6), druhy = Object.keys(DRUHY).filter((k) => D[k]).map((k) => `${e(DRUHY[k].n)} ${c(D[k])}×`).join(', ');
     this.K.innerHTML = `${this.zal('ja')}<div class="kh"><img src="${e(d.foto)}" alt="" width="72" height="72"><div><h2>${e(d.meno)}</h2><b>${hodnost(p.uroven)}</b><small>${d.od ? 'jazdí od ' + den(d.od * 1000) : 'ešte nejazdil'}</small></div><span class="ur"><b>${p.uroven}</b>úroveň</span></div>
       <p class="ks">${e(this.h.stav())}</p>
+      ${domovHtml(this.h.domov(), e)}
       <div class="kx"><i><u style="width:${pct}%"></u></i><small>${c(p.xp)} XP, do ďalšej úrovne chýba ${c(p.do - p.xp)} XP</small></div>
       <div class="kv"><div class="eur"><b>${suma(p.peniaze)}</b>na účte</div><div><b>${c(p.body)}</b>bodov</div><div><b>${c(p.xp)}</b>XP</div><div><b>${cas(s.sek)}</b>vo vlaku</div><div><b>${km(s.m)}</b>najazdené</div><div class="ch"><b>${c(s.cheat)}×</b>cheat 666</div></div>
       ${sek('Financie', r('Stav účtu', suma(p.peniaze)) + r('Zarobené v misiách', suma(M.zarobil)) + r('Pokuty za nehody', suma((p.zavinene - (p.tresty ? p.tresty.z : 0)) * 3000 + (p.tresty ? p.tresty.e : 0))))}
