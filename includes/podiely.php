@@ -521,7 +521,7 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 	$n   = mytn_pod_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'podiel', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_pod_stav( $uid ) + array( 'profil' => mytn_profil( $uid ), 'stanice' => mytn_pod_stanice() ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + ( MYTN_POD_ZLATO === $st || ( defined( 'MYTN_PANCIER_ST' ) && MYTN_PANCIER_ST === $st ) || ( defined( 'MYTN_CIERNA_ST' ) && MYTN_CIERNA_ST === $st ) || ( defined( 'MYTN_HANDLOVA_ST' ) && MYTN_HANDLOVA_ST === $st ) || isset( ( defined( 'MYTN_MISIE_PODIEL' ) ? MYTN_MISIE_PODIEL : MYTN_POD_MISIE )[ $st ] ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'] ) : array() );
+	$ok  = fn() => mytn_pod_stav( $uid ) + array( 'profil' => mytn_profil( $uid ), 'stanice' => mytn_pod_stanice() ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + ( MYTN_POD_ZLATO === $st || ( defined( 'MYTN_PANCIER_ST' ) && MYTN_PANCIER_ST === $st ) || ( defined( 'MYTN_CADCA_ST' ) && MYTN_CADCA_ST === $st ) || ( defined( 'MYTN_CIERNA_ST' ) && MYTN_CIERNA_ST === $st ) || ( defined( 'MYTN_HANDLOVA_ST' ) && MYTN_HANDLOVA_ST === $st ) || isset( ( defined( 'MYTN_MISIE_PODIEL' ) ? MYTN_MISIE_PODIEL : MYTN_POD_MISIE )[ $st ] ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'] ) : array() );
 	if ( 'stav' === $a ) {
 		return mytn_pod_stav( $uid );
 	}

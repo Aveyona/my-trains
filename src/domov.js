@@ -9,7 +9,7 @@ export const domovSt = (st, hrac) => { const i = hrac && hrac.domov ? st.findInd
 export const domovKde = (st, i, mam) => { if (!st[i] || mam(st[i])) return i; let k = i, m = 1e18; st.forEach((q, j) => { const d = Math.hypot((q.lon - st[i].lon) * 0.66, q.lat - st[i].lat); if (d < m && !q.halt && mam(q)) { m = d; k = j; } }); return k; };
 
 /** stanice podľa hľadaného textu, najprv tie, čo sa ním začínajú, a stanice pred zastávkami */
-export const najdiStanice = (st, text, max = 30) => { const q = fold(text.trim()); return st.map((s, i) => [fold(s.name), i]).filter(([n]) => n.includes(q)).sort((a, b) => b[0].startsWith(q) - a[0].startsWith(q) || st[a[1]].halt - st[b[1]].halt || a[0].localeCompare(b[0], 'sk')).slice(0, max).map((q1) => q1[1]); };
+export const najdiStanice = (st, text, max = 30) => { const q = fold(text.trim()); return st.map((s, i) => [fold(s.name), i]).filter(([n]) => n && n.includes(q)).sort((a, b) => b[0].startsWith(q) - a[0].startsWith(q) || st[a[1]].halt - st[b[1]].halt || a[0].localeCompare(b[0], 'sk')).slice(0, max).map((q1) => q1[1]); };
 
 /** riadok na karte rušňovodiča */
 export const domovHtml = (meno, esc, text = '') => `<div class="dom" data-dom><div><small>Domáca stanica</small><b>${esc(meno)}</b></div><button type="button" data-domz>Zmeniť</button><p role="status">${text ? esc(text) : 'Stojí v nej tvoj vlak a z nej sa ponúkajú jazdy online.'}</p></div>`;

@@ -12,7 +12,7 @@ $wpdb->insert( 'wp_mytn_pohyby', array( 'user_id' => 1, 'cas' => ( time() - 8640
 foreach ( array( 1, 2, 3 ) as $c ) { $wpdb->insert( mytn_pod_tab(), array( 'st' => 'Žilina', 'c' => $c, 'user_id' => 1, 'plat' => 10000, 'cas' => $pred, 'zar' => 1000 ) ); }
 $wpdb->insert( mytn_syp_tab(), array( 'st' => 'Leopoldov', 'user_id' => 2, 'plat' => 50000, 'cas' => $pred, 'zar' => 8000, 'vlaky' => 5, 'od' => $pred ) );
 $wpdb->insert( mytn_prm_tab(), array( 'podnik' => 'ladce', 'user_id' => 1, 'plat' => 250000, 'cas' => $pred, 'zar' => 90000, 'vlaky' => 9, 'od' => $pred ) );
-$kup = function_exists( 'mytn_kup_tab' ); // kúpele Korytnica sú samostatná časť
+$kup = function_exists( 'mytn_kup_tab' ); update_option( 'mytn_korytnica_zap', 0 ); // kúpele Korytnica sú samostatná časť
 $kup && $wpdb->insert( mytn_kup_tab(), array( 'user_id' => 1, 'plat' => 500000, 'cas' => $pred, 'zar' => 0, 'vlaky' => 0 ) );
 foreach ( array( 700, 300 ) as $c ) { $wpdb->insert( 'wp_mytn_garaz', array( 'user_id' => 3, 'rusen' => 0, 'typ' => 'BDS', 'cena' => $c, 'cas' => 1, 'data' => '{}' ) ); }
 $wpdb->insert( mytn_banka_tab(), array( 'user_id' => 2, 'aktivna' => 2, 'suma' => 450000, 'dni' => 30, 'splatka' => 1, 'istina' => 440000, 'dlzne' => 1000, 'den' => mytn_ms_datum( mytn_polnoc() ) ) );

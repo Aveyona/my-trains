@@ -51,7 +51,7 @@ export class AiVlaky {
   }
   /** predĺži sled po koľaji, keď pred alebo za vlakom chýba kus */
   predlz(o, L) {
-    const N = this.h.net, dalej = (e, d) => { const l = N.links.get(e * 2 + (d > 0 ? 1 : 0)); if (!l) return null; const k = l.map((q) => [q >> 1, q & 1 ? -1 : 1]).filter((q) => N.edges[q[0]]).sort((a, b) => N.edges[b[0]].main - N.edges[a[0]].main)[0]; return k ? [k[0], k[1], N.edges[k[0]].len] : null; };
+    const N = this.h.net, dalej = (e, d) => { const l = N.links.get(e * 2 + (d > 0 ? 1 : 0)); if (!l) return null; const k = l.map((q) => [q >> 1, q & 1 ? -1 : 1]).filter((q) => N.edges[q[0]] && !N.edges[q[0]].depo /* do vlastného depa hráča vlak nezájde */).sort((a, b) => N.edges[b[0]].main - N.edges[a[0]].main)[0]; return k ? [k[0], k[1], N.edges[k[0]].len] : null; };
     for (let n = 0; n < 12 && o.x < L; n++) { const q = dalej(o.K[0][0], -o.K[0][1]); if (!q) break; o.K.unshift([q[0], -q[1], q[2]]); o.x += q[2]; }
     for (let n = 0; n < 12; n++) { const s = o.K.reduce((t, q) => t + q[2], 0); if (s - o.x > L) break; const e = o.K[o.K.length - 1], q = dalej(e[0], e[1]); if (!q) break; o.K.push(q); } return o;
   }
