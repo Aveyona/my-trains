@@ -164,6 +164,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `trenazer.mjs`: trenažér v kabíne z učebnice. Robot odjazdí štyri cvičenia dobre aj zle a overí, že sa vráti pôvodný vlak, denná doba aj uložená jazda. `CAST=1`, `2`, `3` sa dajú pustiť naraz, spolu asi minúta.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
+- `vnutro.mjs`: obrázky vnútra vozňov zo štyroch miest, prechod a počet trojuholníkov zvnútra a zvonku. `KUFRE=1 node tools/skusky/vnutro.mjs B,BC /tmp/vn` (najviac 3 vozne naraz, `BEZ=1` bez obrázkov).
 - `vozne-vnutro.mjs`: vnútra vozňov bez prehliadača: prechod celým vozňom, dvere, dosah na sedadlá a postele, kolená v stole. `node tools/skusky/vozne-vnutro.mjs [typ vozňa … | jednotky]`, všetkých 36 vozňov pol minúty, `DETAIL=1` vypíše miesta.
 - `vagon-zivot.mjs`: rozhovor s cestujúcim, sadnutie, ľahnutie, vlak zvonku a ich tlačidlá v prehliadači. `node tools/skusky/vagon-zivot.mjs /tmp/obr [mobil | postel]`, asi minúta.
 - `nastup-mapa.mjs`: nástup z mapy hráčov do vlaku z poriadku, práca sprievodcu (lístky, hlásenie, ohlásenie stanice, pokyn na odchod) alebo cesta cestujúceho. `node tools/skusky/nastup-mapa.mjs [mobil | cestujuci]`, asi 90 sekúnd.

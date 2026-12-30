@@ -162,3 +162,10 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Zvonku sa človek ohýba za pákou (`L.postava`, `L.riadi`), v depe je drezina prázdna. `vlastnyMuz` vypne spoločnú postavu zo `src/zrkadla.js`.
 - Kroky v `model.start` môžu mať vlastné `co` a `preco` do návodu.
 - Obrázok z jazdy: `OBRAZ=1 POHLAD=1 HODINA=12 node tools/skusky/rusen.mjs drezina /tmp/x jazda`. Neskúšané: online s druhým hráčom, telefón.
+
+## Vnútro vagónov
+- `src/modely/vagony/makke.js`: skladačka `Makke` (vracia ju `vnutro()`). Kvádrom vo výške sedadiel sama zaoblí hrany, `kufor()` kreslí batožinu, `cislo()` číslo oddielu. Farby plôch sa nemenia, premaľovanie v depe funguje ďalej.
+- Sieť je dvakrát: `t.vn` podrobná pre pohľad zvnútra, `t.vz` jednoduchá pre pohľad zvonku, takže zvonku pribudlo najviac pár percent trojuholníkov.
+- Batožina je na konci siete od `userData.bezKufrov`, v depe sa nekreslí (depo.js, kresli). V jedálenskej časti na policiach nie je.
+- Nový pomocník, ktorý balí skladačku (ako posun.js), musí mať aj `kufor`.
+- Výšky, rozostupy a smer sedadiel a lôžok ostali rovnaké. Obrus v WR visí o 13 cm menej, aby neprechádzal cez kolená.
