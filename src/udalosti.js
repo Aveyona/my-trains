@@ -79,6 +79,10 @@ export class Udalosti {
   /** krok misie: keď hráč prešiel svoj diel trasy, príde ďalšia úloha po poradí; vráti true, kým nejaká ostáva */
   krokMisie() {
     const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const uz = this.uz();
+    const uk = K.L[i], kde = (UDALOSTI[uk.k] || {}).stan; if (kde) { /* úloha viazaná na určitú stanicu príde pred ňou, nie podľa dielu trasy */
+      if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); if (x) uk.vid = 1; else if (uk.vid) { uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
+      if (x && x.d < 2500 && this.jazda > 10) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true;
+    }
     if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
