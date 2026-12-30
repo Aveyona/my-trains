@@ -21,10 +21,12 @@ export const DOMINO = {
   xkar43: ['Natiahni kábel k hostincu a zapni svetlo.', ['Rozvinúť kábel', 'Zapojiť do hostinca', 'Zapnúť svetlo'], 3, 'Hostinec svieti.'],
   xkar44: ['Pomôž harmonikárovi nastúpiť a osuš harmoniku.', ['Podať ruku', 'Osušiť harmoniku'], 2, 'Harmonikár je vnútri.'],
 };
+/** po týchto úlohách ide elektrina: dynamo sa roztočí a pri svadbe sa rozsvieti hostinec */
+const SVETLO = { xkar13: 0, xkar43: 1 };
 const CAKA = 60; // s, po ktorých prácu za Domina dokončí Fero
 
 export class Karci {
-  /** h = { S, spol, udal, volby, snd, toast, esc } */
+  /** h = { S, spol, udal, volby, snd, toast, esc, misia() = rozbehnutá misia, prud(ano), hostinec(ano) } */
   constructor(h) { this.h = h; this.t = 0; this.n = 0; this.k = ''; }
   get d() { const d = this.h.spol.d; return d && d.rola === 'domino' ? d : null; }
   async posli(b) { if (this.ide) return; this.ide = 1; try { await this.h.spol.volaj(b); } finally { this.ide = 0; } }
@@ -32,8 +34,13 @@ export class Karci {
   teraz() { const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(); if (!d || !d.vediem || !u || u.faza !== 'stoji' || !u.kr || !DOMINO[u.k] || !K || !this.h.spol.druhy()) return -1; const i = K.L.indexOf(u.kr); return i >= 0 && !(d.kar >> i & 1) ? i : -1; }
   /** má vlak ešte počkať na Domina? */
   caka() { return this.teraz() >= 0 && this.cas < CAKA; }
+  /** svetlá podľa misie: na začiatku je tma, po poslednej úlohe sa rozsvieti a svieti ďalej */
+  svetla() {
+    const m = this.h.misia && this.h.misia(); if (!m || !/^hkarci/.test(m.vl || '')) return; if (this.ms !== m.id) { this.ms = m.id; this.sv = 0; this.h.prud(0); if (m.vl === 'hkarci4') this.h.hostinec(false); }
+    const q = !this.sv && m.kroky && m.kroky.L.find((x) => x.k in SVETLO && x.s === 'ok'); if (q) { this.sv = 1; this.h.prud(1); if (SVETLO[q.k]) this.h.hostinec(true); }
+  }
   krok(dt) {
-    if ((this.t += dt) < 0.4) return; const T = this.t; this.t = 0; const d = this.d, { volby, snd, toast, spol } = this.h; if (!d) { if (volby.je('karci')) volby.ukaz('karci', null); this.k = ''; return; }
+    if ((this.t += dt) < 0.4) return; const T = this.t; this.t = 0; this.svetla(); const d = this.d, { volby, snd, toast, spol } = this.h; if (!d) { if (volby.je('karci')) volby.ukaz('karci', null); this.k = ''; return; }
     if (d.vediem) { const i = this.teraz(), k = i < 0 ? '' : this.h.udal.u.k + i; if (k !== this.k) { this.k = k; this.cas = 0; } if (i >= 0) { this.cas += T; if (!(d.karc > i)) this.posli({ akcia: 'karstoj', i }); } if (volby.je('karci')) volby.ukaz('karci', null); return; }
     let i = 0; while (d.kar >> i & 1) i++; const key = i < d.karc ? d.kark[i] : '', D = DOMINO[key], k = D ? key + i : ''; if (k !== this.k) { this.k = k; this.n = 0; if (D) snd.radio(0.6); }
     if (!D) { if (volby.je('karci')) volby.ukaz('karci', null); return; }

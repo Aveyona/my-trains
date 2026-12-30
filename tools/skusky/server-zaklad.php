@@ -57,6 +57,7 @@ function add_action( $k, $f, $p = 10 ) { global $INIT; if ( 'init' === $k && $f 
 foreach ( array( 'add_action', 'add_filter', 'add_shortcode', 'register_activation_hook', 'register_deactivation_hook', 'do_action', 'wp_next_scheduled', 'wp_schedule_event', 'wp_cache_get', 'wp_cache_set', 'wp_cache_delete', 'is_admin', 'current_user_can' ) as $f ) {
 	if ( ! function_exists( $f ) ) { eval( "function $f() { return false; }" ); }
 }
+if ( ! function_exists( 'add_user_meta' ) ) { function add_user_meta( $u, $k, $v, $j = false ) { if ( $j && ! in_array( get_user_meta( $u, $k, true ), array( '', null, false, array() ), true ) ) { return false; } update_user_meta( $u, $k, $v ); return true; } }
 function wp_slash( $x ) { return $x; }
 if ( ! function_exists( 'wp_salt' ) ) { eval( 'function wp_salt() { return "skuska"; }' ); }
 function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }

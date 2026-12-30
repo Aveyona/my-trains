@@ -26,8 +26,8 @@ function mytn_misie_stanic() {
 	foreach ( MYTN_MISIE_PODIEL as $st => $q ) {
 		$m = array();
 		foreach ( $q['id'] as $id ) {
-			if ( ! empty( $H[ $id ]['zap'] ) && ( $H[ $id ]['zac'] ?? '' ) === $st ) {
-				$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => in_array( $id, $q['dvaja'], true ) ? 2 : 1, 'eur' => (int) $H[ $id ]['eur'] ?: null, 'druh' => 'pribeh' );
+			if ( ! empty( $H[ $id ]['zap'] ) && mytn_misie_st( $H[ $id ]['zac'] ?? '' ) ) { // začínať môže aj v inej stanici na trati
+				$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => in_array( $id, $q['dvaja'], true ) ? 2 : 1, 'eur' => (int) $H[ $id ]['eur'] ?: null, 'druh' => 'pribeh' ) + ( $H[ $id ]['zac'] === $st ? array() : array( 'zo' => $H[ $id ]['zac'] ) );
 			}
 		}
 		$o[] = array( 'st' => $st, 'n' => $q['n'], 'kto' => $q['kto'], 'kde' => 'Hrať, Jazda online', 'm' => $m );
@@ -58,7 +58,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 		foreach ( $s['m'] as $m ) {
 			$id   = (string) ( $m['id'] ?? '' );
 			$prec = $ok && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : '';
-			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'hl' => 1 );
+			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => trim( ( $m['t'] ?? '' ) . ( empty( $m['zo'] ) ? '' : ' Začína sa v stanici ' . $m['zo'] . '.' ) ), 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'hl' => 1 );
 			$ma[ $id ] = 1;
 		}
 	}
