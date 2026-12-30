@@ -145,7 +145,7 @@ export class World {
       for (const k of [0, 1]) if (!net.links.has(e.i * 2 + k) && !OKRAJ.has(e.i * 2 + k)) { const p = net.at(e.i, k ? e.len : 0), f = k ? 1 : -1; put(p.x, p.z, 'stops', { y: net.y(e.i, k ? e.len : 0), x: p.x, z: p.z, fx: p.tx * f, fz: p.tz * f }); }
       return P;
     });
-    for (const s of D.sg) { const e = net.edges[s[0]], q = s[1] / 1e5 * e.len, p = net.at(s[0], q), o = odstup(net, p, s[2]), fx = p.tx * s[2], fz = p.tz * s[2], X = p.x - fz * o, Z = p.z + fx * o, n = { s: q, dir: s[2], kind: s[3], dwarf: s[4], ref: s[5], x: p.x, z: p.z, y: net.y(s[0], q), fx, fz, o };
+    for (const s of D.sg) { const e = net.edges[s[0]], q = s[1] / 1e5 * e.len, p = net.at(s[0], q), o = odstup(net, p, s[2]), fx = p.tx * s[2], fz = p.tz * s[2], X = p.x - fz * o, Z = p.z + fx * o, n = { s: q, dir: s[2], kind: s[3], dwarf: s[4], ref: s[5], odhad: s[6], x: p.x, z: p.z, y: net.y(s[0], q), fx, fz, o };
       const sus = this.navPri(X, Z, 0.7), kopia = sus.find((k) => k.kind === n.kind && k.ref === n.ref && k.fx * fx + k.fz * fz > 0); if (kopia) n.kopia = 1; // to isté návestidlo zapísané na oboch koľajach spoja sa kreslí raz
       let l = this.navest.get(s[0]); if (!l) this.navest.set(s[0], l = []); l.push(n); if (kopia) continue; const m = { ...n }; n.m = m; const chrb = sus.find((k) => k.m && !k.m.par && k.fx * fx + k.fz * fz < 0 && tvarNav(k).stl.length + tvarNav(n).stl.length > 1 && !k.dwarf && !n.dwarf && k.kind !== 's' && n.kind !== 's');
       if (chrb) { chrb.m.par = chrb.par = 1; m.par = n.par = 2; this.put(chrb.x, chrb.z, 'sigs', null); } const g = Math.floor(X / 8) + ',' + Math.floor(Z / 8); if (!this.navG.has(g)) this.navG.set(g, []); this.navG.get(g).push(n); put(p.x, p.z, 'sigs', m);
