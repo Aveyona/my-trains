@@ -8,6 +8,9 @@ const HODINY = 3 * 36e5, BLIZKO = 900, PRI = 5; // koľko dopredu sú odchody, a
 const S_LUDMI = (T) => T.typ !== 'Pn' && T.typ !== 'Sl';
 /** odchody vlakov s cestujúcimi zo stanice st: [{ T, i, od, m = meškanie v minútach, ciel = konečná }] */
 export const odchodyZo = (G, st, od, kolko = 14) => (G ? G.odchody(st, od, od + HODINY).filter((q) => S_LUDMI(q.T)).slice(0, kolko).map((q) => ({ ...q, m: G.meska(q.T, q.i), ciel: q.T.Z[q.T.Z.length - 1].st })) : []);
+/** stanice, pri ktorých sa stojí v bode [x, z]: prvá je tá, v ktorej hráč je, za ňou ďalšie, kde sa dá z toho istého miesta nastúpiť (električky v Poprade, ozubnica v Štrbe, Korytnička v Ružomberku).
+ *  Úzkorozchodná je prvá, len keď v okolí nie je stanica s normálnym rozchodom. To isté pravidlo má server (mytn_cestujuci_kde v includes/vezie.php), meniť naraz. */
+export const stanicePri = (S, x, z) => { const N = [], U = []; S.forEach((s, i) => { const d = s.name ? Math.hypot(s.x - x, s.z - z) : 1e9; if (d < BLIZKO) (s.rz === 1435 ? N : U).push([d, i]); }); const p = (L) => L.sort((a, b) => a[0] - b[0]).map((q) => q[1]); return [...p(N).slice(0, 1), ...p(U).slice(0, N.length ? 9 : 1)]; };
 /** kam vlak T ide zo svojej i-tej zastávky: [{ st, pr }] */
 export const zastavkyPo = (G, T, i) => { const C = G.casy(T), V = new Set([C[i].st]); return C.slice(i + 1).filter((q) => q.pr < 8e15 && !V.has(q.st) && V.add(q.st)).map((q) => ({ st: q.st, pr: q.pr })); };
 /** o koľko minút, slovom */
@@ -30,15 +33,17 @@ export class CestujuciOnline {
   zacni(st, id = 0) { this.zrus(); this.h.app.classList.add('mt-cest'); this.st = st; this.T = id; this.t = 1; const { h } = this; h.toast(`<b>${this.meno(st)}</b>. Si cestujúci. ` + (h.touch ? 'Kruhom vľavo dole chodíš, ťahaním po obraze sa rozhliadaš.' : 'W A S D = chôdza, Shift = beh, myšou sa rozhliadaš, C = pohľad.')); if (id) this.vlak(id); }
   zrus() { this.h.app.classList.remove('mt-cest'); this.T = 0; this.vo = null; this.O = null; this.H = ''; this.el.hidden = true; this.p0 = null; this.hl = ''; this.pok = ''; this.kT = 0; this.kD = 1e9; this.h.volby.ukaz('cestaon', null); }
   /** stanica, v ktorej hráč je, alebo −1 */
-  tu() { const p = this.h.peso(); let n = -1, m = BLIZKO; this.h.net.stations.forEach((s, i) => { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < m) { m = d; n = i; } }); return n; }
+  tu() { const L = this.okolo(); return L.length ? L[0] : -1; }
+  /** stanica, v ktorej je, a úzkorozchodné hneď vedľa */
+  okolo() { const p = this.h.peso(); return stanicePri(this.h.net.stations, p.x, p.z); }
 
   // ---------------------------------------------------------------- tabuľa odchodov a pokladňa
   ukaz(co, o = {}) { const { S } = this.h; if (!S.cest) return; if (co === 'odchody') { const st = this.tu(); if (st < 0) return this.h.toast('Odchody uvidíš v stanici.'); this.st = st; } this.O = { ...this.O, co, ...o }; this.el.hidden = false; this.h.odomkni(); this.H = ''; this.kresli(); this.el.scrollTop = 0; this.t = 1; }
   zavri() { this.el.hidden = true; this.O = null; this.t = 1; this.h.mysou(); }
-  /** odchod vlaku id zo stanice, v ktorej hráč je: { T, i, od } alebo null */
-  odchod(id) { const G = this.h.graf(), T = G && G.vlak(id); if (!T) return null; const C = G.casy(T), i = C.findIndex((q, k) => q.st === this.st && k < C.length - 1 && q.od < 8e15); return i < 0 ? null : { T, i, od: C[i].od }; }
+  /** odchod vlaku id zo stanice, v ktorej hráč je, alebo z úzkorozchodnej vedľa: { T, i, od, st } alebo null */
+  odchod(id) { const G = this.h.graf(), T = G && G.vlak(id); if (!T) return null; const C = G.casy(T); for (const st of new Set([this.st, ...this.okolo()])) { const i = C.findIndex((q, k) => q.st === st && k < C.length - 1 && q.od < 8e15); if (i >= 0) return { T, i, od: C[i].od, st }; } return null; }
   /** spoj, na ktorý sa kupuje lístok: { T, od, z = nástup, Z = ďalšie zastávky }; vo vlaku je to ten, v ktorom hráč ide */
-  spoj() { if (this.h.peso().vo) return this.trat(); const q = this.O && this.odchod(this.O.id); return q && { T: q.T, od: q.od, z: this.st, Z: zastavkyPo(this.h.graf(), q.T, q.i) }; }
+  spoj() { if (this.h.peso().vo) return this.trat(); const q = this.O && this.odchod(this.O.id); return q && { T: q.T, od: q.od, z: q.st, Z: zastavkyPo(this.h.graf(), q.T, q.i) }; }
   /** vlak podľa poriadku, v ktorom hráč ide; null = do tohto vlaku lístok netreba */
   trat() { const w = this.h.peso().vo; if (!w || w.typ === 'odst') return null; const t = this.h.listok().h.trat(); return t && t.Z.length ? { T: t.T, od: 0, z: t.z, Z: t.Z } : null; }
   /** lístok, ktorý má hráč v telefóne a ešte ho nepoužil */
@@ -53,14 +58,14 @@ export class CestujuciOnline {
     try { const r = await this.h.api({ akcia: 'cesstart', z: q.z, dal: Z[0].st, st: O.st }); if (!this.h.S.cest) return; this.h.listok().P = { faza: 'cesta', Z, z: q.z, st: O.st, pr: c.pr, eur: r.eur, m: null }; if (vo) { this.zavri(); if (this.h.peso().vo === vo) this.h.listok().miesto(); } else this.vyber(O.id); this.h.toast(`Máš v telefóne lístok do stanice <b>${this.meno(O.st)}</b> za ${r.eur} €.${vo ? '' : ` Vlak ${this.h.esc(q.T.cislo)} odchádza o ${hm(q.od)}.`}`, 'ok'); } catch (e) { O.caka = 0; this.kresli(); this.h.toast(this.h.esc(e.message || 'Lístok sa nepodarilo kúpiť.'), 'bad'); }
   }
   /** hráči, ktorí vedú vlak v tejto stanici alebo k nej idú */
-  hraci() { const on = this.h.online(); return on ? on.hraci.filter((q) => q.id !== on.cfg.id && on.vek(q) < 25 && (q.d.stoji === this.st || q.d.st === this.st) && !q.d.gvd).slice(0, 4) : []; }
+  hraci() { const on = this.h.online(), L = [this.st, ...this.okolo()]; return on ? on.hraci.filter((q) => q.id !== on.cfg.id && on.vek(q) < 25 && (L.includes(q.d.stoji) || L.includes(q.d.st)) && !q.d.gvd).slice(0, 4) : []; }
   kresli() {
     const O = this.O, { h } = this, G = h.graf(), e = h.esc, now = Date.now(); if (!O || this.el.hidden) return; let H = '', n = '';
     const vo = !!h.peso().vo; if (O.co !== 'odchody' && !this.spoj()) { if (vo) return this.zavri(); O.co = 'odchody'; }
     if (O.co === 'odchody') {
-      const P = this.listok(), Z = h.online() ? h.online().zabrate() : new Set(), L = odchodyZo(G, this.st, now - 20000), R = this.hraci(); n = `Odchody, ${this.meno(this.st)}`; H = `<p><b>Teraz:</b> ${P ? `Lístok do stanice ${this.meno(P.st)} platí. Vyber vlak, ktorý tam ide.` : L.length ? 'Vyber vlak, ktorým pôjdeš.' : 'V najbližších troch hodinách odtiaľto nič nejde. Skončíš v menu a začneš v inej stanici.'}</p>`
-        + L.map((q) => { const ide = P && zastavkyPo(G, q.T, q.i).some((z) => z.st === P.st); return `<button type="button" class="od${ide ? ' ide' : ''}" data-v="${q.T.id}"><b>${hm(q.od)}</b><span><b>${this.meno(q.ciel)}</b><small>${e(q.T.cislo)}${q.T.nazov ? ' ' + e(q.T.nazov) : ''}${Z.has(q.T.id) ? ', vedie hráč' : ''}${ide ? ', ide do stanice ' + this.meno(P.st) : ''}</small></span><em${q.m ? ' class="mes"' : ''}>${q.m ? '+' + q.m + ' min' : zaKolko(q.od - now)}</em></button>`; }).join('')
-        + (R.length ? `<h4>Vlaky hráčov</h4>${R.map((q) => `<div class="hr"><b>${e(q.meno)}</b><small>${e(q.d.vlak || 'vlastný vlak')}, ${q.d.stoji === this.st ? 'stojí tu, môžeš nastúpiť' : 'blíži sa k stanici'}</small></div>`).join('')}` : '');
+      const P = this.listok(), Z = h.online() ? h.online().zabrate() : new Set(), L = [...new Set([this.st, ...this.okolo()])].flatMap((st) => odchodyZo(G, st, now - 20000).map((q) => ({ ...q, z: st }))).sort((a, b) => a.od - b.od).filter((q, i, A) => A.findIndex((x) => x.T.id === q.T.id) === i).slice(0, 18), R = this.hraci(); n = `Odchody, ${this.meno(this.st)}`; H = `<p><b>Teraz:</b> ${P ? `Lístok do stanice ${this.meno(P.st)} platí. Vyber vlak, ktorý tam ide.` : L.length ? 'Vyber vlak, ktorým pôjdeš.' : 'V najbližších troch hodinách odtiaľto nič nejde. Skončíš v menu a začneš v inej stanici.'}</p>`
+        + L.map((q) => { const ide = P && zastavkyPo(G, q.T, q.i).some((z) => z.st === P.st); return `<button type="button" class="od${ide ? ' ide' : ''}" data-v="${q.T.id}"><b>${hm(q.od)}</b><span><b>${this.meno(q.ciel)}</b><small>${e(q.T.cislo)}${q.T.nazov ? ' ' + e(q.T.nazov) : ''}${q.z !== this.st ? ', zo stanice ' + this.meno(q.z) : ''}${Z.has(q.T.id) ? ', vedie hráč' : ''}${ide ? ', ide do stanice ' + this.meno(P.st) : ''}</small></span><em${q.m ? ' class="mes"' : ''}>${q.m ? '+' + q.m + ' min' : zaKolko(q.od - now)}</em></button>`; }).join('')
+        + (R.length ? `<h4>Vlaky hráčov</h4>${R.map((q) => `<div class="hr"><b>${e(q.meno)}</b><small>${e(q.d.vlak || 'vlastný vlak')}, ${this.okolo().includes(q.d.stoji) ? 'stojí tu, môžeš nastúpiť' : 'blíži sa k stanici'}</small></div>`).join('')}` : '');
     } else {
       const q = this.spoj(), Z = q.Z, ted = q.od || now, odc = q.od ? `odchod ${hm(q.od)}` : 'si vo vlaku'; n = `${e(q.T.cislo)}, ${odc}`;
       if (O.co === 'ciele') H = `<p><b>Teraz:</b> Vyber stanicu, v ktorej vystúpiš. ${this.varuj()}</p>${Z.map((z) => `<button type="button" class="od" data-c="${z.st}"><b>${hm(z.pr)}</b><span><b>${this.meno(z.st)}</b></span><em>${zaKolko(z.pr - ted).replace(/^o (chvíľu)?/, (_, c) => (c ? '1 min' : ''))}</em></button>`).join('')}${vo ? '' : '<div class="tl"><button type="button" data-spat>Iný vlak</button><button type="button" data-bez>Bez lístka</button></div>'}`;
@@ -106,7 +111,7 @@ export class CestujuciOnline {
     if (!this.el.hidden) { this.kresli(); return this.h.volby.ukaz('cestaon', null); } const o = p.auto ? null : p.vo ? this.vnutri(p.vo) : this.vonku(); if (o && !p.vo) { const k = this.h.kamarat() && this.h.kamarat().tlacidlo(); if (k) o.volby.push(k); const l = this.h.letJ && this.h.letJ().tlacidlo(); if (l) o.volby.push(l); } this.h.volby.ukaz('cestaon', o);
   }
   nastupil() { this.el.hidden = true; this.O = null; this.hl = ''; const P = this.listok(); this.T = 0; { const w = this.h.peso().vo; if (!w.ws) { const s = w.z > 0 ? 1 : -1, can = (x, z) => (w.car ? w.V.can(x, z) : w.cab.can(x, z)), d = [1.8, 1.4, 1, 0.7].find((k) => can(0, w.z) && can(0, w.z - s * k) && can(0, w.z - s * k / 2)); this.h.look.yaw = s > 0 ? 0 : Math.PI; if (d) { w.x = 0; w.z -= s * d; } } } /* pozerá sa pozdĺž vozňa, za chrbtom je miesto na kameru */ this.bez = 0; this.kT = 0; this.kD = 100 + Math.random() * 150; const t = this.trat(); if (!P || !t) return; const z = t.Z.find((c) => c.st === P.st); if (z) { P.zly = 0; P.pr = z.pr; this.h.listok().miesto(); } else P.zly = 1; }
-  vystupil() { const st = (this.st = this.tu()); this.T = 0; this.h.listok().vystupil(st); }
+  vystupil() { this.st = this.tu(); const P = this.listok(), st = P && this.okolo().includes(P.st) ? P.st : this.st; /* lístok do električiek platí, aj keď je hneď vedľa veľká stanica */ this.T = 0; this.h.listok().vystupil(st); }
   /** panel pre toho, kto stojí na stanici */
   vonku() {
     const { h } = this, st = this.tu(), e = h.esc, G = h.graf(), P = this.listok(), odch = (main) => ({ t: 'Telefón: odchody a lístky', main, f: () => this.ukaz('odchody') }); if (st < 0) return { nadpis: 'Si mimo stanice', text: '<b>Teraz:</b> Vráť sa na nástupište.', volby: [{ t: 'Späť na nástupište', main: 1, f: () => { h.peso().naPeron(); this.t = 1; } }] }; this.st = st;

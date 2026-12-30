@@ -226,6 +226,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `pult.mjs [x] [HH:MM:SS]`: pult výpravcu. Schéma tratí so všetkými vlakmi, trasa vlaku, koľajisko pod schémou, filter, hľadanie, návrat na mapu a mobil. Aj návod na pulte a vlak, ktorý už nepôjde ďalej. Asi 40 sekúnd.
 - `pohlad.mjs`: živý pohľad na pulte výpravcu (stanica, vlak, kvalita, zväčšenie, mobil, zavretie). `KROKY=tools/skusky/pohlad.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`, asi tri minúty.
 - `kamera.mjs`: koľko pult a kamera zaťažujú počítač (vypnutá, zapnutá, prepnutie stanice, najdlhšie zaseknutie). `KROKY=tools/skusky/kamera.mjs node tools/skusky/plan.mjs "Zvolen osobná stanica" 03:15:00`, asi minúta.
+- `stanica-pesi.mjs`: telefón cestujúceho a server určia pešiemu hráčovi rovnakú stanicu, aj kde je úzka trať hneď pri veľkej stanici. Treba php, asi 2 sekundy.
+- `nastup-uzka.mjs`: cestujúci v Poprade a Ružomberku: odchody z oboch staníc v telefóne, lístok, nástup do električky, do vlaku na hlavnej stanici aj k hráčovi na Korytničke. Asi minútu.
 - `plan-trasy.php`: platená okľuka na kóde servera: podvrhnutá dĺžka, vynechaná zastávka, preskočenie do cieľa, úsek platený raz, výplata len raz a rovnaký výpočet v hre (treba node). Asi 3 sekundy.
 - `plan-trasy.mjs [tel] [/tmp/obr]`: vlastný vlak v Jazde online: výber začiatku, cieľa, zastávok a smeru v zozname aj na mape, štart podľa plánu a misia so zastávkou (`src/vyber-stanice.js`). Asi minúta.
 - `zapisnik.mjs [priečinok]`: zápisník s trasou a plán voľnej jazdy na počítači, mobile a bez prihlásenia: ponuka cieľa, hľadanie, zastávky, výhybky pod cudzím vlakom a v ceste výpravcu, obnovenie stránky, záložný plán, misia len na čítanie. `LEN=pc` spustí len časť.
