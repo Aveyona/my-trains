@@ -170,7 +170,7 @@ function rura(b, P, n, col) {
   for (let i = 1; i < P.length; i++) for (let k = 0; k < n; k++) { const a = (i - 1) * n + k, c = (i - 1) * n + (k + 1) % n; ix.push(a, c, c + n, a, c + n, a + n); } const m = P.length; for (const [i, s] of [[0, 1], [m - 1, -1]]) { const o = p.length / 3; p.push(P[i][0], P[i][1], P[i][2]); for (let k = 0; k < n; k++) { const a = i * n + k, c = i * n + (k + 1) % n; s > 0 ? ix.push(o, c, a) : ix.push(o, a, c); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return b.geo(g, col);
 }
-function motorka(jem) {
+function motorka(jem, bez) {
   const b = new Voz(), s = jem ? 20 : 7, n = jem ? 10 : 5, J = 0x1d2126, NO = 0x23262b; b.na(MAT); for (const [z, sir] of [[-0.74, 0.11], [0.7, 0.16]]) { const o = b.p.length / 3; if (!jem) { b.geo(new THREE.CylinderGeometry(0.31, 0.31, sir, s).rotateZ(Math.PI / 2), T, new THREE.Matrix4().setPosition(0, 0.31, z)); continue; }
     b.geo(new THREE.TorusGeometry(0.255, 0.056, 8, s).rotateY(Math.PI / 2).scale(sir / 0.112, 1, 1), T, new THREE.Matrix4().setPosition(0, 0.31, z)); b.na(FAR).geo(new THREE.TorusGeometry(0.205, 0.014, 5, s).rotateY(Math.PI / 2).scale(2.4, 1, 1), 0x8d9296, new THREE.Matrix4().setPosition(0, 0.31, z)); for (let i = 0; i < 5; i++) b.box(0, 0.31 + Math.cos(i * 1.2566) * 0.11, z + Math.sin(i * 1.2566) * 0.11, 0.035, 0.2, 0.03, 0x8d9296, 0, i * 1.2566); b.rod([-0.07, 0.31, z], [0.07, 0.31, z], 0.045, 0x55595c, 9); for (const q of [-1, 1]) b.geo(new THREE.RingGeometry(0.085, 0.13, 16).rotateY(q * Math.PI / 2), 0xa9adb0, new THREE.Matrix4().setPosition(q * 0.062, 0.31, z)); for (let i = o; i < b.p.length / 3; i++) b.kl.splice(i * 3, 3, 0.31, z, 0.31); b.na(MAT); }
   // rám, motor, vidlica, kyvná vidlica a výfuk
@@ -179,11 +179,13 @@ function motorka(jem) {
   b.na(LAK); rura(b, [[0, 0.8, -0.44, 0.05, 0.05], [0, 0.86, -0.36, 0.12, 0.1], [0, 0.88, -0.18, 0.15, 0.115], [0, 0.85, 0.02, 0.105, 0.075], [0, 0.82, 0.1, 0.07, 0.03]], n, W); rura(b, [[0, 0.82, 0.3, 0.09, 0.035], [0, 0.85, 0.52, 0.095, 0.05], [0, 0.92, 0.76, 0.05, 0.035], [0, 0.94, 0.84, 0.015, 0.012]], n, W); rura(b, [[0, 0.88, -0.74, 0.06, 0.05], [0, 0.93, -0.66, 0.13, 0.12], [0, 0.97, -0.52, 0.14, 0.13], [0, 0.95, -0.44, 0.08, 0.08]], n, W);
   if (jem) { for (let i = 0; i < 6; i++) { const a = 0.75 + i * 0.27, c = a + 0.29, A = (q) => [0, 0.31 + Math.sin(q) * 0.345, -0.74 + Math.cos(q) * 0.345]; b.rod(A(a), A(c), 0.03, W, 6); } b.na(SKLO).geo(new THREE.SphereGeometry(0.17, 10, 5, 3.9, 1.65, 0.5, 0.75), 0x26343e, new THREE.Matrix4().makeScale(0.95, 1.15, 1).setPosition(0, 0.98, -0.52)); }
   b.na(MAT); rura(b, [[0, 0.84, 0.06, 0.08, 0.03], [0, 0.85, 0.2, 0.12, 0.035], [0, 0.88, 0.48, 0.1, 0.035], [0, 0.93, 0.62, 0.06, 0.025]], n, 0x15171a);
-  // jazdec: trup, ruky, nohy, topánky a prilba
+  // jazdec: trup, ruky, nohy, topánky a prilba (bez = motorka po zrážke, jazdec na nej už nesedí)
+  if (!bez) {
   rura(b, [[0, 0.86, 0.3, 0.13, 0.08], [0, 0.94, 0.27, 0.165, 0.125], [0, 1.1, 0.19, 0.155, 0.115], [0, 1.28, 0.06, 0.19, 0.125], [0, 1.38, -0.03, 0.195, 0.1], [0, 1.45, -0.09, 0.08, 0.07]], jem ? 14 : 6, J); b.na(FAR); if (jem) for (const k of [-1, 1]) b.box(k * 0.1, 1.17, 0.24, 0.025, 0.2, 0.012, 0xc9cdd0, 0, -0.5); b.na(MAT);
   for (const k of [-1, 1]) { rura(b, [[k * 0.18, 1.37, -0.02, 0.055, 0.06], [k * 0.235, 1.33, -0.05, 0.066, 0.068], [k * 0.3, 1.13, -0.18, 0.05, 0.052], [k * 0.29, 1.04, -0.33, 0.038, 0.038]], n, J); rura(b, [[k * 0.29, 1.05, -0.32, 0.042, 0.038], [k * 0.275, 1.02, -0.4, 0.05, 0.04], [k * 0.27, 0.99, -0.42, 0.03, 0.02]], n, 0x101113);
     rura(b, [[k * 0.09, 0.9, 0.24, 0.09, 0.1], [k * 0.15, 0.86, 0.08, 0.085, 0.09], [k * 0.205, 0.76, -0.15, 0.066, 0.068], [k * 0.21, 0.72, -0.19, 0.062, 0.06], [k * 0.2, 0.58, -0.06, 0.06, 0.066], [k * 0.185, 0.4, 0.1, 0.045, 0.048]], n, NO); rura(b, [[k * 0.185, 0.46, 0.06, 0.054, 0.058], [k * 0.185, 0.33, 0.14, 0.05, 0.06], [k * 0.185, 0.29, 0.08, 0.048, 0.04], [k * 0.185, 0.285, -0.08, 0.042, 0.028]], n, 0x0e0f10); }
   b.na(LAK).geo(new THREE.SphereGeometry(0.142, jem ? 18 : 7, jem ? 12 : 5), W, new THREE.Matrix4().makeScale(0.92, 1, 1.08).setPosition(0, 1.585, -0.13)); if (jem) rura(b, [[0, 1.47, -0.1, 0.08, 0.05], [0, 1.495, -0.19, 0.092, 0.05], [0, 1.51, -0.25, 0.066, 0.045], [0, 1.515, -0.268, 0.03, 0.02]], 12, W); b.na(SKLO).geo(new THREE.SphereGeometry(0.146, jem ? 12 : 5, jem ? 6 : 2, Math.PI * 1.5 - 1.15, 2.3, 1.15, 0.6), 0x10161b, new THREE.Matrix4().makeScale(0.94, 1.02, 1.1).setPosition(0, 1.587, -0.133));
+  }
   b.na(PRED).geo(new THREE.SphereGeometry(0.075, 10, 6), 0xf4f7f9, new THREE.Matrix4().makeScale(1.15, 0.8, 0.5).setPosition(0, 0.9, -0.745)); b.na(ZADNE).box(0, 0.905, 0.835, 0.13, 0.04, 0.04, 0x8e1410); b.na(FAR).box(0, 0.7, 0.86, 0.18, 0.13, 0.012, 0xf1f1ec, 0, 0.3); if (jem) b.na(MAT).rod([0, 0.88, 0.76], [0, 0.72, 0.85], 0.015, P, 5); for (const k of [-1, 1]) b.na(k > 0 ? PSM : LSM).box(k * 0.18, 0.93, -0.6, 0.07, 0.035, 0.045, 0xd9832a).box(k * 0.13, 0.86, 0.79, 0.07, 0.035, 0.045, 0xc9741e); return b.hotovo();
 }
 /** bicykel; jazdca kreslí Cestujuci (dav-model.js, typ 4), stred kľuky je v z = 0 */
@@ -276,4 +278,5 @@ function sypac(jem) {
   zadne(b, 4.2, 0.78, 1.0); b.kolesa(1.2, [-2.7, 2.0], 0.5, jem, 1); return b.hotovo();
 }
 /** model druhu k; jem = podrobný */
-export function model(k, jem) { return O[k] ? osobne(O[k], jem) : { 2: dodavka, 3: nakladne, 4: autobus, 9: tahac, 10: naves, 11: motorka, 12: traktor, 13: (j) => dodavka(j, sanitka), 14: hasici, 15: (j) => osobne(O.policia, j), 16: bicykel, 17: smeti, 18: miesacka, 19: drevo, 20: (j) => osobne(O.tahac, j), 21: prives, 22: sypac }[k](jem); }
+/** bez = motorka bez jazdca */
+export function model(k, jem, bez) { return O[k] ? osobne(O[k], jem) : { 2: dodavka, 3: nakladne, 4: autobus, 9: tahac, 10: naves, 11: motorka, 12: traktor, 13: (j) => dodavka(j, sanitka), 14: hasici, 15: (j) => osobne(O.policia, j), 16: bicykel, 17: smeti, 18: miesacka, 19: drevo, 20: (j) => osobne(O.tahac, j), 21: prives, 22: sypac }[k](jem, bez); }

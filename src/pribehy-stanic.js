@@ -11,7 +11,7 @@ const vyber = () => misieStanic().filter((m) => m.hl && /^(pribeh|posun)$/.test(
 /** tri misie jednej farmy začínajú v rôznych staniciach, v zozname sú spolu pod menom farmy */
 const farma = (m) => /^hfarma/.test(m.id);
 
-const KUPIT = { st: 'Kúpiť podiel', farma: 'Kúpiť farmu', bana: 'Kúpiť baňu' };
+const KUPIT = { st: 'Kúpiť podiel', farma: 'Kúpiť farmu', bana: 'Kúpiť baňu', cbanka: 'Kúpiť podiel v banke' };
 
 export const PRIBEHY_STANIC = {
   /** pripravená misia m s vlakom a trasou, zapamätá sa, kým je obrazovka otvorená */
