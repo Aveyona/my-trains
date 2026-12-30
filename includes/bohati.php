@@ -46,6 +46,9 @@ function mytn_boh_majetok( $len = 0 ) {
 	foreach ( function_exists( 'mytn_kup_prehlad' ) ? mytn_kup_prehlad() : array() as $r ) {
 		$daj( $r->user_id, 'kupele', MYTN_KUP_MIEST['korytnica']['n'], 'korytnica', 0, $r->plat, $r->zar, $r->cas );
 	}
+	foreach ( mytn_cb_prehlad() as $r ) {
+		$daj( $r->user_id, 'cbanka', MYTN_CB_MIESTO['n'], 'cbanka', $r->ks, $r->plat, $r->zar, $r->cas );
+	}
 	$c = mytn_cennik();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rusen, typ, COUNT(*) n, SUM(cena) plat FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d OR %d = 0 GROUP BY user_id, rusen, typ ORDER BY rusen DESC, plat DESC, typ", $len, $len ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$daj( $r->user_id, 'vozidlo', $c[ $r->rusen ? 'r' : 'v' ][ $r->typ ]['n'] ?? $r->typ, '', $r->n, $r->plat );

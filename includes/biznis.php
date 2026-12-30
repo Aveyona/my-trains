@@ -23,7 +23,7 @@ function mytn_zivy( $suma, $kto, $majitel ) {
 
 /** Druh pohybu pre graf: príjem z vlastníctva má predponu b a pozná sa podľa kľúča raz, ostatné kladné pohyby pri podnikoch sú predaj alebo vrátené peniaze. */
 function mytn_biz_druh( $druh, $suma, $raz ) {
-	$podnik = in_array( $druh, array( 'depo', 'stanica', 'sypka', 'farma', 'bana', 'priemysel', 'letisko' ), true );
+	$podnik = in_array( $druh, array( 'depo', 'stanica', 'sypka', 'farma', 'bana', 'priemysel', 'letisko', 'cbanka' ), true );
 	if ( $suma < 0 ) {
 		return $podnik ? 'kupa' : $druh;
 	}
@@ -63,7 +63,7 @@ function mytn_biz_fin( $uid ) {
 }
 
 /**
- * maj = majetok: k druh ( depo, stanica, sypka, farma, bana, priemysel, letisko ), n názov, kde pozemok alebo stanica, ks percentá, objekty, odvezené vlaky alebo vyplatené dni letiska, plat zaplatené, zar zarobené, den priemer za deň od kúpy, predaj koľko dostane pri predaji, vrati o koľko dní sa cena vráti (null = zatiaľ sa nedá povedať).
+ * maj = majetok: k druh ( depo, stanica, sypka, farma, bana, priemysel, letisko, cbanka ), n názov, kde pozemok alebo stanica, ks percentá, objekty, odvezené vlaky alebo vyplatené dni letiska, plat zaplatené, zar zarobené, den priemer za deň od kúpy, predaj koľko dostane pri predaji, vrati o koľko dní sa cena vráti (null = zatiaľ sa nedá povedať).
  * dni = posledných 14 dní od najstaršieho: [ deň, depo, stanice, sýpky, farmy, bane, priemysel, letiská ]; spolu = súčty.
  */
 function mytn_biznis( $uid ) {
@@ -111,6 +111,10 @@ function mytn_biznis( $uid ) {
 		if ( (int) $q->user_id === (int) $uid && isset( MYTN_LETISKA[ $q->letisko ] ) ) {
 			$daj( 'letisko', MYTN_LETISKA[ $q->letisko ]['n'], $q->letisko, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_let_vykup( $q, $n ) );
 		}
+	}
+	$q = mytn_cb_stav( $uid );
+	if ( $q['ja'] ) {
+		$daj( 'cbanka', $q['n'], 'cbanka', $q['ja'], $q['plat'], $q['zar'], $q['cas'], (int) end( $q['vykup'] ) );
 	}
 	$D = array();
 	for ( $i = MYTN_BIZ_DNI - 1; $i >= 0; $i-- ) {

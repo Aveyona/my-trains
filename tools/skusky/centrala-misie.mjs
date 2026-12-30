@@ -1,0 +1,49 @@
+// Misie centrálnej banky v prehliadači: ponuka a trasa na sieti hry, príkaz s históriou, úlohy strážcu a vozne, ktoré sa cestou plnia. Server je napodobnený.
+// node tools/skusky/centrala-misie.mjs /tmp/cm; treba zostavenú hru, balík playwright a php, CHROME = cesta k prehliadaču. Server skúša php tools/skusky/centrala-misie.php
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright'), R = path.resolve(import.meta.dirname, '../..'), kam = process.argv[2] || '/tmp/cm', J = async (f) => JSON.parse(await readFile(path.join(R, f), 'utf8'));
+const MF = await J('data/misie-centrala.json'), hl = Object.entries(MF.hlavne).map(([id, m]) => ({ id, ...m })).sort((a, b) => (b.id === 'hzlato7') - (a.id === 'hzlato7')), D = await J('data/depo-objekty.json'), SY = await J('data/sypky.json'), prof = (e) => ({ uroven: 9, xp: 9000, peniaze: e, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 }), garaz = { vozidla: [], pozicane: [], supravy: [], ceny: {}, vykup: 0.7, zadarmo: [] };
+const podS = JSON.parse(execFileSync('php', ['-r', 'ob_start(); require "tools/skusky/server-zaklad.php"; ob_end_clean(); echo json_encode(array( mytn_pod_stanice(), mytn_pod_nast() ));'], { cwd: R, maxBuffer: 1e8 }));
+const MS = hl.map((m) => { const s = /3$/.test(m.id); return { st: m.zac, id: m.id, n: m.nazov, t: m.t, hraci: s ? 2 : 1, eur: [m.eur, m.eur * 5], ok: !s, pod: s ? 'Odomkne sa, keď máš v stanici Kremnica aspoň 10 %. Stačí, že ich má jeden z vás dvoch.' : '', druh: 'pribeh', kde: 'Hrať, Jazda online', typ: s ? 'specialna' : 'zakladna', hl: 1 }; });
+const nast = { stavat: 1, vidiet: 1, pozemok: 40000, prijem: 500, hala: 60, sklad: 10, vykup: 70, spolu: 15, bez: [], c: Object.fromEntries(Object.entries(D).map(([k, d]) => [k, d.c])) }; let ks = 0;
+const ja = () => (ks ? [{ n: 'Kremnica', ks, plat: ks * 10000, nove: ks, vykup: Array.from({ length: ks }, (_, i) => 8000 * (i + 1)) }] : []);
+let ban = 0; const baS = () => ({ zap: 1, zasoba: 3, dopln: 12, jazdec: 10, vykup: 50, bane: [{ id: 'kremnica', n: 'Baňa Zlatá žila', st: 'Kremnica', lo: 18.90828, la: 48.71206, cena: 1500000, vlak: 20000, ja: !!ban, m: '', z: ban ? 2 : 0, ...(ban ? { plat: 1500000, zar: 20000, vlaky: 1, vykup: 750000, dalsi: 30000 } : {}) }] });
+const X = {
+  bane: (b) => { if (b.akcia === 'kup') ban = 1; if (b.akcia === 'predaj') ban = 0; return b.akcia === 'stav' ? baS() : { ...baS(), profil: prof(2e6) }; },
+  farmy: () => ({ vsetky: 0, farmy: [], zap: 1, opak: 25 }), podiely: (b) => { if (!b) return podS[0]; if (b.akcia === 'kup') ks += b.ks; return { ja: ja(), dnes: 0, mam: false, he: 0, maj: [], misie: [], nast: podS[1], ...(b.akcia === 'kup' ? { profil: prof(2e6 - ks * 1e4), stanice: podS[0], misieStanic: MS.map((m) => ({ ...m, ok: true, pod: '' })), hlavne: hl } : {}) }; },
+  sypky: (b) => (b ? { ja: [], sila: SY.s.map((q) => ({ ...q, m: '', z: 0 })), ciele: SY.v, nast: { zap: 1, cena: 50000, vlak: 800, zasoba: 3, dopln: 8, jazdec: 10, najviac: 2, vykup: 50 } } : []), pozemky: (b) => (b ? { ja: null, obs: [], nast } : []), biznis: () => ({ maj: [], dni: [], spolu: { plat: 0, zar: 0, den: 0, predaj: 0 }, fin: null }),
+};
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, cennik: await J('data/cennik.json'), cenyUprav: {}, vzhladUrl: '/x/vzhlad', farmy: {}, misieStanic: MS, misie: { hlavne: hl, bocne: MF.bocne, druhy: {} }, hrac: { id: 1, meno: 'Skúšobný hráč', nonce: 'x', garazUrl: '/x/garaz', kartaUrl: '/x/karta', profil: prof(2e6), garaz, nonceUrl: '/x/n', sync: '/x/sync', misia: '/x/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/x/f' } };
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><link rel=stylesheet href=/assets/trains.css><style>body{margin:0}#mytn-app{position:fixed;inset:0}</style><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
+  if (u.startsWith('/x/')) { let t = ''; for await (const c of q) t += c; const f = X[u.slice(3)]; o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(f ? f(q.method === 'GET' ? null : JSON.parse(t)) : {})); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); }
+  try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), chyby = [], zle = [], g = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); g.setDefaultTimeout(90000);
+const over = (co, ma, je) => { const ok = JSON.stringify(ma) === JSON.stringify(je); if (!ok) zle.push(co); console.log(ok ? 'ok  ' : 'ZLE ', co, JSON.stringify(je)); }, obr = (n) => g.screenshot({ path: `${kam}-${n}.jpg`, quality: 85, type: 'jpeg' });
+g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500))); await g.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<body style="background:#222">prehrávač' })); await g.addInitScript(() => { document.hasFocus = () => false; });
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.mojeDepo'); await g.evaluate(() => { window.requestAnimationFrame = () => 0; document.querySelectorAll('.mt-nac,.mt-load').forEach((e) => { e.hidden = true; }); });
+// ponuka a trasa
+await g.waitForFunction('MYTN.online&&MYTN.S.ready', null, { polling: 200 }); await g.evaluate(async () => { const O = MYTN.online; await O.vstup(O.h.karta()); });
+const ukaz = async (st) => { await g.evaluate((st) => { const o = MYTN.online; o.vy.typ = 'nakladny'; o.vy.ako = 'misia'; o.vy.st = o.st.findIndex((s) => s.name === st); o.vy.M = o.vy.V = null; o.vyKresli(o.h.karta()); }, st); await g.waitForTimeout(300); return g.evaluate(() => [...document.querySelectorAll('.jo-z .jz[data-v] b')].map((x) => x.textContent)); };
+// poradie staníc po skutočných koľajach skúša priebeh.py hcban1 hcban2 hcban3
+const KM = { hcban1: 225, hcban2: 128, hcban3: 302 }, VOZ = { hcban1: 4, hcban2: 8, hcban3: 3 };
+for (const m of hl) {
+  over(m.nazov + ' je v ponuke', true, (await ukaz(m.zac)).includes(m.nazov)); await g.evaluate((n) => [...document.querySelectorAll('.jo-z .jz[data-v]')].find((x) => x.querySelector('b').textContent === n).click(), m.nazov); await g.waitForTimeout(200); const t = await g.evaluate(() => document.querySelector('[data-o=prikaz]').innerText); console.log(t.replace(/\n+/g, ' | ').slice(0, 260)); over('skutočná história', true, /skutočná história/i.test(t)); await obr(m.id);
+  over('km a vozne', [KM[m.id], VOZ[m.id]], [+(/(\d+) km/.exec(t) || [])[1], +(/\+ (\d+) voz/.exec(t) || [])[1]]);
+}
+await g.evaluate(() => MYTN.online.zavri(false));
+// vozne pribúdajú po splnených úlohách a vlak je ťažší
+for (const [id, voz, chce] of [['hcban2', 8, ['11000000', '11110000', '11110000', '11111100', '11111111']], ['hcban3', 3, ['100', '110', '110', '110', '111']], ['hzlato1', 3, ['111', '111', '111', '111', '111']]]) {
+  const r = await g.evaluate(([id, voz]) => { const K = { L: [{ s: '' }, { s: '' }, { s: '' }] }, C = MYTN.cbMisie, V = MYTN.vlak, o = [], ton = []; V.set(Array(voz).fill('GBQ'), V.loko && V.loko.len ? V.loko : { len: 17, mass: 72000 }); C.h = { ...C.h, jazda: () => ({ misia: { vl: id, kroky: K } }) }; const st = () => { C.krok(1.1); o.push(V.voz.map((w) => Math.round(w.nal)).join('')); ton.push(Math.round(V.mass / 1000), (V.brake / V.mass).toFixed(2)); }; st(); K.L[0].s = 'ok'; st(); K.L[1].s = 'zle'; st(); K.L[1].s = id === 'hcban2' ? 'ok' : 'zle'; st(); K.L[2].s = 'ok'; st(); return { o, ton }; }, [id, voz]);
+  over(id + ' vozne', chce, r.o); console.log('     ton a brzdenie', r.ton.join(', '));
+}
+// strážca: všetky jeho úlohy sa dajú dokončiť
+await g.evaluate(() => { MYTN.mojeDepo.zavri(); MYTN.S.run = true; MYTN.S.v = 0; MYTN.karciM.h.volby.h.bezi = () => true; const s = MYTN.spol; s.druhy = () => ({ id: 2, d: { v: 0, stoji: 0 } }); s.volaj = async (b) => { if (b.akcia === 'karkrok') s.d.kar |= 1 << b.i; }; });
+for (const k of Object.keys(MF.bocne).filter((x) => /^xcba3/.test(x))) { const v = await g.evaluate(async (k) => { const s = MYTN.spol, K = MYTN.karciM, q = () => [...document.querySelectorAll('.mt-volby button')]; s.d = { s: 2, meno: 'Vodič', vediem: 0, rola: 'strazca', kar: 0, karc: 1, kark: [k], karn: 3, lis: 0, hot: 0, odchody: 0 }; K.k = ''; let t = '', n = 0; for (; n < 40 && !(s.d.kar & 1); n++) { K.t = 1; K.krok(0); const B = q(), x = document.querySelector('.mt-volby'); if (!n) t = x ? x.textContent.slice(0, 160) : ''; const o = B[1] && K.hi === K.hz ? B[1] : B[0]; if (o) o.click(); await new Promise((r) => setTimeout(r, 2)); } return [s.d.kar, n, t]; }, k).catch((e) => [String(e).slice(0, 200)]); if (v[0] !== 1) zle.push(k); console.log(v[0] === 1 ? 'ok  ' : 'ZLE ', k, v[1], v[2]); }
+console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length || zle.length ? 1 : 0);

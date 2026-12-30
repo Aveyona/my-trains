@@ -173,6 +173,19 @@ function mytn_vzd( $x1, $y1, $x2, $y2 ) {
 	return hypot( ( $x1 - $x2 ) * 73.2, ( $y1 - $y2 ) * 111.2 );
 }
 
+/** Dĺžka trasy v km, ktorá vedie cez určené stanice (pole cez v misii); $km = priama trasa, platí bez zastávok na ceste. */
+function mytn_trasa_cez( $z, $cez, $c, $km ) {
+	if ( ! $cez ) {
+		return $km;
+	}
+	$km = 0;
+	foreach ( array_merge( array_map( 'mytn_stanica_index', $cez ), array( $c ) ) as $k ) {
+		$km += mytn_trasa_km( $z, $k );
+		$z   = $k;
+	}
+	return $km;
+}
+
 /**
  * Dĺžka najkratšej trasy medzi stanicami v km po koľajach, bez zmeny smeru cestou, rovnako ako ciel() v src/misie.js.
  * Keď trasa v grafe nie je, odhadne sa zo vzdušnej čiary.
@@ -417,6 +430,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 			if ( is_wp_error( $vl ) ) {
 				return $vl;
 			}
+			$km  = mytn_trasa_cez( $z, $vl['cez'] ?? array(), $c, $km );
 			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
 			if ( $sam ) {
 				return new WP_Error( 'dvaja', $sam, array( 'status' => 409 ) );

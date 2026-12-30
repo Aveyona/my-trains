@@ -715,5 +715,52 @@
    "n": "Ťažba v bani Handlová skončila",
    "a": "RTV Prievidza"
   }
+ },
+ "hcban1": {
+  "h": [
+   "Slovenská koruna vznikla 8. februára 1993. Prvé dni sa platilo československými bankovkami, na ktoré sa lepili kolky.",
+   "Okolkovaných bankoviek bolo vyše 120 miliónov. Lepili ich aj brigádnici a prípravy sa museli tajiť. Pobočky mala banka vtedy v Bratislave, Banskej Bystrici a Košiciach.",
+   "Nočný vlak s debnami a debna bez pečiatky sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Prehľad histórie pre médiá, Národná banka Slovenska",
+    "https://www.nbs.sk/_img/documents/_20_rokov/_materialy_media/media_historia.pdf"
+   ],
+   [
+    "Teraz.sk, Pred 30 rokmi sa kolkovali bankovky",
+    "https://www.teraz.sk/ekonomika/slovensko30-pred-30-rokmi-sa-kolkovali/691641-clanok.html"
+   ]
+  ]
+ },
+ "hcban2": {
+  "h": [
+   "Slovensko platí eurom od 1. januára 2009. Slovenské koruny potom ľudia vracali do bánk.",
+   "V roku 2009 sa vrátilo vyše 232 miliónov korunových mincí a 282,8 milióna ich bolo zničených.",
+   "Zberný vlak s vrecami a minca, ktorá medzi ne nepatrila, sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Výročná správa 2009, kapitola 5, Národná banka Slovenska (anglicky)",
+    "https://nbs.sk/_img/documents/_publikacie/annualreport/eng2009/ar2009_chap05.pdf"
+   ]
+  ]
+ },
+ "hcban3": {
+  "h": [
+   "Kremnická mincovňa odoslala do 29. augusta 1944 do Bratislavy 807-tisíc strieborných desaťkorún. Vrecko, ktoré zabalila v ten deň, sa dostalo do banky v Banskej Bystrici.",
+   "V noci 14. októbra 1944 odviezli drahé kovy z Banskej Bystrice lietadlom do Moskvy, aby ich nezískali Nemci. Vrátili sa v roku 1947.",
+   "Spoločný vlak z troch baní do jedného trezora je v hre vymyslený."
+  ],
+  "z": [
+   [
+    "Múzeum SNP, vrecko na mince zabalené 29. augusta 1944 (anglicky)",
+    "https://muzeumsnp.sk/en/archive-and-collections/sneak-peek-into-our-collections/coin-pouch-packed-on-29-august-1944/"
+   ],
+   [
+    "Národná banka Slovenska, Hrdinovia Slovenskej národnej banky v SNP",
+    "https://nbs.sk/dokument/adc68ec3-2b46-452f-955f-8cc5ec7fc398/stiahnut/?force=true"
+   ]
+  ]
  }
 }
