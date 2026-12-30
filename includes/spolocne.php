@@ -35,7 +35,7 @@ function mytn_spol_stav( $uid, $now ) {
 		return null;
 	}
 	$v = $d['vodic'] === $uid ? $d : mytn_spol_meta( $d['vodic'] );
-	return array( 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() ) + ( 'domino' === $d['rola'] ? array( 'kar' => (int) ( $v['kar'] ?? 0 ) ) : array() );
+	return array( 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() ) + ( 'domino' === $d['rola'] ? mytn_karci_uloha( $v ) : array() );
 }
 
 function mytn_spol_sprava( $od, $komu, $typ, $text, $ciel, $now ) {
@@ -139,7 +139,7 @@ function mytn_spol_misia( $uid, $now ) {
 	$d = mytn_spol( $uid, $now );
 	if ( $d && $d['vodic'] === $uid && ( $d['st'] || in_array( $d['rola'], array( 'sprievodca', 'domino' ), true ) ) ) {
 		$d       = mytn_dvaja_nova( $d );
-		unset( $d['kar'] );
+		unset( $d['kar'], $d['karc'], $d['kark'] );
 		$d['st'] = array();
 		mytn_spol_uloz( $uid, $d );
 	}
@@ -175,7 +175,7 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now ) {
 	$p = mytn_spol_podiel( $d, $zast );
 	$o = array( 'meno' => mytn_meno( $d['s'] ), 'rola' => $d['rola'], 'podiel' => (int) round( $p * 100 ), 'eur' => (int) round( $eur * 0.2 * $p ), 'xp' => (int) round( $xp * 0.2 * $p ), 'jeho' => (int) round( $eur * 0.5 * $p ) );
 	$d        = mytn_dvaja_nova( $d );
-	unset( $d['kar'] );
+	unset( $d['kar'], $d['karc'], $d['kark'] );
 	$d['st']  = array();
 	$d['voz'] = 0;
 	mytn_spol_uloz( $uid, $d );

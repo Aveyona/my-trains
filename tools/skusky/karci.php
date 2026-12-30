@@ -8,8 +8,9 @@ foreach ( array( 'spravy' => 'id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
 $c = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
 $H = array();
-foreach ( MYTN_KARCI as $i => $k ) { $H[ $k ] = array( 'nazov' => $k, 'druh' => 'osobak', 'zap' => 1, 'zac' => 'Ružomberok', 'ciel' => 'Vrútky', 't' => 'x', 'eur' => 3000, 'xp' => 100, 'opak' => 'vzdy' ); }
-update_option( 'mytn_misie_moje', mytn_misie_clean( array( 'hlavne' => $H ) ) );
+$U = array( 'xkskus1', 'xkskus2', 'xkskus3' ); $B = array_fill_keys( $U, array( 'n' => 'u', 'zap' => 1, 'kde' => 'stanica', 't' => 'x', 'konce' => array( 'ok' ), 'stoj' => 20 ) );
+foreach ( MYTN_KARCI as $i => $k ) { $H[ $k ] = array( 'kroky' => 1, 'bocne' => $U, 'nazov' => $k, 'druh' => 'osobak', 'zap' => 1, 'zac' => 'Ružomberok', 'ciel' => 'Vrútky', 't' => 'x', 'eur' => 3000, 'xp' => 100, 'opak' => 'vzdy' ); }
+update_option( 'mytn_misie_moje', mytn_misie_clean( array( 'hlavne' => $H, 'bocne' => $B ) ) );
 $ms = fn() => (int) round( microtime( true ) * 1000 );
 $prijmi = fn( $k ) => rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => 'osobak', 'zac' => $z, 'ciel' => $c, 'plan' => $ms() + 9e6, 'vlastna' => $k, 'vl' => $k ) );
 $chyba = fn( $r ) => is_wp_error( $r ) ? $r->get_error_message() : '';
@@ -27,10 +28,10 @@ foreach ( MYTN_KARCI as $j => $k ) {
 	$p = $prijmi( $k ); over( "$k prijatá", '', $chyba( $p ) );
 	if ( is_wp_error( $p ) ) { break; }
 	if ( ! $j ) {
-		over( 'úlohy idú po poradí', 'Najprv dokonči predchádzajúcu úlohu.', $chyba( mytn_karci_rest( 2, array( 'i' => 1 ), $ms() ) ) );
 		over( 'Karči nerobí úlohu za Domina', 'Túto úlohu robí Domino.', $chyba( mytn_karci_rest( 1, array( 'i' => 0 ), $ms() ) ) );
 	}
-	foreach ( range( 0, 2 ) as $i ) { $r = mytn_karci_rest( 2, array( 'i' => $i ), $ms() ); }
+	if ( ! $j ) { over( 'pred zastavením Domino čaká', 'Počkaj, kým Karči zastaví.', $chyba( mytn_karci_rest( 2, array( 'i' => 0 ), $ms() ) ) ); }
+	foreach ( range( 0, 2 ) as $i ) { mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => $i ), $ms() ); if ( ! $j && ! $i ) { over( 'Domino vie, čo má robiť', array( 'kar' => 0, 'karc' => 1, 'kark' => array( 'xkskus1' ) ), array_intersect_key( mytn_spol_stav( 2, $ms() ), array( 'kar' => 1, 'karc' => 1, 'kark' => 1 ) ) ); over( 'druhú úlohu ešte nie', 'Počkaj, kým Karči zastaví.', $chyba( mytn_karci_rest( 2, array( 'i' => 1 ), $ms() ) ) ); } $r = mytn_karci_rest( 2, array( 'i' => $i ), $ms() ); }
 	over( "$k úlohy Domina", 7, is_wp_error( $r ) ? $chyba( $r ) : $r['spol']['kar'] );
 	$wpdb->query( "UPDATE wp_mytn_misie SET start = " . min( MYTN_TRASA_OD - 1000, $ms() - 7200000 ) . " WHERE stav = 'ide'" );
 	$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array() ) );
