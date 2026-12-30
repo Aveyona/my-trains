@@ -48,7 +48,10 @@ export class PriZavorach {
   huka(g) { const H = this.ch.huka && this.ch.huka(); return !!H && Math.hypot(H.x - g.x, H.z - g.z) < 500; }
   mavaj(q, m) { q.mavz = m; q.typ = m ? 10 : 0; q.iv = null; }
   /** výška vozovky priecestia aj jej nájazdu; y = výška okolitej zeme, null = mimo vozovky platí bežná výška cesty */
-  vyska(q, y) { const land = this.ch.world.land; return q.zav && q.zav.m.length ? povrch(q.zav.m, land, q.x, q.z)[0] : this.G.length ? naPriecesti(this.G, land, q.x, q.z, y ?? null, q.l && q.l.ul && !q.daleko ? Math.abs(q.o) : undefined) : null; }
+  vyska(q, y) {
+    const { G } = this; if (!G.length && !q.zav) return null; const land = this.ch.world.land, h = naPriecesti(G, land, q.x, q.z, y ?? null, q.l && q.l.ul && !q.daleko ? q : null); if (h !== null || !q.zav || !q.zav.m.length) return h;
+    const [k, d] = povrch(q.zav.m, land, q.x, q.z); return d < 1.5 ? k : null; // vedľa vozovky, ale nad koľajou: ide sa po lôžku v úrovni koľajníc
+  }
   /** kam sa čakajúci pozerá: na vlak, keď je blízko, inak pred seba */
   pohlad(q, a) { const g = this.G.find((k) => Math.abs(k.x - q.x) < 40 && Math.abs(k.z - q.z) < 40), v = g && g.vx; if (!v || q.bic) return a; let e = Math.atan2(-(v.x - q.x), -(v.z - q.z)) - a; e = Math.atan2(Math.sin(e), Math.cos(e)); return a + Math.max(-1.2, Math.min(1.2, e)); }
   /** cez koľaje sa ide po vozovke priecestia, nie popri stĺpiku závory; k = 0 až 1 */
