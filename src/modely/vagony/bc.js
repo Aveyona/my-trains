@@ -27,7 +27,7 @@ export const bc = {
   interier() {
     const r = nahoda(5941), S = [], lezia = [], b = vnutro({ L: W, P, zad: ZAD, koberec: 0, podlaha: 0x4a3a34, zaves: 0x7390a8, steny: 0xb87838, spodok: DR });
     for (let i = 0; i <= 10; i++) b.box((-1.34 + X) / 2, 2.34, (i - 5) * ROZT, X + 1.34, 2.2, 0.05, DR);
-    for (let i = 0; i < 10; i++) { const z = okno(i); stenaCh(b, z, 0xb4702f, RAM); b.box(X + 0.03, F + 1.62, z - 0.64, 0.008, 0.2, 0.26, 0x2459a6).box(X + 0.036, F + 1.62, z - 0.64, 0.004, 0.09, 0.06, 0xffffff); if (i === 9) { sluzba(b, z); continue; }
+    for (let i = 0; i < 10; i++) { const z = okno(i); stenaCh(b, z, 0xb4702f, RAM); b.box(X + 0.03, F + 1.62, z - 0.64, 0.008, 0.2, 0.26, 0x2459a6).cislo(i + 1, X + 0.036, F + 1.62, z - 0.64, 0.12, 0xffffff); if (i === 9) { sluzba(b, z); continue; }
       for (const d of [-1, 1]) { const q = z - d * 0.6; [0.42, 1.1, 1.74].forEach((y, k) => lezadlo(b, F + y, q, d, k, r, lezia)); b.box(-0.37, F + 0.18, q - d * 0.04, 1.86, 0.36, 0.5, DR2); S.push({ x: -0.2, z: z - d * 0.52, ry: d > 0 ? Math.PI : 0 }); b.box(-1.31, F + 0.7, z - d * 0.17, 0.02, 0.24, 0.2, 0xd9b48a); }
       for (const k of [-0.16, 0.16]) b.rod([-1.22, F + 0.02, z + k], [-1.3, F + 1.9, z + k], 0.013, 0xc9cdce, 7); for (let k = 0; k < 6; k++) b.box(-1.235 - k * 0.011, F + 0.28 + k * 0.29, z, 0.06, 0.025, 0.32, CI); // rebrík pri okne
       b.box(-0.2, 3.42, z, 0.24, 0.05, 0.4, 0xfff6e2).box(X - 0.05, 3.28, z, 0.03, 0.12, 0.2, 0xc4261d); }

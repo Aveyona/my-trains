@@ -1,5 +1,6 @@
 // Zvuky sveta okolo vlaku: most, oblúk, odrazy od stien, spriahadlá, príroda, počasie, ľudia v stanici, ostatné vlaky, zberač, vozeň a hala depa.
 // Všetko sa počíta vo Web Audio bez nahrávok. Stav sveta sa zisťuje 4-krát za sekundu, drahé podklady vzniknú až pri prvom použití.
+import { BrzdyZvuk } from './brzdy-zvuk.js';
 import * as P from './priestor.js';
 import { hlas } from './hlasy.js';
 import { huk } from './hukacka.js';
@@ -86,7 +87,7 @@ export class Ruch {
   }
   krok(dt) {
     const { snd, S } = this.h; if (!snd.c || snd.mute || snd.c.state !== 'running') { this.zat = 0; return; } if (this.c !== snd.c) this.stavba();
-    this.t += dt; if (S.run && !S.havaria) this.spriahadla(dt); this.dalsie(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
+    this.t += dt; if (S.run && !S.havaria) { this.spriahadla(dt); (this.brzdy = this.brzdy || new BrzdyZvuk(this)).krok(dt); } this.dalsie(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
   }
   /** ráz spriahadlami, keď sa mení ťah na tlak: prebehne vlakom od rušňa dozadu */
   spriahadla(dt) {

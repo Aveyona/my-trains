@@ -157,8 +157,22 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Poistka: `stanica: 'Čierny Balog'` v modeli a `MYTN_VOZIDLA_TRATE` v `includes/garaz.php`. Kým stanica v sieti nie je, vozidlo sa v obchode neukáže a server ho nepredá.
 
 ## Páková drezina (id `drezina`)
-- Model a ovládanie `src/modely/rusne/drezina.js`, pohyb páky a človek pri nej `src/drezina.js`. Predloha: fotky dreziny ČHŽ vo Vydrovskej doline a dreziny Rosnička na Wikimedia Commons. Rozmery, hmotnosť 620 kg, výkon 520 W, 25 km/h a cena 2 900 € sú odhad. Rozchod 1435 mm.
+- Model a ovládanie `src/modely/rusne/drezina.js`, pohyb páky a človek pri nej `src/drezina.js`. Predloha: fotky dreziny ČHŽ vo Vydrovskej doline a dreziny Rosnička na Wikimedia Commons. Rozmery, hmotnosť 620 kg, výkon 520 W, 25 km/h a cena 2 900 € sú odhad. Predávať ani požičať sa nesmie (MYTN_LEN_ODMENA, m.odmena, m.lenKupa), majiteľ ju chce len ako odmenu za misie, misia ju hráčovi požičia sama; cena slúži na opravy a vylepšenia. Rozchod 1435 mm.
 - `spec.rucna` = poháňa ju človek: bez motora, paliva, vzduchu a ich porúch, bez zvuku motora, pri každom zdvihu ticho klepne. Číta to pristroje.js, start.js, start-navod.js, poruchy.js, technika.js, zoradenie.js a depo.js.
 - Zvonku sa človek ohýba za pákou (`L.postava`, `L.riadi`), v depe je drezina prázdna. `vlastnyMuz` vypne spoločnú postavu zo `src/zrkadla.js`.
 - Kroky v `model.start` môžu mať vlastné `co` a `preco` do návodu.
 - Obrázok z jazdy: `OBRAZ=1 POHLAD=1 HODINA=12 node tools/skusky/rusen.mjs drezina /tmp/x jazda`. Neskúšané: online s druhým hráčom, telefón.
+
+## Vnútro vagónov
+- `src/modely/vagony/makke.js`: skladačka `Makke` (vracia ju `vnutro()`). Kvádrom vo výške sedadiel sama zaoblí hrany, `kufor()` kreslí batožinu, `cislo()` číslo oddielu. Farby plôch sa nemenia, premaľovanie v depe funguje ďalej.
+- Sieť je dvakrát: `t.vn` podrobná pre pohľad zvnútra, `t.vz` jednoduchá pre pohľad zvonku, takže zvonku pribudlo najviac pár percent trojuholníkov.
+- Batožina je na konci siete od `userData.bezKufrov`, v depe sa nekreslí (depo.js, kresli). V jedálenskej časti na policiach nie je.
+- Nový pomocník, ktorý balí skladačku (ako posun.js), musí mať aj `kufor`.
+- Výšky, rozostupy a smer sedadiel a lôžok ostali rovnaké. Obrus v WR visí o 13 cm menej, aby neprechádzal cez kolená.
+
+## Platené vylepšenia vlastných vozidiel
+- Platí sa len virtuálnymi hernými eurami. Kódy, ceny a kam patria: `MYTN_VYLEPSENIA` v `includes/garaz.php`, názvy a popisy `src/vylepsenia.js`. Uložené sú v údajoch vozidla ako zoznam `x`. Raz kúpené server nikdy neodoberie. Prenajaté vozidlá ich nemajú.
+- Ceny aj sila účinkov sú návrh. Otázka na vylepšenie v hre: `maVyl(kód, 'led')`, v prístrojoch `vyl('sklz')`.
+- Účinky: `led` svetla-typy.js a svetla.js (druh led2), `sklz` a `kab` pristroje.js, `temp` trieda Tempomat, `podv`, `nat`, `celo` includes/opotrebenie.php, `huk` hukSila v main.js (zver.js, zver-trat.js, sound.js), `poh` praca.js, `nos` hmotnosť v moje.js a odmena `mytn_nosnost`.
+- Tempomat nepotvrdzuje bdelosť. Ovláda sa tlačidlom vľavo, kláves nemá.
+- Skúšky `tools/skusky/vylepsenia.php` (server) a `vylepsenia.mjs` (depo, jazda, obrázky v noci a na telefóne). Neskúšané: skutočný server a jazda online.

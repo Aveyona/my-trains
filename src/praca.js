@@ -1,4 +1,5 @@
 // Práca vlaku počas online misie: nakládka a vykládka, počítanie cestujúcich a pracoviská servisného vlaku na trati.
+import { podielVyl } from './moje.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { sprievodca } from './modely/vagony/ludia.js';
@@ -11,6 +12,8 @@ import { Nasypka } from './nasypka.js';
 import { Pristavenie, casti, CAST, PRED, ZA, POMALY, navyse } from './pristavenie.js';
 import { navod } from './navod-nakladky.js';
 import { dotyk } from './telefon.js';
+/** klimatizované vlastné vozne: cestujúci začínajú spokojnejší a nastúpi ich viac */
+const pohodlie = (K) => { const poh = podielVyl(K, 'poh'); return poh ? { poh, sp: Math.round(60 + 20 * poh) } : {}; };
 
 /** t = koľko sekúnd treba stáť; km = kontrolný úsek v metroch pri najviac vmax km/h */
 export const NAKL_MS = 900000; // meškanie, ktoré vznikne nakládkou, sa neráta; rovnaký strop má server (includes/misie.php)
@@ -30,13 +33,14 @@ const naMieste = (p) => p.typ === 'nakladka' || p.typ === 'vykladka';
 
 /** doplní do poriadku prácu a posunie časy; voz = súprava, VAG = vozne */
 export function naplanuj(cp, druh, voz, VAG, rnd = Math.random, kd = null) {
+  const kody = voz; /* aj s číslami vlastných vozňov */
   /* kd = { n, v } zo src/miesta-nakladky.js: nakladá a vykladá sa len tam, kde sa to robí aj v skutočnosti; inde vlak stojí už naložený */
   voz = voz.map(typ); // vlastný vozeň sa počíta ako jeho typ
   const B = cp.body, z = B.length - 1, posun = (i, ms) => { for (let k = i; k <= z; k++) { if (k > i || i === 0) B[k].pr += k ? ms : 0; B[k].od += ms; } }; cp.prace = [];
   if (druh === 'naklad' && voz.length) { const T = voz.filter((v) => VAG[v] && VAG[v].tara), nav = T.every((v) => VAG[v].autovoz) ? 0 : navyse(T.length, PRACE.nakladka.t) * 1000; if (kd && kd.n) posun(0, PRACE.nakladka.t * 1000 + 15000 + nav); cp.prace = []; if (kd && kd.n) cp.prace.push({ typ: 'nakladka', i: 0, g: 0, nav }); if (kd && kd.v) cp.prace.push({ typ: 'vykladka', i: z, g: 0 }); cp.tony = tony(voz, VAG); }
   else if (druh === 'servis') {
     const T = PRE[!voz.length ? 'sam' : voz.includes('UTR') || voz.includes('UPP') ? 'trolej' : voz.includes('UKO') || voz.includes('UZE') || voz.includes('UPK') ? 'oprava' : voz.length > 2 || voz.includes('UPS') ? 'podbijanie' : 'kontrola'], U = []; for (let i = 1; i <= z; i++) if (B[i].d - B[i - 1].d > 1900) U.push(i); const n = Math.min(4, U.length, 1 + Math.floor(B[z].d / 8000)); for (let k = 0; k < n; k++) { const i = U[Math.floor((k + 0.5) * U.length / n)], typ = T[(k + (rnd() * 4 | 0)) % 4]; cp.prace.push({ typ, i, f: 0.3 + rnd() * 0.4, g: 0 }); const o = PRACE[typ]; for (let q = i; q <= z; q++) { const ms = (o.t || 60) * 1000 + 100000; B[q].pr += ms; B[q].od += ms; } }
-  } else if (druh !== 'rusen') cp.ludia = { kap: voz.reduce((a, v) => a + (VAG[v] && !VAG[v].nakl ? (v === 'DS' ? 0 : v === 'WR' || v === 'WRM' ? 12 : v === 'WL' || v === 'WLM' || v === 'WLP' ? 30 : v === 'BDH' ? 26 : v === 'LE' ? 54 : 62) : 0), 0) || 90, vo: 0, spolu: 0 };
+  } else if (druh !== 'rusen') cp.ludia = { kap: voz.reduce((a, v) => a + (VAG[v] && !VAG[v].nakl ? (v === 'DS' ? 0 : v === 'WR' || v === 'WRM' ? 12 : v === 'WL' || v === 'WLM' || v === 'WLP' ? 30 : v === 'BDH' ? 26 : v === 'LE' ? 54 : 62) : 0), 0) || 90, vo: 0, spolu: 0, ...pohodlie(kody.filter((v) => VAG[typ(v)] && !VAG[typ(v)].nakl)) };
   return cp;
 }
 
@@ -57,7 +61,7 @@ export class Praca {
   constructor(o) { this.o = o; this.h = o.h; this.t = 0; this.tH = 0; this.d = null; this.nk = new Nakladanie(o); this.ns = new Nasypka(o, this); this.pris = new Pristavenie(this); }
   /** cestujúci pri zastavení: časť vystúpi, noví nastúpia; v cieli vystúpia všetci */
   zastavka(c, i) {
-    const L = c.ludia, b = c.body[i]; if (!L || !b || L.i === i || !b.zast) return; L.i = i; const s = this.o.st[b.st], kon = i >= c.body.length - 1, von = kon ? L.vo : Math.round(L.vo * (0.06 + Math.random() * 0.22) * (s && s.halt ? 0.5 : 1)), volne = L.kap - L.vo + von, dnu = kon ? 0 : Math.min(volne, Math.round(L.kap * (i ? 0.05 + Math.random() * 0.13 : 0.28 + Math.random() * 0.25) * (s && s.halt ? 0.35 : 1) * (0.7 + (L.sp ?? 60) / 200)) /* spokojní cestujúci prilákajú ďalších */);
+    const L = c.ludia, b = c.body[i]; if (!L || !b || L.i === i || !b.zast) return; L.i = i; const s = this.o.st[b.st], kon = i >= c.body.length - 1, von = kon ? L.vo : Math.round(L.vo * (0.06 + Math.random() * 0.22) * (s && s.halt ? 0.5 : 1)), volne = L.kap - L.vo + von, dnu = kon ? 0 : Math.min(volne, Math.round(L.kap * (i ? 0.05 + Math.random() * 0.13 : 0.28 + Math.random() * 0.25) * (s && s.halt ? 0.35 : 1) * (0.7 + (L.sp ?? 60) / 200) * (1 + 0.15 * (L.poh || 0))) /* spokojní cestujúci prilákajú ďalších */);
     L.vo += dnu - von; L.spolu += dnu; L.dnu = dnu; L.von = von;
   }
   /** nákladný vlak nesmie odísť, kým sa nakladá */
