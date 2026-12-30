@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_PONUKA = array(
 	''                  => array( '' ),
 	'Hráči'             => array( 'teraz', 'rusnovodici', 'statistika', 'oznamy', 'vysielacka', 'hermes' ),
-	'Peniaze a majetok' => array( 'peniaze', 'banka', 'akcie', 'ekonomika', 'vlastnictvo', 'pozemky', 'garaz', 'kanon' ),
+	'Peniaze a majetok' => array( 'peniaze', 'banka', 'centrala', 'akcie', 'ekonomika', 'vlastnictvo', 'pozemky', 'garaz', 'kanon' ),
 	'Mapa'              => array( 'editor', 'stanice', 'kontrola', 'historia', 'mapy' ),
 	'Hra'               => array( 'chyby', 'misie', 'misie-dna', 'modely', 'dennik', 'plan' ),
 );
@@ -16,9 +16,11 @@ const MYTN_PONUKA = array(
 function mytn_caka_spravca() {
 	$z = mytn_znacky_caka();
 	$r = (int) mytn_rv_zoznam( true );
+	$b = mytn_cb_caka();
 	return array_filter( array(
 		'my-trains-garaz'       => $z ? array( $z, $z . ' ' . mytn_st_tvar( $z, array( 'značka na vozidlo čaká', 'značky na vozidlá čakajú', 'značiek na vozidlá čaká' ) ) . ' na schválenie' ) : null,
 		'my-trains-rusnovodici' => $r ? array( $r, $r . ' ' . mytn_st_tvar( $r, array( 'žiadosť rušňovodiča čaká', 'žiadosti rušňovodičov čakajú', 'žiadostí rušňovodičov čaká' ) ) . ' na odpoveď' ) : null,
+		'my-trains-centrala'    => $b ? array( $b, $b . ' ' . mytn_st_tvar( $b, array( 'označená transakcia čaká', 'označené transakcie čakajú', 'označených transakcií čaká' ) ) . ' na posúdenie' ) : null,
 	) );
 }
 
