@@ -19,6 +19,8 @@ export function pokyn(q) {
   if (q.von && stoji) return { t: `Môžeš ísť. Vráť sa do rušňa${K(q.von === 'vlak' ? ' (K)' : ' (O)', q.von === 'vlak' ? ' tlačidlom Do vlaku' : ' tlačidlom Vystúpiť')}.` };
   if (q.zastav) return { t: `Zastav ${q.zastav.kam}: ${brzdi}.`, p: q.zastav.preco, zle: 1 };
   if (q.obrat) return stoji ? { t: `Vlak tu mení smer. Vstaň${K(' (L)', ' tlačidlom Vstať')}, prejdi na druhé stanovište a sadni si.`, p: `Ďalej ide${kam} opačným smerom.` } : { t: `Zastav: ${brzdi}.`, p: `Týmto smerom sa${kam} nedostaneš.`, zle: 1 };
+  // tesne pri tabuli drží jeden pokyn až do zastavenia, inak by hráč vo svahu brzdu povolil a vlak by sa kotúľal späť
+  if (!stoji && !q.spat && c && c.presne && c.typ === 'st' && c.d < (kmh < 4 ? 40 : 15) && kmh < 8 && S.brake > 0.5) return { t: `Zastav tu v stanici ${c.n}: ${brzdi}.`, p: c.p };
   const sm = q.spat ? -1 : 1; if (!stoji && Math.sign(S.v) !== sm && v < 2 && Math.sign(S.rev) === sm && !S.emerg) return S.brake > 0.5 && S.power < 4 ? { t: `Vlak sa kotúľa späť. Povoľ brzdu a hneď pridaj ťah${K(' (W)', '')}.`, zle: 1 } : { t: `Vlak sa kotúľa späť, pridaj viac ťahu${K(' (W)', ' pákou Ťah')}.`, p: 'V stúpaní sa pohne správnym smerom, až keď je ťah dosť silný.', zle: 1 };
   if (!stoji && Math.sign(S.v) !== sm) return { t: `Ideš opačným smerom, zastav: ${brzdi}.`, zle: 1 };
   // červená: prečo svieti a kedy pred ňou zastaviť

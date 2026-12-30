@@ -61,6 +61,7 @@ require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
+require_once MYTN_DIR . 'includes/hry-stanice.php'; // snooker a Ružomberský byt v stanici Ružomberok
 require_once MYTN_DIR . 'includes/karci.php';
 require_once MYTN_DIR . 'includes/drezina-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';

@@ -22,7 +22,7 @@ class DB {
 	function __construct() { $this->p = new PDO( 'sqlite::memory:' ); $this->p->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION ); $this->p->sqliteCreateFunction( 'GREATEST', 'max' ); $this->p->sqliteCreateFunction( 'IF', fn( $a, $b, $c ) => $a ? $b : $c ); }
 	function get_charset_collate() { return ''; }
 	function prepare( $q, ...$a ) { $a = isset( $a[0] ) && is_array( $a[0] ) ? $a[0] : $a; $i = 0; return preg_replace_callback( '/%([dsf])/', function ( $m ) use ( &$i, $a ) { $v = $a[ $i++ ]; return 's' === $m[1] ? $this->p->quote( (string) $v ) : ( 'd' === $m[1] ? (int) $v : (float) $v ); }, $q ); }
-	function query( $q ) { $q = str_replace( array( 'INSERT IGNORE', 'START TRANSACTION' ), array( 'INSERT OR IGNORE', 'BEGIN' ), $q ); try { return $this->p->exec( $q ); } catch ( Exception $e ) { return $this->zle( $e, $q ); } }
+	function query( $q ) { $q = str_replace( array( 'INSERT IGNORE', 'UPDATE IGNORE', 'START TRANSACTION' ), array( 'INSERT OR IGNORE', 'UPDATE OR IGNORE', 'BEGIN' ), $q ); try { return $this->p->exec( $q ); } catch ( Exception $e ) { return $this->zle( $e, $q ); } }
 	function zle( $e, $q ) { if ( ! str_contains( $e->getMessage(), 'no such table' ) && ! str_contains( $e->getMessage(), 'already exists' ) ) { echo 'SQL: ', $e->getMessage(), ' ', substr( $q, 0, 160 ), "\n"; } return false; }
 	function get_results( $q ) { try { return $this->p->query( $q )->fetchAll( PDO::FETCH_OBJ ); } catch ( Exception $e ) { $this->zle( $e, $q ); return array(); } }
 	function get_row( $q ) { return $this->get_results( $q )[0] ?? null; }
