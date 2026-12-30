@@ -190,13 +190,14 @@ function mytn_vlast_zarobky() {
 	return $o;
 }
 
-// ---------------------------------------------------------------- podiely v staniciach (includes/podiely.php), sýpky (includes/sypky.php), bane (includes/bane.php) a farmy (includes/farmy.php)
+// ---------------------------------------------------------------- podiely v staniciach (includes/podiely.php), sýpky (includes/sypky.php), bane (includes/bane.php), podniky (includes/priemysel.php) a farmy (includes/farmy.php)
 
 /** Majetok, ktorý sa prevádza a odoberá celý: karta = parameter záložky, zal = jej názov, n = názov, naj = nadpis zásahu, pr = funkcia s prehľadom, k = stĺpec s kľúčom, co = názvy podľa kľúča (null = kľúč je meno stanice). */
 function mytn_vlast_kusy() {
 	return array(
 		'sypka' => array( 'karta' => 'sypky', 'zal' => 'Sýpky', 'n' => 'Sýpka', 'naj' => 'sýpku', 'pr' => 'mytn_syp_prehlad', 'k' => 'st', 'co' => null ),
 		'bana'  => array( 'karta' => 'bane', 'zal' => 'Bane', 'n' => 'Baňa', 'naj' => 'baňu', 'pr' => 'mytn_ban_prehlad', 'k' => 'bana', 'co' => defined( 'MYTN_BANE' ) ? MYTN_BANE : array() ),
+		'priemysel' => array( 'karta' => 'priemysel', 'zal' => 'Priemysel', 'n' => 'Podnik', 'naj' => 'podnik', 'pr' => 'mytn_prm_prehlad', 'k' => 'podnik', 'co' => function_exists( 'mytn_prm_miesta' ) ? mytn_prm_miesta() : array() ),
 		'farma' => array( 'karta' => 'farmy', 'zal' => 'Farmy', 'n' => 'Farma', 'naj' => 'farmu', 'pr' => 'mytn_far_prehlad', 'k' => 'farma', 'co' => defined( 'MYTN_FARMY' ) ? MYTN_FARMY : array() ),
 	);
 }
@@ -218,6 +219,9 @@ function mytn_vlast_riadky( $typ ) {
 /** Prevedie alebo odoberie celý kus. Vráti array( podarilo sa, vrátené € ). */
 function mytn_vlast_kus_urob( $in, $co, $nahrada ) {
 	list( $typ, $st, $od, $komu ) = array( $in['typ'], $in['st'], $in['hrac'], $in['komu'] );
+	if ( 'priemysel' === $typ ) {
+		return 'prevod' === $co ? array( mytn_prm_admin_prevod( $st, $komu ), 0 ) : mytn_prm_admin_odober( $st, $nahrada );
+	}
 	if ( 'prevod' === $co ) {
 		return array( 'farma' === $typ ? mytn_far_admin_prevod( $st, $od, $komu ) : ( 'bana' === $typ ? mytn_ban_admin_prevod( $st, $komu ) : mytn_syp_admin_prevod( $st, $komu ) ), 0 );
 	}
