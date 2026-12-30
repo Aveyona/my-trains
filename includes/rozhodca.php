@@ -223,7 +223,7 @@ function mytn_podvlakom( $uid, $now ) {
 	}
 	update_user_meta( $uid, 'mytn_podvlakom', $now );
 	mytn_pripis( $uid, 0, 0, 0, false, 'podvlakom', false );
-	mytn_strhni( $uid, MYTN_PODVLAK[0], MYTN_PODVLAK[1] );
+	mytn_strhni( $uid, MYTN_PODVLAK[0], MYTN_PODVLAK[1], 'Pád pod vlak' );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide'", $now, $uid ) ); // phpcs:ignore WordPress.DB
 	return array( 'peniaze' => MYTN_PODVLAK[0], 'xp' => MYTN_PODVLAK[1], 'profil' => mytn_profil( $uid ) );
 }
