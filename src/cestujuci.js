@@ -136,7 +136,7 @@ export class Cestujuci {
   /** kto prišiel vlakom, ide niekedy ďalej autobusom */
   naBus(q) {
     if (nah(q.h, 61) > 0.3) return false; const A = this.chodci.cars; if (!A || !A.Z) return false; let b = null, D = 110; for (const z of A.Z) { const d = Math.hypot(z.x - q.x, z.z - q.z); if (d < D) { D = d; b = z; } } if (!b || this.chodci.L.filter((k) => k.zas === b.id).length > 6) return false;
-    const c = this.vzhlad(q.h); return this.kVozidlu(b.x, b.z, q.h, () => { const n = this.chodci.L.filter((k) => k.zas === b.id).length, o = (n - 1) * 0.9; this.chodci.L.push({ ...c, h: q.h, zas: b.id, x: b.x + Math.cos(b.a) * o, z: b.z - Math.sin(b.a) * o, a: b.a, r: 1.2, v: 0, w: 0, f: 0, s: 0 }); });
+    const c = this.vzhlad(q.h); return this.kVozidlu(b.x, b.z, q.h, () => { this.chodci.L.push({ ...c, h: q.h, zas: b.id, ...this.chodci.priZastavke(b, q.h), r: 1.2, v: 0, w: 0, f: 0, s: 0 }); });
   }
   zAut() { const A = this.chodci.cars; for (const b of (A && A.VY) || []) while (b.von > 0) { b.von--; if (this.L.length > this.N - 5) continue; const q = this.novy(b.vs[0], 1, 0, 'predide'); q.pm = b.m; q.auto = 1; q.x = b.x; q.z = b.z; q.y = this.zem(b.x, b.z, q.y); q.f = 0; } }
   /** kto dobieha na stojaci vlak a kto prišiel neskoro: zoberie najbližšie otvorené dvere */
