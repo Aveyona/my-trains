@@ -286,6 +286,11 @@ function mytn_vlast_letiska( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'letisko', $s, $hlas, 'Letiská, ktoré si hráči kúpili. To isté letisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne podľa skutočných letov.', array( 'Kúpené letiská', 'Vyplatené dni', 'Letiská zarobili' ), 'Zatiaľ si nikto letisko nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
 }
 
+/** Futbalové štadióny hráčov. */
+function mytn_vlast_stadiony( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'stadion', $s, $hlas, 'Futbalové štadióny, ktoré si hráči kúpili. Ten istý štadión môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí za každý domáci zápas. Zápasy a výsledky sú na stránke Futbal.', array( 'Kúpené štadióny', 'Vyplatené zápasy', 'Štadióny zarobili' ), 'Zatiaľ si nikto štadión nekúpil.', 'Zápasy', fn( $r ) => (int) $r->zapasy, fn( $R ) => (int) array_sum( array_column( $R, 'zapasy' ) ) );
+}
+
 /** Farmy hráčov aj s postupom v ich misiách. */
 function mytn_vlast_farmy( $s, $hlas ) {
 	$hot = fn( $r ) => count( array_filter( array_keys( MYTN_FARMY[ $r->st ]['m'] ?? array() ), fn( $i ) => (int) $r->hotove >> $i & 1 ) );
@@ -397,7 +402,7 @@ function mytn_vlast_detail( $r, $hlas ) {
 	}
 	mytn_rv_hlaska( $hlas );
 	$z = mytn_vlast_zarobky()[ (int) $r->id ] ?? array( 'spolu' => 0, 'd30' => 0 );
-	$d = mytn_poz_ma( $r, 'kanc' ) ? mytn_rv_eur( (int) mytn_poz_nast()['prijem'] ) . ' za deň s dokončenou jazdou' : 'nezarába, chýba kancelária';
+	$d = mytn_poz_ma( $r, 'kanc' ) ? mytn_rv_eur( mytn_poz_denne( $r->poz ) ) . ' za deň s dokončenou jazdou' : 'nezarába, chýba kancelária';
 	$b = fn( $co, $n, $t = '' ) => '<a class="button' . $t . '" href="' . esc_url( mytn_vlast_url( $r->id, $co ) ) . '">' . $n . '</a>';
 	echo '<div class="vl-h">' . $b( 'prevod', 'Previesť na iného hráča', ' button-primary' ) . $b( 'nazov', 'Premenovať' ) . ( $r->skry ? $b( 'ukaz', 'Znova ukázať v hre' ) : $b( 'skry', 'Skryť v hre' ) ) . $b( 'odober', 'Odobrať depo' ); // phpcs:ignore WordPress.Security.EscapeOutput
 	echo ( $m ? '<a class="button" target="_blank" rel="noopener" href="' . esc_url( sprintf( 'https://www.openstreetmap.org/?mlat=%1$.6F&mlon=%2$.6F#map=18/%1$.6F/%2$.6F', $m['la'] / 1e7, $m['lo'] / 1e7 ) ) . '">Miesto na mape</a>' : '' ) . '</div>';
@@ -466,7 +471,7 @@ function mytn_admin_vlastnictvo() {
 	?>
 	<p>Pozemky, depá a objekty, ktoré si hráči kúpili v Mojom biznise. Ceny a pravidlá sa menia na stránke <a href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-pozemky' ) ); ?>">Stavby hráčov</a>.</p>
 	<div class="st-k">
-		<div><span>Kúpené pozemky</span><b><?php echo count( $R ); ?></b><small>z <?php echo count( mytn_poz_miesta() ); ?> v hre</small></div>
+		<div><span>Kúpené pozemky</span><b><?php echo count( $R ); ?></b><small>z <?php echo count( array_filter( mytn_poz_miesta(), fn( $m ) => empty( $m['star'] ) ) ); ?> v ponuke</small></div>
 		<div><span>Postavené objekty</span><b><?php echo (int) array_sum( array_map( fn( $r ) => count( mytn_poz_objekty( $r ) ), $R ) ); ?></b></div>
 		<div><span>Hráči zaplatili</span><b><?php echo esc_html( mytn_rv_eur( array_sum( array_map( 'mytn_vlast_plat', $R ) ) ) ); ?></b></div>
 		<div><span>Depá zarobili</span><b><?php echo esc_html( mytn_rv_eur( array_sum( array_column( $Z, 'spolu' ) ) ) ); ?></b><small>za 30 dní <?php echo esc_html( mytn_rv_eur( array_sum( array_column( $Z, 'd30' ) ) ) ); ?></small></div>

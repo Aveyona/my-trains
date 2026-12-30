@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_OPRAVAR       = array( 'hmik1', 'hmik2', 'hmik3', 'hmik4', 'hmik5', 'hmik6' );
-const MYTN_OPRAVAR_DVAJA = array( 'hmik4', 'hmik5', 'hmik6', 'hzvo5' ); // hzvo5 patrí Zvolenu (includes/pancier.php), prácu vozmajstra má rovnakú
+const MYTN_OPRAVAR_DVAJA = array( 'hmik4', 'hmik5', 'hmik6', 'hzvo5', 'hcie5' ); // hzvo5 patrí Zvolenu (includes/pancier.php), hcie5 Čiernej nad Tisou (includes/cierna.php), prácu vozmajstra má rovnakú
 
 /** Prečo misia ešte nie je otvorená, prázdne = je. */
 function mytn_opravar_preco( $id ) {

@@ -78,7 +78,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 		}
 	}
 	if ( $m ) {
-		$o[] = array( 'st' => MYTN_HANDLOVA_ST, 'n' => 'Posledný kahanec', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_handlova_podiel( $uid ) ? null : mytn_misie_kup_podiel( MYTN_HANDLOVA_ST, 1 ) );
+		$o[] = array( 'st' => MYTN_HANDLOVA_ST, 'n' => 'Posledný kahanec', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_handlova_podiel( $uid ) ? null : mytn_misie_kup_podiel( MYTN_HANDLOVA_ST, 1 ) );
 	}
 	return $o;
 } );
