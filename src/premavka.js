@@ -21,6 +21,8 @@ const pomaly = (q) => q.k === BIC || (q.k === 17 && q.sto > 0);
 const vyber = (L, bez, u) => { const M = bez ? L.filter((q) => !bez.includes(q[0])) : L; let r = u * M.reduce((a, q) => a + q[1], 0); for (const [k, p] of M) if ((r -= p) <= 0) return k; return 0; };
 const BL = [0, 900, 1800]; // stredy oblastí s premávkou: vlak a dve miesta na trati pred ním
 
+/** jednosmerná cesta stočená stále vľavo s polomerom do 28 m je kus kruhového objazdu */
+const obluk = (g, n, l) => { let u = 0; for (let i = 2; i < n; i++) { const a = Math.atan2(g[2 * i - 2] - g[2 * i - 4], g[2 * i - 1] - g[2 * i - 3]), b = Math.atan2(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1]); u += Math.atan2(Math.sin(b - a), Math.cos(b - a)); } return Math.abs(u) > 0.8 && l / Math.abs(u) < 28; };
 export class Premavka {
   constructor(scene, net, world, land, snd) {
     Object.assign(this, { scene, net, world, land, snd }); this.fl = new Flota(scene, 230); this.max = 90; this.plan = new PlanAut(this, { diel: (l) => Math.min(1, this.max / 2 / (l.f.tw || 1)) }); /* v hustej dlaždici mapy ide menej áut, rovnako u všetkých hráčov */ this.majak = new Majak(scene, snd); this.reset();
@@ -38,7 +40,7 @@ export class Premavka {
     const old = new Map(this.lines.map((l) => [l.g, l])), L = [];
     for (const t of ts) { const F = t.data.transportation || []; if (F.length && F[0].tw === undefined) { let w = 0; for (const f of F) { if (dost()) { yield; t0 = performance.now(); } if (f.t === 2 && KL[f.c] && !f.pe && !f.za && !f.nedok && f.b !== 'tunnel') for (const g of f.r) for (let i = 3; i < g.length; i += 2) w += Math.hypot(g[i - 1] - g[i - 3], g[i] - g[i - 2]) * KL[f.c][2]; } for (const f of F) f.tw = w * HUST; } }
     for (const t of ts) for (const [fi, f] of (t.data.transportation || []).entries()) { if (dost()) { yield; t0 = performance.now(); } if (f.t !== 2 || !KL[f.c] || f.pe || f.za || f.nedok /* nedokončený most, pešia cesta alebo zákaz vjazdu */ || f.b === 'tunnel' || !CC.some((q) => !(f.x1 < q[0] - R2 || f.x0 > q[0] + R2 || f.z1 < q[1] - R2 || f.z0 > q[1] + R2))) continue;
-      for (const [ri, g] of f.r.entries()) { let l = old.get(g); if (!l) { const n = g.length / 2, s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1])); if (s[n - 1] < 12) continue; l = { g, n, s, len: s[n - 1], c: f.c, k: KL[f.c], f, id: (this.nid = (this.nid || 0) + 1), kl: cislo(t.x, t.y, fi, ri), kr: !!f.o && Math.hypot(g[0] - g[2 * n - 2], g[1] - g[2 * n - 1]) < 3 /* kruhový objazd */ }; /* id sa nikdy neopakuje, aj keď cesty pribúdajú po častiach; kl je rovnaké u všetkých hráčov */ } X.set(l, []); L.push(l); } }
+      for (const [ri, g] of f.r.entries()) { let l = old.get(g); if (!l) { const n = g.length / 2, s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1])); if (s[n - 1] < 12) continue; l = { g, n, s, len: s[n - 1], c: f.c, k: KL[f.c], f, id: (this.nid = (this.nid || 0) + 1), kl: cislo(t.x, t.y, fi, ri), kr: !!f.o && (Math.hypot(g[0] - g[2 * n - 2], g[1] - g[2 * n - 1]) < 3 || obluk(g, n, s[n - 1])) /* kruhový objazd, aj rozdelený na kúsky */ }; /* id sa nikdy neopakuje, aj keď cesty pribúdajú po častiach; kl je rovnaké u všetkých hráčov */ } X.set(l, []); L.push(l); } }
     yield; t0 = performance.now(); const zz = this.zastavky(ts, L); let zv; for (;;) { const q = zz.next(); if (q.done) { zv = q.value; break; } yield; } t0 = performance.now();
     for (const G of GR) { if (dost()) { yield; t0 = performance.now(); } for (const l of L) { if (G.x < l.f.x0 - 9 || G.x > l.f.x1 + 9 || G.z < l.f.z0 - 9 || G.z > l.f.z1 + 9) continue; let b = 9, bs = 0; for (let i = 1; i < l.n; i++) { const x0 = l.g[2 * i - 2], z0 = l.g[2 * i - 1], dx = l.g[2 * i] - x0, dz = l.g[2 * i + 1] - z0, q = Math.max(0, Math.min(1, ((G.x - x0) * dx + (G.z - z0) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(x0 + dx * q - G.x, z0 + dz * q - G.z); if (d < b) { b = d; bs = l.s[i - 1] + (l.s[i] - l.s[i - 1]) * q; } } if (b < 7) X.get(l).push({ G, s: bs }); } }
     yield; this.nadviaz(L, X); yield;
@@ -137,7 +139,14 @@ export class Premavka {
     const t = this.trasaK(l, s, d, o.min ?? 160, o.max ?? 600, h); if (!t) return null; const p = this.pt(t.l, t.s); if (Math.hypot(p.x - cam.x, p.z - cam.z) < (o.vidno ?? 180) || this.plno(p.x, p.z, 10)) return null;
     const c = this.spawn(null, t.l, t.s, t.d, undefined, h, { ...this.vlastnosti(t.l, h, k), ...o.V }); c.tr = t.tr; c.ciel = { l, s, d, pred: o.pred || 0, f: o.f }; c.maj = o.maj; c.vyj = o.maj; c.D = t.D; return c;
   }
-  hop(c) { const n = c.nx && this.LS.has(c.nx.q) ? c.nx : this.dalsia(c); c.nx = undefined; c.hn++; if (c.tr && c.tr.length) c.tr.shift(); if (!n) { if (c.l.f.o) return false; c.d = -c.d; c.s = Math.max(0, Math.min(c.l.len, c.s)); return true; } c.l = n.q; c.s = n.s; c.d = n.d; c.turn = 1; return true; }
+  hop(c) { const n = c.nx && this.LS.has(c.nx.q) ? c.nx : this.dalsia(c); c.nx = undefined; c.hn++; if (c.tr && c.tr.length) c.tr.shift(); if (!n) { if (c.l.f.o) return false; c.d = -c.d; c.s = Math.max(0, Math.min(c.l.len, c.s)); return true; } c.l = n.q; c.s = n.s; c.d = n.d; c.turn = 1; if (c.l.kr && !(c.tr && c.tr.length)) this.vyjazd(c); return true; }
+  /** na uzavretom kruhovom objazde si auto hneď vyberie výjazd; inak by odbočilo až tam, kde sa čiara končí, a objazd by sa zaplnil */
+  vyjazd(c) {
+    const l = c.l, n = l.n; if (Math.hypot(l.g[0] - l.g[2 * n - 2], l.g[1] - l.g[2 * n - 1]) > 3) return;
+    if (l.vjL !== this.lines) { l.vjL = this.lines; l.vj = []; for (const q of this.lines) { if (q === l || q.f.x0 > l.f.x1 + 3 || q.f.x1 < l.f.x0 - 3 || q.f.z0 > l.f.z1 + 3 || q.f.z1 < l.f.z0 - 3) continue; for (const d of [1, -1]) { if (q.f.o && q.f.o !== d) continue; const k = d > 0 ? 0 : 2 * q.n - 2, b = this.naCeste(q.g[k], q.g[k + 1], 3, (w) => w === l); if (b) l.vj.push({ q, s: d > 0 ? 0 : q.len, d, od: b.s }); } } }
+    let b = null, B = -99; for (const v of l.vj) { const D = ((v.od - c.s) * c.d + l.len) % l.len; if (D < 8 || D > l.len - 5) continue; const u = nah(c.h, c.hn, v.q.kl, v.d) * 0.9 + v.q.k[2] * 0.15 - (DRUHY[c.k].l > 5.7 && v.q.k[0] < 12 ? 2 : 0); if (u > B) { B = u; b = v; } } if (!b) return;
+    c.tr = [{ ...b, sm: 1 }]; if ((b.od - c.s) * c.d < 0) c.tr.unshift({ q: l, s: c.d > 0 ? 0 : l.len, d: c.d, od: c.d > 0 ? l.len : 0, sm: 0 });
+  }
   dalsia(c, lim = 5) { // koniec cesty: nadviazať na ďalšiu; keď medzi nimi chýba krátky kúsok, pokračuje sa rovno na cestu do 17 m
     if (c.tr && c.tr.length && this.LS.has(c.tr[0].q)) return c.tr[0];
     const l = c.l, p = this.pt(l, c.d > 0 ? l.len : 0), fx = p.tx * c.d, fz = p.tz * c.d; let best = null;
@@ -154,7 +163,7 @@ export class Premavka {
   /** čo je pred autom: iné autá na nadväzujúcej ceste, križovatka s prednosťou a ľudia na ceste; vráti [voľná vzdialenosť, rýchlosť prekážky] */
   vpredu(c, ludia, dt) {
     if (c.a === null || c.x === undefined) return null; const fx = -Math.sin(c.a), fz = -Math.cos(c.a), Lc = pred(c.k), dos = Math.min(110, Math.max(15, c.v * 3)) + Lc, zv = this.zvysok(c), nx = c.nx; let gap = 1e9, vL = 0, cak = 0; c.pe = c.opa = 0;
-    if (c.sto2 > 14 && !(c.G && c.G.closed)) { c.cez = 5; c.sto2 = 0; } if (c.cez > 0) c.cez -= dt; // križovatka sa zasekla (každý čaká na každého): najdlhšie čakajúci prejde
+    if (c.sto2 > 14 && !(c.G && c.G.closed)) { c.cez = 5; c.sto2 = 0; } if (c.sto3 > 22) { c.sto3 = 0; if (!this.groups.some((g) => g.closed && Math.hypot(g.x - c.x, g.z - c.z) < 250)) c.cez = 5; } if (c.cez > 0) c.cez -= dt; // križovatka sa zasekla (každý čaká na každého): najdlhšie čakajúci prejde
     const sx = Math.floor(c.x / 125), sz = Math.floor(c.z / 125); for (let i = sx - 1; i <= sx + 1; i++) for (let j = sz - 1; j <= sz + 1; j++) for (const o of this.sus.get(i * 1e5 + j) || []) {
       if (c.cez > 0 && (o.l !== c.l || o.d !== c.d)) continue; if (o === c || o.dead || o.a === null || o.x === undefined) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 125 || dx < -125 || dz > 125 || dz < -125 || Math.abs(o.y - c.y) > 3) continue; const a = dx * fx + dz * fz;
       if (c.maj && (o.us > 0.5 || (c.vyj && !o.maj && o.v < 0.6 && c.us > 0.6))) continue; if (o.maj && c.us > 0.4) continue; // zásahové vozidlo obchádza autá, ktoré mu uhli
@@ -168,6 +177,7 @@ export class Premavka {
     }
     for (const q of ludia) { const dx = q.x - c.x, dz = q.z - c.z, a = dx * fx + dz * fz, bo = Math.abs(-dx * fz + dz * fx); if (a < 0.5 || a > dos || Math.abs(q.y - c.y) > 2.5) continue; if (bo > 1.45) { if (q.pesi && bo < 2.8 && a < 24) c.opa = 1; continue; } if (q.pesi && a < Lc + 9) c.pe = 1; /* hráč stojí v ceste */ const g = a - Lc - 1.4; if (g < gap) { gap = Math.max(0, g); vL = 0; cak = 1; } }
     if ((c.cak || 0) < 0) c.cak = Math.min(0, c.cak + dt); else if (cak && c.v < 0.4) { c.cak = (c.cak || 0) + dt; c.sto2 = (c.sto2 || 0) + dt; if (c.cak > 9) c.cak = -5; } else c.cak = 0; // keď čakajú všetci na všetkých, niekto po chvíli prejde
+    c.sto3 = c.v < 0.3 && gap < 3 && vL < 0.5 && !c.pe ? (c.sto3 || 0) + dt : 0; /* stojí za autom z inej cesty */
     return gap < 1e8 ? [gap, vL] : null;
   }
 
