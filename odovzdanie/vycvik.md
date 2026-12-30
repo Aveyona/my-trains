@@ -6,7 +6,7 @@
 - Skúšky: `php tools/skusky/vycvik.php`, `node tools/skusky/vycvik.mjs /tmp/obr` (HRA=1 aj v zostavenej hre), `node tools/skusky/popisy.mjs`.
 
 ## Zápis učiva
-`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad.
+`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad, `= situácia | pole: hodnota; *pole: hodnota | vysvetlenie` cvičný lístok (hviezdička je chyba, bez nej je lístok v poriadku).
 Za časťami sú otázky: `? otázka` alebo `? [návesť] otázka`, `+ správna`, tri razy `- nesprávna`. `> zadanie` a riadky `1. krok` je situácia na ústnu skúšku.
 Id kapitoly nesmie byť `pis`, `ust`, `jazda`, `cvic` ani `pult`. Po pridaní časti do prečítanej kapitoly ju hráč musí dočítať.
 
@@ -22,6 +22,12 @@ Pri prvom spustení sa zapne pre nových hráčov, tak rozhodol majiteľ 30. 12.
 
 ## Kolok
 Pred záverečnou skúškou sa platí kolok, predvolene 66 € za rušňovodiča a 77 € za výpravcu (`MYTN_VY_KOLOK`, `MYTN_VY_KOLOKV`, mení sa v administrácii pri výcviku, 0 = zadarmo). Platí sa zvlášť za rušňovodiča a výpravcu, v cene sú dva opravné pokusy. Po treťom neúspechu sa platí znova. Že opravné pokusy sú v cene, je naše čítanie zadania.
+
+## Kurz sprievodcu
+- Zámerne krátky a lacný (želanie majiteľa 30. 12.): 4 lekcie v `data/vycvik/sprievodca/*.txt`, aj s kontrolou lístkov na cvičných lístkoch a hlásením rušňovodičovi, bez testov po lekciách, jeden test (12 otázok, 10 minút, 80 %), po ňom hneď preukaz. Stav hráča je v user meta `mytn_sprievodca`, request má `kurz: 's'`.
+- Oprávnenie: na serveri `mytn_sprievodca_ma( $uid )`, v hre `CFG.hrac.profil.vycvik.spr`. Prvok s `data-vycvik="s"` otvorí okno rovno na tomto kurze.
+- Kolok 20 € v herných peniazoch, mení sa v administrácii pri výcviku (option `mytn_sprievodca_kolok`), v cene sú dva opravné pokusy. Výška, počet otázok a opravné pokusy sú náš návrh.
+- Skúška: `php tools/skusky/sprievodca.php`, v prehliadači je súčasťou `tools/skusky/vycvik.mjs`.
 
 ## Zdroje
 - Výpravca: vyhláška 351/2010 Z. z. § 14 až § 23, ponuka práce na úrade práce (upsvr.gov.sk), článok noviny.sk 425456 (niekoľko mesiacov zaškoľovania).
