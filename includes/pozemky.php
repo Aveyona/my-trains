@@ -266,8 +266,20 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		if ( mytn_profil( $uid )['peniaze'] < $n['pozemok'] ) {
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
-		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE poz = %s", $p ) ) || ! $wpdb->insert( $t, array( 'poz' => $p, 'user_id' => $uid, 'nazov' => $naz, 'data' => '[]', 'plat' => (int) $n['pozemok'], 'cas' => time() ), array( '%s', '%d', '%s', '%s', '%d', '%d' ) ) ) { // phpcs:ignore WordPress.DB
+		$je  = fn() => $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE poz = %s", $p ) ); // phpcs:ignore WordPress.DB
+		$zap = fn() => $wpdb->insert( $t, array( 'poz' => $p, 'user_id' => $uid, 'nazov' => $naz, 'data' => '[]', 'plat' => (int) $n['pozemok'], 'cas' => time() ), array( '%s', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		if ( $je() ) {
 			return $zle( 'Tento pozemok práve kúpil iný hráč, nič sme ti nestrhli. Vyber si iný voľný.' );
+		}
+		if ( ! $zap() ) { // zapisuje sa pred platbou, pri chybe hráč o peniaze nepríde
+			if ( $je() ) {
+				return $zle( 'Tento pozemok práve kúpil iný hráč, nič sme ti nestrhli. Vyber si iný voľný.' );
+			}
+			mytn_pozemky_install(); // tabuľka po vydaní nevznikla alebo jej chýba stĺpec
+			if ( ! $zap() ) {
+				error_log( 'My Trains, pozemky: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+				return $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
+			}
 		}
 		if ( ! mytn_zaplat( $uid, (int) $n['pozemok'], 'depo', 'Pozemok ' . $m['n'] ) ) {
 			$wpdb->delete( $t, array( 'poz' => $p, 'user_id' => $uid ), array( '%s', '%d' ) ); // phpcs:ignore WordPress.DB

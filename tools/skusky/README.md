@@ -54,6 +54,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 
 - `rusen.mjs`: obrázky rušňa v depe zvonku a z kabíny, krátky rozbeh a brzdenie (`node tools/skusky/rusen.mjs 730 x jazda`), meranie stieračov.
 - `kresby.mjs /tmp/kr maskac,hory 754 BDS,EAS`: kresby cez celé vozidlo v depe, na celom vlaku aj na zjednodušenom vlaku v diaľke.
+- `spina.mjs /tmp/sp 183 EAS,BDS 0-0,50-30,100-100`: špina a hrdza v depe podľa opotrebenia (čistota-náter v percentách). KRESBA=hory skúša vozidlá s kresbou, CAS=1 porovná čas snímky.
 - `kresby-cena.php`: ceny kresieb, správca zadarmo a kresba na celú súpravu podľa servera (napodobnená databáza), porovná aj výpočet v hre.
 - `nahlady.mjs /tmp/obr`: zoznam v depe s malými obrázkami vozidiel na počítači aj na telefóne. Obrázky vyrába `tools/nahlady.mjs`, po pridaní vozidla ho treba spustiť.
 - `odtlacok.mjs`: porovná tvar rušňov s druhou zostavenou kópiou hry, či sa úpravou spoločného základu nezmenili iné rušne.
@@ -134,6 +135,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vysielacka.mjs [priečinok]`: vysielačka. Príkazy a odpovede podľa stavu, hlásenia staníc, správy medzi vlakmi, písanie bez ovládania vlaku, na mobile voľná brzda. `BEZHRY=1` len pravidlá bez prehliadača (sekunda), `MOBIL=1` telefón, s priečinkom aj obrázky (asi pol minúty).
 - `vysielacka.php`: správy vysielačkou na serveri. Dosah, čistenie textu, limity, stlmenie, zákaz a nahlásenie.
 - `hlas.mjs`: hlas cez vysielačku. Balenie zvuku, pravidlá servera a skutočný prenos medzi dvomi prehliadačmi s umelým mikrofónom. `BEZHRY=1` len pravidlá. Asi desať sekúnd.
+- `pult-radio.mjs`: vysielačka na pulte výpravcu. Príkazy s potvrdením, upozornenia, správy, trasa cez stanice, misia a ich prijatie vo vlaku, snímky na počítači a mobile. Asi minútu.
 - `vlastne-server.mjs`: vlastné nákladné vlaky výpravcov na serveri. Vypravenie, celá jazda, odmietnutia, ukončenie, polnoc a obnova po reštarte. Asi 15 sekúnd.
 - `vlastny-vlak.mjs`: okno na plánovanie vlastného vlaku na počítači a mobile. Púšťa sa cez `plan.mjs`: `KROKY=tools/skusky/vlastny-vlak.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`. Asi desať sekúnd.
 
@@ -149,11 +151,16 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `pohlad.mjs`: živý pohľad na pulte výpravcu (stanica, vlak, kvalita, zväčšenie, mobil, zavretie). `KROKY=tools/skusky/pohlad.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`, asi tri minúty.
 - `podrzanie.mjs`: dlhé podržanie prsta na telefóne neukáže kontextovú ponuku ani výber textu a nepustí páku či húkačku, v textovom poli ponuka ostáva, panel výhybky nezakrýva tlačidlá pri pákach. `BEZ=1` spustí skúšku bez opravy. Asi pol minúty.
 - `pohlad-mapka.mjs`: v zväčšenom živom pohľade sa tlačidlo Späť na pult neprekrýva s mapkou ani s tromi tlačidlami. `KROKY=tools/skusky/pohlad-mapka.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`, asi minútu.
-- `mapa-hracov.mjs [HH:MM:SS]`: mapa hráčov. Reliéf, karta vlaku, hráča a stanice, grafikon tratí (časy musia sedieť s polohou vlaku), hľadanie, filtre, kto riadi, oddelenie od pultu a mobil. Asi 40 sekúnd.
+- `mapa-hracov.mjs [HH:MM:SS]`: mapa vlakov. Lišta so stavom a počasím, reliéf, karta vlaku, hráča a stanice, grafikon tratí (časy musia sedieť s polohou vlaku), hľadanie, filtre, kto riadi, oddelenie od pultu a mobil. Asi 40 sekúnd.
 - `mapa-pohlad.mjs`: ten istý živý pohľad v karte mapy hráčov, aj posun na mobile a prevzatie vlaku. `KROKY=tools/skusky/mapa-pohlad.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`, asi dve minúty.
 - `vycvik.php`: výcvik rušňovodiča aj výpravcu na kóde servera: úplnosť učiva, čítanie, testy, skúšky, zámok misií, hodnotenie úloh na cvičnom pulte. `php tools/skusky/vycvik.php`, pár sekúnd.
 - `skusobna-jazda.mjs 350 /tmp/obr cista|zaciatocnik|cervena`: skúšobná jazda výcviku v náročnej, robot jazdí podľa riadku „Teraz“, body a zápis komisie dá kód servera (`skusobna-jazda.php`). Asi 5 minút na jazdu, tri druhy môžu bežať naraz.
 - `vycvik-cesta.php`: nový hráč so zapnutým zámkom od učiva po preukaz, aj neúspechy a opakovanie skúšky. `php tools/skusky/vycvik-cesta.php`, pár sekúnd.
 - `vycvik.mjs`: to isté v okne prehliadača s obrázkami. `node tools/skusky/vycvik.mjs /tmp/obr`, pol minúty; `HRA=1` overí aj tlačidlo v zostavenej hre.
+- `trenazer.mjs`: trenažér v kabíne z učebnice. Robot odjazdí štyri cvičenia dobre aj zle a overí, že sa vráti pôvodný vlak, denná doba aj uložená jazda. `CAST=1`, `2`, `3` sa dajú pustiť naraz, spolu asi minúta.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
+- `vozne-vnutro.mjs`: vnútra vozňov bez prehliadača: prechod celým vozňom, dvere, dosah na sedadlá a postele, kolená v stole. `node tools/skusky/vozne-vnutro.mjs [typ vozňa … | jednotky]`, všetkých 36 vozňov pol minúty, `DETAIL=1` vypíše miesta.
+- `vagon-zivot.mjs`: rozhovor s cestujúcim, sadnutie, ľahnutie, vlak zvonku a ich tlačidlá v prehliadači. `node tools/skusky/vagon-zivot.mjs /tmp/obr [mobil | postel]`, asi minúta.
+- `nastup-mapa.mjs`: nástup z mapy hráčov do vlaku z poriadku, práca sprievodcu (lístky, hlásenie, ohlásenie stanice, pokyn na odchod) alebo cesta cestujúceho. `node tools/skusky/nastup-mapa.mjs [mobil | cestujuci]`, asi 90 sekúnd.
+- `sprievodca-praca.php`: odmena, strop a správy sprievodcu na kóde servera. `php tools/skusky/sprievodca-praca.php`, sekunda.
