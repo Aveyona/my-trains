@@ -60,7 +60,7 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 **Odhady, nie overené údaje:**
 - hmotnosť a brzdenie 861.1 a WLABm; brzdenie 140, 731, 710 a 661; hmotnosť 661, Bdmpeer a Bdteer 22-70
 - WLABm: výška a vnútorné rozmery, 24 z približne 30 lôžok; BDsheer má nakreslených menej ako 25 bicyklov
-- pulty 731 a 710 sú upravené z príbuzných rušňov podľa malých fotiek; pult a strojovňa 140 vychádzajú z radov 183 a 130
+- pult a strojovňa 140 vychádzajú z radov 183 a 130
 - 051: počet 130 miest sedí, ktoré štyri sedadlá chýbajú, je odhad
 
 ## 6. Požiadavky majiteľa, ktoré inde zapísané nie sú
@@ -118,3 +118,9 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Zistené: nerovnaký rázvor 2,0 + 2,2 m, voľnobeh 650 a najviac 1 360 otáčok, šesť stupňov kontroléra. Kabína je o 20 cm vyššia než pred tým.
 - Odhad: popisy páčok pod prístrojmi, poradie kontroliek, teplota oleja prevodovky sa odvodzuje od teploty oleja motora, sedadlá a zadná stena. Posunovací a traťový režim (30 a 60 km/h) v hre nie je.
 - Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a noc v skutočnej hre.
+
+**Pult 731 „Špageta“ (30. 12. 2026)**
+- Vlastné stanovište podľa fotografií: archiv.vlaky.net/upload/galeria/004369/112292.jpg a 112293.jpg (731.017), kutiluv-zapisnik.cz/lokomotiva-rady-731/ (druhý rušeň s páčkou smeru a rýchlomerom na stĺpiku, aj typový výkres). Dva brzdiče OBE1 pri okne, kontrolér v tvare T, panel s ôsmimi prístrojmi a pásom LS IV.
+- Podľa typového výkresu opravená vzdialenosť otočných čapov na 7,6 m a dĺžka na 15,26 m (atlaslokomotiv.net uvádza 7,2 a 15,28 m).
+- Odhad: popisy prepínačov, význam kontroliek, stupnica rýchlomera, palivomer a tlačidlá MAPA, POHĽAD a VSTAŤ v čiernej skrinke, číslo rýchlosti pod svetlami. Automatická regulácia rýchlosti a elektrodynamická brzda v hre samostatne nie sú.
+- Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a skutočná hra.
