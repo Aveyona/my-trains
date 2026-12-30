@@ -294,3 +294,4 @@ Treba node s playwright, zostavenú hru, mariadb-server a balík faketime. `HRA`
 - `dvaja-online/zmena.php`: príplatok za zmenu rušňovodiča na databáze, aj tri žiadosti naraz.
 - `hala-prijazd.mjs`: príjazd do vlastnej haly a výjazd z nej na všetkých pozemkoch.
 - `web-restart.mjs [1|2] [obrázky]`: reštart misie z ponuky na webe skúšobným účtom (`KOPIA`, `MISIA`, `LEN=restart`).
+- `blizke-plochy.mjs [obrázky] [stanica]`: nezmizli plochy tesne pri kamere? Ten istý záber nakreslí so vzdialenosťou začiatku kreslenia z hry a s 0,5 m a porovná ich (`CO=bok` len pohľad z boku, `HRA` = priečinok hry).
