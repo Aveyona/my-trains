@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_AI_STROP = 5;                 // $ za mesiac, schválil majiteľ 30. 12. 2026, mení sa v administrácii
 const MYTN_AI_MISIE = 1.8;               // $ za mesiac odložené pre misie dňa, aby ich otázky v chate nevyjedli
 const MYTN_AI_CENA  = array( 1.5, 7.5 ); // $ za milión tokenov dnu a von, gemini-3.8-flash od 1. 1. 2027 (ai.google.dev/pricing)
-const MYTN_AI_NARAZ = array( 'misie' => 0.2, 'chat' => 0.02 ); // najviac za jedno volanie, toľko musí v strope ostať
+const MYTN_AI_NARAZ = array( 'misie' => 0.25, 'chat' => 0.02 ); // najviac za jedno volanie, toľko musí v strope ostať
 
 function mytn_ai_strop() {
 	return max( 0, min( 100, (float) get_option( 'mytn_ai_strop', MYTN_AI_STROP ) ) );
@@ -38,31 +38,80 @@ function mytn_ai_misie_tokeny() {
 	return $o;
 }
 
-/** Dá sa ešte volať AI? Otázky v chate nesmú siahnuť na peniaze odložené pre misie. */
-function mytn_ai_smie( $druh ) {
-	$strop = mytn_ai_strop();
-	if ( 'misie' === $druh ) {
-		$GLOBALS['mytn_ai_pred'] = mytn_ai_misie_tokeny(); // stav pred volaním, mytn_ai_minute() podľa neho zapíše skutočnú spotrebu
-	}
-	$m     = mytn_ai_minute_usd( 'misie' );
-	$c     = mytn_ai_minute_usd( 'chat' );
-	return 'misie' === $druh ? $m + $c + MYTN_AI_NARAZ['misie'] <= $strop : $c + max( $m, MYTN_AI_MISIE ) + MYTN_AI_NARAZ['chat'] <= $strop;
+/** Koľko minútych dolárov smie druh minúť spolu, keď iný druh minul $ine. Otázky v chate nesmú siahnuť na peniaze odložené pre misie. */
+function mytn_ai_hranica( $druh, $ine ) {
+	return (int) round( ( mytn_ai_strop() - ( 'misie' === $druh ? $ine : max( $ine, MYTN_AI_MISIE ) ) ) * 1e6 );
 }
 
-/** Zapíše spotrebu jedného volania v tokenoch (premýšľanie modelu sa ráta do výstupu). */
-function mytn_ai_minute( $druh, $dnu, $von ) {
-	global $wpdb;
-	$k = mytn_ai_kluc( $druh );
-	if ( 'misie' === $druh && isset( $GLOBALS['mytn_ai_pred'] ) ) { // misie posielajú len odhad bez premýšľania modelu
-		$t   = mytn_ai_misie_tokeny();
-		$dnu = max( (int) $dnu, $t[0] - $GLOBALS['mytn_ai_pred'][0] );
-		$von = max( (int) $von, $t[1] - $GLOBALS['mytn_ai_pred'][1] );
-		unset( $GLOBALS['mytn_ai_pred'] );
-	}
-	$n = (int) ceil( max( 0, (int) $dnu ) * MYTN_AI_CENA[0] + max( 0, (int) $von ) * MYTN_AI_CENA[1] );
-	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '0', 'no')", $k ) ); // phpcs:ignore WordPress.DB
-	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + %d WHERE option_name = %s", $n, $k ) ); // phpcs:ignore WordPress.DB
+function mytn_ai_naraz( $druh ) {
+	return (int) round( MYTN_AI_NARAZ[ $druh ] * 1e6 );
 }
+
+/** Ostáva v strope miesto na volanie? Len na zobrazenie a rýchlu odpoveď, pred volaním rozhoduje mytn_ai_rezervuj(). */
+function mytn_ai_smie( $druh ) {
+	return round( mytn_ai_minute_usd( $druh ) * 1e6 ) + mytn_ai_naraz( $druh ) <= mytn_ai_hranica( $druh, mytn_ai_minute_usd( 'misie' === $druh ? 'chat' : 'misie' ) );
+}
+
+/**
+ * Pred volaním AI odloží v strope najvyššiu cenu jedného volania. Podmienka aj zápis sú jeden príkaz, preto strop platí aj pri otázkach naraz.
+ * Vráti rezerváciu pre mytn_ai_vyuctuj(), alebo null, keď sa volať nesmie. Ak požiadavka spadne, rezervácia ostane zapísaná ako minutá.
+ */
+function mytn_ai_rezervuj( $druh ) {
+	global $wpdb;
+	$k   = mytn_ai_kluc( $druh );
+	$n   = mytn_ai_naraz( $druh );
+	$ine = 'misie' === $druh ? 'chat' : 'misie';
+	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '0', 'no')", $k ) ); // phpcs:ignore WordPress.DB
+	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + %d WHERE option_name = %s AND option_value + 0 <= %d", $n, $k, mytn_ai_hranica( $druh, mytn_ai_minute_usd( $ine ) ) - $n ) ) ) { // phpcs:ignore WordPress.DB
+		return null;
+	}
+	$q = array( 'k' => $k, 'n' => $n );
+	if ( round( mytn_ai_minute_usd( $druh ) * 1e6 ) > mytn_ai_hranica( $druh, mytn_ai_minute_usd( $ine ) ) ) { // medzi čítaním a zápisom si miesto zobral druhý druh
+		mytn_ai_vyuctuj( $q, 0, 0 );
+		return null;
+	}
+	return $q;
+}
+
+/** Po volaní nahradí rezerváciu skutočnou spotrebou v tokenoch (premýšľanie modelu sa ráta do výstupu). Pri nule sa rezervácia vráti celá. */
+function mytn_ai_vyuctuj( $q, $dnu, $von ) {
+	global $wpdb;
+	$n = (int) ceil( max( 0, (int) $dnu ) * MYTN_AI_CENA[0] + max( 0, (int) $von ) * MYTN_AI_CENA[1] );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + %d WHERE option_name = %s", $n - $q['n'], $q['k'] ) ); // phpcs:ignore WordPress.DB
+}
+
+/**
+ * Denný počet voľných otázok hráča: jeden riadok na hráča v tabuľke options, hodnota je RRMMDD * 1000 + počet.
+ * Vráti true, keď sa otázka ešte zmestila do limitu a je zarátaná.
+ */
+function mytn_ai_otazka( $uid, $limit ) {
+	global $wpdb;
+	$k = 'mytn_ai_hrac_' . (int) $uid;
+	$d = mytn_ai_den() * 1000;
+	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '0', 'no')", $k ) ); // phpcs:ignore WordPress.DB
+	return $limit > 0 && 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = GREATEST( option_value + 0, %d ) + 1 WHERE option_name = %s AND option_value + 0 < %d", $d, $k, $d + min( 900, (int) $limit ) ) ); // phpcs:ignore WordPress.DB
+}
+
+function mytn_ai_den() {
+	return (int) ( new DateTimeImmutable( 'now', mytn_zona() ) )->format( 'ymd' );
+}
+
+/** Koľko voľných otázok hráč dnes minul. */
+function mytn_ai_otazok( $uid ) {
+	global $wpdb;
+	return max( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'mytn_ai_hrac_' . (int) $uid ) ) - mytn_ai_den() * 1000 ); // phpcs:ignore WordPress.DB
+}
+
+/** Vráti otázku, na ktorú AI neodpovedala. */
+function mytn_ai_otazka_spat( $uid ) {
+	global $wpdb;
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value - 1 WHERE option_name = %s AND option_value + 0 > %d", 'mytn_ai_hrac_' . (int) $uid, mytn_ai_den() * 1000 ) ); // phpcs:ignore WordPress.DB
+}
+
+add_action( 'deleted_user', function ( $uid ) {
+	global $wpdb;
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", 'mytn_ai_hrac_' . (int) $uid ) ); // phpcs:ignore WordPress.DB
+} );
 
 /** Tokeny, ktoré My Hermes dnes zapísal hráčovi pri volaniach z hry: array( dnu, von ). */
 function mytn_ai_tokeny( $uid, $model ) {
@@ -73,7 +122,11 @@ function mytn_ai_tokeny( $uid, $model ) {
 
 /** Jedno volanie AI v rámci stropu. Vráti text, alebo null, keď je strop minutý, My Hermes chýba alebo volanie zlyhalo. */
 function mytn_ai_volaj( $druh, $system, $text, $max, $json = false, $uid = 0, $cas = 30 ) {
-	if ( ! function_exists( 'mhr_gemini' ) || ! function_exists( 'mhr_opt' ) || ! mytn_ai_smie( $druh ) ) {
+	if ( ! function_exists( 'mhr_gemini' ) || ! function_exists( 'mhr_opt' ) ) {
+		return null;
+	}
+	$q = mytn_ai_rezervuj( $druh );
+	if ( ! $q ) {
 		return null;
 	}
 	$model = (string) ( mhr_opt()['text_model'] ?? '' );
@@ -86,6 +139,6 @@ function mytn_ai_volaj( $druh, $system, $text, $max, $json = false, $uid = 0, $c
 		$dnu = (int) ceil( strlen( $system . $text ) / 2 );
 		$von = (int) $max;
 	}
-	mytn_ai_minute( $druh, $dnu, $von );
+	mytn_ai_vyuctuj( $q, $dnu, $von );
 	return is_wp_error( $r ) ? null : (string) $r;
 }
