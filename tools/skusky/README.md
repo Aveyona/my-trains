@@ -152,3 +152,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `nastup-vodic.mjs`: prevzatie vlaku z mapy hráčov ako rušňovodič, asi minúta. Cestujúceho a sprievodcu skúša `nastup-mapa.mjs`.
 
 Volania na server potom prejde `skutocne.php` cez skutočný kód servera. Naraz spúšťať najviac tri prehliadače, každý berie asi 3 GB pamäte. Jedna misia trvá 8 až 20 minút.
+
+## Hra na skutočnom WordPresse
+
+`python3 -I tools/skusky/server-hra.py /tmp/wp /tmp/obr` spustí hru s prihláseným hráčom na skutočnom serveri hry a databáze a vyskúša tlačidlá v depe, Môj biznis a odmenu za posun. `HRA=/cesta` skúša inú kópiu hry. `python3 -I tools/skusky/prechod.py /tmp/wp /cesta/k/staršej/hre` skúša prechod na novú verziu a stránky administrácie. Databáza `skuska` sa pri oboch celá vymaže, preto len na skúšobnom počítači.
