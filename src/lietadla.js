@@ -1,11 +1,11 @@
 // Lietadlá na oblohe. Skutočné dopravné: polohy zo servera (includes/lietadla.php), všetci hráči ich kreslia s rovnakým oneskorením z tých istých
 // snímok, preto ich v tej istej chvíli vidia na tom istom mieste. Malé športové: vypočítané zo spoločného času servera, vzlietajú a pristávajú
-// na skutočných letiskách a nič sa o nich neposiela. V noci svietia polohové svetlá a blikajú majáky a záblesky.
+// na skutočných letiskách a heliportoch a nič sa o nich neposiela. Rovnako trojica vírnikov, ktorá krúži ponad celé Slovensko. V noci svietia polohové svetlá a blikajú majáky a záblesky.
 import * as THREE from 'three';
 import { nah, cislo, zRetazca } from './plan-aut.js';
 import { POC } from './rocne.js';
-import { LETISKA, BODY, VRCHY } from './lietadla-udaje.js';
-import { LAK, tvar, farbySpol, druhTypu } from './lietadla-modely.js';
+import { LETISKA, HELIPORTY, BODY, VRCHY } from './lietadla-udaje.js';
+import { LAK, tvar, farbySpol, druhTypu, rotor, napis, menovka } from './lietadla-modely.js';
 
 /** presný text zdroja skutočných polôh, musí byť všade, kde sa ukazujú */
 export const ZDROJ = 'FlyItalyADSB, CC BY-SA 4.0, upravené';
@@ -24,6 +24,9 @@ export function vrch(la, lo) {
 }
 /** výška slnka nad Slovenskom v stupňoch, čas v sekundách UTC */
 export function slnko(t) { const d = (t / 86400) % 365.2422, dek = -23.44 * Math.cos((d + 10) / 365.2422 * 2 * Math.PI) * RD, H = ((t % 86400) / 3600 + 19.5 / 15 - 12) * 15 * RD, L = 48.7 * RD; return Math.asin(Math.sin(L) * Math.sin(dek) + Math.cos(L) * Math.cos(dek) * Math.cos(H)) / RD; }
+/** uzavretá hladká krivka cez body */
+function krivka(B) { const n = B.length, P = []; for (let q = 0; q <= KROKOV; q++) { const w = q / KROKOV * n, a = Math.min(n - 1, w | 0), f = w - a; P.push(hladko([-1, 0, 1, 2].map((o) => B[(a + o + n) % n]), f)); } return P; }
+const hladko = (G, f) => [0, 1].map((x) => 0.5 * (2 * G[1][x] + (G[2][x] - G[0][x]) * f + (2 * G[0][x] - 5 * G[1][x] + 4 * G[2][x] - G[3][x]) * f * f + (3 * G[1][x] - G[0][x] - 3 * G[2][x] + G[3][x]) * f * f * f));
 /** let číslo r z letiska i v okne k, alebo null; u každého hráča rovnaký */
 export function letMaly(i, r, k) {
   const A = LETISKA[i], h = cislo(i, r, k, 4711), t0 = k * SLOT - nah(i, r, 11) * SLOT, E = slnko(t0 + 900), den = E > 1 ? 1 : 0;
@@ -32,8 +35,7 @@ export function letMaly(i, r, k) {
   const blizko = (P, a, b, n) => { const Z = BODY.filter((q) => { const d = km(q, P); return d > a && d < b; }); return Z.length ? Z[Math.min(Z.length - 1, nah(h, n) * Z.length | 0)] : null; };
   const m = { k: 0.42, h: 1, d: 1, u: 0.75 }[druh], p1 = blizko(A, 6000 * m, 42000 * m, 3); if (!p1) return null; const p2 = blizko(p1, 6000 * m, 30000 * m, 4), odb = (P, n) => [P[0] + (nah(h, n) - 0.5) * 0.03, P[1] + (nah(h, n + 1) - 0.5) * 0.045];
   let B = [A, odb(p1, 5)]; if (p2 && km(A, p1) + km(p1, p2) + km(p2, A) < v * (SLOT - 500)) B.push(odb(p2, 7)); else { const s = nah(h, 9) < 0.5 ? 1 : -1; B.push([(A[0] + p1[0]) / 2 + s * (p1[1] - A[1]) * 0.2, (A[1] + p1[1]) / 2 - s * (p1[0] - A[0]) * 0.45]); } // späť inou stranou
-  // uzavretá hladká krivka cez body
-  const n = B.length, P = []; for (let q = 0; q <= KROKOV; q++) { const w = q / KROKOV * n, a = Math.min(n - 1, w | 0), f = w - a, G = [-1, 0, 1, 2].map((o) => B[(a + o + n) % n]); P.push([0, 1].map((x) => 0.5 * (2 * G[1][x] + (G[2][x] - G[0][x]) * f + (2 * G[0][x] - 5 * G[1][x] + 4 * G[2][x] - G[3][x]) * f * f + (3 * G[1][x] - G[0][x] - 3 * G[2][x] + G[3][x]) * f * f * f))); }
+  const P = krivka(B);
   const D = [0]; for (let q = 1; q <= KROKOV; q++) D.push(D[q - 1] + km(P[q], P[q - 1])); const dl = D[KROKOV], cas = dl / v; if (cas > SLOT - 120) return null;
   // nad najvyšším miestom okolia, stúpanie sa začne včas a k letisku sa klesá postupne
   const nad = 260 + nah(h, 10) * 420, Y = P.map((q) => vrch(q[0], q[1]) + nad); for (let q = 1; q <= KROKOV; q++) Y[q] = Math.max(Y[q], Y[q - 1] - KLESA * (D[q] - D[q - 1])); for (let q = KROKOV - 1; q >= 0; q--) Y[q] = Math.max(Y[q], Y[q + 1] - STUPA * (D[q + 1] - D[q]));
@@ -41,11 +43,53 @@ export function letMaly(i, r, k) {
   for (let q = 1; q < KROKOV; q++) { const o = Math.min(D[q], dl - D[q]); if (Y[q] < vrch(P[q][0], P[q][1]) - (o < 9000 ? 420 - o * 0.045 : 0)) return null; } // hrebeň hneď pri letisku by nepreletel, taký let sa nekoná
   return { id: 'm' + i + '-' + r + '-' + k, h, druh, v, od: t0 + nah(h, 12) * (SLOT - 60 - cas), cas, P, D, Y, dl, f: nah(h, 13) * 6 | 0 };
 }
+const STOJ = 100, ZVISLE = 12, VZLET = 25; // s vrtuľník stojí na heliporte pred letom a po ňom, s a m zvislého stúpania
+/** let vrtuľníka z heliportu i: okruh nad okolím alebo cesta k inému heliportu a späť */
+export function letVrt(i, r, k) {
+  const A = HELIPORTY[i], h = cislo(i, r, k, 9203), t0 = k * SLOT - nah(i, r, 23) * SLOT, den = slnko(t0 + 900) > 0, vyh = A[3] === 2; if (nah(h, 1) > (vyh ? (den ? 0.95 : 0.25) : den ? 0.45 : 0.12) || (r && !vyh)) return null;
+  const v = vyh ? 46 : 58, s0 = nah(h, 2) < 0.5 ? 1 : -1, blizko = (Z, a, b, n) => { const Q = Z.filter((q) => { const d = km(q, A); return d > a && d < b; }); return Q.length ? Q[nah(h, n) * Q.length | 0] : null; };
+  const c = (!vyh && nah(h, 3) < 0.5 && blizko(HELIPORTY, 8000, 45000, 4)) || blizko(BODY, 4000, vyh ? 17000 : 36000, 5); if (!c) return null; const B = [A, [c[0] + (nah(h, 6) - 0.5) * 0.02, c[1] + (nah(h, 7) - 0.5) * 0.03], [(A[0] + c[0]) / 2 + s0 * (c[1] - A[1]) * 0.18, (A[1] + c[1]) / 2 - s0 * (c[0] - A[0]) * 0.4]];
+  const P = krivka(B), D = [0]; for (let q = 1; q <= KROKOV; q++) D.push(D[q - 1] + km(P[q], P[q - 1])); const dl = D[KROKOV], let_ = dl / v + 30, cas = let_ + 2 * (STOJ + ZVISLE); if (cas > SLOT - 60) return null;
+  const nad = 90 + nah(h, 10) * 160, Y = P.map((q) => vrch(q[0], q[1]) + nad), kl = 0.14; for (let q = 1; q <= KROKOV; q++) Y[q] = Math.max(Y[q], Y[q - 1] - kl * (D[q] - D[q - 1])); for (let q = KROKOV - 1; q >= 0; q--) Y[q] = Math.max(Y[q], Y[q + 1] - kl * (D[q + 1] - D[q])); for (let q = 0; q <= KROKOV; q++) Y[q] = Math.min(Y[q], A[2] + VZLET + 0.16 * Math.min(D[q], dl - D[q]));
+  return { id: 'v' + i + '-' + r + '-' + k, h, druh: vyh || nah(h, 8) < 0.25 ? '1' : '2', vrt: 1, v, od: t0 + nah(h, 12) * (SLOT - 30 - cas), cas, P, D, Y, dl, f: nah(h, 13) * 6 | 0, z: A[2] };
+}
+/** poloha vrtuľníka; štvrtá hodnota = výška nad zemou pri heliporte, inak undefined */
+function polohaVrt(L, t) {
+  const x = t - L.od, T = L.cas; if (x < 0 || x > T) return null; const a = STOJ + ZVISLE, e = Math.min(x, T - x), z = L.P[0]; if (e <= a) { const y = VZLET * hl(STOJ, a, e); return [z[0], z[1], L.z + y, y]; }
+  const c = x - a, C = T - 2 * a, s = c < 30 ? L.v * c * c / 60 : c > C - 30 ? L.dl - L.v * (C - c) ** 2 / 60 : L.v * (c - 15), q = bodTrasy(L, s), d = Math.min(s, L.dl - s); if (d < 700) q[3] = q[2] - L.z; return q;
+}
+
+const VG = 42, POLOM = 650; let TV = null; // m/s, polomer krúženia
+/** trasa vírnikov na jeden deň: z mesta do mesta, nad každým niekoľko okruhov */
+export function trasaVirnikov(den) {
+  if (TV && TV.den === den) return TV; const ciel = [], ma = new Set(); let c = nah(den, 771) * BODY.length | 0, dl = 0; const P = [], D = [0], stred = []; let uh = nah(den, 772) * 6.283;
+  const pridaj = (la, lo) => { const q = [la, lo]; if (P.length) { const d = km(q, P[P.length - 1]); if (d < 40) return; dl += d; D.push(dl); } P.push(q); };
+  for (let i = 0; dl < VG * 86400 + 3000; i++) {
+    const S = BODY[c], kx = POLOM / KM, ky = kx / 0.661, zm = nah(den, i, 1) < 0.5 ? 1 : -1, n = 2 + (nah(den, i, 2) * 3 | 0); ma.add(c); if (ma.size > 70) ma.delete(ma.values().next().value); ciel.push([c, dl / VG]);
+    const Z = []; BODY.forEach((q, j) => { const d = km(q, S); if (j !== c && d > 12000 && d < 40000) Z.push(j); }); const N = Z.filter((j) => !ma.has(j)), V = N.length ? N : Z, d = V[nah(den, i, 3) * V.length | 0], E = BODY[d];
+    const od = Math.atan2(E[1] - S[1], (E[0] - S[0]) / 0.661) - zm * Math.PI / 2, sp = zm * (((od - uh) * zm % 6.2832 + 6.2832) % 6.2832 + n * 6.2832), kr = Math.ceil(Math.abs(sp) * POLOM / 130); // krúži, kým nemieri na ďalšie mesto
+    for (let q = 0; q <= kr; q++) { const a = uh + sp * q / kr; pridaj(S[0] + Math.cos(a) * kx, S[1] + Math.sin(a) * ky); }
+    const a0 = uh + sp, za = nah(den, i + 1, 1) < 0.5 ? 1 : -1, sm = Math.atan2(E[1] - S[1], (E[0] - S[0]) / 0.661), a1 = sm - za * Math.PI / 2, A = [S[0] + Math.cos(a0) * kx, S[1] + Math.sin(a0) * ky], B = [E[0] + Math.cos(a1) * kx, E[1] + Math.sin(a1) * ky], kk = Math.ceil(km(A, B) / 400);
+    for (let q = 1; q < kk; q++) { const f = q / kk, w = Math.sin(f * Math.PI) ** 2 * (nah(den, i, 5) - 0.5) * 0.12; pridaj(A[0] + (B[0] - A[0]) * f + (B[1] - A[1]) * w, A[1] + (B[1] - A[1]) * f - (B[0] - A[0]) * w * 2); } uh = a1; c = d;
+  } void stred;
+  const Y = P.map((q) => vrch(q[0], q[1]) + 130); for (let q = 1; q < Y.length; q++) Y[q] = Math.max(Y[q], Y[q - 1] - 0.05 * (D[q] - D[q - 1])); for (let q = Y.length - 2; q >= 0; q--) Y[q] = Math.max(Y[q], Y[q + 1] - 0.05 * (D[q + 1] - D[q])); return (TV = { den, P, D, Y, dl, ciel });
+}
+/** vírnik n = 0 vedúci, 1 a 2 letia za ním po bokoch */
+export function polohaVirnika(n, t) {
+  const den = Math.floor(t / 86400), L = trasaVirnikov(den), s = 200 + (t - den * 86400) * VG - (n ? 48 : 0), a = bodTrasy(L, s); if (!n) { a[2] += Math.sin(t * 0.21) * 3; return a; }
+  const b = bodTrasy(L, s + 12), k = (n === 1 ? 1 : -1) * (34 + Math.sin(t * 0.17 + n) * 4), dx = (b[1] - a[1]) * 0.661, dy = b[0] - a[0], l = Math.hypot(dx, dy) || 1; return [a[0] + dx / l * k / KM, a[1] - dy / l * k / KM / 0.661, a[2] + 5 * n + Math.sin(t * 0.26 + n * 2) * 3];
+}
+const VIRNIKY = [0, 1, 2].map((n) => ({ id: 'g' + n, h: 1000 + n * 331, druh: 'g', g: n, f: n }));
+
 /** poloha malého lietadla v čase t: [šírka, dĺžka, výška] alebo null; medzi bodmi hladko */
 export function polohaMaleho(L, t) {
-  const s = (t - L.od) * L.v; if (s < 0 || s > L.dl) return null; const { D, P, Y } = L; let a = 0, b = KROKOV; while (b - a > 1) { const c = (a + b) >> 1; if (D[c] <= s) a = c; else b = c; }
-  const f = (s - D[a]) / (D[b] - D[a] || 1), z = (i) => med(i, 0, KROKOV), kub = (X) => { const p0 = X(z(a - 1)), p1 = X(a), p2 = X(b), p3 = X(z(b + 1)); return p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0))); };
-  return [kub((i) => P[i][0]), kub((i) => P[i][1]), Math.max(L.Y[0], kub((i) => Y[i]))];
+  if (L.g !== undefined) return polohaVirnika(L.g, t); if (L.vrt) return polohaVrt(L, t); const s = (t - L.od) * L.v; return s < 0 || s > L.dl ? null : bodTrasy(L, s);
+}
+/** bod trasy vo vzdialenosti s od začiatku */
+function bodTrasy(L, s) {
+  const { D, P, Y } = L, K = P.length - 1; let a = 0, b = K; while (b - a > 1) { const c = (a + b) >> 1; if (D[c] <= s) a = c; else b = c; }
+  const f = med((s - D[a]) / (D[b] - D[a] || 1), 0, 1), z = (i) => med(i, 0, K), kub = (X) => { const p0 = X(z(a - 1)), p1 = X(a), p2 = X(b), p3 = X(z(b + 1)); return p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0))); };
+  return [kub((i) => P[i][0]), kub((i) => P[i][1]), Math.max(Math.min(L.Y[0], Y[a], Y[b]), kub((i) => Y[i]))];
 }
 
 // ---- skutočné lietadlá zo snímok servera
@@ -88,10 +132,10 @@ export class Lietadla {
     this.bezi = 0;
   }
   /** Skutočné lietadlá pre mapu, bez 3D scény aj bez krok(dt): poloha je tá istá ako na oblohe (spoločný čas mínus ONESK), čo zdroj nemá, je null.
-   *  [{ id, let, reg, typ, lat, lon, vyska m n. m., rychlost km/h, kurz °, stupa m/s, z, kam, cas = kedy prišla poloha v ms, zem }]; údaje si pri volaní samo obnovuje, po výpadku zdroja do 4 minút nevráti nič */
+   *  [{ id, let, reg, typ, lat, lon, vyska m n. m., rychlost km/h, kurz °, stupa m/s, vrtulnik, z, kam, cas = kedy prišla poloha v ms, zem }]; údaje si pri volaní samo obnovuje, po výpadku zdroja do 4 minút nevráti nič */
   skutocne() {
     if (Date.now() - (this.tS || 0) > PYTAJ * 1000 * 2 ** this.chyb) this.stiahni(); const t = this.h.cas(), tr = t - ONESK, L = []; if (!this.cerstve()) return L;
-    for (const o of this.sn.M.values()) { const q = this.sn.poloha(o, tr); if (!q) continue; let a = o.p[0]; for (const p of o.p) if (Math.abs(p.t - tr) < Math.abs(a.t - tr)) a = p; L.push({ id: o.id, let: o.let || null, reg: o.reg || null, typ: o.typ || null, lat: q[0], lon: q[1], vyska: Math.round(q[2]), rychlost: a.km, kurz: a.sm, stupa: a.v, z: null, kam: null, cas: Math.round(a.t * 1000), zem: false }); }
+    for (const o of this.sn.M.values()) { const q = this.sn.poloha(o, tr); if (!q) continue; let a = o.p[0]; for (const p of o.p) if (Math.abs(p.t - tr) < Math.abs(a.t - tr)) a = p; L.push({ id: o.id, let: o.let || null, reg: o.reg || null, typ: o.typ || null, lat: q[0], lon: q[1], vyska: Math.round(q[2]), vrtulnik: /^v/.test(o.d || ''), rychlost: a.km, kurz: a.sm, stupa: a.v, z: null, kam: null, cas: Math.round(a.t * 1000), zem: false }); }
     return L;
   }
   cerstve() { return !!this.sn.t && this.h.cas() - this.sn.t < 240; }
@@ -105,13 +149,16 @@ export class Lietadla {
     for (const o of this.sn.M.values()) { if (!o.d || o.d === 'mk') continue; const q = this.sn.poloha(o, tr); if (!q || q[2] < 20) continue; this.kde(q, _v); const d = Math.hypot(_v.x - c.x, _v.z - c.z); if (d < R) Z.push([d, 'r' + o.id, o.d, o, 0]); }
     { // okná letov: každé letisko má RADY radov, let trvá najviac jedno okno
       const { raw } = this.h.net, la = raw.lat - c.z / raw.ky, lo = raw.lon + c.x / raw.kx; for (let i = 0; i < LETISKA.length; i++) { if (km(LETISKA[i], [la, lo]) > 95000) continue; for (let r = 0; r < RADY; r++) { const k = Math.floor((t + nah(i, r, 11) * SLOT) / SLOT), id = i + ',' + r; let L = this.L.get(id); if (!L || L.k !== k) this.L.set(id, L = { k, l: letMaly(i, r, k) }); if (!L.l) continue; const q = polohaMaleho(L.l, t); if (!q) continue; this.kde(q, _v); const d = Math.hypot(_v.x - c.x, _v.z - c.z); if (d < Rm) Z.push([d, L.l.id, 'm' + L.l.druh, L.l, 1]); } }
+      for (let i = 0; i < HELIPORTY.length; i++) { if (km(HELIPORTY[i], [la, lo]) > 70000) continue; for (let r = 0; r < (HELIPORTY[i][3] === 2 ? 3 : 1); r++) { const k = Math.floor((t + nah(i, r, 23) * SLOT) / SLOT), id = 'v' + i + ',' + r; let L = this.L.get(id); if (!L || L.k !== k) this.L.set(id, L = { k, l: letVrt(i, r, k) }); if (!L.l) continue; const q = polohaMaleho(L.l, t); if (!q) continue; this.kde(q, _v); const d = Math.hypot(_v.x - c.x, _v.z - c.z); if (d < Rm) Z.push([d, L.l.id, 'v' + L.l.druh, L.l, 1]); } }
+      for (const o of VIRNIKY) { this.kde(polohaVirnika(o.g, t), _v); const d = Math.hypot(_v.x - c.x, _v.z - c.z); if (d < Rm) Z.push([d, o.id, 'mg', o, 1]); }
     }
-    Z.sort((a, b) => a[0] - b[0]); let nr = 0, nm = 0; for (const [, id, d, o, maly] of Z) { if (maly ? ++nm > (mob ? 2 : 8) : ++nr > (mob ? 3 : 20)) continue; ma.add(id); if (this.V.has(id)) continue; this.pripoj(id, d, o, maly); }
-    for (const [id, q] of this.V) if (!ma.has(id)) { this.h.scene.remove(q.G); this.V.delete(id); }
+    Z.sort((a, b) => a[0] - b[0]); let nr = 0, nm = 0, nv = 0; for (const [, id, d, o, maly] of Z) { if (o.g !== undefined ? 0 : o.vrt ? ++nv > (mob ? 1 : 5) : maly ? ++nm > (mob ? 2 : 8) : ++nr > (mob ? 3 : 20)) continue; ma.add(id); if (this.V.has(id)) continue; this.pripoj(id, d, o, maly); }
+    for (const [id, q] of this.V) if (!ma.has(id)) { this.h.scene.remove(q.G); if (q.me) this.h.scene.remove(q.me); this.V.delete(id); }
   }
   let_(i, r, k) { return letMaly(i, r, k); }
+  vrt_(i, r, k) { return letVrt(i, r, k); }
   /** nové lietadlo v scéne: d = druh modelu, o = let */
-  pripoj(id, d, o, maly) { const tv = tvar(d, d.length === 2 ? (maly ? o.f : o.h % 6) : farbySpol(o.let, o.h)), G = new THREE.Mesh(tv.g, LAK); G.rotation.order = 'YXZ'; G.castShadow = false; for (const [x, y, z, r] of tv.vrt) { const m = new THREE.Mesh(KRUH, VRTULA); m.position.set(x, y, z); m.scale.setScalar(r); G.add(m); } this.h.scene.add(G); this.V.set(id, { o, G, sv: tv.sv, maly, h: o.h >>> 0, vel: !d.startsWith('m'), dl: tv.dl }); }
+  pripoj(id, d, o, maly) { const tv = tvar(d, d.length === 2 ? (maly ? o.f : o.h % 6) : farbySpol(o.let, o.h)), G = new THREE.Mesh(tv.g, LAK); G.rotation.order = 'YXZ'; G.castShadow = false; for (const [x, y, z, r] of tv.vrt) { const m = new THREE.Mesh(KRUH, VRTULA); m.position.set(x, y, z); m.scale.setScalar(r); G.add(m); } let ro = null, za = null, me = null; if (tv.rot) { ro = rotor(tv.rot); G.add(ro); } if (tv.zad) { za = rotor([tv.zad[0], tv.zad[1], tv.zad[2], tv.zad[3], 2]); za.rotation.order = 'ZXY'; za.rotation.z = Math.PI / 2; G.add(za); } if (d === 'mg' && maly) { G.add(napis()); if (!o.g) { me = menovka(); this.h.scene.add(me); } } this.h.scene.add(G); this.V.set(id, { o, G, ro, za, me, ot: tv.rot ? tv.rot[5] : 0, heli: d[0] === 'v', sp: tv.spodok, sv: tv.sv, maly, h: o.h >>> 0, vel: !d.startsWith('m'), dl: tv.dl }); }
   bod(q, t) { return q.maly ? polohaMaleho(q.o, t) : this.sn.poloha(q.o, t); }
   svetlo(x, y, z, f, a, r) { const n = this.n; if (n >= this.nS || a < 0.01) return; this.aP.setXYZ(n, x, y, z); this.aC.setXYZW(n, f[0], f[1], f[2], Math.min(1, a)); this.aR.setX(n, r); this.n++; }
   krok(dt, cam, vys) {
@@ -119,9 +166,9 @@ export class Lietadla {
     const mob = POC.uLesk.value < 0.5, c = cam.position, noc = sky.night || 0, vis = sky.vis || 40000, zak = 1 - hl(0.5, 0.82, sky.sivo || 0), tr = t - ONESK; this.n = 0; let nt = 0; this.S.material.uniforms.vys.value = vys || 1000;
     for (const q of this.V.values()) {
       const T = q.maly ? t : tr, a = this.bod(q, T), b = this.bod(q, T + 0.5) || this.bod(q, T - 0.5), G = q.G; if (!a || !b) { G.visible = false; continue; } const vp = this.bod(q, T + 0.5) ? 1 : -1;
-      this.kde(a, G.position); this.kde(b, _w).sub(G.position).multiplyScalar(vp); const p = G.position, l = Math.hypot(_w.x, _w.z), d = p.distanceTo(c); if (l > 0.01) { const y = Math.atan2(-_w.x, -_w.z); if (q.yaw !== undefined && dt > 0) { const z = Math.atan2(Math.sin(y - q.yaw), Math.cos(y - q.yaw)) / Math.max(dt, 0.001), nk = med(Math.atan(z * l * 2 / 9.81), -0.6, 0.6); q.nk = (q.nk || 0) + (nk - (q.nk || 0)) * Math.min(1, dt * 1.2); } q.yaw = y; G.rotation.set(Math.atan2(_w.y, l) + (q.vel ? 0.035 : 0.01), y, q.nk || 0); }
-      if (d < 5000) { const z = land.y(p.x, p.z, null); if (z !== null && p.y < z + 1.6) p.y = z + 1.6; } // údaj o výške má odchýlku, do zeme sa nezaborí
-      const mrak = a[2] > 2600 ? zak : 1, hm = Math.exp(-((1.73 * d / vis) ** 2)) * mrak; G.visible = mrak > 0.35; for (const m of G.children) m.visible = d < 1600; if (hm < 0.02) continue;
+      this.kde(a, G.position); this.kde(b, _w).sub(G.position).multiplyScalar(vp); const p = G.position, l = Math.hypot(_w.x, _w.z), d = p.distanceTo(c); if (q.ot && l <= 0.5) { /* visí alebo stojí */ q.yaw = q.yaw ?? (q.h % 628) / 100; const m = 1 - Math.min(1, dt * 1.2); G.rotation.set(G.rotation.x * m, q.yaw, G.rotation.z * m); q.nk = 0; } else if (l > 0.01) { const y = Math.atan2(-_w.x, -_w.z); if (q.yaw !== undefined && dt > 0) { const z = Math.atan2(Math.sin(y - q.yaw), Math.cos(y - q.yaw)) / Math.max(dt, 0.001), nk = med(Math.atan(z * l * 2 / 9.81), -0.6, 0.6); q.nk = (q.nk || 0) + (nk - (q.nk || 0)) * Math.min(1, dt * 1.2); } q.yaw = y; G.rotation.set(Math.atan2(_w.y, l) + (q.heli ? -0.09 * Math.min(1, l / 25) : q.vel ? 0.035 : 0.01), y, q.nk || 0); }
+      if (d < 5000) { const z = land.y(p.x, p.z, null); const sp = q.sp || 1.6; if (z !== null && a[3] !== undefined) { const k = hl(60, 700, a[3] * 6); p.y = (z + sp + a[3]) * (1 - k) + p.y * k; } /* pri heliporte podľa terénu hry */ if (z !== null && p.y < z + sp) p.y = z + sp; } // údaj o výške má odchýlku, do zeme sa nezaborí
+      const mrak = a[2] > 2600 ? zak : 1, hm = Math.exp(-((1.73 * d / vis) ** 2)) * mrak; G.visible = mrak > 0.35; for (const m of G.children) m.visible = d < (m === q.ro ? 3500 : 1600); if (q.ro && d < 3500) { const u = (t % 1000) * q.ot; q.ro.rotation.y = u; if (q.za) q.za.rotation.y = u * 1.7; } if (q.me) { q.me.visible = d < 3500 && G.visible; q.me.position.copy(p); q.me.position.y += 4 + d * 0.022; q.me.scale.set(d * 0.13, d * 0.0244, 1); } if (hm < 0.02) continue;
       G.updateMatrixWorld(); const s = q.sv, f = (q.h % 997) / 997, sv = (x, y, z, F, A, r) => { _v.set(x, y, z).applyMatrix4(G.matrixWorld); this.svetlo(_v.x, _v.y, _v.z, F, A * hm, r); }, [kx, ky, kz] = s.kon, fz = (t / 1.25 + f) % 1, zab = fz < 0.05 || (fz > 0.11 && fz < 0.16) ? 1 : 0, maj = (t / 1.05 + f * 3) % 1 < 0.12 ? 1 : 0, w = q.vel ? 1 : 0.5;
       const n = Math.max(noc, 0.06), z = noc > 0.15 ? noc : 0; if (z) { sv(-kx, ky, kz, RED, z * 0.9, w * 0.8); sv(kx, ky, kz, ZEL, z * 0.9, w * 0.8); sv(...s.chv, BIE, z * 0.5, w * 0.7); }
       if (zab) { sv(-kx, ky, kz, BIE, 0.35 + n, w * 2.6); sv(kx, ky, kz, BIE, 0.35 + n, w * 2.6); } if (maj) { sv(...s.vrch, RED, 0.2 + n, w * 2); if (q.vel) sv(...s.dol, RED, 0.2 + n, w * 2); }
