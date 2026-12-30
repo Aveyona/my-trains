@@ -20,19 +20,20 @@ const cela = (s) => (g, w, h) => { const r = rng(s), p = w / 33; g.fillStyle = '
 const metrovica = (S, x0, x1, z, h, { s = 2 } = {}) => { const R = rng(s); kv(S, x0 + 0.05, x1 - 0.05, F, F + h - 0.1, z - 0.42, z + 0.42, 0x6b5238); for (const [q, k] of [[PI, -1], [0, 1]]) S.obr(x1 - x0, h, 1024, q, (x0 + x1) / 2, F + h / 2, z + k * 0.5, k < 0 ? CELA : CELA2); kv(S, x0, x1, F + h - 0.1, F + h - 0.02, z - 0.49, z + 0.49, 0x9b7a50); for (let x = x0 + 0.1; x < x1; x += 0.2) { const q = 0.08 + R() * 0.035; S.b.rod([x, F + h - 0.06, z - 0.5], [x, F + h - 0.06, z + 0.5], q, R() < 0.5 ? 0x9b754f : 0x86643f, 6); } for (const x of [x0 - 0.05, x1 + 0.05]) S.b.rod([x, F - 0.3, z], [x, F + h + 0.15, z], 0.06, 0x7a5e42, 6); };
 const spolu = (S, extra) => { const o = S.von(); if (extra) for (const m of extra) o.G.add(m); return o; };
 
-// --- Rušňové depo a drevená garáž, pred ktorou stála Karčiho elektráreň. Vráta garáže sú otvorené, koľaj vchádza zo severozápadu (od -x).
+// --- Rušňové depo a drevená garáž, pred ktorou stála Karčiho elektráreň. Vráta garáže sú otvorené, cez garáž vedú do depa dve koľaje zo severozápadu (od -x), preto je širšia ako vo filme.
 export const garazBalog = {
-  nazov: 'Garáž elektrárne Čierny Balog', druh: 'garáž z filmu', p: [196572278, 487461152], os: [0.785, 0.6195], podlazia: 1, zem: 0.05, obrys: [[-8, 1.6], [0, 1.6], [0, 0], [14.5, 0], [14.5, 8.7], [0, 8.7], [0, 7.2], [-8, 7.2]], casti: [[0, 14.5, 0, 8.7], [-8, 0, 1.6, 7.2]], stropy: [[-8, 0, 1.6, 7.2, 3.6]], stred: [4, 4.3], dosah: 40, plocha: [-9, 16, -1, 10],
+  nazov: 'Garáž elektrárne Čierny Balog', druh: 'garáž z filmu', p: [196572278, 487461152], os: [0.785, 0.6195], podlazia: 1, zem: 0.05, obrys: [[-8, 0], [14.5, 0], [14.5, 8.7], [0, 8.7], [0, 6.8], [-8, 6.8]], casti: [[0, 14.5, 0, 8.7], [-8, 0, 0, 6.8]], stropy: [[-8, 0, 0, 6.8, 3.6]], stred: [4, 4.3], dosah: 40, plocha: [-9, 16, -1, 10],
   postav: (nazov, textMat) => {
     const S = stavebnica({ F: 0.1, OM: 0xcfcabd, SOK: 0x8a857b, vs: 0.5, RAM: 0xa39c8e, KR: SIN, LEM: 0x544e46, DR: 0x5f4d3c }, textMat), H = 3.7;
     S.stena(0, 14.5, 0, 8.7, H, 0xcfcabd); S.valba(0, 14.5, 0, 8.7, H, H + 4.1, { c: SIN, l: 0x544e46, pe: 0.6, h0: 1.7, h1: 1.7 }); S.komin(4.2, 4.35, H, H + 5.2, { c: 0x9d9486, w: 0.8, d: 0.6 });
     for (const [d, k] of [['N', 0], ['S', 8.7]]) for (const x of [1.9, 5.5, 9.1, 12.7]) { d === 'N' && x === 9.1 ? S.dvere(d, k, x, 1.1, 2.3) : S.okno(d, k, x, 2.1, 1.05, 1.5, { n: 2, sam: 0xe6e1d4 }); } S.okno('V', 14.5, 4.35, 2.1, 1.2, 1.5, { sam: 0xe6e1d4 });
     // drevená garáž z dosiek na trámoch, vpredu otvorená
-    const X = -8, Z0 = 1.6, Z1 = 7.2, m = (Z0 + Z1) / 2, h = 3.3, hr = 1.5, vys = (z) => h + hr * (1 - Math.abs(z - m) / ((Z1 - Z0) / 2)) - 0.06; dosky(S, 'N', Z0, X, 0, 0, h, { s: 11 }); dosky(S, 'S', Z1, X, 0, 0, h, { s: 12, diery: [[-5, -3.9, 1.4, 2.3]] }); dosky(S, 'Z', X, Z0, Z1, 3, vys, { s: 13 }); S.sedlo(0, X, 0, Z0, Z1, h, h + hr, { c: SIND, l: 0x5d564c, pe: 0.45, pr: 0.35, st0: 0, st1: 0 });
+    const X = -8, Z0 = 0, Z1 = 6.8, m = (Z0 + Z1) / 2, h = 3.3, hr = 1.5, vys = (z) => h + hr * (1 - Math.abs(z - m) / ((Z1 - Z0) / 2)) - 0.06; dosky(S, 'N', Z0, X, 0, 0, h, { s: 11 }); dosky(S, 'S', Z1, X, 0, 0, h, { s: 12, diery: [[-3.6, -2.5, 1.4, 2.3]] }); dosky(S, 'Z', X, Z0, Z1, 3, vys, { s: 13 }); S.sedlo(0, X, 0, Z0, Z1, h, h + hr, { c: SIND, l: 0x5d564c, pe: 0.45, pr: 0.35, st0: 0, st1: 0 });
     for (const z of [Z0 + 0.08, Z1 - 0.08]) for (const x of [X + 0.1, -5.3, -2.7, -0.1]) kv(S, x - 0.09, x + 0.09, -0.4, h, z - 0.09, z + 0.09, 0x5e5142); for (const x of [X + 0.1, -5.3, -2.7]) { kv(S, x - 0.08, x + 0.08, h - 0.2, h, Z0, Z1, 0x5e5142); S.b.rod([x, h - 1, Z0 + 0.1], [x, h - 0.15, Z0 + 0.95], 0.06, 0x5e5142, 5).rod([x, h - 1, Z1 - 0.1], [x, h - 0.15, Z1 - 0.95], 0.06, 0x5e5142, 5); }
-    for (const [z, k] of [[Z0, -1], [Z1, 1]]) { for (let i = 0; i < 12; i++) S.b.box(X - 0.12 - (i + 0.5) * 0.2, 1.5, z + k * (0.25 + i * 0.05), 0.185, 2.85, 0.045, DR[(i * 7) % 5], k * 0.24); for (const y of [0.6, 2.4]) S.b.box(X - 1.32, y, z + k * 0.6, 2.3, 0.14, 0.06, 0x5a4f43, k * 0.24); } // vráta dokorán
+    for (const z of [1.95, 4.75]) kv(S, -0.09, -0.02, 0.1, 3.1, z - 1.3, z + 1.3, 0x1d1a17); // koľaje vedú ďalej do depa
+    for (const [z, k] of [[Z0, -1], [Z1, 1]]) { for (let i = 0; i < 16; i++) k < 0 ? S.b.box(X - 0.12 - (i + 0.5) * 0.2, 1.5, z + k * (0.25 + i * 0.05), 0.185, 2.85, 0.045, DR[(i * 7) % 5], k * 0.24) : S.b.box(X + 0.1 + (i + 0.5) * 0.2, 1.5, z + 0.12, 0.185, 2.85, 0.045, DR[(i * 7) % 5]); for (const y of [0.6, 2.4]) k < 0 ? S.b.box(X - 1.72, y, z + k * 0.68, 3.1, 0.14, 0.06, 0x5a4f43, k * 0.24) : S.b.box(X + 1.7, y, z + 0.17, 3.1, 0.14, 0.06, 0x5a4f43); } // vráta dokorán
     S.b.rod([X - 0.1, h + 0.75, m], [X - 0.75, h + 0.75, m], 0.03, 0x3a3d3e, 6).rod([X - 0.75, h + 0.72, m], [X - 0.75, h + 0.5, m], 0.17, 0xd9d8cf, 12); S.svetla.push([X - 0.75, h + 0.48, m, 0.22, 0.22]); S.lampy.push([X - 0.75, h + 0.4, m]);
-    for (let i = 0; i < 4; i++) S.b.rod([-1.4 - i * 0.7, 0.02, Z1 - 0.65], [-1.4 - i * 0.7, 0.9, Z1 - 0.65], 0.29, [0x2f5a72, 0x7a3a2c, 0x4a5048][i % 3], 12); return spolu(S);
+    for (let i = 0; i < 4; i++) S.b.rod([-1.4 - i * 0.7, 0.02, Z1 - 0.4], [-1.4 - i * 0.7, 0.9, Z1 - 0.4], 0.29, [0x2f5a72, 0x7a3a2c, 0x4a5048][i % 3], 12); return spolu(S);
   },
 };
 
@@ -99,7 +100,7 @@ export const karcihoDvor = {
 
 // --- Sklad dreva v Prostrednej doline: hromady guľatiny, stohy metrovice, červená drevorubačská maringotka, nakladacia rampa a ohnisko.
 export const skladDreva = {
-  nazov: 'Sklad dreva Prostredná dolina', druh: 'sklad dreva z filmu', p: [195926323, 486998681], os: [0, 1], podlazia: 1, zem: 0.25, nm: 684.0, obrys: [[-32, 3], [32, 3], [32, 20], [-32, 20]], casti: [[17, 22, 12, 14.4]], stred: [0, 9], plocha: [-34, 34, 2, 21],
+  nazov: 'Sklad dreva Prostredná dolina', druh: 'sklad dreva z filmu', p: [195925536, 486998827], os: [-0.2706, 0.9627], podlazia: 1, zem: 0.25, dosah: 30, obrys: [[-32, 3], [32, 3], [32, 20], [-32, 20]], casti: [[17, 22, 12, 14.4]], stred: [0, 9], plocha: [-34, 34, 2, 21],
   postav: (nazov, textMat) => {
     const S = stavebnica({ F, OM: 0x8a3a2a, RAM: 0xd8c27a, KR: SIND }, textMat); gulatina(S, -25, 6.4, 11, 13, { s: 1 }); gulatina(S, -12.5, 6.6, 11.5, 15, { s: 2 }); gulatina(S, -24, 13.5, 12, 10, { s: 3, r: 0.2 }); gulatina(S, -9.5, 14.2, 10, 9, { s: 4, r: 0.21 }); gulatina(S, 1.5, 6, 10, 7, { s: 5, r: 0.22, v: 3 });
     for (const [a, b, z, h, s] of [[8.5, 15, 5, 1.9, 1], [15.4, 22, 5, 2.1, 2], [22.4, 29, 5, 1.7, 3], [8.5, 15, 6.7, 1.7, 4], [15.4, 22, 6.7, 1.9, 5], [24, 30.5, 12, 1.9, 6], [24, 30.5, 13.6, 1.6, 7]]) metrovica(S, a, b, z, h, { s });
@@ -126,10 +127,10 @@ export const chataLazy = {
 
 // --- Horáreň na Šalingu: tmavý zrub so stanovou plechovou strechou a zelenými oknami.
 export const horarenSaling = {
-  nazov: 'Horáreň Šaling', druh: 'horáreň z filmu', p: [197621700, 487344300], os: [0.93, 0.37], podlazia: 1, zem: 0.25, nm: 649.0, obrys: [[0, 0], [13, 0], [13, 11], [0, 11]], casti: [[0, 13, 0, 11]], stred: [6.5, 5.5], plocha: [-3, 16, -5, 13],
+  nazov: 'Horáreň Šaling', druh: 'horáreň z filmu', p: [197621323, 487345349], os: [0.52, 0.8542], podlazia: 1, zem: 0.25, nm: 649.0, obrys: [[0, 0], [13, 0], [13, 11], [0, 11]], casti: [[0, 13, 0, 11]], stred: [6.5, 5.5], plocha: [-3, 16, -2.6, 13],
   postav: (nazov, textMat) => {
     const S = stavebnica({ F, RAM: 0x4f7a5c, KR: 0xb9b193, DR: 0x4a3a2b }, textMat), H = F + 3.3; kv(S, -0.15, 13.15, -0.8, F + 0.45, -0.15, 11.15, 0x8b867d); zrub(S, 0, 13, 0, 11, F + 0.45, H, { s: 81, P: [0x32281f, 0x3b2f25, 0x2b231c] }); S.valba(0, 13, 0, 11, H, H + 4.3, { c: 0xb9b193, l: 0x8d876f, pe: 0.9, h0: 5.8, h1: 5.8 }); S.komin(6.5, 5.5, H + 3.8, H + 5.4, { c: 0xb2ab9b, w: 0.8 });
-    for (const x of [2, 4.9, 8.2, 11]) S.okno('N', -0.1, x, F + 1.9, 0.95, 1.4, { c: 0x4f7a5c, sam: 0xe6e2d2 }); for (const z of [2.5, 8.5]) for (const [d, k] of [['Z', -0.1], ['V', 13.1]]) S.okno(d, k, z, F + 1.9, 0.95, 1.4, { c: 0x4f7a5c, sam: 0xe6e2d2 }); S.dvere('V', 13.1, 5.5, 1.1, 2.1, { y: F + 0.35 }); kv(S, 13.1, 14.4, 0, F + 0.35, 4.6, 6.4, 0x8b867d); S.dvere('S', 11.1, 6.5, 1, 2, { y: F + 0.35 }); plot(S, [[-2.6, -4.5], [5, -4.5]], { h: 1.2, s: 82 }); plot(S, [[8, -4.5], [15.6, -4.5]], { h: 1.2, s: 83 }); gulatina(S, 4, 12.6, 6, 6, { s: 9 }); return spolu(S);
+    for (const x of [2, 4.9, 8.2, 11]) S.okno('N', -0.1, x, F + 1.9, 0.95, 1.4, { c: 0x4f7a5c, sam: 0xe6e2d2 }); for (const z of [2.5, 8.5]) for (const [d, k] of [['Z', -0.1], ['V', 13.1]]) S.okno(d, k, z, F + 1.9, 0.95, 1.4, { c: 0x4f7a5c, sam: 0xe6e2d2 }); S.dvere('V', 13.1, 5.5, 1.1, 2.1, { y: F + 0.35 }); kv(S, 13.1, 14.4, 0, F + 0.35, 4.6, 6.4, 0x8b867d); S.dvere('S', 11.1, 6.5, 1, 2, { y: F + 0.35 }); plot(S, [[-2.6, -2.3], [5, -2.3]], { h: 1.2, s: 82 }); plot(S, [[8, -2.3], [15.6, -2.3]], { h: 1.2, s: 83 }); gulatina(S, 4, 12.3, 6, 5, { s: 9 }); return spolu(S);
   },
 };
 

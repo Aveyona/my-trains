@@ -76,11 +76,44 @@ function male(k, f) {
   return { g: b.build(), vrt: t.kl ? [] : [[0, -0.05, n0 - 0.2, 0.95]], sv: { kon: [S / 2, y + S * 0.012, kz + 0.4], chv: [0, 0.2, k0], vrch: [0, 1.42, k0 - 0.35], dol: [0, -r, 0.2], pred: [0.2, -r * 0.4, n0] }, dl: L };
 }
 
+/** vrtuľníky: 1 malý (R44), 2 stredný (EC135, Bell 429), 3 veľký (Mi-17, AW139); rz = polomer rotora, n = počet listov */
+const VRTULNIKY = { 1: { L: 9, r: 0.66, rz: 5, n: 2 }, 2: { L: 10.4, r: 0.86, rz: 5.2, n: 4 }, 3: { L: 17, r: 1.3, rz: 8.4, n: 5 } };
+const FARBYV = [[0xc8261c, 0xf2c81e], [0xf3f4f2, 0x1f4fa3], [0x1f3a5c, 0xd9dcde], [0xf3f4f2, 0xc8261c], [0x2a2e33, 0xe07b18], [0xf2c81e, 0x23272b]];
+function vrtulnik(k, f) {
+  const t = VRTULNIKY[k], { r, L } = t, b = new Builder(), [A, P] = FARBYV[f % FARBYV.length], zc = L - L * 0.3, g = (x, y, z, sx, sy, sz, c) => b.geo(new THREE.SphereGeometry(1, 16, 10), c, new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z));
+  g(0, 0, -r * 0.4, r * 1.02, r * 1.05, r * 2.35, A); g(0, r * 0.12, -r * 1.0, r * 0.97, r * 0.88, r * 1.78, SKLO); b.box(0, r * 1.05, r * 0.4, r * 1.0, r * 0.5, r * 2.2, P); b.box(0, -r * 0.35, r * 0.1, r * 2.02, r * 0.18, r * 2.1, P);
+  b.rod([0, r * 0.35, r * 1.1], [0, r * 0.6, zc], r * 0.24, A, 10); plocha(b, [0, r * 0.5, zc - r * 1.1, r * 1.3, 0.1], [0, r * 0.5 + r * 1.7, zc + r * 0.1, r * 0.8, 0.07], P); for (const s of [-1, 1]) { plocha(b, [0, r * 0.55, zc - r * 2.2, r * 0.7, 0.07], [s * r * 1.35, r * 0.55, zc - r * 2.2, r * 0.6, 0.05], P);
+    if (k > 2) { b.rod([s * r * 0.9, -r * 0.5, r * 1.2], [s * r * 1.25, -r * 1.35, r * 1.2], 0.09, SIVA, 6).rod([s * r * 1.15, -r * 1.35, r * 1.2], [s * r * 1.35, -r * 1.35, r * 1.2], 0.4, TMAVA, 12); } else { b.rod([s * r * 1.15, -r * 1.55, -r * 2], [s * r * 1.15, -r * 1.55, r * 1.5], 0.045, TMAVA, 6); for (const z of [-r * 1.1, r * 0.8]) b.rod([s * r * 1.15, -r * 1.55, z], [s * r * 0.6, -r * 0.6, z], 0.04, TMAVA, 6); } }
+  b.rod([0, r * 1.2, 0], [0, r * 1.85, 0], 0.08, TMAVA, 8); const vb = -r * (k > 2 ? 1.65 : 1.6);
+  return { g: b.build(), vrt: [], rot: [0, r * 1.85, 0, t.rz, t.n, 26], zad: [r * 0.16, r * 1.75, zc + r * 0.5, r * 1.0], spodok: -vb, sv: { kon: [r * 1.35, r * 0.55, zc - r * 2], chv: [0, r * 2.1, zc + r * 0.6], vrch: [0, r * 1.4, r * 1.2], dol: [0, -r * 1.1, 0], pred: [0, -r * 0.6, -r * 2.2] }, dl: L };
+}
+const NAPIS = 'milan bez mapy'; let NAP = null, STI = null;
+const platno = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const pisz = (x, w, h, v) => { x.font = `900 ${v}px "Barlow Condensed", Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(NAPIS, w / 2, h / 2 + v * 0.04, w * 0.94); };
+/** nápis na oboch bokoch a zospodu trupu vírnika */
+export const napis = () => { if (!NAP) { const B = new Builder(), uv = [], q = (a, b, c, d) => { B.quad(a, b, c, d, 0xffffff); uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); }; q([-0.56, -0.12, -1.3], [-0.56, -0.12, 1.0], [-0.56, 0.26, 1.0], [-0.56, 0.26, -1.3]); q([0.56, -0.12, 1.0], [0.56, -0.12, -1.3], [0.56, 0.26, -1.3], [0.56, 0.26, 1.0]); q([-0.24, -0.62, 1.1], [-0.24, -0.62, -1.3], [0.24, -0.62, -1.3], [0.24, -0.62, 1.1]); const g = B.build(); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.userData.hned = 1; NAP = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: platno(512, 84, (x) => { x.fillStyle = '#f6c51c'; x.fillRect(0, 0, 512, 84); x.fillStyle = '#16191c'; pisz(x, 512, 84, 72); }) })); } return NAP.clone(); };
+/** menovka nad vedúcim vírnikom, aby sa skupina dala spoznať aj zo zeme */
+export const menovka = () => { STI = STI || new THREE.SpriteMaterial({ map: platno(512, 96, (x) => { x.fillStyle = 'rgba(16,21,15,.72)'; x.beginPath(); x.roundRect(4, 4, 504, 88, 24); x.fill(); x.fillStyle = '#ffd84a'; pisz(x, 512, 96, 64); }), transparent: true, depthWrite: false, fog: false }); const s = new THREE.Sprite(STI); s.renderOrder = 6; return s; };
+/** vírnik: kabína pre dvoch za sebou, voľný rotor, tlačná vrtuľa vzadu a dvojitý chvost */
+function virnik(f) {
+  const b = new Builder(), A = [0xf6c51c, 0xf3f4f2, 0xc8261c][f % 3], P = 0x23272b;
+  trup(b, [[-2.1, 0.08, -0.22], [-1.8, 0.34, -0.15], [-1.2, 0.5, -0.05], [0.2, 0.52, -0.02], [1.0, 0.4, 0.05], [1.5, 0.22, 0.12]], 12, A, A); b.geo(new THREE.SphereGeometry(1, 14, 8), SKLO, new THREE.Matrix4().makeScale(0.44, 0.62, 1.15).setPosition(0, 0.42, -0.55));
+  b.box(0, 1.15, 0.55, 0.12, 1.7, 0.24, P, 0, 0.1).box(0, 0.2, 1.25, 0.6, 0.5, 0.6, P); b.rod([0, -0.4, 0.8], [0, -0.3, 3.1], 0.06, P, 8); for (const s of [-1, 1]) { plocha(b, [s * 0.75, -0.4, 2.65, 0.75, 0.06], [s * 0.8, 0.85, 2.85, 0.5, 0.05], A); plocha(b, [0, -0.3, 2.65, 0.7, 0.05], [s * 0.78, -0.3, 2.65, 0.7, 0.05], P); b.rod([s * 0.3, -0.4, 0.5], [s * 0.95, -0.88, 0.6], 0.045, P, 6).rod([s * 0.88, -0.9, 0.6], [s * 1.02, -0.9, 0.6], 0.2, TMAVA, 12); } plocha(b, [0, -0.3, 2.7, 0.8, 0.06], [0, 0.95, 2.95, 0.5, 0.05], A);
+  b.rod([0, -0.45, -1.4], [0, -0.85, -1.45], 0.04, P, 6).rod([-0.06, -0.9, -1.45], [0.06, -0.9, -1.45], 0.18, TMAVA, 12);
+  return { g: b.build(), vrt: [[0, 0.3, 1.75, 0.86]], rot: [0, 2.02, 0.65, 4.3, 2, 17], spodok: 1.1, sv: { kon: [0.95, -0.5, 0.6], chv: [0, 0.95, 3.2], vrch: [0, 2.1, 0.65], dol: [0, -0.6, 0], pred: [0, -0.2, -2.1] }, dl: 5.2 };
+}
+const ROTORY = new Map(), DISK = new THREE.MeshBasicMaterial({ color: 0x1a1d20, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false });
+/** otáčajúci sa rotor: listy a priehľadný kruh v jednom vrchole, r = [x, y, z, polomer, listy, otáčky rad/s] */
+export function rotor([x, y, z, R, n]) {
+  const k = R + '|' + n; let q = ROTORY.get(k); if (!q) { const b = new Builder(); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; b.box(Math.cos(a) * R * 0.52, 0, -Math.sin(a) * R * 0.52, R * 0.96, 0.03, R * 0.052, TMAVA, a); } q = [b.build(), new THREE.CircleGeometry(R, 32).rotateX(-Math.PI / 2)]; for (const g of q) g.userData.hned = 1; ROTORY.set(k, q); }
+  const m = new THREE.Mesh(q[0], LAK), d = new THREE.Mesh(q[1], DISK); m.add(d); m.position.set(x, y, z); return m;
+}
+
 const HOTOVE = new Map();
 /** hotový tvar podľa kľúča; typ z TYPY + farby spoločnosti, alebo 'm' + druh malého + číslo farby */
 export function tvar(typ, c) {
   const k = typ + '|' + (typeof c === 'number' ? c : Object.values(c).join()); let t = HOTOVE.get(k); if (t) return t;
-  t = typ[0] === 'm' && MALE[typ[1]] && typ.length === 2 ? male(typ[1], c) : dopravne(TYPY[typ], c); t.g.userData.hned = 1; HOTOVE.set(k, t); return t;
+  t = typ === 'mg' ? virnik(c) : typ[0] === 'v' && VRTULNIKY[typ[1]] ? vrtulnik(typ[1], c) : typ[0] === 'm' && MALE[typ[1]] && typ.length === 2 ? male(typ[1], c) : dopravne(TYPY[typ], c); t.g.userData.hned = 1; HOTOVE.set(k, t); return t;
 }
 
 const V = { chvost: 0x24408e };
@@ -89,10 +122,11 @@ const SPOL = { RYR: { chvost: 0x10275c, spodok: BIELA, konce: 0xf1c933 }, RYS: {
 const INE = [V, { chvost: 0xb3262b }, { chvost: 0x1f7a63 }, { chvost: 0x39424c }, { chvost: 0x2f7fc1 }, { chvost: 0xd9822b }];
 export const farbySpol = (let_, h) => SPOL[(let_ || '').slice(0, 3)] || INE[h % INE.length];
 
-/** druh modelu podľa kódu typu ICAO; null = nekresliť (vrtuľníky, balóny, vojenské a pozemné) */
+/** druh modelu podľa kódu typu ICAO; null = nekresliť (balóny a pozemné) */
 export function druhTypu(t, vys, kmh) {
   t = (t || '').toUpperCase();
-  if (/^(EC|H\d|AS\d|A109|A119|A139|A169|A189|B06|B407|B412|B429|BK11|R22|R44|R66|MI\d|S76|UH|S92|G2CA|BALL|DRON|GYRO|GND|TWR)/.test(t)) return null;
+  if (/^(BALL|DRON|GND|TWR|SHIP|ULTR)/.test(t)) return null; if (/^(GYRO|MTO|CAVA|CALI)/.test(t)) return 'mg';
+  if (/^(R22|R44|R66|G2CA|H269|B06|B47|EN28|EN48|EXEC|ALO2|H500)$/.test(t)) return 'v1'; if (/^(MI\d|A139|A149|A169|A189|H60|S70|S76|UH60|S92|AS32|EC25|EC75|B412|B212|UH1|NH90|H47|KA\d)/.test(t)) return 'v3'; if (/^(EC\d|H1[2346]\d|AS\d\d$|A109|A119|B407|B429|B430|B505|B222|BK11|ALO3|GAZL|MD\d\d$|MD60|LAMA)/.test(t)) return 'v2';
   if (/^(A321|A21N|B739|B39M|B3XM|B752|B753)$/.test(t)) return 'uzkyDlhy';
   if (/^(A318|A319|A320|A19N|A20N|B73\d|B37M|B38M|B73|BCS1|BCS3|MD8|MD9|C919)/.test(t)) return 'uzky';
   if (/^(A30|A31|A33|A35|A3ST|A337|B76|B77|B78)/.test(t)) return 'siroky';

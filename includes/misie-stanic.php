@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Stanice, ktorých misie odomyká podiel: kto 'ja' = vlastný podiel, 'niekto' = stačí podiel ktoréhokoľvek hráča; id = misie z administrácie, dvaja = tie, ktoré sa hrajú vo dvojici. */
 const MYTN_MISIE_PODIEL = array(
 	'Čierny Balog'      => array( 'n' => 'Karčiho misie', 'kto' => 'ja', 'id' => array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4' ), 'dvaja' => array() ),
-	'Liptovský Mikuláš' => array( 'n' => 'Opravárske misie', 'kto' => 'niekto', 'id' => array(), 'dvaja' => array() ),
+	'Liptovský Mikuláš' => array( 'n' => 'Opravárske misie', 'kto' => 'niekto', 'id' => array( 'hmik1', 'hmik2', 'hmik3', 'hmik4', 'hmik5', 'hmik6' ), 'dvaja' => array( 'hmik4', 'hmik5', 'hmik6' ) ),
 );
 
 /** Je stanica v sieti hry? */
@@ -27,8 +27,8 @@ function mytn_misie_stanic() {
 	foreach ( MYTN_MISIE_PODIEL as $st => $q ) {
 		$m = array();
 		foreach ( $q['id'] as $id ) {
-			if ( ! empty( $H[ $id ]['zap'] ) && ( $H[ $id ]['zac'] ?? '' ) === $st ) {
-				$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => in_array( $id, $q['dvaja'], true ) ? 2 : 1, 'eur' => (int) $H[ $id ]['eur'] ?: null, 'druh' => 'pribeh' );
+			if ( ! empty( $H[ $id ]['zap'] ) && mytn_misie_st( $H[ $id ]['zac'] ?? '' ) ) { // začínať môže aj v inej stanici na trati
+				$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => in_array( $id, $q['dvaja'], true ) ? 2 : 1, 'eur' => (int) $H[ $id ]['eur'] ?: null, 'druh' => 'pribeh' ) + ( $H[ $id ]['zac'] === $st ? array() : array( 'zo' => $H[ $id ]['zac'] ) );
 			}
 		}
 		$o[] = array( 'st' => $st, 'n' => $q['n'], 'kto' => $q['kto'], 'kde' => 'Hrať, Jazda online', 'm' => $m );
@@ -78,7 +78,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 			$id   = (string) ( $m['id'] ?? '' );
 			$prec = (string) ( $m['pod'] ?? ( $s['pod'] ?? '' ) );
 			$prec = $ok && '' === $prec && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : $prec;
-			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1 );
+			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => trim( ( $m['t'] ?? '' ) . ( empty( $m['zo'] ) ? '' : ' Začína sa v stanici ' . $m['zo'] . '.' ) ), 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1 );
 			$ma[ $id ] = 1;
 		}
 	}

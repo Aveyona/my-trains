@@ -42,6 +42,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 | `src/stromy.js` | modely 22 druhov stromov: kmeň, konáre, kôra, listy podľa druhu a ročného obdobia |
 | `src/les.js`, `assets/les/` | aké druhy stromov rastú v lese podľa Atlasu krajiny SR (vytvára `tools/les.py`) |
 | `src/okraj.js`, `assets/okraj/` | okolie trate podľa skutočnosti: garáže, paneláky, haly, maštale, chatky, ploty, múry, stromoradia a sady do 140 m od koľají (vytvára `tools/okraj.py`) |
+| `src/arealy-povrch.js`, `assets/arealy/` | povrch areálov do 150 m od koľají (tráva, asfalt, betón, hlina) podľa Ortofotomozaiky SR © GKÚ Bratislava, NLC (vytvára `tools/arealy-plochy.py`) |
 | `src/vystrazne.js` | červené svetlá na komínoch a vysielačoch: blikajúce a stále svietiace |
 | `src/vysielace.js`, `assets/vysielace.json` | vysielače a stožiare mobilných sietí celého Slovenska (vytvára `tools/vysielace.py`) |
 | `src/zvierata.js`, `src/modely/zvierata/` | zvieratá: kde sa pasú a čo robia; tvary tiel vytvára `tools/zvierata.mjs`, srsť a pohyb počíta grafická karta |

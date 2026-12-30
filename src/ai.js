@@ -136,7 +136,7 @@ export class AiVlaky {
         if (p.stoji && rate && ja && T.Z[p.i + (p.i ? 0 : 0)] && p.i < T.Z.length - 1) { const u = this.trate.u[(this.trate.t[T.id % 10000] || [])[p.i]]; if (u) for (let k = 2; k < u.length; k += 2) { const e = u[k] >> 1, sg = u[k] & 1 ? -1 : 1, r = ja.M.get(e); if (this.ob.has(T.id) && this.ob.get(T.id).povodne.some((q) => q[0] === e)) continue; if ((r && r[2] * ja.sm === -sg && Math.abs(S.v) > 0.5) || (Math.abs(S.v) > 1 && moja.get(e) === -sg)) { rate = 0; break; } } }
       }
       if (!p.havaria && !this.volno) { // zhlavie, cez ktoré má cestu hráč alebo iný vlak
-        const kam = this.zhl.vlak(T.id, d, g.vs === undefined ? p.v : g.vs, g.V.len, p.stoji, Math.min(1, ub / 1000)); if (kam < 0 && kam !== null) { g.novy = 1; g.t = null; for (let k = O.length - 1; k >= 0; k--) if (O[k].id === T.id) O.splice(k, 1); this.skryte.set(T.id, t + (kam === -1 ? 6e5 : 15000)); if (kam === -1) this.off.delete(T.id); this.vidno(g, false); continue; }
+        const kam = this.zhl.vlak(T.id, d, g.vs === undefined ? p.v : g.vs, g.V.len, p.stoji, Math.min(1, ub / 1000), p.stoji && !p.havaria ? p.este : 0); if (kam < 0 && kam !== null) { g.novy = 1; g.t = null; for (let k = O.length - 1; k >= 0; k--) if (O[k].id === T.id) O.splice(k, 1); this.skryte.set(T.id, t + (kam === -1 ? 6e5 : 15000)); if (kam === -1) this.off.delete(T.id); this.vidno(g, false); continue; }
         if (kam !== null) { if (p.stoji) { if (kam < 300) rate = 0; } else { const vm = Math.sqrt(2 * 0.62 * Math.max(0, kam - 2)); if (vm < p.v * rate) rate = vm / p.v; } }
       }
       if (!p.havaria) {
