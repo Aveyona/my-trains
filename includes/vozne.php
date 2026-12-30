@@ -25,6 +25,34 @@ function mytn_odtiahnute( $now ) {
 	} ) );
 }
 
+/** Vlaky z grafikonu, ktoré stiahol správca: array( vlak, čas ), do toho času vlak ešte dôjde do stanice. */
+function mytn_stiahnute( $now ) {
+	$o = get_transient( 'mytn_stiahnute' );
+	return array_values( array_filter( is_array( $o ) ? $o : array(), function ( $q ) use ( $now ) {
+		return $q[1] > $now - DAY_IN_SECONDS * 1000;
+	} ) );
+}
+
+/** Správca stiahne vlak z grafikonu z trate. Vlak, ktorý vedie hráč alebo naňho čaká, sa stiahnuť nedá. */
+function mytn_stiahni( $gvd, $cas, $now ) {
+	global $wpdb;
+	if ( ! current_user_can( 'manage_options' ) || $gvd % 10000 >= MYTN_VLASTNE || ! mytn_gvd( $gvd ) || in_array( $gvd, array_column( mytn_nejazdia( $now ), 0 ), true ) ) {
+		return false;
+	}
+	if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE gvd = %d AND stav = 'ide' AND start > %d LIMIT 1", $gvd, $now - 43200000 ) ) ) { // phpcs:ignore WordPress.DB
+		return false;
+	}
+	$o   = mytn_stiahnute( $now );
+	$o[] = array( $gvd, max( $now + 5000, min( $now + 10800000, $cas ) ) );
+	set_transient( 'mytn_stiahnute', array_slice( $o, -100 ), DAY_IN_SECONDS );
+	return true;
+}
+
+/** Všetky vlaky z grafikonu, ktoré už nejazdia: odtiahnuté hráčmi aj stiahnuté správcom. */
+function mytn_nejazdia( $now ) {
+	return array_merge( mytn_odtiahnute( $now ), mytn_stiahnute( $now ) );
+}
+
 /** Prázdne vlaky zo staníc (assets/odstavene.json), ktoré si niekto vzal: číslo => array( čas, hráč ). Po dni sa objaví nový. */
 function mytn_stanicne_vzate( $now ) {
 	$o = get_transient( 'mytn_stanicne' );
@@ -255,7 +283,7 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 		if ( ! mytn_gvd( $id ) ) {
 			return new WP_Error( 'vozne', 'Taký vlak dnes nejazdí.', array( 'status' => 404 ) );
 		}
-		if ( in_array( $id, array_column( $o, 0 ), true ) ) {
+		if ( in_array( $id, array_column( mytn_nejazdia( $now ), 0 ), true ) ) {
 			return new WP_Error( 'vozne', 'Tento vlak už odtiahol iný rušeň.', array( 'status' => 409 ) );
 		}
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE gvd = %d AND stav = 'ide' LIMIT 1", $id ) ) ) { // phpcs:ignore WordPress.DB
