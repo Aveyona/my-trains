@@ -44,9 +44,9 @@ for (const [n, vp, tel] of [['pc', { width: 1920, height: 1080 }], ['notebook', 
   const tuk = async () => { const q = await g.locator('.mt-map canvas').boundingBox(); await g.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await g.waitForTimeout(1500); };
   await tuk(); await vzad(); ok(n + ': Vzad z veľkej mapy ide na mapku', [await mod(), await otazka()], ['0', false]);
   await g.evaluate(() => { const M = MYTN, O = M.online; O.sync = async () => 0; O.posli = () => 0; M.S.online = true; O.hraci = [{ id: 1, meno: 'Skuska', ur: 3, rezim: 'online', d: { x: 19.41, y: 49.1, a: 1.5, v: 20, vlak: 'Pn 48121', mes: 0, stoji: -1, st: 0, ciel: 5, voz: ['B'], rus: '350' } }]; });
-  const hraci = () => g.locator('.mt-mapa').isVisible(); await tuk(); ok(n + ': online mapka otvorí mapu hráčov s mojím vlakom', [await hraci(), await g.evaluate(() => MYTN.online.map.classList.contains('hraci') && MYTN.online.vyb)], [true, 1]); await krok(4); await foto('hraci');
+  const hraci = () => g.locator('.mt-mapa').isVisible(); await tuk(); ok(n + ': online mapka otvorí mapu vlakov s mojím vlakom', [await hraci(), await g.evaluate(() => MYTN.online.map.classList.contains('hraci') && MYTN.online.vyb)], [true, 1]); await krok(4); await foto('hraci');
   ok(n + ': tlačidlo Okolie vlaku je v obraze', await g.evaluate(() => { const r = document.querySelector('.mt-okv').getBoundingClientRect(), z = document.querySelector('[data-o=zavri]').getBoundingClientRect(); return r.width > 40 && r.left >= 0 && r.right <= innerWidth && !(r.right > z.left && r.left < z.right && r.bottom > z.top && r.top < z.bottom); }));
-  await vzad(); ok(n + ': Vzad z mapy hráčov ide do jazdy', [await hraci(), await mod(), await g.evaluate('MYTN.S.run'), await otazka()], [false, '0', true, false]);
+  await vzad(); ok(n + ': Vzad z mapy vlakov ide do jazdy', [await hraci(), await mod(), await g.evaluate('MYTN.S.run'), await otazka()], [false, '0', true, false]);
   await tuk(); await klik('.mt-okv'); ok(n + ': Okolie vlaku otvorí podrobnú mapu', [await hraci(), await mod()], [false, '1']); await vzad(); await vzad(); ok(n + ': až potom otázka na menu', await otazka()); await klik('.mt-vz [data-v=zostan]');
   await klik('.t1'); ok(n + ': hlavné menu', await g.locator('.mt-hm').isVisible()); ok(n + ': bez chýb', chyby, []); await c.close();
 }
