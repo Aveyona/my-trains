@@ -22,6 +22,7 @@ require_once MYTN_DIR . 'includes/supravy.php';
 require_once MYTN_DIR . 'includes/depo.php';
 require_once MYTN_DIR . 'includes/peniaze.php';
 require_once MYTN_DIR . 'includes/garaz.php';
+require_once MYTN_DIR . 'includes/znacky.php'; // vlastné značky na vozidlá
 require_once MYTN_DIR . 'includes/pozemky.php'; // vlastné depá hráčov
 require_once MYTN_DIR . 'includes/podiely.php'; // podiely hráčov v staniciach
 require_once MYTN_DIR . 'includes/sypky.php'; // obilné silá hráčov

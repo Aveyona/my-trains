@@ -35,7 +35,7 @@ export const VYBER = {
     D.onchange = (ev) => { S.set(ev.target.hasAttribute('data-mr') ? 'mjrus' : 'mjsupr', ev.target.value); { const q = ev.target.hasAttribute('data-ms') && U.find((x) => x.id === ev.target.value); if (q && q.rus && R.some((r) => r.id === q.rus)) S.set('mjrus', q.rus); /* súprava má vlastný rušeň */ } znova(); };
   },
   /** misia s vlastným rušňom alebo vozňami, ak si ich hráč zvolil */
-  sVlastnym(q) { const r = this.vlastnyRus(), v = this.vlastneVozy(this.vy.typ), n = { ...q }; if (r) { n.rus = r; n.pridel = 0; } if (jeVozen(n.rus)) n.voz = []; else if (v && q.druh !== 'rusen') { n.voz = v; delete n.prace; if (q.druh === 'naklad') n.co = nakladVlaku(v) || q.co; } return n; },
+  sVlastnym(q) { if (q.vl) return { ...q }; /* misia má presne určený vlak, hráč dá naň len svoj vzhľad */ const r = this.vlastnyRus(), v = this.vlastneVozy(this.vy.typ), n = { ...q }; if (r) { n.rus = r; n.pridel = 0; } if (jeVozen(n.rus)) n.voz = []; else if (v && q.druh !== 'rusen') { n.voz = v; delete n.prace; if (q.druh === 'naklad') n.co = nakladVlaku(v) || q.co; } return n; },
   /** servisné jazdy sa dajú ísť aj bez vozňov: prepínač k misiám a k vlakom z trate */
   vozneServis(T, znova) { if (this.vy.typ !== 'servis') return; const b = document.createElement('label'), n = this.h.store.get('jbezv', 0); b.innerHTML = `Vozne <select data-bv><option value="0">Podľa misie</option><option value="1"${n ? ' selected' : ''}>Bez vozňov, len vozidlo</option></select>`; T.prepend(b); b.firstElementChild.onchange = (e) => { this.h.store.set('jbezv', +e.target.value); znova(); }; },
   /** pole na hľadanie stanice */

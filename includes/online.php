@@ -151,7 +151,14 @@ function mytn_poloha_clean( $d ) {
 			$voz[] = $v;
 		}
 	}
+	$vz = array(); // vlastný vzhľad v misii: typ vozidla => kód kúpeného kusu, ktorého farby má
+	foreach ( is_array( $d['vz'] ?? null ) ? array_slice( $d['vz'], 0, 12, true ) : array() as $k => $v ) {
+		if ( preg_match( '/^[A-Za-z0-9]{1,12}$/D', (string) $k ) && is_string( $v ) && preg_match( '/^[A-Za-z0-9]{3,22}$/D', $v ) && mytn_garaz_cislo( $v ) ) {
+			$vz[ $k ] = $v;
+		}
+	}
 	return array(
+		'vz'   => (object) $vz,
 		'e'    => (int) $n( 'e', 0, 1e7, 0 ),
 		's'    => $n( 's', 0, 1e6 ),
 		'd'    => $n( 'd', -1, 1, 0 ) < 0 ? -1 : 1,

@@ -5,7 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'admin_menu', function () {
-	add_submenu_page( 'my-trains', 'My Trains: Vozidlá hráčov', 'Vozidlá hráčov', 'manage_options', 'my-trains-garaz', 'mytn_admin_garaz' );
+	$n = mytn_znacky_caka();
+	add_submenu_page( 'my-trains', 'My Trains: Vozidlá hráčov', 'Vozidlá hráčov' . ( $n ? ' <span class="awaiting-mod">' . $n . '</span>' : '' ), 'manage_options', 'my-trains-garaz', 'mytn_admin_garaz' );
 } );
 
 add_action( 'admin_post_mytn_garaz_cisti', function () {
@@ -25,6 +26,43 @@ add_action( 'admin_post_mytn_garaz_cisti', function () {
 	exit;
 } );
 
+add_action( 'admin_post_mytn_znacka', function () {
+	$id = (int) ( $_POST['id'] ?? 0 );
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_znacka_' . $id ) ) {
+		wp_die( 'Na toto nemáš oprávnenie.' );
+	}
+	mytn_znacka_rozhodni( $id, 'ok' === ( $_POST['co'] ?? '' ) ? 1 : 2 );
+	wp_safe_redirect( admin_url( 'admin.php?page=my-trains-garaz&zn=1' ) );
+	exit;
+} );
+
+/** Značky, ktoré si hráči nahrali: najprv tie, čo čakajú. */
+function mytn_admin_znacky() {
+	global $wpdb;
+	$L = (array) $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}mytn_znacky ORDER BY stav = 0 DESC, id DESC LIMIT 60" ); // phpcs:ignore WordPress.DB
+	if ( ! $L ) {
+		return;
+	}
+	?>
+	<h2>Značky hráčov <?php $n = mytn_znacky_caka(); echo $n ? '(' . (int) $n . ' čaká na schválenie)' : ''; ?></h2>
+	<p>Vlastné obrázky na vozidlá. Kým značku neschváliš, vidí ju len jej autor. Zamietnutá zmizne z vozidiel a hráčovi sa vrátia herné peniaze.</p>
+	<table class="widefat striped"><thead><tr><th>Značka</th><th>Názov</th><th>Hráč</th><th>Stav</th><th></th></tr></thead><tbody>
+	<?php foreach ( $L as $r ) : $s = (int) $r->stav; ?>
+		<tr>
+			<td><img alt="" width="96" style="background:#8a8f98;padding:4px" src="data:image/png;base64,<?php echo esc_attr( $r->obr ); ?>"></td>
+			<td><?php echo esc_html( $r->nazov ); ?></td>
+			<td><?php echo esc_html( mytn_meno( (int) $r->user_id ) ); ?></td>
+			<td><?php echo esc_html( array( 'Čaká', 'Schválená', 'Zamietnutá' )[ $s ] ?? '' ); ?></td>
+			<td><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mytn_znacka"><input type="hidden" name="id" value="<?php echo (int) $r->id; ?>"><?php wp_nonce_field( 'mytn_znacka_' . (int) $r->id ); ?>
+				<?php if ( 1 !== $s ) : ?><button class="button button-primary" name="co" value="ok">Schváliť</button><?php endif; ?>
+				<?php if ( 2 !== $s ) : ?><button class="button" name="co" value="nie">Zamietnuť</button><?php endif; ?></form></td>
+		</tr>
+	<?php endforeach; ?>
+	</tbody></table>
+	<h2>Kúpené vozidlá</h2>
+	<?php
+}
+
 function mytn_admin_garaz() {
 	global $wpdb;
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -38,6 +76,10 @@ function mytn_admin_garaz() {
 		<?php if ( isset( $_GET['ok'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 			<div class="notice notice-success"><p>Nápisy a kresby sú zmazané.</p></div>
 		<?php endif; ?>
+		<?php if ( isset( $_GET['zn'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+			<div class="notice notice-success"><p>Rozhodnutie o značke je uložené.</p></div>
+		<?php endif; ?>
+		<?php mytn_admin_znacky(); ?>
 		<table class="widefat striped"><thead><tr><th>Hráč</th><th>Vozidlo</th><th>Názov</th><th>Nápisy</th><th>Kresby</th><th></th></tr></thead><tbody>
 		<?php foreach ( $L as $r ) : ?>
 			<?php
@@ -50,7 +92,7 @@ function mytn_admin_garaz() {
 				<td><?php echo esc_html( $c ); ?></td>
 				<td><?php echo esc_html( $d['m'] ?? '' ); ?></td>
 				<td><?php echo esc_html( implode( ' · ', array_filter( array_column( $v, 'w' ) ) ) ); ?></td>
-				<td><?php echo esc_html( (string) count( array_filter( $v, function ( $q ) { return in_array( $q['t'], array( 'graf', 'sprej' ), true ); } ) ) ); ?></td>
+				<td><?php echo esc_html( (string) count( array_filter( $v, function ( $q ) { return in_array( $q['t'], array( 'graf', 'sprej', 'znak', 'obr' ), true ); } ) ) ); ?></td>
 				<td><?php if ( $v || ! empty( $d['m'] ) ) : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mytn_garaz_cisti"><input type="hidden" name="id" value="<?php echo (int) $r->id; ?>"><?php wp_nonce_field( 'mytn_garaz_' . (int) $r->id ); ?><button class="button">Zmazať nápisy a kresby</button></form>
 				<?php endif; ?></td>

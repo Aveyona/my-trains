@@ -62,7 +62,7 @@ export function ohoreny(m, moje) { const F = farbyRusna(m, moje), o = {}; for (c
 /** nafarbí postavený rušeň L (exterier) modelu m */
 export function nafarbi(L, m, moje) {
   for (const B of [L.body, ...(L.par ? [L.par.body, ...stredne(L).map((s) => s.body)] : []), ...L.bogies]) ocisti(B); zlozRohy(L.body); if (L.par) zlozRohy(L.par.body);
-  const d = m.moj ? vzhlad(m.id) : null; if (d) { moje = d.f; if (L.mojM !== m) { L.mojM = m; if (!ZIVE.has(m.id)) ZIVE.set(m.id, new Set()); ZIVE.get(m.id).add(new WeakRef(L)); } ozdob(L, m, d); omaluj(L, m, d.k); }
+  const kod = m.skin || m.id, d = m.moj || m.skin ? vzhlad(kod) : null; if (d) { moje = d.f; if (L.mojM !== m) { L.mojM = m; if (!ZIVE.has(kod)) ZIVE.set(kod, new Set()); ZIVE.get(kod).add(new WeakRef(L)); } ozdob(L, m, d); omaluj(L, m, d.k); }
   const F = farbyRusna(m, moje), mapa = new Map(); for (const f of m.farby || []) for (const d of f.diely) { const n = cislo(F[f.id]); mapa.set(d, n === f.diely[0] ? d : odtien(n, f.diely[0], d)); }
   for (const o of [L.body, ...L.bogies]) o.traverse((q) => { if (q.isMesh && q.geometry.attributes.color && !q.material.isMeshBasicMaterial) prefarbi(q.geometry, mapa); });
   for (const [q, na] of L.napisy || []) q.material.color.set(jas(F[na]) > 0.55 ? '#26221c' : '#f0e6cc');
