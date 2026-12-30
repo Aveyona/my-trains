@@ -52,7 +52,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 			$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $t, 'hraci' => $dv ? 2 : 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( $id, $s, true ), 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) + ( MYTN_CADCA_ST === $H[ $id ]['zac'] ? array() : array( 'zo' => $H[ $id ]['zac'] ) );
 		}
 	}
-	$o[] = array( 'st' => MYTN_CADCA_ST, 'n' => 'Svetlá na Kysuciach', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_cadca_podiel( $uid ) ? null : mytn_misie_kup_podiel( MYTN_CADCA_ST, 1 ) );
+	$o[] = array( 'st' => MYTN_CADCA_ST, 'n' => 'Svetlá na Kysuciach', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_cadca_podiel( $uid ) ? null : mytn_misie_kup_podiel( MYTN_CADCA_ST, 1 ) );
 	return $o;
 } );
 
