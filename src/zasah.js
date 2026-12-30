@@ -48,6 +48,7 @@ export class Zasah {
   get vnutri() { return this.L.some((c) => !c.hotovy && (c.voz || c.U.some((q) => q.u === 'dvere'))); }
   get ef() { return efekty(this.h.scene); }
   reset() {
+    this.T0 = null;
     for (const c of this.L) c.zahod(); this.L = []; if (this.G) { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.m) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
     this.G = this.A = this.maj = this.N = this.had = this.pes = this.scenar = null; this.faza = ''; if (!this.h.mimo || (this.nav && this.h.ces.navyse === this.nav)) this.h.ces.navyse = null; this.nav = null; this.d0 = null; this.zvuk = 0; this.postup = 0; this.prac = null;
   }
@@ -73,9 +74,9 @@ export class Zasah {
   // ---------------------------------------------------------------- miesto pri vlaku
   /** vozeň, ktorého sa udalosť týka, a dvere, ktorými sa doň vchádza: { w, s, z, sch, F, von: [x, z] } */
   ciel(ktory) {
-    if (this.d0) return this.vonku({ ...this.d0 });
-    const { ces, net } = this.h, V = this.h.vlak(), body = this.h.loco(); let W = V.prevoz(); const os = W.length > 0; if (!os) W = V.voz.filter((w) => w.G); if (!W.length) W = [{ G: body, sirka: 1.5, nakl: 1 }];
-    const w = W[Math.max(0, Math.min(W.length - 1, ktory < 0 ? W.length + ktory : ktory))], z = ces.vl.get('ja'), D = z && z.D ? z.D : [], d0 = D.length ? D.filter((d) => d.w === w || d.w.G === w.G)[0] || D[D.length >> 1] : null; w.G.updateMatrixWorld(true); if (d0) { this.per = d0.p; return this.vonku({ w: d0.w, s: d0.s, z: d0.z, sch: d0.sch, F: d0.F }); }
+    if (this.d0) return this.vonku({ ...this.d0 }); const rus = this.k === 'dymrus'; // horí v rušni, nie vo vozni
+    const { ces, net } = this.h, V = this.h.vlak(), body = this.h.loco(); let W = rus ? [] : V.prevoz(); const os = W.length > 0; if (!os && !rus) W = V.voz.filter((w) => w.G); if (!W.length) W = [{ G: body, sirka: 1.5, nakl: 1 }];
+    const w = W[Math.max(0, Math.min(W.length - 1, ktory < 0 ? W.length + ktory : ktory))], z = ces.vl.get('ja'), D = !rus && z && z.D ? z.D : [], d0 = D.length ? D.filter((d) => d.w === w || d.w.G === w.G)[0] || D[D.length >> 1] : null; w.G.updateMatrixWorld(true); if (d0) { this.per = d0.p; return this.vonku({ w: d0.w, s: d0.s, z: d0.z, sch: d0.sch, F: d0.F }); }
     const sch = w.sirka || 1.41, v = new THREE.Vector3(), miesto = (s) => { let m = 0; for (const o of [3.2, 5, 8]) { v.set(s * o, 0, 0).applyMatrix4(w.G.matrixWorld); const y = ces.zem(v.x, v.z, w.G.position.y - 0.8); m += Math.min(6, net.near(v.x, v.z, 6)) - Math.min(4, Math.abs(y - w.G.position.y + 0.8)) * 0.8; } return m; }, s = miesto(1) >= miesto(-1) ? 1 : -1; this.per = null; return this.vonku({ w, s, z: os ? (w.dvere || [-11.2, 11.2])[0] : 0, sch, F: w.F || PODLAHA, nad: !os });
   }
   vonku(d) { d.von = this.pri(d, 1.5); return d; }
@@ -207,10 +208,16 @@ export class Zasah {
 
   // ---------------------------------------------------------------- dym a únik ešte počas jazdy
   /** ohnisko pod vozňom vo svete: { P, lz } */
-  ohnisko() { const V = this.h.vlak(), W = V.voz.filter((w) => w.G), w = this.d && this.d.w ? this.d.w : W[Math.min(W.length - 1, 1)] || { G: this.h.loco() }, lz = this.d ? this.d.z * 0.6 : 0; const v = w.G.localToWorld(new THREE.Vector3((this.d ? this.d.s : 1) * 0.75, 0.62, lz)); return { P: [v.x, v.y, v.z], lz }; }
+  ohnisko(rus) { const V = this.h.vlak(), W = rus ? [] : V.voz.filter((w) => w.G), w = this.d && this.d.w ? this.d.w : W[Math.min(W.length - 1, 1)] || { G: this.h.loco() }, lz = this.d ? this.d.z * 0.6 : 0; const v = w.G.localToWorld(new THREE.Vector3((this.d ? this.d.s : 1) * 0.75, 0.62, lz)); return { P: [v.x, v.y, v.z], lz }; }
   /** volá sa z udalostí každý snímok; u = práve bežiaca udalosť */
+  /** iskry od zaseknutej brzdy a tráva, ktorá sa za vlakom chytá; T0 = ohniská pri trati, najviac 6 */
+  iskri(dt) {
+    const o = this.ohnisko().P, v = Math.abs(this.h.S ? this.h.S.v : 0), L = (this.T0 ||= []), q = L[L.length - 1]; if (v > 0.5) this.ef.daj('iskry', [o[0], o[1] - 0.3, o[2]], [0, 1.4, 0], Math.min(90, 20 + v * 4) * dt, 1.8, 0.1);
+    if (v > 3 && (!q || Math.hypot(q[0] - o[0], q[2] - o[2]) > 45)) { const w = this.h.vlak().voz.filter((x) => x.G)[1] || this.h.vlak().voz[0], G = (w && w.G) || this.h.loco(), r = G.localToWorld(new THREE.Vector3(3.3, 0, 0)); if (this.h.net.near(r.x, r.z, 3) > 1.8) L.push([r.x, this.h.ces.zem(r.x, r.z, o[1] - 0.8), r.z]); if (L.length > 6) L.shift(); } this.horiTrava(dt, 0);
+  }
+  horiTrava(dt, p) { for (const q of this.T0 || []) { const s = Math.max(0, 1 - p * 1.3); if (s < 0.05) return; this.ef.daj('ohen', q, [0, 1, 0], 26 * s * dt, 0.35, 0.5); this.ef.daj('dym', q, [0, 1.1, 0], 12 * s * dt, 0.4, 0.5); } }
   sleduj(u, dt) {
-    if (!u || (u.k !== 'dym' && u.k !== 'unik') || u.faza === 'ponuka') return; const E = this.ef, o = this.ohnisko(), p = u.faza === 'stoji' ? this.postup : 0; if (u.k === 'dym') { const s = this.hasia ? Math.max(0.05, 1 - p * 1.35) : 1; E.daj('dym', o.P, [0, 1.2, 0], 26 * s * dt, 0.35, 0.5); if (s > 0.35) E.daj('ohen', o.P, [0, 1.1, 0], 30 * s * dt, 0.3, 0.35); } else if (p < 0.7) E.daj('kvapky', o.P, [0, -0.4, 0], 40 * (1 - p) * dt, 0.15, 0.12);
+    if (u && u.k === 'iskry' && u.faza === 'cesta') return this.iskri(dt); if (!u || !['dym', 'unik', 'dymrus', 'iskry'].includes(u.k) || u.faza === 'ponuka') return; const E = this.ef, o = this.ohnisko(u.k === 'dymrus'), p = u.faza === 'stoji' ? this.postup : 0; if (u.k === 'iskry') this.horiTrava(dt, p); if (u.k !== 'unik') { const s = this.hasia ? Math.max(0.05, 1 - p * 1.35) : 1; E.daj('dym', o.P, [0, 1.2, 0], 26 * s * dt, 0.35, 0.5); if (s > 0.35) E.daj('ohen', o.P, [0, 1.1, 0], 30 * s * dt, 0.3, 0.35); } else if (p < 0.7) E.daj('kvapky', o.P, [0, -0.4, 0], 40 * (1 - p) * dt, 0.15, 0.12);
   }
   hadica(dt) {
     const H = this.had; if (!H || !this.A) return; H.t -= dt; const R = H.a.ruka(new THREE.Vector3()); if (H.t <= 0 && (H.a.v > 0.05 || H.b.v > 0.05 || !H.m)) {

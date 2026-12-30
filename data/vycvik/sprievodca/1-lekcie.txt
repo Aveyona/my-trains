@@ -1,0 +1,217 @@
+# uloha|Čo robí sprievodca|0|Sprievodca vo vlaku
+zdroj: Všeobecné zásady práce vo vlaku a pravidlá hry. Presné postupy určuje každý dopravca vo svojich predpisoch.
+## Tvoja práca
+Sprievodca sa stará o ľudí vo vlaku. Rušňovodič vedie vlak a na cestujúcich nevidí, ty si jeho oči vo vozňoch.
+- Pomáhaš pri nástupe a výstupe.
+- Kontroluješ a predávaš lístky.
+- Hlásiš stanice, prestupy a meškanie.
+- Vieš, čo robiť, keď niekomu príde zle alebo keď vlak neplánovane zastaví.
+Vo väčšom vlaku je viac členov čaty. Vedie ju vlakvedúci a sprievodcovia robia podľa jeho pokynov.
+## Pred odchodom
+Prejdi celú súpravu. Pozri, či svieti svetlo, kúri sa, záchody sú použiteľné a nikde neleží zabudnutý predmet.
+Zisti, kam vlak ide, kde stojí a na čo sa bude prestupovať. Cestujúci sa ťa na to budú pýtať najčastejšie.
+~ Rozsah prehliadky sme zjednodušili. V skutočnosti sa líši podľa vlaku a dopravcu.
+? Kto vedie vlakovú čatu vo väčšom vlaku?
++ Vlakvedúci
+- Rušňovodič
+- Najstarší cestujúci
+- Výpravca
+? Prečo je sprievodca pre rušňovodiča dôležitý?
++ Vidí, čo sa deje vo vozňoch
+- Rozsvecuje návestidlá
+- Určuje rýchlosť vlaku
+- Prestavuje výhybky
+? Čo urobíš pred odchodom z východiskovej stanice?
++ Prejdem celú súpravu a skontrolujem vozne
+- Počkám v kabíne rušňa, kým sa vlak pohne
+- Začnem hneď vyberať pokuty
+- Zamknem všetky záchody
+? Čo by si mal vedieť ešte pred odchodom?
++ Kde vlak stojí a na čo sa dá prestúpiť
+- Výkon rušňa v kilowattoch
+- Mená všetkých cestujúcich
+- Číslo každej výhybky na trati
+? Cestujúci sa pýta na prestup a ty odpoveď nevieš. Čo urobíš?
++ Overím si to a vrátim sa s odpoveďou
+- Poviem niečo približné
+- Pošlem ho za rušňovodičom počas jazdy
+- Budem sa tváriť, že som nepočul
+# dvere|Nástup, dvere a odchod|0|Sprievodca vo vlaku
+zdroj: Vyhláška 351/2010 Z. z. (odchod vlaku), všeobecné zásady bezpečnosti pri nástupe.
+## Nástup a výstup
+Najprv nechaj ľudí vystúpiť, potom nastúpiť. Uličky sú úzke a dva prúdy proti sebe vlak len zdržia.
+- Pomôž človeku s kočíkom, s batožinou a tomu, kto ťažšie chodí.
+- Pre vozík priprav plošinu alebo rampu. Nikdy ho nedvíhaj bez dohody s človekom, ktorý na ňom sedí.
+- Upozorni na medzeru medzi vlakom a nástupišťom.
+## Zatvorenie dverí
+Pred odchodom sa pozri pozdĺž celého vlaku. Nikto nesmie stáť vo dverách ani sa vlaku dotýkať.
+Keď je nástup ukončený a dvere sú zatvorené, dáš o tom rušňovodičovi vedieť. Vlak sa pohne, až keď to dovoľuje aj návestidlo a nastal čas odchodu.
+Vlak s cestujúcimi neodchádza skôr, než je v cestovnom poriadku, ani keď sú už všetci vnútri.
+! V hre má práca sprievodcu rovnaké poradie: otvoríš dvere, pomôžeš pri nástupe, dáš pokyn na odchod, skontroluješ lístky a ohlásiš ďalšiu stanicu.
+## Keď niekto dobieha
+Do pohybujúceho sa vlaku sa nenastupuje ani z neho nevystupuje. Dobiehajúceho cestujúceho radšej zastav hlasom, než by sa mal chytať dverí. Ďalší vlak príde, zdravie nie.
+? Kto má pri dverách prednosť?
++ Tí, ktorí vystupujú
+- Tí, ktorí nastupujú
+- Cestujúci prvej triedy
+- Ten, kto má väčší kufor
+? Kedy dáš rušňovodičovi vedieť, že je nástup ukončený?
++ Keď nikto nestojí vo dverách a dvere sú zatvorené
+- Hneď po zastavení vlaku
+- Keď nastúpi prvý cestujúci
+- Až po rozjazde
+? Všetci sedia, do odchodu ostávajú dve minúty. Čo sa stane?
++ Vlak počká na čas odchodu
+- Vlak odíde skôr
+- Sprievodca prestaví návestidlo
+- Cestujúci musia znova vystúpiť
+? Vlak sa už hýbe a niekto beží k dverám. Čo urobíš?
++ Zakričím, aby zastal a nenastupoval
+- Podám mu ruku a vytiahnem ho
+- Otvorím mu dvere
+- Povolím ručnú brzdu
+? Ako pomôžeš človeku na vozíku?
++ Dohodnem sa s ním a pripravím plošinu
+- Zdvihnem ho bez opýtania
+- Pošlem ho na ďalší vlak
+- Nechám ho, nech si poradí
+# listky|Lístky a rozhovor s ľuďmi|0|Sprievodca vo vlaku
+zdroj: Všeobecné zásady kontroly lístkov. Ceny, zľavy a prirážky určuje cenník dopravcu, v hre sú zjednodušené.
+## Druhy lístkov
+- Jednosmerný: platí na jednu cestu v daný deň.
+- Spiatočný: má cestu tam aj späť, pri kontrole pozri, ktorou časťou cestujúci práve ide.
+- Zľavnený: pre deti, študentov, seniorov a ďalších. Patrí k nemu preukaz.
+- Miestenka: určuje vozeň a sedadlo. Sama nestačí, patrí k nej lístok.
+Lístok v telefóne platí rovnako ako papierový. Ak telefónu dochádza batéria, daj človeku chvíľu.
+~ Druhy lístkov sme zjednodušili, každý dopravca ich má viac.
+## Kontrola krok za krokom
+Pozdrav, popros o lístok a pozri štyri veci:
+- dátum a vlak,
+- odkiaľ a kam platí,
+- triedu, v ktorej cestujúci sedí,
+- zľavu a preukaz, ktorý k nej patrí.
+Vyskúšaj si to. Ťukni na to, čo na lístku nesedí, alebo povedz, že je v poriadku.
+= Dnes je 30. 12., vlak ide zo Žiliny do Košíc. Cestujúci sedí v druhej triede. | odkiaľ: Žilina; kam: Košice; *dátum: 29. 12.; trieda: 2.; zľava: žiadna; preukaz: netreba | Lístok platil včera.
+= Dnes je 30. 12., vlak ide zo Žiliny do Košíc. Cestujúci sedí v prvej triede. | odkiaľ: Žilina; kam: Poprad; dátum: 30. 12.; *trieda: 2.; zľava: žiadna; preukaz: netreba | Má lístok do druhej triedy. Ponúkni doplatok alebo presun.
+= Dnes je 30. 12., vlak ide zo Žiliny do Košíc. Študentka sedí v druhej triede. | odkiaľ: Vrútky; kam: Košice; dátum: 30. 12.; trieda: 2.; zľava: študent; preukaz: platný | Všetko sedí, zaželaj príjemnú cestu.
+= Dnes je 30. 12., vlak práve odišiel z Popradu do Košíc. Cestujúci sedí v druhej triede. | odkiaľ: Žilina; *kam: Poprad; dátum: 30. 12.; trieda: 2.; zľava: žiadna; preukaz: netreba | Lístok platil len do Popradu.
+## Keď niečo nesedí
+Väčšinu vecí vyriešiš na mieste:
+- Bez lístka: pokojne vysvetli, že si ho treba kúpiť. Predáš lístok a prirážku podľa cenníka.
+- Zľava bez preukazu: treba doplatiť rozdiel.
+- Druhá trieda v prvej: ponúkni doplatok alebo presun.
+- Dieťa cestuje samo a je zmätené: ostaň pri ňom a zisti, kam ide.
+Nikdy si nevymýšľaj cenu. Každý platí rovnako podľa cenníka.
+## Čo a ako nahlásiť rušňovodičovi
+Rušňovodičovi hlás to, čo môže ovplyvniť jazdu alebo pri čom potrebuješ pomoc v stanici: cestujúci odmieta zaplatiť aj odísť, niekto sa vyhráža, niekomu je zle, dvere nefungujú.
+Hovor krátko a v tomto poradí:
+- kto volá,
+- kde to je, číslo vozňa,
+- čo sa stalo,
+- čo potrebuješ.
+Napríklad: „Sprievodca rušňovodičovi. Tretí vozeň, cestujúci bez lístka odmieta zaplatiť. V najbližšej stanici potrebujem políciu.“
+Rušňovodič správu zopakuje a zavolá výpravcovi alebo dispečerovi. Počas brzdenia a rozjazdu ho vyrušuj, len keď ide o bezpečnosť.
+## Nahnevaný cestujúci
+Hovor potichu a pomaly, nechaj ho dohovoriť a neber to osobne. Neblokuj mu cestu a nedotýkaj sa ho. Ak sa vyhráža, odíď, privolaj čatu a cez dispečera políciu na najbližšiu stanicu.
+? Na čo sa na lístku pozeráš?
++ Na dátum, trasu, triedu a zľavu
+- Iba na cenu
+- Iba na farbu papiera
+- Na podpis rušňovodiča
+? Cestujúci má lístok v telefóne. Platí?
++ Áno, rovnako ako papierový
+- Nie, platí len papierový
+- Iba v prvej triede
+- Iba v noci
+? Cestujúci má zľavnený lístok, ale nemá preukaz. Čo urobíš?
++ Vysvetlím mu, že treba doplatiť rozdiel
+- Roztrhnem mu lístok
+- Vysadím ho medzi stanicami
+- Nechám si od neho peniaze bez dokladu
+? Človek s lístkom druhej triedy sedí v prvej. Čo mu ponúkneš?
++ Doplatok alebo presun do druhej triedy
+- Nič, sadnúť si môže kdekoľvek
+- Prácu rušňovodiča
+- Vystúpenie za jazdy
+? Cestujúci na teba kričí. Čo je správne?
++ Ostať pokojný a neblokovať mu cestu
+- Kričať hlasnejšie než on
+- Chytiť ho za ruku
+- Zamknúť ho na záchode
+? Cestujúci sa ti vyhráža násilím. Čo urobíš?
++ Odídem a dám privolať políciu do najbližšej stanice
+- Vyprovokujem ho, aby začal
+- Zavriem sa s ním v oddieli
+- Budem ďalej žiadať lístok
+? Čo povieš rušňovodičovi, keď hlásiš problém?
++ Kto volám, číslo vozňa, čo sa stalo a čo potrebujem
+- Len to, že je zle
+- Meno a adresu cestujúceho
+- Cenu lístka a číslo sedadla
+? Ktorý problém treba nahlásiť rušňovodičovi?
++ Cestujúci odmieta zaplatiť aj vystúpiť
+- Študent zabudol preukaz a rozdiel doplatil
+- Cestujúci si chce kúpiť lístok
+- Cestujúci sa pýta na prestup
+? Vlak práve odišiel z Popradu. Cestujúci má lístok zo Žiliny do Popradu. Je v poriadku?
++ Nie, ďalej už neplatí
+- Áno, je z dnešného dňa
+- Áno, stačí, že nejaký má
+- Áno, ak sedí pri okne
+? Cestujúci ti ukáže len miestenku. Čo ešte potrebuješ vidieť?
++ Cestovný lístok
+- Občiansky preukaz rušňovodiča
+- Nič, miestenka stačí
+- Batožinu
+? Podľa čoho určíš cenu lístka?
++ Podľa cenníka dopravcu, pre každého rovnako
+- Podľa toho, ako cestujúci vyzerá
+- Podľa nálady
+- Podľa počtu voľných miest vo vozni
+# pomoc|Keď sa niečo stane|0|Sprievodca vo vlaku
+zdroj: Všeobecné zásady prvej pomoci a bezpečnosti. Náhrada za meškanie: nariadenie EÚ 2021/782.
+## Choroba a úraz
+Najprv zisti, či človek reaguje a dýcha. Zavolaj 155 alebo 112 a povedz číslo vlaku a najbližšiu stanicu. Daj vedieť rušňovodičovi, aby vlak zastavil tam, kam sa dostane sanitka.
+Opýtaj sa vo vozni, či je medzi cestujúcimi lekár alebo zdravotník. Pri chorom ostaň, kým nepríde pomoc.
+## Záchranná brzda a oheň
+Záchranná brzda je pre prípad, keď hrozí niekomu nebezpečenstvo. Keď ju niekto potiahne, nájdi miesto, zisti prečo a hovor s rušňovodičom.
+- Horí vo vozni: preveď ľudí do vedľajšieho vozňa, zatvor dvere a daj vedieť rušňovodičovi. V tuneli alebo na moste je lepšie zastaviť až za ním.
+- Z vlaku na trať sa vystupuje len na pokyn čaty. Po vedľajšej koľaji môže ísť iný vlak.
+## Meškanie
+Povedz ľuďom pravdu: prečo stojíte a kedy asi pôjdete. Ak to nevieš, povedz aj to a ozvi sa znova o pár minút. Najhoršie je ticho.
+Ak vlak príde do cieľa o hodinu neskôr, môže cestujúci žiadať štvrtinu ceny lístka, pri dvoch hodinách polovicu. Z tohto pravidla sú výnimky, napríklad mimoriadne počasie.
+? Cestujúci odpadol. Čo zistíš ako prvé?
++ Či reaguje a dýcha
+- Či má platný lístok
+- Ako sa volá jeho sused
+- V ktorej triede sedí
+? Čo povieš záchranárom do telefónu?
++ Číslo vlaku a najbližšiu stanicu
+- Rad rušňa a rok výroby
+- Cenu lístka
+- Len to, že sme vo vlaku
+? Vo vozni horí. Čo urobíš s ľuďmi?
++ Prevediem ich do vedľajšieho vozňa a zatvorím dvere
+- Nechám ich sedieť, kým nepríde stanica
+- Pošlem ich na záchod
+- Otvorím všetky okná a odídem
+? Kedy smú cestujúci vystúpiť na trať?
++ Len na pokyn vlakovej čaty
+- Vždy, keď vlak stojí
+- Keď ich to prestane baviť
+- Keď majú veľmi naponáhlo
+? Vlak stojí na trati a nevieš prečo. Čo povieš cestujúcim?
++ Že dôvod zisťujem a o chvíľu sa ozvem znova
+- Nič, kým sa ma nikto neopýta
+- Že ideme načas
+- Že si majú vystúpiť
+? Niekto potiahol záchrannú brzdu. Čo urobíš?
++ Nájdem miesto, zistím dôvod a hovorím s rušňovodičom
+- Hneď ju vrátim a nikomu nič nepoviem
+- Vystúpim a idem pešo do stanice
+- Budem pokračovať v kontrole lístkov
+? Vlak prišiel do cieľa o hodinu neskôr. Na čo má cestujúci spravidla nárok?
++ Na štvrtinu ceny lístka
+- Na novú cestu do zahraničia
+- Na nič, meškanie sa neráta
+- Na desaťnásobok ceny lístka

@@ -137,6 +137,7 @@ Na hlavných tratiach je v troleji napätie 3 000 voltov jednosmerného alebo 25
 - Pod trolejom nikdy nelez na strechu vozidla ani na náklad.
 - Spadnutý drôt považuj vždy za drôt pod napätím. Zostaň aspoň desať metrov ďaleko, privolaj pomoc a stráž miesto.
 - Horiace vozidlo pod trolejom nehas vodou, kým nie je napätie vypnuté a vedenie uzemnené.
+% trolej | Odstup od troleja a od spadnutého drôtu.
 ~ Desať metrov od spadnutého drôtu je bezpečný odstup, ktorý odporúčame v tomto učive. Presné hodnoty určujú predpisy manažéra infraštruktúry.
 ## Oheň na rušni
 Najčastejšie horí v strojovni: od rozpáleného výfuku, uniknutej nafty alebo oleja, alebo od poškodenej elektroinštalácie.
@@ -251,10 +252,12 @@ Slovenské rady majú tri číslice. Prvá číslica hovorí o druhu vozidla:
 - 7 je motorový rušeň, napríklad 754 alebo 742.
 - 8 je motorový vozeň alebo jednotka, napríklad 812 alebo 861.
 Za radom nasleduje poradové číslo a za pomlčkou kontrolná číslica. Podľa nej sa overí, či je číslo napísané správne.
+% cislo | Ako čítať číslo motorového rušňa 754 014-9.
 ## Usporiadanie dvojkolesí
 - Bo'Bo' sú dva podvozky a v každom dve samostatne poháňané dvojkolesia. Tak je postavená väčšina našich rušňov.
 - Co'Co' sú dva podvozky po tri dvojkolesia, napríklad 181 alebo 770. Hmotnosť je rozložená na viac kolies a rušeň viac utiahne.
 - B je dvojnápravové vozidlo so spoločným pohonom.
+% dvojkolesia | Tri najčastejšie usporiadania. Žlté kolesá sú poháňané.
 ## Osobné vozne
 Veľké písmená: A je prvá trieda, B druhá trieda, AB obe, D služobný alebo batožinový, WR reštauračný, WL lôžkový. Malé c znamená ležadlový vozeň, m vozeň dlhší než 24,5 metra, p veľkopriestorový vozeň s uličkou uprostred.
 ## Nákladné vozne
