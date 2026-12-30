@@ -244,16 +244,22 @@ function mytn_far_stav( $uid ) {
 	$n = mytn_far_nast();
 	$R = mytn_far_moje( $uid );
 	$H = mytn_misie_moje()['hlavne'];
+	$V = array();
+	foreach ( mytn_far_prehlad() as $r ) {
+		$V[ $r->farma ][ (int) $r->cas . '.' . (int) $r->user_id ] = (int) $r->user_id;
+	}
 	$o = array();
 	foreach ( MYTN_FARMY as $f => $q ) {
 		$r   = $R[ $f ] ?? null;
+		$v   = $V[ $f ] ?? array();
+		ksort( $v, SORT_NATURAL );
 		$m   = array();
 		foreach ( $q['m'] as $i => $id ) {
 			if ( isset( $H[ $id ] ) ) {
 				$m[] = array( 'n' => $H[ $id ]['nazov'], 'zac' => $H[ $id ]['zac'], 'ciel' => $H[ $id ]['ciel'], 'eur' => (int) $H[ $id ]['eur'], 'min' => $q['cas'][ $id ] ?? 0, 'ok' => $r ? (int) $r->hotove >> $i & 1 : 0 );
 			}
 		}
-		$o[] = array( 'id' => $f, 'n' => $q['n'], 'st' => $q['st'], 'lo' => $q['lo'], 'la' => $q['la'], 'hraci' => $q['hraci'], 'cena' => $n[ 'cena_' . $f ], 'prijem' => $n[ 'prijem_' . $f ], 'cas' => $q['cas'] ? 1 : 0, 'ja' => $r ? 1 : 0, 'zach' => $r && $r->zach ? 1 : 0, 'zar' => $r ? (int) $r->zar : 0, 'm' => $m );
+		$o[] = array( 'id' => $f, 'n' => $q['n'], 'st' => $q['st'], 'lo' => $q['lo'], 'la' => $q['la'], 'hraci' => $q['hraci'], 'cena' => $n[ 'cena_' . $f ], 'prijem' => $n[ 'prijem_' . $f ], 'cas' => $q['cas'] ? 1 : 0, 'ja' => $r ? 1 : 0, 'v' => mytn_biz_majitelia( array_values( $v ), $uid ), 'zach' => $r && $r->zach ? 1 : 0, 'zar' => $r ? (int) $r->zar : 0, 'm' => $m );
 	}
 	return array( 'farmy' => $o, 'zap' => $n['zap'], 'opak' => $n['opak'], 'vsetky' => $n['vsetky'] );
 }

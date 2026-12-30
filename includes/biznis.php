@@ -123,6 +123,13 @@ function mytn_biznis( $uid ) {
 	return array( 'maj' => $M, 'dni' => array_map( fn( $d, $x ) => array_merge( array( $d ), $x ), array_keys( $D ), $D ), 'spolu' => array( 'plat' => $s( 'plat' ), 'zar' => $s( 'zar' ), 'den' => $s( 'den' ), 'predaj' => $s( 'predaj' ) ), 'fin' => mytn_biz_fin( $uid ), 'nasob' => mytn_biz_nasob() );
 }
 
+/** Majitelia areálu, ktorý môže mať viac hráčov, pre mapu a kartu v Mojom biznise: [ herné meno, som to ja ] v poradí $uids. Kreslí ich ktoMa() a majiteliaHtml() v src/biznis.js. */
+function mytn_biz_majitelia( $uids, $uid ) {
+	$uids = array_map( 'intval', $uids );
+	$uids && cache_users( $uids );
+	return array_map( fn( $u ) => array( mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč', $u === (int) $uid ), $uids );
+}
+
 // hra volá POST s kľúčom (X-WP-Nonce): bez neho WordPress prihláseného hráča nepozná a odpovie 401
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/biznis', array( 'methods' => array( 'GET', 'POST' ), 'permission_callback' => 'is_user_logged_in', 'callback' => fn() => mytn_biznis( get_current_user_id() ) ) );
