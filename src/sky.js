@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Tiene } from './tiene.js';
 import { lenivo } from './lenive.js';
 import { POC } from './rocne.js';
+import { TMA } from './tma.js';
 
 const C = (h) => new THREE.Color(h);
 // výška slnka (°) -> zenit, obzor, slnko, sila slnka, sila oblohy
@@ -96,7 +97,7 @@ export class Sky {
     if (this.znova && this.env) { this.pmrem.volny = e; return; } if (this.env) this.pmrem.volny = this.env; /* dva obrazy sa striedajú */ this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45 + this.night * (1.6 + 6 * (1 - Math.max(this.sivo, this.obl * 0.6))); /* v noci slabé svetlo z okolia, aby rušne a vozne neboli čierne; zem a stromy to nemení, tie odraz oblohy nemajú; jasná nočná obloha je tmavšia ako mraky, treba viac */
   }
 
-  update(cam, dt, vonku = true) { POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night;
+  update(cam, dt, vonku = true) { POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
     this.u.t.value += dt; if (this.znova && !--this.znova) this.obloha();
     this.sun.target.position.copy(cam.position); this.sun.position.copy(this.dir).multiplyScalar(350).add(cam.position); this.tiene.krok(cam, this.dir, vonku);
   }

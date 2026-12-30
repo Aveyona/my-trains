@@ -7,6 +7,7 @@ import { navestiPrudu } from './napatie.js';
 import { drotMat } from './drot.js';
 import { izolator } from './trolej.js';
 import { lampy } from './svetla.js';
+import { Tma, TMA } from './tma.js';
 import { Vozovky } from './priecestie.js';
 import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
@@ -67,7 +68,7 @@ export function textMat(lines, o = {}) {
 
 export class World {
   constructor(scene, net) {
-    this.scene = scene; this.net = net; this.loaded = new Map(); this.range = 1700; this.lamps = [];
+    this.scene = scene; this.net = net; this.loaded = new Map(); this.range = 1700; this.lamps = []; this.tma = TMA.t = new Tma(scene, net);
     this.m = {
       ballast: new THREE.MeshLambertMaterial({ map: gravelTex() }),
       top: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.95, roughness: 0.28 }),
@@ -281,7 +282,7 @@ export class World {
     const net = this.net, L = d.b - d.a, n = Math.max(1, Math.ceil(L / 12)), Q = [], m = net.at(d.e, (d.a + d.b) / 2), side = (s) => net.near(m.x - m.tz * s * 4.4, m.z + m.tx * s * 4.4, 3, d.e) < 2.4, A = [[0, 6.7], [1.4, 6.5], [2.5, 5.8], [3.1, 4.4], [3.3, 2.2], [3.3, -0.62]], O = [[0, 6.7], [2.5, 6.7]], b = new Builder(), pf = [...(side(-1) ? O : A)].reverse().map(([x, y]) => [-x, y]).concat((side(1) ? O : A).slice(1));
     for (let i = 0; i <= n; i++) { const s = d.a + L * i / n, p = net.at(d.e, s); Q.push({ x: p.x - ox, z: p.z - oz, y: net.y(d.e, s), rx: -p.tz, rz: p.tx, tx: p.tx, tz: p.tz }); }
     const at = (q, o, y, f = 0) => [q.x + q.rx * o + q.tx * f, q.y + y, q.z + q.rz * o + q.tz * f];
-    for (let i = 1; i <= n; i++) { const p = Q[i - 1], q = Q[i]; for (let k = 1; k < pf.length; k++) b.quad(at(p, ...pf[k - 1]), at(p, ...pf[k]), at(q, ...pf[k]), at(q, ...pf[k - 1]), i % 2 ? 0x2b2927 : 0x302e2b); b.quad(at(p, -3.3, -0.62), at(q, -3.3, -0.62), at(q, 3.3, -0.62), at(p, 3.3, -0.62), 0x26231f); }
+    for (let i = 1; i <= n; i++) { const p = Q[i - 1], q = Q[i]; for (let k = 1; k < pf.length; k++) b.quad(at(p, ...pf[k - 1]), at(p, ...pf[k]), at(q, ...pf[k]), at(q, ...pf[k - 1]), i % 2 ? 0x57534d : 0x5e5a53); b.quad(at(p, -3.3, -0.62), at(q, -3.3, -0.62), at(q, 3.3, -0.62), at(p, 3.3, -0.62), 0x443f38); }
     for (const [q, on, f] of [[Q[0], d.p0, -0.4], [Q[n], d.p1, 0.4]]) if (on) for (let k = 1; k < pf.length; k++) { const g = (v) => { const e = v[1] > 5 ? 1.9 : 1.2; return [v[0] * (1 + 1.3 / Math.max(3.3, Math.abs(v[0]) + 0.01) * (Math.abs(v[0]) > 1 ? 1 : 0.4)), v[1] > 0 ? v[1] + (v[1] > 4 ? e : 0) : v[1] - 1]; }, a = pf[k - 1], c = pf[k], a2 = g(a), c2 = g(c); b.quad(at(q, ...a, f), at(q, ...c, f), at(q, ...c2, f), at(q, ...a2, f), 0x9a9384); b.quad(at(q, ...a2, f), at(q, ...c2, f), at(q, ...c2, -f * 3), at(q, ...a2, -f * 3), 0x8a8478); b.quad(at(q, ...a, f), at(q, ...c, f), at(q, ...c, 0), at(q, ...a, 0), 0x6a655a); }
     const o = new THREE.Mesh(b.build(), this.m.tube || (this.m.tube = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))); o.castShadow = true; G.add(o);
   }
