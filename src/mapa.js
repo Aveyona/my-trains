@@ -5,6 +5,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import { mapaDlazdica, vlastne } from './zdroj.js';
 import { ziadaj } from './podklad.js';
+import { Mapka } from './mapka.js';
 
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
 const REZ = ['Automaticky deň a noc', 'Denná mapa', 'Nočná mapa'];
@@ -12,11 +13,11 @@ const hm = (t) => { const d = new Date(t); return d.getHours() + ':' + String(d.
 const cakaj = () => new Promise((q) => setTimeout(q));
 
 export class Mapa {
-  /** h = { S, net, I, center, store, esc, ai, online, trasa, rucne, klik, rezim(m), yaw } */
+  /** malá mapa je kruhová (mapka.js), táto kreslí veľkú. h = { navest() → návestidlá pred vlakom, S, net, I, center, store, esc, ai, online, trasa, rucne, klik, rezim(m), yaw } */
   constructor(box, h) {
-    this.h = h; this.box = box; this.mode = Math.min(2, Math.max(0, h.store.get('mapa', 0) | 0)); this.mpp = [h.store.get('mapaM', 14), h.store.get('mapaV', 24)]; this.ox = this.oz = 0; this.D = new Map(); this.bezi = 0; this.rad = []; vlastne().then((v) => { this.nase = v; }); this.P = { k: '', L: [] }; this.g = null; this.zK = ''; this.rezN = h.store.get('mapaN', 0) | 0; this.O = new Map();
+    this.h = h; this.box = box; this.mode = Math.min(2, Math.max(0, h.store.get('mapa', 0) | 0)); this.mpp = [h.store.get('mapkaM', 5.8), h.store.get('mapaV', 24)]; this.ox = this.oz = 0; this.D = new Map(); this.bezi = 0; this.rad = []; vlastne().then((v) => { this.nase = v; }); this.P = { k: '', L: [] }; this.g = null; this.zK = ''; this.rezN = h.store.get('mapaN', 0) | 0; this.O = new Map();
     box.innerHTML = `<canvas aria-label="Mapa trate"></canvas><div class="zas" hidden></div><div class="mb"><button data-n="1" class="v" title="Zväčšiť mapu">Zväčšiť</button><button data-n="0" class="m" title="Malá mapa">Zmenšiť</button><button data-n="2" title="Schovať mapu">Schovať</button></div><div class="mz"><button data-z="0.62" aria-label="Priblížiť">+</button><button data-z="1.6" aria-label="Oddialiť">−</button><button data-c class="c" title="Späť na môj vlak">Môj vlak</button></div><button class="pod" data-p></button><button data-n="0" class="o" title="Zobraziť mapu (M)">Mapa</button><em>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a></em>`; const pod = box.querySelector('[data-p]'), pt = () => { pod.textContent = REZ[this.rezN] || REZ[0]; }; pt(); pod.title = 'Prepnúť deň a noc na mape'; pod.onclick = () => { this.rezN = (this.rezN + 1) % 3; h.store.set('mapaN', this.rezN); pt(); this.kresli(); pod.blur(); };
-    this.cv = box.querySelector('canvas'); this.c = this.cv.getContext('2d', { willReadFrequently: false }); this.zas = box.querySelector('.zas');
+    this.cv = box.querySelector('canvas'); this.c = this.cv.getContext('2d', { willReadFrequently: false }); this.zas = box.querySelector('.zas'); this.mala = new Mapka(this);
     box.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { h.rezim(+b.dataset.n); b.blur(); }; }); box.querySelectorAll('[data-z]').forEach((b) => { b.onclick = () => { this.zoom(+b.dataset.z); b.blur(); }; }); box.querySelector('[data-c]').onclick = (e) => { this.ox = this.oz = 0; this.kresli(); e.target.blur(); };
     this.zas.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; const s = h.net.stations[+b.dataset.s]; this.ox = s.x - h.center.x; this.oz = s.z - h.center.z; if (this.mpp[1] > 12) this.mpp[1] = 8; this.kresli(); });
     const T = new Map(); let mv = 0, st = 0; const cv = this.cv; cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); T.set(e.pointerId, [e.clientX, e.clientY]); if (T.size === 1) mv = 0; st = 0; });
@@ -24,7 +25,7 @@ export class Mapa {
     const hore = (e) => { if (!T.delete(e.pointerId) || e.type !== 'pointerup' || mv > 5) return; if (this.mode !== 1) return h.rezim(1); const r = cv.getBoundingClientRect(); h.klik(e.clientX - r.left, e.clientY - r.top); }; cv.addEventListener('pointerup', hore); cv.addEventListener('pointercancel', hore);
     cv.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); this.zoom(e.deltaY > 0 ? 1.22 : 0.82, e.clientX - r.left - r.width / 2 - (this.pos || 0), e.clientY - r.top - r.height / 2); }, { passive: false });
   }
-  zoom(k, x = 0, y = 0) { const i = this.mode === 1 ? 1 : 0, a = this.mpp[i], b = this.mpp[i] = Math.max(0.8, Math.min(i ? 700 : 120, a * k)); if (i && (x || y) && (this.ox || this.oz)) { this.ox += x * (a - b); this.oz += y * (a - b); } this.h.store.set(i ? 'mapaV' : 'mapaM', +b.toFixed(2)); this.kresli(); }
+  zoom(k, x = 0, y = 0) { const i = this.mode === 1 ? 1 : 0, a = this.mpp[i], b = this.mpp[i] = Math.max(0.8, Math.min(i ? 700 : 25, a * k)); if (i && (x || y) && (this.ox || this.oz)) { this.ox += x * (a - b); this.oz += y * (a - b); } this.h.store.set(i ? 'mapaV' : 'mapkaM', +b.toFixed(2)); this.kresli(); }
   /** ukáže na veľkej mape miesto { lat, lon, n }, stupne × 10⁷; null = zruší značku */
   ukaz(r) { this.ciel = r; if (r) { const n = this.h.net; this.ox = n.X(r.lon) - this.h.center.x; this.oz = n.Z(r.lat) - this.h.center.z; if (this.mpp[1] > 14 || this.mpp[1] < 3) this.mpp[1] = 9; } this.kresli(); }
   nastav(m) { this.mode = m; this.h.store.set('mapa', m); if (m !== 1) this.ox = this.oz = 0; this.velkost(); }
@@ -83,6 +84,7 @@ export class Mapa {
   }
   // ------------------------------------------------------------ kreslenie
   kresli() {
+    if (!this.mode) return this.mala.kresli();
     const { S, net, I, center, ai } = this.h, noc = this.rezN === 2 || (!this.rezN && this.h.noc()); if (noc !== this.noc) { this.noc = noc; this.D.clear(); this.rad.length = 0; } const W = this.cv.width, H = this.cv.height, g = this.c; if (this.mode === 2 || !W || !net.raw || !this.cv.clientWidth) return; const p = W / this.cv.clientWidth, big = this.mode === 1, mpp = this.mpp[big ? 1 : 0], sc = p / mpp, X0 = center.x + (big ? this.ox : 0), Z0 = center.z + (big ? this.oz : 0), cx = W / 2 + (this.pos = big && this.cv.clientWidth > 900 ? 140 : 0) * p, cy = H / 2;
     const T = (x, z) => [cx + (x - X0) * sc, cy + (z - Z0) * sc]; this.T = (x, z) => T(x, z).map((v) => v / p); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = noc ? '#1d232c' : '#e8e6df'; g.fillRect(0, 0, W, H); g.lineJoin = g.lineCap = 'round';
     // podklad
@@ -105,8 +107,6 @@ export class Mapa {
     box.push([cx - 12 * p, cy - 12 * p, cx + 12 * p, cy + 12 * p]); const moje = new Set(Q.Z.map((q) => q.st));
     const rad = Q.Z.slice().sort((q, w) => (w.dalsia - q.dalsia) || ((w.ciel || 0) - (q.ciel || 0)) || (q.bol - w.bol) || (q.i - w.i)); for (const q of rad.slice().reverse()) { const u = net.stations[q.st], [x, y] = T(u.x, u.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = q.bol ? '#8d948a' : q.dalsia ? '#ffc65c' : '#ffffff'; g.strokeStyle = q.bol ? '#2a3027' : '#c2410c'; g.lineWidth = (q.dalsia ? 4 : 3) * p; g.beginPath(); g.arc(x, y, (q.dalsia ? 8 : q.bol ? 4.5 : 6) * p, 0, 7); g.fill(); g.stroke(); }
     for (const q of rad) { const u = net.stations[q.st], [x, y] = T(u.x, u.z); if (q.bol && mpp > 30) continue; menovka((q.t && !q.bol ? hm(q.t) + '  ' : '') + u.name, x, y, `700 ${(q.dalsia ? 14 : 13) * p}px ${F}`, q.bol ? '#c3c9be' : '#ffffff', { bg: q.bol ? 'rgba(70,74,68,.88)' : q.dalsia ? '#c00d24' : 'rgba(20,16,10,.9)', v: 15, sila: q.dalsia }, 19); }
-    // najbližšia zastávka mimo malej mapy: šípka s názvom na okraji
-    if (!big) { const q = Q.Z.find((o) => o.dalsia); if (q) { const u = net.stations[q.st], [x, y] = T(u.x, u.z), m = 20 * p, hr = 48 * p; if (x < 0 || y < hr || x > W || y > H) { const b = Math.atan2(y - cy, x - cx), t = Math.min(Math.abs((W / 2 - m) / (Math.cos(b) || 1e-6)), Math.abs((Math.sin(b) < 0 ? cy - hr : H - cy - hr) / (Math.sin(b) || 1e-6))), X = cx + Math.cos(b) * t, Y = cy + Math.sin(b) * t; g.save(); g.translate(X, Y); g.rotate(b); g.fillStyle = '#ffc65c'; g.strokeStyle = '#10150f'; g.lineWidth = 2 * p; g.beginPath(); g.moveTo(11 * p, 0); g.lineTo(-7 * p, -8 * p); g.lineTo(-7 * p, 8 * p); g.closePath(); g.fill(); g.stroke(); g.restore(); const t1 = u.name + (I.st && I.st.i === q.st ? ', ' + kmt(Math.max(0, I.st.d)) : ''); g.font = `700 ${12.5 * p}px ${F}`; const w = g.measureText(t1).width / 2 + 8 * p; text(t1, Math.max(w, Math.min(W - w, X)), Y + 20 * p, g.font, '#fff', { bg: '#c00d24', v: 14, sila: 1 }); } } }
     for (const [i, u] of [...net.stations.entries()].sort((q, w) => (q[1].halt ? 1 : 0) - (w[1].halt ? 1 : 0))) { if (moje.has(i) || mpp > (u.halt ? 60 : 170)) continue; const [x, y] = T(u.x, u.z); if (x < -30 || y < -20 || x > W + 30 || y > H + 20) continue; const k = u.halt ? 4 : 5.2; g.fillStyle = noc ? '#e6ebff' : '#ffffff'; g.strokeStyle = noc ? '#3a4fb8' : '#14248c'; g.lineWidth = 2.6 * p; g.beginPath(); g.arc(x, y, k * p, 0, 7); g.fill(); g.stroke(); menovka(u.name, x, y, `700 ${(u.halt ? 11.5 : 12.5) * p}px ${F}`, '#ffffff', { bg: noc ? 'rgba(38,54,140,.92)' : 'rgba(20,36,140,.9)', v: 13 }, 15); }
     if (big && this.ciel) { const [x, y] = T(net.X(this.ciel.lon), net.Z(this.ciel.lat)); g.fillStyle = '#ff7a2f'; g.strokeStyle = '#ffffff'; g.lineWidth = 2 * p; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 13 * p, y - 17 * p, x - 11 * p, y - 25 * p); g.arc(x, y - 25 * p, 11 * p, Math.PI, 0); g.quadraticCurveTo(x + 13 * p, y - 17 * p, x, y); g.fill(); g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y - 25 * p, 4 * p, 0, 7); g.fill(); box.push([x - 14 * p, y - 38 * p, x + 14 * p, y]); } // nájdené miesto
     // výhybky, vlaky, môj vlak
