@@ -12,6 +12,26 @@ const MYTN_PONUKA = array(
 	'Hra'               => array( 'chyby', 'misie', 'modely', 'dennik', 'plan' ),
 );
 
+/** Čo čaká na rozhodnutie správcu: stránka => array( počet, text s počtom ). Bez čakajúcich je prázdne. */
+function mytn_caka_spravca() {
+	$z = mytn_znacky_caka();
+	$r = (int) mytn_rv_zoznam( true );
+	return array_filter( array(
+		'my-trains-garaz'       => $z ? array( $z, $z . ' ' . mytn_st_tvar( $z, array( 'značka na vozidlo čaká', 'značky na vozidlá čakajú', 'značiek na vozidlá čaká' ) ) . ' na schválenie' ) : null,
+		'my-trains-rusnovodici' => $r ? array( $r, $r . ' ' . mytn_st_tvar( $r, array( 'žiadosť rušňovodiča čaká', 'žiadosti rušňovodičov čakajú', 'žiadostí rušňovodičov čaká' ) ) . ' na odpoveď' ) : null,
+	) );
+}
+
+add_action( 'admin_menu', function () { // súčet aj pri hlavnej položke, aby ho bolo vidno mimo stránok My Trains
+	global $menu;
+	$n = current_user_can( 'manage_options' ) ? array_sum( array_column( mytn_caka_spravca(), 0 ) ) : 0;
+	foreach ( $n ? (array) $menu : array() as $i => $q ) {
+		if ( 'my-trains' === ( $q[2] ?? '' ) ) {
+			$menu[ $i ][0] .= ' <span class="awaiting-mod">' . (int) $n . '</span>'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+		}
+	}
+}, 998 );
+
 add_action( 'admin_menu', function () {
 	global $submenu;
 	if ( empty( $submenu['my-trains'] ) ) {

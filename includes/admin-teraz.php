@@ -77,6 +77,14 @@ function mytn_teraz_obsah() {
 	if ( $U ) {
 		cache_users( $U );
 	}
+	$C = mytn_caka_spravca();
+	if ( $C ) {
+		echo '<p class="ca"><b>Čaká na teba:</b> ';
+		foreach ( $C as $str => $q ) {
+			echo '<a href="' . esc_url( admin_url( 'admin.php?page=' . $str ) ) . '">' . esc_html( $q[1] ) . '</a> ';
+		}
+		echo '</p>';
+	}
 	echo '<div class="st-k"><div><span>V hre</span><b>' . ( count( $U ) + count( $ho ) ) . '</b></div><div><span>Vo vlaku</span><b>' . ( count( $V ) + count( array_filter( $ho, fn( $r ) => 'jazda' === $r->kde ) ) ) . '</b></div><div><span>Výpravcovia</span><b>' . count( $D ) . '</b></div><div><span>Neprihlásení</span><b>' . count( $ho ) . '</b></div></div>';
 	echo '<div class="k"><table class="widefat striped"><thead><tr><th>Hráč</th><th>Čo robí</th><th>Kde je</th><th>Kam ide</th><th>Rýchlosť</th><th>V hre</th><th></th></tr></thead><tbody>';
 	foreach ( $U as $u ) {
@@ -105,7 +113,7 @@ function mytn_admin_teraz() {
 		return;
 	}
 	mytn_st_styl();
-	echo '<style>.te small{display:block;color:#50575e}.te td{vertical-align:middle}.te .t{font-weight:600}.te .tl{white-space:nowrap;text-align:right}.te .k{overflow-x:auto}.te .k table{min-width:860px}.te .ob{color:#50575e}.te .ob.zle{color:#8a1f1f;font-weight:600}</style><div class="wrap st te"><h1>Práve teraz</h1><p>Kto má otvorenú hru a čo v nej robí. Poloha vo vlaku je čerstvá na pár sekúnd, prítomnosť v menu na dve minúty.</p><div id="te">';
+	echo '<style>.te .ca{background:#fff;border-left:4px solid #dba617;padding:12px 16px;margin:12px 0;font-size:14px}.te .ca a{margin-left:12px}.te small{display:block;color:#50575e}.te td{vertical-align:middle}.te .t{font-weight:600}.te .tl{white-space:nowrap;text-align:right}.te .k{overflow-x:auto}.te .k table{min-width:860px}.te .ob{color:#50575e}.te .ob.zle{color:#8a1f1f;font-weight:600}</style><div class="wrap st te"><h1>Práve teraz</h1><p>Kto má otvorenú hru a čo v nej robí. Poloha vo vlaku je čerstvá na pár sekúnd, prítomnosť v menu na dve minúty.</p><div id="te">';
 	mytn_teraz_obsah();
 	echo '</div><p>Tlačidlo Zásah otvorí hráča na stránke Rušňovodiči, kde mu môžeš dať zákaz jazdy online a tým ho z jazdy vyradiť.</p></div>';
 	?>

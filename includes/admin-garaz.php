@@ -31,7 +31,12 @@ add_action( 'admin_post_mytn_znacka', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_znacka_' . $id ) ) {
 		wp_die( 'Na toto nemáš oprávnenie.' );
 	}
-	mytn_znacka_rozhodni( $id, 'ok' === ( $_POST['co'] ?? '' ) ? 1 : 2 );
+	global $wpdb;
+	$ano = 'ok' === ( $_POST['co'] ?? '' );
+	$z   = $wpdb->get_row( $wpdb->prepare( "SELECT user_id, stav, nazov FROM {$wpdb->prefix}mytn_znacky WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
+	if ( $z && (int) $z->stav !== ( $ano ? 1 : 2 ) && mytn_znacka_rozhodni( $id, $ano ? 1 : 2 ) ) { // hráč dostane správu a rozhodnutie ostane v Denníku správcu
+		mytn_rv_zapis( (int) $z->user_id, get_current_user_id(), 'znacka', 'Značka „' . $z->nazov . '“ je ' . ( $ano ? 'schválená, vidia ju už všetci hráči.' : 'zamietnutá. Ak bola na tvojich vozidlách, peniaze za ňu máš späť.' ) );
+	}
 	wp_safe_redirect( admin_url( 'admin.php?page=my-trains-garaz&zn=1' ) );
 	exit;
 } );
