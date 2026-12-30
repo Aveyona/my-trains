@@ -12,7 +12,7 @@ export const ZRUSENE = new Set(['dym', 'unik']);
 export const TYP_DRUHU = { osobak: 'osobny', rychlik: 'osobny', ic: 'osobny', nocny: 'osobny', naklad: 'nakladny', rusen: 'nakladny', servis: 'servis' };
 let HLAVNE = [];
 /** misie so snehom a mrazom sa ponúkajú len od novembra do marca */
-export const ZIMNE = new Set(['hlavina', 'hvyhybky']), jeZima = (t = Date.now()) => [10, 11, 0, 1, 2].includes(new Date(t).getMonth());
+export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htatdol']), jeZima = (t = Date.now()) => [10, 11, 0, 1, 2].includes(new Date(t).getMonth());
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
@@ -25,6 +25,8 @@ export function nastavMisie(cfg) {
   }
   for (const m of HLAVNE) for (const x of [m, ...(m.var || [])]) if (x.bocne) x.bocne = x.bocne.filter((k) => !ZRUSENE.has(k));
 }
+/** misia s príbehom nesmie uviaznuť v stúpaní: s 9 naloženými vozňami prejde aj 19 ‰ */
+const NAJ_VOZNOV = 9;
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
 export const POZICANE = new Set(['elektraren']);
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
@@ -44,6 +46,6 @@ export function hlavneMisie(o, rnd = Math.random) {
 function zostav(m, o, rnd, idx) {
   const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) return -1; if (z >= 0 && z !== o.st) return z; if (c === o.st) return -1;
   let k = null; if (c >= 0) k = ciel(o.g, o.st, c); else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) return -1;
-  const rus = (m.rus && (o.mam.find((q) => typ(q) === m.rus) || (POZICANE.has(m.rus) && m.rus))) || rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && NAKLADY.find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : jeVozen(rus) || POZICANE.has(m.rus) ? [] : nak ? nak[1] : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
+  const rus = (m.rus && (o.mam.find((q) => typ(q) === m.rus) || (POZICANE.has(m.rus) && m.rus))) || rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && NAKLADY.find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : jeVozen(rus) || POZICANE.has(m.rus) ? [] : nak ? nak[1].slice(0, NAJ_VOZNOV) : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
   return { druh: m.druh, ...k, voz, rus, co: m.co || (m.druh === 'naklad' ? 'uhlie' : ''), od: { eur: m.eur || od.eur, xp: m.xp || od.xp }, vl: m };
 }

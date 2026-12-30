@@ -91,7 +91,7 @@ foreach ( $q['hlavne'] as $id => $m ) { unset( $q['hlavne'][ $id ]['var'] ); }
 $q['hlavne']['hzenich']['nazov'] = 'Moja svadba';
 unset( $q['hlavne']['hzoo001'], $q['bocne']['xprsten'] );
 update_option( 'mytn_misie_moje', $q );
-update_option( 'mytn_misie_zaklad', 5 );
+update_option( 'mytn_misie_zaklad', 5 ); update_option( 'mytn_misie_sady', '' );
 foreach ( $INIT[10] as $f ) { if ( 'misie-editor.php' === basename( ( new ReflectionFunction( $f ) )->getFileName() ) ) { $f(); } }
 $q = mytn_misie_moje();
 over( 'správcova zmena ostala, variácie pribudli, zmazaná misia sa nevrátila', array( 'Moja svadba', 2, false, true ), array( $q['hlavne']['hzenich']['nazov'], count( $q['hlavne']['hzenich']['var'] ), isset( $q['hlavne']['hzoo001'] ), isset( $q['bocne']['xprsten'] ) ) );
