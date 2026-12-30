@@ -6,6 +6,7 @@ import Pbf from 'pbf';
 import { nacitaj } from './polia.js';
 import { nacitajLes } from './les.js';
 import { nacitajParcely } from './parcely.js';
+import { nacitajArealy } from './arealy-povrch.js';
 import { nacitajIhriska } from './ihriska.js';
 import { otvorPodjazdy } from './podjazdy.js';
 import { opravLomy } from './lomy.js';
@@ -15,7 +16,7 @@ const KEEP = { landcover: 1, landuse: 1, water: 1, waterway: 1, transportation: 
 
 export class Tiles {
   constructor(raw, polia) {
-    this.p = new Map(); this.o = new Map(); this.l = new Map(); this.i = new Map(); this.r = new Map(); this.polia = polia;
+    this.p = new Map(); this.o = new Map(); this.l = new Map(); this.i = new Map(); this.r = new Map(); this.a = new Map(); this.polia = polia;
     this.lat0 = raw.lat; this.lon0 = raw.lon; this.kx = raw.kx; this.ky = raw.ky; this.h0 = raw.h0; this.v = new Map(); this.d = new Map(); this.bytes = 0; this.fail = 0;
   }
   /** metre -> svetové súradnice dlaždíc pri danom priblížení */
@@ -43,6 +44,8 @@ export class Tiles {
   loadPar(z, x, y) { return this.polia ? nacitajParcely(this.polia.replace(/polia\/$/, 'parcely/'), this, x, y) : Promise.reject(new Error('404')); }
   ihr(a, b) { return this.get(this.i, 'loadIhr', 0, a, b); }
   loadIhr(z, a, b) { return this.polia ? nacitajIhriska(this.polia.replace(/polia\/$/, 'ihriska/'), a, b) : Promise.reject(new Error('404')); }
+  are(z, x, y) { return this.get(this.a, 'loadAre', z, x, y); }
+  loadAre(z, x, y) { return this.polia ? nacitajArealy(this.polia.replace(/polia\/$/, 'arealy/'), this, x, y) : Promise.reject(new Error('404')); }
   okr(z, x, y) { return this.get(this.o, 'loadOkr', z, x, y); }
   loadOkr(z, x, y) { return this.polia ? nacitajOkraj(this.polia.replace(/polia\/$/, 'okraj/'), x, y) : Promise.reject(new Error('404')); }
   les(z, x, y) { return this.get(this.l, 'loadLes', z, x, y); }
