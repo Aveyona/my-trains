@@ -133,6 +133,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vysielacka.mjs [priečinok]`: vysielačka. Príkazy a odpovede podľa stavu, hlásenia staníc, správy medzi vlakmi, písanie bez ovládania vlaku, na mobile voľná brzda. `BEZHRY=1` len pravidlá bez prehliadača (sekunda), `MOBIL=1` telefón, s priečinkom aj obrázky (asi pol minúty).
 - `vysielacka.php`: správy vysielačkou na serveri. Dosah, čistenie textu, limity, stlmenie, zákaz a nahlásenie.
 - `hlas.mjs`: hlas cez vysielačku. Balenie zvuku, pravidlá servera a skutočný prenos medzi dvomi prehliadačmi s umelým mikrofónom. `BEZHRY=1` len pravidlá. Asi desať sekúnd.
+- `pult-radio.mjs`: vysielačka na pulte výpravcu. Príkazy s potvrdením, upozornenia, správy, trasa cez stanice, misia a ich prijatie vo vlaku, snímky na počítači a mobile. Asi minútu.
 - `vlastne-server.mjs`: vlastné nákladné vlaky výpravcov na serveri. Vypravenie, celá jazda, odmietnutia, ukončenie, polnoc a obnova po reštarte. Asi 15 sekúnd.
 - `vlastny-vlak.mjs`: okno na plánovanie vlastného vlaku na počítači a mobile. Púšťa sa cez `plan.mjs`: `KROKY=tools/skusky/vlastny-vlak.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`. Asi desať sekúnd.
 

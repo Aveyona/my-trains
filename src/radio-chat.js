@@ -18,6 +18,11 @@ export class RadioChat {
   }
   vlak(id) { const q = this.hraci().find((x) => x.id === id); return (q && q.d && q.d.vlak) || ''; }
   posli(komu, o) { return this.volaj({ akcia: 'posli', komu, ...o }); }
+  /** kto práve riadi premávku: [{ id, meno, st }] */
+  vypravcovia() { return (this.dis ? this.dis() : []).filter((q) => q.id !== (this.cfg || {}).id); }
+  /** výpravca vlakom: o = { druh: prikaz, upoz alebo text, kluc, text, komu, st } */
+  dispecer(o) { return this.volaj({ akcia: 'dis', ...o }); }
+  potvrd(id, ano) { return this.volaj({ akcia: 'potvrd', id, ano: ano ? 1 : 0 }); }
   stlm(kto, on) { return this.volaj({ akcia: 'stlm', kto, on: on ? 1 : 0 }); }
   nahlas(id) { return this.volaj({ akcia: 'nahlas', id }); }
 }
