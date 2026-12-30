@@ -65,6 +65,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `mosty-vypocet.py`: najdlhší krok pri výpočte výšok mostov, výšky pred zmenou a po nej porovná `mosty.py`.
 - `cesty.py`: sklon všetkých ciest po 4 m, porovnaním pred zmenou a po nej ukáže, kde schod na ceste zmizol alebo pribudol.
 - `troleje.py`: dĺžka drôtov, stožiare a brány okolo zadaných miest; porovnaním výstupu pred zmenou a po nej sa overí, že sa troleje nestratili.
+- `../zlomy-uzke.py`: plynulosť úzkych koľají (zlomy, polomery, sklon), počty pre Tatry, Čierny Hron, bane a Korytničku. Vyhladenie: `UZKE=chz python3 -I tools/vyhlad-kolaje.py assets/siet`, spustiť po každom `uzkorozchodne.py --chz`, potom `tools/zastavenia.mjs` a zvýšiť VERZIA.
 - `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
 - `plan.mjs "Ružomberok" 08:58:00`: koľajový plán stanice v riadení premávky na počítači a mobile, pri Ružomberku aj stavanie cesty, zámky výhybiek a návrat k automatike (asi 20 s). `KROKY=súbor.mjs` pridá vlastné kroky.
 - `vyprav-server.mjs`: server premávky bez siete: zmena koľaje automatického vlaku, viac výpravcov naraz (asi 2 s).
