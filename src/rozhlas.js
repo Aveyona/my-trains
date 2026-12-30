@@ -3,21 +3,17 @@
 import { RadioZvuk } from './radio-zvuk.js';
 import { znelka, zahraj, GONG } from './znelky.js';
 import { OZVENA } from './miesta.js';
-const DRUH = { Os: 'Os', REX: 'REX', Zr: 'Zr', RRR: 'R', R: 'R', Ex: 'Ex', EC: 'EC', IC: 'IC', SC: 'IC', RJ: 'EC', rj: 'EC', rjx: 'EC', EN: 'EN', LE: 'Ex' };
+import { veta, vlakSlovom, novy } from './hlasenia.js';
+import { kolajZastavky, kolajHrany, zmenaKolaje, casTabule } from './stanicne-hodiny.js';
 const DOSAH = 350;
-/** číslo vlaku po častiach: 3045 = 30 45, 605 = 600 5 */
-export function cislaVlaku(n) {
-  n = String(n).replace(/\D/g, ''); const o = [], dva = (q) => { if (q[0] === '0') o.push('c0', 'c' + q[1]); else o.push('c' + +q); }, tri = (q) => { if (q[0] === '0') { o.push('c0'); dva(q.slice(1)); } else { o.push('s' + q[0]); if (+q.slice(1)) o.push('c' + +q.slice(1)); } };
-  if (n.length === 1 || n.length === 2) o.push('c' + +n); else if (n.length === 3) tri(n); else if (n.length === 4) { dva(n.slice(0, 2)); dva(n.slice(2)); } else if (n.length >= 5) { dva(n.slice(0, 2)); tri(n.slice(2, 5)); } return o;
-}
-const vlakSlovom = (c) => { const m = /^(\S+)\s+(\d+)/.exec(c || ''); return m ? [DRUH[m[1]] || 'vlak', 'cis', ...cislaVlaku(m[2])] : ['vlak']; };
 
 export class Rozhlas {
   /** h = { snd, net, S, cam, center, url, graf(), ai, cp(), zab(), vezie(), dalsia(), osob() } */
   constructor(h) { this.h = h; this.I = null; this.B = new Map(); this.A = new Map(); this.rad = { stan: [], vlak: [] }; this.hra = {}; this.bolo = new Map(); this.t = 0; this.st = -1; this.vl = {}; }
-  async index() { if (!this.I) this.I = fetch(this.h.url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { this.I = null; this.zle = performance.now() + 60000; return null; }); return this.I; }
+  async index() { if (!this.I) this.I = fetch(this.h.url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((I) => { this.nove = novy(I); return I; }).catch(() => { this.I = null; this.zle = performance.now() + 60000; return null; }); return this.I; }
   /** jedna nahrávka; meno stanice začína znakom @, za | je náhradné */
   async nahravka(I, k) {
+    if (k === ',') return this.h.snd.c.createBuffer(1, 6600, 22050); // prestávka 0,3 s
     const q = k[0] === '@' ? k.slice(1).split('|').map((n) => I.s[n]).find(Boolean) : I.f[k]; if (!q) return null; if (this.A.has(k)) return this.A.get(k); if (!this.B.has(q[0])) { const p = fetch(this.h.url.replace(/index\.json.*$/, q[0] + '.bin?' + I.h)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); this.B.set(q[0], p); p.catch(() => this.B.delete(q[0])); }
     const b = await this.B.get(q[0]), a = await this.h.snd.c.decodeAudioData(b.slice(q[1], q[1] + q[2])); if (this.A.size > 260) this.A.clear(); this.A.set(k, a); return a;
   }
@@ -51,16 +47,18 @@ export class Rozhlas {
   stanica(st, now) {
     const { net, S, ai, center } = this.h, G = this.h.graf(), N = (i) => '@' + net.stations[i].name, cp = this.h.cp(), M = (T, i, n) => '@' + n + '|' + net.stations[T.Z[i].st].name;
     if (G && !ai.volno) {
-      const V = G.dnes(now); if (this.V !== V) { this.V = V; this.zoz = new Map(); for (const T of V) T.Z.forEach((z, i) => { let l = this.zoz.get(z.st); if (!l) this.zoz.set(z.st, l = []); l.push([T, i]); }); }
+      if (!this.I && (this.zle || 0) < performance.now()) this.index(); const V = G.dnes(now); if (this.V !== V) { this.V = V; this.zoz = new Map(); for (const T of V) T.Z.forEach((z, i) => { let l = this.zoz.get(z.st); if (!l) this.zoz.set(z.st, l = []); l.push([T, i]); }); }
       const zab = this.h.zab(); for (const [T, i] of this.zoz.get(st) || []) {
-        const z = T.Z[i]; if (z.pr - now > 9e5 || now - z.od > 72e5 || T.hav || (zab && zab.has(T.id))) continue; const C = G.casySkut(T)[i], p = C.pr - now, o = C.od - now, k = T.id + '.' + i, zad = i === T.Z.length - 1, V1 = vlakSlovom(T.cislo), me = Math.round((C.pr - z.pr) / 3e5) * 5;
-        if (!V1 || ['Pn', 'Sl'].includes(T.typ)) continue; if (i && p > 12000 && p < 70000) { if (this.raz('p' + k, now)) this.daj('stan', ['vaz', ...V1, ...(zad ? ['zost', M(T, 0, T.z)] : ['dost', M(T, T.Z.length - 1, T.ciel)]), 'prich', ...(zad ? ['vlak', 'konci'] : ['ustup'])], C.pr + 5000); } else if (!zad && p < 0 && o > 3000 && o < 20000) { if (this.raz('o' + k, now)) this.daj('stan', [...V1, 'dost', M(T, T.Z.length - 1, T.ciel), 'odch', 'nastup'], C.od); } else if (!zad && me >= 5 && me < 100 && p > 15e4 && p < 72e4 && this.raz('m' + k + '.' + me, now)) this.daj('stan', ['vaz', ...V1, 'dost', M(T, T.Z.length - 1, T.ciel), 'mesk', 'c' + me, 'min', 'ospr'], now + 60000);
+        const z = T.Z[i]; if (z.pr - now > 9e5 || now - z.od > 72e5 || T.hav || (zab && zab.has(T.id))) continue; const C = G.casySkut(T)[i], p = C.pr - now, o = C.od - now, k = T.id + '.' + i, zad = i === T.Z.length - 1, me = Math.round((C.pr - z.pr) / 3e5) * 5;
+        if (['Pn', 'Sl'].includes(T.typ)) continue; const hlas = (druh, plati, prve) => { const K = veta(druh, { cislo: T.cislo, do: M(T, T.Z.length - 1, T.ciel), zo: i ? M(T, 0, T.z) : '', kol: this.nove ? kolajZastavky(T, i) : '', cas: casTabule(z.od), m: me }, this.nove); if (K) this.daj('stan', K, plati, prve); };
+        if (!zad && this.nove && p < 6e5 && o > 2e4) { const zm = zmenaKolaje(T, i); if (zm && this.raz('z' + k + '.' + zm, now)) hlas('zmena', now + 60000, 1); }
+        if (i && p > 12000 && p < 70000) { if (this.raz('p' + k, now)) hlas(zad ? 'konci' : 'prichod', C.pr + 5000); } else if (!zad && p < 0 && o > 3000 && o < 20000) { if (this.raz('o' + k, now)) hlas('odchod', C.od); } else if (!zad && this.nove && me < 5 && o > 1e5 && o < 24e4 && (!i || p < 0) && C.od - (i ? C.pr : 0) > 18e4) { if (this.raz('c' + k, now)) hlas('caka', C.od - 60000); } else if (!zad && me >= 5 && me < 100 && p > 15e4 && p < 72e4 && this.raz('m' + k + '.' + me, now)) hlas('meska', now + 60000);
       }
       const s = net.stations[st]; for (const [id, g] of ai.V) { if (!g.ok || g.vrak || !(g.v > 12) || !g.T || g.T.Z.some((z) => z.st === st)) continue; const b = g.L.body.position, d = Math.hypot(b.x - s.x, b.z - s.z), bl = g.rzD !== undefined && d < g.rzD; g.rzD = d; if (bl && d > 250 && d < 900 && this.raz('x' + id + '.' + st, now)) this.daj('stan', ['prech'], now + 9000, 1); }
     }
     if (cp && !cp.zav && this.h.vezie()) { // vlak hráča
       const b = cp.body.findIndex((q, i) => i >= cp.i && q.st === st), p = cp.body[cp.i - 1], V1 = vlakSlovom(cp.cislo), s = net.stations[st], id = 'h' + cp.cislo + '.' + st; if (b >= 0 && cp.body[b].zast && Math.abs(S.v) > 2 && Math.hypot(s.x - center.x, s.z - center.z) < 600 && this.raz(id, now)) this.daj('stan', ['vaz', ...V1, 'dost', N(cp.ciel), 'prich', 'ustup'], now + 25000, 1);
-      if (p && p.st === st && p.povol && !cp.hotovo && S.stopped === st && S.v === 0 && this.raz('o' + id, now)) this.daj('stan', [...V1, 'dost', N(cp.ciel), 'odch', 'nastup'], now + 15000, 1);
+      if (p && p.st === st && p.povol && !cp.hotovo && S.stopped === st && S.v === 0 && this.raz('o' + id, now)) this.daj('stan', veta('odchod', { cislo: cp.cislo, do: N(cp.ciel), kol: this.nove && this.h.hrana ? kolajHrany(this.h.hrana()) : '' }, this.nove), now + 15000, 1);
     }
   }
   vlak(now, dt) {

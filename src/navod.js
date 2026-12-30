@@ -15,7 +15,7 @@ export function pokyn(q) {
   if (q.kde === 'ciel') return { t: 'Si v cieli, stoj. Misia sa dokončuje.', p: q.dalej };
   if (q.stoj) return stoji ? { t: `Stoj a počkaj. ${q.stoj}` } : { t: `Zastav: ${brzdi}. ${q.stoj}`, zle: 1 };
   if (q.cakaj && stoji) return { t: q.cakaj.ms > 0 ? `Stoj v stanici, odchod o ${minuty(q.cakaj.ms)} min.` : 'Stoj a čakaj na povolenie odchodu.', p: q.cakaj.preco };
-  if (q.von && stoji) return { t: `Môžeš ísť. Vráť sa do rušňa${K(q.von === 'vlak' ? ' (K)' : ' (O)', q.von === 'vlak' ? ' tlačidlom Do vlaku' : ' tlačidlom Vystúpiť')}.` };
+  if (q.von && stoji) return { t: `Môžeš ísť. Vráť sa do rušňa${K(q.von === 'vlak' ? ' (K)' : ' (E pri rušni)', q.von === 'vlak' ? ' tlačidlom Do vlaku' : ' tlačidlom Vystúpiť')}.` };
   if (q.zastav) return { t: `Zastav ${q.zastav.kam}: ${brzdi}.`, p: q.zastav.preco, zle: 1 };
   if (q.obrat) return stoji ? { t: `Vlak tu mení smer. Vstaň${K(' (L)', ' tlačidlom Vstať')}, prejdi na druhé stanovište a sadni si.`, p: `Ďalej ide${kam} opačným smerom.` } : { t: `Zastav: ${brzdi}.`, p: `Týmto smerom sa${kam} nedostaneš.`, zle: 1 };
   // tesne pri tabuli drží jeden pokyn až do zastavenia, inak by hráč vo svahu brzdu povolil a vlak by sa kotúľal späť
