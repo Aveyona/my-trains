@@ -8,6 +8,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `pocasie.mjs dazd|slnko|burina "Stanica" /tmp/obr`: obrázky dažďa, východu a západu slnka alebo buriny pri koľajach. Asi minúta na druh; `HOD=5,20.3` vyberie hodiny.
 - `web.mjs [verzia] [priečinok]`: skutočný web bez prihlásenia: verzia, chyby, odmietnuté súbory, menu a formulár prihlásenia. Asi 20 sekúnd, nespúšťať častejšie ako raz za 5 minút.
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
+- `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
 - `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, automatický výber a zachovanie starších nastavení (asi 40 s).
 - `stupne.py full,ultra "Kraľovany" 100`: porovná stupne grafiky v jednej stanici: príkazy na kreslenie, trojuholníky, pamäť, čas výpočtu, obrázky (asi 4 minúty).
 - `fps.py full,ultra "Kraľovany" 20`: skutočné FPS na počítači s grafickou kartou počas jazdy, podiel procesora a miesta v kóde pri zaseknutiach (asi 1,5 minúty na stupeň).
@@ -129,6 +130,9 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `radio-zvuk.cjs priečinok`: to isté hlásenie cez súčasný zvuk vysielačky a cez `src/radio-zvuk.js`.
 - `motor-porovnaj.cjs priečinok rad:otáčky:najviac:ťah:rýchlosť:k|v[:meno] …`: uloží zvuk motora z hry v zadanom stave (k kabína, v vonku), aby sa dal porovnať so skutočnou nahrávkou. `KOLESA=1` pridá hluk kolies.
 - `motor-rady.py`, `motor-tabulka.py`: z nahrávky motora pri známych otáčkach zistia silu zložiek a pripravia tabuľku pre `src/hlasy.js` (použitie je v prvom riadku).
+- `pult.mjs [x] [HH:MM:SS]`: pult výpravcu. Schéma tratí so všetkými vlakmi, trasa vlaku, koľajisko pod schémou, filter, hľadanie, návrat na mapu a mobil. Asi 20 sekúnd.
+- `popri-trati.py výstup.json šírka,dĺžka …`: návestidlá, značky a troleje na skutočnej mape zblízka (obrázky vo `VYSTUP`) a počty: či značka alebo stožiar nestojí v návestidle, zdvojené návestidlá, trojuholníky. `FOTO=0` len počty. Asi minúta na miesto. Celé Slovensko naraz bez prehliadača skontroluje `tools/kontrola-popri-trati.py` (7 sekúnd).
+- `navestidla.mjs "Bratislava-Rača" 07:20:00 10`: akú návesť mali hlavné návestidlá, okolo ktorých prešli automatické vlaky, a čas výpočtu. `FOTO=1` uloží aj obrázky stožiarov. Do minúty.
 - `pult.mjs [x] [HH:MM:SS]`: pult výpravcu. Schéma tratí so všetkými vlakmi, trasa vlaku, koľajisko pod schémou, filter, hľadanie, návrat na mapu a mobil. Aj návod na pulte a vlak, ktorý už nepôjde ďalej. Asi 40 sekúnd.
 - `mapa-hracov.mjs [HH:MM:SS]`: mapa hráčov. Reliéf, karta vlaku, hráča a stanice, grafikon tratí (časy musia sedieť s polohou vlaku), hľadanie, filtre, kto riadi, oddelenie od pultu a mobil. Asi 40 sekúnd.
 - `vycvik.php`: výcvik rušňovodiča aj výpravcu na kóde servera: úplnosť učiva, čítanie, testy, skúšky, zámok misií, hodnotenie úloh na cvičnom pulte. `php tools/skusky/vycvik.php`, pár sekúnd.
