@@ -260,6 +260,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vagon-zivot.mjs`: rozhovor s cestujúcim, sadnutie, ľahnutie, vlak zvonku a ich tlačidlá v prehliadači. `node tools/skusky/vagon-zivot.mjs /tmp/obr [mobil | postel]`, asi minúta.
 - `nastup-mapa.mjs`: nástup z mapy hráčov do vlaku z poriadku, práca sprievodcu (lístky, hlásenie, ohlásenie stanice, pokyn na odchod) alebo cesta cestujúceho; `noc` = lôžko, prítmie, spánok a budenie. `node tools/skusky/nastup-mapa.mjs [mobil | cestujuci | cesta | noc | noc-mobil | stali | stali-mobil | hodnost | hodnost-mobil]`, asi 90 sekúnd.
 - `sprievodca-praca.php`: odmena, strop a správy sprievodcu na kóde servera. `php tools/skusky/sprievodca-praca.php`, sekunda.
+- `sprievodca-menu.mjs [mobil | stojato]`: položka Sprievodca v ponuke Hrať online, zamknutá bez výcviku, výber vlaku a nástup do služby. Minúta.
+- `cestujuci-mapa.mjs [mobil | navrat]`: nástup z Mapy ako cestujúci s lístkom na hodinu a chôdza po vlaku. Asi dve minúty.
 - `dvaja.mjs`: misia pre dvoch bez prehliadača: rušňovodič aj sprievodca odohrajú všetkých 10 udalostí proti kódu servera (`dvaja-server.php`). `node tools/skusky/dvaja.mjs`, pár sekúnd.
 - `dvaja-hra.mjs`: panely misie pre dvoch a nástup sprievodcu do vlaku hráča v prehliadači. `node tools/skusky/dvaja-hra.mjs [mobil]`, asi minúta.
 - `posun-dvaja.php`, `posun-dvaja.mjs [stanica alebo vsetky]`: posun vo dvojici: server (`php`) a celá misia s dvoma prehliadačmi od pozvánky po odmenu; `vsetky` prejde šesť staníc asi za 20 minút. Po zmene koľají v staniciach najprv `node tools/posun-dvaja.mjs`
