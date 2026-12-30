@@ -14,6 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_VERSION = '1.0.1';
+// hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
+if ( function_exists( 'ini_set' ) ) {
+	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
+}
+
 define( 'MYTN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYTN_URL', plugin_dir_url( __FILE__ ) );
 
