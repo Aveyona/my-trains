@@ -83,7 +83,7 @@ export class Udalosti {
   krokMisie() {
     const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const uz = this.uz();
     const uk = K.L[i], kde = (UDALOSTI[uk.k] || {}).stan; if (kde) { /* úloha viazaná na určitú stanicu príde pred ňou, nie podľa dielu trasy */
-      if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); if (x) uk.vid = 1; else if (uk.vid) { uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
+      if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); const kde0 = this.h.S.dist; if (x) uk.vid = kde0 + x.d; else if (uk.vid && kde0 > uk.vid + 30) { /* vlak v stanici alebo pred návestidlom nemusí mať cestu dopredu, preto rozhoduje prejdená vzdialenosť */ uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
       if (x && x.d < 2500 && this.jazda > 10) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true;
     }
     if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */

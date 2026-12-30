@@ -161,15 +161,17 @@ function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0, $l
 
 /** Stanice zo siete: array( názov, dĺžka, šírka ). */
 function mytn_stanice_siet() {
-	static $s = null;
-	if ( null === $s ) {
+	static $o = array(); // zvlášť pre zapnutú a vypnutú Korytničku, správca ju môže prepnúť v tej istej požiadavke
+	$kor = function_exists( 'mytn_korytnica_zap' ) && mytn_korytnica_zap() ? 1 : 0;
+	if ( ! isset( $o[ $kor ] ) ) {
 		$j = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/siet/index.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$s = is_array( $j ) && isset( $j['st'] ) ? $j['st'] : array();
-		if ( ! empty( $j['kor'] ) && ! ( function_exists( 'mytn_korytnica_zap' ) && mytn_korytnica_zap() ) ) { // Korytnička je vypnutá, jej stanice sú v zozname posledné (src/korytnicka.js)
+		if ( ! empty( $j['kor'] ) && ! $kor ) { // Korytnička je vypnutá, jej stanice sú v zozname posledné (src/korytnicka.js)
 			array_splice( $s, (int) $j['kor'][0], (int) $j['kor'][1] );
 		}
+		$o[ $kor ] = $s;
 	}
-	return $s;
+	return $o[ $kor ];
 }
 
 function mytn_vzd( $x1, $y1, $x2, $y2 ) {

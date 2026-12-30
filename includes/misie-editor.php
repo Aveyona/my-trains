@@ -139,14 +139,16 @@ function mytn_texty( $v, $max = 8 ) {
 
 /** Index stanice podľa názvu, -1 = neznáma. */
 function mytn_stanica_index( $n ) {
-	static $m = null;
-	if ( null === $m ) {
-		$m = array();
-		foreach ( mytn_stanice_siet() as $i => $s ) {
-			$m[ $s[0] ] = $i;
+	static $o = array();
+	$S = mytn_stanice_siet();
+	$k = count( $S ); // zapnutím Korytničky staníc pribudne
+	if ( ! isset( $o[ $k ] ) ) {
+		$o[ $k ] = array();
+		foreach ( $S as $i => $s ) {
+			$o[ $k ][ $s[0] ] = $i;
 		}
 	}
-	return $m[ $n ] ?? -1;
+	return $o[ $k ][ $n ] ?? -1;
 }
 
 /** Zoznam bočných misií k hlavnej, najviac päť. */
