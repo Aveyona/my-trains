@@ -15,7 +15,7 @@ export const MISIE_MAPA = {
   },
   /** hviezdy podľa filtra v paneli, vybraná stanica vždy; vráti kreslenie na neskôr */
   misieMapa(xy, vid, uz, z, B) {
-    this.MV = []; for (const o of this.misieH().values()) { const sp = o.sp && !!this.speOn; if (!sp && !(o.za && this.zakOn) && o.i !== this.vStan) continue; const s = this.st[o.i], [x, y] = xy(s.lon / 1e7, s.lat / 1e7); if (!vid(x, y)) continue; const r = sp ? (uz ? 10 : 13) : uz ? 5.5 : 6.5; this.MV.push({ i: o.i, x, y, r, sp, ok: o.L.some((q) => q.ok && jeSpecialna(q) === sp) }); B.push([x - r, y - r, x + r, y + r]); }
+    this.MV = []; for (const o of this.misieH().values()) { const sp = o.sp && !!this.speOn; if (!sp && !(o.za && this.zakOn) && o.i !== this.vStan) continue; const s = this.st[o.i], [x, y] = xy(s.lon / 1e7, s.lat / 1e7); if (!vid(x, y)) continue; const r = sp ? (uz ? 10 : 13) : uz ? (z < 1.6 ? 4 : 5.5) : 6.5; this.MV.push({ i: o.i, x, y, r, sp, ok: o.L.some((q) => q.ok && jeSpecialna(q) === sp) }); B.push([x - r, y - r, x + r, y + r]); }
     return (g) => { for (const q of this.MV) { g.save(); g.translate(q.x, q.y); if (q.sp) { g.beginPath(); g.arc(0, 0, q.r, 0, 7); g.fillStyle = '#2b2200'; g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.fill(); g.stroke(); g.scale(q.r * 0.76, q.r * 0.76); g.fillStyle = q.ok ? ZLATA : '#fff'; g.fill(HV); g.restore(); continue; } g.scale(q.r, q.r); g.lineJoin = 'round'; g.lineWidth = 5.5 / q.r; g.strokeStyle = '#fff'; g.stroke(HV); g.lineWidth = 2.6 / q.r; g.strokeStyle = '#3a2c00'; g.stroke(HV); g.fillStyle = q.ok ? ZLATA : '#fff'; g.fill(HV); g.restore(); } };
   },
   /** ľavý panel: filter základných a špeciálnych misií, pod ním stanice so špeciálnymi */
