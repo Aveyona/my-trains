@@ -83,6 +83,9 @@ require_once MYTN_DIR . 'includes/server.php';
 require_once MYTN_DIR . 'includes/mapy.php';
 require_once MYTN_DIR . 'includes/ucet.php';
 require_once MYTN_DIR . 'includes/tester.php';
+require_once MYTN_DIR . 'includes/hermes-ai.php'; // spoločný mesačný strop na AI
+require_once MYTN_DIR . 'includes/hermes-stav.php';
+require_once MYTN_DIR . 'includes/hermes-chat.php'; // výpravca v chate, miestnosti Stanica a Misie
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
@@ -108,5 +111,6 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-akcie.php';
 	require_once MYTN_DIR . 'includes/admin-ekonomika.php';
 	require_once MYTN_DIR . 'includes/admin-dennik.php';
+	require_once MYTN_DIR . 'includes/admin-hermes.php';
 	require_once MYTN_DIR . 'includes/admin-ponuka.php';
 }
