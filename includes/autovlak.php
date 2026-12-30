@@ -74,7 +74,7 @@ function mytn_av_chyba( $t, $kod = 400 ) {
 /** Akcia 'autovlak' od vodiča auta. */
 function mytn_av_rest( $uid, $in, $now ) {
 	global $wpdb;
-	if ( ! mytn_smie_odmenu( $uid ) ) {
+	if ( ! mytn_je_online( $uid, $now ) ) {
 		return array( 'bez' => 1, 'vinny' => false, 'text' => 'Mimo hry online sa nič nestrháva.' );
 	}
 	if ( ! function_exists( 'mytn_auto_poloha' ) ) {
@@ -136,6 +136,7 @@ function mytn_av_zapis( $uid, $in, $now ) {
 		$o['text']  = 'Šoféroval taxikár, ty nič neplatíš.';
 		return $o + array( 'profil' => mytn_profil( $uid ) );
 	}
+	mytn_profil_zaloz( $uid );
 	$q    = mytn_av_nast();
 	$pr   = (int) ( $in['pr'] ?? 2 );
 	$eur  = $q[ array( 0 => 'mimo', 1 => 'nezabez' )[ $pr ] ?? 'zabez' ];

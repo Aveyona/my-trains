@@ -6,8 +6,8 @@ Treba php s mysqli a mariadb-server. WordPress bez sťahovania z wordpress.org: 
 Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta.
 PORADIE=súbor so zoznamom ciest: skúsi nahrávanie po jednom súbore v tomto poradí a po každom otvorí stránky. my-trains.php@0.614.0 = nové require so starým číslom verzie."""
 import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
-NOVE_MISIE = ['hhan1', 'hhan2', 'hcban1', 'hcban2', 'hlet1', 'hlet3']  # misie jedného hráča, ktoré odomyká majetok
-ODOMKNI = "foreach(array('poprad','bratislava') as $l){$wpdb->insert(mytn_let_tab(),array('letisko'=>$l,'user_id'=>$u,'cas'=>1));}$s=mytn_vycvik($u);$s['ok']=$n;mytn_vycvik_uloz($u,$s);$wpdb->insert($wpdb->prefix.'mytn_podiely',array('st'=>'Handlová','c'=>1,'user_id'=>$u,'cas'=>1));$wpdb->insert(mytn_cb_tab(),array('c'=>1,'user_id'=>$u,'cas'=>1,'den'=>'2026-01-01'));"
+NOVE_MISIE = ['hhan1', 'hhan2', 'hcban1', 'hcban2', 'hlet1', 'hlet3', 'hfut1', 'hfut4', 'hcie1', 'hcie3']  # misie jedného hráča, ktoré odomyká majetok
+ODOMKNI = "$wpdb->insert(mytn_sta_tab(),array('stadion'=>'zvolen','user_id'=>$u,'cas'=>1));foreach(array('poprad','bratislava') as $l){$wpdb->insert(mytn_let_tab(),array('letisko'=>$l,'user_id'=>$u,'cas'=>1));}$s=mytn_vycvik($u);$s['ok']=$n;mytn_vycvik_uloz($u,$s);$wpdb->insert($wpdb->prefix.'mytn_podiely',array('st'=>'Handlová','c'=>1,'user_id'=>$u,'cas'=>1));$wpdb->insert($wpdb->prefix.'mytn_podiely',array('st'=>'Čierna nad Tisou','c'=>1,'user_id'=>$u,'cas'=>1));$wpdb->insert(mytn_cb_tab(),array('c'=>1,'user_id'=>$u,'cas'=>1,'den'=>'2026-01-01'));"
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); WP0 = os.path.realpath(sys.argv[1]); STARA = sys.argv[2] if len(sys.argv) > 2 else 'origin/main'
 D = tempfile.mkdtemp(prefix='mytn-wp-'); W = D + '/w'; S = D + '/s'; ZLE = []; P = W + '/wp-content/plugins/my-trains'
 def over(co, ok, x=''):
@@ -82,6 +82,7 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
         k, t = otvor('/'); 
         if sql("SELECT option_value FROM wp_options WHERE option_name='mytn_db_st'").strip().endswith('99.0.0'): break
     else: over('prechod na novú verziu dobehol', False)
+    PRED = len(open(D + '/php.log').read().splitlines()) if os.path.exists(D + '/php.log') else 0 # kým sa nahráva, nové tabuľky ešte nie sú: hra vtedy ide ďalej, len sa to zapíše
     over('po výmene súborov web odpovedá', k == 200, str(k)); B, BK = stlpce(), kluce(); print('     nové tabuľky:', ', '.join(sorted(set(B) - set(A))) or 'žiadne'); print('     nové stĺpce:', ', '.join(f'{t}.{c[0]}' for t in sorted(A) for c in B.get(t, []) if c not in A[t]) or 'žiadne')
     over('nič nezmizlo', all(set(A[t]) <= set(B.get(t, [])) for t in A)); 
     if 'wp_mytn_herna' in A: over('údaje herne ostali', sql('SELECT prehra,tocenia,vsadene,vyhrate FROM wp_mytn_herna WHERE user_id=1').split() == ['40', '3', '100', '60'])
@@ -144,7 +145,7 @@ $t=time()+3600;$s=WP_Session_Tokens::get_instance($u)->create($t);$c='';foreach(
     o, e, k = php(ZAV + r"""$F=function($u){wp_set_current_user($u);$r=rest_do_request(new WP_REST_Request('GET','/my-trains/v1/editor/misie'));return array($r->get_status(),json_decode(json_encode($r->get_data()),true));};$a=$F(1);$b=$F(username_exists('skuska-a'));$h=array_filter($a[1]['m']??array(),fn($m)=>!empty($m['h']));echo json_encode(array('kod'=>array($a[0],$b[0]),'m'=>count($a[1]['m']??array()),'h'=>count($h),'bez'=>array_values(array_column(array_filter($h,fn($m)=>empty($m['h']['zac'])||empty($m['h']['ciel'])),'id'))));""")
     j = json.loads(o[o.index('{"'):] if '{"' in o else '{}'); over('priebeh misií pre Map editor', j.get('kod') == [200, 403] and j.get('m', 0) > 20 and j.get('h', 0) > 10 and not j.get('bez'), o[-300:] + e[-300:])
     k, t = otvor('/trains', ck); over('hra pre prihláseného', k == 200, str(k))
-    L = open(D + '/php.log').read() if os.path.exists(D + '/php.log') else ''; L = [re.sub(r'^\[[^\]]*\] ', '', l) for l in L.splitlines()]; H = sorted(set(l for l in L if re.search(r'Fatal|Uncaught|Parse|database error|my-trains', l))); over('v zázname nie je chyba doplnku', not H)
+    L = open(D + '/php.log').read() if os.path.exists(D + '/php.log') else ''; L = [re.sub(r'^\[[^\]]*\] ', '', l) for i, l in enumerate(L.splitlines()) if not (i < PRED and re.search(r"Table 'wp\.wp_mytn_\w+' doesn't exist", l))]; H = sorted(set(l for l in L if re.search(r'Fatal|Uncaught|Parse|database error|my-trains', l))); over('v zázname nie je chyba doplnku', not H)
     for l in H[:25]: print('       ', l.replace(P, '')[:420])
 finally:
     srv and srv.kill(); db.terminate(); db.wait(); shutil.rmtree(D, ignore_errors=True)

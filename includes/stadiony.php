@@ -358,7 +358,7 @@ function mytn_sta_rest( WP_REST_Request $q ) {
 	$n   = mytn_sta_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'stadion', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_sta_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
+	$ok  = fn( $mis = false ) => mytn_sta_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) ) + ( $mis && defined( 'MYTN_FAN' ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ); // štadión otvára misie s fanúšikmi hneď
 	if ( 'stav' === $a ) {
 		return mytn_sta_stav( $uid );
 	}
@@ -397,7 +397,7 @@ function mytn_sta_rest( WP_REST_Request $q ) {
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . mytn_sta_tab() . ' WHERE id = %d', $r->id ?? 0 ) ); // phpcs:ignore WordPress.DB
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
-		return $ok();
+		return $ok( true );
 	}
 	if ( 'predaj' === $a ) {
 		$r = mytn_sta_riadok( $id, $uid );
@@ -411,13 +411,13 @@ function mytn_sta_rest( WP_REST_Request $q ) {
 		if ( mytn_sta_zavri( $r ) ) {
 			mytn_na_ucet( $uid, $e, 'stadion', 'Predaj: ' . $men );
 		}
-		return $ok();
+		return $ok( true );
 	}
 	return $zle( 'Neznáma akcia.', 400 );
 }
 
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'my-trains/v1', '/stadiony', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_sta_rest' ) );
+	register_rest_route( 'my-trains/v1', '/stadiony', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn( $q ) => mytn_rest_po_jednom( $q, 'mytn_sta_rest' ) ) );
 } );
 
 add_action( 'deleted_user', function ( $uid ) {
