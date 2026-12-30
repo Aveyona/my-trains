@@ -87,6 +87,7 @@ require_once MYTN_DIR . 'includes/hermes-ai.php'; // spoločný mesačný strop 
 require_once MYTN_DIR . 'includes/hermes-stav.php';
 require_once MYTN_DIR . 'includes/hermes-chat.php'; // výpravca v chate, miestnosti Stanica a Misie
 require_once MYTN_DIR . 'includes/editor.php';
+require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hráčov
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
