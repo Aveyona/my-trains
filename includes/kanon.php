@@ -12,7 +12,7 @@ const MYTN_KANON_VOZNE = array( 'HTA', 'HTU', 'HDE' ); // vozne s kanónom, rovn
 const MYTN_KANON_LET   = 15000; // ms, dokedy sa k výstrelu dá prihlásiť zásah
 const MYTN_KANON_CISLA = array( // kľúč => názov, najmenej, najviac, základ
 	'balenie' => array( 'Koľko nábojov je v jednom balení', 1, 100, 10 ),
-	'cena'    => array( 'Cena balenia (€)', 0, 1000000, 400 ),
+	'cena'    => array( 'Cena balenia (€)', 0, 1000000, 20000 ),
 	'max'     => array( 'Najviac nábojov vo vlaku', 1, 500, 40 ),
 	'zac'     => array( 'Náboje zadarmo k vlaku', 0, 500, 10 ),
 	'pauza'   => array( 'Najkratší čas medzi výstrelmi (sekundy)', 1, 60, 4 ),
