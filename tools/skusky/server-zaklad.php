@@ -66,3 +66,13 @@ function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
 foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky sutaz karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia' ) as $f ) {
+	require_once MYTN_DIR . "includes/$f.php";
+}
+foreach ( get_defined_functions()['user'] as $f ) {
+	if ( preg_match( '/^mytn_\w*install$/', $f ) && ! ( new ReflectionFunction( $f ) )->getNumberOfRequiredParameters() ) { try { $f(); } catch ( Error $e ) { continue; } } // spoločná inštalácia volá aj časti, ktoré tu nie sú
+}
+
+$st = mytn_stanice_siet();
+$zle = 0;
+function over( $co, $ma, $je ) { global $zle; $ok = $ma === $je; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, ': ', json_encode( $je ), $ok ? '' : ' má byť ' . json_encode( $ma ), "\n"; }
+function rest( $b ) { $r = mytn_misia_rest( new WP_REST_Request( $b ) ); if ( is_wp_error( $r ) ) { echo 'odpoveď: ', $r->m, "\n"; } return $r; }
