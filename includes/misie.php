@@ -311,7 +311,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$uid = get_current_user_id();
 	$in  = json_decode( $q->get_body(), true );
 	$in  = is_array( $in ) ? $in : array();
-	if ( ! in_array( $in['akcia'] ?? '', array( 'prijat', 'posunzac', 'pretekystart', 'bmzac' ), true ) ) {
+	if ( ! in_array( $in['akcia'] ?? '', array( 'prijat', 'posunzac', 'pretekystart', 'bmzac', 'hotovo' ), true ) ) {
 		return mytn_misia_akcia( $uid, $in );
 	}
 	$z = 'mytn_misia_' . $wpdb->prefix . $uid;
@@ -320,7 +320,19 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	}
 	wp_cache_delete( $uid, 'user_meta' ); // predošlá požiadavka mohla údaje hráča zmeniť
 	try {
-		return mytn_misia_akcia( $uid, $in );
+		if ( 'hotovo' !== $in['akcia'] ) {
+			return mytn_misia_akcia( $uid, $in );
+		}
+		$h = 'mytn_hotovo_' . $uid . '_' . (int) ( $in['id'] ?? 0 );
+		$o = get_transient( $h );
+		if ( is_array( $o ) ) { // odmena je pripísaná, len odpoveď sa cestou k hráčovi stratila
+			return $o;
+		}
+		$o = mytn_misia_akcia( $uid, $in );
+		if ( is_array( $o ) ) {
+			set_transient( $h, $o, 900 );
+		}
+		return $o;
 	} finally {
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $z ) ); // phpcs:ignore WordPress.DB
 	}
