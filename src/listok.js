@@ -38,7 +38,7 @@ export class Listok {
   teraz() {
     if (!this.on || this.P.faza !== 'cesta' || this.P.zly) return ''; const P = this.P, { h } = this, X = h.esc(h.meno(P.st)), s = h.miesto(), c = h.ciel(), blizko = c && c.st === P.st;
     if (blizko && c.vStanici) return `Si v stanici ${X}. Vystúp.`; if (blizko && c.s < 100) return `Blíži sa stanica ${X}. ${s && s.ws ? 'Vstaň a choď' : 'Choď'} k dverám.`; if (P.sedel || (s && s.ws) || !P.m) return `Vezieš sa do stanice ${X}, príchod o ${hm(P.pr)}.`;
-    const d = P.m.car - ((s && s.car) || 1); if (d) return `Tvoje ${this.co()} je vo vozni ${P.m.car}, číslo ${P.m.cislo}. Prejdi o ${Math.abs(d)} ${vz(Math.abs(d))} ${d > 0 ? 'dozadu' : 'dopredu'}.`; const m = P.m.z - (s && s.w ? s.w.z : h.S.wz); return Math.abs(m) > 1.2 ? `Tvoje ${this.co()} číslo ${P.m.cislo} je ${Math.round(Math.abs(m))} m ${m > 0 ? 'dozadu' : 'dopredu'}, ${P.m.x > 0 ? 'pri pravej' : 'pri ľavej'} strane v smere jazdy.` : `Tu je tvoje ${this.co()} číslo ${P.m.cislo}. ${h.touch ? 'Ťukni na Sadnúť.' : 'Sadni si klávesom L.'}`;
+    const d = P.m.car - ((s && s.car) || 1); if (d) return `Tvoje ${this.co()} je vo vozni ${P.m.car}, číslo ${P.m.cislo}. Prejdi o ${Math.abs(d)} ${vz(Math.abs(d))} ${d > 0 ? 'dozadu' : 'dopredu'}.`; const m = P.m.z - (s && s.w ? s.w.z : h.S.wz); return Math.abs(m) > 1.2 ? `Tvoje ${this.co()} číslo ${P.m.cislo} je ${Math.round(Math.abs(m))} m ${m > 0 ? 'dozadu' : 'dopredu'}, ${P.m.x > 0 ? 'pri pravej' : 'pri ľavej'} strane v smere jazdy.` : `Tu je tvoje ${this.co()} číslo ${P.m.cislo}. ${h.touch ? 'Ťukni na Sadnúť.' : 'Sadni si klávesom ' + h.klaves() + '.'}`;
   }
   /** vystúpil v stanici st: server dá pečiatku */
   async vystupil(st) {

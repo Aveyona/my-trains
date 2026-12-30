@@ -34,9 +34,9 @@ export function strom(T, x, z) {
 }
 
 /** do obrazu pre diaľku prekreslí trávou alebo lesom všetko, čo podľa satelitu nie je pole */
-export function dotravni(g, T, t, farba, les) {
-  const c = document.createElement('canvas'); c.width = c.height = N; const h = c.getContext('2d'), im = h.createImageData(N, N), d = im.data, F = [farba, farba, les].map((q) => parseInt(q.slice(1), 16));
-  for (let i = 0; i < t.data.length; i++) { const f = F[t.data[i]]; d[4 * i] = f >> 16; d[4 * i + 1] = (f >> 8) & 255; d[4 * i + 2] = f & 255; d[4 * i + 3] = t.data[i] === 1 ? 0 : 255; } h.putImageData(im, 0, 0);
+export function* dotravni(g, T, t, farba, les) { // po častiach: celá dlaždica naraz by trvala vyše 10 ms
+  const c = document.createElement('canvas'); c.width = c.height = N; const h = c.getContext('2d', { willReadFrequently: true }), B = N / 4, im = h.createImageData(N, B), d = new Uint32Array(im.data.buffer), F = [farba, farba, les].map((q) => { const f = parseInt(q.slice(1), 16); return (255 << 24 | (f & 255) << 16 | f & 65280 | f >> 16) >>> 0; }); F[1] = 0;
+  for (let y = 0; y < N; y += B) { for (let i = 0, o = y * N, n = N * B; i < n; i++) d[i] = F[t.data[o + i]]; h.putImageData(im, 0, y); yield; }
   const x = T.mx(t.x, t.z), z = T.mz(t.y, t.z); g.drawImage(c, x, z, T.mx(t.x + 1, t.z) - x, T.mz(t.y + 1, t.z) - z);
 }
 
