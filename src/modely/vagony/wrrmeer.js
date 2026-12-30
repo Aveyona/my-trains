@@ -51,7 +51,7 @@ export function bistro(b, S, r, { K, Z = [8, 9, 10].map(w) } = {}) {
     // --- bistro: vľavo barový pult pri oknách so stoličkami, vpravo tri oblúkové boxy
     b.box(-1.19, F + 1.06, 7.2, 0.3, 0.035, 6.2, D2).rod([-1.0, F + 0.98, 4.12], [-1.0, F + 0.98, 10.28], 0.016, 0xd1b06a, 10); for (let z = 4.5; z < 10.3; z += 1.9) b.box(-1.24, F + 0.96, z - 0.05, 0.18, 0.16, 0.025, OC); b.box(-1.325, F + 0.1, 7.3, 0.03, 0.2, 6, 0x3b3f41);
     for (let i = 0; i < 6; i++) { const z = 4.95 + i * 0.96, x = -0.74; b.rod([x, F, z], [x, F + 0.03, z], 0.16, 0xd6d8d6, 26).rod([x, F + 0.03, z], [x, F + 0.7, z], 0.027, 0xd6d8d6, 12).rod([x, F + 0.7, z], [x, F + 0.79, z], 0.175, M1, 28).rod([x, F + 0.79, z], [x, F + 0.795, z], 0.16, M2, 28); b.geo(new THREE.TorusGeometry(0.1, 0.011, 8, 22).rotateX(Math.PI / 2), OC, new THREE.Matrix4().makeTranslation(x - 0.12, F + 0.32, z)).rod([x, F + 0.3, z], [x, F + 0.34, z], 0.036, OC, 12); for (let k = 0; k < 9; k++) { const a = k * 2.4, q = 0.03 + (k * 0.037) % 0.12; b.box(x + Math.cos(a) * q, F + 0.797, z + Math.sin(a) * q, 0.016, 0.003, 0.012, k % 3 ? V1 : V2); } S.push({ x: x + 0.02, z, ry: Math.PI / 2, y: F + 0.31 }); if (r() < 0.5) b.rod([-1.14, F + 1.08, z + 0.1], [-1.14, F + 1.19, z + 0.1], 0.03, 0xd9a53a, 12); }
-    for (const z of Z) box(b, z, S, r, 1, K); for (const s of [-1, 1]) polica(b, s, 4.5, ZE - 0.1, r, 0.3);
+    for (const z of Z) box(b, z, S, r, 1, K); for (const s of [-1, 1]) polica(b, s, 4.5, ZE - 0.1, r, 0);
 
 }
 /** koniec pri bistre: záchod a skriňa s rozvádzačom */
@@ -80,7 +80,7 @@ export const wrrmeer = {
     priecka(b, ZR, -0.12, 0.68); priecka(b, ZK, X - 0.04, 1.16, 0); priecka(b, ZE, -0.4, 0.36);
 
     // --- reštaurácia: štyri rady 2 + 1, tmavý behúň
-    b.box(0.26, F + 0.004, (ZR + ZK) / 2, 0.8, 0.008, ZK - ZR - 0.1, 0x1f2023); for (let i = 0; i < 4; i++) { const z = w(i); stol(b, z, -1, 1.06, [-1.03, -0.53]); stol(b, z, 1, 0.58, [1.06]); for (const d of [-1, 1]) { for (const x of [-1.06, -0.54]) kreslo(b, x, z - d * 0.62, d, S); kreslo(b, 1.04, z - d * 0.62, d, S); } } for (const s of [-1, 1]) polica(b, s, ZR + 0.1, ZK - 0.1, r, 0.12);
+    b.box(0.26, F + 0.004, (ZR + ZK) / 2, 0.8, 0.008, ZK - ZR - 0.1, 0x1f2023); for (let i = 0; i < 4; i++) { const z = w(i); stol(b, z, -1, 1.06, [-1.03, -0.53]); stol(b, z, 1, 0.58, [1.06]); for (const d of [-1, 1]) { for (const x of [-1.06, -0.54]) kreslo(b, x, z - d * 0.62, d, S); kreslo(b, 1.04, z - d * 0.62, d, S); } } for (const s of [-1, 1]) polica(b, s, ZR + 0.1, ZK - 0.1, r, 0);
 
     // --- kuchyňa: nerezové pulty na oboch stranách, sporák, digestor, skrinky, chladnička
     { const z0 = ZK + 0.03, z1 = ZB - 0.03, zm = (z0 + z1) / 2, l = z1 - z0; b.box(X, 2.35, zm, 0.05, 2.22, l, STE).box(X + 0.032, 2.27, 0.9, 0.012, 2.0, 0.72, 0xe4d6ae).box(X + 0.045, F + 1.0, 0.62, 0.03, 0.03, 0.12, OC); for (const k of [-0.37, 0.37]) b.box(X + 0.032, 2.27, 0.9 + k, 0.016, 2.02, 0.02, RAM);
