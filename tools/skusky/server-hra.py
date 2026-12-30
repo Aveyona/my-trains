@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Hra v prehliadači s prihláseným hráčom na skutočnom WordPresse a MariaDB: depo (Kúpiť, Uložiť, Opraviť, Predať), pozemok, podiel, sýpka a odmena za posun.
 python3 -I tools/skusky/server-hra.py /priečinok/s/wordpressom [priečinok na obrázky]
+SKUSKA=letiska-dvaja.mjs spustí na tom istom serveri inú skúšku (misia Hmla nad Tatrami s dvomi hráčmi).
 Priečinok a databáza ako pri peniaze.py, databáza `skuska` sa celá vymaže. Treba node, playwright, zostavenú hru a CHROME = cesta k prehliadaču. Asi 3 minúty."""
 import concurrent.futures as cf, http.cookiejar, os, re, shutil, signal, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -18,7 +19,7 @@ srv = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={*
 php('mytn_profil_zaloz(2);mytn_na_ucet(2,5000000,"spravca","x");')
 php('$s=mytn_vycvik(2);$s["ok"]=time()*1000;update_user_meta(2,MYTN_VY_KURZY["r"][1],wp_slash(wp_json_encode($s)));')  # preukaz, bez neho server posun nedovolí
 if OBR: Path(OBR).mkdir(parents=True, exist_ok=True)
-try: k = subprocess.run(['node', str(TU / 'server-hra.mjs'), U, OBR]).returncode
+try: k = subprocess.run(['node', str(TU / os.environ.get('SKUSKA', 'server-hra.mjs')), U, OBR], env={**os.environ, 'WPD': str(WP)}).returncode
 finally: os.killpg(srv.pid, signal.SIGKILL)
 c = WP / 'chyby.log'; c = c.read_text() if c.exists() else ''; c = sorted(set(x for x in re.findall(r'(?:PHP|WordPress database error).{0,250}', c) if 'wordpress.org' not in x)); print('ZLE   chyby PHP: ' + ' | '.join(c) if c else 'ok    bez chýb PHP a databázy')
 print('Nesedí' if k or c else 'Všetko sedí'); sys.exit(1 if k or c else 0)

@@ -597,6 +597,8 @@ function mytn_misia_akcia( $uid, $in ) {
 	$ulohy = array_diff_key( $ulohy, $nic );
 	$splne = count( array_filter( array_keys( $ulohy ), fn( $i ) => (int) ( $dat['kr'] ?? 0 ) >> $i & 1 ) );
 	$k    *= $ulohy && count( $ulohy ) === $splne ? MYTN_KROKY_BONUS : 1;
+	$usiel = function_exists( 'mytn_lev_usiel' ) && mytn_lev_usiel( (string) ( $dat['vl'] ?? '' ), $mes, $in ); // vlaková misia letiska: lietadlo už odletelo
+	$k     = $usiel ? min( $k, 1 ) / 3 : $k;
 	$pred  = mytn_profil( $uid );
 	$jazda = (int) round( $m->peniaze * $k * ( 1 + $pred['priplatok'] / 100 ) );
 	$zakl  = (int) round( $jazda / max( 0.1, (float) ( $dat['na'] ?? 1 ) ) ) + $bonus; // bez násobku obtiažnosti a nočného príplatku: podiel výpravcu a príplatok za zmenu
@@ -606,7 +608,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	$eur   = $jazda + $nocne + $bonus + $nosn;
 	$xp    = (int) round( $m->xp * $k ) + $prace * 50 + (int) round( $ludia / 10 );
 	$vl    = (string) ( $dat['vl'] ?? '' );
-	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ); // misia pre dvoch bez práce pomocníka
+	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ) ?: ( $usiel ? 3 : 0 ); // misia pre dvoch bez práce pomocníka
 	$uz    = mytn_dvaja_dnes( $uid, $vl, $now );
 	$cele  = array( $eur, $xp ); // pomocník má odmenu z celej sumy, aj keď vodič časť dostal už pri prvej jazde
 	$eur   = max( 0, $eur - $uz[0] );
@@ -656,5 +658,5 @@ function mytn_misia_akcia( $uid, $in ) {
 	foreach ( array_diff_key( (array) $pred['zamky'], (array) $po['zamky'] ) as $o => $x ) {
 		$opr[] = MYTN_OPRAVNENIA[ $o ][0];
 	}
-	return ( $karci || $panc || $vojna || $handl ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + array( 'karci' => $karci, 'pancier' => $panc, 'vojna' => $vojna, 'handlova' => $handl, 'letmisia' => $letm, 'nezap' => $nz ? array( 'preco' => $nz, 'rola' => mytn_dvaja_povinne()[ $vl ] ) : null, 'uz' => $uz[0], 'drez' => $drez, 'farma' => $farma, 'farmy' => $farmy, 'zlato' => $zlato, 'bana' => $bana, 'priemysel' => $prm, 'nosnost' => $nosn, 'depo' => $depo, 'stanice' => $stan, 'sypka' => $syp, 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return ( $karci || $panc || $vojna || $handl ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + array( 'karci' => $karci, 'pancier' => $panc, 'vojna' => $vojna, 'handlova' => $handl, 'letmisia' => $letm, 'nezap' => $nz ? array( 'preco' => $nz, 'rola' => mytn_dvaja_povinne()[ $vl ] ?? 'let' ) : null, 'uz' => $uz[0], 'drez' => $drez, 'farma' => $farma, 'farmy' => $farmy, 'zlato' => $zlato, 'bana' => $bana, 'priemysel' => $prm, 'nosnost' => $nosn, 'depo' => $depo, 'stanice' => $stan, 'sypka' => $syp, 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }
