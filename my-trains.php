@@ -65,6 +65,7 @@ require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/vezie.php';
+require_once MYTN_DIR . 'includes/noviny.php';
 require_once MYTN_DIR . 'includes/stali.php';
 require_once MYTN_DIR . 'includes/navrat.php';
 require_once MYTN_DIR . 'includes/zamknute.php';

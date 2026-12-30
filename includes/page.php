@@ -247,6 +247,7 @@ function mytn_render() {
 		'odstavene' => mytn_data( 'odstavene.json' ),
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
 		'lietadla' => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
+		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
 		'naj'     => mytn_najlepsi(),
