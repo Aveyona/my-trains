@@ -356,6 +356,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( in_array( $a, array( 'stanprevezmi', 'prisadni', 'prisadniodp', 'prisadnistav', 'prisadnizrus' ), true ) ) {
 		return mytn_stanvlak_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_nic_rest' ) && in_array( $a, array( 'kanon', 'kanonpovol' ), true ) ) {
+		return mytn_nic_rest( $uid, $in, $now );
+	}
 	if ( 'havzac' === $a || 'havpraca' === $a ) {
 		return mytn_hav_praca( $uid, $in, $now );
 	}

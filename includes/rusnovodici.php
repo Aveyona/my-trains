@@ -156,7 +156,7 @@ function mytn_rv_zakaz_chyba( $b ) {
 
 /** Volá mytn_potrestaj() po zavinenej nehode: zápis do histórie, koniec priepustky, varovanie a zákaz jazdy online. $nove = preukaz bol teraz pozastavený. */
 function mytn_rv_po_treste( $uid, $co, $r, $nove, $now ) {
-	$meno = array( 'auto' => 'zrážka s autom', 'traktor' => 'zrážka s traktorom', 'motorka' => 'zrážka s motorkou', 'nakladne' => 'zrážka s nákladným autom', 'autobus' => 'zrážka s autobusom', 'clovek' => 'zrážka s človekom', 'vlak' => 'zrážka s vlakom alebo vozňami', 'posun' => 'tvrdý náraz pri posune' )[ $co ] ?? $co;
+	$meno = array( 'auto' => 'zrážka s autom', 'zarazadlo' => 'prerazené zarážadlo', 'traktor' => 'zrážka s traktorom', 'motorka' => 'zrážka s motorkou', 'nakladne' => 'zrážka s nákladným autom', 'autobus' => 'zrážka s autobusom', 'clovek' => 'zrážka s človekom', 'vlak' => 'zrážka s vlakom alebo vozňami', 'posun' => 'tvrdý náraz pri posune' )[ $co ] ?? $co;
 	mytn_rv_zapis( $uid, 0, 'nehoda', 'Zavinená nehoda: ' . $meno . '. Pokuta ' . mytn_rv_eur( $r['peniaze'] ) . ', trestné body +' . $r['tb']['n'] . ', spolu ' . $r['tb']['b'] . ' z ' . MYTN_TB_MAX . '.' . ( $nove ? ' Preukaz pozastavený do ' . mytn_rv_cas( $r['tb']['s'] ) . '.' : '' ), '', 0 );
 	$d = mytn_rv( $uid );
 	if ( $d['pp'] ) {

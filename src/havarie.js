@@ -6,15 +6,19 @@ export const TRVA = 3600000; // keď trať nikto neodprace, po hodine to urobí 
 export const ODPRAC = [{ n: 'Hasenie požiaru', t: 40, u: 'Hasiči hasia vraky' }, { n: 'Odťahovanie vrakov žeriavom', t: 60, u: 'Žeriav odťahuje vozne z trate' }, { n: 'Oprava koľaje', t: 50, u: 'Čata mení koľajnice a podvaly' }];
 const ROLL = [0.42, -1.46, 0.3, 1.4, -0.5, 0.24, -0.34, 0.12], ZDVIH = [0, 0, 1, 0, 0.5, 0, 0, 0];
 
-/** poskladá vozidlá od miesta nárazu do harmoniky cez celú trať; T = [[skupina telies, …], …] v poradí od nárazu, sila 0–1 */
-export function vykolaj(T, sila, strana = 1) {
-  const n = Math.min(T.length, Math.max(2, Math.ceil(sila * ROLL.length))), P = T.map((L) => L[0].position.clone()); let sx = 0, sz = 0;
+/** dĺžka jazdy vozidiel po náraze: každé ďalšie narazí o ONES sekúnd neskôr a do pokoja sa dostane za DOBEH sekúnd */
+const ONES = 0.13, DOBEH = 1.7, dobeh = (t) => { t = Math.max(0, Math.min(1, t)); return 1 - (1 - t) ** 3; };
+/** ako veľmi vozidlo i pri tejto sile vybočí, 0 až 1; pri 15 km/h poskočí len prvé, od 60 km/h ide do harmoniky celý predok vlaku */
+export function vyboc(i, sila) { const q = Math.max(0, Math.min(1, (sila - 0.3) / 0.6)), n = 1.5 + q * 7.5; return i < n ? Math.min(1, 0.1 + 1.05 * q) * (1 - 0.75 * i / n) : 0; }
+/** poskladá vozidlá od miesta nárazu do harmoniky cez celú trať; T = [[skupina telies, …], …] v poradí od nárazu, sila 0–1, t = sekundy od nárazu (bez neho hneď konečný stav), seme = číslo nehody, aby bola pre všetkých hráčov rovnaká a zakaždým iná */
+export function vykolaj(T, sila, strana = 1, t = 99, seme = 0) {
+  const P = T.map((L) => L[0].position.clone()); let sx = 0, sz = 0;
   T.forEach((L, i) => {
-    const G = L[0], A = P[i], B = P[i ? i - 1 : 1] || A, zn = i ? 1 : -1, dx = (B.x - A.x) * zn, dz = (B.z - A.z) * zn, d = Math.hypot(dx, dz) || 1, k = i < n ? Math.min(1, 0.45 + sila * 0.7) * (1 - 0.75 * i / n) : 0, yaw = (i % 2 ? -1 : 1) * strana * 0.72 * k, roll = ROLL[i % ROLL.length] * Math.min(1, k * 1.7) * strana, skr = d * (1 - Math.cos(yaw)), px = sx + dx / d * skr * 0.5, pz = sz + dz / d * skr * 0.5; sx += dx / d * skr; sz += dz / d * skr;
-    const cx = G.position.x, cz = G.position.z, s = Math.sin(yaw), c = Math.cos(yaw), hore = 1.35 * Math.abs(Math.sin(roll)) + ZDVIH[i % ZDVIH.length] * k * 1.7 - (k ? 0.22 : 0), lezi = Math.abs(roll) > 0.9; let b = 0;
+    const G = L[0], A = P[i], B = P[i ? i - 1 : 1] || A, zn = i ? 1 : -1, dx = (B.x - A.x) * zn, dz = (B.z - A.z) * zn, d = Math.hypot(dx, dz) || 1, j = i ? i + seme % ROLL.length : 0, e = dobeh((t - i * ONES) / DOBEH), k0 = vyboc(i, sila), k = k0 * e, yaw = (i % 2 ? -1 : 1) * strana * (0.6 + 0.24 * ((seme * 7 + i * 5) % 11) / 10) * k, ciel = ROLL[j % ROLL.length] * Math.min(1, k0 * 1.7) * strana, roll = ciel * e, zd = ZDVIH[j % ZDVIH.length] * k, skr = d * (1 - Math.cos(yaw)), px = sx + dx / d * skr * 0.5, pz = sz + dz / d * skr * 0.5; sx += dx / d * skr; sz += dz / d * skr;
+    const cx = G.position.x, cz = G.position.z, s = Math.sin(yaw), c = Math.cos(yaw), skok = k0 && e < 1 ? Math.sin(Math.min(1, e * 1.25) * Math.PI) * 0.7 * k0 : 0, hore = 1.35 * Math.abs(Math.sin(roll)) + zd * 1.7 - Math.min(0.22, k) + skok, lezi = Math.abs(ciel) > 0.9; let b = 0;
     for (const o of L) {
       const x = o.position.x - cx, z = o.position.z - cz; o.position.x = cx + px + x * c + z * s; o.position.z = cz + pz - x * s + z * c; o.rotation.y += yaw; if (!k) continue;
-      if (o.userData.wheels) { b++; if (lezi) { o.position.x += c * 2.1 * Math.sign(-roll); o.position.z -= s * 2.1 * Math.sign(-roll); o.rotation.y += b * 0.7; o.rotation.z += 0.25; } else { o.position.y += hore; o.rotation.z += roll * 0.7; } } else { o.position.y += hore; o.rotation.z += roll; if (ZDVIH[i % ZDVIH.length]) o.rotation.x += 0.09 * k * ZDVIH[i % ZDVIH.length]; }
+      if (o.userData.wheels) { b++; const von = lezi ? 2.1 : !i && b === 1 && sila > 0.8 ? 3.4 : 0; /* prvý podvozok ťažký náraz vytrhne */ if (von) { const w = von * e * (lezi ? Math.sign(-ciel) : strana); o.position.x += c * w; o.position.z -= s * w; o.position.y -= (lezi ? 0 : 0.2) * e; o.rotation.y += b * 0.7 * e; o.rotation.z += 0.25 * e; } else { o.position.y += hore; o.rotation.z += roll * 0.7; } } else { o.position.y += hore; o.rotation.z += roll; if (zd) o.rotation.x += 0.09 * zd; }
     }
   });
 }
@@ -45,7 +49,7 @@ export class Dym {
 export function previnenia(u, typ, druhy) {
   const D = []; let b = 0, p = (n, t) => { b += n; D.push(t); };
   if (u.typ === 'ai') { if (typ === 'zozadu' && u.naraza) p(2, 'automatika včas nezastavila'); return [b, D]; }
-  if (u.cervena) p(3, 'prešiel návestidlo Stoj'); if (u.bezpov) p(3, 'odišiel zo stanice bez povolenia'); if (u.naraza && typ === 'zozadu' && !druhy.cuval) p(u.vystraha >= 12 || u.stalPred ? 3 : 1, druhy.typ === 'vozne' ? 'narazil do odstavených vozňov' : 'narazil do vlaku pred sebou'); if (u.vystraha >= 12 && !u.brzdil && u.v > 1) p(2, 'napriek výstrahe nebrzdil'); if (u.nadrych > 5) p(1, 'išiel o ' + Math.round(u.nadrych) + ' km/h rýchlejšie, než bolo povolené'); if (u.cuval) p(3, 'cúval proti vlaku'); if (typ === 'oproti' && u.v > 1 && u.vystraha >= 20 && !u.brzdil) p(1, 'nezastavil pred protiidúcim vlakom'); return [b, D];
+  if (u.cervena) p(3, 'prešiel návestidlo Stoj'); if (u.bezpov) p(3, 'odišiel zo stanice bez povolenia'); if (u.naraza && typ === 'zozadu' && !druhy.cuval) p(u.vystraha >= 12 || u.stalPred ? 3 : 1, druhy.typ === 'vozne' ? 'narazil do odstavených vozňov' : druhy.typ === 'zarazadlo' ? 'nezastavil pred zarážadlom' : 'narazil do vlaku pred sebou'); if (u.vystraha >= 12 && !u.brzdil && u.v > 1) p(2, 'napriek výstrahe nebrzdil'); if (u.nadrych > 5) p(1, 'išiel o ' + Math.round(u.nadrych) + ' km/h rýchlejšie, než bolo povolené'); if (u.cuval) p(3, 'cúval proti vlaku'); if (typ === 'oproti' && u.v > 1 && u.vystraha >= 20 && !u.brzdil) p(1, 'nezastavil pred protiidúcim vlakom'); return [b, D];
 }
 export function vina(a, b, typ) { const A = previnenia(a, typ, b), B = previnenia(b, typ, a); return { a: A[0] >= 2, b: B[0] >= 2, da: A[1], db: B[1] }; }
 export function verdiktText(a, b, v) {

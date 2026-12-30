@@ -141,7 +141,7 @@ export class World {
   navPri(X, Z, r) { const o = []; for (let a = Math.floor((X - r) / 8); a <= Math.floor((X + r) / 8); a++) for (let b = Math.floor((Z - r) / 8); b <= Math.floor((Z + r) / 8); b++) for (const n of this.navG.get(a + ',' + b) || []) if (Math.hypot(n.x - n.fz * n.o - X, n.z + n.fx * n.o - Z) < r) o.push(n); return o; }
 
   /** tabule Miesto zastavenia (src/zastavenie.js) pri načítaných hranách, každá hrana raz */
-  miestaZast(edges) { const D = zastavenia(), net = this.net; if (!D || !D.m || net.podz) return; for (const e of edges) { if (this.zastH.has(e) || !D.m[e.i]) continue; this.zastH.add(e); for (const [m, d, v] of D.m[e.i]) { const s = net.zc(e.i, m), p = net.at(e.i, s); this.put(p.x, p.z, 'zn', { t: 'm', v, x: p.x, z: p.z, y: net.y(e.i, s), fx: p.tx * d, fz: p.tz * d }); } } }
+  miestaZast(edges) { const D = zastavenia(), net = this.net; if (!D || !D.m || net.podz) return; for (const e of edges || []) { if (this.zastH.has(e) || !D.m[e.i]) continue; this.zastH.add(e); for (const [m, d, v] of D.m[e.i]) { const s = net.zc(e.i, m), p = net.at(e.i, s); this.put(p.x, p.z, 'zn', { t: 'm', v, x: p.x, z: p.z, y: net.y(e.i, s), fx: p.tx * d, fz: p.tz * d }); } } }
   put(x, z, kind, v) {
     const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (this.robS && this.robS.k === k) this.zahod(); if (!this.pieces.has(k)) this.pieces.set(k, { runs: [], plats: [], blds: [], sigs: [], stops: [], decks: [], tubes: [], cross: [], zn: [] }); if (v) this.pieces.get(k)[kind].push(v); /* v = null: kus sa len postaví znova */
     const g = this.loaded.get(k); if (g) { this.dispose(g); this.loaded.delete(k); }
