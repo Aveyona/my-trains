@@ -139,6 +139,6 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Skúšané: 183, 754 s kresbou, 861, Eas a Bds, čas snímky na softvérovom kreslení asi o 4 % dlhší pri celom špinavom vlaku v zábere. Neskúšalo sa: skutočná grafická karta, telefón, hra online.
 
 **Otváranie depa (30. 12. 2026)**
-- `priprav()` v `src/depo.js`: programy grafickej karty sa pripravujú postupne cez `src/lenive.js`, pásik sa hýbe. Predtým depo čakalo na 19 programov naraz, prvé čakanie bolo na 20 %.
-- Počas prípravy kreslí len ona (`this.prip`), do rožka obrazu a s malými tieňmi. Hotový obraz je rovnaký ako predtým.
-- V cloude najdlhšie zaseknutie 3,1 s pred a 1,4 s po (`tools/skusky/depo-cas.mjs`), celý čas 3,7 s a 6,4 s, lebo softvérové kreslenie pár snímok navyše trvá dlho. Na skutočnej karte nemerané.
+- `priprav()` v `src/depo.js`: všetky programy grafickej karty sa zadajú naraz (`zadaj()`), karta ich pripravuje súbežne a pásik sa hýbe. Kreslí sa až hotové. Predtým depo čakalo na 19 programov postupne, prvé čakanie bolo na 20 %.
+- `vopred()`: keď hráč v hlavnom menu 2,5 s nič nerobí, hala sa pripraví vopred, po jednom kroku za 0,3 s. Na dotykových zariadeniach nie, šetrí pamäť.
+- V cloude bez karty, hra ako u hráča (`tools/skusky/depo-cas.mjs`): predtým 5,8 s a zaseknutie 3,7 s, teraz 6,0 s a 3,0 s bez prípravy vopred, 4,0 s a 2,6 s s prípravou. Zvyšok je samotné kreslenie bez grafickej karty. Na skutočnej karte nemerané.
