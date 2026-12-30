@@ -130,3 +130,20 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Lomený pult z troch častí, volant kontroléra, páčky v oblom kryte, brzdič na červenom stojane. Podľa výkresu má každé stanovište dvere len na ľavej strane, zmenené aj zvonku. V strojovni sú dve uličky, obe prechodné.
 - Odhad: popisy prepínačov a ich poradie, stupnice, okrúhly rýchlomer a rádiostanica (podľa 141), rozloženie strojov v strojovni (podľa 141), farba spodku stien. Prístroj STUPEŇ prepočítava desať stupňov ťahu v hre na 48.
 - Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a skutočná hra.
+
+**Hrdza a špina (30. 12. 2026)**
+- Súbor `src/spina.js`: špina 0 až 6 z čistoty a náteru, hrdza 0 až 4 z náteru od desiatich percent opotrebenia. Kreslí sa na kópii materiálu, umytie a nový náter vrátia pôvodný. Ľudia vo vozidle (materiál HM) sa nešpinia.
+- V depe sú vlastné a požičané vozidlá špinavé podľa stavu, v obchode a pri úprave vzhľadu čisté.
+- Odhad: hranice stupňov, miesta a farba hrdze. Pri iných hráčoch online vidno len špinu, hrdza sa neposiela.
+- Na dotykových zariadeniach ostáva pôvodné jednoduché zosivenie.
+- Skúšané: 183, 754 s kresbou, 861, Eas a Bds, čas snímky na softvérovom kreslení asi o 4 % dlhší pri celom špinavom vlaku v zábere. Neskúšalo sa: skutočná grafická karta, telefón, hra online.
+
+**Otváranie depa (30. 12. 2026)**
+- `priprav()` v `src/depo.js`: všetky programy grafickej karty sa zadajú naraz (`zadaj()`), karta ich pripravuje súbežne a pásik sa hýbe. Kreslí sa až hotové. Predtým depo čakalo na 19 programov postupne, prvé čakanie bolo na 20 %.
+- `vopred()`: keď hráč v hlavnom menu 2,5 s nič nerobí, hala sa pripraví vopred, po jednom kroku za 0,3 s. Na dotykových zariadeniach nie, šetrí pamäť.
+- V cloude bez karty, hra ako u hráča (`tools/skusky/depo-cas.mjs`): predtým 5,8 s a zaseknutie 3,7 s, teraz 6,0 s a 3,0 s bez prípravy vopred, 4,0 s a 2,6 s s prípravou. Zvyšok je samotné kreslenie bez grafickej karty. Na skutočnej karte nemerané.
+
+## Zoradenie a filtre v depe
+- `src/zoradenie.js`: poradie podľa názvu, výkonu, rýchlosti, roku výroby, hmotnosti, ceny a stavu, voľba sa pamätá v prehliadači (`depoRad`). Rok je prvý rok z overenej histórie vozidla, komu chýba, je na konci.
+- V záložke Moje sú oddelene Moje a Prenajaté. Voľba Len prenajaté ukáže všetky vozidlá hry aj s opotrebením, bez nej sú tam len tie, ktoré treba opraviť. Prenájom nič nestojí, platí sa len oprava za polovicu.
+- Skúška `tools/skusky/zoradenie.mjs`.

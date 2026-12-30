@@ -15,7 +15,7 @@ export const bezPrekazok = (cp) => obtiaznost(cp) === 'lahka';
 /** odchod sa kvôli spúšťaniu posunie najviac o toľko sekúnd, rovnako na serveri (MYTN_START_MS) */
 export const START_NAJ = 600;
 /** chyby a prekážky, ktoré v ľahkej misii nenastanú (data/misie-zaklad.json, src/trat-ulohy.js) */
-export const PREKAZKY = ['xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna'];
+export const PREKAZKY = ['xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene'];
 
 /** metódy pre Online: zvolená obtiažnosť a odmena, ktorú za ňu pripíše server */
 export const OBT = {

@@ -35,6 +35,7 @@ function mytn_db_install() {
 	mytn_havarie_install();
 	mytn_vozne_install();
 	mytn_garaz_install();
+	mytn_pozemky_install();
 	mytn_preteky_install();
 	mytn_editor_install();
 	mytn_zaznam_install();

@@ -4,6 +4,8 @@ import * as P from './priestor.js';
 import { hlas, menicTon, pulzTon, novaBdelost } from './hlasy.js';
 import { huk } from './hukacka.js';
 /** skupiny zvukov, ktorých hlasitosť sa dá nastaviť zvlášť (hlas číta prehliadač, nejde cez Web Audio) */
+/** zvarená (bezstyková) koľaj podľa druhu trate a rýchlosti: hlavné trate od 60 km/h, vedľajšie od 80. Mapa tento údaj nemá, je to odhad */
+export const zvarena = (E, lim) => (E.main > 1 ? lim >= 60 : E.main ? lim >= 80 : 0);
 export const ZVUKY = { lok: 'Rušeň a motory', jazda: 'Kolesá a koľaje', huk: 'Húkačka', dvere: 'Dvere vo vlaku', okolie: 'Priecestia, autá a dážď', priroda: 'Príroda, vietor a ľudia', rych: 'Pípanie pri prekročení rýchlosti', upoz: 'Ostatné upozornenia', radio: 'Šum vysielačky', hlas: 'Hlas vo vysielačke', stan: 'Rozhlas v stanici a vo vlaku', tlac: 'Klikanie tlačidiel' };
 export class Sound {
   constructor() { this.vol = 0.7; this.sk = Object.fromEntries(Object.keys(ZVUKY).map((k) => [k, 1])); }
@@ -130,6 +132,11 @@ export class Sound {
   kolo(vol, kmh, N = [0, 2.9, 8.3, 11.2]) {
     if (!this.c || !(vol > 0.004) || !(kmh > 1)) return; const c = this.c, t = c.currentTime + 0.005, K = P.kolesa(c);
     N.forEach((m, i) => { const d = m * 3.6 / kmh; if (d > 2.5) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = K[Math.floor(Math.random() * K.length)]; s.playbackRate.value = 0.92 + Math.random() * 0.16; g.gain.value = vol * 0.46 * (i < 2 ? 1 : 0.6) * (0.75 + Math.random() * 0.45); s.connect(g); g.connect(this.kP[i < 2 ? 0 : 1]); s.start(t + d); });
+  }
+  /** styky pod kolesami; E = hrana siete, lim = traťová rýchlosť, m = prejdené metre. Zvarená koľaj neklope, má len ojedinelé izolované styky; koľajnice po 25 m majú vedľajšie trate a staničné koľaje. Vráti 1, keď vlak prešiel styk */
+  styk(E, lim, m, kmh, N) {
+    const z = zvarena(E, lim); this.sty = (this.sty || 0) + m; if (this.sty < (z ? this.izol || 900 : 25)) return 0;
+    this.sty = z ? 0 : this.sty % 25; if (z) this.izol = 700 + Math.random() * 900; this.kolo(z ? Math.min(0.2, kmh / 500) : Math.min(0.4, kmh / 140), kmh, N); return 1;
   }
   /** suché cvaknutie; st = stýkač v strojovni, paka = zárez páky, prep = prepínač, tlac = tlačidlo */
   click(v = 0.4, typ = 'st') { this.tC = performance.now(); if (!this.c) return; const c = this.c, t = c.currentTime; for (const [d, f, a] of { st: [[0, 1700, 1], [0.035, 900, 0.7]], paka: [[0, 620, 1.3], [0.018, 2300, 0.4], [0.05, 340, 0.9]], prep: [[0, 3100, 0.9], [0.012, 1500, 0.8]], tlac: [[0, 2400, 0.55], [0.085, 1900, 0.4]] }[typ]) { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.buf; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 1.4; g.gain.setValueAtTime(v * a * (typ === 'prep' || typ === 'tlac' ? 1.1 : typ === 'st' ? 1.6 : 2.2), t + d); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); s.connect(fl); fl.connect(g); g.connect(this.g.lok); s.start(t + d, Math.random() * 2, 0.07); } }

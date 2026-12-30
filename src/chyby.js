@@ -9,6 +9,11 @@ export const CATA_SAMA = 60, CATA_DO = 700, ODPOVED = 60, PRESIEL = 5000;
 
 const POKRACUJ = 'Pokračuj v jazde', KROKY = {
   strom: ['Zastav najviac 180 m pred stromom', 'Stoj, kým čata strom rozpíli a odtiahne', POKRACUJ],
+  lavina: ['Zastav najviac 180 m pred lavínou', 'Stoj, kým čata odhádže sneh', POKRACUJ],
+  kamene: ['Zastav najviac 180 m pred kameňmi', 'Stoj, kým čata kamene odvalí', POKRACUJ],
+  uzovka: ['Zastav najviac 180 m pred čatou', 'Stoj, kým čata opraví trolej', POKRACUJ],
+  clovek: ['Zatrúb a zastav aspoň 40 m pred človekom', 'Stoj, kým odíde z koľaje', POKRACUJ],
+  utek: ['Choď pomaly a zastav 10 až 60 m pred rušňom', 'Stoj, kým posunovač skontroluje brzdu', POKRACUJ],
   priecestie: ['Zastav pred priecestím', 'Počkaj, kým pracovník zastaví autá', 'Zahúkaj a prejdi najviac 20 km/h'],
   vyluka: ['Spomaľ na 30 km/h k návesti Z', 'Drž 30 km/h, kým úsek neprejde celý vlak', 'Zrýchli'],
 };

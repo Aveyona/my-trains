@@ -7,7 +7,7 @@ Použitie:  python3 tools/vysky-hal.py hladaj    nájde ich v assets/okraj, pôd
            python3 tools/vysky-hal.py zapis     zapíše ich do assets/okraj; spúšťa sa po okraj.py, dá sa opakovať, potom zvýš VER v src/okraj.js
 vysky-hal.json: [lon, lat, tvar strechy, odkvap dm, strecha dm]. Treba numpy, opencv, pyproj, urllib3, mapbox-vector-tile."""
 import collections, glob, json, math, os, sys, numpy as np
-KOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = os.path.join(KOR, 'tools/vysky-hal.json'); W = '/tmp/vysky-hal/'; LI = '/tmp/orto/li/'; n = 2 ** 14; X0, Y0, NX = -591662, -1132310, -(-426914 // 128)
+KOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = os.environ.get('VYSTUP') or os.path.join(KOR, 'tools/vysky-hal.json'); W = '/tmp/vysky-hal/'; LI = '/tmp/orto/li/'; n = 2 ** 14; X0, Y0, NX = -591662, -1132310, -(-426914 // 128)
 def dlazdice():
     for f in sorted(glob.glob(os.path.join(KOR, 'assets/okraj/*.json'))):
         d = json.load(open(f)); b = d['b']; X, Y = d['o']; L = []
@@ -41,6 +41,7 @@ def hladaj(*OB):
     for q in R:
         P = np.stack(t.transform([p[0] for p in q[2]], [p[1] for p in q[2]]), 1); lo, hi = P.min(0) - 14, P.max(0) + 14; q[2] = P.tolist()
         S |= {r * NX + c for c in range(int(lo[0] - X0) // 128, int(hi[0] - X0) // 128 + 1) for r in range(int(Y0 - hi[1]) // 128, int(Y0 - lo[1]) // 128 + 1)}
+    m = np.load(LI + 'DMP1.npz')['off'].size if os.path.exists(LI + 'DMP1.npz') else 1e12; S = {q for q in S if 0 <= q < m} # za hranicou údaje nie sú
     os.makedirs(W, exist_ok=True); os.makedirs(LI, exist_ok=True); json.dump(R, open(W + 'pod.json', 'w')); json.dump(len(OB), open(W + 'obl.json', 'w')); np.save(LI + 'DMP1_idx.npy', np.array(sorted(S))); print('budov', len(R), 'dlaždíc', len(S))
 def zmeraj():
     import cv2; OB = json.load(open(W + 'obl.json')); S = np.load(LI + 'DMP1_idx.npy'); SI = {int(q): i for i, q in enumerate(S)}; ok = np.load(LI + 'DMP1_ok.npy'); D = np.memmap(LI + 'DMP1.dat', np.uint16, 'r', shape=(len(S), 128, 128)); k3 = np.ones((3, 3), np.uint8); C = collections.Counter(); Z = []
@@ -50,7 +51,8 @@ def zmeraj():
             for c in range(c0 // 128, (c0 + w - 1) // 128 + 1):
                 i = SI.get(r * NX + c)
                 if i is None or not ok[i]: continue
-                a, b, e, d = max(c0, c * 128), max(r0, r * 128), min(c0 + w, c * 128 + 128), min(r0 + h, r * 128 + 128); v = D[i, b - r * 128:d - r * 128, a - c * 128:e - c * 128].astype(np.float32) / 20; v[v < 50] = np.nan; o[b - r0:d - r0, a - c0:e - c0] = v
+                a, b, e, d = max(c0, c * 128), max(r0, r * 128), min(c0 + w, c * 128 + 128), min(r0 + h, r * 128 + 128); v = D[i, b - r * 128:d - r * 128, a - c * 128:e - c * 128].astype(np.float32) / 20; v[(v < 50) | (v > 2700)] = np.nan; # mimo Slovenska sú prázdne hodnoty
+                o[b - r0:d - r0, a - c0:e - c0] = v
         return o
     for lon, lat, P, vrch in json.load(open(W + 'pod.json')):
         P = np.array(P); lo = np.floor(P.min(0) - 13).astype(int); hi = np.ceil(P.max(0) + 13).astype(int); w, h = map(int, hi - lo); A = okno(int(lo[0]), int(hi[1]), w, h)
@@ -69,16 +71,18 @@ def zmeraj():
         if OB: # v obdĺžniku sa zapíše aj skutočný tvar: 2 = sedlo, 4 = sedlo naprieč, 3 = valba
             e, s, z, tv, po = min((*T[i], (2, 4, 3)[i], (b, a, min(a, b))[i] / 2) for i in range(3))
             if M < 2.2: C['v čase merania nestála'] += 1; continue
-            if e < 1 and e < .75 * od(q - M) and .03 < s < 1.6 and s * po >= 1 and z > 1.5: C['šikmá'] += 1; Z.append([lon, lat, tv, round(z * 10), round(s * po * 10)]); continue
+            if M > 60: C['komín alebo veža, ostáva'] += 1; continue
+            if 19.42 < lon < 19.45 and 49.09 < lat < 49.112: C['Bešeňová, ručne'] += 1; continue
+            if e < 1 and e < .75 * od(q - M) and .03 < s < 1.6 and s * po >= 1 and z > 1.5: C['šikmá'] += 1; Z.append([lon, lat, tv, round(z * 10), round(s * po * 10), round(1 - e / max(.01, od(q - M)), 2)]); continue
         if M < 2.2: C['v čase merania nestála'] += 1; Z.append([lon, lat, 1, 0, 0]); continue
         s = np.sort(q); k = np.searchsorted(s, s + 2, 'right') - np.arange(len(s)); i = int(k.argmax()) # najväčšia časť strechy v jednej výške (do 2 m)
         if k[i] >= .4 * len(s): C['plochá'] += 1; M = float(np.median(s[i:i + k[i]]))
         else: C['členitá'] += 1; M = min(M, vrch) # viac úrovní alebo komín na okraji: stredná výška, nie nad pôvodne nameraný vrch
-        Z.append([lon, lat, 1, 0, 0] if M < 2.2 else [lon, lat, 1, round(M * 10), 0])
-    if OB: U = {(q[0], q[1]) for q in Z}; Z = [q for q in json.load(open(J)) if (q[0], q[1]) not in U] + Z
+        Z.append([lon, lat, 1, 0, 0] if M < 2.2 else [lon, lat, 1, round(M * 10), 0, round(float(k[i] / len(s)), 2)]) # posledné číslo = ako dobre tvar sedí
+    if OB: U = {(q[0], q[1]) for q in Z}; Z = [q for q in (json.load(open(J)) if os.path.exists(J) else []) if (q[0], q[1]) not in U] + Z
     json.dump(Z, open(J, 'w'), separators=(',', ':')); print(dict(C))
 def zapis():
-    G = {(round(q[0] * 1e6), round(q[1] * 1e6)): q[2:] for q in json.load(open(J))}; N = 0
+    G = {(round(q[0] * 1e6), round(q[1] * 1e6)): q[2:5] for q in json.load(open(J))}; N = 0
     for f, d, L in dlazdice():
         z = 0
         for j, lo, la in L:

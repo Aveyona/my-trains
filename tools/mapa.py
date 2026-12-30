@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prehľadová mapa SR pre My Trains: python3 -I tools/mapa.py assets/siet hranica.json assets/mapa-sr.json
 
-Vstup: sieť z tools/trat.py a hranica SR z Overpassu (relation ISO3166-1=SK, out geom).
+Vstup: sieť z tools/trat.py a hranica SR z Overpassu (relation ISO3166-1=SK, out geom), alebo doterajšia mapa-sr.json, z ktorej sa hranica prevezme.
 Výstup: { h: hranica, t: [[hlavná, body…]], g: graf } – body sú v tisícinách stupňa ×10 (1e-4), prírastkovo.
 Graf: pre každú stanicu a smer (0 = západ/sever, 1 = východ/juh) najbližšie ďalšie stanice bez obrátenia vlaku: [stanica*2+smer, vzdialenosť v m].
 """
@@ -10,7 +10,7 @@ import glob, heapq, json, math, os, sys
 SIET, HR, OUT = sys.argv[1:4]
 idx = json.load(open(os.path.join(SIET, 'index.json')))
 E = {}
-for f in glob.glob(os.path.join(SIET, '*.json')):
+for f in sorted(glob.glob(os.path.join(SIET, '*.json'))):
     if f.endswith('index.json'):
         continue
     d = json.load(open(f))
@@ -60,9 +60,10 @@ def delta(P):
 T = [[e.get('m', 0)] + delta(dp(P, 90)) for P, e in E.values() if e.get('m', 0)]
 
 # hranica: pospájať úseky relácie
-rel = json.load(open(HR))['elements'][0]
+HRA = json.load(open(HR))
+rel = HRA['elements'][0] if 'elements' in HRA else {'members': []}
 W = [[(p['lon'], p['lat']) for p in m['geometry']] for m in rel['members'] if m['type'] == 'way' and m.get('role') in ('outer', '') and m.get('geometry')]
-ring = W.pop(0)
+ring = W.pop(0) if W else []
 while W:
     for i, w in enumerate(W):
         if w[0] == ring[-1]:
@@ -135,7 +136,7 @@ def dalej(st, side):
 
 
 G = [[dalej(st, 0), dalej(st, 1)] if st in POS else [[], []] for st in range(len(idx['st']))]
-json.dump({'h': delta(dp(ring, 250)), 't': T, 'g': G}, open(OUT, 'w'), separators=(',', ':'))
+json.dump({'h': HRA.get('h') or delta(dp(ring, 250)), 't': T, 'g': G}, open(OUT, 'w'), separators=(',', ':'))
 N = [s[0] for s in idx['st']]
 print(len(ring), len(T), os.path.getsize(OUT) // 1024, 'kB; bez spojenia', sum(1 for g in G if not g[0] and not g[1]))
 i = N.index('Liptovská Teplá')
