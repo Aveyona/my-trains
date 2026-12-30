@@ -31,7 +31,9 @@ zvitky plechu v: Senica=ArcelorMittal Gonvarri; Martin=Ferona; Bytčica=Ferona
 pohonné hmoty n: Podunajské Biskupice=Slovnaft
 pohonné hmoty v: Stožok=Slovnaft; Kapušany pri Prešove=Slovnaft; Rišňovce=Slovnaft
 `;
-const N = {}, V = {}; for (const r of T.trim().split('\n')) { const [h, m] = r.split(/: (.*)/s), k = h.lastIndexOf(' '), co = h.slice(0, k); for (const q of m.split('; ')) { const [st, kto] = q.split('='); if (h.includes('n', k)) (N[st] = N[st] || {})[co] = kto; if (h.includes('v', k)) (V[st] = V[st] || {})[co] = kto; } }
+/** doložené miesta, kde v hre vedľa vlaku chýba koľaj pre nakladací stroj: vlak tam stojí naložený, kým ju mapa nedostane. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
+const BEZ = new Set('Betliar, Rimavská Sobota, Tisovec, Polomka, Udavské, Hronec, Sečovce, Ladce, Zemianske Kostoľany, Lastovce, Dobšiná, Dunajská Streda, Švedlár, Hačava skálie, Jasov, Dvorníky-Zádiel, Boleráz, Nitrianske Pravno, Topoľčianky, Slavec jaskyňa, Bytčica, Lietavská Lúčka, Kysak, Želiezovce, Prievidza nákladná stanica, Maťovce ŠRT'.split(', '));
+const N = {}, V = {}; for (const r of T.trim().split('\n')) { const [h, m] = r.split(/: (.*)/s), k = h.lastIndexOf(' '), co = h.slice(0, k); for (const q of m.split('; ')) { const [st, kto] = q.split('='); if (BEZ.has(st)) continue; if (h.includes('n', k)) (N[st] = N[st] || {})[co] = kto; if (h.includes('v', k)) (V[st] = V[st] || {})[co] = kto; } }
 /** druhy tovaru, ktoré sa v stanici naozaj nakladajú a vykladajú */
 export const nakladaSa = (st) => Object.keys(N[st] || {}), vykladaSa = (st) => Object.keys(V[st] || {});
 /** kto tovar naloží v stanici z a kto ho vyloží v stanici c; '' = nedoložené, tam sa nenakladá ani nevykladá */
