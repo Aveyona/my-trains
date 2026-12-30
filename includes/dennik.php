@@ -43,7 +43,7 @@ function mytn_vety( $t ) {
 }
 
 /** Všetky zmeny od najnovšej: array( v, d => 'RRRR-MM-DD', c => 'HH:MM' alebo '', n nadpis, t text ). */
-function mytn_dennik() {
+function mytn_dennik_zmien() {
 	static $o = null;
 	if ( null !== $o ) {
 		return $o;
@@ -75,7 +75,7 @@ function mytn_dennik() {
 /** Zmeny po dňoch: 'RRRR-MM-DD' => zmeny. */
 function mytn_dennik_dni() {
 	$o = array();
-	foreach ( mytn_dennik() as $z ) {
+	foreach ( mytn_dennik_zmien() as $z ) {
 		$o[ $z['d'] ][] = $z;
 	}
 	krsort( $o );
@@ -88,7 +88,7 @@ function mytn_novinky_url( $s = '' ) {
 
 /** Články, ktorých verzia už na webe je, s dátumom. */
 function mytn_clanky_web() {
-	$d = array_column( mytn_dennik(), 'd', 'v' );
+	$d = array_column( mytn_dennik_zmien(), 'd', 'v' );
 	$o = array();
 	foreach ( mytn_clanky() as $c ) {
 		if ( mytn_na_webe( $c['v'] ) ) {
@@ -130,7 +130,7 @@ function mytn_dennik_strana( $strana ) {
 			}
 		}
 	}
-	return array( 'dni' => $o, 'dalsia' => $s > $strana ? $strana + 1 : 0, 'spolu' => count( mytn_dennik() ) ) + ( 1 === $strana ? array( 'oHre' => MYTN_O_HRE, 'pata' => array( 'autor' => MYTN_DENNIK_PODPIS, 'github' => MYTN_GITHUB ) ) : array() );
+	return array( 'dni' => $o, 'dalsia' => $s > $strana ? $strana + 1 : 0, 'spolu' => count( mytn_dennik_zmien() ) ) + ( 1 === $strana ? array( 'oHre' => MYTN_O_HRE, 'pata' => array( 'autor' => MYTN_DENNIK_PODPIS, 'github' => MYTN_GITHUB ) ) : array() );
 }
 
 /** Odznak Kronikár za prečítanie histórie na základnom kameni, raz na účet. */
@@ -234,7 +234,7 @@ function mytn_novinky_render( $C, $s, $c ) {
 }
 
 function mytn_novinky_clanok( $c, $C ) {
-	$n = array_column( mytn_dennik(), null, 'v' );
+	$n = array_column( mytn_dennik_zmien(), null, 'v' );
 	echo '<article><p class="kde"><a href="' . esc_url( mytn_novinky_url() ) . '">Novinky</a></p><h1>' . esc_html( $c['t'] ) . '</h1><p class="uv">' . esc_html( $c['p'] ) . '</p><p class="kedy">' . esc_html( mytn_datum( $c['d'] ) ) . ', verzia ' . esc_html( $c['v'] ) . '</p>';
 	if ( ! empty( $c['i'] ) ) {
 		echo '<figure>' . mytn_novinky_obrazok( $c, false ) . '<figcaption>' . esc_html( $c['i'][1] ) . '</figcaption></figure>'; // phpcs:ignore WordPress.Security.EscapeOutput -- ošetrené vo funkcii
@@ -273,14 +273,14 @@ function mytn_novinky_zoznam( $C, $s ) {
 		echo '</' . $l . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	echo '<p>' . esc_html( MYTN_O_HRE['zaver'] ) . '</p></section><section id="milniky"><h2>Míľniky</h2><ol class="mi">';
-	$d = array_column( mytn_dennik(), 'd', 'v' );
+	$d = array_column( mytn_dennik_zmien(), 'd', 'v' );
 	foreach ( array_reverse( MYTN_MILNIKY, true ) as $v => $t ) {
 		if ( isset( $d[ $v ] ) ) {
 			echo '<li><a href="#v' . esc_attr( $v ) . '">' . esc_html( $t ) . '</a><small>' . esc_html( mytn_datum( $d[ $v ] ) ) . '</small></li>';
 		}
 	}
 	$dni = mytn_dennik_dni();
-	echo '</ol></section><section id="dennik"><h2>Denník zmien</h2><p>' . esc_html( mytn_verzii( count( mytn_dennik() ) ) . ' od začiatku vývoja, najnovšie sú hore.' ) . '</p><label class="hl">Hľadať v denníku<input type="search" id="hl" autocomplete="off"></label><p id="hv" role="status"></p>';
+	echo '</ol></section><section id="dennik"><h2>Denník zmien</h2><p>' . esc_html( mytn_verzii( count( mytn_dennik_zmien() ) ) . ' od začiatku vývoja, najnovšie sú hore.' ) . '</p><label class="hl">Hľadať v denníku<input type="search" id="hl" autocomplete="off"></label><p id="hv" role="status"></p>';
 	$i = 0;
 	foreach ( $dni as $den => $Z ) {
 		echo '<details' . ( $i++ ? '' : ' open' ) . '><summary><h3>' . esc_html( mytn_datum( $den ) ) . '</h3><small>' . esc_html( mytn_verzii( count( $Z ) ) ) . '</small></summary><ol class="ve">';

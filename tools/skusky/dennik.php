@@ -21,7 +21,7 @@ function status_header() {}
 require MYTN_DIR . 'includes/dennik.php';
 $zle = 0;
 function over( $co, $ok, $x = '' ) { global $zle; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, ' ', is_string( $x ) ? $x : json_encode( $x, JSON_UNESCAPED_UNICODE ), "\n"; }
-$D = mytn_dennik();
+$D = mytn_dennik_zmien();
 $V = array_column( $D, 'v' );
 $vsetky = array_unique( array_column( mytn_changelog(), 0 ) );
 over( 'zmien v denníku', count( $V ) === count( array_filter( $vsetky, 'mytn_na_webe' ) ), (string) count( $V ) );
