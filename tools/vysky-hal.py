@@ -51,7 +51,8 @@ def zmeraj():
             for c in range(c0 // 128, (c0 + w - 1) // 128 + 1):
                 i = SI.get(r * NX + c)
                 if i is None or not ok[i]: continue
-                a, b, e, d = max(c0, c * 128), max(r0, r * 128), min(c0 + w, c * 128 + 128), min(r0 + h, r * 128 + 128); v = D[i, b - r * 128:d - r * 128, a - c * 128:e - c * 128].astype(np.float32) / 20; v[v < 50] = np.nan; o[b - r0:d - r0, a - c0:e - c0] = v
+                a, b, e, d = max(c0, c * 128), max(r0, r * 128), min(c0 + w, c * 128 + 128), min(r0 + h, r * 128 + 128); v = D[i, b - r * 128:d - r * 128, a - c * 128:e - c * 128].astype(np.float32) / 20; v[(v < 50) | (v > 2700)] = np.nan; # mimo Slovenska sú prázdne hodnoty
+                o[b - r0:d - r0, a - c0:e - c0] = v
         return o
     for lon, lat, P, vrch in json.load(open(W + 'pod.json')):
         P = np.array(P); lo = np.floor(P.min(0) - 13).astype(int); hi = np.ceil(P.max(0) + 13).astype(int); w, h = map(int, hi - lo); A = okno(int(lo[0]), int(hi[1]), w, h)
@@ -70,6 +71,8 @@ def zmeraj():
         if OB: # v obdĺžniku sa zapíše aj skutočný tvar: 2 = sedlo, 4 = sedlo naprieč, 3 = valba
             e, s, z, tv, po = min((*T[i], (2, 4, 3)[i], (b, a, min(a, b))[i] / 2) for i in range(3))
             if M < 2.2: C['v čase merania nestála'] += 1; continue
+            if M > 60: C['komín alebo veža, ostáva'] += 1; continue
+            if 19.42 < lon < 19.45 and 49.09 < lat < 49.112: C['Bešeňová, ručne'] += 1; continue
             if e < 1 and e < .75 * od(q - M) and .03 < s < 1.6 and s * po >= 1 and z > 1.5: C['šikmá'] += 1; Z.append([lon, lat, tv, round(z * 10), round(s * po * 10)]); continue
         if M < 2.2: C['v čase merania nestála'] += 1; Z.append([lon, lat, 1, 0, 0]); continue
         s = np.sort(q); k = np.searchsorted(s, s + 2, 'right') - np.arange(len(s)); i = int(k.argmax()) # najväčšia časť strechy v jednej výške (do 2 m)
