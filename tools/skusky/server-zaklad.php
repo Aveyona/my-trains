@@ -47,7 +47,7 @@ function get_transient( $k ) { global $TR; return $TR[ $k ] ?? false; }
 function set_transient( $k, $v ) { global $TR; $TR[ $k ] = $v; return true; }
 function delete_transient( $k ) { global $TR; unset( $TR[ $k ] ); return true; }
 if ( ! function_exists( 'get_current_user_id' ) ) { function get_current_user_id() { return 1; } }
-function get_userdata( $u ) { return (object) array( 'ID' => $u, 'display_name' => 'Hráč ' . $u, 'user_login' => 'h' . $u ); }
+function get_userdata( $u ) { return (object) array( 'ID' => $u, 'display_name' => $GLOBALS['MENA'][ $u ] ?? 'Hráč ' . $u, 'user_login' => 'h' . $u ); }
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 function wp_json_encode( $x, $f = 0 ) { return json_encode( $x, $f ); }
 function __return_true() { return true; }
@@ -57,13 +57,15 @@ function add_action( $k, $f, $p = 10 ) { global $INIT; if ( 'init' === $k && $f 
 foreach ( array( 'add_action', 'add_filter', 'add_shortcode', 'register_activation_hook', 'register_deactivation_hook', 'do_action', 'wp_next_scheduled', 'wp_schedule_event', 'wp_cache_get', 'wp_cache_set', 'wp_cache_delete', 'is_admin', 'current_user_can' ) as $f ) {
 	if ( ! function_exists( $f ) ) { eval( "function $f() { return false; }" ); }
 }
+function wp_slash( $x ) { return $x; }
+function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function apply_filters( $k, $v ) { return $v; }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky sutaz karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky sutaz karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {
