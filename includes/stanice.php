@@ -34,6 +34,7 @@ function mytn_db_install() {
 	mytn_grafikon_install();
 	mytn_havarie_install();
 	mytn_nicenie_install();
+	mytn_av_install();
 	mytn_vozne_install();
 	mytn_garaz_install();
 	mytn_znacky_install();
@@ -43,7 +44,13 @@ function mytn_db_install() {
 	mytn_farmy_install();
 	mytn_bane_install();
 	mytn_priemysel_install();
+	mytn_kupele_install();
+	mytn_letiska_install();
+	mytn_stadiony_install();
+	mytn_stavky_install();
 	mytn_banka_install();
+	mytn_centrala_install();
+	mytn_obchod_install();
 	mytn_pd_install();
 	mytn_preteky_install();
 	mytn_editor_install();
