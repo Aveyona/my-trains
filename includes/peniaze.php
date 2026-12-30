@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_UVITANIE   = 100000; // € pre nového hráča, mení sa v My Trains, Prehľad
 const MYTN_EUR_MAX    = 10000000; // najviac naraz od správcu
 const MYTN_FIN_MALO   = 5000; // € na účte, pod ktorými je hráč v problémoch
-const MYTN_POHYB_DRUH = array( 'jazda' => 'Jazdy', 'uloha' => 'Úlohy a výzvy', 'sutaz' => 'Súťaže', 'predaj' => 'Predaj vozidiel', 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'sypka' => 'Sýpky', 'farma' => 'Farmy', 'bana' => 'Zlaté bane', 'priemysel' => 'Priemyselné podniky', 'cbanka' => 'Centrálna banka', 'pozicka' => 'Pôžička od banky', 'spravca' => 'Od správcu', 'akcia' => 'Akcie', 'kod' => 'Darčekové kódy', 'uvitanie' => 'Na uvítanie', 'vozidlo' => 'Nákup vozidiel', 'uprava' => 'Úpravy vozidiel', 'oprava' => 'Opravy a odťah', 'pokuta' => 'Pokuty', 'herna' => 'Herňa', 'byt' => 'Ružomberský byt', 'misia' => 'Reštart misie', 'kolok' => 'Kolky', 'ine' => 'Ostatné' );
+const MYTN_POHYB_DRUH = array( 'jazda' => 'Jazdy', 'uloha' => 'Úlohy a výzvy', 'sutaz' => 'Súťaže', 'predaj' => 'Predaj vozidiel', 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'sypka' => 'Sýpky', 'farma' => 'Farmy', 'bana' => 'Zlaté bane', 'priemysel' => 'Priemyselné podniky', 'cbanka' => 'Centrálna banka', 'obchod' => 'Obchody s hráčmi', 'poslane' => 'Eurá medzi hráčmi', 'pozicka' => 'Pôžička od banky', 'spravca' => 'Od správcu', 'akcia' => 'Akcie', 'kod' => 'Darčekové kódy', 'uvitanie' => 'Na uvítanie', 'vozidlo' => 'Nákup vozidiel', 'uprava' => 'Úpravy vozidiel', 'oprava' => 'Opravy a odťah', 'pokuta' => 'Pokuty', 'herna' => 'Herňa', 'byt' => 'Ružomberský byt', 'misia' => 'Reštart misie', 'kolok' => 'Kolky', 'ine' => 'Ostatné' );
 const MYTN_POHYB_CO   = array( 'osobak' => 'Osobný vlak', 'rychlik' => 'Rýchlik', 'ic' => 'InterCity', 'nocny' => 'Nočný rýchlik', 'naklad' => 'Nákladný vlak', 'servis' => 'Servis trate', 'rusen' => 'Presun rušňa', 'posun' => 'Posun v stanici', 'preteky' => 'Preteky', 'pretekyex' => 'Preteky', 'sutaz' => 'Výhra v súťaži', 'vyzva' => 'Splnená výzva', 'spolu' => 'Spoločná jazda', 'sprievodca' => 'Práca sprievodcu', 'zmena' => 'Odpracovaná zmena', 'vypravca' => 'Odmena výpravcu', 'bocna' => 'Vedľajšia úloha', 'udalost' => 'Mimoriadna udalosť', 'drezina' => 'Misia s drezinou', 'nehoda' => 'Odpratanie nehody', 'nehodapraca' => 'Pomoc pri nehode' );
 
 function mytn_peniaze_install() {
@@ -205,7 +205,7 @@ function mytn_financie( $uid, $pohybov = 12 ) {
 	}
 	$o['vozidla'] = mytn_fin_vozidla( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, rusen, typ, cena, op FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d", $uid ) ) ); // phpcs:ignore WordPress.DB
 	$o['jazdy']   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(peniaze) FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova'", $uid ) ); // phpcs:ignore WordPress.DB
-	$dar          = ( $o['mesiac']['plus']['spravca'] ?? 0 ) + ( $o['mesiac']['plus']['uvitanie'] ?? 0 ) + ( $o['mesiac']['plus']['pozicka'] ?? 0 ); // požičané nie je zárobok
+	$dar          = ( $o['mesiac']['plus']['spravca'] ?? 0 ) + ( $o['mesiac']['plus']['uvitanie'] ?? 0 ) + ( $o['mesiac']['plus']['pozicka'] ?? 0 ) + ( $o['mesiac']['plus']['obchod'] ?? 0 ) + ( $o['mesiac']['plus']['poslane'] ?? 0 ); // požičané nie je zárobok
 	$o['stav']    = mytn_fin_stav( $zost, $o['vozidla']['opr'], array_sum( $o['mesiac']['plus'] ) - $dar, array_sum( $o['mesiac']['minus'] ) );
 	foreach ( array( 'spolu', 'mesiac' ) as $k ) { // názvy pre hru aj administráciu
 		foreach ( array( 'plus', 'minus' ) as $s ) {
@@ -227,7 +227,7 @@ function mytn_financie_vsetci() {
 	foreach ( (array) $wpdb->get_results( "SELECT id, user_id, rusen, typ, cena, op FROM {$p}mytn_garaz" ) as $r ) { // phpcs:ignore WordPress.DB
 		$V[ (int) $r->user_id ][] = $r;
 	}
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, SUM(IF(suma > 0, suma, 0)) a, SUM(IF(suma > 0 AND druh IN ('spravca','uvitanie','pozicka'), suma, 0)) d, SUM(IF(suma < 0, -suma, 0)) b FROM {$p}mytn_pohyby WHERE cas >= %d GROUP BY user_id", mytn_polnoc( 29 ) ) ) as $r ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, SUM(IF(suma > 0, suma, 0)) a, SUM(IF(suma > 0 AND druh IN ('spravca','uvitanie','pozicka','obchod','poslane'), suma, 0)) d, SUM(IF(suma < 0, -suma, 0)) b FROM {$p}mytn_pohyby WHERE cas >= %d GROUP BY user_id", mytn_polnoc( 29 ) ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$M[ (int) $r->user_id ] = $r;
 	}
 	foreach ( (array) $wpdb->get_results( "SELECT user_id, MAX(den) den FROM {$p}mytn_dni GROUP BY user_id" ) as $r ) { // phpcs:ignore WordPress.DB
