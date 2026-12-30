@@ -1,7 +1,7 @@
 // Svadba na nástupišti: rodina a kamaráti s kvetmi odprevádzajú mladomanželov na vlak. Pár nastúpi, hostia mávajú a lietajú lupene.
 // Kedy a kde je, vychádza zo stanice a vlaku ako pri školskom výlete (skupinka v cestujuci.js), takže ju všetci hráči vidia rovnako.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah } from './plan-aut.js';
 import { efekty } from './efekty.js';
 

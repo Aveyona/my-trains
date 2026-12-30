@@ -2,7 +2,7 @@
 // vlak bez vysielačky, pes pri trati, fotografi a nočný kľud. Ponuku, panel a odmenu rieši src/udalosti.js (záznamy s poľom radio), tu je miesto a priebeh.
 // Stretnutia sú vždy so skutočným vlakom z poriadku. Keď sa misia nedá dokončiť nie vinou hráča, skončí sa bez výčitky aj bez odmeny.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen } from './clen.js';
 import { vetvy } from './praca.js';
 import { Zver } from './zver-model.js';

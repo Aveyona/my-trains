@@ -28,7 +28,7 @@ import { typ, vzhlad, nastavVzhlad, cenaUprav, mojeSkiny } from './moje.js';
 import { NOVY_ZNAK, TVARY, ZNAKY, pripravSubor, zabudniZnacku } from './vlastne-znacky.js';
 import { KRESBY, ukazka } from './kresby.js';
 import { VYLEPSENIA, ponukaVyl } from './vylepsenia.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Zoradenie, cipy, naftovy } from './zoradenie.js';
 
 const pozic = (G) => G.pozicane || [];

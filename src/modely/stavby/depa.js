@@ -1,7 +1,7 @@
 // Depá, sklady, prekladiská a výrobné haly pri staniciach: haly, do ktorých vedie koľaj (assets/depa.json, vytvára tools/depa-hladaj.mjs a tools/depa-vyber.py z OpenStreetMap).
 // Pôdorys je skutočný, brány sú tam, kde do steny vchádza koľaj. Vzhľad stien, strechy a vybavenie dielne sú všeobecné. Osi: u = pozdĺž koľaje, v = doprava, y = 0 temeno koľajnice.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import DEPA from '../../../assets/depa.json';
 

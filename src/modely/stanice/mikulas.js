@@ -2,7 +2,7 @@
 // Pôdorys je z OpenStreetMap, vzhľad od koľají podľa fotografií z Wikimedia Commons, strana od mesta podľa verejných snímok. Reklamy a nápisy obchodov sú vynechané.
 // Os x = východ pozdĺž koľají, z = od koľají na juh k mestu (prvá koľaj je na -8,6, druhá na -13,2), y = 0 temeno koľajnice, počiatok je v línii steny pri nástupišti, kde hala prechádza do nižšej časti.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from './spolocne.js';
 import { doska } from './tepla.js';
 import { lampaJZ } from '../../trolej.js';
@@ -31,7 +31,7 @@ function postav(nazov, textMat) {
   doska(b, [[0, YJ, ZJ], [41.6, YJ, ZJ], [41.6, YK, ZK], [0, YK, ZK]], 0.16, KR2, LEM);
   // pás okien pod hrebeňom, pozerá k mestu
   b.box(20.3, (YK + YR) / 2 - 0.2, ZK - 0.25, 40.6, YR - YK - 0.1, 0.4, HN); { const n = 30, d = 39.6 / n; for (let i = 0; i < n; i++) { const x = 0.5 + (i + 0.5) * d; b.box(x, YK + 0.95, ZK - 0.02, d - 0.3, 0.85, 0.06, 0x7f929c); } } b.box(20.3, YR - 0.32, ZR + 0.03, 40.7, 0.62, 0.1, LEM); b.box(20.3, YK + 0.12, ZK + 0.05, 40.6, 0.24, 0.12, 0x9aa0a2);
-  for (const [x, c] of [[40.58, OM], [0.02, HN]]) stit(x, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.45], [ZK, YK - 0.1], [ZK, YR - 0.45], [ZK - 0.3, Y(ZK - 0.3) - 0.17], [0, Y(0) - 0.17]], c); stit(47.38, [[0, F + 3.4], [8.3, F + 3.4], [8.3, Y(8.3) - 0.17], [0, Y(0) - 0.17]], OM); stit(-12.62, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.6], [ZW, YW - 0.17], [0, Y(0) - 0.17]], OM);
+  for (const [x, c] of [[40.58, OM], [0.02, HN]]) stit(x, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.45], [ZK, YK - 0.1], [ZK, YR - 0.45], [ZK - 0.3, Y(ZK - 0.3) - 0.17], [0, Y(0) - 0.17]], c); stit(47.38, [[0, F + 3.4], [8.3, F + 3.4], [8.3, Y(8.3) - 0.17], [0, Y(0) - 0.17]], OM); stit(-12.61, [[0, F + 3.4], [20.3, F + 3.4], [20.3, YJ + 0.6], [ZW, YW - 0.17], [0, Y(0) - 0.17]], OM);
   for (let i = 0; i < 5; i++) { const x = 44 - i * 3.6, z = 3.4 + (i % 2) * 2.2; b.box(x, Y(z) + 0.25, z, 0.2, 0.5, 0.2, 0x9b9088).box(x, Y(z) + 0.55, z, 0.3, 0.07, 0.3, 0x77706a); } // vetracie komínky
   b.rod([-12.7, YE - 0.1, ZE - 0.08], [48.4, YE - 0.1, ZE - 0.08], 0.08, LEM, 6).rod([-12.7, YJ - 0.1, ZJ + 0.08], [41.6, YJ - 0.1, ZJ + 0.08], 0.08, HN, 6);
   { const m = (x, z, k) => { const y = YJ + (ZJ - z) * k; b.box(x, y + 0.1, z, 0.85, 0.08, 1.25, 0x3a4348, 0, Math.atan(k)); }; for (const x of [-10.4, -9.2, -5, -3.8]) m(x, 17.6, (YW - YJ) / (ZJ - ZW)); } // strešné okná

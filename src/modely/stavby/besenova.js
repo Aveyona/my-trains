@@ -2,7 +2,7 @@
 // Pôdorys, výška hladín a hrádze sú z mapy. Os x = pozdĺž hrádze na severovýchod, z = proti prúdu k nádrži a trati (koľaj je na +25), y = 0 temeno koľajnice.
 // Hladina nádrže je −6,1, odpadový kanál −17,8.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur, textura } from '../stanice/spolocne.js';
 
 const BET = 0xb3ab9a, BET2 = 0x9c9484, TMB = 0x7d776a, TM = 0x43464a, OM = 0xe4dcc3, MO = 0x2d5fa8, CE = 0xb5342a, SK = 0x232b31, KRYT = 0x9fb0ba, VODA = 0x1f3f49, D = -1.2; // D = úroveň plošiny
@@ -15,7 +15,7 @@ function postav() {
   const kv = (x0, x1, y0, y1, z0, z1, c) => b.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c);
   const zabr = (P, c = MO) => { for (let i = 1; i < P.length; i++) { const [x0, y0, z0] = P[i - 1], [x1, y1, z1] = P[i], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.8)); for (const h of [0.4, 0.75, 1.1]) b.rod([x0, y0 + h, z0], [x1, y1 + h, z1], h > 1 ? 0.045 : 0.03, c, 5); for (let k = 0; k <= n; k++) { const e = k / n, X = x0 + (x1 - x0) * e, Y = y0 + (y1 - y0) * e, Z = z0 + (z1 - z0) * e; b.rod([X, Y, Z], [X, Y + 1.1, Z], 0.04, c, 5); } } };
   // --- blok s tromi poľami: štyri piliere od hladiny po plošinu, medzi nimi zapustené uzávery a stekajúca voda
-  const PX = [-13.5, -6.2, 1.1, 8.4], W = 0.95; kv(-14.45, 9.35, -20, D - 1.1, -5.9, 20.3, BET2); kv(-13, 8, -18, -17.78, -10.8, -5.9, 0x25464e);
+  const PX = [-13.5, -6.2, 1.1, 8.4], W = 0.95; kv(-14.45, 9.35, -20, D - 1.1, -5.9, 20.3, BET2); kv(-13, 8, -18, -17.78, -10.8, -5.87, 0x25464e);
   for (const x of PX) { kv(x - W, x + W, -20, D - 1.1, -10.3, -5.9, BET); kv(x - W - 0.18, x + W + 0.18, D - 2.1, D - 1.1, -10.5, -5.9, BET); kv(x - W - 0.02, x + W + 0.02, -20, -16.6, -10.36, -5.9, TMB); }
   for (let i = 1; i < 4; i++) { const x0 = PX[i - 1] + W, x1 = PX[i] - W, c = (x0 + x1) / 2, w = x1 - x0; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 12.5), vodopad()); m.position.set(c, -13.4, -6.0); m.rotation.y = Math.PI; m.receiveShadow = true; G.add(m);
     kv(x0, x1, -7.2, -3.4, -6.4, -6.1, 0x4a565c); for (let k = 0; k < 4; k++) kv(x0, x1, -6.9 + k * 1.1, -6.68 + k * 1.1, -6.6, -6.4, 0x38434a); kv(x0, x1, -7.3, -7, -6.7, -6, 0x38434a); // tabuľový uzáver s rebrami

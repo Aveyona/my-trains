@@ -1,7 +1,7 @@
 // Vysielače a veže mobilných sietí celého Slovenska podľa OpenStreetMap (assets/vysielace.json, vytvára tools/vysielace.py).
 // Tvary sú zjednodušené podľa druhu a výšky, rovnaké veže v okolí sa kreslia naraz. Veže od 40 m a televízne vysielače majú červené svetlá, nízke stožiare sú bez nich.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { vystrazne } from './vystrazne.js';
 
 /** zvýšiť pri zmene údajov */ const VER = 2;
