@@ -54,7 +54,7 @@ export class Podiely {
       <p class="ps-p">Zisk za včerajšok sa vypláca raz denne po prvej dokončenej jazde online, za všetky stanice spolu najviac ${suma(N.strop)}. V deň, keď nejazdíš, zisk nedostaneš.${s.zl ? ' Zisk za vlaky so zlatom do tohto stropu nepatrí a príde aj vtedy, keď nejazdíš.' : ''} Zastavenia hráčov zisk stanice zvyšujú, najviac o ${N.hrmax} %.</p>`;
   }
   /** herňa na poschodí stanice Ružomberok (src/herna.js) je pre všetkých; ukáže sa, až keď ju hra má */
-  herna(s, mam) { const N = this.R.nast, he = this.R.he; return s.n !== 'Ružomberok' || !this.h.maHernu() ? '' : `<h3>Herňa v stanici</h3><p>Hrať môže každý. Vlastné prehry sa majiteľovi nerátajú. Majitelia podielov dostanú za každé 1 % stanice ${cislo(N.herna / 100, 2)} % zo zisku herne, teda z toho, čo hráči za deň prehrajú po odčítaní výhier, najviac ${suma(N.hernamax)} denne.${mam && he ? ` Zo včerajška máš <b>${suma(he)}</b>, ${this.R.mam ? 'už ti prišli' : 'prídu po prvej dokončenej jazde online'}.` : ''}</p><div class="ps-k"><button type="button" class="main" data-a="herna">Vojsť do herne</button></div>`; }
+  herna(s, mam) { const N = this.R.nast, he = this.R.he; return s.n !== 'Ružomberok' || !this.h.maHernu() ? '' : `<h3>Herňa v stanici</h3><p>Hrať môže každý. Vlastné prehry sa majiteľovi nerátajú. Majitelia podielov dostanú za každé 1 % stanice ${cislo(N.herna / 100, 2)} % zo zisku herne, teda z toho, čo hráči za deň prehrajú po odčítaní výhier, najviac ${suma(N.hernamax)} denne.${mam && he ? ` Zo včerajška máš <b>${suma(he)}</b>, ${this.R.mam ? 'už ti prišli' : 'prídu po prvej dokončenej jazde online'}.` : ''}</p><p>Do herne sa ide len pešo: začni v stanici Ružomberok ako cestujúci alebo tam vystúp z vlaku, vojdi do budovy a choď po schodoch hore.</p>`; }
   pocet(k, v, max) { return `<div class="ps-c" role="group" aria-label="Počet percent"><button type="button" data-a="menej" data-v="${k}" aria-label="O jedno percento menej"${v <= 1 ? ' disabled' : ''}>−</button><output>${v} %</output><button type="button" data-a="viac" data-v="${k}" aria-label="O jedno percento viac"${v >= max ? ' disabled' : ''}>+</button></div>`; }
   graf(s) { const R = [['Osobné', s.v[0]], ['Rýchliky a expresy', s.v[1]], ['Nákladné', s.v[2]], ['Hráči včera', s.h]], m = Math.max(1, ...R.map((r) => r[1])); return `<ul class="ps-g">${R.map(([t, n]) => `<li><span>${t}</span><i><b style="width:${(n / m) * 100}%"></b></i><em>${cislo(n, n < 10 ? 1 : 0)}</em></li>`).join('')}</ul>`; }
 
@@ -63,7 +63,6 @@ export class Podiely {
     if (a !== 'predajp') this.istota = 0; const s = this.st && this.S.find((x) => x.n === this.st);
     if (a === 'stanica') this.vyber(v); else if (a === 'spatst') { this.st = ''; this.h.hlas(''); this.zoznam(); } else if (a === 'dalsie') { this.kolko += 24; this.riadky(); }
     else if (a === 'menej' || a === 'viac') { this[v] += a === 'viac' ? 1 : -1; this.detail(); const e = this.B.querySelector(`[data-a="${a}"][data-v="${v}"]`); if (e) e.focus(); }
-    else if (a === 'herna') this.h.herna();
     else if (a === 'kupp') this.posli({ akcia: 'kup', st: s.n, ks: this.ks, cena: s.c * this.ks }, `Podiel ${this.ks} % je tvoj. Zarábať začne zajtra.`);
     else if (a === 'dvojica') this.h.dvojica.ukaz(s.n);
     else if (a === 'kupm') this.posli({ akcia: 'misie', st: s.n, cena: s.mc }, 'Podiel je tvoj, misie sú odomknuté.');
