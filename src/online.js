@@ -123,11 +123,11 @@ export class Online {
 
   // ---------------------------------------------------------------- každý snímok
   update(dt) {
-    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || (S.run && (this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : 3000)) this.sync();
+    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || S.pohlad || (S.run && (this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : 3000)) this.sync();
     if (treba || this.bolZivo) this.posliZivo(now); this.kol.krok(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
     if (this.cp && S.run && !S.sleduj && !S.havaria) { if (this.cp.zav) this.zavodKrok(dt); else this.poriadokBezi(); } else if (this.cielM) this.prisielPoMisiu(); if (!this.map.hidden && this.graf && now - (this.tK || 0) > 400) { this.tK = now; this.kresli(); if (now - (this.tZ || 0) > 2500) { this.tZ = now; this.zoznam(); } }
     // vlaky ostatných hráčov v okolí
-    const blizko = new Set(); if (S.run || !this.map.hidden) for (const q of this.hraci) { if (q.id === this.cfg.id || (S.sleduj && q.id === S.sleduj) || this.vek(q) > 20) continue; const x = this.h.net.X(q.d.x * 1e7), z = this.h.net.Z(q.d.y * 1e7); if (Math.hypot(x - center.x, z - center.z) > 7000 || blizko.size >= 6) continue; blizko.add(q.id); this.duch(q, dt); }
+    const blizko = new Set(); if (S.run || S.pohlad || !this.map.hidden) for (const q of this.hraci) { if (q.id === this.cfg.id || (S.sleduj && q.id === S.sleduj) || this.vek(q) > 20) continue; const x = this.h.net.X(q.d.x * 1e7), z = this.h.net.Z(q.d.y * 1e7); if (Math.hypot(x - center.x, z - center.z) > 7000 || blizko.size >= 6) continue; blizko.add(q.id); this.duch(q, dt); }
     for (const [id, g] of this.duchovia) if (!blizko.has(id)) { g.zrus(); this.duchovia.delete(id); }
   }
   duch(q, dt) {
