@@ -227,3 +227,11 @@ add_action( 'deleted_user', function ( $uid ) {
 	global $wpdb;
 	$wpdb->delete( $wpdb->prefix . 'mytn_herna', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 } );
+
+/** herňa v zozname staníc, ktoré majú čo ponúknuť (includes/misie-stanic.php) */
+add_filter( 'mytn_misie_stanic', function ( $o ) {
+	if ( get_option( 'mytn_herna_zap', 1 ) ) {
+		$o[] = array( 'st' => MYTN_HERNA_ST, 'n' => 'Herňa', 'kto' => 'ja', 'kde' => 'Stanice, Ružomberok, Vojsť do herne', 'm' => array( array( 'id' => 'herna', 'n' => 'Herňa Disrespect', 't' => 'Ruleta o herné eurá na poschodí stanice.', 'hraci' => 1, 'eur' => null, 'druh' => 'ina' ) ) );
+	}
+	return $o;
+} );
