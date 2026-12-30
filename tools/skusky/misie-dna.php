@@ -12,6 +12,7 @@ function myrss_t_feeds() { return 'wp_my_rss_feeds'; }
 function mhr_opt() { return array( 'text_model' => 'skuska' ); }
 function mhr_gemini( $s, $u ) { $GLOBALS['OTAZKA'] = array( $s, $u ); return $GLOBALS['ODPOVED'] ?? new WP_Error( 'x', 'nejde' ); }
 require __DIR__ . '/server-zaklad.php';
+require MYTN_DIR . 'includes/hermes-ai.php'; // spoločný strop na AI
 require MYTN_DIR . 'includes/misie-dna.php';
 $wpdb->query( 'CREATE TABLE wp_my_events (id INTEGER PRIMARY KEY, dedup_key TEXT, town TEXT, title TEXT, category TEXT, scale TEXT, starts_at TEXT, ends_at TEXT, time_start TEXT, venue_name TEXT, location TEXT, lat REAL, lon REAL, geo_precision TEXT, source_url TEXT, event_status TEXT)' );
 $wpdb->query( 'CREATE TABLE wp_my_rss_items (id INTEGER PRIMARY KEY, feed_id INT, title TEXT, summary TEXT, url TEXT, cluster_id INT, published TEXT, hidden INT)' );
