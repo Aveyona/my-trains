@@ -1,6 +1,9 @@
 <?php
 // Misie zlatej bane na serveri: kto ich smie hrať, dvojica, kroky, udalosti čerpadiel a telefónu, odmena a opakovanie. php tools/skusky/bana-misie.php
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
+$FIL = array();
+function add_filter( $k, $f ) { $GLOBALS['FIL'][ $k ][] = $f; }
+function apply_filters( $k, $v, ...$a ) { foreach ( $GLOBALS['FIL'][ $k ] ?? array() as $f ) { $n = ( new ReflectionFunction( $f ) )->getNumberOfParameters(); $v = $f( ...array_slice( array( $v, ...$a ), 0, $n ) ); } return $v; }
 require __DIR__ . '/server-zaklad.php';
 $wpdb->query( 'CREATE UNIQUE INDEX p2 ON wp_mytn_pohyby (raz)' );
 foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 1000, xp = 0 WHERE user_id = $u" ); }
@@ -33,4 +36,12 @@ foreach ( array( 1, 2, 3 ) as $k ) { $T += 4000; $A( 2, array( 'akcia' => 'bmkro
 over( 'obaja dostanú celú odmenu zníženú o štvrtinu', array( 9000, 9000, 1 ), array( $r['hotovo']['eur'] ?? $r, $ma( 1 ) - $m, $r['hotovo']['pok'] ) );
 $r = $A( 1, array( 'akcia' => 'bmstav', 'poz' => array() ) ); over( 'druhý sa odmenu dozvie raz', array( 9000, true ), array( $r['hotovo']['eur'] ?? $r, is_string( $A( 1, array( 'akcia' => 'bmstav', 'poz' => array() ) ) ) ) );
 $A( 2, array( 'akcia' => 'bmzac', 'id' => 'proti' ) ); $A( 2, array( 'akcia' => 'bmkoniec' ) ); over( 'keď vedúci odíde, druhý nemôže pokračovať', 'Druhý hráč z bane odišiel.', $A( 1, array( 'akcia' => 'bmkrok', 'k' => 1 ) ) );
+// príbeh: časť pod zemou otvorí nočný vlak
+foreach ( $INIT[20] as $f ) { if ( str_contains( ( new ReflectionFunction( $f ) )->getFileName(), 'zlato.php' ) ) { update_option( 'mytn_zlato_misie', 1 ); $f(); } }
+over( 'k starším misiám pribudne len nočný vlak', array( array( 'hzlato7' ), array( 'xzla71' ) ), array( array_values( preg_grep( '/^hzlato/', array_keys( mytn_misie_moje()['hlavne'] ) ) ), array_values( preg_grep( '/^xzla/', array_keys( mytn_misie_moje()['bocne'] ) ) ) ) );
+over( 'nočný vlak je zamknutý', true, str_contains( apply_filters( 'mytn_misia_preco', '', 1, 'hzlato7' ), 'vyvez zlato' ) );
+delete_user_meta( 1, 'mytn_spol' ); delete_user_meta( 2, 'mytn_spol' ); $r = $A( 1, array( 'akcia' => 'bmzac', 'id' => 'vozik' ) ); over( 'príbeh sa dá začať sám', 'vozik', $r['bana']['id'] ?? $r );
+for ( $k = 1; $k < 6; $k++ ) { $T += 4000; $A( 1, array( 'akcia' => 'bmkrok', 'k' => $k ) ); } $T += 600000; $r = $A( 1, array( 'akcia' => 'bmkrok', 'k' => 6 ) )['hotovo'];
+over( 'odmena a nový vlak v ponuke', array( 12000, true ), array( $r['eur'], in_array( 'hzlato7', array_column( $r['hlavne'], 'id' ), true ) ) ); over( 'nočný vlak je otvorený', '', apply_filters( 'mytn_misia_preco', '', 1, 'hzlato7' ) );
+mytn_zlato_dukat( 1, 'hzlato7', $T ); over( 'odznak s dukátom', true, in_array( 'dukat', mytn_profil( 1 )['odznaky'], true ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

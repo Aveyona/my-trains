@@ -102,6 +102,11 @@ function mytn_bm_uloz( $uid, $d ) {
 	update_user_meta( $uid, 'mytn_bm_ide', $d );
 }
 
+/** Po časti príbehu pod zemou sa otvorí nočný vlak. Ponuka sa ráta pre prihláseného, druhý hráč ju dostane, keď si odmenu vyzdvihne. */
+function mytn_bm_dalsia( $uid, $id ) {
+	return 'vozik' === $id && get_current_user_id() === (int) $uid ? mytn_zlato_ponuka( $uid ) : array();
+}
+
 /** Vyplatí splnenú misiu jednému hráčovi. */
 function mytn_bm_vyplat( $uid, $d, $pok, $now ) {
 	$m    = mytn_bm_misie()[ $d['id'] ];
@@ -119,7 +124,7 @@ function mytn_bm_vyplat( $uid, $d, $pok, $now ) {
 	}
 	mytn_pripis( $uid, $xp, 0, 0, false, 'bana', false ); // založí aj herný účet
 	$ma = $eur > 0 && mytn_na_ucet( $uid, $eur, 'uloha', 'Misia bane: ' . $m['n'], 'bm:' . $uid . ':' . $d['id'] . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) ) );
-	$o  = array( 'eur' => $ma ? $eur : 0, 'xp' => $xp, 'prvy' => $prvy ? 1 : 0, 'pok' => $pok ) + ( 'vozik' === $d['id'] ? mytn_zlato_ponuka( $uid ) : array() ); // otvorí sa nočný vlak
+	$o  = array( 'eur' => $ma ? $eur : 0, 'xp' => $xp, 'prvy' => $prvy ? 1 : 0, 'pok' => $pok ) + mytn_bm_dalsia( $uid, $d['id'] );
 	$o  = (array) apply_filters( 'mytn_bana_vyplata', $o, $uid, $d );
 	return $o + array( 'profil' => mytn_profil( $uid ), 'bm' => mytn_bm_cfg( $uid ) );
 }
@@ -224,7 +229,7 @@ function mytn_bm_rest( $uid, $in, $now ) {
 			if ( $e && $e['z'] === $d['z'] ) {
 				delete_user_meta( (int) $d['p'], 'mytn_bm_ide' );
 				$j = mytn_bm_vyplat( (int) $d['p'], $e, $pok, $now );
-				set_transient( 'mytn_bm_o_' . (int) $d['p'], array( 'z' => $d['z'] ) + $j, 600 );
+				set_transient( 'mytn_bm_o_' . (int) $d['p'], array( 'z' => $d['z'], 'id' => $d['id'] ) + $j, 600 );
 			}
 		}
 		return array( 'hotovo' => $o );
@@ -237,7 +242,7 @@ function mytn_bm_odovzdaj( $uid ) {
 	$o = get_transient( 'mytn_bm_o_' . $uid );
 	if ( is_array( $o ) ) {
 		delete_transient( 'mytn_bm_o_' . $uid );
-		return array( 'hotovo' => $o );
+		return array( 'hotovo' => $o + mytn_bm_dalsia( $uid, $o['id'] ?? '' ) );
 	}
 	return null;
 }

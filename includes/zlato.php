@@ -11,16 +11,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_ZLATO_BEZNE     = array( 'hzlato1', 'hzlato2', 'hzlato3' );
 const MYTN_ZLATO_DVAJA     = array( 'hzlato4', 'hzlato5', 'hzlato6' );
-const MYTN_ZLATO_MISIE_VER = 1; // zvýšiť, keď do data/misie-zlato.json pribudnú misie, a pridať len tie nové
+const MYTN_ZLATO_PRIBEH    = 'hzlato7'; // druhá časť príbehu Trinásty vozík, prvá je pod zemou (vozik v includes/bana-misie.php)
+const MYTN_ZLATO_MISIE_VER = 2; // zvýšiť, keď do data/misie-zlato.json pribudnú misie, a pridať len tie nové
 
 /** Pridá misie do nastavenia raz; čo správca neskôr zmení alebo zmaže, ostane podľa neho. */
 add_action( 'init', function () {
-	if ( (int) get_option( 'mytn_zlato_misie', 0 ) >= MYTN_ZLATO_MISIE_VER ) {
+	$bolo = (int) get_option( 'mytn_zlato_misie', 0 );
+	if ( $bolo >= MYTN_ZLATO_MISIE_VER ) {
 		return;
 	}
 	update_option( 'mytn_zlato_misie', MYTN_ZLATO_MISIE_VER );
 	$z = json_decode( (string) file_get_contents( MYTN_DIR . 'data/misie-zlato.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	if ( is_array( $z ) ) {
+		if ( $bolo ) { // kto má prvých šesť misií, dostane len novú; čo správca medzitým zmazal, sa nevráti
+			$z = array( 'hlavne' => array_intersect_key( $z['hlavne'], array( MYTN_ZLATO_PRIBEH => 1 ) ), 'bocne' => array_intersect_key( $z['bocne'], array( 'xzla71' => 1 ) ) );
+		}
 		$z            = mytn_misie_clean( $z );
 		$o            = mytn_misie_moje();
 		$o['hlavne'] += $z['hlavne'];
@@ -49,6 +54,31 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	return $d && mytn_zlato_podiel( (int) $d['s'] ) ? '' : 'Odomkne sa, keď máš v stanici Kremnica aspoň ' . mytn_pod_nast()['zlmisie'] . ' %. Stačí, že ich má jeden z vás dvoch.';
 }, 10, 3 );
 
+/** Nočný vlak sa otvorí tomu, kto má za sebou časť pod zemou; vo dvojici stačí jeden. */
+add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
+	if ( '' !== $pre || MYTN_ZLATO_PRIBEH !== $id || mytn_zlato_vozik( $uid ) ) {
+		return $pre;
+	}
+	$d = mytn_zlato_dvojica( $uid, (int) round( microtime( true ) * 1000 ) );
+	return $d && mytn_zlato_vozik( (int) $d['s'] ) ? '' : 'Najprv vyvez zlato z bane: stanica Kremnica, baňa, misia Trinásty vozík.';
+}, 10, 3 );
+
+function mytn_zlato_vozik( $uid ) {
+	return $uid > 0 && isset( mytn_bm_stav( $uid )['s']['vozik'] );
+}
+
+/** Koniec príbehu: dukát s vozíkom do profilu, aj strážcovi, ktorý niečo urobil. Volá sa pred odmenou dvojice, tá jej stav vynuluje. */
+function mytn_zlato_dukat( $uid, $vl, $now ) {
+	if ( MYTN_ZLATO_PRIBEH !== $vl || mytn_cheat( $uid ) ) {
+		return;
+	}
+	mytn_pripis( $uid, 0, 0, 0, false, 'dukat', false );
+	$d = mytn_zlato_dvojica( $uid, $now );
+	if ( $d && $d['vodic'] === $uid && mytn_karci_podiel( mytn_spol_meta( $uid ) ) > 0 ) {
+		mytn_pripis( (int) $d['s'], 0, 0, 0, false, 'dukat', false );
+	}
+}
+
 /** Prečo sa misia teraz nedá začať: treba strážcu. V ponuke sa ukáže aj bez neho. */
 function mytn_zlato_prijat( $uid, $id, $now ) {
 	$d = in_array( $id, MYTN_ZLATO_DVAJA, true ) ? mytn_zlato_dvojica( $uid, $now ) : null;
@@ -73,6 +103,11 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 		}
 	}
 	$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Zlato z Kremnice', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m );
+	$p   = $H[ MYTN_ZLATO_PRIBEH ] ?? array();
+	if ( ! empty( $p['zap'] ) ) {
+		$e   = (int) $p['eur'];
+		$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Misie zlatej bane', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => array( array( 'id' => MYTN_ZLATO_PRIBEH, 'n' => $p['nazov'], 't' => $p['t'], 'hraci' => 2, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, MYTN_ZLATO_PRIBEH ) ) ) );
+	}
 	return $o;
 } );
 
@@ -83,7 +118,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 function mytn_zlato_odviezol( $uid, $m, $dat ) {
 	global $wpdb;
 	$e = mytn_pod_nast()['zlvlak'];
-	if ( ! in_array( $dat['vl'] ?? '', array_merge( MYTN_ZLATO_BEZNE, MYTN_ZLATO_DVAJA ), true ) || ! $e || mytn_cheat( $uid ) || in_array( (int) $uid, mytn_testeri(), true ) ) {
+	if ( ! in_array( $dat['vl'] ?? '', array_merge( MYTN_ZLATO_BEZNE, MYTN_ZLATO_DVAJA, array( MYTN_ZLATO_PRIBEH ) ), true ) || ! $e || mytn_cheat( $uid ) || in_array( (int) $uid, mytn_testeri(), true ) ) {
 		return 0;
 	}
 	$moje = 0;
