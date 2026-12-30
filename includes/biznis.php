@@ -58,6 +58,7 @@ function mytn_biznis( $uid ) {
 	return array( 'maj' => $M, 'dni' => array_map( fn( $d, $x ) => array_merge( array( $d ), $x ), array_keys( $D ), $D ), 'spolu' => array( 'plat' => $s( 'plat' ), 'zar' => $s( 'zar' ), 'den' => $s( 'den' ), 'predaj' => $s( 'predaj' ) ) );
 }
 
+// hra volá POST s kľúčom (X-WP-Nonce): bez neho WordPress prihláseného hráča nepozná a odpovie 401
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'my-trains/v1', '/biznis', array( 'methods' => 'GET', 'permission_callback' => 'is_user_logged_in', 'callback' => fn() => mytn_biznis( get_current_user_id() ) ) );
+	register_rest_route( 'my-trains/v1', '/biznis', array( 'methods' => array( 'GET', 'POST' ), 'permission_callback' => 'is_user_logged_in', 'callback' => fn() => mytn_biznis( get_current_user_id() ) ) );
 } );
