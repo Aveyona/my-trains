@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { POZY } from './clen.js';
 import { dotyk } from './telefon.js';
 import { postup } from './start.js';
+import { Baterka, pri } from './baterka.js';
 
 const v = new THREE.Vector3(), BOK = 2.35, PO = 4, r = Math.random;
 const ruky = (G, a, b, za = 0, zb = 0) => { G.children[4].rotation.set(a, 0, za); G.children[5].rotation.set(b, 0, zb); };
@@ -28,7 +29,7 @@ export class SkuskaBrzdy {
   get bezi() { return !!this.f && this.f !== 'von'; }
   /** nový vlak alebo pripojené vozne: brzdu treba vyskúšať */
   treba() { this.ma = 1; this.stoj = 0; this.du = 0; }
-  reset() { for (const c of [this.c, this.c2]) if (c) c.zahod(); this.c = this.c2 = null; this.pust(); this.f = null; this.stoj = 0; this.el.hidden = true; this.H = ''; this.panel(); }
+  reset() { for (const c of [this.c, this.c2]) if (c) { c.bat?.zahod(); c.zahod(); } this.c = this.c2 = null; this.pust(); this.f = null; this.stoj = 0; this.el.hidden = true; this.H = ''; this.panel(); }
   /** počas odbrzdenia drží vlak priamočinná brzda rušňa, aby sa na svahu nepohol */
   drz() { const { S } = this.h; if (this.pb === undefined) { this.pb = S.pb || 0; S.pb = Math.max(this.pb, 6); } }
   pust() { if (this.pb !== undefined) { this.h.S.pb = this.pb; this.pb = undefined; } }
@@ -74,9 +75,11 @@ export class SkuskaBrzdy {
     else if (this.f === 'odbrzdi') { if (!c.U.length) c.cakaj(1, 'bOdbrzdi', this.smerR()); if (S.brake < 0.5 && P.every((p) => p < 0.25) && this.t > 2) { this.f = 'k2'; this.t = 0; this.obchod(false); if (c2) c2.zrus().cakaj(5, 'bPozera', this.a2).cakaj(900); } }
     else if (this.f === 'k2' && S.brake > 2 && this.t > 1) { this.f = 'odbrzdi'; this.t = 0; c.zrus(); }
     else if (this.f === 'dobre' && this.t > 6) this.odstup();
-    for (const q of [c, c2]) if (q && !q.hotovy) { q.krok(dt, this.T); if (q.akt === 'klepe') { const k = Math.floor((this.T + q.f) * 5 / 6.2832 - 0.25); if (k !== q.kl) { q.kl = k; this.h.tuk(q); } } }
+    for (const q of [c, c2]) if (q && !q.hotovy) { q.krok(dt, this.T); this.svieti(q); if (q.akt === 'klepe') { const k = Math.floor((this.T + q.f) * 5 / 6.2832 - 0.25); if (k !== q.kl) { q.kl = k; this.h.tuk(q); } } }
     if (this.f === 'von') { if ([c, c2].every((q) => !q || q.hotovy)) this.reset(); return; } this.kresli(P); const st1 = postup.s; if (st1 && ((this.f === 'zabrzdi' && S.brake < 4) || (this.f === 'odbrzdi' && S.brake >= 0.5))) { if (!st1.r.parentNode) this.h.app.append(st1.r); st1.terc({ prvok: 'brzda', druh: 'skb' }); }
   }
+  /** v noci si vozmajster svieti na brzdu */
+  svieti(q) { const { h } = this, H = h.lud.h; if (!H.noc) return; (q.bat ||= new Baterka(H.scene, H.ces)).krok(q, ...pri(q, [[h.loko(), (h.spec().len || 16) / 2], ...this.V.map((w) => [w.G, w.z.len / 2])]), H.noc()); }
   /** panel spúšťania rušňa sa počas skúšky schová, oba by boli na tom istom mieste */
   panel() { const b = this.bezi; if (b !== this.pn) { this.pn = b; this.h.app.classList.toggle('mt-skuska', b); } }
   /** okno so stavom: fáza, vozne po jednom, tlaky a na čo skúška čaká */

@@ -2,6 +2,7 @@
 // Vozmajster obchádza stojaci nákladný vlak a poklepáva brzdy. Obaja sú len pre oko, jazdu nezdržia: keď sa vlak pohne, odstúpia.
 import * as THREE from 'three';
 import { Clen, POZY } from './clen.js';
+import { Baterka, baterka, pri } from './baterka.js';
 
 const v = new THREE.Vector3(), BOK = 2.35, VEST = 0xff6a12;
 const ruky = (G, a, b, za = 0, zb = 0) => { G.children[4].rotation.set(a, 0, za); G.children[5].rotation.set(b, 0, zb); };
@@ -14,13 +15,13 @@ Object.assign(POZY, {
 export class Posunovaci {
   /** h = { S, scene, net, ces, vlak, spr, loko() → teleso rušňa, posun() → prebieha úloha posunu, ai() → automatické vlaky, center, snd, toast } */
   constructor(h) { this.h = h; this.T = 0; this.p = null; this.m = null; this.tH = 0; this.mat = new THREE.MeshLambertMaterial({ vertexColors: true }); this.dal = 0; h.spr.spriahnute = (co, w, ref) => { this.spoj = { co, w, ref, t: this.T }; if (co === 'spoj' && this.spojene) this.spojene(); }; }
-  reset() { for (const k of ['p', 'm']) if (this[k]) { this[k].c.zahod(); this[k] = null; } this.spoj = null; }
+  reset() { for (const k of ['p', 'm']) if (this[k]) { this[k].c.bat?.zahod(); this[k].c.zahod(); this[k] = null; } this.spoj = null; }
   /** koniec vozňa w, ktorý je bližšie k bodu r: [znamienko z, polovica dĺžky] */
   koniec(w, r) { const L = w.z.len / 2; w.G.updateMatrixWorld(true); const a = w.G.localToWorld(v.set(0, 0, L)).distanceTo(r), b = w.G.localToWorld(v.set(0, 0, -L)).distanceTo(r); return [a < b ? 1 : -1, L]; }
   /** strana vlaku ďalej od ostatných koľají */
   strana(w, z) { const { net } = this.h, k = (s) => { const q = w.G.localToWorld(v.set(s * 4.2, 0, z)); return net.near(q.x, q.z, 9) - Math.min(3, Math.abs(this.h.ces.zem(q.x, q.z, w.G.position.y) - w.G.position.y + 0.6)); }; return k(1) >= k(-1) ? 1 : -1; }
   svet(w, x, z) { w.G.updateMatrixWorld(true); const q = w.G.localToWorld(v.set(x, 0, z)); return [q.x, q.z, w.G.position.y - 0.4]; }
-  novy(klad) { return new Clen({ scene: this.h.scene, ces: this.h.ces }, this.mat, { hore: VEST, dole: 0x2c3a52, ciapka: klad ? 0xd23a2a : 0xf4f4ee, uniforma: 0 }, klad ? { nastroj: (b) => b.rod([0, -0.55, 0.02], [0, -0.6, -0.62], 0.014, 0x8a6a3a, 6).box(0, -0.62, -0.62, 0.035, 0.05, 0.16, 0x55595c) } : {}); }
+  novy(klad) { return new Clen({ scene: this.h.scene, ces: this.h.ces }, this.mat, { hore: VEST, dole: 0x2c3a52, ciapka: klad ? 0xd23a2a : 0xf4f4ee, uniforma: 0 }, klad ? { nastroj: Object.assign((b) => b.rod([0, -0.55, 0.02], [0, -0.6, -0.62], 0.014, 0x8a6a3a, 6).box(0, -0.62, -0.62, 0.035, 0.05, 0.16, 0x55595c), { lava: baterka }) } : {}); }
 
   // ---------------------------------------------------------------- posunovač
   krokP(dt) {
@@ -54,7 +55,7 @@ export class Posunovaci {
     const { center } = this.h; let m = this.m; if (!m) { if ((this.dal -= dt) > 0) return; this.dal = 3; const q = this.vlakNaPrehliadku(); if (!q || q.V.prezrety === q.V.voz || (q.V === this.h.vlak && this.skusa && this.skusa())) { this.kand = null; return; } if (this.kand !== q.V.voz) { this.kand = q.V.voz; return; } // stojí aspoň pár sekúnd
       const w = q.V.voz[0], [e, L] = this.koniec(w, q.L.position), s = this.strana(w, 0), [x, z, y] = this.svet(w, s * BOK, e * (L + 0.4)); if (Math.hypot(x - center.x, z - center.z) > 260) return; m = this.m = { ...q, voz: q.V.voz, c: this.novy(1), s, i: 0 }; q.V.prezrety = q.V.voz; m.c.na(x, z, y); m.c.r = 1.7; this.plan(m); }
     if (m.stav !== 'von' && (m.v() > 0.12 || m.V.voz !== m.voz)) { m.stav = 'von'; const c = m.c, w = m.voz[Math.min(m.i, m.voz.length - 1)]; c.zrus(); if (w.G.parent) { const q = w.G.worldToLocal(v.set(c.x, c.y, c.z)), z = q.z, [x, zz] = this.svet(w, m.s * (BOK + 1.0), z); if (this.h.net.near(x, zz, 3) > 1.9) c.chod(x, zz, 2); } c.cakaj(14, 'volny').zmiz(); }
-    m.c.krok(dt, this.T); if (m.c.akt === 'klepe' && Math.hypot(m.c.x - center.x, m.c.z - center.z) < 70) { const k = Math.floor((this.T + m.c.f) * 5 / 6.2832 - 0.25); if (k !== m.kl) { m.kl = k; if (this.h.tuk) this.h.tuk(m.c); } } if (m.c.hotovy || Math.hypot(m.c.x - center.x, m.c.z - center.z) > 420) { m.c.zahod(); this.m = null; this.dal = 6; }
+    m.c.krok(dt, this.T); if (this.h.noc) (m.c.bat ||= new Baterka(this.h.scene, this.h.ces)).krok(m.c, ...pri(m.c, m.voz.map((w) => [w.G, w.z.len / 2])), this.h.noc()); if (m.c.akt === 'klepe' && Math.hypot(m.c.x - center.x, m.c.z - center.z) < 70) { const k = Math.floor((this.T + m.c.f) * 5 / 6.2832 - 0.25); if (k !== m.kl) { m.kl = k; if (this.h.tuk) this.h.tuk(m.c); } } if (m.c.hotovy || Math.hypot(m.c.x - center.x, m.c.z - center.z) > 420) { m.c.bat?.zahod(); m.c.zahod(); this.m = null; this.dal = 6; }
   }
   /** cesta popri vlaku: pri každom druhom vozni sa zohne k podvozku */
   plan(m) {
