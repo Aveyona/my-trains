@@ -68,6 +68,7 @@ require_once MYTN_DIR . 'includes/vozne.php';
 require_once MYTN_DIR . 'includes/mimoriadnosti.php';
 require_once MYTN_DIR . 'includes/kariera.php';
 require_once MYTN_DIR . 'includes/tresty.php';
+require_once MYTN_DIR . 'includes/dychova-skuska.php';
 require_once MYTN_DIR . 'includes/rusnovodici.php';
 require_once MYTN_DIR . 'includes/vycvik.php';
 require_once MYTN_DIR . 'includes/vlastnictvo.php';

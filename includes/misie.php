@@ -431,6 +431,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		mytn_server_ohlas( true ); // zmena na trati ide na server hneď
 	}
 	if ( 'havaria' === $a ) {
+		mytn_dych_zapis( $uid, $in['z']['dy'] ?? null, $now );
 		return mytn_hav_nahlas( $uid, $in, $now );
 	}
 	if ( 'havaiav' === $a ) {
