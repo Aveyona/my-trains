@@ -41,6 +41,7 @@ def hladaj(*OB):
     for q in R:
         P = np.stack(t.transform([p[0] for p in q[2]], [p[1] for p in q[2]]), 1); lo, hi = P.min(0) - 14, P.max(0) + 14; q[2] = P.tolist()
         S |= {r * NX + c for c in range(int(lo[0] - X0) // 128, int(hi[0] - X0) // 128 + 1) for r in range(int(Y0 - hi[1]) // 128, int(Y0 - lo[1]) // 128 + 1)}
+    m = np.load(LI + 'DMP1.npz')['off'].size if os.path.exists(LI + 'DMP1.npz') else 1e12; S = {q for q in S if 0 <= q < m} # za hranicou údaje nie sú
     os.makedirs(W, exist_ok=True); os.makedirs(LI, exist_ok=True); json.dump(R, open(W + 'pod.json', 'w')); json.dump(len(OB), open(W + 'obl.json', 'w')); np.save(LI + 'DMP1_idx.npy', np.array(sorted(S))); print('budov', len(R), 'dlaždíc', len(S))
 def zmeraj():
     import cv2; OB = json.load(open(W + 'obl.json')); S = np.load(LI + 'DMP1_idx.npy'); SI = {int(q): i for i, q in enumerate(S)}; ok = np.load(LI + 'DMP1_ok.npy'); D = np.memmap(LI + 'DMP1.dat', np.uint16, 'r', shape=(len(S), 128, 128)); k3 = np.ones((3, 3), np.uint8); C = collections.Counter(); Z = []
