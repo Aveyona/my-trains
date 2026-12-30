@@ -846,7 +846,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   // počas pozastavenej jazdy si depo vystavuje vlastný rušeň, vlak na trati ostane, aký je
   let vystava = null; const vDepe = () => (vystava ? vystava.m : model), depo = new Depo({ stanica: (n) => net.stations.some((s) => s.name === n), nizka: () => qn === 'low',
     app, renderer, cam, cabCam, esc, store, touch, cfg: CFG, svetla: (k) => svetla(k, 0, null, false), model: vDepe, cab: () => (vystava ? vystava.cab || (vystava.cab = vystava.m.interier()) : cab), farby: (id) => mojeFarby[id],
-    cisti: () => posk.volne(), vycisti: (id) => posk.vycisti(id),
+    cisti: () => posk.volne(), vycisti: (id) => posk.vycisti(id), kupa: (o) => snd.kupa && snd.kupa(o), kupaStop: () => { snd.kupene = null; if (snd.kupaStop) snd.kupaStop(); },
     ukaz: (id) => { const m = najdiRusen(id); vystava = !m || m === model ? null : { m, cab: null }; }, menu: () => { depo.zavri(); vystava = null; openMenu(); }, post: (u, b) => posli(u, b),
     api: async (b) => { const r = await posli(CFG.hrac.garazUrl, b, !!b.obr); CFG.hrac.garaz = r.garaz; stavVozidiel(r.garaz); for (const v of r.garaz.vozidla) if (!depo.up || depo.up.kod !== v.kod) nastavVzhlad(v.kod, v.d); if (r.profil) { CFG.hrac.profil = r.profil; M('prof').innerHTML = profilHtml(r.profil, CFG.hrac.meno, esc); } obnovGaraz(); return r; },
     hraj: ({ rus, supr }) => {
