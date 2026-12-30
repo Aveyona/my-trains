@@ -90,15 +90,18 @@ $wpdb->query( 'DELETE FROM wp_mytn_misie' );
 unset( $OPT['mytn_vycvik_nast'] ); $n = mytn_vycvik_nast();
 over( 'po vydaní sa zámok zapne pre nových a čas zapnutia sa už nemení', array( 1, 1, 1, true, $n ), array( $n['zap'], $n['stari'], $n['vypr'], $n['od'] >= $teraz, mytn_vycvik_nast() ) );
 over( 'po vydaní: nový hráč má zámok', true, mytn_vycvik_zamok( 1 ) );
-misia( 'osobak', 20, 50 ); over( 'po vydaní: kto už dokončil misiu, zámok nemá', false, mytn_vycvik_zamok( 1 ) ); $wpdb->query( 'DELETE FROM wp_mytn_misie' );
+misia( 'osobak', 20, 50 ); over( 'nový účet sa misiou, XP ani peniazmi neoslobodí', true, mytn_vycvik_zamok( 1 ) ); $wpdb->query( 'DELETE FROM wp_mytn_misie' );
 $OPT['mytn_vycvik_nast'] = array( 'zap' => 0 );
 over( 'vypnutý zámok nič nebráni', array( false, null ), array( mytn_vycvik_zamok( 1 ), mytn_vycvik_chyba( 1, 'rychlik' ) ) );
 $OPT['mytn_vycvik_nast'] = array( 'zap' => 1, 'stari' => 1, 'od' => $teraz );
 over( 'zapnutý zámok: nový hráč len osobné vlaky a servis', array( true, true, true, false ), array( mytn_vycvik_zamok( 1 ), is_wp_error( mytn_preukaz_chyba( 1, 'rychlik' ) ), is_wp_error( mytn_preukaz_chyba( 1, 'posun' ) ), is_wp_error( mytn_preukaz_chyba( 1, 'osobak' ) ) ) );
 misia( 'osobak', 20, 50 );
-over( 'kto už jazdil, zámok nemá', false, mytn_vycvik_zamok( 1 ) );
+$REG[1] = '2026-12-30 03:39:59'; over( 'účet spred spustenia (4:39:59), aj bez misie, zámok nemá', false, mytn_vycvik_zamok( 1 ) );
+$wpdb->query( 'DELETE FROM wp_mytn_misie' ); over( 'to isté bez jedinej jazdy', array( false, null ), array( mytn_vycvik_zamok( 1 ), mytn_vycvik_chyba( 1, 'rychlik' ) ) );
+$REG[1] = '2026-12-30 03:40:00'; over( 'účet založený o 4:40 a neskôr výcvik potrebuje', true, mytn_vycvik_zamok( 1 ) ); $OPT['mytn_vycvik_nast']['od'] = $teraz + 9e9; over( 'vypnutie a zapnutie zámku nikoho neoslobodí', true, mytn_vycvik_zamok( 1 ) );
+$REG[1] = '2026-01-01 00:00:00';
 $OPT['mytn_vycvik_nast']['stari'] = 0;
-over( 'bez výnimky platí pre všetkých', true, mytn_vycvik_zamok( 1 ) );
+over( 'bez výnimky platí pre všetkých', true, mytn_vycvik_zamok( 1 ) ); unset( $REG[1] );
 
 // preukaz
 misia( 'osobak', 30, 80 ); misia( 'osobak', 30, 80 ); misia( 'osobak', 30, 80 );

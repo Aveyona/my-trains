@@ -5,6 +5,7 @@ require __DIR__ . '/server-zaklad.php';
 $zle = 0;
 function ok( $n, $ma, $je ) { global $zle; $d = $ma === $je; $zle += $d ? 0 : 1; echo ( $d ? 'ok   ' : 'ZLE  ' ) . $n . ( $d ? '' : ': ' . json_encode( $je, 256 ) . ' má byť ' . json_encode( $ma, 256 ) ) . "\n"; }
 function s( $b ) { $r = mytn_vycvik_rest( new WP_REST_Request( $b + array( 'kurz' => 's' ) ) ); return is_wp_error( $r ) ? $r->get_error_message() : $r; }
+$OPT['mytn_uvitanie'] = 0; // uvítacie peniaze by pomýlili zostatky
 function peniaze() { global $wpdb; return (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 1' ); }
 function test( $pokaz ) {
 	s( array( 'akcia' => 'test', 'k' => 'pis' ) );

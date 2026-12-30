@@ -25,6 +25,7 @@ const MYTN_VY_KOLOKV  = 77; // € za skúšku výpravcu (určil majiteľ)
 const MYTN_VY_KOLOK   = 66; // € za záverečnú skúšku (určil majiteľ), mení sa v administrácii; platí na prvý pokus a dva opravné
 const MYTN_VY_SPR     = array( 12, 600000, 20 ); // kurz sprievodcu: otázok a ms v teste, kolok v €; platí na prvý pokus a dva opravné
 const MYTN_VY_JAZDA   = array( 10, 75 ); // skúšobná jazda: najmenej km a bodov
+const MYTN_VY_STARI   = 1798602000; // 30. 12. 2026 4:40 slovenského času (UTC sekundy), spustenie povinného výcviku; kto mal účet skôr, výcvik nepotrebuje
 const MYTN_VY_KURZY   = array( 'r' => array( '', 'mytn_vycvik' ), 'v' => array( 'vypravca/', 'mytn_vypravca' ), 's' => array( 'sprievodca/', 'mytn_sprievodca' ) ); // kurz => priečinok s učivom, user meta
 const MYTN_VY_SLOVO   = 130; // ms na slovo, rýchlejšie sa časť nedá označiť za prečítanú
 
@@ -102,10 +103,10 @@ function mytn_sprievodca_ma( $uid ) {
 
 // ---------------------------------------------------------------- zámok misií
 
-/** zap = zámok platí, stari = hráči s misiou dokončenou pred zapnutím výcvik nepotrebujú, od = kedy bol zapnutý. */
+/** zap = zámok platí, stari = účty založené pred spustením povinného výcviku ho nepotrebujú, od = kedy bol zámok zapnutý. */
 function mytn_vycvik_nast() {
 	$n = get_option( 'mytn_vycvik_nast' );
-	if ( ! is_array( $n ) ) { // prvé spustenie: zámok platí pre nových hráčov (rozhodol majiteľ 30. 12. 2026), kto dovtedy dokončil misiu, výcvik nepotrebuje
+	if ( ! is_array( $n ) ) { // prvé spustenie: zámok platí pre nových hráčov (rozhodol majiteľ 30. 12. 2026), kto mal účet skôr, výcvik nepotrebuje
 		$n = array( 'zap' => 1, 'stari' => 1, 'od' => mytn_vycvik_teraz(), 'vypr' => 1 );
 		update_option( 'mytn_vycvik_nast', $n, true );
 	}
@@ -127,14 +128,19 @@ function mytn_vycvik_riadenie( $uid ) {
 	return 1 === $n ? (int) $ma : ( $ma ? 0 : -1 );
 }
 
+/** Mal hráč účet už pred spustením povinného výcviku? Rozhoduje len dátum registrácie zo servera (user_registered, UTC), nie jazdy, XP ani peniaze, preto sa oslobodenie nedá získať dodatočne. */
+function mytn_vycvik_stary( $uid ) {
+	$u = $uid ? get_userdata( $uid ) : null;
+	return $u && (int) strtotime( ( $u->user_registered ?? '' ) . ' UTC' ) < MYTN_VY_STARI;
+}
+
 /** Má hráč misie zamknuté, kým nedokončí výcvik? */
 function mytn_vycvik_zamok( $uid ) {
-	global $wpdb;
 	$n = mytn_vycvik_nast();
 	if ( ! $n['zap'] || mytn_vycvik_ma( $uid ) || ( function_exists( 'mytn_testeri' ) && in_array( (int) $uid, array_map( 'intval', (array) mytn_testeri() ), true ) ) ) {
 		return false;
 	}
-	return ! $n['stari'] || ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND koniec < %d LIMIT 1", $uid, $n['od'] ) ); // phpcs:ignore WordPress.DB
+	return ! $n['stari'] || ! mytn_vycvik_stary( $uid );
 }
 
 /** null, keď výcvik jazde nebráni. Bez preukazu ostávajú cvičné jazdy: osobné vlaky a servis trate. */
@@ -583,7 +589,7 @@ function mytn_vycvik_form() {
 			<input type="hidden" name="action" value="mytn_vycvik">
 			<?php wp_nonce_field( 'mytn_vycvik' ); ?>
 			<p><label><input type="checkbox" name="zap" value="1"<?php checked( $n['zap'], 1 ); ?>> Bez výcviku len osobné vlaky a servis trate</label></p>
-			<p><label><input type="checkbox" name="stari" value="1"<?php checked( $n['stari'], 1 ); ?>> Kto už pred zapnutím zámku dokončil aspoň jednu misiu, výcvik nepotrebuje</label></p>
+			<p><label><input type="checkbox" name="stari" value="1"<?php checked( $n['stari'], 1 ); ?>> Kto mal účet už pred spustením povinného výcviku (30. 12. 2026 4:40), výcvik nepotrebuje</label></p>
 			<p><label>Riadenie premávky sa otvorí <select name="vypr">
 				<?php foreach ( array( 'podľa XP, kurz výpravcu je dobrovoľný', 'podľa XP alebo hneď po kurze výpravcu', 'až s potrebnými XP aj kurzom výpravcu' ) as $i => $t ) : ?>
 					<option value="<?php echo (int) $i; ?>"<?php selected( (int) $n['vypr'], $i ); ?>><?php echo esc_html( $t ); ?></option>
