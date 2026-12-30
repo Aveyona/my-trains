@@ -3,8 +3,12 @@
 const OKRAJ = 8, PRED = 15, CAKA = 120, ODTIAH = 300, SPAT = 8000, DOHLAD = 9000, OBLUK = 2500;
 const kon = (e, s) => e * 2 + (s > 0 ? 1 : 0), kluc = kon;
 
-/** vlak v smere, ktorým ide za svojím cieľom, aj keď práve cúva: K = hrany pod ním od konca k čelu, F = hrany pred ním; d = poloha z poza() v online.js */
-export function vlakZ(net, d, F) {
+/** koniec vlaku dlhého dl metrov podľa čela a hrán pod ním */
+function koniec(net, d, dl) { const P = d.P || []; let i = P.length - 1; while (i >= 0 && P[i][0] !== d.e) i--; if (i < 0 || P.some(([e]) => !net.edges[e])) return null; const od = ([e, q], s) => (q > 0 ? s : net.edges[e].len - s); let x = od(P[i], d.s) - dl; while (x < 0 && i > 0) x += net.edges[P[--i][0]].len; x = Math.max(0, x); return { te: P[i][0], ts: P[i][1] > 0 ? x : net.edges[P[i][0]].len - x }; }
+
+/** vlak v smere, ktorým ide za svojím cieľom, aj keď práve cúva: K = hrany pod ním od konca k čelu, F = hrany pred ním; d = poloha z poza() v online.js, dl = dĺžka vlaku pre prípad, že koniec vlaku v polohe chýba alebo nesedí s koľajami */
+export function vlakZ(net, d, F, dl = 60) {
+  if (!(d.P || []).some(([e]) => e === d.te)) { d = { ...d, ...koniec(net, d, dl) }; }
   const f = d.f < 0 ? -1 : 1; let K = (d.P || []).map(([e, q]) => [e, q * f]); if (f < 0) K.reverse(); const [ce, cs, ke, ks] = f > 0 ? [d.e, d.s, d.te, d.ts] : [d.te, d.ts, d.e, d.s];
   let j = K.length - 1; while (j >= 0 && K[j][0] !== ce) j--; let i = j; while (i > 0 && K[i][0] !== ke) i--; if (j < 0 || i < 0 || K[i][0] !== ke) return null; K = K.slice(i, j + 1); if (K.some(([e]) => !net.edges[e])) return null;
   if (!F) F = (d.cs || 1) === f && (d.c || []).length ? d.c.map(([e, q]) => [e, q * f]) : vpred(net, { e: ce, s: cs, d: K[K.length - 1][1] });
@@ -61,7 +65,7 @@ export class StretnutieHracov {
   krok(now) {
     if (now - this.t < 700) return; const dt = Math.min(5, (now - this.t) / 1000); this.t = now; if (!this.bezi()) { if (this.s || this.rada) this.reset(); return; }
     const { net, online: o } = this.h, d = o.poza(), A = d && vlakZ(net, d, vpred(net, this.h.celo(1).l)); if (!A) return; let N = null;
-    for (const q of o.hraci) { if (q.id === o.cfg.id || q.rezim !== 'online' || !q.d || q.d.zav || q.d.nar || o.vek(q) > 25 || !(q.d.P || []).length || !net.edges[q.d.e]) continue; const B = vlakZ(net, q.d), R = B && retaz(net, A, B); if (R && (!N || R.xb - R.xa < N.R.xb - N.R.xa)) N = { q, B, R }; }
+    for (const q of o.hraci) { if (q.id === o.cfg.id || q.rezim !== 'online' || !q.d || q.d.zav || q.d.nar || o.vek(q) > 25 || !(q.d.P || []).length || !net.edges[q.d.e]) continue; const g = o.duchovia && o.duchovia.get(q.id), B = vlakZ(net, q.d, null, (g && g.V && g.V.L) || 60), R = B && retaz(net, A, B); if (R && (!N || R.xb - R.xa < N.R.xb - N.R.xa)) N = { q, B, R }; }
     if (!N || (this.s && N.q.id !== this.s)) { if (this.s && now - this.ok > (N ? 0 : 3500)) this.koniec(); else if (this.s && !N) return; if (!N) return; }
     this.ok = now; if (!this.s) { this.s = N.q.id; this.od = now; } this.riesi(now, dt, A, N);
   }

@@ -3,11 +3,14 @@
 import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 const R = path.resolve(import.meta.dirname, '../..'), o = await build({ stdin: { contents: "export { Net } from './src/net.js'; export { postavCestu } from './src/cestovny.js'; export * from './src/stretnutie-hracov.js';", resolveDir: R }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error' });
 const { Net, postavCestu, StretnutieHracov, vlakZ, vpred, retaz, vyhybne } = await import('data:text/javascript;base64,' + Buffer.from(o.outputFiles[0].text).toString('base64'));
 const idx = JSON.parse(await readFile(path.join(R, 'assets/siet/index.json'))), data = new Map(); globalThis.fetch = async (u) => { const f = String(u).split('?')[0]; if (!data.has(f)) data.set(f, await readFile(f, 'utf8').catch(() => null)); const t = data.get(f); return { ok: t !== null, status: 404, json: async () => JSON.parse(t) }; };
 let zle = 0, cas = 1.8e12; Date.now = () => cas; let pn = 1e6; performance.now = () => pn; const ok = (n, v, i = '') => { zle += !v; console.log(v ? 'OK ' : 'ZLE', n, i ? '| ' + i : ''); }, LOG = !!process.env.LOG;
 const siet = async (stred) => { const net = new Net(JSON.parse(JSON.stringify(idx)), path.join(R, 'assets/siet/')); const s = net.stations.find((q) => q.name === stred); net.setOrigin(s); await net.load(0, 0, 13000, () => {}); return net; };
+/** čo zo svojej polohy hráč naozaj dostane k druhému: zoznam údajov dáva server (poloha-server.php) */
+let POLIA = null; const server = (d) => { POLIA = POLIA || Object.keys(JSON.parse(execFileSync('php', [path.join(import.meta.dirname, 'poloha-server.php')], { input: JSON.stringify(d) }))); return Object.fromEntries(Object.entries(d).filter(([k]) => POLIA.includes(k)).map(([k, v]) => [k, k === 's' || k === 'v' ? +v.toFixed(2) : k === 'ts' ? +v.toFixed(1) : v])); };
 const cislo = (net, n) => net.stations.findIndex((s) => s.name === n);
 
 /** jeden hráč: vlak dĺžky L na trati T (názvy staníc za sebou), stojí čelom na hrane e vo vzdialenosti x od jej začiatku v smere jazdy */
@@ -38,7 +41,7 @@ const HORE = ['Čierny Balog', 'Vydrovo - Koliba', 'Vydrovo - Korytárske', 'Vyd
 function beh(n, a, b, { max = 2400, odide = 0, ids = [5, 9], cakaj = true, stary = false } = {}) {
   for (const N of NET) { N.state.clear(); N.vyhni = null; } pn = 1e6; const A = new Hrac(ids[0], NET[0], a), B = new Hrac(ids[1], NET[1], b), rada = new Set(); let t = 0, nezhoda = 0, minuli = -1; const rad = [[], []];
   for (; t < max && minuli < 0; t += 0.25) {
-    pn += 250; cas += 250; const je = !odide || t < odide; for (const [i, x, y] of [[0, A, B], [1, B, A]]) { rad[i].push([t + 3, x.poza()]); while (rad[i].length > 1 && rad[i][1][0] <= t) rad[i].shift(); if (Math.round(t * 4) % 12 === i * 6 && rad[i][0][0] <= t) { const zz = x.poza ? rad[i][0][1] : null; if (stary) delete zz.vy; y.o.hraci = i === 1 && !je && t > odide + 20 ? [] : [{ id: x.id, rezim: 'online', d: zz, t: pn }]; if (y.odtiahol) y.o.hraci = []; } }
+    pn += 250; cas += 250; const je = !odide || t < odide; for (const [i, x, y] of [[0, A, B], [1, B, A]]) { rad[i].push([t + 3, x.poza()]); while (rad[i].length > 1 && rad[i][1][0] <= t) rad[i].shift(); if (Math.round(t * 4) % 12 === i * 6 && rad[i][0][0] <= t) { const zz = server({ x: 19.6, y: 48.7, ...rad[i][0][1] }); if (stary) for (const k of ['vy', 'te', 'ts']) delete zz[k]; y.o.hraci = i === 1 && !je && t > odide + 20 ? [] : [{ id: x.id, rezim: 'online', d: zz, t: pn }]; if (y.odtiahol) y.o.hraci = []; } }
     A.krok(0.25, je && !A.odtiahol ? B : null); if (je && !A.odtiahol) B.krok(0.25, A); const za = A.str.z, zb = B.str.z; if (za && zb) { if (A.str.rada && B.str.rada && A.str.rada.spat && B.str.rada.spat) nezhoda += 0.25; if (za.u !== zb.u || za.t1 !== zb.t1) nezhoda += 0.25; else if (za.u) rada.add(za.u); }
     const RR = !je || A.odtiahol ? null : retaz(NET[0], vlakZ(NET[0], A.poza(), vpred(NET[0], A.H)), vlakZ(NET[0], B.poza())); if (!RR && t > 5 && (!cakaj || (A.v > 1 && (B.v > 1 || !je || A.odtiahol)))) minuli = t;
   }

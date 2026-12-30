@@ -35,6 +35,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `stretnutia.mjs`: križovanie vlakov na jednokoľajke Rišňovce – Zbehy podľa poriadku, záchrana pri zaseknutí čelom k sebe nárazy hráča do hráča a do automatického vlaku a jazda po nesprávnej koľaji pri Ivanke pri Dunaji (časti sa dajú spustiť zvlášť a naraz, spolu asi 6 minút).
 - `odchod.mjs`: hráč čaká v Šíde na odchod a oproti ide Pn 47650. Odchod sa povolí, až keď je cesta voľná, vlak počká pred vchodovým návestidlom alebo trať uvoľní a za zrážku po povolenom odchode hráč nenesie vinu (asi pol minúty).
 - `stretnutie-hracov.mjs`: dvaja hráči proti sebe na jednokoľajke pri Čiernom Balogu, obe hry počítajú naraz s oneskorením ako z webu: kde sa vyhnú, kto ustúpi, odchod, odchod druhého z hry, opustený vlak, dlhý vlak (bez prehliadača, pár sekúnd).
+- `poloha-server.php`: poloha vlaku tak, ako ju server prepíše pre druhého hráča; používajú ju obe skúšky stretnutia.
 - `stretnutie-hra.mjs`: to isté z pohľadu jedného hráča v skutočnej hre, s riadkom Teraz a cúvaním do stanice (asi 10 sekúnd).
 - `pohlad.py`: záber krajiny zhora; `OKOLIA` pridá okolie stanice, `ROK=leto` zvolí ročné obdobie (popis v hlavičke).
 - `z-vlaku.py`: čo vidí hráč z vlaku, pohľad z kabíny a z okien vľavo a vpravo na zadaných miestach a hodinách, počet volaní a trojuholníkov.
