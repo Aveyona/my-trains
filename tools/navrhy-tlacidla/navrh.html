@@ -1,0 +1,103 @@
+<!doctype html><meta charset="utf-8"><script src="mapa.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}body{width:1960px;background:#171b18;color:#f4f5ef;font:500 15px/1.35 Inter,"Segoe UI",sans-serif;padding:36px 40px 40px}
+h1{font-size:40px;font-weight:700;margin-bottom:22px}h1 b{color:#ff8a45;margin-right:14px}
+.r{display:flex;gap:40px;align-items:flex-start}.st{flex:none}.cap{font-size:20px;color:#b9c2b0;margin:0 0 10px}
+.pc{width:1450px;height:872px;overflow:hidden;border-radius:10px;position:relative}.pc>.scr{width:1986px;height:1195px;transform:scale(.7301);transform-origin:0 0}
+.scr{position:relative;overflow:hidden;background:#222 no-repeat}.pc .scr{background-image:url(kabina.png)}
+.tel{border:9px solid #050605;border-radius:44px;overflow:hidden;box-shadow:0 0 0 2px #444}
+.sir .scr{width:844px;height:390px}.vys .scr{width:390px;height:844px}
+.sir .scr{background-image:url(kabina.png);background-size:1232px auto;background-position:-350px -36px}.vys .scr{background-image:url(kabina.png);background-size:1510px auto;background-position:-560px -48px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px;display:block}
+.b{display:flex;align-items:center;justify-content:center;gap:10px;color:#f4f5ef;font:600 17px Inter;border:0}
+.m{position:relative;border-radius:50%}.m canvas{display:block;border-radius:50%;width:100%;height:100%}
+.ab{position:absolute}
+/* spoločné pre telefón */
+.hud{position:absolute;left:12px;top:12px;background:rgba(16,21,15,.8);border-radius:12px;padding:7px 12px;font-size:14px;display:flex;gap:9px;align-items:center;white-space:nowrap}.hud b{font-size:20px}
+.lim{width:29px;height:29px;border-radius:50%;background:#fff;border:3.5px solid #d3202c;color:#111;font:700 11px Inter;display:grid;place-items:center;letter-spacing:-.4px;flex:none}
+.pk{position:absolute;bottom:14px;width:60px;text-align:center;font:600 12px Inter;text-shadow:0 1px 3px #000}.pk i{display:block;height:170px;margin:0 auto 4px;width:10px;background:rgba(15,20,16,.75);border-radius:5px;position:relative}.pk i:after{content:"";position:absolute;left:-22px;width:54px;height:28px;border-radius:7px;bottom:0;background:#c63323;box-shadow:0 2px 6px #0008}.pk.t i:after{background:#2b8f46;bottom:70px}.pk.l{left:14px}.pk.t{right:14px}
+.vys .pk i{height:230px}
+.zel{color:#6fe08c}.zlt{color:#ffc98a}
+.fn{display:grid;gap:8px}.fn div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 11.500px/1.15 Inter;text-align:center;height:68px;border-radius:12px;padding:4px 2px}.fn .on{box-shadow:inset 0 0 0 2px #ffc65c;color:#ffd98f}.fn .stop{background:#a92419!important;color:#fff}.fn svg{width:24px;height:24px}
+.nt{font-size:19px;line-height:1.5;flex:1;padding-top:34px;color:#dfe4d8}.nt p{margin-bottom:14px}.nt b{color:#fff}
+.det{width:430px;height:390px;overflow:hidden;border-radius:10px;position:relative}
+
+/* 1 */
+.v1 .m{box-shadow:0 0 0 5px rgba(16,21,15,.88),0 0 0 6.500px rgba(255,255,255,.35),0 8px 26px #0009}
+.v1 .b{background:rgba(16,21,15,.9);box-shadow:0 0 0 1.500px rgba(255,255,255,.28),0 4px 12px #0007;border-radius:30px;height:54px;padding:0 20px 0 14px;position:absolute}.v1 .b.ak{background:#e8590c}
+.v1 .in{position:absolute;background:rgba(16,21,15,.88);border-radius:14px;padding:9px 16px;font-size:16px;display:grid;grid-template-columns:auto auto;gap:3px 14px;white-space:nowrap}.v1 .in b{text-align:right}
+.v1 .tel .b{width:52px;height:52px;padding:0}.v1 .tel .b span{display:none}
+.v1 .fnp{position:absolute;background:rgba(16,21,15,.93);border-radius:20px;padding:14px}.v1 .fn div{background:rgba(255,255,255,.1)}
+/* 2 */
+.v2 .lis{position:absolute;display:flex;background:rgba(16,21,15,.9);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.2)}.v2 .lis .b{height:56px;padding:0 20px;border-left:1px solid rgba(255,255,255,.14)}.v2 .lis .b:first-child{border:0}.v2 .lis .ak{background:#f4f5ef;color:#161d14}
+.v2 .tel .lis .b{flex-direction:column;gap:2px;font-size:11px;padding:0 8px;height:54px;min-width:64px}.v2 .tel .lis svg{width:22px;height:22px}
+.v2 .m{box-shadow:0 0 0 3px #f4f5ef,0 6px 20px #0008}
+.v2 .in{position:absolute;background:rgba(16,21,15,.9);border-radius:14px;font-size:16px;padding:6px 16px}.v2 .in p{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-top:1px solid rgba(255,255,255,.13);align-items:center;white-space:nowrap}.v2 .in p:first-child{border:0}
+.v2 .fnp{position:absolute;background:rgba(16,21,15,.95);border-radius:14px;padding:12px}.v2 .fn div{flex-direction:row;justify-content:flex-start;height:46px;font-size:14px;padding:0 10px;gap:10px;text-align:left;border-radius:9px;background:rgba(255,255,255,.07)}
+/* 3 */
+.v3 .b{position:absolute;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.62)}.v3 .b span{display:none}.v3 .b.ak{background:#fff;color:#111}
+.v3 .m{box-shadow:0 0 30px 6px #000a}
+.v3 .in{position:absolute;font:700 18px/1.45 Inter;text-shadow:0 0 4px #000,0 0 4px #000,0 1px 8px #000;white-space:nowrap}
+.v3 .kol{position:absolute;width:374px;height:374px;border-radius:50%;background:rgba(0,0,0,.72)}.v3 .kol div{position:absolute;width:56px;height:56px;margin:-28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}.v3 .kol .on{background:#ffc65c;color:#111}.v3 .kol .stop{background:#a92419}.v3 .kol p{position:absolute;inset:130px 80px;text-align:center;font:700 19px/1.3 Inter;display:grid;place-content:center}.v3 .kol small{font:500 13px Inter;color:#c9cfc3}
+/* 4 */
+.v4 .m{background:#e9e4d2;box-shadow:0 0 0 3px #33362f,0 0 0 14px #8d938b,0 0 0 16px #4a4e48,0 10px 26px #000a}.v4 .m:before{content:"";position:absolute;inset:-14px;border-radius:50%;background:linear-gradient(145deg,#fff6,#0000 40%,#0005)}
+.v4 .pl{position:absolute;background:#5d6d64;border-radius:16px;box-shadow:inset 0 0 0 2px #7f9086,0 8px 22px #0009}
+.v4 .tl{text-align:center;font:700 12.500px Inter;color:#fff}.v4 .tl i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;margin:0 auto 6px;background:radial-gradient(circle at 35% 28%,#5a625c,#1d211e 72%);box-shadow:0 0 0 4px #c4cac3,0 4px 8px #0008}.v4 .tl.ak i{background:radial-gradient(circle at 35% 28%,#ffe9a8,#e39a12 75%);color:#2a1c00;box-shadow:0 0 0 4px #c4cac3,0 0 18px #ffbe3f}.v4 .tl u{text-decoration:none;background:#0f110f;border-radius:3px;padding:2px 7px;display:inline-block}
+.v4 .dis{position:absolute;background:#0d2a1c;color:#9df5b4;font:600 15px/1.5 "JetBrains Mono";border-radius:6px;padding:6px 12px;box-shadow:inset 0 0 0 2px #07150e;white-space:nowrap}
+.v4 .fn div{background:none;height:74px;color:#fff;font-size:10.500px;padding:0;gap:4px}.v4 .fn div svg{box-sizing:content-box;width:22px;height:22px;padding:10px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#5a625c,#1d211e 72%);box-shadow:0 0 0 3px #c4cac3}.v4 .fn .on{box-shadow:none;color:#ffe08a}.v4 .fn .on svg{background:radial-gradient(circle at 35% 28%,#c8ffd4,#1fa04a 75%);color:#04240f}.v4 .fn .stop{background:none!important}.v4 .fn .stop svg{background:radial-gradient(circle at 35% 28%,#ff9a8c,#b3170c 75%)}
+</style><body><script>
+const P=IKONY, ik=(n)=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;P.vlakF='M6 3h12v13H6zM6 10h12M8 16l-3 5M16 16l3 5M9 13h.1M15 13h.1';
+const B=[['menu','Hlavné menu'],['vlakF','Funkcie vlaku'],['map','Mapa']];
+const FN=[['light','Svetlá','on'],['wiper','Stierače'],['rev','Smer'],['emerg','Rýchlo­brzda','stop'],['horn','Húkať'],['hornV','Vysoký tón'],['hornP','Píšťala'],['radio','Vysielačka'],['view','Pohľad'],['okno','Okienko'],['walk','Vstať'],['von','Vystúpiť'],['vlak','Do vlaku'],['cabin','Druhý koniec'],['spriahlo','Odpojiť vozne'],['chat','Nahlásiť poruchu']];
+const fn=(c,L=FN)=>`<div class="fn" style="grid-template-columns:repeat(${c},1fr)">${L.map(([i,t,k])=>`<div class="${k||''}">${ik(i)}<span>${t}</span></div>`).join('')}</div>`;
+const TEMY={1:{z:'#f2efe9',wood:'#add19e',grass:'#d3eab8',farmland:'#eef0d5',res:'#e4e0dc',ind:'#ebdbe8',w:'#9fcfe2',b:'#cfc4bb',c0:'#b9b3ab',c:'#fff',k:'#3a3f55',t:'#e0142d',o:'#fff'},
+3:{z:'#23272b',wood:'#26342b',grass:'#29352c',farmland:'#292d2c',res:'#2f3438',ind:'#33363c',w:'#2c5670',b:'#454b51',c0:'#15181b',c:'#767d84',k:'#c4cbd2',t:'#ff4052',o:'#15181b'},
+4:{z:'#ece6d3',wood:'#c9d2ae',grass:'#dadfbf',farmland:'#ece6d3',res:'#ddd4bd',ind:'#d5cbb6',w:'#a5c4c9',b:'#b7a98c',c0:'#a89c82',c:'#fbf8ee',k:'#2c2c28',t:'#c81e1e',o:'#fbf8ee'}};TEMY[2]={...TEMY[1]};
+function mapa(D,tema,o={}){const C=document.createElement('canvas'),p=3;C.width=C.height=D*p;const g=C.getContext('2d'),T=TEMY[tema],mpp=(o.dosah||900)/(D*.70),cx=D/2,cy=D*.70,X=([x,y])=>[cx+x/mpp,cy+y/mpp],O=MAPA.O;g.scale(p,p);g.fillStyle=T.z;g.fillRect(0,0,D,D);g.lineJoin=g.lineCap='round';
+const cs=(f,z)=>{for(const r of f.g){r.forEach((b,i)=>{const q=X(b);i?g.lineTo(...q):g.moveTo(...q)});if(z)g.closePath()}},v=(L,c)=>{for(const f of L||[]){g.fillStyle=c;g.beginPath();cs(f,1);g.fill('evenodd')}},l=(L,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(const f of L)cs(f);g.stroke()};
+v(O.landuse.filter(f=>f.c==='residential'),T.res);for(const n of['farmland','grass','wood'])v(O.landcover.filter(f=>f.c===n),T[n]);v(O.landuse.filter(f=>/industrial|commercial|railway/.test(f.c)),T.ind);v(O.water,T.w);l(O.waterway.filter(f=>f.g[0].length>1),T.w,1.6);v(O.building,T.b);
+const R=[['minor',2.6],['tertiary',3.6],['secondary',4.2],['primary',4.6],['trunk',4.8],['motorway',5]];for(const k of[1,0])for(const[n,w]of R)l(O.transportation.filter(f=>f.c===n&&f.g[0].length>1),k?T.c0:T.c,w+(k?1.6:0));
+l(O.transportation.filter(f=>f.c==='rail'),T.o,3.4);l(O.transportation.filter(f=>f.c==='rail'),T.k,1.6);
+const tr=[{g:[MAPA.T]}];l(tr,T.o,8.5);l(tr,T.t,5);
+// návestidlo 1,1 km pred vlakom, ak je v dosahu
+const F='Inter';let s=0,N=MAPA.T;for(let i=1;i<N.length;i++){s+=Math.hypot(N[i][0]-N[i-1][0],N[i][1]-N[i-1][1]);if(s>=1060){const[x,y]=X(N[i]);if(Math.hypot(x-cx,y-D/2)<D/2-12){g.fillStyle='#15181b';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.roundRect(x+9,y-15,14,26,7);g.fill();g.stroke();g.fillStyle='#3ddc68';g.beginPath();g.arc(x+16,y-7,4,0,7);g.fill();g.fillStyle='#555';g.beginPath();g.arc(x+16,y+3.5,3.4,0,7);g.fill()}break}}
+g.fillStyle='#2f9be6';g.strokeStyle='#fff';g.lineWidth=2.4;const u=o.vlak||1;g.beginPath();g.moveTo(cx,cy-14*u);g.lineTo(cx+10*u,cy+11*u);g.lineTo(cx,cy+6*u);g.lineTo(cx-10*u,cy+11*u);g.closePath();g.stroke();g.fill();
+// svetová strana na okraji
+const a=MAPA.sever-Math.PI/2,r=D/2-(o.n||15);g.fillStyle='#10150f';g.beginPath();g.arc(cx+Math.cos(a)*r,D/2+Math.sin(a)*r,10,0,7);g.fill();g.fillStyle='#fff';g.font=`700 12px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillText('S',cx+Math.cos(a)*r,D/2+Math.sin(a)*r+.5);
+// zastávka mimo kruhu: značka na okraji v smere
+const[zx,zy]=X(MAPA.st),za=Math.atan2(zy-D/2,zx-cx),mimo=Math.hypot(zx-cx,zy-D/2)>D/2-14,[qx,qy]=mimo?[cx+Math.cos(za)*(D/2-(o.n||15)),D/2+Math.sin(za)*(D/2-(o.n||15))]:[zx,zy];g.fillStyle='#1c3fae';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.roundRect(qx-9,qy-9,18,18,5);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(qx-4.500,qy-4,9,2);g.fillRect(qx-4.500,qy+1,9,2);
+C.style.cssText=`width:${D}px;height:${D}px`;return C}
+const mm=(D,st,t,o={})=>`<div class="m ab" data-map='${JSON.stringify([D,t,o])}' style="width:${D}px;height:${D}px;${st}">${o.pr||''}</div>`;
+const hud='<div class="hud"><b>80</b>km/h<span class="lim">120</span></div>',hudS='<div class="hud"><b>80</b>km/h<span class="lim">120</span><span>Lisková zastávka <b style="font-size:14px" class="zlt">1,5 km</b></span></div>',pk='<div class="pk l"><i></i>Brzda</div><div class="pk t"><i></i>Ťah</div>';
+const bt=(i,st='',ak=i===2)=>`<div class="b ${ak?'ak':''}" style="${st}">${ik(B[i][0])}<span>${B[i][1]}</span></div>`;
+const kruh=(D,st)=>{const R=D/2+11,c=D/2+16,arc=(a,b,col,w)=>{const p=(t)=>[c+R*Math.cos(t),c+R*Math.sin(t)],A=Math.PI*(.75+1.5*a),Z=Math.PI*(.75+1.5*b);return `<path d="M${p(A)}A${R} ${R} 0 ${Z-A>Math.PI?1:0} 1 ${p(Z)}" stroke="${col}" stroke-width="${w}"/>`};return `<svg class="ab" style="left:-16px;top:-16px;width:${2*c}px;height:${2*c}px" viewBox="0 0 ${2*c} ${2*c}">${arc(0,1,'rgba(0,0,0,.6)',11)}${arc(0,80/160,'#fff',7)}${arc(119/160,121/160,'#ff4052',13)}</svg>`};
+const V={
+1:{n:'Kruh s tlačidlami na okraji',
+ pc:`${mm(290,'right:34px;top:34px',1,{dosah:1180})}${bt(0,'right:306px;top:46px')}${bt(1,'right:334px;top:120px')}${bt(2,'right:316px;top:194px')}
+  <div class="in" style="right:34px;top:348px;width:290px"><span>Návestidlo</span><b class="zel">Voľno, 1,1 km</b><span>Lisková zastávka</span><b class="zlt">1,5 km</b><span>Vrútky</span><b>32,8 km</b></div>`,
+ si:`${hudS}${pk}${mm(150,'right:14px;top:14px',1,{dosah:1180,vlak:.8})}${bt(0,'right:166px;top:8px')}${bt(1,'right:176px;top:70px')}${bt(2,'right:140px;top:128px')}`,
+ vy:`${hud}${pk}${mm(150,'right:14px;top:14px',1,{dosah:1180,vlak:.8})}${bt(0,'right:158px;top:66px')}${bt(1,'right:138px;top:126px',1)}${bt(2,'right:78px;top:164px')}<div class="fnp" style="left:12px;right:12px;top:232px">${fn(4)}</div>`,
+ t:['<b>Počítač:</b> tlačidlá s nápismi sedia na ľavom okraji kruhu. Informácie o trati sú hneď pod mapou.','<b>Mobil:</b> okrúhle tlačidlá obopínajú mapu, celé ovládanie je v jednom rohu a stred obrazu ostáva voľný.','<b>Mapa vypnutá:</b> ostanú len tri tlačidlá v rohu.']},
+2:{n:'Lišta s nápismi, mapa pod ňou',
+ pc:`<div class="lis" style="right:26px;top:26px">${bt(0)}${bt(1)}${bt(2)}</div>${mm(290,'right:122px;top:102px',2,{dosah:1180})}
+  <div class="in" style="right:26px;top:410px;width:482px"><p><span>Návestidlo</span><b class="zel">Voľno, 1,1 km</b></p><p><span>Lisková zastávka</span><b class="zlt">1,5 km</b></p><p><span>Najvyššia rýchlosť</span><span class="lim">120</span></p></div>`,
+ si:`${hudS}${pk}<div class="lis" style="right:12px;top:10px">${bt(0)}${bt(1)}${bt(2)}</div>${mm(134,'right:92px;top:76px',2,{dosah:1180,vlak:.8})}`,
+ vy:`${pk}<div class="lis" style="left:12px;right:12px;top:12px">${[0,1,2].map(i=>bt(i,'flex:1',i>0)).join('')}</div><div class="hud" style="top:78px"><b>80</b>km/h<span class="lim">120</span></div>${mm(140,'right:14px;top:80px',2,{dosah:1180,vlak:.8})}<div class="fnp" style="left:12px;right:12px;top:236px;">${fn(2,FN.slice(0,6))}</div>`,
+ t:['<b>Počítač:</b> najčitateľnejšie, každé tlačidlo má nápis. Mapa a informácie sú pod lištou.','<b>Mobil:</b> nápis je pod ikonou, ponuka má väčšie riadky a posúva sa prstom.','<b>Nevýhoda:</b> zaberá najviac miesta, na mobile na šírku zakryje kus výhľadu.']},
+3:{n:'Ako v GTA, mapa vľavo dole',
+ pc:`${bt(0,'right:166px;top:26px')}${bt(1,'right:96px;top:26px')}${bt(2,'right:26px;top:26px')}${mm(300,'left:122px;bottom:48px',3,{dosah:1180,pr:'K'})}
+  <div class="in" style="left:458px;bottom:62px">80 km/h, najviac 120<br><span class="zel">Voľno o 1,1 km</span><br><span class="zlt">Lisková zastávka 1,5 km</span></div>`,
+ si:`${hudS}${pk}${bt(0,'right:140px;top:10px')}${bt(1,'right:75px;top:10px')}${bt(2,'right:10px;top:10px')}${mm(150,'left:102px;bottom:26px',3,{dosah:1180,vlak:.8,pr:'K'})}`,
+ vy:`${pk}${hud}${bt(0,'right:140px;top:10px')}${bt(1,'right:75px;top:10px',1)}${bt(2,'right:10px;top:10px')}<div class="kol" style="left:8px;top:96px">${FN.slice(0,14).map(([i,t,k],n)=>{const a=n/14*2*Math.PI-Math.PI/2;return `<div class="${k||''}" style="left:${187+152*Math.cos(a)}px;top:${187+152*Math.sin(a)}px">${ik(i)}</div>`}).join('')}<p>Svetlá<small>zapnuté</small></p></div>${mm(150,'left:120px;bottom:30px',3,{dosah:1180,vlak:.8,pr:'K'})}`,
+ t:['<b>Počítač:</b> tmavá mapa vľavo dole ako v GTA. Biely oblúk okolo nej ukazuje rýchlosť, červená značka povolenú rýchlosť.','<b>Mobil:</b> funkcie vlaku sa otvoria ako koleso, do ktorého sa klikne prstom.','<b>Nevýhoda:</b> mapa zakryje časť prepínačov na pulte.']},
+4:{n:'Prístroj z kabíny',
+ pc:`<div class="pl" style="right:24px;top:24px;width:350px;height:530px"></div>${mm(280,'right:59px;top:54px',4,{dosah:1180})}
+  <div class="dis" style="right:44px;top:362px;width:310px;font-size:16px">VOĽNO &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1,1 km<br>LISKOVÁ ZASTÁVKA &nbsp;1,5 km</div><div class="ab" style="right:36px;top:450px;width:326px;display:grid;grid-template-columns:1fr 1fr 1fr">${tl4()}</div>`,
+ si:`${hudS}${pk}<div class="pl" style="right:10px;top:10px;width:262px;height:176px"></div>${mm(136,'right:102px;top:30px',4,{dosah:1180,vlak:.8})}<div class="ab" style="right:18px;top:20px;width:60px">${tl4(1)}</div>`,
+ vy:`${pk}${hud}<div class="pl" style="right:10px;top:10px;width:238px;height:176px"></div>${mm(136,'right:90px;top:30px',4,{dosah:1180,vlak:.8})}<div class="ab" style="right:14px;top:20px;width:60px">${tl4(1,1)}</div><div class="pl" style="left:12px;right:12px;top:200px;padding:16px 8px 10px">${fn(4)}</div>`,
+ t:['<b>Počítač:</b> mapa vyzerá ako budík na pulte, tlačidlá ako skutočné tlačidlá so štítkami. Informácie sú na displeji.','<b>Mobil:</b> tlačidlá sú v stĺpci vedľa mapy.','<b>Nevýhoda:</b> panel je najväčší a mimo kabíny, pri pohľade zvonku, pôsobí cudzo.']}};
+function tl4(m,f){return B.map(([i,t],n)=>`<div class="tl ${n===2||(f&&n===1)?'ak':''}" ${m?'style="margin-bottom:9px"':''}><i ${m?'style="width:44px;height:44px;margin-bottom:0"':''}>${ik(i)}</i>${m?'':`<u>${t}</u>`}</div>`).join('')}
+const k=+location.hash.slice(1)||1,v=V[k];document.body.className='v'+k;
+document.body.innerHTML=`<h1><b>${k}</b>${v.n}</h1><div class="r"><div class="st"><p class="cap">Počítač</p><div class="pc"><div class="scr">${v.pc}</div></div></div><div class="st"><p class="cap">Mobil, otvorené Funkcie vlaku</p><div class="tel vys"><div class="scr">${v.vy}</div></div></div></div><div class="r" style="margin-top:28px"><div class="st"><p class="cap">Mobil na šírku</p><div class="tel sir"><div class="scr">${v.si}</div></div></div><div class="nt">${v.t.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+document.querySelectorAll('[data-map]').forEach(e=>{const[D,t,o]=JSON.parse(e.dataset.map);e.innerHTML=o.pr==='K'?kruh(D):'';e.prepend(mapa(D,t,o))});
+</script>
