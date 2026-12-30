@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** čo => array( pokuta v €, strata XP, trestné body ). Jediné miesto s hodnotami. */
 const MYTN_TRESTY = array(
 	'auto'     => array( 4000, 300, 3 ),
+	'zarazadlo' => array( 4000, 300, 3 ), // prerazené zarážadlo na konci koľaje
 	'traktor'  => array( 4000, 300, 3 ),
 	'motorka'  => array( 5000, 400, 4 ),
 	'nakladne' => array( 5000, 400, 4 ),

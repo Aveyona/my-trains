@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { zlozRohy } from './narazniky.js';
+import { oprav as opravNaraz } from './nicenie.js';
 
 const v = new THREE.Vector3(), n3 = new THREE.Matrix3(), h = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }, hl = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /** hladký šum −1 až 1 */
@@ -10,7 +11,7 @@ const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.Doub
 
 /** L = postavený rušeň, len = jeho dĺžka, k = poškodenie 0 až 1. Druhé volanie s tou istou hodnotou nič nerobí. */
 export function predok(L, len, k) {
-  const st = Math.round(Math.max(0, Math.min(1, k)) * STUPNE); if ((L.predok || 0) === st) return; zlozRohy(L.body); oprav(L); L.predok = st; if (!st) return; const B = L.body, q = st / STUPNE, I = new THREE.Matrix4(), M = new THREE.Matrix4(), P = (L.predokM = []), zp = -len / 2; B.updateWorldMatrix(true, true); I.copy(B.matrixWorld).invert();
+  const st = Math.round(Math.max(0, Math.min(1, k)) * STUPNE); if ((L.predok || 0) === st) return; if (L.body.userData.nic) opravNaraz(L.body); zlozRohy(L.body); oprav(L); L.predok = st; if (!st) return; const B = L.body, q = st / STUPNE, I = new THREE.Matrix4(), M = new THREE.Matrix4(), P = (L.predokM = []), zp = -len / 2; B.updateWorldMatrix(true, true); I.copy(B.matrixWorld).invert();
   const T = []; B.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.userData.nalepka && !m.userData.roh && m.geometry.attributes.position) T.push(m); });
   for (const m of T) {
     const g0 = m.geometry, p0 = g0.attributes.position; if (p0.isInterleavedBufferAttribute) continue; if (!g0.boundingBox) g0.computeBoundingBox(); M.multiplyMatrices(I, m.matrixWorld); if (g0.boundingBox.clone().applyMatrix4(M).min.z > zp + 1.5) continue; const J = M.clone().invert(), a = p0.array.slice(), nr = g0.attributes.normal ? g0.attributes.normal.array.slice() : null; let zm = 0; n3.getNormalMatrix(M);
