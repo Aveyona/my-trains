@@ -2,6 +2,7 @@
 /**
  * My Trains: dvere k iným hrám webu v hale stanice Ružomberok (src/stanica-vnutri.js, src/herna.js).
  * My Snooker je pre všetkých zadarmo. Ružomberský byt (doplnok My Rooms) si prihlásený hráč raz kúpi za herné eurá, potom sa mu dvere otvárajú vždy.
+ * Na tabuli medzi oknami je návod k misiám v Čiernom Balogu podľa toho, čo hráč už má (mytn_karci_navod).
  * Kúpu overuje a zapisuje server: vlastníctvo je v mytn_byt pri používateľovi, platba má v pohyboch kľúč byt-ID, preto sa nedá zaplatiť dvakrát.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,7 +22,31 @@ function mytn_hry_cfg( $uid ) {
 	return array(
 		'snooker' => function_exists( 'mysn_url' ) ? mysn_url() : '',
 		'byt'     => array( 'je' => '' !== $byt, 'mam' => $ma, 'cena' => MYTN_BYT_CENA, 'url' => $ma ? $byt : '' ),
+		'karci'   => mytn_karci_navod( $uid ),
 	);
+}
+
+/**
+ * Údaje na tabuľu s návodom: st = stanica s podielom, cena podielu, zap = podiel sa predáva, ma = hráč ho má, dar = elektráreň už dostal,
+ * m = misie v poradí ( n názov, zo = kde začína, eur = [ od, do ] podľa obtiažnosti, ok = splnená ). Null, kým misie v hre nie sú.
+ */
+function mytn_karci_navod( $uid ) {
+	$st = 'Čierny Balog';
+	if ( ! function_exists( 'mytn_misie_stanic' ) || ! isset( mytn_pod_misijne()[ $st ] ) ) {
+		return null;
+	}
+	$n  = mytn_pod_nast();
+	$s  = mytn_karci_stav( $uid );
+	$ob = mytn_obtiaznosti() ?: array( 1 );
+	$m  = array();
+	foreach ( mytn_misie_stanic() as $q ) {
+		foreach ( $st === $q['st'] ? $q['m'] : array() as $x ) {
+			if ( in_array( $x['id'] ?? '', MYTN_KARCI, true ) ) {
+				$m[] = array( 'n' => $x['n'], 'zo' => $x['zo'] ?? $st, 'eur' => array( (int) round( $x['eur'] * min( $ob ) ), (int) round( $x['eur'] * max( $ob ) ) ), 'ok' => in_array( $x['id'], $s['s'], true ) );
+			}
+		}
+	}
+	return $m ? array( 'st' => $st, 'cena' => $n['misie'], 'zap' => (bool) $n['zap'], 'ma' => mytn_podiel_ma( $uid, $st ), 'dar' => $s['dar'] > 0, 'm' => $m ) : null;
 }
 
 function mytn_byt_rest() {
@@ -43,6 +68,7 @@ function mytn_byt_rest() {
 
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/byt', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_byt_rest' ) );
+	register_rest_route( 'my-trains/v1', '/navod', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn() => array( 'karci' => mytn_karci_navod( get_current_user_id() ) ) ) );
 } );
 
 /** dvere k hrám v zozname staníc, ktoré majú čo ponúknuť (includes/misie-stanic.php) */
