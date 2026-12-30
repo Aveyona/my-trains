@@ -275,6 +275,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `historia.mjs`: skutočná história pri misiách stanice: zdroje, videá, priznaná vymyslená časť
 - `handlova.php`: misie z Handlovej na serveri: podiel, dve misie pre dvoch, šiesta po piatich, kahanec a pamätný vozeň len raz a nikdy na predaj. Celá jazda: `SADA=handlova VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=420 node tools/skusky/karci-jazda.mjs hhan1`, tri až sedem minút.
 - `handlova-obrazky.mjs 754 /tmp/obr kabina`: obrázok kahanca v kabíne, `tunel` = voda v Bralskom tuneli, `VOZ=UHP` = pamätný vozeň zvonku. Pol minúty.
+- `cadca.php`: misie z Čadce na serveri: podiel, misia pre dvoch, piata po štyroch. `php tools/skusky/cadca.php`, sekunda. Celá jazda: `SADA=cadca VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=540 node tools/skusky/karci-jazda.mjs hcad1 0`.
 - `pancier.php`: misie zo Zvolena na serveri: podiel, povinná misia pre dvoch, šiesta po piatich, rušeň len raz a nikdy na predaj. `php tools/skusky/pancier.php`, sekunda.
 - `chrapanie.mjs`: ukážka chrápania z nočného vlaku alebo Matejovej pesničky ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav] [piesen]`, pár sekúnd.
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.

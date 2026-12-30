@@ -8,7 +8,7 @@ $FIL = array();
 function add_filter( $k, $f ) { $GLOBALS['FIL'][ $k ][] = $f; }
 function apply_filters( $k, $v, ...$a ) { foreach ( $GLOBALS['FIL'][ $k ] ?? array() as $f ) { $n = is_string( $f ) ? 1 : ( new ReflectionFunction( $f ) )->getNumberOfParameters(); $v = $f( ...array_slice( array( $v, ...$a ), 0, $n ) ); } return $v; }
 require __DIR__ . '/server-zaklad.php';
-foreach ( array( 'zlato', 'bane', 'bana-misie', 'farmy', 'drezina-misie', 'pancier', 'posun-dvaja', 'herna', 'editor-misie' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
+foreach ( array( 'zlato', 'bane', 'bana-misie', 'farmy', 'drezina-misie', 'pancier', 'cadca', 'posun-dvaja', 'herna', 'editor-misie' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
 $O = array( 'hlavne' => array(), 'bocne' => array() );
 foreach ( glob( MYTN_DIR . 'data/misie-*.json' ) as $f ) { $j = json_decode( file_get_contents( $f ), true ); $j = isset( $j['hlavne'] ) ? mytn_misie_clean( $j ) : array( 'hlavne' => array(), 'bocne' => array() ); $O['hlavne'] += $j['hlavne']; $O['bocne'] += $j['bocne']; }
 $OPT['mytn_misie_moje'] = $O;
