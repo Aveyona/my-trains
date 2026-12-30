@@ -305,7 +305,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
-	if ( 'karkrok' === $a ) {
+	if ( 'karkrok' === $a || 'karstoj' === $a ) {
 		return mytn_karci_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_dvaja_rest' ) && in_array( $a, array( 'dvudal', 'dvkrok', 'dvchyba', 'dvlis' ), true ) ) {
