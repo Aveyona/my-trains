@@ -35,6 +35,24 @@ $ma = (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 
 $par( 1, 2, 0 ); over( 'nečinný strelec sa neráta', 1, mytn_vojna_koniec( 1, 'hbun2', $ms() )['sam'] );
 over( 'šiesta čaká', true, str_contains( $pre( 1, 'hbun6' ), 'prvých päť' ) ); $par( 1, 2, 7 );
 foreach ( array( 'hbun2', 'hbun3', 'hbun4', 'hbun5' ) as $id ) { $r = mytn_vojna_koniec( 1, $id, $ms() ); } over( 'po piatich sa otvorí', array( 5, 6 ), array( $r['n'], count( $pon( 1 ) ) ) );
+// celá cesta cez server: bez práce strelca sa misia nezapíše, dá sa ísť hneď znova a vodič odmenu za deň nedostane dvakrát
+foreach ( array( 'hbun1' => 'strelec', 'hzvo5' => 'vozmajster' ) as $id => $rola ) {
+	if ( 'hzvo5' === $id ) { $zv = json_decode( file_get_contents( MYTN_DIR . 'data/misie-zvolen.json' ), true ); $H2 = mytn_misie_clean( $zv ); $H['hlavne'] += $H2['hlavne']; $H['bocne'] += $H2['bocne']; update_option( 'mytn_misie_moje', $H ); $z['hlavne'] += $zv['hlavne']; add_filter( 'mytn_misia_preco', fn( $p ) => '' ); }
+	$wpdb->query( 'DELETE FROM wp_mytn_misie' ); $mp = $z['hlavne'][ $id ]; $cs = mytn_stanica_index( $mp['ciel'] );
+	$ide = function ( $kar, $obt = 'normalna', $dvojica = true ) use ( $wpdb, $par, $ms, $mp, $id, $cs, $st, $rola ) {
+		$par( 1, 2, 0, $rola ); $GLOBALS['UID'] = 1; $n = $ms(); $r = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $mp['druh'], 'zac' => mytn_stanica_index( $mp['zac'] ), 'ciel' => $cs, 'co' => '', 'vlastna' => $id, 'plan' => $n + 9e6, 'obt' => $obt ) );
+		if ( is_wp_error( $r ) ) { return $r->m; } $wpdb->query( 'UPDATE wp_mytn_misie SET start = ' . min( MYTN_TRASA_OD - 1000, $n - 7200000 ) . " WHERE id = {$r['id']}" );
+		$wpdb->query( 'DELETE FROM wp_mytn_hraci WHERE user_id = 1' ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $n, 'data' => json_encode( array( 'x' => $st[ $cs ][1] / 1e7, 'y' => $st[ $cs ][2] / 1e7, 'v' => 0 ) ) ) );
+		$par( 1, 2, $kar, $rola ); if ( ! $dvojica ) { foreach ( array( 1, 2 ) as $u ) { delete_user_meta( $u, 'mytn_spol' ); } } $GLOBALS['UID'] = 1; return rest( array( 'akcia' => 'hotovo', 'id' => $r['id'], 'hod' => array() ) );
+	};
+	$j1 = $ide( 0 ); over( "$id bez práce pomocníka: nezapíše sa a povie prečo", array( array( 'preco' => 1, 'rola' => $rola ), true, 0, true ), array( $j1['nezap'], $j1['peniaze'] > 0, $j1['uz'], in_array( $id, array_column( $j1['hlavne'], 'id' ), true ) ) );
+	over( 'pomocník dostane správu', 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_mytn_spravy WHERE komu = 2 AND typ = 'spolnic'" ) ); $wpdb->query( "DELETE FROM wp_mytn_spravy" );
+	// po prvej jazde stúpne hráčovi príplatok za úroveň, preto druhá smie pridať pár percent rozdielu
+	$j2 = $ide( 0, 'normalna', false ); over( 'hneď znova, odmena druhý raz nie, dvojica sa rozpadla', array( 2, true, 0, $j1['peniaze'] ), array( $j2['nezap']['preco'], $j2['peniaze'] < $j1['peniaze'] * 0.03, $j2['xp'], $j2['uz'] ) );
+	$ma = (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 2' ); $j3 = $ide( 7 ); over( 'tretí raz s pomocníkom: zapíše sa, on má celú, vodič nič navyše', array( null, 0, $j1['peniaze'] + $j2['peniaze'] ), array( $j3['nezap'], $j3['peniaze'], (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 2' ) - $ma ) );
+	over( 'zapísaná misia je až zajtra', true, str_contains( (string) $ide( 7 ), 'zajtra' ) );
+	$wpdb->query( 'UPDATE wp_mytn_misie SET koniec = koniec - 172800000' ); $j4 = $ide( 7 ); over( 'ďalší deň plná odmena', array( $j1['peniaze'] + $j2['peniaze'], 0 ), array( $j4['peniaze'], $j4['uz'] ) );
+}
 over( 'iná misia nič', null, mytn_vojna_koniec( 1, 'hzvo1', $ms() ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );
