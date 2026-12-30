@@ -1,5 +1,7 @@
 <?php
 // Misie centrálnej banky na serveri: odomknutie podielom, dvojica so strážcom, trasa cez určené stanice, zisk troch baní a karta banky. php tools/skusky/centrala-misie.php
+function user_can() { return false; }
+function do_action() {}
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
 $FIL = array();
 function add_filter( $k, $f ) { $GLOBALS['FIL'][ $k ][] = $f; }
@@ -33,4 +35,10 @@ $p1 = $ma( 1 ); $p3 = $ma( 3 ); $r = $hotovo( $i, 'hcban3', 2 ); over( 'strážc
 $x = $ma( 3 ); mytn_ban_odviezol( 2, (object) array( 'id' => $i ), array( 'vl' => 'hcban3' ), 0 ); over( 'ten istý vlak nezaplatí druhýkrát', $x, $ma( 3 ) );
 $R = mytn_res_odomknutie(); over( 'reštart má cenu, najviac polovicu odmeny', array( true, 4500 ), array( $R['hcban1'] > 0, mytn_res_cena( 'hcban1' ) ) );
 $hotovo( $prijmi( 'hcban1' ), 'hcban1' ); delete_user_meta( 1, 'mytn_spol' ); $r = $P( array( 'akcia' => 'predaj', 'ks' => 1, 'cena' => 1000000 ) ); over( 'po predaji sa zamknú', array(), $pon( 1 ) );
+// podiel banky predaný inému hráčovi cez Obchod (includes/obchod.php)
+$P( array( 'akcia' => 'kup', 'ks' => 2, 'cena' => 2500000 ) ); $O = function ( $b, $u ) { $GLOBALS['UID'] = $u; $r = mytn_obchod_rest( new WP_REST_Request( $b ) ); return is_wp_error( $r ) ? $r->m : $r; };
+$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 5000000, xp = 5000' ); $nova = array( 'akcia' => 'ponuka', 'druh' => 'cbanka', 'vec' => 'cbanka', 'ks' => 1, 'cena' => 1250000 ); $x = $O( $nova, 1 ); over( 'čerstvo kúpený podiel sa hráčovi predať nedá', true, is_string( $x ) ); echo "     $x\n";
+$wpdb->query( 'UPDATE wp_mytn_cbanka SET cas = cas - 172800' ); $x = $O( $nova, 1 ); over( 'ponuka na 25 % banky', 'Podiel 25 % Centrálna banka', $wpdb->get_var( 'SELECT popis FROM wp_mytn_obchod' ) ?: $x );
+$x = $O( array( 'akcia' => 'prijmi', 'id' => (int) $wpdb->get_var( 'SELECT MAX(id) FROM wp_mytn_obchod' ), 'cena' => 1250000 ), 3 ); over( 'podiel aj misie má kupujúci, predávajúcemu ostalo 25 %', array( 25, 25, 3, 3750000 ), array( mytn_cb_ma( 1 ), mytn_cb_ma( 3 ), count( $pon( 3 ) ), $ma( 3 ) ) ); if ( is_string( $x ) ) { echo $x; }
+over( 'predávajúcemu prišla cena bez 2 % poplatku', 6225000, $ma( 1 ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

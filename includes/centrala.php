@@ -31,6 +31,14 @@ function mytn_cb_tab( $k = '' ) {
 	return $wpdb->prefix . 'mytn_cbanka' . $k;
 }
 
+/** Tabuľky vzniknú hneď pri prvom načítaní tohto súboru, nečakajú na nové číslo verzie doplnku. */
+add_action( 'init', function () {
+	if ( 1 !== (int) get_option( 'mytn_cb_db', 0 ) ) {
+		update_option( 'mytn_cb_db', 1 );
+		mytn_centrala_install();
+	}
+}, 5 );
+
 /** _popl = poplatok z jedného obchodu, _oznac = transakcie označené pre správcu, stav 0 čaká, 1 vybavená. */
 function mytn_centrala_install() {
 	global $wpdb;
@@ -176,8 +184,9 @@ add_action( 'mytn_obchod_hotovy', 'mytn_cb_obchod', 10, 2 );
 
 /** Diely banky, ktoré hráč môže ponúknuť inému hráčovi: len tie, čo má aspoň od času $star. */
 function mytn_cb_obchod_ma( $uid, $star ) {
-	$L = array_filter( mytn_cb_diely( $uid ), fn( $r ) => (int) $r->cas <= $star );
-	return $L ? array( array( 'vec' => 'cbanka', 'n' => MYTN_CB_MIESTO['n'], 'ks' => count( $L ), 'hodnota' => mytn_cb_cena( mytn_cb_nast() ), 'nie' => '' ) ) : array();
+	$M = mytn_cb_diely( $uid );
+	$L = array_filter( $M, fn( $r ) => (int) $r->cas <= $star );
+	return $M ? array( array( 'vec' => 'cbanka', 'n' => MYTN_CB_MIESTO['n'], 'ks' => count( $L ?: $M ), 'hodnota' => mytn_cb_cena( mytn_cb_nast() ), 'nie' => $L ? '' : 'Podiel v banke máš len krátko, hráčovi ho môžeš predať neskôr.' ) ) : array();
 }
 
 /** Prevedie $ks dielov medzi hráčmi v transakcii obchodu. Skončené dni ešte dostane predávajúci, kupujúcemu sa ráta od zajtra. */
