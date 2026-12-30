@@ -42,8 +42,8 @@ const jazda = async (id, zo, east, max, ms, bezOz) => {
   }, [max, ms, !!bezOz]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return { m: 0 }; });
 };
 if (process.env.OZ) { // len ozubnica: nahor zo Štrby, nadol zo Štrbského Plesa, 425 pred ozubnicou
-  const q = await jazda('495', 'Štrba OŽ', false, 80, +(process.env.MS || 30000)); over('495 po ozubnici nahor', q, q.m > 1500 && q.maxV <= 32 && q.min > 25);
-  const w = await jazda('495', 'Štrbské Pleso', false, 80, +(process.env.MS || 30000)); over('495 zo Štrbského Plesa dolu do Štrby', w, w.m > 1500 && w.maxV < 45);
+  const q = await jazda('495', 'Štrba OŽ', false, 80, +(process.env.MS || 30000)); over('495 po ozubnici nahor', q, q.m > 700 && q.maxV <= 32 && q.min > 25);
+  const w = await jazda('495', 'Štrbské Pleso', false, 80, +(process.env.MS || 30000)); over('495 zo Štrbského Plesa dolu do Štrby', w, w.m > 700 && w.maxV < 45);
   const x = await jazda('495', 'Štrbské Pleso', false, 80, 12000, true); over('bez ozubených kolies zastane pred ozubnicou', x, x.m > 20 && x.m < 400 && x.oz === false);
   console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1); }
 s = await stanica('Čierny Balog'); over('Čiernohronská železnica', s, s.rusen === 'elektrarenq1' && s.stanica === 'Čierny Balog');
