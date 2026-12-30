@@ -207,7 +207,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 			return $zle( 'V tejto stanici spoločný posun nie je.' );
 		}
 		if ( ! mytn_pd_vlastni( $uid, $st ) ) {
-			return $zle( 'Výhybkár musí vlastniť podiel v stanici ' . $st . '. Kúpiš ho v ponuke Môj biznis.' );
+			return $zle( 'Výhybkár musí vlastniť podiel v stanici ' . $st . '. Kúpiš ho v ponuke Moje stavby.' );
 		}
 		if ( $komu === $uid || ! get_userdata( $komu ) ) {
 			return $zle( 'Tohto hráča nemožno pozvať.' );

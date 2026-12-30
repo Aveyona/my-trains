@@ -2,7 +2,7 @@
 // node tools/skusky/karci.mjs   (bez prehliadača, pár sekúnd)
 import { build } from 'esbuild'; import { spawn } from 'node:child_process'; import { createInterface } from 'node:readline'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { readFileSync } from 'node:fs';
 const R = path.resolve(import.meta.dirname, '../..'), von = '/tmp/karci-skuska.mjs'; await build({ entryPoints: [path.join(R, 'src/karci.js')], bundle: true, format: 'esm', platform: 'node', outfile: von, logLevel: 'error' });
-const { Karci, DOMINO } = await import(pathToFileURL(von)), D = JSON.parse(readFileSync(path.join(R, 'data/misie-karci.json'))), php = spawn('php', [path.join(R, 'tools/skusky/dvaja-server.php')], { stdio: ['pipe', 'pipe', 'inherit'] }), cak = [];
+const { Karci, DOMINO } = await import(pathToFileURL(von)), cti = (f) => JSON.parse(readFileSync(path.join(R, `data/misie-${f}.json`))), KA = cti('karci'), MI = cti('mikulas'), D = { hlavne: { ...KA.hlavne, ...Object.fromEntries(Object.entries(MI.hlavne).filter(([k]) => k > 'hmik3')) }, bocne: { ...KA.bocne, ...Object.fromEntries(Object.entries(MI.bocne).filter(([k]) => k > 'xmik4')) } }, php = spawn('php', [path.join(R, 'tools/skusky/dvaja-server.php')], { stdio: ['pipe', 'pipe', 'inherit'] }), cak = [];
 createInterface({ input: php.stdout }).on('line', (l) => { let j; try { j = JSON.parse(l); } catch { console.log('PHP:', l); return; } cak.shift()(j); });
 const srv = (uid, b) => new Promise((r) => { cak.push(r); php.stdin.write(JSON.stringify({ uid, b }) + '\n'); }), pock = () => new Promise((r) => setTimeout(r, 15)); let zle = 0; const ok = (n, v, x) => { if (!v) zle++; console.log(v ? '  ok ' : '  ZLE', n, x === undefined ? '' : JSON.stringify(x)); };
 const mk = (uid) => { const o = { p: {}, u: null, K: null }; o.spol = { d: null, druhy: () => ({}), volaj: async (b) => { const r = await srv(uid, b); if (r.chyba) { o.ch = r.chyba; return null; } o.spol.d = r.stav; return r; } }; o.k = new Karci({ S: {}, spol: o.spol, udal: { get u() { return o.u; }, h: { kroky: () => o.K } }, volby: { je: (k) => !!o.p[k], ukaz: (k, q) => { o.p[k] = q; } }, snd: { beep() {}, radio() {} }, toast: (t) => { o.t = t; } }); return o; };
@@ -14,7 +14,7 @@ for (const [id, m] of Object.entries(D.hlavne)) for (let va = 0; va <= m.var.len
   const { kroky } = await srv(1, { akcia: 'karci', id, va }); await stav(); A.K = { L: kroky.map((k) => ({ k, s: '' })) }; let cakal = 0, tuk = 0;
   for (const q of A.K.L) {
     q.s = 'ide'; A.u = { k: q.k, kr: q, faza: 'cesta' }; A.k.krok(0.5); B.k.krok(0.5); if (B.p.karci) zle++; A.u.faza = 'stoji'; A.k.krok(0.5); if (A.k.caka()) cakal++; await pock(); await stav();
-    for (let n = 0; n < 12; n++) { B.k.krok(0.5); const p = B.p.karci; if (!p || !p.volby[0]) break; p.volby[0].f(); tuk++; } await pock(); await stav(); A.k.krok(0.5); if (A.k.caka()) zle++; q.s = 'ok'; A.u = null; A.k.krok(0.5);
+    for (let n = 0; n < 12; n++) { B.k.krok(0.5); const p = B.p.karci; if (!p || !p.volby[0]) break; p.volby[B.k.hi === B.k.hz && p.volby[1] ? 1 : 0].f(); tuk++; } await pock(); await stav(); A.k.krok(0.5); if (A.k.caka()) zle++; q.s = 'ok'; A.u = null; A.k.krok(0.5);
   }
   ok(`${id} variácia ${va}`, kroky.length === 3 && cakal === 3 && A.spol.d.kar === 7, { kroky, tuk, ch: A.ch || B.ch });
 }

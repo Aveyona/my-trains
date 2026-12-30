@@ -1,0 +1,30 @@
+// Automatické vlaky v Tatrách podľa poriadku: aké vozidlo a na akom rozchode ide, či pri križovaní nečakajú a neskáču, a či stanica ponúka misie pre úzkorozchodné vozidlo.
+// node tools/skusky/tatry-vlaky.mjs "Vyšné Hágy" 08:27:00 [minúty] [obrázok.jpg]   (treba zostavenú hru a playwright)
+import http from 'node:http';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(import.meta.dirname, '../..'), [, , ST = 'Vyšné Hágy', CAS = '08:27:00', MIN = '8', OBR] = process.argv;
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', grafikon: '/assets/grafikon.json', trate: '/assets/trate.json', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); } try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await b.newPage({ viewport: { width: 900, height: 620 } }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500))); g.on('console', (m) => m.text().startsWith('> ') && console.log(m.text()));
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S.ready&&MYTN.graf&&MYTN.ai.trate&&MYTN.online&&MYTN.online.m', null, { timeout: 120000 });
+const vys = await g.evaluate(async ([ST, CAS, MIN, FOTO]) => {
+  const M = MYTN, { S, ai, net } = M, G = M.graf, si = net.stations.findIndex((s) => s.name === ST); window.requestAnimationFrame = () => 0; M.stop = true; document.hasFocus = () => false;
+  let cas = Date.parse('2026-12-30T' + CAS + '+01:00'), pn = performance.now(); Date.now = () => cas; performance.now = () => pn; const nehody = []; ai.zrazka = () => nehody.push('zrážka'); ai.nehoda = () => nehody.push('nehoda');
+  await M.goTo(si, true); await net.load(M.center.x, M.center.z, 9000, () => 0); G.zmena = true; ai.reset(); ai.pos = ai.tV = ai.tN = 0; ai.max = 8; S.run = false; M.info(); S.pohlad = 1; /* vlak hráča nezavadzia */ const D = new Map(); let naraz = 0, foto = null, naj = 1e9;
+  for (let i = 0; i < MIN * 600; i++) {
+    cas += 100; pn += 100; ai.update(0.1, G, new Set(), []); if (i % 200 === 0) await new Promise((r) => setTimeout(r)); const U = [...ai.V.values()].filter((g) => g.ok && g.t && net.edges[g.V.H.e] && net.edges[g.V.H.e].rz === 1000); naraz = Math.max(naraz, U.length);
+    for (const g of U) { let q = D.get(g.T.cislo); if (!q) D.set(g.T.cislo, q = { rus: g.rad, rz: new Set(), maxV: 0, skok: 0, stal: 0, mimo: 0, off: 0 }); const p = g.L ? g.L.body.position : null, v = g.vs || 0; q.rz.add(net.edges[g.V.H.e].rz); q.maxV = Math.max(q.maxV, v * 3.6); q.off = Math.max(q.off, (ai.off.get(g.T.id) || 0) / 1000); if (p) { if (q.p) q.skok = Math.max(q.skok, Math.hypot(p.x - q.p[0], p.z - q.p[1])); q.p = [p.x, p.z]; } }
+    if (FOTO && U.length > 1 && i % 10 === 0) { const s = net.stations[si], d = U.map((g) => Math.hypot(g.L.body.position.x - s.x, g.L.body.position.z - s.z)).sort((a, b) => a - b)[1]; if (d < naj - 1) { naj = d; foto = cas; if (d < 45) break; } }
+  }
+  const O = {}; for (const [k, q] of D) O[k] = [q.rus, [...q.rz].join(), Math.round(q.maxV) + ' km/h', 'skok ' + q.skok.toFixed(1) + ' m', 'meškanie ' + Math.round(q.off) + ' s'].join(', '); let img = null;
+  if (FOTO) { M.setHour && M.setHour(12); const g = [...ai.V.values()].filter((q) => q.ok && q.t && net.edges[q.V.H.e].rz === 1000).sort((a, b) => a.L.body.position.distanceTo(M.center) - b.L.body.position.distanceTo(M.center))[0], k = M.cam.clone(), p = g.L.body.position, f = g.V.H, a = net.at(f.e, f.s, {}), b2 = net.at(f.e, Math.max(0, f.s - 5 * f.d), {}), l = Math.hypot(a.x - b2.x, a.z - b2.z) || 1, ux = (a.x - b2.x) / l, uz = (a.z - b2.z) / l; for (let i = 0; i < 14; i++) { M.step(0.05); M.draw(); await new Promise((r) => setTimeout(r, 40)); } k.position.set(p.x + ux * 30 - uz * 9, p.y + 5, p.z + uz * 30 + ux * 9); k.up.set(0, 1, 0); k.lookAt(p.x, p.y + 1, p.z); k.fov = 50; k.near = 0.3; k.updateProjectionMatrix(); k.updateMatrixWorld(); for (let i = 0; i < 20 || (M.renderer.poslCaka && i < 80); i++) { M.renderer.render(M.scene, k); await new Promise((r) => setTimeout(r, 40)); } img = M.renderer.domElement.toDataURL('image/jpeg', 0.92); }
+  const o = M.online, mam = o.mam ? o.mam(si) : null; return { vlaky: O, naraz, nehody, naj: Math.round(naj), mam, img };
+}, [ST, CAS, +MIN, !!OBR]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return null; });
+if (vys) { if (vys.img) await writeFile(OBR, Buffer.from(vys.img.split(',')[1], 'base64')); delete vys.img; console.log(ST, CAS, JSON.stringify(vys, null, 1)); }
+console.log(chyby.length ? 'CHYBY ' + chyby.join('\n') : 'bez chýb'); await b.close(); srv.close(); if (!vys || chyby.length) process.exitCode = 1;
