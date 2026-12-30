@@ -145,3 +145,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vycvik.mjs`: to isté v okne prehliadača s obrázkami. `node tools/skusky/vycvik.mjs /tmp/obr`, pol minúty; `HRA=1` overí aj tlačidlo v zostavenej hre.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
+- `vozne-vnutro.mjs`: vnútra vozňov bez prehliadača: prechod celým vozňom, dvere, dosah na sedadlá a postele, kolená v stole. `node tools/skusky/vozne-vnutro.mjs [typ vozňa … | jednotky]`, všetkých 36 vozňov pol minúty, `DETAIL=1` vypíše miesta.
