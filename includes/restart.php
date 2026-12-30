@@ -29,6 +29,9 @@ function mytn_res_odomknutie() {
 	if ( defined( 'MYTN_PANCIER' ) ) {
 		$daj( MYTN_PANCIER, $pct( MYTN_PANCIER_ST, 1 ) );
 	}
+	if ( defined( 'MYTN_CIERNA' ) ) {
+		$daj( MYTN_CIERNA, $pct( MYTN_CIERNA_ST, 1 ) );
+	}
 	if ( defined( 'MYTN_VOJNA' ) ) {
 		$daj( MYTN_VOJNA, mytn_poz_nast()['c']['bunker'] ?? 0 );
 	}

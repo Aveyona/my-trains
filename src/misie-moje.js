@@ -17,7 +17,7 @@ export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htat
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
-  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5)$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE);
+  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5|hcie5)$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE);
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
     if (ZRUSENE.has(k)) continue;
@@ -31,7 +31,7 @@ const NAJ_VOZNOV = 9;
 /** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
 export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
-const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')]];
+const FARMY = [['železná ruda', Array(12).fill('FAN')], ['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
 export const POZICANE = new Set(['elektraren', 'drezina', '3202']);
 /** pancierový vlak ide v misii vždy celý, aj požičaný */

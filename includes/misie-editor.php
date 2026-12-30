@@ -28,7 +28,7 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 20 => 'misie-drezina.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 16 => 'misie-cierna.json', 20 => 'misie-drezina.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
@@ -310,7 +310,7 @@ function mytn_misie_clean( $in ) {
 			$o['hlavne'][ $k ] = $m;
 		}
 	}
-	foreach ( is_array( $in['bocne'] ?? null ) ? array_slice( $in['bocne'], 0, 200, true ) : array() as $k => $s ) {
+	foreach ( is_array( $in['bocne'] ?? null ) ? array_slice( $in['bocne'], 0, 1000, true ) : array() as $k => $s ) {
 		$m = is_array( $s ) && ( isset( MYTN_UDALOSTI[ $k ] ) || preg_match( '/^x[a-z0-9]{4,11}$/', (string) $k ) ) ? mytn_bocna_clean( $k, $s ) : null;
 		if ( $m ) {
 			$o['bocne'][ $k ] = $m;
