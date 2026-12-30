@@ -16,7 +16,7 @@ $kym = 'Opravárske misie sa otvoria, keď v stanici Liptovský Mikuláš kúpi 
 over( 'bez vlastníka zavreté', array( array(), $kym ), array( $ponuka(), $chyba( $prijmi( 'hmik1' ) ) ) );
 $wpdb->query( 'INSERT INTO ' . mytn_pod_tab() . " (st, c, user_id, plat) VALUES ('Liptovský Mikuláš', 1, 77, 1)" );
 over( 'podiel cudzieho hráča otvorí všetky', MYTN_OPRAVAR, $ponuka() );
-over( 'misia pre dvoch sama nejde', 'Táto misia je pre dvoch. Na mape vlakov klikni na hráča a pozvi ho ako vozmajstra.', $chyba( $prijmi( 'hmik4' ) ) );
+over( 'misia pre dvoch sama nejde', 'Táto misia je pre dvoch. Na Mape klikni na hráča a pozvi ho ako vozmajstra.', $chyba( $prijmi( 'hmik4' ) ) );
 $eura = fn( $u ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $n = $ms(); $d = array( 'vodic' => 1, 'rola' => 'domino', 'od' => $n, 'cis' => 5, 'st' => array(), 'voz' => 0 );
 mytn_spol_uloz( 1, array( 's' => 2 ) + $d ); mytn_spol_uloz( 2, array( 's' => 1 ) + $d );

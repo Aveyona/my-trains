@@ -111,7 +111,18 @@ function mytn_poz_prijem( $uid ) {
 		return 0;
 	}
 	$wpdb->update( mytn_poz_tab(), array( 'prijem' => $den ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
-	return mytn_na_ucet( $uid, $eur, 'depo', 'Denný príjem z depa', 'depo-' . $uid . '-' . $den ) ? $eur : 0; // kľúč s dňom nepustí druhú výplatu ani po predaji a novej kúpe
+	if ( ! mytn_na_ucet( $uid, $eur, 'depo', 'Denný príjem z depa', 'depo-' . $uid . '-' . $den ) ) { // kľúč s dňom nepustí druhú výplatu ani po predaji a novej kúpe
+		return 0;
+	}
+	$viac = mytn_poz_zivy( $r ) ? mytn_zivy( $eur, 0, $uid ) - $eur : 0;
+	return $eur + ( $viac > 0 && mytn_na_ucet( $uid, $viac, 'depo', 'Depo využil živý hráč', 'depo-hraci-' . $uid . '-' . $den ) ? $viac : 0 );
+}
+
+/** Začal alebo skončil včera v stanici pri tomto depe dokončenú jazdu iný živý hráč? Skúšobné účty sa nerátajú. */
+function mytn_poz_zivy( $r ) {
+	global $wpdb;
+	$i = array_search( mytn_poz_miesta()[ $r->poz ]['m'] ?? '', array_column( mytn_stanice_siet(), 0 ), true );
+	return false !== $i && null !== $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE stav = 'hotova' AND koniec >= %d AND koniec < %d AND (zac = %d OR ciel = %d) AND user_id <> %d" . mytn_bez_testerov() . ' LIMIT 1', mytn_polnoc( 1 ), mytn_polnoc(), $i, $i, $r->user_id ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Rohy objektu na pozemku v metroch. */

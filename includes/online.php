@@ -195,6 +195,7 @@ function mytn_poloha_clean( $d ) {
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
 		'pes'  => mytn_pesi_clean( $d['pes'] ?? null ),
 		'dv'   => mytn_dvere_clean( $d['dv'] ?? null ),
+		'rad'  => is_array( $d['rad'] ?? null ) && is_numeric( $d['rad'][0] ?? null ) && $d['rad'][0] > 0 && $d['rad'][0] < 1e9 ? array( (int) $d['rad'][0], empty( $d['rad'][1] ) ? 0 : 1 ) : 0, // rádio v kabíne: číslo stanice a či hrá aj vo vozňoch
 		'pk'   => (int) $n( 'pk', 0, 1009, 0 ), // stopy na rušni: pokrivený predok v % krát 10 a stupeň prachu
 		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
 	);

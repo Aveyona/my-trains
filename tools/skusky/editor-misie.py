@@ -5,7 +5,7 @@ from urllib.parse import quote
 from playwright.sync_api import sync_playwright
 KOR=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));VY=os.environ.get('VYSTUP','/tmp/skusky/');os.makedirs(VY,exist_ok=True);PX=os.environ.get('HTTPS_PROXY')
 m=lambda st,id,n,t,eur,pod,**k:dict(dict(st=st,id=id,n=n,t=t,hraci=1,eur=eur,pod=pod,ok=pod=='',druh='pribeh',kde='Hrať, Jazda online',hl=0),**k)
-MIS=[m('Žilina osobná stanica','a','Skúšobná <b>misia</b>','Prvá veta misie.',[3000,15000],'Kúp si podiel v tejto stanici.',typ='specialna'),m('Žilina osobná stanica','b','Posun pre dvoch','',None,'',hraci=2),m('Bytčica','c','Vzorová nakládka','Odvez drevo.',[1200,1200],''),m('Neznáma stanica','d','Nemá sa ukázať','',None,'')]
+MIS=[m('Ružomberok','herna','Herňa','',None,'',druh='ina'),m('Žilina osobná stanica','byt','Vzorový byt','',None,'',druh='ina'),m('Žilina osobná stanica','a','Skúšobná <b>misia</b>','Prvá veta misie.',[3000,15000],'Kúp si podiel v tejto stanici.',typ='specialna'),m('Žilina osobná stanica','b','Posun pre dvoch','',None,'',hraci=2),m('Bytčica','c','Vzorová nakládka','Odvez drevo.',[1200,1200],''),m('Neznáma stanica','d','Nemá sa ukázať','',None,'')]
 def cfg(mis): return {'version':'t','test':0,'track':'/assets/siet/','trackVer':'','okolia':{},'api':'/x','spravca':False,'mapa':{'stv':{},'url':'/x/'},'nonce':'','loginUrl':'','hraUrl':'/','adminUrl':'','misieStanic':mis}
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a,**k): super().__init__(*a,directory=KOR,**k)
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg=b.new_context(viewport={'width':1200,'height':700},ignore_https_errors=True).new_page();E=[];pg.on('pageerror',lambda e:E.append(str(e)))
     pg.goto(U+'#stanica='+quote('Žilina osobná stanica')+'&misie=1');pg.wait_for_function('window.MYTNED&&MYTNED.ready',timeout=60000);pg.wait_for_selector('.e-mi',timeout=20000)
     over('otvorila sa Žilina',pg.inner_text('.e-ob h2')=='Žilina osobná stanica');t=pg.inner_text('.e-mi');print(t.replace('\n',' | '))
-    over('odmena, podmienka a dvaja hráči',all(x in t for x in ('3','až','Kúp si podiel','Špeciálna misia','Základná misia','bez podmienky','dvaja')) and pg.locator('.e-mi li').count()==2);over('názov nevloží HTML',pg.locator('.e-mi li b b').count()==0)
+    over('odmena, podmienka a dvaja hráči',all(x in t for x in ('3','až','Kúp si podiel','Špeciálna misia','Základná misia','bez podmienky','dvaja')) and pg.locator('.e-mi li').count()==2);over('herňa a byt medzi misiami nie sú','Vzorový byt' not in t);over('názov nevloží HTML',pg.locator('.e-mi li b b').count()==0)
     pg.wait_for_function("[...document.querySelectorAll('.e-mz button')].some(b=>!b.hidden)",timeout=30000);over('značky len pre známe stanice',pg.locator('.e-mz button').count()==2);pg.screenshot(path=VY+'/editor-misie-stanica.jpg',type='jpeg',quality=85)
     KL('.e-ob [data-st="-1"]');KL('[data-lmi]');pg.wait_for_timeout(1200);over('filter Len s misiami',pg.locator('.e-st li').count()==2 and pg.locator('small.mi').count()==2)
     pg.evaluate("()=>{const M=MYTNED;M.P.d=3500;M.P.pitch=.7;const s=M.net.stations.find(s=>s.name==='Bytčica');M.T.x=s.x;M.T.z=s.z}");pg.wait_for_timeout(2500);pg.screenshot(path=VY+'/editor-misie-mapa.jpg',type='jpeg',quality=85)

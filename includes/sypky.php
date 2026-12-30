@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** číselné nastavenia: kľúč => názov, najmenej, najviac, základ */
 const MYTN_SYP_CISLA = array(
 	'cena'   => array( 'Cena sila (€)', 1, 100000000, 50000 ),
-	'vlak'   => array( 'Zárobok majiteľa za odvezený vlak (€)', 0, 1000000, 800 ),
+	'vlak'   => array( 'Základný zárobok majiteľa za odvezený vlak (€)', 0, 1000000, 800 ),
 	'zasoba' => array( 'Koľko vlakov sa zmestí do sila', 1, 100, 3 ),
 	'dopln'  => array( 'Jeden vlak obilia pribudne každých (hodín)', 1, 720, 8 ),
 	'jazdec' => array( 'Rušňovodič dostane k odmene navyše (%)', 0, 100, 10 ),
@@ -59,6 +59,7 @@ function mytn_syp_nast() {
 	foreach ( MYTN_SYP_CISLA as $k => $q ) {
 		$n[ $k ] = mytn_cele( $o[ $k ] ?? $q[3], $q[1], $q[2], $q[3] );
 	}
+	$n['nasob'] = mytn_biz_nasob();
 	return $n;
 }
 
@@ -110,17 +111,18 @@ function mytn_syp_odviezol( $uid, $m, $dat, $hotova, $eur ) {
 	$now = time();
 	$t   = mytn_syp_tab();
 	$krk = $n['dopln'] * 3600;
+	$e   = mytn_zivy( $n['vlak'], $uid, $r->user_id );
 	// jeden vlak zo zásoby; keď je silo prázdne alebo ho medzitým kúpil iný hráč, nič sa neplatí
-	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET od = GREATEST(od, %d) + %d, zar = zar + %d, vlaky = vlaky + 1 WHERE st = %s AND user_id = %d AND od <= %d", $now - $n['zasoba'] * $krk, $krk, $n['vlak'], $st, $r->user_id, $now - $krk ) ) ) { // phpcs:ignore WordPress.DB
+	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET od = GREATEST(od, %d) + %d, zar = zar + %d, vlaky = vlaky + 1 WHERE st = %s AND user_id = %d AND od <= %d", $now - $n['zasoba'] * $krk, $krk, $e, $st, $r->user_id, $now - $krk ) ) ) { // phpcs:ignore WordPress.DB
 		return null;
 	}
-	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t}_jazdy (misia, st, user_id, kto, cas, eur) VALUES (%d, %s, %d, %d, %d, %d)", $m->id, $st, $r->user_id, $uid, $now, $n['vlak'] ) ); // phpcs:ignore WordPress.DB
-	mytn_na_ucet( (int) $r->user_id, $n['vlak'], 'sypka', 'Odvezené obilie: ' . $st, 'sypka-' . $m->id );
+	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t}_jazdy (misia, st, user_id, kto, cas, eur) VALUES (%d, %s, %d, %d, %d, %d)", $m->id, $st, $r->user_id, $uid, $now, $e ) ); // phpcs:ignore WordPress.DB
+	mytn_na_ucet( (int) $r->user_id, $e, 'sypka', 'Odvezené obilie: ' . $st, 'sypka-' . $m->id );
 	$pr = (int) round( $eur * $n['jazdec'] / 100 );
 	if ( ! mytn_na_ucet( $uid, $pr, 'jazda', 'Príplatok za obilie zo sila hráča: ' . $st, 'sypkaj-' . $m->id ) ) {
 		$pr = 0;
 	}
-	return array( 'st' => $st, 'pr' => $pr, 'moje' => (int) $r->user_id === (int) $uid, 'eur' => $n['vlak'] );
+	return array( 'st' => $st, 'pr' => $pr, 'moje' => (int) $r->user_id === (int) $uid, 'eur' => $e );
 }
 
 // ---------------------------------------------------------------- správca

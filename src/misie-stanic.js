@@ -5,5 +5,7 @@ let L = (typeof window !== 'undefined' && window.MYTN_CONFIG && window.MYTN_CONF
 export const misieStanic = () => L;
 /** špeciálna misia: treba ju odomknúť, hlavne podielom v stanici */
 export const jeSpecialna = (m) => m.typ === 'specialna';
+/** herňa, ďalšie hry a byt: v stanici sú, ale misie to nie sú */
+export const jeMiesto = (m) => m.druh === 'ina';
 /** nový zoznam zo servera, napríklad po kúpe podielu */
 export const nastavMisieStanic = (n) => { if (Array.isArray(n)) L = n; };

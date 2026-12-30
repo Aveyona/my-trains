@@ -2,7 +2,7 @@
 // Kde a kedy je, vychádza zo stanice a z dátumu, takže všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js), tu sú stánky, debny a dodávky.
 import * as THREE from 'three';
 import { Builder } from './build.js';
-import { nah, cislo } from './plan-aut.js';
+import { nah, cislo, skDatum } from './plan-aut.js';
 import { model } from './vozidla.js';
 import { plocha } from './stvorce.js';
 
@@ -29,7 +29,7 @@ export class Trh {
   zrus() { if (!this.m) return; this.h.scene.remove(this.m.G); this.m = null; }
   /** postaví sa až pri prvom trhu, potom sa len presúva */
   veci() { if (this.V) return this.V; const siet = (g, n) => { const o = new THREE.InstancedMesh(g, this.mat, n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.userData.hned = 1; return o; }; const V = (this.V = { st: [0, 1, 2, 3].map((d) => siet(stanok(d), 3)), deb: siet(debna(), 8), dod: [0xf2f2ee, 0x3a5f8a].map((f) => siet(dodavka(f), 1)) }); this.G = new THREE.Group(); this.G.add(...V.st, V.deb, ...V.dod); return V; }
-  den() { const d = new Date(this.h.plan.cas() * 1000), k = d.getDay(); return this.vzdy || k === 0 || k === 6 ? d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate() : 0; }
+  den() { const d = skDatum(this.h.plan.cas()), k = d.getDay(); return this.vzdy || k === 0 || k === 6 ? d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate() : 0; }
   /** rovná voľná tráva pri stanici: { x, z, a } | false | null = krajina ešte nie je */
   miesto(i) {
     const { net, land, world, ces } = this.h, s = net.stations[i], b = world.buildings.filter((q) => q.st === i && q.pts).sort((p, q) => q.r - p.r)[0], X = b ? b.c[0] : s.x, Z = b ? b.c[1] : s.z, r0 = b ? b.r : 8, h = cislo(ces.klStanice(i), 841); let nic = false;

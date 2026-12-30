@@ -34,7 +34,7 @@ export function povaha(kluc, vz = {}) {
 }
 
 export class Rozhovory {
-  /** h = { volby, esc, ctx(host) → { cislo, trasa: [{ st, nazov, pr }], mesk, dovod, vStanici, hod, prsi, sneh, noc, kmh, rola, jedalny }, odchody(st, od) → [{ cislo, ciel, od }], blizko(o) = je hráč ešte pri ňom, viac(o) → ďalšie možnosti } */
+  /** h = { volby, esc, ctx(host) → { cislo, trasa: [{ st, nazov, pr }], mesk, dovod, vStanici, hod, prsi, sneh, noc, kmh, rola, jedalny, hudba = stanica, ktorá hrá vo vozňoch }, odchody(st, od) → [{ cislo, ciel, od }], blizko(o) = je hráč ešte pri ňom, viac(o) → ďalšie možnosti } */
   constructor(h) { this.h = h; this.pam = new WeakMap(); this.bolo = []; this.o = null; this.t = 0; this.tS = 50; }
   /** pamäť človeka k vo vozni W */
   clovek(W, k, vz, kluc, co) { let M = this.pam.get(W); if (!M) this.pam.set(W, (M = new Map())); let q = M.get(k); if (!q) M.set(k, (q = { ...povaha(kluc, vz), k, co, temy: new Set(), krat: 0 })); return q; }
@@ -51,7 +51,7 @@ export class Rozhovory {
     this.povie(g(t)); return true;
   }
   /** čím cestujúci sám začne, keď hráč sedí vedľa neho */
-  sam(q, c, C) { const L = ['Dlho už cestujete?', 'Nevadí, ak si trochu pootvorím okno?', 'Pekný kraj, však?', 'Dáte si keksík? Mám ich plný sáčok.']; if (C) L.push(`Prepáčte, neviete, kedy budeme v stanici ${C.nazov}?`); if (c.mesk > 3) L.push(`Vraj meškáme ${MIN4(c.mesk)}. Neviete prečo?`); if (c.kmh > 110) L.push('Cítite, ako letíme?'); if (c.prsi) L.push('Počúvate ten dážď na streche? To mám najradšej.'); return this.vyber(L); }
+  sam(q, c, C) { const L = ['Dlho už cestujete?', 'Nevadí, ak si trochu pootvorím okno?', 'Pekný kraj, však?', 'Dáte si keksík? Mám ich plný sáčok.']; if (C) L.push(`Prepáčte, neviete, kedy budeme v stanici ${C.nazov}?`); if (c.mesk > 3) L.push(`Vraj meškáme ${MIN4(c.mesk)}. Neviete prečo?`); if (c.kmh > 110) L.push('Cítite, ako letíme?'); if (c.hudba) L.push('Počúvate? Túto pesničku mám {rád|rada}.'); if (c.prsi) L.push('Počúvate ten dážď na streche? To mám najradšej.'); return this.vyber(L); }
   /** na čo sa dá opýtať: [kľúč, otázka hráča, odpovede] */
   temy(q, c, C) {
     const p = q.p, e = [], daj = (k, t, a, ak = true) => { if (ak && !q.temy.has(k)) e.push([k, t, a]); };
@@ -64,6 +64,7 @@ export class Rozhovory {
     daj('pocasie', c.sneh ? 'Čo hovoríte na ten sneh?' : c.prsi ? 'To je počasie, čo?' : c.noc ? 'V noci z okna veľa nevidno.' : 'Pekne je dnes vonku.', () => this.vyber(c.sneh ? ['Krása. Z vlaku je sneh vždy krajší ako z auta.', 'Dúfam, že výhybky nezamrznú.', 'Doma ma čaká odhŕňanie, tak si to tu ešte užívam.'] : c.prsi ? ['V takom daždi som {rád|rada}, že nešoférujem.', 'Dáždnik mám, samozrejme, doma.', 'Záhrada sa poteší, ja menej.'] : c.noc ? ['Vonku nevidno nič, len svetlá domov. Aj to má niečo do seba.'] : ['Škoda sedieť doma, však?', 'Keby som {mohol|mohla}, {išiel|išla} by som na výlet.', 'Slnko mi svieti rovno do očí, ale nesťažujem sa.']), true);
     const K = KRAJ.filter(([n]) => (c.trasa || []).some((z) => z.nazov.startsWith(n))); if (K.length) daj('kraj', 'Poznáte to tu?', () => K[q.s % K.length][1]);
     daj('jazda', 'Ako sa vám s nami cestuje?', () => (q.nal === 'mrzutá' ? this.vyber(['Sedadlo vŕzga a sused chrápe. Inak dobre.', 'Zažil{|a} som aj lepšie. Ale aj oveľa horšie.']) : c.kmh > 120 ? this.vyber(['Ideme ako strela a káva sa ani nepohne.', 'Rýchlo a potichu, tak to má byť.']) : this.vyber(['Pohodlne. Vo vlaku sa aspoň dá vstať a prejsť.', 'Dobre, len tie dvere na konci občas búchajú.', 'Výborne, mám miesto pri okne a nikam sa neponáhľam.'])));
+    daj('hudba', 'Neprekáža vám to rádio?', () => this.vyber(q.nal === 'mrzutá' ? [`${c.hudba}? Radšej by som {mal|mala} ticho.`, 'Mohli by ste to trochu stíšiť? Čítam.'] : [`Vôbec nie. ${c.hudba} si púšťam aj doma.`, 'Konečne vlak, v ktorom hrá hudba! Cesta ubehne rýchlejšie.', 'Toto poznám! Len spievať ma nenúťte.', 'Pekné od vás. Pri hudbe sa lepšie pozerá z okna.']), !!c.hudba);
     daj('jedlo', 'Boli ste už v jedálnom vozni?', () => this.vyber(['Ešte nie, ale tá vôňa ma tam čoskoro dotiahne.', 'Áno, halušky boli výborné.', 'Mám svoje rožky, ale na kávu zájdem.']), !!c.jedalny);
     return e;
   }

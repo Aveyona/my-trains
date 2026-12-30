@@ -19,6 +19,7 @@ RUCNE = {
     '0.420.0': 'Kratšie prvé spustenie hry', '0.326.0': 'Oprava odmeny za misiu', '0.325.0': 'Kontrola cesty misie', '0.301.0': 'Spoľahlivejšie nahlasovanie nehôd',
     '0.20.0': 'Nová mapa a zastávky', '0.21.0': 'Mapa OpenStreetMap, koľaje, trasa a názvy staníc', '0.22.0': 'Nočný režim mapy', '0.22.1': 'Kláves S a koliesko brzdia od nuly', '0.22.2': 'Okrúhle + a – na mape', '0.24.0': 'Hala nad koľajami v stanici Poprad-Tatry',
     '0.565.0': 'Príchod nakladacieho stroja', '0.425.1': 'Oprava zoznamu zmien', '0.610.0': 'Hermes v chate, misie dňa a baňa Zlatá žila', '0.611.0': 'Krajší ľudia, podzemná železnica a plynulejšia hra',
+    '0.613.0': 'Rádio v kabíne, spoločná ruleta, priemyselné podniky a inštruktor vo výcviku',
     '0.612.0': 'Domáca stanica, Príbehy staníc, noviny a výjazd z depa',
 }
 # tajný kód hráčom neukazujeme: verzia s takým nadpisom sa do údajov nezapíše (vety vynecháva MYTN_DENNIK_NIE v includes/dennik.php)

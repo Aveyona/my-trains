@@ -58,5 +58,34 @@ over( 'kto nehrá ako cestujúci, pokutu nedostane', 'Tento cestujúci už v tvo
 $OPT['mytn_rv_nast'] = array( 'ceur' => 0, 'cxp' => 0 );
 $x = $r( 1, array( 'akcia' => 'cespokuta', 'k' => 'g5' ), 2 * $n );
 over( 'nula v administrácii pokutu vypne', 0, $x['eur'] );
+// ruleta v Ružomberku: skutočná poloha cestujúceho a skutočná herňa
+if ( ! function_exists( 'mytn_herna_rest' ) ) { require MYTN_DIR . 'includes/herna.php'; }
+mytn_herna_install();
+$teraz = (int) round( microtime( true ) * 1000 );
+$v     = function ( $a = 'vstup' ) use ( $ch ) { $r = mytn_herna_rest( new WP_REST_Request( array( 'akcia' => $a, 'tipy' => array( 1, 2, 3 ) ) ) ); return is_wp_error( $r ) ? mb_substr( $r->get_error_message(), 0, 34 ) : 'pustí'; };
+$stoji = function ( $kde ) use ( $teraz, $wpdb ) {
+	global $META;
+	$s = current( array_filter( mytn_stanice_siet(), fn( $s ) => $s[0] === $kde ) );
+	mytn_vezie_zapis( 1, array( 'k' => 'n', 'p' => array( $s[1] / 1e7, $s[2] / 1e7, 0 ) ), $teraz );
+	$wpdb->query( "DELETE FROM wp_usermeta WHERE user_id = 1" );
+	$wpdb->insert( 'wp_usermeta', array( 'user_id' => 1, 'meta_key' => 'mytn_vezie', 'meta_value' => $META[1]['mytn_vezie'] ) );
+};
+$wpdb->query( 'DELETE FROM wp_usermeta' );
+over( 'ruleta: kto nie je v hre online, nevojde', 'Server nevie, že si v stanici Ružo', $v() );
+$stoji( 'Kraľovany' );
+over( 'ruleta: cestujúci v inej stanici nevojde', 'K rulete sa dostaneš len pešo v st', $v() );
+$sedi( 1, 'g99', 2, 'cestujuci', $teraz - $t );
+over( 'ruleta: cestujúci vo vlaku nevojde', 'K rulete sa dostaneš len pešo v st', $v() );
+$stoji( 'Ružomberok' );
+over( 'ruleta: cestujúci pešo v Ružomberku vojde', 'pustí', $v() );
+$stoji( 'Kraľovany' );
+over( 'ruleta: po odchode inam už nestaví', 'K rulete sa dostaneš len pešo v st', $v( 'vlak' ) );
+$wpdb->query( 'DELETE FROM wp_usermeta' );
+$hrac = function ( $pes ) use ( $wpdb, $teraz ) { $wpdb->query( 'DELETE FROM wp_mytn_hraci' ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'cas' => $teraz, 'data' => json_encode( array( 'pes' => $pes ) ) ) ); };
+$rk   = current( array_filter( mytn_stanice_siet(), fn( $s ) => 'Ružomberok' === $s[0] ) );
+$hrac( null );
+over( 'ruleta: rušňovodič v kabíne nevojde', 'K rulete sa dostaneš len pešo v st', $v() );
+$hrac( array( $rk[1] / 1e7, $rk[2] / 1e7, 0, 0 ) );
+over( 'ruleta: kto v Ružomberku vystúpil z vlaku, vojde', 'pustí', $v() );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

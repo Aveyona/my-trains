@@ -5,7 +5,7 @@ import { Builder } from './build.js';
 import { Stavba } from './stavba.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { odev, papier } from './odev.js';
-import { nah, cislo, miesto } from './plan-aut.js';
+import { nah, cislo, miesto, skDatum } from './plan-aut.js';
 import { priStrome } from './stvorce.js';
 import { cezPlot } from './zasah.js';
 import { model, TAH } from './vozidla.js';
@@ -50,7 +50,7 @@ export class Expedicia extends Stavba {
     for (let u = u0; u <= u1 + 0.1; u += (u1 - u0) / Math.ceil((u1 - u0) / 2.5)) for (const v of [1.1, 3.4, 5.8, 8.2]) { const [px, pz] = this.W(m, u, v), q = land.at(px, pz); if (!q) return null; if (q[2] > 40 || q[3] > 90 || Math.abs(q[0] - y0) > 0.55 || land.vDome(px, pz, v < 2 ? 0.7 : 1) || net.near(px, pz, 8) < 5.5 || T(px, pz)) return false; }
     const A = this.W(m, u0, 4.6), B = this.W(m, u1, 4.6), t = priStrome(land, ...A, ...B, 4.6); if (t === null) return null; if (t) return false; const pl = okolie ? okolie.ploty() : []; return !cezPlot(pl, ...A, ...B);
   }
-  prac() { const d = new Date(this.h.plan.cas() * 1000).getDay(), H = this.h.hod(); return this.vzdy || (H > 6 && H < (d === 6 ? 12 : 18) && d !== 0); }
+  prac() { const d = skDatum(this.h.plan.cas()).getDay(), H = this.h.hod(); return this.vzdy || (H > 6 && H < (d === 6 ? 12 : 18) && d !== 0); }
   slot() { return Math.floor(this.h.plan.cas() / SLOT); }
   *postav(s) {
     const { land, scene } = this.h, G = new THREE.Group(), b = new Builder(), m = (this.m = { x: s.x, z: s.z, a: s.a, id: s.id, dl: s.dl, vr: s.vr, G, kl: this.slot() }), h = cislo(s.id, m.kl, 5); m.y = land.y(...this.W(m, 0, 2), 0); const Y = (m.Y = (u, v) => land.y(...this.W(m, u, v), m.y) - m.y), u0 = m.vr ? -11 : -5.4, u1 = R + m.dl + 1.2;

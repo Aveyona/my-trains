@@ -2,27 +2,28 @@
 import { suma } from './misie.js';
 import { POZEMKY } from './depo-pravidla.js';
 import { BiznisMapa } from './biznis-mapa.js';
-import { misieHtml, zlatoHtml } from './podiely.js';
+import { misieHtml, zlatoHtml, zivyHtml } from './podiely.js';
+import { tovar } from './sypky.js';
 import { spocitaj, stlpce } from './biznis-financie.js';
-import { misieStanic, jeSpecialna, nastavMisieStanic } from './misie-stanic.js';
+import { misieStanic, jeSpecialna, jeMiesto, nastavMisieStanic } from './misie-stanic.js';
 
-const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky na depo'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Sýpky'], ['farma', 'Farmy'], ['bana', 'Zlaté bane']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
+const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky na depo'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['priemysel', 'Priemyselné podniky'], ['bana', 'Zlaté bane']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 
-const IKONA = { depo: '<path d="M4 6h16v13H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3.5 2.2"/><path d="M12 9v7M8.5 12.5h7" stroke="currentColor" stroke-width="2"/>', stanica: '<path d="M4 10 12 5l8 5v10h-6v-5h-4v5H4z"/>', sypka: '<path d="M3 9.5 7.5 6 12 9.5V20H3zM12.8 9.5 17 6l4.5 3.5V20h-8.7z"/>', farma: '<path d="M3 11 7 5h10l4 6v9h-5.5v-7h-7v7H3z"/>', bana: '<path d="M10 4h4l4.5 16h-4v-5a2.5 2.5 0 0 0-5 0v5h-4z"/>' };
+const IKONA = { depo: '<path d="M4 6h16v13H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3.5 2.2"/><path d="M12 9v7M8.5 12.5h7" stroke="currentColor" stroke-width="2"/>', stanica: '<path d="M4 10 12 5l8 5v10h-6v-5h-4v5H4z"/>', sypka: '<path d="M3 9.5 7.5 6 12 9.5V20H3zM12.8 9.5 17 6l4.5 3.5V20h-8.7z"/>', farma: '<path d="M3 11 7 5h10l4 6v9h-5.5v-7h-7v7H3z"/>', priemysel: '<path d="M4 20V5h3.5l.6 6.5L13 8v3.5L18 8v3.5l3-1V20z"/>', bana: '<path d="M10 4h4l4.5 16h-4v-5a2.5 2.5 0 0 0-5 0v5h-4z"/>' };
 
 /** časti údajov: názov pre hráča, náhrada pri výpadku, kontrola odpovede */
-const NIC = { maj: [], dni: [], spolu: { plat: 0, zar: 0, den: 0, predaj: 0 } }, CASTI = { R: ['zárobky', NIC, (r) => r && r.maj && r.dni && r.spolu], S: ['stanice', [], Array.isArray], P: ['tvoje podiely', { ja: [], nast: { hrac: 0, zap: 0 } }, (r) => r && r.ja && r.nast], Y: ['silá', { ja: [], sila: [], nast: { cena: 0, zap: 0 } }, (r) => r && r.ja && r.sila && r.nast], D: ['depá hráčov', [], Array.isArray], A: ['farmy', { farmy: [], zap: 0, opak: 0 }, (r) => r && Array.isArray(r.farmy)], Z: ['zlaté bane', { bane: [], zap: 0 }, (r) => r && Array.isArray(r.bane)] };
+const NIC = { maj: [], dni: [], spolu: { plat: 0, zar: 0, den: 0, predaj: 0 } }, CASTI = { R: ['zárobky', NIC, (r) => r && r.maj && r.dni && r.spolu], S: ['stanice', [], Array.isArray], P: ['tvoje podiely', { ja: [], nast: { hrac: 0, zap: 0 } }, (r) => r && r.ja && r.nast], Y: ['silá', { ja: [], sila: [], nast: { cena: 0, zap: 0 } }, (r) => r && r.ja && r.sila && r.nast], D: ['depá hráčov', [], Array.isArray], A: ['farmy', { farmy: [], zap: 0, opak: 0 }, (r) => r && Array.isArray(r.farmy)], Z: ['zlaté bane', { bane: [], zap: 0 }, (r) => r && Array.isArray(r.bane)], I: ['priemyselné podniky', { p: [], zap: 0, najviac: 0 }, (r) => r && Array.isArray(r.p)] };
 
 export class Biznis {
   /** h ako v podiely.js a k tomu: url(k) adresa rozhrania, depo() → { ja, obs, N }, depoKup(pozemok, názov), chod(karta, id), stanice = [{ name, lon, lat }] v stupňoch * 1e7, mapa, kolaje = adresy súborov */
-  constructor(h) { this.h = h; this.vyb = null; this.ks = 1; this.filter = { z: 1, s: 1, depo: 1, stanica: 1, sypka: 1, farma: 1, bana: 1 }; this.istota = ''; }
+  constructor(h) { this.h = h; this.vyb = null; this.ks = 1; this.filter = { z: 1, s: 1, depo: 1, stanica: 1, sypka: 1, farma: 1, priemysel: 1, bana: 1 }; this.istota = ''; }
   async otvor(B) {
     this.B = B; if (this.M) this.M.zrus(); this.M = null; B.innerHTML = '<p>Načítavam mapu a zárobky…</p>';
     try { await this.nacitaj(); if (this.B === B) { this.kresli(); this.znova(B, 0); } } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   /** každá časť sa načíta zvlášť: keď jedna zlyhá, mapa sa ukáže bez nej (alebo so starým stavom) a znova() ju doplní; co = len tieto časti */
   async nacitaj(co = Object.keys(CASTI)) {
-    const { nacitaj, posli, url } = this.h, stav = (k) => posli(url(k), { akcia: 'stav' }), Z = { R: () => posli(url('biznis'), {}), S: () => nacitaj(url('podiely')), P: () => stav('podiely'), Y: () => stav('sypky'), D: () => nacitaj(url('pozemky')), A: () => stav('farmy'), Z: () => stav('bane') };
+    const { nacitaj, posli, url } = this.h, stav = (k) => posli(url(k), { akcia: 'stav' }), Z = { R: () => posli(url('biznis'), {}), S: () => nacitaj(url('podiely')), P: () => stav('podiely'), Y: () => stav('sypky'), D: () => nacitaj(url('pozemky')), A: () => stav('farmy'), Z: () => stav('bane'), I: () => stav('priemysel') };
     this.chyba = (await Promise.all(co.map(async (k) => { try { const r = await Z[k](); if (!CASTI[k][2](r)) throw new Error('neúplná odpoveď'); this[k] = r; } catch (e) { console.warn('Môj biznis, ' + CASTI[k][0], e.message); this[k] = this[k] || CASTI[k][1]; return k; } }))).filter(Boolean);
   }
   /** chýbajúce časti skúša po 3, 6, 12, 24 a 48 sekundách, kým je karta otvorená */
@@ -32,7 +33,7 @@ export class Biznis {
     this.znova(B, n + 1);
   }
   /** stanice s misiami: názov => { z, s } základné a špeciálne, 1 = zamknuté, 2 = aspoň jedna sa dá hrať */
-  sMisiami() { const O = new Map(); for (const m of misieStanic()) { const q = O.get(m.st) || {}, k = jeSpecialna(m) ? 's' : 'z'; q[k] = Math.max(q[k] || 1, m.ok ? 2 : 1); O.set(m.st, q); } return O; }
+  sMisiami() { const O = new Map(); for (const m of misieStanic()) { if (jeMiesto(m)) continue; const q = O.get(m.st) || {}, k = jeSpecialna(m) ? 's' : 'z'; q[k] = Math.max(q[k] || 1, m.ok ? 2 : 1); O.set(m.st, q); } return O; }
   /** všetky miesta na mape: s = vo voľné, mo moje, cu cudzie alebo vypredané, ne podiely sa nepredávajú; t = cena, zárobok alebo majiteľ; mi = hviezdy misií. Filter skrýva druhy, moje miesta ostávajú. */
   miesta() {
     const { ja, obs, N } = this.h.depo(), bez = N.bez || [], O = new Map(this.D.map((d) => [d.p, d])), G = new Map(this.h.stanice.map((s) => [s.name, s])), moje = new Map(this.P.ja.map((j) => [j.n, j])), mx = Math.max(1, ...this.S.filter((s) => !s.m).map((s) => s.z)), L = [], MI = this.sMisiami(), F = this.filter, mi = (n) => { const q = MI.get(n), o = q && { z: F.z && q.z, s: F.s && q.s }; return o && (o.z || o.s) ? o : null; }, kr = (n) => n.replace(/ (hlavná|osobná) stanica$/, ''), zis = new Map(this.R.maj.map((q) => [q.k + q.kde, q.den])), den = (k, id) => (zis.get(k + id) ? `+${suma(zis.get(k + id))} za deň` : 'Tvoje, zatiaľ nič');
@@ -42,6 +43,7 @@ export class Biznis {
     for (const s of this.Y.sila) { const m = this.Y.ja.some((j) => j.st === s.st); L.push({ k: 'sypka', id: s.st, n: 'Silo ' + s.st.replace(' nákladná stanica', ''), lo: s.lo, la: s.la, s: m ? 'mo' : s.m ? 'cu' : 'vo', t: m ? den('sypka', s.st) : s.m || suma(this.Y.nast.cena) }); }
     for (const f of this.A.farmy) L.push({ k: 'farma', id: f.id, n: f.n, lo: f.lo, la: f.la, s: f.ja ? 'mo' : 'vo', t: !f.ja ? suma(f.cena) : f.zach ? `+${suma(f.prijem)} za deň` : 'Tvoja, čaká na záchranu' });
     for (const b of this.Z.bane) L.push({ k: 'bana', id: b.id, n: b.n, lo: b.lo, la: b.la, s: b.ja ? 'mo' : b.m ? 'cu' : 'vo', t: b.ja ? den('bana', b.id) : b.m || suma(b.cena) });
+    for (const p of this.I.p) L.push({ k: 'priemysel', id: p.id, n: p.n, lo: p.lo, la: p.la, s: p.ja ? 'mo' : p.m ? 'cu' : 'vo', t: p.ja ? den('priemysel', p.id) : p.m || suma(p.cena) });
     this.vsetko = L; return L.filter((q) => q.s === 'mo' || F[q.k] || q.mi);
   }
   /** miesto, ktoré na veľkej obrazovke zakrývajú karty nad mapou */
@@ -54,7 +56,7 @@ export class Biznis {
   }
   /** dolná lišta: druhy s počtom voľných a cenou, hviezdy misií rovnaké ako na Mape vlakov */
   filtre() {
-    const M = [...this.sMisiami()].filter(([n]) => this.h.stanice.some((s) => s.name === n)).map(([, q]) => q), L = this.vsetko, { N } = this.h.depo(), C = this.S.filter((q) => !q.m && q.p < HRACI).map((q) => q.c), F = this.A.farmy.filter((f) => !f.ja).map((f) => f.cena), pocet = (k) => L.filter((q) => q.k === k && q.s === 'vo').length, cena = { depo: suma(N.pozemok), stanica: C.length ? '1 % od ' + suma(Math.min(...C)) : '', sypka: suma(this.Y.nast.cena), farma: F.length ? 'od ' + suma(Math.min(...F)) : '', bana: this.Z.bane.length ? 'od ' + suma(Math.min(...this.Z.bane.map((b) => b.cena))) : '' };
+    const M = [...this.sMisiami()].filter(([n]) => this.h.stanice.some((s) => s.name === n)).map(([, q]) => q), L = this.vsetko, { N } = this.h.depo(), C = this.S.filter((q) => !q.m && q.p < HRACI).map((q) => q.c), F = this.A.farmy.filter((f) => !f.ja).map((f) => f.cena), pocet = (k) => L.filter((q) => q.k === k && q.s === 'vo').length, cena = { depo: suma(N.pozemok), stanica: C.length ? '1 % od ' + suma(Math.min(...C)) : '', sypka: suma(this.Y.nast.cena), farma: F.length ? 'od ' + suma(Math.min(...F)) : '', bana: this.Z.bane.length ? 'od ' + suma(Math.min(...this.Z.bane.map((b) => b.cena))) : '', priemysel: (() => { const V = this.I.p.filter((p) => !p.ja && !p.m).map((p) => p.cena); return V.length ? 'od ' + suma(Math.min(...V)) : ''; })() };
     const b = (k, ik, n, t) => `<button type="button" data-a="bfilter" data-v="${k}" aria-pressed="${!!this.filter[k]}">${ik}<span><b>${n}</b><small>${t}</small></span></button>`, hv = (k, n) => { const p = M.filter((q) => q[k]).length; return p ? b(k, `<i class="${k}">★</i>`, n, `${p} ${p === 1 ? 'stanica' : p < 5 ? 'stanice' : 'staníc'}`) : ''; };
     return `<div class="bz-f" role="group" aria-label="Čo ukázať na mape">${SKUPINY.filter(([k]) => L.some((q) => q.k === k)).map(([k, n]) => { const p = pocet(k); return b(k, `<svg viewBox="0 0 24 24" aria-hidden="true">${IKONA[k]}</svg>`, n, p ? `${cislo(p)} na predaj, ${cena[k]}` : 'Nič na predaj'); }).join('')}${hv('z', 'Základné misie')}${hv('s', 'Špeciálne misie')}</div>`;
   }
@@ -67,23 +69,25 @@ export class Biznis {
   detail() {
     const E = this.B.querySelector('.bz-d'), v = this.vyb; E.hidden = !v; if (!v) return; const [n, t, a] = this['d_' + v.k](v.id); E.innerHTML = `<button type="button" data-a="bzavri" aria-label="Zavrieť podrobnosti">×</button><h3>${this.h.esc(n)}</h3>${t}${a || ''}`; E.scrollTop = 0; if (this.M) this.M.kresli();
   }
+  /** štítok o vyššej odmene za iného živého hráča */
+  zivy(t) { return zivyHtml(this.R.nasob || this.I.nasob || 100, t); }
   kup(cena, text, on, a = 'bkup') { const ch = cena - this.h.penaze(); return `<button type="${a ? 'button' : 'submit'}" class="main"${a ? ` data-a="${a}"` : ''}${ch > 0 || !on ? ' disabled' : ''}>${text} za ${suma(cena)}</button>${!on ? '<p>Kupovanie je teraz vypnuté.</p>' : ch > 0 ? `<p class="zle">Chýba ti ${suma(ch)}.</p>` : ''}`; }
   d_depo(id) {
-    const { ja, obs, N } = this.h.depo(), { esc } = this.h, p = POZEMKY.find((q) => q.id === id), d = this.D.find((q) => q.p === id);
-    if (ja && ja.poz === id) return [ja.nazov, `<p>Tvoj pozemok ${esc(p.n)}. ${ja.o.length ? 'Môžeš ho prestavať alebo pristavať.' : 'Je prázdny, postav na ňom prvý objekt.'}</p>`, '<button type="button" class="main" data-a="bchod" data-v="depo">Stavať na pozemku</button>'];
-    if (obs.has(id)) return [d ? d.n : p.n, `<p>Pozemok ${esc(p.n)} patrí ${d && d.m ? `hráčovi ${esc(d.m)}` : 'inému hráčovi'}.</p>`]; const t = '<p>Voľný pozemok 90 × 40 metrov pri trati. Kancelária na ňom zarába každý deň, keď jazdíš.</p>'; if (ja) return [p.n, t + '<p>Jeden hráč môže mať jedno depo. Ak chceš tento pozemok, najprv svoje depo predaj.</p>'];
+    const { ja, obs, N } = this.h.depo(), { esc } = this.h, p = POZEMKY.find((q) => q.id === id), d = this.D.find((q) => q.p === id), zd = this.zivy('Keď pri depe včera začal alebo skončil jazdu iný hráč, denný príjem z kancelárie je dnes vyšší.');
+    if (ja && ja.poz === id) return [ja.nazov, `<p>Tvoj pozemok ${esc(p.n)}. ${ja.o.length ? 'Môžeš ho prestavať alebo pristavať.' : 'Je prázdny, postav na ňom prvý objekt.'}</p>${zd}`, '<button type="button" class="main" data-a="bchod" data-v="depo">Stavať na pozemku</button>'];
+    if (obs.has(id)) return [d ? d.n : p.n, `<p>Pozemok ${esc(p.n)} patrí ${d && d.m ? `hráčovi ${esc(d.m)}` : 'inému hráčovi'}.</p>`]; const t = '<p>Voľný pozemok 90 × 40 metrov pri trati. Kancelária na ňom zarába každý deň, keď jazdíš.</p>' + zd; if (ja) return [p.n, t + '<p>Jeden hráč môže mať jedno depo. Ak chceš tento pozemok, najprv svoje depo predaj.</p>'];
     return [p.n, t, `<form><label>Názov depa<input name="nazov" maxlength="28" required value="${esc(('Depo ' + (this.h.meno() || '')).trim().slice(0, 28))}"></label>${this.kup(N.pozemok, 'Kúpiť pozemok', N.stavat, '')}</form>`];
   }
   d_stanica(id) {
     const mi = misieHtml(id, this.h.esc), s = this.S.find((q) => q.n === id); if (!s) return [id, mi + '<p>Podiely sa v tejto stanici nepredávajú.</p>'];
     const j = this.P.ja.find((q) => q.n === id), N = this.P.nast, mam = j ? j.ks : 0, max = Math.min(HRACI - s.p, N.hrac - mam), k = (this.ks = Math.max(1, Math.min(this.ks, max))), viac = `<button type="button" data-a="bchod" data-v="st|${this.h.esc(id)}">Podrobnosti stanice</button>`;
-    if (s.m) return [id, `<p>${this.h.esc(s.m)}</p>${mi}`, viac]; const t = `${mi}${zlatoHtml(s, mam)}<p>${mam ? `Máš ${mam} %. ` : ''}Voľných je ${HRACI - s.p} %. Denne tu zastaví ${cislo(s.v[0] + s.v[1] + s.v[2])} vlakov.</p>`; if (this.chyba.includes('P') && !N.hrac) return [id, t + '<p>Kúpa podielu sa ešte nenačítala, skús to o chvíľu.</p>', viac]; if (max < 1) return [id, t + `<p>${s.p >= HRACI ? 'Všetky podiely sú predané.' : `Máš najviac, koľko môže mať jeden hráč, ${N.hrac} %.`}</p>`, viac];
+    if (s.m) return [id, `<p>${this.h.esc(s.m)}</p>${this.zivy('Za iného hráča, ktorý tu dokončí svoju prvú misiu, je zisk vyšší.')}${mi}`, viac]; const t = `${this.zivy('Keď tu zastaví iný hráč, za jeho vlak zarobíš viac ako za automatický.')}${mi}${zlatoHtml(s, mam)}<p>${mam ? `Máš ${mam} %. ` : ''}Voľných je ${HRACI - s.p} %. Denne tu zastaví ${cislo(s.v[0] + s.v[1] + s.v[2])} vlakov.</p>`; if (this.chyba.includes('P') && !N.hrac) return [id, t + '<p>Kúpa podielu sa ešte nenačítala, skús to o chvíľu.</p>', viac]; if (max < 1) return [id, t + `<p>${s.p >= HRACI ? 'Všetky podiely sú predané.' : `Máš najviac, koľko môže mať jeden hráč, ${N.hrac} %.`}</p>`, viac];
     return [id, t, `<div class="ps-c" role="group" aria-label="Počet percent"><button type="button" data-a="bks" data-v="-1" aria-label="O jedno percento menej"${k <= 1 ? ' disabled' : ''}>−</button><output>${k} %</output><button type="button" data-a="bks" data-v="1" aria-label="O jedno percento viac"${k >= max ? ' disabled' : ''}>+</button><span>asi ${suma(s.z * k / 100)} za deň</span></div>${this.kup(s.c * k, `Kúpiť ${k} %`, N.zap)}${viac}`];
   }
   d_sypka(id) {
-    const s = this.Y.sila.find((q) => q.st === id), j = this.Y.ja.find((q) => q.st === id), N = this.Y.nast, n = 'Silo ' + id, z = s.m || j ? `V sile čaká obilie na ${(j || s).z} z ${N.zasoba} vlakov.` : '', viac = `<button type="button" data-a="bchod" data-v="sy|${this.h.esc(id)}">Podrobnosti sila</button>`;
-    if (j) return [n, `<p>Tvoje silo. ${z} Zarobilo ${suma(j.zar)}.</p>`, viac]; if (s.m) return [n, `<p>Silo patrí hráčovi ${this.h.esc(s.m)}. ${z}</p>`, viac];
-    return [n, `<p>Za každý vlak obilia, ktorý odtiaľto odvezie ktorýkoľvek hráč, dostaneš ${suma(N.vlak)}.</p>`, this.Y.ja.length >= N.najviac ? `<p>Jeden hráč môže mať najviac ${N.najviac} silá.</p>` : this.kup(N.cena, 'Kúpiť silo', N.zap)];
+    const s = this.Y.sila.find((q) => q.st === id), j = this.Y.ja.find((q) => q.st === id), N = this.Y.nast, n = 'Silo ' + id, z = s.m || j ? `V sile čaká obilie na ${(j || s).z} z ${N.zasoba} vlakov.` : '', zi = this.zivy(`Za vlak iného hráča ${suma(N.vlak * (N.nasob || 100) / 100)}, za vlastnú jazdu ${suma(N.vlak)}.`), viac = `<button type="button" data-a="bchod" data-v="sy|${this.h.esc(id)}">Podrobnosti sila</button>`;
+    if (j) return [n, `<p>Tvoje silo. ${z} Zarobilo ${suma(j.zar)}.</p>${zi}`, viac]; if (s.m) return [n, `<p>Silo patrí hráčovi ${this.h.esc(s.m)}. ${z}</p>`, viac];
+    return [n, `<p>Za každý vlak obilia, ktorý odtiaľto odvezie ktorýkoľvek hráč, dostaneš aspoň ${suma(N.vlak)}.</p>${zi}`, this.Y.ja.length >= N.najviac ? `<p>Jeden hráč môže mať najviac ${N.najviac} silá.</p>` : this.kup(N.cena, 'Kúpiť silo', N.zap)];
   }
   /** farma: cena, tri misie po poradí, príjem po záchrane a koľko hráčov treba */
   d_farma(id) {
@@ -95,10 +99,18 @@ export class Biznis {
   }
   /** zlatá baňa: cena, zisk za vlak, zásoba a predaj */
   d_bana(id) {
-    const N = this.Z, b = N.bane.find((q) => q.id === id), { esc } = this.h; if (!b) return [id, '']; const nakl = (n) => `${n} ${n === 1 ? 'náklad' : n > 1 && n < 5 ? 'náklady' : 'nákladov'}`, ako = `<p>Vlak so zlatom môže viesť ktorýkoľvek hráč, aj ty. Zaplatené je, keď dôjde do cieľa. V bani sú najviac ${nakl(N.zasoba)} a ďalší pribudne každých ${N.dopln} h, takže za deň zarobí najviac ${suma(Math.floor(24 / N.dopln) * b.vlak)}.${N.jazdec ? ` Rušňovodič dostane k odmene o ${N.jazdec} % viac.` : ''}</p><p>Zlato z nej vozia misie, ktoré sa začínajú v stanici ${esc(b.st)}.</p>`;
-    if (b.ja) return [b.n, `<p><b>Baňa je tvoja.</b> Zlato teraz čaká na ${b.z} z ${N.zasoba} vlakov${b.dalsi ? `, ďalší náklad pribudne o ${cas(b.dalsi)}` : ''}. Doteraz zarobila ${suma(b.zar)}.</p><p>Pod mestom má vlastnú železnicu. Povozíš sa na nej, keď za začiatočnú stanicu zvolíš <b>Kremnica, baňa</b>.</p>${ako}`, `<button type="button" data-a="bpredaj">${this.istota === id ? 'Naozaj predať' : 'Predať baňu'} za ${suma(b.vykup)}</button>`];
+    const N = this.Z, b = N.bane.find((q) => q.id === id), { esc } = this.h; if (!b) return [id, '']; const nakl = (n) => `${n} ${n === 1 ? 'náklad' : n > 1 && n < 5 ? 'náklady' : 'nákladov'}`, ako = `<p>Vlak so zlatom môže viesť ktorýkoľvek hráč, aj ty. Zaplatené je, keď dôjde do cieľa. V bani sú najviac ${nakl(N.zasoba)} a ďalší pribudne každých ${N.dopln} h, takže za deň zarobí najviac ${suma(Math.floor(24 / N.dopln) * b.vlak * (this.R.nasob || this.I.nasob || 100) / 100)}.${N.jazdec ? ` Rušňovodič dostane k odmene o ${N.jazdec} % viac.` : ''}</p><p>Zlato z nej vozia misie, ktoré sa začínajú v stanici ${esc(b.st)}.</p>`, zi = this.zivy(`Za vlak iného hráča ${suma(b.vlak * (this.R.nasob || this.I.nasob || 100) / 100)}, za vlastnú jazdu ${suma(b.vlak)}.`);
+    if (b.ja) return [b.n, `<p><b>Baňa je tvoja.</b> Zlato teraz čaká na ${b.z} z ${N.zasoba} vlakov${b.dalsi ? `, ďalší náklad pribudne o ${cas(b.dalsi)}` : ''}. Doteraz zarobila ${suma(b.zar)}.</p>${zi}<p>Pod mestom má vlastnú železnicu. Povozíš sa na nej, keď za začiatočnú stanicu zvolíš <b>Kremnica, baňa</b>.</p>${ako}`, `<button type="button" data-a="bpredaj">${this.istota === id ? 'Naozaj predať' : 'Predať baňu'} za ${suma(b.vykup)}</button>`];
     if (b.m) return [b.n, `<p>Baňa patrí hráčovi ${esc(b.m)}. Zlato teraz čaká na ${b.z} z ${N.zasoba} vlakov.${N.jazdec && b.z ? ` Keď zlato odvezieš, dostaneš k odmene o ${N.jazdec} % viac.` : ''}</p>`];
-    return [b.n, `<p>Za každý vlak, ktorý jej zlato dovezie do cieľa, dostaneš ${suma(b.vlak)}. Baňu môže mať len jeden hráč. Pri predaji sa vráti ${N.vykup} % ceny.</p>${ako}`, this.kup(b.cena, 'Kúpiť baňu', N.zap)];
+    return [b.n, `<p>Za každý vlak, ktorý jej zlato dovezie do cieľa, dostaneš aspoň ${suma(b.vlak)}. Baňu môže mať len jeden hráč. Pri predaji sa vráti ${N.vykup} % ceny.</p>${zi}${ako}`, this.kup(b.cena, 'Kúpiť baňu', N.zap)];
+  }
+  /** priemyselný podnik: tovar, zisk za vlak iného hráča a za vlastný, zásoba, posledné vlaky, kúpa a predaj */
+  d_priemysel(id) {
+    const N = this.I, p = N.p.find((q) => q.id === id), { esc } = this.h; if (!p) return [id, '']; const nas = (N.nasob || 100) / 100, moj = N.p.filter((q) => q.ja).length, vl = (n) => `${n} ${n === 1 ? 'vlak' : n > 1 && n < 5 ? 'vlaky' : 'vlakov'}`;
+    const kde = `<p>Stanica ${esc(p.st)}. ${esc(tovar(p))}.</p>`, zi = this.zivy(`Za vlak iného hráča ${suma(p.vlak * nas)}, za vlastnú jazdu ${suma(p.vlak)}.`), ako = `<p>Platí nákladný vlak, ktorý v stanici ${esc(p.st)} ${p.von.length ? `naloží ${esc(p.von.join(' alebo '))}` : ''}${p.von.length && p.dnu.length ? ' alebo tam ' : ''}${p.dnu.length ? `${p.von.length ? 'privezie' : 'vyloží'} ${esc(p.dnu.join(' alebo '))}` : ''} a dôjde do cieľa. Podnik zvládne naraz najviac ${vl(N.zasoba)}, miesto pre ďalší pribudne každých ${N.dopln} h. Za deň tak zarobí najviac ${suma(Math.floor(24 / N.dopln) * p.vlak * nas)}.${N.jazdec ? ` Rušňovodič dostane k odmene o ${N.jazdec} % viac.` : ''}</p>`;
+    if (p.ja) return [p.n, `<p><b>Podnik je tvoj.</b> Teraz zaplatí za ${vl(p.z)}${p.dalsi ? `, miesto pre ďalší pribudne o ${cas(p.dalsi)}` : ''}. Doteraz zarobil ${suma(p.zar)}.</p>${zi}${p.j.length ? `<h4>Posledné vlaky</h4><ul class="sy-j">${p.j.map(([m, t, e, ja]) => `<li><b>${ja ? 'Ty' : esc(m)}</b><span>${new Date(t * 1000).toLocaleString('sk', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><em>${suma(e)}</em></li>`).join('')}</ul>` : ''}${kde}${ako}`, `<button type="button" data-a="bpredaj">${this.istota === id ? 'Naozaj predať' : 'Predať podnik'} za ${suma(p.vykup)}</button>`];
+    if (p.m) return [p.n, `<p>Podnik patrí hráčovi ${esc(p.m)}.${N.jazdec && p.z ? ` Keď preň povezieš náklad, dostaneš k odmene o ${N.jazdec} % viac.` : ''}</p>${kde}`];
+    return [p.n, `${kde}${zi}<p>Podnik môže mať len jeden hráč. Pri predaji sa vráti ${N.vykup} % ceny.</p>${ako}`, moj >= N.najviac ? `<p>Jeden hráč môže mať najviac ${N.najviac} podniky.</p>` : this.kup(p.cena, 'Kúpiť podnik', N.zap)];
   }
   /** vráti true, keď tlačidlo patrí tejto karte */
   klik(a, v) {
@@ -108,7 +120,11 @@ export class Biznis {
     else if (a === 'bkup' && k === 'stanica') this.posli('podiely', { akcia: 'kup', st: id, ks: this.ks, cena: this.S.find((s) => s.n === id).c * this.ks }, `Podiel ${this.ks} % v stanici ${id} je tvoj. Zarábať začne zajtra.`);
     else if (a === 'bkup' && k === 'sypka') this.posli('sypky', { akcia: 'kup', st: id, cena: this.Y.nast.cena }, `Silo ${id} je tvoje. Obilie v ňom už čaká na odvoz.`);
     else if (a === 'bkup' && k === 'bana') { const b = this.Z.bane.find((q) => q.id === id); this.posli('bane', { akcia: 'kup', bana: id, cena: b.cena }, `${b.n} je tvoja. Zlato v nej už čaká na odvoz.`); }
-    else if (a === 'bpredaj') { const b = this.Z.bane.find((q) => q.id === id); if (this.istota !== id) { this.istota = id; this.detail(); const e = this.B.querySelector('[data-a=bpredaj]'); if (e) e.focus(); return true; } this.istota = ''; this.posli('bane', { akcia: 'predaj', bana: id, cena: b.vykup }, `Baňa je predaná, na účet prišlo ${suma(b.vykup)}.`); }
+    else if (a === 'bkup' && k === 'priemysel') { const p = this.I.p.find((q) => q.id === id); this.posli('priemysel', { akcia: 'kup', podnik: id, cena: p.cena }, `${p.n}: podnik je tvoj. Zarobí za každý vlak, ktorý preň povezie náklad.`); }
+    else if (a === 'bpredaj') {
+      if (this.istota !== id) { this.istota = id; this.detail(); const e = this.B.querySelector('[data-a=bpredaj]'); if (e) e.focus(); return true; } this.istota = '';
+      if (k === 'bana') { const b = this.Z.bane.find((q) => q.id === id); this.posli('bane', { akcia: 'predaj', bana: id, cena: b.vykup }, `Baňa je predaná, na účet prišlo ${suma(b.vykup)}.`); } else { const p = this.I.p.find((q) => q.id === id); this.posli('priemysel', { akcia: 'predaj', podnik: id, cena: p.vykup }, `Podnik je predaný, na účet prišlo ${suma(p.vykup)}.`); }
+    }
     else if (a === 'bkup' && k === 'farma') { const f = this.A.farmy.find((q) => q.id === id); this.posli('farmy', { akcia: 'kup', farma: id, cena: f.cena }, `${f.n} je tvoja farma. Prvá misia sa začína v stanici ${f.m[0].zac}.`); } else return false; return true;
   }
   formular(f) { const n = f.nazov.value.trim(); if (!n) return this.h.hlas('Napíš názov depa.', 1); this.robim(() => this.h.depoKup(this.vyb.id, n), 'Pozemok je tvoj. Teraz na ňom postav prvý objekt.'); }

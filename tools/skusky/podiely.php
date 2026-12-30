@@ -46,7 +46,7 @@ over( 'na zdražení sa nedá zarobiť', (int) floor( $c * 0.8 ), mytn_pod_stav(
 $now = time() * 1000; $i = array_search( $B, array_column( mytn_stanice_siet(), 0 ), true );
 foreach ( range( 1, 5 ) as $x ) { $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 2, 'druh' => 'osobak', 'zac' => 1, 'ciel' => $i, 'km' => 5, 'plan' => 0, 'start' => 0, 'koniec' => mytn_polnoc( 1 ) + 1000, 'peniaze' => 0, 'xp' => 0, 'gvd' => 0, 'data' => '{}', 'stav' => 'hotova' ) ); }
 unset( $OPT['mytn_pod_vcera'] ); $y = array_column( mytn_pod_stanice(), null, 'n' )[ $B ];
-over( 'zastavenia hráča sa rátajú najviac trikrát', array( 3, $S[ $B ]['y'] + 60 ), array( $y['h'], $y['y'] ) );
+over( 'zastavenia hráča sa rátajú najviac trikrát', array( 3, $S[ $B ]['y'] + 120 ), array( $y['h'], $y['y'] ) );
 over( 'odobratie s náhradou', array( array( 5, 5 * $c ), 4 ), array( mytn_pod_admin_odober( $B, 3, 5, true ), $ks( 3, $B ) ) );
 over( 'prevod', array( 4, 24 ), array( function_exists( 'get_userdata' ) && get_userdata( 2 ) ? mytn_pod_admin_prevod( $B, 3, 2, 9 ) : 'nedá sa skúsiť', $ks( 2, $B ) ) );
 // herňa: čisté prehry dáva includes/herna.php, tu sú vymyslené
@@ -88,7 +88,7 @@ else {
 	over( 'predať sa nedá', true, is_string( $P( array( 'akcia' => 'predaj', 'st' => $b, 'ks' => 1, 'cena' => 0 ) ) ) );
 	over( 'prvá dokončená misia sa ráta raz', array( true, false, false ), array( mytn_pod_misie_odohral( 2 ), mytn_pod_misie_odohral( 2 ), mytn_pod_misie_odohral( 3 ) ) );
 	$wpdb->query( 'UPDATE wp_mytn_pod_vstupy SET hral = hral - 86400 WHERE hral > 0' ); $wpdb->query( 'UPDATE wp_mytn_podiely SET cas = cas - 172800' );
-	over( 'jeden nový hráč včera = 100 € na 1 %', 100.0, (float) mytn_pod_moj_zisk( 1 )[ $b ] );
+	over( 'jeden nový živý hráč včera = dvakrát 100 € na 1 %, základ 100 €', array( 200.0, 100.0 ), array_map( 'floatval', array_slice( mytn_pod_moj_zisk( 1 )[ $b ], 1 ) ) );
 	$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100 WHERE user_id = 3' ); $r = $P( array( 'akcia' => 'misie', 'st' => $b, 'cena' => 20000 ), 3 );
 	over( 'bez peňazí nič nedostane', array( 'Na účte nemáš dosť peňazí.', false, 100 ), array( $r, mytn_podiel_ma( 3 ), $ma( 3 ) ) );
 }

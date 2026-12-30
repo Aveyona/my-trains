@@ -83,3 +83,24 @@ export const kolnaRuzomberok = blok({
   D: [[0, 15.4, 0.6, 14.5, 4.2, 'q', { r: 4.2, w: 3.4, ow: [1.2, 1] }]],
   e: (S, { F }) => { const Y = (x) => F + 4.2 + 4.2 * (1 - Math.abs(x - 7.7) / 7.7) + 0.22; for (const z of [3.5, 6.5, 9.5, 12]) for (const x of [3.7, 11.7]) { const q = [[x - 0.6, Y(x - 0.6), z - 0.5], [x - 0.6, Y(x - 0.6), z + 0.5], [x + 0.6, Y(x + 0.6), z + 0.5], [x + 0.6, Y(x + 0.6), z - 0.5]]; S.b.quad(...q, 0xcfd8dc); } },
 });
+
+// Liptovská Teplá, západná strana dvora. Poloha a výška z DMP 1.0 (© ÚGKK SR, CC BY 4.0), vzhľad z pohľadu z ulice (august 2025); strana ku koľaji a zadné steny sú odhad.
+export const skladTepla = blok({
+  nazov: 'Nákladný sklad Liptovská Teplá', druh: 'železničný sklad', holy: 1, p: [194156651, 490994835], os: [0.97822, -0.20758], podlazia: 1, F: 0.9,
+  obrys: [[-24, -1], [23.4, -1], [23.4, 9.8], [-24, 9.8]], st: { OM: 0xe2e6e2, SOK: 0x9aa09c, LEM: 0x3f4a50, KR: 0x6d5b47, RAM: 0x4a3c30, DR: 0x4d3528, OD: 0x5d6b72 },
+  D: [[0, 22.7, 0, 8.7, 4.15, 's', { r: 1.2, pe: 1.2, pr: 0.7, bez: 'NSZV' }]],
+  e: (S, { F }) => { const KAM = 0x8f887b; kv(S, 0, 21.6, -1, F, 8.7, 10.1, KAM); kv(S, -10, 0, -1, F, -0.8, 10.1, KAM); for (let i = 0; i < 14; i++) kv(S, -24 + i, -23 + i, -1, F * (i + 1) / 15, -0.8, 10.1, KAM); // rampa so šikmým nájazdom
+    for (let x = -10; x < 21.4; x += 0.6) kv(S, x, x + 0.6, F - 0.1, F + 0.03, 9.95, 10.14, Math.round(x / 0.6) % 2 ? 0xe2c42e : 0x34332f);
+    for (const x of [4, 16.4]) S.okno('S', 8.7, x, F + 2.2, 0.8, 1, { mreza: 1 }); S.dvere('S', 8.7, 9.8, 1.5, 2.6); S.dvere('N', 0, 6, 2.2, 2.7); S.dvere('N', 0, 16, 2.2, 2.7); // brány ku koľaji sú odhad
+    S.okno('V', 22.7, 7.6, F + 2.1, 0.95, 0.9); S.dvere('V', 22.7, 5, 1.3, 2.5); for (let i = 0; i < 4; i++) kv(S, 22.7, 23.3 + i * 0.3, -1, F - 0.02 - i * 0.24, 4.1, 5.9, 0xa19a8d); S.zvod(22.8, 8.8, F + 3.5); S.zvod(22.8, -0.1, F + 3.5); },
+});
+
+export const obchodTepla = blok({
+  nazov: 'Predajňa stavebnín Liptovská Teplá', druh: 'predajňa', holy: 1, p: [194161258, 490993097], os: [0.97822, -0.20758], podlazia: 1, F: 0,
+  obrys: [[0, 0], [20.2, 0], [20.2, 16.1], [0, 16.1]], st: { OM: 0x8b9096, SOK: 0x3d4146, vs: 0.35, LEM: 0x6d7175, KR: 0xa9a59c, RAM: 0xdcdcd6, DR: 0x5d3c2c },
+  D: [[0, 13.9, 0, 16.1, 5.15, 's', { r: 2.45, pe: 0.5, pr: 0.2, w: 4, ow: [1.4, 1.2], dv: 0, bez: 'V', k: [[13.2, 9.5]] }]],
+  e: (S, { F }) => { S.stena(13.9, 19.9, 0.2, 15.9, F + 3.4, 0x8b9096); S.stit([[13.9, F + 3.4, 0.2], [19.9, F + 3.4, 0.2], [13.9, F + 4.75, 0.2]], 0x8b9096); S.stit([[13.9, F + 3.4, 15.9], [19.9, F + 3.4, 15.9], [13.9, F + 4.75, 15.9]], 0x8b9096);
+    const A = [13.9, F + 4.85, -0.1], B = [20.3, F + 3.42, -0.1], C = [20.3, F + 3.42, 16.2], E = [13.9, F + 4.85, 16.2]; S.b.quad(A, E, C, B, 0xb08a6c); S.b.quad(A, B, C, E, 0x6b5a4a); kv(S, 20.2, 20.36, F + 3.3, F + 3.46, -0.1, 16.2, 0xc9c4b8);
+    for (let z = 1.3; z < 16; z += 1.35) S.b.rod([13.9, F + 4.88, z], [20.3, F + 3.45, z], 0.025, 0x8f7058, 4); S.komin(15.6, 6.4, F + 4, F + 6.1); // pultová prístavba s hrdzavou plechovou strechou
+    S.okno('V', 19.9, 2.2, F + 1.85, 1.3, 1.3); S.dvere('V', 19.9, 7.6, 1.4, 2.2); for (let i = 0; i < 6; i++) for (let k = 0; k < 2; k++) kv(S, 20.7, 21.9, F + 0.05 + k * 1.15, F + 1.15 + k * 1.15, 8.9 + i * 1.2, 10 + i * 1.2, i > 3 && k ? 0xe4e4de : 0x2f72c4); },
+});

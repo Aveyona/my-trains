@@ -59,7 +59,7 @@ function mytn_ban_polia() {
 	$p = MYTN_BAN_CISLA;
 	foreach ( MYTN_BANE as $id => $b ) {
 		$p[ 'cena_' . $id ] = array( $b['n'] . ': cena (€)', 1, 100000000, $b['cena'] );
-		$p[ 'vlak_' . $id ] = array( $b['n'] . ': zisk za jeden vlak so zlatom (€)', 0, 1000000, $b['vlak'] );
+		$p[ 'vlak_' . $id ] = array( $b['n'] . ': základný zisk za jeden vlak so zlatom (€)', 0, 1000000, $b['vlak'] );
 	}
 	return $p;
 }
@@ -102,7 +102,7 @@ function mytn_ban_odviezol( $uid, $m, $dat, $eur ) {
 	$n   = mytn_ban_nast();
 	$now = time();
 	$krk = $n['dopln'] * 3600;
-	$e   = $n[ 'vlak_' . $id ];
+	$e   = mytn_zivy( $n[ 'vlak_' . $id ], $uid, $r->user_id );
 	$kde = MYTN_BANE[ $id ]['n'];
 	// jeden náklad zo zásoby jedným príkazom, aby dva vlaky naraz nevzali ten istý; prázdna baňa nič neplatí
 	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_ban_tab() . ' SET od = GREATEST(od, %d) + %d, zar = zar + %d, vlaky = vlaky + 1 WHERE bana = %s AND user_id = %d AND od <= %d', $now - $n['zasoba'] * $krk, $krk, $e, $id, $r->user_id, $now - $krk ) ) ) { // phpcs:ignore WordPress.DB

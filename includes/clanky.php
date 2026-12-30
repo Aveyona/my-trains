@@ -60,7 +60,7 @@ function mytn_clanky() {
 			'Nemusíš vždy viesť vlak. Na mape si vyberieš vlak a nastúpiš ako cestujúci, rušňovodič alebo sprievodca.',
 			array( 'Cestujúci si kúpi lístok do vybranej stanice, vo vozni si sadne alebo ľahne a s ľuďmi okolo sa rozpráva. Štyria stáli cestujúci majú vlastný príbeh.', 'V nočnom vlaku je prítmie, kúpiš si lôžko a sprievodca ťa pred tvojou stanicou zobudí.', 'Sprievodca kontroluje lístky, rieši prosby cestujúcich a problém hlási rušňovodičovi.', 'V spoločnej misii pre dvoch riešia rušňovodič a sprievodca 10 udalostí počas jazdy.' ),
 			'Od verzie 0.607.0 si môžeš do vozňa pozvať aj kamaráta a sedieť vedľa neho.',
-		), 'k' => 'Otvor Mapu vlakov, vyber vlak a zvoľ, ako chceš nastúpiť.', 'vv' => array( '0.607.0', '0.598.0', '0.597.0', '0.596.0' ) ),
+		), 'k' => 'Otvor Mapu, vyber vlak a zvoľ, ako chceš nastúpiť.', 'vv' => array( '0.607.0', '0.598.0', '0.597.0', '0.596.0' ) ),
 		array( 's' => 'vycvik-rusnovodica', 'v' => '0.595.0', 't' => 'Výcvik: učebnica, trenažér a skúšky', 'p' => 'Hra ťa naučí viesť vlak, riadiť premávku aj robiť sprievodcu.', 'i' => array( 'vycvik', 'Výcvik vyzerá ako učebnica s obrázkami a pečiatkami.' ), 'o' => array(
 			'Výcvik má tri kurzy: rušňovodič, výpravca a sprievodca. Učivo je v učebnici s obrázkami, za každú kapitolu dostaneš pečiatku.',
 			array( 'Trenažér v kabíne má štyri cvičenia, v ktorých si vyskúšaš ovládanie bez rizika.', 'Katalóg ukazuje značky a návestidlá ako 3D modely s významom.', 'Kto prejde učivo, cvičné jazdy a získa preukaz, dostane zadarmo cvičný rušeň 742.' ),
@@ -75,7 +75,7 @@ function mytn_clanky() {
 			array( '2 296 kostolov, kaplniek a synagóg do 2,5 km od tratí má skutočný pôdorys, výšku a tvar veže.', 'Likava, Strečno, Trenčín, Oravský hrad, Považský hrad, Budatín, Zvolen a Spišský hrad stoja na svojich miestach.', 'Most SNP má naklonený pylón, laná aj tanier UFO.' ),
 			'Krajinu opravujeme ďalej. Ak pri trati zbadáš niečo, čo v skutočnosti vyzerá inak, daj nám vedieť v chate.',
 		), 'k' => 'Vyraz zo Žiliny na Strečno alebo cez Trenčín a pozeraj sa z okna.', 'vv' => array( '0.598.0', '0.479.0', '0.398.0', '0.386.0', '0.244.0' ) ),
-		array( 's' => 'hra-online', 'v' => '0.84.0', 't' => 'Jedna trať pre všetkých hráčov', 'p' => 'Vlaky jazdia, aj keď nikto nehrá, a s ostatnými hráčmi sa stretneš na tej istej koľaji.', 'i' => array( 'mapa-vlakov', 'Mapa vlakov ukazuje hráčov aj vlaky podľa poriadku.' ), 'o' => array(
+		array( 's' => 'hra-online', 'v' => '0.84.0', 't' => 'Jedna trať pre všetkých hráčov', 'p' => 'Vlaky jazdia, aj keď nikto nehrá, a s ostatnými hráčmi sa stretneš na tej istej koľaji.', 'i' => array( 'mapa-vlakov', 'Mapa ukazuje hráčov aj vlaky podľa poriadku.' ), 'o' => array(
 			'V Jazde online jazdia vlaky podľa skutočného grafikonu ŽSR, vyše tisíc denne. Môžeš jeden z nich prevziať a doviesť ho do cieľa. Meškania sú pre všetkých rovnaké.',
 			'Hráči zdieľajú jedno koľajisko. Kým má cestu pridelenú iný vlak, tvoje návestidlo ukazuje Stoj a jeho výhybku neprehodíš. Dva vlaky tak nedostanú tú istú koľaj proti sebe.',
 			'S ostatnými sa dohodneš cez vysielačku, písmom aj hlasom, do vzdialenosti 15 km. Skúsenejší hráči môžu sami riadiť premávku.',

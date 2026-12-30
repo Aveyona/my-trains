@@ -7,6 +7,8 @@ import { Builder } from './build.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { suma } from './misie.js';
 import { ruzomberok } from './modely/stanice/ruzomberok.js';
+import { tepla } from './modely/stanice/tepla.js';
+import { DVERE_T, strieskaT } from './stanica-tepla.js';
 import { napis, nah, obr, parkety, sten, vyhlad } from './herna-izba.js';
 
 const PI = Math.PI, U0 = 45.05, W = 6.4, FW = 4.2, ZA = 0.4, ZM = 10.7, ZB = 14.1, H1 = 3.9, Y2 = 4.35, H2 = 7.85, ZH = 6.7; // polovica šírky haly a rizalitu, stena ku koľajám, zlom, stena k prednádražiu, strop, podlaha a strop poschodia, stena herne
@@ -17,17 +19,21 @@ const OKO = 0.3; // polomer hráča
 
 /** dvere budovy v osiach modelu: u, v a smer von */
 const DVERE = [{ id: 'S', u: U0, v: 14.5, s: 1, r: 1.9 }, { id: 'N1', u: U0 - 4.55, v: 0, s: -1, r: 1.7 }, { id: 'N2', u: U0 + 4, v: 0, s: -1, r: 1.7 }];
-/** vchody budovy vo svete; net = koľajová sieť (počiatok sveta sa v nej môže meniť) */
+/** budovy, do ktorých sa dá vojsť: model stanice, dvere a miesta pod strieškou nástupišťa, kde sa dá chodiť, hoci k pôdorysu patria */
+const BUDOVY = [{ m: ruzomberok, meno: 'Stanica Ružomberok', D: DVERE, strieska: (u, v) => u > 30 && u < 82.4 && v > -4.4 && v < -0.36 }, { m: tepla, meno: 'Stanica Liptovská Teplá', D: DVERE_T, strieska: strieskaT }];
+for (const b of BUDOVY) { const L = Math.hypot(...b.m.os); b.ux = b.m.os[0] / L; b.uz = b.m.os[1] / L; for (const d of b.D) d.b = b; }
+/** vchody budov vo svete; net = koľajová sieť (počiatok sveta sa v nej môže meniť) */
 export class Vchody {
-  constructor(net) { this.net = net; const L = Math.hypot(...ruzomberok.os); this.ux = ruzomberok.os[0] / L; this.uz = ruzomberok.os[1] / L; }
-  lok(x, z) { const { net, ux, uz } = this, dx = x - net.X(ruzomberok.p[0]), dz = z - net.Z(ruzomberok.p[1]); return [dx * ux + dz * uz, dz * ux - dx * uz]; }
-  svet(u, v) { const { net, ux, uz } = this; return [net.X(ruzomberok.p[0]) + u * ux - v * uz, net.Z(ruzomberok.p[1]) + u * uz + v * ux]; }
-  /** dvere, pri ktorých hráč vonku stojí */
-  pri(x, z) { const [u, v] = this.lok(x, z); return DVERE.find((d) => Math.abs(u - d.u) < d.r && (v - d.v) * d.s > -0.1 && (v - d.v) * d.s < 2.2) || null; }
-  /** pod strieškou nástupišťa sa dá chodiť, hoci k pôdorysu budovy patrí */
-  strieska(x, z) { const [u, v] = this.lok(x, z); return u > 30 && u < 82.4 && v > -4.4 && v < -0.36; }
+  constructor(net) { this.net = net; }
+  lok(x, z, b = BUDOVY[0]) { const dx = x - this.net.X(b.m.p[0]), dz = z - this.net.Z(b.m.p[1]); return [dx * b.ux + dz * b.uz, dz * b.ux - dx * b.uz]; }
+  svet(u, v, b = BUDOVY[0]) { return [this.net.X(b.m.p[0]) + u * b.ux - v * b.uz, this.net.Z(b.m.p[1]) + u * b.uz + v * b.ux]; }
+  /** dvere, pri ktorých hráč vonku stojí; meno budovy je v d.b.meno */
+  pri(x, z) { for (const b of BUDOVY) { const [u, v] = this.lok(x, z, b), d = b.D.find((q) => Math.abs(u - q.u) < q.r && (v - q.v) * q.s > -0.1 && (v - q.v) * q.s < 2.2); if (d) return d; } return null; }
+  /** pod strieškou nástupišťa sa dá chodiť */
+  strieska(x, z) { return BUDOVY.some((b) => b.strieska(...this.lok(x, z, b))); }
+  dvere(id) { for (const b of BUDOVY) { const d = b.D.find((q) => q.id === id); if (d) return d; } }
   /** miesto a smer pohľadu pred dverami */
-  pred(id) { const d = DVERE.find((q) => q.id === id), [x, z] = this.svet(d.u, d.v + d.s * 1.3), sx = -this.uz * d.s, sz = this.ux * d.s; return { x, z, yaw: Math.atan2(-sx, -sz) }; }
+  pred(id) { const d = this.dvere(id), b = d.b, [x, z] = this.svet(d.u, d.v + d.s * 1.3, b), sx = -b.uz * d.s, sz = b.ux * d.s; return { x, z, yaw: Math.atan2(-sx, -sz) }; }
 }
 
 function dlazba(g, w) { const r = nah(11), n = 8, a = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 0.93 + r() * 0.1, c = (i + j) % 2 ? [205, 196, 178] : [146, 92, 74]; g.fillStyle = `rgb(${c.map((q) => Math.min(255, q * v) | 0)})`; g.fillRect(i * a, j * a, a, a); g.strokeStyle = 'rgba(60,48,40,.5)'; g.lineWidth = 2; g.strokeRect(i * a, j * a, a, a); } }
@@ -36,12 +42,13 @@ const text = (t, bg, fg, kr) => (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0
 export class Vestibul {
   /** hry = adresy a stav hier za dverami pri hlavnom vchode (includes/hry-stanice.php) */
   constructor(noc, hry) {
-    this.hry = hry; this.noc = noc; const S = (this.scena = new THREE.Scene()), v = (this.volne = []); S.background = new THREE.Color(noc ? 0x0c0d0f : 0xb4c3d0); this.t = 0; this.ludia = []; this.tL = 0;
+    this.nazov = 'Stanica Ružomberok'; this.hry = hry; this.noc = noc; const S = (this.scena = new THREE.Scene()), v = (this.volne = []); S.background = new THREE.Color(noc ? 0x0c0d0f : 0xb4c3d0); this.t = 0; this.ludia = []; this.tL = 0;
     this.M = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); v.push(g, m); if (m.map) v.push(m.map); S.add(q); return q; };
     /** prekážky na prízemí: [x0, x1, z0, z1] */
     this.prek = [[3.55, W, 3.9, 9.3], [-1.55, 1.55, 5.05, 6.15], [-1.55, 1.55, 8.05, 9.15], [-3.95, -3.35, 12.9, 13.9]];
     this.steny(); this.schody(); this.vybava(); this.postavy(); this.svetla();
   }
+  navod(dotyk) { return `Si v stanici Ružomberok. ${dotyk ? 'Kruhom vľavo chodíš, ťahaním sa rozhliadaš.' : 'Chodíš klávesmi W A S D, po kliknutí sa rozhliadaš myšou.'} Herňa je na poschodí, pri hlavnom východe sú dvere k snookeru a do bytu.${this.hry.karci ? ' Medzi oknami ku koľajám visí návod k misiám v Čiernom Balogu.' : ''}`; }
   /** plocha s obrázkom; a = otočenie okolo zvislej osi */
   tab(w, h, f, x, y, z, a, o = {}) { const m = this.M(new THREE.PlaneGeometry(w, h), new (o.svieti ? THREE.MeshBasicMaterial : THREE.MeshStandardMaterial)({ map: obr(o.px || 768, Math.round((o.px || 768) * h / w), f), transparent: !!o.priesvit, ...(o.svieti ? {} : { roughness: 0.7 }) }), x, y, z); m.rotation.y = a; return m; }
 

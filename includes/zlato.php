@@ -52,7 +52,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 /** Prečo sa misia teraz nedá začať: treba strážcu. V ponuke sa ukáže aj bez neho. */
 function mytn_zlato_prijat( $uid, $id, $now ) {
 	$d = in_array( $id, MYTN_ZLATO_DVAJA, true ) ? mytn_zlato_dvojica( $uid, $now ) : null;
-	return ! in_array( $id, MYTN_ZLATO_DVAJA, true ) || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape vlakov. Keď pozvánku prijme, spusti misiu znova.';
+	return ! in_array( $id, MYTN_ZLATO_DVAJA, true ) || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Misie stanice v spoločnom zozname. */
@@ -85,9 +85,10 @@ function mytn_zlato_odviezol( $uid, $m, $dat ) {
 	$t    = mytn_pod_tab();
 	$den  = intdiv( mytn_polnoc(), 1000 );
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, COUNT(*) n FROM $t WHERE st = %s AND cas < %d GROUP BY user_id", MYTN_POD_ZLATO, $den ) ) as $r ) { // phpcs:ignore WordPress.DB
-		if ( mytn_na_ucet( (int) $r->user_id, $e * $r->n, 'stanica', 'Vlak so zlatom: ' . MYTN_POD_ZLATO, 'stanice-zlato-' . (int) $m->id . '-' . (int) $r->user_id ) ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE $t SET zar = zar + %d WHERE st = %s AND user_id = %d AND cas < %d", $e, MYTN_POD_ZLATO, (int) $r->user_id, $den ) ); // phpcs:ignore WordPress.DB
-			$moje += (int) $r->user_id === (int) $uid ? $e * $r->n : 0;
+		$x = mytn_zivy( $e, $uid, $r->user_id ); // za vlak iného živého hráča viac
+		if ( mytn_na_ucet( (int) $r->user_id, $x * $r->n, 'stanica', 'Vlak so zlatom: ' . MYTN_POD_ZLATO, 'stanice-zlato-' . (int) $m->id . '-' . (int) $r->user_id ) ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE $t SET zar = zar + %d WHERE st = %s AND user_id = %d AND cas < %d", $x, MYTN_POD_ZLATO, (int) $r->user_id, $den ) ); // phpcs:ignore WordPress.DB
+			$moje += (int) $r->user_id === (int) $uid ? $x * $r->n : 0;
 		}
 	}
 	return (int) $moje;
