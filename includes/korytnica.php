@@ -101,7 +101,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 			$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( $id, $s, true ), 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) + ( MYTN_KORYTNICA_ST === $H[ $id ]['zac'] ? array() : array( 'zo' => $H[ $id ]['zac'] ) );
 		}
 	}
-	$o[] = array( 'st' => MYTN_KORYTNICA_ST, 'n' => 'Korytnička', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => null );
+	$o[] = array( 'st' => MYTN_KORYTNICA_ST, 'n' => 'Korytnička', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => null );
 	return $o;
 } );
 
