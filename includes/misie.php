@@ -165,6 +165,9 @@ function mytn_stanice_siet() {
 	if ( null === $s ) {
 		$j = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/siet/index.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$s = is_array( $j ) && isset( $j['st'] ) ? $j['st'] : array();
+		if ( ! empty( $j['kor'] ) && ! ( function_exists( 'mytn_korytnica_zap' ) && mytn_korytnica_zap() ) ) { // Korytnička je vypnutá, jej stanice sú v zozname posledné (src/korytnicka.js)
+			array_splice( $s, (int) $j['kor'][0], (int) $j['kor'][1] );
+		}
 	}
 	return $s;
 }
