@@ -98,11 +98,8 @@ import { Zima } from './zima.js';
 import { PodVlakom } from './podvlakom.js';
 import { Odvolanie } from './odvolanie.js';
 import { Rusnovodic } from './rusnovodic.js';
-<<<<<<< HEAD
 import { Vycvik } from './vycvik.js';
-=======
 import { najPas } from './statistika.js';
->>>>>>> origin/main
 import { LesPraca } from './les-praca.js';
 import { Vrtulnik } from './vrtulnik.js';
 import { Poskodenie } from './poskodenie.js';
