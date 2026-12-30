@@ -12,6 +12,7 @@ KAM = os.path.join(R, 'data/dennik.json')
 Z = zoneinfo.ZoneInfo('Europe/Bratislava')
 # nadpisy z gitu, ktoré hráčovi nič nepovedia
 RUCNE = {
+    '0.111.0': 'Okno chatu už nezakrýva hlášky',
     '0.483.0': 'Pomocné nástroje a opravené dátumy', '0.482.0': 'Oprava pomocných nástrojov', '0.480.0': 'Farby fasád Ponitrie a Kysuce',
     '0.497.0': 'Rýchlik so služobným vozňom', '0.496.0': 'Farby stien a striech hradov podľa fotografií', '0.332.0': 'Práca na poliach',
     '0.468.0': 'Plynulejší začiatok jazdy', '0.439.0': 'Krajina a trať sa kreslia rýchlejšie', '0.457.0': 'Voda a blízke domy sa kreslia rýchlejšie',
@@ -20,6 +21,8 @@ RUCNE = {
     '0.565.0': 'Príchod nakladacieho stroja', '0.425.1': 'Oprava zoznamu zmien', '0.610.0': 'Hermes v chate, misie dňa a baňa Zlatá žila', '0.611.0': 'Krajší ľudia, podzemná železnica a plynulejšia hra',
     '0.612.0': 'Domáca stanica, Príbehy staníc, noviny a výjazd z depa',
 }
+# tajný kód hráčom neukazujeme: verzia s takým nadpisom sa do údajov nezapíše (vety vynecháva MYTN_DENNIK_NIE v includes/dennik.php)
+TAJNE = re.compile(r'\b666\b|cheat', re.I)
 
 def git(repo, *a):
     return subprocess.run(['git', '-C', repo, *a], capture_output=True, text=True, check=True).stdout
@@ -52,12 +55,14 @@ def main():
             if v not in g: g[v] = q
     try: o = json.load(open(KAM, encoding='utf-8'))
     except FileNotFoundError: o = {}
+    o = {v: q for v, q in o.items() if not TAJNE.search(q[1])}
     for v, d, t in c:
         if v in o and o[v][0]: continue
         cas, s = g.get(v, (None, ''))
         # skratky, nadpisy bez diakritiky a nič nehovoriace nadpisy nahradí začiatok textu
         if len(s) < 14 or re.match(r'^(prerobené )?vozne |^vozne\d', s) or (len(s) > 25 and s.isascii()): s = z_textu(t)
         s = RUCNE.get(v, s); s = s[:1].upper() + s[1:]
+        if TAJNE.search(s): continue
         if cas: cas = datetime.datetime.fromisoformat(cas).astimezone(Z).strftime('%Y-%m-%d %H:%M')
         o[v] = [cas or '', s]  # nevydaná verzia dostane čas, keď bude v gite
     k = sorted(o, key=lambda v: tuple(map(int, v.split('.'))), reverse=True)

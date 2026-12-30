@@ -63,6 +63,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `sklony.py von.json lat,lon …`: mosty strmšie ako 12 % a prudké cesty do 60 m od mostov.
 
 - `rusen.mjs`: obrázky rušňa v depe zvonku a z kabíny, krátky rozbeh a brzdenie (`node tools/skusky/rusen.mjs 730 x jazda`), meranie stieračov.
+- `vlak-obrazky.mjs`: rušeň s celou súpravou na trati zvonku, pri parnom vypíše aj stav kotla. `node tools/skusky/vlak-obrazky.mjs 3202 hurban /tmp/obr "x,y,z,tx,ty,tz;…" [hodina]`
 - `kresby.mjs /tmp/kr maskac,hory 754 BDS,EAS`: kresby cez celé vozidlo v depe, na celom vlaku aj na zjednodušenom vlaku v diaľke.
 - `spina.mjs /tmp/sp 183 EAS,BDS 0-0,50-30,100-100`: špina a hrdza v depe podľa opotrebenia (čistota-náter v percentách). KRESBA=hory skúša vozidlá s kresbou, CAS=1 porovná čas snímky.
 - `depo-cas.mjs [priečinok hry] [hned]`: ako dlho sa otvára depo z menu, najdlhšie zaseknutie a čo píše pásik. V cloude bez grafickej karty je aj samotné kreslenie pomalé, porovnávať len verzie medzi sebou.
@@ -123,6 +124,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `narocna.mjs 350 /tmp/obr baterka`: baterka vozmajstra (`src/baterka.js`) pri skúške brzdy, v noci svieti a cez deň nie. Uloží päť snímok: znamenie z rušňa, pri brzde, pohľad ako v zrkadle, chôdza a deň.
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
 - `vyber.mjs /tmp/obr`: obrazovka Jazda online (`src/jo.js`, `src/jo-mapa.js`) na počítači a telefóne: výber v zozname a na mape, zamknutá misia, obtiažnosť, všetky druhy jazdy, obsadená stanica. Asi 2 minúty, snímky uloží do priečinka.
+- `podiel-misie.mjs [/tmp/obr]`: po kúpe podielu v Liptovskom Mikuláši sú opravárske misie v Príbehoch staníc hneď, bez načítania hry. Kúpu robí skutočný kód servera. Asi 10 sekúnd.
 - `pribehy.mjs /tmp/obr`: Príbehy staníc (`src/pribehy-stanic.js`) v menu aj v Jazde online na počítači a telefóne: zoznam po staniciach, vlak a trasa každej misie, zamknuté s cenou a kúpou podielu, spustenie misie. Asi 2 minúty.
 ## Príprava zvukov
 Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `src/zvuky-vopred.js`. `zvuky-vopred.cjs` (Node s balíkom `playwright`, po `npm ci`) vypíše, koľko milisekúnd zastaví obraz ich príprava a koľko prvé použitie po nej. Prvé použitie (`koleso`, `zver`) má byť pod 2 ms, `chyby` prázdne.
@@ -242,10 +244,11 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vlastny-vzhlad.mjs`: riadok Moje vlaky v menu, vlastný vzhľad v misii, cudzí vlak, prepínač v depe a nahratie obrázka. `node tools/skusky/vlastny-vzhlad.mjs /tmp/vz` (`MOBIL=1` telefón, len menu a depo), asi minúta.
 - `brzdy-zvuk.cjs priečinok [koreň hry]`: zastavenie a odbrzdenie vlaku so starými, novými a nákladnými vozňami, vypíše hlasitosť a počet syknutí. Druhý údaj umožní porovnať inú kópiu hry.
 - `okolie-zvuk.cjs priečinok [scéna …]`: ukážky ozveny húkačky (rovina, údolie, mesto), zvukov stanice a noci, vypíše oneskorenie a silu odrazov.
-- `hermes-chat.php`: výpravca Hermes v chate: rozoznanie otázok a príkazov, práva správcu, potvrdenie, strop AI, reporty a komentáre, na kóde servera s napodobneným chatom. `php tools/skusky/hermes-chat.php`, sekunda.
 - `depo-kupa.mjs`: animácia po kúpe vozidla v depe (príchod, nápis, preskočenie, mobil). `node tools/skusky/depo-kupa.mjs [priečinok na snímky]`, asi minúta.
 - `kupa-zvuk.cjs priečinok [rad alebo vozen …]`: zvuk po kúpe vozidla v hale depa.
+- `hermes-chat.php`: výpravca Hermes v chate: rozoznanie otázok a príkazov, práva správcu, potvrdenie, strop AI, reporty a komentáre, na kóde servera s napodobneným chatom. `php tools/skusky/hermes-chat.php`, sekunda.
 - `dennik.php` a `dennik.mjs`: novinky, články, denník zmien, údaje pre základný kameň a novinky v hlavnom menu. `php tools/skusky/dennik.php /tmp/novinky && node tools/skusky/dennik.mjs /tmp/novinky`, pol minúty.
 - `ai-naraz.php`: strop na AI a denný limit otázok pri skutočnom súbehu, 12 procesov naraz nad dočasnou databázou MariaDB, AI je napodobnená. `php tools/skusky/ai-naraz.php`, asi 10 sekúnd, treba balíky mariadb-server a php-mysql.
 - `vyjazd-depa.mjs`: výjazd z depa pre všetky haly naraz, bez prehliadača, pár sekúnd: rušeň sa zmestí do haly, nájde sa voľná koľaj pre vozne a po ceste z návodu k nim naozaj dôjde. `node tools/skusky/vyjazd-depa.mjs 17 6` = dĺžka rušňa a počet vozňov. Spustiť po zmene koľajovej siete, hál alebo odstavených vlakov.
 - `vyjazd.mjs`: to isté v hre: tlačidlo v úprave rušňa, výber depa, štart v hale, jazda podľa návodu, pripojenie vozňov. `OBR=/tmp/ob node tools/skusky/vyjazd.mjs Trnava`, ďalšie voľby `SUPR=0`, `RUS=350`, `MOBIL=1`, `F5=1`.
+- `para-zvuk.cjs priečinok [jazda,kabina,pistala,stojky,delo]`: parný rušeň 320.2 a kanón tankového vozňa.

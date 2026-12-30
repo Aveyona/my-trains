@@ -21,10 +21,16 @@ function status_header() {}
 require MYTN_DIR . 'includes/dennik.php';
 $zle = 0;
 function over( $co, $ok, $x = '' ) { global $zle; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, ' ', is_string( $x ) ? $x : json_encode( $x, JSON_UNESCAPED_UNICODE ), "\n"; }
+$F = array();
+foreach ( glob( MYTN_DIR . 'includes/*.php' ) as $f ) { preg_match_all( '/^function (\w+)/m', file_get_contents( $f ), $x ); $F = array_merge( $F, $x[1] ); }
+$F = array_keys( array_filter( array_count_values( $F ), function ( $n ) { return $n > 1; } ) );
+over( 'žiadna funkcia nie je v dvoch súboroch', ! $F, $F ? $F : '' ); // administrácia by spadla
 $D = mytn_dennik_zmien();
 $V = array_column( $D, 'v' );
 $vsetky = array_unique( array_column( mytn_changelog(), 0 ) );
-over( 'zmien v denníku', count( $V ) === count( array_filter( $vsetky, 'mytn_na_webe' ) ), (string) count( $V ) );
+$bez = array_values( array_diff( array_filter( $vsetky, 'mytn_na_webe' ), $V ) );
+over( 'zmien v denníku, vynechaná je len 0.65.0 o tajnom kóde', ! array_diff( $bez, array( '0.65.0' ) ), count( $V ) . ', bez ' . implode( ' ', $bez ) );
+over( 'tajný kód hráči nevidia', ! preg_match( '/\b666\b|cheat/iu', json_encode( array( $D, mytn_clanky(), MYTN_MILNIKY ), JSON_UNESCAPED_UNICODE ) . file_get_contents( MYTN_DIR . 'data/dennik.json' ) ) );
 over( 'každá má dátum a nadpis', ! array_filter( $D, function ( $z ) { return ! preg_match( '/^20\d\d-\d\d-\d\d$/', $z['d'] ) || '' === $z['n']; } ) );
 over( 'bez vnútorných vecí', ! array_filter( $D, function ( $z ) { return preg_match( '~zneužit|tools/|README|\.js\b|\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{8}\b~u', $z['n'] . ' ' . $z['t'] ); } ) );
 $s = 1; $n = array(); $m = 0; $naj = 0;

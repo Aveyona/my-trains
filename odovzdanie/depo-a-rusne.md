@@ -189,3 +189,14 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - `src/depo-kupa.js`: na počítači vozidlo príde 3 s bránou, dvakrát blikne svetlami a 3 s svieti nápis s konfetami. Na mobile, pri nízkej grafike a pri úzkorozchodných vozidlách rovno stojí. Preskočí ju ťuknutie, kláves, výber iného vozidla aj zatvorenie depa.
 - Konfety a nápis sú prvky stránky s CSS, scéna sa nemení. Tiene sa počas príchodu počítajú každý druhý snímok.
 - Zvuk volá `h.kupa` a `h.kupaStop` (`snd.kupa` v src/sound.js, robia ZVUKY). Bez neho je animácia tichá.
+
+## Pancierový vlak Hurban, rušeň 320.2 (30. 12.)
+- **Požiadavka majiteľa:** vzhľad schválil podľa kresby. Rušeň sa získa len misiami vo Zvolene, nedá sa kúpiť ani požičať. Vozne prídu s ním.
+- **Súbory:** `src/modely/rusne/rad3202.js` (rušeň a parná kabína), `src/modely/pancier.js` (farby a spoločné diely), `src/modely/vagony/hurban.js` (HTA, HTU, HDE, HGU, HTY), `src/kotol.js` (tlak, voda, oheň, uhlie, dym), súprava `hurban` vo `vagony/index.js`.
+- **Doložené:** rad 320.2 (bývalý MÁV 376), dĺžka 9,82 m, usporiadanie 1'C1', kolesá 1 040 mm, 50 km/h, uhlie 2 t, voda 5 m³, tlak 12 až 14 bar, hmotnosť 45 až 46 t.
+- **Odhad:** rozmery vozňov, delenie pancierových plechov, odtieň, škvrny a vetvičky, tykadlo na HTY, druhé stanovisko na jazdu vzad, rýchlosť spotreby uhlia a vody, ceny v cenníku (len na výpočet odmeny a opráv).
+- **Zjednodušenie:** rušeň stál v skutočnosti uprostred vlaku, v hre ide prvý, lebo hra vie vozne len za rušňom.
+- **Kotol:** kurič prikladá a napája sám, len v náročnej je to na hráčovi. V stanici sa zásoby doplnia.
+- **Hlaveň a veža:** vozeň má `zbran` a vlak ju vystaví ako `v.zbr` (`otoc`, `dole`, `hore` sú medze v radiánoch, uhol 0 mieri od rušňa).
+- **Nové vozidlo, ktoré sa dá len získať:** skúšobné skripty si ho do zoznamu rušňov pridajú samy.
+- **Neskúšané:** náročná s ručným prikladaním na dlhej trati, online s dvomi hráčmi, výkon na skutočnej grafickej karte.
