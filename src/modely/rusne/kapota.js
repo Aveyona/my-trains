@@ -25,7 +25,7 @@ export const sikmo = (K) => { const q = K.sk || { y: 99, x: 0, z: 0 }; return { 
 /** steny kabíny: boky, čelá vedľa kapoty (alebo celé čelo, keď tam kapota nie je) */
 export function steny(K) {
   const { X, os, HK, H, okna, plne } = K, S = [], Q = sikmo(K); for (const s of [-1, 1]) S.push({ f: (u, y, o = 0) => [s * (X - Q.x * Q.t(y) + o), y, os + (u - os) * (1 + Q.z * Q.t(y) / HK)], u0: os - HK, u1: os + HK, okna: (s > 0 && okna.bokP) || okna.bok }); // bokP = iné okná na pravom boku
-  for (const e of [-1, 1]) { const f = (u, y, o = 0) => [u * (1 - Q.x * Q.t(y) / X), y, os + e * (HK + Q.z * Q.t(y) + o)]; if (plne === e || plne === 2) S.push({ f, u0: -X, u1: X, okna: okna.plne, celo: e }); else for (const s of [-1, 1]) { const m = ([a, c, ...z]) => (s > 0 ? [a, c, ...z] : [-c, -a, ...z]), [a, c] = m([H, X]); S.push({ f, u0: a, u1: c, okna: okna.celo.map(m), celo: e }); } } return S;
+  for (const e of [-1, 1]) { const f = (u, y, o = 0) => [u * (1 - Q.x * Q.t(y) / X), y, os + e * (HK + Q.z * Q.t(y) + o)]; if (plne === e || plne === 2) S.push({ f, u0: -X, u1: X, okna: (e > 0 && okna.plneZ) || okna.plne, celo: e }); else for (const s of [-1, 1]) { const m = ([a, c, ...z]) => (s > 0 ? [a, c, ...z] : [-c, -a, ...z]), [a, c] = m([H, X]); S.push({ f, u0: a, u1: c, okna: okna.celo.map(m), celo: e }); } } return S;
 }
 /** kapota: P = polovičný prierez [x, y] zdola po stred, farba(y) */
 export function kapota(b, P, z0, z1, Y, farba, cela = [1, 1]) {
@@ -146,7 +146,7 @@ export function vnutro(K, C, von, postav) {
 /** farebné časti spoločné pre oba panely: návestný opakovač na zvislom páse */
 export const opakovac = (m, d, x, y, r = 9, krok = 24) => [['#ffb02a', d.over], ['#e8331f', d.emerg || (d.ziv && !d.lim)], ['#ffb02a', d.ziv && d.lim > 0 && d.lim < 60], ['#2fd07a', d.ziv && d.lim >= 60], ['#3f63ff', d.ziv]].forEach(([c, on], i) => { m.kruh(x, y + i * krok, r * 1.3, m.col('#3a3e40')); m.kruh(x, y + i * krok, r, m.mix(c, m.br * 0.28)); kontrolka(m.g, ['OVER', 'RB', 'NAV2', 'NAV3', 'MIREL'][i], x, y + i * krok, r, c, on); });
 /** kabína vyvýšená o D nad výšku radov 742 a 721: tvar pre pohľad zvonku */
-export const vyssie = (K, D) => { const o = ([a, c, y0, y1, r, d, t]) => [a, c, y0 + D, y1 + D, r, d, t && t.map(([u, y]) => [u, y + D])]; return { ...K, YS: K.YS + D, YT: K.YT + D, sk: { ...K.sk, y: K.sk.y + D }, okna: { bok: K.okna.bok.map(o), ...(K.okna.bokP ? { bokP: K.okna.bokP.map(o) } : {}), celo: [], plne: K.okna.plne.map(o) } }; };
+export const vyssie = (K, D) => { const o = ([a, c, y0, y1, r, d, t]) => [a, c, y0 + D, y1 + D, r, d, t && t.map(([u, y]) => [u, y + D])]; return { ...K, YS: K.YS + D, YT: K.YT + D, sk: { ...K.sk, y: K.sk.y + D }, okna: { bok: K.okna.bok.map(o), ...(K.okna.bokP ? { bokP: K.okna.bokP.map(o) } : {}), celo: [], plne: K.okna.plne.map(o), ...(K.okna.plneZ ? { plneZ: K.okna.plneZ.map(o) } : {}) } }; };
 /** posunie vnútro o D vyššie: obsah kabíny do vnorenej skupiny, svetlá a body na klikanie */
 export function zdvihni(v, D1) {
   const [root] = v.konce, g = new THREE.Group(); for (const c of [...root.children]) if (c !== v.konce[1]) g.add(c); g.position.y = D1; root.add(g); const svit = v.scene.children.find((o) => o.isPointLight && o.distance < 1.2); for (const l of v.lamp) l.position.y += D1; for (const q of v.prvky) q.p = [q.p[0], q.p[1] + D1, q.p[2]]; for (const q in v.paky) v.paky[q] = [v.paky[q][0], v.paky[q][1] + D1, v.paky[q][2]];

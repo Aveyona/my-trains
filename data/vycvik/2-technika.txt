@@ -198,7 +198,7 @@ Vo valci sa stlačí vzduch tak silno, že sa zohreje na niekoľko sto stupňov.
 Turbodúchadlo poháňajú výfukové plyny. Vtláča do valcov viac vzduchu, takže sa spáli viac nafty a motor má vyšší výkon.
 ## Prečo potrebuje prenos výkonu
 Naftový motor pri nulových otáčkach nemá silu a dá sa použiť len v určitom rozsahu otáčok. Medzi motorom a kolesami preto musí byť prenos.
-- Mechanický: spojka a prevodovka ako v autobuse. Hodí sa pre ľahké motorové vozne, má ho rad 810.
+- Mechanický alebo hydromechanický: prevodovka ako v autobuse. Hodí sa pre ľahké motorové vozne, má ho rad 810.
 - Hydraulický: výkon prenáša prúd oleja v meniči momentu. Rozjazd je plynulý. Má ho rad 710 alebo jednotka 861.
 - Elektrický: motor poháňa generátor a ten napája trakčné motory. Rušeň je vlastne pojazdná elektráreň. Majú ho rady 742, 754 aj 770.
 ## Chladenie a mazanie

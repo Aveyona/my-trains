@@ -5,11 +5,13 @@ Prečo: mapa má v oblúkoch riedke body a na výhybkách ostré rohy. trat.py v
 Tu sa počíta celá sieť spolu: hľadá sa poloha čo najbližšie k pôvodnej, v ktorej sa krivosť mení pozvoľna (oblúk s prechodnicou) aj cez spoje.
 Na výhybke hlavný smer pokračuje bez zmeny krivosti, odbočka vychádza z dotyčnice. Kde by vyšiel priveľmi tesný oblúk, dostane trať o kúsok viac voľnosti.
 Nemenia sa čísla hrán, spoje, výšky, rýchlosti ani podiely (návestidlá, stanice, mosty), len súradnice „p“. Konce pri točni a hroty úvratí stoja na mieste.
+Len zvyšné ostré miesta: … assets/siet assets/siet zlomy.json (výstup zlomy.py -n 400 -j zlomy.json); hýbe sa len trať do 70 m od nich, body sú po 2 m a koľaj smie uhnúť viac.
 Spúšťa sa po trat.py, perony.py a opravy.py, potom krizenia.py --kontrola a zlomy.py. Dá sa pustiť opakovane, druhý raz už takmer nič neposunie."""
 import sys, json, os, math, collections
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
 from scipy.spatial import cKDTree
 D = sys.argv[1] if len(sys.argv) > 1 else 'assets/siet'; OUT = sys.argv[2] if len(sys.argv) > 2 else D
+MIESTA = json.load(open(sys.argv[3]))['naj'] if len(sys.argv) > 3 else None
 KOR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEP, ELL, MAXPOS, KMAX, DKMAX, EPS = 4.0, 14.0, 1.0, 1 / 190, 1.6e-4, 0.004
 ks = lambda la: (111412.88 * np.cos(np.radians(la)) - 93.5 * np.cos(3 * np.radians(la)), 111132.95 - 559.85 * np.cos(2 * np.radians(la)))
@@ -19,6 +21,10 @@ toc = {k for t in json.load(open(KOR + '/assets/tocne.json')) for k in t['k']}
 
 # 1. body: každá hrana po 4 m, spoločný uzol je jeden bod; hrot úvrate delí hranu na dve časti
 X, W0, KO, CH, uz = [], [], [], {}, {}; pevne = set(); vrcholov = 0
+if MIESTA:
+    MAXPOS, KMAX = 1.8, 1 / 150; MP = np.array([[q['lon'], q['lat']] for q in MIESTA if q['uhol'] > float(os.environ.get('NAD', 2.5))]) * 1e7
+blizko = lambda p, m, r=70: (np.hypot(*((p[:, None] - MP[None]) * m).transpose(2, 0, 1)).min(1) < r)
+uprav = set()
 def bod(p, w, k=0):
     X.append(p); W0.append(w); KO.append(k); return len(X) - 1
 def uzol(p):
@@ -36,10 +42,14 @@ for i, e in E.items():
             t = abs((u[j] - u[k] + math.pi) % (2 * math.pi) - math.pi); best = max(best, t); j += 1
         if best > math.radians(60): a, b = k + 1, j - 1; q = max(range(a, b + 1), key=lambda v: abs((u[min(v, len(u) - 1)] - u[v - 1] + math.pi) % (2 * math.pi) - math.pi)); cut.append(s[q]); k = j
         else: k += 1
+    st = STEP
+    if MIESTA:
+        g = np.arange(0, L + 5, 5); z = np.stack([np.interp(g, s, p[:, 0]), np.interp(g, s, p[:, 1])], 1)
+        if np.abs((z[[0, len(z) // 2, -1]] - MP[np.abs(MP - z[0]).sum(1).argmin()]) * K).max(1).min() < L + 200 and blizko(z, K).any(): uprav.add(i); st = 2.0
     ot = np.unwrap(u); sm = lambda x: ot[np.clip(np.searchsorted(s, x, 'right') - 1, 0, len(ot) - 1)]; krv = lambda x: abs(sm(min(L, x + 20)) - sm(max(0, x - 20))) / max(20, min(L, x + 20) - max(0, x - 20))  # skutočná krivosť trate v okolí
     vrcholov += len(cut); G = [0, *cut, L]; idx = [uzol(p[0])]; parts = []
     for g, (a, b) in enumerate(zip(G, G[1:])):
-        n = max(2, round((b - a) / STEP)); t = np.linspace(a, b, n + 1); q = np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1); part = [idx[-1]]
+        n = max(2, round((b - a) / st)); t = np.linspace(a, b, n + 1); q = np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1); part = [idx[-1]]
         for v in range(1, n): part.append(bod(q[v], (b - a) / n, krv(t[v])))
         if g == len(G) - 2: part.append(uzol(p[-1]))
         else: part.append(bod(q[-1], STEP)); pevne.add(part[-1])
@@ -92,6 +102,7 @@ h1 = np.hypot(*((X[kr[:, 1]] - X[kr[:, 0]]) * KX[kr[:, 1]]).T).clip(.3); h2 = np
 M2 = sp.csr_matrix((np.r_[f / h1, -f / h1 - f / h2, f / h2], (np.r_[n, n, n], kr.T.ravel())), (len(kr), N)); V = np.zeros(len(kr)); lim = np.maximum(KMAX, 1.3 * np.array(KO)[kr[:, 1]])  # ohybová tuhosť len tam, kde by oblúk vyšiel tesnejší než skutočný
 
 # 3. riešenie; po každom kole dostanú priveľmi tesné miesta menšiu váhu pôvodnej polohy
+if MIESTA: pevne |= set(np.nonzero(~np.concatenate([blizko(X[k:k + 20000], KX[0]) for k in range(0, N, 20000)]))[0].tolist())
 W = W0.copy(); W[list(pevne)] = 1e7; F = np.zeros(N); F[list(pevne)] = 1; Y = X; O = X.mean(0)
 sused = sp.csr_matrix((np.ones(len(kr) * 2), (np.r_[kr[:, 0], kr[:, 1]], np.r_[kr[:, 1], kr[:, 2]])), (N, N)); sused = ((sused + sused.T) > 0).astype(float) + sp.eye(N)
 for kolo in range(9):
@@ -115,6 +126,7 @@ def rdp(p, eps):
     return sorted(keep)
 dl = []
 for i, e in E.items():
+    if MIESTA and i not in uprav: continue
     out = []
     for q in CH[i]: q = np.array(q); g = q[rdp((Y[q] - Y[q[0]]) * KX[q[0]], EPS)]; out += list(g if not out else g[1:])
     o = np.array(e['p'], float).reshape(-1, 2).cumsum(0); L = lambda a: np.hypot(*(np.diff(a, axis=0) * KX[CH[i][0][0]]).T).sum(); r = np.rint(Y[out]).astype(int); dl.append(abs(L(r) - L(o))); d = np.diff(r, axis=0, prepend=0); d[0] = r[0]; e['p'] = d.ravel().tolist()

@@ -15,7 +15,16 @@ export function najdi(net, a, b, plna) {
 export function sledVlaku(graf, T, p, now, r) {
   const X = graf.trate, R = X && X.t[T.id % 10000]; if (!R || !p) return null; const usek = (j) => { const u = X.u[R[j]]; if (!u) return null; const H = []; for (let k = 2; k < u.length; k += 2) H.push([u[k] >> 1, u[k] & 1 ? -1 : 1, u[k + 1]]); const z = H[H.length - 1], S = H.reduce((s, q) => s + q[2], 0); return { H, A: H[0][1] > 0 ? u[0] / 1e4 * H[0][2] : (1 - u[0] / 1e4) * H[0][2], B: S - (z[1] > 0 ? 1 - u[1] / 1e4 : u[1] / 1e4) * z[2], S }; };
   const j = p.stoji ? Math.max(0, p.i - 1) : p.i - 1, f = p.stoji ? (p.i ? 1 : 0) : p.f, a = usek(j), b = usek(j + 1); if (!a) return null; const L = T.typ === 'Pn' || T.typ === 'Sl' ? 200 : 110, C = graf.casy(T)[p.i], ide = !p.stoji || (C && C.od - now < ODCHOD), o = { K: a.H.slice(), x: a.A + (a.B - a.A) * f };
-  if (p.stoji && p.i && b) { const z = a.H[a.H.length - 1], q = b.H[0]; if (z[0] === q[0] && z[1] === q[1]) o.K.push(...b.H.slice(1)); } const konS = p.stoji ? 1e9 : a.B + L / 2; if (r) pouzi(o, r, 1e9); return { K: o.K, x: o.x, L, od: o.x - L / 2, po: ide ? Math.min(o.x + L / 2 + DOPREDU, konS) : o.x + L / 2 };
+  if (b) { const z = a.H[a.H.length - 1], q = b.H[0]; if (z[0] === q[0] && z[1] === q[1]) o.K.push(...b.H.slice(1)); } const konS = p.stoji ? 1e9 : a.B + L / 2; if (r) pouzi(o, r, 1e9); return { K: o.K, x: o.x, L, od: o.x - L / 2, po: ide ? Math.min(o.x + L / 2 + DOPREDU, konS) : o.x + L / 2 };
+}
+/** iná koľaj pre automatický vlak: q = sledVlaku, ciel = hrana, cez ktorú má ísť; vráti { a, b, nove, povodne, La, Lo } alebo text, prečo to nejde */
+export function najdiKolaj(net, q, stoji, ciel, plna) {
+  if (q.K.some((w) => w[0] === ciel)) return 'Vlak po tejto koľaji ide aj tak.'; const celo = q.x + q.L / 2, mimo = (e) => q.K.some((w) => w[0] === e), len = (z) => z.reduce((a, w) => a + w[2], 0); let kon = 0, naj = null;
+  for (let i = 0; i < q.K.length - 2; i++) {
+    const [e, d, l] = q.K[i]; kon += l; if (!net.edges[e] || kon - celo < (stoji ? 0 : 300)) continue; if (kon - l > celo + 5000) break; const C = new Map([[ciel * 2, 0], [ciel * 2 + 1, 1]]), r = hladaj(net, [e, d], C, (x) => (x !== ciel && mimo(x)) || plna(x), 5000); if (!r) continue;
+    const t = [ciel, r[1] ? 1 : -1, net.edges[ciel].len], J = new Map(); for (let j = i + 2; j < q.K.length; j++) if (net.edges[q.K[j][0]]) J.set(q.K[j][0] * 2 + (q.K[j][1] > 0 ? 1 : 0), j); const v = hladaj(net, t, J, (x, s) => plna(x) || (mimo(x) && !J.has(x * 2 + (s > 0 ? 1 : 0))), 5000); if (!v) continue;
+    const nove = [...r[0], t, ...v[0]].map((w) => [w[0], w[1], +w[2].toFixed(1)]), povodne = q.K.slice(i + 1, v[1]), o = { a: q.K[i], b: q.K[v[1]], nove, povodne, La: len(nove), Lo: Math.max(1, len(povodne)) }; if (new Set(nove.map((w) => w[0])).size === nove.length && (!naj || o.La < naj.La - 1)) naj = o;
+  } return naj || (plna(ciel) ? 'Koľaj je obsadená.' : 'Vlak sa na túto koľaj odtiaľto nedostane.');
 }
 /** hrany sledu, ktorých sa dotýka úsek od..po metrov */
 export function hrany(K, od, po) { const o = []; let s = 0; for (const [e, d, l] of K) { if (s < po && s + l > od) o.push([e, d]); s += l; } return o; }
