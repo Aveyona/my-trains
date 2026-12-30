@@ -24,8 +24,14 @@ const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0], Sl: [42, 0] 
 const UZKE = { 600: 8, 760: 13, 1000: 32 };
 /** Pomalý rušeň: priemer v km/h je najviac 75 % jeho najvyššej rýchlosti, do 60 km/h 65 % (stratu v staniciach nemá ako dohnať). Rušne od 100 km/h majú časy bez zmeny. Rovnako ráta server (mytn_priemer v includes/misie.php). */
 export const priemer = (v, vmax) => (vmax > 0 && vmax < 100 ? Math.min(v, vmax * (vmax > 60 ? 0.75 : 0.65)) : v);
+/** Najkratší čas jazdy (ms) medzi zastávkami podľa skutočného grafikonu, 'z-do'. Na pomalých tratiach je dlhší, ako vyjde z priemernej rýchlosti. Platí len medzi zastávkami, kde stojí aj tento vlak. */
+let USEKY = null;
+export function casyTrate(graf) {
+  USEKY = new Map(); for (const t of graf.tr) { const s = t[5]; for (let i = 3; i < s.length; i += 3) { const k = s[i - 3] + '-' + s[i], c = (s[i + 1] - s[i - 1]) * 30000; if (c > 0 && !(USEKY.get(k) <= c)) USEKY.set(k, c); } }
+  for (const [k, c] of [...USEKY]) { const o = k.split('-').reverse().join('-'); if (!USEKY.has(o)) USEKY.set(o, c); } // smer, v ktorom nič nejazdí
+}
 export function poriadok(stanice, p, druh, od, cislo, vmax = 0) {
-  const uz = new Set(uzlove(stanice)), [v0, stoj] = RYCH[druh], v = Math.min(priemer(v0, vmax), UZKE[(stanice[p[0].k >> 1] || {}).rz] || v0), o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
+  const uz = new Set(uzlove(stanice)), [v0, stoj] = RYCH[druh], v = Math.min(priemer(v0, vmax), UZKE[(stanice[p[0].k >> 1] || {}).rz] || v0), o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; if (USEKY && zast) for (let j = Math.max(0, i - 60); j < i; j++) if (o[j].zast) t = Math.max(t, o[j].od + (USEKY.get((p[j].k >> 1) + '-' + st) || 0)); const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
   if (vmax > 0 && vmax <= 60) { const c = o[o.length - 1], z = Math.max(240000, (c.pr - od) * 0.1); c.pr += z; c.od += z; } // rezerva do cieľa: do kopca ide slabý rušeň pomalšie, ako smie
   return { cislo: `${druh} ${cislo || (druh === 'R' ? 600 : druh === 'Os' ? 3000 : druh === 'Pn' ? 48000 : 70000) + Math.floor(Math.random() * 99) * 2 + 1}`, druh, body: o, i: 1, ciel: o[o.length - 1].st };
 }
