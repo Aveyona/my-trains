@@ -3,6 +3,7 @@ import { nastavMisie, misiaPodla } from './misie-moje.js';
 import { obmena } from './variacie.js';
 import { ciele } from './misie.js';
 import { UDALOSTI, miestoKroku } from './udalosti.js';
+import { posunKroku } from './kroky.js';
 import { DOMINO } from './karci.js';
 import { VETERINAR } from './farmy-ulohy.js';
 import { STRAZCA } from './zlato-ulohy.js';
@@ -32,7 +33,7 @@ export function jazda(r, va, net, g) {
 const pokyny = (q) => [q.lim && `Najviac ${q.lim} km/h.`, q.plyn && 'Bez prudkého brzdenia.', typeof q.do === 'number' && q.do > 0 && `Na príchod je navyše ${Math.round(q.do / 60) || 1} min.`].filter(Boolean).join(' ');
 /** kroky misie na trase T: [{ d, typ, n, kto, t, u, stop, d2, c }]; d = metre trasy */
 export function kroky(J, r, T, net) {
-  const O = [], meno = (z) => net.stations[z.st].name, Z = T.Z.slice().sort((a, b) => a.d - b.d).filter((z) => z.d > 0 && !/^Výhybňa/.test(meno(z))), L = (J.m.kroky === 0 ? [] : J.m.bocne || []).filter((k) => UDALOSTI[k]).map((k) => ({ k })), K = { d: T.L, L }, uzka = (net.stations[J.S[0]].rz || 1435) === 760, F = FARMY[r.id];
+  const O = [], meno = (z) => net.stations[z.st].name, Z = T.Z.slice().sort((a, b) => a.d - b.d).filter((z) => z.d > 0 && !/^Výhybňa/.test(meno(z))), L = (J.m.kroky === 0 ? [] : J.m.bocne || []).filter((k) => UDALOSTI[k]).map((k) => ({ k, p: posunKroku(k, 0) })), K = { d: T.L, L }, uzka = (net.stations[J.S[0]].rz || 1435) === 760, F = FARMY[r.id];
   O.push({ d: 0, typ: 'zac', n: 'Odchod: ' + net.stations[J.S[0]].name, t: J.m.t });
   if (F && F.pred) O.push({ d: 0, typ: 'miesto', n: 'Pred odchodom', d2: druhy(F.pred), stop: 12, t: 'Vlak čaká, kým veterinár dokončí svoju prácu.' }); else if (F && F.plne) O.push({ d: 0, typ: 'miesto', n: 'Kontrola pečatí', stop: 12, t: 'Rušňovodič pred odchodom obíde vlak a skontroluje pečate na vozňoch.' });
   if (F && F.plne) O.push({ d: Math.min(RAMPA, T.L), typ: 'miesto', n: 'Dezinfekčná rampa', t: `Celý vlak prejde rampou najviac ${RYCH} km/h.` });
@@ -40,7 +41,7 @@ export function kroky(J, r, T, net) {
   let pos = 0; L.forEach(({ k }, i) => {
     const q = UDALOSTI[k], c = `${i + 1}/${L.length}`, st = q.kde === 'stanica'; let od, z = null;
     if (uzka) { const V = Z.filter((x) => x.d > pos + 300), r0 = L.length - i, j = i ? Math.max(0, V.length - r0) : 0; od = j ? V[j - 1].d + 30 : pos + 40; if (st) z = V[j] || null; } else {
-      od = Math.max(miestoKroku(K, i), pos + 300); if (st) { const v = T.rychlost(od), brz = Math.max(v < 12 ? 700 : 1500, v * v / 0.9 + 500); z = Z.find((x) => x.d - brz > od && (!q.stan || meno(x) === q.stan)) || null; if (z) od = Math.max(od, z.d - 9000); }
+      od = Math.max(miestoKroku(K, i), pos + 300); if (st) { const v = T.rychlost(od), brz = Math.max(v < 12 ? 700 : 1500, v * v / 0.9 + 500); z = q.stan ? Z.find((x) => meno(x) === q.stan && x.d - 300 > pos) || null : Z.find((x) => x.d - brz > od) || null; if (z && q.stan) od = Math.max(pos + 100, z.d - 2500); /* úloha viazaná na stanicu príde 2,5 km pred ňou */ else if (z) od = Math.max(od, z.d - 9000); }
     }
     if (st && !z) { O.push({ d: Math.min(od, T.L), typ: 'text', c, n: q.n, t: 'Na tejto trase táto úloha nemá stanicu, hra ju vynechá a do bonusu sa neráta.', nema: 1 }); return; }
     const m = z ? z.d : Math.min(T.L, od + (q.scena ? 1000 : 700)), kde = z ? meno(z) : q.scena || q.kde === 'trat' ? 'na trati' : 'kde sa dá zastaviť';

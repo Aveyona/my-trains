@@ -6,7 +6,7 @@ import { dotyk } from './telefon.js';
 
 const med = (x, a, b) => Math.max(a, Math.min(b, x));
 /** stav kotla rušňa, ktorý hráč vedie: tlak v baroch, voda = vodoznak 0 až 1, ohen 0 až 1, uhlie a nadrz = zásoby 0 až 1, prik/nap = sekundy do konca prikladania a napájania, dvere = otvorenie dvierok */
-export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1, v: 0, sp: 1 };
+export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1, rucne: 0 /* 1 = kurič má voľno aj mimo náročnej, cvičenia v src/trenazer.js */, v: 0, sp: 1 };
 /** zásoby podľa spec.para: true = rušeň 320.2, inak { drevo: 1 = kúri sa drevom, voda: m³, palivo: t, oblak: mierka dymu } */
 export const zasoby = () => { const p = PARA.sp; return { voda: p.voda || 5, palivo: p.palivo || 2, drevo: !!p.drevo, co: p.drevo ? 'drevo' : 'uhlie', coho: p.drevo ? 'dreva' : 'uhlia' }; };
 export const MAXT = 13;
@@ -20,7 +20,7 @@ export const silaPary = () => med((PARA.tlak - 2.5) / 7, 0.25, 1);
 
 /** h = { S, snd, spec, sam: () => stará sa o kotol kurič?, stanica: () => stojí vlak v stanici?, povedz(k, text, c, po) } */
 export function krokPara(dt, h) {
-  const { S, snd } = h, zv = snd.para, P = PARA, sp = h.spec, start = !!S.start, zap = S.hv !== false, zat = zap ? med(Math.abs(S.F || 0) * Math.max(Math.abs(S.v), 1.5) / sp.power, 0, 1.15) : 0; P.sam = h.sam() ? 1 : 0; P.sp = sp.para; P.v = Math.abs(S.v); const Z = zasoby(); if (zv) zv.auto = false; /* prikladanie, napájanie a poistný ventil počuť vtedy, keď sa naozaj dejú */
+  const { S, snd } = h, zv = snd.para, P = PARA, sp = h.spec, start = !!S.start, zap = S.hv !== false, zat = zap ? med(Math.abs(S.F || 0) * Math.max(Math.abs(S.v), 1.5) / sp.power, 0, 1.15) : 0; P.sam = h.sam() && !P.rucne ? 1 : 0; P.sp = sp.para; P.v = Math.abs(S.v); const Z = zasoby(); if (zv) zv.auto = false; /* prikladanie, napájanie a poistný ventil počuť vtedy, keď sa naozaj dejú */
   if (P.sam && zap) { if (P.ohen < 0.58 + zat * 0.2 && P.prik <= 0) priloz(); if (P.voda < 0.52 && P.nap <= 0) napajaj(); }
   if (P.prik > 0) { P.prik -= dt; const q = Math.min(dt / 5, P.prik > 0 ? 1 : 0.2) * 0.16; P.ohen = Math.min(1, P.ohen + q); P.uhlie = Math.max(0, P.uhlie - q * 0.055); const l = Math.floor(P.prik / 1.2); if (l !== P.lop) { P.lop = l; if (zv) zv.lopata(S.view === 0 ? 1 : 0.4); } }
   P.dvere += ((P.prik > 0 ? 1 : 0) - P.dvere) * Math.min(1, dt * 5);
@@ -30,7 +30,7 @@ export function krokPara(dt, h) {
   if (P.tlak >= MAXT && !P.otv) { P.otv = 1; if (zv) zv.ventil(0.7, 4); } if (P.otv) { P.tlak -= dt * 0.12; if (P.tlak < MAXT - 0.5) P.otv = 0; } // poistné ventily
   if (Math.abs(S.v) < 0.1 && h.stanica()) { P.nadrz = Math.min(1, P.nadrz + dt / 70); P.uhlie = Math.min(1, P.uhlie + dt / 90); }
   if (start || !zap || !S.run) return; const kl = dotyk ? 'ťukni' : 'klikni';
-  if (!P.sam) { if (P.ohen < 0.38) h.povedz('ohen', `Oheň v kotle slabne. Prilož ${Z.co}, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
+  if (!P.sam && !P.rucne) { if (P.ohen < 0.38) h.povedz('ohen', `Oheň v kotle slabne. Prilož ${Z.co}, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
   if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${P.tlak.toFixed(1).replace('.', ',')} baru, ${Z.drevo ? 'stroj' : 'rušeň'} má menšiu silu.${P.sam ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
   if (P.nadrz < 0.12) h.povedz('nadrz', 'Voda v nádrži sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120); if (P.uhlie < 0.1) h.povedz('uhlie', `${Z.drevo ? 'Drevo' : 'Uhlie'} sa míňa. Doplní sa, keď zastavíš v stanici.`, 'bad', 120);
 }

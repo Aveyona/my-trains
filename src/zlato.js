@@ -4,7 +4,7 @@ import { nastavMisieStanic } from './misie-stanic.js';
 import { povolZlato } from './spolocne.js';
 
 /** má hráč v ponuke misie so zlatom pre dvoch? */
-export const maZlato = (hlavne) => (hlavne || []).some((m) => /^hzlato[4567]$/.test(m.id));
+export const maZlato = (hlavne) => (hlavne || []).some((m) => /^(hzlato[4567]|hcban3)$/.test(m.id));
 /** nová ponuka zo servera: { hlavne, misieStanic } */
 export function zlatoZmena(r) { if (!r || !Array.isArray(r.hlavne)) return; nastavHlavne(r.hlavne); povolZlato(maZlato(r.hlavne)); nastavMisieStanic(r.misieStanic); }
 

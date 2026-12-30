@@ -286,6 +286,11 @@ function mytn_vlast_kupele( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'kupele', $s, $hlas, 'Hráči, ktorí si kúpili kúpele Korytnica. Každý hráč ich môže mať raz a má vlastný zárobok z vlakov s minerálnou vodou a s hosťami. Nový majiteľ dostane pri prevode aj parný rušeň, pôvodnému jeho rušeň ostane.', array( 'Majitelia', 'Vlaky s vodou a hosťami', 'Kúpele zarobili' ), 'Zatiaľ si kúpele nikto nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
 }
 
+/** Letiská hráčov. */
+function mytn_vlast_letiska( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'letisko', $s, $hlas, 'Letiská, ktoré si hráči kúpili. To isté letisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne podľa skutočných letov.', array( 'Kúpené letiská', 'Vyplatené dni', 'Letiská zarobili' ), 'Zatiaľ si nikto letisko nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
+}
+
 /** Farmy hráčov aj s postupom v ich misiách. */
 function mytn_vlast_farmy( $s, $hlas ) {
 	$hot = fn( $r ) => count( array_filter( array_keys( MYTN_FARMY[ $r->st ]['m'] ?? array() ), fn( $i ) => (int) $r->hotove >> $i & 1 ) );

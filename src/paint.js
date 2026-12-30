@@ -32,9 +32,9 @@ const RC = { motorway: '#5a5b5e', trunk: '#5c5d60', primary: '#5e5f61', secondar
 
 /** lesná pôda: tráva, mach, lístie a ihličie v nepravidelných škvrnách; skutočný tieň dávajú stromy */
 const PODA = ['#43522a', '#5b5a35', '#647a31', '#4b5c28', '#6a6440', '#3f4c28'];
-function lesnaPoda(g, f, ox, oz, C, krok) {
+function* lesnaPoda(g, f, ox, oz, C, krok) {
   g.save(); g.clip(pathOf(f), 'evenodd'); const a = Math.floor(Math.max(f.x0, ox - 8) / krok), b = Math.ceil(Math.min(f.x1, ox + C + 8) / krok), c = Math.floor(Math.max(f.z0, oz - 8) / krok), d = Math.ceil(Math.min(f.z1, oz + C + 8) / krok);
-  for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const u = (h & 255) / 255, v = (h >>> 8 & 255) / 255, w = (h >>> 16 & 255) / 255; g.globalAlpha = 0.25 + w * 0.3; g.fillStyle = PODA[h % PODA.length]; g.beginPath(); g.ellipse((i + u) * krok, (j + v) * krok, krok * (0.45 + w * 0.6), krok * (0.3 + u * 0.4), v * 3.14, 0, 6.2832); g.fill(); }
+  for (let j = c; j <= d; j++) { if (j > c && (j - c) % 4 === 0) yield; for (let i = a; i <= b; i++) { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const u = (h & 255) / 255, v = (h >>> 8 & 255) / 255, w = (h >>> 16 & 255) / 255; g.globalAlpha = 0.25 + w * 0.3; g.fillStyle = PODA[h % PODA.length]; g.beginPath(); g.ellipse((i + u) * krok, (j + v) * krok, krok * (0.45 + w * 0.6), krok * (0.3 + u * 0.4), v * 3.14, 0, 6.2832); g.fill(); } }
   g.restore();
 }
 /** maľuje po krokoch (generátor), aby sa dal rozložiť do viacerých snímok */
@@ -46,15 +46,14 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   const each = (l, fn) => { for (const t of tiles) for (const f of t[l] || []) if (f.x1 > ox - 8 && f.x0 < ox + C + 8 && f.z1 > oz - 8 && f.z0 < oz + C + 8) fn(f); };
   const fill = (f, c, mk) => { const p = pathOf(f); g.fillStyle = c; g.fill(p, 'evenodd'); if (mk) { m.fillStyle = mk; m.fill(p, 'evenodd'); } };
   each('landuse', (f) => { if (f.t === 3 && LAND[f.c]) fill(f, LAND[f.c], f.c === 'residential' || f.c === 'cemetery' || f.c === 'school' ? '#d00000' : '#000000'); });
-  const cover = (want) => each('landcover', (f) => {
-    if (f.t !== 3 || (f.c === 'wood' ? 3 : f.pl !== undefined ? 2 : f.c === 'farmland' ? 0 : 1) !== want) return;
-    if (f.c === 'wood') { fill(f, '#50602b', '#0000ff'); lesnaPoda(g, f, ox, oz, C, fine ? 5 : 10); }
+  const cover = function* (want) { const L = []; each('landcover', (f) => { if (f.t === 3 && (f.c === 'wood' ? 3 : f.pl !== undefined ? 2 : f.c === 'farmland' ? 0 : 1) === want) L.push(f); }); for (const f of L) {
+    if (f.c === 'wood') { fill(f, '#50602b', '#0000ff'); yield* lesnaPoda(g, f, ox, oz, C, fine ? 5 : 10); yield; }
     else if (f.c === 'farmland') { if (rola !== false || f.pl !== undefined) fields(g, m, f, ox, oz, C, fine, rola); }
     else if (f.c === 'rock' || f.c === 'sand') fill(f, '#94907f', '#000000');
     else if (f.c === 'wetland') fill(f, '#5b6b35', '#c80000');
     else fill(f, '#5d7a2f', '#ff0000');
-  });
-  yield; cover(0); yield; cover(1); cover(2); yield; cover(3); yield;
+  } };
+  yield; yield* cover(0); yield; yield* cover(1); yield* cover(2); yield; yield* cover(3); yield;
   each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk' || f.c === 'parking_svetly')) fill(f, f.c === 'pitch' && ihr ? '#668539' : LAND[f.c], '#000000'); });
   yield; g.lineWidth = 0.8; each('landuse', (f) => { if (f.c === 'areal') { fill(f, f.farba, f.maska); g.strokeStyle = f.farba; g.stroke(pathOf(f)); } }); yield; // povrch areálov podľa leteckých snímok
   if (ihr && ihr.length) malujIhriska(g, m, ihr, k);

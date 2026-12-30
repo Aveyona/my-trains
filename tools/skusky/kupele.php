@@ -48,7 +48,7 @@ $jazda = function ( $druh, $z, $c, $co, $voz, $prace = 2, $u = 1 ) use ( $wpdb )
 	$GLOBALS['UID'] = $u; $r = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $druh, 'zac' => mytn_stanica_index( $z ), 'ciel' => mytn_stanica_index( $c ), 'co' => $co, 'plan' => time() * 1000 + 9e6 ) ); if ( is_wp_error( $r ) ) { return $r->m; }
 	$wpdb->query( "DELETE FROM wp_mytn_hraci WHERE user_id = $u" ); $s = mytn_stanice_siet()[ mytn_stanica_index( $c ) ];
 	$wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => $u, 'cas' => (int) ( microtime( true ) * 1000 ), 'rezim' => 'online', 'data' => json_encode( array( 'x' => $s[1] / 1e7, 'y' => $s[2] / 1e7, 'voz' => $voz ) ) ) );
-	$wpdb->query( 'UPDATE wp_mytn_misie SET start = start - 90000000 WHERE id = ' . (int) $r['id'] );
+	$wpdb->query( 'UPDATE wp_mytn_misie SET start = start - 90000000 WHERE id = ' . (int) $r['id'] ); $wpdb->query( "UPDATE wp_mytn_misie SET trasa = '" . json_encode( array( $s[1] / 1e7, $s[2] / 1e7, (int) ( microtime( true ) * 1000 ), 23.4, 0, 0, 0, 0, 0 ) ) . "' WHERE id = " . (int) $r['id'] ); // cesta, ktorú videl server
 	$h = rest( array( 'akcia' => 'hotovo', 'id' => $r['id'], 'prace' => $prace ) ); return is_wp_error( $h ) ? $h->m : $h;
 };
 $voda = fn( $voz = array( 'u37', 'KOZ' ), $pr = 2, $u = 1 ) => $jazda( 'naklad', MYTN_KUP_ST, MYTN_KUP_RK, 'minerálna voda', $voz, $pr, $u );
@@ -79,6 +79,6 @@ $e = $ma(); $r = $P( array( 'akcia' => 'predaj', 'cena' => 250000 ) ); over( 'pr
 $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 2000000 WHERE user_id = 1' ); $P( $k ); over( 'nová kúpa druhý rušeň nedá', 1, $ks( 1 ) );
 over( 'správca: prevod len na hráča bez kúpeľov, s rušňom', array( false, true, 1, null ), array( mytn_kup_admin_prevod( 1, 2 ), mytn_kup_admin_prevod( 1, 3 ), $ks( 3 ), mytn_kup_riadok( 1 ) ) );
 over( 'správca: odobratie s náhradou', array( true, 500000 ), mytn_kup_admin_odober( 3, true ) );
-update_option( 'mytn_korytnica_zap', 0 ); $s = $P( array( 'akcia' => 'stav' ), 2 ); over( 'po vypnutí majiteľovi ostanú, nezarábajú a dajú sa predať', array( 1, 0, null, true ), array( count( $s['p'] ), $s['zap'], $dost( $voda( array( 'u37', 'KOZ' ), 2, 2 ) ), is_array( $P( array( 'akcia' => 'predaj', 'cena' => 250000 ), 2 ) ) ) );
+update_option( 'mytn_korytnica_zap', 0 ); $s = $P( array( 'akcia' => 'stav' ), 2 ); over( 'po vypnutí majiteľovi ostanú, nezarábajú a dajú sa predať', array( 1, 0, 'Takúto misiu server nepozná.', true ), array( count( $s['p'] ), $s['zap'], $dost( $voda( array( 'u37', 'KOZ' ), 2, 2 ) ), is_array( $P( array( 'akcia' => 'predaj', 'cena' => 250000 ), 2 ) ) ) );
 exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' bez', $x, $n ); over( 'beh bez staníc Korytničky', 0, $n );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

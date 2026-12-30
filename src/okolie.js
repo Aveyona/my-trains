@@ -1,4 +1,5 @@
 // Podrobné okolie stanice uložené v databáze (tabuľka mytn_stanice): parkovisko s autami, zastávka, chodníky, stĺpy, prechody, nápisy.
+import { prechod } from './cesta-stanica.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { Flota, FARBY } from './auta.js';
@@ -84,6 +85,7 @@ export class Okolie {
     for (const c of o.cars) naklon(c, Y);
     obsad(o.cars, this.cas ? this.cas() : 0, this.hod(), { x: 1e9, z: 1e9 }); for (const c of o.cars) o.ed.push(c.ed = { d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); o.ak = undefined; o.at = -1; /* autá sú znova na pôvodných miestach, treba ich hneď porovnať s domami */ this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
   }
+  priechody() { const o = []; for (const q of this.d.values()) if (q.d && q.G && q.d.prechody) { if (q.pcG !== q.G) { q.pcG = q.G; q.pc = q.d.prechody.map((p) => prechod(this.net, ...this.xy(p), q.d.prechodPas ? 1.7 : 1.1)).filter(Boolean); } o.push(...q.pc); } return o; } // spevnené prechody cez koľaje, podľa nich chodia ľudia
   vsetkyAuta() { return [...[...this.d.values()].flatMap((q) => q.cars || []), ...this.doma.L]; }
   /** prekážky a stojan pred stanicou i: ľudia sa im vyhnú, bicykle stoja v stojane */
   drobne(i) { const s = this.net.stations[i], o = s && this.d.get(s.name); return o && o.G && o.prek ? o : NIC; }
