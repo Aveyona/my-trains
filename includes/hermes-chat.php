@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_HC_REPORTY = array( 8, 12, 18, 21 );
 const MYTN_HC_CAKA    = 'Čaká na potvrdenie správcu:'; // podľa tohto začiatku kreslí assets/hermes-chat.js tlačidlá
 const MYTN_HC_POMOC   = "Som Hermes, výpravca. Opýtaj sa ma:\nstav alebo report: čo sa deje na trati\nmeškania, kto hrá, počasie, nehody, misie\nprečo stojím: poradím ti k tvojmu vlaku\nMôžeš sa opýtať aj vlastnými slovami.";
-const MYTN_HC_POMOC_S = "Správcovi navyše:\noznam všetkým: text\nspráva hráčovi Meno: text\nvyrob misie znova\nvyraď misiu 3 (alebo misiu 3 zajtra)\notvor trať\nzapni alebo vypni reporty, komentáre";
+const MYTN_HC_POMOC_S = "Správcovi navyše:\noznam všetkým: text\nspráva hráčovi Meno: text\nvyrob misie znova\nvyraď misiu 3 (alebo misiu 3 zajtra)\notvor trať\nzapni alebo vypni reporty, novinky";
 
 function mytn_hc_nast() {
 	$o = get_option( 'mytn_hermes' );
@@ -171,7 +171,7 @@ function mytn_hc_prikaz( $t ) {
 	if ( $z ) {
 		return array( 'trat', array( 'text' => $z[1] ) );
 	}
-	$z = mytn_hc_zhoda( '/^(zapni|vypni)\w* (report|komentar)\w*[ .!]*$/su', $t );
+	$z = mytn_hc_zhoda( '/^(zapni|vypni)\w* (report|komentar|novink|udalost)\w*[ .!]*$/su', $t );
 	return $z ? array( 'prepni', array( 'co' => 'report' === mytn_hc_bez( $z[2] ) ? 'report' : 'koment', 'na' => 'zapni' === mytn_hc_bez( $z[1] ) ? 1 : 0 ) ) : null;
 }
 
@@ -381,7 +381,7 @@ function mytn_hc_vykonaj( $co, $d, $me, $rid, $id ) {
 	switch ( $co ) {
 		case 'prepni':
 			update_option( 'mytn_hermes', array( $d['co'] => $d['na'] ) + mytn_hc_nast() );
-			$t = ( 'report' === $d['co'] ? 'Pravidelné reporty' : 'Komentáre' ) . ( $d['na'] ? ' zapnuté.' : ' vypnuté.' );
+			$t = ( 'report' === $d['co'] ? 'Pravidelné reporty' : 'Novinky z hry' ) . ( $d['na'] ? ' zapnuté.' : ' vypnuté.' );
 			mytn_hc_zapis( $me, $t );
 			return $ne( $t );
 		case 'oznam':
@@ -559,7 +559,7 @@ function mytn_hc_tik( $now ) {
 	$P = get_option( 'mytn_hc_pamat' );
 	$h = (int) mytn_hc_cas( $now, 'G' );
 	if ( ! is_array( $P ) ) { // prvý beh: staré udalosti sa nekomentujú
-		$P = array( 'rep' => mytn_hc_cas( $now, 'Y-m-d G' ), 'hav' => array(), 'mis' => mytn_hc_posledna(), 'mesk' => array(), 'hod' => array() );
+		$P = array( 'rep' => mytn_hc_cas( $now, 'Y-m-d G' ), 'hav' => array(), 'hod' => array() );
 		foreach ( mytn_havarie_teraz( $now ) as $q ) {
 			$P['hav'][ $q['id'] ] = array( 'o' => 1, 'n' => 1 );
 		}
@@ -574,22 +574,117 @@ function mytn_hc_tik( $now ) {
 	}
 }
 
-function mytn_hc_posledna() {
-	global $wpdb;
-	return (int) $wpdb->get_var( "SELECT MAX(koniec) FROM {$wpdb->prefix}mytn_misie WHERE stav = 'hotova'" ); // phpcs:ignore WordPress.DB
+/* Udalosti čakajú v pamäti v poli cak a pošlú sa spolu. Nehoda ide hneď, ostatné novinky najviac raz za MYTN_HC_NOVINKY. */
+const MYTN_HC_NOVINKY = 1800000; // ms
+const MYTN_HC_STARE   = 10800000; // ms, staršia neposlaná udalosť už nie je novinka
+const MYTN_HC_DLHA    = 300; // km, od ktorých je dokončená jazda novinkou
+
+/** Príbehy z viacerých misií: user meta so splnenými misiami => array( názov, id misií ). Odmena ani dej sa v chate neprezrádza. */
+function mytn_hc_pribehy() {
+	return array(
+		'mytn_karci'     => array( 'Karči, Čierny Balog', MYTN_KARCI ),
+		'mytn_pancier'   => array( 'Po stopách pancierových vlakov, Zvolen', MYTN_PANCIER ),
+		'mytn_vojna'     => array( 'vojenské misie s vlakom Hurban', MYTN_VOJNA ),
+		'mytn_handlova'  => array( 'Posledný kahanec, Handlová', MYTN_HANDLOVA ),
+		'mytn_cierna'    => array( 'Suchý prístav, Čierna nad Tisou', MYTN_CIERNA ),
+		'mytn_cadca'     => array( 'Svetlá na Kysuciach, Čadca', MYTN_CADCA ),
+		'mytn_drez'      => array( 'drezina na Orave', MYTN_DREZ ),
+	) + ( mytn_korytnica_zap() ? array( 'mytn_korytnica' => array( 'Korytnica', MYTN_KORYTNICA ) ) : array() );
 }
 
-/** Hotové vety k udalostiam, najviac 6 za hodinu. Keď sú vypnuté, udalosti sa len zapamätajú. */
+/** Kto má ktorý príbeh celý: zoznam 'meta|hráč', bez skúšobných účtov. */
+function mytn_hc_pribehy_hotove() {
+	global $wpdb;
+	$o = array();
+	foreach ( mytn_hc_pribehy() as $k => $q ) {
+		foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", $k ) . mytn_bez_testerov() ) as $u ) { // phpcs:ignore WordPress.DB
+			$d = get_user_meta( (int) $u, $k, true );
+			$d = is_array( $d ) ? ( is_array( $d['s'] ?? null ) ? $d['s'] : $d ) : array();
+			if ( ! array_diff( $q[1], array_filter( $d, 'is_string' ) ) ) {
+				$o[] = $k . '|' . (int) $u;
+			}
+		}
+	}
+	return array_values( array_unique( $o ) );
+}
+
+/** Nové nákupy z histórie nákupov: berie sa až minútu starý zápis, vrátená platba ho dovtedy zruší. */
+function mytn_hc_nakupy( $P, $now ) {
+	global $wpdb;
+	mytn_nakupy_dopln();
+	$t = mytn_nak_tab();
+	if ( ! isset( $P['nak'] ) ) {
+		$P['nak'] = (int) $wpdb->get_var( "SELECT MAX(id) FROM $t" ); // phpcs:ignore WordPress.DB
+		return $P;
+	}
+	$D = mytn_nak_druhy();
+	$T = mytn_testeri();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE id > %d ORDER BY id LIMIT 300", $P['nak'] ) ) as $r ) { // phpcs:ignore WordPress.DB
+		if ( (int) $r->cas > intdiv( $now, 1000 ) - 60 ) {
+			break;
+		}
+		$P['nak'] = (int) $r->id;
+		if ( in_array( $r->co, array( 'kup', 'obchod' ), true ) && isset( $D[ $r->druh ] ) && (int) $r->cas * 1000 > $now - MYTN_HC_STARE && ! array_intersect( $T, array( (int) $r->uid, (int) $r->od ) ) ) {
+			$P['cak'][] = array( 't' => $now, 'kup' => array( (int) $r->uid, (int) $r->od, $r->druh, $r->nazov ), 'ks' => (int) $r->ks, 'eur' => (int) $r->eur );
+		}
+	}
+	return $P;
+}
+
+/** Riadok o nákupe, napríklad „Nákup, Janko: 10 % v stanici Vrútky za 52 000 €“. */
+function mytn_hc_v_nakup( $q ) {
+	list( $u, $od, $druh, $n ) = $q['kup'];
+	$co = 'stanica' === $druh ? $q['ks'] . ' % v stanici ' . $n : ( 'cbanka' === $druh ? $n . ', ' . $q['ks'] . ' %' : $n . ( $q['ks'] > 1 && 'Stavba v depe' !== $n ? ', ' . $q['ks'] . ' ks' : '' ) );
+	if ( 'Stavba v depe' === $n ) {
+		return mytn_nak_meno( $u ) . ': stavba vo vlastnom depe za ' . mytn_rv_eur( $q['eur'] );
+	}
+	return 'Nákup, ' . mytn_nak_meno( $u ) . ( $od ? ' od hráča ' . mytn_nak_meno( $od ) : '' ) . ': ' . $co . ( $q['eur'] ? ' za ' . mytn_rv_eur( $q['eur'] ) : '' );
+}
+
+/** Všetky čakajúce udalosti ako jedna správa: nehody sú samostatné odseky, ostatné sú spolu pod nadpisom. */
+function mytn_hc_novinky( $C ) {
+	$o = array();
+	$v = array();
+	$K = array();
+	foreach ( $C as $q ) {
+		if ( isset( $q['nehoda'] ) ) {
+			$o[] = $q['nehoda'];
+		} elseif ( isset( $q['veta'] ) ) {
+			$v[] = $q['veta'];
+		} else { // rovnaké nákupy jedného hráča spolu
+			$k = implode( '|', $q['kup'] );
+			if ( isset( $K[ $k ] ) ) {
+				$K[ $k ]['ks']  += $q['ks'];
+				$K[ $k ]['eur'] += $q['eur'];
+			} else {
+				$K[ $k ] = $q;
+			}
+		}
+	}
+	usort( $K, fn( $a, $b ) => $b['eur'] <=> $a['eur'] );
+	$v = array_merge( $v, array_map( 'mytn_hc_v_nakup', array_slice( $K, 0, 8 ) ) );
+	if ( count( $K ) > 8 ) {
+		$v[] = 'a ešte ' . mytn_hc_n( count( $K ) - 8, 'ďalší nákup', 'ďalšie nákupy', 'ďalších nákupov' );
+	}
+	if ( $v ) {
+		$o[] = "Novinky z hry\n" . implode( "\n", $v );
+	}
+	return implode( "\n\n", $o );
+}
+
+/** Dôležité udalosti v hre hotovými vetami, najviac 6 správ za hodinu. Keď sú vypnuté, udalosti sa len zapamätajú. */
 function mytn_hc_komentare( $P, $now, $zap ) {
 	global $wpdb;
-	$P['hod'] = array_values( array_filter( $P['hod'], fn( $t ) => $t > $now - 3600000 ) );
-	$rekni    = function ( $t ) use ( &$P, $now, $zap ) {
-		if ( $zap && count( $P['hod'] ) < 6 && mytn_hc_posli( 'stanica', $t ) ) {
-			$P['hod'][] = $now;
-		}
+	unset( $P['mesk'], $P['mis'] ); // meškania sú len v reporte
+	$P['hod'] = array_values( array_filter( $P['hod'] ?? array(), fn( $t ) => $t > $now - 3600000 ) );
+	$P['cak'] = $P['cak'] ?? array();
+	$nehoda   = function ( $t ) use ( &$P, $now ) {
+		$P['cak'][] = array( 't' => $now, 'nehoda' => $t );
+	};
+	$veta     = function ( $t ) use ( &$P, $now ) {
+		$P['cak'][] = array( 't' => $now, 'veta' => $t );
 	};
 	$tes = mytn_testeri();
-	$tu  = count( array_filter( mytn_tu( $now ), fn( $q ) => ! in_array( (int) $q->user_id, $tes, true ) ) );
 	$ide = array();
 	foreach ( array_reverse( mytn_havarie_teraz( $now ) ) as $q ) {
 		$ide[ $q['id'] ] = $q;
@@ -600,7 +695,7 @@ function mytn_hc_komentare( $P, $now, $zap ) {
 		$t   = (bool) array_intersect( $tes, array_map( 'intval', array_column( $q['hraci'], 'id' ) ) );
 		$P['hav'][ $q['id'] ] = array( 'kde' => $kde, 'o' => $t ? 1 : 0, 'n' => $t ? 1 : 0 );
 		if ( ! $t ) {
-			$rekni( 'Nehoda, ' . $kde . "\n" . $q['verdikt'] . ( $q['koniec'] > $now ? "\nTrať je zavretá najneskôr do " . mytn_hc_cas( $q['koniec'] ) . '. Kto ide tadiaľ, nech počíta so zdržaním.' : "\nTrať je už voľná." ) );
+			$nehoda( 'Nehoda, ' . $kde . "\n" . $q['verdikt'] . ( $q['koniec'] > $now ? "\nTrať je zavretá najneskôr do " . mytn_hc_cas( $q['koniec'] ) . '. Kto ide tadiaľ, nech počíta so zdržaním.' : "\nTrať je už voľná." ) );
 			$P['hav'][ $q['id'] ]['o'] = $q['koniec'] > $now ? 0 : 1;
 		}
 	}
@@ -608,33 +703,51 @@ function mytn_hc_komentare( $P, $now, $zap ) {
 		$q = $ide[ $id ] ?? null;
 		if ( ! $v['o'] && ( ! $q || $q['koniec'] <= $now ) ) {
 			$P['hav'][ $id ]['o'] = 1;
-			$rekni( 'Trať po nehode je znova voľná, ' . $v['kde'] . '.' );
+			$nehoda( 'Trať po nehode je znova voľná, ' . $v['kde'] . '.' );
 		} elseif ( ! $v['n'] && ! $v['o'] && $now - $q['cas'] > 900000 && ! $q['prace'] ) {
 			$P['hav'][ $id ]['n'] = 1;
-			if ( $tu ) {
-				$rekni( 'Trať je po nehode stále zavretá, ' . $v['kde'] . '. Navrhujem poslať servisný vlak, inak sa otvorí až o ' . mytn_hc_cas( $q['koniec'] ) . '.' );
+			if ( array_filter( mytn_tu( $now ), fn( $u ) => ! in_array( (int) $u->user_id, $tes, true ) ) ) {
+				$nehoda( 'Trať je po nehode stále zavretá, ' . $v['kde'] . '. Navrhujem poslať servisný vlak, inak sa otvorí až o ' . mytn_hc_cas( $q['koniec'] ) . '.' );
 			}
 		}
 	}
 	$P['hav'] = array_slice( $P['hav'], -50, null, true );
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, zac, ciel, km, koniec FROM {$wpdb->prefix}mytn_misie WHERE stav = 'hotova' AND koniec > %d" . mytn_bez_testerov() . ' ORDER BY koniec LIMIT 50', $P['mis'] ) ) as $m ) { // phpcs:ignore WordPress.DB
-		$P['mis'] = max( $P['mis'], (int) $m->koniec );
-		if ( $tu && (int) $m->km >= 100 && $now - (int) $m->koniec < 1800000 ) {
-			$rekni( 'Dlhá jazda je dokončená: ' . mytn_meno( (int) $m->user_id ) . ', ' . mytn_hc_stanica( $m->zac ) . ' – ' . mytn_hc_stanica( $m->ciel ) . ', ' . (int) $m->km . ' km.' );
-		}
+
+	$P    = mytn_hc_nakupy( $P, $now );
+	$hot  = mytn_hc_pribehy_hotove();
+	$prib = mytn_hc_pribehy();
+	foreach ( isset( $P['prib'] ) ? array_diff( $hot, $P['prib'] ) : array() as $k ) {
+		list( $m, $u ) = explode( '|', $k );
+		$veta( mytn_nak_meno( (int) $u ) . ': dokončený celý príbeh ' . $prib[ $m ][0] );
 	}
-	if ( $tu && $zap ) {
-		foreach ( mytn_hc_stav( false )['vlaky']['m'] as $v ) {
-			if ( $v[1] < 20 ) {
-				break;
-			}
-			if ( ! in_array( $v[3], $P['mesk'], true ) ) { // za jeden beh najviac jeden vlak
-				$P['mesk'][] = $v[3];
-				$rekni( 'Pozor na zdržanie: ' . $v[0] . ' mešká ' . mytn_hc_n( $v[1], 'minútu', 'minúty', 'minút' ) . ', ' . $v[2] . '.' );
-				break;
-			}
-		}
-		$P['mesk'] = array_slice( $P['mesk'], -100 );
+	$P['prib'] = $hot;
+
+	// phpcs:disable WordPress.DB
+	$t = $wpdb->prefix . 'mytn_preteky';
+	$r = $wpdb->get_row( $wpdb->prepare( "SELECT id, user_id, spolu FROM $t WHERE trat = %s" . mytn_sutaz_kde( mytn_sutaz() ) . ' ORDER BY spolu, kedy, id LIMIT 1', MYTN_SUTAZ_TRAT ) );
+	if ( $r && isset( $P['rek'] ) && (int) $r->id !== $P['rek'][0] && ( ! $P['rek'][1] || (int) $r->spolu < $P['rek'][1] ) ) { // pomalší prvý znamená, že správca rekord vyradil
+		$veta( mytn_nak_meno( (int) $r->user_id ) . ': nový rekord v pretekoch ' . MYTN_PRETEKY[ MYTN_SUTAZ_TRAT ]['nazov'] . ', ' . sprintf( '%d:%02d:%02d', intdiv( (int) $r->spolu, 3600 ), intdiv( (int) $r->spolu, 60 ) % 60, (int) $r->spolu % 60 ) );
+	}
+	$P['rek'] = $r ? array( (int) $r->id, (int) $r->spolu ) : array( 0, 0 );
+	$s        = mytn_sutaz();
+	$v        = mytn_sutaz_vitaz( $s );
+	if ( $v && ! empty( $v['uid'] ) && isset( $P['vit'] ) && $P['vit'] !== $s['do'] ) {
+		$veta( mytn_nak_meno( (int) $v['uid'] ) . ': víťaz súťaže v pretekoch ' . MYTN_PRETEKY[ MYTN_SUTAZ_TRAT ]['nazov'] . ', výhra ' . mytn_rv_eur( (int) $v['eur'] ) );
+	}
+	$P['vit'] = $v ? $s['do'] : '';
+
+	$t = $wpdb->prefix . 'mytn_misie';
+	foreach ( isset( $P['dlhe'] ) ? (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, zac, ciel, km FROM $t WHERE stav = 'hotova' AND druh <> 'preteky' AND km >= %d AND koniec > %d AND koniec <= %d" . mytn_bez_testerov() . ' ORDER BY koniec LIMIT 20', MYTN_HC_DLHA, max( $P['dlhe'], $now - MYTN_HC_STARE ), $now ) ) : array() as $m ) {
+		$veta( mytn_nak_meno( (int) $m->user_id ) . ': dokončená dlhá jazda ' . mytn_hc_stanica( $m->zac ) . ' – ' . mytn_hc_stanica( $m->ciel ) . ', ' . (int) $m->km . ' km' );
+	}
+	$P['dlhe'] = $now;
+	// phpcs:enable
+
+	$P['cak'] = $zap ? array_values( array_filter( $P['cak'], fn( $q ) => $q['t'] > $now - MYTN_HC_STARE ) ) : array();
+	if ( $P['cak'] && count( $P['hod'] ) < 6 && ( array_filter( $P['cak'], fn( $q ) => isset( $q['nehoda'] ) ) || $now - ( $P['nov'] ?? 0 ) >= MYTN_HC_NOVINKY ) && mytn_hc_posli( 'stanica', mytn_hc_novinky( $P['cak'] ) ) ) {
+		$P['hod'][] = $now;
+		$P['nov']   = $now;
+		$P['cak']   = array();
 	}
 	return $P;
 }
