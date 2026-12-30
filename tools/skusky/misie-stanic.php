@@ -14,6 +14,10 @@ $PRIDAJ = array( array( 'st' => 'Ružomberok', 'n' => 'Herňa', 'kto' => '', 'kd
 $r = array_values( array_filter( mytn_misie_stanic_cfg( 1 ), fn( $q ) => 'Ružomberok' === $q['st'] || in_array( $q['st'], array( 'Kdesi', 'Vrútky' ), true ) ) );
 over( 'iná časť pridá svoje', array( 'herna', true, 1, null, 1 ), array( $r[0]['id'], $r[0]['ok'], $r[0]['hraci'], $r[0]['eur'], $r[0]['hl'] ) );
 over( 'neznáme a prázdne sa vynechajú', 3, count( $r ) );
+over( 'druh misie: úroveň nestačí, podiel áno', array( 'zakladna', 'zakladna', 'specialna', 'zakladna' ), array( mytn_misia_typ( 'hjedna' ), mytn_misia_typ( 'hdva' ), mytn_misia_typ( 'hkarci1' ), $r[0]['typ'] ) );
+$PRIDAJ = array( array( 'st' => 'Vrútky', 'n' => 'Iná podmienka', 'typ' => 'specialna', 'pod' => 'Najprv niečo sprav.', 'm' => array( array( 'id' => 'ina', 'n' => 'Iná' ) ) ) );
+$q = array_column( mytn_misie_stanic_cfg( 1 ), null, 'id' )['ina'];
+over( 'iná podmienka než podiel', array( 'specialna', false, 'Najprv niečo sprav.' ), array( $q['typ'], $q['ok'], $q['pod'] ) );
 over( 'odmena podľa obtiažnosti', array( 1000, 5000 ), $r[1]['eur'] );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );
