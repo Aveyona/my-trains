@@ -126,7 +126,7 @@ export class Kanon {
     for (let i = 0; i < (zn ? 14 : 7) / (DOTYK ? 2 : 1); i++) this.ob.daj(V3.copy(P).add(V2.set((Math.random() - 0.5) * 2, Math.random() * 1.5, (Math.random() - 0.5) * 2)), V1.set((Math.random() - 0.5) * 6, 1 + Math.random() * 5, (Math.random() - 0.5) * 6), 1.6 + Math.random() * 1.8, 0.6, 0.6, zn ? 5 : 3, f ?? 0x4a4843); if (zn) c.zrus(); if (c.onZasah) c.onZasah({ zivot: c.zivot, znicene: zn, P, kto: s.moja ? 'ja' : s.kto || 'iny' });
   }
   /** cvičné náboje z misie, zo zásoby vlaku sa neberie a iným vlakom neublížia; slepe = bez strely, vystrel(P, D) po každom výstrele; n = 0 cvičenie ukončí */
-  cvicne(n, { slepe = false, vystrel = null } = {}) { this.cvic = n > 0 ? { n, slepe, vystrel } : null; this.kresli(1); }
+  cvicne(n, { slepe = false, vystrel = null } = {}) { const bolo = !!this.cvic; this.cvic = n > 0 ? { n, slepe, vystrel } : null; if (bolo && !this.cvic) this.vstan(); /* aby strelec po cvičení omylom nevystrelil drahý ostrý náboj */ this.kresli(1); }
 
   /** výstrel iného hráča zo zosúladenia: h = hráč, ktorého vlak strieľal, ka = { t, vek, kto, d, a, z } */
   zoServera(id, ka) {
@@ -152,6 +152,7 @@ export class Kanon {
       const z = w.z, s = z.stav, m = z.medze, K = this.klav, r = (a, b) => (K.has(a) || K.has(b) ? 1 : 0), kr = 0.5 * this.fov / 38 * dt; let a = this.chce.a + (r('ArrowLeft', 'KeyA') - r('ArrowRight', 'KeyD')) * kr; if (m.otoc < 3.1) a = med(a, -m.otoc, m.otoc); this.chce.a = a; this.chce.z = med(this.chce.z + (r('ArrowUp', 'KeyW') - r('ArrowDown', 'KeyS')) * kr * 0.6, m.dole, m.hore); // veža sa otáča kľukou, za myšou dobieha
       s.a += med(this.chce.a - s.a, -w.D.otoc * dt, w.D.otoc * dt); s.z += med(this.chce.z - s.z, -w.D.dvih * dt, w.D.dvih * dt); s.spat = Math.max(0, s.spat - dt * 0.35); z.nastav(); const u = this.el.querySelector('.pas u'); u.style.width = (100 * (1 - this.tN / Math.max(0.1, this.pauza()))).toFixed(0) + '%'; this.el.querySelector('.ohen').disabled = this.tN > 0; this.tC = (this.tC || 0) - dt; if (this.tC <= 0) { this.tC = 0.25; this.ciel_ = this.naCo(); this.kresli(); }
     }
+    if (this.cvic && !S.run) this.cvicne(0); // cvičné náboje neprežijú koniec jazdy
     if (this.ziv) for (const z of this.ziv) { z.stav.spat = Math.max(0, z.stav.spat - dt * 0.35); z.nastav(); if (!z.stav.spat) this.ziv.delete(z); }
     for (let i = this.S.length - 1; i >= 0; i--) { const s = this.S[i], a = s.p.clone(); s.t += dt; s.v.y -= G * dt; s.p.addScaledVector(s.v, dt); const n = this.narazi(a, s.p, s.od); if (n || s.t > LET) { this.h.scene.remove(s.m); this.S.splice(i, 1); if (n) this.dopad(s, n); continue; } s.m.position.copy(s.p); s.m.quaternion.setFromUnitVectors(V1.set(0, 0, 1), V2.copy(s.v).normalize()); }
     this.ob.krok(dt, noc); this.tM -= dt; if (this.tM <= 0) { this.tM = 0.4; const K = !this.on && S.run && !S.havaria && !S.start && this.kde(), je = !!K && this.h.volno() && this.zbrane(K.V).length > 0 && (K.cudzi || (Math.abs(S.v) < 0.05 && (S.view === 0 || S.view === 1))); if (this.b.hidden === je) this.b.hidden = !je; }
