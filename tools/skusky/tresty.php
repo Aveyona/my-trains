@@ -98,5 +98,19 @@ if ( $gv ) {
 	over( 'automatika pokračuje z miesta nehody', true, $r['misia'] && $pol > 0.3 && $pol < 0.55 ); echo '  v polovici cesty, poloha ' . round( $pol, 2 ) . "\n";
 	over( 'druhé hlásenie nestrhne znova', true, is_wp_error( rest( array( 'akcia' => 'zrazka', 'co' => 'auto' ) ) ) );
 } else { echo "Vlak na skúšku sa nenašiel\n"; }
+// vlak z misie bez cestovného poriadku odvezie po zavinenej nehode iný rušňovodič
+$V = array( 'e' => 100, 's' => 20, 'd' => 1, 'x' => 19.3, 'y' => 49.08, 'P' => array( array( 100, 1 ) ), 'voz' => array( 'EAS', 'EAS', 'R350Q1A' ), 'nl' => '999' );
+$odv = function ( $gvd, $vlak, $huk = 0, $druh = 'naklad' ) use ( $wpdb, $teraz ) {
+	novy(); $wpdb->query( 'DELETE FROM wp_mytn_vozne' ); $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'druh' => $druh, 'zac' => 1, 'ciel' => 2, 'km' => 20, 'stav' => 'ide', 'gvd' => $gvd, 'start' => $teraz() - 60000 ) );
+	rest( array( 'akcia' => 'zrazkazac', 'co' => 'auto', 'huk' => $huk, 'nad' => 0, 'cer' => 0 ) );
+	return array( rest( array( 'akcia' => 'zrazka', 'co' => 'auto', 'brz' => $huk, 'vlak' => $vlak ) ), mytn_vozne_teraz( $teraz() ) );
+};
+list( $r, $L ) = $odv( 0, $V ); $o = $L[0] ?? array( 'pos' => array( 0, 0, 0 ), 'voz' => array() );
+over( 'misijný vlak preberie iný rušňovodič', array( true, 1, 'EAS,EAS,R350', 30, true ), array( isset( $r['odvoz'] ) && $r['odvoz'] === $o['pos'][2], count( $L ), implode( ',', $o['voz'] ), (int) round( ( $o['pos'][0] - $teraz() ) / 1000 ), $r['misia'] ) ); echo '  do stanice ' . ( mytn_stanice_siet()[ $r['odvoz'] ][0] ?? 'žiadnej' ) . "\n";
+over( 'odovzdaný vlak si nikto nevezme', true, is_wp_error( rest( array( 'akcia' => 'voznevezmi', 'vozne' => $o['id'] ?? 0 ) ) ) );
+$wpdb->query( "UPDATE wp_mytn_vozne SET data = REPLACE( data, '" . $o['pos'][1] . "', '" . ( $teraz() - 10 ) . "' ), cas = cas - 300000" ); delete_transient( 'mytn_posunovac' ); $L = mytn_vozne_teraz( $teraz() );
+over( 'po odvoze stojí na bočnej koľaji', true, 1 === count( $L ) && empty( $L[0]['pos'] ) && empty( $L[0]['hav'] ) && $L[0]['e'] !== 100 );
+list( $r, $L ) = $odv( 0, $V, 1 ); over( 'nevinnému vlak ostane', array( false, 0 ), array( $r['vinny'], count( $L ) ) );
+list( $r, $L ) = $odv( 0, array( 'x' => 21.2 ) + $V ); over( 'vlak inde, než hráč stojí, server neuloží', array( true, 0, false ), array( $r['vinny'], count( $L ), isset( $r['odvoz'] ) ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );
