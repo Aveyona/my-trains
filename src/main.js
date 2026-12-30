@@ -79,6 +79,7 @@ import { VlastneDepa } from './vlastne-depa.js';
 import { MojeDepo } from './moje-depo.js';
 import { Herna } from './herna.js';
 import { Vchody } from './stanica-vnutri.js';
+import { nastavStanicneHodiny } from './stanicne-hodiny.js';
 import { Parkovanie } from './parkovanie.js';
 import { Zvierata } from './zvierata.js';
 import { Zverinec } from './zver.js';
@@ -288,6 +289,8 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   snd.vol = store.get('vol', 0.7); { const z = store.get('zvuky', {}); if (z.rych === undefined && z.upoz !== undefined) z.rych = z.upoz; Object.assign(snd.sk, z); }
 
   let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => { graf = new Grafikon(d); graf.bezMim = CFG.mimoriadne === 0; return graf; }).catch(() => null) : Promise.resolve(null);
+  /** hodiny a tabule na staniciach: vo voľnej jazde so zvolenou hodinou idú podľa nej, inak podľa skutočného času */
+  nastavStanicneHodiny({ net, graf: () => graf, trate: () => ai.trate, navest: (e) => world.navest.get(e), zmena: (id) => { const z = ai.ob.get(id) || (ai.server && ai.server.mam.get(id)); return z && z.povodne && z.nove ? z : null; }, hodina: () => (pocasie.real || (sel.hour === 'teraz' && S.sleduj !== 'zaznam') ? null : (S.hour + S.t / 3600 + 24) % 24) });
   let pohlad = null; let online = null; // hra s ostatnými, len pre prihlásených
   const addNet = (edges, d) => { land.add(world.add(edges, d)); };
   let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0, skusT = 0, zostava = 0, spojDo = 0;
