@@ -120,7 +120,7 @@ function mytn_biznis( $uid ) {
 		}
 	}
 	$s = fn( $k ) => (int) array_sum( array_column( $M, $k ) );
-	return array( 'maj' => $M, 'dni' => array_map( fn( $d, $x ) => array_merge( array( $d ), $x ), array_keys( $D ), $D ), 'spolu' => array( 'plat' => $s( 'plat' ), 'zar' => $s( 'zar' ), 'den' => $s( 'den' ), 'predaj' => $s( 'predaj' ) ), 'fin' => mytn_biz_fin( $uid ), 'nasob' => mytn_biz_nasob() );
+	return array( 'maj' => $M, 'dni' => array_map( fn( $d, $x ) => array_merge( array( $d ), $x ), array_keys( $D ), $D ), 'spolu' => array( 'plat' => $s( 'plat' ), 'zar' => $s( 'zar' ), 'den' => $s( 'den' ), 'predaj' => $s( 'predaj' ) ), 'fin' => mytn_biz_fin( $uid ), 'nasob' => mytn_biz_nasob(), 'banka' => function_exists( 'mytn_banka_kratko' ) ? mytn_banka_kratko( $uid ) : null );
 }
 
 // hra volá POST s kľúčom (X-WP-Nonce): bez neho WordPress prihláseného hráča nepozná a odpovie 401

@@ -12,7 +12,7 @@ add_action( 'admin_menu', function () {
 function mytn_ekonomika( $od, $do ) {
 	global $wpdb;
 	$p = $wpdb->prefix;
-	$o = array( 'plus' => array(), 'minus' => array(), 'dni' => array(), 'ucty' => array() );
+	$o = array( 'plus' => array(), 'minus' => array(), 'dni' => array(), 'ucty' => array(), 'banka' => array( 'plus' => 0, 'minus' => 0 ) );
 	for ( $t = new DateTimeImmutable( mytn_ms_datum( $od ), mytn_zona() ), $k = mytn_ms_datum( $do - 1 ); $t->format( 'Y-m-d' ) <= $k; $t = $t->modify( '+1 day' ) ) {
 		$o['dni'][ $t->format( 'Y-m-d' ) ] = array( 0, 0 );
 	}
@@ -20,7 +20,9 @@ function mytn_ekonomika( $od, $do ) {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT druh, FLOOR(cas / 3600000) h, SUM(IF(suma > 0, suma, 0)) a, SUM(IF(suma < 0, -suma, 0)) b FROM {$p}mytn_pohyby WHERE cas >= %d AND cas < %d" . mytn_bez_testerov() . ' GROUP BY druh, h', $od, $do ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$k = mytn_ms_datum( (int) $r->h * 3600000 );
 		foreach ( array( 'plus' => (int) $r->a, 'minus' => (int) $r->b ) as $s => $n ) {
-			if ( $n > 0 ) {
+			if ( 'pozicka' === $r->druh ) { // požičané nie je zárobok a vrátené nie je nákup
+				$o['banka'][ $s ] += $n;
+			} elseif ( $n > 0 ) {
 				$o[ $s ][ $r->druh ] = ( $o[ $s ][ $r->druh ] ?? 0 ) + $n;
 				if ( isset( $o['dni'][ $k ] ) ) {
 					$o['dni'][ $k ][ 'plus' === $s ? 0 : 1 ] += $n;
@@ -84,7 +86,7 @@ function mytn_admin_ekonomika() {
 		echo $e[ $k ] ? '' : '<tr><td>Zatiaľ nič</td></tr>';
 		echo '</tbody></table></div>';
 	}
-	echo '</div><div class="st-2">';
+	echo '</div>' . ( array_sum( $e['banka'] ) ? '<p>Pôžičky od banky sa do súčtov nerátajú: banka požičala ' . esc_html( mytn_rv_eur( $e['banka']['plus'] ) ) . ' a hráči jej splatili aj s úrokmi ' . esc_html( mytn_rv_eur( $e['banka']['minus'] ) ) . '.</p>' : '' ) . '<div class="st-2">';
 	foreach ( array( 'Zarobené a darované po dňoch', 'Minuté po dňoch' ) as $i => $t ) {
 		$G = array();
 		foreach ( $e['dni'] as $d => $x ) {
