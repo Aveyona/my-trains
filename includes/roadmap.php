@@ -66,6 +66,9 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.561.0', '30. 12. 2026', 'Nakladací stroj príde už v 125 staniciach (predtým v 102). Na začiatku misie vlak stojí pri koľaji, na ktorú sa stroj zmestí. Prepínač Piesok pribudol na pultoch radov 749, 751, 710, 720 a 721, na radoch 230 a 240 má tlačidlo piesku popis.' ),
+		array( '0.560.0', '30. 12. 2026', 'Kontrolky na pultoch všetkých rušňov svietia podľa skutočného stavu vlaku a v noci majú jemnú žiaru. Klik na kontrolku alebo prístroj povie, čo znamená.' ),
+		array( '0.559.0', '30. 12. 2026', 'Keď hra dlhšie ide pomaly, sama zníži kvalitu grafiky a oznámi to.' ),
 		array( '0.558.0', '30. 12. 2026', 'Zavinené nehody: o vrátenie preukazu sa dá požiadať priamo v hre. Správca má nový zoznam rušňovodičov s priepustkami, výnimkami, zákazmi, pokutami a odmenami. Tvrdý náraz pri posune je zavinená nehoda.' ),
 		array( '0.557.0', '30. 12. 2026', 'Po zavinenej nehode odvezie misijný vlak iný rušeň do najbližšej stanice.' ),
 		array( '0.556.0', '30. 12. 2026', 'Preteky Košice – Bratislava sú súťaž: za dokončenie 59 800 €, najrýchlejší do 31. 1. 2027 vyhrá 500 000 €. Upozornenie je v hlavnom menu. Opravený štart pretekov.' ),

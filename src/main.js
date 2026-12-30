@@ -1029,6 +1029,9 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     M('mapa').onclick = () => { menu.hidden = true; online.otvor(); }; naOnline = () => { menu.hidden = true; okno.hidden = false; karta.innerHTML = '<h2>Jazda online</h2><p>Hľadám vlaky podľa poriadku…</p>'; online.vstup(karta); }; naPreteky = () => { if (rv.stoj()) return; menu.hidden = true; okno.hidden = false; online.vstupPreteky(karta); };
     addEventListener('pagehide', () => online.koniec());
   }
+  radio.pripoj({ S, I, net, navest, ai, vlak, zaned, poruchy, zverT, udal, posunU, start, pocasie, store, esc, dist, cfg: CFG.hrac, celo: (sg) => celo(sg), toast: (t, c) => toast(t, c), odomkni: () => odomkni(), graf: () => graf, online: () => online,
+    meno: () => (S.online && online && online.cp && online.cp.cislo) || (model.cislo || '350 001').replace(/-\d$/, ''), st: () => (net.stations[sel.st] || {}).name || '', jazdi: () => S.run && menu.hidden && !depo.otv && !S.sleduj && !S.havaria,
+    ja: () => (net.raw ? [net.raw.lon + center.x / net.raw.kx, net.raw.lat - center.z / net.raw.ky] : null), vzdial: (x, y) => Math.hypot(net.X(x * 1e7) - center.x, net.Z(y * 1e7) - center.z), klud: () => !udal.bezi && !udal.vys && !neh.bezi && !nasl.bezi && zaned.d === null && !poruchy.d && !S.emerg && !(online && online.cp && online.cp.ponuka) });
   Vlak.spicka = () => spicka(sky.hour ?? 12);
   Vlak.rusen = (id) => lokoNova(null, id); let jazda = store.get('jazda', null); if (!jazda || !jazda.S || !jazda.P || Date.now() - jazda.t > 864e5 || jazda.ver !== CFG.trackVer) jazda = null; const obnovene = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type === 'reload' && jazda && !jazda.bezV && Date.now() - jazda.t < 12e4;
   if (jazda && (jazda.cp || jazda.plne) && !obnovene) { // online vlak počká 5 minút v stanici, potom ho prevezme automatika (includes/navrat.php)

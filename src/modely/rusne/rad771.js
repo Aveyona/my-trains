@@ -5,6 +5,7 @@ import { Builder } from '../../build.js';
 import { plocha, lano } from './plast.js';
 import { K as S } from './rad75x.js';
 import { CI, CH, AL, F, BG, kapota, zaluzia, zabradlie, spodok, pisar, kabinaVonku, zloz, reflektor, vnutro, opakovac } from './kapota.js';
+import {  } from '../../kontrolky.js';
 
 const L = 8.0, Y = 1.85, DY = 0.2, H = 0.83, ZE = 7.45, YV = 3.74, OS = -4.3, HK = 1.07, PIV = 4.33, KO = 0.525;
 const P = [[H, Y], [H, YV], [0.81, 3.92], [0.72, 4.09], [0.54, 4.23], [0.28, 4.32], [0, 4.35]],  ZP = OS - HK, ZK = OS + HK;
@@ -99,7 +100,7 @@ const stanoviste = (M) => ({ cab, p, PR, doska, gombik, tlac, paka, brzdic, bodM
     m.stlpec(Z1[0][1], 10, 72, 166, (d.i1 || 0) * 3 / 1000, 3, 3, 'kA'); m.stlpec(Z1[1][1], 10, 72, 166, d.ot / 100, 10, 5, '×100 ot'); m.stit('PRÚD', Z1[0][1], 187, 56, 8); m.stit('OTÁČKY', Z1[1][1], 187, 56, 8);
     const G = { olejb: [d.ol, { hi: 10, n: 5, u: 'bar', cer: 1.5 }, 'OLEJ BAR'], olejt: [d.tO, { hi: 120, n: 4, u: '°C', cer: 95 }, 'OLEJ °C'], voda: [d.tV, { hi: 120, n: 4, u: '°C', cer: 90 }, 'VODA °C'], vzduch: [d.vz, { hi: 16, n: 4, u: 'bar', cer: 9 }, 'VZDUCH'], palivo: [d.pal * 6, { hi: 6, n: 3, u: 'm³', cer: 0.6, tma: true }, 'PALIVO'], nabij: [d.bezi ? 34 : d.ziv ? -6 : 0, { hi: 120, lo: -60, n: 3, u: 'A', tma: true }, 'NABÍJ.'], valec: [d.pipe, { hi: 10, n: 5, u: 'bar', cer: 5, v2: d.cyl }, 'BRZDA'] }; for (const [id, x, y, r] of [...G1, ...G2]) { m.bud(x, y, r, G[id][0], { ...G[id][1], f: r > 40 ? 9.5 : 8.5 }); m.stit(G[id][2], x, y + r + 13, 62, 8); }
     m.bud(RY[0], RY[1], 90, d.v, { hi: 120, n: 6, u: 'km/h', cer: 90, f: 14, od: -240, roz: 300, uy: -0.36 }); m.box(RY[0] - 34, RY[1] + 36, 68, 20, m.col('#0b0c0d'), 3); m.T((d.km || 0).toFixed(1).replace('.', ',').padStart(6, '0'), RY[0], RY[1] + 47, 14, m.sv('#f0eee4')); m.stit('RÝCHLOMER', RY[0], 236, 84);
-    [['#e8331f', d.emerg, 'BRZDA'], ['#e8331f', d.ziv && !d.bezi, 'MOTOR'], ['#ffb02a', d.ziv && !d.bezi, 'NABÍJ.'], ['#f4f2ea', d.bezi, 'CHOD'], ['#e8331f', d.over, 'RÝCHL.']].forEach(([c, on, n], i) => { const x = U(-0.155 + i * 0.075); m.lampa(x, 224, 18, c, on); m.T(n, x, 254, 8.5, m.sv('#101112')); });
+    [['#e8331f', d.emerg, 'BRZDA'], ['#e8331f', d.ziv && !d.bezi, 'MOTOR'], ['#ffb02a', d.ziv && !d.bezi, 'NABÍJ.'], ['#f4f2ea', d.bezi, 'CHOD'], ['#e8331f', d.over, 'RÝCHL.']].forEach(([c, on, n], i) => { const x = U(-0.155 + i * 0.075); m.lampa(x, 224, 18, c, on, n); m.T(n, x, 254, 8.5, m.sv('#101112')); });
     m.box(U(1.09) - 48, 10, 96, 240, m.col('#131415'), 5); opakovac(m, d, U(1.09) - 20, 32, 11, 44); m.box(U(1.09) + 2, 92, 40, 34, '#140404', 2); m.T(d.ziv ? String(Math.round(d.lim || 0)) : '', U(1.09) + 22, 110, 20, d.over ? '#ff5a3a' : '#e8331f'); m.T('KM/H', U(1.09) + 22, 140, 9, m.sv('#eceade')); m.stit('ŠTART', U(0.955), 110, 52); m.stit('STOP', U(0.955), 222, 52); m.T(M.stare, U(1.27), 30, 12, m.sv('#17191a'), 'center', 700); m.tex.needsUpdate = true;
   };
   return { SX: 0.86, kresli, paky: { tah: cb(KX + 0.1, 0.14, KT - 0.12), smer: cb(KX, 0.21, KT), brzda: [BX - 0.08, BY + 0.05, BZ + 0.05] }, nazvy: {} };
