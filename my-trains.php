@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 0.559.0
+ * Version: 0.565.0
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '0.559.0';
+const MYTN_VERSION = '0.565.0';
 define( 'MYTN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYTN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -44,12 +44,14 @@ require_once MYTN_DIR . 'includes/zamknute.php';
 require_once MYTN_DIR . 'includes/zmena.php';
 require_once MYTN_DIR . 'includes/zaznam.php';
 require_once MYTN_DIR . 'includes/upozornenia.php';
+require_once MYTN_DIR . 'includes/vysielacka.php';
 require_once MYTN_DIR . 'includes/rozhodca.php';
 require_once MYTN_DIR . 'includes/trasa.php';
 require_once MYTN_DIR . 'includes/rebricek.php';
 require_once MYTN_DIR . 'includes/server.php';
 require_once MYTN_DIR . 'includes/mapy.php';
 require_once MYTN_DIR . 'includes/ucet.php';
+require_once MYTN_DIR . 'includes/tester.php';
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {

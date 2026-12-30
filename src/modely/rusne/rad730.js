@@ -6,6 +6,7 @@ import { plocha, lano } from './plast.js';
 import { podvozokM } from './podvozok.js';
 import { B as S } from './rad742.js';
 import { CI, CH, F, BG, kapota, zaluzia, zabradlie, spodok, pisar, kabinaVonku, zloz, reflektor, vnutro, vyssie, zdvihni, opakovac } from './kapota.js';
+import {  } from '../../kontrolky.js';
 
 const L = 6.35, LB = 7.0, Y = 1.5, H = 1.02, ZC = 6.22, D = 0.42, PAS = [2.14, 2.78]; // polovica rámu a dĺžky, ochodza, polovica šírky kapoty, čelo kapoty, o koľko je kabína vyššie než pri rade 742, žltý pás
 const P = [[H, Y], [H, 3.18], [0.93, 3.27], [0.4, 3.42], [0, 3.44]];
@@ -102,7 +103,7 @@ const pult730 = ({ cab, p, PR, doska, gombik, tlac, paka, brzdic, bodM, mat, ZA 
     const H1 = { olejb: [d.ol, { hi: 10, n: 5, u: 'bar', cer: 1.5 }, 'OLEJ BAR'], voda: [d.tV, { hi: 120, n: 4, u: '°C', cer: 90 }, 'VODA °C'], prud1: [(d.i1 || 0) * 2 / 1000, { hi: 1.5, n: 3, u: 'kA' }, 'PRÚD'], otacky: [d.ot / 100, { hi: 15, n: 3, u: '× 100', cer: 11.5 }, 'OTÁČKY'], nabij: [d.bezi ? 34 : d.ziv ? -6 : 0, { hi: 120, lo: -60, n: 3, u: 'A' }, 'NABÍJ.'], valec: [d.pipe, { hi: 10, n: 5, u: 'bar', cer: 5, v2: d.cyl }, 'BRZDA'], vzduch: [d.vz, { hi: 16, n: 4, u: 'bar', cer: 9 }, 'VZDUCH'] }; for (const [id, u, y, r] of G) { m.bud(U(u), y, r, H1[id][0], { ...H1[id][1], f: 9.5 }); m.stit(H1[id][2], U(u), y - r - 20, 62, 8); }
     for (const [n, u, v, hi, j] of [['OLEJ °C', 0.83, d.tO, 120, '°C'], ['PALIVO', 0.96, d.pal * 4, 4, 'm³']]) { const x = U(u), a = (-150 + 120 * Math.min(1, v / hi)) * Math.PI / 180; m.box(x - 40, 28, 80, 72, m.col('#1b1d1e'), 3); m.box(x - 35, 33, 70, 62, m.sv('#f0eee3'), 2); for (let i = 0; i <= 8; i++) { const q = (-150 + i * 15) * Math.PI / 180; m.ciara(x + Math.cos(q) * 40, 92 + Math.sin(q) * 40, x + Math.cos(q) * (i % 4 ? 46 : 50), 92 + Math.sin(q) * (i % 4 ? 46 : 50), i % 4 ? 1 : 2, m.sv('#202020')); } m.ciara(x, 90, x + Math.cos(a) * 42, 90 + Math.sin(a) * 42, 2.4, m.sv('#202020')); m.T(j, x + 22, 86, 9, m.sv('#202020')); m.stit(n, x, 114, 60, 8); }
     [['KONTROLA', 0.79], ['MAPA', 0.86], ['POHĽAD', 0.93], ['VSTAŤ', 1.0]].forEach(([n, u]) => m.stit(n, U(u), 246, 54, 7.5));
-    [['#e8331f', d.emerg, 'BRZDA'], ['#e8331f', d.ziv && !d.bezi, 'MOTOR'], ['#f4f2ea', d.bezi, 'CHOD'], ['#ffb02a', d.over, 'RÝCHL.']].forEach(([c, on, n], i) => { const x = U(1.095 + i * 0.066); m.lampa(x, 196, 13, c, on); m.stit(n, x, 226, 50, 7.5); });
+    [['#e8331f', d.emerg, 'BRZDA'], ['#e8331f', d.ziv && !d.bezi, 'MOTOR'], ['#f4f2ea', d.bezi, 'CHOD'], ['#ffb02a', d.over, 'RÝCHL.']].forEach(([c, on, n], i) => { const x = U(1.095 + i * 0.066); m.lampa(x, 196, 13, c, on, n); m.stit(n, x, 226, 50, 7.5); });
     m.box(U(1.4) - 32, 22, 64, 226, m.col('#131415'), 4); opakovac(m, d, U(1.4), 48, 13, 34); m.T(d.ziv ? String(Math.round(d.lim || 0)) : '', U(1.4), 218, 20, d.over ? '#ff5a3a' : '#e8331f'); m.T('KM/H', U(1.4), 237, 9, m.sv('#eceade'));
     { const x = U(1.59); m.box(x - 88, 26, 176, 92, m.col('#24282a'), 5); m.box(x - 80, 34, 160, 76, d.ziv ? m.mix('#9fc05a', 0.35 + m.br * 0.65, 0.05) : '#05080a', 3); if (d.ziv) { m.T(d.time + '  730', x - 74, 48, 13, '#16210c', 'left', 700); m.T((d.st || '').slice(0, 20), x - 74, 70, 12, '#16210c', 'left'); m.T(d.sd || d.gr || '', x - 74, 92, 12, '#16210c', 'left'); } m.T('ČKD  T 457.0', x, 160, 13, m.sv('#17191a'), 'center', 700); }
     m.tex.needsUpdate = true;
