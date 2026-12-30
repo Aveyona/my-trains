@@ -170,3 +170,9 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 
 ## Vypnuté hlasy
 - Vrava na stanici a vo vozni, rozhovory, smiech a deti pri domoch a štekot psa sú od 30. 12. 2026 vypnuté, majiteľovi zneli umelo. Zoznam je `VYPNUTE` v src/hlasy-zvierat.js. Zapnúť len so skutočnými nahrávkami, ktoré majiteľ schváli.
+
+## Korytnička (id u37 a t47)
+- U 37.0: `para: { koleso: 0.8, vyska: 1.24, sila: 0.8, pist: 1060 }` v src/hlasy.js, stroj počíta src/para.js ako pri 320.2, len vyššie, kratšie a tichšie. Koleso 800 mm a dva valce sú doložené (loco-info.com), výška zvuku a píšťaly je odhad.
+- Zvonec nie je: v prameňoch sa o ňom pri U 37.006 nič nenašlo.
+- T 47.0: motor 12 V 170 DR bez turba, 650 až 1 250 ot/min, najviac 40 alebo 50 km/h podľa čísla (atlaslokomotiv.net). Farba je podľa nahrávky 754, nahrávka T 47 sa nenašla. Húkačka je spoločná so starými radmi.
+- Skúška: `RUSEN=u37 node tools/skusky/para-zvuk.cjs priečinok jazda,pistala`, to isté s `RUSEN=t47`.
