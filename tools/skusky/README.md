@@ -360,3 +360,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 `domino.mjs [misia] [variácia] [priečinok na obrázky]`: Domino a ľudia v Karčiho misiách pri stojacom vlaku (vystúpi, obíde miesta, vráti sa, ľudia nastúpia a vystúpia) a druhý hráč v úlohe Domina. `SADA=laznicky`, `UL=xkar21,xkar33` len niektoré úlohy.
 - `herna-vstup.mjs` cez `server-hra.py`: dvaja cestujúci vojdú z nástupišťa v Ružomberku do herne a stavia, z iných staníc server nepustí.
+
+`bez-troleja.mjs`: trať bez troleja, ktorý rušeň hra požičia a čo povie riadok Teraz (bez prehliadača). `bez-troleja-hra.mjs [priečinok na obrázky]`: to isté v hre, obchádzka Martin-Sever, Martin, Priekopa a okno Jazdiť aj bez prúdu.
