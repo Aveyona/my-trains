@@ -21,7 +21,6 @@ const JEDN = { trak: 'menic', m: [80, 9.5, 0.55], vent: [980, 0.45, 288], komp: 
 const HLAS = {
   drezina: { sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // poháňa ju človek, motor nemá
   banik: { sila: 0, sum: 0, m: [90, 26, 0.9], hum: [50, 100, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 62 }, // batérie a jednosmerný motor: počuť len ozubenie
-  u37: { para: { koleso: 0.8 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] },
   3202: { para: { koleso: 1.04 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // parný rušeň, zvuk robí src/para.js
   u37: { para: { koleso: 0.8, vyska: 1.24, sila: 0.8, pist: 1060 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // malý úzkorozchodný parný rušeň U 37.0
   t47: { valce: 6, zlozky: K12V230, sila: 0.62, sum: 1.3, dol: [300, 600], klop: 0.9, turbo: [0, 0, 0], m: [74, 15, 0.7], vent: [700, 0.9, 150], komp: 62 }, // T 47.0: vidlicový dvanásťvalec 12 V 170 DR bez turba, 650 až 1 250 ot/min, elektrický prenos (atlaslokomotiv.net); farba podľa 754, iný dvanásťvalec sa nenašiel
