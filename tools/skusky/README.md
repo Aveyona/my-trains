@@ -44,6 +44,8 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `tresty.php`: pokuty, XP, trestné body, pozastavený preukaz a mazanie bodov na kóde servera. `php tools/skusky/tresty.php`, pár sekúnd. Základ (`server-zaklad.php`) má spoločný s `misie-server.php`.
 - `rusnovodici.mjs`: obrázky stránky Rušňovodiči z administrácie a skúška okna Preukaz rušňovodiča v hre. `node tools/skusky/rusnovodici.mjs /tmp/obr`, minúta; `HRA=0` len stránka správcu (`rusnovodici-strana.php`).
 - `tester.php`: skúšobné účty a prihlásenie kľúčom: bez kľúča je vstup vypnutý, kľúč nepustí iný účet ani účet s právami, obmedzenie pokusov, vynulovanie, rebríček bez testerov. `php tools/skusky/tester.php`, pár sekúnd.
+||||||| eec3978e
+- `stan-vlak.php` a `stan-vlak.py`: obsadená stanica. Prvá skúša pravidlá servera (prevzatie prázdneho vlaku, žiadosť o prisadnutie, odmietnutie, vypršanie), druhá to isté s dvomi hráčmi v prehliadači, asi dve minúty.
 - `rusnovodici.php`: žiadosť o vrátenie preukazu, priepustka, výnimka, zákaz jazdy online s varovaním, nehoda pri posune, pokuta a odmena od správcu. `php tools/skusky/rusnovodici.php`, pár sekúnd.
 - `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`.
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
@@ -104,3 +106,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vysielacka.mjs [priečinok]`: vysielačka. Príkazy a odpovede podľa stavu, hlásenia staníc, správy medzi vlakmi, písanie bez ovládania vlaku, na mobile voľná brzda. `BEZHRY=1` len pravidlá bez prehliadača (sekunda), `MOBIL=1` telefón, s priečinkom aj obrázky (asi pol minúty).
 - `vysielacka.php`: správy vysielačkou na serveri. Dosah, čistenie textu, limity, stlmenie, zákaz a nahlásenie.
 - `hlas.mjs`: hlas cez vysielačku. Balenie zvuku, pravidlá servera a skutočný prenos medzi dvomi prehliadačmi s umelým mikrofónom. `BEZHRY=1` len pravidlá. Asi desať sekúnd.
+
+## Húkačky a vysielačka
+- `hukacky.cjs priečinok [rady]`: húkačka cez zvuk hry: hlboký tón, vysoký (rýchle druhé stlačenie), oba a píšťala. Vypíše hlasitosť, dlhý tón zvonku mal pred 30. 12. 2026 −12 až −14 dB.
+- `radio-zvuk.cjs priečinok`: to isté hlásenie cez súčasný zvuk vysielačky a cez `src/radio-zvuk.js`.
