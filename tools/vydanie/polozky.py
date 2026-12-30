@@ -33,5 +33,5 @@ for q,l in zip(ks(T),T):
             m=slova(R[I[q]],kb[q],l)
             if m is None: print('POZOR zmenené oboma:',q[:70],'\n  MY:',R[I[q]][:1500],'\n  VETVA:',l[:1500]);zle=1
             else: R[I[q]]=m;print('zlúčené po slovách:',q[:70])
-    pr=q
+    pr=q if q in ko() else pr
 open(p,'w',encoding='utf-8',newline='').write(''.join(R));sys.exit(zle)
