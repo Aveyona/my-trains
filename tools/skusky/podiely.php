@@ -60,6 +60,19 @@ if ( ! function_exists( 'mytn_herna_prehry' ) ) {
 	$hz( array( 2 => 1000000 ) ); $wpdb->query( "DELETE FROM wp_mytn_pohyby WHERE raz LIKE 'stanice-%'" ); $pred = $ma(); $v = mytn_pod_prijem( 1 );
 	over( 'výplata so stropom, zapíše sa zvlášť a raz', array( $pred + $v, 1000, 0 ), array( $ma(), (int) $wpdb->get_var( "SELECT suma FROM wp_mytn_pohyby WHERE raz LIKE 'stanice-herna-1-%'" ), mytn_pod_prijem( 1 ) ) ); $HP = array();
 }
+// misie za podiel prídu hneď s kúpou, hra sa nenačítava znova; platí pre každú stanicu z MYTN_MISIE_PODIEL
+$mi = array(); foreach ( glob( MYTN_DIR . 'data/misie-{karci,mikulas}.json', GLOB_BRACE ) as $f ) { $mi = array_replace_recursive( $mi, json_decode( file_get_contents( $f ), true ) ); }
+update_option( 'mytn_misie_moje', mytn_misie_clean( $mi ) ); $hl = fn( $r, $I ) => array_values( array_intersect( array_column( $r['hlavne'] ?? array(), 'id' ), $I ) );
+$bez = array_diff( array_keys( MYTN_MISIE_PODIEL ), array_column( mytn_stanice_siet(), 0 ) ); if ( $bez ) { echo 'nie je v sieti: ', implode( ', ', $bez ), "\n"; }
+$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 5000000 WHERE user_id = 7' ); $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy, peniaze) VALUES (7, '{}', 5000000)" );
+foreach ( array_diff_key( MYTN_MISIE_PODIEL, array_flip( $bez ) ) as $s => $q ) {
+	$GLOBALS['UID'] = 7; $pred = $hl( mytn_misie_cfg(), $q['id'] ); $m = isset( mytn_pod_misijne()[ $s ] );
+	$r = $P( array( 'akcia' => $m ? 'misie' : 'kup', 'st' => $s, 'ks' => 1, 'cena' => $m ? mytn_pod_nast()['misie'] : array_column( mytn_pod_stanice(), null, 'n' )[ $s ]['c'] ), 7 );
+	$po = $hl( $r, $q['id'] ); $ot = array_column( array_filter( $r['misieStanic'] ?? array(), fn( $x ) => $s === $x['st'] && $x['ok'] ), 'id' );
+	over( "$s: misie sú v odpovedi na kúpu", array( array(), true, true ), array( $pred, in_array( $q['id'][0], $po, true ), in_array( $q['id'][0], $ot, true ) ) );
+	if ( 'niekto' === $q['kto'] ) { over( "$s: všetky misie", $q['id'], $po ); }
+	$wpdb->query( "DELETE FROM wp_mytn_podiely WHERE st = '$s'" ); $wpdb->query( "DELETE FROM wp_mytn_pod_vstupy WHERE st = '$s'" );
+}
 // podiel, ktorý odomkne misie: stanica sa do siete pridá len tu, keď tam ešte nie je
 if ( ! mytn_pod_misijne() ) { echo "Čierny Balog ešte nie je na trati, misie sa skúšajú s MISIE=1\n"; }
 else {
