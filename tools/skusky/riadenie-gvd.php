@@ -46,6 +46,7 @@ over( 'výpravca ho zdrží', 1, zasahy() );
 mytn_vlastne_uloz( array(), $now );
 over( 'po stiahnutí ho web ešte pozná (rozbehnutá jazda)', true, (bool) mytn_gvd( $id ) );
 $KTO = 2;
+update_option( 'mytn_server_viac', 1 );
 xp( 2, 9000 );
 $r = mytn_misia_rest( new WP_REST_Request( array( 'akcia' => 'prijat', 'nova' => 1, 'gvd' => $id, 'od' => 0, 'ob' => 1 ) ) );
 over( 'stiahnutý sa už prevziať nedá', 'Tento vlak je stiahnutý z trate, vyber iný.', is_wp_error( $r ) ? $r->m : '' );
@@ -72,5 +73,21 @@ over( 'správca ho stiahne', array( $gvd ), array_column( mytn_stiahnute( $now )
 sync( 3, 'dispecer', $st );
 over( 'druhý raz sa nezapíše', 1, count( mytn_stiahnute( $now ) ) );
 over( 'stiahnutý je medzi vlakmi, ktoré nejazdia', true, in_array( $gvd, array_column( mytn_nejazdia( $now ), 0 ), true ) );
+// prednosť pri výhybkách: najväčší podiel v stanici
+foreach ( array( array( 1, 1, 10 ), array( 2, 2, 20 ), array( 3, 2, 30 ) ) as $q ) { $wpdb->insert( mytn_pod_tab(), array( 'st' => 'Vrútky', 'c' => $q[0], 'user_id' => $q[1], 'plat' => 1, 'cas' => $q[2] ) ); }
+update_option( 'mytn_server_viac', 1 );
+xp( 2, 9000 );
+function plan_st( $u, $pl, $rez = 'dispecer' ) { global $KTO; $KTO = $u; return mytn_sync( new WP_REST_Request( array( 'rezim' => $rez, 'od' => 0, 'poslat' => array(), 'pl' => $pl ) ) )->data['prv']; }
+$q = plan_st( 1, 'Vrútky' );
+over( 'výpravca vidí, kto má prednosť, a že tam nie je', array( 'Vrútky', 2, false ), array( $q['pl'], $q['id'], $q['tu'] ) );
+plan_st( 2, 'Žilina' );
+over( 'majiteľ podielu v inej stanici sa neráta', false, plan_st( 1, 'Vrútky' )['tu'] );
+over( 'majiteľ podielu dostane svoju prednosť, aj keď stanicu ešte neovláda', array( 2, true ), array_values( array_intersect_key( plan_st( 2, 'Vrútky' ), array( 'id' => 1, 'tu' => 1 ) ) ) );
+over( 'ostatní vidia, že prišiel', true, plan_st( 1, 'Vrútky' )['tu'] );
+plan_st( 2, '', 'mapa' );
+over( 'keď skončí s riadením, prednosť neplatí', false, plan_st( 1, 'Vrútky' )['tu'] );
+over( 'stanica bez podielov', null, plan_st( 1, 'Žilina' ) );
+over( 'mimo riadenia sa nič neposiela', null, plan_st( 1, 'Vrútky', 'mapa' ) );
+over( 'bez otvoreného plánu tiež nie', null, plan_st( 1, array( 'x' ) ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

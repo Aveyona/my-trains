@@ -24,7 +24,8 @@ class DB {
 	function prepare( $q, ...$a ) { $a = isset( $a[0] ) && is_array( $a[0] ) ? $a[0] : $a; $i = 0; return preg_replace_callback( '/%([dsf])/', function ( $m ) use ( &$i, $a ) { $v = $a[ $i++ ]; return 's' === $m[1] ? $this->p->quote( (string) $v ) : ( 'd' === $m[1] ? (int) $v : (float) $v ); }, $q ); }
 	function query( $q ) { $q = str_replace( array( 'INSERT IGNORE', 'UPDATE IGNORE', 'START TRANSACTION' ), array( 'INSERT OR IGNORE', 'UPDATE OR IGNORE', 'BEGIN' ), $q ); try { return $this->p->exec( $q ); } catch ( Exception $e ) { return $this->zle( $e, $q ); } }
 	function zle( $e, $q ) { if ( ! str_contains( $e->getMessage(), 'no such table' ) && ! str_contains( $e->getMessage(), 'already exists' ) ) { echo 'SQL: ', $e->getMessage(), ' ', substr( $q, 0, 160 ), "\n"; } return false; }
-	function get_results( $q ) { try { return $this->p->query( $q )->fetchAll( PDO::FETCH_OBJ ); } catch ( Exception $e ) { $this->zle( $e, $q ); return array(); } }
+	function esc_like( $t ) { return addcslashes( $t, '_%\\' ); }
+	function get_results( $q ) { if ( str_starts_with( $q, 'SHOW ' ) ) { return array(); } try { return $this->p->query( $q )->fetchAll( PDO::FETCH_OBJ ); } catch ( Exception $e ) { $this->zle( $e, $q ); return array(); } }
 	function get_row( $q ) { return $this->get_results( $q )[0] ?? null; }
 	function get_var( $q ) { $r = $this->get_row( $q ); return $r ? array_values( (array) $r )[0] : null; }
 	function get_col( $q ) { return array_map( fn( $r ) => array_values( (array) $r )[0], $this->get_results( $q ) ); }
@@ -48,6 +49,7 @@ function set_transient( $k, $v ) { global $TR; $TR[ $k ] = $v; return true; }
 function delete_transient( $k ) { global $TR; unset( $TR[ $k ] ); return true; }
 if ( ! function_exists( 'get_current_user_id' ) ) { function get_current_user_id() { return 1; } }
 function get_userdata( $u ) { return (object) array( 'ID' => $u, 'display_name' => $GLOBALS['MENA'][ $u ] ?? 'Hráč ' . $u, 'user_login' => 'h' . $u, 'user_registered' => $GLOBALS['REG'][ $u ] ?? '2027-01-05 10:00:00' ); }
+function cache_users( $u ) {}
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 function wp_json_encode( $x, $f = 0 ) { return json_encode( $x, $f ); }
 function __return_true() { return true; }
@@ -67,7 +69,7 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier vojna karci drezina-misie sypky farmy zlato bane priemysel bana-misie biznis' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier vojna karci drezina-misie sypky farmy zlato bane priemysel bana-misie banka biznis' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {
