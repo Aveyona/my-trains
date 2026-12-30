@@ -211,7 +211,7 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 /* hlášky vľavo pod vysielačkou */
 #mytn-app.mt-lavo :is(.mt-radio,.mt-radio.sama,.mt-ud,.mt-nova,.mt-toast){left:10px;right:auto;bottom:auto;transform:none;width:300px;max-width:calc(100vw - 110px);box-sizing:border-box}
 #mytn-app.mt-lavo .mt-toast{width:auto;max-width:min(300px,calc(100vw - 110px));text-align:left;font-size:14px;line-height:1.35;padding:9px 13px}#mytn-app.mt-lavo .mt-toast:not(.on){pointer-events:none}
-#mytn-app.mt-lavo .mt-nova{width:auto;font-size:14px;padding:9px 13px}#mytn-app.mt-lavo .mt-ud{font-size:13.5px;padding:9px 12px}#mytn-app.mt-lavo .mt-radio{max-height:min(420px,calc(100% - 80px))}
+#mytn-app.mt-lavo .mt-nova{display:none}#mytn-app.mt-lavo .mt-ud{font-size:13.5px;padding:9px 12px}#mytn-app.mt-lavo .mt-radio{max-height:min(420px,calc(100% - 80px))}
 @media (max-width:700px){#mytn-app.mt-lavo :is(.mt-radio,.mt-radio.sama,.mt-ud){width:calc(100vw - 200px)}#mytn-app.mt-lavo :is(.mt-nova,.mt-toast){max-width:calc(100vw - 200px)}}
 
 /* hlavné menu: Nočná stanica */

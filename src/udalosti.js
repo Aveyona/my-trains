@@ -49,7 +49,9 @@ export class Udalosti {
   /** v stanici st sa ešte rieši udalosť alebo sa posiela jej výsledok, misia na ňu v cieli počká */
   caka(st) { return !!this.odos || !!(this.u && this.u.faza !== 'ponuka' && this.u.st === st); }
   /** prerušený krok misie príde znova */
-  zahod() { if (this.u && this.u.kr) this.u.kr.s = ''; this.u = null; }
+  /** vysielačka prestane hovoriť o úlohe, ktorá sa skončila */
+  ticho() { if (this.h.ticho) this.h.ticho(); }
+  zahod() { this.ticho(); if (this.u && this.u.kr) this.u.kr.s = ''; this.u = null; }
   /** krok misie: keď hráč prešiel svoj diel trasy, príde ďalšia úloha po poradí; vráti true, kým nejaká ostáva */
   krokMisie() {
     const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const { S } = this.h, od = (n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
@@ -77,18 +79,19 @@ export class Udalosti {
     if (this.pytaCh) { vyber(u.ch, i); this.kresli(1); return true; }
     if (u.faza === 'stoji' && u.pyta) { const v = u.q.volba[i + 1]; u.pyta = 0; if (v[1]) { u.treba += v[1]; u.bonus = v[2] || 0; this.h.zasah.posila(); } this.kresli(1); return true; } return false;
   }
-  koniec(text, trieda) { const u = this.u; if (!u) return; this.u = null; this.dal = 260 + Math.random() * 240; this.jazda = 0; if (u.pri && trieda) this.h.prestup(u.pri, u.st, trieda === 'ok'); if (u.kr) { u.kr.s = trieda === 'ok' ? 'ok' : 'zle'; this.h.zmena(); } this.vys = { n: u.n, text, trieda, t: this.T + 9 }; this.kresli(1); }
+  koniec(text, trieda) { const u = this.u; if (!u) return; if (trieda !== 'ok') this.ticho(); /* pri splnení zaznie už len záver */ this.u = null; this.dal = 260 + Math.random() * 240; this.jazda = 0; if (u.pri && trieda) this.h.prestup(u.pri, u.st, trieda === 'ok'); if (u.kr) { u.kr.s = trieda === 'ok' ? 'ok' : 'zle'; this.h.zmena(); } this.vys = { n: u.n, text, trieda, t: this.T + 9 }; this.kresli(1); }
   /** krok, ktorý sa nepodaril nie vinou hráča, sa do bonusu neráta */
   nevina(kr) { if (kr) { kr.s = 'nic'; this.h.zmena(); } }
   neuspech(text) { this.h.zasah.odidi(false); this.h.snd.beep(300, 0.4); this.koniec(text, 'zle'); }
   async uspech() { this.odos = (this.odos || 0) + 1; try { await this.odmena(); } finally { this.odos = Math.max(0, this.odos - 1); } }
   async odmena() {
-    const u = this.u, q = u.q, text = nah(u.bonus && q.konceB ? q.konceB : q.konce); this.h.zasah.odidi(!!q.podozrivy); this.h.radio(q.kto, text + ' Môžete pokračovať.'); this.koniec(text, 'ok'); const v = this.vys; if (!(await u.ok)) { this.nevina(u.kr); v.odm = 'Bez odmeny: ' + (u.chyba || 'server neodpovedal'); this.kresli(1); return; }
+    const u = this.u, q = u.q, text = nah(u.bonus && q.konceB ? q.konceB : q.konce); this.h.zasah.odidi(!!q.podozrivy); this.ticho(); this.h.radio(q.kto, text + ' Môžete pokračovať.'); this.koniec(text, 'ok'); const v = this.vys; if (!(await u.ok)) { this.nevina(u.kr); v.odm = 'Bez odmeny: ' + (u.chyba || 'server neodpovedal'); this.kresli(1); return; }
     let r = null, ch = ''; for (let i = 0; i < 4 && !r; i++) { if (i) await new Promise((z) => setTimeout(z, 2500)); try { r = await this.h.api({ akcia: 'udalost', typ: u.k, bonus: u.bonus ? 1 : 0 }); } catch (e) { ch = e.message; } } v.odm = r ? `+${suma(r.peniaze)}, +${r.xp} XP, +${r.body} bodov` : 'Bez odmeny: ' + ch; if (!r) this.nevina(u.kr); v.t = this.T + 9; if (r) { this.h.snd.beep(990, 0.2); if (!q.bezc) this.h.posun(); } this.kresli(1);
   }
   krok(dt) {
     this.T += dt; /* vlastné hodiny: herný čas sa online zosúlaďuje so skutočným */ const { S, net, center } = this.h, u = this.u; if (!S.run || S.sleduj || S.havaria) { if (u || this.vys) { this.zahod(); this.vys = null; this.el.hidden = true; this.h.zasah.reset(); } return; }
     if (!u) { if (this.vys && this.T > this.vys.t) { this.vys = null; this.el.hidden = true; } if (Math.abs(S.v) > 6) this.jazda += dt; if (this.krokMisie()) return; if (this.jazda > this.dal && !this.vys && this.h.zap()) { const P = this.h.pridelene(), i = P.findIndex((k) => UDALOSTI[k] && !(this.bezP && PREKAZKY.includes(k)) && this.vyvolaj(k)); if (i >= 0) P.splice(i, 1); else if (!this.vyvolaj()) this.dal = this.jazda + 15; } return; }
+    if (u.kr && this.h.kroky && !this.h.kroky()) { /* hlavná misia sa medzitým skončila alebo ju hráč zrušil */ this.zahod(); this.vys = null; this.jazda = 0; this.el.hidden = true; this.h.zasah.reset(); if (this.h.trat.s) this.h.trat.zrus(); return; }
     if (u.sc) { const s = u.sc, w = s.vys; u.d = s.d; if (w) return w.ok ? void this.uspech() : this.neuspech(w.text); if (this.h.trat.s !== s) { /* vlak odbočil inam, krok misie príde znova */ this.zahod(); this.jazda = 0; this.el.hidden = true; return; } this.kresli(); return; }
     if (u.cas !== undefined && this.h.kriz) { const z = this.h.kriz(); /* státie pred protiidúcim vlakom nie je vina hráča */ if (u.kz !== undefined && z > u.kz) { if (u.pri) u.stal = 1; else u.cas += (z - u.kz) / 1000; } u.kz = z; }
     const q = u.q, v = Math.abs(S.v), kmh = v * 3.6, stoji = v < 0.05; if (u.faza === 'ponuka') { if (this.T - u.od > 40) return this.koniec(q.bocna ? 'Neodpovedal si, misiu dostane iný vlak.' : 'Neodpovedal si, vybaví to sprievodca.', ''); this.kresli(); return; }
