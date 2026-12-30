@@ -163,5 +163,7 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 
 ## Nehody (src/naraz-zvuk.js, majiteľ schválil)
 - `snd.naraz(sila, { vozne })`, `plech`, `vykolajenie({ dlzka })`, `prevratenie`, `zasah`, všetky berú aj `sila, d, smer, vpred`. Volá ich vlákno nárazov tam, kde sa vec stane v obraze.
+- Úsporný režim (`snd.usp`, najviac 26 zvukov naraz) hrá z každého zvuku len hlavné časti, aby sa pri veľkej zrážke zmestilo aj vykoľajenie a prevrátenie.
+- Pri vlastnej nehode hrajú len tieto zvuky. `vykolajenie` v src/technika.js ostalo pre nehody iných hráčov.
 - Všetky idú cez spoločný výstup, ktorý sa mäkko nasýti, aby veľká zrážka nepraskala. Skúška: `para-zvuk.cjs priečinok nehoda,naraz,kolaj,zasah`.
 - Vzor: náraz nákladných vozňov (freesound 75303) a filmové nárazy plechu (675850, 237375). Nahrávka skutočnej zrážky vlakov nebola, zvyšok je odhad.

@@ -9,7 +9,7 @@ $CAS = 1000000 * 45000; // skúška si čas kôl posúva sama
 function mytn_herna_cas() { return $GLOBALS['CAS']; }
 $KDE = null;
 function mytn_cestujuci_kde( $u ) { return $GLOBALS['KDE']; }
-require __DIR__ . '/server-zaklad.php';
+require __DIR__ . '/server-zaklad.php'; require __DIR__ . '/herna-pozvanky.php';
 if ( ! function_exists( 'mytn_herna_rest' ) ) { require MYTN_DIR . 'includes/herna.php'; }
 $MA = getenv( 'MYSQL' );
 class Maria extends DB {
@@ -39,6 +39,12 @@ $KDE = 'Kraľovany'; over( 'pešo v inej stanici', true, str_contains( $P( array
 $KDE = 'Ružomberok'; over( 'pešo v Ružomberku', 5000, $P( array( 'akcia' => 'vstup' ) )['zvysok'] );
 $KDE = null; over( 'server polohu nevie, dnu nepustí', true, str_contains( $P( array( 'akcia' => 'vstup' ), 2 ), 'Server nevie' ) ); $KDE = 'Ružomberok'; $P( array( 'akcia' => 'vstup' ), 2 ); $P( array( 'akcia' => 'vstup' ), 3 );
 $P( array( 'akcia' => 'odchod' ), 3 ); over( 'po odchode sa staviť nedá', 'Najprv vojdi do herne dverami v stanici Ružomberok.', $S( array( 'cervena' => 100 ), 3 ) ); $P( array( 'akcia' => 'vstup' ), 3 );
+// pozvánky: 1 je v herni, 4 v hre, 5 mimo hry
+$P( array( 'akcia' => 'vstup' ) ); $sp = fn( $t, $k ) => $GLOBALS['wpdb']->get_row( "SELECT * FROM wp_mytn_spravy WHERE typ = '$t' AND komu = $k ORDER BY id DESC LIMIT 1" ); $poz = fn( $k, $u = 1 ) => $P( array( 'akcia' => 'pozvi', 'komu' => $k ), $u ); $odp = fn( $id, $u, $ano, $hned = 0 ) => $P( array( 'akcia' => 'odpoved', 'pozvanka' => (int) $id, 'ano' => $ano, 'hned' => $hned ), $u );
+$wpdb->query( 'INSERT INTO wp_mytn_hraci (user_id, cas, data) VALUES (4, ' . ( (int) ( microtime( true ) * 1000 ) + 100000 ) . ", '{}')" );
+over( 'pozýva len ten, kto je v herni', true, str_contains( $poz( 4, 5 ), 'Najprv vojdi' ) ); over( 'seba nepozve', 'Tohto hráča nemožno pozvať.', $poz( 1 ) ); over( 'hráč mimo hry', true, str_contains( $poz( 5 ), 'nie je v hre' ) ); over( 'pozvánka odišla', array( 'ok' => true ), $poz( 4 ) ); over( 'druhá hneď po nej nie', 'Tohto hráča si už pozval. Znova ho môžeš pozvať o 15 min.', $poz( 4 ) );
+$id = $sp( 'herpozvi', 4 )->id; over( 'cudziu neprijme', 'Pozvánka už neplatí.', $odp( $id, 2, 1 ) ); over( 'prijme aj ten, kto v herni nie je', array( 'ok' => true ), $odp( $id, 4, 1, 1 ) ); over( 'druhý raz nie', 'Pozvánka už neplatí.', $odp( $id, 4, 1 ) ); over( 'pozývajúci dostane odpoveď', array( 4, '1' ), array( (int) $sp( 'herano', 1 )->od, $sp( 'herano', 1 )->text ) ); over( 'ani po odpovedi ho hneď nepozve znova', true, str_contains( $poz( 4 ), 'už pozval' ) );
+$TR = array(); $poz( 4 ); $odp( $sp( 'herpozvi', 4 )->id, 4, 0 ); over( 'odmietnutie', 4, (int) $sp( 'hernie', 1 )->od ); update_user_meta( 4, 'mytn_stlmeni', ',1,' ); $TR = array(); over( 'kto ma stlmil, toho nepozvem', 'Tohto hráča nemožno pozvať.', $poz( 4 ) ); delete_user_meta( 4, 'mytn_stlmeni' ); $TR = array( 'mytn_herpozvy_1' => 10 ); over( 'strop za hodinu', true, str_contains( $poz( 4 ), 'priveľa' ) ); $TR = array(); $P( array( 'akcia' => 'vstup' ), 2 ); over( 'kto je v herni, toho nepozýva', true, str_contains( $poz( 2 ), 'už v herni je' ) );
 // výplaty a neplatné stávky
 $zl = array(); foreach ( array_merge( array_map( fn( $n ) => 'n' . $n, range( 0, 36 ) ), array( 't1', 't2', 't3', 's1', 's2', 's3', 'cervena', 'cierna', 'parne', 'neparne', 'male', 'velke' ) ) as $p ) { $s = 0; for ( $n = 0; $n < 37; $n++ ) { $s += mytn_herna_nasobok( $p, $n ); } if ( 36 !== $s ) { $zl[ $p ] = $s; } }
 over( 'každé pole má súčet výplat 36 z 37', array(), $zl );
