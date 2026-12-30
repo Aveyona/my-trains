@@ -14,9 +14,9 @@ export const ZETONY = [[10, 0xd9d4c6], [50, 0xb3322c], [100, 0x2b5aa3], [500, 0x
 const PI = Math.PI, SX = 4.2, SZ = 3.6, STROP = 3.6, OKNA = [[2.95, 1.3, 3], [0, 2.3, 4], [-2.95, 1.3, 3]], OD = 0.6, DO = 2.7; // okná: stred, šírka, počet krídel; spodok a vrch nad podlahou
 const VY = 0.8, L0 = 0.47, Z0 = -0.52, NU = 0.12, ST = 0.125, RI = 0.165, PO = 0.12; // plátno: výška, ľavý okraj, bližší okraj, šírka nuly, stĺpca, riadka a poľa pod číslami
 const KX = 1.02, KZ = -0.02, KR = 0.41; // stred a polomer kolesa
-const sten = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, ...o });
-const obr = (w, h, f, op) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (op) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...op); } return t; };
-const nah = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+export const sten = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, ...o });
+export const obr = (w, h, f, op) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (op) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...op); } return t; };
+export const nah = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
 /** polia na plátne: kľúč stávky => [vľavo, zdola, šírka, výška] v metroch od ľavého bližšieho rohu */
 export const POLIA = (() => {
@@ -45,14 +45,14 @@ function cisla(g, w) { // prstenec s číslami zhora, číslo KOLESO[0] smeruje 
 }
 /** pás s motívom vyrezávaného štítu stanice */
 function pas(g, w, h) { g.fillStyle = '#25558f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2; i++) { const x = w * (0.25 + i * 0.5), y = h / 2; for (let k = 0; k < 4; k++) { const a = k * PI / 2 + i * PI / 4; g.fillStyle = '#e8d672'; g.beginPath(); g.ellipse(x + Math.cos(a) * h * 0.2, y + Math.sin(a) * h * 0.2, h * 0.19, h * 0.09, a, 0, 7); g.fill(); } g.fillStyle = '#a03a2c'; g.beginPath(); g.arc(x, y, h * 0.09, 0, 7); g.fill(); g.fillStyle = '#2a211c'; g.fillRect(w * i * 0.5 - h * 0.06, 0, h * 0.12, h); } g.fillStyle = '#2a211c'; g.fillRect(w - h * 0.06, 0, h * 0.06, h); g.fillRect(0, 0, w, h * 0.1); g.fillRect(0, h * 0.9, w, h * 0.1); }
-function parkety(g, w) { const r = nah(31), a = w / 4, s = w / 16; g.fillStyle = '#5a3a22'; g.fillRect(0, 0, w, w); for (let j = -1; j < 5; j++) for (let i = -1; i < 5; i++) for (let k = 0; k < 4; k++) for (const o of [0, 1]) { const v = 0.8 + r() * 0.34; g.fillStyle = `rgb(${142 * v | 0},${92 * v | 0},${54 * v | 0})`; const x = i * a, y = j * a; if ((i + j + 10) % 2 === o) o ? g.fillRect(x + 1, y + k * s + 1, a - 2, s - 2) : g.fillRect(x + k * s + 1, y + 1, s - 2, a - 2); } }
-function vyhlad(g, w, h, noc) { // odhad: kopce a stromy za prednádražím, bez konkrétnych domov
+export function parkety(g, w) { const r = nah(31), a = w / 4, s = w / 16; g.fillStyle = '#5a3a22'; g.fillRect(0, 0, w, w); for (let j = -1; j < 5; j++) for (let i = -1; i < 5; i++) for (let k = 0; k < 4; k++) for (const o of [0, 1]) { const v = 0.8 + r() * 0.34; g.fillStyle = `rgb(${142 * v | 0},${92 * v | 0},${54 * v | 0})`; const x = i * a, y = j * a; if ((i + j + 10) % 2 === o) o ? g.fillRect(x + 1, y + k * s + 1, a - 2, s - 2) : g.fillRect(x + k * s + 1, y + 1, s - 2, a - 2); } }
+export function vyhlad(g, w, h, noc) { // odhad: kopce a stromy za prednádražím, bez konkrétnych domov
   const o = g.createLinearGradient(0, 0, 0, h); (noc ? ['#0a1220', '#1a2638'] : ['#9fb9d2', '#e6e9e6']).forEach((c, i) => o.addColorStop(i, c)); g.fillStyle = o; g.fillRect(0, 0, w, h); const r = nah(77);
   for (const [y, v, c] of [[0.4, 0.13, noc ? '#0f1824' : '#8397a4'], [0.52, 0.09, noc ? '#0b131c' : '#5f7672']]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= 80; i++) { const u = i / 80; g.lineTo(u * w, h * (y - v * (0.55 * Math.sin(u * 5.2 + y * 9) + 0.3 * Math.sin(u * 13 + 2) + 0.08 * Math.sin(u * 41)))); } g.lineTo(w, h); g.fill(); }
   g.fillStyle = noc ? '#0d141a' : '#e4e8ea'; g.fillRect(0, h * 0.72, w, h); for (let i = 0; i < 150; i++) { const x = r() * w, v = h * (0.045 + r() * 0.06), y = h * (0.7 + r() * 0.05); g.fillStyle = noc ? '#070d10' : ['#3e5147', '#4a5b4d', '#35483f'][i % 3]; g.beginPath(); g.moveTo(x, y - v); g.lineTo(x + v * 0.26, y); g.lineTo(x - v * 0.26, y); g.fill(); }
   if (noc) for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,${190 + r() * 40 | 0},120,${0.5 + r() * 0.5})`; g.beginPath(); g.arc(r() * w, h * (0.6 + r() * 0.2), 2.5 + r() * 2, 0, 7); g.fill(); }
 }
-function napis(g, w, h) { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${h * 0.86}px BarlowC, Arial Narrow, sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${h * 0.12}px`; g.fillStyle = '#ffe2a0'; g.fillText('DISRESPECT', w / 2 + h * 0.06, h * 0.55); }
+export function napis(g, w, h) { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${h * 0.86}px BarlowC, Arial Narrow, sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${h * 0.12}px`; g.fillStyle = '#ffe2a0'; g.fillText('DISRESPECT', w / 2 + h * 0.06, h * 0.55); }
 
 export class Izba {
   constructor(noc) {

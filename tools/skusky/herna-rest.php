@@ -4,7 +4,7 @@ function get_current_user_id() { return 1; }
 function user_can( $u, $p ) { return false; }
 ob_start(); require __DIR__ . '/server-zaklad.php';
 if ( ! function_exists( 'mytn_herna_rest' ) ) { require MYTN_DIR . 'includes/herna.php'; }
-mytn_herna_install(); $wpdb->query( 'CREATE UNIQUE INDEX h1 ON wp_mytn_herna (user_id)' ); $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES (1, '{}')" ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100000' ); mytn_pod_pridaj( 'Ružomberok', 1, 1, 100 ); ob_end_clean();
+mytn_herna_install(); $wpdb->query( 'CREATE UNIQUE INDEX h1 ON wp_mytn_herna (user_id)' ); $wpdb->query( 'CREATE UNIQUE INDEX h2 ON wp_mytn_herna_dni (den, user_id)' ); $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES (1, '{}')" ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100000' ); ob_end_clean();
 while ( false !== ( $l = fgets( STDIN ) ) ) {
 	$b = json_decode( $l, true );
 	if ( isset( $b['sql'] ) ) { $wpdb->query( $b['sql'] ); echo "{}\n"; continue; }

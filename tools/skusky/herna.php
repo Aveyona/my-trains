@@ -1,17 +1,15 @@
 <?php
-// Herňa v Ružomberku na serveri: vstup len s podielom, stropy, výplaty všetkých polí, súčet pohybov, stávka na vlak. php tools/skusky/herna.php
+// Herňa v Ružomberku na serveri: vstup pre každého, prehry pre majiteľov stanice, stropy, výplaty všetkých polí, súčet pohybov, stávka na vlak. php tools/skusky/herna.php
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
 function user_can( $u, $p ) { return false; }
 require __DIR__ . '/server-zaklad.php';
 if ( ! function_exists( 'mytn_herna_rest' ) ) { require MYTN_DIR . 'includes/herna.php'; }
-mytn_herna_install(); $wpdb->query( 'CREATE UNIQUE INDEX h1 ON wp_mytn_herna (user_id)' ); $wpdb->query( 'CREATE UNIQUE INDEX p1 ON wp_mytn_podiely (st, c)' );
+mytn_herna_install(); $wpdb->query( 'CREATE UNIQUE INDEX h1 ON wp_mytn_herna (user_id)' ); $wpdb->query( 'CREATE UNIQUE INDEX h2 ON wp_mytn_herna_dni (den, user_id)' ); $wpdb->query( 'CREATE UNIQUE INDEX p1 ON wp_mytn_podiely (st, c)' );
 $P  = function ( $b, $u = 1 ) { $GLOBALS['UID'] = $u; $r = mytn_herna_rest( new WP_REST_Request( $b ) ); return is_wp_error( $r ) ? $r->m : $r; };
 $ma = fn( $u = 1 ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $h  = fn( $c ) => $wpdb->get_var( "SELECT $c FROM wp_mytn_herna WHERE user_id = 1" );
 foreach ( array( 1, 2 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 1000000 WHERE user_id = $u" ); }
-over( 'bez podielu nevojde', 'Do herne môže len hráč s podielom v stanici Ružomberok.', $P( array( 'akcia' => 'stav' ), 2 ) );
-mytn_pod_pridaj( 'Ružomberok', 1, 1, 100 );
-over( 's podielom vojde', array( 5000, array() ), array( $P( array( 'akcia' => 'stav' ) )['zvysok'], $P( array( 'akcia' => 'stav' ) )['tipy'] ) );
+over( 'vojde každý, aj bez podielu', array( 5000, array() ), array( $P( array( 'akcia' => 'stav' ), 2 )['zvysok'], $P( array( 'akcia' => 'stav' ) )['tipy'] ) );
 // výplaty: každé pole vracia hráčovi v priemere 36/37 vkladu
 $zl = array(); foreach ( array_merge( array_map( fn( $n ) => 'n' . $n, range( 0, 36 ) ), array( 't1', 't2', 't3', 's1', 's2', 's3', 'cervena', 'cierna', 'parne', 'neparne', 'male', 'velke' ) ) as $p ) { $s = 0; for ( $n = 0; $n < 37; $n++ ) { $s += mytn_herna_nasobok( $p, $n ); } if ( 36 !== $s ) { $zl[ $p ] = $s; } }
 over( 'každé pole má súčet výplat 36 z 37', array(), $zl );
@@ -25,6 +23,8 @@ $z = 1000000; $nes = 0; for ( $i = 0; $i < 300; $i++ ) { $r = $P( array( 'akcia'
 over( '300 točení: výhra a zostatok sedia', 0, $nes );
 over( 'súčet pohybov = zmena zostatku', $ma() - 1000000, (int) $wpdb->get_var( "SELECT SUM(suma) FROM wp_mytn_pohyby WHERE user_id = 1 AND (druh = 'herna' OR popis LIKE 'Ruleta%')" ) );
 over( 'vsadené a vyhraté v riadku', $ma() - 1000000, (int) $h( 'vyhrate - vsadene' ) );
+$dnes = mytn_ms_datum( time() * 1000 ); over( 'čistá prehra dňa pre majiteľov stanice', array( 1 => 1000000 - $ma() ), mytn_herna_prehry( $dnes ) );
+update_option( 'mytn_testeri', array( 1 ) ); over( 'skúšobný účet sa neráta', array(), mytn_herna_prehry( $dnes ) ); update_option( 'mytn_testeri', array() ); over( 'iný deň je prázdny', array(), mytn_herna_prehry( '2020-01-01' ) );
 // denný strop, rezerva, nový deň
 $wpdb->query( 'UPDATE wp_mytn_herna SET prehra = 4950' ); $m = $ma();
 over( 'denný strop', array( true, $m ), array( str_contains( $P( array( 'akcia' => 'tocit', 'stavky' => array( 'cervena' => 60 ) ) ), 'Ešte môžeš staviť 50' ), $ma() ) );

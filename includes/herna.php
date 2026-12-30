@@ -1,6 +1,6 @@
 <?php
 /**
- * My Trains: herňa Disrespect na poschodí stanice Ružomberok. Vojde do nej hráč, ktorý má v stanici podiel. Hrá sa len o hernú menu, za skutočné peniaze sa nedá nič kúpiť ani vybrať.
+ * My Trains: herňa Disrespect na poschodí stanice Ružomberok. Vojde do nej každý prihlásený hráč, z prehier majú podiel majitelia stanice (includes/podiely.php cez mytn_herna_prehry). Hrá sa len o hernú menu, za skutočné peniaze sa nedá nič kúpiť ani vybrať.
  * Vytočené číslo losuje server (random_int, 0 až 36) až po prijatí stávok a výhru vypláca sám; z prehliadača prídu len stávky.
  * Ochrana pred rýchlou prehrou: strop na číslo, na jedno točenie a na dennú prehru, posledné peniaze na účte sa staviť nedajú.
  * Stávka na vlak: hráč si vopred zvolí tri čísla. Ak padnú v troch nasledujúcich točeniach presne v tomto poradí, dostane rušeň s vozňami. Šanca je 1 : 37³ = 1 k 50 653 a hra ju hráčovi ukazuje.
@@ -33,11 +33,30 @@ function mytn_herna_install() {
   trafene tinyint(3) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (user_id)
 ) {$wpdb->get_charset_collate()};" );
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_herna_dni (
+  den varchar(10) NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  prehra int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY  (den,user_id)
+) {$wpdb->get_charset_collate()};" );
 }
 
-/** Má hráč podiel v stanici s herňou? */
-function mytn_herna_smie( $uid ) {
-	return $uid > 0 && count( mytn_pod_cisla( MYTN_HERNA_ST, $uid ) ) > 0;
+/** Pripočíta hráčovi k danému dňu čistú prehru (výhra je záporná). Z týchto riadkov sa vypláca zisk majiteľom stanice. */
+function mytn_herna_den( $uid, $den, $eur ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_herna_dni';
+	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (den, user_id) VALUES (%s, %d)", $den, $uid ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( "UPDATE $t SET prehra = prehra + %d WHERE den = %s AND user_id = %d", $eur, $den, $uid ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Čisté prehry hráčov za deň ( 'Y-m-d' slovenského času ): user_id => €, pri výhre záporné. Bez skúšobných účtov. */
+function mytn_herna_prehry( $den ) {
+	global $wpdb;
+	$o = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, prehra FROM {$wpdb->prefix}mytn_herna_dni WHERE den = %s", $den ) . mytn_bez_testerov() ) as $r ) { // phpcs:ignore WordPress.DB
+		$o[ (int) $r->user_id ] = (int) $r->prehra;
+	}
+	return $o;
 }
 
 /** Koľkonásobok stávky sa vráti (aj so vkladom), keď padne číslo $n. Neznáme pole vráti null. */
@@ -125,6 +144,7 @@ function mytn_herna_vklad( $uid, $r, $eur, $popis, $tipy = null ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE $t SET prehra = prehra - %d, vsadene = vsadene - %d WHERE user_id = %d", $eur, $eur, $uid ) ); // phpcs:ignore WordPress.DB
 		return 'Na účte nemáš dosť peňazí.';
 	}
+	mytn_herna_den( $uid, $r->den, $eur );
 	if ( null !== $tipy ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE $t SET tipy = %s, trafene = 0 WHERE user_id = %d", $tipy, $uid ) ); // phpcs:ignore WordPress.DB
 	}
@@ -154,9 +174,6 @@ function mytn_herna_rest( WP_REST_Request $q ) {
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'herna', $x, array( 'status' => $s ) );
 	if ( ! get_option( 'mytn_herna_zap', 1 ) ) {
 		return $zle( 'Herňa je teraz zatvorená.' );
-	}
-	if ( ! mytn_herna_smie( $uid ) ) {
-		return $zle( 'Do herne môže len hráč s podielom v stanici ' . MYTN_HERNA_ST . '.', 403 );
 	}
 	$r = mytn_herna_riadok( $uid );
 	if ( ! $r ) {
@@ -202,6 +219,7 @@ function mytn_herna_rest( WP_REST_Request $q ) {
 	if ( $v ) {
 		mytn_na_ucet( $uid, $v, 'herna', 'Ruleta, výhra na čísle ' . $n );
 		$wpdb->query( $wpdb->prepare( "UPDATE $t SET prehra = prehra - %d, vyhrate = vyhrate + %d WHERE user_id = %d", $v, $v, $uid ) ); // phpcs:ignore WordPress.DB
+		mytn_herna_den( $uid, $r->den, -$v );
 	}
 	$o = array( 'cislo' => $n, 'vsadene' => $e, 'vyhra' => $v, 'polia' => $k );
 	if ( '' !== $r->tipy ) { // stávka na vlak: číslo musí sedieť v každom z troch točení po sebe
@@ -226,12 +244,13 @@ add_action( 'rest_api_init', function () {
 add_action( 'deleted_user', function ( $uid ) {
 	global $wpdb;
 	$wpdb->delete( $wpdb->prefix . 'mytn_herna', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	$wpdb->delete( $wpdb->prefix . 'mytn_herna_dni', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 } );
 
 /** herňa v zozname staníc, ktoré majú čo ponúknuť (includes/misie-stanic.php) */
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	if ( get_option( 'mytn_herna_zap', 1 ) ) {
-		$o[] = array( 'st' => MYTN_HERNA_ST, 'n' => 'Herňa', 'kto' => 'ja', 'kde' => 'Stanice, Ružomberok, Vojsť do herne', 'm' => array( array( 'id' => 'herna', 'n' => 'Herňa Disrespect', 't' => 'Ruleta o herné eurá na poschodí stanice.', 'hraci' => 1, 'eur' => null, 'druh' => 'ina' ) ) );
+		$o[] = array( 'st' => MYTN_HERNA_ST, 'n' => 'Herňa', 'kto' => '', 'kde' => 'Pešo do stanice a po schodoch hore, alebo Môj biznis, Stanice, Ružomberok', 'm' => array( array( 'id' => 'herna', 'n' => 'Herňa Disrespect', 't' => 'Ruleta o herné eurá na poschodí stanice.', 'hraci' => 1, 'eur' => null, 'druh' => 'ina' ) ) );
 	}
 	return $o;
 } );
