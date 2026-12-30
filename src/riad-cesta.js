@@ -49,6 +49,8 @@ export class Cesty {
   /** výhybky späť tam, kde boli; tie, ktoré medzitým prestavil niekto iný alebo ich má vlak, ostanú */
   vrat(V, okrem) { for (const [k, c, p] of V) { this.f = this.f.filter((q) => q[0] !== k); if (p !== c && this.h.plati(k) === c && !this.kto(k, okrem)) this.f.push([k, p]); } }
   zrus(id) { const c = this.C.find((q) => q.id === id); if (!c) return; this.C = this.C.filter((q) => q !== c); this.vrat(c.V, c); this.h.zmena(); }
+  /** ručne prestavené výhybky hneď vrátiť automatike, postavené cesty ostanú */
+  vratRucne() { const R = [...this.R]; this.R.clear(); this.vrat(R.map(([k, r]) => [k, r.ciel, r.pred])); }
   /** výpravca skončil: všetko hneď vrátiť automatike */
   koniec() { const C = this.C; this.C = []; for (const c of C) this.vrat(c.V); this.vrat([...this.R].map(([k, r]) => [k, r.ciel, r.pred])); this.R.clear(); while (this.f.length) this.h.posli(...this.f.shift()); this.h.zmena(); }
   /** päťkrát za sekundu: posiela po jednej výhybke, aby server správy nezahodil */

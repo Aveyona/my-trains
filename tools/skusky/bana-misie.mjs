@@ -1,5 +1,5 @@
 // Misie zlatej bane v prehliadači: robot ich hrá podľa návodu (riadok Teraz a tlačidlá panela), vo dvojici dve stránky naraz. Server je napodobnený, pravý skúša bana-misie.php.
-// node tools/skusky/bana-misie.mjs [fara|voda|proti|vozik|spad|smena|metrov|vino|nadva|kamen] [priečinok na obrázky]   dlhé rovné úseky preskočí, celá misia trvá asi minútu; OBT = lahka, normalna, narocna; DVAJA=1 = príbeh vo dvojici
+// node tools/skusky/bana-misie.mjs [fara|voda|proti|vozik|spad|smena|metrov|vino|nadva|kamen] [priečinok na obrázky]   dlhé rovné úseky preskočí, celá misia trvá asi minútu; OBT = lahka, normalna, narocna; DVAJA=1 = príbeh vo dvojici, RESTART=1 = len reštart misie
 import http from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -24,6 +24,10 @@ const b = await chromium.launch(), chyby = [], S = []; for (const i of PAR ? [1,
 }
 const foto = async (g, n, view) => { if (!kam) return; await g.evaluate(async (v) => { const M = MYTN; if (v !== undefined) M.S.view = v; for (let i = 0; i < 25; i++) { M.step(0.001); M.draw(); await new Promise((r) => setTimeout(r, 20)); } }, view); await g.screenshot({ path: `${kam}/${ID}-${n}.png` }); };
 for (const g of S) { await g.evaluate((id) => MYTN.banaM.start(id), ID); const t = await g.evaluate(() => MYTN.banaM.on); if (!t) { console.log('ZLE  misia sa nezačala', chyby, await g.evaluate(() => document.querySelector('.mt-toast')?.textContent)); process.exit(1); } }
+if (process.env.RESTART) { // reštart misie: vodič začne odznova, druhý hráč sa pripojí sám
+  const z0 = G.z; T += 5000; await S[0].evaluate((id) => MYTN.banaM.odznova(id, 1), ID); if (PAR) { await S[1].evaluate(() => MYTN.banaM.spoj()); await S[1].waitForFunction((z) => MYTN.banaM.on && MYTN.banaM.z !== z, z0, { timeout: 60000, polling: 300 }).catch(() => {}); }
+  for (const g of S) { const r = await g.evaluate(() => ({ on: MYTN.banaM.on, z: MYTN.banaM.z, k: MYTN.banaM.k, ide: MYTN.S.run })); console.log(r.on && r.ide && r.z > z0 && !r.k ? 'ok  ' : 'ZLE ', 'misia bane odznova', JSON.stringify(r)); if (!r.on || r.z === z0) chyby.push('reštart'); } console.log(chyby.length ? chyby : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length ? 1 : 0);
+}
 // robot: jedna sekunda hry; ide podľa stavu misie, tlačidlá stláča tak, ako ich panel ponúkne
 const sek = (g, T, fast) => g.evaluate(async ([T, fast]) => {
   const M = MYTN, B = M.banaM, S = M.S; if (!B.on) return { koniec: 1, t: document.querySelector('.mt-card h2')?.textContent }; B.cas0 = () => T; if (M.start.preskoc && S.start) { M.start.bezPreskoc = false; M.start.preskoc(); } const O = B.O, p = M.peso;
