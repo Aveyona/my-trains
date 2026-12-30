@@ -417,7 +417,7 @@ function mytn_sta_rest( WP_REST_Request $q ) {
 }
 
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'my-trains/v1', '/stadiony', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_sta_rest' ) );
+	register_rest_route( 'my-trains/v1', '/stadiony', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn( $q ) => mytn_rest_po_jednom( $q, 'mytn_sta_rest' ) ) );
 } );
 
 add_action( 'deleted_user', function ( $uid ) {
