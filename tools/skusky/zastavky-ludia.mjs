@@ -1,0 +1,27 @@
+// Ľudia na autobusových zastávkach pri staniciach: koľko ich je, či nestoja v rade ani v sebe, obrázok. Treba zostavenú hru a balík playwright.
+// node tools/skusky/zastavky-ludia.mjs /tmp/obr "Ružomberok" "Žilina" …
+import http from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(import.meta.dirname, '../..'), [kam = '/tmp/zastavky', ...MENA] = process.argv.slice(2); await mkdir(kam, { recursive: true }); let zle = 0;
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', kartaUrl: '/api/karta', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', garaz: { vozidla: [], supravy: [], ceny: null }, profil: { uroven: 1, xp: 0, peniaze: 100000, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); } try { const x = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(x); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const px = process.env.HTTPS_PROXY, b = await chromium.launch({ proxy: px ? { server: px, bypass: '127.0.0.1' } : undefined, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), chyby = [];
+const g = await b.newPage({ viewport: { width: 1366, height: 768 } }); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 400)));
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S.ready', null, { timeout: 90000, polling: 200 });
+
+for (const m of MENA.length ? MENA : ['Ružomberok']) {
+  const je = await g.evaluate((m) => { const i = MYTN.net.stations.findIndex((q) => q.name === m); if (i < 0) return false; MYTN.S.ready = false; MYTN.sel.st = i; MYTN.goTo(i, true); return true; }, m); if (!je) { console.log('ZLE   stanica nie je:', m); zle++; continue; }
+  await g.waitForFunction('MYTN.S.ready', null, { timeout: 90000, polling: 200 }); await g.evaluate(() => MYTN.go()); await g.waitForFunction('MYTN.S.run', null, { timeout: 30000 }); await g.keyboard.press('Escape'); await g.evaluate(() => { MYTN.S.hour = 11; if (!window.toci) { window.toci = 1; const f = () => { if (window.toci) for (let i = 0; i < 5; i++) MYTN.step(0.1); setTimeout(f, 60); }; f(); } }); await g.waitForTimeout(+process.env.CAKAJ || 25000);
+  const v = await g.evaluate(() => {
+    const C = MYTN.cestujuci.chodci, Z = C.cars.Z || [], c = C.c, o = []; for (const z of Z) { if (Math.hypot(z.x - c.x, z.z - c.z) > 180) continue; for (let i = C.L.filter((q) => q.zas === z.id).length; i < 8; i++) { const h = 7919 * (i + 1) + (z.x * 100 | 0); C.L.push({ ...C.vzhlad(h), h, zas: z.id, ...C.priZastavke(z, h), r: 1.2, v: 0, w: 0, f: 0, s: 0 }); } }
+    for (const z of Z) { const L = C.L.filter((q) => q.zas === z.id); if (L.length < 3) continue; const n = L.length, X = L.reduce((a, q) => a + q.x, 0) / n, Q = L.reduce((a, q) => a + q.z, 0) / n; let xx = 0, zz = 0, xz = 0, m = 9; for (const q of L) { xx += (q.x - X) ** 2; zz += (q.z - Q) ** 2; xz += (q.x - X) * (q.z - Q); for (const k of C.L) if (k !== q && k.zas) m = Math.min(m, Math.hypot(k.x - q.x, k.z - q.z)); } const s = Math.sqrt((xx - zz) ** 2 + 4 * xz * xz); o.push({ n, dlzka: +Math.sqrt((xx + zz + s) / 2 / n).toFixed(2), sirka: +Math.sqrt((xx + zz - s) / 2 / n).toFixed(2), odstup: +m.toFixed(2), x: z.x, z: z.z, a: z.a }); } return o; });
+  if (!v.length) console.log('     ', m, 'bez zastávky blízko stanice'); for (const q of v) { const ok = (q.n < 5 || q.sirka > 0.25) && q.odstup > 0.55; if (!ok) zle++; console.log(ok ? 'ok   ' : 'ZLE  ', m, `${q.n} ľudí, rozptyl ${q.dlzka} × ${q.sirka} m, najbližší ${q.odstup} m`); }
+  if (v[0]) { const d = await g.evaluate(async (z) => { const M = MYTN, c = M.cam, y = M.cestujuci.zem(z.x, z.z, 0), f = [-Math.sin(z.a), -Math.cos(z.a)], x = (window.toci = 0); c.position.set(z.x + f[0] * 11 + f[1] * 4, y + 4.5, z.z + f[1] * 11 - f[0] * 4); c.lookAt(z.x, y + 0.8, z.z); c.updateMatrixWorld(); for (let i = 0; i < 4; i++) M.renderer.render(M.scene, c); const u = M.renderer.domElement.toDataURL('image/jpeg', 0.9); window.toci = 1; void x; return u; }, v[0]).catch((e) => { console.log('obrázok nejde:', String(e).slice(0, 200)); }); if (d) await (await import('node:fs/promises')).writeFile(`${kam}/${m}.jpg`, Buffer.from(d.split(',')[1], 'base64')); }
+}
+console.log(chyby.length ? 'CHYBY ' + chyby.join(' ') : 'bez chýb', zle ? 'Nesedí: ' + zle : 'Všetko sedí'); await b.close(); srv.close(); process.exitCode = zle || chyby.length ? 1 : 0;

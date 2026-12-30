@@ -29,8 +29,8 @@ export function nastavMisie(cfg) {
 const NAJ_VOZNOV = 9;
 /** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
 export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
-/** náklad misií fariem, na náhodné nákladné vlaky sa nepoužíva */
-const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')]];
+/** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
+const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
 export const POZICANE = new Set(['elektraren', 'drezina']);
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
