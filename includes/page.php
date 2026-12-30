@@ -181,6 +181,28 @@ function mytn_nacitavac( $hudba, $hra ) {
 	<?php
 }
 
+/** Dlhé podržanie prsta: žiadna kontextová ponuka, výber textu, lupa ani náhľad. V textových poliach ostáva kopírovanie a vkladanie. */
+function mytn_bez_ponuky() {
+	?>
+<style>
+@media (pointer:coarse){
+html{-webkit-touch-callout:none}
+html body *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
+html body :is(input,textarea,[contenteditable]){-webkit-touch-callout:default!important;-webkit-user-select:text!important;user-select:text!important}
+}
+</style>
+<script>(function () {
+	var pole = function (t) { t = t && t.nodeType === 3 ? t.parentElement : t; return !!(t && t.closest && t.closest('textarea,[contenteditable],input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])')); };
+	addEventListener('contextmenu', function (e) { if (!pole(e.target)) e.preventDefault(); }, true);
+	var prst = 0, t0 = 0, x0 = 0, y0 = 0; addEventListener('pointerdown', function (e) { prst = e.pointerType !== 'mouse'; }, true);
+	addEventListener('dragstart', function (e) { if (prst && !pole(e.target)) e.preventDefault(); }, true); // ťahanie obrázka alebo odkazu prstom
+	addEventListener('selectstart', function (e) { if (prst && !pole(e.target)) e.preventDefault(); }, true);
+	// iPhone: lupa po dvojitom ťuknutí s podržaním; prvé ťuknutie ostáva, zapína celú obrazovku
+	addEventListener('touchstart', function (e) { var d = e.changedTouches[0], n = e.target.closest && e.target.closest('.mt-cv,.mt-dot [data-p],.mt-dot [data-j],.mt-dot [data-d^=horn],.mt-radio .hov'); if (n && e.cancelable && e.timeStamp - t0 < 600 && Math.abs(d.clientX - x0) + Math.abs(d.clientY - y0) < 60) e.preventDefault(); t0 = e.timeStamp; x0 = d.clientX; y0 = d.clientY; }, { capture: true, passive: false });
+})();</script>
+	<?php
+}
+
 function mytn_render() {
 	mytn_den_otvorenie();
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -255,6 +277,7 @@ function mytn_render() {
 <?php endif; ?>
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
 <link rel="preload" as="script" href="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>">
+<?php mytn_bez_ponuky(); ?>
 </head>
 <body>
 <div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.<style>#mytn-nac{display:none}</style></noscript></div>
