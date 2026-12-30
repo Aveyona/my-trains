@@ -26,19 +26,26 @@ s = await stanica('Starý Smokovec'); over('úzka stanica', s, s.rusen === '425'
 s = await rusen('350'); over('rušeň na normálne koľaje', s, s.rusen === '350' && !/Smokovec/.test(s.stanica));
 s = await rusen('425'); over('jednotka 425', s, s.rusen === '425');
 s = await stanica('Poprad-Tatry TEŽ'); over('Poprad TEŽ', s, s.rusen === '425' && s.stanica === 'Poprad-Tatry TEŽ');
+s = await stanica('Štrba OŽ'); over('stanica na ozubnici', s, s.rusen === '495' && s.stanica === 'Štrba OŽ');
+s = await rusen('425'); over('425 na ozubnicu nesmie', s, s.rusen === '425' && s.stanica !== 'Štrba OŽ');
 if (kam) await g.screenshot({ path: `${kam}/rozchod-ponuka.png` });
 // jazda 'id' zo stanice smerom east: rýchlosť, najnižšia rýchlosť po rozbehu a koniec na hľadanej stanici
-const jazda = async (id, zo, east, max, ms, hist) => {
+const jazda = async (id, zo, east, max, ms, bezOz) => {
   if (await g.evaluate(() => MYTN.S.run)) await g.evaluate(() => document.querySelector('[data-m=leave]').click()); await pripravena(); await rusen(id); await stanica(zo); await g.evaluate((v) => { document.querySelector(`[data-m=east] [data-v="${v}"]`).click(); }, east ? 1 : 0); await pripravena();
   await g.evaluate(() => document.querySelector('[data-m=go]').click());
-  return g.evaluate(async ([max, ms]) => {
-    const M = MYTN, { S, I, net, vlak } = M; if (M.start.preskoc) M.start.preskoc(); S.brake = 0; S.rucka = 0; S.rev = 1; let m = 0, maxV = 0, min = 1e9, hist = 0; const t0 = performance.now(), R = [], z = [M.spec().rozchod, net.edges[vlak.H.e].rz];
+  return g.evaluate(async ([max, ms, bezOz]) => {
+    const M = MYTN, { S, I, net, vlak } = M; if (bezOz) M.spec().ozub = 0; if (M.start.preskoc) M.start.preskoc(); S.brake = 0; S.rucka = 0; S.rev = 1; let m = 0, maxV = 0, min = 1e9, hist = 0; const t0 = performance.now(), R = [], z = [M.spec().rozchod, net.edges[vlak.H.e].rz];
     window.STAV = () => JSON.stringify({ hv: S.hv, p: S.power, t: S.tract, b: S.brake, cyl: S.cyl, ru: S.rucka, rev: S.rev, voz: vlak.voz.length, mass: vlak.mass, v: S.v, nan: Object.entries(S).filter(([, x]) => typeof x === 'number' && !Number.isFinite(x)).map((x) => x[0]), I: Object.entries(I).filter(([, x]) => typeof x === 'number' && Number.isNaN(x)).map((x) => x[0]), H: vlak.H, start: S.start, pitch: S.pitch, sklon: vlak.sklon, osob: vlak.osob, spec: Object.entries(M.spec()).filter(([, x]) => typeof x === 'number'), P: M.prv.P }); for (let i = 0; i < 60000 && performance.now() - t0 < ms; i++) {
-      const lim = Math.min(I.lim || 40, max), k = Math.abs(S.v) * 3.6; S.brake = k > lim + 1 ? 4 : 0; S.power = k < lim - 2 ? 10 : k > lim ? 0 : 5; const d = Math.abs(S.v) * 0.1; try { M.step(0.1); } catch (e) { throw new Error(STAV() + e.message); } m += d; if (net.edges[vlak.H.e].hist) hist += d; maxV = Math.max(maxV, k); if (m > 1500) min = Math.min(min, k);
+      const lim = Math.min(I.lim || 40, max), k = Math.abs(S.v) * 3.6; S.brake = k > lim + 1 ? Math.min(10, 4 + (k - lim)) : 0; S.power = k < lim - 2 ? 10 : k > lim ? 0 : 5; const d = Math.abs(S.v) * 0.1; try { M.step(0.1); } catch (e) { throw new Error(STAV() + e.message); } m += d; if (net.edges[vlak.H.e].hist) hist += d; maxV = Math.max(maxV, k); if (m > 1500) min = Math.min(min, k);
       if (i % 900 === 0) R.push([Math.round(m), Math.round(k), Math.round(lim), S.hv, S.ended].join('/')); if (i % 50 === 0) { net.load(M.center.x, M.center.z, 6000, () => 0).catch(() => {}); await new Promise((r) => setTimeout(r)); } if (m > 1500 && k < 0.2) break;
-    } return { rozchod: z, m: Math.round(m), hist: Math.round(hist), maxV: Math.round(maxV), min: Math.round(min), R, ...(m < 1 ? { stav: STAV() } : {}) };
-  }, [max, ms]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return { m: 0 }; });
+    } const f = S.front, oz = !!f && net.edges[f.e].oz.some((q) => f.s > q[0] + 0.5 && f.s < q[1]); return { oz, rozchod: z, m: Math.round(m), hist: Math.round(hist), maxV: Math.round(maxV), min: Math.round(min), R, ...(m < 1 ? { stav: STAV() } : {}) };
+  }, [max, ms, !!bezOz]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return { m: 0 }; });
 };
+if (process.env.OZ) { // len ozubnica: nahor zo Štrby, nadol zo Štrbského Plesa, 425 pred ozubnicou
+  const q = await jazda('495', 'Štrba OŽ', false, 80, +(process.env.MS || 30000)); over('495 po ozubnici nahor', q, q.m > 700 && q.maxV <= 32 && q.min > 25);
+  const w = await jazda('495', 'Štrbské Pleso', false, 80, +(process.env.MS || 30000)); over('495 zo Štrbského Plesa dolu do Štrby', w, w.m > 700 && w.maxV < 45);
+  const x = await jazda('495', 'Štrbské Pleso', false, 80, 12000, true); over('bez ozubených kolies zastane pred ozubnicou', x, x.m > 20 && x.m < 400 && x.oz === false);
+  console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1); }
 s = await stanica('Čierny Balog'); over('Čiernohronská železnica', s, s.rusen === 'elektrarenq1' && s.stanica === 'Čierny Balog');
 let j = await jazda('425', 'Poprad-Tatry TEŽ', true, 80, +(process.env.MS || 25000)); over('425 z Popradu do hôr', j, j.m > 1000 && j.min > 50);
 j = await jazda('elektrarenq1', 'Vydrovo - Korytárske', false, 15, 30000); over('elektráreň do Prostrednej doliny', j, j.hist > 200 && j.rozchod[0] === j.rozchod[1]);

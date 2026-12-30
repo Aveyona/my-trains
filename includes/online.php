@@ -76,6 +76,7 @@ function mytn_hrac_cfg() {
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'zamknute' => mytn_zamknute( get_current_user_id() ),
 		'zmena'    => mytn_zmena_stav( get_current_user_id() ),
+		'grafikony' => mytn_grafikony_url(),
 		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),
 	);
 }
@@ -126,6 +127,17 @@ function mytn_dvere_clean( $a ) {
 	return $o ? $o : null;
 }
 
+/** Plán voľnej jazdy: array( stanica, príchod v minútach od roku 1970, 1 = zastaví ), najviac 24, posledná je cieľ. */
+function mytn_plan_clean( $a ) {
+	$o = array();
+	foreach ( is_array( $a ) ? array_slice( array_values( $a ), 0, 24 ) : array() as $q ) {
+		if ( is_array( $q ) && is_int( $q[0] ?? null ) && is_int( $q[1] ?? null ) && $q[0] >= 0 && $q[0] <= 5000 && $q[1] > 0 && $q[1] < 1e9 ) {
+			$o[] = array( $q[0], $q[1], empty( $q[2] ) ? 0 : 1 );
+		}
+	}
+	return $o;
+}
+
 function mytn_poloha_clean( $d ) {
 	if ( ! is_array( $d ) || ! isset( $d['e'], $d['s'], $d['x'], $d['y'] ) ) {
 		return null;
@@ -140,7 +152,14 @@ function mytn_poloha_clean( $d ) {
 			$voz[] = $v;
 		}
 	}
+	$vz = array(); // vlastný vzhľad v misii: typ vozidla => kód kúpeného kusu, ktorého farby má
+	foreach ( is_array( $d['vz'] ?? null ) ? array_slice( $d['vz'], 0, 12, true ) : array() as $k => $v ) {
+		if ( preg_match( '/^[A-Za-z0-9]{1,12}$/D', (string) $k ) && is_string( $v ) && preg_match( '/^[A-Za-z0-9]{3,22}$/D', $v ) && mytn_garaz_cislo( $v ) ) {
+			$vz[ $k ] = $v;
+		}
+	}
 	return array(
+		'vz'   => (object) $vz,
 		'e'    => (int) $n( 'e', 0, 1e7, 0 ),
 		's'    => $n( 's', 0, 1e6 ),
 		'd'    => $n( 'd', -1, 1, 0 ) < 0 ? -1 : 1,
@@ -160,6 +179,7 @@ function mytn_poloha_clean( $d ) {
 		'st'   => (int) $n( 'st', -1, 5000, 0 ),
 		'stoji' => (int) $n( 'stoji', -1, 5000, 0 ),
 		'ciel' => (int) $n( 'ciel', -1, 5000, 0 ),
+		'pl'   => mytn_plan_clean( $d['pl'] ?? null ),
 		'gvd'  => (int) $n( 'gvd', 0, 9999999, 0 ),
 		'gi'   => (int) $n( 'gi', 0, 120, 0 ),
 		'por'  => (int) $n( 'por', 0, 31, 0 ), // porušenia: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka, 16 nesprávna koľaj
@@ -236,9 +256,14 @@ function mytn_riadenie_smie( $uid ) {
 	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT xp FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ) >= mytn_riadenie_xp(); // phpcs:ignore WordPress.DB
 }
 
-/** Prepínač práv: smie hráč meniť vlaky podľa grafikonu (zdržanie a koľaj)? Predvolene každý výpravca, po zapnutí len správca. Stiahnuť ich smie vždy len správca. */
+/** Prepínač práv: vlaky podľa grafikonu (zdržanie a koľaj) mení predvolene len správca. Nový názov nastavenia, lebo starý mytn_gvd_len_spravca sa mohol uložiť vypnutý spolu s hranicou XP. */
+function mytn_gvd_len_spravca() {
+	return (bool) get_option( 'mytn_gvd_spravca', 1 );
+}
+
+/** Smie hráč meniť vlaky podľa grafikonu? Stiahnuť ich smie vždy len správca. */
 function mytn_smie_gvd( $uid ) {
-	return ! get_option( 'mytn_gvd_len_spravca' ) || user_can( (int) $uid, 'manage_options' );
+	return ! mytn_gvd_len_spravca() || user_can( (int) $uid, 'manage_options' );
 }
 
 add_action( 'admin_post_mytn_riadenie', function () {
@@ -247,7 +272,7 @@ add_action( 'admin_post_mytn_riadenie', function () {
 	}
 	check_admin_referer( 'mytn_riadenie' );
 	update_option( 'mytn_riadenie_xp', max( 0, min( 10000000, (int) ( $_POST['xp'] ?? MYTN_RIADENIE_XP ) ) ), true );
-	update_option( 'mytn_gvd_len_spravca', empty( $_POST['len'] ) ? 0 : 1, true );
+	update_option( 'mytn_gvd_spravca', empty( $_POST['len'] ) ? 0 : 1, true );
 	wp_safe_redirect( admin_url( 'admin.php?page=my-trains&ulozene=1' ) );
 	exit;
 } );
@@ -261,7 +286,7 @@ function mytn_riadenie_form() {
 			<input type="hidden" name="action" value="mytn_riadenie">
 			<?php wp_nonce_field( 'mytn_riadenie' ); ?>
 			<p><label>Odomkne sa od <input type="number" name="xp" min="0" max="10000000" step="100" value="<?php echo esc_attr( $xp ); ?>" style="width:110px"> XP</label> <button class="button button-primary">Uložiť</button><br><span class="description">Teraz to je úroveň <?php echo esc_html( mytn_uroven( $xp ) ); ?>. Nula odomkne riadenie každému prihlásenému. Správca ho má vždy. Kto už riadi, dokončí to, aj keby mu XP kleslo.</span></p>
-			<p><label><input type="checkbox" name="len" value="1" <?php checked( (bool) get_option( 'mytn_gvd_len_spravca' ) ); ?>> Vlaky podľa grafikonu smie zdržať a poslať po inej koľaji len správca</label><br><span class="description">Nezaškrtnuté: smie to každý výpravca. Stiahnuť vlak podľa grafikonu z trate smie vždy len správca. Vlaky mimo grafikonu púšťa a sťahuje každý výpravca.</span></p>
+			<p><label><input type="checkbox" name="len" value="1" <?php checked( mytn_gvd_len_spravca() ); ?>> Vlaky podľa grafikonu smie zdržať a poslať po inej koľaji len správca</label><br><span class="description">Nezaškrtnuté: smie to každý výpravca. Stiahnuť vlak podľa grafikonu z trate smie vždy len správca. Vlaky mimo grafikonu púšťa a sťahuje každý výpravca.</span></p>
 		</form>
 	</div>
 	<?php

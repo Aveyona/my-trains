@@ -11,7 +11,7 @@ const ZR = -9.47, ZK = -2.03, ZB = 1.1, ZE = 9.16, DZ = -1.2, RADY = [0, 1, 2, 3
 const ok = (z, s, k, y = 2.06) => [z - s / 2, z + s / 2, y, 2.98, k ? 0 : 0.28, k], L = [ok(-10.0, 0.6, 1), ...RADY.map((z) => ok(z, 1.24)), ok(-1.1, 1.0), ok(0.6, 1.0), ok(2.35, 1.0), ...BOXY.map((z) => ok(z, 1.24))], P = [ok(-10.0, 0.6, 1), ...RADY.map((z) => ok(z, 1.24)), ok(-1.2, 0.8, 1, 2.5), ok(0.3, 0.8, 1, 2.5), ok(2.1, 0.8, 1, 2.5), ...BOXY.map((z) => ok(z, 1.24)), ok(9.76, 0.5, 1, 2.4)];
 /** prestretý stôl: biely obrus, ružové obrúsky na tanieroch, poháre, jedálny lístok */
 function stol(b, z, s, sir, xs) {
-  const xm = s * (1.33 - sir / 2), kr = s * (1.33 - sir), y = F + 0.74; b.box(xm, y, z, sir, 0.03, 0.74, 0xf7f4ec).box(kr, y - 0.12, z, 0.012, 0.25, 0.74, 0xeeeadf).rod([kr + s * 0.14, F, z], [kr + s * 0.14, y - 0.02, z], 0.028, SIV, 12).rod([kr + s * 0.14, F, z], [kr + s * 0.14, F + 0.015, z], 0.08, SIV, 16); for (const k of [-1, 1]) b.box(xm, y - 0.12, z + k * 0.37, sir, 0.25, 0.012, 0xeeeadf);
+  const xm = s * (1.33 - sir / 2), kr = s * (1.33 - sir), y = F + 0.74; b.box(xm, y, z, sir, 0.03, 0.74, 0xf7f4ec).box(kr, y - 0.05, z, 0.012, 0.12, 0.74, 0xeeeadf).rod([kr + s * 0.14, F, z], [kr + s * 0.14, y - 0.02, z], 0.028, SIV, 12).rod([kr + s * 0.14, F, z], [kr + s * 0.14, F + 0.015, z], 0.08, SIV, 16); for (const k of [-1, 1]) b.box(xm, y - 0.05, z + k * 0.37, sir, 0.12, 0.012, 0xeeeadf);
   b.box(xm, y + 0.017, z, sir - 0.1, 0.004, 0.24, 0xf0b9c2); for (const x of xs) for (const k of [-1, 1]) b.box(x, y + 0.022, z + k * 0.23, 0.24, 0.012, 0.22, 0xffffff).box(x, y + 0.031, z + k * 0.23, 0.12, 0.008, 0.12, RUZ, 0.785).box(x + 0.16, y + 0.018, z + k * 0.23, 0.014, 0.004, 0.18, 0xc9cdd0);
   const lx = s * 1.24; b.box(lx, y + 0.09, z + 0.12, 0.02, 0.17, 0.1, 0x23305e, 0.3); for (const k of [-0.1, -0.02]) b.rod([lx - s * 0.08, y + 0.015, z + k], [lx - s * 0.08, y + 0.08, z + k], 0.006, 0xdbe7ea, 6).rod([lx - s * 0.08, y + 0.08, z + k], [lx - s * 0.08, y + 0.17, z + k], 0.03, 0xdbe7ea, 12);
 }
@@ -42,7 +42,7 @@ export const wrreer = {
       m.box(-0.99, 2.35, ZB, 0.7, 2.22, 0.05, STE).box(0.14, 2.35, ZB, 0.56, 2.22, 0.05, STE).box(-0.39, 3.36, ZB, 0.5, 0.2, 0.05, STE); for (const x of [-0.64, -0.14]) m.box(x, 2.27, ZB, 0.05, 2.04, 0.08, RAM); m.rod([1.28, 1.98, -1.7], [1.28, 1.98, 2.7], 0.016, OC, 8); }
     // --- bar, bistro a koniec so záchodom majú tvar ako WRRmeer, ibaže zrkadlovo, v bordovej
     barPult(q, { GRA: DOS, ST: 0xe9e4da }); bistro(q, Q, r, { K: [0x7a1a30, 0x631226, DOS, 0x8c2a40, 0x6e1830] }); koniec(q, 0xe2dccd); miesta(S, S1, 0, -1); miesta(S, Q, DZ, -1);
-    for (const s of [-1, 1]) { polica(b, s, ZR + 0.1, ZK - 0.1, r, 0.12); polica(b, s, 3.4, ZE - 0.1, r, 0.2); }
+    for (const s of [-1, 1]) { polica(b, s, ZR + 0.1, ZK - 0.1, r, 0); polica(b, s, 3.4, ZE - 0.1, r, 0); }
     return { b, S, stoja: [[0.42, 1.95, Math.PI, { hore: 0xf4f2ec, dole: 0x18191c, zena: true, vlasy: 0x6b4a2c }], [0.45, -0.3, Math.PI / 2, { hore: 0xf6f5f0, dole: 0x55595c, zastera: 1, zena: false, vlasy: 0x2a1c14 }]] };
   },
   os: [[-11.9, 0], [-10.95, 0], [-9.45, -0.28], [-2.73, -0.28], [-1.63, -0.78], [2.0, -0.86], [2.45, -0.8], [3.0, -0.42], [3.5, 0.08], [9.2, 0.02], [10.9, 0], [11.9, 0]],

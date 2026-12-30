@@ -18,7 +18,7 @@ class DB { public $prefix = '';
 	function query( $q ) { if ( is_string( $q ) ) { $GLOBALS['pohyby'] = ( $GLOBALS['pohyby'] ?? 0 ) + 1; return 1; } if ( $GLOBALS['penaze'] < $q[1][2] ) { return 0; } $GLOBALS['penaze'] -= $q[1][0]; return 1; }
 	function update( $t, $d, $w ) { $GLOBALS['riadky'][ $w['id'] ][3] = $d['data']; }
 }
-$wpdb = new DB(); require MYTN_DIR . 'includes/peniaze.php'; require MYTN_DIR . 'includes/garaz.php';
+$wpdb = new DB(); require MYTN_DIR . 'includes/peniaze.php'; function mytn_cvicny_rusen( $uid ) { return 0; } require MYTN_DIR . 'includes/garaz.php'; function mytn_znacky() { return array(); } function mytn_znacky_len_moje( $u, $d ) { return $d; }
 $zle = 0; $ok = function ( $co, $a, $b ) use ( &$zle ) { $d = $a === $b; $zle += $d ? 0 : 1; echo ( $d ? 'ok   ' : 'ZLE  ' ) . $co . ( $d ? '' : ': ' . json_encode( $a ) . ' namiesto ' . json_encode( $b ) ) . "\n"; };
 $v = function ( $in ) { $r = mytn_garaz_rest( new WP_REST_Request( $in ) ); return $r instanceof WP_Error ? 'chyba' : $r['eur']; };
 $k = function ( $i ) { return json_decode( $GLOBALS['riadky'][ $i ][3], true )['k'] ?? ''; };

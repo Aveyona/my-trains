@@ -85,7 +85,7 @@ function mytn_server_stav( $now ) {
 	$men = array_map( function ( $i ) {
 		return array( $i, mytn_meno( $i ) );
 	}, $dis );
-	$spr = get_option( 'mytn_gvd_len_spravca' ) ? array_values( array_filter( $dis, 'mytn_smie_gvd' ) ) : null;
+	$spr = mytn_gvd_len_spravca() ? array_values( array_filter( $dis, 'mytn_smie_gvd' ) ) : null;
 	return array( 'mena' => $men, 'gvdspr' => $spr, 'stiah' => array_column( mytn_stiahnute( $now ), 0 ), 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis[0] : 0, 'disi' => $dis, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_nejazdia( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
 }
 

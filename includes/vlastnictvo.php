@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: zásahy správcu do majetku hráčov a ich záznam. Stránka je v includes/admin-vlastnictvo.php, samotné depá v includes/pozemky.php.
- * Tabuľka mytn_vlast_log: kto zasiahol, kedy, typ majetku (depo, podiel), vec = jeho číslo, kde, od koho, komu, čo urobil, koľko sa vrátilo, dôvod a pred = stav pred zásahom, aby sa dal omyl napraviť, raz = kľúč z potvrdenia.
+ * Tabuľka mytn_vlast_log: kto zasiahol, kedy, typ majetku (depo, podiel, sypka), vec = jeho číslo, kde, od koho, komu, čo urobil, koľko sa vrátilo, dôvod a pred = stav pred zásahom, aby sa dal omyl napraviť, raz = kľúč z potvrdenia.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -95,7 +95,7 @@ function mytn_vlast_plan( $r, $in ) {
 			if ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mytn_poz_tab() . ' WHERE user_id = %d AND druh = %s', $in['komu'], $r->druh ) ) ) { // phpcs:ignore WordPress.DB
 				return $zle( mytn_meno( $in['komu'] ) . ' už depo má. Každý hráč môže mať jedno.' );
 			}
-			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v Mojich stavbách.' ) + $o;
+			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v Mojom biznise.' ) + $o;
 		case 'odober':
 			return array( 'od' => 'Správca ti odobral depo ' . $depo . '.' . $v ) + $o;
 		case 'zbur':
@@ -190,7 +190,7 @@ function mytn_vlast_zarobky() {
 	return $o;
 }
 
-// ---------------------------------------------------------------- podiely v staniciach (includes/podiely.php)
+// ---------------------------------------------------------------- podiely v staniciach (includes/podiely.php) a sýpky (includes/sypky.php)
 
 /** Ceny posledných $ks percent hráča v stanici, tých, na ktoré siahne zásah. */
 function mytn_vlast_pod_ceny( $st, $uid, $ks ) {
@@ -198,29 +198,45 @@ function mytn_vlast_pod_ceny( $st, $uid, $ks ) {
 	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT plat FROM ' . mytn_pod_tab() . ' WHERE st = %s AND user_id = %d ORDER BY cas DESC, c DESC LIMIT %d', $st, $uid, $ks ) ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Skontroluje zásah do podielu. $in: co (prevod, odober), st, hrac, ks, komu, vrat, text. Vráti WP_Error alebo { co, eur, od, komu }. */
+/** Sýpka hráča v stanici alebo null. */
+function mytn_vlast_sypka( $st, $uid ) {
+	foreach ( function_exists( 'mytn_syp_prehlad' ) ? mytn_syp_prehlad() : array() as $r ) {
+		if ( $r->st === $st && (int) $r->user_id === $uid ) {
+			return $r;
+		}
+	}
+	return null;
+}
+
+/** Skontroluje zásah do podielu alebo sýpky. $in: typ (podiel, sypka), co (prevod, odober), st, hrac, ks, komu, vrat, text. Vráti WP_Error alebo { co, eur, od, komu }. */
 function mytn_vlast_pod_plan( $in ) {
 	$zle = fn( $t ) => new WP_Error( 'vlast', $t );
 	if ( ! in_array( $in['co'], array( 'prevod', 'odober' ), true ) ) {
 		return $zle( 'Taký zásah stránka nepozná.' );
 	}
-	$C = $in['ks'] > 0 ? mytn_vlast_pod_ceny( $in['st'], $in['hrac'], $in['ks'] ) : array();
-	if ( ! $C || count( $C ) < $in['ks'] ) {
-		return $zle( 'Toľko percent tejto stanice hráč nemá.' );
+	$syp = 'sypka' === $in['typ'];
+	if ( $syp ) {
+		$s = mytn_vlast_sypka( $in['st'], $in['hrac'] );
+		$C = $s ? array( (int) $s->plat ) : array();
+	} else {
+		$C = $in['ks'] > 0 ? mytn_vlast_pod_ceny( $in['st'], $in['hrac'], $in['ks'] ) : array();
+	}
+	if ( ! $C || ( ! $syp && count( $C ) < $in['ks'] ) ) {
+		return $zle( $syp ? 'Túto sýpku už hráč nemá.' : 'Toľko percent tejto stanice hráč nemá.' );
 	}
 	if ( '' === $in['text'] ) {
 		return $zle( 'Napíš dôvod, hráč ho uvidí v hre.' );
 	}
-	$p = $in['ks'] . ' % stanice ' . $in['st'];
+	$p = $syp ? 'sýpku v stanici ' . $in['st'] : 'podiel ' . $in['ks'] . ' % stanice ' . $in['st'];
 	if ( 'prevod' === $in['co'] ) {
-		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý podiel dostane.' )
-			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol tvoj podiel ' . $p . ' na iného hráča.', 'komu' => 'Správca ti dal podiel ' . $p . '. Nájdeš ho v Mojich stavbách.' );
+		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )
+			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol ' . ( $syp ? 'tvoju ' : 'tvoj ' ) . $p . ' na iného hráča.', 'komu' => 'Správca ti dal ' . $p . '. Nájdeš ' . ( $syp ? 'ju' : 'ho' ) . ' v Mojom biznise.' );
 	}
 	$e = 'vsetko' === $in['vrat'] ? array_sum( $C ) : 0;
-	return array( 'co' => 'odober', 'eur' => $e, 'od' => 'Správca ti odobral podiel ' . $p . '.' . ( $e ? ' Na účet sa ti vrátilo ' . mytn_rv_eur( $e ) . '.' : '' ), 'komu' => '' );
+	return array( 'co' => 'odober', 'eur' => $e, 'od' => 'Správca ti odobral ' . $p . '.' . ( $e ? ' Na účet sa ti vrátilo ' . mytn_rv_eur( $e ) . '.' : '' ), 'komu' => '' );
 }
 
-/** Urobí potvrdený zásah do podielu. Kľúč $raz z potvrdenia sa zapíše do záznamu ako prvý, preto druhé kliknutie nič neurobí. */
+/** Urobí potvrdený zásah do podielu alebo sýpky. Kľúč $raz z potvrdenia sa zapíše do záznamu ako prvý, preto druhé kliknutie nič neurobí. */
 function mytn_vlast_pod_urob( $eur, $raz, $in, $kto ) {
 	global $wpdb;
 	$p = strlen( $raz ) < 12 ? new WP_Error( 'vlast', 'Formulár je neúplný, vyplň ho znova.' ) : mytn_vlast_pod_plan( $in );
@@ -228,26 +244,32 @@ function mytn_vlast_pod_urob( $eur, $raz, $in, $kto ) {
 		return $p;
 	}
 	if ( $p['eur'] !== $eur ) {
-		return new WP_Error( 'vlast', 'Podiel sa medzitým zmenil, nič sa nestalo. Potvrď zásah znova.' );
+		return new WP_Error( 'vlast', 'Majetok sa medzitým zmenil, nič sa nestalo. Potvrď zásah znova.' );
 	}
+	$syp = 'sypka' === $in['typ'];
 	$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB
 	$zle = function ( $x ) use ( $wpdb ) {
 		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB
 		return new WP_Error( 'vlast', $x );
 	};
-	if ( ! mytn_vlast_zapis( array( 'kto' => $kto, 'typ' => 'podiel', 'kde' => mb_substr( $in['st'], 0, 80 ), 'od' => $in['hrac'], 'komu' => 'prevod' === $p['co'] ? $in['komu'] : 0, 'co' => $p['co'], 'popis' => $in['ks'] . ' % stanice', 'eur' => $eur, 'dovod' => $in['text'], 'raz' => substr( md5( $raz ), 0, 32 ) ) ) ) {
+	if ( ! mytn_vlast_zapis( array( 'kto' => $kto, 'typ' => $syp ? 'sypka' : 'podiel', 'kde' => mb_substr( $in['st'], 0, 80 ), 'od' => $in['hrac'], 'komu' => 'prevod' === $p['co'] ? $in['komu'] : 0, 'co' => $p['co'], 'popis' => $syp ? 'Sýpka' : $in['ks'] . ' % stanice', 'eur' => $eur, 'dovod' => $in['text'], 'raz' => substr( md5( $raz ), 0, 32 ) ) ) ) {
 		$e = $zle( 'Tento zásah je už hotový alebo sa nedal zapísať, druhýkrát sa nič nestalo.' );
 		mytn_vlast_install();
 		return $e;
 	}
-	$n = 'prevod' === $p['co'] ? array( mytn_pod_admin_prevod( $in['st'], $in['hrac'], $in['komu'], $in['ks'] ), 0 ) : mytn_pod_admin_odober( $in['st'], $in['hrac'], $in['ks'], $eur > 0 );
+	if ( $syp ) {
+		$n = 'prevod' === $p['co'] ? array( mytn_syp_admin_prevod( $in['st'], $in['komu'] ), 0 ) : mytn_syp_admin_odober( $in['st'], $eur > 0 );
+		$n = array( $n[0] ? $in['ks'] : -1, $n[1] );
+	} else {
+		$n = 'prevod' === $p['co'] ? array( mytn_pod_admin_prevod( $in['st'], $in['hrac'], $in['komu'], $in['ks'] ), 0 ) : mytn_pod_admin_odober( $in['st'], $in['hrac'], $in['ks'], $eur > 0 );
+	}
 	if ( array( $in['ks'], $eur ) !== array( (int) $n[0], (int) $n[1] ) ) {
-		return $zle( 'Podiel sa medzitým zmenil, nič sa nestalo. Skontroluj ho a skús to znova.' );
+		return $zle( 'Majetok sa medzitým zmenil, nič sa nestalo. Skontroluj ho a skús to znova.' );
 	}
 	mytn_rv_zapis( $in['hrac'], $kto, 'majetok', $p['od'], $in['text'] );
 	if ( $p['komu'] ) {
 		mytn_rv_zapis( $in['komu'], $kto, 'majetok', $p['komu'], $in['text'] );
 	}
 	$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB
-	return MYTN_VLAST_CO[ $p['co'] ] . ': ' . $in['ks'] . ' % stanice ' . $in['st'] . '. ' . ( $eur ? 'Na účet sa vrátilo ' . mytn_rv_eur( $eur ) . '. ' : '' ) . 'Hráč dostal v hre správu.';
+	return MYTN_VLAST_CO[ $p['co'] ] . ': ' . ( $syp ? 'sýpka v stanici ' : $in['ks'] . ' % stanice ' ) . $in['st'] . '. ' . ( $eur ? 'Na účet sa vrátilo ' . mytn_rv_eur( $eur ) . '. ' : '' ) . 'Hráč dostal v hre správu.';
 }

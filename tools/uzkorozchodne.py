@@ -440,7 +440,9 @@ ON = collections.defaultdict(list)
 for n, p in ST.items():
     for j in STR.query(Point(p).buffer(130)):
         l = LineString(HR[int(j)]['p'])
-        if l.distance(Point(p)) < 130: ON[int(j)].append([idx[n], E5(l.project(Point(p)), l.length)])
+        s, w = l.project(Point(p)), l.distance(Point(p))
+        if w > 80 and 5 < s < l.length - 5: continue  # iná trať, ktorá vedie len vedľa zastávky (Pekná Vyhliadka a trať do Popradu)
+        if w < 130: ON[int(j)].append([idx[n], E5(s, l.length)])
 CC = {}
 for i in por:
     c = CC.setdefault(stv(at(i, HR[i]['L'] / 2)), dict(e=[], pl=[], b=[], sg=[], x=[], g=gid[i])); e = HR[i]; hh = [round(Y[v] * 100) for v in SM[i][1]]; L = e['L']; r = dict(p=enc(rdp(e['p'])), h=[hh[0]] + [b - a for a, b in zip(hh, hh[1:])], v=[[E5(a, L), v] for a, v in VR.get(i, [[0, 20]])], rz=RZ)
@@ -471,7 +473,7 @@ for nm, c in C.items():
     for q in c.get('pl', []):
         if q['s'] in NA: q['s'] = NA[q['s']]; zm = 1
     if zm: json.dump(c, open(D + nm + '.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('upravený štvorec', nm)
-ix['uprava'] = re.sub(r' \+ ' + ('ČHŽ' if CHZ else 'TEŽ') + '.*', '', ix.get('uprava', '')) + (' + ČHŽ 1' if CHZ else ' + TEŽ 1'); json.dump(ix, open(D + 'index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+ix['uprava'] = re.sub(r' \+ ' + ('ČHŽ' if CHZ else 'TEŽ') + '.*', '', ix.get('uprava', '')) + (' + ČHŽ 1' if CHZ else ' + TEŽ 3'); json.dump(ix, open(D + 'index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 g = json.load(open(AS + '/grafikon.json')); zm = 0
 for t in g['tr']:
     s = t[5]

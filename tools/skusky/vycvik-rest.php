@@ -14,6 +14,7 @@ if ( 'kolok' === ( $b['akcia'] ?? '' ) ) { mytn_pripis( 1, 0, 100000, 0, false, 
 if ( 'skuska-hodnot' === $b['akcia'] ) { // skúšobná jazda sa v skúške neodjazdí, vyhodnotí sa jej výsledok
 	$r = mytn_vycvik_po( 1, (object) array( 'druh' => 'osobak', 'km' => 24, 'start' => mytn_vycvik_teraz() + 1 ), array( 'b' => 92, 'c' => array( 'presnost' => 8 ) ), 5, array( 'ob' => 'narocna' ) );
 } else {
+	if ( 'cvicenie' === $b['akcia'] && ! empty( $b['n'] ) ) { $s0 = mytn_vycvik( 1 ); $s0['tz'][1] = ( $s0['tz'][1] ?? 0 ) - 120000; mytn_vycvik_uloz( 1, $s0 ); } // robot jazdí rýchlejšie než skutočný čas
 	$r = mytn_vycvik_rest( new WP_REST_Request( $b ) );
 }
 file_put_contents( $argv[1], json_encode( $META ) );

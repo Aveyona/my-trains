@@ -6,6 +6,12 @@ import { Builder } from './build.js';
 export const uzka = (E) => !!E && E.rz < 1435;
 /** rozchod vozidla v mm */
 export const rozchod = (m) => (m && m.spec && m.spec.rozchod) || 1435;
+/** stanice, ku ktorým vedie len ozubnica; kde: smie vozidlo m do stanice s (pole net.stations) */
+const LEN_OZUB = new Set(['Štrba OŽ', 'Tatranský Lieskovec']);
+export const ozubova = (s) => LEN_OZUB.has(s.name);
+export const smie = (m, s) => rozchod(m) === s.rz && (!ozubova(s) || !!m.spec.ozub);
+/** ozubnica na mieste s hrany E */
+export const naOzube = (E, s) => !!E && E.oz.length > 0 && E.oz.some((q) => s >= q[0] && s <= q[1]);
 /** sústava pre tvar trolejového vedenia: 1 = jednosmerná (3 kV a 1,5 kV), 2 = striedavá */
 export const sustava = (nap) => (nap === 2 || nap === 3 ? 2 : 1);
 

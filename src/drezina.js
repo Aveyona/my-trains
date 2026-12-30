@@ -25,8 +25,9 @@ export function pumpar(k = 0) {
 export function ozivDrezinu(L, paka) {
   const kol = L.bogies[0].userData.wheels[0], P = [null, null]; let a = 0; L.postava = (k, i = 0) => { if (P[i]) return P[i]; const g = (P[i] = new THREE.Group()), q = pumpar(k); q.position.set(0, F, ZS); g.rotation.y = i ? Math.PI : 0; g.add(q); g.userData.q = q; g.userData.i = i; L.body.add(g); return g; };
   paka.onBeforeRender = () => { a = uhol(kol.rotation.x * R); paka.rotation.x = a; paka.updateMatrixWorld(true); L.hybPostavy(); };
-  L.riadi = (i) => { [0, 1].forEach((j) => { if (P[j]) P[j].visible = j === i; }); if (i >= 0) L.postava(1, i).visible = true; };
+  /** i = kto pri páke stojí: 0 vpredu, 1 vzadu, 2 obaja, -1 nikto */
+  L.riadi = (i) => { [0, 1].forEach((j) => { const v = i === j || i === 2; if (v) L.postava(j === 0 || i === j ? 1 : 2, j).visible = true; else if (P[j]) P[j].visible = false; }); };
   L.hybPostavy = () => { for (const g of P) if (g && g.visible) g.userData.q.userData.pumpuj(g.userData.i ? -a : a); };
 }
 /** každá snímka: dráha pre páku pri pohľade z dreziny a človek pri nej pri pohľade zvonku */
-export function krokDreziny(S, L) { JA.m = (S.wheel || 0) * R; L.riadi(S.run && S.view > 0 && S.view < 4 && S.sit >= 0 ? (S.flip < 0 ? 1 : 0) : -1); }
+export function krokDreziny(S, L) { JA.m = (S.wheel || 0) * R; const ja = S.flip < 0 ? 1 : 0; L.riadi(!S.run || S.view > 3 || S.sit < 0 ? -1 : S.view === 0 ? (S.dvaja ? 1 - (S.sit > 0 ? 1 : 0) : -1) : S.dvaja ? 2 : ja); }
