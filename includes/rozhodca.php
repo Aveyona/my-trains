@@ -162,7 +162,7 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 		return array( 'nic' => true );
 	}
 	$co = $ut ? (string) $s['co'] : (string) ( $in['co'] ?? '' );
-	if ( ! isset( MYTN_TRESTY[ $co ] ) || in_array( $co, array( 'vlak', 'utek', 'stoj' ), true ) ) {
+	if ( ! isset( MYTN_TRESTY[ $co ] ) || in_array( $co, array( 'vlak', 'utek', 'stoj', 'zarazadlo' ), true ) ) {
 		return new WP_Error( 'zrazka', 'Takúto zrážku server nepozná.', array( 'status' => 400 ) );
 	}
 	if ( 'zrazkazac' === $in['akcia'] ) {

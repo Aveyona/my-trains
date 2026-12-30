@@ -47,6 +47,7 @@ require_once MYTN_DIR . 'includes/pocasie.php';
 require_once MYTN_DIR . 'includes/lietadla.php';
 require_once MYTN_DIR . 'includes/grafikony.php';
 require_once MYTN_DIR . 'includes/havarie.php';
+require_once MYTN_DIR . 'includes/nicenie.php'; // zásahy kanónom
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
 require_once MYTN_DIR . 'includes/mimoriadnosti.php';
