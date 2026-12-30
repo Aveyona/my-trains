@@ -182,7 +182,7 @@ export class Online {
     const c = this.cp; if (!c || !c.misia || c.misia.st) return; c.misia.st = 1; let ms = Math.round(Math.min(s, START_NAJ) * 1000); ms = Math.min(ms, Date.now() - (c.body[0].od + (c.gvd ? c.cakal || 0 : 0))); if (ms < 1000) return;
     if (c.gvd) c.cakal = Math.min(36e5, (c.cakal || 0) + ms); else { try { ms = (await this.api({ akcia: 'nastartovane', id: c.misia.id, ms })).ms; } catch (e) { return; } c.body.forEach((b, i) => { if (i) b.pr += ms; b.od += ms; }); } this.cpPanel();
   }
-  stop() { this.cp = null; this.praca.skry(); this.praca.nk.zrus(1); this.praca.ns.zrus(); if (this.rezim === 'online') this.rezim = 'volne'; this.panel.hidden = !this.h.S.sleduj; }
+  stop() { this.cp = null; this.praca.skry(); if (this.h.S.run) (this.praca.nk.uloha = null, this.praca.nk.caka = 0); /* stroj odíde sám */ else this.praca.nk.zrus(1); this.praca.ns.zrus(); if (this.rezim === 'online') this.rezim = 'volne'; this.panel.hidden = !this.h.S.sleduj; }
   /** splnená misia: server overí polohu a pripíše odmenu */
   /** kto tovar naloží v stanici z a vyloží v stanici c */
   kde(co, z, c) { return kde(co, z === null ? '' : this.meno(z), this.meno(c)); }

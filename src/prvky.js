@@ -10,7 +10,7 @@ const POL = {
   piesok: ['Pieskovanie', ['vypnuté', 'automaticky', 'sype stále'], 1], ostrek: ['Ostrekovač skla', ZV, 0], zrkadla: ['Vyhrievanie zrkadiel', ZV, 1], nohy: ['Kúrenie pri nohách', ZV, 1], repro: ['Reproduktor vysielačky', ZV, 1], budik: ['Osvetlenie poriadku', ZV, 0],
 };
 
-export const VYCH = (id) => POL[id][2];
+export const VYCH = (id) => (POL[id] ? POL[id][2] : 0);
 
 /** prvky, ktoré menia jazdu; pri pozeraní cudzej jazdy nič nerobia */
 const LEN_JAZDA = /^(tah|brzda|pbrzda|rucka|smer|hribik|hvzap|hvvyp|motorzap|motorvyp|zberac|bdel[12]?|hukacka)$/;
@@ -21,13 +21,21 @@ function uchop(G) {
   G.traverse((o) => { const p = o.geometry && o.geometry.attributes.position; if (!p) return; m.multiplyMatrices(inv, o.matrixWorld); for (let i = 0; i < p.count; i++) { const c = q.fromBufferAttribute(p, i).applyMatrix4(m).clone(); B.push(c); d = Math.max(d, c.length()); } });
   const u = new THREE.Vector3(); let n = 0; for (const c of B) if (c.length() >= d * 0.75) { u.add(c); n++; } if (!n) return (G.userData.uch = u.set(0, G.userData.len || 0.18, 0)); u.divideScalar(n); if (u.length() < d * 0.55) new THREE.Box3().setFromPoints(B).getCenter(u); /* volant: stred */ return (G.userData.uch = u);
 }
+/** kontrolky na pulte: vyzerajú ako tlačidlá, ale len svietia. Text povie, čo znamenajú. */
+const KONTROLKY = {
+  zaver: ['Záver brzdy', 'Kontrolka svieti, keď je potrubie po zabrzdení uzavreté a brzda drží. Nestláča sa. Na šmyk zapni <b>piesok</b>.'],
+  prietok: ['Prietok vzduchu', 'Kontrolka svieti, keď vzduch prúdi do brzdového potrubia, teda pri odbrzďovaní. Nestláča sa.'],
+};
 const PAKY = { tah: 'power', brzda: 'brake', smer: 'rev' };
 
 export class Prvky {
   constructor(app, h) {
     this.h = h; this.P = {}; for (const k in POL) this.P[k] = POL[k][2]; this.ray = new THREE.Raycaster(); this.v = new THREE.Vector3(); this.q = new THREE.Vector3(); this.id = null;
-    const E = this.el = document.createElement('div'); E.className = 'mt-pop'; E.hidden = true; E.innerHTML = '<b></b><span></span><i></i>'; this.app = app;
+    const E = this.el = document.createElement('div'); if (h.act) h.act.piesok = () => this.piesok(); /* kláves pre piesok */ E.className = 'mt-pop'; E.hidden = true; E.innerHTML = '<b></b><span></span><i></i>'; this.app = app;
+    const T = this.tlP = document.createElement('button'); T.type = 'button'; T.className = 'mt-piesok'; T.hidden = true; T.innerHTML = '<b>Piesok</b><span></span>'; T.addEventListener('click', () => { this.piesok(); T.blur(); });
   }
+  /** veľké tlačidlo na obrazovke pri šmyku a kým sa sype; popis = null ho schová */
+  tlacidloPiesok(popis, zap) { const T = this.tlP; if (popis && !T.isConnected) this.app.append(T); if (T.hidden !== !popis) T.hidden = !popis; if (!popis) return; const s = T.lastChild; if (s.textContent !== popis) s.textContent = popis; const a = String(!!zap); if (T.getAttribute('aria-pressed') !== a) T.setAttribute('aria-pressed', a); }
   strana() { const { S } = this.h; const c = this.h.cab(); return S.sit >= 0 ? S.sit : c.dvojity ? c.sek : S.wz < (c.os || 0) ? 0 : 1; }
   /** skutočná poloha prvku v kabíne na stanovišti, kde rušňovodič sedí; null, keď ho kabína nemá. Podľa nej sa kreslí aj krúžok. */
   miesto(id, v = new THREE.Vector3()) {
@@ -47,6 +55,7 @@ export class Prvky {
   pozeras() { const s = this.h.S.sleduj; return s === 'zaznam' ? 'Pozeráš záznam jazdy' : s === 'gvd' ? 'Tento vlak len pozeráš, ide sám podľa poriadku' : 'Tento vlak len pozeráš, vedie ho iný hráč'; }
   popis_(id) {
     const { S, udaje } = this.h, d = udaje(), zap = (v) => ZV[v ? 1 : 0], q = POL[id]; if (q) { const x = this.h.hodnota ? this.h.hodnota(id) : ''; return [q[0], q[1][this.P[id]] + (x ? ', ' + x : ''), id === 'ostrek' ? 'klik ostriekne sklo' : 'klik prepne']; }
+    if (KONTROLKY[id]) return [KONTROLKY[id][0], (this.h.hodnota && this.h.hodnota(id)) + ', je to kontrolka', ''];
     const paka = 'klik pridá, pravý klik uberie, ťahaním nastavíš'; switch (id) {
       case 'tah': return ['Plynová páka', S.power ? 'ťah ' + S.power + ' z 10' : 'nula', paka]; case 'brzda': return ['Brzdič', S.emerg ? 'rýchlobrzda' : S.brake ? 'brzda ' + S.brake + ' z 10' : 'odbrzdené', paka]; case 'pbrzda': return ['Priamočinná brzda', (S.pb ? 'brzda ' + S.pb + ' z 10, ' : 'odbrzdená, ') + n1(Math.max(S.cyl, (S.pb || 0) * 0.4)) + ' bar vo valci', 'brzdí len rušeň; ' + paka];
       case 'smer': return ['Páka smeru', S.rev > 0 ? 'vpred' : S.rev < 0 ? 'vzad' : 'nula', 'klik prepne, len keď stojíš']; case 'hribik': return ['Rýchlobrzda', S.emerg ? 'zatiahnutá' : 'pripravená', S.emerg ? 'klik povolí' : 'klik núdzovo zabrzdí'];
@@ -62,7 +71,8 @@ export class Prvky {
   klik(id, sm = 1) {
     if (LEN_JAZDA.test(id) && this.h.S.sleduj) { this.h.snd.click(0.3, 'prep'); this.h.toast(this.pozeras() + ', preto sa odtiaľto neovláda. Pozeranie skončíš tlačidlom v paneli vľavo hore.'); return; }
     if (this.h.start && this.h.start(id)) return this.otoc(); // pri spúšťaní rušňa rozhoduje postup
-    const { S, act, snd, dot, toast } = this.h, q = POL[id]; if (q) { if (id === 'ostrek') { snd.click(0.3, 'tlac'); this.h.ostrek(); return; } const n = q[1].length; this.P[id] = (this.P[id] + sm + n) % n; snd.click(0.3, 'prep'); this.otoc(); return; }
+    const { S, act, snd, dot, toast } = this.h, q = POL[id]; if (q) { if (id === 'ostrek') { snd.click(0.3, 'tlac'); this.h.ostrek(); return; } const n = q[1].length; this.P[id] = (this.P[id] + sm + n) % n; snd.click(0.3, 'prep'); this.otoc(); this.povedz(id); return; }
+    if (KONTROLKY[id]) { snd.click(0.2, 'tlac'); toast(`${KONTROLKY[id][0]}: ${KONTROLKY[id][1]}`); return; }
     const c = () => snd.click(0.3, ['kontrola', 'klav', 'bdel', 'bdel1', 'bdel2'].includes(id) ? 'tlac' : 'prep'); switch (id) {
       case 'tah': dot.tah(S.power + sm); break; case 'brzda': dot.brzda(S.brake + sm); break; case 'pbrzda': this.pbrzda((S.pb || 0) + sm); break; case 'rucka': if (!S.rucka && Math.abs(S.v) > 0.3) { c(); toast('Ručnú brzdu zatiahni, až keď stojíš.'); break; } S.rucka = S.rucka ? 0 : 1; snd.hit(0.14, 130); toast(S.rucka ? 'Ručná brzda zatiahnutá.' : 'Ručná brzda povolená.'); break; case 'smer': act.rev(); break; case 'hribik': act.emerg(); break; case 'svetla': act.light(); break; case 'stierace': act.wiper(); break; case 'kabina': S.lampa = S.lampa ? 0 : 1; c(); break; case 'osvetl': case 'jas': S.osv = ((S.osv === undefined ? 2 : S.osv) + sm + 4) % 4; c(); break;
       case 'hvzap': case 'hvvyp': { const z = id === 'hvzap'; if ((S.hv !== false) === z) return c(); if (z && S.zbv < 0.98) { c(); toast('Najprv zdvihni zberač.'); break; } S.hv = z; snd.hit(0.2, 90); if (!z) S.power = 0; toast(z ? 'Hlavný vypínač zapnutý.' : 'Hlavný vypínač vypnutý, motory nemajú ťah.', z ? '' : 'bad'); break; }
@@ -70,6 +80,10 @@ export class Prvky {
       case 'vysiel': case 'telefon': case 'mikro': act.radio(); break; case 'mapa': act.map(); break; case 'pohlad': act.view(); break; case 'vstat': act.walk(); break; case 'bdel': case 'bdel1': case 'bdel2': c(); if (act.bdelost) act.bdelost(); break; case 'kontrola': case 'klav': case 'kluc': case 'voltm': c(); break; case 'zberac': if (S.zb && Math.abs(S.v) > 0.05) { toast('Zberač sa skladá, až keď stojíš.'); break; } S.zb = S.zb ? 0 : 1; snd.puff(0.18, 1.4); break; default: return;
     } this.otoc();
   }
+  /** po prepnutí povie názov a novú polohu, pri piesku aj prečo práve nesype */
+  povedz(id) { const q = POL[id], x = this.h.hodnota ? this.h.hodnota(id) : '', d = id === 'piesok' && this.h.hodnota ? this.h.hodnota('dovod') : ''; this.h.toast(`${q[0]}: <b>${q[1][this.P[id]]}</b>${x ? ', ' + x : ''}.${d ? ' ' + d : ''}`, d ? 'bad' : ''); }
+  /** kláves: sypať stále, druhým stlačením späť na automatiku */
+  piesok() { if (this.h.start && this.h.start('piesok')) return this.otoc(); this.P.piesok = this.P.piesok === 2 ? 1 : 2; this.h.snd.click(0.3, 'prep'); this.otoc(); this.povedz('piesok'); }
   /** priamočinná brzda: 0–10, brzdí len rušeň */
   pbrzda(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, Math.round(v))); if (v === (S.pb || 0)) return; snd.stupen('brzda', v < S.pb); S.pb = v; }
   /** otočí gombíky podľa ich polohy */
