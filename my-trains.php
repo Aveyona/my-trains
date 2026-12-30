@@ -31,6 +31,7 @@ require_once MYTN_DIR . 'includes/preteky.php';
 require_once MYTN_DIR . 'includes/sutaz.php';
 require_once MYTN_DIR . 'includes/statistika.php';
 require_once MYTN_DIR . 'includes/chyby.php'; // hlásenia chýb a FPS z prehliadačov
+require_once MYTN_DIR . 'includes/oznamy.php'; // oznamy hráčom a kto má otvorenú hru
 require_once MYTN_DIR . 'includes/karta.php';
 require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
@@ -66,6 +67,8 @@ require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
+	require_once MYTN_DIR . 'includes/admin-teraz.php';
+	require_once MYTN_DIR . 'includes/admin-oznamy.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
 	require_once MYTN_DIR . 'includes/admin-chyby.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
