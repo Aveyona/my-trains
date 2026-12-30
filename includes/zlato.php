@@ -52,7 +52,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 /** Prečo sa misia teraz nedá začať: treba strážcu. V ponuke sa ukáže aj bez neho. */
 function mytn_zlato_prijat( $uid, $id, $now ) {
 	$d = in_array( $id, MYTN_ZLATO_DVAJA, true ) ? mytn_zlato_dvojica( $uid, $now ) : null;
-	return ! in_array( $id, MYTN_ZLATO_DVAJA, true ) || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape vlakov. Keď pozvánku prijme, spusti misiu znova.';
+	return ! in_array( $id, MYTN_ZLATO_DVAJA, true ) || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Misie stanice v spoločnom zozname. */
