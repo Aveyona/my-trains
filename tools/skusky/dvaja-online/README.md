@@ -16,3 +16,6 @@ Skripty vypisujú odpovede servera, výsledok treba prečítať.
 - `prechod-podnik.py /tmp/wp /stará/hra /nová/hra [počet jázd]`: výmena kľúča tabuliek podnikov 0.615 → 0.616, kým hráči hrajú (stránky, kúpy a vlaky naraz, súbory po jednom). Majitelia, jazdy a zárobok musia ostať. Databázu celú vymaže. Asi minúta. Hlásenie „Multiple primary key defined“ zo starej požiadavky je neškodné.
 - `banka.py`: pôžička, splátky, omeškanie, splatenie a kúpy naraz, ten istý podnik pre dvoch majiteľov. Do minúty.
 - `nezapisana.py`: misia pre dvoch bez práce pomocníka, opakovanie v ten istý deň, pomocník odíde pred cieľom, štyri hlásenia cieľa naraz. Do minúty.
+- `restart.py`: reštart misie, bane a misie pre dvoch: platba raz pri súbehu aj opakovaní.
+- `auto-vlak.py`: hráč v aute a hráč vo vlaku na serveri: zrážka, pokuta a náhrada raz, taxík, peší hráč pod vlakom.
+- `dvaja-auto.py`: to isté v dvoch prehliadačoch s prihlásenými hráčmi, vrak je u oboch rovnaký (`HRA=` zostavená hra, `python3 -I dvaja-auto.py /wordpress [obrázky]`, databázu `skuska` vymaže).
