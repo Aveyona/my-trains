@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { Tiles, pathOf } from './tiles.js';
 import { paint, fields, setMiesto, uholPola, pasy, CROPS, ROADS, sirka, kamenVzor } from './paint.js';
 import { lampy, lampyNoc, svieti } from './svetla.js';
+import { HMLA } from './hmla.js';
 import { POC, SNEH, MOKRO, mokro } from './rocne.js';
 import { SVET } from './dym.js';
 import { druhStromu } from './pred-stanicou.js';
@@ -125,7 +126,7 @@ function stoji(G) { let nove = true; G.updateMatrixWorld = function () { if (nov
 /** využitie územia, kde sú spevnené plochy, haly, žeriavy a sklady */ const AREAL = new Set(['industrial', 'commercial', 'retail', 'quarry', 'railway', 'bus_station', 'garages', 'military', 'construction', 'depot', 'landfill']);
 const platno = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
 export class Land {
-  constructor(scene, net, world, det) { world.land = this; this.vys = new Vysielace(scene, world); this.kostoly = new Kostoly(scene, world); this.priemysel = new Priemysel(scene, world);
+  constructor(scene, net, world, det) { world.land = this; HMLA.land = this; this.vys = new Vysielace(scene, world); this.kostoly = new Kostoly(scene, world); this.priemysel = new Priemysel(scene, world);
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
     this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999; this.hlad = new Map();
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;

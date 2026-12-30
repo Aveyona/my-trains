@@ -42,6 +42,7 @@ export const VYZNAM = {
   NAV1: ['Návestný opakovač: pomaly', 'Svieti, keď je povolená rýchlosť pod 40 km/h alebo treba stáť.'],
   NAV2: ['Návestný opakovač: zníž rýchlosť', 'Svieti, keď je povolená rýchlosť nižšia ako 60 km/h.'],
   NAV3: ['Návestný opakovač: voľno', 'Svieti, keď je povolených aspoň 60 km/h.'],
+  KONCOVE: ['Koncové svetlá', 'Svieti, keď sú zapnuté svetlá rušňa.'],
   // popisy na pulte, ktoré nesvietia
   NAPRAVY: ['Počítadlo náprav', 'Ukazuje počet náprav rušňa. Nedá sa nastaviť.', 1],
   HLAS: ['Hlasitosť vysielačky', 'Vysielačku stíšiš alebo zapneš prepínačom jej reproduktora.', 1],
