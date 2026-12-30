@@ -1,5 +1,5 @@
 // Jazda autom a taxíkom: auto na parkovisku a taxík pri stanici Liptovský Mikuláš, nástup, šoférovanie, koľaj a závory, navigácia, taxikár do Ružomberka, preskočenie cesty, poloha pre server.
-// node tools/skusky/auto.mjs   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 2 min, CAST=auto, taxi, radio, taxi alebo tunel alebo misia pustí len jednu časť)   SNIM=1 uloží snímky do VYSTUP
+// node tools/skusky/auto.mjs   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 2 min, CAST=auto, radio, taxi, tunel alebo misia pustí len jednu časť)   SNIM=1 uloží snímky do VYSTUP
 import http from 'node:http';
 import { mkdirSync, existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';

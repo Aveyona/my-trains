@@ -2,7 +2,7 @@
 // node tools/skusky/historia.mjs   (bez prehliadača, hneď)
 import { readFileSync, readdirSync } from 'node:fs'; import path from 'node:path';
 const R = path.resolve(import.meta.dirname, '../..'), J = (f) => JSON.parse(readFileSync(path.join(R, f), 'utf8')), H = J('data/historia.json'), M = Object.assign(Object.fromEntries(Object.entries(J('assets/posun-dvaja.json')).map(([k, q]) => ['pd:' + k, { nazov: q.n }])), ...readdirSync(path.join(R, 'data')).filter((f) => /^misie-.*\.json$/.test(f)).map((f) => J('data/' + f).hlavne || {}));
-const php = ['includes/misie-stanic.php', 'includes/zlato.php'].map((f) => readFileSync(path.join(R, f), 'utf8')).join('\n'), za = [...new Set(php.match(/'(hkarci|hmik)\d'/g).map((x) => x.slice(1, -1)))].concat(Object.keys(M).filter((k) => k.startsWith('pd:')), 'hzlato4', 'hzlato5', 'hzlato6', ...[1, 2, 3, 4, 5, 6].map((i) => 'hzvo' + i)); let zle = 0; // pd: + stanica = posun vo dvojici
+const php = ['includes/misie-stanic.php', 'includes/zlato.php'].map((f) => readFileSync(path.join(R, f), 'utf8')).join('\n'), za = [...new Set(php.match(/'(hkarci|hmik)\d'/g).map((x) => x.slice(1, -1)))].concat(Object.keys(M).filter((k) => k.startsWith('pd:')), 'hzlato4', 'hzlato5', 'hzlato6', ...[1, 2, 3, 4, 5, 6].flatMap((i) => ['hzvo' + i, 'hhan' + i])); let zle = 0; // pd: + stanica = posun vo dvojici
 const ok = (id, v, t) => { if (!v) { zle++; console.log('ZLE ', id, t); } };
 for (const id of za) ok(id, H[id], 'nemá históriu');
 for (const [id, q] of Object.entries(H)) {
