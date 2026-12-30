@@ -8,6 +8,11 @@ $P = function ( $b ) { $r = mytn_poz_rest( new WP_REST_Request( $b ) ); return i
 $ma = fn( $u = 1 ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 foreach ( array( 1, 2 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); }
 $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100000 WHERE user_id = 1' );
+$wpdb->query( 'DROP TABLE wp_mytn_pozemky' );
+$r = $P( array( 'akcia' => 'kup', 'poz' => 'TT1', 'nazov' => 'Bez tabuľky', 'cena' => 40000 ) );
+over( 'chýbajúca tabuľka sa pri kúpe doplní', array( 'TT1', 60000 ), is_string( $r ) ? $r : array( $r['ja']['poz'], $ma() ) );
+$wpdb->query( 'DELETE FROM wp_mytn_pozemky' );
+$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100000 WHERE user_id = 1' );
 over( 'iná cena', 'Pozemok stojí 40 000 €. Potvrď kúpu znova.', $P( array( 'akcia' => 'kup', 'poz' => 'TT1', 'nazov' => 'Moje', 'cena' => 1 ) ) );
 over( 'neznámy pozemok', 'Tento pozemok nie je v ponuke.', $P( array( 'akcia' => 'kup', 'poz' => 'X', 'nazov' => 'Moje', 'cena' => 40000 ) ) );
 $wpdb->insert( 'wp_mytn_pozemky', array( 'poz' => 'TT2', 'user_id' => 2, 'nazov' => 'Cudzie', 'data' => '[]', 'plat' => 40000, 'rev' => 1, 'skry' => 0, 'prijem' => '', 'cas' => 0 ) );
