@@ -1,6 +1,7 @@
 // Výcvik rušňovodiča: učivo po kapitolách, testy, záverečná skúška a preukaz. Učivo, otázky aj vyhodnotenie má server (includes/vycvik.php, data/vycvik/*.txt).
 import { pultHtml, pultKlik, pultPopis } from './cvicny-pult.js';
 import { schema } from './vycvik-schemy.js';
+import { kresba } from './vycvik-kresby.js';
 import { PULT_F as F } from './pult-schema.js';
 /** cvičenia trenažéra (src/trenazer.js): id, názov, popis */
 export const CVICENIA = [
@@ -32,12 +33,13 @@ export function navestidlo(k) {
 }
 /** obrázok návesti alebo značky: otáčateľný 3D model z hry, bez neho (skúška okna) kresba */
 const obr = (h, k, toc = 0) => (h.tvary ? `<canvas class="vy-3d${toc ? ' toc' : ''}" data-tvar="${k}"${toc ? ' tabindex="0" role="img" aria-label="3D model, otáča sa ťahaním alebo šípkami"' : ' aria-hidden="true"'}></canvas>` : navestidlo(k) || '<span class="vy-3d"></span>');
-const slova = (R) => R.join(' ').split(/\s+/).length;
+/** slová na prečítanie, zhrnutie pri kresbe sa neráta (rovnako mytn_vycvik_slov v PHP) */
+const slova = (R) => R.filter((r) => !r.startsWith('& ')).join(' ').split(/\s+/).length;
 
 export class Vycvik {
   /** h = { app, hrac = CFG.hrac, riadenie = CFG.riadenie (kurz výpravcu ho môže odomknúť), esc, toast(text, trieda), posli(url, telo), profil(p) → uloží a prekreslí profil, otvorene() a zavrete() → hlavné menu zavrie alebo vráti svoju stránku }; okno otvára prvok s data-vycvik, hodnota r, v, s alebo p vyberie rovno kurz (rušňovodič, výpravca, sprievodca, parný rušeň) */
   constructor(h) {
-    this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-vyc'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Výcvik'); E.innerHTML = `<div class="vy-ho"><button type="button" class="vy-me" data-v="zavri">‹ Menu</button><strong>Výcvik</strong>${h.hrac ? `<div class="vy-kz" role="group" aria-label="Kurz">${KURZY.map(([k, n]) => `<button type="button" data-v="kurz" data-i="${k}">${n}</button>`).join('')}</div>` : ''}</div><div class="mt-card"></div>`; h.app.append(E); this.K = E.lastChild;
+    this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-vyc'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Výcvik'); E.innerHTML = `<div class="vy-ho"><button type="button" class="vy-me" data-v="zavri">‹ Menu</button><strong>Výcvik</strong>${h.hrac ? `<div class="vy-kz" role="group" aria-label="Kurz">${KURZY.map(([k, n]) => `<button type="button" data-v="kurz" data-i="${k}">${n}</button>`).join('')}</div>` : ''}</div><div class="mt-card"></div>`; h.app.append(E); this.K = E.lastChild; addEventListener('resize', () => { if (!E.hidden) this.pismo(); }); if (document.fonts) document.fonts.ready.then(() => this.pismo());
     this.url = h.hrac ? (h.hrac.kartaUrl || '').replace(/karta(?=$|[?&])/, 'vycvik') : '';
     E.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) this.klik(b.dataset.v, b.dataset.i, b); }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.spat(); if (this.str === 'kap' && e.key === 'ArrowLeft') this.otoc(-1); if (this.str === 'kap' && e.key === 'ArrowRight' && this.i < this.k.cit) this.otoc(1); if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.v === 'pult') { e.preventDefault(); if (!e.target.hasAttribute('aria-disabled')) this.klik('pult', e.target.dataset.i, e.target); } });
     h.app.addEventListener('click', (e) => { if (!E.hidden && !E.contains(e.target) && e.target.closest('nav [data-str]:not([data-vycvik])')) this.skry(); const o = e.target.closest('[data-vycvik]'); if (o) { e.stopPropagation(); this.otvor(o.dataset.vycvik); } }, true);
@@ -47,7 +49,7 @@ export class Vycvik {
   async cvicenie(k, n) { if (!this.h.hrac) return; try { const r = await this.h.posli(this.url, { akcia: 'cvicenie', k, n, kurz: CVICENIA_P.some((q) => q[0] === k) ? 'p' : 'r' }); if (r.profil) this.h.hrac.profil = r.profil; if (r.novyrusen) this.h.toast('Za celý výcvik si dostal <b>cvičný rušeň 742 „Kocúr“</b>. Nájdeš ho v Depe medzi svojimi vozidlami.'); } catch (e) { if (n) this.h.toast('Výsledok cvičenia sa neuložil: ' + this.h.esc(e.message), 'bad'); } }
   /** dvojstrana učebnice: html = ľavá strana, prava = pravá ('' = jedna strana na celú šírku, napríklad pult); hore = ukázať od začiatku */
   pis(html, hore = true, prava = '') {
-    clearInterval(this.cas); const S = [this.K.querySelector('.vy-l'), this.K.querySelector('.vy-r')].map((s) => (s && !hore ? s.scrollTop : 0)); this.K.innerHTML = `<div class="vy-s vy-l">${html}</div>${prava ? `<div class="vy-s vy-r">${prava}</div>` : ''}`; this.K.classList.toggle('jedna', !prava); if (this.h.tvary) this.h.tvary.obnov(this.K);
+    clearInterval(this.cas); const S = [this.K.querySelector('.vy-l'), this.K.querySelector('.vy-r')].map((s) => (s && !hore ? s.scrollTop : 0)); this.K.innerHTML = `<div class="vy-s vy-l">${html}</div>${prava ? `<div class="vy-s vy-r">${prava}</div>` : ''}`; this.K.classList.toggle('jedna', !prava); this.K.classList.remove('kap'); if (this.h.tvary) this.h.tvary.obnov(this.K);
     this.el.querySelectorAll('.vy-kz button').forEach((b) => { if (b.dataset.i === 'x') b.hidden = !this.presk && this.kz !== 'x'; b.setAttribute('aria-pressed', String(b.dataset.i === (this.kz || 'r'))); b.disabled = this.str === 'test' && b.dataset.i !== (this.kz || 'r'); });
     if (hore) { this.K.scrollTop = 0; const n = this.K.querySelector('h2'); if (n) { n.tabIndex = -1; n.focus({ preventScroll: true }); } } else [...this.K.querySelectorAll('.vy-s')].forEach((s, i) => { s.scrollTop = S[i] || 0; });
   }
@@ -140,18 +142,25 @@ export class Vycvik {
     const e = this.h.esc, [s, P, v] = t.split('|').map((q) => q.trim()), F = P.split(';').map((q) => q.trim()), dobry = !F.some((q) => q[0] === '*');
     return `<div class="vy-li" data-ok="Správne. ${e(v)}" data-zle="${dobry ? 'Skús to znova. Porovnaj každé pole so situáciou hore.' : 'To nie je ono. Porovnaj každé pole so situáciou hore.'}"><p>${e(s)}</p><div class="li">${F.map((q) => { const [a, h] = q.replace('*', '').split(': '); return `<button type="button" data-v="listok" data-i="${q[0] === '*' ? 1 : 0}"><small>${e(a)}</small>${e(h)}</button>`; }).join('')}</div><button type="button" data-v="listok" data-i="${dobry ? 1 : 0}">Lístok je v poriadku</button><p class="od" role="status"></p></div>`;
   }
-  /** jedna časť kapitoly na dvojstranu: schémy idú doprava, bez nich sa text rozdelí na polovicu (nikdy nie za riadkom s dvojbodkou) */
+  /** jedna časť kapitoly na dvojstranu: celý text vľavo, vpravo schéma alebo kresba a veta na zapamätanie. Na dve strany sa delí len dlhý text, cvičné lístky a viac než tri návesti (nikdy nie za riadkom s dvojbodkou). */
   strany(R) {
-    const O = R.filter((r) => r.startsWith('% ')), T = R.filter((r) => !r.startsWith('% ')); if (O.length) return [T, O]; const v = T.map((r) => (r[0] === '=' ? 90 : r[0] === '@' ? 60 : 6) + r.length / 6), cel = v.reduce((a, x) => a + x, 0); let s = 0, k = 0, naj = 1e9;
-    for (let i = 0; i < T.length - 1; i++) { s += v[i]; if (/:$/.test(T[i]) || (T[i].startsWith('- ') && T[i + 1].startsWith('- '))) continue; const o = Math.abs(cel * 0.52 - s); if (o < naj) { naj = o; k = i + 1; } } return k ? [T.slice(0, k), T.slice(k)] : [T, []];
+    const je = (z) => (r) => r.startsWith(z), K = R.filter(je('& ')), O = R.filter(je('% ')), T = R.filter((r) => !/^[%&] /.test(r)), a = T.findIndex(je('@ ')), n = T.filter(je('@ ')).length; let b = T.length - 1; while (b >= 0 && !je('@ ')(T[b])) b--;
+    if (!T.some(je('= ')) && n < 4 && slova(T) < 170) return n ? [[...T.slice(0, a), ...T.slice(b + 1)], [...T.slice(a, b + 1), ...O, ...K]] : [T, [...O, ...K]];
+    const v = T.map((r) => (r[0] === '=' ? 90 : r[0] === '@' ? 60 : 6) + r.length / 6), cel = v.reduce((x, y) => x + y, 0); let s = 0, k = 0, naj = 1e9;
+    for (let i = 0; i < T.length - 1; i++) { s += v[i]; if (/:$/.test(T[i]) || (T[i].startsWith('- ') && T[i + 1].startsWith('- '))) continue; const o = Math.abs(cel * 0.52 - s); if (o < naj) { naj = o; k = i + 1; } } return k ? [T.slice(0, k), [...T.slice(k), ...O, ...K]] : [T, [...O, ...K]];
+  }
+  /** krátky text sa vytlačí väčším písmom: najväčšie, pri ktorom sa ľavá strana zmestí bez posúvania. Na telefóne ostáva písmo zo štýlu. */
+  pismo() {
+    const c = this.K.querySelector('.vy-l'), q = this.K.querySelector('.vy-r'); if (this.str !== 'kap' || !c || !q) return; const S = this.K.style; S.removeProperty('--pi'); if (innerWidth <= 860) return;
+    for (let v = Math.min(33, Math.floor(Math.min(c.clientWidth / 19, innerHeight / 29))); v > 15; v--) { S.setProperty('--pi', `${v}px`); if (c.scrollHeight <= c.clientHeight + 1 && q.scrollHeight <= q.clientHeight + 1) return; }
   }
   riadky(R) {
-    const e = this.h.esc; let o = '', ul = 0; for (const r of R) { const li = r.startsWith('- '); if (li !== !!ul) { o += li ? '<ul class="vy-t">' : '</ul>'; ul = li ? 1 : 0; } const t = r.slice(2), [k, p] = t.split('|').map((q) => q.trim()); if (li) o += `<li>${e(t)}</li>`; else if (r.startsWith('@ ')) o += `<div class="vy-n">${obr(this.h, k, 1)}<p>${e(p)}</p></div>`; else if (r.startsWith('% ')) o += schema(k, e(p)); else if (r.startsWith('= ')) o += this.listok(t); else if (r.startsWith('! ')) o += `<p class="vy-hra">${e(t)}</p>`; else if (r.startsWith('~ ')) o += `<p class="vy-od"><b>Odhad:</b> ${e(t)}</p>`; else o += `<p>${e(r)}</p>`; }
+    const e = this.h.esc; let o = '', ul = 0; for (const r of R) { const li = r.startsWith('- '); if (li !== !!ul) { o += li ? '<ul class="vy-t">' : '</ul>'; ul = li ? 1 : 0; } const t = r.slice(2), [k, p] = t.split('|').map((q) => q.trim()); if (li) o += `<li>${e(t)}</li>`; else if (r.startsWith('@ ')) o += `<div class="vy-n">${obr(this.h, k, 1)}<p>${e(p)}</p></div>`; else if (r.startsWith('% ')) o += schema(k, e(p)); else if (r.startsWith('& ')) o += kresba(k, e(p)); else if (r.startsWith('= ')) o += this.listok(t); else if (r.startsWith('! ')) o += `<p class="vy-hra">${e(t)}</p>`; else if (r.startsWith('~ ')) o += `<p class="vy-od"><b>Odhad:</b> ${e(t)}</p>`; else o += `<p>${e(r)}</p>`; }
     return o + (ul ? '</ul>' : '');
   }
   kresliKap(hore = true) {
     const e = this.h.esc, k = this.k, n = k.casti.length, i = this.i, nove = i >= k.cit, posl = i === n - 1, [L, P] = this.strany(k.casti[i][1]), s = kratky(this.kz), kon = posl && !nove ? (s ? this.poLekcii(k.id) : `<button type="button" class="main" data-v="test" data-i="${k.id}">Urobiť test z kapitoly</button>`) : `<button type="button" class="main" data-v="${nove ? 'dalej' : 'list'}" data-i="1"${nove ? ' disabled' : ''}>Otočiť stranu</button>`;
-    this.pis(`<h2>${e(k.n)}</h2>${i ? '' : `<p class="vy-z">${e(k.z)}${k.h ? ` V skutočnom kurze ${k.h} h.` : ''}</p>`}<section data-c="${i}"><h3>${i + 1}. ${e(k.casti[i][0])}</h3>${this.riadky(L)}</section>`, hore, `<div class="vy-obs">${this.riadky(P)}${i && P.length ? '' : `<div class="vy-foto ${this.kz || 'r'}"></div>`}</div><p class="vy-ch" role="alert"></p><div class="go vy-pat"><button type="button" data-v="prehlad">Obsah</button>${i ? '<button type="button" data-v="list" data-i="-1">Späť</button>' : ''}${!s && (nove || !posl) ? `<button type="button" data-v="test" data-i="${k.id}">${k.cit >= n ? 'Test' : 'Rovno na test'}</button>` : ''}<span class="vy-cs">strana ${i + 1} z ${n}</span>${kon}</div>`);
+    this.pis(`<h2>${e(k.n)}</h2>${i ? '' : `<p class="vy-z">${e(k.z)}${k.h ? ` V skutočnom kurze ${k.h} h.` : ''}</p>`}<section data-c="${i}"><h3>${i + 1}. ${e(k.casti[i][0])}</h3>${this.riadky(L)}</section>`, hore, `<div class="vy-obs">${this.riadky(P)}${P.length ? '' : `<div class="vy-foto ${this.kz || 'r'}"></div>`}</div><p class="vy-ch" role="alert"></p><div class="go vy-pat"><button type="button" data-v="prehlad">Obsah</button>${i ? '<button type="button" data-v="list" data-i="-1">Späť</button>' : ''}${!s && (nove || !posl) ? `<button type="button" data-v="test" data-i="${k.id}">${k.cit >= n ? 'Test' : 'Rovno na test'}</button>` : ''}<span class="vy-cs">strana ${i + 1} z ${n}</span>${kon}</div>`); this.K.classList.add('kap'); this.pismo();
     if (!nove) return; const b = this.K.querySelector('[data-v=dalej]'), t = !posl ? 'Otočiť stranu' : s ? 'Prečítané' : 'Prečítané, ku testu', do_ = Date.now() + slova(k.casti[i][1]) * k.slovo; const tik = () => { const z = Math.ceil((do_ - Date.now()) / 1000); b.disabled = z > 0; b.textContent = z > 0 ? `Čítaj, ešte ${z} s` : t; if (z <= 0) clearInterval(this.cas); }; tik(); this.cas = setInterval(tik, 500);
   }
   /** v krátkom kurze po lekcii nasleduje ďalšia lekcia, na testy po lekciách sa nečaká */

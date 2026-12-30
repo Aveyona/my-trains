@@ -7,10 +7,12 @@ Sprievodca sa stará o ľudí vo vlaku. Rušňovodič vedie vlak a na cestujúci
 - Hlásiš stanice, prestupy a meškanie.
 - Vieš, čo robiť, keď niekomu príde zle alebo keď vlak neplánovane zastaví.
 Vo väčšom vlaku je viac členov čaty. Vedie ju vlakvedúci a sprievodcovia robia podľa jeho pokynov.
+& uloha1 | Rušňovodič na cestujúcich nevidí. Ty si jeho oči vo vozňoch.
 ## Pred odchodom
 Prejdi celú súpravu. Pozri, či svieti svetlo, kúri sa, záchody sú použiteľné a nikde neleží zabudnutý predmet.
 Zisti, kam vlak ide, kde stojí a na čo sa bude prestupovať. Cestujúci sa ťa na to budú pýtať najčastejšie.
 ~ Rozsah prehliadky sme zjednodušili. V skutočnosti sa líši podľa vlaku a dopravcu.
+& uloha2 | Pred odchodom prejdi celú súpravu a zisti prestupy.
 ? Kto vedie vlakovú čatu vo väčšom vlaku?
 + Vlakvedúci
 - Rušňovodič
@@ -43,13 +45,16 @@ Najprv nechaj ľudí vystúpiť, potom nastúpiť. Uličky sú úzke a dva prúd
 - Pomôž človeku s kočíkom, s batožinou a tomu, kto ťažšie chodí.
 - Pre vozík priprav plošinu alebo rampu. Nikdy ho nedvíhaj bez dohody s človekom, ktorý na ňom sedí.
 - Upozorni na medzeru medzi vlakom a nástupišťom.
+& dvere1 | Najprv nechaj ľudí vystúpiť, potom nastúpiť.
 ## Zatvorenie dverí
 Pred odchodom sa pozri pozdĺž celého vlaku. Nikto nesmie stáť vo dverách ani sa vlaku dotýkať.
 Keď je nástup ukončený a dvere sú zatvorené, dáš o tom rušňovodičovi vedieť. Vlak sa pohne, až keď to dovoľuje aj návestidlo a nastal čas odchodu.
 Vlak s cestujúcimi neodchádza skôr, než je v cestovnom poriadku, ani keď sú už všetci vnútri.
 ! V hre má práca sprievodcu rovnaké poradie: otvoríš dvere, pomôžeš pri nástupe, dáš pokyn na odchod, skontroluješ lístky a ohlásiš ďalšiu stanicu.
+& dvere2 | Pohľad pozdĺž celého vlaku, zatvorené dvere, až potom pokyn na odchod.
 ## Keď niekto dobieha
 Do pohybujúceho sa vlaku sa nenastupuje ani z neho nevystupuje. Dobiehajúceho cestujúceho radšej zastav hlasom, než by sa mal chytať dverí. Ďalší vlak príde, zdravie nie.
+& dvere3 | Do pohybujúceho sa vlaku sa nenastupuje. Ďalší vlak príde.
 ? Kto má pri dverách prednosť?
 + Tí, ktorí vystupujú
 - Tí, ktorí nastupujú
@@ -84,6 +89,7 @@ zdroj: Všeobecné zásady kontroly lístkov. Ceny, zľavy a prirážky určuje 
 - Miestenka: určuje vozeň a sedadlo. Sama nestačí, patrí k nej lístok.
 Lístok v telefóne platí rovnako ako papierový. Ak telefónu dochádza batéria, daj človeku chvíľu.
 ~ Druhy lístkov sme zjednodušili, každý dopravca ich má viac.
+& listky1 | Zľavnený lístok platí s preukazom, miestenka len s lístkom.
 ## Kontrola krok za krokom
 Pozdrav, popros o lístok a pozri štyri veci:
 - dátum a vlak,
@@ -95,6 +101,7 @@ Vyskúšaj si to. Ťukni na to, čo na lístku nesedí, alebo povedz, že je v p
 = Dnes je 30. 12., vlak ide zo Žiliny do Košíc. Cestujúci sedí v prvej triede. | odkiaľ: Žilina; kam: Poprad; dátum: 30. 12.; *trieda: 2.; zľava: žiadna; preukaz: netreba | Má lístok do druhej triedy. Ponúkni doplatok alebo presun.
 = Dnes je 30. 12., vlak ide zo Žiliny do Košíc. Študentka sedí v druhej triede. | odkiaľ: Vrútky; kam: Košice; dátum: 30. 12.; trieda: 2.; zľava: študent; preukaz: platný | Všetko sedí, zaželaj príjemnú cestu.
 = Dnes je 30. 12., vlak práve odišiel z Popradu do Košíc. Cestujúci sedí v druhej triede. | odkiaľ: Žilina; *kam: Poprad; dátum: 30. 12.; trieda: 2.; zľava: žiadna; preukaz: netreba | Lístok platil len do Popradu.
+& - | Dátum a vlak, odkiaľ a kam, trieda, zľava s preukazom.
 ## Keď niečo nesedí
 Väčšinu vecí vyriešiš na mieste:
 - Bez lístka: pokojne vysvetli, že si ho treba kúpiť. Predáš lístok a prirážku podľa cenníka.
@@ -102,6 +109,7 @@ Väčšinu vecí vyriešiš na mieste:
 - Druhá trieda v prvej: ponúkni doplatok alebo presun.
 - Dieťa cestuje samo a je zmätené: ostaň pri ňom a zisti, kam ide.
 Nikdy si nevymýšľaj cenu. Každý platí rovnako podľa cenníka.
+& listky3 | Cenu si nikdy nevymýšľaj. Každý platí podľa cenníka.
 ## Čo a ako nahlásiť rušňovodičovi
 Rušňovodičovi hlás to, čo môže ovplyvniť jazdu alebo pri čom potrebuješ pomoc v stanici: cestujúci odmieta zaplatiť aj odísť, niekto sa vyhráža, niekomu je zle, dvere nefungujú.
 Hovor krátko a v tomto poradí:
@@ -111,8 +119,10 @@ Hovor krátko a v tomto poradí:
 - čo potrebuješ.
 Napríklad: „Sprievodca rušňovodičovi. Tretí vozeň, cestujúci bez lístka odmieta zaplatiť. V najbližšej stanici potrebujem políciu.“
 Rušňovodič správu zopakuje a zavolá výpravcovi alebo dispečerovi. Počas brzdenia a rozjazdu ho vyrušuj, len keď ide o bezpečnosť.
+& listky4 | Kto volá, kde to je, čo sa stalo, čo potrebuješ.
 ## Nahnevaný cestujúci
 Hovor potichu a pomaly, nechaj ho dohovoriť a neber to osobne. Neblokuj mu cestu a nedotýkaj sa ho. Ak sa vyhráža, odíď, privolaj čatu a cez dispečera políciu na najbližšiu stanicu.
+& listky5 | Hovor potichu, drž si odstup a nikoho sa nedotýkaj.
 ? Na čo sa na lístku pozeráš?
 + Na dátum, trasu, triedu a zľavu
 - Iba na cenu
@@ -173,13 +183,16 @@ zdroj: Všeobecné zásady prvej pomoci a bezpečnosti. Náhrada za meškanie: n
 ## Choroba a úraz
 Najprv zisti, či človek reaguje a dýcha. Zavolaj 155 alebo 112 a povedz číslo vlaku a najbližšiu stanicu. Daj vedieť rušňovodičovi, aby vlak zastavil tam, kam sa dostane sanitka.
 Opýtaj sa vo vozni, či je medzi cestujúcimi lekár alebo zdravotník. Pri chorom ostaň, kým nepríde pomoc.
+& spomoc1 | Zisti, či reaguje a dýcha, volaj 155 a povedz číslo vlaku a stanicu.
 ## Záchranná brzda a oheň
 Záchranná brzda je pre prípad, keď hrozí niekomu nebezpečenstvo. Keď ju niekto potiahne, nájdi miesto, zisti prečo a hovor s rušňovodičom.
 - Horí vo vozni: preveď ľudí do vedľajšieho vozňa, zatvor dvere a daj vedieť rušňovodičovi. V tuneli alebo na moste je lepšie zastaviť až za ním.
 - Z vlaku na trať sa vystupuje len na pokyn čaty. Po vedľajšej koľaji môže ísť iný vlak.
+& spomoc2 | Ľudí preveď do vedľajšieho vozňa, zatvor dvere a daj vedieť rušňovodičovi.
 ## Meškanie
 Povedz ľuďom pravdu: prečo stojíte a kedy asi pôjdete. Ak to nevieš, povedz aj to a ozvi sa znova o pár minút. Najhoršie je ticho.
 Ak vlak príde do cieľa o hodinu neskôr, môže cestujúci žiadať štvrtinu ceny lístka, pri dvoch hodinách polovicu. Z tohto pravidla sú výnimky, napríklad mimoriadne počasie.
+& spomoc3 | Povedz pravdu a ozvi sa znova. Najhoršie je ticho.
 ? Cestujúci odpadol. Čo zistíš ako prvé?
 + Či reaguje a dýcha
 - Či má platný lístok
