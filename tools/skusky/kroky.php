@@ -72,7 +72,7 @@ foreach ( $K as $k => $m ) {
 		over( "$k/{$v['n']}: všetky úlohy existujú", array( count( $m['bocne'] ), count( $m['bocne'] ) ), array( count( $v['bocne'] ), count( mytn_misia_kroky( array( 'vl' => $k, 'va' => $i + 1 ) ) ) ) );
 		foreach ( array( 'eur', 'xp' ) as $q ) {
 			$sum = fn( $l ) => array_sum( array_map( fn( $u ) => $B[ $u ][ $q ] ?? $J[ $q ][ $u ], $l ) );
-			over( "$k/{$v['n']}: odmena $q", true, abs( $sum( $v['bocne'] ) / $sum( $m['bocne'] ) - 1 ) < 0.1 );
+			over( "$k/{$v['n']}: odmena $q", true, abs( $sum( $v['bocne'] ) - $sum( $m['bocne'] ) ) <= 0.1 * $sum( $m['bocne'] ) );
 		}
 	}
 }
@@ -91,7 +91,7 @@ foreach ( $q['hlavne'] as $id => $m ) { unset( $q['hlavne'][ $id ]['var'] ); }
 $q['hlavne']['hzenich']['nazov'] = 'Moja svadba';
 unset( $q['hlavne']['hzoo001'], $q['bocne']['xprsten'] );
 update_option( 'mytn_misie_moje', $q );
-update_option( 'mytn_misie_zaklad', 5 );
+update_option( 'mytn_misie_zaklad', 5 ); update_option( 'mytn_misie_sady', '' );
 foreach ( $INIT[10] as $f ) { if ( 'misie-editor.php' === basename( ( new ReflectionFunction( $f ) )->getFileName() ) ) { $f(); } }
 $q = mytn_misie_moje();
 over( 'správcova zmena ostala, variácie pribudli, zmazaná misia sa nevrátila', array( 'Moja svadba', 2, false, true ), array( $q['hlavne']['hzenich']['nazov'], count( $q['hlavne']['hzenich']['var'] ), isset( $q['hlavne']['hzoo001'] ), isset( $q['bocne']['xprsten'] ) ) );

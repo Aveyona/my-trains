@@ -1,7 +1,8 @@
 // Zhlavie stanice: miesto, kde sa zbiehajú alebo križujú koľaje, má v jednej chvíli len jeden vlak.
 // Automatický vlak si pred zhlavím zaberie všetky výhybky, ktoré po sebe prejde. Kým má niektorú z nich hráč alebo iný vlak, zastane pred prvou z nich.
+// Vlak stojaci v stanici si zhlavie pred sebou berie až PRED ms pred odchodom, aby pustil protiidúci vlak, s ktorým sa križuje.
 // Hráč má prednosť, okrem vlaku, ktorý zhlavie uvoľní skôr, než hráč príde, alebo už nestihne zabrzdiť; vtedy má hráč pred zhlavím Stoj.
-const MEDZERA = 250, NAJ = 1500, REZERVA = 15, CAKA = 90, ODIDE = 240, brzd = (v) => v * v / 1.24;
+const MEDZERA = 250, NAJ = 1500, REZERVA = 15, CAKA = 90, ODIDE = 240, PRED = 20000, brzd = (v) => v * v / 1.24;
 
 export class Zhlavia {
   /** ai = AiVlaky */
@@ -23,11 +24,11 @@ export class Zhlavia {
     }
   }
   /** vlak automatiky: d = hlásenie z hlas(), v = rýchlosť, dlz = dĺžka. Vráti, o koľko metrov má najneskôr stáť, null = voľno, -1 = má zmiznúť, lebo zhlavie je zablokované, -2 = ešte sa nemá ukázať, stál by na zhlaví, ktoré má niekto iný */
-  vlak(id, d, v, dlz, stoji, dt) {
+  vlak(id, d, v, dlz, stoji, dt, este = 0) {
     const net = this.ai.h.net, U = new Map(), L = []; let x = d.zv; for (let i = d.i; i + 1 < d.K.length && x < 6000; i++) { const [e, s] = d.K[i], b = d.K[i + 1][0]; if (!net.edges[e] || !net.edges[b]) break; L.push({ k: this.uzol(e, s), a: e, b, x }); x += net.edges[b].len; }
     for (let i = d.ch; i < d.i; i++) { const [e, s] = d.K[i], b = d.K[i + 1][0]; if (net.edges[e] && net.edges[b]) U.set(this.uzol(e, s), { a: e, b, pod: true, d: 0 }); }
     if (!this.Z.has(id)) for (const [k, q] of U) for (const z of this.Z.values()) { const p = z.U.get(k); if (p && (p.pod || (z.hrac && p.d < 600)) && this.ina(p, q.a, q.b)) return -2; }
-    const br = brzd(v), dohl = br + 120, stare = this.Z.get(id); let kon = 0; while (kon < L.length && (L[kon].x < dohl || (kon && L[kon].x - L[kon - 1].x < MEDZERA && L[kon].x < dohl + NAJ))) kon++;
+    const br = brzd(v), dohl = stoji && v < 0.3 && este > PRED ? -1 : br + 120, stare = this.Z.get(id); let kon = 0; while (kon < L.length && (L[kon].x < dohl || (kon && L[kon].x - L[kon - 1].x < MEDZERA && L[kon].x < dohl + NAJ))) kon++;
     let zle = -1, kto = null; const caka = this.C.get(id) || 0; for (let i = 0; i < kon && zle < 0; i++) { const q = L[i]; for (const [j, z] of this.Z) { if (j === id) continue; const p = z.U.get(q.k); if (!p || !this.ina(p, q.a, q.b)) continue;
       if (!p.pod) { if (z.hrac) { if (stare && stare.U.has(q.k) && !stare.U.get(q.k).pod && q.x < br + 5) continue; /* už nezabrzdí */ if (z.v > 0.3 && (q.x + dlz) / Math.max(4, v) + REZERVA < (p.d - brzd(z.v)) / z.v) continue; } else if (caka > CAKA && z.v < 0.3) { z.U.delete(q.k); continue; } }
       zle = i; kto = z; break; } }

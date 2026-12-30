@@ -189,6 +189,11 @@ function mytn_far_veterinar( $uid, $now ) {
 	return $d && 'veterinar' === $d['rola'] && $d['vodic'] === $uid ? (int) $d['s'] : 0;
 }
 
+/** Misie fariem, ktoré sa hrajú vo dvojici s veterinárom. */
+function mytn_far_dvaja() {
+	return array_merge( ...array_values( array_map( fn( $f ) => $f['hraci'] > 1 ? $f['m'] : array(), MYTN_FARMY ) ) );
+}
+
 /** Úlohy veterinára v misii po poradí: čo treba pred odchodom a potom kroky misie. */
 function mytn_far_ulohy( $dat ) {
 	$m = mytn_far_misia( $dat['vl'] ?? '' );

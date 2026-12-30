@@ -166,7 +166,7 @@ export class World {
     for (const p of D.pl) this.wait.push(['p', p]); for (const b of D.b) if (!PREDLOHY[net.stations[b.s].name]) this.wait.push(['b', b]); this.predlohy();
     this.wait = this.wait.filter(([t, d]) => { // výšku dá susedná koľaj, tá môže byť v ďalšom štvorci
       const q = net.pts(d.p), y0 = net.yNear(q[0][0], q[0][1], t === 'p' ? 20 : 90); if (y0 === null) return true;
-      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); this.konceNastupista(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
+      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], (net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0) - (net.stations[d.s].rz < 900 ? 0.23 : 0)]); /* lesná železnica má nízke nástupištia */ const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); this.konceNastupista(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
       else { const c = q.reduce((a, r) => [a[0] + r[0] / q.length, a[1] + r[1] / q.length], [0, 0]), b = { st: d.s, l: d.l, pts: q, c, r: Math.max(...q.map((r) => Math.hypot(r[0] - c[0], r[1] - c[1]))), y: net.yNear(c[0], c[1], 90) ?? y0 }; b.nad = this.podBudovou(q); this.buildings.push(b); if (!b.nad) this.svetlaBudovy(q, (x, z) => this.lamps.push([x, z, b.y - 1.5])); put(c[0], c[1], 'blds', b); }
       return false;
     });

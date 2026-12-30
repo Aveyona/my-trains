@@ -1,0 +1,26 @@
+<?php
+/**
+ * My Trains: šesť opravárskych misií v stanici Liptovský Mikuláš. Otvoria sa všetkým, keď v stanici vlastní podiel ktorýkoľvek hráč.
+ * Prvé tri sú pre jedného, ďalšie tri pre dvoch: jeden vedie vlak, druhý je vozmajster. V misii pre dvoch dostanú obaja celú odmenu.
+ * Úlohy vozmajstra stráži ten istý kód ako úlohy Domina (includes/karci.php), texty sú v src/karci.js a data/misie-mikulas.json.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_OPRAVAR       = array( 'hmik1', 'hmik2', 'hmik3', 'hmik4', 'hmik5', 'hmik6' );
+const MYTN_OPRAVAR_DVAJA = array( 'hmik4', 'hmik5', 'hmik6' );
+
+/** Prečo misia ešte nie je otvorená, prázdne = je. */
+function mytn_opravar_preco( $id ) {
+	return in_array( $id, MYTN_OPRAVAR, true ) && ! ( function_exists( 'mytn_pod_ma_vlastnika' ) && mytn_pod_ma_vlastnika( 'Liptovský Mikuláš' ) ) ? 'Opravárske misie sa otvoria, keď v stanici Liptovský Mikuláš kúpi podiel ktorýkoľvek hráč.' : '';
+}
+
+/** Misiu pre dvoch smie prijať len vodič, s ktorým ide vozmajster. */
+function mytn_opravar_sam( $uid, $id, $now ) {
+	if ( ! in_array( $id, MYTN_OPRAVAR_DVAJA, true ) ) {
+		return '';
+	}
+	$d = mytn_spol( $uid, $now );
+	return $d && 'vozmajster' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Táto misia je pre dvoch. Na mape vlakov klikni na hráča a pozvi ho ako vozmajstra.';
+}

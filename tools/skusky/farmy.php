@@ -57,7 +57,7 @@ over( 'obe farmy kúpené', true, isset( mytn_far_moje( 11 )['topol'], mytn_far_
 over( 'sám misiu nezačne', true, str_contains( $zacni( 'hfarma4' ), 'nemôžeš hrať sám' ) );
 $dvojica( 'vypravca' ); over( 'ani s výpravcom', true, str_contains( $zacni( 'hfarma4' ), 'nemôžeš hrať sám' ) );
 $dvojica(); $i4 = $zacni( 'hfarma4' ); over( 'vo dvojici áno, má dve úlohy', array( true, array( 'xfar41', 'xfar42' ) ), array( is_int( $i4 ), mytn_far_ulohy( array( 'vl' => 'hfarma4' ) ) ) );
-over( 'veterinár pred zastavením nič', 'Počkaj, kým vlak zastaví.', $akt( 12, 'karkrok', 0 ) ); over( 'vodič úlohu neurobí', 'Túto úlohu robí pomocník.', $akt( 11, 'karkrok', 0 ) );
+over( 'veterinár pred zastavením nič', 'Počkaj, kým vlak zastaví.', $akt( 12, 'karkrok', 0 ) ); over( 'vodič úlohu neurobí', 'Túto úlohu robí veterinár.', $akt( 11, 'karkrok', 0 ) );
 $akt( 11, 'karstoj', 0 ); over( 'po zastavení úlohu splní', array( 'xfar41', 'kar' => 1, 'n' => 2 ), $akt( 12, 'karkrok', 0 ) );
 $pr = $ma( 12 ); $r = $ciel( $i4, 'hfarma4' ); over( 'splnená, veterinár za polovicu úloh dostal štvrtinu, misia sa ráta obom', array( 1, 50, true, 1, 1, 0 ), array( $r['farma']['ma'] ?? $r, $r['spol']['podiel'] ?? 0, abs( $ma( 12 ) - $pr - $r['spol']['jeho'] ) < 2, (int) mytn_far_moje( 11 )['topol']->hotove, (int) mytn_far_moje( 12 )['topol']->hotove, $r['farma']['sam'] ) );
 $i5 = $zacni( 'hfarma5' ); over( 'pečate sú prvá zo štyroch úloh', array( 'pecat', 'xfar51', 'xfar52', 'xfar53' ), mytn_far_ulohy( array( 'vl' => 'hfarma5' ) ) );

@@ -28,21 +28,23 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
 
 
 add_action( 'init', function () {
-	$mam = (int) get_option( 'mytn_misie_zaklad', 0 );
-	if ( $mam >= count( MYTN_MISIE_SADY ) ) {
+	$mam = get_option( 'mytn_misie_sady' ); // názvy načítaných súborov, aby na poradí vydania nezáležalo; staršia hra si pamätala len počet
+	$mam = is_array( $mam ) ? $mam : array_slice( MYTN_MISIE_SADY, 0, (int) get_option( 'mytn_misie_zaklad', 0 ) );
+	$nov = array_filter( array_diff( MYTN_MISIE_SADY, $mam ), fn( $f ) => is_file( MYTN_DIR . 'data/' . $f ) );
+	if ( ! $nov ) {
 		return;
 	}
-	update_option( 'mytn_misie_zaklad', count( MYTN_MISIE_SADY ) );
+	update_option( 'mytn_misie_sady', array_values( array_merge( $mam, $nov ) ) );
 	$o = mytn_misie_moje();
-	foreach ( MYTN_MISIE_SADY as $n => $f ) {
-		$z = $n > $mam && is_file( MYTN_DIR . 'data/' . $f ) ? json_decode( (string) file_get_contents( MYTN_DIR . 'data/' . $f ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+	foreach ( $nov as $f ) {
+		$z = json_decode( (string) file_get_contents( MYTN_DIR . 'data/' . $f ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( is_array( $z ) ) {
 			$var          = (array) ( $z['var'] ?? array() );
 			$z            = mytn_misie_clean( $z );
@@ -392,6 +394,7 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 		return $zl( 'Táto misia je od úrovne ' . $m['uroven'] . '.' );
 	}
 	$pre = (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : '', $uid, (string) $id );
+	$pre = '' === $pre && function_exists( 'mytn_opravar_sam' ) ? mytn_opravar_sam( $uid, $id, (int) round( microtime( true ) * 1000 ) ) : $pre;
 	if ( $pre ) {
 		return $zl( $pre );
 	}
