@@ -1,19 +1,27 @@
 // Spoločné koľajisko: jazdné cesty hráčov. Hra pošle sled hrán pod vlakom a pred ním, server ho pridelí po návestidlo, za ktorým už cestu drží iný vlak.
 // Rovnaký smer po tej istej koľaji si neprekáža (rozostup strážia návestidlá), opačný smer a iná poloha výhybky áno. Polohy výhybiek si pamätá a rozošle všetkým.
-const STOJI = 45000, PAMAT = 72e5, von = (q) => q[0] * 2 + (q[1] > 0 ? 1 : 0), dnu = (q) => q[0] * 2 + (q[1] > 0 ? 0 : 1);
+const STOJI = 45000, STANICA = 60000, PAMAT = 72e5, von = (q) => q[0] * 2 + (q[1] > 0 ? 1 : 0), dnu = (q) => q[0] * 2 + (q[1] > 0 ? 0 : 1);
 const sled = (z, max) => (Array.isArray(z) ? z.slice(0, max).filter((q) => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && q[0] < 1e7).map((q) => [q[0], q[1] < 0 ? -1 : 1]) : []);
 
 export class Kolajisko {
   /** stoji(id) = ako dlho vlak stojí v ms, posli(id, správa), vsetkym(správa) */
-  constructor(ulozene, h) { this.h = h; this.H = new Map(); this.V = new Map((Array.isArray(ulozene) ? ulozene : []).filter((q) => Array.isArray(q) && q.length === 2)); this.zm = new Map(); this.dis = 0; this.stop = new Set(); }
-  /** kto je výpravca, hlási web; keď skončí, jeho príkazy zanikajú a riadi automatika */
-  vypravca(id) { id = +id || 0; if (id === this.dis) return; this.dis = id; const S = [...this.stop]; this.stop.clear(); for (const i of S) this.pocitaj(i); }
+  constructor(ulozene, h) { this.h = h; this.H = new Map(); this.V = new Map((Array.isArray(ulozene) ? ulozene : []).filter((q) => Array.isArray(q) && q.length === 2)); this.zm = new Map(); this.dis = new Set(); this.podp = ''; this.stop = new Map(); /* hráč -> kto ho drží */ this.ST = new Map(); /* stanica -> [výpravca, kedy sa ozval] */ this.kto = new Map(); /* výhybka -> [výpravca, kedy] */ }
+  /** kto sú výpravcovia, hlási web (číslo alebo zoznam); keď niektorý skončí, jeho príkazy zanikajú a riadi automatika */
+  vypravca(d) { const L = (Array.isArray(d) ? d : [d]).map((q) => +q || 0).filter(Boolean).slice(0, 50), p = L.join(); if (p === this.podp) return; this.podp = p; this.dis = new Set(L); for (const [st, q] of this.ST) if (!this.dis.has(q[0])) this.ST.delete(st); for (const [i, kto] of [...this.stop]) if (!this.dis.has(kto)) { this.stop.delete(i); this.pocitaj(i); } }
+  /** každú stanicu riadi jeden výpravca, kto ju otvorí prvý; bez ozvania sa po minúte uvoľní. Vráti id toho, kto ju má */
+  stanica(kto, st, now = Date.now()) { for (const [s, q] of this.ST) if (now - q[1] > STANICA || (q[0] === kto && s !== st)) this.ST.delete(s); if (!Number.isInteger(st) || st < 0 || st > 5000) return 0; const q = this.ST.get(st); if (q && q[0] !== kto) return q[0]; this.ST.set(st, [kto, now]); return kto; }
+  /** smie výpravca meniť výhybky? sám na sieti vždy, inak len vo svojej stanici */
+  ma(kto, now = Date.now()) { if (this.dis.size < 2) return true; for (const q of this.ST.values()) if (q[0] === kto && now - q[1] <= STANICA) return true; return false; }
   /** príkaz výpravcu: ďalšiu cestu hráčovi nedávať (stojacemu ju hneď vziať) alebo ho pustiť */
   prikaz(kto, d) {
-    if (!this.dis || kto !== this.dis) return; if (d.kom === 'vyh') { // výhybka v stanici; na postavenej ceste sa neprestaví
-      const { key: K, ciel: c } = d; if (!Number.isInteger(K) || !Number.isInteger(c) || K < 0 || K > 2e7 || c < 0 || c > 1e7) return; for (const [id, q] of this.H) for (let i = 1; i < q.n; i++) { const a = q.z[i - 1], b = q.z[i]; if (von(a) === K || dnu(b) === K) return this.h.posliDis({ k: 'vyhnie', id }); } this.V.set(K, [c, Date.now()]); return this.h.vsetkym({ k: 'vyh', r: 1, V: [[K, c]] });
+    if (!this.dis.has(kto)) return; const nie = (t) => this.h.posliDis({ k: 'vyhnie', t }, kto); if (d.kom === 'stanica') return this.h.posliDis({ k: 'stanica', st: d.st, kto: this.stanica(kto, d.st) }, kto);
+    if (d.kom === 'kolaj') { // vlak z poriadku po inej koľaji
+      const V = this.h.vlaky && this.h.vlaky(); if (!V || !Number.isInteger(d.id)) return; if (!this.ma(kto)) return nie('Stanicu riadi iný výpravca.'); if (!d.r) { if (!V.zrusPresmerovanie(d.id)) return nie('Vlak je už príliš blízko, cesta sa nedá zrušiť.'); return this.h.vsetkym({ k: 'obch', V: { [d.id]: null } }); } const r = V.presmeruj(d.id, d.r, [...this.H.values()].map((q) => q.z.slice(0, q.n))); return typeof r === 'string' ? nie(r) : this.h.vsetkym({ k: 'obch', V: { [d.id]: r } });
     }
-    if (!this.H.has(d.id)) return; const q = this.H.get(d.id); if (d.kom === 'drz') { this.stop.add(d.id); if (this.h.stoji(d.id) > 0) { q.n = q.zn; q.mal = new Set(q.z.slice(0, q.zn).map(von)); } } else if (d.kom === 'pust') this.stop.delete(d.id); else return; this.pocitaj(d.id); }
+    if (d.kom === 'vyh') { if (!this.ma(kto)) return nie('Stanicu riadi iný výpravca.'); // výhybka v stanici; na postavenej ceste sa neprestaví
+      const { key: K, ciel: c } = d; if (!Number.isInteger(K) || !Number.isInteger(c) || K < 0 || K > 2e7 || c < 0 || c > 1e7) return; const iny = this.kto.get(K); if (iny && iny[0] !== kto && this.dis.has(iny[0]) && Date.now() - iny[1] < 18e4) return nie('Výhybku práve prestavil iný výpravca.'); for (const [id, q] of this.H) for (let i = 1; i < q.n; i++) { const a = q.z[i - 1], b = q.z[i]; if (von(a) === K || dnu(b) === K) return this.h.posliDis({ k: 'vyhnie', id }, kto); } this.kto.set(K, [kto, Date.now()]); this.V.set(K, [c, Date.now()]); return this.h.vsetkym({ k: 'vyh', r: 1, V: [[K, c]] });
+    }
+    if (!this.H.has(d.id)) return; const q = this.H.get(d.id); if (d.kom === 'drz') { this.stop.set(d.id, kto); if (this.h.stoji(d.id) > 0) { q.n = q.zn; q.mal = new Set(q.z.slice(0, q.zn).map(von)); } } else if (d.kom === 'pust') this.stop.delete(d.id); else return; this.pocitaj(d.id); }
   ziadost(id, d) {
     const z = sled(d.z, 90); if (!z.length) return this.zrus(id); const s = this.H.get(id), zn = Math.max(1, Math.min(z.length, Math.floor(+d.zn) || 1)), q = { z, zn, g: Number.isInteger(d.g) && d.g > 0 ? d.g : 0, zs: (Array.isArray(d.zs) ? d.zs.slice(0, 40) : []).filter((i) => Number.isInteger(i) && i >= 0 && i < z.length), vy: (Array.isArray(d.vy) ? d.vy.slice(0, 90) : []).filter((v) => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[0] >= 0 && v[0] < 2e7 && v[1] >= 0 && v[1] < 1e7), n: 0, blok: null, poslane: s && s.poslane, cesta: s && s.cesta, mal: new Set(s ? s.z.slice(0, s.n).map(von) : []) };
     this.H.set(id, q); this.pocitaj(id);
@@ -45,7 +53,7 @@ export class Kolajisko {
   /** raz za sekundu: kto už nejazdí, uvoľní cestu; čakajúci skúsia znova */
   tik(zivi) {
     for (const id of [...this.H.keys()]) if (!zivi.has(id)) this.zrus(id); for (const [id, q] of this.H) if (q.blok !== null) this.pocitaj(id);
-    if (this.zm.size) { this.h.vsetkym({ k: 'vyh', V: [...this.zm] }); this.zm.clear(); } const t = Date.now(); if (t - (this.tU || 0) > 6e5) { this.tU = t; for (const [K, v] of this.V) if (t - v[1] > PAMAT) this.V.delete(K); }
+    if (this.zm.size) { this.h.vsetkym({ k: 'vyh', V: [...this.zm] }); this.zm.clear(); } const t = Date.now(); if (t - (this.tU || 0) > 6e5) { this.tU = t; for (const [K, v] of this.V) if (t - v[1] > PAMAT) this.V.delete(K); for (const [K, v] of this.kto) if (t - v[1] > 18e4) this.kto.delete(K); }
   }
   cele() { return [{ k: 'vyh', cele: 1, V: [...this.V].slice(-4000).map(([K, v]) => [K, v[0]]) }, { k: 'drzi', cele: 1, H: Object.fromEntries([...this.H].map(([id, q]) => [id, { z: q.z.slice(0, q.n), n: q.zn, b: q.blok, v: q.vlak || undefined, s: this.stop.has(id) ? 1 : undefined }])) }]; }
   caka() { let n = 0; for (const q of this.H.values()) if (q.blok !== null) n++; return n; }

@@ -10,8 +10,9 @@ export class KolajiskoHry {
   jazdimAleboVidim() { return this.o.rezim === 'online' || !!this.h.S.sleduj; }
   vypadok() { this.ine.clear(); this.vsetky.clear(); this.blok = null; this.ide = 1; this.posl = ''; this.kreslenie(); }
   sprava(d) {
-    if (d.k === 'obch') { if (d.cele) this.obch.mam.clear(); for (const [id, r] of Object.entries(d.V)) { if (r) this.obch.mam.set(+id, r); else { this.obch.mam.delete(+id); this.obch.presli.delete(+id); } } return; }
-    if (d.k === 'vyhnie') return this.h.toast('Výhybka je v postavenej ceste, má ju <b>' + this.h.esc(this.kto(d.id)) + '</b>. Prestavíš ju, až keď prejde.', 'bad');
+    if (d.k === 'obch') { if (d.cele) this.obch.mam.clear(); for (const [id, r] of Object.entries(d.V)) { if (r) { const s = this.obch.mam.get(+id); if (!s || s.vyp !== r.vyp) this.obch.presli.delete(+id); this.obch.mam.set(+id, r); } else { this.obch.mam.delete(+id); this.obch.presli.delete(+id); } } if (this.o.plan) this.o.plan.zmenaKolaje(); return; }
+    if (d.k === 'stanica') return this.o.plan && this.o.plan.vedie(d.st, d.kto);
+    if (d.k === 'vyhnie' && d.t) return this.h.toast(this.h.esc(d.t), 'bad'); if (d.k === 'vyhnie') return this.h.toast('Výhybka je v postavenej ceste, má ju <b>' + this.h.esc(this.kto(d.id)) + '</b>. Prestavíš ju, až keď prejde.', 'bad');
     if (d.k === 'vyh') { if (d.r) for (const [k, c] of d.V) this.odVypravcu(k, c); if (d.cele) this.vyh.clear(); for (const [k, c] of d.V) { this.vyh.set(k, c); this.cakaju.set(k, c); } if (this.o.plan) this.o.plan.kresli(); return; }
     if (d.k === 'drzi') { if (d.cele) { this.ine.clear(); this.vsetky.clear(); this.posl = ''; } for (const [id, q] of Object.entries(d.H)) if (q) this.vsetky.set(+id, q); else this.vsetky.delete(+id); for (const [id, q] of Object.entries(d.H)) if (+id !== this.o.cfg.id) { if (q) this.ine.set(+id, q); else this.ine.delete(+id); } this.kreslenie(); return; }
     const mal = this.blok; this.ide = d.ide; this.blok = d.kto !== null ? { kto: d.kto, vlak: d.vlak, e: d.e, id: mal && mal.kto === d.kto && mal.vlak === d.vlak ? mal.id : 0 } : null; const { toast, snd, esc } = this.h; if (!this.jazdim()) return;
@@ -23,6 +24,11 @@ export class KolajiskoHry {
   /** výpravca prestavil výhybku: na ceste, ktorú vlak ešte nemá pridelenú, platí jeho voľba a automatika ju nemení */
   odVypravcu(k, c) { if (!this.jazdim()) return; const { net, I, rucne, toast, dist } = this.h, p = (I.path || []).find((q) => q.key === k), l = net.links.get(k); if (!p || !l) return; const j = l.findIndex((q) => q >> 1 === c), v = this.vsetky.get(this.o.cfg.id); if (j < 0 || (v && v.z.slice(0, v.n + 1).some(([e]) => e === p.e))) return; if ((net.state.get(k) || 0) !== j) toast('Výpravca prestavil výhybku pred tebou o <b>' + dist(p.d0 + p.len) + '</b>.'); net.state.set(k, j); rucne.add(k); }
   prestavVyh(key, ciel) { const s = this.spoj(); if (!s) return this.h.toast('Server premávky teraz neodpovedá, výhybka sa nedá prestaviť.', 'bad'); s.posli({ k: 'vyp', kom: 'vyh', key, ciel }); }
+  /** vie server poslať automatický vlak po inej koľaji a rozdeliť stanice medzi výpravcov? (od verzie 1.10) */
+  novy() { const s = this.spoj(), v = String((s && s.posledne && s.posledne.ver) || '').split('.').map(Number); return v[0] > 1 || (v[0] === 1 && v[1] >= 10); }
+  stanica(st) { if (this.novy()) this.spoj().posli({ k: 'vyp', kom: 'stanica', st }); }
+  /** automatický vlak po inej koľaji; r = null zmenu zruší */
+  presmeruj(id, r) { if (!this.novy()) return false; return this.spoj().posli({ k: 'vyp', kom: 'kolaj', id, r }); }
   /** je výhybka v postavenej ceste niektorého vlaku */
   drziCokolvek(key) { for (const q of this.vsetky.values()) for (let i = 1; i < q.z.length; i++) if (von(q.z[i - 1]) === key || dnu(q.z[i]) === key) return true; return false; }
   /** stav jazdnej cesty hráča slovom, do zoznamu na mape */
