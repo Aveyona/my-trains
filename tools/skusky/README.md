@@ -7,6 +7,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `posunute.mjs "stanica:hrana,hrana"`: prejde zadané hrany oboma smermi a vypíše skok, zlom a podiel trate s trolejou; s `KOREN` porovná staršiu kópiu hry. Asi 20 sekúnd na hranu.
 - `pocasie.mjs dazd|slnko|burina "Stanica" /tmp/obr`: obrázky dažďa, východu a západu slnka alebo buriny pri koľajach. Asi minúta na druh; `HOD=5,20.3` vyberie hodiny.
 - `web.mjs [verzia] [priečinok]`: skutočný web bez prihlásenia: verzia, chyby, odmietnuté súbory, menu a formulár prihlásenia. Asi 20 sekúnd, nespúšťať častejšie ako raz za 5 minút.
+- `lietadla.mjs [dlaždice výšok]` a `lietadla.php`: malé lietadlá podľa plánu (rovnaké u každého hráča, odstup od terénu), plynulosť skutočných a serverová časť, pár sekúnd. `lietadla-obr.mjs /tmp/obr`: obrázky modelov, stopy a nočných svetiel, `LEN=model,noc` vyberie časť. Údaje letísk a výšok robí `tools/lietadla-udaje.py`.
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `vysky-popri-trati.py výstup.json šírka,dĺžka …`: či stožiare, návestidlá a značky nevisia nad terénom (10 až 20 s na miesto).
 - `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
@@ -81,6 +82,9 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
 - `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).
 - `narocna.mjs 350 /tmp/obr odvoz`: misijný vlak po zavinenej nehode preberie iný rušeň a odvezie ho. Serverovú časť kontroluje `tresty.php`.
+- `misie-stanic.php`: zoznam misií podľa staníc pre Mapu vlakov a Môj biznis (`includes/misie-stanic.php`), podmienka s podielom, úroveň a doplnenie z iných častí. `php tools/skusky/misie-stanic.php`
+- `karci.php`: Karčiho misie na kóde servera (`includes/karci.php`): odomknutie kúpou podielu, poradie, úlohy Domina, odmena vo dvojici a elektráreň raz každému. `php tools/skusky/karci.php`, pár sekúnd.
+- `karci.mjs`: Karčiho misie pre dvoch v hre proti kódu servera (bez prehliadača, pár sekúnd).
 - `kroky.php`: misia s viacerými krokmi na kóde servera, vyššia odmena za všetky úlohy. `php tools/skusky/kroky.php`, pár sekúnd. V hre to isté skúša `narocna.mjs 350 /tmp/obr kroky`. Rozhovory so sprievodcom skúša `narocna.mjs 350 /tmp/obr partak`. Prestup na skutočné vlaky z poriadku skúša `narocna.mjs 350 /tmp/obr pripoj`. Nakládku a vykládku po častiach skúša `narocna.mjs 363 /tmp/obr nakladka`. Režim `baterka` skúša baterku vozmajstra, `navod` návod pri nakládke a `navodmisia` pokyny počas celej misie: robot robí len to, čo píše riadok s pokynom, a musí prísť do cieľa. Režim `dalsia` skúša voľby po skončení misie (ďalšia misia pre ten istý vlak, voľná jazda, iná misia).
 - `misie-server.php`: prijme a dokončí misie na skutočnom kóde servera s databázou v pamäti, kontroluje násobok obtiažnosti a vlak z poriadku. `php tools/skusky/misie-server.php`, pár sekúnd.
 - `miesta-nakladky.mjs`: ponuka nákladných misií nakladá a vykladá len na miestach zo `src/miesta-nakladky.js` a všetky sú v sieti hry. `node tools/skusky/miesta-nakladky.mjs`, pár sekúnd.
@@ -177,5 +181,6 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vagon-vykon.mjs`: koľko sa kreslí v kabíne, vo vozni a pri pohľade na vlak zvonku, a kde ide čas výpočtu. `node tools/skusky/vagon-vykon.mjs [text súpravy] [profil]`, asi minúta. Milisekundy porovnávať len na tom istom stroji.
 - `mosty-zvuk.cjs priečinok [km/h]`: zvuk oceľového mosta, mosta so štrkom a tunela, vypíše zmenu pásiem v dB oproti trati.
 - `zoradenie.mjs`: zoradenie a filtre v depe, poradie podľa každého údaja, elektrické a motorové, moje a prenajaté, zapamätanie po obnovení (`MOBIL=1` telefón).
+- `kladivko-zvuk.mjs`: ukážka poklepu vozmajstra na koleso a klátik pri zabrzdenom a odbrzdenom vlaku (`node tools/skusky/kladivko-zvuk.mjs priečinok`).
 - `biznis.php`: spoločný prehľad majetku v Mojom biznise: zaplatené, zarobené, predaj, návratnosť, príjem podľa dní.
 - `sypky.php`: obilné silá na serveri: kúpa, zárobok za odvezený vlak cez skutočnú misiu, zásoba, predaj a zásahy správcu (pár sekúnd). Obrazovku skúša `LEN=sypky moje-depo.mjs`, tabuľu s menom na sile `LEN=silo moje-depo.mjs`. Zoznam síl vyrába `tools/sypky.mjs`.

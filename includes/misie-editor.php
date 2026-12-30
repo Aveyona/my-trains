@@ -285,8 +285,8 @@ function mytn_bocna_clean( $k, $s ) {
 		$o['konceB'] = mytn_texty( $s['konceB'] ?? array() );
 	}
 	$d = $s['dalej'] ?? null; // druhá časť v ďalšej stanici
-	if ( is_array( $d ) && 'stanica' === $kde ) {
-		$o['dalej'] = array( 'u' => mytn_text( $d['u'] ?? '', 200 ) ?: 'Odovzdaj zásielku.', 'stoj' => mytn_cislo( $d['stoj'] ?? 15, 5, 300, 15 ), 'stoji' => mytn_text( $d['stoji'] ?? '', 160 ) ?: 'Čakaj, kým nebude hotovo.', 't' => mytn_text( $d['t'] ?? '', 300 ) ?: 'Naložené. Odovzdajte v ďalšej stanici na trati.' );
+	if ( is_array( $d ) && ( 'stanica' === $kde || ! empty( $d['spat'] ) ) ) { // spat = návrat do stanice za vlakom
+		$o['dalej'] = array( 'u' => mytn_text( $d['u'] ?? '', 200 ) ?: 'Odovzdaj zásielku.', 'stoj' => mytn_cislo( $d['stoj'] ?? 15, 5, 300, 15 ), 'stoji' => mytn_text( $d['stoji'] ?? '', 160 ) ?: 'Čakaj, kým nebude hotovo.', 't' => mytn_text( $d['t'] ?? '', 300 ) ?: 'Naložené. Odovzdajte v ďalšej stanici na trati.' ) + ( empty( $d['spat'] ) ? array() : array( 'spat' => 1 ) );
 	}
 	return $o;
 }
@@ -391,6 +391,10 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 	if ( mytn_profil( $uid )['uroven'] < $m['uroven'] ) {
 		return $zl( 'Táto misia je od úrovne ' . $m['uroven'] . '.' );
 	}
+	$pre = mytn_karci_preco( $uid, $id );
+	if ( $pre ) {
+		return $zl( $pre );
+	}
 	if ( ! mytn_hlavna_volna( $m, mytn_hlavne_hotove( $uid )[ $id ] ?? 0 ) ) {
 		return $zl( 'raz' === $m['opak'] ? 'Túto misiu si už splnil.' : 'Túto misiu si dnes už splnil, skús ju zajtra.' );
 	}
@@ -418,7 +422,7 @@ function mytn_misie_cfg() {
 	$h = mytn_hlavne_hotove( get_current_user_id() );
 	$l = array();
 	foreach ( $o['hlavne'] as $k => $m ) {
-		if ( ! empty( $m['zap'] ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
+		if ( ! empty( $m['zap'] ) && '' === mytn_karci_preco( get_current_user_id(), (string) $k ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
 			$l[] = array( 'id' => (string) $k ) + $m;
 		}
 	}
