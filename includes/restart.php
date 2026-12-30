@@ -35,6 +35,9 @@ function mytn_res_odomknutie() {
 	if ( defined( 'MYTN_ZLATO_DVAJA' ) ) {
 		$daj( MYTN_ZLATO_DVAJA, $n['zlcena'] * $n['zlmisie'] );
 	}
+	if ( defined( 'MYTN_CB_SAM' ) ) {
+		$daj( array_merge( MYTN_CB_SAM, MYTN_CB_DVAJA ), mytn_cb_cena( mytn_cb_nast() ) );
+	}
 	if ( defined( 'MYTN_FARMY' ) ) {
 		$f = mytn_far_nast();
 		foreach ( MYTN_FARMY as $k => $q ) {

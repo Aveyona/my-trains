@@ -230,6 +230,7 @@ function mytn_hlavna_clean( $s ) {
 		'zap'    => empty( $s['zap'] ) ? 0 : 1,
 		'zac'    => $zac,
 		'ciel'   => $ciel,
+		'cez'    => '' !== $ciel ? array_values( array_filter( array_map( fn( $n ) => is_string( $n ) ? mytn_text( $n, 80 ) : '', array_slice( (array) ( $s['cez'] ?? array() ), 0, 4 ) ), fn( $n ) => '' !== $n && mytn_stanica_index( $n ) >= 0 ) ) : array(), // stanice, cez ktoré musí trasa ísť
 		'kmod'   => $od,
 		'kmdo'   => max( $od + 5, mytn_cislo( $s['kmdo'] ?? 60, 5, 800, 60 ) ),
 		'co'     => mytn_text( $s['co'] ?? '', 40 ),

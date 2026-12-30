@@ -334,6 +334,7 @@ function mytn_cb_stav( $uid ) {
 		'zar'      => (int) array_sum( array_column( $M, 'zar' ) ),
 		'popl'     => count( $M ) * intdiv( $p, MYTN_CB_DIELY ),
 		'vykup'    => $o,
+		'misie'    => function_exists( 'mytn_cb_misie' ) ? mytn_cb_misie() : array(),
 	);
 }
 
@@ -420,7 +421,7 @@ function mytn_cb_rest( WP_REST_Request $q ) {
 		return true === $r ? array( 'ok' => 1 ) : $zle( $r );
 	}
 	$r = 'kup' === $a ? mytn_cb_kup( $uid, $c( 'ks' ), $c( 'cena' ) ) : ( 'predaj' === $a ? mytn_cb_predaj( $uid, $c( 'ks' ), $c( 'cena' ) ) : 'Neznáma akcia.' );
-	return true === $r ? mytn_cb_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) ) : $zle( $r );
+	return true === $r ? mytn_cb_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) ) + ( function_exists( 'mytn_cb_misie' ) ? mytn_zlato_ponuka( $uid ) : array() ) : $zle( $r );
 }
 
 add_action( 'rest_api_init', function () {
