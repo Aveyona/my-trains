@@ -195,5 +195,23 @@ const OKOLIE = {
   dlazba: [pas([[108, -103], [113.5, -103], [113, -112], [107.5, -112]]), kr(125.5, -183, 5), kr(172, -215, 4.6), pas([[106.5, -60], [110, -58], [112, -72], [107, -74]]), pas([[80, 66], [86, 69], [82, 80], [76.5, 77]])],
   veci: [...[0.12, 0.34, 0.56, 0.78].flatMap((t) => [{ t: 'lavicka', p: geo(vedla(t, 2.6)), a: 252 }, { t: 'kvetinac', p: geo(vedla(t + 0.03, 2.6)), l: 0.9, k: 1 }]), ...[0.02, 0.24, 0.46, 0.68, 0.92].map((t) => ({ t: 'lampa', p: geo(vedla(t, -2.4)), h: 5, a: 70 })), { t: 'kvetinac', p: geo([111.5, -104]), l: 1.6 }, { t: 'kvetinac', p: geo([111, -111]), l: 1.6 }],
 };
+// --- Konečná stanica Korytničky pod kúpeľmi. Výpravná budova stojí dodnes, stáli tu aj záchody a nákladisko. Pôdorysy budov sú z mapy, výšky z merania.
+// Odhad: členenie okien a farby výpravnej budovy, celý sklad s rampou (poloha pri koľaji, rozmery). Dnešnú halu na mieste nákladiska model vynecháva.
+const ST = (x, y) => [Math.round(192654000 + x * 136.626), Math.round(488904000 + y * 89.831)], pasST = (L) => [...L, L[0]].map((q) => ST(...q));
+const ZAST = { dlazba: [pasST([[21.6, 91.4], [36.6, 110.8], [43.2, 107.4], [39.6, 100], [29.4, 80], [22.6, 66], [19.4, 67.4]]), pasST([[7.4, 41.6], [15.4, 61.2], [4.4, 66], [-5.4, 58], [-9, 44]])], veci: [{ t: 'lampa', p: ST(23.6, 86), h: 5, a: 130 }, { t: 'lampa', p: ST(37.4, 107.6), h: 5, a: 130 }, { t: 'kvetinac', p: ST(27.4, 97.6), l: 1.2, k: 1 }] };
+daj('výpravná budova Korytničky', 'výpravná budova', ST(23.4, 105.55), [0.6134, -0.7898], 724.6, 23.8, 10.9, 2, (t) => {
+  const S = stav({ vs: 0.5 })(t), YE = 5.1, YR = 9.4, C = 0xe6d6ae; S.stena(-11.9, 11.9, -5.45, 5.45, YE, C); S.sedlo(0, -11.9, 11.9, -5.45, 5.45, YE, YR, { c: HNE, st: TMA, pe: 0.9, pr: 0.7 }); kv(S, -12, 12, YE - 0.35, YE - 0.1, -5.55, 5.55, 0xf0ede4);
+  for (const x of [-9.8, -7.2, -1.6, 4.6, 7.2, 9.8]) okn(S, 'S', 5.45, x, F + 2.1, 1.1, 1.6, 0x4d6a4a); okna(S, 'N', -5.45, -11, 11, F + 2.1, 1.1, 1.5, 7, 0x4d6a4a); for (const d of ['Z', 'V']) { const k = d === 'Z' ? -11.9 : 11.9; okna(S, d, k, -4.4, 4.4, F + 2.1, 1.1, 1.5, 2, 0x4d6a4a); okna(S, d, k * 1.004, -1.6, 1.6, YE + 1.5, 1, 1.2, 2, 0); }
+  S.dvere('S', 5.45, -4.4, 1.3, 2.4, { sklo: 1 }); S.dvere('S', 5.45, 1.6, 1.2, 2.4); S.pult(-11.2, 11.2, 5.4, F + 3.95, 8, F + 3.35, { c: HNE }); for (const x of [-10.8, -5.4, 0, 5.4, 10.8]) S.stlp(x, 7.7, F + 3.35); // drevený prístrešok k nástupišťu
+  S.tab('KORYTNICA KÚPELE', 5.2, 0.6, 0, F + 3.1, 8.02, 0, { bg: '#f4f1e6', fg: '#26221d' }); S.tab('ČAKÁREŇ', 1.3, 0.28, -4.4, F + 2.75, 5.56, 0, { bg: '#e6d6ae', fg: '#3d2c22' }); S.lavicka(-8.4, 6.3, { s: 1 }); S.lavicka(6, 6.3, { s: 1 }); S.kos(-2.6, 6.4); S.komin(-5, -0.8, YE, YR + 1); S.komin(6, -0.8, YE, YR + 1); return S;
+}, { plocha: [-13, 13, -6.6, 8.2], okolie: () => ZAST, skryte: [[-61.3, 28]] });
+daj('stanica Korytničky, záchody', 'záchody', ST(41.1, 126.5), [0.7746, 0.6325], 724, 5, 4.2, 1, (t) => { const S = stav()(t); dom(S, 5, 4.2, 2.7, 4.4, { n: 1, drevo: 1, s: HNE, kom: 0, dv: 'S' }); return S; }, { plocha: [-3, 3, -2.6, 2.6] });
+daj('sklad Korytničky', 'sklad s rampou', ST(9.7, 58), [0.382, -0.924], 725, 14, 11, 1, (t) => { // drevený sklad, na rampe debny s minerálnou vodou pripravené na vlak
+  const S = stav({ vs: 0.9 })(t), R = 1.1, YE = R + 3.3; kv(S, -7, 7, -1.5, R, -5.5, 1.6, KAM); kv(S, -7.4, 7.4, -1.5, R, 1.6, 5.4, 0x8f8a7e); kv(S, -7.4, 7.4, R - 0.02, R + 0.05, 1.6, 5.45, 0x6f5a44); obklad(S, -6.9, 6.9, -5.4, 1.5, R, YE, 0x59422f, 0x6d533c); S.sedlo(0, -7, 7, -5.5, 5, YE, YE + 2.6, { c: SIV, st: TMA, pe: 0.5, pr: 0.6 });
+  for (const x of [-6.6, -2.2, 2.2, 6.6]) S.stlp(x, 4.9, YE - 0.1); for (const x of [-3.6, 3.6]) { kv(S, x - 1.15, x + 1.15, R, R + 2.5, 1.5, 1.6, 0x3f4f3e); for (const q of [-0.55, 0.55]) kv(S, x + q - 0.04, x + q + 0.04, R, R + 2.5, 1.6, 1.64, 0x2c382c); } for (let i = 0; i < 4; i++) kv(S, 7.4, 7.4 + 0.32 * (4 - i), 0, R * (i + 0.6) / 4, 2, 3.4, 0x9b968b);
+  for (let i = 0; i < (MOB ? 3 : 9); i++) for (let j = 0; j < 2 + i % 3; j++) { const x = -1.4 + (i % 5) * 0.6, z = 2.1 + (i > 4 ? 0.5 : 0), y = R + 0.05 + j * 0.3; kv(S, x, x + 0.52, y, y + 0.28, z, z + 0.4, j % 2 ? 0xb08a56 : 0x9c7848); if (j === 1 + i % 3) for (let k = 0; k < 3; k++) S.b.rod([x + 0.1 + k * 0.16, y + 0.2, z + 0.2], [x + 0.1 + k * 0.16, y + 0.42, z + 0.2], 0.045, 0x2f6a3c, 6); }
+  lampy(S, [[-5, 5.2]]); return S;
+}, { plocha: [-8, 9, -6.6, 5.6], skryte: [[14, -6.5], [0, 0]] });
+
 export const KORYTNICA_VSETKO = T;
 export const KORYTNICA_STAVBY = ZAP ? T : [];
