@@ -2,7 +2,7 @@
 // Letiská hráčov na serveri: skutočné lety z napodobneného zdroja, kúpa, denná výplata každému majiteľovi, odhad pri výpadku, otvorenie Popradu, predaj, obchod a správca. php tools/skusky/letiska.php
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
 $F = array();
-function add_filter( $k, $f ) { $GLOBALS['F'][ $k ] = $f; }
+function add_filter( $k, $f ) { $p = $GLOBALS['F'][ $k ] ?? null; $GLOBALS['F'][ $k ] = $p ? fn( $v, ...$a ) => $f( $p( $v, ...$a ), ...$a ) : $f; } // viac súborov môže pridať vlastný druh
 // zdroj letov: $LETY[kód][deň] = [ prílety, odlety ], bez záznamu chyba
 $LETY = array(); $POCET = 0; $KLUC = 'x';
 function mymap_opt( $k ) { return 'adsb_key' === $k ? $GLOBALS['KLUC'] : 0; }
