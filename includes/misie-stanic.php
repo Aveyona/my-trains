@@ -107,6 +107,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 	foreach ( MYTN_MISIE_PODIEL as $q ) {
 		$ma += array_fill_keys( $q['id'], 1 ); // bez podielu sa neukážu ako obyčajné misie
 	}
+	$ma += array_fill_keys( defined( 'MYTN_FAN_CASTI' ) ? MYTN_FAN_CASTI : array(), 1 ); // z častí jednej misie sa ukáže len tá, ktorá je na rade
 	$ur = $uid ? (int) mytn_profil( $uid )['uroven'] : 1;
 	foreach ( mytn_misie_moje()['hlavne'] + ( function_exists( 'mytn_dna_dnes' ) ? mytn_dna_dnes() : array() ) as $id => $m ) {
 		if ( empty( $m['zap'] ) || isset( $ma[ $id ] ) || ! mytn_misie_st( $m['zac'] ?? '' ) ) {

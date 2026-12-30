@@ -9,7 +9,17 @@ const STRELBA = 'Sadne si ku kanónu, nabije, zamieri a vystrelí. Náboje na mi
 
 const LET = (n) => `kúpené letisko ${n} v Mojom biznise`, TAXI = 'Klikni na Pokračovať taxíkom a odvez cestujúcich na letisko, máš na to 3 hodiny od príchodu vlaku.', TEUR = 'Odmena má dve časti, za vlak a za taxík. Pri vlaku pomáha príchod načas a jazda bez chýb. Náraz taxíka uberie z jeho časti 20 %, prekročený limit 30 %.', TZLE = 'Vlakovú časť ukončí zavinená nehoda (je za ňu aj pokuta) alebo odchod z misie. Keď taxíkom do 3 hodín nepôjdeš, misia sa nedokončí.';
 
+const STADION = 'aspoň jeden futbalový štadión v Mojom biznise, stačí ktorýkoľvek';
+
 export const POSTUPY = {
+  // --- Futbaloví fanúšikovia
+  hfut1: { treba: STADION, k: ['Stoj, kým policajti rozdelia fanúšikov po vozňoch, a potom ťukni na Potvrdiť odchod. Čakanie sa neráta ako meškanie.', 'Jedenásť plných vozňov sa ťažko rozbieha a dlho brzdí, preto začni brzdiť skôr.', 'V Trenčíne zastav a počkaj, kým sa policajti vystriedajú.', 'V Žiline stoj, kým všetci nevystúpia.'] },
+  hfut2: { treba: STADION, k: ['Stoj, kým policajti pustia hostí do vlaku, a potom ťukni na Potvrdiť odchod.', 'V Bratislave-Rači zastav a čakaj na pokyn polície, na ďalšej stanici ešte stoja domáci.', 'Do Nového Mesta choď po koľaji, ktorú postavil výpravca. Výhybky neprehadzuj, inak sa skupiny budú rozdeľovať dlhšie.'] },
+  hfut3: { treba: STADION, k: ['Je to prvá z troch častí. Stoj, kým policajti pustia prvú skupinu dnu, a potom ťukni na Potvrdiť odchod.', 'Odvez skupinu do Banskej Bystrice a stoj, kým nevystúpi.', 'Potom si v Príbehoch staníc spusti ďalšiu časť, máš na to 20 hodín.'] },
+  hfut3b: { treba: STADION + ', a splnená prvá časť misie', k: ['Vráť sa s prázdnym vlakom do Podbrezovej. Na nikoho nečakáš, môžeš ísť hneď.', 'Prázdny vlak sa rozbehne ľahšie, no rýchlosť neprekračuj.', 'Potom si v Príbehoch staníc spusti poslednú časť.'] },
+  hfut3c: { treba: STADION + ', a splnené prvé dve časti misie', k: ['Stoj, kým nastúpi druhá skupina, a potom ťukni na Potvrdiť odchod.', 'Do Banskej Bystrice príď načas, blíži sa výkop.', 'Stoj, kým všetci nevystúpia.'] },
+  hfut4: { treba: STADION, k: ['Počkaj, kým nastúpia obe skupiny. Vozeň medzi nimi musí ostať prázdny. Potom ťukni na Potvrdiť odchod.', 'Brzdi zľahka a bez rýchlobrzdy, v zastávkach stoj čo najkratšie.', 'V Ružomberku vystúpi najprv jedna skupina, potom druhá. Stoj, kým nebude nástupište prázdne.'] },
+  hfut5: { treba: STADION + ', stačí jednému z vás', rola: 'usporiadatel', druhy: 'Je vo vozňoch s policajtmi: chystá vlak na odchod, uvoľňuje uličky, pomáha ľuďom a hlási, kedy môžeš ísť.', k: ['Počkaj, kým fanúšikovia nastúpia a usporiadateľ ohlási odchod. Potom ťukni na Potvrdiť odchod.', 'Keď panel ohlási úlohu, zastav tam, kde určí, a počkaj na usporiadateľa.', 'V Michalovciach stoj, kým usporiadateľ neohlási, že je vlak prázdny.'], zle2: NEZAP('usporiadateľ') },
   // --- Centrálna banka
   hcban1: { treba: BANKA, k: ['V stanici Galanta zastav, skontrolujú sa pečate na debnách.', 'V Leviciach zastav znova, debny sa spočítajú. Jedna vyzerá inak, postup ti povie panel úlohy.', 'Vo Zvolene zabrzdi zľahka a bez rýchlobrzdy, je tam posledná kontrola.'] },
   hcban2: { treba: BANKA, k: ['Vyraz s dvoma vozňami mincí.', 'V Šuranoch, v Šali a v Senci zastav, zakaždým pribudnú dva vozne.', 'Vlak je po každej zastávke ťažší, preto začni brzdiť skôr. V Senci brzdi zľahka, bez rýchlobrzdy.'] },

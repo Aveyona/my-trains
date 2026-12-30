@@ -4,6 +4,7 @@
 import { VETERINAR } from './farmy-ulohy.js';
 import { STRAZCA } from './zlato-ulohy.js';
 import { STRELEC, CIELE } from './strelec-ulohy.js';
+import { USPORIADATEL } from './fanusikovia-ulohy.js';
 import { HANDLOVA, handlovaMeno } from './handlova-ulohy.js';
 
 /** úlohy Domina podľa bočnej misie: [čo robiť teraz, tlačidlo, koľkokrát, hotovo] */
@@ -49,27 +50,27 @@ export const DOMINO = {
   xzvo55: ['Upevni povolený plech.', ['Pritlačiť plech', 'Nasadiť skrutky', 'Dotiahnuť skrutky'], 3, 'Plech drží.'],
 };
 /** pomocníci, ktorí robia prácu pri zastávkach: [nadpis, kto na nich čaká] */
-export const PRACA_ROLE = { domino: ['Domino', 'Karči'], vozmajster: ['Vozmajster', 'Vlak'], veterinar: ['Veterinár', 'Vlak'], strazca: ['Strážca zlata', 'Vlak'], strelec: ['Strelec', 'Vlak'], tunelar: ['Pomocník', 'Vlak'] };
+export const PRACA_ROLE = { domino: ['Domino', 'Karči'], vozmajster: ['Vozmajster', 'Vlak'], veterinar: ['Veterinár', 'Vlak'], strazca: ['Strážca zlata', 'Vlak'], strelec: ['Strelec', 'Vlak'], usporiadatel: ['Usporiadateľ', 'Vlak'], tunelar: ['Pomocník', 'Vlak'] };
 /** úlohy podľa role, vozmajster má svoje medzi Dominovými */
-const ULOHY = (rola) => (rola === 'veterinar' ? VETERINAR : rola === 'strazca' ? STRAZCA : rola === 'strelec' ? STRELEC : rola === 'tunelar' ? HANDLOVA : DOMINO);
+const ULOHY = (rola) => (rola === 'veterinar' ? VETERINAR : rola === 'strazca' ? STRAZCA : rola === 'strelec' ? STRELEC : rola === 'usporiadatel' ? USPORIADATEL : rola === 'tunelar' ? HANDLOVA : DOMINO);
 /** po týchto úlohách ide elektrina: dynamo sa roztočí a pri svadbe sa rozsvieti hostinec */
 const SVETLO = { xkar13: 0, xkar43: 1 };
-const CAKA = 60, CAKA_STR = 180; // s, po ktorých prácu za Domina dokončí Fero; mieriť a strieľať trvá dlhšie
+const CAKA = 60, CAKA_STR = 180, CAKA_USP = 240; // s, po ktorých prácu za Domina dokončí Fero; mieriť a strieľať trvá dlhšie, plný vlak čaká na hlásenie usporiadateľa
 
 const VIETOR = 'xbun14'; // terč, ktorý sa kýve
 
 export class Karci {
-  /** h = { S, spol, udal, volby, snd, toast, esc, misia() = rozbehnutá misia, prud(ano), hostinec(ano), farma() → FarmaMisia, strelba = Strelba (streľba strelca, bez nej má strelec tlačidlá) } */
+  /** h = { S, spol, udal, volby, snd, toast, esc, misia() = rozbehnutá misia, prud(ano), hostinec(ano), farma() → FarmaMisia, fan() → Fanusikovia, strelba = Strelba (streľba strelca, bez nej má strelec tlačidlá) } */
   constructor(h) { this.h = h; this.t = 0; this.n = 0; this.k = ''; }
   get d() { const d = this.h.spol.d; return d && PRACA_ROLE[d.rola] ? d : null; }
   async posli(b) { if (this.ide) return; this.ide = 1; try { await this.h.spol.volaj(b); } finally { this.ide = 0; } }
   /** úloha misie, pri ktorej Karči práve stojí a Domino ju ešte neurobil: jej poradie alebo -1 */
   teraz() {
-    const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(), F = d && d.rola === 'veterinar' && this.h.farma(); if (F && d.vediem && F.predVet) return d.kar & 1 || !this.h.spol.druhy() ? -1 : 0; // veterinár má prvú úlohu už pred odchodom
+    const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(), F = d && (d.rola === 'veterinar' ? this.h.farma() : d.rola === 'usporiadatel' ? this.h.fan() : null); if (F && d.vediem && F.predVet) return d.kar & 1 || !this.h.spol.druhy() ? -1 : 0; // veterinár a usporiadateľ majú prvú úlohu už pred odchodom
     if (!d || !d.vediem || !u || (u.faza !== 'stoji' && !(u.sc && u.sc.stoji && !u.sc.vys)) || !u.kr || !ULOHY(d.rola)[u.k] || /^x(mik|zvo)/.test(u.k) !== (d.rola === 'vozmajster') || !K || !this.h.spol.druhy()) return -1; const n = K.L.indexOf(u.kr), i = n < 0 ? -1 : n + (F ? F.posunUloh : 0); return i >= 0 && !(d.kar >> i & 1) ? i : -1;
   }
   /** má vlak ešte počkať na Domina? */
-  caka() { return this.teraz() >= 0 && this.cas < (this.d.rola === 'strelec' ? CAKA_STR : CAKA); }
+  caka() { return this.teraz() >= 0 && this.cas < ({ strelec: CAKA_STR, usporiadatel: CAKA_USP }[this.d.rola] || CAKA); }
   /** hľadanie chybného kusu: ďalší poklep alebo označenie toho, ktorý zaznel naposledy */
   hladaj(q, f) {
     const zn = () => { this.t = 1; this.krok(0); }, tuk = () => { this.hi = (this.hi + 1) % q.n; if (this.h.tuk && !q.kl) this.h.tuk(q.klatik ? 'klatik' : 'koleso', q.klatik ? this.hi !== this.hz : this.hi === this.hz); else this.h.snd.beep(this.hi === this.hz ? 1200 : 700, 0.08); zn(); };

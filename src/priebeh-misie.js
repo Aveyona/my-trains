@@ -8,6 +8,7 @@ import { DOMINO } from './karci.js';
 import { VETERINAR } from './farmy-ulohy.js';
 import { STRAZCA } from './zlato-ulohy.js';
 import { HANDLOVA, KROKY as HANDL, handlovaMeno } from './handlova-ulohy.js';
+import { USPORIADATEL, FAN } from './fanusikovia-ulohy.js';
 import { PARTAK } from './pumpari.js';
 import { MISIE as FARMY, RAMPA, RYCH } from './farmy-misia.js';
 import { NOC } from './zlato.js';
@@ -15,7 +16,7 @@ import { RUSNE } from './modely/rusne/index.js';
 import { SUPRAVY } from './modely/vagony/index.js';
 import { ZAC, VAR, OD } from './drezina-misia.js';
 
-const DRUHY2 = [[DOMINO, 'Domino alebo vozmajster'], [VETERINAR, 'Veterinár'], [STRAZCA, 'Strážca zlata'], [PARTAK, 'Parťák']];
+const DRUHY2 = [[DOMINO, 'Domino alebo vozmajster'], [VETERINAR, 'Veterinár'], [STRAZCA, 'Strážca zlata'], [PARTAK, 'Parťák'], [USPORIADATEL, 'Usporiadateľ']];
 export const TYP = (m) => (m.h ? 'vlak' : m.bm ? 'bana' : m.id.startsWith('pd:') ? 'posun' : m.id === 'drezina' ? 'peso' : '');
 /** úloha druhého hráča slovami; q = [čo, tlačidlo, tlačidlá alebo hľadanie, koľkokrát, hotovo] */
 function uloha([co, tl, n, ok]) { const L = Array.isArray(tl) ? tl : typeof tl === 'object' ? [`${tl.kl || 'Klopnúť na ďalší kus'} (${tl.n} kusov, chybný je zakaždým iný)`, tl.ozn || 'Označiť chybný'] : [`${tl}, ${n}-krát`]; return { co, L, ok }; }
@@ -39,6 +40,7 @@ export function kroky(J, r, T, net) {
   if (F && F.pred) O.push({ d: 0, typ: 'miesto', n: 'Pred odchodom', d2: druhy(F.pred), stop: 12, t: 'Vlak čaká, kým veterinár dokončí svoju prácu.' }); else if (F && F.plne) O.push({ d: 0, typ: 'miesto', n: 'Kontrola pečatí', stop: 12, t: 'Rušňovodič pred odchodom obíde vlak a skontroluje pečate na vozňoch.' });
   if (F && F.plne) O.push({ d: Math.min(RAMPA, T.L), typ: 'miesto', n: 'Dezinfekčná rampa', t: `Celý vlak prejde rampou najviac ${RYCH} km/h.` });
   if (F && F.cas) O.push({ d: 0, typ: 'text', n: 'Termín', t: `Do cieľa treba prísť do ${F.cas} minút.` });
+  if (FAN[r.id] && !FAN[r.id].nic) O.push({ d: 0, typ: 'miesto', n: 'Nástup fanúšikov', ...(FAN[r.id].dvaja && { d2: druhy('nastup') }), stop: 30, t: 'Policajti rozdelia ľudí po vozňoch. Vlak stojí, kým rušňovodič nepotvrdí odchod.' });
   let pos = 0; L.forEach(({ k }, i) => {
     const q = { ...UDALOSTI[k], ...HANDL[k] }, c = `${i + 1}/${L.length}`, st = q.kde === 'stanica'; let od, z = null;
     if (uzka) { const V = Z.filter((x) => x.d > pos + 300), r0 = L.length - i, j = i ? Math.max(0, V.length - r0) : 0; od = j ? V[j - 1].d + 30 : pos + 40; if (st) z = V[j] || null; } else {
