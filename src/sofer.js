@@ -88,6 +88,6 @@ export class Sofer {
   moje() { const J = this.J; if (!J) return this.drzi || null; const r = this.h.net.raw, T = J.T, on = this.h.online(); return { id: this.h.uid || 0, meno: this.h.meno || '', x: +(r.lon + T.x / r.kx).toFixed(6), y: +(r.lat - T.z / r.ky).toFixed(6), a: +uhol(T.a).toFixed(3), v: +T.v.toFixed(1), t: T.taxi ? 'taxi' : 'auto', k: T.k, c: T.c, n: T.taxi ? 'Taxík' : NAZVY[T.k], ciel: J.ciel, vek: 0, ...(on && !on.ukaz ? { taj: 1 } : {}) }; }
   /** autá hráčov pre zrážky s vlakom */
   preZrazky() { const o = [], J = this.J; if (J && !J.tun) o.push({ id: this.h.uid || 0, ja: 1, k: J.T.k, c: J.T.c, x: J.T.x, y: J.T.y, z: J.T.z, a: J.T.a, v: J.T.v, ...(J.T.taxi ? { taxi: 1 } : {}) }); for (const g of this.cudzie.values()) if (g.y !== undefined) o.push({ id: g.id, k: g.k, c: g.c, x: g.x, y: g.y, z: g.z, a: g.a, v: g.v }); return o; }
-  zvuk() { const J = this.J; return J ? 0.35 + Math.min(1, Math.abs(J.T.v) / 30) * 0.9 : 0; }
+  zvuk() { const J = this.J; return J ? (0.35 + Math.min(1, Math.abs(J.T.v) / 30) * 0.9) * (this.h.snd.rad ? 0.35 : 1) : 0; }
 }
 Object.assign(Sofer.prototype, { DRUHY, pred, sirka, cezPlot, THREE });
