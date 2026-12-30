@@ -1,5 +1,6 @@
 // Cesta dvoch hráčov spolu v jednom vozni: pozvanie kamaráta do vlaku, miesto vedľa neho a rozhovor. Kto sa kde vezie, nesie pravidelné spojenie (online.vezu, includes/vezie.php),
 // postavy kreslí src/spoluhraci.js. Hráč, ktorý nastúpil z mapy (S.vezie), vlak nevedie, preto svoje miesto posiela zvlášť.
+const VONKU = 60, HLAS = 25; // na koľko metrov sa na stanici vidia a kedy sa ponúkne rozhovor
 const PRE = ['Ahoj!', 'Áno.', 'Nie.', 'Pozri von oknom!', 'Vystúpme na ďalšej.'];
 /** vlak v označení servera (g345) → označenie pre nástup z mapy (v345) */
 const naMapu = (k) => (k[0] === 'g' ? 'v' : k[0]) + k.slice(1);
@@ -11,11 +12,11 @@ export class Kamarat {
     this.inp = E.querySelector('input'); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.pis(0); }); E.addEventListener('keyup', (e) => e.stopPropagation()); E.addEventListener('submit', (e) => { e.preventDefault(); const t = this.inp.value.trim(); if (t) this.povedz(t).then((ok) => { if (ok) this.inp.value = ''; }); }); E.querySelector('[type=button]').onclick = () => this.pis(0);
   }
   /** čo sa posiela serveru: vlak, práca a miesto vo vozni; null = hráč sa nevezie alebo nechce, aby ho bolo vidno */
-  stav() { const { S, spoluhr } = this.h, on = this.h.online(); if (!S.run || !S.vezie || !S.sleduj || S.sleduj === 'zaznam' || !(on.ukaz || this.chce)) return null; const m = spoluhr.miesto(); return { k: spoluhr.moj(), rola: S.vezie.rola, m: m && m.slice(1, 7) }; }
+  stav() { const { S, spoluhr } = this.h, on = this.h.online(); if (S.run && S.cest) { if (!(on.ukaz || this.chce)) return null; const p = spoluhr.poloha(), m = p && p.length > 4 && /^[gh]/.test(p[4]) ? p.slice(4) : null; return !p ? null : m ? { k: m[0], rola: 'cestujuci', cest: 1, m: [...m.slice(1, 6), p[2]] } : p[3] ? null : { k: 'n', rola: 'cestujuci', p: p.slice(0, 3) }; } if (!S.run || !S.vezie || !S.sleduj || S.sleduj === 'zaznam' || !(on.ukaz || this.chce)) return null; const m = spoluhr.miesto(); return { k: spoluhr.moj(), rola: S.vezie.rola, m: m && m.slice(1, 7) }; }
   /** iní hráči v mojom vlaku: { id, meno, pes, tu = v tom istom diele } */
   spolu() {
-    const { S, spoluhr } = this.h, on = this.h.online(); if (!on || !S.run) return []; const m = spoluhr.miesto(), k = m ? m[0] : S.vezie ? spoluhr.moj() : ''; if (!k) return [];
-    return [...on.vezu, ...on.hraci.filter((q) => q.id !== on.cfg.id && q.d.pes && q.d.pes[4] === k)].filter((q) => (q.k || k) === k && on.vek(q) < 25 && q.d.pes).map((q) => ({ id: q.id, meno: q.meno, pes: q.d.pes, tu: !!m && m[1] === q.d.pes[5], d: m && m[1] === q.d.pes[5] ? Math.hypot(m[2] - q.d.pes[6], m[3] - q.d.pes[7]) : 99 })).sort((a, b) => a.d - b.d);
+    const { S, spoluhr } = this.h, on = this.h.online(); if (!on || !S.run) return []; const m = spoluhr.miesto(), p = spoluhr.h.peso(); if (!m && p.on && !p.vo) { const N = spoluhr.h.net; return [...on.vezu, ...on.hraci].filter((q) => q.id !== on.cfg.id && q.d.pes && !q.d.pes[3] && on.vek(q) < 25).map((q) => ({ id: q.id, meno: q.meno, pes: q.d.pes, von: 1, d: Math.hypot(N.X(q.d.pes[0] * 1e7) - p.x, N.Z(q.d.pes[1] * 1e7) - p.z) })).filter((q) => q.d < VONKU).map((q) => ({ ...q, tu: q.d < HLAS })).sort((a, b) => a.d - b.d); } const k = m ? m[0] : S.vezie ? spoluhr.moj() : ''; if (!k) return [];
+    return [...on.vezu, ...on.hraci.filter((q) => q.id !== on.cfg.id && q.d.pes && q.d.pes[4] === k)].filter((q) => (q.k || k) === k && on.vek(q) < 25 && q.d.pes).map((q) => ({ id: q.id, meno: q.meno, cest: q.cest, pes: q.d.pes, tu: !!m && m[1] === q.d.pes[5], d: m && m[1] === q.d.pes[5] ? Math.hypot(m[2] - q.d.pes[6], m[3] - q.d.pes[7]) : 99 })).sort((a, b) => a.d - b.d);
   }
   /** číslo vozňa podľa dielu vlaku; 0 a menej = diel motorovej jednotky */
   vozen(i) { const t = this.h.spoluhr.najdi(this.h.spoluhr.moj()); return t ? i - (t.D.length - t.V.voz.length) + 1 : 1; }
@@ -24,6 +25,8 @@ export class Kamarat {
   // ---------------------------------------------------------------- miesto vedľa kamaráta
   /** presunie hráča ku kamarátovi a posadí ho vedľa neho */
   k(id) { this.caka = { id, t: 0 }; this.otv = ''; this.t = 1; }
+  /** hráč, ktorý chodí pešo po cudzom vlaku (src/peso.js): sadne si k tomu, kto sedí v tom istom vozni */
+  vedla(q) { const w = this.h.spoluhr.h.peso().vo, W = w && w.car && w.V.voz[w.car - 1]; if (!W || !W.seats) return; const obs = this.h.vagon.W === W ? this.h.vagon.sediaci().map((k) => this.h.vagon.lu.sedia[k]) : [], s = W.seats.filter((o) => !o.plne && !this.obsadil(o, q.pes[5]) && !obs.some((x) => Math.hypot(x.x - o.x, x.z - o.z) < 0.35)).map((o) => ({ o, d: Math.hypot(o.x - q.pes[6], o.z - q.pes[7]) })).sort((a, b) => a.d - b.d)[0]; if (!s || s.d > 4) return this.h.toast('Pri hráčovi teraz nie je voľné miesto.'); w.lezi = null; w.ws = s.o; w.x = s.o.x; w.z = s.o.z; this.h.look.yaw = s.o.ry ?? 0; this.h.look.pitch = 0; this.h.toast(`Sedíš ${s.d < 1.3 ? 'vedľa hráča' : 'neďaleko hráča'} <b>${this.h.esc(q.meno)}</b>.`, 'ok'); this.t = 1; }
   presun(dt) {
     const C = this.caka, { S, vlak, look, vagon, app, toast, esc } = this.h; C.t += dt; if (!S.run) { this.caka = null; return; } const q = this.spolu().find((x) => x.id === C.id); if (!q) { if (C.t > 12) { this.caka = null; toast('Kamaráta vo vlaku nevidím. Prejdi sa po vozňoch, možno práve presadá.'); } return; }
     const n = this.vozen(q.pes[5]), [, , , , , , fx, fz, fy, sed] = q.pes, y = sed === 1 ? fy - 1.2 : fy, na = (s) => { S.ws = { ...s }; S.lezi = null; S.wx = s.x; S.wz = s.z; look.yaw = s.ry ?? 0; look.pitch = 0; this.caka = null; toast(`Sedíš ${Math.hypot(s.x - fx, s.z - fz) < 1.3 ? 'vedľa hráča' : 'neďaleko hráča'} <b>${esc(q.meno)}</b>.`, 'ok'); this.t = 1; };
@@ -60,26 +63,31 @@ export class Kamarat {
   /** správy od servera; true = spracovaná */
   sprava(m) {
     if (!/^vez/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.online(), kto = esc(m.meno);
-    if (m.typ === 'vezrec') { this.zapis(m.meno, m.text); snd.beep(880, 0.08); this.h.spoluhr.povedal(m.od, m.text); if (!this.otv && this.h.volby.kto !== 'spolu') toast(`<b>${kto}:</b> ${esc(m.text)}`); }
+    if (m.typ === 'vezlistok') toast(`<b>Sprievodca ${kto}:</b> Lístok je v poriadku, šťastnú cestu.`, 'ok'); else if (m.typ === 'vezpokuta') { const [eur, xp] = String(m.text).split('|').map(Number); snd.beep(420, 0.2); if (this.h.pokuta) this.h.pokuta({ eur, xp }, `Sprievodca ${kto}`); }
+    else if (m.typ === 'vezrec') { this.zapis(m.meno, m.text); snd.beep(880, 0.08); this.h.spoluhr.povedal(m.od, m.text); if (!this.otv && this.h.volby.kto !== 'spolu') toast(`<b>${kto}:</b> ${esc(m.text)}`); }
     else if (m.typ === 'vezano') { snd.beep(990, 0.2); toast(`<b>${kto}</b> prijal pozvánku a nastupuje k tebe.`, 'ok'); } else if (m.typ === 'veznie') toast(`<b>${kto}</b> teraz nemôže.`);
     else if (m.typ === 'vezpozvi') { const T = m.text[0] === 'g' && on.graf && on.graf.vlak(+m.text.slice(1)); snd.radio(0.7); on.radio(m.meno, `Veziem sa vlakom${T ? ` ${T.cislo} do stanice ${T.ciel}` : ''}. Prisadneš si ku mne?`, () => this.prijmi(m.id), () => on.api({ akcia: 'vezodp', pozvanka: m.id, ano: 0 }).catch(() => {}), ['Prisadnúť', 'Odmietnuť', 'Už idem.', 'Teraz nemôžem.']); }
     return true;
   }
 
   // ---------------------------------------------------------------- panel
+  /** hráč pracuje ako sprievodca: skontroluje lístok hráčovi, ktorý hrá ako cestujúci (includes/cestujuci.php) */
+  async kontrola(q) { const { toast, esc } = this.h, n = esc(q.meno); (this.sk ||= new Set()).add(q.id); this.t = 1; try { const r = await this.h.online().api({ akcia: 'ceskontrola', komu: q.id }); toast(r.listok ? `<b>${n}</b> má platný lístok.` : r.uz ? `<b>${n}</b> už v tomto vlaku pokutu zaplatil.` : `<b>${n}</b> nemá lístok, dostáva pokutu ${r.eur} €.`, 'ok'); setTimeout(() => this.sk.delete(q.id), 600000); } catch (e) { this.sk.delete(q.id); toast(esc(e.message), 'bad'); } }
+  /** hrá ako cestujúci a práve sedí alebo stojí vo vlaku, do ktorého sa dá niekoho pozvať */
+  vCest() { const w = this.h.S.cest && this.h.spoluhr.h.peso().vo; return !!w && w.typ !== 'odst'; }
   /** tlačidlo v paneli miesta, na ktorom hráč sedí */
-  tlacidlo() { if (!this.h.online()) return null; const q = this.spolu().find((x) => x.tu); return !q && !this.h.S.vezie ? null : q ? { t: `Hovoriť: ${this.h.esc(q.meno)}`, f: () => { this.otv = 'rec'; this.t = 1; } } : { t: 'Pozvať kamaráta', f: () => this.zoznam() }; }
+  tlacidlo() { if (!this.h.online()) return null; const q = this.spolu().find((x) => x.tu); return !q && !this.h.S.vezie && !this.vCest() ? null : q ? { t: `Hovoriť: ${this.h.esc(q.meno)}`, f: () => { this.otv = 'rec'; this.t = 1; } } : { t: 'Pozvať kamaráta', f: () => this.zoznam() }; }
   krok(dt) {
     if (this.caka) this.presun(dt); if ((this.t += dt) < 0.4) return; this.t = 0; const { S, volby, esc } = this.h, on = this.h.online(), L = on ? this.spolu() : [], tu = L.find((q) => q.tu); this.uvolni(L); this.blizko = !!tu; if (on) on.rychlo = !!tu;
-    if (!S.run || !(S.vezie || tu)) { this.otv = ''; if (!S.vezie) this.chce = 0; } if (!tu && this.otv === 'rec') this.otv = ''; if (!this.el.hidden && !tu) this.pis(0); if (!L.length && this.log.length) this.log = [];
+    if (!S.run || !(S.vezie || tu || this.vCest())) { this.otv = ''; if (!S.vezie && !S.cest) this.chce = 0; } if (!tu && this.otv === 'rec') this.otv = ''; if (!this.el.hidden && !tu) this.pis(0); if (!tu && this.log.length) this.log = [];
     const zav = { t: 'Zavrieť', f: () => { this.otv = ''; this.pis(0); } };
     volby.ukaz('spolu', this.otv === 'rec' ? { nadpis: `Rozprávaš sa s hráčom ${esc(tu.meno)}`, text: this.log.map(([k, t]) => `<b>${esc(k)}:</b> ${esc(t)}`).join('<br>') || '<b>Teraz:</b> Vyber, čo povieš, alebo napíš vlastnú vetu.', volby: [...PRE.map((t) => ({ t, f: () => this.povedz(t) })), { t: 'Napísať', main: 1, f: () => this.pis(1) }, zav] }
       : this.otv === 'pozvi' ? { nadpis: 'Koho pozveš k sebe?', text: !this.L ? 'Hľadám hráčov…' : this.L.length ? '<b>Teraz:</b> Vyber hráča. Keď pozvánku prijme, prisadne si k tebe.' : 'Teraz nehrá nikto iný. Kamaráta mimo hry pozveš, keď si ho pridáš na Karte rušňovodiča medzi spolujazdcov.', volby: [...(this.L || []).map((q) => ({ t: esc(q.meno) + (q.hra ? '' : ' (mimo hry)'), f: () => this.pozvi(q.id, q.meno) })), zav] } : null);
     // kamarát je vo vlaku, ale nesedia spolu
-    const q = L[0], s = this.h.miesto.stav(), vedla = q && q.tu && q.pes[9] === 1 && s && s.ws && q.d < 1.6; volby.ukaz('kamarat', (S.vezie || (q && q.tu)) && q && !vedla && !this.caka && s && !s.ws && !s.von ? { nadpis: esc(q.meno) + ' je v tvojom vlaku', text: `<b>Teraz:</b> ${q.tu ? (q.pes[9] === 1 ? 'Sadni si vedľa neho.' : 'Stojí v tvojom vozni.') : 'Je ' + this.kdeJe(q) + ', choď za ním.'}`, volby: [...(s.w ? [] : [{ t: q.pes[9] === 1 ? 'Sadnúť si vedľa' : 'Ísť k nemu', main: 1, f: () => this.k(q.id) }]), ...(q.tu ? [{ t: 'Hovoriť', f: () => { this.otv = 'rec'; this.t = 1; } }] : [])] } : null);
+    const q = L[0], s = this.h.miesto.stav(), vedla = q && q.tu && q.pes[9] === 1 && s && s.ws && q.d < 1.6; if (q && q.von) return void volby.ukaz('kamarat', q.tu && !S.cest ? { nadpis: esc(q.meno) + ' stojí pri tebe', text: '<b>Teraz:</b> Môžete sa porozprávať.', volby: [{ t: 'Hovoriť', main: 1, f: () => { this.otv = 'rec'; this.t = 1; } }] } : null); volby.ukaz('kamarat', (S.vezie || this.vCest() || (q && q.tu)) && q && !vedla && !this.caka && s && !s.ws && !s.von ? { nadpis: esc(q.meno) + ' je v tvojom vlaku', text: `<b>Teraz:</b> ${q.tu ? (q.pes[9] === 1 ? 'Sadni si vedľa neho.' : 'Stojí v tvojom vozni.') : 'Je ' + this.kdeJe(q) + ', choď za ním.'}`, volby: [...(s.w ? (q.tu && s.car && q.pes[9] === 1 ? [{ t: 'Sadnúť si vedľa', main: 1, f: () => this.vedla(q) }] : []) : [{ t: q.pes[9] === 1 ? 'Sadnúť si vedľa' : 'Ísť k nemu', main: 1, f: () => this.k(q.id) }]), ...(q.tu && q.cest && S.vezie && S.vezie.rola === 'sprievodca' && !(this.sk && this.sk.has(q.id)) ? [{ t: 'Skontrolovať lístok', main: 1, f: () => this.kontrola(q) }] : []), ...(q.tu ? [{ t: 'Hovoriť', f: () => { this.otv = 'rec'; this.t = 1; } }] : [])] } : null);
   }
 }
 /** na karte vlaku v mape: kto sa v ňom vezie a tlačidlo prisadnúť si */
 export const vezuHtml = (L, k, e) => (L.length ? `<div class="mh-na"><b>Vezú sa</b>${L.map((q) => `<button type="button" data-a="prisadni" data-id="${q.id}" data-k="${naMapu(k)}">Prisadnúť si: ${e(q.meno)}</button>`).join('')}</div>` : '');
 /** v zozname hráčov na mape */
-export const vezuZoznam = (L, G, e) => L.map((q) => { const T = q.k[0] === 'g' && G && G.vlak(+q.k.slice(1)); return `<button type="button" class="mh-ri" data-a="vezie" data-k="${q.k}"><i></i><span><b>${e(q.meno)}</b> vezie sa vlakom${T ? ' ' + e(T.cislo) : ''}</span></button>`; }).join('');
+export const vezuZoznam = (L, G, e) => L.map((q) => { if (q.k === 'n') return `<div class="mh-ri"><i></i><span><b>${e(q.meno)}</b> čaká na stanici</span></div>`; const T = q.k[0] === 'g' && G && G.vlak(+q.k.slice(1)); return `<button type="button" class="mh-ri" data-a="vezie" data-k="${q.k}"><i></i><span><b>${e(q.meno)}</b> vezie sa vlakom${T ? ' ' + e(T.cislo) : ''}</span></button>`; }).join('');

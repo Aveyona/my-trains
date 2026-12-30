@@ -75,7 +75,7 @@ export class Online {
     if (this.h.S.havaria) return null; return this.poza(); }
   /** úplná poloha vlaku, aj pre záznam havárie */
   poza() {
-    const { S, net, I, loko: center, celo } = this.h, V = this.h.vlak; if (!S.run || !S.front || !V.H || S.sleduj) return null; const os = I.sg * S.flip, vpred = (I.path || []).slice(1, 36).filter((p) => p.d0 < 5000).map((p) => [p.e, p.sign * os]); void celo;
+    const { S, net, I, loko: center, celo } = this.h, V = this.h.vlak; if (!S.run || !S.front || !V.H || S.sleduj || S.cest /* cestujúci vlak nemá (src/cestujuci-online.js) */) return null; const os = I.sg * S.flip, vpred = (I.path || []).slice(1, 36).filter((p) => p.d0 < 5000).map((p) => [p.e, p.sign * os]); void celo;
     return { e: V.H.e, s: +V.H.s.toFixed(2), d: V.H.d, te: V.T.e, ts: +V.T.s.toFixed(1), v: +(this.h.stoji() ? 0 : S.v * S.flip).toFixed(2), f: S.flip, x: +(net.raw.lon + center.x / net.raw.kx).toFixed(5), y: +(net.raw.lat - center.z / net.raw.ky).toFixed(5), a: +S.yaw.toFixed(2), cs: os < 0 ? -1 : 1, P: V.P.slice(-60).map((p) => [p.e, p.d]), c: vpred, voz: V.voz.map((v) => v.t.m.id), nl: V.nl, ...odosli(this.praca), rus: this.h.rusen(), vz: this.h.skiny(), st: I.st ? I.st.i : -1, stoji: S.stopped, ...this.planVon(), mes: this.cp ? this.meskanie() : 0, vlak: this.cp ? this.cp.cislo : S.plne ? 'vlastný vlak' : 'voľná jazda', misia: this.cp && this.cp.misia ? this.cp.misia.nazov : '', gvd: (this.cp && this.cp.gvd) || 0, zav: this.cp && this.cp.zav ? 1 : 0, por: this.porusenia(), rob: this.h.robi() ? 1 : 0, brz: S.cyl > 0.8 || S.emerg ? 1 : 0, pes: this.h.pes(), dv: this.h.dvere(), neh: this.h.neh(), pk: this.h.stopy.moje(), hk: this.h.huka() ? 1 : 0, zv: 4 + ((S.zbv ?? 1) >= 0.98 ? 1 : 0) + (S.hv !== false ? 2 : 0), lim: I.lim || 0, ...this.kdeSom() };
   }
   /** cieľ a plán jazdy pre výpravcu a mapu; vlak bez misie ho má zo zápisníka (src/plan-jazdy.js) */
@@ -136,7 +136,7 @@ export class Online {
 
   // ---------------------------------------------------------------- každý snímok
   update(dt) {
-    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || S.pohlad || (S.run && (this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : this.rychlo ? 1800 : 3000)) this.sync();
+    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || S.pohlad || (S.run && (S.cest || this.ukaz || this.rezim === 'online')); if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : this.rychlo ? 1800 : 3000)) this.sync();
     if (treba || this.bolZivo) this.posliZivo(now); this.kol.krok(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
     if (this.cp && S.run && !S.sleduj && !S.havaria) { if (this.cp.zav) this.zavodKrok(dt); else this.poriadokBezi(); } else if (this.cielM) this.prisielPoMisiu(); if (!this.map.hidden && this.graf && now - (this.tK || 0) > 400) { this.tK = now; this.kresli(); if (now - (this.tZ || 0) > 2500) { this.tZ = now; this.zoznam(); } }
     // vlaky ostatných hráčov v okolí

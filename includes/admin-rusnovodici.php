@@ -251,6 +251,8 @@ function mytn_rv_strana_zoznamu( $hlas, $hladaj ) {
 			<h3>Nehoda pri posune</h3>
 			<label>Náraz od <input type="number" name="pkmh" min="7" max="60" value="<?php echo (int) $n['pkmh']; ?>"> km/h je zavinená nehoda</label>
 			<label>Trest: <input type="number" name="peur" min="0" max="100000" step="100" value="<?php echo (int) $n['peur']; ?>"> €, <input type="number" name="pxp" min="0" max="10000" step="10" value="<?php echo (int) $n['pxp']; ?>"> XP a <input type="number" name="pb" min="1" max="12" value="<?php echo (int) $n['pb']; ?>"> trestné body</label>
+			<h3>Cestujúci bez lístka</h3>
+			<label>Pokuta: <input type="number" name="ceur" min="0" max="10000" value="<?php echo (int) $n['ceur']; ?>"> €, najviac raz za jazdu. Kto má preukaz rušňovodiča, príde aj o <input type="number" name="cxp" min="0" max="1000" value="<?php echo (int) $n['cxp']; ?>"> XP, bez trestných bodov</label>
 			<p style="margin-top:14px"><button class="button button-primary">Uložiť pravidlá</button></p>
 		</form>
 	</div>
