@@ -808,7 +808,7 @@ import { biel } from './biel.js';
 import { humennemesto } from './humennemesto.js';
 import { ZASTAVKY } from './zastavky.js';
 
-import { cierneBalog } from '../stavby/film.js';
+import { cierneBalog } from './ciernybalog.js';
 export const PREDLOHY = { 'Čierny Balog': cierneBalog, 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
   'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
   'Poprad-Tatry': poprad, 'Vydrník': vydrnik, 'Spišská Nová Ves': snv, 'Markušovce': markusovce, 'Spišské Vlachy': spvlachy, 'Krompachy': krompachy, 'Margecany': margecany, 'Margecany zastávka': margecanyz, 'Kysak': kysak,

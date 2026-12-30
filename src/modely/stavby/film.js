@@ -3,7 +3,6 @@
 // Odhad: rozmery a strany, ktoré vo filme nevidno, miesto Karčiho dvora, presné miesto garáže a dĺžka kolkárne.
 import * as THREE from 'three';
 import { stavebnica } from '../stanice/stavebnica.js';
-import { blok } from '../stanice/bloky.js';
 import { rng } from '../../nature.js';
 
 const PI = Math.PI, F = 0.35, DR = [0x857a6a, 0x776c5d, 0x8f8473, 0x6b6154, 0x7f7362], TM = 0x3e342a, SIN = 0x8b8982, SIND = 0x6f6c66;
@@ -20,13 +19,6 @@ const cela = (s) => (g, w, h) => { const r = rng(s), p = w / 33; g.fillStyle = '
 /** metrové drevo v rovnanom stohu; čelá klátov sú obrázok, aby kopa nestála veľa */
 const metrovica = (S, x0, x1, z, h, { s = 2 } = {}) => { const R = rng(s); kv(S, x0 + 0.05, x1 - 0.05, F, F + h - 0.1, z - 0.42, z + 0.42, 0x6b5238); for (const [q, k] of [[PI, -1], [0, 1]]) S.obr(x1 - x0, h, 1024, q, (x0 + x1) / 2, F + h / 2, z + k * 0.5, k < 0 ? CELA : CELA2); kv(S, x0, x1, F + h - 0.1, F + h - 0.02, z - 0.49, z + 0.49, 0x9b7a50); for (let x = x0 + 0.1; x < x1; x += 0.2) { const q = 0.08 + R() * 0.035; S.b.rod([x, F + h - 0.06, z - 0.5], [x, F + h - 0.06, z + 0.5], q, R() < 0.5 ? 0x9b754f : 0x86643f, 6); } for (const x of [x0 - 0.05, x1 + 0.05]) S.b.rod([x, F - 0.3, z], [x, F + h + 0.15, z], 0.06, 0x7a5e42, 6); };
 const spolu = (S, extra) => { const o = S.von(); if (extra) for (const m of extra) o.G.add(m); return o; };
-
-// --- Čierny Balog: stanica lesnej železnice. Biela prízemná budova so sivou strechou, na konci pultový prístrešok na drevených stĺpoch.
-export const cierneBalog = blok({
-  nazov: 'Čierny Balog', p: [196573083, 487462360], os: [-0.8347, -0.5511], podlazia: 1, obrys: [[0, 0], [25, 0], [25, 7.1], [0, 7.1]],
-  st: { OM: 0xe9e4d6, SOK: 0x8d877c, vs: 0.55, RAM: 0xb9b2a2, KR: SIN, LEM: 0x57524a, DR: 0x5c4a39, KM: 0x9a9184 }, dl: 2.4, lampy: 1,
-  D: [[0, 25, 0, 7.1, 4, 's', { r: 3.4, pe: 0.7, w: 2.9, ow: [1, 1.5], dv: 4, k: [[7], [17.5]] }]], K: [[-7.5, 5.5, -2.1, 3.2, 3, 'p', { c: SIND, st: 0x5b5044, k: 3.2, dy: 0.5, pod: 0x6b6154 }]], T: [['N', 14.5, 3.2, 0, 3.4, undefined, { bg: '#e8e4d8', fg: '#2c2a27' }]],
-});
 
 // --- Rušňové depo a drevená garáž, pred ktorou stála Karčiho elektráreň. Vráta garáže sú otvorené, koľaj vchádza zo severozápadu (od -x).
 export const garazBalog = {
