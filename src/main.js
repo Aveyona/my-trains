@@ -80,6 +80,7 @@ import { NasypkyMiesta } from './nasypky-miesta.js';
 import { Spriahlo } from './spriahlo.js';
 import { Napatie, NAP, systemy, moze, slovom, vozidloVlaku } from './napatie.js';
 import { drotySvetlo } from './drot.js';
+import { TMA, tmaV } from './tma.js';
 import { Spojenie } from './spojenie.js';
 import { Partak } from './partak.js';
 import { Udalosti, UDALOSTI } from './udalosti.js';
@@ -563,7 +564,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   function camera() {
     if (S.view === 3 && (!S.run || Math.abs(S.v) > 0.08 || !S.okno || look.fa === undefined || S.havaria)) { S.view = 0; app.dataset.view = 0; } // vlak sa pohol: späť do kabíny
     if (S.run && S.view !== 1) opE = null; const nr = S.view === 3 ? 0.15 : S.view === 4 && !peso.vo ? 0.22 : 0.5; if (cam.near !== nr) cam.near = nr;
-    const cabv = S.run && S.view === 0, vz = cabv ? vlak.car : -1; loco.body.visible = vz !== 0 || !!S.rv; loco.bogies.forEach((b) => { b.visible = vz !== 0 || !!S.rv; }); vlak.voz.forEach((v, i) => { v.G.visible = vz !== i + 1 && !(S.rv && vz === 0 && i === vlak.voz.length - 1); });
+    TMA.t.vonku = S.run && (S.view === 1 || S.view === 2 || !!(peso && peso.vo && peso.vo.lezi)) ? 1 : 0; const cabv = S.run && S.view === 0, vz = cabv ? vlak.car : -1; loco.body.visible = vz !== 0 || !!S.rv; loco.bogies.forEach((b) => { b.visible = vz !== 0 || !!S.rv; }); vlak.voz.forEach((v, i) => { v.G.visible = vz !== i + 1 && !(S.rv && vz === 0 && i === vlak.voz.length - 1); });
     cam.fov = cabv ? fov : S.view === 3 ? look.ff : S.view === 2 && S.run ? side.fov || 40 : 50;
     if (cabv) {
       cabCam.far = vz || cab.vyska ? 70 : 20;
@@ -598,7 +599,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   function dash() {
     const kmh = Math.abs(S.v) * 3.6, st = I.st && net.stations[I.st.i], el = net.edges[S.front.e].el;
     const D = udaje = { time: clock(), zap: S.riad !== 0, vzd: S.vzd, dir: S.rev > 0 ? 'VPRED' : S.rev < 0 ? 'VZAD' : 'NULA', st: st ? st.name : '', sd: st ? dist(Math.max(0, I.st.d)) : '', nl: I.nl ? 'o ' + dist(I.nl.d) + ': ' + I.nl.v + ' km/h' : '', sw: I.sw ? 'Výhybka o ' + dist(I.sw.d) + ' ' + ['▲ rovno', '► vpravo', '◄ vľavo'][(I.sw.dir + 3) % 3] : '', gr: Math.abs(S.pitch) > 0.0008 ? (S.pitch > 0 ? 'Stúpanie ' : 'Klesanie ') + Math.round(Math.abs(S.pitch) * 1000) + ' ‰' : 'Rovina',
-      v: kmh, km: S.dist / 1000, lim: I.lim, over: kmh > I.lim + 3, ciel: I.nl ? I.nl.d : I.st ? Math.max(0, I.st.d) : -1, kv: el && !S.bezN && S.zbv >= 0.98 ? 3.05 - S.tract * 0.25 : 0, hv: S.hv, vk: prv.P.vlakkur || 0, osv: S.osv, sed: S.sit >= 0 ? S.sit : cab.dvojity ? cab.sek : S.wz < (cab.os || 0) ? 0 : 1, i1: S.tract * 760, ia: S.tract * (prv.P.radenie === 2 ? 0 : 760), ib: S.tract * (prv.P.radenie === 1 ? 0 : 745), kn: Math.abs(S.F || 0) / 1000, ...(SPEC.electric ? null : diesel.stav), pipe: S.emerg ? 0 : 5 - S.brake * 0.15, cyl: Math.max(S.cyl, (S.pb || 0) * 0.4), power: S.power, brake: S.brake, emerg: S.emerg }; cab.panel(D, Math.max(sky.night, tunnel() ? 1 : 0)); prv.obnov();
+      v: kmh, km: S.dist / 1000, lim: I.lim, over: kmh > I.lim + 3, ciel: I.nl ? I.nl.d : I.st ? Math.max(0, I.st.d) : -1, kv: el && !S.bezN && S.zbv >= 0.98 ? 3.05 - S.tract * 0.25 : 0, hv: S.hv, vk: prv.P.vlakkur || 0, osv: S.osv, sed: S.sit >= 0 ? S.sit : cab.dvojity ? cab.sek : S.wz < (cab.os || 0) ? 0 : 1, i1: S.tract * 760, ia: S.tract * (prv.P.radenie === 2 ? 0 : 760), ib: S.tract * (prv.P.radenie === 1 ? 0 : 745), kn: Math.abs(S.F || 0) / 1000, ...(SPEC.electric ? null : diesel.stav), pipe: S.emerg ? 0 : 5 - S.brake * 0.15, cyl: Math.max(S.cyl, (S.pb || 0) * 0.4), power: S.power, brake: S.brake, emerg: S.emerg }; cab.panel(D, Math.max(sky.night, tmaV(cam.position))); prv.obnov();
   }
   const clock = () => { const h = (S.hour + S.t / 3600 + 24) % 24; return String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h * 60 % 60)).padStart(2, '0'); };
   const dist = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
@@ -947,13 +948,13 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     zrk.poloz(loco.body);
     svetla(cam, sky.night, mojeHalo, S.view === 0); if (S.run && S.view === 0 && !vlak.car && !S.rv) { cam.updateMatrixWorld(); zrk.kresli(cam, prist.rosaZ, pocasie.a && !tunnel() ? Math.min(1, pocasie.a.dazd * 1.5) : 0, 1 - sky.night * 0.9, (u) => { loco.body.visible = u; loco.bogies.forEach((b) => { b.visible = u; }); }); }
     land.odraz(renderer, scene, cam, [...grass.tiles.values(), ...cestujuci.S.map((q) => q.o), cestujuci.dv]); renderer.clear(); renderer.render(scene, cam);
-    if (S.run && S.view === 0 && vlak.car) { vlak.svetlo(sky, tunnel(), vlak.voz[vlak.car - 1].G.rotation.y); renderer.clearDepth(); renderer.render(vlak.sc, cabCam); } else if (S.run && S.view === 0) {
+    if (S.run && S.view === 0 && vlak.car) { vlak.svetlo(sky, tmaV(cam.position), vlak.voz[vlak.car - 1].G.rotation.y); renderer.clearDepth(); renderer.render(vlak.sc, cabCam); } else if (S.run && S.view === 0) {
       LV.power += (S.power / 10 - LV.power) * 0.25; LV.brake += (S.brake / 10 - LV.brake) * 0.25; LV.rev += (S.rev - LV.rev) * 0.25; const L = cab.levers[S.flip > 0 ? 0 : 1]; L.power.rotation.x = (0.55 - LV.power * 1.1) * (L.power.userData.nas || 1); L.brake.rotation.y = 0.6 - LV.brake * 1.6; L.rev.rotation.x = -LV.rev * 0.42;
-      const tun = tunnel(); if (cab.sklo) cab.sklo.opacity = Math.max(0.08, 1 - Math.max(sky.night, tun) * 0.92); cab.hemi.color.copy(sky.hemi.color); cab.hemi.intensity = (0.14 + sky.hemi.intensity * 0.95) * (1 - tun * 0.85); cab.sun.color.copy(sky.sun.color); cab.sun.intensity = sky.sun.intensity * 0.26 * (1 - tun); cab.sun.position.copy(sky.dir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -vedie().rotation.y).multiplyScalar(5); cab.lamp.forEach((l, i) => { l.intensity = i === 1 || i === 2 ? 2.2 : S.lampa ? 1.5 : S.sit < 0 ? 0.6 + sky.night * 0.5 : tun ? 0.35 : sky.night * 0.25; if (prv.P.budik && (i === 0 || i === 3) && !S.lampa && S.sit >= 0) l.intensity += 0.12 + sky.night * 0.3; });
+      const tun = tmaV(cam.position); if (cab.sklo) cab.sklo.opacity = Math.max(0.08, 1 - Math.max(sky.night, tun) * 0.92); cab.hemi.color.copy(sky.hemi.color); cab.hemi.intensity = (0.14 + sky.hemi.intensity * 0.95) * (1 - tun * 0.97); cab.sun.color.copy(sky.sun.color); cab.sun.intensity = sky.sun.intensity * 0.26 * (1 - tun); cab.sun.position.copy(sky.dir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -vedie().rotation.y).multiplyScalar(5); cab.lamp.forEach((l, i) => { l.intensity = i === 1 || i === 2 ? 2.2 : S.lampa ? 1.5 : S.sit < 0 ? 0.6 + sky.night * 0.5 : Math.max(tun * 0.35, sky.night * 0.25); if (prv.P.budik && (i === 0 || i === 3) && !S.lampa && S.sit >= 0) l.intensity += 0.12 + sky.night * 0.3; });
       renderer.clearDepth(); renderer.render(cab.scene, cabCam);
     } else if (S.run && S.view === 4 && peso.vo && !peso.vo.lezi) {
-      const w = peso.vo, tun = tunel(); if (w.car) { w.V.svetlo(sky, tun, peso.G().rotation.y); renderer.clearDepth(); renderer.render(w.V.sc, cabCam); } else {
-        const K = w.cab; if (K.sklo) K.sklo.opacity = Math.max(0.08, 1 - Math.max(sky.night, tun) * 0.92); K.hemi.color.copy(sky.hemi.color); K.hemi.intensity = (0.14 + sky.hemi.intensity * 0.95) * (1 - tun * 0.85); K.sun.color.copy(sky.sun.color); K.sun.intensity = sky.sun.intensity * 0.26 * (1 - tun); K.sun.position.copy(sky.dir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -peso.G().rotation.y).multiplyScalar(5); K.lamp.forEach((l, i) => { l.intensity = i === 1 || i === 2 ? 2.2 : 0.6 + sky.night * 0.5; });
+      const w = peso.vo, tun = tmaV(cam.position); if (w.car) { w.V.svetlo(sky, tun, peso.G().rotation.y); renderer.clearDepth(); renderer.render(w.V.sc, cabCam); } else {
+        const K = w.cab; if (K.sklo) K.sklo.opacity = Math.max(0.08, 1 - Math.max(sky.night, tun) * 0.92); K.hemi.color.copy(sky.hemi.color); K.hemi.intensity = (0.14 + sky.hemi.intensity * 0.95) * (1 - tun * 0.97); K.sun.color.copy(sky.sun.color); K.sun.intensity = sky.sun.intensity * 0.26 * (1 - tun); K.sun.position.copy(sky.dir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -peso.G().rotation.y).multiplyScalar(5); K.lamp.forEach((l, i) => { l.intensity = i === 1 || i === 2 ? 2.2 : 0.6 + sky.night * 0.5; });
         renderer.clearDepth(); renderer.render(K.scene, cabCam); }
     }
   }
