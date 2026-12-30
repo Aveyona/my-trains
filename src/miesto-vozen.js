@@ -3,7 +3,7 @@ export class MiestoVozen {
   /** h = { S, look, app, vlak, peso(), vagon, volby, touch, toast, act } */
   constructor(h) { this.h = h; this.t = 0; }
   /** v ktorom vlaku je: { w = cudzí vlak alebo null, V, car, ws, lezi, von } alebo null */
-  stav() { const { S, vlak } = this.h, p = this.h.peso(), w = p && p.on ? p.vo : null; if (!S.run || S.sleduj || (p && p.on && !w)) return null; if (w) return { w, V: w.V, car: w.car, ws: w.ws, lezi: w.lezi, von: !!w.von }; return { w: null, V: vlak, car: vlak.car, ws: S.ws, lezi: S.lezi, von: S.view === 1 || S.view === 2 }; }
+  stav() { const { S, vlak } = this.h, p = this.h.peso(), w = p && p.on ? p.vo : null; if (!S.run || S.sleduj === 'zaznam' || (p && p.on && !w)) return null; if (w) return { w, V: w.V, car: w.car, ws: w.ws, lezi: w.lezi, von: !!w.von }; return { w: null, V: vlak, car: vlak.car, ws: S.ws, lezi: S.lezi, von: S.view === 1 || S.view === 2 }; }
   sedi() { const s = this.stav(); return !!(s && s.ws); }
   zvonku() { const s = this.stav(); return !!(s && s.von); }
   /** najbližší cestujúci na dosah od sedadla: údaje pre rozhovor */
@@ -14,7 +14,7 @@ export class MiestoVozen {
   von(on) { const s = this.stav(); if (!s) return; if (s.w) this.h.peso().zvonku(on); else { this.h.act.view(on ? undefined : 0); if (!on) { const l = s.lezi; this.h.look.yaw = l ? l.uh : s.ws ? s.ws.ry ?? 0 : 0; } } }
   krok(dt) {
     if ((this.t += dt) < 0.3) return; this.t = 0; const s = this.stav(), { volby, vagon } = this.h; if (!s || !s.ws || (vagon.casnik && s.car && s.V.voz[s.car - 1].t.m.jedia && !s.von)) { if (volby.je('miesto')) volby.ukaz('miesto', null); return; }
-    const L = [], b = (t, f, main) => L.push({ t, f: () => { f(); this.t = 1; }, main }); if (s.von) b('Späť dovnútra', () => this.von(0), 1); else { if (this.sused()) b('Osloviť suseda', () => this.oslov()); if (s.lezi) b('Sadnúť si', () => this.posad()); else if (s.car && s.V.lah(s.ws)) b('Ľahnúť si', () => this.lahni()); b('Vlak zvonku', () => this.von(1)); b('Vstať', () => { this.vstan(); }); }
+    const L = [], b = (t, f, main) => L.push({ t, f: () => { f(); this.t = 1; }, main }); if (s.von) b('Späť dovnútra', () => this.von(0), 1); else { if (this.sused()) b('Osloviť suseda', () => this.oslov()); if (s.lezi) b('Sadnúť si', () => this.posad()); else if (s.car && s.V.lah(s.ws)) b('Ľahnúť si', () => this.lahni()); b('Vlak zvonku', () => this.von(1)); b('Vstať', () => { this.vstan(); }); if (this.h.vystup()) b('Vystúpiť', () => this.h.vystup()()); }
     volby.ukaz('miesto', { nadpis: s.von ? 'Vlak zvonku' : s.lezi ? 'Ležíš' : 'Sedíš', volby: L });
   }
   /** vstane aj z lôžka, na ktorom by si klávesom L najprv ľahol */
