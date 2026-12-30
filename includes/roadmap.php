@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.552.0', '30. 12. 2026', 'Trúba je na D, stierače na F a okienko na J. V noci je pri trati viac zvierat, niektoré ju prejdú a trúbenie ich odplaší.' ),
 		array( '0.551.0', '30. 12. 2026', 'Pri šmyku sa na obrazovke ukáže veľké tlačidlo Piesok pre myš aj prst. Na rade 163 a príbuzných pribudli nápisy pri malých prepínačoch.' ),
 		array( '0.550.0', '30. 12. 2026', 'Rušne a vozne sú v noci lepšie viditeľné, noc ostáva tmavá.' ),
 		array( '0.549.0', '30. 12. 2026', 'Nakladací stroj sa už nezjavuje: stojí pripravený pri vlaku, k ďalším vozňom príde po koľaji a po práci odíde.' ),
