@@ -59,6 +59,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `MIESTA=Dobšiná,Jasov node tools/skusky/narocna.mjs 363 /tmp/obr zaciatok`: skutočný začiatok misie, vlak sa sám postaví k nakladacej koľaji (`src/miesto-vlaku.js`).
 - `narocna.mjs 350 /tmp/obr zver`: nočné zvieratá pri trati na štyroch miestach, prechod cez koľaj s húkaním, bez neho a v ľahkej obtiažnosti (`pozor` 1 = zatrúb, 2 = uteká, za ním metre pred vlakom) a obraz z kabíny s očami v reflektore. Asi minúta.
 - `narocna.mjs 350 /tmp/obr navod`: návod pri nakládke (`src/navod-nakladky.js`). Robot robí len to, čo píše panel: vráti sa od návestidla, naloží celý vlak a musí dostať zelenú.
+- `narocna.mjs 350 /tmp/obr posun`: návod pri posune a pripájaní vozňov (`src/navod-posun.js`). Robot robí len to, čo píše panel: vezme vozne vo Vrútkach, odstaví ich na vyznačenú koľaj, nesmie tvrdo naraziť. Asi dve minúty.
 - `narocna.mjs 350 /tmp/obr baterka`: baterka vozmajstra (`src/baterka.js`) pri skúške brzdy, v noci svieti a cez deň nie. Uloží päť snímok: znamenie z rušňa, pri brzde, pohľad ako v zrkadle, chôdza a deň.
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
 - `vyber.mjs /tmp/obr`: obrazovka Jazda online (`src/jo.js`, `src/jo-mapa.js`) na počítači a telefóne: výber v zozname a na mape, zamknutá misia, obtiažnosť, všetky druhy jazdy, obsadená stanica. Asi 2 minúty, snímky uloží do priečinka.
