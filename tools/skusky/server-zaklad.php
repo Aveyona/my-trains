@@ -66,7 +66,7 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sypky' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sypky biznis' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {
