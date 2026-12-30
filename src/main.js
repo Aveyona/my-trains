@@ -329,18 +329,14 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     const st = net.stations[si]; let c = st.on; const top = Math.max(...c.map((o) => net.edges[o.e].main)); c = c.filter((o) => net.edges[o.e].main === top);
     const sgn = east ? 1 : -1; let best = null, sysR = systemy(model), podTrol = (o) => (sysR ? sysR.includes(net.edges[o.e].nap) : net.edges[o.e].el), e0 = c.some(podTrol);
     // na úzkom rozchode koľaj, z ktorej sa dá odísť: niektoré sa v stanici končia a na ozubnicu vedú len dve
-    const smer = (o) => { const p = net.at(o.e, o.s); return (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1; }, ide = (o) => { let l = { e: o.e, s: o.s, d: smer(o) }; for (const k of startKam) { if (!net.stations[k].on.length) break; const t = cestaKolaj(net, l, k); if (!t) return false; l = t.l; } return true; };
+    const kam = (l, k) => cestaKolaj(net, l, k) || vedieKu(net, l, k), smer = (o) => { const p = net.at(o.e, o.s); return (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1; }, ide = (o) => { let l = { e: o.e, s: o.s, d: smer(o) }; for (const k of startKam) { if (!net.stations[k].on.length) break; const t = kam(l, k); if (!t) return false; l = t.l; } return true; };
     if (st.rz < 1435) { const dlho = (o) => probeFree({ e: o.e, s: o.s, d: smer(o) }, 1, 400) >= 400 || probeOpen, v = c.filter(dlho), w = v.length ? v : st.on.filter((o) => net.edges[o.e]).filter(dlho); if (w.length) c = w;
       // v Starom Smokovci sa trate rozchádzajú: misia začne na koľaji, z ktorej sa dá prísť k jej ďalším staniciam
       if (startKam) { const k = c.filter(ide), j = k.length ? k : st.on.filter((o) => net.edges[o.e] && ide(o)); if (j.length) c = j; } }
-    // stanica pri dvoch tratiach (Makovské nástupište v Čadci): keď z hlavnej koľaje trasa misie nevedie, vlak stojí na najlepšej, z ktorej vedie
-    else if (startKam && !c.some(ide)) { const k = st.on.filter((o) => net.edges[o.e] && ide(o)), m = Math.max(...k.map((o) => net.edges[o.e].main)); if (k.length) { c = k.filter((o) => net.edges[o.e].main === m); e0 = c.some(podTrol); } }
-    const vyber = (C, trol) => { for (const o of C) { if (trol && !podTrol(o)) continue; const p = net.at(o.e, o.s), d = (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1, fx = p.tx * d, fz = p.tz * d, lat = (p.x - st.x) * -fz + (p.z - st.z) * fx; if (!best || lat > best.lat) best = { lat, e: o.e, s: o.s, d }; } }; vyber(c, e0);
-    // v uzlovej stanici (Kraľovany, odbočka na Oravu) nie je z každej koľaje cesta na trať misie: keď z vybranej nevedie, vlak sa pristaví na takú, z ktorej vedie
-    if (best && startKam && st.rz >= 1435 && net.stations[startKam[0]].on.length && !vedieKu(net, best, startKam[0])) {
-      const smer = (o) => { const p = net.at(o.e, o.s); return (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1; }, v = st.on.filter((o) => net.edges[o.e] && (!sysR || podTrol(o)) && vedieKu(net, { e: o.e, s: o.s, d: smer(o) }, startKam[0])), m = Math.max(...v.map((o) => net.edges[o.e].main));
-      if (v.length) { best = null; vyber(v.filter((o) => net.edges[o.e].main === m), 0); }
-    }
+    // stanica pri dvoch tratiach (Makovské nástupište v Čadci, odbočka na Oravu v Kraľovanoch): nie z každej koľaje vedie trasa misie. Vlak stojí na hlavnej, z ktorej vedie; keď taká nie je, na najlepšej ostatnej, elektrický podľa možnosti pod trolejou
+    else if (startKam) { const naj = (f) => { const v = st.on.filter((o) => net.edges[o.e] && f(o)), w = sysR ? v.filter(podTrol) : v, z = w.length ? w : v, m = Math.max(...z.map((o) => net.edges[o.e].main)); return z.filter((o) => net.edges[o.e].main === m); };
+      const k = c.filter((o) => (!e0 || podTrol(o)) && ide(o)), j = k.length ? k : naj(ide), n = j.length ? j : naj((o) => !net.stations[startKam[0]].on.length || kam({ e: o.e, s: o.s, d: smer(o) }, startKam[0])); if (n.length) { c = n; e0 = c.some(podTrol); } }
+    for (const o of c) { if (e0 && !podTrol(o)) continue; const p = net.at(o.e, o.s), d = (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1, fx = p.tx * d, fz = p.tz * d, lat = (p.x - st.x) * -fz + (p.z - st.z) * fx; if (!best || lat > best.lat) best = { lat, e: o.e, s: o.s, d }; }
     return best;
   }
   /** názvy smerov v menu podľa najbližšej stanice na oboch stranách */
