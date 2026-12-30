@@ -208,7 +208,8 @@ export class Cestujuci {
   update(c, vlaky, dt, hod = 12) {
     if (this.on === false) return; dt = Math.min(dt, 0.1); this.t += dt; if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } if ((this.tS -= dt) <= 0) { this.tS = 4; this.stanice(c, hod); } this.zAut(); this.T = vlaky; this.vlaky(vlaky || [], c, dt);
     for (const z of this.vl.values()) for (const d of z.D || []) { if (!z.L) d.tv += dt; if (d.von && this.t > d.volne && this.L.length < this.N - 5) { d.von--; d.volne = this.t + 1.3 + nah(d.kl, d.von, 7) * 0.8; const q = this.novy(d.p, d.u, d.o, 'vystup', cislo(d.kl, d.von, 8)), vy = d.vyl ? Vylet.von(d) : -1; if (vy >= 0) this.clenSkupinky(q, { typ: 'vylet', k: vy }); q.d = d; q.k = 1; this.prah(d, 1, q); this.vymena(d.w, -1, d, q); } }
-    const nove = []; for (const q of this.L) {
+    const nove = [], dt0 = dt; for (const q of this.L) {
+      dt = dt0 + (q.nt || 0); q.nt = 0; if (dt < 0.06 && (q.stav === 'stoji' || q.stav === 'pred' || q.stav === 'prichod' || q.stav === 'odchadza' || q.stav === 'prichadza') && Math.abs(q.x - c.x) + Math.abs(q.z - c.z) > 250) { q.nt = dt; continue; } // ďaleký cestujúci sa počíta asi 15-krát za sekundu, naraz za celý uplynutý čas; nastupovanie a vystupovanie vždy
       const x = q.x, z = q.z; q.v = 0; const H = this.pesi, dh = H ? Math.hypot(H.x - x, H.z - z) : 99; if (q.hov > 0 && q.stav !== 'dnu' && q.stav !== 'vystup' && q.stav !== 'kdveram' && q.stav !== 'rad') { q.hov -= dt; this.natoc(q, Math.atan2(-(q.hx.x - x), -(q.hx.z - z)), dt * 6); q.w = (q.w || 0) * Math.max(0, 1 - dt * 8); continue; }
       if (q.stav === 'stoji' && dh < 0.75) { const n = this.naPerone(q.p, H.x, H.z, 1); /* hráčovi uhne o krok pozdĺž nástupišťa */ if (n) { const L = this.os(q.p).L, k = q.u >= n[0] ? 1 : -1, u = q.u + k * dt * 1.2; q.u = u < 1.5 || u > L - 1.5 ? q.u - k * dt * 1.2 : u; this.miesto(q.p, q.u, q.o, q); q.v = 1; } }
       if (q.caka && q.stav === 'stoji' && (q.caka -= dt) <= 0) { const V = this.vchod(q.p); if (this.zatarasena(V)) q.caka = 5 + this.nq(q) * 4; else { q.caka = 0; q.stav = 'prec'; q.cu = V.u; q.co = V.o; } }
@@ -227,7 +228,7 @@ export class Cestujuci {
       else if (q.stav === 'prichadza') { if (this.poCeste(q, dt)) { const n = this.naPerone(q.p, q.x, q.z, 1); if (n) { q.u = n[0]; q.o = n[1]; } q.stav = 'prichod'; } }
       q.w = (q.w || 0) + ((q.v > 0 ? 1 : 0) - (q.w || 0)) * Math.min(1, dt * 8); q.f += dt * q.v * 4.9;
     }
-    this.L = this.L.filter((q) => !q.koniec); for (const q of nove) this.naBus(q); this.chodci.max = Math.round(this.max / 3); this.chodci.pesi = this.pesi; this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza' || q.pm).concat(this.chodci.L); this.kresli(c);
+    dt = dt0; this.L = this.L.filter((q) => !q.koniec); for (const q of nove) this.naBus(q); this.chodci.max = Math.round(this.max / 3); this.chodci.pesi = this.pesi; this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza' || q.pm).concat(this.chodci.L); this.kresli(c);
   }
   kresli(c) {
     const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, zima = chlad(), oko = this.oko || c, bl = this.max > 110 ? 36 : 18; let n = 0; for (const q of this.S) q.n = 0;

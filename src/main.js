@@ -277,16 +277,17 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => { graf = new Grafikon(d); graf.bezMim = CFG.mimoriadne === 0; return graf; }).catch(() => null) : Promise.resolve(null);
   let pohlad = null; let online = null; // hra s ostatnými, len pre prihlásených
   const addNet = (edges, d) => { land.add(world.add(edges, d)); };
-  let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0, skusT = 0, zostava = 0;
+  let loading = 0, krajina0 = 0, krajinaM = 0, snimok = 0, skusT = 0, zostava = 0, spojDo = 0;
   /** obrazovka načítania: true = snímka sa ešte nekreslí. Zmizne, keď je okolie vlaku hotové, najneskôr po 25 s */
   const nacitavam = () => {
     if (doDepa) return true; if (!nac.on) return false; if (!S.ready || !land.t) { if (performance.now() - nac.od > 60000) { nac.zavri(); toast('Načítanie trvá príliš dlho, skontroluj internet a obnov stránku.', 'bad'); } return true; } const zb = world.update(center, 3), m = land.miss || 0, cas = performance.now() - krajina0; krajinaM = Math.max(krajinaM, m, 1); const ciel = Math.min(Q.range - 60, S.run ? 700 : 1100), blizko = land.pokial === undefined ? 0 : land.pokial, h = Math.max(1 - m / krajinaM, Math.min(1, blizko / ciel));
     nac.stav(0.64 + 0.32 * h, h < 0.45 ? 'Vyťahujem kopce a rieky z mapy…' : h < 0.8 ? 'Sadím stromy a staviam domy…' : 'Dolaďujem okolie trate…'); const hotovo = (blizko >= ciel || (m === 0 && cas > 500)) && zb < 4; if (!hotovo && cas < 25000 && !(S.run && Math.abs(S.v) > 1 && cas > (S.sleduj ? 20000 : 6000))) { snimok = 0; const t = performance.now(); if (t - skusT < 700) return true; skusT = t; return false; } /* pod obrazovkou načítania sa občas nakreslí, aby karta začala pripravovať programy hneď */
     if (snimok > 1 && cas < 45000 && !(S.run && Math.abs(S.v) > 1 && cas > (S.sleduj ? 20000 : 6000))) { const P = renderer.info.programs, c = nehotove(renderer); if (c || zostava) { nac.stav(0.96 + 0.03 * (1 - c / P.length), 'Pripravujem grafiku, zostáva ' + Math.max(1, c) + '…'); snimok = 2; const t = performance.now(); if (t - skusT < 120) return true; skusT = t; return false; } }
+    if (land.spaj && land.spaj.rad.size && performance.now() < (spojDo = spojDo || performance.now() + 3000)) { land.spaj.zRadu(40); nac.stav(0.97, 'Spájam krajinu…'); return true; } /* štvorce zeme do spoločných kreslení ešte pred odchodom, inak by sa prvé sekundy jazdy kreslili po jednom */
     if (snimok++ < 3) { nac.stav(0.98, 'Zapínam svetlá…'); return false; } if (performance.now() < nacDo) return false; nac.stav(1, 'Odchod!'); nac.zavri(); return false;
   };
   /** obrazovka načítania aj vtedy, keď je okolie už hotové; ostane aspoň ms milisekúnd */
-  let nacDo = 0; const nacCakaj = (t, ms) => { nac.drz = t; nac.otvor(t); krajina0 = performance.now(); krajinaM = snimok = 0; nacDo = krajina0 + ms; };
+  let nacDo = 0; const nacCakaj = (t, ms) => { nac.drz = t; nac.otvor(t); krajina0 = performance.now(); krajinaM = snimok = spojDo = 0; nacDo = krajina0 + ms; };
   /** pripraví okolie stanice: koľaje okolo a nový počiatok súradníc */
   async function goTo(si, east) {
     const my = ++loading, st = net.stations[si]; S.ready = false; app.classList.add('mt-wait'); land.pokial = 0; nac.stav(0.5, 'Staviam stanicu ' + st.name + '…'); net.setOrigin(st); world.reset(); grass.clear(); ai.reset(); navest.reset(); cars.reset(); parkovanie.reset(); zvierata.reset(); zver.reset(); priDomoch.reset(); okolie.reset(); cestujuci.reset(); vypravca.reset(); sprv.reset();
