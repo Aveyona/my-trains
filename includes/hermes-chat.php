@@ -318,18 +318,15 @@ function mytn_hc_hotova( $k, $t, $me, $s ) {
 
 /* ---------- voľná otázka cez AI ---------- */
 
-function mytn_hc_ai_dnes( $me ) {
-	$m = explode( ':', (string) get_user_meta( $me, 'mytn_hc_ai', true ) );
-	return ( $m[0] ?? '' ) === mytn_hc_datum() ? (int) ( $m[1] ?? 0 ) : 0;
-}
-
 function mytn_hc_ai_moze( $me ) {
-	return mytn_hc_ai_dnes( $me ) < (int) mytn_hc_nast()['denne'] && function_exists( 'mhr_gemini' ) && mytn_ai_smie( 'chat' );
+	return mytn_ai_otazok( $me ) < (int) mytn_hc_nast()['denne'] && function_exists( 'mhr_gemini' ) && mytn_ai_smie( 'chat' );
 }
 
 /** Odpoveď ako text, pri správcovi aj array( akcia, údaje ) z pevného zoznamu, inak ''. */
 function mytn_hc_ai( $t, $me, $s ) {
-	update_user_meta( $me, 'mytn_hc_ai', mytn_hc_datum() . ':' . ( mytn_hc_ai_dnes( $me ) + 1 ) );
+	if ( ! mytn_ai_otazka( $me, (int) mytn_hc_nast()['denne'] ) ) { // rozhoduje až toto, otázky mohli prísť naraz
+		return '';
+	}
 	$q = mytn_hc_stav( false );
 	$n = array();
 	foreach ( mytn_hc_misie_zoznam() as $i => $m ) {
@@ -342,6 +339,7 @@ function mytn_hc_ai( $t, $me, $s ) {
 		. ( $s ? ' Pýta sa správca hry. Vráť len JSON {"akcia":"","text":"","hrac":"","odpoved":""}. Ak správca chce zásah, daj do akcia jedno z: oznam (všetkým hráčom, znenie do text), sprava (jednému hráčovi, meno do hrac, znenie do text), misie (vyrobiť misie dňa znova), vyrad (vyradiť misiu, jej číslo a deň do text), trat (otvoriť trať po nehode, miesto do text). Inak nechaj akcia prázdne a odpovedz v odpoved.' : '' );
 	$r = mytn_ai_volaj( 'chat', $sys, "STAV\n" . mb_substr( implode( "\n", array_filter( array( mytn_hc_report( $q ), mytn_hc_v_meskania( $q, true ), mytn_hc_v_hraci( $q ), 'Hráč, ktorý sa pýta: ' . mytn_hc_v_rada( $q, $me ), $n ? 'Misie na dnes: ' . implode( '; ', $n ) : '' ) ) ), 0, 5000 ) . "\n\nOTÁZKA\n" . mb_substr( $t, 0, 600 ), 900, $s, $me );
 	if ( null === $r ) {
+		mytn_ai_otazka_spat( $me );
 		return '';
 	}
 	if ( $s ) {
