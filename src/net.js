@@ -1,5 +1,6 @@
 // Koľajová sieť SR (assets/siet): načítava sa po štvorcoch 8 km okolo vlaku. Hrany, výhybky, pohyb po koľaji, cesta vpredu.
 import { nacitajOdhad, doplnOdhad } from './navestidla-odhad.js';
+import { Mriezka } from './mriezka.js';
 import TOCNE from '../assets/tocne.json';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
@@ -19,6 +20,10 @@ const hladko = (P) => {
   return O;
 };
 
+/** podzemná banská železnica (tools/bana.py) leží pod mestom: jej štvorce a štvorce povrchu sa nikdy nenačítajú spolu, inak by si koľaje, stromy a domy navzájom prekážali */
+export const podzemna = (st) => !!st && (st.rz || 1435) === 600;
+const BANA = /^bana_/;
+
 export class Net {
   constructor(index, base, ver) {
     this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
@@ -26,13 +31,13 @@ export class Net {
     this.clear();
   }
 
-  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Map(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
 
   /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
   setOrigin(st) {
-    this.clear(); const lat = st.lat / 1e7, r = Math.PI / 180;
+    this.clear(); this.podz = podzemna(st); const lat = st.lat / 1e7, r = Math.PI / 180;
     this.raw = { lat, lon: st.lon / 1e7, kx: 111412.88 * Math.cos(lat * r) - 93.5 * Math.cos(3 * lat * r), ky: 111132.95 - 559.85 * Math.cos(2 * lat * r), h0: 0 };
-    for (const s of this.stations) { s.x = this.X(s.lon); s.z = this.Z(s.lat); }
+    for (const s of this.stations) { s.x = this.X(s.lon) + (podzemna(s) === this.podz ? 0 : 1e7); s.z = this.Z(s.lat); } // stanica na povrchu nesmie byť „najbližšia“ vlaku v bani a naopak
     this.gen = (this.gen || 0) + 1;
   }
   X(lon) { return (lon / 1e7 - this.raw.lon) * this.raw.kx; }
@@ -43,6 +48,7 @@ export class Net {
   load(x, z, R, onAdd) {
     const gen = this.gen, jobs = [];
     for (const [nm, lon, lat] of this.idx.c) {
+      if (BANA.test(nm) !== !!this.podz) continue;
       const d = Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)); if (d > R + this.idx.cs / 2) continue;
       if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return Promise.all([r.json(), nacitajOdhad(this.base, this.ver)]); }).then(([d, o]) => { if (gen !== this.gen) return; doplnOdhad(d, o); c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
       if (!this.cells.get(nm).ok) jobs.push(this.cells.get(nm).p);
@@ -51,7 +57,7 @@ export class Net {
   }
 
   /** sú načítané všetky koľaje do r metrov od miesta? */
-  nacitane(x, z, r = 4000) { if (!this.idx) return true; for (const [nm, lon, lat] of this.idx.c) if (Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)) <= r + this.idx.cs / 2) { const c = this.cells.get(nm); if (!c || c.ok !== 1) return false; } return true; }
+  nacitane(x, z, r = 4000) { if (!this.idx) return true; for (const [nm, lon, lat] of this.idx.c) if (BANA.test(nm) === !!this.podz && Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)) <= r + this.idx.cs / 2) { const c = this.cells.get(nm); if (!c || c.ok !== 1) return false; } return true; }
 
   add(d) {
     const out = [];
@@ -91,7 +97,7 @@ export class Net {
   around(x, z, r) {
     const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
     for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
-      const g = this.grid.get(a + ',' + b);
+      const g = this.grid.na(a, b);
       if (g) for (const s of g) out.push(s);
     }
     return out;
@@ -100,7 +106,7 @@ export class Net {
   /** úseky bližšie než r (d = polovica prehľadávaného štvorca) */
   blizke(x, z, r, d = r) {
     const R = Math.ceil(d / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
-    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) { if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > r + 21) continue; const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (Net.segDist(s, x, z) < r) out.push(s); }
+    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) { if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > r + 21) continue; const g = this.grid.na(a, b); if (g) for (const s of g) if (Net.segDist(s, x, z) < r) out.push(s); }
     return out;
   }
 
@@ -120,7 +126,7 @@ export class Net {
     const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell);
     for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
       if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > best + 21) continue; // štvorec je ďalej než doterajší výsledok (úsek patrí do štvorcov po 20 m)
-      const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
+      const g = this.grid.na(a, b); if (g) for (const s of g) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
     }
     return best;
   }

@@ -1,4 +1,4 @@
-// Úzkorozchodné trate: Tatry (TEŽ a ozubnica Štrba – Štrbské Pleso, 1000 mm) a Čiernohronská železnica (760 mm): koľajnice, podvaly a ozubnica. Údaje robí tools/uzkorozchodne.py.
+// Úzkorozchodné trate: Tatry (TEŽ a ozubnica Štrba – Štrbské Pleso, 1000 mm) Čiernohronská železnica (760 mm) a banská železnica v Kremnici (600 mm): koľajnice, podvaly a ozubnica. Údaje robí tools/uzkorozchodne.py.
 import * as THREE from 'three';
 import { Builder } from './build.js';
 
@@ -16,7 +16,7 @@ export const naOzube = (E, s) => !!E && E.oz.length > 0 && E.oz.some((q) => s >=
 export const sustava = (nap) => (nap === 2 || nap === 3 ? 2 : 1);
 
 /** [polovica rozchodu a hlavy koľajnice, rozostup podvalov, dĺžka podvalu, mierka koľajnice, polovica lôžka] */
-const TVAR = { 1000: [0.532, 0.61, 1.8, 1, 1.45], 760: [0.405, 0.7, 1.5, 0.78, 1.15] };
+const TVAR = { 1000: [0.532, 0.61, 1.8, 1, 1.45], 760: [0.405, 0.7, 1.5, 0.78, 1.15], 600: [0.32, 0.75, 1.05, 0.55, 0.72] };
 const podvG = {}; let zubG = null;
 /** meter ozubnice: zuby po 10 cm medzi dvomi lamelami */
 const zuby = () => {

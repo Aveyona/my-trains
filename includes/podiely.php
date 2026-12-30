@@ -19,6 +19,9 @@ const MYTN_POD_HRACI = 49; // percent pre všetkých hráčov spolu, zvyšok má
  */
 const MYTN_POD_MISIE = array( 'Čierny Balog' => 'Podiel ti natrvalo odomkne štyri misie s Karčim.' );
 
+/** Stanica s drahým podielom: 1 % má pevnú cenu, od zlmisie percent odomkne misie so zlatom a každý vlak so zlatom vyplatí majiteľov hneď (includes/zlato.php). Zisk z bežných vlakov má ako ostatné stanice. */
+const MYTN_POD_ZLATO = 'Kremnica';
+
 /** číselné nastavenia: kľúč => názov, najmenej, najviac, základ */
 const MYTN_POD_CISLA = array(
 	'os'     => array( 'Zisk stanice za zastavenie osobného vlaku (€)', 0, 100000, 10 ),
@@ -33,6 +36,9 @@ const MYTN_POD_CISLA = array(
 	'misie'  => array( 'Podiel, ktorý odomkne misie (€)', 1, 100000000, 20000 ),
 	'novy'   => array( 'Zisk stanice s misiami za nového hráča, ktorý prvú misiu dokončí (€)', 0, 10000000, 10000 ),
 	'novymax' => array( 'Najviac započítaných nových hráčov za deň', 0, 10000, 10 ),
+	'zlcena' => array( 'Kremnica: pevná cena za 1 % (€)', 1, 10000000, 10000 ),
+	'zlmisie' => array( 'Kremnica: od koľkých percent sa odomknú misie so zlatom', 1, MYTN_POD_HRACI, 10 ),
+	'zlvlak' => array( 'Kremnica: zisk za jeden vlak so zlatom na každé 1 % (€)', 0, 1000000, 100 ),
 	'strop'  => array( 'Najviac zisku pre hráča za deň zo všetkých staníc (€)', 0, 100000000, 2000 ),
 	'herna'  => array( 'Koľko zo zisku herne patrí stanici (%), majiteľ z toho dostane svoj podiel', 0, 100, 100 ),
 	'hernamax' => array( 'Najviac príjmu z herne pre majiteľa podielu za deň (€)', 0, 100000000, 1000 ),
@@ -236,7 +242,10 @@ function mytn_pod_zisk( $v, $h, $priem, $n ) {
 }
 
 /** Cena za 1 % stanice. Závisí len od grafikonu a nastavení, hráči ju svojimi jazdami nezmenia. */
-function mytn_pod_cena( $priem, $n ) {
+function mytn_pod_cena( $priem, $n, $st = '' ) {
+	if ( MYTN_POD_ZLATO === $st ) {
+		return $n['zlcena'];
+	}
 	return max( $n['minc'], (int) round( mytn_pod_zisk( $priem, 0, $priem, $n ) * $n['navrat'] / 100 ) );
 }
 
@@ -397,7 +406,7 @@ function mytn_pod_stanice() {
 	$o = array();
 	foreach ( mytn_pod_priemer() as $st => $q ) {
 		$h   = $d['h'][ $st ] ?? 0;
-		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => $h, 'z' => (int) round( mytn_pod_zisk( $q, 0, $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $h, $q, $n ) ), 'c' => mytn_pod_cena( $q, $n ), 'p' => $V[ $st ] ?? 0 ) + ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_von( $st, $n ) : array() );
+		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => $h, 'z' => (int) round( mytn_pod_zisk( $q, 0, $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $h, $q, $n ) ), 'c' => mytn_pod_cena( $q, $n, (string) $st ), 'p' => $V[ $st ] ?? 0 ) + ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_von( $st, $n ) : array() ) + ( MYTN_POD_ZLATO === (string) $st ? array( 'zl' => array( $n['zlmisie'], $n['zlvlak'] ) ) : array() );
 	}
 	return $o;
 }
@@ -415,7 +424,7 @@ function mytn_pod_stav( $uid, $st = '' ) {
 	$P  = mytn_pod_priemer();
 	$ja = array();
 	foreach ( mytn_pod_vlastnici( $uid ) as $s => $q ) {
-		$c = isset( $P[ $s ] ) ? mytn_pod_cena( $P[ $s ], $n ) : 0;
+		$c = isset( $P[ $s ] ) ? mytn_pod_cena( $P[ $s ], $n, (string) $s ) : 0;
 		$x = 0;
 		$V = array();
 		foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT plat FROM ' . mytn_pod_tab() . ' WHERE st = %s AND user_id = %d ORDER BY cas DESC, c DESC', $s, $uid ) ) as $p ) { // phpcs:ignore WordPress.DB
@@ -450,7 +459,7 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 	$n   = mytn_pod_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'podiel', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_pod_stav( $uid, $st ) + array( 'profil' => mytn_profil( $uid ), 'stanice' => mytn_pod_stanice() ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() );
+	$ok  = fn() => mytn_pod_stav( $uid, $st ) + array( 'profil' => mytn_profil( $uid ), 'stanice' => mytn_pod_stanice() ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + ( MYTN_POD_ZLATO === $st || isset( MYTN_POD_MISIE[ $st ] ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'] ) : array() );
 	if ( 'stav' === $a ) {
 		return mytn_pod_stav( $uid, $st );
 	}
@@ -481,7 +490,7 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 		return $zle( 'Neznáma akcia.', 400 );
 	}
 	$P = mytn_pod_priemer()[ $st ] ?? null;
-	$c = $P ? mytn_pod_cena( $P, $n ) : 0;
+	$c = $P ? mytn_pod_cena( $P, $n, $st ) : 0;
 	if ( 'kup' === $a ) {
 		if ( ! $n['zap'] ) {
 			return $zle( 'Kupovanie podielov je teraz vypnuté. To, čo máš, ostáva a zarába ďalej.' );

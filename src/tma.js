@@ -81,7 +81,7 @@ export class Tma {
       const E = n.edges[e], q = E && E.tu.find((w) => s >= w[0] - 1 && s <= w[1] + 1); if (!q) return { O, portal: O.length > 0 }; const kon = d > 0 ? q[1] : q[0];
       for (;;) { const p = n.at(e, s); O.push(new THREE.Vector3(p.x, n.y(e, s), p.z)); if (Math.abs(kon - s) < 0.01) break; const o = Math.min(15, Math.abs(kon - s)); s += d * o; l += o; if (l > 1500) return { O, portal: false }; }
       if (d > 0 ? kon < E.len - 1 : kon > 1) return { O, portal: true };
-      const v = (n.links.get(e * 2 + (d > 0 ? 1 : 0)) || [])[0]; if (v === undefined) return { O, portal: true }; e = v >> 1; const F = n.edges[e]; if (!F) return { O, portal: false }; d = v & 1 ? -1 : 1; s = v & 1 ? F.len : 0;
+      const v = (n.links.get(e * 2 + (d > 0 ? 1 : 0)) || [])[0]; if (v === undefined) return { O, portal: E.rz !== 600 /* banská chodba končí v skale */ }; e = v >> 1; const F = n.edges[e]; if (!F) return { O, portal: false }; d = v & 1 ? -1 : 1; s = v & 1 ? F.len : 0;
     }
     return { O, portal: false };
   }
@@ -104,7 +104,7 @@ export class Tma {
   krok(cam, noc, biela) {
     const p = cam.position, t = performance.now(); if (t - this.t > 700 || this.p.distanceToSquared(p) > 625) { this.t = t; this.p.copy(p); this.najdi(p); }
     const C = this.c, P = this.P; for (let i = 0; i < N; i++) if (P[i]) C[i].copy(P[i]); if (P.length > 1) { let x = 0, z = 0, r = 0; for (const q of P) { x += q.x / P.length; z += q.z / P.length; } for (const q of P) r = Math.max(r, Math.hypot(q.x - x, q.z - z)); C[6].set(x, z, r + 12 + (this.z && this.o ? 0 : 400)); } this.kam = this.den(p);
-    C[7].set(P.length, 1520 / (20 + noc * 1500 * (1 - 0.65 * biela)), 1 - this.kam); C[8].set((this.z ? 1 : 0) + (this.o ? 2 : 0), this.popras || 0, this.vonku ? 0.1 * (1 + noc * 2) : 0);
+    C[7].set(P.length, 1520 / (20 + noc * 1500 * (1 - 0.65 * biela)), 1 - this.kam); C[8].set((this.z ? 1 : 0) + (this.o ? 2 : 0), this.popras || 0, this.vonku ? (this.net.podz ? 0.2 : 0.1) * (1 + noc * 2) : 0);
   }
 }
 /** jediná tma v hre: zakladá ju svet, hodnoty jej dáva obloha */

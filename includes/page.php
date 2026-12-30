@@ -134,7 +134,7 @@ function mytn_chat_cfg() {
 		return null;
 	}
 	$out = array();
-	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky' ) as $slug => $k ) {
+	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ) as $slug => $k ) {
 		$r = myc_api_room( $slug );
 		if ( $r && (int) $r['active'] ) {
 			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
@@ -235,6 +235,7 @@ function mytn_render() {
 		'misie'   => mytn_misie_cfg(),
 		'farmy'   => mytn_far_hra( get_current_user_id() ),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
+		'hry'     => mytn_hry_cfg( get_current_user_id() ),
 		'cennik'  => mytn_cennik(),
 		'cenyUprav' => mytn_ceny_uprav(),
 		'vzhladUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/vzhlad' ) ),

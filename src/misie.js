@@ -58,6 +58,7 @@ export const jeDiesel = (id) => DIESEL.includes(id);
 /** stanice, do ktorých sa dá ísť: uzly SR a väčšie stanice v okolí; vždy kratší z oboch smerov */
 export function ciele(g, stanice, st, tovar) {
   /* tovar = pridá aj stanice, kde sa vykladá to, čo sa tu nakladá, a najbližšie miesta vykládky; tie majú nakl = 1 */
+  if ((stanice[st].rz || 1435) === 600) return []; // v bani jazdia len misie bane
   const s0 = stanice[st], bl = stanice.map((s, i) => [i, Math.hypot((s.lon - s0.lon) * 0.66, s.lat - s0.lat)]).filter(([i, d]) => i !== st && !stanice[i].halt && (stanice[i].rz || 1435) === (s0.rz || 1435) && !/^Výhybňa/.test(stanice[i].name) && d < 5e6).sort((a, b) => a[1] - b[1]).slice(0, 22).map((q) => q[0]), o = [], zakl = new Set(uzlove(stanice).concat(bl)), vsetky = new Set(zakl); if (tovar) { const bz = stanice.map((s, i) => [i, Math.hypot((s.lon - s0.lon) * 0.66, s.lat - s0.lat), vykladaSa(s.name)]).filter(([i, , v]) => i !== st && v.length).sort((a, b) => a[1] - b[1]); for (const co of nakladaSa(s0.name)) for (const q of bz.filter((x) => x[2].includes(co)).slice(0, 4)) vsetky.add(q[0]); for (const q of bz.slice(0, 8)) vsetky.add(q[0]); }
   for (const i of vsetky) if (i !== st) { const c = ciel(g, st, i); if (c) { if (!zakl.has(i)) c.nakl = 1; o.push(c); } } return o;
 }

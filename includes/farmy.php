@@ -310,6 +310,34 @@ add_action( 'deleted_user', function ( $uid ) {
 
 // ---------------------------------------------------------------- správca
 
+/** Kúpené farmy všetkých hráčov pre administráciu, najnovšie prvé: farma, user_id, plat, cas (sekundy), hotove, zach, zar. */
+function mytn_far_prehlad() {
+	global $wpdb;
+	return (array) $wpdb->get_results( 'SELECT farma, user_id, plat, cas, hotove, zach, zar FROM ' . mytn_far_tab() . ' ORDER BY cas DESC, user_id, farma' ); // phpcs:ignore WordPress.DB
+}
+
+/** Prevedie farmu na iného hráča bez platby, aj s postupom misií a záchranou. Kto ju už má, druhú nedostane. Volá sa v transakcii. */
+function mytn_far_admin_prevod( $f, $od, $komu ) {
+	global $wpdb;
+	if ( $komu < 1 || (int) $od === (int) $komu || ! get_userdata( $komu ) || isset( mytn_far_moje( $komu )[ $f ] ) ) {
+		return false;
+	}
+	mytn_profil_zaloz( $komu );
+	return 1 === (int) $wpdb->query( $wpdb->prepare( 'UPDATE IGNORE ' . mytn_far_tab() . ' SET user_id = %d WHERE user_id = %d AND farma = %s', $komu, $od, $f ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Zoberie farmu; s náhradou hráč dostane, čo zaplatil. Vráti array( podarilo sa, vrátené € ). Volá sa v transakcii. */
+function mytn_far_admin_odober( $f, $uid, $nahrada ) {
+	global $wpdb;
+	$plat = $wpdb->get_var( $wpdb->prepare( 'SELECT plat FROM ' . mytn_far_tab() . ' WHERE user_id = %d AND farma = %s', $uid, $f ) ); // phpcs:ignore WordPress.DB
+	if ( null === $plat || 1 !== (int) $wpdb->delete( mytn_far_tab(), array( 'user_id' => $uid, 'farma' => $f ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+		return array( false, 0 );
+	}
+	$e = $nahrada ? (int) $plat : 0;
+	mytn_na_ucet( (int) $uid, $e, 'farma', 'Náhrada za farmu od správcu: ' . ( MYTN_FARMY[ $f ]['n'] ?? $f ) );
+	return array( true, $e );
+}
+
 add_action( 'admin_post_mytn_far_nast', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_far_nast' ) ) {
 		wp_die( 'Na toto nemáš oprávnenie.' );

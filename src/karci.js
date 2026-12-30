@@ -2,6 +2,7 @@
 // Keď Karči zastaví pri úlohe, Dominovi sa otvorí jeho časť práce a vlak naňho chvíľu počká. Sám hráč je Karči a prácu Domina urobí hra.
 
 import { VETERINAR } from './farmy-ulohy.js';
+import { STRAZCA } from './zlato-ulohy.js';
 
 /** úlohy Domina podľa bočnej misie: [čo robiť teraz, tlačidlo, koľkokrát, hotovo] */
 export const DOMINO = {
@@ -40,9 +41,9 @@ export const DOMINO = {
   xmik65: ['Doplň mazivo.', ['Vziať kanvu', 'Naliať mazivo', 'Zavrieť kryt'], 3, 'Mazivo je doplnené.'],
 };
 /** pomocníci, ktorí robia prácu pri zastávkach: [nadpis, kto na nich čaká] */
-export const PRACA_ROLE = { domino: ['Domino', 'Karči'], vozmajster: ['Vozmajster', 'Vlak'], veterinar: ['Veterinár', 'Vlak'] };
+export const PRACA_ROLE = { domino: ['Domino', 'Karči'], vozmajster: ['Vozmajster', 'Vlak'], veterinar: ['Veterinár', 'Vlak'], strazca: ['Strážca zlata', 'Vlak'] };
 /** úlohy podľa role, vozmajster má svoje medzi Dominovými */
-const ULOHY = (rola) => (rola === 'veterinar' ? VETERINAR : DOMINO);
+const ULOHY = (rola) => (rola === 'veterinar' ? VETERINAR : rola === 'strazca' ? STRAZCA : DOMINO);
 /** po týchto úlohách ide elektrina: dynamo sa roztočí a pri svadbe sa rozsvieti hostinec */
 const SVETLO = { xkar13: 0, xkar43: 1 };
 const CAKA = 60; // s, po ktorých prácu za Domina dokončí Fero

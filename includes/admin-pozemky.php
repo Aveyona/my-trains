@@ -146,6 +146,7 @@ function mytn_admin_pozemky() {
 		<?php mytn_admin_podiely(); ?>
 		<?php mytn_admin_sypky(); ?>
 		<?php mytn_admin_farmy(); ?>
+		<?php mytn_admin_bane(); ?>
 	</div>
 	<?php
 }
