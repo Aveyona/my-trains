@@ -281,6 +281,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `historia.mjs`: skutočná história pri misiách stanice: zdroje, videá, priznaná vymyslená časť
 - `handlova.php`: misie z Handlovej na serveri: podiel, dve misie pre dvoch, šiesta po piatich, kahanec a pamätný vozeň len raz a nikdy na predaj. Celá jazda: `SADA=handlova VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=420 node tools/skusky/karci-jazda.mjs hhan1`, tri až sedem minút.
 - `handlova-obrazky.mjs 754 /tmp/obr kabina`: obrázok kahanca v kabíne, `tunel` = voda v Bralskom tuneli, `VOZ=UHP` = pamätný vozeň zvonku. Pol minúty.
+- `cadca.php`: misie z Čadce na serveri: podiel, misia pre dvoch, piata po štyroch. `php tools/skusky/cadca.php`, sekunda. Celá jazda: `SADA=cadca VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=540 node tools/skusky/karci-jazda.mjs hcad1 0`.
 - `pancier.php`: misie zo Zvolena na serveri: podiel, povinná misia pre dvoch, šiesta po piatich, rušeň len raz a nikdy na predaj. `php tools/skusky/pancier.php`, sekunda.
 - `kupele.php`: kúpele Korytnica na serveri: vypnuté, kúpa s rušňom, zárobok z vody a hostí cez skutočnú misiu, denný počet, iný hráč vo vlaku, predaj, správca. Chýbajúcu trať si doplní do dočasnej kópie. `php tools/skusky/kupele.php`, sekunda. Obrazovku skúša `LEN=mapa moje-depo.mjs`.
 - `kupele-vlaky.mjs`: vlaky s vodou a hosťami v ponuke misií, bez prehliadača, sekunda.

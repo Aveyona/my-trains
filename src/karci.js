@@ -47,6 +47,12 @@ export const DOMINO = {
   xzvo52: ['Poklep klátiky, či po oprave dosadli.', 'Poklepať klátik', 5, 'Všetky klátiky dosadli.'],
   xzvo53: ['Dotiahni skrutky a zapíš opravy.', ['Dotiahnuť prvú skrutku', 'Dotiahnuť druhú skrutku', 'Zapísať opravy'], 3, 'Opravy sú zapísané.'],
   xzvo54: ['Prejdi pozdĺž vlaku a nájdi zatvorený kohút.', { n: 8, co: 'kohút', zle: 'je zatvorený', dobre: 'je otvorený', ozn: 'Otvoriť kohút' }, 1, 'Kohút je otvorený.'],
+  // Čadca, Svetlá na Kysuciach: Tridsať promile
+  xcad41: ['Doplň piesok do pieskovačov.', ['Otvoriť zásobník', 'Vziať vedro s pieskom', 'Nasypať piesok', 'Zavrieť zásobník'], 4, 'Pieskovače sú plné.'],
+  xcad42: ['Klop na klátiky a nájdi ten, ktorý nedolieha.', { n: 8, co: 'klátik', zle: 'hrká, nedolieha', dobre: 'dolieha', klatik: 1 }, 1, 'Všetky klátiky doliehajú.'],
+  xcad43: ['Vysyp piesok na mokré koľajnice.', ['Odhrnúť lístie', 'Posypať ľavú koľajnicu', 'Posypať pravú koľajnicu'], 3, 'Koľajnice sú suché.'],
+  xcad44: ['Uvoľni primrznutý piesok.', ['Otvoriť zásobník', 'Rozbiť hrudy', 'Prefúknuť rúrku'], 3, 'Piesok sa sype.'],
+  xcad45: ['Prejdi pozdĺž vlaku a nájdi zatvorený kohút.', { n: 8, co: 'kohút', zle: 'je zatvorený', dobre: 'je otvorený', ozn: 'Otvoriť kohút' }, 1, 'Kohút je otvorený.'],
   xzvo55: ['Upevni povolený plech.', ['Pritlačiť plech', 'Nasadiť skrutky', 'Dotiahnuť skrutky'], 3, 'Plech drží.'],
   // Čierna nad Tisou, Suchý prístav: Nočná zmena na hranici
   xcie51: ['Posvieť na dvere vozňov a nájdi tie, ktoré búchajú.', { n: 8, co: 'dvere', zle: 'sú voľné a búchajú', dobre: 'sú zavreté', kl: 'Posvietiť ďalej', ozn: 'Zavrieť a zaistiť' }, 1, 'Dvere sú zaistené.'],
@@ -73,7 +79,7 @@ export class Karci {
   /** úloha misie, pri ktorej Karči práve stojí a Domino ju ešte neurobil: jej poradie alebo -1 */
   teraz() {
     const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(), F = d && (d.rola === 'veterinar' ? this.h.farma() : d.rola === 'usporiadatel' ? this.h.fan() : null); if (F && d.vediem && F.predVet) return d.kar & 1 || !this.h.spol.druhy() ? -1 : 0; // veterinár a usporiadateľ majú prvú úlohu už pred odchodom
-    if (!d || !d.vediem || !u || (u.faza !== 'stoji' && !(u.sc && u.sc.stoji && !u.sc.vys)) || !u.kr || !ULOHY(d.rola)[u.k] || /^x(mik|zvo|cie)/.test(u.k) !== (d.rola === 'vozmajster') || !K || !this.h.spol.druhy()) return -1; const n = K.L.indexOf(u.kr), i = n < 0 ? -1 : n + (F ? F.posunUloh : 0); return i >= 0 && !(d.kar >> i & 1) ? i : -1;
+    if (!d || !d.vediem || !u || (u.faza !== 'stoji' && !(u.sc && u.sc.stoji && !u.sc.vys)) || !u.kr || !ULOHY(d.rola)[u.k] || /^x(mik|zvo|cie|cad)/.test(u.k) !== (d.rola === 'vozmajster') || !K || !this.h.spol.druhy()) return -1; const n = K.L.indexOf(u.kr), i = n < 0 ? -1 : n + (F ? F.posunUloh : 0); return i >= 0 && !(d.kar >> i & 1) ? i : -1;
   }
   /** má vlak ešte počkať na Domina? */
   caka() { return this.teraz() >= 0 && this.cas < ({ strelec: CAKA_STR, usporiadatel: CAKA_USP }[this.d.rola] || CAKA); }
@@ -117,6 +123,6 @@ export class Karci {
   }
 }
 /** sú otvorené opravárske misie pre dvoch? */
-export const maOpravar = (misie) => !!(misie && (misie.hlavne || []).some((m) => /^(hmik[456]|hzvo5|hcie5)$/.test(m.id)));
+export const maOpravar = (misie) => !!(misie && (misie.hlavne || []).some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4)$/.test(m.id)));
 /** má hráč Karčiho misie v ponuke? (server ich posiela až po kúpe podielu) */
 export const maKarciho = (misie) => !!(misie && (misie.hlavne || []).some((m) => /^hkarci\d$/.test(m.id)));
