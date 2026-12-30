@@ -11,7 +11,7 @@ export const PORUCHY = {
     kroky: [['ventil', 'Prepni ventilátory na trvalo zapnuté', (h) => h.P.ventil === 2]] },
   kompresor: { n: 'Kompresor sa nezapína', t: 'Tlakový spínač nereaguje a vzduch vo vzduchojeme klesá.', mozna: (h) => h.ma('kompresor') && h.P.kompresor === 1, zac: (h) => { h.S.vzd = Math.min(h.S.vzd, 6.6); h.snd.click(0.4); },
     kroky: [['kompresor', 'Prepni kompresor na trvalo zapnutý', (h) => h.P.kompresor === 2], ['vzduch', 'Počkaj na 8 barov', (h) => h.S.vzd >= 8]] },
-  unik: { n: 'Uniká vzduch z potrubia', t: 'Pod rušňom syčí prasknutá hadica. Kým stojíš, pomocník ju uzavrie.', tv: 'Pod vozňom syčí prasknutá hadica. Kým stojíš, pomocník ju uzavrie.', mozna: (h) => !h.S.online || h.S.v < 18, zac: (h) => { h.snd.puff(0.4, 2.5); },
+  unik: { n: 'Uniká vzduch z potrubia', t: 'Pod rušňom syčí prasknutá hadica. Kým stojíš, pomocník ju uzavrie.', tv: 'Pod vozňom syčí prasknutá hadica. Kým stojíš, pomocník ju uzavrie.', mozna: (h) => !h.rucna && (!h.S.online || h.S.v < 18), zac: (h) => { h.snd.puff(0.4, 2.5); },
     kroky: [['brzda', 'Zastav vlak', (h) => Math.abs(h.S.v) < 0.05], ['brzda', 'Zabrzdi aspoň na 4 a počkaj 15 sekúnd', (h, t) => Math.abs(h.S.v) < 0.05 && h.S.brake >= 4 && t > 15]] },
   motor: { n: 'Porucha trakčného motora', t: 'Ochrana odpojila motory druhého podvozka a s nimi celý ťah.', mozna: (h) => h.ma('radenie') && h.P.radenie === 0 && h.S.power > 3, zac: (h) => { h.S.tract = 0; h.snd.hit(0.5, 70); },
     kroky: [['radenie', 'Prepni voľbu motorov na podvozok 1, ťah bude polovičný', (h) => h.P.radenie === 1]], trva: 'Druhý podvozok nechaj do konca jazdy odpojený.' },
@@ -40,7 +40,7 @@ export class Poruchy {
   reset() { this.stoj = 0; this.d = null; this.i = 0; this.t = 0; this.cas = 0; this.dal = PRVA + Math.random() * 20; this.ma = 0; this.vyr = new Set(); this.zhas = 0; this.posl = ''; this.los = null; this.h.S.poruch = 0; this.h.S.zanLos = null; if (this.el) this.el.hidden = true; }
   /** má rušeň práve túto nevyriešenú poruchu? */
   je(d) { return this.d === d; }
-  ctx() { const c = this.c; c.P = this.h.prv.P; c.el = this.h.spec().electric; return c; }
+  ctx() { const c = this.c; c.P = this.h.prv.P; c.el = this.h.spec().electric; c.rucna = this.h.spec().rucna; return c; }
   /** spustí poruchu; bez udania druhu náhodnú z možných */
   zacni(d, Z = null, voz = false) {
     const c = this.ctx(); c.prist.p('kurenie'); const M = d ? [d] : (Z || Object.keys(PORUCHY).filter((k) => !PORUCHY[k].stav)).filter((k) => k !== this.posl && !this.vyr.has(k) && PORUCHY[k].mozna(c)); if (!M.length) return false; this.d = d || M[Math.random() * M.length | 0]; const p = PORUCHY[this.d]; this.i = 0; this.t = 0; this.cas = 0; p.zac(c); this.h.snd.beep(760, 0.5, 0.12); setTimeout(() => this.h.snd.beep(760, 0.5, 0.12), 700);
