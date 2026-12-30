@@ -2,6 +2,7 @@
 // Kým je vonku, jeho vlak stojí zabrzdený a stredom sveta (h.center) je on. Vlastný vlak má ďalej svoje S, vlak a loco v main.js.
 import { posadDnu } from './vodic.js';
 import { cezPlot } from './zasah.js';
+import { odBudovy } from './world.js';
 import * as THREE from 'three';
 import { PODLAHA, Vlak } from './vlak.js';
 import { HM, U } from './modely/vagony/materialy.js';
@@ -11,13 +12,23 @@ import { Dvere } from './dvere.js';
 import { civil } from './spoluhraci.js';
 import { doska, HORE } from './modely/vagony/plosina.js';
 
-const OKO = 1.66, KROK = 0.8, SCHOD = 0.42, C = 200, DOSAH = 2.4, NECINNY = 180;
+const OKO = 1.66, KROK = 0.8, VYLEZ = 1.05 /* na nástupište sa dá zo zeme vyliezť */, SCHOD = 0.42, C = 200, DOSAH = 2.4, NECINNY = 180;
 const v = new THREE.Vector3(), eu = new THREE.Euler(), obrat = (l) => ({ e: l.e, s: l.s, d: -l.d });
 /** pohľad smerom [dx, dz] */
 const kam = (dx, dz) => Math.atan2(-dx, -dz);
 
 /** oči ležiaceho: hlava je na opačnom konci lôžka, než kam sa pozerá */
 export const hlavaLezi = (l) => [l.x + Math.sin(l.uh) * 0.6, l.y + 0.22, l.z + Math.cos(l.uh) * 0.6];
+/** prienik trojuholníka s vodorovnou rovinou vo výške h: [x0, z0, x1, z1] alebo null */
+const rez = (t, h) => { let a = null; for (let e = 0; e < 9; e += 3) { const c = (e + 3) % 9, p = t[e + 1], q = t[c + 1]; if ((p > h) === (q > h)) continue; const f = (h - p) / (q - p), x = t[e] + (t[c] - t[e]) * f, z = t[e + 2] + (t[c + 2] - t[e + 2]) * f; if (a) return [a[0], a[1], x, z]; a = [x, z]; } return null; };
+/** rozsah každých 96 trojuholníkov siete vo svete [x0, x1, y0, y1, z0, z1], zistí sa raz: hľadanie pri chôdzi potom celé siete neprechádza */
+const BL = 96, bloky = new WeakMap(), rozsah = (o) => {
+  const g = o.geometry, P = g.attributes.position, I = g.index, m = I ? I.count : P.count; const e = o.matrixWorld.elements, kl = e[12] + e[14] * 1.7 + e[13] * 3 + e[0] * 7 + e[2] * 11; let q = bloky.get(g); if (q && q.m === m && q.P === P && q.kl === kl) return q.R;
+  const n = Math.ceil(m / 3 / BL), R = new Float32Array(n * 6); for (let i = 0; i < n; i++) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, f = 1e9, h = -1e9; for (let k = i * BL * 3, K = Math.min(m, k + BL * 3); k < K; k++) { const j = I ? I.getX(k) : k, X = P.getX(j), Y = P.getY(j), Z = P.getZ(j), x = e[0] * X + e[4] * Y + e[8] * Z + e[12], y = e[1] * X + e[5] * Y + e[9] * Z + e[13], z = e[2] * X + e[6] * Y + e[10] * Z + e[14]; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; if (z < f) f = z; if (z > h) h = z; } R.set([a, b, c, d, f, h], i * 6); }
+  bloky.set(g, { m, P, kl, R }); return R;
+};
+const odUsecky = (s, x, z) => { const dx = s[2] - s[0], dz = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))); return Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z); };
+const odRezu = (t, x, z, h) => { const s = rez(t, h); return s ? odUsecky(s, x, z) : 9; };
 const NAJ = 24; // koľko vozidiel aj s rušňom uloží server (MYTN_MAX_VOZNOV)
 export class Peso {
   /** h = rozhranie hry z main.js */
@@ -47,26 +58,48 @@ export class Peso {
   /** takmer vodorovné plochy staničných modelov okolo hráča: schody, rampy, podlahy */
   plochy() {
     const { world } = this.h, t = this.tri, n = world.loaded.size; if (t && t.n === n && Math.hypot(t.x - this.x, t.z - this.z) < 3 && Math.abs(t.y - this.y) < 2) return t.T;
-    const T = [], r = 5, X0 = this.x - r, X1 = this.x + r, Z0 = this.z - r, Z1 = this.z + r, Y0 = this.y - 4, Y1 = this.y + 4, bb = new THREE.Box3(), p = [0, 1, 2].map(() => new THREE.Vector3());
+    this.tri = { x: this.x, y: this.y, z: this.z, n, ...this.plochyPri(this.x, this.z, 5, this.y - 4, this.y + 4) }; return this.tri.T;
+  }
+  /** T = plochy, na ktorých sa dá stáť, S = steny, do r metrov od bodu medzi výškami Y0 a Y1 */
+  plochyPri(x0, z0, r, Y0, Y1) {
+    const { world } = this.h, T = [], S = [], X0 = x0 - r, X1 = x0 + r, Z0 = z0 - r, Z1 = z0 + r, bb = new THREE.Box3(), p = [0, 1, 2].map(() => new THREE.Vector3());
     for (let i = Math.floor(X0 / C) - 1; i <= Math.floor(X1 / C) + 1; i++) for (let j = Math.floor(Z0 / C) - 1; j <= Math.floor(Z1 / C) + 1; j++) {
-      const G = world.loaded.get(i + ',' + j); if (!G) continue; G.traverse((o) => {
+      const G = world.loaded.get(i + ',' + j); if (!G) continue; G.updateWorldMatrix(true, true); /* práve pridaný model ešte nemusí mať miesto */ G.traverse((o) => {
         if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position) return; const g = o.geometry, P = g.attributes.position, I = g.index; if (!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bb.max.x < X0 || bb.min.x > X1 || bb.max.z < Z0 || bb.min.z > Z1 || bb.min.y > Y1 || bb.max.y < Y0) return;
-        const m = I ? I.count : P.count; for (let k = 0; k + 2 < m; k += 3) {
+        const m = I ? I.count : P.count; const R = rozsah(o); for (let k = 0; k + 2 < m; k += 3) { if (k % (BL * 3) === 0) { const w = k / BL * 2; if (R[w] > X1 || R[w + 1] < X0 || R[w + 2] > Y1 || R[w + 3] < Y0 || R[w + 4] > Z1 || R[w + 5] < Z0) { k += BL * 3 - 3; continue; } }
           for (let q = 0; q < 3; q++) p[q].fromBufferAttribute(P, I ? I.getX(k + q) : k + q).applyMatrix4(o.matrixWorld); const [a, b, c] = p; if (Math.min(a.x, b.x, c.x) > X1 || Math.max(a.x, b.x, c.x) < X0 || Math.min(a.z, b.z, c.z) > Z1 || Math.max(a.z, b.z, c.z) < Z0) continue;
-          const D = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z); if (Math.abs(D) < 1e-6) continue; const nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y), nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); if (Math.abs(D) < 0.7 * Math.hypot(nx, D, nz)) continue; T.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, D]); }
+          const D = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z); const nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y), nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x), nl = Math.hypot(nx, D, nz); if (nl > 0.1 && Math.abs(D) < 0.3 * nl) { S.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z]); continue; } if (Math.abs(D) < 1e-6 || Math.abs(D) < 0.7 * nl) continue; T.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, D]); }
       });
     }
-    this.tri = { x: this.x, y: this.y, z: this.z, n, T }; return T;
+    return { T, S };
+  }
+  /** vzdialenosť bodu od steny staničného modelu (najviac 1 m); stena = zvislá plocha vo výške pása aj hrude, stĺpik a zábradlie ňou nie je */
+  odSteny(x, z, y = this.y) {
+    this.plochy(); let a = 1, b = 1; for (const t of this.tri.S) { if (Math.min(t[0], t[3], t[6]) > x + 1 || Math.max(t[0], t[3], t[6]) < x - 1 || Math.min(t[2], t[5], t[8]) > z + 1 || Math.max(t[2], t[5], t[8]) < z - 1) continue; a = Math.min(a, odRezu(t, x, z, y + 0.9)); b = Math.min(b, odRezu(t, x, z, y + 1.3)); } return Math.max(a, b);
+  }
+  /** bráni ceste z [x, z] do [X, Z] stena modelu? Kto pri nej už stojí, môže od nej odísť. */
+  cezStenu(x, z, X, Z, y = this.y) { const d = this.odSteny(X, Z, y); return d < 0.28 && d < this.odSteny(x, z, y) - 1e-4; }
+  /** staničná budova bez stien aspoň z jednej strany: prístrešok, podjazd, kryté nástupište. Pod strechu sa dá vojsť, steny strážia trojuholníky modelu. */
+  otvorena(b) {
+    if (!b.pts) return false; if (b.otv !== undefined) return b.otv; const { world } = this.h, B = world.buildings.filter((q) => q.st === b.st && q.pts && Math.hypot(q.c[0] - b.c[0], q.c[1] - b.c[1]) < q.r + b.r + 60), X = B.flatMap((q) => [q.c[0] - q.r - 1, q.c[0] + q.r + 1]), Z = B.flatMap((q) => [q.c[1] - q.r - 1, q.c[1] + q.r + 1]), X0 = Math.min(...X), X1 = Math.max(...X), Z0 = Math.min(...Z), Z1 = Math.max(...Z), y = b.y + 1.9, U = [], bb = new THREE.Box3(), p = [0, 1, 2].map(() => new THREE.Vector3());
+    for (const G of world.loaded.values()) { G.updateWorldMatrix(true, true); G.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position) return; const g = o.geometry, P = g.attributes.position, I = g.index; if (!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bb.max.x < X0 || bb.min.x > X1 || bb.max.z < Z0 || bb.min.z > Z1 || bb.min.y > y || bb.max.y < y) return;
+      const m = I ? I.count : P.count; const R = rozsah(o); for (let k = 0; k + 2 < m; k += 3) { if (k % (BL * 3) === 0) { const w = k / BL * 2; if (R[w] > X1 || R[w + 1] < X0 || R[w + 2] > y || R[w + 3] < y || R[w + 4] > Z1 || R[w + 5] < Z0) { k += BL * 3 - 3; continue; } } for (let q = 0; q < 3; q++) p[q].fromBufferAttribute(P, I ? I.getX(k + q) : k + q).applyMatrix4(o.matrixWorld); const s = rez([p[0].x, p[0].y, p[0].z, p[1].x, p[1].y, p[1].z, p[2].x, p[2].y, p[2].z], y); if (s) U.push(s); }
+    }); }
+    if (!U.length) return false; // model ešte nie je dokreslený
+    for (const q of B) { const V = U.filter((s) => Math.min(s[0], s[2]) < q.c[0] + q.r + 1 && Math.max(s[0], s[2]) > q.c[0] - q.r - 1 && Math.min(s[1], s[3]) < q.c[1] + q.r + 1 && Math.max(s[1], s[3]) > q.c[1] - q.r - 1); q.otv = false; if (!V.length) continue; for (let i = 0, j = q.pts.length - 1; i < q.pts.length; j = i++) { const A = q.pts[j], C = q.pts[i], l = Math.hypot(C[0] - A[0], C[1] - A[1]); let n = 0, st = 0; for (let d = 0.25; d < l; d += 0.5) { const x = A[0] + (C[0] - A[0]) * d / l, z = A[1] + (C[1] - A[1]) * d / l; if (B.some((w) => w !== q && odBudovy(w, x, z) < 0.6)) continue; n++; if (V.some((s) => odUsecky(s, x, z) < 0.6)) st++; } if (n > 3 && st < n * 0.25) q.otv = true; } }
+    return b.otv;
   }
   /** najvyššia plocha, na ktorú sa z výšky y dá stúpiť; null = stena alebo priveľký schod */
   podlaha(x, z, y, model = true) {
-    const { world, land, net, ces } = this.h, a = land.t && land.at(x, z), N = []; let t = a ? a[0] + 0.03 : null; const d = net.near(x, z, 3.1);
+    const { world, land, net, ces } = this.h, a = land.t && land.at(x, z), N = []; let np = null, t = a ? a[0] + 0.03 : null; const d = net.near(x, z, 3.1);
     if (d < 3.1) { const r = net.yNear(x, z, 4); if (r !== null && Math.abs(r - y) < 2.6) { const p = world.crossings.some((c) => Math.abs(c.x - x) < 6 && Math.abs(c.z - z) < 6) ? r + 0.02 : r - 0.17 - Math.max(0, d - 1.95) * 0.39; if (t !== null && t > r + 2.2) return d < 2.5 ? p : null; /* tunel */ if (t !== null && d <= 1.95 && t < r + 0.5) t = Math.min(t, p); N.push(p); } }
-    for (const p of world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > ces.os(p).L + 40) continue; const n = ces.naPerone(p, x, z, 0.1); if (n) N.push(ces.miesto(p, n[0], 0, this._m || (this._m = {})).y); }
+    for (const p of world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > ces.os(p).L + 40) continue; const n = ces.naPerone(p, x, z, 0.1); if (!n) continue; const h = ces.miesto(p, n[0], 0, this._m || (this._m = {})).y; if (h > y + VYLEZ && h < y + 1.9) return null; /* bok vysokého nástupišťa je stena, dovnútra sa nevojde */ if (h > y + KROK && h <= y + VYLEZ) np = h; else N.push(h); }
     for (const { ob: [X, Z, ux, uz, a0, b0, c0, d0], y: h } of world.dlazby || []) { const dx = x - X, dz = z - Z, u = dx * ux + dz * uz, w = -dx * uz + dz * ux; if (u >= a0 && u <= b0 && w >= c0 && w <= d0) N.push(h); }
     if (land.t) for (const M of land.mosty.pri(x, z)) { if (!M.V || !(M.Yk || M.Y)) continue; const e = land.mosty.bod(M, x, z), r = (M.rampa || 0) + 0.5; if (e[0] < M.w / 2 + 0.3 && e[2] > -r && e[2] < M.L + r) N.push(e[1] + 0.05); }
     { const P = this.plocha(x, z); if (P) N.push(P.y); }
     let n = null; for (const h of N) if (h <= y + KROK && (n === null || h > n)) n = h; if (t !== null && t <= y + KROK && (n === null || t > n)) n = t;
+    if (np !== null && (n === null || np > n)) n = np;
     if (model) for (const q of this.plochy()) { const [ax, ay, az, bx, by, bz, cx, cy, cz, D] = q, u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, w = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; if (u < -1e-4 || w < -1e-4 || u + w > 1.0001) continue; const h = u * ay + w * by + (1 - u - w) * cy; if (h <= y + SCHOD && h > y - 3 && (n === null || h > n)) n = h; }
     if (n === null) return t === null ? y : null; return t !== null && t > y + KROK && n < t - KROK && !N.length ? null : n;
   }
@@ -77,7 +110,7 @@ export class Peso {
   /** plošina, na ktorej hráč práve stojí */
   naPlosine() { const P = this.on && !this.vo && this.plocha(this.x, this.z); return P && Math.abs(P.y - this.y) < 0.4 ? P : null; }
   /** nestojí tu dom ani vozidlo? */
-  volne(x, z) { if (this.h.land.t && !this.h.podStrieskou(x, z) && this.h.land.vDome(x, z, 0.35)) return false; for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q, x, z); if (Math.abs(m.x) < 1.78 && Math.abs(m.z) < q.L + 0.25) return false; } for (const c of this.A || []) { if (Math.abs(c.y - this.y) > 2.2) continue; const dx = x - c.x, dz = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a); if (Math.abs(dx * s + dz * k) < this.h.polAuta(c.k) + 0.3 && Math.abs(dx * k - dz * s) < 1.2) return false; } return true; }
+  volne(x, z) { if (this.h.land.t && !this.h.podStrieskou(x, z) && this.h.land.vDome(x, z, 0.35, (b) => this.otvorena(b))) return false; for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q, x, z); if (Math.abs(m.x) < 1.78 && Math.abs(m.z) < q.L + 0.25) return false; } for (const c of this.A || []) { if (Math.abs(c.y - this.y) > 2.2) continue; const dx = x - c.x, dz = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a); if (Math.abs(dx * s + dz * k) < this.h.polAuta(c.k) + 0.3 && Math.abs(dx * k - dz * s) < 1.2) return false; } return true; }
 
   // ---------------------------------------------------------------- von a dnu
   /** kláves O: podľa miesta vystúpi alebo nastúpi */
@@ -199,7 +232,7 @@ export class Peso {
     for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 3.2) continue; const m = this.miestne(q), s = m.x < 0 ? -1 : 1; const od = this.vid.get(q.G), zije = od !== undefined && performance.now() - od > 600; if (od === undefined) this.vid.set(q.G, performance.now()); /* vlak, ktorý sa zjavil priamo na hráčovi, ho len odsunie */ if (Math.abs(m.x) > 1.7 || Math.abs(m.z) > q.L + 0.2) continue; if (Math.abs(q.v) > 1.4 && zije && this.h.zrazeny && (Math.abs(m.x) < 1.4 || ((f || r) && !this.naPerone()))) return this.h.zrazeny(Math.abs(q.v)); const p = q.G.localToWorld(v.set(s * 2.1, 0, m.z)); this.x = p.x; this.z = p.z; if (Math.abs(q.v) > 0.3 && performance.now() - (this.tU || 0) > 4000) { this.tU = performance.now(); this.h.snd.hit(0.4, 80); this.h.toast('Pozor, vlak! Na poslednú chvíľu si uskočil. Drž sa ďalej od kraja.', 'bad'); } }
     if (f || r) {
       const l = Math.hypot(f, r), d = (beh ? 5 : 1.9) * Math.min(1, l) * Math.min(dt, 0.1), n = Math.ceil(d / 0.25), yaw = this.h.look.yaw, s = Math.sin(yaw), c = Math.cos(yaw), dx = (-s * f + c * r) / l * d / n, dz = (-c * f - s * r) / l * d / n, stoji = this.volne(this.x, this.z), pl = this.h.ploty(), NP = this.naPlosine(), hore = NP && NP.p < 0.97;
-      for (let i = 0; i < n; i++) { let ok = 0; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) { if (!a && !b) continue; const X = this.x + a, Z = this.z + b; if ((stoji && !this.volne(X, Z)) || cezPlot(pl, this.x, this.z, X, Z) || (hore && !this.plocha(X, Z, 0.16))) continue; const h = this.podlaha(X, Z, this.y); if (h === null) continue; this.x = X; this.z = Z; ok = 1; if (h > this.y) this.y = h; break; } if (!ok) { if (this.vkroc(dx, dz)) return; break; } this.krm += d / n; }
+      for (let i = 0; i < n; i++) { let ok = 0; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) { if (!a && !b) continue; const X = this.x + a, Z = this.z + b; if ((stoji && !this.volne(X, Z)) || this.cezStenu(this.x, this.z, X, Z) || cezPlot(pl, this.x, this.z, X, Z) || (hore && !this.plocha(X, Z, 0.16))) continue; const h = this.podlaha(X, Z, this.y); if (h === null) continue; this.x = X; this.z = Z; ok = 1; if (h > this.y) this.y = h; break; } if (!ok) { if (this.vkroc(dx, dz)) return; break; } this.krm += d / n; }
       if (this.krm > (beh ? 1.25 : 0.75)) { this.krm = 0; this.h.krokZvuk(beh); } this.bob += d * (beh ? 4.6 : 7.4); }
     const h = this.podlaha(this.x, this.z, this.y) ?? (this.h.land.t && this.h.land.at(this.x, this.z) ? this.podlaha(this.x, this.z, this.y + 60, false) : null); /* bez terénu ostane, kde je */ if (h !== null) { if (this.y > h + 0.02) { this.vy = Math.min(20, this.vy + 9.8 * dt); this.y = Math.max(h, this.y - this.vy * dt); } else { this.y = h; this.vy = 0; } } this.oko = (this.oko ?? this.y) + (this.y - (this.oko ?? this.y)) * Math.min(1, dt * 14); if (Math.abs(this.oko - this.y) > 1.5) this.oko = this.y; this.way = null; this.postava(dt);
   }
@@ -230,7 +263,7 @@ export class Peso {
       cam.quaternion.setFromEuler(eu.set(look.pitch, look.yaw, 0, 'YXZ')); const y = this.oko ?? this.y; if (!this.tretia) { this.dk = 0; cam.position.set(this.x, y + OKO + Math.sin(this.bob) * 0.022, this.z); return; }
       // z tretej osoby: kamera za chrbtom, pred domom, vlakom a terénom sa priblíži
       const cp = Math.cos(look.pitch), fx = -Math.sin(look.yaw) * cp, fy = Math.sin(look.pitch), fz = -Math.cos(look.yaw) * cp, rx = Math.cos(look.yaw) * 0.42, rz = -Math.sin(look.yaw) * 0.42, bod = (d) => [this.x - fx * d + rx * Math.min(1, d / 1.5), y + 1.6 - fy * d + 0.12 * d, this.z - fz * d + rz * Math.min(1, d / 1.5)]; let m = this.dl;
-      for (let d = 0.4; d < this.dl; d += 0.3) if (this.prekaza(...bod(d))) { m = Math.max(0.2, d - 0.35); break; } this.dk = m < this.dk ? m : this.dk + (m - this.dk) * 0.08; cam.position.set(...bod(this.dk)); return; }
+      this.plochy(); const [kx, ky, kz] = bod(this.dl), ax = Math.min(this.x, kx) - 0.6, bx = Math.max(this.x, kx) + 0.6, az = Math.min(this.z, kz) - 0.6, bz = Math.max(this.z, kz) + 0.6, ay = Math.min(y + 1.6, ky) - 0.1, by = Math.max(y + 1.6, ky) + 0.1, S = this.tri.S.filter((t) => Math.min(t[0], t[3], t[6]) < bx && Math.max(t[0], t[3], t[6]) > ax && Math.min(t[2], t[5], t[8]) < bz && Math.max(t[2], t[5], t[8]) > az && Math.min(t[1], t[4], t[7]) < by && Math.max(t[1], t[4], t[7]) > ay); for (let d = 0.4; d < this.dl; d += 0.3) { const q = bod(d); if (this.prekaza(...q) || S.some((t) => odRezu(t, q[0], q[2], q[1]) < 0.2)) { m = Math.max(0.2, d - 0.35); break; } } this.dk = m < this.dk ? m : this.dk + (m - this.dk) * 0.08; cam.position.set(...bod(this.dk)); return; }
     if (w.von) { // vezie sa a pozoruje vlak zvonku
       const g = this.G().position, d = this.dv || (this.dv = 24), cp = Math.cos(look.pitch), land = this.h.land; this.skry(true); cam.position.set(g.x + Math.sin(look.yaw) * cp * d, g.y + 2.4 - Math.sin(look.pitch) * d, g.z + Math.cos(look.yaw) * cp * d); if (land.t) cam.position.y = Math.max(cam.position.y, land.y(cam.position.x, cam.position.z, -99) + 1.5, g.y + 0.6); cam.lookAt(g.x, g.y + 2.2, g.z); return; }
     const G = this.G(), K = w.cab; if (K && K.vodic) K.vodic.visible = (!K.dvojity || (K.sek || 0) === K.vodicSek) && !(w.typ === 'hrac' && this.h.vstal(w.id)); const s = w.ws, y = s ? (w.car ? s.y ?? PODLAHA : s.y ?? K.F ?? PODLAHA) + 1.2 : (w.car ? w.V.podl(w.x, w.z) + OKO : K.eyeStand + (K.vyska ? K.vyska(w.z, w.x) : 0)) + Math.sin(this.bob) * 0.018, l = w.lezi && hlavaLezi(w.lezi); this.skry(false);
@@ -242,7 +275,7 @@ export class Peso {
   /** pohľad na vlak zvonku, kým sa v ňom hráč vezie */
   zvonku(on) { const w = this.vo, { look } = this.h; if (!w || !!w.von === !!on) return; if (on) { w.von = [look.yaw, look.pitch]; look.yaw = this.G().rotation.y + 2.4; look.pitch = -0.22; this.h.toast('Vlak vidíš zvonku. ' + (this.h.touch ? 'Ťahaním sa rozhliadaš, tlačidlom sa vrátiš dovnútra.' : 'Myšou sa rozhliadaš, kolieskom priblížiš, C = späť dovnútra.')); } else { [look.yaw, look.pitch] = w.von; w.von = null; } this.tN = 1; }
   /** je v bode dom, vozidlo alebo zem? */
-  prekaza(x, y, z) { const { land } = this.h; if (land.t && y < land.y(x, z, -1e9) + 0.25) return true; if (!this.h.podStrieskou(x, z) && this.h.land.hit(x, y, z, x, y, z, 0.25)) return true; for (const q of this.L) { const g = q.G.position.y; if (y < g - 0.3 || y > g + 4.4) continue; const m = this.miestne(q, x, z); if (Math.abs(m.x) < 1.75 && Math.abs(m.z) < q.L + 0.3) return true; } return false; }
+  prekaza(x, y, z) { const { land } = this.h; if (land.t && y < land.y(x, z, -1e9) + 0.25) return true; if (!this.h.podStrieskou(x, z) && this.h.land.hit(x, y, z, x, y, z, 0.25, (b) => this.otvorena(b))) return true; for (const q of this.L) { const g = q.G.position.y; if (y < g - 0.3 || y > g + 4.4) continue; const m = this.miestne(q, x, z); if (Math.abs(m.x) < 1.75 && Math.abs(m.z) < q.L + 0.3) return true; } return false; }
   /** kláves C: z tretej osoby alebo z vlastných očí */
   pohlad() { const w = this.vo; if (w && this.cest() && !w.lezi) { /* za chrbtom, z vlastných očí, vlak zvonku */ if (w.von) { this.zvonku(0); w.oci = 0; } else if (!w.oci && !w.ws) w.oci = 1; else return this.zvonku(1); w.dk = 0.6; return this.h.toast(w.oci || w.ws ? 'Pohľad z vlastných očí.' : 'Pohľad z tretej osoby.'); } if (this.vo) return this.zvonku(!this.vo.von); this.tretia = this.tretia ? 0 : 1; this.h.store.set('pesoPohlad', this.tretia); this.h.toast(this.tretia ? 'Pohľad z tretej osoby, kolieskom kameru priblížiš alebo oddiališ.' : 'Pohľad z vlastných očí.'); }
   /** koliesko myši */
