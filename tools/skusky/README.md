@@ -245,3 +245,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `depo-kupa.mjs`: animácia po kúpe vozidla v depe (príchod, nápis, preskočenie, mobil). `node tools/skusky/depo-kupa.mjs [priečinok na snímky]`, asi minúta.
 - `kupa-zvuk.cjs priečinok [rad alebo vozen …]`: zvuk po kúpe vozidla v hale depa.
 - `ai-naraz.php`: strop na AI a denný limit otázok pri skutočnom súbehu, 12 procesov naraz nad dočasnou databázou MariaDB, AI je napodobnená. `php tools/skusky/ai-naraz.php`, asi 10 sekúnd, treba balíky mariadb-server a php-mysql.
+- `vyjazd-depa.mjs`: výjazd z depa pre všetky haly naraz, bez prehliadača, pár sekúnd: rušeň sa zmestí do haly, nájde sa voľná koľaj pre vozne a po ceste z návodu k nim naozaj dôjde. `node tools/skusky/vyjazd-depa.mjs 17 6` = dĺžka rušňa a počet vozňov. Spustiť po zmene koľajovej siete, hál alebo odstavených vlakov.
+- `vyjazd.mjs`: to isté v hre: tlačidlo v úprave rušňa, výber depa, štart v hale, jazda podľa návodu, pripojenie vozňov. `OBR=/tmp/ob node tools/skusky/vyjazd.mjs Trnava`, ďalšie voľby `SUPR=0`, `RUS=350`, `MOBIL=1`, `F5=1`.
