@@ -18,6 +18,7 @@ function wp_unslash( $s ) { return $s; }
 function wp_generate_password() { return bin2hex( random_bytes( 6 ) ); }
 function checked( $a, $b ) { echo $a === $b ? ' checked' : ''; }
 function cache_users() {}
+require MYTN_DIR . 'includes/admin-peniaze.php';
 require MYTN_DIR . 'includes/admin-rusnovodici.php';
 $now = mytn_rv_teraz();
 $wpdb->query( 'CREATE TABLE wp_usermeta (user_id int, meta_key text, meta_value text)' );
