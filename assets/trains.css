@@ -814,3 +814,8 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 /* údaje o jazde na výšku: bez hodín a počasia, sú na mape */
 @media (max-width:560px) and (orientation:portrait){#mytn-app.mt-tel .mt-next{line-height:1.2}#mytn-app.mt-tel .mt-next :is(.cs,[data-k=tr]){display:none}}
 @media (max-width:700px) and (orientation:portrait){.mt-her:not(.toci):not(.chod):not(.hala) .sp h3 small{display:none}.mt-plan .ph button{white-space:nowrap}}
+/* okná so zoznamom: prstom sa dá posúvať aj ťahom po tlačidlách a ťuknúť do hľadania */
+.mt-odch{pointer-events:auto}:is(.mt-zap,.mt-kr,.mt-odch,.mt-nov,.mt-ud,.mt-cp,.mt-pos) button{touch-action:manipulation}
+/* v aute je na telefóne namiesto mapky trate mapa ciest, tlačidlá ostávajú */
+#mytn-app.mt-tel[data-map="0"]:has(.mt-auto) .mt-map{visibility:hidden}#mytn-app.mt-tel .mt-auto{right:var(--vp);top:var(--ho);bottom:auto;width:var(--D)}#mytn-app.mt-tel .mt-auto canvas{width:var(--D);height:var(--D)}#mytn-app.mt-tel .mt-auto b{position:absolute;left:0;right:0;top:15px;margin:0;font-size:24px}#mytn-app.mt-tel .mt-auto small{margin-top:-38px}#mytn-app.mt-tel .mt-auto small+small{margin-top:1px;font-size:10px}
+#mytn-app.mt-tel .foot .od{padding:9px 4px;margin:-9px -4px}
