@@ -147,6 +147,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 ## Celé misie podľa skutočných udalostí
 
-`STANICA='Žilina osobná stanica' CAS=1300 node tools/skusky/skutocne.mjs hvlakved /tmp/obr` prejde jednu misiu z `data/misie-skutocne.json` od prijatia po odmenu v normálnej obtiažnosti. Robot robí len to, čo mu povie riadok „Teraz“, najviac brzdí stupňom 6. Vypíše návod, vysielačku, okná úloh a kroky. Riadok `NÁVOD ZLYHAL` znamená, že návod viedol zle (kotúľanie do kopca, prejdená stanica úlohy). Voliteľne `VAR` (podoba misie) a `KM` (najkratšia trasa).
+`STANICA='Žilina osobná stanica' CAS=1300 node tools/skusky/skutocne.mjs hvlakved /tmp/obr` prejde jednu misiu z `data/misie-skutocne.json` od prijatia po odmenu v normálnej obtiažnosti. Robot robí len to, čo mu povie riadok „Teraz“, najviac brzdí stupňom 6. Vypíše návod, vysielačku, okná úloh a kroky. Riadok `NÁVOD ZLYHAL` znamená, že návod viedol zle (kotúľanie do kopca, prejdená stanica úlohy). Voliteľne `VAR` (podoba misie), `KM` (o koľko km smie byť trasa dlhšia než najkratšia) a `CIEL` (presná stanica cieľa). Bežný osobný vlak: `VOZIDLO=425 STANICA="Poprad-Tatry TEŽ" CIEL="Štrbské Pleso" node tools/skusky/skutocne.mjs osobak /tmp/obr`. Riadok `ŤAHÁ` ukáže, či vlak v stúpaní vládze.
+
+`nastup-vodic.mjs`: prevzatie vlaku z mapy hráčov ako rušňovodič, asi minúta. Cestujúceho a sprievodcu skúša `nastup-mapa.mjs`.
 
 Volania na server potom prejde `skutocne.php` cez skutočný kód servera. Naraz spúšťať najviac tri prehliadače, každý berie asi 3 GB pamäte. Jedna misia trvá 8 až 20 minút.
