@@ -507,7 +507,8 @@ function mytn_hc_urob( $co, $z, $me, $msg ) {
 			mytn_hc_zapis( $me, 'Misie dňa sa vyrábajú znova' );
 			mhr_defer( function () use ( $msg ) {
 				$r = mytn_dna_vyrob( true );
-				mhr_edit( $msg, false === $r || is_wp_error( $r ) ? 'Nové misie sa nepodarilo vyrobiť, ostali pôvodné.' : 'Misie dňa sú vyrobené znova. Nájdeš ich v miestnosti Misie.' );
+				$e = is_array( $r ) ? (string) ( $r['chyba'] ?? '' ) : '';
+				mhr_edit( $msg, empty( $r['dni'] ) ? 'Nové misie sa nepodarilo vyrobiť, ostali pôvodné.' . ( $e ? ' ' . $e : '' ) : 'Misie dňa sú vyrobené znova' . ( $e ? ', ale zo záložných textov. ' . $e : '.' ) . ' Nájdeš ich v miestnosti Misie.' );
 			} );
 			return 'Misie sa vyrábajú, chvíľu to potrvá.';
 	}
