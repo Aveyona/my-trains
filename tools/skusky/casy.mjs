@@ -4,7 +4,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { poriadok, priemer } from '../../src/cestovny.js';
+import { poriadok, priemer, casyTrate } from '../../src/cestovny.js';
 const { chromium } = createRequire(import.meta.url)('playwright'), R = path.resolve(import.meta.dirname, '../..'); let zle = 0;
 const over = (n, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) zle++; console.log(ok ? 'OK ' : 'ZLE', n, ok ? '' : `má byť ${JSON.stringify(a)}, je ${JSON.stringify(b)}`); };
 const min = (druh, vmax, rz) => { const S = Array.from({ length: 11 }, (_, i) => ({ name: 'S' + i, rz })), p = S.map((s, i) => ({ k: i * 2, d: i * 4000 })), b = poriadok(S, p, druh, 0, 1, vmax).body; return Math.round(b[10].pr / 6000) / 10; };
@@ -13,6 +13,7 @@ over('osobný 80 a 90 km/h bez zmeny', [min('Os'), min('Os')], [min('Os', 80), m
 over('úzke koľaje sa nemenia', [min('Os', 0, 760), min('Os', 0, 1000)], [Math.round((min('Os', 40, 760) / 1.1) * 10) / 10, min('Os', 80, 1000)]);
 // Hurban, osobný vlak, 40 km a zastávky po 4 km: jazda 50 km/h, rozjazd a brzdenie 0,25 a 0,4 m/s2, státie podľa poriadku
 const v = 50 / 3.6, jazda = (10 * (4000 / v + v / 0.5 + v / 0.8) + 9 * 42) / 60; console.log(`Hurban 40 km: poriadok predtým ${min('Os')} min, teraz ${min('Os', 50)} min, jazda najviac 50 km/h asi ${jazda.toFixed(1)} min`); over('Hurban prejde načas', true, jazda <= min('Os', 50) && jazda > min('Os'));
+{ const P = Array.from({ length: 4 }, (_, i) => ({ k: i * 2, d: i * 4000 })), N = P.map((_, i) => ({ name: 'S' + i })), cas = (d) => Math.round(poriadok(N, P, d, 0, 1).body[3].pr / 60000), pred = [cas('Os'), cas('Pn')]; casyTrate({ tr: [[0, 0, 0, 0, 0, [0, 0, 0, 1, 20, 22, 2, 42, 44, 3, 64, 64]]] }); over('pomalá trať: osobný podľa grafikonu, nákladný bez zmeny', [31, pred[1]], [cas('Os'), cas('Pn')]); over('bez grafikonu', 13, pred[0]); casyTrate({ tr: [] }); }
 over('priemer', [60, 32.5, 16.25, 80, 67.5], [priemer(60, 80), priemer(60, 50), priemer(60, 25), priemer(80, 100), priemer(80, 90)]);
 // zoznam pomalých rušňov na serveri proti modelom hry
 const php = Object.fromEntries([...(await readFile(path.join(R, 'includes/misie.php'), 'utf8')).split('const MYTN_POMALE')[1].split(');')[0].matchAll(/'(\w+)' => (\d+)/g)].map((m) => [m[1], +m[2]]));

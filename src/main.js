@@ -58,7 +58,7 @@ import { podlaHmotnosti } from './nicenie.js';
 import { Odprac } from './odprac.js';
 import { Pocasie, ROKY, TYPY } from './pocasie.js';
 import { POC } from './rocne.js';
-import { postavCestu, cestaKolaj, mimoSlepej, druhVlaku } from './cestovny.js';
+import { postavCestu, cestaKolaj, vedieKu, mimoSlepej, druhVlaku } from './cestovny.js';
 import { kNakladke } from './miesto-vlaku.js';
 import { setRok } from './paint.js';
 import { detailTex, Grass, Trees, GROUND_Y } from './nature.js';
@@ -335,7 +335,12 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
       if (startKam) { const k = c.filter(ide), j = k.length ? k : st.on.filter((o) => net.edges[o.e] && ide(o)); if (j.length) c = j; } }
     // stanica pri dvoch tratiach (Makovské nástupište v Čadci): keď z hlavnej koľaje trasa misie nevedie, vlak stojí na najlepšej, z ktorej vedie
     else if (startKam && !c.some(ide)) { const k = st.on.filter((o) => net.edges[o.e] && ide(o)), m = Math.max(...k.map((o) => net.edges[o.e].main)); if (k.length) { c = k.filter((o) => net.edges[o.e].main === m); e0 = c.some(podTrol); } }
-    for (const o of c) { if (e0 && !podTrol(o)) continue; const p = net.at(o.e, o.s), d = (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1, fx = p.tx * d, fz = p.tz * d, lat = (p.x - st.x) * -fz + (p.z - st.z) * fx; if (!best || lat > best.lat) best = { lat, e: o.e, s: o.s, d }; }
+    const vyber = (C, trol) => { for (const o of C) { if (trol && !podTrol(o)) continue; const p = net.at(o.e, o.s), d = (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1, fx = p.tx * d, fz = p.tz * d, lat = (p.x - st.x) * -fz + (p.z - st.z) * fx; if (!best || lat > best.lat) best = { lat, e: o.e, s: o.s, d }; } }; vyber(c, e0);
+    // v uzlovej stanici (Kraľovany, odbočka na Oravu) nie je z každej koľaje cesta na trať misie: keď z vybranej nevedie, vlak sa pristaví na takú, z ktorej vedie
+    if (best && startKam && st.rz >= 1435 && net.stations[startKam[0]].on.length && !vedieKu(net, best, startKam[0])) {
+      const smer = (o) => { const p = net.at(o.e, o.s); return (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1; }, v = st.on.filter((o) => net.edges[o.e] && (!sysR || podTrol(o)) && vedieKu(net, { e: o.e, s: o.s, d: smer(o) }, startKam[0])), m = Math.max(...v.map((o) => net.edges[o.e].main));
+      if (v.length) { best = null; vyber(v.filter((o) => net.edges[o.e].main === m), 0); }
+    }
     return best;
   }
   /** názvy smerov v menu podľa najbližšej stanice na oboch stranách */

@@ -30,6 +30,10 @@ if ( defined( 'MYTN_CADCA' ) && in_array( $argv[1] ?? '', MYTN_CADCA, true ) ) {
 }
 $q = json_decode( stream_get_contents( STDIN ), true );
 $i = fn( $n ) => (int) array_key_first( array_filter( $st, fn( $s ) => $n === $s[0] ) );
+foreach ( array( 'Čierny Balog', 'Liptovský Mikuláš', MYTN_POD_ZLATO, MYTN_PANCIER_ST, MYTN_HANDLOVA_ST ) as $x ) { // podiely, ktoré odomykajú misie staníc
+	$wpdb->insert( mytn_pod_tab(), array( 'st' => $x, 'c' => 1, 'user_id' => 1, 'cas' => 1, 'plat' => 0 ) );
+	$wpdb->insert( 'wp_mytn_pod_vstupy', array( 'st' => $x, 'user_id' => 1, 'cas' => 1 ) );
+}
 $r = null;
 $id = 0;
 $pred = 0;
