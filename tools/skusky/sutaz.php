@@ -41,6 +41,11 @@ over( 'súťaž končí 1. 2. 2027 o polnoci', '2027-02-01 00:00', ( new DateTim
 $t0 = $s['kon'] - 20 * 86400000;
 $c  = jazda( 1, $t0, 100, fn( $c, $r ) => array( $c, $r ) );
 over( 'poctivá jazda', array( true, 0, 59800, 5000 ), array( $c['ciel'], $c['oprava'], $c['peniaze'] - ( $c['rychlejsi'] ? 2500 : 0 ), $c['xp'] - ( $c['rychlejsi'] ? 1000 : 0 ) ) );
+$d  = jazda( 1, $t0 + 86400000, 100, fn( $c, $r ) => array( $c, $r ) );
+over( 'druhé dokončenie bez odmeny, čas sa zapíše', array( true, 0, true, 2 ), array( $d['ciel'], $d['peniaze'] - ( $d['rychlejsi'] ? 2500 : 0 ), $d['vyplatene'], (int) $wpdb->get_var( 'SELECT COUNT(*) FROM wp_mytn_preteky WHERE user_id = 1' ) ) );
+over( 'ponuka pred jazdou', array( 0, true, 59800, false ), array( mytn_pret_info( 1, 'ke-ba' )['peniaze'], mytn_pret_info( 1, 'ke-ba' )['vyplatene'], mytn_pret_info( 2, 'ke-ba' )['peniaze'], mytn_pret_info( 2, 'ke-ba' )['vyplatene'] ) );
+unset( $META[1]['mytn_pret_odmena'] ); over( 'výplata spred tejto verzie platí', 0, mytn_pret_odmena( 1 ) );
+$wpdb->query( "DELETE FROM wp_mytn_preteky WHERE user_id = 1 AND kedy > {$t0} + 86400000" );
 $p  = jazda( 2, $t0 + 1000, 100, fn( $c, $r ) => array( 0.7 * $c, $r ) );
 over( 'skrátené hodiny server dorovná', true, ! is_wp_error( $p ) && $p['oprava'] > 1000 && $p['spolu'] > 0.97 * $c['spolu'] ); echo '  poctivo ', $c['spolu'], ' s, podvod ', $p['spolu'], " s\n";
 $p  = jazda( 2, $t0 + 86400000, 150, fn( $c, $r ) => array( $c, 0 ), 1, 100 );

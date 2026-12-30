@@ -114,7 +114,7 @@ function mytn_mz_zoznam() {
 	$sut = mytn_sutaz();
 	foreach ( MYTN_PRETEKY as $id => $q ) {
 		$e   = MYTN_SUTAZ_TRAT === $id ? (int) $sut['eur'] : 0;
-		$o[] = array( 'st' => $q['z'][0][0], 'id' => $id, 'n' => 'Preteky ' . $q['nazov'], 't' => 'Jazda na čas so zastávkami skutočného expresu.', 'kam' => $q['z'][ count( $q['z'] ) - 1 ][0], 'eur' => $e ? array( $e, $e, MYTN_PRET_XP ) : '', 'pod' => array( 'Len online' ), 'stav' => 'hra', 'typ' => 'zakladna', 'por' => 0, 'edit' => false, 'dalej' => array() );
+		$o[] = array( 'st' => $q['z'][0][0], 'id' => $id, 'n' => 'Preteky ' . $q['nazov'], 't' => 'Jazda na čas so zastávkami skutočného expresu.', 'kam' => $q['z'][ count( $q['z'] ) - 1 ][0], 'eur' => $e ? array( $e, $e, MYTN_PRET_XP ) : '', 'pod' => array( 'Len online', 'Odmena len za prvé dokončenie' ), 'stav' => 'hra', 'typ' => 'zakladna', 'por' => 0, 'edit' => false, 'dalej' => array() );
 	}
 	$c = class_exists( 'Collator' ) ? new Collator( 'sk_SK' ) : null;
 	$k = fn( $a, $b ) => $c ? $c->compare( $a, $b ) : strcasecmp( remove_accents( $a ), remove_accents( $b ) );
