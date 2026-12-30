@@ -6,7 +6,7 @@ function mytn_herna_cas() { return (int) ( microtime( true ) * 1000 ) + $GLOBALS
 function mytn_cestujuci_kde( $u ) { return $GLOBALS['KDE']; }
 $MENA = array( 1 => 'Aňa', 2 => 'Peter z Vrútok', 3 => 'Dlhé meno hráča, ktoré sa nezmestí' );
 function user_can( $u, $p ) { return false; }
-ob_start(); require __DIR__ . '/server-zaklad.php';
+ob_start(); require __DIR__ . '/server-zaklad.php'; require __DIR__ . '/herna-pozvanky.php';
 if ( ! function_exists( 'mytn_herna_rest' ) ) { require MYTN_DIR . 'includes/herna.php'; }
 function mysn_url() { return 'http://127.0.0.1:' . getenv( 'PORT_HRY' ) . '/snooker'; }
 function myrm_game_url() { return 'http://127.0.0.1:' . getenv( 'PORT_HRY' ) . '/byt'; }
