@@ -256,6 +256,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `priemysel-tabulka.php`: výmena kľúča tabuliek podnikov na skutočnej MariaDB, doterajší majitelia musia ostať (sekunda, potrebuje prázdnu databázu).
 - `banka.php`: pôžičky od banky na serveri: hranica bez príjmu, výpočet príjmu, splátky, omeškanie, predčasné splatenie (pár sekúnd). Obrazovku skúša `LEN=banka moje-depo.mjs`.
 - `bohati.php`: rebríček hráčov v Mojom biznise (bohatstvo, denný príjem, poradie, čo ide von). V prehliadači `LEN=hraci node moje-depo.mjs`.
+- `nakupy.php`: história nákupov a kto čo vlastní (doplnenie z pohybov, obchodov a zásahov správcu, staré nákupy bez dátumu, hľadanie, čo ide von). V prehliadači je v `LEN=hraci node moje-depo.mjs`, na skutočnej databáze vo `wordpress.py`.
 - `centrala.php`: centrálna banka na serveri: kúpa, denná výplata, poplatky z obchodov, presun podielu medzi hráčmi, prehľad transakcií a čo v ňom nesmie byť (pár sekúnd). Obrazovku skúša `LEN=centrala moje-depo.mjs`.
 - `centrala-naraz.py`: tá istá banka na skutočnom WordPresse a MariaDB, 12 kúp, výplat a predajov naraz a stránka správcu.
 - `biznis-naraz.py`: všetky peniaze v Mojom biznise na skutočnom WordPresse a MariaDB: dvaja prihlásení hráči, kúpa, predaj, obchod, posielanie eur, pôžička, výplaty, stávky a ruleta, každá platba aj 10-krát naraz (asi 90 s)

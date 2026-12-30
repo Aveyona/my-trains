@@ -43,6 +43,7 @@ require_once MYTN_DIR . 'includes/centrala-misie.php'; // tri misie s prevozom p
 require_once MYTN_DIR . 'includes/obchod.php'; // obchodovanie medzi hráčmi a posielanie eur
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/bohati.php'; // rebríček najbohatších hráčov
+require_once MYTN_DIR . 'includes/nakupy.php'; // história nákupov a kto čo vlastní
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
@@ -71,6 +72,7 @@ require_once MYTN_DIR . 'includes/tresty.php';
 require_once MYTN_DIR . 'includes/rusnovodici.php';
 require_once MYTN_DIR . 'includes/vycvik.php';
 require_once MYTN_DIR . 'includes/vlastnictvo.php';
+require_once MYTN_DIR . 'includes/vlastnictvo-spat.php'; // vozidlá a banka vo Vlastníctve, vrátenie odobratého majetku
 require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/posun.php'; // odmena za posun v jazde online
 require_once MYTN_DIR . 'includes/spolocne.php';
@@ -129,6 +131,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-obchod.php';
 	require_once MYTN_DIR . 'includes/admin-futbal.php'; // výsledky zápasov
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
+	require_once MYTN_DIR . 'includes/admin-vlastnictvo-kto.php'; // kto čo vlastní, história nákupov, vrátenie späť
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc
 	require_once MYTN_DIR . 'includes/admin-misie.php';
