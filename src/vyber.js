@@ -72,11 +72,6 @@ export const VYBER = {
   vyStanica(i) { const y = this.vy; y.st = i; y.M = y.C = null; y.kam = -1; this.vyKresli(this.vyKarta); },
   /** tlačidlá staníc v zozname a na mape, kliknutím sa hráč do stanice presunie */
   vyStanice(L, zn) { return L.map((i, k) => ({ v: 5000 + k, nazov: this.meno(i), ciel: i, p: [], zn, cin: () => this.vyStanica(i) })); },
-  /** v stanici stojí iný hráč */
-  vyObsadena(T, g) {
-    const e = this.h.esc, y = this.vy, s0 = this.st[y.st], N = this.vyStanice(this.st.map((s, i) => ({ i, d: Math.hypot((s.lon - s0.lon) * 0.66, s.lat - s0.lat) })).filter((q) => !this.st[q.i].halt && this.volna(q.i)).sort((a, b) => a.d - b.d).slice(0, 4).map((q) => q.i), 'voľná');
-    T.innerHTML = `<div class="cps"><div class="lab">Voľné stanice v okolí</div>${N.map((q) => this.joRiadok(q)).join('')}</div>`; this.joJazdy(T, g, [{ v: 0, hl: 'Obsadená stanica', nazov: this.meno(y.st), ciel: -1, t: 'V stanici stojí iný hráč. Vyber si voľnú stanicu v okolí.', nie: 1 }, ...N], 0);
-  },
   // --- posunovač: úlohy s vozňami v jednej stanici
   vyPosun(T, g) {
     const e = this.h.esc, y = this.vy, S = this.h.store, R = this.h.rusne().filter((r) => !jeVozen(r.id) && !r.udrzba), mam = (id) => R.some((r) => r.id === id), s0 = this.st[y.st]; let rus = S.get('jrusp', ''); if (!mam(rus)) rus = ['742', '720', '736', '735', '210', '110', '771', '770', '721', '751'].find(mam) || (R[0] || {}).id;

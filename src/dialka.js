@@ -14,7 +14,7 @@ function* zluc(T, bez) {
   const L = []; T[0].updateMatrix(); I.copy(T[0].matrix).invert();
   const chod = (o, m) => {
     if (!o.visible || bez.includes(o)) return; const g = o.geometry, a = o.material;
-    if (o.isMesh && !o.isInstancedMesh && g && g.attributes.position && a && !Array.isArray(a) && !(a.map && a.transparent) && !o.userData.okna && a.blending !== THREE.AdditiveBlending) {
+    if (o.isMesh && !o.isInstancedMesh && g && g.attributes.position && a && !Array.isArray(a) && !(a.map && a.transparent) && !o.userData.okna && !o.userData.kresba && a.blending !== THREE.AdditiveBlending) {
       if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * m.getMaxScaleOnAxis() > 0.22) L.push([g, a, m.clone()]);
     }
     for (const c of o.children) { c.updateMatrix(); chod(c, new THREE.Matrix4().multiplyMatrices(m, c.matrix)); }
@@ -42,7 +42,7 @@ function tvar(kl, T, bez) {
 function prepni(scene, w, kl, T, bez, daleko) {
   if (!daleko) { if (w.dl) { scene.remove(w.dl); w.dl = null; scene.add(...T); } return; }
   if (w.dl && w.dlK !== kl) prepni(scene, w, kl, T, bez, false);
-  if (!w.dl) { const g = tvar(kl, T, bez); if (!g) return; const o = w.dl = new THREE.Mesh(g, MAT); w.dlK = kl; for (const c of T[0].children) if (c.userData.okna) { const q = new THREE.Mesh(c.geometry, c.material); q.position.copy(c.position); q.scale.copy(c.scale); q.renderOrder = c.renderOrder; o.add(q); } scene.remove(...T); scene.add(o); } // okná v noci svietia aj z diaľky
+  if (!w.dl) { const g = tvar(kl, T, bez); if (!g) return; const o = w.dl = new THREE.Mesh(g, MAT); w.dlK = kl; for (const c of T[0].children) if (c.userData.okna) { const q = new THREE.Mesh(c.geometry, c.material); q.position.copy(c.position); q.scale.copy(c.scale); q.renderOrder = c.renderOrder; o.add(q); } T[0].updateMatrixWorld(true); I.copy(T[0].matrixWorld).invert(); T[0].traverse((c) => { if (!c.userData.kresba) return; const q = new THREE.Mesh(c.geometry, c.material); q.matrixAutoUpdate = false; q.matrix.multiplyMatrices(I, c.matrixWorld); o.add(q); }); scene.remove(...T); scene.add(o); } // okná v noci svietia aj z diaľky, kresba na skrini (hory193.js) ostáva s obrázkom
   w.dl.position.copy(T[0].position); w.dl.quaternion.copy(T[0].quaternion);
 }
 const stav = (G) => { let s = ''; for (const c of G.children) s += c.visible ? 1 : 0; return s; };

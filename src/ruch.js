@@ -2,6 +2,7 @@
 // Všetko sa počíta vo Web Audio bez nahrávok. Stav sveta sa zisťuje 4-krát za sekundu, drahé podklady vzniknú až pri prvom použití.
 import * as P from './priestor.js';
 import { hlas } from './hlasy.js';
+import { huk } from './hukacka.js';
 const C = new Map(), raz = (k, f) => { if (!C.has(k)) C.set(k, f()); return C.get(k); };
 const R = Math.random, med = (v, a, b) => Math.max(a, Math.min(b, v));
 /** vrava v stanici: niekoľko hlasov, ktoré hovoria slabiky bez slov; slučka 9 s */
@@ -57,9 +58,8 @@ export class Ruch {
   }
   /** húkačka cudzieho rušňa z jeho smeru a vzdialenosti */
   truba(rad, d, smer, l, vpred) {
-    const { snd } = this.h, c = this.c, t = c.currentTime + 0.02, H = hlas(rad).huk, w = c.createWaveShaper(), g = c.createGain(), f = c.createBiquadFilter(), lp = c.createBiquadFilter(), p = this.pan(snd.g.huk); p.daj(med(smer, -1, 1), vpred); w.curve = P.membrana(); f.type = 'bandpass'; f.frequency.value = 850; f.Q.value = 0.5; lp.type = 'lowpass'; lp.frequency.value = 900 + 6000 / (1 + d / 90); const a = 0.55 / (1 + (d / 110) ** 1.3); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.09); g.gain.setValueAtTime(a, t + l); g.gain.linearRampToValueAtTime(0, t + l + 0.16); w.connect(f); f.connect(lp); lp.connect(g); g.connect(p.n);
-    const O = []; for (const x of H) { const o = c.createOscillator(), z = c.createGain(); O.push(o); o.type = 'sawtooth'; o.frequency.setValueAtTime(x * 0.91, t); o.frequency.exponentialRampToValueAtTime(x, t + 0.12); z.gain.value = 0.42 / H.length; o.connect(z); z.connect(w); o.start(t); o.stop(t + l + 0.2); }
-    return { stop: () => { if (this.c !== c) return; const u = Math.max(c.currentTime, t + 0.12); g.gain.cancelScheduledValues(u); g.gain.setTargetAtTime(0, u, 0.05); for (const o of O) try { o.stop(u + 0.35); } catch (e) { /* už stojí */ } } };
+    const { snd } = this.h, c = this.c, t = c.currentTime + 0.02, g = c.createGain(), lp = c.createBiquadFilter(), p = this.pan(snd.g.huk), stop = huk(c, lp, rad, 'n', snd.buf, t); p.daj(med(smer, -1, 1), vpred); lp.type = 'lowpass'; lp.frequency.value = 900 + 6000 / (1 + d / 90); g.gain.value = 0.75 / (1 + (d / 110) ** 1.3); lp.connect(g); g.connect(p.n); stop(t + l);
+    return { stop: () => { if (this.c === c) stop(); } };
   }
   smer(p) { const c = this.h.cam.position, M = this.h.cam.matrixWorld.elements, x = p.x - c.x, z = p.z - c.z, d = Math.hypot(x, z); return [med((x * M[0] + z * M[2]) / Math.max(5, d), -1, 1), d, -(x * M[8] + z * M[10]) / Math.max(5, d)]; }
   /** vlaky v okolí: z grafikonu aj ostatní hráči */

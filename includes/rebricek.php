@@ -39,8 +39,8 @@ function mytn_rebricek( $uid ) {
 			return array( 'id' => (int) $r->user_id, 'xp' => (int) $r->xp, 'km' => (int) $r->km, 'misie' => (int) $r->misie, 'vyz' => isset( $r->druhy ) ? (int) ( json_decode( $r->druhy, true )['vyzva'] ?? 0 ) : 0, 'zn' => $r->hod ? round( (float) $r->hod ) : 0 );
 		};
 		$o  = array( 'od' => $po );
-		$o['tyzden'] = array_map( $f, (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, SUM(xp) xp, SUM(km) km, COUNT(*) misie, AVG(NULLIF(hod, 0)) hod FROM $t WHERE stav = 'hotova' AND koniec > %d GROUP BY user_id ORDER BY xp DESC LIMIT 200", $po ) ) ); // phpcs:ignore WordPress.DB
-		$o['celkom'] = array_map( $f, (array) $wpdb->get_results( "SELECT p.user_id, p.xp, p.km, p.misie, p.druhy, ( SELECT AVG(NULLIF(m.hod, 0)) FROM $t m WHERE m.user_id = p.user_id AND m.stav = 'hotova' ) hod FROM {$wpdb->prefix}mytn_profil p WHERE p.xp > 0 ORDER BY p.xp DESC LIMIT 200" ) ); // phpcs:ignore WordPress.DB
+		$o['tyzden'] = array_map( $f, (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, SUM(xp) xp, SUM(km) km, COUNT(*) misie, AVG(NULLIF(hod, 0)) hod FROM $t WHERE stav = 'hotova' AND koniec > %d" . mytn_bez_testerov() . " GROUP BY user_id ORDER BY xp DESC LIMIT 200", $po ) ) ); // phpcs:ignore WordPress.DB
+		$o['celkom'] = array_map( $f, (array) $wpdb->get_results( "SELECT p.user_id, p.xp, p.km, p.misie, p.druhy, ( SELECT AVG(NULLIF(m.hod, 0)) FROM $t m WHERE m.user_id = p.user_id AND m.stav = 'hotova' ) hod FROM {$wpdb->prefix}mytn_profil p WHERE p.xp > 0" . mytn_bez_testerov( 'p.user_id' ) . " ORDER BY p.xp DESC LIMIT 200" ) ); // phpcs:ignore WordPress.DB
 		set_transient( 'mytn_rebricek', $o, 60 );
 	}
 	foreach ( array( 'tyzden', 'celkom' ) as $k ) {

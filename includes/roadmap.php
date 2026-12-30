@@ -66,6 +66,14 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.569.0', '30. 12. 2026', 'Po načítaní je hra hneď plynulejšia, vzdialená krajina sa dopĺňa postupne. Vozidlá v depe sú prázdne, bez rušňovodiča aj cestujúcich, v obchode aj medzi vlastnými.' ),
+		array( '0.568.0', '30. 12. 2026', 'Nové húkačky: hlboký a vysoký tón zvlášť, pri starých rušňoch podľa skutočných nahrávok radov 754 a 363. Dvakrát rýchlo za sebou stlačená húkačka zahrá vysoký tón. Húkačka má aj vysoký tón (čiarka) a píšťalu (bodka). Nahrané hlásenia vo vysielačke znejú ako z malého reproduktora.' ),
+		array( '0.567.0', '30. 12. 2026', 'Obsadená stanica: prázdny vlak iného hráča môžeš prevziať, vodiča požiadať o prisadnutie.' ),
+		array( '0.566.0', '30. 12. 2026', 'Päť nových rušňov Vectron 193 s vlastnou kresbou slovenských hôr: Kriváň, Lomnický štít, Gerlachovský štít, Vršatec a Veľký Rozsutec. Pôvodný Vectron 383 ostáva.' ),
+		array( '0.565.0', '30. 12. 2026', 'Skúšobné účty na skúšanie hry. Ďalší nakladací stroj príde po koľaji, pri vlaku sa už nezjaví.' ),
+		array( '0.564.0', '30. 12. 2026', 'Riadenie premávky: v koľajovom pláne stanice postavíš ťuknutím na dve koľaje celú vlakovú cestu. Vidno návestidlá s číslami, vlaky na svojej koľaji a komu patrí obsadená koľaj. Výhybka pod vlakom ani v postavenej ceste sa neprestaví a po 3 minútach bez vlaku sa vráti automatike. Na mobile je plán na celú obrazovku.' ),
+		array( '0.563.0', '30. 12. 2026', 'Hlas cez vysielačku: podrž H alebo tlačidlo a hovor s vlakmi do 15 km. Návod krok po kroku aj pri posune, pripájaní vozňov, v Zmene, v misiách s úlohami, na priecestí bez závor a pri výluke.' ),
+		array( '0.562.0', '30. 12. 2026', 'Vysielačka: výpravca odpovedá podľa skutočnej trate a vlaky si môžu posielať správy do 15 km (kláves T).' ),
 		array( '0.561.0', '30. 12. 2026', 'Nakladací stroj príde už v 125 staniciach (predtým v 102). Na začiatku misie vlak stojí pri koľaji, na ktorú sa stroj zmestí. Prepínač Piesok pribudol na pultoch radov 749, 751, 710, 720 a 721, na radoch 230 a 240 má tlačidlo piesku popis.' ),
 		array( '0.560.0', '30. 12. 2026', 'Kontrolky na pultoch všetkých rušňov svietia podľa skutočného stavu vlaku a v noci majú jemnú žiaru. Klik na kontrolku alebo prístroj povie, čo znamená.' ),
 		array( '0.559.0', '30. 12. 2026', 'Keď hra dlhšie ide pomaly, sama zníži kvalitu grafiky a oznámi to.' ),
