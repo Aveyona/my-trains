@@ -86,3 +86,19 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Návrhy vzhľadu posielať ako obrázok, nie ako text.
 - Odpovedať krátko a jednoducho: čo je hotové, čo je odhad, čo sa neskúšalo.
 - 28. 12. dal pokyn dorobiť zvyšné rušne a vozne bez ďalších otázok. Platil pre tú prácu, ktorá je hotová.
+
+**Vectron 193 s kresbou hôr (30. 12. 2026)**
+- Päť podôb: 193 Kriváň, 1932 Lomnický štít, 1933 Gerlachovský štít, 1934 Vršatec, 1935 Veľký Rozsutec. Pôvodný 383 ostal bez zmeny. Kabína, strojovňa a jazda sú spoločné s 383.
+- Kresba je vlastná, počíta ju `src/modely/rusne/hory193.js` (obrysy hôr, vlny, farby). Na mobile má polovičné rozlíšenie. Logo dopravcu sa nekreslí.
+- Zistené: rušne vyšli 8. 7. 2025, Kriváň je na 193 131 a Lomnický štít na 193 132, každý vrch má iné farby.
+- Odhad: 193 133 Gerlachovský štít, 193 134 Vršatec a 193 135 Veľký Rozsutec sú priradené podľa poradia, v akom ich vymenúvajú správy. Obrysy hôr, odtiene a druhý koniec rušňa sú približné.
+- V depe sa dá zmeniť odtieň celej kresby, rám, strecha a podvozok.
+- Neskúšalo sa: jazda v skutočnej hre s ostatnými vlakmi, noc a telefón.
+
+**Rad 742.6, Kocúr po prestavbe (30. 12. 2026)**
+- Id `7426`, `src/modely/rusne/rad7426.js`, vzor 742 651-3. Pôvodný 742 ostal bez zmeny.
+- Zistené z typového výkresu a listu výrobcu: dĺžka 14,22 m, výška 4,265 m, rázvor 2,4 m, motor CAT 3508C 1 000 kW, 204 kN, 70 t, 100 km/h. Kapoty, kabína, mriežky, nádrž a výfuk sú rozmiestnené podľa výkresu, farby podľa fotografií 742 651, 653 a 666.
+- Pult je podľa fotografie z kabíny rušňa pre Cargo: dve obrazovky vľavo, rýchlobrzda SOS, obrazovka riadiaceho systému a krížová páka ťahu.
+- Odhad: šírka kapoty, popisy prepínačov, čo presne ukazujú obrazovky, pravý kraj pultu (brzdič, priamočinná brzda), brzdiaca hmotnosť 46 t, otáčky 600 až 1 800 a zadná časť kabíny. Logo dopravcu sa nekreslí.
+- Okná na čele môžu byť na každom konci iné: `okna.plneZ` v `kapota.js`.
+- Neskúšalo sa: jazda v skutočnej hre s vlakmi, noc a telefón.

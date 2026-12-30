@@ -44,6 +44,17 @@ function mytn_meno( $uid ) {
 	return '' !== $n ? mb_substr( $n, 0, 40 ) : 'Hráč ' . (int) $uid;
 }
 
+/** Čísla skúšobných účtov (includes/tester.php). V pretekoch, výhrach a rebríčkoch sa nerátajú. */
+function mytn_testeri() {
+	return array_values( array_filter( array_map( 'intval', (array) get_option( 'mytn_testeri', array() ) ) ) );
+}
+
+/** Podmienka do otázky, ktorá skúšobné účty vynechá; prázdna, keď žiadne nie sú. */
+function mytn_bez_testerov( $stlpec = 'user_id' ) {
+	$t = mytn_testeri();
+	return $t ? ' AND ' . $stlpec . ' NOT IN (' . implode( ',', $t ) . ')' : '';
+}
+
 /** Údaje pre stránku hry, neprihlásenému null. */
 function mytn_hrac_cfg() {
 	if ( ! is_user_logged_in() ) {
@@ -166,10 +177,34 @@ function mytn_poloha_clean( $d ) {
 	);
 }
 
-/** Kto riadi premávku: array( id, meno ) alebo null. */
-function mytn_dispecer() {
+/** Všetci výpravcovia v poradí, v akom prišli: array( array( id, cas ), … ). */
+function mytn_vypravcovia() {
 	$d = get_option( 'mytn_dispecer' );
-	return is_array( $d ) && ! empty( $d['id'] ) && ( time() - (int) $d['cas'] ) <= MYTN_ZIVY ? array( 'id' => (int) $d['id'], 'meno' => mytn_meno( (int) $d['id'] ) ) : null;
+	$d = is_array( $d ) ? ( isset( $d['id'] ) ? array( $d ) : $d ) : array(); // starší zápis mal len jedného
+	return array_values( array_filter( $d, function ( $q ) {
+		return is_array( $q ) && ! empty( $q['id'] ) && time() - (int) $q['cas'] <= MYTN_ZIVY;
+	} ) );
+}
+
+/** Kto riadi premávku: array( id, meno ) alebo null. Výpravca vidí seba, ostatní toho, kto prišiel prvý. */
+function mytn_dispecer( $uid = 0 ) {
+	$v = array_column( mytn_vypravcovia(), 'id' );
+	$id = in_array( (int) $uid, $v, true ) ? (int) $uid : (int) ( $v[0] ?? 0 );
+	return $id ? array( 'id' => $id, 'meno' => mytn_meno( $id ) ) : null;
+}
+
+/** Zapíše alebo odhlási výpravcu; poradie ostatných sa nemení. */
+function mytn_vypravca_zapis( $uid, $je ) {
+	$v = mytn_vypravcovia();
+	$k = array_search( (int) $uid, array_column( $v, 'id' ), true );
+	if ( $je && false === $k ) {
+		$v[] = array( 'id' => (int) $uid, 'cas' => time() );
+	} elseif ( $je ) {
+		$v[ $k ]['cas'] = time();
+	} elseif ( false !== $k ) {
+		array_splice( $v, $k, 1 );
+	}
+	$v ? update_option( 'mytn_dispecer', array_slice( $v, 0, 50 ), false ) : delete_option( 'mytn_dispecer' );
 }
 
 /** Riadenie premávky je pre hráčov od tohto počtu XP, mení sa v administrácii (My Trains, Prehľad). */
@@ -229,7 +264,7 @@ function mytn_sync( WP_REST_Request $q ) {
 	$in  = is_array( $in ) ? $in : array();
 	$now = (int) round( microtime( true ) * 1000 );
 	$rez = in_array( $in['rezim'] ?? '', array( 'volne', 'online', 'mapa', 'dispecer' ), true ) ? $in['rezim'] : 'mapa';
-	$dis = mytn_dispecer();
+	$dis = mytn_dispecer( $uid );
 
 	if ( ! empty( $in['koniec'] ) ) {
 		$r = $wpdb->get_row( $wpdb->prepare( "SELECT data FROM $th WHERE user_id = %d AND rezim = 'online' AND cas > %d", $uid, $now - 150000 ) ); // phpcs:ignore WordPress.DB
@@ -240,17 +275,17 @@ function mytn_sync( WP_REST_Request $q ) {
 		}
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		if ( $dis && $dis['id'] === $uid ) {
-			delete_option( 'mytn_dispecer' );
+			mytn_vypravca_zapis( $uid, false );
 		}
 		return array( 'ok' => true );
 	}
-	// úloha výpravcu: jeden naraz, kto príde prvý
-	if ( 'dispecer' === $rez && ( $dis ? $dis['id'] === $uid : mytn_riadenie_smie( $uid ) ) ) { // kto už riadi, toho pokles XP nevyhodí
-		update_option( 'mytn_dispecer', array( 'id' => $uid, 'cas' => time() ), false );
+	// úloha výpravcu: viacerí naraz, každý svoja stanica (stráži server premávky); so starším serverom len jeden, kto príde prvý
+	if ( 'dispecer' === $rez && ( $dis && $dis['id'] === $uid || ( ( ! $dis || get_option( 'mytn_server_viac' ) ) && mytn_riadenie_smie( $uid ) ) ) ) { // kto už riadi, toho pokles XP nevyhodí
+		mytn_vypravca_zapis( $uid, true );
 		$dis = array( 'id' => $uid, 'meno' => mytn_meno( $uid ) );
 	} elseif ( 'dispecer' !== $rez && $dis && $dis['id'] === $uid ) {
-		delete_option( 'mytn_dispecer' );
-		$dis = null;
+		mytn_vypravca_zapis( $uid, false );
+		$dis = mytn_dispecer();
 	}
 	$ja_dis = $dis && $dis['id'] === $uid;
 

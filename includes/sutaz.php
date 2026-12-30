@@ -19,10 +19,10 @@ function mytn_sutaz() {
 	return $o + array( 'kon' => $k->getTimestamp() * 1000 );
 }
 
-/** Podmienka do otázky: jazdy, ktoré správca nevyradil a sú z tejto súťaže. */
+/** Podmienka do otázky: jazdy, ktoré správca nevyradil, sú z tejto súťaže a nejazdil ich skúšobný účet. */
 function mytn_sutaz_kde( $s ) {
 	$v = array_filter( array_map( 'intval', (array) $s['von'] ) );
-	return ' AND kedy >= ' . (int) $s['od'] . ( $v ? ' AND id NOT IN (' . implode( ',', $v ) . ')' : '' );
+	return ' AND kedy >= ' . (int) $s['od'] . ( $v ? ' AND id NOT IN (' . implode( ',', $v ) . ')' : '' ) . mytn_bez_testerov();
 }
 
 /** Najrýchlejšia jazda dokončená pred koncom súťaže. */
@@ -174,7 +174,7 @@ function mytn_sutaz_form() {
 	$cas = function ( $c ) {
 		return sprintf( '%d:%02d:%02d', intdiv( $c, 3600 ), intdiv( $c, 60 ) % 60, $c % 60 );
 	};
-	$L   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_preteky WHERE trat = %s AND kedy >= %d ORDER BY spolu, kedy, id LIMIT 30", MYTN_SUTAZ_TRAT, $s['od'] ) ); // phpcs:ignore WordPress.DB
+	$L   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_preteky WHERE trat = %s AND kedy >= %d" . mytn_bez_testerov() . ' ORDER BY spolu, kedy, id LIMIT 30', MYTN_SUTAZ_TRAT, $s['od'] ) ); // phpcs:ignore WordPress.DB
 	?>
 	<div class="card" style="max-width:900px">
 		<h2>Súťaž v pretekoch Košice – Bratislava</h2>

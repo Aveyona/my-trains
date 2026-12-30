@@ -75,7 +75,7 @@ function mytn_pret_rebricek( $trat, $uid ) {
 	$t = $wpdb->prefix . 'mytn_preteky';
 	$o = array();
 	$kde = mytn_sutaz_kde( mytn_sutaz() );
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.user_id, p.spolu AS cas, MIN(p.kedy) AS kedy FROM $t p JOIN ( SELECT user_id, MIN(spolu) AS s FROM $t WHERE trat = %s$kde GROUP BY user_id ) n ON n.user_id = p.user_id AND n.s = p.spolu WHERE p.trat = %s" . str_replace( array( 'kedy', ' id ' ), array( 'p.kedy', ' p.id ' ), $kde ) . ' GROUP BY p.user_id, p.spolu ORDER BY cas, kedy, p.user_id LIMIT 10', $trat, $trat ) ) as $r ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.user_id, p.spolu AS cas, MIN(p.kedy) AS kedy FROM $t p JOIN ( SELECT user_id, MIN(spolu) AS s FROM $t WHERE trat = %s$kde GROUP BY user_id ) n ON n.user_id = p.user_id AND n.s = p.spolu WHERE p.trat = %s" . str_replace( array( 'kedy', ' id ', ' user_id ' ), array( 'p.kedy', ' p.id ', ' p.user_id ' ), $kde ) . ' GROUP BY p.user_id, p.spolu ORDER BY cas, kedy, p.user_id LIMIT 10', $trat, $trat ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$o[] = array( 'meno' => mytn_meno( (int) $r->user_id ), 'cas' => (int) $r->cas, 'ja' => (int) $r->user_id === $uid );
 	}
 	$moj = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(MIN(spolu),0) FROM $t WHERE trat = %s AND user_id = %d$kde", $trat, $uid ) ); // phpcs:ignore WordPress.DB

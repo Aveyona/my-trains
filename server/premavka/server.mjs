@@ -12,7 +12,7 @@ import { stranka } from './stranka.mjs';
 import { VlakyNaTrati } from './vlaky.mjs';
 import { Zive } from './zive.mjs';
 
-const VER = '1.9.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk,https://mytrains.hedlajner.sk').split(',');
+const VER = '1.10.0', DATA = process.env.DATA || '/data', KLUC = process.env.PREMAVKA_KLUC || '', PORT = +(process.env.PORT || 8096), POVOD = (process.env.POVOD || 'https://hedlajner.sk,https://mytrains.hedlajner.sk').split(',');
 const DEN = 864e5, F = (n) => path.join(DATA, n), citaj = (n, v) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return v; } }, zapis = (n, d) => { fs.writeFileSync(F(n) + '.tmp', typeof d === 'string' ? d : JSON.stringify(d)); fs.renameSync(F(n) + '.tmp', F(n)); }, log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 /** denné zálohy stavu a histórie v DATA/zalohy; keď je stav.json poškodený, použije sa najnovšia */
@@ -39,7 +39,7 @@ function zWebu(d) {
   }
   if (Array.isArray(d.vozne)) { const mam = new Map(S.vozne.map((v) => [v.id, v])), nove = new Set(d.vozne.map((v) => v.id)); if (!prve) { for (const v of d.vozne) if (!mam.has(v.id)) udalost('vozne', `Odstavené vozne ${kde(v.x, v.y)}: ${v.voz.length}.`, { x: v.x, y: v.y, id: 'v' + v.id }); for (const v of S.vozne) if (!nove.has(v.id)) udalost('odtiahnute', `Vozne ${kde(v.x, v.y)} niekto odtiahol.`, { x: v.x, y: v.y, id: 'v' + v.id }); } S.vozne = d.vozne; }
   for (const [id, cas] of d.odt || []) if (!S.odt.some((q) => q[0] === id)) { S.odt.push([id, cas]); const T = G.vlak(id), p = T && G.poloha(T, cas - 1000); if (T && !prve) udalost('odtiahnute', `Vlak ${T.cislo} odtiahol hráč${p ? ' ' + kde(p.x, p.y) : ''}.`, p ? { x: +p.x.toFixed(5), y: +p.y.toFixed(5), gvd: id } : { gvd: id }); }
-  ziv = (d.hraci || []).map((q) => ({ gvd: q[0], gi: q[1], vs: q[2], x: q[3], y: q[4], t: now })); hracov = d.pocet || 0; G.zasahy((d.zas || []).filter(([id, z]) => JSON.stringify(G.zas.get(id)) !== JSON.stringify(z))); G.hav = S.hav; G.odt = S.odt; zivo.K.vypravca(d.dis); { const o = JSON.stringify([(d.vozne || []).map((v) => [v.id, v.voz.length]), (d.hav || []).map((h) => [h.id, h.prace, h.koniec]), (d.odt || []).length, d.zas || []]); if (o !== obsah) { if (obsah) zivo.obnov(); obsah = o; } } const k = JSON.stringify([S.hav.map((h) => [h.id, h.koniec]), S.odt.length]); if (k !== klucStavu) { klucStavu = k; G.zmena = true; } krok();
+  ziv = (d.hraci || []).map((q) => ({ gvd: q[0], gi: q[1], vs: q[2], x: q[3], y: q[4], t: now })); hracov = d.pocet || 0; G.zasahy((d.zas || []).filter(([id, z]) => JSON.stringify(G.zas.get(id)) !== JSON.stringify(z))); G.hav = S.hav; G.odt = S.odt; zivo.K.vypravca(Array.isArray(d.disi) ? d.disi : d.dis); { const o = JSON.stringify([(d.vozne || []).map((v) => [v.id, v.voz.length]), (d.hav || []).map((h) => [h.id, h.prace, h.koniec]), (d.odt || []).length, d.zas || []]); if (o !== obsah) { if (obsah) zivo.obnov(); obsah = o; } } const k = JSON.stringify([S.hav.map((h) => [h.id, h.koniec]), S.odt.length]); if (k !== klucStavu) { klucStavu = k; G.zmena = true; } krok();
 }
 let obsah = '', podpisCiest = '', klucStavu = '', hracov = 0;
 
@@ -71,7 +71,7 @@ const srv = http.createServer(async (q, r) => {
     if (q.method === 'GET') { if (c === '/') return von(200, 'text/html', stranka(stav(), HIST.slice(-60).reverse())); if (c === '/stav.json') return js(200, stav()); if (c === '/historia.json') { const od = +(u.searchParams.get('od') || Date.now() - DEN); return js(200, HIST.filter((h) => h.t > od).slice(-Math.max(1, Math.min(3000, +(u.searchParams.get('n') || 500))))); } if (c === '/zdravie') return js(G && Date.now() - tR < 120000 ? 200 : 503, { ok: !!G }); return js(404, {}); }
     if (q.method !== 'POST' || (c !== '/web' && c !== '/data')) return js(404, {}); const b = await telo(q, c === '/data' ? 6e6 : 2e6); if (!podpis(q, b)) return js(403, { chyba: 'podpis' });
     if (c === '/data') { const d = JSON.parse(zlib.gunzipSync(b, { maxOutputLength: 3e7 }).toString()); if (!d.grafikon || !d.trate || !d.stanice) return js(400, {}); zapis('grafikon.json', d.grafikon); zapis('trate.json', d.trate); zapis('stanice.json', d.stanice); zapis('hash.json', { hash: String(d.hash) }); uloz(); js(200, { ok: true }); log('nový cestovný poriadok, reštart'); return setTimeout(() => process.exit(0), 400); }
-    const d = JSON.parse(b.toString()); if (!G || d.hash !== HASH) return js(200, { data: true }); zWebu(d); return js(200, { ok: true });
+    const d = JSON.parse(b.toString()); if (!G || d.hash !== HASH) return js(200, { data: true }); zWebu(d); return js(200, { ok: true, viac: 1 /* vie viac výpravcov naraz */ });
   } catch (e) { log('chyba', e.message); if (!r.headersSent) js(400, { chyba: 'požiadavka' }); }
 });
 const zivo = new Zive(KLUC, st0.hash === HASH ? st0.vyh : [], () => VT), wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: { threshold: 1024 } });

@@ -36,6 +36,7 @@ function mytn_stat_pridaj( $uid, $in ) {
 	if ( $cheat ) {
 		$s['cheatm'] += (int) round( $m );
 	}
+	mytn_den_pridaj( (int) $uid, $sek, $cheat ? 0 : $m );
 	$r = is_string( $in['rus'] ?? null ) && preg_match( '/^[a-z0-9]{1,12}$/', $in['rus'] ) ? $in['rus'] : '';
 	if ( $r && $m && ( isset( $s['rus'][ $r ] ) || count( $s['rus'] ) < 60 ) ) {
 		$s['rus'][ $r ] = (int) ( $s['rus'][ $r ] ?? 0 ) + (int) round( $m );
@@ -65,6 +66,7 @@ function mytn_karta( $uid ) {
 		'od'      => $s['od'] && $z && $z->od ? min( (int) $s['od'], (int) ( $z->od / 1000 ) ) : (int) ( $s['od'] ? $s['od'] : ( $z ? $z->od / 1000 : 0 ) ),
 		'profil'  => mytn_profil( $uid ),
 		'kariera' => mytn_kariera( $uid, mytn_profil( $uid )['uroven'] ),
+		'statistika' => mytn_karta_statistika( $uid ),
 		'vyzvy'   => mytn_vyzvy( $uid, (int) round( microtime( true ) * 1000 ) ),
 		'stat'    => array( 'rus' => (object) $s['rus'] ) + $s,
 		'hod'     => (int) round( (float) $wpdb->get_var( $wpdb->prepare( "SELECT AVG(NULLIF(hod, 0)) FROM $t WHERE user_id = %d AND stav = 'hotova'", $uid ) ) ), // phpcs:ignore WordPress.DB

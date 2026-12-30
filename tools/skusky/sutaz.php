@@ -54,6 +54,13 @@ over( 'rovnaký čas, vyhráva skorší dojazd', array( 'Hráč 1', 'Hráč 3' )
 $x  = jazda( 4, $s['kon'] - 3600000, 140, fn( $c, $r ) => array( $c, $r ) ); // dojazd až po skončení
 over( 'jazda dokončená po konci', true, $x['spolu'] < $c['spolu'] );
 over( 'najlepší čas súťaže', 'Hráč 1', mytn_sutaz_cfg( 1 )['naj']['meno'] );
+$poradie = fn() => array_map( fn( $r ) => array( $r['meno'], $r['cas'] ), mytn_pret_rebricek( 'ke-ba', 1 )['top'] );
+$pred = $poradie(); $moje = mytn_pret_rebricek( 'ke-ba', 3 )['poradie'];
+$wpdb->insert( 'wp_mytn_preteky', array( 'user_id' => 9, 'trat' => 'ke-ba', 'spolu' => 100, 'jazda' => 100, 'trest' => 0, 'kedy' => $t0 + 5000 ) );
+over( 'bez označenia by bol tester prvý', 'Hráč 9', mytn_sutaz_cfg( 1 )['naj']['meno'] );
+$OPT['mytn_testeri'] = array( 9, 10 );
+over( 'tester nie je v tabuľke a poradie ostatných sa nezmenilo', $pred, $poradie() ); over( 'poradie hráča', $moje, mytn_pret_rebricek( 'ke-ba', 3 )['poradie'] ); over( 'tabuľka nie je prázdna', true, count( $pred ) > 1 );
+over( 'tester nevedie súťaž', 'Hráč 1', mytn_sutaz_cfg( 1 )['naj']['meno'] );
 $eur = fn( $u ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $id1 = (int) mytn_sutaz_prvy( $s )->id; $OPT['mytn_sutaz'] = array( 'von' => array( $id1 ) );
 over( 'vyradená jazda', 'Hráč 3', mytn_sutaz_cfg( 1 )['naj']['meno'] ); unset( $OPT['mytn_sutaz'] );

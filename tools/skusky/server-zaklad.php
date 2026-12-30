@@ -40,7 +40,7 @@ $wpdb->query( 'CREATE TABLE wp_options (option_name TEXT PRIMARY KEY, option_val
 function dbDelta( $q ) { global $wpdb; $q = is_array( $q ) ? $q : array( $q ); foreach ( $q as $s ) { $s = preg_replace( array( '/\bbigint\(\d+\) unsigned NOT NULL AUTO_INCREMENT/', '/,\s*PRIMARY KEY\s+\(id\)/', '/,\s*(UNIQUE )?KEY [^\n]*?\)(?=,|\s*\n)/', '/unsigned/' ), array( 'integer PRIMARY KEY AUTOINCREMENT', '', '', '' ), $s ); $wpdb->query( $s ); } }
 function get_option( $k, $d = false ) { global $OPT, $wpdb; return $OPT[ $k ] ?? ( str_starts_with( $k, 'mytn_sutaz_v_' ) ? $wpdb->get_var( "SELECT option_value FROM wp_options WHERE option_name = '$k'" ) : null ) ?? $d; }
 function update_option( $k, $v ) { global $OPT; $OPT[ $k ] = $v; return true; }
-function get_user_meta( $u, $k = '', $s = false ) { global $META; return $META[ $u ][ $k ] ?? ( $s ? '' : array() ); }
+function get_user_meta( $u, $k = '', $s = false ) { global $META; if ( '' === $k ) { return array_map( fn( $v ) => array( $v ), $META[ $u ] ?? array() ); } return $META[ $u ][ $k ] ?? ( $s ? '' : array() ); }
 function update_user_meta( $u, $k, $v ) { global $META; $META[ $u ][ $k ] = $v; return true; }
 function delete_user_meta( $u, $k ) { global $META; $j = isset( $META[ $u ][ $k ] ); unset( $META[ $u ][ $k ] ); return $j; }
 function get_transient( $k ) { global $TR; return $TR[ $k ] ?? false; }
@@ -65,7 +65,7 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky sutaz karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {
