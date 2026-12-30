@@ -1,7 +1,7 @@
 // Cestná premávka podľa mapy: autá na cestách okolo vlaku, závory a výstražníky na priecestiach, čakajúce kolóny.
 import * as THREE from 'three';
 import { Builder } from './build.js';
-import { stlpik, rameno, skrina, odstup, skupiny, povrch as vyskaCesty, LAMPY, OS, RZ } from './priecestie.js';
+import { stlpik, kriz, rameno, skrina, odstup, skupiny, povrch as vyskaCesty, LAMPY, OS, RZ } from './priecestie.js';
 import { textMat } from './world.js';
 import { Flota, DRUHY, FARBY } from './auta.js';
 import { pred, zad, TAH } from './vozidla.js';
@@ -65,7 +65,7 @@ export class Premavka {
   crossings() {
     if (this.gn === this.world.crossings.length) return; this.gn = this.world.crossings.length; for (const g of this.groups) this.scene.remove(g.G); this.groups = []; const L = skupiny(this.world.crossings.filter((x) => !x.track), this.net);
     for (const m of L) { const a = m[0];
-      const u = a.u, x = m.reduce((s, q) => s + q.x, 0) / m.length, z = m.reduce((s, q) => s + q.z, 0) / m.length, y = m.reduce((s, q) => s + q.y, 0) / m.length, pr = m.map((q) => (q.x - x) * u[0] + (q.z - z) * u[1]); this.groups.push({ m, u, x, z, y, a: Math.min(...pr), b: Math.max(...pr), w: a.w, bar: m.some((q) => q.bar), k: 0, closed: false, sk: Math.max(0.45, Math.min(...m.map((q) => { const t = this.net.at(q.e, q.s); return Math.abs(-t.tx * u[1] + t.tz * u[0]); }))) }); }
+      const u = a.u, x = m.reduce((s, q) => s + q.x, 0) / m.length, z = m.reduce((s, q) => s + q.z, 0) / m.length, y = m.reduce((s, q) => s + q.y, 0) / m.length, pr = m.map((q) => (q.x - x) * u[0] + (q.z - z) * u[1]); this.groups.push({ m, u, x, z, y, a: Math.min(...pr), b: Math.max(...pr), w: a.w, bar: m.some((q) => q.bar), bez: !m.some((q) => q.bar) && m.some((q) => q.bez), k: 0, closed: false, sk: Math.max(0.45, Math.min(...m.map((q) => { const t = this.net.at(q.e, q.s); return Math.abs(-t.tx * u[1] + t.tz * u[0]); }))) }); }
     for (const g of this.groups) { const v = [-g.u[1], g.u[0]]; g.off = Math.max(...g.m.map((q) => odstup(g.w, Math.abs(q.n[0] * g.u[0] + q.n[1] * g.u[1]), q.n[0] * v[0] + q.n[1] * v[1]))); g.el = g.m.some((q) => this.net.edges[q.e].el); }
     this.keys = '';
   }
@@ -73,7 +73,8 @@ export class Premavka {
     const G = g.G = new THREE.Group(); G.position.set(g.x, g.y, g.z); g.arms = []; g.lamps = []; g.al = []; const v = [-g.u[1], g.u[0]], mt = this.world.m.stat, el = g.el !== false, off = g.off || 4.6, side = g.w / 2 + 0.95, sn = (o, tien = true) => { o.castShadow = tien; o.receiveShadow = true; return o; };
     const povrch = (x, z) => (g.m.length ? vyskaCesty(g.m, this.world.land, g.x + x, g.z + z)[0] - g.y : -0.02);
     for (const s of [-1, 1]) { const o = (s < 0 ? g.a : g.b) + s * off, px = g.u[0] * o - v[0] * side * s, pz = g.u[1] * o - v[1] * side * s; if (this.net.near(g.x + px, g.z + pz, 4) < 2.2) continue;
-      const Q = new THREE.Group(); Q.position.set(px, povrch(px, pz), pz); Q.rotation.y = Math.atan2(g.u[0] * s, g.u[1] * s); G.add(Q); Q.add(sn(new THREE.Mesh(this.tvar('st' + (g.bar ? 1 : 0) + (el ? 1 : 0), () => stlpik(g.bar, el)), mt)));
+      const Q = new THREE.Group(); Q.position.set(px, povrch(px, pz), pz); Q.rotation.y = Math.atan2(g.u[0] * s, g.u[1] * s); G.add(Q); Q.add(sn(new THREE.Mesh(this.tvar('st' + (g.bar ? 1 : g.bez ? 2 : 0) + (el ? 1 : 0), () => (g.bez ? kriz(el) : stlpik(g.bar, el))), mt)));
+      if (g.bez) continue; // nezabezpečené priecestie: len výstražný kríž, bez svetiel a zvonenia
       const tab = new THREE.Mesh(this.tvar('tab', () => new THREE.PlaneGeometry(0.76, 0.17)), this.tm || (this.tm = textMat('POZOR VLAK', { bg: '#b81f24', fg: '#ffffff', w: 512, h: 114 }))); tab.position.set(0, 1.86, 0.14); Q.add(tab, sn(new THREE.Mesh(this.tvar('tabz', () => { const b = new Builder(); return b.box(0, 1.86, 0.1, 0.8, 0.21, 0.05, 0xf1f0ea).build(); }), mt), false));
       for (const [x, y] of LAMPY) { const l = new THREE.Mesh(this.lampG, this.off), z = new THREE.Mesh(this.tvar('ziara', () => new THREE.CircleGeometry(0.21, 20)), this.ziara); l.position.set(x, y, 0.17); z.position.set(0, 0, 0.012); z.visible = false; l.add(z); g.lamps.push(l); Q.add(l); }
       if (g.bar) { const L = Math.round((g.w <= 6.6 ? side + g.w / 2 + 0.1 : side + 0.35) * 2) / 2, [ga, gl] = this.tvar('r' + L, () => rameno(L)), R = new THREE.Group(), al = new THREE.Mesh(gl, this.armOff); R.position.set(0, OS, RZ); R.add(sn(new THREE.Mesh(ga, mt)), al); g.arms.push([R, 1]); g.al.push(al); Q.add(R); }
@@ -87,7 +88,7 @@ export class Premavka {
       const D = Math.hypot(g.x - cam.x, g.z - cam.z); if (D > 2200) { if (g.G) { this.scene.remove(g.G); g.G = null; } g.closed = false; g.k = 0; continue; } const nove = !g.G; if (nove) this.gear(g);
       let near = 1e9, ai = false; for (const x of g.m) { const p = path.get(x.e); if (p) { const d = p.d0 + (x.s - p.from) * p.sign; if (d > -2) near = Math.min(near, d); } } for (const x of tr.ext || []) for (const y of g.m) { const p = x.path.get(y.e); if (p && x.v > 0.6) { const d = p.d0 + (y.s - p.from) * p.sign; if (d > -2 && d < Math.max(120, x.v * 34)) ai = true; } } const on = veh.some((q) => Math.hypot(q[0] - g.x, q[1] - g.z) < q[2] + (g.b - g.a));
       let want = on || ai || (near < 1e8 && (v > 0.6 ? near < Math.max(120, v * 34) : near < (g.closed ? 260 : 45))); if (g.rucne) want = on || ai || g.rucne === 2; /* závory nejdú, autá zastavuje pracovník (src/trat-ulohy.js) */ if (want && !g.closed) { g.closed = true; this.queue(g, cam, nove); } else if (!want && g.closed) g.closed = false;
-      g.k += Math.max(-dt / 5, Math.min(dt / 7, (g.closed && !g.rucne ? 1 : 0) - g.k)); const e = g.k * g.k * (3 - 2 * g.k); for (const [A] of g.arms) A.rotation.z = -(1 - e) * 1.45; const bl = (g.closed && !g.rucne) || g.k > 0.05, ph = Math.floor(this.t * 1.9) % 2; g.lamps.forEach((l, i) => { const z = bl && i % 2 === ph; l.material = z ? this.red : this.off; l.children[0].visible = z; }); for (const l of g.al) l.material = bl ? this.red : this.armOff; if (bl && D < 110 && (1 - D / 110) ** 2 > (bell || 0)) { bell = (1 - D / 110) ** 2; this.gb = g; }
+      g.k += Math.max(-dt / 5, Math.min(dt / 7, (g.closed && !g.rucne ? 1 : 0) - g.k)); const e = g.k * g.k * (3 - 2 * g.k); for (const [A] of g.arms) A.rotation.z = -(1 - e) * 1.45; const bl = (g.closed && !g.rucne) || g.k > 0.05, ph = Math.floor(this.t * 1.9) % 2; g.lamps.forEach((l, i) => { const z = bl && i % 2 === ph; l.material = z ? this.red : this.off; l.children[0].visible = z; }); for (const l of g.al) l.material = bl ? this.red : this.armOff; if (bl && !g.bez && D < 110 && (1 - D / 110) ** 2 > (bell || 0)) { bell = (1 - D / 110) ** 2; this.gb = g; }
     }
     if (bell && (this.bt = (this.bt || 0) + dt) > 0.52) { this.bt = 0; let smer = 0, vpred = 0.5, w = 0; const g = this.gb, t = performance.now(); if (this.oko) { const M = this.oko.matrixWorld.elements, p = this.oko.position, x = g.x - p.x, z = g.z - p.z, D = Math.hypot(x, z); smer = Math.max(-1, Math.min(1, (x * M[0] + z * M[2]) / Math.max(5, D))); vpred = -(x * M[8] + z * M[10]) / Math.max(5, D); if (this.zg === g && t - this.zt < 1500) w = Math.max(-60, Math.min(60, (D - this.zd) / (t - this.zt) * 1000)); this.zd = D; } this.zg = g; this.zt = t; this.snd.bell(bell * 0.6, smer, 340 / (340 + w), vpred); }
   }
