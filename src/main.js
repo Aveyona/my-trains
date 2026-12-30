@@ -1035,6 +1035,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const spoluhr = new Spoluhraci({ S, scene, net, ces: cestujuci, center, cam, look, vlak, ai, spr, peso: () => peso, online: () => online, ja: () => (CFG.hrac && CFG.hrac.id) || 0, loco: () => loco, cab: () => cab, diel: () => diel() });
   /** šoférovanie auta a jazda taxíkom; samotná jazda je v assets/auto.js a stiahne sa až po nastúpení */
   const sofer = new Sofer({ S, cfg: CFG.auto, uid: CFG.hrac ? CFG.hrac.id : 0, meno: CFG.hrac ? CFG.hrac.meno : '', app, ui, scene, net, land, world, cars, okolie, parkovanie: () => parkovanie, ces: cestujuci, cam, look, center, snd, touch, esc, get volby() { return volby; }, peso: () => peso, online: () => online, ploty: () => okolie.ploty(), toast: (t, c) => toast(t, c), klaves: (k) => kl.prve(k), odomkni: () => odomkni(), mysou: () => mysou(), zmena: () => { mysou(); hud(); }, vrak: (id) => !!(zrazkyV.jeVrak && zrazkyV.jeVrak(id)), zamknute: () => !!(S.havaria || S.sleduj || podV.on || trenazer.on),
+    presunBod: (x, y) => pesObnov({ x, y, v: net.raw.h0 + 1e3, a: 0 }),
     /** hráč sa ocitne na nástupišti stanice i */
     presun: async (i) => { const s = net.stations[i]; await pesObnov({ x: s.lon / 1e7, y: s.lat / 1e7, v: 0, a: 0, vn: 1 }); if (online) online.skor(); } });
   zrazkyV.h.autaHracov = () => sofer.preZrazky(); zrazkyV.h.autoKoniec = (o) => sofer.zrazka(o);
