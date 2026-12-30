@@ -66,6 +66,14 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.574.0', '30. 12. 2026', 'Nový rušeň 742.6: Kocúr po prestavbe s vyššou kabínou, novým pultom s obrazovkami a motorom Caterpillar 1 000 kW. Zvuk motorov rušňov 754, 750, 757 a 753 podľa skutočných nahrávok.' ),
+		array( '0.573.0', '30. 12. 2026', 'Spoľahlivejšie načítanie: keď server odmietne súbor mapy, hra ho skúsi znova.' ),
+		array( '0.572.0', '30. 12. 2026', 'V hlavnom menu vidíš troch najlepších a najaktívnejších rušňovodičov, na karte pribudla tvoja štatistika. Správca má v My Trains novú stránku Štatistika.' ),
+		array( '0.571.0', '30. 12. 2026', 'Trať bez zostávajúcich zlomov: vyhladených ďalších 124 miest, najmä pri Čiernej nad Tisou, Hutníkoch a Trenčíne. Diaľnica v Skalitom a cesty pri Prístavnom moste v Bratislave plynule nadväzujú na mosty.' ),
+		array( '0.570.0', '30. 12. 2026', 'Riadenie premávky: automatickému vlaku zmeníš koľaj v stanici, ak je voľná, a riadiť môže naraz viac výpravcov, každý svoju stanicu. Začne to fungovať po obnove servera premávky.' ),
+		array( '0.569.0', '30. 12. 2026', 'Po načítaní je hra hneď plynulejšia, vzdialená krajina sa dopĺňa postupne. Vozidlá v depe sú prázdne, bez rušňovodiča aj cestujúcich, v obchode aj medzi vlastnými.' ),
+		array( '0.568.0', '30. 12. 2026', 'Nové húkačky: hlboký a vysoký tón zvlášť, pri starých rušňoch podľa skutočných nahrávok radov 754 a 363. Dvakrát rýchlo za sebou stlačená húkačka zahrá vysoký tón. Húkačka má aj vysoký tón (čiarka) a píšťalu (bodka). Nahrané hlásenia vo vysielačke znejú ako z malého reproduktora.' ),
+		array( '0.567.0', '30. 12. 2026', 'Obsadená stanica: prázdny vlak iného hráča môžeš prevziať, vodiča požiadať o prisadnutie.' ),
 		array( '0.566.0', '30. 12. 2026', 'Päť nových rušňov Vectron 193 s vlastnou kresbou slovenských hôr: Kriváň, Lomnický štít, Gerlachovský štít, Vršatec a Veľký Rozsutec. Pôvodný Vectron 383 ostáva.' ),
 		array( '0.565.0', '30. 12. 2026', 'Skúšobné účty na skúšanie hry. Ďalší nakladací stroj príde po koľaji, pri vlaku sa už nezjaví.' ),
 		array( '0.564.0', '30. 12. 2026', 'Riadenie premávky: v koľajovom pláne stanice postavíš ťuknutím na dve koľaje celú vlakovú cestu. Vidno návestidlá s číslami, vlaky na svojej koľaji a komu patrí obsadená koľaj. Výhybka pod vlakom ani v postavenej ceste sa neprestaví a po 3 minútach bez vlaku sa vráti automatike. Na mobile je plán na celú obrazovku.' ),
