@@ -74,6 +74,7 @@ export class Menu {
   karta(k) { this.el.querySelectorAll('[data-kar]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kar === k))); this.el.querySelectorAll('[data-k2]').forEach((b) => { b.hidden = b.dataset.k2 !== k; }); this.el.querySelector('[data-dole=graf]').hidden = k !== 'graf'; if (k === 'upo' && this.h.upo) this.h.upo(); }
   /** '' = úvod: na počítači vidno aj Hrať, na mobile len zoznam ponúk */
   otvor(s) {
+    { const V = this.el.querySelector('nav [data-str=vycvik]'), H = this.el.querySelector('nav [data-str=hrat]'), ma = this.h.maVycvik && this.h.maVycvik(); if (ma !== (V.previousElementSibling === H)) { if (ma) H.after(V); else H.before(V); } } // kto ešte nemá výcvik, má ho v ponuke prvý, ostatní druhý
     if (this.chyta) this.chyt(null); this.str = s; if (s !== 'karta') this.h.zavriKartu(); this.el.dataset.str = s; const v = s || 'hrat'; this.el.querySelectorAll('section').forEach((e) => { e.classList.toggle('on', e.dataset.s === v); if (e.dataset.s === v) e.scrollTop = 0; });
     this.el.querySelectorAll('nav [data-str]').forEach((b) => { if (b.dataset.str === (v === 'vlak' ? 'hrat' : v)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); if (this.h.zmena) this.h.zmena(s);
   }
