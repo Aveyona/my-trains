@@ -60,7 +60,7 @@ foreach ( array( 'add_action', 'add_filter', 'add_shortcode', 'register_activati
 function wp_slash( $x ) { return $x; }
 if ( ! function_exists( 'wp_salt' ) ) { eval( 'function wp_salt() { return "skuska"; }' ); }
 function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
-function apply_filters( $k, $v ) { return $v; }
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $k, $v ) { return $v; } }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
