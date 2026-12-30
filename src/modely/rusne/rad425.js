@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { plast, zhusti, okolo, sklo, plocha, lano } from './plast.js';
 import { K as S } from './rad75x.js';
+import { K as SE } from './rad36x.js';
 import { pultu, sedadlo } from './pultu.js';
 import { CI, CH, BG, RUB, obrys, stena, zaluzia, pisar, zloz } from './kapota.js';
 import { LM, HM } from '../vagony/materialy.js';
@@ -188,12 +189,12 @@ const n1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
 
 const B = {
   bat: { ...S.bat, popis: 'Otoč kľúčom RIADENIE, prvý prepínač vľavo na pulte. Rozsvietia sa obidve obrazovky a rádiostanica.' },
-  zb: { ...S.zb, popis: 'Prepínač ZBERAČ vľavo na pulte zdvihne zberač na streche vozňa A. Na pravej obrazovke vyskočí stĺpec TROLEJ na 1,5 kV.' },
+  zb: { ...SE.zb, popis: 'Prepínač ZBERAČ vľavo na pulte zdvihne zberač na streche vozňa A. Na pravej obrazovke vyskočí stĺpec TROLEJ na 1,5 kV.' },
   diag: { druh: 'skuska', prvok: 'klav', nazov: 'Kontrola hnacieho modulu', popis: 'Klikni na farebnú klávesnicu uprostred pultu. Počítač overí napätie 1,5 kV v troleji a pripraví meniče v module uprostred vlaku.', cas: 3 },
-  hv: { ...S.hv, popis: 'Zelené tlačidlo HV ZAP vľavo dole na pulte. Na pravej obrazovke sa rozsvieti HV a MENIČ.' },
+  hv: { ...SE.hv, popis: 'Zelené tlačidlo HV ZAP vľavo dole na pulte. Na pravej obrazovke sa rozsvieti HV a MENIČ.' },
   komp: { ...S.komp, popis: 'Prepínač KOMPRESOR vľavo na pulte. Počkaj, kým dolný tlakomer vpravo neukáže 9 barov.', cas: 8 },
   mirel: { ...S.mirel, popis: 'Klikni na červené číslice MIREL vpravo od jazdnej obrazovky. Prebehne skúška číslic, brzdy a húkačky.' },
-  vent: { ...S.vent, popis: 'Prepínač CHLADENIE vľavo na pulte. Chladia sa trakčné meniče v module medzi vozňami.' },
+  vent: { ...SE.vent, popis: 'Prepínač CHLADENIE vľavo na pulte. Chladia sa trakčné meniče v module medzi vozňami.' },
   brz: { ...S.brz, popis: 'Zabrzdi aspoň na 5 (S alebo páka s guľou vpravo) a počkaj na 2 bary v brzdovom valci.' },
   svet: { ...S.svet, popis: 'Prepínač SVETLÁ vľavo na pulte alebo kláves A.' }, vys: S.vys, nav: S.nav,
   smer: { ...S.smer, popis: 'Malú páčku SMER na pravom poli prestav vpred (alebo R).' },
