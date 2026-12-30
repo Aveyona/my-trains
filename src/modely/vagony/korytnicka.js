@@ -1,10 +1,15 @@
-// Vozne Korytničky, trať Ružomberok – Korytnica kúpele, rozchod 760 mm: drevený osobný vozeň z roku 1908 a krytý vozeň s debnami minerálnej vody.
-// Doložené je len to, že tu takéto vlaky jazdili (rok 1908 je otvorenie trate). Rozmery, farby a vnútro sú odhad podľa bežných dvojnápravových vozňov úzkorozchodných tratí z tých rokov.
+// Vozne Korytničky, trať Ružomberok – Korytnica kúpele, rozchod 760 mm: drevený osobný vozeň z roku 1908, krytý vozeň s debnami minerálnej vody a osobný vozeň Balm/u z roku 1965.
+// Pri prvých dvoch je doložené len to, že tu takéto vlaky jazdili (rok 1908 je otvorenie trate). Rozmery, farby a vnútro sú odhad podľa bežných dvojnápravových vozňov úzkorozchodných tratí z tých rokov.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { V } from './nakladne.js';
 import { nahoda } from './ludia.js';
 import { PMAT, koleso } from '../pancier.js';
+import { stena, obrys } from '../rusne/kapota.js';
+import { plocha, lano, sklo } from '../rusne/plast.js';
+import { podvozok } from '../rusne/t47.js';
+import { vonDvere, vnutDvere } from './dvere-jed.js';
+import { pohybDveri } from './dvere-von.js';
 
 const RK = 0.33, CI = 0x1d1f21, RAM = 0x2b2d2e, KOV = 0x8d8a80, MB = 0xa98a4a, PODL = 0x7a6246, DRV = 0xb58a55, DR2 = 0x8f673b, KREM = 0xe6dcc0;
 const tm = (c, k) => [16, 8, 0].reduce((a, s) => a | Math.min(255, Math.round(((c >> s) & 255) * k)) << s, 0);
@@ -78,7 +83,55 @@ function kryty() {
   for (const s of [-1, 1]) { const n0 = b.p.length / 3, x = s * (XN + 0.035), h = YN - FN - 0.06, y = FN + h / 2 + 0.01; for (let i = 0; i < 7; i++) b.box(x, y, -W + W * 2 * (i + 0.5) / 7, 0.03, h, W * 2 / 7 - 0.008, tm(HN, 0.96 + r() * 0.14)); for (const q of [-1, 0, 1]) b.box(x + s * 0.022, y + q * (h / 2 - 0.09), 0, 0.02, 0.09, 2 * W, T); for (const q of [-1, 1]) b.rod([x, YN - 0.02, q * 0.45], [x + s * 0.03, YN - 0.02, q * 0.45], 0.05, KOV, 12); b.box(x + s * 0.04, 1.62, -W + 0.14, 0.03, 0.2, 0.03, KOV); b.kryty.P.push({ n: b.p.length / 3 - n0, s, k: 1 }); }
   return b;
 }
+// ---- osobný vozeň Balm/u (ČKD Tatra, 1965–1966) ----
+// Doložené: 14,80 m cez spriahadlá, skriňa 14,00 m, otočné čapy 8,50 m, rázvor podvozku 1,35 m, 13,2 t, 50 km/h, 46 miest, dva oddiely s priečkou, predsiene s dverami na koncoch, zelená koženka, krémová s tmavočervenou. Vozne jazdili na trati Ružomberok – Korytnica.
+// Odhad: šírka a výška skrine, rozloženie sedadiel, záchod a kúrenie v predsieňach, kolesá 700 mm.
+const FB = 0.98, XB = 1.21, IB = 1.15, KB = 7, YB = 2.74, VB = 0.36, DVB = 6.4, HWB = 0.4, BK = 4.72, SED = [0.8, 2.35, 3.9], CB = { cer: 0x6f1f24, kre: 0xe8dcb9, str: 0xb0b4b4, ram: 0x2b2d2e, kz: 0x2f6a45, st: 0xddd3b4, lam: 0xb99a68 }, UB = 0.27;
+const DVK = () => ({ typ: 'zalam', X: XB, F: FB, y: [0.84, 2.6], hw: HWB, z: [-DVB, DVB], ok: [0.075, 0.325, 1.76, 2.44], tl: [HWB + 0.13, 0.03] });
+const okB = [...SED.flatMap((z) => [z, -z]).map((z) => [z - 0.55, z + 0.55, 1.74, 2.46, 0.07]), [4.84, 5.8, 1.74, 2.46, 0.07], [-5.8, -4.84, 1.74, 2.46, 0.07]], celoZ = (x) => KB - 0.16 * (x / XB) ** 2, okC = [-0.68, 0.68, 1.7, 2.46, 0.08];
+/** steny vozňa; von = 1 vonkajšok, −1 vnútro */
+function stenyB(b, sk, von, farba) {
+  const X = von > 0 ? XB : IB, d = von > 0 ? 0 : -0.06, Y = von > 0 ? [0.84, 1.6, YB] : [FB, 1.66, YB], c = [0, 1.8, 0]; for (const s of [-1, 1]) { const f = (u, y, o = 0) => [s * (X + o), y, u]; stena(b, f, -celoZ(XB) - d, celoZ(XB) + d, Y, okB, farba, c, von); for (const O of okB) { const P = obrys(O); if (von > 0) { lano(b, P.map(([u, y]) => f(u, y, 0.004)), 0.02, CB.kre, 6, true); lano(b, P.map(([u, y]) => f(u, y, 0.004)), 0.011, 0x1b1d1e, 5, true); sklo(P, (q) => plocha(sk, q.map(([u, y]) => f(u, y, -0.02)), 0xffffff, c)); } else lano(b, P.map(([u, y]) => f(u, y, -0.004)), 0.018, 0x9aa09c, 6, true); b.rod(f(O[0] + 0.04, 2.1, von * 0.002), f(O[1] - 0.04, 2.1, von * 0.002), 0.011, 0x9aa09c, 7); } }
+  for (const e of [-1, 1]) { const f = (u, y, o = 0) => [u, y, e * (celoZ(u) + d + o)], L = [-X, -0.95, okC[0], okC[1], 0.95, X]; for (let i = 1; i < L.length; i++) stena(b, f, L[i - 1], L[i], Y, i === 3 ? [okC] : [], farba, c, von); const P = obrys(okC); lano(b, P.map(([u, y]) => f(u, y, von * 0.004)), 0.02, von > 0 ? 0x1b1d1e : 0x9aa09c, 6, true); if (von > 0) sklo(P, (q) => plocha(sk, q.map(([u, y]) => f(u, y, -0.02)), 0xffffff, c)); }
+}
+function balmVon() {
+  const b = new Builder(), sk = new Builder(), T = tm(CB.cer, 0.7); ramUzky(b, 14.8, KB - 0.2, 0, XB - 0.1, 0.84); stenyB(b, sk, 1, (y) => (y < 1.6 ? CB.cer : CB.kre));
+  for (const s of [-1, 1]) { // spodné kryty s výrezmi nad podvozkami, linka pod oknami, krídla dverí, stupienky, madlá
+    b.box(s * (XB - 0.02), 0.72, 0, 0.03, 0.26, 5.6, CB.cer).box(s * (XB + 0.004), 0.85, 0, 0.012, 0.02, 2 * KB - 0.5, T); for (const [z0, z1] of [[-5.85, 5.85]]) b.box(s * (XB + 0.003), 1.5, (z0 + z1) / 2, 0.006, 0.018, z1 - z0, CB.kre); for (const z of [-1.6, 1.6]) b.box(s * (XB - 0.004), 0.72, z, 0.01, 0.22, 0.01, T);
+    for (const e of [-1, 1]) { const z = e * DVB, x = s * (XB + 0.005); for (const q of [-1, 1]) { const P = (a, c, y0, y1) => { for (const [u, v, col] of [[y0, Math.min(y1, 1.6), CB.cer], [Math.max(y0, 1.6), y1, CB.kre]]) if (v > u) b.box(x, (u + v) / 2, z + q * (a + c) / 2, 0.014, v - u, c - a, col); }; P(0.006, HWB - 0.004, 0.84, 1.76); P(0.006, HWB - 0.004, 2.44, 2.59); P(0.006, 0.075, 1.76, 2.44); P(0.325, HWB - 0.004, 1.76, 2.44); }
+      for (const y of [0.36, 0.62]) b.box(s * (XB - 0.1), y, z, 0.24, 0.025, 0.72, 0x3a3d3e); for (const q of [-0.36, 0.36]) b.box(s * (XB - 0.02), 0.6, z + q, 0.04, 0.52, 0.02, CI); for (const q of [-0.5, 0.5]) b.rod([s * (XB + 0.045), 1.25, z + q], [s * (XB + 0.045), 2.0, z + q], 0.013, 0xd3d6d4, 8).rod([s * XB, 1.27, z + q], [s * (XB + 0.045), 1.27, z + q], 0.01, 0xd3d6d4, 6).rod([s * XB, 1.98, z + q], [s * (XB + 0.045), 1.98, z + q], 0.01, 0xd3d6d4, 6); }
+    b.box(s * 0.82, 0.62, -1.4, 0.5, 0.4, 1.2, 0x3a3e40).rod([s * 0.8, 0.6, 0.5], [s * 0.8, 0.6, 1.7], 0.19, 0x43484b, 20); }
+  for (const e of [-1, 1]) { for (const s of [-1, 1]) { const x = s * 0.86, z = e * celoZ(0.86); b.rod([x, 1.36, z - e * 0.03], [x, 1.36, z + e * 0.035], 0.085, 0x8d9294, 22).rod([x, 1.36, z + e * 0.035], [x, 1.36, z + e * 0.045], 0.07, 0x7d1512, 20); lano(b, [[x * 0.4, 0.86, e * 6.98], [x * 0.4, 0.76, e * 7.12], [x * 0.42, 0.48, e * 7.14]], 0.022, CI, 7); } b.box(0, 0.97, e * (KB - 0.03), 1.9, 0.05, 0.05, T); }
+  strecha(b, XB + 0.02, YB, VB, KB - 0.03, CB.str, 0x9b8763, 16); for (const e of [-1, 1]) stit(b, XB, YB - 0.01, YB, VB, e * (KB - 0.06), CB.kre, 16); for (const z of [-5.3, -3.1, -1.6, 0, 1.6, 3.1, 5.3]) b.rod([0, YB + VB, z], [0, YB + VB + 0.08, z], 0.07, 0x8d9294, 14).rod([0, YB + VB + 0.08, z], [0, YB + VB + 0.11, z], 0.13, 0x8d9294, 18);
+  b.rod([-0.7, YB + 0.2, 5.0], [-0.7, YB + 0.5, 5.0], 0.045, 0x33373a, 12); vonDvere(b, sk, DVK()); return { telo: pohybDveri(b.build(), b), sklo: sk.build(), dvere: b.dvd };
+}
+function sedackaB(b, S, s, z, d, hr) { // dvojsedadlo zo zelenej koženky s chrómovou rúrkou v rohu operadla
+  const x = s * (IB + UB) / 2 + s * 0.005, w = IB - UB - 0.02; if (hr) return b.box(x, FB + 0.41, z + d * 0.28, w, 0.12, 0.48, CB.kz).box(x, FB + 0.81, z + d * 0.06, w, 0.72, 0.08, CB.kz, 0, -d * 0.08); b.box(x, FB + 0.41, z + d * 0.26, w, 0.12, 0.44, CB.kz).rod([x - w / 2, FB + 0.41, z + d * 0.47], [x + w / 2, FB + 0.41, z + d * 0.47], 0.055, CB.kz, 12).box(x, FB + 0.8, z + d * 0.06, w, 0.68, 0.07, CB.kz, 0, -d * 0.08).rod([x - w / 2, FB + 1.13, z + d * 0.035], [x + w / 2, FB + 1.13, z + d * 0.035], 0.042, CB.kz, 12).box(x, FB + 0.8, z + d * 0.095, 0.012, 0.6, 0.008, tm(CB.kz, 0.75), 0, -d * 0.08).box(x, FB + 0.475, z + d * 0.26, 0.012, 0.004, 0.42, tm(CB.kz, 0.75)).box(x, FB + 0.18, z + d * 0.2, w - 0.12, 0.34, 0.05, 0x55595b);
+  const k = s * (UB + 0.01); b.rod([k, FB + 0.75, z + d * 0.05], [k, FB + 1.24, z + d * 0.04], 0.012, CH2, 9).rod([k, FB + 1.24, z + d * 0.04], [k + s * 0.13, FB + 1.24, z + d * 0.04], 0.012, CH2, 9).rod([k + s * 0.13, FB + 1.24, z + d * 0.04], [k + s * 0.13, FB + 1.12, z + d * 0.04], 0.012, CH2, 9); for (const u of [0.25, 0.75]) S.push({ x: s * (UB + w * u), z: z + d * 0.27, y: FB, ry: d > 0 ? Math.PI : 0 });
+}
+const CH2 = 0xc9cdcf;
+/** hr = 1: jednoduchšie vnútro na pohľad zvonku cez okná */
+function balmDnu(hr = 0) {
+  const b = new Builder(), S = [], PR = (z, W0 = IB) => { for (const s of [-1, 1]) { for (const [y0, y1, q] of [[FB, 1.66, CB.lam], [1.66, 1.76, CB.st], [2.44, YB, CB.st]]) b.box(s * (W0 + 0.36) / 2, (y0 + y1) / 2, z, W0 - 0.36, y1 - y0, 0.04, q); for (const x of [0.4, W0 - 0.04]) b.box(s * x, 2.1, z, 0.08, 0.7, 0.04, CB.st); b.box(s * 0.36, (FB + 2.62) / 2, z, 0.03, 2.62 - FB, 0.06, 0x9aa09c); } b.box(0, 2.68, z, 0.76, 0.14, 0.04, CB.st).box(0, 2.62, z, 0.74, 0.03, 0.06, 0x9aa09c); stit(b, IB, YB, YB, VB - 0.03, z, CB.st, 16); };
+  stenyB(b, b, -1, (y) => (y < 1.66 ? CB.lam : CB.st)); b.box(0, FB - 0.01, 0, 2 * IB, 0.02, 2 * KB - 0.3, 0x5a4a3c).box(0, FB + 0.001, 0, 0.5, 0.004, 2 * KB - 0.4, 0x45413c); strecha(b, IB + 0.03, YB, VB - 0.03, KB - 0.1, null, CB.st, 16); for (const z of [-BK, 0, BK]) PR(z);
+  for (const s of [-1, 1]) { b.box(s * (IB - 0.012), 1.66, 0, 0.03, 0.035, 11.5, 0x9aa09c).box(s * (IB - 0.06), FB + 0.09, 0, 0.12, 0.16, 9.3, 0x8d9490).rod([s * (IB - 0.005), YB + 0.005, -KB + 0.12], [s * (IB - 0.005), YB + 0.005, KB - 0.12], 0.022, 0x9aa09c, hr ? 5 : 8); if (!hr) for (let z = -4.6; z < 4.7; z += 0.31) if (Math.abs(z) > 0.1) b.box(s * (IB - 0.123), FB + 0.1, z, 0.006, 0.06, 0.2, 0x3a3e40); // teplovzdušný kanál pri stene
+    for (const e of [-1, 1]) { for (const o of hr ? [0.32] : [0.05, 0.14, 0.23, 0.32]) b.rod([s * (IB - o), 2.58, e * 0.06], [s * (IB - o), 2.58, e * (BK - 0.04)], o > 0.3 ? 0.013 : 0.008, CH2, 8); for (const z of [0.1, 1.575, 3.125, 4.6]) b.rod([s * IB, 2.5, e * z], [s * (IB - 0.33), 2.58, e * z], 0.011, 0x8d9490, 7);
+      for (const k of SED) { const z = e * k; b.box(s * (IB - 0.17), FB + 0.72, z, 0.32, 0.025, 0.44, CB.lam).box(s * (IB - 0.17), FB + 0.72, z, 0.335, 0.014, 0.455, 0x9aa09c).rod([s * (IB - 0.02), FB + 0.5, z], [s * (IB - 0.26), FB + 0.7, z], 0.011, 0x8d9490, 7); for (const q of [-0.6, 0.6]) b.box(s * (IB - 0.02), 2.1, z + q, 0.03, 0.74, 0.07, CB.kre); for (const d of [1, -1]) if (!(s > 0 && e > 0 && k > 3.5 && d < 0)) sedackaB(b, S, s, z - d * 0.76, d, hr); } } }
+  // predsiene: vpredu záchod, vzadu skriňa kúrenia a ručná brzda
+  { const x1 = -0.3, z0 = -5.82, z1 = -4.76, y = 2.72; b.box((x1 - IB) / 2, (FB + y) / 2, z0, IB + x1, y - FB, 0.03, CB.st).box(x1, (FB + y) / 2, (z0 + z1) / 2, 0.03, y - FB, z1 - z0, CB.st).box(x1 + 0.018, (FB + 2.55) / 2, -5.28, 0.012, 2.55 - FB, 0.66, CB.lam).box(x1 + 0.035, FB + 0.98, -5.54, 0.03, 0.12, 0.03, 0x33373a).box(x1 + 0.027, 2.3, -5.28, 0.006, 0.1, 0.24, 0xf0eee3); for (const [u, w] of [[-0.05, 0.012], [0.05, 0.012]]) b.box(x1 + 0.031, 2.3, -5.28 + u, 0.004, 0.06, w * 2, 0x2a4f8a);
+    b.box(0.74, FB + 0.8, 5.28, 0.8, 1.6, 0.9, 0x8d9490).box(0.335, FB + 0.9, 5.28, 0.012, 1.3, 0.78, 0x9ca39f).box(0.325, FB + 0.95, 5.0, 0.02, 0.12, 0.03, 0x33373a); for (let i = 0; i < 7; i++) b.box(0.326, FB + 0.36 + i * 0.045, 5.28, 0.006, 0.02, 0.6, 0x3a3e40); b.rod([0.74, FB + 1.6, 5.28], [0.74, YB + 0.18, 5.28], 0.08, 0x8d9490, 16);
+    const zk = 6.72; b.rod([-0.86, FB, zk], [-0.86, FB + 0.95, zk], 0.02, CI, 10).geo(new THREE.TorusGeometry(0.14, 0.012, 8, 24).rotateX(Math.PI / 2), 0x7a2a22, new THREE.Matrix4().makeTranslation(-0.86, FB + 0.96, zk)); for (let i = 0; i < 3; i++) { const a = i * 2.094; b.rod([-0.86, FB + 0.96, zk], [-0.86 + Math.cos(a) * 0.14, FB + 0.96, zk + Math.sin(a) * 0.14], 0.007, 0x7a2a22, 6); } }
+  for (const [z, l] of ZIARB) b.box(0, YB + VB - 0.06, z, 0.16, 0.05, l + 0.1, 0xb9bdbb); return { b, S };
+}
+const ZIARB = [[-5.8, 0.6], [-3.5, 1.1], [-1.3, 1.1], [1.3, 1.1], [3.5, 1.1], [5.8, 0.6]];
+const balm = {
+  id: 'KBA', nazov: 'Osobný vozeň Balm/u Korytničky z roku 1965', napis: ['', ''], obsad: 0.6, zad: [[-0.36, 0.36], [-0.36, 0.36]], bezPrechodu: 1, priecky: [], wc: [], dvere: [-DVB, DVB], F: FB, sirka: XB, chodba: [], rozchod: 760,
+  podlaha: (x, z) => { const a = Math.abs(z), ax = Math.abs(x); if (a > 6.7) return null; if (a < BK + 0.16) return ax < 0.17 || (SED.some((k) => Math.abs(a - k) < 0.14) && ax < 0.8) ? FB : null; if (a > 5.98) return ax < 1.0 && !(z > 6.45 && x < -0.55) ? FB : null; return (z < 0 ? x > -0.12 && x < 0.95 : x < 0.14 && x > -0.95) ? FB : null; },
+  os: [[-6.3, 0.2, FB], [6.3, -0.1, FB]], podv: () => podvozok(0.675, 0.35, 0), roz: { len: 14.8, bogie: 4.25, wheel: 0.35, mass: 13200, bv: 19 }, exterier: balmVon, interier() { const { b, S } = balmDnu(); return { b: { build() { const g = vnutDvere(b, DVK()).build(); g.userData.hrube = vnutDvere(balmDnu(1).b, DVK()).build(); return g; } }, S }; },
+  svetla() { const b = new Builder(); for (const [z, l] of ZIARB) b.box(0, YB + VB - 0.09, z, 0.11, 0.015, l, 0xfdf6e2); return b.build(); },
+  texty: [['2', 0.24, 1.3, 5.3, '#ece2c4', XB + 0.008], ['2', 0.24, 1.3, -5.3, '#ece2c4', XB + 0.008], ['Balm/u', 0.13, 1.28, 0, '#ece2c4', XB + 0.008], ['13,2 t   46 miest   760 mm', 0.07, 1.02, 0, '#ece2c4', XB + 0.008]], odmena: true, lenKupa: true, zisk: 'Kúpiť sa nedá, jazdí na Korytničke.',
+};
 export const KORYTNICKA = {
-  KOB: osobny,
+  KOB: osobny, KBA: balm,
   KOZ: { ...V('KOZ', 'Krytý vozeň Korytničky na minerálnu vodu', '', LN, 1.5, 11500, kryty), tara: 4800, podv: uzkeKolesa, rozchod: 760, roz: { len: LN, bogie: 1.5, wheel: RK, mass: 11500, bv: 9 }, sirka: XN, napis: ['', ''], texty: [['760 mm', 0.1, 1.2, 2.2, '#e9e0cc', XN + 0.004], ['7 t', 0.13, 1.4, 2.2, '#e9e0cc', XN + 0.004]], odmena: true, lenKupa: true, zisk: 'Kúpiť sa nedá, jazdí na Korytničke.' },
 };
