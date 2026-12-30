@@ -7,7 +7,10 @@ $META = json_decode( (string) @file_get_contents( $argv[1] ), true ) ?: array();
 foreach ( array( 80, 85, 90 ) as $b ) {
 	$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'druh' => 'osobak', 'zac' => 1, 'ciel' => 2, 'km' => 30, 'stav' => 'hotova', 'hod' => $b, 'data' => '', 'gvd' => 0 ) );
 }
+$OPT['mytn_vycvik_nast']['kolok'] = 66;
+
 $b = json_decode( file_get_contents( 'php://stdin' ), true );
+if ( 'kolok' === ( $b['akcia'] ?? '' ) ) { mytn_pripis( 1, 0, 100000, 0, false, 'vypravca', false ); }
 if ( 'skuska-hodnot' === $b['akcia'] ) { // skúšobná jazda sa v skúške neodjazdí, vyhodnotí sa jej výsledok
 	$r = mytn_vycvik_po( 1, (object) array( 'druh' => 'osobak', 'km' => 24, 'start' => mytn_vycvik_teraz() + 1 ), array( 'b' => 92, 'c' => array( 'presnost' => 8 ) ), 5, array( 'ob' => 'narocna' ) );
 } else {

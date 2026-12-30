@@ -7,7 +7,7 @@ require __DIR__ . '/server-zaklad.php';
 foreach ( $INIT[10] as $f ) { if ( 'misie-editor.php' === basename( ( new ReflectionFunction( $f ) )->getFileName() ) ) { $f(); } } // pridá pripravené sady misií
 $V = mytn_misie_moje()['hlavne'];
 $K = array_filter( $V, fn( $m ) => $m['kroky'] );
-over( 'misie s krokmi v pripravenej sade', array(), array_diff( array( 'hzenich', 'hobraz1', 'hzoo001', 'htrafo1', 'hpripoj', 'hprvyde', 'hburka1', 'hzavory', 'hdarca1' ), array_keys( $K ) ) );
+over( 'misie s krokmi v pripravenej sade', array(), array_diff( array( 'hzenich', 'hobraz1', 'hzoo001', 'htrafo1', 'hpripoj', 'hprvyde', 'hburka1', 'hzavory', 'hdarca1', 'hvlakved', 'htatran1', 'hdievca1', 'hclovek1', 'hdymrus', 'huzovka1', 'hlavina', 'hujdeny1', 'htaska01', 'hiskry01', 'hkamene1', 'hkable01', 'hvyhybky', 'hspieva1' ), array_keys( $K ) ) );
 foreach ( $K as $k => $m ) { over( "$k: všetky úlohy existujú", count( $m['bocne'] ), count( mytn_misia_kroky( array( 'vl' => $k ) ) ) ); }
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
 $c = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
@@ -64,7 +64,7 @@ over( 'splnená sa nevynechá, nesplnená bonus zruší', array( 1, 2, 1 ), $n[1
 $n = jazda( 'hzenich', 'osobak', array(), 'normalna', 0, $U );
 over( 'bez jedinej splnenej úlohy bonus nie je', array( null, $a[1]['peniaze'] ), array( $n[1]['kroky'], $n[1]['peniaze'] ) );
 // variácie: každá má existujúce úlohy s porovnateľnou odmenou, server uzná kroky vybranej variácie a jazdu zaplatí ako základnú misiu
-$J = array( 'eur' => array( 'strom' => 500, 'priecestie' => 300, 'vyluka' => 300, 'presne' => 150, 'lekar' => 200 ), 'xp' => array( 'strom' => 180, 'priecestie' => 110, 'vyluka' => 110, 'presne' => 60, 'lekar' => 70 ) );
+$J = array( 'eur' => array_map( fn( $q ) => $q[1], MYTN_UDALOSTI ), 'xp' => array_map( fn( $q ) => $q[0], MYTN_UDALOSTI ) );
 $B = mytn_misie_moje()['bocne'];
 foreach ( $K as $k => $m ) {
 	over( "$k: má aspoň dve variácie bez podmienky času", true, count( array_filter( $m['var'], fn( $v ) => '' === $v['kedy'] ) ) >= 2 );

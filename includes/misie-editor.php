@@ -28,10 +28,10 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
-const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
+const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
 
 
 add_action( 'init', function () {
@@ -225,6 +225,7 @@ function mytn_hlavna_clean( $s ) {
 		'co'     => mytn_text( $s['co'] ?? '', 40 ),
 		'rus'    => substr( sanitize_key( (string) ( $s['rus'] ?? '' ) ), 0, 20 ),
 		'supr'   => substr( sanitize_key( (string) ( $s['supr'] ?? '' ) ), 0, 40 ),
+		'poc'    => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
 		't'      => mytn_text( $s['t'] ?? '', 300 ),
 		'z'      => mytn_text( $s['z'] ?? '', 300 ),
 		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 100000 ),

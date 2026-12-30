@@ -12,7 +12,7 @@ const MYTN_UVITANIE   = 100000; // € pre nového hráča, mení sa v My Trains
 const MYTN_EUR_MAX    = 10000000; // najviac naraz od správcu
 const MYTN_FIN_MALO   = 5000; // € na účte, pod ktorými je hráč v problémoch
 const MYTN_POHYB_DRUH = array( 'jazda' => 'Jazdy', 'uloha' => 'Úlohy a výzvy', 'sutaz' => 'Súťaže', 'predaj' => 'Predaj vozidiel', 'depo' => 'Moje stavby', 'spravca' => 'Od správcu', 'uvitanie' => 'Na uvítanie', 'vozidlo' => 'Nákup vozidiel', 'uprava' => 'Úpravy vozidiel', 'oprava' => 'Opravy a odťah', 'pokuta' => 'Pokuty', 'kolok' => 'Kolky', 'ine' => 'Ostatné' );
-const MYTN_POHYB_CO   = array( 'osobak' => 'Osobný vlak', 'rychlik' => 'Rýchlik', 'ic' => 'InterCity', 'nocny' => 'Nočný rýchlik', 'naklad' => 'Nákladný vlak', 'servis' => 'Servis trate', 'rusen' => 'Presun rušňa', 'posun' => 'Posun v stanici', 'preteky' => 'Preteky', 'pretekyex' => 'Preteky', 'sutaz' => 'Výhra v súťaži', 'vyzva' => 'Splnená výzva', 'spolu' => 'Spoločná jazda', 'zmena' => 'Odpracovaná zmena', 'vypravca' => 'Odmena výpravcu', 'bocna' => 'Vedľajšia úloha', 'udalost' => 'Mimoriadna udalosť', 'nehoda' => 'Odpratanie nehody', 'nehodapraca' => 'Pomoc pri nehode' );
+const MYTN_POHYB_CO   = array( 'osobak' => 'Osobný vlak', 'rychlik' => 'Rýchlik', 'ic' => 'InterCity', 'nocny' => 'Nočný rýchlik', 'naklad' => 'Nákladný vlak', 'servis' => 'Servis trate', 'rusen' => 'Presun rušňa', 'posun' => 'Posun v stanici', 'preteky' => 'Preteky', 'pretekyex' => 'Preteky', 'sutaz' => 'Výhra v súťaži', 'vyzva' => 'Splnená výzva', 'spolu' => 'Spoločná jazda', 'sprievodca' => 'Práca sprievodcu', 'zmena' => 'Odpracovaná zmena', 'vypravca' => 'Odmena výpravcu', 'bocna' => 'Vedľajšia úloha', 'udalost' => 'Mimoriadna udalosť', 'nehoda' => 'Odpratanie nehody', 'nehodapraca' => 'Pomoc pri nehode' );
 
 function mytn_peniaze_install() {
 	global $wpdb;
@@ -103,7 +103,7 @@ function mytn_profil_zaloz( $uid ) {
 	}
 	$raz = 'uvitanie-' . substr( hash_hmac( 'sha256', strtolower( trim( (string) ( $u->user_email ?? '' ) ) ) . ( empty( $u->user_email ) ? $uid : '' ), wp_salt() ), 0, 48 );
 	if ( mytn_na_ucet( $uid, $eur, 'uvitanie', 'Peniaze na uvítanie', $raz ) ) {
-		mytn_rv_zapis( $uid, 0, 'uvitanie', 'Vitaj v hre! Na začiatok máš na účte ' . mytn_rv_eur( $eur ) . '. Môžeš si za ne kúpiť vozidlá v depe alebo zaplatiť opravy a výcvik.' );
+		mytn_rv_zapis( $uid, 0, 'uvitanie', 'Vitaj v hre! Na začiatok máš na účte ' . mytn_rv_eur( $eur ) . '.' );
 	}
 }
 

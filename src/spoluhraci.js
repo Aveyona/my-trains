@@ -53,7 +53,7 @@ export class Spoluhraci {
   vstal(id) { const on = this.h.online(), q = on && on.hraci.find((x) => x.id === id); return !!(q && q.d && q.d.pes); }
   /** vozidlo O kreslí hra práve zvnútra? Vráti [rodič postavy, diel, v ktorého súradniciach sa kreslí] */
   rodic(O, t) {
-    const { S, vlak } = this.h, p = this.h.peso(), w = p.on ? p.vo : null; let V, car, K, G; if (w && !w.lezi) { V = w.V; car = w.car; K = w.cab; G = p.G(); } else if (!p.on && S.run && !S.sleduj && S.view === 0) { V = vlak; car = vlak.car; K = this.h.cab(); G = this.h.diel(); }
+    const { S, vlak } = this.h, p = this.h.peso(), w = p.on ? p.vo : null; let V, car, K, G; if (w && !w.von) { V = w.V; car = w.car; K = w.cab; G = p.G(); } else if (!p.on && S.run && !S.sleduj && S.view === 0) { V = vlak; car = vlak.car; K = this.h.cab(); G = this.h.diel(); }
     if (V && V === t.V) { if (car) { const u = V.voz.find((q) => q.G === O); if (u && u.I && u.I.parent) return [u.I, O]; } else if (G === O) return [K.scene, O]; else if (K.dvojity && t.D.indexOf(O) < t.D.length - V.voz.length && O.position.distanceTo(G.position) < 30) return [K.scene, G]; }
     return [O, O];
   }
