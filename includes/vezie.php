@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_VEZIE_MS = 25000;
 const MYTN_VEZIE_BLIZKO = 60; // na koľko metrov sa vonku počujú
 
-/** Kde chodí pomocník v spoločnej misii (src/domino-poloha.js): array( 0 sedí | 1 vo vlaku | 2 vonku, x, z v súradniciach vlaku, natočenie, práca, náklad ), alebo null. */
+/** Kde chodí pomocník v spoločnej misii (src/domino-poloha.js): array( 0 sedí | 1 vo vlaku | 2 vonku, x, z v súradniciach vlaku, natočenie, práca, náklad alebo číslo vozňa ), alebo null. */
 function mytn_vezie_hr( $a ) {
 	if ( ! is_array( $a ) || 6 !== count( $a ) || array_keys( $a ) !== range( 0, 5 ) ) {
 		return null;
@@ -21,7 +21,7 @@ function mytn_vezie_hr( $a ) {
 			return null;
 		}
 	}
-	return array( max( 0, min( 2, (int) $a[0] ) ), round( max( -500, min( 500, $a[1] ) ), 2 ), round( max( -500, min( 500, $a[2] ) ), 2 ), round( max( -7, min( 7, $a[3] ) ), 2 ), max( 0, min( 20, (int) $a[4] ) ), empty( $a[5] ) ? 0 : 1 );
+	return array( max( 0, min( 2, (int) $a[0] ) ), round( max( -500, min( 500, $a[1] ) ), 2 ), round( max( -500, min( 500, $a[2] ) ), 2 ), round( max( -7, min( 7, $a[3] ) ), 2 ), max( 0, min( 20, (int) $a[4] ) ), max( 0, min( 60, (int) $a[5] ) ) );
 }
 
 /** Zapíše miesto hráča zo spojenia, alebo ho zmaže, keď sa už nevezie. */
