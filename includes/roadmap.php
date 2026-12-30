@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.586.0', '30. 12. 2026', 'Mapa hráčov je samostatná obrazovka: reliéf Slovenska, celá trasa vybraného vlaku, grafikon tratí a kto riadi premávku.' ),
 		array( '0.585.0', '30. 12. 2026', 'Hmla leží v dolinách a nad riekou, ráno z nej vyčnievajú kopce.' ),
 		array( '0.584.0', '30. 12. 2026', 'Vonkajšia kamera ostáva v tuneli pri vlaku a v tuneloch je skutočná tma, vidno len to, čo osvetlí reflektor. Porucha vlaku už nie je bočná misia. Po zrušení úlohy vysielačka hneď stíchne. Oznam o novej verzii neprekrýva vysielačku. Kresby cez celé vozidlo: štyri maskáče a 12 vlastných motívov, kupujú sa v depe, aj naraz na celý vlak. Rušeň 710 Rosnička má nový pult podľa skutočných fotiek, presné rozloženie náprav a otáčky motora.' ),
 		array( '0.583.0', '30. 12. 2026', 'Výcvik rušňovodiča a kurz výpravcu so skúškami, podrobné popisy všetkých vozidiel v depe.' ),
