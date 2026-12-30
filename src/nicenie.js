@@ -122,7 +122,7 @@ export function vozidla(L, V) {
 const OS = new THREE.Vector3();
 export class Nicenie {
   /** h = { scene, slabe() = slabé zariadenie, vlak(id) = { L, V } alebo null, ja() = id hráča, api() alebo null, miesto(p) = [dĺžka, šírka], usek(id, p), znic(id, o) = zničenie bez servera } */
-  constructor(h) { this.h = h; this.zas = new Map(); this.ef = new Efekty(h.scene, () => JEDNO || !!(this.h.slabe && this.h.slabe())); this.videl = new Map(); this.D = []; this.upr = new Set(); this.stav = null; this.rad = []; this.zv = new Map(); this.tu = new Set(); }
+  constructor(h) { this.h = h; this.zas = new Map(); this.ef = new Efekty(h.scene, () => JEDNO || !!(this.h.slabe && this.h.slabe())); this.videl = new Map(); this.D = []; this.upr = new Set(); this.stav = null; this.rad = []; this.zv = new Map(); this.tu = new Set(); this.drz = new Set(); /* plechy, ktoré si stráži niekto iný (src/vrak-auta.js) */ }
   dl() { return this.ef.slabe() ? 0 : 0.75; }
   /** farby laku vlaku pre odhodené plechy */
   farby(U) { const F = []; for (const u of U.slice(0, 2)) { let m = null; u.G.traverse((q) => { if (q.isMesh && q.geometry.attributes.color && (!m || q.geometry.attributes.position.count > m.geometry.attributes.position.count)) m = q; }); if (m) { const c = m.geometry.attributes.color; for (let i = 0; i < 4; i++) { const j = Math.floor(c.count * (0.1 + 0.22 * i)); F.push(C3.setRGB(c.getX(j), c.getY(j), c.getZ(j)).getHex()); } } } return F; }
@@ -161,7 +161,7 @@ export class Nicenie {
   /** koniec snímky: zásahy na vlakoch, ktoré ešte idú, efekty a upratanie */
   krok(dt) {
     const t = performance.now(); for (const [id, H] of this.zas) { if (t - H.t > 9e5) { this.zas.delete(id); continue; } const g = this.h.vlak(id); if (!g || g.vrak || !g.L) continue; for (const u of vozidla(g.L, g.V)) { const z = H.filter((h) => h[0] === u.d).map((h) => h.slice(1)); if (z.length) this.uprav(u, { l: u.l, k: -1, a: 0, b: 0, za: 1, zb: 1, q: 0, zas: z, s: 7, lezi: false, kl: ['z', id, u.d, z.length].join() }); } }
-    for (const kl of [...this.ef.U.keys()]) if (!this.tu.has(kl)) this.ef.prec(kl); this.D = this.D.filter((q) => t < q.do); this.ef.krok(dt); if (this.videl.size > 60) this.videl.delete(this.videl.keys().next().value);
+    for (const kl of [...this.ef.U.keys()]) if (!this.tu.has(kl) && !this.drz.has(kl)) this.ef.prec(kl); this.D = this.D.filter((q) => t < q.do); this.ef.krok(dt); if (this.videl.size > 60) this.videl.delete(this.videl.keys().next().value);
   }
   /** vráti všetkým vozidlám vlaku pôvodný tvar */
   opravVlak(L, V) { if (!this.upr.size) return; for (const G of [L && L.body, L && L.par && L.par.body, ...(V ? V.voz.map((w) => w.G) : [])]) if (G && this.upr.has(G)) { this.zahod(G); oprav(G); this.upr.delete(G); } }

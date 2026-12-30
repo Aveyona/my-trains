@@ -385,6 +385,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( function_exists( 'mytn_kanon_rest' ) && in_array( $a, array( 'vystrel', 'naboje', 'kanonziadam', 'kanonpusti' ), true ) ) {
 		return mytn_kanon_rest( $uid, $in, $now );
 	}
+	if ( 'autovlak' === $a && function_exists( 'mytn_av_rest' ) ) {
+		return mytn_av_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_nic_rest' ) && in_array( $a, array( 'kanon', 'kanonpovol' ), true ) ) {
 		return mytn_nic_rest( $uid, $in, $now );
 	}
