@@ -2,6 +2,16 @@
 
 3D simulátor rušňovodiča v prehliadači (Three.js) ako doplnok pre WordPress. Hrá sa na [hedlajner.sk/trains](https://hedlajner.sk/trains/), mapu krajiny si môžeš prezrieť na [hedlajner.sk/trains/editor](https://hedlajner.sk/trains/editor/).
 
+## O čom je hra
+
+Základom je 3D mapa Slovenska podľa skutočnosti: hory, mestá, dediny, stanice a celá železničná sieť. Na nej stojí hra o vlakoch. Sadneš si do kabíny, vezieš ľudí alebo náklad po skutočných tratiach a na ceste stretávaš vlaky podľa cestovného poriadku aj ďalších hráčov.
+
+1. **Teraz sú na rade vlaky.** Sústreďujeme sa na rušne, stanice, prevádzku a detaily popri tratiach, aby cesta vyzerala tak, ako ju poznáš z okna vlaku.
+2. **Na tomto základe sa dá stavať ďalej.** Mapa a hra Vlaky majú byť základom, na ktorom môžu vzniknúť ďalšie hry.
+3. **Kam to má raz dôjsť.** Mapu chceme rozšíriť na celú Európsku úniu a k vlakom pridať lietadlá a ostatné dopravné prostriedky. Je to zámer, termíny nemáme.
+
+Hra je zadarmo a jej zdrojový kód je otvorený. Eurá v hre sú len herné peniaze.
+
 ## Čo vie
 
 - **Trať:** celá železničná sieť Slovenska podľa OpenStreetMap: koľaje, výhybky, rýchlosti, stanice, nástupištia, návestidlá, značky a priecestia.
