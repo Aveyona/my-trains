@@ -69,18 +69,18 @@ export class Depo {
     this.prog.push(...R.info.programs.filter((p) => !pred.has(p)));
   }
   /** koľko z nich ešte nie je hotových; v menu je čas, preto si ich karta aj vyskúša nanečisto, aby prvé kreslenie nestálo */
-  caka(skus) { if (skus) zahrej(this.h.renderer, 1); return this.prog.reduce((a, p) => a + ((skus ? hotovy(p) : p.isReady()) ? 0 : 1), 0); }
+  cakaKarta(skus) { if (skus) zahrej(this.h.renderer, 1); return this.prog.reduce((a, p) => a + ((skus ? hotovy(p) : p.isReady()) ? 0 : 1), 0); }
   /** v hlavnom menu, keď hráč chvíľu nič nerobí, sa hala pripraví vopred, vždy len jeden krok naraz */
   vopred() {
     const t = performance.now(); if (this.vop === 3 || this.otv || this.prip || this.h.touch || document.hidden || t - (this.vopK || 0) < 300) return; this.vopK = t; if (!this.vopT) { this.vopT = performance.now(); for (const u of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(u, () => { this.vopT = performance.now(); }, { passive: true, capture: true }); } if (performance.now() - this.vopT < 2500) return;
-    if (!this.scene) { this.postav(); this.vop = 1; } else if (this.vop === 1) { this.zadaj(true); this.zadaj(); this.vop = 2; } else if (this.vop === 2) { if (this.caka(true)) return; if (!this.odlOk) this.odlesky(); this.vop = 3; }
+    if (!this.scene) { this.postav(); this.vop = 1; } else if (this.vop === 1) { this.zadaj(true); this.zadaj(); this.vop = 2; } else if (this.vop === 2) { if (this.cakaKarta(true)) return; if (!this.odlOk) this.odlesky(); this.vop = 3; }
   }
   /** otvorenie po častiach pod obrazovkou načítania: stav(p, text) posúva pásik, dych() nechá prehliadač kresliť. Karta pripravuje programy súbežne, hra na ne nečaká zaseknutá. */
   async priprav(stav, dych) { try { await this.postupne(stav, dych); } finally { this.prip = false; } }
   async postupne(stav, dych) {
     stav(0.05, 'Otváram bránu depa…'); await dych(); if (!this.scene) this.postav(); if (!this.odl) this.zadaj(true); stav(0.2, 'Pristavujem vozidlo do haly…'); await dych();
     this.prip = true; this.otvor(); this.krok(0.016); stav(0.3, 'Rozsvecujem lampy v hale…'); await dych(); this.zadaj();
-    for (const t0 = performance.now(); performance.now() - t0 < 60000;) { const n = this.caka(), c = this.prog.length; if (!n) break; stav(0.35 + 0.5 * Math.max(1 - n / c, 1 - Math.exp(-(performance.now() - t0) / 9000)), `Leštím vozidlo a halu… ${c - n} z ${c}`); await dych(); }
+    for (const t0 = performance.now(); performance.now() - t0 < 60000;) { const n = this.cakaKarta(), c = this.prog.length; if (!n) break; stav(0.35 + 0.5 * Math.max(1 - n / c, 1 - Math.exp(-(performance.now() - t0) / 9000)), `Leštím vozidlo a halu… ${c - n} z ${c}`); await dych(); }
     stav(0.9, 'Posledné úpravy…'); await dych(); if (!this.odlOk) { this.odlesky(); stav(0.95); await dych(); }
     this.tZm = performance.now(); this.prip = false; this.kresli(); stav(1, 'Hotovo'); await dych();
   }
