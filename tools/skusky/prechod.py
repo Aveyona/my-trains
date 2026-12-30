@@ -35,6 +35,13 @@ try:
         if h == 'inam': print('      presmeruje:', p); continue
         if s != 200 or '</html>' not in h or re.search(r'Fatal error|critical error|kritick[áé]', h): Z.append((p, s))
     ok('všetky stránky administrácie sa otvoria celé', len(L) > 10 and not Z, Z); s, h = f('trains/'); ok('hra sa otvorí', s == 200 and 'MYTN_CONFIG' in h, s); s, h = f('trains/editor'); ok('Map editor sa otvorí', s == 200 and 'MYTN_CONFIG' in h, s)
+    n = urllib.request.build_opener(); NN = lambda u: next(((r.status, r.read().decode()) for r in [n.open(U + u, timeout=60)]), None)
+    def F(u):
+        try: return NN(u)
+        except urllib.error.HTTPError as e: return e.code, e.read().decode()
+    s, h = F('trains/novinky'); K = sorted(set(re.findall(r'/novinky/([a-z0-9-]+)"', h))); ok('novinky bez prihlásenia', s == 200 and '</html>' in h and len(K) > 3, (s, len(K), len(h)))
+    Z = [(k, x[0]) for k in K for x in [F('trains/novinky/' + k)] if x[0] != 200 or '</html>' not in x[1]]; ok('každý článok sa otvorí', not Z, Z)
+    ok('neznámy článok je 404', F('trains/novinky/taky-nie-je')[0] == 404, F('trains/novinky/taky-nie-je')[0]); [print('      vstup', q, F('index.php?rest_route=/my-trains/v1/noviny' + q)[0], F('index.php?rest_route=/my-trains/v1/noviny' + q)[1][:140]) for q in ('', '&co=web', '&co=sk', '&co=trasa', '&co=trasa&st=0,40,113', '&co=trasa&st=-1,99999,abc,1e3', '&co[]=web', '&co=trasa&st[]=1', '&co=trasa&st[a][b]=1', "&co=trasa&st=1'%20OR%201=1", '&co=trasa&st=' + '9' * 5000, '&co=%00web', '&co=trasa&st=%D9%A1')]
     nac = php("echo wp_json_encode(array_values(array_diff(preg_grep('/^(admin.*|roadmap)[.]php$/',array_map('basename',glob(MYTN_DIR.'includes/*.php')),PREG_GREP_INVERT),array_map('basename',get_included_files()))));"); ok('každý súbor v includes sa načíta', nac == '[]', nac)
 finally: os.killpg(srv.pid, signal.SIGKILL)
 c = LOG.read_text() if LOG.exists() else ''; c = sorted(set(x for x in re.findall(r'(?:PHP|WordPress database error).{0,300}', c) if 'wordpress.org' not in x)); ok('bez chýb PHP a databázy', not c, c); print('Nesedí: %d' % zle if zle else 'Všetko sedí'); sys.exit(1 if zle else 0)

@@ -156,3 +156,12 @@ Volania na server potom prejde `skutocne.php` cez skutočný kód servera. Naraz
 ## Hra na skutočnom WordPresse
 
 `python3 -I tools/skusky/server-hra.py /tmp/wp /tmp/obr` spustí hru s prihláseným hráčom na skutočnom serveri hry a databáze a vyskúša tlačidlá v depe, Môj biznis a odmenu za posun. `HRA=/cesta` skúša inú kópiu hry. `python3 -I tools/skusky/prechod.py /tmp/wp /cesta/k/staršej/hre` skúša prechod na novú verziu a stránky administrácie. Databáza `skuska` sa pri oboch celá vymaže, preto len na skúšobnom počítači.
+
+## Skúšky na skutočnom serveri a na webe (tester)
+
+- `server-hra.py /tmp/wp /tmp/obr`: hra v prehliadači proti skutočnému WordPressu a MariaDB: depo, Môj biznis, sýpka, posun s odmenou. Databáza `skuska` sa vymaže. Asi 3 minúty.
+- `prechod.py /tmp/wp /priečinok/so/staršou/hrou`: prechod zo staršej verzie: tabuľky, peniaze, všetky stránky administrácie, novinky, čudné vstupy do novín. `HRA=priečinok` = skúšaná kópia.
+- `hermes-web.py /tmp/wp /hedlajner-my/plugins [hermes-okno.mjs]`: Hermes v chate a kúpa bane na skutočnom WordPresse s nahradenou AI: práva, potvrdenia, strop a denný limit pri otázkach naraz.
+- `web-spojenie.mjs`: spoločné pre web, prihlásenie skúšobného účtu, najviac tri požiadavky naraz, opakovanie pri 502 na ceste z cloudu.
+- `web-misie.mjs 1 dna,htatlad "Liptovský Mikuláš"`: na webe prijme misie a hneď ich zruší, kúpi podiel. `PREDAJ="Liptovský Mikuláš"` ho predá späť. Podiel skúšobného účtu môže otvoriť misie všetkým, preto ho po skúške predať.
+- `web-hermes.mjs`, `web-ucet.mjs`, `web-posun-dvaja.mjs`: chat s Hermesom, profil a Môj biznis, posun vo dvojici. Návody sú v hlavičkách.
