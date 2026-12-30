@@ -193,14 +193,22 @@ function mytn_dispecer( $uid = 0 ) {
 	return $id ? array( 'id' => $id, 'meno' => mytn_meno( $id ) ) : null;
 }
 
-/** Zapíše alebo odhlási výpravcu; poradie ostatných sa nemení. */
-function mytn_vypravca_zapis( $uid, $je ) {
+/** Pre mapu hráčov: kto riadi a ktorú stanicu má otvorenú (-1 = žiadnu, dohliada na celé Slovensko). */
+function mytn_vypravcovia_mapa() {
+	return array_map( function ( $q ) {
+		return array( 'id' => (int) $q['id'], 'meno' => mytn_meno( (int) $q['id'] ), 'st' => (int) ( $q['st'] ?? -1 ) );
+	}, mytn_vypravcovia() );
+}
+
+/** Zapíše alebo odhlási výpravcu; poradie ostatných sa nemení. $st = stanica, ktorú práve riadi, inak -1. */
+function mytn_vypravca_zapis( $uid, $je, $st = -1 ) {
 	$v = mytn_vypravcovia();
 	$k = array_search( (int) $uid, array_column( $v, 'id' ), true );
 	if ( $je && false === $k ) {
-		$v[] = array( 'id' => (int) $uid, 'cas' => time() );
+		$v[] = array( 'id' => (int) $uid, 'cas' => time(), 'st' => (int) $st );
 	} elseif ( $je ) {
 		$v[ $k ]['cas'] = time();
+		$v[ $k ]['st']  = (int) $st;
 	} elseif ( false !== $k ) {
 		array_splice( $v, $k, 1 );
 	}
@@ -285,7 +293,7 @@ function mytn_sync( WP_REST_Request $q ) {
 	}
 	// úloha výpravcu: viacerí naraz, každý svoja stanica (stráži server premávky); so starším serverom len jeden, kto príde prvý
 	if ( 'dispecer' === $rez && ( $dis && $dis['id'] === $uid || ( ( ! $dis || get_option( 'mytn_server_viac' ) ) && mytn_riadenie_smie( $uid ) ) ) ) { // kto už riadi, toho pokles XP nevyhodí
-		mytn_vypravca_zapis( $uid, true );
+		mytn_vypravca_zapis( $uid, true, max( -1, min( 9999, is_numeric( $in['st'] ?? null ) ? (int) $in['st'] : -1 ) ) );
 		$dis = array( 'id' => $uid, 'meno' => mytn_meno( $uid ) );
 	} elseif ( 'dispecer' !== $rez && $dis && $dis['id'] === $uid ) {
 		mytn_vypravca_zapis( $uid, false );
@@ -398,7 +406,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
 	}
 	mytn_server_ohlas();
-	$r = new WP_REST_Response( array( 'spol' => mytn_spol_stav( $uid, $now ), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_odtiahnute( $now ), 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
+	$r = new WP_REST_Response( array( 'spol' => mytn_spol_stav( $uid, $now ), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_odtiahnute( $now ), 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
 	$r->header( 'Cache-Control', 'no-store' );
 	return $r;
 }
