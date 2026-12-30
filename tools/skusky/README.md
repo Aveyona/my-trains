@@ -240,3 +240,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `okolie-zvuk.cjs priečinok [scéna …]`: ukážky ozveny húkačky (rovina, údolie, mesto), zvukov stanice a noci, vypíše oneskorenie a silu odrazov.
 - `hermes-chat.php`: výpravca Hermes v chate: rozoznanie otázok a príkazov, práva správcu, potvrdenie, strop AI, reporty a komentáre, na kóde servera s napodobneným chatom. `php tools/skusky/hermes-chat.php`, sekunda.
 - `depo-kupa.mjs`: animácia po kúpe vozidla v depe (príchod, nápis, preskočenie, mobil). `node tools/skusky/depo-kupa.mjs [priečinok na snímky]`, asi minúta.
+- `kupa-zvuk.cjs priečinok [rad alebo vozen …]`: zvuk po kúpe vozidla v hale depa.
