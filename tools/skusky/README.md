@@ -82,6 +82,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `bdelost.mjs`: vypíše rušne, ktoré v kabíne nemajú tlačidlo bdelosti.
 - `narocna.mjs 350 /tmp/obr medzernik`: skutočné stlačenia klávesnice a myši: čo potvrdí bdelosť, čo nie, rýchlobrzda, písanie do poľa, zamknuté riadenie premávky a pripravený rušeň vo voľnej jazde.
 - `riadenie.php`: server pustí riadiť premávku len hráča s dosť XP alebo správcu, zásah iného nezapíše.
+- `narocna.mjs 350 /tmp/obr navodmisia za1700`: robot cieľovú stanicu schválne prejde o 1 700 m a potom zase robí, čo píše návod; musí sa vrátiť a zastaviť. S `za1000` zastavuje hneď za stanicou. `presnost` je počet metrov od správneho miesta zastavenia (do 60 bez straty bodov). Asi 4 minúty, dajú sa pustiť naraz.
 - `narocna.mjs 350 /tmp/obr variacie`: variácie misií (`src/variacie.js`), 40 prijatí po sebe, či sa tá istá nezopakuje. `misie-admin.mjs /tmp/admin.png`: úprava variácií v administrácii. Údaje a odmeny kontroluje `kroky.php`.
 - `narocna.mjs 363 /tmp/obr nakladka`: nakládka a vykládka po častiach vrátane príchodu stroja; `skok` je najväčší posun stroja za 0,1 s (má byť pod 1,5 m), `novy` je, ako ďaleko od ostatných sa objavil ďalší stroj (aspoň 100 m), `cakanie` sekundy, kým vlak čaká na stroj.
 - `CAST=0/3 node tools/skusky/narocna.mjs 363 /tmp/obr stroje`: na skutočných miestach nakládky overí, či má stroj vedľa vlaku koľaj. Tri časti (0/3, 1/3, 2/3) môžu bežať naraz, viac nie, spolu pár minút. S `VYCHOD=1` ide vlak opačným smerom. Stanice bez koľaje patria do `BEZ` v `src/miesta-nakladky.js`.
