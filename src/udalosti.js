@@ -51,6 +51,9 @@ export const UDALOSTI = {
   bezradia: { n: 'Vlak bez vysielačky', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 1, bezc: 1, kto: 'Dispečer', kde: 'trat', stoj: 0, eur: 250, xp: 90, body: 20, t: 'Protiidúcemu vlaku nejde vysielačka. Dajte mu výstrahu svetlami a húkačkou.', u: 'Vypni a zapni svetlá a zahúkaj.', konce: ['Vlak výstrahu pochopil.'] },
   pes: { n: 'Pes pri trati', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 1, kto: 'Dispečer', kde: 'trat', stoj: 0, eur: 150, xp: 70, body: 15, t: 'Pri trati behá pes. Spomaľte, zatrúbte a nahláste, kam odbehol.', u: 'Spomaľ a zatrúb.', konce: ['Pes je v poriadku.'] },
   foto: { n: 'Fotografi pri trati', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 1, kto: 'Fotografi', kde: 'trat', stoj: 0, eur: 150, xp: 60, body: 15, t: 'Prejdite okolo fotografov rovnomerne 40 km/h so zapnutými svetlami.', u: 'Drž 40 km/h.', konce: ['Fotografie sa podarili.'] },
+  // misie z Handlovej, src/handlova.js; miesto = úloha má v tuneli pevné miesto a príde, keď sa k nemu vlak blíži
+  ...Object.fromEntries([1, 2, 3, 4, 5].map((i) => ['pramen' + i, { n: 'Voda v tuneli', v: 'vs', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Tunelár', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'V tuneli tečie voda. Choď pomaly, poviem ti, kedy zastaviť.', u: 'Choď pomaly a zastav pri vode.', konce: ['Odtok je čistý.'] }])),
+  ...Object.fromEntries([1, 2, 3].map((i) => ['kahan' + i, { n: 'Lampy pri trati', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Starý baník', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pri trati stoja baníci s lampami. Zatrúb, keď pôjdeš okolo.', u: 'Zatrúb baníkom.', konce: ['Baníci ti mávajú.'] }])),
   klud: { n: 'Nočný kľud', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 200, xp: 70, body: 15, t: 'Prejdite obcou najviac 60 km/h, bez prudkého brzdenia a zbytočného húkania.', u: 'Najviac 60 km/h a potichu.', konce: ['Obec spí ďalej, ďakujeme.'] },
   plynulo: { n: 'Pokojná jazda', v: 'os', bocna: 1, bezc: 1, rych: 1, plyn: 1, kto: 'Sprievodca', kde: 'stanica', stoj: 8, eur: 200, xp: 80, body: 20, t: 'Vezieme školský výlet a deti spia. Jazdite plynulo.', u: 'Bez prudkého brzdenia a prekročenia rýchlosti.', stoji: 'Deti ešte spia.', konce: ['Deti sa zobudili až v stanici.'] },
 };
@@ -83,6 +86,9 @@ export class Udalosti {
     if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
+    }
+    if ((UDALOSTI[K.L[i].k] || {}).miesto) { /* pevné miesto na trati: príde pred ním, prejdené sa neráta */
+      if (this.vys || !this.h.zap(1)) return true; const R = this.h.radioM, m = R.kPrameni(K.L[i].k); if (m) { if (m.d < 1000) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); } else if (K.L.slice(i + 1).some((x) => R.kPrameni(x.k))) { K.L[i].s = 'nic'; this.h.zmena(); } return true;
     }
     const { S } = this.h, od = (n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
     if (this.jazda < 45 || d < od(i) || (S.v < 1 && (UDALOSTI[K.L[i].k] || {}).scena) || this.vys || !this.h.zap(1)) return true; if (this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `)) return true;
