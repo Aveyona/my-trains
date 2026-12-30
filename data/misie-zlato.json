@@ -166,6 +166,32 @@
     "xzla63"
    ],
    "var": []
+  },
+  "hzlato7": {
+   "nazov": "Trinásty vozík: Nočný vlak",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Kremnica",
+   "ciel": "Bratislava hlavná stanica",
+   "kmod": 10,
+   "kmdo": 340,
+   "co": "zlato",
+   "rus": "",
+   "supr": "",
+   "poc": "jasno",
+   "t": "Príbeh, 2. časť. Dvanásť vozíkov zlata z bane je preložených a zaplombovaných. Odvez ich cez spiacu krajinu do Bratislavy, mincovňa ich čaká do rána. Dá sa ísť sám alebo so strážcom.",
+   "z": "Zlato prevzali. Z posledného kúska vyrazili dukát s malým vozíkom na zadnej strane a prvý je váš. Baltazár: „Tak čo, koľko ich bolo?“ Ondrej: „Dvanásť.“ Baltazár: „Dvanásť. Ako vždy.“",
+   "zz": "Zlato prevzali, plomby však museli prezrieť ešte raz. Baltazár: „Tak čo, koľko ich bolo?“ Ondrej: „Dvanásť.“ Baltazár: „Dvanásť. Ako vždy.“",
+   "eur": 18000,
+   "xp": 2000,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xzla71"
+   ],
+   "var": []
   }
  },
  "bocne": {
@@ -643,6 +669,34 @@
    "stoji": "Strážca pripravuje trezorový vozeň.",
    "konce": [
     "Zámky sú pripravené, v Bratislave ich stačí otočiť."
+   ]
+  },
+  "xzla71": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kontrola plomb",
+   "kto": "Mincovňa",
+   "stoj": 40,
+   "t": "Tu mincovňa. Plomby majú vydržať až do rána. Zastavte v najbližšej stanici a skontrolujte ich.",
+   "u": "Zastav plynulo a nechaj skontrolovať plomby.",
+   "stoji": "Kontrolujú sa plomby na vozňoch.",
+   "konce": [
+    "Plomby sú celé. Mincovňa ďakuje a varí kávu."
    ]
   }
  }

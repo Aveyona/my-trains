@@ -9,5 +9,6 @@ export const STRAZCA = {
   xzla53: ['Odváž vozne druhýkrát.', ['Odčítať prvý vozeň', 'Odčítať druhý vozeň', 'Odčítať tretí vozeň', 'Potvrdiť váhu'], 4, 'Váha sedí s listom.'],
   xzla61: ['Ohlás dispečingu polohu vlaku.', ['Zapnúť vysielačku', 'Povedať heslo', 'Ohlásiť stanicu'], 3, 'Dispečing hlásenie potvrdil.'],
   xzla62: ['Nájdi kanál, na ktorom je dispečing.', { n: 8, co: 'kanál', zle: 'je čistý, počuť dispečing', dobre: 'len šumí', kl: 'Prepnúť kanál', ozn: 'Ozvať sa' }, 1, 'Spojenie je späť.'],
+  xzla71: ['Skontroluj plomby na všetkých vozňoch.', ['Posvietiť na prvý vozeň', 'Posvietiť na druhý vozeň', 'Posvietiť na posledný vozeň', 'Ohlásiť mincovni'], 4, 'Všetky plomby sú celé.'],
   xzla63: ['Priprav trezorový vozeň na odovzdanie.', ['Skontrolovať plombu', 'Odomknúť prvý zámok', 'Odomknúť druhý zámok', 'Ohlásiť dispečingu'], 4, 'Trezorový vozeň je pripravený.'],
 };

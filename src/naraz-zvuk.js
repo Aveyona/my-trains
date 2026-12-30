@@ -30,23 +30,25 @@ function miesto(snd, { d = 0, smer = 0, vpred = 0.4 } = {}) {
   const hraj = (B, a, kedy = 0, r = 1) => { if (a * g.gain.value < 0.003 || !snd.miesto(a, kedy + B.duration / r)) return; const s = c.createBufferSource(), q = c.createGain(); s.buffer = B; s.playbackRate.value = r * (0.95 + R() * 0.1); q.gain.value = a; s.connect(q); q.connect(f); s.start(t + kedy); };
   hraj.kus = (a, kedy) => { const K = P.kolesa(c); hraj(K[R() * K.length | 0], a, kedy, 0.8 + R() * 1.1); }; hraj.c = c; hraj.f = f; hraj.t = t; return hraj;
 }
+/** úsporný režim: počet drobných častí */
+const men = (snd, plne, usp) => (snd.usp ? Math.min(plne, usp) : plne);
 const ide = (snd) => snd.c && !snd.mute, i3 = () => R() * 3 | 0, sil = (s) => med(Number.isFinite(s) ? s : 0.5, 0, 1);
 /** hlavný náraz; vozne = koľko ďalších vozidiel dorazí po 0,13 s */
 export function naraz(snd, sila, o = {}) {
   if (!ide(snd)) return; const s = sil(sila), h = miesto(snd, o), { c } = h, a = 0.25 + 0.75 * s; h(rana(c, i3()), 0.95 * a, 0, 1.15 - s * 0.3); h(krk(c, i3()), 0.6 * a * Math.min(1, 0.35 + s), 0.015, 1.25 - s * 0.35);
-  if (s > 0.35) { h(sklo(c), 0.2 * s, 0.07); h(trh(c, i3()), 0.26 * s, 0.16 + R() * 0.08); } if (s > 0.65) h(krk(c, i3()), 0.4 * s, 0.5, 0.8);
-  for (let i = 1, n = Math.min(9, o.vozne || 0); i <= n; i++) { const k = a / (1 + i * 0.28), t = i * 0.13 * (0.94 + R() * 0.12); h(rana(c, i3()), 0.6 * k, t, 0.95 + R() * 0.25); h(krk(c, i3()), 0.2 * k, t + 0.01, 1.3); }
-  for (let i = 0, n = Math.round(s * 7); i < n; i++) h.kus(0.13 * a * (1 - i / 9), 0.6 + R() * 1.1);
+  if (s > 0.35) { if (!snd.usp) h(sklo(c), 0.2 * s, 0.07); h(trh(c, i3()), 0.26 * s, 0.16 + R() * 0.08); } if (s > 0.65 && !snd.usp) h(krk(c, i3()), 0.4 * s, 0.5, 0.8);
+  for (let i = 1, n = men(snd, Math.min(9, o.vozne || 0), 2); i <= n; i++) { const k = a / (1 + i * 0.28), t = i * 0.13 * (0.94 + R() * 0.12); h(rana(c, i3()), 0.6 * k, t, 0.95 + R() * 0.25); if (!snd.usp) h(krk(c, i3()), 0.2 * k, t + 0.01, 1.3); }
+  for (let i = 0, n = men(snd, Math.round(s * 7), 1); i < n; i++) h.kus(0.13 * a * (1 - i / 9), 0.6 + R() * 1.1);
 }
 /** krčenie a odtrhnutie plechu; odletený kus dopadne po 0,5 až 1,5 s */
-export function plech(snd, o = {}) { if (!ide(snd)) return; const s = sil(o.sila), h = miesto(snd, o), a = 0.3 + 0.7 * s; h(krk(h.c, i3()), 0.28 * a, 0, 1.15); h(trh(h.c, i3()), 0.3 * a, 0.03, 0.9 + R() * 0.25); const t = 0.5 + R(); for (const [d, q] of [[0, 1], [0.16, 0.55], [0.27, 0.3]]) h.kus(0.26 * a * q, t + d); }
+export function plech(snd, o = {}) { if (!ide(snd)) return; const s = sil(o.sila), h = miesto(snd, o), a = 0.3 + 0.7 * s; h(krk(h.c, i3()), 0.28 * a, 0, 1.15); h(trh(h.c, i3()), 0.3 * a, 0.03, 0.9 + R() * 0.25); const t = 0.5 + R(); for (const [d, q] of [[0, 1], [0.16, 0.55], [0.27, 0.3]].slice(0, men(snd, 3, 1))) h.kus(0.26 * a * q, t + d); }
 /** vykoľajené kolesá skáču po podvaloch, rám sa šúcha po štrku; dlzka v sekundách */
 export function vykolajenie(snd, o = {}) {
   if (!ide(snd)) return; const s = sil(o.sila), L = med(o.dlzka || 1.7, 0.4, 12), h = miesto(snd, o), { c, t } = h, a = 0.3 + 0.7 * s, x = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); x.buffer = strk(c); x.loop = true; x.playbackRate.setValueAtTime(1.15, t); x.playbackRate.linearRampToValueAtTime(0.6, t + L); f.type = 'lowpass'; f.frequency.setValueAtTime(7000, t); f.frequency.exponentialRampToValueAtTime(900, t + L); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.42 * a, t + 0.07); g.gain.linearRampToValueAtTime(0.26 * a, t + L * 0.5); g.gain.linearRampToValueAtTime(0, t + L + 0.12); x.connect(f); f.connect(g); g.connect(h.f); x.start(t, R() * 2.5); x.stop(t + L + 0.15);
-  const v0 = 4 + 16 * s; for (let u = 0.04, n = 0; u < L && n < 26; n++) { const v = v0 * (1 - u / L) + 1.2; h(rana(c, i3()), 0.36 * a * (0.4 + 0.6 * v / v0) * (0.7 + R() * 0.5), u, 1.35 + R() * 0.3); u += 1.2 / v * (0.8 + R() * 0.4); } // každý druhý podval
-  h(trh(c, 2), 0.3 * a, 0.1, 0.8); if (L > 1.2) h(trh(c, 1), 0.2 * a, L * 0.55, 0.65);
+  const v0 = 4 + 16 * s; for (let u = 0.04, n = 0; u < L && n < 26; n++) { const v = v0 * (1 - u / L) + 1.2; h(rana(c, i3()), 0.36 * a * (0.4 + 0.6 * v / v0) * (0.7 + R() * 0.5), u, 1.35 + R() * 0.3); u += (snd.usp ? 3.6 : 1.2) / v * (0.8 + R() * 0.4); } // každý druhý podval, v úspornom režime každý šiesty
+  h(trh(c, 2), 0.3 * a, 0.1, 0.8); if (L > 1.2 && !snd.usp) h(trh(c, 1), 0.2 * a, L * 0.55, 0.65);
 }
 /** vozidlo dopadne na bok a dosypú sa úlomky */
-export function prevratenie(snd, o = {}) { if (!ide(snd)) return; const s = sil(o.sila), h = miesto(snd, o), { c } = h, a = 0.35 + 0.65 * s; h(rana(c, 0), 0.75 * a, 0, 0.72); h(rana(c, 1), 0.4 * a, 0.14, 0.85); h(krk(c, i3()), 0.32 * a, 0.01, 0.75); h(sklo(c), 0.3 * a, 0.05); h(krk(c, i3()), 0.34 * a, 0.4, 0.65); for (let i = 0; i < 7; i++) h.kus(0.17 * a * (1 - i / 9), 0.45 + R() * 1.4); }
+export function prevratenie(snd, o = {}) { if (!ide(snd)) return; const s = sil(o.sila), h = miesto(snd, o), { c } = h, a = 0.35 + 0.65 * s; h(rana(c, 0), 0.75 * a, 0, 0.72); h(krk(c, i3()), 0.32 * a, 0.01, 0.75); if (!snd.usp) { h(rana(c, 1), 0.4 * a, 0.14, 0.85); h(sklo(c), 0.3 * a, 0.05); h(krk(c, i3()), 0.34 * a, 0.4, 0.65); } for (let i = 0, n = men(snd, 7, 1); i < n; i++) h.kus(0.17 * a * (1 - i / 9), 0.45 + R() * 1.4); }
 /** strela do vlaku: výbuch, prerazený plech a padajúce kusy */
-export function zasah(snd, o = {}) { if (!ide(snd)) return; const s = sil(o.sila ?? 0.8), h = miesto(snd, o), { c } = h, a = 0.4 + 0.6 * s; vystrel(snd, { ...o, d: Math.max(45, o.d || 0), sila: 0.8 * a }); h(rana(c, i3()), 0.8 * a, 0, 1.35); h(krk(c, i3()), 0.7 * a, 0.01, 1.35); h(trh(c, 0), 0.3 * a, 0.07, 1.1); h(sklo(c), 0.22 * a, 0.09); for (let i = 0; i < 8; i++) h.kus(0.18 * a * (1 - i / 10), 0.5 + R() * 1.2); }
+export function zasah(snd, o = {}) { if (!ide(snd)) return; const s = sil(o.sila ?? 0.8), h = miesto(snd, o), { c } = h, a = 0.4 + 0.6 * s; vystrel(snd, { ...o, d: Math.max(45, o.d || 0), sila: 0.8 * a }); h(rana(c, i3()), 0.8 * a, 0, 1.35); h(krk(c, i3()), 0.7 * a, 0.01, 1.35); h(trh(c, 0), 0.3 * a, 0.07, 1.1); if (!snd.usp) h(sklo(c), 0.22 * a, 0.09); for (let i = 0, n = men(snd, 8, 2); i < n; i++) h.kus(0.18 * a * (1 - i / 10), 0.5 + R() * 1.2); }

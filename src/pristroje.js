@@ -6,6 +6,7 @@ import { efekty } from './efekty.js';
 import { dotyk } from './telefon.js';
 import { STAV, zapis } from './kontrolky.js';
 import { Dvere } from './dvere.js';
+import { krokPara, novaPara, silaPary } from './kotol.js';
 
 const n1 = (v) => v.toFixed(1).replace('.', ','), st = (v) => Math.round(v) + ' °C', ku = (x, c, dt, T) => x + (c - x) * (1 - Math.exp(-dt / T)), min = Math.min, max = Math.max;
 const ROK = { jar: 9, leto: 25, jesen: 8, zima: -4 };
@@ -28,7 +29,7 @@ export class Pristroje {
   /** h = { S, snd, toast, start, P(), VYCH, cab(), spec(), vlak(), tlak(), pocasie, tunel(), noc(), turbo(), ot(), voda() } */
   constructor(h) { this.h = h; if (h.start) { h.start.spec = h.spec; h.start.prist = this; } this.bd = new KontrolkaBdelosti(); this.kz = new KontrolkaBdelosti(/^zaver$/); this.kp = new KontrolkaBdelosti(/^prietok$/); this.ks = new KontrolkaBdelosti(/^piesok$/, '255,190,40', 0.075); this.kh = new KontrolkaBdelosti(/^hvzap$/, '50,230,110', 0.06); this.kv = new KontrolkaBdelosti(/^hvvyp$/, '255,60,40', 0.06); this.kq = new KontrolkaBdelosti(/^kontrola$/, '255,60,40', 0.07); this.nova(); }
   /** nová jazda: plný vzduchojem a piesok, studené motory */
-  nova() { const { S } = this.h; Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, treba: false, zaver: false, prietok: 0, plni: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; S.hv = true; S.zb = S.zbv = 1; if (this.h.start) { this.h.start.nap.nova(); const P = this.h.P(); if (P) Object.assign(P, { cerpadlo: 1, kompresor: 1, radenie: 0, piesok: 1 }); const q = this.h.start.nap.prv(); if (q) { q.otoc(); q.tlacidloPiesok(null); } } /* zložený zberač ani zhasnutý motor sa neprenáša z minulej jazdy */ this.bd.krok(null, 0); }
+  nova() { const { S } = this.h; novaPara(); Object.assign(this, { komp: 0, smyk: 0, piesok: 1, sype: 0, treba: false, zaver: false, prietok: 0, plni: 0, tm: 40, tk: 18, tv: 20, rosa: 0, rosaZ: 0, suche: 0, kc: 0, br: S.brake, T: {} }); S.vzd = this.h.tlak(); S.rucka = 0; S.pb = 0; S.bdel = 0; S.hv = true; S.zb = S.zbv = 1; if (this.h.start) { this.h.start.nap.nova(); const P = this.h.P(); if (P) Object.assign(P, { cerpadlo: 1, kompresor: 1, radenie: 0, piesok: 1 }); const q = this.h.start.nap.prv(); if (q) { q.otoc(); q.tlacidloPiesok(null); } } /* zložený zberač ani zhasnutý motor sa neprenáša z minulej jazdy */ this.bd.krok(null, 0); }
   /** poloha prepínača; čo rušeň v kabíne nemá, beží samo; piesok má vždy aj kláves */
   p(id) { const c = this.h.cab(); if (this.kab !== c) { this.kab = c; this.ma = new Set((c.prvky || []).map((q) => q.id)); } return this.ma.has(id) || id === 'piesok' ? this.h.P()[id] : this.h.VYCH(id); }
   povedz(k, t, c = 'bad', po = 45) { const n = performance.now(); if (n - (this.T[k] || -1e9) < po * 1000) return; this.T[k] = n; this.h.toast(t, c); }
@@ -53,7 +54,7 @@ export class Pristroje {
   get naOz() { return !!this.h.ozub && this.h.ozub(); }
   /** ťažná sila po zmenšení teplom, voľbou motorov a priľnavosťou kolies */
   tah(F, dt) {
-    const { S } = this.h, sp = this.h.spec(), pd = this.podiel, teplo = max(0.25, min(1, 1 - (this.tm - 145) / 30)), v = Math.abs(S.v) * 3.6; F *= pd * teplo;
+    const { S } = this.h, sp = this.h.spec(), pd = this.podiel, teplo = max(0.25, min(1, 1 - (this.tm - 145) / 30)), v = Math.abs(S.v) * 3.6; F *= pd * teplo; if (sp.para) F *= silaPary();
     const k = this.kolaj, lim = min(sp.force * 1.3, sp.mass * 9.81 * 0.36) * (1 - 0.15 * (sp.opK || 0)) * (this.vyl('sklz') ? 1.08 : 1) * pd * k * (0.75 + 11 / (v + 44)); this.treba = F > lim / k * this.kolajB * 0.97; /* bez piesku by sa kolesá šmýkali */ this.smyk = max(0, min(1, this.smyk + (F > lim * (1 - this.smyk * 0.12) ? 0.8 : this.vyl('sklz') ? -2.6 : -1.3) * dt)); return this.smyk > 0 ? min(F, lim) * (1 - (this.vyl('sklz') ? 0.2 : 0.5) * this.smyk) : F;
   }
   /** tlak v brzdovom valci, ktorý sa nedá povoliť, keď chýba vzduch */
@@ -64,6 +65,7 @@ export class Pristroje {
   brzdaR() { const { S } = this.h, sp = this.h.spec(); return max(0, (S.pb || 0) * 0.4 - S.cyl) / 4 * silaBrzdy(sp) + (S.rucka ? sp.mass * 9.81 * (this.naOz ? 0.3 : 0.1) : 0); }
   krok(dt) {
     const { S, snd } = this.h, el = this.h.spec().electric, V = this.h.vlak(), tl = this.h.tlak(), prud = this.prud, vo = this.vonku, noc = this.h.noc(); this.bd.krok(this.h.cab(), S.bdel);
+    if (this.h.spec().para) krokPara(dt, { S, snd, spec: this.h.spec(), sam: () => !(this.h.poruchy && this.h.poruchy.h.ob() === 'narocna'), stanica: () => S.stopped >= 0, povedz: (...a) => this.povedz(...a) });
     // vzduch: odbrzdenie plní potrubie celého vlaku, brzdenie valce
     if (this.h.spec().rucna) { S.vzd = tl; this.komp = 0; const z = Math.floor(Math.abs(S.wheel || 0) * this.h.spec().wheel / 2.25); if (z !== this.zdvih && S.tract > 0.05) snd.hit(0.035, 190); this.zdvih = z; } /* páková drezina: brzdí sa rukou, pri každom zdvihu ticho klepne páka */ else if (S.start) this.komp = this.h.start.kompresor ? 1 : 0; else {
       const dc = S.cyl - this.kc, db = this.br - S.brake, n = 1 + V.voz.length * 0.05; let u = 0.0035; S.vzd ??= tl;

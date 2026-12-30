@@ -10,4 +10,5 @@
 - Plán je v My Notes v poznámke `plan-my-trains`, priebežne ju aktualizovať.
 - Repozitár je verejný: nesmú sem ísť heslá, kľúče, osobné údaje ani adresy serverov.
 - Doplnky My Users a My Hermes volať len cez `function_exists()`.
+- Denník zmien pre hráčov (stránka /novinky) berie texty z `includes/roadmap.php`. Píš ich zrozumiteľne pre hráčov, bez ciest, kľúčov a vecí o ochrane hry. Po pridaní riadka spusti `python3 tools/dennik/dennik.py` (doplní `data/dennik.json`). Veľká zmena dostane aj článok v `includes/clanky.php`.
 - Pomocné nástroje: `tools/vydaj.sh "text zmeny" "správa"` (commit, rebase, verzia, zostavenie, push), `tools/skusky/` (kontrola hry v prehliadači), `tools/kostoly/` (kostoly, veže, Most SNP). Každý priečinok má README.

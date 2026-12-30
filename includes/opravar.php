@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_OPRAVAR       = array( 'hmik1', 'hmik2', 'hmik3', 'hmik4', 'hmik5', 'hmik6' );
-const MYTN_OPRAVAR_DVAJA = array( 'hmik4', 'hmik5', 'hmik6' );
+const MYTN_OPRAVAR_DVAJA = array( 'hmik4', 'hmik5', 'hmik6', 'hzvo5' ); // hzvo5 patrí Zvolenu (includes/pancier.php), prácu vozmajstra má rovnakú
 
 /** Prečo misia ešte nie je otvorená, prázdne = je. */
 function mytn_opravar_preco( $id ) {
@@ -22,5 +22,5 @@ function mytn_opravar_sam( $uid, $id, $now ) {
 		return '';
 	}
 	$d = mytn_spol( $uid, $now );
-	return $d && 'vozmajster' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Táto misia je pre dvoch. Na mape vlakov klikni na hráča a pozvi ho ako vozmajstra.';
+	return $d && 'vozmajster' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Táto misia je pre dvoch. Na Mape klikni na hráča a pozvi ho ako vozmajstra.';
 }

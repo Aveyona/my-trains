@@ -108,7 +108,7 @@ Nastavenia hráča sú v prehliadači pod `mytn_` (`detaily`, `vlastne`, `stromy
 - Sneh nechať podľa skutočnosti, tak ako je teraz.
 
 **Hra a ekonomika**
-- Misie, XP, body a peniaze len v jazde online. Po použití cheatu (napríklad 666) sa prestanú počítať.
+- Misie, XP, body a peniaze len v jazde online.
 - Farby, texty a graffiti sú platené a každý hráč má vlastný vzhľad vlaku.
 - Nechce: školenie rušňovodiča, vlastnú firmu hráča ani ďalšie rebríčky a týždenné výzvy.
 - Po zmene ovládania upraviť aj klávesy v pomocníkovi F1.

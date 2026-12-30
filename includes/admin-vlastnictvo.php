@@ -100,7 +100,7 @@ function mytn_vlast_styl() {
 /** Plán depa zhora, čísla sú z tabuľky objektov. */
 function mytn_vlast_plan_svg( $r ) {
 	$m = mytn_poz_miesta()[ $r->poz ] ?? array( 'w' => 90, 'h' => 40 );
-	$F = array( 'hala' => '#c98f6b', 'sklad' => '#b7a27c', 'kanc' => '#8fb0cf', 'kolaj' => '#8c8f94', 'plocha' => '#d3d4d6', 'lampa' => '#f0c33c', 'tabula' => '#5b9a68' );
+	$F = array( 'hala' => '#c98f6b', 'sklad' => '#b7a27c', 'kanc' => '#8fb0cf', 'kolaj' => '#8c8f94', 'plocha' => '#d3d4d6', 'lampa' => '#f0c33c', 'tabula' => '#5b9a68', 'bunker' => '#7f8a72' );
 	$a = '';
 	$b = '';
 	$c = '';
@@ -274,6 +274,11 @@ function mytn_vlast_sypky( $s, $hlas ) {
 /** Bane hráčov. */
 function mytn_vlast_bane( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'bana', $s, $hlas, 'Zlaté bane, ktoré si hráči kúpili. Každú môže mať naraz len jeden hráč. Majiteľ dostane peniaze za každý vlak hráča, ktorý z jeho bane odvezie zlato.', array( 'Kúpené bane', 'Odvezené vlaky', 'Bane zarobili' ), 'Zatiaľ si nikto baňu nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
+}
+
+/** Priemyselné podniky hráčov. */
+function mytn_vlast_priemysel( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'priemysel', $s, $hlas, 'Priemyselné podniky, ktoré si hráči kúpili. Každý môže mať naraz len jeden hráč. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z jeho podniku alebo mu dovezie surovinu.', array( 'Kúpené podniky', 'Vlaky s nákladom', 'Podniky zarobili' ), 'Zatiaľ si nikto podnik nekúpil.', 'Vlaky', fn( $r ) => (int) $r->vlaky, fn( $R ) => (int) array_sum( array_column( $R, 'vlaky' ) ) );
 }
 
 /** Farmy hráčov aj s postupom v ich misiách. */

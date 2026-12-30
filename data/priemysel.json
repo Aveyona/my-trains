@@ -1,0 +1,20 @@
+{
+ "p": [
+  {"id": "haniska", "n": "Oceliareň Haniska", "st": "Haniska pri Košiciach", "lo": 21.19, "la": 48.624, "cena": 1000000, "vlak": 9500, "dnu": ["šrot", "uhlie"], "von": ["zvitky plechu", "oceľové profily"]},
+  {"id": "biskupice", "n": "Rafinéria Podunajské Biskupice", "st": "Podunajské Biskupice", "lo": 17.1606, "la": 48.1366, "cena": 1000000, "vlak": 9500, "dnu": [], "von": ["palivo", "pohonné hmoty"]},
+  {"id": "podbrezova", "n": "Oceliareň a rúrovňa Podbrezová", "st": "Podbrezová", "lo": 19.5593, "la": 48.8127, "cena": 800000, "vlak": 8000, "dnu": ["šrot"], "von": ["oceľové rúry", "oceľové profily"]},
+  {"id": "ruzomberok", "n": "Papiereň Ružomberok", "st": "Ružomberok", "lo": 19.3326, "la": 49.0793, "cena": 600000, "vlak": 6500, "dnu": ["drevo"], "von": []},
+  {"id": "devinska", "n": "Automobilka Devínska Nová Ves", "st": "Devínska Nová Ves", "lo": 16.987, "la": 48.231, "cena": 600000, "vlak": 6500, "dnu": [], "von": ["nové autá"]},
+  {"id": "trnava", "n": "Automobilka Trnava", "st": "Trnava", "lo": 17.635, "la": 48.3578, "cena": 600000, "vlak": 6500, "dnu": [], "von": ["nové autá"]},
+  {"id": "dstreda", "n": "Kontajnerový terminál Dunajská Streda", "st": "Dunajská Streda", "lo": 17.605, "la": 47.9943, "cena": 400000, "vlak": 4500, "dnu": ["kontajnery"], "von": ["kontajnery"]},
+  {"id": "ladce", "n": "Cementáreň Ladce", "st": "Ladce", "lo": 18.28996, "la": 49.03342, "cena": 250000, "vlak": 3000, "dnu": [], "von": ["cement"]},
+  {"id": "srnie", "n": "Cementáreň Horné Srnie", "st": "Horné Srnie", "lo": 18.1019, "la": 48.996, "cena": 250000, "vlak": 3000, "dnu": [], "von": ["cement"]},
+  {"id": "turna", "n": "Cementáreň Turňa", "st": "Dvorníky-Zádiel", "lo": 20.84174, "la": 48.591, "cena": 250000, "vlak": 3000, "dnu": [], "von": ["cement"]},
+  {"id": "sered", "n": "Cukrovar Sereď", "st": "Sereď", "lo": 17.73357, "la": 48.27842, "cena": 250000, "vlak": 3000, "dnu": ["cukrová repa"], "von": []},
+  {"id": "zvolen", "n": "Drevársky závod Zvolen", "st": "Zvolen nákladná stanica", "lo": 19.1441, "la": 48.5728, "cena": 250000, "vlak": 3000, "dnu": ["drevo"], "von": []},
+  {"id": "zirany", "n": "Vápenka Žirany", "st": "Žirany", "lo": 18.16585, "la": 48.38356, "cena": 100000, "vlak": 1500, "dnu": [], "von": ["štrk"]},
+  {"id": "tisovec", "n": "Vápenka Tisovec", "st": "Tisovec", "lo": 19.94462, "la": 48.68455, "cena": 100000, "vlak": 1500, "dnu": [], "von": ["štrk"]},
+  {"id": "ruskov", "n": "Kameňolom Ruskov", "st": "Ruskov", "lo": 21.44651, "la": 48.67707, "cena": 100000, "vlak": 1500, "dnu": [], "von": ["štrk"]}
+ ],
+ "voz": {"uhlie": "FAL|EAS|EAM", "štrk": "FAN|FAC", "kontajnery": "SGS|SGM", "palivo": "ZAE|ZAS", "pohonné hmoty": "ZAC", "drevo": "SNP|SPS|LAD", "nové autá": "LAA|LAS", "šrot": "EAN|EAD", "cukrová repa": "ES", "cement": "UAC", "oceľové rúry": "RIS", "oceľové profily": "RIL", "zvitky plechu": "SHI|SHB"}
+}
