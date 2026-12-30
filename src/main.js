@@ -98,6 +98,7 @@ import { Zima } from './zima.js';
 import { PodVlakom } from './podvlakom.js';
 import { Odvolanie } from './odvolanie.js';
 import { Rusnovodic } from './rusnovodic.js';
+import { najPas } from './statistika.js';
 import { LesPraca } from './les-praca.js';
 import { Vrtulnik } from './vrtulnik.js';
 import { Poskodenie } from './poskodenie.js';
@@ -693,7 +694,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   // zamknutý vlak: ostane stáť na bočnej koľaji a hráč sa doň vráti presne tam, kde ho nechal (includes/zamknute.php)
   // súťaž v pretekoch: pás v menu, čas do konca sa mení sám
   const sutaz = (s) => { if (s) CFG.sutaz = Object.assign(s, { posun: s.teraz - Date.now() }); const h = sutazPas(CFG.sutaz, esc); for (const k of ['sut', 'sutm']) { const E = M(k); if (E.innerHTML !== h) E.innerHTML = h; E.hidden = !h; const b = E.querySelector('button'); if (b && !CFG.hrac) b.dataset.prihlas = 'reg'; } };
-  menu.addEventListener('click', (e) => { if (CFG.hrac && online && e.target.closest('[data-sut]')) naPreteky(); }); sutaz(CFG.sutaz); setInterval(() => { if (!menu.hidden) sutaz(); }, 30000);
+  najPas(menu, CFG.naj, esc); menu.addEventListener('click', (e) => { if (CFG.hrac && online && e.target.closest('[data-sut]')) naPreteky(); }); sutaz(CFG.sutaz); setInterval(() => { if (!menu.hidden) sutaz(); }, 30000);
   if (CFG.sutaz && CFG.sutaz.vitaz && CFG.sutaz.vitaz.ja && store.get('sutv', 0) !== CFG.sutaz.kon) { store.set('sutv', CFG.sutaz.kon); setTimeout(() => toast(`<b>Vyhral si súťaž Košice – Bratislava!</b> Bonus ${suma(CFG.sutaz.vitaz.eur)} máš na účte.`, 'ok'), 6000); }
   let zamyka = false, bezRozl = false; const kresliZam = () => {
     const E = M('zam'), L = (CFG.hrac && CFG.hrac.zamknute) || []; E.hidden = !L.length || jazdim(); if (E.hidden) return; const kde = (q) => { let k = 0, m = 1e18; net.stations.forEach((s, i) => { const d = Math.hypot((s.lon / 1e7 - q.x) * 0.66, s.lat / 1e7 - q.y); if (d < m) { m = d; k = i; } }); return net.stations[k] ? net.stations[k].name : ''; };
