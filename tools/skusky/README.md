@@ -165,3 +165,5 @@ Volania na server potom prejde `skutocne.php` cez skutočný kód servera. Naraz
 - `web-spojenie.mjs`: spoločné pre web, prihlásenie skúšobného účtu, najviac tri požiadavky naraz, opakovanie pri 502 na ceste z cloudu.
 - `web-misie.mjs 1 dna,htatlad "Liptovský Mikuláš"`: na webe prijme misie a hneď ich zruší, kúpi podiel. `PREDAJ="Liptovský Mikuláš"` ho predá späť. Podiel skúšobného účtu môže otvoriť misie všetkým, preto ho po skúške predať.
 - `web-hermes.mjs`, `web-ucet.mjs`, `web-posun-dvaja.mjs`: chat s Hermesom, profil a Môj biznis, posun vo dvojici. Návody sú v hlavičkách.
+- `nasypky.mjs [obrázky] [súprava] [stanica]`: panel násypiek v zostavenej hre: ukáže sa, vyprázdni vozne a plní ich. Napríklad `cement Ladce` alebo `strkovy Bytča`, desiatky sekúnd. HRA = iná kópia hry.
+- `web-domov.mjs`: na webe domáca stanica, Príbehy staníc, noviny a novinky. `web-dvaja.mjs`: jazda pre dvoch na webe; rola sprievodca potrebuje výcvik, inak server pozvánku odmietne (409).
