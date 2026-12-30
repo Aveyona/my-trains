@@ -56,6 +56,11 @@ Nič z toho nie je začaté.
 - V 721 a 751 sú merané nízke otáčky, plný výkon je z nich dopočítaný. Pod nahrávkami je aj hluk kolies a stanice.
 - Meranie: `tools/skusky/motor-rady.py` (sila násobkov pri zadaných otáčkach), `motor-tabulka.py` (tabuľka do `hlasy.js`).
 
+**Koľaje bez klopania (30. 12. 2026, čaká na vypočutie majiteľom):**
+- `snd.styk()` a `zvarena()` v `src/sound.js`: hlavné trate od 60 km/h a vedľajšie od 80 km/h sú zvarené, neklope tam nič okrem izolovaného styku raz za 700 až 1 600 m. Ostatné trate a staničné koľaje majú koľajnice po 25 m a znejú ako doteraz. Výhybky sa nemenili.
+- Hranice rýchlosti sú odhad, mapa druh koľaje nemá a zoznam zvarených tratí ŽSR sa nenašiel. Podklad: vo videu z kabíny 754 (trate 170 a 180) sa pravidelné klopanie nedá namerať.
+- Ukážky: `tools/skusky/kolaje-zvuk.cjs`.
+
 **Húkačky a vysielačka (30. 12. 2026):**
 - `src/hukacka.js`: hlboký tón, vysoký tón a píšťala, každé zvlášť. `snd.horn(1, druh)`: n, v, nv alebo p; bez druhu znie hlboký tón a pri druhom stlačení do 0,4 s vysoký. Iní hráči zatiaľ počujú len hlboký.
 - Staré rušne sú podľa slovenských nahrávok na Wikimedia Commons (Karel Furiš, CC BY-SA 3.0): „ZSSK Class 754, railway line 170, 180“ z kabíny, húkanie v 95., 111. a 189. sekunde, hlboký tón 445 Hz; „ZSSK Class 363“ v 3. sekunde, vysoký tón asi 690 Hz. V kategórii „Videos of trains in Slovakia“ je skoro každý rad z hry, hodia sa aj na motory. Server často vracia chybu 429, sťahovať po jednom a s kontaktom v hlavičke (majiteľ dovolil adresu hry).
