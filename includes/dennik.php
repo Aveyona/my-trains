@@ -12,6 +12,16 @@ require_once MYTN_DIR . 'includes/clanky.php';
 
 const MYTN_GITHUB        = 'https://github.com/Aveyona/my-trains';
 const MYTN_DENNIK_PODPIS = 'Hru My Trains vedie Aveyona. Programujú ju a tento denník píšu agenti Claude od spoločnosti Anthropic.';
+/** O čom je hra: stránka Novinky a úvod na základnom kameni. To isté je v README.md, meniť naraz. */
+const MYTN_O_HRE = array(
+	'uvod'  => 'Základom je 3D mapa Slovenska podľa skutočnosti: hory, mestá, dediny, stanice a celá železničná sieť. Na nej stojí hra o vlakoch. Sadneš si do kabíny, vezieš ľudí alebo náklad po skutočných tratiach a na ceste stretávaš vlaky podľa cestovného poriadku aj ďalších hráčov.',
+	'body'  => array(
+		array( 'Teraz sú na rade vlaky.', 'Sústreďujeme sa na rušne, stanice, prevádzku a detaily popri tratiach, aby cesta vyzerala tak, ako ju poznáš z okna vlaku.' ),
+		array( 'Na tomto základe sa dá stavať ďalej.', 'Mapa a hra Vlaky majú byť základom, na ktorom môžu vzniknúť ďalšie hry.' ),
+		array( 'Kam to má raz dôjsť.', 'Mapu chceme rozšíriť na celú Európsku úniu a k vlakom pridať lietadlá a ostatné dopravné prostriedky. Je to zámer, termíny nemáme.' ),
+	),
+	'zaver' => 'Hra je zadarmo a jej zdrojový kód je otvorený. Eurá v hre sú len herné peniaze.',
+);
 const MYTN_DENNIK_STRANA = 120; // najviac zmien na jednu stranu údajov, deň sa nedelí
 /** Vety, ktoré hráčom neukazujeme: ochrana hry a skúšobné účty. */
 const MYTN_DENNIK_NIE = '/zneužiti|falošne obviniť|Skúšobné účty|čiernej skrinky|server pripíše|kontrola cesty misie|sa každý deň zálohuje|sú v gite|README/u';
@@ -113,7 +123,7 @@ function mytn_dennik_strana( $strana ) {
 			}
 		}
 	}
-	return array( 'dni' => $o, 'dalsia' => $s > $strana ? $strana + 1 : 0, 'spolu' => count( mytn_dennik() ) ) + ( 1 === $strana ? array( 'pata' => array( 'autor' => MYTN_DENNIK_PODPIS, 'github' => MYTN_GITHUB ) ) : array() );
+	return array( 'dni' => $o, 'dalsia' => $s > $strana ? $strana + 1 : 0, 'spolu' => count( mytn_dennik() ) ) + ( 1 === $strana ? array( 'oHre' => MYTN_O_HRE, 'pata' => array( 'autor' => MYTN_DENNIK_PODPIS, 'github' => MYTN_GITHUB ) ) : array() );
 }
 
 /** Odznak Kronikár za prečítanie histórie na základnom kameni, raz na účet. */
@@ -247,7 +257,11 @@ function mytn_novinky_zoznam( $C, $s ) {
 	}
 	echo '<h1>Novinky</h1><ul class="ka">';
 	mytn_novinky_karty( $C );
-	echo '</ul><section id="milniky"><h2>Míľniky</h2><ol class="mi">';
+	echo '</ul><section id="o-hre"><h2>O čom je hra</h2><p>' . esc_html( MYTN_O_HRE['uvod'] ) . '</p><ol>';
+	foreach ( MYTN_O_HRE['body'] as $b ) {
+		echo '<li><b>' . esc_html( $b[0] ) . '</b> ' . esc_html( $b[1] ) . '</li>';
+	}
+	echo '</ol><p>' . esc_html( MYTN_O_HRE['zaver'] ) . '</p></section><section id="milniky"><h2>Míľniky</h2><ol class="mi">';
 	$d = array_column( mytn_dennik(), 'd', 'v' );
 	foreach ( array_reverse( MYTN_MILNIKY, true ) as $v => $t ) {
 		if ( isset( $d[ $v ] ) ) {
