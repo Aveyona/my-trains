@@ -28,7 +28,7 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 20 => 'misie-drezina.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
@@ -391,7 +391,7 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 	if ( mytn_profil( $uid )['uroven'] < $m['uroven'] ) {
 		return $zl( 'Táto misia je od úrovne ' . $m['uroven'] . '.' );
 	}
-	$pre = mytn_karci_preco( $uid, $id );
+	$pre = mytn_karci_preco( $uid, $id ) ?: mytn_drez_preco( $uid, $id );
 	if ( $pre ) {
 		return $zl( $pre );
 	}
@@ -422,9 +422,9 @@ function mytn_misie_cfg() {
 	$h = mytn_hlavne_hotove( get_current_user_id() );
 	$l = array();
 	foreach ( $o['hlavne'] as $k => $m ) {
-		if ( ! empty( $m['zap'] ) && '' === mytn_karci_preco( get_current_user_id(), (string) $k ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
+		if ( ! empty( $m['zap'] ) && '' === mytn_karci_preco( get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
 			$l[] = array( 'id' => (string) $k ) + $m;
 		}
 	}
-	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ) );
+	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ), 'drez' => mytn_drez_cfg( get_current_user_id() ) );
 }

@@ -72,7 +72,7 @@ foreach ( $K as $k => $m ) {
 		over( "$k/{$v['n']}: všetky úlohy existujú", array( count( $m['bocne'] ), count( $m['bocne'] ) ), array( count( $v['bocne'] ), count( mytn_misia_kroky( array( 'vl' => $k, 'va' => $i + 1 ) ) ) ) );
 		foreach ( array( 'eur', 'xp' ) as $q ) {
 			$sum = fn( $l ) => array_sum( array_map( fn( $u ) => $B[ $u ][ $q ] ?? $J[ $q ][ $u ], $l ) );
-			over( "$k/{$v['n']}: odmena $q", true, abs( $sum( $v['bocne'] ) / $sum( $m['bocne'] ) - 1 ) < 0.1 );
+			over( "$k/{$v['n']}: odmena $q", true, abs( $sum( $v['bocne'] ) - $sum( $m['bocne'] ) ) <= 0.1 * $sum( $m['bocne'] ) );
 		}
 	}
 }

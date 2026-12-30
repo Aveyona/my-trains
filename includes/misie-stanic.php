@@ -58,6 +58,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 		foreach ( $s['m'] as $m ) {
 			$id   = (string) ( $m['id'] ?? '' );
 			$prec = $ok && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : '';
+			$prec = $ok && '' === $prec && function_exists( 'mytn_drez_preco' ) ? mytn_drez_preco( $uid, $id, true ) : $prec;
 			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'hl' => 1 );
 			$ma[ $id ] = 1;
 		}
