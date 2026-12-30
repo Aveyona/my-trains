@@ -3,13 +3,12 @@
 import { rozbehni, slova } from './navod-nakladky.js';
 import { pokynPosunu, pripoj } from './navod-posun.js';
 import { CEZ, PJ, STOJKY } from './trat-ulohy.js';
+import { brzdna } from './brzdna.js';
+export { brzdna };
 const PRED_CIM = { strom: 'pred spadnutým stromom', lavina: 'pred lavínou', kamene: 'pred kameňmi', uzovka: 'pred opravou troleja', clovek: 'pred človekom na koľaji', utek: 'pred ujdeným rušňom', medved: 'pred medveďom' }; // úlohy na trati, pred ktorými sa zastavuje
 
 const dl = (d) => (d >= 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, Math.round(d / 10) * 10) + ' m');
 const minuty = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-/** koľko metrov treba na pohodlné zastavenie z rýchlosti v na rýchlosť w; nákladný vlak brzdí pomalšie */
-export const brzdna = (v, w, nakl) => Math.max(0, (v * v - w * w) / (nakl ? 0.5 : 0.8)) + v * (nakl ? 7 : 5);
-
 /** q = { S, lim, nl: {v,d}, nakl, dotyk, kde: 'stanica'|'trat'|'ciel', cakaj: { od, preco }, ciel: { n, d, typ }, cez, nav: { stav, d, pre }, obrat, spat, von, stoj, text }; vráti { t, p, zle } */
 export function pokyn(q) {
   const { S } = q, v = Math.abs(S.v), kmh = v * 3.6, { K, brzdi } = slova(q.dotyk), stoji = v < 0.05, c = q.ciel, kam = c ? ` ${c.typ === 'st' ? 'do stanice ' : 'k miestu: '}${c.n}` : '';
