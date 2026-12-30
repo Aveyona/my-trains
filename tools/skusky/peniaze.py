@@ -27,7 +27,7 @@ shutil.copy(R / 'my-trains.php', P); [(P / x).symlink_to(R / x) for x in ('inclu
 (WP / 'chyby.log').unlink(missing_ok=True)
 subprocess.run(['php', '-r', "define('WP_INSTALLING',true);$_SERVER['HTTP_HOST']='x';require $argv[1].'/wp-load.php';require ABSPATH.'wp-admin/includes/upgrade.php';wp_install('Skuska','spravca','a@example.com',true,'','skuska');update_option('active_plugins',array('my-trains/my-trains.php'));update_user_meta(1,'locale','');", str(WP)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 php('for($i=0;$i<9;$i++){mytn_nova_verzia();}' + ''.join(f"wp_insert_user(array('user_login'=>'h{i}','user_pass'=>'skuska','user_email'=>'h{i}@example.com','display_name'=>'{m}'));" for i, m in enumerate(['Rýchly Jožo', 'Zuzka Výhybka', 'Peťo Parný', 'Miro Brzdič', 'Danka z Trnavy'], 2)))
-srv = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '14'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
+srv = subprocess.Popen(['php', '-d', 'serialize_precision=100', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '14'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
 eur = lambda u: int(sql(f'SELECT peniaze FROM wp_mytn_profil WHERE user_id = {u}') or -1); sucet = lambda u: int(sql(f'SELECT COALESCE(SUM(suma), 0) FROM wp_mytn_pohyby WHERE user_id = {u}'))
 try:
     X = Kto(); sk = lambda a, u: (lambda _: X.f(f'index.php?skuska={a}&u={u}')[1]); sql("INSERT INTO wp_mytn_profil (user_id, peniaze, druhy) VALUES (3, 700, '{}')")

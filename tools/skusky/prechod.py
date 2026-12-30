@@ -18,7 +18,7 @@ shutil.rmtree(WP / 'wp-content/mu-plugins', ignore_errors=True)
 hra(R, '9.0.1'); nova(); cista = tab()
 hra(STARA, '9.0.0'); nova(); stara = tab(); php("$i=wp_insert_user(array('user_login'=>'h2','user_pass'=>'skuska','user_email'=>'h2@example.com','display_name'=>'Skúšobný'));mytn_profil_zaloz($i);mytn_na_ucet($i,50000,'spravca','x');"); pen = sql('SELECT user_id, peniaze FROM wp_mytn_profil')
 LOG = WP / 'chyby.log'; LOG.unlink(missing_ok=True); hra(R, '9.0.2')
-srv = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '4'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
+srv = subprocess.Popen(['php', '-d', 'serialize_precision=100', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '4'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
 o = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def f(u, d=None):
     try: r = o.open(U + u, urllib.parse.urlencode(d).encode() if d else None, timeout=90); return r.status, r.read().decode()

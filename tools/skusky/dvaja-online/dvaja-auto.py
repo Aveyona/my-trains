@@ -13,7 +13,7 @@ shutil.copy(R / 'my-trains.php', P); [(P / x).symlink_to(R / x) for x in ('inclu
 (WP / 'chyby.log').unlink(missing_ok=True)
 subprocess.run(['php', '-r', "define('WP_INSTALLING',true);$_SERVER['HTTP_HOST']='x';require $argv[1].'/wp-load.php';require ABSPATH.'wp-admin/includes/upgrade.php';wp_install('Skuska','spravca','a@example.com',true,'','skuska');update_option('active_plugins',array('my-trains/my-trains.php'));update_user_meta(1,'locale','');", str(WP)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 php('for($i=0;$i<9;$i++){mytn_nova_verzia();}' + ''.join(f"wp_insert_user(array('user_login'=>'h{i}','user_pass'=>'skuska','user_email'=>'h{i}@example.com','display_name'=>'{m}'));" for i, m in enumerate(['Rýchly Jožo', 'Zuzka Výhybka', 'Peťo Parný', 'Miro Brzdič', 'Danka z Trnavy'], 2)))
-srv = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '14'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
+srv = subprocess.Popen(['php', '-d', 'serialize_precision=100', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '14'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
 php('mytn_profil_zaloz(3);mytn_na_ucet(3,50000,"spravca","y");mytn_profil_zaloz(2);mytn_na_ucet(2,5000000,"spravca","x");')
 php('$s=mytn_vycvik(2);$s["ok"]=time()*1000;update_user_meta(2,MYTN_VY_KURZY["r"][1],wp_slash(wp_json_encode($s)));')  # preukaz, bez neho server posun nedovolí
 if OBR: Path(OBR).mkdir(parents=True, exist_ok=True)
