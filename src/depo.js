@@ -15,6 +15,7 @@ import { suma } from './misie.js';
 import { zalozky, oVyrobe } from './historia.js';
 import { popis } from './historia-viac.js';
 import { STANICE_S_DEPOM } from './opravy.js';
+import { stupne, zaspinRusen, zaspinVozne } from './spina.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { DepoPeso } from './depo-peso.js';
 import { Podlaha } from './depo-podlaha.js';
@@ -105,8 +106,10 @@ export class Depo {
   panel() { this.h.cab().panel({ time: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }), dir: 'VPRED', zap: true, st: 'Depo', kv: 0, i1: 0, v: 0, kn: 0, pipe: 5, cyl: 3.8, power: 0, brake: 0, km: 0, lim: 5, sd: '', gr: 'Rovina', sed: this.h.cab().dvojity ? this.h.cab().sek : this.K.z < (this.h.cab().os || 0) ? 0 : 1 }, 0); }
 
   // ---------------------------------------------------------------- každý snímok
+  /** vlastné a požičané vozidlá vidno v hale aj so špinou a hrdzou; v obchode a pri úprave vzhľadu sú čisté */
+  spini() { const op = (kod) => (!this.up && this.karta !== 'obchod' && (this.vozidlo(kod) || {}).op) || [], k = [this.L && this.h.model().id, ...this.vlak.voz.map((w) => w.t.m.id)].map((q) => stupne(op(q)).join('')).join(); if (this.L) zaspinRusen(this.L, ...stupne(op(this.h.model().id))); zaspinVozne(this.vlak, op); if (k !== this.spK) { this.spK = k; this.tZm = performance.now(); } }
   krok(dt) {
-    dt = Math.min(dt, 0.1); this.mech.krok(dt); if (this.up) this.zivot.reset(); else { this.zivot.menu(); if (!this.h.nizka() || !this.zivot.T) this.zivot.krok(dt); } if (this.tMe > 0 && (this.tMe -= dt) <= 0) this.mech.odidi(); if (this.spin) { this.spin = 0; nastavVzhlad(this.up.kod, kopia(this.up.d)); this.tZm = performance.now(); } const D = this.dr, o = (a, b) => (D.has(a) ? 1 : 0) - (D.has(b) ? 1 : 0), f = o('f', 'b'), r = o('r', 'l'), u = o('u', 'd'), V = this.vnutri, k = V ? this.K : this.P, sh = D.has('shift') ? 2.6 : 1, s = Math.sin(k.yaw), c = Math.cos(k.yaw);
+    dt = Math.min(dt, 0.1); this.spini(); this.mech.krok(dt); if (this.up) this.zivot.reset(); else { this.zivot.menu(); if (!this.h.nizka() || !this.zivot.T) this.zivot.krok(dt); } if (this.tMe > 0 && (this.tMe -= dt) <= 0) this.mech.odidi(); if (this.spin) { this.spin = 0; nastavVzhlad(this.up.kod, kopia(this.up.d)); this.tZm = performance.now(); } const D = this.dr, o = (a, b) => (D.has(a) ? 1 : 0) - (D.has(b) ? 1 : 0), f = o('f', 'b'), r = o('r', 'l'), u = o('u', 'd'), V = this.vnutri, k = V ? this.K : this.P, sh = D.has('shift') ? 2.6 : 1, s = Math.sin(k.yaw), c = Math.cos(k.yaw);
     if (V) { const l = Math.hypot(f, r); if (l) { const v = 1.5 * Math.min(sh, 1.8) * dt / l, dx = (-s * f + c * r) * v, dz = (-c * f - s * r) * v, can = V === 'rusen' ? this.h.cab().can : (x, z) => Math.abs(z) < this.vlak.pol(this.kv) - 0.8 && this.vlak.can(x, z); if (can(k.x + dx, k.z + dz)) { k.x += dx; k.z += dz; } else if (can(k.x + dx, k.z)) k.x += dx; else if (can(k.x, k.z + dz)) k.z += dz; if (V === 'rusen') { const n = prejdi(this.h.cab(), k.z); if (n !== null) k.z = n; } } } else if (!this.pesi.ide) {
       // lietanie smerom pohľadu, plynulý rozbeh
       const q = Math.cos(k.pitch), W = this.W || (this.W = [0, 0, 0]), n = Math.max(1, Math.hypot(f, r, u)), v = 5.2 * sh / n, C = [(-s * q * f + c * r) * v, (Math.sin(k.pitch) * f + u) * v, (-c * q * f - s * r) * v], a = 1 - Math.exp(-dt * 9);

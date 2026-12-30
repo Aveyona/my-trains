@@ -117,7 +117,7 @@ function mytn_profil( $uid ) {
 function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0, $ludia = 0 ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
-	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_profil_zaloz( $uid );
 	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT druhy FROM $t WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
 	$d = is_array( $d ) ? $d : array();
 	$d[ $druh ] = (int) ( $d[ $druh ] ?? 0 ) + 1;
@@ -128,6 +128,9 @@ function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0, $l
 		$d['dialka'] = (int) ( $d['dialka'] ?? 0 ) + 1;
 	}
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET xp = xp + %d, peniaze = peniaze + %d, body = body + %d, misie = misie + %d, km = km + %d, nacas = nacas + %d, druhy = %s WHERE user_id = %d", $xp, $eur, $body, $misia ? 1 : 0, $misia ? $km : 0, $nacas ? 1 : 0, wp_json_encode( $d ), $uid ) ); // phpcs:ignore WordPress.DB
+	if ( $eur ) {
+		mytn_pohyb( $uid, $eur, $misia ? 'jazda' : ( 'sutaz' === $druh ? 'sutaz' : 'uloha' ), MYTN_POHYB_CO[ $druh ] ?? '' );
+	}
 }
 
 /** Stanice zo siete: array( názov, dĺžka, šírka ). */
@@ -298,6 +301,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	}
 	if ( in_array( $a, array( 'spolpozvi', 'spolpozvanka', 'spolano', 'spolnie', 'spolodchod', 'spolkoniec' ), true ) ) {
 		return mytn_spol_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
+		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
 	if ( 'preteky' === $a ) {
 		return mytn_pret_info( $uid, (string) ( $in['trat'] ?? '' ) );
@@ -480,10 +486,11 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$zmena = mytn_zmena_misia( $uid, $m, $zakl, $xp, max( 1, $hod['b'] ), $mes, $now );
 	$vyzvy = mytn_vyzvy_vyhodnot( $uid, $now );
 	$skus  = mytn_vycvik_po( $uid, $m, $hod, $mes, $dat ); // skúšobná jazda výcviku, inak null
+	$depo  = function_exists( 'mytn_poz_prijem' ) ? mytn_poz_prijem( $uid ) : 0; // denný príjem z vlastného depa
 	$po    = mytn_profil( $uid );
 	$opr   = array();
 	foreach ( array_diff_key( (array) $pred['zamky'], (array) $po['zamky'] ) as $o => $x ) {
 		$opr[] = MYTN_OPRAVNENIA[ $o ][0];
 	}
-	return array( 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return array( 'depo' => $depo, 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

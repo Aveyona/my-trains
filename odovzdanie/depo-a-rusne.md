@@ -60,7 +60,6 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 **Odhady, nie overené údaje:**
 - hmotnosť a brzdenie 861.1 a WLABm; brzdenie 140, 731, 710 a 661; hmotnosť 661, Bdmpeer a Bdteer 22-70
 - WLABm: výška a vnútorné rozmery, 24 z približne 30 lôžok; BDsheer má nakreslených menej ako 25 bicyklov
-- pult a strojovňa 140 vychádzajú z radov 183 a 130
 - 051: počet 130 miest sedí, ktoré štyri sedadlá chýbajú, je odhad
 
 ## 6. Požiadavky majiteľa, ktoré inde zapísané nie sú
@@ -124,3 +123,17 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Podľa typového výkresu opravená vzdialenosť otočných čapov na 7,6 m a dĺžka na 15,26 m (atlaslokomotiv.net uvádza 7,2 a 15,28 m).
 - Odhad: popisy prepínačov, význam kontroliek, stupnica rýchlomera, palivomer a tlačidlá MAPA, POHĽAD a VSTAŤ v čiernej skrinke, číslo rýchlosti pod svetlami. Automatická regulácia rýchlosti a elektrodynamická brzda v hre samostatne nie sú.
 - Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a skutočná hra.
+
+**Pult a strojovňa 140 „Bobina“ (30. 12. 2026)**
+- Súbor `src/modely/rusne/pult140.js` (pult, zadná stena, strojovňa), plášť kabíny ostáva v `rad183.js`. Rady 183, 181 a 130 sa nezmenili (odtlacok.mjs).
+- Predlohy: prototypy.cz/zobrgal.php?gallery_name=140bo (dve fotografie stanovišťa a typový výkres), atlaslokomotiv.net/loko-140.html, panoráma príbuznej 141.004 na bluetrains.cz (strojovňa, zadná stena).
+- Lomený pult z troch častí, volant kontroléra, páčky v oblom kryte, brzdič na červenom stojane. Podľa výkresu má každé stanovište dvere len na ľavej strane, zmenené aj zvonku. V strojovni sú dve uličky, obe prechodné.
+- Odhad: popisy prepínačov a ich poradie, stupnice, okrúhly rýchlomer a rádiostanica (podľa 141), rozloženie strojov v strojovni (podľa 141), farba spodku stien. Prístroj STUPEŇ prepočítava desať stupňov ťahu v hre na 48.
+- Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a skutočná hra.
+
+**Hrdza a špina (30. 12. 2026)**
+- Súbor `src/spina.js`: špina 0 až 6 z čistoty a náteru, hrdza 0 až 4 z náteru od desiatich percent opotrebenia. Kreslí sa na kópii materiálu, umytie a nový náter vrátia pôvodný. Ľudia vo vozidle (materiál HM) sa nešpinia.
+- V depe sú vlastné a požičané vozidlá špinavé podľa stavu, v obchode a pri úprave vzhľadu čisté.
+- Odhad: hranice stupňov, miesta a farba hrdze. Pri iných hráčoch online vidno len špinu, hrdza sa neposiela.
+- Na dotykových zariadeniach ostáva pôvodné jednoduché zosivenie.
+- Skúšané: 183, 754 s kresbou, 861, Eas a Bds, čas snímky na softvérovom kreslení asi o 4 % dlhší pri celom špinavom vlaku v zábere. Neskúšalo sa: skutočná grafická karta, telefón, hra online.

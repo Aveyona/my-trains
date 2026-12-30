@@ -5,13 +5,13 @@ const PREDSTIH = 0.18;
 const NAHRAJ = `registerProcessor('mytn-mik',class extends AudioWorkletProcessor{constructor(){super();this.o=new Float32Array(${VZORIEK});this.n=0;this.s=0;this.k=0;this.f=0}process(I){const x=I[0][0];if(!x)return true;const r=sampleRate/8000;for(const v of x){this.s+=v;this.k++;if(++this.f>=r){this.f-=r;this.o[this.n++]=this.s/this.k;this.s=this.k=0;if(this.n===${VZORIEK}){this.port.postMessage(this.o.slice());this.n=0}}}return true}});`;
 
 export class RadioHlas {
-  /** h = { rz = RadioZvuk, sila(id) = 0 až 1 ako zle vlak počuť, spoj() → Spojenie, volaj(telo) → odpoveď webu, snd, zap() = hráč chce počuť hlas, jazdi(), meno(id), toast(t, c), zmena(stav), stlmeni() → čísla hráčov } */
+  /** h = { rz = RadioZvuk, sila(id) = 0 až 1 ako zle vlak počuť, spoj() → Spojenie, volaj(telo) → odpoveď webu, snd, zap() = hráč chce počuť hlas, jazdi(), meno(id), toast(t, c), zmena(stav), stlmeni() → čísla hráčov, kde() → [dĺžka, šírka] miesta, z ktorého hovorí výpravca, inak null } */
   constructor(h) { this.h = h; this.ja = 0; this.on = null; this.zac = 0; this.plati = 0; this.podpis = ''; this.da = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode); addEventListener('blur', () => this.pusti()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.pusti(); }); setInterval(() => this.prihlas(), 4000); }
   /** lístok na hlas vydá web na 5 minút; kto má zákaz, nedostane ho */
   async prihlas() {
     const s = this.h.spoj(), ma = s && s.prihl; if (!ma || !this.h.jazdi() || !this.h.zap()) { if (this.w && ma && !this.h.zap()) s.posli({ k: 'hlas', on: 0 }); this.w = null; this.plati = 0; return; }
-    const S = this.h.stlmeni().join(); if (this.w === s.w && performance.now() < this.plati && S === this.podpis) return; if (this.bezi || performance.now() < (this.dalsi || 0)) return; this.bezi = 1; const w = s.w;
-    try { const r = await this.h.volaj({ akcia: 'hlas' }); this.dovod = r.dovod || ''; if (r.listok && s.w === w) { s.posli({ k: 'hlas', on: 1, t: r.listok, S: this.h.stlmeni().slice(0, 200) }); this.caka = w; this.dalsi = performance.now() + 20000; this.podpis = S; } else this.dalsi = performance.now() + 60000; } catch (e) { this.dalsi = performance.now() + 60000; } this.bezi = 0;
+    const M = this.h.kde ? this.h.kde() : null, S = this.h.stlmeni().join() + (M ? '|' + M.map((q) => q.toFixed(2)) : ''); if (this.w === s.w && performance.now() < this.plati && S === this.podpis) return; if (this.bezi || performance.now() < (this.dalsi || 0)) return; this.bezi = 1; const w = s.w;
+    try { const r = await this.h.volaj({ akcia: 'hlas' }); this.dovod = r.dovod || ''; if (r.listok && s.w === w) { s.posli({ k: 'hlas', on: 1, t: r.listok, S: this.h.stlmeni().slice(0, 200), ...(M ? { m: M } : {}) }); this.caka = w; this.dalsi = performance.now() + 20000; this.podpis = S; } else this.dalsi = performance.now() + 60000; } catch (e) { this.dalsi = performance.now() + 60000; } this.bezi = 0;
   }
   get hotovy() { const s = this.h.spoj(); return !!(this.w && s && s.w === this.w); }
   stav(t) { this.h.zmena(t ? { t, ja: !!this.ja, id: this.on ? this.on.id : 0 } : null); }

@@ -12,7 +12,7 @@ foreach ( array( 'wp-admin/includes/upgrade.php' ) as $f ) {
 	@mkdir( dirname( ABSPATH . $f ), 0777, true );
 	file_put_contents( ABSPATH . $f, '<?php' );
 }
-$OPT = array();
+$OPT = array( 'mytn_vycvik_nast' => array( 'zap' => 0, 'kolok' => 0, 'kolokv' => 0 ) ); // zámok výcviku a kolok skúša vycvik.php
 $META = array();
 $TR = array();
 class WP_Error { public $c, $m; function __construct( $c = '', $m = '', $d = null ) { $this->c = $c; $this->m = $m; } function get_error_message() { return $this->m; } }
@@ -47,7 +47,7 @@ function get_transient( $k ) { global $TR; return $TR[ $k ] ?? false; }
 function set_transient( $k, $v ) { global $TR; $TR[ $k ] = $v; return true; }
 function delete_transient( $k ) { global $TR; unset( $TR[ $k ] ); return true; }
 if ( ! function_exists( 'get_current_user_id' ) ) { function get_current_user_id() { return 1; } }
-function get_userdata( $u ) { return (object) array( 'ID' => $u, 'display_name' => $GLOBALS['MENA'][ $u ] ?? 'Hráč ' . $u, 'user_login' => 'h' . $u ); }
+function get_userdata( $u ) { return (object) array( 'ID' => $u, 'display_name' => $GLOBALS['MENA'][ $u ] ?? 'Hráč ' . $u, 'user_login' => 'h' . $u, 'user_registered' => $GLOBALS['REG'][ $u ] ?? '2027-01-05 10:00:00' ); }
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 function wp_json_encode( $x, $f = 0 ) { return json_encode( $x, $f ); }
 function __return_true() { return true; }
@@ -58,6 +58,7 @@ foreach ( array( 'add_action', 'add_filter', 'add_shortcode', 'register_activati
 	if ( ! function_exists( $f ) ) { eval( "function $f() { return false; }" ); }
 }
 function wp_slash( $x ) { return $x; }
+if ( ! function_exists( 'wp_salt' ) ) { eval( 'function wp_salt() { return "skuska"; }' ); }
 function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function apply_filters( $k, $v ) { return $v; }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
@@ -65,7 +66,7 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {

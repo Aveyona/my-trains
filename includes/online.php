@@ -61,6 +61,7 @@ function mytn_hrac_cfg() {
 		return null;
 	}
 	$f = MYTN_DIR . 'assets/mapa-sr.json';
+	mytn_profil_zaloz( get_current_user_id() );
 	return array(
 		'id'       => get_current_user_id(),
 		'meno'     => mytn_meno( get_current_user_id() ),
@@ -337,7 +338,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		mytn_server_ohlas( true );
 	}
 
-	$posl = empty( $in['poslat'] ) ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ts WHERE od = %d AND cas > %d AND typ NOT IN ('vys', 'vysm')", $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
+	$posl = empty( $in['poslat'] ) ? 0 : (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ts WHERE od = %d AND cas > %d AND typ NOT IN ('vys', 'vysm', 'vysp', 'vysu', 'vysd', 'vyst', 'vyso')", $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
 	foreach ( is_array( $in['poslat'] ?? null ) ? array_slice( $in['poslat'], 0, 5 ) : array() as $m ) {
 		$typ = is_array( $m ) ? ( $m['typ'] ?? '' ) : '';
 		if ( 'zasah' === $typ ) {
@@ -358,6 +359,11 @@ function mytn_sync( WP_REST_Request $q ) {
 				continue; // trasy a hlásenia posiela len výpravca
 			}
 			$komu = (int) ( $m['komu'] ?? 0 );
+			if ( 'hlasenie' === $typ ? '' !== mytn_vys_zakaz( $uid, $now ) : ! mytn_vys_trasa_smie( $uid, $komu, $now ) ) {
+				continue; // vlak vedie iný výpravca, nejazdí, alebo má odosielateľ vypnutú vysielačku
+			}
+			$m['text'] = mytn_vys_text( $m['text'] ?? '' );
+			$m['text'] = mytn_vys_odkaz( $m['text'] ) ? '' : $m['text'];
 		} elseif ( in_array( $typ, array( 'nastup', 'nastupAno', 'nastupNie' ), true ) ) { // prosba o miesto v rušni, len medzi hráčmi, ktorí sú pri sebe
 			$komu = (int) ( $m['komu'] ?? 0 );
 			if ( ! $data || $komu === $uid || ! mytn_vozne_pri( $komu, $data['pes'][0] ?? $data['x'], $data['pes'][1] ?? $data['y'], $now ) ) {
@@ -365,7 +371,10 @@ function mytn_sync( WP_REST_Request $q ) {
 			}
 			$m['text'] = '';
 		} elseif ( 'odpoved' === $typ && $dis && ! $ja_dis ) {
-			$komu = $dis['id'];
+			$komu = (int) $wpdb->get_var( $wpdb->prepare( "SELECT od FROM $ts WHERE komu = %d AND typ IN ('trasa', 'misia', 'hlasenie', 'vysp', 'vysu', 'vysd', 'vyst') ORDER BY id DESC LIMIT 1", $uid ) ); // phpcs:ignore WordPress.DB
+			if ( ! in_array( $komu, array_map( 'intval', array_column( mytn_vypravcovia(), 'id' ) ), true ) ) {
+				$komu = $dis['id']; // odpovedá sa tomu výpravcovi, ktorý volal naposledy
+			}
 		} else {
 			continue;
 		}
