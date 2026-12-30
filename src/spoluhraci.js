@@ -75,7 +75,7 @@ export class Spoluhraci {
       if ((this.tK -= dt) <= 0) { this.tK = 0.3; const m = this.miesto(), k = m ? m[0] + m[1] + m[5] : this.h.peso().on ? 'von' : ''; if (k !== this.kl) { this.kl = k; on.skor(); } } // vstal, sadol si, prešiel inam: nech to ostatní vidia skôr
       for (const [id, g] of on.duchovia) if (g.L.vodic) g.L.vodic.visible = !this.vstal(id);
       for (const q of on.vezu.length ? on.hraci.concat(on.vezu) : on.hraci) {
-        const p = q.d && q.d.pes; if (!p || q.id === on.cfg.id || on.vek(q) > 20 || je.size >= NAJ) continue; let t = null, O = null; if (p[3]) { if (!p[4]) continue; t = this.najdi(p[4]); O = t && t.D[p[5]]; if (!O || O.position.distanceTo(cam.position) > DNU) continue; } else if (Math.hypot(net.X(p[0] * 1e7) - center.x, net.Z(p[1] * 1e7) - center.z) > VONKU) continue;
+        const p = q.d && q.d.pes; if (!p || q.id === on.cfg.id || (on.auta && on.auta.some((a) => a.id === q.id)) /* sedí v aute, kreslí ho src/sofer.js */ || on.vek(q) > 20 || je.size >= NAJ) continue; let t = null, O = null; if (p[3]) { if (!p[4]) continue; t = this.najdi(p[4]); O = t && t.D[p[5]]; if (!O || O.position.distanceTo(cam.position) > DNU) continue; } else if (Math.hypot(net.X(p[0] * 1e7) - center.x, net.Z(p[1] * 1e7) - center.z) > VONKU) continue;
         je.add(q.id); let g = this.P.get(q.id); if (g && (g.meno !== q.meno || g.od !== odev(q))) { this.zrus(q.id); g = null; } const nova = !g; if (!g) this.P.set(q.id, (g = this.novy(q))); this.poloz(g, p, t, O, dt, nova);
       }
     }

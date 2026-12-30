@@ -167,3 +167,9 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Pri vlastnej nehode hrajú len tieto zvuky. `vykolajenie` v src/technika.js ostalo pre nehody iných hráčov.
 - Všetky idú cez spoločný výstup, ktorý sa mäkko nasýti, aby veľká zrážka nepraskala. Skúška: `para-zvuk.cjs priečinok nehoda,naraz,kolaj,zasah`.
 - Vzor: náraz nákladných vozňov (freesound 75303) a filmové nárazy plechu (675850, 237375). Nahrávka skutočnej zrážky vlakov nebola, zvyšok je odhad.
+
+## Nahrávky ľudí a psov (src/nahravky.js)
+- Majiteľ 30. 12. 2026: umelá vrava a štekot zneli otrasne, schválil všetkých sedem nahrávok. Sú v assets/nahravky, výroba tools/nahravky/priprav.py, zdroje v THIRD-PARTY.md.
+- Veľká stanica (`snd.miesta.vel` aspoň 2) má halu plnú ľudí, menšia ľudí vonku, vozeň tichý rozhovor a od polovice obsadených miest plný vozeň. Kde sa mení jedno na druhé, je náš odhad.
+- Štekot najviac raz za 25 s (v noci pes odpovie skôr), každý pes má jeden z troch hlasov.
+- Vypnuté ostávajú počítané rozhovory, smiech a deti pri domoch: zoznam `VYPNUTE` v src/hlasy-zvierat.js. Zapnúť len so skutočnými nahrávkami, ktoré majiteľ schváli.
