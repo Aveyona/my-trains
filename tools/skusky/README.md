@@ -78,4 +78,6 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 `svetla.mjs [rušne] [začiatok názvu obrázkov]`: nočné svetlá rušňa z kabíny, spredu, zozadu, zboku a koniec vlaku. `CAS=1` zmeria kreslenie. Asi dve minúty na rušeň.
 - `pomaly.py [spomalenie] [sekundy]`: jazda bez grafickej karty (asi 1 až 3 FPS), každých 5 s vypíše FPS, ako rýchlo ide čas v hre a či sa sama znížila kvalita.
+- `koncovky.mjs [začiatok názvu obrázkov] [druhy, vsetky, vozne alebo rusne] [1 noc, 0 deň]`: prehľad zadných čiel všetkých vozňov a rušňov, či majú dve červené svetlá na správnom mieste. Asi minútu.
+- `koniec-vlaku.mjs [začiatok názvu obrázkov] [rušeň]`: červené svieti len na konci vlaku, aj po zmene smeru, odpojení, pripojení a pri cudzom vlaku. `FOTO=0` len skúšky (pol minúty), `FOTO=osobny` jeden nočný obrázok (minúta a pol; druhy: osobny, nakladny, cisterna, zdialky, dazd).
 - `piesok.mjs [rušne] [priečinok]`: piesok a šmyk. Klik na skutočné miesto prepínača, hlášky, kláves, spotreba, zvuk, zrnká, kontrolky Záver a Prietok a pri akom ťahu sa kolesá šmýkajú na suchu, v daždi a na snehu (vypnutý piesok / automaticky / stále).
