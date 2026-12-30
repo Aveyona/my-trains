@@ -7,7 +7,7 @@ export function odomkniSiet(d) {
 }
 /** cudzia stanica nemá meno, polohu ani rozchod, takže ju nenájde ponuka, hľadanie ani mapa. Číta sa vždy nanovo: kúpa a predaj areálu platí hneď, bez načítania hry. */
 export function zamkniStanice(S, kor) {
-  if (!kor || !cfg().zap) return S; for (const s of S.slice(kor[0], kor[0] + kor[1])) for (const [k, bez] of [['name', ''], ['lon', 0], ['lat', 0], ['halt', true], ['rz', -1]]) { const v = s[k]; Object.defineProperty(s, k, { enumerable: true, get: () => (cfg().ma ? v : bez) }); }
+  if (!kor || !cfg().zap) return S; for (const s of S.slice(kor[0], kor[0] + kor[1])) { s.kor = 1; for (const [k, bez] of [['name', ''], ['lon', 0], ['lat', 0], ['halt', true], ['rz', -1]]) { const v = s[k]; Object.defineProperty(s, k, { enumerable: true, get: () => (cfg().ma ? v : bez) }); } }
   return S;
 }
 
