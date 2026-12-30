@@ -6,10 +6,12 @@ import { Clen, POZY } from './clen.js';
 import { Praca } from './praca.js';
 import { textMat } from './world.js';
 import { prilba } from './cata-trat.js';
+import { FARBY } from './zver.js';
 import { CATA_SAMA, CATA_DO } from './chyby.js';
 
 /** rýchlosti v km/h, dĺžka pomalej jazdy v metroch, sekundy pílenia a zastavovania áut */
 export const PJ = 30, PJ_DLZKA = 700, CEZ = 20, PILENIE = 45, AUTA_STOJA = 9, ODPRATANIE = 45, KONTROLA = 35;
+const MEDVED = 60; // koľko metrov kráča medveď po koľaji
 const UJDENY = 'u1'; // id ujdeného rušňa medzi odstavenými vozňami (src/spriahlo.js)
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), m0 = (d) => Math.max(0, Math.round(d / 10) * 10);
 /** ľavá ruka hore = červená zástavka, pravá hore = zelená */
@@ -30,8 +32,10 @@ const kamen = (i) => { const g = new THREE.IcosahedronGeometry(1, 1), P = g.attr
 export class TratUlohy {
   /** h = { S, I, scene, net, world, land, cars, ces, snd, center, celo(smer), stanice(), huka(), radio(kto, text), dlzka() = metre od čela po koniec vlaku, praca = h pre Praca } */
   constructor(h) { this.h = h; this.T = 0; this.s = null; }
+  /** ujdený rušeň odchádza a je ešte blízko, vlak má počkať */
+  get odchod() { const s = this.s; return !!(s && s.k === 'utek' && s.vys && s.vys.ok && s.o && !(s.nask > 400)); }
   get je() { return !!this.s; }
-  zrus() { const s = this.s; if (!s) return; this.s = null; if (s.g) s.g.rucne = 0; for (const c of s.C || []) c.zahod(); if (s.P) s.P.skry(); if (s.o) this.h.spr().zmaz(UJDENY); if (s.G) { this.h.scene.remove(s.G); s.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (s.sneh && o.material) o.material.dispose(); if (o.userData.tab) { o.material.map.dispose(); o.material.dispose(); } }); } }
+  zrus() { const s = this.s; if (!s) return; this.s = null; if (s.M) this.h.zver.navyse = []; if (s.g) s.g.rucne = 0; for (const c of s.C || []) c.zahod(); if (s.P) s.P.skry(); if (s.o) this.h.spr().zmaz(UJDENY); if (s.G) { this.h.scene.remove(s.G); s.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (s.sneh && o.material) o.material.dispose(); if (o.userData.tab) { o.material.map.dispose(); o.material.dispose(); } }); } }
   /** bod na ceste vlaku vo vzdialenosti r: { e, s, sm, a, y } */
   bod(r) { const q = (this.h.I.path || []).find((x) => r >= x.d0 && r < x.d0 + x.len); if (!q) return null; const s = q.from + q.sign * (r - q.d0), { net } = this.h; return { e: q.e, s, sm: q.sign, a: net.at(q.e, s, {}), y: net.y(q.e, s) }; }
   /** voľná trať mimo tunela, mosta, priecestia a stanice */
@@ -116,12 +120,27 @@ export class TratUlohy {
     if (!s.sam && !s.H && s.on && s.cas > 1) s.H = [0, 1].map((i) => { const c = this.civil(s, { hore: 0x16181b, dole: 0x1d2a22, ciapka: 0x141518 }, ...this.vedla(s, 10 + i, 14)); return c.chod(...this.vedla(s, i ? -0.9 : 1.1, 1), 1.7).cakaj(1e6, i ? 'zapisuje' : 'volny'); });
     if (s.cas >= T) this.hotovo(true);
   }
+  // ------------------------------------------------------------ medveď na koľaji: kráča pred vlakom, zatrúbenie ho odplaší, nikdy sa mu nič nestane
+  z_medved() { for (let r = this.brzdna + 100; r < this.brzdna + 1500; r += 60) { const b = this.bod(r), c = b && this.bod(r + MEDVED); if (!b) return null; if (c && c.e === b.e && this.volne(b, 350)) return { ...b, d: r, w: 0, f: 0, M: null }; } return null; }
+  s_medved(s) { s.M = { k: 'medved', d: 'medved', i: 0, h: 7, s: 0.4, n: 0.4, p: 0, m: 1, par: 0, c1: FARBY.medved[0][0], c2: FARBY.medved[0][1], f: 0, w: 1, hl: 0.1, b: 0, g: 0, t: 0, sf: 0, sb: 0, st: 0, o: 0 }; }
+  /** poloha: w metrov po koľaji od začiatku, o metrov do strany */
+  medvedPoz(s, dt, vp) {
+    const M = s.M, { net, zver, ces } = this.h; if (!M) return; const a = net.at(s.e, s.s + s.sm * s.w, {}), x = a.x - a.tz * M.o * (s.bok || 1), z = a.z + a.tx * M.o * (s.bok || 1), y = net.y(s.e, s.s + s.sm * s.w), dx = M.x === undefined ? a.tx * s.sm : x - M.x, dz = M.x === undefined ? a.tz * s.sm : z - M.z;
+    if (vp > 0 && Math.hypot(dx, dz) > 1e-4) { const k = Math.atan2(-dx, -dz), q = Math.atan2(Math.sin(k - (M.a ?? k)), Math.cos(k - (M.a ?? k))); M.a = (M.a ?? k) + q * Math.min(1, dt * 5); } M.a ??= Math.atan2(-a.tx * s.sm, -a.tz * s.sm); M.x = x; M.z = z; M.y = Math.abs(M.o) < 2 ? y - 0.12 : ces.zem(x, z, y - 0.4); M.f += vp * dt / 3.5 * 6.2832; M.w = vp > 0 ? 1 : 0; M.st = vp > 3 ? 1 : 0; zver.navyse = [M];
+  }
+  k_medved(s, dt, v, d) {
+    const D = d + s.w, M = s.M; if (!s.bok) this.vedla(s, 0, 1); if (M && !s.prc) { const ute = s.utek && (s.tu = (s.tu || 0) + dt) > 1.2, vp = ute ? 7 : s.utek || d > 1200 ? 0 : s.w < MEDVED - 5 ? 1.1 : 0; if (ute) M.o += vp * dt; else s.w += vp * dt; this.medvedPoz(s, dt, vp); if (M.o > 45) { s.prc = 1; this.h.zver.navyse = []; } }
+    if (s.vys) return; if (v > 0.5 && D < Math.max(30, v * 3)) { s.utek = 1; s.tu = 9; return this.hotovo(false, 'Nezabrzdil si včas. Medveď odskočil do lesa sám a nič mu nie je, ochranári ho pozrú bez teba.'); }
+    if (s.huk && !s.utek && M && D < 400) { s.utek = 1; this.h.snd.beep(700, 0.05); }
+    if (s.faza === 'cesta') { if (v < 0.05 && (D < 300 || s.sama)) { s.faza = 'caka'; this.h.radio('Ochranár', 'Vidíte ho? Stojte, kým nezájde do lesa, a povedzte nám, ktorým smerom šiel.'); } else { s.txt = v < 0.05 ? 'Popojdi bližšie, najviac 300 m od medveďa.' : s.huk ? 'Zastav aspoň 40 m pred medveďom.' : 'Zatrúb a zastav aspoň 40 m pred medveďom.'; return; } }
+    if (!s.huk && !s.sama) { s.txt = 'Zatrúb, medveď si vlak nevšíma.'; return; } s.utek = 1; if (v < 0.05) s.cas += dt; s.pod = s.cas / 18; s.txt = v < 0.05 ? (s.prc ? 'Hlásiš ochranárom, kam medveď odišiel. Stoj.' : 'Stoj, medveď odchádza do lesa.') : 'Zastav, medveď je ešte pri koľaji.'; if (s.cas >= 18) this.hotovo(true);
+  }
   // ------------------------------------------------------------ rušeň, ktorý ušiel: stojí na koľaji pred hráčom, posunovač ho zaistí a odvezie ďalej
   z_utek() { const spr = this.h.spr(); for (let r = this.brzdna; r < this.brzdna + 1500; r += 60) { const b = this.bod(r); if (!b) return null; if (!this.volne(b) || !this.bod(r + 40) || this.bod(r + 40).e !== b.e) continue; const L = ['R742', 'R754', 'R721'].filter((k) => spr.h.zname(k)); return L.length ? { ...b, d: r, C: [], typ: L[Math.random() * L.length | 0], kontr: 0 } : null; } return null; }
   s_utek(s) { const spr = this.h.spr(); s.o = spr.postav(UJDENY, { voz: [s.typ], nl: '', P: [[s.e, s.sm]], e: s.e, s: s.s + s.sm * 14, d: s.sm }, '') ? spr.M.get(UJDENY) : null; if (!s.o) return void (s.nejde = 1); const c = this.civil(s, { hore: 0xff6a12, dole: 0x2c3a52, ciapka: 0xc4231d }, ...this.vedla(s, 5, 2.4)); c.cakaj(1e6, 'klaci', Math.atan2(s.a.tz * -s.bok, -s.a.tx * -s.bok)); s.on = c; }
   k_utek(s, dt, v, d) {
     const spr = this.h.spr(), { net, center } = this.h; if (s.o && s.o.gen !== net.gen) { const j = spr.zapis(s.o); s.o = spr.postav(UJDENY, j, '') ? spr.M.get(UJDENY) : null; }
-    if (s.vys) { if (!s.o || !s.vys.ok) return; if (s.on && !s.on.U.length) { s.on.zahod(); s.C.length = 0; s.on = null; } if ((s.poc = (s.poc || 0) + dt) < 7) return; s.ov = Math.min(17, (s.ov || 0) + 0.45 * dt); s.os = (s.os || 0) + s.ov * dt; const g = s.o.move(s.ov * dt, () => {}); s.o.pose(s.os, s.os / 0.5, s.ov); const p = s.o.voz[0].G.position; if ((g !== undefined && g < s.ov * dt * 0.4) || Math.hypot(p.x - center.x, p.z - center.z) > 1100) { spr.zmaz(UJDENY); s.o = null; } return; }
+    if (s.vys) { if (!s.o || !s.vys.ok) return; if (s.on && !s.on.U.length) { s.on.zahod(); s.C.length = 0; s.on = null; } if ((s.poc = (s.poc || 0) + dt) < 7) return; s.ov = Math.min(Math.max(17, v + 5), (s.ov || 0) + 0.6 * dt); /* nikdy sa nenechá dobehnúť */ s.os = (s.os || 0) + s.ov * dt; const g = s.o.move(s.ov * dt, () => {}); s.o.pose(s.os, s.os / 0.5, s.ov); const p = s.o.voz[0].G.position; s.nask = Math.hypot(p.x - center.x, p.z - center.z); if ((g !== undefined && g < s.ov * dt * 0.4) || Math.hypot(p.x - center.x, p.z - center.z) > 1100) { spr.zmaz(UJDENY); s.o = null; } return; }
     if (d < -20) return this.hotovo(false, 'Prešiel si miesto bez zastavenia, rušeň zaistí posunovač bez teba.');
     if (s.je && !spr.M.has(UJDENY)) return this.hotovo(false, 'K rušňu sa nepodarilo dôjsť, čatu k nemu privezie iný vlak.');
     if (s.faza === 'cesta') { if (v < 0.05 && (d < 60 || s.sama)) { s.faza = 'praca'; this.h.radio('Posunovač', 'Mám ho. Zatiahnem ručnú brzdu a pozriem, prečo povolila.'); } s.txt = v < 0.05 ? 'Popojdi bližšie, najviac 60 m od rušňa.' : d < 350 ? 'Pomaly, najviac 20 km/h. Zastav 10 až 60 m pred rušňom.' : 'Pred tebou stojí ujdený rušeň. Spomaľ a zastav pred ním.'; if (s.faza === 'cesta') return; }
