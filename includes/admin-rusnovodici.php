@@ -22,7 +22,7 @@ function mytn_rv_zoznam( $len_ziadosti = false ) {
 	$L = array();
 	foreach ( $ids as $u ) {
 		$h = mytn_rv_hrac( $u, $now );
-		if ( $h['t']['b'] || $h['poz'] || $h['zakaz'] || $h['prie'] || $h['vyn'] || $h['caka'] ) {
+		if ( $h['t']['b'] || $h['poz'] || $h['presk'] || $h['zakaz'] || $h['prie'] || $h['vyn'] || $h['caka'] ) {
 			$L[] = $h;
 		}
 	}
@@ -41,7 +41,7 @@ function mytn_rv_hrac( $uid, $now ) {
 	$d = mytn_rv( $uid );
 	$s = (int) mytn_tresty_stav( $uid )['s'];
 	$v = json_decode( (string) $p->druhy, true );
-	return array( 'id' => $uid, 'p' => $p, 'd' => $d, 't' => mytn_tresty( $uid, (int) $p->km, $now ), 'poz' => $s > $now ? $s : 0, 'zakaz' => mytn_rv_zakaz( $uid, $now ), 'prie' => $s > $now ? mytn_rv_priepustka( $uid, $d, $now ) : null, 'vyn' => mytn_rv_vynimka( $d, $now ), 'caka' => mytn_rv_caka( $uid, $d, $now ), 'vin' => array( 'vlak' => (int) $p->zavinene, 'zrazka' => (int) ( $v['zrazkavina'] ?? 0 ), 'posun' => (int) ( $v['posunvina'] ?? 0 ) ) );
+	return array( 'id' => $uid, 'p' => $p, 'd' => $d, 't' => mytn_tresty( $uid, (int) $p->km, $now ), 'poz' => $s > $now ? $s : 0, 'zakaz' => mytn_rv_zakaz( $uid, $now ), 'presk' => mytn_presk_treba( $uid ), 'prie' => $s > $now || mytn_presk_treba( $uid ) ? mytn_rv_priepustka( $uid, $d, $now ) : null, 'vyn' => mytn_rv_vynimka( $d, $now ), 'caka' => mytn_rv_caka( $uid, $d, $now ), 'vin' => array( 'vlak' => (int) $p->zavinene, 'zrazka' => (int) ( $v['zrazkavina'] ?? 0 ), 'posun' => (int) ( $v['posunvina'] ?? 0 ) ) );
 }
 
 add_action( 'admin_menu', function () {
@@ -121,6 +121,9 @@ function mytn_rv_stitky( $h ) {
 	}
 	if ( $h['poz'] ) {
 		$o[] = array( 'p', 'Preukaz pozastavený do ' . mytn_rv_cas( $h['poz'] ) );
+	}
+	if ( $h['presk'] ) {
+		$o[] = array( 'p', 'Čaká na preskúšanie' );
 	}
 	if ( $h['prie'] ) {
 		$o[] = array( 'd', isset( $h['prie']['do'] ) ? 'Priepustka do ' . mytn_rv_cas( $h['prie']['do'] ) : 'Priepustka, ostáva ' . mytn_rv_pocet( $h['prie']['n'], 'jazda', 'jazdy', 'jázd' ) );
@@ -248,6 +251,8 @@ function mytn_rv_strana_zoznamu( $hlas, $hladaj ) {
 			<label><input type="checkbox" name="zap" value="1"<?php checked( $n['zap'], 1 ); ?>> Hra dáva zákaz sama</label>
 			<label>Zákaz príde pri <input type="number" name="n" min="2" max="20" value="<?php echo (int) $n['n']; ?>">. pozastavení preukazu za <input type="number" name="okno" min="1" max="365" value="<?php echo (int) $n['okno']; ?>"> dní</label>
 			<label>Prvý zákaz trvá <input type="number" name="d1" min="1" max="365" value="<?php echo (int) $n['d1']; ?>"> dní, každý ďalší <input type="number" name="d2" min="1" max="365" value="<?php echo (int) $n['d2']; ?>"> dní</label>
+			<h3>Dychová skúška</h3>
+			<p>Po zavinenej nehode hra vyhodnotí posledné 3 minúty jazdy. Pozitívna skúška znamená dvojnásobnú pokutu, preukaz pozastavený na 48 hodín a preskúšanie vo Výcviku. Kto už výcvik celý absolvoval, môže preskúšanie preskočiť za <?php echo esc_html( mytn_rv_eur( MYTN_UPLATOK ) ); ?>, zakaždým za dvojnásobok. Úplatok vidíš v histórii hráča.</p>
 			<h3>Nehoda pri posune</h3>
 			<label>Náraz od <input type="number" name="pkmh" min="7" max="60" value="<?php echo (int) $n['pkmh']; ?>"> km/h je zavinená nehoda</label>
 			<label>Trest: <input type="number" name="peur" min="0" max="100000" step="100" value="<?php echo (int) $n['peur']; ?>"> €, <input type="number" name="pxp" min="0" max="10000" step="10" value="<?php echo (int) $n['pxp']; ?>"> XP a <input type="number" name="pb" min="1" max="12" value="<?php echo (int) $n['pb']; ?>"> trestné body</label>
@@ -291,7 +296,7 @@ function mytn_rv_strana_hraca( $uid, $hlas ) {
 	?>
 	<div class="rv-g">
 		<div class="rv-b"><h3>Preukaz</h3>
-			<?php if ( $h['poz'] ) : ?>
+			<?php if ( $h['poz'] || $h['presk'] ) : ?>
 				<?php mytn_rv_form( $uid, 'odomkni' ); ?><p>Hráčovi ostane najviac <?php echo (int) MYTN_TB_PO; ?> bodov.</p><?php $text( 'Odkaz pre hráča, nepovinný' ); ?><button class="button button-primary">Odomknúť preukaz</button></form>
 				<?php mytn_rv_form( $uid, 'priepustka' ); ?><p>Priepustka: preukaz ostane pozastavený, ale hráč smie na čas viesť všetko.</p><div class="r"><input type="number" name="n" min="1" max="720" value="3" aria-label="Koľko"><select name="jed" aria-label="Jednotka"><option value="jazdy">jazdy</option><option value="hodiny">hodiny</option></select></div><?php $text( 'Odkaz pre hráča, nepovinný' ); ?><button class="button">Dať priepustku</button></form>
 			<?php else : ?>

@@ -169,13 +169,15 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 		if ( ! mytn_smie_odmenu( $uid ) ) {
 			return array( 'ok' => true, 'bez' => 1 );
 		}
+		$dy = mytn_dych_zapis( $uid, $in['dy'] ?? null, $now ); // dychová skúška, platí len pri zavinenej nehode
+		$dy = $dy ? array( 'dych' => $dy ) : array();
 		$x = mytn_skrinka_sucet( $uid, $now, 25 );
 		if ( function_exists( 'mytn_av_vlaku' ) && mytn_av_vlaku( $uid, $now ) ) { // do cesty vošlo auto iného hráča: platí len to, čo zaznamenala čierna skrinka
 			update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'hrac' => 1, 'huk' => 1, 'nad' => $x ? $x['nad'] : 0, 'cer' => $x && $x['stoj'] ? 1 : 0 ) ) );
-			return array( 'ok' => true );
+			return array( 'ok' => true ) + $dy;
 		}
 		update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'huk' => empty( $in['huk'] ) ? 0 : 1, 'nad' => max( min( 200, max( 0, (int) ( $in['nad'] ?? 0 ) ) ), $x ? $x['nad'] : 0 ), 'cer' => ! empty( $in['cer'] ) || ( $x && $x['stoj'] ) ? 1 : 0 ) ) );
-		return array( 'ok' => true );
+		return array( 'ok' => true ) + $dy;
 	}
 	if ( ! is_array( $s ) || ! delete_user_meta( $uid, 'mytn_zrazka' ) ) {
 		return new WP_Error( 'zrazka', 'Túto zrážku server nemá zapísanú.', array( 'status' => 409 ) );
@@ -188,11 +190,12 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 	$b         = mytn_zrazka_body( $s );
 	$vin       = $b[0] >= 2;
 	$kon       = 0;
+	$dych      = mytn_dych_vyber( $uid, $now );
 	$tr        = array( 'peniaze' => 0, 'utek' => 0, 'xp' => 0 );
 	mytn_pripis( $uid, 0, 0, 0, false, $vin ? 'zrazkavina' : 'zrazka', false );
 	if ( $vin ) {
 		mytn_navrat_prevezmi( $uid, $now );
-		$tr  = mytn_potrestaj( $uid, $co, $s['utek'], ! empty( $s['cer'] ), $now );
+		$tr  = mytn_potrestaj( $uid, $co, $s['utek'], ! empty( $s['cer'] ), $now, 0, $ut ? null : $dych ); // kto zmizol zo servera, mohol prísť len o spojenie, skúška sa mu neráta
 		$odv = mytn_vozne_po_nehode( $uid, $in, $now );
 		$tr += null === $odv ? array() : array( 'odvoz' => $odv );
 		$kon = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide' AND start <= %d", $now, $uid, $s['t'] ) ); // phpcs:ignore WordPress.DB -- vinníkovi sa misia končí, misia prijatá až po nehode ostáva

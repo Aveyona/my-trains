@@ -35,6 +35,7 @@ require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráč
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
 require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
+require_once MYTN_DIR . 'includes/letiska-vlak.php'; // vlakové misie letísk, príchod pred odletom
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
 require_once MYTN_DIR . 'includes/restart.php'; // reštart misie za polovicu ceny odomknutia
 require_once MYTN_DIR . 'includes/banka.php'; // pôžičky od banky
@@ -43,6 +44,7 @@ require_once MYTN_DIR . 'includes/centrala-misie.php'; // tri misie s prevozom p
 require_once MYTN_DIR . 'includes/obchod.php'; // obchodovanie medzi hráčmi a posielanie eur
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/bohati.php'; // rebríček najbohatších hráčov
+require_once MYTN_DIR . 'includes/nakupy.php'; // história nákupov a kto čo vlastní
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
@@ -68,9 +70,11 @@ require_once MYTN_DIR . 'includes/vozne.php';
 require_once MYTN_DIR . 'includes/mimoriadnosti.php';
 require_once MYTN_DIR . 'includes/kariera.php';
 require_once MYTN_DIR . 'includes/tresty.php';
+require_once MYTN_DIR . 'includes/dychova-skuska.php';
 require_once MYTN_DIR . 'includes/rusnovodici.php';
 require_once MYTN_DIR . 'includes/vycvik.php';
 require_once MYTN_DIR . 'includes/vlastnictvo.php';
+require_once MYTN_DIR . 'includes/vlastnictvo-spat.php'; // vozidlá a banka vo Vlastníctve, vrátenie odobratého majetku
 require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/posun.php'; // odmena za posun v jazde online
 require_once MYTN_DIR . 'includes/spolocne.php';
@@ -78,6 +82,9 @@ require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách pancierových vlakov
+require_once MYTN_DIR . 'includes/korytnica.php'; // Korytnička: prepínač a misie
+require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na kúpu
+require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
@@ -126,6 +133,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-obchod.php';
 	require_once MYTN_DIR . 'includes/admin-futbal.php'; // výsledky zápasov
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
+	require_once MYTN_DIR . 'includes/admin-vlastnictvo-kto.php'; // kto čo vlastní, história nákupov, vrátenie späť
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc
 	require_once MYTN_DIR . 'includes/admin-misie.php';

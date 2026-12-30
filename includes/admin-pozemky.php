@@ -15,7 +15,7 @@ function mytn_poz_admin_spat( $co ) {
 
 /** číselné nastavenia: kľúč => názov, najmenej, najviac */
 const MYTN_POZ_CISLA = array(
-	'promile' => array( 'Denný príjem z kancelárie v promile ceny pozemku (8 = vráti sa za 125 dní)', 0, 1000 ),
+	'promile' => array( 'Denný príjem z kancelárie v promile zaplatenej ceny pozemku (8 = vráti sa za 125 dní), najmenej 500 €, 0 = nezarába', 0, 1000 ),
 	'hala'    => array( 'Hala zlacní opravy o (%)', 0, 100 ),
 	'sklad'   => array( 'Sklad zlacní opravy ešte o (%)', 0, 100 ),
 	'vykup'   => array( 'Pri predaji a zbúraní sa vráti (%)', 0, 100 ),
@@ -103,7 +103,7 @@ function mytn_admin_sypky() {
 	$n = mytn_syp_nast();
 	?>
 		<h2>Sýpky</h2>
-		<p>Hráč si kúpi obilné silo a dostane peniaze za každý vlak hráča, ktorý z neho dovezie obilie do cieľa. V ponuke je <?php echo count( mytn_syp_miesta()['s'] ); ?> skutočných síl.</p>
+		<p>Hráč si kúpi obilné silo a dostane peniaze za každý vlak hráča, ktorý z neho dovezie obilie do cieľa. To isté silo si môže kúpiť viac hráčov, každý za plnú cenu a s vlastným zárobkom. V ponuke je <?php echo count( mytn_syp_miesta()['s'] ); ?> skutočných síl.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="mytn_syp_nast">
 			<?php wp_nonce_field( 'mytn_syp_nast' ); ?>
@@ -158,6 +158,7 @@ function mytn_admin_pozemky() {
 		<?php mytn_admin_farmy(); ?>
 		<?php mytn_admin_bane(); ?>
 		<?php mytn_admin_priemysel(); ?>
+		<?php mytn_admin_kupele(); ?>
 		<?php mytn_admin_letiska(); ?>
 		<?php mytn_admin_zivy(); ?>
 	</div>

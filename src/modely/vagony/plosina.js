@@ -7,7 +7,7 @@ const hlad = (x, a, b) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))
 let G = null;
 /** siete spoločné pre všetky vozne: doska leží od závesu smerom +x, stĺpik stojí na závese, rameno je dlhé 1 m pozdĺž +x */
 function siete() {
-  if (G) return G; const d = new Builder(), z0 = -SIR / 2; d.box(DL / 2, 0, 0, DL, 0.03, SIR, PLECH); for (const s of [-1, 1]) d.box(DL / 2, 0.02, s * (SIR / 2 - 0.015), DL, 0.05, 0.03, RAM);
+  if (G) return G; const d = new Builder(), z0 = -SIR / 2; d.box(DL / 2, 0, 0, DL, 0.03, SIR, PLECH); for (const s of [-1, 1]) d.box(DL / 2, 0.02, s * (SIR / 2 - 0.012), DL + 0.006, 0.05, 0.03, RAM);
   for (let i = 0; i < 12; i++) d.box(DL - 0.03, 0.0165, z0 + SIR * (i + 0.5) / 12, 0.06, 0.004, SIR / 12, i % 2 ? CI : ZLT); for (let i = 1; i < 9; i++) d.box(i * DL / 9.6, 0.017, 0, 0.012, 0.004, SIR - 0.1, 0x7b8285); d.box(0.02, 0.05, 0, 0.03, 0.1, SIR - 0.02, RAM);
   const m = new Builder(); m.rod([0, 0, 0], [0, VZP, 0], 0.02, ZLT, 12).rod([0, VZP, 0], [0.55, VZP, 0], 0.017, ZLT, 10).rod([0.55, VZP, 0], [0.55, 0.42, 0], 0.017, ZLT, 10).rod([0, 0.42, 0], [0.55, 0.42, 0], 0.014, ZLT, 10);
   const r = new Builder(); r.box(0.5, 0, 0, 1, 0.05, 0.045, OC); return (G = [d.build(), m.build(), r.build()]);

@@ -101,11 +101,11 @@ try:
     for k in range(6):
         cisto(C)
         with cf.ThreadPoolExecutor(12) as ex: list(ex.map(kup, H))
-        V.append((sum(pen(i) != C for i in range(3, 15)), pen(int(maj() or 3))))
-    ok('dvanásť hráčov naraz = platí jeden', all(q == (1, 0) for q in V), V)
-    m = int(maj()); h = H[m - 3]; r = h.api('my-trains/v1/bane', {'akcia': 'stav'}); v = r[1]['bane'][0]['vykup']
+        V.append((sum(pen(i) == 0 for i in range(3, 15)), len(maj().split())))
+    ok('dvanásť hráčov naraz = každý má svoju baňu a zaplatil raz', all(q == (12, 12) for q in V), V)
+    m = 3; h = H[m - 3]; r = h.api('my-trains/v1/bane', {'akcia': 'stav'}); v = r[1]['bane'][0]['vykup']
     with cf.ThreadPoolExecutor(8) as ex: list(ex.map(lambda _: h.api('my-trains/v1/bane', {'akcia': 'predaj', 'bana': 'kremnica', 'cena': v}), range(8)))
-    ok('osem predajov naraz = jedna výplata', pen(m) == v and maj() == '', [pen(m), v]); r = H[1].api('my-trains/v1/bane', {'akcia': 'kup', 'bana': 'kremnica', 'cena': 1}); ok('podvrhnutá cena neprejde', r[0] == 409, r[1].get('message'))
+    ok('osem predajov naraz = jedna výplata', pen(m) == v and str(m) not in maj().split(), [pen(m), v]); r = H[1].api('my-trains/v1/bane', {'akcia': 'kup', 'bana': 'kremnica', 'cena': 1}); ok('podvrhnutá cena neprejde', r[0] == 409, r[1].get('message'))
     # príjem majiteľa raz za vlak, zásoba tri vlaky, jazda s podvodom nič
     cisto(C); kup(H[0]); V = php("$o=array();foreach(array(501,502,503,504) as $i){$o[]=mytn_ban_odviezol(5,(object)array('id'=>$i),array('vl'=>'hzlato3'),10000)?1:0;}echo implode(',',$o);"); ok('príjem raz za vlak, najviac zo zásoby troch', pen(3) == 60000, [V, pen(3), pen(5)])
     php("do_action('mytn_hc_tik');")

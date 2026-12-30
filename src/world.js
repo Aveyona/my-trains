@@ -158,7 +158,7 @@ export class World {
       }
       const inr = (l, v) => l.some((q) => v >= q[0] - 0.05 && v <= q[1] + 0.05);
       P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; p.push((b[0] - a[0]) / l, (b[1] - a[1]) / l, net.y(e.i, p[2]), inr(e.tu, p[2]) ? 2 : inr(e.br, p[2]) ? 1 : 0); });
-      for (const [l, kind] of [[e.br, 'decks'], [e.tu, 'tubes']]) for (const q of l) for (let a = q[0], n = Math.max(1, Math.ceil((q[1] - q[0]) / 180)), k = 0; k < n; k++) { const s0 = a + (q[1] - a) * k / n, s1 = a + (q[1] - a) * (k + 1) / n, p = net.at(e.i, (s0 + s1) / 2); put(p.x, p.z, kind, { e: e.i, a: s0, b: s1, p0: k === 0, p1: k === n - 1, L: q[1] - q[0] }); }
+      for (const [l, kind] of [[e.br, 'decks'], [e.tu, 'tubes']]) for (const q of l) if (!e.sp.some((v) => q[0] > v[0] - 5 && q[1] < v[1] + 5)) for (let a = q[0], n = Math.max(1, Math.ceil((q[1] - q[0]) / 180)), k = 0; k < n; k++) { const s0 = a + (q[1] - a) * k / n, s1 = a + (q[1] - a) * (k + 1) / n, p = net.at(e.i, (s0 + s1) / 2); put(p.x, p.z, kind, { e: e.i, a: s0, b: s1, p0: k === 0, p1: k === n - 1, L: q[1] - q[0] }); }
       let run = null, key = null;
       for (let i = 1; i < P.length; i++) { const mx = (P[i][0] + P[i - 1][0]) / 2, mz = (P[i][1] + P[i - 1][1]) / 2, k = Math.floor(mx / C) + ',' + Math.floor(mz / C); if (k !== key) { key = k; run = { e: e.i, pts: [P[i - 1]] }; put(mx, mz, 'runs', run); } run.pts.push(P[i]); }
       for (const k of [0, 1]) if (!net.links.has(e.i * 2 + k) && !OKRAJ.has(e.i * 2 + k)) { const p = net.at(e.i, k ? e.len : 0), f = k ? 1 : -1; put(p.x, p.z, 'stops', { y: net.y(e.i, k ? e.len : 0), x: p.x, z: p.z, fx: p.tx * f, fz: p.tz * f, main: e.main, id: e.i * 2 + k }); }
@@ -189,7 +189,7 @@ export class World {
   konceNastupista(p) {
     const net = this.net, R = p.rows, n = R.length; if (n < 2) return; for (const [r, q] of [[R[0], R[1]], [R[n - 1], R[n - 2]]]) for (const k of [0, 2]) {
       const l = Math.hypot(r[k] - q[k], r[k + 1] - q[k + 1]) || 1, vx = (r[k] - q[k]) / l, vz = (r[k + 1] - q[k + 1]) / l, X = r[k] + vx * 1.3, Z = r[k + 1] + vz * 1.3; let b = null, m = 2.6; for (const s of net.around(X, Z, 3)) { const dx = s[4] - s[2], dz = s[5] - s[3], L = Math.hypot(dx, dz) || 1e-9, t = Math.max(0, Math.min(1, ((X - s[2]) * dx + (Z - s[3]) * dz) / (L * L))), d = Math.hypot(s[2] + dx * t - X, s[3] + dz * t - Z); if (d < m) { m = d; b = { e: s[0], s: net.edges[s[0]].s[s[1] - 1] + L * t, x: s[2] + dx * t, z: s[3] + dz * t, d: dx * vx + dz * vz > 0 ? 1 : -1, tx: dx / L, tz: dz / L }; } }
-      if (!b || this.konce.some((c) => c.e === b.e && c.d === b.d && Math.abs(c.s - b.s) < 40)) continue; this.konce.push({ e: b.e, s: b.s, d: b.d, st: p.st }); this.put(b.x, b.z, 'zn', { t: 'n', v: 0, x: b.x, z: b.z, y: net.y(b.e, b.s), fx: b.tx * b.d, fz: b.tz * b.d });
+      if (!b || this.konce.some((c) => c.e === b.e && c.d === b.d && Math.abs(c.s - b.s) < 40 || Math.hypot(c.x - b.x, c.z - b.z) < 40 && Math.abs((c.x - b.x) * b.tz - (c.z - b.z) * b.tx) < 1 && (c.tx * b.tx + c.tz * b.tz) * c.d * b.d > 0.7)) continue; this.konce.push({ e: b.e, s: b.s, d: b.d, st: p.st, x: b.x, z: b.z, tx: b.tx, tz: b.tz }); this.put(b.x, b.z, 'zn', { t: 'n', v: 0, x: b.x, z: b.z, y: net.y(b.e, b.s), fx: b.tx * b.d, fz: b.tz * b.d });
     }
   }
   predlohy() {
@@ -223,6 +223,7 @@ export class World {
 
   /** funkcia, ktorá povie, či je bod na nástupišti alebo v budove; null = v okolí nič nie je */
   obr = new WeakMap(); // obdĺžnik okolo nástupišťa
+  naNastupisti(x, z) { return this.platforms.some((p) => { for (let i = 1; i < p.rows.length; i++) { const a = p.rows[i - 1], c = p.rows[i]; if (Math.abs(a[0] - x) + Math.abs(a[1] - z) < 90 && vnutri([[a[0], a[1]], [a[2], a[3]], [c[2], c[3]], [c[0], c[1]]], x, z)) return true; } return false; }); }
   blocked(x, z, r) {
     const dos = r + 12, pl = this.platforms.filter((p) => { let o = this.obr.get(p); if (!o || o.n !== p.rows.length) { o = { n: p.rows.length, a: 1e9, b: -1e9, c: 1e9, d: -1e9 }; for (const q of p.rows) { o.a = Math.min(o.a, q[0]); o.b = Math.max(o.b, q[0]); o.c = Math.min(o.c, q[1]); o.d = Math.max(o.d, q[1]); } this.obr.set(p, o); } return x > o.a - dos && x < o.b + dos && z > o.c - dos && z < o.d + dos; }).filter((p) => p.rows.some((q) => Math.hypot(q[0] - x, q[1] - z) < r + 12)), bl = this.buildings.filter((b) => Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + r + 10);
     if (!pl.length && !bl.length) return null;

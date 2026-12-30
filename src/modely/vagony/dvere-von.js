@@ -17,7 +17,7 @@ const kridla = (typ, z) => { const e = Math.sign(z) || 1; if (typ === 'zalam') r
 function kridlo(b, x, s, z0, d, w, pasy, linka, sklo, H, typ) {
   const zc = z0 + d * w / 2, o0 = 2.08, o1 = 2.95, ow = w > 0.9 ? 0.36 : w > 0.6 ? 0.5 : 0.24, von = x + s * 0.0125, vn = x - s * 0.0125, P = (y0, y1, z, l) => { for (const [a, c, f] of pasy) { const p = Math.max(a, y0), q = Math.min(c, y1); if (q > p) b.box(von, (p + q) / 2, z, 0.015, q - p, l, f); } b.box(vn, (y0 + y1) / 2, z, 0.012, y1 - y0, l, 0xc9ccc8); };
   P(Y0, o0, zc, w); P(o1, Y1, zc, w); const k = (w - ow) / 2; for (const q of [-1, 1]) P(o0, o1, zc + q * (ow / 2 + k / 2), k);
-  for (const y of [o0, o1]) b.box(x, y, zc, 0.042, 0.022, ow + 0.03, RUB); for (const q of [-1, 1]) b.box(x, (o0 + o1) / 2, zc + q * ow / 2, 0.042, o1 - o0, 0.022, RUB); if (!sklo) b.box(x, (o0 + o1) / 2, zc, 0.012, o1 - o0, ow, SK);
+  for (const y of [o0, o1]) b.box(x, y, zc, 0.048, 0.022, ow + 0.03, RUB); for (const q of [-1, 1]) b.box(x, (o0 + o1) / 2, zc + q * ow / 2, 0.048, o1 - o0, 0.022, RUB); if (!sklo) b.box(x, (o0 + o1) / 2, zc, 0.012, o1 - o0, ow, SK);
   for (const q of [-1, 1]) b.box(x, (Y0 + Y1) / 2, zc + q * (w / 2 - 0.006), 0.034, Y1 - Y0, 0.012, RUB); if (linka) b.box(x + s * 0.022, 1.92, zc, 0.006, 0.025, w, 0xd8b45a);
   if (H) { const zk = z0 + d * (typ === 'posuv' ? w * 0.86 : typ === 'nakl' ? 0.2 : w - 0.07); b.box(x + s * 0.035, 1.98, zk, 0.03, 0.2, 0.035, OC).box(x - s * 0.035, 1.98, zk, 0.03, 0.2, 0.035, OC); }
 }
@@ -38,7 +38,7 @@ export function gombik(I, p, s, i, na = 0) { const o = new THREE.Mesh(KR0, OBRUC
 /** miesto tlačidla vo vozni so spoločnou skriňou */
 export const tlVozna = (D, s, z) => (typZ(D, z) === 'nakl' ? [s * 1.325, 2.3, z + 1.2] : typZ(D, z) === 'dvoj' ? [s * 1.29, 2.2, z + (Math.sign(z) || 1) * 0.96] : [s * 1.325, 2.3, z + (Math.sign(z) || 1) * (HD[D.typ] + 0.1)]);
 /** rám dverí z vnútornej strany, zakryje škáru okolo krídel */
-export function ramDveri(b, s, D, F) { for (const z of D.z) { const h = HD[typZ(D, z)]; for (const q of [-1, 1]) b.box(s * 1.356, (F + 3.17) / 2, z + q * h, 0.034, 3.17 - F, 0.05, 0x8f9695); b.box(s * 1.356, 3.155, z, 0.034, 0.05, 2 * h + 0.05, 0x8f9695).box(s * 1.35, F + 0.012, z, 0.05, 0.024, 2 * h, 0x6d7375); } }
+export function ramDveri(b, s, D, F) { for (const z of D.z) { const h = HD[typZ(D, z)]; for (const q of [-1, 1]) b.box(s * 1.354, (F + 3.17) / 2, z + q * h, 0.04, 3.17 - F, 0.05, 0x8f9695); b.box(s * 1.354, 3.155, z, 0.04, 0.05, 2 * h + 0.05, 0x8f9695).box(s * 1.35, F + 0.012, z, 0.05, 0.024, 2 * h, 0x6d7375); } }
 /** po zložení siete pridá bodom údaje o pohybe dverí */
 export function pohybDveri(g, b) {
   if (!b.dvr || !b.dvr.length) return g; const ot = b.dvo || 1; const a = new Float32Array(g.attributes.position.count * 4); for (const [n0, n1, i, k, h, d] of b.dvr) for (let n = n0; n < n1; n++) { a[n * 4] = i; a[n * 4 + 1] = k; a[n * 4 + 2] = h * ot; a[n * 4 + 3] = d === 9 ? 9 : d * ot; }

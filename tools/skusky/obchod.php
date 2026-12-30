@@ -86,10 +86,11 @@ over( 'spolumajiteľ ostal', true, (bool) mytn_prm_riadok( $PRM, 2 ) );
 over( 'druhé prijatie', 'Táto ponuka už neplatí.', prijmi( 3, $i ) );
 over( 'do 24 hodín ho ďalej nepredá', 'Kúpené len nedávno, hráčovi sa dá predať až po 24 hodinách.', ponuka( 3, array( 'druh' => 'priemysel', 'vec' => $PRM, 'cena' => $cp ) ) );
 $i = ponuka( 2, array( 'typ' => 'kupa', 'komu' => 1, 'druh' => 'sypka', 'vec' => 'Leopoldov', 'cena' => 50000 ) );
-over( 'prosba o kúpu sila: cudzí ju neprijme, majiteľ áno', array( 'Táto ponuka už neplatí.', 'ok', 2 ), array( prijmi( 3, $i ), prijmi( 1, $i ), (int) mytn_syp_silo( 'Leopoldov' )->user_id ) );
+over( 'prosba o kúpu sila: cudzí ju neprijme, majiteľ áno', array( 'Táto ponuka už neplatí.', 'ok', 2 ), array( prijmi( 3, $i ), prijmi( 1, $i ), (int) mytn_syp_silo( 'Leopoldov', 2 )->user_id ) );
 $i = ponuka( 1, array( 'druh' => 'bana', 'vec' => 'hodrusa', 'cena' => 900000, 'komu' => 2 ) ); $j = ponuka( 3, array( 'typ' => 'kupa', 'komu' => 1, 'druh' => 'bana', 'vec' => 'hodrusa', 'cena' => 950000 ) );
 over( 'ponuka len pre jedného', 'Táto ponuka už neplatí.', prijmi( 3, $i ) );
-over( 'po predaji zanikne aj druhá ponuka na tú istú vec', array( 'ok', 2, 'zrus' ), array( prijmi( 2, $i ), (int) mytn_ban_riadok( 'hodrusa' )->user_id, jeden( "SELECT stav FROM wp_mytn_obchod WHERE id = $j" ) ) );
+over( 'po predaji zanikne aj druhá ponuka na tú istú vec', array( 'ok', 2, 'zrus' ), array( prijmi( 2, $i ), (int) mytn_ban_riadok( 'hodrusa', 2 )->user_id, jeden( "SELECT stav FROM wp_mytn_obchod WHERE id = $j" ) ) );
+over( 'kto baňu alebo silo má, druhé rovnaké nekúpi', array( 'Kupujúci už túto baňu má.', 'Kupujúci už toto silo má.', '' ), array( mytn_obch_miesto( 'bana', 'hodrusa', 1, 2 ), mytn_obch_miesto( 'sypka', 'Leopoldov', 1, 2 ), mytn_obch_miesto( 'bana', 'hodrusa', 1, 3 ) ) );
 over( 'peňazí je rovnako', $suma0, jeden( 'SELECT SUM(peniaze) FROM wp_mytn_profil' ) );
 
 // ---- podiely
