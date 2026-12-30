@@ -2,7 +2,7 @@
 import { suma } from './misie.js';
 
 /** druh pohybu zo servera → názov a skupina v grafe; b = príjem z vlastníctva */
-const PLUS = { jazda: ['Misie a jazdy', 'mis'], uloha: ['Úlohy a výzvy', 'mis'], sutaz: ['Súťaže', 'mis'], bdepo: ['Vlastné depo', 'biz'], bstanica: ['Podiely v staniciach', 'biz'], bherna: ['Podiel zo zisku herne', 'biz'], bsypka: ['Sýpky', 'biz'], bfarma: ['Farmy', 'biz'], bbana: ['Zlaté bane', 'biz'], predaj: ['Predaj majetku', 'ine'], dar: ['Uvítanie, darčeky a správca', 'ine'], herna: ['Výhry v herni', 'ine'] };
+const PLUS = { jazda: ['Misie a jazdy', 'mis'], uloha: ['Úlohy a výzvy', 'mis'], sutaz: ['Súťaže', 'mis'], bdepo: ['Vlastné depo', 'biz'], bstanica: ['Podiely v staniciach', 'biz'], bherna: ['Podiel zo zisku herne', 'biz'], bsypka: ['Obilné silá', 'biz'], bfarma: ['Farmy', 'biz'], bbana: ['Zlaté bane', 'biz'], predaj: ['Predaj majetku', 'ine'], dar: ['Uvítanie, darčeky a správca', 'ine'], herna: ['Výhry v herni', 'ine'] };
 const MINUS = { oprava: ['Opravy a odťah', 'opr'], kupa: ['Kúpa podnikov a stavby', 'nak'], vozidlo: ['Rušne a vozne', 'nak'], uprava: ['Úpravy vozidiel', 'nak'], pokuta: ['Pokuty', 'ine'], kolok: ['Kolky za skúšky', 'ine'], herna: ['Stávky v herni', 'ine'] };
 const SKP = [['mis', 'Misie'], ['biz', 'Podniky'], ['ine', 'Ostatné']], SKM = [['opr', 'Opravy'], ['nak', 'Nákupy'], ['ine', 'Ostatné']], INE = ['Ostatné', 'ine'];
 const kratky = (d) => { const [, m, x] = d.split('-').map(Number); return `${x}. ${m}.`; }, sucet = (O) => Object.values(O).reduce((a, n) => a + n, 0);

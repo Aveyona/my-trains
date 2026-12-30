@@ -137,9 +137,9 @@ export class Izba {
     this.t += dt; const q = this.toc, vr = q ? 2.1 * Math.min(1, q.t / 0.8) + 0.25 : 0.25; this.uhol -= vr * dt; this.otoc.rotation.y = this.uhol; this.rukaW += ((q && q.t < q.T * 0.3 ? 1 : 0) - this.rukaW) * Math.min(1, dt * 4); this.hybK(this.t); if (!q) return;
     q.t += dt; const u = Math.min(1, q.t / q.T), a0 = KOLESO.indexOf(q.n) * 2 * PI / 37, a = a0 + 2 * PI * 13 * (1 - u) ** 2.1, s = Math.min(1, Math.max(0, (u - 0.62) / 0.3)), e = s * s * (3 - 2 * s), r = 0.374 + (0.2 - 0.374) * e, sk = s > 0.35 && s < 1 ? Math.abs(Math.sin((s - 0.35) * 14)) * 0.028 * (1 - s) : 0; this.G.position.set(Math.cos(a) * r, 0.106 + (0.038 - 0.106) * e + sk, Math.sin(a) * r); this.klep = s > 0 && s < 1; if (u >= 1) { this.toc = null; this.klep = false; this.poloz(q.n); q.ok(); }
   }
-  /** žetóny na plátne: kľúč poľa => suma */
-  zetony(S) {
-    for (const I of this.kopy) { this.scena.remove(I); I.dispose(); } this.kopy = []; const Q = new THREE.Object3D(), R = this.zm.map(() => []); for (const [k, eur] of Object.entries(S)) { let z = eur, h = 0; const [x, y] = stred(k); for (let i = ZETONY.length - 1; i >= 0; i--) for (; z >= ZETONY[i][0]; z -= ZETONY[i][0]) R[i].push([x, VY + 0.005 + 0.0043 * h++, y]); }
+  /** žetóny na plátne: kľúč poľa => suma; O = žetóny ostatných hráčov, ležia vedľa mojich */
+  zetony(S, O = {}) {
+    for (const I of this.kopy) { this.scena.remove(I); I.dispose(); } this.kopy = []; const Q = new THREE.Object3D(), R = this.zm.map(() => []); for (const [k, eur, dx, dy] of [...Object.entries(S).map((q) => [...q, 0, 0]), ...Object.entries(O).map((q) => [...q, 0.016, 0.014])]) { let z = Math.min(eur, 5000), h = 0; let [x, y] = stred(k); x += dx; y += dy; for (let i = ZETONY.length - 1; i >= 0; i--) for (; z >= ZETONY[i][0]; z -= ZETONY[i][0]) R[i].push([x, VY + 0.005 + 0.0043 * h++, y]); }
     R.forEach((L, i) => { if (!L.length) return; const I = new THREE.InstancedMesh(this.zg, this.zm[i], L.length); L.forEach((p, j) => { Q.position.set(...p); Q.rotation.y = j * 1.3; Q.updateMatrix(); I.setMatrixAt(j, Q.matrix); }); I.castShadow = true; I.frustumCulled = false; this.scena.add(I); this.kopy.push(I); });
   }
   zrus() { for (const I of this.kopy) I.dispose(); for (const o of new Set(this.volne)) o.dispose(); this.tien.dispose(); this.scena.clear(); }
