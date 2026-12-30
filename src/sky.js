@@ -20,11 +20,11 @@ export const BLESK = 2.6;
 export class Sky {
   constructor(renderer, scene) {
     this.scene = scene; this.renderer = renderer;
-    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 } }; this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
+    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 }, zor: { value: 0 }, zs: { value: new THREE.Vector2(0, 1) } }; this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
     const mat = new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma;
+      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma,zor; uniform vec2 zs;
       float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       float fbm(vec2 p){ float a=0.5,s=0.0; for(int i=0;i<6;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=0.5; } return s; }
@@ -32,6 +32,9 @@ export class Sky {
         vec3 v=normalize(d); float y=max(v.y,0.0);
         vec3 c=mix(hor,zen,pow(smoothstep(0.0,0.75,y),0.55));
         float s=max(dot(v,sun),0.0);
+        // zore: žiara pri obzore okolo slnka, oproti slabý ružový pás; pri slnku oranžová, ďalej ružová až fialová
+        float zg=0.0; vec3 zf=vec3(0.0); if(zor>0.01){ zg=dot(v.xz,zs)/max(length(v.xz),1e-3)*0.5+0.5; float zu=zg*zg*zg; zf=mix(vec3(0.50,0.17,0.27),mix(vec3(0.95,0.19,0.09),vec3(1.10,0.34,0.05),zu),smoothstep(0.35,0.95,zg));
+          c=mix(c,zf*vec3(1.0,0.86,0.80),zor*(0.14+0.72*zu)*exp(-y*mix(9.0,4.2,zu))); c+=vec3(1.0,0.40,0.10)*zor*(pow(s,30.0)*0.35+pow(s,300.0)*0.9); }
         c+=sunC*(pow(s,8.0)*0.10+pow(s,64.0)*0.22)*(1.0-night*0.8);
         c+=sunC*smoothstep(0.99975,0.99990,s)*mix(14.0,2.0,night);
         if(v.y>0.015){
@@ -40,6 +43,7 @@ export class Sky {
           float f2=fbm(q+sun.xz*0.12+fbm(q*0.7)*0.6);
           float lit=clamp(0.62+(f-f2)*mix(2.6,0.9,sivo),0.25,1.15);
           vec3 cc=mix(hor*0.62,mix(sunC,vec3(1.0),0.55)*1.12,lit)*mix(1.0,0.08,night)*mix(vec3(1.0),vec3(0.20,0.225,0.26)*(0.75+0.55*f),tma);
+          if(zor>0.01){ float zl=clamp(0.35+(f-f2)*3.2+zg*0.35,0.0,1.0); cc=mix(cc,mix(vec3(0.20,0.13,0.20)+zf*0.10,zf*(0.62+0.75*zg),zl),zor*(0.55+0.4*zg)); cc+=vec3(1.0,0.42,0.12)*zor*pow(s,10.0)*(1.0-k)*0.7; } // spodok oblakov svieti od slnka, okraje najviac
           c=mix(c,cc,min(1.0,k+sivo)*smoothstep(0.015,mix(0.16,0.06,sivo),v.y)*mix(0.92,1.0,sivo));
         }
         if(blesk.w>0.001) c+=vec3(0.62,0.70,0.95)*blesk.w*(0.16+1.1*pow(max(0.0,dot(normalize(v),blesk.xyz)),9.0))*smoothstep(-0.05,0.1,v.y);
@@ -75,6 +79,7 @@ export class Sky {
     const a = RAMP[i - 1], b = RAMP[i], k = Math.min(1, Math.max(0, (E - a[0]) / (b[0] - a[0])));
     this.u.zen.value.lerpColors(a[1], b[1], k); this.u.hor.value.lerpColors(a[2], b[2], k); this.u.sunC.value.lerpColors(a[3], b[3], k);
     const s = this.sivo, siv = (c, k) => { const l = (c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * k; c.r += (l * 0.95 - c.r) * s; c.g += (l * 0.99 - c.g) * s; c.b += (l * 1.06 - c.b) * s; }; siv(this.u.hor.value, 0.78); siv(this.u.zen.value, 1.55); this.u.sivo.value = s; this.u.cloud.value = this.obl; this.u.tma.value = this.tma; if (this.tma > 0.01) { this.u.hor.value.multiplyScalar(1 - 0.5 * this.tma); this.u.zen.value.multiplyScalar(1 - 0.58 * this.tma); } const hm = Math.max(0, 1 - this.vis / 5000); this.u.zen.value.lerp(this.u.hor.value, hm); this.scene.fog.density = Math.max(0.00005, 1.73 / this.vis);
+    this.u.zor.value = POC.uLesk.value > 0.5 ? THREE.MathUtils.smoothstep(E, -8, -1.5) * (1 - THREE.MathUtils.smoothstep(E, 3, 13)) * (1 - THREE.MathUtils.smoothstep(s, 0.25, 0.8)) * Math.max(0, 1 - 1500 / this.vis) : 0; this.u.zs.value.set(-Math.sin(az), Math.cos(az));
     const e2 = E < -4 ? 0.7 : Math.max(el, 0.035); // v noci svieti „mesiac“
     this.dir.set(-Math.sin(az) * Math.cos(e2), Math.sin(e2), Math.cos(az) * Math.cos(e2)).normalize();
     this.u.sun.value.copy(this.dir);
