@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.555.0', '30. 12. 2026', 'Koncové svetlá: každý vozeň, osobný aj nákladný, má na konci vlaku dve červené svetlá, v noci s mäkkou žiarou a odleskom na koľaji.' ),
 		array( '0.554.0', '30. 12. 2026', 'Po zavinenej nehode sa jazda končí. Uvidíš, čo sa stalo a aký máš trest, a vrátiš sa do hlavného menu.' ),
 		array( '0.553.0', '30. 12. 2026', 'Koľaje na celej trati plynulo nadväzujú: spoje, výhybky a oblúky už nie sú zalomené.' ),
 		array( '0.552.0', '30. 12. 2026', 'Trúba je na D, stierače na F a okienko na J. V noci je pri trati viac zvierat, niektoré ju prejdú a trúbenie ich odplaší.' ),
