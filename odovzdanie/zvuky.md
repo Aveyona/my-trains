@@ -61,11 +61,17 @@ Nič z toho nie je začaté.
 - Hranice rýchlosti sú odhad, mapa druh koľaje nemá a zoznam zvarených tratí ŽSR sa nenašiel. Podklad: vo videu z kabíny 754 (trate 170 a 180) sa pravidelné klopanie nedá namerať.
 - Ukážky: `tools/skusky/kolaje-zvuk.cjs`.
 
-**Mosty a tunel (30. 12. 2026, čaká na vypočutie majiteľom):**
+**Mosty a tunel (30. 12. 2026, majiteľ schválil):**
 - Vzor je video z kabíny 754: oceľový most bez štrku (138. až 141. s) pridá 6 až 10 dB medzi 400 a 1 600 Hz, priehradový so štrkovým lôžkom (170. až 172. s) len 5 až 6 dB pod 63 Hz. Tunel (110. až 116. s a 56. až 66. s) sa z nahrávky meria nepresne, lebo sa zároveň mení ťah motora.
 - `Ruch.most()` určí druh a silu (`snd.most`), hrá ho `sound.js` (`mos*`, `tul`, `tuh`, čísla v `MOST`), `tlak()` je tlaková vlna pri vjazde a výjazde.
 - Ktorý most je oceľový, je odhad: od 12 m, trať pod 120 km/h, každý druhý. V mape je takých 424 z 1 147 mostov od 12 m. Model mosta v hre je pre všetky rovnaký. Tlaková vlna v tuneli je tiež odhad.
 - Skúška: `tools/skusky/mosty-zvuk.cjs priečinok [km/h]`.
+
+**Brzdy (30. 12. 2026, čaká na vypočutie majiteľom):**
+- `src/brzdy-zvuk.js` (volá ho `Ruch.krok`): odbrzdenie ide vlakom od rušňa dozadu 180 m/s, každý vozeň vypustí vzduch raz a zo svojho miesta, najviac 14 vozidiel. V kabíne počuť len rušeň.
+- Staré brzdy (klátiky) klepnú, dlho syčia a pred zastavením pískajú, kotúčové syknú krátko a takmer nepískajú. Nákladné vozne syčia najdlhšie. Ktorý vozeň má kotúče, je odhad podľa klimatizácie (`kotuce()` vo `vozne.js`), pri rušňoch podľa `novaBdelost()`.
+- Pískanie má podľa nahrávok freesound.org 322886 (Vlatko Blažek, Chorvátsko) a 199535 (mlekoman) hlavný tón okolo 4 670 až 4 800 Hz a silnie až do zastavenia (`PISK` v `sound.js`). Syknutie je podľa 231711 (Schiphol). Slovenská nahrávka brzdenia sa nenašla. Pri štvrtine zastavení je pískanie takmer nepočuteľné, aby neobťažovalo (rozhodnutie vlákna).
+- Skúška: `tools/skusky/brzdy-zvuk.cjs`.
 
 **Húkačky a vysielačka (30. 12. 2026):**
 - `src/hukacka.js`: hlboký tón, vysoký tón a píšťala, každé zvlášť. `snd.horn(1, druh)`: n, v, nv alebo p; bez druhu znie hlboký tón a pri druhom stlačení do 0,4 s vysoký. Iní hráči zatiaľ počujú len hlboký.
