@@ -171,9 +171,10 @@ export class Nakladanie {
     }
     this.gen = net.gen; if (!naj) return; this.s = naj.s; this.O = naj.O; this.tI = 0; const m = (this.mat = this.mat || new THREE.MeshLambertMaterial({ vertexColors: true }));
     for (const u of naj.U) { if (!u.ok) continue; const c = sprievodca(m, { hore: 0xff6a12, dole: 0x2c3a52, ciapka: 0xf4f4ee, uniforma: 0, prazdne: 1 }); c.rotation.order = 'YXZ'; c.traverse((x) => { if (x.isMesh) x.castShadow = true; }); scene.add(c); Object.assign(c.userData, { kr: 0, w: 0 }); this.L.push({ ...u, P: [], c, G: {}, zas: {}, dn: null, f0: 0 }); for (const w of u.w) { const p = PRACE[druh(w)]; (p ? p.z : [0]).forEach((z, i) => this.L[this.L.length - 1].P.push({ w, z, p, t: druh(w), v: p && p.vr ? p.vr[i] : undefined })); } this.L[this.L.length - 1].P.reverse(); }
+    const bol = stare.length > 0; /* stroj tu už stál, ostatné k nemu musia prísť po koľaji, nie sa zjaviť */
     this.L.forEach((q, i) => {
       q.P.sort((x, y) => y.w.D + y.z - x.w.D - x.z); q.obs = this.obsadene(q); const [k0, k1] = q.K, vpredu = k0 + 28 + i * 26, vzadu = k1 - 4 - i * 26; /* odíde na ten koniec, ktorý je ďalej od vlaku */ q.far = q.od - vpredu > vzadu - q.po ? vpredu : vzadu; if (st) { q.Dm = q.cakaD; return; }
-      if (this.hned || (S.dist < 30 && !stare.length && !(this.uloha && this.uloha.vykl))) return; /* začiatok misie: stroj tu stojí skôr, ako hráč príde */
+      if (this.hned || (S.dist < 30 && !bol && !(this.uloha && this.uloha.vykl))) return; /* začiatok misie: stroj tu stojí skôr, ako hráč príde */
       let D = q.far, m = 12; for (const s of stare) for (const o of this.O) { const d = o.ok ? Math.hypot(o.x - s.x, o.z - s.z) : 1e9; if (d < m) { m = d; /* presne medzi bodmi koľaje, +D ide v smere (sin ry, cos ry) */ D = med(o.D + (s.x - o.x) * Math.sin(o.ry) + (s.z - o.z) * Math.cos(o.ry), k0 + 26, k1 - 2); } } if (m < 12) stare.length = 0; q.Dm = D; q.prich = 1;
     });
   }
