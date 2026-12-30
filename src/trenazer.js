@@ -1,5 +1,5 @@
-// Trenažér rušňovodiča: štyri krátke cvičenia v kabíne (rozjazd, presné zastavenie, skúška brzdy, príkaz Stoj). Spúšťa sa z učebnice, dobrovoľný, skúšku ani preukaz neovplyvní.
-// Jazdí sa cvičným vlakom bez ostatnej premávky a bez účtu na serveri; najlepší výsledok si pamätá len tento prehliadač.
+// Cvičné jazdenie: krátke cvičenia v kabíne (ovládače, rozjazd, presné zastavenie, skúška brzdy, príkaz Stoj). Spúšťa sa z učebnice. Na skúšku netreba, no patrí k celému výcviku, za ktorý je cvičný rušeň.
+// Jazdí sa cvičným vlakom bez ostatnej premávky; najlepší výsledok si pamätá účet (akcia cvicenie v includes/vycvik.php).
 import { dotyk } from './telefon.js';
 import { brzdna } from './navod.js';
 import { CVICENIA, hviezdy } from './vycvik.js';
@@ -8,18 +8,17 @@ const DO = 40, STOJ_M = 700; // m: ako ďaleko od miesta sa zastavenie ešte rá
 const mm = (d) => `${Math.round(Math.abs(d))} m`, sek = (t) => t.toFixed(1).replace('.', ',') + ' s';
 
 export class Trenazer {
-  /** h = { app, S, I, net, vlak, store, skBrzdy, radio(kto, text), klaves(id), priprav() → sľub, že cvičný vlak stojí v stanici, vrat() → pôvodný vlak a stanica, postav(poloha čela), smie() → '' alebo prečo nie, ucebnica() } */
+  /** h = { app, S, I, net, vlak, skBrzdy, radio(kto, text), klaves(id), priprav() → sľub, že cvičný vlak stojí v stanici, vrat() → pôvodný vlak a stanica, postav(poloha čela), smie() → '' alebo prečo nie, ucebnica(), uloz(cvičenie, hviezdičky) → sľub; 0 = začiatok, huka() → či práve húka } */
   constructor(h) {
     this.h = h; this.on = false; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-tre'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E);
     E.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; b.blur(); if (b.dataset.t === 'von') this.koniec(true); else this.zacni(b.dataset.t); });
   }
-  get stav() { return this.h.store.get('trenazer', {}) || {}; }
   smie() { return this.h.smie(); }
   kl(id, t) { return dotyk ? t : `klávesom ${this.h.klaves(id)}`; }
   /** z učebnice */
-  async spusti(id) { if (this.on || this.caka || this.h.smie()) return; this.caka = true; try { await this.h.priprav(); this.on = true; this.zacni(id); } finally { this.caka = false; } }
+  async spusti(id) { if (this.on || this.caka || this.h.smie()) return; this.caka = true; this.id = ''; try { if (await this.h.priprav(() => { this.on = true; })) this.zacni(id); else { this.on = false; this.h.vrat(); } } finally { this.caka = false; } }
   zacni(id) {
-    const { S, I, net, vlak, skBrzdy } = this.h; this.id = id; this.H = ''; this.t = this.stoji = this.drzi = this.pov = 0; this.chyby = []; this.vysl = null; this.d = this.t0 = this.rea = null; this.h.postav(); S.emerg = false; this.d0 = S.dist; this.p0 = 0; this.tP = -9; this.nP = 0; this.fb = '';
+    const { S, I, net, vlak, skBrzdy } = this.h; this.id = id; this.H = ''; this.t = this.stoji = this.drzi = this.pov = 0; this.chyby = []; this.vysl = null; this.d = this.t0 = this.rea = null; this.h.postav(); S.emerg = false; this.h.uloz(id, 0); this.d0 = S.dist; this.p0 = 0; this.tP = -9; this.nP = 0; this.fb = ''; this.o0 = null; this.pauza = 0;
     if (id !== 'b') skBrzdy.ma = 0;
     if (id === 'z') {
       const M = 1000, L = net.ahead(vlak.H, -1, M), p = L[L.length - 1], z = Math.min(M, p.d0 + p.len) - 1, k = I.kn ? I.kn.d - 5 : 100; // bez konca nástupišťa sa stojí 100 m za stredom stanice
@@ -30,7 +29,7 @@ export class Trenazer {
   rozbehni(kmh, tah) { const { S } = this.h; S.v = kmh / 3.6; S.brake = S.cyl = 0; S.power = tah; S.tract = tah / 10; this.p0 = tah; }
   chyba(t) { if (!this.chyby.includes(t)) this.chyby.push(t); }
   hotovo(n, veta) {
-    const s = this.stav; n = Math.max(0, n); this.vysl = { n, veta }; if (n > (s[this.id] || 0)) this.h.store.set('trenazer', { ...s, [this.id]: n });
+    n = Math.max(0, n); this.vysl = { n, veta }; if (n) this.h.uloz(this.id, n);
     const i = CVICENIA.findIndex((q) => q[0] === this.id), dal = CVICENIA[i + 1]; this.el.dataset.s = n ? 'ok' : 'zle'; this.el.hidden = false; this.H = '';
     this.el.innerHTML = `<div class="hl"><b>${CVICENIA[i][1]}: ${n ? 'zvládnuté' : 'skús to znova'}</b><span class="hv" role="img" aria-label="${n} z 3 hviezdičiek">${hviezdy(n)}</span></div><p>${veta}</p>${this.chyby.length ? `<ul>${this.chyby.map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}<div class="tl"><button type="button" data-t="${this.id}">Znova</button>${dal && n ? `<button type="button" class="main" data-t="${dal[0]}">Ďalšie: ${dal[1]}</button>` : ''}<button type="button" data-t="von">Späť do učebnice</button></div>`;
   }
@@ -38,13 +37,23 @@ export class Trenazer {
   pis(t, p = '', zle = 0) {
     const i = CVICENIA.findIndex((q) => q[0] === this.id), H = t + p + zle; this.el.hidden = false; if (H === this.H) return; this.H = H; this.el.dataset.s = zle ? 'zle' : '';
     if (!this.el.querySelector('[data-co]')) this.el.innerHTML = `<div class="hl"><b></b><span></span></div><p class="co" data-co></p><p data-pp></p><div class="tl"><button type="button" data-t="von">Späť do učebnice</button></div>`;
-    const q = (s) => this.el.querySelector(s); q('b').textContent = CVICENIA[i][1]; q('.hl span').textContent = `cvičenie ${i + 1} zo 4`; q('[data-co]').textContent = t; q('[data-pp]').textContent = p;
+    const q = (s) => this.el.querySelector(s); q('b').textContent = CVICENIA[i][1]; q('.hl span').textContent = `cvičenie ${i + 1} z ${CVICENIA.length}`; q('[data-co]').textContent = t; q('[data-pp]').textContent = p;
   }
   /** okno preč, pôvodný vlak späť; ucebnica = hneď ju aj otvoriť */
   koniec(ucebnica) { if (!this.on) return; this.on = false; this.el.hidden = true; this.el.innerHTML = this.H = ''; this.h.skBrzdy.reset(); this.h.vrat(); if (ucebnica) this.h.ucebnica(); }
   krok(dt) {
-    if (!this.on) return; const { S } = this.h; if (!S.run) return this.koniec(false); if (S.havaria) { this.el.hidden = true; return; }
+    if (!this.on || !this.id) return; const { S } = this.h; if (!S.run) return this.koniec(false); if (S.havaria) { this.el.hidden = true; return; }
     if (this.vysl) return; this.t += dt; const v = Math.abs(S.v) * 3.6; this.stoji = v < 0.2 ? this.stoji + dt : 0; this['k_' + this.id](dt, v, S.dist - this.d0);
+  }
+  /** prehliadka ovládačov: každý krok čaká, kým hráč ovládač naozaj použije */
+  k_o(dt, v) {
+    const { S } = this.h, f = 'Je v ponuke Funkcie vlaku vpravo hore.', K = [
+      ['Prepni svetlá', 'light', '', f, () => S.light !== this.o0.light], ['Pusti stierače', 'wiper', '', f, () => (S.stier || 0) !== this.o0.stier], ['Zahúkaj', 'horn', 'tlačidlom húkačky', 'Húka sa pred priecestím a keď je niekto na trati.', () => this.h.huka()],
+      ['Povoľ brzdu', 'up', 'ľavou pákou nadol', 'Páka brzdy musí byť celkom dole, na nule.', () => !S.emerg && S.brake === 0], ['Pridaj ťah aspoň na druhý stupeň', 'up', 'pravou pákou nahor', 'Vlak sa o chvíľu pohne.', () => S.power >= 2], ['Uber ťah na nulu', 'down', 'pravou pákou nadol', 'Vlak ide zotrvačnosťou ďalej.', () => S.power === 0],
+      ['Zabrzdi a zastav', 'down', 'ľavou pákou nahor', 'Drž brzdu, kým vlak nestojí.', () => S.brake > 0 && v < 0.2], ['Použi rýchlobrzdu', 'emerg', 'červeným tlačidlom Rýchlobrzda', 'V núdzi zastaví vlak najrýchlejšie.', () => S.emerg], ['Povoľ rýchlobrzdu', 'emerg', 'tým istým tlačidlom', 'Potom ešte treba povoliť brzdu ako na začiatku.', () => !S.emerg]];
+    if (!this.o0) { this.o0 = { light: S.light, stier: S.stier || 0 }; this.ok = 0; } if (this.pauza > 0) { this.pauza -= dt; return; }
+    if (K[this.ok][4]()) { this.ok++; this.pauza = 0.7; if (this.ok === K.length) return this.hotovo(this.t <= 60 ? 3 : this.t <= 120 ? 2 : 1, `Základné ovládače poznáš. Trvalo ti to ${Math.round(this.t)} s, tri hviezdičky sú do minúty.`); }
+    const [n, id, t, p] = K[this.ok]; this.pis(`${n}${dotyk ? (t ? ' ' + t : '') : ' klávesom ' + this.h.klaves(id)}.`, `${dotyk || p !== f ? p : 'V ponuke Funkcie vlaku je aj na kliknutie.'} Krok ${this.ok + 1} z ${K.length}.`);
   }
   k_r(dt, v) {
     const { S } = this.h; if (S.power > this.p0) { this.nP = this.t - this.tP < 1.5 ? this.nP + S.power - this.p0 : S.power - this.p0; this.tP = this.t; if (this.nP > 3) this.chyba('Ťah si pridal priveľmi naraz. Pridávaj po jednom stupni a chvíľu počkaj, inak vlakom trhne.'); } this.p0 = S.power;

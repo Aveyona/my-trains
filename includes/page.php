@@ -226,7 +226,7 @@ function mytn_render() {
 		'supravy' => mytn_supravy(),
 		'misie'   => mytn_misie_cfg(),
 		'farmy'   => mytn_far_hra( get_current_user_id() ),
-		'misieStanic' => mytn_misie_stanic_cfg( get_current_user_id() ),
+		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
 		'cennik'  => mytn_cennik(),
 		'cenyUprav' => mytn_ceny_uprav(),
 		'vzhladUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/vzhlad' ) ),
@@ -280,6 +280,8 @@ function mytn_render() {
 <?php endif; ?>
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
 <link rel="preload" as="script" href="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>">
+<?php function_exists( 'mytn_chyby_skript' ) && mytn_chyby_skript(); // počas nahrávania novej verzie ešte nemusí byť načítané ?>
+<?php function_exists( 'mytn_oznamy_skript' ) && mytn_oznamy_skript(); ?>
 <?php mytn_bez_ponuky(); ?>
 </head>
 <body>

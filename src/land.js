@@ -274,12 +274,12 @@ export class Land {
     T = T.filter((t) => { if (t[7] || t.presne) return true; const a = this.at(t[0], t[2]); if (a[1] >= 30 || a[3] >= 100) return true; for (const r of [1.5, 3]) for (let k = 0; k < 8; k++) { const x = t[0] + Math.cos(k * 0.785) * r, z = t[2] + Math.sin(k * 0.785) * r; if (volne(x, z) && this.at(x, z)[1] >= 60) { t[0] = x; t[2] = z; t[1] = this.at(x, z)[0] - 0.12; return true; } } return false; });
     const K = 8, M = new Map(), daj = (o, x0, z0, x1, z1) => { const f = (v) => Math.floor(v / K); for (let i = f(Math.min(x0, x1) - 7); i <= f(Math.max(x0, x1) + 7); i++) for (let j = f(Math.min(z0, z1) - 7); j <= f(Math.max(z0, z1) + 7); j++) { const k = i + ',' + j, a = M.get(k); if (a) a.push(o); else M.set(k, [o]); } };
     for (const [t, h, x0, z0, x1, z1] of P) if (t !== PLOT.ZIVY) daj([t === PLOT.PLETIVO || t === PLOT.MURIK || h < 1.2 ? 0 : 1, h, x0, z0, x1, z1], x0, z0, x1, z1);
-    for (const l of lampy) daj([2, 6, l[0], l[2], l[0], l[2]], l[0], l[2], l[0], l[2]); for (const s of segs) if (s[6] !== 2) daj([3, 7, s[0], s[1], s[2], s[3]], s[0], s[1], s[2], s[3]); if (!M.size) return T;
+    for (const l of lampy) daj([2, 6, l[0], l[2], l[0], l[2]], l[0], l[2], l[0], l[2]); for (const s of this.world.stlpy || []) if (T.length && Math.abs(s.x - T[0][0]) < 210 && Math.abs(s.z - T[0][2]) < 210) daj([4, 9, s.x, s.z, s.x, s.z], s.x, s.z, s.x, s.z); for (const s of segs) if (s[6] !== 2) daj([3, 7, s[0], s[1], s[2], s[3]], s[0], s[1], s[2], s[3]); if (!M.size) return T;
     // najhoršia prekážka stromu: [koľko chýba, vzdialenosť, potrebná vzdialenosť, smer od prekážky]
     const zle = (x, z, t) => { const lenK = t.presne === 2; // výsadba stanice má miesto pri plotoch a lampách zámerne, od koľaje však musí odstúpiť tiež
-      const y = this.trees.types[t[3]], R = y.W * t[4] * 0.5, H = y.H * t[4]; let n = null; for (const [d, h, x0, z0, x1, z1] of M.get(Math.floor(x / K) + ',' + Math.floor(z / K)) || []) { if (lenK && d !== 3) continue;
+      const y = this.trees.types[t[3]], R = y.W * t[4] * 0.5, H = y.H * t[4]; let n = null; for (const [d, h, x0, z0, x1, z1] of M.get(Math.floor(x / K) + ',' + Math.floor(z / K)) || []) { if (lenK && d < 3) continue;
         const dx = x1 - x0, dz = z1 - z0, k = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1e-9))), ex = x - x0 - dx * k, ez = z - z0 - dz * k, l = Math.hypot(ex, ez);
-        const c = d === 3 ? 3.3 + R * 0.8 : d === 0 ? Math.min(R, 0.6) : H > h * 4 ? Math.max(0.9, R * 0.45) : R + 0.25; // vysoký strom má korunu nad stenou, stačí odstup kmeňa; pri koľaji 3,3 m = stĺpy a vedenie
+        const c = d === 3 ? 3.3 + R * 0.8 : d === 4 ? 1 : d === 0 ? Math.min(R, 0.6) : H > h * 4 ? Math.max(0.9, R * 0.45) : R + 0.25; // vysoký strom má korunu nad stenou, stačí odstup kmeňa; pri koľaji 3,3 m = stĺpy a vedenie
         if (l < c && (!n || c - l > n[0])) { const L = Math.hypot(dx, dz) || 1; n = l > 0.05 ? [c - l, l, c, ex / l, ez / l] : [c, l, c, -dz / L, dx / L]; } } return n;
     };
     return T.filter((t) => {

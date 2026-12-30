@@ -43,11 +43,11 @@ export class Rozhovory {
   /** veta, ktorá tu dlho nezaznela */
   vyber(L) { const V = L.filter((t) => !this.bolo.includes(t)), W = V.length ? V : L, t = W[Math.random() * W.length | 0]; this.bolo.push(t); if (this.bolo.length > 90) this.bolo.shift(); return t; }
   ciel(q, c) { const T = (c.trasa || []).filter((z) => z.pr > Date.now() - 20000); if (q.ciel) { const z = T.find((u) => u.st === q.ciel.st); if (z) return z; } if (!T.length) return q.ciel || null; return (q.ciel = T[Math.min(T.length - 1, q.kam * Math.min(T.length, 9) | 0)]); }
-  /** začne rozhovor; o = { W, k, vz, co, kluc, stav, host, sam = ozval sa cestujúci } */
+  /** začne rozhovor; o = { W, k, vz, co, kluc, stav, host, sam = ozval sa cestujúci, spal = hráč ho zobudil } */
   zacni(o) {
     const q = this.clovek(o.W, o.k, o.vz, o.kluc, o.co), c = this.h.ctx(o.host), C = this.ciel(q, c); this.o = { ...o, q, c, C, t: this.t }; q.krat++; const g = (t) => tvar(t, q.zena, C && C.nazov);
     let t; if (o.stav === 'kdveram') t = C ? `Vystupujem v stanici ${c.dalsia || C.nazov}. Pustíte ma, prosím?` : 'Vystupujem na najbližšej, prepáčte.'; else if (o.stav === 'prechadzka' || o.stav === 'sadnut') t = this.vyber(['Prepáčte, len prejdem.', 'Idem si pretiahnuť nohy, sedím už hodinu.', 'Nevideli ste voľné miesto pri okne?', 'Hľadám si pokojnejšie miesto.']);
-    else if (o.sam) t = this.sam(q, c, C); else if (q.krat > 1) t = this.vyber(['Á, to ste zase vy.', 'Tak čo, ešte sa vezieme?', 'Už som si {hovoril|hovorila}, či prídete.', '{Rád|Rada} vás zase vidím.']); else { t = this.vyber(POZDRAV[c.noc ? 'noc' : c.hod < 9 ? 'rano' : c.hod > 18 ? 'vecer' : 'den']); if (c.rola === 'rusnovodic' && Math.random() < 0.45) t += ' ' + this.vyber(['Vy ste rušňovodič? A kto teraz riadi?', 'Jé, rušňovodič! Doteraz sa vezieme dobre.', 'Vy tu chodíte medzi nami? To sa mi páči.']); }
+    else if (o.sam) t = this.sam(q, c, C); else if (o.spal) t = this.vyber(['Och, asi som {zadriemal|zadriemala}. Kde sme?', 'Hm? Čo je? Aha, ešte ideme.', 'Pst, tíško, ľudia spia. Mňa ste už zobudili.', 'Práve sa mi snívalo, že meškáme.']); else if (q.krat > 1) t = this.vyber(['Á, to ste zase vy.', 'Tak čo, ešte sa vezieme?', 'Už som si {hovoril|hovorila}, či prídete.', '{Rád|Rada} vás zase vidím.']); else { t = this.vyber(POZDRAV[c.noc ? 'noc' : c.hod < 9 ? 'rano' : c.hod > 18 ? 'vecer' : 'den']); if (c.rola === 'rusnovodic' && Math.random() < 0.45) t += ' ' + this.vyber(['Vy ste rušňovodič? A kto teraz riadi?', 'Jé, rušňovodič! Doteraz sa vezieme dobre.', 'Vy tu chodíte medzi nami? To sa mi páči.']); }
     this.povie(g(t)); return true;
   }
   /** čím cestujúci sám začne, keď hráč sedí vedľa neho */

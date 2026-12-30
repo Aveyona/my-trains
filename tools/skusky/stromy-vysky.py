@@ -1,6 +1,6 @@
 """Stoja stromy popri trati na zemi? Vlak prejde od stanice DLZKA metrov, potom sa každý strom porovná s trojuholníkmi terénu, ktoré sa naozaj kreslia.
 python3 tools/skusky/stromy-vysky.py PORT POČET [diel/dielov] [DLZKA] ; asi 25 s na miesto. Vypíše, koľko stromov visí (spodok aspoň 0,15 m nad zemou na nižšej strane kmeňa) a koľko je priveľmi zahrabaných (nad 0,8 m).
-Výsledok VYSTUP/vysky_DIEL.json; súhrn: stromy-vysky.py SPOLU súbor…"""
+STANICE=meno,meno namiesto náhodného výberu. Výsledok VYSTUP/vysky_DIEL.json; súhrn: stromy-vysky.py SPOLU súbor…"""
 import sys,os,json
 if sys.argv[1]=='SPOLU':
     R=[m for f in sys.argv[2:] for m in json.load(open(f))];S=[sum(m['v'][i] for m in R) for i in range(6)]
@@ -14,7 +14,9 @@ POC=int(sys.argv[2]);DIEL,DIELOV=[int(v) for v in (sys.argv[3] if len(sys.argv)>
 src+='''
     import random
     pg.add_init_script("document.hasFocus=()=>false;localStorage.setItem('mytn_detaily',JSON.stringify('full'));localStorage.setItem('mytn_noc','1');localStorage.setItem('mytn_pocasie',JSON.stringify({rok:'leto',typ:'jasno'}))");pg.goto('http://127.0.0.1:'+sys.argv[1]+'/e.html');pg.wait_for_function('window.MYTN&&MYTN.S.ready',timeout=150000)
-    pg.evaluate("()=>MYTN.go()");time.sleep(3);n=pg.evaluate("()=>MYTN.net.stations.length");MI=list(range(n));random.Random(11).shuffle(MI);MI=MI[:POC][DIEL::DIELOV];VY=[];t0=time.time()
+    pg.evaluate("()=>MYTN.go()");time.sleep(3);n=pg.evaluate("()=>MYTN.net.stations.length");MI=list(range(n));random.Random(11).shuffle(MI);MI=MI[:POC][DIEL::DIELOV]
+    if os.environ.get('STANICE'): MI=[pg.evaluate("(n)=>MYTN.net.stations.findIndex(s=>s.name===n)",q) for q in os.environ['STANICE'].split(',')]
+    VY=[];t0=time.time()
     for si in MI:
         try: r=pg.evaluate("""async([si,dl])=>{const M=MYTN,S=M.S,L=M.land;M.draw=()=>{};await M.goTo(si,true);M.setHour(11);const ck=(ms)=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<200;i++){S.v=0;M.step(.05);await ck(12);if(i>40&&L.miss<3)break}
           const d0=S.dist;for(let i=0;i<dl/4&&S.dist-d0<dl;i++){S.run=true;S.emerg=false;S.brake=0;S.v=40;M.step(.1);if(i%2==0)await ck(8)}for(let i=0;i<160;i++){S.v=0;S.brake=5;M.step(.05);await ck(12)}
