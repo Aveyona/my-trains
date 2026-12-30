@@ -36,7 +36,7 @@ mytn_vys_nahlas( 3, $id, $t );
 over( 'nahlásená raz', array( 1, '[[' . $t . ',"Ahoj všetci"]]' ), array( (int) $wpdb->get_var( 'SELECT COUNT(*) FROM wp_mytn_vys_hlas' ), $wpdb->get_var( 'SELECT text FROM wp_mytn_vys_hlas' ) ) );
 $META[3]['mytn_vys_zakaz'] = $t + 9e6;
 over( 'zákaz', true, str_starts_with( vys( 3, array( 'text' => 'x' ), $t ), 'Správca ti vysielačku vypol' ) );
-function mytn_rv_zakaz( $u, $now ) { return 2 === $u ? array( 'do' => $now + 1 ) : null; }
+mytn_rv_daj_zakaz( 2, 1, $t + 9e6, 'skúška', $t );
 over( 'zákaz online', 'Máš zákaz jazdy online, vysielačka ti teraz nejde.', vys( 2, array( 'text' => 'x' ), $t ) );
 preg_match_all( "/(\w+): \['[^']+', '([^']+)'\]/u", explode( '};', explode( 'RYCHLE = {', file_get_contents( MYTN_DIR . 'src/radio-chat.js' ) )[1] )[0], $m );
 over( 'hotové správy sú rovnaké v hre aj na serveri', MYTN_VYS_RYCHLE, array_combine( $m[1], $m[2] ) );
