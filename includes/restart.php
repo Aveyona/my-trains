@@ -32,6 +32,9 @@ function mytn_res_odomknutie() {
 	if ( defined( 'MYTN_CIERNA' ) ) {
 		$daj( MYTN_CIERNA, $pct( MYTN_CIERNA_ST, 1 ) );
 	}
+	if ( defined( 'MYTN_ZACHRANA' ) ) {
+		$daj( MYTN_ZACHRANA, defined( 'MYTN_PRESTAVBA' ) ? (int) MYTN_PRESTAVBA : 45000 ); // cena prestavby na bežné koľaje
+	}
 	if ( defined( 'MYTN_VOJNA' ) ) {
 		$daj( MYTN_VOJNA, mytn_poz_nast()['c']['bunker'] ?? 0 );
 	}

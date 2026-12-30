@@ -3,6 +3,7 @@
 // Zásoby zodpovedajú rušňu 320.2 (5 m3 vody, 2 t uhlia); rýchlosť spotreby a rozkúrenia je zjednodušená, aby sa stíhala počas jednej jazdy.
 import * as THREE from 'three';
 import { dotyk } from './telefon.js';
+import { misiaCislo } from './zachrana-ulohy.js';
 
 const med = (x, a, b) => Math.max(a, Math.min(b, x));
 /** stav kotla rušňa, ktorý hráč vedie: tlak v baroch, voda = vodoznak 0 až 1, ohen 0 až 1, uhlie a nadrz = zásoby 0 až 1, prik/nap = sekundy do konca prikladania a napájania, dvere = otvorenie dvierok */
@@ -14,7 +15,7 @@ export function novaPara() { Object.assign(PARA, { tlak: 11.5, voda: 0.65, ohen:
 /** priloženie uhlia; vráti text, keď sa nedá */
 export function priloz() { const P = PARA, z = zasoby(); if (P.prik > 0) return `${z.drevo ? 'Drevo' : 'Uhlie'} sa práve prikladá.`; if (P.uhlie <= 0.001) return `Zásoba ${z.coho} je prázdna. Doplní sa, keď zastavíš v stanici.`; if (P.ohen > 0.92) return `V ohnisku je ${z.coho} dosť, ďalšie by oheň udusilo.`; P.prik = 5; return ''; }
 /** stav kotla pre kuriča, ktorým je druhý hráč: tlak v desatinách baru, oheň a drevo v stotinách a číslo misie kvôli postupu */
-export const kotolVon = (m) => ({ kot: [Math.round(PARA.tlak * 10), Math.round(PARA.ohen * 100), Math.round(PARA.uhlie * 100), +((/^hkarci(\d)$/.exec((m && !m.koniec && m.vl) || '') || [])[1] || 0)] });
+export const kotolVon = (m) => ({ kot: [Math.round(PARA.tlak * 10), Math.round(PARA.ohen * 100), Math.round(PARA.uhlie * 100), misiaCislo(m && !m.koniec && m.vl)] });
 /** injektor doplní vodu z nádrže do kotla */
 export function napajaj() { const P = PARA; if (P.nap > 0) { P.nap = 0; return 'Napájanie kotla je zastavené.'; } if (P.nadrz <= 0.001) return 'Nádrž je prázdna. Voda sa doplní, keď zastavíš v stanici.'; if (P.voda > 0.9) return 'Voda v kotle je vysoko, ďalšia netreba.'; P.nap = 14; return ''; }
 /** podiel ťahu podľa tlaku pary; nikdy neklesne na nulu, aby vlak neostal stáť na trati */

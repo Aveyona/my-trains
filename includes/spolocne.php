@@ -177,7 +177,7 @@ function mytn_spol_podiel( $d, $zast ) {
 }
 
 /** Po splnenej misii: príplatok vodičovi a odmena pomocníkovi. Vráti údaje na kartu alebo null. */
-function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now ) {
+function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $id = '' ) {
 	$d = mytn_spol( $uid, $now );
 	if ( ! $d || $d['vodic'] !== $uid ) {
 		return null;
@@ -189,7 +189,7 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now ) {
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => mytn_drez_jeho( $d ) ) + $o;
 		$pol = $o['jeho'] ? 1 : 0;
 	}
-	if ( in_array( $d['rola'], array( 'vozmajster', 'strelec', 'usporiadatel', 'tunelar', 'taxikar' ), true ) ) { // opravárske, vojenské a futbalové misie a misie z Handlovej pre dvoch: vodič má celú odmenu za misiu a pomocník rovnakú
+	if ( in_array( $d['rola'], array( 'vozmajster', 'strelec', 'usporiadatel', 'tunelar', 'taxikar' ), true ) || ( 'domino' === $d['rola'] && defined( 'MYTN_ZACHRANA' ) && in_array( $id, MYTN_ZACHRANA, true ) ) ) { // opravárske, vojenské a futbalové misie, misie z Handlovej a záchranná elektráreň pre dvoch: vodič má celú odmenu za misiu a pomocník rovnakú
 		$pol = 1;
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => (int) round( $eur * $p ) ) + $o;
 	}

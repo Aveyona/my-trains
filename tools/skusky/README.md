@@ -128,6 +128,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `mimo-pozemkov.mjs`: zvieratá a ohrady nesmú stáť na pozemkoch pre depá (všetky pozemky, bez prehliadača).
 - `misie-stanic.php`: zoznam misií podľa staníc pre Mapu vlakov a Môj biznis (`includes/misie-stanic.php`), podmienka s podielom, úroveň a doplnenie z iných častí. `php tools/skusky/misie-stanic.php`
 - `karci.php`: Karčiho misie na kóde servera (`includes/karci.php`): odomknutie kúpou podielu, poradie, úlohy Domina, odmena vo dvojici a elektráreň raz každému. `php tools/skusky/karci.php`, pár sekúnd.
+- `php tools/skusky/zachrana.php`: misie Záchranná elektráreň na kóde servera (odomknutie kúpou prestavby, poradie, úlohy Domina, celá odmena obom), sekunda.
 - `restart.php`: reštart misie na kóde servera (`includes/restart.php`): cena, platba len raz, málo peňazí, súhlas dvojice a kto platí, misie bane. Pár sekúnd.
 - `restart.mjs /tmp/obr`: reštart misie v hre (`src/restart.js`): panel, karta s cenou, hlavné menu, obrazovky nehody a dohoda dvojice, na počítači aj telefóne (`LEN=pc` alebo `LEN=tel`). Asi minúta. Reštart v bani: `RESTART=1 node tools/skusky/bana-misie.mjs voda`.
 - `druhy.mjs`: vidí vodič pomocníka, ktorý sedí v jeho vlaku? Skutočný nástup a hlásenie hry pomocníka, odpoveď servera (`druhy.php`) aj hra vodiča, všetky misie pre dvoch (bez prehliadača, pár sekúnd).
