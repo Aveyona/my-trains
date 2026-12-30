@@ -6,19 +6,34 @@
 - Skúšky: `php tools/skusky/vycvik.php`, `node tools/skusky/vycvik.mjs /tmp/obr` (HRA=1 aj v zostavenej hre), `node tools/skusky/popisy.mjs`.
 
 ## Zápis učiva
-`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad.
+`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad, `% schéma | popis` obrázok zo `src/vycvik-schemy.js` (ide na pravú stranu knihy), `= situácia | pole: hodnota; *pole: hodnota | vysvetlenie` cvičný lístok (hviezdička je chyba, bez nej je lístok v poriadku).
 Za časťami sú otázky: `? otázka` alebo `? [návesť] otázka`, `+ správna`, tri razy `- nesprávna`. `> zadanie` a riadky `1. krok` je situácia na ústnu skúšku.
 Id kapitoly nesmie byť `pis`, `ust`, `jazda`, `cvic` ani `pult`. Po pridaní časti do prečítanej kapitoly ju hráč musí dočítať.
 
+## Vzhľad Učebnica
+Majiteľ 30. 12. vybral návrh 2 (návrhy kreslí `tools/navrhy-vycvik`). Okno je cez celú obrazovku, každá časť kapitoly je jedna dvojstrana (`strany()` rozdelí text a obrázky), na mobile sú strany pod sebou. Otáča sa tlačidlom alebo šípkami. Fotky sú v `assets/vycvik/`, sú to snímky z hry. Skúška `tools/skusky/vycvik.mjs`.
+
+## Trenažér v kabíne
+`src/trenazer.js`, štyri dobrovoľné cvičenia na úvodnej strane učebnice (rozjazd, presné zastavenie, skúška brzdy, príkaz Stoj). Zoznam je v `CVICENIA` v `src/vycvik.js`. Jazdí sa rýchlikom s rušňom 163 v Liptovskej Teplej, na poludnie, bez ostatných vlakov a bez servera. Počas cvičenia sa neukladá jazda, po návrate má hráč svoj vlak, stanicu aj dennú dobu. Hviezdičky ostávajú len v prehliadači (`trenazer`), na preukaz nemajú vplyv. Hranice hviezdičiek (5 a 15 m, reakcia 2 a 4 s, čakanie vozmajstra 12 a 30 s) sú náš odhad. Skúška `tools/skusky/trenazer.mjs`.
+
 ## Zámok misií
-Predvolene je VYPNUTÝ (My Trains, Prehľad, Výcvik rušňovodiča). Zapína ho len majiteľ. Bez preukazu potom ostávajú osobné vlaky, servis trate a voľná jazda. Kto pred zapnutím dokončil aspoň jednu misiu, výcvik nepotrebuje (dá sa vypnúť). Kto výcvik dokončí, má všetky oprávnenia vždy, aj keď je zámok vypnutý. Pozastavenie za trestné body platí ďalej.
+Pri prvom spustení sa zapne pre nových hráčov, tak rozhodol majiteľ 30. 12. 2026. Mení sa v My Trains, Prehľad, Výcvik rušňovodiča. Bez preukazu potom ostávajú osobné vlaky, servis trate a voľná jazda. Kto pred zapnutím dokončil aspoň jednu misiu, výcvik nepotrebuje (dá sa vypnúť). Kto výcvik dokončí, má všetky oprávnenia vždy, aj keď je zámok vypnutý. Pozastavenie za trestné body platí ďalej.
 
 ## Kurz výpravcu
 - Lekcie `data/vycvik/vypravca/*.txt` (rovnaký zápis, zatiaľ 8 lekcií), stav hráča v user meta `mytn_vypravca`. Request má navyše `kurz: 'v'`.
 - Cvičný pult: úlohy skladá a posudzuje `includes/vycvik-pult.php`, kreslí `src/cvicny-pult.js`. Je to vymyslená stanica, na skutočnú premávku nemá vplyv. Cvičenie sa môže opakovať, na skúške treba 7 z 8 a žiadnu nebezpečnú chybu.
-- Riadenie premávky: voľba v administrácii pri výcviku. Predvolene rozhodujú len XP ako doteraz, dá sa zvoliť, že kurz XP nahradí, alebo že treba oboje. Kontroluje to `mytn_riadenie_smie()` a v hre `riadZam()`.
+- Riadenie premávky: voľba v administrácii pri výcviku. Pri prvom spustení sa nastaví, že stačia XP alebo kurz (rozhodol majiteľ). Dá sa zvoliť aj len XP alebo oboje. Kontroluje to `mytn_riadenie_smie()` a v hre `riadZam()`.
 - Zásahy mimo výcviku: `includes/online.php` (mytn_riadenie_smie), `includes/page.php` (riadenie.os, riadenie.kurz), `src/main.js` (riadZam, new Vycvik), `src/menu.js` (položka Výcvik), `src/online.js` (skuskaHtml), `src/misie.js`, `includes/misie.php`, `kariera.php`, `tresty.php`, `admin.php`.
 - Dĺžku skutočného kurzu výpravcu sme nenašli, preto pri lekciách nie sú hodiny.
+
+## Kolok
+Pred záverečnou skúškou sa platí kolok, predvolene 66 € za rušňovodiča a 77 € za výpravcu (`MYTN_VY_KOLOK`, `MYTN_VY_KOLOKV`, mení sa v administrácii pri výcviku, 0 = zadarmo). Platí sa zvlášť za rušňovodiča a výpravcu, v cene sú dva opravné pokusy. Po treťom neúspechu sa platí znova. Že opravné pokusy sú v cene, je naše čítanie zadania.
+
+## Kurz sprievodcu
+- Zámerne krátky a lacný (želanie majiteľa 30. 12.): 4 lekcie v `data/vycvik/sprievodca/*.txt`, aj s kontrolou lístkov na cvičných lístkoch a hlásením rušňovodičovi, bez testov po lekciách, jeden test (12 otázok, 10 minút, 80 %), po ňom hneď preukaz. Stav hráča je v user meta `mytn_sprievodca`, request má `kurz: 's'`.
+- Oprávnenie: na serveri `mytn_sprievodca_ma( $uid )`, v hre `CFG.hrac.profil.vycvik.spr`. Prvok s `data-vycvik="s"` otvorí okno rovno na tomto kurze.
+- Kolok 20 € v herných peniazoch, mení sa v administrácii pri výcviku (option `mytn_sprievodca_kolok`), v cene sú dva opravné pokusy. Výška, počet otázok a opravné pokusy sú náš návrh.
+- Skúška: `php tools/skusky/sprievodca.php`, v prehliadači je súčasťou `tools/skusky/vycvik.mjs`.
 
 ## Zdroje
 - Výpravca: vyhláška 351/2010 Z. z. § 14 až § 23, ponuka práce na úrade práce (upsvr.gov.sk), článok noviny.sk 425456 (niekoľko mesiacov zaškoľovania).
@@ -30,3 +45,14 @@ Hranica 80 %, počty otázok, časy, tri cvičné jazdy a 60 km, 75 bodov na sk�
 
 ## Neskúšané
 Celá skúšobná jazda v skutočnej hre so serverom na webe. Vyhodnotenie sa skúša len na serverovom kóde.
+
+## Popisy vozidiel: doplnky z 30. 12. 2026
+
+`src/historia-doplnky.js` pridáva ďalšie časti (`D`) a roky (`RD`) k `src/historia-viac.js`. Nové vozidlo musí mať záznam v historia-viac.js, doplnok je dobrovoľný.
+
+- Rušne 110, 130, 181, 210, 720, 730, 731, 736: atlaslokomotiv.net (`loko-RAD.html`). Ďalej 130: vlaky.net 003311, 731 a 735: loco-info.com, 110 a 210: trainsdepot.org, 736: zoszv.sk, 181 až 183: loco-info.com/locomotive/12943.
+- Motorové vozne: vlaky.net 002793 (811), 002838 (812), 003625 a 003638 (850), sita.sk (813).
+- Osobné vozne, počty, miesta a vyradenie: vagonweb.cz, popisy vozňov ZSSK. Nákladné: parostroj.net (Raj, Es, Res, Falls, Taes).
+- Služobné: vlaky.net 003313 (MUV 69), 002833 (MVTV 2), 002595 (stroje), história na zsr.sk (koľajnice, podvaly, žeriavy), plassertheurer.com (podbíjanie).
+- Zdroje sa rozchádzajú: koniec výroby 210 (1983 alebo 1988) a roky prestavby 736 (naša stará tabuľka mala 2003 až 2009). Pri 736 je teraz len začiatok.
+- Bez doplnku: vozidlá, ku ktorým sa nič overené nenašlo (napríklad Rils, Tdgns, Hadgs).
