@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** id => n vymyslený názov, st stanica, lo a la poloha značky na mape, cena a vlak = základné € (správca ich môže zmeniť), misie, ktoré vezú zlato z tejto bane */
 const MYTN_BANE = array(
-	'kremnica' => array( 'n' => 'Baňa Zlatá žila', 'st' => 'Kremnica', 'lo' => 18.90828, 'la' => 48.71206, 'cena' => 1500000, 'vlak' => 20000, 'misie' => array( 'hzlato3', 'hzlato4', 'hzlato5', 'hzlato6' ) ),
+	'kremnica' => array( 'n' => 'Baňa Zlatá žila', 'st' => 'Kremnica', 'lo' => 18.90828, 'la' => 48.71206, 'cena' => 1500000, 'vlak' => 20000, 'misie' => array( 'hzlato3', 'hzlato4', 'hzlato5', 'hzlato6', 'hzlato7' ) ),
 );
 
 /** spoločné nastavenia: kľúč => názov, najmenej, najviac, základ */

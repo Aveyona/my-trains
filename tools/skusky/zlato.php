@@ -11,7 +11,7 @@ foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_myt
 $P  = function ( $b, $u = 1 ) { $GLOBALS['UID'] = $u; $r = mytn_pod_rest( new WP_REST_Request( $b + array( 'st' => 'Kremnica' ) ) ); return is_wp_error( $r ) ? $r->m : $r; };
 $ma = fn( $u = 1 ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $H  = mytn_misie_moje(); $z = json_decode( file_get_contents( MYTN_DIR . 'data/misie-zlato.json' ), true ); $men = array_column( $st, 0 );
-over( 'šesť misií a 17 úloh sa pridalo celých', array( 6, 17, true ), array( count( $H['hlavne'] ), count( $H['bocne'] ), array_column( $z['hlavne'], 't' ) === array_column( $H['hlavne'], 't' ) && array_column( $z['bocne'], 't' ) === array_column( $H['bocne'], 't' ) && array_column( $z['hlavne'], 'ciel' ) === array_column( $H['hlavne'], 'ciel' ) ) );
+over( 'sedem misií a 18 úloh sa pridalo celých', array( 7, 18, true ), array( count( $H['hlavne'] ), count( $H['bocne'] ), array_column( $z['hlavne'], 't' ) === array_column( $H['hlavne'], 't' ) && array_column( $z['bocne'], 't' ) === array_column( $H['bocne'], 't' ) && array_column( $z['hlavne'], 'ciel' ) === array_column( $H['hlavne'], 'ciel' ) ) );
 over( 'história je pri každej misii stanice a len pri nej', MYTN_ZLATO_DVAJA, array_values( preg_grep( '/^hzlato/', array_keys( json_decode( file_get_contents( MYTN_DIR . 'data/historia.json' ), true ) ) ) ) );
 $K = array_column( mytn_pod_stanice(), null, 'n' )['Kremnica']; over( '1 % za 10 000 €', array( 10000, array( 10, 100 ) ), array( $K['c'], $K['zl'] ) );
 $pon = fn( $u ) => ( $GLOBALS['UID'] = $u ) ? array_values( preg_grep( '/^hzlato/', array_column( mytn_misie_cfg()['hlavne'], 'id' ) ) ) : 0;
