@@ -2,7 +2,7 @@
 // Priemyselné podniky hráčov na serveri: zoznam, kúpa, strop, zárobok cez skutočnú misiu (živý hráč dvakrát, vlastná jazda základ), zásoba, predaj, správca a depo so živým hráčom. php tools/skusky/priemysel.php
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
 require __DIR__ . '/server-zaklad.php';
-$wpdb->query( 'CREATE UNIQUE INDEX s1 ON wp_mytn_priemysel (podnik)' ); $wpdb->query( 'CREATE UNIQUE INDEX s2 ON wp_mytn_priemysel_jazdy (misia, podnik)' ); $wpdb->query( 'CREATE UNIQUE INDEX p2 ON wp_mytn_pohyby (raz)' );
+$wpdb->query( 'CREATE UNIQUE INDEX s1 ON wp_mytn_priemysel (podnik, user_id)' ); $wpdb->query( 'CREATE UNIQUE INDEX s2 ON wp_mytn_priemysel_jazdy (misia, podnik, user_id)' ); $wpdb->query( 'CREATE UNIQUE INDEX p2 ON wp_mytn_pohyby (raz)' );
 $P  = function ( $b, $u = 1 ) { $GLOBALS['UID'] = $u; $r = mytn_prm_rest( new WP_REST_Request( $b ) ); return is_wp_error( $r ) ? $r->m : $r; };
 $ma = fn( $u = 1 ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $nast = fn( $u, $e ) => $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = $e WHERE user_id = $u" );
@@ -15,7 +15,7 @@ over( 'iná cena', true, str_contains( $P( array( 'cena' => 1 ) + $k ), 'Potvrď
 over( 'neznámy podnik', 'Tento podnik nie je v ponuke.', $P( array( 'podnik' => 'x' ) + $k ) );
 $moj = fn( $r, $id = 'podbrezova' ) => array_column( $r['p'], null, 'id' )[ $id ];
 $r = $P( $k ); over( 'kúpa: 3 vlaky v zásobe a 800 000 €', array( true, 3, 4200000 ), array( $moj( $r )['ja'], $moj( $r )['z'], $ma() ) );
-over( 'druhý hráč to isté nekúpi', array( 'Tento podnik už má iný hráč, nič sme ti nestrhli.', 5000000 ), array( $P( $k, 2 ), $ma( 2 ) ) );
+over( 'druhýkrát ten istý podnik nekúpim', array( 'Tento podnik je už tvoj.', 4200000 ), array( $P( $k ), $ma() ) );
 $P( array( 'akcia' => 'kup', 'podnik' => 'ladce', 'cena' => 250000 ) ); $P( array( 'akcia' => 'kup', 'podnik' => 'zirany', 'cena' => 100000 ) );
 over( 'štvrtý podnik nejde', 'Jeden hráč môže mať najviac 3 podniky.', $P( array( 'akcia' => 'kup', 'podnik' => 'ruskov', 'cena' => 100000 ) ) );
 $z = fn( $n ) => array_search( $n, $men, true ); $t = fn( $co ) => array_search( $co, array_keys( $D['voz'] ), true );
@@ -43,8 +43,18 @@ $B = mytn_biznis( 1 ); $F = array_sum( array_map( fn( $q ) => 'bpriemysel' === $
 over( 'Môj biznis: podniky, dnešný príjem a graf', array( 3, 48000, 48000, 200 ), array( count( array_filter( $B['maj'], fn( $q ) => 'priemysel' === $q['k'] ) ), end( $B['dni'] )[6], $F, $B['nasob'] ) );
 $wpdb->query( "UPDATE wp_mytn_priemysel SET od = od - 28800 WHERE podnik = 'podbrezova'" ); over( 'po 8 hodinách pribudne jeden vlak', 1, $moj( mytn_prm_stav( 1 ) )['z'] );
 over( 'cudzí podnik nepredám', 'Tento podnik ti nepatrí.', $P( array( 'akcia' => 'predaj', 'podnik' => 'podbrezova', 'cena' => 400000 ), 2 ) );
-$e = $ma(); $P( array( 'akcia' => 'predaj', 'podnik' => 'podbrezova', 'cena' => 400000 ) ); over( 'predaj vráti polovicu', array( 400000, null ), array( $ma() - $e, mytn_prm_riadok( 'podbrezova' ) ) );
-over( 'správca: prevod a odobratie s náhradou', array( true, array( true, 250000 ), null ), array( mytn_prm_admin_prevod( 'ladce', 3 ), mytn_prm_admin_odober( 'ladce', true ), mytn_prm_riadok( 'ladce' ) ) );
+$e = $ma(); $P( array( 'akcia' => 'predaj', 'podnik' => 'podbrezova', 'cena' => 400000 ) ); over( 'predaj vráti polovicu', array( 400000, null ), array( $ma() - $e, mytn_prm_riadok( 'podbrezova', 1 ) ) );
+over( 'správca: prevod a odobratie s náhradou', array( true, array( true, 250000 ), null ), array( mytn_prm_admin_prevod( 'ladce', 1, 3 ), mytn_prm_admin_odober( 'ladce', 3, true ), mytn_prm_riadok( 'ladce', 3 ) ) );
+// viac majiteľov toho istého podniku: hráči 1 a 2 vlastnia Žirany, každý má svoju zásobu a zárobok
+$kz = array( 'akcia' => 'kup', 'podnik' => 'zirany', 'cena' => 100000 ); $nast( 2, 1000000 ); $r = $P( $kz, 2 );
+over( 'druhý hráč si kúpi ten istý podnik a vidí oboch majiteľov', array( 900000, array( array( 'Hráč 1', false ), array( 'Hráč 2', true ) ), 3 ), is_array( $r ) ? array( $ma( 2 ), $moj( $r, 'zirany' )['v'], $moj( $r, 'zirany' )['z'] ) : $r );
+foreach ( array( 2, 3, 3, 3, 3 ) as $u ) { $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => $u, 'druh' => 'naklad', 'zac' => 1, 'ciel' => 2, 'km' => 5, 'plan' => 0, 'start' => 0, 'koniec' => 1000, 'peniaze' => 0, 'xp' => 0, 'gvd' => 0, 'data' => '{}', 'stav' => 'hotova' ) ); }
+$zv = $L['zirany']; $zj = fn( $u ) => $jazda( $u, array_map( fn( $v ) => $v . 'X', explode( '|', $D['voz'][ $zv['von'][0] ] ) ), 2, $zv['st'], 'Lužianky', $zv['von'][0] );
+$e1 = $ma(); $e2 = $ma( 2 ); $r = $zj( 3 ); over( 'cudzí vlak zaplatí obom dvojnásobok', array( 3000, 3000 ), array( $ma() - $e1, $ma( 2 ) - $e2 ) );
+$e1 = $ma(); $r = $zj( 2 ); over( 'jazda spolumajiteľa: jemu základ, druhému dvojnásobok', array( array( 3000, false ), array( 1500, true ) ), array( array( $ma() - $e1, $r['priemysel']['p'][0][1] ), array( $r['priemysel']['p'][1][2] ?? 0, $r['priemysel']['p'][1][1] ?? 0 ) ) );
+$zj( 3 ); $e1 = $ma(); $e2 = $ma( 2 ); $r = $zj( 3 ); over( 'každému sa platia najviac 3 vlaky, štvrtý nikomu', array( 0, 0, null ), array( $ma() - $e1, $ma( 2 ) - $e2, $r['priemysel'] ) );
+over( 'prevod na hráča, ktorý podnik už má, nejde', array( false, 2 ), array( mytn_prm_admin_prevod( 'zirany', 1, 2 ), count( mytn_prm_riadky( 'zirany' )['zirany'] ) ) );
+$P( array( 'akcia' => 'predaj', 'podnik' => 'zirany', 'cena' => 50000 ), 2 ); over( 'predaj sa druhého majiteľa netýka', array( null, 3, 9000 ), array( mytn_prm_riadok( 'zirany', 2 ), (int) mytn_prm_riadok( 'zirany', 1 )->vlaky, (int) mytn_prm_riadok( 'zirany', 1 )->zar ) );
 $wpdb->query( 'DROP TABLE wp_mytn_priemysel' ); $r = $P( $k, 3 ); over( 'chýbajúca tabuľka sa pri kúpe vytvorí sama', true, is_array( $r ) ? $moj( $r )['ja'] : $r );
 $OPT['mytn_priemysel_nast'] = array( 'zap' => 0 ); over( 'vypnutý predaj', true, str_contains( $P( array( 'podnik' => 'ladce' ) + $k ), 'vypnuté' ) );
 

@@ -21,8 +21,8 @@ const TOLER = 15, KLUC = 'mytn-nakaza', MAT = new THREE.MeshLambertMaterial({ ve
 
 /** misia farmy bez časového limitu: meškanie sa pri nej neráta */
 export const bezCasu = (m) => !!(m && MISIE[m.vl] && !MISIE[m.vl].cas);
-/** limit misie na čas v ms, inak 0 */
-export const limitMisie = (m) => ((m && MISIE[m.vl] && MISIE[m.vl].cas) || 0) * 60000;
+/** limit misie na čas v ms, inak 0; rušeň pomalší ako 80 km/h má pomerne viac (rovnako mytn_far_plan v includes/farmy.php) */
+export const limitMisie = (m, vmax = 0) => Math.round(((m && MISIE[m.vl] && MISIE[m.vl].cas) || 0) * (vmax > 0 && vmax < 80 ? 80 / vmax : 1)) * 60000;
 /** hráč má v ponuke misie farmy pre dvoch, môže niekoho pozvať ako veterinára */
 export const maFarmuDvaja = (hlavne) => (hlavne || []).some((m) => MISIE[m.id] && MISIE[m.id].dvaja);
 /** ukazovateľ nákazy; n = 0 až 100 */
