@@ -13,3 +13,6 @@ Najprv `php hraci.php` (založí hráčov 2 až 5), potom `python3 <skript>.py`:
 - `vojna.py [bunker] [misie] [kanon]` kúpa bunkra štyrmi požiadavkami naraz, šesť vojenských misií pre dvoch, náboje, tri zničené vlaky, náhrada, povolenie, strelec v cudzom vlaku.
 
 Skripty vypisujú odpovede servera, výsledok treba prečítať.
+- `prechod-podnik.py /tmp/wp /stará/hra /nová/hra [počet jázd]`: výmena kľúča tabuliek podnikov 0.615 → 0.616, kým hráči hrajú (stránky, kúpy a vlaky naraz, súbory po jednom). Majitelia, jazdy a zárobok musia ostať. Databázu celú vymaže. Asi minúta. Hlásenie „Multiple primary key defined“ zo starej požiadavky je neškodné.
+- `banka.py`: pôžička, splátky, omeškanie, splatenie a kúpy naraz, ten istý podnik pre dvoch majiteľov. Do minúty.
+- `nezapisana.py`: misia pre dvoch bez práce pomocníka, opakovanie v ten istý deň, pomocník odíde pred cieľom, štyri hlásenia cieľa naraz. Do minúty.
