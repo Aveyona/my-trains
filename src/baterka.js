@@ -19,7 +19,7 @@ export class Baterka {
   krok(c, w, L, noc) {
     const ano = noc > 0.4 && c.g.visible && !c.hotovy; if (!ano) { if (this.g) this.g.visible = false; return; }
     if (!this.g) { const z = diely(), g = (this.g = new THREE.Group()), s = (q) => { const o = new THREE.Mesh(q, z.m); o.renderOrder = 3; g.add(o); return o; }; this.k = s(z.kuzel); this.s = s(z.skvrna); this.p = s(z.zem); this.z = new THREE.Sprite(z.ziara); this.z.renderOrder = 4; g.add(this.z); g.traverse((o) => { o.frustumCulled = false; }); this.scene.add(g); }
-    this.g.visible = true; const znak = /^b[ZOD]/.test(c.akt), R = c.g.children[4]; if (!znak) R.rotation.set(c.akt === 'klepe' || c.akt === 'bPozera' ? 0.4 : c.akt === 'klaci' ? 0.7 : 0.95, 0, 0.06); // ruka s baterkou vpred
+    this.g.visible = true; const znak = /^b[ZOD]/.test(c.akt), R = c.g.children[4]; if (!znak) R.rotation.set(/^klepe|^bPoz|^ukaz|^podV/.test(c.akt) ? 0.5 : c.akt === 'klaci' ? 0.7 : 0.95, 0, 0.06); // ruka s baterkou vpred
     c.g.updateMatrixWorld(true); R.localToWorld(a.set(0, -0.79, -0.02)); const sx = -Math.sin(c.a), sz = -Math.cos(c.a); let naVoz = false;
     if (w && !znak) { w.updateMatrixWorld(true); const q = w.worldToLocal(b.set(c.x, c.y, c.z)), str = Math.sign(q.x) || 1, k = d.set(sx, 0, sz).transformDirection(w.matrixWorld.clone().invert()); // smer pohľadu v osiach vozňa
       if (Math.abs(q.z) < L + 0.6 && Math.abs(q.x) < 5) { const z = Math.max(-L + 0.5, Math.min(L - 0.5, q.z + k.z * 1.7)); w.localToWorld(b.set(str * 1.56, 0, z)); b.y = c.y + 0.82; d.set(str, 0, 0).transformDirection(w.matrixWorld); this.s.position.copy(b); this.s.quaternion.setFromUnitVectors(VON, d); naVoz = true; } }

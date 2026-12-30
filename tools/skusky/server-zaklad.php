@@ -60,13 +60,13 @@ foreach ( array( 'add_action', 'add_filter', 'add_shortcode', 'register_activati
 function wp_slash( $x ) { return $x; }
 if ( ! function_exists( 'wp_salt' ) ) { eval( 'function wp_salt() { return "skuska"; }' ); }
 function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
-function apply_filters( $k, $v ) { return $v; }
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $k, $v ) { return $v; } }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja karci' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja karci' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {
