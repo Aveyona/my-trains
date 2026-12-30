@@ -100,7 +100,7 @@ function mytn_vlast_styl() {
 /** Plán depa zhora, čísla sú z tabuľky objektov. */
 function mytn_vlast_plan_svg( $r ) {
 	$m = mytn_poz_miesta()[ $r->poz ] ?? array( 'w' => 90, 'h' => 40 );
-	$F = array( 'hala' => '#c98f6b', 'sklad' => '#b7a27c', 'kanc' => '#8fb0cf', 'kolaj' => '#8c8f94', 'plocha' => '#d3d4d6', 'lampa' => '#f0c33c', 'tabula' => '#5b9a68' );
+	$F = array( 'hala' => '#c98f6b', 'sklad' => '#b7a27c', 'kanc' => '#8fb0cf', 'kolaj' => '#8c8f94', 'plocha' => '#d3d4d6', 'lampa' => '#f0c33c', 'tabula' => '#5b9a68', 'bunker' => '#7f8a72' );
 	$a = '';
 	$b = '';
 	$c = '';
