@@ -14,21 +14,23 @@ export function navestidlo(k) {
 const slova = (R) => R.join(' ').split(/\s+/).length;
 
 export class Vycvik {
-  /** h = { app, hrac = CFG.hrac, riadenie = CFG.riadenie (kurz výpravcu ho môže odomknúť), esc, toast(text, trieda), posli(url, telo), profil(p) → uloží a prekreslí profil }; okno otvára prvok s data-vycvik */
+  /** h = { app, hrac = CFG.hrac, riadenie = CFG.riadenie (kurz výpravcu ho môže odomknúť), esc, toast(text, trieda), posli(url, telo), profil(p) → uloží a prekreslí profil, otvorene() a zavrete() → hlavné menu zavrie alebo vráti svoju stránku }; okno otvára prvok s data-vycvik */
   constructor(h) {
     this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-vyc'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Výcvik rušňovodiča'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild;
     this.url = h.hrac ? (h.hrac.kartaUrl || '').replace(/karta(?=$|[?&])/, 'vycvik') : '';
     E.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) this.klik(b.dataset.v, b.dataset.i, b); }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.spat(); if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.v === 'pult') { e.preventDefault(); if (!e.target.hasAttribute('aria-disabled')) this.klik('pult', e.target.dataset.i, e.target); } });
-    h.app.addEventListener('click', (e) => { if (e.target.closest('[data-vycvik]')) { e.stopPropagation(); this.otvor(); } }, true);
+    h.app.addEventListener('click', (e) => { if (!E.hidden && !E.contains(e.target) && e.target.closest('nav [data-str]:not([data-vycvik])')) this.skry(); if (e.target.closest('[data-vycvik]')) { e.stopPropagation(); this.otvor(); } }, true);
   }
   async api(b) { const r = await this.h.posli(this.url, { ...b, kurz: this.kz || 'r' }); if (r.profil) { this.h.hrac.profil = r.profil; this.h.profil(r.profil); } return r; }
   pis(html, hore = true) { clearInterval(this.cas); this.K.innerHTML = html; this.el.classList.toggle('sir', html.includes('vy-pul')); if (hore) { this.K.scrollTop = 0; this.el.scrollTop = 0; const n = this.K.querySelector('h2'); if (n) { n.tabIndex = -1; n.focus({ preventScroll: true }); } } }
   chyba(e) { const c = this.K.querySelector('.vy-ch'); if (c) c.textContent = e.message; else this.pis(`<h2>Výcvik rušňovodiča</h2><p class="vy-ch">${this.h.esc(e.message)}</p><div class="go"><button type="button" data-v="prehlad">Skúsiť znova</button><button type="button" data-v="zavri">Zavrieť</button></div>`); }
   async otvor() {
-    this.el.hidden = false; if (!this.h.hrac) return this.pis('<h2>Výcvik rušňovodiča</h2><p>Výcvik si pamätá, čo si už prečítal a ktoré skúšky máš za sebou. Preto potrebuješ účet, je zadarmo.</p><div class="go"><button type="button" class="main" data-prihlas="reg">Vytvoriť účet</button><button type="button" data-v="zavri">Zavrieť</button></div>');
+    if (this.h.otvorene) this.h.otvorene(); this.el.hidden = false; if (!this.h.hrac) return this.pis('<h2>Výcvik rušňovodiča</h2><p>Výcvik si pamätá, čo si už prečítal a ktoré skúšky máš za sebou. Preto potrebuješ účet, je zadarmo.</p><div class="go"><button type="button" class="main" data-prihlas="reg">Vytvoriť účet</button><button type="button" data-v="zavri">Zavrieť</button></div>');
     if (this.str === 'test') return; /* rozrobený test čaká tam, kde ostal */ this.pis('<h2>Výcvik rušňovodiča</h2><p>Načítavam…</p>'); await this.prehlad();
   }
-  zavri() { this.el.hidden = true; }
+  zavri() { this.skry(); if (this.h.zavrete) this.h.zavrete(); }
+  /** len schová okno, rozrobený test v ňom ostane; volá aj hlavné menu, keď sa otvára iná ponuka */
+  skry() { this.el.hidden = true; }
   spat() { if (this.str === 'prehlad' || !this.str || this.str === 'test') this.zavri(); else this.prehlad(); }
   async prehlad() { try { this.d = await this.api({ akcia: 'stav' }); this.kresli(); } catch (e) { this.str = ''; this.chyba(e); } }
   async klik(v, i, b) {

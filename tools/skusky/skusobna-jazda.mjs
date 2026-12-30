@@ -1,0 +1,52 @@
+// Skúšobná jazda výcviku: robot v náročnej obtiažnosti spustí rušeň, urobí skúšku brzdy a jazdí podľa riadku „Teraz“, známku a zápis komisie dá skutočný kód servera.
+// node tools/skusky/skusobna-jazda.mjs 350 /tmp/obr cista|zaciatocnik|cervena   (cista = hneď urobí, čo návod píše; zaciatocnik = až po ONESKORENIE sekundách, predvolene 2; cervena = prejde Stoj a potom jazdí ďalej; treba php s pdo_sqlite, balík playwright a zostavenú hru; asi 5 minút, tri druhy môžu bežať naraz). Náhodné udalosti na trati sú vypnuté.
+import http from 'node:http';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(import.meta.dirname, '../..'), [id, kam = '/tmp/narocna', co = 'cista'] = process.argv.slice(2);
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 1200, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } }, riadenie: { od: 5000, vzdy: false } };
+if (co === 'nakladka' || co === 'baterka' || co === 'stroje' || co === 'zaciatok' || co === 'navod') CFG.supravy = [{ id: 'skuska', nazov: 'Uhlie', voz: Array(12).fill('EAS') }];
+{ const o = { hlavne: [], bocne: {} }; for (const n of ['misie-zaklad', 'misie-kroky', 'misie-pripoj', 'misie-trat', 'misie-variacie']) { const t = await readFile(`${R}/data/${n}.json`, 'utf8').catch(() => ''); if (!t) continue; const d = JSON.parse(t); // sady, ktoré majiteľ ešte neschválil, chýbajú
+    o.hlavne.push(...Object.entries(d.hlavne || {}).map(([id, m]) => ({ id, ...m }))); Object.assign(o.bocne, d.bocne); for (const m of o.hlavne) if (d.var && d.var[m.id]) m.var = d.var[m.id]; } if (co === 'pripoj') CFG.grafikon = '/assets/grafikon.json'; CFG.misie = { ...o, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }; }
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]);
+  if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); }
+  try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = []; g.on('console', (m) => /ms$/.test(m.text()) && console.log(m.text())); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
+await g.evaluate((id) => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=rusen]'); a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); }, id); await g.waitForFunction('MYTN.S.ready', null, { timeout: 60000, polling: 200 });
+await g.exposeFunction('server', (q) => JSON.parse(execFileSync('php', [`${R}/tools/skusky/skusobna-jazda.php`], { input: JSON.stringify(q), encoding: 'utf8', maxBuffer: 1e8 })));
+const KON = +process.env.KM || 10.5, CAS = (+process.env.CAS || 520) * 1000;
+const v = await g.evaluate(async ([co, KM, CAS, ON]) => {
+  const M = MYTN, S = M.S, O = M.online, A = M.act, v = { kroky: [], chyby: [] }, K = () => O.h.karta(), cak = (ms) => new Promise((r) => setTimeout(r, ms)), hod = performance.now.bind(performance), T0 = hod(); let plan = 0, srv = null;
+  M.start.preskoc(); if (S.start) M.start.zrus(); await O.mapaP; await O.grafP; O.sync = async () => {}; O.h.store.set('obtiaznost', 'narocna'); M.udal.h.zap = () => false;
+  O.api = async (b) => { if (b.akcia === 'prijat') { v.prijate = b; plan = b.plan; return { id: 9, peniaze: 500, xp: 100, ob: b.obt }; } if (b.akcia === 'nastartovane') { v.spustanie = Math.round(b.ms / 1000); plan += b.ms; return { ms: b.ms }; } if (b.akcia === 'hotovo') { v.hotovo = b; srv = await window.server({ zac: O.meno(v.prijate.zac), ciel: O.meno(v.prijate.ciel), neskoro: Math.round(Date.now() - plan), in: b }); if (srv.odpoved.chyba) throw new Error(srv.odpoved.chyba); return srv.odpoved; } return {}; };
+  { const V = O.h.vlak; M.vlak.set(V.voz.slice(0, 3).map((q) => q.t.m.id), M.spec()); M.vlak.place(S.front); } /* dlhý vlak je rýchlik, skúša sa na osobnom */
+  O.mojeMisie = ((f) => function (...x) { let r, k = 0; do { r = f.apply(this, x); r.tu = r.tu.filter((q) => q.druh === 'osobak' && q.d >= KM * 1000).sort((q, w) => q.d - w.d).slice(0, 1).map((q) => ({ ...q, vpred: null })); } while (!r.tu.length && ++k < 40); return r; })(O.mojeMisie);
+  O.dalsia(K(), S.stopped); const mb = K().querySelector('[data-v]'); if (!mb) return { ...v, chyba: 'osobný vlak od ' + KM + ' km sa neponúkol: ' + K().innerText.slice(0, 200) }; v.ponuka = mb.innerText.replace(/\s+/g, ' ').slice(0, 200); mb.click(); for (let i = 0; i < 200 && !(O.cp && S.run && S.online); i++) await cak(200); if (!O.cp) return { ...v, chyba: 'misia sa nezačala' };
+  let t = performance.now(), d = Date.now(); performance.now = () => t; Date.now = () => d; const st = M.start, B = M.skBrzdy; if (co === 'cervena') { const N = M.navest, u = N.update; N.update = function (t, c, o, z, ...x) { return u.call(this, t, c, o, z || (S.dist > 1500 && !(O.cp && O.cp.hod && O.cp.hod.stoj)), ...x); }; } /* vlak z poriadku nemá, preto Stoj na trati treba vynútiť */
+  let huk = 0, y0 = '', zas = 0, cer = 0, h0 = {}, front = []; const zapis = (i, x) => { if (v.kroky.length < 220) v.kroky.push(Math.round(i / 10) + 's ' + Math.round(Math.abs(S.v) * 3.6) + ' km/h: ' + x); };
+  for (let i = 0; i < 60000 && O.cp && !O.cp.hotovo && !srv; i++) {
+    t += 100; d += 100; M.step(0.1); if (i % 60 === 0) { await cak(3); if (hod() - T0 > CAS) { v.cas = 'skúška sa nestihla dokončiť'; break; } }
+    const H = O.cp && O.cp.hod; if (H) for (const k of ['trh', 'em', 'stoj']) if (H[k] !== (h0[k] || 0)) { h0[k] = H[k]; v.chyby.push(Math.round(i / 10) + 's ' + Math.round(Math.abs(S.v) * 3.6) + ' km/h ' + k + ' ' + H[k] + ': ' + y0); } if (H && Math.floor(H.nad / 5) !== (h0.nad || 0)) { h0.nad = Math.floor(H.nad / 5); v.chyby.push(Math.round(i / 10) + 's ' + Math.round(Math.abs(S.v) * 3.6) + ' km/h nad rýchlosť spolu ' + Math.round(H.nad) + ' s: ' + y0); }
+    if (huk && i > huk + 20) { A.horn(false); huk = 0; } if (i % 150 === 0) A.bdelost(); if (i % 5) continue;
+    if (st.k && st.k.druh !== 'odchod') { if (v.krok !== st.k.nazov) { v.krok = st.k.nazov; zapis(i, 'spúšťanie: ' + v.krok); } if (st.bezi) { if (st.k.druh === 'vysielacka') st.odp = 1; } else if (st.k.druh === 'brzda') S.brake = 6; else if (st.k.prvok && !(st.nap && st.nap.k)) M.prv.klik(st.k.prvok); continue; }
+    if (st.k && !B.bezi) { if (d >= O.cp.body[0].od && i % 10 === 0) A.up(); continue; }
+    if (B.bezi && !(B.f === 'dobre' && d >= O.cp.body[0].od)) { if (v.brzda !== B.f) { v.brzda = B.f; zapis(i, 'skúška brzdy: ' + B.f); } if (B.f === 'zabrzdi') S.brake = 6; else if (B.f === 'odbrzdi') S.brake = 0; continue; }
+    O.tNv = 0; O.navodKresli(); const E = O.panel.querySelector('[data-nv]'), xx = E && E.querySelector('.teraz') ? E.querySelector('.teraz').innerText : '', p = E && E.querySelector('small') ? E.querySelector('small').innerText : ''; const y = xx.replace(/[\d,:]+( k?m)?/g, '#'); if (y !== y0) { y0 = y; zapis(i, xx + (p ? ' | ' + p : '')); }
+    front.push(xx); let x = co === 'zaciatocnik' ? front[Math.max(0, front.length - 1 - Math.round(ON * 2))] : xx; const k = Math.abs(S.v) * 3.6; let lim = +(x.match(/ajviac (\d+)/) || [0, 0])[1];
+    if (co === 'cervena' && !(O.cp.hod && O.cp.hod.stoj) && /návestidl|Stoj\b/i.test(x)) { S.brake = 0; if (k < 40) { if (S.power < 5 && i % 10 === 0) A.up(); } else S.power = 0; continue; }
+    if (/Prepni smer/.test(x)) A.rev(); else if (/\(D\)/.test(x)) { A.horn(); huk = i; } else if (/\(X\)/.test(x)) A.emerg(); else if (/\(S\)/.test(x)) { if (i % 10 === 0 && (S.power || S.brake < 6)) A.down(); if (S.power) S.power = Math.max(0, S.power - 3); } else if (/\(W\)/.test(x)) { if (i % 10 === 0) A.up(); } else if (lim) { if (S.brake > 0.5) A.up(); else if (k < lim - 12 && S.power < 8 && i % 10 === 0) A.up(); else if (k > lim - 4 && S.power) A.down(); }
+    zas = k < 0.2 ? zas + 1 : 0; if (zas > 1800) { v.zaseknuty = x; break; }
+  }
+  performance.now = hod; for (let i = 0; i < 60 && !srv && O.cp && O.cp.hotovo; i++) await cak(500); await cak(1500); v.trvalo = Math.round((d - (v.prijate.plan - 0)) / 1000); v.vysledok = srv && { hod: srv.odpoved.hod, mes: srv.odpoved.mes, km: srv.odpoved.km, vynechane: srv.odpoved.vynechane, chyba: srv.odpoved.chyba, skuska: srv.odpoved.skuska, preukaz: srv.preukaz, neuspechov: srv.neuspechov }; v.karta = K().innerText.slice(0, 700); delete v.krok; delete v.brzda; return v;
+}, [co, KON, CAS, +process.env.ONESKORENIE || 2]).catch((e) => ({ chyba: String(e).slice(0, 600) }));
+await g.screenshot({ path: `${kam}-${co}.png`, timeout: 60000 }).catch(() => 0);
+for (const [k, q] of Object.entries(v)) if (Array.isArray(q)) { console.log(k + ':'); for (const x of q) console.log('  ' + x); } else console.log(k, typeof q === 'string' ? q : JSON.stringify(q));
+const z = v.vysledok && v.vysledok.skuska, dobre = z && (co === 'cervena' ? !z.ok && v.vysledok.neuspechov === 1 : z.ok && v.vysledok.preukaz); console.log(dobre ? 'Sedí' : 'NESEDÍ'); console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 5).join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exitCode = dobre && !chyby.length ? 0 : 1;
