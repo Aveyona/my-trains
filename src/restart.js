@@ -32,7 +32,7 @@ export const RESTART = {
     const zle = (t) => { b.disabled = false; this.h.toast(this.h.esc(t), 'bad'); }; this.resCaka = null; if (r.drez) { K.parentNode.hidden = true; return this.h.drez().odznova(); } let kluc = i.kluc; if (!kluc) try { kluc = (await this.resInfo(r)).kluc; } catch (x) { return zle(x.message); } if (!this.resNed || this.resNed.kluc !== kluc) this.resNed = { vl: r.vl, kluc, t: Date.now() };
     if (r.bm) { const b = this.h.bana(); K.parentNode.hidden = true; await b.odznova(r.vl.slice(3), kluc); if (b.on) this.resNed = null; return; }
     await Promise.all([this.mapaP, this.grafP]); let q = r.q && r.q.vl && r.q.vl.id === r.vl ? r.q : null; if (!q) { const f = misiaPodla(r.vl, { stanice: this.st, g: this.m.g, mam: (st) => this.mam(st), C: (st) => ciele(this.m.g, this.st, st, true), el: (c) => (this.h.nap ? this.h.nap.trasa(c.p) : true), supravy: this.h.supravy().filter((s) => !s.moj) }); q = f && { ...f.q, zac: f.st, pridel: 1 }; } /* po obnovení stránky hra jazdu nepozná */
-    if (!q) return zle('Misia sa teraz nedá pripraviť, vyber si ju v ponuke Hrať online.'); if (!this.volna(q.zac)) return zle(`V stanici ${this.meno(q.zac)} práve stojí iný hráč. Skús to o chvíľu, zatiaľ si nič nezaplatil.`);
+    if (!q) return zle('Misia sa teraz nedá pripraviť, vyber si ju v ponuke Hrať online.');
     this.vyKarta = K; await this.vyStart(b, { ...q, znova: 1, restart: kluc });
   },
   /** správy dvojice: návrh, súhlas a odmietnutie */

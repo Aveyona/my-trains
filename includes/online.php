@@ -473,7 +473,12 @@ function mytn_sync( WP_REST_Request $q ) {
 	if ( $hr ) {
 		update_meta_cache( 'user', array_column( $hr, 'id' ) );
 	}
+	$tes = mytn_testeri();
+	$tes = in_array( $uid, $tes, true ) ? array() : $tes;
 	foreach ( $hr as $k => $h ) {
+		if ( in_array( $h['id'], $tes, true ) ) {
+			$hr[ $k ]['tes'] = 1; // skúšobný účet nesmie hráčovi držať stanicu
+		}
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
 		$ka = function_exists( 'mytn_kanon_von' ) ? mytn_kanon_von( $h['id'], $now ) : null;
 		if ( $ka ) {

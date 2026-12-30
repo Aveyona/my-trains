@@ -78,7 +78,7 @@ export const VYBER = {
     const Q = (q) => card.querySelector(q), klik = (q, f) => { const b = Q(q); if (b) b.onclick = f; }; card.querySelectorAll('[data-typ]').forEach((b) => { b.onclick = () => { y.typ = b.dataset.typ; y.M = null; y.kam = -1; if (TYPY_JAZDY[y.typ]) S.set('jtyp', y.typ); this.vyKresli(card); }; }); card.querySelectorAll('[data-ako]').forEach((b) => { b.onclick = () => { y.ako = b.dataset.ako; S.set('jako', y.ako); this.vyKresli(card); }; }); this.hladac(Q('[data-h="st"]'), (i) => this.vyStanica(i));
     klik('[data-neh]', () => { y.typ = 'servis'; y.ako = 'misia'; y.neh = 1; y.M = null; this.vyKresli(card); }); klik('[data-moj]', () => this.dalsia(card, this.h.S.stopped)); klik('[data-pre]', () => { this.vyKarta = null; this.vstupPreteky(card); }); card.querySelectorAll('[data-z]').forEach((b) => { if (!b.dataset.z) b.onclick = () => { this.vyKarta = null; card.parentNode.hidden = true; this.h.openMenu(); }; }); klik('[data-mp]', () => { this.vyKarta = null; card.parentNode.hidden = true; this.otvor(); }); if (posun) Q('.seg').hidden = true;
     const T = Q('[data-o="telo"]'), g = Q('[data-g]'); if (y.typ === 'cest') { Q('.jo-z .seg').hidden = true; return this.vyCest(T, g); } if (y.typ === 'pribehy') { Q('.jo-z .seg').hidden = Q('label.st').hidden = true; return this.vyPribehy(T, g); } if (!posun && y.ako === 'poriadok') return this.vyPoriadok(T, g); if (!posun && y.ako === 'zmena') { Q('.typy').hidden = true; if (this.cfg.zmena) Q('label.st').hidden = true; return this.vyZmena(T, g); }
-    if (!this.volna(y.st)) return this.vyObsadena(T, g);
+    if (y.inak !== y.st) y.inak = -1; if (y.inak < 0 && !this.volna(y.st)) return this.vyObsadena(T, g); /* inak = hráč chce začať na voľnej koľaji */
     if (posun) return this.vyPosun(T, g); if (!y.C || y.Cst !== y.st) { y.C = ciele(this.m.g, this.st, y.st, true); y.Cst = y.st; } if (y.ako === 'misia') this.vyMisie(T, g); else this.vyVlastny(T, g);
   },
   /** iná východzia stanica */
@@ -172,7 +172,7 @@ export const VYBER = {
   /** spustí vybranú jazdu; bez druhu = online bez misie */
   async vyStart(b, q) {
     const e = this.h.esc, card = this.vyKarta; b.disabled = true; let cp = null; try {
-      if (this.h.S.havaria) this.h.koniecHavarie(); if (!q.restart) this.pustiVlak(b);
+      if (this.h.S.havaria) this.h.koniecHavarie(); if (!q.restart) this.pustiVlak(b); await this.uvolniZaciatok(q);
       if (q.druh) cp = await this.prijmi(q);
     } catch (x) { b.disabled = false; return this.h.toast(e(x.message), 'bad'); }
     this.vyKarta = null; if (this.h.S.run) this.h.koniecJazdy(); this.stop(); card.innerHTML = `<h2>${e(q.druh ? cp.misia.nazov : q.posun ? 'Posunovač' : 'Vlastný vlak')}</h2><p>Pripravujem ${q.posun ? 'rušeň' : 'vlak'} v stanici ${e(this.meno(q.zac))}…</p>`; if (this.h.sel.st !== q.zac || q.znova) await this.h.dostan(q.zac); let rus = q.rus; if (q.pridel && !this.h.nap && !this.h.elektro() && !jeDiesel(rus)) rus = rusenPre(q.druh, this.h.rusne().map((r) => r.id), false) || rus; if (rus) this.h.rusenAko(rus); card.parentNode.hidden = true;
