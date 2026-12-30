@@ -25,12 +25,15 @@ D = json.load(open(sys.argv[1]))['features']
 for f in D:
     if f['geometry']['type'] == 'Polygon': cv2.fillPoly(B, [np.int32(np.round([bod(p) for p in f['geometry']['coordinates'][0]]))], 1)
 od = cv2.distanceTransform(1 - B, cv2.DIST_L2, 5)
+VOLNE = [(48.88948, 19.28644, 15), (48.88996, 19.28530, 14), (48.89041, 19.28571, 13)]            # trávnik pred priečelím Spoločenského domu (podľa starých fotografií), jazierko, pamätník SNP: šírka, dĺžka, polomer m
+VO = np.zeros((h, w), np.uint8)
+for a, b, r in VOLNE: cv2.circle(VO, tuple(int(round(v)) for v in bod((b, a))), r, 1, -1)
 KRUH = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
 nizke = cv2.morphologyEx((H < 14).astype(np.uint8), cv2.MORPH_OPEN, KRUH(4))                       # údolie: tráva, cesty a budovy, nie medzery v lese
 U = cv2.morphologyEx(((od < 75) & (cv2.dilate(nizke, KRUH(14)) > 0) | (od < 16)).astype(np.uint8), cv2.MORPH_CLOSE, KRUH(14)); U = cv2.morphologyEx(U, cv2.MORPH_OPEN, KRUH(10))
 C, _ = cv2.findContours(U, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); C = [cv2.approxPolyDP(c, 5, True)[:, 0] for c in C if cv2.contourArea(c) > 1500]
 U = np.zeros_like(U); cv2.fillPoly(U, [c.astype(np.int32) for c in C], 1)
-Hs = cv2.GaussianBlur(H, (0, 0), 1.1); V = (Hs == cv2.dilate(Hs, KRUH(3))) & (H > MIN) & (U > 0) & (od > 3.5); S = []
+Hs = cv2.GaussianBlur(H, (0, 0), 1.1); V = (Hs == cv2.dilate(Hs, KRUH(3))) & (H > MIN) & (U > 0) & (VO == 0) & (od > 3.5); S = []
 for r, c in sorted(zip(*np.nonzero(V)), key=lambda q: -H[q]):
     v = float(H[max(0, r - 1):r + 2, max(0, c - 1):c + 2].max())
     if any((r - a) ** 2 + (c - b) ** 2 < (3 + v * .1) ** 2 for a, b, *_ in S): continue
