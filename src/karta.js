@@ -1,6 +1,7 @@
 // Karta rušňovodiča: počítanie času, kilometrov a cheatov a okno so všetkými údajmi hráča.
 import { znamka } from './hodnotenie.js';
 import { statHtml } from './statistika.js';
+import { majHtml } from './majetok.js';
 import { DRUHY, ODZNAKY, suma, preukaz, TB_MAX } from './misie.js';
 
 const c = (n) => Math.round(n || 0).toLocaleString('sk'), km = (m) => (m / 1000).toLocaleString('sk', { maximumFractionDigits: m < 1e5 ? 1 : 0 }) + ' km', cas = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${c(h)} h ${m} min` : `${m} min`; };
@@ -32,7 +33,7 @@ export class Karta {
   pas(m, t) { return `<i class="ps"><u style="width:${Math.round(Math.min(1, m / Math.max(1, t)) * 100)}%"></u></i>`; }
   kresliSta() { this.K.innerHTML = this.zal('sta') + statHtml(this.d, this.h) + '<div class="go"><button class="main" data-x>Zavrieť</button></div>'; this.K.scrollTop = 0; }
   kresliKar() {
-    const e = this.h.esc, d = this.d, p = d.profil, n = HODNOST.findIndex((q) => q[0] > p.uroven), dal = n > 0 ? HODNOST[n] : null; this.K.innerHTML = `${this.zal('kar')}<h2>${hodnost(p.uroven)}</h2><p>Úroveň ${p.uroven}, príplatok k odmene ${p.priplatok || 0} %.${dal ? ` Od úrovne ${dal[0]} budeš ${dal[1].toLowerCase()} s príplatkom ${n * 2} %.` : ' Vyššia hodnosť už nie je.'}</p>
+    const e = this.h.esc, d = this.d, p = d.profil, n = HODNOST.findIndex((q) => q[0] > p.uroven), dal = n > 0 ? HODNOST[n] : null; this.K.innerHTML = `${this.zal('kar')}<h2>${hodnost(p.uroven)}</h2><p>Úroveň ${p.uroven}, príplatok k odmene ${p.priplatok || 0} %.${dal ? ` Od úrovne ${dal[0]} budeš ${dal[1].toLowerCase()} s príplatkom ${n * 2} %.` : ' Vyššia hodnosť už nie je.'}</p>${majHtml(d, e)}
       <h3>Oprávnenia</h3><ul class="kar">${d.kariera.map((q) => `<li class="${q.ma ? 'ma' : ''}"><b>${e(q.n)}</b><em>${q.ma ? 'Máš' : 'Ešte nemáš'}</em><small>${e(q.t)}</small>${q.ma ? '' : q.pod.map((c0) => `<div><span>${e(c0[0])}</span><span>${c(Math.min(c0[1], c0[2]))} z ${c(c0[2])}</span>${this.pas(c0[1], c0[2])}</div>`).join('')}</li>`).join('')}</ul>
       <p><small>Zvláštne misie, ponuky výpravcu a jazda bez misie oprávnenie nepotrebujú.</small></p><div class="go"><button class="main" data-x>Zavrieť</button></div>`; this.K.scrollTop = 0;
   }
@@ -52,7 +53,7 @@ export class Karta {
     this.K.innerHTML = `${this.zal('ja')}<div class="kh"><img src="${e(d.foto)}" alt="" width="72" height="72"><div><h2>${e(d.meno)}</h2><b>${hodnost(p.uroven)}</b><small>${d.od ? 'jazdí od ' + den(d.od * 1000) : 'ešte nejazdil'}</small></div><span class="ur"><b>${p.uroven}</b>úroveň</span></div>
       <p class="ks">${e(this.h.stav())}</p>
       <div class="kx"><i><u style="width:${pct}%"></u></i><small>${c(p.xp)} XP, do ďalšej úrovne chýba ${c(p.do - p.xp)} XP</small></div>
-      <div class="kv"><div><b>${suma(p.peniaze)}</b>na účte</div><div><b>${c(p.body)}</b>bodov</div><div><b>${c(p.xp)}</b>XP</div><div><b>${cas(s.sek)}</b>vo vlaku</div><div><b>${km(s.m)}</b>najazdené</div><div class="ch"><b>${c(s.cheat)}×</b>cheat 666</div></div>
+      <div class="kv"><div class="eur"><b>${suma(p.peniaze)}</b>na účte</div><div><b>${c(p.body)}</b>bodov</div><div><b>${c(p.xp)}</b>XP</div><div><b>${cas(s.sek)}</b>vo vlaku</div><div><b>${km(s.m)}</b>najazdené</div><div class="ch"><b>${c(s.cheat)}×</b>cheat 666</div></div>
       ${sek('Financie', r('Stav účtu', suma(p.peniaze)) + r('Zarobené v misiách', suma(M.zarobil)) + r('Pokuty za nehody', suma((p.zavinene - (p.tresty ? p.tresty.z : 0)) * 3000 + (p.tresty ? p.tresty.e : 0))))}
       ${sek('Jazda', r('Hodiny vo vlaku', cas(s.sek)) + r('Najazdené spolu', km(s.m)) + r('Z toho v misiách', c(p.km) + ' km') + r('Počet jázd', c(s.jazdy)) + r('Priemerná rýchlosť', hod > 0.02 ? c(s.m / 1000 / hod) + ' km/h' : 'zatiaľ málo jázd') + r('Najvyššia rýchlosť', c(s.max) + ' km/h', 'bez cheatu'))}
       ${sek('Misie', r('Splnené', c(p.misie)) + r('Priemerná známka', d.hod ? znamka(d.hod) : 'zatiaľ žiadna', d.hod ? d.hod + ' bodov zo 100' : '') + r('Príchody načas', c(d.nacas)) + r('Zrušené', c(M.zrusene)) + r('Prevezení cestujúci', c(D.ludia)) + r('Vedľajšie misie', c(D.bocna)) + r('Mimoriadne udalosti', c(D.udalost)) + (druhy ? `<div class="cel"><dt>Podľa druhu</dt><dd>${druhy}</dd></div>` : ''))}

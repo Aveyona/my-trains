@@ -214,7 +214,7 @@ function mytn_poz_vozidla( $uid, $K ) {
 	return $o;
 }
 
-/** Stav obrazovky Moje stavby. */
+/** Stav obrazovky Môj biznis. */
 function mytn_poz_stav( $uid ) {
 	global $wpdb;
 	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid ) ), 'obs' => $wpdb->get_col( 'SELECT poz FROM ' . mytn_poz_tab() ), 'nast' => mytn_poz_nast() ); // phpcs:ignore WordPress.DB
