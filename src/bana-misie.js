@@ -1,10 +1,11 @@
-// Misie zlatej bane v Kremnici pod zemou: Prvá fára pre jedného, Voda na koľaji a Protivlak pre dvoch. Odmenu, kroky a spoločný stav dvojice drží server (includes/bana-misie.php).
+// Misie zlatých baní pod zemou. Kremnica: Prvá fára pre jedného, Voda na koľaji a Protivlak pre dvoch; príbeh je v src/bana-vozik.js, Hodruša a Pezinok v src/bana-dalsie.js (prvok X). Odmenu, kroky a spoločný stav dvojice drží server (includes/bana-misie.php).
 // Tu je priebeh, návod, nakladanie pod násypkou, výťah, voda, čerpadlá, telefóny, postavy a vlak druhého hráča. Os trate v metroch je v src/bana-os.js.
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { BanskaOs } from './bana-os.js';
 import { klietka, banskyMat, tma } from './bana.js';
 import { Vozik } from './bana-vozik.js';
+import { DALSIE } from './bana-dalsie.js';
 import { Clen } from './clen.js';
 import { efekty } from './efekty.js';
 import { Vlak } from './vlak.js';
@@ -22,25 +23,27 @@ export const LUDIA = { ondrej: [{ hore: 0x2f4a66, dole: 0x2a3038, ciapka: 0, uni
 
 export class BanaMisia {
   /** h = { S, net, scene, cam, world, vlak(), loko, look, touch, volby, snd, toast, esc, radio(kto, text), peso(), api(telo), obt(), postav(os, začiatok), umiestni(poloha, osadí vlak), start(obtiažnosť) = postup štartu a brzdy,
-   *  startuje() = postup ešte beží, duch() = nový vlak iného hráča { V, L, krok(poloha, v, dt), zrus() }, koniec(), karta(), hotovo(odpoveď), kreslime(n), cfg() = ponuka, zmena() = nová ponuka } */
+   *  startuje() = postup ešte beží, voz(n) = nový počet vozíkov, duch() = nový vlak iného hráča { V, L, krok(poloha, v, dt), zrus() }, koniec(), karta(), hotovo(odpoveď), kreslime(n), cfg() = ponuka, zmena() = nová ponuka } */
   constructor(h) { this.h = h; this.on = 0; this.C = []; }
   get cfg() { return this.h.cfg(); }
   /** počet vozíkov */
   get N() { return this.id === 'vozik' ? 12 : VOZ; }
+  /** meno bane, ktorej patrí misia id */
+  mesto(id = this.id) { const m = this.cfg && this.cfg.m.find((x) => x.id === id); return ((m && m.st) || 'Kremnica, baňa').split(',')[0]; }
   /** ponuku pozná len server: po kúpe bane alebo po pozvaní druhého hráča sa zmení */
   async obnov(f) { try { const r = await this.h.api({ akcia: 'bmcfg' }), a = JSON.stringify(this.cfg || null); if (r.bm) { this.h.zmena(r.bm); if (a !== JSON.stringify(r.bm) && f) f(); } } catch (e) { /* bez spojenia ostane pôvodná ponuka */ } }
 
   // ---------------------------------------------------------------- začiatok a koniec
   async start(id) {
     if (this.on || this.bezi) return; this.bezi = 1; const { toast, esc } = this.h; try {
-      const ob = this.h.obt()[0] || ''; this.z = null; this.k = 0; this.kam = 0; this.ev = []; this.von = []; this.druhy = this.dz = null; this.pok = this.poslE = this.k2 = this.prvy = this.volal = this.stal = this.chyba = 0; this.dU = this.pos = undefined; this.minul = false; this.X = this.ukaz = null; const r = await this.h.api({ akcia: 'bmzac', id, ...(ob ? { obt: ob } : {}) });
-      this.stav(r.bana); this.id = id; this.ob = r.bana.ob || ''; this.par = !!r.bana.druhy || this.cfg.m.find((m) => m.id === id).hraci[0] > 1; this.vedie = !!r.bana.vedie; if (id === 'vozik') this.X = new Vozik(this); const strojnik = id === 'voda' && !this.vedie, B = id === 'proti' && !this.vedie;
-      await this.h.postav(strojnik || B ? 'Kremnica, výťah' : 'Kremnica, baňa', strojnik || (this.X && !this.vedie) ? 0 : this.N, () => { const O = (this.O = new BanskaOs(this.h.net)); if (!O.ok) throw new Error('Banskú trať sa nepodarilo načítať.'); return this.X && !this.vedie ? O.poloha(O.U[1] + 60, 1, 1) : strojnik ? O.poloha(O.U[6] - 25, -1, 1) : B ? O.poloha(O.L - 155, -1) : O.poloha(id === 'voda' ? O.nakl + 32 : O.nakl - 5, 1); }, () => { const O = this.O; if (id === 'fara' || (this.X && (!this.par || !this.vedie))) { const p = O.bod(O.nakl - 45, 0.5); return [p.x, p.z, p.y, p.a]; } if (strojnik) { const p = O.bod(O.U[5] - 8, 0.5); return [p.x, p.z, p.y, p.a + Math.PI]; } return null; });
-      this.priprav(); this.on = 1; this.f = 0; this.cas = 0; this.tP = this.tS = this.tK = 0; this.H = {}; this.leg = 0; this.naloz(id === 'voda' && this.vedie ? 1 : 0); this.uvod();
+      const ob = this.h.obt()[0] || ''; this.z = null; this.k = 0; this.kam = 0; this.ev = []; this.von = []; this.leti = null; this.druhy = this.dz = null; this.pok = this.poslE = this.k2 = this.prvy = this.volal = this.stal = this.chyba = 0; this.dU = this.pos = undefined; this.minul = false; this.X = this.ukaz = null; const r = await this.h.api({ akcia: 'bmzac', id, ...(ob ? { obt: ob } : {}) });
+      this.stav(r.bana); this.id = id; this.ob = r.bana.ob || ''; this.par = !!r.bana.druhy || this.cfg.m.find((m) => m.id === id).hraci[0] > 1; this.vedie = !!r.bana.vedie; if (id === 'vozik') this.X = new Vozik(this); if (DALSIE[id]) this.X = new DALSIE[id](this); const ME = this.mesto(id), D = DALSIE[id] ? this.X : null; let Z = null; const strojnik = id === 'voda' && !this.vedie, B = id === 'proti' && !this.vedie;
+      await this.h.postav(ME + (strojnik || B ? ', výťah' : ', baňa'), strojnik || (this.X && !this.vedie) ? 0 : this.N, () => { const O = (this.O = new BanskaOs(this.h.net)); if (!O.ok) throw new Error('Banskú trať sa nepodarilo načítať.'); if (D) return (Z = D.zac(O)).p; return this.X && !this.vedie ? O.poloha(O.U[1] + 60, 1, 1) : strojnik ? O.poloha(O.U[6] - 25, -1, 1) : B ? O.poloha(O.L - 155, -1) : O.poloha(id === 'voda' ? O.nakl + 32 : O.nakl - 5, 1); }, () => { const O = this.O; if (D) return Z.pes ? Z.pes(O) : null; if (id === 'fara' || (this.X && (!this.par || !this.vedie))) { const p = O.bod(O.nakl - 45, 0.5); return [p.x, p.z, p.y, p.a]; } if (strojnik) { const p = O.bod(O.U[5] - 8, 0.5); return [p.x, p.z, p.y, p.a + Math.PI]; } return null; });
+      this.priprav(); this.on = 1; this.f = 0; this.cas = 0; this.tP = this.tS = this.tK = 0; this.H = {}; this.leg = 0; this.naloz((id === 'voda' && this.vedie) || (Z && Z.nal) ? 1 : 0); this.uvod();
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
   }
   /** druhý hráč dostal výzvu, že misia sa začína */
-  pripoj(id) { if (this.h.S.run) return this.h.toast('Najprv opusti svoj vlak. Potom sa pripojíš v menu Hrať, Jazda online, stanica Kremnica, baňa.', 'bad'); if (!this.cfg || !this.cfg.m.some((m) => m.id === id)) return; this.start(id); }
+  pripoj(id) { if (this.h.S.run) return this.h.toast('Najprv opusti svoj vlak. Potom sa pripojíš v menu Hrať, Jazda online, stanica ' + this.mesto(id) + ', baňa.', 'bad'); if (!this.cfg || !this.cfg.m.some((m) => m.id === id)) return; this.start(id); }
   uvod() {
     if (this.X) return this.X.uvod();
     const o = (t) => this.h.radio('Predák Ondrej', t); if (this.id === 'fara') o('Baňa je vaša, pán majiteľ. Ale kým neodveziete prvých desať vozíkov, ste tu len návšteva.');
@@ -61,7 +64,7 @@ export class BanaMisia {
     if (this.X) this.X.priprav(kus, tyc, g); const G = b.build(); G.setAttribute('svit', new THREE.BufferAttribute(new Float32Array(G.attributes.position.count).fill(0.42), 1)); g.add(new THREE.Mesh(G, banskyMat()));
     this.sv = new THREE.PointLight(0xffd9a0, 0, 18, 1.4); this.sl = new THREE.PointLight(0xffcf90, 14, 12, 1.5); { const p = O.bod(l + 1.5, 0); this.sl.position.set(p.x, p.y + 1.9, p.z); } g.add(this.sv, this.sl); // lampa v ruke hráča a svetlo lampárne
      g.add(new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }))); scene.add(g);
-    if (this.id !== 'voda' || this.vedie) { this.postava('baltazar', this.uL, 1.72, -1).cakaj(1e9, 'zapisuje'); this.postava('ondrej', this.uL + 5, 1.35, -1).cakaj(1e9); }
+    if (this.id !== 'voda' || this.vedie) { if (!DALSIE[this.id]) this.postava('baltazar', this.uL, 1.72, -1).cakaj(1e9, 'zapisuje'); this.postava('ondrej', this.uL + 5, 1.35, -1).cakaj(1e9); }
   }
   hladina(u, r = 30) { const P = [], I = [], O = this.O, n = Math.round(r / 1.5); for (let i = 0; i <= n; i++) { const a = u - r + i * 2 * r / n; for (const o of [-1.35, 1.35]) { const p = O.bod(a, o); P.push(p.x, p.y - 0.215, p.z); } if (i) { const k = i * 2; I.push(k - 2, k - 1, k, k - 1, k + 1, k); } } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); return G; }
   /** kto = kľúč z LUDIA; strana = kam sa pozerá: 1 doprava, -1 doľava od osi */
@@ -73,7 +76,7 @@ export class BanaMisia {
 
   // ---------------------------------------------------------------- server
   stav(d) {
-    if (!d) return; this.posun = d.now - Date.now(); this.z = d.z; this.k = Math.max(this.k, d.k); this.ev = d.ev; this.k2 = d.k2 || 0; if (d.pok) this.pok = 1; if ('ukaz' in d && this.X) this.X.server(d.ukaz); if ('druhy' in d) { this.druhy = d.druhy; if (d.druhy && d.druhy.poz) this.dz = { ...d.druhy.poz, t0: performance.now() - Math.max(0, d.druhy.vek) }; }
+    if (!d) return; this.posun = d.now - Date.now(); this.z = d.z; this.k = Math.max(this.k, d.k); this.ev = [...d.ev, ...[...(this.leti || []), ...this.von].map(([a, n]) => [d.now, a, n, 1])]; /* aj udalosti, ktoré server ešte nedostal */ this.k2 = d.k2 || 0; if (d.pok) this.pok = 1; if ('ukaz' in d && this.X) this.X.server(d.ukaz); if ('druhy' in d) { this.druhy = d.druhy; if (d.druhy && d.druhy.poz) this.dz = { ...d.druhy.poz, t0: performance.now() - Math.max(0, d.druhy.vek) }; }
     for (const e of d.ev) if (!e[3] && e[0] > (this.poslE || 0) && this.on) this.prislo(e); this.poslE = d.ev.reduce((a, e) => Math.max(a, e[0]), this.poslE || 0);
   }
   cas0() { return Date.now() + this.posun; }
@@ -82,9 +85,9 @@ export class BanaMisia {
   prislo([, druh, n]) { if (druh === 'uloha' && this.X) this.X.prislo(n); if (druh === 'tel') { if (!this.priTelefone()) return; this.h.snd.bell(0.5); this.h.radio(`Banský telefón, ${this.meno}`, TEL[n] || ''); this.tP = 0; } if (druh === 'volno') { this.h.snd.beep(990, 0.2); this.h.toast(`<b>${this.h.esc(this.meno)}</b>: Koľaj je pod značkou, máš voľno.`); } }
   get meno() { return (this.druhy && this.druhy.meno) || 'druhý hráč'; }
   async spoj() {
-    if (this.vola) return; this.vola = 1; const ev = this.von.splice(0, 5), v = this.h.vlak(), S = this.h.S; try {
-      const p = this.h.peso(), u = this.u, q = { u, t: this.O.bocna(v.at(0)), d: v.H.d, v: this.h.S.v * this.h.S.flip, n: this.plnych, f: (p.on && !(this.X && this.X.vezie) ? 1 : 0) + 2 * this.leg, w: p.on ? this.uP : 0, l: S.light ? 1 : 0 }, r = await this.h.api({ akcia: 'bmstav', poz: q, ...(ev.length ? { ev } : {}), ...(this.pok ? { pok: 1 } : {}) }); if (!this.on) return; if (r.hotovo) return void this.hotovo(r.hotovo); this.stav(r.bana); if (this.dz && !this.druhy) { if ((this.chyba = (this.chyba || 0) + 1) > 2) { this.h.toast('Druhý hráč z bane odišiel, misia sa skončila.', 'bad'); return void this.zrus(); } } else this.chyba = 0;
-    } catch (e) { this.von.unshift(...ev); if (/už skončila|z bane odišiel/.test(e.message) && this.on) { this.h.toast(this.h.esc(e.message), 'bad'); this.z = null; this.zrus(); } } finally { this.vola = 0; }
+    if (this.vola) return; this.vola = 1; const ev = (this.leti = this.von.splice(0, 5)), v = this.h.vlak(), S = this.h.S; try {
+      const p = this.h.peso(), u = this.u, q = { u, t: this.O.bocna(v.at(0)), d: v.H.d, v: this.h.S.v * this.h.S.flip, n: this.plnych, f: (p.on && !(this.X && this.X.vezie) ? 1 : 0) + 2 * this.leg, w: p.on ? this.uP : 0, l: S.light ? 1 : 0 }, r = await this.h.api({ akcia: 'bmstav', poz: q, ...(ev.length ? { ev } : {}), ...(this.pok ? { pok: 1 } : {}) }); this.leti = null; if (!this.on) return; if (r.hotovo) return void this.hotovo(r.hotovo); this.stav(r.bana); if (this.dz && !this.druhy) { if ((this.chyba = (this.chyba || 0) + 1) > 2) { this.h.toast('Druhý hráč z bane odišiel, misia sa skončila.', 'bad'); return void this.zrus(); } } else this.chyba = 0;
+    } catch (e) { this.leti = null; this.von.unshift(...ev); if (/už skončila|z bane odišiel/.test(e.message) && this.on) { this.h.toast(this.h.esc(e.message), 'bad'); this.z = null; this.zrus(); } } finally { this.vola = 0; }
   }
   /** hlási serveru hotové kroky po jednom; kam = posledný splnený */
   async kroky() {
@@ -94,13 +97,13 @@ export class BanaMisia {
 
   // ---------------------------------------------------------------- spoločné časti
   /** 1 = všetky vozíky plné, 0 = prázdne */
-  naloz(k) { const V = this.h.vlak(); V.voz.forEach((w) => Vlak.nalozVoz(w, k)); V.nl = (k ? '1' : '0').repeat(V.voz.length); V.odvaz(); this.nal = V.voz.map(() => k); }
+  naloz(k) { const V = this.h.vlak(); V.voz.forEach((w) => Vlak.nalozVoz(w, k)); V.nl = (k ? '9' : '0').repeat(V.voz.length); V.odvaz(); this.nal = V.voz.map(() => k); }
   get plnych() { return (this.nal || []).filter((k) => k >= 1).length; }
   uVoz(w) { const q = this.O.blizko(w.G.position.x, w.G.position.z); return q ? q.u : -99; }
   /** pod násypkou: plní vozík, ktorý je pod žľabom, kým vlak ide krokom alebo stojí */
   nakladaj(dt) {
     const V = this.h.vlak(), S = this.h.S; this.pod = -1; if (Math.abs(this.u - this.O.nakl) > 40) return; V.voz.forEach((w, i) => { if (this.nal[i] >= 1) return; const d = Math.abs(this.uVoz(w) - this.O.nakl); if (d > 0.62) return; this.pod = i; if (Math.abs(S.v) > KROKOM) return void this.povedz('rych', 'Pod násypkou len krokom, inak ruda padá vedľa.', 9);
-      const k0 = this.nal[i], k = (this.nal[i] = Math.min(1, k0 + dt / NAPLN)); Vlak.nalozVoz(w, k); const p = this.O.bod(this.O.nakl, 0); efekty(this.h.scene).daj('prach', [p.x, p.y + 1.7, p.z], [0, -1.6, 0], 30 * dt, 0.25); if (k >= 1) { V.nl = this.nal.map((q) => (q >= 1 ? '1' : '0')).join(''); V.odvaz(); this.h.snd.hit(0.25, 120); this.tP = 0; } });
+      const k0 = this.nal[i], k = (this.nal[i] = Math.min(1, k0 + dt / NAPLN)); Vlak.nalozVoz(w, k); const p = this.O.bod(this.O.nakl, 0); efekty(this.h.scene).daj('prach', [p.x, p.y + 1.7, p.z], [0, -1.6, 0], 30 * dt, 0.25); if (k >= 1) { V.nl = this.nal.map((q) => (q >= 1 ? '9' : '0')).join(''); V.odvaz(); this.h.snd.hit(0.25, 120); this.tP = 0; } });
   }
   povedz(kl, t, s = 6, c = 'bad') { const n = performance.now(); if (n - (this.H[kl] || -1e9) < s * 1000) return; this.H[kl] = n; this.h.toast(t, c); }
   /** vlak drží na mieste: mission ho nepustí ďalej v smere d */
@@ -121,7 +124,7 @@ export class BanaMisia {
   /** výška vody v cm na mieste i z udalostí čerpadiel; ráta sa u oboch rovnako */
   vyska(i, T = this.cas0()) { const q = VODA[i], r = q.r * STUPA[this.ob]; let h = q.h, t = this.z, on = 0; const po = (n) => { h = Math.max(0, Math.min(NAJV, h + (on ? r - CERPA - r : r) * (n - t) / 60000)); t = n; }; for (const e of this.ev) if (e[1] === 'cerp' && e[2] >> 1 === i) { po(Math.min(T, e[0])); on = e[2] & 1; } po(T); return h; }
   zapnute(i) { let on = 0; for (const e of this.ev) if (e[1] === 'cerp' && e[2] >> 1 === i) on = e[2] & 1; return on; }
-  duchKrok(dt, p) { if (!p) { if (this.duch) { this.duch.zrus(); this.duch = null; } return; } if (!this.duch) this.duch = this.h.duch(this.N); this.duch.krok(this.O.poloha(p.u, p.d, p.t), p.v, p.n, dt); }
+  duchKrok(dt, p) { if (!p) { if (this.duch) { this.duch.zrus(); this.duch = null; } return; } const n = this.X && this.X.duchN !== undefined ? this.X.duchN : this.N; if (this.duch && this.duch.n !== n) { this.duch.zrus(); this.duch = null; } if (!this.duch) (this.duch = this.h.duch(n)).n = n; this.duch.krok(this.O.poloha(p.u, p.d, p.t), p.v, p.n, dt); }
 
   // ---------------------------------------------------------------- priebeh
   krok(dt, T) {
@@ -237,7 +240,7 @@ export class BanaMisia {
 
   // ---------------------------------------------------------------- odmena
   hotovo(r) {
-    const m = this.cfg.m.find((x) => x.id === this.id), K = this.h.karta(), konc = { fara: 'Desať dole, desať hore. Odteraz ste baník.', voda: 'Koľaj je mokrá, zlato suché. Naopak by to bolo horšie.', proti: 'Dva vlaky, jedna koľaj a žiadny krik. To sa tu nestalo roky.', vozik: 'Dvanásť. Podpíšte sa tu, tu a ešte tu.' }[this.id], pribeh = this.id === 'vozik'; this.z = null; this.uprac(); this.h.snd.beep(990, 0.3); this.h.hotovo(r);
-    K.innerHTML = `<h2>${m.n}</h2>${r.text ? `<p>${this.h.esc(r.text)}</p>` : `<p>„${konc}“ <small>${pribeh ? 'Vážnik' : 'Predák Ondrej'}</small></p>`}${pribeh && r.eur ? '<p>Hore už čaká nákladný vlak do Bratislavy. Pokračuj hneď alebo inokedy: Hrať, Jazda online, stanica Kremnica, misia Trinásty vozík: Nočný vlak.</p>' : ''}<div class="odm"><b>${r.eur ? '+' + suma(r.eur) : 'Dnes už bez odmeny'}</b>${r.xp ? `<b>+${r.xp} XP</b>` : ''}</div>${r.pok ? '<p>Odmena je o štvrtinu nižšia, lebo vlak musel stáť.</p>' : ''}<div class="row"><button class="main" data-d="menu">Do menu</button><button data-d="ost">Ešte sa previezť</button></div>`; K.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { K.parentNode.hidden = true; if (b.dataset.d === 'menu') this.h.koniec(); }; });
+    const m = this.cfg.m.find((x) => x.id === this.id), K = this.h.karta(), konc = { fara: 'Desať dole, desať hore. Odteraz ste baník.', voda: 'Koľaj je mokrá, zlato suché. Naopak by to bolo horšie.', proti: 'Dva vlaky, jedna koľaj a žiadny krik. To sa tu nestalo roky.', vozik: 'Dvanásť. Podpíšte sa tu, tu a ešte tu.' }[this.id] || (this.X && this.X.konc) || '', D = DALSIE[this.id] && this.X, kto = (D && D.kto) || 'Predák Ondrej', pribeh = this.id === 'vozik'; this.z = null; this.uprac(); this.h.snd.beep(990, 0.3); this.h.hotovo(r);
+    K.innerHTML = `<h2>${m.n}</h2>${r.text ? `<p>${this.h.esc(r.text)}</p>` : `<p>„${konc}“ <small>${pribeh ? 'Vážnik' : kto}</small></p>`}${pribeh && r.eur ? '<p>Hore už čaká nákladný vlak do Bratislavy. Pokračuj hneď alebo inokedy: Hrať, Jazda online, stanica Kremnica, misia Trinásty vozík: Nočný vlak.</p>' : ''}<div class="odm"><b>${r.eur ? '+' + suma(r.eur) : 'Dnes už bez odmeny'}</b>${r.xp ? `<b>+${r.xp} XP</b>` : ''}</div>${r.pok ? '<p>Odmena je o štvrtinu nižšia, ' + (D ? 'lebo sa cestou stala chyba' : 'lebo vlak musel stáť') + '.</p>' : ''}<div class="row"><button class="main" data-d="menu">Do menu</button><button data-d="ost">Ešte sa previezť</button></div>`; K.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { K.parentNode.hidden = true; if (b.dataset.d === 'menu') this.h.koniec(); }; });
   }
 }

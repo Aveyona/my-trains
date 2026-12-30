@@ -231,7 +231,10 @@ export class Online {
     // výhybky k ďalším staniciam sa prestavia vopred
     this.vyhybky(c, now);
   }
-  vyhybky(c, now) { if (this.h.rucnaVpredu()) return; if (now - (this.od2 || 0) < 2500) return; this.od2 = now; this.cestaOk = postavCestu(this.h.net, this.h.celo(1).l, c.body.slice(c.i, c.i + 5).map((q) => q.st)) || !!this.h.I.path.open; this.cestaZle = this.cestaOk ? 0 : (this.cestaZle || 0) + 1; this.cpPanel(); }
+  vyhybky(c, now) { if (this.h.rucnaVpredu()) return; if (now - (this.od2 || 0) < 2500) return; this.od2 = now; const cesta = () => postavCestu(this.h.net, this.h.celo(1).l, c.body.slice(c.i, c.i + 5).map((q) => q.st)); this.cestaOk = cesta() || !!this.h.I.path.open;
+    // stanica bez zastavenia je tesne za vlakom, poradie ju však prejde až po 420 m: návod by dovtedy radil otočiť vlak. Stanica, kde sa má zastaviť, tu nikdy neprejde.
+    const b = c.body[c.i]; if (!this.cestaOk && b && b.zast === false && c.i < c.body.length - 1 && this.minS === b.st && this.minD < 260 && Math.hypot(this.st[b.st].x - this.h.center.x, this.st[b.st].z - this.h.center.z) > this.minD + 20) { c.i++; if (cesta()) { b.stav = 'presiel'; this.minD = undefined; this.cestaOk = true; } else c.i--; }
+    this.cestaZle = this.cestaOk ? 0 : (this.cestaZle || 0) + 1; this.cpPanel(); }
   /** voľná jazda: stanice na ceste do cieľa, alebo null, keď tam týmto smerom nevedie */
   trasaDo(ciel) { const u = this.m && this.uzolVpredu(), c = u && cestaStanic(this.m.g, u.k, ciel); return c ? c.map((q) => q.k >> 1).slice(u.d === 0 ? 1 : 0) : null; }
   /** ohlási serveru zastavenie podľa rozpisu: body a XP podľa presnosti */

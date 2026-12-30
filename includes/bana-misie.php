@@ -1,6 +1,6 @@
 <?php
 /**
- * My Trains: misie zlatej bane v Kremnici pod zemou (src/bana-misie.js). Hrá ich majiteľ bane, vo dvojici stačí, že baňu má jeden z dvoch (rola banik v includes/spolocne.php).
+ * My Trains: misie zlatých baní pod zemou (src/bana-misie.js, pre Hodrušu a Pezinok src/bana-dalsie.js). Hrá ich majiteľ tej bane, ktorej misia patrí, vo dvojici stačí, že baňu má jeden z dvoch (rola banik v includes/spolocne.php).
  * Priebeh drží každý hráč vo vlastnej user meta mytn_bm_ide, aby si dvaja navzájom neprepisovali údaje: id misie, z začiatok (spoločný kľúč), ob obtiažnosť, p druhý hráč, vedie,
  * k hotové kroky (len u vedúceho), kc čas posledného kroku, kt časy krokov, ev udalosti hráča (čerpadlá, telefón, voľno, úlohy závozníka), poz posledná poloha, pok znížená odmena.
  * Splnené misie sú v mytn_bm: s = id => kedy prvýkrát.
@@ -9,12 +9,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** id => n názov, t text, eur odmena v ľahkej, xp, hraci najmenej a najviac, k počet krokov, min najkratší možný čas (ms), po = ktorú misiu treba splniť predtým */
+/** id => n názov, t text, eur odmena v ľahkej, xp, hraci najmenej a najviac, k počet krokov, min najkratší možný čas (ms), po = ktorú misiu treba splniť predtým, bana = kľúč z MYTN_BANE (bez neho Kremnica) */
 const MYTN_BM = array(
 	'fara'  => array( 'n' => 'Prvá fára', 't' => 'Prvá zmena nového majiteľa: lampa, desať vozíkov rudy, výhybňa a výťah.', 'eur' => 6000, 'xp' => 500, 'hraci' => array( 1, 1 ), 'k' => 5, 'min' => 420000, 'po' => '' ),
 	'voda'  => array( 'n' => 'Voda na koľaji', 't' => 'Do bane tečie voda a prúd stačí len na dve čerpadlá z troch. Jeden vedie vlak, druhý prepína čerpadlá.', 'eur' => 12000, 'xp' => 900, 'hraci' => array( 2, 2 ), 'k' => 4, 'min' => 420000, 'po' => '' ),
 	'proti' => array( 'n' => 'Protivlak', 't' => 'Dva banské vlaky, jedna koľaj a jediná výhybňa. Dohodnúť sa dá len banským telefónom.', 'eur' => 14000, 'xp' => 1000, 'hraci' => array( 2, 2 ), 'k' => 5, 'min' => 900000, 'po' => '' ),
 	'vozik' => array( 'n' => 'Trinásty vozík', 't' => 'Príbeh, 1. časť. O polnoci stíchnu čerpadlá a dvanásť vozíkov zlata musí byť dovtedy hore. Potom čaká nočný vlak do Bratislavy.', 'eur' => 12000, 'xp' => 1200, 'hraci' => array( 1, 2 ), 'k' => 6, 'min' => 600000, 'po' => 'fara' ),
+	'spad'   => array( 'n' => 'Dlhý spád', 't' => 'Desať vozíkov dolu dlhým kopcom. Vyskúšaj brzdu, zastav pred červenou lampou a presne pri výťahu.', 'eur' => 5000, 'xp' => 400, 'hraci' => array( 1, 1 ), 'k' => 5, 'min' => 300000, 'po' => '', 'bana' => 'hodrusa' ),
+	'smena'  => array( 'n' => 'Tichá smena', 't' => 'Vypadol prúd, lampy aj reflektor nesvietia. Jeden vedie vlak potme, druhý ide pred ním s lampou a dáva znamenia.', 'eur' => 10000, 'xp' => 800, 'hraci' => array( 2, 2 ), 'k' => 4, 'min' => 300000, 'po' => '', 'bana' => 'hodrusa' ),
+	'metrov' => array( 'n' => 'Štyridsať metrov', 't' => 'Na starej mape je päť krížikov, zlato je len pri dvoch. Jeden zastavuje vlak, druhý skúma steny.', 'eur' => 12000, 'xp' => 900, 'hraci' => array( 2, 2 ), 'k' => 5, 'min' => 360000, 'po' => '', 'bana' => 'hodrusa' ),
+	'vino'   => array( 'n' => 'Víno a zlato', 't' => 'Sedem vozíkov rudy a tri so sudmi starého vína. Do kopca najviac 5 km/h, každé trhnutie kúsok vína vyleje.', 'eur' => 6000, 'xp' => 500, 'hraci' => array( 1, 1 ), 'k' => 4, 'min' => 480000, 'po' => '', 'bana' => 'pezinok' ),
+	'nadva'  => array( 'n' => 'Na dvakrát', 't' => 'Ruda je mokrá a ťažká, do kopca vytiahneš len polovicu vlaku. Druhý hráč odpája, brzdí a sype piesok.', 'eur' => 11000, 'xp' => 900, 'hraci' => array( 2, 2 ), 'k' => 5, 'min' => 600000, 'po' => '', 'bana' => 'pezinok' ),
+	'kamen'  => array( 'n' => 'Čierny kameň', 't' => 'Desať vozíkov v zlom poradí. Jeden prezerá a váži kamene, druhý triedi vlak na dve koľaje. Hore smie len zlato.', 'eur' => 13000, 'xp' => 1000, 'hraci' => array( 2, 2 ), 'k' => 4, 'min' => 300000, 'po' => '', 'bana' => 'pezinok' ),
 );
 const MYTN_BM_BANA = 'kremnica';
 const MYTN_BM_MS   = 10800000; // misia sa dá dohrať najneskôr 3 hodiny od začiatku
@@ -23,6 +29,12 @@ const MYTN_BM_KROK = 3000;     // medzi dvomi krokmi prejde najmenej toľko ms
 
 function mytn_bm_misie() {
 	return (array) apply_filters( 'mytn_bana_misie', MYTN_BM );
+}
+
+/** Údaje bane, ktorej misia patrí: kľúč bana a riadok z MYTN_BANE. */
+function mytn_bm_bana( $id ) {
+	$b = mytn_bm_misie()[ $id ]['bana'] ?? MYTN_BM_BANA;
+	return array( 'bana' => $b ) + MYTN_BANE[ $b ];
 }
 
 function mytn_bm_stav( $uid ) {
@@ -48,8 +60,9 @@ function mytn_bm_preco( $uid, $id, $now, $zoznam = false ) {
 	$m  = mytn_bm_misie()[ $id ];
 	$d  = mytn_bm_dvojica( $uid, $now );
 	$on = $d ? (int) $d['s'] : 0;
-	if ( ! mytn_ban_ma( $uid, MYTN_BM_BANA ) && ! ( $on && mytn_ban_ma( $on, MYTN_BM_BANA ) ) ) {
-		return 'Misie bane má jej majiteľ. Baňu kúpiš v časti Môj biznis, vo dvojici stačí, že ju má jeden z vás.';
+	$b  = mytn_bm_bana( $id );
+	if ( ! mytn_ban_ma( $uid, $b['bana'] ) && ! ( $on && mytn_ban_ma( $on, $b['bana'] ) ) ) {
+		return 'Misie bane má jej majiteľ. ' . $b['n'] . ' sa kupuje v časti Môj biznis, vo dvojici stačí, že ju má jeden z vás.';
 	}
 	if ( '' !== $m['po'] && ! isset( mytn_bm_stav( $uid )['s'][ $m['po'] ] ) && ! ( $on && isset( mytn_bm_stav( $on )['s'][ $m['po'] ] ) ) ) {
 		return 'Najprv splň misiu ' . mytn_bm_misie()[ $m['po'] ]['n'] . '.';
@@ -75,9 +88,9 @@ function mytn_bm_cfg( $uid ) {
 	$s   = mytn_bm_stav( $uid )['s'];
 	$o   = array();
 	foreach ( mytn_bm_misie() as $id => $m ) {
-		$o[] = array( 'id' => $id, 'n' => $m['n'], 't' => $m['t'], 'eur' => mytn_bm_eur( $uid, $id, '' ), 'xp' => isset( $s[ $id ] ) ? 0 : $m['xp'], 'hraci' => $m['hraci'], 'ok' => isset( $s[ $id ] ) ? 1 : 0, 'zam' => mytn_bm_preco( $uid, $id, $now, true ) );
+		$o[] = array( 'id' => $id, 'n' => $m['n'], 't' => $m['t'], 'eur' => mytn_bm_eur( $uid, $id, '' ), 'xp' => isset( $s[ $id ] ) ? 0 : $m['xp'], 'hraci' => $m['hraci'], 'ok' => isset( $s[ $id ] ) ? 1 : 0, 'zam' => mytn_bm_preco( $uid, $id, $now, true ), 'st' => mytn_bm_bana( $id )['zel'] );
 	}
-	return array( 'ma' => mytn_ban_ma( $uid, MYTN_BM_BANA ) ? 1 : 0, 'st' => 'Kremnica, baňa', 'm' => $o );
+	return array( 'ma' => array_filter( array_keys( MYTN_BANE ), fn( $b ) => mytn_ban_ma( $uid, $b ) ) ? 1 : 0, 'm' => $o );
 }
 
 /** Spoločný stav misie pre hru hráča. */
@@ -255,11 +268,15 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$uid = get_current_user_id();
 	$now = (int) round( microtime( true ) * 1000 );
 	$ob  = mytn_obtiaznosti() ?: array( 1 );
-	$m   = array();
+	$n   = mytn_ban_nast();
+	$S   = array();
 	foreach ( mytn_bm_misie() as $id => $q ) {
-		$m[] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ) );
+		$S[ mytn_bm_bana( $id )['bana'] ][] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ), 'hot' => isset( mytn_bm_stav( $uid )['s'][ $id ] ) ? 1 : 0 );
 	}
-	$o   = (array) $o;
-	$o[] = array( 'st' => 'Kremnica, baňa', 'n' => 'Misie zlatej bane', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m );
+	$o = (array) $o;
+	foreach ( $S as $b => $m ) {
+		$volna = $n['zap'] && ! mytn_ban_riadok( $b );
+		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
+	}
 	return $o;
 } );

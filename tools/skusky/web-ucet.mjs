@@ -1,0 +1,22 @@
+// Skutočný web ako skúšobný účet: prihlásenie kľúčom, profil, mapa v Mojom biznise, farmy a vlastné značky. Nič nekupuje, nahranú značku hneď zmaže.
+// node tools/skusky/web-ucet.mjs [1|2] [priečinok na obrázky]   Kľúč pridáva sieť prostredia do hlavičky sama, skript ho nepozná a nikdy nevypisuje hlavičky. Medzi behmi nechať aspoň 5 minút.
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'), ucet = +process.argv[2] || 1, kam = process.argv[3] || '/tmp/web-ucet'; mkdirSync(kam, { recursive: true }); let zle = 0;
+const ok = (n, v, x = '') => { zle += !v; console.log(v ? 'ok  ' : 'ZLE ', n, typeof x === 'string' ? x : JSON.stringify(x)); }, W = 'https://mytrains.hedlajner.sk/';
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await b.newPage({ viewport: { width: 1280, height: 800 } }), chyby = [], zlych = [];
+g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 300))); g.on('response', (r) => { const u = new URL(r.url()); if (r.status() >= 400 && u.host === 'mytrains.hedlajner.sk') zlych.push(r.status() + ' ' + u.pathname); });
+await g.addInitScript(() => { document.hasFocus = () => false; });
+try {
+  await g.goto(W + 'robots.txt'); let p = null; for (let i = 0; i < 2 && !(p && p.s === 200); i++) { if (i) await g.waitForTimeout(8000); p = await g.evaluate(async (ucet) => { const r = await fetch('/wp-json/my-trains/v1/tester', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ucet }) }), j = await r.json().catch(() => ({})); return { s: r.status, meno: j.meno, chyba: j.message }; }, ucet); } ok('prihlásenie', p.s === 200, p); if (p.s !== 200) throw new Error('bez prihlásenia sa ďalej nedá');
+  await g.goto(W, { waitUntil: 'domcontentloaded', timeout: 90000 }); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready', null, { timeout: 150000 });
+  const h = await g.evaluate(() => { const C = MYTN_CONFIG, H = C.hrac || {}; return { v: C.version, meno: H.meno, xp: H.profil && H.profil.xp, eur: H.profil && H.profil.peniaze, vozidla: H.garaz && H.garaz.vozidla.length, znacky: Array.isArray(H.garaz && H.garaz.znacky) }; }); ok('hra vidí prihláseného hráča', !!h.meno, h);
+  await g.evaluate(() => { window.requestAnimationFrame = () => 0; document.querySelector('nav [data-m=mdepo]').click(); }); await g.waitForSelector('.mt-md .bz', { state: 'attached', timeout: 40000 }).catch(() => {});
+  const z = await g.evaluate(() => { const m = document.querySelector('.mt-md'); return { mapa: !!m.querySelector('.bz'), zle: [...m.querySelectorAll('.zle')].map((e) => e.textContent).join(' | '), text: m.innerText.replace(/\s+/g, ' ').slice(0, 220) }; }); ok('Môj biznis ukáže mapu', z.mapa && !z.zle, z);
+  const api = (u, t) => g.evaluate(async ([u, t]) => { const r = await fetch('/wp-json/my-trains/v1/' + u, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': MYTN_CONFIG.hrac.nonce }, body: JSON.stringify(t) }), j = await r.json().catch(() => ({})); return { s: r.status, j }; }, [u, t]);
+  const f = await api('farmy', { akcia: 'stav' }); ok('farmy sa načítajú', f.s === 200 && f.j.farmy && f.j.farmy.length > 0, f.j.farmy ? f.j.farmy.map((q) => [q.id, q.n, q.c || q.cena]) : [f.s, f.j.message]);
+  const obr = await g.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#c8322a'; x.fillRect(16, 16, 96, 96); return c.toDataURL('image/webp', 0.8); });
+  const n = await api('garaz', { akcia: 'znacka', obr, nazov: 'Skúška testera' }); ok('vlastná značka sa nahrá', n.s === 200 && n.j.znacka, n.j.znacka || [n.s, n.j.message]);
+  if (n.j.znacka) { const d = await api('garaz', { akcia: 'zmazznacku', id: n.j.znacka }); ok('a dá sa zmazať', d.s === 200 && !(d.j.garaz.znacky || []).some((q) => q.id === n.j.znacka), [d.s, d.j.message || '']); }
+} catch (e) { ok('beh skúšky', false, String(e.message).slice(0, 200)); }
+ok('bez chýb v hre', !chyby.length, [...new Set(chyby)].slice(0, 4)); ok('žiadna chyba servera', !zlych.length, [...new Set(zlych)].slice(0, 8)); console.log(zle ? 'nesedí ' + zle : 'všetko sedí'); await b.close(); process.exit(zle ? 1 : 0);
