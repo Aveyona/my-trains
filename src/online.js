@@ -1,5 +1,6 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
 import { hracTl } from './riad-trasa-hraca.js';
+import { ponuka } from './uzke.js';
 import { STANV } from './stan-vlak.js';
 import { kde } from './miesta-nakladky.js';
 import { DLHA } from './dlha-trasa.js';
@@ -363,7 +364,7 @@ export class Online {
   vyberStan(s) { this.vybV = 0; this.vStan = s; this.vTrasa = null; const q = this.hraci.find((x) => x.id === this.vyb); if (s >= 0 && q && this.rezim === 'dispecer') { const z = q.d.stoji >= 0 ? q.d.stoji : q.d.st; if (z >= 0) for (const k of [Math.abs(Math.sin(q.d.a)) > 0.15 ? (Math.sin(q.d.a) < 0 ? 1 : 0) : (Math.cos(q.d.a) > 0 ? 1 : 0)]) this.vTrasa = cestaStanic(this.m.g, z * 2 + k, s); } this.zoznam(true); this.kresli(); }
   trasa(typ = 'trasa') { if (!this.vyb || this.vStan < 0) return; const i = this.O('bok').querySelector('input[data-i="text"]'), t = i ? i.value.trim() : ''; this.posli({ typ, komu: this.vyb, ciel: this.vStan, text: t }); this.zapis('Ty', (typ === 'misia' ? 'Ponuka misie do stanice ' : 'Trasa do stanice ') + this.meno(this.vStan) + (t ? ': ' + t : '')); if (i) i.value = ''; }
   /** voľná stanica: nikto z online hráčov nestojí do 1,5 km */
-  volna(i) { const s = this.st[i]; return !this.hraci.some((q) => q.id !== this.cfg.id && Math.hypot((q.d.x - s.lon / 1e7) * 73200, (q.d.y - s.lat / 1e7) * 111200) < 1500); }
+  volna(i) { const s = this.st[i]; return ponuka(s) && !this.hraci.some((q) => q.id !== this.cfg.id && Math.hypot((q.d.x - s.lon / 1e7) * 73200, (q.d.y - s.lat / 1e7) * 111200) < 1500); }
   /** príkazy výpravcu vybranému hráčovi q */
   riadHtml(q, val, e) { let H = '<h3>Riadenie</h3>'; if (!q) H += this.vybV ? '<p>Vybraný vlak riadi automatika, vieš ho zadržať a pustiť.</p>' : '<p>Klikni na vlak na mape. AI vlak môžeš zadržať, hráčovi dáš príkaz vysielačkou, novú trasu alebo misiu.</p>'; else if (q.rezim !== 'online') H += '<p>Tento hráč ide voľnú jazdu. Trasu mu poslať môžeš, výhybky sa vlaku prestavia podľa nej.</p>'; if (q) H += `<p>Vlak <b>${e(q.d.vlak)}</b>, ${q.d.stoji >= 0 ? 'stojí v stanici ' + e(this.meno(q.d.stoji)) : q.d.st >= 0 ? 'ide k stanici ' + e(this.meno(q.d.st)) : 'na trati'}</p>${hracTl(q.id)}<div class="tl2">${this.vTrasa ? `<button data-a="trasa">Poslať trasu: ${e(this.meno(this.vStan))} (${km(this.vTrasa[this.vTrasa.length - 1].d)})</button>` : ''}${this.vTrasa ? (() => { const dr = this.typMisie(q.d.voz, this.vTrasa), o = odhad(dr, this.vTrasa[this.vTrasa.length - 1].d); return `<button data-a="misia">Ponúknuť misiu: ${e(DRUHY[dr].n)}, ${suma(o.eur)}, ${o.xp} XP</button>`; })() : ''}</div>${this.vStan >= 0 && !this.vTrasa && q.rezim === 'online' ? '<p class="zle">Týmto smerom sa tam vlak bez obrátenia nedostane.</p>' : ''}${this.kol.tlacidlo(q.id)}`; if (this.log.length) H += '<h3>Vysielačka</h3><div class="lg">' + this.log.slice().reverse().map((l) => `<p><small>${l[0]} ${e(l[1])}</small>${e(l[2])}</p>`).join('') + '</div>'; return H; }
   zoznam(sila) {
