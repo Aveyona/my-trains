@@ -23,9 +23,10 @@ export class Spolocne {
   async koniec(b) { if (!b.dataset.iste) { b.dataset.iste = 1; b.textContent = 'Naozaj ukončiť?'; return; } await this.volaj({ akcia: 'spolkoniec' }, 'Spoločná jazda sa skončila.'); this.d = null; this.kresli(); }
   async odchod(b) { const q = this.druhy(); if (!q) return; b.disabled = true; if (await this.volaj({ akcia: 'spolodchod', st: q.d.stoji })) this.h.snd.radio(0.6); this.H = ''; this.kresli(); }
   /** sprievodca nastúpi do vlaku vodiča */
-  nastup() { const d = this.d; if (d && d.rola === 'taxikar') { if (!d.vediem && d.let && this.druhy()) this.h.nastup('h' + d.s, 'cestujuci'); return; } if (d && !d.vediem && VEZIE.includes(d.rola) && this.druhy()) this.h.nastup('h' + d.s, d.rola); }
+  async nastup() { const d = this.d; if (d && d.rola === 'taxikar') { if (d.vediem || !d.let) return; const on = this.h.on(); for (let k = 0; k < 3 && !this.druhy(); k++) { for (let i = 0; i < 30 && on.bezi; i++) await new Promise((r) => setTimeout(r, 100)); await on.sync(); } /* vodič mohol na chvíľu vypadnúť zo zoznamu */ if (this.druhy()) this.h.nastup('h' + d.s, 'cestujuci'); else this.h.toast(`${this.h.esc(d.meno)} teraz nie je v hre. Skús to o chvíľu.`, 'bad'); return; } if (d && !d.vediem && VEZIE.includes(d.rola) && this.druhy()) this.h.nastup('h' + d.s, d.rola); }
   taxik() { this.h.taxik(); }
-  druhy() { return this.d && this.h.on().hraci.find((x) => x.id === this.d.s); }
+  /** druhý hráč, kým je v hre. Kto sa vezie vo vlaku vodiča, nie je v zozname vlakov, vodičovi to preto povie server (vovlaku) */
+  druhy() { const d = this.d; return d && (this.h.on().hraci.find((x) => x.id === d.s) || (d.vediem && d.vovlaku ? { id: d.s, meno: d.meno, vezie: 1, d: { v: 0, stoji: -1 } } : undefined)); }
   /** správy medzi hráčmi; true = spracovaná */
   sprava(m) {
     if (!/^spol/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.on(), kto = m.meno;
