@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_UVITANIE   = 100000; // € pre nového hráča, mení sa v My Trains, Prehľad
 const MYTN_EUR_MAX    = 10000000; // najviac naraz od správcu
 const MYTN_FIN_MALO   = 5000; // € na účte, pod ktorými je hráč v problémoch
-const MYTN_POHYB_DRUH = array( 'jazda' => 'Jazdy', 'uloha' => 'Úlohy a výzvy', 'sutaz' => 'Súťaže', 'predaj' => 'Predaj vozidiel', 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'sypka' => 'Sýpky', 'farma' => 'Farmy', 'spravca' => 'Od správcu', 'akcia' => 'Akcie', 'kod' => 'Darčekové kódy', 'uvitanie' => 'Na uvítanie', 'vozidlo' => 'Nákup vozidiel', 'uprava' => 'Úpravy vozidiel', 'oprava' => 'Opravy a odťah', 'pokuta' => 'Pokuty', 'herna' => 'Herňa', 'kolok' => 'Kolky', 'ine' => 'Ostatné' );
+const MYTN_POHYB_DRUH = array( 'jazda' => 'Jazdy', 'uloha' => 'Úlohy a výzvy', 'sutaz' => 'Súťaže', 'predaj' => 'Predaj vozidiel', 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'sypka' => 'Sýpky', 'farma' => 'Farmy', 'spravca' => 'Od správcu', 'akcia' => 'Akcie', 'kod' => 'Darčekové kódy', 'uvitanie' => 'Na uvítanie', 'vozidlo' => 'Nákup vozidiel', 'uprava' => 'Úpravy vozidiel', 'oprava' => 'Opravy a odťah', 'pokuta' => 'Pokuty', 'herna' => 'Herňa', 'byt' => 'Ružomberský byt', 'kolok' => 'Kolky', 'ine' => 'Ostatné' );
 const MYTN_POHYB_CO   = array( 'osobak' => 'Osobný vlak', 'rychlik' => 'Rýchlik', 'ic' => 'InterCity', 'nocny' => 'Nočný rýchlik', 'naklad' => 'Nákladný vlak', 'servis' => 'Servis trate', 'rusen' => 'Presun rušňa', 'posun' => 'Posun v stanici', 'preteky' => 'Preteky', 'pretekyex' => 'Preteky', 'sutaz' => 'Výhra v súťaži', 'vyzva' => 'Splnená výzva', 'spolu' => 'Spoločná jazda', 'sprievodca' => 'Práca sprievodcu', 'zmena' => 'Odpracovaná zmena', 'vypravca' => 'Odmena výpravcu', 'bocna' => 'Vedľajšia úloha', 'udalost' => 'Mimoriadna udalosť', 'drezina' => 'Misia s drezinou', 'nehoda' => 'Odpratanie nehody', 'nehodapraca' => 'Pomoc pri nehode' );
 
 function mytn_peniaze_install() {
@@ -52,16 +52,30 @@ function mytn_na_ucet( $uid, $eur, $druh, $popis = '', $raz = null ) {
 	return 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze + %d WHERE user_id = %d", $eur, $uid ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Strhne peniaze, len ak ich hráč má. */
-function mytn_zaplat( $uid, $eur, $druh = 'ine', $popis = '' ) {
+/** Je už zapísaný pohyb s týmto kľúčom? */
+function mytn_pohyb_je( $raz ) {
+	global $wpdb;
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_pohyby WHERE raz = %s", $raz ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Strhne peniaze, len ak ich hráč má. S kľúčom $raz sa druhýkrát nestrhnú a vráti false. */
+function mytn_zaplat( $uid, $eur, $druh = 'ine', $popis = '', $raz = null ) {
 	global $wpdb;
 	if ( $eur <= 0 ) {
 		return true;
 	}
-	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze - %d WHERE user_id = %d AND peniaze >= %d", $eur, $uid, $eur ) ) ) { // phpcs:ignore WordPress.DB
+	if ( null !== $raz && ! mytn_pohyb( $uid, -$eur, $druh, $popis, $raz ) ) {
 		return false;
 	}
-	mytn_pohyb( $uid, -$eur, $druh, $popis );
+	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze - %d WHERE user_id = %d AND peniaze >= %d", $eur, $uid, $eur ) ) ) { // phpcs:ignore WordPress.DB
+		if ( null !== $raz ) {
+			$wpdb->delete( $wpdb->prefix . 'mytn_pohyby', array( 'raz' => $raz ), array( '%s' ) ); // phpcs:ignore WordPress.DB
+		}
+		return false;
+	}
+	if ( null === $raz ) {
+		mytn_pohyb( $uid, -$eur, $druh, $popis );
+	}
 	return true;
 }
 
