@@ -66,6 +66,10 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.563.0', '30. 12. 2026', 'Hlas cez vysielačku: podrž H alebo tlačidlo a hovor s vlakmi do 15 km. Návod krok po kroku aj pri posune, pripájaní vozňov, v Zmene, v misiách s úlohami, na priecestí bez závor a pri výluke.' ),
+		array( '0.562.0', '30. 12. 2026', 'Vysielačka: výpravca odpovedá podľa skutočnej trate a vlaky si môžu posielať správy do 15 km (kláves T).' ),
+		array( '0.561.0', '30. 12. 2026', 'Nakladací stroj príde už v 125 staniciach (predtým v 102). Na začiatku misie vlak stojí pri koľaji, na ktorú sa stroj zmestí. Prepínač Piesok pribudol na pultoch radov 749, 751, 710, 720 a 721, na radoch 230 a 240 má tlačidlo piesku popis.' ),
+		array( '0.560.0', '30. 12. 2026', 'Kontrolky na pultoch všetkých rušňov svietia podľa skutočného stavu vlaku a v noci majú jemnú žiaru. Klik na kontrolku alebo prístroj povie, čo znamená.' ),
 		array( '0.559.0', '30. 12. 2026', 'Keď hra dlhšie ide pomaly, sama zníži kvalitu grafiky a oznámi to.' ),
 		array( '0.558.0', '30. 12. 2026', 'Zavinené nehody: o vrátenie preukazu sa dá požiadať priamo v hre. Správca má nový zoznam rušňovodičov s priepustkami, výnimkami, zákazmi, pokutami a odmenami. Tvrdý náraz pri posune je zavinená nehoda.' ),
 		array( '0.557.0', '30. 12. 2026', 'Po zavinenej nehode odvezie misijný vlak iný rušeň do najbližšej stanice.' ),

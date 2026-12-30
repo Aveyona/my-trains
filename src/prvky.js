@@ -1,6 +1,7 @@
 // Prvky v kabíne na klikanie: prejdením myšou sa ukáže názov a hodnota, klik prvok prepne, páky sa dajú ťahať.
 // Polohy prvkov dáva model rušňa (cab.prvky, cab.gomb), tu je ich význam.
 import * as THREE from 'three';
+import { STAV, VYZNAM, najdiKontrolku } from './kontrolky.js';
 
 const ZV = ['vypnuté', 'zapnuté'], AU = ['vypnuté', 'automaticky', 'trvalo zapnuté'], n1 = (v) => v.toFixed(1).replace('.', ',');
 // prepínače: názov, polohy, východzia poloha; čo robia, je v src/pristroje.js
@@ -47,13 +48,14 @@ export class Prvky {
     const { S, cab, cam } = this.h, C = cab(); if (!C.prvky || !S.run || S.view !== 0 || S.ws || this.h.vozen()) return null; const st = this.strana(), m = st ? -1 : 1, L = C.levers[st]; if (!L) return null; let b = null, bs = 1;
     this.ray.setFromCamera({ x, y }, cam); const R = this.ray.ray, skus = (id, p, r) => { this.q.copy(p).sub(R.origin); const t = this.q.dot(R.direction); if (t < 0.1 || t > 2.6) return; const k = Math.sqrt(Math.max(0, this.q.lengthSq() - t * t)) / r; if (k < bs) { bs = k; b = id; } };
     for (const [id, G] of [['smer', L.rev], ['tah', L.power]]) { const l = G.userData.len || 0.18; skus(id, G.localToWorld(this.v.set(0, l, 0)), 0.055); skus(id, G.localToWorld(this.v.set(0, l * 0.55, 0)), 0.035); skus(id, this.miesto(id, this.v), 0.05); } skus('brzda', this.miesto('brzda', this.v), 0.06); skus('brzda', L.brake.localToWorld(this.v.set(0.02, 0.13, 0)), 0.09); // páka nezakryje tlačidlo, na ktoré hráč mieri presne
-    for (const q of C.prvky) skus(q.id, this.v.set(q.p[0] * m, q.p[1], q.p[2] * m + (st ? 2 * (C.os || 0) : 0)), q.r); return b;
+    for (const q of C.prvky) skus(q.id, this.v.set(q.p[0] * m, q.p[1], q.p[2] * m + (st ? 2 * (C.os || 0) : 0)), q.r); if (bs > 0.55 || /^(lzb|kontrola|displej|rychlo|klav)$/.test(b)) { /* kontrolka má prednosť pred obrazovkou okolo nej */ this.ray.near = 0.1; const k = najdiKontrolku(C.scene, this.ray); if (k && VYZNAM[k.n]) return 'kontrolka:' + k.n; } return b;
   }
   /** názov, hodnota a čo robí klik */
   popis(id) { const t = this.popis_(id), n = this.h.cab().nazvy; if (t && n && n[id]) t[0] = n[id]; if (t && this.h.S.sleduj && LEN_JAZDA.test(id)) t[2] = this.pozeras(); return t; }
   /** pri pozeraní cudzej jazdy sa vlak ovládať nedá, hráč má vedieť prečo */
   pozeras() { const s = this.h.S.sleduj; return s === 'zaznam' ? 'Pozeráš záznam jazdy' : s === 'gvd' ? 'Tento vlak len pozeráš, ide sám podľa poriadku' : 'Tento vlak len pozeráš, vedie ho iný hráč'; }
   popis_(id) {
+    if (id.startsWith('kontrolka:')) { const k = VYZNAM[id.slice(10)]; return [k[0], (k[2] ? 'len údaj' : 'kontrolka') + ', klik povie, čo znamená', '']; }
     const { S, udaje } = this.h, d = udaje(), zap = (v) => ZV[v ? 1 : 0], q = POL[id]; if (q) { const x = this.h.hodnota ? this.h.hodnota(id) : ''; return [q[0], q[1][this.P[id]] + (x ? ', ' + x : ''), id === 'ostrek' ? 'klik ostriekne sklo' : 'klik prepne']; }
     if (KONTROLKY[id]) return [KONTROLKY[id][0], (this.h.hodnota && this.h.hodnota(id)) + ', je to kontrolka', ''];
     const paka = 'klik pridá, pravý klik uberie, ťahaním nastavíš'; switch (id) {
@@ -69,6 +71,7 @@ export class Prvky {
   }
   /** klik (sm = 1) alebo pravý klik (sm = −1) */
   klik(id, sm = 1) {
+    if (id.startsWith('kontrolka:')) { const k = VYZNAM[id.slice(10)]; this.h.snd.click(0.2, 'tlac'); this.h.toast(`<b>${k[0]}</b>: ${k[1]}`); return; }
     if (LEN_JAZDA.test(id) && this.h.S.sleduj) { this.h.snd.click(0.3, 'prep'); this.h.toast(this.pozeras() + ', preto sa odtiaľto neovláda. Pozeranie skončíš tlačidlom v paneli vľavo hore.'); return; }
     if (this.h.start && this.h.start(id)) return this.otoc(); // pri spúšťaní rušňa rozhoduje postup
     const { S, act, snd, dot, toast } = this.h, q = POL[id]; if (q) { if (id === 'ostrek') { snd.click(0.3, 'tlac'); this.h.ostrek(); return; } const n = q[1].length; this.P[id] = (this.P[id] + sm + n) % n; snd.click(0.3, 'prep'); this.otoc(); this.povedz(id); return; }
@@ -77,7 +80,8 @@ export class Prvky {
       case 'tah': dot.tah(S.power + sm); break; case 'brzda': dot.brzda(S.brake + sm); break; case 'pbrzda': this.pbrzda((S.pb || 0) + sm); break; case 'rucka': if (!S.rucka && Math.abs(S.v) > 0.3) { c(); toast('Ručnú brzdu zatiahni, až keď stojíš.'); break; } S.rucka = S.rucka ? 0 : 1; snd.hit(0.14, 130); toast(S.rucka ? 'Ručná brzda zatiahnutá.' : 'Ručná brzda povolená.'); break; case 'smer': act.rev(); break; case 'hribik': act.emerg(); break; case 'svetla': act.light(); break; case 'stierace': act.wiper(); break; case 'kabina': S.lampa = S.lampa ? 0 : 1; c(); break; case 'osvetl': case 'jas': S.osv = ((S.osv === undefined ? 2 : S.osv) + sm + 4) % 4; c(); break;
       case 'hvzap': case 'hvvyp': { const z = id === 'hvzap'; if ((S.hv !== false) === z) return c(); if (z && S.zbv < 0.98) { c(); toast('Najprv zdvihni zberač.'); break; } S.hv = z; snd.hit(0.2, 90); if (!z) S.power = 0; toast(z ? 'Hlavný vypínač zapnutý.' : 'Hlavný vypínač vypnutý, motory nemajú ťah.', z ? '' : 'bad'); break; }
       case 'motorzap': case 'motorvyp': { const z = id === 'motorzap'; c(); if ((S.hv !== false) === z) break; if (!z && Math.abs(S.v) > 0.05) { toast('Motor zastav, až keď stojíš.'); break; } S.hv = z; if (z) { snd.beep(620, 0.1, 0.07); snd.hit(0.28, 60); } else S.power = 0; toast(z ? 'Motor štartuje.' : 'Motor zastavený, rušeň nemá ťah.', z ? '' : 'bad'); break; }
-      case 'vysiel': case 'telefon': case 'mikro': act.radio(); break; case 'mapa': act.map(); break; case 'pohlad': act.view(); break; case 'vstat': act.walk(); break; case 'bdel': case 'bdel1': case 'bdel2': c(); if (act.bdelost) act.bdelost(); break; case 'kontrola': case 'klav': case 'kluc': case 'voltm': c(); break; case 'zberac': if (S.zb && Math.abs(S.v) > 0.05) { toast('Zberač sa skladá, až keď stojíš.'); break; } S.zb = S.zb ? 0 : 1; snd.puff(0.18, 1.4); break; default: return;
+      case 'vysiel': case 'telefon': case 'mikro': act.radio(); break; case 'mapa': act.map(); break; case 'pohlad': act.view(); break; case 'vstat': act.walk(); break; case 'bdel': case 'bdel1': case 'bdel2': c(); if (act.bdelost) act.bdelost(); break; case 'kontrola': c(); if (this.h.cab().kontPor || /^Kontrolka/.test((this.h.cab().nazvy || {}).kontrola || '')) { const k = VYZNAM[/vypínač/.test((this.h.cab().nazvy || {}).kontrola || '') ? 'HV' : 'PORUCHA']; toast(`<b>${k[0]}</b>: ${k[1]}`); break; } STAV.skusDo = performance.now() + 2500; toast(S.riad === 0 ? 'Kontrolky nemajú prúd, najprv zapni <b>riadenie</b>.' : 'Skúška kontroliek: na chvíľu sa rozsvietia všetky.'); break;
+      case 'klav': c(); toast('<b>Klávesnica terminálu</b>: údaje o vlaku sú už zadané, nemusíš nič písať.'); break; case 'voltm': c(); toast('<b>Prepínač voltmetra</b>: voltmeter ukazuje napätie v troleji, inú polohu netreba.'); break; case 'kluc': c(); toast(S.riad === 0 ? '<b>Zámok riadenia</b> je zamknutý. Odomkneš ho pri spúšťaní rušňa.' : '<b>Zámok riadenia</b> je odomknutý. Počas jazdy ho nechaj tak.'); break; case 'zberac': if (S.zb && Math.abs(S.v) > 0.05) { toast('Zberač sa skladá, až keď stojíš.'); break; } S.zb = S.zb ? 0 : 1; snd.puff(0.18, 1.4); break; default: { const t = this.popis(id); if (!t) return; snd.click(0.12, 'tlac'); toast(`<b>${t[0]}</b>${t[1] ? ': ' + t[1] : ''}. Je to len ukazovateľ, neprepína sa.`); return; }
     } this.otoc();
   }
   /** po prepnutí povie názov a novú polohu, pri piesku aj prečo práve nesype */
