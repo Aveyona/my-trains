@@ -1,5 +1,7 @@
 # Skúšky hry v prehliadači bez okna
 
+Zoznam skúšok po každom vydaní a pravidlá pre skúšanie na webe: `po-vydani.md`.
+
 Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/bin/google-chrome`). Najprv `npm ci` a `npm run build`. Obrázky sa ukladajú do priečinka `VYSTUP` (predvolene `/tmp/skusky`). Spúšťaj vždy len jednu skúšku naraz, berú veľa pamäte.
 
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
