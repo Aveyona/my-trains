@@ -166,6 +166,8 @@ function mytn_poloha_clean( $d ) {
 		'e'    => (int) $n( 'e', 0, 1e7, 0 ),
 		's'    => $n( 's', 0, 1e6 ),
 		'd'    => $n( 'd', -1, 1, 0 ) < 0 ? -1 : 1,
+		'te'   => (int) $n( 'te', -1, 1e7, 0 ), // koniec vlaku: hrana a miesto na nej
+		'ts'   => $n( 'ts', 0, 1e6, 1 ),
 		'v'    => $n( 'v', -200, 200 ),
 		'f'    => $n( 'f', -1, 1, 0 ) < 0 ? -1 : 1,
 		'x'    => $n( 'x', 16, 23, 5 ),
