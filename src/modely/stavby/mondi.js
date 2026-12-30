@@ -1,7 +1,7 @@
 // Areál papierní Mondi SCP v Ružomberku: komín 204 m a 120 m, dve kotolne, stará kotolňa a zásobníky podľa verejných fotografií a leteckých snímok.
 // Poloha a výška hlavného komína a pôdorysy sú z OpenStreetMap, výška druhého komína z verejného zoznamu. Výšky kotolní a zásobníkov sú odhad. Osi: x = východ, z = juh.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import { dymKomina } from '../../dym.js';
 import { vystrazne } from '../../vystrazne.js';

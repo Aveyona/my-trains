@@ -12,7 +12,7 @@ const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6,
 function telo(b) {
   b.box(0, F - 0.03, 0, 2 * W, 0.06, 2 * KZ, 0x3b4043); for (let i = 0; i < 9; i++) b.box(0, F + 0.004, -KZ + 0.08 + i * 0.15, 2 * W - 0.1, 0.012, 0.05, 0x565c5f); // rebrovaná podlaha
   for (const s of [-1, 1]) {
-    b.box(s * 0.44, 0.34, 0, 0.09, 0.22, 2 * LZ, CI).box(s * 0.46, 0.62, 0, 0.05, 0.4, 0.5, ZLT); // pozdĺžnik, nízky bok; vedľa neho sa nastupuje
+    b.box(s * 0.44, 0.34, 0, 0.09, 0.22, 2 * LZ, CI).box(s * 0.46, 0.62, 0, 0.056, 0.4, 0.5, ZLT); // pozdĺžnik, nízky bok; vedľa neho sa nastupuje
     for (const z of [-NAP, NAP]) b.box(s * 0.43, 0.24, z, 0.09, 0.2, 0.24, 0x2f3436).rod([s * 0.475, R, z], [s * 0.492, R, z], 0.055, SED, 14);
     for (const z of [-KZ + 0.03, KZ - 0.03]) b.rod([s * (W - 0.04), F, z], [s * (W - 0.04), YS, z], 0.022, ZL2, 10);
     b.rod([s * (W - 0.04), 0.95, -KZ + 0.03], [s * (W - 0.04), 0.95, -0.27], 0.014, CH, 8).rod([s * (W - 0.04), 0.95, KZ - 0.03], [s * (W - 0.04), 0.95, 0.27], 0.014, CH, 8);

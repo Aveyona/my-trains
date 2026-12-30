@@ -1,6 +1,6 @@
 // Nakladacia koľaj: nad koľajou pred vlakom stojí zásobník s dvoma výsuvnými rúrami po stranách trolejového drôtu. Vlak popod neho pomaly prechádza a vozne sa plnia podľa toho, ako dlho sú pod rúrami.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Vlak } from './vlak.js';
 import { efekty } from './efekty.js';
 import { odBudovy } from './world.js';

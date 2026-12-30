@@ -60,7 +60,7 @@ function mytn_karci_domino( $uid, $now ) {
 	return $d && 'domino' === $d['rola'] && $d['vodic'] === $uid ? (int) $d['s'] : 0;
 }
 
-/** Podiel splnených úloh pomocníka 0 až 1. kar má jeden bit na úlohu, karn = koľko úloh misia má, karx = koľko ich prešlo pred jeho príchodom. */
+/** Podiel splnených úloh pomocníka 0 až 1. kar má jeden bit na úlohu, karn = koľko úloh misia má, karx = koľko ich prešlo bez neho (pred jeho príchodom, zrušené, vynechané). */
 function mytn_karci_podiel( $d ) {
 	$z = max( 1, (int) ( $d['karn'] ?? MYTN_KARCI_KROKY ) );
 	$n = -(int) ( $d['karx'] ?? 0 );
@@ -89,7 +89,7 @@ function mytn_dvaja_nezapise( $uid, $id, $now ) {
 function mytn_dvaja_dnes( $uid, $id, $now ) {
 	global $wpdb;
 	$o = array( 0, 0 );
-	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) ) {
+	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) && ! ( defined( 'MYTN_LEV' ) && isset( MYTN_LEV[ $id ] ) ) ) {
 		return $o;
 	}
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec, peniaze, xp FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND koniec > %d", $uid, $now - 90000000 ) ) as $r ) { // phpcs:ignore WordPress.DB
@@ -145,7 +145,7 @@ function mytn_karci_rest( $uid, $in, $now ) {
 		$v['karc']       = max( (int) ( $v['karc'] ?? 0 ), $i + 1 );
 		$v['kark'][ $i ] = $k;
 		$v['karn']       = count( $U );
-		for ( $j = 0; in_array( $r, array( 'veterinar', 'usporiadatel' ), true ) && $j < $i; $j++ ) { // úlohy spred príchodu pomocníka sa mu nedajú, ale ani nepripíšu
+		for ( $j = 0; $j < $i; $j++ ) { // úlohy spred príchodu pomocníka, zrušené a vynechané sa mu nedajú, ale ani nepripíšu, inak by čakal na prvú z nich
 			if ( ! isset( $v['kark'][ $j ] ) && ! ( $h >> $j & 1 ) ) {
 				$h        |= 1 << $j;
 				$v['kar']  = $h;

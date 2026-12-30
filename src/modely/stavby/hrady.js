@@ -1,7 +1,7 @@
 // Hrady pri trati: šestnásť hradov, zoznam je v tools/hrady.py. Pôdorysy a výšky sú v udaje-hrady.js (tools/hrady.py), tvary veží, striech a farby podľa fotografií.
 // Osi: x = východ, z = juh, y = 0 v päte hradu. Časti: b budova alebo veža, m múr po čiare s výškou terénu v každom bode, r pás múru s vlastným obrysom.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { MEADOW, rng, hash2 } from '../../nature.js';
 import { FARBY_HRADOV } from './farby-hradov.js';
 import { zasnez } from '../../rocne.js';

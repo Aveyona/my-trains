@@ -1,7 +1,7 @@
 // Cestné mosty: cesta pred mostom, na ňom a za ním má jeden plynulý výškový profil, terén sa mu prispôsobí (násyp, podjazd).
 // Úseky mosta z mapy sa najprv spoja do jedného celku, aj cez hranicu mapových dlaždíc.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { ROADS } from './paint.js';
 import { MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';

@@ -1,6 +1,6 @@
 // Sťahovavé husi: na jeseň letia v klinoch na juh, na jar späť na sever. Kedy a kadiaľ, vychádza z miesta na mape a zo spoločného času. Celý kŕdeľ sú tri siete.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo } from './plan-aut.js';
 
 const NAJ = 44, SLOT = 210, V = 15.5, BUN = 1800, mod = (a, n) => ((a % n) + n) % n;
