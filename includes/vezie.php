@@ -171,7 +171,7 @@ function mytn_vezie_rest( $uid, $in, $now ) {
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $ts WHERE od = %d AND komu = %d AND typ = 'vezpozvi' AND cas > %d", $uid, $komu, $now - 30000 ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Pozvánka už odišla, počkaj na odpoveď.' );
 		}
-		$mimo = ! $on && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ); // phpcs:ignore WordPress.DB
+		$mimo = ! $on && ! isset( mytn_v_hre( $now )[ $komu ] );
 		$ch   = $mimo ? mytn_push_pozvi( $uid, $komu ) : '';
 		if ( $ch ) {
 			return $zle( $ch );

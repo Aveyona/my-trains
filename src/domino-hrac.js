@@ -100,7 +100,7 @@ export class HracDomino {
   kamera(cam) {
     if (!this.zap || !this.pohlad) return false; if (this.vonku) { this.P.kamera(cam, null, 60); return true; }
     const { h } = this.dom, B = h.loco().body, { look } = h, sed = this.kde === 'sed', px = sed ? 0.66 : this.x, pz = sed ? 1.82 : this.z, py = 0.78 + (sed ? 1.15 : 1.5), cp = Math.cos(look.pitch), bx = Math.sin(look.yaw) * cp, by = -Math.sin(look.pitch) + 0.1, bz = Math.cos(look.yaw) * cp, l = Math.hypot(bx, by, bz);
-    B.updateWorldMatrix(true, false); q4.setFromRotationMatrix(B.matrixWorld); const od = B.localToWorld(v.set(px, py, pz)), sm = w3.set(bx / l, by / l, bz / l).applyQuaternion(q4); this.lr.set(od, sm); this.lr.far = this.dl + 0.3; const T = this.telo(B), H = T ? this.lr.intersectObject(T, false)[0] : null, m = H ? Math.max(0.35, H.distance - 0.25) : this.dl; this.dk = m < this.dk ? m : this.dk + (m - this.dk) * 0.07;
+    B.updateWorldMatrix(true, false); q4.setFromRotationMatrix(B.matrixWorld); const od = B.localToWorld(v.set(px, py, pz)), sm = w3.set(bx / l, by / l, bz / l).applyQuaternion(q4); this.lr.set(od, sm); this.lr.far = this.dl + 0.3; const T = this.telo(B), H = T ? this.lr.intersectObject(T, false)[0] : null, m = H ? Math.max(0.35, H.distance - 0.25) : this.dl; this.dk = m < this.dk ? m : this.dk + (m - this.dk) * 0.12;
     cam.position.copy(od).addScaledVector(sm, this.dk); if (h.land.t) cam.position.y = Math.max(cam.position.y, h.land.y(cam.position.x, cam.position.z, -99) + 0.4); cam.quaternion.copy(q4).multiply(new THREE.Quaternion().setFromEuler(eu.set(look.pitch, look.yaw, 0))); cam.fov = 62; return true;
   }
   /** najväčšia sieť vlaku: steny, strecha a stroje */

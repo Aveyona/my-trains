@@ -546,7 +546,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		$plan = $termin( $vmax );
 		$bez  = $vmax ? $termin( 0 ) : $plan;
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $bez < $plan ? array( 'vm' => $vmax, 'bez' => $bez ) : array() ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) + ( empty( $in['va'] ) ? array() : array( 'va' => (int) $in['va'] ) ) : array() ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( empty( $in['noc'] ) ? array() : array( 'noc' => $now ) ) + ( function_exists( 'mytn_syp_misia' ) ? mytn_syp_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) : array() ) + mytn_prm_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) + mytn_kup_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $bez < $plan ? array( 'vm' => $vmax, 'bez' => $bez ) : array() ) + ( empty( $vl['op'] ) ? array() : array( 'op' => 1 ) ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) + ( empty( $in['va'] ) ? array() : array( 'va' => (int) $in['va'] ) ) : array() ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( empty( $in['noc'] ) ? array() : array( 'noc' => $now ) ) + ( function_exists( 'mytn_syp_misia' ) ? mytn_syp_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) : array() ) + mytn_prm_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) + mytn_kup_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 		$id = (int) $wpdb->insert_id;
 		if ( $pl ) {
 			$zn = 'naklad' === $druh && ! empty( $in['nasyp'] ) ? 1.15 : 1;
@@ -677,7 +677,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	$xp    = (int) round( $m->xp * $k ) + $prace * 50 + (int) round( $ludia / 10 );
 	$vl    = (string) ( $dat['vl'] ?? '' );
 	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ) ?: ( $usiel ? 3 : 0 ); // misia pre dvoch bez práce pomocníka
-	$uz    = mytn_dvaja_dnes( $uid, $vl, $now );
+	$uz    = mytn_dvaja_dnes( $uid, $vl, $now, ! empty( $dat['op'] ) );
 	$cele  = array( $eur, $xp ); // pomocník má odmenu z celej sumy, aj keď vodič časť dostal už pri prvej jazde
 	$eur   = max( 0, $eur - $uz[0] );
 	$xp    = max( 0, $xp - $uz[1] );
@@ -713,7 +713,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	$drez  = mytn_drez_hotova( $uid, (string) ( $dat['vl'] ?? '' ), $eur, $now ); // tiež pred odmenou
 	mytn_zlato_dukat( $uid, (string) ( $dat['vl'] ?? '' ), $now );
 	$pom   = 1 === $nz ? (int) mytn_spol_meta( $uid )['s'] : 0;
-	$spol  = mytn_spol_odmena( $uid, $cele[0], $cele[1], $m->gvd ? (int) ( $dat['do'] ?? count( $v['z'] ) - 1 ) - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now, (string) ( $dat['vl'] ?? '' ) );
+	$spol  = mytn_spol_odmena( $uid, $cele[0], $cele[1], $m->gvd ? (int) ( $dat['do'] ?? count( $v['z'] ) - 1 ) - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now, (string) ( $dat['vl'] ?? '' ), ! empty( $dat['op'] ) );
 	if ( $pom ) {
 		mytn_spol_sprava( $uid, $pom, 'spolnic', '', -1, $now );
 	}
