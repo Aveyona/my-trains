@@ -5,6 +5,7 @@ import { hlas, menicTon, pulzTon, novaBdelost } from './hlasy.js';
 import { huk } from './hukacka.js';
 import { Para } from './para.js';
 import { vystrel, nabitie } from './delo.js';
+import * as N from './naraz-zvuk.js';
 /** skupiny zvukov, ktorých hlasitosť sa dá nastaviť zvlášť (hlas číta prehliadač, nejde cez Web Audio) */
 /** pískanie klátikov podľa nahrávok: [Hz, sila, kolísanie] */
 const PISK = [[4670, 1, 10], [3580, 0.22, 22], [7170, 0.2, 18], [2335, 0.28, 26]];
@@ -182,8 +183,12 @@ export class Sound {
   stupen(co, uvolni = false) { const t = performance.now(); if (t - (this.tP || -99) < 70) return; this.tP = t; if (co === 'tah') this.zarez(); else this.puff(uvolni ? 0.035 : 0.022, uvolni ? 0.45 : 0.3); }
   puff(vol, len) { if (!this.c) return; const g = this.air.g.gain, f = this.air.fl.frequency, t = this.c.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(vol * 0.5, t); g.linearRampToValueAtTime(vol * 1.7, t + 0.025); g.exponentialRampToValueAtTime(vol * 0.5 + 0.0001, t + len * 0.45); g.exponentialRampToValueAtTime(0.0001, t + len * 1.25); f.cancelScheduledValues(t); f.setValueAtTime(3600, t); f.exponentialRampToValueAtTime(1500, t + len * 1.25); if (vol > 0.09) this.hit(vol * 0.5, 70); }
   radio(len) { if (!this.c || this.repro === 0) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.buf; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.9; g.gain.setValueAtTime(0.16, t); g.gain.setValueAtTime(0.05, t + 0.06); g.gain.setValueAtTime(0.16, t + len - 0.05); g.gain.setValueAtTime(0, t + len); s.connect(f); f.connect(g); g.connect(this.g.radio); s.start(t, Math.random(), len + 0.05); }
-  /** náraz vlakov: dunenie, trhanie plechu a sypanie skla */
-  naraz(sila) { if (!this.c) return; const c = this.c, t = c.currentTime, out = this.g.jazda; for (const [ty, f, q, a, d, l] of [['lowpass', 160, 0.7, 2.6, 0, 1.6], ['bandpass', 700, 1.2, 1.1, 0.03, 1.1], ['bandpass', 2300, 3, 0.7, 0.12, 1.4], ['highpass', 4200, 0.7, 0.35, 0.25, 1.8]]) { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.buf; s.loop = true; fl.type = ty; fl.frequency.setValueAtTime(f, t + d); fl.frequency.exponentialRampToValueAtTime(f * 0.45, t + d + l); fl.Q.value = q; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(a * (0.35 + sila * 0.65), t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + l); s.connect(fl); fl.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + d + l + 0.1); } for (let i = 1; i < 5; i++) setTimeout(() => this.hit(0.9 * sila, 55), i * 230 + Math.random() * 120); }
+  /** nehody (src/naraz-zvuk.js): o = { sila 0–1, d = vzdialenosť v m, smer −1 až 1, vpred −1 až 1 }, náraz aj vozne = počet ďalších vozidiel, vykoľajenie aj dlzka v sekundách */
+  naraz(sila, o) { N.naraz(this, sila, o); }
+  plech(o) { N.plech(this, o); }
+  vykolajenie(o) { N.vykolajenie(this, o); }
+  prevratenie(o) { N.prevratenie(this, o); }
+  zasah(o) { N.zasah(this, o); }
   /** signál prístroja: tón malého reproduktora s mäkkým nábehom; 990 Hz = hotovo, za ním zaznie vyšší tón */
   /** výstražný tón tlačidla bdelosti: 1 = prerušovane znie, 0 = stíchne; môže sa volať aj v každej snímke. Pri hlasnejšom vlaku pridá, mimo kabíny ho skoro nepočuť. typ: 0 bzučiak, 1 novší tón, inak podľa vozidla */
   bdelost(on, typ) {
