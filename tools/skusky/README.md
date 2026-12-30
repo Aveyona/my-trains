@@ -144,3 +144,9 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vycvik.mjs`: to isté v okne prehliadača s obrázkami. `node tools/skusky/vycvik.mjs /tmp/obr`, pol minúty; `HRA=1` overí aj tlačidlo v zostavenej hre.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
+
+## Celé misie podľa skutočných udalostí
+
+`STANICA='Žilina osobná stanica' CAS=1300 node tools/skusky/skutocne.mjs hvlakved /tmp/obr` prejde jednu misiu z `data/misie-skutocne.json` od prijatia po odmenu v normálnej obtiažnosti. Robot robí len to, čo mu povie riadok „Teraz“, najviac brzdí stupňom 6. Vypíše návod, vysielačku, okná úloh a kroky. Riadok `NÁVOD ZLYHAL` znamená, že návod viedol zle (kotúľanie do kopca, prejdená stanica úlohy). Voliteľne `VAR` (podoba misie) a `KM` (najkratšia trasa).
+
+Volania na server potom prejde `skutocne.php` cez skutočný kód servera. Naraz spúšťať najviac tri prehliadače, každý berie asi 3 GB pamäte. Jedna misia trvá 8 až 20 minút.
