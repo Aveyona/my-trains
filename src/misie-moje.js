@@ -3,6 +3,7 @@ import { DRUHY, NAKLADY, SERVIS, odhad, rusenPre, ciel } from './misie.js';
 import { UDALOSTI } from './udalosti.js';
 import { BOCNE } from './bocne.js';
 import { jeVozen } from './kategorie.js';
+import { povolOpravar } from './spolocne.js';
 import { typ } from './moje.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 import { nastavPosledne, obmena, poradieVariacii } from './variacie.js';
@@ -16,7 +17,7 @@ export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htat
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
-  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl);
+  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5)$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
     if (ZRUSENE.has(k)) continue;
