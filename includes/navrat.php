@@ -52,6 +52,30 @@ function mytn_navrat_odchod( $uid, $d, $t, $now ) {
 	mytn_push_odchod( $uid, $o['id'], $t );
 }
 
+/** Hráča odvolali z vlaku podľa grafikonu: automatika ho vedie ďalej z miesta, kde stojí, a meškanie mu ostane. Volať, kým misia ešte beží. */
+function mytn_navrat_prevezmi( $uid, $now ) {
+	global $wpdb;
+	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $uid, $now - 150000 ) ), true ); // phpcs:ignore WordPress.DB
+	$g = (int) ( $d['gvd'] ?? 0 );
+	$v = $g && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND gvd = %d AND stav = 'ide' LIMIT 1", $uid, $g ) ) ? mytn_gvd( $g ) : null; // phpcs:ignore WordPress.DB
+	$i = max( 0, (int) ( $d['gi'] ?? 0 ) - ( empty( $d['vs'] ) ? 1 : 0 ) );
+	$s = mytn_stanice_siet();
+	if ( ! $v || ! isset( $v['z'][ $i + 1 ], $s[ $v['z'][ $i ]['st'] ], $s[ $v['z'][ $i + 1 ]['st'] ] ) ) {
+		return;
+	}
+	$k = array();
+	foreach ( array( 0, 1 ) as $n ) {
+		$q   = $s[ $v['z'][ $i + $n ]['st'] ];
+		$k[] = mytn_vzd( $q[1] / 1e7, $q[2] / 1e7, $d['x'], $d['y'] );
+	}
+	$cast = empty( $d['vs'] ) ? $k[0] / max( 0.1, $k[0] + $k[1] ) : 0; // aká časť cesty medzi zastávkami je za vlakom
+	$sek  = (int) round( ( $now + 20000 - $cast * ( $v['z'][ $i + 1 ]['pr'] - $v['z'][ $i ]['od'] ) - $v['z'][ $i ]['od'] ) / 1000 );
+	if ( $sek > 10 ) {
+		mytn_zasah_uloz( $g, $i, $sek + (int) ( mytn_zasah( $g )[ $i ] ?? 0 ), $now );
+		mytn_server_ohlas( true );
+	}
+}
+
 /** Hráč je späť v tom istom vlaku (obnovil stránku alebo mu nabehol internet): vlak už nečaká. */
 function mytn_navrat_spat( $uid, $d, $now ) {
 	$s = mytn_odisiel( $uid );

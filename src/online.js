@@ -257,13 +257,13 @@ export class Online {
   }
   /** nahlási haváriu serveru, ten uzavrie trať a dá vec vyšetriť */
   async havaria(z) {
-    this.z = z; this.ukazana = 0; const cp = this.cp; this.h.havKarta({ ...z, online: 1 }); let r = null, ch = ''; for (let i = 0; i < 3 && !r; i++) try { r = await this.api({ akcia: 'havaria', id: cp && cp.misia ? cp.misia.id : 0, gvd: (cp && cp.gvd) || 0, z }); } catch (x) { ch = x.message; await new Promise((q) => setTimeout(q, 1500)); }
+    this.ukazana = 0; const cp = this.cp; this.z = z = { ...z, misia: !!(cp && cp.misia) }; this.h.havKarta({ ...z, online: 1 }); let r = null, ch = ''; for (let i = 0; i < 3 && !r; i++) try { r = await this.api({ akcia: 'havaria', id: cp && cp.misia ? cp.misia.id : 0, gvd: (cp && cp.gvd) || 0, z }); } catch (x) { ch = x.message; await new Promise((q) => setTimeout(q, 1500)); }
     this.cp = null; this.panel.hidden = true; if (!r) { const v = this.h.vina(z.ja, z.iny, z.typ); return this.h.havKarta({ ...z, online: 1, ...v, trest: 'Server haváriu nezapísal: ' + ch }); } this.moja = r.id; this.vysetri(r.id);
   }
   async vysetri(id) { for (let i = 0; i < 8 && this.ukazana !== id; i++) { await new Promise((q) => setTimeout(q, i ? 4000 : 2500)); try { const r = await this.api({ akcia: 'vysetri', havaria: id }); if (r.verdikt) { this.ukazana = id; return this.verdikt(r); } } catch (x) { /* skúsi znova */ } } }
   verdikt(h) {
     const i = h.hraci.findIndex((q) => q.id === this.cfg.id), j = h.hraci[i] || {}, b = h.hraci.find((q) => q.id !== this.cfg.id) || h.ai || {}, z = this.z || { typ: h.typ, stanica: h.stanica, ja: { cislo: j.cislo, v: j.v || 0 }, iny: { cislo: b.cislo, v: b.v || 0 } }; if (h.profil) { this.cfg.profil = h.profil; this.h.profil(); }
-    this.h.havKarta({ ...z, online: 1, vina: { a: !!j.vinny, b: !!b.vinny }, text: h.verdikt, podpis: h.podpis, trest: j.vinny ? 'Do tvojho profilu pribudla zavinená havária. ' + (h.trest ? trestText(h.trest) + ' ' : '') + 'Body za prejdené zastávky ti ostávajú.' : 'V profile máš zapísanú haváriu bez zavinenia, o nič neprichádzaš.' }); this.z = null;
+    this.h.havKarta({ ...z, online: 1, vina: { a: !!j.vinny, b: !!b.vinny }, tr: h.trest, text: h.verdikt, podpis: h.podpis, trest: j.vinny ? 'Do tvojho profilu pribudla zavinená havária. ' + (h.trest ? trestText(h.trest) + ' ' : '') + 'Body za prejdené zastávky ti ostávajú.' : 'V profile máš zapísanú haváriu bez zavinenia, o nič neprichádzaš.' }); this.z = null;
   }
   /** vráti prevzatý vlak automatike */
   /** cheat 666: misia sa zruší, vlak ide ďalej bez odmien */
