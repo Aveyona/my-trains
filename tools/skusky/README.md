@@ -147,6 +147,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `vyber.mjs /tmp/obr`: obrazovka Jazda online (`src/jo.js`, `src/jo-mapa.js`) na počítači a telefóne: výber v zozname a na mape, zamknutá misia, obtiažnosť, všetky druhy jazdy, obsadená stanica. Asi 2 minúty, snímky uloží do priečinka.
 - `podiel-misie.mjs [/tmp/obr]`: po kúpe podielu v Liptovskom Mikuláši sú opravárske misie v Príbehoch staníc hneď, bez načítania hry. Kúpu robí skutočný kód servera. Asi 10 sekúnd.
 - `stanica-ludia.mjs "Liptovská Teplá" "Ružomberok"`: či v stanici nikto nechodí po koľajach mimo priecestia a spevneného prechodu; `PODROBNE=1` vypíše cesty k nástupištiam. Asi minúta na stanicu.
+- `vypravca.mjs "Čadca" "Zohor"`: či výpravca vyjde z budovy k prechádzajúcemu vlaku, zakýva mu, vráti sa a nestojí v koľaji; `OBRAZ=/tmp/vy` uloží snímku. Asi minúta na stanicu.
 - `chodci-zem.mjs "Čadca" "Zohor"`: či ľudia naozaj chodia (nie na mieste) a či stoja na nakreslenej zemi, aj na nájazdoch priecestí. Asi minúta na stanicu.
 - `pribehy.mjs /tmp/obr`: Príbehy staníc (`src/pribehy-stanic.js`) v Jazde online na počítači a telefóne: zoznam po staniciach, vlak a trasa každej misie, zamknuté s cenou a kúpou podielu, spustenie misie. Asi 2 minúty.
 ## Príprava zvukov
