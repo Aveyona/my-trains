@@ -1,0 +1,10 @@
+// Návod radí nižšiu z rýchlosti trate a rušňa. node tools/skusky/navod-rychlost.mjs   (bez prehliadača, pár sekúnd; treba esbuild z npm install)
+import { build } from 'esbuild';
+import path from 'node:path';
+const R = path.resolve(import.meta.dirname, '../..'), o = await build({ stdin: { contents: "export { pokyn, hranica } from './src/navod.js';", resolveDir: R }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error',
+  plugins: [{ name: 'bez-3d', setup(b) { b.onResolve({ filter: /trat-ulohy/ }, () => ({ path: 'x', namespace: 'n' })); b.onLoad({ filter: /.*/, namespace: 'n' }, () => ({ contents: 'export const CEZ = 10, PJ = [], STOJKY = [];' })); } }] });
+const { pokyn, hranica } = await import('data:text/javascript;base64,' + Buffer.from(o.outputFiles[0].text).toString('base64'));
+let zle = 0; const ok = (n, t, vzor) => { const d = vzor.test(t); if (!d) zle++; console.log(d ? 'OK ' : 'ZLE', n, '|', t); };
+const q = (kmh, trat, vmax, x = {}) => { const v = pokyn({ S: { v: kmh / 3.6, power: 3, brake: 0, rev: 1, cyl: 0 }, ...hranica(trat, vmax), nl: null, nakl: 0, dotyk: 0, kde: 'trat', ciel: { typ: 'st', n: 'Uľanka', d: 5000, presne: 0 }, nav: null, ...x }); return `${v.t} ${v.p || ''}${v.zle ? ' [zle]' : ''}`; };
+ok('Hurban, trať 75', q(45, 75, 50), /Najviac 50 km/); ok('Hurban z kopca, bez výstrahy', q(70, 75, 50), /^Spomaľ na 50.*Tento rušeň(?!.*zle)/); ok('Hurban, trať 40', q(38, 40, 50), /Najviac 40 km/); ok('Hurban nad rýchlosťou trate 40', q(48, 40, 50), /^Spomaľ na 40.*zle/); ok('Hurban 52 km/h, brzdí ďalej', q(52, 75, 50, { S: { v: 52 / 3.6, power: 0, brake: 3, rev: 1, cyl: 1 } }), /^Spomaľ na 50/); ok('Hurban 52 km/h bez brzdy, stačí tak', q(52, 75, 50), /Najviac 50 km/); ok('rýchly rušeň', q(70, 75, 140), /Najviac 75 km/); ok('o chvíľu nižšia trať', q(49, 75, 50, { nl: { v: 40, d: 100 } }), /Spomaľ na 40/); ok('o chvíľu 60, Hurbana sa netýka', q(49, 75, 50, { nl: { v: 60, d: 100 } }), /Najviac 50 km/); ok('bez údaja o rušni', q(70, 75, 0), /Najviac 75 km/);
+console.log(zle ? 'CHYBY ' + zle : 'všetko sedí'); process.exitCode = zle ? 1 : 0;

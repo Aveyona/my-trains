@@ -213,4 +213,4 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 ### Rada „brzdi“ podľa skutočného vlaku (30. 12.)
 - `src/brzdna.js` dostáva z `Jazda.brzdenie()` (src/jazda.js) spomalenie daného vlaku: brzdiaca hmotnosť, opotrebenie, porucha bŕzd a klesanie. Ráta so šiestym stupňom brzdy z desiatich, v prudkom klesaní nad 40 km/h až s ôsmym. Vlak so silnejšími brzdami má radu rovnakú ako predtým, nikdy nie neskôr.
 - Používa ju návod v misii, inštruktor aj trenažér. Skúška `tools/skusky/brzdna.mjs`.
-- Hranica rýchlosti v návode je podľa trate, nie podľa rušňa. Hurban má najviac 50 km/h, z kopca sa však rozbehne aj na 78 km/h a návod to povolí.
+- Návod radí nižšiu z rýchlosti trate a najvyššej rýchlosti rušňa (`hranica` v src/navod.js). Je to len rada: tresty, inštruktor aj ukazovateľ hore ostávajú podľa trate a cestovné poriadky sa nemenili.
