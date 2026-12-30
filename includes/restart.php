@@ -35,6 +35,9 @@ function mytn_res_odomknutie() {
 	if ( defined( 'MYTN_ZLATO_DVAJA' ) ) {
 		$daj( MYTN_ZLATO_DVAJA, $n['zlcena'] * $n['zlmisie'] );
 	}
+	if ( defined( 'MYTN_CB_SAM' ) ) {
+		$daj( array_merge( MYTN_CB_SAM, MYTN_CB_DVAJA ), mytn_cb_cena( mytn_cb_nast() ) );
+	}
 	if ( defined( 'MYTN_FARMY' ) ) {
 		$f = mytn_far_nast();
 		foreach ( MYTN_FARMY as $k => $q ) {
@@ -72,7 +75,7 @@ function mytn_res_posledna( $uid, $id, $now ) {
 		$r = $wpdb->get_row( $wpdb->prepare( "SELECT id, druh, start, stav, data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND start > %d AND data LIKE %s ORDER BY id DESC LIMIT 1", $uid, $now - MYTN_RES_MS, '%"vl":"' . ( '' === $id ? '' : $wpdb->esc_like( $id ) . '"' ) . '%' ) ); // phpcs:ignore WordPress.DB
 		$v = $r && 'hotova' !== $r->stav ? (string) ( json_decode( (string) $r->data, true )['vl'] ?? '' ) : '';
 		if ( '' !== $v ) {
-			$o = array( 'id' => $v, 'kluc' => 'm' . (int) $r->id, 'druh' => $r->druh, 'n' => (string) ( mytn_misie_hlavne()[ $v ]['nazov'] ?? '' ), 'od' => (int) $r->start );
+			$o = array( 'id' => $v, 'kluc' => 'm' . (int) $r->id, 'druh' => $r->druh, 'n' => mytn_res_nazov( $v ), 'od' => (int) $r->start );
 		}
 	}
 	foreach ( (array) ( mytn_bm_stav( $uid )['posl'] ?? array() ) as $k => $z ) {
@@ -100,13 +103,27 @@ function mytn_res_navrh( $vodic, $now ) {
 	return is_array( $n ) && $n['cas'] > $now - MYTN_RES_SUHLAS ? $n : null;
 }
 
+/** Názov misie, ktorý je aj v popise platby. */
+function mytn_res_nazov( $id ) {
+	return (string) ( 0 === strpos( $id, 'bm-' ) ? mytn_bm_misie()[ substr( $id, 3 ) ]['n'] ?? '' : mytn_misie_hlavne()[ $id ]['nazov'] ?? '' );
+}
+
+/** Je reštart tejto rozohratej misie práve zaplatený? Potom sa stratila len odpoveď a druhýkrát sa neplatí. Kľúč: m a číslo misie, alebo b, hráč a začiatok misie bane. */
+function mytn_res_uz( $uid, $id, $kluc, $now ) {
+	global $wpdb;
+	if ( ! is_string( $kluc ) || ! preg_match( '/^(m\d+|b' . (int) $uid . '-\d+)$/', $kluc ) || ( 'b' === $kluc[0] ) !== ( 0 === strpos( $id, 'bm-' ) ) ) {
+		return false;
+	}
+	if ( 'm' === $kluc[0] && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE id = %d AND user_id = %d", (int) substr( $kluc, 1 ), $uid ) ) ) { // phpcs:ignore WordPress.DB
+		return false;
+	}
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_pohyby WHERE raz = %s AND popis = %s AND cas > %d", 'restart-' . $kluc, mb_substr( mytn_res_nazov( $id ), 0, 200 ), $now - MYTN_RES_ZNOVA ) ); // phpcs:ignore WordPress.DB
+}
+
 /** Strhne cenu reštartu, volá sa po všetkých kontrolách misie. $kluc = rozohratá misia, ktorú pozná hra (kvôli zopakovanej požiadavke). Vráti null alebo WP_Error. */
 function mytn_res_plat( $uid, $id, $kluc, $now ) {
-	global $wpdb;
 	$zle  = fn( $t ) => new WP_Error( 'restart', $t, array( 'status' => 409 ) );
-	$kluc = is_string( $kluc ) && preg_match( '/^m\d+$/', $kluc ) ? $kluc : '';
-	$uz   = fn( $k ) => (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_pohyby WHERE raz = %s AND cas > %d", 'restart-' . $k, $now - MYTN_RES_ZNOVA ) ); // phpcs:ignore WordPress.DB
-	if ( '' !== $kluc && $uz( $kluc ) && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE id = %d AND user_id = %d", (int) substr( $kluc, 1 ), $uid ) ) ) { // phpcs:ignore WordPress.DB
+	if ( mytn_res_uz( $uid, $id, $kluc, $now ) ) {
 		return null; // zaplatené, len odpoveď sa stratila
 	}
 	$p = mytn_res_posledna( $uid, $id, $now );
@@ -130,7 +147,7 @@ function mytn_res_plat( $uid, $id, $kluc, $now ) {
 	return null;
 }
 
-/** Akcie: resinfo (cena a zostatok), resziadaj (návrh druhému hráčovi), resodp (odpoveď ano 1 alebo 0). vl = id misie, prázdne = posledná misia; pomocník sa vždy pýta na misiu svojho vodiča. */
+/** Akcie: resinfo (cena a zostatok), resziadaj (návrh druhému hráčovi), resodp (odpoveď ano 1 alebo 0). vl = id misie, prázdne = posledná misia, kluc = reštart, na ktorý neprišla odpoveď; pomocník sa vždy pýta na misiu svojho vodiča. */
 function mytn_res_rest( $uid, $in, $now ) {
 	$zle = fn( $t ) => new WP_Error( 'restart', $t, array( 'status' => 409 ) );
 	$a   = (string) $in['akcia'];
@@ -157,6 +174,11 @@ function mytn_res_rest( $uid, $in, $now ) {
 	$cena  = mytn_res_cena( $p['id'] );
 	$pr    = mytn_profil( $uid );
 	if ( 'resinfo' === $a ) {
+		if ( $vod === $uid && mytn_res_uz( $uid, $p['id'], $in['kluc'] ?? '', $now ) ) { // predošlý pokus je zaplatený, ostáva ho dokončiť
+			$cena      = 0;
+			$druhy     = 0;
+			$p['kluc'] = $in['kluc'];
+		}
 		$z = '' === $p['druh'] ? null : mytn_preukaz_chyba( $vod, $p['druh'] );
 		return array( 'id' => $p['id'], 'n' => $p['n'], 'kluc' => $p['kluc'], 'cena' => $cena, 'peniaze' => (int) $pr['peniaze'], 'druhy' => $druhy ? mytn_meno( $druhy ) : '', 'vediem' => $vod === $uid ? 1 : 0, 'zam' => is_wp_error( $z ) ? $z->get_error_message() : '' );
 	}

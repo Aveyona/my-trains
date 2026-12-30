@@ -10,9 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** id => n vymyslený názov, st stanica, zel stanica podzemnej železnice (tools/bana.py), odkial = kde sa začínajú misie so zlatom, lo a la poloha značky na mape, cena a vlak = základné € (správca ich môže zmeniť), misie, ktoré vezú zlato z tejto bane */
 const MYTN_BANE = array(
-	'kremnica' => array( 'n' => 'Baňa Zlatá žila', 'st' => 'Kremnica', 'zel' => 'Kremnica, baňa', 'odkial' => 'Kremnica', 'lo' => 18.90828, 'la' => 48.71206, 'cena' => 1500000, 'vlak' => 20000, 'misie' => array( 'hzlato3', 'hzlato4', 'hzlato5', 'hzlato6', 'hzlato7' ) ),
-	'pezinok'  => array( 'n' => 'Baňa Pod vinicami', 'st' => 'Pezinok', 'zel' => 'Pezinok, baňa', 'odkial' => 'Pezinok', 'lo' => 17.25930, 'la' => 48.28960, 'cena' => 1200000, 'vlak' => 16000, 'misie' => array( 'hzlato2' ) ),
-	'hodrusa'  => array( 'n' => 'Baňa Tichý permoník', 'st' => 'Dolné Hámre', 'zel' => 'Hodruša, baňa', 'odkial' => 'Hronská Dúbrava', 'lo' => 18.73420, 'la' => 48.46700, 'cena' => 900000, 'vlak' => 12000, 'misie' => array( 'hzlato1' ) ),
+	'kremnica' => array( 'n' => 'Baňa Zlatá žila', 'st' => 'Kremnica', 'zel' => 'Kremnica, baňa', 'odkial' => 'Kremnica', 'lo' => 18.90828, 'la' => 48.71206, 'cena' => 1500000, 'vlak' => 20000, 'misie' => array( 'hzlato3', 'hzlato4', 'hzlato5', 'hzlato6', 'hzlato7', 'hcban3' ) ),
+	'pezinok'  => array( 'n' => 'Baňa Pod vinicami', 'st' => 'Pezinok', 'zel' => 'Pezinok, baňa', 'odkial' => 'Pezinok', 'lo' => 17.25930, 'la' => 48.28960, 'cena' => 1200000, 'vlak' => 16000, 'misie' => array( 'hzlato2', 'hcban3' ) ),
+	'hodrusa'  => array( 'n' => 'Baňa Tichý permoník', 'st' => 'Dolné Hámre', 'zel' => 'Hodruša, baňa', 'odkial' => 'Hronská Dúbrava', 'lo' => 18.73420, 'la' => 48.46700, 'cena' => 900000, 'vlak' => 12000, 'misie' => array( 'hzlato1', 'hcban3' ) ),
 );
 
 /** spoločné nastavenia: kľúč => názov, najmenej, najviac, základ */
@@ -91,13 +91,23 @@ function mytn_ban_vykup( $r, $n ) {
  * Volá sa po overení príchodu misie. Skúšobné účty a hráči s podvodom nič nevyrobia. Vráti null alebo array( n názov, pr príplatok, moje, eur zisk majiteľa ).
  */
 function mytn_ban_odviezol( $uid, $m, $dat, $eur ) {
-	global $wpdb;
 	$vl = is_array( $dat ) ? (string) ( $dat['vl'] ?? '' ) : '';
-	$id = '';
-	foreach ( MYTN_BANE as $k => $b ) {
-		$id = in_array( $vl, $b['misie'], true ) ? $k : $id;
+	$o  = null;
+	$L  = '' === $vl ? array() : array_keys( array_filter( MYTN_BANE, fn( $b ) => in_array( $vl, $b['misie'], true ) ) );
+	foreach ( $L as $id ) { // jeden vlak môže viezť zlato z viacerých baní, príplatok sa im delí
+		$x = mytn_ban_naklad( $uid, $m, $id, $eur / count( $L ), count( $L ) > 1 ? '-' . $id : '' );
+		if ( $x && $o ) {
+			$x = array( 'n' => $x['moje'] && $o['moje'] ? $o['n'] . ', ' . $x['n'] : ( $x['moje'] ? $x['n'] : $o['n'] ), 'pr' => $o['pr'] + $x['pr'], 'moje' => $o['moje'] || $x['moje'], 'eur' => $o['moje'] === $x['moje'] ? $o['eur'] + $x['eur'] : ( $x['moje'] ? $x['eur'] : $o['eur'] ) );
+		}
+		$o = $x ?: $o;
 	}
-	$r = '' !== $id && ! mytn_cheat( $uid ) && ! in_array( (int) $uid, mytn_testeri(), true ) ? mytn_ban_riadok( $id ) : null;
+	return $o;
+}
+
+/** Náklad z jednej bane: zaplatí majiteľovi a príplatok rušňovodičovi. $kl = prípona kľúča, keď vlak vezie z viacerých baní. */
+function mytn_ban_naklad( $uid, $m, $id, $eur, $kl ) {
+	global $wpdb;
+	$r = ! mytn_cheat( $uid ) && ! in_array( (int) $uid, mytn_testeri(), true ) ? mytn_ban_riadok( $id ) : null;
 	if ( ! $r ) {
 		return null;
 	}
@@ -110,9 +120,9 @@ function mytn_ban_odviezol( $uid, $m, $dat, $eur ) {
 	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_ban_tab() . ' SET od = GREATEST(od, %d) + %d, zar = zar + %d, vlaky = vlaky + 1 WHERE bana = %s AND user_id = %d AND od <= %d', $now - $n['zasoba'] * $krk, $krk, $e, $id, $r->user_id, $now - $krk ) ) ) { // phpcs:ignore WordPress.DB
 		return null;
 	}
-	mytn_na_ucet( (int) $r->user_id, $e, 'bana', 'Odvezené zlato: ' . $kde, 'bana-' . (int) $m->id );
+	mytn_na_ucet( (int) $r->user_id, $e, 'bana', 'Odvezené zlato: ' . $kde, 'bana-' . (int) $m->id . $kl );
 	$pr = (int) round( $eur * $n['jazdec'] / 100 );
-	if ( ! mytn_na_ucet( $uid, $pr, 'jazda', 'Príplatok za zlato z bane hráča: ' . $kde, 'banaj-' . (int) $m->id ) ) {
+	if ( ! mytn_na_ucet( $uid, $pr, 'jazda', 'Príplatok za zlato z bane hráča: ' . $kde, 'banaj-' . (int) $m->id . $kl ) ) {
 		$pr = 0;
 	}
 	return array( 'n' => $kde, 'pr' => $pr, 'moje' => (int) $r->user_id === (int) $uid, 'eur' => $e );

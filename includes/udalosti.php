@@ -52,6 +52,15 @@ const MYTN_UDALOSTI = array(
 	'pes'       => array( 70, 150, 15, 12 ),
 	'foto'      => array( 60, 150, 15, 15 ),
 	'klud'      => array( 70, 200, 15, 80 ),
+	// misie z Handlovej, src/handlova.js
+	'pramen1'   => array( 80, 0, 20, 15 ),
+	'pramen2'   => array( 80, 0, 20, 15 ),
+	'pramen3'   => array( 80, 0, 20, 15 ),
+	'pramen4'   => array( 80, 0, 20, 15 ),
+	'pramen5'   => array( 80, 0, 20, 15 ),
+	'kahan1'    => array( 80, 0, 20, 10 ),
+	'kahan2'    => array( 80, 0, 20, 10 ),
+	'kahan3'    => array( 80, 0, 20, 10 ),
 );
 /** misie cez vysielačku => array( smie sa splniť počas jazdy, zdržia vlak ); zdržanie sa neráta ako meškanie, rovnako ako bezc v src/udalosti.js */
 const MYTN_RADIO_MISIE = array(
@@ -65,6 +74,9 @@ const MYTN_RADIO_MISIE = array(
 	'pes'      => array( 1, 1 ),
 	'foto'     => array( 1, 1 ),
 	'klud'     => array( 1, 1 ),
+	'kahan1'   => array( 1, 0 ),
+	'kahan2'   => array( 1, 0 ),
+	'kahan3'   => array( 1, 0 ),
 );
 const MYTN_UDALOST_ODSTUP = 180; // sekúnd medzi dvoma odmenami
 

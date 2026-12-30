@@ -7,7 +7,7 @@ import { y25 } from './sggmrss.js';
 
 const DK = 0x24282a, PO = 0x33383b, OC = 0x8d9394, BI = 0xe9ebe8, CV = 0xc02a20;
 /* cel = čelník, top = horná hrana, pod = podlaha, st = stĺpiky a dv = stredy dverí na pravej strane; dg = ľavá strana je otočená o 180° */
-const EASS = { col: 0x8a3a2f, tm: 0x64271f, cel: 6.4, top: 3.275, pod: 1.25, st: [-5.26, -4.15, -2.2, -1.1, 0, 1.09, 2.17, 4.15, 5.24], dv: [-3.175, 3.175], klapka: 1, koleso: 1.75, seed: 14 };
+export const EASS = { col: 0x8a3a2f, tm: 0x64271f, cel: 6.4, top: 3.275, pod: 1.25, st: [-5.26, -4.15, -2.2, -1.1, 0, 1.09, 2.17, 4.15, 5.24], dv: [-3.175, 3.175], klapka: 1, koleso: 1.75, seed: 14 };
 const EAMOS = { col: 0x74392f, tm: 0x542720, cel: 5.65, top: 3.334, pod: 1.235, st: [-3.88, -1.84, -0.6, 0.61, 1.85, 3.12, 4.37], dv: [-2.86], dg: 1, koleso: -1.44, seed: 12 };
 const EANOS = { col: 0x84352e, tm: 0x5c2620, cel: 7.25, top: 3.334, pod: 1.235, st: [-6.28, -5.35, -3.3, -1.98, -0.66, 0.66, 1.98, 3.3, 4.65, 5.95], dv: [-4.33], dg: 1, koleso: 3.95, na: -6.74, vn: 0x8f9290, podl: 0x7b7d7a, spary: 0x6a6c69, srot: 1 };
 const EANOS2 = { col: 0x733a35, tm: 0x4f2824, cel: 7.25, top: 3.335, pod: 1.235, st: [-5.35, -3.3, -1.98, -0.67, 0.67, 1.98, 3.3, 5.35], dv: [-4.33, 4.33], koleso: -2.84, haky: 1, na: -6.7, podl: 0x74706a, spary: 0x4e3d33, srot: 1 };
@@ -16,7 +16,7 @@ function srot(b, l) {
   const nk = b.nk = new Builder(), r = nahoda(1574); b.nh = 1.35; const KO = [0x6b4a3a, 0x7d4a30, 0x4a4d50, 0x8a5a3c, 0x5c6163, 0x3f5a6a, 0x8a2f24]; nk.box(0, 2.6, 0, 2.7, 0.1, l - 0.1, 0x3a2f2a); for (let i = 0; i < 210; i++) { const x = (r() - 0.5) * (i % 5 ? 1.72 : 2.1), z = (r() - 0.5) * (l - 1.0), y = 2.66 + r() * 0.62 * (1 - Math.abs(x) / 1.7), c = KO[r() * 7 | 0]; if (i % 5 === 0) nk.rod([x, y, z], [x * 0.4 + (r() - 0.5) * 0.7, y + (r() - 0.4) * 0.35, z + (r() - 0.5) * 1.4], 0.03 + r() * 0.05, c, 7); else nk.geo(new THREE.BoxGeometry(0.2 + r() * 0.65, 0.03 + r() * 0.2, 0.2 + r() * 0.7), c, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler((r() - 0.5) * 1.1, r() * 3, (r() - 0.5) * 1.1)).setPosition(x, y, z)); }
 }
 
-function vysoky(T) {
+export function vysoky(T) {
   const b = new Builder(), { col, tm, cel, top, pod } = T, y0 = 1.04, vn = T.vn || 0x6e6a66, l = 2 * cel, obe = (A, c, ci) => { b.quad(...A, c); b.quad(...A.slice().reverse(), ci); };
   for (const s of [-1, 1]) { const X = s * 1.4, k = T.dg ? s : 1;
     b.box(X, (y0 + top) / 2, 0, 0.03, top - y0 - 0.02, l - 0.04, col); { const x = s * 1.381, A = [[x, pod, -cel + 0.05], [x, pod, cel - 0.05], [x, top - 0.05, cel - 0.05], [x, top - 0.05, -cel + 0.05]]; if (s > 0) A.reverse(); obe(A, vn, vn); }
