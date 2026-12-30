@@ -19,7 +19,7 @@ export function preukazHtml(p, e) {
 export class Rusnovodic {
   /** h = { app, hrac = CFG.hrac, esc, toast(text, trieda), posli(url, telo), profil(p) → uloží a prekreslí profil, jazdi() → práve vedie vlak, vyhod() → ukončí jazdu online pri zákaze } */
   constructor(h) {
-    this.h = h; this.sp = 0; if (!h.hrac) return; this.url = h.hrac.kartaUrl.replace(/karta(?=$|[?&])/, 'rusnovodic');
+    this.h = h; this.sp = 0; if (!h.hrac) return; this.url = (h.hrac.kartaUrl || '').replace(/karta(?=$|[?&])/, 'rusnovodic');
     const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-rv'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Preukaz rušňovodiča'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild;
     E.addEventListener('click', (e) => { if (e.target === E || e.target.closest('[data-x]')) this.zavri(); }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.zavri(); });
     E.addEventListener('submit', (e) => { e.preventDefault(); this.poziadaj(); }); h.app.addEventListener('click', (e) => { if (e.target.closest('[data-rv]')) { e.stopPropagation(); this.otvor(); } }, true);
