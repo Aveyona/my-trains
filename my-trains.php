@@ -20,6 +20,7 @@ define( 'MYTN_URL', plugin_dir_url( __FILE__ ) );
 require_once MYTN_DIR . 'includes/stanice.php';
 require_once MYTN_DIR . 'includes/supravy.php';
 require_once MYTN_DIR . 'includes/depo.php';
+require_once MYTN_DIR . 'includes/peniaze.php';
 require_once MYTN_DIR . 'includes/garaz.php';
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
@@ -60,6 +61,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
+	require_once MYTN_DIR . 'includes/admin-peniaze.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie.php';
 	require_once MYTN_DIR . 'includes/admin-kontrola.php';
