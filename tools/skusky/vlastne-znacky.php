@@ -21,7 +21,7 @@ class DB { public $prefix = ''; public $insert_id = 0; public $p;
 	function insert( $t, $d ) { $this->p->exec( "insert into $t(" . implode( ',', array_keys( $d ) ) . ') values(' . implode( ',', array_map( function ( $v ) { return $this->p->quote( (string) $v ); }, $d ) ) . ')' ); $this->insert_id = (int) $this->p->lastInsertId(); return 1; }
 	function update( $t, $d, $w ) { return $this->p->exec( "update $t set " . $this->par( $d, ',' ) . ' where ' . $this->par( $w, ' and ' ) ); } function delete( $t, $w ) { return $this->p->exec( "delete from $t where " . $this->par( $w, ' and ' ) ); }
 }
-function mytn_dvojice( $a ) { return array(); } function mytn_praca_clean( $a ) { return null; } function mytn_pesi_clean( $a ) { return null; } function mytn_dvere_clean( $a ) { return null; } function mytn_nehoda_clean( $a ) { return null; }
+function mytn_cvicny_rusen( $uid ) { return 0; } function mytn_dvojice( $a ) { return array(); } function mytn_praca_clean( $a ) { return null; } function mytn_pesi_clean( $a ) { return null; } function mytn_dvere_clean( $a ) { return null; } function mytn_nehoda_clean( $a ) { return null; }
 foreach ( array( 'plan' ) as $f ) { eval( "function mytn_{$f}_clean() { return null; }" ); }
 $wpdb = new DB(); foreach ( array( 'peniaze', 'garaz', 'znacky' ) as $f ) { require MYTN_DIR . "includes/$f.php"; }
 eval( substr( $s = file_get_contents( MYTN_DIR . 'includes/online.php' ), $i = strpos( $s, 'function mytn_poloha_clean' ), strpos( $s, "\n}\n", $i ) + 3 - $i ) ); // len čistenie polohy

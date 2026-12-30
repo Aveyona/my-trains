@@ -23,7 +23,8 @@ $jazda = function ( $u, $id, $nak = 0, $obt = 'lahka', $mes = 0 ) use ( $wpdb, $
 };
 $k = array( 'akcia' => 'kup', 'farma' => 'agat', 'cena' => 60000 );
 over( 'bez farmy misia nejde', true, str_contains( $jazda( 1, 'hfarma1' ), 'Agátový dvor' ) );
-over( 'bez farmy nie je v ponuke hry, v zozname staníc je zamknutá', array( 0, 3, false, 'specialna' ), array( count( mytn_misie_cfg()['hlavne'] ), count( mytn_misie_stanic_cfg( 1 ) ), mytn_misie_stanic_cfg( 1 )[0]['ok'], mytn_misie_stanic_cfg( 1 )[0]['typ'] ) );
+$F = array_values( array_filter( mytn_misie_stanic_cfg( 1 ), fn( $q ) => str_starts_with( $q['id'], 'hfarma' ) ) ); // iné misie do skúšky nepatria
+over( 'bez farmy nie je v ponuke hry, v zozname staníc je zamknutá', array( 0, 3, false, 'specialna' ), array( count( mytn_misie_cfg()['hlavne'] ), count( $F ), $F[0]['ok'], $F[0]['typ'] ) );
 over( 'iná cena', true, str_contains( $P( array( 'cena' => 1 ) + $k ), 'Potvrď' ) );
 $r = $P( $k ); over( 'kúpa', array( 1, 0, 40000, 'hfarma1' ), array( $r['farmy'][0]['ja'] ?? $r, $r['farmy'][0]['zach'] ?? 9, $ma(), $r['misie'][0]['id'] ?? '' ) );
 over( 'druhá kúpa tej istej nič nestrhne', array( 'Na účte nemáš dosť peňazí.', 40000 ), array( $P( $k ), $ma() ) );
