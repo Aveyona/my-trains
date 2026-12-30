@@ -323,6 +323,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( function_exists( 'mytn_stali_rest' ) && in_array( $a, array( 'stalinfo', 'stalkrok' ), true ) ) {
 		return mytn_stali_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_pd_rest' ) && 0 === strpos( (string) $a, 'pd' ) ) {
+		return mytn_pd_rest( $uid, $in, $now );
+	}
 	if ( 'preteky' === $a ) {
 		return mytn_pret_info( $uid, (string) ( $in['trat'] ?? '' ) );
 	}

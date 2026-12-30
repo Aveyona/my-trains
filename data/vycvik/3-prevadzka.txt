@@ -82,18 +82,18 @@ Prerušované svetlo dopredu hovorí, akou rýchlosťou pôjdeš od nasledujúce
 Pomôcka: žltá je pomalšia ako zelená a pomalé blikanie znamená nižšiu rýchlosť než rýchle.
 ## Znížená rýchlosť
 Spodné žlté svetlo znamená, že už odtiaľto ideš zníženou rýchlosťou. Obyčajne preto, že vlak odbočuje cez výhybky. Pásy pod svetlami ju upresňujú.
-@ r40v | Rýchlosť 40 km/h a voľno. Dolu žltá, bez pása.
-@ r60v | Rýchlosť 60 km/h a voľno. Žltý pás.
-@ r80v | Rýchlosť 80 km/h a voľno. Zelený pás.
-@ r100v | Rýchlosť 100 km/h a voľno. Dva zelené pásy.
+@ r40v | Rýchlosť 40 km/h a voľno. Dolu žltá, bez pása. Odtiaľto najviac 40 km/h, nasledujúce návestidlo dovoľuje jazdu.
+@ r60v | Rýchlosť 60 km/h a voľno. Dolu žltá a žltý pás. Odtiaľto najviac 60 km/h.
+@ r80v | Rýchlosť 80 km/h a voľno. Dolu žltá a zelený pás. Odtiaľto najviac 80 km/h.
+@ r100v | Rýchlosť 100 km/h a voľno. Dolu žltá a dva zelené pásy. Odtiaľto najviac 100 km/h.
 Horné svetlo má rovnaký význam ako vždy, hovorí o nasledujúcom návestidle. Ak je hore žltá, bude tam Stoj:
-@ r40s | Rýchlosť 40 km/h a výstraha. Dve žlté.
+@ r40s | Rýchlosť 40 km/h a výstraha. Dve žlté. Odtiaľto najviac 40 km/h a na nasledujúcom návestidle čakaj Stoj.
 ## Privolávacia návesť
-@ priv | Privolávacia návesť. Biele prerušované svetlo.
+@ priv | Privolávacia návesť. Biele prerušované svetlo. Dovoľuje opatrne prejsť okolo návesti Stoj.
 Používa sa, keď sa návestidlo nedá prestaviť na dovoľujúcu návesť, napríklad pri poruche. Smieš prejsť okolo návesti Stoj, ale len tak rýchlo, aby si zastavil pred každou prekážkou. Cez výhybky najviac 40 km/h a pred ďalším návestidlom musíš byť pripravený zastaviť.
 ## Návesti pre posun
-@ posun | Posun dovolený. Biele svetlo.
-@ zakaz | Posun zakázaný. Modré svetlo.
+@ posun | Posun dovolený. Biele svetlo. Za návestidlo sa smie posunovať.
+@ zakaz | Posun zakázaný. Modré svetlo. Za návestidlo sa posunovať nesmie.
 Modré svetlo platí pre posun. Vlak na trati sa riadi hlavným návestidlom.
 ## Zhasnuté alebo nejasné návestidlo
 Ak návestidlo nesvieti, je zakryté snehom alebo mu nerozumieš, platí pre teba najprísnejšia návesť, akú môže dať. Pri hlavnom návestidle je to Stoj. Zastav a spýtaj sa výpravcu.
@@ -160,6 +160,148 @@ Ak návestidlo nesvieti, je zakryté snehom alebo mu nerozumieš, platí pre teb
 - 80 km/h
 - 160 km/h
 
+# znacky|Značky pri trati|0|Prevádzka na trati
+zdroj: Predpis Ž 1 (návesti 40, 41, 53, 55, 56, 81, 82, 123 a 124, názvy návestí pre elektrickú prevádzku). Modely sú tie isté, aké stoja v hre popri trati. Kde sme význam v predpise nenašli, je to napísané.
+## Rýchlosť
+Traťová rýchlosť sa mení na presnom mieste. Najprv ju ohlási predzvestník, potom začne platiť od rýchlostníka.
+@ zv | Rýchlostník. Čierne číslo na bielej doske je najvyššia rýchlosť v km/h. Platí od tohto miesta.
+@ zw | Predzvestník. Žltý trojuholník s číslom v desiatkach km/h, 6 znamená 60 km/h. Hovorí, aká nižšia rýchlosť príde pri nasledujúcom rýchlostníku.
+Predzvestník stojí pred rýchlostníkom 300 metrov na trati do 60 km/h, 500 metrov do 100 km/h, 700 metrov do 120 km/h a 1 000 metrov do 160 km/h. Začni brzdiť pri ňom, nie až pri rýchlostníku. Pred zvýšením rýchlosti predzvestník nestojí.
+Zrýchliť smieš, až keď za rýchlostník s vyšším číslom prejde celý vlak.
+## Pred predzvesťou
+V hmle by si predzvesť zbadal neskoro. Preto na ňu upozorňujú dosky s čiernymi pásmi. Pri každej ďalšej je o jeden pás menej, posledná má jeden.
+@ zu3 | Vlak sa blíži k predzvesti, šikmé pásy. Predzvesť patrí návestidlu, za ktorým sú výhybky. Tri pásy znamenajú, že prídu ešte dve dosky.
+@ zu1 | Vlak sa blíži k predzvesti, jeden pás. Je to posledná doska, ďalej je už predzvesť.
+@ zu13 | Vlak sa blíži k predzvesti, vodorovné pásy. Predzvesť patrí návestidlu bez výhybiek, napríklad oddielovému.
+Dosky sú od seba 75 metrov, na tratiach s rýchlosťou nad 100 km/h je to 100 metrov.
+## Zastávka a nástupište
+@ zz | Tabuľa pred zastávkou. Biela doska s čiernymi šikmými pruhmi. Blížiš sa k zastávke, priprav sa na brzdenie.
+@ zn | Koniec nástupišťa. Biela doska s čiernym rámom. Vlak má zastaviť tak, aby cestujúci vystúpili na nástupište.
+@ zm | Miesto zastavenia. Číslo je dĺžka vlaku v metroch. S takým dlhým vlakom zastav čelom pri tabuli.
+! Tabuľu Miesto zastavenia sme si navrhli pre hru, v predpise Ž 1 sme ju nenašli.
+Prvé dve značky potrebuješ najmä v noci a v hmle, keď nástupište vidno až na poslednú chvíľu. Pri zlej viditeľnosti sa od tabule pred zastávkou po koniec nástupišťa dáva opakovane návesť Pozor.
+## Zberač a trakčné vedenie
+Modré štvorce postavené na roh sú pre elektrické rušne. Pred miestom, kde sa mení napätie, prídu za sebou v tomto poradí:
+@ zep | Pripravte sa na stiahnutie zberača. Upozornenie dopredu, ešte nič nesťahuj.
+@ ze1 | Vypnite prúd. Vypni ťah a hlavný vypínač. Vlak ide zotrvačnosťou.
+@ ze4 | Stiahnite zberač. Vodorovný pás. Zberač musí byť dolu skôr, než k značke prídeš.
+Za úsekom bez napätia je postup opačný:
+@ ze5 | Zdvihnite zberač. Zvislý pás. Zberač smie hore, až keď je celý rušeň za značkou.
+@ ze2 | Zapnite prúd. Znova môžeš zapnúť hlavný vypínač a pridať ťah.
+Kde trolej úplne končí, stojí iná značka:
+@ ze6 | Koľaj bez trakčného vedenia. Menší štvorec vnútri modrého. Elektrický rušeň ďalej nesmie, motorový áno.
+## Poloha a sklon trate
+@ zkm | Kilometrovník. Horné číslo sú celé kilometre, dolné stovky metrov. Číslo 12 a pod ním 3 znamená kilometer 12,3.
+@ zs8 | Sklonovník, trať stúpa. Rameno smeruje hore, číslo je sklon v promile. 8 promile je osem metrov výšky na kilometer.
+@ zs-8 | Sklonovník, trať klesá. Rameno smeruje dolu. Vlak bude zrýchľovať aj bez ťahu, priprav si brzdu.
+@ zs0 | Sklonovník, vodorovná trať. Ramená sú rovno.
+Keď hlásiš poruchu alebo prekážku, povedz kilometer z najbližšieho kilometrovníka.
+## Výhybky a koniec koľaje
+@ zk | Námedzník. Stojí medzi dvoma koľajami, ktoré sa zbiehajú. Za neho nesmie prečnievať žiadne vozidlo, inak by doň narazil vlak na vedľajšej koľaji.
+@ zar | Zarážadlo. Tu koľaj končí. Približuj sa krokom a zastav pred ním.
+! Námedzník má v hre podobu červeno-bieleho kolíka. Predpis Ž 1 opisuje biely vodorovný trámec s čiernymi pásmi na koncoch. Význam je rovnaký.
+## Druhy návestidiel podľa stožiara
+Už z diaľky spoznáš podľa farby stožiara, čo ti návestidlo bude hovoriť.
+@ nhlavne | Hlavné návestidlo. Červeno-biele pásy na stožiari. Platí pre vlak, pri červenej zastav.
+@ nblok | Oddielové návestidlo automatického bloku. Biely stožiar. Prestavuje sa samo podľa toho, či je úsek pred tebou voľný.
+@ npredzvest | Predzvesť. Biela tabuľa s dvoma čiernymi šípmi. Opakuje dopredu, čo ukáže hlavné návestidlo.
+@ nposun | Zriaďovacie návestidlo. Modro-biele pásy. Platí pre posun, modrá ho zakazuje a biela dovoľuje.
+@ nnizke | Nízke návestidlo. Stojí pri zemi tam, kde medzi koľajami nie je miesto na stožiar. Platí rovnako ako vysoké.
+? [zv] Čo znamená táto značka?
++ Od tohto miesta je najvyššia rýchlosť 80 km/h
+- O 80 metrov je stanica
+- Vlak musí ísť aspoň 80 km/h
+- Do cieľa ostáva 80 kilometrov
+? [zw] Čo ti hovorí táto značka?
++ Pri nasledujúcom rýchlostníku klesne rýchlosť na 60 km/h
+- O 6 metrov treba zastaviť
+- Od tohto miesta smieš ísť 6 km/h
+- Vlak smie mať najviac 6 vozňov
+? [zu1] Vidíš dosku s jedným pásom. Čo príde ako ďalšie?
++ Predzvesť
+- Koniec nástupišťa
+- Priecestie bez závor
+- Zarážadlo
+? [zu3] Čo znamenajú čierne pásy na tejto doske?
++ Vlak sa blíži k predzvesti
+- Vlak sa blíži k zastávke
+- Trať klesá
+- Treba stiahnuť zberač
+? [zz] Na čo upozorňuje táto tabuľa?
++ Vlak sa blíži k zastávke
+- Koniec trakčného vedenia
+- Zákaz trúbenia
+- Začiatok stúpania
+? [zn] Čo označuje táto značka?
++ Koniec nástupišťa
+- Začiatok tunela
+- Miesto na posun vozňov
+- Hranicu dvoch staníc
+? [zm] Na tejto značke je číslo 130. Komu je určená?
++ Vlaku dlhému 130 metrov, tu zastaví čelom
+- Vlaku, ktorý ide 130 km/h
+- Nákladným vlakom ťažším než 130 ton
+- Vlaku číslo 130
+? [ze1] Čo urobíš pri tejto značke?
++ Vypnem ťah a hlavný vypínač
+- Zdvihnem zberač
+- Pridám ťah
+- Zatrúbim
+? [ze4] Čo prikazuje táto značka?
++ Stiahnuť zberač
+- Zastaviť vlak
+- Zapnúť prúd
+- Zdvihnúť zberač
+? [ze5] Čo prikazuje táto značka?
++ Zdvihnúť zberač
+- Stiahnuť zberač
+- Vypnúť svetlá
+- Odbočiť vľavo
+? [ze2] Čo smieš urobiť pri tejto značke?
++ Znova zapnúť hlavný vypínač a pridať ťah
+- Vystúpiť z rušňa
+- Prejsť okolo návesti Stoj
+- Stiahnuť zberač
+? [zep] Čo urobíš pri tejto značke?
++ Pripravím sa, čoskoro bude treba stiahnuť zberač
+- Hneď zastavím
+- Zdvihnem druhý zberač
+- Zrýchlim, aby som úsek prešiel zotrvačnosťou
+? [ze6] Môže za túto značku ísť elektrický rušeň?
++ Nie, koľaj za ňou nemá trolej
+- Áno, ale najviac 40 km/h
+- Áno, keď má dva zberače
+- Áno, ale len v noci
+? [zkm] Ktorý kilometer trate označuje táto značka?
++ 12,3
+- 123
+- 3,12
+- 15
+? [zs-8] Čo ti povie táto značka?
++ Trať klesá, vlak bude zrýchľovať aj bez ťahu
+- Trať stúpa, treba pridať ťah
+- Trať je vodorovná
+- Trať odbočuje doľava
+? [zk] Prečo musí celý vlak zastaviť pred námedzníkom?
++ Inak by doň narazil vlak na vedľajšej koľaji
+- Lebo za ním nie je trolej
+- Lebo za ním je nástupište
+- Aby výpravca videl číslo rušňa
+? [nposun] Pre koho platí toto návestidlo?
++ Pre posun
+- Len pre rýchliky
+- Pre autá na priecestí
+- Pre cestujúcich na nástupišti
+? [nblok] Podľa čoho sa mení svetlo na tomto návestidle?
++ Podľa toho, či je úsek pred vlakom voľný
+- Podľa dennej doby
+- Prestavuje ho sprievodca
+- Podľa hmotnosti vlaku
+? [npredzvest] Čo hovorí predzvesť?
++ Čo ukáže nasledujúce hlavné návestidlo
+- Koľko minút mešká vlak
+- Na ktorej koľaji je nástupište
+- Že trať ďalej nemá trolej
 # zvuky|Húkačka, ručné návesti a návesti na vlaku|10|Prevádzka na trati
 zdroj: Predpis Ž 1 (počuteľné a ručné návesti), vyhláška 351/2010 Z. z.
 ## Čo hovorí húkačka
