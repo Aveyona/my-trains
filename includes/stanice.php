@@ -44,6 +44,7 @@ function mytn_db_install() {
 	mytn_farmy_install();
 	mytn_bane_install();
 	mytn_priemysel_install();
+	mytn_letiska_install();
 	mytn_banka_install();
 	mytn_pd_install();
 	mytn_preteky_install();
