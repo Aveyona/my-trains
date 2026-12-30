@@ -6,7 +6,7 @@ const min = (m) => (m < 1 ? 'za chvíľu' : m < 1.7 ? 'o minútu' : m < 4.5 ? `o
 export class Zivot {
   /** h = { peso, ces, cars, net, neh, zasah, vypravca, sprievodca, nasl(), odchod(i) = { m = minúty, cislo, ciel } alebo null, trub(auto, dĺžka), toast, esc, hod() } */
   constructor(h) { this.h = h; this.t = 0; this.tH = 0; this.kto = null; this.tr = new WeakMap(); h.peso.zivot = this; h.peso.pesi = 1; }
-  get vonku() { const p = this.h.peso; return p.on && !p.vo; }
+  get vonku() { const p = this.h.peso; return p.on && !p.vo && !p.auto; }
 
   /** najbližší človek na dosah: { d, q, typ, meno } */
   najdi() {
