@@ -367,3 +367,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `bez-troleja.mjs`: trať bez troleja, ktorý rušeň hra požičia a čo povie riadok Teraz (bez prehliadača). `bez-troleja-hra.mjs [priečinok na obrázky]`: to isté v hre, obchádzka Martin-Sever, Martin, Priekopa a okno Jazdiť aj bez prúdu.
 
 `prekazky-navod.mjs [priečinok na obrázky]`: riadok Teraz pri prekážkach s vlastným oknom (auto na priecestí, chodec, zver, vyšetrovanie zrážky, porucha zo zanedbania so servisom, odpratávanie nehody). Nová prekážka s vlastným oknom musí dostať pokyn v `src/navod-prekazky.js`.
+
+`php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku a denný strop odmeny), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).

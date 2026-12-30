@@ -416,6 +416,9 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 		return $zl( $pre );
 	}
 	if ( ! mytn_hlavna_volna( $m, mytn_hlavne_hotove( $uid )[ $id ] ?? 0 ) ) {
+		if ( mytn_spol_znova( $uid, (int) round( microtime( true ) * 1000 ) ) ) { // pozvali ho: ide znova, odmena je za deň len raz
+			return array( 'op' => 1 ) + $m;
+		}
 		return $zl( 'raz' === $m['opak'] ? 'Túto misiu si už splnil.' : 'Túto misiu si dnes už splnil, skús ju zajtra.' );
 	}
 	return $m;
@@ -441,7 +444,7 @@ function mytn_misie_cfg() {
 	$o = mytn_misie_moje();
 	$l = array();
 	$D = function_exists( 'mytn_dna_dnes' ) ? mytn_dna_dnes() : array(); // misie dňa
-	$h = mytn_hlavne_hotove( get_current_user_id() );
+	$h = mytn_spol_znova( get_current_user_id(), (int) round( microtime( true ) * 1000 ) ) ? array() : mytn_hlavne_hotove( get_current_user_id() ); // pozvaný vodič smie aj misie, ktoré dnes už mal
 	foreach ( $o['hlavne'] + $D as $k => $m ) {
 		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( get_current_user_id(), (string) $k ) : '', get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
 			$l[] = array( 'id' => (string) $k, 'eur' => (int) apply_filters( 'mytn_misia_eur', (int) $m['eur'], get_current_user_id(), (string) $k ) ) + ( in_array( (string) $k, MYTN_ELEKTRAREN, true ) ? array( 'mim' => 1 ) : array() ) + $m; // mim = mimoriadny vlak, neberie cestujúcich (src/elektrikari.js)

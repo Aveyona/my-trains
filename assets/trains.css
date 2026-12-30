@@ -857,3 +857,5 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 /* úzky displej: ľavá dvojica pod sebou, aby sa tretie tlačidlo zmestilo; naležato sa panel výhybiek posunie k voľnému miestu */
 @media (max-width:460px) and (pointer:coarse){.mt-bdi .mt-dot .lavy .rych{flex-direction:column}#mytn-app.mt-bdi:not(.mt-chodi) .mt-vy{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 134px)}}
 @media (min-width:681px) and (max-width:900px) and (pointer:coarse){#mytn-app.mt-bdi:not(.mt-chodi) .mt-vy{left:calc(50% - 29px)}#mytn-app.mt-bdi.mt-pl:not(.mt-chodi) .mt-vy{left:calc(50% + 29px)}}
+.mh-bv{border-top:1px solid var(--ln);padding:8px 0}.mh-bv summary{cursor:pointer;min-height:28px}.mh-bv summary span{opacity:.75;font-size:13px}.mt-karta .spj .spd{margin:4px 0 8px;font-size:14px;line-height:1.4}
+#mytn-app .mt-pozv{justify-content:center;background:rgba(0,0,0,.6)}#mytn-app .mt-pozv .mt-card{background:#10150f}
