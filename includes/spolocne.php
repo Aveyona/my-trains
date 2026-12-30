@@ -92,9 +92,9 @@ function mytn_spol_rest( $uid, $in, $now ) {
 		return array( 'ok' => true );
 	}
 	if ( 'spolano' === $a || 'spolnie' === $a || 'spolpozvanka' === $a ) {
-		$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'spolpozvi' AND cas > %d", (int) ( $in['pozvanka'] ?? 0 ), $uid, $now - 900000 ) ); // phpcs:ignore WordPress.DB
+		$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ IN ( 'spolpozvi', %s ) AND cas > %d", (int) ( $in['pozvanka'] ?? 0 ), $uid, 'spolpozvanka' === $a ? 'vezpozvi' : 'spolpozvi', $now - 900000 ) ); // phpcs:ignore WordPress.DB
 		if ( $p && 'spolpozvanka' === $a ) {
-			return array( 'ok' => true, 'meno' => mytn_meno( (int) $p->od ), 'rola' => $p->text, 'pomaham' => (int) $p->ciel );
+			return array( 'ok' => true, 'meno' => mytn_meno( (int) $p->od ), 'rola' => 'vezpozvi' === $p->typ ? 'cestujuci' : $p->text, 'pomaham' => (int) $p->ciel );
 		}
 		if ( ! $p || 1 !== (int) $wpdb->delete( $wpdb->prefix . 'mytn_spravy', array( 'id' => (int) $p->id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Pozvánka už neplatí.' );

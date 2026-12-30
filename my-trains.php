@@ -58,6 +58,7 @@ require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
 require_once MYTN_DIR . 'includes/karci.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/listok.php';
+require_once MYTN_DIR . 'includes/vezie.php';
 require_once MYTN_DIR . 'includes/stali.php';
 require_once MYTN_DIR . 'includes/navrat.php';
 require_once MYTN_DIR . 'includes/zamknute.php';
