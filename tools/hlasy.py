@@ -10,11 +10,15 @@ K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); OUT = K + '/
 J = 'nula jeden dva tri štyri päť šesť sedem osem deväť desať jedenásť dvanásť trinásť štrnásť pätnásť šestnásť sedemnásť osemnásť devätnásť'.split()
 D = ['', '', 'dvadsať', 'tridsať', 'štyridsať', 'päťdesiat', 'šesťdesiat', 'sedemdesiat', 'osemdesiat', 'deväťdesiat']
 F = {'c%d' % n: J[n] if n < 20 else D[n // 10] + (J[n % 10] if n % 10 else '') for n in range(100)}
+HOD = lambda n: 'jedna hodina' if n == 1 else 'dve hodiny' if n == 2 else J[n] + ' hodiny' if n in (3, 4) else F['c%d' % n] + ' hodín'
+MIN = lambda n: 'nula nula' if n == 0 else 'nula ' + ('jeden', 'dva')[n - 1] if n < 3 else 'nula ' + J[n] if n < 10 else F['c%d' % n]
+F.update({'h%d' % n: HOD(n) for n in range(24)}); F.update({'m%d' % n: MIN(n) + (' minút,' if n > 9 else ',') for n in range(60)})  # pravidelný odchod: štrnásť hodín dvadsať minút
 F.update({'s%d' % n: t for n, t in enumerate('sto dvesto tristo štyristo päťsto šesťsto sedemsto osemsto deväťsto'.split(), 1)})
 F.update({
   'vaz': 'Vážení cestujúci,', 'Os': 'osobný vlak', 'REX': 'regionálny expres', 'Zr': 'zrýchlený vlak', 'R': 'rýchlik', 'Ex': 'expres', 'EC': 'vlak Eurosity', 'IC': 'vlak Intersity', 'EN': 'nočný vlak', 'vlak': 'vlak',
   'cis': 'číslo', 'dost': 'do stanice', 'zost': 'zo stanice', 'prich': 'prichádza do stanice.', 'ustup': 'Ustúpte, prosím, od kraja nástupišťa.', 'odch': 'je pripravený na odchod.', 'nastup': 'Ukončite, prosím, nástup. Dvere sa zatvárajú.',
   'mesk': 'bude meškať približne', 'min': 'minút.', 'ospr': 'Za meškanie sa ospravedlňujeme.', 'prech': 'Pozor, stanicou prechádza vlak. Ustúpte, prosím, od kraja nástupišťa.', 'konci': 'tu svoju jazdu končí. Do vlaku, prosím, nenastupujte.',
+  'k_na': 'prichádza na koľaj číslo', 'k_kol': 'na koľaji číslo', 'k_odide': 'odíde z koľaje číslo', 'k_zmena': 'Pozor, zmena koľaje.', 'p_odchod': 'pravidelný odchod', 'p_a': 'á', 'p_b': 'bé', 'p_c': 'cé',
   'nasl': 'Nasledujúca zastávka:', 'blizi': 'Vlak prichádza do stanice', 'kon': 'Konečná stanica. Prosíme všetkých cestujúcich, aby vystúpili. Ďakujeme, že ste cestovali s nami.', 'vitaj': 'Vitajte vo vlaku. Prajeme vám príjemnú cestu.', 'stoji': 'Vážení cestujúci, vlak zastavil mimo stanice. Zostaňte, prosím, vo vlaku a neotvárajte dvere.', 'dakuj': 'Ďakujeme za trpezlivosť, vlak pokračuje v jazde.',
   'r_odchod': 'Odchod povolený. Šťastnú cestu.', 'r_stoj': 'Pozor! Okamžite zastavte!', 'r_zla': 'Pozor, idete po nesprávnej koľaji.', 'r_cakaj': 'Čakajte v stanici. Cestu má iný vlak.', 'r_bez': 'Odišli ste bez povolenia! Zastavte.', 'r_nehoda': 'Na trati sa stala nehoda. Trať je zablokovaná.', 'r_volna': 'Trať je opäť prejazdná.', 'r_ciel': 'Ste v cieľovej stanici. Ďakujem za jazdu.', 'r_postav': 'Cesta je postavená.', 'r_rozum': 'Rozumiem.', 'r_vchod': 'Rozumiem, vchod voľný.', 'r_sprava': 'Pre váš vlak je nová správa.',
 })

@@ -288,3 +288,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dvaja-online/` viac hráčov naraz na skutočnom WordPresse (zrážka, cestujúci, Zvolen pre dvoch, bane), opis je v jeho README.
 
 - `node tools/skusky/presla-stanica.mjs hkarci1`: vlak prejde stanice bez zastavenia; hláška „K ďalšej stanici nevedie cesta týmto smerom“ sa smie ukázať len v opačnom smere a za cieľom (RYCH=km/h, SADA, VOZIDLO, STANICA ako pri karci-jazda.mjs).
+- `hlasenia.mjs [stanica …]`: vety staničného rozhlasu za dve hodiny prevádzky, či majú smer, koľaj a pravidelný odchod podľa tabule a či má každý kúsok vety nahrávku v `tools/hlasy.py`. Bez zvuku, asi minútu a pol. Koľaj bez čísla je tam, kde ju nemá ani mapa.
