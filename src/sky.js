@@ -87,7 +87,7 @@ export class Sky {
   /** odraz oblohy pre lesklé plochy; kým karta pripravuje jeho programy, skúsi sa o chvíľu znova */
   obloha() {
     let e; this.znova = lenivo(this.renderer, () => { e = this.pmrem.fromScene(this.envScene, 0, 0.1, 100); }, 60) ? 12 : 0;
-    if (this.znova && this.env) { this.pmrem.volny = e; return; } if (this.env) this.pmrem.volny = this.env; /* dva obrazy sa striedajú */ this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45;
+    if (this.znova && this.env) { this.pmrem.volny = e; return; } if (this.env) this.pmrem.volny = this.env; /* dva obrazy sa striedajú */ this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45 + this.night * (1.6 + 6 * (1 - Math.max(this.sivo, this.obl * 0.6))); /* v noci slabé svetlo z okolia, aby rušne a vozne neboli čierne; zem a stromy to nemení, tie odraz oblohy nemajú; jasná nočná obloha je tmavšia ako mraky, treba viac */
   }
 
   update(cam, dt, vonku = true) {

@@ -66,6 +66,9 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.552.0', '30. 12. 2026', 'Trúba je na D, stierače na F a okienko na J. V noci je pri trati viac zvierat, niektoré ju prejdú a trúbenie ich odplaší.' ),
+		array( '0.551.0', '30. 12. 2026', 'Pri šmyku sa na obrazovke ukáže veľké tlačidlo Piesok pre myš aj prst. Na rade 163 a príbuzných pribudli nápisy pri malých prepínačoch.' ),
+		array( '0.550.0', '30. 12. 2026', 'Rušne a vozne sú v noci lepšie viditeľné, noc ostáva tmavá.' ),
 		array( '0.549.0', '30. 12. 2026', 'Nakladací stroj sa už nezjavuje: stojí pripravený pri vlaku, k ďalším vozňom príde po koľaji a po práci odíde.' ),
 		array( '0.548.0', '30. 12. 2026', 'Piesok sa zapína aj klávesom Y alebo Z, po kliku hra napíše polohu a zásobu, sypanie počuť a zvonku vidno. Záver a Prietok sú kontrolky brzdy a začali svietiť.' ),
 		array( '0.547.0', '30. 12. 2026', 'Nakladá a vykladá sa len na skutočných miestach. Panel misie v riadku Teraz píše, čo treba práve urobiť. Meškanie sa pri nakládke nepočíta, najviac 15 minút. Prevzatý vlak na dlhej trase má vyššiu odmenu. Poruchy už nie sú doplnkovou misiou.' ),
