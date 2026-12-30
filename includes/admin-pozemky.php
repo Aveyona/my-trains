@@ -1,11 +1,11 @@
 <?php
-/** My Trains: depá hráčov v administrácii. Ceny, výhody a vypínače, zoznam diep a zásahy správcu. */
+/** My Trains: stavby hráčov v administrácii. Ceny, výhody a vypínače, zoznam diep a zásahy správcu. */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 add_action( 'admin_menu', function () {
-	add_submenu_page( 'my-trains', 'My Trains: Depá hráčov', 'Depá hráčov', 'manage_options', 'my-trains-pozemky', 'mytn_admin_pozemky' );
+	add_submenu_page( 'my-trains', 'My Trains: Stavby hráčov', 'Stavby hráčov', 'manage_options', 'my-trains-pozemky', 'mytn_admin_pozemky' );
 } );
 
 function mytn_poz_admin_spat( $co ) {
@@ -79,7 +79,7 @@ function mytn_admin_pozemky() {
 	$R = (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_poz_tab() . ' ORDER BY id' ); // phpcs:ignore WordPress.DB
 	?>
 	<div class="wrap">
-		<h1>Depá hráčov</h1>
+		<h1>Stavby hráčov</h1>
 		<?php if ( isset( $_GET['ok'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 			<div class="notice notice-success"><p>Uložené.</p></div>
 		<?php endif; ?>

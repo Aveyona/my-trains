@@ -1,4 +1,4 @@
-// Obrazovka „Moje depo“: výber a kúpa pozemku, stavanie na pláne zhora, vystavenie vozidiel a predaj. Peniaze a miesto overuje server (includes/pozemky.php).
+// Obrazovka „Moje stavby“: výber a kúpa pozemku, stavanie na pláne zhora, vystavenie vozidiel a predaj. Peniaze a miesto overuje server (includes/pozemky.php).
 import * as THREE from 'three';
 import { suma } from './misie.js';
 import { DRUHY, POZEMKY, KOLAJ, KROK, pozemok, zle, dovnutra, volne, prichyt, cena } from './depo-pravidla.js';
@@ -14,7 +14,7 @@ export const metrov = (v) => (Math.round(v * 10) / 10).toLocaleString('sk') + ' 
 export class MojeDepo {
   /** h = { app, url, hrac, esc, posli(url, telo), prisla(odpoveď) → uloží profil a garáž, zmena() → depá v krajine sa načítajú znova, renderer, ukaz(pozemok) → pohľad v hre } */
   constructor(h) {
-    this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-md'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Moje depo'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild; this.O = []; this.vyb = null; this.uhol = 0.6;
+    this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-md'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Moje stavby'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild; this.O = []; this.vyb = null; this.uhol = 0.6;
     E.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (e.target.closest('[data-x]')) this.zavri(); else if (b && !b.disabled) this.klik(b.dataset.a, b.dataset.v); }); E.addEventListener('keydown', (e) => this.klaves(e));
     E.addEventListener('change', (e) => { const v = e.target.dataset.voz; if (v) this.vystavVozidlo(v, e.target.checked); }); E.addEventListener('submit', (e) => { e.preventDefault(); this.formular(e.target); });
   }
@@ -22,8 +22,8 @@ export class MojeDepo {
   get penaze() { return (this.h.hrac.profil && this.h.hrac.profil.peniaze) || 0; }
   zavri() { if (this.zmenene && !this.odist) { this.odist = 1; return this.hlas('Nekúpené zmeny sa stratia. Klikni na Zavrieť ešte raz, alebo ich najprv kúp.', 1); } this.el.hidden = true; this.koniecNahladu(); }
   async otvor() {
-    this.el.hidden = false; this.odist = this.istota = 0; this.K.innerHTML = '<h2>Moje depo</h2><p>Načítavam…</p><div class="go"><button type="button" data-x>Zavrieť</button></div>';
-    try { this.prijmi(await this.h.posli(this.h.url, { akcia: 'stav' })); } catch (e) { this.K.innerHTML = `<h2>Moje depo</h2><p>${this.h.esc(e.message)}</p><div class="go"><button type="button" data-x>Zavrieť</button></div>`; }
+    this.el.hidden = false; this.odist = this.istota = 0; this.K.innerHTML = '<h2>Moje stavby</h2><p>Načítavam…</p><div class="go"><button type="button" data-x>Zavrieť</button></div>';
+    try { this.prijmi(await this.h.posli(this.h.url, { akcia: 'stav' })); } catch (e) { this.K.innerHTML = `<h2>Moje stavby</h2><p>${this.h.esc(e.message)}</p><div class="go"><button type="button" data-x>Zavrieť</button></div>`; }
   }
   prijmi(r) { this.ja = r.ja; this.obs = new Set(r.obs); this.N = r.nast; this.O = r.ja ? kopia(r.ja.o) : []; this.vyb = null; this.istota = this.odist = 0; this.volba = null; if (r.profil) this.h.prisla(r); this.kresli(); }
   async posli(b) {
@@ -33,7 +33,7 @@ export class MojeDepo {
 
   // ---------------------------------------------------------------- obsah
   kresli() {
-    this.koniecNahladu(); const krok = !this.ja ? (this.volba ? 2 : 1) : this.ja.o.length ? 4 : 3; this.K.innerHTML = `<div class="md-h"><h2>${this.ja ? this.h.esc(this.ja.nazov) : 'Moje depo'}</h2><span>Na účte máš <b>${suma(this.penaze)}</b></span><button type="button" data-x>Zavrieť</button></div><ol class="md-k">${['Vyber pozemok', 'Kúp ho', 'Postav objekty', 'Hotové depo'].map((t, i) => `<li class="${i + 1 < krok ? 'ok' : i + 1 === krok ? 'ide' : ''}"${i + 1 === krok ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol><p class="md-t" role="status"></p><div class="md-o"></div><p class="md-hl" role="alert"></p>`;
+    this.koniecNahladu(); const krok = !this.ja ? (this.volba ? 2 : 1) : this.ja.o.length ? 4 : 3; this.K.innerHTML = `<div class="md-h"><h2>Moje stavby${this.ja ? ': ' + this.h.esc(this.ja.nazov) : ''}</h2><span>Na účte máš <b>${suma(this.penaze)}</b></span><button type="button" data-x>Zavrieť</button></div><ol class="md-k">${['Vyber pozemok', 'Kúp ho', 'Postav objekty', 'Hotové depo'].map((t, i) => `<li class="${i + 1 < krok ? 'ok' : i + 1 === krok ? 'ide' : ''}"${i + 1 === krok ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol><p class="md-t" role="status"></p><div class="md-o"></div><p class="md-hl" role="alert"></p>`;
     if (this.ja) this.stavanie(); else this.ponuka(); this.teraz();
   }
   /** riadok „Teraz“: čo má hráč práve urobiť */
@@ -73,7 +73,7 @@ export class MojeDepo {
   vozy(o) { let z = 0; const L = (o.v || []).map((k) => vozidlo(k)).filter(Boolean), l = L.reduce((a, q) => a + q.len, 0); return L.map((q) => { const x = -l / 2 + z; z += q.len; return `<rect x="${x + 0.3}" y="-1.4" width="${q.len - 0.6}" height="2.8" rx=".5" fill="${q.rusen ? '#c9452f' : '#3f7f5a'}"/>`; }).join(''); }
   meno(v) { const m = v.rusen ? najdiRusen(v.kod) : VAGONY[v.kod]; return (m && m.nazov) || v.typ; }
   vozidla(o) {
-    const V = ((this.h.hrac.garaz || {}).vozidla || []), inde = new Set(this.O.filter((q) => q !== o).flatMap((q) => q.v || [])), je = o.v || [], l = je.reduce((a, k) => a + ((vozidlo(k) || {}).len || 0), 0); if (!V.length) return '<p>Zatiaľ nemáš vlastné vozidlá. Kúpiš ich v časti Depo.</p>';
+    const V = ((this.h.hrac.garaz || {}).vozidla || []), inde = new Set(this.O.filter((q) => q !== o).flatMap((q) => q.v || [])), je = o.v || [], l = je.reduce((a, k) => a + ((vozidlo(k) || {}).len || 0), 0); if (!V.length) return '<p>Zatiaľ nemáš vlastné vozidlá. Kúpiš ich v hlavnom menu v ponuke Depo.</p>';
     return `<div class="md-v"><p>Vystavené vozidlá zaberajú ${metrov(l)} z ${KOLAJ} metrov. Jazdiť s nimi môžeš ďalej.</p>${V.map((v) => { const q = vozidlo(v.kod); if (!q) return ''; const mam = je.includes(v.kod), nie = !mam && (inde.has(v.kod) || l + q.len > KOLAJ || je.length >= 4); return `<label><input type="checkbox" data-voz="${v.kod}"${mam ? ' checked' : ''}${nie ? ' disabled' : ''}> ${this.h.esc(this.meno(v))} <small>${inde.has(v.kod) ? 'stojí na druhej koľaji' : metrov(q.len)}</small></label>`; }).join('')}</div>`;
   }
   vystavVozidlo(k, on) { const o = this.vyb; if (!o || o.t !== 'kolaj') return; o.v = (o.v || []).filter((q) => q !== k); if (on) o.v.push(k); this.obnov(); const e = this.K.querySelector(`[data-voz="${k}"]`); if (e) e.focus(); }

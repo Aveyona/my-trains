@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: vlastné depá hráčov. Hráč si kúpi pozemok pri skutočnom depe (assets/pozemky.json), stavia naň objekty (data/depo-objekty.json) a vystavuje vlastné vozidlá.
- * Tabuľka mytn_pozemky má na pozemok aj na hráča najviac jeden riadok, stĺpec data je zoznam objektov { i, t, x, z, r, c, v }: číslo, druh, miesto v metroch od stredu pozemku,
+ * Tabuľka mytn_pozemky má na pozemok najviac jeden riadok a na hráča najviac jeden z každého druhu stavby (zatiaľ len depo), stĺpec data je zoznam objektov { i, t, x, z, r, c, v }: číslo, druh, miesto v metroch od stredu pozemku,
  * otočenie v stupňoch, zaplatená cena a kódy vystavených vozidiel. Peniaze, miesto aj cenu vždy overuje server, hra (src/moje-depo.js) robí tie isté kontroly len pre hráča vopred.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,6 +22,7 @@ function mytn_pozemky_install() {
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   poz varchar(8) NOT NULL,
   user_id bigint(20) unsigned NOT NULL,
+  druh varchar(12) NOT NULL DEFAULT 'depo',
   nazov varchar(60) NOT NULL DEFAULT '',
   data longtext NOT NULL,
   plat int(11) NOT NULL DEFAULT 0,
@@ -31,7 +32,7 @@ function mytn_pozemky_install() {
   cas bigint(20) NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY poz (poz),
-  UNIQUE KEY user_id (user_id)
+  UNIQUE KEY hrac (user_id,druh)
 ) $c;" );
 }
 
@@ -54,7 +55,7 @@ function mytn_poz_miesta() {
 	return $m;
 }
 
-/** Ceny, výhody a vypínače; správca ich mení na stránke Depá hráčov. */
+/** Ceny, výhody a vypínače; správca ich mení na stránke Stavby hráčov. */
 function mytn_poz_nast() {
 	$zaklad = array( 'stavat' => 1, 'vidiet' => 1, 'pozemok' => 40000, 'prijem' => 500, 'hala' => 60, 'sklad' => 10, 'vykup' => 70, 'spolu' => 15, 'c' => array(), 'bez' => array() );
 	$o      = get_option( 'mytn_pozemky_nast', array() );
@@ -68,7 +69,7 @@ function mytn_poz_nast() {
 /** Depo hráča alebo null. */
 function mytn_poz_moje( $uid ) {
 	global $wpdb;
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mytn_poz_tab() . ' WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
+	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mytn_poz_tab() . " WHERE user_id = %d AND druh = 'depo'", $uid ) ); // phpcs:ignore WordPress.DB
 }
 
 function mytn_poz_objekty( $r ) {
@@ -213,7 +214,7 @@ function mytn_poz_vozidla( $uid, $K ) {
 	return $o;
 }
 
-/** Stav obrazovky Moje depo. */
+/** Stav obrazovky Moje stavby. */
 function mytn_poz_stav( $uid ) {
 	global $wpdb;
 	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid ) ), 'obs' => $wpdb->get_col( 'SELECT poz FROM ' . mytn_poz_tab() ), 'nast' => mytn_poz_nast() ); // phpcs:ignore WordPress.DB
