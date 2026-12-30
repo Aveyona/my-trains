@@ -64,7 +64,7 @@ export function ciele(g, stanice, st, tovar) {
   for (const i of vsetky) if (i !== st) { const c = ciel(g, st, i); if (c) { if (!zakl.has(i)) c.nakl = 1; o.push(c); } } return o;
 }
 /** ako ciel(), ale trasa musí ísť cez stanice cez = [poradia] bez obrátenia vlaku */
-export function cielCez(g, st, cez, i) { let b = null; for (const s of [1, 0]) { let C = [{ k: st * 2 + s, d: 0 }]; for (const v of [...cez, i]) { const z = C[C.length - 1], p = cestaStanic(g, z.k, v); if (!p) { C = null; break; } C = C.concat(p.slice(1).map((q) => ({ k: q.k, d: q.d + z.d }))); } if (C && (!b || C[C.length - 1].d < b.d)) b = { ciel: i, p: C, s, d: C[C.length - 1].d }; } return b; }
+export function cielCez(g, st, cez, i, smery = [1, 0]) { let b = null; for (const s of smery) { let C = [{ k: st * 2 + s, d: 0 }]; for (const v of [...cez, i]) { const z = C[C.length - 1], p = cestaStanic(g, z.k, v); if (!p) { C = null; break; } C = C.concat(p.slice(1).map((q) => ({ k: q.k, d: q.d + z.d }))); } if (C && (!b || C[C.length - 1].d < b.d)) b = { ciel: i, p: C, s, d: C[C.length - 1].d }; } return b; }
 export function ciel(g, st, i) { let b = null; for (const s of [1, 0]) { const p = cestaStanic(g, st * 2 + s, i); if (p && (!b || p[p.length - 1].d < b.d)) b = { ciel: i, p, s, d: p[p.length - 1].d }; } return b; }
 /** príbehy k náhodným misiám: [názov, zadanie]; {z} = odkiaľ, {c} = kam, {co} = náklad */
 const PRIBEHY = {

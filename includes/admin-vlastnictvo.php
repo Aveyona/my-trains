@@ -24,7 +24,7 @@ function mytn_vlast_vstup() {
 function mytn_vlast_pod_vstup() {
 	// phpcs:disable WordPress.Security.NonceVerification -- nonce overuje admin_post_mytn_vlast_pod
 	$typ = 'podiel';
-	foreach ( mytn_vlast_kusy() as $k => $q ) {
+	foreach ( mytn_vlast_kusy() + array( 'cbanka' => array( 'karta' => 'cbanka' ) ) as $k => $q ) {
 		$typ = $k === ( $_POST['typ'] ?? '' ) || ! empty( $_GET[ $q['karta'] ] ) ? $k : $typ;
 	}
 	return array( 'typ' => $typ, 'st' => sanitize_text_field( wp_unslash( $_POST['st'] ?? $_GET['st'] ?? '' ) ), 'hrac' => (int) ( $_POST['hrac'] ?? $_GET['hrac'] ?? 0 ), 'ks' => (int) ( $_POST['ks'] ?? 0 ), 'vrat' => sanitize_key( $_POST['vrat'] ?? 'vsetko' ) ) + mytn_vlast_vstup();
@@ -32,7 +32,7 @@ function mytn_vlast_pod_vstup() {
 }
 
 function mytn_vlast_pod_url( $st = '', $uid = 0, $co = '', $typ = 'podiel' ) {
-	return admin_url( 'admin.php?page=my-trains-vlastnictvo&' . ( mytn_vlast_kusy()[ $typ ]['karta'] ?? 'podiely' ) . '=1' . ( $co ? '&st=' . rawurlencode( $st ) . '&hrac=' . (int) $uid . '&co=' . $co : '' ) );
+	return admin_url( 'admin.php?page=my-trains-vlastnictvo&' . ( mytn_vlast_kusy()[ $typ ]['karta'] ?? ( 'cbanka' === $typ ? 'cbanka' : 'podiely' ) ) . '=1' . ( $co ? '&st=' . rawurlencode( $st ) . '&hrac=' . (int) $uid . '&co=' . $co : '' ) );
 }
 
 function mytn_vlast_hlas( $r ) {
@@ -48,7 +48,7 @@ add_action( 'admin_post_mytn_vlast_pod', function () {
 		wp_die( 'Na toto nemáš oprávnenie.' );
 	}
 	check_admin_referer( 'mytn_vlast_pod_' . $in['hrac'] );
-	mytn_vlast_hlas( mytn_vlast_pod_urob( (int) ( $_POST['eur'] ?? -1 ), sanitize_text_field( wp_unslash( $_POST['raz'] ?? '' ) ), $in, get_current_user_id() ) );
+	mytn_vlast_hlas( mytn_po_jednom( $in['hrac'], fn() => mytn_vlast_pod_urob( (int) ( $_POST['eur'] ?? -1 ), sanitize_text_field( wp_unslash( $_POST['raz'] ?? '' ) ), $in, get_current_user_id() ) ) ); // hráč medzitým nič nekúpi ani nepredá
 	wp_safe_redirect( mytn_vlast_pod_url( '', 0, '', $in['typ'] ) );
 	exit;
 } );
@@ -129,11 +129,12 @@ function mytn_vlast_zaznam( $id = 0, $typ = 'depo' ) {
 	$L = (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_vlast_tab() . $wpdb->prepare( ' WHERE typ = %s', $typ ) . ( $id ? $wpdb->prepare( ' AND vec = %d', $id ) : '' ) . ' ORDER BY id DESC LIMIT 200' ); // phpcs:ignore WordPress.DB
 	?>
 	<h2>Záznam zásahov</h2>
-	<div class="st-w"><table class="widefat striped"><thead><tr><th>Kedy</th><th>Zásah</th><th>Kde</th><th>Komu patrilo</th><th class="c">Vrátené</th><th>Dôvod</th><th>Urobil</th></tr></thead><tbody>
+	<div class="st-w"><table class="widefat striped"><thead><tr><th>Kedy</th><th>Zásah</th><th>Kde</th><th>Komu patrilo</th><th class="c">Vrátené</th><th>Dôvod</th><th>Urobil</th><th></th></tr></thead><tbody>
+	<?php $spat = mytn_vlast_vratene( array_column( $L, 'id' ) ); ?>
 	<?php foreach ( $L as $z ) : ?>
-		<tr><td><?php echo esc_html( mytn_vlast_datum( $z->cas / 1000 ) ); ?></td><td><?php echo esc_html( MYTN_VLAST_CO[ $z->co ] ?? $z->co ); ?><?php echo $z->komu ? ' na hráča ' . mytn_vlast_hrac( (int) $z->komu ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?><?php echo $z->popis ? '<br><small>' . esc_html( $z->popis ) . '</small>' : ''; ?></td><td><?php echo esc_html( $z->kde ); ?></td><td><?php echo mytn_vlast_hrac( (int) $z->od ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $z->eur ) ); ?></td><td><?php echo esc_html( $z->dovod ); ?></td><td><?php echo esc_html( mytn_meno( (int) $z->kto ) ); ?></td></tr>
+		<tr><td><?php echo esc_html( mytn_vlast_datum( $z->cas / 1000 ) ); ?></td><td><?php echo esc_html( MYTN_VLAST_CO[ $z->co ] ?? $z->co ); ?><?php echo $z->komu ? ' na hráča ' . mytn_vlast_hrac( (int) $z->komu ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?><?php echo $z->popis ? '<br><small>' . esc_html( $z->popis ) . '</small>' : ''; ?></td><td><?php echo esc_html( $z->kde ); ?></td><td><?php echo mytn_vlast_hrac( (int) $z->od ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td><td class="c"><?php echo esc_html( ( 'vratit' === $z->co && (int) $z->eur ? 'stiahnuté ' : '' ) . mytn_rv_eur( (int) $z->eur ) ); ?></td><td><?php echo esc_html( $z->dovod ); ?></td><td><?php echo esc_html( mytn_meno( (int) $z->kto ) ); ?></td><td class="c"><?php echo mytn_vlast_spat_tlac( $z, $spat ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td></tr>
 	<?php endforeach; ?>
-	<?php echo $L ? '' : '<tr><td colspan="7">Zatiaľ si do ničoho nezasiahol.</td></tr>'; ?>
+	<?php echo $L ? '' : '<tr><td colspan="8">Zatiaľ si do ničoho nezasiahol.</td></tr>'; ?>
 	</tbody></table></div>
 	<?php
 }
@@ -144,6 +145,10 @@ function mytn_vlast_pod_formular( $R, $hlas ) {
 	$in = mytn_vlast_pod_vstup();
 	$x  = null;
 	$sy = mytn_vlast_kusy()[ $in['typ'] ] ?? null;
+	$cb = 'cbanka' === $in['typ'];
+	$vz = 'vozidlo' === $in['typ'];
+	$mi = $cb ? MYTN_CB_MIESTO['n'] : $in['st'];
+	$di = $cb ? intdiv( 100, MYTN_CB_DIELY ) : 1;
 	$sp = mytn_vlast_pod_url( '', 0, '', $in['typ'] );
 	foreach ( $R as $r ) {
 		$x = $r->st === $in['st'] && (int) $r->user_id === $in['hrac'] ? $r : $x;
@@ -156,7 +161,7 @@ function mytn_vlast_pod_formular( $R, $hlas ) {
 		if ( $p && ! is_wp_error( $p ) ) {
 			?>
 			<div class="pe-b"><h2>Skontroluj a potvrď: <?php echo esc_html( $nadpis ); ?></h2>
-				<dl><?php if ( $sy && $x->n !== $x->kde ) : ?><dt><?php echo esc_html( $sy['n'] ); ?></dt><dd><?php echo esc_html( $x->n ); ?></dd><?php endif; ?><dt>Stanica</dt><dd><?php echo esc_html( $sy ? $x->kde : $x->st ); ?></dd><?php if ( ! $sy ) : ?><dt>Podiel</dt><dd><b><?php echo (int) $in['ks']; ?> %</b> z <?php echo (int) $x->ks; ?> %, ktoré hráč má</dd><?php endif; ?><dt>Majiteľ</dt><dd><?php echo esc_html( mytn_meno( $in['hrac'] ) ); ?></dd>
+				<dl><?php if ( $sy && $x->n !== $x->kde ) : ?><dt><?php echo esc_html( $sy['n'] ); ?></dt><dd><?php echo esc_html( $x->n ); ?></dd><?php endif; ?><dt><?php echo $vz ? 'Kód' : ( $cb ? 'Podnik' : 'Stanica' ); ?></dt><dd><?php echo esc_html( $sy ? $x->kde : $mi ); ?></dd><?php if ( ! $sy ) : ?><dt>Podiel</dt><dd><b><?php echo (int) $in['ks']; ?> %</b> z <?php echo (int) $x->ks; ?> %, ktoré hráč má</dd><?php endif; ?><dt>Majiteľ</dt><dd><?php echo esc_html( mytn_meno( $in['hrac'] ) ); ?></dd>
 					<?php if ( $pr ) : ?><dt>Nový majiteľ</dt><dd><?php echo esc_html( mytn_meno( $in['komu'] ) ); ?>, zadarmo</dd><?php else : ?><dt>Majiteľovi sa vráti</dt><dd><b><?php echo esc_html( mytn_rv_eur( $p['eur'] ) ); ?></b></dd><?php endif; ?>
 					<dt>Dôvod</dt><dd><?php echo esc_html( $in['text'] ); ?></dd><dt>Správa v hre</dt><dd><?php echo esc_html( $p['od'] ); ?><?php echo $p['komu'] ? '<br>' . esc_html( $p['komu'] ) : ''; ?></dd></dl>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mytn_vlast_pod"><input type="hidden" name="eur" value="<?php echo (int) $p['eur']; ?>"><input type="hidden" name="raz" value="<?php echo esc_attr( wp_generate_password( 24, false ) ); ?>">
@@ -169,10 +174,10 @@ function mytn_vlast_pod_formular( $R, $hlas ) {
 			return true;
 		}
 		?>
-		<div class="pe-b"><h2><?php echo esc_html( $nadpis . ': ' . ( $sy ? $x->n : $x->st ) . ', ' . mytn_meno( $in['hrac'] ) ); ?></h2>
+		<div class="pe-b"><h2><?php echo esc_html( $nadpis . ': ' . ( $sy ? $x->n : $mi ) . ', ' . mytn_meno( $in['hrac'] ) ); ?></h2>
 			<form method="post" action="<?php echo esc_url( mytn_vlast_pod_url( $x->st, $in['hrac'], $in['co'], $in['typ'] ) ); ?>"><input type="hidden" name="over" value="1">
 				<?php if ( ! $sy ) : ?>
-				<label>Koľko percent, hráč má <?php echo (int) $x->ks; ?><input type="number" name="ks" min="1" max="<?php echo (int) $x->ks; ?>" required value="<?php echo (int) ( $in['ks'] ? $in['ks'] : $x->ks ); ?>"></label>
+				<label>Koľko percent, hráč má <?php echo (int) $x->ks; ?><input type="number" name="ks" min="<?php echo (int) $di; ?>" step="<?php echo (int) $di; ?>" max="<?php echo (int) $x->ks; ?>" required value="<?php echo (int) ( $in['ks'] ? $in['ks'] : $x->ks ); ?>"></label>
 				<?php endif; ?>
 				<?php
 				if ( $pr ) :
@@ -321,12 +326,13 @@ function mytn_vlast_kusy_tab( $typ, $s, $hlas, $uvod, $S, $nic, $sn, $st, $spolu
 		<div><span><?php echo esc_html( $S[0] ); ?></span><b><?php echo count( $R ); ?></b></div>
 		<div><span><?php echo esc_html( $S[1] ); ?></span><b><?php echo (int) $spolu( $R ); ?></b></div>
 		<div><span>Hráči zaplatili</span><b><?php echo esc_html( mytn_rv_eur( (int) array_sum( array_column( $R, 'plat' ) ) ) ); ?></b></div>
-		<div><span><?php echo esc_html( $S[2] ); ?></span><b><?php echo esc_html( mytn_rv_eur( (int) array_sum( array_column( $R, 'zar' ) ) ) ); ?></b></div>
+		<?php if ( $S[2] ) : ?><div><span><?php echo esc_html( $S[2] ); ?></span><b><?php echo esc_html( mytn_rv_eur( (int) array_sum( array_column( $R, 'zar' ) ) ) ); ?></b></div><?php endif; ?>
 	</div>
+	<?php if ( count( $V ) > 300 ) : ?><p>Našlo sa <?php echo count( $V ); ?>, tabuľka ukazuje najnovších 300. Ostatné nájdeš podľa mena hráča alebo názvu.</p><?php $V = array_slice( $V, 0, 300 ); endif; ?>
 	<form class="st-o" method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>"><input type="hidden" name="page" value="my-trains-vlastnictvo"><input type="hidden" name="<?php echo esc_attr( $q['karta'] ); ?>" value="1"><input type="search" name="s" value="<?php echo esc_attr( $s ); ?>" placeholder="Hráč, názov alebo stanica" aria-label="Hráč, názov alebo stanica"><button class="button">Hľadať</button><?php echo '' === $s ? '' : ' <a class="button" href="' . esc_url( mytn_vlast_pod_url( '', 0, '', $typ ) ) . '">Všetko</a>'; ?></form>
-	<div class="st-w"><table class="widefat striped"><thead><tr><th><?php echo esc_html( $q['n'] ); ?></th><th>Hráč</th><th>Kúpené</th><th class="c">Zaplatil</th><th class="c"><?php echo esc_html( $sn ); ?></th><th class="c">Zarobilo</th><th></th></tr></thead><tbody>
+	<div class="st-w"><table class="widefat striped"><thead><tr><th><?php echo esc_html( $q['n'] ); ?></th><th>Hráč</th><th>Kúpené</th><th class="c">Zaplatil</th><th class="c"><?php echo esc_html( $sn ); ?></th><?php echo $S[2] ? '<th class="c">Zarobilo</th>' : ''; ?><th></th></tr></thead><tbody>
 	<?php foreach ( $V as $r ) : ?>
-		<tr><td><strong><?php echo esc_html( $r->n ); ?></strong><br><small><?php echo esc_html( $r->kde ); ?></small></td><td><?php echo mytn_vlast_hrac( (int) $r->user_id ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td><td class="vl-l"><?php echo esc_html( mytn_vlast_datum( $r->cas ) ); ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $r->plat ) ); ?></td><td class="c"><?php echo esc_html( $st( $r ) ); ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $r->zar ) ); ?></td><td class="c"><a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'prevod', $typ ) ); ?>">Previesť</a> <a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'odober', $typ ) ); ?>">Odobrať</a></td></tr>
+		<tr><td><strong><?php echo esc_html( $r->n ); ?></strong><br><small><?php echo esc_html( $r->kde ); ?></small></td><td><?php echo mytn_vlast_hrac( (int) $r->user_id ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td><td class="vl-l"><?php echo esc_html( mytn_vlast_datum( $r->cas ) ); ?></td><td class="c"><?php echo esc_html( mytn_rv_eur( (int) $r->plat ) ); ?></td><td class="c"><?php echo esc_html( $st( $r ) ); ?></td><?php echo $S[2] ? '<td class="c">' . esc_html( mytn_rv_eur( (int) $r->zar ) ) . '</td>' : ''; ?><td class="c"><a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'prevod', $typ ) ); ?>">Previesť</a> <a class="button" href="<?php echo esc_url( mytn_vlast_pod_url( $r->st, (int) $r->user_id, 'odober', $typ ) ); ?>">Odobrať</a></td></tr>
 	<?php endforeach; ?>
 	<?php echo $V ? '' : '<tr><td colspan="7">' . esc_html( $R ? 'Nič také sa nenašlo.' : $nic ) . '</td></tr>'; ?>
 	</tbody></table></div>
@@ -443,6 +449,10 @@ function mytn_admin_vlastnictvo() {
 	$r  = $id ? mytn_vlast_depo( $id ) : null;
 	mytn_vlast_styl();
 	echo '<div class="wrap st pe vl" style="max-width:1180px"><h1>Vlastníctvo</h1>';
+	if ( mytn_vlast_spat_stranka( $hlas ) ) {
+		echo '</div>';
+		return;
+	}
 	if ( $r ) {
 		echo '<p><a href="' . esc_url( mytn_vlast_url() ) . '">Všetky depá hráčov</a></p>';
 		mytn_vlast_detail( $r, $hlas );
@@ -450,17 +460,25 @@ function mytn_admin_vlastnictvo() {
 		return;
 	}
 	$K = array( 'podiely' => array( 'Podiely v staniciach', 'mytn_pod_prehlad', 'mytn_vlast_podiely', 'podiel' ) );
+	$K['cbanka'] = array( MYTN_CB_MIESTO['n'], 'mytn_cb_prehlad', 'mytn_vlast_cbanka', 'cbanka' );
 	foreach ( mytn_vlast_kusy() as $typ => $q ) {
 		$K[ $q['karta'] ] = array( $q['zal'], $q['pr'], 'mytn_vlast_' . $q['karta'], $typ );
 	}
 	$K = array_filter( $K, fn( $q ) => function_exists( $q[1] ) );
 	if ( $K ) {
 		$je = current( array_filter( array_keys( $K ), fn( $q ) => ! empty( $_GET[ $q ] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-		echo '<nav class="nav-tab-wrapper" style="margin:0 0 16px"><a class="nav-tab' . ( $je ? '' : ' nav-tab-active' ) . '" href="' . esc_url( mytn_vlast_url() ) . '">Depá a stavby</a>';
+		echo '<nav class="nav-tab-wrapper" style="margin:0 0 16px"><a class="nav-tab' . ( $je || mytn_vlast_kto_je() ? '' : ' nav-tab-active' ) . '" href="' . esc_url( mytn_vlast_url() ) . '">Depá a stavby</a>';
+		mytn_vlast_kto_zalozky();
 		foreach ( $K as $q => $z ) {
 			echo '<a class="nav-tab' . ( $q === $je ? ' nav-tab-active' : '' ) . '" href="' . esc_url( mytn_vlast_pod_url( '', 0, '', $z[3] ) ) . '">' . esc_html( $z[0] ) . '</a>';
 		}
 		echo '</nav>';
+		if ( ! $je && mytn_vlast_kto_je() ) {
+			mytn_rv_hlaska( $hlas );
+			'kto' === mytn_vlast_kto_je() ? mytn_vlast_kto( $s ) : mytn_vlast_historia( $s );
+			echo '</div>';
+			return;
+		}
 		if ( $je ) {
 			$K[ $je ][2]( $s, $hlas );
 			echo '</div>';
