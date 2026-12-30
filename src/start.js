@@ -2,6 +2,7 @@
 import { bezKlaves, dotyk } from './telefon.js';
 import * as THREE from 'three';
 import { Rozjazd } from './rozjazd.js';
+import { navod } from './start-navod.js';
 
 /** kroky, ktoré majú zmysel až s naloženým vlakom tesne pred odchodom, v tomto poradí */
 const PO = ['brzda', 'vysielacka', 'navestidlo', 'odchod'];
@@ -15,7 +16,7 @@ export class Start {
   /** h = { S, snd, radio, toast, esc, cab(), cam, online(), stanica(), vlak(), hud() } */
   constructor(app, h) {
     postup.s = this; this.app = app; this.h = h; this.v = new THREE.Vector3(); const E = this.el = el('div', 'mt-start'); E.hidden = true; E.setAttribute('role', 'status');
-    E.innerHTML = `<div class="hl"><b data-n></b><span data-c></span></div><p data-p></p><i><u></u></i><div class="tl"><button type="button" data-u>Urobiť krok${dotyk ? '' : ' (N)'}</button><button type="button" data-z aria-expanded="false">Celý postup</button><button type="button" data-x>Preskočiť</button></div><ol hidden></ol>`;
+    E.innerHTML = `<div class="hl"><b data-n></b><span data-c></span></div><p class="co" data-co></p><p data-p></p><p class="pr" data-w></p><i><u></u></i><div class="tl"><button type="button" data-u>Urobiť krok${dotyk ? '' : ' (N)'}</button><button type="button" data-z aria-expanded="false">Celý postup</button><button type="button" data-x>Preskočiť</button></div><ol hidden></ol>`;
     this.r = el('div', 'mt-terc'); this.r.hidden = true; const q = this.q = (s) => E.querySelector(s);
     q('[data-u]').onclick = (e) => { this.urob(); e.target.blur(); }; q('[data-x]').onclick = () => (this.k ? this.preskoc() : this.nap.zavri()); this.nap = new Rozjazd(this); q('[data-z]').onclick = (e) => { const o = q('ol'); o.hidden = !o.hidden; e.target.setAttribute('aria-expanded', String(!o.hidden)); e.target.blur(); };
   }
@@ -41,10 +42,12 @@ export class Start {
   /** rušeň pripravený na jazdu */
   zrus() { const { S } = this.h; this.K = null; this.druha = null; this.nap.k = null; this.bezi = false; this.bezPreskoc = false; this.poHot = null; this.T1 = this.T1 || Date.now(); Object.assign(S, { start: null, riad: 1, zb: 1, zbv: 1, hv: true, vent: 1, vzd: this.tl || 8.6 }); if (!S.rev) S.rev = 1; this.el.hidden = this.r.hidden = true; this.app.classList.remove('mt-startuje'); clearTimeout(this.tR); }
   /** to isté okno ukazuje aj nápovedu k rozjazdu (src/rozjazd.js); postup = spúšťanie rušňa */
-  okno(on, postup = false) { if (this.k && !postup) return; const q = this.q; this.nap.k = null; this.bezi = false; this.el.classList.toggle('rada', !postup); q('[data-z]').hidden = q('i').hidden = !postup; if (!postup) q('ol').hidden = true; q('[data-u]').hidden = q('[data-x]').hidden = false; q('[data-x]').textContent = postup ? 'Preskočiť' : 'Zavrieť'; if (on && !this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = !on; if (!on) this.r.hidden = true; this.app.classList.toggle('mt-startuje', on); }
+  okno(on, postup = false) { if (this.k && !postup) return; const q = this.q; this.nap.k = null; this.bezi = false; this.el.classList.toggle('rada', !postup); this.nz = ''; q('[data-co]').hidden = q('[data-w]').hidden = !postup; if (!postup) this.el.dataset.s = ''; q('[data-z]').hidden = q('i').hidden = !postup; if (!postup) q('ol').hidden = true; q('[data-u]').hidden = q('[data-x]').hidden = false; q('[data-x]').textContent = postup ? 'Preskočiť' : 'Zavrieť'; if (on && !this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = !on; if (!on) this.r.hidden = true; this.app.classList.toggle('mt-startuje', on); }
   preskoc() { if (this.bezPreskoc) return; this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
-  kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = bezKlaves(k.popis); q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
-  dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (!this.k || this.k.druh === 'odchod') this.dokoncene(); if (this.i >= this.K.length) { const D = this.druha; this.zrus(); this.druha = D; this.h.toast(D ? 'Rušeň je spustený. Najprv nalož vlak a popotiahni, keď si to nakládka vypýta. Na odchod sa pripravíš potom.' : 'Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
+  kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = bezKlaves(k.popis); this.rada(); q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
+  /** jednoduchý návod ku kroku, mení sa podľa toho, čo hráč práve robí */
+  rada() { const n = navod(this), z = n.co + '|' + n.preco; if (z === this.nz) return; this.nz = z; const q = this.q; q('[data-co]').textContent = n.co; q('[data-w]').textContent = n.preco ? 'Prečo: ' + n.preco : ''; this.el.dataset.s = n.zle ? 'zle' : n.cakaj ? 'cakaj' : ''; }
+  dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (!this.k || this.k.druh === 'odchod') this.dokoncene(); if (this.i >= this.K.length) { const D = this.druha; this.zrus(); this.druha = D; this.h.toast(D ? 'Rušeň je spustený. Teraz sa vlak nakladá, čo máš robiť, píše panel Nakládka vľavo. Na odchod sa pripravíš potom.' : this.h.online() ? 'Rušeň ide. Čo robiť ďalej, píše panel misie vľavo.' : 'Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
   /** spustí aktuálny krok; vráti false, keď sa spustiť nedá */
   spusti() {
     const { S, snd } = this.h, k = this.k; if (!k || this.bezi) return; const on = () => { this.bezi = true; this.t = 0; this.kresli(); };
@@ -75,7 +78,8 @@ export class Start {
     const k = this.k; if (!k) return false; if (id === 'mikro' || id === 'telefon') id = 'vysiel'; const i = this.K.findIndex((q) => q.prvok === id && q.druh !== 'odchod'); if (i < 0 || (i === this.i && k.druh === 'brzda')) return false;
     if (i === this.i) { this.spusti(); return true; } if (i < this.i) return !/^(svetla|vysiel|brzda|smer|hvzap)$/.test(id); this.najprv(); return true;
   }
-  najprv() { const t = performance.now(); if (t - (this.tN || 0) < 1500) return; this.tN = t; this.h.snd.click(0.2); this.h.toast('Najprv: <b>' + this.h.esc(this.k.nazov) + '</b>.'); }
+  /** hráč skúsil niečo, čo ešte nejde: povie, čo treba skôr */
+  najprv(co = 'Toto sa ešte zapnúť nedá.') { const t = performance.now(); if (t - (this.tN || 0) < 1500) return; this.tN = t; this.h.snd.click(0.2); this.h.toast(co + ' Najprv: <b>' + this.h.esc(this.k.nazov) + '</b>.' + (this.bezi ? ' Chvíľu počkaj, krok sa práve dokončuje.' : this.k.prvok ? ' Označuje to oranžový krúžok.' : '')); }
   /** klávesy, ktoré majú pri spúšťaní iný význam */
   klaves(a) { const k = this.k; if (!k) return false; if (a === 'radio' && k.druh === 'vysielacka') { this.spusti(); return true; } if (a === 'rev') { if (k.druh === 'smer' && !this.bezi) this.spusti(); else if (this.h.S.rev) return false; /* páka smeru je už zaradená, do prvého rozbehnutia si vodič môže vybrať aj cúvanie */ else this.najprv(); return true; } if (a === 'light' && !this.h.S.riad) { this.najprv(); return true; } return false; }
   get kompresor() { const k = this.k; return !!k && k.druh === 'kompresor' && this.bezi; }
@@ -85,11 +89,11 @@ export class Start {
     const { S, snd } = this.h; if (S.zbv === undefined || !(dt > 0)) return; /* záporný krok času nesmie spustiť zberač */ const z = S.zbv; S.zbv = Math.max(0, Math.min(1, z + (S.zb ? dt / 5.5 : -dt / 4))); if (z < 1 && S.zbv === 1) snd.hit(0.2, 140); if (z > 0 && S.zbv === 0) snd.hit(0.3, 70);
     if (this.spec && !this.spec().electric) S.zb = S.zbv = 1; /* naftový motor od zberača nezávisí */ else if (S.zbv < 0.98 && S.hv) { S.hv = false; S.power = 0; snd.hit(0.4, 90); if (!S.start) this.h.toast('Zberač je dole, hlavný vypínač sa vypol a motory nemajú ťah. Zdvihni zberač a vypínač znova zapni.', 'bad'); }
     const k = this.k; if (!k) { this.r.hidden = true; if (this.druha) this.poNakladke(); if (this.prist && !this.k) this.nap.krok(dt); return; } const cas = k.cas || 0.6, d = k.druh; if (this.bezi) this.t += dt;
-    if (d !== 'odchod') { if (S.power > 0) { S.power = 0; this.najprv(); } if (S.brake < 3) S.brake = 3; }
+    if (d !== 'odchod') { if (S.power > 0) { S.power = 0; this.najprv('Ťah sa ešte pridať nedá.'); } if (S.brake < 3) S.brake = 3; }
     if ((d === 'navestidlo' || d === 'cakaj') && !this.bezi) { this.bezi = true; this.t = 0; }
     let p = this.bezi ? Math.min(1, this.t / cas) : 0, hot = this.bezi && this.t >= cas; if (d === 'zberac') { p = S.zbv; hot = S.zbv >= 1; } else if (d === 'vysielacka') hot = this.bezi && !!this.odp; else if (d === 'kompresor') { if (this.bezi) S.vzd = Math.min(this.tl, S.vzd + dt * this.tl * 0.45 / cas); p = this.bezi ? S.vzd / this.tl : 0; hot = S.vzd >= this.tl - 0.01; } else if (d === 'svetla' && S.light && !this.bezi) this.bezi = true; else if (d === 'brzda') { p = Math.min(1, S.cyl / 2); hot = S.brake >= 5 && S.cyl >= 1.95; }
     else if (d === 'odchod') { const on = this.h.online(), v = Math.abs(S.v); hot = S.brake < 0.5 && ((S.power > 0 && (v > 0.1 || !(on && on.zakaz()))) || v > 1.5); p = 0; /* vlak sa už hýbe: krok je splnený aj pri nakládke, posune či pred návestidlom Stoj, kde povolenie na odchod nie je */ }
-    if (d === 'navestidlo' && hot) { S.start.povol = 1; snd.beep(1500, 0.12, 0.1); } this.q('u').style.width = Math.round(p * 100) + '%'; this.terc(k); if (hot) this.dalej();
+    if (d === 'navestidlo' && hot) { S.start.povol = 1; snd.beep(1500, 0.12, 0.1); } this.q('u').style.width = Math.round(p * 100) + '%'; this.terc(k); if (hot) this.dalej(); else this.rada();
   }
   /** krúžok na prvku, ktorý treba použiť; mimo obrazovky ukazuje smer na okraji */
   terc(k) {
