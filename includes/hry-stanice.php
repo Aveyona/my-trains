@@ -32,7 +32,8 @@ function mytn_byt_rest() {
 	}
 	if ( ! mytn_byt_ma( $uid ) ) {
 		$raz = 'byt-' . $uid;
-		if ( ! mytn_zaplat( $uid, MYTN_BYT_CENA, 'byt', 'Kúpa bytu v Ružomberku', $raz ) && ! mytn_pohyb_je( $raz ) ) {
+		// zapísaný pohyb znamená zaplatené: kúpa prerušená pred zápisom vlastníctva sa dokončí bez ďalšej platby
+		if ( ! mytn_pohyb_je( $raz ) && ! mytn_zaplat( $uid, MYTN_BYT_CENA, 'byt', 'Kúpa bytu v Ružomberku', $raz ) && ! mytn_pohyb_je( $raz ) ) {
 			return $zle( 'Na účte nemáš dosť peňazí. Byt stojí ' . mytn_rv_eur( MYTN_BYT_CENA ) . '.' );
 		}
 		update_user_meta( $uid, 'mytn_byt', time() );

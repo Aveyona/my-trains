@@ -58,25 +58,33 @@ function mytn_pohyb_je( $raz ) {
 	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_pohyby WHERE raz = %s", $raz ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Strhne peniaze, len ak ich hráč má. S kľúčom $raz sa druhýkrát nestrhnú a vráti false. */
+/**
+ * Strhne peniaze, len ak ich hráč má. S kľúčom $raz sa druhýkrát nestrhnú a vráti false.
+ * Pohyb sa zapisuje vždy až po strhnutí: kto pohyb s kľúčom vidí, môže veriť, že je zaplatené, aj keď beží viac požiadaviek naraz.
+ * Strhnutie a zápis s kľúčom sú v jednej transakcii (InnoDB), pád medzi nimi teda nič nezmení. Poradie je bezpečné aj na tabuľkách bez transakcií.
+ */
 function mytn_zaplat( $uid, $eur, $druh = 'ine', $popis = '', $raz = null ) {
 	global $wpdb;
 	if ( $eur <= 0 ) {
 		return true;
 	}
-	if ( null !== $raz && ! mytn_pohyb( $uid, -$eur, $druh, $popis, $raz ) ) {
-		return false;
+	$profil = $wpdb->prefix . 'mytn_profil';
+	if ( null !== $raz ) {
+		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB
 	}
-	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze - %d WHERE user_id = %d AND peniaze >= %d", $eur, $uid, $eur ) ) ) { // phpcs:ignore WordPress.DB
-		if ( null !== $raz ) {
-			$wpdb->delete( $wpdb->prefix . 'mytn_pohyby', array( 'raz' => $raz ), array( '%s' ) ); // phpcs:ignore WordPress.DB
+	$ok = 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE $profil SET peniaze = peniaze - %d WHERE user_id = %d AND peniaze >= %d", $eur, $uid, $eur ) ); // phpcs:ignore WordPress.DB
+	if ( $ok && ! mytn_pohyb( $uid, -$eur, $druh, $popis, $raz ) && null !== $raz ) {
+		$ok = false;
+		if ( '' !== (string) $wpdb->last_error ) { // chyba databázy, nie druhá platba: zruší sa aj strhnutie
+			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB
+			return false;
 		}
-		return false;
+		$wpdb->query( $wpdb->prepare( "UPDATE $profil SET peniaze = peniaze + %d WHERE user_id = %d", $eur, $uid ) ); // phpcs:ignore WordPress.DB -- už zaplatené skôr, peniaze sa vrátia
 	}
-	if ( null === $raz ) {
-		mytn_pohyb( $uid, -$eur, $druh, $popis );
+	if ( null !== $raz ) {
+		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB
 	}
-	return true;
+	return $ok;
 }
 
 /** Strhne najviac toľko, koľko hráč má. Vráti, koľko sa naozaj strhlo. */
