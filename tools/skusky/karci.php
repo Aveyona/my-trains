@@ -1,8 +1,6 @@
 <?php
 /** Karčiho misie na kóde servera: podiel v stanici, poradie, úlohy Domina, delenie odmeny a elektráreň obom len raz. php tools/skusky/karci.php, pár sekúnd. */
 require __DIR__ . '/server-zaklad.php';
-$DAR = array();
-function mytn_elektraren_daruj( $u ) { if ( in_array( $u, $GLOBALS['DAR'], true ) ) { return false; } $GLOBALS['DAR'][] = $u; return true; }
 foreach ( array( 'spravy' => 'id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT, text TEXT, ciel INT, cas INT', 'hraci' => 'user_id INTEGER PRIMARY KEY, data TEXT, cas INT, rezim TEXT' ) as $t => $s ) { $wpdb->query( "CREATE TABLE IF NOT EXISTS wp_mytn_$t ($s)" ); }
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
 $c = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
@@ -37,7 +35,7 @@ foreach ( MYTN_KARCI as $j => $k ) {
 	over( "$k dokončená", array( '', $j + 1, 3 === $j ? 1 : 0, 100 ), is_wp_error( $r ) ? $chyba( $r ) : array( '', $r['karci']['n'], $r['karci']['dar'], $r['spol']['podiel'] ) );
 	over( "$k úlohy sa vynulovali", 0, mytn_spol_stav( 1, $ms() )['kar'] );
 }
-over( 'elektráreň dostal Karči aj Domino', array( 1, 2 ), ( function () { sort( $GLOBALS['DAR'] ); return $GLOBALS['DAR']; } )() );
+over( 'elektráreň dostal Karči aj Domino', array( 1, 2 ), array_map( 'intval', $wpdb->get_col( "SELECT user_id FROM {$wpdb->prefix}mytn_garaz WHERE typ = 'elektraren' ORDER BY user_id" ) ) );
 over( 'pri opakovaní už nie', 0, mytn_karci_hotova( 1, 'hkarci4', $ms() )['dar'] );
 over( 'stanica dostane prvú misiu nového hráča', 1, (int) $wpdb->get_var( 'SELECT hral > 0 FROM wp_mytn_pod_vstupy WHERE user_id = 1' ) );
 over( 'iná misia sa neráta', null, mytn_karci_hotova( 1, 'hlavina', $ms() ) );

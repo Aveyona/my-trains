@@ -1,8 +1,7 @@
 // Misie s drezinou pre dvoch: obaja stoja pri páke a pumpujú v spoločnom rytme, parťák pri zastávkach urobí prácu okolo dreziny.
-// Misie sú v data/misie-drezina.json, stav dvojice a odmenu stráži server (includes/drezina-misie.php). Deľba práce je rovnaká ako v src/karci.js.
+// Misie sú v data/misie-drezina.json, stav dvojice a odmenu stráži server (includes/drezina-misie.php). Deľba práce je rovnaká ako pri Karčiho misiách (src/karci.js).
 import * as THREE from 'three';
 import { Builder } from './build.js';
-import { Karci } from './karci.js';
 import { JA, KM } from './drezina.js';
 import { FARBY } from './zver.js';
 
@@ -37,17 +36,31 @@ export class Rytmus {
   stav(now) { if (now - this.t > TRVA) { this.L = []; return 0; } const n = this.L.reduce((a, b) => a + b, 0); return n >= 4 ? 2 : this.L.length ? 1 : 0; }
 }
 
-export class Pumpari extends Karci {
-  /** h navyše = { scene, net, I, zver, zvierata, spec(), loko, celo(), prekazka = čo spraviť pri naraze } */
-  constructor(h) { super(h, { rola: 'pumpar', U: PARTAK, kluc: 'partak', nad: 'Parťák', caka: 'Drezina stojí a čaká na teba.', stoj: 'drezstoj', krok: 'drezkrok' }); this.r = new Rytmus(); this.tR = -1e9; this.pos = 0; this.v = 1; this.p = 1; this.o = null; }
+const CAKA = 60; // s, po ktorých prácu za parťáka dokončí hra
+
+export class Pumpari {
+  /** h = { S, spol, udal, volby, snd, toast, esc, scene, net, I, zver, zvierata, spec(), loko, celo(), prekazka = čo spraviť pri naraze } */
+  constructor(h) { this.h = h; this.t = 0; this.n = 0; this.k = ''; this.r = new Rytmus(); this.tR = -1e9; this.pos = 0; this.v = 1; this.p = 1; this.o = null; }
   get d() { const d = this.h.spol.d; return d && d.rola === 'pumpar' ? { ...d, kar: d.dr || 0, karc: d.drc || 0, kark: d.drk || {} } : null; }
+  async posli(b) { if (this.ide) return; this.ide = 1; try { await this.h.spol.volaj(b); } finally { this.ide = 0; } }
+  /** úloha misie, pri ktorej drezina práve stojí a parťák ju ešte neurobil: jej poradie alebo -1 */
+  teraz() { const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(); if (!d || !d.vediem || !u || u.faza !== 'stoji' || !u.kr || !PARTAK[u.k] || !K || !this.h.spol.druhy()) return -1; const i = K.L.indexOf(u.kr); return i >= 0 && !(d.kar >> i & 1) ? i : -1; }
+  /** má drezina ešte počkať na parťáka? */
+  caka() { return this.teraz() >= 0 && this.cas < CAKA; }
+  uloha(dt) {
+    if ((this.t += dt) < 0.4) return; const T = this.t; this.t = 0; const d = this.d, { volby, snd, toast } = this.h, zavri = () => { if (volby.je('partak')) volby.ukaz('partak', null); }; if (!d) { zavri(); this.k = ''; return; }
+    if (d.vediem) { const i = this.teraz(), k = i < 0 ? '' : this.h.udal.u.k + i; if (k !== this.k) { this.k = k; this.cas = 0; } if (i >= 0) { this.cas += T; if (!(d.karc > i)) this.posli({ akcia: 'drezstoj', i }); } return zavri(); }
+    let i = 0; while (d.kar >> i & 1) i++; const key = i < d.karc ? d.kark[i] : '', D = PARTAK[key], k = D ? key + i : ''; if (k !== this.k) { this.k = k; this.n = 0; if (D) snd.radio(0.6); } if (!D) return zavri();
+    const [t, tl, n, ok] = D, f = () => { if (this.ide || this.k !== k || this.n >= n) return; this.n++; snd.beep(880, 0.06); if (this.n >= n) this.posli({ akcia: 'drezkrok', i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } else this.n = 0; }); this.t = 1; this.uloha(0); };
+    volby.ukaz('partak', { nadpis: 'Parťák', pod: `${Math.min(this.n, n)} z ${n}`, text: `<b>Teraz:</b> ${t} Drezina stojí a čaká na teba.`, volby: this.n < n ? [{ t: Array.isArray(tl) ? tl[this.n] : tl, main: 1, f }] : [] });
+  }
   get dreziny() { return !!this.h.spec().rucna; }
   /** je hráč teraz na spoločnej drezine? */
   get spolu() { const d = this.d, { S } = this.h; return !!d && S.run && this.dreziny && (d.vediem ? !S.sleduj && !!this.h.spol.druhy() : S.sleduj === d.s); }
   /** posledná jazda je v noci pre oboch */
   hodina() { const d = this.d; return d && d.dm === 'hdrez3' && this.spolu ? NOC : null; }
   krok(dt) {
-    super.krok(dt); const { S, volby } = this.h, d = this.d, sp = this.spolu; S.dvaja = sp ? 1 : 0; this.prekazky(dt, d);
+    this.uloha(dt); const { S, volby } = this.h, d = this.d, sp = this.spolu; S.dvaja = sp ? 1 : 0; this.prekazky(dt, d);
     if (!sp) { this.v = this.p = 1; if (volby.je('pumpa')) volby.ukaz('pumpa', null); return; }
     const now = performance.now(), ja = this.r.stav(now), T = d.tp || [0, 0], on = T[d.vediem ? 1 : 0] || 0, k = sila(ja, on); this.v = k.v; this.p = k.p; if (ja !== this.pos && now - this.tR > POSLI && !this.ideR) { this.tR = now; this.pos = ja; this.ideR = 1; this.h.spol.volaj({ akcia: 'drezrytmus', t: ja }).finally(() => { this.ideR = 0; }); } else if (ja && now - this.tR > 40000 && !this.ideR) this.pos = -1; /* server zabudne po minúte */
     if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.25; const SL = ['nepumpuje', 'pumpuje', 'pumpuje v rytme'], stoji = Math.abs(S.v) < 0.3; volby.ukaz('pumpa', { nadpis: 'Páka', pod: `${Math.round(Math.abs(S.v) * 3.6)} km/h`, text: `<b>Teraz:</b> ${stoji && !d.vediem ? `počkaj, kým sa ${this.h.esc(d.meno)} pohne.` : this.h.udal.u && this.h.udal.u.faza === 'stoji' ? 'stoj, parťák pracuje.' : stoji ? 'povoľ brzdu a pridaj, potom zaberajte obaja.' : 'zaber, keď je značka v žltom poli.'}<span class="dr-k"><i></i></span><small>Ty: ${SL[ja]}. ${this.h.esc(d.meno)}: ${SL[on]}.</small>`, volby: stoji ? [] : [{ t: 'Zaber', main: 1, f: () => this.zaber() }] }); }
