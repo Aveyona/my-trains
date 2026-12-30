@@ -13,7 +13,7 @@ const MYTN_GARAZ_MAX   = 150; // vozidiel na hráča
 const MYTN_VRSTVY_MAX  = 12;
 const MYTN_VYKUP       = 0.7;
 /** Vozidlá, ktoré sa v obchode ukážu, až keď je v sieti ich stanica. V hre je to m.stanica pri modeli. */
-const MYTN_VOZIDLA_TRATE = array( 'elektraren' => 'Čierny Balog' );
+const MYTN_VOZIDLA_TRATE = array( 'elektraren' => 'Čierny Balog', 'banik' => 'Kremnica, baňa' );
 /** Vozidlá, ktoré sa nedajú kúpiť, len získať za misie (mytn_garaz_daruj). V hre je to m.odmena pri modeli, cena v cenníku slúži na opravy a vylepšenia. */
 const MYTN_LEN_ODMENA = array( 'drezina' );
 /** Ceny úprav: array( rušeň, vozeň ); výkon a brzdy v percentách ceny vozidla za stupeň. */
