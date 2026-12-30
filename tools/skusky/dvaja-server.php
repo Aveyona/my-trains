@@ -1,0 +1,39 @@
+<?php
+/** Server misie pre dvoch pre skúšku dvaja.mjs: číta riadky { uid, b, posun, hrac } a odpovedá kódom z includes/spolocne.php, dvaja.php a sprievodca.php. */
+$JA = 1;
+function get_current_user_id() { return $GLOBALS['JA']; }
+function wp_rand( $a, $b ) { return mt_rand( $a, $b ); }
+require __DIR__ . '/server-zaklad.php';
+foreach ( array( 'sprievodca', 'dvaja' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
+update_user_meta( 2, 'mytn_vycvik_spr_skuska', 1 );
+if ( function_exists( 'mytn_online_install' ) ) { mytn_online_install(); }
+$wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_spravy (id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT, text TEXT, ciel INT, cas INT)' );
+$wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_hraci (user_id INTEGER PRIMARY KEY, data TEXT, cas INT, rezim TEXT)' );
+$pos = 0;
+while ( $r = fgets( STDIN ) ) {
+	$q    = json_decode( $r, true );
+	$pos += (int) ( $q['posun'] ?? 0 );
+	$now  = (int) round( microtime( true ) * 1000 ) + $pos;
+	$uid  = $q['uid'];
+	$b    = $q['b'];
+	if ( isset( $q['hrac'] ) ) {
+		$wpdb->query( "DELETE FROM wp_mytn_hraci WHERE user_id = $uid" );
+		$wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => $uid, 'data' => json_encode( $q['hrac'] ), 'cas' => $now, 'rezim' => 'online' ) );
+	}
+	$a = $b['akcia'] ?? '';
+	if ( 'dvojica' === $a ) { // priama dvojica bez pozvánky, tú skúša časť s pozvaním
+		$d = array( 'vodic' => 1, 'rola' => 'sprievodca', 'od' => $now, 'cis' => 5, 'st' => array(), 'voz' => 0 );
+		mytn_spol_uloz( 1, array( 's' => 2 ) + $d );
+		mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
+		$o = array( 'ok' => true );
+	} elseif ( 'podiel' === $a ) {
+		$o = array( 'podiel' => mytn_spol_podiel( mytn_spol_meta( 1 ), 1 ) );
+	} elseif ( 'kody' === $a ) {
+		$o = MYTN_DVAJA;
+	} elseif ( 'spr' === $a ) {
+		$o = array( 'ma' => mytn_spr_smie( $uid ) );
+	} else {
+		$o = str_starts_with( $a, 'dv' ) ? mytn_dvaja_rest( $uid, $b, $now ) : mytn_spol_rest( $uid, $b, $now );
+	}
+	echo json_encode( is_wp_error( $o ) ? array( 'chyba' => $o->get_error_message() ) : $o + array( 'stav' => mytn_spol_stav( $uid, $now ) ), JSON_UNESCAPED_UNICODE ), "\n";
+}
