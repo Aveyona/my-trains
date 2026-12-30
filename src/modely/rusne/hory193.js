@@ -62,6 +62,6 @@ export class Kresba {
   quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); }
   build() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(this.p.length).fill(1), 3));
-    let t = KES.get(this.h.id); if (!t) KES.set(this.h.id, t = kresba(this.h)); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.42, metalness: 0.05 })); m.castShadow = m.receiveShadow = true; return m;
+    let t = KES.get(this.h.id); if (!t) KES.set(this.h.id, t = kresba(this.h)); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.42, metalness: 0.05 })); m.castShadow = m.receiveShadow = true; m.userData.kresba = 1; /* z diaľky ju dialka.js nechá s obrázkom */ return m;
   }
 }
