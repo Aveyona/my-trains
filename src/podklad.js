@@ -15,8 +15,8 @@ async function vrstvy(z, x, y) {
   V.set(k, p); p.then((d) => { if (!d) V.delete(k); }, () => V.delete(k)); if (V.size > 24) V.delete(V.keys().next().value); return p;
 }
 
-/** nakreslí dlaždicu z/x/y do plátna; null = vlastné údaje tu nie sú */
-export async function podklad(z, x, y) {
+/** nakreslí dlaždicu z/x/y do plátna, bez = bez nápisov; null = vlastné údaje tu nie sú */
+export async function podklad(z, x, y, bez) {
   const d = Math.max(0, z - 14), L = await vrstvy(z - d, x >> d, y >> d); if (!L) return null; await dych();
   const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), k = 2 ** d, S = N * k, ox = (x - ((x >> d) << d)) * N, oy = (y - ((y >> d) << d)) * N, r = 0.04, X0 = (ox - N * r) / S, X1 = (ox + N * (1 + r)) / S, Y0 = (oy - N * r) / S, Y1 = (oy + N * (1 + r)) / S, je = (n) => (L[n] || []).filter((f) => f.x1 >= X0 && f.x0 <= X1 && f.y1 >= Y0 && f.y0 <= Y1);
   const ces = (f, kon) => { for (const q of f.g) { g.moveTo(q[0].x * S - ox, q[0].y * S - oy); for (let i = 1; i < q.length; i++) g.lineTo(q[i].x * S - ox, q[i].y * S - oy); if (kon) g.closePath(); } }, vypln = (F, col) => { if (!F.length) return; g.fillStyle = col; g.beginPath(); for (const f of F) ces(f, 1); g.fill('evenodd'); }, ciara = (F, col, w, dash = []) => { if (!F.length) return; g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash); g.beginPath(); for (const f of F) ces(f); g.stroke(); g.setLineDash([]); };
@@ -31,6 +31,7 @@ export async function podklad(z, x, y) {
   const R = Object.keys(CESTA).reverse().filter((n) => z >= ({ motorway: 5, trunk: 6, primary: 8, secondary: 9, tertiary: 11, minor: 12, busway: 13, service: 14, raceway: 13 })[n]); for (const vr of [1, 0]) for (const n of R) { const [a, b, w] = CESTA[n], W = Math.max(z < 11 ? 1.6 : 2, w * s); ciara(po(n), vr ? b : a, vr ? W + Math.min(2.6, 1.2 + s * 0.4) : W); }
   const Z = C.filter((f) => f.p.class === 'rail' || f.p.class === 'transit'); ciara(Z, '#6b6b6b', Math.max(1.4, Math.min(5, 1.6 * s))); if (z >= 15) ciara(Z, '#ffffff', Math.min(2.6, 0.8 * s), [7 * s, 7 * s]);
   ciara(je('boundary').filter((f) => f.p.admin_level === 2 && f.p.maritime !== 1), '#a06ab0', z > 10 ? 3.4 : 2.4, [14, 5, 3, 5]); if (z >= 8) ciara(je('boundary').filter((f) => f.p.admin_level === 4), '#c7a7d0', 1.8, [9, 6]);
+  if (bez) return c;
   // nápisy: patria dlaždici, v ktorej leží ich bod, a posunú sa tak, aby ich okraj neodrezal
   const M = [], text = (t, px, py, v, h, col, font = '600') => { if (!t || px < 0 || px >= N || py < 0 || py >= N) return; g.font = `${font} ${v}px ${PIS}`; const w = g.measureText(t).width; if (w > N - 8) return; px = Math.max(w / 2 + 4, Math.min(N - w / 2 - 4, px)); py = Math.max(v * 0.7, Math.min(N - v * 0.7, py)); if (M.some((q) => Math.abs(q[0] - px) < (q[2] + w) / 2 + 6 && Math.abs(q[1] - py) < (q[3] + v) / 2 + 4)) return; M.push([px, py, w, v]); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = h; g.strokeText(t, px, py); g.fillStyle = col; g.fillText(t, px, py); }, meno = (p) => p['name:sk'] || p.name || p['name:latin'] || '', bod = (f) => [f.g[0][0].x * S - ox, f.g[0][0].y * S - oy], B = 'rgba(255,255,255,.88)';
   for (const f of je('place').filter((q) => OBEC[q.p.class] && z >= OBEC[q.p.class][0]).sort((a, b) => (a.p.rank || 99) - (b.p.rank || 99))) { const q = OBEC[f.p.class], b = bod(f); text(meno(f.p), b[0], b[1], Math.round(q[1] * Math.min(1.6, 1 + 0.12 * Math.max(0, z - q[0])) * 1.25), B, '#30302e', q[2]); }
@@ -43,5 +44,5 @@ export async function podklad(z, x, y) {
 
 /** Rad na kreslenie: najnovšie žiadosti najprv, tri naraz. este() = dlaždicu ešte vidno; hot(plátno) alebo hot(null), keď tu vlastné údaje nie sú; zahod() keď už netreba. */
 const RAD = []; let bezi = 0;
-export function ziadaj(z, x, y, este, hot, zahod) { RAD.push([z, x, y, este, hot, zahod]); dalsi(); }
-function dalsi() { while (bezi < 3 && RAD.length) { const [z, x, y, este, hot, zahod] = RAD.pop(); if (!este()) { zahod(); continue; } bezi++; podklad(z, x, y).catch(() => null).then((c) => { bezi--; hot(c); dalsi(); }); } }
+export function ziadaj(z, x, y, este, hot, zahod, bez) { RAD.push([z, x, y, este, hot, zahod, bez]); dalsi(); }
+function dalsi() { while (bezi < 3 && RAD.length) { const [z, x, y, este, hot, zahod, bez] = RAD.pop(); if (!este()) { zahod(); continue; } bezi++; podklad(z, x, y, bez).catch(() => null).then((c) => { bezi--; hot(c); dalsi(); }); } }
