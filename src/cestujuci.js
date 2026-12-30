@@ -1,6 +1,7 @@
 // Cestujúci na nástupištiach: čakajú, prechádzajú sa, a keď vlak zastaví, vystúpia a nastúpia dverami vozňov.
 // Kto čaká, ako vyzerá a kde stojí, vychádza zo stanice a z čísla vlaku, preto to všetci hráči vidia rovnako.
 // Všetci sú jedno hromadné kreslenie, chôdzu hýbe grafická karta. Pohybujú sa v súradniciach nástupišťa: u = pozdĺž, o = naprieč.
+import { podNohami } from './zem-ludi.js';
 import * as THREE from 'three';
 import { POC } from './rocne.js';
 import { hash2 } from './nature.js';
@@ -70,7 +71,7 @@ export class Cestujuci {
     return (p.vch = V);
   }
   /** výška povrchu: nástupište, koľaj s priechodom alebo terén */
-  zem(x, z, y) { for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > this.os(p).L + 40) continue; const n = this.naPerone(p, x, z, 0.1); if (n) return this.miesto(p, n[0], 0, this._z || (this._z = {})).y; } for (const { ob: [X, Z, ux, uz, a, b, c, d], y: h } of this.world.dlazby || []) { const dx = x - X, dz = z - Z, u = dx * ux + dz * uz, v = -dx * uz + dz * ux; if (u >= a && u <= b && v >= c && v <= d) return h; } const l = this.world.land && this.world.land.t ? this.world.land.y(x, z, null) : null, t = l === null || l === undefined ? y : l + 0.03, d = this.net.near(x, z, 3.1); if (d < 3.1) { const r = this.net.yNear(x, z, 4); if (r !== null) return this.world.crossings.some((c) => Math.abs(c.x - x) < 6 && Math.abs(c.z - z) < 6) ? Math.max(t, r + 0.02) : Math.max(d > 1.95 ? t : -1e9, r - 0.17 - Math.max(0, d - 1.95) * 0.39); } return t; }
+  zem(x, z, y) { for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.abs(q[0] - x) + Math.abs(q[1] - z) > this.os(p).L + 40) continue; const n = this.naPerone(p, x, z, 0.1); if (n) return this.miesto(p, n[0], 0, this._z || (this._z = {})).y; } for (const { ob: [X, Z, ux, uz, a, b, c, d], y: h } of this.world.dlazby || []) { const dx = x - X, dz = z - Z, u = dx * ux + dz * uz, v = -dx * uz + dz * ux; if (u >= a && u <= b && v >= c && v <= d) return h; } const l = this.world.land && this.world.land.t ? podNohami(this.world.land, x, z) : null, t = l === null || l === undefined ? y : l + 0.03, d = this.net.near(x, z, 3.1); if (d < 3.1) { const r = this.net.yNear(x, z, 4); if (r !== null) return this.world.crossings.some((c) => Math.abs(c.x - x) < 6 && Math.abs(c.z - z) < 6) ? Math.max(t, r + 0.02) : Math.max(d > 1.95 ? t : -1e9, r - 0.17 - Math.max(0, d - 1.95) * 0.39); } return t; }
   /** výška na ceste k budove: schody, rampy a dlažba podľa skutočného modelu stanice */
   schody(q) { const V = q.V, z = this.zem(q.x, q.z, q.y); if (!V || !V.cesta) return z; if (!V.pv) { V.pv = profilCesty(this.world, V.cesta, (x, y, h) => this.zem(x, y, h), this.miesto(q.p, V.u, V.o, {}).y); if (!V.pv) return z; } let n = null, m = 1.5; for (const p of V.pv) { const d = Math.hypot(p[0] - q.x, p[1] - q.z); if (d < m) { m = d; n = p; } } return n ? n[2] : z; }
   /** dá sa vstúpiť na koľaj? nie, keď tam vlak stojí alebo sa blíži */

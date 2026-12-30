@@ -50,7 +50,7 @@ export const DALSIA = {
   /** prijme misiu: z miesta, alebo vlak nanovo pristaví v tej istej stanici */
   async vezmi(K, b, q) {
     this.vyKarta = K; if (!q.vpred || this.h.S.stopped !== q.zac || this.h.S.v !== 0) return this.vyStart(b, { ...q, znova: 1 });
-    b.disabled = true; let cp; try { cp = await this.prijmi({ ...q, p: q.vpred.p, d: q.vpred.d }); } catch (x) { b.disabled = false; return this.h.toast(this.h.esc(x.message), 'bad'); }
+    b.disabled = true; let cp; try { cp = await this.prijmi({ ...q, p: q.vpred.p, d: q.vpred.d, povod: q }); } catch (x) { b.disabled = false; return this.h.toast(this.h.esc(x.message), 'bad'); }
     this.vyKarta = null; this.stop(); cp.misia.st = 1; /* rušeň už beží */ this.h.trasa(null); this.minD = this.minS = this.odp = undefined; this.h.S.online = true; if (this.h.novaMisia) this.h.novaMisia(); K.parentNode.hidden = true; this.start(cp); if (cp.misia.t) this.radio('Výpravca', cp.misia.t);
   },
   /** voľnou jazdou k misii v okolí; po zastavení v tej stanici sa ponuka otvorí sama */
