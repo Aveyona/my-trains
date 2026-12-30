@@ -46,7 +46,7 @@ over( 'na zdražení sa nedá zarobiť', (int) floor( $c * 0.8 ), mytn_pod_stav(
 $now = time() * 1000; $i = array_search( $B, array_column( mytn_stanice_siet(), 0 ), true );
 foreach ( range( 1, 5 ) as $x ) { $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 2, 'druh' => 'osobak', 'zac' => 1, 'ciel' => $i, 'km' => 5, 'plan' => 0, 'start' => 0, 'koniec' => mytn_polnoc( 1 ) + 1000, 'peniaze' => 0, 'xp' => 0, 'gvd' => 0, 'data' => '{}', 'stav' => 'hotova' ) ); }
 unset( $OPT['mytn_pod_vcera'] ); $y = array_column( mytn_pod_stanice(), null, 'n' )[ $B ];
-over( 'zastavenia hráča sa rátajú najviac trikrát', array( 3, $S[ $B ]['y'] + 60 ), array( $y['h'], $y['y'] ) );
+over( 'zastavenia hráča sa rátajú najviac trikrát', array( 3, $S[ $B ]['y'] + 120 ), array( $y['h'], $y['y'] ) );
 over( 'odobratie s náhradou', array( array( 5, 5 * $c ), 4 ), array( mytn_pod_admin_odober( $B, 3, 5, true ), $ks( 3, $B ) ) );
 over( 'prevod', array( 4, 24 ), array( function_exists( 'get_userdata' ) && get_userdata( 2 ) ? mytn_pod_admin_prevod( $B, 3, 2, 9 ) : 'nedá sa skúsiť', $ks( 2, $B ) ) );
 // herňa: čisté prehry dáva includes/herna.php, tu sú vymyslené
@@ -59,6 +59,19 @@ if ( ! function_exists( 'mytn_herna_prehry' ) ) {
 	over( 'vlastná prehra nič, výhra proti spoluhráčovi nič, strata herne nič', array( 0.0, 0.0, 0.0 ), array( $hz( array( 1 => 5000 ) ), $hz( array( 1 => -5000, 2 => 5000 ) ), $hz( array( 2 => -300 ) ) ) );
 	$hz( array( 2 => 1000000 ) ); $wpdb->query( "DELETE FROM wp_mytn_pohyby WHERE raz LIKE 'stanice-%'" ); $pred = $ma(); $v = mytn_pod_prijem( 1 );
 	over( 'výplata so stropom, zapíše sa zvlášť a raz', array( $pred + $v, 1000, 0 ), array( $ma(), (int) $wpdb->get_var( "SELECT suma FROM wp_mytn_pohyby WHERE raz LIKE 'stanice-herna-1-%'" ), mytn_pod_prijem( 1 ) ) ); $HP = array();
+}
+// misie za podiel prídu hneď s kúpou, hra sa nenačítava znova; platí pre každú stanicu z MYTN_MISIE_PODIEL
+$mi = array(); foreach ( glob( MYTN_DIR . 'data/misie-{karci,mikulas}.json', GLOB_BRACE ) as $f ) { $mi = array_replace_recursive( $mi, json_decode( file_get_contents( $f ), true ) ); }
+update_option( 'mytn_misie_moje', mytn_misie_clean( $mi ) ); $hl = fn( $r, $I ) => array_values( array_intersect( array_column( $r['hlavne'] ?? array(), 'id' ), $I ) );
+$bez = array_diff( array_keys( MYTN_MISIE_PODIEL ), array_column( mytn_stanice_siet(), 0 ) ); if ( $bez ) { echo 'nie je v sieti: ', implode( ', ', $bez ), "\n"; }
+$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 5000000 WHERE user_id = 7' ); $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy, peniaze) VALUES (7, '{}', 5000000)" );
+foreach ( array_diff_key( MYTN_MISIE_PODIEL, array_flip( $bez ) ) as $s => $q ) {
+	$GLOBALS['UID'] = 7; $pred = $hl( mytn_misie_cfg(), $q['id'] ); $m = isset( mytn_pod_misijne()[ $s ] );
+	$r = $P( array( 'akcia' => $m ? 'misie' : 'kup', 'st' => $s, 'ks' => 1, 'cena' => $m ? mytn_pod_nast()['misie'] : array_column( mytn_pod_stanice(), null, 'n' )[ $s ]['c'] ), 7 );
+	$po = $hl( $r, $q['id'] ); $ot = array_column( array_filter( $r['misieStanic'] ?? array(), fn( $x ) => $s === $x['st'] && $x['ok'] ), 'id' );
+	over( "$s: misie sú v odpovedi na kúpu", array( array(), true, true ), array( $pred, in_array( $q['id'][0], $po, true ), in_array( $q['id'][0], $ot, true ) ) );
+	if ( 'niekto' === $q['kto'] ) { over( "$s: všetky misie", $q['id'], $po ); }
+	$wpdb->query( "DELETE FROM wp_mytn_podiely WHERE st = '$s'" ); $wpdb->query( "DELETE FROM wp_mytn_pod_vstupy WHERE st = '$s'" );
 }
 // podiel, ktorý odomkne misie: stanica sa do siete pridá len tu, keď tam ešte nie je
 if ( ! mytn_pod_misijne() ) { echo "Čierny Balog ešte nie je na trati, misie sa skúšajú s MISIE=1\n"; }
@@ -75,7 +88,7 @@ else {
 	over( 'predať sa nedá', true, is_string( $P( array( 'akcia' => 'predaj', 'st' => $b, 'ks' => 1, 'cena' => 0 ) ) ) );
 	over( 'prvá dokončená misia sa ráta raz', array( true, false, false ), array( mytn_pod_misie_odohral( 2 ), mytn_pod_misie_odohral( 2 ), mytn_pod_misie_odohral( 3 ) ) );
 	$wpdb->query( 'UPDATE wp_mytn_pod_vstupy SET hral = hral - 86400 WHERE hral > 0' ); $wpdb->query( 'UPDATE wp_mytn_podiely SET cas = cas - 172800' );
-	over( 'jeden nový hráč včera = 100 € na 1 %', 100.0, (float) mytn_pod_moj_zisk( 1 )[ $b ] );
+	over( 'jeden nový živý hráč včera = dvakrát 100 € na 1 %, základ 100 €', array( 200.0, 100.0 ), array_map( 'floatval', array_slice( mytn_pod_moj_zisk( 1 )[ $b ], 1 ) ) );
 	$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100 WHERE user_id = 3' ); $r = $P( array( 'akcia' => 'misie', 'st' => $b, 'cena' => 20000 ), 3 );
 	over( 'bez peňazí nič nedostane', array( 'Na účte nemáš dosť peňazí.', false, 100 ), array( $r, mytn_podiel_ma( 3 ), $ma( 3 ) ) );
 }

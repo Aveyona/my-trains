@@ -9,9 +9,11 @@ import { spolu } from './odev.js';
 import { strojePole, zafarbene } from './na-poli.js';
 import { efekty } from './efekty.js';
 
-/** miesta v metroch od stredu dvora: x v smere trate, z od trate preč; u = smer trate v stupňoch */
+/** miesta v metroch od stredu dvora: x v smere trate, z od trate preč; u = smer trate v stupňoch, brana.s -1 = dvor je na strane menšieho x */
 export const FARMY = {
   agat: { n: 'Agátový dvor', lo: 178534400, la: 478066100, u: 22.5, brana: { x: -103, z: 9 }, ohrada: [-97, -30, -78, 1], tabula: [-87.5, -32.5], rohoz: [-97, 9], auto: [-88, 15, 0.2], traktor: [-66, 14.5, 1.9], gazda: [-79.5, -32.6], kravy: [[-91, -22], [-85, -16], [-90, -10], [-84, -7], [-87, -24]], telata: [[-88, -14], [-86, -19], [-89, -8]], lampy: [[-75.2, -28], [-75.2, 3], [-45, 4.6]] },
+  topol: { n: 'Topoľový majer', lo: 186468500, la: 479526800, u: 100, brana: { x: 50, z: 30.5, s: -1 }, ohrada: [32, -20, 54, 8], tabula: [43, -25.5], rohoz: [44, 30.5], auto: [29, 31.5, 0.2], traktor: [16, 30, 1.9], gazda: [50, -25.6], kravy: [[37, -13], [43, -8], [49, -14], [38, -2], [48, -3]], telata: [[41, -14], [46, -10], [36, -7]], lampy: [[31, 9.5], [55, 9.5], [40, 25]] },
+  cer: { n: 'Cerový dvor', lo: 199300000, la: 482360000, u: 46, brana: { x: 21, z: 31, s: -1 }, ohrada: [-14, 38, 12, 60], tabula: [-8, -1.5], rohoz: [14, 31.5], auto: [-7, 16, 0.3], traktor: [-14, 18, 1.9], gazda: [0, -1.6], kravy: [[-9, 44], [-2, 48], [6, 43], [-7, 54], [5, 55]], telata: [[-4, 43], [2, 51], [-10, 49]], lampy: [[-15, 36.5], [13, 36.5], [-14, 14]] },
 };
 const VIDNO = 1300, LUDIA = 260, DREVO = 0x7a5b3c, KOV = 0x8d9396, BIELA = 0xf2f3f1, CERV = 0xc4231d, ZLTA = 0xf0c419, MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), SVIETI = new THREE.MeshBasicMaterial({ color: 0xffa11a, fog: false });
 
@@ -26,9 +28,9 @@ export function ohrada(b, [x0, z0, x1, z1], y, paska) {
 /** červeno-biela páska, medzi stĺpikmi trochu ovisnutá */
 function pas(b, A, B) { const n = 8, P = (i) => { const k = i / n; return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k - Math.sin(k * Math.PI) * 0.09, A[2] + (B[2] - A[2]) * k]; }; for (let i = 0; i < n; i++) { const p = P(i), q = P(i + 1); b.quad([p[0], p[1] - 0.04, p[2]], [q[0], q[1] - 0.04, q[2]], [q[0], q[1] + 0.04, q[2]], [p[0], p[1] + 0.04, p[2]], i % 2 ? BIELA : CERV); } }
 /** dvojkrídlová brána cez cestu, ktorá ide pozdĺž x; o = otvorenie 0 až 1 */
-export function brana(b, { x, z }, y, o, paska) {
+export function brana(b, { x, z, s: d = 1 }, y, o, paska) {
   const s = 3.1, h = y(x, z); for (const e of [-1, 1]) {
-    const Z = z + e * s, Y = y(x, Z); b.box(x, Y + 0.85, Z, 0.16, 1.9, 0.16, 0x4d5558).box(x, Y + 1.83, Z, 0.22, 0.06, 0.22, 0x3a4042); const a = o * 1.45, dx = Math.sin(a), dz = -e * Math.cos(a), K = (r, v) => [x + dx * r, h + v, Z + dz * r]; // krídlo sa otvára do dvora
+    const Z = z + e * s, Y = y(x, Z); b.box(x, Y + 0.85, Z, 0.16, 1.9, 0.16, 0x4d5558).box(x, Y + 1.83, Z, 0.22, 0.06, 0.22, 0x3a4042); const a = o * 1.45, dx = d * Math.sin(a), dz = -e * Math.cos(a), K = (r, v) => [x + dx * r, h + v, Z + dz * r]; // krídlo sa otvára do dvora, d = na ktorej strane x dvor je
     for (const v of [0.18, 1.55]) b.rod(K(0.1, v), K(s - 0.06, v), 0.03, KOV, 7); for (let r = 0.1; r < s; r += 0.246) b.rod(K(r, 0.18), K(r, 1.55), r < 0.2 || r > 2.9 ? 0.03 : 0.014, KOV, 6); b.rod(K(0.1, 0.18), K(s - 0.06, 1.55), 0.018, KOV, 6);
   }
   if (paska) for (const v of [0.75, 1.25]) pas(b, [x - 0.12, h + v, z - s], [x - 0.12, h + v, z + s]);

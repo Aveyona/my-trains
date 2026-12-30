@@ -4,6 +4,7 @@ import { OKRAJ } from './net.js';
 import { VR } from './upravy.js';
 import { Builder } from './build.js';
 import { navestiPrudu } from './napatie.js';
+import { chodba, jeBana } from './bana.js';
 import { tvarNav, jeAutoblok, vyskaSvetla, upozornovadla, SVETLA, ZHAS } from './navest-tvar.js';
 import { drotMat } from './drot.js';
 import { lampy } from './svetla.js';
@@ -140,7 +141,7 @@ export class World {
   navPri(X, Z, r) { const o = []; for (let a = Math.floor((X - r) / 8); a <= Math.floor((X + r) / 8); a++) for (let b = Math.floor((Z - r) / 8); b <= Math.floor((Z + r) / 8); b++) for (const n of this.navG.get(a + ',' + b) || []) if (Math.hypot(n.x - n.fz * n.o - X, n.z + n.fx * n.o - Z) < r) o.push(n); return o; }
 
   /** tabule Miesto zastavenia (src/zastavenie.js) pri načítaných hranách, každá hrana raz */
-  miestaZast(edges) { const D = zastavenia(), net = this.net; if (!D || !D.m) return; for (const e of edges) { if (this.zastH.has(e) || !D.m[e.i]) continue; this.zastH.add(e); for (const [m, d, v] of D.m[e.i]) { const s = net.zc(e.i, m), p = net.at(e.i, s); this.put(p.x, p.z, 'zn', { t: 'm', v, x: p.x, z: p.z, y: net.y(e.i, s), fx: p.tx * d, fz: p.tz * d }); } } }
+  miestaZast(edges) { const D = zastavenia(), net = this.net; if (!D || !D.m || net.podz) return; for (const e of edges || []) { if (this.zastH.has(e) || !D.m[e.i]) continue; this.zastH.add(e); for (const [m, d, v] of D.m[e.i]) { const s = net.zc(e.i, m), p = net.at(e.i, s); this.put(p.x, p.z, 'zn', { t: 'm', v, x: p.x, z: p.z, y: net.y(e.i, s), fx: p.tx * d, fz: p.tz * d }); } } }
   put(x, z, kind, v) {
     const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (this.robS && this.robS.k === k) this.zahod(); if (!this.pieces.has(k)) this.pieces.set(k, { runs: [], plats: [], blds: [], sigs: [], stops: [], decks: [], tubes: [], cross: [], zn: [] }); if (v) this.pieces.get(k)[kind].push(v); /* v = null: kus sa len postaví znova */
     const g = this.loaded.get(k); if (g) { this.dispose(g); this.loaded.delete(k); }
@@ -284,8 +285,9 @@ export class World {
     const SL = this.SL || []; this.SL = null;
     yield* voP('kolaje', function* (b) { for (const p of d.decks) { this.deck(b, p, ox, oz); yield; } for (const p of d.tubes) { this.tube(G, p, ox, oz); yield; } });
     yield* voP('stanice', function* (b, glow, glowN) { for (const p of d.plats) { this.platform(b, glowN, G, p, ox, oz); yield; } });
-    const upP = (v, y, fn) => voP(v, function* (b, glow, glowN) { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; yield* fn.call(this, b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
-    const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
+    const zdvih = (n, y) => { for (let j = n; j < this.LA.length; j++) { const q = this.LA[j]; q[1] += y; if (!q[4]) q[3] += y; } }; // lampy na budove idú do výšky s ňou
+    const upP = (v, y, fn) => voP(v, function* (b, glow, glowN) { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length, nl = this.LA.length; yield* fn.call(this, b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; zdvih(nl, y); });
+    const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length, nl = this.LA.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; zdvih(nl, y); });
     for (const x of d.blds) { yield; if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) yield* upP('stanice', x.y, function* (b, glow, glowN) { if (x.m) yield* this.predloha(glowN, G, x, ox, oz); else this.building(b, glowN, G, x, ox, oz); }); } yield;
     for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * (s.o || 2.36), s.z + s.fx * (s.o || 2.36), s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); yield; }
     for (const s of d.stops) this.obj('zarazadlo', s.x, s.z, s.y - 0.5, 1.6, 2); for (const [l, k] of [[d.decks, 'most'], [d.tubes, 'tunel']]) for (const q of l) { const p = this.net.at(q.e, (q.a + q.b) / 2); this.obj(k, p.x, p.z, this.net.y(q.e, (q.a + q.b) / 2) - 1.8, 2.6, k === 'most' ? 1.6 : 8, { dl: q.L }); }
@@ -303,6 +305,7 @@ export class World {
   }
 
   tube(G, d, ox, oz) { // tunel: klenba, steny a portál; pri dvojkoľajke spoločný priestor
+    if (jeBana(this.net.edges[d.e])) return chodba(this, G, d, ox, oz);
     const net = this.net, L = d.b - d.a, n = Math.max(1, Math.ceil(L / 12)), Q = [], m = net.at(d.e, (d.a + d.b) / 2), side = (s) => net.near(m.x - m.tz * s * 4.4, m.z + m.tx * s * 4.4, 3, d.e) < 2.4, A = [[0, 6.7], [1.4, 6.5], [2.5, 5.8], [3.1, 4.4], [3.3, 2.2], [3.3, -0.62]], O = [[0, 6.7], [2.5, 6.7]], b = new Builder(), pf = [...(side(-1) ? O : A)].reverse().map(([x, y]) => [-x, y]).concat((side(1) ? O : A).slice(1));
     for (let i = 0; i <= n; i++) { const s = d.a + L * i / n, p = net.at(d.e, s); Q.push({ x: p.x - ox, z: p.z - oz, y: net.y(d.e, s), rx: -p.tz, rz: p.tx, tx: p.tx, tz: p.tz }); }
     const at = (q, o, y, f = 0) => [q.x + q.rx * o + q.tx * f, q.y + y, q.z + q.rz * o + q.tz * f];
@@ -428,6 +431,7 @@ export class World {
   buffer(b, s, ox, oz, d = s.d ?? this.druhKonca(s)) { zarazadlo(b, s, ox, oz, d); }
   /** druh zarážadla podľa trate a nástupišťa v okolí */
   druhKonca(s) {
+    if (this.net.podz) return -1; // v bani má koniec koľaje vlastné zarážadlo (src/bana.js)
     const N = (o) => this.net.near(s.x + s.fx * o, s.z + s.fz * o, 6, s.id >> 1); if (N(0) < 1.9) return -1; /* koľaj v mape len nenadväzuje na susednú, zarážadlo by stálo v nej */ if (Math.min(N(1.4), N(2.8)) < 2.9) return 4;
     const nast = this.platforms.some((p) => p.rows.some((r) => Math.hypot(r[0] - s.x, r[1] - s.z) < 25)); return druhZarazadla({ hlavna: s.main, nast, a: s.id || 0, b: (s.id || 0) % 97 }); }
 

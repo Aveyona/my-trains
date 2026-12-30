@@ -67,7 +67,7 @@ Nič z toho nie je začaté.
 - Ktorý most je oceľový, je odhad: od 12 m, trať pod 120 km/h, každý druhý. V mape je takých 424 z 1 147 mostov od 12 m. Model mosta v hre je pre všetky rovnaký. Tlaková vlna v tuneli je tiež odhad.
 - Skúška: `tools/skusky/mosty-zvuk.cjs priečinok [km/h]`.
 
-**Brzdy (30. 12. 2026, čaká na vypočutie majiteľom):**
+**Brzdy (30. 12. 2026, majiteľ schválil):**
 - `src/brzdy-zvuk.js` (volá ho `Ruch.krok`): odbrzdenie ide vlakom od rušňa dozadu 180 m/s, každý vozeň vypustí vzduch raz a zo svojho miesta, najviac 14 vozidiel. V kabíne počuť len rušeň.
 - Staré brzdy (klátiky) klepnú, dlho syčia a pred zastavením pískajú, kotúčové syknú krátko a takmer nepískajú. Nákladné vozne syčia najdlhšie. Ktorý vozeň má kotúče, je odhad podľa klimatizácie (`kotuce()` vo `vozne.js`), pri rušňoch podľa `novaBdelost()`.
 - Pískanie má podľa nahrávok freesound.org 322886 (Vlatko Blažek, Chorvátsko) a 199535 (mlekoman) hlavný tón okolo 4 670 až 4 800 Hz a silnie až do zastavenia (`PISK` v `sound.js`). Syknutie je podľa 231711 (Schiphol). Slovenská nahrávka brzdenia sa nenašla. Pri štvrtine zastavení je pískanie takmer nepočuteľné, aby neobťažovalo (rozhodnutie vlákna).
@@ -139,7 +139,24 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Zvuky skúša sám pri hraní, dlhé skúšky nechce.
 - Pri viacerých možnostiach mu poslať krátku ukážku na vypočutie.
 
-## Kladivko vozmajstra (src/kladivko.js, čaká na vypočutie majiteľom)
+## Kladivko vozmajstra (src/kladivko.js, majiteľ schválil, vydať s pohybom vozmajstra)
 - `poklep('koleso' | 'klatik', brzdi)` vráti názov zvuku pre `hlasyL.daj(c, názov)`. Pohyb a výber miesta robia ĽUDIA.
 - Podľa meraní: tóny kolesa 450, 1 090, 1 900 až 2 000 a 2 380 Hz (správa FRA o akustickej skúške kolies), náraz podľa freesound 219627 (CC0, úder do železného venca kolesa). Nahrávka z hry sa nepoužíva, zvuk sa počíta.
 - Odhad: dĺžka doznievania kolesa pod vozňom, umlčanie pritlačeným klátikom, celý zvuk klátika.
+
+## Ozvena húkačky, stanica a noc (30. 12. 2026, majiteľ schválil)
+- `src/ozvena.js`: odrazy podľa výšok krajiny do 1,1 km, lesa a domov (najviac 4, úsporný zvuk 2), doznievanie údolia. Spoločná ozvena krajiny v `src/sound.js` sa podľa toho stíši (`snd.kra`). Doznievanie podľa freesound 332072 a 195727.
+- `src/stanica-zvuky.js`: píšťalka pri odchode osobného vlaku (cudzí vlak v stanici do 170 m namiesto zahúkania), klapková tabuľa a posun vo veľkých staniciach, staničné hodiny, v noci bzučanie osvetlenia. Podľa freesound 466839 a 23025.
+- `src/nocne-zvuky.js`: sova lesná, slávik a žaby na jar, psy v dedine, vzdialený vlak, hukot mesta. Podľa freesound 63220, 454842, 97603, 188619 a 519272.
+- Všetko sa počíta, nahrávky v hre nie sú. Tri moduly spúšťa `krok` v `src/ruch.js`.
+- Odhad: sila odrazov, ktoré stanice majú klapkovú tabuľu (všetky so štyrmi a viac nástupišťami), ako často sa zvuky ozvú.
+
+## Zvuk po kúpe vozidla (src/kupa-zvuk.js, majiteľ schválil)
+- Depo volá `snd.kupa({ rad, rusen, dojazd, spolu })` na začiatku animácie a `snd.kupaStop()` pri preskočení. Zvuk hrá `depo()` v `src/ruch.js` s ozvenou haly.
+- Zvonkohra je v tónine húkačky daného radu. Celý zvuk je vymyslený, nie podľa nahrávky, len húkačka je tá z hry.
+
+## Parný rušeň 320.2 a kanón (src/para.js, src/delo.js, čaká na vypočutie majiteľom)
+- Rušeň pozná podľa id 3202 (`para` v src/hlasy.js), výfuky idú z rýchlosti: 4 na otáčku, koleso 1 040 mm. Ak `snd.update` dostane `uhol: S.wheel`, sedia s kolesom aj s oblakmi z komína (src/kotol.js). `snd.para.posl` je čas posledného naplánovaného výfuku (na dym).
+- Injektor, prikladanie a poistný ventil si robí sám (`snd.para.auto`), dajú sa aj zavolať: `injektor()`, `lopata()`, `ventil()`. Húkačka je parná píšťala cez obvyklé `snd.horn`.
+- Kanón: `snd.nabitie()` (1,3 s) a `snd.vystrel({ d, smer, vpred, dnu })`, d = vzdialenosť v metroch, nad 250 m znie ako vzdialený. Ozvenu dá krajina.
+- Namerané: priebeh a farba výfuku (freesound 321180, 125211, 453192), státie (752568), píšťala 835 a 906 Hz (453192, 321180), delo (654077, 415293). Odhad: že 320.2 a 37 mm kanón zneli rovnako, pumpa, injektor, prikladanie a nabíjanie.

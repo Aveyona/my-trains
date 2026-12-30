@@ -1,6 +1,6 @@
 <?php
 // Vlastné depá hráčov na serveri: kúpa, stavanie, zľava na opravy, denný príjem a predaj. php tools/skusky/pozemky.php
-require __DIR__ . '/server-zaklad.php';
+require __DIR__ . '/server-zaklad.php'; if ( ! function_exists( 'mytn_znacky' ) ) { function mytn_znacky() { return array(); } function mytn_znacky_len_moje( $u, $d ) { return $d; } }
 $wpdb->query( 'CREATE UNIQUE INDEX u1 ON wp_mytn_pozemky (poz)' );
 $wpdb->query( 'CREATE UNIQUE INDEX u2 ON wp_mytn_pozemky (user_id, druh)' );
 if ( ! function_exists( 'user_can' ) ) { function user_can() { return false; } }
@@ -44,6 +44,13 @@ over( 'predané vozidlo zmizne', array(), mytn_poz_vsetky()[1]['o'][2][4] );
 $v = (int) round( ( 40000 + 25000 + 8000 + 6000 + 2000 ) * 0.7 );
 $r = $P( array( 'akcia' => 'predaj', 'cena' => $v ) );
 over( 'predaj', array( null, 18600 + $v ), is_string( $r ) ? $r : array( $r['ja'], $ma() ) );
+$bu = array( mytn_bunker_ma( 1 ), mytn_bunker_ma( 0 ) ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 300000 WHERE user_id = 1' );
+$P( array( 'akcia' => 'kup', 'poz' => 'TT1', 'nazov' => 'Depo', 'cena' => 40000 ) ); $BU = array( 't' => 'bunker', 'x' => 0, 'z' => 0, 'r' => 0 );
+over( 'dva bunkre nejdú', true, is_string( $P( array( 'akcia' => 'uloz', 'rev' => 1, 'cena' => 300000, 'o' => array( $BU, array( 'x' => 25 ) + $BU ) ) ) ) );
+$r = $P( array( 'akcia' => 'uloz', 'rev' => 1, 'cena' => 150000, 'o' => array( $BU ) ) ); over( 'bez pancierového vlaku sa bunker nekúpi', array( true, 260000, array( 'bunker' ) ), array( is_string( $r ) && false !== strpos( $r, 'pancierový vlak' ), $ma(), mytn_poz_zamknute( 1 ) ) );
+$wpdb->insert( 'wp_mytn_garaz', array( 'user_id' => 1, 'rusen' => 1, 'typ' => '3202', 'data' => '{}' ) ); over( 's vlakom je odomknutý', array(), mytn_poz_zamknute( 1 ) );
+$r = $P( array( 'akcia' => 'uloz', 'rev' => 1, 'cena' => 150000, 'o' => array( $BU ) ) ); over( 'bunker: pred kúpou nie, po kúpe áno, aj cez partnera', array( array( false, false ), 110000, true, true, false ), is_string( $r ) ? $r : array( $bu, $ma(), mytn_bunker_ma( 1 ), mytn_bunker_ma( 2, 1 ), mytn_bunker_ma( 2 ) ) );
+$r = $P( array( 'akcia' => 'uloz', 'rev' => 2, 'cena' => -105000, 'o' => array() ) ); over( 'po zbúraní sa zamkne a vráti 70 %', array( 215000, false ), is_string( $r ) ? $r : array( $ma(), mytn_bunker_ma( 1 ) ) );
 update_option( 'mytn_pozemky_nast', array( 'stavat' => 0 ) );
 over( 'vypnuté', true, str_contains( $P( array( 'akcia' => 'kup' ) ), 'vypnuté' ) );
 exit( $zle ? 1 : 0 );

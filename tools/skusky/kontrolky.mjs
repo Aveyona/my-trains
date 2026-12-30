@@ -20,7 +20,7 @@ const { mkdirSync } = await import('node:fs'); if (kam) mkdirSync(kam, { recursi
 await g.evaluate(() => { window.requestAnimationFrame = () => 0; });
 const V = await g.evaluate(() => MYTN.RUSNE.map((r) => String(r.id))), m = /^(\d+)\/(\d+)$/.exec(ids), zoz = ids === 'vsetky' ? V : m ? V.filter((_, i) => i % +m[2] === m[1] - 1) : ids.split(',');
 for (const id of zoz) {
-  await g.evaluate((id) => { MYTN.S.run = false; const a = document.querySelector('[data-m=rusen]'); a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); }, id); await g.waitForFunction('MYTN.S.ready', null, { timeout: 60000, polling: 100 });
+  await g.evaluate((id) => { MYTN.S.run = false; const a = document.querySelector('[data-m=rusen]'); if (![...a.options].some((o) => o.value === id)) a.add(new Option(id, id)); /* aj vozidlá, ktoré sa dajú len získať */ a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); }, id); await g.waitForFunction('MYTN.S.ready', null, { timeout: 60000, polling: 100 });
   const v = await g.evaluate(async () => {
     const M = MYTN, S = M.S, X = [], T = M.stierace.T; document.querySelector('[data-m=go]').click(); await new Promise((r) => setTimeout(r, 60)); M.start.zrus(); const h = document.querySelector('.mt-help'); if (h) h.hidden = true;
     const q = M.prv, p = M.prist, toast = () => document.querySelector('.mt-toast').textContent, el = M.spec().electric; S.view = 0; S.sit = S.sit < 0 ? 0 : S.sit; M.setHour(1); S.brake = 0; S.cyl = 0; S.v = 0; S.riad = 1; S.hv = true;

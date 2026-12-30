@@ -28,7 +28,7 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 20 => 'misie-drezina.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 20 => 'misie-drezina.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
@@ -47,12 +47,20 @@ add_action( 'init', function () {
 		$z = json_decode( (string) file_get_contents( MYTN_DIR . 'data/' . $f ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( is_array( $z ) ) {
 			$var          = (array) ( $z['var'] ?? array() );
+			$pri          = (array) ( $z['pridaj'] ?? array() );
 			$z            = mytn_misie_clean( $z );
 			$o['hlavne'] += $z['hlavne'];
 			$o['bocne']  += $z['bocne'];
 			foreach ( $var as $id => $l ) { // variácie k misii, ktorá už je uložená; ostatné jej nastavenie sa nemení
 				if ( isset( $o['hlavne'][ $id ] ) && empty( $o['hlavne'][ $id ]['var'] ) ) {
 					$o['hlavne'][ $id ]['var'] = mytn_var_clean( $l, $o['hlavne'][ $id ]['druh'] );
+				}
+			}
+			foreach ( $pri as $id => $l ) { // ďalšie variácie k tým, ktoré misia už má
+				if ( isset( $o['hlavne'][ $id ] ) ) {
+					$ma                        = (array) ( $o['hlavne'][ $id ]['var'] ?? array() );
+					$l                         = mytn_var_clean( $l, $o['hlavne'][ $id ]['druh'] );
+					$o['hlavne'][ $id ]['var'] = array_merge( $ma, array_values( array_filter( $l, fn( $v ) => ! in_array( $v['n'], array_column( $ma, 'n' ), true ) ) ) );
 				}
 			}
 		}
@@ -343,9 +351,14 @@ function mytn_udalost_def( $k ) {
 	return empty( $m['zap'] ) ? null : array( (int) $m['xp'], (int) $m['eur'], (int) $m['body'], max( 5, ( $m['dalej'] ? (int) $m['dalej']['stoj'] : (int) $m['stoj'] ) - 2 ), ! $z, (int) $m['uroven'] );
 }
 
+/** Hlavné misie, ktoré sa dajú hrať: uložené v administrácii a misie dňa (includes/misie-dna.php). Na ukladanie nastavenia slúži mytn_misie_moje(). */
+function mytn_misie_hlavne() {
+	return mytn_misie_moje()['hlavne'] + ( function_exists( 'mytn_dna_platne' ) ? mytn_dna_platne() : array() );
+}
+
 /** Úlohy, ktoré má hráč v misii s krokmi splniť: poradie v misii => kľúč úlohy. Prázdne = misia kroky nemá. */
 function mytn_misia_kroky( $d ) {
-	$m = empty( $d['vl'] ) ? null : ( mytn_misie_moje()['hlavne'][ $d['vl'] ] ?? null );
+	$m = empty( $d['vl'] ) ? null : ( mytn_misie_hlavne()[ $d['vl'] ] ?? null );
 	return empty( $m['kroky'] ) ? array() : array_filter( mytn_hlavna_var( $m, (int) ( $d['va'] ?? 0 ) )['bocne'], fn( $k ) => mytn_udalost_def( $k ) && ! ( 'lahka' === ( $d['ob'] ?? '' ) && in_array( $k, MYTN_PREKAZKY, true ) ) );
 }
 
@@ -366,7 +379,7 @@ function mytn_misia_krok( $uid, $typ ) {
 function mytn_hlavne_hotove( $uid ) {
 	global $wpdb;
 	$o = array();
-	if ( $uid && array_filter( mytn_misie_moje()['hlavne'], fn( $m ) => 'vzdy' !== $m['opak'] ) ) {
+	if ( $uid && array_filter( mytn_misie_hlavne(), fn( $m ) => 'vzdy' !== $m['opak'] ) ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND data LIKE %s ORDER BY id", $uid, '%"vl":"%' ) ) as $r ) { // phpcs:ignore WordPress.DB
 			$d = json_decode( $r->data, true );
 			if ( ! empty( $d['vl'] ) ) {
@@ -384,7 +397,7 @@ function mytn_hlavna_volna( $m, $kedy ) {
 
 /** Overí prijatie vlastnej hlavnej misie; vráti misiu alebo WP_Error. */
 function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
-	$m  = mytn_misie_moje()['hlavne'][ $id ] ?? null;
+	$m  = mytn_misie_hlavne()[ $id ] ?? null;
 	$zl = fn( $t ) => new WP_Error( 'misia', $t, array( 'status' => 409 ) );
 	$m  = $m && $va && ! isset( $m['var'][ $va - 1 ] ) ? null : ( $m ? mytn_hlavna_var( $m, $va ) : null );
 	if ( ! $m || empty( $m['zap'] ) || $m['druh'] !== $druh || ( $m['zac'] && mytn_stanica_index( $m['zac'] ) !== $z ) || ( $m['ciel'] && mytn_stanica_index( $m['ciel'] ) !== $c ) || ( ! $m['ciel'] && ( $km < $m['kmod'] * 0.45 || $km > $m['kmdo'] * 1.4 ) ) ) {
@@ -423,12 +436,13 @@ function mytn_var_posledne( $uid ) {
 /** Nastavenie pre hru: bez vypnutých hlavných misií, so splnenými misiami hráča. */
 function mytn_misie_cfg() {
 	$o = mytn_misie_moje();
-	$h = mytn_hlavne_hotove( get_current_user_id() );
 	$l = array();
-	foreach ( $o['hlavne'] as $k => $m ) {
+	$D = function_exists( 'mytn_dna_dnes' ) ? mytn_dna_dnes() : array(); // misie dňa
+	$h = mytn_hlavne_hotove( get_current_user_id() );
+	foreach ( $o['hlavne'] + $D as $k => $m ) {
 		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( get_current_user_id(), (string) $k ) : '', get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
 			$l[] = array( 'id' => (string) $k, 'eur' => (int) apply_filters( 'mytn_misia_eur', (int) $m['eur'], get_current_user_id(), (string) $k ) ) + $m;
 		}
 	}
-	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ), 'drez' => mytn_drez_cfg( get_current_user_id() ) );
+	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ), 'drez' => mytn_drez_cfg( get_current_user_id() ), 'bm' => mytn_bm_cfg( get_current_user_id() ) );
 }

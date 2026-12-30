@@ -60,7 +60,7 @@ function mytn_hav_previnenia( $u, $ai, $typ, $druhy ) {
 		$p( 3, 'odišiel zo stanice bez povolenia' );
 	}
 	if ( $u['naraza'] && 'zozadu' === $typ && ! $druhy['cuval'] ) {
-		$p( $u['vystraha'] >= 12 || $u['stalPred'] ? 3 : 1, 'odstavené vozne' === ( $druhy['cislo'] ?? '' ) ? 'narazil do odstavených vozňov' : 'narazil do vlaku pred sebou' );
+		$p( $u['vystraha'] >= 12 || $u['stalPred'] ? 3 : 1, 'zarážadlo' === ( $druhy['cislo'] ?? '' ) ? 'nezastavil pred zarážadlom' : ( 'odstavené vozne' === ( $druhy['cislo'] ?? '' ) ? 'narazil do odstavených vozňov' : 'narazil do vlaku pred sebou' ) );
 	}
 	if ( $u['vystraha'] >= 12 && ! $u['brzdil'] && $u['v'] > 1 ) {
 		$p( 2, 'napriek výstrahe nebrzdil' );
@@ -88,8 +88,29 @@ function mytn_hav_casto( $co, $uid, $n ) {
 	return false;
 }
 
+/** Ako vlak po náraze leží: ktorým koncom narazil, na ktorú stranu vybočil a ako silno ho náraz zasiahol. */
+function mytn_hav_stav( $s ) {
+	$s = is_array( $s ) ? $s : array();
+	$o = array( 'zad' => ! empty( $s['zad'] ), 'strana' => (int) ( $s['strana'] ?? 1 ) < 0 ? -1 : 1 );
+	return isset( $s['s'] ) && is_numeric( $s['s'] ) ? $o + array( 's' => round( max( 0.3, min( 1, (float) $s['s'] ) ), 2 ) ) : $o;
+}
+
 /** Hlásenie havárie od hráča. $svedok = zrážku videl server sám (rozhodca), inak tvrdenia o druhom hráčovi platia, až keď ich potvrdí server alebo on sám. */
 function mytn_hav_nahlas( $uid, $in, $now, $svedok = false ) {
+	global $wpdb;
+	// jeden zámok na dvojicu hráčov: keď nehodu nahlásia obaja naraz, druhý počká a pridá sa k prvému záznamu
+	$iny = $in['z']['iny'] ?? null;
+	$iny = 'hrac' === ( $iny['typ'] ?? '' ) ? (int) ( $iny['id'] ?? 0 ) : 0;
+	$zam = 'mytn_hav_' . min( (int) $uid, $iny ) . '_' . max( (int) $uid, $iny );
+	if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $zam ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'havaria', 'Skús to znova.', array( 'status' => 409 ) ); // hra hlásenie zopakuje sama
+	}
+	$r = mytn_hav_nahlas_zapis( $uid, $in, $now, $svedok );
+	$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $zam ) ); // phpcs:ignore WordPress.DB
+	return $r;
+}
+
+function mytn_hav_nahlas_zapis( $uid, $in, $now, $svedok ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_havarie';
 	$z = is_array( $in['z'] ?? null ) ? $in['z'] : array();
@@ -120,7 +141,7 @@ function mytn_hav_nahlas( $uid, $in, $now, $svedok = false ) {
 		$gvd = 0; // zrušiť sa dá len vlak, ktorý hráč naozaj vedie
 	}
 	$st   = array();
-	foreach ( array( 'h' . $uid => array( 'zad' => ! empty( $z['zad'] ), 'strana' => (int) ( $z['strana'] ?? 1 ) < 0 ? -1 : 1 ) ) as $k => $v ) {
+	foreach ( array( 'h' . $uid => mytn_hav_stav( $z ) ) as $k => $v ) {
 		$st[ $k ] = $v;
 	}
 	// misia hráča končí haváriou
@@ -128,6 +149,9 @@ function mytn_hav_nahlas( $uid, $in, $now, $svedok = false ) {
 
 	if ( $druh ) { // druhý hráč už tú istú zrážku nahlásil
 		$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE a = %d AND b = %d AND cas > %d AND stav = 'nova' ORDER BY id DESC LIMIT 1", $druh, $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
+		if ( $r && $svedok ) {
+			return array( 'id' => (int) $r->id ); // hráč bol rýchlejší než rozhodca, vlastné hlásenie druhého ešte príde
+		}
 		if ( $r ) {
 			$d            = json_decode( $r->data, true );
 			$d['hraci'][1] = $ja + array( 'hlasil' => true );
@@ -197,7 +221,7 @@ function mytn_hav_nahlas( $uid, $in, $now, $svedok = false ) {
 	} else {
 		$d['ai'] = $ini;
 		if ( $aig && is_array( $z['stav'][ $aig ] ?? null ) ) {
-			$d['stav'][ $aig ] = array( 'zad' => ! empty( $z['stav'][ $aig ]['zad'] ), 'strana' => (int) ( $z['stav'][ $aig ]['strana'] ?? 1 ) < 0 ? -1 : 1 );
+			$d['stav'][ $aig ] = mytn_hav_stav( $z['stav'][ $aig ] );
 		}
 	}
 	$wpdb->insert( $t, array( 'cas' => $now, 'a' => $uid, 'b' => $druh, 'data' => wp_json_encode( $d, JSON_UNESCAPED_UNICODE ) ), array( '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
@@ -234,7 +258,7 @@ function mytn_hav_odst( $o, $uid, $x, $y ) {
 			return null;
 		}
 	}
-	return array( array( 'kod' => $id ? 'v' . $id : mb_substr( preg_replace( '/[^a-z0-9-]/', '', (string) ( $o['kod'] ?? '' ) ), 0, 30 ), 'poz' => array_intersect_key( $p, array_flip( array( 'e', 's', 'd', 'x', 'y', 'P', 'voz', 'nl' ) ) ), 'zad' => ! empty( $o['zad'] ), 'strana' => (int) ( $o['strana'] ?? 1 ) < 0 ? -1 : 1 ), $maj );
+	return array( array( 'kod' => $id ? 'v' . $id : mb_substr( preg_replace( '/[^a-z0-9-]/', '', (string) ( $o['kod'] ?? '' ) ), 0, 30 ), 'poz' => array_intersect_key( $p, array_flip( array( 'e', 's', 'd', 'x', 'y', 'P', 'voz', 'nl' ) ) ), ) + mytn_hav_stav( $o ), $maj );
 }
 
 /** Nehoda automatického vlaku: narazil do odstavených vozňov, do iného automatického vlaku alebo do vraku. Hlási ju hráč, ktorý je pri nej. */
@@ -259,7 +283,7 @@ function mytn_hav_ai( $uid, $z, $now ) {
 		}
 		$vl[]      = $id;
 		$tp[ $id ] = (int) min( $now, max( $now - 1200000, (int) ( $z['tp'][ $id ] ?? $now ) ) );
-		$st[ $id ] = array( 'zad' => ! empty( $z['stav'][ $id ]['zad'] ), 'strana' => (int) ( $z['stav'][ $id ]['strana'] ?? 1 ) < 0 ? -1 : 1 );
+		$st[ $id ] = mytn_hav_stav( $z['stav'][ $id ] ?? null );
 	}
 	if ( ! $vl ) {
 		return new WP_Error( 'havaria', 'Taký vlak dnes nejazdí.', array( 'status' => 400 ) );
@@ -466,7 +490,7 @@ function mytn_hav_vysetri( $uid, $id, $now ) {
 		$d['verdikt'] = $tx;
 		$d['podpis']  = $po;
 		if ( 1 === $wpdb->query( $wpdb->prepare( "UPDATE $t SET stav = 'hotova', data = %s WHERE id = %d AND stav = 'vysetruje'", wp_json_encode( $d, JSON_UNESCAPED_UNICODE ), $id ) ) ) { // phpcs:ignore WordPress.DB
-			mytn_hav_zapis( (int) $r->a, $v[0], $id, $hr[0]['cervena'], $now );
+			mytn_hav_zapis( (int) $r->a, $v[0], $id, $hr[0]['cervena'], $now, 'zarážadlo' === ( $d['ai']['cislo'] ?? '' ) ? 'zarazadlo' : 'vlak' );
 			if ( $r->b && empty( $ne ) ) {
 				mytn_hav_zapis( (int) $r->b, $v[1], $id, $hr[1]['cervena'], $now );
 			}
@@ -487,13 +511,13 @@ function mytn_hav_text( $a, $b, $v, $da, $db ) {
 }
 
 /** Zápis do profilu, vinník dostane aj trest (includes/tresty.php). */
-function mytn_hav_zapis( $uid, $vinny, $id, $stoj, $now ) {
+function mytn_hav_zapis( $uid, $vinny, $id, $stoj, $now, $co = 'vlak' ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
 	mytn_profil_zaloz( $uid );
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d WHERE user_id = %d", $vinny ? 1 : 0, $uid ) ); // phpcs:ignore WordPress.DB
 	if ( $vinny ) {
-		mytn_potrestaj( $uid, 'vlak', false, ! empty( $stoj ), $now, (int) $id );
+		mytn_potrestaj( $uid, $co, false, ! empty( $stoj ), $now, (int) $id );
 	}
 }
 

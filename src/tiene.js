@@ -1,6 +1,7 @@
 // Tiene slnka. Normálne sú v troch pásmach (jemné pri kamere, hrubšie ďalej) a okraj tieňa sa rozostruje so vzdialenosťou od predmetu ako v skutočnosti;
 // nízke sú jedna jednoduchá mapa. Pásma sú pomocné svetlá bez jasu, ich mapy číta prvé svetlo (slnko) cez upravené časti shaderov three.js.
 import * as THREE from 'three';
+import { oci } from './lenive.js';
 
 const DALEKO = 700, SLNKO = 0.0125; // hĺbka tieňovej kamery v m; koľko metrov rozostrenia pripadne na meter vzdialenosti predmetu od tieňa
 const C = THREE.ShaderChunk;
@@ -87,7 +88,7 @@ export class Tiene {
   get zap() { return this.P.length > 0; }
   /** každý snímok: pásma idú s kamerou po celých bodoch mapy, aby sa okraje nechveli; vonku = pohľad na vlak zvonka */
   krok(cam, dir, vonku) {
-    if (!this.P.length) return; const { v, r, u } = this, f = cam.getWorldDirection(this.f).setY(0).normalize(); r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); const t = performance.now(), D = vonku ? VONKU : DNU, m = this.mesiac ? 2.4 : 1; /* slabé tiene od mesiaca stačí obnovovať redšie */ let raz = false; // najviac jedno vzdialené pásmo v jednej snímke, inak by každá ôsma bola dvakrát dlhšia
+    if (!this.P.length) return; oci(cam); const { v, r, u } = this, f = cam.getWorldDirection(this.f).setY(0).normalize(); r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); const t = performance.now(), D = vonku ? VONKU : DNU, m = this.mesiac ? 2.4 : 1; /* slabé tiene od mesiaca stačí obnovovať redšie */ let raz = false; // najviac jedno vzdialené pásmo v jednej snímke, inak by každá ôsma bola dvakrát dlhšia
     this.P.forEach((p, i) => {
       const l = this.L[i], s = l.shadow; s.intensity = this.sila; if (this.sila <= 0) return; if (s.map && p.cas && t - p.cas < D[i] * m * (this.setri && i ? 2 : 1) - 2) return; if (i && s.map) { if (raz && t - p.cas < D[i] * m * 2) return; raz = true; } p.cas = t; /* podľa času, nie podľa snímok: pri 120 FPS netreba tiene kresliť štyrikrát častejšie ako pri 30 */
       v.copy(cam.position).addScaledVector(f, p.h * 0.62); v.y -= 2; const a = Math.round(v.dot(r) / p.t) * p.t, b = Math.round(v.dot(u) / p.t) * p.t, c = Math.round(v.dot(dir)); l.target.position.copy(r).multiplyScalar(a).addScaledVector(u, b).addScaledVector(dir, c); l.position.copy(dir).multiplyScalar(p.d / 2).add(l.target.position); l.updateMatrixWorld(); l.target.updateMatrixWorld(); s.needsUpdate = true;

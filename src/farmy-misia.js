@@ -8,38 +8,53 @@ import { efekty } from './efekty.js';
 import { nastavHlavne } from './misie-moje.js';
 import { nastavMisieStanic } from './misie-stanic.js';
 import { suma } from './misie.js';
+import { povolFarmu } from './spolocne.js';
 import { OBLEK, kapucna } from './farmy.js';
 
-/** plne = vezie zapečatený náklad: pečate, rampa, bez rýchlobrzdy a státia pri ľuďoch; cas = misia na čas */
-const MISIE = { hfarma1: {}, hfarma2: { plne: 1 }, hfarma3: { plne: 1 } };
-export const PECATE = 4, RAMPA = 60, RYCH = 10, NAK = { pecat: 25, rampa: 25, uloha: 25, brzda: 10, stanica: 10 }, STOJ = 25;
+/** plne = vezie zapečatený náklad: pečate, rampa, bez rýchlobrzdy a státia pri ľuďoch; hladko = krehký alebo živý náklad, bez rýchlobrzdy; dvaja = hrá sa s veterinárom;
+ * pred = čo veterinár urobí pred odchodom; cas = limit v minútach (rovnaký je v includes/farmy.php) */
+const MISIE = { hfarma1: {}, hfarma2: { plne: 1 }, hfarma3: { plne: 1 }, hfarma4: { dvaja: 1, hladko: 'box s vakcínou' }, hfarma5: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma6: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma7: { dvaja: 1, cas: 45 }, hfarma8: { dvaja: 1, cas: 80, pred: 'vzorky', hladko: 'box so vzorkami' }, hfarma9: { dvaja: 1, cas: 155, pred: 'stado', hladko: 'stádo' } };
+const PRED = { pecat: ['Veterinár kontroluje pečate', 'pečate na kontajneroch', 'kontroly pečatí'], vzorky: ['Veterinár odoberá vzorky', 'vzorky', 'vzoriek'], stado: ['Veterinár kontroluje stádo', 'zvieratá pred cestou', 'kontroly stáda'] };
+export const PECATE = 4, RAMPA = 60, RYCH = 10, NAK = { pecat: 25, rampa: 25, uloha: 25, brzda: 10, stanica: 10, cas: 5 }, STOJ = 25;
+const hod = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${m / 60 | 0} h ${m % 60} min` : `${m} min`; };
 const TOLER = 15, KLUC = 'mytn-nakaza', MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 
 /** misia farmy bez časového limitu: meškanie sa pri nej neráta */
 export const bezCasu = (m) => !!(m && MISIE[m.vl] && !MISIE[m.vl].cas);
+/** limit misie na čas v ms, inak 0 */
+export const limitMisie = (m) => ((m && MISIE[m.vl] && MISIE[m.vl].cas) || 0) * 60000;
+/** hráč má v ponuke misie farmy pre dvoch, môže niekoho pozvať ako veterinára */
+export const maFarmuDvaja = (hlavne) => (hlavne || []).some((m) => MISIE[m.id] && MISIE[m.id].dvaja);
 /** ukazovateľ nákazy; n = 0 až 100 */
 export const nakazaHtml = (n) => `<div class="boc nak${n >= 50 ? ' zle' : ''}"><b>Nákaza ${n} zo 100</b><i role="img" aria-label="Nákaza ${n} zo 100"><b style="width:${n}%"></b></i>${n ? `<span>${n >= 50 ? 'Odmena je už len polovičná. Pri 100 misia končí.' : 'Od 50 bude odmena len polovičná.'}</span>` : ''}</div>`;
 /** odsek na kartu v cieli; r = odpoveď servera */
 export function farmaKarta(r, e) {
   const f = r.farma, zo = r.farmy ? `<p class="nova">Tvoje zachránené farmy dnes zarobili ${suma(r.farmy)}, už ich máš na účte.</p>` : ''; if (!f) return zo;
-  return `${f.zach ? `<h3>${e(f.n)} je zachránená!</h3><p class="nova">Splnil si všetky misie. Kravy sú späť na pastve a farma ti bude zarábať ${suma(f.prijem)} každý deň, keď dokončíš jazdu.</p>` : `<p class="nova">${e(f.n)}: ${f.ma} z ${f.z} misií.${f.ma < f.z ? ' Ďalšia misia sa odomkla.' : ''}</p>`}<p>Nákaza na konci: ${f.nak} zo 100.${f.pol ? ' Preto je odmena polovičná.' : ''}</p>${zo}`;
+  return `${f.zach ? `<h3>${e(f.n)} je zachránená!</h3><p class="nova">Splnil si všetky misie. Kravy sú späť na pastve a farma ti bude zarábať ${suma(f.prijem)} každý deň, keď dokončíš jazdu.</p>` : `<p class="nova">${e(f.n)}: ${f.ma} z ${f.z} misií.${f.sam ? '' : f.ma < f.z ? ' Ďalšia misia sa odomkla.' : ''}</p>`}${f.dar ? `<p class="nova">Zachránil si všetky farmy na juhu! Dostávaš odznak Záchranca fariem a ${suma(f.dar)} navyše.</p>` : ''}${f.sam ? '<p><b>Misia sa farme nezapočítala</b>, veterinár s tebou neprišiel do cieľa alebo neurobil žiadnu úlohu. Odmena je polovičná.</p>' : ''}<p>Nákaza na konci: ${f.nak} zo 100.${f.po ? ' Prišiel si po termíne, odmena je polovičná.' : f.pol && !f.sam ? ' Preto je odmena polovičná.' : ''}</p>${zo}`;
 }
 /** po kúpe farmy alebo splnení misie: nová ponuka misií a stav farmy v krajine; krajina = Farmy z farmy.js */
-export function farmaZmena(f, krajina) { if (!f) return; if (f.misie) nastavHlavne(f.misie); nastavMisieStanic(f.misieStanic); if (krajina) krajina.nastav(f.farmy && !Array.isArray(f.farmy) ? f.farmy : f.hra); }
+export function farmaZmena(f, krajina) { if (!f) return; if (f.misie) { nastavHlavne(f.misie); povolFarmu(maFarmuDvaja(f.misie)); } nastavMisieStanic(f.misieStanic); if (krajina) krajina.nastav(f.farmy && !Array.isArray(f.farmy) ? f.farmy : f.hra); }
 
 /** rám s tryskami po stranách koľaje, hore otvorený, aby neprekážal troleju; koľaj ide pozdĺž z */
 export function rampa(b) { for (const s of [-1, 1]) { b.box(s * 2.35, 0.1, 0, 0.4, 0.5, 3.2, 0x8a8f90); for (const z of [-1.3, 0, 1.3]) { b.rod([s * 2.35, 0, z], [s * 2.35, 4.1, z], 0.05, 0x2b6cab, 9); for (let v = 0.8; v < 4.1; v += 0.65) b.rod([s * 2.35, v, z], [s * 2.12, v, z], 0.028, 0xf0c419, 7); } for (const v of [0.6, 4.1]) b.rod([s * 2.35, v, -1.3], [s * 2.35, v, 1.3], 0.05, 0x2b6cab, 9); b.box(s * 2.35, 1.35, -1.42, 0.5, 0.5, 0.03, 0xf4f4ee).box(s * 2.35, 1.35, -1.44, 0.4, 0.1, 0.01, 0xc4231d); } return b; }
 
 export class FarmaMisia {
-  /** h = { S, I, online(), volby, snd, toast, esc, net, scene, ces, vlak, dlzka(), radio(kto, text), udal(), nav(), ine(), krajina } */
+  /** h = { S, I, spol() → Spolocne, online(), volby, snd, toast, esc, net, scene, ces, vlak, dlzka(), radio(kto, text), udal(), nav(), ine(), krajina } */
   constructor(h) { this.h = h; this.id = 0; this.t = 0; this.C = []; this.tab = []; }
   get m() { const o = this.h.online(), c = o && o.cp, m = c && !c.hotovo && c.misia; return this.h.S.online && m && MISIE[m.vl] ? m : null; }
   /** do požiadavky na dokončenie */
   telo(m) { const p = this.posl; return m && MISIE[m.vl] ? { nak: p && p.id === m.id ? p.n : 50 } : {}; }
-  html() { const m = this.m; return m && this.id === m.id ? nakazaHtml(this.n) : ''; }
-  uloz() { this.posl = { id: this.id, n: this.n }; /* odosiela sa až v cieli, keď už misia v hre nebeží */ try { sessionStorage.setItem(KLUC, JSON.stringify({ id: this.id, n: this.n, f: this.f === 'jazda' ? 'jazda' : 'pecat', u: [...this.U] })); } catch { /* bez úložiska sa po obnovení stránky začína od nuly */ } }
+  html() { const m = this.m; if (!m || this.id !== m.id) return ''; const z = this.zostava(); return (z === null ? '' : `<div class="boc${z < 0 ? ' zle' : ''}"><b>${z < 0 ? 'Po termíne' : 'Do termínu ostáva'} ${hod(Math.abs(z))}</b>${z < 0 ? `<span>Odmena je už polovičná a každú minútu pribudne nákaza ${NAK.cas}.</span>` : ''}</div>`) + nakazaHtml(this.n); }
+  /** ms do termínu misie na čas, null = bez limitu; čakanie na signál, križovanie a nakládku sa neráta */
+  zostava() { const o = this.h.online(), c = o && o.cp; if (!c || !this.M || !this.M.cas || !c.body.length) return null; return c.body[c.body.length - 1].pr + (c.cakal || 0) + (c.kriz || 0) + (c.nakl || 0) - Date.now(); }
+  /** pred odchodom sa čaká na veterinára (vlak stojí) */
+  get predVet() { return !!(this.id && this.M.dvaja && this.f === 'pecat'); }
+  /** o koľko sú úlohy veterinára posunuté oproti krokom misie */
+  get posunUloh() { return this.M && this.M.pred ? 1 : 0; }
+  vet() { const s = this.h.spol && this.h.spol(), d = s && s.d; return d && d.vediem && d.rola === 'veterinar' ? d : null; }
+  uloz() { this.posl = { id: this.id, n: this.n }; /* odosiela sa až v cieli, keď už misia v hre nebeží */ try { sessionStorage.setItem(KLUC, JSON.stringify({ id: this.id, n: this.n, f: this.f === 'jazda' ? 'jazda' : 'pecat', u: [...this.U], po: this.po })); } catch { /* bez úložiska sa po obnovení stránky začína od nuly */ } }
   zacni(m) {
-    this.zrus(); let z = null; try { z = JSON.parse(sessionStorage.getItem(KLUC)); } catch { /* nič */ } if (!z || z.id !== m.id) z = null; Object.assign(this, { id: m.id, M: MISIE[m.vl], n: z ? z.n : 0, U: new Set(z ? z.u : []), p: 0, brz: 0, stal: 0, rych: 0, od: this.h.S.dist }); this.f = this.M.plne && !(z && z.f === 'jazda') ? 'pecat' : 'jazda'; this.posl = { id: this.id, n: this.n }; this.panel();
+    this.zrus(); let z = null; try { z = JSON.parse(sessionStorage.getItem(KLUC)); } catch { /* nič */ } if (!z || z.id !== m.id) z = null; Object.assign(this, { id: m.id, M: MISIE[m.vl], n: z ? z.n : 0, U: new Set(z ? z.u : []), p: 0, po: z ? z.po || 0 : 0, bezV: 0, brz: 0, stal: 0, rych: 0, od: this.h.S.dist }); this.f = (this.M.plne || this.M.pred) && !(z && z.f === 'jazda') ? 'pecat' : 'jazda'; this.posl = { id: this.id, n: this.n }; this.panel();
   }
   zrus() { this.id = 0; this.f = ''; this.zrusRampu(); for (const c of this.C) c.zahod(); this.C = []; for (const o of this.tab) { o.removeFromParent(); o.geometry.dispose(); } this.tab = []; if (this.h.volby.je('farma')) this.h.volby.ukaz('farma', null); }
   panel() { const o = this.h.online(); if (o && o.cp) o.cpPanel(); }
@@ -50,17 +65,21 @@ export class FarmaMisia {
   krok(dt) {
     const m = this.m; if (!m || this.kon) { if (this.id) this.zrus(); return; } if (this.id !== m.id) this.zacni(m); const { S } = this.h, v = Math.abs(S.v); this.T = (this.T || 0) + dt; for (const c of this.C) c.krok(dt, this.T);
     if (this.f === 'rampa') this.krokRampa(dt, v); else if (this.R && Math.abs(S.dist - this.R.kon) > 250) this.zrusRampu();
-    if ((this.t += dt) < 0.25) return; const d = this.t; this.t = 0; if (this.M.plne) { this.tabulky(); this.pecate(v); this.jazda(d, v); }
-    if (!this.id) return; const K = m.kroky; if (K) for (const [i, q] of K.L.entries()) if (q.s === 'zle' && !this.U.has(i)) { this.U.add(i); this.pridaj(NAK.uloha, `Úloha ${this.h.esc(q.n)} sa nepodarila.`); if (!this.id) return; }
+    if ((this.t += dt) < 0.25) return; const d = this.t; this.t = 0; if (this.M.plne) this.tabulky(); if (this.M.plne || this.M.pred) this.pecate(v); if (this.id && (this.M.plne || this.M.hladko)) this.jazda(d, v);
+    if (!this.id) return; if (this.M.dvaja) this.dvojica(d); if (this.M.cas) this.termin(); if (!this.id) return; const K = m.kroky; if (K) for (const [i, q] of K.L.entries()) if (q.s === 'zle' && !this.U.has(i)) { this.U.add(i); this.pridaj(NAK.uloha, `Úloha ${this.h.esc(q.n)} sa nepodarila.`); if (!this.id) return; }
   }
+  /** vodič má vedieť, že bez veterinára sa misia farme nezapočíta */
+  dvojica(d) { if (this.vet()) { this.bezV = 0; return; } const b = this.bezV; this.bezV += d; if (b < 8 && this.bezV >= 8) this.h.toast('<b>Veterinár s tebou nejde.</b> Bez neho sa misia farme nezapočíta. Pozvi ho znova: Mapa, klikni na hráča.', 'bad'); }
+  /** po termíne pribúda nákaza každú minútu */
+  termin() { const z = this.zostava(); if (z === null) return; const n = z < 0 ? Math.floor(-z / 60000) + 1 : 0; if (n > this.po) { const k = n - this.po; this.po = n; this.pridaj(k * NAK.cas, 'Si po termíne.'); } if ((this.tT = (this.tT || 0) + 1) % 4 === 0) this.panel(); }
   // ---- pečate a ohlásenie
   pecate(v) {
     const { volby, S } = this.h; if (this.f !== 'pecat' && this.f !== 'ohlas') { if (volby.je('farma')) volby.ukaz('farma', null); return; }
-    if (v > 0.5 && Math.abs(S.dist - this.od) > 5) { const bez = this.f === 'pecat'; this.f = 'rampa'; this.pustiLudi(); this.uloz(); volby.ukaz('farma', null); if (bez) this.pridaj(NAK.pecat, 'Odišiel si bez kontroly pečatí.'); return; }
-    if (v > 0.05 || this.h.ine()) { if (volby.je('farma')) volby.ukaz('farma', null); return; } this.od = S.dist; this.ludia(); const caka = this.dalsi > performance.now();
+    if (v > 0.5 && Math.abs(S.dist - this.od) > 5) { const bez = this.f === 'pecat'; this.f = this.M.plne ? 'rampa' : 'jazda'; this.pustiLudi(); this.uloz(); volby.ukaz('farma', null); if (bez) this.pridaj(NAK.pecat, `Odišiel si bez ${PRED[this.M.pred || 'pecat'][2]}.`); return; }
+    if (v > 0.05 || this.h.ine()) { if (volby.je('farma')) volby.ukaz('farma', null); return; } this.od = S.dist; if (!this.M.dvaja) this.ludia(); if (this.M.dvaja && this.f === 'pecat') { const d = this.vet(); if (d && d.kar & 1) { this.f = 'ohlas'; this.h.snd.beep(990, 0.2); } else { const P = PRED[this.M.pred]; volby.ukaz('farma', { nadpis: P[0], pod: '', text: d ? '<b>Teraz:</b> Počkaj, kým veterinár skončí. Úlohu vidí vo svojej hre.' : '<b>Teraz:</b> Veterinár s tebou nejde. Pozvi ho v Mape.', volby: [] }); return; } } const caka = this.dalsi > performance.now();
     if (this.f === 'pecat' && this.p >= PECATE && !caka) this.f = 'ohlas';
     if (this.f === 'pecat') volby.ukaz('farma', { nadpis: 'Kontrola pečatí', pod: `${this.p} zo ${PECATE}`, text: caka ? 'Pečať je celá. Veterinárka ide k ďalšiemu vozňu.' : '<b>Teraz:</b> Pred odchodom skontroluj pečate na kontajneroch.', volby: caka ? [] : [{ t: `Skontrolovať pečať ${this.p + 1}`, main: 1, f: () => this.pecat() }] });
-    else volby.ukaz('farma', { nadpis: 'Všetky pečate sú celé', pod: '', text: '<b>Teraz:</b> Ohlás veterinárke, že vlak je pripravený.', volby: [{ t: 'Ohlásiť odchod', main: 1, f: () => { this.f = 'rampa'; this.pustiLudi(); volby.ukaz('farma', null); this.h.radio('Veterinárka', `Rozumiem, pečate sú celé. Pred vami je dezinfekčná rampa, choďte cez ňu najviac ${RYCH} km/h, kým neprejde celý vlak.`); } }] });
+    else volby.ukaz('farma', { nadpis: this.M.plne ? 'Všetky pečate sú celé' : 'Veterinár je hotový', pod: '', text: '<b>Teraz:</b> Ohlás, že vlak je pripravený.', volby: [{ t: 'Ohlásiť odchod', main: 1, f: () => { this.f = this.M.plne ? 'rampa' : 'jazda'; this.pustiLudi(); volby.ukaz('farma', null); if (!this.M.plne) { this.uloz(); this.h.radio('Výpravca', 'Rozumiem, máte prednosť. Termín platí, šťastnú cestu.'); return; } this.h.radio('Veterinárka', `Rozumiem, pečate sú celé. Pred vami je dezinfekčná rampa, choďte cez ňu najviac ${RYCH} km/h, kým neprejde celý vlak.`); } }] });
   }
   pecat() { if (this.f !== 'pecat' || this.dalsi > performance.now()) return; this.p++; this.dalsi = performance.now() + 1500; this.h.snd.beep(880, 0.08); const c = this.C[0]; if (c) { c.zrus(); const P = this.miesto(this.p); if (P) c.chod(P[0], P[1], 2.2); } this.t = 1; this.pecate(0); }
   /** miesto pri i-tom vozni na strane, kde je viac miesta */
@@ -86,12 +105,12 @@ export class FarmaMisia {
   }
   // ---- jazda s nákladom
   jazda(d, v) {
-    const { S } = this.h, u = this.h.udal(), c = this.h.online().cp; if (S.emerg && v > 3 && !this.brz && !(u && u.sc)) { this.brz = 1; this.pridaj(NAK.brzda, 'Rýchlobrzda otriasla kontajnermi.'); if (!this.id) return; } else if (!S.emerg && v < 0.1) this.brz = 0;
-    const n = this.h.nav(), zle = this.f === 'jazda' && v < 0.05 && S.stopped >= 0 && !c.body.some((b) => b.st === S.stopped && b.zast !== false) && !(u && u.st === S.stopped) && !(n && n.stav === 'stoj' && n.d < 400); if (!zle) { this.stal = 0; return; } const p = this.stal; this.stal += d; if (p < STOJ && this.stal >= STOJ) this.pridaj(NAK.stanica, 'S nákladom sa v stanici medzi ľuďmi nestojí.');
+    const { S } = this.h, u = this.h.udal(), c = this.h.online().cp; if (S.emerg && v > 3 && !this.brz && !(u && u.sc)) { this.brz = 1; this.pridaj(NAK.brzda, `Rýchlobrzda otriasla ${{ 'stádo': 'stádom', 'box s vakcínou': 'boxom s vakcínou', 'box so vzorkami': 'boxom so vzorkami' }[this.M.hladko] || 'kontajnermi'}.`); if (!this.id) return; } else if (!S.emerg && v < 0.1) this.brz = 0;
+    if (!this.M.plne) return; const n = this.h.nav(), zle = this.f === 'jazda' && v < 0.05 && S.stopped >= 0 && !c.body.some((b) => b.st === S.stopped && b.zast !== false) && !(u && u.st === S.stopped) && !(n && n.stav === 'stoj' && n.d < 400); if (!zle) { this.stal = 0; return; } const p = this.stal; this.stal += d; if (p < STOJ && this.stal >= STOJ) this.pridaj(NAK.stanica, 'S nákladom sa v stanici medzi ľuďmi nestojí.');
   }
   /** pokyn do návodu: { t, p, zle } je celý pokyn, { lim, dalej } len dopĺňa bežný */
   navod() {
-    if (!this.id || !this.m) return null; if (this.f === 'pecat') return { t: `Skontroluj pečate na kontajneroch, hotové ${this.p} zo ${PECATE}.`, p: `Stoj a ťukaj na Skontrolovať pečať. Bez kontroly pribudne nákaza ${NAK.pecat}.` }; if (this.f === 'ohlas') return { t: 'Ohlás odchod veterinárke, ťukni na Ohlásiť odchod.', p: `Potom pôjdeš cez dezinfekčnú rampu, najviac ${RYCH} km/h.` };
+    if (!this.id || !this.m) return null; if (this.f === 'pecat' && this.M.dvaja) return this.vet() ? { t: `Počkaj, kým veterinár skontroluje ${PRED[this.M.pred][1]}.`, p: `Stoj na mieste. Bez toho pribudne nákaza ${NAK.pecat}.` } : { t: 'Pozvi druhého hráča ako veterinára.', p: 'Otvor Mapu, klikni na hráča a vyber Misie fariem.', zle: 1 }; if (this.f === 'pecat') return { t: `Skontroluj pečate na kontajneroch, hotové ${this.p} zo ${PECATE}.`, p: `Stoj a ťukaj na Skontrolovať pečať. Bez kontroly pribudne nákaza ${NAK.pecat}.` }; if (this.f === 'ohlas') return { t: 'Ohlás odchod, ťukni na Ohlásiť odchod.', p: !this.M.plne ? 'Potom choď hladko, bez rýchlobrzdy, a stihni termín.' : `Potom pôjdeš cez dezinfekčnú rampu, najviac ${RYCH} km/h.` };
     if (this.f === 'rampa' && this.R) { const R = this.R, r = (x) => Math.max(5, Math.round(x / 5) * 5); return { lim: RYCH, dalej: R.d > 0 ? `Dezinfekčná rampa je o ${r(R.d)} m, choď cez ňu najviac ${RYCH} km/h.` : `Vlak prechádza dezinfekciou, ostáva ${r(this.h.dlzka() + R.d)} m.` }; }
     if (this.stal > 3 && this.stal < STOJ) return { t: 'Tu stáť nemáš, choď hneď ďalej.', p: `Vezieš nebezpečný náklad. O ${Math.ceil(STOJ - this.stal)} s pribudne nákaza ${NAK.stanica}.`, zle: 1 }; return null;
   }

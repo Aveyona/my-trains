@@ -8,6 +8,9 @@ export const smieSpr = (cfg) => { const p = cfg && cfg.profil, v = p && p.vycvik
 const kurz = (cfg) => { const p = cfg && cfg.profil; return !!(p && p.vycvik && p.vycvik.spr !== undefined); };
 /** tlačidlá na karte vlaku alebo hráča; k = 'v' + id vlaku alebo 'h' + id hráča, prevz = tlačidlo rušňovodiča */
 export const nastupHtml = (k, cfg, osob, prevz = '') => !osob && !prevz ? '' : `<div class="mh-na"><b>Nastúpiť ako</b>${osob ? `<button type="button" data-a="nastup" data-r="cestujuci" data-k="${k}">Cestujúci</button>` : ''}${prevz}${!osob || !kurz(cfg) ? '' : smieSpr(cfg) ? `<button type="button" data-a="nastup" data-r="sprievodca" data-k="${k}">Sprievodca</button>` : '<button type="button" data-vycvik="s" title="Najprv si sprav krátky výcvik sprievodcu">Sprievodca, treba výcvik</button>'}</div>`;
+/** má vlak hráča vozeň s kanónom? (pancierový vlak, includes/kanon.php) */
+export const maKanon = (voz) => (voz || []).some((k) => /^(HTA|HTU|HDE)(Q[0-9A-Z]{1,8})?$/i.test(k));
+export const strelecHtml = (k) => `<button type="button" data-a="nastup" data-r="strelec" data-k="${k}">Strelec pri kanóne</button>`;
 /** vezie vlak z poriadku cestujúcich? */
 export const osobnyT = (T) => druhPultu(T) !== 'n';
 
@@ -17,7 +20,7 @@ export class NastupMapa {
   async nastup(k, rola) {
     const { S, toast, act, vlak, touch, cfg } = this.h, on = this.h.online(); if (this.bezi || !on) return; if (rola === 'sprievodca' && !smieSpr(cfg)) return toast('Ako sprievodca môžeš nastúpiť, keď si spravíš krátky výcvik.');
     this.bezi = 1; try { if (S.vezie) { await this.h.sprH.koniec(); S.vezie = null; }
-      await on.pozriZ(k); if (!S.run || !S.sleduj || S.sleduj === 'zaznam') return; if (rola === 'pumpar') { if (!this.h.spec().rucna) return toast('Vodič ešte nie je na drezine. Nastúp, keď prijme misiu.'); S.vezie = { rola, k, od: Date.now() }; S.sit = S.flip < 0 ? 0 : 1; act.view.call(null, 0); return toast('Stojíš pri páke oproti vodičovi. Zaberaj s ním v rytme a pri zastávkach urob svoju prácu.'); } if (!vlak.osob && !this.h.spec().osob) return toast('Tento vlak nevezie cestujúcich, môžeš ho len pozerať.');
+      await on.pozriZ(k); if (!S.run || !S.sleduj || S.sleduj === 'zaznam') return; if (rola === 'strazca') return toast('Ideš vo vlaku ako <b>strážca zlata</b>. Úlohy sa ti ukážu, keď vlak zastaví.'); if (rola === 'veterinar') return toast('Ideš vo vlaku ako <b>veterinár</b>. Úlohy sa ti ukážu, keď vlak zastaví.'); if (rola === 'pumpar') { if (!this.h.spec().rucna) return toast('Vodič ešte nie je na drezine. Nastúp, keď prijme misiu.'); S.vezie = { rola, k, od: Date.now() }; S.sit = S.flip < 0 ? 0 : 1; act.view.call(null, 0); return toast('Stojíš pri páke oproti vodičovi. Zaberaj s ním v rytme a pri zastávkach urob svoju prácu.'); } if (rola === 'strelec') { S.vezie = { rola, k, od: Date.now() }; on.h.kam().chce = 1; for (let i = 0; i < 30 && on.bezi; i++) await new Promise((r) => setTimeout(r, 100)); await on.sync(); const dv = on.h.spol && on.h.spol.d; if (dv && dv.rola === 'strelec' && !dv.vediem) return toast('Ideš vo vlaku ako <b>strelec</b>. Keď vodič zastaví pri úlohe, sadneš si ku kanónu a dostaneš cvičné náboje.'); return on.h.kanon().sadni(); } if (!vlak.osob && !this.h.spec().osob) return toast('Tento vlak nevezie cestujúcich, môžeš ho len pozerať.');
       S.vezie = { rola, k, od: Date.now() }; act.vlak(); if (rola === 'sprievodca') this.h.sprH.zacni(); else { this.h.cesta.zacni(); toast('Vezieš sa ako cestujúci. ' + (touch ? 'Sadnúť = sadneš si alebo sa porozprávaš, Vystúpiť je v paneli vlaku.' : 'L = sadnúť si alebo sa porozprávať, C = vlak zvonku, O = vystúpiť v stanici.')); }
     } finally { this.bezi = 0; }
   }

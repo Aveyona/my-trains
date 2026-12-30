@@ -184,3 +184,33 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - `sVlastnym` v `src/vyber.js`: misia, ktorá má určený rušeň alebo súpravu, sa vlastným vlakom nenahrádza, v ostatných voľba ostala.
 - Vlastné značky: zložená (vrstva `znak`) a obrázok (vrstva `obr`), `src/vlastne-znacky.js`, `includes/znacky.php`. Server obrázok vždy prekreslí do PNG 256 bodov, najviac 6 na hráča a 10 nahratí za deň. Schvaľuje sa v administrácii, Vozidlá hráčov. Zamietnutie značku zloží z vozidiel a vráti herné eurá.
 - Ceny nových kresieb, značky 200 € a obrázka 400 € sú návrh.
+
+## Animácia po kúpe (30. 12.)
+- `src/depo-kupa.js`: na počítači vozidlo príde 3 s bránou, dvakrát blikne svetlami a 3 s svieti nápis s konfetami. Na mobile, pri nízkej grafike a pri úzkorozchodných vozidlách rovno stojí. Preskočí ju ťuknutie, kláves, výber iného vozidla aj zatvorenie depa.
+- Konfety a nápis sú prvky stránky s CSS, scéna sa nemení. Tiene sa počas príchodu počítajú každý druhý snímok.
+- Zvuk volá `h.kupa` a `h.kupaStop` (`snd.kupa` v src/sound.js, robia ZVUKY). Bez neho je animácia tichá.
+
+## Pancierový vlak Hurban, rušeň 320.2 (30. 12.)
+- **Požiadavka majiteľa:** vzhľad schválil podľa kresby. Rušeň sa získa len misiami vo Zvolene, nedá sa kúpiť ani požičať. Vozne prídu s ním.
+- **Súbory:** `src/modely/rusne/rad3202.js` (rušeň a parná kabína), `src/modely/pancier.js` (farby a spoločné diely), `src/modely/vagony/hurban.js` (HTA, HTU, HDE, HGU, HTY), `src/kotol.js` (tlak, voda, oheň, uhlie, dym), súprava `hurban` vo `vagony/index.js`.
+- **Doložené:** rad 320.2 (bývalý MÁV 376), dĺžka 9,82 m, usporiadanie 1'C1', kolesá 1 040 mm, 50 km/h, uhlie 2 t, voda 5 m³, tlak 12 až 14 bar, hmotnosť 45 až 46 t.
+- **Odhad:** rozmery vozňov, delenie pancierových plechov, odtieň, škvrny a vetvičky, tykadlo na HTY, druhé stanovisko na jazdu vzad, rýchlosť spotreby uhlia a vody, ceny v cenníku (len na výpočet odmeny a opráv).
+- **Zjednodušenie:** rušeň stál v skutočnosti uprostred vlaku, v hre ide prvý, lebo hra vie vozne len za rušňom.
+- **Kotol:** kurič prikladá a napája sám, len v náročnej je to na hráčovi. V stanici sa zásoby doplnia.
+- **Hlaveň a veža:** vozeň má `zbran` a vlak ju vystaví ako `v.zbr` (`otoc`, `dole`, `hore` sú medze v radiánoch, uhol 0 mieri od rušňa).
+- **Nové vozidlo, ktoré sa dá len získať:** skúšobné skripty si ho do zoznamu rušňov pridajú samy.
+- **Neskúšané:** náročná s ručným prikladaním na dlhej trati, online s dvomi hráčmi, výkon na skutočnej grafickej karte.
+
+### Kanón pancierového vlaku (30. 12.)
+- Hra: `src/kanon.js` (mierenie, let strely, dym, terče pre misie), server `includes/kanon.php`, nastavenie `includes/admin-kanon.php` (My Trains, Pancierový vlak). Poškodenie vlakov robí `src/nicenie.js` a `includes/nicenie.php`.
+- Strieľa tankový vozeň (HTA, HTU) a delový vozeň (HDE). Kto vedie vlak sám, dostane sa ku kanónu len v stojacom vlaku. Za jazdy strieľa druhý hráč: v mape hráčov ťukne na vlak a vyberie Strelec pri kanóne, rušňovodič ho musí pustiť. Míňajú sa náboje majiteľa vlaku.
+- Náš návrh, mení sa v administrácii: 10 nábojov za 400 €, najviac 40, prvých 10 zadarmo, výstrel raz za 4 sekundy.
+- Úsťová rýchlosť 675 m/s patrí kanónu vz. 34 (37 mm). Rýchlosť dela 80 mm (500 m/s), otáčanie veže a sila zásahu sú odhad.
+- Ľudí, zvieratá a budovy strela nezasiahne. Strelu zastaví terén aj budova, stromy nie.
+- Pre misie: `kanon.ciel({ x, z, y, ry, druh, zivot, typ, onZasah })` s druhom terc, skala, lad, vozen alebo rusen vráti `{ O, zivot, zasiahni(), zrus() }`. `kanon.cvicne(n, { slepe, vystrel })` dá náboje, ktoré sa neodpočítajú zo zásoby a vlakom neublížia, `cvicne(0)` ich zruší.
+- Výstrel iného hráča vidno až pri najbližšom zosúladení so serverom, teda s oneskorením niekoľko sekúnd. S dvomi skutočnými hráčmi online neskúšané, FPS na skutočnej karte nemerané.
+
+### Rada „brzdi“ podľa skutočného vlaku (30. 12.)
+- `src/brzdna.js` dostáva z `Jazda.brzdenie()` (src/jazda.js) spomalenie daného vlaku: brzdiaca hmotnosť, opotrebenie, porucha bŕzd a klesanie. Ráta so šiestym stupňom brzdy z desiatich, v prudkom klesaní nad 40 km/h až s ôsmym. Vlak so silnejšími brzdami má radu rovnakú ako predtým, nikdy nie neskôr.
+- Používa ju návod v misii, inštruktor aj trenažér. Skúška `tools/skusky/brzdna.mjs`.
+- Hranica rýchlosti v návode je podľa trate, nie podľa rušňa. Hurban má najviac 50 km/h, z kopca sa však rozbehne aj na 78 km/h a návod to povolí.

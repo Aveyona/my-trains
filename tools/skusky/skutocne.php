@@ -4,8 +4,25 @@
  * zopakuje ich od začiatku na skutočnom kóde servera s posunutým časom a vypíše odpoveď na posledné volanie.
  */
 ob_start();
+if ( ! function_exists( 'add_filter' ) ) {
+	$FIL = array(); // misie, ktoré sa pridávajú cez filter, napr. farmy
+	function add_filter( $k, $f ) { $GLOBALS['FIL'][ $k ][] = $f; }
+	function apply_filters( $k, $v, ...$a ) { foreach ( $GLOBALS['FIL'][ $k ] ?? array() as $f ) { $n = ( new ReflectionFunction( $f ) )->getNumberOfParameters(); $v = $f( ...array_slice( array( $v, ...$a ), 0, $n ) ); } return $v; }
+}
 require __DIR__ . '/server-zaklad.php';
+if ( function_exists( 'mytn_far_rest' ) ) { // hráč má farmu, aby sa dali skúsiť jej misie
+	foreach ( $INIT[20] ?? array() as $f ) { if ( str_contains( ( new ReflectionFunction( $f ) )->getFileName(), 'farmy.php' ) ) { $f(); } }
+	$wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES (1, '{}')" );
+	$F = mytn_far_misia( $argv[1] ?? '' ); // misia skúšky: farma je kúpená a predchádzajúce misie splnené
+	foreach ( defined( 'MYTN_FARMY' ) ? MYTN_FARMY : array() as $f => $x ) { $wpdb->insert( 'wp_mytn_farmy', array( 'user_id' => 1, 'farma' => $f, 'plat' => 1, 'cas' => 1, 'hotove' => $F && $F[0] === $f ? ( 1 << $F[1] ) - 1 : 0, 'zach' => 0, 'zar' => 0, 'prijem' => '' ) ); }
+}
 foreach ( $INIT[10] as $f ) { if ( 'misie-editor.php' === basename( ( new ReflectionFunction( $f ) )->getFileName() ) ) { $f(); } } // pridá pripravené sady misií
+foreach ( $INIT[20] ?? array() as $f ) { if ( str_contains( ( new ReflectionFunction( $f ) )->getFileName(), 'zlato.php' ) ) { $f(); } } // misie so zlatom
+if ( defined( 'MYTN_PANCIER' ) && in_array( $argv[1] ?? '', MYTN_PANCIER, true ) ) { // misie zo Zvolena: podiel v stanici, pri šiestej päť splnených, pri piatej vozmajster, ktorý už niečo opravil
+	$wpdb->query( 'INSERT INTO ' . mytn_pod_tab() . " (st, c, user_id, plat) VALUES ('" . MYTN_PANCIER_ST . "', 1, 1, 1)" );
+	if ( 'hzvo6' === $argv[1] ) { update_user_meta( 1, 'mytn_pancier', array_slice( MYTN_PANCIER, 0, 5 ) ); }
+	if ( MYTN_PANCIER_DVAJA === $argv[1] ) { foreach ( array( 1 => 2, 2 => 1 ) as $a => $b ) { mytn_spol_uloz( $a, array( 's' => $b, 'vodic' => 1, 'rola' => 'vozmajster', 'od' => (int) round( microtime( true ) * 1000 ), 'cis' => 5, 'st' => array(), 'voz' => 0, 'kar' => 7, 'karn' => 3 ) ); } }
+}
 $q = json_decode( stream_get_contents( STDIN ), true );
 $i = fn( $n ) => (int) array_key_first( array_filter( $st, fn( $s ) => $n === $s[0] ) );
 $r = null;

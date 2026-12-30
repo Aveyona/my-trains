@@ -2,6 +2,7 @@
 // Vravu na stanici má na starosti ruch.js. Zvuky sa počítajú rovnako ako hlasy zvierat, sú slabé a počuť ich len zblízka.
 import { hlas, spolu, r, DR, DOSAH } from './hlasy-zvierat.js';
 import { nah } from './plan-aut.js';
+import './kladivko.js';
 
 const R = Math.random, SR = 22050, SAM = [[760, 1250], [420, 2000], [520, 950], [330, 2250], [350, 800]]; // a, e, o, i, u
 /** slabika: samohláska v s dĺžkou d a výškou f; m = mierka hrdla (dieťa má menšie) */

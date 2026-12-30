@@ -31,11 +31,11 @@ $jazda = function ( $u, $voz, $prace = 2 ) use ( $wpdb, $st, $z, $c ) {
 	$h = rest( array( 'akcia' => 'hotovo', 'id' => $r['id'], 'prace' => $prace ) ); return is_wp_error( $h ) ? $h->m : $h;
 };
 $e = $ma(); $r = $jazda( 2, array( 'TDS', 'HAD' ) );
-over( 'odvoz: majiteľ +800, rušňovodič príplatok 10 %', array( 800, true, false, 2 ), is_array( $r ) ? array( $ma() - $e, ( $r['sypka']['pr'] ?? 0 ) > 0 && abs( $r['sypka']['pr'] - $r['peniaze'] / 10 ) <= 1, $r['sypka']['moje'] ?? null, mytn_syp_stav( 1 )['ja'][0]['st'] === $S ? mytn_syp_stav( 1 )['ja'][0]['z'] : mytn_syp_stav( 1 )['ja'][1]['z'] ) : $r );
+over( 'odvoz: majiteľ za živého hráča +1600, rušňovodič príplatok 10 %', array( 1600, true, false, 2 ), is_array( $r ) ? array( $ma() - $e, ( $r['sypka']['pr'] ?? 0 ) > 0 && abs( $r['sypka']['pr'] - $r['peniaze'] / 10 ) <= 1, $r['sypka']['moje'] ?? null, mytn_syp_stav( 1 )['ja'][0]['st'] === $S ? mytn_syp_stav( 1 )['ja'][0]['z'] : mytn_syp_stav( 1 )['ja'][1]['z'] ) : $r );
 $bez = fn( $r ) => is_array( $r ) ? $r['sypka'] : $r; $e = $ma();
 over( 'bez vozňov na obilie nič', array( null, 0 ), array( $bez( $jazda( 2, array( 'EAS' ) ) ), $ma() - $e ) );
 over( 'nedokončená nakládka nič', array( null, 0 ), array( $bez( $jazda( 2, array( 'TDS' ), 1 ) ), $ma() - $e ) );
-over( 'vlastný vozeň hráča platí', 800, ( $bez( $jazda( 3, array( 'TDSQ1A' ) ) ) ?: array( 'eur' => 'nič' ) )['eur'] );
+over( 'vlastný vozeň hráča platí', 1600, ( $bez( $jazda( 3, array( 'TDSQ1A' ) ) ) ?: array( 'eur' => 'nič' ) )['eur'] );
 over( 'majiteľ odvezie sám', true, ( $bez( $jazda( 1, array( 'HAD' ) ) ) ?: array( 'moje' => 'nič' ) )['moje'] );
 $e = $ma(); over( 'štvrtý vlak: silo je prázdne', array( null, 0 ), array( $bez( $jazda( 2, array( 'TDS' ) ) ), $ma() - $e ) );
 $wpdb->query( "UPDATE wp_mytn_sypky SET od = od - 28800 WHERE st = '$S'" );
@@ -43,7 +43,7 @@ over( 'po 8 hodinách pribudol jeden', 1, mytn_syp_zasoba( mytn_syp_silo( $S ), 
 $wpdb->query( "UPDATE wp_mytn_sypky SET od = od - 2880000 WHERE st = '$S'" );
 over( 'viac ako 3 sa nezmestia', 3, mytn_syp_zasoba( mytn_syp_silo( $S ), mytn_syp_nast() ) );
 $jazda( 2, array( 'TDS' ) ); over( 'po odvoze z dávno plného sila ostanú 2', 2, mytn_syp_zasoba( mytn_syp_silo( $S ), mytn_syp_nast() ) );
-over( 'prehľad: zarobené a vlaky', array( 3200, 4, 4 ), array( (int) mytn_syp_silo( $S )->zar, (int) mytn_syp_silo( $S )->vlaky, count( mytn_syp_jazdy( $S ) ) ) );
+over( 'prehľad: zarobené a vlaky', array( 5600, 4, 4 ), array( (int) mytn_syp_silo( $S )->zar, (int) mytn_syp_silo( $S )->vlaky, count( mytn_syp_jazdy( $S ) ) ) );
 over( 'cudzie silo nepredám', 'Toto silo ti nepatrí.', $P( array( 'akcia' => 'predaj', 'st' => $S, 'cena' => 25000 ), 2 ) );
 $e = $ma(); $P( array( 'akcia' => 'predaj', 'st' => $S, 'cena' => 25000 ) );
 over( 'predaj vráti polovicu', array( 25000, null ), array( $ma() - $e, mytn_syp_silo( $S ) ) );

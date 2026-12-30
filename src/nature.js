@@ -121,24 +121,29 @@ export class Grass {
 
 // --- stromy (modely sú v stromy.js)
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-// prechod medzi skutočným stromom a jeho obrázkom: obe sa v páse 40 m prelínajú bod po bode
+// prechod medzi skutočným stromom a jeho obrázkom: obe sa v páse 24 m prelínajú (bod po bode, len keď je vyhladzovanie vypnuté)
 export const PREL = 'float prel(vec2 p){ return fract(52.9829189*fract(dot(floor(p),vec2(0.06711056,0.00583715)))); }';
 // Riedke koruny z diaľky: podiel zakrytej plochy sa neodreže, ale prejde na vzorky vyhladzovania (alebo na bodky, ak je vypnuté). Strom má tak rovnakú hustotu ako model aj ako obrázok.
 const KRYTIE = (a) => `{ float ka=${a};
 #ifdef ALPHA_TO_COVERAGE
-ka=clamp(ka+(prel(gl_FragCoord.xy+5.0)-0.5)*0.22*step(ka,0.97),0.0,1.0); if(ka<0.1) discard; diffuseColor.a=ka;
+ka+=(prel(gl_FragCoord.xy+5.0)-0.5)*0.24*(1.0-smoothstep(0.25,0.5,ka)); if(ka<0.1) discard; diffuseColor.a=ka; // rozptyl len pri veľmi riedkom lístí a vetvičkách, inak by z nich nezostalo nič
 #else
 if(ka<mix(0.15,0.75,prel(gl_FragCoord.xy+5.0))) discard; diffuseColor.a=1.0;
 #endif
 }`;
-const ZJED = 57, PZ = 5, OKRAJ = 9, ZJEDN = 0.5, SKRYT = 350; // podrobný a riedky model sa prelínajú ZJED ± PZ m od kamery; zoznamy sa skladajú každých 8 m, preto okraj; skrytie stromu trvá SKRYT ms
+const ZJED = 50, PZ = 3, OKRAJ = 9, ZJEDN = 0.5, SKRYT = 350; // podrobný a riedky model sa prelínajú ZJED ± PZ m od kamery; zoznamy sa skladajú každých 8 m, preto okraj; skrytie stromu trvá SKRYT ms
 // Farba inštancie: x = jas stromu, y = skrytie 0–1 (strom medzi kamerou a rušňom sa rozplynie). „dal“ majú len riedke modely (leafD, trunkD), inde je 0.
 const FARBA = (jas) => THREE.ShaderChunk.color_vertex.replace('vColor.xyz *= instanceColor.xyz;', (jas ? 'vColor.xyz*=instanceColor.x; ' : '') + 'vSkr=instanceColor.y;');
 function prelina(m, u, id) {
   const f = m.onBeforeCompile, k = m.customProgramCacheKey; m.customProgramCacheKey = () => 'prel-' + id + (id === 'kmen' ? '' : k.call(m));
-  m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uNr; uniform vec3 uAt; attribute float dal; varying float vFd,vFb,vSkr;').replace('#include <color_vertex>', 'vSkr=0.0;\n' + FARBA(id !== 'kmen')).replace('#include <project_vertex>', `#include <project_vertex>\nvFd=0.0; vFb=-1.0;\n#ifdef USE_INSTANCING\n{ float nd=distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz,uAt.xz), zb=smoothstep(${ZJED - PZ}.0,${ZJED + PZ}.0,nd); vFd=smoothstep(uNr-46.0,uNr-8.0,nd);
-if(dal>0.5) vFb=zb<1.0?zb:-1.0; else vFd=max(vFd,zb); if(vFd>=1.0||vFb==0.0||vSkr>=1.0) gl_Position=vec4(0.0,0.0,-2.0,1.0); }\n#endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFd,vFb,vSkr; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float pb=prel(gl_FragCoord.xy); if((vFd>0.0&&pb<vFd)||(vFb>=0.0&&pb>=vFb)||(vSkr>0.0&&prel(gl_FragCoord.xy+31.0)<vSkr)) discard; }'); };
+  m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uNr; uniform vec3 uAt; attribute float dal; varying float vFd,vFb,vSkr;').replace('#include <color_vertex>', 'vSkr=0.0;\n' + FARBA(id !== 'kmen')).replace('#include <project_vertex>', `#include <project_vertex>\nvFd=0.0; vFb=-1.0;\n#ifdef USE_INSTANCING\n{ float nd=distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz,uAt.xz), zb=smoothstep(${ZJED - PZ}.0,${ZJED + PZ}.0,nd); vFd=smoothstep(uNr-40.0,uNr-16.0,nd);
+${id === 'kmen' ? 'vFd=(dal>0.5?zb<0.5:zb>=0.5)?1.0:step(1.0,vFd);' : 'if(dal>0.5) vFb=zb<1.0?zb:-1.0; else vFd=max(vFd,zb);'} /* kmene oboch modelov sú na tom istom mieste, vymenia sa naraz */ if(vFd>=1.0||vFb==0.0||vSkr>=1.0) gl_Position=vec4(0.0,0.0,-2.0,1.0); }\n#endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFd,vFb,vSkr; float gPre=1.0; ' + PREL).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+#ifdef ALPHA_TO_COVERAGE
+gPre=min(1.0,2.0-2.0*vFd)*(vFb<0.0?1.0:min(1.0,2.0*vFb)); if(vSkr>0.0) gPre*=clamp(1.0-vSkr+(prel(gl_FragCoord.xy+31.0)-0.5)*0.3,0.0,1.0); if(gPre<0.1) discard; // nový model najprv pribudne cez vzorky vyhladzovania a až potom starý zmizne: koruna neredne a nie je z bodiek
+#else
+{ float pb=prel(gl_FragCoord.xy); if((vFd>0.0&&pb<vFd)||(vFb>=0.0&&pb>=vFb)||(vSkr>0.0&&prel(gl_FragCoord.xy+31.0)<vSkr)) discard; }
+#endif`); };
   return m;
 }
 
@@ -166,8 +171,9 @@ if(prel(gl_FragCoord.xy+17.0)<von) discard;
 #endif
 } }`); };
       zasnez(mat, 'list', t.list || t.tex === 'mak' ? 0.55 : 0.8, MEADOW); prelina(mat, this.u, 'list'); mat.alphaToCoverage = this.a2c;
-      { const p = mat.onBeforeCompile; mat.onBeforeCompile = (s, q) => { p.call(mat, s, q); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); lF=smoothstep(0.3,1.6,log2(max(max(lp.x,lp.y),0.01))); } diffuseColor.rgb/=mix(1.0,clamp(lA,0.2,1.0),lF*0.8);`).replace('#include <alphatest_fragment>', `${KRYTIE(`(1.0-gVon)*mix(clamp((lA-0.42)/max(fwidth(lA),0.001)+0.5,0.0,1.0),min(1.0,lA*uLs.y),lF)`)}`); }; }
+      { const p = mat.onBeforeCompile; mat.onBeforeCompile = (s, q) => { p.call(mat, s, q); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `float lL; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); lL=log2(max(max(lp.x,lp.y),0.01)); }
+${THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, 1.5*smoothstep(0.5,2.5,lL) )')} // drobné listy z hladšieho obrázka, inak sa koruna pri pohybe chveje
+float lA=diffuseColor.a, lF=smoothstep(0.3,1.6,lL); diffuseColor.rgb/=mix(1.0,clamp(lA,0.2,1.0),lF*0.8);`).replace('#include <alphatest_fragment>', `${KRYTIE(`gPre*(1.0-gVon)*mix(clamp((lA-0.42)/max(fwidth(lA),0.001)+0.5,0.0,1.0),min(1.0,lA*uLs.y*(1.0+0.2*smoothstep(0.5,2.5,lL))),lF)`)}`); }; }
       const mk = (g, m) => { const o = tienPasma(new THREE.InstancedMesh(g, m, this.CAP)); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
       return { ...t, map: tex[t.tex], leafM: mk(t.leaf, mat), trunkM: mk(t.trunk, bark(t.kora)), leafD: mk(t.leaf, mat), trunkD: mk(t.trunk, bark(t.kora)) };
     });
@@ -203,8 +209,8 @@ float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); 
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${MEADOW}${SNEH}\nattribute vec4 ia; attribute vec3 ib; uniform float uNr,uKr,uKb,uFr; uniform vec3 uAt; varying float vT; varying float vSk; varying float vFd; varying float vLi; const vec2 WH[${n}]=vec2[${n}](${WH});`)
         .replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv=vec2((ib.x+0.0326+uv.x*0.9348)/${n}.0,uv.y); vT=ib.z;`)
         .replace('#include <beginnormal_vertex>', 'float cr=cos(ib.y),sr=sin(ib.y); vec3 objectNormal=vec3(normal.x*cr-normal.z*sr,normal.y,normal.x*sr+normal.z*cr);')
-        .replace('#include <begin_vertex>', 'vec2 wh=WH[int(ib.x+0.5)]*ia.w; vec3 transformed=vec3(position.x*wh.x,position.y*wh.y,position.z*wh.x); transformed.xz=vec2(transformed.x*cr-transformed.z*sr,transformed.x*sr+transformed.z*cr); vec3 wb=(modelMatrix*vec4(ia.xyz,1.0)).xyz; float nd=distance(wb.xz,uAt.xz); ' + (dial ? 'vFd=1.0; float kn=fract(ib.y*7.13); transformed*=clamp((nd-uKr+uKb-kn*uKb*0.77)/(uKb*0.23),0.0,1.0)*clamp((uFr-nd-kn*500.0)/120.0,0.0,1.0);' : 'if(nd<uNr-46.0) transformed*=0.0; vFd=uNr>50.0?smoothstep(uNr-46.0,uNr-8.0,nd):1.0; transformed*=clamp((uKr-nd-fract(ib.y*7.13)*uKb*0.77)/(uKb*0.23),0.0,1.0);') + ' transformed+=ia.xyz; { float dr=floor(ib.x+0.5); vLi=(' + LIS + ')?1.0:0.0; vSk=sneh(wb,1.0)*((' + LIS + ')?0.5:0.85)*(0.5+0.5*position.y); }');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying float vSk; varying float vFd; varying float vLi; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(vFd<1.0&&prel(gl_FragCoord.xy)>=vFd) discard;').replace('#include <map_fragment>', '/* strom malý pár bodov: jemnejší obrázok, inak pri pohybe bliká; hustota sa vyrovná, aby les neredol */ float qd=smoothstep(0.03,0.16,fwidth(vMapUv.y)); vec4 tC=texture2D(map,vMapUv,3.0*qd); diffuseColor=vec4(max((tC.rgb-vec3(0.0252,0.0452,0.0091)*(1.0-tC.a))/max(tC.a,0.08),0.0),min(1.0,texture2D(map,vMapUv,2.0*qd).a*(1.0+0.7*qd))); float lm=dot(diffuseColor.rgb,vec3(0.33)); diffuseColor.rgb*=vT*mix(0.92,0.6,vLi); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.76,0.81,0.88),vSk*(0.75+0.25*smoothstep(0.02,0.12,lm)));').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <alphatest_fragment>', KRYTIE('min(1.0,diffuseColor.a*1.15)'));
+        .replace('#include <begin_vertex>', 'vec2 wh=WH[int(ib.x+0.5)]*ia.w; vec3 transformed=vec3(position.x*wh.x,position.y*wh.y,position.z*wh.x); transformed.xz=vec2(transformed.x*cr-transformed.z*sr,transformed.x*sr+transformed.z*cr); vec3 wb=(modelMatrix*vec4(ia.xyz,1.0)).xyz; float nd=distance(wb.xz,uAt.xz); ' + (dial ? 'vFd=1.0; float kn=fract(ib.y*7.13); transformed*=clamp((nd-uKr+uKb-kn*uKb*0.77)/(uKb*0.23),0.0,1.0)*clamp((uFr-nd-kn*500.0)/120.0,0.0,1.0);' : 'if(nd<uNr-40.0) transformed*=0.0; vFd=uNr>50.0?smoothstep(uNr-40.0,uNr-16.0,nd):1.0; transformed*=clamp((uKr-nd-fract(ib.y*7.13)*uKb*0.77)/(uKb*0.23),0.0,1.0);') + ' transformed+=ia.xyz; { float dr=floor(ib.x+0.5); vLi=(' + LIS + ')?1.0:0.0; vSk=sneh(wb,1.0)*((' + LIS + ')?0.5:0.85)*(0.5+0.5*position.y); }');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying float vSk; varying float vFd; varying float vLi; ' + PREL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n#ifndef ALPHA_TO_COVERAGE\nif(vFd<1.0&&prel(gl_FragCoord.xy)>=vFd) discard;\n#endif\n').replace('#include <map_fragment>', '/* strom malý pár bodov: jemnejší obrázok, inak pri pohybe bliká; hustota sa vyrovná, aby les neredol */ float qd=smoothstep(0.03,0.16,fwidth(vMapUv.y)); vec4 tC=texture2D(map,vMapUv,3.0*qd); diffuseColor=vec4(max((tC.rgb-vec3(0.0252,0.0452,0.0091)*(1.0-tC.a))/max(tC.a,0.08),0.0),min(1.0,texture2D(map,vMapUv,2.0*qd).a*(1.0+0.7*qd))); float lm=dot(diffuseColor.rgb,vec3(0.33)); diffuseColor.rgb*=vT*mix(0.92,0.6,vLi); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.76,0.81,0.88),vSk*(0.75+0.25*smoothstep(0.02,0.12,lm)));').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <alphatest_fragment>', KRYTIE('min(1.0,2.0*vFd)*min(1.0,diffuseColor.a*1.15)'));
     }; m.onBeforeCompile = preklad(false); m.customProgramCacheKey = () => 'imp'; this.farM = m.clone(); this.farM.onBeforeCompile = preklad(true); this.farM.customProgramCacheKey = () => 'far';
   }
 
@@ -238,7 +244,7 @@ float lA=diffuseColor.a, lF; { vec2 lp=fwidth(vMapUv)*vec2(textureSize(map,0)); 
     if (hid) for (const t of hid) if (!this.skr.has(t)) this.skr.set(t, 0);
     for (const [t, v] of this.skr) { const c = hid && hid.has(t) ? 1 : 0; if (v === c && c) continue; const n = c ? Math.min(1, v + dt) : Math.max(0, v - dt); if (n || c) this.skr.set(t, n); else this.skr.delete(t); if (n !== v) this.zosvetli(t, n); }
     this.u.uAt.value.set(cam.x, 0, cam.z); this.u.uNr.value = this.nearR; if (this.last && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 8) return; this.last = { x: cam.x, z: cam.z };
-    const R = this.nearR, C = 200, Z = this.types.map(() => []), ox = Math.floor(cam.x / C) * C, oz = Math.floor(cam.z / C) * C;
+    const R = Math.max(0, this.nearR - 8), C = 200, Z = this.types.map(() => []), ox = Math.floor(cam.x / C) * C, oz = Math.floor(cam.z / C) * C;
     for (let a = Math.floor((cam.x - R) / C); a <= Math.floor((cam.x + R) / C); a++) for (let b = Math.floor((cam.z - R) / C); b <= Math.floor((cam.z + R) / C); b++) { const c = land.ch.get(a + ',' + b); if (!c || !c.trees) continue; for (const t of c.trees) { const dx = t[0] - cam.x, dz = t[2] - cam.z, d = dx * dx + dz * dz; if (d < R * R) { t.vz = d; Z[t[3]].push(t); } } }
     // polohy sa zapisujú priamo do zásobníka: kmeň a koruna majú rovnaké, počítajú sa raz
     const posli = (o, k, L, od, n) => { const v = o.userData.v = k.userData.v = new Array(n), P = o.instanceMatrix.array, F = (o.instanceColor || (o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.CAP * 3).fill(1), 3))).array; k.instanceColor = o.instanceColor; o.userData.L = L; o.userData.od = od;

@@ -24,7 +24,7 @@ const naklon = (c, Y) => { const s = -Math.sin(c.a), k = -Math.cos(c.a), h = (a,
 
 export class Okolie {
   constructor(scene, net, land) { Object.assign(this, { scene, net, land }); this.d = new Map(); land.okolie = this; this.fl = new Flota(scene, 420); this.doma = new PriDomoch(net, land); }
-  reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.doma.reset(); this.kde = this.cam = null; this.land.extra = null; this.land.over = []; this.land.vysadba = []; }
+  reset() { for (const o of this.d.values()) if (o.G) this.scene.remove(o.G); this.d.clear(); this.fl.clear(); this.doma.reset(); this.kde = this.cam = null; this.land.extra = null; this.land.over = []; this.land.vysadba = []; this.land.sadene = []; }
   /** stiahne okolie zo servera, keď sa vlak blíži k stanici */
   near(zoz, x, z, r) {
     const jobs = []; for (const nm in zoz) { if (this.d.has(nm)) continue; const st = this.net.stations.find((s) => s.name === nm); if (!st || Math.hypot(st.x - x, st.z - z) > r) continue; const o = {}, gen = this.net.gen; this.d.set(nm, o);
@@ -53,6 +53,7 @@ export class Okolie {
     for (const p of d.travniky || []) E.landcover.push(feat(p.map((q) => this.xy(q)), 3, 'grass'));
     for (const p of d.parkoviska || []) E.landuse.push(feat(p.p.map((q) => this.xy(q)), 3, p.povrch === 'strk' ? 'parking_strk' : p.povrch === 'svetly' ? 'parking_svetly' : 'parking')); for (const p of d.chodniky || []) E.transportation.push(feat(p.p.map((q) => this.xy(q)), 2, 'chodnik'));
     o.R = ram(d, (p) => this.xy(p), o.s); this.land.vysadba.push(...vysadba(d, (p) => this.xy(p), o.s || this.net.stations.find((s) => s.name === d.nazov))); // stromy a kríky na presnom mieste
+    if (d.vlastneStromy) (this.land.sadene || (this.land.sadene = [])).push(...d.vlastneStromy.map((P) => P.map((p) => this.xy(p)))); // plochy, kde rastú len stromy zo zoznamu vysadba
     for (const b of d.budovy || []) { const [x, z] = this.xy(b.p); this.land.over.push({ x, z, farba: FA[b.farba], h: b.poschodia ? b.poschodia * 3 : 0, valec: b.valec }); }
   }
   build(o) {
