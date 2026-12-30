@@ -808,7 +808,8 @@ import { biel } from './biel.js';
 import { humennemesto } from './humennemesto.js';
 import { ZASTAVKY } from './zastavky.js';
 
-export const PREDLOHY = { 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
+import { cierneBalog } from '../stavby/film.js';
+export const PREDLOHY = { 'Čierny Balog': cierneBalog, 'Liptovské Vlachy': vlachy, 'Liptovská Teplá': tepla, 'Lisková zastávka': liskova, 'Ružomberok': ruzomberok, 'Liptovský Mikuláš': mikulas, 'Výhybňa Paludza': paludza,
   'Okoličné': okolicne, 'Podtureň': podturen, 'Liptovský Hrádok': hradok, 'Kráľova Lehota': lehota, 'Východná': vychodna, 'Štrba': strba, 'Svit': svit,
   'Poprad-Tatry': poprad, 'Vydrník': vydrnik, 'Spišská Nová Ves': snv, 'Markušovce': markusovce, 'Spišské Vlachy': spvlachy, 'Krompachy': krompachy, 'Margecany': margecany, 'Margecany zastávka': margecanyz, 'Kysak': kysak,
   'Kostoľany nad Hornádom': kostolany, 'Richnava': richnava, 'Olcnava': olcnava, 'Štrba zastávka': strbaz, 'Kraľovany': kralovany, 'Turany': turany, 'Sučany': sucany, 'Vrútky': vrutky, 'Kežmarok': kezmarok, 'Levoča': levoca, 'Spišské Podhradie': podhradie, 'Ľubochňa': lubochna, 'Košice': kosice,
