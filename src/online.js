@@ -180,7 +180,7 @@ export class Online {
   /** vlastný vlak bez misie: tá istá premávka, hráči aj výpravca ako pri misii */
   volny() { this.cp = null; this.rezim = 'online'; this.ukaz = 1; this.panel.hidden = true; this.sync(); }
   /** misia sa skončila, ale hráč ide tým istým vlakom ďalej: ostáva online, inak by ho server nevidel a vlak by sa nedal zamknúť */
-  bezMisie() { const { S } = this.h; this.stop(); S.online = false; if (S.run && S.plne && !S.havaria) this.volny(); }
+  bezMisie() { const { S } = this.h; this.h.radio.ticho('misia'); this.stop(); S.online = false; if (S.run && S.plne && !S.havaria) this.volny(); }
   /** náročná misia: spúšťanie rušňa trvalo s sekúnd; čas po plánovanom odchode nie je meškanie */
   async nastartovane(s) {
     const c = this.cp; if (!c || !c.misia || c.misia.st) return; c.misia.st = 1; let ms = Math.round(Math.min(s, START_NAJ) * 1000); ms = Math.min(ms, Date.now() - (c.body[0].od + (c.gvd ? c.cakal || 0 : 0))); if (ms < 1000) return;
