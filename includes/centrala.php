@@ -174,9 +174,9 @@ add_action( 'mytn_cb_tik', function () {
 
 // ---------------------------------------------------------------- obchody medzi hráčmi (includes/obchod.php)
 
-/** Poplatok banky v celých €. Platí sa, aj keď banku nikto nevlastní. */
+/** Poplatok banky v celých €, len z obchodov s majetkom, z poslaných eur nie. Platí sa, aj keď banku nikto nevlastní. */
 function mytn_cb_poplatok( $eur, $q ) {
-	return $eur + (int) round( max( 0, (int) ( $q['cena'] ?? 0 ) ) * mytn_cb_nast()['poplatok'] / 100 );
+	return 'eur' === ( $q['druh'] ?? '' ) ? $eur : $eur + (int) round( max( 0, (int) ( $q['cena'] ?? 0 ) ) * mytn_cb_nast()['poplatok'] / 100 );
 }
 add_filter( 'mytn_obchod_poplatok', 'mytn_cb_poplatok', 10, 2 );
 

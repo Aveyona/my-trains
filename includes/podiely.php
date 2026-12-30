@@ -601,7 +601,7 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/podiely', array(
-		array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_pod_rest' ),
+		array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn( $q ) => mytn_rest_po_jednom( $q, 'mytn_pod_rest' ) ),
 		array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'mytn_pod_stanice' ), // vyťaženosť a hodnotu staníc vidia všetci
 	) );
 } );
