@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_SPOL_MS   = 10800000;
 const MYTN_SPOL_VOZ  = 3; // toľko pripravených vozňov je celá práca posunovača
-const MYTN_SPOL_ROLE = array( 'vypravca', 'posunovac', 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca' ); // sprievodca: includes/dvaja.php, domino, vozmajster, veterinar a strazca: includes/karci.php, pumpar: includes/drezina-misie.php
+const MYTN_SPOL_ROLE = array( 'vypravca', 'posunovac', 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca', 'banik' ); // banik: includes/bana-misie.php, sprievodca: includes/dvaja.php, domino, vozmajster, veterinar a strazca: includes/karci.php, pumpar: includes/drezina-misie.php
 
 function mytn_spol_meta( $uid ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_spol', true ), true );

@@ -10,7 +10,7 @@ import { Schema, druhPultu } from './pult-schema.js';
 export const PULT = {
   /** v riadení premávky sa namiesto mapy ukáže schéma tratí */
   naPult() {
-    const d = this.rezim === 'dispecer'; this.map.classList.toggle('pult', d); this.naHracov(!d); this.O('nadpis').textContent = d ? 'Pult výpravcu' : 'Mapa vlakov'; if (d && !this.navodP) this.navodP = new PultNavod(this); if (this.navodP) this.navodP.rezim(d && !this.map.hidden); if (!d) { if (this.schema) { this.schema = null; this.filt = ''; this.zoom = 1; this.px = this.py = 0; if (this.plan.otvoreny) this.plan.skry(); } return; }
+    const d = this.rezim === 'dispecer'; this.map.classList.toggle('pult', d); this.naHracov(!d); this.O('nadpis').textContent = d ? 'Pult výpravcu' : 'Mapa'; if (d && !this.navodP) this.navodP = new PultNavod(this); if (this.navodP) this.navodP.rezim(d && !this.map.hidden); if (!d) { if (this.schema) { this.schema = null; this.filt = ''; this.zoom = 1; this.px = this.py = 0; if (this.plan.otvoreny) this.plan.skry(); } return; }
     if (this.schema || !this.m || !this.st.length) return; this.schemaV = this.schemaV || new Schema(this); this.schema = this.schemaV; this.schema.uvod(this.h.sel.st);
   },
   /** ťuknutie na schému; stanica na počítači hneď otvorí koľajisko pod schémou */

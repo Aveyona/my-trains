@@ -1,8 +1,11 @@
 // Karta „Príjmy a výdavky“ v okne Môj biznis. Údaje sú skutočné pohyby na hernom účte (tabuľka mytn_pohyby), spočítava ich server v includes/biznis.php.
 import { suma } from './misie.js';
+import { zivyHtml } from './podiely.js';
 
 /** druh pohybu zo servera → názov a skupina v grafe; b = príjem z vlastníctva */
-const PLUS = { jazda: ['Misie a jazdy', 'mis'], uloha: ['Úlohy a výzvy', 'mis'], sutaz: ['Súťaže', 'mis'], bdepo: ['Vlastné depo', 'biz'], bstanica: ['Podiely v staniciach', 'biz'], bherna: ['Podiel zo zisku herne', 'biz'], bsypka: ['Sýpky', 'biz'], bfarma: ['Farmy', 'biz'], bbana: ['Zlaté bane', 'biz'], predaj: ['Predaj majetku', 'ine'], dar: ['Uvítanie, darčeky a správca', 'ine'], herna: ['Výhry v herni', 'ine'] };
+const PLUS = { jazda: ['Misie a jazdy', 'mis'], uloha: ['Úlohy a výzvy', 'mis'], sutaz: ['Súťaže', 'mis'], bdepo: ['Vlastné depo, denný príjem', 'biz'], bdepoh: ['Vlastné depo, živí hráči', 'biz'], bstanica: ['Podiely v staniciach, automatické vlaky', 'biz'], bstanicah: ['Podiely v staniciach, živí hráči', 'biz'], bherna: ['Podiel zo zisku herne', 'biz'], bsypka: ['Obilné silá', 'biz'], bfarma: ['Farmy', 'biz'], bbana: ['Zlaté bane', 'biz'], bpriemysel: ['Priemyselné podniky', 'biz'], predaj: ['Predaj majetku', 'ine'], dar: ['Uvítanie, darčeky a správca', 'ine'], herna: ['Výhry v herni', 'ine'] };
+/** príjmy, ktoré priniesli jazdy a hra živých hráčov, a príjmy z automatickej prevádzky */
+const HRACI = ['bdepoh', 'bstanicah', 'bherna', 'bsypka', 'bbana', 'bpriemysel'], AUTO = ['bdepo', 'bstanica', 'bfarma'];
 const MINUS = { oprava: ['Opravy a odťah', 'opr'], kupa: ['Kúpa podnikov a stavby', 'nak'], vozidlo: ['Rušne a vozne', 'nak'], uprava: ['Úpravy vozidiel', 'nak'], pokuta: ['Pokuty', 'ine'], kolok: ['Kolky za skúšky', 'ine'], herna: ['Stávky v herni', 'ine'] };
 const SKP = [['mis', 'Misie'], ['biz', 'Podniky'], ['ine', 'Ostatné']], SKM = [['opr', 'Opravy'], ['nak', 'Nákupy'], ['ine', 'Ostatné']], INE = ['Ostatné', 'ine'];
 const kratky = (d) => { const [, m, x] = d.split('-').map(Number); return `${x}. ${m}.`; }, sucet = (O) => Object.values(O).reduce((a, n) => a + n, 0);
@@ -35,13 +38,18 @@ export class Financie {
       <dl class="fi-s"><div><dt>Príjmy</dt><dd>${suma(R.plus)}</dd></div><div><dt>Výdavky</dt><dd>${suma(R.minus)}</dd></div><div><dt>${roz < 0 ? 'Strata' : 'Zostalo ti'}</dt><dd class="${roz < 0 ? 'zle' : 'dob'}">${roz < 0 ? '−' : ''}${suma(Math.abs(roz))}</dd></div></dl>
       <section class="fi-h"><div class="fi-l"><div><b>Príjmy</b>${legenda(SKP)}</div><div><b>Výdavky</b>${legenda(SKM)}</div></div>${R.plus || R.minus ? stlpce(R) : '<p>V týchto dňoch sa na účte nič nezmenilo.</p>'}<p class="fi-d" role="status"></p></section>
       <div class="fi-z">${zoz(R.P, PLUS, SKP, 'Odkiaľ prišli peniaze')}${zoz(R.M, MINUS, SKM, 'Kam išli peniaze')}</div>
-      <section><h3>Tvoje podniky</h3>${this.podniky()}</section>
+      <section><h3>Tvoje podniky</h3>${this.zivi(R)}${this.podniky()}</section>
       <p class="ps-p">Hra zapisuje každý pohyb na účte od ${od.toLocaleDateString('sk')}.${cely ? '' : ' Čo bolo skôr, v grafe nie je.'}</p></div>`;
     this.D = R.dni; this.den(R.dni.length - 1); const o = this.B.querySelector('.fi-g'); if (o) for (const t of ['pointerover', 'focusin', 'click']) o.addEventListener(t, (e) => { const l = e.target.closest('[data-den]'); if (l) this.den(+l.dataset.den); });
   }
   den(i) { const q = this.D[i], E = this.B.querySelector('.fi-d'); if (!this.B.querySelector('.fi-g')) return; this.B.querySelectorAll('[data-den]').forEach((l) => l.classList.toggle('on', +l.dataset.den === i)); E.innerHTML = `<b>${kratky(q.d)}</b> ${slovom(q)}`; }
+  /** čo priniesli živí hráči a čo automatika v zvolenom období */
+  zivi(R) {
+    const s = (K) => K.reduce((a, k) => a + (R.P[k] || 0), 0), h = s(HRACI), a = s(AUTO), n = this.R.nasob || 100; if (!this.R.maj.length && !h && !a) return '';
+    return `<dl class="fi-v"><div><dt>Priniesli živí hráči</dt><dd>${suma(h)}</dd></div><div><dt>Priniesla automatika</dt><dd>${suma(a)}</dd></div></dl>${zivyHtml(n, 'Keď tvoj majetok použije iný hráč, dostaneš viac ako za automatický vlak. Za vlastnú jazdu ostáva základ.')}`;
+  }
   podniky() {
-    const { esc } = this.h, { maj, spolu: s } = this.R, D = { depo: 'Vlastné depo', stanica: 'Stanica', sypka: 'Sýpka', farma: 'Farma', bana: 'Zlatá baňa' }, dni = (n) => `${n.toLocaleString('sk')} ${n === 1 ? 'deň' : n < 5 ? 'dni' : 'dní'}`; if (!maj.length) return '<p>Zatiaľ nič nevlastníš. Na mape si vyber miesto a kúp ho, potom tu uvidíš, koľko zarába.</p><p><button type="button" class="main" data-a="tab" data-v="ma">Otvoriť mapu</button></p>';
+    const { esc } = this.h, { maj, spolu: s } = this.R, D = { depo: 'Vlastné depo', stanica: 'Stanica', sypka: 'Sýpka', farma: 'Farma', bana: 'Zlatá baňa', priemysel: 'Priemyselný podnik' }, dni = (n) => `${n.toLocaleString('sk')} ${n === 1 ? 'deň' : n < 5 ? 'dni' : 'dní'}`; if (!maj.length) return '<p>Zatiaľ nič nevlastníš. Na mape si vyber miesto a kúp ho, potom tu uvidíš, koľko zarába.</p><p><button type="button" class="main" data-a="tab" data-v="ma">Otvoriť mapu</button></p>';
     return `<p>Vložené ${suma(s.plat)}, doteraz zarobili ${suma(s.zar)}. Pri predaji by si dostal ${suma(s.predaj)}.</p><ul class="fi-p">${maj.map((q) => `<li><button type="button" data-a="fmiesto" data-v="${q.k}|${esc(q.kde)}"><b>${q.k === 'sypka' ? 'Silo ' : ''}${esc(q.n)}</b><em>${q.den ? '+' + suma(q.den) + ' za deň' : 'zatiaľ nič'}</em><small>${D[q.k]}${q.k === 'stanica' ? `, ${q.ks} %` : q.k === 'farma' ? (q.ks ? ', zachránená' : ', v nákaze') : ''}</small><small>zarobilo ${suma(q.zar)} z ${suma(q.plat)}</small><i><u style="width:${Math.min(100, q.zar / Math.max(1, q.plat) * 100).toFixed(1)}%"></u></i><small>${q.k === 'farma' && !q.ks ? 'Zarábať začne po troch misiách' : q.vrati === null ? 'Návratnosť ukážeme po prvom zisku' : q.vrati ? `Cena sa vráti asi o ${dni(q.vrati)}` : 'Cena sa už vrátila'}</small></button></li>`).join('')}</ul>`;
   }
   klik(a, v) { if (a === 'fdni') { this.n = +v; this.kresli(); const e = this.B.querySelector(`[data-a=fdni][data-v="${v}"]`); if (e) e.focus(); } else if (a === 'fmiesto') { const [k, id] = v.split('|'); this.h.chod('ma', { k, id }); } else return false; return true; }

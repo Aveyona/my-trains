@@ -6,7 +6,7 @@ import { textMat } from './world.js';
 import { Flota, DRUHY, FARBY } from './auta.js';
 import { pred, zad, TAH } from './vozidla.js';
 import { sirka } from './paint.js';
-import { PlanAut, nah, cislo, miesto, HUST, zber } from './plan-aut.js';
+import { PlanAut, nah, cislo, miesto, HUST, stupne, zber } from './plan-aut.js';
 import { Majak } from './majak.js';
 import { POC } from './rocne.js';
 
@@ -23,7 +23,7 @@ const BL = [0, 900, 1800]; // stredy oblastí s premávkou: vlak a dve miesta na
 
 export class Premavka {
   constructor(scene, net, world, land, snd) {
-    Object.assign(this, { scene, net, world, land, snd }); this.fl = new Flota(scene, 230); this.max = 90; this.plan = new PlanAut(this); this.majak = new Majak(scene, snd); this.reset();
+    Object.assign(this, { scene, net, world, land, snd }); this.fl = new Flota(scene, 230); this.max = 90; this.plan = new PlanAut(this, { diel: (l) => Math.min(1, this.max / 2 / (l.f.tw || 1)) }); /* v hustej dlaždici mapy ide menej áut, rovnako u všetkých hráčov */ this.majak = new Majak(scene, snd); this.reset();
     this.lampG = new THREE.CircleGeometry(0.1, 16); this.red = new THREE.MeshBasicMaterial({ color: 0xff2412, fog: false }); this.off = new THREE.MeshBasicMaterial({ color: 0x2a0d0a }); this.armOff = new THREE.MeshBasicMaterial({ color: 0x5a100c }); this.ziara = new THREE.MeshBasicMaterial({ color: 0xff2a14, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); this.GE = {};
   }
   tvar(k, fn) { return this.GE[k] || (this.GE[k] = fn()); }
@@ -36,6 +36,7 @@ export class Premavka {
   * cesty(ts, CC) {
     let t0 = performance.now(); const dost = () => performance.now() - t0 > 1; const X = new Map(), GR = this.groups;
     const old = new Map(this.lines.map((l) => [l.g, l])), L = [];
+    for (const t of ts) { const F = t.data.transportation || []; if (F.length && F[0].tw === undefined) { let w = 0; for (const f of F) { if (dost()) { yield; t0 = performance.now(); } if (f.t === 2 && KL[f.c] && !f.pe && !f.za && !f.nedok && f.b !== 'tunnel') for (const g of f.r) for (let i = 3; i < g.length; i += 2) w += Math.hypot(g[i - 1] - g[i - 3], g[i] - g[i - 2]) * KL[f.c][2]; } for (const f of F) f.tw = w * HUST; } }
     for (const t of ts) for (const [fi, f] of (t.data.transportation || []).entries()) { if (dost()) { yield; t0 = performance.now(); } if (f.t !== 2 || !KL[f.c] || f.pe || f.za || f.nedok /* nedokončený most, pešia cesta alebo zákaz vjazdu */ || f.b === 'tunnel' || !CC.some((q) => !(f.x1 < q[0] - R2 || f.x0 > q[0] + R2 || f.z1 < q[1] - R2 || f.z0 > q[1] + R2))) continue;
       for (const [ri, g] of f.r.entries()) { let l = old.get(g); if (!l) { const n = g.length / 2, s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1])); if (s[n - 1] < 12) continue; l = { g, n, s, len: s[n - 1], c: f.c, k: KL[f.c], f, id: (this.nid = (this.nid || 0) + 1), kl: cislo(t.x, t.y, fi, ri) }; /* id sa nikdy neopakuje, aj keď cesty pribúdajú po častiach; kl je rovnaké u všetkých hráčov */ } X.set(l, []); L.push(l); } }
     yield; t0 = performance.now(); const zz = this.zastavky(ts, L); let zv; for (;;) { const q = zz.next(); if (q.done) { zv = q.value; break; } yield; } t0 = performance.now();
@@ -43,7 +44,7 @@ export class Premavka {
     yield; this.nadviaz(L, X); yield;
     // všetko sa vymení naraz
     for (const [l, x] of X) { l.x = x; l.z = zv.M.get(l) || null; } this.Z = zv.Z; this.lines = L; this.LS = new Set(L); for (const c of this.cars) { if (!this.LS.has(c.l) && !c.zr) c.dead = true; c.nx = undefined; }
-    this.vaha = L.reduce((a, l) => a + (CC.some((q) => !(l.f.x1 < q[0] - R || l.f.x0 > q[0] + R || l.f.z1 < q[1] - R || l.f.z0 > q[1] + R)) ? l.len * l.k[2] : 0), 0) * HUST; this.want = Math.min(this.max, Math.round(this.vaha));
+    this.vaha = L.reduce((a, l) => a + (CC.some((q) => !(l.f.x1 < q[0] - R || l.f.x0 > q[0] + R || l.f.z1 < q[1] - R || l.f.z0 > q[1] + R)) ? l.len * l.k[2] * Math.min(1, this.max / 2 / (l.f.tw || 1)) : 0), 0) * HUST; this.want = Math.min(this.max, Math.round(this.vaha));
   }
   spots(c) { const a = [[c.x, c.z]]; for (const b of BL) if (b) { const w = (this.way || []).find((q) => q[2] === b); if (w) a.push(w); } return a; }
   inside(x, z, m = 1) { return this.C.some((q) => Math.hypot(x - q[0], z - q[1]) < R * m); }
@@ -219,7 +220,7 @@ export class Premavka {
   /** hod = hodina, ludia = chodci, na ktorých autá dávajú pozor */
   update(cam, tr, dt, night, hod = 12, ludia = [], pohlad = null, dazd = false) {
     this.t += dt; this.hod = hod; this.crossings(); this.roads(cam); this.guard(tr, cam, dt); if (!this.lines.length) { this.fl.clear(); return; }
-    const T = this.plan.cas(), po = this.hodina(hod) * Math.min(1, this.max / Math.max(1, this.vaha)); this.chce = Math.round(this.vaha * po); this.plan.update(cam, po * 1.2 /* časť áut z oblasti odíde */);
+    const T = this.plan.cas(), po = this.hodina(hod) * stupne(this.max / Math.max(1, this.vaha)); this.chce = Math.round(this.vaha * po); this.plan.update(cam, po * 1.2 /* časť áut z oblasti odíde */);
     if (this.cars.length > this.chce + 3 && (this.tU = (this.tU || 0) - dt) <= 0) { this.tU = 0.5; const c = this.cars.find((q) => !q.ciel && (!q.pl || this.cars.length > this.max + 40) && q.x !== undefined && !q.stuck && !(q.G && q.G.closed) && Math.hypot(q.x - cam.x, q.z - cam.z) > 550); if (c) c.dead = true; } this.uhni(dt, cam);
     const L2 = ludia.filter((q) => (q.pesi || !q.skry) && /* hráč má skry ako funkciu */ Math.hypot(q.x - cam.x, q.z - cam.z) < 700); const by = new Map(); for (const c of this.cars) { if (c.zr) continue; const k = c.l.id * 2 + (c.d > 0 ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(c); } const p = {}, q = {};
     for (const L of by.values()) L.sort((a, b) => (b.s - a.s) * a.d);

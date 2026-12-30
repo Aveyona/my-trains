@@ -49,7 +49,7 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 
 /** Pomocníci, ktorí robia prácu pri zastávkach vlaku, a misie, v ktorých ju majú. */
 function mytn_praca_roly() {
-	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => MYTN_ZLATO_DVAJA );
+	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( MYTN_ZLATO_DVAJA, array( MYTN_ZLATO_PRIBEH ) ) );
 }
 
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie

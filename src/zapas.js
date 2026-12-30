@@ -2,7 +2,7 @@
 // Kde kto beží a komu ide prihrávka, vychádza z ihriska a zo spoločného času (plan-aut.js), všetci hráči vidia ten istý zápas. Ľudí kreslí Cestujuci.
 import * as THREE from 'three';
 import { Builder } from './build.js';
-import { nah, cislo, miesto } from './plan-aut.js';
+import { nah, cislo, miesto, skDatum } from './plan-aut.js';
 import { chlad } from './dav-model.js';
 import { POC } from './rocne.js';
 
@@ -10,9 +10,9 @@ const HRA = 2.3, CYK = 29, VIDNO = 300, NAJ = 40, mod = (a, n) => ((a % n) + n) 
 const DRESY = [[0xc42b24, 0x2f5fa0], [0xf2f2ee, 0x2f7a3f], [0xe9b21a, 0x23262e], [0x7a2f8a, 0xf2f2ee], [0xe0701c, 0x1f3f7a]], TREN = [0xf2f2ee, 0x1f2a44];
 const POST = [[-0.95, 0], ...[-0.62, -0.22, 0.22, 0.62].map((v) => [-0.56, v]), ...[-0.66, -0.24, 0.24, 0.66].map((v) => [-0.12, v]), [0.34, -0.26], [0.34, 0.26]]; // brankár, obrana, záloha, útok
 /** hrá sa teraz na ihrisku id? sobota alebo nedeľa, dve hodiny od začiatku */
-const zapas = (id, cas, H) => { const d = new Date(cas * 1000), k = d.getDay(); if (k !== 0 && k !== 6) return false; const h = cislo(id, d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(), 871), z = k === 0 ? [10.5, 14.5, 15.5][nah(h, 1) * 3 | 0] : [10, 14, 16][nah(h, 1) * 3 | 0]; return nah(h, 2) < 0.75 && H > z && H < z + 2 ? h || 1 : false; };
+const zapas = (id, cas, H) => { const d = skDatum(cas), k = d.getDay(); if (k !== 0 && k !== 6) return false; const h = cislo(id, d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(), 871), z = k === 0 ? [10.5, 14.5, 15.5][nah(h, 1) * 3 | 0] : [10, 14, 16][nah(h, 1) * 3 | 0]; return nah(h, 2) < 0.75 && H > z && H < z + 2 ? h || 1 : false; };
 /** kedy po zápase čakajú fanúšikovia na vlak (cestujuci.js) */
-export const SANCA = (cas, H) => { const k = new Date(cas * 1000).getDay(); return (k === 0 || k === 6) && H > 12.3 && H < 20 ? 0.77 : 0.68; };
+export const SANCA = (cas, H) => { const k = skDatum(cas).getDay(); return (k === 0 || k === 6) && H > 12.3 && H < 20 ? 0.77 : 0.68; };
 export function oblec(q, k) { q.fl = nah(q.h, 71) < 0.25 ? 1 : 0; q.sal = DRESY[(cislo(q.p ? q.p.st : 0, 73) >>> 0) % DRESY.length][0]; q.dieta = k > 2 && nah(q.h, 74) < 0.15; if (nah(q.h, 75) < 0.5) q.c1 = f3(q.sal); }
 
 function sal() { const b = new Builder(), F = 0xffffff; b.geo(new THREE.TorusGeometry(0.088, 0.032, 7, 16).rotateX(Math.PI / 2), F, new THREE.Matrix4().makeScale(1, 0.95, 1).setPosition(0, 1.475, 0.004)); for (let i = 0; i < 6; i++) b.box(0.055, 1.41 - i * 0.075, -0.118 - Math.min(i, 2) * 0.012, 0.095, 0.075, 0.02, i % 2 ? 0xf4f4ee : F); return b.build(); }

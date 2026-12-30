@@ -133,13 +133,15 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$H   = mytn_misie_moje()['hlavne'];
 	$uid = get_current_user_id();
 	$ob  = mytn_obtiaznosti() ?: array( 1 );
-	foreach ( MYTN_FARMY as $q ) {
+	$ma  = mytn_far_moje( $uid );
+	$n   = mytn_far_nast();
+	foreach ( MYTN_FARMY as $f => $q ) {
 		foreach ( $q['m'] as $id ) {
 			if ( empty( $H[ $id ]['zap'] ) ) {
 				continue;
 			}
 			$e = (int) apply_filters( 'mytn_misia_eur', (int) $H[ $id ]['eur'], $uid, $id );
-			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => $q['n'], 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => $q['hraci'], 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
+			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => $q['n'], 'kup' => isset( $ma[ $f ] ) ? null : array( 'farma', $f, (int) $n[ 'cena_' . $f ], 0 ), 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => $q['hraci'], 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
 		}
 	}
 	return $o;
@@ -204,7 +206,7 @@ function mytn_far_ulohy( $dat ) {
 /** Prečo sa misia teraz nedá začať: misie pre dvoch potrebujú veterinára. Do ponuky misií táto podmienka nepatrí, tam sa misia ukáže vždy. */
 function mytn_far_prijat( $uid, $id, $now ) {
 	$m = mytn_far_misia( $id );
-	return $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 && ! mytn_far_veterinar( $uid, $now ) ? 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako veterinára: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape vlakov. Keď pozvánku prijme, spusti misiu znova.' : '';
+	return $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 && ! mytn_far_veterinar( $uid, $now ) ? 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako veterinára: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.' : '';
 }
 
 /** Termín misie na čas v ms; ostatné misie si nechajú svoj $plan. Navyše sú 3 minúty na odchod zo stanice, ich hodiny ukazuje aj hra. */
