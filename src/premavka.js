@@ -1,6 +1,6 @@
 // Cestná premávka podľa mapy: autá na cestách okolo vlaku, závory a výstražníky na priecestiach, čakajúce kolóny.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { stlpik, kriz, rameno, skrina, odstup, skupiny, povrch as vyskaCesty, LAMPY, OS, RZ } from './priecestie.js';
 import { textMat } from './world.js';
 import { Flota, DRUHY, FARBY } from './auta.js';

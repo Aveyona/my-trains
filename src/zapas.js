@@ -1,7 +1,7 @@
 // Futbalový zápas: cez víkend hrajú na veľkom ihrisku dve mužstvá, diváci so šálmi fandia a po góle sa radujú. Po zápase idú fanúšikovia na vlak.
 // Kde kto beží a komu ide prihrávka, vychádza z ihriska a zo spoločného času (plan-aut.js), všetci hráči vidia ten istý zápas. Ľudí kreslí Cestujuci.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto, skDatum } from './plan-aut.js';
 import { chlad } from './dav-model.js';
 import { POC } from './rocne.js';

@@ -1,7 +1,7 @@
 // Bešeňovské travertíny (Červené terasy) a prameň Medokýš: hladké hrdzavé kopy, oranžové potôčiky a kamenné žriedlo.
 // Obrysy skál a potôčikov sú z OpenStreetMap (ODbL, © prispievatelia OpenStreetMap), tvar a farby podľa fotografií. Povrch sa kladie na terén hry.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { hash2, MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';
 

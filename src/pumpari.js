@@ -1,7 +1,7 @@
 // Misie s drezinou pre dvoch: obaja stoja pri páke a pumpujú v spoločnom rytme, parťák pri zastávkach urobí prácu okolo dreziny.
 // Misie sú v data/misie-drezina.json, stav dvojice a odmenu stráži server (includes/drezina-misie.php). Deľba práce je rovnaká ako pri Karčiho misiách (src/karci.js).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { JA, KM } from './drezina.js';
 import { FARBY } from './zver.js';
 import { spolocny, ukazNavod, metre } from './drezina-navod.js';

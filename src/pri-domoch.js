@@ -2,7 +2,7 @@
 // Kto kde je, vychádza z miesta na mape a zo spoločného času (plan-aut.js), takže všetci hráči vidia to isté a server o tom nevie. Ľudí kreslí Cestujuci spolu s chodcami.
 import * as THREE from 'three';
 import { naPozemku } from './mimo-pozemkov.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { zostava } from './ihriska.js';
 import { POC } from './rocne.js';

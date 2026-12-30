@@ -1,7 +1,7 @@
 // Práca vlaku počas online misie: nakládka a vykládka, počítanie cestujúcich a pracoviská servisného vlaku na trati.
 import { podielVyl } from './moje.js';
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { typ } from './moje.js';
 import { supravaVlaku } from './misie.js';

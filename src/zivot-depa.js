@@ -1,7 +1,7 @@
 // Bežný deň v depe: mechanik pri pracovnom stole, človek s vozíkom, majster s papiermi a upratovač. V Depe v menu aj v halách pri staniciach.
 import * as THREE from 'three';
 import { monterky, kukla, papier, metla } from './odev.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen, POZY, dorobPostavy } from './clen.js';
 import { efekty } from './efekty.js';
 import { nah, cislo } from './plan-aut.js';
