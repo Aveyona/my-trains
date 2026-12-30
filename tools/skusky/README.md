@@ -166,7 +166,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
 - `vozne-vnutro.mjs`: vnútra vozňov bez prehliadača: prechod celým vozňom, dvere, dosah na sedadlá a postele, kolená v stole. `node tools/skusky/vozne-vnutro.mjs [typ vozňa … | jednotky]`, všetkých 36 vozňov pol minúty, `DETAIL=1` vypíše miesta.
 - `vagon-zivot.mjs`: rozhovor s cestujúcim, sadnutie, ľahnutie, vlak zvonku a ich tlačidlá v prehliadači. `node tools/skusky/vagon-zivot.mjs /tmp/obr [mobil | postel]`, asi minúta.
-- `nastup-mapa.mjs`: nástup z mapy hráčov do vlaku z poriadku, práca sprievodcu (lístky, hlásenie, ohlásenie stanice, pokyn na odchod) alebo cesta cestujúceho; `noc` = lôžko, prítmie, spánok a budenie. `node tools/skusky/nastup-mapa.mjs [mobil | cestujuci | cesta | noc | noc-mobil]`, asi 90 sekúnd.
+- `nastup-mapa.mjs`: nástup z mapy hráčov do vlaku z poriadku, práca sprievodcu (lístky, hlásenie, ohlásenie stanice, pokyn na odchod) alebo cesta cestujúceho; `noc` = lôžko, prítmie, spánok a budenie. `node tools/skusky/nastup-mapa.mjs [mobil | cestujuci | cesta | noc | noc-mobil | stali | stali-mobil]`, asi 90 sekúnd.
 - `sprievodca-praca.php`: odmena, strop a správy sprievodcu na kóde servera. `php tools/skusky/sprievodca-praca.php`, sekunda.
 - `dvaja.mjs`: misia pre dvoch bez prehliadača: rušňovodič aj sprievodca odohrajú všetkých 10 udalostí proti kódu servera (`dvaja-server.php`). `node tools/skusky/dvaja.mjs`, pár sekúnd.
 - `dvaja-hra.mjs`: panely misie pre dvoch a nástup sprievodcu do vlaku hráča v prehliadači. `node tools/skusky/dvaja-hra.mjs [mobil]`, asi minúta.
@@ -174,4 +174,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `zoradenie.mjs`: zoradenie a filtre v depe, poradie podľa každého údaja, elektrické a motorové, moje a prenajaté, zapamätanie po obnovení (`MOBIL=1` telefón).
 - `jednotka-ludia.mjs 660,812`: cestujúci motorových jednotiek zblízka podrobní, ďalej jednoduchší, a počet trojuholníkov. `node tools/skusky/jednotka-ludia.mjs 660`, jednotka asi 20 sekúnd.
 - `listok.php`: cesta s cieľom na kóde servera (cena, platba, pečiatky, strop XP). `php tools/skusky/listok.php`, sekunda. V hre ju skúša `nastup-mapa.mjs cesta`, asi minúta.
-- `chrapanie.mjs`: ukážka chrápania z nočného vlaku ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav]`, pár sekúnd.
+- `chrapanie.mjs`: ukážka chrápania z nočného vlaku alebo Matejovej pesničky ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav] [piesen]`, pár sekúnd.
+- `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
