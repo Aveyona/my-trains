@@ -71,5 +71,12 @@ $i7 = $zacni( 'hfarma7', $t0 + 9e7 ); over( 'dlhší čas si hra nevypýta', tru
 $a = $vsetko( 'hfarma7', 0, 2 ); over( 'po termíne je odmena polovičná, misia sa ráta', array( 1, 1, 1 ), array( $a['farma']['po'] ?? $a, $a['farma']['pol'], $a['farma']['ma'] ) );
 $b = $vsetko( 'hfarma7' ); over( 'opakovaná v termíne je štvrtina', array( 0, 0 ), array( $b['farma']['po'] ?? $b, $b['farma']['pol'] ) ); $vsetko( 'hfarma8' );
 $P( array( 'akcia' => 'kup', 'farma' => 'agat', 'cena' => 60000 ), 11 ); $wpdb->query( "UPDATE wp_mytn_farmy SET hotove = 7, zach = 5 WHERE user_id = 11 AND farma = 'agat'" ); $r = $vsetko( 'hfarma9' ); over( 'za všetky farmy 50 000 € a odznak, len raz', array( 50000, 1, true ), array( $r['farma']['dar'] ?? $r, (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_mytn_pohyby WHERE raz = 'farmy-vsetky-11'" ), in_array( 'farmar', mytn_profil( 11 )['odznaky'], true ) ) );
+// ---- zásahy správcu: hráč 11 má všetky tri, 12 má topol, 13 nič
+$wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES (13, '{}')" ); $p0 = array_values( array_filter( mytn_far_prehlad(), fn( $r ) => in_array( (int) $r->user_id, array( 11, 12 ), true ) ) );
+over( 'správca vidí farmy všetkých hráčov so všetkými údajmi', array( 4, array( 'farma', 'user_id', 'plat', 'cas', 'hotove', 'zach', 'zar' ) ), array( count( $p0 ), array_keys( (array) $p0[0] ) ) );
+over( 'prevod tomu, kto farmu už má, sebe ani neznámemu sa nestane', array( false, false, false, true ), array( mytn_far_admin_prevod( 'topol', 11, 12 ), mytn_far_admin_prevod( 'topol', 11, 11 ), mytn_far_admin_prevod( 'topol', 11, 0 ), isset( mytn_far_moje( 11 )['topol'] ) ) );
+over( 'prevod aj s misiami a záchranou', array( true, false, 7, '5' ), array( mytn_far_admin_prevod( 'agat', 11, 13 ), isset( mytn_far_moje( 11 )['agat'] ), (int) mytn_far_moje( 13 )['agat']->hotove, (string) mytn_far_moje( 13 )['agat']->zach ) );
+$pr = $ma( 13 ); over( 'odobratie s náhradou', array( array( true, 60000 ), 60000, array() ), array( mytn_far_admin_odober( 'agat', 13, true ), $ma( 13 ) - $pr, mytn_far_moje( 13 ) ) );
+over( 'druhýkrát a bez náhrady nič nepripíše', array( array( false, 0 ), array( true, 0 ), 60000 ), array( mytn_far_admin_odober( 'agat', 13, true ), mytn_far_admin_odober( 'topol', 12, false ), $ma( 13 ) - $pr ) );
 $GLOBALS['UID'] = 1;
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

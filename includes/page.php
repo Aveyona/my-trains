@@ -134,7 +134,7 @@ function mytn_chat_cfg() {
 		return null;
 	}
 	$out = array();
-	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky' ) as $slug => $k ) {
+	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ) as $slug => $k ) {
 		$r = myc_api_room( $slug );
 		if ( $r && (int) $r['active'] ) {
 			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );

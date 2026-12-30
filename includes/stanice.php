@@ -40,6 +40,7 @@ function mytn_db_install() {
 	mytn_podiely_install();
 	mytn_sypky_install();
 	mytn_farmy_install();
+	mytn_bane_install();
 	mytn_pd_install();
 	mytn_preteky_install();
 	mytn_editor_install();
@@ -53,6 +54,7 @@ function mytn_db_install() {
 	mytn_chyby_install();
 	mytn_oznamy_install();
 	mytn_akcie_install();
+	mytn_hc_install();
 	mytn_push_naplanuj();
 }
 
