@@ -1,6 +1,6 @@
 // Misia Hmla nad Tatrami od pozvánky po odmenu: dva prehliadače s prihlásenými hráčmi na skutočnom WordPresse. Rušňovodič h2 letisko nemá, Košice vlastní taxikár h3.
 // SKUSKA=letiska-dvaja.mjs python3 -I tools/skusky/server-hra.py /priečinok/s/wordpressom [priečinok na snímky]   (treba zostavenú hru a internet kvôli mape)
-// Taxík sa pred stanicu prenesie a server dostane skorší začiatok jazdy, vlak ide celú cestu so zrýchleným časom podľa návodu. KRATKO=1 vlak prenesie k poslednej stanici.
+// Nehody sa v skúške nevyšetrujú, inak by zavinená zrážka misiu ukončila. Taxík sa pred stanicu prenesie a server dostane skorší začiatok jazdy, vlak ide celú cestu so zrýchleným časom podľa návodu. KRATKO=1 vlak prenesie k poslednej stanici.
 import { createRequire } from 'node:module';
 import { execFileSync, execFile } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -12,7 +12,7 @@ php('mytn_profil_zaloz(3);mytn_na_ucet(3,9000000,"spravca","x");$s=mytn_vycvik(3
 ok('letisko má len taxikár', sql('SELECT user_id FROM wp_mytn_letiska') === '3', sql('SELECT * FROM wp_mytn_letiska'));
 const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), ...(PX ? { proxy: { server: PX, bypass: '127.0.0.1' } } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), P = {};
 const otvor = async (u) => {
-  const g = await (await b.newContext({ viewport: { width: 1200, height: 760 } })).newPage(); g.on('pageerror', (e) => { if (/wp-(login|admin)/.test(String(e.stack))) return; zle++; console.log('CHYBA h' + u, String(e.stack || e).slice(0, 600)); });
+  const g = await (await b.newContext({ viewport: { width: 900, height: 560 } })).newPage(); g.on('pageerror', (e) => { if (/wp-(login|admin)/.test(String(e.stack))) return; zle++; console.log('CHYBA h' + u, String(e.stack || e).slice(0, 600)); });
   g.on('response', async (r) => { const q = r.request(), k = decodeURIComponent(r.url()).match(/v1\/(\w+)/); if (q.method() !== 'POST' || !k) return; let a = {}; try { a = JSON.parse(q.postData() || '{}'); } catch { return; } if (r.status() >= 400) console.log('  odpoveď', u, k[1], a.akcia, r.status(), (await r.text().catch(() => '')).slice(0, 300)); if (a.akcia) P[u + a.akcia] = await r.json().catch(() => null); });
   await g.route(/openfreemap|mapterhorn/, async (r) => { const l = r.request().url(), f = CACHE + '/' + l.replace(/\W+/g, '_'); if (!existsSync(f)) await new Promise((k) => execFile('curl', ['-sfL', '-m', '40', '--retry', '2', '-o', f, l], () => k())); try { await r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': /planet$/.test(l) ? 'application/json' : 'application/octet-stream' }, body: await readFile(f) }); } catch { await r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '' }).catch(() => 0); } });
   await g.addInitScript(() => { document.hasFocus = () => false; }); await g.goto(U + 'wp-login.php'); await g.fill('#user_login', 'h' + u); await g.fill('#user_pass', 'skuska'); await Promise.all([g.waitForNavigation(), g.click('#wp-submit')]);
@@ -34,7 +34,7 @@ for (const g of [A, B]) { await g.evaluate(() => MYTN.cestStart(MYTN.net.station
 await B.evaluate(() => MYTN.spol.pozvi(2, 'taxikar', 1)); ok('pozvánka prišla rušňovodičovi', await pockaj(A, () => !!document.querySelector('.mt-radio .ok')), await A.evaluate(() => (document.querySelector('.mt-radio') || {}).innerText)); await A.evaluate(() => document.querySelector('.mt-radio .ok').click());
 ok('dvojica vznikla', await pockaj(A, () => !!MYTN.spol.d) && await pockaj(B, () => !!MYTN.spol.d), [await A.evaluate(() => MYTN.spol.d), await panel(B)]);
 await A.waitForTimeout(1500); const ch = await spusti(); ok('rušňovodič spustil misiu', !ch, ch || await panel(A)); if (ch) { await b.close(); process.exit(1); }
-await A.evaluate(() => { if (MYTN.S.start) MYTN.start.zrus(); MYTN.start.preskoc(); MYTN.skBrzdy.h.zap = () => false; }); await sync(A);
+await A.evaluate(() => { if (MYTN.S.start) MYTN.start.zrus(); MYTN.start.preskoc(); MYTN.skBrzdy.h.zap = () => false; MYTN.nasl.stalo = () => {}; }); await sync(A);
 ok('taxikár vidí, že má ísť na letisko', await pockaj(B, () => MYTN.spol.d && MYTN.spol.d.lid && !MYTN.spol.d.let && [...document.querySelectorAll('.mt-spol [data-s]')].some((q) => /taxíkom/.test(q.textContent))), [await panel(B), await toast(B)]); await foto(B, '1-taxikar');
 /** rušeň podľa riadka „Teraz“, s = sekúnd hry; vráti stav */
 await A.evaluate(() => {
@@ -56,7 +56,7 @@ php('$j=mytn_lej_meta(3,"mytn_let_jazda");$j["od"]-=600000;mytn_lej_uloz(3,"mytn
 await B.evaluate(() => { const j = MYTN.peso.auto, k = j.koncovy; Object.assign(j.T, { x: k[0], z: k[1], v: 0 }); }); ok('cestujúci sú pri vlaku', await pockaj(B, () => /na stanici/.test((document.querySelector('.mt-volby') || {}).innerText || ''), 400), [P['3ciel'], await toast(B)]);
 ok('majiteľ letiska dostal 250 €', E0()[1][1] - e0[1][1] === 250, [e0, E0()]); ok('čakanie na taxík sa posunulo v pláne', +sql("SELECT plan FROM wp_mytn_misie WHERE user_id = 2 AND stav = 'ide'") > pl0);
 ok('rušňovodič sa dozvie, že môže ísť', await pockaj(A, () => MYTN.spol.d && MYTN.spol.d.let), [await panel(A), await toast(A)]);
-await klik(B, 'Nastúpiť'); ok('taxikár sedí vo vlaku', await pockaj(B, () => MYTN.S.sleduj === 2 || (document.querySelector('.mt-spol') || {}).hidden, 120), [await B.evaluate(() => [MYTN.S.sleduj, MYTN.peso.vo && 1]), await panel(B), await toast(B)]); await foto(B, '3-vo-vlaku');
+await sync(A); await klik(B, 'Nastúpiť'); ok('taxikár sedí vo vlaku', await pockaj(B, () => MYTN.S.sleduj === 2 || (document.querySelector('.mt-spol') || {}).hidden, 120), [await B.evaluate(() => [MYTN.S.sleduj, MYTN.peso.vo && 1]), await panel(B), await toast(B)]); await foto(B, '3-vo-vlaku');
 s = await A.evaluate(() => JAZDA(240)); ok('vlak odišiel zo stanice', s.i >= 1 && s.nav.length > 0 && (s.v > 0 || s.i > 1), s); await sync(A); await pockaj(B, () => false, 8); ok('taxikár sa vezie ďalej', await B.evaluate(() => MYTN.S.sleduj === 2), [await panel(B), await toast(B)]);
 sql("UPDATE wp_mytn_misie SET start = LEAST(1798375199000, start - 7200000) WHERE user_id = 2 AND stav = 'ide'"); const T = Date.now(); let pi = -1;
 while (!s.hot && Date.now() - T < 2400000) { s = await A.evaluate(() => JAZDA(600)); if (s.i !== pi) { pi = s.i; console.log(Math.round(performance.now() / 1000) + ' s', `  zastávka ${s.i}/${s.z}, ${s.v} km/h`, s.nav.at(-1)); } await sync(A); await sync(B); }
