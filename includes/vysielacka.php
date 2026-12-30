@@ -2,6 +2,7 @@
 /**
  * My Trains: správy vysielačkou medzi vlakmi. Hráč píše všetkým vlakom do 15 km alebo jednému vlaku.
  * Doručuje sa cez tabuľku mytn_spravy (typ vys = všetkým, vysm = len tebe), ktorú hra aj tak číta. Text sa čistí a obmedzuje tu, nie v hre.
+ * Kto riadi premávku, posiela vlakom aj príkazy (vysp, rušňovodič ich potvrdí správou vyso), upozornenia (vysu) a vlastné správy (vysd) a trasu cez zvolené stanice (vyst, text = čísla staníc).
  * Záznam správ je len na riešenie nahlásení: zmaže sa po 24 hodinách, nahlásené správy po 30 dňoch.
  * User meta: mytn_stlmeni = ",5,7," koho nepočuje, mytn_vys_vyp = 1 správy hráčov vypnuté, mytn_vys_zakaz = dokedy nesmie vysielať (ms).
  */
@@ -23,6 +24,30 @@ const MYTN_VYS_RYCHLE = array(
 	'stojim'   => 'Stojím na trati, za mnou opatrne.',
 	'pomoc'    => 'Mám poruchu, potrebujem pomoc.',
 	'dakujem'  => 'Ďakujem, rozumiem.',
+);
+
+/** najviac správ toho, kto riadi premávku */
+const MYTN_VYS_LIMIT_DIS = array( 1000 => 1, 60000 => 20, 3600000 => 400 );
+/** Príkazy a upozornenia výpravcu; rovnaké zoznamy s rovnakými kľúčmi sú v src/radio-pult.js. Znenie viet je odhad. */
+const MYTN_VYS_PRIKAZY = array(
+	'odchod'  => 'Odchod povolený, šťastnú cestu.',
+	'chod'    => 'Cesta je voľná, pokračujte v jazde.',
+	'stoj'    => 'Zastavte pred najbližším návestidlom a čakajte na povolenie.',
+	'stanica' => 'V najbližšej stanici zastavte a čakajte na ďalší príkaz.',
+	'r40'     => 'Znížte rýchlosť na 40 km/h.',
+	'r80'     => 'Znížte rýchlosť na 80 km/h.',
+	'rkon'    => 'Obmedzenie rýchlosti skončilo, pokračujte traťovou rýchlosťou.',
+	'uvolni'  => 'Uvoľnite koľaj, za vami ide ďalší vlak.',
+	'ohlas'   => 'Ohláste, kde ste a v akom stave je vlak.',
+);
+const MYTN_VYS_UPOZ    = array(
+	'zver'     => 'Pozor, zver pri trati. Choďte opatrne a trúbte.',
+	'prekazka' => 'Pozor, prekážka na trati. Buďte pripravení zastaviť.',
+	'osoby'    => 'Pozor, osoby v blízkosti trate. Choďte opatrne a trúbte.',
+	'nehoda'   => 'Pozor, na trati je nehoda. Buďte pripravení zastaviť.',
+	'praca'    => 'Pozor, na trati sa pracuje. Znížte rýchlosť a trúbte.',
+	'pocasie'  => 'Pozor, zhoršené počasie. Prispôsobte rýchlosť viditeľnosti.',
+	'zdrz'     => 'Počítajte so zdržaním v najbližšej stanici.',
 );
 
 function mytn_vysielacka_install() {
@@ -116,6 +141,10 @@ function mytn_vys_rest( WP_REST_Request $q ) {
 	switch ( $in['akcia'] ?? '' ) {
 		case 'posli':
 			return mytn_vys_posli( $uid, $in, $now );
+		case 'dis':
+			return mytn_vys_dis( $uid, $in, $now );
+		case 'potvrd':
+			return mytn_vys_potvrd( $uid, (int) ( $in['id'] ?? 0 ), ! empty( $in['ano'] ), $now );
 		case 'stlm':
 			return mytn_vys_stlm( $uid, (int) ( $in['kto'] ?? 0 ), ! empty( $in['on'] ) );
 		case 'vypni':
@@ -184,6 +213,13 @@ function mytn_vys_posli( $uid, $in, $now ) {
 	}
 	$komu = (int) ( $in['komu'] ?? 0 );
 	$K    = array();
+	foreach ( mytn_vypravcovia() as $q ) { // výpravca počuje vlaky, na ktoré dohliada, a každého, kto volá priamo jeho
+		$id = (int) $q['id'];
+		if ( $id !== $uid && ( $komu ? $komu === $id : mytn_vys_pri( $ja, (int) ( $q['st'] ?? -1 ) ) ) && ! get_user_meta( $id, 'mytn_vys_vyp', true ) && ! in_array( $uid, mytn_vys_stlmeni( $id ), true ) ) {
+			$K[ $id ] = 0;
+		}
+		unset( $V[ $id ] );
+	}
 	foreach ( $V as $id => $d ) {
 		$m = mytn_vys_vzdial( $ja, $d );
 		if ( ( $komu && $komu !== $id ) || $m > MYTN_VYS_DOSAH || get_user_meta( $id, 'mytn_vys_vyp', true ) || in_array( $uid, mytn_vys_stlmeni( $id ), true ) ) {
@@ -203,6 +239,128 @@ function mytn_vys_posli( $uid, $in, $now ) {
 	}
 	mytn_vys_uprac( $now );
 	return array( 'ok' => 1, 'text' => $text, 'pocet' => count( $K ) );
+}
+
+/** Stojí vlak v stanici $st alebo k nej ide? -1 = celé Slovensko. */
+function mytn_vys_pri( $d, $st ) {
+	return $st < 0 || (int) ( $d['stoji'] ?? -1 ) === $st || (int) ( $d['st'] ?? -1 ) === $st;
+}
+
+/** Vlak práve vedie iný výpravca (stojí v jeho stanici alebo ide k nej): vráti jeho meno, inak ''. Vlastná stanica má prednosť. */
+function mytn_vys_cudzi( $uid, $d ) {
+	$iny = '';
+	foreach ( mytn_vypravcovia() as $q ) {
+		$st = (int) ( $q['st'] ?? -1 );
+		if ( $st < 0 || ! mytn_vys_pri( $d, $st ) ) {
+			continue;
+		}
+		if ( (int) $q['id'] === (int) $uid ) {
+			return '';
+		}
+		$iny = $iny ? $iny : mytn_meno( (int) $q['id'] );
+	}
+	return $iny;
+}
+
+/** Poloha hráča, ktorý práve jazdí, alebo null. */
+function mytn_vys_vlak( $id, $now ) {
+	global $wpdb;
+	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $id, $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
+	return is_array( $d ) ? $d : null;
+}
+
+/** Smie výpravca dať tomuto hráčovi trasu alebo misiu? Text k nej sa čistí rovnako ako správy. */
+function mytn_vys_trasa_smie( $uid, $komu, $now ) {
+	$d = mytn_vys_vlak( $komu, $now );
+	return $d && ! mytn_vys_zakaz( $uid, $now ) && '' === mytn_vys_cudzi( $uid, $d );
+}
+
+/** $in = { druh: prikaz, upoz, text alebo trasa, kluc, text alebo P = čísla staníc v poradí, komu = číslo hráča alebo 0, st = 1: len vlaky pri mojej stanici } */
+function mytn_vys_dis( $uid, $in, $now ) {
+	global $wpdb;
+	$zle = function ( $t, $s = 400 ) {
+		return new WP_Error( 'mytn_vys', $t, array( 'status' => $s ) );
+	};
+	$ja = null;
+	foreach ( mytn_vypravcovia() as $q ) {
+		if ( (int) $q['id'] === (int) $uid ) {
+			$ja = $q;
+		}
+	}
+	if ( ! $ja ) {
+		return $zle( 'Toto môže posielať len ten, kto práve riadi premávku.', 403 );
+	}
+	$z = mytn_vys_zakaz( $uid, $now );
+	if ( $z ) {
+		return $zle( $z, 403 );
+	}
+	$druh = is_string( $in['druh'] ?? null ) ? $in['druh'] : '';
+	$kluc = is_string( $in['kluc'] ?? null ) ? $in['kluc'] : '';
+	$komu = (int) ( $in['komu'] ?? 0 );
+	$typ  = array( 'prikaz' => 'vysp', 'upoz' => 'vysu', 'text' => 'vysd', 'trasa' => 'vyst' )[ $druh ] ?? '';
+	$P    = 'vyst' === $typ && is_array( $in['P'] ?? null ) ? array_values( array_filter( array_slice( $in['P'], 0, 12 ), function ( $s ) {
+		return is_int( $s ) && $s >= 0 && $s <= 5000;
+	} ) ) : array();
+	$text = 'vysp' === $typ ? ( MYTN_VYS_PRIKAZY[ $kluc ] ?? '' ) : ( 'vysu' === $typ ? ( MYTN_VYS_UPOZ[ $kluc ] ?? '' ) : ( $typ ? mytn_vys_text( $in['text'] ?? '' ) : '' ) );
+	if ( 'vyst' === $typ ) {
+		$text = implode( ',', $P );
+	}
+	if ( '' === $text ) {
+		return $zle( 'vyst' === $typ ? 'Vyber cieľovú stanicu.' : 'Napíš správu.' );
+	}
+	if ( 'vysd' === $typ && mytn_vys_odkaz( $text ) ) {
+		return $zle( 'Odkazy, e-maily a telefónne čísla sa vysielačkou neposielajú.' );
+	}
+	if ( in_array( $typ, array( 'vysp', 'vyst' ), true ) && ! $komu ) {
+		return $zle( 'Príkaz sa dáva vždy len jednému vlaku.' );
+	}
+	$tv = $wpdb->prefix . 'mytn_vys';
+	foreach ( MYTN_VYS_LIMIT_DIS as $ms => $n ) {
+		if ( (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $tv WHERE od = %d AND cas > %d", $uid, $now - $ms ) ) >= $n ) { // phpcs:ignore WordPress.DB
+			return $zle( 'Vysielaš príliš často, chvíľu počkaj.', 429 );
+		}
+	}
+	$K  = array();
+	$st = empty( $in['st'] ) ? -1 : (int) ( $ja['st'] ?? -1 );
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, data FROM {$wpdb->prefix}mytn_hraci WHERE cas > %d ORDER BY cas DESC LIMIT 200", $now - 40000 ) ) as $h ) { // phpcs:ignore WordPress.DB
+		$id = (int) $h->user_id;
+		$d  = json_decode( $h->data, true );
+		if ( $id === (int) $uid || ! is_array( $d ) || ( $komu ? $komu !== $id : ! mytn_vys_pri( $d, $st ) ) ) {
+			continue;
+		}
+		if ( 'vysp' === $typ || 'vyst' === $typ ) {
+			$iny = mytn_vys_cudzi( $uid, $d );
+			if ( $iny ) {
+				return $zle( 'Tento vlak teraz vedie výpravca ' . $iny . '. Napísať mu môžeš, príkaz nie.', 409 );
+			}
+		}
+		if ( 'vysd' === $typ && ( get_user_meta( $id, 'mytn_vys_vyp', true ) || in_array( (int) $uid, mytn_vys_stlmeni( $id ), true ) ) ) {
+			continue; // hotové príkazy a upozornenia patria k jazde, vypnúť sa dajú len vlastné správy
+		}
+		$K[] = $id;
+	}
+	if ( $komu && ! $K ) {
+		return $zle( 'Tento vlak ťa teraz nepočuje.', 409 );
+	}
+	$wpdb->insert( $tv, array( 'od' => $uid, 'komu' => ',' . implode( ',', $K ) . ',', 'text' => 'vyst' === $typ ? 'Trasa cez stanice ' . $text : $text, 'cas' => $now ), array( '%d', '%s', '%s', '%d' ) ); // phpcs:ignore WordPress.DB
+	$id = (int) $wpdb->insert_id;
+	foreach ( $K as $k ) {
+		$wpdb->insert( $wpdb->prefix . 'mytn_spravy', array( 'od' => $uid, 'komu' => $k, 'typ' => $typ, 'text' => $text, 'ciel' => $id, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+	}
+	mytn_vys_uprac( $now );
+	return array( 'ok' => 1, 'id' => $id, 'text' => $text, 'pocet' => count( $K ) );
+}
+
+/** Rušňovodič potvrdí príkaz raz, výpravca to uvidí pri príkaze. */
+function mytn_vys_potvrd( $uid, $id, $ano, $now ) {
+	global $wpdb;
+	$ts = $wpdb->prefix . 'mytn_spravy';
+	$od = (int) $wpdb->get_var( $wpdb->prepare( "SELECT od FROM $ts WHERE komu = %d AND typ IN ('vysp', 'vyst') AND ciel = %d", $uid, $id ) ); // phpcs:ignore WordPress.DB
+	if ( ! $od || $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $ts WHERE od = %d AND typ = 'vyso' AND ciel = %d", $uid, $id ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'mytn_vys', 'Tento príkaz už potvrdiť nejde.', array( 'status' => 404 ) );
+	}
+	$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $od, 'typ' => 'vyso', 'text' => $ano ? 'Rozumiem.' : 'Nemôžem splniť.', 'ciel' => $id, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+	return array( 'ok' => 1 );
 }
 
 function mytn_vys_uprac( $now ) {

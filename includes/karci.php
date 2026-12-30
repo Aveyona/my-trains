@@ -1,0 +1,89 @@
+<?php
+/**
+ * My Trains: štyri Karčiho misie s elektrárňou na koľajniciach. Prvá je úvod hry, ďalšie odomkne podiel v stanici Čierny Balog. Idú za sebou a elektráreň je v nich požičaná.
+ * Kto splní všetky štyri, dostane ju natrvalo. Vo dvojici sa misia ráta Karčimu (vodič) aj Dominovi (pomocník).
+ * Postup hráča je v user meta mytn_karci: s = splnené misie, dar = čas, kedy elektráreň dostal.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_KARCI = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4' ); // poradie misií, rovnaké id sú v data/misie-karci.json
+
+function mytn_karci_stav( $uid ) {
+	$d = $uid ? get_user_meta( $uid, 'mytn_karci', true ) : array();
+	$d = is_array( $d ) ? $d : array();
+	return array( 's' => array_values( array_intersect( MYTN_KARCI, (array) ( $d['s'] ?? array() ) ) ), 'dar' => (int) ( $d['dar'] ?? 0 ) );
+}
+
+/** Prečo hráč nesmie misiu prijať, prázdne = smie. Treba podiel v stanici (vo dvojici ho má mať vodič) a splnenú predchádzajúcu misiu. Ostatné misie sa tým neriadia. */
+function mytn_karci_preco( $uid, $id ) {
+	$i = array_search( $id, MYTN_KARCI, true );
+	if ( false === $i ) {
+		return '';
+	}
+	if ( ! $uid ) {
+		return 'Karčiho misie sú pre prihlásených hráčov.';
+	}
+	if ( $i >= MYTN_KARCI_ZDARMA && ( ! function_exists( 'mytn_podiel_ma' ) || ! mytn_podiel_ma( $uid, 'Čierny Balog' ) ) ) {
+		return 'Ďalšie Karčiho misie sa odomknú kúpou podielu v stanici Čierny Balog.';
+	}
+	return $i && ! in_array( MYTN_KARCI[ $i - 1 ], mytn_karci_stav( $uid )['s'], true ) ? 'Najprv splň predchádzajúcu Karčiho misiu.' : '';
+}
+
+/** Misia je splnená: zapíše ju hráčovi a po štvrtej mu raz pripíše elektráreň. Vráti údaje na kartu alebo null. */
+function mytn_karci_hotova( $uid, $id, $now ) {
+	if ( ! $uid || ! in_array( $id, MYTN_KARCI, true ) ) {
+		return null;
+	}
+	$d      = mytn_karci_stav( $uid );
+	$d['s'] = array_values( array_unique( array_merge( $d['s'], array( $id ) ) ) );
+	$dar    = 0;
+	if ( ! $d['dar'] && ! array_diff( MYTN_KARCI, $d['s'] ) && function_exists( 'mytn_elektraren_daruj' ) ) {
+		$dar      = mytn_elektraren_daruj( $uid ) ? 1 : 0; // kto si ju už kúpil, druhú nedostane
+		$d['dar'] = $now;
+	}
+	update_user_meta( $uid, 'mytn_karci', $d );
+	return array( 'n' => count( $d['s'] ), 'z' => count( MYTN_KARCI ), 'dar' => $dar );
+}
+
+const MYTN_KARCI_ZDARMA = 1; // toľko prvých misií je úvod hry a netreba na ne podiel
+const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
+
+/** Číslo pomocníka, keď je vo dvojici Domino a $uid vedie; inak 0. */
+function mytn_karci_domino( $uid, $now ) {
+	$d = mytn_spol( $uid, $now );
+	return $d && 'domino' === $d['rola'] && $d['vodic'] === $uid ? (int) $d['s'] : 0;
+}
+
+/** Ktoré úlohy už Domino splnil, jeden bit na úlohu. */
+function mytn_karci_podiel( $d ) {
+	$n = 0;
+	for ( $i = 0; $i < MYTN_KARCI_KROKY; $i++ ) {
+		$n += (int) ( $d['kar'] ?? 0 ) >> $i & 1;
+	}
+	return $n / MYTN_KARCI_KROKY;
+}
+
+/** Akcia karkrok: Domino splnil úlohu i. Ráta sa len v Karčiho misii vodiča a po poradí. */
+function mytn_karci_rest( $uid, $in, $now ) {
+	global $wpdb;
+	$zle = fn( $t ) => new WP_Error( 'karci', $t, array( 'status' => 409 ) );
+	$d   = mytn_spol( $uid, $now );
+	$i   = (int) ( $in['i'] ?? -1 );
+	if ( ! $d || 'domino' !== $d['rola'] || $d['vodic'] === $uid ) {
+		return $zle( 'Túto úlohu robí Domino.' );
+	}
+	$m = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' ORDER BY id DESC LIMIT 1", $d['vodic'] ) ), true ); // phpcs:ignore WordPress.DB
+	if ( ! is_array( $m ) || ! in_array( $m['vl'] ?? '', MYTN_KARCI, true ) ) {
+		return $zle( 'Karči teraz nemá žiadnu misiu.' );
+	}
+	$v = mytn_spol_meta( $d['vodic'] );
+	$h = (int) ( $v['kar'] ?? 0 );
+	if ( $i < 0 || $i >= MYTN_KARCI_KROKY || ( $h & ( 1 << $i ) - 1 ) !== ( 1 << $i ) - 1 ) {
+		return $zle( 'Najprv dokonči predchádzajúcu úlohu.' );
+	}
+	$v['kar'] = $h | 1 << $i;
+	mytn_spol_uloz( $d['vodic'], $v );
+	return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
+}

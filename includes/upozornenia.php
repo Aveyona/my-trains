@@ -126,7 +126,7 @@ function mytn_push_pozvi( $uid, $komu ) {
 }
 
 function mytn_push_pozvanka( $uid, $komu, $id, $rola, $pomaham ) {
-	$r = 'posunovac' === $rola ? 'posunovač' : 'výpravca';
+	$r = array( 'posunovac' => 'posunovač', 'sprievodca' => 'sprievodca', 'domino' => 'Domino' )[ $rola ] ?? 'výpravca';
 	mytn_push_posli( $komu, array( 'title' => mytn_meno( $uid ) . ' ťa volá na spoločnú jazdu', 'body' => $pomaham ? "Chce ti pomáhať ako $r. Pozvánka platí 15 minút." : "Potrebuje pomocníka: $r. Pozvánka platí 15 minút.", 'tag' => 'mytn-pozvanka', 'pozvanka' => $id, 'ttl' => 840 ) );
 }
 
