@@ -5,6 +5,12 @@ Prípravu WordPressu berie z peniaze.py, platí tu to isté: databáza `skuska` 
 import sys
 from pathlib import Path
 z = Path(__file__).resolve().parent / 'peniaze.py'; __file__ = str(z); exec(compile(z.read_text().split('\ntry:\n')[0], str(z), 'exec'))
+if not (R / 'includes/sypky.php').exists(): # kým sýpky nie sú v hre, stránka sa skúša s napodobnenými funkciami
+    (MU / 'sypky.php').write_text("""<?php function mytn_syp_prehlad(){global $wpdb;return (array)$wpdb->get_results('SELECT * FROM wp_mytn_sypky ORDER BY st');}
+    function mytn_syp_admin_prevod($st,$k){global $wpdb;return 1===(int)$wpdb->update('wp_mytn_sypky',array('user_id'=>$k),array('st'=>$st));}
+    function mytn_syp_admin_odober($st,$n){global $wpdb;$r=$wpdb->get_row($wpdb->prepare('SELECT * FROM wp_mytn_sypky WHERE st=%s',$st));$ok=$r&&1===(int)$wpdb->delete('wp_mytn_sypky',array('st'=>$st));$e=$ok&&$n?(int)$r->plat:0;mytn_na_ucet((int)$r->user_id,$e,'ine','x');return array($ok,$e);}
+    function mytn_syp_jazdy($st,$n){return array((object)array('kto'=>5,'cas'=>time()-9000,'eur'=>800));}""")
+    sql('CREATE TABLE wp_mytn_sypky (st varchar(60) PRIMARY KEY, user_id bigint, plat int, cas bigint, zar int, vlaky int)')
 T = 'wp_mytn_pozemky'; L = 'wp_mytn_vlast_log'; ST = 'wp-admin/admin.php?page=my-trains-vlastnictvo'
 try:
     php("""global $wpdb;$D=mytn_poz_druhy();$den=86400;$t=time();foreach(array(2,3,4,5,6) as $u){mytn_profil_zaloz($u);}
@@ -42,6 +48,12 @@ try:
         posli(pp(co='odober', ks=1, vrat='nic')); ok('podiely: odobraté bez náhrady', [maj(2), eur(2) - e2], ['3', 3000]); ok('podiely: viac, než má, sa nedá', pp(co='odober', ks=9).get('raz'), None)
         q = pp(co='odober', ks=3); sql(f"DELETE FROM wp_mytn_podiely WHERE st = '{S}' AND user_id = 2 LIMIT 1"); posli(q); ok('podiely: keď hráč medzitým predal, nič sa nestane', [maj(2), eur(2) - e2], ['2', 3000])
         h = A.f(PO)[1].split('Záznam zásahov')[1]; ok('podiely: záznam', [h.count('<tr>'), '5 % stanice' in h, '3 000 €' in h], [4, True, True])
+    if not (R / 'includes/sypky.php').exists(): # sýpky
+        PO = ST + '&sypky=1'; sql("INSERT INTO wp_mytn_sypky VALUES ('Senec', 2, 30000, UNIX_TIMESTAMP() - 500000, 2400, 3), ('Trnava', 3, 40000, UNIX_TIMESTAMP() - 90000, 0, 0)"); maj = lambda: sql("SELECT GROUP_CONCAT(user_id, ':', plat ORDER BY st) FROM wp_mytn_sypky"); e2, e3 = eur(2), eur(3)
+        def ps(st, u, **d): return skry(A.f(f'{PO}&st={urllib.parse.quote(st)}&hrac={u}&co={d["co"]}', dict(over=1, text='Skúška', vrat='vsetko') | d)[1])
+        h = A.f(PO)[1]; ok('sýpky: zoznam', [x in h for x in ('Senec', 'Trnava', '30 000 €', 'Rýchly Jožo', 'Podiely v staniciach')], [True] * 4 + [(R / 'includes/podiely.php').exists()]); h = A.f(PO + '&jazdy=Senec')[1]; ok('sýpky: odvezené náklady', ['Posledné odvezené náklady' in h, 'Miro Brzdič' in h, '800 €' in h], [True] * 3)
+        q = ps('Senec', 2, co='prevod', komu=4); ok('sýpky: hráč ani zlý nonce neprejde', [posli(q, H)[0] >= 400, posli(q | {'hrac': 3})[0], maj()], [True, 403, '2:30000,3:40000']); naraz(6, lambda _: posli(q)); posli(q); ok('sýpky: prevedená raz', [maj(), sql(f"SELECT COUNT(*) FROM {L} WHERE typ = 'sypka'")], ['4:30000,3:40000', '1'])
+        ok('sýpky: pôvodný majiteľ ju už nemá', ps('Senec', 2, co='odober').get('raz'), None); q = ps('Trnava', 3, co='odober'); naraz(6, lambda _: posli(q)); posli(q); ok('sýpky: odobratá a peniaze vrátené raz', [maj(), eur(3) - e3, eur(2) - e2], ['4:30000', 40000, 0])
     c = (WP / 'chyby.log'); c = c.read_text() if c.exists() else ''; ok('bez chýb PHP a databázy', sorted(set(x for x in re.findall(r'(?:PHP|WordPress database error).{0,250}', c) if 'wordpress.org' not in x and L not in x)), [])
     if OBR:
         php("""global $wpdb;$wpdb->query("UPDATE wp_mytn_pozemky SET skry=0");$d=time()-9*86400;$wpdb->insert('wp_mytn_pozemky',array('poz'=>'LM2','user_id'=>3,'nazov'=>'Pod Tatrami','data'=>'[{"i":1,"t":"hala","x":10,"z":5,"r":30,"c":25000,"k":'.$d.'},{"i":2,"t":"tabula","x":-30,"z":12,"r":0,"c":500,"k":'.$d.'}]','plat'=>40000,'cas'=>$d));""")
