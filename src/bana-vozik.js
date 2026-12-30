@@ -1,5 +1,5 @@
 // Príbeh Trinásty vozík, časť v bani (src/bana-misie.js): lampáreň s Baltazárom, dvanásť vozíkov, zhasínajúce lampy, klopanie, telefón vo výhybni, stúpajúca voda, vážnik a ticho o polnoci.
-// Hrá ho jeden hráč alebo dvojica rušňovodič a závozník. Závozník svoje úlohy hlási udalosťou 'uloha' s číslom z UL. Texty a voľby navyše môže poslať server (ukaz).
+// Hrá ho jeden hráč alebo dvojica rušňovodič a závozník. Závozník svoje úlohy hlási udalosťou 'uloha' s číslom z UL. Pokyny môže doplniť server (ukaz).
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { banskyMat, tma, tmaOs } from './bana.js';
@@ -28,8 +28,8 @@ export class Vozik {
   zrus() { this.zmazDiely(); if (this.privesok) { this.privesok.removeFromParent(); this.privesok = null; } }
 
   // ---------------------------------------------------------------- odkaz zo servera
-  /** { k: kľúč, sp: [[kto, text]], v: [[tlačidlo, id]], t: riadok Teraz, s: poznámka, drz: vlak stojí, voz: ďalší vozík na konci, diely: [[u, vpravo, výška, šírka, výška dielu, dĺžka, farba, svieti]] } */
-  server(q) { const B = this.B; B.ukaz = q || null; const k = q ? q.k : ''; if (k === this.uk) return; this.uk = k; B.tP = 0; if (q && q.sp) this.hovor(q.sp); this.zmazDiely(); if (q && q.diely && q.diely.length) this.postavDiely(q.diely); if (this.privesok && !(q && q.voz)) { this.privesok.removeFromParent(); this.privesok = null; } }
+  /** { k: kľúč, sp: [[kto, text]], v: [[tlačidlo, id]], t: riadok Teraz, s: poznámka, drz: vlak stojí, sprav: 'lampa' = lampa je vybavená, voz: ďalší vozík na konci, diely: [[u, vpravo, výška, šírka, výška dielu, dĺžka, farba, svieti]] } */
+  server(q) { const B = this.B; B.ukaz = q || null; const k = q ? q.k : ''; if (k === this.uk) return; this.uk = k; B.tP = 0; if (q && q.sprav === 'lampa') this.lampa(); if (q && q.sp) this.R.unshift(...q.sp); this.zmazDiely(); if (q && q.diely && q.diely.length) this.postavDiely(q.diely); if (this.privesok && !(q && q.voz)) { this.privesok.removeFromParent(); this.privesok = null; } }
   zmazDiely() { if (this.diely) { this.diely.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.diely.removeFromParent(); this.diely = null; } }
   postavDiely(D) { const g = (this.diely = new THREE.Group()), b = new Builder(), s = new Builder(); for (const [u, o, h, w, v, l, c, sv] of D) { const p = this.B.O.bod(u, o); (sv ? s : b).box(p.x, p.y + h, p.z, w, v, l, c, p.a); } if (!b.empty) { const G = b.build(); G.setAttribute('svit', new THREE.BufferAttribute(new Float32Array(G.attributes.position.count).fill(0.3), 1)); g.add(new THREE.Mesh(G, banskyMat())); } if (!s.empty) g.add(new THREE.Mesh(s.build(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }))); this.B.h.scene.add(g); }
   async volba(id) { const B = this.B; if (this.ide) return; this.ide = 1; try { const r = await B.h.api({ akcia: 'bmvolba', v: id }); if (B.on && r.hotovo) return void B.hotovo(r.hotovo); if (B.on) B.stav(r.bana); } catch (e) { B.h.toast(B.h.esc(e.message), 'bad'); } finally { this.ide = 0; } }
@@ -67,6 +67,7 @@ export class Vozik {
   }
   polnoc() { const B = this.B; B.splnene(5); B.f = 8; B.h.toast('Polnoc. Čerpadlá stíchli a v bani je prvýkrát po rokoch úplné ticho.'); this.hovor([['Vážnik', 'Dvanásť. Podpíšte sa tu, tu a ešte tu.']]); }
   koniec() { const B = this.B; if (B.f === 9) return; B.f = 9; B.splnene(6); }
+  lampa() { const B = this.B; if (B.vedie) { if (B.f === 0 && this.sam) { B.f = 1; this.hovor(LAMPAREN); } } else if (!this.uloha(UL.LAMPY)) { this.hotova(UL.LAMPY); this.hovor(LAMPAREN); } }
   prislo(n) { const B = this.B; B.h.snd.beep(880, 0.12); if (HOTOVE[n] && B.vedie) B.h.toast(HOTOVE[n]); if (n === UL.LAMPY && B.vedie) this.hovor(LAMPAREN); B.tP = 0; }
   hotova(n) { this.B.udalost('uloha', n); this.B.h.snd.beep(880, 0.12); }
   podpisuj(f) { if (++this.podpis >= 3) f(); else this.B.h.snd.click?.(0.2, 'prep'); }
@@ -83,7 +84,7 @@ export class Vozik {
   vodicNavod() {
     const B = this.B, O = B.O, u = B.u, [a, b] = O.vyh, S = B.h.S, on = B.h.esc(B.meno), n = (k) => `krok ${k} zo 6`, cele = (x) => Math.max(0, Math.round(x / 10) * 10), stoji = Math.abs(S.v) < 0.05;
     if (B.par && !B.dz) return { pod: n(1), t: `Počkaj, ${on} sa ešte pripája.` };
-    if (B.f === 0 && this.sam) { const d = Math.abs(B.uP - B.uL); return d < 3 ? { pod: n(1), t: 'Vezmi si lampu z pultu.', v: [['Vziať svoju lampu', () => { B.f = 1; B.h.snd.beep(880, 0.1); this.hovor(LAMPAREN); }]] } : { pod: n(1), t: `Choď do lampárne, je ${Math.round(d)} m od teba po pravej strane.` }; }
+    if (B.f === 0 && this.sam) { const d = Math.abs(B.uP - B.uL); return d < 3 ? { pod: n(1), t: 'Vezmi si lampu z pultu.', v: [['Vziať svoju lampu', () => { B.h.snd.beep(880, 0.1); this.lampa(); }]] } : { pod: n(1), t: `Choď do lampárne, je ${Math.round(d)} m od teba po pravej strane.` }; }
     if (B.f <= 1 && !this.sam) return { pod: n(1), t: `Počkaj v rušni, ${on} berie lampy pre oboch.` };
     if (B.f === 1) { const p = B.h.peso(), L = B.h.loko, d = Math.hypot(p.x - L.x, p.z - L.z); return { pod: n(1), t: d < 4 ? 'Nastúp do rušňa.' : `Prejdi popri vozíkoch k rušňu, je ${Math.round(d)} m pred tebou.`, v: d < 4 ? [['Nastúpiť', () => p.spat('')]] : [] }; }
     if (B.h.startuje()) return { pod: n(2), t: 'Priprav rušeň podľa návodu na štart.' };
@@ -99,7 +100,7 @@ export class Vozik {
   }
   zavNavod() {
     const B = this.B, O = B.O, q = B.dz, kde = B.uP ?? 0, pod = 'závozník', [a, b] = O.vyh, u = B.dU ?? 0, stoji = q && Math.abs(q.v) < 0.06; if (!q) return { pod, t: 'Počkaj, druhý hráč sa ešte pripája.' };
-    if (!this.uloha(UL.LAMPY)) { const d = Math.abs(kde - B.uL); return d < 3 ? { pod, t: 'Vezmi z pultu lampy pre seba aj pre rušňovodiča.', v: [['Vziať obe lampy', () => { this.hotova(UL.LAMPY); this.hovor(LAMPAREN); }]] } : { pod, t: `Choď do lampárne, je ${Math.round(d)} m od teba po pravej strane.` }; }
+    if (!this.uloha(UL.LAMPY)) { const d = Math.abs(kde - B.uL); return d < 3 ? { pod, t: 'Vezmi z pultu lampy pre seba aj pre rušňovodiča.', v: [['Vziať obe lampy', () => { this.lampa(); }]] } : { pod, t: `Choď do lampárne, je ${Math.round(d)} m od teba po pravej strane.` }; }
     if (!this.uloha(UL.UZAVER)) { const d = Math.abs(kde - O.nakl); return d < 5 ? { pod, t: 'Otvor uzáver násypky, je tu červená páka.', v: [['Otvoriť uzáver', () => this.hotova(UL.UZAVER)]] } : { pod, t: `Choď k násypke, je ${Math.round(d)} m ${kde < O.nakl ? 'pred tebou smerom k rušňu' : 'za tebou'}.` }; }
     if (this.leg < 3) return { pod, t: 'Sleduj, či sa plnia všetky vozíky. Potom sa odvezieš s nimi.', p: q.n / B.N, s: `Naložené vozíky: ${q.n} z ${B.N}` };
     if (!this.uloha(UL.VYHYBKA)) return stoji && u > a - 50 ? { pod, t: 'Zoskoč a prehoď výhybku na hlavnú koľaj.', v: [['Prehodiť výhybku', () => { this.hotova(UL.VYHYBKA); B.h.snd.hit(0.4, 140); }]] } : { pod, t: 'Vezieš sa. Pred výhybňou vlak zastaví a ty prehodíš výhybku.', s: `Výhybňa je o ${Math.max(0, Math.round((a - u) / 10) * 10)} m` };

@@ -112,7 +112,7 @@ function mytn_profil( $uid ) {
 		'farmar'   => ( $d['farmar'] ?? 0 ) >= 1,
 		'dukat'    => ( $d['dukat'] ?? 0 ) >= 1,
 	) ) );
-	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'zrazky' => array( (int) ( $d['zrazka'] ?? 0 ) + (int) ( $d['zrazkavina'] ?? 0 ), (int) ( $d['zrazkavina'] ?? 0 ) ), 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'zamky' => (object) mytn_kariera_zamky( $uid, $u ), 'tresty' => mytn_tresty( $uid, $km ), 'vycvik' => mytn_vycvik_profil( $uid ), 'priplatok' => mytn_priplatok( $u ), 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od );
+	return array( 'xp' => $xp, 'body' => $r ? (int) $r->body : 0, 'havarie' => $r ? (int) $r->havarie : 0, 'zavinene' => $r ? (int) $r->zavinene : 0, 'zrazky' => array( (int) ( $d['zrazka'] ?? 0 ) + (int) ( $d['zrazkavina'] ?? 0 ), (int) ( $d['zrazkavina'] ?? 0 ) ), 'peniaze' => $r ? (int) $r->peniaze : 0, 'misie' => $m, 'km' => $km, 'uroven' => $u, 'zamky' => (object) mytn_kariera_zamky( $uid, $u ), 'tresty' => mytn_tresty( $uid, $km ), 'vycvik' => mytn_vycvik_profil( $uid ), 'priplatok' => mytn_priplatok( $u ), 'od' => 100 * ( $u - 1 ) ** 2, 'do' => 100 * $u ** 2, 'odznaky' => $od ) + (array) apply_filters( 'mytn_profil_navyse', array(), $uid ); // odzn = ďalšie odznaky ( kľúč => názov ), veci = predmety do kabíny (src/veci-kabiny.js)
 }
 
 /** Pripíše odmenu. */

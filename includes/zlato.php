@@ -73,6 +73,7 @@ function mytn_zlato_dukat( $uid, $vl, $now ) {
 		return;
 	}
 	mytn_pripis( $uid, 0, 0, 0, false, 'dukat', false );
+	do_action( 'mytn_zlato_koniec', $uid, $now );
 	$d = mytn_zlato_dvojica( $uid, $now );
 	if ( $d && $d['vodic'] === $uid && mytn_karci_podiel( mytn_spol_meta( $uid ) ) > 0 ) {
 		mytn_pripis( (int) $d['s'], 0, 0, 0, false, 'dukat', false );

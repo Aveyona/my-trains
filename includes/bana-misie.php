@@ -130,7 +130,7 @@ function mytn_bm_vyplat( $uid, $d, $pok, $now ) {
 }
 
 /**
- * Akcie: bmcfg (ponuka), bmzac (začiatok), bmstav (poloha poz, nové udalosti ev, zníženie odmeny pok; vráti spoločný stav), bmkrok (hotový krok k), bmkoniec (hráč odišiel).
+ * Akcie: bmcfg (ponuka), bmzac (začiatok), bmstav (poloha poz, nové udalosti ev, zníženie odmeny pok; vráti spoločný stav), bmkrok (hotový krok k), bmkoniec (hráč odišiel), bmvolba a bmnoc (odpoveď v na voľbu, ktorú poslal server).
  */
 function mytn_bm_rest( $uid, $in, $now ) {
 	$zle = fn( $t, $s = 409 ) => new WP_Error( 'bana', $t, array( 'status' => $s ) );
@@ -162,6 +162,9 @@ function mytn_bm_rest( $uid, $in, $now ) {
 			mytn_spol_sprava( $uid, $on, 'spolbana', $id, -1, $now );
 		}
 		return array( 'bana' => mytn_bm_pre( $uid, $d, $now ) );
+	}
+	if ( 'bmnoc' === $a ) { // nočný vlak: odkazy a voľby zo servera
+		return array( 'ukaz' => apply_filters( 'mytn_bana_noc', null, $uid, mb_substr( (string) ( is_scalar( $in['v'] ?? null ) ? $in['v'] : '' ), 0, 20 ), $now ), 'profil' => mytn_profil( $uid ) );
 	}
 	$d = mytn_bm_ide( $uid, $now );
 	if ( ! $d ) {
@@ -206,7 +209,7 @@ function mytn_bm_rest( $uid, $in, $now ) {
 		$m = mytn_bm_misie()[ $d['id'] ];
 		$k = (int) ( $in['k'] ?? 0 );
 		if ( $k <= (int) $q['k'] ) { // zopakovaná požiadavka
-			return array( 'bana' => mytn_bm_pre( $uid, $d, $now ) );
+			return array( 'bana' => (array) apply_filters( 'mytn_bana_pre', mytn_bm_pre( $uid, $d, $now ), $uid, $d, $now ) );
 		}
 		if ( $k !== (int) $q['k'] + 1 || $k > $m['k'] || $now - $q['kc'] < MYTN_BM_KROK ) {
 			return $zle( 'Tento krok ešte nie je na rade.' );
@@ -219,7 +222,8 @@ function mytn_bm_rest( $uid, $in, $now ) {
 		$q['kt'][ $k ] = $now;
 		if ( $k < $m['k'] ) {
 			mytn_bm_uloz( $v, $q );
-			return array( 'bana' => mytn_bm_pre( $uid, $d['vedie'] ? $q : $d, $now ) );
+			$d = $d['vedie'] ? $q : $d;
+			return array( 'bana' => (array) apply_filters( 'mytn_bana_pre', mytn_bm_pre( $uid, $d, $now ), $uid, $d, $now ) );
 		}
 		$pok = mytn_bm_pre( $uid, $d, $now )['pok'];
 		delete_user_meta( $uid, 'mytn_bm_ide' );
