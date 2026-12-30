@@ -473,9 +473,9 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     volba1() { if (!udal.volba(0)) radio.volba(0); }, volba2() { if (!udal.volba(1)) radio.volba(1); },
     chat() { if (!chat) return toast('Chat teraz nie je dostupný.'); odomkni(); chat.prepni(); },
     radio() { if (start.klaves('radio')) return; radio.toggle(); }, hovor() { radio.hovorit(true); }, krok() { start.urob(); },
-    help() { if (help.hidden) pomoc(); help.hidden = !help.hidden; mysou(); }, menu() { menu.hidden ? openMenu() : closeMenu(); }, horn(on) { snd.horn(on !== false); }, hud() { app.classList.toggle('mt-nohud'); },
+    help() { if (help.hidden) pomoc(); help.hidden = !help.hidden; mysou(); }, menu() { menu.hidden ? openMenu() : closeMenu(); }, horn(on) { snd.horn(on !== false); }, hornV() { snd.horn(true, 'v'); }, hornP() { snd.horn(true, 'p'); }, hud() { app.classList.toggle('mt-nohud'); },
   };
-  for (const n of ['up', 'down', 'brake', 'release', 'emerg', 'rev', 'cabin', 'spriahlo', 'vyhL', 'vyhP', 'light', 'wiper', 'view', 'okno', 'krok', 'horn', 'bdelost']) { const f = act[n]; act[n] = (...a) => (peso.on ? (n === 'view' ? peso.pohlad() : undefined) : f.apply(act, a)); } // mimo rušňa sa neovláda
+  for (const n of ['up', 'down', 'brake', 'release', 'emerg', 'rev', 'cabin', 'spriahlo', 'vyhL', 'vyhP', 'light', 'wiper', 'view', 'okno', 'krok', 'horn', 'hornV', 'hornP', 'bdelost']) { const f = act[n]; act[n] = (...a) => (peso.on ? (n === 'view' ? peso.pohlad() : undefined) : f.apply(act, a)); } // mimo rušňa sa neovláda
   if (!(CFG.misie && CFG.misie.obt)) AKCIE[0][1].splice(AKCIE[0][1].findIndex((q) => q[0] === 'bdelost'), 1); // kým je výber obtiažnosti vypnutý, kláves bdelosti sa v zozname neukazuje
   const kl = new Klavesy(store); kl.bdi = () => obt() === 'narocna' && !S.sleduj; kl.zmena = () => { vyPopis(); if (mn) mn.klav(); };
   const ONCE = { up: 0, down: 0 };
@@ -491,7 +491,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   });
   /** úkon vodiča vynuluje čas bdelosti; volá sa len pri stlačení, nie pri držaní */
   const ukon = (k) => { if (UKON.test(k) && !vlak.car && !peso.on) bdelost.potvrd(); };
-  const held = new Set(); addEventListener('keyup', (e) => { if (e.code === 'Space' && held.has(e.code)) e.preventDefault(); /* medzerník nestlačí označené tlačidlo */ held.delete(e.code); if (kl.je('horn', e.code)) snd.horn(false); if (kl.je('hovor', e.code)) radio.hovorit(false); });
+  const held = new Set(); addEventListener('keyup', (e) => { if (e.code === 'Space' && held.has(e.code)) e.preventDefault(); /* medzerník nestlačí označené tlačidlo */ held.delete(e.code); if (/^horn/.test(kl.akcia(e.code))) snd.horn(false); if (kl.je('hovor', e.code)) radio.hovorit(false); });
   addEventListener('blur', () => { snd.horn(false); held.clear(); });
   /** L pri vonkajších dverách vozňa alebo kliknutie na ich tlačidlo: otvoriť alebo zatvoriť */
   const dvereL = (o, x, z, v, vys) => { const k = Dvere.vnutri(o, x, z, vys); return k ? prepniDv(k, v) : false; };
