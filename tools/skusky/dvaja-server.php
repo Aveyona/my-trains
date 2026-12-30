@@ -27,8 +27,8 @@ while ( $r = fgets( STDIN ) ) {
 		mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
 		$o = array( 'ok' => true );
 	} elseif ( 'karci' === $a ) { // skúška karci.mjs: dvojica Karči a Domino s misiou id a variáciou va
-		update_option( 'mytn_misie_moje', mytn_misie_clean( json_decode( file_get_contents( MYTN_DIR . 'data/misie-karci.json' ), true ) ) );
-		$d = array( 'vodic' => 1, 'rola' => 'domino', 'od' => $now, 'cis' => 5, 'st' => array(), 'voz' => 0 );
+		update_option( 'mytn_misie_moje', mytn_misie_clean( json_decode( file_get_contents( MYTN_DIR . ( str_starts_with( $b['id'], 'hmik' ) ? 'data/misie-mikulas.json' : 'data/misie-karci.json' ) ), true ) ) );
+		$d = array( 'vodic' => 1, 'rola' => str_starts_with( $b['id'], 'hmik' ) ? 'vozmajster' : 'domino', 'od' => $now, 'cis' => 5, 'st' => array(), 'voz' => 0 );
 		mytn_spol_uloz( 1, array( 's' => 2 ) + $d );
 		mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
 		$wpdb->query( 'DELETE FROM wp_mytn_misie' );
