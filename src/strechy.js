@@ -10,9 +10,17 @@ function orez(P, x0, z0, x1, z1) {
   return P;
 }
 
+/** mapa má miestami jeden dom dvakrát alebo dva domy cez seba: menší z nich, ktorý má aspoň pätinu pôdorysu vo väčšom a nie je vyšší, sa vynechá */
+function bezDvojitych(L) {
+  const S = L.slice().sort((a, b) => a.x0 - b.x0), zle = new Set(), v = (f, x, z) => f.r.filter((q) => vnutri(body(q), x, z)).length % 2 === 1, pl = (f) => f.ps || (f.ps = Math.abs(plocha(body(f.r[0]))));
+  for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length && S[j].x0 < S[i].x1 - 0.5; j++) { let a = S[i], b = S[j]; if (a.z0 > b.z1 - 0.5 || b.z0 > a.z1 - 0.5) continue; if (pl(a) < pl(b)) [a, b] = [b, a]; if (zle.has(a) || zle.has(b) || b.h > a.h + 4) continue;
+    let n = 0, m = 0; for (let k = 0; k < 49; k++) { const x = b.x0 + (b.x1 - b.x0) * ((k % 7) + 0.5) / 7, z = b.z0 + (b.z1 - b.z0) * ((k / 7 | 0) + 0.5) / 7; if (v(b, x, z)) { n++; if (v(a, x, z)) m++; } } if (n < 5 ? body(b.r[0]).some(([x, z]) => v(a, x, z)) && pl(b) < 15 : m / n > 0.2) zle.add(b); /* tenký kúsok mriežka nezachytí */ }
+  return zle.size ? L.filter((f) => !zle.has(f)) : L;
+}
+
 /** domy z dlaždíc bez dvojníkov: ts = [{ x, y, data }], T = mapové dlaždice; vráti [{ f, g, rez }], rez = dom rozdelený hranicou dlaždíc */
 export function domyBezRezov(ts, T, Z, extra) {
-  for (const t of ts) { if (t.data.dz) continue; const X0 = T.mx(t.x, Z), X1 = T.mx(t.x + 1, Z), Z0 = T.mz(t.y, Z), Z1 = T.mz(t.y + 1, Z), L = (t.data.building || []).filter((f) => f.t === 3 && f.r[0].length > 7), m = [1e9, -1e9, 1e9, -1e9]; for (const f of L) { m[0] = Math.min(m[0], f.x0); m[1] = Math.max(m[1], f.x1); m[2] = Math.min(m[2], f.z0); m[3] = Math.max(m[3], f.z1); }
+  for (const t of ts) { if (t.data.dz) continue; const X0 = T.mx(t.x, Z), X1 = T.mx(t.x + 1, Z), Z0 = T.mz(t.y, Z), Z1 = T.mz(t.y + 1, Z), L = bezDvojitych((t.data.building || []).filter((f) => f.t === 3 && f.r[0].length > 7)), m = [1e9, -1e9, 1e9, -1e9]; for (const f of L) { m[0] = Math.min(m[0], f.x0); m[1] = Math.max(m[1], f.x1); m[2] = Math.min(m[2], f.z0); m[3] = Math.max(m[3], f.z1); }
     t.data.dz = { X0, X1, Z0, Z1, L: L.map((f) => ({ f, r: (m[0] < X0 - 0.5 && f.x0 < m[0] + 0.3) || (m[1] > X1 + 0.5 && f.x1 > m[1] - 0.3) || (m[2] < Z0 - 0.5 && f.z0 < m[2] + 0.3) || (m[3] > Z1 + 0.5 && f.z1 > m[3] - 0.3) })) }; }
   const o = []; for (const t of ts) { const D = t.data.dz; for (const h of D.L) { const f = h.f; if (!h.r) { o.push({ f, g: f.r[0], rez: false }); continue; }
     if (h.o === undefined) { const P = orez(body(f.r[0]), D.X0, D.Z0, D.X1, D.Z1); h.o = Math.abs(plocha(P)) > 4 ? P : null; } if (!h.o) continue; // kúsok patrí celý susedovi
