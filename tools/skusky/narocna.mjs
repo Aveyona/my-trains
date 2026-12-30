@@ -1,5 +1,5 @@
 // Skúšky častí náročnej misie na rozbehnutej hre: kontrolka bdelosti, štart kľúčom a poruchy podľa stavu.
-// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, odchod, odvolanie, poruchy, misia, kroky, partak, pripoj, nakladka, pribehy, trat, tratobr, chory, noc, baterka, navod; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/narocna.mjs 350 /tmp/obr bdelost    (alebo: start, odchod, odvolanie, odvoz, poruchy, misia, kroky, partak, pripoj, nakladka, pribehy, trat, tratobr, chory, noc, baterka, navod; treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -32,6 +32,13 @@ const SKUSKY = {
     jed(); S.havaria = { sila: 0.5, miesto: M.center && M.center.clone ? M.center.clone() : { x: 0, y: 0, z: 0 }, od: Date.now() }; O.h.havKarta({ ...z, vina: { a: true, b: false }, text: 'Vinníkom je Os 1.', tr: { peniaze: 10000, utek: 0, xp: 800, tb: { n: 6, b: 6, s: 0, d: [] } } }); v.havariaVina = { ...stav(), havaria: !!S.havaria, t: document.querySelector('.mt-odvol').innerText }; M.odvol.koniec();
     jed(); O.h.havKarta({ ...z, vina: { a: true, b: false }, text: 'x', trest: 'Pokuta.' }); v.neskoryVerdikt = stav(); S.havaria = { sila: 0.5, miesto: { x: 0, y: 0, z: 0 }, od: Date.now() }; O.h.havKarta({ ...z, vina: { a: false, b: true }, text: 'Vinníkom je Pn 2.' }); v.havariaNevinny = { ...stav(), tl: [...document.querySelectorAll('.mt-card [data-n],.mt-card [data-p]')].map((b) => b.textContent) }; document.querySelector('.mt-card [data-p]').closest('.mt-menu').hidden = true; S.havaria = null;
     jed(); O.api = async (b) => (b.akcia === 'zrazkautek' ? { vinny: true, co: 'auto', dovody: ['odišiel z miesta nehody'], misia: true, peniaze: 9000, utek: 5000, xp: 500 } : {}); v.zamky = (await navigator.locks.query()).held.map((l) => l.name); await N.start(); v.obnovenie = stav(); await C(50); return { v, I: [] };
+  },
+  /** po zavinenej nehode: vlak hráča v tvare pre server, znova postavený ako odstavený a odvoz posunovačom */
+  async odvoz() {
+    const M = MYTN, S = M.S, O = M.online, N = M.nasl, v = {}; if (S.start) M.start.zrus(); O.cpPanel = () => {}; O.sync = async () => {}; let telo; O.api = async (b) => { if (b.akcia === 'zrazka') telo = b; return b.akcia === 'zrazka' ? { vinny: true, dovody: ['nehúkal'], misia: true, peniaze: 4000, utek: 0, xp: 300, odvoz: 5 } : { ok: true }; };
+    O.cp = { cislo: 'N 1', ciel: 1, i: 1, body: [{ od: 1, st: 0 }, { pr: 2, od: 2, st: 1 }], misia: { id: 7, eur: 1, xp: 1, nazov: 'S' } }; O.rezim = 'online'; S.online = true; S.plne = 1; S.v = 20; const poz = M.loco.body.position.clone(), voz = O.h.vlak.voz.map((q) => q.t.m.id); N.stalo('auto', 20); S.v = 0; for (let i = 0; i < 300 && N.u; i++) N.krok(0.5); await new Promise((r) => setTimeout(r, 300));
+    v.text = document.querySelector('.mt-odvol').innerText.split('\n').slice(-3); v.vlak = telo.vlak && { voz: telo.vlak.voz.join(), hran: telo.vlak.P.length }; v.pravidelny = (() => { O.cp = { gvd: 5 }; S.online = true; const r = Object.keys(N.h.odovzdaj()).length; O.cp = null; S.online = false; return r; })(); if (!telo.vlak) return { v, I: [] };
+    const D = Date.now, t0 = D(); let t = 0; Date.now = () => t0 + t * 1000; v.ok = M.spr.postav('v9', telo.vlak, 'S'); let o = M.spr.M.get('v9'); const lok = o.voz.reduce((a, w) => Math.min(a, w.G.position.distanceTo(poz)), 1e9); v.posunPolohy = +lok.toFixed(1); v.sedi = voz.length + 1 === o.voz.length; o.q = { ...telo.vlak, id: 9, uid: 1, hav: 1, pos: [t0 + 1000, t0 + 270000, 5] }; const z = o.voz[0].G.position.clone(); for (t = 0; t < 60; t += 0.5) { o = M.spr.M.get('v9'); M.spr.odvoz(o, 0.5); } o = M.spr.M.get('v9'); v.odvezene = Math.round(o.odv ? o.odv.s : 0); v.vozidiel = o.voz.length; v.odZaciatku = Math.round(o.voz[1].G.position.distanceTo(z)); Date.now = D; return { v, I: [] };
   },
   /** snímky kontrolky z pohľadu sediaceho rušňovodiča na každé tlačidlo bdelosti a na rýchlomer, klik na tlačidlo */
   bdelost() {

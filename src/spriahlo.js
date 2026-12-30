@@ -61,6 +61,8 @@ export class Spriahlo {
     } return o;
   }
   /** celý vlak V aj s rušňom L ako súprava bez rušňa; H = predné spriahadlo rušňa */
+  /** vlak hráča aj s rušňom v tvare pre server; null, keď sa ako odstavená súprava uložiť nedá */
+  stojaci(V, L, rus) { const u = this.sRusnom(V, L, rus); if (u.ids.length > 24 || !u.ids.every((k) => this.h.zname(k))) return null; const [x, y] = this.h.zemepis(L.body.position); return { voz: u.ids, nl: u.nakl, P: u.P.slice(-60).map((p) => [p.e, p.d]), e: u.H.e, s: +u.H.s.toFixed(2), d: u.H.d, x, y }; }
   sRusnom(V, L, rus) {
       const { net } = this.h, s = V.loko, dva = s.diely > 1 && L.par, zR = dva ? { len: s.len + posunDielu(s), bogie: posunDielu(s) / 2 + s.bogie } : { len: s.len, bogie: s.bogie };
       const u = Object.create(Vlak.prototype); let D = 0; const voz = [zR, ...V.voz.map((v) => v.z)].map((z) => { const w = { z, D: D + z.len / 2 }; D += z.len; return w; }), nl = V.nl, P = V.P.map((p) => ({ e: p.e, d: p.d })), H = { e: V.H.e, s: V.H.s, d: V.H.d }; net.move(H, s.len / 2 - s.bogie, null, (l) => P.push({ e: l.e, d: l.d })); Object.assign(u, { net, loko: BEZ, voz, P, H, L: D - voz[voz.length - 1].z.len / 2 + voz[voz.length - 1].z.bogie }); u.T = u.at(u.L); u.ids = ['R' + rus.toUpperCase(), ...V.voz.map((v) => v.t.m.id)]; u.nakl = nl && '9' + nl; return u;
@@ -133,7 +135,7 @@ export class Spriahlo {
   /** posunovač ide po vozne, ktoré blokujú trať: raz to povie ich majiteľovi a tomu, kto je nablízku */
   oznam(q, d) {
     const k = q.id + ':' + q.pos[0]; if (this.ozn === k || Date.now() > q.pos[1]) return; const moje = q.uid === this.h.ja; if (!moje && d > 1500) return; this.ozn = k; const st = this.h.net.stations[q.pos[2]];
-    this.h.toast(`${moje ? 'Tvoje odpojené vozne blokujú' : 'Odstavené vozne tu blokujú'} trať. Posunovač ich odvezie na bočnú koľaj${st ? ' v stanici <b>' + this.h.esc(st.name) + '</b>' : ''}.`);
+    this.h.toast(q.hav ? `Vlak po nehode preberá iný rušňovodič${st ? ' a odvezie ho do stanice <b>' + this.h.esc(st.name) + '</b>' : ''}.` : `${moje ? 'Tvoje odpojené vozne blokujú' : 'Odstavené vozne tu blokujú'} trať. Posunovač ich odvezie na bočnú koľaj${st ? ' v stanici <b>' + this.h.esc(st.name) + '</b>' : ''}.`);
   }
   /** posunovací rušeň sa pripojí na tú stranu, kde má voľnú trať, a vozne odtiahne; čas je u všetkých hráčov rovnaký */
   odvoz(o, dt) {
