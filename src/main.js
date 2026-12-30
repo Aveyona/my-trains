@@ -673,7 +673,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   const kameraZ = (dt) => { if (S.sleduj !== 'zaznam' || !zazn.kamera(cam, dt)) return; const p = cam.position; ktZ.uprav(cam, center, [p.x, p.y, p.z], SPEC.len / 2, dt); };
   function camera() {
     if (S.view === 3 && (!S.run || Math.abs(S.v) > 0.08 || !S.okno || look.fa === undefined || S.havaria)) { S.view = 0; app.dataset.view = 0; } // vlak sa pohol: späť do kabíny
-    if (S.run && S.view !== 1) opE = null; const nr = S.view === 3 ? 0.15 : S.view === 4 && !peso.vo ? 0.22 : 0.5; if (cam.near !== nr) cam.near = nr;
+    if (S.run && S.view !== 1) opE = null; const nr = S.view === 3 ? 0.15 : S.view === 4 && !peso.vo ? 0.22 : S.view === 4 || S.pohlad || S.cest || S.havaria || S.rv || loco.riadi || tmaV(cam.position) > 0 ? 0.5 : S.run && S.view === 0 ? (vlak.car ? 0.5 : 1) : look.dist > 5 ? 1.2 : 0.5; /* čím ďalej začína obraz, tým presnejšia je hĺbka v diaľke a tým menej tam blikajú steny domov; v tuneli a pri človeku ostáva blízko */ if (cam.near !== nr) cam.near = nr;
     if (loco.riadi) krokDreziny(S, loco); TMA.t.vonku = S.run && (S.view === 1 || S.view === 2 || !!(peso && peso.vo && peso.vo.von)) ? 1 : 0; const cabv = S.run && S.view === 0, vz = cabv ? vlak.car : -1; loco.body.visible = vz !== 0 || !!S.rv; loco.bogies.forEach((b) => { b.visible = vz !== 0 || !!S.rv; }); vlak.voz.forEach((v, i) => { v.G.visible = vz !== i + 1 && !(S.rv && vz === 0 && i === vlak.voz.length - 1); });
     cam.fov = cabv ? fov : S.view === 3 ? look.ff : S.view === 2 && S.run ? side.fov || 40 : 50;
     if (cabv) {
