@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_DEN_TYP = array( 'peniaze' => 'Peniaze', 'hrac' => 'Rušňovodiči', 'majetok' => 'Vlastníctvo', 'oznam' => 'Oznamy', 'akcia' => 'Akcie a kódy' );
+const MYTN_DEN_TYP = array( 'peniaze' => 'Peniaze', 'hrac' => 'Rušňovodiči', 'majetok' => 'Vlastníctvo', 'oznam' => 'Oznamy', 'akcia' => 'Akcie a kódy', 'hermes' => 'Cez Hermesa' );
 const MYTN_DEN_STR = 50;
 
 add_action( 'admin_menu', function () {
@@ -32,6 +32,9 @@ function mytn_dennik() {
 	}
 	foreach ( $q( "SELECT * FROM {$p}mytn_kody WHERE 1 = 1" ) as $r ) {
 		$o[] = $d( $r->cas, $r->kto, 'akcia', 0, 'Kód ' . $r->kod . ', ' . implode( ' a ', array_filter( array( $r->eur > 0 ? mytn_rv_eur( (int) $r->eur ) : '', $r->xp > 0 ? (int) $r->xp . ' XP' : '' ) ) ) );
+	}
+	foreach ( $q( "SELECT * FROM {$p}mytn_hermes WHERE 1 = 1" ) as $r ) { // príkazy z chatu, oznamy a správy sú vyššie
+		$o[] = $d( $r->cas, $r->kto, 'hermes', 0, $r->text );
 	}
 	usort( $o, fn( $a, $b ) => $b['cas'] <=> $a['cas'] );
 	return $o;
