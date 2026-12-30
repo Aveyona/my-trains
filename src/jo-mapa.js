@@ -1,5 +1,6 @@
 // Mapka vo výbere online jazdy: koleje Slovenska, trasa vybranej jazdy a ciele ostatných. Kreslí sa až po zozname, aby obrazovku nezdržala.
 // Čiara medzi dvomi susednými stanicami ide po skutočných koľajach (cestaKolajou), kým sa nájde, je rovná.
+import { uzlove } from './cestovny.js';
 const KX = 0.66, bezPohybu = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /** cesta po koľajach T [{p:[x,y,…], b:[x0,y0,x1,y1]}] medzi bodmi a, b (stupne); null = koľaj medzi nimi niet */
@@ -16,18 +17,27 @@ export function cestaKolajou(T, a, b) {
 }
 
 export class JoMapa {
-  /** box = prvok na mapu; h = { tr = koľaje, hr = hranica, st = stanice, esc, vyber(v) } */
+  /** box = prvok na mapu; h = { tr = koľaje, hr = hranica, st = stanice, esc, vyber(v), bod(i) = ťuknutie na hociktorú stanicu, smie(i) = dá sa na ňu ťuknúť, cele = text tlačidla, ktoré ukáže celé Slovensko } */
   constructor(box, h) {
-    Object.assign(this, { box, h, I: [], v: null, od: -1, z: null, us: new Map() }); box.innerHTML = '<canvas></canvas><div class="jo-sp"></div><div class="jo-zo"><button type="button" data-z="1.5" aria-label="Priblížiť">+</button><button type="button" data-z=".667" aria-label="Oddialiť">−</button><button type="button" data-z="0">Celá trasa</button></div>'; this.c = box.firstElementChild; this.sp = box.children[1];
+    Object.assign(this, { box, h, I: [], v: null, od: -1, z: null, us: new Map() }); box.innerHTML = '<canvas></canvas><div class="jo-sp"></div><div class="jo-zo"><button type="button" data-z="1.5" aria-label="Priblížiť">+</button><button type="button" data-z=".667" aria-label="Oddialiť">−</button><button type="button" data-z="0">Celá trasa</button></div>'; if (h.cele) box.querySelector('[data-z="0"]').textContent = h.cele; this.oz = -1; this.c = box.firstElementChild; this.sp = box.children[1];
     for (const t of h.tr) if (!t.b) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < t.p.length; i += 2) { a = Math.min(a, t.p[i]); c = Math.max(c, t.p[i]); b = Math.min(b, t.p[i + 1]); d = Math.max(d, t.p[i + 1]); } t.b = [a, b, c, d]; }
-    let t = null; this.c.addEventListener('pointerdown', (e) => { this.c.setPointerCapture(e.pointerId); t = [e.clientX, e.clientY]; }); this.c.addEventListener('pointermove', (e) => { if (!t || !this.z) return; this.z.x -= (e.clientX - t[0]) / this.z.k / KX; this.z.y += (e.clientY - t[1]) / this.z.k; t = [e.clientX, e.clientY]; this.kresli(); }); for (const n of ['pointerup', 'pointercancel']) this.c.addEventListener(n, () => { t = null; });
-    this.c.addEventListener('wheel', (e) => { e.preventDefault(); const r = this.c.getBoundingClientRect(); this.zoom(e.deltaY > 0 ? 0.84 : 1.19, e.clientX - r.left, e.clientY - r.top); }, { passive: false }); box.addEventListener('click', (e) => { const z = e.target.closest('[data-z]'), s = e.target.closest('[data-s]'); if (z) { if (+z.dataset.z) this.zoom(+z.dataset.z); else this.namier(); } else if (s) this.dalsi(+s.dataset.s); });
+    const T = new Map(); let ta = 0; // prsty na mape; jeden posúva, dva približujú, krátke ťuknutie vyberie stanicu
+    this.c.addEventListener('pointerdown', (e) => { this.c.setPointerCapture(e.pointerId); if (!T.size) ta = 0; T.set(e.pointerId, [e.clientX, e.clientY]); if (T.size > 1) ta = 99; });
+    this.c.addEventListener('pointermove', (e) => { const t = T.get(e.pointerId); if (!t || !this.z) return; const dx = e.clientX - t[0], dy = e.clientY - t[1]; if (T.size === 1) { ta += Math.hypot(dx, dy); if (ta < 7) return; this.z.x -= dx / this.z.k / KX; this.z.y += dy / this.z.k; T.set(e.pointerId, [e.clientX, e.clientY]); return this.kresli(); } const o = [...T].find(([k]) => k !== e.pointerId)[1], a = Math.hypot(t[0] - o[0], t[1] - o[1]), n = Math.hypot(e.clientX - o[0], e.clientY - o[1]), r = this.c.getBoundingClientRect(); T.set(e.pointerId, [e.clientX, e.clientY]); if (a > 8 && n > 8) this.zoom(n / a, (e.clientX + o[0]) / 2 - r.left, (e.clientY + o[1]) / 2 - r.top); });
+    this.c.addEventListener('pointerup', (e) => { if (T.size === 1 && T.has(e.pointerId) && ta < 7 && this.h.bod) { const r = this.c.getBoundingClientRect(), i = this.pri(e.clientX - r.left, e.clientY - r.top); if (i >= 0) this.h.bod(i); } T.delete(e.pointerId); }); this.c.addEventListener('pointercancel', (e) => { T.delete(e.pointerId); ta = 99; });
+    this.c.addEventListener('wheel', (e) => { e.preventDefault(); const r = this.c.getBoundingClientRect(); this.zoom(e.deltaY > 0 ? 0.84 : 1.19, e.clientX - r.left, e.clientY - r.top); }, { passive: false }); box.addEventListener('click', (e) => { const z = e.target.closest('[data-z]'), s = e.target.closest('[data-s]'); if (z) { if (+z.dataset.z) this.zoom(+z.dataset.z); else if (this.h.cele) this.cele(); else this.namier(); } else if (s) this.dalsi(+s.dataset.s); });
     this.ro = new ResizeObserver(() => { if (!box.isConnected) return this.ro.disconnect(); if (box.clientWidth && (box.clientWidth !== this.W || box.clientHeight !== this.H)) this.namier(1); }); this.ro.observe(box);
   }
   zoom(k, x = this.W / 2, y = this.H / 2) { if (!this.z) return; const z = this.z, n = Math.max(60, Math.min(12000, z.k * k)), dx = (x - this.W / 2) / KX, dy = y - this.H / 2; z.x += dx / z.k - dx / n; z.y -= dy / z.k - dy / n; z.k = n; this.kresli(); }
   /** jazdy na mape I = [{ v, p = stanice trasy, ciel, eur, nazov, zam }], od = východzia stanica */
   daj(I, od) { this.I = I.filter((q) => q.ciel >= 0); this.od = od; }
   vyber(v) { this.v = v; const q = this.vyb; if (q && q.z >= 0) this.od = q.z; this.namier(); this.hladaj(); }
+  /** stanica pri bode obrazovky x, y alebo -1 */
+  pri(x, y) { const { z, W, H } = this; if (!z) return -1; let b = -1, m = 30; this.h.st.forEach((s, i) => { if (this.h.smie && !this.h.smie(i)) return; const d = Math.hypot(W / 2 + (s.lon / 1e7 - z.x) * KX * z.k - x, H / 2 - (s.lat / 1e7 - z.y) * z.k - y) + (s.halt ? 3 : 0); if (d < m) { m = d; b = i; } }); return b; }
+  /** zvýrazní stanicu i, na ktorú hráč ťukol */
+  oznac(i) { this.oz = i; this.kresli(); }
+  /** celé Slovensko na mape */
+  cele() { const h = this.h.hr; if (!h || !this.W) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < h.length; i += 2) { a = Math.min(a, h[i]); c = Math.max(c, h[i]); b = Math.min(b, h[i + 1]); d = Math.max(d, h[i + 1]); } this.z = { x: (a + c) / 2, y: (b + d) / 2, k: Math.max(60, Math.min((this.W - 24) / (c - a) / KX, (this.H - 24) / (d - b))) }; this.kresli(); }
   /** ďalšia jazda do stanice s */
   dalsi(s) { const L = this.I.filter((q) => q.ciel === s); if (L.length) this.h.vyber(L[(L.findIndex((q) => q.v === this.v) + 1) % L.length].v); }
   poz(i) { const s = this.h.st[i]; return [s.lon / 1e7, s.lat / 1e7]; }
@@ -46,7 +56,14 @@ export class JoMapa {
     { const h = this.h.hr; if (h) { g.beginPath(); for (let i = 0; i < h.length; i += 2) g.lineTo(X(h[i]), Y(h[i + 1])); g.closePath(); g.fillStyle = '#1b2923'; g.fill(); g.strokeStyle = '#33453d'; g.lineWidth = 1.5; g.stroke(); } }
     for (const hl of [0, 1]) { g.beginPath(); for (const t of this.h.tr) { if ((t.m === 2) !== !!hl || t.b[2] < z.x - dx || t.b[0] > z.x + dx || t.b[3] < z.y - dy || t.b[1] > z.y + dy) continue; const p = t.p; g.moveTo(X(p[0]), Y(p[1])); for (let i = 2; i < p.length; i += 2) g.lineTo(X(p[i]), Y(p[i + 1])); } g.strokeStyle = hl ? '#7f938a' : '#566a61'; g.lineWidth = sir; g.stroke(); }
     const q = this.vyb; if (q && q.p.length > 1) for (const [f, w] of [['#0f1614', 9], [q.zam ? '#a9a593' : '#ffd27a', 5.5]]) { g.beginPath(); for (let i = 1; i < q.p.length; i++) { const L = this.us.get(q.p[i - 1] + '-' + q.p[i]) || [this.poz(q.p[i - 1]), this.poz(q.p[i])]; L.forEach((b, k) => (k || i > 1 ? g.lineTo(X(b[0]), Y(b[1])) : g.moveTo(X(b[0]), Y(b[1])))); } g.strokeStyle = f; g.lineWidth = w; g.stroke(); }
-    this.spendliky(X, Y);
+    if (this.h.bod) this.vsetky(g, X, Y); this.spendliky(X, Y);
+  }
+  /** všetky stanice ako bodky, názvy podľa miesta; ťuknutím sa dajú vybrať */
+  vsetky(g, X, Y) {
+    const { W, H, z } = this, S = this.h.st, r = Math.max(1.3, Math.min(4.5, z.k / 420)), O = [], vid = []; g.fillStyle = '#dfe6dc'; g.beginPath(); S.forEach((s, i) => { if (this.h.smie && !this.h.smie(i)) return; const x = X(s.lon / 1e7), y = Y(s.lat / 1e7); if (x < -5 || y < -5 || x > W + 5 || y > H + 5) return; const q = s.halt ? r * 0.7 : r; g.moveTo(x + q, y); g.arc(x, y, q, 0, 7); vid.push([i, x, y]); }); g.fill();
+    if (this.h.cele) { if (!this.uzl) this.uzl = new Set(uzlove(S)); const vaha = (i) => (i === this.oz ? 0 : this.uzl.has(i) ? 1 : S[i].halt ? 3 : 2), max = z.k > 1500 ? 3 : z.k > 520 ? 2 : 1; g.font = '600 14px BarlowT,sans-serif'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#0f1614'; g.fillStyle = '#f4f1e8'; for (const [i, x, y] of vid.filter((q) => vaha(q[0]) <= max && q[0] !== this.od).sort((a, b) => vaha(a[0]) - vaha(b[0]))) { const t = S[i].name, w = g.measureText(t).width, a = x + 8 + w < W ? x + 8 : x - 8 - w, B = [a - 3, y - 9, a + w + 3, y + 9]; if (O.some((o) => B[0] < o[2] && B[2] > o[0] && B[1] < o[3] && B[3] > o[1])) continue; O.push(B); g.strokeText(t, a, y); g.fillText(t, a, y); } }
+    for (const i of this.zs || []) { const [a, b] = this.poz(i); g.beginPath(); g.arc(X(a), Y(b), 7, 0, 7); g.fillStyle = '#f4f1e8'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#d4500f'; g.stroke(); } // zastávky z plánu
+    if (this.oz >= 0) { const [a, b] = this.poz(this.oz); g.beginPath(); g.arc(X(a), Y(b), 9, 0, 7); g.lineWidth = 4; g.strokeStyle = '#ffd27a'; g.stroke(); }
   }
   /** ciele ako tlačidlá; jazdy do tej istej stanice sú spolu, popis sa ukáže, len keď sa zmestí */
   spendliky(X, Y) {

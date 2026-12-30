@@ -28,6 +28,7 @@ import { ZAVOD } from './preteky.js';
 import { VYBER } from './vyber.js';
 import { PRIBEHY_STANIC } from './pribehy-stanic.js';
 import { JO } from './jo.js';
+import { VYBERST } from './vyber-stanice.js';
 import { OBT, START_NAJ } from './obtiaznost.js';
 import { NOCNY } from './nocny.js';
 import { DALSIA } from './dalsia.js';
@@ -397,4 +398,4 @@ export class Online {
   }
 
 }
-Object.assign(Online.prototype, ZAVOD, VYBER, JO, STANV, ZMENA, OBT, NOCNY, DLHA, DALSIA, DNA, PULT, HRACI, STAV, LIETADLA, MISIE_MAPA, PRIBEHY_STANIC, RESTART);
+Object.assign(Online.prototype, ZAVOD, VYBER, VYBERST, JO, STANV, ZMENA, OBT, NOCNY, DLHA, DALSIA, DNA, PULT, HRACI, STAV, LIETADLA, MISIE_MAPA, PRIBEHY_STANIC, RESTART);

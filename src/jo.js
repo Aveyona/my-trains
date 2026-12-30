@@ -21,6 +21,11 @@ export const JO = {
 <div class="jo-d"><span data-o="dole"></span><button type="button" data-krok="prikaz">Príkaz a mapa</button></div></div>`;
     const J = card.firstElementChild; J.querySelectorAll('button[data-krok]').forEach((b) => { b.onclick = () => this.joKrok(b.dataset.krok); }); this.joMapa = null;
   },
+  /** ťuknutie na hociktorú stanicu na mape: čo s ňou */
+  joBod(J, i) {
+    const e = this.h.esc, m = J.querySelector('.jo-p>.jo-m'), A = this.vyBod(i); let B = m.querySelector('.jo-bod'); this.joMapa.oznac(i); if (!B) { B = document.createElement('div'); B.className = 'jo-bod'; m.append(B); }
+    const zavri = () => { B.remove(); this.joMapa.oznac(-1); }; B.innerHTML = `<b>${e(this.meno(i))}</b>${A.map(([t], k) => `<button type="button" data-a="${k}">${t}</button>`).join('')}<button type="button" data-a="x" aria-label="Zavrieť">✕</button>`; B.onclick = (ev) => { const b = ev.target.closest('[data-a]'); if (!b) return; zavri(); if (b.dataset.a !== 'x') A[+b.dataset.a][1](); };
+  },
   joKrok(k) { const J = this.vyKarta && this.vyKarta.querySelector('.jo'); if (J) { J.dataset.krok = k; if (k === 'prikaz') J.querySelector('.jo-v').scrollTop = 0; } },
   /** riadok zoznamu */
   joRiadok(q) { const e = this.h.esc; return `<button data-v="${q.v}" class="jz${q.zam ? ' zam' : ''}" aria-pressed="false"><span><b>${e(q.nazov)}</b><small>${e(q.pod || '')}</small>${q.zn ? `<small class="zn2">${e(q.zn)}</small>` : ''}${zamHtml(q.zam)}</span>${q.eur ? `<em>${e(q.eur)}</em>` : ''}</button>`; },
@@ -34,7 +39,7 @@ export const JO = {
       O('cena').innerHTML = (q.eur ? `<b>${e(q.eur)}</b>` : '') + (q.pozn ? `<small>${e(q.pozn)}</small>` : ''); O('dole').innerHTML = `<b>${e(q.nazov)}</b><small>${e([q.ciel >= 0 ? this.meno(q.ciel) : '', q.eur].filter(Boolean).join(', '))}</small>`; g.textContent = q.tl || 'Štart'; g.disabled = !!((q.zam && !q.kup) || q.nie); fn(n); if (this.joMapa) this.joMapa.vyber(n);
     };
     T.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => ukaz(+b.dataset.v, 1); }); if (!M.has(v)) { O('prikaz').innerHTML = '<div class="cis"><span>Vlakový príkaz</span></div><h3>Žiadna jazda</h3><p>Vyber inú stanicu alebo iný druh vlaku.</p>'; O('cena').innerHTML = O('dole').innerHTML = ''; g.disabled = true; } else ukaz(v);
-    const od = y.st, daj = () => { this.joMapa.h.vyber = (n) => ukaz(n, 1); this.joMapa.daj(Q.map((q) => ({ v: q.v, ciel: q.ciel ?? -1, z: q.z ?? od, p: q.p || [], eur: q.eur || q.zn || '', zam: !!q.zam, ...q.mapa })), od); const a = J.querySelector('[data-v][aria-pressed="true"]'); this.joMapa.vyber(a ? +a.dataset.v : v); };
+    const od = y.st, daj = () => { this.joMapa.h.vyber = (n) => ukaz(n, 1); { const vl = T.querySelector('.plv'), B = J.querySelector('.jo-bod'); this.joMapa.h.bod = vl ? (i) => this.joBod(J, i) : null; if (B) B.remove(); this.joMapa.oz = -1; this.joMapa.zs = vl ? y.pl.cez : []; } /* na stanice sa ťuká len pri pláne vlastného vlaku */ this.joMapa.daj(Q.map((q) => ({ v: q.v, ciel: q.ciel ?? -1, z: q.z ?? od, p: q.p || [], eur: q.eur || q.zn || '', zam: !!q.zam, ...q.mapa })), od); const a = J.querySelector('[data-v][aria-pressed="true"]'); this.joMapa.vyber(a ? +a.dataset.v : v); };
     if (this.joMapa) daj(); else setTimeout(() => { if (!J.isConnected || !this.tr) return; if (!this.joMapa) this.joMapa = new JoMapa(J.querySelector('.jo-m'), { tr: this.tr, hr: this.hr, st: this.st, esc: e }); daj(); }, 30); // mapa až po zozname
   },
 };
