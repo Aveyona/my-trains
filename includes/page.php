@@ -135,6 +135,52 @@ function mytn_chat_cfg() {
 	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out ) : null;
 }
 
+/**
+ * Hosting občas vráti 502 alebo 429 aj na hlavné súbory hry. Skripty, štýl a písmo sa preto pri chybe stiahnu znova s odstupom.
+ * Hudba ide prvá, hra beží aj bez nej. Keď sa ani po opakovaní nestiahne samotná hra, hráč uvidí správu a tlačidlo.
+ */
+function mytn_nacitavac( $hudba, $hra ) {
+	?>
+<script>(function (hudba, hra) {
+	var POKUSY = [800, 2000, 5000, 9000], nac = document.getElementById('mytn-nac');
+	function znova(url, n) { return n ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'znova=' + n : url; } // iná adresa, aby prehliadač nepoužil zapamätanú chybu
+	function napis(t) { var p = nac && nac.querySelector('p'); if (p) p.textContent = t; }
+	function skript(url, naj, ok, zle, n) {
+		n = n || 0; var s = document.createElement('script'); s.async = false; s.src = znova(url, n); s.onload = ok;
+		s.onerror = function () { s.remove(); if (n >= naj) return zle(); if (n) napis('Server je zaneprázdnený, skúšam znova…'); setTimeout(function () { skript(url, naj, ok, zle, n + 1); }, POKUSY[n]); };
+		document.body.appendChild(s);
+	}
+	function koniec() {
+		napis('Hru sa nepodarilo stiahnuť.'); var c = nac && nac.querySelector('.nc'); if (!c) return; nac.classList.add('js', 'sp');
+		var d = document.createElement('div'), t = document.createElement('p'), b = document.createElement('button'); d.className = 'spr'; t.style.margin = '0 0 14px'; t.textContent = 'Server je zaneprázdnený alebo vypadol internet. Skús to o chvíľu.';
+		b.type = 'button'; b.textContent = 'Skúsiť znova'; b.style.cssText = 'font:600 18px/1 inherit;padding:14px 22px;min-height:48px;border:0;border-radius:6px;background:#ffd27a;color:#1a1a1a;cursor:pointer';
+		b.onclick = function () { d.remove(); nac.classList.remove('js', 'sp'); napis('Sťahujem hru…'); spusti(); }; d.appendChild(t); d.appendChild(b); c.appendChild(d); b.focus();
+	}
+	function spusti() { skript(hra, 4, function () {}, koniec); }
+	skript(hudba, 1, spusti, spusti);
+	// štýl
+	function styl(n) { var o = document.querySelector('link[rel=stylesheet]'), l = document.createElement('link'); l.rel = 'stylesheet'; l.href = znova(o.href, n); l.onload = function () { o.remove(); }; l.onerror = function () { l.remove(); if (n < 4) setTimeout(function () { styl(n + 1); }, POKUSY[n]); }; o.after(l); }
+	window.MYTN_STYL = styl; if (window.MYTN_BEZ_STYLU) styl(1); // chyba mohla prísť pred týmto skriptom aj po ňom
+	// písmo: k chybnému súboru sa nájde jeho pravidlo v štýle a stiahne sa znova
+	if (document.fonts && window.FontFace) {
+		var bolo = {}, U = function (t) { return String(t || '').replace(/\s/g, '').toUpperCase(); };
+		var pismo = function (r, url, n) { new FontFace(r.getPropertyValue('font-family').replace(/["']/g, ''), 'url("' + znova(url, n) + '")', { weight: r.getPropertyValue('font-weight') || '400', unicodeRange: r.getPropertyValue('unicode-range') || 'U+0-10FFFF', display: 'swap' }).load().then(function (f) { document.fonts.add(f); }, function () { if (n < 4) setTimeout(function () { pismo(r, url, n + 1); }, POKUSY[n]); }); };
+		document.fonts.addEventListener('loadingerror', function (e) {
+			(e.fontfaces || []).forEach(function (f) {
+				Array.prototype.forEach.call(document.styleSheets, function (S) {
+					var R; try { R = S.cssRules; } catch (x) { return; }
+					Array.prototype.forEach.call(R, function (q) {
+						if (q.type !== 5 || q.style.getPropertyValue('font-family').replace(/["']/g, '') !== f.family.replace(/["']/g, '') || U(q.style.getPropertyValue('font-weight')) !== U(f.weight) || U(q.style.getPropertyValue('unicode-range')) !== U(f.unicodeRange)) return;
+						var m = /url\(["']?([^"')]+)/.exec(q.style.getPropertyValue('src')); if (!m) return; var url = new URL(m[1], S.href || location.href).href; if (bolo[url]) return; bolo[url] = 1; setTimeout(function () { pismo(q.style, url, 1); }, POKUSY[0]);
+					});
+				});
+			});
+		});
+	}
+})(<?php echo wp_json_encode( $hudba, JSON_HEX_TAG | JSON_HEX_AMP ); ?>, <?php echo wp_json_encode( $hra, JSON_HEX_TAG | JSON_HEX_AMP ); ?>);</script>
+	<?php
+}
+
 function mytn_render() {
 	mytn_den_otvorenie();
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -207,15 +253,15 @@ function mytn_render() {
 <?php if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) : ?>
 <link rel="manifest" href="/manifest.webmanifest">
 <?php endif; ?>
-<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
+<link rel="preload" as="script" href="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>">
 </head>
 <body>
 <div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.<style>#mytn-nac{display:none}</style></noscript></div>
 <div id="mytn-nac"><div class="nc"><b>My Trains</b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/></svg></div><small></small></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 window.MYTN_INST = {}; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MYTN_INST.e = e; }); // ponuka na inštaláciu, použije ju src/instalacia.js</script>
-<script src="<?php echo esc_url( mytn_asset( 'hudba.js' ) ); ?>"></script>
-<script src="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>"></script>
+<?php mytn_nacitavac( mytn_asset( 'hudba.js' ), mytn_asset( 'trains.js' ) ); ?>
 <?php do_action( 'my_stats_beacon', 'trains' ); ?>
 </body>
 </html>

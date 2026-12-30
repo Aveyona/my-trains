@@ -1,5 +1,5 @@
 // Sťahovanie súborov hry. Hosting pri veľa žiadostiach naraz odpovie 429 alebo 502, preto sa súbory mapy a hry žiadajú postupne
-// a odmietnutý sa po chvíli skúsi znova. Obalí fetch, takže platí pre všetky moduly; volaní servera (misie, online, chat) sa netýka.
+// a odmietnutý sa po chvíli skúsi znova. Obalí fetch, takže platí pre všetky moduly; volaní servera (misie, online, chat) sa netýka, len čítania okolia staníc.
 const NARAZ = 8, ZASOBA = 24, ZA_S = 25; // súčasných žiadostí; koľko môže odísť hneď a koľko potom za sekundu
 const CAKAJ = [800, 2000, 5000], ZNOVA = new Set([429, 502, 503, 504]); // odstupy opakovania v ms
 const pauza = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,5 +26,5 @@ export function postupne(f, nas, cas = () => performance.now()) {
 }
 if (typeof window !== 'undefined' && window.fetch && !window.fetch.postupne) {
   const c = window.MYTN_CONFIG || {}, z = [String(c.track || '').replace(/siet\/$/, ''), c.mapy ? c.mapy + '/d/' : ''].filter((q) => q.length > 1);
-  if (z.length) { window.fetch = postupne(window.fetch.bind(window), (u) => z.some((q) => u.startsWith(q))); window.fetch.postupne = true; }
+  if (z.length) { window.fetch = postupne(window.fetch.bind(window), (u) => z.some((q) => u.startsWith(q)) || u.includes('/my-trains/v1/stanica/')); window.fetch.postupne = true; }
 }
