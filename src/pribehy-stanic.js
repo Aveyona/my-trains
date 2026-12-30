@@ -11,18 +11,21 @@ const vyber = () => misieStanic().filter((m) => m.hl && /^(pribeh|posun)$/.test(
 /** tri misie jednej farmy začínajú v rôznych staniciach, v zozname sú spolu pod menom farmy */
 const farma = (m) => /^hfarma/.test(m.id);
 
+const KUPIT = { st: 'Kúpiť podiel', farma: 'Kúpiť farmu', bana: 'Kúpiť baňu' };
+
 export const PRIBEHY_STANIC = {
   /** pripravená misia m s vlakom a trasou, zapamätá sa, kým je obrazovka otvorená */
   prMisia(m) {
-    const y = this.vy, M = (y.PR = y.PR || new Map()); if (!M.has(m.id)) M.set(m.id, m.ok && m.druh === 'pribeh' && m.id !== 'drezina' ? misiaPodla(m.id, { stanice: this.st, g: this.m.g, mam: (st) => this.mam(st), C: (st) => ciele(this.m.g, this.st, st, true), el: (c) => (this.h.nap ? this.h.nap.trasa(c.p) : true), supravy: this.h.supravy().filter((q) => !q.moj) }) : null); return M.get(m.id);
+    const y = this.vy, M = (y.PR = y.PR || new Map()); if (!M.has(m.id)) M.set(m.id, m.ok && m.druh === 'pribeh' && m.id !== 'drezina' && !/^bm-/.test(m.id) ? misiaPodla(m.id, { stanice: this.st, g: this.m.g, mam: (st) => this.mam(st), C: (st) => ciele(this.m.g, this.st, st, true), el: (c) => (this.h.nap ? this.h.nap.trasa(c.p) : true), supravy: this.h.supravy().filter((q) => !q.moj) }) : null); return M.get(m.id);
   },
   /** misia m ako jazda pre zoznam a príkaz */
   prJazda(m, v) {
     const e = this.h.esc, y = this.vy, i = this.st.findIndex((s) => s.name === m.st), r = this.prMisia(m), dz = m.id === 'drezina' && this.h.drez(), dvaja = m.hraci > 1, zn = [m.hot ? 'splnená' : '', dvaja ? 'pre dvoch hráčov' : ''].filter(Boolean).join(', '), hraci = ['Hráči', dvaja ? 'dvaja, druhého pozveš' : 'jeden'];
     const eur = !m.eur ? '' : suma(m.druh === 'posun' ? m.eur[0] : dz && dz.cena ? (dz.cfg.u ? Math.round(dz.cena / 4) : dz.cena) : this.eurObt(m.eur[0])), zaklad = { v, id: m.id, m, zn, nazov: m.n, pod: m.sk || '', eur, t: m.t, hist: m.id, ciel: i, trasa: 'Stanica ' + m.st, p: [], mapa: { z: i } };
-    if (!m.ok) { const k = m.kup; return { ...zaklad, pod: '', zam: m.pod || 'Zatiaľ zamknutá.', kup: k, tl: k ? (k[0] === 'farma' ? 'Kúpiť farmu' : 'Kúpiť podiel') : 'Zamknuté', pozn: 'odmena za misiu', riadky: [hraci, [k && k[0] === 'farma' ? 'Farma' : 'Podiel', k ? `${k[3] ? 'od ' + k[3] + ' % za ' : ''}${suma(k[2])}` : ''], ['Obtiažnosť', m.druh === 'posun' ? '' : this.obtText()]] }; }
+    if (!m.ok) { const k = m.kup; return { ...zaklad, pod: '', zam: m.pod || 'Zatiaľ zamknutá.', kup: k, tl: k ? (KUPIT[k[0]] || KUPIT.st) : 'Zamknuté', pozn: 'odmena za misiu', riadky: [hraci, [k ? { farma: 'Farma', bana: 'Baňa' }[k[0]] || 'Podiel' : '', k ? `${k[3] ? 'od ' + k[3] + ' % za ' : ''}${suma(k[2])}` : ''], ['Obtiažnosť', m.druh === 'posun' ? '' : this.obtText()]] }; }
     if (m.druh === 'posun') return { ...zaklad, pod: 'posun vo dvojici', tl: 'Pozvať hráča', riadky: [hraci, ['Priebeh', 'ty staviaš cestu ako výhybkár, pozvaný hráč vedie rušeň'], ['Odmena', 'dostanete ju obaja']] };
     if (dz) return { ...zaklad, pod: 'pešo, potichu', tl: 'Začať misiu', nie: !dz.cena, riadky: [hraci, ['Priebeh', '1. príď potichu k stanici, 2. vezmi kľúč, 3. obíď hliadku, 4. odomkni drezinu a odíď'], ['Potom', 'odomknú sa tri misie na Orave pre dvoch'], ['Obtiažnosť', this.obtText()]] };
+    if (/^bm-/.test(m.id)) return { ...zaklad, eur: suma(this.eurObt(((this.h.bana().cfg || { m: [] }).m.find((q) => 'bm-' + q.id === m.id) || { eur: m.eur[0] }).eur)), pod: 'podzemná železnica', tl: 'Začať misiu', riadky: [hraci, ['Opakovanie', 'štvrtina odmeny, raz za deň'], ['Obtiažnosť', this.obtText()]] };
     if (!r) return { ...zaklad, nie: 1, riadky: [['Teraz', 'misia sa nedá pripraviť, načítaj hru znova']] };
     const J = this.vyMisia(r.q, v, r.st, { ...r.q }), od = this.meno(r.st); return { ...J, id: m.id, m, r, zn, zam: preukaz(this.cfg.profil, r.q.druh), z: r.st, pod: `${od} › ${J.pod}`, mapa: { ciel: r.st, z: r.q.ciel }, riadky: [J.riadky[0][1] ? J.riadky[0] : hraci, ['Začiatok', r.st === y.st ? '' : `presunieš sa do stanice ${e(od)}`], ...J.riadky.slice(1)] };
   },
@@ -30,10 +33,10 @@ export const PRIBEHY_STANIC = {
   vyPribehy(T, g) {
     const e = this.h.esc, S = new Map(), J = vyber().map((m, v) => this.prJazda(m, v)), znova = () => this.vyPribehy(T, g); for (const q of J) { const k = (farma(q.m) ? '' : q.m.st) + '|' + (q.m.sk || ''); if (!S.has(k)) S.set(k, []); S.get(k).push(q); }
     const L = [...S.values()].sort((a, b) => b.some((q) => q.m.ok) - a.some((q) => q.m.ok));
-    T.innerHTML = `<div class="cps">${L.map((Q) => { const m = Q[0].m, k = (Q.find((q) => q.kup) || {}).kup; return `<div class="lab prs"><b>${e(farma(m) ? m.sk : m.st)}</b>${m.sk ? `<span>${e(farma(m) ? 'farma' : m.sk)}</span>` : ''}</div>${Q.map((q) => this.joRiadok(q)).join('')}${k ? `<button type="button" class="ine" data-kup="${Q.find((q) => q.kup).v}">${k[0] === 'farma' ? 'Kúpiť farmu' : 'Kúpiť podiel'} ${k[3] ? `od ${k[3]} % ` : ''}za ${e(suma(k[2]))}</button>` : ''}`; }).join('') || '<p>Misie staníc sa nepodarilo načítať. Načítaj hru znova.</p>'}</div>`;
+    T.innerHTML = `<div class="cps">${L.map((Q) => { const m = Q[0].m, k = (Q.find((q) => q.kup) || {}).kup; return `<div class="lab prs"><b>${e(farma(m) ? m.sk : m.st)}</b>${m.sk ? `<span>${e(farma(m) ? 'farma' : m.sk)}</span>` : ''}</div>${Q.map((q) => this.joRiadok(q)).join('')}${k ? `<button type="button" class="ine" data-kup="${Q.find((q) => q.kup).v}">${KUPIT[k[0]] || KUPIT.st} ${k[3] ? `od ${k[3]} % ` : ''}za ${e(suma(k[2]))}</button>` : ''}`; }).join('') || '<p>Misie staníc sa nepodarilo načítať. Načítaj hru znova.</p>'}</div>`;
     let v = 0; const P = L.flat(), d = P.find((q) => q.m.ok && !q.zam && !q.nie) || P[0]; this.obtVyber(T, znova); this.joJazdy(T, g, P, d ? d.v : -1, (n) => { v = n; }); T.querySelectorAll('[data-kup]').forEach((b) => { b.onclick = () => this.h.kupMisie(J[+b.dataset.kup].kup); });
     g.onclick = () => {
-      const q = J[v]; if (!q) return; if (!q.m.ok) return q.kup && this.h.kupMisie(q.kup); if (q.m.druh === 'posun') return this.h.posunD.ponuka(q.m.st); if (q.m.id === 'drezina') return this.h.drez().start();
+      const q = J[v]; if (!q) return; if (!q.m.ok) return q.kup && this.h.kupMisie(q.kup); if (q.m.druh === 'posun') return this.h.posunD.ponuka(q.m.st); if (q.m.id === 'drezina') return this.h.drez().start(); if (/^bm-/.test(q.m.id)) return this.h.bana().start(q.m.id.slice(3));
       if (!this.volna(q.r.st)) return this.h.toast(`V stanici <b>${e(this.meno(q.r.st))}</b> práve stojí vlak iného hráča. Skús to o chvíľu, alebo si vyber inú misiu.`, 'bad'); return this.vyStart(g, { ...q.r.q, zac: q.r.st, pridel: 1 });
     };
   },
