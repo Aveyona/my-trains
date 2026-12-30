@@ -30,7 +30,7 @@ CO=sys.argv[1:] or ['bunker','misie','kanon']
 print(php('$n=count(get_users());for($i=2;$i<=6;$i++)if(!get_userdata($i))wp_insert_user(["user_login"=>"q$i","user_pass"=>"skuska","user_email"=>"q$i@example.com","display_name"=>"Hráč $i"]);echo json_encode($wpdb->get_col("select ID from wp_users"));'))
 BU={'t':'bunker','x':0,'z':0,'r':0}
 def depo(u):
-    p=php('echo array_key_first(mytn_poz_miesta());');n=int(php('echo mytn_poz_nast()["pozemok"];'));return D(u,{'akcia':'kup','poz':p,'nazov':'Depo Skúška','cena':n})
+    p=php('$L=array_keys(mytn_poz_miesta());echo function_exists("mytn_poz_vponuke")?current(array_filter($L,"mytn_poz_vponuke")):$L[0];');n=int(php('$L=array_keys(mytn_poz_miesta());$p=function_exists("mytn_poz_vponuke")?current(array_filter($L,"mytn_poz_vponuke")):$L[0];echo function_exists("mytn_poz_cena")?mytn_poz_cena($p):mytn_poz_nast()["pozemok"];'));return D(u,{'akcia':'kup','poz':p,'nazov':'Depo Skúška','cena':n})
 if 'bunker' in CO:
     print('== BUNKER');cisto();r=depo(2);print('depo',sh(r)[:80] if isinstance(sh(r),str) else sh(r));rev=r.get('ja',{}).get('rev',1);e=eur()
     print('bez vlaku',sh(D(2,{'akcia':'uloz','rev':rev,'cena':150000,'o':[BU]})),'peniaze',eur()['2'][0]-e['2'][0]);print('misia bez vlaku',sh(R(2,{'akcia':'prijat','nova':1,'vlastna':'hbun1','druh':'rusen','zac':0,'ciel':1,'co':'','obt':'normalna'})))

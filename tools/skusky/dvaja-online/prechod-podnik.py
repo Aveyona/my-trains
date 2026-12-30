@@ -35,7 +35,7 @@ try:
     s, h = R(5, {'akcia': 'kup', 'podnik': 'ladce', 'cena': CENY['cena_ladce']}); ok('0.615: druhý hráč ten istý podnik nekúpi', s == 409, h[:90])
     for i in range(3): o = vlak(500000 + i, 6); ok('0.615: vlak zaplatil majiteľom', '"ladce"' in o.stdout or 'p"' in o.stdout, (o.stdout + o.stderr)[-200:])
     sql(f"INSERT INTO wp_mytn_priemysel_jazdy (misia,podnik,user_id,kto,cas,eur) SELECT seq, ELT(1+seq%3,'ladce','trnava','dstreda'), 2+seq%3, 7, 1700000000+seq, 100+seq%900 FROM seq_1_to_{N}")
-    sql("UPDATE wp_mytn_priemysel p SET zar=(SELECT COALESCE(SUM(eur),0) FROM wp_mytn_priemysel_jazdy j WHERE j.podnik=p.podnik), vlaky=(SELECT COUNT(*) FROM wp_mytn_priemysel_jazdy j WHERE j.podnik=p.podnik)")
+    sql("UPDATE wp_mytn_priemysel p SET zar=(SELECT COALESCE(SUM(eur),0) FROM wp_mytn_priemysel_jazdy j WHERE j.podnik=p.podnik AND j.user_id=p.user_id), vlaky=(SELECT COUNT(*) FROM wp_mytn_priemysel_jazdy j WHERE j.podnik=p.podnik AND j.user_id=p.user_id)")
     pred = STAV(); print('      pred:', pred)
     ide = 1; O = {}; Z = []; V = []
     def beh(n, g):
@@ -49,7 +49,11 @@ try:
         while ide: i += 1; V.append((i, vlak(i, 6 if z < 950000 else 9)))
     T = [threading.Thread(target=beh, args=a) for a in L] + [threading.Thread(target=jazdy, args=(z,)) for z in (900000, 950000)]; [t.start() for t in T]; time.sleep(3)
     S = [x.relative_to(NOVA) for d in ('data', 'includes') for x in sorted((NOVA / d).rglob('*')) if x.is_file()]; Q = [x for x in S if not (P / x).exists()] + [x for x in S if (P / x).exists() and not filecmp.cmp(P / x, NOVA / x, False)] + [Path('my-trains.php')]
-    for x in Q: (P / x).parent.mkdir(parents=True, exist_ok=True); shutil.copy(NOVA / x, P / 'n.tmp'); os.replace(P / 'n.tmp', P / x); time.sleep(.06)
+    if os.environ.get('PORADIE'): Q = [x for x in Path(os.environ['PORADIE']).read_text().split() if not x.startswith('assets/')] # skutočné poradie z tools/vydanie/poradie.py
+    for x in Q:
+        x, _, ver = str(x).partition('@'); (P / x).parent.mkdir(parents=True, exist_ok=True); shutil.copy(NOVA / x, P / 'n.tmp')
+        if ver: import re; t = (P / 'n.tmp').read_text(); (P / 'n.tmp').write_text(re.sub(r"(Version: +|MYTN_VERSION = ')[\d.]+", lambda m: m[1] + ver, t))
+        os.replace(P / 'n.tmp', P / x); time.sleep(5 if ver else .06)
     print('      vymenených súborov', len(Q)); t0 = time.time()
     while time.time() - t0 < 30 and 'user_id' not in sql("SHOW INDEX FROM wp_mytn_priemysel_jazdy WHERE Key_name='PRIMARY'"): time.sleep(.1)
     print('      kľúč vymenený do %.1f s' % (time.time() - t0)); time.sleep(5); ide = 0; [t.join() for t in T]
