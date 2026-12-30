@@ -1,0 +1,1 @@
+const P=require('php-parser'),fs=require('fs');for(const f of process.argv.slice(2)){try{new P.Engine({parser:{extractDoc:false}}).parseCode(fs.readFileSync(f,'utf8'),f);console.log('php ok',f)}catch(e){console.log('CHYBA',f,e.message);process.exitCode=1}}
