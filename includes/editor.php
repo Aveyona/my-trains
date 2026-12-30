@@ -10,7 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'stojan', 'kos', 'kvetinac', 'zabradlie', 'ihrisko', 'tribuna', 'objekt' );
 const MYTN_EDITOR_PREDMETY = 22; // počet drobných objektov v src/drobne.js
 
-function mytn_editor_url() {
+function mytn_editor_url( $stanica = '' ) {
+	if ( '' !== $stanica ) {
+		return mytn_editor_url() . '#stanica=' . rawurlencode( $stanica ) . '&misie=1';
+	}
 	return get_option( 'mytn_subdomain_ok' ) ? mytn_url() . 'editor/' : 'https://' . mytn_base_host() . '/trains/editor/';
 }
 
@@ -257,6 +260,7 @@ function mytn_editor_render() {
 		'spravca'  => $spravca,
 		'mapa'     => mytn_mapa_cfg(),
 		'mapy'     => mytn_mapy_url(),
+		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( 0 ) : array(), // 0 = podmienky, ako ich vidí nový hráč
 		'nonce'    => $spravca ? wp_create_nonce( 'wp_rest' ) : '',
 		'loginUrl' => is_user_logged_in() ? '' : mytn_login_url( mytn_editor_url() ),
 		'hraUrl'   => mytn_url(),

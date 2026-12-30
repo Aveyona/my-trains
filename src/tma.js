@@ -9,7 +9,7 @@ const N = 6, SIRKA = 8.6, HLBKA = 6; // počet bodov osi; m od osi (aj dvojkoľa
 export const denne = (h) => (h <= 0 ? 1 : 1 / (1 + (h / HLBKA) ** 2));
 {
   const C = THREE.ShaderChunk, zmen = (k, a, b) => { if (!C[k].includes(a)) throw new Error('tma: iná verzia three.js, ' + k); C[k] = C[k].replace(a, b); };
-  // sonda 0–5 = body osi, 6 = (stred x, stred z, polomer kruhu okolo celej osi: čo je mimo neho, ďalej nepočíta), 7 = (počet bodov, zosilnenie reflektora, tma pri kamere), 8 = (na začiatku je portál, na konci je portál, najmenej svetla pri pohľade zvonku)
+  // sonda 0–5 = body osi, 6 = (stred x, stred z, polomer kruhu okolo celej osi: čo je mimo neho, ďalej nepočíta), 7 = (počet bodov, zosilnenie reflektora, tma pri kamere), 8 = (na začiatku je portál 1 + na konci je portál 2, poprašok snehu 0–1 na strechách vozidiel, najmenej svetla pri pohľade zvonku)
   C.lights_pars_begin = `#if defined( USE_LIGHT_PROBES )
 	#define MYTN_TMA
 #endif
@@ -25,7 +25,7 @@ void mytnTunel( vec3 mv ) {
 		if ( e < d ) { d = e; sN = s + L * ( i == 1 ? min( k, 1.0 ) : i == n - 1 ? max( k, 0.0 ) : c ); yN = a.y + u.y * c; }
 		s += L; a = b;
 	}
-	float h = min( lightProbe[ 8 ].x > 0.5 ? sN : 1e4, lightProbe[ 8 ].y > 0.5 ? s - sN : 1e4 );
+	float h = min( mod( lightProbe[ 8 ].x, 2.0 ) > 0.5 ? sN : 1e4, lightProbe[ 8 ].x > 1.5 ? s - sN : 1e4 );
 	if ( h > 0.0 && d < ${SIRKA} + ( h > 1e3 ? 6.0 : 0.0 ) && p.y > yN - 3.0 ) mytnDen = mix( max( lightProbe[ 8 ].z, 1.0 / ( 1.0 + h * h * ${(1 / HLBKA ** 2).toFixed(5)} ) ), 1.0, smoothstep( 7.8, 8.6, p.y - yN ) );
 }
 #endif
@@ -44,6 +44,27 @@ void mytnTunel( vec3 mv ) {
 #endif
 ` + C.lights_fragment_end;
   zmen('fog_fragment', '	gl_FragColor.rgb = mix(', '	#ifdef MYTN_TMA\n		fogFactor *= mix( 1.0, mytnDen, lightProbe[ 7 ].z );\n	#endif\n	gl_FragColor.rgb = mix(');
+}
+
+// Poprašok snehu na strechách vlakov a iných kovových vozidiel: pridáva sa do spoločného shadera lesklých materiálov, preto netreba meniť materiály vozidiel.
+// Šum je v súradniciach vozidla, aby po idúcom vlaku neplával. Krajina a stanice majú vlastný sneh (MYTN_SNEH), kabína zvnútra sondu nemá.
+for (const k of ['physical', 'standard']) {
+  const S = THREE.ShaderLib[k], m = (t, a, b) => { if (!t.includes(a)) throw new Error('poprašok: iná verzia three.js'); return t.replace(a, b); };
+  S.vertexShader = m(m(S.vertexShader, 'void main() {', 'varying vec3 vPopras;\nvoid main() {'), '#include <begin_vertex>', '#include <begin_vertex>\n\tvPopras = position;');
+  S.fragmentShader = m(m(S.fragmentShader, 'void main() {', `varying vec3 vPopras;
+#if defined( MYTN_TMA ) && ! defined( MYTN_SNEH )
+float mytnPh( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x ); }
+float mytnPn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mytnPh( i ), mytnPh( i + vec2( 1, 0 ) ), f.x ), mix( mytnPh( i + vec2( 0, 1 ) ), mytnPh( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+#endif
+void main() {`), '#include <lights_physical_fragment>', `#if defined( MYTN_TMA ) && ! defined( MYTN_SNEH )
+	if ( lightProbe[ 8 ].y > 0.02 && metalness > 0.02 && metalness < 0.6 ) {
+		float pY = inverseTransformDirection( normal, viewMatrix ).y; if ( pY > 0.4 ) {
+			float pT = 1.02 - 1.1 * lightProbe[ 8 ].y, pK = smoothstep( 0.4, 0.88, pY ) * smoothstep( pT, pT + 0.3, mytnPn( vPopras.xz * vec2( 1.7, 0.55 ) ) * 0.6 + mytnPn( vPopras.xz * vec2( 6.0, 3.1 ) + 7.0 ) * 0.4 );
+			diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.76, 0.81, 0.88 ), pK * 0.92 ); roughnessFactor = mix( roughnessFactor, 0.95, pK ); metalnessFactor *= 1.0 - pK;
+		}
+	}
+#endif
+#include <lights_physical_fragment>`);
 }
 
 export class Tma {
@@ -83,7 +104,7 @@ export class Tma {
   krok(cam, noc, biela) {
     const p = cam.position, t = performance.now(); if (t - this.t > 700 || this.p.distanceToSquared(p) > 625) { this.t = t; this.p.copy(p); this.najdi(p); }
     const C = this.c, P = this.P; for (let i = 0; i < N; i++) if (P[i]) C[i].copy(P[i]); if (P.length > 1) { let x = 0, z = 0, r = 0; for (const q of P) { x += q.x / P.length; z += q.z / P.length; } for (const q of P) r = Math.max(r, Math.hypot(q.x - x, q.z - z)); C[6].set(x, z, r + 12 + (this.z && this.o ? 0 : 400)); } this.kam = this.den(p);
-    C[7].set(P.length, 1520 / (20 + noc * 1500 * (1 - 0.65 * biela)), 1 - this.kam); C[8].set(this.z ? 1 : 0, this.o ? 1 : 0, this.vonku ? 0.1 * (1 + noc * 2) : 0);
+    C[7].set(P.length, 1520 / (20 + noc * 1500 * (1 - 0.65 * biela)), 1 - this.kam); C[8].set((this.z ? 1 : 0) + (this.o ? 2 : 0), this.popras || 0, this.vonku ? 0.1 * (1 + noc * 2) : 0);
   }
 }
 /** jediná tma v hre: zakladá ju svet, hodnoty jej dáva obloha */

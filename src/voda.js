@@ -150,11 +150,11 @@ void main(){
  float zr=max(dot(R,uSun),0.0);
 #if VK >= 2
  telo+=vec3(0.012,0.040,0.032)*pow(max(h0-0.72,0.0),1.5)*den; c=mix(telo,sk,clamp(f,0.0,0.92));
- c+=uSunC*(pow(zr,420.0)*9.0+pow(zr,60.0)*0.16*(0.6+0.8*mtN(p*2.3+t)))*(1.0-uNight);
+ c+=uSunC*(pow(zr,420.0)*9.0+pow(zr,60.0)*0.16*(0.6+0.8*mtN(p*2.3+t)))*(1.0-0.94*uNight);
  float pr=1.0-exp(-hl*2.1); al=okr*clamp(mix(0.30,1.0,pr)+f*0.7,0.0,1.0); // pri brehu vidno dno
  float pe=smoothstep(1.5,0.2,breh+0.45*sin(t*0.7+mtN(p*0.12)*9.0)+mtN(p*0.9)*0.7)*smoothstep(0.42,0.72,mtN(p*3.3+t*0.25))*jem; c=mix(c,vec3(0.62,0.66,0.66)*(den+0.03),pe*0.5); al=max(al,pe*0.55*okr);
 #else
- c+=uSunC*pow(zr,220.0)*5.0*(1.0-uNight);
+ c+=uSunC*pow(zr,220.0)*5.0*(1.0-0.94*uNight);
 #endif
 #ifdef RIEKA
  c=mix(c,vec3(0.66,0.71,0.71)*(den+0.03),pn*0.72); al=max(al,pn*0.8*okr);
@@ -199,14 +199,14 @@ export class Odraz {
     for (const o of siete) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (!o.parent || !o.parent.visible || !this.fr.intersectsObject(o)) continue; const c = this.b.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld), d = Math.max(0, Math.hypot(c.x - cam.position.x, c.z - cam.position.z) - o.geometry.boundingSphere.radius); if (d < bd) { bd = d; naj = o; } }
     const y = naj ? naj.userData.hy : 0; if (!naj || cam.position.y < y + 0.3) { U.uRK.value = 0; return; }
     renderer.getDrawingBufferSize(this.s); const w = Math.max(256, Math.min(800, this.s.x >> 1)), h = Math.max(144, Math.round(w * this.s.y / this.s.x)); if (!this.rt) { this.rt = cielObrazu(w, h); U.uRef.value = this.rt.texture; } else if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h);
-    // stačí asi 20-krát za sekundu: medzitým sa použije posledný, na vodu sa premieta z miesta, kde vznikol
-    { const p = this.pos || (this.pos = { t: -1e9, q: new THREE.Quaternion(), p: new THREE.Vector3() }); const t = performance.now(), uz = renderer.snimka === renderer.vedlajsi, kazdych = Math.min(220, 45 + Math.max(0, bd - 60) * 0.35) /* pri vode 20-krát za sekundu, od pol kilometra asi 5-krát */; if ((uz || t - p.t < kazdych) && t - p.t < 250 && p.o === naj && this.rt.width === p.w && p.q.angleTo(cam.quaternion) < 0.045 && p.p.distanceToSquared(cam.position) < (bd > 300 ? 100 : 36) && p.fov === cam.fov) { U.uRK.value = 1 - THREE.MathUtils.smoothstep(bd, 750, 1100); return; } p.t = t; renderer.vedlajsi = renderer.snimka; p.o = naj; p.w = this.rt.width; p.fov = cam.fov; p.q.copy(cam.quaternion); p.p.copy(cam.position); }
+    // stačí asi 15-krát za sekundu: medzitým sa použije posledný, na vodu sa premieta z miesta, kde vznikol
+    { const p = this.pos || (this.pos = { t: -1e9, q: new THREE.Quaternion(), p: new THREE.Vector3() }); const t = performance.now(), uz = renderer.snimka === renderer.vedlajsi, kazdych = Math.min(220, 62 + Math.max(0, bd - 60) * 0.35) /* pri vode 16-krát za sekundu, od pol kilometra asi 5-krát */; if ((uz || t - p.t < kazdych) && t - p.t < 250 && p.o === naj && this.rt.width === p.w && p.q.angleTo(cam.quaternion) < 0.045 && p.p.distanceToSquared(cam.position) < (bd > 300 ? 100 : 36) && p.fov === cam.fov) { U.uRK.value = 1 - THREE.MathUtils.smoothstep(bd, 750, 1100); return; } p.t = t; renderer.vedlajsi = renderer.snimka; p.o = naj; p.w = this.rt.width; p.fov = cam.fov; p.q.copy(cam.quaternion); p.p.copy(cam.position); }
     // kamera zrkadlovo pod hladinou
     this.cam.layers.mask = cam.layers.mask; const v = this.cam, P = cam.position, sm = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), hore = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion); v.position.set(P.x, 2 * y - P.y, P.z); v.up.set(-hore.x, hore.y, -hore.z); v.lookAt(P.x + sm.x, 2 * y - P.y - sm.y, P.z + sm.z); v.updateMatrixWorld(); v.projectionMatrix.copy(cam.projectionMatrix); v.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
     U.uRM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
     // orezanie všetkého pod hladinou (šikmá predná rovina)
     this.rovina.set(new THREE.Vector3(0, 1, 0), -y + 0.05).applyMatrix4(v.matrixWorldInverse); const k = this.k.set(this.rovina.normal.x, this.rovina.normal.y, this.rovina.normal.z, this.rovina.constant), e = v.projectionMatrix.elements, q = this.q; q.x = (Math.sign(k.x) + e[8]) / e[0]; q.y = (Math.sign(k.y) + e[9]) / e[5]; q.z = -1; q.w = (1 + e[10]) / e[14]; k.multiplyScalar(2 / k.dot(q)); e[2] = k.x; e[6] = k.y; e[10] = k.z + 1; e[14] = k.w;
     const vid = []; for (const o of [...skry(), ...siete]) if (o && o.visible) { vid.push(o); o.visible = false; } pred(); const ti = renderer.shadowMap.autoUpdate, ac = renderer.autoClear; renderer.shadowMap.autoUpdate = false; renderer.autoClear = false;
-    renderer.setRenderTarget(this.rt); renderer.clear(); { const mw = scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate = false; /* polohy sa prerátajú raz, pri hlavnom obraze */ renderer.dosah = 1300; renderer.render(scene, v); renderer.dosah = 0; scene.matrixWorldAutoUpdate = mw; } renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = ti; renderer.autoClear = ac; for (const o of vid) o.visible = true; po(); U.uRY.value = y; U.uRK.value = 1 - THREE.MathUtils.smoothstep(bd, 750, 1100);
+    renderer.setRenderTarget(this.rt); renderer.clear(); { const mw = scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate = false; /* polohy sa prerátajú raz, pri hlavnom obraze */ renderer.dosah = 1300; renderer.dosahV = Math.max(20, bd); renderer.render(scene, v); renderer.dosah = 0; scene.matrixWorldAutoUpdate = mw; } renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = ti; renderer.autoClear = ac; for (const o of vid) o.visible = true; po(); U.uRY.value = y; U.uRK.value = 1 - THREE.MathUtils.smoothstep(bd, 750, 1100);
   }
 }
