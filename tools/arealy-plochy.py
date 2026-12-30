@@ -40,7 +40,9 @@ def uzemie():
 def povrch(im, uz, bu):
     """trieda povrchu po metroch: 1 tráva, 2 asfalt, 3 svetlý betón alebo štrk, 4 hlina; tieň a budovy dostanú triedu okolia"""
     import cv2; s = cv2.medianBlur(im, 5).astype(np.float32); B, G, R = s[..., 0], s[..., 1], s[..., 2]; l = s.mean(2) + 8; ex, w, gb = (2 * G - R - B) / l, (R - B) / l, (G - B) / l
-    c = np.full(l.shape, 2, np.uint8); c[l > 150] = 3; c[(w > .17) & (l > 75)] = 4; c[(ex > .27) | ((ex > .2) & (gb > .22))] = 1; c[(l < 62) & (c != 1)] = 0; c[bu > 0] = 0; c[s.max(2) < 3] = 0
+    zl, rg = ((R + G) / 2 - B) / l, (R - G) / l; c = np.full(l.shape, 2, np.uint8); c[l > 150] = 3; c[((zl > .13) & (rg > .03) | (w > .17)) & (l > 75)] = 4; c[(ex > .27) | ((ex > .2) & (gb > .22)) | ((zl > .1) & (rg <= .02) & (ex > .12))] = 1 # aj suchá tráva je žltšia než betón
+    sv = (ex < .12) & (s.max(2) > 3); ti = max(62, .56 * np.median(l[sv])) if sv.sum() > 500 else 62
+    c[(l < ti) & (w < -.08) & (ex < .24)] = 0; c[(l < 62) & (c != 1) | (w < -.22) & (l < 112) & (ex < .2)] = 0; c[bu > 0] = 0; c[s.max(2) < 3] = 0 # tieň je modrastý
     z = c == 0
     if z.all(): return c * 0
     _, L = cv2.distanceTransformWithLabels(z.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); m = np.zeros(L.max() + 1, np.uint8); m[L[~z]] = c[~z]; c = m[L]
