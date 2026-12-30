@@ -1,0 +1,6 @@
+# Vydanie z Windows (počítač pYusX)
+Skripty na zlúčenie vetiev, kontrolu a nahratie na web. Cesty sú pevné: premenná `D` v skriptoch ukazuje na pracovný priečinok, kam ich treba skopírovať spolu s `node_modules` (playwright, php-parser) a `venv` (playwright, Pillow).
+- Zlúčenie: `spoje.sh` (`zl COMMIT "text"`, `obsah ZÁKLAD COMMIT "text"`), spory riešia `slova.py` (`ZAKLAD=commit` pri viacerých spoločných predkoch, `OBA=1` keď obe strany len vkladajú), `strana.py`, `oba.py`, `mytn.py`, obrázky vozidiel `harok.py`. Úplnosť po zlúčení: `slovka.py ZÁKLAD:COMMIT`.
+- Pomocník: `pomoc.sh COMMIT…`, na konci vypíše hash.
+- Kontrola: `funkcie.py`, `php.cjs`, `hladaj.cjs`, `dym.cjs` (krátka jazda na pozadí bez grafickej karty).
+- Vydanie: `vydaj1.sh`, potom `naweb.sh` (`PRVE` poradie, `VYNECH` súbory, ktoré na web nejdú, `NAVYSE` súbory mimo my-trains). Počas nahrávania `sleduj.mjs` a `suhrn.sh`, po ňom `live.cjs`, `web.py`, `zvysky.py`, server premávky `premavka.mjs`.

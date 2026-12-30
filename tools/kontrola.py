@@ -16,7 +16,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         if not s.path.startswith('/e.html'): return super().do_GET()
         b = ('<!doctype html><meta charset=utf-8><body><div id=mytn-editor style="width:300px;height:200px"></div><script>window.MYTN_CONFIG=' + json.dumps(CFG) + '</script><script src=/assets/editor.js></script>').encode(); s.send_response(200); s.send_header('Content-Type', 'text/html'); s.end_headers(); s.wfile.write(b)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); P = srv.server_address[1]
-S = json.load(open(KOR + '/assets/siet/index.json'))['st']; M = [(a, *[float(v) for v in a.split(',')]) for a in A] or [(s[0], s[2] / 1e7, s[1] / 1e7) for i, s in enumerate(S) if i % diel[1] == diel[0]]
+S = json.load(open(KOR + '/assets/siet/index.json'))['st']; M = [(a, *[float(v) for v in a.split(',')]) for i, a in enumerate(A) if i % diel[1] == diel[0]] or [(s[0], s[2] / 1e7, s[1] / 1e7) for i, s in enumerate(S) if i % diel[1] == diel[0]]
 random.Random(7).shuffle(M)  # náhodné poradie: aj čiastočný výsledok je vzorka z celého Slovenska
 V = json.load(open(von)) if os.path.exists(von) else {}; JS = open(os.environ.get('JS') or KOR + '/tools/kontrola.js').read()
 with sync_playwright() as p:

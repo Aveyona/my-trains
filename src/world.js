@@ -121,6 +121,13 @@ export class World {
   opravMosty() { if (!this.land || !this.land.ch) return; for (const [k, g] of this.loaded) { const u = g.userData; if (u.mosig === undefined || u.znova) continue; const c = this.land.ch.get(k); if (!c || !c.mz || c.mz === u.mzr) continue; u.mzr = c.mz; const [a, b] = k.split(',').map(Number); if (this.mostyTu(a, b) !== u.mosig) u.znova = 1; return; } }
   /** chýba ešte mapa domov niekde v štvorci alebo tesne pri ňom? (štvorec môže ležať vo viacerých mapových dlaždiciach) */
   bezMapy(ox, oz) { return [-45, C + 45].some((a) => [-45, C + 45].some((b) => this.domMapa(ox + a, oz + b) === null)); }
+  /** lampa pri koľaji by stála v dome alebo by jej pätka visela nad svahom či cestou pod traťou; kým krajina nie je hotová, false */
+  lampaZle(x, z, y) { const l = this.land; if (!l || !l.ch || !l.at) return false; const a = l.at(x, z); return !!a && (y - 0.6 - a[0] > 2.4 || l.vDome(x, z, 0.1)); }
+  /** trať býva hotová skôr než krajina: štvorec so zlou lampou sa raz postaví znova */
+  opravLampy() {
+    if (!this.land || !this.land.ch) return; for (const g of this.loaded.values()) { const u = g.userData, p = g.position; if (u.lampyOk || u.znova) continue; let caka = false, je = false; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = this.land.ch.get(Math.floor((p.x + a * (C - 1)) / 200) + ',' + Math.floor((p.z + b * (C - 1)) / 200)); if (!c || !c.trees) caka = true; } if (caka) continue; u.lampyOk = true;
+      g.traverse((m) => { if (je || !m.isInstancedMesh || m.name !== 'lampa') return; const e = m.instanceMatrix.array; for (let i = 0; i < m.count && !je; i++) je = this.lampaZle(e[16 * i + 12] + p.x, e[16 * i + 14] + p.z, e[16 * i + 13]); }); if (je) u.znova = 1; return; }
+  }
   /** štvorec postavený skôr, než sa načítala mapa: ak jeho stožiar, lampa alebo veža vyšli v dome (lampa aj na ceste), postaví sa znova */
   opravStoziare() {
     for (const [k, g] of this.loaded) { if (!g.userData.bezMapy || this.bezMapy(g.position.x, g.position.z)) continue; g.userData.bezMapy = false; let zle = this.stlpy.some((q) => q.klic === g.userData.klic && this.domMapa(q.x, q.z, 0.1) === true) || this.brany.some((q) => q.klic === g.userData.klic && q.nohy.some((p) => this.domMapa(p[0], p[1], 0.1) === true)); /* aj stĺpy brán, tie môžu patriť susednému štvorcu */ const { x: gx, z: gz } = g.position; if (!zle) for (const l of this.znG.values()) { const [a, b] = l[0]; if (a > gx - 5 && a < gx + C + 5 && b > gz - 5 && b < gz + C + 5 && l.some((q) => this.domMapa(q[0], q[1], 0.1) === true)) { zle = true; break; } } /* značky */ g.traverse((m) => { if (zle || !m.isInstancedMesh || !['veza', 'lampa', 'mast', 'mast2', 'mreza', 'mreza2', 'kotva'].includes(m.name)) return; const e = m.instanceMatrix.array; for (let i = 0; i < m.count && !zle; i++) { const x = e[16 * i + 12] + g.position.x, z = e[16 * i + 14] + g.position.z; zle = this.domMapa(x, z, 0.1) === true || (m.name === 'lampa' && this.cestaMapa(x, z) === true); } });
@@ -437,7 +444,7 @@ export class World {
     const pre = new Set(); for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const k = Math.floor(w[0] / C) + ',' + Math.floor(w[1] / C); if (pre.has(k)) continue; pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([w[2], k]); }
     for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
-    this.opravStoziare(); this.opravMosty(); this.opravHaly();
+    this.opravStoziare(); this.opravMosty(); this.opravHaly(); this.opravLampy();
     const hotovo = (k, g) => { const st = this.loaded.get(k); if (st) this.dispose(st); this.loaded.set(k, g); this.scene.add(g); };
     const tS = performance.now(); this.stavalo = false; if (davky && !this.vrstvy) {
       const lim = todo.length && todo[0][0] < 320 ? 5 : todo.length && todo[0][0] < 900 ? 2.5 : 1.2; if (!this.robS && todo.length) { this.robS = { k: todo[0][1], G: null }; this.robS.it = this.stavaj(todo[0][1]); }

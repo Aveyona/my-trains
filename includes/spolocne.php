@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_SPOL_MS   = 10800000;
 const MYTN_SPOL_VOZ  = 3; // toľko pripravených vozňov je celá práca posunovača
-const MYTN_SPOL_ROLE = array( 'vypravca', 'posunovac', 'sprievodca' ); // sprievodca: includes/dvaja.php
+const MYTN_SPOL_ROLE = array( 'vypravca', 'posunovac', 'sprievodca', 'domino' ); // sprievodca: includes/dvaja.php, domino: includes/karci.php
 
 function mytn_spol_meta( $uid ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_spol', true ), true );
@@ -35,7 +35,7 @@ function mytn_spol_stav( $uid, $now ) {
 		return null;
 	}
 	$v = $d['vodic'] === $uid ? $d : mytn_spol_meta( $d['vodic'] );
-	return array( 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() );
+	return array( 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() ) + ( 'domino' === $d['rola'] ? mytn_karci_uloha( $v ) : array() );
 }
 
 function mytn_spol_sprava( $od, $komu, $typ, $text, $ciel, $now ) {
@@ -137,8 +137,9 @@ function mytn_spol_rest( $uid, $in, $now ) {
 /** Nová misia vodiča: odchody sa počítajú od začiatku, pripravené vozne ostávajú. */
 function mytn_spol_misia( $uid, $now ) {
 	$d = mytn_spol( $uid, $now );
-	if ( $d && $d['vodic'] === $uid && ( $d['st'] || 'sprievodca' === $d['rola'] ) ) {
+	if ( $d && $d['vodic'] === $uid && ( $d['st'] || in_array( $d['rola'], array( 'sprievodca', 'domino' ), true ) ) ) {
 		$d       = mytn_dvaja_nova( $d );
+		unset( $d['kar'], $d['karc'], $d['kark'] );
 		$d['st'] = array();
 		mytn_spol_uloz( $uid, $d );
 	}
@@ -159,6 +160,9 @@ function mytn_spol_podiel( $d, $zast ) {
 	if ( 'sprievodca' === $d['rola'] ) {
 		return mytn_dvaja_podiel( $d );
 	}
+	if ( 'domino' === $d['rola'] ) {
+		return mytn_karci_podiel( $d );
+	}
 	return 'vypravca' === $d['rola'] ? min( 1, count( $d['st'] ) / max( 1, min( 60, $zast ) ) ) : min( 1, $d['voz'] / MYTN_SPOL_VOZ );
 }
 
@@ -171,6 +175,7 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now ) {
 	$p = mytn_spol_podiel( $d, $zast );
 	$o = array( 'meno' => mytn_meno( $d['s'] ), 'rola' => $d['rola'], 'podiel' => (int) round( $p * 100 ), 'eur' => (int) round( $eur * 0.2 * $p ), 'xp' => (int) round( $xp * 0.2 * $p ), 'jeho' => (int) round( $eur * 0.5 * $p ) );
 	$d        = mytn_dvaja_nova( $d );
+	unset( $d['kar'], $d['karc'], $d['kark'] );
 	$d['st']  = array();
 	$d['voz'] = 0;
 	mytn_spol_uloz( $uid, $d );

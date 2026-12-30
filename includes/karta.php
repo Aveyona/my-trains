@@ -45,6 +45,43 @@ function mytn_stat_pridaj( $uid, $in ) {
 	return $cheat || ! is_array( $in['op'] ?? null ) ? array() : mytn_opotrebuj( (int) $uid, $in['op'], $m );
 }
 
+/** Výcviky a majetok na záložku Kariéra. Stavby, podiely a sýpky sú samostatné časti, ktoré v hre nemusia byť. */
+function mytn_karta_majetok( $uid ) {
+	global $wpdb;
+	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array() );
+	foreach ( array( 'r' => 'Rušňovodič', 'v' => 'Výpravca', 's' => 'Sprievodca' ) as $kz => $n ) {
+		$s = mytn_vycvik( $uid, $kz );
+		$K = mytn_vycvik_ucivo( $kz );
+		$h = 0;
+		foreach ( $K as $id => $k ) {
+			$h += 's' === $kz ? (int) ( ( $s['c'][ $id ] ?? 0 ) >= count( $k['c'] ) ) : (int) ( ( $s['t'][ $id ][0] ?? 0 ) >= 100 * MYTN_VY_PRAH );
+		}
+		$o['vycviky'][] = array( 'kz' => $kz, 'n' => $n, 'ok' => (int) $s['ok'], 'mam' => $h, 'treba' => count( $K ), 'zac' => (bool) $s['c'], 'netreba' => 'r' === $kz && ! mytn_vycvik_zamok( $uid ) );
+	}
+	$c = mytn_cennik();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rusen, typ, COUNT(*) n FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d GROUP BY rusen, typ ORDER BY rusen DESC, n DESC, typ", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$o['vozidla'][] = array( 'rusen' => (int) $r->rusen, 'nazov' => (string) ( $c[ $r->rusen ? 'r' : 'v' ][ $r->typ ]['n'] ?? $r->typ ), 'n' => (int) $r->n );
+	}
+	$d = function_exists( 'mytn_poz_moje' ) ? mytn_poz_moje( $uid ) : null;
+	if ( $d ) {
+		$D = mytn_poz_druhy();
+		$n = array();
+		foreach ( array_count_values( array_column( mytn_poz_objekty( $d ), 't' ) ) as $t => $x ) {
+			$n[] = array( (string) ( $D[ $t ]['n'] ?? $t ), $x );
+		}
+		$o['depo'] = array( 'nazov' => (string) $d->nazov, 'kde' => (string) ( mytn_poz_miesta()[ $d->poz ]['n'] ?? $d->poz ), 'o' => $n );
+	}
+	foreach ( function_exists( 'mytn_pod_vlastnici' ) ? mytn_pod_vlastnici( $uid ) : array() as $st => $q ) {
+		$o['podiely'][] = array( (string) $st, (int) $q[ $uid ][0] );
+	}
+	foreach ( function_exists( 'mytn_syp_prehlad' ) ? mytn_syp_prehlad() : array() as $r ) {
+		if ( (int) $r->user_id === (int) $uid ) {
+			$o['sypky'][] = array( (string) $r->st, (int) $r->vlaky, (int) $r->zar );
+		}
+	}
+	return $o;
+}
+
 /** Všetko na kartu. */
 function mytn_karta( $uid ) {
 	global $wpdb;
@@ -67,6 +104,7 @@ function mytn_karta( $uid ) {
 		'profil'  => mytn_profil( $uid ),
 		'kariera' => mytn_kariera( $uid, mytn_profil( $uid )['uroven'] ),
 		'statistika' => mytn_karta_statistika( $uid ),
+		'majetok' => mytn_karta_majetok( $uid ),
 		'financie' => mytn_financie( $uid ),
 		'vyzvy'   => mytn_vyzvy( $uid, (int) round( microtime( true ) * 1000 ) ),
 		'stat'    => array( 'rus' => (object) $s['rus'] ) + $s,
@@ -91,6 +129,10 @@ add_action( 'rest_api_init', function () {
 			$in = is_array( $in ) ? $in : array();
 			if ( ! empty( $in['stat'] ) && is_array( $in['stat'] ) ) {
 				$op = mytn_stat_pridaj( get_current_user_id(), $in['stat'] );
+			}
+			if ( isset( $in['kod'] ) ) {
+				$r = mytn_kod_pouzi( get_current_user_id(), $in['kod'] );
+				return is_wp_error( $r ) ? $r : array( 'text' => $r, 'karta' => mytn_karta( get_current_user_id() ) );
 			}
 			if ( ! empty( $in['rebricek'] ) ) {
 				return mytn_rebricek( get_current_user_id() );

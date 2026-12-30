@@ -25,7 +25,7 @@ function nastup(b, gl, s) {
 /** priečna polica nad operadlami s batožinou */
 function polica(b, s, z, r) {
   const x = s * 0.87, y = F + 1.76; for (const k of [-0.24, -0.12, 0, 0.12, 0.24]) b.rod([x - 0.42, y, z + k], [x + 0.42, y, z + k], 0.011, OC, 6); for (const k of [-0.42, 0.42]) b.box(x + k, y - 0.01, z, 0.03, 0.03, 0.54, KOV); b.box(s * 1.32, y - 0.07, z, 0.03, 0.14, 0.4, KOV); b.rod([s * 0.45, y, z], [s * 0.45, 3.44, z], 0.012, OC, 6);
-  if (r() < 0.55) { const h = 0.17 + r() * 0.08; b.box(x + (r() - 0.5) * 0.3, y + 0.015 + h / 2, z, 0.44, h, 0.3, [0x7a2a24, 0x2c4f70, 0x37553a, 0x33302e, 0x8a6a3a][r() * 5 | 0]); }
+  if (r() < 0.55) { const h = 0.17 + r() * 0.08; b.kufor(x + (r() - 0.5) * 0.3, y + 0.015 + h / 2, z, 0.44, h, 0.3, [0x7a2a24, 0x2c4f70, 0x37553a, 0x33302e, 0x8a6a3a][r() * 5 | 0]); }
 }
 /** K = odchýlky od pôvodného vozňa: hl = hlavička, ext = skriňa, miesto(b, s, stred, rozstup, r, S) nakreslí štvoricu miest po svojom */
 export const vozenBautzen = (K = {}) => ({

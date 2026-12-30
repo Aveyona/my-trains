@@ -49,6 +49,17 @@ unset( $OPT['mytn_pod_vcera'] ); $y = array_column( mytn_pod_stanice(), null, 'n
 over( 'zastavenia hráča sa rátajú najviac trikrát', array( 3, $S[ $B ]['y'] + 60 ), array( $y['h'], $y['y'] ) );
 over( 'odobratie s náhradou', array( array( 5, 5 * $c ), 4 ), array( mytn_pod_admin_odober( $B, 3, 5, true ), $ks( 3, $B ) ) );
 over( 'prevod', array( 4, 24 ), array( function_exists( 'get_userdata' ) && get_userdata( 2 ) ? mytn_pod_admin_prevod( $B, 3, 2, 9 ) : 'nedá sa skúsiť', $ks( 2, $B ) ) );
+// herňa: čisté prehry dáva includes/herna.php, tu sú vymyslené
+if ( ! function_exists( 'mytn_herna_prehry' ) ) {
+	over( 'bez herne nič', array(), mytn_pod_herna_zisk( 1 ) );
+	defined( 'MYTN_HERNA_ST' ) || define( 'MYTN_HERNA_ST', 'Štrba' ); $HP = array();
+	function mytn_herna_prehry( $den ) { return mytn_ms_datum( mytn_polnoc( 1 ) ) === $den ? $GLOBALS['HP'] : array(); }
+	$k = $ks( 1, $B ); $hz = function ( $P ) { $GLOBALS['HP'] = $P; return round( array_sum( mytn_pod_herna_zisk( 1 ) ), 2 ); };
+	over( 'herňa: podiel zo zisku', 30 * $k, (int) $hz( array( 2 => 5000, 3 => -2000 ) ) );
+	over( 'vlastná prehra nič, výhra proti spoluhráčovi nič, strata herne nič', array( 0.0, 0.0, 0.0 ), array( $hz( array( 1 => 5000 ) ), $hz( array( 1 => -5000, 2 => 5000 ) ), $hz( array( 2 => -300 ) ) ) );
+	$hz( array( 2 => 1000000 ) ); $wpdb->query( "DELETE FROM wp_mytn_pohyby WHERE raz LIKE 'stanice-%'" ); $pred = $ma(); $v = mytn_pod_prijem( 1 );
+	over( 'výplata so stropom, zapíše sa zvlášť a raz', array( $pred + $v, 1000, 0 ), array( $ma(), (int) $wpdb->get_var( "SELECT suma FROM wp_mytn_pohyby WHERE raz LIKE 'stanice-herna-1-%'" ), mytn_pod_prijem( 1 ) ) ); $HP = array();
+}
 // podiel, ktorý odomkne misie: stanica sa do siete pridá len tu, keď tam ešte nie je
 if ( ! mytn_pod_misijne() ) { echo "Čierny Balog ešte nie je na trati, misie sa skúšajú s MISIE=1\n"; }
 else {

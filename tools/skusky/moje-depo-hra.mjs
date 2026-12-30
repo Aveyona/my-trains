@@ -9,3 +9,9 @@ export async function hra(g, kam, POZ) {
   if (process.env.UHLY) for (const [i, oy] of [[1, 1.6], [2, 3.1]]) { await g.evaluate((d) => { MYTN.look.oy += d; MYTN.look.dist = 60; }, oy); await obr('10-uhol' + i); }
   await g.evaluate(() => MYTN.setHour(22)); await krok(4); await obr('11-noc'); await g.evaluate(() => document.querySelector('.mt-spatd').click()); await krok(6); console.log('späť v menu:', await g.evaluate(() => [!document.querySelector('.mt-menu').hidden, !MYTN.S.pohlad, !MYTN.S.depoPoh]));
 }
+/** tabuľa s menom majiteľa na sile v krajine: LEN=silo [SILO=Leopoldov] */
+export async function silo(g, kam, m) {
+  g.setDefaultTimeout(120000); await g.evaluate(async (m) => { MYTN.mojeDepo.el.hidden = true; await MYTN.ukazDepo({ lo: m.p[0], la: m.p[1], u: 0 }); }, m); const T = () => g.evaluate(() => [...MYTN.depaH.tabule.M.values()].map((q) => q.meno));
+  for (let i = 0; i < 12 && !((await T()).length && await g.evaluate(() => MYTN.land.pokial > 200)); i++) await g.evaluate(async () => { for (let i = 0; i < 20; i++) { MYTN.step(0.1); MYTN.depaH.t = 0; await new Promise((r) => setTimeout(r, 120)); } }); console.log('tabule:', await T());
+  for (const i of [0, 1]) { await g.evaluate(async ([m, i]) => { MYTN.look.oy = Math.atan2(m.u[0], m.u[1]) - MYTN.S.yaw + 0.45 + i * Math.PI; Object.assign(MYTN.look, { op: 0.12, dist: 24 }); for (let k = 0; k < 40; k++) { MYTN.step(0.05); MYTN.draw(); await new Promise((r) => setTimeout(r, 25)); if (k > 20 && !MYTN.renderer.poslCaka) break; } }, [m, i]); await g.screenshot({ path: `${kam}-silo${i}.jpg`, quality: 85, type: 'jpeg' }); }
+}
