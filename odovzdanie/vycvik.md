@@ -6,9 +6,12 @@
 - Skúšky: `php tools/skusky/vycvik.php`, `node tools/skusky/vycvik.mjs /tmp/obr` (HRA=1 aj v zostavenej hre), `node tools/skusky/popisy.mjs`.
 
 ## Zápis učiva
-`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad, `= situácia | pole: hodnota; *pole: hodnota | vysvetlenie` cvičný lístok (hviezdička je chyba, bez nej je lístok v poriadku).
+`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad, `% schéma | popis` obrázok zo `src/vycvik-schemy.js` (ide na pravú stranu knihy), `= situácia | pole: hodnota; *pole: hodnota | vysvetlenie` cvičný lístok (hviezdička je chyba, bez nej je lístok v poriadku).
 Za časťami sú otázky: `? otázka` alebo `? [návesť] otázka`, `+ správna`, tri razy `- nesprávna`. `> zadanie` a riadky `1. krok` je situácia na ústnu skúšku.
 Id kapitoly nesmie byť `pis`, `ust`, `jazda`, `cvic` ani `pult`. Po pridaní časti do prečítanej kapitoly ju hráč musí dočítať.
+
+## Vzhľad Učebnica
+Majiteľ 30. 12. vybral návrh 2 (návrhy kreslí `tools/navrhy-vycvik`). Okno je cez celú obrazovku, každá časť kapitoly je jedna dvojstrana (`strany()` rozdelí text a obrázky), na mobile sú strany pod sebou. Otáča sa tlačidlom alebo šípkami. Fotky sú v `assets/vycvik/`, sú to snímky z hry. Skúška `tools/skusky/vycvik.mjs`.
 
 ## Zámok misií
 Pri prvom spustení sa zapne pre nových hráčov, tak rozhodol majiteľ 30. 12. 2026. Mení sa v My Trains, Prehľad, Výcvik rušňovodiča. Bez preukazu potom ostávajú osobné vlaky, servis trate a voľná jazda. Kto pred zapnutím dokončil aspoň jednu misiu, výcvik nepotrebuje (dá sa vypnúť). Kto výcvik dokončí, má všetky oprávnenia vždy, aj keď je zámok vypnutý. Pozastavenie za trestné body platí ďalej.
