@@ -43,7 +43,8 @@ export const kolesa = (c) => raz('o' + c.sampleRate, () => [1, 2, 3, 4, 5].map((
 /** tón ozubenia alebo ventilátora: vyššie tóny slabnú, každý má trochu inú silu */
 export const vlna = (c, s, n = 18, sklon = 1.25) => { const N = nahoda(s * 911 + 3), re = new Float32Array(n + 1), im = new Float32Array(n + 1); for (let i = 1; i <= n; i++) { const a = (0.45 + N()) / i ** sklon, f = N() * 6.28; re[i] = a * Math.cos(f); im[i] = a * Math.sin(f); } return c.createPeriodicWave(re, im); };
 /** celý pracovný cyklus naftového motora: každý valec zaberá trochu inak silno a trochu inokedy */
-export const valce = (c, V, klop, s) => {
+export const valce = (c, V, klop, s, zl) => {
+  if (zl) { const F = nahoda(s * 577 + 11), n = zl.length + 1, re = new Float32Array(n), im = new Float32Array(n); zl.forEach((d, i) => { const a = 10 ** (-d / 20), f = F() * 6.28; re[i + 1] = a * Math.cos(f); im[i + 1] = a * Math.sin(f); }); return c.createPeriodicWave(re, im); } // zložky namerané zo skutočného motora
   const N = nahoda(s * 577 + 11), k = V * 2, H = k * 9, re = new Float32Array(H + 1), im = new Float32Array(H + 1), P = Array.from({ length: k }, (_, i) => [(i + (N() - 0.5) * 0.16 * klop) / k, 1 + (N() - 0.5) * 0.5 * klop]);
   for (let h = 1; h <= H; h++) { const a = 1 / (1 + (h / k / 1.7) ** 1.7); for (const [f, z] of P) { re[h] += Math.cos(6.28318531 * h * f) * z * a; im[h] += Math.sin(6.28318531 * h * f) * z * a; } }
   return c.createPeriodicWave(re, im);

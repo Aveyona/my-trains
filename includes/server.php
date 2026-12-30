@@ -80,8 +80,8 @@ function mytn_server_stav( $now ) {
 	$voz = array_map( function ( $q ) {
 		return array( 'id' => $q['id'], 'x' => $q['x'], 'y' => $q['y'], 'voz' => $q['voz'] );
 	}, mytn_vozne_teraz( $now ) );
-	$dis = mytn_dispecer();
-	return array( 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis['id'] : 0, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_odtiahnute( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
+	$dis = array_column( mytn_vypravcovia(), 'id' );
+	return array( 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis[0] : 0, 'disi' => $dis, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_odtiahnute( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
 }
 
 /** Po odoslaní odpovede hráčovi pošle stav serveru, najviac raz za 3 sekundy pre celý web. */
@@ -106,6 +106,8 @@ function mytn_server_ohlas( $hned = false ) {
 		$r = mytn_server_posli( '/web', wp_json_encode( mytn_server_stav( $now ) ), 3 );
 		if ( null === $r ) { // server neodpovedá: pol minúty ho neskúšať, aby web nečakal
 			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = 'mytn_server_cas'", (string) ( $now + 30000 ) ) ); // phpcs:ignore WordPress.DB
+		} elseif ( (int) get_option( 'mytn_server_viac', 0 ) !== (int) ! empty( $r['viac'] ) && empty( $r['data'] ) ) { // vie server viac výpravcov naraz (od verzie 1.10)?
+			update_option( 'mytn_server_viac', (int) ! empty( $r['viac'] ), true );
 		} elseif ( ! empty( $r['data'] ) && ! get_transient( 'mytn_server_data' ) ) { // server nemá tento cestovný poriadok
 			set_transient( 'mytn_server_data', 1, 120 );
 			$i = json_decode( (string) file_get_contents( MYTN_DIR . 'assets/siet/index.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions

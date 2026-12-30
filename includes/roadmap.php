@@ -66,6 +66,16 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.579.0', '30. 12. 2026', 'Dážď: mokré cesty a nástupištia sa lesknú, vznikajú kaluže, v noci sa v nich odrážajú svetlá. Východ a západ slnka: oblaky sa sfarbia do oranžova a ružova, okolo slnka je žiara.' ),
+		array( '0.578.0', '30. 12. 2026', 'Popri koľajach pribudla burina, kvety, kamene, betónové káblové a odvodňovacie žľaby, miestami staré podvaly a koľajnice. V zime je burina suchá a zasnežená. Na Mobile sa nekreslia.' ),
+		array( '0.577.0', '30. 12. 2026', 'Depo: každý rušeň, jednotka aj vozeň má v zozname malý obrázok.' ),
+		array( '0.576.0', '30. 12. 2026', 'Zvuk motorov 721, 751, 813, 840 a 861 podľa skutočných nahrávok, podobne aj 720, 749, 752, 770, 771, 811, 812, 813.1 a 861.1.' ),
+		array( '0.575.0', '30. 12. 2026', 'Riadenie premávky: pult výpravcu so schémou tratí, trasou vlaku a koľajiskom pod schémou. Riadenie premávky: výpravca vypraví vlastný nákladný vlak, vyberie tovar, nakládku, stanice po ceste a vykládku. Začne to fungovať po obnove servera premávky.' ),
+		array( '0.574.0', '30. 12. 2026', 'Nový rušeň 742.6: Kocúr po prestavbe s vyššou kabínou, novým pultom s obrazovkami a motorom Caterpillar 1 000 kW. Zvuk motorov rušňov 754, 750, 757 a 753 podľa skutočných nahrávok.' ),
+		array( '0.573.0', '30. 12. 2026', 'Spoľahlivejšie načítanie: keď server odmietne súbor mapy, hra ho skúsi znova.' ),
+		array( '0.572.0', '30. 12. 2026', 'V hlavnom menu vidíš troch najlepších a najaktívnejších rušňovodičov, na karte pribudla tvoja štatistika. Správca má v My Trains novú stránku Štatistika.' ),
+		array( '0.571.0', '30. 12. 2026', 'Trať bez zostávajúcich zlomov: vyhladených ďalších 124 miest, najmä pri Čiernej nad Tisou, Hutníkoch a Trenčíne. Diaľnica v Skalitom a cesty pri Prístavnom moste v Bratislave plynule nadväzujú na mosty.' ),
+		array( '0.570.0', '30. 12. 2026', 'Riadenie premávky: automatickému vlaku zmeníš koľaj v stanici, ak je voľná, a riadiť môže naraz viac výpravcov, každý svoju stanicu. Začne to fungovať po obnove servera premávky.' ),
 		array( '0.569.0', '30. 12. 2026', 'Po načítaní je hra hneď plynulejšia, vzdialená krajina sa dopĺňa postupne. Vozidlá v depe sú prázdne, bez rušňovodiča aj cestujúcich, v obchode aj medzi vlastnými.' ),
 		array( '0.568.0', '30. 12. 2026', 'Nové húkačky: hlboký a vysoký tón zvlášť, pri starých rušňoch podľa skutočných nahrávok radov 754 a 363. Dvakrát rýchlo za sebou stlačená húkačka zahrá vysoký tón. Húkačka má aj vysoký tón (čiarka) a píšťalu (bodka). Nahrané hlásenia vo vysielačke znejú ako z malého reproduktora.' ),
 		array( '0.567.0', '30. 12. 2026', 'Obsadená stanica: prázdny vlak iného hráča môžeš prevziať, vodiča požiadať o prisadnutie.' ),
