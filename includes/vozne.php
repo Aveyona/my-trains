@@ -14,6 +14,7 @@ const MYTN_VOZNE_HODIN = 4; // po toľkých hodinách bez použitia vozne zmizn�
 const MYTN_POSUN_CAKA  = 600; // sekúnd, ktoré môžu vozne blokovať trať; keď pri nich nikto nie je, stačia 3 minúty
 const MYTN_POSUN_PRIDE = 90; // sekúnd, kým posunovač príde
 const MYTN_POSUN_VEZIE = 240; // sekúnd, počas ktorých hráči vidia, ako vozne odváža
+const MYTN_NEHODA_PRIDE = 30; // sekúnd, kým po zavinenej nehode príde po vlak iný rušňovodič
 const MYTN_VOZNE_NECINNY = 170; // sekúnd bez pohybu, po ktorých sa dá odtiahnuť vlak hráča
 
 /** Vlaky z grafikonu, ktoré hráči odtiahli: array( array( vlak, čas ), … ). */
@@ -190,11 +191,36 @@ function mytn_posunovac( $now ) {
 			continue;
 		}
 		list( $q, $l ) = $k;
-		unset( $d['pos'] );
+		unset( $d['pos'], $d['hav'] );
 		$d = array( 'e' => $q[0], 's' => round( $q[3] / 2 + $q[2] * $l / 2, 2 ), 'd' => $q[2], 'x' => $q[4], 'y' => $q[5], 'P' => array( array( $q[0], $q[2] ) ), 'st' => $q[1] ) + $d;
 		$plne[ $q[0] ] = 1;
 		$wpdb->update( $t, array( 'data' => wp_json_encode( $d ) ), $kde, array( '%s' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	}
+}
+
+/**
+ * Vlak bez cestovného poriadku po zavinenej nehode: hráča odvolali, vlak hneď prevezme iný rušňovodič a odvezie ho na bočnú koľaj najbližšej stanice.
+ * Vráti číslo stanice, -1 keď v okolí niet voľnej koľaje (vlak odíde z trate), alebo null, keď vlak odovzdať nemožno.
+ */
+function mytn_vozne_po_nehode( $uid, $in, $now ) {
+	global $wpdb;
+	$p = mytn_poloha_clean( $in['vlak'] ?? null );
+	if ( ! $p || ! $p['voz'] || ! $p['P'] || ! mytn_vozne_pri( $uid, $p['x'], $p['y'], $now ) || $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' AND ( gvd > 0 OR druh = 'preteky' ) LIMIT 1", $uid ) ) ) { // phpcs:ignore WordPress.DB
+		return null;
+	}
+	$t        = $wpdb->prefix . 'mytn_vozne';
+	$d        = array_intersect_key( $p, array_flip( array( 'e', 's', 'd', 'x', 'y', 'P', 'voz', 'nl' ) ) ) + array( 'ver' => mb_substr( preg_replace( '/[^0-9a-z?=.]/', '', (string) ( $in['ver'] ?? '' ) ), 0, 40 ), 'hav' => 1 );
+	$d['voz'] = preg_replace( '/Q[0-9A-Z]+$/', '', $d['voz'] ); // kúpené vozidlá ostávajú hráčovi v depe
+	$plne     = array();
+	foreach ( (array) $wpdb->get_col( "SELECT data FROM $t LIMIT 200" ) as $j ) { // phpcs:ignore WordPress.DB
+		foreach ( json_decode( $j, true )['P'] ?? array() as $q ) {
+			$plne[ $q[0] ] = 1;
+		}
+	}
+	$k        = mytn_bocna_pre( $d, $plne );
+	$st       = $k ? $k[0][1] : -1;
+	$d['pos'] = array( $now + MYTN_NEHODA_PRIDE * 1000, $now + ( MYTN_NEHODA_PRIDE + MYTN_POSUN_VEZIE ) * 1000, $st );
+	return $wpdb->insert( $t, array( 'user_id' => $uid, 'cas' => $now, 'data' => wp_json_encode( $d ) ), array( '%d', '%d', '%s' ) ) ? $st : null; // phpcs:ignore WordPress.DB
 }
 
 /** Všetky odstavené súpravy pre hru. */
@@ -278,7 +304,7 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 		if ( $d && ! empty( $d['zam'] ) ) {
 			return new WP_Error( 'vozne', (int) $r->user_id === $uid ? 'Tento vlak máš zamknutý. Vrátiš sa doň v menu Hrať.' : 'Vlak je zamknutý, odstavil ho hráč ' . mytn_meno( (int) $r->user_id ) . '.', array( 'status' => 423 ) );
 		}
-		if ( $d && ! empty( $d['pos'] ) && $now > $d['pos'][0] ) {
+		if ( $d && ! empty( $d['pos'] ) && ( $now > $d['pos'][0] || ! empty( $d['hav'] ) ) ) {
 			return new WP_Error( 'vozne', 'Tieto vozne už odváža posunovač, blokovali trať.', array( 'status' => 400 ) );
 		}
 		if ( ! $d || 1 !== $wpdb->delete( $t, array( 'id' => $id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB

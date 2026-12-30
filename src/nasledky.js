@@ -4,30 +4,32 @@ import { trestText } from './misie.js';
 
 const PO = { auto: 'auto', autobus: 'autobus', nakladne: 'nákladné auto', motorka: 'motorku', traktor: 'traktor', clovek: 'chodca' }, TRVA = { clovek: 60, autobus: 55, nakladne: 45 };
 const UTEK = 2500, CAS = 170; // metre a sekundy, dokedy treba po zrážke zastaviť
-/** previnenia: [body, vety]; vinný je od 2 bodov, platí pokutu a misia sa mu končí */
+/** previnenia: [body, vety]; vinný je od 2 bodov, platí pokutu a jazda sa mu končí */
 export function previnenia(u) { let b = 0; const t = []; for (const [k, n, v] of [[u.utek, 4, 'odišiel z miesta nehody'], [u.cer, 3, 'prešiel návestidlo Stoj'], [u.nad > 5, u.nad > 20 ? 3 : 2, `išiel o ${Math.round(u.nad)} km/h rýchlejšie, než bolo povolené`], [!u.huk, 1, 'nehúkal'], [!u.brz, 1, 'nebrzdil']]) if (k) { b += n; t.push(v); } return [b, t]; }
 const dl = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
 
 export class Nasledky {
-  /** h = { store, uid, toast, server() → volanie servera alebo null, app, S, esc, snd, center, radio(kto, text), zasah, udal, lim(), huka(), api() → funkcia alebo null, posun(), koniecMisie() → či nejaká bežala, profil(p), vPretekoch(), turbo() } */
+  /** h = { store, uid, toast, server() → volanie servera alebo null, app, S, esc, snd, center, radio(kto, text), zasah, udal, lim(), huka(), api() → funkcia alebo null, posun(), koniecMisie() → či nejaká bežala, odvolaj(o) → koniec jazdy a návrat do menu (src/odvolanie.js), profil(p), vPretekoch(), turbo(), odovzdaj() → { vlak, ver } stojaci online vlak, ktorý po zavinenej nehode odvezie iný rušňovodič, stanica(i) → meno } */
   constructor(h) { this.h = h; this.T = 0; this.tHuk = -99; this.tBrz = -99; this.u = null; this.vys = null; this.tH = 0; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-nasl'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E); }
   get bezi() { return !!this.u; }
   /** vlak stojí a vyšetruje sa */
   get drzi() { return !!(this.u && this.u.faza === 'stoji'); }
   /** vyšetrovanie beží len v jednom okne, zámok po zavretí stránky zmizne sám */
-  zamkni(u) { try { navigator.locks.request('mytn_zrazka', { ifAvailable: true }, () => new Promise((r) => { u.pusti = r; })).catch(() => {}); } catch (e) { void e; } }
+  zamkni(u) { try { navigator.locks.request('mytn_zrazka', { ifAvailable: true }, () => new Promise((r) => { if (u.volny) r(); else u.pusti = r; })).catch(() => {}); } catch (e) { void e; } }
   /** pošle záver na server; kým ho server nepotvrdí, ostáva uložený a skúsi sa znova pri ďalšom spustení hry */
   async posli(api, b) {
     const { store, uid } = this.h; store.set('zrazka', { uid, b }); let ch = ''; for (let i = 0; i < 3; i++) try { if (i) await new Promise((q) => setTimeout(q, 2000)); const r = await api(b); store.set('zrazka', null); return r; } catch (e) { ch = e.message; if (e.status) { store.set('zrazka', null); break; } } throw new Error(ch);
   }
   utiekol(r) { if (r.profil) this.h.profil(r.profil); if (r.vinny) this.h.toast(`<b>Útek z miesta nehody.</b> ${trestText(r)}${r.misia ? ' Misia sa pre teba skončila.' : ''}`, 'bad'); }
   /** odchod do menu alebo do inej jazdy počas vyšetrovania je útek */
-  async odchod(u) { const api = this.h.server(); u.kon = 1; if (!(await u.ok) || !api) { if (u.pusti) u.pusti(); return; } try { this.utiekol(await this.posli(api, { akcia: 'zrazka', co: u.co, brz: u.brz ? 1 : 0, utek: this.h.S.havaria ? 0 : 1 })); } catch (e) { void e; } if (u.pusti) u.pusti(); }
+  async odchod(u) { const api = this.h.server(); u.kon = 1; if (!(await u.ok) || !api) { u.volny = 1; if (u.pusti) u.pusti(); return; } try { this.utiekol(await this.posli(api, { akcia: 'zrazka', co: u.co, brz: u.brz ? 1 : 0, utek: this.h.S.havaria ? 0 : 1 })); } catch (e) { void e; } u.volny = 1; if (u.pusti) u.pusti(); }
   /** pri spustení hry: neuložený záver alebo vyšetrovanie, ktoré hráč prerušil zavretím stránky */
   async start() {
-    const api = this.h.server(), q = this.h.store.get('zrazka', null); if (!api) return; try { if (q && q.uid === this.h.uid) { const r = await this.posli(api, q.b); if (r.misia) this.h.koniecMisie(); if (r.utek) this.utiekol(r); else if (r.profil) this.h.profil(r.profil); return; }
-      const L = navigator.locks ? await navigator.locks.query() : { held: [] }; if (L.held.some((l) => l.name === 'mytn_zrazka')) return; const r = await api({ akcia: 'zrazkautek' }); if (r.nic) return; if (r.misia) this.h.koniecMisie(); this.utiekol(r); } catch (e) { void e; }
+    const api = this.h.server(), q = this.h.store.get('zrazka', null); if (!api) return; try { if (q && q.uid === this.h.uid) { const r = await this.posli(api, q.b); if (r.profil) this.h.profil(r.profil); if (r.vinny) this.odvolaj(r); return; }
+      const L = navigator.locks ? await navigator.locks.query() : { held: [] }; if (L.held.some((l) => l.name === 'mytn_zrazka')) return; const r = await api({ akcia: 'zrazkautek' }); if (r.nic) return; if (r.profil) this.h.profil(r.profil); if (r.vinny) this.odvolaj(r); } catch (e) { void e; }
   }
+  /** zavinená nehoda: hráča z jazdy odvolajú, vlak preberie automatika a ostáva len hlavné menu */
+  odvolaj(r, poz = '') { this.vys = null; this.el.hidden = true; const m = this.h.misia(); this.h.odvolaj({ co: `Zrazil si ${PO[r.co] || 'auto'}. Vyšetrenie sa skončilo a zavinenie je na tvojej strane.`, preco: r.dovody && r.dovody.length ? `Komisia zistila: rušňovodič ${r.dovody.join(', ')}.` : '', trest: poz ? null : r, poz, misia: r.misia || m, vlak: r.odvoz === undefined ? '' : `Vlak prevzal iný rušňovodič${this.h.stanica(r.odvoz) ? ` a odvezie ho do stanice ${this.h.stanica(r.odvoz)}` : ' a odvezie ho z trate'}.` }); }
   reset() { const u = this.u; if (u && u.ok && !u.kon) this.odchod(u); if (this.u && this.u.faza === 'stoji') this.h.zasah.reset(); this.u = this.vys = null; this.el.hidden = true; }
   stalo(co, v) {
     const { S, h } = { S: this.h.S, h: this.h }; if (h.vPretekoch()) return; if (this.u) { this.u.n++; if (co === 'clovek' && this.u.faza === 'zastav') { this.u.co = co; } return; }
@@ -38,8 +40,9 @@ export class Nasledky {
   zastal() { const u = this.u, h = this.h; u.faza = 'stoji'; u.t0 = this.T; u.sx = h.center.x; u.sz = h.center.z; h.zasah.prid('policia', -1, 'zrazka'); h.radio('Polícia', u.co === 'clovek' ? 'Sme na mieste, záchranári už pomáhajú. Zostaňte v rušni, kým všetko nezapíšeme.' : 'Sme na mieste. Zostaňte stáť, zisťujeme, ako k zrážke došlo.'); if (h.cestujuci && h.cestujuci()) setTimeout(() => { if (this.drzi) h.radio('Sprievodca', 'Prešiel som celý vlak, cestujúci sú v poriadku. Oznámil som im, že stojíme pre nehodu a budeme meškať.'); }, 9000); this.kresli(1); }
   async uzavri() {
     const u = this.u, h = this.h; if (!u || u.kon) return; u.kon = 1; this.u = null; if (u.faza === 'stoji') h.zasah.odidi(false); const [b, d] = previnenia(u); let r = { vinny: b >= 2, dovody: d, peniaze: 0, xp: 0 }, poz = 'Vo voľnej jazde sa nič nestrháva.';
-    this.vys = { ...r, co: u.co, u, poz: u.ok ? 'Zapisujem záver…' : poz, t: this.T + 20 }; this.kresli(1); const api = h.api(); const zap = !!(u.ok && (await u.ok) && api); if (zap) { try { r = await this.posli(api, { akcia: 'zrazka', co: u.co, brz: u.brz ? 1 : 0, utek: u.utek ? 1 : 0 }); poz = ''; } catch (e) { poz = 'Server záver nezapísal: ' + e.message; } } if (u.pusti) u.pusti();
-    poz = poz || (r.vinny ? trestText(r) : 'O nič neprichádzaš a zdržanie sa ti neráta ako meškanie.'); if (!r.vinny && u.ok) h.posun(); const kon = zap && r.vinny && h.koniecMisie(); if (kon) poz += ' Misia sa pre teba skončila.'; if (r.profil) h.profil(r.profil); this.vys = { ...r, co: u.co, u, poz, t: this.T + 16 }; h.snd.beep(r.vinny ? 420 : 990, 0.25); h.radio('Polícia', u.utek ? 'Rušňovodič odišiel z miesta nehody, vec odovzdávame vyšetrovateľovi.' : r.vinny ? 'Vyšetrenie je uzavreté, zavinenie je na strane rušňovodiča. ' + (kon ? 'Z tejto jazdy ste odvolaný.' : 'Môžete pokračovať.') : 'Vyšetrenie je uzavreté, rušňovodič nehodu nezavinil. Môžete pokračovať.'); this.kresli(1);
+    this.vys = { ...r, co: u.co, u, poz: u.ok ? 'Zapisujem záver…' : poz, t: this.T + 20 }; this.kresli(1); const api = h.api(); const zap = !!(u.ok && (await u.ok) && api); if (zap) { try { r = await this.posli(api, { akcia: 'zrazka', co: u.co, brz: u.brz ? 1 : 0, utek: u.utek ? 1 : 0, ...h.odovzdaj() }); poz = ''; } catch (e) { poz = 'Server záver nezapísal: ' + e.message; } } u.volny = 1; if (u.pusti) u.pusti();
+    if (r.profil) h.profil(r.profil); if (r.vinny) { h.snd.beep(420, 0.25); if (h.S.run && !h.S.sleduj && !this.u) this.odvolaj({ ...r, co: u.co }, poz); else h.toast(`<b>Nehodu si zavinil.</b> ${poz || trestText(r)}`, 'bad'); return; }
+    if (u.ok) h.posun(); this.vys = { ...r, co: u.co, u, poz: poz || 'O nič neprichádzaš a zdržanie sa ti neráta ako meškanie.', t: this.T + 16 }; h.snd.beep(990, 0.25); h.radio('Polícia', 'Vyšetrenie je uzavreté, rušňovodič nehodu nezavinil. Môžete pokračovať.'); this.kresli(1);
   }
   krok(dt) {
     this.T += dt; const { S, center } = this.h; if (this.h.huka()) this.tHuk = this.T; if (S.cyl > 0.8 || S.emerg || S.brake > 2) this.tBrz = this.T; if (!S.run || S.sleduj || S.havaria) { if (this.u || this.vys) this.reset(); return; }

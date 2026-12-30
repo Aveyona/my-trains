@@ -187,7 +187,10 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 	$tr        = array( 'peniaze' => 0, 'utek' => 0, 'xp' => 0 );
 	mytn_pripis( $uid, 0, 0, 0, false, $vin ? 'zrazkavina' : 'zrazka', false );
 	if ( $vin ) {
+		mytn_navrat_prevezmi( $uid, $now );
 		$tr  = mytn_potrestaj( $uid, $co, $s['utek'], ! empty( $s['cer'] ), $now );
+		$odv = mytn_vozne_po_nehode( $uid, $in, $now );
+		$tr += null === $odv ? array() : array( 'odvoz' => $odv );
 		$kon = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide' AND start <= %d", $now, $uid, $s['t'] ) ); // phpcs:ignore WordPress.DB -- vinníkovi sa misia končí, misia prijatá až po nehode ostáva
 	} else { // zdržanie pri vyšetrovaní nie je meškanie rušňovodiča
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB
