@@ -22,6 +22,7 @@ require_once MYTN_DIR . 'includes/supravy.php';
 require_once MYTN_DIR . 'includes/depo.php';
 require_once MYTN_DIR . 'includes/peniaze.php';
 require_once MYTN_DIR . 'includes/garaz.php';
+require_once MYTN_DIR . 'includes/pozemky.php'; // vlastné depá hráčov
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
@@ -66,6 +67,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-misie.php';
 	require_once MYTN_DIR . 'includes/admin-kontrola.php';
 	require_once MYTN_DIR . 'includes/admin-garaz.php';
+	require_once MYTN_DIR . 'includes/admin-pozemky.php';
 	require_once MYTN_DIR . 'includes/admin-stanice.php';
 	require_once MYTN_DIR . 'includes/admin-historia.php';
 	require_once MYTN_DIR . 'includes/admin-mapy.php';
