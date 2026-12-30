@@ -200,3 +200,17 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - **Hlaveň a veža:** vozeň má `zbran` a vlak ju vystaví ako `v.zbr` (`otoc`, `dole`, `hore` sú medze v radiánoch, uhol 0 mieri od rušňa).
 - **Nové vozidlo, ktoré sa dá len získať:** skúšobné skripty si ho do zoznamu rušňov pridajú samy.
 - **Neskúšané:** náročná s ručným prikladaním na dlhej trati, online s dvomi hráčmi, výkon na skutočnej grafickej karte.
+
+### Kanón pancierového vlaku (30. 12.)
+- Hra: `src/kanon.js` (mierenie, let strely, dym, terče pre misie), server `includes/kanon.php`, nastavenie `includes/admin-kanon.php` (My Trains, Pancierový vlak). Poškodenie vlakov robí `src/nicenie.js` a `includes/nicenie.php`.
+- Strieľa tankový vozeň (HTA, HTU) a delový vozeň (HDE). Kto vedie vlak sám, dostane sa ku kanónu len v stojacom vlaku. Za jazdy strieľa druhý hráč: v mape hráčov ťukne na vlak a vyberie Strelec pri kanóne, rušňovodič ho musí pustiť. Míňajú sa náboje majiteľa vlaku.
+- Majiteľ 30. 12.: náboje majú byť dosť drahé, aby na tratiach nebol chaos. Suma je náš výber, mení sa v administrácii: 10 nábojov za 20 000 €, najviac 40, prvých 10 zadarmo, výstrel raz za 4 sekundy.
+- Úsťová rýchlosť 675 m/s patrí kanónu vz. 34 (37 mm). Rýchlosť dela 80 mm (500 m/s), otáčanie veže a sila zásahu sú odhad.
+- Ľudí, zvieratá a budovy strela nezasiahne. Strelu zastaví terén aj budova, stromy nie.
+- Pre misie: `kanon.ciel({ x, z, y, ry, druh, zivot, typ, onZasah })` s druhom terc, skala, lad, vozen alebo rusen vráti `{ O, zivot, zasiahni(), zrus() }`. `kanon.cvicne(n, { slepe, vystrel })` dá náboje, ktoré sa neodpočítajú zo zásoby a vlakom neublížia, `cvicne(0)` ich zruší.
+- Výstrel iného hráča vidno až pri najbližšom zosúladení so serverom, teda s oneskorením niekoľko sekúnd. S dvomi skutočnými hráčmi online neskúšané, FPS na skutočnej karte nemerané.
+
+### Rada „brzdi“ podľa skutočného vlaku (30. 12.)
+- `src/brzdna.js` dostáva z `Jazda.brzdenie()` (src/jazda.js) spomalenie daného vlaku: brzdiaca hmotnosť, opotrebenie, porucha bŕzd a klesanie. Ráta so šiestym stupňom brzdy z desiatich, v prudkom klesaní nad 40 km/h až s ôsmym. Vlak so silnejšími brzdami má radu rovnakú ako predtým, nikdy nie neskôr.
+- Používa ju návod v misii, inštruktor aj trenažér. Skúška `tools/skusky/brzdna.mjs`.
+- Hranica rýchlosti v návode je podľa trate, nie podľa rušňa. Hurban má najviac 50 km/h, z kopca sa však rozbehne aj na 78 km/h a návod to povolí.

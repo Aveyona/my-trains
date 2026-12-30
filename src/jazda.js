@@ -1,6 +1,6 @@
 // Pocit z jazdy: brzdy naskakujú od rušňa dozadu, nákladné vozne brzdia aj odbrzďujú pomalšie, spriahadlá sa pri rozjazde
 // postupne napnú a kabína sa jemne kýve na výhybkách, stykoch, pri trhnutí a pri prekĺzavaní.
-import { silaBrzdy, vaha } from './brzda.js';
+import { ROT, silaBrzdy, vaha } from './brzda.js';
 import { brzdaVozna } from './moje.js';
 
 const VLNA = 180, VLNA_R = 260; // m/s, ako rýchlo sa brzda šíri potrubím (prevádzkovo / rýchlobrzda)
@@ -17,6 +17,11 @@ export class Jazda {
     if (!n || ciel - this.pc > 0.25 && !this.br && Math.abs(S.v) > 1.5) { if (n) { this.br = 1; this.stlac(); } } if (ciel < 0.1) this.br = 0; this.pc = ciel;
     let F = S.cyl / 4 * silaBrzdy(this.h.spec()), i = H.length - 1; const vl = S.emerg ? VLNA_R : VLNA;
     for (const q of this.c) { const kedy = this.t - q.D / vl; while (i > 0 && H[i][0] > kedy) i--; const c = H[i][1], r = q.os ? OS : NAKL; q.p += Math.max(-r[2] * dt, Math.min((S.emerg ? r[1] : r[0]) * dt, c - q.p)); F += q.p / 4 * q.sila; } return F * (this.slabe || 1); // slabe = porucha bŕzd
+  }
+  /** čo dokáže tento vlak pri brzdení na šesť z desiatich stupňov, teda s rezervou (nad 40 km/h v klesaní 10 promile sedem, od 20 promile osem, tam rušňovodič pridá): a = spomalenie v m/s² podľa bŕzd, hmotnosti, opotrebenia a klesania, t = sekundy, kým brzda naskočí */
+  brzdenie() {
+    const V = this.h.vlak(), c = this.c.length === V.voz.length ? this.c : null, sila = silaBrzdy(this.h.spec()) + (c ? c.reduce((a, q) => a + q.sila, 0) : V.brake - silaBrzdy(this.h.spec())), nakl = c ? c.filter((q) => !q.os).length : 0;
+    const g = Math.min(0, this.h.S.grade || 0); return { a: Math.max(0.08, (0.6 + (Math.abs(this.h.S.v) > 11.2 ? Math.min(0.2, -g * 10) : 0)) * sila * (this.slabe || 1) / (V.mass * ROT) + 0.02 /* valivý odpor */ + 9.81 * g), t: nakl * 2 > V.voz.length ? 7 : 5 };
   }
   /** tlak vo valci posledného vozňa */
   get zad() { return this.c.length ? this.c[this.c.length - 1].p : this.h.S.cyl; }

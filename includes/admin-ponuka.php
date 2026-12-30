@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_PONUKA = array(
 	''                  => array( '' ),
 	'Hráči'             => array( 'teraz', 'rusnovodici', 'statistika', 'oznamy', 'vysielacka', 'hermes' ),
-	'Peniaze a majetok' => array( 'peniaze', 'akcie', 'ekonomika', 'vlastnictvo', 'pozemky', 'garaz' ),
+	'Peniaze a majetok' => array( 'peniaze', 'akcie', 'ekonomika', 'vlastnictvo', 'pozemky', 'garaz', 'kanon' ),
 	'Mapa'              => array( 'editor', 'stanice', 'kontrola', 'historia', 'mapy' ),
 	'Hra'               => array( 'chyby', 'misie', 'misie-dna', 'modely', 'dennik', 'plan' ),
 );

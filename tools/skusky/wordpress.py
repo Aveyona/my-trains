@@ -3,7 +3,8 @@
 
 python3 tools/skusky/wordpress.py <priečinok s rozbaleným WordPressom> [stará verzia v gite, napr. origin/main] [ďalšie mu-plugins]
 Treba php s mysqli a mariadb-server. WordPress bez sťahovania z wordpress.org: npm pack @wp-playground/wordpress-builds, vnútri je wp-6.5.zip.
-Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta."""
+Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta.
+PORADIE=súbor so zoznamom ciest: skúsi nahrávanie po jednom súbore v tomto poradí a po každom otvorí stránky. my-trains.php@0.614.0 = nové require so starým číslom verzie."""
 import os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); WP0 = os.path.realpath(sys.argv[1]); STARA = sys.argv[2] if len(sys.argv) > 2 else 'origin/main'
 D = tempfile.mkdtemp(prefix='mytn-wp-'); W = D + '/w'; S = D + '/s'; ZLE = []; P = W + '/wp-content/plugins/my-trains'
@@ -62,6 +63,18 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
 
     print('== zo staršej verzie', STARA); novy_web(); doplnok(STARA); zapni(); otvor('/'); otvor('/'); A = stlpce(); print('     tabuliek:', len(A))
     sql("INSERT INTO wp_mytn_herna (user_id,den,prehra,tocenia,vsadene,vyhrate) VALUES (1,'2026-12-29',40,3,100,60)") if 'wp_mytn_herna' in A else None
+    if os.environ.get('PORADIE'): # nahrávanie po jednom súbore: po každom musí web odpovedať
+        ck = php(ZAV + "$t=time()+3600;foreach(array('auth','logged_in') as $s){echo ($s==='auth'?AUTH_COOKIE:LOGGED_IN_COOKIE).'='.rawurlencode(wp_generate_auth_cookie(1,$t,$s)).'; ';}")[0].strip('; '); dl = lambda: [l for l in (open(D + '/php.log').read().splitlines() if os.path.exists(D + '/php.log') else []) if re.search('Fatal|Uncaught|Parse error|my-trains', l)]; n0 = len(dl()); krok = 0
+        for r in open(os.environ['PORADIE']).read().split():
+            f, _, cis = r.partition('@'); t = open(f'{R}/{f}', 'rb').read(); krok += 1
+            if cis: t = re.sub(rb"(const MYTN_VERSION = ')[^']+", rb'\g<1>' + cis.encode(), t)
+            os.makedirs(os.path.dirname(f'{P}/{f}'), exist_ok=True); open(f'{P}/{f}', 'wb').write(t)
+            if f.startswith('assets/'): continue
+            K = [(c, otvor(c, k)[0]) for c, k in (('/', ''), ('/trains', ''), ('/trains', ck), ('/trains/novinky', ''), ('/index.php?rest_route=/my-trains/v1/verzia', ''), ('/wp-admin/admin.php?page=my-trains', ck))]; Z = [q for q in K if q[1] != 200]; L = dl()
+            if Z or len(L) > n0: over('nahratie ' + r, False, f'{Z} ' + ' '.join(sorted(set(re.sub(r'^\[[^\]]*\] ', '', l)[:300] for l in L[n0:]))[:2]))
+            n0 = len(L)
+        ch = [f for f in subprocess.run(['git', '-C', R, 'diff', '--name-only', STARA, 'HEAD', '--', 'my-trains.php', 'includes', 'data', 'assets'], capture_output=True, text=True).stdout.split() if open(f'{R}/{f}', 'rb').read() != (open(f'{P}/{f}', 'rb').read() if os.path.exists(f'{P}/{f}') else b'')]
+        over(f'nahrávanie po súboroch, {krok} krokov, nič nechýba', not ch, ', '.join(ch))
     doplnok('', '99.0.0')
     for _ in range(12):
         k, t = otvor('/'); 

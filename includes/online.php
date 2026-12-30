@@ -449,6 +449,10 @@ function mytn_sync( WP_REST_Request $q ) {
 	}
 	foreach ( $hr as $k => $h ) {
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
+		$ka = function_exists( 'mytn_kanon_von' ) ? mytn_kanon_von( $h['id'], $now ) : null;
+		if ( $ka ) {
+			$hr[ $k ]['ka'] = $ka; // výstrel z kanóna
+		}
 		$gr = (int) get_user_meta( $h['id'], 'mytn_garaz_rev', true );
 		if ( $gr ) {
 			$hr[ $k ]['gr'] = $gr; // po zmene si hra načíta vzhľad jeho vozidiel znova

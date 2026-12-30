@@ -342,7 +342,7 @@ function mytn_garaz_stav( $uid ) {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d ORDER BY rusen DESC, id", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$v[] = mytn_vozidlo_von( $r ) + array( 'd' => (object) json_decode( $r->data, true ) ) + ( $cv === (int) $r->id ? array( 'cvicny' => 1 ) : array() );
 	}
-	return array( 'vozidla' => $v, 'pozicane' => array_values( array_map( 'mytn_vozidlo_von', mytn_pozicane( $uid ) ) ), 'supravy' => mytn_garaz_supravy( $uid ), 'vzhladm' => (object) mytn_vzhlad_misii( $uid ), 'znacky' => mytn_znacky( $uid ), 'ceny' => mytn_ceny_uprav(), 'zadarmo' => mytn_kresby_zadarmo( $uid ), 'vykup' => MYTN_VYKUP );
+	return array( 'vozidla' => $v, 'pozicane' => array_values( array_map( 'mytn_vozidlo_von', mytn_pozicane( $uid ) ) ), 'supravy' => mytn_garaz_supravy( $uid ), 'vzhladm' => (object) mytn_vzhlad_misii( $uid ), 'znacky' => mytn_znacky( $uid ), 'ceny' => mytn_ceny_uprav(), 'zadarmo' => mytn_kresby_zadarmo( $uid ), 'vykup' => MYTN_VYKUP, 'kanon' => function_exists( 'mytn_kanon_stav' ) ? mytn_kanon_stav( $uid ) : null );
 }
 
 /** Ostatní hráči si po zmene načítajú vzhľad znova. */
@@ -427,6 +427,10 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 	}
 	if ( 'stav' === $a ) {
 		return $ok();
+	}
+	if ( 'naboje' === $a ) {
+		$n = mytn_kanon_kup( $uid, (int) ( $in['cena'] ?? -1 ) );
+		return is_wp_error( $n ) ? $n : $ok( array( 'naboje' => $n ) );
 	}
 	if ( 'oprav' === $a ) {
 		$v = empty( $in['stanica'] ) ? null : mytn_v_depe( $uid );

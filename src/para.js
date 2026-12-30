@@ -14,7 +14,7 @@ function farba(n, sr, dB, N) {
 /** šum s farbou ako AudioBuffer; tvar(t) = priebeh hlasitosti; najvyššia hodnota je 1; tlak = presýtenie (hustejší zvuk pri rovnakej špičke) */
 export function buf(c, len, dB, tvar, seed, tlak = 0) { const sr = c.sampleRate, n = len * sr | 0, B = c.createBuffer(1, n, sr), d = B.getChannelData(0), x = farba(n, sr, dB, nahoda(seed)); let m = 0; for (let i = 0; i < n; i++) { d[i] = x[i] * tvar(i / sr); m = Math.max(m, Math.abs(d[i])); } for (let i = 0; i < n; i++) d[i] = tlak ? Math.tanh(d[i] / m * tlak) / Math.tanh(tlak) : d[i] / m; return B; }
 /** slučka bez počuteľného spoja */
-const slucka = (c, len, dB, seed) => { const sr = c.sampleRate, n = len * sr | 0, p = sr * 0.3 | 0, B = c.createBuffer(1, n, sr), d = B.getChannelData(0), x = farba(n + p, sr, dB, nahoda(seed)); let e = 0; for (let i = 0; i < n; i++) { const u = i < p ? i / p : 1; d[i] = x[i] * Math.sqrt(u) + (u < 1 ? x[n + i] * Math.sqrt(1 - u) : 0); e += d[i] * d[i]; } const g = 0.25 / Math.sqrt(e / n); for (let i = 0; i < n; i++) d[i] *= g; return B; };
+export const slucka = (c, len, dB, seed) => { const sr = c.sampleRate, n = len * sr | 0, p = sr * 0.3 | 0, B = c.createBuffer(1, n, sr), d = B.getChannelData(0), x = farba(n + p, sr, dB, nahoda(seed)); let e = 0; for (let i = 0; i < n; i++) { const u = i < p ? i / p : 1; d[i] = x[i] * Math.sqrt(u) + (u < 1 ? x[n + i] * Math.sqrt(1 - u) : 0); e += d[i] * d[i]; } const g = 0.25 / Math.sqrt(e / n); for (let i = 0; i < n; i++) d[i] *= g; return B; };
 /** výfuky: r = 0 pomalé (široké „čchuf“), 1 rýchle (krátke) */
 const vyfuk1 = (c, r, i) => raz(c, 'v' + r + i, () => { const N = nahoda(i * 71 + r * 13 + 5), a = r ? 0.016 : 0.052 + N() * 0.012, z = r ? 38 : 13.5 + N() * 3, k = N() * 6, dr = 0.2 + N() * 0.12; return buf(c, r ? 0.26 : 0.75, r ? [-9, -4, 0, -2, -5, -9, -15, -20] : [-10, -4, 0, -2, -4, -7, -11, -16], (t) => (t < a ? Math.sin(t / a * 1.5708) ** 2 : 0.88 * Math.exp(-(t - a) * z) + 0.12 * Math.exp(-(t - a) * 5)) * (1 - dr + dr * Math.sin(t * 190 + k + Math.sin(t * 83 + k) * 2)) * Math.min(1, ((r ? 0.26 : 0.75) - t) / 0.05), i * 97 + r * 41 + 11, 1.6); });
 
@@ -34,12 +34,12 @@ export class Para {
   }
   /** krátky zvuk z hotového šumu */
   hraj(B, a, t, rych = 1, f = 0, l = 9) { const c = this.c; if (a < 0.002 || !this.snd.miesto(a, t - c.currentTime + Math.min(l, B.duration))) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = B; s.playbackRate.value = rych; g.gain.value = a; let k = s; if (f) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = f; q.Q.value = 0.4; s.connect(q); k = q; } k.connect(g); g.connect(this.kam); s.start(t); }
-  /** v = km/h, tah = 0–1, o = { near, dnu, smyk, dist (prejdené metre, aby výfuk sedel s kolesom), komp } */
-  krok(v, tah, { near = 1, dnu = 0, smyk = 0, dist, komp = 0, len = 0 } = {}) {
+  /** v = km/h, tah = 0–1, o = { near, dnu, smyk, dist (prejdené metre), uhol (natočenie kolesa v radiánoch, výfuk potom sedí s parou v obraze), komp } */
+  krok(v, tah, { near = 1, dnu = 0, smyk = 0, dist, uhol, komp = 0, len = 0 } = {}) {
     const c = this.c, t = c.currentTime, dt = med(t - this.t0, 0, 0.5); this.t0 = t; if (this.mlci) this.mlci = 0;
-    const w = v / 3.6 + smyk * 6, d = dist !== undefined && this.dB !== undefined && !(smyk > 0.02) ? Math.abs(dist - this.dB) : w * dt; this.dB = dist; this.m += d < 5 ? d : 0;
+    const w = v / 3.6 + smyk * 6, d = dist !== undefined && this.dB !== undefined && !(smyk > 0.02) ? Math.abs(dist - this.dB) : w * dt; this.dB = dist; const ku = uhol !== undefined && !(smyk > 0.02); this.m = ku ? Math.abs(uhol) / 1.570796 * this.Q : this.m + (d < 5 ? d : 0);
     const { Q } = this, dop = 0.16, per = w > 0.05 ? Q / w : 9, S = (p, x, k = 0.12) => P.nastav(p, x, t, k, t);
-    if (this.i * Q < this.m - Q) this.i = Math.ceil(this.m / Q);
+    if (this.i * Q < this.m - Q || this.i * Q > this.m + w * 0.4 + 2 * Q) this.i = Math.ceil(this.m / Q);
     // výfuky sa plánujú kúsok dopredu, aby rytmus nezávisel od obrazu
     if (w > 0.05) while ((this.i + 1) * Q <= this.m + w * dop) { this.i++; this.vyfuk(Math.max(t, t + (this.i * Q - this.m) / w), per, tah, near, len); }
     if (len) return;
@@ -58,6 +58,7 @@ export class Para {
   }
   vyfuk(t, per, tah, near, len) {
     const j = this.i & 3, r = med((0.26 - per) / 0.14, 0, 1), a = near * (tah < 0.03 ? 0.05 : 0.13 + 0.72 * tah ** 0.8) * (1 - 0.4 * r) * [1, 0.84, 0.94, 0.78][j] * (0.92 + R() * 0.16), f = 800 + 4400 * tah + (len ? -400 : 0), u = t + per * [0, 0.022, -0.016, 0.03][j] + 0.016, k = R() * 8 | 0;
+    if (this.posl > u - per * 0.6 && this.posl < u + 1) return; // zrýchlený čas alebo zaseknutý obraz: radšej vynechať ako vystreliť dávku
     if (r < 1) this.hraj(vyfuk1(this.c, 0, k), a * (1 - r), u, 0.95 + R() * 0.1, f); if (r > 0) this.hraj(vyfuk1(this.c, 1, k), a * r * 0.85, u, 0.95 + R() * 0.1, f);
     this.posl = u; if (!len && tah < 0.12 && !(j & 1)) { const K = P.kolesa(this.c); this.hraj(K[R() * K.length | 0], near * 0.075 * Math.min(1, 0.6 / per), u + 0.02, 1.25 + R() * 0.1, 3800); } // bez pary počuť vôľu v ojniciach
   }

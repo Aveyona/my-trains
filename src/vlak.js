@@ -271,3 +271,5 @@ export class Vlak {
 }
 Vlak.prit = 1;
 export { F as PODLAHA };
+/** samotný vozeň mimo vlaku, napríklad prekážka v misii (src/kanon.js) */
+export function vozenSam(id) { const t = typ(id), z = t.m.roz || ROZ, O = new THREE.Group(), m = new THREE.Mesh(t.telo, t.mat || TELO); m.castShadow = m.receiveShadow = true; O.add(m); for (const e of [-1, 1]) { const B = t.m.podv ? t.m.podv() : podvozok(); B.position.z = e * z.bogie; O.add(B); } return { O, l: z.len / 2 }; }
