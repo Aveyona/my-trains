@@ -373,3 +373,4 @@ Všetko ide cez `web-spojenie.mjs`, treba `KOPIA` (priečinok s vydanou hrou), `
 - `web-odist.mjs`: skúšobné účty odídu z jazdy a vypíše sa, kto je online. `LEN=zoznam` nič neruší. Pustiť po každej prerušenej skúške, inak vlak obsadzuje stanicu iným.
 
 Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja-online/cela-jazda.py`. DIAG vypíše každých 5 s návestidlo a vlak vpredu.
+`POMALY=1` pridá do tej istej skúšky vymyslený pomalší vlak, ktorý potom zastane: robot ide len podľa riadka Teraz a nesmie doň naraziť.
