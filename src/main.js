@@ -86,6 +86,7 @@ import { Zverinec } from './zver.js';
 import { OciZvierat } from './oci-zvierat.js';
 import { PriDomoch } from './pri-domoch.js';
 import { HlasyZvierat } from './hlasy-zvierat.js';
+import { Nahravky } from './nahravky.js';
 import { HlasyLudi } from './hlasy-ludi.js';
 import { ZvukyVopred } from './zvuky-vopred.js';
 import { Posunovaci } from './posunovaci.js';
@@ -1020,7 +1021,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
 
   /** vlaky ostatných hráčov v okolí v tvare ako ai.V, aby zneli rovnako */
   function* hraci() { if (online) for (const [id, g] of online.duchovia) { const q = online.hraci.find((x) => x.id === id); if (!q || !g.V.H || !g.L.body.visible) continue; const rad = q.d.rus || '350'; yield ['h' + id, Object.assign(g, { ok: 1, vrak: 0, v: Math.abs(q.d.v || 0), rad, el: ai.h.jeEl(rad), hk: q.d.hk })]; } }
-  const ruch = new Ruch({ snd, S, net, world, land, cam, center, ai, vlak, pocasie, sky, cestujuci, cars, path: () => I.path, hraci, posunovaci: () => posunovaci(), body: () => loco.body, spec: () => SPEC, tunel: () => tunel(), dnu: () => S.view === 0 || !!(peso && peso.vo), peso: () => peso }); snd.priroda = () => ruch.ukazka(); cars.oko = cam; cestujuci.oko = cam.position;
+  const ruch = new Ruch({ snd, S, net, world, land, cam, center, ai, vlak, pocasie, sky, cestujuci, cars, path: () => I.path, hraci, posunovaci: () => posunovaci(), body: () => loco.body, spec: () => SPEC, tunel: () => tunel(), dnu: () => S.view === 0 || !!(peso && peso.vo), peso: () => peso }); snd.priroda = () => ruch.ukazka(); snd.nahravky = new Nahravky((k) => CFG.track.replace(/siet\/$/, 'nahravky/') + k + '.mp3?' + CFG.version); cars.oko = cam; cestujuci.oko = cam.position;
 
   // ------------------------------------------------------------ pešo po mape
   const dvereV = cestujuci.dvereV = new Dvere({ snd, cam, zem: (x, z, y) => (peso ? peso.podlaha(x, z, y) : null), vnutri: () => (!S.run ? null : peso.on ? (peso.vo && peso.vo.cab ? { G: peso.G(), C: peso.vo.cab } : null) : S.view === 0 && !vlak.car && SPEC.osob ? { G: diel(), C: cab } : null) }); vlak.dvereV = dvereV; const dvereO = new DvereOnline({ dvere: dvereV, online: () => online, ai, spr, ja: () => ({ id: S.sleduj || (CFG.hrac && CFG.hrac.id), L: loco, V: vlak }) });
