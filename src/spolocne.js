@@ -23,7 +23,8 @@ export class Spolocne {
   async odchod(b) { const q = this.druhy(); if (!q) return; b.disabled = true; if (await this.volaj({ akcia: 'spolodchod', st: q.d.stoji })) this.h.snd.radio(0.6); this.H = ''; this.kresli(); }
   /** sprievodca nastúpi do vlaku vodiča */
   nastup() { const d = this.d; if (d && !d.vediem && VEZIE.includes(d.rola) && this.druhy()) this.h.nastup('h' + d.s, d.rola); }
-  druhy() { return this.d && this.h.on().hraci.find((x) => x.id === this.d.s); }
+  /** druhý hráč, kým je v hre. Kto sa vezie vo vlaku vodiča, nie je v zozname vlakov, vodičovi to preto povie server (vovlaku) */
+  druhy() { const d = this.d; return d && (this.h.on().hraci.find((x) => x.id === d.s) || (d.vediem && d.vovlaku ? { id: d.s, meno: d.meno, vezie: 1, d: { v: 0, stoji: -1 } } : undefined)); }
   /** správy medzi hráčmi; true = spracovaná */
   sprava(m) {
     if (!/^spol/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.on(), kto = m.meno;
