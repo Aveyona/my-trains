@@ -13,7 +13,7 @@ export class CudziaPraca {
   /** o = Online, V = vlak hráča, N = jeho pohľad na koľaje, sam = sledujem ho (vlak je zároveň vlak hry) */
   constructor(o, V, N, sam) {
     this.V = V; this.S = Object.create(o.h.S, { v: { value: 0, writable: true }, dist: { value: 0, writable: true } }); const h = Object.create(o.h, { vlak: { value: V }, net: { value: N }, S: { value: this.S }, toast: { value: () => {} } });
-    const f = (this.o = { h, duchovia: { values: () => [...o.duchovia.values()].filter((q) => q.V !== V) }, cp: null, radio() {}, cpPanel() {}, vlastny: () => { const L = o.h.vlak; return sam || !L.H ? [] : [o.h.loko, ...L.voz.map((w) => w.G.position)]; } }); this.nk = new Nakladanie(f); this.ns = new Nasypka(f, { nk: this.nk, hotova() {} }); this.ns.cudzia = 1; this.g = null; this.kl = ''; this.tc = 0; this.zle = 0;
+    const f = (this.o = { h, duchovia: { values: () => [...o.duchovia.values()].filter((q) => q.V !== V) }, cp: null, radio() {}, cpPanel() {}, vlastny: () => { const L = o.h.vlak; return sam || !L.H ? [] : [o.h.loko, ...L.voz.map((w) => w.G.position)]; } }); this.nk = new Nakladanie(f); this.nk.hned = 1; this.ns = new Nasypka(f, { nk: this.nk, hotova() {} }); this.ns.cudzia = 1; this.g = null; this.kl = ''; this.tc = 0; this.zle = 0;
   }
   zrus() { this.nk.zrus(1); this.ns.zrus(); }
   /** nastaví náklad vo vozňoch a pohne strojmi; v = rýchlosť vlaku */
