@@ -21,6 +21,10 @@ function status_header() {}
 require MYTN_DIR . 'includes/dennik.php';
 $zle = 0;
 function over( $co, $ok, $x = '' ) { global $zle; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, ' ', is_string( $x ) ? $x : json_encode( $x, JSON_UNESCAPED_UNICODE ), "\n"; }
+$F = array();
+foreach ( glob( MYTN_DIR . 'includes/*.php' ) as $f ) { preg_match_all( '/^function (\w+)/m', file_get_contents( $f ), $x ); $F = array_merge( $F, $x[1] ); }
+$F = array_keys( array_filter( array_count_values( $F ), function ( $n ) { return $n > 1; } ) );
+over( 'žiadna funkcia nie je v dvoch súboroch', ! $F, $F ? $F : '' ); // administrácia by spadla
 $D = mytn_dennik_zmien();
 $V = array_column( $D, 'v' );
 $vsetky = array_unique( array_column( mytn_changelog(), 0 ) );
