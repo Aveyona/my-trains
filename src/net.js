@@ -1,4 +1,5 @@
 // Koľajová sieť SR (assets/siet): načítava sa po štvorcoch 8 km okolo vlaku. Hrany, výhybky, pohyb po koľaji, cesta vpredu.
+import { nacitajOdhad, doplnOdhad } from './navestidla-odhad.js';
 import TOCNE from '../assets/tocne.json';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
@@ -43,7 +44,7 @@ export class Net {
     const gen = this.gen, jobs = [];
     for (const [nm, lon, lat] of this.idx.c) {
       const d = Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)); if (d > R + this.idx.cs / 2) continue;
-      if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => { if (gen !== this.gen) return; c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
+      if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return Promise.all([r.json(), nacitajOdhad(this.base, this.ver)]); }).then(([d, o]) => { if (gen !== this.gen) return; doplnOdhad(d, o); c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
       if (!this.cells.get(nm).ok) jobs.push(this.cells.get(nm).p);
     }
     return Promise.all(jobs);

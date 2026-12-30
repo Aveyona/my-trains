@@ -180,3 +180,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `mosty-zvuk.cjs priečinok [km/h]`: zvuk oceľového mosta, mosta so štrkom a tunela, vypíše zmenu pásiem v dB oproti trati.
 - `zoradenie.mjs`: zoradenie a filtre v depe, poradie podľa každého údaja, elektrické a motorové, moje a prenajaté, zapamätanie po obnovení (`MOBIL=1` telefón).
 - `dar-vozidla.php`: vozidlo zadarmo za misie, len raz a bez možnosti predať. `php tools/skusky/dar-vozidla.php`, sekunda.
+- `znacky-foto.py`: všetky druhy zarážadiel, námedzník, označník a priecestie bez svetiel zblízka. `navest-miesto.py`: ktoré návestidlo alebo značka stojí na ceste či v dome a kam ju posunúť. Zmysel návestí na celej sieti (predzvesti, rýchlostníky) kontroluje `tools/kontrola-navesti.mjs`.
