@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """My Trains: úzkorozchodné trate v Tatrách (TEŽ a ozubnica) pripojí na koniec siete hry; čísla doterajších hrán ani staníc sa nezmenia.
 
-Použitie:  python3 -I tools/uzkorozchodne.py <priečinok na stiahnuté dlaždice> assets [--zapis]
+Použitie:  python3 -I tools/uzkorozchodne.py <priečinok na stiahnuté dlaždice> assets [--chz] [--zapis]
+--chz = Čiernohronská železnica (760 mm, bez troleja) namiesto Tatier: k mape pridá starú trasu z tools/cierny-hron.json (hrany majú hi = 1, zrušený úsek).
 Treba: pip install numpy scipy pillow shapely mapbox-vector-tile
 Poloha koľají, ciest a nástupíšť je z vektorových dlaždíc OpenFreeMap (z14, presnosť 0,4 m), výšky z Mapterhorn. Zastávky, rýchlosti a zabezpečené
 priecestia sú z tabuliek traťových pomerov ŽSR (TTP 112 D a 112 E). Beh sa dá opakovať: staré súbory tez_*.json sa nahradia.
@@ -15,8 +16,8 @@ from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import spsolve
 from shapely.geometry import LineString, Polygon, Point, shape
 from shapely.strtree import STRtree
-T, AS = sys.argv[1:3]; ZAP = '--zapis' in sys.argv; D = AS + '/siet/'; os.makedirs(T, exist_ok=True)
-LO0, LA0 = 20.2, 49.12; r_ = math.radians(LA0); KX = 111412.88 * math.cos(r_) - 93.5 * math.cos(3 * r_); KY = 111132.95 - 559.85 * math.cos(2 * r_)
+T, AS = sys.argv[1:3]; ZAP = '--zapis' in sys.argv; CHZ = '--chz' in sys.argv; PR, RZ = ('chz_', 760) if CHZ else ('tez_', 1000); D = AS + '/siet/'; os.makedirs(T, exist_ok=True)
+LO0, LA0 = (19.63, 48.76) if CHZ else (20.2, 49.12); r_ = math.radians(LA0); KX = 111412.88 * math.cos(r_) - 93.5 * math.cos(3 * r_); KY = 111132.95 - 559.85 * math.cos(2 * r_)
 XZ = lambda lo, la: ((lo - LO0) * KX, -(la - LA0) * KY); LL = lambda p: (LO0 + p[0] / KX, LA0 - p[1] / KY)  # z rastie na juh ako v hre
 dist = math.dist; length = lambda p: sum(dist(a, b) for a, b in zip(p, p[1:]))
 def nrm(x, y): l = math.hypot(x, y) or 1; return (x / l, y / l)
@@ -35,10 +36,17 @@ V_D = [(0, 20), (.4, 60), (1.027, 20), (1.165, 60), (4.003, 50), (4.056, 60), (4
 PZS_D = [2.278, 7.957, 9.773, 12.756, 13.989, 14.264, 15.322, 16.731, 22.206, 23.159, 24.113, 27.573, 27.872]; PZS_E = [5.688, 4.591, 1.692, .325]
 V_LOMNICA, V_OZ = 40, 30  # odhad: TTP 112 E rýchlosti po úsekoch neuvádza čitateľne, pre ozubnicu je to rýchlosť jednotky na ozubnici
 SKLON, SKLON_OZ = .057, .152; TUH = 4  # tuhosť vyhladenia koľaje
+OKNO = (20.045, 20.315, 49.052, 49.172)  # dlaždice: od, do dĺžky, od, do šírky
+if CHZ:  # zastávky podľa OpenStreetMap a h900 na rail.sk; Vydrovo horný tábor a Prostredná dolina: stará trasa
+    SPOLU = {'Hronec zlievareň'}; OKNO = (19.572, 19.703, 48.692, 48.803); SKLON = .070  # najväčší sklon trate 70 promile, najmenší polomer 60 m
+    STANICE = [('Čierny Balog', 19.65711, 48.74623, 0), ('Hronec zlievareň', 19.57909, 48.79887, 0), ('Hronec námestie', 19.58252, 48.79545, 1), ('Svätý Ján', 19.593, 48.78035, 1), ('Šánske', 19.6167, 48.7687, 0), ('Nový Krám', 19.62761, 48.76188, 1),
+        ('Dobroč', 19.69605, 48.73354, 0), ('Vydrovo - Koliba', 19.64413, 48.73379, 1), ('Vydrovo - Korytárske', 19.63372, 48.72889, 0), ('Vydrovo - Horný tábor', 19.6255, 48.72318, 0), ('Prostredná dolina', 19.59268, 48.69975, 0)]
+    TUH = 14; V_CHZ, V_KOL = 15, 10  # km/h: dnešná prevádzka 15; 10 pre vedľajšie koľaje je odhad
+    DOP = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/cierny-hron.json'))
 
 # ---------------------------------------------------------------- dlaždice
 Z = 14; n_ = 2 ** Z; tx = lambda lo: (lo + 180) / 360 * n_; ty = lambda la: (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n_
-K = [(x, y) for x in range(int(tx(20.045)), int(tx(20.315)) + 1) for y in range(int(ty(49.172)), int(ty(49.052)) + 1)]; URL = None
+K = [(x, y) for x in range(int(tx(OKNO[0])), int(tx(OKNO[1])) + 1) for y in range(int(ty(OKNO[3])), int(ty(OKNO[2])) + 1)]; URL = None
 def stiahni(k):
     f = f'{T}/{k[0]}_{k[1]}.pbf'
     if not os.path.exists(f): subprocess.run(['curl', '-fsS', '--compressed', '--retry', '4', '-o', f, URL.format(z=Z, x=k[0], y=k[1])], check=True)
@@ -79,6 +87,12 @@ for x, y in K:
         elif p['class'] in ('primary', 'secondary', 'tertiary', 'minor', 'service', 'track', 'motorway', 'trunk') and not p.get('brunnel'):
             for c in L:
                 for q in orez(c): CES.append(([W(v) for v in q], p['class']))
+if CHZ:
+    blz = lambda p: min(((dist(q, p), q) for P, *_ in KOL for q in (P[0], P[-1])))[1]  # presný koniec koľaje z mapy
+    for k, sl in (('hist', None), ('obch', 'siding'), ('hronec', None), ('zliev', None)):
+        P = [next((c for c in [blz(XZ(*q))] if dist(c, XZ(*q)) < 1.5), XZ(*q)) for q in DOP[k]]
+        KOL.append((P, sl, False, [False, False], None))
+    HIST = LineString([XZ(*q) for q in DOP['hist']]).buffer(6)
 # ---------------------------------------------------------------- graf: rovnaké body, spojenie na okraji dlaždíc, prichytenie koncov na výhybky
 par = {}
 def kor(a):
@@ -125,7 +139,7 @@ for n0 in list(adj):
             if m not in comp: comp[m] = n0; st.append(m)
 vel = collections.Counter()
 for (a, b) in seg: vel[comp[a]] += dist(a, b)
-print('súvislé časti (m):', [round(v) for _, v in vel.most_common()])
+print('súvislé časti (m):', [(round(v), '%.5f,%.5f' % LL(k)[::-1]) for k, v in vel.most_common()])
 for (a, b) in list(seg):
     if vel[comp[a]] < 400: zrus(a, b)
 # ---------------------------------------------------------------- hrany medzi uzlami a reťazce cez uzly (hlavný smer), aby výhybka nespravila zlom
@@ -174,7 +188,7 @@ for c in RET:
         f = max(-g, min(n + g - 1e-6, s / h)); k = math.floor(f); A.append((m, k + g, w * (1 - f + k))); A.append((m, k + g + 1, w * (f - k))); V.append((p[0] * w, p[1] * w)); m += 1
     for k in range(n + 2 * g - 2): 
         for q, w in ((0, -1), (1, 3), (2, -3), (3, 1)):
-            if k + 3 < n + 2 * g + 1: A.append((m, k + q, w * TUH))
+            if k + 3 < n + 2 * g + 1: A.append((m, k + q, w * (4 if CHZ and sum(length(H[j]) for j, _ in c if hl[j]) < length([q for j, _ in c for q in H[j]]) / 2 else TUH)))
         V.append((0, 0)); m += 1
     kz = [k for k in (0, len(P) - 1) if P[k] in FIX]
     for k, p in enumerate(P):
@@ -262,9 +276,10 @@ def trasa(kms):
 if '--uzly' in sys.argv:
     for n, l in kon.items(): print('%.5f,%.5f' % LL(HR[l[0][0]]['p'][0 if l[0][1] == 0 else -1])[::-1], [(a[0], a[1], round(HR[a[0]]['L']), 'H' if HR[a[0]]['m'] else '', len(LK[a[:2]])) for a in l])
     sys.exit()
-TRD, TRE = trasa(D_KM), trasa(E_KM); TRF = cesta('Štrba OŽ', 'Štrbské Pleso')
+TRD, TRE, TRF = (({}, 0, None), ({}, 0, None), []) if CHZ else (trasa(D_KM), trasa(E_KM), cesta('Štrba OŽ', 'Štrbské Pleso'))
 VR = {}
 for (zac, L, f), VV in ((TRD, V_D), (TRE, [(0, V_LOMNICA), (5.75, 20)])):
+    if CHZ: break
     R = [(f(k) if k else -1e9, v) for k, v in VV]
     for j, (z, k) in zac.items():
         a, b = z, z + HR[j]['L']; o = []
@@ -275,6 +290,7 @@ for (zac, L, f), VV in ((TRD, V_D), (TRE, [(0, V_LOMNICA), (5.75, 20)])):
         VR.setdefault(j, [[0 if q == 0 else u, v] for q, (u, w, v) in enumerate(o)])
 OZ = {j for j, k in TRF if j not in TRD[0]}
 for j in OZ: VR[j] = [[0, V_OZ]]
+if CHZ: VR = {j: [[0, V_CHZ if HR[j]['m'] else V_KOL]] for j in range(len(HR))}
 print('ozubnica km %.2f' % (sum(HR[j]['L'] for j in OZ) / 1000), '| hrán', len(HR), 'km koľají %.1f' % (sum(e['L'] for e in HR) / 1000))
 # ---------------------------------------------------------------- výšky
 CACHE = T + '/dem'; os.makedirs(CACHE, exist_ok=True); DZ, TS = 14, 512; _d = {}
@@ -306,7 +322,7 @@ for i, (n, ids) in enumerate(SM):
     for k, v in enumerate(ids):
         if v not in PV: PV[v] = (at(i, h * k), i, h * k); Wd[v] = 0.0 if any(a - 8 < h * k < b + 8 for a, b in HR[i]['br']) else 1.0
     for k in range(1, n): eq(ids[k - 1:k + 2], (1, -2, 1), (12 if oz else 40) * (HS / h) ** 1.5)
-    A_ += ids[:-1]; B_ += ids[1:]; DL += [h] * n; LIM += [SKLON_OZ if oz else SKLON if HR[i]['m'] else .03] * n
+    A_ += ids[:-1]; B_ += ids[1:]; DL += [h] * n; LIM += [SKLON_OZ if oz else SKLON if HR[i]['m'] else .045 if CHZ else .03] * n
 VS = sorted(PV); DM = np.zeros(var); DM[VS] = dem([PV[v][0] for v in VS]) + .2
 for (i, k), l in LK.items():
     for c, b in l:
@@ -321,7 +337,9 @@ for v, (p, i, s) in PV.items():  # súbežné koľaje majú rovnakú výšku
 # most ponad normálnu trať: spodok mosta 1,25 m pod koľajou, trolej pod ním 5,5 m
 ix = json.load(open(D + 'index.json')); STD = []; C = {}
 for nm, lo, la in ix['c']:
-    if nm.startswith('tez_'): continue
+    if nm.startswith(PR): continue
+    if CHZ and nm.startswith('tez_'): C[nm] = json.load(open(D + nm + '.json')); continue
+    if nm.startswith('chz_'): raise SystemExit('Tatry sa dajú vyrobiť znova len bez Čiernohronskej železnice, jej hrany sú za nimi')
     C[nm] = json.load(open(D + nm + '.json')); q = XZ(lo / 1e7, la / 1e7)
     if abs(q[0]) > 16000 or abs(q[1]) > 16000: continue
     for e in C[nm]['e']:
@@ -341,7 +359,7 @@ RQ = coo_matrix((va, (ro, co)), shape=(m, var)).tocsr(); RR = RQ.T @ RQ; RH = RQ
 for it in range(18):
     G_ = coo_matrix((np.r_[st_, st_, -st_, -st_], (np.r_[A_, B_, A_, B_], np.r_[A_, B_, B_, A_])), shape=(var, var)).tocsr(); r = (w + 1e-6) * DM + RH; np.add.at(r, B_, st_ * tg); np.add.at(r, A_, -st_ * tg)
     Y = spsolve((RR + G_ + diags(w + 1e-6)).tocsc(), r); w = Wd / np.maximum(1, np.abs(Y - DM) / .5) ** 1.5; dh = Y[B_] - Y[A_]; ov = np.abs(dh) > LIM * DL * .985; st_ = np.where(ov, np.maximum(st_ * 3, 5), st_); tg = np.where(ov, np.sign(dh) * LIM * DL * .98, tg)
-o = np.abs(Y - DM)[Wd > 0]; sk = np.abs(Y[B_] - Y[A_]) / DL; ozm = LIM == SKLON_OZ; print('od terénu: medián %.2f, 95 %% %.2f, najviac %.1f m | sklon adhézna %.1f ‰, ozubnica %.1f ‰' % (np.median(o), np.percentile(o, 95), o.max(), sk[~ozm].max() * 1000, sk[ozm].max() * 1000))
+o = np.abs(Y - DM)[Wd > 0]; sk = np.abs(Y[B_] - Y[A_]) / DL; ozm = LIM == SKLON_OZ; print('od terénu: medián %.2f, 95 %% %.2f, najviac %.1f m | sklon adhézna %.1f ‰, ozubnica %.1f ‰' % (np.median(o), np.percentile(o, 95), o.max(), sk[~ozm].max() * 1000, sk[ozm].max(initial=0) * 1000))
 for v in sorted((v for v in PV if Wd[v]), key=lambda v: -abs(Y[v] - DM[v]))[:6]: print('   ', '%.5f,%.5f' % LL(PV[v][0])[::-1], 'koľaj %.1f terén %.1f' % (Y[v], DM[v]))
 vys = lambda n: (lambda q: float(np.interp(q[2] / HR[q[1]]['L'], np.linspace(0, 1, SM[q[1]][0] + 1), Y[SM[q[1]][1]])))(naj(ST[n], 90)); print({n: round(vys(n)) for n in ST})
 # ---------------------------------------------------------------- ozubnica: kde je sklon nad 60 promile (na miernych úsekoch pri staniciach adhézne)
@@ -353,10 +371,10 @@ seq = [(j, q if k else SM[j][0] - 1 - q) for j, k in TRF if j in OZ for q in ran
 if str_:
     for j, q in seq[str_[0]:str_[-1] + 1]: ozr[j].append(q)
     ozr = {j: [min(q) / SM[j][0], (max(q) + 1) / SM[j][0]] for j, q in ozr.items()}
-print('ozubnica od %.0f m po %.0f m od začiatku' % (str_[0] * HS, str_[-1] * HS))
+if str_: print('ozubnica od %.0f m po %.0f m od začiatku' % (str_[0] * HS, str_[-1] * HS))
 # ---------------------------------------------------------------- priecestia, nástupištia, stanice
 SIR = {'primary': 8, 'secondary': 7, 'tertiary': 6.5, 'minor': 5.5, 'service': 4.5, 'track': 3.5, 'motorway': 8, 'trunk': 8}; pz = []
-for (zac, L, f), KM in ((TRD, PZS_D), (TRE, PZS_E)):
+for (zac, L, f), KM in () if CHZ else ((TRD, PZS_D), (TRE, PZS_E)):
     for km in KM:
         s = f(km)
         for j, (z, k) in zac.items():
@@ -398,11 +416,11 @@ for q in getattr(u_, 'geoms', [u_]):
 print('nástupištia', collections.Counter(q['s'] for q in NAS), 'bez nástupišťa', [n for n in ST if not any(q['s'] == n for q in NAS)])
 if not ZAP: sys.exit()
 # ---------------------------------------------------------------- zápis
-for f in glob.glob(D + 'tez_*.json'): os.remove(f)
-ix['c'] = [c for c in ix['c'] if not c[0].startswith('tez_')]; G0 = max(c['g'] + len(c['e']) for c in C.values()); CS = 8000
-ix['st'] = [s for s in ix['st'] if not (len(s) > 4 and s[4] == 1000 and s[0] not in SPOLU)]; idx = {}
+for f in glob.glob(D + PR + '*.json'): os.remove(f)
+ix['c'] = [c for c in ix['c'] if not c[0].startswith(PR)]; G0 = max(c['g'] + len(c['e']) for c in C.values()); CS = 8000
+ix['st'] = [s for s in ix['st'] if not (len(s) > 4 and s[4] == RZ and s[0] not in SPOLU)]; idx = {}
 for n, lo, la, h in STANICE:
-    r = [n, round(lo * 1e7), round(la * 1e7), h, 1000]
+    r = [n, round(lo * 1e7), round(la * 1e7), h, RZ]
     if n in SPOLU: k = next(i for i, s in enumerate(ix['st']) if s[0] == n); ix['st'][k] = r
     else: k = len(ix['st']); ix['st'].append(r)
     idx[n] = k
@@ -424,11 +442,13 @@ for n, p in ST.items():
         if l.distance(Point(p)) < 130: ON[int(j)].append([idx[n], E5(l.project(Point(p)), l.length)])
 CC = {}
 for i in por:
-    c = CC.setdefault(stv(at(i, HR[i]['L'] / 2)), dict(e=[], pl=[], b=[], sg=[], x=[], g=gid[i])); e = HR[i]; hh = [round(Y[v] * 100) for v in SM[i][1]]; L = e['L']; r = dict(p=enc(rdp(e['p'])), h=[hh[0]] + [b - a for a, b in zip(hh, hh[1:])], v=[[E5(a, L), v] for a, v in VR.get(i, [[0, 20]])], rz=1000)
+    c = CC.setdefault(stv(at(i, HR[i]['L'] / 2)), dict(e=[], pl=[], b=[], sg=[], x=[], g=gid[i])); e = HR[i]; hh = [round(Y[v] * 100) for v in SM[i][1]]; L = e['L']; r = dict(p=enc(rdp(e['p'])), h=[hh[0]] + [b - a for a, b in zip(hh, hh[1:])], v=[[E5(a, L), v] for a, v in VR.get(i, [[0, 20]])], rz=RZ)
     for k in (0, 1):
         if LK.get((i, k)): r['ab'[k]] = [gid[b[0]] * 2 + b[1] for _, b in sorted(LK[(i, k)])]
     if e['m']: r['m'] = 1
-    r['el'] = 1
+    if CHZ:
+        if HIST.contains(LineString(e['p'])): r['hi'] = 1
+    else: r['el'] = 1
     if e['br']: r['br'] = [[E5(a, L), E5(b, L)] for a, b in e['br']]
     if i in ozr: r['oz'] = [[round(v * 1e5) for v in ozr[i]]]
     if ON.get(i): r['st'] = sorted(ON[i])
@@ -436,9 +456,9 @@ for i in por:
 bl = lambda p: CC.get(stv(p)) or CC[min(CC, key=lambda k: dist(((k[0] + .5) * CS, (k[1] + .5) * CS), p))]
 for q in NAS: bl(q['c'])['pl'].append(dict(s=idx[q['s']], p=enc([v for r in q['p'] for v in r])))
 for j, s, u, wd, tr, zv, _ in PRI: CC[stv(at(j, HR[j]['L'] / 2))]['x'].append([gid[j], E5(s, HR[j]['L']), round(u[0], 3), round(u[1], 3), wd, tr, zv])
-for (a, b), c in CC.items(): nm = f'tez_{a}_{b}'; json.dump(c, open(D + nm + '.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); lo, la = LL(((a + .5) * CS, (b + .5) * CS)); ix['c'].append([nm, round(lo * 1e7), round(la * 1e7)])
+for (a, b), c in CC.items(): nm = f'{PR}{a}_{b}'; json.dump(c, open(D + nm + '.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); lo, la = LL(((a + .5) * CS, (b + .5) * CS)); ix['c'].append([nm, round(lo * 1e7), round(la * 1e7)])
 # stanice TEŽ a OŽ boli doteraz priradené normálnym koľajam vedľa: tie patria stanici Poprad-Tatry a Štrba
-NA = {idx['Štrba OŽ']: next(i for i, s in enumerate(ix['st']) if s[0] == 'Štrba'), idx['Poprad-Tatry TEŽ']: next(i for i, s in enumerate(ix['st']) if s[0] == 'Poprad-Tatry')}
+NA = {idx['Hronec zlievareň']: next(i for i, s in enumerate(ix['st']) if s[0] == 'Hronec')} if CHZ else {idx['Štrba OŽ']: next(i for i, s in enumerate(ix['st']) if s[0] == 'Štrba'), idx['Poprad-Tatry TEŽ']: next(i for i, s in enumerate(ix['st']) if s[0] == 'Poprad-Tatry')}
 for nm, c in C.items():
     zm = 0
     for e in c['e']:
@@ -450,7 +470,7 @@ for nm, c in C.items():
     for q in c.get('pl', []):
         if q['s'] in NA: q['s'] = NA[q['s']]; zm = 1
     if zm: json.dump(c, open(D + nm + '.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('upravený štvorec', nm)
-ix['uprava'] = re.sub(r' \+ TEŽ.*', '', ix.get('uprava', '')) + ' + TEŽ 1'; json.dump(ix, open(D + 'index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+ix['uprava'] = re.sub(r' \+ ' + ('ČHŽ' if CHZ else 'TEŽ') + '.*', '', ix.get('uprava', '')) + (' + ČHŽ 1' if CHZ else ' + TEŽ 1'); json.dump(ix, open(D + 'index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 g = json.load(open(AS + '/grafikon.json')); zm = 0
 for t in g['tr']:
     s = t[5]
@@ -469,8 +489,8 @@ for a, b in zip(N['h'][::2], N['h'][1::2]):
     if b > 0: o += [a, b]
     x += b
 if x < G0: o += [0, G0 - x]
-N['h'] = o + [4, len(HR)]; N['st'] = (N['st'] + [0] * 99)[:len(ix['st'])]
-for q in idx.values(): N['st'][q] = 4
+N['h'] = o + [0 if CHZ else 4, len(HR)]; N['st'] = (N['st'] + [0] * 99)[:len(ix['st'])]
+for q in idx.values(): N['st'][q] = 0 if CHZ else 4
 json.dump(N, open(AS + '/napatie.json', 'w'), separators=(',', ':')); print('zapísané: hrany', G0, 'až', G0 + len(HR) - 1, 'stanice', idx)
 # ---------------------------------------------------------------- prehľadová mapa: nové trate pribudnú, ostatné údaje ostanú
 MP = AS + '/mapa-sr.json'; M0 = json.load(open(MP)); X = {idx[n] for n in SPOLU}; tmp = T + '/mapa.json'; subprocess.run([sys.executable, '-I', os.path.dirname(os.path.abspath(__file__)) + '/mapa.py', AS + '/siet', MP, tmp], check=True, stdout=subprocess.DEVNULL); M1 = json.load(open(tmp)); nt = sum(1 for e in HR if e['m'])
