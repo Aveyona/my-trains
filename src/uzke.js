@@ -4,8 +4,6 @@ import { Builder } from './build.js';
 
 /** úzkorozchodná hrana siete */
 export const uzka = (E) => !!E && E.rz === 1000;
-/** dá sa zo stanice začať? Kým hra nemá úzkorozchodné vozidlo, zastávky v Tatrách sa neponúkajú */
-export const ponuka = (s) => s.rz !== 1000;
 /** rozchod vozidla v mm */
 export const rozchod = (m) => (m && m.spec && m.spec.rozchod) || 1435;
 /** sústava pre tvar trolejového vedenia: 1 = jednosmerná (3 kV a 1,5 kV), 2 = striedavá */
