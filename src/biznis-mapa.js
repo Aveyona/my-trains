@@ -52,7 +52,7 @@ export class BiznisMapa {
     }
     for (const { q, p: [x, y] } of V) if (q.mi) this.hviezda(q.mi, x, y - (q.s === 'ne' ? 0 : r2(q) + 7), this.m > this.zaklad * 2.5 || this.w > 800 ? 1 : 0.8);
     // popisky: najprv vybrané, moje a pozemky; kde by sa prekrývali, menej dôležitý sa vynechá
-    const B = V.map(({ q, p }) => [p[0] - 9, p[1] - 8, p[0] + 9, p[1] + 8, q]), volno = (b, q) => !B.some((o) => o[4] !== q && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]); g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = F.zem; pis.sort((a, b) => b[0] - a[0]);
+    const B = V.map(({ q, p }) => [p[0] - 9, p[1] - (q.mi ? (q.mi.s ? 26 : 20) : 8), p[0] + 9, p[1] + 8, q]), volno = (b, q) => !B.some((o) => o[4] !== q && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]); g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = F.zem; pis.sort((a, b) => b[0] - a[0]);
     for (const [, q, x, y] of pis) { const dva = q.t && this.blizko, o = q.k === 'depo' && this.blizko ? m / 111200 * 50 + 6 : 14; g.font = '600 14px BarlowT,sans-serif'; const s = Math.max(g.measureText(q.n).width, dva ? g.measureText(q.t).width : 0); for (const L of [0, 1]) { const a = L ? x - o - s : x + o, b = [a - 2, y - 9, a + s + 2, y + (dva ? 26 : 9), q]; if (a < 2 || a + s > w - 2 || !volno(b, q)) continue; B.push([...b.slice(0, 4), null]); g.textAlign = 'left'; g.lineWidth = 4; g.strokeText(q.n, a, y); g.fillStyle = F.tx; g.fillText(q.n, a, y); if (dva) { g.font = '400 13px BarlowT,sans-serif'; g.strokeText(q.t, a, y + 17); g.fillText(q.t, a, y + 17); } break; } }
   }
 }
