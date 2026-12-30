@@ -2,7 +2,7 @@
 import { rohy, volaRohov } from './narazniky.js';
 import * as THREE from 'three';
 import { VAGONY } from './modely/vagony/index.js';
-import { oknaVozna } from './svetla.js';
+import { oknaVozna, koniecVlaku } from './svetla.js';
 import { paleta, paletaZvonku, prefarbi, kopia } from './farby.js';
 import { vzhlad } from './moje.js';
 import { bok, nalepka, kresliNalepku, LAKY } from './nalepky.js';
@@ -77,7 +77,7 @@ export class Vlak {
   vlecRusen(id) {
     const L = Vlak.rusen(id.slice(1).toLowerCase()), s = L.spec, G = new THREE.Group(), dva = s.diely > 1 && L.par, ps = posunDielu(s); for (const o of [L.body, L.head]) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); G.add(o); } if (L.lamps) for (const l of L.lamps) l.white.visible = l.red.visible = false; if (L.halo) L.halo.visible = false; let B = L.bogies;
     if (dva) { const p = L.par; p.body.position.set(0, 0, ps / 2); p.body.rotation.set(0, 0, 0); for (const o of [L.body, L.head]) o.position.z = -ps / 2; G.add(p.body); const b = p.bogies || []; if (b.length === 2) { for (const [q, z] of [[L.bogies[1], -ps / 2 + s.bogie], [b[0], ps / 2 - s.bogie]]) { q.position.set(0, 0, z); q.rotation.set(0, 0, 0); G.add(q); } B = [L.bogies[0], b[1]]; } stredne(L).forEach((m, j) => { const z = stredZ(L, s, j) - ps / 2; [m.body, ...m.bogies].forEach((q, i) => { q.position.set(0, 0, z + (i ? (i > 1 ? m.e : -m.e) : 0)); q.rotation.set(0, 0, 0); G.add(q); }); }); }
-    this.scene.add(G, ...B); return { zb: L.zberac, t: { m: { id, nazov: 'Rušeň ' + id.slice(1), napis: ['', ''], nakl: true } }, z: dva && B !== L.bogies ? { len: s.len + ps, bogie: ps / 2 + s.bogie, mass: s.mass, bv: s.bv } : { len: s.len, bogie: s.bogie, mass: s.mass, bv: s.bv }, G, B, dv: [], seats: [], n: 0, D: 0, vnut: [] };
+    this.scene.add(G, ...B); return { zb: L.zberac, ...(L.lamps && !dva && { zad: L.lamps[1].red }), t: { m: { id, nazov: 'Rušeň ' + id.slice(1), napis: ['', ''], nakl: true } }, z: dva && B !== L.bogies ? { len: s.len + ps, bogie: ps / 2 + s.bogie, mass: s.mass, bv: s.bv } : { len: s.len, bogie: s.bogie, mass: s.mass, bv: s.bv }, G, B, dv: [], seats: [], n: 0, D: 0, vnut: [] };
   }
   /** kĺbový vozeň: všetko sa rozdelí do dvoch skupín, H[0] = zadná polovica (+z), H[1] = predná; každá sa natočí podľa svojich kolies. Trojica vozňov (deli je pole) má aj H[2] = prostredný, siaha do vzdialenosti m.troj od stredu */
   zalom(v, q, diel) {
@@ -91,8 +91,10 @@ export class Vlak {
   /** rozloženie vozňov za rušňom, dĺžka, hmotnosť a brzdy podľa this.loko a this.voz */
   prepocitaj() {
     const loko = this.loko, V = this.voz, z = V[V.length - 1]; let D = loko.len / 2 + posunDielu(loko); for (const v of V) { v.D = D + v.z.len / 2; D += v.z.len; }
-    this.len = D + loko.len / 2; this.L = z ? loko.bogie + z.D + z.z.bogie : 2 * loko.bogie + posunDielu(loko); this.odvaz(); this.spocitaj(); V.forEach((v, i) => { if (v.lampy) { v.lampy.white.visible = false; v.lampy.red.visible = i === V.length - 1; } }); if (this.con.car > this.osob || this.con.car < 1) Object.assign(this.con, { car: 1, z: -6 });
+    this.len = D + loko.len / 2; this.L = z ? loko.bogie + z.D + z.z.bogie : 2 * loko.bogie + posunDielu(loko); this.odvaz(); this.spocitaj(); V.forEach((v, i) => { if (v.lampy) { v.lampy.white.visible = false; v.lampy.red.visible = i === V.length - 1; } }); this.znackyKonca(z); if (this.con.car > this.osob || this.con.car < 1) Object.assign(this.con, { car: 1, z: -6 });
   }
+  /** posledný vozeň nesie značky konca vlaku; riadiaci vozeň a vlečený rušeň majú vlastné svetlá */
+  znackyKonca(z) { for (const v of this.voz) if (v.zad) v.zad.visible = v === z; const k = this.konc; if (k && k.z === z) return; if (k) k.G.removeFromParent(); this.konc = null; if (!z || z.lampy || z.t.m.id === undefined || Vlak.jeRusen(z.t.m.id) || !z.t.telo) return; const G = koniecVlaku(z.t.m.id, z.t.telo, z.z.len, !!z.t.m.nakl); z.G.add(G); this.konc = { z, G }; }
   /** hmotnosť a brzdná sila celého vlaku podľa nákladu */
   odvaz() { const loko = this.loko, V = this.voz.map(vaha); this.mass = V.reduce((a, q) => a + q.mass, loko.mass || 0); this.brake = V.reduce((a, q) => a + silaBrzdy(q), silaBrzdy(loko)); this.vNal = (this.vNal || 0) + 1; }
   /** naloží jeden vozeň na k = 0 až 1: sypký náklad stúpa, kusy pribúdajú po jednom od zadného konca; vykl = kus zmizne, len čo ho bager uchopí */
@@ -157,7 +159,8 @@ export class Vlak {
   celo(s) { return s > 0 || !this.voz.length ? { l: s > 0 ? this.H : this.T, over: this.loko.len / 2 - this.loko.bogie } : { l: this.T, over: this.voz[this.voz.length - 1].z.len / 2 - this.voz[this.voz.length - 1].z.bogie }; }
 
   pose(dist, wheel, v) {
-    const a = {}, b = {}, k = Math.min(1, Math.abs(v) / 30); this.sklon = 0;
+    const a = {}, b = {}, k = Math.min(1, Math.abs(v) / 30); this.sklon = 0; const T = this.telo, w0 = this.voz[0];
+    if (T) { T.userData.vz = w0 ? ((w0.G.position.x - T.position.x) * Math.sin(T.rotation.y) + (w0.G.position.z - T.position.z) * Math.cos(T.rotation.y) > 0 ? 1 : -1) : 0; const r = this.riadiaci; T.userData.tlaci = !!(r && r.lampy && r.lampy.white.visible); } // na ktorom konci rušňa sú vozne (svetla.js)
     for (const [i, w] of this.voz.entries()) { const L = [this.at(this.loko.bogie + w.D - w.z.bogie), this.at(this.loko.bogie + w.D + w.z.bogie)]; [a, b].forEach((p, j) => { const l = L[j]; this.net.at(l.e, l.s, p); p.y = this.net.y(l.e, l.s); w.B[j].position.set(p.x, p.y, p.z); w.B[j].rotation.order = 'YXZ'; });
       const p = Math.atan2(a.y - b.y, 2 * w.z.bogie), G = w.G; w.lim = this.net.limit(L[1].e, L[1].s); this.sklon += p; w.B.forEach((B, j) => { const q = j ? b : a, d = L[j].d; B.rotation.set(p, Math.atan2(-q.tx * d, -q.tz * d), 0); for (const o of B.userData.wheels) o.rotation.x = -wheel * this.loko.wheel / ROZ.wheel; });
       G.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + Math.sin(dist * 0.7 + i) * 0.005 * k, (a.z + b.z) / 2); G.rotation.order = 'YXZ'; G.rotation.set(p, Math.atan2(-(a.x - b.x), -(a.z - b.z)), Math.sin(dist * 0.27 + i * 1.3) * 0.0035 * k);
