@@ -2,16 +2,22 @@
 // Výpravca výhybku prestaví ťuknutím; ťuknutím na dve koľaje postaví celú vlakovú cestu (src/riad-cesta.js).
 import { Net } from './net.js';
 import { TYP } from './grafikon.js';
-import { Cesty, hrany, najdi, polohy, sledVlaku } from './riad-cesta.js';
+import { Cesty, hrany, najdi, najdiKolaj, polohy, sledVlaku } from './riad-cesta.js';
 const R = 1500, BOK = 130, F = '"Segoe UI", system-ui, sans-serif';
 
 export class PlanStanice {
   /** o = Online */
   constructor(o) {
-    this.o = o; this.st = -1; this.od = this.nav = null; this.LK = new Map(); this.cesty = new Cesty({ links: () => this.LK, plati: (k) => { const c = o.kol.vyh.get(k), l = this.LK.get(k); return l && l.some((q) => q >> 1 === c) ? c : l ? l[0] >> 1 : c; }, posli: (k, c) => o.kol.prestavVyh(k, c), vlaky: () => this.vlaky(), zmena: () => { this.strazca(); this.lista(); this.kresli(); }, hlas: (t, zle) => o.h.toast(o.h.esc(t), zle ? 'bad' : '') });
+    this.o = o; this.st = -1; this.od = this.nav = null; this.vl = this.ma = 0; this.LK = new Map(); this.cesty = new Cesty({ links: () => this.LK, plati: (k) => { const c = o.kol.vyh.get(k), l = this.LK.get(k); return l && l.some((q) => q >> 1 === c) ? c : l ? l[0] >> 1 : c; }, posli: (k, c) => o.kol.prestavVyh(k, c), vlaky: () => this.vlaky(), zmena: () => { this.strazca(); this.lista(); this.kresli(); }, hlas: (t, zle) => o.h.toast(o.h.esc(t), zle ? 'bad' : '') });
   }
   /** kým je plán otvorený alebo niečo postavené, beží vlastný takt; inak nič */
-  strazca() { const treba = this.otvoreny || this.cesty.nieco; if (treba && !this.tk) { let n = 0; this.tk = setInterval(() => { this.cesty.krok(); if (++n % 5 === 0 && this.otvoreny) { this.lista(); this.kresli(); } this.strazca(); }, 200); } else if (!treba && this.tk) { clearInterval(this.tk); this.tk = 0; } }
+  strazca() { const treba = this.otvoreny || this.cesty.nieco; if (treba && !this.tk) { let n = 0; this.tk = setInterval(() => { this.cesty.krok(); if (++n % 100 === 0 && this.otvoreny && this.dis) this.o.kol.stanica(this.st); if (n % 5 === 0 && this.otvoreny) { this.lista(); this.kresli(); } this.strazca(); }, 200); } else if (!treba && this.tk) { clearInterval(this.tk); this.tk = 0; } }
+  /** server: stanicu st riadi hráč kto */
+  vedie(st, kto) { if (st !== this.st || !this.otvoreny) return; this.ma = kto && kto !== this.o.cfg.id ? kto : 0; this.lista(); this.popis(); }
+  /** server zmenil koľaj niektorému vlaku */
+  zmenaKolaje() { this.vC = null; if (this.otvoreny) { this.lista(); this.kresli(); } }
+  /** smie tento hráč v otvorenej stanici stavať cesty */
+  get smie() { return this.dis && !this.ma; }
   get dis() { return this.o.rezim === 'dispecer'; }
   /** vlaky v okolí stanice s pridelenou cestou: hráči zo servera a automatické podľa poriadku; výsledok platí pol sekundy */
   vlaky() {
@@ -21,17 +27,17 @@ export class PlanStanice {
   }
   get otvoreny() { return this.st >= 0; }
   async otvor(st) {
-    const { h } = this.o; if (!this.el) this.html(); this.st = st; this.el.hidden = false; this.D = this.vC = this.od = this.nav = null; this.x = 0; this.z = this.cv.clientWidth < 600 ? 2.2 : 1; this.y = 0; this.SG = []; this.strazca(); this.lista(); this.q('b').textContent = this.o.meno(st); this.q('i').textContent = 'Načítavam koľaje…'; this.kresli();
-    const N = new Net(h.net.idx, h.net.base, h.net.ver), my = this.N = N; N.setOrigin(N.stations[st]); try { await N.load(0, 0, R + 200, (E, d) => { if (this.N === my) this.SG.push(...(d.sg || [])); }); } catch (e) { /* zobrazí sa, čo je načítané */ } if (this.N !== my || this.st !== st) return; this.D = this.narovnaj(N, st); this.vC = null; for (const [k, l] of N.links) if (l.length > 1) this.LK.set(k, l); this.q('i').textContent = this.D ? '' : 'Koľaje tejto stanice sa nenačítali. Skús to o chvíľu znova.'; this.lista(); this.popis(); this.kresli();
+    const { h } = this.o; if (!this.el) this.html(); this.st = st; this.el.hidden = false; this.D = this.vC = this.od = this.nav = null; this.vl = this.ma = 0; this.PL = []; this.o.kol.stanica(this.dis ? st : -1); this.x = 0; this.z = this.cv.clientWidth < 600 ? 2.2 : 1; this.y = 0; this.SG = []; this.strazca(); this.lista(); this.q('b').textContent = this.o.meno(st); this.q('i').textContent = 'Načítavam koľaje…'; this.kresli();
+    const N = new Net(h.net.idx, h.net.base, h.net.ver), my = this.N = N; N.setOrigin(N.stations[st]); try { await N.load(0, 0, R + 200, (E, d) => { if (this.N === my) { this.SG.push(...(d.sg || [])); this.PL.push(...(d.pl || [])); } }); } catch (e) { /* zobrazí sa, čo je načítané */ } if (this.N !== my || this.st !== st) return; this.D = this.narovnaj(N, st); this.vC = null; for (const [k, l] of N.links) if (l.length > 1) this.LK.set(k, l); this.q('i').textContent = this.D ? '' : 'Koľaje tejto stanice sa nenačítali. Skús to o chvíľu znova.'; this.lista(); this.popis(); this.kresli();
   }
   /** späť na mapu; postavené cesty platia ďalej */
-  skry() { this.st = -1; this.N = this.D = this.vC = this.od = this.nav = null; if (this.el) this.el.hidden = true; this.strazca(); }
+  skry() { if (this.st >= 0 && this.dis) this.o.kol.stanica(-1); this.vl = this.ma = 0; this.st = -1; this.N = this.D = this.vC = this.od = this.nav = null; if (this.el) this.el.hidden = true; this.strazca(); }
   /** mapa sa zatvára: výpravca končí a výhybky sa vrátia automatike */
   zavri() { this.skry(); if (this.cesty.nieco) this.cesty.koniec(); }
   q(s) { return this.el.querySelector(s); }
   html() {
     const el = this.el = document.createElement('div'); el.className = 'mt-plan'; el.innerHTML = '<div class="ph"><span>Koľajový plán: <b></b></span><button>Späť na mapu</button></div><canvas></canvas><div class="pc" aria-live="polite"></div><div class="pl"><i></i><span><u style="background:#5ad16a"></u>postavená cesta</span><span><u style="background:#ff5a45"></u>obsadená koľaj</span><span><u style="background:#ffd23f"></u>kam vedie výhybka</span><span><u style="background:#4fb3ff"></u>vybraná cesta</span></div>'; this.o.O('bok').parentNode.append(el); this.cv = this.q('canvas'); this.q('button').onclick = () => { this.skry(); this.o.kresli(); };
-    this.q('.pc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'postav') this.postav(); else if (b.dataset.p === 'nic') { this.od = this.nav = null; this.lista(); this.kresli(); } else if (b.dataset.p === 'zrus') this.cesty.zrus(+b.dataset.id); });
+    this.q('.pc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'postav') this.postav(); else if (b.dataset.p === 'nic') { this.od = this.nav = null; this.vl = 0; this.lista(); this.kresli(); } else if (b.dataset.p === 'spat') { this.o.kol.presmeruj(this.vl, null); } else if (b.dataset.p === 'zrus') this.cesty.zrus(+b.dataset.id); });
     const c = this.cv, P = new Map(); let tah = 0; const zoom = (k, X) => { const w = c.clientWidth / 2, z = Math.max(1, Math.min(12, this.z * k)); this.x = X - w - (X - w - this.x) * z / this.z; this.z = z; };
     c.addEventListener('pointerdown', (e) => { if (!P.size) tah = 0; P.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); });
     c.addEventListener('pointermove', (e) => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1], I = [...P].find(([k]) => k !== e.pointerId); if (I) { const q = I[1], a = Math.hypot(p[0] - q[0], p[1] - q[1]), b = Math.hypot(e.clientX - q[0], e.clientY - q[1]); zoom(b / Math.max(20, a), (e.clientX + q[0]) / 2 - c.getBoundingClientRect().left); this.x += dx / 2; this.y += dy / 2; tah = 99; } else { tah += Math.hypot(dx, dy); if (tah > 7) { this.x += dx; this.y += dy; } } P.set(e.pointerId, [e.clientX, e.clientY]); if (tah > 7) this.kresli(); });
@@ -57,18 +63,20 @@ export class PlanStanice {
   /** na obrazovku */
   px(q) { const w = this.cv.clientWidth, h = this.cv.clientHeight, D = this.D, sy = Math.min(9, (h - 120) / Math.max(20, D.hi - D.lo)) * Math.min(2, Math.sqrt(this.z)); return [w / 2 + this.pozdlz(D, q[0]) * w / 2 * this.z + this.x, h / 2 + 10 + (this.nabok(q[1]) - (D.hi + D.lo) / 2) * sy + this.y]; }
   ciel(v) { const c = this.o.kol.vyh.get(v.key), i = v.l.findIndex((k) => k >> 1 === c); return i < 0 ? 0 : i; }
-  popisHned() { if (!this.dis) { this.od = this.nav = null; if (this.cesty.nieco) this.cesty.koniec(); } if (this.otvoreny) { this.popis(); this.lista(); } }
-  popis() { const i = this.q('i'); if (!this.D) return; i.textContent = this.dis ? 'Ťukni na výhybku a prestaví sa. Približuje koliesko alebo dva prsty.' : 'Výhybky prestavuje výpravca. Približuje koliesko alebo dva prsty.'; }
+  popisHned() { if (this.otvoreny) this.o.kol.stanica(this.dis ? this.st : -1); if (!this.dis) { this.od = this.nav = null; this.vl = this.ma = 0; if (this.cesty.nieco) this.cesty.koniec(); } if (this.otvoreny) { this.popis(); this.lista(); } }
+  popis() { const i = this.q('i'); if (!this.D) return; const kto = this.ma && this.o.hraci.find((q) => q.id === this.ma); i.textContent = this.ma ? `Túto stanicu práve riadi ${kto ? kto.meno : 'iný výpravca'}. Vyber si inú.` : this.dis ? 'Ťukni na výhybku a prestaví sa. Približuje koliesko alebo dva prsty.' : 'Výhybky prestavuje výpravca. Približuje koliesko alebo dva prsty.'; }
   /** názov koľaje podľa odchodového návestidla (S3 alebo L3 stojí pri tretej koľaji) */
   kolaj(e) { for (const g of this.D.G) { const m = g.e === e && /^[SL]c?(\d+[a-z]?)$/.exec(g.ref); if (m) return 'koľaj ' + m[1]; } const n = this.D.G.find((g) => g.e === e && g.ref); return n ? 'trať pri návestidle ' + n.ref : this.D.N.edges[e].main ? 'hlavná koľaj' : 'vedľajšia koľaj'; }
   /** riadok pod plánom: výber cesty, postavené cesty a čas do ich zrušenia */
   lista() {
-    if (!this.el) return; const L = this.q('.pc'), e = this.o.h.esc, zost = (t) => { const s = Math.max(0, Math.ceil((t - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; let H = ''; if (this.dis && this.D) {
-      if (this.nav) H = `<b>${e(this.nav.popis)}</b>${this.nav.zle ? `<span class="zle">${e(this.nav.zle)}</span>` : '<button class="main" data-p="postav">Postaviť cestu</button>'}<button data-p="nic">Zrušiť výber</button>`; else if (this.od !== null) H = `<b>Začiatok: ${e(this.kolaj(this.od))}</b><span>Teraz ťukni na koľaj, kam má vlak ísť.</span><button data-p="nic">Zrušiť výber</button>`; else H = '<span>Celú cestu postavíš ťuknutím na koľaj, odkiaľ vlak ide, a potom na koľaj, kam má ísť. Platí pre vlaky hráčov, automatické vlaky idú podľa poriadku.</span>';
+    if (!this.el) return; const L = this.q('.pc'), e = this.o.h.esc, zost = (t) => { const s = Math.max(0, Math.ceil((t - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; let H = ''; if (this.smie && this.D) {
+      const v = this.vl && (this.AV || []).find((q) => q.T.id === this.vl); if (this.vl && !v) this.vl = 0; const zm = v && this.o.kol.obch.mam.get(this.vl);
+      if (v && !this.nav) H = `<b>${e(v.T.cislo)}, ${e(v.T.z)} › ${e(v.T.ciel)}</b>${!this.o.kol.novy() ? '<span>Koľaj sa mu bude dať zmeniť, keď sa obnoví server premávky.</span>' : zm ? `<span>Pôjde po inej koľaji.</span>${zm.vyp ? '<button data-p="spat">Vrátiť na pôvodnú koľaj</button>' : ''}` : '<span>Ťukni na koľaj, po ktorej má prejsť stanicou.</span>'}<button data-p="nic">Zrušiť výber</button>`;
+      else if (this.nav) H = `<b>${e(this.nav.popis)}</b>${this.nav.zle ? `<span class="zle">${e(this.nav.zle)}</span>` : '<button class="main" data-p="postav">Postaviť cestu</button>'}<button data-p="nic">Zrušiť výber</button>`; else if (this.od !== null) H = `<b>Začiatok: ${e(this.kolaj(this.od))}</b><span>Teraz ťukni na koľaj, kam má vlak ísť.</span><button data-p="nic">Zrušiť výber</button>`; else H = '<span>Celú cestu postavíš ťuknutím na koľaj, odkiaľ vlak ide, a potom na koľaj, kam má ísť. Automatickému vlaku zmeníš koľaj ťuknutím naň.</span>';
       for (const c of this.cesty.C) H += `<button class="cesta" data-p="zrus" data-id="${c.id}">${e(c.popis)}, ${c.vlak ? 'ide po nej vlak' : zost(c.do)} · Zrušiť</button>`;
     } if (H !== this.lH) { this.lH = H; L.innerHTML = H; L.hidden = !H; }
   }
-  postav() { const n = this.nav; if (!n) return; if (!this.o.kol.spoj()) return this.o.h.toast('Server premávky teraz neodpovedá, cesta sa nedá postaviť.', 'bad'); this.vC = null; const zle = this.cesty.postav(n.z, n.popis); if (zle) { n.zle = zle; return this.lista(); } this.od = this.nav = null; this.o.h.snd.click(0.6); this.lista(); this.kresli(); }
+  postav() { const n = this.nav; if (!n) return; if (n.r) { if (!this.o.kol.presmeruj(this.vl, n.r)) this.o.h.toast('Server premávky teraz neodpovedá, koľaj sa nedá zmeniť.', 'bad'); this.nav = null; this.o.h.snd.click(0.6); this.lista(); return this.kresli(); } if (!this.o.kol.spoj()) return this.o.h.toast('Server premávky teraz neodpovedá, cesta sa nedá postaviť.', 'bad'); this.vC = null; const zle = this.cesty.postav(n.z, n.popis); if (zle) { n.zle = zle; return this.lista(); } this.od = this.nav = null; this.o.h.snd.click(0.6); this.lista(); this.kresli(); }
   kresli() {
     if (!this.otvoreny) return; const c = this.cv, w = c.clientWidth, h = c.clientHeight, p = Math.min(2, devicePixelRatio), g = c.getContext('2d', { willReadFrequently: false }); if (c.width !== Math.round(w * p) || c.height !== Math.round(h * p)) { c.width = Math.round(w * p); c.height = Math.round(h * p); } g.setTransform(p, 0, 0, p, 0, 0); g.fillStyle = '#10150f'; g.fillRect(0, 0, w, h); const D = this.D; if (!D) return; g.lineCap = g.lineJoin = 'round'; const stav = new Map(), VL = this.vlaky();
     for (const c of this.cesty.C) for (const [e] of c.z) stav.set(e, '#5ad16a'); for (const v of VL) for (const [e] of v.z) stav.set(e, v.hrac ? '#ff5a45' : '#a8483b'); if (this.nav) for (const [e] of this.nav.z) stav.set(e, this.nav.zle ? '#ff9d3b' : '#4fb3ff'); else if (this.od !== null) stav.set(this.od, '#4fb3ff');
@@ -80,16 +88,28 @@ export class PlanStanice {
     for (const n of D.G) { const [x, y] = this.px(n.q), a = n.sm; g.fillStyle = '#e9ece6'; g.beginPath(); g.moveTo(x + 6 * a, y - 9); g.lineTo(x - 4 * a, y - 13); g.lineTo(x - 4 * a, y - 5); g.closePath(); g.fill(); if (n.ref) text(n.ref, x - 14 * a, y - 11, '', false, 11); }
     box.length = 0;
     // vlaky v skutočnej dĺžke na svojej koľaji
-    const MEN = [], teleso = (B, t, f) => { const P = B.map((q) => this.bod(D, q[0], q[1])).filter((q) => q && Math.abs(q[0]) < R); if (!P.length) return; if (P.length > 1) { g.strokeStyle = '#10150f'; g.lineWidth = 13; ciara(P); g.strokeStyle = f; g.lineWidth = 9; ciara(P); } const [x, y] = this.px(P[P.length >> 1]); if (P.length === 1) { g.fillStyle = f; g.fillRect(x - 14, y - 5, 28, 10); } MEN.push([t, x, y]); };
-    for (const { T, p, q } of this.AV || []) { const B = []; if (!q) B.push([D.N.X(p.x * 1e7), D.N.Z(p.y * 1e7)]); for (let m = 0; q && m <= 8; m++) { let x = q.od + q.L * m / 8; for (const [e, d, l] of q.K) { if (x <= l) { const E = D.N.edges[e], k = Math.max(0, Math.min(1, x / Math.max(1, l))); if (E) { const u = D.N.at(e, (d > 0 ? k : 1 - k) * E.len); B.push([u.x, u.z]); } break; } x -= l; } } teleso(B, T.cislo, (TYP[T.typ] || TYP.Os)[1]); }
+    const MEN = this.MEN = [], teleso = (B, t, f, id) => { const P = B.map((q) => this.bod(D, q[0], q[1])).filter((q) => q && Math.abs(q[0]) < R); if (!P.length) return; if (P.length > 1) { g.strokeStyle = '#10150f'; g.lineWidth = 13; ciara(P); g.strokeStyle = f; g.lineWidth = 9; ciara(P); } const [x, y] = this.px(P[P.length >> 1]); if (P.length === 1) { g.fillStyle = f; g.fillRect(x - 14, y - 5, 28, 10); } MEN.push([t, x, y, id]); };
+    for (const { T, p, q } of this.AV || []) { const B = []; if (!q) B.push([D.N.X(p.x * 1e7), D.N.Z(p.y * 1e7)]); for (let m = 0; q && m <= 8; m++) { let x = q.od + q.L * m / 8; for (const [e, d, l] of q.K) { if (x <= l) { const E = D.N.edges[e], k = Math.max(0, Math.min(1, x / Math.max(1, l))); if (E) { const u = D.N.at(e, (d > 0 ? k : 1 - k) * E.len); B.push([u.x, u.z]); } break; } x -= l; } } teleso(B, T.cislo, T.id === this.vl ? '#ffffff' : (TYP[T.typ] || TYP.Os)[1], T.id); }
     for (const q of this.o.hraci) teleso([[D.N.X(q.d.x * 1e7), D.N.Z(q.d.y * 1e7)]], q.id === this.o.cfg.id ? 'Ty' : q.meno, '#ff7a2f');
     for (const [, x, y] of MEN) box.push([x - 20, y - 7, x + 20, y + 7]); for (const [t, x, y] of MEN) { const ty = [y - 19, y + 19, y - 40, y + 40].find((v) => !box.some((q) => x + 28 > q[0] && x - 28 < q[2] && v + 10 > q[1] && v - 10 < q[3])) || y - 19; text(t, x, ty, 'rgba(16,21,15,.92)', true); }
+  }
+  /** stojí pri koľaji e nástupište? */
+  nastupiste(e) {
+    const N = this.D.N, E = N.edges[e]; return this.PL.some((p) => { const P = N.pts(p.p); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10)); for (let q = 0; q < m; q++) { const x = a[0] + (b[0] - a[0]) * q / m, z = a[1] + (b[1] - a[1]) * q / m; for (let k = 1; k < E.n; k++) if (Net.segDist([0, 0, E.x[k - 1], E.z[k - 1], E.x[k], E.z[k]], x, z) < 4) return true; } } return false; });
+  }
+  /** vybranému automatickému vlaku navrhne cestu cez koľaj e */
+  kolajVlaku(e) {
+    const { h, kol } = this.o; if (e < 0) return; if (!kol.novy()) return h.toast('Automatickému vlaku sa koľaj bude dať zmeniť, keď sa obnoví server premávky.'); const V = this.vlaky(), v = this.AV.find((q) => q.T.id === this.vl); if (!v || !v.q) return; if (kol.obch.mam.get(this.vl)) return h.toast('Vlak už má zmenenú koľaj. Najprv ju vráť na pôvodnú.', 'bad');
+    const ja = 'vlak ' + v.T.cislo, r = najdiKolaj(this.D.N, v.q, v.p.stoji, e, (x) => V.some((w) => w.kto !== ja && w.z.some((q) => q[0] === x)) || this.cesty.C.some((c) => c.z.some((q) => q[0] === x))); if (typeof r === 'string') { this.nav = null; h.toast(h.esc(r), 'bad'); this.lista(); return this.kresli(); }
+    const osobny = !['Pn', 'Sl'].includes(v.T.typ), tu = v.T.Z.findIndex((z, i) => z.st === this.st && i >= v.p.i), stoji = osobny && tu >= 0; this.nav = { r, z: r.nove, popis: `${v.T.cislo} › ${this.kolaj(e)}`, zle: stoji && !r.nove.some((q) => this.nastupiste(q[0])) ? 'Vlak tu berie cestujúcich a pri tejto koľaji nie je nástupište.' : '' }; this.lista(); this.kresli();
   }
   /** koľaj najbližšie k miestu na obrazovke */
   pri(X, Y, max) { let b = -1, m = max; for (const k of this.D.K) { let a = null; for (const q of k.P) { const c = q && this.px(q); if (a && c) { const dx = c[0] - a[0], dy = c[1] - a[1], t = Math.max(0, Math.min(1, ((X - a[0]) * dx + (Y - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(a[0] + dx * t - X, a[1] + dy * t - Y); if (d < m) { m = d; b = k.e; } } a = c; } } return b; }
   klik(e) {
     if (!this.D) return; const r = this.cv.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, prst = e.pointerType === 'touch'; let b = null, m = prst ? 22 : 13; for (const v of this.D.V) { const [x, y] = this.px(v.q), d = Math.hypot(x - X, y - Y); if (d < m) { m = d; b = v; } } const { h, kol } = this.o, k = b && this.od === null ? -1 : this.pri(X, Y, prst ? 26 : 16); if (!b && k < 0) return;
-    if (!this.dis) return h.toast('Výhybky v stanici prestavuje výpravca. Zapni si <b>Riadiť premávku</b>.'); this.vC = null;
+    if (!this.dis) return h.toast('Výhybky v stanici prestavuje výpravca. Zapni si <b>Riadiť premávku</b>.'); if (this.ma) return h.toast('Túto stanicu práve riadi iný výpravca.', 'bad'); this.vC = null;
+    if (this.od === null) { const v = (this.MEN || []).find(([, x, y, id]) => id && Math.abs(x - X) < (prst ? 30 : 24) && Math.abs(y - Y) < (prst ? 20 : 11)); if (v) { this.vl = this.vl === v[3] ? 0 : v[3]; this.nav = null; this.lista(); return this.kresli(); } }
+    if (this.vl) return this.kolajVlaku(this.pri(X, Y, prst ? 26 : 16));
     if (k < 0) { if (!kol.spoj()) return h.toast('Server premávky teraz neodpovedá, výhybka sa nedá prestaviť.', 'bad'); const zle = this.cesty.prehod(b.key, b.l[(this.ciel(b) + 1) % b.l.length] >> 1); if (zle) h.toast(h.esc(zle), 'bad'); else h.snd.click(0.5); return; }
     if (this.od === null || this.od === k) { this.od = this.od === k ? null : k; this.nav = null; } else {
       const V = this.vlaky(), z = najdi(this.D.N, this.od, k, (q) => V.some((v) => v.z.some((w) => w[0] === q)) || this.cesty.C.some((c) => c.z.some((w) => w[0] === q))); if (!z) { this.od = k; this.nav = null; h.toast('Medzi týmito koľajami vlak bez zmeny smeru neprejde. Začiatok som presunul sem.', 'bad'); } else { const n = polohy(this.LK, z).length; this.nav = { z, popis: `${this.kolaj(this.od)} › ${this.kolaj(k)}`, n, zle: this.cesty.prekazka(z) }; }
