@@ -172,7 +172,7 @@ function mytn_render() {
 		'hrac'    => mytn_hrac_cfg(),
 		'naj'     => mytn_najlepsi(),
 		'sutaz'   => mytn_sutaz_cfg( get_current_user_id() ),
-		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ) ),
+		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ), 'os' => mytn_vycvik_riadenie( get_current_user_id() ), 'kurz' => mytn_vycvik_nast()['vypr'] ),
 		'server'  => mytn_server_cfg(),
 		'mapy'    => mytn_mapy_url(),
 		'chat'    => mytn_chat_cfg(),

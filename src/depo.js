@@ -13,6 +13,7 @@ import { HM } from './modely/vagony/materialy.js';
 import { postupHtml } from './start.js';
 import { suma } from './misie.js';
 import { zalozky, oVyrobe } from './historia.js';
+import { popis } from './historia-viac.js';
 import { STANICE_S_DEPOM } from './opravy.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { DepoPeso } from './depo-peso.js';
@@ -164,7 +165,7 @@ export class Depo {
   udaje(m, r) {
     const s = r ? m.spec : m.roz || { len: 24.5, mass: 41000, bv: 65 }, R = r ? [s.motor ? ['Naftový motor', cis(s.motor / 1000) + ' kW'] : ['Výkon', cis(s.power / 1000) + ' kW'], ['Ťažná sila', cis(s.force / 1000) + ' kN'], ['Najvyššia rýchlosť', s.vmax + ' km/h'], ['Rýchlobrzda zo ' + Math.min(s.vmax, 100) + ' km/h', 'asi ' + cis(Math.round(draha(s, Math.min(s.vmax, 100)) / 10) * 10) + ' m'], ['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Dĺžka', cis(celkom(s), 1) + ' m']] : [['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Brzdiaca hmotnosť', cis(s.bv ?? s.mass * 0.00065, 1) + ' t'], ['Dĺžka', cis(s.len, 1) + ' m']];
     const { esc, cfg } = this.h, C = cfg.cennik || {}, id = typ(m.id), t = `<table>${[...oVyrobe(id), ...R].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`;
-    return zalozky(id, this.zal, t, esc, (i) => { const q = (C.r || {})[i] ? najdiRusen(i) : (C.v || {})[i] ? VAGONY[i] : null; return q && [q.nazov, !!(C.r || {})[i]]; });
+    return zalozky(id, this.zal, t, esc, (i) => { const q = (C.r || {})[i] ? najdiRusen(i) : (C.v || {})[i] ? VAGONY[i] : null; return q && [q.nazov, !!(C.r || {})[i]]; }, popis(id, m, r));
   }
   /** záložky Údaje, História a Výrobca; ďalšie vozidlo výrobcu sa otvorí v obchode */
   zalKlik() {
