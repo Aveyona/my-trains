@@ -56,8 +56,8 @@ function interier(M) {
   p.box(0.06, 2.07, -3.05, 0.27, 0.13, 0.15, 0xb9bcae).box(0.06, 2.07, -2.973, 0.25, 0.11, 0.006, 0x8f9487).box(0.02, 2.09, -2.968, 0.12, 0.035, 0.004, 0x1b1d1e); for (const x of [0.12, 0.155]) p.rod([x, 2.09, -2.97], [x, 2.09, -2.952], 0.013, 0x1b1d1e, 14); for (let i = 0; i < 6; i++) p.box(-0.04 + i * 0.034, 2.035, -2.966, 0.024, 0.012, 0.006, i ? 0xe4e6e2 : 0xc4261d); p.box(-0.02, 2.0, -3.02, 0.03, 0.05, 0.1, CI).box(0.14, 2.0, -3.02, 0.03, 0.05, 0.1, CI); PR('vysiel', [0.06, 2.07, -2.97], 0.09);
   // pedále: spojka, brzda, plyn; opierka nôh
   for (const [x, w] of [[0.56, 0.08], [0.7, 0.09], [0.85, 0.06]]) p.geo(new THREE.BoxGeometry(w, 0.012, 0.13), CI, new THREE.Matrix4().makeRotationX(0.7).setPosition(x, F + 0.14, -2.86)).rod([x, F + 0.12, -2.89], [x, F + 0.2, -3.05], 0.01, 0x55595b, 7);
-  // ručná brzda: kyvná páka v krabici na stene, vedľa sedadla
-  p.box(1.06, 1.62, -1.98, 0.06, 0.3, 0.1, 0x5d5a50).rod([1.03, 1.68, -1.98], [0.96, 1.5, -2.08], 0.01, CH, 9).rod([0.97, 1.53, -2.065], [0.94, 1.45, -2.11], 0.015, CI, 10); PR('rucka', [0.99, 1.58, -2.03], 0.08);
+  // ručná brzda: kyvná páka v krabici na stene, vedľa sedadla, pred operadlom, aby ju operadlo nezakrylo
+  p.box(1.06, 1.62, -2.44, 0.06, 0.3, 0.1, 0x5d5a50).rod([1.03, 1.68, -2.44], [0.96, 1.5, -2.54], 0.01, CH, 9).rod([0.97, 1.53, -2.525], [0.94, 1.45, -2.57], 0.015, 0xb8352c, 10); PR('rucka', [0.96, 1.51, -2.53], 0.08);
   // sedadlo s vysokým operadlom
   { const x = 0.78, z = -2.28; p.box(x, F + 0.03, z, 0.32, 0.05, 0.32, CI).rod([x, F, z], [x, F + 0.32, z], 0.05, 0x55595b, 12).box(x, F + 0.38, z, 0.44, 0.11, 0.42, SED).rod([x - 0.2, F + 0.38, z - 0.21], [x + 0.2, F + 0.38, z - 0.21], 0.052, SED, 12).box(x, F + 0.74, z + 0.24, 0.4, 0.6, 0.09, SED, 0, 0.13).rod([x - 0.17, F + 1.04, z + 0.285], [x + 0.17, F + 1.04, z + 0.285], 0.045, SED, 12); }
   // ovládanie: ručný plyn vpravo od pultu, vzduchový brzdič vľavo, radiaca páka s reverzáciou na kapote

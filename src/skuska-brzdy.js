@@ -1,7 +1,11 @@
 // Skúška brzdy pred odchodom: vozmajster ukáže „zabrzdiť“, prejde popri vozňoch a skontroluje zabrzdené, potom odbrzdené brzdy a ukáže „brzda v poriadku“.
 // Hodnotí skutočný tlak v brzdových valcoch (jazda.js). Skúška je dobrovoľná: keď sa vlak pohne alebo ju hráč preskočí, vozmajster odstúpi.
+// V náročnej misii sa preskočiť nedá a brzdu ovláda hráč pákou v kabíne, v ľahkej skúška nie je. Pri nakládke príde vozmajster, až keď je hotová.
 import * as THREE from 'three';
 import { POZY } from './clen.js';
+import { dotyk } from './telefon.js';
+import { postup } from './start.js';
+import { Baterka, pri } from './baterka.js';
 
 const v = new THREE.Vector3(), BOK = 2.35, PO = 4, r = Math.random;
 const ruky = (G, a, b, za = 0, zb = 0) => { G.children[4].rotation.set(a, 0, za); G.children[5].rotation.set(b, 0, zb); };
@@ -12,15 +16,20 @@ Object.assign(POZY, {
 });
 
 export class SkuskaBrzdy {
-  /** h = { app, S, snd, lud (Posunovaci), vlak, spec(), loko(), jazda, esc, toast, radio(kto, text), tuk(c), brzda(n), zap() } */
+  /** h = { app, S, snd, lud (Posunovaci), vlak, spec(), loko(), jazda, esc, toast, radio(kto, text), tuk(c), brzda(n), zap() }; spúšťanie rušňa (krúžok, kláves N, nakládka) a obtiažnosť si berie zo src/start.js */
   constructor(h) {
-    this.h = h; this.T = 0; this.f = null; this.ma = 0; this.H = ''; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-skb'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E);
+    this.h = h; this.T = 0; this.f = null; this.ma = 0; this.H = ''; if (postup.s) postup.s.skb = this; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-skb'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E);
     E.addEventListener('click', (e) => { const b = e.target.closest('[data-b]'); if (!b) return; b.blur(); if (b.dataset.b === 'x') { this.ma = 0; this.odstup(); } else { this.h.brzda(b.dataset.b === '1' ? 6 : 0); } });
   }
+  /** obtiažnosť misie alebo '' */
+  get obt() { const o = postup.s && postup.s.h.online(), c = o && o.cp; return (c && c.misia && c.misia.ob) || ''; }
+  get narocna() { return this.obt === 'narocna'; }
+  /** krok na tlačidlo alebo kláves N */
+  urob() { const { S } = this.h, z = this.f === 'zabrzdi' && S.brake < 4, o = this.f === 'odbrzdi' && S.brake >= 0.5; if (!z && !o) return; if (this.narocna) return postup.s.rucne(); this.h.brzda(z ? 6 : 0); }
   get bezi() { return !!this.f && this.f !== 'von'; }
   /** nový vlak alebo pripojené vozne: brzdu treba vyskúšať */
   treba() { this.ma = 1; this.stoj = 0; this.du = 0; }
-  reset() { for (const c of [this.c, this.c2]) if (c) c.zahod(); this.c = this.c2 = null; this.pust(); this.f = null; this.stoj = 0; this.el.hidden = true; this.H = ''; this.panel(); }
+  reset() { for (const c of [this.c, this.c2]) if (c) { c.bat?.zahod(); c.zahod(); } this.c = this.c2 = null; this.pust(); this.f = null; this.stoj = 0; this.el.hidden = true; this.H = ''; this.panel(); }
   /** počas odbrzdenia drží vlak priamočinná brzda rušňa, aby sa na svahu nepohol */
   drz() { const { S } = this.h; if (this.pb === undefined) { this.pb = S.pb || 0; S.pb = Math.max(this.pb, 6); } }
   pust() { if (this.pb !== undefined) { this.h.S.pb = this.pb; this.pb = undefined; } }
@@ -53,8 +62,11 @@ export class SkuskaBrzdy {
   }
   krok(dt) {
     const { S, vlak } = this.h; this.T += dt; const st = Math.abs(S.v) < 0.05; if (!S.run || S.sleduj || S.havaria) { if (this.f) this.reset(); return; }
+    if (this.ma && this.obt === 'lahka') this.ma = 0; if (!this.f && this.ma && postup.s && postup.s.nakl()) { this.stoj = this.du = 0; return; }
     if (this.ma) { this.du = (this.du || 0) + Math.abs(S.v) * dt; if (this.du > 40) this.ma = 0; }
     if (!this.f) { if (!this.ma) return; this.stoj = st && vlak.voz.length && !vlak.car && !vlak.loko?.osob && this.h.zap() ? (this.stoj || 0) + dt : 0; if (this.stoj > 3 && vlak.voz.every((w) => w.G.parent)) this.zacni(); return; }
+    if (this.f !== this.f0) { this.f0 = this.f; this.fT = 0; } this.fT += dt; const nar = this.narocna;
+    if (nar && this.bezi && this.f !== 'dobre' && this.fT < 150 && S.power > 0) { S.power = 0; if (this.T - (this.tP || -9) > 4) { this.tP = this.T; this.h.toast('Najprv dokonči skúšku brzdy.'); } } // keby vozmajster niekde uviazol, po 150 s sa dá odísť
     if (this.f !== 'von' && (Math.abs(S.v) > 0.15 || vlak.voz !== this.V || !this.h.zap())) this.odstup();
     if (this.bezi && this.pb !== undefined && S.power > 0) this.odstup();
     this.t += dt; const P = this.tlaky(), c = this.c, c2 = this.c2;
@@ -63,14 +75,27 @@ export class SkuskaBrzdy {
     else if (this.f === 'odbrzdi') { if (!c.U.length) c.cakaj(1, 'bOdbrzdi', this.smerR()); if (S.brake < 0.5 && P.every((p) => p < 0.25) && this.t > 2) { this.f = 'k2'; this.t = 0; this.obchod(false); if (c2) c2.zrus().cakaj(5, 'bPozera', this.a2).cakaj(900); } }
     else if (this.f === 'k2' && S.brake > 2 && this.t > 1) { this.f = 'odbrzdi'; this.t = 0; c.zrus(); }
     else if (this.f === 'dobre' && this.t > 6) this.odstup();
-    for (const q of [c, c2]) if (q && !q.hotovy) { q.krok(dt, this.T); if (q.akt === 'klepe') { const k = Math.floor((this.T + q.f) * 5 / 6.2832 - 0.25); if (k !== q.kl) { q.kl = k; this.h.tuk(q); } } }
-    if (this.f === 'von') { if ([c, c2].every((q) => !q || q.hotovy)) this.reset(); return; } this.kresli(P);
+    for (const q of [c, c2]) if (q && !q.hotovy) { q.krok(dt, this.T); this.svieti(q); if (q.akt === 'klepe') { const k = Math.floor((this.T + q.f) * 5 / 6.2832 - 0.25); if (k !== q.kl) { q.kl = k; this.h.tuk(q); } } }
+    if (this.f === 'von') { if ([c, c2].every((q) => !q || q.hotovy)) this.reset(); return; } this.kresli(P); const st1 = postup.s; if (st1 && ((this.f === 'zabrzdi' && S.brake < 4) || (this.f === 'odbrzdi' && S.brake >= 0.5))) { if (!st1.r.parentNode) this.h.app.append(st1.r); st1.terc({ prvok: 'brzda', druh: 'skb' }); }
   }
+  /** v noci si vozmajster svieti na brzdu */
+  svieti(q) { const { h } = this, H = h.lud.h; if (!H.noc) return; (q.bat ||= new Baterka(H.scene, H.ces)).krok(q, ...pri(q, [[h.loko(), (h.spec().len || 16) / 2], ...this.V.map((w) => [w.G, w.z.len / 2])]), H.noc()); }
   /** panel spúšťania rušňa sa počas skúšky schová, oba by boli na tom istom mieste */
   panel() { const b = this.bezi; if (b !== this.pn) { this.pn = b; this.h.app.classList.toggle('mt-skuska', b); } }
+  /** okno so stavom: fáza, vozne po jednom, tlaky a na čo skúška čaká */
   kresli(P) {
-    const n = this.V.length, B = (k, t) => `<div class="tl">${t ? `<button type="button" data-b="${k}">${t}</button>` : ''}<button type="button" data-b="x">Preskočiť</button></div>`, z = P.filter((p) => p > 1.3).length, o = P.filter((p) => p < 0.25).length, pr = (k) => `<i><u style="width:${Math.round(k * 20) * 5}%"></u></i>`, { S } = this.h, ko = n > this.n ? ' Koniec vlaku kontroluje druhý vozmajster.' : '';
-    const [k, t] = { zabrzdi: ['1 z 4', `<p>${S.brake >= 4 ? `Brzdy naskakujú: ${z} z ${n} vozňov.` : 'Vozmajster pred rušňom ukazuje „zabrzdiť“. Zabrzdi aspoň na 4.'}</p>${pr(z / n)}${B(1, S.brake >= 4 ? '' : 'Zabrzdiť')}`], k1: ['2 z 4', `<p>${this.oprava ? `Vozeň ${this.chyba + 1} nebrzdí, vozmajster otvára brzdový kohút.` : `Vozmajster kontroluje zabrzdené brzdy.${ko}`} Nechaj zabrzdené.</p>${pr((this.hot || 0) / this.n)}${B()}`], odbrzdi: ['3 z 4', `<p>${S.brake < 0.5 ? `Brzdy povoľujú: ${o} z ${n} vozňov.` : 'Vozmajster žiada odbrzdiť. Vlak zatiaľ drží brzda rušňa.'}</p>${pr(o / n)}${B(0, S.brake < 0.5 ? '' : 'Odbrzdiť')}`], k2: ['4 z 4', `<p>Vozmajster sa vracia a pozerá, či sú všetky vozne odbrzdené.</p>${pr((this.hot || 0) / this.n)}${B()}`], dobre: ['Hotovo', '<p>Zdvihnutá ruka znamená „brzda v poriadku“. Môžeš ísť, keď dostaneš návestidlo.</p>'] }[this.f];
-    this.panel(); const H = `<div class="hl"><b>Skúška brzdy</b><span>${k}</span></div>${t}`; this.el.hidden = false; this.el.dataset.s = this.f === 'dobre' ? 'ok' : this.f === 'zabrzdi' || this.f === 'odbrzdi' ? 'pyta' : ''; if (H !== this.H) { this.H = H; this.el.innerHTML = H; }
+    const { S } = this.h, n = this.V.length, f = this.f, nar = this.narocna, N = dotyk ? '' : ' (N)', B = (k, t) => (nar ? '' : `<div class="tl">${t ? `<button type="button" data-b="${k}">${t}${N}</button>` : ''}<button type="button" data-b="x">Preskočiť</button></div>`), c1 = (x) => x.toFixed(1).replace('.', ',') + ' bar';
+    const FAZY = ['zabrzdi', 'k1', 'odbrzdi', 'k2', 'dobre'], fi = FAZY.indexOf(f), z = P.filter((p) => p > 1.3).length, o = P.filter((p) => p < 0.25).length, w = Math.min(this.i || 0, n - 1), pri = f === 'k1' || f === 'k2', hot = this.hot || 0;
+    // vozne: zvýraznený = vozmajster je pri ňom; farba = brzdí, odbrzdený, práve sa mení
+    const ok = (i) => (f === 'k1' ? i < hot : f === 'k2' ? i < this.n && i >= this.n - hot : f === 'dobre'), vozne = `<div class="skv">${P.map((p, i) => `<i class="${p > 1.3 ? 'b' : p < 0.25 ? 'o' : 'm'}${ok(i) ? ' ok' : ''}${pri && i === w ? ' tu' : ''}"></i>`).join('')}</div>`;
+    const tl = `<p class="skt"><span>Potrubie <b>${c1(S.emerg ? 0 : 5 - S.brake * 0.15)}</b></span><span>Valce vozňov <b>${c1(Math.min(...P))}${Math.max(...P) - Math.min(...P) > 0.15 ? ' až ' + c1(Math.max(...P)) : ''}</b>${f === 'zabrzdi' || f === 'k1' ? ', treba nad 1,3' : ', treba pod 0,3'}</span></p>`;
+    let co = '', robi = '', tlac = B();
+    if (f === 'zabrzdi') { if (S.brake < 4) { robi = dotyk ? 'Zabrzdi označenou pákou aspoň na 4.' : 'Zabrzdi označenou pákou aspoň na 4 (S).'; co = 'Vozmajster čaká, kým zabrzdíš.'; tlac = B(1, 'Zabrzdiť'); } else co = `Brzdy naskakujú, brzdí ${z} z ${n} vozňov. Počkaj.`; }
+    else if (f === 'k1') { co = this.oprava ? `Vozeň ${w + 1} z ${n} nebrzdí, vozmajster otvára brzdový kohút.` : `Vozmajster je pri vozni ${w + 1} z ${n}, ${P[w] > 1.3 ? 'brzdí' : 'nebrzdí'}.${n > this.n ? ` Kontroluje prvé ${this.n}, koniec vlaku druhý vozmajster.` : ''}`; if (S.brake < 3) robi = 'Znova zabrzdi aspoň na 4, vozmajster ešte kontroluje.'; else co += ' Nechaj zabrzdené.'; }
+    else if (f === 'odbrzdi') { if (S.brake >= 0.5) { robi = dotyk ? 'Odbrzdi, daj označenú páku na nulu.' : 'Odbrzdi, daj označenú páku na nulu (W).'; co = 'Vozmajster čaká, kým odbrzdíš. Vlak drží brzda rušňa.'; tlac = B(0, 'Odbrzdiť'); } else co = `Brzdy povoľujú, odbrzdených ${o} z ${n} vozňov. Počkaj.`; }
+    else if (f === 'k2') co = `Vozmajster sa vracia, je pri vozni ${w + 1} z ${n}, ${P[w] < 0.25 ? 'odbrzdený' : 'ešte brzdí'}.`;
+    else { co = 'Vozmajster dvíha ruku: môžeš ísť, keď dostaneš návestidlo.'; tlac = ''; }
+    this.panel(); const H = `<div class="hl"><b>${f === 'dobre' ? 'Brzda v poriadku' : 'Skúška brzdy'}</b><span>${f === 'dobre' ? 'hotovo' : fi + 1 + ' z 4'}</span></div><ol class="skf">${['Zabrzdenie', 'Kontrola', 'Odbrzdenie', 'Kontrola'].map((t, i) => `<li class="${i < fi ? 'ok' : i === fi ? 'teraz' : ''}">${t}</li>`).join('')}</ol>${robi ? `<p class="skr">${robi}</p>` : ''}<p>${co}</p>${vozne}${f === 'dobre' ? '' : tl}${tlac}`;
+    this.el.hidden = false; this.el.dataset.s = f === 'dobre' ? 'ok' : robi ? 'pyta' : ''; if (H !== this.H) { this.H = H; this.el.innerHTML = H; }
   }
 }

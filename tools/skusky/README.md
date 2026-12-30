@@ -46,6 +46,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `narocna.mjs 350 /tmp/obr medzernik`: skutočné stlačenia klávesnice a myši: čo potvrdí bdelosť, čo nie, rýchlobrzda, písanie do poľa, zamknuté riadenie premávky a pripravený rušeň vo voľnej jazde.
 - `riadenie.php`: server pustí riadiť premávku len hráča s dosť XP alebo správcu, zásah iného nezapíše.
 - `narocna.mjs 350 /tmp/obr variacie`: variácie misií (`src/variacie.js`), 40 prijatí po sebe, či sa tá istá nezopakuje. `misie-admin.mjs /tmp/admin.png`: úprava variácií v administrácii. Údaje a odmeny kontroluje `kroky.php`.
+- `narocna.mjs 350 /tmp/obr baterka`: baterka vozmajstra (`src/baterka.js`) pri skúške brzdy, v noci svieti a cez deň nie. Uloží päť snímok: znamenie z rušňa, pri brzde, pohľad ako v zrkadle, chôdza a deň.
 - `narocna.mjs ID /tmp/obr bdelost|start|poruchy`: časti náročnej misie. Kontrolka bdelosti (aj snímky), štart kľúčom bez preskočenia, žreb porúch podľa opotrebenia.
 - `vyber.mjs /tmp/obr`: obrazovka Jazda online (`src/jo.js`, `src/jo-mapa.js`) na počítači a telefóne: výber v zozname a na mape, zamknutá misia, obtiažnosť, všetky druhy jazdy, obsadená stanica. Asi 2 minúty, snímky uloží do priečinka.
 ## Príprava zvukov
@@ -64,3 +65,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `motor.mjs [rušeň] [FPS] [sekúnd] [rušeň pred ním]`: čo počas jazdy vypne motor. Vypíše každú zmenu motora a ťahu s miestom v kóde. S `NAOZAJ=1` beží hra v skutočnom čase aj s kreslením, bez grafickej karty má asi 1 FPS, a vypíše aj kroky so záporným časom. Tak sa našla chyba, pri ktorej po zaseknutí obrazu zhasol motor.
 
 `rozjazd.mjs [rušne] [priečinok]`: nápoveda k rozjazdu (`src/rozjazd.js`). Vypne a zabrzdí na rušni naraz všetko a rozbehne ho len podľa nápovedy. Overí aj, že nápoveda mlčí pri zámernom státí a v náročnej misii nič neurobí za hráča. `MOBIL=1` skúša dotykový telefón.
+
+`skuska-brzdy.mjs [rušne] [priečinok]`: skúška brzdy v troch obtiažnostiach. Overí, že jej stav vidno aj pri poslednom kroku spúšťania, že nezačne uprostred nakládky a že prejde celá. `MOBIL=1` skúša dotykový telefón. Asi minúta a štvrť na rušeň.
+
+`oznacenie.mjs [vsetky alebo rušne] [začiatok názvu obrázkov]`: či krúžok v každom kroku spúšťania ukazuje na správny prvok kabíny na oboch stanovištiach, či ho klik splní a či žiadny krok nevisí. Nakreslí aj výrezy kabíny na kontrolu okom.

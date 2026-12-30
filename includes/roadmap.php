@@ -66,6 +66,9 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.541.0', '30. 12. 2026', 'Skúška brzdy ukazuje stav, tlaky a pri ktorom vozni je vozmajster, a príde až po nakládke. V náročnej misii robíš každý krok sám v kabíne, v normálnej stačí N alebo Preskočiť, v ľahkej skúška nie je. Krúžok ukazuje na správny prvok vo všetkých kabínach.' ),
+		array( '0.540.0', '30. 12. 2026', 'Posledný krok spúšťania rušňa sa splní, len čo sa vlak pohne. Pri nakládke po častiach už neostane visieť.' ),
+		array( '0.539.0', '30. 12. 2026', 'Nová obrazovka Jazda online: zoznam jázd, vlakový príkaz a mapa s trasou. Jazdu vyberieš v zozname aj klikom na mape. Na telefóne je najprv zoznam.' ),
 		array( '0.538.0', '30. 12. 2026', 'Riadenie premávky sa odomkne od 5 000 XP, karta v menu ukazuje, koľko ti chýba. Medzerník už nie je rýchlobrzda v žiadnej jazde, tá je len na X.' ),
 		array( '0.537.0', '30. 12. 2026', 'V náročnej misii potvrdíš bdelosť medzerníkom alebo každým úkonom na rušni, rýchlobrzda je na X. Vo voľnej jazde je rušeň hneď pripravený na odchod. Spúšťanie krok za krokom si zapneš v nastaveniach, v náročnej misii ostáva.' ),
 		array( '0.536.0', '30. 12. 2026', 'Zvláštne misie s viacerými úlohami prebehnú zakaždým inak. Menia sa postavy, úlohy, ich poradie aj záver, niekedy druh vlaku a počasie.' ),
