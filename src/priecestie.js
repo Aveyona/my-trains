@@ -1,6 +1,7 @@
 // Priecestie: stĺpik s krížom a výstražníkom, pohon závory, rameno a skriňa podľa slovenských priecestí.
 // Miestna sústava stĺpika: +z hľadí na prichádzajúceho vodiča, cesta je vľavo od neho (−x), y = 0 je povrch cesty.
 import * as THREE from 'three';
+import { kolajnica } from './uzke.js';
 import { Builder } from './build.js';
 import { ROADS, sirka } from './paint.js';
 import { MEADOW } from './nature.js';
@@ -53,10 +54,16 @@ export function skupiny(L, net) {
   return O;
 }
 const POD = 0.02, ROV = 2, NAJ = 12, mäk = (t) => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t)); // povrch 2 cm pod temenom koľajnice, rovina pri koľaji, dĺžka nájazdu
+/** výška nakresleného terénu: na zlomoch svahu sú jeho trojuholníky vyššie než hladko dopočítaná výška a presvitali by cez vozovku */
+const teren = (land, x, z) => {
+  const y = land.y(x, z, null), C = 200, cx = Math.floor(x / C), cz = Math.floor(z / C), c = y === null || !land.ch ? null : land.ch.get(cx + ',' + cz); if (!c || !c.g) return y;
+  const u = (x - cx * C) / c.st, v = (z - cz * C) / c.st, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, g = c.g, m = c.m, k = (j + 1) * m + i + 1, A = g[k], B = g[k + 1], D = g[k + m], E = g[k + m + 1];
+  return Math.max(y, (i + j) & 1 ? (a + b <= 1 ? A + (B - A) * a + (D - A) * b : E + (D - E) * (1 - a) + (B - E) * (1 - b)) : a > b ? A + (B - A) * a + (E - B) * b : A + (D - A) * b + (E - D) * a);
+};
 /** [výška cesty, vzdialenosť od krajnej koľaje (medzi koľajami 0), temeno koľaje]: pri koľaji rovina, potom plynule do terénu */
 export function povrch(m, land, x, z) {
   let a = null, b = null; for (const q of m) { const dx = x - q.x, dz = z - q.z, h = dx * q.n[0] + dz * q.n[1], y = q.y + q.sl * (dx * q.t[0] + dz * q.t[1]); if (h >= 0 && (!a || h < a[0])) a = [h, y]; if (h < 0 && (!b || h > b[0])) b = [h, y]; }
-  if (a && b) { const y = a[1] + (b[1] - a[1]) * a[0] / (a[0] - b[0]); return [y - POD, 0, y]; } const c = a || b, h = Math.abs(c[0]), t = land && land.t ? land.y(x, z, null) : null, k = t === null ? c[1] - 0.8 : t + 0.035; return [Math.max(k, c[1] - POD + (k - c[1] + POD) * mäk((h - ROV) / NAJ)), h, c[1]];
+  if (a && b) { const y = a[1] + (b[1] - a[1]) * a[0] / (a[0] - b[0]); return [y - POD, 0, y]; } const c = a || b, h = Math.abs(c[0]), t = land && land.t ? teren(land, x, z) : null, k = t === null ? c[1] - 0.8 : t + 0.035; return [Math.max(k, c[1] - POD + (k - c[1] + POD) * mäk((h - ROV) / NAJ)), h, c[1]];
 }
 
 /** vozovky priecestí: jedna súvislá plocha cez všetky koľaje, presne po ceste z mapy, na koncoch sa stratí v namaľovanej ceste */
@@ -91,14 +98,15 @@ export class Vozovky {
     const ox = Math.round(g.x), oz = Math.round(g.z), zem = c === 'track' || !!m[0].track, AS = zem ? 0x84745a : { tertiary: 0x666665, secondary: 0x626263, primary: 0x5e5f61, minor: 0x6d6c69, service: 0x787570 }[c] || 0x6a6967, W = w / 2, C1 = new THREE.Color();
     const siet = () => ({ p: [], c: [], i: [] }), A0 = siet(), B0 = siet(), K0 = siet(), vr = (T, x, y, z, col, a) => { C1.set(col); T.p.push(x - ox, y, z - oz); T.c.push(C1.r, C1.g, C1.b, a); return T.p.length / 3 - 1; }, alfa = (h) => 1 - mäk((h - (kon - 5)) / 4);
     // plocha: priečne rezy po 0,6 m, krajnica klesá do lôžka alebo terénu
-    const N = Math.ceil((s1 - s0) / 0.6), LT = [[-W - 1.7, 3], [-W - 0.55, 2], [-W - 0.1, 1], [-W * 0.5, 0], [0, 0], [W * 0.5, 0], [W + 0.1, 1], [W + 0.55, 2], [W + 1.7, 3]]; for (let i = 0; i <= N; i++) { if (i % 4 === 3) yield; const q = os(s0 + (s1 - s0) * i / N); LT.forEach(([l, d], j) => { const x = q[0] + q[2] * l, z = q[1] + q[3] * l, [y, h, yr] = povrch(m, land, x, z), t = land && land.t ? land.y(x, z, null) ?? yr - 0.8 : yr - 0.8, dole = h < 5 ? yr - 0.5 + (t - 0.05 - yr + 0.5) * mäk((h - 2.4) / 2.6) : t - 0.05; const k = vr(A0, x, d === 3 ? Math.min(y - 0.02, dole) : d === 2 ? y - 0.03 : y, z, d >= 2 ? 0x80795f : AS, d === 3 ? 1 - mäk((h - 2.4) / 3) : alfa(h)); if (i && j) A0.i.push(k, k - LT.length, k - 1, k - 1, k - LT.length, k - LT.length - 1); }); }
+    const N = Math.ceil((s1 - s0) / 0.6), LT = [[-W - 1.7, 3], [-W - 0.55, 2], [-W - 0.1, 1], [-W * 0.75, 0], [-W * 0.5, 0], [-W * 0.25, 0], [0, 0], [W * 0.25, 0], [W * 0.5, 0], [W * 0.75, 0], [W + 0.1, 1], [W + 0.55, 2], [W + 1.7, 3]]; for (let i = 0; i <= N; i++) { if (i % 4 === 3) yield; const q = os(s0 + (s1 - s0) * i / N); LT.forEach(([l, d], j) => { const x = q[0] + q[2] * l, z = q[1] + q[3] * l, [y, h, yr] = povrch(m, land, x, z), t = land && land.t ? land.y(x, z, null) ?? yr - 0.8 : yr - 0.8, dole = h < 5 ? yr - 0.5 + (t - 0.05 - yr + 0.5) * mäk((h - 2.4) / 2.6) : t - 0.05; const k = vr(A0, x, d === 3 ? Math.min(y - 0.02, dole) : d === 2 ? y - 0.03 : y, z, d >= 2 ? 0x80795f : AS, d === 3 ? 1 - mäk((h - 2.4) / 3) : alfa(h)); if (i && j) A0.i.push(k, k - LT.length, k - 1, k - 1, k - LT.length, k - LT.length - 1); }); }
     const pas = (a, b, l0, l1, col, dy = 0.008, al = 1) => { const n = Math.max(1, Math.ceil((b - a) / 0.6)); for (let i = 0; i <= n; i++) { const q = os(a + (b - a) * i / n); for (const l of [l0, l1]) { const x = q[0] + q[2] * l, z = q[1] + q[3] * l, [y, h] = povrch(m, land, x, z), k = vr(B0, x, y + dy, z, col, al * alfa(h)); if (i && l === l1) B0.i.push(k, k - 2, k - 1, k - 1, k - 2, k - 3); } } };
     // pri každej koľaji panely a žliabky popri koľajniciach; konce presne po okraji cesty
     const bok = (x, z) => { let d = 1e9, r = 0; for (let i = 1; i < P.length; i++) { const dx = P[i][0] - P[i - 1][0], dz = P[i][1] - P[i - 1][1], l = Math.hypot(dx, dz) || 1e-9, k = Math.max(0, Math.min(1, ((x - P[i - 1][0]) * dx + (z - P[i - 1][1]) * dz) / (l * l))), D = Math.hypot(P[i - 1][0] + dx * k - x, P[i - 1][1] + dz * k - z); if (D < d) { d = D; r = D; } } return r; };
     for (const q of m) { yield; const E = net.edges[q.e], na = (t, d) => { const p = net.at(q.e, Math.max(0, Math.min(E.len, q.s + t))); return [p.x - p.tz * d, p.z + p.tx * d]; }, roz = (d, W1) => { let a = null, b = null; for (let t = -13; t <= 13; t += 0.08) { const p = na(t, d); if (bok(p[0], p[1]) < W1) { if (a === null) a = t; b = t; } } return a === null ? null : [a, b]; }, RZ = new Map(), rozP = (d, W1) => { const k = d + '|' + W1; let v = RZ.get(k); if (v === undefined) RZ.set(k, (v = roz(d, W1))); return v; };
       const pruh = (d0, d1, col, dy, W1 = W + 0.08, T = B0) => { const a = rozP(d0, W1), b = rozP(d1, W1); if (!a || !b) return; const n = Math.max(1, Math.ceil((a[1] - a[0]) / 1)); for (let i = 0; i <= n; i++) for (const [d, r] of [[d0, a], [d1, b]]) { const t = r[0] + (r[1] - r[0]) * i / n, p = na(t, d), k = vr(T, p[0], net.y(q.e, Math.max(0, Math.min(E.len, q.s + t))) - POD + dy, p[1], col, 1); if (i && d === d1) T.i.push(k, k - 1, k - 2, k - 1, k - 3, k - 2); } };
-      if (!zem) { const G = 0x575756; pruh(-0.655, 0.655, G, 0.003); yield; pruh(0.815, 1.5, G, 0.003); pruh(-1.5, -0.815, G, 0.003); for (const d of [-1.5, 1.5]) { yield; pruh(d - 0.012, d + 0.012, 0x3a3937, 0.005); } }
-      for (const s of [-1, 1]) for (const [a, b] of [[0.63, 0.722], [0.786, 0.865]]) { yield; pruh(Math.min(s * a, s * b), Math.max(s * a, s * b), 0x2a1810, 0.008, W + 0.3, K0); } }
+      const [ko, hl] = kolajnica(E.rz), von = ko + 0.746; // stred koľajnice podľa rozchodu
+      if (!zem) { const G = 0x575756; pruh(0.099 - ko, ko - 0.099, G, 0.003); yield; pruh(ko + 0.061, von, G, 0.003); pruh(-von, -ko - 0.061, G, 0.003); for (const d of [-von, von]) { yield; pruh(d - 0.012, d + 0.012, 0x3a3937, 0.005); } }
+      for (const s of [-1, 1]) for (const [a, b] of [[ko - 0.124, ko - hl], [ko + hl, ko + 0.111]]) { yield; pruh(Math.min(s * a, s * b), Math.max(s * a, s * b), 0x2a1810, 0.008, W + 0.3, K0); } }
     yield; if (!zem && w >= 5) { const hl = w >= 6.5, a = s0, b = s1; for (const e of [-1, 1]) { pas(a, b, e * (W - 0.35) - 0.09, e * (W - 0.35) + 0.09, 0xc9c8c0, 0.01); yield; } // krajné čiary nadväzujú na namaľované
       const kr = (d) => { let s = sg; while (s > s0 && s < s1) { const p = bod(s); if (povrch(m, null, p[0], p[1])[1] > ROV) break; s += d * 0.25; } return s; }, off = Math.max(...m.map((q) => odstup(w, Math.abs(q.n[0] * q.u[0] + q.n[1] * q.u[1]), -q.n[0] * q.u[1] + q.n[1] * q.u[0]))); if (hl) for (const d of [-1, 1]) { const k = kr(d); pas(Math.min(k, d < 0 ? s0 : s1), Math.max(k, d < 0 ? s0 : s1), -0.07, 0.07, 0xd8d7cf, 0.01); }
       if (m.some((q) => q.bar)) for (const d of [-1, 1]) { let kk = sg; const N2 = m.map((q) => { let b1 = 1e9, s9 = sg; for (let s = s0; s <= s1; s += 0.25) { const p = bod(s), D = Math.hypot(p[0] - q.x, p[1] - q.z); if (D < b1) { b1 = D; s9 = s; } } return s9; }); kk = (d < 0 ? Math.min(...N2) : Math.max(...N2)) + d * (off + 0.9); const l = d < 0 ? [0.15, W - 0.5] : [-W + 0.5, -0.15]; pas(Math.min(kk, kk + d * 0.4), Math.max(kk, kk + d * 0.4), l[0], l[1], 0xdedcd4, 0.012); } } // čiara, pred ktorou auto zastane
