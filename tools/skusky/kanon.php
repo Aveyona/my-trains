@@ -15,14 +15,16 @@ mytn_garaz_install();
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INT, meta_key TEXT, meta_value TEXT)' );
 $VEZ = fn( $u, $k, $cas ) => $wpdb->insert( 'wp_usermeta', array( 'user_id' => $u, 'meta_key' => 'mytn_vezie', 'meta_value' => json_encode( array( 'k' => $k, 'spr' => 0, 'pes' => null, 'cas' => $cas ) ) ) );
 foreach ( array( 1, 2, 3 ) as $u ) {
-	$wpdb->insert( 'wp_mytn_profil', array( 'user_id' => $u, 'xp' => 0, 'peniaze' => 900, 'km' => 0, 'misie' => 0, 'druhy' => '{}' ) );
+	$wpdb->insert( 'wp_mytn_profil', array( 'user_id' => $u, 'xp' => 0, 'peniaze' => 40100, 'km' => 0, 'misie' => 0, 'druhy' => '{}' ) );
 }
 $t = fn( $r ) => is_wp_error( $r ) ? $r->get_error_message() : $r;
-over( 'bez vlaku nie sú náboje', array( 0, null, 'Náboje sa dajú kúpiť, až keď máš pancierový vlak.' ), array( mytn_kanon_naboje( 1 ), mytn_kanon_stav( 1 ), $t( mytn_kanon_kup( 1, 400 ) ) ) );
+over( 'bez vlaku nie sú náboje', array( 0, null, 'Náboje sa dajú kúpiť, až keď máš pancierový vlak.' ), array( mytn_kanon_naboje( 1 ), mytn_kanon_stav( 1 ), $t( mytn_kanon_kup( 1, 20000 ) ) ) );
 $wpdb->insert( 'wp_mytn_garaz', array( 'user_id' => 1, 'rusen' => 0, 'typ' => 'HTA', 'cena' => 0, 'cas' => 1, 'data' => '{}' ) );
 over( 'prvých desať zadarmo', 10, mytn_kanon_stav( 1 )['naboje'] );
+over( 'desať nábojov stojí 20 000 €', array( 10, 20000 ), array( mytn_kanon_stav( 1 )['balenie'], mytn_kanon_stav( 1 )['cena'] ) );
+over( 'cvičný výstrel server nepozná, zásah bez výstrelu neplatí', 'Bez výstrelu niet zásahu.', $t( mytn_kanon_zasah( 1, $T ) ) );
 over( 'zlá cena', 'Cena sa medzitým zmenila, obnov stránku.', $t( mytn_kanon_kup( 1, 300 ) ) );
-over( 'dve balenia, na tretie nie sú peniaze', array( 20, 30, 'Na účte nemáš dosť peňazí.' ), array( mytn_kanon_kup( 1, 400 ), mytn_kanon_kup( 1, 400 ), $t( mytn_kanon_kup( 1, 400 ) ) ) );
+over( 'dve balenia, na tretie nie sú peniaze', array( 20, 30, 'Na účte nemáš dosť peňazí.' ), array( mytn_kanon_kup( 1, 20000 ), mytn_kanon_kup( 1, 20000 ), $t( mytn_kanon_kup( 1, 20000 ) ) ) );
 over( 'peniaze strhnuté', 100, (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 1' ) );
 over( 'bez trate sa náboj minie, zásah neplatí', array( 29, 'Bez výstrelu niet zásahu.' ), array( mytn_kanon_vystrel( 1, array(), $T )['naboje'], $t( mytn_kanon_zasah( 1, $T ) ) ) );
 over( 'nabíjanie', 'Kanón sa ešte nabíja.', $t( mytn_kanon_vystrel( 1, array(), $T + 1000 ) ) );
