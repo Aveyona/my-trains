@@ -51,14 +51,14 @@ for (const g of [A, B]) await g.evaluate(() => { const q = [...document.querySel
 const kolko = () => +(php('echo mytn_kuric_kolko(2);')); const k0 = kolko(); const dva = await B.evaluate(() => Promise.all([1, 2, 3].map(() => MYTN.online.api({ akcia: 'kurpriloz' }).then((q) => q.spol.kur, (e) => e.message)))); ok('tri priloženia naraz pridajú najviac jedno', kolko() - k0 === 1, [k0, kolko(), dva]);
 ok('Karči sám sebe prikladať nemôže', /prikladá Domino/.test(await A.evaluate(() => MYTN.online.api({ akcia: 'kurpriloz' }).then(() => 'prešlo', (e) => e.message))));
 sql("UPDATE wp_mytn_misie SET start = start - 7200000 WHERE user_id = 2 AND stav = 'ide'"); const T = Date.now(), prace = []; let s = {}, prik = 0, vid = 0, min = 100;
-while (!s.hot && Date.now() - T < 900000) {
+while (!P['2hotovo'] && Date.now() - T < 900000) { // aj posledná úloha v cieli
   s = await A.evaluate(() => JAZDA(8)); await sync(A); await sync(B); const k = await A.evaluate(() => MYTN.online.cp ? MYTN.online.poza().kot : 0); if (k) min = Math.min(min, k[1]); if (await A.evaluate(() => MYTN.PARA.prik > 0)) vid++;
   await B.evaluate(() => { for (let i = 0; i < 20; i++) MYTN.step(0.05); }); const v = await volby(); const c = await B.evaluate(() => { const O = [...document.querySelectorAll('.mt-volby button')].filter((q) => !/postup/i.test(q.textContent)), q = O[0]; if (!q) return ''; const t = q.textContent; q.click(); return t; });
   if (/Priložiť drevo/.test(c) && /medzi|Kurič tlak/.test(v)) prik++; else if (c && !prace.includes(c)) { prace.push(c); console.log(Math.round(performance.now() / 1000) + ' s', '  Domino:', v.slice(0, 200)); if (prace.length === 1) await foto(B, '2-praca'); } await B.waitForTimeout(150);
 }
 ok('vlak došiel do Čierneho Balogu', s.hot, s); ok('Domino prikladal a kotol vodiča to urobil', prik > 0 && kolko() > k0 + 1 && vid > 0, { prikladal: prik, server: kolko() - k0, kotol: vid, najmensiOhen: min }); ok('Domino mal prácu na zastávkach', prace.length > 0, prace);
 for (let i = 0; i < 60 && !P['2hotovo']; i++) { await A.evaluate(() => { for (let k = 0; k < 20; k++) MYTN.step(0.05); }); await A.waitForTimeout(500); }
-const r = P['2hotovo'] || {}, e1 = E0(); ok('odmena Karčiho', r.peniaze > 0 && e1[0][1] - e0[0][1] >= r.peniaze + (r.spol ? r.spol.eur : 1e9), { eur: r.peniaze, xp: r.xp, spol: r.spol, sprava: r.message }); ok('Domino dostal odmenu tiež', e1[1][1] > e0[1][1] && e1[1][2] > e0[1][2], [e0, e1]);
+const r = P['2hotovo'] || {}, e1 = E0(); ok('Domino urobil všetky úlohy', r.spol && r.spol.podiel === 100, r.spol); ok('odmena Karčiho', r.peniaze > 0 && e1[0][1] - e0[0][1] >= r.peniaze + (r.spol ? r.spol.eur : 1e9), { eur: r.peniaze, xp: r.xp, spol: r.spol, sprava: r.message }); ok('Domino dostal odmenu tiež', e1[1][1] > e0[1][1] && e1[1][2] > e0[1][2], [e0, e1]);
 ok('misia je splnená obom', php('echo wp_json_encode(array(mytn_karci_stav(2)["s"],mytn_karci_stav(3)["s"]));') === '[["hkarci1"],["hkarci1"]]', php('echo wp_json_encode(array(mytn_karci_stav(2),mytn_karci_stav(3)));'));
 await sync(B); await pockaj(B, () => false, 6); console.log('panel B:', await panel(B), '|', await toast(B)); await foto(A, '3-karta'); await foto(B, '4-koniec');
 console.log(zle ? 'chýb: ' + zle : 'bez chýb'); await b.close(); process.exit(zle ? 1 : 0);
