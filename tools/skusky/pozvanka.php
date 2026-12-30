@@ -1,5 +1,5 @@
 <?php
-/** Pozvánka do misie pre dvoch na kóde servera: kto je v hre (aj v menu), prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku a strop odmeny. php tools/skusky/pozvanka.php, pár sekúnd. */
+/** Pozvánka do misie pre dvoch na kóde servera: kto je v hre (aj v menu), prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu. php tools/skusky/pozvanka.php, pár sekúnd. */
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
 class WP_REST_Response { public $data; function __construct( $d ) { $this->data = $d; } function header() {} }
 require __DIR__ . '/server-zaklad.php';
@@ -39,8 +39,9 @@ over( 'pomocník, ktorý misiu už splnil, dostal svoju polovicu', true, is_arra
 over( 'kto pozval, ju dnes už znova nevedie', array(), $ponuka( 1 ) );
 $r = $pozvi( 1, 2, 1 ); over( 'pozvaný ako vodič má misiu znova', array( 1, array( 'hkarci1' ) ), array( $r[1]['spol']['vediem'] ?? $r, array_column( $r[1]['hlavne'] ?? array(), 'id' ) ) );
 over( 'aj medzi príbehmi staníc', true, (bool) array_filter( $ako( 2, fn() => mytn_misie_stanic_cfg( 2 ) ), fn( $q ) => 'hkarci1' === $q['id'] && ! str_contains( $q['pod'], 'už splnil' ) ) );
-$pr = array( mytn_profil( 1 )['peniaze'], mytn_profil( 2 )['peniaze'] ); $r = $hraj( 2, 1 ); $prvy = mytn_profil( 1 )['peniaze'] - $pr[0]; over( 'opakovaná jazda sa dokončí, vodič za ňu druhýkrát peniaze nedostane', array( true, true ), array( is_array( $r ), ( $r['peniaze'] ?? -1 ) < $jedna * 0.2 ) );
+$pr = array( mytn_profil( 1 )['peniaze'], mytn_profil( 2 )['peniaze'] ); $r = $hraj( 2, 1 ); $prvy = mytn_profil( 1 )['peniaze'] - $pr[0]; over( 'opakovaná jazda dá vodičovi celú odmenu znova', true, is_array( $r ) && $r['peniaze'] >= $jedna * 0.9 );
 over( 'pomocník dostal polovicu, ako pomocník ju ešte nemal', true, $prvy > 1000 );
-$pr = array( mytn_profil( 1 )['peniaze'], mytn_profil( 2 )['peniaze'] ); $r = $hraj( 2, 1 ); over( 'ďalšie opakovanie už nedá nič ani jednému', array( true, true, true ), array( is_array( $r ), mytn_profil( 1 )['peniaze'] - $pr[0] < 100, mytn_profil( 2 )['peniaze'] - $pr[1] - array_sum( array_column( $r['vyzvy'] ?? array(), 'eur' ) ) < 100 ) ); // denná výzva sa vypláca zvlášť
+$r = $hraj( 2, 1 ); over( 'ďalšie opakovanie tiež, vodičovi aj pomocníkovi', array( true, $prvy ), array( is_array( $r ) && $r['peniaze'] >= $jedna * 0.9, $r['spol']['jeho'] ?? 0 ) );
+$pr = mytn_profil( 2 )['peniaze']; $mid = (int) $wpdb->get_var( "SELECT MAX(id) FROM wp_mytn_misie WHERE user_id = 2 AND stav = 'hotova'" ); $ako( 2, fn() => mytn_misia_rest( new WP_REST_Request( array( 'akcia' => 'hotovo', 'id' => $mid, 'hod' => array() ) ) ) ); over( 'tá istá jazda sa druhýkrát nevyplatí', 0, mytn_profil( 2 )['peniaze'] - $pr );
 $spol( 1, array( 'akcia' => 'spolkoniec' ) ); over( 'po skončení dvojice misia znova čaká do zajtra', array(), $ponuka( 2 ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko sedí\n"; exit( $zle ? 1 : 0 );

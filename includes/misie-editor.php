@@ -416,7 +416,7 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 		return $zl( $pre );
 	}
 	if ( ! mytn_hlavna_volna( $m, mytn_hlavne_hotove( $uid )[ $id ] ?? 0 ) ) {
-		if ( mytn_spol_znova( $uid, (int) round( microtime( true ) * 1000 ) ) ) { // pozvali ho: ide znova, odmena je za deň len raz
+		if ( mytn_spol_znova( $uid, (int) round( microtime( true ) * 1000 ) ) ) { // pozvali ho: ide znova za celú odmenu
 			return array( 'op' => 1 ) + $m;
 		}
 		return $zl( 'raz' === $m['opak'] ? 'Túto misiu si už splnil.' : 'Túto misiu si dnes už splnil, skús ju zajtra.' );
