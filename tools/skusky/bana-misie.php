@@ -44,4 +44,12 @@ delete_user_meta( 1, 'mytn_spol' ); delete_user_meta( 2, 'mytn_spol' ); $r = $A(
 for ( $k = 1; $k < 6; $k++ ) { $T += 4000; $A( 1, array( 'akcia' => 'bmkrok', 'k' => $k ) ); } $T += 600000; $r = $A( 1, array( 'akcia' => 'bmkrok', 'k' => 6 ) )['hotovo'];
 over( 'odmena a nový vlak v ponuke', array( 12000, true ), array( $r['eur'], in_array( 'hzlato7', array_column( $r['hlavne'], 'id' ), true ) ) ); over( 'nočný vlak je otvorený', '', apply_filters( 'mytn_misia_preco', '', 1, 'hzlato7' ) );
 mytn_zlato_dukat( 1, 'hzlato7', $T ); over( 'odznak s dukátom', true, in_array( 'dukat', mytn_profil( 1 )['odznaky'], true ) );
+// Hodruša a Pezinok: každá baňa má svoje misie a svojho majiteľa
+over( 'majiteľ Kremnice nemá misie Hodruše', true, str_contains( $A( 1, array( 'akcia' => 'bmzac', 'id' => 'spad' ) ), 'Tichý permoník' ) );
+$wpdb->query( "INSERT INTO wp_mytn_bane (bana, user_id, plat, cas, od) VALUES ('hodrusa', 3, 900000, 1, 1)" ); $c = $A( 3, array( 'akcia' => 'bmcfg' ) )['bm']; $v = array_values( array_filter( $c['m'], fn( $m ) => '' === $m['zam'] ) );
+over( 'ponuka majiteľa Hodruše', array( 1, array( 'spad', 'smena', 'metrov' ), array( 'Hodruša, baňa' ) ), array( $c['ma'], array_column( $v, 'id' ), array_values( array_unique( array_column( $v, 'st' ) ) ) ) );
+$r = $A( 3, array( 'akcia' => 'bmzac', 'id' => 'spad' ) ); for ( $k = 1; $k < 5; $k++ ) { $T += 4000; $A( 3, array( 'akcia' => 'bmkrok', 'k' => $k ) ); } $T += 300000; over( 'odmena za Dlhý spád', array( 5000, 400 ), array_values( array_intersect_key( $A( 3, array( 'akcia' => 'bmkrok', 'k' => 5 ) )['hotovo'], array( 'eur' => 1, 'xp' => 1 ) ) ) );
+$UID = 3; $P = array_values( array_filter( apply_filters( 'mytn_misie_stanic', array() ), fn( $q ) => 'Misie zlatej bane' === $q['n'] && str_contains( $q['st'], 'baňa' ) ) );
+over( 'Príbehy staníc: tri bane, kúpiť sa dá len voľná', array( array( 'Kremnica, baňa', null, 4 ), array( 'Hodruša, baňa', null, 3 ), array( 'Pezinok, baňa', 1200000, 3 ) ), array_map( fn( $q ) => array( $q['st'], $q['kup'][2] ?? null, count( $q['m'] ) ), $P ) );
+foreach ( mytn_bm_misie() as $id => $m ) { over( "údaje misie $id", true, $m['min'] > 0 && $m['k'] > 3 && $m['eur'] >= 5000 && isset( MYTN_BANE[ mytn_bm_bana( $id )['bana'] ] ) ); }
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
