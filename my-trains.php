@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 0.603.0
+ * Version: 0.605.0
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '0.603.0';
+const MYTN_VERSION = '0.605.0';
 define( 'MYTN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYTN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -22,9 +22,12 @@ require_once MYTN_DIR . 'includes/supravy.php';
 require_once MYTN_DIR . 'includes/depo.php';
 require_once MYTN_DIR . 'includes/peniaze.php';
 require_once MYTN_DIR . 'includes/garaz.php';
+require_once MYTN_DIR . 'includes/znacky.php'; // vlastné značky na vozidlá
 require_once MYTN_DIR . 'includes/pozemky.php'; // vlastné depá hráčov
 require_once MYTN_DIR . 'includes/podiely.php'; // podiely hráčov v staniciach
 require_once MYTN_DIR . 'includes/sypky.php'; // obilné silá hráčov
+require_once MYTN_DIR . 'includes/farmy.php'; // farmy a misie proti nákaze
+require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
@@ -58,10 +61,12 @@ require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
 require_once MYTN_DIR . 'includes/karci.php';
+require_once MYTN_DIR . 'includes/drezina-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
-require_once MYTN_DIR . 'includes/listok.php';
-require_once MYTN_DIR . 'includes/stali.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
+require_once MYTN_DIR . 'includes/listok.php';
+require_once MYTN_DIR . 'includes/vezie.php';
+require_once MYTN_DIR . 'includes/stali.php';
 require_once MYTN_DIR . 'includes/navrat.php';
 require_once MYTN_DIR . 'includes/zamknute.php';
 require_once MYTN_DIR . 'includes/zmena.php';

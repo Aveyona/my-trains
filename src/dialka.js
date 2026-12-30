@@ -51,6 +51,6 @@ const stav = (G) => { let s = ''; for (const c of G.children) s += c.visible ? 1
 /** g = { L: rušeň, V: vlak }; cam = null vráti podrobné modely */
 export function dialka(g, scene, cam) {
   const daleko = (p, w) => !!cam && Math.hypot(p.x - cam.position.x, p.y - cam.position.y, p.z - cam.position.z) > OD + (w.dl ? 0 : REZ);
-  for (const w of g.V.voz) { const d = w.t && w.vnut !== undefined && !(w.str || w.otv > 0.02) && daleko(w.G.position, w); if (!d && !w.dl) continue; prepni(scene, w, d ? (w.t.m.id || w.t.m.nazov) + '|' + (w.nal === undefined ? '' : Math.round(w.nal * 9)) + '|' + (w.dl ? w.dlS : (w.dlS = stav(w.G))) + (w.t.kresba ? '|' + w.t.kresba.id : '') : '', [w.G, ...w.B], w.vnut, d); }
-  const L = g.L; if (!L.model || L.par || !L.body) return; const d = daleko(L.body.position, L); if (d || L.dl) prepni(scene, L, d ? 'R' + (L.kod || '') + L.model.id + (L.kresba ? '|' + L.kresba.id : '') : '', [L.body, ...L.bogies], [], d);
+  for (const w of g.V.voz) { const d = w.t && w.vnut !== undefined && !(w.str || w.otv > 0.02) && daleko(w.G.position, w); if (!d && !w.dl) continue; prepni(scene, w, d ? (w.t.skin || w.t.m.id || w.t.m.nazov) + '|' + (w.nal === undefined ? '' : Math.round(w.nal * 9)) + '|' + (w.dl ? w.dlS : (w.dlS = stav(w.G))) + (w.t.kresba ? '|' + w.t.kresba.id : '') : '', [w.G, ...w.B], w.vnut, d); }
+  const L = g.L; if (!L.model || L.par || !L.body) return; const d = daleko(L.body.position, L); if (d || L.dl) prepni(scene, L, d ? 'R' + (L.kod || '') + (L.model.skin || L.model.id) + (L.kresba ? '|' + L.kresba.id : '') : '', [L.body, ...L.bogies], [], d);
 }

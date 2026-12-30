@@ -176,3 +176,11 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Účinky: `led` svetla-typy.js a svetla.js (druh led2), `sklz` a `kab` pristroje.js, `temp` trieda Tempomat, `podv`, `nat`, `celo` includes/opotrebenie.php, `huk` hukSila v main.js (zver.js, zver-trat.js, sound.js), `poh` praca.js, `nos` hmotnosť v moje.js a odmena `mytn_nosnost`.
 - Tempomat nepotvrdzuje bdelosť. Ovláda sa tlačidlom vľavo, kláves nemá.
 - Skúšky `tools/skusky/vylepsenia.php` (server) a `vylepsenia.mjs` (depo, jazda, obrázky v noci a na telefóne). Neskúšané: skutočný server a jazda online.
+
+## Vlastný vzhľad v misiách, značky, kresby (30. 12.)
+- Misia s určeným vlakom ho nemení, len ho prekreslí do farieb kúpeného kusu rovnakého typu: `mojeSkiny`, `vSkine`, `skinPre` v `src/moje.js`. Model so vzhľadom má id pôvodného typu a pole `skin`, vozeň `t.skin`, preto výkon, opotrebenie ani odmeny nič nespoznajú. Voľná jazda vzhľad nepoužíva, tam sa jazdí priamo s vlastným kusom.
+- Výber kusu: prepínač v depe (Moje), akcia `vzhladmisie`, meta `mytn_vzhlad_misii`. Bez voľby prvý upravený kus typu. Pri vozňoch má vzhľad každý vozeň toho typu.
+- Ostatní hráči: pole `vz` v polohe vlaku, čistí ho `mytn_poloha_clean`.
+- `sVlastnym` v `src/vyber.js`: misia, ktorá má určený rušeň alebo súpravu, sa vlastným vlakom nenahrádza, v ostatných voľba ostala.
+- Vlastné značky: zložená (vrstva `znak`) a obrázok (vrstva `obr`), `src/vlastne-znacky.js`, `includes/znacky.php`. Server obrázok vždy prekreslí do PNG 256 bodov, najviac 6 na hráča a 10 nahratí za deň. Schvaľuje sa v administrácii, Vozidlá hráčov. Zamietnutie značku zloží z vozidiel a vráti herné eurá.
+- Ceny nových kresieb, značky 200 € a obrázka 400 € sú návrh.

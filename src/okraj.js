@@ -5,7 +5,7 @@ import { hash2, MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';
 import STRECHY from './strechy.json';
 
-export const VER = 61, ZO = 11;
+export const VER = 62, ZO = 11;
 /** druhy budov v údajoch */
 export const DRUH = { DOM: 1, GARAZ: 2, PANELAK: 3, HALA: 4, SKLAD: 5, MASTAL: 6, BUDA: 7, CHATKA: 8, SKLENIK: 9, OBCHOD: 10, UZITOK: 11, KOSTOL: 12, TRAFO: 13, RUINA: 14, PRISTRESOK: 15, VODOJEM: 16 };
 /** farby [strecha, stena] z údajov: poradie je rovnaké ako v tools/okraj.py */
@@ -43,7 +43,13 @@ const OM = [[0.82,0.81,0.77],[0.69,0.67,0.63],[0.42,0.41,0.36],[0.73,0.58,0.34],
 const kr = (c, k) => c.map((q) => Math.min(1, q * k)), O = [0, 0.1, 0];
 
 /** nakreslí budovu podľa druhu; vráti výšku vrchu */
+/** pôdorysy, ktoré zasahujú do väčšieho domu: ich strecha je o kúsok nižšia, aby sa dve strechy neprekrývali v jednej výške (dopĺňa src/strechy.js) */
+export const NIZSIE = new Set(), tvarDomu = (g) => { let s = ''; for (let i = 0; i + 3 < g.length; i += 2) s += Math.round((g[i + 2] - g[i]) * 20) + ',' + Math.round((g[i + 3] - g[i + 1]) * 20) + ';'; return s; }; // tvar ostane rovnaký, aj keď sa dom odsunie od koľaje
 export function objekt(B, g, n, q, ox, oz, gy, H) {
+  const i0 = B.p.length, t = objektV(B, g, n, q, ox, oz, gy, H); if (!t || !NIZSIE.size || !NIZSIE.has(tvarDomu(g))) return t;
+  let lo = 1e9; for (let i = 0; i < n; i++) lo = Math.min(lo, gy(g[2 * i], g[2 * i + 1])); for (let i = i0 + 1; i < B.p.length; i += 3) if (B.p[i] > lo + 1.9) B.p[i] -= 0.7; return t - 0.7;
+}
+function objektV(B, g, n, q, ox, oz, gy, H) {
   let ar = 0, lo = 1e9, hi = -1e9, ax = 0, az = 0; for (let i = 0; i < n; i++) { const x = g[2 * i], z = g[2 * i + 1]; ar += x * g[2 * i + 3] - g[2 * i + 2] * z; const y = gy(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); ax += x / n; az += z / n; }
   const cw = ar > 0 ? 1 : -1; ar = Math.abs(ar) / 2; if (ar < 3) return 0; const mer = q.h > 1.5, od = (h) => (mer ? q.h : h); /* zmeraná výška po odkvap má prednosť */ if (mer) q = { ...q, kolmo: q.s === 4, s: q.s === 1 || q.s === 5 || !q.s ? 1 : 2 }; const id = hash2(Math.round(ax * 2), Math.round(az * 2)), rad = hash2(Math.round(ax / 45), Math.round(az / 45)), sd = 1 + id % 97, k = q.k, D = DRUH;
   const tri = (a, b, c, col, ua = O, ub = O, uc = O) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...m) || 1; for (const [p, t] of [[a, ua], [b, ub], [c, uc]]) { B.p.push(p[0] - ox, p[1], p[2] - oz); B.n.push(m[0] / l, m[1] / l, m[2] / l); B.c.push(...col); B.u.push(...t); } }, quad = (a, b, c, d, col, U) => { tri(a, b, c, col, U && U[0], U && U[1], U && U[2]); tri(a, c, d, col, U && U[0], U && U[2], U && U[3]); };

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_SPOL_MS   = 10800000;
 const MYTN_SPOL_VOZ  = 3; // toľko pripravených vozňov je celá práca posunovača
-const MYTN_SPOL_ROLE = array( 'vypravca', 'posunovac', 'sprievodca', 'domino', 'vozmajster' ); // sprievodca: includes/dvaja.php, domino a vozmajster: includes/karci.php
+const MYTN_SPOL_ROLE = array( 'vypravca', 'posunovac', 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca' ); // sprievodca: includes/dvaja.php, domino, vozmajster, veterinar a strazca: includes/karci.php, pumpar: includes/drezina-misie.php
 
 function mytn_spol_meta( $uid ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_spol', true ), true );
@@ -35,7 +35,7 @@ function mytn_spol_stav( $uid, $now ) {
 		return null;
 	}
 	$v = $d['vodic'] === $uid ? $d : mytn_spol_meta( $d['vodic'] );
-	return array( 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() ) + ( isset( mytn_praca_roly()[ $d['rola'] ] ) ? mytn_karci_uloha( $v ) : array() );
+	return array( 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() ) + ( isset( mytn_praca_roly()[ $d['rola'] ] ) ? mytn_karci_uloha( $v ) : array() ) + ( 'pumpar' === $d['rola'] ? mytn_drez_uloha( $v, $now ) : array() );
 }
 
 function mytn_spol_sprava( $od, $komu, $typ, $text, $ciel, $now ) {
@@ -92,9 +92,9 @@ function mytn_spol_rest( $uid, $in, $now ) {
 		return array( 'ok' => true );
 	}
 	if ( 'spolano' === $a || 'spolnie' === $a || 'spolpozvanka' === $a ) {
-		$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ = 'spolpozvi' AND cas > %d", (int) ( $in['pozvanka'] ?? 0 ), $uid, $now - 900000 ) ); // phpcs:ignore WordPress.DB
+		$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ IN ( 'spolpozvi', %s ) AND cas > %d", (int) ( $in['pozvanka'] ?? 0 ), $uid, 'spolpozvanka' === $a ? 'vezpozvi' : 'spolpozvi', $now - 900000 ) ); // phpcs:ignore WordPress.DB
 		if ( $p && 'spolpozvanka' === $a ) {
-			return array( 'ok' => true, 'meno' => mytn_meno( (int) $p->od ), 'rola' => $p->text, 'pomaham' => (int) $p->ciel );
+			return array( 'ok' => true, 'meno' => mytn_meno( (int) $p->od ), 'rola' => 'vezpozvi' === $p->typ ? 'cestujuci' : $p->text, 'pomaham' => (int) $p->ciel );
 		}
 		if ( ! $p || 1 !== (int) $wpdb->delete( $wpdb->prefix . 'mytn_spravy', array( 'id' => (int) $p->id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Pozvánka už neplatí.' );
@@ -135,11 +135,11 @@ function mytn_spol_rest( $uid, $in, $now ) {
 }
 
 /** Nová misia vodiča: odchody sa počítajú od začiatku, pripravené vozne ostávajú. */
-function mytn_spol_misia( $uid, $now ) {
+function mytn_spol_misia( $uid, $now, $id = '' ) {
 	$d = mytn_spol( $uid, $now );
-	if ( $d && $d['vodic'] === $uid && ( $d['st'] || in_array( $d['rola'], array( 'sprievodca', 'domino', 'vozmajster' ), true ) ) ) {
-		$d       = mytn_dvaja_nova( $d );
-		unset( $d['kar'], $d['karc'], $d['kark'] );
+	if ( $d && $d['vodic'] === $uid && ( $d['st'] || in_array( $d['rola'], array( 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca' ), true ) ) ) {
+		$d       = mytn_drez_nova( mytn_dvaja_nova( $d ), $id );
+		unset( $d['kar'], $d['karc'], $d['kark'], $d['karn'], $d['karx'] );
 		$d['st'] = array();
 		mytn_spol_uloz( $uid, $d );
 	}
@@ -163,6 +163,9 @@ function mytn_spol_podiel( $d, $zast ) {
 	if ( isset( mytn_praca_roly()[ $d['rola'] ] ) ) {
 		return mytn_karci_podiel( $d );
 	}
+	if ( 'pumpar' === $d['rola'] ) {
+		return mytn_drez_podiel( $d );
+	}
 	return 'vypravca' === $d['rola'] ? min( 1, count( $d['st'] ) / max( 1, min( 60, $zast ) ) ) : min( 1, $d['voz'] / MYTN_SPOL_VOZ );
 }
 
@@ -175,12 +178,16 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now ) {
 	$p = mytn_spol_podiel( $d, $zast );
 	$o = array( 'meno' => mytn_meno( $d['s'] ), 'rola' => $d['rola'], 'podiel' => (int) round( $p * 100 ), 'eur' => (int) round( $eur * 0.2 * $p ), 'xp' => (int) round( $xp * 0.2 * $p ), 'jeho' => (int) round( $eur * 0.5 * $p ) );
 	$pol = 0.5;
+	if ( 'pumpar' === $d['rola'] ) { // misie s drezinou: celú odmenu dostane každý, vodič nemá príplatok
+		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => mytn_drez_jeho( $d ) ) + $o;
+		$pol = $o['jeho'] ? 1 : 0;
+	}
 	if ( 'vozmajster' === $d['rola'] ) { // opravárska misia pre dvoch: vodič má celú odmenu za misiu a vozmajster rovnakú
 		$pol = 1;
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => (int) round( $eur * $p ) ) + $o;
 	}
-	$d        = mytn_dvaja_nova( $d );
-	unset( $d['kar'], $d['karc'], $d['kark'] );
+	$d        = mytn_drez_nova( mytn_dvaja_nova( $d ) );
+	unset( $d['kar'], $d['karc'], $d['kark'], $d['karn'], $d['karx'], $d['drj'] );
 	$d['st']  = array();
 	$d['voz'] = 0;
 	mytn_spol_uloz( $uid, $d );

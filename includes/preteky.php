@@ -83,9 +83,20 @@ function mytn_pret_rebricek( $trat, $uid ) {
 	return array( 'top' => $o, 'moj' => $moj, 'poradie' => $por );
 }
 
+/** Odmenu za dokončenie dostane hráč len raz. Vyplatenie drží meta hráča, skoršie výplaty súťažnej sumy (pred touto verziou) sú v tabuľke misií. */
+function mytn_pret_vyplatene( $uid ) {
+	global $wpdb;
+	return get_user_meta( $uid, 'mytn_pret_odmena', true ) || $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND druh = 'preteky' AND stav = 'hotova' AND peniaze >= %d LIMIT 1", $uid, MYTN_SUTAZ['eur'] ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Koľko dostane hráč za najbližšie dokončenie. */
+function mytn_pret_odmena( $uid ) {
+	return mytn_pret_vyplatene( $uid ) ? 0 : (int) mytn_sutaz()['eur'];
+}
+
 function mytn_pret_info( $uid, $id ) {
 	$p = mytn_pret_trat( $id );
-	return $p ? array( 'trat' => $p, 'rebricek' => mytn_pret_rebricek( $id, $uid ), 'peniaze' => (int) mytn_sutaz()['eur'], 'sutaz' => mytn_sutaz_cfg( $uid ), 'xp' => MYTN_PRET_XP, 'nad' => MYTN_PRET_NAD, 'vyn' => MYTN_PRET_VYN ) : new WP_Error( 'preteky', 'Takéto preteky server nepozná.', array( 'status' => 400 ) );
+	return $p ? array( 'trat' => $p, 'rebricek' => mytn_pret_rebricek( $id, $uid ), 'peniaze' => mytn_pret_odmena( $uid ), 'vyplatene' => (bool) mytn_pret_vyplatene( $uid ), 'sutaz' => mytn_sutaz_cfg( $uid ), 'xp' => MYTN_PRET_XP, 'nad' => MYTN_PRET_NAD, 'vyn' => MYTN_PRET_VYN ) : new WP_Error( 'preteky', 'Takéto preteky server nepozná.', array( 'status' => 400 ) );
 }
 
 /** Štart: jedna aktívna misia na hráča, ako pri ostatných. */
@@ -107,7 +118,7 @@ function mytn_pret_start( $uid, $id, $now ) {
 		$km += mytn_gvd_km( $st, $p['z'][ $i - 1 ]['st'], $p['z'][ $i ]['st'] );
 	}
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-	$eur = (int) mytn_sutaz()['eur'];
+	$eur = mytn_pret_odmena( $uid );
 	$ok  = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => 'preteky', 'zac' => $p['z'][0]['st'], 'ciel' => $p['z'][ $n - 1 ]['st'], 'km' => (int) round( $km * 1.08 ), 'start' => $now, 'peniaze' => $eur, 'xp' => MYTN_PRET_XP, 'data' => wp_json_encode( array( 'p' => $id, 'i' => 0, 't' => $now, 'c' => 0, 'r' => 0, 'n' => 0, 's' => 0 ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	$id  = (int) $wpdb->insert_id;
 	if ( $ok ) {
@@ -172,15 +183,20 @@ function mytn_pret_zastavka( $uid, $m, $in, $now ) {
 	$vyn   = max( 0, $posl - $d['n'] );
 	$spolu = $c + $r + $vyn * MYTN_PRET_VYN;
 	$rych  = $spolu < $p['z'][ $posl ]['ex'];
-	$eur   = (int) mytn_sutaz()['eur'] + ( $rych ? 2500 : 0 );
+	$odm   = mytn_pret_odmena( $uid );
+	$mal   = (bool) mytn_pret_vyplatene( $uid );
+	$eur   = $odm + ( $rych ? 2500 : 0 );
 	$xp    = MYTN_PRET_XP + ( $rych ? 1000 : 0 );
 	if ( ! $wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
 		return new WP_Error( 'preteky', 'Preteky už boli započítané.', array( 'status' => 409 ) );
+	}
+	if ( $odm > 0 ) {
+		update_user_meta( $uid, 'mytn_pret_odmena', $now );
 	}
 	$pred  = mytn_profil( $uid );
 	$predR = mytn_pret_rebricek( $p['id'], $uid );
 	$wpdb->insert( $wpdb->prefix . 'mytn_preteky', array( 'trat' => $p['id'], 'user_id' => $uid, 'spolu' => $spolu, 'jazda' => $c, 'trest' => $r, 'vynechane' => $vyn, 'kedy' => $now ), array( '%s', '%d', '%d', '%d', '%d', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 	mytn_pripis( $uid, $xp, $eur, (int) $m->km, false, $rych ? 'pretekyex' : 'preteky', true );
 	$po = mytn_profil( $uid );
-	return array( 'ciel' => true, 'oprava' => (int) ( $d['s'] ?? 0 ), 'sutaz' => mytn_sutaz_cfg( $uid ), 'spolu' => $spolu, 'jazda' => $c, 'trest' => $r, 'vynechane' => $vyn, 'rychlejsi' => $rych, 'ex' => $p['z'][ $posl ]['ex'], 'osobny' => ! $predR['moj'] || $spolu < $predR['moj'], 'rebricek' => mytn_pret_rebricek( $p['id'], $uid ), 'peniaze' => $eur, 'xp' => $xp, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return array( 'ciel' => true, 'oprava' => (int) ( $d['s'] ?? 0 ), 'sutaz' => mytn_sutaz_cfg( $uid ), 'spolu' => $spolu, 'jazda' => $c, 'trest' => $r, 'vynechane' => $vyn, 'rychlejsi' => $rych, 'ex' => $p['z'][ $posl ]['ex'], 'osobny' => ! $predR['moj'] || $spolu < $predR['moj'], 'rebricek' => mytn_pret_rebricek( $p['id'], $uid ), 'peniaze' => $eur, 'vyplatene' => $mal, 'xp' => $xp, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

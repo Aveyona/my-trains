@@ -233,6 +233,7 @@ function mytn_render() {
 		'mapa'    => mytn_mapa_cfg(),
 		'supravy' => mytn_supravy(),
 		'misie'   => mytn_misie_cfg(),
+		'farmy'   => mytn_far_hra( get_current_user_id() ),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
 		'cennik'  => mytn_cennik(),
 		'cenyUprav' => mytn_ceny_uprav(),

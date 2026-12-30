@@ -4,7 +4,8 @@ V=$1; P=$2; TXT=$3; D=C:/Users/johns/AppData/Local/Temp/claude/s/734819450913/sc
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false PYTHONUTF8=1 NODE_PATH="$D/node_modules" CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe"
 cd /f/_Webs/Hedlajner/hedlajner-my || exit 1
 G=$(git -C $MT diff --name-only --diff-filter=d $P HEAD | grep -E '^(assets|data|includes)/|^my-trains\.php$' | grep -vE "${VYNECH:-^$}"); echo "zmazané: $(git -C $MT diff --name-only --diff-filter=D $P HEAD | tr '\n' ' ')"
-OLD=$(for f in $G; do git -C $MT cat-file -e $P:$f 2>/dev/null && echo $f; done); PG=$(for f in $G; do echo plugins/my-trains/$f; done); H=
+OLD=$(for f in $G; do git -C $MT cat-file -e $P:$f 2>/dev/null && echo $f; done | grep -vE "${NOVE_WEB:-^$}"); PG=$(for f in $G; do echo plugins/my-trains/$f; done); H=
+# NOVE_WEB = vzor súborov, ktoré v gite boli už skôr, ale na webe ešte nie sú
 # PRVE = vzor súborov, ktoré sa nahrajú ako prvé v tom istom kroku
 [ -n "$PRVE" ] && PG=$( { for v in $PRVE; do echo "$PG" | grep -E "$v"; done; echo "$PG"; } | awk '!x[$0]++')
 git fetch -q origin; git merge -q --ff-only origin/main || exit 1; [ -z "$(git status --porcelain)" ] || { git status --short; exit 1; }

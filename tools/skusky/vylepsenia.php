@@ -10,7 +10,7 @@ class DB { public $prefix = ''; public $hraci = '{}';
 	function get_var() { return $this->hraci; } function get_row( $q ) { return $GLOBALS['R'][ $q[1][0] ] ?? null; } function get_results() { return array_values( $GLOBALS['R'] ); }
 	function get_col( $q ) { preg_match( '/IN \(([\d,]+)\)/', $q[0], $m ); return array_map( fn( $i ) => $GLOBALS['R'][ $i ]->data, array_filter( explode( ',', $m[1] ), fn( $i ) => isset( $GLOBALS['R'][ $i ] ) && ! $GLOBALS['R'][ $i ]->rusen ) ); }
 	function update( $t, $d, $w ) { foreach ( $d as $k => $v ) { $GLOBALS['R'][ $w['id'] ]->$k = $v; } return 1; } }
-$wpdb = new DB(); require MYTN_DIR . 'includes/opotrebenie.php'; function mytn_cvicny_rusen( $uid ) { return 0; } require MYTN_DIR . 'includes/garaz.php';
+$wpdb = new DB(); require MYTN_DIR . 'includes/opotrebenie.php'; function mytn_cvicny_rusen( $uid ) { return 0; } require MYTN_DIR . 'includes/garaz.php'; function mytn_znacky() { return array(); } function mytn_znacky_len_moje( $u, $d ) { return $d; }
 $zle = 0; $over = function ( $co, $je, $ma ) use ( &$zle ) { $ok = $je === $ma; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, $ok ? '' : ': ' . json_encode( $je ) . ' namiesto ' . json_encode( $ma ), "\n"; };
 foreach ( array( array( 1, '350' ), array( 0, 'B' ), array( 0, 'EAS' ), array( 0, 'EAS' ) ) as $i => $q ) { $R[ $i + 1 ] = (object) array( 'id' => $i + 1, 'user_id' => 1, 'rusen' => $q[0], 'typ' => $q[1], 'cena' => 10000, 'data' => '{}', 'op' => '0,0,0,0,0,0,0,0,0,0,0' ); }
 $u = function ( $kod, $x, $cena ) { $GLOBALS['platby'] = array(); $q = mytn_garaz_rest( new WP_REST_Request( array( 'akcia' => 'uprav', 'kod' => $kod, 'd' => array( 'x' => $x ), 'cena' => $cena ) ) ); return is_wp_error( $q ) ? $q->m : array_sum( $GLOBALS['platby'] ); };

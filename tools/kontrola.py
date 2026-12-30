@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Kontrola objektov na mape: v stránke Map editora postaví okolie každého miesta a nájde stromy, lampy, stĺpy, návestidlá, autá a domy, ktoré stoja na koľaji, na ceste, v budove, cez seba alebo mimo terénu.
 Pravidlá sú v tools/kontrola.js. Výsledok: JSON { miesto: [[druh, dĺžka*1e7, šírka*1e7, popis, veľkosť], …] }, v už rozpracovanom súbore pokračuje ďalej.
+Iné pravidlá: JS=cesta k súboru (napr. tools/kontrola-stlpy.js), okruh v metroch R=250.
 Použitie: python3 tools/kontrola.py vystup.json [diel/počet] [šírka,dĺžka …]   (bez miest prejde všetky stanice zo siete; potrebuje playwright a Chrome)"""
 import http.server, json, os, random, sys, threading, time, glob
 from playwright.sync_api import sync_playwright
