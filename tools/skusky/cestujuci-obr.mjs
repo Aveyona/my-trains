@@ -5,7 +5,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const R = path.resolve(import.meta.dirname, '../..'), DO = process.argv[2] || '/tmp/cestujuci', Q = process.argv[3] || 'high', CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {} }; await mkdir(DO, { recursive: true });
+const R = path.resolve(import.meta.dirname, '../..'), DO = process.argv[2] || '/tmp/cestujuci', Q = process.argv[3] || 'full', CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {} }; await mkdir(DO, { recursive: true });
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
