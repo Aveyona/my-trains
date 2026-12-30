@@ -279,6 +279,8 @@ function mytn_render() {
 <?php endif; ?>
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
 <link rel="preload" as="script" href="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>">
+<?php mytn_chyby_skript(); ?>
+<?php mytn_oznamy_skript(); ?>
 <?php mytn_bez_ponuky(); ?>
 </head>
 <body>
