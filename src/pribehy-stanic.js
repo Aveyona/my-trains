@@ -8,6 +8,8 @@ import { ciele, preukaz, suma } from './misie.js';
 export const PRIBEHY = 'Príbehy staníc';
 /** misie staníc, ktoré sa spúšťajú z Jazdy online; herňa a hry v stanici sem nepatria */
 const vyber = () => misieStanic().filter((m) => m.hl && /^(pribeh|posun)$/.test(m.druh));
+/** tri misie jednej farmy začínajú v rôznych staniciach, v zozname sú spolu pod menom farmy */
+const farma = (m) => /^hfarma/.test(m.id);
 
 export const PRIBEHY_STANIC = {
   /** pripravená misia m s vlakom a trasou, zapamätá sa, kým je obrazovka otvorená */
@@ -26,9 +28,9 @@ export const PRIBEHY_STANIC = {
   },
   /** zoznam po staniciach, najprv tie, kde má hráč čo hrať */
   vyPribehy(T, g) {
-    const e = this.h.esc, S = new Map(), J = vyber().map((m, v) => this.prJazda(m, v)), znova = () => this.vyPribehy(T, g); for (const q of J) { const k = q.m.st + '|' + (q.m.sk || ''); if (!S.has(k)) S.set(k, []); S.get(k).push(q); }
+    const e = this.h.esc, S = new Map(), J = vyber().map((m, v) => this.prJazda(m, v)), znova = () => this.vyPribehy(T, g); for (const q of J) { const k = (farma(q.m) ? '' : q.m.st) + '|' + (q.m.sk || ''); if (!S.has(k)) S.set(k, []); S.get(k).push(q); }
     const L = [...S.values()].sort((a, b) => b.some((q) => q.m.ok) - a.some((q) => q.m.ok));
-    T.innerHTML = `<div class="cps">${L.map((Q) => { const m = Q[0].m, k = (Q.find((q) => q.kup) || {}).kup; return `<div class="lab prs"><b>${e(m.st)}</b>${m.sk ? `<span>${e(m.sk)}</span>` : ''}</div>${Q.map((q) => this.joRiadok(q)).join('')}${k ? `<button type="button" class="ine" data-kup="${Q.find((q) => q.kup).v}">${k[0] === 'farma' ? 'Kúpiť farmu' : 'Kúpiť podiel'} ${k[3] ? `od ${k[3]} % ` : ''}za ${e(suma(k[2]))}</button>` : ''}`; }).join('') || '<p>Misie staníc sa nepodarilo načítať. Načítaj hru znova.</p>'}</div>`;
+    T.innerHTML = `<div class="cps">${L.map((Q) => { const m = Q[0].m, k = (Q.find((q) => q.kup) || {}).kup; return `<div class="lab prs"><b>${e(farma(m) ? m.sk : m.st)}</b>${m.sk ? `<span>${e(farma(m) ? 'farma' : m.sk)}</span>` : ''}</div>${Q.map((q) => this.joRiadok(q)).join('')}${k ? `<button type="button" class="ine" data-kup="${Q.find((q) => q.kup).v}">${k[0] === 'farma' ? 'Kúpiť farmu' : 'Kúpiť podiel'} ${k[3] ? `od ${k[3]} % ` : ''}za ${e(suma(k[2]))}</button>` : ''}`; }).join('') || '<p>Misie staníc sa nepodarilo načítať. Načítaj hru znova.</p>'}</div>`;
     let v = 0; const P = L.flat(), d = P.find((q) => q.m.ok && !q.zam && !q.nie) || P[0]; this.obtVyber(T, znova); this.joJazdy(T, g, P, d ? d.v : -1, (n) => { v = n; }); T.querySelectorAll('[data-kup]').forEach((b) => { b.onclick = () => this.h.kupMisie(J[+b.dataset.kup].kup); });
     g.onclick = () => {
       const q = J[v]; if (!q) return; if (!q.m.ok) return q.kup && this.h.kupMisie(q.kup); if (q.m.druh === 'posun') return this.h.posunD.ponuka(q.m.st); if (q.m.id === 'drezina') return this.h.drez().start();

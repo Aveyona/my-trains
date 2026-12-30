@@ -16,7 +16,7 @@ over( 'história je pri každej misii stanice a len pri nej', MYTN_ZLATO_DVAJA, 
 $K = array_column( mytn_pod_stanice(), null, 'n' )['Kremnica']; over( '1 % za 10 000 €', array( 10000, array( 10, 100 ) ), array( $K['c'], $K['zl'] ) );
 $pon = fn( $u ) => ( $GLOBALS['UID'] = $u ) ? array_values( preg_grep( '/^hzlato/', array_column( mytn_misie_cfg()['hlavne'], 'id' ) ) ) : 0;
 over( 'bez podielu len bežné misie', MYTN_ZLATO_BEZNE, $pon( 1 ) );
-$F = array_values( array_filter( mytn_misie_stanic_cfg( 1 ), fn( $q ) => 'hzlato5' === $q['id'] ) )[0]; over( 'v zozname stanice je zamknutá', array( 'Kremnica', false, 'specialna', 2 ), array( $F['st'], $F['ok'], $F['typ'], $F['hraci'] ) );
+$F = array_values( array_filter( mytn_misie_stanic_cfg( 1 ), fn( $q ) => 'hzlato5' === $q['id'] ) )[0]; over( 'v zozname stanice je zamknutá', array( 'Kremnica', false, 'specialna', 2 ), array( $F['st'], $F['ok'], $F['typ'], $F['hraci'] ) ); over( 'pri zamknutej je cena podielu', array( 'st', 'Kremnica', 100000, 10 ), $F['kup'] ?? 0 );
 over( 'stará cena neplatí', true, str_contains( $P( array( 'akcia' => 'kup', 'ks' => 9, 'cena' => 1719 ) ), 'Potvrď' ) );
 $P( array( 'akcia' => 'kup', 'ks' => 9, 'cena' => 90000 ) ); over( '9 % nestačí', array( 910000, MYTN_ZLATO_BEZNE ), array( $ma(), $pon( 1 ) ) );
 $r = $P( array( 'akcia' => 'kup', 'ks' => 1, 'cena' => 10000 ) ); over( '10 % odomkne misie aj v odpovedi', array( 900000, 6, 6 ), array( $ma(), count( $pon( 1 ) ), count( preg_grep( '/^hzlato/', array_column( $r['hlavne'], 'id' ) ) ) ) );
