@@ -66,6 +66,12 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.589.0', '30. 12. 2026', 'V jazde sú vpravo hore tri tlačidlá: hlavné menu, funkcie vlaku a mapa, s okrúhlou mapkou, ktorá ukazuje trať, návestidlá, stanice a vlaky v okolí. V noci vidno v daždi, hmle a snežení lúč reflektora a svetlo pod lampami.' ),
+		array( '0.588.0', '30. 12. 2026', 'Veľké kameňolomy majú skutočnú veľkosť, okolo nich je les alebo lúka (Strečno a ďalších 65). Haly od Liptovského Mikuláša po Poprad majú zameranú výšku a správnu strechu. Okolie stanice sa po výpadku hostingu načíta znova. Návestidlá podľa predpisu Ž 1: biely stožiar autobloku, pásy, rebrík a správny počet svetiel, červená svieti aj na susedných koľajach. Tabule pred predzvesťou. Stožiare a ramená trolejí zvlášť pre 3 kV a 25 kV. Značky, stožiare a návestidlá už nestoja v sebe. Pri trati pracuje deväť druhov čiat: opravujú trolej, zvárajú, podbíjajú, merajú, v zime odhadzujú sneh. Vzdialené stromy už nemajú tmavé bodky na okrajoch. Živý 3D pohľad na vybraný vlak alebo stanicu v mape hráčov aj na pulte výpravcu, dá sa zväčšiť na celú hru a zmeniť jeho kvalitu.' ),
+		array( '0.587.0', '30. 12. 2026', 'Keď server pri štarte odmietne súbor hry, hra ho stiahne znova, inak ukáže tlačidlo Skúsiť znova. Rušeň 731 Špageta má nový pult podľa skutočných fotiek, dĺžka a rozstup podvozkov sú podľa typového výkresu.' ),
+		array( '0.586.0', '30. 12. 2026', 'Mapa hráčov je samostatná obrazovka: reliéf Slovenska, celá trasa vybraného vlaku, grafikon tratí a kto riadi premávku.' ),
+		array( '0.585.0', '30. 12. 2026', 'Hmla leží v dolinách a nad riekou, ráno z nej vyčnievajú kopce.' ),
+		array( '0.584.0', '30. 12. 2026', 'Vonkajšia kamera ostáva v tuneli pri vlaku a v tuneloch je skutočná tma, vidno len to, čo osvetlí reflektor. Porucha vlaku už nie je bočná misia. Po zrušení úlohy vysielačka hneď stíchne. Oznam o novej verzii neprekrýva vysielačku. Kresby cez celé vozidlo: štyri maskáče a 12 vlastných motívov, kupujú sa v depe, aj naraz na celý vlak. Rušeň 710 Rosnička má nový pult podľa skutočných fotiek, presné rozloženie náprav a otáčky motora.' ),
 		array( '0.583.0', '30. 12. 2026', 'Výcvik rušňovodiča a kurz výpravcu so skúškami, podrobné popisy všetkých vozidiel v depe.' ),
 		array( '0.582.0', '30. 12. 2026', 'Pult výpravcu: návod krok za krokom, oprava nezmyselného meškania a prekrytých názvov staníc.' ),
 		array( '0.581.0', '30. 12. 2026', 'Hra po vydaní novej verzie odpovedá bez čakania, prípravu robí naraz len jedna požiadavka.' ),

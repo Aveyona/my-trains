@@ -60,7 +60,7 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 **Odhady, nie overené údaje:**
 - hmotnosť a brzdenie 861.1 a WLABm; brzdenie 140, 731, 710 a 661; hmotnosť 661, Bdmpeer a Bdteer 22-70
 - WLABm: výška a vnútorné rozmery, 24 z približne 30 lôžok; BDsheer má nakreslených menej ako 25 bicyklov
-- pulty 731 a 710 sú upravené z príbuzných rušňov podľa malých fotiek; pult a strojovňa 140 vychádzajú z radov 183 a 130
+- pult a strojovňa 140 vychádzajú z radov 183 a 130
 - 051: počet 130 miest sedí, ktoré štyri sedadlá chýbajú, je odhad
 
 ## 6. Požiadavky majiteľa, ktoré inde zapísané nie sú
@@ -106,3 +106,21 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 **Malé obrázky v zozname depa (30. 12. 2026)**
 - `assets/nahlady-r.webp` a `nahlady-v.webp` sú hárky so všetkými vozidlami, poradie je v `data/nahlady.json`. Vyrába ich `tools/nahlady.mjs` z herných modelov, bez parametra doplní len chýbajúce. `npm run build` ohlási vozidlo bez obrázka.
 - Hárok sa stiahne až po otvorení zoznamu. Vlastné vozidlo má obrázok v pôvodných farbách, nie vo farbách hráča.
+
+## Kresby cez celé vozidlo (30. 12. 2026)
+- Motívy kreslí `src/kresby.js` (vlastné, bez cudzích diel). Nová kresba = riadok v `KRESBY` a cena v `MYTN_CENY_KRESIEB` (`includes/garaz.php`), kódy musia sedieť, kontroluje to `tools/skusky/kresby-cena.php`.
+- Vo vzhľade vozidla je kresba pod kľúčom `k`, k ostatným hráčom ide spolu so vzhľadom cez `/vzhlad`. Prekryje sa len to, čo má pôvodnú farbu skrine, maskáč aj strechu a rám.
+- Celý vlak naraz: akcia `kresbasupravy`, cenu a správcu overuje server. Ceny sú návrh, majiteľ ich nepotvrdil.
+- Opravené pri tom: vlastné vozidlá mali v diaľke sivé boky a bez nápisov (`src/dialka.js`).
+
+**Pult 710 „Rosnička“ (30. 12. 2026)**
+- Vlastné stanovište podľa fotografií rušňov 710 003-5, 710 090-2 a 710 655-2: kontrolér na bielom kotúči, zahnutá páčka smeru, brzdič na stojane, zelený kužeľ priamočinnej brzdy, sklonený panel. Prenos je hydrodynamický, preto nemá ampérmeter, ale teplomer oleja prevodovky.
+- Zistené: nerovnaký rázvor 2,0 + 2,2 m, voľnobeh 650 a najviac 1 360 otáčok, šesť stupňov kontroléra. Kabína je o 20 cm vyššia než pred tým.
+- Odhad: popisy páčok pod prístrojmi, poradie kontroliek, teplota oleja prevodovky sa odvodzuje od teploty oleja motora, sedadlá a zadná stena. Posunovací a traťový režim (30 a 60 km/h) v hre nie je.
+- Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a noc v skutočnej hre.
+
+**Pult 731 „Špageta“ (30. 12. 2026)**
+- Vlastné stanovište podľa fotografií: archiv.vlaky.net/upload/galeria/004369/112292.jpg a 112293.jpg (731.017), kutiluv-zapisnik.cz/lokomotiva-rady-731/ (druhý rušeň s páčkou smeru a rýchlomerom na stĺpiku, aj typový výkres). Dva brzdiče OBE1 pri okne, kontrolér v tvare T, panel s ôsmimi prístrojmi a pásom LS IV.
+- Podľa typového výkresu opravená vzdialenosť otočných čapov na 7,6 m a dĺžka na 15,26 m (atlaslokomotiv.net uvádza 7,2 a 15,28 m).
+- Odhad: popisy prepínačov, význam kontroliek, stupnica rýchlomera, palivomer a tlačidlá MAPA, POHĽAD a VSTAŤ v čiernej skrinke, číslo rýchlosti pod svetlami. Automatická regulácia rýchlosti a elektrodynamická brzda v hre samostatne nie sú.
+- Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a skutočná hra.

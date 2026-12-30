@@ -43,9 +43,10 @@ export function odvodVozen(z, kod, ROZ) {
 }
 
 // ---------------------------------------------------------------- ceny, rovnaký výpočet robí server (includes/garaz.php)
-export function cenaUprav(stare, nove, rusen, zaklad, C) {
+export function cenaUprav(stare, nove, rusen, zaklad, C, zadarmo) {
   const i = rusen ? 0 : 1; let e = 0; for (const [k, d] of [['f', 'plocha'], ['i', 'vnutro']]) { const a = stare[k] || {}, b = nove[k] || {}; for (const q of new Set([...Object.keys(a), ...Object.keys(b)])) if ((a[q] || '') !== (b[q] || '')) e += C[d][i]; }
   if ((stare.l || 0) !== (nove.l || 0)) e += C.lak[i]; if ((stare.s || '') !== (nove.s || '')) e += C.svetlo[i];
+  if (nove.k && nove.k !== stare.k && !(zadarmo || []).includes(nove.k)) e += C.kresba[nove.k][i];
   for (const [k, d] of [['vy', 'vykon'], ['br', 'brzdy']]) e += Math.max(0, (nove[k] || 0) - (stare[k] || 0)) * Math.round(zaklad * C[d][i] / 100);
   const J = (v) => JSON.stringify(Object.keys(v).sort().map((k) => [k, v[k]])), mam = (stare.v || []).map(J); for (const v of nove.v || []) { const k = mam.indexOf(J(v)); if (k < 0) e += C[v.t][i]; else mam.splice(k, 1); } return e;
 }
