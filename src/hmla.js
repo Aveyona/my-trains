@@ -1,0 +1,38 @@
+// Hmla podľa výšky: obyčajná hmla v diaľke a k nej vrstva, ktorá leží pri dne doliny a nad riekou a do výšky redne. Kopce z nej vyčnievajú.
+// Hodnoty idú do všetkých materiálov cez obyčajnú hmlu three.js (Fog): near = mínus hustota v diaľke, far = výška dna a hustota vrstvy v jednom čísle.
+import * as THREE from 'three';
+
+export const VRSTVA = 26; // o koľko metrov vyššie je vrstva 2,7-krát redšia
+const NAJ = 0.02, C = THREE.ShaderChunk, med = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+C.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float vFogVyska;\n#endif\n';
+C.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z; vFogVyska = dot( viewMatrix[ 1 ].xyz, mvPosition.xyz );\n#endif\n';
+C.fog_pars_fragment = '#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\tvarying float vFogVyska;\n\tuniform float fogNear;\n\tuniform float fogFar;\n#endif\n';
+C.fog_fragment = `#ifdef USE_FOG
+	float fogFactor;
+	if ( fogNear < 0.0 ) {
+		float mytnO = fogNear * fogNear * vFogDepth * vFogDepth, mytnD = fract( fogFar );
+		if ( mytnD > 0.002 ) { // súčet vrstvy pozdĺž pohľadu
+			float a = max( ( cameraPosition.y - floor( fogFar ) * 0.25 + 2000.0 ) / ${VRSTVA.toFixed(1)}, - 0.5 ), b = max( a + vFogVyska / ${VRSTVA.toFixed(1)}, - 0.5 ), u = b - a;
+			mytnO += mytnD * ${NAJ} * vFogDepth * ( abs( u ) < 0.02 ? exp( - a ) : ( exp( - a ) - exp( - b ) ) / u );
+		}
+		fogFactor = 1.0 - exp( - mytnO );
+	} else fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+	gl_FragColor.rgb = mix( all( greaterThanEqual( gl_FragColor.rgb, vec3( 0.0 ) ) ) ? gl_FragColor.rgb : vec3( 0.0 ), fogColor, fogFactor );
+#endif
+`;
+
+export const HMLA = { land: null };
+export class Hmla {
+  constructor(farba) { this.f = new THREE.Fog(farba, -0.00005, 0); this.y = null; this.t = 0; this.d = 0; this.T = 0; }
+  /** výška dna doliny do 1 km od kamery: nízka hodnota z bodov okolo, nie úplné minimum, aby nerozhodla jedna jama */
+  dno(p) { const L = HMLA.land, V = []; if (!L) return null; for (const r of [120, 300, 600, 950]) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + r, y = L.y(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, null); if (y !== null && isFinite(y)) V.push(y); } if (V.length < 12) return null; V.sort((a, b) => a - b); return V[Math.floor(V.length * 0.08)]; }
+  /** s = { vis dohľadnosť m, E výška slnka °, h hodina, den v roku, sivo, prsi, mokro, efekt } */
+  krok(p, s) {
+    const t = performance.now(), dt = Math.min(1, (t - this.t) / 1000); this.t = t;
+    if (t > this.T) { this.T = t + 900; this.ciel = this.dno(p) ?? this.ciel ?? p.y - 12; } if (this.y === null || Math.abs(this.ciel - this.y) > 120) this.y = this.ciel; this.y += (this.ciel - this.y) * Math.min(1, dt * 0.25);
+    const hm = 1 - med(900, 2500, s.vis), jas = 1 - s.sivo * 0.8, rano = s.h < 12 ? med(-9, -2, s.E) * (1 - med(8, 24, s.E)) : 0;
+    const D = s.efekt ? Math.max(hm * 3 / s.vis, rano * 0.0030 * jas * (0.55 + 0.45 * Math.abs(Math.sin(s.den * 12.99))), (1 - med(-6, 1, s.E)) * 0.0005 * jas, s.prsi > 0 ? 0.0005 : s.mokro * 0.0012) : 0;
+    this.d = this.k ? this.d + (D - this.d) * Math.min(1, dt * 0.2) : D; this.k = 1;
+    this.f.near = -Math.max(0.00005, 1.73 / s.vis) * (s.efekt ? 1 - 0.5 * hm : 1); this.f.far = Math.round((this.y + 2000) * 4) + Math.min(0.99, this.d / NAJ);
+  }
+}
