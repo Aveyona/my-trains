@@ -161,7 +161,7 @@ Ak návestidlo nesvieti, je zakryté snehom alebo mu nerozumieš, platí pre teb
 - 160 km/h
 
 # znacky|Značky pri trati|0|Prevádzka na trati
-zdroj: Predpis Ž 1 (návesti 40, 41, 53, 55, 56, 81, 82, 123 a 124, názvy návestí pre elektrickú prevádzku). Modely sú tie isté, aké stoja v hre popri trati. Kde sme význam v predpise nenašli, je to napísané.
+zdroj: Predpis Ž 1 (návesti 40, 41, 53, 55, 56, 81, 82, 83, 90, 93, 104, 123 a 124, názvy návestí pre elektrickú prevádzku). Modely sú tie isté, aké stoja v hre popri trati. Kde sme význam v predpise nenašli, je to napísané.
 ## Rýchlosť
 Traťová rýchlosť sa mení na presnom mieste. Najprv ju ohlási predzvestník, potom začne platiť od rýchlostníka.
 @ zv | Rýchlostník. Čierne číslo na bielej doske je najvyššia rýchlosť v km/h. Platí od tohto miesta.
@@ -197,9 +197,15 @@ Kde trolej úplne končí, stojí iná značka:
 @ zs0 | Sklonovník, vodorovná trať. Ramená sú rovno.
 Keď hlásiš poruchu alebo prekážku, povedz kilometer z najbližšieho kilometrovníka.
 ## Výhybky a koniec koľaje
-@ zk | Námedzník. Stojí medzi dvoma koľajami, ktoré sa zbiehajú. Za neho nesmie prečnievať žiadne vozidlo, inak by doň narazil vlak na vedľajšej koľaji.
-@ zar | Zarážadlo. Tu koľaj končí. Približuj sa krokom a zastav pred ním.
-! Námedzník má v hre podobu červeno-bieleho kolíka. Predpis Ž 1 opisuje biely vodorovný trámec s čiernymi pásmi na koncoch. Význam je rovnaký.
+@ za1 | Námedzník. Biely trámec s čiernymi pásmi na koncoch, leží na zemi. Je medzi dvoma koľajami, ktoré sa zbiehajú. Za neho nesmie prečnievať žiadne vozidlo, inak by doň narazil vlak na vedľajšej koľaji.
+@ zo | Označník. Biely stĺpik s modrou hlavicou medzi krajnou výhybkou a vchodovým návestidlom. Za neho sa bez osobitného povolenia nesmie posunovať.
+Za označníkom už môže prísť vlak z trate. Preto pri posune zastav celý posunovaný diel pred ním.
+@ zar | Zarážadlo. Tu koľaj končí a je uzavretá. Približuj sa krokom a zastav pred ním.
+@ zar4 | Koniec koľaje na trati. Trám pripevnený na koľajniciach. Modrý štvorec s bielym okrajom znamená Posun zakázaný, červený terč s bielym okrajom Stoj, koľaj uzavretá.
+## Priecestie bez svetiel
+Nie každé priecestie má svetlá alebo závory. Auto pred tebou nič nezastaví, preto o sebe musíš dať vedieť húkaním.
+@ zk | Výstražný kolík. Červeno-biely stĺpik pred priecestím bez svetiel. Od neho dávaj opakovane návesť Pozor, kým čelo vlaku neprejde cez priecestie.
+@ kriz | Výstražný kríž. Stojí pri ceste a platí pre vodičov áut. Keď pri ňom nie sú svetlá, priecestie ťa nechráni.
 ## Druhy návestidiel podľa stožiara
 Už z diaľky spoznáš podľa farby stožiara, čo ti návestidlo bude hovoriť.
 @ nhlavne | Hlavné návestidlo. Červeno-biele pásy na stožiari. Platí pre vlak, pri červenej zastav.
@@ -282,7 +288,17 @@ Už z diaľky spoznáš podľa farby stožiara, čo ti návestidlo bude hovoriť
 - Trať stúpa, treba pridať ťah
 - Trať je vodorovná
 - Trať odbočuje doľava
-? [zk] Prečo musí celý vlak zastaviť pred námedzníkom?
+? [zk] Čo robíš od tejto značky až po priecestie?
++ Opakovane dávam návesť Pozor
+- Nič, na priecestí svietia červené svetlá
+- Zastavím a počkám na výpravcu
+- Stiahnem zberač
+? [zo] Čo sa bez osobitného povolenia nesmie?
++ Posunovať za túto značku
+- Zastaviť pred touto značkou
+- Húkať pri tejto značke
+- Odchádzať s vlakom zo stanice
+? [za1] Prečo musí celý vlak zastaviť pred námedzníkom?
 + Inak by doň narazil vlak na vedľajšej koľaji
 - Lebo za ním nie je trolej
 - Lebo za ním je nástupište

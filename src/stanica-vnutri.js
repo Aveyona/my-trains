@@ -12,6 +12,7 @@ import { napis, nah, obr, parkety, sten, vyhlad } from './herna-izba.js';
 const PI = Math.PI, U0 = 45.05, W = 6.4, FW = 4.2, ZA = 0.4, ZM = 10.7, ZB = 14.1, H1 = 3.9, Y2 = 4.35, H2 = 7.85, ZH = 6.7; // polovica šírky haly a rizalitu, stena ku koľajám, zlom, stena k prednádražiu, strop, podlaha a strop poschodia, stena herne
 const SA = 2.38, SB = 9.4, SX0 = -6.4, SX1 = -4.6, N = 26; // schodisko: hore, dole, kraje, počet schodov
 const ZD = 12.2; // dvere k iným hrám v predsieni
+const NX = -0.28; // tabuľa s návodom medzi oknami
 const OKO = 0.3; // polomer hráča
 
 /** dvere budovy v osiach modelu: u, v a smer von */
@@ -92,12 +93,22 @@ export class Vestibul {
     // radiátory pod oknami, kôš, kvetináč, tabuľa s oznamami
     for (const x of [-1.7, 1.15]) for (let i = 0; i < 10; i++) k.box(x - 0.45 + i * 0.1, 0.5, ZA + 0.1, 0.075, 0.62, 0.1, 0xe9e6da); k.rod([3.7, 0, 10.2], [3.7, 0.7, 10.2], 0.17, 0x3f5a48, 16); k.rod([-3.65, 0, 13.4], [-3.65, 0.42, 13.4], 0.24, 0x9a5a3a, 16); const r = nah(9); for (let i = 0; i < 22; i++) { const a = r() * 6.28, q = 0.12 + r() * 0.3, y = 0.9 + r() * 0.8; k.rod([-3.65, 0.4, 13.4], [-3.65 + Math.cos(a) * q, y, 13.4 + Math.sin(a) * q], 0.008, 0x4f6b34, 4); k.box(-3.65 + Math.cos(a) * q, y, 13.4 + Math.sin(a) * q, 0.14, 0.02, 0.09, i % 2 ? 0x4f7a34 : 0x5f8438, a, 0.4); }
     this.tab(1.45, 1, (g, w, h) => { g.fillStyle = '#5a3a24'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9b48a'; g.fillRect(w * 0.03, h * 0.05, w * 0.94, h * 0.9); const p = (x, a, t) => { g.fillStyle = '#fbf8ef'; g.fillRect(x * w, h * 0.13, a * w, h * 0.74); g.fillStyle = '#1b3f94'; g.fillRect(x * w, h * 0.13, a * w, h * 0.1); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${h * 0.07}px BarlowC, Arial`; g.fillText(t, (x + a / 2) * w, h * 0.185); g.fillStyle = '#9aa0a4'; for (let i = 0; i < 16; i++) g.fillRect((x + 0.02) * w, h * (0.27 + i * 0.036), (a - 0.04) * w * (0.6 + r() * 0.4), 2); }; p(0.07, 0.4, 'ODCHODY'); p(0.53, 0.4, 'PRÍCHODY'); }, 2.55, 1.75, ZA + 0.04, 0);
-    this.hryDvere(b, k);
+    this.hryDvere(b, k); if (this.hry.karci) this.navodTab(b);
     this.M(b.build(), sten({ roughness: 0.5 })); this.M(k.build(), sten({ roughness: 0.4 }));
     // hodiny nad východom na nástupište ukazujú skutočný čas
     const H = this.tab(0.7, 0.7, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = '#26323a'; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, 7); g.fill(); g.fillStyle = '#fbf8ef'; g.beginPath(); g.arc(w / 2, w / 2, w * 0.45, 0, 7); g.fill(); g.strokeStyle = '#15171a'; for (let i = 0; i < 60; i++) { const a = i * PI / 30, q = i % 5 ? 0.42 : 0.37; g.lineWidth = i % 5 ? 3 : 9; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * w * q, w / 2 + Math.sin(a) * w * q); g.lineTo(w / 2 + Math.cos(a) * w * 0.44, w / 2 + Math.sin(a) * w * 0.44); g.stroke(); } }, X - 0.1, 3.5, 6.6, -PI / 2, { priesvit: 1, px: 384 }); this.ruc = [[0.2, 0.024], [0.29, 0.016]].map(([l, w], i) => { const g = new THREE.PlaneGeometry(w, l).translate(0, l * 0.42, 0.008 + i * 0.004), m = new THREE.MeshBasicMaterial({ color: 0x15171a }), q = new THREE.Mesh(g, m); this.volne.push(g, m); H.add(q); return q; });
     // svietidlá
     const s = new Builder(); for (const [x, z] of [[0, 3.6], [0, 7.4], [0, 12.4]]) { s.box(x, H1 - 0.3, z, 1.5, 0.05, 0.22, 0xfff3d8); for (const e of [-0.6, 0.6]) s.rod([x + e, H1, z], [x + e, H1 - 0.28, z], 0.008, KO, 5); } for (const x of [-5.5, -2, 2, 5]) s.rod([x, H2 - 0.45, 3.2], [x, H2 - 0.2, 3.2], 0.16, 0xffe9c2, 18); for (const e of [-1, 1]) s.rod([e * 0.95, Y2 + 1.8, ZH - 0.12], [e * 0.95, Y2 + 2.02, ZH - 0.12], 0.06, 0xffdf9e, 14); this.M(s.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  }
+  /** tabuľa medzi oknami ku koľajám: ako získať misie v Čiernom Balogu; celý návod sa otvorí v okne (src/herna.js) */
+  navodTab(b) {
+    const K = this.hry.karci, x = NX, s = 1.62, v = 1.5, y = 1.86; b.box(x, y, ZA + 0.03, s + 0.12, v + 0.12, 0.05, 0x5a3a24);
+    this.tab(s, v, (g, w, h) => {
+      const T = (t, px, py, vel, f, a = 'left', m = w * 0.92) => { g.fillStyle = f; g.textAlign = a; g.textBaseline = 'middle'; g.font = `600 ${h * vel}px BarlowC, Arial Narrow, sans-serif`; g.fillText(t, px * w, py * h, m); };
+      g.fillStyle = '#fbf8ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b3f94'; g.fillRect(0, 0, w, h * 0.24); T('MISIE V ČIERNOM BALOGU', 0.5, 0.09, 0.1, '#ffffff', 'center'); T('Ako ich získaš', 0.5, 0.18, 0.065, '#ffe2a0', 'center');
+      [['Kúp podiel v stanici', `Môj biznis, raz za ${suma(K.cena)}`], ['Vyber si misiu', 'Hrať, Jazda online, Osobný vlak'], [`Splň všetky ${K.m.length}`, 'Elektráreň na koľajach ti ostane']].forEach(([a, c], i) => { const q = 0.355 + i * 0.185; g.fillStyle = '#c0392b'; g.beginPath(); g.arc(0.095 * w, q * h, 0.062 * h, 0, 7); g.fill(); T(String(i + 1), 0.095, q + 0.005, 0.09, '#ffffff', 'center'); T(a, 0.18, q - 0.033, 0.085, '#15171a', 'left', w * 0.78); T(c, 0.18, q + 0.043, 0.06, '#4a4f55', 'left', w * 0.78); });
+      g.fillStyle = '#e8e0cc'; g.fillRect(0, h * 0.86, w, h * 0.14); T('Príď bližšie a otvor si celý návod', 0.5, 0.932, 0.065, '#15171a', 'center');
+    }, x, y, ZA + 0.06, 0, { px: 1024 });
   }
   /** dvoje dverí v predsieni: vľavo od príchodu My Snooker, vpravo Ružomberský byt */
   hryDvere(b, k) {
@@ -135,6 +146,7 @@ export class Vestibul {
   pri(x, y, z) {
     if (y > 2.2) return Math.hypot(x, z - ZH) < 1.7 ? ['Herňa Disrespect', 'Vojsť do herne', 'herna'] : Math.hypot(x - 4.6, z - ZH) < 1.2 ? ['Služobné dvere, zamknuté', '', ''] : null;
     if (Math.hypot(x + FW, z - ZD) < 1.5) return this.hry.snooker ? ['My Snooker, hra zadarmo', 'Hrať snooker', 'snooker'] : ['My Snooker je teraz zatvorený', '', '']; const B = this.hry.byt; if (Math.hypot(x - FW, z - ZD) < 1.5) return !B.je ? ['Ružomberský byt je teraz zatvorený', '', ''] : B.mam ? ['Ružomberský byt, tvoj', 'Vojsť do bytu', 'byt'] : [`Ružomberský byt, ${suma(B.cena)}`, 'Pozrieť ponuku', 'byt'];
+    if (this.hry.karci && Math.hypot(x - NX, z - ZA) < 1.9) return ['Misie v Čiernom Balogu', 'Prečítať návod', 'navod'];
     if (Math.hypot(x, z - ZB) < 1.8) return ['Hlavný východ', 'Vyjsť pred stanicu', 'S']; if (Math.hypot(x + 4.55, z - ZA) < 1.6) return ['Východ ku koľajám', 'Vyjsť na nástupište', 'N1']; if (Math.hypot(x - 4, z - ZA) < 1.6) return ['Východ ku koľajám', 'Vyjsť na nástupište', 'N2'];
     return null;
   }

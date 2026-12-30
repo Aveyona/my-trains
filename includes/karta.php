@@ -48,7 +48,7 @@ function mytn_stat_pridaj( $uid, $in ) {
 /** Výcviky a majetok na záložku Kariéra. Stavby, podiely a sýpky sú samostatné časti, ktoré v hre nemusia byť. */
 function mytn_karta_majetok( $uid ) {
 	global $wpdb;
-	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array() );
+	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array(), 'bane' => array() );
 	foreach ( array( 'r' => 'Rušňovodič', 'v' => 'Výpravca', 's' => 'Sprievodca' ) as $kz => $n ) {
 		$s = mytn_vycvik( $uid, $kz );
 		$K = mytn_vycvik_ucivo( $kz );
@@ -77,6 +77,11 @@ function mytn_karta_majetok( $uid ) {
 	foreach ( function_exists( 'mytn_syp_prehlad' ) ? mytn_syp_prehlad() : array() as $r ) {
 		if ( (int) $r->user_id === (int) $uid ) {
 			$o['sypky'][] = array( (string) $r->st, (int) $r->vlaky, (int) $r->zar );
+		}
+	}
+	foreach ( function_exists( 'mytn_ban_prehlad' ) ? mytn_ban_prehlad() : array() as $r ) {
+		if ( (int) $r->user_id === (int) $uid ) {
+			$o['bane'][] = array( MYTN_BANE[ $r->bana ]['n'] ?? (string) $r->bana, (int) $r->vlaky, (int) $r->zar );
 		}
 	}
 	return $o;

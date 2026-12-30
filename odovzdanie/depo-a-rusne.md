@@ -184,3 +184,8 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - `sVlastnym` v `src/vyber.js`: misia, ktorá má určený rušeň alebo súpravu, sa vlastným vlakom nenahrádza, v ostatných voľba ostala.
 - Vlastné značky: zložená (vrstva `znak`) a obrázok (vrstva `obr`), `src/vlastne-znacky.js`, `includes/znacky.php`. Server obrázok vždy prekreslí do PNG 256 bodov, najviac 6 na hráča a 10 nahratí za deň. Schvaľuje sa v administrácii, Vozidlá hráčov. Zamietnutie značku zloží z vozidiel a vráti herné eurá.
 - Ceny nových kresieb, značky 200 € a obrázka 400 € sú návrh.
+
+## Animácia po kúpe (30. 12.)
+- `src/depo-kupa.js`: na počítači vozidlo príde 3 s bránou, dvakrát blikne svetlami a 3 s svieti nápis s konfetami. Na mobile, pri nízkej grafike a pri úzkorozchodných vozidlách rovno stojí. Preskočí ju ťuknutie, kláves, výber iného vozidla aj zatvorenie depa.
+- Konfety a nápis sú prvky stránky s CSS, scéna sa nemení. Tiene sa počas príchodu počítajú každý druhý snímok.
+- Zvuk volá `h.kupa` a `h.kupaStop` (`snd.kupa` v src/sound.js, robia ZVUKY). Bez neho je animácia tichá.

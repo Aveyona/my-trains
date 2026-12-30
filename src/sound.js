@@ -89,6 +89,9 @@ export class Sound {
   miesto(a, l) { const t = this.c.currentTime, Z = this.zije, max = this.usp ? 26 : 90; if (Z.length > max * 0.5) { let j = 0; for (const q of Z) if (q > t) Z[j++] = q; Z.length = j; } if (Z.length >= max || (Z.length > max * 0.6 && a < 0.08)) return false; Z.push(t + l); return true; }
   /** všetky trvalé zvuky vlaku stíchnu (depo); update() ich znova rozozvučí */
   ticho() { this.bdelost(0); if (!this.c) return; const t = this.c.currentTime; for (const k of ['mos', 'mos1', 'mos2', 'tul', 'tuh', 'roll', 'rum', 'hiss', 'trenie', 'dazd', 'auta', 'vent', 'vent2', 'hum', 'hum2', 'm1', 'm2', 'm3', 'zub', 'fan', 'comp', 'kom', 'd1', 'd2', 'd3', 'dn', 'ds', 'tur', 'turs', 'me', 'me2', 'mimo', 'mimo2', 'am1', 'am2', 'amv']) if (this[k]) this[k].g.gain.setTargetAtTime(0, t, 0.1); this.pisk.gain.setTargetAtTime(0, t, 0.1); }
+  /** zvuk po kúpe vozidla; o = { rad, rusen, dojazd, spolu } v sekundách. Zahrá ho hala depa v ruch.js, ktorá zvuk aj zapne */
+  kupa(o) { this.kupene = o; }
+  kupaStop() { if (this.kupaZ) this.kupaZ(); this.kupaZ = null; }
   pause(on) { this.mute = on; if (this.c) { if (on) this.c.suspend(); else this.c.resume(); } }
   set(v) { this.vol = v; if (this.c) for (const o of [this.out, this.outS]) if (o) o.gain.setTargetAtTime(v * 1.25, this.c.currentTime, 0.05); }
   /** hlasitosť, ktorá práve odchádza do reproduktorov (0–1) */

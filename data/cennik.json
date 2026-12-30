@@ -251,6 +251,10 @@
   "elektraren": {
    "n": "Elektráreň na koľajniciach",
    "c": 99000
+  },
+  "banik": {
+   "n": "Banský akumulátorový rušeň",
+   "c": 24000
   }
  },
  "v": {
@@ -585,6 +589,10 @@
   "LAS": {
    "n": "Vozeň na nové autá, sivý",
    "c": 6300
+  },
+  "BVO": {
+   "n": "Banský vozík na rudu",
+   "c": 1500
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",
