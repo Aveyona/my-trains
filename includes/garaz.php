@@ -12,6 +12,8 @@ require_once __DIR__ . '/peniaze.php'; // mytn_zaplat(); vďaka tomu hra funguje
 const MYTN_GARAZ_MAX   = 150; // vozidiel na hráča
 const MYTN_VRSTVY_MAX  = 12;
 const MYTN_VYKUP       = 0.7;
+/** Vozidlá, ktoré sa v obchode ukážu, až keď je v sieti ich stanica. V hre je to m.stanica pri modeli. */
+const MYTN_VOZIDLA_TRATE = array( 'elektraren' => 'Čierny Balog' );
 /** Ceny úprav: array( rušeň, vozeň ); výkon a brzdy v percentách ceny vozidla za stupeň. */
 const MYTN_CENY_UPRAV  = array(
 	'plocha' => array( 120, 60 ),
@@ -313,6 +315,10 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		$typ = (string) ( $in['typ'] ?? '' );
 		$c   = mytn_cennik()[ $rus ? 'r' : 'v' ][ $typ ] ?? null;
 		$n   = mytn_cele( $in['n'] ?? 1, 1, 10, 1 );
+		$st  = MYTN_VOZIDLA_TRATE[ $typ ] ?? '';
+		if ( '' !== $st && ! in_array( $st, array_column( mytn_stanice_siet(), 0 ), true ) ) {
+			return mytn_garaz_chyba( 'Toto vozidlo ešte nie je v ponuke, jeho trať sa stavia.' );
+		}
 		if ( ! $c || ! empty( mytn_modely_verejne()[ ( $rus ? 'R' : '' ) . $typ ]['udrzba'] ) ) {
 			return mytn_garaz_chyba( 'Toto vozidlo nie je v ponuke.' );
 		}

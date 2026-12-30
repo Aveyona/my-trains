@@ -26,6 +26,7 @@ import { NastupMapa } from './nastup-mapa.js';
 import { MiestoVozen } from './miesto-vozen.js';
 import { VoVlaku } from './vovlaku.js';
 import { posad } from './vodic.js';
+import { krokDreziny } from './drezina.js';
 import { Peso, hlavaLezi } from './peso.js';
 import { Spoluhraci } from './spoluhraci.js';
 import { Dvere } from './dvere.js';
@@ -587,7 +588,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   function camera() {
     if (S.view === 3 && (!S.run || Math.abs(S.v) > 0.08 || !S.okno || look.fa === undefined || S.havaria)) { S.view = 0; app.dataset.view = 0; } // vlak sa pohol: späť do kabíny
     if (S.run && S.view !== 1) opE = null; const nr = S.view === 3 ? 0.15 : S.view === 4 && !peso.vo ? 0.22 : 0.5; if (cam.near !== nr) cam.near = nr;
-    TMA.t.vonku = S.run && (S.view === 1 || S.view === 2 || !!(peso && peso.vo && peso.vo.von)) ? 1 : 0; const cabv = S.run && S.view === 0, vz = cabv ? vlak.car : -1; loco.body.visible = vz !== 0 || !!S.rv; loco.bogies.forEach((b) => { b.visible = vz !== 0 || !!S.rv; }); vlak.voz.forEach((v, i) => { v.G.visible = vz !== i + 1 && !(S.rv && vz === 0 && i === vlak.voz.length - 1); });
+    if (loco.riadi) krokDreziny(S, loco); TMA.t.vonku = S.run && (S.view === 1 || S.view === 2 || !!(peso && peso.vo && peso.vo.von)) ? 1 : 0; const cabv = S.run && S.view === 0, vz = cabv ? vlak.car : -1; loco.body.visible = vz !== 0 || !!S.rv; loco.bogies.forEach((b) => { b.visible = vz !== 0 || !!S.rv; }); vlak.voz.forEach((v, i) => { v.G.visible = vz !== i + 1 && !(S.rv && vz === 0 && i === vlak.voz.length - 1); });
     cam.fov = cabv ? fov : S.view === 3 ? look.ff : S.view === 2 && S.run ? side.fov || 40 : 50;
     if (cabv) {
       cabCam.far = vz || cab.vyska ? 70 : 20;
@@ -789,7 +790,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
 
   // ------------------------------------------------------------ depo
   // počas pozastavenej jazdy si depo vystavuje vlastný rušeň, vlak na trati ostane, aký je
-  let vystava = null; const vDepe = () => (vystava ? vystava.m : model), depo = new Depo({ nizka: () => qn === 'low',
+  let vystava = null; const vDepe = () => (vystava ? vystava.m : model), depo = new Depo({ stanica: (n) => net.stations.some((s) => s.name === n), nizka: () => qn === 'low',
     app, renderer, cam, cabCam, esc, store, touch, cfg: CFG, svetla: (k) => svetla(k, 0, null, false), model: vDepe, cab: () => (vystava ? vystava.cab || (vystava.cab = vystava.m.interier()) : cab), farby: (id) => mojeFarby[id],
     cisti: () => posk.volne(), vycisti: (id) => posk.vycisti(id),
     ukaz: (id) => { const m = najdiRusen(id); vystava = !m || m === model ? null : { m, cab: null }; }, menu: () => { depo.zavri(); vystava = null; openMenu(); }, post: (u, b) => posli(u, b),
