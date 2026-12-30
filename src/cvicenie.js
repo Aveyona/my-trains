@@ -5,7 +5,7 @@ import { Builder } from './build.js';
 import { Stavba } from './stavba.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { vozidlo } from './zasah.js';
-import { nah, cislo } from './plan-aut.js';
+import { nah, cislo, skDatum } from './plan-aut.js';
 import { efekty } from './efekty.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), REF = 0xe9ee5a, f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
@@ -14,7 +14,7 @@ const STRELCI = [[0.6, -1.5], [0.6, 1.5]];
 
 export class Cvicenie extends Stavba {
   constructor(h) { super(h, [881, 0.14, 24, 95, -10, 9, 5.6, 0.5, 120]); }
-  kedy() { if (this.vzdy) return true; const { plan, hod, ces, domoch } = this.h, k = new Date(plan.cas() * 1000).getDay(), H = hod(), s = this.A[0]; return !ces.prsi && !(s && domoch.sneh(s.y)) && (k === 6 ? H > 9 && H < 12.5 : (k === 3 || k === 5) && H > 15.5 && H < 18.3); }
+  kedy() { if (this.vzdy) return true; const { plan, hod, ces, domoch } = this.h, k = skDatum(plan.cas()).getDay(), H = hod(), s = this.A[0]; return !ces.prsi && !(s && domoch.sneh(s.y)) && (k === 6 ? H > 9 && H < 12.5 : (k === 3 || k === 5) && H > 15.5 && H < 18.3); }
   zrus() { super.zrus(); this.deti = null; }
   *postav(s) {
     const { land, scene } = this.h, G = new THREE.Group(), b = new Builder(), m = (this.m = { x: s.x, z: s.z, a: s.a, id: s.id, G }); m.y = land.y(s.x, s.z, 0); const Y = (u, v) => land.y(...this.W(m, u, v), m.y) - m.y, yt = Y(7.4, 0), D = [0xb58a55, 0xa87c48, 0x9a7040];
