@@ -360,3 +360,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 `domino.mjs [misia] [variácia] [priečinok na obrázky]`: Domino a ľudia v Karčiho misiách pri stojacom vlaku (vystúpi, obíde miesta, vráti sa, ľudia nastúpia a vystúpia) a druhý hráč v úlohe Domina. `SADA=laznicky`, `UL=xkar21,xkar33` len niektoré úlohy.
 - `herna-vstup.mjs` cez `server-hra.py`: dvaja cestujúci vojdú z nástupišťa v Ružomberku do herne a stavia, z iných staníc server nepustí.
+- `odmena-poradie.py <WordPress> <poradie.txt> [čo je na webe]`: nahrávanie po jednom súbore, v každom medzistave sa dokončí misia sám aj vo dvojici a hľadajú sa nové funkcie a konštanty použité skôr, než sú na webe. Asi 3 minúty, pred každým vydaním.
