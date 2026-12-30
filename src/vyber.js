@@ -1,5 +1,5 @@
 // Výber online jazdy: typ (osobný, nákladný, servis) a spôsob (misia, skutočný vlak podľa poriadku, vlastný vlak).
-import { rozchod } from './uzke.js';
+import { smie } from './uzke.js';
 import { krokyMisie, krokyText } from './kroky.js';
 import { KAT_RUSNE, katRusna, moznosti, skupiny, jeVozen, zaMotorom } from './kategorie.js';
 import { DRUHY, TYPY_JAZDY, ponukaMisii, ciele, ciel, nazovMisie, nakladVlaku, rusenPre, jeDiesel, odhad, zNasypky, suma, zamok, preukaz } from './misie.js';
@@ -57,7 +57,7 @@ export const VYBER = {
     if (this.h.sel.st !== q.st) await this.h.dostan(q.st); const r = rusenPre('servis', this.h.rusne().map((x) => x.id)); if (r) this.h.rusenAko(r); card.parentNode.hidden = true; await this.h.volnyStart(bez ? [] : ['UPN', 'UPK'], !!q.s); this.h.trasa(q.p.map((x) => x.k >> 1).slice(1)); this.h.nehoda(q.h.id); this.radio('Dispečer údržby', `Nehoda je ${q.h.stanica >= 0 ? 'pri stanici ' + this.meno(q.h.stanica) : 'na trati'}, asi ${km(q.d)} pred vami. Trať je zavretá, vlaky čakajú. Príďte k vrakom pomaly a zastavte pred nimi.`);
   },
   /** vozidlá z ponuky, ktoré majú rozchod koľají zvolenej stanice */
-  mam(st) { const z = this.st[st].rz; return this.h.rusne().filter((r) => rozchod(r) === z).map((r) => r.id); },
+  mam(st) { const s = this.st[st]; return this.h.rusne().filter((r) => smie(r, s)).map((r) => r.id); },
   /** vstupná karta online jazdy */
   async vstup(card) {
     await Promise.all([this.mapaP, this.grafP]); const S = this.h.store, y = (this.vy = this.vy || { typ: S.get('jtyp', 'osobny'), ako: S.get('jako', 'misia'), rus: S.get('jrus', ''), supr: S.get('jsupr', {}) }); if (!TYPY_JAZDY[y.typ]) y.typ = 'osobny'; if (!AKO[y.ako]) y.ako = 'misia'; y.st = this.h.sel.st; y.kam = -1; y.M = null; if (!this.h.S.run) this.rezim = 'volne'; /* rozbehnutá online jazda ide ďalej */ this.vyKresli(card); await this.sync(); if (card.parentNode.hidden || this.vyKarta !== card) return; const k = card.querySelector('.jo'), kr = k && k.dataset.krok; this.vyKresli(card); if (kr) this.joKrok(kr);

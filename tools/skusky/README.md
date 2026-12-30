@@ -31,7 +31,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `uzke.py`: úzkorozchodné trate (Tatry, Čierny Hron) na skutočnej mape, tri obrázky z každého zadaného miesta.
-- `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, jazda jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny.
+- `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny.
 - `budovy.py`: výška a farby postavených domov, porovnaním pred zmenou a po nej ukáže, ktoré domy sa zmenili.
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
 - `cesty.py`: sklon všetkých ciest po 4 m, porovnaním pred zmenou a po nej ukáže, kde schod na ceste zmizol alebo pribudol.
