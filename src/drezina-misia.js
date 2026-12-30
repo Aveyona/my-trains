@@ -69,6 +69,8 @@ export class DrezinaMisia {
   uprac() { for (const c of this.C) { c.bat.zahod(); c.zahod(); } this.C = []; if (this.g) { this.h.scene.remove(this.g); this.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.g = null; } this.on = 0; this.K = []; if (this.h.volby.je('drezina')) this.h.volby.ukaz('drezina', null); }
   /** hráč misiu skončil sám */
   zrus() { this.uprac(); this.h.koniec(); }
+  /** misia od začiatku (src/restart.js) */
+  async odznova() { if (this.bezi) return; if (this.on) this.zrus(); await new Promise((q) => setTimeout(q, 300)); return this.start(); }
   /** hodina, ktorú má mať obloha počas misie, alebo null */
   hodina() { return this.on ? HODINA : null; }
 
