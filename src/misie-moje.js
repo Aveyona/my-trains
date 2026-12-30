@@ -6,6 +6,8 @@ import { jeVozen } from './kategorie.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 import { nastavPosledne, obmena, poradieVariacii } from './variacie.js';
 
+/** poruchy vlaku už nie sú úlohami za odmenu, aj keby ich mala uložená misia */
+export const ZRUSENE = new Set(['dym', 'unik']);
 export const TYP_DRUHU = { osobak: 'osobny', rychlik: 'osobny', ic: 'osobny', nocny: 'osobny', naklad: 'nakladny', rusen: 'nakladny', servis: 'servis' };
 let HLAVNE = [];
 
@@ -14,9 +16,11 @@ export function nastavMisie(cfg) {
   if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl);
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
+    if (ZRUSENE.has(k)) continue;
     if (!b.zap) { delete UDALOSTI[k]; delete BOCNE[k]; continue; }
     const z = UDALOSTI[k], q = { ...(z || { bocna: 1, vl: 1 }), ...b }; if (b.do === null) delete q.do; if (!b.volba) delete q.volba; if (!b.dalej) delete q.dalej; if (!b.konceB || !b.konceB.length) delete q.konceB; UDALOSTI[k] = q; if (BOCNE[k]) Object.assign(BOCNE[k], { n: b.n, eur: b.eur, xp: b.xp, body: b.body });
   }
+  for (const m of HLAVNE) for (const x of [m, ...(m.var || [])]) if (x.bocne) x.bocne = x.bocne.filter((k) => !ZRUSENE.has(k));
 }
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
 export const splnena = (id) => { HLAVNE = HLAVNE.filter((m) => m.id !== id || m.opak === 'vzdy'); };

@@ -44,7 +44,7 @@ export function menuHtml(o) {
       ${pole('Rýchla voľba', `<div class="seg" data-m="zvpr" role="group" aria-label="Rýchla voľba"><button type="button" data-v="kabina">Tichá kabína</button><button type="button" data-v="okolie">Výrazné okolie</button></div>`, 'Nastaví posuvníky naraz')}
       <div class="snd sir"><button type="button" data-m="snd">Vyskúšať zvuk</button><i><u></u></i><span></span></div><div class="go sir"><button type="button" data-m="zvOn">Vrátiť predvolené</button><button type="button" data-m="zvOff">Všetko stlmiť</button></div></div>
     <div class="mr" data-k2="hra" hidden>
-      ${pole('Poruchy rušňa', zap('poru', 'Poruchy rušňa', 'Zapnuté', 'Vypnuté'))}${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde a s vlastným vlakom')}
+      ${pole('Spúšťanie rušňa', zap('start', 'Spúšťanie rušňa', 'Celý postup', 'Pripravený rušeň'), 'Vo voľnej jazde a s vlastným vlakom')}
       ${pole('Ostatné vlaky', zap('ai', 'Ostatné vlaky', 'Podľa poriadku', 'Vypnuté'), 'Vo voľnej jazde')}${pole('Misie a udalosti počas jazdy', zap('udal', 'Misie a udalosti počas jazdy', 'Zapnuté', 'Vypnuté'), 'V jazde online')}
       ${pole('Elektrické rušne', zap('napaj', 'Elektrické rušne', 'Len pod trolejom', 'Jazdia všade'))}</div>
     <div class="mr" data-k2="upo" data-m="upo" hidden></div>

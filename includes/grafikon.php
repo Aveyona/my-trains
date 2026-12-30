@@ -132,6 +132,63 @@ function mytn_gvd_druh( $typ ) {
 	return array( 'Os' => 'osobak', 'REX' => 'osobak', 'Zr' => 'osobak', 'R' => 'rychlik', 'RRR' => 'rychlik', 'EN' => 'nocny', 'Pn' => 'naklad', 'Sl' => 'servis' )[ $typ ] ?? 'ic';
 }
 
+/** Vyššia odmena za prevzatý vlak na dlhej trase: nad toľko hodín => násobok eur. Násobky sa menia v administrácii (My Trains, Prehľad). */
+const MYTN_DLHA = array( 1 => 1.5, 2 => 2, 4 => 3 );
+
+function mytn_dlha_pasma() {
+	$u = (array) get_option( 'mytn_dlha', array() );
+	$o = array();
+	foreach ( MYTN_DLHA as $h => $n ) {
+		$o[] = array( $h, max( 1, min( 20, (float) ( $u[ $h ] ?? $n ) ) ) );
+	}
+	return $o;
+}
+
+/** Plánovaný čas jazdy v ms medzi zastávkami $a a $b bez meškania; zo státia sa ráta najviac 5 minút. Rovnako počíta src/dlha-trasa.js. */
+function mytn_dlha_ms( $gvd, $a, $b ) {
+	$s = mytn_gvd_subor()['tr'][ (int) $gvd % 10000 ][5] ?? array();
+	$o = 0;
+	for ( $i = $a + 1; $i <= $b && isset( $s[ $i * 3 + 2 ] ); $i++ ) {
+		$o += $s[ $i * 3 + 1 ] - $s[ $i * 3 - 1 ] + ( $i < $b ? min( 10, $s[ $i * 3 + 2 ] - $s[ $i * 3 + 1 ] ) : 0 );
+	}
+	return (int) $o * 30000;
+}
+
+function mytn_dlha( $ms ) {
+	$n = 1;
+	foreach ( mytn_dlha_pasma() as $p ) {
+		$n = $ms > $p[0] * 3600000 ? $p[1] : $n;
+	}
+	return $n;
+}
+
+add_action( 'admin_post_mytn_dlha', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Nemáš oprávnenie.' );
+	}
+	check_admin_referer( 'mytn_dlha' );
+	$u = array();
+	foreach ( MYTN_DLHA as $h => $n ) {
+		$u[ $h ] = max( 1, min( 20, (float) str_replace( ',', '.', (string) wp_unslash( $_POST[ 'n' . $h ] ?? $n ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	}
+	update_option( 'mytn_dlha', $u, true );
+	wp_safe_redirect( admin_url( 'admin.php?page=my-trains&ulozene=1' ) );
+	exit;
+} );
+
+function mytn_dlha_form() {
+	?>
+	<div class="card" style="max-width:900px">
+		<h2>Odmena za dlhú trasu</h2>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="mytn_dlha">
+			<?php wp_nonce_field( 'mytn_dlha' ); ?>
+			<p><?php foreach ( mytn_dlha_pasma() as $p ) : ?><label>nad <?php echo esc_html( $p[0] ); ?> h <input type="number" name="n<?php echo esc_attr( $p[0] ); ?>" min="1" max="20" step="0.1" value="<?php echo esc_attr( $p[1] ); ?>" style="width:75px">×</label> &nbsp; <?php endforeach; ?><button class="button button-primary">Uložiť</button><br><span class="description">Platí pre vlak prevzatý z trate. Násobia sa len eurá, spolu s obtiažnosťou a nočným príplatkom. Ráta sa plánovaný čas jazdy od prevzatia po cieľ, meškanie a dlhé státie ho nezvýšia. 1 znamená bez zvýšenia.</span></p>
+		</form>
+	</div>
+	<?php
+}
+
 /** Prevzatie vlaku hráčom od zastávky $od. */
 function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '', $noc = false ) {
 	global $wpdb;
@@ -164,14 +221,16 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '', $noc = fals
 		return $zam;
 	}
 	$nas = mytn_zmena( $uid ) ? null : ( mytn_obtiaznosti()[ $ob ] ?? null ); // počas zmeny sa obtiažnosť nevyberá
-	$eur = (int) round( ( 80 + $km * $p[0] ) * ( $nas ?? 1 ) );
+	$dms = mytn_dlha_ms( $gvd, $od, $kon );
+	$dl  = mytn_dlha( $dms ); // vypláca sa až v cieli, spolu s odmenou za jazdu
+	$eur = (int) round( ( 80 + $km * $p[0] ) * ( $nas ?? 1 ) * $dl );
 	mytn_spol_misia( $uid, $now );
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( $noc ? array( 'noc' => max( $now, (int) $v['z'][ $od ]['od'] ) ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $nas ? array( 'ob' => $ob ) : array() ) + ( $nas || $dl > 1 ? array( 'na' => ( $nas ?? 1 ) * $dl ) : array() ) + ( $noc ? array( 'noc' => max( $now, (int) $v['z'][ $od ]['od'] ) ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	if ( ! $ok ) {
 		return new WP_Error( 'misia', 'Vlak sa nepodarilo prevziať, skús to znova.', array( 'status' => 500 ) );
 	}
-	return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'ob' => $nas ? $ob : '' );
+	return array( 'id' => (int) $wpdb->insert_id, 'km' => $km, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'ob' => $nas ? $ob : '', 'dl' => array( $dms, $dl ) );
 }
 
 function mytn_gvd_km( $st, $a, $b ) {

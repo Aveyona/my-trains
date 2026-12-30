@@ -3,9 +3,20 @@ import { POMALY, PRED, ZA } from './pristavenie.js';
 
 /** pri dlhšom cúvaní alebo popotiahnutí sa smie ísť rýchlejšie, v km/h */
 export const DLHO = 15;
+/** K(kláves, dotyk) a slová o brzdení */
+export const slova = (dotyk) => { const K = (a, b) => (dotyk ? b : a); return { K, brzdi: K('stláčaj (S)', 'uber páku Ťah a zatiahni páku Brzda') }; };
+/** kroky, ktorými sa stojaci vlak rozbehne smerom sm (1 = pred kabínu, −1 = dozadu); null = už ide */
+export function rozbehni(S, sm, dotyk, p) {
+  const { K } = slova(dotyk), v = Math.abs(S.v), kam = sm < 0 ? 'dozadu' : 'dopredu'; if (v > 0.3) return null;
+  if (v <= 0.05 && Math.sign(S.rev) !== sm) return { t: `Prepni smer ${kam}${K(' (R)', ' tlačidlom Smer')}.`, p };
+  if (S.emerg) return { t: `Povoľ rýchlobrzdu${K(' (X)', ' jej tlačidlom')}.`, p };
+  if (S.brake > 0.5) return { t: `Stiahni brzdu úplne dole${K(': stláčaj (W)', '')}.`, p };
+  if (S.power < 10) return { t: S.power ? `Pridávaj ťah${K(' (W)', ' pákou Ťah')}, kým sa vlak nepohne ${kam}.` : `Pridaj ťah${K(' (W)', ' pákou Ťah')} a rozbehni sa ${kam}.`, p };
+  return { t: 'Vlak sa rozbieha, drž ťah.', p };
+}
 /** S = stav vlaku, d = metre k miestu (záporné = dozadu, 0 = vlak stojí pri stroji, null = miesto sa nenašlo), voz = text, čo sa nakladá; vráti { t, zle } */
 export function navod(S, d, voz, dotyk) {
-  const v = Math.abs(S.v), k = v * 3.6, tu = d === null || (d >= -ZA && d <= PRED), K = (a, b) => (dotyk ? b : a), brzdi = K('stláčaj (S)', 'uber páku Ťah a zatiahni páku Brzda');
+  const v = Math.abs(S.v), k = v * 3.6, tu = d === null || (d >= -ZA && d <= PRED), { K, brzdi } = slova(dotyk);
   if (S.start) return { t: 'Najprv dokonči spustenie rušňa podľa postupu.' };
   if (tu) return v > 0.05 ? { t: `Zastav tu: ${brzdi}.` } : { t: `Stoj a počkaj, ${voz}.` };
   const sm = (d < 0 ? -1 : 1) * (S.flip < 0 ? -1 : 1), vzad = sm < 0, m = Math.round(Math.abs(d)), os = `ostáva ${m} m`, naj = m > 60 ? DLHO : POMALY;
