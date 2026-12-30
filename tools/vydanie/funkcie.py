@@ -9,3 +9,6 @@ for f in F:
     for m in re.finditer(r"const\s+(MYTN_\w+)|define\(\s*'(MYTN_\w+)'",s): K.add(m[1] or m[2])
     for m in re.finditer(r"(?<!')\bMYTN_\w+",s): U[m[0]].add(f)
 print('dvojité:',{k:v for k,v in d.items() if len(v)>1});print('nedefinované funkcie:',{k:v for k,v in c.items() if k not in d});print('nedefinované konštanty:',{k:v for k,v in U.items() if k not in K})
+import re as _r,glob as _g,os as _o
+_t=open('my-trains.php',encoding='utf-8').read()+''.join(open(f,encoding='utf-8').read() for f in _g.glob('includes/*.php'))
+print('nenačítané súbory:',[f for f in map(_o.path.basename,_g.glob('includes/*.php')) if not _r.search(r"require(_once)?\b[^;\n]*"+_r.escape(f),_t)])
