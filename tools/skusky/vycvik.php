@@ -103,5 +103,33 @@ over( 'odomknuté sú všetky misie', array( 0, false, null, null ), array( coun
 over( 'preukaz má číslo', true, 1 === preg_match( '/^SK \d{4} 00001$/', v( array( 'akcia' => 'stav' ) )['cislo'] ) );
 $META[1]['mytn_tresty'] = json_encode( array( 'b' => 12, 's' => mytn_vycvik_teraz() + 1000000, 't' => mytn_vycvik_teraz() ) );
 over( 'pozastavenie za body platí aj s preukazom z výcviku', 'preukaz', mytn_preukaz_chyba( 1, 'ic' )->c );
+// kurz výpravcu
+$V = mytn_vycvik_ucivo( 'v' ); $zla = array(); $ot = 0;
+foreach ( $V as $k => $c ) {
+	$ot += count( $c['o'] );
+	if ( ! $c['z'] || count( $c['c'] ) < 4 || count( $c['o'] ) < MYTN_VY_TEST ) { $zla[] = $k; }
+	foreach ( $c['o'] as $q ) { if ( ! $q[2] || 4 !== count( array_unique( array_merge( array( $q[2] ), $q[3] ) ) ) ) { $zla[] = $q[0]; } }
+}
+over( 'lekcie výpravcu sú úplné a nemiešajú sa s rušňovodičom', array( array(), true, array() ), array( $zla, $ot >= 2 * MYTN_VY_PISOMV[0], array_values( array_intersect( array_keys( $V ), array( 'pis', 'ust', 'cvic', 'pult' ) ) ) ) );
+function vv( $b ) { return v( array( 'kurz' => 'v' ) + $b ); }
+function pult( $ako ) { return vv( array( 'akcia' => 'odpovede', 'o' => array_map( $ako, mytn_vycvik( 1, 'v' )['q']['q'] ) ) ); }
+$dobra = fn( $c ) => mytn_pult_dobre( $c[1] )[0][0] ?? array( 'cakaj' );
+$chyb = 0; $cak = 0;
+for ( $i = 0; $i < 300; $i++ ) { foreach ( mytn_pult_ulohy()[1] as $c ) { // každá úloha má správnu odpoveď, ostatné neprejdú a čakanie je dobré, len keď sa cesta nedá postaviť
+	$D = mytn_pult_dobre( $c[1] )[0]; $cak += ! $D; $z = json_decode( json_encode( $c[1] ), true );
+	foreach ( array_merge( array( array( 'cakaj' ) ), array_merge( ...array_map( fn( $s ) => array_map( fn( $e ) => array( $s, $e ), explode( ' ', '1 2 3 4 5 A B' ) ), explode( ' ', 'L S L1 L2 L3 L4 L5 S1 S2 S3 S4 S5' ) ) ) ) as $a ) { $r = mytn_pult_over( $z, $a ); if ( $r['ok'] !== ( $D ? in_array( $a, $D, true ) : array( 'cakaj' ) === $a ) || ! $r['t'] || ( $r['ok'] && $r['ne'] ) ) { ++$chyb; } }
+} }
+over( 'úlohy na pulte majú jednoznačné hodnotenie, z ôsmich sa v dvoch čaká', array( 0, 600 ), array( $chyb, $cak ) );
+over( 'skúška na pulte je najprv zavretá', true, is_string( vv( array( 'akcia' => 'test', 'k' => 'pult' ) ) ) );
+over( 'rušňovodič cvičný pult nemá', 'Taký test nie je.', v( array( 'akcia' => 'test', 'k' => 'cvic' ) ) );
+vv( array( 'akcia' => 'test', 'k' => 'cvic' ) ); $r = vv( array( 'akcia' => 'over', 'i' => 0, 'o' => $dobra( mytn_vycvik( 1, 'v' )['q']['q'][0] ) ) ); over( 'cvičenie hneď odpovie', true, $r['ok'] );
+over( 'zvládnuté cvičenie sa zapíše', true, pult( $dobra )['cv'] > 0 );
+mytn_vycvik_uloz( 1, array( 't' => array_map( fn( $c ) => array( 100, 1 ), $V ), 'c' => array_map( fn( $c ) => count( $c['c'] ), $V ), 'pis' => 1, 'ust' => 1 ) + mytn_vycvik( 1, 'v' ) );
+vv( array( 'akcia' => 'test', 'k' => 'pult' ) ); over( 'na skúške sa odpoveď vopred neprezradí', true, is_string( vv( array( 'akcia' => 'over', 'i' => 0, 'o' => array( 'cakaj' ) ) ) ) );
+$raz = 0; $r = pult( function ( $c ) use ( $dobra, &$raz ) { $z = $c[1]; if ( ! $raz && ! $z['vl']['kde'] && ! ( $z['cesta'] && mytn_pult_zhlavie( $z['cesta'][0] ) === mytn_pult_zhlavie( $z['vl']['sm'] ) ) ) { $raz = 1; return array( $z['vl']['sm'], (string) array_key_first( $z['ob'] ) ); } return $dobra( $c ); } );
+over( 'cesta na obsadenú koľaj je neúspech aj pri 7 z 8', array( 7, false, true, 1 ), array( $r['vysledok']['spravne'], $r['vysledok']['ok'], $r['vysledok']['ne'], $r['n'] ) );
+vv( array( 'akcia' => 'test', 'k' => 'pult' ) ); $r = pult( $dobra ); over( 'bezchybná skúška dá osvedčenie', array( true, 'V' ), array( $r['ok'] > 0, $r['cislo'][0] ) );
+foreach ( array( array( 0, 0, 0 ), array( 1, 1, 0 ), array( 2, 0, -1 ) ) as $x ) { $OPT['mytn_vycvik_nast'] = array( 'vypr' => $x[0] ); over( "riadenie premávky, voľba {$x[0]}", array( $x[1], $x[2] ), array( mytn_vycvik_riadenie( 1 ), mytn_vycvik_riadenie( 2 ) ) ); }
+over( 'osvedčenie výpravcu nezmení preukaz rušňovodiča', 'SK', substr( v( array( 'akcia' => 'stav' ) )['cislo'], 0, 2 ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

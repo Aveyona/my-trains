@@ -4,6 +4,7 @@
  * Učivo a otázky sú v data/vycvik/*.txt (popis zápisu je v odovzdanie/vycvik.md), stav hráča v user meta mytn_vycvik:
  * c = kapitola => koľko častí prečítal, r = kedy začal čítať poslednú časť, t = kapitola => array( najlepší výsledok v %, pokusy ), q = rozbehnutý test,
  * n = neúspechy na záverečnej skúške, pis a ust = čas úspešnej časti, j = od kedy beží skúšobná jazda, jp = zápis o poslednej jazde, ok = kedy získal preukaz.
+ * Kurz výpravcu (kz = 'v') má učivo v data/vycvik/vypravca/*.txt, stav v mytn_vypravca a namiesto jazdy skúšku na cvičnom pulte (includes/vycvik-pult.php); cv = kedy zvládol cvičenie na pulte.
  * Zámok misií pre hráčov bez výcviku je v nastavení mytn_vycvik_nast a predvolene je VYPNUTÝ. Kto výcvik dokončí, má všetky oprávnenia vždy.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,26 +15,29 @@ const MYTN_VY_PRAH    = 0.8; // podiel správnych odpovedí; vyhláška percent�
 const MYTN_VY_TEST    = 7; // otázok v teste po kapitole
 const MYTN_VY_PISOM   = 30; // otázok v záverečnom teste
 const MYTN_VY_CAS     = 1800000; // ms na záverečný test
+const MYTN_VY_PISOMV  = array( 20, 1200000 ); // kurz výpravcu: otázok a ms v záverečnom teste
 const MYTN_VY_USTNA   = array( 3, 2 ); // situácií na ústnej skúške a koľko musí byť bez chyby
 const MYTN_VY_POKUSY  = 3; // prvý pokus a dva opravné, potom sa opakujú testy po kapitolách
 const MYTN_VY_PRAX    = array( 3, 60, 60 ); // splnených misií, bodov v každej a km spolu, kým smie na skúšobnú jazdu
 const MYTN_VY_JAZDA   = array( 10, 75 ); // skúšobná jazda: najmenej km a bodov
 const MYTN_VY_SLOVO   = 130; // ms na slovo, rýchlejšie sa časť nedá označiť za prečítanú
 
+require_once __DIR__ . '/vycvik-pult.php';
+
 function mytn_vycvik_teraz() {
 	return (int) round( microtime( true ) * 1000 );
 }
 
 /** Učivo: kapitola => array( n, h, b, z, c => array( array( nadpis, riadky ) ), o => array( array( otázka, obrázok, správna, ostatné ) ), u => array( array( zadanie, kroky ) ) ). */
-function mytn_vycvik_ucivo() {
-	static $K = null;
-	if ( null !== $K ) {
-		return $K;
+function mytn_vycvik_ucivo( $kz = 'r' ) {
+	static $V = array();
+	if ( isset( $V[ $kz ] ) ) {
+		return $V[ $kz ];
 	}
 	$K = array();
 	$k = '';
 	$r = ''; // čo sa práve číta: '' text, 'o' otázka, 'u' zoradenie
-	foreach ( glob( MYTN_DIR . 'data/vycvik/*.txt' ) as $f ) {
+	foreach ( glob( MYTN_DIR . 'data/vycvik/' . ( 'v' === $kz ? 'vypravca/' : '' ) . '*.txt' ) as $f ) {
 		foreach ( file( $f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) as $x ) {
 			$p = substr( $x, 0, 2 );
 			if ( '# ' === $p ) {
@@ -66,16 +70,18 @@ function mytn_vycvik_ucivo() {
 			}
 		}
 	}
+	$V[ $kz ] = $K;
 	return $K;
 }
 
-function mytn_vycvik( $uid ) {
-	$s = json_decode( (string) get_user_meta( $uid, 'mytn_vycvik', true ), true );
-	return ( is_array( $s ) ? $s : array() ) + array( 'c' => array(), 'r' => 0, 't' => array(), 'q' => null, 'n' => 0, 'pis' => 0, 'ust' => 0, 'j' => 0, 'jp' => null, 'ok' => 0 );
+/** Stav hráča v kurze: 'r' = rušňovodič, 'v' = výpravca. */
+function mytn_vycvik( $uid, $kz = 'r' ) {
+	$s = json_decode( (string) get_user_meta( $uid, 'v' === $kz ? 'mytn_vypravca' : 'mytn_vycvik', true ), true );
+	return array( 'kz' => $kz ) + ( is_array( $s ) ? $s : array() ) + array( 'c' => array(), 'r' => 0, 't' => array(), 'q' => null, 'n' => 0, 'pis' => 0, 'ust' => 0, 'j' => 0, 'jp' => null, 'cv' => 0, 'ok' => 0 );
 }
 
 function mytn_vycvik_uloz( $uid, $s ) {
-	update_user_meta( $uid, 'mytn_vycvik', wp_slash( wp_json_encode( $s ) ) );
+	update_user_meta( $uid, 'v' === ( $s['kz'] ?? 'r' ) ? 'mytn_vypravca' : 'mytn_vycvik', wp_slash( wp_json_encode( $s ) ) );
 }
 
 /** Dokončil hráč výcvik? Potom má všetky oprávnenia. */
@@ -88,7 +94,17 @@ function mytn_vycvik_ma( $uid ) {
 /** zap = zámok platí, stari = hráči s misiou dokončenou pred zapnutím výcvik nepotrebujú, od = kedy bol zapnutý. */
 function mytn_vycvik_nast() {
 	$n = get_option( 'mytn_vycvik_nast' );
-	return ( is_array( $n ) ? $n : array() ) + array( 'zap' => 0, 'stari' => 1, 'od' => 0 );
+	return ( is_array( $n ) ? $n : array() ) + array( 'zap' => 0, 'stari' => 1, 'od' => 0, 'vypr' => 0 );
+}
+
+/** Čo znamená osvedčenie výpravcu pre Riadenie premávky (nastavenie vypr: 0 = nič, 1 = stačí namiesto XP, 2 = treba ho aj XP): 1 = môže hneď, -1 = nemôže, 0 = rozhodnú XP. */
+function mytn_vycvik_riadenie( $uid ) {
+	$n = (int) mytn_vycvik_nast()['vypr'];
+	if ( ! $n || ! $uid ) {
+		return 0;
+	}
+	$ma = mytn_vycvik( $uid, 'v' )['ok'] > 0;
+	return 1 === $n ? (int) $ma : ( $ma ? 0 : -1 );
 }
 
 /** Má hráč misie zamknuté, kým nedokončí výcvik? */
@@ -193,8 +209,8 @@ function mytn_vycvik_nehoda( $uid ) {
 // ---------------------------------------------------------------- testy
 
 /** Zamieša možnosti a vráti otázku pre hru; kľúč s poradím ostáva na serveri. */
-function mytn_vycvik_priprav( $kody ) {
-	$K = mytn_vycvik_ucivo();
+function mytn_vycvik_priprav( $kody, $kz = 'r' ) {
+	$K = mytn_vycvik_ucivo( $kz );
 	$o = array();
 	$q = array();
 	foreach ( $kody as $c ) {
@@ -214,9 +230,10 @@ function mytn_vycvik_priprav( $kody ) {
 }
 
 /** Otázky testu $co: kapitola, 'pis' alebo 'ust'. */
-function mytn_vycvik_vyber( $co ) {
+function mytn_vycvik_vyber( $co, $kz = 'r' ) {
 	$v = array();
-	foreach ( mytn_vycvik_ucivo() as $k => $c ) {
+	$pi = 'v' === $kz ? MYTN_VY_PISOMV[0] : MYTN_VY_PISOM;
+	foreach ( mytn_vycvik_ucivo( $kz ) as $k => $c ) {
 		if ( $co === $k || 'pis' === $co || 'ust' === $co ) {
 			foreach ( array_keys( $c[ 'ust' === $co ? 'u' : 'o' ] ) as $i ) {
 				$v[] = array( $k, $i, 'ust' === $co );
@@ -235,15 +252,18 @@ function mytn_vycvik_vyber( $co ) {
 			}
 		}
 		$v = array_merge( array_values( $a ), $b );
-		$v = array_slice( $v, 0, MYTN_VY_PISOM );
+		$v = array_slice( $v, 0, $pi );
 		shuffle( $v );
 	}
-	return array_slice( $v, 0, 'pis' === $co ? MYTN_VY_PISOM : ( 'ust' === $co ? MYTN_VY_USTNA[0] : MYTN_VY_TEST ) );
+	return array_slice( $v, 0, 'pis' === $co ? $pi : ( 'ust' === $co ? MYTN_VY_USTNA[0] : MYTN_VY_TEST ) );
 }
 
 /** Čo hráčovi chýba pred testom alebo jazdou, '' = môže začať. */
 function mytn_vycvik_chyba_pred( $uid, $s, $co ) {
-	$K = mytn_vycvik_ucivo();
+	$K = mytn_vycvik_ucivo( $s['kz'] );
+	if ( 'cvic' === $co ) {
+		return '';
+	}
 	if ( isset( $K[ $co ] ) ) {
 		return ( $s['c'][ $co ] ?? 0 ) < count( $K[ $co ]['c'] ) ? 'Najprv prečítaj celú kapitolu.' : '';
 	}
@@ -261,19 +281,33 @@ function mytn_vycvik_chyba_pred( $uid, $s, $co ) {
 	if ( 'ust' === $co ) {
 		return '';
 	}
+	if ( 'v' === $s['kz'] ) {
+		return ! $s['ust'] ? 'Najprv urob ústnu skúšku.' : ( $s['cv'] ? '' : 'Najprv zvládni cvičenie na pulte.' );
+	}
 	$p = mytn_vycvik_prax( $uid );
 	return ! $s['ust'] ? 'Najprv urob ústnu skúšku.' : ( $p[0] < MYTN_VY_PRAX[0] || $p[1] < MYTN_VY_PRAX[2] ? 'Najprv dokonči cvičné jazdy.' : '' );
 }
 
 /** Vyhodnotí rozbehnutý test. $odp = číslo možnosti, pri zoradení pole čísel. */
 function mytn_vycvik_vyhodnot( $uid, $s, $odp, $now ) {
-	$K  = mytn_vycvik_ucivo();
+	$K  = mytn_vycvik_ucivo( $s['kz'] );
 	$q  = $s['q'];
 	$co = $q['k'];
 	$zl = array();
 	$ok = 0;
+	$ne = false; // nebezpečná chyba na pulte
 	foreach ( $q['q'] as $n => $c ) {
 		list( $k, $i, $u, $p ) = $c;
+		if ( 2 === $u ) {
+			$r = mytn_pult_over( $i, $odp[ $n ] ?? null );
+			if ( $r['ok'] ) {
+				++$ok;
+			} else {
+				$ne   = $ne || $r['ne'];
+				$zl[] = array( 'q' => $i['t'], 'ok' => $r['t'], 'kap' => '' );
+			}
+			continue;
+		}
 		if ( empty( $K[ $k ][ $u ? 'u' : 'o' ][ $i ] ) ) {
 			continue;
 		}
@@ -296,19 +330,28 @@ function mytn_vycvik_vyhodnot( $uid, $s, $odp, $now ) {
 	$n    = count( $q['q'] );
 	$pr   = $n ? (int) floor( 100 * $ok / $n ) : 0;
 	$treb = 'ust' === $co ? MYTN_VY_USTNA[1] : (int) ceil( $n * MYTN_VY_PRAH );
-	$pozde = 'pis' === $co && $now > $q['z'] + MYTN_VY_CAS + 30000;
-	$ako  = $n && $ok >= $treb && ! $pozde;
+	$pozde = 'pis' === $co && $now > $q['z'] + mytn_vycvik_cas( $s['kz'] ) + 30000;
+	$ako  = $n && $ok >= $treb && ! $pozde && ! $ne;
 	$s['q'] = null;
 	if ( isset( $K[ $co ] ) ) {
 		$t = $s['t'][ $co ] ?? array( 0, 0 );
 		$s['t'][ $co ] = array( max( $t[0], $ako ? $pr : min( $pr, 79 ) ), $t[1] + 1 );
+	} elseif ( 'cvic' === $co ) {
+		$s['cv'] = $ako ? $now : $s['cv'];
+	} elseif ( 'pult' === $co && $ako ) {
+		$s['ok'] = $now;
+		$s['n']  = 0;
 	} elseif ( $ako ) {
 		$s[ $co ] = $now;
 	} else {
 		$s = mytn_vycvik_neuspech( $s );
 	}
 	mytn_vycvik_uloz( $uid, $s );
-	return array( 'co' => $co, 'ok' => $ako, 'spravne' => $ok, 'z' => $n, 'treba' => $treb, 'pozde' => $pozde, 'zle' => $zl );
+	return array( 'co' => $co, 'ok' => $ako, 'spravne' => $ok, 'z' => $n, 'treba' => $treb, 'pozde' => $pozde, 'ne' => $ne, 'zle' => $zl );
+}
+
+function mytn_vycvik_cas( $kz ) {
+	return 'v' === $kz ? MYTN_VY_PISOMV[1] : MYTN_VY_CAS;
 }
 
 // ---------------------------------------------------------------- REST
@@ -324,15 +367,20 @@ add_action( 'rest_api_init', function () {
 /** Prehľad pre hru. */
 function mytn_vycvik_prehlad( $uid, $s ) {
 	$L = array();
-	foreach ( mytn_vycvik_ucivo() as $k => $c ) {
+	foreach ( mytn_vycvik_ucivo( $s['kz'] ) as $k => $c ) {
 		$L[] = array( 'id' => $k, 'n' => $c['n'], 'h' => $c['h'], 'b' => $c['b'], 'casti' => count( $c['c'] ), 'cit' => min( count( $c['c'] ), (int) ( $s['c'][ $k ] ?? 0 ) ), 'min' => (int) ceil( mytn_vycvik_slov( $c['c'] ) / 180 ), 'test' => (int) ( $s['t'][ $k ][0] ?? 0 ), 'pokusy' => (int) ( $s['t'][ $k ][1] ?? 0 ) );
 	}
 	$p = mytn_vycvik_prax( $uid );
 	$c = array();
-	foreach ( array( 'pis', 'ust', 'jazda' ) as $x ) {
+	foreach ( ( 'v' === $s['kz'] ? array( 'pis', 'ust', 'pult' ) : array( 'pis', 'ust', 'jazda' ) ) as $x ) {
 		$c[ $x ] = mytn_vycvik_chyba_pred( $uid, $s, $x );
 	}
+	$pi = 'v' === $s['kz'] ? MYTN_VY_PISOMV[0] : MYTN_VY_PISOM;
 	return array(
+		'kurz'  => $s['kz'],
+		'cv'    => (int) $s['cv'],
+		'pult'  => array( MYTN_PULT_ULOH, (int) ceil( MYTN_PULT_ULOH * MYTN_VY_PRAH ) ),
+		'pisom' => array( $pi, mytn_vycvik_cas( $s['kz'] ) / 60000, (int) ceil( $pi * MYTN_VY_PRAH ) ),
 		'kap'   => $L,
 		'prah'  => (int) ( 100 * MYTN_VY_PRAH ),
 		'pis'   => (int) $s['pis'],
@@ -343,7 +391,7 @@ function mytn_vycvik_prehlad( $uid, $s ) {
 		'jazda' => array( 'od' => (int) $s['j'], 'km' => MYTN_VY_JAZDA[0], 'b' => MYTN_VY_JAZDA[1], 'nar' => (bool) mytn_obtiaznosti(), 'zapis' => $s['jp'] ),
 		'chyba' => $c,
 		'ok'    => (int) $s['ok'],
-		'cislo' => $s['ok'] ? sprintf( 'SK %s %05d', wp_date( 'Y', intdiv( (int) $s['ok'], 1000 ) ), $uid ) : '',
+		'cislo' => $s['ok'] ? sprintf( ( 'v' === $s['kz'] ? 'V' : 'SK' ) . ' %s %05d', wp_date( 'Y', intdiv( (int) $s['ok'], 1000 ) ), $uid ) : '',
 		'zam'   => mytn_vycvik_zamok( $uid ),
 	);
 }
@@ -356,7 +404,7 @@ function mytn_vycvik_slov( $casti ) {
 	return $n;
 }
 
-/** Akcie: stav, kapitola { k }, precital { k, i }, test { k }, odpovede { o }, jazda, jazdazrus. */
+/** Akcie: stav, kapitola { k }, precital { k, i }, test { k }, over { i, o } (jedna úloha cvičenia na pulte), odpovede { o }, jazda, jazdazrus. Kurz výpravcu má navyše kurz: 'v'. */
 function mytn_vycvik_rest( WP_REST_Request $q ) {
 	$in  = json_decode( $q->get_body(), true );
 	$in  = is_array( $in ) ? $in : array();
@@ -364,12 +412,13 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 	$now = mytn_vycvik_teraz();
 	$a   = (string) ( $in['akcia'] ?? '' );
 	$k   = is_string( $in['k'] ?? null ) ? $in['k'] : '';
-	$K   = mytn_vycvik_ucivo();
+	$kz  = 'v' === ( $in['kurz'] ?? '' ) ? 'v' : 'r';
+	$K   = mytn_vycvik_ucivo( $kz );
 	$zle = function ( $t, $st = 409 ) {
 		return new WP_Error( 'vycvik', $t, array( 'status' => $st ) );
 	};
 	mytn_vycvik_nehoda( $uid );
-	$s = mytn_vycvik( $uid );
+	$s = mytn_vycvik( $uid, $kz );
 	$v = array();
 	if ( in_array( $a, array( 'kapitola', 'precital' ), true ) ) {
 		if ( ! isset( $K[ $k ] ) ) {
@@ -395,14 +444,15 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 		return array( 'cit' => (int) ( $s['c'][ $k ] ?? 0 ) );
 	}
 	if ( 'test' === $a ) {
-		if ( ! isset( $K[ $k ] ) && ! in_array( $k, array( 'pis', 'ust' ), true ) ) {
+		if ( ! isset( $K[ $k ] ) && ! in_array( $k, 'v' === $kz ? array( 'pis', 'ust', 'cvic', 'pult' ) : array( 'pis', 'ust' ), true ) ) {
 			return $zle( 'Taký test nie je.', 404 );
 		}
-		$c = $s['ok'] && ! isset( $K[ $k ] ) ? 'Skúšku už máš za sebou.' : mytn_vycvik_chyba_pred( $uid, $s, $k );
-		if ( $c || ( ! isset( $K[ $k ] ) && $s[ $k ] ) ) {
+		$zav = ! isset( $K[ $k ] ) && 'cvic' !== $k; // časť záverečnej skúšky
+		$c   = $s['ok'] && $zav ? 'Skúšku už máš za sebou.' : mytn_vycvik_chyba_pred( $uid, $s, $k );
+		if ( $c || ( $zav && ! empty( $s[ $k ] ) ) ) {
 			return $zle( $c ? $c : 'Túto časť skúšky už máš.' );
 		}
-		if ( 'pis' === ( $s['q']['k'] ?? '' ) || 'ust' === ( $s['q']['k'] ?? '' ) ) { // opustená záverečná skúška je neúspešný pokus
+		if ( in_array( $s['q']['k'] ?? '', array( 'pis', 'ust', 'pult' ), true ) ) { // opustená záverečná skúška je neúspešný pokus
 			$s['q'] = null;
 			$s      = mytn_vycvik_neuspech( $s );
 			mytn_vycvik_uloz( $uid, $s );
@@ -411,16 +461,22 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 				return $zle( 'Predošlú skúšku si nedokončil a ráta sa ako neúspešná. ' . $c );
 			}
 		}
-		list( $o, $kl ) = mytn_vycvik_priprav( mytn_vycvik_vyber( $k ) );
+		list( $o, $kl ) = in_array( $k, array( 'cvic', 'pult' ), true ) ? mytn_pult_ulohy() : mytn_vycvik_priprav( mytn_vycvik_vyber( $k, $kz ), $kz );
 		$s['q'] = array( 'k' => $k, 'z' => $now, 'q' => $kl );
 		mytn_vycvik_uloz( $uid, $s );
-		return array( 'k' => $k, 'n' => $K[ $k ]['n'] ?? '', 'otazky' => $o, 'ms' => 'pis' === $k ? MYTN_VY_CAS : 0 );
+		return array( 'k' => $k, 'n' => $K[ $k ]['n'] ?? '', 'otazky' => $o, 'ms' => 'pis' === $k ? mytn_vycvik_cas( $kz ) : 0 );
+	}
+	if ( 'over' === $a ) { // cvičenie na pulte hneď povie, či je odpoveď dobrá a prečo
+		$u = 'cvic' === ( $s['q']['k'] ?? '' ) ? ( $s['q']['q'][ (int) ( $in['i'] ?? -1 ) ] ?? null ) : null;
+		return $u ? mytn_pult_over( $u[1], $in['o'] ?? null ) : $zle( 'Cvičenie nemáš rozbehnuté.' );
 	}
 	if ( 'odpovede' === $a ) {
 		if ( empty( $s['q'] ) ) {
 			return $zle( 'Žiadny test nemáš rozbehnutý.' );
 		}
 		$v['vysledok'] = mytn_vycvik_vyhodnot( $uid, $s, is_array( $in['o'] ?? null ) ? $in['o'] : array(), $now );
+	} elseif ( 'v' === $kz && 'stav' !== $a ) {
+		return $zle( 'Neznáma akcia.', 400 );
 	} elseif ( 'jazda' === $a ) {
 		$c = $s['ok'] ? 'Preukaz už máš.' : mytn_vycvik_chyba_pred( $uid, $s, 'jazda' );
 		if ( $c ) {
@@ -438,7 +494,7 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 	} elseif ( 'stav' !== $a ) {
 		return $zle( 'Neznáma akcia.', 400 );
 	}
-	return $v + mytn_vycvik_prehlad( $uid, mytn_vycvik( $uid ) ) + array( 'profil' => mytn_profil( $uid ) );
+	return $v + mytn_vycvik_prehlad( $uid, mytn_vycvik( $uid, $kz ) ) + array( 'profil' => mytn_profil( $uid ) );
 }
 
 // ---------------------------------------------------------------- administrácia
@@ -450,7 +506,7 @@ add_action( 'admin_post_mytn_vycvik', function () {
 	check_admin_referer( 'mytn_vycvik' );
 	$n = mytn_vycvik_nast();
 	$z = empty( $_POST['zap'] ) ? 0 : 1;
-	update_option( 'mytn_vycvik_nast', array( 'zap' => $z, 'stari' => empty( $_POST['stari'] ) ? 0 : 1, 'od' => $z ? ( $n['zap'] ? $n['od'] : mytn_vycvik_teraz() ) : 0 ), true );
+	update_option( 'mytn_vycvik_nast', array( 'zap' => $z, 'stari' => empty( $_POST['stari'] ) ? 0 : 1, 'od' => $z ? ( $n['zap'] ? $n['od'] : mytn_vycvik_teraz() ) : 0, 'vypr' => max( 0, min( 2, (int) ( $_POST['vypr'] ?? 0 ) ) ) ), true );
 	wp_safe_redirect( admin_url( 'admin.php?page=my-trains&ulozene=1' ) );
 	exit;
 } );
@@ -466,6 +522,11 @@ function mytn_vycvik_form() {
 			<?php wp_nonce_field( 'mytn_vycvik' ); ?>
 			<p><label><input type="checkbox" name="zap" value="1"<?php checked( $n['zap'], 1 ); ?>> Bez výcviku len osobné vlaky a servis trate</label></p>
 			<p><label><input type="checkbox" name="stari" value="1"<?php checked( $n['stari'], 1 ); ?>> Kto už pred zapnutím zámku dokončil aspoň jednu misiu, výcvik nepotrebuje</label></p>
+			<p><label>Riadenie premávky sa otvorí <select name="vypr">
+				<?php foreach ( array( 'podľa XP, kurz výpravcu je dobrovoľný', 'podľa XP alebo hneď po kurze výpravcu', 'až s potrebnými XP aj kurzom výpravcu' ) as $i => $t ) : ?>
+					<option value="<?php echo (int) $i; ?>"<?php selected( (int) $n['vypr'], $i ); ?>><?php echo esc_html( $t ); ?></option>
+				<?php endforeach; ?>
+			</select></label></p>
 			<p><button class="button button-primary">Uložiť</button></p>
 		</form>
 	</div>

@@ -15,4 +15,4 @@ if ( 'skuska-hodnot' === $b['akcia'] ) { // skúšobná jazda sa v skúške neod
 }
 file_put_contents( $argv[1], json_encode( $META ) );
 $x = ob_get_clean();
-echo json_encode( is_wp_error( $r ) ? array( 'chyba' => $r->get_error_message() ) : array( 'r' => $r, 'kluc' => mytn_vycvik( 1 )['q'], 'x' => $x ) );
+echo json_encode( is_wp_error( $r ) ? array( 'chyba' => $r->get_error_message() ) : array( 'r' => $r, 'kluc' => $q = mytn_vycvik( 1, $b['kurz'] ?? 'r' )['q'], 'dobre' => $q ? array_map( fn( $c ) => 2 === $c[2] ? ( mytn_pult_dobre( $c[1] )[0][0] ?? array( 'cakaj' ) ) : null, $q['q'] ) : null, 'x' => $x ) );

@@ -8,12 +8,20 @@
 ## Zápis učiva
 `# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad.
 Za časťami sú otázky: `? otázka` alebo `? [návesť] otázka`, `+ správna`, tri razy `- nesprávna`. `> zadanie` a riadky `1. krok` je situácia na ústnu skúšku.
-Id kapitoly nesmie byť `pis`, `ust` ani `jazda`. Po pridaní časti do prečítanej kapitoly ju hráč musí dočítať.
+Id kapitoly nesmie byť `pis`, `ust`, `jazda`, `cvic` ani `pult`. Po pridaní časti do prečítanej kapitoly ju hráč musí dočítať.
 
 ## Zámok misií
 Predvolene je VYPNUTÝ (My Trains, Prehľad, Výcvik rušňovodiča). Zapína ho len majiteľ. Bez preukazu potom ostávajú osobné vlaky, servis trate a voľná jazda. Kto pred zapnutím dokončil aspoň jednu misiu, výcvik nepotrebuje (dá sa vypnúť). Kto výcvik dokončí, má všetky oprávnenia vždy, aj keď je zámok vypnutý. Pozastavenie za trestné body platí ďalej.
 
+## Kurz výpravcu
+- Lekcie `data/vycvik/vypravca/*.txt` (rovnaký zápis, zatiaľ 8 lekcií), stav hráča v user meta `mytn_vypravca`. Request má navyše `kurz: 'v'`.
+- Cvičný pult: úlohy skladá a posudzuje `includes/vycvik-pult.php`, kreslí `src/cvicny-pult.js`. Je to vymyslená stanica, na skutočnú premávku nemá vplyv. Cvičenie sa môže opakovať, na skúške treba 7 z 8 a žiadnu nebezpečnú chybu.
+- Riadenie premávky: voľba v administrácii pri výcviku. Predvolene rozhodujú len XP ako doteraz, dá sa zvoliť, že kurz XP nahradí, alebo že treba oboje. Kontroluje to `mytn_riadenie_smie()` a v hre `riadZam()`.
+- Zásahy mimo výcviku: `includes/online.php` (mytn_riadenie_smie), `includes/page.php` (riadenie.os, riadenie.kurz), `src/main.js` (riadZam, new Vycvik), `src/menu.js` (položka Výcvik), `src/online.js` (skuskaHtml), `src/misie.js`, `includes/misie.php`, `kariera.php`, `tresty.php`, `admin.php`.
+- Dĺžku skutočného kurzu výpravcu sme nenašli, preto pri lekciách nie sú hodiny.
+
 ## Zdroje
+- Výpravca: vyhláška 351/2010 Z. z. § 14 až § 23, ponuka práce na úrade práce (upsvr.gov.sk), článok noviny.sk 425456 (niekoľko mesiacov zaškoľovania).
 - Výcvik a skúšky: vyhláška 245/2010 Z. z. (od 1. 1. 2027 v znení 368/2026 Z. z.), zákon 514/2009 Z. z. Pravidlá jazdy: vyhláška 351/2010 Z. z. Návesti: predpis Ž 1.
 - Vozidlá: anglická Wikipédia (články o radoch ČSD a ZSSK, Škoda 109E, ČD 471), Railvolution (jednotky 660 a 661, Vectron 383), Railway Gazette (KISS 561, jednotka 861), označenie vozňov podľa UIC.
 
