@@ -29,6 +29,8 @@ export const ZACHRANA = {
 export const ZACHRANA_REMESLO = { xzach25: 'Kurič', xzach41: 'Kurič', ...Object.fromEntries(['11', '12', '13', '14', '15', '21', '22', '23', '32', '34', '43'].map((k) => ['xzach' + k, 'Elektrikár'])) };
 /** po týchto úlohách sa na elektrárni rozsvieti: v každej misii pri prvom zapojení */
 export const ZACHRANA_SVETLO = Object.fromEntries(['11', '14', '21', '25', '32', '34', '43'].map((k) => ['xzach' + k, 0]));
+/** vzhľad vozidiel do misie vl; v misiách záchrannej elektrárne ide elektráreň vždy po bežných koľajach (vSkine v src/moje.js) */
+export const skinyMisie = (vl, sk) => (/^hzach/.test(vl || '') ? { ...sk, sir: 1 } : sk);
 /** misia elektrárne s kuričom: číslo pre druhého hráča (stav kotla) a naspäť jej id kvôli postupu */
 export const misiaCislo = (vl) => { const m = /^h(karci|zach)(\d)$/.exec(vl || ''); return m ? (m[1] === 'zach' ? 10 : 0) + +m[2] : 0; };
 export const misiaId = (n) => (n > 10 ? 'hzach' + (n - 10) : 'hkarci' + n);
