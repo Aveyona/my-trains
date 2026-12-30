@@ -4,3 +4,7 @@ Skripty na zlúčenie vetiev, kontrolu a nahratie na web. Cesty sú pevné: prem
 - Pomocník: `pomoc.sh COMMIT…`, na konci vypíše hash.
 - Kontrola: `funkcie.py`, `php.cjs`, `hladaj.cjs`, `dym.cjs` (krátka jazda na pozadí bez grafickej karty).
 - Vydanie: `vydaj1.sh`, potom `naweb.sh` (`PRVE` poradie, `VYNECH` súbory, ktoré na web nejdú, `NAVYSE` súbory mimo my-trains). Počas nahrávania `sleduj.mjs` a `suhrn.sh`, po ňom `live.cjs`, `web.py`, `zvysky.py`, server premávky `premavka.mjs`.
+
+## Poradie pri nových PHP súboroch
+
+Keď zmenený PHP súbor volá funkcie z nového súboru, stránka padá (500), kým sa nenahrá aj my-trains.php. Pri 0.605.0 to trvalo asi 20 sekúnd. Nabudúce nahrať najprv nové súbory a my-trains.php s novými require, ale so starým číslom verzie, potom ostatné a nakoniec my-trains.php s novou verziou.
