@@ -2,6 +2,7 @@
 // Odmenu a najkratší čas stráži server (includes/udalosti.php). Nová udalosť = nový záznam v UDALOSTI a v MYTN_UDALOSTI.
 import { vetaPripoj, pokynPripoj } from './pripoj.js';
 import { suma } from './misie.js';
+import { zastavKde } from './zastav-uloha.js';
 import { priemer } from './cestovny.js';
 import { CO } from './bocne.js';
 import { jeChyba, postup, postupHtml, ODPOVED, PRESIEL } from './chyby.js';
@@ -156,7 +157,7 @@ export class Udalosti {
       if (u.pyta && u.chyba && (u.pt = (u.pt || 0) + dt) > ODPOVED) this.volba(1); /* bez odpovede platí rýchle riešenie */
     } this.kresli();
   }
-  zastal() { const u = this.u; if (u.ch) { const c = u.ch; vyber(c, 1); if (c.f === 'hlada') c.f = 'neskoro'; u.treba = treba(c); u.bonus = dobre(c) ? 1 : 0; u.q = { ...u.q, tim: c.f === 'lekar' ? '' : 'zachranka', stoj: u.treba, stoji: c.f === 'lekar' ? 'Lekárka je s cestujúcim na čerstvom vzduchu.' : 'Záchranár ošetruje cestujúceho.' }; } u.faza = 'stoji'; u.prisiel = this.T; if (u.k === 'kolega' && this.h.radioM) this.h.radioM.kolega(!!u.druha); if (u.q.tim) { this.h.zasah.prid(u.q.tim, u.st, u.k); this.h.radio({ policia: 'Polícia', zachranka: 'Záchranári', hasici: 'Hasiči', colnici: 'Colníci' }[u.q.tim], 'Sme na mieste, stojte, kým neskončíme.'); } this.kresli(1); }
+  zastal() { const u = this.u; if (u.ch) { const c = u.ch; vyber(c, 1); if (c.f === 'hlada') c.f = 'neskoro'; u.treba = treba(c); u.bonus = dobre(c) ? 1 : 0; u.q = { ...u.q, tim: c.f === 'lekar' ? '' : 'zachranka', stoj: u.treba, stoji: c.f === 'lekar' ? 'Lekárka je s cestujúcim na čerstvom vzduchu.' : 'Záchranár ošetruje cestujúceho.' }; } u.faza = 'stoji'; u.prisiel = this.T; if (u.st >= 0 && this.h.stal) this.h.stal(u.st); if (u.k === 'kolega' && this.h.radioM) this.h.radioM.kolega(!!u.druha); if (u.q.tim) { this.h.zasah.prid(u.q.tim, u.st, u.k); this.h.radio({ policia: 'Polícia', zachranka: 'Záchranári', hasici: 'Hasiči', colnici: 'Colníci' }[u.q.tim], 'Sme na mieste, stojte, kým neskončíme.'); } this.kresli(1); }
   kresli(hned) {
     const t = performance.now(); if (!hned && t - this.tH < 250) return; this.tH = t; const u = this.u, w = this.vys, e = this.h.esc, E = this.el, { S } = this.h; E.hidden = !(u || w); if (!u && !w) return; let H;
     if (!u) H = `<div class="hl"><b>${e(w.n)}</b></div><p>${e(w.text)}</p>${w.odm ? `<p class="odm2">${e(w.odm)}</p>` : ''}`; else { const q = u.q, tl = (a, b) => `<div class="tl"><button class="main" data-v="0">${e(a)} (1)</button><button data-v="1">${e(b)} (2)</button></div>`, zos = u.cas !== undefined ? Math.max(0, Math.round(u.cas - (this.T - u.od))) : -1, cas = zos >= 0 && u.faza === 'cesta' ? `<span class="${zos < 30 ? 'malo' : ''}">${Math.floor(zos / 60)}:${String(zos % 60).padStart(2, '0')}</span>` : '';
@@ -164,7 +165,7 @@ export class Udalosti {
       else if (u.sc && u.sc.otazka) H = `<div class="hl"><b>${e(u.n)}</b><span>${Math.max(0, Math.ceil(u.sc.otazka.do - this.h.radioM.T))} s</span></div><p>${e(u.sc.otazka.text)}</p>${tl(...u.sc.otazka.tl)}`;
       else if (u.sc) H = `<div class="hl"><b>${e(u.n)}</b>${u.d > 0 ? `<span>${dl(u.d)}</span>` : ''}</div><p><b>Teraz:</b> ${e(u.sc.txt || q.u)}</p>${u.sc.pod === undefined ? '' : `<i><u style="width:${Math.round(Math.min(1, u.sc.pod) * 100)}%"></u></i>`}`;
       else if (this.pytaCh) H = `<div class="hl"><b>${e(u.n)}</b><span>${dl(u.d)}</span></div><p>${e(OTAZKA[0])}</p>${tl(OTAZKA[1], OTAZKA[2])}`;
-      else if (u.faza === 'cesta') H = `<div class="hl"><b>${e(u.n)}</b>${cas || (u.st >= 0 ? `<span>${dl(u.d)}</span>` : '')}</div><p><b>Teraz:</b> ${u.st >= 0 || u.druha ? `Zastav ${e(u.kam)}${cas ? ', ' + dl(u.d) : ''}. ` : ''}${e(u.ch ? veta(u.ch) : q.u)}</p>`;
+      else if (u.faza === 'cesta') H = `<div class="hl"><b>${e(u.n)}</b>${cas || (u.st >= 0 ? `<span>${dl(u.d)}</span>` : '')}</div><p><b>${u.st >= 0 && this.h.skor && this.h.skor(u.st) ? 'Potom' : 'Teraz'}:</b> ${e(u.st >= 0 || u.druha ? zastavKde(u.kam + (cas ? ` (${dl(u.d)})` : ''), u.ch ? veta(u.ch) : q.u, !!q.stan) : u.ch ? veta(u.ch) : q.u)}</p>`;
       else H = u.pyta ? `<div class="hl"><b>${e(u.n)}</b></div><p>${e(q.volba[0])}</p>${tl(q.volba[1][0], q.volba[2][0])}` : `<div class="hl"><b>${e(u.n)}</b><span>stoj</span></div><p>${e(u.pohyb ? (q.tim ? 'Zastav, zásah ešte trvá.' : 'Zastav, ešte nie je hotovo.') : q.tim && !u.g ? 'Zásahový tím ide k vlaku.' : q.stoji)}</p><i><u style="width:${Math.round(Math.min(u.von && this.h.zasah.vnutri ? 0.97 : 1, u.g / u.treba) * 100)}%"></u></i>`; }
     const ch = (u || w).chyba; H = `<div class="dr">${ch ? 'Prekážka' : 'Bočná misia'}</div>${H}${u && ch && !u.pyta ? postupHtml(postup(u), e) : ''}`; E.dataset.d = ch ? 'chyba' : 'misia';
     E.dataset.s = u ? (u.faza === 'ponuka' || u.pyta || this.pytaCh || u.sc ? 'pyta' : '') : w.trieda; if (H !== this.H) { this.H = H; E.innerHTML = H; }
