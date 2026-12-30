@@ -11,6 +11,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_VEZIE_MS = 25000;
 const MYTN_VEZIE_BLIZKO = 60; // na koľko metrov sa vonku počujú
 
+/** Kde chodí pomocník v spoločnej misii (src/domino-poloha.js): array( 0 sedí | 1 vo vlaku | 2 vonku, x, z v súradniciach vlaku, natočenie, práca, náklad ), alebo null. */
+function mytn_vezie_hr( $a ) {
+	if ( ! is_array( $a ) || 6 !== count( $a ) || array_keys( $a ) !== range( 0, 5 ) ) {
+		return null;
+	}
+	foreach ( $a as $x ) {
+		if ( ! is_int( $x ) && ! is_float( $x ) ) {
+			return null;
+		}
+	}
+	return array( max( 0, min( 2, (int) $a[0] ) ), round( max( -500, min( 500, $a[1] ) ), 2 ), round( max( -500, min( 500, $a[2] ) ), 2 ), round( max( -7, min( 7, $a[3] ) ), 2 ), max( 0, min( 20, (int) $a[4] ) ), empty( $a[5] ) ? 0 : 1 );
+}
+
 /** Zapíše miesto hráča zo spojenia, alebo ho zmaže, keď sa už nevezie. */
 function mytn_vezie_zapis( $uid, $v, $now ) {
 	$k = is_array( $v ) && is_string( $v['k'] ?? null ) && preg_match( '/^[gh][0-9]{1,10}$/D', $v['k'] ) ? $v['k'] : '';
@@ -29,8 +42,9 @@ function mytn_vezie_zapis( $uid, $v, $now ) {
 		}
 		return;
 	}
+	$h = mytn_vezie_hr( $v['hr'] ?? null );
 	$p = 6 === count( $m ) ? mytn_pesi_clean( array( 20, 48, $m[5], 1, $k, $m[0], $m[1], $m[2], $m[3], $m[4] ) ) : null;
-	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) ) );
+	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) + ( null === $h ? array() : array( 'hr' => $h ) ) ) );
 }
 
 /** Všetci, čo sa práve vezú: uid => array( k, spr, pes, cas ). */
