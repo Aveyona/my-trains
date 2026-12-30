@@ -113,6 +113,10 @@ function mytn_trest_hav( $uid, $id ) {
 
 /** null, keď hráč smie viesť vlak alebo úlohu tohto druhu, inak chyba o pozastavenom preukaze. */
 function mytn_preukaz_chyba( $uid, $druh ) {
+	$vyc = mytn_vycvik_chyba( $uid, $druh );
+	if ( $vyc ) {
+		return $vyc;
+	}
 	$now = (int) round( microtime( true ) * 1000 );
 	$ms  = mytn_tresty( $uid, 0, $now )['s'] - $now;
 	if ( $ms <= 0 || in_array( $druh, MYTN_TB_SMIE, true ) ) {

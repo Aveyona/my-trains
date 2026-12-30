@@ -38,6 +38,7 @@ require_once MYTN_DIR . 'includes/mimoriadnosti.php';
 require_once MYTN_DIR . 'includes/kariera.php';
 require_once MYTN_DIR . 'includes/tresty.php';
 require_once MYTN_DIR . 'includes/rusnovodici.php';
+require_once MYTN_DIR . 'includes/vycvik.php';
 require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/spolocne.php';
 require_once MYTN_DIR . 'includes/navrat.php';
