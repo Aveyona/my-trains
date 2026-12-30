@@ -26,12 +26,17 @@ function mytn_op( $r ) {
 	return $p;
 }
 
+/** Cena, z ktorej sa počítajú opravy a vylepšenia: vozidlo získané za misie má zaplatenú cenu 0, berie sa cenník. */
+function mytn_zaklad( $r ) {
+	return (int) $r->cena ? (int) $r->cena : (int) ( mytn_cennik()[ $r->rusen ? 'r' : 'v' ][ $r->typ ]['c'] ?? 0 );
+}
+
 /** Ceny opravy jednotlivých častí v eurách, 0 = nie je čo opravovať. */
 function mytn_oprava_casti( $r ) {
 	$c = array();
 	$k = empty( $r->poz ) ? ( function_exists( 'mytn_poz_opravy' ) ? mytn_poz_opravy( (int) ( $r->user_id ?? 0 ) ) : 1 ) : MYTN_POZICANE; // vlastná hala a sklad opravy zlacnia (includes/pozemky.php)
 	foreach ( mytn_op( $r ) as $i => $v ) {
-		$e   = $r->cena * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * $k;
+		$e   = mytn_zaklad( $r ) * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * $k;
 		$c[] = $e > 0 ? max( 1, (int) round( $e ) ) : 0;
 	}
 	return $c;
@@ -50,7 +55,7 @@ function mytn_oprava_pol( $e ) {
 /** Vozidlo pre hru. */
 function mytn_vozidlo_von( $r ) {
 	$c = mytn_oprava_casti( $r );
-	return array( 'kod' => empty( $r->poz ) ? mytn_garaz_kod( $r ) : $r->typ, 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => (int) $r->cena, 'op' => mytn_op( $r ), 'casti' => $c, 'oprava' => array_sum( $c ) ) + ( empty( $r->poz ) ? array() : array( 'poz' => 1 ) );
+	return array( 'kod' => empty( $r->poz ) ? mytn_garaz_kod( $r ) : $r->typ, 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => mytn_zaklad( $r ), 'op' => mytn_op( $r ), 'casti' => $c, 'oprava' => array_sum( $c ) ) + ( empty( $r->poz ) ? array() : array( 'poz' => 1 ) ) + ( empty( $r->poz ) && ! (int) $r->cena ? array( 'dar' => 1 ) : array() );
 }
 
 /** Požičané vozidlo daného typu alebo null. */

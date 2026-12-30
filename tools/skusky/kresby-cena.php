@@ -7,7 +7,7 @@ function add_action() {} function user_can( $u, $c ) { return $GLOBALS['spravca'
 function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); } function wp_slash( $v ) { return $v; } function sanitize_text_field( $t ) { return trim( strip_tags( $t ) ); }
 function get_user_meta( $u, $k ) { return $GLOBALS['meta'][ $k ] ?? ''; } function update_user_meta( $u, $k, $v ) { $GLOBALS['meta'][ $k ] = $v; }
 function mytn_farba_ok( $f ) { return is_string( $f ) && preg_match( '/^#[0-9a-f]{6}$/i', $f ); } function mytn_farby_clean( $f ) { return is_array( $f ) ? array_filter( $f, 'mytn_farba_ok' ) : array(); }
-function mytn_profil() { return array( 'peniaze' => $GLOBALS['penaze'] ); } function mytn_pozicane() { return array(); } function mytn_vozidlo_von( $r ) { return array( 'kod' => mytn_garaz_kod( $r ), 'rusen' => (int) $r->rusen ); }
+function mytn_profil() { return array( 'peniaze' => $GLOBALS['penaze'] ); } function mytn_pozicane() { return array(); } function mytn_zaklad( $r ) { return (int) $r->cena; } function mytn_vozidlo_von( $r ) { return array( 'kod' => mytn_garaz_kod( $r ), 'rusen' => (int) $r->rusen ); }
 class WP_Error { public $m; function __construct( $k, $t ) { $this->m = $t; } }
 class WP_REST_Request { public $b; function __construct( $b ) { $this->b = $b; } function get_body() { return json_encode( $this->b ); } }
 class DB { public $prefix = '';
