@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.572.0', '30. 12. 2026', 'V hlavnom menu vidíš troch najlepších a najaktívnejších rušňovodičov, na karte pribudla tvoja štatistika. Správca má v My Trains novú stránku Štatistika.' ),
 		array( '0.571.0', '30. 12. 2026', 'Trať bez zostávajúcich zlomov: vyhladených ďalších 124 miest, najmä pri Čiernej nad Tisou, Hutníkoch a Trenčíne. Diaľnica v Skalitom a cesty pri Prístavnom moste v Bratislave plynule nadväzujú na mosty.' ),
 		array( '0.570.0', '30. 12. 2026', 'Riadenie premávky: automatickému vlaku zmeníš koľaj v stanici, ak je voľná, a riadiť môže naraz viac výpravcov, každý svoju stanicu. Začne to fungovať po obnove servera premávky.' ),
 		array( '0.569.0', '30. 12. 2026', 'Po načítaní je hra hneď plynulejšia, vzdialená krajina sa dopĺňa postupne. Vozidlá v depe sú prázdne, bez rušňovodiča aj cestujúcich, v obchode aj medzi vlastnými.' ),
