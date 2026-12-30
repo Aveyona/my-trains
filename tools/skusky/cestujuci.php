@@ -9,11 +9,15 @@ require __DIR__ . '/server-zaklad.php';
 foreach ( array( 'listok', 'vezie', 'cestujuci' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
 $t   = (int) round( microtime( true ) * 1000 );
 $p   = fn( $u = 1 ) => (array) $wpdb->get_row( "SELECT peniaze, xp FROM wp_mytn_profil WHERE user_id = $u" );
-$h   = fn( $u, $in, $n = null ) => mytn_misia_rest( new WP_REST_Request( $in ) );
 $r   = fn( $u, $in, $n = 0 ) => mytn_cestujuci_rest( $u, $in, $t + $n );
 $ch  = fn( $x ) => is_wp_error( $x ) ? $x->get_error_message() : 'bez chyby';
 foreach ( array( 1, 2, 3, 4 ) as $u ) { $wpdb->insert( 'wp_mytn_profil', array( 'user_id' => $u, 'xp' => 5000, 'peniaze' => 4 === $u ? 25 : 1000, 'km' => 0, 'misie' => 0, 'druhy' => '{}' ) ); }
-$sedi = function ( $u, $k, $d, $rola = 'cestujuci', $n = 0 ) use ( $t ) { mytn_vezie_zapis( $u, array( 'k' => $k, 'rola' => $rola, 'cest' => 'cestujuci' === $rola ? 1 : 0, 'm' => array( $d, 0.7, 2.5, 2.4, 1, 0 ) ), $t + $n ); };
+$wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_usermeta (user_id INTEGER, meta_key TEXT, meta_value TEXT)' );
+$sedi = function ( $u, $k, $d, $rola = 'cestujuci', $n = 0 ) use ( $t ) {
+	global $META, $wpdb; mytn_vezie_zapis( $u, array( 'k' => $k, 'rola' => $rola, 'cest' => 'cestujuci' === $rola ? 1 : 0, 'm' => array( $d, 0.7, 2.5, 2.4, 1, 0 ) ), $t + $n );
+	$wpdb->query( "DELETE FROM wp_usermeta WHERE user_id = $u" );
+	$wpdb->insert( 'wp_usermeta', array( 'user_id' => $u, 'meta_key' => 'mytn_vezie', 'meta_value' => $META[ $u ]['mytn_vezie'] ) );
+};
 
 $x = $r( 1, array( 'akcia' => 'cespokuta', 'k' => 'g170884' ) );
 over( 'bez lístka pokuta 60 €, bez preukazu žiadne XP', array( 60, 0, 940, 5000 ), array( $x['eur'], $x['xp'], (int) $p()['peniaze'], (int) $p()['xp'] ) );
@@ -44,7 +48,6 @@ $sedi( 2, 'g99', 2, 'cestujuci', $n );
 over( 'bez preukazu sprievodcu nekontroluje', 'Lístky kontroluje len sprievodca.', $ch( $r( 1, array( 'akcia' => 'ceskontrola', 'komu' => 2 ), $n ) ) );
 $META[1]['mytn_sprievodca'] = json_encode( array( 'ok' => $t - 1000 ) );
 $x = $r( 1, array( 'akcia' => 'ceskontrola', 'komu' => 2 ), $n );
-if ( is_wp_error( $x ) ) { echo $ch( $x ), "\n"; }
 over( 'sprievodca dá pokutu a cestujúci dostane správu', array( 0, 60, '60|20' ), array( $x['listok'], $x['eur'], $wpdb->get_var( "SELECT text FROM wp_mytn_spravy WHERE typ = 'vezpokuta' AND komu = 2" ) ) );
 over( 'druhýkrát nie', array( 1, 0 ), array_values( array_intersect_key( $r( 1, array( 'akcia' => 'ceskontrola', 'komu' => 2 ), $n + 1000 ), array( 'uz' => 1, 'eur' => 1 ) ) ) );
 $sedi( 2, 'g99', 3, 'cestujuci', $n );
