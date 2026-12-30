@@ -123,7 +123,7 @@ function mytn_biznis( $uid ) {
 	return array( 'maj' => $M, 'dni' => array_map( fn( $d, $x ) => array_merge( array( $d ), $x ), array_keys( $D ), $D ), 'spolu' => array( 'plat' => $s( 'plat' ), 'zar' => $s( 'zar' ), 'den' => $s( 'den' ), 'predaj' => $s( 'predaj' ) ), 'fin' => mytn_biz_fin( $uid ), 'nasob' => mytn_biz_nasob() );
 }
 
-/** Majitelia areálu, ktorý môže mať viac hráčov, pre mapu a kartu v Mojom biznise: [ herné meno, som to ja ] v poradí $uids. Kreslí ich ktoMa() a majiteliaHtml() v src/biznis.js. */
+/** Majitelia areálu, ktorý môže mať viac hráčov, pre mapu a kartu v Mojom biznise: [ herné meno, som to ja ] v poradí $uids. Kreslí ich ktoMa() a majiteliaHtml() v src/majitelia.js. */
 function mytn_biz_majitelia( $uids, $uid ) {
 	$uids = array_map( 'intval', $uids );
 	$uids && cache_users( $uids );
