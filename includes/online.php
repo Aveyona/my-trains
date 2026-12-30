@@ -200,6 +200,7 @@ function mytn_poloha_clean( $d ) {
 		'rad'  => is_array( $d['rad'] ?? null ) && is_numeric( $d['rad'][0] ?? null ) && $d['rad'][0] > 0 && $d['rad'][0] < 1e9 ? array( (int) $d['rad'][0], empty( $d['rad'][1] ) ? 0 : 1 ) : 0, // rádio v kabíne: číslo stanice a či hrá aj vo vozňoch
 		'pk'   => (int) $n( 'pk', 0, 1009, 0 ), // stopy na rušni: pokrivený predok v % krát 10 a stupeň prachu
 		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
+		'vy'   => is_array( $d['vy'] ?? null ) && 6 === count( $d['vy'] ) ? array_map( fn( $x ) => is_numeric( $x ) ? max( 0, min( 9999999999, (int) $x ) ) : 0, array_values( $d['vy'] ) ) : 0, // dohoda s protiidúcim hráčom: s kým, poradie, kto ustúpi, dve koľaje, chce odísť
 	);
 }
 
