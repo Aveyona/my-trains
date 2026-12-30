@@ -1,0 +1,63 @@
+<?php
+/**
+ * My Trains: Môj biznis, spoločný prehľad majetku hráča: čo ho stálo depo, podiely a silá, koľko zarobili, koľko dostane pri predaji a príjem podľa dní.
+ * Nič nezapisuje. Prevádzkové náklady stavby nemajú, preto sa ani neukazujú.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const MYTN_BIZ_DNI = 14;
+
+/**
+ * maj = majetok: k druh ( depo, stanica, sypka, farma ), n názov, kde pozemok alebo stanica, ks percentá, objekty alebo odvezené vlaky, plat zaplatené, zar zarobené, den priemer za deň od kúpy, predaj koľko dostane pri predaji, vrati o koľko dní sa cena vráti (null = zatiaľ sa nedá povedať).
+ * dni = posledných 14 dní od najstaršieho: [ deň, depo, stanice, sýpky, farmy ]; spolu = súčty.
+ */
+function mytn_biznis( $uid ) {
+	global $wpdb;
+	$now = time();
+	$M   = array();
+	$daj = function ( $k, $n, $kde, $ks, $plat, $zar, $cas, $predaj ) use ( &$M, $now ) {
+		$den = $zar / max( 1, ( $now - $cas ) / 86400 );
+		$M[] = array( 'k' => $k, 'n' => $n, 'kde' => $kde, 'ks' => $ks, 'plat' => $plat, 'zar' => $zar, 'cas' => $cas, 'den' => (int) round( $den ), 'predaj' => $predaj, 'vrati' => $zar >= $plat ? 0 : ( $den > 0 ? (int) ceil( ( $plat - $zar ) / $den ) : null ) );
+	};
+	$ph  = "{$wpdb->prefix}mytn_pohyby";
+	$r   = mytn_poz_moje( $uid );
+	if ( $r ) {
+		$o = mytn_poz_objekty( $r );
+		$z = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(suma) FROM $ph WHERE user_id = %d AND druh = 'depo' AND raz LIKE %s AND cas >= %d", $uid, 'depo-%', (int) $r->cas * 1000 ) ); // phpcs:ignore WordPress.DB
+		$daj( 'depo', $r->nazov, $r->poz, count( $o ), (int) $r->plat + (int) array_sum( array_column( $o, 'c' ) ), $z, (int) $r->cas, mytn_poz_vykup( $r ) );
+	}
+	$v = array_column( mytn_pod_stav( $uid )['ja'], 'vykup', 'n' );
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT st, COUNT(*) ks, SUM(plat) plat, MIN(cas) cas, SUM(zar) zar FROM ' . mytn_pod_tab() . ' WHERE user_id = %d GROUP BY st ORDER BY plat DESC', $uid ) ) as $q ) { // phpcs:ignore WordPress.DB
+		$daj( 'stanica', $q->st, $q->st, (int) $q->ks, (int) $q->plat, (int) round( $q->zar ), (int) $q->cas, (int) ( $v[ $q->st ] ? end( $v[ $q->st ] ) : 0 ) );
+	}
+	$n = mytn_syp_nast();
+	foreach ( mytn_syp_tab_riadky() as $q ) {
+		if ( (int) $q->user_id === (int) $uid ) {
+			$daj( 'sypka', $q->st, $q->st, (int) $q->vlaky, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_syp_vykup( $q, $n ) );
+		}
+	}
+	foreach ( mytn_far_moje( $uid ) as $f => $q ) {
+		$daj( 'farma', MYTN_FARMY[ $f ]['n'], $f, $q->zach ? 1 : 0, (int) $q->plat, (int) $q->zar, (int) ( $q->zach ? $q->zach : $q->cas ), 0 );
+	}
+	$D = array();
+	for ( $i = MYTN_BIZ_DNI - 1; $i >= 0; $i-- ) {
+		$D[ mytn_ms_datum( mytn_polnoc( $i ) ) ] = array( 0, 0, 0, 0 );
+	}
+	$S = array( 'depo' => array( 0, 'depo-%' ), 'stanica' => array( 1, 'stanice-%' ), 'sypka' => array( 2, 'sypka-%' ), 'farma' => array( 3, 'farma-%' ) ); // len príjem, nie predaj a náhrady
+	foreach ( $S as $k => $q ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT cas, suma FROM $ph WHERE user_id = %d AND druh = %s AND raz LIKE %s AND cas >= %d", $uid, $k, $q[1], mytn_polnoc( MYTN_BIZ_DNI - 1 ) ) ) as $r ) { // phpcs:ignore WordPress.DB
+			$d = mytn_ms_datum( $r->cas );
+			if ( isset( $D[ $d ] ) ) {
+				$D[ $d ][ $q[0] ] += (int) $r->suma;
+			}
+		}
+	}
+	$s = fn( $k ) => (int) array_sum( array_column( $M, $k ) );
+	return array( 'maj' => $M, 'dni' => array_map( fn( $d, $x ) => array_merge( array( $d ), $x ), array_keys( $D ), $D ), 'spolu' => array( 'plat' => $s( 'plat' ), 'zar' => $s( 'zar' ), 'den' => $s( 'den' ), 'predaj' => $s( 'predaj' ) ) );
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'my-trains/v1', '/biznis', array( 'methods' => 'GET', 'permission_callback' => 'is_user_logged_in', 'callback' => fn() => mytn_biznis( get_current_user_id() ) ) );
+} );

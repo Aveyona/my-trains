@@ -2,6 +2,7 @@
 // Výpravca výhybku prestaví ťuknutím; ťuknutím na dve koľaje postaví celú vlakovú cestu (src/riad-cesta.js).
 import { Net } from './net.js';
 import { PULT_F, druhPultu } from './pult-schema.js';
+import { GVD_ZAM } from './pult-navod.js';
 import { TrasaVlaku } from './riad-vlak.js';
 import { Cesty, hrany, najdi, najdiKolaj, polohy, sledVlaku } from './riad-cesta.js';
 const R = 1500, BOK = 130, F = '"Segoe UI", system-ui, sans-serif';
@@ -72,8 +73,8 @@ export class PlanStanice {
   lista() {
     if (!this.el) return; const L = this.q('.pc'), e = this.o.h.esc, zost = (t) => { const s = Math.max(0, Math.ceil((t - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; let H = ''; if (this.smie && this.D) {
       const v = this.vl && (this.AV || []).find((q) => q.T.id === this.vl); if (this.vl && !v) this.vl = 0; const zm = v && this.o.kol.obch.mam.get(this.vl);
-      if (v && !this.nav) H = `<b>${e(v.T.cislo)}, ${e(v.T.z)} › ${e(v.T.ciel)}</b>${!this.o.kol.novy() ? '<span>Koľaj sa mu bude dať zmeniť, keď sa obnoví server premávky.</span>' : zm ? `<span>Pôjde po inej koľaji.</span>${zm.vyp ? '<button data-p="spat">Vrátiť na pôvodnú koľaj</button>' : ''}` : '<span>Ťukni na koľaj, po ktorej má prejsť stanicou.</span>'}<button data-p="nic">Zrušiť výber</button>`;
-      else if (this.nav) H = `<b>${e(this.nav.popis)}</b>${this.nav.zle ? `<span class="zle">${e(this.nav.zle)}</span>` : '<button class="main" data-p="postav">Postaviť cestu</button>'}<button data-p="nic">Zrušiť výber</button>`; else if (this.od !== null) H = `<b>Začiatok: ${e(this.kolaj(this.od))}</b><span>Teraz ťukni na koľaj, kam má vlak ísť.</span><button data-p="nic">Zrušiť výber</button>`; else H = '<span>Celú cestu postavíš ťuknutím na koľaj, odkiaľ vlak ide, a potom na koľaj, kam má ísť. Automatickému vlaku zmeníš koľaj ťuknutím naň.</span>';
+      if (v && !this.nav) H = `<b>${e(v.T.cislo)}, ${e(v.T.z)} › ${e(v.T.ciel)}</b>${this.zam(v.T) ? `<span>${GVD_ZAM}</span>` : !this.o.kol.novy() ? '<span>Koľaj sa mu bude dať zmeniť, keď sa obnoví server premávky.</span>' : zm ? `<span>Pôjde po inej koľaji.</span>${zm.vyp ? '<button data-p="spat">Vrátiť na pôvodnú koľaj</button>' : ''}` : '<span>Ťukni na koľaj, po ktorej má prejsť stanicou.</span>'}<button data-p="nic">Zrušiť výber</button>`;
+      else if (this.nav) H = `<b>${e(this.nav.popis)}</b>${this.nav.zle ? `<span class="zle">${e(this.nav.zle)}</span>` : '<button class="main" data-p="postav">Postaviť cestu</button>'}<button data-p="nic">Zrušiť výber</button>`; else if (this.od !== null) H = `<b>Začiatok: ${e(this.kolaj(this.od))}</b><span>Teraz ťukni na koľaj, kam má vlak ísť.</span><button data-p="nic">Zrušiť výber</button>`; else H = '<span>Celú cestu postavíš ťuknutím na koľaj, odkiaľ vlak ide, a potom na koľaj, kam má ísť. ' + (this.o.gvdZam ? 'Vlaku mimo grafikonu' : 'Automatickému vlaku') + ' zmeníš koľaj ťuknutím naň.</span>';
       for (const c of this.cesty.C) H += `<button class="cesta" data-p="zrus" data-id="${c.id}">${e(c.popis)}, ${c.vlak ? 'ide po nej vlak' : zost(c.do)} · Zrušiť</button>`;
     } if (H !== this.lH) { this.lH = H; L.innerHTML = H; L.hidden = !H; }
   }
@@ -98,9 +99,11 @@ export class PlanStanice {
   nastupiste(e) {
     const N = this.D.N, E = N.edges[e]; return this.PL.some((p) => { const P = N.pts(p.p); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10)); for (let q = 0; q < m; q++) { const x = a[0] + (b[0] - a[0]) * q / m, z = a[1] + (b[1] - a[1]) * q / m; for (let k = 1; k < E.n; k++) if (Net.segDist([0, 0, E.x[k - 1], E.z[k - 1], E.x[k], E.z[k]], x, z) < 4) return true; } } return false; });
   }
+  /** vlak podľa grafikonu smie presmerovať len správca */
+  zam(T) { return !!T && this.o.gvdZam && !T.vlastny; }
   /** vybranému automatickému vlaku navrhne cestu cez koľaj e */
   kolajVlaku(e) {
-    const { h, kol } = this.o; if (e < 0) return; if (!kol.novy()) return h.toast('Automatickému vlaku sa koľaj bude dať zmeniť, keď sa obnoví server premávky.'); const V = this.vlaky(), v = this.AV.find((q) => q.T.id === this.vl); if (!v || !v.q) return; if (kol.obch.mam.get(this.vl)) return h.toast('Vlak už má zmenenú koľaj. Najprv ju vráť na pôvodnú.', 'bad');
+    const { h, kol } = this.o; if (e < 0) return; if (this.zam(this.o.graf && this.o.graf.vlak(this.vl))) return h.toast(GVD_ZAM, 'bad'); if (!kol.novy()) return h.toast('Automatickému vlaku sa koľaj bude dať zmeniť, keď sa obnoví server premávky.'); const V = this.vlaky(), v = this.AV.find((q) => q.T.id === this.vl); if (!v || !v.q) return; if (kol.obch.mam.get(this.vl)) return h.toast('Vlak už má zmenenú koľaj. Najprv ju vráť na pôvodnú.', 'bad');
     const ja = 'vlak ' + v.T.cislo, r = najdiKolaj(this.D.N, v.q, v.p.stoji, e, (x) => V.some((w) => w.kto !== ja && w.z.some((q) => q[0] === x)) || this.cesty.C.some((c) => c.z.some((q) => q[0] === x))); if (typeof r === 'string') { this.nav = null; h.toast(h.esc(r), 'bad'); this.lista(); return this.kresli(); }
     const osobny = !['Pn', 'Sl'].includes(v.T.typ), tu = v.T.Z.findIndex((z, i) => z.st === this.st && i >= v.p.i), stoji = osobny && tu >= 0; this.nav = { r, z: r.nove, popis: `${v.T.cislo} › ${this.kolaj(e)}`, zle: stoji && !r.nove.some((q) => this.nastupiste(q[0])) ? 'Vlak tu berie cestujúcich a pri tejto koľaji nie je nástupište.' : '' }; this.lista(); this.kresli();
   }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export function posun(b, dz = 0, sx = 1, sz = 1) {
   const p = ([x, y, z]) => [sx * x, y, sz * z + dz], rov = sx * sz > 0, o = {
-    box(x, y, z, w, h, l, c, ry = 0, rx = 0) { b.box(sx * x, y, sz * z + dz, w, h, l, c, sx * sz * ry, sz * rx); return o; }, rod(a, c, ...q) { b.rod(p(a), p(c), ...q); return o; },
+    box(x, y, z, w, h, l, c, ry = 0, rx = 0) { b.box(sx * x, y, sz * z + dz, w, h, l, c, sx * sz * ry, sz * rx); return o; }, kufor(x, y, z, w, h, l, c, ry = 0) { b.kufor(sx * x, y, sz * z + dz, w, h, l, c, sx * sz * ry); return o; }, rod(a, c, ...q) { b.rod(p(a), p(c), ...q); return o; },
     geo(g, c, m) {
       if (rov && sx > 0) { b.geo(g, c, new THREE.Matrix4().makeTranslation(0, 0, dz).multiply(m)); return o; } const e = m.elements;
       if (sz > 0) { b.geo(g, c, new THREE.Matrix4().makeTranslation(-e[12], e[13], e[14] + dz)); return o; } // podľa osi vozňa sa zrkadlia len súmerné tvary, stačí ich premiestniť

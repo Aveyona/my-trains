@@ -12,6 +12,10 @@ require_once __DIR__ . '/peniaze.php'; // mytn_zaplat(); vďaka tomu hra funguje
 const MYTN_GARAZ_MAX   = 150; // vozidiel na hráča
 const MYTN_VRSTVY_MAX  = 12;
 const MYTN_VYKUP       = 0.7;
+/** Vozidlá, ktoré sa v obchode ukážu, až keď je v sieti ich stanica. V hre je to m.stanica pri modeli. */
+const MYTN_VOZIDLA_TRATE = array( 'elektraren' => 'Čierny Balog' );
+/** Vozidlá, ktoré sa nedajú kúpiť, len získať za misie (mytn_garaz_daruj). V hre je to m.odmena pri modeli, cena v cenníku slúži na opravy a vylepšenia. */
+const MYTN_LEN_ODMENA = array( 'drezina' );
 /** Ceny úprav: array( rušeň, vozeň ); výkon a brzdy v percentách ceny vozidla za stupeň. */
 const MYTN_CENY_UPRAV  = array(
 	'plocha' => array( 120, 60 ),
@@ -21,6 +25,8 @@ const MYTN_CENY_UPRAV  = array(
 	'text'   => array( 80, 80 ),
 	'pruh'   => array( 60, 60 ),
 	'graf'   => array( 150, 150 ),
+	'znak'   => array( 200, 200 ), // značka zložená z hotových dielov
+	'obr'    => array( 400, 400 ), // vlastný obrázok, includes/znacky.php
 	'sprej'  => array( 120, 120 ),
 	'vykon'  => array( 10, 0 ),
 	'brzdy'  => array( 6, 12 ),
@@ -44,11 +50,60 @@ const MYTN_CENY_KRESIEB = array(
 	'luka'       => array( 2500, 1000 ),
 	'mozaika'    => array( 2000, 800 ),
 	'retro'      => array( 1500, 600 ),
+	'zima'       => array( 3500, 1400 ),
+	'jesen'      => array( 3000, 1200 ),
+	'slnecnice'  => array( 3000, 1200 ),
+	'kvety'      => array( 3500, 1400 ),
+	'mesto'      => array( 3500, 1400 ),
+	'galaxia'    => array( 4000, 1600 ),
+	'mriezka'    => array( 3200, 1300 ),
+	'lava'       => array( 3200, 1300 ),
+	'leopard'    => array( 3000, 1200 ),
+	'karbon'     => array( 2800, 1100 ),
 );
 
-/** Ceny úprav pre hru, kľúč kresba = kresby cez celé vozidlo. */
+/**
+ * Vylepšenia len pre vlastné vozidlá: array( cena v €, percento ceny vozidla, druh ); druh r = rušeň, o = osobný vozeň, n = nákladný vozeň.
+ * Raz kúpené ostáva navždy. Názvy, popisy a účinok v hre sú v src/vylepsenia.js, kód musí byť na oboch miestach. Ide len o herné eurá.
+ */
+const MYTN_VYLEPSENIA = array(
+	'led'  => array( 2500, 0, 'r' ),
+	'sklz' => array( 6000, 0, 'r' ),
+	'temp' => array( 5000, 0, 'r' ),
+	'podv' => array( 0, 8, 'r' ),
+	'nat'  => array( 1800, 0, 'r' ),
+	'celo' => array( 4500, 0, 'r' ),
+	'huk'  => array( 900, 0, 'r' ),
+	'kab'  => array( 2500, 0, 'r' ),
+	'poh'  => array( 3000, 0, 'o' ),
+	'nos'  => array( 2500, 0, 'n' ),
+);
+
+/** Vylepšenia vozidla z jeho uložených údajov (stĺpec data). */
+function mytn_vylepsenia( $data ) {
+	$d = is_array( $data ) ? $data : json_decode( (string) $data, true );
+	return is_array( $d['x'] ?? null ) ? $d['x'] : array();
+}
+
+/** Odmena navyše za zosilnené nákladné vozne: najviac desatina, podľa toho, koľko z vozňov vlaku je vlastných a zosilnených. */
+function mytn_nosnost( $uid ) {
+	global $wpdb;
+	$d  = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
+	$V  = array_unique( array_filter( (array) ( $d['voz'] ?? array() ), 'is_string' ) );
+	$id = array_filter( array_map( 'mytn_garaz_cislo', $V ) );
+	if ( ! $id ) {
+		return 0;
+	}
+	$n = 0;
+	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d AND rusen = 0 AND id IN (" . implode( ',', $id ) . ')', $uid ) ) as $q ) { // phpcs:ignore WordPress.DB -- samé celé čísla
+		$n += in_array( 'nos', mytn_vylepsenia( $q ), true ) ? 1 : 0;
+	}
+	return 0.1 * min( 1, $n / max( 1, count( (array) $d['voz'] ) ) );
+}
+
+/** Ceny úprav pre hru, kľúč kresba = kresby cez celé vozidlo, vyl = vylepšenia. */
 function mytn_ceny_uprav() {
-	return MYTN_CENY_UPRAV + array( 'kresba' => MYTN_CENY_KRESIEB );
+	return MYTN_CENY_UPRAV + array( 'kresba' => MYTN_CENY_KRESIEB, 'vyl' => MYTN_VYLEPSENIA );
 }
 
 /** Kresby, za ktoré tento hráč neplatí: správca má všetky maskáče zadarmo. */
@@ -89,7 +144,7 @@ function mytn_garaz_kod( $r ) {
 
 /** Číslo vozidla z kódu alebo 0. */
 function mytn_garaz_cislo( $kod ) {
-	return is_string( $kod ) && preg_match( '/^[a-z0-9]+?q([0-9a-z]{1,8})$/', strtolower( $kod ), $m ) ? (int) base_convert( $m[1], 36, 10 ) : 0;
+	return is_string( $kod ) && preg_match( '/^(?:gbq|[a-z0-9]+?)q([0-9a-z]{1,8})$/', strtolower( $kod ), $m ) ? (int) base_convert( $m[1], 36, 10 ) : 0;
 }
 
 function mytn_cele( $v, $lo, $hi, $zaklad = 0 ) {
@@ -160,9 +215,18 @@ function mytn_garaz_clean( $in, $rusen ) {
 			$o[ $k ] = $n;
 		}
 	}
+	$x = array(); // poradie podľa cenníka, aby sa zoznam dal porovnať
+	foreach ( MYTN_VYLEPSENIA as $k => $q ) {
+		if ( ( 'r' === $q[2] ) === (bool) $rusen && in_array( $k, is_array( $in['x'] ?? null ) ? $in['x'] : array(), true ) ) {
+			$x[] = $k;
+		}
+	}
+	if ( $x ) {
+		$o['x'] = $x;
+	}
 	foreach ( is_array( $in['v'] ?? null ) ? array_slice( $in['v'], 0, MYTN_VRSTVY_MAX ) : array() as $q ) {
 		$t = is_array( $q ) ? ( $q['t'] ?? '' ) : '';
-		if ( ! in_array( $t, array( 'text', 'graf', 'pruh', 'sprej' ), true ) ) {
+		if ( ! in_array( $t, array( 'text', 'graf', 'pruh', 'sprej', 'znak', 'obr' ), true ) ) {
 			continue;
 		}
 		$n = array( 't' => $t, 'x' => mytn_cele( $q['x'] ?? 500, 0, 1000, 500 ), 'y' => mytn_cele( $q['y'] ?? 500, 0, 1000, 500 ), 'h' => mytn_cele( $q['h'] ?? 300, 30, 1200, 300 ), 'r' => mytn_cele( $q['r'] ?? 0, -90, 90 ), 'c' => mytn_farba_ok( $q['c'] ?? null ) ? strtolower( $q['c'] ) : '#ffffff', 'd' => mytn_farba_ok( $q['d'] ?? null ) ? strtolower( $q['d'] ) : '#e0a315', 'k' => mytn_cele( $q['k'] ?? 0, 0, 20 ), 's' => mytn_cele( $q['s'] ?? 0, 0, 2 ) );
@@ -172,6 +236,17 @@ function mytn_garaz_clean( $in, $rusen ) {
 				continue;
 			}
 			$n['w'] = $x;
+		}
+		if ( 'znak' === $t ) { // k = tvar, m = znak v strede, e = farba znaku a písma
+			$n['w'] = trim( mytn_text_von( $q['w'] ?? '', 8 ) );
+			$n['m'] = mytn_cele( $q['m'] ?? 0, 0, 30 );
+			$n['e'] = mytn_farba_ok( $q['e'] ?? null ) ? strtolower( $q['e'] ) : '#ffffff';
+		}
+		if ( 'obr' === $t ) { // k = číslo nahranej značky
+			$n['k'] = mytn_cele( $q['k'] ?? 0, 0, 2000000000 );
+			if ( ! $n['k'] ) {
+				continue;
+			}
 		}
 		if ( 'sprej' === $t ) {
 			$b    = array();
@@ -226,6 +301,9 @@ function mytn_garaz_cena( $stare, $nove, $rusen, $zaklad, $zadarmo = array() ) {
 	foreach ( array( 'vy' => 'vykon', 'br' => 'brzdy' ) as $k => $druh ) {
 		$e += max( 0, ( $nove[ $k ] ?? 0 ) - ( $stare[ $k ] ?? 0 ) ) * (int) round( $zaklad * $C[ $druh ][ $i ] / 100 );
 	}
+	foreach ( array_diff( $nove['x'] ?? array(), $stare['x'] ?? array() ) as $k ) {
+		$e += MYTN_VYLEPSENIA[ $k ][0] + (int) round( $zaklad * MYTN_VYLEPSENIA[ $k ][1] / 100 );
+	}
 	$mam = array_map( 'wp_json_encode', $stare['v'] ?? array() );
 	foreach ( $nove['v'] ?? array() as $v ) {
 		$k = array_search( wp_json_encode( $v ), $mam, true );
@@ -250,19 +328,53 @@ function mytn_garaz_supravy( $uid ) {
 	return is_array( $s ) ? $s : array();
 }
 
+/** Ktorý kúpený kus dáva vzhľad vozidlám svojho typu v misiách: array( typ => kód ), prázdny kód = žiadny. Bez záznamu si hra vyberie prvý upravený kus. */
+function mytn_vzhlad_misii( $uid ) {
+	$d = json_decode( (string) get_user_meta( $uid, 'mytn_vzhlad_misii', true ), true );
+	return is_array( $d ) ? $d : array();
+}
+
 /** Garáž pre hru: peniaze, vozidlá a súpravy hráča. */
 function mytn_garaz_stav( $uid ) {
 	global $wpdb;
-	$v = array();
+	$v  = array();
+	$cv = mytn_cvicny_rusen( $uid );
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d ORDER BY rusen DESC, id", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
-		$v[] = mytn_vozidlo_von( $r ) + array( 'd' => (object) json_decode( $r->data, true ) );
+		$v[] = mytn_vozidlo_von( $r ) + array( 'd' => (object) json_decode( $r->data, true ) ) + ( $cv === (int) $r->id ? array( 'cvicny' => 1 ) : array() );
 	}
-	return array( 'vozidla' => $v, 'pozicane' => array_values( array_map( 'mytn_vozidlo_von', mytn_pozicane( $uid ) ) ), 'supravy' => mytn_garaz_supravy( $uid ), 'ceny' => mytn_ceny_uprav(), 'zadarmo' => mytn_kresby_zadarmo( $uid ), 'vykup' => MYTN_VYKUP );
+	return array( 'vozidla' => $v, 'pozicane' => array_values( array_map( 'mytn_vozidlo_von', mytn_pozicane( $uid ) ) ), 'supravy' => mytn_garaz_supravy( $uid ), 'vzhladm' => (object) mytn_vzhlad_misii( $uid ), 'znacky' => mytn_znacky( $uid ), 'ceny' => mytn_ceny_uprav(), 'zadarmo' => mytn_kresby_zadarmo( $uid ), 'vykup' => MYTN_VYKUP );
 }
 
 /** Ostatní hráči si po zmene načítajú vzhľad znova. */
 function mytn_garaz_zmena( $uid ) {
 	update_user_meta( $uid, 'mytn_garaz_rev', (int) get_user_meta( $uid, 'mytn_garaz_rev', true ) + 1 );
+}
+
+/**
+ * Pripíše hráčovi vozidlo zadarmo a len raz, napríklad odmenu za misie. Vráti true, keď pribudlo, false, keď ho už má alebo už raz dostal.
+ * Zaplatená cena je 0, preto sa nedá predať, opravy a vylepšenia sa počítajú z cenníka.
+ */
+function mytn_garaz_daruj( $uid, $typ, $rusen = 1 ) {
+	global $wpdb;
+	$uid = (int) $uid;
+	$t   = $wpdb->prefix . 'mytn_garaz';
+	if ( ! $uid || empty( mytn_cennik()[ $rusen ? 'r' : 'v' ][ $typ ] ) || $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id = %d AND rusen = %d AND typ = %s LIMIT 1", $uid, $rusen ? 1 : 0, $typ ) ) ) { // phpcs:ignore WordPress.DB
+		return false;
+	}
+	if ( ! add_user_meta( $uid, 'mytn_dar_' . $typ, time(), true ) ) { // jedinečný záznam: dve odmeny naraz nepripíšu dve vozidlá
+		return false;
+	}
+	if ( ! $wpdb->insert( $t, array( 'user_id' => $uid, 'rusen' => $rusen ? 1 : 0, 'typ' => $typ, 'cena' => 0, 'cas' => time(), 'data' => '{}' ), array( '%d', '%d', '%s', '%d', '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+		delete_user_meta( $uid, 'mytn_dar_' . $typ );
+		return false;
+	}
+	mytn_garaz_zmena( $uid );
+	return true;
+}
+
+/** Elektráreň na koľajniciach za splnené misie. */
+function mytn_elektraren_daruj( $uid ) {
+	return mytn_garaz_daruj( $uid, 'elektraren' );
 }
 
 function mytn_garaz_chyba( $t, $s = 400 ) {
@@ -286,6 +398,13 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		$typ = (string) ( $in['typ'] ?? '' );
 		$c   = mytn_cennik()[ $rus ? 'r' : 'v' ][ $typ ] ?? null;
 		$n   = mytn_cele( $in['n'] ?? 1, 1, 10, 1 );
+		$st  = MYTN_VOZIDLA_TRATE[ $typ ] ?? '';
+		if ( '' !== $st && ! in_array( $st, array_column( mytn_stanice_siet(), 0 ), true ) ) {
+			return mytn_garaz_chyba( 'Toto vozidlo ešte nie je v ponuke, jeho trať sa stavia.' );
+		}
+		if ( in_array( $typ, MYTN_LEN_ODMENA, true ) ) {
+			return mytn_garaz_chyba( 'Toto vozidlo sa nepredáva, dá sa získať len za misie.' );
+		}
 		if ( ! $c || ! empty( mytn_modely_verejne()[ ( $rus ? 'R' : '' ) . $typ ]['udrzba'] ) ) {
 			return mytn_garaz_chyba( 'Toto vozidlo nie je v ponuke.' );
 		}
@@ -317,12 +436,37 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		$e = mytn_oprav( $uid, (string) ( $in['kod'] ?? '' ), (int) ( $in['cena'] ?? -1 ), $v ? $v[1] : null, isset( $in['co'] ) && is_int( $in['co'] ) ? $in['co'] : null );
 		return is_wp_error( $e ) ? $e : $ok( array( 'eur' => $e ) );
 	}
+	if ( 'znacka' === $a ) {
+		$e = mytn_znacka_pridaj( $uid, $in['obr'] ?? '', $in['nazov'] ?? '' );
+		return is_wp_error( $e ) ? $e : $ok( array( 'znacka' => $e ) );
+	}
+	if ( 'zmazznacku' === $a ) {
+		return mytn_znacka_zmaz( $uid, (int) ( $in['id'] ?? 0 ) ) ? $ok() : mytn_garaz_chyba( 'Túto značku nemáš.', 404 );
+	}
+	if ( 'vzhladmisie' === $a ) { // ktorý kus dáva vzhľad vozidlám svojho typu v misiách; prázdny kód = nechať pôvodný
+		$typ = (string) ( $in['typ'] ?? '' );
+		$kod = (string) ( $in['kod'] ?? '' );
+		$moj = array_filter( mytn_garaz_stav( $uid )['vozidla'], function ( $v ) use ( $typ, $kod ) {
+			return $v['typ'] === $typ && ( '' === $kod || $v['kod'] === $kod );
+		} );
+		if ( ! $moj ) {
+			return mytn_garaz_chyba( 'Toto vozidlo nemáš v depe.' );
+		}
+		update_user_meta( $uid, 'mytn_vzhlad_misii', wp_slash( wp_json_encode( array_slice( array( $typ => $kod ) + mytn_vzhlad_misii( $uid ), 0, 200, true ) ) ) );
+		return $ok();
+	}
 	if ( 'uprav' === $a || 'predaj' === $a ) {
 		$r = mytn_garaz_vozidlo( $uid, (string) ( $in['kod'] ?? '' ) );
 		if ( ! $r ) {
 			return mytn_garaz_chyba( 'Toto vozidlo nemáš v depe.', 404 );
 		}
 		if ( 'predaj' === $a ) {
+			if ( mytn_cvicny_rusen( $uid ) === (int) $r->id ) {
+				return mytn_garaz_chyba( 'Cvičný rušeň z výcviku sa predať nedá.', 409 );
+			}
+			if ( ! (int) $r->cena ) {
+				return mytn_garaz_chyba( 'Odmenu za misie predať nejde.', 409 );
+			}
 			if ( 1 !== (int) $wpdb->delete( $t, array( 'id' => (int) $r->id, 'user_id' => $uid ), array( '%d', '%d' ) ) ) { // phpcs:ignore WordPress.DB
 				return mytn_garaz_chyba( 'Vozidlo je už predané.', 409 );
 			}
@@ -348,8 +492,16 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		}
 		$stare = json_decode( $r->data, true );
 		$stare = is_array( $stare ) ? $stare : array();
-		$nove  = mytn_garaz_clean( $in['d'] ?? null, (int) $r->rusen );
-		$eur   = mytn_garaz_cena( $stare, $nove, (int) $r->rusen, (int) $r->cena, mytn_kresby_zadarmo( $uid ) );
+		$in['d'] = is_array( $in['d'] ?? null ) ? $in['d'] : array();
+		$pyta    = array_filter( is_array( $in['d']['x'] ?? null ) ? $in['d']['x'] : array(), 'is_string' );
+		foreach ( $pyta as $k ) {
+			if ( isset( MYTN_VYLEPSENIA[ $k ] ) && ! $r->rusen && MYTN_VYLEPSENIA[ $k ][2] !== ( empty( mytn_cennik()['v'][ $r->typ ]['o'] ) ? 'n' : 'o' ) ) {
+				return mytn_garaz_chyba( 'Toto vylepšenie na tento vozeň nepatrí.' );
+			}
+		}
+		$in['d']['x'] = array_merge( $pyta, mytn_vylepsenia( $stare ) ); // raz kúpené ostáva
+		$nove         = mytn_znacky_len_moje( $uid, mytn_garaz_clean( $in['d'], (int) $r->rusen ) );
+		$eur   = mytn_garaz_cena( $stare, $nove, (int) $r->rusen, mytn_zaklad( $r ), mytn_kresby_zadarmo( $uid ) );
 		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $eur ) {
 			return mytn_garaz_chyba( 'Úprava stojí ' . number_format( $eur, 0, ',', ' ' ) . ' €. Skontroluj ju a potvrď znova.', 409 );
 		}
@@ -380,7 +532,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 			if ( '' !== $k ) {
 				$d['k'] = $k;
 			}
-			$eur                  += mytn_garaz_cena( $stare, $d, (int) $r->rusen, (int) $r->cena, mytn_kresby_zadarmo( $uid ) );
+			$eur                  += mytn_garaz_cena( $stare, $d, (int) $r->rusen, mytn_zaklad( $r ), mytn_kresby_zadarmo( $uid ) );
 			$nove[ (int) $r->id ] = $d;
 		}
 		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $eur ) {

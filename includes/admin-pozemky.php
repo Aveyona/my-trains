@@ -1,5 +1,5 @@
 <?php
-/** My Trains: stavby hráčov v administrácii. Ceny, výhody a vypínače diep a podielov v staniciach. Zoznam a zásahy správcu sú v admin-vlastnictvo.php. */
+/** My Trains: stavby hráčov v administrácii. Ceny, výhody a vypínače diep, podielov v staniciach a síl. Zoznam a zásahy správcu sú v admin-vlastnictvo.php. */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -79,6 +79,38 @@ function mytn_admin_podiely() {
 	<?php
 }
 
+add_action( 'admin_post_mytn_syp_nast', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_syp_nast' ) ) {
+		wp_die( 'Na toto nemáš oprávnenie.' );
+	}
+	$n = array( 'zap' => empty( $_POST['zap'] ) ? 0 : 1 );
+	foreach ( MYTN_SYP_CISLA as $k => $q ) {
+		$n[ $k ] = mytn_cele( wp_unslash( $_POST[ $k ] ?? '' ), $q[1], $q[2], $q[3] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- mytn_cele vracia celé číslo
+	}
+	update_option( 'mytn_sypky_nast', $n );
+	mytn_poz_admin_spat( 1 );
+} );
+
+/** Sýpky: vypínač, cena, zárobok a zásoba. */
+function mytn_admin_sypky() {
+	$n = mytn_syp_nast();
+	?>
+		<h2>Sýpky</h2>
+		<p>Hráč si kúpi obilné silo a dostane peniaze za každý vlak hráča, ktorý z neho dovezie obilie do cieľa. V ponuke je <?php echo count( mytn_syp_miesta()['s'] ); ?> skutočných síl.</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="mytn_syp_nast">
+			<?php wp_nonce_field( 'mytn_syp_nast' ); ?>
+			<p><label><input type="checkbox" name="zap" value="1" <?php checked( $n['zap'] ); ?>> Hráči môžu kupovať silá. Po vypnutí im kúpené ostanú a zarábajú ďalej.</label></p>
+			<table class="form-table">
+				<?php foreach ( MYTN_SYP_CISLA as $k => $q ) : ?>
+				<tr><th><label for="y_<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $q[0] ); ?></label></th><td><input type="number" id="y_<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" min="<?php echo (int) $q[1]; ?>" max="<?php echo (int) $q[2]; ?>" value="<?php echo (int) $n[ $k ]; ?>"></td></tr>
+				<?php endforeach; ?>
+			</table>
+			<?php submit_button( 'Uložiť sýpky' ); ?>
+		</form>
+	<?php
+}
+
 function mytn_admin_pozemky() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -112,6 +144,8 @@ function mytn_admin_pozemky() {
 			<?php submit_button( 'Uložiť' ); ?>
 		</form>
 		<?php mytn_admin_podiely(); ?>
+		<?php mytn_admin_sypky(); ?>
+		<?php mytn_admin_farmy(); ?>
 	</div>
 	<?php
 }

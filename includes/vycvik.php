@@ -26,6 +26,8 @@ const MYTN_VY_KOLOK   = 66; // € za záverečnú skúšku (určil majiteľ), m
 const MYTN_VY_SPR     = array( 12, 600000, 20 ); // kurz sprievodcu: otázok a ms v teste, kolok v €; platí na prvý pokus a dva opravné
 const MYTN_VY_JAZDA   = array( 10, 75 ); // skúšobná jazda: najmenej km a bodov
 const MYTN_VY_STARI   = 1798602000; // 30. 12. 2026 4:40 slovenského času (UTC sekundy), spustenie povinného výcviku; kto mal účet skôr, výcvik nepotrebuje
+const MYTN_VY_CVIC    = array( 'o' => 8, 'r' => 25, 'z' => 30, 'b' => 40, 's' => 8 ); // cvičné jazdenie (CVICENIA v src/vycvik.js) => najmenej sekúnd, skôr sa splniť nedá
+const MYTN_VY_RUSEN   = '742'; // cvičný rušeň zadarmo za celý výcvik (želanie majiteľa, rad vybral koordinátor)
 const MYTN_VY_KURZY   = array( 'r' => array( '', 'mytn_vycvik' ), 'v' => array( 'vypravca/', 'mytn_vypravca' ), 's' => array( 'sprievodca/', 'mytn_sprievodca' ) ); // kurz => priečinok s učivom, user meta
 const MYTN_VY_SLOVO   = 130; // ms na slovo, rýchlejšie sa časť nedá označiť za prečítanú
 
@@ -57,7 +59,7 @@ function mytn_vycvik_ucivo( $kz = 'r' ) {
 				$K[ $k ]['c'][] = array( substr( $x, 3 ), array() );
 				$r = '';
 			} elseif ( '? ' === $p ) {
-				preg_match( '/^\? (?:\[(\w+)\] )?(.+)$/u', $x, $m );
+				preg_match( '/^\? (?:\[([\w-]+)\] )?(.+)$/u', $x, $m );
 				$K[ $k ]['o'][] = array( $m[2], $m[1], '', array() );
 				$r = 'o';
 			} elseif ( '> ' === $p ) {
@@ -84,7 +86,7 @@ function mytn_vycvik_ucivo( $kz = 'r' ) {
 /** Stav hráča v kurze: 'r' = rušňovodič, 'v' = výpravca, 's' = sprievodca. */
 function mytn_vycvik( $uid, $kz = 'r' ) {
 	$s = json_decode( (string) get_user_meta( $uid, MYTN_VY_KURZY[ $kz ][1], true ), true );
-	return array( 'kz' => $kz ) + ( is_array( $s ) ? $s : array() ) + array( 'c' => array(), 'r' => 0, 't' => array(), 'q' => null, 'n' => 0, 'pis' => 0, 'ust' => 0, 'j' => 0, 'jp' => null, 'cv' => 0, 'kolok' => 0, 'ok' => 0 );
+	return array( 'kz' => $kz ) + ( is_array( $s ) ? $s : array() ) + array( 'c' => array(), 'r' => 0, 't' => array(), 'q' => null, 'n' => 0, 'pis' => 0, 'ust' => 0, 'j' => 0, 'jp' => null, 'cv' => 0, 'kolok' => 0, 'ok' => 0, 'tr' => array(), 'tz' => null );
 }
 
 function mytn_vycvik_uloz( $uid, $s ) {
@@ -99,6 +101,46 @@ function mytn_vycvik_ma( $uid ) {
 /** Smie hráč pracovať vo vlaku ako sprievodca? */
 function mytn_sprievodca_ma( $uid ) {
 	return $uid && mytn_vycvik( $uid, 's' )['ok'] > 0;
+}
+
+// ---------------------------------------------------------------- cvičný rušeň
+
+/** Číslo vozidla v garáži, ktoré hráč dostal za výcvik, alebo 0. Nedá sa predať. */
+function mytn_cvicny_rusen( $uid ) {
+	return (int) get_user_meta( $uid, 'mytn_cvicny_rusen', true );
+}
+
+/** Ako ďaleko je hráč k cvičnému rušňu: array( prečítané strany, všetky strany, splnené cvičenia, všetky cvičenia ). */
+function mytn_cvicny_postup( $s ) {
+	$a = 0;
+	$b = 0;
+	foreach ( mytn_vycvik_ucivo() as $k => $c ) {
+		$b += count( $c['c'] );
+		$a += min( count( $c['c'] ), (int) ( $s['c'][ $k ] ?? 0 ) );
+	}
+	return array( $a, $b, count( array_filter( array_intersect_key( $s['tr'], MYTN_VY_CVIC ) ) ), count( MYTN_VY_CVIC ) );
+}
+
+/** Kto prečítal celé učivo, zvládol cvičné jazdenie a má preukaz, dostane raz cvičný rušeň. Na poradí nezáleží. Vráti true, keď ho dostal práve teraz. */
+function mytn_cvicny_daj( $uid ) {
+	global $wpdb;
+	$s = mytn_vycvik( $uid );
+	$p = mytn_cvicny_postup( $s );
+	$c = mytn_cennik()['r'][ MYTN_VY_RUSEN ] ?? null;
+	if ( ! $s['ok'] || $p[0] < $p[1] || $p[2] < $p[3] || ! $c || mytn_cvicny_rusen( $uid ) ) {
+		return false;
+	}
+	$raz = 'cvicny-rusen-' . (int) $uid; // jedinečný kľúč: aj z viacerých požiadaviek naraz uspeje jedna
+	if ( ! mytn_pohyb( $uid, 0, 'vozidlo', 'Cvičný rušeň ' . MYTN_VY_RUSEN . ' za výcvik', $raz ) ) {
+		return false;
+	}
+	if ( ! $wpdb->insert( $wpdb->prefix . 'mytn_garaz', array( 'user_id' => $uid, 'rusen' => 1, 'typ' => MYTN_VY_RUSEN, 'cena' => $c['c'], 'cas' => time(), 'data' => '{}' ), array( '%d', '%d', '%s', '%d', '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}mytn_pohyby WHERE raz = %s", $raz ) ); // phpcs:ignore WordPress.DB -- skúsi sa to znova nabudúce
+		return false;
+	}
+	update_user_meta( $uid, 'mytn_cvicny_rusen', (int) $wpdb->insert_id );
+	mytn_rv_zapis( $uid, 0, 'cvicnyrusen', 'Za celý výcvik si dostal cvičný rušeň ' . MYTN_VY_RUSEN . ' „Kocúr“. Nájdeš ho v Depe medzi svojimi vozidlami. Predať sa nedá.' );
+	return true;
 }
 
 // ---------------------------------------------------------------- zámok misií
@@ -212,6 +254,9 @@ function mytn_vycvik_zapis( $uid, $s, $z ) {
 		$s = mytn_vycvik_neuspech( $s );
 	}
 	mytn_vycvik_uloz( $uid, $s );
+	if ( $z['ok'] ) {
+		mytn_cvicny_daj( $uid );
+	}
 	return $z;
 }
 
@@ -294,16 +339,8 @@ function mytn_vycvik_chyba_pred( $uid, $s, $co ) {
 	if ( 'cvic' === $co ) {
 		return '';
 	}
-	if ( 's' === $s['kz'] ) {
-		foreach ( $K as $k => $c ) {
-			if ( ( $s['c'][ $k ] ?? 0 ) < count( $c['c'] ) ) {
-				return 'Najprv prečítaj všetky lekcie.';
-			}
-		}
+	if ( 's' === $s['kz'] || isset( $K[ $co ] ) ) { // testy sa dajú robiť aj bez čítania (želanie majiteľa 30. 12. 2026), hra čítanie len odporúča
 		return '';
-	}
-	if ( isset( $K[ $co ] ) ) {
-		return ( $s['c'][ $co ] ?? 0 ) < count( $K[ $co ]['c'] ) ? 'Najprv prečítaj celú kapitolu.' : '';
 	}
 	foreach ( $K as $k => $c ) {
 		if ( ( $s['t'][ $k ][0] ?? 0 ) < 100 * MYTN_VY_PRAH ) {
@@ -441,7 +478,32 @@ function mytn_vycvik_prehlad( $uid, $s ) {
 		'ok'    => (int) $s['ok'],
 		'cislo' => $s['ok'] ? sprintf( array( 'r' => 'SK', 'v' => 'V', 's' => 'S' )[ $s['kz'] ] . ' %s %05d', wp_date( 'Y', intdiv( (int) $s['ok'], 1000 ) ), $uid ) : '',
 		'zam'   => mytn_vycvik_zamok( $uid ),
+		'tr'    => (object) $s['tr'],
+		'rusen' => 'r' === $s['kz'] ? array( 'ma' => mytn_cvicny_rusen( $uid ) > 0, 'p' => mytn_cvicny_postup( $s ) ) : null,
 	);
+}
+
+/** Zoznam návestí a značiek do učebnice: riadky '@ obrázok | názov. význam' z kapitol, ktoré ich vysvetľujú: array( array( nadpis, array( array( obrázok, text ), … ), poznámky ), … ). */
+function mytn_vycvik_znacky() {
+	$K = mytn_vycvik_ucivo( 'r' );
+	$o = array();
+	foreach ( array( 'znacky', 'navesti' ) as $k ) {
+		foreach ( $K[ $k ]['c'] as $c ) {
+			$L = array();
+			$p = '';
+			foreach ( $c[1] as $x ) {
+				if ( '@ ' === substr( $x, 0, 2 ) ) {
+					$L[] = array_map( 'trim', explode( '|', substr( $x, 2 ), 2 ) );
+				} elseif ( '! ' === substr( $x, 0, 2 ) ) {
+					$p = substr( $x, 2 );
+				}
+			}
+			if ( $L ) {
+				$o[] = array( $c[0], $L, $p );
+			}
+		}
+	}
+	return $o;
 }
 
 function mytn_vycvik_slov( $casti ) {
@@ -452,7 +514,7 @@ function mytn_vycvik_slov( $casti ) {
 	return $n;
 }
 
-/** Akcie: stav, kapitola { k }, precital { k, i }, test { k }, over { i, o } (jedna úloha cvičenia na pulte), odpovede { o }, kolok { suma }, jazda, jazdazrus. Kurz výpravcu má navyše kurz: 'v', kurz sprievodcu kurz: 's'. */
+/** Akcie: stav, kapitola { k }, precital { k, i }, test { k }, over { i, o } (jedna úloha cvičenia na pulte), odpovede { o }, kolok { suma }, jazda, jazdazrus, znacky (zoznam návestí a značiek), cvicenie { k, n } (n = 0 začiatok, 1 až 3 hviezdičky). Kurz výpravcu má navyše kurz: 'v', kurz sprievodcu kurz: 's'. */
 function mytn_vycvik_rest( WP_REST_Request $q ) {
 	$in  = json_decode( $q->get_body(), true );
 	$in  = is_array( $in ) ? $in : array();
@@ -558,8 +620,27 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 		}
 		$s['j'] = 0;
 		mytn_vycvik_uloz( $uid, $s );
+	} elseif ( 'cvicenie' === $a ) { // výsledok počíta hra, server stráži len poradie a najkratší čas; odmena je jeden nepredajný rušeň
+		$n = max( 0, min( 3, (int) ( $in['n'] ?? 0 ) ) );
+		if ( ! isset( MYTN_VY_CVIC[ $k ] ) ) {
+			return $zle( 'Také cvičenie nie je.', 404 );
+		}
+		if ( ! $n ) {
+			$s['tz'] = array( $k, $now );
+		} elseif ( ( $s['tz'][0] ?? '' ) !== $k || $now - $s['tz'][1] < 1000 * MYTN_VY_CVIC[ $k ] ) {
+			return $zle( 'Cvičenie sa nerátalo, skús ho ešte raz.' );
+		} else {
+			$s['tr'][ $k ] = max( $n, (int) ( $s['tr'][ $k ] ?? 0 ) );
+			$s['tz']       = null;
+		}
+		mytn_vycvik_uloz( $uid, $s );
+	} elseif ( 'znacky' === $a ) {
+		return array( 'znacky' => mytn_vycvik_znacky() );
 	} elseif ( 'stav' !== $a ) {
 		return $zle( 'Neznáma akcia.', 400 );
+	}
+	if ( 'r' === $kz && mytn_cvicny_daj( $uid ) ) {
+		$v['novyrusen'] = 1;
 	}
 	return $v + mytn_vycvik_prehlad( $uid, mytn_vycvik( $uid, $kz ) ) + array( 'profil' => mytn_profil( $uid ) );
 }
