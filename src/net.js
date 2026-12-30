@@ -6,6 +6,18 @@ export const TOC = 1000000, naTocni = (e) => e >= TOC;
 /** konce koľají pri jame točne: nie je tam zarážadlo */
 export const OKRAJ = new Set(TOCNE.flatMap((t) => t.k));
 
+/** oblúk medzi bodmi siete: kde by sa koľaj zalomila o viac než pol stupňa, pribudnú body na hladkej krivke cez pôvodné body; rovné úseky a hroty úvratí ostanú */
+const hladko = (P) => {
+  const n = P.length; if (n < 3) return P; const l = [], u = [], z = [0], T = [], O = [P[0]]; for (let k = 1; k < n; k++) { l.push(Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1])); u.push(Math.atan2(P[k][1] - P[k - 1][1], P[k][0] - P[k - 1][0])); }
+  for (let k = 1; k < n - 1; k++) { const a = u[k] - u[k - 1], b = Math.atan2(Math.sin(a), Math.cos(a)); z.push(Math.abs(b) > 0.35 ? 0 : b); } z.push(0); // z = zlom v bode, T = smer dotyčnice v bode (kružnica cez tri body)
+  T.push(u[0] - z[1] * l[0] / (l[0] + l[1]), u[n - 2] + z[n - 2] * l[n - 2] / (l[n - 2] + l[n - 3]));
+  for (let k = 1; k < n; k++) {
+    const L = l[k - 1], a = k === 1 ? T[0] : u[k - 1] - z[k - 1] * L / (L + l[k - 2]), b = k === n - 1 ? T[1] : u[k - 1] + z[k] * L / (L + l[k]), m = L < 1 ? 1 : Math.min(6, Math.ceil(Math.max(Math.abs(z[k - 1]), Math.abs(z[k])) / 0.0088)), A = P[k - 1], B = P[k];
+    for (let q = 1; q < m; q++) { const t = q / m, r = 1 - t, h0 = r * r * (1 + 2 * t), h1 = t * r * r * L, h2 = t * t * (3 - 2 * t), h3 = -t * t * r * L; O.push([A[0] * h0 + Math.cos(a) * h1 + B[0] * h2 + Math.cos(b) * h3, A[1] * h0 + Math.sin(a) * h1 + B[1] * h2 + Math.sin(b) * h3]); } O.push(B);
+  }
+  return O;
+};
+
 export class Net {
   constructor(index, base, ver) {
     this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
@@ -43,7 +55,7 @@ export class Net {
   add(d) {
     const out = [];
     d.e.forEach((e, q) => {
-      const i = d.g + q, P = this.pts(e.p), n = P.length, x = new Float64Array(n), z = new Float64Array(n), s = new Float64Array(n);
+      const i = d.g + q, P = hladko(this.pts(e.p)), n = P.length, x = new Float64Array(n), z = new Float64Array(n), s = new Float64Array(n);
       for (let k = 0; k < n; k++) { x[k] = P[k][0]; z[k] = P[k][1]; if (k) s[k] = s[k - 1] + Math.hypot(x[k] - x[k - 1], z[k] - z[k - 1]); }
       // skutočné metre pozdĺž hrany: mierka mapy sa mení podľa začiatočnej stanice, toto nie, preto stožiare a značky stoja vždy na tom istom mieste
       const c = new Float64Array(n), rd = Math.PI / 180; for (let k = 1; k < n; k++) { const la = this.raw.lat - (z[k] + z[k - 1]) / 2 / this.raw.ky; c[k] = c[k - 1] + Math.hypot((x[k] - x[k - 1]) * (111412.88 * Math.cos(la * rd) - 93.5 * Math.cos(3 * la * rd)) / this.raw.kx, z[k] - z[k - 1]); }
