@@ -1,0 +1,370 @@
+{
+ "hlavne": {
+  "hcban1": {
+   "nazov": "Noc kolkov",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Bratislava hlavná stanica",
+   "ciel": "Banská Bystrica",
+   "kmod": 10,
+   "kmdo": 340,
+   "co": "okolkované bankovky",
+   "rus": "",
+   "supr": "",
+   "poc": "sneh",
+   "t": "Február 1993. O pár dní sa začne platiť novou menou a pobočka v Banskej Bystrici ešte nemá okolkované bankovky. Vezieš ich v debnách pod pečaťou, cestou sa trikrát kontrolujú. Jedna debna bude vyzerať inak než ostatné.",
+   "z": "Debny sú v pobočke v Banskej Bystrici a počet sedí. Ráno si ľudia prídu po nové peniaze a o nočnom vlaku sa nikto nedozvie.",
+   "zz": "Debny sú v Banskej Bystrici, pokladníci ich však do rána počítajú ešte raz.",
+   "eur": 9000,
+   "xp": 1200,
+   "uroven": 1,
+   "opak": "vzdy",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xcba11",
+    "xcba12",
+    "xcba13"
+   ],
+   "var": []
+  },
+  "hcban2": {
+   "nazov": "Posledné koruny",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Levice",
+   "ciel": "Bratislava hlavná stanica",
+   "kmod": 10,
+   "kmdo": 340,
+   "co": "staré mince",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Január 2009. Platí sa už eurom a staré korunové mince idú do Bratislavy vo vreciach. V Leviciach máš prvé dva vozne, v každej stanici na trase pribudnú ďalšie dva. Vlak bude čoraz ťažší a brzdiť treba čoraz skôr.",
+   "z": "Všetky vrecia sú v centrálnej banke a zoznam sedí. Z korún bude už len kov, jednu mincu si však banka nechá.",
+   "zz": "Vrecia sú v centrálnej banke, v zozname však niečo chýba a budú ich prepočítavať.",
+   "eur": 6000,
+   "xp": 900,
+   "uroven": 1,
+   "opak": "vzdy",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xcba21",
+    "xcba22",
+    "xcba23"
+   ],
+   "var": []
+  },
+  "hcban3": {
+   "nazov": "Tri bane, jeden trezor",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Hronská Dúbrava",
+   "ciel": "Bratislava hlavná stanica",
+   "cez": [
+    "Kremnica",
+    "Žilina osobná stanica"
+   ],
+   "kmod": 10,
+   "kmdo": 420,
+   "co": "zlato",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Pre dvoch hráčov. V prvom vozni je zlato z Hodruše, v Kremnici a v Pezinku pribudne ďalšie. Ty vedieš vlak, strážca zlato preberá, váži a zapisuje. V Bratislave musí váha sedieť na kilogram, inak sa trezor neotvorí.",
+   "z": "Váha v Bratislave ukázala to isté čo zápis, na kilogram. Dvere trezora sa otvorili a zlato z troch baní leží vedľa seba.",
+   "zz": "Zlato je v Bratislave, váha však nesedí so zápisom. Trezor ostane zatvorený, kým ho nepreváži pokladník.",
+   "eur": 20000,
+   "xp": 2200,
+   "uroven": 1,
+   "opak": "vzdy",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xcba31",
+    "xcba32",
+    "xcba33"
+   ],
+   "var": []
+  }
+ },
+ "bocne": {
+  "xcba11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Galanta",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kontrola pečatí",
+   "kto": "Pokladník",
+   "stoj": 30,
+   "t": "V Galante skontrolujem pečate na vozňoch. Debny nesmie nikto otvoriť skôr než v Banskej Bystrici.",
+   "u": "Zastav v Galante, skontrolujú sa pečate.",
+   "stoji": "Pokladník svieti na pečate.",
+   "konce": [
+    "Všetky pečate sú celé. O náklade sa ani tu nehovorí, na papieri máme tlačivá."
+   ]
+  },
+  "xcba12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Levice",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "V debne sú hárky kolkov bez bankoviek. Brigádnici ich pribalili navyše a pečiatku právom nedali. Nič nechýba."
+   ],
+   "volba": [
+    "Debien je štyridsať, ale na jednej chýba pečiatka.",
+    [
+     "Otvoriť ju a zistiť prečo",
+     30,
+     1
+    ],
+    [
+     "Nechať ju tak"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Debna bez pečiatky",
+   "kto": "Pokladník",
+   "stoj": 35,
+   "t": "V Leviciach spočítam debny. Podľa zoznamu ich má byť štyridsať a na každej pečiatka.",
+   "u": "Zastav v Leviciach, spočítajú sa debny.",
+   "stoji": "Pokladník počíta debny.",
+   "konce": [
+    "Debien je štyridsať. Tá bez pečiatky ide ďalej, v Banskej Bystrici ju budú musieť prezrieť sami."
+   ]
+  },
+  "xcba13": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Zvolen osobná stanica",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Posledná kontrola",
+   "kto": "Dispečer",
+   "stoj": 30,
+   "t": "Vo Zvolene je posledná kontrola pred cieľom. Zastav plynulo, debny sú naukladané až po strop.",
+   "u": "Zastav vo Zvolene plynulo, bez rýchlobrzdy.",
+   "stoji": "Pokladník naposledy prechádza vozne.",
+   "konce": [
+    "Debny stoja, ako ich naložili. Do Banskej Bystrice je to už len kúsok."
+   ]
+  },
+  "xcba21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Šurany",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Vrecia zo Šurian",
+   "kto": "Pokladníčka",
+   "stoj": 40,
+   "t": "V Šuranoch čakajú vrecia mincí z okolitých pobočiek. Naložíme ich do ďalších dvoch vozňov.",
+   "u": "Zastav v Šuranoch, naložia sa vrecia.",
+   "stoji": "Nakladajú sa vrecia s mincami.",
+   "konce": [
+    "Ďalšie dva vozne sú plné. Vlak je ťažší, brzdi skôr."
+   ]
+  },
+  "xcba22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Šaľa",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Medzi korunami bola stará strieborná minca, niekomu vypadla z pokladničky. Pôjde do zbierky a vrece už váži presne."
+   ],
+   "volba": [
+    "Vrece váži o pár gramov viac, než má. Medzi korunami je niečo iné.",
+    [
+     "Vysypať ho a hľadať",
+     30,
+     1
+    ],
+    [
+     "Zaviazať a ísť"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Minca, ktorá tam nepatrí",
+   "kto": "Pokladníčka",
+   "stoj": 40,
+   "t": "V Šali naložíme ďalšie dva vozne. Jedno vrece tu vážili trikrát a zakaždým vyšlo inak.",
+   "u": "Zastav v Šali, naložia sa vrecia.",
+   "stoji": "Nakladajú sa vrecia s mincami.",
+   "konce": [
+    "Vrece ide ďalej tak, ako je. V Bratislave ho budú prepočítavať."
+   ]
+  },
+  "xcba23": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Senec",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Najťažšie vrecia",
+   "kto": "Výpravca",
+   "stoj": 40,
+   "t": "V Senci vás čakajú posledné vrecia. Vlak je už ťažký, začni brzdiť skôr, než si zvyknutý.",
+   "u": "Zastav v Senci plynulo, bez rýchlobrzdy.",
+   "stoji": "Nakladajú sa posledné vrecia.",
+   "konce": [
+    "Všetkých osem vozňov je plných. Do Bratislavy choď opatrne, vlak má teraz najviac ton."
+   ]
+  },
+  "xcba31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Kremnica",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zlato z Kremnice",
+   "kto": "Vážnik",
+   "stoj": 45,
+   "t": "V Kremnici čaká druhá zásielka. Strážca ju prevezme a zapíše váhu.",
+   "u": "Zastav v Kremnici, naloží sa zlato.",
+   "stoji": "Zlato z Kremnice sa nakladá do druhého vozňa.",
+   "konce": [
+    "Druhý vozeň je zapečatený."
+   ]
+  },
+  "xcba32": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Trenčín",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kontrola na polceste",
+   "kto": "Dispečer",
+   "stoj": 40,
+   "t": "V Trenčíne sa prepočítajú prúty z prvých dvoch vozňov. V zápise je vraj chyba.",
+   "u": "Zastav v Trenčíne, strážca prepočíta prúty.",
+   "stoji": "Strážca porovnáva prúty so zápisom.",
+   "konce": [
+    "Zápis je v poriadku, môžete pokračovať."
+   ]
+  },
+  "xcba33": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Pezinok",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zlato spod viníc",
+   "kto": "Vážnik",
+   "stoj": 45,
+   "t": "V Pezinku pribudne posledná zásielka. Potom strážca sčíta všetky tri váhy.",
+   "u": "Zastav v Pezinku, naloží sa zlato.",
+   "stoji": "Zlato z Pezinka sa nakladá do tretieho vozňa.",
+   "konce": [
+    "Tri zásielky, jeden súčet. V Bratislave musí sedieť na kilogram."
+   ]
+  }
+ }
+}

@@ -17,7 +17,9 @@ over( 'bežný hráč a neprihlásený nesmie', false, (bool) $r['permission_cal
 $o = $r['callback'](); over( 'odpoveď sa neukladá do medzipamäte', 'no-store', $o->h['Cache-Control'] ); $o = $o->d; $id = array_column( $o['m'], 'id' );
 foreach ( array( 'drezina', 'hdrez1', 'hkarci1', 'hmik4', 'hzvo5', 'hfarma5', 'hzlato4', 'hzlato7', 'bm-fara', 'pd:Ružomberok' ) as $q ) { over( "misia $q", true, in_array( $q, $id, true ) ); }
 over( 'základné misie a herňa v zozname nie sú', array(), array_values( array_intersect( $id, array( 'hzlato1', 'hzlato2', 'hzlato3', 'herna', 'hlavina' ) ) ) ); over( 'každá misia len raz', count( $id ), count( array_unique( $id ) ) );
-$b = (array) $o['b']; $chyba = array(); foreach ( $o['m'] as $m ) { foreach ( $m['h']['bocne'] ?? array() as $k ) { if ( ! isset( $b[ $k ] ) ) { $chyba[] = $k; } } } over( 'každý krok má text', array(), $chyba );
+// zabudované kroky misií z Handlovej majú texty v src/handlova-ulohy.js
+preg_match_all( "/^  (\w+): \{ n: '[^']+', t: \w+\[/m", file_get_contents( MYTN_DIR . 'src/handlova-ulohy.js' ), $H );
+$b = (array) $o['b'] + array_flip( $H[1] ); $chyba = array(); foreach ( $o['m'] as $m ) { foreach ( $m['h']['bocne'] ?? array() as $k ) { if ( ! isset( $b[ $k ] ) ) { $chyba[] = $k; } } } over( 'každý krok má text', array(), $chyba );
 over( 'polia misie', array( 'bm', 'h', 'hraci', 'id', 'n', 'sk', 'st', 't' ), ( function () use ( $o ) { $k = array_keys( array_merge( ...$o['m'] ) ); sort( $k ); return $k; } )() );
 // počet krokov bane v src/priebeh-misie.js musí sedieť so serverom
 preg_match_all( '/^  (\w+): \[\[(.*)\]\],?$/m', substr( $s = file_get_contents( MYTN_DIR . 'src/priebeh-misie.js' ), strpos( $s, 'export const BANA' ) ), $B, PREG_SET_ORDER ); $n = array(); foreach ( $B as $q ) { $n[ $q[1] ] = substr_count( $q[2], '], [' ) + 1; }

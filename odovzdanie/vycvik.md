@@ -45,7 +45,15 @@ Pred záverečnou skúškou sa platí kolok, predvolene 66 € za rušňovodiča
 - Kolok 20 € v herných peniazoch, mení sa v administrácii pri výcviku (option `mytn_sprievodca_kolok`), v cene sú dva opravné pokusy. Výška, počet otázok a opravné pokusy sú náš návrh.
 - Skúška: `php tools/skusky/sprievodca.php`, v prehliadači je súčasťou `tools/skusky/vycvik.mjs`.
 
+## Parný rušeň
+- Dobrovoľný krátky kurz (majiteľ 30. 12. súhlasil s výcvikom, povinný byť nemá): 5 lekcií v `data/vycvik/para/*.txt`, jeden test (12 otázok, 10 minút, 80 %), zadarmo, osvedčenie. Request má `kurz: 'p'`, stav hráča je v user meta `mytn_parny`. Nič neodomyká ani nezamyká, k preukazu ani k cvičnému rušňu sa neráta. `data-vycvik="p"` otvorí okno rovno na ňom. Krátke kurzy (s, p) spája `mytn_vycvik_kratky()` a `kratky()`.
+- Cvičenia `CVICENIA_P` (obsluha kotla, príprava na odchod, jazda pod parou) sú v `src/trenazer.js` ako `k_k`, `k_p`, `k_j`, najkratšie časy v `MYTN_VY_CVICP`. Jazdí sa na požičanom rušni 3202 so súpravou `hurban`, hráč ho tým nezíska. `PARA.rucne` v `src/kotol.js` dá kuričovi voľno aj mimo náročnej obtiažnosti. Krúžok na prvku kreslí `start.terc()`.
+- Hranice hviezdičiek, tlaku a vody v cvičeniach sú náš odhad podľa toho, ako rýchlo sa v hre míňa voda a oheň.
+- Fotka `assets/vycvik/para.jpg` je snímka z hry (`FOTKA=1 CAST=5`). Skúšky: `php tools/skusky/para.php`, `CAST=5 node tools/skusky/trenazer.mjs`.
+- Neskúšané: skutočný telefón a skutočný server.
+
 ## Zdroje
+- Parný rušeň: TM 55-270 Operation of Railroads, 1945 (govinfo.gov), anglická Wikipédia (Backhead, Fusible plug), kevinboone.me/steam101.html, vyhláška 245/2010 Z. z. § 6 ods. 2 a príloha 1 (prax, hodiny).
 - Výpravca: vyhláška 351/2010 Z. z. § 14 až § 23, ponuka práce na úrade práce (upsvr.gov.sk), článok noviny.sk 425456 (niekoľko mesiacov zaškoľovania).
 - Výcvik a skúšky: vyhláška 245/2010 Z. z. (od 1. 1. 2027 v znení 368/2026 Z. z.), zákon 514/2009 Z. z. Pravidlá jazdy: vyhláška 351/2010 Z. z. Návesti: predpis Ž 1.
 - Vozidlá: anglická Wikipédia (články o radoch ČSD a ZSSK, Škoda 109E, ČD 471), Railvolution (jednotky 660 a 661, Vectron 383), Railway Gazette (KISS 561, jednotka 861), označenie vozňov podľa UIC.

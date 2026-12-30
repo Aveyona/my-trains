@@ -240,6 +240,7 @@ function mytn_render() {
 		'supravy' => mytn_supravy(),
 		'misie'   => mytn_misie_cfg(),
 		'farmy'   => mytn_far_hra( get_current_user_id() ),
+		'pripojky' => mytn_poz_pripojky(),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
 		'hry'     => mytn_hry_cfg( get_current_user_id() ),
 		'cennik'  => mytn_cennik(),
@@ -250,6 +251,7 @@ function mytn_render() {
 		'grafikon' => mytn_data( 'grafikon.json' ),
 		'mimoriadne' => mytn_mimoriadnosti()['naklad'],
 		'trate'   => mytn_data( 'trate.json' ),
+		'auto'    => array( 'js' => mytn_data( 'auto.js' ), 'cesty' => mytn_data( 'cesty-sr.json' ), 'st' => mytn_data( 'auto-stanice.json' ) ), // jazda autom sa načíta až po nasadnutí
 		'napatie' => mytn_data( 'napatie.json' ),
 		'odstavene' => mytn_data( 'odstavene.json' ),
 		'radia'   => function_exists( 'mpl_public_list' ) && function_exists( 'mpl_hls_src' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-player/v1/' ) ), 'hls' => mpl_hls_src() ) : null, // stanice pre rádio v kabíne dáva doplnok My Player

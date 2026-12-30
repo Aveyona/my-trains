@@ -1,6 +1,7 @@
 // Kruhová mapka v jazde: otáča sa podľa smeru vlaku, jazda je vždy hore. Podklad s koľajami sa nakreslí do väčšieho obrázka
 // a ten sa len posúva a otáča, nanovo sa kreslí až po väčšom posune. Ťuknutie otvorí veľkú mapu (mapa.js), koliesko alebo dva prsty menia mierku.
 import { ziadaj } from './podklad.js';
+import { naMape } from './drezina-navod.js';
 
 const F = '"Segoe UI", system-ui, sans-serif', NAV = { stoj: '#ff4b3a', vystraha: '#ffb21e', volno: '#3ddc68' }, NIZKO = 0.68, OKRAJ = 40, ZDROJ = '© prispievatelia OpenStreetMap';
 
@@ -25,7 +26,7 @@ export class Mapka {
     for (const kr of [1, 0]) for (const hl of [0, 1]) { g.strokeStyle = kr ? (noc ? '#0a0f1c' : '#ffffff') : noc ? (hl ? '#a9bcff' : '#6d7cb8') : hl ? '#2b3350' : '#6a7192'; g.lineWidth = ((hl ? 2 : 1.3) + (kr ? 1.8 : 0)) * p; g.beginPath(); for (const e of E) { if (!!e.main !== !!hl) continue; for (let i = 0; i < e.n; i++) g[i ? 'lineTo' : 'moveTo']((e.x[i] - X0) * sc, (e.z[i] - Z0) * sc); } g.stroke(); }
   }
   kresli() {
-    const m = this.m, { S, net, I, center, ai } = m.h, D = m.cv.clientWidth, W = m.cv.width, g = m.c; if (!W || !D || !net.raw) return; const noc = m.rezN === 2 || (!m.rezN && m.h.noc()), p = W / D, mpp = m.mpp[0] * 290 / D, sc = p / mpp, cx = W / 2, cy = W * NIZKO, R = W / 2, a = S.yaw || 0, co = Math.cos(a), si = Math.sin(a);
+    const m = this.m, { S, net, I, center, ai } = m.h, D = m.cv.clientWidth, W = m.cv.width, g = m.c; if (!W || !D || !net.raw) return; const noc = m.rezN === 2 || (!m.rezN && m.h.noc()), p = W / D, mpp = m.mpp[0] * 290 / D, sc = p / mpp, cx = W / 2, cy = W * NIZKO, R = W / 2, a = (m.h.smer && m.h.smer()) ?? (S.yaw || 0), co = Math.cos(a), si = Math.sin(a);
     this.podlozka(mpp, D, p, noc); const T = (x, z) => { const u = (x - center.x) * sc, v = (z - center.z) * sc; return [cx + u * co - v * si, cy + u * si + v * co]; }, r = (x, y) => Math.hypot(x - cx, y - R), vnutri = (x, y, o = 0) => r(x, y) < R - o * p; m.T = (x, z) => T(x, z).map((v) => v / p);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; { const [x, y] = T(this.bx, this.bz); g.setTransform(co, si, -si, co, x, y); g.drawImage(this.b, -this.b.width / 2, -this.b.height / 2); g.setTransform(1, 0, 0, 1, 0, 0); } g.lineJoin = g.lineCap = 'round';
     // trasa pred vlakom
@@ -45,6 +46,7 @@ export class Mapka {
     if (moje) { const u = net.stations[moje.st]; let [x, y] = T(u.x, u.z); if (vnutri(x, y, 14)) men.unshift([u.name, x, y, 1]); else { const b = Math.atan2(y - R, x - cx), o = R - 15 * p - uhni(b); x = cx + Math.cos(b) * o; y = R + Math.sin(b) * o; } stanica(x, y, '#1c3fae', 1); }
     // mená staníc len na väčšej mapke a keď sa celé zmestia do kruhu
     if (D >= 200) { g.font = `600 ${11.5 * p}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const B = []; for (const [t, x, y, d] of men) { const w = g.measureText(t).width / 2 + 6 * p, h = 9 * p; for (const Y of [y + 22 * p, y - 22 * p]) { if (![[x - w, Y - h], [x + w, Y - h], [x - w, Y + h], [x + w, Y + h]].every((q) => vnutri(...q, 2)) || B.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - Y) < 2 * h) || (Math.abs(Y - cy) < 2 * h && Math.abs(x - cx) < w + 10 * p)) continue; B.push([x, Y, w]); g.fillStyle = d ? 'rgba(28,63,174,.94)' : 'rgba(16,21,15,.8)'; g.beginPath(); g.roundRect(x - w, Y - h, 2 * w, 2 * h, 5 * p); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x, Y + 0.5 * p); break; } } }
+    if (m.h.ciel) naMape(g, T, p, m.h.ciel(), center, [cx, R, R]);
     this.sipka(g, cx, cy, 0, p * Math.max(0.85, Math.min(1.1, D / 260)), '#2f9be6', '#fff'); m.box.classList.toggle('noc', noc);
     this.zdroj(g, cx, R, zr, zs, zp, zf, p, noc);
   }

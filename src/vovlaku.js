@@ -1,8 +1,9 @@
 // Život vo vozni, v ktorom je práve hráč: cestujúci sa prejdú po vlaku, pred stanicou idú k dverám, noví si sadnú, na prudké brzdenie a státie sa ozvú
 // a dá sa s nimi porozprávať. Beží len vo vozni s hráčom, inde sú cestujúci jedna nehybná sieť (modely/vagony/ludia.js).
 import * as THREE from 'three';
-import { sprievodca, obsad } from './modely/vagony/ludia.js';
-import { HM, U } from './modely/vagony/materialy.js';
+import { sprievodca, obsad, body } from './modely/vagony/ludia.js';
+import { jemna, naKlby, KLBY } from './modely/vagony/clovek.js';
+import { HM, U, ultra } from './modely/vagony/materialy.js';
 import { predlz, F } from './modely/vagony/spolocne.js';
 import { Deti, podoba } from './vylet.js';
 import { cislo } from './plan-aut.js';
@@ -39,15 +40,19 @@ const PODLAHY = new Map();
 // ---------------------------------------------------------------- postavy
 /** najviac NAJ postáv na celú hru; pri použití sa len prefarbia, sieť ostáva na grafickej karte */
 const ZNAK = { plet: 0x010000, vlasy: 0x020000, hore: 0x030000, dole: 0x040000, topanky: 0x050000 }, SKLAD = [], cc = new THREE.Color();
+/** farby(o) oblečie postavu ako cestujúceho o: rovnaká tvár, účes aj oblečenie, ako mal na sedadle */
 export function novaPostava(zena) {
-  const G = sprievodca(HM, { ...ZNAK, zena, ciapka: 0, uniforma: 0, prazdne: 1, volby: 1 }), D = [], K = Object.keys(ZNAK), V = K.map((k) => cc.set(ZNAK[k]).r); G.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.color, S = new Int8Array(a.count).fill(-1); for (let i = 0; i < a.count; i++) if (a.getY(i) === 0 && a.getZ(i) === 0) S[i] = V.findIndex((v) => Math.abs(v - a.getX(i)) < 1e-5); D.push([a, S]); });
-  return { G, zena, volna: true, farby: (o) => { G.userData.volby(o); const C = K.map((k) => { cc.set(o[k]); return [cc.r, cc.g, cc.b]; }); for (const [a, S] of D) { for (let i = 0; i < S.length; i++) if (S[i] >= 0) a.array.set(C[S[i]], i * 3); a.needsUpdate = true; } } };
+  const G = sprievodca(HM, { ...ZNAK, stary: 1, zena, ciapka: 0, uniforma: 0, prazdne: 1, volby: 1 }), { trup, hlava, N, P, R } = G.userData.kostra, SU = G.userData.sukna, M = [trup, hlava, ...N, ...P, ...R, SU]; let jem = 0, kto = null;
+  return { G, zena, volna: true, farby: (o) => {
+    const j = ultra() ? 2 : 1; if (kto === o && jem === j) return; kto = o; jem = j; G.userData.volby({}); const q = naKlby(o, o.sem ?? (o.sem = Math.random()), j);
+    M.forEach((m, i) => { const g = q.G[i]; m.geometry.dispose(); m.visible = !!g; if (g) { g.userData.hned = 1; m.geometry = g; } const K = KLBY[i]; if (P.includes(m)) m.position.set(0, -0.4 * q.m, 0); else m.position.set(K[0] * q.m, K[1] * q.m, 0); });
+  } };
 }
 const vezmi = (o) => { let p = SKLAD.find((q) => q.volna && q.zena === !!o.zena); if (!p && SKLAD.filter((q) => q.zena === !!o.zena).length < NAJ / 2) SKLAD.push((p = novaPostava(!!o.zena))); p = p || SKLAD.find((q) => q.volna); if (!p) return null; p.volna = false; p.farby(o); return p; };
 
 // ---------------------------------------------------------------- sediaci
 /** ľahká sieť nad tými istými dátami: vynechá skrytých ľudí, nič nekopíruje a na kartu nič neposiela */
-const LAHKE = new WeakMap(), lahka = (g) => { let k = LAHKE.get(g); if (!k) { k = new THREE.BufferGeometry(); for (const a in g.attributes) k.setAttribute(a, g.attributes[a]); k.drawRange = { start: 0, count: Infinity }; if (!g.boundingSphere) g.computeBoundingSphere(); k.boundingSphere = g.boundingSphere; LAHKE.set(g, k); } return k; };
+const LAHKE = new WeakMap(), lahka = (g) => { let k = LAHKE.get(g); if (!k) { k = new THREE.BufferGeometry(); for (const a in g.attributes) k.setAttribute(a, g.attributes[a]); k.setIndex(g.index); k.drawRange = { start: 0, count: Infinity }; if (!g.boundingSphere) g.computeBoundingSphere(); k.boundingSphere = g.boundingSphere; LAHKE.set(g, k); } return k; };
 
 export class VoVlaku {
   /** h = { S, vlak, cab(), telo(), osob(), rus(), peso(), toast, esc, rych(host) → m/s, ciel(host) → { id, m (metre), s (sekundy), nazov, mesk } alebo null, prsi(), hod() } */
@@ -68,15 +73,17 @@ export class VoVlaku {
       dvere = sek > 1 ? ([par && par.stred || []].flat()[sek - 2] || osob).dvere : par && par.dv ? par.dv[sek] : sek ? osob.dvere.map((z) => -z) : osob.dvere;
       krok = (x, z, h) => { if ((C.sek || 0) !== sek) return null; const p = C.vys; if (vys) C.vys = h; const ok = C.can(x, z) && C.vSalone(z), n = ok ? B + (C.vyska ? C.vyska(z, x) : 0) : null; if (vys) C.vys = p; return n; };
     }
-    if (!this.M) return; this.pov = this.M.geometry; this.g = lahka(this.pov); this.P = PODLAHY.get(kluc); if (!this.P) this.P = new Podlaha(krok, dvere, h0); this.kluc = kluc; if (K.v && K.v.od) this.deti.vojdi(K.v); this.siet();
+    if (!this.M) return; this.pov = this.M.geometry; this.g = lahka(this.pov); this.jem = ultra() && this.pov.userData.rec ? jemna(this.pov) : null; this.jp = null; this.P = PODLAHY.get(kluc); if (!this.P) this.P = new Podlaha(krok, dvere, h0); this.kluc = kluc; if (K.v && K.v.od) this.deti.vojdi(K.v); this.siet();
   }
-  von() { if (!this.W) return; this.deti.reset(); for (const q of this.L) this.zrus(q); this.L = []; this.rad = []; this.skr.clear(); this.vystupili = []; if (this.M && this.M.geometry === this.g) { this.M.geometry = this.pov; this.M.material = HM; } this.M = this.W = this.P = null; }
+  von() { if (!this.W) return; this.deti.reset(); for (const q of this.L) this.zrus(q); this.L = []; this.rad = []; this.skr.clear(); this.vystupili = []; if (this.M && this.M.geometry === this.g) { this.M.geometry = this.jp || this.pov; this.M.material = HM; } if (this.jp) { this.pov.dispose(); this.g.dispose(); } this.jp = this.jem = null; this.M = this.W = this.P = null; }
   zrus(q) { const G = q.p.G; G.scale.setScalar(1); if (G.parent) G.parent.remove(G); G.visible = true; q.p.volna = true; }
+  /** Ultra: jemnejší ľudia len v tomto vozni; skladajú sa po jednom, kým hráč stojí medzi nimi, potom sa sieť vymení (počet kreslení ostáva) */
+  zjemni() { const t = performance.now(); let r; do r = this.jem.next(); while (!r.done && performance.now() - t < 1.5); if (!r.done) return; const g = r.value; this.jem = null; if (this.pov.boundingSphere) g.boundingSphere = this.pov.boundingSphere; this.jp = this.pov; this.pov = g; this.lu.od = g.userData.od; this.g = lahka(g); this.siet(); }
   /** skryje alebo ukáže k-teho sediaceho */
   ukaz(k, ano) { if (ano) this.skr.delete(k); else this.skr.add(k); this.siet(); }
   /** obsadené sedadlá (obs), z ktorých práve nikto nevstal (skr): len sa zmení, ktoré časti siete sa kreslia */
   siet() {
-    const O = this.lu.od, g = this.g; let od = 0, cele = !this.skr.size; for (let k = 0; cele && k < this.obs.size; k++) cele = this.obs.has(k); if (this.od && this.od.miesta) this.od.miesta.forEach((s, i) => { s.plne = this.obs.has(i); }); if (cele && (this.od || this.obs.size === O.length)) { this.M.geometry = this.pov; this.M.material = HM; return; }
+    const O = this.lu.od, g = this.g; let od = 0, cele = !this.skr.size; for (let k = 0; cele && k < this.obs.size; k++) cele = this.obs.has(k); if (this.od && this.od.miesta) this.od.miesta.forEach((s, i) => { s.plne = this.obs.has(i); }); if (cele && !this.jp && (this.od || this.obs.size === O.length)) { this.M.geometry = this.pov; this.M.material = HM; return; }
     g.clearGroups(); for (let k = 0, a = -1; k <= O.length; k++) { const je = k < O.length && (this.od || k < this.lu.sedia.length ? this.obs.has(k) : true) && !this.skr.has(k); if (je && a < 0) a = k ? O[k - 1] : 0; if (!je && a >= 0) { od = O[k - 1]; g.addGroup(a, od - a, 0); a = -1; } } this.M.geometry = g; this.M.material = this.HL || (this.HL = [HM]);
   }
   sediaci() { const o = []; for (const k of this.obs) if (k < this.lu.sedia.length && !this.skr.has(k)) o.push(k); return o; }
@@ -109,7 +116,7 @@ export class VoVlaku {
   povedz(t) { this.h.toast('<b>Cestujúci:</b> ' + t); }
   krok(dt) {
     const K = this.kde(); if (!K) { if (this.W) this.von(); this.v = 0; return; } if (this.W !== K.kto || (this.M && !this.M.parent)) this.vojdi(K); this.K = K; dt = Math.min(dt, 0.1); this.t += dt; if (!this.M) return;
-    if (!this.P.hotova) { if (this.P.pracuj(1)) PODLAHY.set(this.kluc, this.P); return; }
+    if (this.jem) this.zjemni(); if (!this.P.hotova) { if (this.P.pracuj(1)) PODLAHY.set(this.kluc, this.P); return; }
     const Hn = this.h.hod(), noc = (this.noc = Hn > 21.8 || Hn < 4.4); U.uSpi.value = noc ? 0.62 : Hn > 21 || Hn < 5.3 ? 0.25 : 0; // v noci cestujúci drieme
     const v = Math.abs(this.h.rych(K.host)), a = dt > 0 ? (v - this.v) / dt : 0; this.v = v; if (Math.abs(a) < 6) this.a += (a - this.a) * Math.min(1, dt * 2.5); const C = (this.tC = (this.tC || 0) - dt) <= 0 ? ((this.tC = 0.5), (this.ciel = this.h.ciel(K.host))) : this.ciel;
     if (this.a < -0.95 && v > 2 && this.t - this.tB > 45) { this.tB = this.t; this.povedz(vyber(BRZDA)); }
@@ -144,9 +151,9 @@ export class VoVlaku {
     if (!this.W || !this.K || !this.M) return false; const { x, z } = this.K; let n = null, kk = -1, m = Math.min(1.35, volne); for (const q of this.L) { const d = Math.hypot(q.x - x, q.z - z); if (q.p.G.visible && d < m) { m = d; n = q.stav; kk = q.k; } } for (const k of this.sediaci()) { const s = this.lu.sedia[k], d = Math.hypot(s.x - x, s.z - z) + ((this.K.C && 'vys' in this.K.C && Math.abs(s.y - this.K.C.vys) > 0.6) || (this.K.v && this.K.v.t.m.podlaha && Math.abs(s.y - (this.K.V.vys ?? s.y)) > 0.6) ? 9 : 0); if (d < m) { m = d; n = 'sedi'; kk = k; } } if (!n) return false; return this.rozprava(kk, n);
   }
   /** drieme k-ty sediaci? rovnaké pravidlo ako v materialy.js */
-  spi(k) { const p = this.M && this.pov.attributes.pa; if (!p || !U.uSpi.value) return false; const w = p.getW(this.lu.od[k] - 1); return w > 0.5 && (w * 0.731) % 1 < U.uSpi.value; }
+  spi(k) { const p = this.M && this.pov.attributes.pa; if (!p || !U.uSpi.value) return false; const w = p.getW(body(this.pov, k)[1] - 1); return w > 0.5 && (w * 0.731) % 1 < U.uSpi.value; }
   /** zobudí ho, hlavu zdvihne; vo vlaku automatiky v okolí je sieť spoločná, preto len vo vlaku, v ktorom hráč je */
-  zobud(k) { if (!this.od) return; const p = this.pov.attributes.pa, a = k ? this.lu.od[k - 1] : 0, b = this.lu.od[k], w = p.getW(b - 1); let n = w; while ((n * 0.731) % 1 < 0.7) n += 0.1; for (let i = a; i < b; i++) if (p.getW(i) > 0.5) p.setW(i, n); p.addUpdateRange(a * 4, (b - a) * 4); p.needsUpdate = true; }
+  zobud(k) { if (!this.od) return; let n; for (const G of this.jp ? [this.pov, this.jp] : [this.pov]) { const p = G.attributes.pa, [a, b] = body(G, k); n ??= p.getW(b - 1); while ((n * 0.731) % 1 < 0.7) n += 0.1; for (let i = a; i < b; i++) if (p.getW(i) > 0.5) p.setW(i, n); p.addUpdateRange(a * 4, (b - a) * 4); p.needsUpdate = true; } const q = (this.jp || this.pov).userData.rec; if (q && q[k]) q[k].hw = n; }
   /** rozhovor s k-tym cestujúcim (src/rozhovory.js); sam = začal ho on */
   rozprava(k, stav, sam) { const K = this.K, vz = this.lu.vz[k], spal = stav === 'sedi' && this.spi(k); if (spal && sam) return false; if (spal) this.zobud(k); if (this.stali && !sam && stav === 'sedi' && this.stali.oslov(this.W, k)) return true; if (this.rozhovory && vz) return this.rozhovory.zacni({ W: this.W, k, vz, co: stav === 'sedi' ? vz.co : null, kluc: `${K.host ? K.host.cislo : 'moj'}:${K.i ?? K.sek}:${k}`, stav, host: K.host, sam, spal }); this.povedz(this.veta(stav)); return true; }
   /** kde je k-ty cestujúci: [x, z] alebo null, keď už odišiel */

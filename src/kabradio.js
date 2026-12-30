@@ -11,9 +11,9 @@ const dobra = (s) => !!s && s.type === 'radio' && !s.bad && !s.resolve && /^http
 const POKUSY = 3;
 
 export class KabRadio {
-  /** h = { app, S, cfg = { url, hls, nonce } alebo null, store, snd, esc, toast, touch, kde() → { typ: 'kabina' | 'vozen' | 'okno' | 'vonku' } alebo null, host() → { id, meno, st } alebo null (vlak iného hráča), osobny() = vlak má miesta pre cestujúcich, vysiela() = hráč práve hovorí vysielačkou, zmena() = povedz ostatným, uloz() = ulož hlasitosti, mysou, odomkni } */
+  /** h = { app, S, cfg = { url, hls, nonce } alebo null, store, snd, esc, toast, touch, kde() → { typ: 'kabina' | 'vozen' | 'okno' | 'vonku' | 'auto', k = sila } alebo null, host() → { id, meno, st } alebo null (vlak iného hráča), osobny() = vlak má miesta pre cestujúcich, vysiela() = hráč práve hovorí vysielačkou, zmena() = povedz ostatným, uloz() = ulož hlasitosti, mysou, odomkni } */
   constructor(h) {
-    this.h = h; const { store } = h; this.st = store.get('kabradio', null); if (this.st && !dobra(this.st)) this.st = null; this.zap = false; this.vozne = !!store.get('kabradioVozne', 0); this.poc = !!store.get('kabradioPoc', 1); this.cc = store.get('kabradioCc', 'SK'); this.kr = {}; this.podla = new Map(); this.obl = new Set(); this.oblS = []; this.filt = 'vsetky'; this.hlad = ''; this.a = null; this.hra = null; this.stav = ''; this.t = 1; this.model = new RadioPredmet();
+    this.h = h; const { store } = h; this.st = store.get('kabradio', null); if (this.st && !dobra(this.st)) this.st = null; this.zap = false; this.auto = false; this.ine = false; /* v aute je druhé rádio, zapína sa samostatne: ine = rádio, pri ktorom hráč nesedí */ this.vozne = !!store.get('kabradioVozne', 0); this.poc = !!store.get('kabradioPoc', 1); this.cc = store.get('kabradioCc', 'SK'); this.kr = {}; this.podla = new Map(); this.obl = new Set(); this.oblS = []; this.filt = 'vsetky'; this.hlad = ''; this.a = null; this.hra = null; this.stav = ''; this.t = 1; this.model = new RadioPredmet();
     const E = (this.el = el('section', 'mt-kr')); E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Rádio');
     E.innerHTML = `<header><h2>Rádio</h2><button type="button" data-r="zavri" aria-label="Zavrieť rádio">${ik('x')}</button></header><div class="hr"><div class="ds"><b></b><span role="status"></span></div><div class="ov"><button type="button" data-r="pred" aria-label="Predošlá stanica">${ik('sp')}</button><button type="button" class="zap" data-r="zap">${ik('zap')}<span></span></button><button type="button" data-r="dalsia" aria-label="Ďalšia stanica">${ik('da')}</button></div><label class="hl">Hlasitosť<input type="range" min="0" max="1" step="0.05"></label><button type="button" class="vz" data-r="vozne" aria-pressed="false"></button></div><div class="vy"><div class="fi"><button type="button" data-f="vsetky">Všetky</button><button type="button" data-f="oblubene">Obľúbené</button><select aria-label="Krajina"></select></div><input type="search" placeholder="Hľadať stanicu alebo žáner" aria-label="Hľadať stanicu alebo žáner" autocomplete="off" enterkeyhint="search"><ul></ul></div>`;
     h.app.append(E); const q = (s) => E.querySelector(s); Object.assign(this, { nazov: q('.ds b'), popis: q('.ds span'), tlZap: q('.zap'), tlVoz: q('.vz'), hlas: q('.hl input'), vyb: q('.vy'), ul: q('ul'), sel: q('select'), inp: q('[type=search]'), ov: q('.ov') });
@@ -25,7 +25,7 @@ export class KabRadio {
   }
   get otvorene() { return !this.el.hidden; }
   /** čo sa posiela ostatným hráčom: [stanica, 1 = aj vo vozňoch]; 0 = nehrá */
-  von() { return this.zap && this.st && this.h.S.run && !this.h.S.sleduj ? [this.st.id, this.vozne && this.h.osobny() ? 1 : 0] : 0; }
+  von() { if (this.auto) return this.h.S.run ? this.vonV : 0; return this.zap && this.st && this.h.S.run && !this.h.S.sleduj ? [this.st.id, this.vozne && this.h.osobny() ? 1 : 0] : 0; }
 
   // ---------------------------------------------------------------- zoznam staníc
   async api(cesta, telo) {
@@ -66,13 +66,15 @@ export class KabRadio {
   /** cestujúci vo vlaku iného hráča si hudbu vypne alebo zapne */
   pocuvaj(on) { this.poc = !!on; this.h.store.set('kabradioPoc', on ? 1 : 0); this.t = 1; this.krok(1); }
   /** vlak iného hráča, v ktorom sa hráč vezie */
-  cudzi() { const t = performance.now(); if (t - (this.tH || 0) > 90) { this.tH = t; this.hostT = this.h.host(); } return this.hostT || null; }
+  cudzi() { if (this.auto) return null; const t = performance.now(); if (t - (this.tH || 0) > 90) { this.tH = t; this.hostT = this.h.host(); } return this.hostT || null; }
   /** názov stanice, ktorú počujú cestujúci vo vlaku; pre rozhovory s nimi */
   voVozni() { const c = this.cudzi(), s = c ? this.podla.get(c.st) : this.zap && this.vozne && this.stav === 'hra' && this.h.osobny() ? this.st : null; return s ? s.name : ''; }
   /** tlačidlo do lišty miesta vo vozni; null = vo vlaku nič nehrá */
   tlacidlo() { const c = this.cudzi(); if (c) return c.st ? { t: this.poc ? 'Vypnúť hudbu' : 'Zapnúť hudbu', f: () => this.pocuvaj(!this.poc) } : null; return this.zap && this.vozne && this.h.osobny() ? { t: 'Rádio', f: () => this.otvor() } : null; }
 
   // ---------------------------------------------------------------- prehrávanie
+  /** hráč nastúpil do auta alebo z neho vystúpil: každé rádio si pamätá, či bolo zapnuté; vlak zatiaľ hrá cestujúcim to, čo hral */
+  presadol(auto) { if (this.auto === auto) return; if (auto) this.vonV = this.von(); this.auto = auto; [this.zap, this.ine] = [this.ine, this.zap]; this.pok = 0; this.stav = ''; this.t = 1; this.zavri(); }
   stop() { const a = this.a; this.a = null; this.hra = null; if (this.H) { try { this.H.destroy(); } catch (e) { /* nič */ } this.H = null; } if (a) { a.onplaying = a.onerror = a.onwaiting = a.onended = null; a.pause(); a.removeAttribute('src'); a.load(); } }
   async pusti(s) {
     this.stop(); const a = (this.a = new Audio()); this.hra = s; this.stav = 'cak'; this.tP = performance.now(); a.preload = 'none'; a.volume = 0; this.pevna = a.volume !== 0; /* iPhone hlasitosť meniť nedovolí, dá sa len stíšiť úplne */ this.v = 0;
@@ -85,13 +87,13 @@ export class KabRadio {
   ciel() {
     const { S, snd, kde } = this.h; if (!S.run || S.havaria || snd.mute) return null; const m = kde(); if (!m) return null; const c = this.cudzi(); if (m.ai && !c) return null; // vlak, ktorý vedie automatika, rádio nemá
     if (c) { if (!c.st || !this.poc) return null; const s = this.podla.get(c.st); if (!s) { this.dohladaj(c.st); return null; } return { s, k: m.typ === 'vozen' ? 0.8 : m.typ === 'kabina' ? 1 : 0, dnu: m.typ !== 'vonku' }; }
-    if (!this.zap || !this.st || S.sleduj) return null; const vz = this.vozne && this.h.osobny(); return { s: this.st, k: { kabina: 1, okno: 0.5, vozen: vz ? 0.8 : 0, vonku: 0 }[m.typ], dnu: m.typ === 'kabina' || (m.typ === 'vozen' && vz) };
+    if (!this.zap || !this.st || S.sleduj) return null; if (m.typ === 'auto') return { s: this.st, k: m.k, dnu: true }; const vz = this.vozne && this.h.osobny(); return { s: this.st, k: { kabina: 1, okno: 0.5, vozen: vz ? 0.8 : 0, vonku: 0 }[m.typ], dnu: m.typ === 'kabina' || (m.typ === 'vozen' && vz) };
   }
   /** stanica z vlaku iného hráča, ktorá v načítaných zoznamoch nie je */
   dohladaj(id) { const H = this.hl || (this.hl = new Map()), t = performance.now(); if (t < (H.get(id) || 0)) return; H.set(id, t + 60000); this.api('station?id=' + id).then((s) => { if (dobra(s) && s.id === id) { this.podla.set(id, s); this.t = 1; } }).catch(() => {}); }
   krok(dt) {
-    this.model.krok(this); if ((this.t += dt) < 0.1) return; this.t = 0; const { S, snd, toast, esc } = this.h, t = performance.now(), C = this.ciel(), c = this.cudzi();
-    if (!S.run && this.zap) { this.zap = false; this.pok = 0; } // nová jazda začne potichu
+    this.model.krok(this); { const m = this.h.S.run && this.h.kde(); this.presadol(!!m && m.typ === 'auto'); } if ((this.t += dt) < 0.1) return; this.t = 0; const { S, snd, toast, esc } = this.h, t = performance.now(), C = this.ciel(), c = this.cudzi();
+    if (!S.run && (this.zap || this.ine)) { this.zap = this.ine = false; this.pok = 0; } // nová jazda začne potichu
     if (!S.run && this.otvorene) this.zavri();
     // cestujúci sa dozvie, čo hrá a ako to vypne
     { const k = c && c.st ? c.id + ':' + c.st : ''; if (k !== this.ozn && (!k || this.podla.has(c.st))) { this.ozn = k; if (k && this.poc) toast(`Rušňovodič <b>${esc(c.meno)}</b> pustil do vozňov rádio <b>${esc(this.podla.get(c.st).name)}</b>. Vypneš ho ${this.h.touch ? 'v ponuke Funkcie vlaku, Rádio' : 'v okne rádia, kláves <b>0</b>'}.`); } else if (k && k !== this.ozn) this.dohladaj(c.st); }
@@ -113,6 +115,6 @@ export class KabRadio {
     if (!this.otvorene) return; const c = this.cudzi(), s = c ? this.podla.get(c.st) : this.st, on = c ? !!c.st && this.poc : this.zap, os = !c && this.h.osobny(), daj = (e, t) => { if (e.textContent !== t) e.textContent = t; };
     daj(this.nazov, s ? s.name : c ? 'Vo vlaku teraz nič nehrá' : 'Vyber si stanicu'); const st = { cak: 'Ladím stanicu…', zle: 'Ladím stanicu…', nejde: 'Stanica teraz nevysiela, vyber inú.', klik: 'Ťukni kamkoľvek a rádio začne hrať.' }[on ? this.stav : ''];
     daj(this.popis, c ? (c.st ? (this.poc ? st || this.skladba || `Vyberá rušňovodič ${c.meno}` : 'Hudbu máš vypnutú') : 'Hudbu do vozňov púšťa rušňovodič.') : on ? st || this.skladba || 'Hrá naživo' : 'Vypnuté');
-    this.ov.hidden = this.vyb.hidden = !!c; daj(this.tlZap.lastChild, this.zap ? 'Vypnúť' : 'Zapnúť'); this.tlZap.setAttribute('aria-pressed', String(this.zap)); this.tlVoz.hidden = c ? !c.st : false; this.tlVoz.disabled = !c && !os; daj(this.tlVoz, c ? (this.poc ? 'Vypnúť hudbu' : 'Zapnúť hudbu') : !os ? 'Tento vlak nemá vozne pre cestujúcich' : this.vozne ? 'Hrá aj vo vozňoch' : 'Pustiť aj do vozňov'); this.tlVoz.setAttribute('aria-pressed', String(!c && os && this.vozne));
+    this.ov.hidden = this.vyb.hidden = !!c; daj(this.tlZap.lastChild, this.zap ? 'Vypnúť' : 'Zapnúť'); this.tlZap.setAttribute('aria-pressed', String(this.zap)); this.tlVoz.hidden = c ? !c.st : this.auto; this.tlVoz.disabled = !c && !os; daj(this.tlVoz, c ? (this.poc ? 'Vypnúť hudbu' : 'Zapnúť hudbu') : !os ? 'Tento vlak nemá vozne pre cestujúcich' : this.vozne ? 'Hrá aj vo vozňoch' : 'Pustiť aj do vozňov'); this.tlVoz.setAttribute('aria-pressed', String(!c && os && this.vozne));
   }
 }
