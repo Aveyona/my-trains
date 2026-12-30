@@ -10,6 +10,8 @@ import { nastavPosledne, obmena, poradieVariacii } from './variacie.js';
 export const ZRUSENE = new Set(['dym', 'unik']);
 export const TYP_DRUHU = { osobak: 'osobny', rychlik: 'osobny', ic: 'osobny', nocny: 'osobny', naklad: 'nakladny', rusen: 'nakladny', servis: 'servis' };
 let HLAVNE = [];
+/** misie so snehom a mrazom sa ponúkajú len od novembra do marca */
+export const ZIMNE = new Set(['hlavina', 'hvyhybky']), jeZima = (t = Date.now()) => [10, 11, 0, 1, 2].includes(new Date(t).getMonth());
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
@@ -28,6 +30,7 @@ export const splnena = (id) => { HLAVNE = HLAVNE.filter((m) => m.id !== id || m.
 /** hlavné misie z editora pre typ jazdy; o = { typ, st = stanica, stanice, C = ciele(), g, mam = rušne, el(c), uroven, supravy, sedi(q) = berie len vhodné } → { tu: [misie], inde: [{ m, st }] } */
 export function hlavneMisie(o, rnd = Math.random) {
   const tu = [], inde = [], idx = (n) => (n ? o.stanice.findIndex((s) => s.name === n) : -1); for (const z0 of HLAVNE) {
+    if (ZIMNE.has(z0.id) && !jeZima()) continue;
     if (TYP_DRUHU[z0.druh] !== o.typ) continue; if (z0.uroven > o.uroven) { const z = idx(z0.zac), c = idx(z0.ciel); if ((!z0.zac || z >= 0) && (!z0.ciel || c >= 0)) inde.push({ m: z0, st: -1 }); continue; }
     let q = null, kde = -1; for (const i of poradieVariacii(z0, rnd)) { const m = obmena(z0, i), r = zostav(m, o, rnd, idx); if (typeof r === 'number') { if (r >= 0 && kde < 0) kde = r; continue; } if (o.sedi && !o.sedi(r)) continue; q = r; break; }
     if (q) tu.push(q); else if (kde >= 0) inde.push({ m: z0, st: kde });
