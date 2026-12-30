@@ -53,7 +53,7 @@ function mytn_tresty( $uid, $km, $now = 0 ) {
 }
 
 /** Strhne peniaze a XP, nikdy nie pod nulu. Oprávnenia, ktoré hráč dovtedy získal, si predtým zapamätá. */
-function mytn_strhni( $uid, $eur, $xp ) {
+function mytn_strhni( $uid, $eur, $xp, $popis = '' ) {
 	global $wpdb;
 	$t   = $wpdb->prefix . 'mytn_profil';
 	$s   = mytn_tresty_stav( $uid );
@@ -64,7 +64,8 @@ function mytn_strhni( $uid, $eur, $xp ) {
 		}
 	}
 	update_user_meta( $uid, 'mytn_tresty', wp_slash( wp_json_encode( $s ) ) );
-	$wpdb->query( $wpdb->prepare( "UPDATE $t SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $eur, $xp, $xp, $uid ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( "UPDATE $t SET xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $xp, $xp, $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_z_uctu( $uid, $eur, 'pokuta', $popis );
 }
 
 /** Potrestá vinníka: $co = koho alebo čo zrazil, $hav = číslo havárie vlakov. Vráti pokutu, XP, trestné body s dôvodmi a stav po treste. */
@@ -83,7 +84,7 @@ function mytn_potrestaj( $uid, $co, $utek, $stoj, $now, $hav = 0 ) {
 			return $q[1][ $i ];
 		}, $d ) );
 	};
-	mytn_strhni( $uid, $sum( 0 ), $sum( 1 ) );
+	mytn_strhni( $uid, $sum( 0 ), $sum( 1 ), 'Zavinená nehoda' );
 	$km  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT km FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$s   = mytn_tresty_stav( $uid );
 	$ist = $now - (int) ( $s['nt'] ?? 0 ) < MYTN_TB_SPOLU; // tá istá nehoda, za ktorú už body má
@@ -113,6 +114,10 @@ function mytn_trest_hav( $uid, $id ) {
 
 /** null, keď hráč smie viesť vlak alebo úlohu tohto druhu, inak chyba o pozastavenom preukaze. */
 function mytn_preukaz_chyba( $uid, $druh ) {
+	$vyc = mytn_vycvik_chyba( $uid, $druh );
+	if ( $vyc ) {
+		return $vyc;
+	}
 	$now = (int) round( microtime( true ) * 1000 );
 	$ms  = mytn_tresty( $uid, 0, $now )['s'] - $now;
 	if ( $ms <= 0 || in_array( $druh, MYTN_TB_SMIE, true ) ) {

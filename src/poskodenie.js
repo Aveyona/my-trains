@@ -1,14 +1,13 @@
 // Stopy po zrážke a jazde: krv, špina a prasklina na čelnom skle, prach na karosérii. V jazde online stav ukladá server, vo voľnej jazde prehliadač.
-import { zlozRohy } from './narazniky.js';
 import T from '../data/poskodenie.json';
 import { opotrebenie } from './moje.js';
 import { KONTROLA, ZNECIST, SKLO, KRV, PREDOK } from './stav.js';
 import { predok } from './predok.js';
+import { stupne, zaspinRusen, zaspinVozne } from './spina.js';
 
-const HNEDA = [0.66, 0.6, 0.52], STUPNE = 6;
 export class Poskodenie {
   /** h = { S, store, toast, rusen() → kód, meno(), online() → vlak jazdí online, api(telo), prijmi(vozidlo), loco(), dlzka(), vlak() } */
-  constructor(h) { this.h = h; this.L = h.store.get('poskodenie', {}) || {}; this.t = 0; this.M = new Map(); this.v0 = null; }
+  constructor(h) { this.h = h; this.L = h.store.get('poskodenie', {}) || {}; this.t = 0; this.v0 = null; }
   /** stopy na rušni: { krv, spina, sklo } od 0 do 1, spolu zo servera aj z voľnej jazdy */
   stav(id = this.h.rusen()) { const o = opotrebenie(id), l = this.L[id] || [0, 0, 0, 0], q = (i, k) => Math.min(1, Math.max(o[i] || 0, l[k]) / 1e4); return { krv: q(KRV, 0), spina: q(ZNECIST, 1), sklo: q(SKLO, 2), predok: q(PREDOK, 3) }; }
   /** rušne znečistené vo voľnej jazde, čistia sa zadarmo */
@@ -30,12 +29,8 @@ export class Poskodenie {
     const id = this.h.rusen(), s = this.stav(id), O = this.odhad && this.odhad.id === id ? this.odhad.o : null; if (O) { s.krv = Math.max(s.krv, O[KRV] / 1e4); s.spina = Math.max(s.spina, O[ZNECIST] / 1e4); s.sklo = Math.max(s.sklo, O[SKLO] / 1e4); s.predok = Math.max(s.predok, O[PREDOK] / 1e4); } Object.assign(ci, s, { prach: (opotrebenie(id)[5] || 0) / 1e4 }); this.karoserie(id); predok(this.h.loco(), this.h.dlzka(), s.predok); this.kod = Math.round(s.predok * 100) * 10 + (this.h.loco().body.userData.prach || 0);
     if (this.h.S.run && this.v0 !== id) { this.v0 = id; const o = opotrebenie(id); if (this.h.online() && (o[KONTROLA] >= 1e4 || o[ZNECIST] > 0)) this.h.toast(`<b>${this.h.meno()}</b> čaká na ${o[ZNECIST] > 0 ? 'čistenie po zrážke' : 'kontrolu'}. Kým ju neurobíš, opotrebúva sa rýchlejšie.`, ''); } else if (!this.h.S.run) this.v0 = null;
   }
-  // ---------------------------------------------------------------- prach na karosérii
-  karoserie(id) { const L = this.h.loco(), V = this.h.vlak(), o = opotrebenie(id), st = (q) => Math.round(Math.min(1, (q[5] || 0) / 1e4 * 0.8 + (q[4] || 0) / 1e4 * 0.35) * STUPNE); for (const B of [L.body, L.par && L.par.body, ...[(L.par && L.par.stred) || []].flat().map((m) => m.body)]) if (B) this.zaspin(B, st(o)); for (const w of V.voz) if (w.G && w.t && w.t.telo) this.zaspin(w.G, st(opotrebenie(w.t.m.id)), w.t.telo); }
+  // ---------------------------------------------------------------- špina a hrdza na karosérii
+  karoserie(id) { zaspinRusen(this.h.loco(), ...stupne(opotrebenie(id))); zaspinVozne(this.h.vlak(), opotrebenie); }
   /** predok a prach na rušni iného hráča; kod = číslo z online údajov */
-  cudzi(L, len, kod) { if (L.stopy === kod) return; L.stopy = kod; for (const B of [L.body, L.par && L.par.body]) if (B) this.zaspin(B, kod % 10); predok(L, len, Math.floor(kod / 10) / 100); }
-  zaspin(B, k, telo) {
-    if (B.userData.prach === k && this.M.has(B.uuid)) return; if (!k && !B.userData.prach) return; B.userData.prach = k; this.M.set(B.uuid, 1); zlozRohy(B); B.traverse((m) => {
-      if (!m.isMesh || m.userData.roh || (telo && m.geometry !== telo) || m.userData.nalepka) return; const c = m.userData.cisty || m.material; if (Array.isArray(c) || c.isMeshBasicMaterial || c.isShaderMaterial || c.transparent || !c.vertexColors || !c.color) return; if (!k) { if (m.userData.cisty) { m.material = c; m.userData.cisty = null; } return; } const kl = c.uuid + k; let n = this.M.get(kl); if (!n) { n = c.clone(); n.onBeforeCompile = c.onBeforeCompile; n.customProgramCacheKey = c.customProgramCacheKey; const q = k / STUPNE * 0.75; n.color.copy(c.color); n.color.r *= 1 - q * (1 - HNEDA[0]); n.color.g *= 1 - q * (1 - HNEDA[1]); n.color.b *= 1 - q * (1 - HNEDA[2]); if (n.roughness !== undefined) n.roughness = Math.min(1, c.roughness + q * 0.5); this.M.set(kl, n); } m.userData.cisty = c; m.material = n; });
-  }
+  cudzi(L, len, kod) { if (L.stopy === kod) return; L.stopy = kod; zaspinRusen(L, Math.min(6, kod % 10)); predok(L, len, Math.floor(kod / 10) / 100); }
 }

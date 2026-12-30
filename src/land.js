@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { Tiles, pathOf } from './tiles.js';
 import { paint, fields, setMiesto, uholPola, pasy, CROPS, ROADS, sirka, kamenVzor } from './paint.js';
 import { lampy, lampyNoc, svieti } from './svetla.js';
-import { POC, SNEH } from './rocne.js';
+import { HMLA } from './hmla.js';
+import { POC, SNEH, MOKRO, mokro } from './rocne.js';
 import { SVET } from './dym.js';
 import { druhStromu } from './pred-stanicou.js';
 import { kraj, jePole } from './kraj.js';
@@ -49,7 +50,7 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
   m.onBeforeCompile = (s) => {
     if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th }, uMier: { value: mier } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz; vNy=normal.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[8]; uniform float uTh[8]; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + WATER + CLOUD + ' float gWater;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[8]; uniform float uTh[8]; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + MOKRO + WATER + CLOUD + ' float gWater;')
       .replace('#include <map_fragment>', `if(uTh[0]<1e5) for(int i=0;i<8;i++){ if(uTh[i]>1e5) break; vec2 a=uTa[i].xy,d=uTa[i].zw-a; float k=clamp(dot(vW.xz-a,d)/dot(d,d),-0.12,1.12); if(distance(a+d*k,vW.xz)<3.3 && vW.y>uTh[i]-1.2 && vW.y<uTh[i]+7.2) discard; }
         vec4 mk=texture2D(uMask,vMapUv); vec3 cc=texture2D(map,vMapUv).rgb; float gd=length(vViewPosition);
         float g1=texture2D(uDet,vW.xz/2.5).r, g2=texture2D(uDet,vW.zx/11.0).r, det=mix(g1*g2*2.1,1.0,smoothstep(40.0,500.0,gd)*0.75);
@@ -61,7 +62,7 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
           if(la>0.004&&la<0.996&&(mk.b>0.5||mr>0.5)){ float q=smoothstep(0.12,0.88,la+(mtN(vW.xz*0.45)-0.5)*0.35+(g2-0.5)*0.25); vec3 pod=mk.b>0.5?cc:vec3(0.080,0.117,0.024)*(0.8+0.4*mtN(vW.xz*0.3)); diffuseColor.rgb=mix(mk.b>0.5?md*det:diffuseColor.rgb,pod*det,q); } }
         float sk=sneh(vW,vNy)*mix(1.0,0.22+0.3*smoothstep(0.45,0.7,g2),ces); sk*=mix(1.0,mix(0.62,1.0,smoothstep(0.55,1.15,det)),smoothstep(120.0,20.0,gd)*(0.35+0.65*pole));
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF*(0.93+0.09*g2),sk)*cshade(vW.xz); gWater=smoothstep(0.72,0.88,mk.g);` + (osm ? ' { vec4 os=texture2D(uOsm,vMapUv); float ok=uOsmK*os.a; diffuseColor.rgb=mix(diffuseColor.rgb,os.rgb,ok); gWater*=1.0-ok; }' : ''))
-      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', mokro('vW', 'ces*(1.0-pole)*(1.0-sk)*smoothstep(0.75,0.95,vNy)') + 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);\n#include <opaque_fragment>');
   };
   if (pole) {
     const f = m.onBeforeCompile; m.customProgramCacheKey = () => 'zem-pole'; m.onBeforeCompile = (s) => { f(s); Object.assign(s.uniforms, { uPoleM: { value: map }, uPoleK: { value: mask } }); delete s.uniforms.uMask;
@@ -125,7 +126,7 @@ function stoji(G) { let nove = true; G.updateMatrixWorld = function () { if (nov
 /** využitie územia, kde sú spevnené plochy, haly, žeriavy a sklady */ const AREAL = new Set(['industrial', 'commercial', 'retail', 'quarry', 'railway', 'bus_station', 'garages', 'military', 'construction', 'depot', 'landfill']);
 const platno = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
 export class Land {
-  constructor(scene, net, world, det) { world.land = this; this.vys = new Vysielace(scene, world); this.kostoly = new Kostoly(scene, world); this.priemysel = new Priemysel(scene, world);
+  constructor(scene, net, world, det) { world.land = this; HMLA.land = this; this.vys = new Vysielace(scene, world); this.kostoly = new Kostoly(scene, world); this.priemysel = new Priemysel(scene, world);
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
     this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999; this.hlad = new Map();
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;
@@ -220,9 +221,9 @@ export class Land {
     const osm = this.osm ? this.osm(cx, cz, lod) : null, mat = groundMat(mt(a, true), mt(b, false), this.mouths(segs), osm), mesh = new THREE.Mesh(geo, mat); geo.userData.hned = 1; mesh.receiveShadow = true; G.add(mesh); const vod = vo ? siet(vo, ox, oz, C, SHARE, mat.userData.mask.value) : null; if (vod) G.add(vod); const bal3 = vo && vo.prud ? kamene3d(vo.prud.B, ox, oz, vo.prud.r.y, (x, z) => { const i = Math.round((x - ox) / st) + 1, j = Math.round((z - oz) / st) + 1; return g[j * m + i]; }, vo.prud.d) : null; if (bal3) G.add(bal3); const lav3 = vo && vo.prud ? lavice3d(vo.prud.lv, ox, oz, vo.prud.r.y, kamenVzor()) : null; if (lav3) G.add(lav3);
     const ch = { G, mesh, tun: this.mouths(segs).length, hl, vod, bal3, lav3, osm, cx, cz, lod, g, m, st, mk, ms: sz >> 1, mat, geo, mn, mx, trees: null, hs: [], ih, ihv, rola, po: tilesP.flatMap((t) => (t.landcover || []).filter((f) => f.t === 3 && f.c === 'farmland' && (rola !== false || f.pl !== undefined) && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r: f.r[0], an: uholPola(f), f }))) };
     ch.mp = mp; ch.mv = mos.map((M) => [M, M.ver]); ch.mz = mos.map((M) => ({ ...M }));
-    if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; ch.ihG = old.ihG; if (old.ihG) G.add(old.ihG); if (old.imp) G.add(old.imp); if (old.bld) G.add(old.bld); this.drop(old, true); } else { // starý štvorec sa kreslí, kým nie je nový hotový
+    if (old) { ch.trees = old.trees; ch.imp = old.imp; ch.bld = old.bld; ch.hs = old.hs; ch.lp = old.lp; ch.bal = old.bal; ch.mo = old.mo; ch.ihG = old.ihG; if (old.ihG) G.add(old.ihG); if (old.bld) G.add(old.bld); this.drop(old, true); } else { // starý štvorec sa kreslí, kým nie je nový hotový
       this.stary = byv || null; this.robCh = { key, ch }; yield* this.objects(ch, tiles, segs, blds, mos); this.robCh = null; if (this.stary) this.drop(this.stary); this.stary = null; if (this.ch.get(key) !== ch) { this.drop(ch); return null; } }
-    this.ch.set(key, ch); { const a = this.at(ox + C / 2, oz + C / 2); if (a && !this.vrstvy) G.kruh = new THREE.Sphere(new THREE.Vector3(ox + C / 2, a[0], oz + C / 2), 330); } /* mimo záberu sa štvorec preskočí naraz, okraj je pre mosty, stromy a svahy */ this.scene.add(stoji(G)); if (this.spaj) this.spaj.pridajZem(ch); if (this.oko && Math.abs(ox + C / 2 - this.oko.x) < 250 && Math.abs(oz + C / 2 - this.oko.z) < 250) this.blizko = true; return ch; // skutočné stromy sa prerátajú, len keď pribudol štvorec pri kamere
+    this.ch.set(key, ch); if (old && ch.trees) this.usad(ch, ox, oz); { const a = this.at(ox + C / 2, oz + C / 2); if (a && !this.vrstvy) G.kruh = new THREE.Sphere(new THREE.Vector3(ox + C / 2, a[0], oz + C / 2), 330); } /* mimo záberu sa štvorec preskočí naraz, okraj je pre mosty, stromy a svahy */ this.scene.add(stoji(G)); if (this.spaj) this.spaj.pridajZem(ch); if (this.oko && Math.abs(ox + C / 2 - this.oko.x) < 250 && Math.abs(oz + C / 2 - this.oko.z) < 250) this.blizko = true; return ch; // skutočné stromy sa prerátajú, len keď pribudol štvorec pri kamere
   }
 
   /** kreslenie krajiny v balíkoch (v map editore ostávajú štvorce samostatné) */
@@ -237,6 +238,17 @@ export class Land {
   }
   /** výška samotnej zeme bez hladín vody */
   zem(x, z) { const cx = Math.floor(x / C), cz = Math.floor(z / C), c = this.ch.get(cx + ',' + cz); if (!c) return null; const u = (x - cx * C) / c.st + 1, v = (z - cz * C) / c.st + 1, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, g = c.g, m = c.m, k = j * m + i; return (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + m] * (1 - a) + g[k + m + 1] * a) * b; }
+  /** kde má strom spodok kmeňa: najnižší bod zeme pod ním, z tých istých trojuholníkov, aké sa kreslia; na svahu inak visí na nižšej strane */
+  pata(x, z, s) {
+    const c = this.ch.get(Math.floor(x / C) + ',' + Math.floor(z / C)), g = c.g, m = c.m, r = 0.3 * s; let y = 1e9;
+    for (let q = 0; q < 5; q++) { const u = (x + (q === 1 ? r : q === 2 ? -r : 0) - c.cx * C) / c.st, v = (z + (q === 3 ? r : q === 4 ? -r : 0) - c.cz * C) / c.st, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = (j + 1) * m + i + 1, A = g[k], B = g[k + 1], D = g[k + m], E = g[k + m + 1]; y = Math.min(y, (i + j) & 1 ? (a + b <= 1 ? A + (B - A) * a + (D - A) * b : E + (D - E) * (1 - a) + (B - E) * (1 - b)) : a > b ? A + (B - A) * a + (E - B) * b : A + (D - A) * b + (E - D) * a); }
+    return y - 0.1;
+  }
+  /** posadí stromy štvorca na jeho terén; volá sa aj vtedy, keď sa ten istý štvorec prekreslí podrobnejšie */
+  usad(ch, ox, oz) {
+    const T = ch.trees; for (const t of T) t[1] = this.pata(t[0], t[2], t[4]);
+    if (ch.imp) { ch.G.remove(ch.imp); ch.imp.geometry.dispose(); ch.imp = null; } if (T.length) { ch.imp = this.trees.impostors(T, ox, oz); ch.G.add(ch.imp); if (this.vrstvy) ch.imp.layers.set(VR.stromy); }
+  }
   /** smer riadkov na poli pri bode, null = nie je tu pole */
   riadky(x, z) {
     const c = this.ch.get(Math.floor(x / C) + ',' + Math.floor(z / C)); if (!c || !c.po) return null; let d = 1e9, a = null;
@@ -287,7 +299,7 @@ export class Land {
   stromyNanovo(x, z, r) {
     for (let a = Math.floor((x - r) / C); a <= Math.floor((x + r) / C); a++) for (let b = Math.floor((z - r) / C); b <= Math.floor((z + r) / C); b++) {
       const c = this.ch.get(a + ',' + b); if (!c || !c.trees) continue; const T = c.trees.filter((t) => !t[7] && !this.up.skr('strom', t[0], t[2])); this.zasad(T, a * C, b * C);
-      if (c.imp) { c.G.remove(c.imp); c.imp.geometry.dispose(); c.imp = null; } c.trees = T; if (T.length) { c.imp = this.trees.impostors(T, a * C, b * C); c.G.add(c.imp); if (this.vrstvy) c.imp.layers.set(VR.stromy); }
+      c.trees = T; this.usad(c, a * C, b * C);
     } this.trees.last = null;
   }
   /** hladina jazera je rovnaká vo všetkých dlaždiciach mapy, do ktorých zasahuje */
@@ -295,7 +307,7 @@ export class Land {
   hladiny() { const o = []; for (const c of this.ch.values()) if (c.vod) o.push(c.vod); return o; }
   hladinyBalik() { return this.spaj ? this.spaj.W.map((w) => w.z.mesh) : []; }
   /** kvalita vody 0–3 */
-  voda(vk) { kvalitaVody(vk, [...this.hladiny(), ...this.hladinyBalik()]); }
+  voda(vk) { POC.uLesk.value = vk; kvalitaVody(vk, [...this.hladiny(), ...this.hladinyBalik()]); }
   y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
 
   * objects(ch, tiles, segs, blds, mos = []) {
@@ -353,7 +365,7 @@ export class Land {
       if (f.x1 < ox - 14 || f.x0 > ox + C + 14 || f.z1 < oz - 14 || f.z0 > oz + C + 14) continue; const n = g.length / 2 - 1; if (n < 3) continue; // okraj 14 m: aj koruna stromu pri dome zo susedného štvorca
       let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += g[2 * i] / n; az += g[2 * i + 1] / n; } const dom = { c: [(f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2], r: Math.hypot(f.x1 - f.x0, f.z1 - f.z0) / 2, pts: [] }; for (let i = 0; i < n; i++) dom.pts.push([g[2 * i], g[2 * i + 1]]); if (!(this.up && this.up.skr('dom', ax, az))) domy.push(dom); if (!inC(ax, az)) continue; const id = Math.round(ax) + ',' + Math.round(az); if (seen.has(id)) continue; seen.add(id);
       if (this.vys.naDome(ax, az) || this.priemysel.naDome(ax, az)) continue; const kl = this.kostoly.naDome(ax, az); if (kl && kl.S > 2.2 * Math.abs(g.slice(0, 2 * n).reduce((q, v, i) => q + (i & 1 ? 0 : v * g[i + 3] - g[i + 2] * g[i + 1]), 0)) / 2) continue; /* kostol má vlastný model, v zozname domov ostáva */ if (this.world.oblasti.some((q) => vnutri(q, ax, az))) continue; if (ch.ihv.some((q) => (q.k === 16 || q.vl) && naIhrisku(q, ax, az, 1))) continue; // namiesto domu stojí tribúna
-      if (this.world.buildings.some((b) => odBudovy(b, ax, az) < 3) || nearT(ax, az, 5) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true) || this.world.buildings.some((b) => b.ob && Math.abs(b.c[0] - ax) < 90 && Math.abs(b.c[1] - az) < 90 && vnutri(P, b.c[0], b.c[1])) || this.world.skryte.some((b) => Math.abs(b[0] - ax) < 150 && Math.abs(b[1] - az) < 150 && vnutri(P, b[0], b[1]))) continue; } // dom nesmie stáť na trati
+      if (this.world.buildings.some((b) => odBudovy(b, ax, az) < 3) || (nearT(ax, az, 5) && !halaNadKolajou(budova(okr, this.net, (f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2, 4), g, n, segs)) || (bl && bl(ax, az, 1))) continue; { const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); if (this.world.podBudovou(P, true) || this.world.buildings.some((b) => b.ob && Math.abs(b.c[0] - ax) < 90 && Math.abs(b.c[1] - az) < 90 && vnutri(P, b.c[0], b.c[1])) || this.world.skryte.some((b) => Math.abs(b[0] - ax) < 150 && Math.abs(b[1] - az) < 150 && vnutri(P, b[0], b[1]))) continue; } // dom nesmie stáť na trati
       if (this.up && this.up.skr('dom', ax, az)) continue;
       const ov = this.over.find((q) => Math.hypot(q.x - ax, q.z - az) < 5); const vl = vlastnyDom(this.net, ax, az), kos = poi.some((q) => q[0] > f.x0 - 3 && q[0] < f.x1 + 3 && q[1] > f.z0 - 3 && q[1] < f.z1 + 3), sx = (f.x0 + f.x1) / 2, sz = (f.z0 + f.z1) / 2, b0 = ov || vl || kos || rez ? null : rozumna(budova(okr, this.net, sx, sz, Math.min(4, 0.9 + Math.hypot(f.x1 - f.x0, f.z1 - f.z0) * 0.12)), g, n), vP = (b0 ? b0.k === DRUH.PANELAK || b0.k === DRUH.DOM : !(this.len || ov || vl || kos || rez || kl || f.h >= 35)) && PR.some((q) => q.pr && ax > q.x0 && ax < q.x1 && az > q.z0 && az < q.z1 && vnutri(q.P, ax, az)), bu = vP && !b0 ? vAreali(g, n, f, sx, sz) : vP ? { ...b0, k: b0.k === DRUH.DOM ? (b0.h > 5.2 || b0.l > 1 ? DRUH.UZITOK : DRUH.SKLAD) : hlbka(g, n) > 15 ? DRUH.HALA : DRUH.UZITOK } : b0;
       if (this.len && !ov && !vl && !bu && !kl) continue; // len uložené objekty: dom, o ktorom nemáme žiadne údaje, sa nekreslí
@@ -389,7 +401,7 @@ export class Land {
     travertin(grp, this.net, ox, oz, inC, (x, z) => this.zem(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))), this.deckM);
     if (mos.length) { yield; yield* this.mosty.kresli(grp, mos, ox, oz, inC); yield; } ch.mo = mos.filter((M) => { const q = M.B[M.B.length >> 1]; return inC(q[0], q[1]); }); if (grp.children.length) { ch.bld = grp; ch.G.add(grp); }
     yield; const PL = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) PL.push(...plotyV(okr, this.net, cx + a, cz + b)); for (const q of this.okolie ? this.okolie.ploty() : []) if (q[0] > ox - 30 && q[0] < ox + C + 30 && q[1] > oz - 30 && q[1] < oz + C + 30) PL.push([PLOT.PLETIVO, 2, ...q]);
-    const TS = ch.trees = this.mimoDomov(this.mimoPlotov((this.len ? T.slice(0, uloz) : T).filter((t) => t.presne === 2 || (!naCeste(t[0], t[2]) && !this.priemysel.naCiare(t[0], t[2]))), PL, ch.lp || [], segs, (x, z) => { if (!inC(x, z)) return false; const a = this.at(x, z); return a[2] < 90 && a[1] >= 30 && !naCeste(x, z) && !(mos.length && this.mosty.naMoste(mos, x, z)); }), domy.concat(this.world.buildings.filter((b) => b.c[0] > ox - b.r - 14 && b.c[0] < ox + C + b.r + 14 && b.c[1] > oz - b.r - 14 && b.c[1] < oz + C + b.r + 14))); if (TS.length) { ch.imp = this.trees.impostors(TS, ox, oz); ch.G.add(ch.imp); }
+    const TS = ch.trees = this.mimoDomov(this.mimoPlotov((this.len ? T.slice(0, uloz) : T).filter((t) => t.presne === 2 || (!naCeste(t[0], t[2]) && !this.priemysel.naCiare(t[0], t[2]))), PL, ch.lp || [], segs, (x, z) => { if (!inC(x, z)) return false; const a = this.at(x, z); return a[2] < 90 && a[1] >= 30 && !naCeste(x, z) && !(mos.length && this.mosty.naMoste(mos, x, z)); }), domy.concat(this.world.buildings.filter((b) => b.c[0] > ox - b.r - 14 && b.c[0] < ox + C + b.r + 14 && b.c[1] > oz - b.r - 14 && b.c[1] < oz + C + b.r + 14))); this.usad(ch, ox, oz);
     if (this.vrstvy) { if (ch.imp) ch.imp.layers.set(VR.stromy); if (ch.bld) ch.bld.traverse((o) => o.layers.set(o.userData.most ? 0 : VR.domy)); }
   }
 
@@ -495,7 +507,7 @@ export class Land {
     if (this.pribudli && !miss) { this.pribudli = 0; for (const c of this.ch.values()) for (const m of c.mv || []) if (this.mosty.profil(m[0]).ver !== m[1]) { c.zle = 1; break; } }
     if (!miss) { const S = [...this.ch.values()]; for (let i = 0; i < 3 && S.length; i++) { const c = S[(this.km = ((this.km || 0) + 1) % S.length)]; if (!c.zle && c.mv.some((m) => this.mosty.profil(m[0]).ver !== m[1])) c.zle = 1; } } // výšky sa mohli spresniť aj neskôr
     for (const c of this.ch.values()) if (c.zle && c.G.visible && !todo.some((q) => q[1] === c.cx && q[2] === c.cz)) todo.push([300, c.cx, c.cz, c.lod]);
-    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? this.lim || 60 : this.pocka ? 0 : this.stoji ? this.podiel : dt < 0.09 && this.pokial > 700 ? this.davka() || 3 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = 0;
+    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.lahky ? this.lahky : this.fast ? this.lim || 60 : this.pocka ? 0 : this.stoji ? this.podiel : dt < 0.09 && this.pokial > 700 ? this.davka() || 3 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = 0;
     if (this.robCh && (!this.rozrob || this.fast || this.ch.get(this.robCh.key) !== this.robCh.ch)) this.nechaj();
     if (this.fast) this.rozrob = null; else if (this.rozrob && lim) { for (;;) { const q = this.rozrob.next(); if (q.done) { this.rozrob = null; if (q.value) made++; break; } if (performance.now() - t0 > lim) break; } }
     if (!this.rozrob && performance.now() - t0 < lim) for (const [, x, z, l] of todo) { if (this.fast) { if (this.build(x, z, l)) made++; if (performance.now() - t0 > lim) break; continue; } const c = this.ch.get(x + ',' + z); if (c && c.lod === l && !c.zle) continue; const it = this.stavaj(x, z, l); let q; do q = it.next(); while (!q.done && performance.now() - t0 < lim); if (!q.done) { this.rozrob = it; break; } if (q.value) made++; if (performance.now() - t0 > lim) break; }
@@ -546,6 +558,14 @@ function prieceli(tri, g, n, cw, gy, id, hi, base, h, mo, wall, RAM, SKL) {
 const vAreali = (g, n, f, x, z) => { let a = 0, o = 0; for (let i = 0; i < n; i++) { a += g[2 * i] * g[2 * i + 3] - g[2 * i + 2] * g[2 * i + 1]; o += Math.hypot(g[2 * i + 2] - g[2 * i], g[2 * i + 3] - g[2 * i + 1]); } a = Math.abs(a) / 2; if (n >= 7 && 4 * Math.PI * a / (o * o) > 0.9) return null; return { x, z, k: a > 900 ? DRUH.HALA : a < 45 ? DRUH.BUDA : f.h > 7 ? DRUH.UZITOK : DRUH.SKLAD, l: 0, s: 0, f: 0, w: 0, a: 0, h: 0, r: 0 }; };
 /** približná hĺbka budovy; „bytovka“ v priemyselnom areáli je v skutočnosti hala (hlboká) alebo administratívna budova (úzka) */
 const hlbka = (g, n) => { let a = 0, o = 0; for (let i = 0; i < n; i++) { const x = g[2 * i], z = g[2 * i + 1], X = g[2 * i + 2], Z = g[2 * i + 3]; a += x * Z - X * z; o += Math.hypot(X - x, Z - z); } return Math.abs(a) / Math.max(1, o); };
+/** depo alebo hala, do ktorej koľaj vchádza stredom, ostane a dostane bránu; ostatné domy so stredom na koľaji sú chybou mapy */
+function halaNadKolajou(q, g, n, segs) {
+  if (!q || !(q.k === DRUH.HALA || q.k === DRUH.SKLAD || q.k === DRUH.UZITOK) || q.h < 4.8 || q.h > 26) return false; let a = 0, w = null, m = 0; for (let i = 0; i < n; i++) { const X = g[2 * i + 2] - g[2 * i], Z = g[2 * i + 3] - g[2 * i + 1], l = Math.hypot(X, Z); a += g[2 * i] * g[2 * i + 3] - g[2 * i + 2] * g[2 * i + 1]; if (l > m) { m = l; w = [X / l, Z / l]; } } if (Math.abs(a) / 2 < 150 || !w) return false;
+  let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (let i = 0; i < n; i++) { const u = g[2 * i] * w[0] + g[2 * i + 1] * w[1], v = g[2 * i + 1] * w[0] - g[2 * i] * w[1]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } if (Math.min(u1 - u0, v1 - v0) < 6.5) return false;
+  // koľaj musí byť od pozdĺžnych stien ďalej, než je prejazdný profil, a v hale musí mať aspoň 12 m
+  const P = []; for (let i = 0; i < n; i++) P.push([g[2 * i], g[2 * i + 1]]); let dnu = 0; for (const s of segs) { if (s[6]) continue; const l = Math.hypot(s[2] - s[0], s[3] - s[1]); if (l < 0.5) continue; const x = (s[0] + s[2]) / 2, z = (s[1] + s[3]) / 2; if (!vnutri(P, x, z)) continue; const e = P.reduce((mm, p, i) => { const q2 = P[(i + 1) % n], X = q2[0] - p[0], Z = q2[1] - p[1], L = Math.hypot(X, Z) || 1; if (Math.abs((X * (s[2] - s[0]) + Z * (s[3] - s[1])) / L / l) < 0.8) return mm; const k = Math.max(0, Math.min(1, ((x - p[0]) * X + (z - p[1]) * Z) / (L * L))); return Math.min(mm, Math.hypot(p[0] + X * k - x, p[1] + Z * k - z)); }, 1e9); if (e < 1.7) return false; dnu += l; }
+  return dnu > 12;
+}
 const ODSTUP = 1.95;
 /** pôdorys z mapy býva o meter až dva vedľa: dom, ktorý by zasahoval do prejazdného profilu koľaje, sa odsunie; hala s koľajou dnu ostane */
 function odKolaje(g, n, f, segs) {

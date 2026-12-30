@@ -28,10 +28,10 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
-const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom' ); // úlohy s prekážkou na trati, v ľahkej misii nie sú; rovnako src/obtiaznost.js
+const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
 
 
 add_action( 'init', function () {
@@ -83,6 +83,28 @@ add_action( 'init', function () {
 		update_option( 'mytn_misie_moje', $o, false );
 	}
 }, 12 );
+
+/** Porucha vlaku nie je doplnková misia: „Horúce ložisko“ sa raz odstráni aj z uloženého nastavenia, v náročnej misii ho rieši src/poruchy.js. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_por' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_por', 1 );
+	$o = mytn_misie_moje();
+	unset( $o['bocne']['xkolesa'] );
+	foreach ( $o['hlavne'] as $id => $h ) {
+		$bez = fn( $l ) => array_values( array_diff( (array) $l, array( 'xkolesa' ) ) );
+		if ( isset( $h['bocne'] ) ) {
+			$o['hlavne'][ $id ]['bocne'] = $bez( $h['bocne'] );
+		}
+		foreach ( (array) ( $h['var'] ?? array() ) as $i => $v ) {
+			if ( isset( $v['bocne'] ) ) {
+				$o['hlavne'][ $id ]['var'][ $i ]['bocne'] = $bez( $v['bocne'] );
+			}
+		}
+	}
+	update_option( 'mytn_misie_moje', $o, false );
+}, 13 );
 
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
@@ -203,6 +225,7 @@ function mytn_hlavna_clean( $s ) {
 		'co'     => mytn_text( $s['co'] ?? '', 40 ),
 		'rus'    => substr( sanitize_key( (string) ( $s['rus'] ?? '' ) ), 0, 20 ),
 		'supr'   => substr( sanitize_key( (string) ( $s['supr'] ?? '' ) ), 0, 40 ),
+		'poc'    => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
 		't'      => mytn_text( $s['t'] ?? '', 300 ),
 		'z'      => mytn_text( $s['z'] ?? '', 300 ),
 		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 100000 ),
@@ -253,6 +276,9 @@ function mytn_bocna_clean( $k, $s ) {
 		'vaha'   => mytn_cislo( $s['vaha'] ?? 2, 0, 5, 2 ),
 		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
 	);
+	if ( isset( $s['chyba'] ) ) { // 1 = chyba alebo prekážka, ktorá sa nedá odmietnuť (src/chyby.js), 0 = dobrovoľná bočná misia
+		$o['chyba'] = empty( $s['chyba'] ) ? 0 : 1;
+	}
 	$v = $s['volba'] ?? null; // otázka, [tlačidlo, sekundy navyše, vyššia odmena], [tlačidlo]
 	if ( is_array( $v ) && isset( $v[1][0], $v[2][0] ) && '' !== mytn_text( $v[0] ?? '', 200 ) && '' !== mytn_text( $v[1][0], 40 ) && '' !== mytn_text( $v[2][0], 40 ) ) {
 		$o['volba']  = array( mytn_text( $v[0], 200 ), array( mytn_text( $v[1][0], 40 ), mytn_cislo( $v[1][1] ?? 20, 5, 120, 20 ), 1 ), array( mytn_text( $v[2][0], 40 ) ) );

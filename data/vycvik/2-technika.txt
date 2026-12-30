@@ -1,0 +1,456 @@
+# elektro|Základy elektrotechniky|88|Technika
+zdroj: Vyhláška 245/2010 Z. z., okruh 2.1 (elektrotechnika, 88 hodín). Fyzikálne základy sú všeobecne platné.
+## Napätie, prúd, odpor a výkon
+Napätie si predstav ako tlak vody v potrubí, prúd ako množstvo vody, ktoré pretečie, a odpor ako zúžené miesto. Platí Ohmov zákon: prúd sa rovná napätiu delenému odporom.
+Výkon je súčin napätia a prúdu. Rušeň, ktorý z troleja s napätím 3 000 voltov odoberá 1 000 ampérov, má príkon 3 000 000 wattov, teda 3 megawatty.
+## Prečo je v troleji vysoké napätie
+Rovnaký výkon sa dá preniesť malým napätím a veľkým prúdom alebo naopak. Veľký prúd však drôt ohrieva a stráca sa v ňom energia. Pri 25 000 voltoch stačí na ten istý výkon približne osemkrát menší prúd než pri 3 000 voltoch. Preto je na trati so striedavým prúdom tenší drôt a napájacie stanice môžu byť ďalej od seba.
+## Jednosmerný a striedavý prúd
+Jednosmerný prúd tečie stále jedným smerom, taký je v batérii. Striedavý prúd mení smer, v našej sieti päťdesiatkrát za sekundu, čiže má frekvenciu 50 hertzov. Striedavé napätie sa dá ľahko zmeniť transformátorom, jednosmerné nie.
+Na severe a východe Slovenska je na hlavných tratiach 3 kV jednosmerný prúd, na juhozápade 25 kV striedavý prúd. Medzi nimi je styk dvoch sústav a rušeň tadiaľ prejde bez odberu prúdu.
+## Transformátor a usmerňovač
+Transformátor má dve vinutia na spoločnom železnom jadre. Pomer závitov určuje, koľkokrát sa napätie zmenší. Rušeň na 25 kV má preto veľký transformátor, ktorý váži niekoľko ton.
+Usmerňovač je súprava diód, ktoré prepúšťajú prúd len jedným smerom. Zo striedavého prúdu tak vznikne jednosmerný.
+## Elektromotor
+V motore pôsobí magnetické pole na vodič, ktorým tečie prúd, a vzniká sila.
+- Jednosmerný sériový motor má pri rozjazde obrovskú silu. Potrebuje však uhlíkové kefy, ktoré sa opotrebúvajú. Takéto motory majú staršie rušne.
+- Asynchrónny trojfázový motor nemá kefy a je ľahší. Potrebuje menič, ktorý plynulo mení napätie aj frekvenciu. Má ho napríklad Vectron alebo jednotka 671.
+Ten istý motor môže pracovať aj ako generátor. Na tom je založená elektrodynamická brzda.
+## Batéria a riadiace obvody
+Riadenie rušňa ide z batérie s nízkym napätím. Bez nabitej batérie nezdvihneš zberač ani nenaštartuješ motor. Preto sa po odstavení vypína odpojovač batérie: rušeň, ktorý celú noc svietil, sa ráno nemusí spustiť.
+## Ochrany
+- Hlavný vypínač odpojí celý rušeň od troleja. Vypne pri skrate, preťažení alebo výpadku napätia.
+- Nadprúdové relé stráži prúd motorov.
+- Poistky a ističe chránia menšie obvody.
+Keď hlavný vypínač vypne, najprv zisti príčinu. Opakované zapínanie do skratu môže spôsobiť požiar.
+? Ako sa podľa Ohmovho zákona vypočíta prúd?
++ Napätie delené odporom
+- Napätie krát odpor
+- Výkon krát odpor
+- Odpor delený napätím
+? Prečo sa v troleji používa vysoké napätie?
++ Rovnaký výkon sa prenesie menším prúdom a s menšími stratami
+- Aby rušeň hlasnejšie bzučal
+- Aby drôt v zime nezamrzol
+- Lebo motory majú na štítku vždy 25 kV
+? Rušeň odoberá z troleja 3 000 V a 1 000 A. Aký je príkon?
++ 3 MW
+- 3 kW
+- 30 MW
+- 300 kW
+? Čo robí usmerňovač?
++ Mení striedavý prúd na jednosmerný
+- Zvyšuje napätie
+- Dobíja trolej
+- Otáča smer jazdy
+? Prečo majú nové rušne asynchrónne motory?
++ Nemajú kefy a sú ľahšie
+- Fungujú bez prúdu
+- Nepotrebujú menič
+- Majú väčšie uhlíky
+? Prečo sa po odstavení odpája batéria?
++ Aby sa nevybila a rušeň sa dal znova spustiť
+- Aby sa ochladil transformátor
+- Aby zhasli návestidlá
+- Lebo to šetrí naftu
+? Hlavný vypínač po zapnutí hneď vypol. Čo urobíš?
++ Zistím príčinu, kým ho zapnem znova
+- Zapínam ho dovtedy, kým sa nechytí
+- Podložím ho
+- Prejdem na ručnú brzdu a idem ďalej
+? Čo je na styku dvoch prúdových sústav dôležité?
++ Prejsť ho bez odberu prúdu
+- Prejsť ho s plným ťahom
+- Zastaviť presne pod ním
+- Zatrúbiť
+
+# mechanika|Trakčná mechanika: ťah, adhézia, odpory|24|Technika
+zdroj: Vyhláška 245/2010 Z. z., okruhy 3.1 a 4.1 (trakčná mechanika). Hodnoty adhézie sú bežné orientačné čísla.
+## Prečo vlak vôbec ide
+Koleso aj koľajnica sú z ocele a dotýkajú sa na ploche veľkej asi ako minca. Celý ťah aj celé brzdenie vlaku sa prenáša cez tieto malé plôšky. Sile, ktorou koleso drží na koľajnici, hovoríme adhézia.
+Oceľové koleso sa valí oveľa ľahšie než guma po asfalte, preto vlak spotrebuje málo energie. Daňou za to je dlhá brzdná dráha.
+## Koľko rušeň utiahne
+Najväčší ťah je súčin tiaže rušňa a súčiniteľa adhézie. Suchá čistá koľajnica má súčiniteľ asi 0,3, mokrá okolo 0,2 a koľajnica s rozdrveným lístím alebo námrazou aj menej než 0,1.
+Príklad: rušeň s hmotnosťou 80 ton tlačí na koľaj silou asi 785 kilonewtonov. Na suchu môže ťahať silou až okolo 235 kN, na lístí možno len 70 kN. Zvyšok výkonu len roztočí kolesá.
+% adhezia | Ten istý rušeň, tri rôzne koľajnice.
+## Sklz a šmyk
+- Sklz je pretáčanie kolies pri ťahu. Uber ťah, počkaj, kým sa kolesá chytia, a potom pridávaj pomaly.
+- Šmyk je zablokované koleso pri brzdení. Koleso sa šúcha po koľajnici a vznikne na ňom plochá, ktorú počuť ako klepanie. Pomôže povoliť brzdu.
+Piesok pod kolesá adhéziu zvýši. Sype sa pri rozjazde a pri brzdení na klzkej koľaji. Nesyp ho na výhybky a vždy len toľko, koľko treba, inak sa koľaj môže izolovať a zabezpečovacie zariadenie vlak neuvidí.
+## Jazdné odpory
+Proti pohybu vlaku pôsobí niekoľko odporov:
+- Valivý odpor a trenie v ložiskách. Je malý a skoro stály.
+- Odpor vzduchu. Rastie s druhou mocninou rýchlosti, takže pri dvojnásobnej rýchlosti je štvornásobný.
+- Odpor zo stúpania. Na každé promile stúpania pripadá asi 10 newtonov na tonu vlaku.
+- Odpor z oblúka. Čím menší polomer, tým väčší.
+## Stúpanie v promile
+Sklon trate sa udáva v promile. Desať promile znamená, že trať stúpne o desať metrov na jednom kilometri. Pre auto je to nič, pre vlak veľa: vlak s hmotnosťou 1 500 ton potrebuje na 10 promile navyše silu asi 150 kN len na to, aby nespomaľoval.
+% sklon | Na obrázku je sklon zväčšený, v skutočnosti ho okom takmer nevidno.
+## Rozjazd ťažkého vlaku
+Nákladný vlak sa nerozbieha naraz. Medzi vozňami sú vôle a napnú sa postupne. Preto sa začína malým ťahom, až keď sú spriahadlá napnuté, pridá sa viac. Prudký ťah môže spriahadlo roztrhnúť.
+V stúpaní povoľ brzdy tak, aby si vlak udržal ťahom. Ak začne cúvať, okamžite zabrzdi.
+## Úsporná jazda
+Najviac energie vlak spotrebuje na rozbeh. Kto pozná trať, vypne ťah včas a nechá vlak ísť výbehom. Pri vlaku, ktorý ide 100 km/h, trvá výbeh niekoľko kilometrov.
+? Aká je približná adhézia na koľajnici s rozdrveným lístím?
++ Menej než 0,1
+- 0,3
+- 0,8
+- 1,5
+? Pri rozjazde sa kolesá pretáčajú. Čo urobíš?
++ Uberiem ťah a pridávam pomaly, prípadne pieskujem
+- Pridám plný ťah
+- Zatrúbim
+- Vypnem batériu
+? Ako vzniká plochá na kolese?
++ Koleso sa pri brzdení zablokuje a šúcha sa po koľajnici
+- Od dlhého státia na slnku
+- Od rýchlej jazdy po priamej trati
+- Od piesku na výhybke
+? Ako sa zmení odpor vzduchu, keď ide vlak dvakrát rýchlejšie?
++ Stúpne štvornásobne
+- Nezmení sa
+- Stúpne dvojnásobne
+- Klesne na polovicu
+? Čo znamená stúpanie 10 promile?
++ Trať stúpne o 10 metrov na kilometri
+- Trať stúpne o 100 metrov na kilometri
+- Vlak ide 10 km/h
+- Trať má 10 oblúkov
+? Prečo sa nesype priveľa piesku?
++ Môže izolovať koľaj a zabezpečovacie zariadenie vlak neuvidí
+- Piesok zdržiava návestidlá v červenej farbe
+- Piesok poškodí trolej
+- Vlak by išiel prirýchlo
+? Ako sa rozbieha ťažký nákladný vlak?
++ Malým ťahom, kým sa napnú spriahadlá, potom sa pridáva
+- Plným ťahom naraz
+- Trhaním dopredu a dozadu
+- So zabrzdenou ručnou brzdou
+
+# elrusne|Elektrické rušne|58|Technika
+zdroj: Vyhláška 245/2010 Z. z., okruhy 3.2 až 3.7 (elektrická trakcia).
+## Cesta prúdu rušňom
+Prúd ide z troleja cez zberač na strechu, potom cez hlavný vypínač do rušňa. Pri striedavom prúde nasleduje transformátor a usmerňovač, pri jednosmernom prúde rovno výzbroj motorov. Odtiaľ do trakčných motorov a cez kolesá a koľajnice späť do napájacej stanice.
+% prud | Cesta prúdu z troleja do motorov.
+## Zberač
+Zberač pritláča vzduch alebo pružina. Na jeho hornej časti je uhlíková lišta, ktorá sa kĺže po trolejovom drôte. Drôt je vedený kľukato, aby lištu neobrúsil na jednom mieste.
+- Zberač sa dvíha len po dovolenej trati a len vtedy, keď je hlavný vypínač vypnutý.
+- V lete a pri bežnej jazde stačí jeden zberač. Pri námraze smie prvý čistiť drôt pre druhý.
+- Keď zbadáš ovisnutý alebo poškodený trolej, hneď stiahni zberač a brzdi.
+% zberac | Zberač zboku a trolejový drôt zhora.
+## Regulácia výkonu
+- Odporová: medzi trolej a motory sa zaraďujú odpory a postupne sa vyraďujú. Je jednoduchá, ale odpory hrejú a energia sa stráca. Majú ju rady 131, 140, 181 a 183.
+- Prepínaním odbočiek transformátora: napätie sa mení po stupňoch. Má ju rad 240.
+- Pulzná tyristorová: prúd sa rýchlo zapína a vypína, takže sa nič nespáli v odporoch. Priniesli ju rady 163 a 363. Spoznáš ju podľa tónu, ktorý pri rozjazde skokom stúpa.
+- Meničom s trojfázovými motormi: najnovší spôsob, plynulý a úsporný. Majú ho rady 383, 381 aj jednotka 671.
+## Pomocné stroje
+Popri motoroch pracuje na rušni veľa ďalších strojov: kompresor vyrába stlačený vzduch na brzdy, ventilátory chladia motory a odpory, nabíjačka dopĺňa batériu a menič napája vykurovanie a klimatizáciu vlaku.
+## Oživenie rušňa krok za krokom
+- Prehliadka zvonku: spodok, brzdy, pieskovače, svetlá.
+- Zapnutie batérie, kontrola napätia.
+- Zdvihnutie zberača. Ak v rušni nie je vzduch, použije sa malý pomocný kompresor alebo ručné čerpadlo.
+- Zapnutie hlavného vypínača a kontrola napätia v troleji.
+- Spustenie kompresora a čakanie, kým tlak v hlavnom vzduchojeme dosiahne pracovnú hodnotu.
+- Zapnutie zabezpečovača, svetiel a vysielačky.
+- Skúška brzdy.
+! V náročnej misii robíš tento postup v hre rukou v kabíne.
+## Elektrodynamická brzda
+Motory pracujú ako generátory a vlak spomaľujú. Prúd sa premení na teplo v odporoch na streche, alebo sa vráti do troleja, vtedy hovoríme o rekuperácii. Brzdové klátiky sa neopotrebúvajú. Pri malej rýchlosti jej účinok klesá, vlak preto dobrzdí vzduchová brzda.
+## Vykurovanie vlaku
+Osobné vozne dostávajú prúd z rušňa samostatným vedením s napätím 3 000 alebo 1 500 voltov. Pred rozpájaním vozňov treba kúrenie vypnúť. Na zásuvku pod napätím sa nikdy nesiaha.
+? Akou cestou ide prúd do rušňa?
++ Zberač, hlavný vypínač, výzbroj, motory
+- Koľajnica, kompresor, zberač
+- Batéria, zberač, trolej
+- Motory, transformátor, zberač
+? Prečo je trolejový drôt vedený kľukato?
++ Aby neobrúsil lištu zberača na jednom mieste
+- Aby sa vyhol stromom
+- Aby bol dlhší a lacnejší
+- Aby vlak išiel rovno
+? Vidíš pred sebou ovisnutý trolej. Čo urobíš?
++ Stiahnem zberač a brzdím
+- Pridám, aby som ho rýchlo prešiel
+- Zdvihnem aj druhý zberač
+- Zapnem kúrenie
+? Ktorý rad má pulznú tyristorovú reguláciu?
++ 363
+- 140
+- 181
+- 754
+? Čo je rekuperácia?
++ Pri brzdení sa energia vracia do troleja
+- Pri rozjazde sa nabíja nafta
+- Čistenie zberača
+- Oprava motora za jazdy
+? Prečo pri malej rýchlosti dobrzďuje vzduchová brzda?
++ Účinok elektrodynamickej brzdy pri malej rýchlosti klesá
+- Elektrodynamická brzda vtedy vlak zrýchľuje
+- Vzduch je lacnejší ako prúd
+- Prikazuje to návestidlo
+? Čo treba urobiť pred rozpojením vozňov v zime?
++ Vypnúť kúrenie vlaku
+- Zapnúť kúrenie na plno
+- Zdvihnúť druhý zberač
+- Nasypať piesok
+
+# motrusne|Motorové rušne a motorové vozne|101|Technika
+zdroj: Vyhláška 245/2010 Z. z., okruhy 4.2 až 4.8 (motorová trakcia).
+## Naftový motor
+Vo valci sa stlačí vzduch tak silno, že sa zohreje na niekoľko sto stupňov. Do horúceho vzduchu sa vstrekne nafta a sama sa zapáli. Sviečku tento motor nepotrebuje.
+Štvortaktný motor má štyri takty: nasávanie, stlačenie, výbuch s prácou a výfuk. Dvojtaktný motor radu 781 to zvládne počas dvoch pohybov piesta, preto má taký osobitý zvuk a väčšiu spotrebu.
+Turbodúchadlo poháňajú výfukové plyny. Vtláča do valcov viac vzduchu, takže sa spáli viac nafty a motor má vyšší výkon.
+% takty | Štyri takty naftového motora. Žltá šípka ukazuje pohyb piesta.
+## Prečo potrebuje prenos výkonu
+Naftový motor pri nulových otáčkach nemá silu a dá sa použiť len v určitom rozsahu otáčok. Medzi motorom a kolesami preto musí byť prenos.
+- Mechanický alebo hydromechanický: prevodovka ako v autobuse. Hodí sa pre ľahké motorové vozne, má ho rad 810.
+- Hydraulický: výkon prenáša prúd oleja v meniči momentu. Rozjazd je plynulý. Má ho rad 710 alebo jednotka 861.
+- Elektrický: motor poháňa generátor a ten napája trakčné motory. Rušeň je vlastne pojazdná elektráreň. Majú ho rady 742, 754 aj 770.
+% prenos | Tri spôsoby, ako dostať silu motora na kolesá.
+## Chladenie a mazanie
+Voda odvádza teplo do chladičov s ventilátorom, olej maže ložiská. Kontrolky teploty vody a tlaku oleja patria k tomu najdôležitejšiemu na pulte.
+- Nízky tlak oleja: motor okamžite zastav, inak sa zadrie.
+- Vysoká teplota vody: uber výkon a nechaj motor bežať na voľnobeh, aby sa ochladil. Zastavenie horúceho motora mu škodí.
+## Štart rušňa
+- Obhliadka: hladina oleja, vody a nafty, úniky pod rušňom.
+- Zapnutie batérie.
+- Predmazanie: čerpadlo natlačí olej do ložísk, kým sa motor začne točiť.
+- Štart a kontrola tlaku oleja.
+- Zahriatie na voľnobehu. Studený motor nezaťažuj naplno.
+- Naplnenie vzduchojemov a skúška brzdy.
+## Jazda s elektrickým prenosom
+Výkon sa pridáva po stupňoch. Medzi stupňami počkaj, kým prúd trakčných motorov klesne. Ampérmeter ukazuje, ako veľmi sú motory zaťažené: vysoký prúd pri malej rýchlosti ich zohrieva a smie trvať len obmedzený čas.
+## Smer jazdy
+Smer sa mení len pri státí a pri voľnobehu. Prehodenie smeru za jazdy môže poškodiť prevody aj motory.
+## Odstavenie
+Pred zastavením nechaj motor niekoľko minút bežať na voľnobeh, aby sa turbodúchadlo a hlavy valcov ochladili. Potom motor zastav, zabrzdi ručnou brzdou a odpoj batériu. V zime sa nesmie zabudnúť na to, že voda v chladení môže zamrznúť.
+? Ako sa v naftovom motore zapáli palivo?
++ Od vzduchu zohriateho stlačením
+- Od zapaľovacej sviečky
+- Od žeraviaceho výfuku
+- Od iskry z troleja
+? Prečo rušeň potrebuje prenos výkonu?
++ Motor pri nulových otáčkach nemá silu
+- Aby bol rušeň dlhší
+- Aby sa dal natrieť
+- Lebo to žiada výpravca
+? Rozsvietila sa kontrolka nízkeho tlaku oleja. Čo urobíš?
++ Okamžite zastavím motor
+- Pridám výkon
+- Pokračujem do cieľa a zapíšem to
+- Otvorím okno
+? Motor je prehriaty. Čo je správne?
++ Ubrať výkon a nechať ho ochladiť na voľnobehu
+- Hneď ho vypnúť a odísť
+- Pridať plný výkon, aby sa rýchlejšie chladil
+- Naliať naň studenú vodu
+? Ktorý prenos má rad 754?
++ Elektrický
+- Mechanický
+- Hydraulický
+- Parný
+? Kedy sa smie zmeniť smer jazdy?
++ Keď vlak stojí a motor beží na voľnobeh
+- Kedykoľvek
+- Len pri rýchlosti nad 40 km/h
+- Pri plnom výkone
+? Na čo je predmazanie?
++ Olej sa dostane do ložísk skôr, než sa motor roztočí
+- Zlepší adhéziu kolies
+- Vyčistí okná
+- Doplní naftu
+
+# brzdy|Vzduchové brzdy|64|Technika
+zdroj: Vyhláška 245/2010 Z. z., okruhy 3.4 a 4.7 (brzdy a stlačený vzduch), vyhláška 351/2010 Z. z.
+## Najdôležitejšia kapitola
+Rozbehnúť vlak vie každý. Rušňovodič je ten, kto ho vie zastaviť na správnom mieste. Preto má táto kapitola vo výcviku najviac hodín z celej techniky rušňa.
+## Hlavné potrubie
+Celým vlakom ide hlavné potrubie so stlačeným vzduchom. Keď je vlak odbrzdený, je v ňom tlak 5 barov. Každý vozeň má vlastný rozvádzač, zásobník vzduchu a brzdový valec.
+- Keď tlak v hlavnom potrubí klesne, rozvádzače pustia vzduch zo zásobníkov do valcov a vlak brzdí.
+- Keď tlak znova stúpne na 5 barov, valce sa vyprázdnia a vlak sa odbrzdí.
+Vyzerá to naopak, ale je to geniálne. Ak sa vlak roztrhne alebo praskne hadica, vzduch unikne a obe časti sa zabrzdia samy. Preto sa brzda volá samočinná priebežná.
+% brzda | Brzda jedného vozňa. Hore sa zásobník plní, dolu vzduch zo zásobníka tlačí klátik na koleso.
+## Prevádzkové brzdenie
+Prvý stupeň brzdenia je zníženie tlaku asi o pol baru. Plné prevádzkové brzdenie je zníženie asi o 1,5 baru, teda na 3,5 baru. Ďalšie znižovanie už brzdný účinok nezväčší.
+Brzdi radšej skôr a miernejšie, potom postupne uvoľňuj. Cestujúci to nepocítia a ľahšie zastavíš presne.
+## Rýchlobrzda
+Rýchlobrzda otvorí hlavné potrubie naplno a tlak klesne na nulu. Použi ju vždy, keď hrozí nebezpečenstvo. Nerozmýšľaj, či je to nutné. Po jej použití trvá odbrzdenie dlhšie a treba zistiť, či sa na vlaku nič nestalo.
+% tlak | Tlak v hlavnom potrubí. Čím nižší, tým silnejšie vlak brzdí, pod 3,5 baru už účinok nerastie.
+## Prečo dlhý vlak brzdí neskoro
+Zníženie tlaku sa šíri potrubím približne rýchlosťou zvuku. Na konci 600 metrov dlhého vlaku začne brzda pôsobiť o niekoľko sekúnd neskôr než pri rušni.
+- Režim P je rýchlo pôsobiaca brzda pre osobné vlaky a rýchle nákladné vlaky.
+- Režim G je pomaly pôsobiaca brzda pre dlhé a ťažké nákladné vlaky. Pomalší nábeh zabráni tomu, aby zadné vozne narazili do predných.
+- Režim R má vyšší brzdný účinok pre rýchle osobné vlaky.
+## Vyčerpanie brzdy
+Zásobníky vozňov sa plnia len vtedy, keď je brzda odbrzdená. Ak na dlhom klesaní viackrát rýchlo po sebe zabrzdíš a odbrzdíš, vzduch sa nestihne doplniť a brzda slabne. Preto na spáde:
+- Začni brzdiť skôr, než vlak naberie rýchlosť.
+- Používaj elektrodynamickú brzdu, ak ju rušeň má.
+- Medzi brzdeniami nechaj čas na doplnenie vzduchu.
+## Brzdiace percentá
+Každý vozeň má napísanú brzdiacu váhu. Skutočné brzdiace percentá vlaku sú súčet brzdiacich váh delený hmotnosťou vlaku a vynásobený stomi. Musia byť aspoň také, aké vyžaduje trať a rýchlosť. Ak nie sú, vlak musí ísť pomalšie.
+Príklad: vlak váži 1 000 ton a súčet brzdiacich váh je 700 ton. Brzdiace percentá sú 70.
+## Priamočinná a ručná brzda
+Priamočinná brzda brzdí len rušeň. Používa sa pri posune a na podržanie stojaceho vlaku. Ručná alebo zaisťovacia brzda drží vozidlo mechanicky. Odstavený vlak sa vždy zabezpečí ňou alebo zarážkami, lebo stlačený vzduch časom unikne.
+? Aký tlak je v hlavnom potrubí, keď je vlak odbrzdený?
++ 5 barov
+- 0 barov
+- 1,5 baru
+- 25 barov
+? Čo sa stane, keď sa vlak roztrhne?
++ Vzduch unikne a obe časti sa samy zabrzdia
+- Zadná časť pôjde ďalej bez brzdy
+- Vlak zrýchli
+- Nič, kým rušňovodič nezabrzdí
+? Súčet brzdiacich váh je 600 ton, vlak váži 1 000 ton. Koľko sú brzdiace percentá?
++ 60
+- 6
+- 160
+- 400
+? Prečo brzda na dlhom klesaní slabne pri častom brzdení a odbrzďovaní?
++ Zásobníky vozňov sa nestihnú doplniť vzduchom
+- Vzduch zamrzne v každom počasí
+- Koľajnice sa zohrejú
+- Kompresor sa vypne pri klesaní
+? Na čo slúži režim G?
++ Na dlhé a ťažké nákladné vlaky, brzda nabieha pomaly
+- Na najrýchlejšie expresy
+- Na posun jedného rušňa
+- Na parkovanie
+? Čím sa zabezpečí odstavený vlak?
++ Zaisťovacou brzdou alebo zarážkami
+- Stačí vzduchová brzda
+- Zapnutými svetlami
+- Zdvihnutým zberačom
+? Asi o koľko sa zníži tlak pri plnom prevádzkovom brzdení?
++ O 1,5 baru
+- O 0,1 baru
+- O 5 barov
+- O 10 barov
+? Kedy použiješ rýchlobrzdu?
++ Vždy, keď hrozí nebezpečenstvo
+- Len keď mi to dovolí výpravca
+- Pri každom zastavení v stanici
+- Nikdy v osobnom vlaku
+
+# skuskabrzdy|Skúška brzdy|10|Technika
+zdroj: Vyhláška 351/2010 Z. z. (skúška brzdy pred odchodom a po 24 hodinách), vyhláška 245/2010 Z. z., okruh 7.3.
+## Prečo sa brzda skúša
+Vo vlaku môže byť zatvorený kohút medzi vozňami, odpojená hadica alebo vypnutá brzda. Z kabíny to nevidno. Bez skúšky by si zistil, že brzdí len rušeň, až na prvom klesaní.
+## Kedy sa skúša
+- Pred odchodom vlaku z východiskovej stanice.
+- Znova, ak vlak stál alebo jazdí dlhšie než 24 hodín od poslednej skúšky.
+- Po zmene v zložení vlaku, po výmene rušňa a vždy, keď bolo hlavné potrubie rozpojené.
+Úplná skúška preverí brzdu na každom vozni. Jednoduchá skúška preverí, či je hlavné potrubie priechodné až po posledný vozeň.
+## Priebeh úplnej skúšky
+- Naplnenie: rušňovodič naplní hlavné potrubie na 5 barov a počká, kým sa doplnia zásobníky.
+- Skúška tesnosti: na chvíľu sa preruší prívod vzduchu a sleduje sa, či tlak neklesá rýchlejšie, než je dovolené.
+- Zabrzdenie: zníži tlak. Vozmajster alebo iný oprávnený pracovník prejde pozdĺž vlaku a skontroluje, či klátiky priliehajú na každom vozni.
+- Odbrzdenie: rušňovodič zvýši tlak na 5 barov a pracovník skontroluje, či sa všade brzda uvoľnila.
+- Hlásenie: brzda je v poriadku. Výsledok sa zapíše.
+## Návesti pri skúške
+- Zabrzdite: pracovník drží zopnuté ruky nad hlavou.
+- Odbrzdite: rukou robí nad hlavou polkruhy.
+- Brzda v poriadku: drží ruku zvisle hore.
+## Čo ak brzda na vozni nefunguje
+Chybnú brzdu možno vypnúť a vozeň označiť, ak má vlak aj tak dosť brzdiacich percent. Brzdu na poslednom vozni treba mať vždy účinnú, aby sa po roztrhnutí zabrzdila aj zadná časť.
+## Skúška za jazdy
+Skúsený rušňovodič si brzdu overí aj hneď po rozjazde krátkym pribrzdením. Zistí tým, ako vlak brzdí, skôr než to bude potrebovať.
+! V náročnej misii robíš skúšku brzdy pred každým odchodom rukou v kabíne. Rovnako bude aj na skúšobnej jazde.
+? Kedy sa musí urobiť skúška brzdy?
++ Pred odchodom z východiskovej stanice
+- Raz za rok
+- Len pri osobných vlakoch
+- Až po prvom zastavení
+? Do vlaku pribudli tri vozne. Čo treba urobiť?
++ Znova vyskúšať brzdu
+- Nič, brzda bola skúšaná ráno
+- Znížiť rýchlosť na 5 km/h až do cieľa
+- Zapnúť pieskovanie
+? Pracovník drží ruku zvisle hore. Čo to znamená?
++ Brzda je v poriadku
+- Zabrzdite
+- Odbrzdite
+- Odchod zakázaný
+? Pracovník má zopnuté ruky nad hlavou. Čo urobíš?
++ Zabrzdím
+- Odbrzdím
+- Odídem
+- Zatrúbim a cúvnem
+? Čo sa zisťuje jednoduchou skúškou?
++ Či je hlavné potrubie priechodné až po posledný vozeň
+- Či svietia svetlá
+- Koľko nafty je v nádrži
+- Či sú zatvorené okná
+? Prečo musí brzdiť posledný vozeň?
++ Aby sa po roztrhnutí vlaku zabrzdila aj zadná časť
+- Aby svietili koncové svetlá
+- Lebo je najťažší
+- Aby cestujúci pohodlne vystúpili
+> Zoraď kroky úplnej skúšky brzdy.
+1. Naplniť hlavné potrubie na 5 barov
+2. Skontrolovať tesnosť
+3. Zabrzdiť a skontrolovať klátiky na každom vozni
+4. Odbrzdiť a skontrolovať uvoľnenie
+5. Prijať hlásenie „brzda v poriadku“
+
+# zabezpecovac|Bdelosť, zabezpečovač a vysielačka|10|Technika
+zdroj: Vyhláška 245/2010 Z. z., okruh 4.9, vyhláška 351/2010 Z. z. (rýchlosť s vlakovým zabezpečovačom a bez neho).
+## Tlačidlo bdelosti
+Rušeň si pravidelne overuje, či rušňovodič vníma. Rozsvieti kontrolku, potom zaznie zvuk a ak nikto nič neurobí, vlak sa zabrzdí rýchlobrzdou. Bdelosť sa potvrdzuje tlačidlom, pedálom alebo iným úkonom na pulte.
+Pedál ani tlačidlo sa nesmie ničím zaťažiť ani zablokovať. Je to tvoja poistka pre prípad, že ti príde zle.
+! V náročnej misii dá hra kontrolku po 30 sekundách, zvuk po 33 a rýchlobrzdu po 37 sekundách. V kabíne ju potvrdíš medzerníkom.
+## Vlakový zabezpečovač
+Zabezpečovač prenáša návesti z trate do kabíny. Na našich hlavných tratiach idú v koľajniciach kódy, ktoré rušeň sníma. Na opakovači v kabíne sa rozsvieti farba podľa nasledujúceho návestidla:
+- Zelená: na ďalšom návestidle je dovolená plná rýchlosť.
+- Žlté medzikružie: na ďalšom návestidle je znížená rýchlosť.
+- Žltá: na ďalšom návestidle treba zastaviť.
+- Červená: vlak sa blíži k návestidlu Stoj alebo je na úseku, kde prenos návesti nefunguje.
+Pri obmedzujúcej návesti žiada zabezpečovač potvrdenie bdelosti častejšie.
+Opakovač je pomôcka. Platí to, čo ukazuje návestidlo pri trati. Ak sa líšia, riaď sa tým prísnejším.
+% opakovac | Čo ukazuje opakovač v kabíne.
+## Čo dovolí zabezpečovač
+Bez vlakového zabezpečovača smie vlak ísť najviac 60 km/h, s ním 120 km/h a viac. Nad 160 km/h je potrebný európsky zabezpečovač ETCS, ktorý celý čas počíta brzdnú krivku a pri prekročení rýchlosti zabrzdí sám.
+## ETCS v skratke
+Medzi koľajnicami ležia žlté dosky, balízy. Rušeň z nich zistí svoju polohu a povolenie na jazdu. Na obrazovke vidí rušňovodič dovolenú rýchlosť, vzdialenosť do cieľa a rýchlosť, ktorú tam má mať.
+- Úroveň 1 prenáša povolenie cez balízy.
+- Úroveň 2 ho prenáša rádiom a návestidlá pri trati už nie sú potrebné.
+## Vysielačka
+Každý hovor má pevný poriadok: koho volám, kto volá, čo chcem. Dôležitý príkaz druhá strana zopakuje a prvá potvrdí, že zopakovanie je správne.
+- Hovor krátko a jasne. Čísla vlakov hovor po čísliciach.
+- Ak si nerozumel, povedz „opakujte“. Nikdy nehádaj.
+- V núdzi použi núdzové volanie. Počujú ho všetci v okolí a každý rušňovodič, ktorý ho prijme, začne brzdiť.
+? Čo sa stane, keď rušňovodič nepotvrdí bdelosť?
++ Vlak sa zabrzdí rýchlobrzdou
+- Vlak pokračuje rovnakou rýchlosťou
+- Zhasnú svetlá
+- Zmení sa smer jazdy
+? Akou rýchlosťou smie ísť vlak bez vlakového zabezpečovača?
++ Najviac 60 km/h
+- Najviac 160 km/h
+- Najviac 100 km/h
+- Bez obmedzenia
+? Opakovač ukazuje zelenú, ale návestidlo pri trati Výstrahu. Čo platí?
++ Prísnejšia návesť, teda Výstraha
+- Zelená na opakovači
+- Ani jedna, idem podľa citu
+- Tá, ktorú som videl skôr
+? Od akej rýchlosti je potrebný ETCS?
++ Nad 160 km/h
+- Nad 40 km/h
+- Nad 80 km/h
+- Vždy len pri posune
+? Čo urobíš, keď príkazu vo vysielačke nerozumieš?
++ Poviem „opakujte“
+- Urobím, čo si myslím, že povedal
+- Vypnem vysielačku
+- Pokračujem a neodpoviem
+? Smie sa pedál bdelosti zaťažiť, aby netrebalo stláčať?
++ Nie, nikdy
+- Áno, na priamej trati
+- Áno, v noci
+- Áno, ak to vie výpravca
+? Čo znamená žltá na opakovači?
++ Na ďalšom návestidle treba zastaviť
+- Trať je voľná na viac návestidiel
+- Vlak má poruchu
+- Možno pridať na 160 km/h

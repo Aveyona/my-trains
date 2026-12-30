@@ -13,6 +13,7 @@ import { chlad } from './dav-model.js';
 
 const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72, 0.71, 0.67], red: [0.5, 0.2, 0.15], blue: [0.3, 0.4, 0.55], brown: [0.4, 0.3, 0.2], grey: [0.5, 0.5, 0.49], gray: [0.5, 0.5, 0.49], orange: [0.68, 0.42, 0.22], pink: [0.68, 0.5, 0.47], beige: [0.66, 0.6, 0.48] };
 
+const ZNOVA = [15000, 40000, 90000]; // rýchle opakovania robí stahuj.js, toto sú neskoršie pokusy o okolie stanice, keď ani tie nepomohli
 /** dvere predlohy stanice vo svete [x, z, polovica šírky] */
 const dvereVo = (m, net) => { const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, X = net.X(m.p[0]), Z = net.Z(m.p[1]); return m.vchody.map(([d, k, u, w]) => { const [a, b] = d === 'N' || d === 'S' ? [u, k] : [k, u]; return [X + a * ux - b * uz, Z + a * uz + b * ux, w / 2]; }); };
 const NIC = { prek: [], stojan: null };
@@ -25,10 +26,15 @@ export class Okolie {
   /** stiahne okolie zo servera, keď sa vlak blíži k stanici */
   near(zoz, x, z, r) {
     const jobs = []; for (const nm in zoz) { if (this.d.has(nm)) continue; const st = this.net.stations.find((s) => s.name === nm); if (!st || Math.hypot(st.x - x, st.z - z) > r) continue; const o = {}, gen = this.net.gen; this.d.set(nm, o);
-      jobs.push(fetch(zoz[nm]).then((q) => { if (!q.ok) throw new Error(q.status); return q.json(); }).then((d) => { if (gen === this.net.gen && this.d.get(nm) === o) { o.d = d; this.prep(o, d); } }).catch(() => { o.bad = true; })); }
+      const plati = () => gen === this.net.gen && this.d.get(nm) === o;
+      const skus = (n) => fetch(zoz[nm]).then((q) => { if (!q.ok) throw Object.assign(new Error(q.status), { nie: q.status >= 400 && q.status < 500 && q.status !== 408 && q.status !== 429 }); return q.json(); }).then((d) => { if (!plati()) return; o.d = d; o.bad = false; this.prep(o, d); if (n) this.premaluj(st); })
+        .catch((e) => { o.bad = true; if (plati() && !e.nie && n < ZNOVA.length) setTimeout(() => { if (plati()) skus(n + 1); }, ZNOVA[n] * (0.85 + Math.random() * 0.3)); }); // hosting občas vráti 502, okolie sa po chvíli vyžiada znova; na opakovanie sa pri načítaní nečaká
+      jobs.push(skus(0)); }
     for (const m of STAVBY) if (m.okolie && !this.d.has(m.nazov) && Math.hypot(this.net.X(m.p[0]) - x, this.net.Z(m.p[1]) - z) < r) { const o = {}; this.d.set(m.nazov, o); o.d = { nazov: m.nazov, ...m.okolie() }; o.s = { x: this.net.X(m.p[0]), z: this.net.Z(m.p[1]) }; this.prep(o, o.d); } // plochy okolo stavieb
     return Promise.all(jobs);
   }
+  /** okolie prišlo neskoro: hotové štvorce krajiny pri stanici sa prestavajú aj s jeho plochami */
+  premaluj(st) { for (const [k, c] of this.land.ch) { const [a, b] = k.split(',').map(Number); if (Math.hypot(a * 200 + 100 - st.x, b * 200 + 100 - st.z) < 700) c.zle = 1; } }
   /** okolie sa postaví znova, napríklad po úprave v editore */
   obnov() { for (const o of this.d.values()) if (o.G) { this.scene.remove(o.G); o.G.traverse((q) => q.geometry && q.geometry.dispose()); o.G = null; o.vr = 0; } }
   /** úseky plotov [x1, z1, x2, z2] načítaných okolí */
