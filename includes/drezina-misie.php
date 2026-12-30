@@ -220,10 +220,10 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$o = (array) $o;
 	$n = mytn_obtiaznosti() ?: array( 1 );
 	$e = fn( $x ) => array( (int) round( $x * min( $n ) ), (int) round( $x * max( $n ) ) );
-	$o[] = array( 'st' => 'Vrútky', 'n' => 'Misie s drezinou', 'kto' => '', 'kde' => 'Hrať, Jazda online', 'm' => array( array( 'id' => 'drezina', 'n' => 'Nočná zmena vo Vrútkach', 't' => 'V noci pešo zachráň starú drezinu pred šrotom tak, aby ťa nechytila hliadka.', 'hraci' => 1, 'eur' => $e( MYTN_DREZ_EUR ), 'druh' => 'pribeh' ) ) );
+	$o[] = array( 'st' => 'Vrútky', 'n' => 'Misie s drezinou', 'kto' => '', 'kde' => 'Hrať online', 'm' => array( array( 'id' => 'drezina', 'n' => 'Nočná zmena vo Vrútkach', 't' => 'V noci pešo zachráň starú drezinu pred šrotom tak, aby ťa nechytila hliadka.', 'hraci' => 1, 'eur' => $e( MYTN_DREZ_EUR ), 'druh' => 'pribeh' ) ) );
 	foreach ( MYTN_DREZ as $id ) {
 		if ( ! empty( $H[ $id ]['zap'] ) ) {
-			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => 'Misie s drezinou', 'kto' => '', 'kde' => 'Hrať, Jazda online', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 2, 'eur' => $e( (int) $H[ $id ]['eur'] ), 'druh' => 'pribeh' ) ) );
+			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => 'Misie s drezinou', 'kto' => '', 'kde' => 'Hrať online', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 2, 'eur' => $e( (int) $H[ $id ]['eur'] ), 'druh' => 'pribeh' ) ) );
 		}
 	}
 	return $o;

@@ -439,7 +439,7 @@ function mytn_herna_rest( WP_REST_Request $q ) {
 		return $zle( 'K rulete sa dostaneš len pešo v stanici ' . MYTN_HERNA_ST . '. Ak v nej práve stojíš, skús to o chvíľu znova.' );
 	}
 	if ( 'vstup' === $a && null === $kde ) { // majiteľ: hrá len ten, kto prišiel ako cestujúci alebo vystúpil z vlaku; pri stole krátky výpadok spojenia neprekáža
-		return $zle( 'Server nevie, že si v stanici ' . MYTN_HERNA_ST . '. V Jazde online vyber Cestujúci a začni v nej, alebo tam vystúp z vlaku. Ak si to práve urobil, skús to o chvíľu znova.' );
+		return $zle( 'Server nevie, že si v stanici ' . MYTN_HERNA_ST . '. V ponuke Hrať online vyber Cestujúci a začni v nej, alebo tam vystúp z vlaku. Ak si to práve urobil, skús to o chvíľu znova.' );
 	}
 	if ( 'vstup' !== $a && (int) $r->vnutri < $ms - MYTN_HERNA_VNUTRI ) {
 		return $zle( 'Najprv vojdi do herne dverami v stanici ' . MYTN_HERNA_ST . '.' );

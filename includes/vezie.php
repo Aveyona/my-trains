@@ -81,7 +81,7 @@ function mytn_vezie_kde( $uid, $V, $now ) {
 
 /**
  * Pre herňu a iné miesta v staniciach: presný názov stanice (ako v assets/siet/index.json), pri ktorej je hráč práve pešo.
- * '' = je inde alebo vo vlaku, null = server to nevie (hra nie je v Jazde online, alebo sa ešte neozvala). Poloha je z posledného spojenia, najviac 40 s stará.
+ * '' = je inde alebo vo vlaku, null = server to nevie (hra nie je v ponuke Hrať online, alebo sa ešte neozvala). Poloha je z posledného spojenia, najviac 40 s stará.
  */
 function mytn_cestujuci_kde( $uid ) {
 	$now = (int) round( microtime( true ) * 1000 );

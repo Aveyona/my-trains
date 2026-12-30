@@ -599,7 +599,7 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 			return $zle( "Cena kolku sa zmenila na $eur €. Otvor výcvik znova." );
 		}
 		if ( ! mytn_zaplat( $uid, $eur, 'kolok', array( 'r' => 'Kolok za skúšky rušňovodiča', 'v' => 'Kolok za skúšky výpravcu', 's' => 'Kolok za skúšku sprievodcu' )[ $kz ] ) ) {
-			return $zle( "Na kolok potrebuješ $eur €. Odjazdi v Jazde online osobný vlak a zarobíš si naň." );
+			return $zle( "Na kolok potrebuješ $eur €. Odjazdi v ponuke Hrať online osobný vlak a zarobíš si naň." );
 		}
 		$s['kolok'] = $now;
 		mytn_vycvik_uloz( $uid, $s );
