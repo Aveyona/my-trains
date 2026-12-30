@@ -78,6 +78,7 @@ require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách pancierových vlakov
+require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
 require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
