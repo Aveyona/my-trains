@@ -249,6 +249,26 @@ function mytn_smie_odmenu( $uid ) {
 	return ! mytn_cheat( $uid ) && 'online' === $wpdb->get_var( $wpdb->prepare( "SELECT rezim FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 }
 
+/**
+ * Je hráč v hre online, aj keď práve nevedie vlak? Riadok v mytn_hraci má len ten, kto vlak posiela. Kto prišiel pešo (Ísť na nástupište), šoféruje alebo sa vezie taxíkom,
+ * ho nemá a pozná sa podľa čerstvého auta alebo cestujúceho. Voľná jazda riadok má (volne), preto sa v nej nestrháva nič. Na odmeny za vlak je mytn_smie_odmenu().
+ */
+function mytn_je_online( $uid, $now ) {
+	global $wpdb;
+	if ( mytn_cheat( $uid ) ) {
+		return false;
+	}
+	$r = $wpdb->get_var( $wpdb->prepare( "SELECT rezim FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
+	if ( $r ) {
+		return 'online' === $r;
+	}
+	if ( function_exists( 'mytn_auto_poloha' ) && mytn_auto_poloha( $uid, $now ) ) {
+		return true;
+	}
+	$v = json_decode( (string) get_user_meta( $uid, 'mytn_vezie', true ), true );
+	return is_array( $v ) && ! empty( $v['cest'] ) && $v['cas'] > $now - 40000;
+}
+
 /** Nočný príplatok: noc je od 22:00 do 6:00 slovenského času a musí na ňu pripadnúť aspoň polovica jazdy. Rovnako v src/nocny.js. */
 const MYTN_NOC = array( 'od' => 22, 'do' => 6, 'nas' => 1.4, 'podiel' => 0.5 );
 
