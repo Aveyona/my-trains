@@ -2,6 +2,7 @@
 // Farby pák určuje model rušňa (model.pult), aby sedeli k jeho kabíne.
 
 const P = {
+  noviny: 'M4 4h13v15a2 2 0 0 0 3 0V8h-3M4 4v14a2 2 0 0 0 2 2h12M7 8h7M7 12h7M7 16h4',
   hudba: 'M3 9h18v11H3zM6 9l11-6M8 12a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM14 13h4M14 16h4',
   trasa: 'M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5',
   okno: 'M4 4h16v16H4zM4 12h16M12 4v8M9 20c0-4 6-4 6 0', horn: 'M4 10v4h3l9 5V5l-9 5zM19 9c1.2 1.8 1.2 4.2 0 6', hornV: 'M4 13v4h3l7 4V9l-7 4zM18 14V3M15 6l3-3 3 3', hornP: 'M3 9h11v3h7M3 9v2M14 12a5 5 0 1 1-9 0M9 6V3M13 6l2-2', light: 'M12 5c9 0 9 14 0 14-3-4-3-10 0-14zM8 7 3 6M7 12H2M8 17l-5 1', wiper: 'M4 9c5-4 11-4 16 0M12 20 7 8M12 20l6-9', rev: 'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4', view: 'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', walk: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 8v7M12 10l-4 3M12 10l4 2M12 15l-4 6M12 15l4 6', vlak: 'M6 4h12v13H6zM6 11h12M9 21l-2 0M8 17l-3 4M16 17l3 4M9 14h.1M15 14h.1', karta: 'M3 5h18v14H3zM8 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 17c0-4 6-4 6 0M14 10h4M14 14h4', spriahlo: 'M3 9h6v6H3zM15 9h6v6h-6zM9 12h2M13 12h2M12 5v3M12 16v3', chat: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5', radio: 'M8 8h9v13H8zM10 8V2M11 12h3M11 16h.1M14 16h.1', cabin: 'M4 8h13l-3-3M20 16H7l3 3', von: 'M4 3h10v18H4zM11 12h.1M14 12h7M18 9l3 3-3 3', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', vzhlad: 'M12 3a9 9 0 1 0 0 18c2 0 1-2 1-3s1-2 3-2h2c2 0 3-2 3-4 0-5-4-9-9-9zM8 10h.1M12 7h.1M16 10h.1', menu: 'M4 7h16M4 12h16M4 17h16', emerg: 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 7v6M12 16.500h.1', fun: 'M6 3h12v13H6zM6 10h12M8 16l-3 5M16 16l3 5M9 13h.1M15 13h.1',
@@ -10,7 +11,7 @@ const ik = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"
 const but = (a, t, c = '') => `<button data-d="${a}" class="${c}" aria-label="${t}">${ik(a)}<span>${t}</span></button>`;
 /** tlačidlá pri pákach na dotykovom displeji */
 const rych = (a, t, c = '') => `<button type="button" data-d="${a}" class="${c}" aria-label="${t}">${ik(a)}</button>`;
-const VIAC = [['trasa', 'Trasa a cieľ'], ['light', 'Svetlá'], ['wiper', 'Stierače'], ['rev', 'Smer'], ['emerg', 'Rýchlobrzda', 'stop'], ['horn', 'Húkať'], ['hornV', 'Vysoký tón'], ['hornP', 'Píšťala'], ['radio', 'Vysielačka'], ['hudba', 'Rádio'], ['view', 'Pohľad'], ['okno', 'Okienko'], ['walk', 'Vstať'], ['von', 'Vystúpiť'], ['vlak', 'Do vlaku'], ['cabin', 'Druhý koniec'], ['spriahlo', 'Odpojiť vozne'], ['chat', 'Nahlásiť poruchu']];
+const VIAC = [['trasa', 'Trasa a cieľ'], ['noviny', 'Noviny'], ['light', 'Svetlá'], ['wiper', 'Stierače'], ['rev', 'Smer'], ['emerg', 'Rýchlobrzda', 'stop'], ['horn', 'Húkať'], ['hornV', 'Vysoký tón'], ['hornP', 'Píšťala'], ['radio', 'Vysielačka'], ['hudba', 'Rádio'], ['view', 'Pohľad'], ['okno', 'Okienko'], ['walk', 'Vstať'], ['von', 'Vystúpiť'], ['vlak', 'Do vlaku'], ['cabin', 'Druhý koniec'], ['spriahlo', 'Odpojiť vozne'], ['chat', 'Nahlásiť poruchu']];
 
 export class Dotyk {
   constructor(app, h) {

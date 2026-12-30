@@ -71,6 +71,7 @@ function mytn_hrac_cfg() {
 		'misia'    => wp_make_link_relative( rest_url( 'my-trains/v1/misia' ) ),
 		'farby'    => (object) mytn_farby( get_current_user_id() ),
 		'kartaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/karta' ) ),
+		'domov'    => mytn_domov( get_current_user_id() ),
 		'garazUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/garaz' ) ),
 		'garaz'    => mytn_garaz_stav( get_current_user_id() ),
 		'profil'   => mytn_profil( get_current_user_id() ),
