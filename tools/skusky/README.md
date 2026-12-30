@@ -61,12 +61,13 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `uzke.py`: úzkorozchodné trate (Tatry, Čierny Hron) na skutočnej mape, tri obrázky z každého zadaného miesta.
 - `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny. Kontroluje aj, že je Korytnička vypnutá. S KOR=1 ju zapne, vyskúša predaj a kúpu areálu počas hry a prejde celých 23 km tam aj späť (asi 10 min), KOR=cudzia je hráč bez areálu. Kde by trať ležala na dnešnej ceste, vypíše `tools/korytnicka-cesty.py`.
-- `tatry-vlaky.mjs "stanica" čas [minúty] [obrázok]`: automatické vlaky v Tatrách podľa poriadku (vozidlo, rozchod, rýchlosť, meškanie) a či stanica pozná úzkorozchodné vozidlá; s obrázkom trvá v cloude aj niekoľko minút
+- `tatry-vlaky.mjs "stanica" čas [minúty] [obrázok]`: automatické vlaky v Tatrách podľa poriadku (vozidlo, rozchod, rýchlosť, meškanie, kde zastavil a ako ďaleko je nástupište; KOREN=iná kópia hry na porovnanie) a či stanica pozná úzkorozchodné vozidlá; s obrázkom trvá v cloude aj niekoľko minút
 - `budovy.py`: výška a farby postavených domov, porovnaním pred zmenou a po nej ukáže, ktoré domy sa zmenili.
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
 - `mosty-vypocet.py`: najdlhší krok pri výpočte výšok mostov, výšky pred zmenou a po nej porovná `mosty.py`.
 - `cesty.py`: sklon všetkých ciest po 4 m, porovnaním pred zmenou a po nej ukáže, kde schod na ceste zmizol alebo pribudol.
 - `troleje.py`: dĺžka drôtov, stožiare a brány okolo zadaných miest; porovnaním výstupu pred zmenou a po nej sa overí, že sa troleje nestratili.
+- `../zlomy-uzke.py`: plynulosť úzkych koľají (zlomy, polomery, sklon), počty pre Tatry, Čierny Hron, bane a Korytničku. Vyhladenie: `UZKE=chz` alebo `UZKE=tez` `python3 -I tools/vyhlad-kolaje.py assets/siet`, v Tatrách aj sklon `python3 -I tools/vyhlad-sklon.py assets/siet tez`; spustiť po každom behu `uzkorozchodne.py`, potom `tools/zastavenia.mjs` a zvýšiť VERZIA.
 - `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
 - `plan.mjs "Ružomberok" 08:58:00`: koľajový plán stanice v riadení premávky na počítači a mobile, pri Ružomberku aj stavanie cesty, zámky výhybiek a návrat k automatike (asi 20 s). `KROKY=súbor.mjs` pridá vlastné kroky.
 - `vyprav-server.mjs`: server premávky bez siete: zmena koľaje automatického vlaku, viac výpravcov naraz (asi 2 s).
@@ -250,6 +251,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `cvicny-rusen.php`: cvičný rušeň za celý výcvik, raz na účet, nepredajný. `php tools/skusky/cvicny-rusen.php`, sekunda.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
+- `vykolajenie.mjs [priečinok]`: elektráreň v zákrutách na úzkych koľajach (povolenou rýchlosťou nič, pri 38 km/h varovanie a prevrátenie von), karta nehody a prestavba na bežné koľaje v depe aj jazda z Banskej Bystrice. S RYCHLO=1 asi 2 minúty.
 - `vylepsenia.php`, `vylepsenia.mjs`: platené vylepšenia vlastných vozidiel. Prvá skúša ceny a pravidlá servera, druhá ponuku v depe, tempomat, ťah v daždi a nočné svetlá. `node tools/skusky/vylepsenia.mjs /tmp/vyl` (`MOBIL=1` pridá obrázky telefónu).
 - `vnutro.mjs`: obrázky vnútra vozňov zo štyroch miest, prechod a počet trojuholníkov zvnútra a zvonku. `KUFRE=1 node tools/skusky/vnutro.mjs B,BC /tmp/vn` (najviac 3 vozne naraz, `BEZ=1` bez obrázkov).
 - `plochy.mjs`: blikajúce plochy na rušňoch, jednotkách, vozňoch, MUV, drezinách a v kabínach, bez prehliadača. Nájde dve rôzne farebné plochy v tej istej rovine. `node tools/skusky/plochy.mjs [typ …]`, všetky naraz asi 2 minúty, `DETAIL=1` vypíše miesta, `DIEL=0/4` len štvrtinu, `KONCE=1` len čelá. Po každom novom vozidle spustiť.
