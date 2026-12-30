@@ -1,4 +1,4 @@
-// Karta „Poľnohospodárstvo a priemysel“ v okne Môj biznis. Farmy, zlaté bane a priemyselné podniky sú tu len v zozname, kupujú sa na mape (src/biznis.js). Obilné silá: kúpa skutočných obilných síl, zásoba, zárobok z odvezených vlakov a predaj. Čísla počíta a kúpu overuje server (includes/sypky.php).
+// Karta „Farmy a priemysel“ v okne Môj biznis. Farmy, zlaté bane a priemyselné podniky sú tu len v zozname, kupujú sa na mape (src/biznis.js). Obilné silá: kúpa skutočných obilných síl, zásoba, zárobok z odvezených vlakov a predaj. Čísla počíta a kúpu overuje server (includes/sypky.php).
 import { suma } from './misie.js';
 import { zivyHtml } from './podiely.js';
 import OBRYS from './sypky-obrys.json';
