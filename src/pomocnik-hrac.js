@@ -99,7 +99,7 @@ export class HracPomocnik {
   }
   rob(c, f) { if (this.praca) return; const { S } = this.h; if (S.ws) S.ws = null; this.praca = { t: c.t, poza: c.poza, c, f }; }
   presun(c) {
-    const { S } = this.h, V = this.vlak; if (c.dnu) { this.von = 0; if (c.car) this.doVozna(c.car, c.z); else { S.view = 1; this.naPalube(); } this.h.zmena(); return; } if (Math.abs(S.v) > 0.05) return; if (!this.von) this.vystup(); const P = this.P; if (!P || !this.von) return; for (const [a, b] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { P.x = c.w[0] + a; P.z = c.w[1] + b; P.L = P.vozidla(); if (P.volne(P.x, P.z)) break; } P.y = P.oko = this.h.ces.zem(P.x, P.z, this.G(Math.min(V.voz.length, c.car || 0)).position.y); P.tri = null; P.vy = 0;
+    const { S } = this.h, V = this.vlak; if (c.dnu) { this.von = 0; if (c.car) this.doVozna(c.car, c.z); else { S.view = 1; this.naPalube(); } this.h.zmena(); return; } if (Math.abs(S.v) > 0.05) return; if (!this.von) this.vystup(); const P = this.P; if (!P || !this.von) return; for (const [a, b] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { P.x = c.w[0] + a; P.z = c.w[1] + b; P.L = P.vozidla(); if (P.volne(P.x, P.z)) break; } P.y = P.oko = this.h.ces.zem(P.x, P.z, this.G(Math.min(V.voz.length, c.car || 0)).position.y); P.tri = null; P.vy = 0; if (c.k) { this.a = this.h.look.yaw = kamA(c.k[0] - P.x, c.k[1] - P.z); this.h.look.pitch = -0.12; P.dk = P.dl; }
   }
   /** kláves E; true = spravil niečo tu */
   ukon() { if (!this.zap || this.praca) return !!this.praca; if (this.akcia) { this.akcia(); return true; } if (this.von) { const p = this.pri(); if (p) this.nastup(p.car, p.z); else this.h.toast('Tu nemáš čo robiť. Nastúpiť môžeš pri dverách vlaku.'); return true; } return false; }
@@ -114,6 +114,7 @@ export class HracPomocnik {
   krokVon(dt) {
     const { S, look } = this.h, P = this.P; let [f, r] = this.pohlad && this.h.volno() && !this.praca ? this.h.chodza() : [0, 0]; const beh = this.h.beh(), x = P.x, z = P.z; if (f || r) [f, r] = this.popri(f, r); P.krok(dt, f, r, beh, this.h.noc()); const dx = P.x - x, dz = P.z - z, l = Math.hypot(dx, dz), g = this.najblizsie(P.x, P.z);
     if (g > DALEKO && g > this.najblizsie(x, z)) { P.x = x; P.z = z; if (performance.now() - (this.tT || -1e9) > 5000) { this.tT = performance.now(); this.h.toast('Ďalej od vlaku nechoď, vlak na teba čaká.'); } }
+    if (this.praca && this.praca.c.k && P.dk < 1.3 && this.pohlad) look.yaw += uhol(kamA(this.praca.c.k[0] - P.x, this.praca.c.k[1] - P.z) - look.yaw) * Math.min(1, dt * 6); // chrbtom k vlaku by kamera nemala miesto
     const ide = l > 1e-4 && l < 3 ? 1 : 0; if (this.praca && this.praca.c.k) this.a += uhol(kamA(this.praca.c.k[0] - P.x, this.praca.c.k[1] - P.z) - this.a) * Math.min(1, dt * 9); else if (ide) this.a += uhol(kamA(dx, dz) - this.a) * Math.min(1, dt * 10); this.chodi(dt, ide, beh); const c = this.o.c; Object.assign(c, { x: P.x, z: P.z, y: P.oko ?? P.y, a: this.a, w: this.w, kr: this.f }); c.g.visible = !(this.pohlad && P.dk < 0.7); c.kresli(c.g, c.x, c.y, c.z, c.a, this.praca ? this.praca.poza : 'volny', this.T); this.o.d.removeFromParent(); void S; void look;
   }
   najblizsie(x, z) { let n = 1e9; for (let i = 0; i <= this.vlak.voz.length; i++) { const p = this.G(i).position; n = Math.min(n, Math.max(0, Math.hypot(p.x - x, p.z - z) - this.L(i))); } return n; }
