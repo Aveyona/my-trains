@@ -93,3 +93,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `piesok.mjs [rušne] [priečinok]`: piesok a šmyk. Klik na skutočné miesto prepínača, hlášky, kláves, spotreba, zvuk, zrnká, kontrolky Záver a Prietok a pri akom ťahu sa kolesá šmýkajú na suchu, v daždi a na snehu (vypnutý piesok / automaticky / stále).
 - `vysielacka.mjs [priečinok]`: vysielačka. Príkazy a odpovede podľa stavu, hlásenia staníc, správy medzi vlakmi, písanie bez ovládania vlaku, na mobile voľná brzda. `BEZHRY=1` len pravidlá bez prehliadača (sekunda), `MOBIL=1` telefón, s priečinkom aj obrázky (asi pol minúty).
 - `vysielacka.php`: správy vysielačkou na serveri. Dosah, čistenie textu, limity, stlmenie, zákaz a nahlásenie.
+- `hlas.mjs`: hlas cez vysielačku. Balenie zvuku, pravidlá servera a skutočný prenos medzi dvomi prehliadačmi s umelým mikrofónom. `BEZHRY=1` len pravidlá. Asi desať sekúnd.

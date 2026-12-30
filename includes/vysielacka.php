@@ -84,6 +84,17 @@ function mytn_vys_zakaz( $uid, $now ) {
 	return $do > $now ? 'Správca ti vysielačku vypol do ' . wp_date( 'j. n. Y G:i', (int) ( $do / 1000 ) ) . '.' : '';
 }
 
+/** Podpísaný lístok pre server premávky: 5 minút smie hovoriť a počúvať. Zákaz tak platí najneskôr do 5 minút. */
+function mytn_vys_hlas_listok( $uid, $now ) {
+	$z = mytn_vys_zakaz( $uid, $now );
+	$c = mytn_server();
+	if ( $z || ! $c ) {
+		return array( 'listok' => '', 'dovod' => $z ? $z : 'Hlas teraz nefunguje, server premávky nie je zapnutý.' );
+	}
+	$t = (int) $uid . '.' . ( (int) ( $now / 1000 ) + 300 );
+	return array( 'listok' => $t . '.' . hash_hmac( 'sha256', 'hlas.' . $t, $c['kluc'] ) );
+}
+
 function mytn_vys_vzdial( $a, $b ) {
 	$kx = 111320 * cos( deg2rad( (float) $a['y'] ) );
 	return hypot( ( $a['x'] - $b['x'] ) * $kx, ( $a['y'] - $b['y'] ) * 110540 );
@@ -112,6 +123,8 @@ function mytn_vys_rest( WP_REST_Request $q ) {
 			return mytn_vys_stav( $uid, $now );
 		case 'nahlas':
 			return mytn_vys_nahlas( $uid, (int) ( $in['id'] ?? 0 ), $now );
+		case 'hlas':
+			return mytn_vys_hlas_listok( $uid, $now );
 		case 'stav':
 			return mytn_vys_stav( $uid, $now );
 	}
