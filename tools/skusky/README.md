@@ -4,6 +4,7 @@ Zoznam skúšok po každom vydaní a pravidlá pre skúšanie na webe: `po-vydan
 
 Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/bin/google-chrome`). Najprv `npm ci` a `npm run build`. Obrázky sa ukladajú do priečinka `VYSTUP` (predvolene `/tmp/skusky`). Spúšťaj vždy len jednu skúšku naraz, berú veľa pamäte.
 
+- `posunute.mjs "stanica:hrana,hrana"`: prejde zadané hrany oboma smermi a vypíše skok, zlom a podiel trate s trolejou; s `KOREN` porovná staršiu kópiu hry. Asi 20 sekúnd na hranu.
 - `web.mjs [verzia] [priečinok]`: skutočný web bez prihlásenia: verzia, chyby, odmietnuté súbory, menu a formulár prihlásenia. Asi 20 sekúnd, nespúšťať častejšie ako raz za 5 minút.
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, automatický výber a zachovanie starších nastavení (asi 40 s).
