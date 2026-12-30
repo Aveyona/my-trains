@@ -95,6 +95,11 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
     k, t = otvor('/wp-admin/index.php', ck); over('nástenka administrácie', k == 200 and 'wpadminbar' in t, str(k)); M = sorted(set(re.findall(r"page=(mytn[\w-]*|my-trains[\w-]*)", t))); over('menu My Trains', len(M) > 3, ', '.join(M))
     for m in [m for m in M if m != 'my-trains-editor']: # Map editor presmeruje na hru, skúša sa vyššie
         k, t = otvor('/wp-admin/admin.php?page=' + m, ck); over('administrácia ' + m, k == 200 and 'critical error' not in t and '</html>' in t, f'{k}, {len(t)} znakov')
+    # percentá príplatku za zmenu: uloženie formulára správcom
+    k, t = otvor('/wp-admin/admin.php?page=my-trains', ck); w = re.search(r'value="mytn_zmena_pr">.*?name="_wpnonce" value="(\w+)"', t, re.S)
+    try: urllib.request.urlopen(urllib.request.Request(U + '/wp-admin/admin-post.php', data=urllib.parse.urlencode({'action': 'mytn_zmena_pr', '_wpnonce': w[1] if w else '', 'h1': 60, 'h2': 110, 'h3': 5000, 'nacas': 90}).encode(), headers={'Cookie': ck}), timeout=60).read()
+    except Exception as x: print('       ', x)
+    o, e, k = php(ZAV + "echo '@@'.json_encode(mytn_zmena_pr());delete_option('mytn_zmena_pr');"); over('príplatok za zmenu sa v administrácii uloží', '@@{"h1":60,"h2":110,"h3":1000,"nacas":90}' in o, o[-200:])
     # pôžička a podnik pre dvoch hráčov cez skutočné rozhranie a databázu
     o, e, k = php(ZAV + r"""$R=function($u,$c,$b){wp_set_current_user($u);$q=new WP_REST_Request('POST','/my-trains/v1/'.$c);$q->set_header('Content-Type','application/json');$q->set_body(json_encode($b));$r=rest_do_request($q);return $r->is_error()?$r->as_error()->get_error_message():$r->get_data();};
 $a=wp_create_user('skuska-a',wp_generate_password(),'a@example.test');$b=wp_create_user('skuska-b',wp_generate_password(),'b@example.test');foreach(array($a,$b) as $u){mytn_profil_zaloz($u);}$P=fn($u)=>(int)mytn_profil($u)['peniaze'];
