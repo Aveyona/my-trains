@@ -33,7 +33,7 @@ $posun( 2 ); over( 'včerajšok raz', array( 10000, 0, 8760000 ), array( mytn_cb
 $posun( 2 ); over( 'ani po vrátení dátumu sa ten istý deň nevyplatí druhý raz', array( 0, 8760000 ), array( mytn_cb_vyplat( 1 ), $ma() ) ); $posun( 1 );
 mytn_cb_obchod( array( 'id' => 7 ), 8000 ); mytn_cb_obchod( array( 'id' => 7 ), 8000 ); mytn_cb_obchod( array( 'id' => 8 ), 0 );
 over( 'poplatok z obchodu sa zapíše raz', 8000, mytn_cb_poplatky( $den( 0 ), mytn_cb_nast() ) );
-over( 'poplatok 2 %', array( 2000, 0 ), array( mytn_cb_poplatok( 0, array( 'cena' => 100000 ) ), mytn_cb_poplatok( 0, array( 'cena' => 10 ) ) ) );
+over( 'poplatok 2 % z obchodu, z poslaných eur nič', array( 2000, 0, 0 ), array( mytn_cb_poplatok( 0, array( 'druh' => 'stanica', 'cena' => 100000 ) ), mytn_cb_poplatok( 0, array( 'druh' => 'stanica', 'cena' => 10 ) ), mytn_cb_poplatok( 0, array( 'druh' => 'eur', 'cena' => 100000 ) ) ) );
 $wpdb->query( "UPDATE wp_mytn_cbanka_popl SET den = '" . $den( 1 ) . "'" ); $posun( 4, 2 ); $pr = $ma( 2 ); mytn_cb_vyplat( 2 );
 over( '50 %: tri dni a polovica včerajších poplatkov', 3 * 20000 + 4000, $ma( 2 ) - $pr );
 mytn_cb_obchod( array( 'id' => 9 ), 900000 ); over( 'strop poplatkov', 20000, mytn_cb_poplatky( $den( 0 ), mytn_cb_nast() ) );

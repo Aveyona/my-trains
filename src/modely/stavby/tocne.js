@@ -1,7 +1,7 @@
 // Točne pri depách: kruhová jama s otočným mostom. Miesto, priemer a koľaje okolo sú skutočné (assets/tocne.json, vytvára tools/tocne.py z OpenStreetMap), vzhľad mosta je všeobecný.
 // Most sa otáča v src/tocne.js cez m.most. Osi: u = na východ, v = na juh, y = 0 temeno koľajnice.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import TOCNE from '../../../assets/tocne.json';
 

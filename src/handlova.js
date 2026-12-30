@@ -1,7 +1,8 @@
 // Misie z Handlovej: päť miest v Bralskom tuneli, kde po daždi tečie voda (Voda v tuneli), a skupiny baníkov s lampami pri trati (Posledný vlak uhlia).
 // Priebeh úloh dopĺňa triedu RadioMisie (src/radio-misie.js), prácu tunelára kreslí src/karci.js. Miesta v tuneli sú rovnaké pre oboch hráčov.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
+import { PRIDE, SKUPINY } from './handlova-ulohy.js';
 
 const POMALY = 30, STOJ_S = 20, VIDNO = 1500, DO = 40, ZA = 60, OZVI = 1000, SKLENE = 'Sklené pri Handlovej';
 const kde = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(0, Math.round(d / 10) * 10) + ' m');
@@ -19,8 +20,6 @@ export function pramene(net) {
 }
 
 const HOTOVE = ['Prvý odtok je čistý. Môžeme ďalej.', 'Druhý odtok berie vodu. Môžeme ďalej.', 'Hlavný prameň tečie do žľabu. Môžeme ďalej.', 'Rúrka je voľná. Ostáva posledný.', 'Piaty odtok je čistý. Tunel je v poriadku.'];
-const PRIDE = ['O @ sa v tuneli leskne stena. Choď najviac 30 km/h, poviem ti, kedy zastaviť.', 'Ďalšia voda je o @. Choď pomaly, ozvem sa.', 'O @ počuť hlavný prameň. Pomaly, prosím.', 'O @ kvapká na koľajnice. Choď pomaly.', 'Posledný prameň je o @. Pomaly, nech ho neprejdeme.'];
-const SKUPINY = [['Prví baníci stoja pri trati.', 'Prvá skupina ti máva lampami.'], ['Druhá skupina čaká, sú tu aj deti.', 'Deti kričali hlasnejšie než trúba.'], ['Posledná skupina stojí pred cieľom.', 'Lampy ostali hore, kým nezmizol posledný vozeň.']];
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 let ziara = null;
 /** mäkké svetlo okolo plameňa */

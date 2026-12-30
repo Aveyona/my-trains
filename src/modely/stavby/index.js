@@ -20,4 +20,4 @@ import { centralnaBanka } from './centralna-banka.js';
 import { pyramida } from './pyramida.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, kotolne, piliny, kominTexicom,
-  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KORYTNICA_STAVBY, centralnaBanka, pyramida];
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, centralnaBanka, pyramida, ...KORYTNICA_STAVBY];

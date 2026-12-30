@@ -43,7 +43,9 @@ export class Sound {
     }; dalsi(); this.skR = setInterval(dalsi, 1100);
   }
   setSk(k, v) { this.sk[k] = v; if (this.c && this.g[k]) this.g[k].gain.setTargetAtTime(this.silaSk(k), this.c.currentTime, 0.04); }
-  silaSk(k) { return this.sk[k] * (this.rad && POD_RADIOM[k] || 1); }
+  silaSk(k) { return this.sk[k] * (this.rad && POD_RADIOM[k] || 1) * (this.her && k !== 'tlac' ? (k === 'stan' ? 1 : 0) : 1); }
+  /** hráč je v herni: zvonka tlmene doliehajú len hlásenia stanice, všetko ostatné stíchne */
+  vHerni(on) { if (!!this.her === on) return; this.her = on; if (this.c) for (const k in this.g) this.g[k].gain.setTargetAtTime(this.silaSk(k), this.c.currentTime, 0.3); }
   /** hrá rádio: motor a kolesá sa plynule stíšia, po vypnutí sa vrátia */
   podRadiom(on) { if (!!this.rad === on) return; this.rad = on; if (this.c) for (const k in POD_RADIOM) this.g[k].gain.setTargetAtTime(this.silaSk(k), this.c.currentTime, 0.35); }
   /** krátka ukážka skupiny, aj keď je hra pozastavená v menu */

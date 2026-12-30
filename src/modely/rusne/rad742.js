@@ -17,7 +17,7 @@ function kapoty(b, f) {
   kapota(b, P, -5.87, zp, [...PAS], farba, [1, 0]); kapota(b, P, zk, 5.87, [...PAS], farba, [0, 1]);
   for (const s of [-1, 1]) {
     // žltý šikmý pás stúpajúci pred chladičom, šikmá červená medzera
-    plocha(b, [[s * X, 2.8, 2.72], [s * X, 2.8, 1.5], [s * X, 3.5, 1.04], [s * X, 3.5, 2.26]], PA, [0, 2.5, 2]); plocha(b, [[s * (X + 0.002), 2.1, 2.86], [s * (X + 0.002), 2.1, 2.62], [s * (X + 0.002), 3.5, 1.7], [s * (X + 0.002), 3.5, 1.94]], HO, [0, 2.5, 2]);
+    plocha(b, [[s * X, 2.8, 2.72], [s * X, 2.8, 1.5], [s * X, 3.5, 1.04], [s * X, 3.5, 2.26]], PA, [0, 2.5, 2]); plocha(b, [[s * (X + 0.0045), 2.1, 2.86], [s * (X + 0.0045), 2.1, 2.62], [s * (X + 0.0045), 3.5, 1.7], [s * (X + 0.0045), 3.5, 1.94]], HO, [0, 2.5, 2]);
     // dvierka kapoty: škáry, kľučky, malé žalúzie, dvojica vysokých žalúzií pri kabíne
     for (const z of [-2.0, -1.66, -1.18, -0.62, -0.06, 0.5, 1.06, 1.62, 2.18, 2.74, 5.02, 5.62, -4.62, -5.16, -5.7]) b.box(s * X, 2.63, z, 0.006, 1.86, 0.012, 0x2a1416); for (const [a, c] of [[-2.2, 2.82], [4.92, 5.84], [-5.84, -4.46]]) for (const y of [1.7, 3.56]) b.box(s * X, y, (a + c) / 2, 0.006, 0.012, c - a, 0x2a1416);
     for (const z of [-0.34, 0.22, 0.78, 1.34, 1.9, 2.46, 5.32]) zaluzia(b, s, H, z - 0.17, z + 0.17, 3.12, 3.46, farba, 0.045); for (const z of [-1.42, -0.9]) zaluzia(b, s, H, z - 0.17, z + 0.17, 1.85, 3.46, () => 0x2b2e30, 0.055); for (const z of [-4.9, -5.43]) zaluzia(b, s, H, z - 0.17, z + 0.17, 3.06, 3.4, farba, 0.045);

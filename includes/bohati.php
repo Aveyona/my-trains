@@ -11,14 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_BOH_NAJ  = 30; // miest v každom poradí
 const MYTN_BOH_PLAT = 300; // sekúnd platí spočítané poradie
 
-/** Majetok hráčov: hráč => riadky [ k druh ako v mytn_biznis() alebo vozidlo, n názov, kde miesto na mape, ks percentá stanice, kusy vozidla alebo 1 pri zachránenej farme, plat zaplatené, den priemerný zárobok za deň od kúpy ]. $len = len tento hráč, 0 = všetci. */
+/** Majetok hráčov: hráč => riadky [ k druh ako v mytn_biznis() alebo vozidlo, n názov, kde miesto na mape, ks percentá stanice, kusy vozidla alebo 1 pri zachránenej farme, plat zaplatené, den priemerný zárobok za deň od kúpy, cas od kedy, 0 = nevie sa ]. $len = len tento hráč, 0 = všetci. */
 function mytn_boh_majetok( $len = 0 ) {
 	global $wpdb;
 	$o   = array();
 	$now = time();
-	$daj = function ( $u, $k, $n, $kde, $ks, $plat, $zar = 0, $cas = 0 ) use ( &$o, $now, $len ) {
+	$daj = function ( $u, $k, $n, $kde, $ks, $plat, $zar = 0, $cas = 0, $od = null ) use ( &$o, $now, $len ) {
 		if ( ! $len || (int) $u === (int) $len ) {
-			$o[ (int) $u ][] = array( $k, (string) $n, (string) $kde, (int) $ks, (int) $plat, (int) round( $zar / max( 1, ( $now - $cas ) / 86400 ) ) );
+			$o[ (int) $u ][] = array( $k, (string) $n, (string) $kde, (int) $ks, (int) $plat, (int) round( $zar / max( 1, ( $now - $cas ) / 86400 ) ), (int) ( $od ?? $cas ) );
 		}
 	};
 	$z = mytn_vlast_zarobky();
@@ -32,7 +32,7 @@ function mytn_boh_majetok( $len = 0 ) {
 		$daj( $r->user_id, 'sypka', 'Silo ' . $r->st, $r->st, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_far_prehlad() as $r ) {
-		$daj( $r->user_id, 'farma', MYTN_FARMY[ $r->farma ]['n'] ?? $r->farma, $r->farma, $r->zach ? 1 : 0, $r->plat, $r->zar, $r->zach ? $r->zach : $r->cas );
+		$daj( $r->user_id, 'farma', MYTN_FARMY[ $r->farma ]['n'] ?? $r->farma, $r->farma, $r->zach ? 1 : 0, $r->plat, $r->zar, $r->zach ? $r->zach : $r->cas, $r->cas ); // zarába od záchrany, vlastní ju od kúpy
 	}
 	foreach ( mytn_ban_prehlad() as $r ) {
 		$daj( $r->user_id, 'bana', MYTN_BANE[ $r->bana ]['n'] ?? $r->bana, $r->bana, 0, $r->plat, $r->zar, $r->cas );
@@ -42,6 +42,9 @@ function mytn_boh_majetok( $len = 0 ) {
 	}
 	foreach ( mytn_let_prehlad() as $r ) {
 		$daj( $r->user_id, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
+	}
+	foreach ( mytn_sta_prehlad() as $r ) {
+		$daj( $r->user_id, 'stadion', isset( MYTN_STADIONY[ $r->stadion ] ) ? MYTN_STADIONY[ $r->stadion ]['n'] . ', ' . MYTN_STADIONY[ $r->stadion ]['m'] : $r->stadion, $r->stadion, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( function_exists( 'mytn_kup_prehlad' ) ? mytn_kup_prehlad() : array() as $r ) {
 		$daj( $r->user_id, 'kupele', MYTN_KUP_MIEST['korytnica']['n'], 'korytnica', 0, $r->plat, $r->zar, $r->cas );

@@ -259,6 +259,14 @@
   "banik": {
    "n": "Banský akumulátorový rušeň",
    "c": 24000
+  },
+  "u37": {
+   "n": "Rad U 37, parný rušeň Korytničky",
+   "c": 60000
+  },
+  "t47": {
+   "n": "Rad T 47, motorový rušeň Korytničky",
+   "c": 90000
   }
  },
  "v": {
@@ -617,6 +625,20 @@
   "HTY": {
    "n": "Vozeň s tykadlom vlaku Hurban",
    "c": 2600
+  },
+  "KOB": {
+   "n": "Drevený osobný vozeň Korytničky z roku 1908",
+   "c": 2600,
+   "o": 1
+  },
+  "KBA": {
+   "n": "Osobný vozeň Balm/u Korytničky z roku 1965",
+   "c": 3600,
+   "o": 1
+  },
+  "KOZ": {
+   "n": "Krytý vozeň Korytničky na minerálnu vodu",
+   "c": 2400
   },
   "UHP": {
    "n": "Pamätný uhoľný vozeň z Handlovej",

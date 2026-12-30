@@ -1,7 +1,7 @@
 // Úlohy priamo na trati: spadnutý strom, ručne riadené priecestie a pomalá jazda pri výluke. Miesto si vyberú na ceste vlaku, postavia scénu a sledujú, čo rušňovodič robí.
 // Ponuku, panel, odmenu a krok misie rieši src/udalosti.js (záznamy s poľom scena). Pracovníkov a pílenie stromu požičiava src/praca.js.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { Praca } from './praca.js';
 import { textMat } from './world.js';

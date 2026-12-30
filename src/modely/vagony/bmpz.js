@@ -29,7 +29,7 @@ export function podvozokSF() {
   const B = podvozok(), R = B.children[0]; R.geometry = PG; R.material = PM; B.userData.wheels.forEach((k, i) => { k.position.z = i ? 1.25 : -1.25; }); return B;
 }
 /** spodné kryty, mriežky na streche a biela vetracia mriežka spoločné pre nové vozne z Vrútok */
-export function doplnky(b, s) { b.box(s * 1.365, 0.73, 0, 0.05, 0.5, 13.0, 0xa3a8aa); for (const z of [-4.6, -1.6, 1.6, 4.6]) b.box(s * 1.392, 0.73, z, 0.006, 0.48, 0.012, 0x5f6567); for (let i = 0; i < 5; i++) b.box(s * 1.393, 0.6 + i * 0.05, -2.9, 0.008, 0.018, 1.7, 0x6d7375); b.box(s * (HW + 0.004), 1.58, 0, 0.01, 0.36, 0.62, 0xd5d8d5); for (let i = 0; i < 6; i++) b.box(s * (HW + 0.011), 1.44 + i * 0.055, 0, 0.01, 0.014, 0.58, 0xa9aeab); for (const e of [-1, 1]) b.box(s * 1.12, 3.8, e * 10.2, 0.44, 0.05, 0.62, 0x6f7678, 0, 0); }
+export function doplnky(b, s) { b.box(s * 1.365, 0.727, 0, 0.05, 0.5, 13.0, 0xa3a8aa); for (const z of [-4.6, -1.6, 1.6, 4.6]) b.box(s * 1.392, 0.73, z, 0.006, 0.48, 0.012, 0x5f6567); for (let i = 0; i < 5; i++) b.box(s * 1.393, 0.6 + i * 0.05, -2.9, 0.008, 0.018, 1.7, 0x6d7375); b.box(s * (HW + 0.004), 1.58, 0, 0.01, 0.36, 0.62, 0xd5d8d5); for (let i = 0; i < 6; i++) b.box(s * (HW + 0.011), 1.44 + i * 0.055, 0, 0.01, 0.014, 0.58, 0xa9aeab); for (const e of [-1, 1]) b.box(s * 1.12, 3.8, e * 10.2, 0.44, 0.05, 0.62, 0x6f7678, 0, 0); }
 
 /** čelné steny oddielu s dreveným dekorom, skrine za nimi, informačný pás nad dverami, regály na kufre; reg = strana regálu (0 = bez neho), dub = obklad, wc2 = WC na oboch stranách */
 export function koniec(b, e, reg, { dub = DUB, wc2 } = {}) {

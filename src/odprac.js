@@ -1,7 +1,7 @@
 // Odstraňovanie nehody z trate: servisné vozidlo zastaví pri vrakoch, čata hasí, odťahuje a opravuje koľaj, potom sa trať otvorí.
 // Online práce potvrdzuje server (includes/havarie.php), vo voľnej jazde ich hra zapíše sama.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Praca } from './praca.js';
 import { ODPRAC, kolajePri } from './havarie.js';
 import { slova } from './navod-nakladky.js';
@@ -25,7 +25,7 @@ export class Odprac {
     if (!n || !S.run || S.sleduj || S.havaria || (nd > 2500 && !c)) { this.h.zasah.hasVrak(null); this.praca.kresli(null); this.zeriav(null); if (!this.vys) this.el.hidden = true; this.akt = null; this.robi = 0; return; }
     const p = ai.pred, serv = this.h.servis(), vrak = p && p.vrak, d = vrak ? p.d : nd, tu = serv && nd < 900 && ((vrak && p.d < 60) || nd < 120), k = n.prace || 0, o = ODPRAC[k]; this.akt = tu ? n : null; if (!o) return; const kl = n.id + '-' + k; if (this.kl !== kl) { this.kl = kl; this.g = 0; this.pos = 0; }
     const robi = tu && Math.abs(S.v) < 0.05; if (robi) { if (!this.zac || this.zac !== n.id) { this.zac = n.id; this.h.radio('Dispečer údržby', 'Ste na mieste nehody. Stojte, čata začína pracovať.'); if (this.online(n)) this.zacni(n.id); } if (this.g < o.t) this.g += dt; else if (!this.pos) { this.pos = 1; this.potvrd(n, k); } } this.robi = robi ? k + 1 : 0;
-    this.kresli(robi ? n : null, k, vrak ? p.d : 20); if (this.vys) return; let t; if (!serv) { if (nd > 900 || !vrak) { this.el.hidden = true; return; } t = `<div class="hl"><b>Trať blokuje nehoda</b><span>${km(d)}</span></div><p>Zastav pred vrakmi a počkaj. Trať sa otvorí, keď ju odprace servisný vlak. Môžeš ho viesť aj ty: Jazda online, Servis trate.</p>`; } else { const pc = Math.round(Math.min(1, this.g / o.t) * 100); t = `<div class="hl"><b>${robi ? o.n : 'Odstránenie nehody'}</b><span>${robi ? (k + 1) + ' z ' + ODPRAC.length : km(d)}</span></div><p>${robi ? o.u + ', stoj.' : tu ? this.h.klText(`Zastav: ${slova(dotyk).brzdi}. Čata môže začať, až keď stojíš.`) : 'Nehoda je ' + this.h.esc(this.kde(n)) + '. Príď k vrakom pomaly a zastav pred nimi.'}</p>${tu ? `<i><u style="width:${pc}%"></u></i>` : ''}`; }
+    this.kresli(robi ? n : null, k, vrak ? p.d : 20); if (this.vys) return; let t; if (!serv) { if (nd > 900 || !vrak) { this.el.hidden = true; return; } t = `<div class="hl"><b>Trať blokuje nehoda</b><span>${km(d)}</span></div><p>Zastav pred vrakmi a počkaj. Trať sa otvorí, keď ju odprace servisný vlak. Môžeš ho viesť aj ty: Hrať online, Servis trate.</p>`; } else { const pc = Math.round(Math.min(1, this.g / o.t) * 100); t = `<div class="hl"><b>${robi ? o.n : 'Odstránenie nehody'}</b><span>${robi ? (k + 1) + ' z ' + ODPRAC.length : km(d)}</span></div><p>${robi ? o.u + ', stoj.' : tu ? this.h.klText(`Zastav: ${slova(dotyk).brzdi}. Čata môže začať, až keď stojíš.`) : 'Nehoda je ' + this.h.esc(this.kde(n)) + '. Príď k vrakom pomaly a zastav pred nimi.'}</p>${tu ? `<i><u style="width:${pc}%"></u></i>` : ''}`; }
     this.el.hidden = false; this.el.dataset.s = ''; if (t !== this.H) { this.H = t; this.el.innerHTML = t; }
   }
   async zacni(id) { for (let i = 0; i < 12; i++) { try { await this.h.api({ akcia: 'havzac', havaria: id }); return; } catch (e) { await new Promise((z) => setTimeout(z, 2000)); } } }

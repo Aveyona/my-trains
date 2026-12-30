@@ -85,6 +85,10 @@ export class Udalosti {
   /** krok misie: keď hráč prešiel svoj diel trasy, príde ďalšia úloha po poradí; vráti true, kým nejaká ostáva */
   krokMisie() {
     const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const uz = this.uz();
+    const uk = K.L[i], kde = (UDALOSTI[uk.k] || {}).stan; if (kde) { /* úloha viazaná na určitú stanicu príde pred ňou, nie podľa dielu trasy */
+      if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); const kde0 = this.h.S.dist; if (x) uk.vid = kde0 + x.d; else if (uk.vid && kde0 > uk.vid + 30) { /* vlak v stanici alebo pred návestidlom nemusí mať cestu dopredu, preto rozhoduje prejdená vzdialenosť */ uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
+      if (x && x.d < 2500 && this.jazda > 10) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true;
+    }
     if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
@@ -158,9 +162,9 @@ export class Udalosti {
     if (!u) H = `<div class="hl"><b>${e(w.n)}</b></div><p>${e(w.text)}</p>${w.odm ? `<p class="odm2">${e(w.odm)}</p>` : ''}`; else { const q = u.q, tl = (a, b) => `<div class="tl"><button class="main" data-v="0">${e(a)} (1)</button><button data-v="1">${e(b)} (2)</button></div>`, zos = u.cas !== undefined ? Math.max(0, Math.round(u.cas - (this.T - u.od))) : -1, cas = zos >= 0 && u.faza === 'cesta' ? `<span class="${zos < 30 ? 'malo' : ''}">${Math.floor(zos / 60)}:${String(zos % 60).padStart(2, '0')}</span>` : '';
       if (u.faza === 'ponuka') H = `<div class="hl"><b>${e(u.n)}</b><span>${suma(q.eur)} · ${q.xp} XP</span></div><p>${e(q.t)}${q.radio ? '' : ` Zastaviť treba ${e(u.kam)}.`}</p>${tl('Prijať', 'Odmietnuť')}`;
       else if (u.sc && u.sc.otazka) H = `<div class="hl"><b>${e(u.n)}</b><span>${Math.max(0, Math.ceil(u.sc.otazka.do - this.h.radioM.T))} s</span></div><p>${e(u.sc.otazka.text)}</p>${tl(...u.sc.otazka.tl)}`;
-      else if (u.sc) H = `<div class="hl"><b>${e(u.n)}</b>${u.d > 0 ? `<span>${dl(u.d)}</span>` : ''}</div><p>${e(u.sc.txt || q.u)}</p>${u.sc.pod === undefined ? '' : `<i><u style="width:${Math.round(Math.min(1, u.sc.pod) * 100)}%"></u></i>`}`;
+      else if (u.sc) H = `<div class="hl"><b>${e(u.n)}</b>${u.d > 0 ? `<span>${dl(u.d)}</span>` : ''}</div><p><b>Teraz:</b> ${e(u.sc.txt || q.u)}</p>${u.sc.pod === undefined ? '' : `<i><u style="width:${Math.round(Math.min(1, u.sc.pod) * 100)}%"></u></i>`}`;
       else if (this.pytaCh) H = `<div class="hl"><b>${e(u.n)}</b><span>${dl(u.d)}</span></div><p>${e(OTAZKA[0])}</p>${tl(OTAZKA[1], OTAZKA[2])}`;
-      else if (u.faza === 'cesta') H = `<div class="hl"><b>${e(u.n)}</b>${cas || (u.st >= 0 ? `<span>${dl(u.d)}</span>` : '')}</div><p>${u.st >= 0 || u.druha ? `Zastav ${e(u.kam)}${cas ? ', ' + dl(u.d) : ''}. ` : ''}${e(u.ch ? veta(u.ch) : q.u)}</p>`;
+      else if (u.faza === 'cesta') H = `<div class="hl"><b>${e(u.n)}</b>${cas || (u.st >= 0 ? `<span>${dl(u.d)}</span>` : '')}</div><p><b>Teraz:</b> ${u.st >= 0 || u.druha ? `Zastav ${e(u.kam)}${cas ? ', ' + dl(u.d) : ''}. ` : ''}${e(u.ch ? veta(u.ch) : q.u)}</p>`;
       else H = u.pyta ? `<div class="hl"><b>${e(u.n)}</b></div><p>${e(q.volba[0])}</p>${tl(q.volba[1][0], q.volba[2][0])}` : `<div class="hl"><b>${e(u.n)}</b><span>stoj</span></div><p>${e(u.pohyb ? (q.tim ? 'Zastav, zásah ešte trvá.' : 'Zastav, ešte nie je hotovo.') : q.tim && !u.g ? 'Zásahový tím ide k vlaku.' : q.stoji)}</p><i><u style="width:${Math.round(Math.min(u.von && this.h.zasah.vnutri ? 0.97 : 1, u.g / u.treba) * 100)}%"></u></i>`; }
     const ch = (u || w).chyba; H = `<div class="dr">${ch ? 'Prekážka' : 'Bočná misia'}</div>${H}${u && ch && !u.pyta ? postupHtml(postup(u), e) : ''}`; E.dataset.d = ch ? 'chyba' : 'misia';
     E.dataset.s = u ? (u.faza === 'ponuka' || u.pyta || this.pytaCh || u.sc ? 'pyta' : '') : w.trieda; if (H !== this.H) { this.H = H; E.innerHTML = H; }
