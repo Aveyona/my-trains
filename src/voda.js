@@ -150,11 +150,11 @@ void main(){
  float zr=max(dot(R,uSun),0.0);
 #if VK >= 2
  telo+=vec3(0.012,0.040,0.032)*pow(max(h0-0.72,0.0),1.5)*den; c=mix(telo,sk,clamp(f,0.0,0.92));
- c+=uSunC*(pow(zr,420.0)*9.0+pow(zr,60.0)*0.16*(0.6+0.8*mtN(p*2.3+t)))*(1.0-uNight);
+ c+=uSunC*(pow(zr,420.0)*9.0+pow(zr,60.0)*0.16*(0.6+0.8*mtN(p*2.3+t)))*(1.0-0.94*uNight);
  float pr=1.0-exp(-hl*2.1); al=okr*clamp(mix(0.30,1.0,pr)+f*0.7,0.0,1.0); // pri brehu vidno dno
  float pe=smoothstep(1.5,0.2,breh+0.45*sin(t*0.7+mtN(p*0.12)*9.0)+mtN(p*0.9)*0.7)*smoothstep(0.42,0.72,mtN(p*3.3+t*0.25))*jem; c=mix(c,vec3(0.62,0.66,0.66)*(den+0.03),pe*0.5); al=max(al,pe*0.55*okr);
 #else
- c+=uSunC*pow(zr,220.0)*5.0*(1.0-uNight);
+ c+=uSunC*pow(zr,220.0)*5.0*(1.0-0.94*uNight);
 #endif
 #ifdef RIEKA
  c=mix(c,vec3(0.66,0.71,0.71)*(den+0.03),pn*0.72); al=max(al,pn*0.8*okr);
