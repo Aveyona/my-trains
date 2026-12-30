@@ -70,7 +70,7 @@ function mytn_misie_install() {
   peniaze int(11) NOT NULL DEFAULT 0,
   xp int(11) NOT NULL DEFAULT 0,
   gvd bigint(20) unsigned NOT NULL DEFAULT 0,
-  data varchar(200) NOT NULL DEFAULT '',
+  data varchar(600) NOT NULL DEFAULT '',
   hod tinyint(3) unsigned NOT NULL DEFAULT 0,
   trasa varchar(160) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),

@@ -83,8 +83,8 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
         if sql("SELECT option_value FROM wp_options WHERE option_name='mytn_db_st'").strip().endswith('99.0.0'): break
     else: over('prechod na novú verziu dobehol', False)
     PRED = len(open(D + '/php.log').read().splitlines()) if os.path.exists(D + '/php.log') else 0 # kým sa nahráva, nové tabuľky ešte nie sú: hra vtedy ide ďalej, len sa to zapíše
-    over('po výmene súborov web odpovedá', k == 200, str(k)); B, BK = stlpce(), kluce(); print('     nové tabuľky:', ', '.join(sorted(set(B) - set(A))) or 'žiadne'); print('     nové stĺpce:', ', '.join(f'{t}.{c[0]}' for t in sorted(A) for c in B.get(t, []) if c not in A[t]) or 'žiadne')
-    over('nič nezmizlo', all(set(A[t]) <= set(B.get(t, [])) for t in A)); 
+    over('po výmene súborov web odpovedá', k == 200, str(k)); B, BK = stlpce(), kluce(); print('     nové tabuľky:', ', '.join(sorted(set(B) - set(A))) or 'žiadne'); print('     nové stĺpce:', ', '.join(f'{t}.{c[0]}' for t in sorted(A) for c in B.get(t, []) if c[0] not in dict(A[t])) or 'žiadne')
+    over('nič nezmizlo', all({c[0] for c in A[t]} <= {c[0] for c in B.get(t, [])} for t in A)); print('     zmenené typy:', ', '.join(f'{t}.{c[0]} {dict(A[t])[c[0]]} -> {c[1]}' for t in sorted(A) for c in B.get(t, []) if c[0] in dict(A[t]) and dict(A[t])[c[0]] != c[1]) or 'žiadne'); 
     if 'wp_mytn_herna' in A: over('údaje herne ostali', sql('SELECT prehra,tocenia,vsadene,vyhrate FROM wp_mytn_herna WHERE user_id=1').split() == ['40', '3', '100', '60'])
     print('== nová databáza'); novy_web(); zapni(); [otvor('/') for _ in range(4)]; C, CK = stlpce(), kluce()
     over('nová databáza má rovnaké tabuľky ako prechod zo starej', B == C, ', '.join(t for t in set(B) | set(C) if B.get(t) != C.get(t))); over('aj rovnaké kľúče', BK == CK, ', '.join(t for t in set(BK) | set(CK) if BK.get(t) != CK.get(t)))

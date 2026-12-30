@@ -41,6 +41,7 @@ class DB {
 	function delete( $t, $w ) { return $this->query( "DELETE FROM $t WHERE " . $this->kde( $w, ' AND ' ) ); }
 }
 $wpdb = new DB();
+register_shutdown_function( function () { global $wpdb; foreach ( array_unique( array_map( fn( $q ) => substr( $q, 0, 260 ), $wpdb->dlhe ) ) as $q ) { fwrite( STDERR, 'NEZMESTÍ SA ' . $q . "\n" ); } } ); // zápis, ktorý by databáza odmietla
 $wpdb->query( 'CREATE TABLE wp_options (option_name TEXT PRIMARY KEY, option_value TEXT, autoload TEXT)' );
 function dbDelta( $q ) { global $wpdb; $q = is_array( $q ) ? $q : array( $q ); foreach ( $q as $s ) { if ( preg_match( '/TABLE (?:IF NOT EXISTS )?(\w+)/', $s, $x ) && preg_match_all( '/^\s*(\w+) (?:var)?char\((\d+)\)/m', $s, $y ) ) { $wpdb->dlz[ $x[1] ] = array_combine( $y[1], array_map( 'intval', $y[2] ) ); } } if ( isset( $wpdb->mysql ) ) { foreach ( $q as $s ) { $wpdb->query( $s ); } return; } foreach ( $q as $s ) { $s = preg_replace( array( '/\bbigint\(\d+\) unsigned NOT NULL AUTO_INCREMENT/', '/,\s*PRIMARY KEY\s+\(id\)/', '/,\s*(UNIQUE )?KEY [^\n]*?\)(?=,|\s*\n)/', '/unsigned/' ), array( 'integer PRIMARY KEY AUTOINCREMENT', '', '', '' ), $s ); $wpdb->query( $s ); } }
 function get_option( $k, $d = false ) { global $OPT, $wpdb; return $OPT[ $k ] ?? ( str_starts_with( $k, 'mytn_sutaz_v_' ) ? $wpdb->get_var( "SELECT option_value FROM wp_options WHERE option_name = '$k'" ) : null ) ?? $d; }
