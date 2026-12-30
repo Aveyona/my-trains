@@ -1,16 +1,17 @@
-// Úzkorozchodné trate v Tatrách (TEŽ a ozubnica Štrba – Štrbské Pleso): koľajnice, podvaly a ozubnica pre rozchod 1000 mm, údaje robí tools/uzkorozchodne.py.
+// Úzkorozchodné trate: Tatry (TEŽ a ozubnica Štrba – Štrbské Pleso, 1000 mm) a Čiernohronská železnica (760 mm): koľajnice, podvaly a ozubnica. Údaje robí tools/uzkorozchodne.py.
 import * as THREE from 'three';
 import { Builder } from './build.js';
 
 /** úzkorozchodná hrana siete */
-export const uzka = (E) => !!E && E.rz === 1000;
+export const uzka = (E) => !!E && E.rz < 1435;
 /** rozchod vozidla v mm */
 export const rozchod = (m) => (m && m.spec && m.spec.rozchod) || 1435;
 /** sústava pre tvar trolejového vedenia: 1 = jednosmerná (3 kV a 1,5 kV), 2 = striedavá */
 export const sustava = (nap) => (nap === 2 || nap === 3 ? 2 : 1);
 
-const R = 0.532, PODV = 0.61;
-let zubG = null, podvG = null;
+/** [polovica rozchodu a hlavy koľajnice, rozostup podvalov, dĺžka podvalu, mierka koľajnice, polovica lôžka] */
+const TVAR = { 1000: [0.532, 0.61, 1.8, 1, 1.45], 760: [0.405, 0.7, 1.5, 0.78, 1.15] };
+const podvG = {}; let zubG = null;
 /** meter ozubnice: zuby po 10 cm medzi dvomi lamelami */
 const zuby = () => {
   if (zubG) return zubG; const b = new Builder(), c = 0x6e6a64, w = 0.03, y0 = -0.03, y1 = 0.055;
@@ -20,8 +21,8 @@ const zuby = () => {
 
 /** nakreslí úzke koľaje štvorca mapy; W = World, runs = úseky koľají, add = pridá sieť do štvorca */
 export function* uzkeKolaje(W, runs, G, ox, oz, add) {
-  const net = W.net, GY = -0.6; add(W.sweep(runs, [[-2.5, GY - 0.05, -1.45, -0.2], [-1.45, -0.2, 1.45, -0.2], [1.45, -0.2, 2.5, GY - 0.05]], ox, oz, true), W.m.ballast, false); yield;
-  const top = [], side = []; for (const s of [-R, R]) { top.push([s - 0.032, 0, s + 0.032, 0]); side.push([s - 0.032, -0.04, s - 0.032, 0], [s - 0.01, -0.13, s - 0.01, -0.04], [s - 0.062, -0.17, s - 0.01, -0.13], [s + 0.032, 0, s + 0.032, -0.04], [s + 0.01, -0.04, s + 0.01, -0.13], [s + 0.01, -0.13, s + 0.062, -0.17]); }
+  const net = W.net, GY = -0.6, rz = net.edges[runs[0].e].rz, [R, PODV, DP, m, LO] = TVAR[rz] || TVAR[1000]; add(W.sweep(runs, [[-LO - 1.05, GY - 0.05, -LO, -0.2], [-LO, -0.2, LO, -0.2], [LO, -0.2, LO + 1.05, GY - 0.05]], ox, oz, true), W.m.ballast, false); yield;
+  const top = [], side = []; for (const s of [-R, R]) { const h = 0.032 * m, t = 0.01 * m, u = 0.062 * m; top.push([s - h, 0, s + h, 0]); side.push([s - h, -0.04, s - h, 0], [s - t, -0.13, s - t, -0.04], [s - u, -0.17, s - t, -0.13], [s + h, 0, s + h, -0.04], [s + t, -0.04, s + t, -0.13], [s + t, -0.13, s + u, -0.17]); }
   add(W.sweep(runs, top, ox, oz), W.m.top, false); yield; add(W.sweep(runs, side, ox, oz), W.m.side, false);
   const S = [], O = [], lista = []; for (const r of runs) {
     yield; const e = net.edges[r.e], oz1 = (s) => e.oz.some((q) => s >= q[0] && s <= q[1]); let rad = null;
@@ -32,9 +33,9 @@ export function* uzkeKolaje(W, runs, G, ox, oz, add) {
       if (oz1((a[2] + b[2]) / 2)) { if (!rad) lista.push(rad = { e: r.e, pts: [a] }); rad.pts.push(b); } else rad = null;
     }
   }
-  podvG = podvG || (() => { const g = new THREE.BoxGeometry(1.8, 0.18, 0.24); g.translate(0, -0.26, 0); g.userData.spol = 1; return g; })();
+  podvG[rz] = podvG[rz] || (() => { const g = new THREE.BoxGeometry(DP, 0.18, rz < 900 ? 0.2 : 0.24); g.translate(0, -0.26, 0); g.userData.spol = 1; return g; })();
   const rad = function* (g, m, P, f) { const M = new THREE.InstancedMesh(g, m, P.length), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), x = new THREE.Matrix4(), v = new THREE.Vector3(), j = new THREE.Vector3(1, 1, 1); for (let i = 0; i < P.length; i++) { const s = P[i]; if (!(i & 255)) yield; x.compose(v.set(s[0], s[1], s[2]), q.setFromEuler(e.set(s[4], s[3], 0)), j); M.setMatrixAt(i, x); if (f) M.setColorAt(i, f); } M.receiveShadow = true; M.computeBoundingSphere(); G.add(M); return M; };
-  G.userData.podvalyUz = yield* rad(podvG, W.m.sleeper, S, new THREE.Color(0x8d8a83));
+  G.userData.podvalyUz = yield* rad(podvG[rz], W.m.sleeper, S, new THREE.Color(0x8d8a83));
   if (!O.length) return; const w = 0.047; add(W.sweep(lista, [[-w, -0.16, -w, 0.03], [-w, 0.03, -0.03, 0.03], [0.03, 0.03, w, 0.03], [w, 0.03, w, -0.16]], ox, oz), W.m.side, false);
   G.userData.zuby = yield* rad(zuby(), W.m.stat, O);
 }

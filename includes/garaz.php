@@ -265,6 +265,33 @@ function mytn_garaz_zmena( $uid ) {
 	update_user_meta( $uid, 'mytn_garaz_rev', (int) get_user_meta( $uid, 'mytn_garaz_rev', true ) + 1 );
 }
 
+/**
+ * Pripíše hráčovi vozidlo zadarmo a len raz, napríklad odmenu za misie. Vráti true, keď pribudlo, false, keď ho už má alebo už raz dostal.
+ * Zaplatená cena je 0, preto sa nedá predať, opravy a vylepšenia sa počítajú z cenníka.
+ */
+function mytn_garaz_daruj( $uid, $typ, $rusen = 1 ) {
+	global $wpdb;
+	$uid = (int) $uid;
+	$t   = $wpdb->prefix . 'mytn_garaz';
+	if ( ! $uid || empty( mytn_cennik()[ $rusen ? 'r' : 'v' ][ $typ ] ) || $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id = %d AND rusen = %d AND typ = %s LIMIT 1", $uid, $rusen ? 1 : 0, $typ ) ) ) { // phpcs:ignore WordPress.DB
+		return false;
+	}
+	if ( ! add_user_meta( $uid, 'mytn_dar_' . $typ, time(), true ) ) { // jedinečný záznam: dve odmeny naraz nepripíšu dve vozidlá
+		return false;
+	}
+	if ( ! $wpdb->insert( $t, array( 'user_id' => $uid, 'rusen' => $rusen ? 1 : 0, 'typ' => $typ, 'cena' => 0, 'cas' => time(), 'data' => '{}' ), array( '%d', '%d', '%s', '%d', '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+		delete_user_meta( $uid, 'mytn_dar_' . $typ );
+		return false;
+	}
+	mytn_garaz_zmena( $uid );
+	return true;
+}
+
+/** Elektráreň na koľajniciach za splnené misie. */
+function mytn_elektraren_daruj( $uid ) {
+	return mytn_garaz_daruj( $uid, 'elektraren' );
+}
+
 function mytn_garaz_chyba( $t, $s = 400 ) {
 	return new WP_Error( 'garaz', $t, array( 'status' => $s ) );
 }
@@ -323,6 +350,9 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 			return mytn_garaz_chyba( 'Toto vozidlo nemáš v depe.', 404 );
 		}
 		if ( 'predaj' === $a ) {
+			if ( ! (int) $r->cena ) {
+				return mytn_garaz_chyba( 'Odmenu za misie predať nejde.', 409 );
+			}
 			if ( 1 !== (int) $wpdb->delete( $t, array( 'id' => (int) $r->id, 'user_id' => $uid ), array( '%d', '%d' ) ) ) { // phpcs:ignore WordPress.DB
 				return mytn_garaz_chyba( 'Vozidlo je už predané.', 409 );
 			}
@@ -349,7 +379,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		$stare = json_decode( $r->data, true );
 		$stare = is_array( $stare ) ? $stare : array();
 		$nove  = mytn_garaz_clean( $in['d'] ?? null, (int) $r->rusen );
-		$eur   = mytn_garaz_cena( $stare, $nove, (int) $r->rusen, (int) $r->cena, mytn_kresby_zadarmo( $uid ) );
+		$eur   = mytn_garaz_cena( $stare, $nove, (int) $r->rusen, mytn_zaklad( $r ), mytn_kresby_zadarmo( $uid ) );
 		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $eur ) {
 			return mytn_garaz_chyba( 'Úprava stojí ' . number_format( $eur, 0, ',', ' ' ) . ' €. Skontroluj ju a potvrď znova.', 409 );
 		}
@@ -380,7 +410,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 			if ( '' !== $k ) {
 				$d['k'] = $k;
 			}
-			$eur                  += mytn_garaz_cena( $stare, $d, (int) $r->rusen, (int) $r->cena, mytn_kresby_zadarmo( $uid ) );
+			$eur                  += mytn_garaz_cena( $stare, $d, (int) $r->rusen, mytn_zaklad( $r ), mytn_kresby_zadarmo( $uid ) );
 			$nove[ (int) $r->id ] = $d;
 		}
 		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $eur ) {

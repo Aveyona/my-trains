@@ -147,3 +147,10 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - `src/zoradenie.js`: poradie podľa názvu, výkonu, rýchlosti, roku výroby, hmotnosti, ceny a stavu, voľba sa pamätá v prehliadači (`depoRad`). Rok je prvý rok z overenej histórie vozidla, komu chýba, je na konci.
 - V záložke Moje sú oddelene Moje a Prenajaté. Voľba Len prenajaté ukáže všetky vozidlá hry aj s opotrebením, bez nej sú tam len tie, ktoré treba opraviť. Prenájom nič nestojí, platí sa len oprava za polovicu.
 - Skúška `tools/skusky/zoradenie.mjs`.
+
+## Elektráreň na koľajniciach (id `elektraren`)
+- Model a kabína `src/modely/rusne/elektraren.js` podľa záberov z filmovamista.cz (zábery v gite nie sú). Rozchod 760 mm, dĺžka 5,8 m, 40 km/h, 30 kW a hmotnosť 4,2 t sú odhad. V zadnej stene sú dvere, aby sa dalo jazdiť aj dozadu, vo filme ich nevidno.
+- `spec.rozchod` = 760, na bežné koľaje nepatrí. Ponuku podľa rozchodu robí vlákno úzkorozchodných tratí. `lenKupa` = v ponuke ju má len ten, kto ju vlastní (`src/main.js`), v depe v Prenajatých nie je.
+- Výroba prúdu: `src/elektraren.js`, `zapniPrud(1)` zapne, `prud()` vráti rozbeh 0 až 1, `MIESTA` sú miesta na sedenie. V kabíne červená páka na rozvádzači (prvok `dynamo`).
+- Server: `mytn_elektraren_daruj( $uid )` ju pripíše zadarmo a len raz. Cena 0 znamená odmenu: predať sa nedá, opravy sa počítajú z cenníka (`mytn_zaklad`). Skúška `tools/skusky/dar-vozidla.php`.
+- Pri vydaní nahrať `includes/opotrebenie.php` pred `includes/garaz.php`.

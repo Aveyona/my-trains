@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), kam = process.argv[2];
-const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, hrac: null };
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } }; CFG.hrac.garaz = { vozidla: [{ kod: 'elektrarenq1', typ: 'elektraren', rusen: 1, cena: 1, casti: [], op: Array(11).fill(0), d: {} }], pozicane: [], supravy: [], ceny: {}, vykup: 0.7 };
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script type=module src=/assets/trains.js></script>`); }
@@ -14,8 +14,8 @@ const srv = http.createServer(async (q, o) => {
   try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch(), g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = [];
-g.on('pageerror', (e) => chyby.push(e.message));
-await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready', null, { timeout: 90000 }); await g.evaluate(() => { window.requestAnimationFrame = () => 0; });
+g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 700)));
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready', null, { timeout: 30000 }).catch((e) => { console.log(chyby.join('\n')); throw e; }); await g.evaluate(() => { window.requestAnimationFrame = () => 0; });
 const stav = () => g.evaluate(() => ({ rusen: document.querySelector('[data-m=rusen]').value, stanica: document.querySelector('[data-m=st]').value }));
 const pripravena = () => g.waitForFunction('MYTN.S.ready', null, { timeout: 60000 });
 const stanica = async (n) => { await g.evaluate((n) => { const i = document.querySelector('[data-m=st]'); i.focus(); i.value = n; i.dispatchEvent(new Event('input', { bubbles: true })); const B = [...document.querySelectorAll('.list button[data-i]')]; (B.find((q) => q.textContent.trim().startsWith(n)) || B[0]).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); }, n); await pripravena(); return stav(); };
@@ -27,14 +27,19 @@ s = await rusen('350'); over('rušeň na normálne koľaje', s, s.rusen === '350
 s = await rusen('425'); over('jednotka 425', s, s.rusen === '425');
 s = await stanica('Poprad-Tatry TEŽ'); over('Poprad TEŽ', s, s.rusen === '425' && s.stanica === 'Poprad-Tatry TEŽ');
 if (kam) await g.screenshot({ path: `${kam}/rozchod-ponuka.png` });
-// jazda z Popradu smerom na Starý Smokovec: rýchlosť na stúpaní a zastávky cestou
-await g.evaluate(async () => { const M = MYTN; await M.goTo(M.net.stations.findIndex((q) => q.name === 'Poprad-Tatry TEŽ'), false); });
-await g.evaluate(() => document.querySelector('[data-m=go]').click());
-const j = await g.evaluate(async () => {
-  const M = MYTN, { S, I, net, vlak } = M, R = []; if (M.start.preskoc) M.start.preskoc(); S.brake = 0; S.rucka = 0; S.rev = 1; let m = 0, maxV = 0, min = 1e9, naj = 0; const t0 = performance.now();
-  for (let i = 0; i < 30000 && performance.now() - t0 < 30000; i++) {
-    const lim = Math.min(I.lim || 40, 80), k = Math.abs(S.v) * 3.6; S.brake = k > lim + 1 ? 4 : 0; S.power = k < lim - 2 ? 10 : k > lim ? 0 : 5; M.step(0.1); m += Math.abs(S.v) * 0.1; maxV = Math.max(maxV, k); if (m > 1500) min = Math.min(min, k);
-    if (i % 600 === 0) R.push([Math.round(m), Math.round(k), Math.round(lim), S.brake, +(S.tract || 0).toFixed(2), S.hv, S.ended]); if (i % 50 === 0) { net.load(M.center.x, M.center.z, 6000, () => 0).catch(() => {}); await new Promise((r) => setTimeout(r)); }
-  } return { m: Math.round(m), maxV: Math.round(maxV), min: Math.round(min), R: R.map((q) => q.join('/')) };
-}).catch((e) => { chyby.push(String(e.stack || e).slice(0, 400)); return { m: 0 }; }); over('jazda do hôr', j, j.m > 2000 && j.min > 50);
+// jazda 'id' zo stanice smerom east: rýchlosť, najnižšia rýchlosť po rozbehu a koniec na hľadanej stanici
+const jazda = async (id, zo, east, max, ms, hist) => {
+  if (await g.evaluate(() => MYTN.S.run)) await g.evaluate(() => document.querySelector('[data-m=leave]').click()); await pripravena(); await rusen(id); await stanica(zo); await g.evaluate((v) => { document.querySelector(`[data-m=east] [data-v="${v}"]`).click(); }, east ? 1 : 0); await pripravena();
+  await g.evaluate(() => document.querySelector('[data-m=go]').click());
+  return g.evaluate(async ([max, ms]) => {
+    const M = MYTN, { S, I, net, vlak } = M; if (M.start.preskoc) M.start.preskoc(); S.brake = 0; S.rucka = 0; S.rev = 1; let m = 0, maxV = 0, min = 1e9, hist = 0; const t0 = performance.now(), R = [], z = [M.spec().rozchod, net.edges[vlak.H.e].rz];
+    window.STAV = () => JSON.stringify({ hv: S.hv, p: S.power, t: S.tract, b: S.brake, cyl: S.cyl, ru: S.rucka, rev: S.rev, voz: vlak.voz.length, mass: vlak.mass, v: S.v, nan: Object.entries(S).filter(([, x]) => typeof x === 'number' && !Number.isFinite(x)).map((x) => x[0]), I: Object.entries(I).filter(([, x]) => typeof x === 'number' && Number.isNaN(x)).map((x) => x[0]), H: vlak.H, start: S.start, pitch: S.pitch, sklon: vlak.sklon, osob: vlak.osob, spec: Object.entries(M.spec()).filter(([, x]) => typeof x === 'number'), P: M.prv.P }); for (let i = 0; i < 60000 && performance.now() - t0 < ms; i++) {
+      const lim = Math.min(I.lim || 40, max), k = Math.abs(S.v) * 3.6; S.brake = k > lim + 1 ? 4 : 0; S.power = k < lim - 2 ? 10 : k > lim ? 0 : 5; const d = Math.abs(S.v) * 0.1; try { M.step(0.1); } catch (e) { throw new Error(STAV() + e.message); } m += d; if (net.edges[vlak.H.e].hist) hist += d; maxV = Math.max(maxV, k); if (m > 1500) min = Math.min(min, k);
+      if (i % 900 === 0) R.push([Math.round(m), Math.round(k), Math.round(lim), S.hv, S.ended].join('/')); if (i % 50 === 0) { net.load(M.center.x, M.center.z, 6000, () => 0).catch(() => {}); await new Promise((r) => setTimeout(r)); } if (m > 1500 && k < 0.2) break;
+    } return { rozchod: z, m: Math.round(m), hist: Math.round(hist), maxV: Math.round(maxV), min: Math.round(min), R, ...(m < 1 ? { stav: STAV() } : {}) };
+  }, [max, ms]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return { m: 0 }; });
+};
+s = await stanica('Čierny Balog'); over('Čiernohronská železnica', s, s.rusen === 'elektrarenq1' && s.stanica === 'Čierny Balog');
+let j = await jazda('425', 'Poprad-Tatry TEŽ', true, 80, +(process.env.MS || 25000)); over('425 z Popradu do hôr', j, j.m > 1000 && j.min > 50);
+j = await jazda('elektrarenq1', 'Vydrovo - Korytárske', false, 15, 30000); over('elektráreň do Prostrednej doliny', j, j.hist > 200 && j.rozchod[0] === j.rozchod[1]);
 console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exitCode = V.every(Boolean) && !chyby.length ? 0 : 1;

@@ -143,7 +143,8 @@ print('súvislé časti (m):', [(round(v), '%.5f,%.5f' % LL(k)[::-1]) for k, v i
 for (a, b) in list(seg):
     if vel[comp[a]] < 400: zrus(a, b)
 # ---------------------------------------------------------------- hrany medzi uzlami a reťazce cez uzly (hlavný smer), aby výhybka nespravila zlom
-uzol = lambda n: len(adj[n]) != 2; H, used = [], set()
+DEL = {kor(key(blz(XZ(*DOP['hist'][0]))))} if CHZ else set(); uzol = lambda n: len(adj[n]) != 2 or n in DEL;  # tu sa začína zrušený úsek
+H, used = [], set()
 for n in list(adj):
     if not uzol(n): continue
     for b in list(adj[n]):

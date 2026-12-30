@@ -7,7 +7,7 @@ import { jeMuv } from './kategorie.js';
 /** nájdené miesta zrkadiel podľa kabíny, spoločné pre jazdu aj depo */
 const KES = new WeakMap();
 /** polovica šírky skrine radu id */
-export const sirkaR = (id, spec) => (jeMuv(id) ? 1.11 : spec.osob ? spec.osob.sirka || 1.48 : 1.5);
+export const sirkaR = (id, spec) => (jeMuv(id) ? 1.11 : spec.sirka ? spec.sirka : spec.osob ? spec.osob.sirka || 1.48 : 1.5);
 
 /** rady, ktoré majú kryty zrkadiel už v modeli: zvonku sa druhé neukazujú */
 const SVOJE = /^(812|840|671)$/;
@@ -39,6 +39,7 @@ export class Zrkadla {
   }
   /** nájde miesto zrkadiel pre stanovište i: čo najviac vpredu a celé viditeľné cez okno */
   hladaj(cab, i) {
+    if (cab.bezZrkadiel) return [null, null];
     const q = cab.seats[i], f = i ? -1 : 1, X = this.h.sirka(), T = [], ray = new THREE.Raycaster(), oko = new THREE.Vector3(q.x, cab.eyeSit, q.z); cab.scene.updateMatrixWorld(true);
     cab.scene.traverseVisible((o) => { if (o.isMesh && o.geometry && !o.geometry.boundsTree && ![o.material].flat().some((m) => m.transparent || m.isShaderMaterial)) T.push(o); });
     const vidno = (x, y, z) => { V.set(x, y, z).sub(oko); ray.far = V.length() - 0.05; ray.near = 0.12; ray.set(oko, V.normalize()); return !ray.intersectObjects(T, false).length; };
