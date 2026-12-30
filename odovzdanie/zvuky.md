@@ -126,3 +126,8 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Toto vlákno malo robiť len zvuky a nesmelo prepísať prácu iných.
 - Zvuky skúša sám pri hraní, dlhé skúšky nechce.
 - Pri viacerých možnostiach mu poslať krátku ukážku na vypočutie.
+
+## Kladivko vozmajstra (src/kladivko.js, čaká na vypočutie majiteľom)
+- `poklep('koleso' | 'klatik', brzdi)` vráti názov zvuku pre `hlasyL.daj(c, názov)`. Pohyb a výber miesta robia ĽUDIA.
+- Podľa meraní: tóny kolesa 450, 1 090, 1 900 až 2 000 a 2 380 Hz (správa FRA o akustickej skúške kolies), náraz podľa freesound 219627 (CC0, úder do železného venca kolesa). Nahrávka z hry sa nepoužíva, zvuk sa počíta.
+- Odhad: dĺžka doznievania kolesa pod vozňom, umlčanie pritlačeným klátikom, celý zvuk klátika.
