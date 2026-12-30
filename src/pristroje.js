@@ -41,12 +41,14 @@ export class Pristroje {
   /** priľnavosť koľaje aj s pieskom, 1 = suchá */
   get kolaj() { const f = this.kolajB; return this.sype > 0 ? 1 - (1 - f) * 0.08 : f; }
   /** priľnavosť bez piesku; v tuneli neprší */
-  get kolajB() { const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, max((a.dazd || 0) * 4, (this.h.pocasie.mokro || 0) * 1.3)), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return f; }
+  get kolajB() { if (this.naOz) return 1; const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, max((a.dazd || 0) * 4, (this.h.pocasie.mokro || 0) * 1.3)), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return f; }
   bezVzduchu() { return this.h.S.vzd < 4.8 || (this.por('motor') && this.p('radenie') !== 1) || (this.pokazeny && this.p('radenie') !== 1); }
   /** porucha, ktorú treba práve riešiť */
   por(d) { return !!this.h.poruchy && this.h.poruchy.je(d); }
   /** motory druhého podvozka sú po poruche odpojené do konca jazdy */
   get pokazeny() { return !!this.h.poruchy && this.h.poruchy.vyr.has('motor'); }
+  /** vozidlo s ozubenými kolesami práve stojí v ozubnici: nešmýka sa a brzdí aj cez ozubené kolesá */
+  get naOz() { return !!this.h.ozub && this.h.ozub(); }
   /** ťažná sila po zmenšení teplom, voľbou motorov a priľnavosťou kolies */
   tah(F, dt) {
     const { S } = this.h, sp = this.h.spec(), pd = this.podiel, teplo = max(0.25, min(1, 1 - (this.tm - 145) / 30)), v = Math.abs(S.v) * 3.6; F *= pd * teplo;
@@ -55,9 +57,9 @@ export class Pristroje {
   /** tlak v brzdovom valci, ktorý sa nedá povoliť, keď chýba vzduch */
   get samobrzda() { return max(0, min(4, (4.8 - this.h.S.vzd) * 5)); }
   /** účinok brzdy na mokrej koľaji bez piesku */
-  get brzdaK() { return 1 - (1 - this.kolaj) * 0.38 * max(0, min(1, this.h.S.cyl - 3)); }
+  get brzdaK() { return this.naOz ? 2.4 : 1 - (1 - this.kolaj) * 0.38 * max(0, min(1, this.h.S.cyl - 3)); }
   /** brzdná sila samotného rušňa v N: priamočinná a ručná brzda; ť. sila sa k nej nepočíta */
-  brzdaR() { const { S } = this.h, sp = this.h.spec(); return max(0, (S.pb || 0) * 0.4 - S.cyl) / 4 * silaBrzdy(sp) + (S.rucka ? sp.mass * 9.81 * 0.1 : 0); }
+  brzdaR() { const { S } = this.h, sp = this.h.spec(); return max(0, (S.pb || 0) * 0.4 - S.cyl) / 4 * silaBrzdy(sp) + (S.rucka ? sp.mass * 9.81 * (this.naOz ? 0.3 : 0.1) : 0); }
   krok(dt) {
     const { S, snd } = this.h, el = this.h.spec().electric, V = this.h.vlak(), tl = this.h.tlak(), prud = this.prud, vo = this.vonku, noc = this.h.noc(); this.bd.krok(this.h.cab(), S.bdel);
     // vzduch: odbrzdenie plní potrubie celého vlaku, brzdenie valce
