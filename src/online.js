@@ -236,9 +236,14 @@ export class Online {
     // výhybky k ďalším staniciam sa prestavia vopred
     this.vyhybky(c, now);
   }
-  vyhybky(c, now) { if (this.h.rucnaVpredu()) return; if (now - (this.od2 || 0) < 2500) return; this.od2 = now; const cesta = () => postavCestu(this.h.net, this.h.celo(1).l, c.body.slice(c.i, c.i + 5).map((q) => q.st)); this.cestaOk = cesta() || !!this.h.I.path.open;
-    // stanica bez zastavenia je tesne za vlakom, poradie ju však prejde až po 420 m: návod by dovtedy radil otočiť vlak. Stanica, kde sa má zastaviť, tu nikdy neprejde.
-    const b = c.body[c.i]; if (!this.cestaOk && b && b.zast === false && c.i < c.body.length - 1 && this.minS === b.st && this.minD < 260 && Math.hypot(this.st[b.st].x - this.h.center.x, this.st[b.st].z - this.h.center.z) > this.minD + 20) { c.i++; if (cesta()) { b.stav = 'presiel'; this.minD = undefined; this.cestaOk = true; } else c.i--; }
+  vyhybky(c, now) { if (this.h.rucnaVpredu()) return; if (now - (this.od2 || 0) < 2500) return; this.od2 = now; const cesta = (o = c.i) => postavCestu(this.h.net, this.h.celo(1).l, c.body.slice(o, o + 5).map((q) => q.st)); this.cestaOk = cesta() || !!this.h.I.path.open;
+    // Stanica tesne za vlakom: poradie ju prejde až po 420 m, hláška o ceste a návod by dovtedy radili otočiť vlak. Rozhoduje preto cesta k staniciam za ňou, tým sa im postavia aj výhybky.
+    const b = c.body[c.i], posl = c.i === c.body.length - 1, d = b ? Math.hypot(this.st[b.st].x - this.h.center.x, this.st[b.st].z - this.h.center.z) : 0;
+    if (!this.cestaOk && b && this.minS === b.st && this.minD < 400 && d > this.minD + 20) {
+      if (posl) this.cestaOk = !c.preslo && d < (c.zav ? 600 : 1200); // cieľ sa ešte počíta, stačí zastaviť
+      else if (cesta(c.i + 1)) { this.cestaOk = true; if (b.zast === false) { c.i++; b.stav = 'presiel'; this.minD = undefined; } } // kde sa má zastaviť, tam poradie ostáva
+      else if (!c.zav && b.zast !== false) this.cestaOk = d < 420; // úvrať: zastavenie sa ešte počíta, ďalej sa ide až po zmene smeru
+    }
     this.cestaZle = this.cestaOk ? 0 : (this.cestaZle || 0) + 1; this.cpPanel(); }
   /** voľná jazda: stanice na ceste do cieľa, alebo null, keď tam týmto smerom nevedie */
   trasaDo(ciel) { const u = this.m && this.uzolVpredu(), c = u && cestaStanic(this.m.g, u.k, ciel); return c ? c.map((q) => q.k >> 1).slice(u.d === 0 ? 1 : 0) : null; }
