@@ -14,7 +14,7 @@ function orez(P, x0, z0, x1, z1) {
 function bezDvojitych(L) {
   const S = L.slice().sort((a, b) => a.x0 - b.x0), zle = new Set(), v = (f, x, z) => f.r.filter((q) => vnutri(body(q), x, z)).length % 2 === 1, pl = (f) => f.ps || (f.ps = Math.abs(plocha(body(f.r[0]))));
   for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length && S[j].x0 < S[i].x1 - 0.5; j++) { let a = S[i], b = S[j]; if (a.z0 > b.z1 - 0.5 || b.z0 > a.z1 - 0.5) continue; if (pl(a) < pl(b)) [a, b] = [b, a]; if (zle.has(a) || zle.has(b) || b.h > a.h + 4) continue;
-    let n = 0, m = 0; for (let k = 0; k < 49; k++) { const x = b.x0 + (b.x1 - b.x0) * ((k % 7) + 0.5) / 7, z = b.z0 + (b.z1 - b.z0) * ((k / 7 | 0) + 0.5) / 7; if (v(b, x, z)) { n++; if (v(a, x, z)) m++; } } if (n < 5 ? body(b.r[0]).some(([x, z]) => v(a, x, z)) && pl(b) < 15 : m / n > 0.2) zle.add(b); /* tenký kúsok mriežka nezachytí */ }
+    let n = 0, m = 0; for (let k = 0; k < 49; k++) { const x = b.x0 + (b.x1 - b.x0) * ((k % 7) + 0.5) / 7, z = b.z0 + (b.z1 - b.z0) * ((k / 7 | 0) + 0.5) / 7; if (v(b, x, z)) { n++; if (v(a, x, z)) m++; } } if ((n && m / n > 0.2) || (pl(b) < 15 && body(b.r[0]).some(([x, z], i, P) => { const q = P[(i + 1) % P.length]; return [0.2, 0.5, 0.8].some((e) => v(a, x + (q[0] - x) * e, z + (q[1] - z) * e)); }))) zle.add(b); /* tenký kúsok mriežka nezachytí */ }
   return zle.size ? L.filter((f) => !zle.has(f)) : L;
 }
 
