@@ -2,6 +2,7 @@
 /**
  * My Trains: ktoré stanice majú misie a aké. Jeden zoznam pre Mapu vlakov, Môj biznis a hru (src/misie-stanic.js).
  * Sú v ňom len misie, ktoré sa dajú naozaj spustiť: zapnuté v administrácii a so stanicou, ktorú hra pozná.
+ * Každá misia je základná (hrá sa hneď, najviac treba úroveň) alebo špeciálna (treba ju odomknúť, hlavne podielom v stanici), pole typ = 'zakladna' alebo 'specialna'.
  * Iné časti (herňa, posun pre dvoch) sa pridajú filtrom mytn_misie_stanic, netreba meniť tento súbor.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,7 +20,7 @@ function mytn_misie_st( $st ) {
 	return '' !== (string) $st && mytn_stanica_index( $st ) >= 0;
 }
 
-/** Stanice s misiami naviazanými na podiel: st, n = názov skupiny, kto, kde = kde sa spustia, m = misie ( id, n, t, hraci 1 alebo 2, eur = základ alebo null, druh ). */
+/** Stanice s misiami naviazanými na podiel: st, n = názov skupiny, kto, kde = kde sa spustia, m = misie ( id, n, t, hraci 1 alebo 2, eur = základ alebo null, druh ). Skupina s kto je špeciálna; inú podmienku odomknutia ohlási skupina alebo misia poľom typ = 'specialna' a prípadne pod = veta, kým je zamknutá. */
 function mytn_misie_stanic() {
 	$H = mytn_misie_moje()['hlavne'];
 	$o = array();
@@ -47,7 +48,25 @@ function mytn_misie_pod( $uid, $st, $kto ) {
 	return array( true, '' );
 }
 
-/** Zoznam pre hru, jeden riadok na misiu: st, id, n, t, hraci, eur = [od, do] podľa obtiažnosti alebo null, pod = podmienka slovami, ok = hráč ju smie hrať, druh, kde, hl = 1 pri misiách odomykaných podielom. */
+/** Druh misie zo skupiny: 'specialna' treba odomknúť, 'zakladna' je dostupná hneď. */
+function mytn_misia_typ_skupiny( $s, $m = array() ) {
+	$t = $m['typ'] ?? ( $s['typ'] ?? '' );
+	return in_array( $t, array( 'zakladna', 'specialna' ), true ) ? $t : ( empty( $s['kto'] ) ? 'zakladna' : 'specialna' );
+}
+
+/** Druh misie podľa jej id, aj keď je vypnutá alebo jej stanica ešte nie je v sieti: 'zakladna' alebo 'specialna'. Pre administráciu a editor. */
+function mytn_misia_typ( $id ) {
+	foreach ( mytn_misie_stanic() as $s ) {
+		foreach ( $s['m'] as $m ) {
+			if ( (string) ( $m['id'] ?? '' ) === (string) $id ) {
+				return mytn_misia_typ_skupiny( $s, $m );
+			}
+		}
+	}
+	return in_array( (string) $id, array_merge( ...array_values( array_column( MYTN_MISIE_PODIEL, 'id' ) ) ), true ) ? 'specialna' : 'zakladna';
+}
+
+/** Zoznam pre hru, jeden riadok na misiu: st, id, n, t, hraci, eur = [od, do] podľa obtiažnosti alebo null, pod = podmienka slovami, ok = hráč ju smie hrať, druh, kde, typ = 'zakladna' alebo 'specialna', hl = 1 pri misiách zo skupín stanice. */
 function mytn_misie_stanic_cfg( $uid ) {
 	$o   = array();
 	$ma  = array();
@@ -57,8 +76,9 @@ function mytn_misie_stanic_cfg( $uid ) {
 		list( $ok, $pod ) = mytn_misie_pod( $uid, $s['st'], $s['kto'] ?? '' );
 		foreach ( $s['m'] as $m ) {
 			$id   = (string) ( $m['id'] ?? '' );
-			$prec = $ok && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : '';
-			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'hl' => 1 );
+			$prec = (string) ( $m['pod'] ?? ( $s['pod'] ?? '' ) );
+			$prec = $ok && '' === $prec && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : $prec;
+			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1 );
 			$ma[ $id ] = 1;
 		}
 	}
@@ -72,7 +92,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 			continue;
 		}
 		$pod = $ur < (int) $m['uroven'] ? 'Od úrovne ' . (int) $m['uroven'] . '.' : ( mytn_hlavna_volna( $m, $h[ $id ] ?? 0 ) ? '' : 'Dnes si ju už splnil.' );
-		$o[] = array( 'st' => $m['zac'], 'id' => (string) $id, 'n' => $m['nazov'], 't' => $m['t'], 'hraci' => 1, 'eur' => $eur( (int) $m['eur'], true ), 'pod' => $pod, 'ok' => '' === $pod, 'druh' => 'pribeh', 'kde' => 'Hrať, Jazda online', 'hl' => 0 );
+		$o[] = array( 'st' => $m['zac'], 'id' => (string) $id, 'n' => $m['nazov'], 't' => $m['t'], 'hraci' => 1, 'eur' => $eur( (int) $m['eur'], true ), 'pod' => $pod, 'ok' => '' === $pod, 'druh' => 'pribeh', 'kde' => 'Hrať, Jazda online', 'typ' => 'zakladna', 'hl' => 0 );
 	}
 	return $o;
 }
