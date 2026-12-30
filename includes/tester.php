@@ -132,6 +132,7 @@ function mytn_tester_vytvor() {
 		mytn_tester_vynuluj( (int) $u );
 	}
 	delete_transient( 'mytn_rebricek' );
+	delete_transient( 'mytn_najlepsi' );
 	return null;
 }
 

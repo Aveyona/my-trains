@@ -42,6 +42,12 @@ Nič z toho nie je začaté.
 - 750, 756 a 812 zdroj priamo overený nemajú, čísla zodpovedajú príbuzným radom 754, 757 a 813.
 - Neoverené sú 861 a 861.1: zdroje uvádzajú len MAN 588 kW, počet valcov nie. Ostáva 6 (dvanásťvalec).
 
+**Motory 754, 750, 757 a 753 podľa videí (30. 12. 2026):**
+- 754 z kabíny pod výkonom ide na 977 otáčok, zážihy majú 98 Hz, čo potvrdzuje `valce` 6. Zložky po polovici otáčky sú namerané z 32 úsekov videa „ZSSK Class 754, railway line 170, 180“ (14. až 42. sekunda) a uložené ako `K12V230` v `hlasy.js`. 750 má rovnaký motor, preto rovnaké zložky.
+- `sum` v `hlasy.js` je ustálený šum sania, výfuku a chladenia okolo 1 500 Hz, ktorý hre chýbal. Pískanie turbodúchadla je tichšie, vo videách ho nepočuť.
+- 757 je len podľa pomeru pásiem pri prejazde okolo kamery („ZSSK Class 757“), otáčky sa určiť nedali. 753 má rovnaký typ motora. Voľnobeh nie je porovnaný ani pri jednom.
+- Porovnanie: `tools/skusky/motor-porovnaj.cjs`.
+
 **Húkačky a vysielačka (30. 12. 2026):**
 - `src/hukacka.js`: hlboký tón, vysoký tón a píšťala, každé zvlášť. `snd.horn(1, druh)`: n, v, nv alebo p; bez druhu znie hlboký tón a pri druhom stlačení do 0,4 s vysoký. Iní hráči zatiaľ počujú len hlboký.
 - Staré rušne sú podľa slovenských nahrávok na Wikimedia Commons (Karel Furiš, CC BY-SA 3.0): „ZSSK Class 754, railway line 170, 180“ z kabíny, húkanie v 95., 111. a 189. sekunde, hlboký tón 445 Hz; „ZSSK Class 363“ v 3. sekunde, vysoký tón asi 690 Hz. V kategórii „Videos of trains in Slovakia“ je skoro každý rad z hry, hodia sa aj na motory. Server často vracia chybu 429, sťahovať po jednom a s kontaktom v hlavičke (majiteľ dovolil adresu hry).

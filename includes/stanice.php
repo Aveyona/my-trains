@@ -39,6 +39,7 @@ function mytn_db_install() {
 	mytn_zaznam_install();
 	mytn_vysielacka_install();
 	mytn_rv_install();
+	mytn_statistika_install();
 	mytn_push_naplanuj();
 	foreach ( (array) glob( MYTN_DIR . 'data/stanice/*.json' ) as $f ) {
 		$raw = (string) file_get_contents( $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions
