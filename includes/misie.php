@@ -266,12 +266,30 @@ function mytn_noc_nasobok( $d, $zap, $now ) {
 	return $spolu > 0 && $noc >= $spolu * MYTN_NOC['podiel'] ? MYTN_NOC['nas'] : 1;
 }
 
+/** Začiatky misií jedného hráča idú po jednom: viac požiadaviek naraz by inak nechalo rozohratých viac misií. */
 function mytn_misia_rest( WP_REST_Request $q ) {
 	global $wpdb;
 	$uid = get_current_user_id();
-	$t   = $wpdb->prefix . 'mytn_misie';
 	$in  = json_decode( $q->get_body(), true );
 	$in  = is_array( $in ) ? $in : array();
+	if ( ! in_array( $in['akcia'] ?? '', array( 'prijat', 'posunzac', 'pretekystart', 'bmzac' ), true ) ) {
+		return mytn_misia_akcia( $uid, $in );
+	}
+	$z = 'mytn_misia_' . $wpdb->prefix . $uid;
+	if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 8)', $z ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'misia', 'Misia sa ešte pripravuje, skús to o chvíľu znova.', array( 'status' => 409 ) );
+	}
+	wp_cache_delete( $uid, 'user_meta' ); // predošlá požiadavka mohla údaje hráča zmeniť
+	try {
+		return mytn_misia_akcia( $uid, $in );
+	} finally {
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $z ) ); // phpcs:ignore WordPress.DB
+	}
+}
+
+function mytn_misia_akcia( $uid, $in ) {
+	global $wpdb;
+	$t   = $wpdb->prefix . 'mytn_misie';
 	$a   = $in['akcia'] ?? '';
 	$now = (int) round( microtime( true ) * 1000 );
 	$st  = mytn_stanice_siet();
