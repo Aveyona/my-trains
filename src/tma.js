@@ -2,6 +2,7 @@
 // cez portál vidno svetlú krajinu a zvonku tmavý otvor. Osvetlené zostane len to, na čo dosvieti reflektor alebo lampa.
 // Poloha tunela pri kamere sa do všetkých osvetlených materiálov dostáva cez hodnoty svetelnej sondy (lightProbe, 9 vektorov), ktorú hra inak nepoužíva.
 import * as THREE from 'three';
+import './hmla.js'; // najprv zmení výpočet hmly, tma ho potom doplní
 
 const N = 6, SIRKA = 8.6, HLBKA = 6; // počet bodov osi; m od osi (aj dvojkoľajný tunel); v tejto hĺbke je polovica denného svetla
 /** podiel denného svetla v hĺbke h metrov od portálu */
