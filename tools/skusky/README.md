@@ -57,6 +57,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `statistika.php`: súčty na stránke Štatistika, na Karte rušňovodiča a trojica najlepších a najaktívnejších. `php tools/skusky/statistika.php`, pár sekúnd.
 - `vzad.mjs`: tlačidlo Vzad v prehliadači, podstránky menu, karta, mapa, depo, jazda a otázka na ukončenie, na počítači aj telefóne. `node tools/skusky/vzad.mjs /tmp/obr`, do dvoch minút.
 - `statistika.mjs`: obrázky stránky Štatistika, záložky na karte a trojice v hlavnom menu s vymyslenými hráčmi. `node tools/skusky/statistika.mjs /tmp/obr`, do dvoch minút; `HRA=0` len stránka správcu.
+- `nova-verzia.py`: prechod na novú verziu na skutočnom WordPresse a MariaDB: desať požiadaviek naraz, pád uprostred, zmenené a ručne upravené stanice, chýbajúca tabuľka. `python3 -I tools/skusky/nova-verzia.py /priečinok/s/wordpressom`, do minúty; databázu `skuska` vymaže.
 - `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`.
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
 - `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).
@@ -126,3 +127,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `motor-rady.py`, `motor-tabulka.py`: z nahrávky motora pri známych otáčkach zistia silu zložiek a pripravia tabuľku pre `src/hlasy.js` (použitie je v prvom riadku).
 - `pult.mjs [x] [HH:MM:SS]`: pult výpravcu. Schéma tratí so všetkými vlakmi, trasa vlaku, koľajisko pod schémou, filter, hľadanie, návrat na mapu a mobil. Aj návod na pulte a vlak, ktorý už nepôjde ďalej. Asi 40 sekúnd.
 - `pohlad.mjs`: živý pohľad na pulte výpravcu (stanica, vlak, kvalita, zväčšenie, mobil, zavretie). `KROKY=tools/skusky/pohlad.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`, asi tri minúty.
+- `vycvik.php`: výcvik rušňovodiča aj výpravcu na kóde servera: úplnosť učiva, čítanie, testy, skúšky, zámok misií, hodnotenie úloh na cvičnom pulte. `php tools/skusky/vycvik.php`, pár sekúnd.
+- `vycvik.mjs`: to isté v okne prehliadača s obrázkami. `node tools/skusky/vycvik.mjs /tmp/obr`, pol minúty; `HRA=1` overí aj tlačidlo v zostavenej hre.
+- `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
+- `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.

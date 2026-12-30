@@ -50,6 +50,7 @@ function mytn_kariera( $uid, $uroven ) {
 	$p = mytn_kariera_pocty( $uid );
 	$u = mytn_tresty_stav( $uid )['o']; // získané pred trestom, pre stratu XP sa neodoberajú
 	$m = array( '*' => 'splnené misie', 'osobak' => 'osobné vlaky', 'naklad' => 'nákladné vlaky', 'rychlik' => 'rýchliky' );
+	$v = mytn_vycvik_ma( $uid ); // s preukazom z výcviku má všetky oprávnenia
 	$o = array();
 	foreach ( MYTN_OPRAVNENIA as $id => $q ) {
 		$c = array();
@@ -62,7 +63,7 @@ function mytn_kariera( $uid, $uroven ) {
 		if ( $q[3] ) {
 			$c[] = array( 'priemer bodov za jazdu', (int) round( $p['priemer'] ), $q[3] );
 		}
-		$ok = ! empty( $p[ $id ] ) || in_array( $id, $u, true ); // kto taký vlak už doviezol do cieľa, oprávnenie má
+		$ok = $v || ! empty( $p[ $id ] ) || in_array( $id, $u, true ); // kto taký vlak už doviezol do cieľa, oprávnenie má
 		$o[] = array( 'id' => $id, 'n' => $q[0], 't' => $q[4], 'ma' => $ok || ! array_filter( $c, function ( $x ) {
 			return $x[1] < $x[2];
 		} ), 'pod' => $c );
