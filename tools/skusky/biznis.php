@@ -17,4 +17,7 @@ over( 'podiel 2 %', array( 2, 2 * $c, 200, 2 * (int) floor( $c * 0.8 ), 40 ), ar
 over( 'silo: len moje', array( 10, 8000, 25000, 800, 53 ), array( $M['sypka']['ks'], $M['sypka']['zar'], $M['sypka']['predaj'], $M['sypka']['den'], $M['sypka']['vrati'] ) );
 over( 'dni: príjem áno, predaj nie, starší deň nie', array( 1000, 0, 800 ), array( array_sum( array_column( $b['dni'], 1 ) ), array_sum( array_column( $b['dni'], 2 ) ), array_sum( array_column( $b['dni'], 3 ) ) ) );
 over( 'súčet zarobeného', 9200, $b['spolu']['zar'] );
+over( 'misie: bez zoznamu nič', array(), mytn_pod_misie_stanic( 1 ) );
+if ( true ) { function mytn_misie_stanic() { return array( array( 'st' => 'Štrba', 'n' => 'A', 'kto' => 'ja', 'm' => array() ), array( 'st' => 'Štrba', 'n' => 'B', 'kto' => 'niekto', 'm' => array() ), array( 'st' => 'Svit', 'n' => 'C', 'kto' => 'niekto', 'm' => array() ) ); } }
+over( 'misie: majiteľ, iný hráč, neprihlásený', array( array( true, true, false ), array( false, true, false ), array( false, true, false ) ), array_map( fn( $u ) => array_column( mytn_pod_misie_stanic( $u ), 'ok' ), array( 1, 2, 0 ) ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

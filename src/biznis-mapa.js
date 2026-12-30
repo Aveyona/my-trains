@@ -4,7 +4,7 @@ const KX = 0.665, MIN = 1, MAX = 9000, FARBY = ['zem', 'hr', 'tr', 'vo', 'mo', '
 const rozbal = (a, k, od = 0) => { let x = 0, y = 0; const P = []; for (let i = od; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; P.push(x / k * KX, -y / k); } return P; };
 
 export class BiznisMapa {
-  /** h = { mapa: url mapa-sr.json, kolaje: url pozemky-kolaje.json, vyber(miesto) }. Miesto = { k: 'depo' | 'stanica' | 'sypka', id, n názov, lo, la v stupňoch, s: 'vo' | 'mo' | 'cu', t druhý riadok, v význam 0 až 1, u otočenie pozemku } */
+  /** h = { mapa: url mapa-sr.json, kolaje: url pozemky-kolaje.json, vyber(miesto) }. Miesto = { k: 'depo' | 'stanica' | 'sypka', id, n názov, lo, la v stupňoch, s: 'vo' | 'mo' | 'cu', t druhý riadok, v význam 0 až 1, u otočenie pozemku, mi stanica má misie } */
   constructor(h) {
     this.h = h; this.L = []; this.on = ''; this.P = new Map(); const E = (this.el = document.createElement('div')); E.className = 'bm'; E.innerHTML = '<canvas role="img" aria-label="Mapa Slovenska s voľnými a kúpenými miestami. Rovnaké miesta nájdeš v kartách Vlastné depo, Stanice a Sýpky."></canvas><div class="bm-t"><button type="button" data-z="1" aria-label="Priblížiť">+</button><button type="button" data-z="-1" aria-label="Oddialiť">−</button><button type="button" data-z="0">Celé Slovensko</button></div>';
     const c = (this.c = E.firstChild); this.g = c.getContext('2d'); E.onclick = (e) => { const b = e.target.closest('[data-z]'); if (!b) return; e.stopPropagation(); if (b.dataset.z === '0') this.cele(); else this.zoom(b.dataset.z === '1' ? 2 : 0.5, this.w / 2, this.v / 2); };
@@ -29,10 +29,10 @@ export class BiznisMapa {
   get blizko() { return this.m > 25000; }
   /** čo sa teraz kreslí: pozemky jedného miesta sú pri pohľade z diaľky jedna značka, malé stanice pribúdajú s priblížením */
   vidno() {
-    const z = this.m / this.zaklad, O = [], S = []; for (const q of this.L) { if (q.k === 'depo' && !this.blizko) { let s = S.find((p) => Math.hypot(p.x - q.x, p.y - q.y) < 0.03); if (!s) S.push((s = { ...q, sk: [], n: q.m })); s.sk.push(q); } else if (q.k !== 'stanica' || q.s === 'mo' || q.k + q.id === this.on || q.v > 0.55 / z || z > 9) O.push(q); }
+    const z = this.m / this.zaklad, O = [], S = []; for (const q of this.L) { if (q.k === 'depo' && !this.blizko) { let s = S.find((p) => Math.hypot(p.x - q.x, p.y - q.y) < 0.03); if (!s) S.push((s = { ...q, sk: [], n: q.m })); s.sk.push(q); } else if (q.k !== 'stanica' || q.mi || q.s === 'mo' || q.k + q.id === this.on || q.v > 0.55 / z || z > 9) O.push(q); }
     for (const s of S) { s.s = s.sk.some((q) => q.s === 'mo') ? 'mo' : s.sk.some((q) => q.s === 'vo') ? 'vo' : 'cu'; s.vol = s.sk.filter((q) => q.s === 'vo').length; } const R = O.map((q) => ({ q, p: this.na(q) })); for (const q of S) { const p = this.na(q); if (R.some((o) => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) < 18)) p[1] += 21; R.push({ q, p }); } /* depo pod značkou stanice */ return R.filter(({ p }) => p[0] > -40 && p[1] > -40 && p[0] < this.w + 40 && p[1] < this.v + 40);
   }
-  pri(X, Y, r) { let n = r, o = null; for (const { q, p } of this.V || []) { const d = Math.hypot(p[0] - X, p[1] - Y) - (q.k === 'depo' ? (this.blizko ? 14 : 6) : q.k === 'sypka' ? 3 : 0) - (q.s === 'mo' ? 3 : 0); if (d < n) { n = d; o = q; } } return o; }
+  pri(X, Y, r) { let n = r, o = null; for (const { q, p } of this.V || []) { const d = Math.hypot(p[0] - X, p[1] - Y) - (q.k === 'depo' ? (this.blizko ? 14 : 6) : q.k === 'sypka' ? 3 : 0) - (q.mi ? 5 : q.s === 'mo' ? 3 : 0); if (d < n) { n = d; o = q; } } return o; }
   klik(q) { if (q.sk) { const p = q.sk.find((s) => s.s === 'mo') || q.sk.find((s) => s.s === 'vo') || q.sk[0]; this.ukaz('depo', p.id); this.h.vyber(p); } else { this.oznac(q.k, q.id); this.h.vyber(q); } }
   kresli() { if (this.caka || !this.w) return; this.caka = 1; requestAnimationFrame(() => { this.caka = 0; this.namaluj(); }); }
   namaluj() {
@@ -41,10 +41,10 @@ export class BiznisMapa {
     g.strokeStyle = F.tr; const bl = this.blizko && this.ko; g.lineWidth = bl ? Math.max(1.4, Math.min(5, m / 60000)) : 1.1; g.beginPath(); for (const P of bl ? this.ko : this.tr || []) cesta(P); g.stroke();
     const V = (this.V = this.vidno()), hod = { cu: 0, vo: 1, mo: 2 }; V.sort((a, b) => hod[a.q.s] - hod[b.q.s] || (a.q.v || 0) - (b.q.v || 0)); const pis = [];
     for (const { q, p: [x, y] } of V) {
-      const c = F[q.s], on = q.k + q.id === this.on, r = q.k === 'stanica' ? (q.s === 'mo' ? 7 : 3 + 3 * (q.v || 0)) : 7; g.fillStyle = q.s === 'vo' ? F.bg : c; g.strokeStyle = c; g.lineWidth = 2; g.beginPath();
+      const c = F[q.s], on = q.k + q.id === this.on, r = q.k === 'stanica' ? (q.mi ? 10 : q.s === 'mo' ? 7 : 3 + 3 * (q.v || 0)) : 7; g.fillStyle = q.s === 'vo' ? F.bg : c; g.strokeStyle = c; g.lineWidth = 2; g.beginPath();
       if (q.k === 'depo' && this.blizko) { const k = m / 111200; g.save(); g.translate(x, y); g.rotate(q.u * Math.PI / 180); g.rect(-45 * k, -20 * k, 90 * k, 40 * k); if (q.s === 'vo') g.setLineDash([6, 4]); g.fill(); g.stroke(); g.restore(); }
-      else if (q.k === 'depo') { g.arc(x, y, 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = q.s === 'vo' ? c : F.bg; g.font = '600 12px BarlowT,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.vol, x, y + 0.5); } else if (q.k === 'sypka') { g.rect(x - 5.5, y - 5.5, 11, 11); g.fill(); g.stroke(); } else { g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
-      if (on && !(q.k === 'depo' && !this.blizko)) { g.strokeStyle = F.tx; g.beginPath(); g.arc(x, y, q.k === 'depo' ? Math.max(18, m / 111200 * 56) : r + 6, 0, 7); g.stroke(); } pis.push([on ? 9 : hod[q.s] + (q.k === 'depo' ? 3 : 0) + (q.v || 0), q, x, y, r]);
+      else if (q.k === 'depo') { g.arc(x, y, 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = q.s === 'vo' ? c : F.bg; g.font = '600 12px BarlowT,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.vol, x, y + 0.5); } else if (q.k === 'sypka') { g.rect(x - 5.5, y - 5.5, 11, 11); g.fill(); g.stroke(); } else { g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); if (q.mi) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? 2.8 : 6.5; g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.fillStyle = q.s === 'vo' ? c : F.bg; g.fill(); } }
+      if (on && !(q.k === 'depo' && !this.blizko)) { g.strokeStyle = F.tx; g.beginPath(); g.arc(x, y, q.k === 'depo' ? Math.max(18, m / 111200 * 56) : r + 6, 0, 7); g.stroke(); } pis.push([on ? 9 : hod[q.s] + (q.mi ? 4 : q.k === 'depo' ? 3 : 0) + (q.v || 0), q, x, y, r]);
     }
     // popisky: najprv vybrané, moje a pozemky; kde by sa prekrývali, menej dôležitý sa vynechá
     const B = V.map(({ q, p }) => [p[0] - 9, p[1] - 8, p[0] + 9, p[1] + 8, q]), volno = (b, q) => !B.some((o) => o[4] !== q && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]); g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = F.zem; pis.sort((a, b) => b[0] - a[0]);
