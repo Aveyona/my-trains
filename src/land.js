@@ -124,6 +124,8 @@ const stojU = THREE.Object3D.prototype.updateMatrixWorld;
 /** štvorec krajiny sa nehýbe: polohy jeho častí sa prepočítajú len vtedy, keď doň niečo pribudne, nie v každej snímke (bývalo ich 5 000) */
 function stoji(G) { let nove = true; G.updateMatrixWorld = function () { if (nove) { nove = false; stojU.call(this, true); } }; const pridaj = G.add; G.add = function (...a) { nove = true; G.nic = false; return pridaj.apply(this, a); }; return G; }
 /** využitie územia, kde sú spevnené plochy, haly, žeriavy a sklady */ const AREAL = new Set(['industrial', 'commercial', 'retail', 'quarry', 'railway', 'bus_station', 'garages', 'military', 'construction', 'depot', 'landfill']);
+/** je bod od budovy určite ďalej než d? */
+const daleko = (b, x, z, d) => { const r = b.r + d, u = b.c[0] - x, v = b.c[1] - z; return u > r || u < -r || v > r || v < -r; };
 const platno = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
 export class Land {
   constructor(scene, net, world, det) { world.land = this; HMLA.land = this; this.vys = new Vysielace(scene, world); this.kostoly = new Kostoly(scene, world); this.priemysel = new Priemysel(scene, world);
@@ -313,7 +315,9 @@ export class Land {
   * objects(ch, tiles, segs, blds, mos = []) {
     let t0 = performance.now(); const dost = () => performance.now() - t0 > 1.5;
     const { cx, cz } = ch, ox = cx * C, oz = cz * C, r = rng(hash2(cx, cz) + 5), key = cx + ',' + cz; this.ch.set(key, ch); // aby fungovalo at()
-    const inC = (x, z) => x >= ox && x < ox + C && z >= oz && z < oz + C, T = [], nearT = (x, z, d) => { for (const s of segs) { if (s[6] === 2) continue; const dx = s[2] - s[0], dz = s[3] - s[1]; let k = ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9); k = k < 0 ? 0 : k > 1 ? 1 : k; if (Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z) < d) return true; } for (const b of blds) if (odBudovy(b, x, z) < 5) return true; for (const b of this.world.plochy) if (odBudovy(b, x, z) < 2) return true; return false; };
+    const inC = (x, z) => x >= ox && x < ox + C && z >= oz && z < oz + C, T = [], nearT = (x, z, d) => { // najprv lacná kontrola obdĺžnikom, presná vzdialenosť len pri blízkych koľajach a budovách
+      for (const s of segs) { if (s[6] === 2 || (s[0] < x ? s[2] < x - d && s[0] < x - d : s[0] > x + d && s[2] > x + d) || (s[1] < z ? s[3] < z - d && s[1] < z - d : s[1] > z + d && s[3] > z + d)) continue; const dx = s[2] - s[0], dz = s[3] - s[1]; let k = ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9); k = k < 0 ? 0 : k > 1 ? 1 : k; const a = s[0] + dx * k - x, b = s[1] + dz * k - z; if (a * a + b * b < d * d) return true; }
+      for (const b of blds) if (!daleko(b, x, z, 5) && odBudovy(b, x, z) < 5) return true; for (const b of this.world.plochy) if (!daleko(b, x, z, 2) && odBudovy(b, x, z) < 2) return true; return false; };
     // areály: laser z lietadla vidí ako strom aj žeriav, stoh panelov alebo dreva; strom tu smie byť, len ak porast potvrdí aj satelit
     const AR = tiles.flatMap((t) => (t.landuse || []).filter((f) => f.t === 3 && AREAL.has(f.c) && f.x1 > ox && f.x0 < ox + C && f.z1 > oz && f.z0 < oz + C)).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, R: f.r.map((g) => { const P = []; for (let i = 0; i + 1 < g.length; i += 2) P.push([g[i], g[i + 1]]); return P; }) }));
     const areal = (x, z) => AR.some((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && q.R.filter((P) => vnutri(P, x, z)).length % 2 === 1) && this.at(x, z)[3] < 100 && !strom(this.t, x, z);
@@ -495,10 +499,10 @@ export class Land {
   update(cam, center, sky, dt, plno = true) {
     this.oko = cam;
     SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value).multiplyScalar(Math.max(0, 1 - 1.06 * (sky.sivo || 0))); /* pod mrakmi sa slnko na vode neleskne */ SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
-    this.dtZ = (this.dtZ || 0) + dt; const zlava = plno && !this.fast && !this.stoji && this.pokial > 1200 && this.dtZ < 0.06; /* okolie je pripravené ďaleko dopredu: stačí ho prejsť asi 15-krát za sekundu */
+    this.dtZ = (this.dtZ || 0) + dt; const zlava = plno && !this.fast && (this.stoji ? !!this.todo : this.pokial > 1200) && this.dtZ < 0.06; /* okolie je pripravené ďaleko dopredu alebo vlak stojí: stačí ho prejsť asi 15-krát za sekundu */ this.podiel = dt < 0.03 ? Math.max(2.5, dt * 220) : Math.min(30, dt * 300); /* vlak stojí a okolie sa ešte dostavuje: na rýchlom počítači asi pätina snímky, na pomalom najviac tretina */
     if ((!plno || zlava) && !this.fast) {
-      if (this.pocka) return; if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } return;
-    } dt = this.dtZ; this.dtZ = 0; this.podiel = Math.max(5, Math.min(30, dt * 300)); /* vlak stojí a okolie sa ešte dostavuje: najviac asi 30 % času, aby obraz ostal plynulý aj na pomalom počítači */ this.vys.update(cam, this, dt); this.priemysel.update(cam, this, dt); this.kostoly.update(cam, this, dt);
+      if (this.pocka) return; if (this.stoji && this.todo) { this.dostavaj(this.podiel); return; } if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } return;
+    } dt = this.dtZ; this.dtZ = 0; this.vys.update(cam, this, dt); this.priemysel.update(cam, this, dt); this.kostoly.update(cam, this, dt);
     this.celky = this.range >= 1800 && !this.vrstvy; const R = Math.ceil(this.range / C) + (this.celky ? 5 : 1), cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
       const X = (cx + a + 0.5) * C, Y = (cz + b + 0.5) * C, d = Math.hypot(X - center.x, Y - center.z); if (this.mimo(cx + a, cz + b, d, center)) { if (d <= this.range + 100) hole = Math.min(hole, Math.max(0, d - 145)); continue; } const c = this.ch.get((cx + a) + ',' + (cz + b)), e = this.eff(X, Y, d), l = this.lodOf(e, c ? c.lod : -1);
@@ -510,7 +514,7 @@ export class Land {
     if (this.pribudli && !miss) { this.pribudli = 0; for (const c of this.ch.values()) for (const m of c.mv || []) if (this.mosty.profil(m[0]).ver !== m[1]) { c.zle = 1; break; } }
     if (!miss) { const S = [...this.ch.values()]; for (let i = 0; i < 3 && S.length; i++) { const c = S[(this.km = ((this.km || 0) + 1) % S.length)]; if (!c.zle && c.mv.some((m) => this.mosty.profil(m[0]).ver !== m[1])) c.zle = 1; } } // výšky sa mohli spresniť aj neskôr
     for (const c of this.ch.values()) if (c.zle && c.G.visible && !todo.some((q) => q[1] === c.cx && q[2] === c.cz)) todo.push([300, c.cx, c.cz, c.lod]);
-    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.lahky ? this.lahky : this.fast ? this.lim || 60 : this.pocka ? 0 : this.stoji ? this.podiel : dt < 0.09 && this.pokial > 700 ? this.davka() || 3 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = 0;
+    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.lahky ? this.lahky : this.fast ? this.lim || 60 : this.pocka ? 0 : this.stoji ? this.podiel : dt < 0.09 && this.pokial > 700 ? this.davka() || 3 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = this.made || 0; this.made = 0; this.todo = this.stoji ? todo : null; this.ti = 0;
     if (this.robCh && (!this.rozrob || this.fast || this.ch.get(this.robCh.key) !== this.robCh.ch)) this.nechaj();
     if (this.fast) this.rozrob = null; else if (this.rozrob && lim) { for (;;) { const q = this.rozrob.next(); if (q.done) { this.rozrob = null; if (q.value) made++; break; } if (performance.now() - t0 > lim) break; } }
     if (!this.rozrob && performance.now() - t0 < lim) for (const [, x, z, l] of todo) { if (this.fast) { if (this.build(x, z, l)) made++; if (performance.now() - t0 > lim) break; continue; } const c = this.ch.get(x + ',' + z); if (c && c.lod === l && !c.zle) continue; const it = this.stavaj(x, z, l); let q; do q = it.next(); while (!q.done && performance.now() - t0 < lim); if (!q.done) { this.rozrob = it; break; } if (q.value) made++; if (performance.now() - t0 > lim) break; }
@@ -523,11 +527,18 @@ export class Land {
     this.farUpdate(center.x, center.z); if ((this.pr = (this.pr || 0) + dt) > 10) { this.pr = 0; this.t.prune(center.x, center.z, 4.6); }
     if (made && this.blizko) { this.trees.last = null; this.blizko = false; }
   }
+  /** vlak stojí a okolie sa ešte dostavuje: medzi prechodmi okolia sa v každej snímke chvíľu stavajú ďalšie štvorce zo zoznamu */
+  dostavaj(lim) {
+    const t0 = performance.now(); for (;;) {
+      if (!this.rozrob) { const q = this.todo[this.ti++]; if (!q) return; const c = this.ch.get(q[1] + ',' + q[2]); if (c && c.lod === q[3] && !c.zle) continue; this.rozrob = this.stavaj(q[1], q[2], q[3]); }
+      else if (this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch) return; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (!q.done) return; this.rozrob = null; if (q.value) this.made = (this.made || 0) + 1; if (performance.now() - t0 > lim) return;
+    }
+  }
   /** krytie mapy OSM na teréne (editor) */
   osmKrytie(k) { SHARE.uOsmK.value = k; krytieMosta(k); }
   /** rozrobený štvorec sa nedokončí: medzitým zmizol z okolia, alebo ho treba hneď celý */
   nechaj() { const { key, ch } = this.robCh; this.robCh = this.rozrob = null; if (this.ch.get(key) === ch) ch.zle = true; else this.drop(ch); if (this.stary) this.drop(this.stary); this.stary = null; }
-  reset() { this.rozrob = this.robCh = null; if (this.spaj) this.spaj.reset(); if (this.stary) { this.drop(this.stary); this.stary = null; } for (const c of this.ch.values()) this.drop(c); this.ch.clear(); ZVONY.clear(); }
+  reset() { this.rozrob = this.robCh = this.todo = null; if (this.spaj) this.spaj.reset(); if (this.stary) { this.drop(this.stary); this.stary = null; } for (const c of this.ch.values()) this.drop(c); this.ch.clear(); ZVONY.clear(); }
   ready(center) { return this.miss === 0 || (this.miss < 12); }
 }
 
