@@ -12,7 +12,7 @@ foreach ( array( 'wp-admin/includes/upgrade.php' ) as $f ) {
 	@mkdir( dirname( ABSPATH . $f ), 0777, true );
 	file_put_contents( ABSPATH . $f, '<?php' );
 }
-$OPT = array( 'mytn_vycvik_nast' => array( 'zap' => 0, 'kolok' => 0 ) ); // zámok výcviku a kolok skúša vycvik.php
+$OPT = array( 'mytn_vycvik_nast' => array( 'zap' => 0, 'kolok' => 0, 'kolokv' => 0 ) ); // zámok výcviku a kolok skúša vycvik.php
 $META = array();
 $TR = array();
 class WP_Error { public $c, $m; function __construct( $c = '', $m = '', $d = null ) { $this->c = $c; $this->m = $m; } function get_error_message() { return $this->m; } }

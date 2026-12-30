@@ -47,7 +47,7 @@ $r = jazda(); over( 'jeden osobný vlak na kolok stačí', true, $eur() >= 66 );
 over( 'kolok so starou cenou neprejde', array( true, $pred ), array( is_string( v( array( 'akcia' => 'kolok', 'suma' => 50 ) ) ), $eur() ) );
 over( 'kolok stojí 66 € a platí sa raz', array( true, 'Kolok už máš zaplatený.', $pred - 66 ), array( v( array( 'akcia' => 'kolok', 'suma' => 66 ) )['kolok']['ma'], v( array( 'akcia' => 'kolok', 'suma' => 66 ) ), $eur() ) );
 $wpdb->query( 'DELETE FROM wp_mytn_misie' );
-over( 'výpravca má vlastný kolok', false, v( array( 'akcia' => 'stav', 'kurz' => 'v' ) )['kolok']['ma'] );
+over( 'výpravca má vlastný kolok za 77 €', array( 'eur' => 77, 'ma' => false ), v( array( 'akcia' => 'stav', 'kurz' => 'v' ) )['kolok'] );
 over( 'písomná a ústna', array( true, true ), array( test( 'pis' ), test( 'ust' ) ) );
 over( 'skúšobná jazda čaká na cvičné', 'Najprv dokonči cvičné jazdy.', v( array( 'akcia' => 'jazda' ) ) );
 for ( $i = 0; $i < 3; $i++ ) { $r = jazda(); if ( ! is_array( $r ) ) { over( 'cvičná jazda', 'hotová', $r ); } }

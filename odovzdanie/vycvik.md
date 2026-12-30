@@ -21,7 +21,7 @@ Pri prvom spustení sa zapne pre nových hráčov, tak rozhodol majiteľ 30. 12.
 - Dĺžku skutočného kurzu výpravcu sme nenašli, preto pri lekciách nie sú hodiny.
 
 ## Kolok
-Pred záverečnou skúškou sa platí kolok, predvolene 66 € (`MYTN_VY_KOLOK`, mení sa v administrácii pri výcviku, 0 = zadarmo). Platí sa zvlášť za rušňovodiča a výpravcu, v cene sú dva opravné pokusy. Po treťom neúspechu sa platí znova. Že opravné pokusy sú v cene, je naše čítanie zadania.
+Pred záverečnou skúškou sa platí kolok, predvolene 66 € za rušňovodiča a 77 € za výpravcu (`MYTN_VY_KOLOK`, `MYTN_VY_KOLOKV`, mení sa v administrácii pri výcviku, 0 = zadarmo). Platí sa zvlášť za rušňovodiča a výpravcu, v cene sú dva opravné pokusy. Po treťom neúspechu sa platí znova. Že opravné pokusy sú v cene, je naše čítanie zadania.
 
 ## Zdroje
 - Výpravca: vyhláška 351/2010 Z. z. § 14 až § 23, ponuka práce na úrade práce (upsvr.gov.sk), článok noviny.sk 425456 (niekoľko mesiacov zaškoľovania).

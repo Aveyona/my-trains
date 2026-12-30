@@ -20,6 +20,7 @@ const MYTN_VY_PISOMV  = array( 20, 1200000 ); // kurz výpravcu: otázok a ms v 
 const MYTN_VY_USTNA   = array( 3, 2 ); // situácií na ústnej skúške a koľko musí byť bez chyby
 const MYTN_VY_POKUSY  = 3; // prvý pokus a dva opravné, potom sa opakujú testy po kapitolách
 const MYTN_VY_PRAX    = array( 3, 60, 60 ); // splnených misií, bodov v každej a km spolu, kým smie na skúšobnú jazdu
+const MYTN_VY_KOLOKV  = 77; // € za skúšku výpravcu (určil majiteľ)
 const MYTN_VY_KOLOK   = 66; // € za záverečnú skúšku (určil majiteľ), mení sa v administrácii; platí na prvý pokus a dva opravné
 const MYTN_VY_JAZDA   = array( 10, 75 ); // skúšobná jazda: najmenej km a bodov
 const MYTN_VY_SLOVO   = 130; // ms na slovo, rýchlejšie sa časť nedá označiť za prečítanú
@@ -100,7 +101,12 @@ function mytn_vycvik_nast() {
 		$n = array( 'zap' => 1, 'stari' => 1, 'od' => mytn_vycvik_teraz(), 'vypr' => 1 );
 		update_option( 'mytn_vycvik_nast', $n, true );
 	}
-	return ( is_array( $n ) ? $n : array() ) + array( 'zap' => 0, 'stari' => 1, 'od' => 0, 'vypr' => 0, 'kolok' => MYTN_VY_KOLOK );
+	return ( is_array( $n ) ? $n : array() ) + array( 'zap' => 0, 'stari' => 1, 'od' => 0, 'vypr' => 0, 'kolok' => MYTN_VY_KOLOK, 'kolokv' => MYTN_VY_KOLOKV );
+}
+
+/** Kolok za záverečnú skúšku kurzu v €. */
+function mytn_vycvik_kolok( $kz ) {
+	return (int) mytn_vycvik_nast()[ 'v' === $kz ? 'kolokv' : 'kolok' ];
 }
 
 /** Čo znamená osvedčenie výpravcu pre Riadenie premávky (nastavenie vypr: 0 = nič, 1 = stačí namiesto XP, 2 = treba ho aj XP): 1 = môže hneď, -1 = nemôže, 0 = rozhodnú XP. */
@@ -385,7 +391,7 @@ function mytn_vycvik_prehlad( $uid, $s ) {
 	return array(
 		'kurz'  => $s['kz'],
 		'cv'    => (int) $s['cv'],
-		'kolok' => array( 'eur' => mytn_vycvik_nast()['kolok'], 'ma' => $s['kolok'] > 0 || $s['pis'] > 0 ),
+		'kolok' => array( 'eur' => mytn_vycvik_kolok( $s['kz'] ), 'ma' => $s['kolok'] > 0 || $s['pis'] > 0 ),
 		'pult'  => array( MYTN_PULT_ULOH, (int) ceil( MYTN_PULT_ULOH * MYTN_VY_PRAH ) ),
 		'pisom' => array( $pi, mytn_vycvik_cas( $s['kz'] ) / 60000, (int) ceil( $pi * MYTN_VY_PRAH ) ),
 		'kap'   => $L,
@@ -459,7 +465,7 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 		if ( $c || ( $zav && ! empty( $s[ $k ] ) ) ) {
 			return $zle( $c ? $c : 'Túto časť skúšky už máš.' );
 		}
-		if ( 'pis' === $k && ! $s['kolok'] && mytn_vycvik_nast()['kolok'] > 0 ) {
+		if ( 'pis' === $k && ! $s['kolok'] && mytn_vycvik_kolok( $kz ) > 0 ) {
 			return $zle( 'Najprv zaplať kolok za skúšku.' );
 		}
 		if ( in_array( $s['q']['k'] ?? '', array( 'pis', 'ust', 'pult' ), true ) ) { // opustená záverečná skúška je neúspešný pokus
@@ -477,7 +483,7 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 		return array( 'k' => $k, 'n' => $K[ $k ]['n'] ?? '', 'otazky' => $o, 'ms' => 'pis' === $k ? mytn_vycvik_cas( $kz ) : 0 );
 	}
 	if ( 'kolok' === $a ) {
-		$eur = mytn_vycvik_nast()['kolok'];
+		$eur = mytn_vycvik_kolok( $kz );
 		$c   = $s['ok'] ? 'Skúšku už máš za sebou.' : ( $s['kolok'] || $s['pis'] ? 'Kolok už máš zaplatený.' : mytn_vycvik_chyba_pred( $uid, $s, 'pis' ) );
 		if ( $c ) {
 			return $zle( $c );
@@ -532,7 +538,7 @@ add_action( 'admin_post_mytn_vycvik', function () {
 	check_admin_referer( 'mytn_vycvik' );
 	$n = mytn_vycvik_nast();
 	$z = empty( $_POST['zap'] ) ? 0 : 1;
-	update_option( 'mytn_vycvik_nast', array( 'zap' => $z, 'stari' => empty( $_POST['stari'] ) ? 0 : 1, 'od' => $z ? ( $n['zap'] ? $n['od'] : mytn_vycvik_teraz() ) : 0, 'vypr' => max( 0, min( 2, (int) ( $_POST['vypr'] ?? 0 ) ) ), 'kolok' => max( 0, min( 100000, (int) ( $_POST['kolok'] ?? MYTN_VY_KOLOK ) ) ) ), true );
+	update_option( 'mytn_vycvik_nast', array( 'zap' => $z, 'stari' => empty( $_POST['stari'] ) ? 0 : 1, 'od' => $z ? ( $n['zap'] ? $n['od'] : mytn_vycvik_teraz() ) : 0, 'vypr' => max( 0, min( 2, (int) ( $_POST['vypr'] ?? 0 ) ) ), 'kolok' => max( 0, min( 100000, (int) ( $_POST['kolok'] ?? MYTN_VY_KOLOK ) ) ), 'kolokv' => max( 0, min( 100000, (int) ( $_POST['kolokv'] ?? MYTN_VY_KOLOKV ) ) ) ), true );
 	wp_safe_redirect( admin_url( 'admin.php?page=my-trains&ulozene=1' ) );
 	exit;
 } );
@@ -553,7 +559,7 @@ function mytn_vycvik_form() {
 					<option value="<?php echo (int) $i; ?>"<?php selected( (int) $n['vypr'], $i ); ?>><?php echo esc_html( $t ); ?></option>
 				<?php endforeach; ?>
 			</select></label></p>
-			<p><label>Kolok za záverečnú skúšku <input type="number" name="kolok" min="0" max="100000" value="<?php echo (int) $n['kolok']; ?>" style="width:110px"> €</label><br><span class="description">Platí sa v herných peniazoch zvlášť za skúšku rušňovodiča a výpravcu. V cene sú dva opravné pokusy. Nula znamená zadarmo.</span></p>
+			<p><label>Kolok za skúšku rušňovodiča <input type="number" name="kolok" min="0" max="100000" value="<?php echo (int) $n['kolok']; ?>" style="width:110px"> €</label> <label>výpravcu <input type="number" name="kolokv" min="0" max="100000" value="<?php echo (int) $n['kolokv']; ?>" style="width:110px"> €</label><br><span class="description">Platí sa v herných peniazoch, za každý kurz zvlášť. V cene sú dva opravné pokusy. Nula znamená zadarmo.</span></p>
 			<p><button class="button button-primary">Uložiť</button></p>
 		</form>
 	</div>
