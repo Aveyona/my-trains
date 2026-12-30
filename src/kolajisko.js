@@ -7,7 +7,7 @@ export class KolajiskoHry {
   constructor(o) { Object.assign(this, { o, h: o.h, ine: new Map(), vsetky: new Map(), vyh: new Map(), obch: { mam: new Map(), presli: new Set(), ok: () => !!this.spoj() && this.jazdimAleboVidim(), posli: (id, r) => { const s = this.spoj(); if (s) s.posli({ k: 'obch', id, r }); } }, cakaju: new Map(), blok: null, ide: 1, posl: '', t: 0 }); }
   spoj() { const s = this.h.spojenie && this.h.spojenie(); return s && s.prihl ? s : null; }
   jazdim() { const { S, net } = this.h, V = this.h.vlak; return S.run && !S.sleduj && !S.havaria && (S.online || S.plne) && this.o.rezim === 'online' && !(this.o.cp && this.o.cp.zav) && !!V.H && V.P.every((p) => net.edges[p.e]); }
-  jazdimAleboVidim() { return this.o.rezim === 'online' || !!this.h.S.sleduj; }
+  jazdimAleboVidim() { return this.o.rezim === 'online' || !!this.h.S.sleduj || !!this.h.S.pohlad; }
   vypadok() { this.ine.clear(); this.vsetky.clear(); this.blok = null; this.ide = 1; this.posl = ''; this.kreslenie(); }
   sprava(d) {
     if (d.k === 'obch') { if (d.cele) this.obch.mam.clear(); for (const [id, r] of Object.entries(d.V)) { if (r) { const s = this.obch.mam.get(+id); if (!s || s.vyp !== r.vyp) this.obch.presli.delete(+id); this.obch.mam.set(+id, r); } else { this.obch.mam.delete(+id); this.obch.presli.delete(+id); } } if (this.o.plan) this.o.plan.zmenaKolaje(); return; }

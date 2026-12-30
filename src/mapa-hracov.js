@@ -18,7 +18,7 @@ const bezD = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
 export const HRACI = {
   /** zapne vzhľad mapy hráčov, volá sa pri každom prepnutí režimu */
   naHracov(on) {
-    this.map.classList.toggle('hraci', on); if (!on) { if (this.gt) this.gt.zavri(); return; }
+    this.map.classList.toggle('hraci', on); if (!on) { if (this.pohlad) this.pohlad.vloz(null); if (this.gt) this.gt.zavri(); return; }
     if (!this.hlH) { this.hlH = this.O('hl'); this.hlH.innerHTML = '<div class="mh-s"><input type="search" placeholder="Hľadať vlak, stanicu, hráča" aria-label="Hľadať vlak, stanicu alebo hráča" autocomplete="off"><div class="mh-n" hidden></div></div><div class="mh-fi" role="group" aria-label="Čo ukázať na mape"></div><button type="button" class="mh-vi" data-h="ukaz"></button><b class="mh-cas"></b>'; const I = this.hlH.querySelector('input'); I.oninput = () => { this.hlad = I.value; this.najdene(); }; this.hlH.addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) this.klikHl(b.dataset); }); this.gt = new GrafTrate(this); }
     if (!this.rel) { this.rel = new Image(); this.rel.onload = () => this.kresli(); this.rel.src = this.subor('relief.webp?v=' + REL.v); }
   },
@@ -45,6 +45,10 @@ export const HRACI = {
   xyH(lon, lat) { const q = this.plochaH(), z = this.zoom; return [q.x * z + (lon - X0) * q.s * z + this.px, q.y * z + (Y0 - lat) * KY * q.s * z + this.py]; },
   /** posunie mapu tak, aby bol bod v strede voľnej plochy */
   priblizNa(lon, lat, z) { this.zoom = Math.max(this.zoom, z); const [x, y] = this.xyH(lon, lat), q = this.plochaH(); this.px += q.sx - x; this.py += q.sy - y; },
+  /** po zmene veľkosti okna alebo otočení telefónu: vybraté do stredu, oddialená mapa celá */
+  naVyber() {
+    const z = this.zoom, h = this.hraci.find((q) => q.id === this.vyb), T = this.vybV && this.graf.vlak(this.vybV), s = this.st[this.vStan], p = h ? h.d : T ? this.graf.poloha(T) : s ? { x: s.lon / 1e7, y: s.lat / 1e7 } : null; this.px = this.py = 0; if (z > 1.5 && p) this.priblizNa(p.x, p.y, z); else this.zoom = 1;
+  },
   /** trate a hranica ako hotové cesty v jednotkách mapy, kreslia sa jedným príkazom */
   cestyH() { if (this.CH) return this.CH; const c = (L) => { const P = new Path2D(); for (const a of L) for (let i = 0; i < a.length; i += 2) { const x = a[i] - X0, y = (Y0 - a[i + 1]) * KY; if (i) P.lineTo(x, y); else P.moveTo(x, y); } return P; }, hr = c([this.hr]), von = new Path2D(); hr.closePath(); von.rect(-20, -20, 50, 50); von.addPath(hr); return (this.CH = { hr, von, t: [0, 1].map((k) => c(this.tr.filter((t) => (t.m > 1) === !!k).map((t) => t.p))) }); },
   kresliHracov(g, w, h) {
@@ -88,10 +92,15 @@ export const HRACI = {
   },
 
   // ---------------------------------------------------------------- panely
+  /** pozerať v 3D: keď ten istý vlak už beží v okienku, len sa zväčší, inak sa hra najprv uvoľní z okienka */
+  async pozriZ(k) {
+    const P = this.pohlad, id = +k.slice(1); if (P && P.male && P.je === k && !P.bezi) return P.zvacsi();
+    try { if (P) { const z = await P.pusti(); if (z) P.zmenene = 1; } if (k[0] === 'h') await this.sledujHraca(id); else await this.sledujVlak(id); if (P && this.map.hidden) P.zmenene = 0; } catch (x) { this.h.toast(this.h.esc(x.message), 'bad'); } finally { if (P) P.zamok = 0; }
+  },
   /** kto riadi premávku: [{ id, meno, st }], st = riadená stanica alebo -1 */
   vypravcoviaH() { return this.vyp && this.vyp.length ? this.vyp.map((v) => ({ ...v })) : this.dispecer ? [{ id: this.dispecer.id, meno: this.dispecer.meno, st: -1 }] : []; },
   zoznamHracov(B, e) {
-    if (!B.querySelector('.mh-k')) B.innerHTML = '<div class="mh-l"></div><div class="mh-r"></div><div class="mh-k"><div class="mh-f"></div><div class="mh-i"></div></div>'; const q = (s) => B.querySelector(s), daj = (el, H) => { if (el.hs === H) return false; el.hs = H; const y = el.scrollTop; el.innerHTML = H; el.scrollTop = y; return true; }, t = Date.now(), G = this.graf;
+    if (!B.querySelector('.mh-k')) B.innerHTML = '<div class="mh-l"></div><div class="mh-r"></div><div class="mh-k"><div class="mh-f"><div class="mh-fo"></div></div><div class="mh-i"></div></div>'; if (this.pohlad && this.pohlad.miesto !== B.querySelector('.mh-f')) { this.pohlad.vloz(B.querySelector('.mh-f')); if (!B.posun) { B.posun = 1; B.addEventListener('scroll', () => { if (this.pohlad.male) this.pohlad.umiestni(); }); } } const q = (s) => B.querySelector(s), daj = (el, H) => { if (el.hs === H) return false; el.hs = H; const y = el.scrollTop; el.innerHTML = H; el.scrollTop = y; return true; }, t = Date.now(), G = this.graf;
     if (G && this.m && !this.vybV && !this.vyb && this.vStan < 0 && !this.hUvod) { this.hUvod = 1; const c = this.cp && this.cp.gvd, s = this.st[this.h.sel.st]; if (this.hraci.some((x) => x.id === this.cfg.id)) this.vyb = this.cfg.id; else if (!c && s) { let m = 1e9; for (const T of G.dnes(t)) { const p = G.poloha(T, t); if (!p) continue; const d = Math.hypot((p.x - s.lon / 1e7) * 0.66, p.y - s.lat / 1e7); if (d < m) { m = d; this.vybV = T.id; } } } }
     const N = this.pocH || { o: 0, r: 0, n: 0, m: 0 }, H = this.hlH; daj(H.querySelector('.mh-fi'), [['o', 'Osobné'], ['r', 'Rýchliky'], ['n', 'Nákladné'], ['m', 'Meškajú']].map(([f, n]) => `<button type="button" data-h="filt" data-f="${f}" aria-pressed="${this.filt === f}"><u class="f-${f}"></u>${n} <b>${N[f]}</b></button>`).join('')); const vi = H.querySelector('.mh-vi'); vi.setAttribute('aria-pressed', String(!!this.ukaz)); daj(vi, `<u></u>${this.ukaz ? 'Ostatní ma na mape vidia' : 'Na mape ma nevidno'}`); H.querySelector('.mh-cas').textContent = hm(t); this.O('stav').textContent = this.chyba || '';
     const hav = (this.hav || []).filter((x) => x.koniec > t).map((x) => `<div class="mh-ha"><b>Havária: ${e([...x.hraci.map((u) => u.cislo), ...(x.ai ? [x.ai.cislo] : [])].join(' a '))}</b><small>${x.stanica >= 0 ? 'pri stanici ' + e(this.meno(x.stanica)) + ', ' : ''}${x.prace ? 'odpratáva sa, hotové práce ' + x.prace + ' z 3' : 'trať je zablokovaná, treba servisný vlak'}<br>${x.verdikt ? e(x.verdikt) : 'Vyšetruje sa…'}</small></div>`).join('');
@@ -99,12 +108,12 @@ export const HRACI = {
     const U = new Map(); for (const u of this.h.historia().slice().reverse()) { const o = U.get(u.text); if (o) o.n++; else U.set(u.text, { u, n: 1 }); } const UL = [...U.values()], ud = UL.slice(0, this.histV ? 60 : 3).map(({ u, n }) => `<button type="button" class="mh-ud${u.x && this.udOn === u.x + ',' + u.y ? ' on' : ''}" ${u.x ? `data-a="udal" data-xy="${u.x},${u.y}"` : 'disabled'}><b>${this.casU(u.t)}</b> ${e(u.text)}${n > 1 ? ` <b>${n}×</b>` : ''}</button>`).join('');
     daj(q('.mh-l'), `${hav}<h3>Hráči (${this.hraci.length})</h3>${hr || '<p>Teraz nehrá nikto iný.</p>'}${this.porHtml(e)}${UL.length ? `<h3>Čo sa stalo na trati</h3>${ud}${UL.length > 3 ? `<button type="button" class="mh-ud viac" data-a="histv">${this.histV ? 'Ukázať menej' : 'Ukázať viac (' + UL.length + ')'}</button>` : ''}` : ''}`);
     const V = this.vypravcoviaH(), volno = this.h.riadZam && this.h.riadZam(); daj(q('.mh-r'), `<h3>Kto riadi premávku</h3>${V.map((v) => `<div class="mh-vy"><span><i class="${v.st >= 0 ? 'st' : ''}"></i>${v.st >= 0 ? e(kratko(this.meno(v.st))) : 'Celé Slovensko'}</span><b>${e(v.id === this.cfg.id ? 'Ty' : v.meno)}</b></div>`).join('')}<div class="mh-vy sl"><span>${V.length ? 'Ostatné stanice' : 'Celé Slovensko'}</span><span>automatika podľa poriadku</span></div>${V.length ? '' : `<p>${volno ? e(volno) : 'Riadiť môžeš ty: v menu Hrať vyber Riadenie premávky.'}</p>`}`);
-    const I = q('.mh-i'), old = I.querySelector('.mh-tr'), sl = old ? old.scrollLeft : 0, kl = (this.vybV ? 'v' + this.vybV : this.vyb ? 'h' + this.vyb : 's' + this.vStan), zm = daj(I, this.kartaH(e, t)); this.fotoH(q('.mh-f'), e); if (zm) { const n = I.querySelector('.mh-tr'); if (n) { const tu = n.querySelector('.tu'); n.scrollLeft = this.hKl === kl ? sl : tu ? tu.offsetLeft - n.clientWidth * 0.4 : 0; } this.hKl = kl; }
+    const I = q('.mh-i'), old = I.querySelector('.mh-tr'), sl = old ? old.scrollLeft : 0, kl = (this.vybV ? 'v' + this.vybV : this.vyb ? 'h' + this.vyb : 's' + this.vStan), zm = daj(I, this.kartaH(e, t)); this.fotoH(q('.mh-fo'), e); if (zm) { const n = I.querySelector('.mh-tr'); if (n) { const tu = n.querySelector('.tu'); n.scrollLeft = this.hKl === kl ? sl : tu ? tu.offsetLeft - n.clientWidth * 0.4 : 0; } this.hKl = kl; }
   },
-  /** súprava vybraného vlaku v malých obrázkoch z depa; miesto má pre seba živý pohľad, keď je zapnutý */
+  /** súprava vybraného vlaku v malých obrázkoch z depa; prekryje ju živý pohľad (src/riad-pohlad.js), keď je zapnutý */
   fotoH(E, e) {
-    if (E.dataset.zive) return; const T = this.vybV && this.graf && this.graf.vlak(this.vybV), h = this.hraci.find((x) => x.id === this.vyb); let L = [], n = ''; if (T) { const s = this.h.ai.zlozenie(T); L = [['r', s.rus], ...s.voz.map((v) => ['v', v])]; n = 'Rušeň ' + s.rus + (s.voz.length ? ', vozne: ' + s.voz.length : ''); } else if (h) { L = [['r', h.d.rus], ...(h.d.voz || []).map((v) => ['v', v])]; n = 'Rušeň ' + h.d.rus + (h.d.voz && h.d.voz.length ? ', vozne: ' + h.d.voz.length : ''); }
-    E.parentNode.classList.toggle('bez', !n);
+    const T = this.vybV && this.graf && this.graf.vlak(this.vybV), h = this.hraci.find((x) => x.id === this.vyb); let L = [], n = ''; if (T) { const s = this.h.ai.zlozenie(T); L = [['r', s.rus], ...s.voz.map((v) => ['v', v])]; n = 'Rušeň ' + s.rus + (s.voz.length ? ', vozne: ' + s.voz.length : ''); } else if (h) { L = [['r', h.d.rus], ...(h.d.voz || []).map((v) => ['v', v])]; n = 'Rušeň ' + h.d.rus + (h.d.voz && h.d.voz.length ? ', vozne: ' + h.d.voz.length : ''); }
+    E.closest('.mh-k').classList.toggle('bez', !n && !(this.vStan >= 0 && !(this.h.S.run && !this.h.S.sleduj)));
     const ob = ([k, id]) => { const J = k === 'v' && /^R\d/.test(id) ? ['r', id.slice(1)] : [k, String(id)], i = NAHLADY[J[0]].indexOf(J[1]); return i < 0 ? '' : `<i class="mh-ob" style="background-image:url(${this.subor(`nahlady-${J[0]}.webp`)}?ver=${e((/ver=([^&]+)/.exec(this.cfg.mapa) || [0, 1])[1])});background-position:${-76 * (i % 10)}px ${-45 * Math.floor(i / 10)}px"></i>`; }, H = n ? `<div class="mh-su">${L.slice(0, 16).map(ob).join('')}</div><p>${e(n)}</p>` : `<p>${this.vStan >= 0 ? e(this.meno(this.vStan)) : 'Ťukni na vlak, hráča alebo stanicu.'}</p>`; if (E.hs !== H) { E.hs = H; E.innerHTML = H; }
   },
   kartaH(e, t) {
