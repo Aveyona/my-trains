@@ -215,7 +215,7 @@ import { nabite } from './fanusikovia-ulohy.js';
 import { maFarmuDvaja, FarmaMisia, farmaZmena } from './farmy-misia.js';
 import { bezPrekazok, obtiaznost } from './obtiaznost.js';
 import { navodPrekazky } from './navod-prekazky.js';
-import { vpredu } from './navod.js';
+import { kotula, vpredu } from './navod.js';
 import { cielMisie } from './ciel-misie.js';
 import { Bdelost } from './bdelost.js';
 import { dlzka, vCeste } from './zaciatok.js';
@@ -747,7 +747,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     app.classList.toggle('mt-online', !!S.online); if (dot) dot.krok();
     const kmh = Math.abs(S.v) * 3.6; set('v', String(Math.round(kmh))); set('lim', String(I.lim)); set('nl2', I.nl ? 'o ' + dist(I.nl.d) + ' bude ' + I.nl.v + ' km/h' : ''); K.v.parentNode.classList.toggle('bad', kmh > I.lim + 3);
     set('st', I.ciel ? net.stations[I.ciel.st].name : I.st ? net.stations[I.st.i].name : I.end !== null ? 'Koniec koľaje' : '–'); set('tb', turbo() ? 'Šinkanzen 666' : ''); set('zk', S.zla ? 'Nesprávna koľaj' : napSlovo()); set('kn', I.kn && I.kn.d < 1200 && vlak.vezie ? 'Koniec nástupišťa o ' + dist(I.kn.d) : ''); set('sd', I.ciel ? (I.ciel.za ? 'cieľ je za tebou' : 'cieľ misie') : I.st ? dist(Math.max(0, I.st.d)) : I.end !== null ? dist(I.end) : '');
-    set('cas', [clock(), pocasie.popis(), pocasie.slovo()].filter(Boolean).join(' · ')); set('vpred', ai.pred ? (ai.pred.vrak ? 'Havária na trati' : ai.pred.oproti ? 'Oproti ide ' + ai.pred.cislo : 'Pred tebou ' + ai.pred.cislo) + ', ' + dist(ai.pred.d) : ''); K.vpred.classList.toggle('bad', !!ai.pred && (ai.pred.oproti || ai.pred.d < 60 + S.v * S.v * 0.9)); { const q = S.run && navest.text(); const pr = q && q[2] === 'stoj' && S.online && online && online.cp ? online.praca.dovod(online.cp) : ''; set('nav', q ? q[0] + ' o ' + dist(q[1]) + (pr ? ', ' + pr : '') : ''); K.nav.dataset.s = q ? q[2] : ''; }
+    set('cas', [clock(), pocasie.popis(), pocasie.slovo()].filter(Boolean).join(' · ')); set('vpred', ai.pred ? (ai.pred.vrak ? 'Havária na trati' : kotula(S) ? 'Za tebou ' + ai.pred.cislo : ai.pred.oproti ? 'Oproti ide ' + ai.pred.cislo : 'Pred tebou ' + ai.pred.cislo) + ', ' + dist(ai.pred.d) : ''); K.vpred.classList.toggle('bad', !!ai.pred && (ai.pred.oproti || ai.pred.d < 60 + S.v * S.v * 0.9)); { const q = S.run && navest.text(); const pr = q && q[2] === 'stoj' && S.online && online && online.cp ? online.praca.dovod(online.cp) : ''; set('nav', q ? q[0] + ' o ' + dist(q[1]) + (pr ? ', ' + pr : '') : ''); K.nav.dataset.s = q ? q[2] : ''; }
 set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length - 1]].name : '');
   }
 
