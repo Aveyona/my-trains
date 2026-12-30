@@ -196,7 +196,7 @@ export class BalikTrate {
   }
   von(k) { if (k.b) k.b.uber(k); else k.l.uber(k); }
   pridaj(g) {
-    const L = g.userData.lamps || [], P = [g.userData.sleepers, g.userData.wire].filter(Boolean), q = { K: [], O: [], P: P.map((o) => ({ o, k: null })) }; for (const o of g.children) { if (P.includes(o)) continue; const noc = L.includes(o); if (!noc && !o.visible) continue; const k = this.vezmi(o, noc); if (!k) continue; q.K.push(k); q.O.push(o); o.visible = false; if (noc) o.vBaliku = true; } this.G.set(g, q);
+    const L = g.userData.lamps || [], P = [g.userData.sleepers, g.userData.podvalyUz, g.userData.zuby, g.userData.wire].filter(Boolean), q = { K: [], O: [], P: P.map((o) => ({ o, k: null })) }; for (const o of g.children) { if (P.includes(o)) continue; const noc = L.includes(o); if (!noc && !o.visible) continue; const k = this.vezmi(o, noc); if (!k) continue; q.K.push(k); q.O.push(o); o.visible = false; if (noc) o.vBaliku = true; } this.G.set(g, q);
   }
   /** podvaly a trolej sa kreslia len do určitej vzdialenosti */
   zblizka(p) { const { o } = p; if (o.blizko && !p.k) { p.k = this.vezmi(o, false); if (p.k) { o.vBaliku = true; o.visible = false; } } else if (!o.blizko && p.k) { this.von(p.k); p.k = null; o.vBaliku = false; } }

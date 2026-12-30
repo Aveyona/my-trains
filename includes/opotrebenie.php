@@ -29,8 +29,9 @@ function mytn_op( $r ) {
 /** Ceny opravy jednotlivých častí v eurách, 0 = nie je čo opravovať. */
 function mytn_oprava_casti( $r ) {
 	$c = array();
+	$k = empty( $r->poz ) ? ( function_exists( 'mytn_poz_opravy' ) ? mytn_poz_opravy( (int) ( $r->user_id ?? 0 ) ) : 1 ) : MYTN_POZICANE; // vlastná hala a sklad opravy zlacnia (includes/pozemky.php)
 	foreach ( mytn_op( $r ) as $i => $v ) {
-		$e   = $r->cena * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * ( empty( $r->poz ) ? 1 : MYTN_POZICANE );
+		$e   = $r->cena * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * $k;
 		$c[] = $e > 0 ? max( 1, (int) round( $e ) ) : 0;
 	}
 	return $c;
@@ -233,7 +234,7 @@ function mytn_servisak( $uid, $in, $now ) {
 	} else {
 		mytn_pozicane_uloz( $uid, $P );
 	}
-	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d) WHERE user_id = %d", MYTN_SERVISAK, $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_z_uctu( $uid, MYTN_SERVISAK, 'oprava', 'Oprava na trati' );
 	return array( 'ok' => 1, 'eur' => MYTN_SERVISAK, 'vozidlo' => mytn_vozidlo_von( $r ), 'profil' => mytn_profil( $uid ) );
 }
 
@@ -244,7 +245,7 @@ function mytn_odtah( $uid, $now ) {
 		return array( 'eur' => 0 );
 	}
 	update_user_meta( $uid, 'mytn_odtah', $now );
-	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d) WHERE user_id = %d", MYTN_ODTAH, $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_z_uctu( $uid, MYTN_ODTAH, 'oprava', 'Odtiahnutie do depa' );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'zrusena', koniec = %d WHERE user_id = %d AND stav = 'ide'", $now, $uid ) ); // phpcs:ignore WordPress.DB
 	return array( 'eur' => MYTN_ODTAH, 'profil' => mytn_profil( $uid ) );
 }
@@ -281,7 +282,7 @@ function mytn_oprav( $uid, $kod, $cena, $len = null, $co = null ) {
 	if ( $cena !== $e ) {
 		return mytn_garaz_chyba( 'Oprava stojí ' . number_format( $e, 0, ',', ' ' ) . ' €. Potvrď ju znova.', 409 );
 	}
-	if ( ! mytn_zaplat( $uid, $e ) ) {
+	if ( ! mytn_zaplat( $uid, $e, 'oprava', 'Oprava vozidiel' ) ) {
 		return mytn_garaz_chyba( 'Na účte nemáš dosť peňazí.', 409 );
 	}
 	$poz = false;

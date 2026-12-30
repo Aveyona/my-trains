@@ -1,8 +1,11 @@
 // Preukaz rušňovodiča: stav trestov, žiadosť o vrátenie preukazu alebo zrušenie zákazu a správy od správcu. Pravidlá a údaje má server (includes/rusnovodici.php).
 // Stav príde v profile hráča: tresty = { b, s, zk: { do, dovod } zákaz online, pp: { do | n, z, s } priepustka, vy: { do } výnimka, zi: žiadosť čaká, sp: neprečítané správy }.
+import { suma } from './misie.js';
 const doKedy = (t) => { const d = new Date(t); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const jazd = (n) => (n === 1 ? '1 jazda' : n < 5 ? n + ' jazdy' : n + ' jázd');
-const NAZOV = { odomkni: 'Preukaz', schval: 'Žiadosť', zamietni: 'Žiadosť', ziadost: 'Žiadosť', priepustka: 'Priepustka', priepkoniec: 'Priepustka', vynimka: 'Výnimka', vynkoniec: 'Výnimka', body: 'Trestné body', zakaz: 'Zákaz', zakkoniec: 'Zákaz', varovanie: 'Varovanie', pokuta: 'Pokuta', odmena: 'Odmena', nehoda: 'Nehoda' };
+const NAZOV = { odomkni: 'Preukaz', schval: 'Žiadosť', zamietni: 'Žiadosť', ziadost: 'Žiadosť', priepustka: 'Priepustka', priepkoniec: 'Priepustka', vynimka: 'Výnimka', vynkoniec: 'Výnimka', body: 'Trestné body', zakaz: 'Zákaz', zakkoniec: 'Zákaz', varovanie: 'Varovanie', pokuta: 'Pokuta', odmena: 'Peniaze na účet', nehoda: 'Nehoda', uvitanie: 'Na uvítanie', majetok: 'Moje stavby' };
+const PENIAZE = { odmena: 1, uvitanie: 1, majetok: 1 }; // správy, ktoré majú vlastné okno; majetok sú zásahy správcu do stavieb
+const KAM = [['depo', 'Depo'], ['n_vycvik', 'Výcvik'], ['mdepo', 'Moje stavby']]; // kde sa dajú peniaze minúť: data-m tlačidla v hlavnom menu
 
 /** platný zákaz jazdy online z profilu alebo null */
 export const zakazOnline = (p) => { const z = p && p.tresty && p.tresty.zk; return z && z.do > Date.now() ? z : null; };
@@ -21,7 +24,7 @@ export class Rusnovodic {
   constructor(h) {
     this.h = h; this.sp = 0; if (!h.hrac) return; this.url = (h.hrac.kartaUrl || '').replace(/karta(?=$|[?&])/, 'rusnovodic');
     const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-rv'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Preukaz rušňovodiča'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild;
-    E.addEventListener('click', (e) => { if (e.target === E || e.target.closest('[data-x]')) this.zavri(); }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.zavri(); });
+    E.addEventListener('click', (e) => { const k = e.target.closest('[data-kam]'); if (k) { this.zavri(); const b = h.app.querySelector(`nav [data-m="${k.dataset.kam}"]`); if (b) b.click(); return; } if (e.target === E || e.target.closest('[data-x]')) this.zavri(); }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.zavri(); });
     E.addEventListener('submit', (e) => { e.preventDefault(); this.poziadaj(); }); h.app.addEventListener('click', (e) => { if (e.target.closest('[data-rv]')) { e.stopPropagation(); this.otvor(); } }, true);
     const t = this.tresty; this.sp = t.sp || 0; if (this.sp) setTimeout(() => this.ohlas(), 1500);
   }
@@ -30,7 +33,10 @@ export class Rusnovodic {
   get zakaz() { return this.h.hrac ? zakazOnline(this.h.hrac.profil) : null; }
   /** pred výberom jazdy online a riadením premávky: true = zákaz platí a hráčovi sa ukázalo okno */
   stoj() { if (!this.zakaz) return false; this.otvor(); return true; }
-  ohlas() { if (this.h.jazdi()) this.h.toast('<b>Máš správu od správy dráhy.</b> Prečítaš si ju v menu po jazde.'); else this.otvor(); }
+  async ohlas() {
+    if (!this.h.jazdi()) { this.otvor(); return; } let s = null; try { s = (await this.api({ akcia: 'stav' })).spravy.find((q) => q.kto !== 'ja' && q.co !== 'nehoda'); } catch (e) { /* ostane všeobecný oznam */ }
+    if (s && PENIAZE[s.co]) this.h.toast(`<b>${this.h.esc(s.text)}</b>${s.dovod ? ' ' + this.h.esc(s.dovod) : ''}`); else this.h.toast('<b>Máš správu od správy dráhy.</b> Prečítaš si ju v menu po jazde.');
+  }
   /** odpoveď pravidelnej synchronizácie: rv = { sp, zk } */
   async sync(rv) {
     if (!rv || !this.h.hrac) return; const nove = rv.sp > this.sp, zk = rv.zk > Date.now() && !this.zakaz; this.sp = rv.sp; if (!nove && !zk) return;
@@ -54,7 +60,7 @@ export class Rusnovodic {
     const e = this.h.esc, t = this.tresty, z = this.zakaz, q = this.d.ziadost, poz = t.s > Date.now() ? t.s : 0, stoji = z || poz || (t.pp && t.pp.s > Date.now()), caka = q && q.stav === 'caka';
     const stav = z ? `<div class="rv-st zle"><b>Zákaz jazdy online do ${doKedy(z.do)}</b><p>Dôvod: ${e(z.dovod)}.</p><p>Voľná jazda bez pripojenia ti ostáva.</p></div>` : poz ? `<div class="rv-st zle"><b>Preukaz pozastavený do ${doKedy(poz)}</b><p>Dovtedy môžeš viesť osobné vlaky, opravovať trať a jazdiť voľne.</p></div>` : t.pp ? `<div class="rv-st ok"><b>Priepustka ${t.pp.do ? 'do ' + doKedy(t.pp.do) : 'na jazdy, ostáva ' + t.pp.n + ' z ' + t.pp.z}</b><p>Môžeš viesť všetky vlaky. Ďalšia zavinená nehoda ju zruší.</p></div>` : `<div class="rv-st ok"><b>Preukaz je platný</b>${t.vy ? '<p>Máš výnimku' + (t.vy.do ? ' do ' + doKedy(t.vy.do) : '') + ', hra ti ho nepozastaví.</p>' : ''}</div>`;
     const zi = caka ? `<h3>Tvoja žiadosť</h3><div class="rv-st"><b>Čaká na odpoveď</b><p>${e(q.text)}</p></div>` : (q && q.stav !== 'koniec' ? `<h3>Tvoja žiadosť</h3><div class="rv-st ${q.stav === 'ano' ? 'ok' : 'zle'}"><b>${q.stav === 'ano' ? 'Schválená' : 'Zamietnutá'}</b>${q.odp ? `<p>${e(q.odp)}</p>` : ''}</div>` : '') + (z || poz ? `<form><h3>${z ? 'Požiadať o zrušenie zákazu' : 'Požiadať o vrátenie preukazu'}</h3><textarea maxlength="500" rows="3" aria-label="Dôvod žiadosti" placeholder="Čo sa stalo a prečo ti ho máme vrátiť?"></textarea><p class="rv-ch" role="alert"></p><button class="main">Poslať žiadosť</button></form>` : '');
-    const S = this.d.spravy; this.K.innerHTML = `<h2>Preukaz rušňovodiča</h2>${stav}<p>Trestné body: ${t.b || 0} z 12</p>${stoji || q ? zi : ''}${S.length ? `<h3>Správy a história</h3><ul>${S.map((r) => `<li class="${this.nove.has(r.id) ? 'nova' : ''}"><b>${NAZOV[r.co] || 'Správa'}</b><small>${doKedy(r.cas)}${this.nove.has(r.id) ? ', nová' : ''}</small><p>${e(r.text)}</p>${r.dovod ? `<p class="rv-d">${r.kto === 'ja' ? 'Napísal si' : r.co === 'zakaz' ? 'Dôvod' : 'Odkaz'}: ${e(r.dovod)}</p>` : ''}</li>`).join('')}</ul>` : ''}<div class="go"><button type="button" data-x>Zavrieť</button></div>`; this.K.scrollTop = 0; const T = this.K.querySelector('textarea') || this.K.querySelector('[data-x]'); T.focus({ preventScroll: true });
+    const S = this.d.spravy, P = S.filter((r) => this.nove.has(r.id) && PENIAZE[r.co]), len = P.length && P.length === this.nove.size; this.K.innerHTML = `<h2>${len ? (P.some((r) => r.co !== 'majetok') ? 'Peniaze na účet' : 'Moje stavby') : 'Preukaz rušňovodiča'}</h2>${P.map((r) => `<div class="rv-st${r.co === 'majetok' ? '' : ' ok'}"><b>${e(r.text)}</b>${r.dovod ? `<p>${e(r.dovod)}</p>` : ''}</div>`).join('')}${len ? `<p>Na účte máš ${suma(this.h.hrac.profil.peniaze)}. Minúť ich môžeš v depe na vozidlá a opravy, na výcviku alebo v Mojich stavbách na vlastné depo.</p>` : `${stav}<p>Trestné body: ${t.b || 0} z 12</p>${stoji || q ? zi : ''}`}${!len && S.length ? `<h3>Správy a história</h3><ul>${S.map((r) => `<li class="${this.nove.has(r.id) ? 'nova' : ''}"><b>${NAZOV[r.co] || 'Správa'}</b><small>${doKedy(r.cas)}${this.nove.has(r.id) ? ', nová' : ''}</small><p>${e(r.text)}</p>${r.dovod ? `<p class="rv-d">${r.kto === 'ja' ? 'Napísal si' : r.co === 'zakaz' ? 'Dôvod' : 'Odkaz'}: ${e(r.dovod)}</p>` : ''}</li>`).join('')}</ul>` : ''}<div class="go">${len ? KAM.map(([k, n]) => `<button type="button" data-kam="${k}">${n}</button>`).join('') : ''}<button type="button" data-x>Zavrieť</button></div>`; this.K.scrollTop = 0; const T = this.K.querySelector('textarea') || this.K.querySelector('[data-x]'); T.focus({ preventScroll: true });
   }
   zavri() { this.el.hidden = true; }
 }

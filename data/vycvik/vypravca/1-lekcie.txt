@@ -71,6 +71,7 @@ Miesto, kde sa koľaje zbiehajú do výhybiek, sa volá zhlavie. Stanica má spr
 - Odchodové návestidlo stojí na konci koľaje a púšťa vlak na trať. Má písmeno a číslo koľaje, napríklad L3 pri tretej koľaji.
 - Zriaďovacie návestidlo platí pre posun.
 Písmeno povie smer, číslo povie koľaj. Vlak, ktorý ide v smere L, odchádza z tretej koľaje na návestidlo L3.
+% stanica | Vymyslená stanica s tromi koľajami.
 ## Farby na pulte
 - Sivá: voľná koľaj.
 - Zelená: postavená cesta.
@@ -139,6 +140,7 @@ Na modernom pulte sa cesta stavia dvomi krokmi. Najprv ukážeš, odkiaľ vlak i
 - Vchod: od vchodového návestidla na koľaj v stanici.
 - Odchod: od odchodového návestidla na trať.
 - Prechod: vchodová aj odchodová cesta naraz. Vlak nemusí zastaviť.
+% cesta | Postavená vchodová cesta do odbočky.
 ## Uzamknutá výhybka
 Výhybka v postavenej ceste sa prestaviť nedá. Nedá sa prestaviť ani vtedy, keď na nej stojí vlak. Pohyb jazykov pod vlakom by ho vykoľajil. Preto sa cesta najprv zruší a až potom sa stavia iná.
 ## Zrušenie cesty
@@ -197,6 +199,7 @@ Na obsadenú koľaj sa vlak bežne nepúšťa. Ak musí vojsť, napríklad aby s
 zdroj: Vyhláška 351/2010 Z. z., § 15, § 16 a § 20.
 ## Úseky a oddiely
 Trať medzi stanicami sa delí na priestorové oddiely. V jednom oddiele smie byť len jeden vlak. Druhý vlak smie ísť za ním, až keď je oddiel voľný. Preto vlaky do seba zozadu nenarazia, aj keď rušňovodič vlak pred sebou nevidí.
+% oddiely | Druhý vlak smie len do voľného oddielu.
 ## Jednokoľajná trať
 Na jednej koľaji jazdia vlaky oboma smermi. Nikdy na ňu nesmú vojsť dva vlaky proti sebe. Výpravcovia susedných staníc sa preto dohodnú, kto smie vlak poslať. Tomu sa hovorí traťový súhlas. Kto súhlas nemá, nemôže postaviť odchod na trať.
 ## Dvojkoľajná trať
@@ -250,8 +253,10 @@ Rýchly vlak dobehne pomalý. Pred odchodom si porovnaj, kedy príde pomalý do 
 zdroj: Vyhláška 351/2010 Z. z., § 20, § 22 a § 23.
 ## Križovanie
 Na jednokoľajnej trati sa protiidúce vlaky minú len v stanici. Hovorí sa tomu križovanie. Prvý vlak príde na jednu koľaj a čaká. Druhý príde na inú. Keď sú oba celé v stanici a trať je voľná, môžu ísť ďalej.
+% krizovanie | Križovanie dvoch vlakov na jednokoľajnej trati.
 ## Predchádzanie
 Pri predchádzaní rýchlejší vlak obíde pomalší. Pomalší ide do stanice na vedľajšiu koľaj a počká. Rýchlejší prejde po hlavnej koľaji.
+% predbeh | Predchádzanie v stanici.
 ## Kto má prednosť
 - Najprv súrne pomocné vlaky a mimoriadne vlaky vo všeobecnom záujme.
 - Potom spravidla vlaky s cestujúcimi pred nákladnými.

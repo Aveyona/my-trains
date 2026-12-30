@@ -40,7 +40,7 @@ export class Ludia {
   fix(P, ph) { while (this.pa.length * 3 < this.b.p.length * 4) this.pa.push(P.x, P.y, P.z, ph); }
   /** sediaci: x, z = stred sedadla, F = podlaha, ry = natočenie (0 = pozerá smerom −z), co = činnosť */
   sedi(x, F, z, ry, co, vz) {
-    const { b, r } = this, o = vz || vzhlad(r), k = o.m, M = new THREE.Matrix4().makeRotationY(ry + (r() - 0.5) * 0.12).scale(new THREE.Vector3(k, k, k)).setPosition(x, F + 0.47 * (1 - k), z), n = 0.05 + r() * 0.06; this.vz.push(o); co = co || ['nic', 'mobil', 'kniha', 'nic', 'mobil', 'notes', 'kava'][r() * 7 | 0]; this.n++;
+    const { b, r } = this, o = vz || vzhlad(r), k = o.m, M = new THREE.Matrix4().makeRotationY(ry + (r() - 0.5) * 0.12).scale(new THREE.Vector3(k, k, k)).setPosition(x, F + 0.47 * (1 - k), z), n = 0.05 + r() * 0.06; this.vz.push(o); co = co || ['nic', 'mobil', 'kniha', 'nic', 'mobil', 'notes', 'kava'][r() * 7 | 0]; if (!vz) o.co = co; this.n++;
     tvar(b, M, [[0.5, 0.09, 0.1, 0.09], [0.54, 0.085, 0.165, 0.12], [0.6, 0.085, 0.168, 0.12], [0.66, 0.09, 0.15, 0.105]], o.dole, 10); tvar(b, M, [[0.6, 0.085, 0.17, 0.124], [0.7, 0.09 + n * 0.3, 0.158, 0.113], [0.82, 0.1 + n * 0.6, 0.17, 0.115], [0.91, 0.1 + n * 0.9, 0.184, 0.112], [0.975, 0.1 + n, 0.165, 0.092], [1.015, 0.1 + n, 0.108, 0.072], [1.045, 0.095 + n, 0.062, 0.058]], o.hore, 12);
     if (o.golier) tvar(b, M, [[1.02, 0.095 + n, 0.074, 0.068], [1.055, 0.085 + n, 0.068, 0.063]], 0xe9e6de, 9); if (o.rozopnuta && o.golier) tvar(b, M, [[0.62, -0.033, 0.018, 0.014], [0.7, -0.02 + n * 0.3, 0.02, 0.014], [0.82, -0.011 + n * 0.6, 0.026, 0.014], [0.91, -0.008 + n * 0.9, 0.034, 0.014], [0.975, 0.011 + n, 0.044, 0.014], [1.02, 0.034 + n, 0.046, 0.009]], 0xe9e6de, 7);
     if (o.sukna) tvar(b, M, [[0.56, 0.1, 0.18, 0.1], [0.565, -0.1, 0.178, 0.1], [0.56, -0.32, 0.168, 0.086], [0.545, -0.44, 0.15, 0.07]], o.dole, 10);
@@ -57,6 +57,17 @@ export class Ludia {
   /** sieť ľudí v motorovej jednotke aj s údajmi, kto kde sedí (S = obsadené sedadlá v poradí), pre src/vovlaku.js */
   hotove(S) { const g = this.build(); g.userData.ludia = { sedia: S, od: this.od, vz: this.vz }; return g; }
   build() { const g = this.b.build(); g.setAttribute('pa', new THREE.Float32BufferAttribute(this.pa, 4)); return g; }
+}
+/** jednoduchšia sieť tých istých ľudí na pohľad z diaľky: body v kocke s hranou k sa spoja do jedného, drobné trojuholníky zmiznú. Farby, poradie ľudí aj otáčanie hláv ostanú. Robí sa po jednom človeku, aby hra nestála. */
+const KROK = 0.09;
+export function* hrubi(g, od, k = KROK) {
+  const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, a = g.attributes.pa.array, P = [], N = [], C = [], A = [], O = []; let z = 0;
+  for (const ko of od) {
+    const B = new Map(), S = [], id = new Int32Array(ko - z); for (let i = z; i < ko; i++) { const j = i * 3, h = (Math.round(p[j] / k) + 512) + (Math.round(p[j + 1] / k) + 512) * 1024 + (Math.round(p[j + 2] / k) + 1024) * 1048576; let q = B.get(h); if (q === undefined) { q = S.length / 4; B.set(h, q); S.push(0, 0, 0, 0); } id[i - z] = q; q *= 4; S[q] += p[j]; S[q + 1] += p[j + 1]; S[q + 2] += p[j + 2]; S[q + 3]++; }
+    const bol = new Map(); for (let i = z; i < ko; i += 3) { const u = id[i - z], v = id[i - z + 1], w = id[i - z + 2]; if (u === v || v === w || u === w) continue; const m = Math.min(u, v, w), M = Math.max(u, v, w), kl = m * 1e8 + (u + v + w - m - M) * 1e4 + M; const st = bol.get(kl); if (st !== undefined) { /* vlasy a oblečenie ležia na tele, vyhráva vrchná vrstva */ for (let e = 0; e < 3; e++) for (let y = 0; y < 3; y++) C[st + e * 3 + y] = c[(i + e) * 3 + y]; continue; } bol.set(kl, C.length); for (let e = 0; e < 3; e++) { const q = id[i - z + e] * 4, j = (i + e) * 3, t = (i + e) * 4; P.push(S[q] / S[q + 3], S[q + 1] / S[q + 3], S[q + 2] / S[q + 3]); N.push(n[j], n[j + 1], n[j + 2]); C.push(c[j], c[j + 1], c[j + 2]); A.push(a[t], a[t + 1], a[t + 2], a[t + 3]); } }
+    O.push(P.length / 3); z = ko; yield;
+  }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(N, (x) => Math.round(x * 127)), 3, true)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); o.setAttribute('pa', new THREE.Float32BufferAttribute(A, 4)); if (g.boundingSphere) o.boundingSphere = g.boundingSphere.clone(); o.userData.od = O; return o;
 }
 /** nastúpil (+1) alebo vystúpil (−1): vo vozni je vidno práve toľko ľudí, koľko sa vezie; len vo vlaku hráča */
 export function obsad(w, k) { if (!w.od || !w.od.length) return; w.n = Math.max(0, Math.min(w.od.length, w.n + k)); w.hum.setDrawRange(0, w.n ? w.od[w.n - 1] : 0); w.miesta = w.miesta || w.seats.filter((s) => s.plne); w.miesta.forEach((s, i) => { s.plne = i < w.n; }); }

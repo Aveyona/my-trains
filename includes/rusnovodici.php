@@ -279,8 +279,8 @@ function mytn_rv_rest( WP_REST_Request $q ) {
 		}
 	}
 	$d = mytn_rv( $uid );
-	$H = array_map( function ( $r ) use ( $uid ) {
-		return array( 'id' => (int) $r->id, 'cas' => (int) $r->cas, 'co' => $r->co, 'text' => $r->text, 'dovod' => $r->dovod, 'kto' => (int) $r->kto === $uid ? 'ja' : ( $r->kto ? 'spravca' : 'hra' ) );
+	$H = array_map( function ( $r ) {
+		return array( 'id' => (int) $r->id, 'cas' => (int) $r->cas, 'co' => $r->co, 'text' => $r->text, 'dovod' => $r->dovod, 'kto' => 'ziadost' === $r->co ? 'ja' : ( $r->kto ? 'spravca' : 'hra' ) );
 	}, mytn_rv_historia( $uid, 20 ) );
 	$z = $d['zi'];
 	return array( 'spravy' => $H, 'ziadost' => $z ? array( 't' => (int) $z['t'], 'text' => $z['text'], 'stav' => 'caka' === $z['stav'] && ! mytn_rv_caka( $uid, $d, $now ) ? 'koniec' : $z['stav'], 'odp' => $z['odp'] ) : null, 'profil' => mytn_profil( $uid ) );
@@ -320,7 +320,7 @@ function mytn_rv_poziadaj( $uid, $text, $now ) {
 function mytn_rv_profil( $uid ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
-	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_profil_zaloz( $uid );
 	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 }
 
@@ -459,8 +459,8 @@ function mytn_rv_zasah( $uid, $kto, $co, $in, $now ) {
 			return 'Zákaz je zrušený.';
 		case 'pokuta':
 		case 'odmena':
-			if ( $n < 1 || $n > 1000000 ) {
-				return $zle( 'Zadaj sumu 1 až 1 000 000 €.' );
+			if ( $n < 1 || $n > MYTN_EUR_MAX ) {
+				return $zle( 'Zadaj sumu 1 až ' . mytn_rv_eur( MYTN_EUR_MAX ) . '.' );
 			}
 			if ( '' === $text ) {
 				return $zle( 'pokuta' === $co ? 'Napíš, za čo je pokuta.' : 'Napíš, za čo je odmena.' );
@@ -470,16 +470,21 @@ function mytn_rv_zasah( $uid, $kto, $co, $in, $now ) {
 				if ( $n < 1 ) {
 					return $zle( 'Hráč nemá na účte žiadne peniaze.' );
 				}
-				mytn_strhni( $uid, $n, 0 );
+				mytn_strhni( $uid, $n, 0, 'Od správcu: ' . $text );
 				$x      = mytn_tresty_stav( $uid );
 				$x['e'] = (int) $x['e'] + $n; // súčet pokút na Karte rušňovodiča
 				update_user_meta( $uid, 'mytn_tresty', wp_slash( wp_json_encode( $x ) ) );
 				mytn_rv_zapis( $uid, $kto, $co, 'Pokuta od správcu ' . mytn_rv_eur( $n ) . '.', $text );
 				return 'Pokuta ' . mytn_rv_eur( $n ) . ' je strhnutá.';
 			}
-			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze + %d WHERE user_id = %d", $n, $uid ) ); // phpcs:ignore WordPress.DB
-			mytn_rv_zapis( $uid, $kto, $co, 'Odmena od správcu ' . mytn_rv_eur( $n ) . '.', $text );
-			return 'Odmena ' . mytn_rv_eur( $n ) . ' je pripísaná.';
+			$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB -- pohyb, zostatok aj správa naraz, alebo nič
+			if ( ! mytn_na_ucet( $uid, $n, 'spravca', $text, empty( $in['raz'] ) ? null : 'spravca-' . $kto . '-' . substr( md5( $in['raz'] ), 0, 24 ) ) ) {
+				$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB
+				return new WP_Error( 'raz', 'Tieto peniaze sú už odoslané, druhýkrát sa neposlali.' );
+			}
+			mytn_rv_zapis( $uid, $kto, $co, 'Na účet ti prišlo ' . mytn_rv_eur( $n ) . ' od správcu.', $text );
+			$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB
+			return mytn_rv_eur( $n ) . ' je na účte.';
 	}
 	return $zle( 'Taký zásah stránka nepozná.' );
 }
