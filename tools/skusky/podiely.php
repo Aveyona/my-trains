@@ -1,6 +1,14 @@
 <?php
-// Podiely v staniciach na serveri: vyťaženosť z grafikonu, kúpa, 49 %, strop na hráča, zisk raz denne, predaj a zásahy správcu. php tools/skusky/podiely.php
+// Podiely v staniciach na serveri: vyťaženosť z grafikonu, kúpa, 49 %, strop na hráča, zisk raz denne, predaj a zásahy správcu. php tools/skusky/podiely.php; MISIE=1 skúsi aj podiel s misiami v Čiernom Balogu
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
+if ( getenv( 'MISIE' ) ) { // dočasná kópia siete, do ktorej je stanica pridaná
+	$R = dirname( __DIR__, 2 ); $T = sys_get_temp_dir() . '/mytn-misie-' . getmypid(); mkdir( "$T/assets/siet", 0700, true );
+	foreach ( array( 'includes', 'data' ) as $f ) { symlink( "$R/$f", "$T/$f" ); }
+	foreach ( glob( "$R/assets/*" ) as $f ) { if ( 'siet' !== basename( $f ) ) { symlink( $f, "$T/assets/" . basename( $f ) ); } }
+	$j = json_decode( file_get_contents( "$R/assets/siet/index.json" ), true ); $j['st'][] = array( 'Čierny Balog', 196500000, 487500000, 0 ); file_put_contents( "$T/assets/siet/index.json", json_encode( $j ) );
+	define( 'MYTN_DIR', "$T/" );
+	register_shutdown_function( function () use ( $T ) { foreach ( array_merge( glob( "$T/assets/*" ), array( "$T/includes", "$T/data" ) ) as $f ) { if ( is_link( $f ) ) { unlink( $f ); } } unlink( "$T/assets/siet/index.json" ); rmdir( "$T/assets/siet" ); rmdir( "$T/assets" ); rmdir( $T ); } );
+}
 require __DIR__ . '/server-zaklad.php';
 $wpdb->query( 'CREATE UNIQUE INDEX p1 ON wp_mytn_podiely (st, c)' );
 $wpdb->query( 'CREATE UNIQUE INDEX p2 ON wp_mytn_pohyby (raz)' );
@@ -41,4 +49,23 @@ unset( $OPT['mytn_pod_vcera'] ); $y = array_column( mytn_pod_stanice(), null, 'n
 over( 'zastavenia hráča sa rátajú najviac trikrát', array( 3, $S[ $B ]['y'] + 60 ), array( $y['h'], $y['y'] ) );
 over( 'odobratie s náhradou', array( array( 5, 5 * $c ), 4 ), array( mytn_pod_admin_odober( $B, 3, 5, true ), $ks( 3, $B ) ) );
 over( 'prevod', array( 4, 24 ), array( function_exists( 'get_userdata' ) && get_userdata( 2 ) ? mytn_pod_admin_prevod( $B, 3, 2, 9 ) : 'nedá sa skúsiť', $ks( 2, $B ) ) );
+// podiel, ktorý odomkne misie: stanica sa do siete pridá len tu, keď tam ešte nie je
+if ( ! mytn_pod_misijne() ) { echo "Čierny Balog ešte nie je na trati, misie sa skúšajú s MISIE=1\n"; }
+else {
+	$b = 'Čierny Balog'; $eur = $ma( 1 );
+	over( 'bez podielu misie nemá', false, mytn_podiel_ma( 1 ) );
+	over( 'iná cena', true, str_contains( $P( array( 'akcia' => 'misie', 'st' => $b, 'cena' => 5 ) ), 'Potvrď' ) );
+	$r = $P( array( 'akcia' => 'misie', 'st' => $b, 'cena' => 20000 ) );
+	over( 'kúpa odomkne misie a dá 1 %', array( true, array( $b ), 1, $eur - 20000 ), array( mytn_podiel_ma( 1 ), $r['misie'] ?? $r, $ks( 1, $b ), $ma( 1 ) ) );
+	over( 'druhýkrát nejde', array( 'Misie už máš odomknuté.', $eur - 20000 ), array( $P( array( 'akcia' => 'misie', 'st' => $b, 'cena' => 20000 ) ), $ma( 1 ) ) );
+	for ( $u = 10; $u < 58; $u++ ) { mytn_pod_pridaj( $b, $u, 1, 0 ); }
+	$P( array( 'akcia' => 'misie', 'st' => $b, 'cena' => 20000 ), 2 );
+	over( 'po rozdaní 49 % dostane misie, percento už nie', array( true, 0, 49 ), array( mytn_podiel_ma( 2 ), $ks( 2, $b ), (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_mytn_podiely WHERE st = '$b'" ) ) );
+	over( 'predať sa nedá', true, is_string( $P( array( 'akcia' => 'predaj', 'st' => $b, 'ks' => 1, 'cena' => 0 ) ) ) );
+	over( 'prvá dokončená misia sa ráta raz', array( true, false, false ), array( mytn_pod_misie_odohral( 2 ), mytn_pod_misie_odohral( 2 ), mytn_pod_misie_odohral( 3 ) ) );
+	$wpdb->query( 'UPDATE wp_mytn_pod_vstupy SET hral = hral - 86400 WHERE hral > 0' ); $wpdb->query( 'UPDATE wp_mytn_podiely SET cas = cas - 172800' );
+	over( 'jeden nový hráč včera = 100 € na 1 %', 100.0, (float) mytn_pod_moj_zisk( 1 )[ $b ] );
+	$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100 WHERE user_id = 3' ); $r = $P( array( 'akcia' => 'misie', 'st' => $b, 'cena' => 20000 ), 3 );
+	over( 'bez peňazí nič nedostane', array( 'Na účte nemáš dosť peňazí.', false, 100 ), array( $r, mytn_podiel_ma( 3 ), $ma( 3 ) ) );
+}
 echo $zle ? "ZLE: $zle\n" : "všetko ok\n"; exit( $zle ? 1 : 0 );

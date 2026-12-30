@@ -12,6 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_POD_HRACI = 49; // percent pre všetkých hráčov spolu, zvyšok má vždy štát
 
+/**
+ * Stanice s pevnou cenou podielu, ktorý odomkne misie: názov => krátky text pre hráča. Každý hráč ho kúpi raz, natrvalo a bez obmedzenia počtu (tabuľka mytn_pod_vstupy).
+ * Prvých 49 kupujúcich k nemu dostane aj 1 % stanice, ďalší už len misie, takže 49 % platí aj tu.
+ * Zisk takej stanice nie je z grafikonu, ale z nových hráčov: každý hráč s týmto podielom sa započíta raz, v deň, keď dokončí svoju prvú misiu (mytn_pod_misie_odohral). V ponuke sú, až keď je stanica na trati. Či hráč misie má, povie mytn_podiel_ma().
+ */
+const MYTN_POD_MISIE = array( 'Čierny Balog' => 'Podiel ti natrvalo odomkne štyri misie s Karčim.' );
+
 /** číselné nastavenia: kľúč => názov, najmenej, najviac, základ */
 const MYTN_POD_CISLA = array(
 	'os'     => array( 'Zisk stanice za zastavenie osobného vlaku (€)', 0, 100000, 10 ),
@@ -23,6 +30,9 @@ const MYTN_POD_CISLA = array(
 	'minc'   => array( 'Najnižšia cena za 1 % (€)', 1, 10000000, 100 ),
 	'hrac'   => array( 'Najviac percent jednej stanice pre jedného hráča', 1, MYTN_POD_HRACI, 20 ),
 	'vykup'  => array( 'Pri predaji podielu sa vráti (%)', 0, 100, 80 ),
+	'misie'  => array( 'Podiel, ktorý odomkne misie (€)', 1, 100000000, 20000 ),
+	'novy'   => array( 'Zisk stanice s misiami za nového hráča, ktorý prvú misiu dokončí (€)', 0, 10000000, 10000 ),
+	'novymax' => array( 'Najviac započítaných nových hráčov za deň', 0, 10000, 10 ),
 	'strop'  => array( 'Najviac zisku pre hráča za deň zo všetkých staníc (€)', 0, 100000000, 2000 ),
 );
 
@@ -46,6 +56,55 @@ function mytn_podiely_install() {
   PRIMARY KEY  (st,c),
   KEY hrac (user_id)
 ) $c;" );
+	dbDelta( "CREATE TABLE {$wpdb->prefix}mytn_pod_vstupy (
+  st varchar(60) NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  plat int(11) NOT NULL DEFAULT 0,
+  cas bigint(20) unsigned NOT NULL DEFAULT 0,
+  hral bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (st,user_id),
+  KEY hrac (user_id)
+) $c;" );
+}
+
+/** Stanice s misiami, ktoré už na trati naozaj sú: názov => text. */
+function mytn_pod_misijne() {
+	static $o = null;
+	if ( null === $o ) {
+		$o = array_intersect_key( MYTN_POD_MISIE, array_flip( array_column( mytn_stanice_siet(), 0 ) ) );
+	}
+	return $o;
+}
+
+/** Má hráč podiel, ktorý odomyká misie tejto stanice? */
+function mytn_podiel_ma( $uid, $st = 'Čierny Balog' ) {
+	global $wpdb;
+	return $uid > 0 && null !== $wpdb->get_var( $wpdb->prepare( "SELECT cas FROM {$wpdb->prefix}mytn_pod_vstupy WHERE st = %s AND user_id = %d", $st, $uid ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Hráč dokončil misiu tejto stanice. Volá sa zo servera po každej overenej misii, zisk stanici prinesie len prvá v živote hráča. */
+function mytn_pod_misie_odohral( $uid, $st = 'Čierny Balog' ) {
+	global $wpdb;
+	return ! in_array( (int) $uid, mytn_testeri(), true ) && 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_pod_vstupy SET hral = %d WHERE st = %s AND user_id = %d AND hral = 0", time(), $st, $uid ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Zisk stanice s misiami: array( priemer na deň za posledných 30 dní, včera, noví hráči včera ). */
+function mytn_pod_misie_zisk( $st, $n ) {
+	global $wpdb;
+	$D = array();
+	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT hral FROM {$wpdb->prefix}mytn_pod_vstupy WHERE st = %s AND hral >= %d AND hral < %d", $st, intdiv( mytn_polnoc( 30 ), 1000 ), intdiv( mytn_polnoc(), 1000 ) ) ) as $t ) { // phpcs:ignore WordPress.DB
+		$d       = mytn_ms_datum( $t * 1000 );
+		$D[ $d ] = min( $n['novymax'], ( $D[ $d ] ?? 0 ) + 1 );
+	}
+	$v = $D[ mytn_ms_datum( mytn_polnoc( 1 ) ) ] ?? 0;
+	return array( array_sum( $D ) * $n['novy'] / 30, $v * $n['novy'], $v );
+}
+
+/** Zapíše alebo zruší odomknutie misií, bez platby. Vráti true, keď sa niečo zmenilo. Volá ho kúpa aj správca. */
+function mytn_pod_misie_daj( $st, $uid, $dat = true, $plat = 0 ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_pod_vstupy';
+	return 1 === (int) $wpdb->query( $dat ? $wpdb->prepare( "INSERT IGNORE INTO $t (st, user_id, plat, cas) VALUES (%s, %d, %d, %d)", $st, $uid, $plat, time() ) : $wpdb->prepare( "DELETE FROM $t WHERE st = %s AND user_id = %d", $st, $uid ) ); // phpcs:ignore WordPress.DB
 }
 
 function mytn_pod_nast() {
@@ -120,7 +179,7 @@ function mytn_pod_priemer() {
 	return mytn_pod_pamat( 'mytn_pod_priemer', 'p', function () {
 		$o = array_map( fn( $q ) => array_map( fn( $x ) => round( $x, 2 ), $q ), mytn_pod_spocitaj() );
 		return array_filter( $o, fn( $q ) => $q[0] + $q[1] + $q[2] >= 1 ); // kde nezastaví ani vlak denne, sa podiely nepredávajú
-	} );
+	} ) + array_fill_keys( array_keys( mytn_pod_misijne() ), array( 0, 0, 0, 0 ) );
 }
 
 /** Zastavenia hráčov v dokončených jazdách medzi dvoma časmi: názov => počet. Ten istý hráč sa v stanici ráta najviac trikrát, skúšobné účty vôbec. */
@@ -241,7 +300,7 @@ function mytn_pod_moj_zisk( $uid ) {
 	$o = array();
 	foreach ( $V as $st => $q ) {
 		$q        = $q[ $uid ];
-		$o[ $st ] = ( $q[0] - $q[2] ) / 100 * mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $d['h'][ $st ] ?? 0, $P[ $st ] ?? array( 0, 0, 0, 0 ), $n );
+		$o[ $st ] = ( $q[0] - $q[2] ) / 100 * ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_zisk( $st, $n )[1] : mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $d['h'][ $st ] ?? 0, $P[ $st ] ?? array( 0, 0, 0, 0 ), $n ) );
 	}
 	return $o;
 }
@@ -305,9 +364,15 @@ function mytn_pod_stanice() {
 	$o = array();
 	foreach ( mytn_pod_priemer() as $st => $q ) {
 		$h   = $d['h'][ $st ] ?? 0;
-		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => $h, 'z' => (int) round( mytn_pod_zisk( $q, 0, $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $h, $q, $n ) ), 'c' => mytn_pod_cena( $q, $n ), 'p' => $V[ $st ] ?? 0 );
+		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => $h, 'z' => (int) round( mytn_pod_zisk( $q, 0, $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $h, $q, $n ) ), 'c' => mytn_pod_cena( $q, $n ), 'p' => $V[ $st ] ?? 0 ) + ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_von( $st, $n ) : array() );
 	}
 	return $o;
+}
+
+/** Údaje navyše pri stanici s misiami: m = text, mc = pevná cena, mn = zisk za jedného nového hráča, mz = priemerný zisk za deň, včerajší zisk a noví hráči včera. */
+function mytn_pod_misie_von( $st, $n ) {
+	$z = mytn_pod_misie_zisk( $st, $n );
+	return array( 'm' => mytn_pod_misijne()[ $st ], 'mc' => $n['misie'], 'mn' => $n['novy'], 'mz' => array( (int) round( $z[0] ), (int) $z[1], $z[2] ) );
 }
 
 /** Stav pre hráča: ja = jeho podiely, dnes = koľko dostane po dnešnej jazde (alebo už dostal), maj = majitelia vybranej stanice. */
@@ -333,7 +398,7 @@ function mytn_pod_stav( $uid, $st = '' ) {
 		}
 	}
 	$raz = $wpdb->get_var( $wpdb->prepare( "SELECT suma FROM {$wpdb->prefix}mytn_pohyby WHERE raz = %s", 'stanice-' . $uid . '-' . mytn_ms_datum( mytn_polnoc() ) ) ); // phpcs:ignore WordPress.DB
-	return array( 'ja' => $ja, 'dnes' => null === $raz ? (int) min( $n['strop'], round( array_sum( mytn_pod_moj_zisk( $uid ) ) ) ) : (int) $raz, 'mam' => null !== $raz, 'maj' => $maj, 'nast' => $n );
+	return array( 'ja' => $ja, 'dnes' => null === $raz ? (int) min( $n['strop'], round( array_sum( mytn_pod_moj_zisk( $uid ) ) ) ) : (int) $raz, 'mam' => null !== $raz, 'maj' => $maj, 'misie' => array_values( array_filter( array_keys( mytn_pod_misijne() ), fn( $x ) => mytn_podiel_ma( $uid, $x ) ) ), 'nast' => $n );
 }
 
 /** Koľko hráč dostane pri predaji jedného percenta: časť z nižšej z dvoch cien, zaplatenej a dnešnej, aby sa na zmene ceny nedalo zarobiť. */
@@ -355,6 +420,29 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 	$ok  = fn() => mytn_pod_stav( $uid, $st ) + array( 'profil' => mytn_profil( $uid ), 'stanice' => mytn_pod_stanice() );
 	if ( 'stav' === $a ) {
 		return mytn_pod_stav( $uid, $st );
+	}
+	if ( 'misie' === $a ) { // podiel s pevnou cenou, ktorý odomkne misie
+		if ( ! isset( mytn_pod_misijne()[ $st ] ) || ! $n['zap'] ) {
+			return $zle( 'Tento podiel teraz nie je v ponuke.' );
+		}
+		if ( $e !== $n['misie'] ) {
+			return $zle( 'Podiel stojí ' . $eur( $n['misie'] ) . '. Potvrď kúpu znova.' );
+		}
+		if ( mytn_podiel_ma( $uid, $st ) ) {
+			return $zle( 'Misie už máš odomknuté.' );
+		}
+		if ( ! mytn_pod_misie_daj( $st, $uid, true, $e ) ) { // pred platbou, dve kúpy naraz sa nestrhnú dvakrát
+			return $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
+		}
+		if ( ! mytn_zaplat( $uid, $e, 'stanica', 'Podiel s misiami: ' . $st ) ) {
+			mytn_pod_misie_daj( $st, $uid, false );
+			return $zle( 'Na účte nemáš dosť peňazí.' );
+		}
+		mytn_pod_pridaj( $st, $uid, 1, 0 ); // 1 % stanice, kým nie je predaných 49 %
+		return $ok();
+	}
+	if ( isset( mytn_pod_misijne()[ $st ] ) ) {
+		return $zle( 'V tejto stanici sa predáva len podiel, ktorý odomkne misie. Predať sa nedá.' );
 	}
 	if ( ! in_array( $a, array( 'kup', 'predaj' ), true ) || $ks < 1 ) {
 		return $zle( 'Neznáma akcia.', 400 );
@@ -417,5 +505,6 @@ add_action( 'rest_api_init', function () {
 add_action( 'deleted_user', function ( $uid ) { // podiely aj pozemok zmazaného hráča sú znova voľné
 	global $wpdb;
 	$wpdb->delete( mytn_pod_tab(), array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	$wpdb->delete( $wpdb->prefix . 'mytn_pod_vstupy', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 	$wpdb->delete( mytn_poz_tab(), array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 } );

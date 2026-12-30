@@ -91,7 +91,12 @@ function mytn_admin_podiely() {
 			<?php wp_nonce_field( 'mytn_pod_nast' ); ?>
 			<p><label><input type="checkbox" name="zap" value="1" <?php checked( $n['zap'] ); ?>> Hráči môžu kupovať podiely. Po vypnutí im kúpené ostanú a zarábajú ďalej.</label></p>
 			<table class="form-table">
-				<?php foreach ( MYTN_POD_CISLA as $k => $q ) : ?>
+				<?php
+				foreach ( MYTN_POD_CISLA as $k => $q ) :
+					if ( in_array( $k, array( 'misie', 'novy', 'novymax' ), true ) && ! mytn_pod_misijne() ) {
+						continue; // stanica s misiami ešte nie je na trati
+					}
+					?>
 				<tr><th><label for="s_<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $q[0] ); ?></label></th><td><input type="number" id="s_<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" min="<?php echo (int) $q[1]; ?>" max="<?php echo (int) $q[2]; ?>" value="<?php echo (int) $n[ $k ]; ?>"></td></tr>
 				<?php endforeach; ?>
 			</table>

@@ -2,7 +2,7 @@
 /** Spoločný základ skúšok servera: napodobnený WordPress, databáza v pamäti a funkcie over() a rest(). Samostatne sa nespúšťa. */
 error_reporting( E_ALL & ~E_DEPRECATED );
 define( 'ABSPATH', sys_get_temp_dir() . '/mytn-skuska/' );
-define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' );
+defined( 'MYTN_DIR' ) || define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' );
 define( 'MYTN_URL', 'https://example.com/' );
 define( 'MYTN_VERSION', 'skuska' );
 define( 'HOUR_IN_SECONDS', 3600 );
