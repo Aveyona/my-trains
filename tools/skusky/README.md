@@ -368,7 +368,8 @@ Treba node s playwright, zostavenú hru, mariadb-server a balík faketime. `HRA`
 Všetko ide cez `web-spojenie.mjs`, treba `KOPIA` (priečinok s vydanou hrou), `CHROME` a `NODE_PATH`.
 - `web-biznis.mjs`: všetky karty Môjho biznisu, história nákupov, kto čo vlastní a stav všetkých častí. `KRATKO=1` vynechá karty.
 - `web-svetlo.mjs [1|2] [misia|plan] [stanica s podielom] [obrázky]`: celá misia v skutočnom čase až po odmenu. `plan` = vlastný vlak s okľukou (`ZAC`, `CEZ`, `CIEL`), krátke okľuky nájde `okluka-hladaj.php`.
-- `web-herna.mjs [sekúnd] [obrázky]`: dvaja hráči naraz pri rulete, počíta odpovede 502.
+- `karci-dvaja-misie.mjs` cez `server-hra.py`: Karčiho misie vo dvojici, `MISIA=hkarci1` až `hkarci4`, 4 až 9 minút jedna. Nie je to web.
+- `web-herna.mjs [sekúnd]`: dvaja hráči naraz pri rulete v rytme hry, počíta odpovede 502. `SEVER=95` pre 1.0.0, kde z nástupišťa nepustí.
 - `web-odist.mjs`: skúšobné účty odídu z jazdy a vypíše sa, kto je online. `LEN=zoznam` nič neruší. Pustiť po každej prerušenej skúške, inak vlak obsadzuje stanicu iným.
 
 Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja-online/cela-jazda.py`. DIAG vypíše každých 5 s návestidlo a vlak vpredu.
