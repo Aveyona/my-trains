@@ -1,6 +1,6 @@
 // Areály a okolie staníc pre prehľad modelov v administrácii: stavba na svojom mieste aj s plochami, stromami, plotmi a autami z tých istých údajov, aké používa hra.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 
 const KY = 111200 / 1e7, TRAVA = 0x7f9a58, POVRCH = { strk: 0x9b958a, svetly: 0xb9b5aa };
 const stred = (P) => P.reduce((a, q) => [a[0] + q[0] / P.length, a[1] + q[1] / P.length], [0, 0]);

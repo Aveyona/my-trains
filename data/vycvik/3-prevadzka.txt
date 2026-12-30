@@ -5,12 +5,15 @@ zdroj: Vyhláška 245/2010 Z. z., okruh 7.1 (súčasti dráhy, 40 hodín), vyhl�
 - Štrk drží podvaly na mieste, rozkladá váhu vlaku a odvádza vodu.
 - Podvaly držia koľajnice v správnej vzdialenosti. Sú betónové, drevené alebo oceľové.
 - Koľajnice sú dnes väčšinou zvarené do dlhých pásov, preto už vlak neklepe na stykoch.
+& trat1 | Spodok je násyp, zárez, most a tunel. Zvršok je štrk, podvaly a koľajnice.
 ## Rozchod
 Normálny rozchod je 1 435 milimetrov, meria sa medzi vnútornými hranami koľajníc. Na východe Slovenska je aj široký rozchod 1 520 milimetrov, vedie po ňom trať z Ukrajiny do Košíc. Tatranské elektrické železnice majú úzky rozchod 1 000 milimetrov.
 % trat | Priečny rez koľajou.
+& - | Normálny rozchod je 1 435 mm, široký 1 520 mm, tatranský 1 000 mm.
 ## Oblúk a prevýšenie
 V oblúku tlačí odstredivá sila vlak von. Vonkajšia koľajnica je preto vyššia než vnútorná. Rozdielu výšok sa hovorí prevýšenie. Každý oblúk má dovolenú rýchlosť podľa polomeru a prevýšenia.
 % prevysenie | Vozeň v oblúku. Náklon je zväčšený.
+& - | Vonkajšia koľajnica v oblúku je vyššia. To je prevýšenie.
 ## Výhybka
 Výhybka vedie vlak z jednej koľaje na druhú. Pohyblivé časti sa volajú jazyky, miesto kríženia koľajníc je srdcovka.
 - Proti hrotu ide vlak vtedy, keď sa mu koľaj pred ním rozdeľuje. Vtedy musí jazyk presne priliehať.
@@ -18,6 +21,7 @@ Výhybka vedie vlak z jednej koľaje na druhú. Pohyblivé časti sa volajú jaz
 - Do odbočky sa ide pomaly, najčastejšie 40 alebo 50 km/h. Rýchle výhybky dovolia aj viac.
 Rýchlosť cez výhybky platí, kým neprejde celý vlak, nielen rušeň.
 % vyhybka | Výhybka zhora. Jazyky sú teraz prestavené priamo.
+& - | Rýchlosť cez výhybky platí, kým neprejde celý vlak.
 ## Zábrzdná vzdialenosť
 Rušňovodič musí o zákaze jazdy vedieť skôr, než je neskoro. Predzvesť alebo predchádzajúce návestidlo je preto pred hlavným návestidlom najmenej na zábrzdnú vzdialenosť:
 - 400 metrov pri rýchlosti do 60 km/h,
@@ -27,8 +31,10 @@ Rušňovodič musí o zákaze jazdy vedieť skôr, než je neskoro. Predzvesť a
 - 2 000 metrov nad 160 do 200 km/h.
 Porovnaj to s dohľadom. V noci svetlo rušňa osvetlí niekoľko sto metrov. Na prekážku, ktorú zbadáš, už zvyčajne nezastavíš.
 % zabrzdna | Najmenšie zábrzdné vzdialenosti podľa rýchlosti.
+& - | Čím rýchlejšia trať, tým skôr musíš o návesti Stoj vedieť.
 ## Kilometrovníky
 Vedľa trate sú značky s kilometrami a stovkami metrov. Podľa nich sa určuje poloha poruchy, pomalej jazdy aj nehody. Dobrý rušňovodič vie kedykoľvek povedať, pri ktorom kilometri je.
+& trat6 | Horné číslo sú kilometre, dolné stovky metrov. Vždy vedz, kde si.
 ? Aký je normálny rozchod koľaje?
 + 1 435 mm
 - 1 000 mm
@@ -73,6 +79,7 @@ Hlavné návestidlo hovorí, či smie vlak vojsť do ďalšieho úseku a čo má
 @ vystraha | Výstraha. Smieš ísť ďalej, ale nasledujúce návestidlo ukazuje Stoj. Začni brzdiť.
 @ volno | Voľno. Smieš ísť a nasledujúce návestidlo dovoľuje jazdu.
 Pri návesti Stoj zastav čo najbližšie, ale vždy tak, aby si na návestidlo dobre videl.
+& - | Červená stoj, žltá brzdi, zelená voľno.
 ## Očakávaj rýchlosť
 Prerušované svetlo dopredu hovorí, akou rýchlosťou pôjdeš od nasledujúceho návestidla. Toto miesto ešte prejdeš traťovou rýchlosťou.
 @ o40 | Očakávajte rýchlosť 40 km/h. Žltá prerušovaná pomaly.
@@ -80,6 +87,7 @@ Prerušované svetlo dopredu hovorí, akou rýchlosťou pôjdeš od nasledujúce
 @ o80 | Očakávajte rýchlosť 80 km/h. Zelená prerušovaná pomaly.
 @ o100 | Očakávajte rýchlosť 100 km/h. Zelená prerušovaná rýchlo.
 Pomôcka: žltá je pomalšia ako zelená a pomalé blikanie znamená nižšiu rýchlosť než rýchle.
+& - | Žltá je pomalšia ako zelená, pomalé blikanie pomalšie ako rýchle.
 ## Znížená rýchlosť
 Spodné žlté svetlo znamená, že už odtiaľto ideš zníženou rýchlosťou. Obyčajne preto, že vlak odbočuje cez výhybky. Pásy pod svetlami ju upresňujú.
 @ r40v | Rýchlosť 40 km/h a voľno. Dolu žltá, bez pása. Odtiaľto najviac 40 km/h, nasledujúce návestidlo dovoľuje jazdu.
@@ -88,15 +96,19 @@ Spodné žlté svetlo znamená, že už odtiaľto ideš zníženou rýchlosťou.
 @ r100v | Rýchlosť 100 km/h a voľno. Dolu žltá a dva zelené pásy. Odtiaľto najviac 100 km/h.
 Horné svetlo má rovnaký význam ako vždy, hovorí o nasledujúcom návestidle. Ak je hore žltá, bude tam Stoj:
 @ r40s | Rýchlosť 40 km/h a výstraha. Dve žlté. Odtiaľto najviac 40 km/h a na nasledujúcom návestidle čakaj Stoj.
+& - | Spodné žlté svetlo: znížená rýchlosť platí už odtiaľto.
 ## Privolávacia návesť
 @ priv | Privolávacia návesť. Biele prerušované svetlo. Dovoľuje opatrne prejsť okolo návesti Stoj.
 Používa sa, keď sa návestidlo nedá prestaviť na dovoľujúcu návesť, napríklad pri poruche. Smieš prejsť okolo návesti Stoj, ale len tak rýchlo, aby si zastavil pred každou prekážkou. Cez výhybky najviac 40 km/h a pred ďalším návestidlom musíš byť pripravený zastaviť.
+& - | Biele blikajúce svetlo: choď tak, aby si zastavil pred každou prekážkou.
 ## Návesti pre posun
 @ posun | Posun dovolený. Biele svetlo. Za návestidlo sa smie posunovať.
 @ zakaz | Posun zakázaný. Modré svetlo. Za návestidlo sa posunovať nesmie.
 Modré svetlo platí pre posun. Vlak na trati sa riadi hlavným návestidlom.
+& - | Biela posun dovolí, modrá ho zakáže.
 ## Zhasnuté alebo nejasné návestidlo
 Ak návestidlo nesvieti, je zakryté snehom alebo mu nerozumieš, platí pre teba najprísnejšia návesť, akú môže dať. Pri hlavnom návestidle je to Stoj. Zastav a spýtaj sa výpravcu.
+& navesti6 | Zhasnuté hlavné návestidlo znamená Stoj.
 ## Kde návestidlá stoja
 - Vchodové návestidlo je pred stanicou.
 - Odchodové návestidlo je na konci staničnej koľaje.
@@ -104,6 +116,7 @@ Ak návestidlo nesvieti, je zakryté snehom alebo mu nerozumieš, platí pre teb
 - Oddielové návestidlo delí trať medzi stanicami na úseky, aby za sebou mohlo ísť viac vlakov.
 - Predzvesť len opakuje dopredu, čo bude na hlavnom návestidle. Nikdy neukazuje Stoj.
 ! V hre teraz svieti len Stoj, Výstraha a Voľno. Skúška sa pýta na všetky, lebo skutočný rušňovodič ich musí poznať.
+& navesti7 | Predzvesť nikdy neukazuje Stoj, len pripraví na hlavné návestidlo.
 ? [vystraha] Čo znamená táto návesť?
 + Nasledujúce návestidlo ukazuje Stoj
 - Vlak musí hneď zastaviť
@@ -168,18 +181,21 @@ Traťová rýchlosť sa mení na presnom mieste. Najprv ju ohlási predzvestník
 @ zw | Predzvestník. Žltý trojuholník s číslom v desiatkach km/h, 6 znamená 60 km/h. Hovorí, aká nižšia rýchlosť príde pri nasledujúcom rýchlostníku.
 Predzvestník stojí pred rýchlostníkom 300 metrov na trati do 60 km/h, 500 metrov do 100 km/h, 700 metrov do 120 km/h a 1 000 metrov do 160 km/h. Začni brzdiť pri ňom, nie až pri rýchlostníku. Pred zvýšením rýchlosti predzvestník nestojí.
 Zrýchliť smieš, až keď za rýchlostník s vyšším číslom prejde celý vlak.
+& - | Brzdi pri žltom trojuholníku. Zrýchli, až keď prejde celý vlak.
 ## Pred predzvesťou
 V hmle by si predzvesť zbadal neskoro. Preto na ňu upozorňujú dosky s čiernymi pásmi. Pri každej ďalšej je o jeden pás menej, posledná má jeden.
 @ zu3 | Vlak sa blíži k predzvesti, šikmé pásy. Predzvesť patrí návestidlu, za ktorým sú výhybky. Tri pásy znamenajú, že prídu ešte dve dosky.
 @ zu1 | Vlak sa blíži k predzvesti, jeden pás. Je to posledná doska, ďalej je už predzvesť.
 @ zu13 | Vlak sa blíži k predzvesti, vodorovné pásy. Predzvesť patrí návestidlu bez výhybiek, napríklad oddielovému.
 Dosky sú od seba 75 metrov, na tratiach s rýchlosťou nad 100 km/h je to 100 metrov.
+& - | Tri pásy, dva, jeden a potom príde predzvesť.
 ## Zastávka a nástupište
 @ zz | Tabuľa pred zastávkou. Biela doska s čiernymi šikmými pruhmi. Blížiš sa k zastávke, priprav sa na brzdenie.
 @ zn | Koniec nástupišťa. Biela doska s čiernym rámom. Vlak má zastaviť tak, aby cestujúci vystúpili na nástupište.
 @ zm | Miesto zastavenia. Číslo je dĺžka vlaku v metroch. S takým dlhým vlakom zastav čelom pri tabuli.
 ! Tabuľu Miesto zastavenia sme si navrhli pre hru, v predpise Ž 1 sme ju nenašli.
 Prvé dve značky potrebuješ najmä v noci a v hmle, keď nástupište vidno až na poslednú chvíľu. Pri zlej viditeľnosti sa od tabule pred zastávkou po koniec nástupišťa dáva opakovane návesť Pozor.
+& - | Šikmé pruhy: blíži sa zastávka. Biela doska s rámom: koniec nástupišťa.
 ## Zberač a trakčné vedenie
 Modré štvorce postavené na roh sú pre elektrické rušne. Pred miestom, kde sa mení napätie, prídu za sebou v tomto poradí:
 @ zep | Pripravte sa na stiahnutie zberača. Upozornenie dopredu, ešte nič nesťahuj.
@@ -190,22 +206,26 @@ Za úsekom bez napätia je postup opačný:
 @ ze2 | Zapnite prúd. Znova môžeš zapnúť hlavný vypínač a pridať ťah.
 Kde trolej úplne končí, stojí iná značka:
 @ ze6 | Koľaj bez trakčného vedenia. Menší štvorec vnútri modrého. Elektrický rušeň ďalej nesmie, motorový áno.
+& - | Vypnúť prúd, stiahnuť zberač, prejsť, zdvihnúť zberač, zapnúť prúd.
 ## Poloha a sklon trate
 @ zkm | Kilometrovník. Horné číslo sú celé kilometre, dolné stovky metrov. Číslo 12 a pod ním 3 znamená kilometer 12,3.
 @ zs8 | Sklonovník, trať stúpa. Rameno smeruje hore, číslo je sklon v promile. 8 promile je osem metrov výšky na kilometer.
 @ zs-8 | Sklonovník, trať klesá. Rameno smeruje dolu. Vlak bude zrýchľovať aj bez ťahu, priprav si brzdu.
 @ zs0 | Sklonovník, vodorovná trať. Ramená sú rovno.
 Keď hlásiš poruchu alebo prekážku, povedz kilometer z najbližšieho kilometrovníka.
+& - | Číslo na sklonovníku je sklon v promile, rameno ukazuje, či stúpaš.
 ## Výhybky a koniec koľaje
 @ za1 | Námedzník. Biely trámec s čiernymi pásmi na koncoch, leží na zemi. Je medzi dvoma koľajami, ktoré sa zbiehajú. Za neho nesmie prečnievať žiadne vozidlo, inak by doň narazil vlak na vedľajšej koľaji.
 @ zo | Označník. Biely stĺpik s modrou hlavicou medzi krajnou výhybkou a vchodovým návestidlom. Za neho sa bez osobitného povolenia nesmie posunovať.
 Za označníkom už môže prísť vlak z trate. Preto pri posune zastav celý posunovaný diel pred ním.
 @ zar | Zarážadlo. Tu koľaj končí a je uzavretá. Približuj sa krokom a zastav pred ním.
 @ zar4 | Koniec koľaje na trati. Trám pripevnený na koľajniciach. Modrý štvorec s bielym okrajom znamená Posun zakázaný, červený terč s bielym okrajom Stoj, koľaj uzavretá.
+& - | Za námedzník nesmie nič prečnievať, za označník sa bez povolenia neposunuje.
 ## Priecestie bez svetiel
 Nie každé priecestie má svetlá alebo závory. Auto pred tebou nič nezastaví, preto o sebe musíš dať vedieť húkaním.
 @ zk | Výstražný kolík. Červeno-biely stĺpik pred priecestím bez svetiel. Od neho dávaj opakovane návesť Pozor, kým čelo vlaku neprejde cez priecestie.
 @ kriz | Výstražný kríž. Stojí pri ceste a platí pre vodičov áut. Keď pri ňom nie sú svetlá, priecestie ťa nechráni.
+& - | Od červeno-bieleho kolíka trúb, kým čelo vlaku neprejde cez priecestie.
 ## Druhy návestidiel podľa stožiara
 Už z diaľky spoznáš podľa farby stožiara, čo ti návestidlo bude hovoriť.
 @ nhlavne | Hlavné návestidlo. Červeno-biele pásy na stožiari. Platí pre vlak, pri červenej zastav.
@@ -213,6 +233,7 @@ Už z diaľky spoznáš podľa farby stožiara, čo ti návestidlo bude hovoriť
 @ npredzvest | Predzvesť. Biela tabuľa s dvoma čiernymi šípmi. Opakuje dopredu, čo ukáže hlavné návestidlo.
 @ nposun | Zriaďovacie návestidlo. Modro-biele pásy. Platí pre posun, modrá ho zakazuje a biela dovoľuje.
 @ nnizke | Nízke návestidlo. Stojí pri zemi tam, kde medzi koľajami nie je miesto na stožiar. Platí rovnako ako vysoké.
+& - | Červeno-biely stožiar platí pre vlak, modro-biely pre posun.
 ? [zv] Čo znamená táto značka?
 + Od tohto miesta je najvyššia rýchlosť 80 km/h
 - O 80 metrov je stanica
@@ -328,23 +349,28 @@ Húkačka nie je na pozdrav. Každý zvuk má význam:
 - Povoľte brzdu mierne: jeden dlhý a jeden krátky.
 - Povoľte brzdu úplne: jeden dlhý a dva krátke.
 Návesti na brzdenie dáva rušňovodič ľuďom pri ručných brzdách alebo na druhom rušni, keď nefunguje vysielačka.
+& zvuky1 | Jeden dlhý zvuk znamená Pozor, tri krátke zabrzdite úplne.
 ## Kedy trúbiť
 - Keď je v koľajisku človek, zviera alebo vozidlo.
 - Pri návestidle, ktoré prikazuje dať návesť Pozor, najmä pred priecestím.
 - Opakovane pri priecestí, na ktorom nefunguje zabezpečovacie zariadenie.
 - Keď sa blížiš k pracovníkom na trati.
 Trúb včas. Človek so slúchadlami potrebuje niekoľko sekúnd, kým si uvedomí, odkiaľ zvuk ide.
+& zvuky2 | Trúb včas. Človek potrebuje niekoľko sekúnd, kým zvuk pochopí.
 ## Ručné návesti pri brzde
 - Zabrzdite: zopnuté ruky nad hlavou.
 - Odbrzdite: ruka robí nad hlavou polkruhy.
 - Brzda v poriadku: ruka zvisle hore.
 Keď ktokoľvek na trati krúži rukou, zástavkou alebo svetlom, ber to ako príkaz zastaviť. Radšej zastav zbytočne, než by si prehliadol nebezpečenstvo.
 % navestirukou | Tri návesti pri skúške brzdy.
+& - | Kto krúži rukou alebo svetlom, chce, aby si zastavil.
 ## Svetlá na vlaku
 Vpredu má vlak biele svetlá. Vzadu má dve červené svetlá, takzvaný koniec vlaku.
 Koniec vlaku je veľmi dôležitý. Výpravca podľa neho vie, že vlak prišiel celý a že na trati neostal žiadny vozeň. Ak pri míňaní iného vlaku zbadáš, že mu koniec chýba, hneď to ohlás.
+& zvuky4 | Dve červené svetlá vzadu znamenajú, že vlak prišiel celý.
 ## Diaľkové svetlo
 V noci svieť diaľkovým svetlom, ale stlm ho pred protiidúcim vlakom, pred stanicou a pri ceste vedľa trate, aby si neoslepil druhých.
+& zvuky5 | Diaľkové svetlo stlm pred protiidúcim vlakom, stanicou a cestou.
 ? Čo znamenajú tri krátke zvuky húkačkou?
 + Zabrzdite úplne
 - Pozor
@@ -387,20 +413,27 @@ zdroj: Vyhláška 245/2010 Z. z., okruhy 7.2 a 7.4, vyhláška 351/2010 Z. z.
 Trať je rozdelená na úseky a v každom smie byť len jeden vlak. Kým predchádzajúci vlak úsek neuvoľní, návestidlo pred ním ukazuje Stoj. Tejto zásade sa hovorí jazda v priestorových oddieloch.
 O tom, či je úsek voľný, rozhoduje koľajový obvod alebo počítač náprav. Koľajový obvod je slabý prúd v koľajniciach, ktorý kolesá vlaku spoja. Počítač náprav počíta kolesá, ktoré do úseku vošli a ktoré z neho vyšli.
 % oddiely | V jednom oddiele je len jeden vlak.
+& - | V jednom úseku smie byť len jeden vlak.
 ## Vlaková cesta
 Skôr ako ti v stanici zasvieti dovoľujúca návesť, zabezpečovacie zariadenie overí, že výhybky sú prestavené a uzamknuté, koľaj je voľná a nikto iný tam nemá cestu. Kým je cesta postavená, výhybky v nej nemožno prestaviť.
+& doprava2 | Voľno zasvieti, až keď sú výhybky uzamknuté a koľaj voľná.
 ## Jednokoľajná trať
 Na jednej koľaji jazdia vlaky oboma smermi. Míňajú sa len v staniciach alebo vo výhybniach, hovoríme o križovaní. Ak protiidúci vlak mešká, čakáš, aj keď ideš načas. Nikdy neodchádzaj na jednokoľajnú trať bez dovolenia.
+& doprava3 | Na jednokoľajnú trať nikdy nejdi bez dovolenia, ani keď ideš načas.
 ## Kto dáva súhlas na odchod
 Na odchod vlaku s cestujúcimi musia byť splnené všetky podmienky: návestidlo dovoľuje jazdu, je čas odchodu, dvere sú zatvorené a vlaková čata alebo rušňovodič overil, že nástup je ukončený. Vlak osobnej dopravy nesmie odísť skôr, než je v cestovnom poriadku.
+& doprava4 | Návestidlo, čas, dvere, ukončený nástup. Musí platiť všetko naraz.
 ## Cestovný poriadok a grafikon
 Grafikon je obrázok všetkých jázd na trati. Vodorovne je čas, zvislo vzdialenosť. Každý vlak je šikmá čiara: čím strmšia, tým rýchlejší vlak. Tam, kde sa čiary pretínajú, sa vlaky križujú alebo predbiehajú.
 Rušňovodič má v rukách svoj výrez: zoznam staníc, časy príchodu a odchodu, dovolené rýchlosti a miesta zastavenia.
 % grafikon | Vymyslený grafikon. Osobný vlak stojí v stanici B a rýchlik ho tam mína.
+& - | Čím strmšia čiara v grafikone, tým rýchlejší vlak.
 ## Pomalá jazda
 Na poškodenom alebo opravovanom mieste sa zníži rýchlosť. Pomalá jazda je ohlásená vopred, začiatok a koniec sú vyznačené pri trati. Zrýchliť smieš, až keď ním prejde koniec vlaku.
+& doprava6 | Zrýchli, až keď pomalú jazdu opustí koniec vlaku.
 ## Poradie vlakov
 Ak sa vlaky zdržia, dispečer rozhodne, kto pôjde prvý. Prednosť máva zvyčajne vlak s väčším významom, ale konečné slovo má vždy dispečer. Z kabíny nevidíš celú trať, preto sa s ním o poradí neháda.
+& doprava7 | O poradí vlakov rozhoduje dispečer.
 ? Koľko vlakov smie byť pri bežnej jazde v jednom priestorovom oddiele?
 + Jeden
 - Dva
@@ -442,6 +475,7 @@ zdroj: Vyhláška 351/2010 Z. z., vyhláška 245/2010 Z. z., okruh 7.3. Rady o t
 ## Pred odchodom
 Skontroluj, čo máš za sebou: počet vozňov, hmotnosť, dĺžku, brzdiace percentá a najvyššiu dovolenú rýchlosť. Najvyššiu rýchlosť vlaku určuje najpomalšie vozidlo v ňom a zároveň trať.
 Vlak idúci rýchlejšie než 40 km/h musí mať samočinnú priebežnú brzdu.
+& vedenie1 | Najvyššiu rýchlosť určuje najpomalšie vozidlo a trať.
 ## Rozjazd
 - Overím návesť a čas, zatvorené dvere.
 - Dám smer dopredu, odbrzdím vlak a počkám, kým brzda povolí po posledný vozeň.
@@ -449,28 +483,35 @@ Vlak idúci rýchlejšie než 40 km/h musí mať samočinnú priebežnú brzdu.
 - Pridávam postupne a sledujem prúd motorov a sklz.
 Pozeraj dopredu, nie na pult. Na prístroje stačí krátky pohľad.
 % pult | Čo nájdeš na pulte. Rozloženie sa v každom rade líši, tu je zjednodušené.
+& - | Malý ťah, vlak sa napne, až potom pridávaj.
 ## Kde začať brzdiť
 Pri bežnom osobnom vlaku rátaj s tým, že zo 100 km/h zastavíš prevádzkovo asi na 700 až 1 000 metroch. Presné číslo závisí od vlaku, brzdiacich percent, sklonu a počasia, preto sa miesto brzdenia učí na trati.
 ~ Vzdialenosť je orientačná. V hre ju zistíš najlepšie pri cvičných jazdách.
 Dráha rastie s druhou mocninou rýchlosti. Z dvojnásobnej rýchlosti potrebuješ štvornásobnú dráhu.
 % draha | Porovnanie brzdnej dráhy pri rovnakom brzdení.
+& - | Z dvojnásobnej rýchlosti potrebuješ štvornásobnú dráhu.
 ## Zastavenie pri nástupišti
 - Začni brzdiť skôr a miernejšie.
 - Uprav brzdu tak, aby si na začiatku nástupišťa išiel asi 40 km/h.
 - Pred zastavením brzdu takmer povoľ, vlak dojde bez trhnutia.
 - Po zastavení vlak zabrzdi, aby sa nepohol.
+& vedenie4 | Na začiatku nástupišťa asi 40 km/h, pred zastavením brzdu takmer povoľ.
 ## Dovolená rýchlosť
 Vždy platí najnižšia z rýchlostí, ktoré sa ťa týkajú: rýchlosť trate, rýchlosť podľa návesti, pomalá jazda, najvyššia rýchlosť vozidiel a rýchlosť podľa brzdiacich percent.
 Pred znížením brzdi tak, aby si nižšiu rýchlosť mal už na jeho začiatku. Nie až za ním.
+& vedenie5 | Vždy platí najnižšia z dovolených rýchlostí.
 ## Jazda po spáde
 Rýchlosť udržiavaj elektrodynamickou brzdou a brzdi skôr, než dosiahneš hranicu. Keď vlak prekročí rýchlosť na dlhom klesaní, nemusí sa už dať zastaviť na zostávajúcej dráhe.
+& vedenie6 | Na spáde brzdi skôr, než dosiahneš hranicu.
 ## Zlé počasie
 - Dážď po dlhom suchu a lístie: koľajnica je najklzkejšia. Brzdi skôr a slabšie.
 - Hmla: nevidíš návestidlo z diaľky. Znalosť trate a opakovač sú teraz najdôležitejšie.
 - Sneh a mráz: pred klesaním si over, či brzda pôsobí. Sneh medzi klátikom a kolesom jej účinok oslabí.
 - Silný vietor: čakaj spadnuté stromy, najmä v lese.
+& vedenie7 | Mokré lístie šmýka najviac. V zlom počasí brzdi skôr a slabšie.
 ## Priecestia
 Na priecestí má vlak prednosť, ale nezastaví. Keď je zariadenie priecestia pokazené a dostaneš o tom správu, opakovane trúb a cez priecestie choď najviac 10 km/h, kým ho neprejde čelo vlaku.
+& vedenie8 | Pokazené priecestie: trúb a choď najviac 10 km/h.
 ? Vlak zdvojnásobí rýchlosť. Ako sa zmení brzdná dráha?
 + Je asi štvornásobná
 - Nezmení sa
@@ -524,13 +565,16 @@ zdroj: Vyhláška 351/2010 Z. z. (rýchlosti pri posune), vyhláška 245/2010 Z.
 ## Čo je posun
 Posun je každý pohyb vozidiel, ktorý nie je jazdou vlaku: pristavenie vozňov, zostavenie vlaku, obiehanie rušňa. Robí sa v stanici a na vlečke.
 Posun riadi vedúci posunu. Rušňovodič sa nehýbe bez jeho pokynu a pokyn musí pochádzať od človeka, ktorého vidí alebo jednoznačne počuje.
+& posun1 | Bez pokynu vedúceho posunu sa rušeň nehýbe.
 ## Rýchlosti
 - 40 km/h, keď si v prednej kabíne v smere jazdy a na trať pred sebou vidíš.
 - 30 km/h, keď rušeň vozne tlačí alebo keď si v zadnej kabíne.
 - 5 km/h na posledných dvadsiatich metroch pred stojacimi vozidlami.
 Pri posune sa ide tak, aby sa dalo zastaviť pred každou prekážkou. Koľaj pred tebou nemusí byť voľná.
+& posun2 | 40 km/h, keď vidíš pred seba, 30, keď tlačíš, 5 na posledných metroch.
 ## Navádzanie k vozňom
 Posunovač hlási vzdialenosť. Zvyčajne v dĺžkach vozňa alebo v metroch: „desať, päť, tri, stoj“. Ak sa hlásenie preruší, zastav. Ticho vo vysielačke je návesť Stoj.
+& posun3 | Ticho vo vysielačke znamená Stoj.
 ## Spájanie
 - Rušeň dôjde k vozňom a nárazníky sa jemne stlačia.
 - Vozidlá stoja a sú zabrzdené. Až teraz vstúpi pracovník medzi ne.
@@ -539,12 +583,16 @@ Posunovač hlási vzdialenosť. Zvyčajne v dĺžkach vozňa alebo v metroch: �
 - Pri osobných vozňoch zapojí kúrenie a káble.
 - Vystúpi a dá návesť. Nasleduje skúška brzdy.
 % spriahadlo | Spojenie dvoch vozňov a poradie prác.
+& - | Medzi vozidlá sa vstupuje, až keď stoja a sú zabrzdené.
 ## Rozpájanie
 Poradie je opačné: najprv sa vypne kúrenie, zatvoria kohúty, rozpoja hadice a nakoniec sa zvesí spriahadlo. Odstavené vozne musia byť ešte predtým zabezpečené proti pohybu.
+& posun5 | Najprv zaisti vozne. Potom kúrenie, kohúty, hadice a spriahadlo.
 ## Tvrdý náraz
 Náraz vyššou rýchlosťou poškodí náklad, spriahadlá aj ložiská a zraní ľudí. V hre sa náraz pri posune berie ako zavinená nehoda.
+& posun6 | K vozňom najviac 5 km/h. Tvrdý náraz sa berie ako zavinená nehoda.
 ## Ručne prestavované výhybky
 Pred jazdou skontroluj, či je výhybka správne postavená a či jazyk prilieha. Cez nesprávne postavenú výhybku sa nejde, ani keď sa zdá, že to pôjde.
+& posun7 | Pred jazdou sa pozri, či jazyk výhybky prilieha.
 ? Akou rýchlosťou sa približuješ na posledných 20 metroch k stojacim vozňom?
 + Najviac 5 km/h
 - Najviac 20 km/h
@@ -587,25 +635,30 @@ zdroj: Vyhláška 245/2010 Z. z., okruh 7.3 (nebezpečný tovar). Označovanie p
 ## Naložený vozeň sa správa inak
 Prázdny vozeň váži asi 25 ton, naložený osemdesiat až deväťdesiat. Vlak s tridsiatimi naloženými vozňami môže mať viac než 2 000 ton. Rozbieha sa pomaly, dlho brzdí a na klesaní tlačí rušeň pred sebou.
 Vozne preto majú prestavovač brzdy na prázdny a naložený stav. Ak ostane v nesprávnej polohe, buď vlak slabo brzdí, alebo sa kolesá prázdneho vozňa zablokujú.
+& naklad1 | Naložený vozeň je trikrát ťažší. Skontroluj prestavovač brzdy.
 ## Prehliadka vlaku
 Pred odchodom sa pozeraj, či:
 - sú zatvorené dvere, klapky a bočnice,
 - náklad nepresahuje cez okraj a je upevnený,
 - plachty nie sú uvoľnené, vietor ich môže pritlačiť na trolej,
 - nič nevyteká a nevysypáva sa.
+& naklad2 | Zatvorené, upevnené, nič nevyteká. Až potom odchod.
 ## Prechodnosť a profil
 Každá trať unesie len určitú hmotnosť na nápravu a tunely majú určitý obrys. Vlak s väčším nákladom ide len s osobitným povolením a často pomalšie.
+& naklad3 | Väčší náklad ide len s osobitným povolením.
 ## Nebezpečný tovar
 Benzín, plyn, kyseliny aj výbušniny sa vozia podľa medzinárodného poriadku RID. Vozeň má oranžovú tabuľku s dvomi číslami:
 - Horné číslo hovorí o nebezpečenstve. Prvá číslica 2 je plyn, 3 horľavá kvapalina, 6 jed, 8 žieravina. Zdvojená číslica znamená vyššie nebezpečenstvo, 33 je veľmi horľavá kvapalina. Písmeno X znamená, že sa nesmie použiť voda.
 - Dolné číslo je číslo látky podľa OSN. Napríklad 1203 je benzín a 1965 zmes uhľovodíkových plynov.
 Okrem tabuľky má vozeň nálepky v tvare kosoštvorca s obrázkom plameňa, lebky alebo rozleptanej ruky.
+& naklad4 | Horné číslo je nebezpečenstvo, dolné je látka.
 ## Únik nebezpečnej látky
 - Zastav, ak sa dá mimo obce, a hneď volaj výpravcu a 112.
 - Povedz obe čísla z oranžovej tabuľky, podľa nich hasiči vedia, čo vziať.
 - Choď proti vetru a do kopca, plyny ťažšie než vzduch sa držia pri zemi.
 - Nefajči, nezapínaj nič, čo iskrí.
 - Nikoho nepúšťaj bližšie.
+& naklad5 | Proti vetru a do kopca. Nahlás obe čísla z oranžovej tabuľky.
 ? Čo znamená číslo 33 hore na oranžovej tabuľke?
 + Veľmi horľavá kvapalina
 - Najviac 33 km/h
@@ -641,6 +694,7 @@ Okrem tabuľky má vozeň nálepky v tvare kosoštvorca s obrázkom plameňa, le
 zdroj: Vyhláška 245/2010 Z. z., okruh 7.4 (nehody), vyhláška 351/2010 Z. z. Poradie krokov je zjednodušené.
 ## Zásada číslo jeden
 Najprv zabráň ďalšej nehode, až potom rieš tú, ktorá sa stala. Vlak v protismere o tebe nemusí vedieť.
+& nehody1 | Najprv zabráň ďalšej nehode.
 ## Postup po nehode
 - Zastav rýchlobrzdou.
 - Hneď oznám núdzovým volaním, kde stojíš, a žiadaj zastaviť vlaky na všetkých koľajach.
@@ -650,19 +704,25 @@ Najprv zabráň ďalšej nehode, až potom rieš tú, ktorá sa stala. Vlak v pr
 - Nič na mieste nemeň, okrem záchrany ľudí. Vyšetrovateľ potrebuje pôvodný stav.
 - V jazde pokračuj až s povolením.
 Z miesta nehody rušňovodič nikdy neodchádza.
+& nehody2 | Zastaviť, ohlásiť, zabezpečiť, volať 112 a pomáhať. Z miesta neodchádzaj.
 ## Stret na priecestí
 Keď vidíš auto na koľajach, okamžite rýchlobrzda a húkačka. Aj keď nezastavíš, každý ubraný kilometer za hodinu znižuje následky. Pri nevyhnutnom náraze sa skrč za pult alebo odíď do strojovne, čelo kabíny je najnebezpečnejšie miesto.
+& nehody3 | Rýchlobrzda a húkačka hneď. Pomôže každý ubraný kilometer za hodinu.
 ## Prejdenie návesti Stoj
 Ak vlak prešiel návestidlo Stoj, hneď zastav a ohlás to. Nikdy necúvaj sám od seba, za tebou už môže byť vlak alebo prestavená výhybka. Výpravca rozhodne, čo ďalej.
+& nehody4 | Po prejdení návesti Stoj zastav, ohlás to a nikdy necúvaj sám.
 ## Porucha na trati
 - Vlak nemôže pokračovať: ohlás miesto, zabezpeč vlak, žiadaj pomocný rušeň. Kým ho čakáš, vlakom nehýb, aj keby si poruchu odstránil. Pomocný rušeň ide k tebe po obsadenej koľaji.
 - Roztrhnutý vlak: obe časti sa zabrzdia. Zisti, kde je druhá časť, zabezpeč ju a ohlás to.
 - Horúce ložisko: cítiť zápach, vidno dym alebo iskry. Zastav, inak sa náprava môže zlomiť.
 - Výpadok napätia v troleji: stiahni zberač, zabezpeč vlak skôr, než klesne tlak vzduchu.
+& nehody5 | Keď čakáš na pomocný rušeň, vlakom už nehýb.
 ## Cestujúci
 Informuj ich pokojne a pravdivo. Ľudia, ktorí nič nevedia, začnú sami otvárať dvere a vystupovať do koľají. Evakuuje sa len na stranu, kde nehrozí jazda iného vlaku, a len po zastavení dopravy.
+& nehody6 | Hovor pokojne a pravdivo. Von len po zastavení dopravy.
 ## Človek alebo zviera na trati
 Trúb a brzdi vždy, aj keď si myslíš, že odíde. Po strete zastav a ohlás ho. Pri strete so zverou skontroluj čelo rušňa, hadice a brzdové potrubie.
+& nehody7 | Trúb a brzdi vždy, aj keď si myslíš, že odíde.
 ? Čo urobíš ako prvé po zastavení pri nehode?
 + Núdzovým volaním dám zastaviť ostatné vlaky
 - Odfotím miesto
@@ -715,6 +775,7 @@ Trúb a brzdi vždy, aj keď si myslíš, že odíde. Po strete zastav a ohlás 
 zdroj: Zákon 514/2009 Z. z. (osvedčenie na trate), vyhláška 245/2010 Z. z. (prax a skúška). Rady sú všeobecné.
 ## Prečo sa trať učí naspamäť
 V osvedčení má rušňovodič zapísané trate, ktoré pozná. Na inú trať nesmie sám, ide s ním rušňovodič, ktorý ju pozná. Vlak totiž zastavíš len vtedy, keď vieš, čo je za oblúkom.
+& trate1 | Musíš vedieť, čo je za oblúkom, skôr než to uvidíš.
 ## Čo si na trati všímať
 - Stanice a zastávky, dĺžku a stranu nástupíšť.
 - Návestidlá: kde stoja a odkiaľ ich vidno.
@@ -723,19 +784,24 @@ V osvedčení má rušňovodič zapísané trate, ktoré pozná. Na inú trať n
 - Priecestia, tunely, mosty a miesta s častou zverou.
 - Styk napájacích sústav.
 - Oporné body na brzdenie: strom, most, kilometrovník, dom.
+& trate2 | Nájdi si pri trati oporné body, podľa ktorých začneš brzdiť.
 ## Čo ťa čaká na písomnom teste
 Test má 30 otázok zo všetkých kapitol a trvá 30 minút. Na úspech treba 80 percent, teda 24 správnych odpovedí.
 ~ Počet otázok, čas a hranicu sme určili my. Vyhláška hovorí len o písomnej a ústnej časti a o výsledku vyhovel alebo nevyhovel.
+& trate3 | 30 otázok, 30 minút, 24 správnych odpovedí.
 ## Čo ťa čaká na ústnej skúške
 Komisia ti dá tri situácie. V každej zoradíš správny postup krokov. Dve z troch musia byť bez chyby. Pripomeň si skúšku brzdy, rozjazd, zastavenie, pripájanie vozňov a postup po nehode.
+& trate4 | Tri situácie, dve musia byť bez chyby. Rozhoduje poradie krokov.
 ## Čo ťa čaká na skúšobnej jazde
 Pred ňou musíš mať za sebou cvičné jazdy. Potom vedieš skutočný osobný vlak v jazde online a komisia sleduje:
 - či si rušeň správne pripravil a potvrdzoval bdelosť,
 - či si neprešiel návestidlo Stoj,
 - rýchlosť, plynulosť brzdenia, presnosť zastavenia a čas príchodu.
 Zavinená nehoda alebo prejdené návestidlo Stoj znamená „nevyhovel“.
+& trate5 | Zavinená nehoda alebo prejdené návestidlo Stoj znamená nevyhovel.
 ## Posledná rada
 Skúška neoveruje, či vieš ísť rýchlo. Overuje, či sa na teba dá spoľahnúť. Keď si nie si istý, spomaľ alebo zastav. Za bezpečné zastavenie ešte nikoho nevyhodili.
+& trate6 | Keď si nie si istý, spomaľ alebo zastav.
 ? Čo potrebuješ na trati, ktorú nemáš v osvedčení?
 + Rušňovodiča, ktorý trať pozná
 - Nič, stačí mapa

@@ -60,7 +60,7 @@ function mytn_hav_previnenia( $u, $ai, $typ, $druhy ) {
 		$p( 3, 'odišiel zo stanice bez povolenia' );
 	}
 	if ( $u['naraza'] && 'zozadu' === $typ && ! $druhy['cuval'] ) {
-		$p( $u['vystraha'] >= 12 || $u['stalPred'] ? 3 : 1, 'zarážadlo' === ( $druhy['cislo'] ?? '' ) ? 'nezastavil pred zarážadlom' : ( 'odstavené vozne' === ( $druhy['cislo'] ?? '' ) ? 'narazil do odstavených vozňov' : 'narazil do vlaku pred sebou' ) );
+		$p( $u['vystraha'] >= 12 || $u['stalPred'] ? 3 : 1, 'zákruta' === ( $druhy['cislo'] ?? '' ) ? 'išiel v zákrute rýchlejšie, než bolo bezpečné' : ( 'zarážadlo' === ( $druhy['cislo'] ?? '' ) ? 'nezastavil pred zarážadlom' : ( 'odstavené vozne' === ( $druhy['cislo'] ?? '' ) ? 'narazil do odstavených vozňov' : 'narazil do vlaku pred sebou' ) ) );
 	}
 	if ( $u['vystraha'] >= 12 && ! $u['brzdil'] && $u['v'] > 1 ) {
 		$p( 2, 'napriek výstrahe nebrzdil' );
@@ -469,7 +469,7 @@ function mytn_hav_vysetri( $uid, $id, $now ) {
 		$v  = array( $A[0] >= 2, $B[0] >= 2 );
 		$tx = mytn_hav_text( $hr[0]['cislo'], $b['cislo'], $v, $A[1], $B[1] );
 		$po = 'Vyšetrovacia komisia My Trains';
-		$ai = mytn_hav_gemini( $d, $hr[0], $b, ! isset( $hr[1] ), $A, $B, $uid );
+		$ai = 'zákruta' === ( $d['ai']['cislo'] ?? '' ) ? null : mytn_hav_gemini( $d, $hr[0], $b, ! isset( $hr[1] ), $A, $B, $uid );
 		if ( $ai ) {
 			$v  = $ai['v'];
 			$tx = $ai['text'];
@@ -490,7 +490,7 @@ function mytn_hav_vysetri( $uid, $id, $now ) {
 		$d['verdikt'] = $tx;
 		$d['podpis']  = $po;
 		if ( 1 === $wpdb->query( $wpdb->prepare( "UPDATE $t SET stav = 'hotova', data = %s WHERE id = %d AND stav = 'vysetruje'", wp_json_encode( $d, JSON_UNESCAPED_UNICODE ), $id ) ) ) { // phpcs:ignore WordPress.DB
-			mytn_hav_zapis( (int) $r->a, $v[0], $id, $hr[0]['cervena'], $now, 'zarážadlo' === ( $d['ai']['cislo'] ?? '' ) ? 'zarazadlo' : 'vlak' );
+			mytn_hav_zapis( (int) $r->a, $v[0], $id, $hr[0]['cervena'], $now, array( 'zarážadlo' => 'zarazadlo', 'zákruta' => 'vykol' )[ $d['ai']['cislo'] ?? '' ] ?? 'vlak' );
 			if ( $r->b && empty( $ne ) ) {
 				mytn_hav_zapis( (int) $r->b, $v[1], $id, $hr[1]['cervena'], $now );
 			}
@@ -514,10 +514,11 @@ function mytn_hav_text( $a, $b, $v, $da, $db ) {
 function mytn_hav_zapis( $uid, $vinny, $id, $stoj, $now, $co = 'vlak' ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
+	$dych = mytn_dych_vyber( $uid, $now );
 	mytn_profil_zaloz( $uid );
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d WHERE user_id = %d", $vinny ? 1 : 0, $uid ) ); // phpcs:ignore WordPress.DB
 	if ( $vinny ) {
-		mytn_potrestaj( $uid, $co, false, ! empty( $stoj ), $now, (int) $id );
+		mytn_potrestaj( $uid, $co, false, ! empty( $stoj ), $now, (int) $id, $dych );
 	}
 }
 

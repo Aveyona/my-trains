@@ -9,9 +9,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_TRASA_KROK   = 9000; // ms medzi zápismi
-const MYTN_TRASA_VYPADOK = 180; // sekúnd bez hlásenia, za ktoré sa cesta ešte uzná
+const MYTN_TRASA_VYPADOK = 180; // sekúnd bez hlásenia, za ktoré sa cesta ešte uzná pri každej rýchlosti
+const MYTN_TRASA_DLHY    = 1800; // dlhší výpadok internetu: cesta sa uzná, len keď ju vlak stihol najviac 120 km/h
 const MYTN_TRASA_PODIEL = 0.6; // z priamej vzdialenosti štart – cieľ
 const MYTN_TRASA_OD     = 1798375200000; // misie prijaté skôr sa nekontrolujú
+
+/**
+ * Text do stĺpca trasa. Nikdy nie wp_json_encode(): hosting má serialize_precision 100, číslo 0,051 zapíše na 55 znakov, záznam sa do stĺpca nezmestil,
+ * databáza ho odmietla a poctivý hráč prišiel o odmenu („Server videl len 0 km“).
+ */
+function mytn_trasa_text( $T ) {
+	$o = array();
+	foreach ( $T as $v ) {
+		$o[] = is_float( $v ) ? rtrim( rtrim( number_format( $v, 5, '.', '' ), '0' ), '.' ) : (string) (int) $v;
+	}
+	return '[' . implode( ',', $o ) . ']';
+}
 
 /** Stĺpec trasa: [ dĺžka, šírka, čas, uznané km, preskočené km, kontrol na koľaji, z toho mimo, čas poslednej kontroly, počet zápisov ]. */
 function mytn_trasa_pridaj( $uid, $d, $now ) {
@@ -29,8 +42,9 @@ function mytn_trasa_pridaj( $uid, $d, $now ) {
 	}
 	$km  = mytn_vzd( $T[0], $T[1], $d['x'], $d['y'] );
 	$s   = ( $now - $T[2] ) / 1000;
-	$ide = $s <= MYTN_TRASA_VYPADOK && $km <= 0.5 + 0.0625 * $s; // najviac 225 km/h, pol kilometra na nepresnosť
-	mytn_plan_sleduj( $uid, (int) $m->id, $T, $d, $ide, $T[3] + ( $ide ? $km : 0 ) );
+	$ply = $s <= MYTN_TRASA_VYPADOK && $km <= 0.5 + 0.0625 * $s; // najviac 225 km/h, pol kilometra na nepresnosť
+	$ide = $ply || ( $s <= MYTN_TRASA_DLHY && $km <= $s / 30 );
+	mytn_plan_sleduj( $uid, (int) $m->id, $T, $d, $ply, $T[3] + ( $ide ? $km : 0 ) );
 	if ( $ide ) {
 		$T[3] = round( $T[3] + $km, 3 );
 	} else {
@@ -48,7 +62,7 @@ function mytn_trasa_pridaj( $uid, $d, $now ) {
 	$T[1] = $d['y'];
 	$T[2] = $now;
 	++$T[8];
-	$wpdb->update( $t, array( 'trasa' => wp_json_encode( $T ) ), array( 'id' => (int) $m->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	$wpdb->update( $t, array( 'trasa' => mytn_trasa_text( $T ) ), array( 'id' => (int) $m->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Je bod do 250 m od koľaje, na ktorej podľa hlásenia stojí? null = most točne, ten sa neráta. */
@@ -120,7 +134,7 @@ function mytn_trasa_over( $uid, $m, $now ) {
 		$o[] = array( 't' => (int) ( $now / 1000 ), 'u' => (int) $uid, 'm' => (int) $m->id, 'z' => (string) $z[0], 'c' => (string) $c[0], 'km' => round( $km, 1 ), 's' => $T[3], 'j' => $T[4], 'k' => $T[5], 'x' => $T[6] );
 		update_option( 'mytn_trasa_odm', array_slice( $o, -50 ), false );
 	}
-	return new WP_Error( 'misia', $mimo ? 'Vlak podľa servera nešiel po koľajach, odmenu nemožno pripísať.' : 'Server videl len ' . number_format( $T[3], 0, ',', ' ' ) . ' km z tvojej cesty, odmenu nemožno pripísať.', array( 'status' => 409 ) );
+	return new WP_Error( 'misia', $mimo ? 'Vlak podľa servera nešiel po koľajach, odmenu nemožno pripísať.' : 'Server videl len ' . number_format( $T[3], 1, ',', ' ' ) . ' km z tvojej cesty, odmenu nemožno pripísať.', array( 'status' => 409 ) );
 }
 
 /** Prehľad pre správcu na stránke História trate. */

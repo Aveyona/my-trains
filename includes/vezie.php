@@ -81,6 +81,7 @@ function mytn_vezie_kde( $uid, $V, $now ) {
 
 /**
  * Pre herňu a iné miesta v staniciach: presný názov stanice (ako v assets/siet/index.json), pri ktorej je hráč práve pešo.
+ * Úzkorozchodná stanica pri veľkej (Ružomberok a Korytnička sú 180 m od seba) sa vráti, len keď v okolí nie je stanica s normálnym rozchodom, inak by z nástupišťa Ružomberka nepustilo do herne.
  * '' = je inde alebo vo vlaku, null = server to nevie (hra nie je v ponuke Hrať online, alebo sa ešte neozvala). Poloha je z posledného spojenia, najviac 40 s stará.
  */
 function mytn_cestujuci_kde( $uid ) {
@@ -90,11 +91,14 @@ function mytn_cestujuci_kde( $uid ) {
 		return null;
 	}
 	$n = '';
+	$u = true; // zatiaľ len úzkorozchodná
 	$m = 0.9; // km, rovnako ako BLIZKO v src/cestujuci-online.js
 	foreach ( 'n' === $k[0] ? mytn_stanice_siet() : array() as $s ) {
 		$d = mytn_vzd( $k[2], $k[3], $s[1] / 1e7, $s[2] / 1e7 );
-		if ( $d < $m ) {
+		$z = ! empty( $s[4] ); // rozchod v mm má len úzkorozchodná
+		if ( $d < 0.9 && ( $u && ! $z || $u === $z && $d < $m ) ) {
 			$m = $d;
+			$u = $z;
 			$n = (string) $s[0];
 		}
 	}

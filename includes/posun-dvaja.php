@@ -245,7 +245,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 			mytn_spol_sprava( $uid, $v, 'pdnie', '', -1, $now );
 			return array( 'ok' => true );
 		}
-		if ( mytn_tresty( $uid, 0, $now )['s'] > $now ) { // kurz netreba, ale pozastavený preukaz platí aj tu
+		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0 ) ) ) { // kurz netreba, ale pozastavený preukaz platí aj tu
 			return $zle( 'Preukaz máš pozastavený, posunovať teraz nemôžeš.', 403 );
 		}
 		if ( empty( $M[ $p->text ]['K'] ) || ! mytn_pd_vlastni( $v, $p->text ) ) { // podiel mohol medzitým predať

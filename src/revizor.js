@@ -1,7 +1,7 @@
 // Revízor: keď je hráč medzi cestujúcimi, občas prejde vozňom a kontroluje lístky. Kto lístok nemá, vyhovára sa, zaplatí alebo v najbližšej stanici vystúpi.
 // Je to len vo vozni, v ktorom hráč je; väčší spor s čiernym pasažierom rieši rušňovodič ako udalosť (src/udalosti.js, ciernyp).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { HM } from './modely/vagony/materialy.js';
 import { F, predlz } from './modely/vagony/spolocne.js';

@@ -12,9 +12,15 @@ import { otvorPodjazdy } from './podjazdy.js';
 import { bezCiestNaTrati } from './korytnicka.js';
 import { opravLomy } from './lomy.js';
 import { mapaDlazdica, vyskyDlazdica } from './zdroj.js';
+import { odsunOdKolaji } from './subeh.js';
 
 const KEEP = { landcover: 1, landuse: 1, water: 1, waterway: 1, transportation: 1, building: 1, poi: 1 };
 
+/** uzavretá čiara tvaru kruhu s obvodom 40 až 260 m: smer proti hodinám (1 alebo -1), inak 0 */
+function okruh(g) {
+  const n = g.length / 2; if (n < 7 || Math.hypot(g[0] - g[2 * n - 2], g[1] - g[2 * n - 1]) > 1) return 0; let l = 0, p = 0; for (let i = 1; i < n; i++) { const x = g[2 * i - 2] - g[0], z = g[2 * i - 1] - g[1], u = g[2 * i] - g[0], w = g[2 * i + 1] - g[1]; l += Math.hypot(u - x, w - z); p += (x * w - u * z) / 2; }
+  return l > 40 && l < 260 && 4 * Math.PI * Math.abs(p) > 0.85 * l * l ? (p > 0 ? -1 : 1) : 0;
+}
 export class Tiles {
   constructor(raw, polia) {
     this.p = new Map(); this.o = new Map(); this.l = new Map(); this.i = new Map(); this.r = new Map(); this.a = new Map(); this.polia = polia;
@@ -75,11 +81,12 @@ export class Tiles {
         for (const poly of split(f.loadGeometry(), f.type)) { // každý útvar zvlášť, súradnice v metroch
           let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
           const rings = poly.map((ring) => { const o = new Float32Array(ring.length * 2); ring.forEach((q, k) => { const a1 = this.mx(x + q.x / E, z), b1 = this.mz(y + q.y / E, z); o[2 * k] = a1; o[2 * k + 1] = b1; if (a1 < x0) x0 = a1; if (a1 > x1) x1 = a1; if (b1 < z0) z0 = b1; if (b1 > z1) z1 = b1; }); return o; });
-          a.push({ t: f.type, id: p.id || 0, c: p.class || '', s: p.subclass || '', b: p.brunnel || '', h: p.render_height || 0, o: Math.sign(p.oneway || 0), pe: p.class === 'service' && p.foot === 'yes' && p.bicycle === 'yes' ? 1 : 0, za: p.access === 'no' ? 1 : 0, r: rings, x0, x1, z0, z1 });
+          const okr = n === 'transportation' && !p.oneway && f.type === 2 ? okruh(rings[0]) : 0; // kruhový objazd bez značky jednosmerky: jazdí sa po ňom proti smeru hodín
+          a.push({ t: f.type, id: p.id || 0, c: p.class || '', s: p.subclass || '', b: p.brunnel || '', h: p.render_height || 0, o: Math.sign(p.oneway || 0) || okr, pe: p.class === 'service' && p.foot === 'yes' && p.bicycle === 'yes' ? 1 : 0, za: p.access === 'no' ? 1 : 0, v: p.layer || 0, r: rings, x0, x1, z0, z1 });
         }
       }
       if (n === 'landuse') await opravLomy(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky);
-      if (n === 'transportation' && z === 14) { await otvorPodjazdy(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky); await bezCiestNaTrati(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky); cesty(a); }
+      if (n === 'transportation' && z === 14) { await otvorPodjazdy(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky); await bezCiestNaTrati(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky); { const ax = this.mx(x, z), bx = this.mx(x + 1, z), az = this.mz(y, z), bz = this.mz(y + 1, z); odsunOdKolaji(a, (u, w) => u >= ax && u <= bx && w >= az && w <= bz); } cesty(a); }
       await new Promise((q) => setTimeout(q)); // neblokovať kreslenie
     }
     return out;

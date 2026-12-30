@@ -70,7 +70,7 @@ function mytn_misie_install() {
   peniaze int(11) NOT NULL DEFAULT 0,
   xp int(11) NOT NULL DEFAULT 0,
   gvd bigint(20) unsigned NOT NULL DEFAULT 0,
-  data varchar(200) NOT NULL DEFAULT '',
+  data varchar(600) NOT NULL DEFAULT '',
   hod tinyint(3) unsigned NOT NULL DEFAULT 0,
   trasa varchar(160) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
@@ -311,7 +311,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$uid = get_current_user_id();
 	$in  = json_decode( $q->get_body(), true );
 	$in  = is_array( $in ) ? $in : array();
-	if ( ! in_array( $in['akcia'] ?? '', array( 'prijat', 'posunzac', 'pretekystart', 'bmzac' ), true ) ) {
+	if ( ! in_array( $in['akcia'] ?? '', array( 'prijat', 'posunzac', 'pretekystart', 'bmzac', 'hotovo' ), true ) ) {
 		return mytn_misia_akcia( $uid, $in );
 	}
 	$z = 'mytn_misia_' . $wpdb->prefix . $uid;
@@ -320,7 +320,19 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	}
 	wp_cache_delete( $uid, 'user_meta' ); // predošlá požiadavka mohla údaje hráča zmeniť
 	try {
-		return mytn_misia_akcia( $uid, $in );
+		if ( 'hotovo' !== $in['akcia'] ) {
+			return mytn_misia_akcia( $uid, $in );
+		}
+		$h = 'mytn_hotovo_' . $uid . '_' . (int) ( $in['id'] ?? 0 );
+		$o = get_transient( $h );
+		if ( is_array( $o ) ) { // odmena je pripísaná, len odpoveď sa cestou k hráčovi stratila
+			return $o;
+		}
+		$o = mytn_misia_akcia( $uid, $in );
+		if ( is_array( $o ) ) {
+			set_transient( $h, $o, 900 );
+		}
+		return $o;
 	} finally {
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $z ) ); // phpcs:ignore WordPress.DB
 	}
@@ -397,6 +409,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 0 === strpos( $a, 'drez' ) ) {
 		return mytn_drez_rest( $uid, $in, $now );
 	}
+	if ( 'kurpriloz' === $a ) {
+		return mytn_kuric_rest( $uid, $now );
+	}
 	if ( 'karkrok' === $a || 'karstoj' === $a ) {
 		return mytn_karci_rest( $uid, $in, $now );
 	}
@@ -431,6 +446,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		mytn_server_ohlas( true ); // zmena na trati ide na server hneď
 	}
 	if ( 'havaria' === $a ) {
+		mytn_dych_zapis( $uid, $in['z']['dy'] ?? null, $now );
 		return mytn_hav_nahlas( $uid, $in, $now );
 	}
 	if ( 'havaiav' === $a ) {
@@ -439,7 +455,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( in_array( $a, array( 'voznenechaj', 'voznevezmi', 'voznestan', 'voznegvd', 'voznehrac' ), true ) ) {
 		return mytn_vozne_rest( $uid, $in, $now );
 	}
-	if ( in_array( $a, array( 'stanprevezmi', 'prisadni', 'prisadniodp', 'prisadnistav', 'prisadnizrus' ), true ) ) {
+	if ( in_array( $a, array( 'stanprevezmi', 'stanuvolni', 'prisadni', 'prisadniodp', 'prisadnistav', 'prisadnizrus' ), true ) ) {
 		return mytn_stanvlak_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_kanon_rest' ) && in_array( $a, array( 'vystrel', 'naboje', 'kanonziadam', 'kanonpusti' ), true ) ) {
@@ -641,7 +657,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		$k *= 0.6;
 	}
 	// príplatok za hotové pracoviská a za prepravených cestujúcich, najviac podľa dĺžky cesty
-	$ludia = in_array( $m->druh, array( 'osobak', 'rychlik', 'ic', 'nocny' ), true ) ? max( 0, min( 1500, 150 + ( $pln ? min( (int) $m->km, $pln['P']['pkm'] ) : (int) $m->km ) * 10, (int) ( $in['ludia'] ?? 0 ) ) ) : 0;
+	$ludia = ! in_array( $dat['vl'] ?? '', MYTN_KARCI, true ) && in_array( $m->druh, array( 'osobak', 'rychlik', 'ic', 'nocny' ), true ) ? max( 0, min( 1500, 150 + ( $pln ? min( (int) $m->km, $pln['P']['pkm'] ) : (int) $m->km ) * 10, (int) ( $in['ludia'] ?? 0 ) ) ) : 0;
 	$bonus = $prace * 220 + (int) round( $ludia / 2 );
 	$k    *= 1 === $hod['z'] ? 1.1 : 1; // jazda na jednotku
 	$ulohy = is_array( $dat ) ? mytn_misia_kroky( $dat ) : array(); // misia s krokmi: za všetky splnené je odmena vyššia

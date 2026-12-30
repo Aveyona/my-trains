@@ -1,7 +1,7 @@
 // Stavebnica pre modely staníc: steny so soklom, okná, dvere, strechy, prístrešky, tabule, lavičky, lampy.
 // Os x = pozdĺž koľaje, z = od koľaje k budove, y = 0 temeno koľajnice. Strany stien: N = ku koľaji (-z), S = od koľaje (+z), V = +x, Z = -x.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur, obraz } from './spolocne.js';
 import { doska } from './tepla.js';
 import { lampaJZ } from '../../trolej.js';
