@@ -17,4 +17,9 @@ over( 'podiel 2 %', array( 2, 2 * $c, 200, 2 * (int) floor( $c * 0.8 ), 40 ), ar
 over( 'silo: len moje', array( 10, 8000, 25000, 800, 53 ), array( $M['sypka']['ks'], $M['sypka']['zar'], $M['sypka']['predaj'], $M['sypka']['den'], $M['sypka']['vrati'] ) );
 over( 'dni: príjem áno, predaj nie, starší deň nie', array( 1000, 0, 800 ), array( array_sum( array_column( $b['dni'], 1 ) ), array_sum( array_column( $b['dni'], 2 ) ), array_sum( array_column( $b['dni'], 3 ) ) ) );
 over( 'súčet zarobeného', 9200, $b['spolu']['zar'] );
+foreach ( array( array( -300, 'oprava', '' ), array( -40000, 'depo', '' ), array( 5000, 'jazda', 'jazda-1' ), array( 70, 'stanica', 'stanice-herna-1-x' ), array( 139, 'stanica', 'stanice-1-x' ), array( 7000, 'farma', 'farmy-vsetky-1' ), array( 1000, 'farma', 'farma-1-x' ), array( 100000, 'uvitanie', 'uvitanie-1' ), array( -66, 'kolok', '' ) ) as $q ) { mytn_pohyb( 1, $q[0], $q[1], 'x', $q[2] ); }
+$F = mytn_biz_fin( 1 ); $S = array(); foreach ( $F['p'] as $q ) { $S[ $q[1] . ( $q[2] < 0 ? '-' : '+' ) ] = ( $S[ $q[1] . ( $q[2] < 0 ? '-' : '+' ) ] ?? 0 ) + $q[2]; } ksort( $S );
+$ma = array( 'bdepo+' => 1500, 'bfarma+' => 1000, 'bherna+' => 70, 'bstanica+' => 139, 'bsypka+' => 800, 'dar+' => 100000, 'jazda+' => 5000, 'kolok-' => -66, 'kupa-' => -40000, 'oprava-' => -300, 'predaj+' => 9999, 'uloha+' => 7000 ); ksort( $ma );
+over( 'financie: druhy príjmov a výdavkov za 30 dní', $ma, $S );
+over( 'financie: 30 dní a len moje pohyby', array( 30, array() ), array( count( $F['dni'] ), mytn_biz_fin( 2 )['p'] ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

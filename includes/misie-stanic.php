@@ -78,6 +78,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 			$id   = (string) ( $m['id'] ?? '' );
 			$prec = (string) ( $m['pod'] ?? ( $s['pod'] ?? '' ) );
 			$prec = $ok && '' === $prec && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : $prec;
+			$prec = $ok && '' === $prec && function_exists( 'mytn_drez_preco' ) ? mytn_drez_preco( $uid, $id, true ) : $prec;
 			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => trim( ( $m['t'] ?? '' ) . ( empty( $m['zo'] ) ? '' : ' Začína sa v stanici ' . $m['zo'] . '.' ) ), 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1 );
 			$ma[ $id ] = 1;
 		}

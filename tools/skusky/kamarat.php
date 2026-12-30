@@ -1,0 +1,49 @@
+<?php
+// Dvaja hráči v jednom vozni na serveri: zápis miesta, zoznam, pozvánka, odpoveď a rozhovor. php tools/skusky/kamarat.php
+define( 'ABSPATH', 1 );
+$M = array(); $S = array(); $H = array(); $PUSH = array(); $zle = 0; $TERAZ = 1000000000000;
+class WP_Error { public $t; function __construct( $k, $t, $d = null ) { $this->t = $t; } }
+function get_user_meta( $u, $k, $j ) { global $M; return $M[ $u ][ $k ] ?? ''; }
+function update_user_meta( $u, $k, $v ) { global $M; $M[ $u ][ $k ] = $v; }
+function delete_user_meta( $u, $k ) { global $M; unset( $M[ $u ][ $k ] ); }
+function wp_json_encode( $v ) { return json_encode( $v ); }
+function get_userdata( $u ) { return $u > 0 && $u < 10; }
+function mytn_meno( $u ) { return 'Hráč ' . $u; }
+function mytn_push_pozvi( $u, $k ) { return 9 === $k ? '' : 'Tento hráč teraz nie je v hre a upozornenie sa mu poslať nedá.'; }
+function mytn_push_posli( $k, $o ) { global $PUSH; $PUSH[] = array( $k, $o ); }
+function mytn_vys_zakaz() { return ''; }
+function mytn_vys_text( $t ) { return trim( strip_tags( (string) $t ) ); }
+function mytn_spol_sprava( $od, $komu, $typ, $text, $ciel, $now ) { global $S, $wpdb; $wpdb->insert_id = count( $S ) + 1; $S[ $wpdb->insert_id ] = (object) array( 'id' => $wpdb->insert_id, 'od' => $od, 'komu' => $komu, 'typ' => $typ, 'text' => $text, 'cas' => $now ); }
+class DB { // len tie otázky, ktoré súbor kladie
+	public $prefix = ''; public $usermeta = 'um'; public $insert_id = 0;
+	function prepare( $q, ...$a ) { return array( $q, $a ); }
+	function esc_like( $t ) { return $t; }
+	function get_results( $q ) { global $M; $o = array(); foreach ( $M as $u => $m ) { if ( isset( $m['mytn_vezie'] ) ) { $o[] = (object) array( 'user_id' => $u, 'meta_value' => $m['mytn_vezie'] ); } } return $o; }
+	function get_var( $q ) { global $S, $H; list( $t, $a ) = $q; if ( false !== strpos( $t, 'mytn_hraci' ) ) { $h = $H[ $a[0] ] ?? null; return ! $h ? null : ( false !== strpos( $t, 'SELECT data' ) ? json_encode( $h ) : $a[0] ); }
+		if ( false !== strpos( $t, 'COUNT' ) ) { return count( array_unique( array_map( fn( $s ) => $s->cas, array_filter( $S, fn( $s ) => $s->od === $a[0] && 'vezrec' === $s->typ && $s->cas > $a[1] ) ) ) ); }
+		foreach ( $S as $s ) { if ( $s->od === $a[0] && $s->komu === $a[1] && 'vezpozvi' === $s->typ && $s->cas > $a[2] ) { return $s->id; } } return null; }
+	function get_row( $q ) { global $S; $s = $S[ $q[1][0] ] ?? null; return $s && $s->komu === $q[1][1] && 'vezpozvi' === $s->typ && $s->cas > $q[1][2] ? $s : null; }
+	function get_col( $q ) { global $H; return array_keys( array_filter( $H, fn( $h ) => false !== strpos( json_encode( $h ), trim( $q[1][1], '%' ) ) ) ); }
+	function delete( $t, $w ) { global $S; if ( ! isset( $S[ $w['id'] ] ) ) { return 0; } unset( $S[ $w['id'] ] ); return 1; }
+}
+$wpdb = new DB(); $I = dirname( __DIR__, 2 ) . '/includes/';
+foreach ( array( 'online.php' => 'mytn_pesi_clean', 'vysielacka.php' => 'mytn_vys_stlmeni', ) as $s => $f ) { preg_match( '/^function ' . $f . '\(.*?^}/ms', file_get_contents( $I . $s ), $m ); eval( $m[0] ); }
+preg_match( '/^function mytn_vys_odkaz\(.*?^}/ms', file_get_contents( $I . 'vysielacka.php' ), $m ); eval( $m[0] );
+require $I . 'vezie.php';
+function ok( $n, $v, $x = null ) { global $zle; if ( ! $v ) { $zle++; } echo $v ? 'ok  ' : 'ZLE ', $n, null === $x ? '' : ' ' . json_encode( $x, JSON_UNESCAPED_UNICODE ), "\n"; }
+$t = $TERAZ; $e = fn( $r ) => $r instanceof WP_Error ? $r->t : ''; $posl = fn() => end( $GLOBALS['S'] );
+$sedi = fn( $u, $k, $d, $x = 0.7 ) => mytn_vezie_zapis( $u, array( 'k' => $k, 'rola' => 'cestujuci', 'm' => array( $d, $x, 2.5, 2.4, 1, 0 ) ), $GLOBALS['t'] );
+$sedi( 1, 'g345', 2 ); $z = mytn_vezie_zoznam( 2, $t ); ok( 'druhý vidí, kde sedím', 1 === count( $z ) && 'g345' === $z[0]['k'] && array( 'g345', 2, 0.7, 2.5, 2.4, 1 ) === array_slice( $z[0]['pes'], 4 ), $z ); ok( 'seba v zozname nemám', ! mytn_vezie_zoznam( 1, $t ) );
+mytn_vezie_zapis( 3, array( 'k' => "g1'x", 'm' => array() ), $t ); mytn_vezie_zapis( 3, array( 'k' => 'h3', 'm' => array() ), $t ); ok( 'zlý vlak ani vlastný vlak sa nezapíše', 1 === count( mytn_vezie_vsetci( $t ) ) );
+ok( 'kto nie je vo vlaku, nepozýva', $e( mytn_vezie_rest( 2, array( 'akcia' => 'vezpozvi', 'komu' => 1 ), $t ) ) );
+ok( 'hráč mimo hry bez upozornení', $e( mytn_vezie_rest( 1, array( 'akcia' => 'vezpozvi', 'komu' => 2 ), $t ) ) && ! $S );
+$H[2] = array( 'e' => 1, 'pes' => null ); ok( 'pozvánka odišla', array( 'ok' => true ) === mytn_vezie_rest( 1, array( 'akcia' => 'vezpozvi', 'komu' => 2 ), $t ) && 'g345' === $posl()->text ); ok( 'druhá hneď po nej nie', $e( mytn_vezie_rest( 1, array( 'akcia' => 'vezpozvi', 'komu' => 2 ), $t + 5 ) ) );
+$id = $posl()->id; ok( 'cudziu pozvánku nik neprijme', $e( mytn_vezie_rest( 3, array( 'akcia' => 'vezodp', 'pozvanka' => $id, 'ano' => 1 ), $t ) ) ); $r = mytn_vezie_rest( 2, array( 'akcia' => 'vezodp', 'pozvanka' => $id, 'ano' => 1 ), $t ); ok( 'prijal, dostal vlak', 'g345' === $r['k'] && 1 === $r['od'] && 'vezano' === $posl()->typ, $r ); ok( 'dvakrát neplatí', $e( mytn_vezie_rest( 2, array( 'akcia' => 'vezodp', 'pozvanka' => $id, 'ano' => 1 ), $t ) ) );
+ok( 'upozornenie mimo hry', array( 'ok' => true ) === mytn_vezie_rest( 1, array( 'akcia' => 'vezpozvi', 'komu' => 9 ), $t ) && 9 === $PUSH[0][0] && $PUSH[0][1]['pozvanka'] === $posl()->id );
+ok( 'sám vo vozni nehovorí', $e( mytn_vezie_rest( 1, array( 'akcia' => 'vezrec', 'text' => 'Ahoj' ), $t ) ) ); unset( $H[2] ); $sedi( 2, 'g345', 2, -0.7 ); $sedi( 4, 'g345', 3 ); $sedi( 5, 'g9', 2 ); $n = count( $S );
+ok( 'počuje len ten istý vozeň', ! $e( mytn_vezie_rest( 1, array( 'akcia' => 'vezrec', 'text' => '<b>Ahoj</b>' ), $t ) ) && count( $S ) === $n + 1 && 2 === $posl()->komu && 'Ahoj' === $posl()->text );
+$H[6] = array( 'e' => 1, 'pes' => array( 20, 48, 0, 1, 'g345', 2, 0, 0, 1, 0 ) ); $n = count( $S ); mytn_vezie_rest( 1, array( 'akcia' => 'vezrec', 'text' => 'Áno' ), $t + 1 ); ok( 'počuje aj ten, kto nastúpil pešo', count( $S ) === $n + 2 );
+$M[2]['mytn_stlmeni'] = ',1,'; $n = count( $S ); mytn_vezie_rest( 1, array( 'akcia' => 'vezrec', 'text' => 'Haló' ), $t + 2 ); ok( 'kto si ma stlmil, nepočuje', count( $S ) === $n + 1 && $e( mytn_vezie_rest( 1, array( 'akcia' => 'vezpozvi', 'komu' => 2 ), $t + 99999 ) ) );
+ok( 'odkazy nejdú', $e( mytn_vezie_rest( 1, array( 'akcia' => 'vezrec', 'text' => 'pozri www.x.sk' ), $t ) ) ); for ( $i = 3; $i < 30; $i++ ) { $r = mytn_vezie_rest( 1, array( 'akcia' => 'vezrec', 'text' => 'a' ), $t + $i ); } ok( 'najviac 15 viet za minútu', $e( $r ) );
+ok( 'po zatvorení hry zmizne', ! mytn_vezie_zoznam( 9, $t + 60000 ) ); mytn_vezie_zapis( 1, null, $t ); ok( 'po vystúpení zmizne hneď', ! isset( $M[1]['mytn_vezie'] ) );
+echo $zle ? "CHYBA\n" : "bez chýb\n"; exit( $zle ? 1 : 0 );

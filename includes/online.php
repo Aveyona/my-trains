@@ -152,7 +152,14 @@ function mytn_poloha_clean( $d ) {
 			$voz[] = $v;
 		}
 	}
+	$vz = array(); // vlastný vzhľad v misii: typ vozidla => kód kúpeného kusu, ktorého farby má
+	foreach ( is_array( $d['vz'] ?? null ) ? array_slice( $d['vz'], 0, 12, true ) : array() as $k => $v ) {
+		if ( preg_match( '/^[A-Za-z0-9]{1,12}$/D', (string) $k ) && is_string( $v ) && preg_match( '/^[A-Za-z0-9]{3,22}$/D', $v ) && mytn_garaz_cislo( $v ) ) {
+			$vz[ $k ] = $v;
+		}
+	}
 	return array(
+		'vz'   => (object) $vz,
 		'e'    => (int) $n( 'e', 0, 1e7, 0 ),
 		's'    => $n( 's', 0, 1e6 ),
 		'd'    => $n( 'd', -1, 1, 0 ) < 0 ? -1 : 1,
@@ -249,9 +256,14 @@ function mytn_riadenie_smie( $uid ) {
 	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT xp FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ) >= mytn_riadenie_xp(); // phpcs:ignore WordPress.DB
 }
 
-/** Prepínač práv: smie hráč meniť vlaky podľa grafikonu (zdržanie a koľaj)? Predvolene každý výpravca, po zapnutí len správca. Stiahnuť ich smie vždy len správca. */
+/** Prepínač práv: vlaky podľa grafikonu (zdržanie a koľaj) mení predvolene len správca. Nový názov nastavenia, lebo starý mytn_gvd_len_spravca sa mohol uložiť vypnutý spolu s hranicou XP. */
+function mytn_gvd_len_spravca() {
+	return (bool) get_option( 'mytn_gvd_spravca', 1 );
+}
+
+/** Smie hráč meniť vlaky podľa grafikonu? Stiahnuť ich smie vždy len správca. */
 function mytn_smie_gvd( $uid ) {
-	return ! get_option( 'mytn_gvd_len_spravca' ) || user_can( (int) $uid, 'manage_options' );
+	return ! mytn_gvd_len_spravca() || user_can( (int) $uid, 'manage_options' );
 }
 
 add_action( 'admin_post_mytn_riadenie', function () {
@@ -260,7 +272,7 @@ add_action( 'admin_post_mytn_riadenie', function () {
 	}
 	check_admin_referer( 'mytn_riadenie' );
 	update_option( 'mytn_riadenie_xp', max( 0, min( 10000000, (int) ( $_POST['xp'] ?? MYTN_RIADENIE_XP ) ) ), true );
-	update_option( 'mytn_gvd_len_spravca', empty( $_POST['len'] ) ? 0 : 1, true );
+	update_option( 'mytn_gvd_spravca', empty( $_POST['len'] ) ? 0 : 1, true );
 	wp_safe_redirect( admin_url( 'admin.php?page=my-trains&ulozene=1' ) );
 	exit;
 } );
@@ -274,7 +286,7 @@ function mytn_riadenie_form() {
 			<input type="hidden" name="action" value="mytn_riadenie">
 			<?php wp_nonce_field( 'mytn_riadenie' ); ?>
 			<p><label>Odomkne sa od <input type="number" name="xp" min="0" max="10000000" step="100" value="<?php echo esc_attr( $xp ); ?>" style="width:110px"> XP</label> <button class="button button-primary">Uložiť</button><br><span class="description">Teraz to je úroveň <?php echo esc_html( mytn_uroven( $xp ) ); ?>. Nula odomkne riadenie každému prihlásenému. Správca ho má vždy. Kto už riadi, dokončí to, aj keby mu XP kleslo.</span></p>
-			<p><label><input type="checkbox" name="len" value="1" <?php checked( (bool) get_option( 'mytn_gvd_len_spravca' ) ); ?>> Vlaky podľa grafikonu smie zdržať a poslať po inej koľaji len správca</label><br><span class="description">Nezaškrtnuté: smie to každý výpravca. Stiahnuť vlak podľa grafikonu z trate smie vždy len správca. Vlaky mimo grafikonu púšťa a sťahuje každý výpravca.</span></p>
+			<p><label><input type="checkbox" name="len" value="1" <?php checked( mytn_gvd_len_spravca() ); ?>> Vlaky podľa grafikonu smie zdržať a poslať po inej koľaji len správca</label><br><span class="description">Nezaškrtnuté: smie to každý výpravca. Stiahnuť vlak podľa grafikonu z trate smie vždy len správca. Vlaky mimo grafikonu púšťa a sťahuje každý výpravca.</span></p>
 		</form>
 	</div>
 	<?php
@@ -307,6 +319,9 @@ function mytn_sync( WP_REST_Request $q ) {
 			mytn_navrat_odchod( $uid, (array) json_decode( $r->data, true ), $now, $now );
 		}
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+		if ( function_exists( 'mytn_vezie_zapis' ) ) {
+			mytn_vezie_zapis( $uid, null, $now );
+		}
 		if ( $dis && $dis['id'] === $uid ) {
 			mytn_vypravca_zapis( $uid, false );
 		}
@@ -336,6 +351,10 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->delete( $th, array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 	}
 
+	$vz = function_exists( 'mytn_vezie_zapis' ); // počas nahrávania novej verzie môže súbor ešte chýbať
+	if ( $vz ) {
+		mytn_vezie_zapis( $uid, $data ? null : ( $in['vez'] ?? null ), $now );
+	}
 	if ( $data && 'online' === $rez ) {
 		if ( ! $pr ) {
 			mytn_push_zacal( $uid );
@@ -441,7 +460,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
 	}
 	mytn_server_ohlas();
-	$r = new WP_REST_Response( array( 'spol' => mytn_spol_stav( $uid, $now ), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
+	$r = new WP_REST_Response( array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
 	$r->header( 'Cache-Control', 'no-store' );
 	return $r;
 }

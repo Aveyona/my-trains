@@ -32,7 +32,7 @@ export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne:
 /** náklad misií fariem, na náhodné nákladné vlaky sa nepoužíva */
 const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
-export const POZICANE = new Set(['elektraren']);
+export const POZICANE = new Set(['elektraren', 'drezina']);
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
 export const splnena = (id) => { HLAVNE = HLAVNE.filter((m) => m.id !== id || m.opak === 'vzdy'); };
 
@@ -40,7 +40,7 @@ export const splnena = (id) => { HLAVNE = HLAVNE.filter((m) => m.id !== id || m.
 export function hlavneMisie(o, rnd = Math.random) {
   const tu = [], inde = [], idx = (n) => (n ? o.stanice.findIndex((s) => s.name === n) : -1); for (const z0 of HLAVNE) {
     if (ZIMNE.has(z0.id) && !jeZima()) continue;
-    if (TYP_DRUHU[z0.druh] !== o.typ) continue; if (z0.uroven > o.uroven) { const z = idx(z0.zac), c = idx(z0.ciel); if ((!z0.zac || z >= 0) && (!z0.ciel || c >= 0)) inde.push({ m: z0, st: -1 }); continue; }
+    if (TYP_DRUHU[z0.druh] !== o.typ && !(z0.rus === 'drezina' && o.typ === 'osobny')) continue; /* misie s drezinou sú v osobných aj nákladných */ if (z0.uroven > o.uroven) { const z = idx(z0.zac), c = idx(z0.ciel); if ((!z0.zac || z >= 0) && (!z0.ciel || c >= 0)) inde.push({ m: z0, st: -1 }); continue; }
     let q = null, kde = -1; for (const i of poradieVariacii(z0, rnd)) { const m = obmena(z0, i), r = zostav(m, o, rnd, idx); if (typeof r === 'number') { if (r >= 0 && kde < 0) kde = r; continue; } if (o.sedi && !o.sedi(r)) continue; q = r; break; }
     if (q) tu.push(q); else if (kde >= 0) inde.push({ m: z0, st: kde });
   }
