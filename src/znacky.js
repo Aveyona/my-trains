@@ -22,13 +22,20 @@ export class Cisla {
 }
 
 const B = 0xf1f1ec, K = 0x16181a, S = 0x8d9296, C = 0xc4261d, Z = 0xf2c200;
-/** voľné miesto vedľa koľaje: najprv vpravo, potom vľavo; null = nikde */
+/** voľné miesto vedľa koľaje: najprv vpravo, potom vľavo; null = nikde. V tesnom medzikoľají stačí byť mimo prejazdného profilu. */
 export function miesto(world, x, z, fx, fz, od = 2.45) {
-  for (const s of [1, -1]) { const X = x - fz * od * s, Y = z + fx * od * s; if (world.net.near(X, Y, 5) < od - 0.2) continue; const bl = world.blocked(X, Y, 4); if (bl && bl(X, Y, 0.2)) continue; return [X, Y]; } return null;
+  for (const [o, m] of [[od, od - 0.2], [2.25, 2.0], [2.05, 1.95]]) for (const s of [1, -1]) { const X = x - fz * o * s, Y = z + fx * o * s; if (world.net.near(X, Y, 5) < m) continue; const bl = world.blocked(X, Y, 4); if (bl && bl(X, Y, 0.2)) continue; return [X, Y]; } return null;
+}
+/** miesto, kde značka nestojí v návestidle, stožiari ani v inej značke; keď treba, posunie sa po trati o pár metrov */
+function volneMiesto(world, z, od) {
+  if (!world.navPri) return [miesto(world, z.x, z.z, z.fx, z.fz, od), z.x, z.z]; const G = world.znG;
+  for (const d of [0, -2.5, 2.5, -5, 5, -8, 8]) { const x = z.x + z.fx * d, y = z.z + z.fz * d, m = miesto(world, x, y, z.fx, z.fz, od); if (!m || world.net.near(x, y, 3) > 0.6 || world.navPri(m[0], m[1], 1.3).length || (world.stlpy || []).some((q) => Math.abs(q.x - m[0]) < 0.8 && Math.abs(q.z - m[1]) < 0.8)) continue;
+    const k = Math.floor(m[0] / 4) + ',' + Math.floor(m[1] / 4), id = z.t + z.v + ',' + Math.round(z.x) + ',' + Math.round(z.z) + ',' + Math.round(z.fx * 9); const pri = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) pri.push(...(G.get((Math.floor(m[0] / 4) + a) + ',' + (Math.floor(m[1] / 4) + b)) || [])); if (pri.some((q) => q[2] !== id && Math.hypot(q[0] - m[0], q[1] - m[1]) < 1.1)) continue;
+    if (!pri.some((q) => q[2] === id)) { if (!G.has(k)) G.set(k, []); G.get(k).push([m[0], m[1], id]); } return [m, x, y]; } return [null];
 }
 /** z = { t: druh, v: hodnota, x, z, y, fx, fz } (f = smer jazdy, pre ktorý značka platí) */
 export function znacka(b, T, z, world, ox, oz) {
-  const km = z.t === 'km', m = miesto(world, z.x, z.z, z.fx, z.fz, z.t === 's' ? 2.75 : 2.45); if (!m) return;
+  const km = z.t === 'km', [m] = volneMiesto(world, z, z.t === 's' ? 2.75 : 2.45); if (!m) return;
   if (world.obj && world.obj('znacka', m[0], m[1], z.y - 0.6, 0.6, 3.2, { zt: z.t, v: z.v })) return;
   const X = m[0] - ox, Q = m[1] - oz, y = z.y, u = [-z.fz, z.fx], ry = Math.atan2(-z.fx, -z.fz), pt = (a, h, o) => [X + u[0] * a - z.fx * (o + 0.05), y + h, Q + u[1] * a - z.fz * (o + 0.05)], tyc = (h, r = 0.035, c = S) => b.rod([X, y + GROUND_Y - 0.2, Q], [X, y + h, Q], r, c, 6);
   const tab = (h, w, v, c) => (km ? b.box(X, y + h, Q, w, v, 0.075, c, ry) : b.box(...pt(0, h, 0), w, v, 0.03, c, ry)), cis = (s, h, v, c, sir) => T.text(s, pt(0, h, 0.025), u, v, c, sir);
@@ -39,7 +46,8 @@ export function znacka(b, T, z, world, ox, oz) {
     else if (z.t === 'ep') { pas(-0.3, 0.04, -0.02, 0.14); pas(0.02, -0.14, 0.3, -0.04); } else if (z.t === 'e4') pas(-0.3, -0.05, 0.3, 0.05); else if (z.t === 'e5') pas(-0.05, -0.3, 0.05, 0.3); else { st(0.34, 0.03, B); st(0.25, 0.036, 0x1546a0); st(0.13, 0.042, B); } return;
   }
   if (z.t === 'v') { tyc(2.35); tab(2.1, 0.5, 0.62, K); b.box(...pt(0, 2.1, 0.006), 0.44, 0.56, 0.03, B, ry); cis(z.v, 2.1, 0.36, K, 0.4); return; }
-  if (z.t === 'w') { tyc(1.95); const tr = (r, o, c) => b.tri(pt(-r, 2.1 + r * 0.62, o), pt(0, 2.1 - r * 1.0, o), pt(r, 2.1 + r * 0.62, o), c); tr(0.52, 0.03, K); tr(0.44, 0.036, Z); b.tri(pt(0.52, 2.42, 0.0), pt(0, 1.58, 0.0), pt(-0.52, 2.42, 0.0), S); T.text(z.v, pt(0, 2.17, 0.045), u, 0.26, K, 0.46); return; }
+  if (z.t === 'w') { tyc(1.95); const tr = (r, o, c) => b.tri(pt(-r, 2.1 + r * 0.62, o), pt(0, 2.1 - r * 1.0, o), pt(r, 2.1 + r * 0.62, o), c); tr(0.52, 0.03, K); tr(0.44, 0.036, Z); b.tri(pt(0.52, 2.42, 0.0), pt(0, 1.58, 0.0), pt(-0.52, 2.42, 0.0), S); T.text(z.v / 10, pt(0, 2.19, 0.045), u, 0.36, K, 0.46); return; } // rýchlosť v desiatkach km/h (Ž 1, čl. 164)
+  if (z.t === 'u') { const n = z.v % 10, vod = z.v > 9; tyc(2.5, 0.04); b.box(...pt(0, 1.75, 0), 0.5, 1.5, 0.03, S, ry).box(...pt(0, 1.75, 0.008), 0.48, 1.48, 0.03, B, ry); for (let i = 0; i < n; i++) { const h = 1.75 + (i - (n - 1) / 2) * 0.33, d = vod ? 0 : 0.11, P = (a, e) => pt(a, h + e, 0.03); b.quad(P(-0.24, -0.055 - d), P(0.24, -0.055 + d), P(0.24, 0.055 + d), P(-0.24, 0.055 - d), K); } return; } // vzdialenostné upozorňovadlo pred predzvesťou
   if (z.t === 'n') { tyc(1.75); tab(1.75, 0.78, 0.54, B); b.box(...pt(0, 1.75, 0.006), 0.64, 0.4, 0.03, K, ry); b.box(...pt(0, 1.75, 0.012), 0.53, 0.29, 0.03, B, ry); return; } // návesť 123, Koniec nástupišťa
   if (z.t === 'k') { for (let i = 0; i < 6; i++) b.rod([X, y + GROUND_Y + i * 0.42, Q], [X, y + GROUND_Y + (i + 1) * 0.42, Q], 0.075, i % 2 ? B : C, 8); return; }
   if (z.t === 'z') { tyc(1.75); tab(1.75, 1.5, 0.46, K); b.box(...pt(0, 1.75, 0.006), 1.44, 0.4, 0.03, B, ry); for (const a of [-0.42, 0, 0.42]) { const P = (d, h) => pt(a + d, 1.75 + h, 0.026); b.quad(P(-0.17, -0.2), P(-0.03, -0.2), P(0.17, 0.2), P(0.03, 0.2), K); } return; }

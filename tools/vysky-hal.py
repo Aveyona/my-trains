@@ -3,6 +3,7 @@
 Použitie:  python3 tools/vysky-hal.py hladaj    nájde ich v assets/okraj, pôdorysy vezme z tiles.openfreemap.org, zoznam dlaždíc dá do /tmp/orto/li
            python3 tools/kostoly/index.py (časť po DMP1.npz a li.py) a v /tmp/orto/li: PYTHONPATH=. python3 <tools>/vysky.py beh DMP1 10
            python3 tools/vysky-hal.py zmeraj    výšky podľa DMP 1.0 (© ÚGKK SR, CC BY 4.0) do tools/vysky-hal.json
+           hladaj západ juh východ sever   vezme všetky haly a sklady v obdĺžniku a budovy bez výšky; zmeraj potom určí aj tvar strechy a doterajšie merania inde nechá
            python3 tools/vysky-hal.py zapis     zapíše ich do assets/okraj; spúšťa sa po okraj.py, dá sa opakovať, potom zvýš VER v src/okraj.js
 vysky-hal.json: [lon, lat, tvar strechy, odkvap dm, strecha dm]. Treba numpy, opencv, pyproj, urllib3, mapbox-vector-tile."""
 import collections, glob, json, math, os, sys, numpy as np
@@ -25,23 +26,24 @@ def podorysy(z):
         if d[j] > 5 or r / 10 <= .9 * min(cv2.minAreaRect((C[j] * s).astype(np.float32))[1]) / 2: continue
         o.append([lo, la, [[(k[0] + u) / n * 360 - 180, math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (k[1] + v) / n))))] for u, v in C[j]], vr])
     return o
-def hladaj():
+def hladaj(*OB):
+    OB = [float(q) for q in OB]
     import urllib3; from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor; from pyproj import CRS, Transformer; from pyproj.aoi import AreaOfInterest
     ca = os.environ.get('SSL_CERT_FILE'); H = urllib3.ProxyManager(os.environ['HTTPS_PROXY'], maxsize=12, ca_certs=ca) if os.environ.get('HTTPS_PROXY') else urllib3.PoolManager(maxsize=12, ca_certs=ca)
     U = json.loads(H.request('GET', 'https://tiles.openfreemap.org/planet').data)['tiles'][0]; T = collections.defaultdict(list)
     for f, d, L in dlazdice():
         b = d['b']
         for j, lo, la in L:
-            if b[j + 2] in (4, 5) and b[j + 4] in (2, 3, 4) and b[j + 8] > 15 and b[j + 9] >= 35: x, y = (lo + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n; T[int(x), int(y)].append((lo, la, b[j + 9], x % 1, y % 1, (b[j + 8] + b[j + 9]) / 10))
+            if (OB[0] < lo < OB[2] and OB[1] < la < OB[3] and (b[j + 2] in (4, 5) or not b[j + 8])) if OB else b[j + 2] in (4, 5) and b[j + 4] in (2, 3, 4) and b[j + 8] > 15 and b[j + 9] >= 35: x, y = (lo + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n; T[int(x), int(y)].append((lo, la, 999 if OB else b[j + 9], x % 1, y % 1, 999 if OB else (b[j + 8] + b[j + 9]) / 10))
     with ThreadPoolExecutor(12) as p: D = list(p.map(lambda k: (k, H.request('GET', U.format(z=14, x=k[0], y=k[1]), timeout=30, retries=3).data, T[k]), T))
     with ProcessPoolExecutor() as p: R = [r for o in p.map(podorysy, D, chunksize=8) for r in o]
     t = Transformer.from_crs(CRS.from_epsg(4326), CRS.from_epsg(8353), always_xy=True, area_of_interest=AreaOfInterest(16.8, 47.7, 22.6, 49.6)); S = set()
     for q in R:
         P = np.stack(t.transform([p[0] for p in q[2]], [p[1] for p in q[2]]), 1); lo, hi = P.min(0) - 14, P.max(0) + 14; q[2] = P.tolist()
         S |= {r * NX + c for c in range(int(lo[0] - X0) // 128, int(hi[0] - X0) // 128 + 1) for r in range(int(Y0 - hi[1]) // 128, int(Y0 - lo[1]) // 128 + 1)}
-    os.makedirs(W, exist_ok=True); os.makedirs(LI, exist_ok=True); json.dump(R, open(W + 'pod.json', 'w')); np.save(LI + 'DMP1_idx.npy', np.array(sorted(S))); print('budov', len(R), 'dlaždíc', len(S))
+    os.makedirs(W, exist_ok=True); os.makedirs(LI, exist_ok=True); json.dump(R, open(W + 'pod.json', 'w')); json.dump(len(OB), open(W + 'obl.json', 'w')); np.save(LI + 'DMP1_idx.npy', np.array(sorted(S))); print('budov', len(R), 'dlaždíc', len(S))
 def zmeraj():
-    import cv2; S = np.load(LI + 'DMP1_idx.npy'); SI = {int(q): i for i, q in enumerate(S)}; ok = np.load(LI + 'DMP1_ok.npy'); D = np.memmap(LI + 'DMP1.dat', np.uint16, 'r', shape=(len(S), 128, 128)); k3 = np.ones((3, 3), np.uint8); C = collections.Counter(); Z = []
+    import cv2; OB = json.load(open(W + 'obl.json')); S = np.load(LI + 'DMP1_idx.npy'); SI = {int(q): i for i, q in enumerate(S)}; ok = np.load(LI + 'DMP1_ok.npy'); D = np.memmap(LI + 'DMP1.dat', np.uint16, 'r', shape=(len(S), 128, 128)); k3 = np.ones((3, 3), np.uint8); C = collections.Counter(); Z = []
     def okno(x, y, w, h):
         o = np.full((h, w), np.nan, np.float32); c0, r0 = x - X0, Y0 - y
         for r in range(r0 // 128, (r0 + h - 1) // 128 + 1):
@@ -63,12 +65,17 @@ def zmeraj():
         M = float(np.median(q)); od = lambda e: float(np.sqrt(np.mean(np.clip(np.abs(e), 0, 3) ** 2))); T = []
         for x in (b / 2 - np.abs(v), a / 2 - np.abs(u), np.minimum(b / 2 - np.abs(v), a / 2 - np.abs(u))): s = np.polyfit(x, q, 1); T.append((od(q - np.polyval(s, x)), *map(float, s)))
         e, s, z = min(T)
-        if e < .8 and e < .8 * od(q - M) and .35 < s < 1.6 and z > 1.5: C['strmá strecha je skutočná'] += 1; continue
+        if not OB and e < .8 and e < .8 * od(q - M) and .35 < s < 1.6 and z > 1.5: C['strmá strecha je skutočná'] += 1; continue
+        if OB: # v obdĺžniku sa zapíše aj skutočný tvar: 2 = sedlo, 4 = sedlo naprieč, 3 = valba
+            e, s, z, tv, po = min((*T[i], (2, 4, 3)[i], (b, a, min(a, b))[i] / 2) for i in range(3))
+            if M < 2.2: C['v čase merania nestála'] += 1; continue
+            if e < 1 and e < .75 * od(q - M) and .03 < s < 1.6 and s * po >= 1 and z > 1.5: C['šikmá'] += 1; Z.append([lon, lat, tv, round(z * 10), round(s * po * 10)]); continue
         if M < 2.2: C['v čase merania nestála'] += 1; Z.append([lon, lat, 1, 0, 0]); continue
         s = np.sort(q); k = np.searchsorted(s, s + 2, 'right') - np.arange(len(s)); i = int(k.argmax()) # najväčšia časť strechy v jednej výške (do 2 m)
         if k[i] >= .4 * len(s): C['plochá'] += 1; M = float(np.median(s[i:i + k[i]]))
         else: C['členitá'] += 1; M = min(M, vrch) # viac úrovní alebo komín na okraji: stredná výška, nie nad pôvodne nameraný vrch
         Z.append([lon, lat, 1, 0, 0] if M < 2.2 else [lon, lat, 1, round(M * 10), 0])
+    if OB: U = {(q[0], q[1]) for q in Z}; Z = [q for q in json.load(open(J)) if (q[0], q[1]) not in U] + Z
     json.dump(Z, open(J, 'w'), separators=(',', ':')); print(dict(C))
 def zapis():
     G = {(round(q[0] * 1e6), round(q[1] * 1e6)): q[2:] for q in json.load(open(J))}; N = 0
@@ -79,4 +86,4 @@ def zapis():
             if q: b = d['b']; b[j + 4], b[j + 8], b[j + 9] = q; z += 1
         if z: json.dump(d, open(f, 'w'), separators=(',', ':')); N += z
     print('zapísaných', N, 'z', len(G))
-if __name__ == '__main__': {'hladaj': hladaj, 'zmeraj': zmeraj, 'zapis': zapis}[sys.argv[1]]()
+if __name__ == '__main__': {'hladaj': hladaj, 'zmeraj': zmeraj, 'zapis': zapis}[sys.argv[1]](*sys.argv[2:])
