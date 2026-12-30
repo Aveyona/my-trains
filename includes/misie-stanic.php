@@ -31,7 +31,7 @@ function mytn_misie_stanic() {
 				$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => in_array( $id, $q['dvaja'], true ) ? 2 : 1, 'eur' => (int) $H[ $id ]['eur'] ?: null, 'druh' => 'pribeh' ) + ( $H[ $id ]['zac'] === $st ? array() : array( 'zo' => $H[ $id ]['zac'] ) );
 			}
 		}
-		$o[] = array( 'st' => $st, 'n' => $q['n'], 'kto' => $q['kto'], 'kde' => 'Hrať, Jazda online', 'm' => $m );
+		$o[] = array( 'st' => $st, 'n' => $q['n'], 'kto' => $q['kto'], 'kde' => 'Hrať online', 'm' => $m );
 	}
 	$o = (array) apply_filters( 'mytn_misie_stanic', $o );
 	return array_values( array_filter( $o, fn( $r ) => ! empty( $r['m'] ) && mytn_misie_st( $r['st'] ?? '' ) ) );
@@ -113,7 +113,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 			continue;
 		}
 		$pod = $ur < (int) $m['uroven'] ? 'Od úrovne ' . (int) $m['uroven'] . '.' : ( mytn_hlavna_volna( $m, $h[ $id ] ?? 0 ) ? '' : 'Dnes si ju už splnil.' );
-		$o[] = array( 'st' => $m['zac'], 'id' => (string) $id, 'n' => $m['nazov'], 't' => $m['t'], 'hraci' => 1, 'eur' => $eur( (int) $m['eur'], true ), 'pod' => $pod, 'ok' => '' === $pod, 'druh' => 'pribeh', 'kde' => 'Hrať, Jazda online', 'typ' => 'zakladna', 'hl' => 0 );
+		$o[] = array( 'st' => $m['zac'], 'id' => (string) $id, 'n' => $m['nazov'], 't' => $m['t'], 'hraci' => 1, 'eur' => $eur( (int) $m['eur'], true ), 'pod' => $pod, 'ok' => '' === $pod, 'druh' => 'pribeh', 'kde' => 'Hrať online', 'typ' => 'zakladna', 'hl' => 0 );
 	}
 	return $o;
 }

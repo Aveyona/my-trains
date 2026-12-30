@@ -1,17 +1,17 @@
-// Príbehy staníc: všetky misie, ktoré dávajú stanice, po staniciach. Otvára ich ľavý stĺpec Jazdy online.
+// Príbehy staníc: všetky misie, ktoré dávajú stanice, po staniciach. Otvára ich ľavý stĺpec ponuky Hrať online.
 // Odomknutú misiu hráč prijme rovno odtiaľto, hra ho presunie do jej stanice a pripraví vlak. Pri zamknutej vidí podmienku, cenu podielu a tlačidlo na jeho kúpu. Zoznam zostavuje server (includes/misie-stanic.php).
 import { misieStanic } from './misie-stanic.js';
 import { misiaPodla } from './misie-moje.js';
 import { ciele, preukaz, suma } from './misie.js';
 
-/** názov v menu aj v Jazde online */
+/** názov v menu aj v ponuke Hrať online */
 export const PRIBEHY = 'Príbehy staníc';
-/** misie staníc, ktoré sa spúšťajú z Jazdy online; herňa a hry v stanici sem nepatria */
+/** misie staníc, ktoré sa spúšťajú z ponuky Hrať online; herňa a hry v stanici sem nepatria */
 const vyber = () => misieStanic().filter((m) => m.hl && /^(pribeh|posun)$/.test(m.druh));
 /** tri misie jednej farmy začínajú v rôznych staniciach, v zozname sú spolu pod menom farmy */
 const farma = (m) => /^hfarma/.test(m.id);
 
-const KUPIT = { st: 'Kúpiť podiel', farma: 'Kúpiť farmu', bana: 'Kúpiť baňu' };
+const KUPIT = { st: 'Kúpiť podiel', farma: 'Kúpiť farmu', bana: 'Kúpiť baňu', cbanka: 'Kúpiť podiel v banke' };
 
 export const PRIBEHY_STANIC = {
   /** pripravená misia m s vlakom a trasou, zapamätá sa, kým je obrazovka otvorená */

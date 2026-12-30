@@ -17,7 +17,7 @@ const v = new THREE.Vector3(), q0 = new THREE.Vector3(), q1 = new THREE.Vector3(
 const kam = (dx, dz) => Math.atan2(-dx, -dz), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a)), z2 = (n) => +n.toFixed(2);
 const POLOHA = [null, 'sedi', 'lezi'], GEO = {};
 /** sediaca (počiatok v očiach) alebo ležiaca postava, sieť je spoločná pre všetkých */
-function telo(k, o = ODEV) { const c = k; k = k + ':' + o.hore; if (!GEO[k]) { const L = new Ludia(77); if (c === 1) L.sedi(0, -SED, 0.02, 0, 'nic', { zena: false, plet: 0xe0ae8a, vlasy: 0x5a4636, topanky: 0x111111, plesaty: false, okuliare: false, sluch: false, m: 1, uniforma: 1, ...o }); else L.lezi(0, 0, 0); GEO[k] = L.build(); } const m = new THREE.Mesh(GEO[k], HM); m.name = POLOHA[c]; return m; }
+function telo(k, o = ODEV) { const c = k; k = k + ':' + o.hore; if (!GEO[k]) { const L = new Ludia(77, true); if (c === 1) L.sedi(0, -SED, 0.02, 0, 'nic', { zena: false, plet: 0xe0ae8a, vlasy: 0x5a4636, topanky: 0x111111, plesaty: false, okuliare: false, sluch: false, m: 1, uniforma: 1, ...o }); else L.lezi(0, 0, 0); GEO[k] = L.build(); } const m = new THREE.Mesh(GEO[k], HM); m.name = POLOHA[c]; return m; }
 function menovka(t, max = 24) {
   const c = document.createElement('canvas'), F = '600 34px Arial'; let g = c.getContext('2d'); g.font = F; t = t.length > max ? t.slice(0, max - 1) + '…' : t; c.width = Math.ceil(g.measureText(t).width) + 28; c.height = 50; g = c.getContext('2d'); g.font = F; g.fillStyle = 'rgba(14,20,30,.62)'; g.beginPath(); g.roundRect(0, 0, c.width, 50, 12); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 14, 27);
   const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthWrite: false, fog: false })); s.scale.set(0.17 * c.width / 50, 0.17, 1); s.renderOrder = 6; return s;
@@ -75,7 +75,7 @@ export class Spoluhraci {
       if ((this.tK -= dt) <= 0) { this.tK = 0.3; const m = this.miesto(), k = m ? m[0] + m[1] + m[5] : this.h.peso().on ? 'von' : ''; if (k !== this.kl) { this.kl = k; on.skor(); } } // vstal, sadol si, prešiel inam: nech to ostatní vidia skôr
       for (const [id, g] of on.duchovia) if (g.L.vodic) g.L.vodic.visible = !this.vstal(id);
       for (const q of on.vezu.length ? on.hraci.concat(on.vezu) : on.hraci) {
-        const p = q.d && q.d.pes; if (!p || q.id === on.cfg.id || on.vek(q) > 20 || je.size >= NAJ) continue; let t = null, O = null; if (p[3]) { if (!p[4]) continue; t = this.najdi(p[4]); O = t && t.D[p[5]]; if (!O || O.position.distanceTo(cam.position) > DNU) continue; } else if (Math.hypot(net.X(p[0] * 1e7) - center.x, net.Z(p[1] * 1e7) - center.z) > VONKU) continue;
+        const p = q.d && q.d.pes; if (!p || q.id === on.cfg.id || (on.auta && on.auta.some((a) => a.id === q.id)) /* sedí v aute, kreslí ho src/sofer.js */ || on.vek(q) > 20 || je.size >= NAJ) continue; let t = null, O = null; if (p[3]) { if (!p[4]) continue; t = this.najdi(p[4]); O = t && t.D[p[5]]; if (!O || O.position.distanceTo(cam.position) > DNU) continue; } else if (Math.hypot(net.X(p[0] * 1e7) - center.x, net.Z(p[1] * 1e7) - center.z) > VONKU) continue;
         je.add(q.id); let g = this.P.get(q.id); if (g && (g.meno !== q.meno || g.od !== odev(q))) { this.zrus(q.id); g = null; } const nova = !g; if (!g) this.P.set(q.id, (g = this.novy(q))); this.poloz(g, p, t, O, dt, nova);
       }
     }
