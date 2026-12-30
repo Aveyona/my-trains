@@ -1,4 +1,4 @@
-// Nočná hliadka z misie s drezinou bez prehliadača: čo policajt vidí a počuje, naháňa, stratí stopu a vráti sa. node tools/skusky/drezina-misia.mjs, sekunda.
+// Nočná hliadka z misie s drezinou bez prehliadača: čo policajt vidí a počuje, naháňa, stratí stopu a vráti sa. node tools/skusky/drezina-hliadka.mjs, sekunda.
 import { Straznici, OBT_HLIADKY as O } from '../../src/straznici.js';
 let zle = 0; const ok = (n, v, x) => { if (!v) zle++; console.log(v ? '  ok ' : '  ZLE', n, x === undefined ? '' : JSON.stringify(x)); };
 const nova = (obt = 'normalna', stena = null, T = [[{ x: 0, z: 0, t: 9999, a: 0 }]]) => new Straznici({ obt: O[obt], trasy: T, volne: (x, z) => !stena || Math.abs(z - stena) > 0.4, zakryte: (a, b, c, d) => !!stena && (b - stena) * (d - stena) < 0 }); // a = 0 pozerá na −z

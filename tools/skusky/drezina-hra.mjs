@@ -1,4 +1,4 @@
-// Nočná misia s drezinou v prehliadači: kľúč, nástup, odomknutie páky, chytenie, útek a návrat do menu. Server je napodobený, pravidlá hliadky skúša drezina-misia.mjs.
+// Nočná misia s drezinou v prehliadači: kľúč, nástup, odomknutie páky, chytenie, útek a návrat do menu. Server je napodobený, pravidlá hliadky skúša drezina-hliadka.mjs.
 // node tools/skusky/drezina-hra.mjs [mobil]   (treba zostavenú hru, snímky idú do VYSTUP, asi dve minúty; BEZ_SNIMOK=1 asi pol minúty)
 import http from 'node:http';
 import { mkdirSync } from 'node:fs';

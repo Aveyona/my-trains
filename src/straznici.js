@@ -1,4 +1,4 @@
-// Nočná hliadka v stanici: čistá logika bez grafiky, aby sa dala skúšať v Node (tools/skusky/drezina-misia.mjs). Kreslí ju src/drezina-misia.js.
+// Nočná hliadka v stanici: čistá logika bez grafiky, aby sa dala skúšať v Node (tools/skusky/drezina-hliadka.mjs). Kreslí ju src/drezina-misia.js.
 // Strážnik chodí po trase, vidí len pred seba a len to, čo nezakrýva stena, vozeň alebo debna. Beh počuje, chôdzu takmer nie.
 
 export const OBT_HLIADKY = {
