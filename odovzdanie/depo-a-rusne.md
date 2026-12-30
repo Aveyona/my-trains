@@ -142,3 +142,8 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - `priprav()` v `src/depo.js`: všetky programy grafickej karty sa zadajú naraz (`zadaj()`), karta ich pripravuje súbežne a pásik sa hýbe. Kreslí sa až hotové. Predtým depo čakalo na 19 programov postupne, prvé čakanie bolo na 20 %.
 - `vopred()`: keď hráč v hlavnom menu 2,5 s nič nerobí, hala sa pripraví vopred, po jednom kroku za 0,3 s. Na dotykových zariadeniach nie, šetrí pamäť.
 - V cloude bez karty, hra ako u hráča (`tools/skusky/depo-cas.mjs`): predtým 5,8 s a zaseknutie 3,7 s, teraz 6,0 s a 3,0 s bez prípravy vopred, 4,0 s a 2,6 s s prípravou. Zvyšok je samotné kreslenie bez grafickej karty. Na skutočnej karte nemerané.
+
+## Zoradenie a filtre v depe
+- `src/zoradenie.js`: poradie podľa názvu, výkonu, rýchlosti, roku výroby, hmotnosti, ceny a stavu, voľba sa pamätá v prehliadači (`depoRad`). Rok je prvý rok z overenej histórie vozidla, komu chýba, je na konci.
+- V záložke Moje sú oddelene Moje a Prenajaté. Voľba Len prenajaté ukáže všetky vozidlá hry aj s opotrebením, bez nej sú tam len tie, ktoré treba opraviť. Prenájom nič nestojí, platí sa len oprava za polovicu.
+- Skúška `tools/skusky/zoradenie.mjs`.
