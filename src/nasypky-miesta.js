@@ -32,6 +32,6 @@ export class NasypkyMiesta {
     const D = NAKLAD[m.naklad], U = N.map((w) => this.voci(m, w.G)), n = Math.min(...U.map((q) => Math.hypot(q[0], q[1]))), hl = (p) => `<div class="hl"><b>${esc(m.nazov)}</b><span>${p}</span></div>`, V = N.filter((w) => this.patri(m, w)), v = Math.abs(S.v) * 3.6; let t = '';
     if (n > 320) t = ''; else if (!V.length) t = n < 70 ? hl('') + `<p>Nakladá sa tu ${D.n}, treba na to ${D.voz}.</p>` : '';
     else { const k = V.reduce((a, w) => a + w.nal, 0) / V.length, i = this.akt ? V.indexOf(this.akt) + 1 : 0; t = hl(Math.round(k * 100) + ' % nákladu') + (k > 0.99 ? `<p>Vozne sú plné, veziete ${D.n}.</p>${v < 0.2 ? '<div class="tl"><button type="button" data-n="0">Vyprázdniť vozne</button></div>' : ''}` : `<p>${v > NAS_V + 0.7 && i ? `Ideš ${Math.round(v)} km/h, spomaľ na ${NAS_V}, inak sa vozne nestihnú naplniť.` : i ? `Plní sa vozeň ${i} z ${V.length}, choď najviac ${NAS_V} km/h.` : `Prejdi celým vlakom popod násypku najviac ${NAS_V} km/h, vozne sa plnia za jazdy.`}</p><i class="nv">${V.map((w) => `<u${w === this.akt ? ' class="on"' : ''}><s style="height:${Math.round(w.nal * 100)}%"></s></u>`).join('')}</i>`); }
-    E.hidden = !t; if (t !== this.H) { this.H = t; E.innerHTML = t; }
+    if (t && !E.isConnected) this.h.app.append(E); /* hra pri štarte obsah stránky prekresľuje */ E.hidden = !t; if (t !== this.H) { this.H = t; E.innerHTML = t; }
   }
 }
