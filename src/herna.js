@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { suma } from './misie.js';
 import { Vestibul } from './stanica-vnutri.js';
+import { Tepla } from './stanica-tepla.js';
 import { Izba, POHLADY, POLIA, ZETONY, farba } from './herna-izba.js';
 
 const MENO = { male: '1 – 18', parne: 'Párne', cervena: 'Červená', cierna: 'Čierna', neparne: 'Nepárne', velke: '19 – 36', t1: '1. tucet', t2: '2. tucet', t3: '3. tucet', s1: '2 : 1', s2: '2 : 1', s3: '2 : 1' }, FN = { c: 'červená', k: 'čierna', z: 'zelená nula' };
@@ -41,7 +42,7 @@ export class Herna {
     try { this.postav(); if (this.chodi) this.postavHalu(dvere); else this.postavIzbu(); } catch (e) { this.zrus3d(); if (this.chodi) { this.el.hidden = true; this.el.innerHTML = ''; return this.h.toast('Vnútro stanice sa na tomto zariadení nedá zobraziť.'); } this.el.classList.add('bez3d'); } // bez druhého 3D obrazu sa dá hrať ďalej na tabuľke
     this.otv = true; this.h.vnutri(true); this.el.focus(); this.kresli(); if (this.chodi) this.povedz(this.navod()); else this.vitaj();
   }
-  navod() { const tab = this.hry.karci ? ' Medzi oknami ku koľajám visí návod k misiám v Čiernom Balogu.' : ''; return matchMedia('(pointer: coarse)').matches ? 'Si v stanici Ružomberok. Kruhom vľavo chodíš, ťahaním sa rozhliadaš. Herňa je na poschodí, pri hlavnom východe sú dvere k snookeru a do bytu.' + tab : 'Si v stanici Ružomberok. Chodíš klávesmi W A S D, po kliknutí sa rozhliadaš myšou. Herňa je na poschodí, pri hlavnom východe sú dvere k snookeru a do bytu.' + tab; }
+  navod() { return this.H.navod(matchMedia('(pointer: coarse)').matches); }
   vitaj() { this.povedz(this.stav.tipy.length ? 'Vitaj späť. Tvoja stávka na vlak ešte beží.' : 'Dobrý deň, vitajte v herni Disrespect. Prosím, stávky.'); }
   postav() {
     const c = this.el.querySelector('canvas'), mob = matchMedia('(pointer: coarse)').matches, R = (this.R = new THREE.WebGLRenderer({ canvas: c, antialias: true, powerPreference: 'high-performance' })); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setPixelRatio(Math.min(devicePixelRatio, mob ? 1.5 : 2)); const ho = new Date().getHours();
@@ -49,7 +50,7 @@ export class Herna {
   }
   svetlo(q) { q.scena.environment = this.odraz.texture; q.scena.environmentIntensity = 0.3; return q; }
   postavIzbu() { if (!this.I) this.I = this.svetlo(new Izba(this.noc)); this.I.zetony(this.S); }
-  postavHalu(id) { if (!this.H) this.H = this.svetlo(new Vestibul(this.noc, this.hry)); this.stan(this.H.vstup(id)); }
+  postavHalu(id) { if (!this.H) this.H = this.svetlo(/^T/.test(id) ? new Tepla(this.noc) : new Vestibul(this.noc, this.hry)); this.stan(this.H.vstup(id)); }
   stan(p) { this.px = p.x; this.py = this.yo = p.y; this.pz = p.z; this.yaw = p.yaw; this.pit = 0; this.bob = this.krm = 0; }
   zrus3d() { if (this.I) this.I.zrus(); if (this.H) this.H.zrus(); if (this.odraz) this.odraz.dispose(); if (this.R) { this.R.dispose(); this.R.forceContextLoss(); } this.I = this.H = this.R = this.odraz = null; }
   zavri(dvere = '') { if (!this.otv) return; this.otv = this.chodi = false; this.held.clear(); if (document.pointerLockElement) document.exitPointerLock(); if (this.poToceni) { this.h.prisla(this.poToceni); this.poToceni = null; } this.zrus3d(); if (this.zv) { this.zv.close(); this.zv = null; } this.el.hidden = true; this.el.classList.remove('bez3d', 'chod', 'toci'); this.el.innerHTML = ''; if (this.pesi) { if (dvere) this.h.von(dvere); } else if (this.pred && this.pred.isConnected) this.pred.focus(); this.h.vnutri(false); }
@@ -57,13 +58,30 @@ export class Herna {
   // ---------------------------------------------------------------- chôdza a dvere
   /** úkon pri dverách alebo stole, pri ktorom hráč stojí */
   async ukon() {
-    const m = this.chodi && !this.caka && !this.bo && this.miesto; if (!m || !m[2]) return; const a = m[2]; if (a === 'snooker') return this.hra('My Snooker', this.hry.snooker); if (a === 'byt') return this.hry.byt.mam ? this.hra('Ružomberský byt', this.hry.byt.url) : this.bytPonuka(); if (a === 'navod') return this.karciNavod(); if (a === 'stol') return this.sadni(); if (a === 'chodba') return this.prejdi(() => { this.kde = 'hala'; this.postavHalu('herna'); this.povedz('Si na poschodí stanice. Po schodoch zídeš do haly.'); });
+    const m = this.chodi && !this.caka && !this.bo && this.miesto; if (!m || !m[2]) return; const a = m[2]; if (a === 'snooker') return this.hra('My Snooker', this.hry.snooker); if (a === 'byt') return this.hry.byt.mam ? this.hra('Ružomberský byt', this.hry.byt.url) : this.bytPonuka(); if (a === 'navod') return this.karciNavod(); if (a === 'kamen') return this.kamen(); if (a === 'stol') return this.sadni(); if (a === 'chodba') return this.prejdi(() => { this.kde = 'hala'; this.postavHalu('herna'); this.povedz('Si na poschodí stanice. Po schodoch zídeš do haly.'); });
     if (a !== 'herna') { if (this.pesi) return this.zavri(a); return this.zavri(); } if (await this.nacitaj()) { if (!this.otv) return; this.prejdi(() => { this.kde = 'izba'; this.html(); this.postavIzbu(); this.stan({ x: 0, y: 0, z: -2.75, yaw: Math.PI }); this.povedz('Dobrý deň, vitajte v herni Disrespect. Príď k stolu a môžeš hrať.'); }); }
   }
   /** iná hra webu sa otvorí v novej karte, jazda ostane tu */
   hra(n, url) { this.bytOkno(); if (document.pointerLockElement) document.exitPointerLock(); const w = window.open(url, '_blank'); if (w) { w.opener = null; this.povedz(`Hra ${n} je otvorená v novej karte. Keď ju zavrieš, si späť v stanici.`); } else this.bytOkno(`<h3>${n}</h3><p>Prehliadač nedovolil otvoriť novú kartu. Otvor ju týmto odkazom.</p><div class="go"><a class="main" href="${this.h.esc(url)}" target="_blank" rel="noopener">Otvoriť hru</a><button type="button" data-a="bytzavri">Zavrieť</button></div>`); }
   /** okno v hale (byt, návod k misiám); bez obsahu sa zavrie */
-  bytOkno(t = '', n = 'Ružomberský byt') { const E = this.el.querySelector('.by'); if (!E || (!t && !this.bo)) return; this.bo = !!t; this.held.clear(); this.joy = [0, 0]; E.hidden = !t; E.setAttribute('aria-label', n); E.innerHTML = t; E.scrollTop = 0; if (t) { this.povedz(''); if (document.pointerLockElement) document.exitPointerLock(); E.querySelector('a,button').focus({ preventScroll: true }); } else this.el.focus(); }
+  bytOkno(t = '', n = 'Ružomberský byt') { const E = this.el.querySelector('.by'); if (!E || (!t && !this.bo)) return; this.bo = !!t; this.held.clear(); this.joy = [0, 0]; E.hidden = !t; E.classList.toggle('sir', n === 'História vývoja hry'); E.setAttribute('aria-label', n); E.innerHTML = t; E.scrollTop = 0; if (t) { this.povedz(''); if (document.pointerLockElement) document.exitPointerLock(); E.querySelector('a,button').focus({ preventScroll: true }); } else this.el.focus(); }
+  /** história vývoja hry na základnom kameni v Liptovskej Teplej; číta sa zo servera po stranách: { dni: [{ d, m: [míľniky], z: [{ v, n, t, u }] }], dalsia, spolu } a na prvej strane aj pata: { autor, github } a oHre: { uvod, body, plan, zaver }. Kto príde až na koniec, dostane odznak (dennikPrecitane). */
+  kamen() { this.dalsia = 1; this.den = ''; this.bytOkno('<h3>História vývoja hry</h3><div class="hd"></div><p class="pz" role="status"></p><div class="go"><button type="button" class="main" data-a="bytzavri">Zavrieť</button><button type="button" data-a="starsie">Staršie zmeny</button></div>', 'História vývoja hry'); const E = this.el.querySelector('.by'); E.onscroll = () => { if (!E.classList.contains('sir') || E.scrollHeight - E.scrollTop - E.clientHeight > 60) return; if (this.dalsia) { if (!E.querySelector('.zle')) this.starsie(); } else this.precitane(); }; return this.starsie(); }
+  /** hráč dočítal celú históriu */
+  async precitane() {
+    if (this.docital || !this.h.hrac || !this.h.precitaneUrl) return; this.docital = true;
+    try { const r = await this.h.posli(this.h.precitaneUrl, {}), P = this.el.querySelector('.by .pz'); if (r.novy && P) P.insertAdjacentHTML('beforeend', `<strong class="oz">Získavaš odznak ${this.h.esc(r.nazov)}. Nájdeš ho na karte rušňovodiča.</strong>`); } catch { this.docital = false; }
+  }
+  async starsie() {
+    const E = this.el.querySelector('.by'), D = E.querySelector('.hd'), P = E.querySelector('.pz'), B = E.querySelector('[data-a=starsie]'), e = this.h.esc, u = this.h.dennikUrl; if (!this.dalsia || B.disabled) return; B.disabled = true; P.classList.remove('zle'); P.textContent = 'Načítavam…';
+    try {
+      if (!u) throw 0; const r = await this.h.nacitaj(`${u}${u.includes('?') ? '&' : '?'}strana=${this.dalsia}`); if (!D.isConnected) return;
+      if (r.oHre) { const O = r.oHre, b = (Z) => (Z || []).map(([n, t]) => `<p><b>${e(n)}</b>${e(t)}</p>`).join(''); D.insertAdjacentHTML('beforebegin', `<section class="oh"><h4>O čom je hra</h4><p>${e(O.uvod)}</p>${b(O.body)}${O.plan ? `<h5>Kam hra smeruje</h5>${b(O.plan)}` : ''}<p>${e(O.zaver)}</p></section>`); }
+      for (const q of r.dni) { const L = q.z.map((z) => `<li>${z.v ? `<em>${e(z.v)}</em>` : ''}<b>${e(z.n)}</b>${z.t ? `<span>${e(z.t)}</span>` : ''}${/^https?:/.test(z.u || '') ? `<a href="${e(z.u)}" target="_blank" rel="noopener">Celý článok</a>` : ''}</li>`).join(''); if (q.d === this.den) D.lastElementChild.insertAdjacentHTML('beforeend', L); else D.insertAdjacentHTML('beforeend', `<h4>${new Date(q.d + 'T12:00').toLocaleDateString('sk-SK', { day: 'numeric', month: 'long', year: 'numeric' })}</h4><ul>${(q.m || []).map((m) => `<li class="ml"><b>Míľnik: ${e(m)}</b></li>`).join('')}${L}</ul>`); this.den = q.d; }
+      if (r.pata) this.pata = r.pata; this.dalsia = r.dalsia; P.textContent = r.spolu ? `Spolu zapísaných zmien: ${r.spolu.toLocaleString('sk')}` : 'Na kameni zatiaľ nič nie je.'; B.hidden = !r.dalsia; if (this.pata) P.insertAdjacentHTML('beforeend', `<span>${e(this.pata.autor || '')}</span>${/^https:/.test(this.pata.github || '') ? `<a href="${e(this.pata.github)}" target="_blank" rel="noopener">Zdrojový kód na GitHube</a>` : ''}`); if (!r.dalsia && E.scrollHeight <= E.clientHeight + 60) this.precitane();
+    } catch { if (P.isConnected) { P.classList.add('zle'); P.textContent = 'Históriu sa nepodarilo načítať. Skús to znova.'; B.textContent = 'Načítať znova'; } return; } finally { B.disabled = false; }
+    B.textContent = 'Staršie zmeny';
+  }
   /** návod k misiám v Čiernom Balogu; ceny, stanice aj postup hráča dáva server (mytn_karci_navod) */
   async karciNavod() {
     if (this.h.hrac && this.h.navodUrl) { this.caka = true; try { const r = await this.h.posli(this.h.navodUrl, {}); if (r.karci) this.hry.karci = r.karci; } catch { /* stačí posledný známy stav */ } finally { this.caka = false; } if (!this.otv || !this.chodi) return; }
@@ -104,7 +122,7 @@ export class Herna {
   povedz(t, z) { const e = this.q('reci'); if (e) { e.textContent = t; this.reciT = 9; e.classList.toggle('zle', !!z); } }
   get spolu() { return Object.values(this.S).reduce((a, b) => a + b, 0); }
   kresli() {
-    const hala = this.kde === 'hala'; this.el.classList.toggle('chod', this.chodi); this.el.classList.toggle('hala', hala); this.q('nazov').textContent = hala ? 'Stanica Ružomberok' : 'Disrespect'; this.el.setAttribute('aria-label', hala ? 'Stanica Ružomberok' : 'Herňa Disrespect'); if (hala || !this.stav) return this.velkost();
+    const hala = this.kde === 'hala'; this.el.classList.toggle('chod', this.chodi); this.el.classList.toggle('hala', hala); this.q('nazov').textContent = hala ? this.H.nazov : 'Disrespect'; this.el.setAttribute('aria-label', hala ? this.H.nazov : 'Herňa Disrespect'); if (hala || !this.stav) return this.velkost();
     const r = this.stav, s = this.spolu, E = this.el, T = r.tipy.length, moz = (s > 0 || T) && !this.toci; this.q('ucet').textContent = suma(r.profil.peniaze - s); this.q('den').innerHTML = `Dnes môžeš staviť ešte <b>${suma(Math.max(0, r.zvysok - s))}</b>`; this.q('hist').innerHTML = this.hist.slice(0, 8).map((n) => `<i class="f${farba(n)}">${n}</i>`).join(''); this.q('hist').setAttribute('aria-label', this.hist.length ? 'Posledné čísla: ' + this.hist.slice(0, 8).join(', ') : '');
     for (const b of E.querySelectorAll('[data-p]')) { const k = b.dataset.p, e = this.S[k] || 0, i = b.querySelector('u'); b.setAttribute('aria-label', `${popis(k)}${e ? `, stavené ${e} €` : ''}`); if (i) i.remove(); if (e) b.insertAdjacentHTML('beforeend', `<u>${e}</u>`); b.classList.toggle('vyhr', !!this.vyhrali && this.vyhrali.includes(k)); b.classList.toggle('padlo', this.padlo !== undefined && k === 'n' + this.padlo); }
     for (const b of E.querySelectorAll('[data-a=zeton]')) b.setAttribute('aria-pressed', +b.dataset.v === this.zeton); const d = (a, x) => { const b = E.querySelector(`[data-a=${a}]`); b.disabled = x; return b; }; d('spat', !this.poradie.length || this.toci); d('zmaz', !s || this.toci); d('znova', !this.minule || !!s || this.toci); d('tocit', !moz).textContent = s ? `Točiť za ${suma(s)}` : T ? 'Točiť o vlak' : 'Točiť'; const v = d('vlak', this.toci); v.textContent = T ? `Vlak: ${r.trafene} z 3` : 'Stávka na vlak'; v.classList.toggle('bezi', !!T);
@@ -117,7 +135,7 @@ export class Herna {
   }
   akcia(a, v) {
     if (a === 'zeton') { this.zeton = +v; this.kresli(); } else if (a === 'spat') { const [k, e] = this.poradie.pop(); this.S[k] -= e; if (!this.S[k]) delete this.S[k]; this.povedz('Žetón je späť u teba.'); this.kresli(); } else if (a === 'zmaz') { this.S = {}; this.poradie = []; this.povedz('Stôl je prázdny. Prosím, stávky.'); this.kresli(); }
-    else if (a === 'znova') { let ok = true; for (const [k, e] of Object.entries(this.minule)) ok = this.poloz(k, e, 1) && ok; if (ok) this.povedz('Rovnaké stávky ako naposledy.'); this.kresli(); } else if (a === 'vstan') this.vstan(); else if (a === 'bytkup') this.bytKup(); else if (a === 'bytzavri') this.bytOkno(); else if (a === 'bytvojdi') this.hra('Ružomberský byt', this.hry.byt.url); else if (a === 'tocit') this.tocit(); else if (a === 'vlak') this.vlakOkno(!this.vl); else if (a === 'vlakzavri') this.vlakOkno(false); else if (a === 'vlakkup') this.vlakKup();
+    else if (a === 'znova') { let ok = true; for (const [k, e] of Object.entries(this.minule)) ok = this.poloz(k, e, 1) && ok; if (ok) this.povedz('Rovnaké stávky ako naposledy.'); this.kresli(); } else if (a === 'vstan') this.vstan(); else if (a === 'bytkup') this.bytKup(); else if (a === 'bytzavri') this.bytOkno(); else if (a === 'starsie') this.starsie(); else if (a === 'bytvojdi') this.hra('Ružomberský byt', this.hry.byt.url); else if (a === 'tocit') this.tocit(); else if (a === 'vlak') this.vlakOkno(!this.vl); else if (a === 'vlakzavri') this.vlakOkno(false); else if (a === 'vlakkup') this.vlakKup();
   }
   async tocit() {
     if (this.toci || !this.otv) return; this.vlakOkno(false); this.toci = true; this.vyhrali = this.padlo = undefined; const S = { ...this.S }; this.yaw = this.pit = 0; this.kresli(); this.povedz('Koniec stávok.'); let r;
