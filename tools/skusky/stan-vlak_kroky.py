@@ -1,0 +1,22 @@
+# kroky skúšky stan-vlak.py: A = hráč 1 stojí v stanici, B = hráč 2 je vo výbere online jazdy
+def je(n, pod, *co): print(n, *co, flush=True); pod or zly(n)
+A = hrac(1); A.evaluate("(voz)=>{const M=MYTN;[...document.querySelectorAll('[data-m=go]')][0].click();M.vlak.set(voz,M.spec());M.vlak.ids=null;M.vlak.P=[M.vlak.P[M.vlak.P.length-1]];M.vlak.place({e:M.S.front.e,s:M.S.front.s,d:M.S.front.d},1);M.S.start=null;M.S.v=0;M.S.plne=1;M.online.volny()}", ['BMP', 'B']); cak(A, "MYTN.S.run"); A.wait_for_timeout(3000)
+B = hrac(2); B.set_viewport_size({'width': 1280, 'height': 720})
+OBS = "async()=>{const O=MYTN.online;await O.sync();const q=O.hraci.find(x=>x.id===1);if(!q)return null;O.h.sel.st=O.naj(q.d.x,q.d.y);O.vy=null;document.querySelector('.mt-hm').parentNode;await O.vstup(O.h.karta());O.vy.typ='osobny';O.vy.ako='misia';O.vyKresli(O.vyKarta);return [...document.querySelectorAll('.jz b')].map(b=>b.textContent)}"
+def g(): return B.evaluate("()=>{const b=document.querySelector('.jo [data-g]');return b&&[b.textContent,b.disabled]}")
+r = B.evaluate(OBS); je('B vidí vlak hráča', r and r[0] == 'Vlak hráča Hráč 1' and len(r) == 5, r, D.get(1) and D[1][1]['voz']); B.wait_for_timeout(900); B.screenshot(path=V+'stan_obsadeny.png'); je('ponúka prisadnutie', g() == ['Požiadať o prisadnutie', False], g())
+# odmietnutie
+B.evaluate("document.querySelector('.jo [data-g]').click()"); B.wait_for_timeout(1500); B.screenshot(path=V+'stan_caka.png'); je('čaká', g()[1], g()); cak(A, "[...document.querySelectorAll('.mt-radio button')].some(b=>b.textContent==='Odmietnuť')", 10); A.screenshot(path=V+'stan_vodic.png')
+A.evaluate("[...document.querySelectorAll('.mt-radio button')].find(b=>b.textContent==='Odmietnuť').click()"); B.wait_for_timeout(5000); je('odmietnutý ostane vo výbere', g() == ['Požiadať o prisadnutie', False] and (1, 'prisadniodp', 2, 0) in VOL, g(), VOL[-4:])
+# rozbehnutý vlak otázku zruší
+B.evaluate("document.querySelector('.jo [data-g]').click()"); cak(A, "[...document.querySelectorAll('.mt-radio button')].some(b=>b.textContent==='Odmietnuť')", 10); A.evaluate("()=>{MYTN.S.v=3;setTimeout(()=>{MYTN.S.v=0;MYTN.S.brake=10},900)}"); A.wait_for_timeout(1500); je('po rozjazde otázka zmizne', not A.evaluate("[...document.querySelectorAll('.mt-radio button')].some(b=>b.textContent==='Odmietnuť')")); A.evaluate("()=>{MYTN.S.v=0;MYTN.S.brake=10}"); B.wait_for_timeout(5000)
+# súhlas a nástup
+B.evaluate("()=>{const O=MYTN.online;O.vyKresli(O.vyKarta);document.querySelector('.jo [data-g]').click()}"); cak(A, "[...document.querySelectorAll('.mt-radio button')].some(b=>b.textContent==='Vziať do vlaku')", 10); A.evaluate("[...document.querySelectorAll('.mt-radio button')].find(b=>b.textContent==='Vziať do vlaku').click()")
+cak(B, "!!(MYTN.peso.on&&MYTN.peso.vo&&MYTN.peso.vo.typ==='hrac')", 90); B.wait_for_timeout(3000); s = B.evaluate("()=>({run:MYTN.S.run,vo:MYTN.peso.vo&&[MYTN.peso.vo.typ,MYTN.peso.vo.id,MYTN.peso.vo.car],karta:document.querySelector('.mt-on:not([hidden])')!==null,vlastny:Math.round(MYTN.center.distanceTo(MYTN.loko))})"); je('B je v rušni u A', s['run'] and s['vo'] == ['hrac', 1, 0] and not s['karta'] and s['vlastny'] > 500, s); foto(B, 'B_prisadol')
+cak(A, "MYTN.spoluhr.P.has(2)", 20)
+# vystúpi a skončí, A odíde od vlaku
+B.evaluate("()=>{MYTN.peso.von();MYTN.online.h.koniecJazdy();MYTN.online.stop()}"); NEC[1] = 400; B.wait_for_timeout(2000); p = dict(D[1][1])
+A.evaluate("()=>{MYTN.online.h.robi=()=>false}"); A.wait_for_timeout(2500); r = B.evaluate(OBS); je('prázdny vlak', g() == ['Prevziať vlak', False], g(), D[1][1]['rob']); B.wait_for_timeout(900); B.screenshot(path=V+'stan_prazdny.png')
+B.evaluate("document.querySelector('.jo [data-g]').click()"); cak(B, "MYTN.S.run&&MYTN.vlak.voz.length===2", 90); B.wait_for_timeout(2500)
+s = B.evaluate("()=>{const O=MYTN.online,d=O.poza();return {voz:d.voz,rus:d.rus,x:d.x,y:d.y,f:d.f,e:d.e,s:d.s,rezim:O.rezim,cp:!!O.cp,v:d.v,karta:document.querySelector('.mt-on:not([hidden])')!==null}}"); je('B má vlak na tom istom mieste', s['voz'] == p['voz'] and s['rus'] == p['rus'] and s['e'] == p['e'] and abs(s['s'] - p['s']) < 1 and s['f'] == p['f'] and s['rezim'] == 'online' and not s['cp'] and not s['karta'], s, [p[k] for k in 'xyfes']); foto(B, 'B_prevzal')
+A.wait_for_timeout(2500); s = A.evaluate("()=>[MYTN.S.run,(document.querySelector('.mt-on:not([hidden]) h2')||{}).textContent]"); je('A vie, že vlak prevzal iný', s == [False, 'Tvoj vlak prevzal iný hráč'], s)

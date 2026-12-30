@@ -425,3 +425,4 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app .mt-radio .hov{width:100%;text-align:center;margin-bottom:7px;padding:10px;touch-action:none;-webkit-touch-callout:none;border-color:#ff5a45}#mytn-app .mt-radio .hov[hidden]{display:none}#mytn-app .mt-radio .hov.ja,.mt-vysiela.ja{background:#c42d1c}
 .mt-vysiela{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:8;padding:6px 14px;border-radius:999px;background:#1f7a45;font-weight:700;pointer-events:none;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}.mt-vysiela[hidden],.mt-inmenu .mt-vysiela{display:none}
 #mytn-app.mt-tel .mt-radio .hov{padding:5px;min-height:36px;margin-bottom:5px}.mt-tel .mt-radio:not(.sama)[data-kar=vlaky] .log{max-height:34px}
+.jo.jo-caka :is(.jo-l,.jo-z){opacity:.5}.jo.jo-caka .jo-c small{font-size:16px}
