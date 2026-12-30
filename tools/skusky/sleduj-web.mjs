@@ -1,0 +1,4 @@
+// sleduj.mjs SÚBOR: každé 2 s hlavná stránka a verzia, píše čas, stav a trvanie; končí, keď vznikne SÚBOR.stop
+import fs from 'fs';const f=process.argv[2],U=[['str','https://mytrains.hedlajner.sk/'],['ver','https://mytrains.hedlajner.sk/wp-json/my-trains/v1/verzia']];fs.writeFileSync(f,'');
+const t=()=>new Date().toTimeString().slice(0,8);const jeden=async([n,u])=>{const c=t(),s=Date.now();let k,x='';try{const r=await fetch(u,{signal:AbortSignal.timeout(40000),headers:{'user-agent':'headless'}});const b=await r.text();k=r.status;x=n==='ver'?b.slice(0,20):(/Fatal error|kritick/i.test(b)?'CHYBA V TEXTE':'')}catch(e){k='ERR '+e.name}fs.appendFileSync(f,`${c} ${n} ${k} ${Date.now()-s} ms ${x}\n`)};
+const P=[];while(!fs.existsSync(f+'.stop')){for(const u of U)P.push(jeden(u));await new Promise(r=>setTimeout(r,2000))}await Promise.all(P)
