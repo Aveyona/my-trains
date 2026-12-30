@@ -67,7 +67,7 @@ Nič z toho nie je začaté.
 - Ktorý most je oceľový, je odhad: od 12 m, trať pod 120 km/h, každý druhý. V mape je takých 424 z 1 147 mostov od 12 m. Model mosta v hre je pre všetky rovnaký. Tlaková vlna v tuneli je tiež odhad.
 - Skúška: `tools/skusky/mosty-zvuk.cjs priečinok [km/h]`.
 
-**Brzdy (30. 12. 2026, čaká na vypočutie majiteľom):**
+**Brzdy (30. 12. 2026, majiteľ schválil):**
 - `src/brzdy-zvuk.js` (volá ho `Ruch.krok`): odbrzdenie ide vlakom od rušňa dozadu 180 m/s, každý vozeň vypustí vzduch raz a zo svojho miesta, najviac 14 vozidiel. V kabíne počuť len rušeň.
 - Staré brzdy (klátiky) klepnú, dlho syčia a pred zastavením pískajú, kotúčové syknú krátko a takmer nepískajú. Nákladné vozne syčia najdlhšie. Ktorý vozeň má kotúče, je odhad podľa klimatizácie (`kotuce()` vo `vozne.js`), pri rušňoch podľa `novaBdelost()`.
 - Pískanie má podľa nahrávok freesound.org 322886 (Vlatko Blažek, Chorvátsko) a 199535 (mlekoman) hlavný tón okolo 4 670 až 4 800 Hz a silnie až do zastavenia (`PISK` v `sound.js`). Syknutie je podľa 231711 (Schiphol). Slovenská nahrávka brzdenia sa nenašla. Pri štvrtine zastavení je pískanie takmer nepočuteľné, aby neobťažovalo (rozhodnutie vlákna).
@@ -139,7 +139,7 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Zvuky skúša sám pri hraní, dlhé skúšky nechce.
 - Pri viacerých možnostiach mu poslať krátku ukážku na vypočutie.
 
-## Kladivko vozmajstra (src/kladivko.js, čaká na vypočutie majiteľom)
+## Kladivko vozmajstra (src/kladivko.js, majiteľ schválil, vydať s pohybom vozmajstra)
 - `poklep('koleso' | 'klatik', brzdi)` vráti názov zvuku pre `hlasyL.daj(c, názov)`. Pohyb a výber miesta robia ĽUDIA.
 - Podľa meraní: tóny kolesa 450, 1 090, 1 900 až 2 000 a 2 380 Hz (správa FRA o akustickej skúške kolies), náraz podľa freesound 219627 (CC0, úder do železného venca kolesa). Nahrávka z hry sa nepoužíva, zvuk sa počíta.
 - Odhad: dĺžka doznievania kolesa pod vozňom, umlčanie pritlačeným klátikom, celý zvuk klátika.
