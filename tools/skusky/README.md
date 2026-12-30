@@ -16,6 +16,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
 - `cesty.py`: sklon všetkých ciest po 4 m, porovnaním pred zmenou a po nej ukáže, kde schod na ceste zmizol alebo pribudol.
 - `troleje.py`: dĺžka drôtov, stožiare a brány okolo zadaných miest; porovnaním výstupu pred zmenou a po nej sa overí, že sa troleje nestratili.
+- `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
 - `vynaranie.py`: plynulé vynáranie stavieb v diaľke.
 - `galeria.py`: modely kostolov, veží a hradov vedľa seba; hrad sa zadáva skratkou, napríklad `["trencin","orava"]`.
 - `jednotka.mjs 661,660`: prechod jednotkou pešo z kabíny do kabíny a späť, aj okolo záchoda v poslednom vozni. Spúšťa sa cez Node (`node tools/skusky/jednotka.mjs 661`) s balíkom `playwright`. Na Windows nastav `CHROME` na `C:/Program Files/Google/Chrome/Application/chrome.exe`. Nespúšťaj dve skúšky naraz: postava sa vtedy nemusela pohnúť a skúška hlásila chybu, ktorá v hre nie je.
