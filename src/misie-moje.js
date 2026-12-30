@@ -1,9 +1,9 @@
 // Misie upravené v administrácii (includes/misie-editor.php): zmeny predvolených bočných misií, nové misie a sadzby za km.
-import { DRUHY, NAKLADY, SERVIS, odhad, rusenPre, ciel } from './misie.js';
+import { DRUHY, NAKLADY, SERVIS, odhad, rusenPre, ciel, cielCez } from './misie.js';
 import { UDALOSTI } from './udalosti.js';
 import { BOCNE } from './bocne.js';
 import { jeVozen } from './kategorie.js';
-import { povolOpravar, povolVojnu } from './spolocne.js';
+import { povolOpravar, povolVojnu, povolHandlovu } from './spolocne.js';
 import { typ } from './moje.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
 import { nastavPosledne, obmena, poradieVariacii } from './variacie.js';
@@ -17,7 +17,7 @@ export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htat
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
-  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5)$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE);
+  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5)$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE); povolHandlovu(HLAVNE);
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
     if (ZRUSENE.has(k)) continue;
@@ -31,7 +31,7 @@ const NAJ_VOZNOV = 9;
 /** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
 export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
-const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')]];
+const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')], ['banská lokomotíva', ['BLO', 'GBQ']], ['odliatok ryby', Array(2).fill('GBQ')], ['čerpadlá a náradie', Array(3).fill('GBQ')], ['okolkované bankovky', Array(4).fill('GBQ')], ['staré mince', Array(8).fill('GBQ')]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
 export const POZICANE = new Set(['elektraren', 'drezina', '3202']);
 /** pancierový vlak ide v misii vždy celý, aj požičaný */
@@ -60,7 +60,7 @@ export function misiaPodla(id, o, rnd = Math.random) {
 /** misia zo stanice o.st s trasou a vlakom; číslo = začína v inej stanici (-1 = nedá sa) */
 function zostav(m, o, rnd, idx) {
   const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) return -1; if (z >= 0 && z !== o.st) return z; if (c === o.st) return -1;
-  let k = null; if (c >= 0) k = ciel(o.g, o.st, c); else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) return -1;
+  let k = null; if (c >= 0) { const cez = (m.cez || []).map(idx); k = cez.length && !cez.includes(-1) ? cielCez(o.g, o.st, cez, c) : ciel(o.g, o.st, c); } else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) return -1;
   const rus = (m.rus && (o.mam.find((q) => typ(q) === m.rus) || (POZICANE.has(m.rus) && m.rus))) || rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && [...NAKLADY, ...FARMY].find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : m.rus === '3202' && typ(rus) === '3202' ? HURBAN : jeVozen(rus) || POZICANE.has(m.rus) ? [] : nak ? nak[1].slice(0, NAJ_VOZNOV) : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
   return { druh: m.druh, ...k, voz, rus, co: m.co || (m.druh === 'naklad' ? 'uhlie' : ''), od: { eur: m.eur || od.eur, xp: m.xp || od.xp }, vl: m };
 }
