@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Nahrávky pre staničný a vlakový rozhlas: hlas sk_SK-lili-medium (Piper, CC0). Výsledok je v assets/hlasy.
 # pip install piper-tts; model: huggingface.co/rhasspy/piper-voices (sk/sk_SK/lili/medium)
-# python3 tools/hlasy.py cesta/sk_SK-lili-medium.onnx
+# python3 tools/hlasy.py cesta/sk_SK-lili-medium.onnx [nove]   (nove = doplní len chýbajúce nahrávky do ďalšieho balíka, staré ostanú; HLASY=priečinok zmení výstup)
 import sys, json, os, subprocess, zlib
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from piper import PiperVoice, SynthesisConfig
-K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); OUT = K + '/assets/hlasy'; os.makedirs(OUT, exist_ok=True)
+K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); OUT = os.environ.get('HLASY') or K + '/assets/hlasy'; os.makedirs(OUT, exist_ok=True)
 J = 'nula jeden dva tri štyri päť šesť sedem osem deväť desať jedenásť dvanásť trinásť štrnásť pätnásť šestnásť sedemnásť osemnásť devätnásť'.split()
 D = ['', '', 'dvadsať', 'tridsať', 'štyridsať', 'päťdesiat', 'šesťdesiat', 'sedemdesiat', 'osemdesiat', 'deväťdesiat']
 F = {'c%d' % n: J[n] if n < 20 else D[n // 10] + (J[n % 10] if n % 10 else '') for n in range(100)}
@@ -35,12 +35,13 @@ def zvuk(t, r):
     a = np.clip(a * 0.16 / np.sqrt((q[q > q.max() * 0.2] ** 2).mean()), -0.97, 0.97); k = 110; a[:k] *= np.linspace(0, 1, k); a[-k:] *= np.linspace(1, 0, k)
     return subprocess.run(['ffmpeg', '-v', 'error', '-f', 's16le', '-ar', '22050', '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '32k', '-write_xing', '0', '-id3v2_version', '0', '-f', 'mp3', '-'], input=(a * 32767).astype('<i2').tobytes(), capture_output=True, check=True).stdout
 P = [('f', k, t, 1.0) for k, t in F.items()] + [('s', n, CITAJ.get(n, n) + '.', 1.1) for n in S]
+NOVE = 'nove' in sys.argv; I = json.load(open(OUT + '/index.json')) if NOVE else {'f': {}, 's': {}, 'n': 0}; P = [p for p in P if p[1] not in I[p[0]]]
 with ThreadPoolExecutor(2) as X: Z = list(X.map(lambda p: zvuk(p[2], p[3]), P))
-I = {'f': {}, 's': {}, 'n': 0}; B = b''; n = 0
+B = b''; n = I['n']
 def von():
     global B, n
     if B: open('%s/%d.bin' % (OUT, n), 'wb').write(B); n += 1; B = b''
 for i, (p, z) in enumerate(zip(P, Z)):
-    if p[0] == 's' and (i == len(F) or len(B) > 180000): von()
+    if p[0] == 's' and (i and P[i - 1][0] == 'f' or len(B) > 180000): von()
     I[p[0]][p[1]] = [n, len(B), len(z)]; B += z
-von(); I['n'] = n; I['h'] = '%08x' % zlib.crc32(b''.join(Z)); json.dump(I, open(OUT + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(Z), 'nahrávok,', n, 'balíkov,', sum(map(len, Z)) // 1024, 'kB')
+von(); I['n'] = n; I['h'] = '%08x' % zlib.crc32(b''.join(Z) + I.get('h', '').encode()); json.dump(I, open(OUT + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(Z), 'nahrávok,', n, 'balíkov,', sum(map(len, Z)) // 1024, 'kB')
