@@ -103,7 +103,7 @@ function mytn_profil_zaloz( $uid ) {
 	}
 	$raz = 'uvitanie-' . substr( hash_hmac( 'sha256', strtolower( trim( (string) ( $u->user_email ?? '' ) ) ) . ( empty( $u->user_email ) ? $uid : '' ), wp_salt() ), 0, 48 );
 	if ( mytn_na_ucet( $uid, $eur, 'uvitanie', 'Peniaze na uvítanie', $raz ) ) {
-		mytn_rv_zapis( $uid, 0, 'uvitanie', 'Vitaj v hre! Na začiatok máš na účte ' . mytn_rv_eur( $eur ) . '. Môžeš si za ne kúpiť vozidlá v depe alebo zaplatiť opravy a výcvik.' );
+		mytn_rv_zapis( $uid, 0, 'uvitanie', 'Vitaj v hre! Na začiatok máš na účte ' . mytn_rv_eur( $eur ) . '.' );
 	}
 }
 

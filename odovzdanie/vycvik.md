@@ -13,8 +13,11 @@ Id kapitoly nesmie byť `pis`, `ust`, `jazda`, `cvic` ani `pult`. Po pridaní č
 ## Vzhľad Učebnica
 Majiteľ 30. 12. vybral návrh 2 (návrhy kreslí `tools/navrhy-vycvik`). Okno je cez celú obrazovku, každá časť kapitoly je jedna dvojstrana (`strany()` rozdelí text a obrázky), na mobile sú strany pod sebou. Otáča sa tlačidlom alebo šípkami. Fotky sú v `assets/vycvik/`, sú to snímky z hry. Skúška `tools/skusky/vycvik.mjs`.
 
+## Trenažér v kabíne
+`src/trenazer.js`, štyri dobrovoľné cvičenia na úvodnej strane učebnice (rozjazd, presné zastavenie, skúška brzdy, príkaz Stoj). Zoznam je v `CVICENIA` v `src/vycvik.js`. Jazdí sa rýchlikom s rušňom 163 v Liptovskej Teplej, na poludnie, bez ostatných vlakov a bez servera. Počas cvičenia sa neukladá jazda, po návrate má hráč svoj vlak, stanicu aj dennú dobu. Hviezdičky ostávajú len v prehliadači (`trenazer`), na preukaz nemajú vplyv. Hranice hviezdičiek (5 a 15 m, reakcia 2 a 4 s, čakanie vozmajstra 12 a 30 s) sú náš odhad. Skúška `tools/skusky/trenazer.mjs`.
+
 ## Zámok misií
-Pri prvom spustení sa zapne pre nových hráčov, tak rozhodol majiteľ 30. 12. 2026. Mení sa v My Trains, Prehľad, Výcvik rušňovodiča. Bez preukazu potom ostávajú osobné vlaky, servis trate a voľná jazda. Kto pred zapnutím dokončil aspoň jednu misiu, výcvik nepotrebuje (dá sa vypnúť). Kto výcvik dokončí, má všetky oprávnenia vždy, aj keď je zámok vypnutý. Pozastavenie za trestné body platí ďalej.
+Pri prvom spustení sa zapne pre nových hráčov, tak rozhodol majiteľ 30. 12. 2026. Mení sa v My Trains, Prehľad, Výcvik rušňovodiča. Bez preukazu potom ostávajú osobné vlaky, servis trate a voľná jazda. Účty založené pred spustením (30. 12. 2026 4:40, `MYTN_VY_STARI`) výcvik nepotrebujú (dá sa vypnúť). Rozhoduje len dátum registrácie na webe, nie jazdy, XP ani peniaze, takže sa nikto neoslobodí dodatočne. Kto má starý účet a hru začne hrať až teraz, výcvik tiež nepotrebuje. Kto výcvik dokončí, má všetky oprávnenia vždy, aj keď je zámok vypnutý. Pozastavenie za trestné body platí ďalej.
 
 ## Kurz výpravcu
 - Lekcie `data/vycvik/vypravca/*.txt` (rovnaký zápis, zatiaľ 8 lekcií), stav hráča v user meta `mytn_vypravca`. Request má navyše `kurz: 'v'`.

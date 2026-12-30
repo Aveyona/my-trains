@@ -4,6 +4,7 @@ import { vzhlad } from './moje.js';
 import { zlozRohy } from './narazniky.js';
 import { stredne } from './dvojica.js';
 import { bok, nalepka, kresliNalepku, LAKY } from './nalepky.js';
+import { ocisti } from './spina.js';
 import { drziak, kresba, nastavKresbu, prekry, pripravSiet, snimac } from './kresby.js';
 
 const _c = new THREE.Color();
@@ -60,7 +61,7 @@ function omaluj(L, m, id) {
 export function ohoreny(m, moje) { const F = farbyRusna(m, moje), o = {}; for (const [k, f] of Object.entries(F)) { const [r, g, b] = kan(cislo(f)), s = (r + g + b) / 3; o[k] = hex([r, g, b].map((v, i) => Math.round((v * 0.55 + s * 0.45) * 0.36 + [16, 13, 11][i])).reduce((a, v) => a << 8 | v, 0)); } return o; }
 /** nafarbí postavený rušeň L (exterier) modelu m */
 export function nafarbi(L, m, moje) {
-  zlozRohy(L.body); if (L.par) zlozRohy(L.par.body);
+  for (const B of [L.body, ...(L.par ? [L.par.body, ...stredne(L).map((s) => s.body)] : []), ...L.bogies]) ocisti(B); zlozRohy(L.body); if (L.par) zlozRohy(L.par.body);
   const d = m.moj ? vzhlad(m.id) : null; if (d) { moje = d.f; if (L.mojM !== m) { L.mojM = m; if (!ZIVE.has(m.id)) ZIVE.set(m.id, new Set()); ZIVE.get(m.id).add(new WeakRef(L)); } ozdob(L, m, d); omaluj(L, m, d.k); }
   const F = farbyRusna(m, moje), mapa = new Map(); for (const f of m.farby || []) for (const d of f.diely) { const n = cislo(F[f.id]); mapa.set(d, n === f.diely[0] ? d : odtien(n, f.diely[0], d)); }
   for (const o of [L.body, ...L.bogies]) o.traverse((q) => { if (q.isMesh && q.geometry.attributes.color && !q.material.isMeshBasicMaterial) prefarbi(q.geometry, mapa); });
