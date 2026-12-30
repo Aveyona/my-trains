@@ -37,6 +37,7 @@ $ks = fn( $u ) => (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_mytn_garaz WHER
 foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 2000000, xp = 100000, misie = 100 WHERE user_id = $u" ); }
 foreach ( array( 1, 1, 1, 2, 2, 2 ) as $u ) { $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => $u, 'druh' => 'naklad', 'zac' => 1, 'ciel' => 2, 'km' => 5, 'plan' => 0, 'start' => 0, 'koniec' => 1000, 'peniaze' => 0, 'xp' => 0, 'gvd' => 0, 'data' => '{}', 'stav' => 'hotova' ) ); } // oprávnenie na nákladné vlaky
 $k = array( 'akcia' => 'kup', 'cena' => 500000 );
+update_option( 'mytn_korytnica_zap', 0 ); // v hre je zapnutá
 over( 'vypnuté: nič nevidno, nedá sa kúpiť', array( array(), 'Kúpele Korytnica teraz nie sú v ponuke.' ), array( $P( array( 'akcia' => 'stav' ) )['p'], $P( $k ) ) );
 update_option( 'mytn_korytnica_zap', 1 );
 if ( $bez ) {

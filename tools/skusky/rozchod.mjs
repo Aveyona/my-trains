@@ -1,6 +1,6 @@
 // Ponuka štartu a rozchod koľají: úzka stanica vymení vozidlo za úzkorozchodné a naopak, potom krátka jazda jednotky 425 z Popradu do Tatier.
 // node tools/skusky/rozchod.mjs [priečinok na obrázky]   (treba zostavenú hru a playwright)
-// KOR=1 node tools/skusky/rozchod.mjs prejde celú Korytničku tam aj späť
+// KOR=1 [VLAK=u37|t47] node tools/skusky/rozchod.mjs prejde celú Korytničku tam aj späť (VLAK = s jej rušňom a vozňami)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -32,16 +32,16 @@ s = await stanica('Štrba OŽ'); over('stanica na ozubnici', s, s.rusen === '495
 s = await rusen('425'); over('425 na ozubnicu nesmie', s, s.rusen === '425' && s.stanica !== 'Štrba OŽ');
 if (kam) await g.screenshot({ path: `${kam}/rozchod-ponuka.png` });
 // jazda 'id' zo stanice smerom east: rýchlosť, najnižšia rýchlosť po rozbehu a koniec na hľadanej stanici
-const jazda = async (id, zo, east, max, ms, bezOz) => {
+const jazda = async (id, zo, east, max, ms, bezOz, voz) => {
   if (await g.evaluate(() => MYTN.S.run)) await g.evaluate(() => document.querySelector('[data-m=leave]').click()); await pripravena(); await rusen(id); await stanica(zo); await g.evaluate((v) => { document.querySelector(`[data-m=east] [data-v="${v}"]`).click(); }, east ? 1 : 0); await pripravena();
   await g.evaluate(() => document.querySelector('[data-m=go]').click());
-  return g.evaluate(async ([max, ms, bezOz]) => {
-    const M = MYTN, { S, I, net, vlak } = M; if (bezOz) M.spec().ozub = 0; if (M.start.preskoc) M.start.preskoc(); S.brake = 0; S.rucka = 0; S.rev = 1; let m = 0, maxV = 0, min = 1e9, hist = 0; const t0 = performance.now(), R = [], z = [M.spec().rozchod, net.edges[vlak.H.e].rz];
+  return g.evaluate(async ([max, ms, bezOz, voz]) => {
+    const M = MYTN, { S, I, net, vlak } = M; if (voz) { vlak.set(voz, M.spec()); vlak.ids = null; } if (bezOz) M.spec().ozub = 0; if (M.start.preskoc) M.start.preskoc(); S.brake = 0; S.rucka = 0; S.rev = 1; let m = 0, maxV = 0, min = 1e9, hist = 0; const t0 = performance.now(), R = [], z = [M.spec().rozchod, net.edges[vlak.H.e].rz];
     window.STAV = () => JSON.stringify({ hv: S.hv, p: S.power, t: S.tract, b: S.brake, cyl: S.cyl, ru: S.rucka, rev: S.rev, voz: vlak.voz.length, mass: vlak.mass, v: S.v, nan: Object.entries(S).filter(([, x]) => typeof x === 'number' && !Number.isFinite(x)).map((x) => x[0]), I: Object.entries(I).filter(([, x]) => typeof x === 'number' && Number.isNaN(x)).map((x) => x[0]), H: vlak.H, start: S.start, pitch: S.pitch, sklon: vlak.sklon, osob: vlak.osob, spec: Object.entries(M.spec()).filter(([, x]) => typeof x === 'number'), P: M.prv.P }); for (let i = 0; i < 60000 && performance.now() - t0 < ms; i++) {
       const lim = Math.min(I.lim || 40, max), k = Math.abs(S.v) * 3.6; S.brake = k > lim + 1 ? Math.min(10, 4 + (k - lim)) : 0; S.power = k < lim - 2 ? 10 : k > lim ? 0 : 5; const d = Math.abs(S.v) * 0.1; try { M.step(0.1); } catch (e) { throw new Error(STAV() + e.message); } m += d; if (net.edges[vlak.H.e].hist) hist += d; maxV = Math.max(maxV, k); if (m > 1500) min = Math.min(min, k);
       if (i % 900 === 0) R.push([Math.round(m), Math.round(k), Math.round(lim), S.hv, S.ended].join('/')); if (i % 50 === 0) { net.load(M.center.x, M.center.z, 6000, () => 0).catch(() => {}); await new Promise((r) => setTimeout(r)); } if (m > 1500 && k < 0.2) break;
-    } const f = S.front, oz = !!f && net.edges[f.e].oz.some((q) => f.s > q[0] + 0.5 && f.s < q[1]); return { oz, rozchod: z, m: Math.round(m), hist: Math.round(hist), maxV: Math.round(maxV), min: Math.round(min), R, ...(m < 1 ? { stav: STAV() } : {}) };
-  }, [max, ms, !!bezOz]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return { m: 0 }; });
+    } const f = S.front, oz = !!f && net.edges[f.e].oz.some((q) => f.s > q[0] + 0.5 && f.s < q[1]); return { oz, voz: vlak.voz.length, ciel: f ? net.stations.filter((q) => q.rz === 760 && Math.hypot(q.x - M.center.x, q.z - M.center.z) < 300).map((q) => q.name) : [], rozchod: z, m: Math.round(m), hist: Math.round(hist), maxV: Math.round(maxV), min: Math.round(min), R, ...(m < 1 ? { stav: STAV() } : {}) };
+  }, [max, ms, !!bezOz, voz || null]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return { m: 0 }; });
 };
 if (process.env.OZ) { // len ozubnica: nahor zo Štrby, nadol zo Štrbského Plesa, 425 pred ozubnicou
   const q = await jazda('495', 'Štrba OŽ', false, 80, +(process.env.MS || 30000)); over('495 po ozubnici nahor', q, q.m > 700 && q.maxV <= 32 && q.min > 25);
@@ -52,7 +52,7 @@ if (process.env.OZ) { // len ozubnica: nahor zo Štrby, nadol zo Štrbského Ple
   const q = await g.evaluate(() => { const n = MYTN.net; return { st: n.stations.filter((x) => /Korytnička|Korytnica|Podsuchá|Patočiny/.test(x.name)).length, c: n.idx.c.filter((x) => /^kor_/.test(x[0])).length }; });
   over('Korytnička ' + (process.env.KOR || 'vypnutá'), q, process.env.KOR === '1' ? q.st === 5 && q.c === 5 : q.st === 0 && q.c === (process.env.KOR ? 5 : 0));
   if (process.env.KOR === '1') { const z = await g.evaluate(() => { const K = window.MYTN_CONFIG.korytnica, n = MYTN.net.stations, f = () => { const i = document.querySelector('[data-m=st]'); i.focus(); i.value = 'korytn'; i.dispatchEvent(new Event('input', { bubbles: true })); return [...document.querySelectorAll('.list button[data-i]')].filter((q) => /Korytnička|Korytnica kúpele/.test(q.textContent.split(', najbližšia')[0])).length; }; K.ma = 0; const a = f(); K.ma = 1; return [a, f()]; }); over('predaj a kúpa areálu počas hry', z, z[0] === 0 && z[1] === 3); }
-  if (process.env.KOR === '1') for (const [z, e] of [['Ružomberok, Korytnička', true], ['Korytnica kúpele', true]]) { const w = await jazda('elektrarenq1', z, e, 30, +(process.env.MS || 600000)); over('z ' + z, w, w.m > 23000 && w.m < 23500 && w.hist > 23000); }
+  if (process.env.KOR === '1') for (const [r, hore, dolu] of { u37: [['u37', Array(3).fill('KOB'), Array(4).fill('KOZ')]], t47: [['t47', Array(3).fill('KBA'), Array(3).fill('KBA')]] }[process.env.VLAK] || [['elektrarenq1']]) for (const [z, V2] of [['Ružomberok, Korytnička', hore], ['Korytnica kúpele', dolu]]) { const w = await jazda(r, z, true, 30, +(process.env.MS || 600000), 0, V2); over(r + ' z ' + z, w, w.m > 23000 && w.m < 23500 && w.hist > 23000 && w.voz === (V2 || []).length && w.maxV <= 35); }
   if (process.env.KOR) { console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1); } }
 s = await stanica('Čierny Balog'); over('Čiernohronská železnica', s, s.rusen === 'elektrarenq1' && s.stanica === 'Čierny Balog');
 let j = await jazda('425', 'Poprad-Tatry TEŽ', true, 80, +(process.env.MS || 25000)); over('425 z Popradu do hôr', j, j.m > 1000 && j.min > 50);

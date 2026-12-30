@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_KORYTNICA_HRA    = 0; // 1 = pre všetkých hráčov; voľba mytn_korytnica_zap má prednosť
+const MYTN_KORYTNICA_HRA    = 1; // 1 = pre všetkých hráčov; voľba mytn_korytnica_zap má prednosť
 const MYTN_KORYTNICA        = array( 'hkor1', 'hkor2', 'hkor3', 'hkor4' );
 const MYTN_KORYTNICA_ST     = 'Korytnica kúpele';
 const MYTN_KORYTNICA_KUPA   = 'u37';
