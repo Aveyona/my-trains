@@ -24,9 +24,9 @@ const HLAS = {
   861: { valce: 6, dol: [190, 350], klop: 0.75, turbo: [1.0, 1900, 2700], huk: [370, 466, 660], komp: 70 }, 8611: { valce: 6, dol: [190, 350], klop: 0.75, turbo: [1.0, 1900, 2700], huk: [370, 466, 660], komp: 70 },
   '69muv': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], huk: [494, 498], komp: 60 }, '69muvr': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], huk: [494, 498], komp: 60 },
 };
-export const hlas = (id) => ({ ...ZAKLAD, ...HLAS[id] });
+export const hlas = (id) => ({ ...ZAKLAD, ...HLAS[/^193[2-5]?$/.test(id) ? 383 : id] });
 /** tón bdelosti: 1 = novší dvojitý tón (nové a prestavané vozidlá), 0 = starší bzučiak; rozdelenie je odhad */
-export const novaBdelost = (id) => /^(361|381|383|561|66[01]|671|753|756|757|811|812|8131?|840|8611?)$/.test(id);
+export const novaBdelost = (id) => /^(361|381|383|193[2-5]?|561|66[01]|671|753|756|757|811|812|8131?|840|8611?)$/.test(id);
 /** tón meniča pri rýchlosti v km/h: pri rozbehu niekoľkokrát vystúpi a preradí nadol */
 export function menicTon(v) { const S = [[0, 6, 380, 620], [6, 14, 440, 860], [14, 28, 520, 1010], [28, 55, 590, 1080], [55, 300, 640, 1900]]; const [a, b, f, g] = S.find((q) => v < q[1]) || S[4]; return f + (g - f) * (v - a) / (b - a); }
 /** tyristorový menič: pri rozbehu 33 Hz, potom 100 a 300 Hz */

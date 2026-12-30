@@ -317,6 +317,9 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( in_array( $a, array( 'voznenechaj', 'voznevezmi', 'voznestan', 'voznegvd', 'voznehrac' ), true ) ) {
 		return mytn_vozne_rest( $uid, $in, $now );
 	}
+	if ( in_array( $a, array( 'stanprevezmi', 'prisadni', 'prisadniodp', 'prisadnistav', 'prisadnizrus' ), true ) ) {
+		return mytn_stanvlak_rest( $uid, $in, $now );
+	}
 	if ( 'havzac' === $a || 'havpraca' === $a ) {
 		return mytn_hav_praca( $uid, $in, $now );
 	}
