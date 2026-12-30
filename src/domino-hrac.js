@@ -31,7 +31,7 @@ export class HracDomino {
     const { S, look, app, touch, klaves, toast } = this.dom.h; this.zap = 1; this.kde = 'sed'; this.nes = 0; this.praca = null; this.key = ''; S.view = 1; app.dataset.view = 1; look.yaw = 0.55; look.pitch = -0.2; this.dk = this.dl;
     toast(`Si <b>kurič Domino</b> a ovládaš vlastnú postavu. ${touch ? 'Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš a prácu urobíš tlačidlom v paneli.' : `<b>W A S D</b> chodíš, myšou sa rozhliadaš, <b>${klaves()}</b> urobíš prácu.`} Žltá šípka ukazuje, kam ísť.`); this.dom.h.zmena();
   }
-  skonci() { if (!this.zap) return; this.zap = 0; this.pohlad = 0; this.praca = null; this.akcia = null; if (this.S3) this.S3.visible = false; this.dom.h.S.hr = null; this.dom.h.zmena(); }
+  skonci() { if (!this.zap) return; this.zap = 0; this.pohlad = 0; this.dom.h.app.classList.remove('mt-postava'); this.praca = null; this.akcia = null; if (this.S3) this.S3.visible = false; this.dom.h.S.hr = null; this.dom.h.zmena(); }
 
   // ---------------------------------------------------------------- von a dnu
   vystup() {
@@ -84,7 +84,7 @@ export class HracDomino {
   }
   krok(s, dt) {
     const { dom } = this, { h } = dom, { S, app } = h, D = dom.d; if (!this.zap) this.zacni(); if (s.key !== this.key) { this.key = s.key; this.nes = 0; this.praca = null; if (s.key && S.view !== 1) { S.view = 1; app.dataset.view = 1; } }
-    const bol = this.pohlad; this.pohlad = S.view === 1 && !S.rv ? 1 : 0; if (bol !== this.pohlad) h.zmena(); if (this.vonku && Math.abs(S.v) > 0.3) this.naVlak('Vlak sa pohol. Na poslednú chvíľu si naskočil na plošinu.');
+    const bol = this.pohlad; this.pohlad = S.view === 1 && !S.rv ? 1 : 0; if (bol !== this.pohlad) { app.classList.toggle('mt-postava', !!this.pohlad); h.zmena(); } if (this.vonku && Math.abs(S.v) > 0.3) this.naVlak('Vlak sa pohol. Na poslednú chvíľu si naskočil na plošinu.');
     let ide = 0, [f, r] = this.pohlad && h.volno() ? h.chodza() : [0, 0]; const beh = h.beh(); if (this.praca) { f = r = 0; const q = this.praca; if (q.a !== undefined) this.a += uhol(q.a + (this.vonku ? this.smer : 0) - this.a) * Math.min(1, dt * 9); if ((q.t -= dt) <= 0) { this.praca = null; q.f(); } }
     if ((f || r) && this.kde === 'sed') this.vstan(); if (this.vonku) ide = this.chodVon(dt, f, r, beh, h.noc()); else if (f || r) ide = this.chodDnu(dt, f, r, beh);
     // postava: vo vlaku časť vlaku, vonku samostatná
