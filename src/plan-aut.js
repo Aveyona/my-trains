@@ -20,7 +20,11 @@ export const zRetazca = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h
 export const rad = (h) => { let i = 0; return () => nah(h, ++i); };
 
 /** ulice, na ktorých smetiari zbierajú odpad */
-export const zber = (l) => l.k[0] > 8 && l.k[0] < 14;
+export const uliceZberu = (l) => l.k[0] > 8 && l.k[0] < 14;
+/** zber je na každej ulici raz za dva týždne (deň podľa čísla ulice), inak by nádoby stáli každý deň všade. ZBER.vzdy = každý deň, na skúšky */
+export const ZBER = { den: 0, vzdy: false };
+const denZberu = (t) => { const d = new Date(t * 1000), n = Math.floor((t - d.getTimezoneOffset() * 60) / 86400) + 3, w = n % 7; return w > 4 ? -1 : (Math.floor(n / 7) % 2) * 5 + w; }; // 0–9 = pracovný deň v dvojtýždni, pondelok 0
+export const zber = (l) => uliceZberu(l) && (ZBER.vzdy || (nah(l.kl, 62) * 10 | 0) === ZBER.den);
 
 export class PlanAut {
   /** o = miery plánu: P = ako dlho sa ide podľa plánu (s), DALEKO a NECH = kde sa smie objaviť a zmiznúť (m), hust(l) = koľko ich je na ceste, v(q, l) = rýchlosť; bez o sú to autá */
@@ -31,7 +35,7 @@ export class PlanAut {
   /** rýchlosť, s akou plán počíta */
   static rychlost(c, l) { return Math.min(DRUHY[c.k].v || 99, l.k[0] * c.f, c.maj ? 28 : 99, c.k === 17 && zber(l) ? 4 : 99) * 0.8; } // smetiari na uliciach stoja pri domoch
   update(cam, podiel) {
-    const { pr } = this, t = this.cas(), L = pr.lines; if (!L.length) return; if (this.tl && Math.abs(t - this.tl) > 8) { this.reset(); pr.vycisti(); } this.tl = t; if (!this.t0) this.t0 = t;
+    const { pr } = this, t = this.cas(), L = pr.lines; ZBER.den = denZberu(t); if (!L.length) return; if (this.tl && Math.abs(t - this.tl) > 8) { this.reset(); pr.vycisti(); } this.tl = t; if (!this.t0) this.t0 = t;
     const prve = t - this.t0 < 10; if (Math.abs(t - this.tS) > 1) { this.tS = t; this.hladaj(t, podiel); }
     let n = prve ? 60 : 6; for (const [id, q] of this.m) { if (q.st) { if (t - q.t0 > this.o.P * 5) this.m.delete(id); continue; } if (q.dalsi > t) continue; if (n-- <= 0) break; this.skus(q, t, cam, prve); }
   }
