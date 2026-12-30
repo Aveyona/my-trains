@@ -1,8 +1,8 @@
 <?php
 /**
  * My Trains: vlastné depá hráčov. Hráč si kúpi pozemok pri skutočnom depe (assets/pozemky.json), stavia naň objekty (data/depo-objekty.json) a vystavuje vlastné vozidlá.
- * Tabuľka mytn_pozemky má na pozemok najviac jeden riadok a na hráča najviac jeden z každého druhu stavby (zatiaľ len depo), stĺpec data je zoznam objektov { i, t, x, z, r, c, v }: číslo, druh, miesto v metroch od stredu pozemku,
- * otočenie v stupňoch, zaplatená cena a kódy vystavených vozidiel. Peniaze, miesto aj cenu vždy overuje server, hra (src/moje-depo.js) robí tie isté kontroly len pre hráča vopred.
+ * Tabuľka mytn_pozemky má na pozemok najviac jeden riadok a na hráča najviac jeden z každého druhu stavby (zatiaľ len depo), stĺpec data je zoznam objektov { i, t, x, z, r, c, k, v }: číslo, druh, miesto v metroch od stredu pozemku,
+ * otočenie v stupňoch, zaplatená cena, čas stavby v sekundách a kódy vystavených vozidiel. Peniaze, miesto aj cenu vždy overuje server, hra (src/moje-depo.js) robí tie isté kontroly len pre hráča vopred.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -327,7 +327,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 			}
 			$i = (int) ( $o['i'] ?? 0 );
 			$s = $mam[ $i ] ?? null;
-			$x = array( 'i' => $s ? $i : $dal++, 't' => $o['t'], 'x' => round( (float) ( $o['x'] ?? 0 ), 2 ), 'z' => round( (float) ( $o['z'] ?? 0 ), 2 ), 'r' => ( mytn_cele( $o['r'] ?? 0, 0, 359 ) ), 'c' => $s ? (int) $s['c'] : (int) $n['c'][ $o['t'] ] );
+			$x = array( 'i' => $s ? $i : $dal++, 't' => $o['t'], 'x' => round( (float) ( $o['x'] ?? 0 ), 2 ), 'z' => round( (float) ( $o['z'] ?? 0 ), 2 ), 'r' => ( mytn_cele( $o['r'] ?? 0, 0, 359 ) ), 'c' => $s ? (int) $s['c'] : (int) $n['c'][ $o['t'] ], 'k' => $s ? (int) ( $s['k'] ?? 0 ) : time() ); // k = kedy bol postavený, 0 = nezapísané
 			if ( $s && $s['t'] !== $o['t'] ) {
 				return $zle( 'Neznámy objekt.', 400 );
 			}
