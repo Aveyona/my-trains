@@ -121,6 +121,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
 - `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).
 - `narocna.mjs 350 /tmp/obr odvoz`: misijný vlak po zavinenej nehode preberie iný rušeň a odvezie ho. Serverovú časť kontroluje `tresty.php`.
+- `chat-wordpress.py <WordPress>`: miestnosť Stanica so skutočným My Chat a My Hermes, dve minúty.
 - `misie-vsetky.php [začiatok id]`: všetky hlavné misie aj s variáciami na kóde servera v poradí, v akom sa odomykajú: začať, opustiť, začať znova, zavretá hra, dokončiť, výplata len raz vodičovi aj pomocníkovi, opakovanie. Asi 5 sekúnd. `VYPIS=1` vypíše odmeny, `ROZPIS=1` aj ich časti.
 - `mimo-pozemkov.mjs`: zvieratá a ohrady nesmú stáť na pozemkoch pre depá (všetky pozemky, bez prehliadača).
 - `misie-stanic.php`: zoznam misií podľa staníc pre Mapu vlakov a Môj biznis (`includes/misie-stanic.php`), podmienka s podielom, úroveň a doplnenie z iných častí. `php tools/skusky/misie-stanic.php`
