@@ -495,7 +495,7 @@ export class Land {
   /** plno = false: medzi snímkami pri vysokom FPS sa len dostavia rozrobené štvorce, okolie sa prechádza až v ďalšej */
   update(cam, center, sky, dt, plno = true) {
     this.oko = cam;
-    SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value); SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
+    SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value).multiplyScalar(Math.max(0, 1 - 1.06 * (sky.sivo || 0))); /* pod mrakmi sa slnko na vode neleskne */ SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
     this.dtZ = (this.dtZ || 0) + dt; const zlava = plno && !this.fast && !this.stoji && this.pokial > 1200 && this.dtZ < 0.06; /* okolie je pripravené ďaleko dopredu: stačí ho prejsť asi 15-krát za sekundu */
     if ((!plno || zlava) && !this.fast) {
       if (this.pocka) return; if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } return;
