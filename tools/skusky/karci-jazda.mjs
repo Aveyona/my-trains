@@ -1,5 +1,5 @@
 // Celá Karčiho misia v hre: ponuka v inej stanici, požičaná elektráreň, tri úlohy, svetlo a návrat vlastného rušňa. Robot robí len to, čo píše návod.
-// SADA=tatry VOZIDLO=425 skúša misie z data/misie-tatry.json.
+// SADA=tatry VOZIDLO=425 skúša misie z data/misie-tatry.json, SADA=mikulas VOZIDLO=361 STANICA=Vrútky opravárske misie.
 // node tools/skusky/karci-jazda.mjs hkarci1 [variácia 0–2] [priečinok na obrázok]   (treba zostavenú hru a playwright, asi 2 až 4 minúty)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -17,10 +17,10 @@ const srv = http.createServer(async (q, o) => {
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch(), g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready', null, { timeout: 90000 });
-const v = await g.evaluate(async ([id, va, voz]) => {
+const v = await g.evaluate(async ([id, va, voz, st0]) => {
   window.requestAnimationFrame = () => 0; const M = MYTN, S = M.S, O = M.online, A = M.act, v = { kroky: [], ulohy: [] }, cak = (ms) => new Promise((r) => setTimeout(r, ms)), hod = performance.now.bind(performance), h0 = hod(); await O.mapaP; await O.grafP; O.sync = async () => {}; const posl = [];
   O.api = async (q) => { posl.push(q.akcia + (q.typ ? ' ' + q.typ : '')); return q.akcia === 'prijat' ? { id: 9, peniaze: 3000, xp: 300, ob: 'normalna' } : q.akcia === 'udalost' ? { peniaze: 0, xp: 60, body: 15 } : q.akcia === 'hotovo' ? new Promise(() => {}) : {}; };
-  if (voz) { const i = O.st.findIndex((x) => x.name === 'Starý Smokovec'); O.h.sel.st = i; await O.h.dostan(i); O.h.rusenAko(voz); } v.predtym = O.h.rusen(); const card = O.h.karta(); await O.vstup(card); if (O.vyKarta !== card) O.vyKresli(card); const B = [...card.querySelectorAll('[data-inde]')]; v.vPonuke = B.map((x) => x.innerText.replace(/\n+/g, ' | ')); if (!B[0]) return { ...v, chyba: 'misia nie je v ponuke iných staníc' }; B[0].click();
+  if (voz) { const i = O.st.findIndex((x) => x.name === st0); O.h.sel.st = i; await O.h.dostan(i); O.h.rusenAko(voz); } v.predtym = O.h.rusen(); const card = O.h.karta(); await O.vstup(card); if (O.vyKarta !== card) O.vyKresli(card); const B = [...card.querySelectorAll('[data-inde]')]; v.vPonuke = B.map((x) => x.innerText.replace(/\n+/g, ' | ')); if (!B[0]) return { ...v, chyba: 'misia nie je v ponuke iných staníc' }; B[0].click();
   let q = null; for (let i = 0; i < 60 && !q; i++) { O.vy.V = null; O.vy.M = null; O.vyKresli(card); q = O.vy.V.tu.find((x) => x.vl.id === id && (x.vl.va || 0) === +va); } if (!q) return { ...v, chyba: 'variácia sa nevylosovala' }; v.trasa = q.p.map((x) => O.meno(x.k >> 1)); v.rus = q.rus; v.km = +(q.d / 1000).toFixed(1); v.karta = card.innerText.split('\n').filter((x) => /elektr|Trvanie|min/i.test(x)).slice(0, 4);
   await O.vyStart(document.createElement('button'), { ...q, zac: O.vy.st, pridel: 1 }); for (let i = 0; i < 200 && !(O.cp && S.run && S.online); i++) await cak(100); if (!O.cp) return { ...v, chyba: 'jazda sa nezačala' }; if (S.start) M.start.zrus(); M.start.preskoc(); v.model = O.h.rusen(); v.vozne = O.h.vlak.voz.length; v.rozchod = [M.spec().rozchod, M.net.edges[S.front.e].rz];
   M.skBrzdy.h.zap = () => false; let t = performance.now(), d = Date.now(), y0 = '', zas = 0, u0 = null; const d0 = d; performance.now = () => t; Date.now = () => d; const sek = () => Math.round((d - d0) / 1000);
@@ -33,6 +33,6 @@ const v = await g.evaluate(async ([id, va, voz]) => {
   }
   v.trvalo = sek(); v.hotovo = !O.cp || !!O.cp.hotovo; v.stavy = O.cp && O.cp.misia.kroky.L.map((q) => q.k + ' ' + q.s); for (let i = 0; i < 100; i++) { t += 100; d += 100; M.step(0.1); M.prud(t); } v.svetlo = M.prud && M.prud(); v.volania = posl.join(', '); M.snimka && M.snimka();
   O.stop(); O.h.koniecJazdy(); O.h.openMenu(); for (let i = 0; i < 100 && !S.ready; i++) await cak(100); v.potom = O.h.rusen(); return v;
-}, [id, va, process.env.VOZIDLO || '']).catch((e) => ({ chyba: String(e).slice(0, 600) }));
+}, [id, va, process.env.VOZIDLO || '', process.env.STANICA || 'Vyšné Hágy']).catch((e) => ({ chyba: String(e).slice(0, 600) }));
 if (kam) { await g.screenshot({ path: `${kam}/${id}.png` }); await writeFile(`${kam}/${id}-${va}.json`, JSON.stringify(v, null, 1)); }
 const ok = v.hotovo && v.stavy && v.stavy.every((q) => / ok$/.test(q)) && v.potom === v.predtym && !chyby.length; console.log(JSON.stringify({ ...v, kroky: v.kroky && v.kroky.length > 14 ? [...v.kroky.slice(0, 10), '…', ...v.kroky.slice(-4)] : v.kroky }, null, 1)); console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : ok ? 'v poriadku' : 'ZLE'); await b.close(); srv.close(); process.exitCode = ok ? 0 : 1;

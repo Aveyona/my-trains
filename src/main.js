@@ -23,7 +23,7 @@ import { jeChyba } from './chyby.js';
 import { Dvaja } from './dvaja.js';
 import { zapniPrud, prud } from './elektraren.js';
 import { hostinecSvieti } from './modely/stavby/film.js';
-import { Karci, maKarciho } from './karci.js';
+import { Karci, maKarciho, maOpravar } from './karci.js';
 import { SprievodcaHra, PRE_VODICA } from './sprievodca-hra.js';
 import { NastupMapa } from './nastup-mapa.js';
 import { MiestoVozen } from './miesto-vozen.js';
@@ -174,7 +174,7 @@ import { bezPrekazok, obtiaznost } from './obtiaznost.js';
 import { Bdelost } from './bdelost.js';
 import { menuHtml, klavHtml, Menu, cela, supMoznosti } from './menu.js';
 import { instalacia } from './instalacia.js';
-import { Spolocne, povolKarciho } from './spolocne.js';
+import { Spolocne, povolKarciho, povolOpravar } from './spolocne.js';
 import { Upozornenia } from './upozornenia.js';
 import { Zaznam } from './zaznam.js';
 import { Telefon, bezKlaves, dotyk } from './telefon.js';
@@ -852,7 +852,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     koniec: (st) => { if (I.mz && I.mz.st === st) return [Math.abs(I.mz.d)]; const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw), l = celo(1).l, a = net.at(l.e, l.s), ax = a.x, az = a.z, V = []; for (const c of vlak.vezie ? world.konce || [] : []) if (c.st === st) { const b = net.at(c.e, c.s), x = b.x - ax, z = b.z - az; if ((b.tx * fx + b.tz * fz) * c.d > 0 && Math.abs(x * fz - z * fx) < 4) V.push(Math.abs(x * fx + z * fz - 5)); } return V; } });
   const odprac = new Odprac({ klText: (t) => kl.text(t), app, S, net, scene, world, center: loko, esc, toast: (t, c) => toast(t, c), snd, radio: (k, t) => radio.prijmi(k, t), graf: () => graf, ai, celo: (sg) => celo(sg), servis: () => jeMuv(model.id) || vlak.voz.some((v) => v.t.m.servis), meno: (i) => (net.stations[i] || {}).name || '?',
     zasah, api: (b) => apiPo(b), hotovo: (r) => { if (r.profil) { CFG.hrac.profil = r.profil; M('prof').innerHTML = profilHtml(r.profil, CFG.hrac.meno, esc); } } });
-  const upo = new Upozornenia({ cfg: CFG.hrac ? CFG.push : null, app, el: M('upo'), esc, toast, posli: (u, b) => posli(u, b), spol: () => (CFG.hrac ? spol : null), karci: () => maKarciho(CFG.misie), mapa: () => { menu.hidden = true; online.otvor(); } });
+  const upo = new Upozornenia({ cfg: CFG.hrac ? CFG.push : null, app, el: M('upo'), esc, toast, posli: (u, b) => posli(u, b), spol: () => (CFG.hrac ? spol : null), karci: () => maKarciho(CFG.misie), opravar: () => maOpravar(CFG.misie), mapa: () => { menu.hidden = true; online.otvor(); } });
   // záznam jazdy (src/zaznam.js): prehráva sa rovnako ako sledovanie iného hráča
   const zazn = new Zaznam({ url: CFG.zaznamUrl, posli: CFG.hrac && CFG.zaznamUrl ? (b) => posli(CFG.zaznamUrl, b, true) : null, app, S, I, net, vlak, center: loko, land, cam, uid: CFG.hrac ? CFG.hrac.id : 0, ver: CFG.trackVer, zem: (p) => [+(net.raw.lon + p.x / net.raw.kx).toFixed(5), +(net.raw.lat - p.z / net.raw.ky).toFixed(5)], cp: () => (S.online && online ? online.cp : null), rusen: () => model.id, meno: (i) => (net.stations[i] ? net.stations[i].name : ''), esc, toast, locs: () => locs(), spec: () => SPEC, hodina: (h) => setHour(h), koniec: () => sledujKoniec(), nacitaj: (x, y) => net.load(net.X(x * 1e7), net.Z(y * 1e7), 7000, addNet),
     spusti: async (z, d) => {
@@ -979,7 +979,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   function vlakCudzi(host) { return host ? host.typ === 'ai' && host.g.T : S.sleduj === 'gvd' && graf ? graf.vlak(S.gvd) : null; }
   let stoji0 = 0; function cielHraca() { const q = online && online.hraci.find((x) => x.id === S.sleduj); if (!q) return null; const d = q.d, stal = Math.abs(d.v) < 0.1 && d.stoji >= 0, st = stal ? d.stoji : d.st; if (!stal) stoji0 = 0; else if (!stoji0) stoji0 = Date.now(); if (!(st >= 0) || !net.stations[st]) return null; const s = net.stations[st], m = stal ? 0 : Math.hypot(s.x - loko.x, s.z - loko.z); return { id: 'p' + st, st, m, s: m / Math.max(5, Math.abs(d.v)), nazov: s.name, mesk: d.mes || 0, vStanici: stal, odchod: stal ? stoji0 + 55000 : 0 }; }
   const volby = new Volby({ app, touch, esc, zaneprazdneny: () => radio.otvorena, bezi: () => S.run && menu.hidden && help.hidden && S.sleduj !== 'zaznam' && !(online && online.map && !online.map.hidden) });
-  const karciM = new Karci({ S, spol, udal, volby, snd, toast, misia: () => online && online.cp && online.cp.misia, prud: zapniPrud, hostinec: hostinecSvieti }); povolKarciho(maKarciho(CFG.misie)); // Karčiho misie pre dvoch
+  const karciM = new Karci({ S, spol, udal, volby, snd, toast, misia: () => online && online.cp && online.cp.misia, prud: zapniPrud, hostinec: hostinecSvieti, tuk: (co, brzdi) => hlasyL.daj({ x: center.x + 3, z: center.z }, poklep(co, brzdi)) }); povolKarciho(maKarciho(CFG.misie)); povolOpravar(maOpravar(CFG.misie)); // Karčiho misie pre dvoch
   /** čo vedia cestujúci o vlaku, v ktorom sedia */
   const trasaVlaku = (host) => { const now = Date.now(); if (!host && S.sleduj && S.sleduj !== 'gvd') { const c = cielHraca(); return c ? [{ st: c.st, nazov: c.nazov, pr: now + c.s * 1000 }] : []; } if (!host && !S.sleduj) { const cp = S.online && online && online.cp, st = I.st; if (cp && !cp.hotovo) return cp.body.slice(cp.i).filter((b) => b.zast !== false).map((b) => ({ st: b.st, nazov: net.stations[b.st].name, pr: b.pr })); return st ? [{ st: st.i, nazov: net.stations[st.i].name, pr: now + Math.max(0, st.d) / Math.max(8, Math.abs(S.v)) * 1000 }] : []; } const T = vlakCudzi(host); if (!T || !graf) return []; const t = now - (ai.off.get(T.id) || 0); return graf.casySkut(T).filter((c) => c.pr > t && c.pr < 8e15).map((c) => ({ st: c.st, nazov: net.stations[c.st].name, pr: c.pr + now - t })); };
   const rozhovory = vagon.rozhovory = new Rozhovory({ volby, esc, povedz: (t) => vagon.povedz(t), viac: (o) => (sprH ? sprH.moznosti(o) : []),

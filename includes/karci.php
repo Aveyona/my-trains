@@ -20,7 +20,7 @@ function mytn_karci_stav( $uid ) {
 function mytn_karci_preco( $uid, $id ) {
 	$i = array_search( $id, MYTN_KARCI, true );
 	if ( false === $i ) {
-		return '';
+		return function_exists( 'mytn_opravar_preco' ) ? mytn_opravar_preco( $id ) : ''; // opravárske misie v Liptovskom Mikuláši
 	}
 	if ( ! $uid || ! function_exists( 'mytn_podiel_ma' ) || ! mytn_podiel_ma( $uid, 'Čierny Balog' ) ) {
 		return 'Karčiho misie sa odomknú kúpou podielu v stanici Čierny Balog.';
@@ -45,6 +45,11 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 		mytn_pod_misie_odohral( $uid ); // zisk stanice za nového hráča, ráta sa len jeho prvá misia (includes/podiely.php)
 	}
 	return array( 'n' => count( $d['s'] ), 'z' => count( MYTN_KARCI ), 'dar' => $dar );
+}
+
+/** Pomocníci, ktorí robia prácu pri zastávkach vlaku, a misie, v ktorých ju majú. */
+function mytn_praca_roly() {
+	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array() );
 }
 
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
@@ -76,12 +81,14 @@ function mytn_karci_rest( $uid, $in, $now ) {
 	$d   = mytn_spol( $uid, $now );
 	$i   = (int) ( $in['i'] ?? -1 );
 	$st  = 'karstoj' === ( $in['akcia'] ?? '' );
-	if ( ! $d || 'domino' !== $d['rola'] || ( $d['vodic'] === $uid ) !== $st ) {
-		return $zle( $st ? 'Domino s tebou teraz nejde.' : 'Túto úlohu robí Domino.' );
+	$ids = mytn_praca_roly()[ $d['rola'] ?? '' ] ?? null;
+	$dom = 'vozmajster' !== ( $d['rola'] ?? '' );
+	if ( ! $d || ! $ids || ( $d['vodic'] === $uid ) !== $st ) {
+		return $zle( $st ? ( $dom ? 'Domino s tebou teraz nejde.' : 'Vozmajster s tebou teraz nejde.' ) : ( $dom ? 'Túto úlohu robí Domino.' : 'Túto úlohu robí vozmajster.' ) );
 	}
 	$m = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' ORDER BY id DESC LIMIT 1", $d['vodic'] ) ), true ); // phpcs:ignore WordPress.DB
-	if ( ! is_array( $m ) || ! in_array( $m['vl'] ?? '', MYTN_KARCI, true ) ) {
-		return $zle( 'Karči teraz nemá žiadnu misiu.' );
+	if ( ! is_array( $m ) || ! in_array( $m['vl'] ?? '', $ids, true ) ) {
+		return $zle( $dom ? 'Karči teraz nemá žiadnu misiu.' : 'Vodič teraz nemá misiu pre dvoch.' );
 	}
 	$v = mytn_spol_meta( $d['vodic'] );
 	$h = (int) ( $v['kar'] ?? 0 );
@@ -96,7 +103,7 @@ function mytn_karci_rest( $uid, $in, $now ) {
 		return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
 	}
 	if ( $i >= (int) ( $v['karc'] ?? 0 ) ) {
-		return $zle( 'Počkaj, kým Karči zastaví.' );
+		return $zle( $dom ? 'Počkaj, kým Karči zastaví.' : 'Počkaj, kým vlak zastaví.' );
 	}
 	if ( $i < 0 || $i >= MYTN_KARCI_KROKY || ( $h & ( 1 << $i ) - 1 ) !== ( 1 << $i ) - 1 ) {
 		return $zle( 'Najprv dokonči predchádzajúcu úlohu.' );
