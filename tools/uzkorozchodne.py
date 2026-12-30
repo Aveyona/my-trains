@@ -512,6 +512,8 @@ for nm, c in C.items():
             for k, a in e['st']:
                 if k in NA: s.setdefault(NA[k], a)
             e['st'] = [[k, a] for k, a in s.items()]; zm = 1
+    if not KOR and not CHZ:  # nástupištia TEŽ a OŽ sú už medzi NAS, zo starých údajov by ostali dvakrát (v Poprade spodné pod estakádou)
+        zv = [q for q in c.get('pl', []) if q['s'] != idx['Poprad-Tatry TEŽ']]; zm = zm or len(zv) != len(c.get('pl', [])); c['pl'] = zv
     for q in c.get('pl', []):
         if q['s'] in NA: q['s'] = NA[q['s']]; zm = 1
     if zm: json.dump(c, open(D + nm + '.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('upravený štvorec', nm)
