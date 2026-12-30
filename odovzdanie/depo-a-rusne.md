@@ -233,3 +233,6 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 
 ## Bočné zrkadlá (30. 12. 2026)
 Tvar je v `src/zrkadlo-tvar.js` (oblý kryt, rám, dve ramená, držiak), polohu a obraz robí `src/zrkadla.js`. Miesto držiaka hľadá `kotva()` lúčom na skrini rušňa raz pre každú kabínu. Tvar je všeobecný odhad, nie podľa konkrétneho radu. Skúška `tools/skusky/zrkadla.mjs`.
+
+## Blikajúce plochy (30. 12. 2026)
+Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skusky/plochy.mjs` našla pred opravou 5 032 miest (267 m²) na 216 z 294 dielov, po oprave 147 miest (1,1 m²) na 63 dieloch. Zvyšok sú úzke hrany do 3 cm. Pri novom vozidle dávať nápisy, pruhy, lemy a dvere aspoň 2 až 3 mm pred podklad. Najčastejšie príčiny: portál prechodu v rovine čela vozňa, rám dverí v rovine boku (`vagony/dvere-jed.js`), podlaha MUV 69 v rovine rámu.

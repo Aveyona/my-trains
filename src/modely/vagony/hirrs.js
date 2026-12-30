@@ -12,9 +12,9 @@ const pridaj = (b, q, dz) => { for (let i = 0; i < q.p.length; i += 3) { b.p.pus
 
 /** jedna polovica okolo počiatku, bez posuvných stien */
 function polovica() {
-  const L = 14.02, b = ram(L, DK), l = L - 1.0; b.box(0, Y0 + 0.02, 0, 2.8, 0.06, l, 0x6b5136);
+  const L = 14.02, b = ram(L, DK), l = L - 1.0; b.box(0, Y0 + 0.024, 0, 2.8, 0.06, l - 0.012, 0x6b5136);
   for (const e of [-1, 1]) for (const s of [-1, 1]) { const q = e * 4; b.box(s * 1.0, 0.5, q, 0.2, 0.26, 0.3, 0x2d3234).rod([s * 1.1, 0.5, q], [s * 1.14, 0.5, q], 0.1, 0x8a8f91, 12); for (const k of [-1, 1]) b.box(s * 1.0, 0.74, q + k * 0.24, 0.05, 0.62, 0.12, DK).box(s * 1.02, 0.98, q + k * 0.62, 0.1, 0.1, 0.1, DK); for (let i = 0; i < 5; i++) b.box(s * 1.02, 0.7 + i * 0.026, q, 0.1, 0.022, 0.62 + i * 0.16, i % 2 ? 0x55595b : 0x3b4043); }
-  b.box(0, 4.24, 0, 0.92, 0.12, l, ST).box(0, 4.12, 0, 0.7, 0.12, l, 0x6f7d88); // strešný nosník, ktorý drží steny
+  b.box(0, 4.24, 0, 0.92, 0.12, l + 0.008, ST).box(0, 4.12, 0, 0.7, 0.12, l - 0.012, 0x6f7d88); // strešný nosník, ktorý drží steny
   for (const e of [-1, 1]) { const z = e * (l / 2 - 0.04), T = [...O.map(([x, y]) => [x + 0.02, y + 0.02]), ...O.slice().reverse().map(([x, y]) => [-x - 0.02, y + 0.02])];
     for (let j = 0; j < T.length; j++) { const p = T[j], q = T[(j + 1) % T.length]; for (const w of [1, -1]) { const A = [[0, 2.6, z + w * e * 0.04], [p[0], p[1], z + w * e * 0.04], [q[0], q[1], z + w * e * 0.04]]; b.tri(...(e * w > 0 ? A : [A[0], A[2], A[1]]), w > 0 ? KR : 0x9aa0a0); } b.rod([p[0], p[1], z], [q[0], q[1], z], 0.05, KR2, 6); }
     for (const y of [1.75, 2.45, 3.15]) b.box(0, y, z + e * 0.055, 2.84, 0.07, 0.04, KR2); for (const s of [-1, 1]) { const A = [s * 0.62, 1.2, z + e * 0.1], B = [s * 0.36, 4.16, z + e * 0.1]; b.geo(new THREE.BoxGeometry(0.15, Math.hypot(B[0] - A[0], B[1] - A[1]) + 0.06, 0.1), ST, new THREE.Matrix4().makeRotationZ(Math.atan2(A[0] - B[0], B[1] - A[1])).setPosition((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, A[2])); }
