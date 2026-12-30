@@ -31,11 +31,13 @@ const NAJ_VOZNOV = 9;
 /** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
 export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
-const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')]];
+const FARMY = [['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')], ['minerálna voda', Array(4).fill('KOZ')]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
-export const POZICANE = new Set(['elektraren', 'drezina', '3202']);
+export const POZICANE = new Set(['elektraren', 'drezina', '3202', 'u37', 't47']);
 /** pancierový vlak ide v misii vždy celý, aj požičaný */
 const HURBAN = ['HTU', 'HGU', 'HTA', 'HTA', 'HDE', 'HTY']; // súprava „hurban“ v src/modely/vagony/index.js
+/** misie Korytničky majú vždy dobový vlak na úzky rozchod: osobný podľa rušňa, s vodou podľa nákladu */
+const KORYTNICA = { u37: Array(3).fill('KOB'), t47: Array(3).fill('KBA') };
 /** misie dňa, ktoré hráč dnes ešte nesplnil (includes/misie-dna.php) */
 export const misieDna = () => HLAVNE.filter((m) => m.dna);
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
@@ -61,6 +63,6 @@ export function misiaPodla(id, o, rnd = Math.random) {
 function zostav(m, o, rnd, idx) {
   const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) return -1; if (z >= 0 && z !== o.st) return z; if (c === o.st) return -1;
   let k = null; if (c >= 0) k = ciel(o.g, o.st, c); else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) return -1;
-  const rus = (m.rus && (o.mam.find((q) => typ(q) === m.rus) || (POZICANE.has(m.rus) && m.rus))) || rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && [...NAKLADY, ...FARMY].find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : m.rus === '3202' && typ(rus) === '3202' ? HURBAN : jeVozen(rus) || POZICANE.has(m.rus) ? [] : nak ? nak[1].slice(0, NAJ_VOZNOV) : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
+  const rus = (m.rus && (o.mam.find((q) => typ(q) === m.rus) || (POZICANE.has(m.rus) && m.rus))) || rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && [...NAKLADY, ...FARMY].find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : m.rus === '3202' && typ(rus) === '3202' ? HURBAN : KORYTNICA[m.rus] && !nak ? KORYTNICA[m.rus] : KORYTNICA[m.rus] ? nak[1] : jeVozen(rus) || POZICANE.has(m.rus) ? [] : nak ? nak[1].slice(0, NAJ_VOZNOV) : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
   return { druh: m.druh, ...k, voz, rus, co: m.co || (m.druh === 'naklad' ? 'uhlie' : ''), od: { eur: m.eur || od.eur, xp: m.xp || od.xp }, vl: m };
 }
