@@ -9,7 +9,7 @@ export const CHYBY = { rych: 'prekročená rýchlosť', znizenie: 'neskoré spom
 
 /** Čo je práve teraz zle; naliehavé prvé. q = { v m/s, kmh, lim, nl, nakl, ludia, brzdi, tah, a = zrýchlenie v smere jazdy, nav, st: { n, d }, priec = metre k priecestiu bez svetiel, kde sa ešte nehúkalo, noc, svetlo, cervena, narazT, emerg }; vráti [[chyba, text, koľko sekúnd musí trvať]] */
 export function posud(q) {
-  const L = [], daj = (k, t, s = 0) => L.push([k, t, s]), neskoro = (d, w = 0) => q.brzdi < 0.5 && !q.emerg && q.a > -0.25 && d < brzdna(q.v, w, q.nakl) * NESKORO; if (q.v < 0.5) return L;
+  const L = [], daj = (k, t, s = 0) => L.push([k, t, s]), neskoro = (d, w = 0) => q.brzdi < 0.5 && !q.emerg && q.a > -0.25 && d < brzdna(q.v, w, q.nakl, q.brz) * NESKORO; if (q.v < 0.5) return L;
   if (q.cervena) daj('stoj', 'Prešiel si návestidlo Stoj. Okamžite zastav a ohlás to výpravcovi. Na koľaji pred tebou môže byť iný vlak.');
   if (q.nav && q.nav.stav === 'stoj' && q.v > 2 && neskoro(q.nav.d - 25)) daj('cervena', `Červená je o ${m10(q.nav.d)} a ty ešte nebrzdíš. Zober brzdu hneď.`, 0.6);
   if (q.st && q.st.d > 0 && q.v > 4 && neskoro(q.st.d)) daj('stanica', `${q.st.n} je o ${m10(q.st.d)} a ty ešte nebrzdíš. Začni hneď, inak zastávku prejdeš.`, 0.6);
@@ -44,7 +44,7 @@ export class Instruktor {
     for (const M of Object.values(this.M)) { if (!M.je) M.t = M.hl = 0; M.je = 0; } this.vStanici(c, d);
   }
   stav(c) {
-    const { S, I } = this.h, v = Math.abs(S.v), q = { v, kmh: v * 3.6, lim: I.lim, nl: I.nl, nakl: this.h.nakl(), ludia: !!c.ludia, brzdi: S.brake, tah: S.power, a: (S.a || 0) * Math.sign(S.v || 1), nav: this.h.nav(), noc: this.h.noc() > 0.5, svetlo: S.light, cervena: !!(S.ev && S.ev.cervena && performance.now() - S.ev.cervena < 5000), narazT: this.nP || 0 };
+    const { S, I } = this.h, v = Math.abs(S.v), q = { v, kmh: v * 3.6, lim: I.lim, nl: I.nl, nakl: this.h.nakl(), brz: this.h.brz(), ludia: !!c.ludia, brzdi: S.brake, tah: S.power, a: (S.a || 0) * Math.sign(S.v || 1), nav: this.h.nav(), noc: this.h.noc() > 0.5, svetlo: S.light, cervena: !!(S.ev && S.ev.cervena && performance.now() - S.ev.cervena < 5000), narazT: this.nP || 0 };
     if (!S.emerg) this.em = ''; else if (!this.em) this.em = v > 3 && !this.h.vynimka() && !(q.nav && q.nav.stav === 'stoj' && q.nav.d < 400) ? 'zbytocne' : 'treba'; q.emerg = this.em;
     const b = c.body.find((x, i) => i >= c.i && (x.zast !== false || i === c.body.length - 1)); if (b && I.st && I.st.i === b.st && S.stopped !== b.st) q.st = { n: this.h.meno(b.st), d: I.mz && I.mz.st === b.st ? I.mz.d : I.st.d };
     for (const x of this.h.priecestia()) { if (!x.bez || this.Z.has(x)) continue; const p = I.path.find((r) => r.e === x.e && (x.s - r.from) * r.sign >= 0 && (x.s - r.from) * r.sign <= r.len); if (!p) continue; const d = p.d0 + (x.s - p.from) * p.sign; if (d > 400) continue; if (this.T - (this.tH ?? -99) < 4) this.Z.add(x); else if (q.priec === undefined || d < q.priec) q.priec = d; } return q;
