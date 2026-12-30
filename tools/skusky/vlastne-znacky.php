@@ -43,6 +43,9 @@ $ok( 'cudzia značka sa nedá použiť', array( $v( array( 'akcia' => 'uprav', '
 $ok( 'počet čakajúcich', mytn_znacky_caka(), 3 ); mytn_znacka_rozhodni( $id, 1 ); $ok( 'schválenú vidí každý', array( $vidi( $id, 2 ), $vidi( $id, 0 ) ), array( true, true ) );
 mytn_znacka_rozhodni( $id, 2 ); $ok( 'zamietnutá zmizla, peniaze späť', array( $vr( 1 ), $pen(), $vidi( $id, 2 ) ), array( array(), 10000, false ) );
 $ok( 'zamietnutá sa nedá dať znova', $v( array( 'akcia' => 'uprav', 'kod' => '754q1', 'd' => array( 'v' => array( $L( $id ) ) ) ) )['eur'], 0 );
+mytn_znacka_rozhodni( $id, 2 ); $ok( 'opakované zamietnutie nič nevráti', $pen(), 10000 );
+mytn_znacka_rozhodni( $id, 1 ); foreach ( array( '754q1', '754q2' ) as $k ) { $v( array( 'akcia' => 'uprav', 'kod' => $k, 'd' => array( 'v' => array( $L( $id ) ) ) ) ); } $ok( 'po schválení kúpená znova na dve vozidlá', $pen(), 9200 );
+mytn_znacka_rozhodni( $id, 2 ); $ok( 'druhé zamietnutie vráti obe', array( $vr( 1 ), $vr( 2 ), $pen() ), array( array(), array(), 10000 ) ); mytn_znacka_rozhodni( $id, 2 ); $ok( 'a len raz', $pen(), 10000 );
 $ok( 'cudziu nezmaže', $zla( $v( array( 'akcia' => 'zmazznacku', 'id' => $id ), 2 ) ) ); $ok( 'svoju zmaže', $v( array( 'akcia' => 'zmazznacku', 'id' => $id ) )['garaz']['znacky'], array() );
 for ( $n = 0; $n < 6; $n++ ) { $v( array( 'akcia' => 'znacka', 'obr' => $obr( 32, 32 ) ) ); } $ok( 'najviac 6 značiek', $zla( $v( array( 'akcia' => 'znacka', 'obr' => $obr( 32, 32 ) ) ) ) && 6 === count( mytn_znacky( 1 ) ) );
 for ( $n = 0; $n < 9; $n++ ) { $v( array( 'akcia' => 'zmazznacku', 'id' => mytn_znacky( 1 )[0]['id'] ?? 0 ) ); $r = $v( array( 'akcia' => 'znacka', 'obr' => $obr( 32, 32 ) ) ); } $ok( 'najviac 10 nahratí za deň', $zla( $r ) );

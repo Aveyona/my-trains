@@ -90,31 +90,41 @@ function mytn_znacka_pridaj( $uid, $obr, $nazov ) {
 	return (int) $wpdb->insert_id;
 }
 
-/** Zloží značku zo všetkých vozidiel hráča. $vrat = vrátiť, čo za ňu zaplatil. Vráti počet miest, kde bola. */
+/**
+ * Zloží značku zo všetkých vozidiel hráča. $vrat = vrátiť, čo za ňu zaplatil. Vráti počet miest, kde bola.
+ * Peniaze vracia len ten, komu sa podarilo vrstvu z vozidla naozaj odobrať (podmienka na pôvodné údaje v UPDATE), preto sa každá
+ * kúpa vráti práve raz: opakované zamietnutie už vrstvu nenájde a po novej kúpe ju nájde znova.
+ */
 function mytn_znacka_zloz( $uid, $id, $vrat ) {
 	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_garaz';
 	$n = 0;
-	$e = 0;
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, rusen, data FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
-		$d = json_decode( $r->data, true );
-		$v = is_array( $d['v'] ?? null ) ? $d['v'] : array();
-		$z = array_values( array_filter( $v, function ( $q ) use ( $id ) {
-			return 'obr' !== $q['t'] || (int) $q['k'] !== $id;
-		} ) );
-		if ( count( $z ) === count( $v ) ) {
-			continue;
+	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM $t WHERE user_id = %d", $uid ) ) as $kus ) { // phpcs:ignore WordPress.DB
+		for ( $i = 0; $i < 5; $i++ ) { // keď sa vozidlo medzitým zmenilo, skúsi to znova s novými údajmi
+			$r = $wpdb->get_row( $wpdb->prepare( "SELECT rusen, data FROM $t WHERE id = %d", $kus ) ); // phpcs:ignore WordPress.DB
+			$d = $r ? json_decode( $r->data, true ) : null;
+			$v = is_array( $d['v'] ?? null ) ? $d['v'] : array();
+			$z = array_values( array_filter( $v, function ( $q ) use ( $id ) {
+				return 'obr' !== $q['t'] || (int) $q['k'] !== $id;
+			} ) );
+			$m = count( $v ) - count( $z );
+			if ( ! $m ) {
+				break;
+			}
+			if ( $z ) {
+				$d['v'] = $z;
+			} else {
+				unset( $d['v'] );
+			}
+			if ( 1 !== (int) $wpdb->update( $t, array( 'data' => wp_json_encode( (object) $d, JSON_UNESCAPED_UNICODE ) ), array( 'id' => (int) $kus, 'data' => $r->data ), array( '%s' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+				continue;
+			}
+			$n += $m;
+			if ( $vrat ) {
+				mytn_na_ucet( $uid, $m * MYTN_CENY_UPRAV['obr'][ $r->rusen ? 0 : 1 ], 'uprava', 'Vrátené za zamietnutú značku' );
+			}
+			break;
 		}
-		$n += count( $v ) - count( $z );
-		$e += ( count( $v ) - count( $z ) ) * MYTN_CENY_UPRAV['obr'][ $r->rusen ? 0 : 1 ];
-		if ( $z ) {
-			$d['v'] = $z;
-		} else {
-			unset( $d['v'] );
-		}
-		$wpdb->update( $wpdb->prefix . 'mytn_garaz', array( 'data' => wp_json_encode( (object) $d, JSON_UNESCAPED_UNICODE ) ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
-	}
-	if ( $vrat && $e ) {
-		mytn_na_ucet( $uid, $e, 'uprava', 'Vrátené za zamietnutú značku', 'znacka-' . $id );
 	}
 	if ( $n ) {
 		mytn_garaz_zmena( $uid );
