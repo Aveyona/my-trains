@@ -130,3 +130,10 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Lomený pult z troch častí, volant kontroléra, páčky v oblom kryte, brzdič na červenom stojane. Podľa výkresu má každé stanovište dvere len na ľavej strane, zmenené aj zvonku. V strojovni sú dve uličky, obe prechodné.
 - Odhad: popisy prepínačov a ich poradie, stupnice, okrúhly rýchlomer a rádiostanica (podľa 141), rozloženie strojov v strojovni (podľa 141), farba spodku stien. Prístroj STUPEŇ prepočítava desať stupňov ťahu v hre na 48.
 - Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a skutočná hra.
+
+**Hrdza a špina (30. 12. 2026)**
+- Súbor `src/spina.js`: špina 0 až 6 z čistoty a náteru, hrdza 0 až 4 z náteru od desiatich percent opotrebenia. Kreslí sa na kópii materiálu, umytie a nový náter vrátia pôvodný. Ľudia vo vozidle (materiál HM) sa nešpinia.
+- V depe sú vlastné a požičané vozidlá špinavé podľa stavu, v obchode a pri úprave vzhľadu čisté.
+- Odhad: hranice stupňov, miesta a farba hrdze. Pri iných hráčoch online vidno len špinu, hrdza sa neposiela.
+- Na dotykových zariadeniach ostáva pôvodné jednoduché zosivenie.
+- Skúšané: 183, 754 s kresbou, 861, Eas a Bds, čas snímky na softvérovom kreslení asi o 4 % dlhší pri celom špinavom vlaku v zábere. Neskúšalo sa: skutočná grafická karta, telefón, hra online.

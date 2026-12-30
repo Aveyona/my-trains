@@ -4,15 +4,17 @@ import crypto from 'node:crypto';
 export const DOSAH = 15000, NAJ = 31000, TICHO = 2000, RAMCOV = 25, RAMEC = 300;
 
 export class Hlas {
-  /** W = množina spojení s w.h.id, w.x, w.y; ide(id) = hráč práve jazdí */
-  constructor(kluc, W, ide, cas = Date.now) { Object.assign(this, { kluc, W, ide, cas }); this.V = new Map(); }
+  /** W = množina spojení s w.h.id, w.x, w.y; ide(id) = hráč práve jazdí, dis(id) = riadi premávku */
+  constructor(kluc, W, ide, dis = () => false, cas = Date.now) { Object.assign(this, { kluc, W, ide, dis, cas }); this.V = new Map(); }
   listok(t, id) { const m = /^(\d{1,12})\.(\d{10})\.([a-f0-9]{64})$/.exec(String(t || '')); if (!m || this.kluc.length < 31 || +m[1] !== id || +m[2] * 1000 < this.cas()) return 0; const o = crypto.createHmac('sha256', this.kluc).update('hlas.' + m[1] + '.' + m[2]).digest(); return crypto.timingSafeEqual(o, Buffer.from(m[3], 'hex')) ? +m[2] * 1000 : 0; }
   smie(w) { return w.readyState === 1 && w.h && w.h.plati > this.cas() && w.hl && w.hl.id === w.h.id && w.hl.plati > this.cas(); }
-  blizko(a, b) { return !!(a.x && b.x) && Math.hypot((a.x - b.x) * 73200, (a.y - b.y) * 111200) <= DOSAH; }
+  /** výpravca hovorí z miesta, ktoré má na pulte otvorené (stanica alebo vybraný vlak), rušňovodič zo svojho vlaku */
+  kde(w) { return (w.hl && w.hl.m && this.dis(w.h.id) && w.hl.m) || w; }
+  blizko(p, q) { const a = this.kde(p), b = this.kde(q); return !!(a.x && b.x) && Math.hypot((a.x - b.x) * 73200, (a.y - b.y) * 111200) <= DOSAH; }
   /** vráti true, keď správa patrila hlasu */
   sprava(w, d) {
-    if (d.k === 'hlas') { this.skonci(w); const p = d.on ? this.listok(d.t, w.h.id) : 0; w.hl = p ? { id: w.h.id, plati: p, S: new Set((Array.isArray(d.S) ? d.S : []).slice(0, 200).filter(Number.isInteger)) } : null; w.send(p ? '{"k":"hlas","ok":1}' : '{"k":"hlas","ok":0}'); return true; } if (d.k !== 'vys') return false; if (!d.on) { this.skonci(w); return true; }
-    this.uprac(); if (!this.smie(w) || !this.ide(w.h.id)) { w.send('{"k":"obsad","i":0}'); return true; } if (this.V.has(w)) return true; const P = [...this.W].filter((q) => q !== w && this.smie(q) && this.blizko(w, q));
+    if (d.k === 'hlas') { this.skonci(w); const p = d.on ? this.listok(d.t, w.h.id) : 0, m = Array.isArray(d.m) && d.m[0] > 16 && d.m[0] < 23 && d.m[1] > 47 && d.m[1] < 50 ? { x: +d.m[0], y: +d.m[1] } : null; w.hl = p ? { id: w.h.id, plati: p, m, S: new Set((Array.isArray(d.S) ? d.S : []).slice(0, 200).filter(Number.isInteger)) } : null; w.send(p ? '{"k":"hlas","ok":1}' : '{"k":"hlas","ok":0}'); return true; } if (d.k !== 'vys') return false; if (!d.on) { this.skonci(w); return true; }
+    this.uprac(); if (!this.smie(w) || !(this.ide(w.h.id) || this.dis(w.h.id))) { w.send('{"k":"obsad","i":0}'); return true; } if (this.V.has(w)) return true; const P = [...this.W].filter((q) => q !== w && this.smie(q) && this.blizko(w, q));
     for (const [v, q] of this.V) if (this.blizko(w, v) || P.some((x) => q.P.has(x))) { w.send(JSON.stringify({ k: 'obsad', i: v.h.id })); return true; } // ani spoločný poslucháč nesmie počuť dvoch naraz
     const L = new Set(P.filter((q) => !q.hl.S.has(w.h.id))), t = this.cas(); this.V.set(w, { P: L, id: w.h.id, od: t, t, s: 0, n: 0 }); const z = JSON.stringify({ k: 'hovori', i: w.h.id, on: 1 }); for (const q of L) q.send(z); w.send('{"k":"vys"}'); return true;
   }
