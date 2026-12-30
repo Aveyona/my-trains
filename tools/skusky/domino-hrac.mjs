@@ -1,12 +1,12 @@
 // Druhý hráč v elektrárni ako vlastná postava (src/domino-hrac.js): sedí, vstane, chodí po vlaku, priloží v kotle, vystúpi, urobí prácu na miestach, nastúpi; za jazdy nevypadne. Potom vodič vidí polohu druhého hráča. Server je napodobený.
-// NODE_PATH=$(npm root -g) node tools/skusky/domino-hrac.mjs [mobil]   UL=xkar11,xkar21 iné úlohy   (treba zostavenú hru, obrázky idú do VYSTUP, asi minúta)
+// NODE_PATH=$(npm root -g) node tools/skusky/domino-hrac.mjs [mobil | stojato]   UL=xkar11,xkar21 iné úlohy   (treba zostavenú hru, obrázky idú do VYSTUP, asi minúta)
 import http from 'node:http';
 import { mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const mobil = process.argv[2] === 'mobil', R = path.resolve(import.meta.dirname, '../..'), V = process.env.VYSTUP || '/tmp/domhrac'; mkdirSync(V, { recursive: true });
+const vysko = process.argv[2] === 'stojato', mobil = vysko || process.argv[2] === 'mobil', R = path.resolve(import.meta.dirname, '../..'), V = process.env.VYSTUP || '/tmp/domhrac'; mkdirSync(V, { recursive: true });
 const D = JSON.parse(await readFile(`${R}/data/misie-karci.json`, 'utf8')), misie = { hlavne: [{ id: 'hkarci1', mim: 1, ...D.hlavne.hkarci1 }], bocne: D.bocne, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 }, posl: {} };
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, misie, push: { url: '/api/push', kluc: '' }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', kartaUrl: '/api/karta', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
 const srv = http.createServer(async (q, o) => {
@@ -14,7 +14,7 @@ const srv = http.createServer(async (q, o) => {
   if (u.startsWith('/api/')) { o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(u === '/api/push' ? { spolu: [{ id: 8, meno: 'Peter', hra: 1, push: 0 }], navrh: [] } : { od: 1, ok: true, hraci: [], spravy: [], zasahy: [], havarie: [] })); }
   const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); } try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
-const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await b.newPage({ viewport: mobil ? { width: 802, height: 393 } : { width: 1200, height: 700 }, hasTouch: mobil, isMobile: mobil }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await b.newPage({ viewport: vysko ? { width: 390, height: 844 } : mobil ? { width: 802, height: 393 } : { width: 1200, height: 700 }, hasTouch: mobil, isMobile: mobil }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready&&MYTN.online&&MYTN.online.m', null, { timeout: 120000 });
 let zle = 0; const ok = (n, v, x) => { if (!v) zle++; console.log(v ? '  ok ' : '  ZLE', n, x === undefined ? '' : JSON.stringify(x).slice(0, 420)); }, krok = (n) => g.evaluate((n) => { for (let i = 0; i < n; i++) MYTN.step(0.05); }, n), panel = () => g.evaluate(() => { const E = document.querySelector('.mt-volby'); return E.hidden ? '' : E.innerText.replace(/\s+/g, ' '); });
 const snim = async (n) => { if (process.env.BEZ) return; for (let i = 0; i < 10; i++) { await g.evaluate(() => { MYTN.step(0.03); MYTN.draw(); }); await g.waitForTimeout(200); } await g.evaluate(() => { const n = document.getElementById('mytn-nac'); if (n) n.style.display = 'none'; const h = document.querySelector('.mt-help'); if (h) h.hidden = true; }); await g.screenshot({ path: `${V}/${mobil ? 'm-' : ''}${n}.png`, timeout: 60000 }); };

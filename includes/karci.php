@@ -173,7 +173,7 @@ function mytn_karci_ulohy( $rola, $m ) {
 
 /** Čo má Domino robiť, pre obe hry: misia, koľko úloh je otvorených a kľúč poslednej otvorenej (texty sú v src/karci.js). */
 function mytn_karci_uloha( $v ) {
-	return array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karc' => (int) ( $v['karc'] ?? 0 ), 'kark' => (array) ( $v['kark'] ?? array() ), 'karn' => (int) ( $v['karn'] ?? MYTN_KARCI_KROKY ), 'karp' => (array) ( $v['karp'] ?? array( -1, 0 ) ) );
+	return array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karc' => (int) ( $v['karc'] ?? 0 ), 'kark' => (array) ( $v['kark'] ?? array() ), 'karn' => (int) ( $v['karn'] ?? MYTN_KARCI_KROKY ), 'karp' => (array) ( $v['karp'] ?? array( -1, 0 ) ), 'karx' => (int) ( $v['karx'] ?? 0 ) );
 }
 
 /** Akcia karstoj: Karči zastavil pri kroku i a Domino má prácu. Akcia karkrok: Domino ju splnil. Ráta sa len v Karčiho misii vodiča a po poradí. */
@@ -204,8 +204,8 @@ function mytn_karci_rest( $uid, $in, $now ) {
 		$v['karc']       = max( (int) ( $v['karc'] ?? 0 ), $i + 1 );
 		$v['kark'][ $i ] = $k;
 		$v['karn']       = count( $U );
-		for ( $j = 0; $j < $i; $j++ ) { // úlohy spred príchodu pomocníka, zrušené a vynechané sa mu nedajú, ale ani nepripíšu, inak by čakal na prvú z nich
-			if ( ! isset( $v['kark'][ $j ] ) && ! ( $h >> $j & 1 ) ) {
+		for ( $j = 0; $j < $i + ( empty( $in['bez'] ) ? 0 : 1 ); $j++ ) { // úlohy spred príchodu pomocníka, zrušené, vynechané a nestihnuté (bez = vlak odišiel bez neho) sa mu nedajú, ale ani nepripíšu, inak by robil staré a vodič by čakal
+			if ( ! ( $h >> $j & 1 ) ) {
 				$h        |= 1 << $j;
 				$v['kar']  = $h;
 				$v['karx'] = (int) ( $v['karx'] ?? 0 ) + 1;
