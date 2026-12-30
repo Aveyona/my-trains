@@ -66,7 +66,7 @@ export class Biznis {
   /** karta vľavo hore: zárobok podnikov a malý graf príjmov a výdavkov */
   lavy() {
     const { maj, spolu: s, fin } = this.R, E = this.B.querySelector('.bz-l'); if (this.chyba.includes('R') && !fin) { E.innerHTML = '<p>Zárobky sa ešte nenačítali.</p>'; return; }
-    const R = fin && spocitaj(fin, 14); E.innerHTML = `<div class="bz-r"><span>${maj.length ? 'Podniky zarobili' : 'Zatiaľ nič nevlastníš'}</span>${maj.length ? `<b class="v">${suma(s.zar)}</b>` : ''}</div>${maj.length ? '' : '<p>Klikni na miesto na mape. Uvidíš cenu aj zárobok a môžeš ho hneď kúpiť.</p>'}${R && (R.plus || R.minus) ? `<div class="bz-r mm"><span>14 dní: <b>+${suma(R.plus)}</b></span><span><b>−${suma(R.minus)}</b></span></div>${stlpce(R, 0)}` : ''}<button type="button" data-a="bchod" data-v="fi">Príjmy a výdavky</button>`;
+    const R = fin && spocitaj(fin, 14); E.innerHTML = `<div class="bz-r"><span>${maj.length ? 'Podniky zarobili' : 'Zatiaľ nič nevlastníš'}</span>${maj.length ? `<b class="v">${suma(s.zar)}</b>` : ''}</div>${maj.length ? '' : '<p>Klikni na miesto na mape. Uvidíš cenu aj zárobok a môžeš ho hneď kúpiť.</p>'}${this.R.banka && this.R.banka.dlh ? `<div class="bz-r mm"><span>Dlh v banke</span><span><b>${suma(this.R.banka.dlh)}</b></span></div>` : ''}${R && (R.plus || R.minus) ? `<div class="bz-r mm"><span>14 dní: <b>+${suma(R.plus)}</b></span><span><b>−${suma(R.minus)}</b></span></div>${stlpce(R, 0)}` : ''}<button type="button" data-a="bchod" data-v="fi">Príjmy a výdavky</button>`;
   }
   vyber(k, id) { this.vyb = { k, id }; this.ks = 1; this.istota = ''; this.h.hlas(''); this.detail(); if (!siroko()) this.B.querySelector('.bz-d').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   detail() {
@@ -74,7 +74,7 @@ export class Biznis {
   }
   /** štítok o vyššej odmene za iného živého hráča */
   zivy(t) { return zivyHtml(this.R.nasob || this.I.nasob || 100, t); }
-  kup(cena, text, on, a = 'bkup') { const ch = cena - this.h.penaze(); return `<button type="${a ? 'button' : 'submit'}" class="main"${a ? ` data-a="${a}"` : ''}${ch > 0 || !on ? ' disabled' : ''}>${text} za ${suma(cena)}</button>${!on ? '<p>Kupovanie je teraz vypnuté.</p>' : ch > 0 ? `<p class="zle">Chýba ti ${suma(ch)}.</p>` : ''}`; }
+  kup(cena, text, on, a = 'bkup') { const ch = cena - this.h.penaze(), P = this.R.banka, poz = P && P.zap && !P.dlh && ch <= P.max ? `<button type="button" data-a="bchod" data-v="ba|${ch}">Požičať si od banky</button>` : ''; return `<button type="${a ? 'button' : 'submit'}" class="main"${a ? ` data-a="${a}"` : ''}${ch > 0 || !on ? ' disabled' : ''}>${text} za ${suma(cena)}</button>${!on ? '<p>Kupovanie je teraz vypnuté.</p>' : ch > 0 ? `<p class="zle">Chýba ti ${suma(ch)}.</p>${poz}` : ''}`; }
   d_depo(id) {
     const { ja, obs, N } = this.h.depo(), { esc } = this.h, p = POZEMKY.find((q) => q.id === id), d = this.D.find((q) => q.p === id), zd = this.zivy('Keď pri depe včera začal alebo skončil jazdu iný hráč, denný príjem z kancelárie je dnes vyšší.');
     if (ja && ja.poz === id) return [ja.nazov, `<p>Tvoj pozemok ${esc(p.n)}. ${ja.o.length ? 'Môžeš ho prestavať alebo pristavať.' : 'Je prázdny, postav na ňom prvý objekt.'}</p>${zd}`, '<button type="button" class="main" data-a="bchod" data-v="depo">Stavať na pozemku</button>'];

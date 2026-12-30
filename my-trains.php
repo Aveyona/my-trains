@@ -31,6 +31,7 @@ require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
+require_once MYTN_DIR . 'includes/banka.php'; // pôžičky od banky
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
@@ -107,6 +108,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
 	require_once MYTN_DIR . 'includes/admin-chyby.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
+	require_once MYTN_DIR . 'includes/admin-banka.php';
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc
