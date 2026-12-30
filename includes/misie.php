@@ -418,7 +418,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_dvaja_rest' ) && in_array( $a, array( 'dvudal', 'dvkrok', 'dvchyba', 'dvlis' ), true ) ) {
 		return mytn_dvaja_rest( $uid, $in, $now );
 	}
-	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec' ), true ) ) {
+	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec', 'cescas' ), true ) ) {
 		return mytn_listok_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi' ), true ) ) {
