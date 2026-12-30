@@ -40,7 +40,7 @@ export class SprievodcaHra {
   }
   kresliL(text, V) { this.lis.t = this.t; this.h.volby.ukaz('sprievodca', { nadpis: 'Kontrola lístka', text, volby: V.map(([t, f]) => ({ t, f })) }); }
   rozhodni(plati) {
-    const { L, q, o } = this.lis, P = this.P, dobre = plati === (L.chyba ? 0 : 1), ch = CHYBY[L.chyba], e = this.h.esc; q.skontr = 1; const k = this.voz(); k.n++; if (dobre) P.ok++; else P.zle++;
+    const { L, q, o } = this.lis, P = this.P, dobre = plati === (L.chyba ? 0 : 1), ch = CHYBY[L.chyba], e = this.h.esc; q.skontr = 1; const k = this.voz(); k.n++; if (dobre) { P.ok++; this.h.dv().listky(P.ok); } else P.zle++;
     if (plati) { this.lis = null; this.h.snd.beep(dobre ? 990 : 300, 0.12); this.h.toast(dobre ? '<b>Cestujúci:</b> Ďakujem, pekný deň.' : `Toto si prehliadol: <b>${e(ch.n)}</b>.`, dobre ? '' : 'bad'); return this.panel(1); }
     if (!ch) { this.lis = null; this.h.toast('<b>Cestujúci:</b> Prečo? Veď je v poriadku! Lístok platil, ospravedlň sa mu.', 'bad'); return this.panel(1); }
     this.kresliL(`<b>${e(ch.n)}.</b><br>„${e(ch.v[Math.random() * ch.v.length | 0])}“`, [['Predať nový lístok', () => this.predaj(o)], ['Nahlásiť rušňovodičovi', () => this.nahlas(o, ch)]]);
@@ -62,11 +62,12 @@ export class SprievodcaHra {
     if (!this.on) { if (this.P) this.koniec(); return; } if (this.lis) { if (this.t - this.lis.t > 60 || this.lis.W !== this.h.vagon.W) this.lis = null; else return; }
     const P = this.P, V = this.h.vagon, c = this.h.ctx(), e = this.h.esc, L = []; let teraz; const kl = c.id, k = V.W ? this.voz() : null, vsetci = V.W ? V.sediaci().length : 0, treba = Math.min(KOLKO, vsetci), n = this.najblizsi();
     if (n >= 0) L.push({ t: 'Skontrolovať lístok', main: 1, f: () => { const vz = V.lu.vz[n]; this.ukazListok({ q: this.h.rozh.clovek(V.W, n, vz, `${this.h.S.vezie.k}:${V.K.i ?? V.K.sek}:${n}`, vz.co), k: n }); } });
-    if (c.vStanici) { if (P.odch !== kl && c.odchod) { const s = Math.round((c.odchod - Date.now()) / 1000); if (s <= 25) { teraz = 'Dvere sú voľné, daj pokyn na odchod.'; L.unshift({ t: 'Pokyn na odchod', main: 1, f: () => { P.odch = kl; P.stan++; this.h.snd.beep(1700, 0.5); this.h.radio('Ty', 'Tu sprievodca, súhlas na odchod.'); this.panel(1); } }); } else teraz = `Stojíme v stanici, ľudia nastupujú. Pokyn na odchod dáš o ${s - 25} s.`; } for (const p of P.pr) if (p.stav === 'vystupi' && p.W === V.W && V.obs && V.obs.has(p.k) && !V.skr.has(p.k)) { p.stav = 'hotovo'; const q = V.vstan(p.k, 'kdveram'); if (q) q.do = V.t + 900; } }
+    if (c.vStanici) { if (P.odch !== kl && c.odchod) { const s = Math.round((c.odchod - Date.now()) / 1000); if (s <= 25) { teraz = 'Dvere sú voľné, daj pokyn na odchod.'; L.unshift({ t: 'Pokyn na odchod', main: 1, f: () => { P.odch = kl; P.stan++; if (this.h.dv().d && c.st >= 0) this.h.dvOdchod(c.st); this.h.snd.beep(1700, 0.5); this.h.radio('Ty', 'Tu sprievodca, súhlas na odchod.'); this.panel(1); } }); } else teraz = `Stojíme v stanici, ľudia nastupujú. Pokyn na odchod dáš o ${s - 25} s.`; } for (const p of P.pr) if (p.stav === 'vystupi' && p.W === V.W && V.obs && V.obs.has(p.k) && !V.skr.has(p.k)) { p.stav = 'hotovo'; const q = V.vstan(p.k, 'kdveram'); if (q) q.do = V.t + 900; } }
     else if (c.s < 110 && c.dalsia && P.hl !== kl) { teraz = `Blíži sa stanica ${e(c.dalsia)}, ohlás ju.`; L.unshift({ t: 'Ohlásiť stanicu', main: 1, f: () => { P.hl = kl; P.stan++; this.h.hlas(c.st, c.dalsia); this.panel(1); } }); }
     if (!teraz) teraz = !k ? 'Choď medzi cestujúcich.' : k.n < treba ? `Skontroluj lístky v tomto vozni: ${k.n} z ${treba}. ${n >= 0 ? '' : 'Pristúp k niekomu, kto sedí.'}` : 'Tento vozeň je hotový, prejdi do ďalšieho.';
+    const u = this.h.dv().sprievodca(); if (u) { teraz = u.moj ? this.h.esc(u.teraz) : `${teraz} <small>${u.teraz}</small>`; L.unshift(...u.volby); }
     if (c.vStanici) L.push({ t: 'Vystúpiť', f: () => this.h.vystup() }); L.forEach((v, i) => { v.main = i === 0 && v.main; });
-    this.h.volby.ukaz('sprievodca', { nadpis: 'Sprievodca', pod: `správne ${P.ok}, chyby ${P.zle}`, text: `<b>Teraz:</b> ${teraz}`, volby: L });
+    this.h.volby.ukaz('sprievodca', { nadpis: u ? u.n : 'Sprievodca', pod: `správne ${P.ok}, chyby ${P.zle}`, text: `<b>Teraz:</b> ${teraz}`, volby: L });
   }
   krok(dt) { this.t += dt; if ((this.tP = (this.tP || 0) + dt) < 0.4) return; this.tP = 0; if (this.P) this.panel(); }
 }

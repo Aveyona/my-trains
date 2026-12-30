@@ -13,7 +13,7 @@ import { chlad } from './dav-model.js';
 
 const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72, 0.71, 0.67], red: [0.5, 0.2, 0.15], blue: [0.3, 0.4, 0.55], brown: [0.4, 0.3, 0.2], grey: [0.5, 0.5, 0.49], gray: [0.5, 0.5, 0.49], orange: [0.68, 0.42, 0.22], pink: [0.68, 0.5, 0.47], beige: [0.66, 0.6, 0.48] };
 
-const ZNOVA = [2000, 6000, 15000, 40000, 90000]; // odstupy, po ktorých sa skúsi znova okolie stanice odmietnuté hostingom
+const ZNOVA = [15000, 40000, 90000]; // rýchle opakovania robí stahuj.js, toto sú neskoršie pokusy o okolie stanice, keď ani tie nepomohli
 /** dvere predlohy stanice vo svete [x, z, polovica šírky] */
 const dvereVo = (m, net) => { const L = Math.hypot(...m.os), ux = m.os[0] / L, uz = m.os[1] / L, X = net.X(m.p[0]), Z = net.Z(m.p[1]); return m.vchody.map(([d, k, u, w]) => { const [a, b] = d === 'N' || d === 'S' ? [u, k] : [k, u]; return [X + a * ux - b * uz, Z + a * uz + b * ux, w / 2]; }); };
 const NIC = { prek: [], stojan: null };
