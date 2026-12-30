@@ -209,3 +209,8 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Ľudí, zvieratá a budovy strela nezasiahne. Strelu zastaví terén aj budova, stromy nie.
 - Pre misie: `kanon.ciel({ x, z, y, ry, druh, zivot, typ, onZasah })` s druhom terc, skala, lad, vozen alebo rusen vráti `{ O, zivot, zasiahni(), zrus() }`. `kanon.cvicne(n, { slepe, vystrel })` dá náboje, ktoré sa neodpočítajú zo zásoby a vlakom neublížia, `cvicne(0)` ich zruší.
 - Výstrel iného hráča vidno až pri najbližšom zosúladení so serverom, teda s oneskorením niekoľko sekúnd. S dvomi skutočnými hráčmi online neskúšané, FPS na skutočnej karte nemerané.
+
+### Rada „brzdi“ podľa skutočného vlaku (30. 12.)
+- `src/brzdna.js` dostáva z `Jazda.brzdenie()` (src/jazda.js) spomalenie daného vlaku: brzdiaca hmotnosť, opotrebenie, porucha bŕzd a klesanie. Ráta so šiestym stupňom brzdy z desiatich, v prudkom klesaní nad 40 km/h až s ôsmym. Vlak so silnejšími brzdami má radu rovnakú ako predtým, nikdy nie neskôr.
+- Používa ju návod v misii, inštruktor aj trenažér. Skúška `tools/skusky/brzdna.mjs`.
+- Hranica rýchlosti v návode je podľa trate, nie podľa rušňa. Hurban má najviac 50 km/h, z kopca sa však rozbehne aj na 78 km/h a návod to povolí.
