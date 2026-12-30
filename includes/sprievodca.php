@@ -7,20 +7,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_SPR = array( 'listok_eur' => 25, 'listok_xp' => 3, 'chyba_eur' => 20, 'stan_eur' => 150, 'stan_xp' => 15, 'strop' => 6000, 'na_listok' => 5000, 'na_stan' => 45000 );
+const MYTN_SPR = array( 'listok_eur' => 25, 'listok_xp' => 3, 'chyba_eur' => 20, 'stan_eur' => 150, 'stan_xp' => 15, 'strop' => 6000, 'na_listok' => 5000, 'na_stan' => 45000, 'uloha_eur' => 100, 'uloha_xp' => 12, 'na_ulohu' => 80000 );
+/** Hodnosti sprievodcu: od koľkých bodov a príplatok k odmene v %. Názvy a úlohy sú v src/sprievodca-ulohy.js. */
+const MYTN_SPR_HOD = array( array( 0, 0 ), array( 80, 10 ), array( 300, 20 ), array( 900, 30 ) );
 
 /** Smie hráč pracovať ako sprievodca? Kurz je v includes/vycvik.php. */
 function mytn_spr_smie( $uid ) {
 	return function_exists( 'mytn_sprievodca_ma' ) && mytn_sprievodca_ma( $uid );
 }
 
-/** Odmena za službu: ( správne lístky, chyby, stanice, dĺžka v ms ) → array( eur, xp ). */
-function mytn_spr_odmena( $ok, $zle, $stan, $ms ) {
+/** Hodnosť 0 až 3 podľa bodov. */
+function mytn_spr_hodnost( $body ) {
+	$h = 0;
+	foreach ( MYTN_SPR_HOD as $i => $q ) {
+		if ( $body >= $q[0] ) {
+			$h = $i;
+		}
+	}
+	return $h;
+}
+
+/** Hodnosť, body a koľko bodov treba na ďalšiu (0 = najvyššia). */
+function mytn_spr_stav( $body ) {
+	$h = mytn_spr_hodnost( $body );
+	return array( 'hodn' => $h, 'body' => $body, 'dalsia' => MYTN_SPR_HOD[ $h + 1 ][0] ?? 0 );
+}
+
+/** Odmena za službu: ( správne lístky, chyby, stanice, dĺžka v ms, vybavené úlohy, hodnosť ) → array( eur, xp, body ). Dosiahnutá hodnosť sa nestráca. */
+function mytn_spr_odmena( $ok, $zle, $stan, $ms, $ul = 0, $hodn = 0 ) {
 	$c    = MYTN_SPR;
 	$ok   = max( 0, min( (int) $ok, intdiv( (int) $ms, $c['na_listok'] ) ) );
 	$stan = max( 0, min( (int) $stan, intdiv( (int) $ms, $c['na_stan'] ) ) );
-	$eur  = max( 0, $ok * $c['listok_eur'] + $stan * $c['stan_eur'] - max( 0, (int) $zle ) * $c['chyba_eur'] );
-	return array( $eur, $ok * $c['listok_xp'] + $stan * $c['stan_xp'] );
+	$ul   = $hodn ? max( 0, min( (int) $ul, intdiv( (int) $ms, $c['na_ulohu'] ) ) ) : 0;
+	$zle  = max( 0, (int) $zle );
+	$eur  = max( 0, $ok * $c['listok_eur'] + $stan * $c['stan_eur'] + $ul * $c['uloha_eur'] - $zle * $c['chyba_eur'] );
+	return array( (int) round( $eur * ( 100 + MYTN_SPR_HOD[ $hodn ][1] ) / 100 ), $ok * $c['listok_xp'] + $stan * $c['stan_xp'] + $ul * $c['uloha_xp'], $ok + 3 * $stan + 5 * $ul - 2 * $zle );
 }
 
 /** Akcie sprstart, sprkoniec, sprhlas (správa rušňovodičovi) a sprodp (jeho odpoveď). */
@@ -32,6 +53,7 @@ function mytn_sprievodca_rest( $uid, $in, $now ) {
 	$a = $in['akcia'];
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_spr', true ), true );
 	$d = is_array( $d ) ? $d : array();
+	$body = (int) ( $d['body'] ?? 0 );
 	if ( 'sprodp' === $a ) { // rušňovodič odpovedá sprievodcovi, ktorý mu pred chvíľou písal
 		$komu = (int) ( $in['komu'] ?? 0 );
 		$s    = json_decode( (string) get_user_meta( $komu, 'mytn_spr', true ), true );
@@ -45,12 +67,12 @@ function mytn_sprievodca_rest( $uid, $in, $now ) {
 		return $zle( 'Ako sprievodca môžeš pracovať po krátkom výcviku.', 403 );
 	}
 	if ( 'sprstart' === $a ) {
-		$d = array( 'od' => $now, 'vlak' => preg_match( '/^[vh]\d{1,12}$/', (string) ( $in['vlak'] ?? '' ) ) ? $in['vlak'] : '', 'hod' => $d['hod'] ?? 0, 'dal' => $d['dal'] ?? 0 );
+		$d = array( 'od' => $now, 'vlak' => preg_match( '/^[vh]\d{1,12}$/', (string) ( $in['vlak'] ?? '' ) ) ? $in['vlak'] : '', 'hod' => $d['hod'] ?? 0, 'dal' => $d['dal'] ?? 0, 'body' => $body );
 		if ( ! $d['vlak'] ) {
 			return $zle( 'Tento vlak sa nenašiel.' );
 		}
 		update_user_meta( $uid, 'mytn_spr', wp_json_encode( $d ) );
-		return array( 'ok' => true, 'id' => $now );
+		return array( 'ok' => true, 'id' => $now ) + mytn_spr_stav( $body );
 	}
 	if ( empty( $d['od'] ) || $now - $d['od'] > 6 * 3600000 ) {
 		return $zle( 'Služba sprievodcu už skončila.' );
@@ -67,15 +89,17 @@ function mytn_sprievodca_rest( $uid, $in, $now ) {
 		return array( 'ok' => true );
 	}
 	// sprkoniec
-	list( $eur, $xp ) = mytn_spr_odmena( $in['ok'] ?? 0, $in['zle'] ?? 0, $in['stan'] ?? 0, $now - $d['od'] );
+	$hodn = mytn_spr_hodnost( $body );
+	list( $eur, $xp, $bod ) = mytn_spr_odmena( $in['ok'] ?? 0, $in['zle'] ?? 0, $in['stan'] ?? 0, $now - $d['od'], $in['ul'] ?? 0, $hodn );
+	$body = mytn_cheat( $uid ) ? $body : max( MYTN_SPR_HOD[ $hodn ][0], $body + $bod );
 	$hod = intdiv( $now, 3600000 );
 	$dal = (int) ( ( $d['hod'] ?? 0 ) === $hod ? $d['dal'] : 0 );
 	$eur = min( $eur, max( 0, MYTN_SPR['strop'] - $dal ) );
-	update_user_meta( $uid, 'mytn_spr', wp_json_encode( array( 'hod' => $hod, 'dal' => $dal + $eur ) ) );
+	update_user_meta( $uid, 'mytn_spr', wp_json_encode( array( 'hod' => $hod, 'dal' => $dal + $eur, 'body' => $body ) ) );
 	if ( mytn_cheat( $uid ) ) {
 		$eur = $xp = 0;
 	} elseif ( $eur || $xp ) {
 		mytn_pripis( $uid, $xp, $eur, 0, false, 'sprievodca', false );
 	}
-	return array( 'ok' => true, 'eur' => $eur, 'xp' => $xp );
+	return array( 'ok' => true, 'eur' => $eur, 'xp' => $xp, 'nova' => mytn_spr_hodnost( $body ) > $hodn ) + mytn_spr_stav( $body );
 }
