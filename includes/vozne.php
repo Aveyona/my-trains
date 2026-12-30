@@ -238,7 +238,7 @@ function mytn_vozne_po_nehode( $uid, $in, $now ) {
 	}
 	$t        = $wpdb->prefix . 'mytn_vozne';
 	$d        = array_intersect_key( $p, array_flip( array( 'e', 's', 'd', 'x', 'y', 'P', 'voz', 'nl' ) ) ) + array( 'ver' => mb_substr( preg_replace( '/[^0-9a-z?=.]/', '', (string) ( $in['ver'] ?? '' ) ), 0, 40 ), 'hav' => 1 );
-	$d['voz'] = preg_replace( '/Q[0-9A-Z]+$/', '', $d['voz'] ); // kúpené vozidlá ostávajú hráčovi v depe
+	$d['voz'] = preg_replace( '/^(GBQ|.+?)Q[0-9A-Z]+$/', '$1', $d['voz'] ); // kúpené vozidlá ostávajú hráčovi v depe
 	$plne     = array();
 	foreach ( (array) $wpdb->get_col( "SELECT data FROM $t LIMIT 200" ) as $j ) { // phpcs:ignore WordPress.DB
 		foreach ( json_decode( $j, true )['P'] ?? array() as $q ) {

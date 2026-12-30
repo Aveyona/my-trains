@@ -1,6 +1,7 @@
 // Nápisy, grafity, pruhy a sprej na bokoch vozidiel. Z trojuholníkov boku sa vyreže tesne priliehajúca plocha s jednou textúrou:
 // horná polovica plátna je pravý bok (+x), dolná ľavý (−x). Súradnice vrstiev sú v tisícinách dĺžky a výšky boku.
 import * as THREE from 'three';
+import { kresliZnak, znackaObr } from './vlastne-znacky.js';
 
 export const REZIM = { w: 0 }; // pri ťahaní vrstvy sa kreslí menšie plátno, aby to bolo plynulé
 const HOT = new Map(), DY = '#14110d';
@@ -19,18 +20,18 @@ export function nalepka(geo) { const m = new THREE.MeshStandardMaterial({ transp
 export function kresliNalepku(mat, geo, vrstvy, velke) {
   const ma = !!(vrstvy && vrstvy.length); mat.userData.vr = vrstvy; if (!ma) { mat.visible = false; if (mat.map) { mat.map.dispose(); mat.map = null; mat.needsUpdate = true; } return; }
   const { L, H } = geo.userData, W = REZIM.w || (velke || L > 16 ? 4096 : 2048), h = Math.max(64, Math.round(W * H / L)); let t = mat.map; if (!t || t.image.width !== W) { if (t) t.dispose(); const c = document.createElement('canvas'); c.width = W; c.height = 2 * h; t = mat.map = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mat.needsUpdate = true; }
-  const g = t.image.getContext('2d'); g.clearRect(0, 0, W, 2 * h); for (const s of [1, 2]) { g.save(); g.beginPath(); g.rect(0, s === 1 ? 0 : h, W, h); g.clip(); g.translate(0, s === 1 ? 0 : h); for (const v of vrstvy) vrstva(g, v, W, h, s); g.restore(); } t.needsUpdate = true; mat.visible = true;
+  const g = t.image.getContext('2d'); g.clearRect(0, 0, W, 2 * h); for (const s of [1, 2]) { g.save(); g.beginPath(); g.rect(0, s === 1 ? 0 : h, W, h); g.clip(); g.translate(0, s === 1 ? 0 : h); for (const v of vrstvy) vrstva(g, v, W, h, s, () => { if (mat.userData.vr === vrstvy) kresliNalepku(mat, geo, vrstvy, velke); }); g.restore(); } t.needsUpdate = true; mat.visible = true;
   if (document.fonts && !pisma) { pisma = Promise.all([document.fonts.load('700 40px BarlowT', 'Aáčľžšť'), document.fonts.load('600 40px BarlowC', 'Aáčľžšť')]).catch(() => {}); } if (pisma && !mat.userData.pis) { mat.userData.pis = 1; pisma.then(() => kresliNalepku(mat, geo, mat.userData.vr, velke)); }
 }
 let pisma = null;
-export const PISMA = ['Rovné', 'S obrysom', 'Grafity', 'Bubliny', 'Šablóna'], PRUHY = ['Rovný', 'Dvojitý', 'Šikmý', 'Vlna', 'Prechod'];
+export const PISMA = ['Rovné', 'S obrysom', 'Grafity', 'Bubliny', 'Šablóna', 'Priestorové', 'Neón', 'Chróm', 'Tabuľka', 'Rýchlik', 'Len obrys', 'Pätkové', 'Do oblúka'], PRUHY = ['Rovný', 'Dvojitý', 'Šikmý', 'Vlna', 'Prechod'];
 
-function vrstva(g, v, W, H, s) {
+function vrstva(g, v, W, H, s, znova) {
   if (v.t === 'sprej') return sprej(g, v, W, H, s); if (v.s && v.s !== s) return; const x = v.x / 1000 * W, y = v.y / 1000 * H, h = v.h / 1000 * H; g.save(); g.translate(x, y); if (v.t !== 'pruh') g.rotate(v.r * Math.PI / 180);
-  if (v.t === 'text') text(g, v, h); else if (v.t === 'graf') { g.scale(h / 2, h / 2); g.lineJoin = g.lineCap = 'round'; (GRAF[v.k] || GRAF[0])[1](g, v.c, v.d); } else pruh(g, v, x, W, h); g.restore();
+  if (v.t === 'text') text(g, v, h); else if (v.t === 'graf') { g.scale(h / 2, h / 2); g.lineJoin = g.lineCap = 'round'; (GRAF[v.k] || GRAF[0])[1](g, v.c, v.d); } else if (v.t === 'znak') { g.scale(h / 2, h / 2); kresliZnak(g, v); } else if (v.t === 'obr') { const i = znackaObr(v.k, znova); if (i) { const w = h * i.width / i.height; g.imageSmoothingQuality = 'high'; g.drawImage(i, -w / 2, -h / 2, w, h); } } else pruh(g, v, x, W, h); g.restore();
 }
 function text(g, v, h) {
-  const k = v.k, P = k === 2 || k === 3 ? '700' : '600', F = k === 2 || k === 3 ? 'BarlowT, Arial, sans-serif' : 'BarlowC, "Arial Narrow", sans-serif', f = h * 1.15; g.font = `${P} ${f}px ${F}`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const k = v.k; if (k > 4) return napis(g, v, h, k); const P = k === 2 || k === 3 ? '700' : '600', F = k === 2 || k === 3 ? 'BarlowT, Arial, sans-serif' : 'BarlowC, "Arial Narrow", sans-serif', f = h * 1.15; g.font = `${P} ${f}px ${F}`; g.textBaseline = 'middle'; g.lineJoin = 'round';
   if (k < 2 || k === 4) { g.textAlign = 'center'; if (k === 1) { g.lineWidth = h * 0.2; g.strokeStyle = v.d; g.strokeText(v.w, 0, h * 0.06); } g.fillStyle = v.c; g.fillText(v.w, 0, h * 0.06); if (k === 4) { g.globalCompositeOperation = 'destination-out'; const w = g.measureText(v.w).width; g.fillRect(-w / 2 - 4, -h * 0.03, w + 8, h * 0.07); g.globalCompositeOperation = 'source-over'; } return; }
   // grafity: písmená sa prekrývajú, každé je inak natočené a veľké, spoločný obrys a tieň, vnútri prechod farieb
   const Z = [...v.w.toUpperCase()], n = (i) => { const q = Math.sin((i + 1) * 12.9898 + Z.length * 4.1) * 43758.5453; return q - Math.floor(q); }, M = Z.map((z, i) => ({ z, w: g.measureText(z).width * (k === 3 ? 0.98 : 0.9), r: (n(i) - 0.5) * (k === 3 ? 0.18 : 0.34), m: 0.94 + n(i + 40) * 0.3, y: (n(i + 80) - 0.5) * h * 0.16 })); let x = -M.reduce((a, q) => a + q.w * q.m, 0) / 2; g.textAlign = 'center'; for (const q of M) { q.x = x + q.w * q.m / 2; x += q.w * q.m; }
@@ -38,6 +39,18 @@ function text(g, v, h) {
   g.save(); g.translate(h * 0.09, h * 0.1); g.strokeStyle = g.fillStyle = DY; g.lineWidth = h * 0.36; kazde((z) => g.strokeText(z, 0, 0)); g.restore(); g.strokeStyle = v.d; g.lineWidth = h * 0.36; kazde((z) => g.strokeText(z, 0, 0)); g.strokeStyle = DY; g.lineWidth = h * 0.2; kazde((z) => g.strokeText(z, 0, 0));
   const l = g.createLinearGradient(0, -h * 0.5, 0, h * 0.5); l.addColorStop(0, '#ffffff'); l.addColorStop(0.32, v.c); l.addColorStop(0.72, v.c); l.addColorStop(1, v.d); g.lineWidth = h * (k === 3 ? 0.11 : 0.05); kazde((z) => { g.fillStyle = g.strokeStyle = l; g.strokeText(z, 0, 0); g.fillText(z, 0, 0); });
   if (k === 2) { g.fillStyle = v.d; for (const [i, q] of M.entries()) if (n(i + 7) > 0.55) { const d = h * (0.2 + n(i + 11) * 0.45), w = h * 0.045; g.fillRect(q.x - w / 2, h * 0.5, w, d); g.beginPath(); g.arc(q.x, h * 0.5 + d, w * 0.85, 0, 7); g.fill(); } }
+}
+/** ďalšie štýly písma: v.c = hlavná farba, v.d = druhá farba */
+function napis(g, v, h, k) {
+  const w = v.w, y = h * 0.06, f = (p, F, m = 1.15) => { g.font = `${p} ${h * m}px ${F}`; }, C = 'BarlowC, "Arial Narrow", sans-serif', T = 'BarlowT, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; f('700', T);
+  if (k === 5) { g.fillStyle = v.d; const n = Math.max(4, Math.round(h * 0.16)); g.strokeStyle = DY; g.lineWidth = h * 0.07; g.strokeText(w, n, y + n); g.strokeText(w, 0, y); for (let i = n; i > 0; i--) g.fillText(w, i, y + i); g.fillStyle = v.c; g.fillText(w, 0, y); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = h * 0.015; g.strokeText(w, 0, y); }
+  else if (k === 6) { for (const [q, a] of [[0.34, 0.1], [0.24, 0.16], [0.15, 0.3], [0.09, 0.9]]) { g.globalAlpha = a; g.strokeStyle = v.c; g.lineWidth = h * q; g.strokeText(w, 0, y); } g.globalAlpha = 1; g.strokeStyle = '#ffffff'; g.lineWidth = h * 0.035; g.strokeText(w, 0, y); }
+  else if (k === 7) { const l = g.createLinearGradient(0, -h * 0.45, 0, h * 0.5); for (const [p, q] of [[0, '#ffffff'], [0.3, v.c], [0.52, '#ffffff'], [0.55, DY], [0.72, v.d], [1, '#ffffff']]) l.addColorStop(p, q); g.strokeStyle = DY; g.lineWidth = h * 0.16; g.strokeText(w, 0, y); g.strokeStyle = '#ffffff'; g.lineWidth = h * 0.07; g.strokeText(w, 0, y); g.fillStyle = l; g.fillText(w, 0, y); }
+  else if (k === 8) { f('600', C, 0.86); const s = g.measureText(w).width / 2 + h * 0.3; g.fillStyle = v.d; g.beginPath(); g.roundRect(-s, -h * 0.5, s * 2, h, h * 0.16); g.fill(); g.strokeStyle = v.c; g.lineWidth = h * 0.045; g.beginPath(); g.roundRect(-s + h * 0.07, -h * 0.43, s * 2 - h * 0.14, h * 0.86, h * 0.1); g.stroke(); g.fillStyle = v.c; g.fillText(w, 0, h * 0.04); }
+  else if (k === 9) { g.transform(1, 0, -0.28, 1, 0, 0); const s = g.measureText(w).width / 2; g.fillStyle = v.d; for (let i = 0; i < 4; i++) g.fillRect(-s - h * (1.5 - i * 0.22), -h * 0.32 + i * h * 0.21, h * (1.3 - i * 0.22), h * 0.09); g.fillText(w, h * 0.06, y + h * 0.05); g.fillStyle = v.c; g.fillText(w, 0, y); }
+  else if (k === 10) { g.strokeStyle = v.c; g.lineWidth = h * 0.075; g.strokeText(w, 0, y); g.globalCompositeOperation = 'destination-out'; g.fillText(w, 0, y); g.globalCompositeOperation = 'source-over'; }
+  else if (k === 11) { f('700', 'Georgia, "Times New Roman", serif', 1.05); g.fillStyle = v.d; g.fillText(w, h * 0.035, y + h * 0.04); g.fillStyle = v.c; g.fillText(w, 0, y); }
+  else { const Z = [...w], S = Z.map((z) => g.measureText(z).width), D = S.reduce((a, b) => a + b, 0), R = Math.max(D / 1.5, h * 1.4); let x = -D / 2; for (const vrch of [0, 1]) { x = -D / 2; Z.forEach((z, i) => { const a = (x + S[i] / 2) / R; x += S[i]; g.save(); g.translate(0, R); g.rotate(a); if (vrch) { g.fillStyle = v.c; g.fillText(z, 0, -R + y); } else { g.strokeStyle = v.d; g.lineWidth = h * 0.18; g.strokeText(z, 0, -R + y); } g.restore(); }); } }
 }
 function pruh(g, v, x, W, h) {
   g.translate(-x, 0); const t = Math.tan(Math.max(-80, Math.min(80, v.r)) * Math.PI / 180) * W / 2 * 0.02; g.fillStyle = v.c; const rovny = (y, w) => { g.beginPath(); g.moveTo(0, y - w / 2 + t); g.lineTo(W, y - w / 2 - t); g.lineTo(W, y + w / 2 - t); g.lineTo(0, y + w / 2 + t); g.fill(); };

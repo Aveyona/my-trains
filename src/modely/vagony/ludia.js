@@ -69,6 +69,22 @@ export function* hrubi(g, od, k = KROK) {
   }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(N, (x) => Math.round(x * 127)), 3, true)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); o.setAttribute('pa', new THREE.Float32BufferAttribute(A, 4)); if (g.boundingSphere) o.boundingSphere = g.boundingSphere.clone(); o.userData.od = O; return o;
 }
+/** jednoduchší ľudia na diaľku: sieť cestujúcich → { g } hotová alebo { it } rozrobená; skladá sa po ms v snímke (volá vlak.js) */
+const HRUBI = new WeakMap(), RAD = []; export const PRAZDNA = new THREE.BufferGeometry(); for (const [a, n] of [['position', 3], ['normal', 3], ['color', 3], ['pa', 4]]) PRAZDNA.setAttribute(a, new THREE.BufferAttribute(new Float32Array(n * 3), n));
+export const hrubiSklad = (ms) => { const t = performance.now(); while (RAD.length) { const q = RAD[0], r = q.it.next(); if (r.done) { q.g = r.value; q.it = null; RAD.shift(); if (q.koniec) q.g.dispose(); } if (performance.now() - t > ms) return; } };
+/** jednoduchšia sieť k sieti hum (od = konce ľudí), alebo null, kým nie je hotová; ukazuje rovnaký počet ľudí */
+export const hruba = (hum, od) => { let q = HRUBI.get(hum); if (!q) { if (!od || !od.length) return null; HRUBI.set(hum, (q = { it: hrubi(hum, od), g: null })); RAD.push(q); } if (!q.g) return null; const c = hum.drawRange.count, O = q.g.userData.od; if (q.c !== c) { q.c = c; const i = c === Infinity ? O.length : od.indexOf(c) + 1; q.g.setDrawRange(0, i ? O[i - 1] : 0); } return q.g; };
+export const hrubaPrec = (hum) => { const q = HRUBI.get(hum); if (!q) return; q.koniec = 1; if (q.g) q.g.dispose(); HRUBI.delete(hum); };
+const LP = new THREE.Vector3(), LC = new THREE.Vector3();
+/** cestujúci motorovej jednotky (g = Ludia.hotove): ďalej ako m metrov od stredu vozňa sa kreslí jednoduchšia sieť */
+export class LudiaLod extends THREE.LOD {
+  constructor(g, mat, m = 32) { super(); this.m = m; this.a = new THREE.Mesh(g, mat); this.b = new THREE.Mesh(PRAZDNA, mat); this.b.visible = false; this.addLevel(this.a, 0); this.addLevel(this.b, m); }
+  clone() { const c = new LudiaLod(this.a.geometry, this.a.material, this.m); c.position.copy(this.position); c.quaternion.copy(this.quaternion); c.scale.copy(this.scale); return c; }
+  update(cam) {
+    const g = this.a.geometry, l = g.userData.ludia, d = LP.setFromMatrixPosition(cam.matrixWorld).distanceTo(LC.setFromMatrixPosition(this.matrixWorld)) / (cam.zoom || 1);
+    const h = l && d > this.m + (this.b.visible ? -1.5 : 1.5) ? hruba(g, l.od) : null; if (h && this.b.geometry !== h) this.b.geometry = h; this.b.visible = !!h; this.a.visible = !h;
+  }
+}
 /** nastúpil (+1) alebo vystúpil (−1): vo vozni je vidno práve toľko ľudí, koľko sa vezie; len vo vlaku hráča */
 export function obsad(w, k) { if (!w.od || !w.od.length) return; w.n = Math.max(0, Math.min(w.od.length, w.n + k)); w.hum.setDrawRange(0, w.n ? w.od[w.n - 1] : 0); w.miesta = w.miesta || w.seats.filter((s) => s.plne); w.miesta.forEach((s, i) => { s.plne = i < w.n; }); }
 function telo(b, M, o) {

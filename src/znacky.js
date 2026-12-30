@@ -1,6 +1,7 @@
 // Značky pri trati: kilometrovníky, rýchlostníky a predzvestníky, výstražné kolíky, sklonovníky, tabuľky pred zastávkou; čísla a prístrešky nástupíšť.
 import * as THREE from 'three';
 import { GROUND_Y } from './nature.js';
+import { odBudovy } from './world.js';
 
 const ZN = '0123456789/-,.abcdefABCDEFGHIJKLMNOPQRSTUVWXYZor', N = 8, RD = 8;
 let mat = null;
@@ -24,18 +25,24 @@ export class Cisla {
 const B = 0xf1f1ec, K = 0x16181a, S = 0x8d9296, C = 0xc4261d, Z = 0xf2c200;
 /** voľné miesto vedľa koľaje: najprv vpravo, potom vľavo; null = nikde. V tesnom medzikoľají stačí byť mimo prejazdného profilu. */
 export function miesto(world, x, z, fx, fz, od = 2.45) {
-  for (const [o, m] of [[od, od - 0.2], [2.25, 2.0], [2.05, 1.95]]) for (const s of [1, -1]) { const X = x - fz * o * s, Y = z + fx * o * s; if (world.net.near(X, Y, 5) < m) continue; const bl = world.blocked(X, Y, 4); if (bl && bl(X, Y, 0.2)) continue; return [X, Y]; } return null;
+  for (const [o, m] of [[od, od - 0.2], [2.25, 2.0], [2.05, 1.95]]) for (const s of [1, -1]) { const X = x - fz * o * s, Y = z + fx * o * s; if (world.net.near(X, Y, 5) < m) continue; const bl = world.blocked(X, Y, 4); if ((bl && bl(X, Y, 0.2)) || (world.domMapa && world.domMapa(X, Y, 0.2) === true) || (world.haly && world.haly(X, Y).some((h) => odBudovy(h, X, Y) < 0.2))) continue; return [X, Y]; } return null;
 }
 /** miesto, kde značka nestojí v návestidle, stožiari ani v inej značke; keď treba, posunie sa po trati o pár metrov */
 function volneMiesto(world, z, od) {
   if (!world.navPri) return [miesto(world, z.x, z.z, z.fx, z.fz, od), z.x, z.z]; const G = world.znG;
   for (const d of [0, -2.5, 2.5, -5, 5, -8, 8]) { const x = z.x + z.fx * d, y = z.z + z.fz * d, m = miesto(world, x, y, z.fx, z.fz, od); if (!m || world.net.near(x, y, 3) > 0.6 || world.navPri(m[0], m[1], 1.3).length || (world.stlpy || []).some((q) => Math.abs(q.x - m[0]) < 0.8 && Math.abs(q.z - m[1]) < 0.8)) continue;
-    const k = Math.floor(m[0] / 4) + ',' + Math.floor(m[1] / 4), id = z.t + z.v + ',' + Math.round(z.x) + ',' + Math.round(z.z) + ',' + Math.round(z.fx * 9); const pri = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) pri.push(...(G.get((Math.floor(m[0] / 4) + a) + ',' + (Math.floor(m[1] / 4) + b)) || [])); if (pri.some((q) => q[2] !== id && Math.hypot(q[0] - m[0], q[1] - m[1]) < 1.1)) continue;
-    if (!pri.some((q) => q[2] === id)) { if (!G.has(k)) G.set(k, []); G.get(k).push([m[0], m[1], id]); } return [m, x, y]; } return [null];
+    const k = Math.floor(m[0] / 4) + ',' + Math.floor(m[1] / 4), id = z.t + z.v + ',' + Math.round(z.x) + ',' + Math.round(z.z) + ',' + Math.round(z.fx * 9); const pri = []; for (const a of [-2, -1, 0, 1, 2]) for (const b of [-2, -1, 0, 1, 2]) pri.push(...(G.get((Math.floor(m[0] / 4) + a) + ',' + (Math.floor(m[1] / 4) + b)) || [])); if (pri.some((q) => q[2] !== id && Math.hypot(q[0] - m[0], q[1] - m[1]) < 1.1)) continue;
+    const uz = pri.find((q) => q[2] === id); if (uz) { uz[0] = m[0]; uz[1] = m[1]; } else { if (!G.has(k)) G.set(k, []); G.get(k).push([m[0], m[1], id]); } return [m, x, y]; } return [null];
+}
+/** Námedzník, Ž 1 návesť 53: biely vodorovný trámec s čiernymi pásmi na koncoch a šikmým ukončením, leží naprieč medzi zbiehajúcimi sa koľajami */
+function namedznik(b, z, world, ox, oz) {
+  const s = z.v || 1, o = 1.8 * s, x = z.x - z.fz * o, q = z.z + z.fx * o; if (world.blocked) { const bl = world.blocked(x, q, 3); if (bl && bl(x, q, 0.1)) return; }
+  const X = x - ox, Q = q - oz, y = z.y - 0.24, ry = Math.atan2(-z.fx, -z.fz), P = (a, h, l) => [X - z.fz * a - z.fx * l, y + h, Q + z.fx * a - z.fz * l];
+  b.box(X, y + 0.1, Q, 0.6, 0.16, 0.16, B, ry); for (const k of [1, -1]) { b.box(...P(0.37 * k, 0.1, 0), 0.14, 0.161, 0.161, K, ry); const A = (h, l) => P(0.44 * k, h, l), C = (l) => P(0.6 * k, 0.02, l), t = [A(0.18, 0.08), A(0.18, -0.08), C(-0.08), C(0.08)]; if (k > 0) b.quad(t[0], t[3], t[2], t[1], B); else b.quad(t[0], t[1], t[2], t[3], B); for (const l of [0.08, -0.08]) { const u = [A(0.18, l), A(0.02, l), C(l)]; b.tri(...(k * l > 0 ? u : [u[0], u[2], u[1]]), B); } }
 }
 /** z = { t: druh, v: hodnota, x, z, y, fx, fz } (f = smer jazdy, pre ktorý značka platí) */
 export function znacka(b, T, z, world, ox, oz) {
-  const km = z.t === 'km', [m] = volneMiesto(world, z, z.t === 's' ? 2.75 : 2.45); if (!m) return;
+  if (z.t === 'a') return namedznik(b, z, world, ox, oz); const km = z.t === 'km', [m] = volneMiesto(world, z, z.t === 's' ? 2.75 : 2.45); if (!m) return;
   if (world.obj && world.obj('znacka', m[0], m[1], z.y - 0.6, 0.6, 3.2, { zt: z.t, v: z.v })) return;
   const X = m[0] - ox, Q = m[1] - oz, y = z.y, u = [-z.fz, z.fx], ry = Math.atan2(-z.fx, -z.fz), pt = (a, h, o) => [X + u[0] * a - z.fx * (o + 0.05), y + h, Q + u[1] * a - z.fz * (o + 0.05)], tyc = (h, r = 0.035, c = S) => b.rod([X, y + GROUND_Y - (world.net && world.net.naMoste && world.net.naMoste(m[0], m[1], y) ? 0.2 : 1.8), Q], [X, y + h, Q], r, c, 6);
   const tab = (h, w, v, c) => (km ? b.box(X, y + h, Q, w, v, 0.075, c, ry) : b.box(...pt(0, h, 0), w, v, 0.03, c, ry)), cis = (s, h, v, c, sir) => T.text(s, pt(0, h, 0.025), u, v, c, sir);
@@ -50,6 +57,7 @@ export function znacka(b, T, z, world, ox, oz) {
   if (z.t === 'u') { const n = z.v % 10, vod = z.v > 9; tyc(2.5, 0.04); b.box(...pt(0, 1.75, 0), 0.5, 1.5, 0.03, S, ry).box(...pt(0, 1.75, 0.008), 0.48, 1.48, 0.03, B, ry); for (let i = 0; i < n; i++) { const h = 1.75 + (i - (n - 1) / 2) * 0.33, d = vod ? 0 : 0.11, P = (a, e) => pt(a, h + e, 0.03); b.quad(P(-0.24, -0.055 - d), P(0.24, -0.055 + d), P(0.24, 0.055 + d), P(-0.24, 0.055 - d), K); } return; } // vzdialenostné upozorňovadlo pred predzvesťou
   if (z.t === 'm') { tyc(1.9, 0.04); tab(1.75, 0.56, 0.62, K); b.box(...pt(0, 1.75, 0.006), 0.5, 0.56, 0.03, B, ry).box(...pt(0, z.v ? 1.93 : 1.75, 0.012), 0.4, 0.1, 0.03, K, ry); if (z.v) T.text(z.v, pt(0, 1.68, 0.045), u, 0.28, K, 0.44); return; } // Miesto zastavenia čela vlaku, číslo = dĺžka vlaku v metroch
   if (z.t === 'n') { tyc(1.75); tab(1.75, 0.78, 0.54, B); b.box(...pt(0, 1.75, 0.006), 0.64, 0.4, 0.03, K, ry); b.box(...pt(0, 1.75, 0.012), 0.53, 0.29, 0.03, B, ry); return; } // návesť 123, Koniec nástupišťa
+  if (z.t === 'o') { b.rod([X, y + GROUND_Y - 0.1, Q], [X, y + 0.85, Q], 0.085, B, 10).rod([X, y + 0.85, Q], [X, y + 1.12, Q], 0.1, 0x1d5fb4, 10).rod([X, y + 1.12, Q], [X, y + 1.15, Q], 0.07, 0x1d5fb4, 10); return; } // označník, Ž 1 návesť 90: biely stĺpik s modrou hlavicou
   if (z.t === 'k') { for (let i = 0; i < 6; i++) b.rod([X, y + GROUND_Y + i * 0.42, Q], [X, y + GROUND_Y + (i + 1) * 0.42, Q], 0.075, i % 2 ? B : C, 8); return; }
   if (z.t === 'z') { tyc(1.75); tab(1.75, 1.5, 0.46, K); b.box(...pt(0, 1.75, 0.006), 1.44, 0.4, 0.03, B, ry); for (const a of [-0.42, 0, 0.42]) { const P = (d, h) => pt(a + d, 1.75 + h, 0.026); b.quad(P(-0.17, -0.2), P(-0.03, -0.2), P(0.17, 0.2), P(0.03, 0.2), K); } return; }
   if (z.t === 's') { tyc(1.5, 0.05, B); const a = Math.max(-0.5, Math.min(0.5, z.v / 24)); for (const s of [1, -1]) { const n = a * s, L = 0.62, c = Math.cos(n) * L, h = Math.sin(n) * L, o = 0.055 * s, P = (d, e) => [X + u[0] * d * s - z.fx * o, y + 1.35 + e, Q + u[1] * d * s - z.fz * o]; b.quad(P(0, -0.13), P(c, h - 0.13), P(c, h + 0.13), P(0, 0.13), B); b.quad(P(0, 0.13), P(c, h + 0.13), P(c, h - 0.13), P(0, -0.13), S); T.text(Math.abs(z.v), [X + u[0] * 0.3 * s - z.fx * (o + 0.012 * s), y + 1.35 + h * 0.48, Q + u[1] * 0.3 * s - z.fz * (o + 0.012 * s)], [u[0] * s, u[1] * s], 0.19, K); } }

@@ -72,8 +72,10 @@ const PASMA = {
   norm: { low: [[[50, 2048]], 0], mid: [[[32, 2048], [125, 2048]], 0], high: [[[30, 4096], [140, 4096]], 1], full: [[[26, 4096], [95, 4096], [330, 4096]], 1], ultra: [[[26, 4096], [105, 4096], [600, 4096]], 1] },
   niz: { low: [[[50, 1024]], 2], mid: [[[60, 1024]], 2], high: [[[75, 2048]], 2], full: [[[75, 2048]], 2] },
 };
+/** ms medzi obnoveniami pásiem: z kabíny a pri pohľade zvonka (tam blízky tieň vlaku v každej snímke) */
+const DNU = [14, 42, 110], VONKU = [0, 25, 80];
 export class Tiene {
-  constructor(scene, sun) { this.sun = sun; this.scene = scene; this.L = [sun]; this.sila = 1; this.n = 0; this.P = []; this.v = new THREE.Vector3(); this.r = new THREE.Vector3(); this.u = new THREE.Vector3(); this.f = new THREE.Vector3(); }
+  constructor(scene, sun) { this.sun = sun; this.scene = scene; this.L = [sun]; this.sila = 1; this.mesiac = false; this.P = []; this.v = new THREE.Vector3(); this.r = new THREE.Vector3(); this.u = new THREE.Vector3(); this.f = new THREE.Vector3(); }
   /** rezim = vyp, niz alebo norm; kval = low až full */
   nastav(rezim, kval, naj = 4096) {
     const [P, r] = rezim === 'vyp' ? [[], 0] : PASMA[rezim][kval] || PASMA[rezim].full; this.P = P.map(([h, m]) => ({ h, m: Math.min(m, naj), d: DALEKO * Math.max(1, h / 330) })); /* d = hĺbka, širšie pásmo potrebuje svetlo ďalej */ while (this.L.length < P.length) { const l = new THREE.DirectionalLight(0xffffff, 0); this.L.push(l); }
@@ -85,9 +87,9 @@ export class Tiene {
   get zap() { return this.P.length > 0; }
   /** každý snímok: pásma idú s kamerou po celých bodoch mapy, aby sa okraje nechveli; vonku = pohľad na vlak zvonka */
   krok(cam, dir, vonku) {
-    if (!this.P.length) return; const { v, r, u } = this, f = cam.getWorldDirection(this.f).setY(0).normalize(); r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); this.n++;
+    if (!this.P.length) return; const { v, r, u } = this, f = cam.getWorldDirection(this.f).setY(0).normalize(); r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); const t = performance.now(), D = vonku ? VONKU : DNU, m = this.mesiac ? 2.4 : 1; /* slabé tiene od mesiaca stačí obnovovať redšie */ let raz = false; // najviac jedno vzdialené pásmo v jednej snímke, inak by každá ôsma bola dvakrát dlhšia
     this.P.forEach((p, i) => {
-      const l = this.L[i], s = l.shadow; s.intensity = this.sila; if (this.sila <= 0) return; if ((i || !vonku) && s.map && this.n % ((vonku ? [1, 1, 3] : [2, 4, 8])[i] + (this.setri ? i * 2 : 0)) !== [0, 1, 3][i] % ((vonku ? [1, 1, 3] : [2, 4, 8])[i] + (this.setri ? i * 2 : 0))) return; /* vzdialené pásma stačí obnoviť občas, každé v inej snímke */
+      const l = this.L[i], s = l.shadow; s.intensity = this.sila; if (this.sila <= 0) return; if (s.map && p.cas && t - p.cas < D[i] * m * (this.setri && i ? 2 : 1) - 2) return; if (i && s.map) { if (raz && t - p.cas < D[i] * m * 2) return; raz = true; } p.cas = t; /* podľa času, nie podľa snímok: pri 120 FPS netreba tiene kresliť štyrikrát častejšie ako pri 30 */
       v.copy(cam.position).addScaledVector(f, p.h * 0.62); v.y -= 2; const a = Math.round(v.dot(r) / p.t) * p.t, b = Math.round(v.dot(u) / p.t) * p.t, c = Math.round(v.dot(dir)); l.target.position.copy(r).multiplyScalar(a).addScaledVector(u, b).addScaledVector(dir, c); l.position.copy(dir).multiplyScalar(p.d / 2).add(l.target.position); l.updateMatrixWorld(); l.target.updateMatrixWorld(); s.needsUpdate = true;
     });
   }

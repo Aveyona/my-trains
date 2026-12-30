@@ -9,7 +9,7 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'my-trains', 'My Trains: Prehľad', 'Prehľad', 'manage_options', 'my-trains', 'mytn_admin_page' );
 	$h = add_submenu_page( 'my-trains', 'My Trains: Map editor', 'Map editor', 'manage_options', 'my-trains-editor', '__return_null' );
 	add_action( 'load-' . $h, function () { // editor je samostatná stránka mimo administrácie
-		wp_redirect( mytn_editor_url() ); // phpcs:ignore WordPress.Security.SafeRedirect
+		wp_redirect( mytn_editor_url( isset( $_GET['stanica'] ) ? sanitize_text_field( wp_unslash( $_GET['stanica'] ) ) : '' ) ); // phpcs:ignore WordPress.Security.SafeRedirect, WordPress.Security.NonceVerification
 		exit;
 	} );
 	add_submenu_page( 'my-trains', 'My Trains: Plán vývoja', 'Plán vývoja', 'manage_options', 'my-trains-plan', 'mytn_admin_plan' );

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """src/lietadla-udaje.js: letiská pre malé lietadlá a mriežka najvyšších miest terénu, ponad ktoré lietajú.
 Letiská: hedlajner-my/plugins/my-map/assets/letiska.json (OurAirports, voľné dielo). Výšky: tiles.mapterhorn.com.
-python3 tools/lietadla-udaje.py cesta/letiska.json [priečinok na dlaždice]"""
+python3 tools/lietadla-udaje.py cesta/letiska.json priečinok-na-dlaždice heliporty.json"""
 import sys, os, json, math, subprocess, base64
 import numpy as np
 from PIL import Image
@@ -24,14 +24,18 @@ B = np.clip(np.ceil(G / 11), 0, 255).astype(np.uint8)
 # malé lietadlá nelietajú z nemocníc, elektrární ani z vojenských letísk a z letiska v Bratislave a Košiciach (tam je skutočná doprava)
 A = [a for a in json.load(open(sys.argv[1]))['ap'] if 'Heliport' not in a['n'] and a['k'] != 'm' and a['c'] not in ('LZIB', 'LZKZ')]
 L = [[round(a['la'], 4), round(a['lo'], 4), round(a['e'] if a['e'] is not None else v(a['la'], a['lo'])), 1 if a['k'] in 'ai' else 0] for a in A]
+# heliporty z OpenStreetMap (tools/heliporty.mjs), 2 = vyhliadkové lety (Heliport Liptov), ostatné 0
+HP = json.load(open(sys.argv[3]))
+H = [[la, lo, round(v(la, lo)), 2 if abs(la - 49.0996) + abs(lo - 19.5779) < .002 else 0] for la, lo in HP]
 # orientačné body: železničné stanice aspoň 9 km od seba, malé lietadlá sa podľa nich orientujú a vidno ich od trate
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/siet/index.json'); M = []
 for st in sorted(json.load(open(R, encoding='utf-8'))['st'], key=lambda q: (1 if len(q) > 3 and q[3] else 0, q[0])):
     la, lo = st[2] / 1e7, st[1] / 1e7
     if all(math.hypot((la - a) * 111.2, (lo - b) * 73.5) > 9 for a, b in M): M.append([round(la, 3), round(lo, 3)])
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/lietadla-udaje.js'), 'w', encoding='utf-8').write(
- '// Vytvára tools/lietadla-udaje.py, ručne nemeniť. Letiská: OurAirports (voľné dielo), výšky: © Mapterhorn.\n'
+ '// Vytvára tools/lietadla-udaje.py, ručne nemeniť. Letiská: OurAirports (voľné dielo), heliporty: © prispievatelia OpenStreetMap, výšky: © Mapterhorn.\n'
  '/** letiská a letné plochy: šírka, dĺžka, výška m n. m., 1 = letisko s aeroklubom */\nexport const LETISKA = ' + json.dumps(L, separators=(',', ':')) + ';\n'
+ '/** heliporty, © prispievatelia OpenStreetMap: šírka, dĺžka, výška, 2 = vyhliadkové lety */\nexport const HELIPORTY = ' + json.dumps(H, separators=(',', ':')) + ';\n'
  '/** orientačné body pri trati */\nexport const BODY = ' + json.dumps(M, separators=(',', ':')) + ';\n'
  f'/** najvyššie miesto terénu v okolí uzla, jednotka 11 m */\nexport const VRCHY = {{ lo: {LO0}, la: {LA0}, dlo: {DLO}, dla: {DLA}, nx: {NX}, ny: {NY}, d: \'{base64.b64encode(B.tobytes()).decode()}\' }};\n')
 print(len(L), len(M), G.max(), G.min(), os.path.getsize('src/lietadla-udaje.js'))

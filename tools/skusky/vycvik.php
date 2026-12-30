@@ -22,7 +22,7 @@ function misia( $druh, $km, $hod, $stav = 'hotova', $start = 0 ) { global $wpdb,
 
 // učivo
 $K = mytn_vycvik_ucivo();
-$zla = array(); $ot = 0; $us = 0; $nav = explode( ' ', 'stoj vystraha volno o40 o60 o80 o100 r40v r60v r80v r100v r40s priv posun zakaz' );
+$zla = array(); $ot = 0; $us = 0; $nav = explode( ' ', 'stoj vystraha volno o40 o60 o80 o100 r40v r60v r80v r100v r40s priv posun zakaz zv zw zu3 zu1 zu13 zz zn zm zep ze1 ze4 ze5 ze2 ze6 zkm zs8 zs-8 zs0 zk zar nhlavne nblok npredzvest nposun nnizke' );
 foreach ( $K as $k => $c ) {
 	$ot += count( $c['o'] ); $us += count( $c['u'] );
 	if ( ! $c['z'] || count( $c['c'] ) < 4 || count( $c['o'] ) < 5 ) { $zla[] = $k; }
@@ -32,11 +32,13 @@ foreach ( $K as $k => $c ) {
 }
 echo 'kapitol ', count( $K ), ', otázok ', $ot, ', situácií ', $us, ', slov ', array_sum( array_map( fn( $c ) => mytn_vycvik_slov( $c['c'] ), $K ) ), "\n";
 over( 'učivo a otázky sú úplné', array(), $zla );
+over( 'zoznam značiek je z učiva', array( 40, 0 ), array( array_sum( array_map( fn( $q ) => count( $q[1] ), mytn_vycvik_znacky() ) ), count( array_filter( mytn_vycvik_znacky(), fn( $q ) => 2 !== count( $q[1][0] ) ) ) ) );
 over( 'na záverečný test je dosť otázok', true, $ot >= 2 * MYTN_VY_PISOM && $us >= MYTN_VY_USTNA[0] && count( $K ) <= MYTN_VY_PISOM );
 
 // čítanie
 $k = array_key_first( $K );
-over( 'test pred prečítaním', 'Najprv prečítaj celú kapitolu.', v( array( 'akcia' => 'test', 'k' => $k ) ) );
+over( 'test sa dá aj bez prečítania', true, is_array( v( array( 'akcia' => 'test', 'k' => $k ) ) ) );
+mytn_vycvik_uloz( 1, array( 'q' => null ) + mytn_vycvik( 1 ) );
 v( array( 'akcia' => 'kapitola', 'k' => $k ) );
 over( 'rýchle preklikanie neprejde', true, str_starts_with( v( array( 'akcia' => 'precital', 'k' => $k, 'i' => 0 ) ), 'Tak rýchlo' ) );
 over( 'preskočenie časti neprejde', 'Časti sa čítajú po poradí.', v( array( 'akcia' => 'precital', 'k' => $k, 'i' => 2 ) ) );

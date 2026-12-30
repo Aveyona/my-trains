@@ -1,0 +1,2 @@
+const fs=require('fs');const t=fs.readdirSync('assets').filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync('assets/'+f,'utf8')).join('\n').replace(/\\u([0-9a-f]{4})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\x([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16)));
+let zle=0;for(const s of process.argv.slice(2)){const n=t.split(s).length-1;if(!n)zle++;console.log(n?'ok ':'CHÝBA ',s)}process.exit(zle?1:0)
