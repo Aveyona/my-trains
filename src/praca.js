@@ -33,13 +33,14 @@ const naMieste = (p) => p.typ === 'nakladka' || p.typ === 'vykladka';
 
 /** doplní do poriadku prácu a posunie časy; voz = súprava, VAG = vozne */
 export function naplanuj(cp, druh, voz, VAG, rnd = Math.random, kd = null) {
+  const kody = voz; /* aj s číslami vlastných vozňov */
   /* kd = { n, v } zo src/miesta-nakladky.js: nakladá a vykladá sa len tam, kde sa to robí aj v skutočnosti; inde vlak stojí už naložený */
   voz = voz.map(typ); // vlastný vozeň sa počíta ako jeho typ
   const B = cp.body, z = B.length - 1, posun = (i, ms) => { for (let k = i; k <= z; k++) { if (k > i || i === 0) B[k].pr += k ? ms : 0; B[k].od += ms; } }; cp.prace = [];
   if (druh === 'naklad' && voz.length) { const T = voz.filter((v) => VAG[v] && VAG[v].tara), nav = T.every((v) => VAG[v].autovoz) ? 0 : navyse(T.length, PRACE.nakladka.t) * 1000; if (kd && kd.n) posun(0, PRACE.nakladka.t * 1000 + 15000 + nav); cp.prace = []; if (kd && kd.n) cp.prace.push({ typ: 'nakladka', i: 0, g: 0, nav }); if (kd && kd.v) cp.prace.push({ typ: 'vykladka', i: z, g: 0 }); cp.tony = tony(voz, VAG); }
   else if (druh === 'servis') {
     const T = PRE[!voz.length ? 'sam' : voz.includes('UTR') || voz.includes('UPP') ? 'trolej' : voz.includes('UKO') || voz.includes('UZE') || voz.includes('UPK') ? 'oprava' : voz.length > 2 || voz.includes('UPS') ? 'podbijanie' : 'kontrola'], U = []; for (let i = 1; i <= z; i++) if (B[i].d - B[i - 1].d > 1900) U.push(i); const n = Math.min(4, U.length, 1 + Math.floor(B[z].d / 8000)); for (let k = 0; k < n; k++) { const i = U[Math.floor((k + 0.5) * U.length / n)], typ = T[(k + (rnd() * 4 | 0)) % 4]; cp.prace.push({ typ, i, f: 0.3 + rnd() * 0.4, g: 0 }); const o = PRACE[typ]; for (let q = i; q <= z; q++) { const ms = (o.t || 60) * 1000 + 100000; B[q].pr += ms; B[q].od += ms; } }
-  } else if (druh !== 'rusen') cp.ludia = { kap: voz.reduce((a, v) => a + (VAG[v] && !VAG[v].nakl ? (v === 'DS' ? 0 : v === 'WR' || v === 'WRM' ? 12 : v === 'WL' || v === 'WLM' || v === 'WLP' ? 30 : v === 'BDH' ? 26 : v === 'LE' ? 54 : 62) : 0), 0) || 90, vo: 0, spolu: 0, ...pohodlie(voz.filter((v) => VAG[v] && !VAG[v].nakl)) };
+  } else if (druh !== 'rusen') cp.ludia = { kap: voz.reduce((a, v) => a + (VAG[v] && !VAG[v].nakl ? (v === 'DS' ? 0 : v === 'WR' || v === 'WRM' ? 12 : v === 'WL' || v === 'WLM' || v === 'WLP' ? 30 : v === 'BDH' ? 26 : v === 'LE' ? 54 : 62) : 0), 0) || 90, vo: 0, spolu: 0, ...pohodlie(kody.filter((v) => VAG[typ(v)] && !VAG[typ(v)].nakl)) };
   return cp;
 }
 

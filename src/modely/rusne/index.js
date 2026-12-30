@@ -26,6 +26,7 @@ import { rad8131 } from './rad8131.js';
 import { rad840 } from './rad840.js';
 import { rad850 } from './rad850.js';
 import { rad861, rad8611 } from './rad861.js';
+import { rad425 } from './rad425.js';
 import { rad460 } from './rad460.js';
 import { rad671 } from './rad671.js';
 import { rad660, rad661 } from './rad660.js';
@@ -43,7 +44,7 @@ import { rad750, rad753, rad754, rad756, rad757 } from './rad75x.js';
 //  3. Dvere: spec.osob.dvere, pri dieloch s inými dverami body.userData.par (dv, stred). Od nich sa počítajú cesty, ktorými ľudia chodia (src/vovlaku.js).
 //  4. Rušňovodič: poloha očí v POZ v src/vodic.js, aby sedel aj v automatických vlakoch.
 //  5. Overiť: pred stanicou idú ľudia k dverám v každom diele, po zastavení si sadnú noví, klávesom L sa dá hovoriť.
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad753, rad757, rad756, rad749, rad751, rad752, rad742, rad7426, rad735, rad736, rad730, rad731, rad710, rad720, rad721, rad770, rad771, rad781, rad381, rad383, ...rady193, rad240, rad230, rad181, rad183, rad130, rad140, rad131, rad110, rad210, rad810, rad811, rad812, rad813, rad8131, rad840, rad850, rad861, rad8611, rad460, rad671, rad660, rad661, rad561, muv69, muv69r, drezina, elektraren];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad753, rad757, rad756, rad749, rad751, rad752, rad742, rad7426, rad735, rad736, rad730, rad731, rad710, rad720, rad721, rad770, rad771, rad781, rad381, rad383, ...rady193, rad240, rad230, rad181, rad183, rad130, rad140, rad131, rad110, rad210, rad810, rad811, rad812, rad813, rad8131, rad840, rad850, rad861, rad8611, rad425, rad460, rad671, rad660, rad661, rad561, muv69, muv69r, drezina, elektraren];
 
 for (const r of RUSNE) { const e = r.exterier, i = r.interier; r.exterier = function (...a) { const L = vonkuStierace(r.id, e.apply(r, a)); L.body.userData.typ = r.id; L.body.userData.kod = (this && this.id) || r.id; /* vlastný kus, napr. 350q1a */ return L; }; r.interier = (...a) => Object.assign(i.apply(r, a), { typStier: r.id }); }
 
