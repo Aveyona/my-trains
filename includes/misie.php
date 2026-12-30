@@ -455,7 +455,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( in_array( $a, array( 'voznenechaj', 'voznevezmi', 'voznestan', 'voznegvd', 'voznehrac' ), true ) ) {
 		return mytn_vozne_rest( $uid, $in, $now );
 	}
-	if ( in_array( $a, array( 'stanprevezmi', 'prisadni', 'prisadniodp', 'prisadnistav', 'prisadnizrus' ), true ) ) {
+	if ( in_array( $a, array( 'stanprevezmi', 'stanuvolni', 'prisadni', 'prisadniodp', 'prisadnistav', 'prisadnizrus' ), true ) ) {
 		return mytn_stanvlak_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_kanon_rest' ) && in_array( $a, array( 'vystrel', 'naboje', 'kanonziadam', 'kanonpusti' ), true ) ) {
