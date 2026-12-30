@@ -44,6 +44,7 @@ require_once MYTN_DIR . 'includes/zamknute.php';
 require_once MYTN_DIR . 'includes/zmena.php';
 require_once MYTN_DIR . 'includes/zaznam.php';
 require_once MYTN_DIR . 'includes/upozornenia.php';
+require_once MYTN_DIR . 'includes/vysielacka.php';
 require_once MYTN_DIR . 'includes/rozhodca.php';
 require_once MYTN_DIR . 'includes/trasa.php';
 require_once MYTN_DIR . 'includes/rebricek.php';
