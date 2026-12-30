@@ -32,7 +32,10 @@ export class Prvky {
   constructor(app, h) {
     this.h = h; this.P = {}; for (const k in POL) this.P[k] = POL[k][2]; this.ray = new THREE.Raycaster(); this.v = new THREE.Vector3(); this.q = new THREE.Vector3(); this.id = null;
     const E = this.el = document.createElement('div'); if (h.act) h.act.piesok = () => this.piesok(); /* kláves pre piesok */ E.className = 'mt-pop'; E.hidden = true; E.innerHTML = '<b></b><span></span><i></i>'; this.app = app;
+    const T = this.tlP = document.createElement('button'); T.type = 'button'; T.className = 'mt-piesok'; T.hidden = true; T.innerHTML = '<b>Piesok</b><span></span>'; T.addEventListener('click', () => { this.piesok(); T.blur(); });
   }
+  /** veľké tlačidlo na obrazovke pri šmyku a kým sa sype; popis = null ho schová */
+  tlacidloPiesok(popis, zap) { const T = this.tlP; if (popis && !T.isConnected) this.app.append(T); if (T.hidden !== !popis) T.hidden = !popis; if (!popis) return; const s = T.lastChild; if (s.textContent !== popis) s.textContent = popis; const a = String(!!zap); if (T.getAttribute('aria-pressed') !== a) T.setAttribute('aria-pressed', a); }
   strana() { const { S } = this.h; const c = this.h.cab(); return S.sit >= 0 ? S.sit : c.dvojity ? c.sek : S.wz < (c.os || 0) ? 0 : 1; }
   /** skutočná poloha prvku v kabíne na stanovišti, kde rušňovodič sedí; null, keď ho kabína nemá. Podľa nej sa kreslí aj krúžok. */
   miesto(id, v = new THREE.Vector3()) {
