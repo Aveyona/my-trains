@@ -28,7 +28,7 @@ const STRECHA = [[0, 0], [148.5, 0], [152, 25.7], [22.4, 62.1], [7.4, 64.3]], HA
 const DIERY = [[7, 3.8], [13.3, 3]];
 
 let MAT = null;
-function materialy() {
+export function materialy() {
   if (MAT) return MAT;
   const h = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }, N = 16, F = 8;
   // presklená stena: 16 okien na 32 m, 8 podlaží; v druhom obrázku svetlo za oknami v noci
@@ -56,7 +56,7 @@ function materialy() {
 }
 
 /** steny a plochy s obrázkom: súradnice obrázka sú v metroch delené rozmerom */
-class Plast {
+export class Plast {
   constructor(m, su, sv) { Object.assign(this, { m, su, sv, p: [], n: [], u: [] }); }
   bod(p, n, u, v) { this.p.push(...p); this.n.push(...n); this.u.push(u / this.su, v / this.sv); }
   stvor(a, b, c, d, U, n, n2 = n) { for (const [q, k, m] of [[a, 0, n], [b, 1, n2], [c, 2, n2], [a, 0, n], [c, 2, n2], [d, 3, n]]) this.bod(q, m, ...U[k]); }
