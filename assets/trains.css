@@ -828,6 +828,7 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 /* dlhý návod sa posúva prstom, tlačidlá panela ostávajú v zábere */
 .mt-tel .mt-volby .li{position:sticky;bottom:-9px;margin-bottom:-9px;padding:5px 0 9px;background:rgba(16,21,15,.96)}
 #mytn-app.mt-tel .mt-cp button{min-height:40px}.mt-tel .mt-cp .nvd small{font-size:12px}
+.vy-kz button[hidden]{display:none!important}.mt-odvol{overflow-y:auto}.mt-odvol ul.dy{list-style:none;margin:0 0 14px;padding:0;font-size:16px;line-height:1.5}#mytn-app .mt-smrt button[data-w],#mytn-app .mt-smrt button[data-r]{margin:5px}@media (max-width:860px) and (min-height:501px){.vy-kz{flex-wrap:wrap}#mytn-app .vy-kz button{white-space:nowrap}}
 @media (max-width:700px),(max-height:520px){#mytn-app .mt-her .ov .ze button{padding:0;font-size:13px}}
 @media (max-width:700px) and (orientation:portrait){#mytn-app .mt-her:not(.chod) .ov button:not(.main){padding:4px 7px;font-size:13px}#mytn-app .mt-her:not(.chod) .ov .ze button{padding:0}.mt-her:not(.chod) .vs{position:fixed;left:50%;top:42%;z-index:4;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}}
 @media (max-width:700px) and (orientation:portrait){.mt-her:not(.chod):not(.hala) header .lh:not(.cs){flex-basis:100%}}
