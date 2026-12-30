@@ -76,6 +76,10 @@
    "n": "Rad 383 „Vectron“",
    "c": 88200
   },
+  "425": {
+   "n": "Rad 425.95, tatranská električka",
+   "c": 31800
+  },
   "460": {
    "n": "Rad 460 „Pantograf“",
    "c": 72500
@@ -235,6 +239,14 @@
   "69muvr": {
    "n": "MUV 69 s hydraulickou rukou",
    "c": 12800
+  },
+  "drezina": {
+   "n": "Páková drezina",
+   "c": 2900
+  },
+  "elektraren": {
+   "n": "Elektráreň na koľajniciach",
+   "c": 99000
   }
  },
  "v": {

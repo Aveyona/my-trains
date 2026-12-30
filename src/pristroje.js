@@ -61,7 +61,7 @@ export class Pristroje {
   krok(dt) {
     const { S, snd } = this.h, el = this.h.spec().electric, V = this.h.vlak(), tl = this.h.tlak(), prud = this.prud, vo = this.vonku, noc = this.h.noc(); this.bd.krok(this.h.cab(), S.bdel);
     // vzduch: odbrzdenie plní potrubie celého vlaku, brzdenie valce
-    if (S.start) this.komp = this.h.start.kompresor ? 1 : 0; else {
+    if (this.h.spec().rucna) { S.vzd = tl; this.komp = 0; const z = Math.floor(Math.abs(S.wheel || 0) * this.h.spec().wheel / 2.25); if (z !== this.zdvih && S.tract > 0.05) snd.hit(0.035, 190); this.zdvih = z; } /* páková drezina: brzdí sa rukou, pri každom zdvihu ticho klepne páka */ else if (S.start) this.komp = this.h.start.kompresor ? 1 : 0; else {
       const dc = S.cyl - this.kc, db = this.br - S.brake, n = 1 + V.voz.length * 0.05; let u = 0.0035; S.vzd ??= tl;
       if (dc > 0) S.vzd -= dc * 0.06 * n; if (db > 0) S.vzd -= db * 0.03 * n; if (this.sype > 0) u += 0.012; if (snd.h) u += 0.04; S.vzd = max(3.6, S.vzd - u * dt);
       const k = this.p('kompresor'), bol = this.komp; if (this.por('unik')) S.vzd = max(5.2, S.vzd - 0.075 * dt); if (!k || !prud || (k === 1 && this.por('kompresor'))) this.komp = 0; else if (k === 2) this.komp = 1; else if (S.vzd < max(tl - 1.5, 6.3)) this.komp = 1; /* skôr než hlásenie o nedostatku vzduchu */ else if (S.vzd >= tl) this.komp = 0;
