@@ -15,7 +15,7 @@ import { plosiny, poloz as polozPl } from './modely/vagony/plosina.js';
 import { latka, kridlaVnutri, polozKridla } from './modely/vagony/dvere-von.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
-import { Ludia, nahoda, sprievodca, hrubi } from './modely/vagony/ludia.js';
+import { Ludia, nahoda, sprievodca, hruba as hrubaS, hrubaPrec, hrubiSklad, PRAZDNA } from './modely/vagony/ludia.js';
 
 const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x7f979b, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.35, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ color: new THREE.Color(5, 4.4, 4.2), vertexColors: true, roughness: 0.12, metalness: 0.3 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
 const KR = {}, kr = (w) => KR[w] || (KR[w] = kridlo(w)), LSK = new THREE.MeshLambertMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), SG = new THREE.PlaneGeometry(1, 1.02), TELOD = latka(TELO); /* skriňa s vonkajšími dverami */
@@ -50,11 +50,7 @@ function pruzne(zaklad, n, l) {
   if (abs(position.z) > uNarL && abs(position.x) > 0.6 && abs(position.x) < 1.14 && position.y > 0.8 && position.y < 1.32) { vec2 nq = position.z > 0.0 ? uNar.xy : uNar.zw; transformed.z -= sign(position.z) * (position.x > 0.0 ? nq.x : nq.y); }`); }; m.customProgramCacheKey = () => 'narazniky'; return m;
 }
 const KA = {}, KB = {};
-/** jednoduchší ľudia na diaľku: sieť cestujúcich → { g } hotová alebo { it } rozrobená; skladá sa po ms v snímke */
-const PRAZDNA = new THREE.BufferGeometry(), HRUBI = new WeakMap(), RAD = []; const BLIZ = 32;
-const hrubiSklad = (ms) => { const t = performance.now(); while (RAD.length) { const q = RAD[0]; const r = q.it.next(); if (r.done) { q.g = r.value; q.it = null; RAD.shift(); if (q.koniec) q.g.dispose(); } if (performance.now() - t > ms) return; } };
-const hruba = (v) => { let q = HRUBI.get(v.hum); if (!q) { if (!v.odL || !v.odL.length) return null; HRUBI.set(v.hum, (q = { it: hrubi(v.hum, v.odL), g: null })); RAD.push(q); } if (!q.g) return null; const c = v.hum.drawRange.count, O = q.g.userData.od; if (q.c !== c) { q.c = c; const i = c === Infinity ? O.length : v.odL.indexOf(c) + 1; q.g.setDrawRange(0, i ? O[i - 1] : 0); } return q.g; };
-const hrubaPrec = (hum) => { const q = HRUBI.get(hum); if (!q) return; q.koniec = 1; if (q.g) q.g.dispose(); HRUBI.delete(hum); };
+const BLIZ = 32;
 export class Vlak {
   constructor(scene, net) {
     this.scene = scene; this.net = net; this.voz = []; this.P = []; this.H = this.T = null; this.L = 0; this.car = 0; this.det = 190;
@@ -137,7 +133,7 @@ export class Vlak {
   /** na koľko metrov od kamery vidno vnútro vozňov (0 = nikdy); ďalej majú okná nepriehľadné sklo */
   detail(m) { this.det = m === true ? 190 : m || 0; for (const v of this.voz) if (v.sklo) v.sklo.material = this.det ? SKLO : TMA; }
   dnuVidno(w, p, i) { const d = Math.hypot(w.G.position.x - p.x, w.G.position.y - p.y, w.G.position.z - p.z), n = this.det > 0 && d < this.det, vz = n && !(this.znutra && Math.abs(i + 1 - this.car) < 2); /* hráč vnútri vidí tieto vozne z druhej scény, dvakrát sa nekreslia */ for (const m of w.vnut) m.visible = vz;
-    if (w.lu && vz) { const g = d > BLIZ + (w.lu.geometry === w.hum ? 3 : 0) ? hruba(w) || w.hum : w.hum; if (w.lu.geometry !== g) w.lu.geometry = g; w.vn.castShadow = d < 70; }
+    if (w.lu && vz) { const g = d > BLIZ + (w.lu.geometry === w.hum ? 3 : 0) ? hrubaS(w.hum, w.odL) || w.hum : w.hum; if (w.lu.geometry !== g) w.lu.geometry = g; w.vn.castShadow = d < 70; }
     if (w.sklo && w.sklo.material !== (n ? SKLO : TMA)) w.sklo.material = n ? SKLO : TMA; }
   get ludi() { return this.voz.reduce((a, v) => a + v.n, (this.loko && this.loko.osob && this.loko.osob.ludi) || 0); }
   /** vezie tento vlak cestujúcich? motorový vozeň ich má priamo v riadenom vozidle (spec.osob) */
@@ -224,7 +220,7 @@ export class Vlak {
     if (!(c.pauza > 0)) c.listok = 0; if (blizko && this.oslovSpr && !c.osl) { c.osl = 1; this.oslovSpr(); } if (!blizko && hrac && (hrac.car !== c.car || Math.abs(hrac.z - c.z) > 4)) c.osl = 0;
     const [A, B] = this.spr; for (const g of [A, B]) { g.position.set(c.x, c.y ?? F, c.z); g.rotation.y = c.ry; g.userData.hyb(c.krok, c.w, U.uCas.value); if (c.listok && c.w < 0.3) { const r = g.userData.ruky, t = U.uCas.value; r[0].rotation.x = 1.15; r[1].rotation.x = 1.2 + Math.max(0, Math.sin(t * 5)) * 0.18; g.userData.hlava.rotation.set(-0.38, 0, 0); } } if (A.parent !== v.G) v.G.add(A); if (this.car && Math.abs(this.car - c.car) < 2) { if (B.parent !== v.I) v.I.add(B); } else if (B.parent) B.parent.remove(B);
     this.dvere(dt, hrac);
-    this.voz.forEach((w, i) => this.dnuVidno(w, cam.position, i)); if (this.car) for (const i of [this.car - 2, this.car]) { const w = this.voz[i], g = w && w.luH && hruba(w); if (!g) continue; const v = this.voz[this.car - 1], h = !!hrac && v.z.len / 2 - hrac.z * Math.sign(w.D - v.D) > 6; /* pri dverách ich už vidno zblízka */ w.luH.geometry = g; w.luH.visible = h; w.luI.visible = !h; } /* do susedných vozňov vidno len cez dvere */ A.visible = v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
+    this.voz.forEach((w, i) => this.dnuVidno(w, cam.position, i)); if (this.car) for (const i of [this.car - 2, this.car]) { const w = this.voz[i], g = w && w.luH && hrubaS(w.hum, w.odL); if (!g) continue; const v = this.voz[this.car - 1], h = !!hrac && v.z.len / 2 - hrac.z * Math.sign(w.D - v.D) > 6; /* pri dverách ich už vidno zblízka */ w.luH.geometry = g; w.luH.visible = h; w.luI.visible = !h; } /* do susedných vozňov vidno len cez dvere */ A.visible = v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
   }
 
   /** sprievodca nastúpil dverami vozňa w pri z a začne kontrolovať lístky */
