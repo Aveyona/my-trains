@@ -657,7 +657,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		$k *= 0.6;
 	}
 	// príplatok za hotové pracoviská a za prepravených cestujúcich, najviac podľa dĺžky cesty
-	$ludia = ! in_array( $dat['vl'] ?? '', MYTN_KARCI, true ) && in_array( $m->druh, array( 'osobak', 'rychlik', 'ic', 'nocny' ), true ) ? max( 0, min( 1500, 150 + ( $pln ? min( (int) $m->km, $pln['P']['pkm'] ) : (int) $m->km ) * 10, (int) ( $in['ludia'] ?? 0 ) ) ) : 0;
+	$ludia = ! in_array( $dat['vl'] ?? '', MYTN_ELEKTRAREN, true ) && in_array( $m->druh, array( 'osobak', 'rychlik', 'ic', 'nocny' ), true ) ? max( 0, min( 1500, 150 + ( $pln ? min( (int) $m->km, $pln['P']['pkm'] ) : (int) $m->km ) * 10, (int) ( $in['ludia'] ?? 0 ) ) ) : 0;
 	$bonus = $prace * 220 + (int) round( $ludia / 2 );
 	$k    *= 1 === $hod['z'] ? 1.1 : 1; // jazda na jednotku
 	$ulohy = is_array( $dat ) ? mytn_misia_kroky( $dat ) : array(); // misia s krokmi: za všetky splnené je odmena vyššia
@@ -712,7 +712,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	$drez  = mytn_drez_hotova( $uid, (string) ( $dat['vl'] ?? '' ), $eur, $now ); // tiež pred odmenou
 	mytn_zlato_dukat( $uid, (string) ( $dat['vl'] ?? '' ), $now );
 	$pom   = 1 === $nz ? (int) mytn_spol_meta( $uid )['s'] : 0;
-	$spol  = mytn_spol_odmena( $uid, $cele[0], $cele[1], $m->gvd ? (int) ( $dat['do'] ?? count( $v['z'] ) - 1 ) - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now );
+	$spol  = mytn_spol_odmena( $uid, $cele[0], $cele[1], $m->gvd ? (int) ( $dat['do'] ?? count( $v['z'] ) - 1 ) - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now, (string) ( $dat['vl'] ?? '' ) );
 	if ( $pom ) {
 		mytn_spol_sprava( $uid, $pom, 'spolnic', '', -1, $now );
 	}

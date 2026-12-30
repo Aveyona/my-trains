@@ -3,18 +3,19 @@
 // Zásoby zodpovedajú rušňu 320.2 (5 m3 vody, 2 t uhlia); rýchlosť spotreby a rozkúrenia je zjednodušená, aby sa stíhala počas jednej jazdy.
 import * as THREE from 'three';
 import { dotyk } from './telefon.js';
+import { laznicky } from './laznicky.js';
 
 const med = (x, a, b) => Math.max(a, Math.min(b, x));
 /** stav kotla rušňa, ktorý hráč vedie: tlak v baroch, voda = vodoznak 0 až 1, ohen 0 až 1, uhlie a nadrz = zásoby 0 až 1, prik/nap = sekundy do konca prikladania a napájania, dvere = otvorenie dvierok */
-export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1, rucne: 0 /* 1 = kurič má voľno aj mimo náročnej, cvičenia v src/trenazer.js */, v: 0, sp: 1, druhy: 0 /* 1 = kuričom je druhý hráč (src/karci.js) */, slabo: 0, fero: 0 };
+export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1, rucne: 0 /* 1 = kurič má voľno aj mimo náročnej, cvičenia v src/trenazer.js */, v: 0, sp: 1, druhy: 0 /* 1 = kuričom je druhý hráč (src/karci.js) */, slabo: 0, fero: 0, dom: 0 /* čo robí Domino mimo svojho miesta (src/domino.js) */ };
 /** zásoby podľa spec.para: true = rušeň 320.2, inak { drevo: 1 = kúri sa drevom, voda: m³, palivo: t, oblak: mierka dymu } */
 export const zasoby = () => { const p = PARA.sp; return { voda: p.voda || 5, palivo: p.palivo || 2, drevo: !!p.drevo, co: p.drevo ? 'drevo' : 'uhlie', coho: p.drevo ? 'dreva' : 'uhlia' }; };
 export const MAXT = 13;
 export function novaPara() { Object.assign(PARA, { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, slabo: 0, fero: 0 }); }
 /** priloženie uhlia; vráti text, keď sa nedá */
 export function priloz() { const P = PARA, z = zasoby(); if (P.prik > 0) return `${z.drevo ? 'Drevo' : 'Uhlie'} sa práve prikladá.`; if (P.uhlie <= 0.001) return `Zásoba ${z.coho} je prázdna. Doplní sa, keď zastavíš v stanici.`; if (P.ohen > 0.92) return `V ohnisku je ${z.coho} dosť, ďalšie by oheň udusilo.`; P.prik = 5; return ''; }
-/** stav kotla pre kuriča, ktorým je druhý hráč: tlak v desatinách baru, oheň a drevo v stotinách a číslo misie kvôli postupu */
-export const kotolVon = (m) => ({ kot: [Math.round(PARA.tlak * 10), Math.round(PARA.ohen * 100), Math.round(PARA.uhlie * 100), +((/^hkarci(\d)$/.exec((m && !m.koniec && m.vl) || '') || [])[1] || 0)] });
+/** stav kotla pre kuriča, ktorým je druhý hráč: tlak v desatinách baru, oheň a drevo v stotinách a číslo misie kvôli postupu, desiatky = koľko lazníčok sa vezie, štyridsiatky = kde Domino pracuje */
+export const kotolVon = (m) => ({ kot: [Math.round(PARA.tlak * 10), Math.round(PARA.ohen * 100), Math.round(PARA.uhlie * 100), +((/^hkarci(\d)$/.exec((m && !m.koniec && m.vl) || '') || [])[1] || 0) + 10 * laznicky(m) + 40 * PARA.dom] });
 /** injektor doplní vodu z nádrže do kotla */
 export function napajaj() { const P = PARA; if (P.nap > 0) { P.nap = 0; return 'Napájanie kotla je zastavené.'; } if (P.nadrz <= 0.001) return 'Nádrž je prázdna. Voda sa doplní, keď zastavíš v stanici.'; if (P.voda > 0.9) return 'Voda v kotle je vysoko, ďalšia netreba.'; P.nap = 14; return ''; }
 /** podiel ťahu podľa tlaku pary; nikdy neklesne na nulu, aby vlak neostal stáť na trati */
