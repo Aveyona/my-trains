@@ -68,6 +68,38 @@ add_action( 'admin_post_mytn_poz_zasah', function () {
 	mytn_poz_admin_spat( 2 );
 } );
 
+add_action( 'admin_post_mytn_pod_nast', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_pod_nast' ) ) {
+		wp_die( 'Na toto nemáš oprávnenie.' );
+	}
+	$n = array( 'zap' => empty( $_POST['zap'] ) ? 0 : 1 );
+	foreach ( MYTN_POD_CISLA as $k => $q ) {
+		$n[ $k ] = mytn_cele( wp_unslash( $_POST[ $k ] ?? '' ), $q[1], $q[2], $q[3] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- mytn_cele vracia celé číslo
+	}
+	update_option( 'mytn_podiely_nast', $n );
+	mytn_poz_admin_spat( 1 );
+} );
+
+/** Podiely v staniciach: vypínač, výpočet zisku, ceny a stropy. */
+function mytn_admin_podiely() {
+	$n = mytn_pod_nast();
+	?>
+		<h2>Podiely v staniciach</h2>
+		<p>Štát vlastní v každej stanici vždy <?php echo 100 - MYTN_POD_HRACI; ?> %, hráči spolu najviac <?php echo (int) MYTN_POD_HRACI; ?> %. Hodnota stanice sa ráta z vlakov, ktoré v nej podľa grafikonu zastavia.</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="mytn_pod_nast">
+			<?php wp_nonce_field( 'mytn_pod_nast' ); ?>
+			<p><label><input type="checkbox" name="zap" value="1" <?php checked( $n['zap'] ); ?>> Hráči môžu kupovať podiely. Po vypnutí im kúpené ostanú a zarábajú ďalej.</label></p>
+			<table class="form-table">
+				<?php foreach ( MYTN_POD_CISLA as $k => $q ) : ?>
+				<tr><th><label for="s_<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $q[0] ); ?></label></th><td><input type="number" id="s_<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" min="<?php echo (int) $q[1]; ?>" max="<?php echo (int) $q[2]; ?>" value="<?php echo (int) $n[ $k ]; ?>"></td></tr>
+				<?php endforeach; ?>
+			</table>
+			<?php submit_button( 'Uložiť podiely' ); ?>
+		</form>
+	<?php
+}
+
 function mytn_admin_pozemky() {
 	global $wpdb;
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -135,6 +167,7 @@ function mytn_admin_pozemky() {
 			<p>Nové ceny platia pre ďalšie nákupy. Pri zbúraní sa vracia podiel z ceny, ktorú hráč naozaj zaplatil.</p>
 			<?php submit_button( 'Uložiť' ); ?>
 		</form>
+		<?php mytn_admin_podiely(); ?>
 	</div>
 	<?php
 }

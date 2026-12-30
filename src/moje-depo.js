@@ -1,4 +1,4 @@
-// Obrazovka „Moje stavby“: výber a kúpa pozemku, stavanie na pláne zhora, vystavenie vozidiel a predaj. Peniaze a miesto overuje server (includes/pozemky.php).
+// Obrazovka „Moje stavby“: karta Vlastné depo a karta Stanice (src/podiely.js). Depo: výber a kúpa pozemku, stavanie na pláne zhora, vystavenie vozidiel a predaj. Peniaze a miesto overuje server (includes/pozemky.php).
 import * as THREE from 'three';
 import { suma } from './misie.js';
 import { DRUHY, POZEMKY, KOLAJ, KROK, pozemok, zle, dovnutra, volne, prichyt, cena } from './depo-pravidla.js';
@@ -6,6 +6,7 @@ import { postavDepo, zrusDepo } from './depo-tvary.js';
 import { vozidlo, vystav, zrusVozidla } from './vlastne-depa.js';
 import { najdiRusen } from './modely/rusne/index.js';
 import { VAGONY } from './modely/vagony/index.js';
+import { Podiely } from './podiely.js';
 
 const KRATKO = { hala: 'Hala', sklad: 'Sklad', kanc: 'Kancelária', kolaj: 'Koľaj', plocha: 'Plocha', plot: 'Plot', lampa: 'Lampa', tabula: 'Tabuľa' }, FARBA = { hala: '#8fa3ad', sklad: '#8ea689', kanc: '#d8c79a', kolaj: '#a58c74', plocha: '#8b8a84', lampa: '#ffd27a', tabula: '#4f86d9' };
 const kopia = (O) => O.map((o) => ({ ...o, ...(o.v && { v: [...o.v] }) }));
@@ -14,7 +15,9 @@ export const metrov = (v) => (Math.round(v * 10) / 10).toLocaleString('sk') + ' 
 export class MojeDepo {
   /** h = { app, url, hrac, esc, posli(url, telo), prisla(odpoveď) → uloží profil a garáž, zmena() → depá v krajine sa načítajú znova, renderer, ukaz(pozemok) → pohľad v hre } */
   constructor(h) {
-    this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-md'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Moje stavby'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild; this.O = []; this.vyb = null; this.uhol = 0.6;
+    this.h = h; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta mt-md'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Moje stavby'); E.innerHTML = '<div class="mt-card"></div>'; h.app.append(E); this.K = E.firstChild; this.O = []; this.vyb = null; this.uhol = 0.6; this.tab = 'depo';
+    this.P = new Podiely({ esc: h.esc, url: (h.url || '').replace(/pozemky(?=$|[?&])/, 'podiely'), posli: h.posli, nacitaj: async (u) => { const r = await fetch(u, { credentials: 'same-origin' }); if (!r.ok) throw new Error('Stanice sa nepodarilo načítať. Skús to o chvíľu znova.'); return r.json(); }, penaze: () => this.penaze, hlas: (t, z) => this.hlas(t, z), hore: () => { this.el.scrollTop = 0; }, prisla: (r) => { h.prisla({ garaz: h.hrac.garaz, ...r }); this.K.querySelector('.md-h b').textContent = suma(this.penaze); } });
+    E.addEventListener('input', (e) => { if (this.tab === 'st') this.P.vstup(e.target); });
     E.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (e.target.closest('[data-x]')) this.zavri(); else if (b && !b.disabled) this.klik(b.dataset.a, b.dataset.v); }); E.addEventListener('keydown', (e) => this.klaves(e));
     E.addEventListener('change', (e) => { const v = e.target.dataset.voz; if (v) this.vystavVozidlo(v, e.target.checked); }); E.addEventListener('submit', (e) => { e.preventDefault(); this.formular(e.target); });
   }
@@ -33,7 +36,7 @@ export class MojeDepo {
 
   // ---------------------------------------------------------------- obsah
   kresli() {
-    this.koniecNahladu(); const krok = !this.ja ? (this.volba ? 2 : 1) : this.ja.o.length ? 4 : 3; this.K.innerHTML = `<div class="md-h"><h2>Moje stavby${this.ja ? ': ' + this.h.esc(this.ja.nazov) : ''}</h2><span>Na účte máš <b>${suma(this.penaze)}</b></span><button type="button" data-x>Zavrieť</button></div><ol class="md-k">${['Vyber pozemok', 'Kúp ho', 'Postav objekty', 'Hotové depo'].map((t, i) => `<li class="${i + 1 < krok ? 'ok' : i + 1 === krok ? 'ide' : ''}"${i + 1 === krok ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol><p class="md-t" role="status"></p><div class="md-o"></div><p class="md-hl" role="alert"></p>`;
+    this.koniecNahladu(); const st = this.tab === 'st', krok = !this.ja ? (this.volba ? 2 : 1) : this.ja.o.length ? 4 : 3; this.K.innerHTML = `<div class="md-h"><h2>Moje stavby</h2><span>Na účte máš <b>${suma(this.penaze)}</b></span><button type="button" data-x>Zavrieť</button></div><div class="ps-t">${[['depo', 'Vlastné depo'], ['st', 'Stanice']].map(([k, t]) => `<button type="button" data-a="tab" data-v="${k}" aria-pressed="${k === this.tab}">${t}</button>`).join('')}</div>${st ? '<p class="md-hl" role="alert"></p><div class="md-o"></div>' : `${this.ja ? `<h3>${this.h.esc(this.ja.nazov)}</h3>` : ''}<ol class="md-k">${['Vyber pozemok', 'Kúp ho', 'Postav objekty', 'Hotové depo'].map((t, i) => `<li class="${i + 1 < krok ? 'ok' : i + 1 === krok ? 'ide' : ''}"${i + 1 === krok ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol><p class="md-t" role="status"></p><div class="md-o"></div><p class="md-hl" role="alert"></p>`}`; if (st) return this.P.otvor(this.K.querySelector('.md-o'));
     if (this.ja) this.stavanie(); else this.ponuka(); this.teraz();
   }
   /** riadok „Teraz“: čo má hráč práve urobiť */
@@ -81,7 +84,7 @@ export class MojeDepo {
   // ---------------------------------------------------------------- ovládanie
   formular(f) { const nazov = f.nazov.value.trim(); if (!nazov) return this.hlas('Napíš názov depa.', 1); if (!this.ja) this.posli({ akcia: 'kup', poz: this.volba, nazov, cena: this.N.pozemok }); else if (this.zmenene) this.hlas('Najprv kúp alebo zahoď zmeny na pláne, potom zmeň názov.', 1); else this.posli({ akcia: 'premenuj', nazov }).then((ok) => ok && this.hlas('Názov je zmenený.')); }
   async klik(a, v) {
-    this.odist = 0; if (a !== 'predaj') this.istota = 0;
+    this.odist = 0; if (a !== 'predaj') this.istota = 0; if (a === 'tab') { this.tab = v; this.kresli(); const e = this.K.querySelector(`[data-a=tab][data-v=${v}]`); if (e) e.focus(); return; } if (this.tab === 'st' && this.P.klik(a, v)) return;
     if (a === 'vyber') { this.volba = v; this.kresli(); } else if (a === 'spat') { this.volba = null; this.kresli(); }
     else if (a === 'pridaj') { const o = volne(v, this.O, pozemok(this.ja.poz)); if (!o) return this.hlas(`Pre objekt ${DRUHY[v].n} tu už nie je voľné miesto. Posuň alebo otoč niektorý iný.`, 1); if (v === 'plot') o.r = 90; if (v === 'kolaj') o.v = []; this.O.push(o); this.vyb = o; this.obnov(); this.svg.scrollIntoView({ block: 'nearest' }); }
     else if (a === 'otoc') this.otoc(this.vyb && this.vyb.t === 'plot' ? 90 : 15); else if (a === 'zbur') this.odober(); else if (a === 'zahod') { this.O = kopia(this.ja.o); this.vyb = null; this.obnov(); }
