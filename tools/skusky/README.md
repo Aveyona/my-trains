@@ -380,3 +380,5 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `cela-jazda.py`: `SERVIS=0..3` pridá poruchu z nedbanlivosti (robot ťukne na Privolať servis), `OPROTI=1` vymyslený vlak oproti, ktorý po 40 s odíde.
 - `dvaja-online/sprievodca-dvaja.mjs`: sprievodca z Hrať online na skutočnej databáze, zamknutie bez výcviku aj na serveri, nástup do vlaku iného hráča a do vlaku z grafikonu (`SKRIPT=sprievodca-dvaja.mjs … cela-jazda.py /wordpress nehoda`).
 - `web-listok.mjs`: hodinový lístok a nástup z Mapy na skutočnom webe, skúšobný účet.
+- `pozvanka-dvaja.mjs`: pozvánka do Prvého svetla hráčovi, ktorý je len v menu, dva prehliadače a skutočná databáza, potom opakovanie splnenej misie na pozvánku (`SKUSKA=pozvanka-dvaja.mjs python3 -I tools/skusky/server-hra.py /wordpress`). `ZNOVA=9000` pri `karci-dvaja-misie.mjs` odohrá opakovanie až po odmenu.
+- `stretnutie-dvaja.mjs`: dvaja hráči proti sebe na jednokoľajke pri Čiernom Balogu. `NESKORO=1` stretnutie uprostred trate, `ZAVRI=1` druhý hráč zavrie okno, `LADI=` ukáže stav vyhýbania.
