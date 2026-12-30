@@ -1,7 +1,7 @@
 // Haldy drevných pilín a štiepky v areáli Mondi SCP: dve kruhové haldy v tvare podkovy, nad nimi šikmý dopravník z triediarne.
 // Poloha a rozmery podľa satelitnej snímky a výškového modelu terénu. Osi: x = východ, z = juh, y = 0 rovná plocha pod haldami.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import { MEADOW, hash2 } from '../../nature.js';
 import { zasnez } from '../../rocne.js';

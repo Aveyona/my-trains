@@ -1,6 +1,6 @@
 // Postava so zoznamom úloh: chodí po zemi aj nástupišti, nastúpi do vozňa, prejde ním, vystúpi a pracuje. Používajú ju zásahové tímy a traťoví robotníci.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 
 const v = new THREE.Vector3(), v2 = new THREE.Vector3();

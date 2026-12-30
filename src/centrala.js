@@ -6,9 +6,9 @@ const cas = (t) => new Date(t).toLocaleString('sk', { day: 'numeric', month: 'nu
 
 export class Centrala {
   /** h ako v biznis.js */
-  constructor(h) { this.h = h; this.ks = 1; this.F = { meno: '', druh: '', smer: '', od: '' }; this.L = []; this.dalej = 0; this.D = {}; this.oz = 0; this.istota = ''; }
+  constructor(h) { this.h = h; this.ks = 1; this.F = { meno: '', druh: '', smer: '', od: '' }; this.L = []; this.dalej = 0; this.D = {}; this.oz = 0; }
   async otvor(B) {
-    this.B = B; this.istota = ''; this.oz = 0; B.innerHTML = '<p>Načítavam centrálnu banku…</p>';
+    this.B = B; this.oz = 0; B.innerHTML = '<p>Načítavam centrálnu banku…</p>';
     try { const r = await this.h.posli(this.h.url('centrala'), { akcia: 'stav' }); if (!r || !r.v) throw new Error('Centrálnu banku sa nepodarilo načítať. Skús to o chvíľu znova.'); if (this.B !== B || !B.isConnected) return; this.r = r; this.kresli(); this.hladaj(); } catch (e) { if (this.B === B) B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   kresli() {
@@ -23,7 +23,7 @@ export class Centrala {
   obchod() {
     const r = this.r, max = r.volne / 25, k = (this.ks = Math.max(1, Math.min(this.ks, Math.max(max, r.ja / 25)))), c = r.cena * k, ch = c - this.h.penaze(), v = r.vykup[k - 1]; if (!max && !r.ja) return '';
     return `<section><h3>${max && r.zap ? 'Kúpiť podiel' : 'Podiel'}</h3><div class="ps-c" role="group" aria-label="Veľkosť podielu"><button type="button" data-a="cbks" data-v="-1" aria-label="O 25 percent menej"${k <= 1 ? ' disabled' : ''}>−</button><output>${k * 25} %</output><button type="button" data-a="cbks" data-v="1" aria-label="O 25 percent viac"${k >= Math.max(max, r.ja / 25) ? ' disabled' : ''}>+</button><span>${suma(r.vyplata * k)} za deň</span></div>
-      ${k <= max ? `<button type="button" class="main" data-a="cbkup"${ch > 0 || !r.zap ? ' disabled' : ''}>${this.istota === 'kup' ? 'Naozaj kúpiť' : 'Kúpiť'} ${k * 25} % za ${suma(c)}</button>${!r.zap ? '<p>Kupovanie banky je teraz vypnuté.</p>' : ch > 0 ? `<p class="zle">Chýba ti ${suma(ch)}.</p>` : ''}` : ''}${v !== undefined ? `<p><button type="button" data-a="cbpredaj">${this.istota === 'predaj' ? 'Naozaj predať' : 'Predať'} ${k * 25} % za ${suma(v)}</button></p>` : ''}<p>Pri predaji hre sa vráti ${r.vykupp} % ceny.</p></section>`;
+      ${k <= max ? `<button type="button" class="main" data-a="cbkup"${ch > 0 || !r.zap ? ' disabled' : ''}>Kúpiť ${k * 25} % za ${suma(c)}</button>${!r.zap ? '<p>Kupovanie banky je teraz vypnuté.</p>' : ch > 0 ? `<p class="zle">Chýba ti ${suma(ch)}.</p>` : ''}` : ''}${v !== undefined ? `<p><button type="button" data-a="cbpredaj">Predať ${k * 25} % za ${suma(v)}</button></p>` : ''}<p>Pri predaji hre sa vráti ${r.vykupp} % ceny.</p></section>`;
   }
   // ---------------------------------------------------------------- transakcie
   prehlad() {
@@ -44,8 +44,8 @@ export class Centrala {
   }
   vstup(e) { if (!(e.name in this.F)) return false; this.F[e.name] = e.value; clearTimeout(this.cak); this.cak = setTimeout(() => { if (this.B.isConnected) this.hladaj(); }, 350); return true; }
   klik(a, v) {
-    const k = this.ks; if (a === 'cbks') { this.ks += +v; this.istota = ''; this.obnov(`[data-a=cbks][data-v="${v}"]`); }
-    else if (a === 'cbkup' || a === 'cbpredaj') { const co = a.slice(2); if (this.istota !== co) { this.istota = co; this.obnov(`[data-a=${a}]`); } else this.posli({ akcia: co, ks: k, cena: co === 'kup' ? this.r.cena * k : this.r.vykup[k - 1] }, co === 'kup' ? `Máš ${k * 25} % centrálnej banky. Prvá výplata je za zajtrajší deň.` : `Podiel je predaný, na účet prišlo ${suma(this.r.vykup[k - 1])}.`); }
+    const k = this.ks; if (a === 'cbks') { this.ks += +v; this.obnov(`[data-a=cbks][data-v="${v}"]`); }
+    else if (a === 'cbkup' || a === 'cbpredaj') { const co = a.slice(2); this.posli({ akcia: co, ks: k, cena: co === 'kup' ? this.r.cena * k : this.r.vykup[k - 1] }, co === 'kup' ? `Máš ${k * 25} % centrálnej banky. Prvá výplata je za zajtrajší deň.` : `Podiel je predaný, na účet prišlo ${suma(this.r.vykup[k - 1])}.`); }
     else if (a === 'cbdalej') this.hladaj(1); else if (a === 'cboz') { this.oz = this.oz === +v ? 0 : +v; this.zoznam(); const e = this.B.querySelector('[name=dovod]'); if (e) e.focus(); }
     else if (a === 'cbposli') this.oznac(this.B.querySelector('[name=dovod]').value); else return false; return true;
   }
@@ -53,7 +53,7 @@ export class Centrala {
   obnov(s) { this.kresli(); const e = this.B.querySelector(s); if (e) e.focus(); }
   async oznac(text) { const id = this.oz; if (this.caka) return; this.caka = 1; try { await this.h.posli(this.h.url('centrala'), { akcia: 'oznac', id, text }); const q = this.L.find((x) => x[0] === id); if (q) q[6] = 1; this.oz = 0; this.zoznam(); this.h.hlas('Transakcia je označená, správca ju uvidí.'); } catch (e) { this.h.hlas(e.message, 1); } this.caka = 0; }
   async posli(b, ok) {
-    if (this.caka) return; this.caka = 1; this.B.classList.add('caka'); this.istota = ''; let t = ok, z = 0;
+    if (this.caka) return; const kup = b.akcia === 'kup'; if (!(await this.h.potvrd({ co: kup ? 'kúpiť' : 'predať', n: `${this.r.n}, podiel ${b.ks * 25} %`, eur: kup ? -b.cena : b.cena }))) return; this.caka = 1; this.B.classList.add('caka'); let t = ok, z = 0;
     try { this.r = await this.h.posli(this.h.url('centrala'), b); this.h.prisla(this.r); } catch (e) { t = e.message; z = 1; try { this.r = await this.h.posli(this.h.url('centrala'), { akcia: 'stav' }); } catch { /* ostane starý stav */ } }
     this.kresli(); this.hladaj(); this.h.hlas(t, z); this.caka = 0; this.B.classList.remove('caka'); this.h.hore();
   }

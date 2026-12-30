@@ -1,7 +1,7 @@
 // Priemyselné stavby pri tratiach podľa OpenStreetMap a laserového merania (assets/priemysel.json, vytvára tools/priemysel.py): komíny, chladiace veže, nádrže, portálové žeriavy, dopravníky a nadzemné potrubia.
 // Poloha, výška a šírka sú skutočné; materiál a farba sú pri väčšine odhadnuté podľa rozmerov.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { vystrazne } from './vystrazne.js';
 
 /** zvýšiť pri zmene údajov */ const VER = 1, B = 400, DOSAH = 1000;
@@ -13,7 +13,7 @@ function komin(d) {
   const b = new Builder(), dole = d === 2 ? 1.05 : d === 1 ? 1.5 : 1.75, r = (t) => dole + (1 - dole) * t, cast = (a, c, col, k = 0) => b.geo(new THREE.CylinderGeometry(r(c) + k, r(a) + k, c - a, d === 2 ? 12 : 18, 1, true), col, new THREE.Matrix4().setPosition(0, (a + c) / 2, 0));
   const F = [BE, TE, OC, BE][d]; cast(-0.06, 0, F); if (d === 3) { cast(0, 0.64, F); for (let i = 0; i < 6; i++) cast(0.64 + i * 0.06, 0.7 + i * 0.06, i % 2 ? CE : BI); } else if (d === 1) { cast(0, 0.955, F); cast(0.955, 1, TE2, 0.14); for (let i = 1; i < 6; i++) cast(i * 0.16, i * 0.16 + 0.004, 0x4c4a47, 0.03); } else { cast(0, 1, F); for (let i = 1; i < 5; i++) cast(i * 0.2, i * 0.2 + 0.006, d ? OC2 : BE2, 0.05); }
   if (d === 0 || d === 3) for (const y of [0.62, 0.95]) b.geo(new THREE.CylinderGeometry(r(y) + 0.45, r(y) + 0.45, 0.004, 14), OC2, new THREE.Matrix4().setPosition(0, y, 0)); // ochodza
-  b.geo(new THREE.CylinderGeometry(d === 1 ? 1.14 : 1, d === 1 ? 1.14 : 1, 0.002, 18), OC2, new THREE.Matrix4().setPosition(0, 1, 0)); b.geo(new THREE.CylinderGeometry(0.8, 0.8, 0.002, 16), TM, new THREE.Matrix4().setPosition(0, 1.001, 0)); return b.build();
+  b.geo(new THREE.CylinderGeometry(d === 1 ? 1.14 : 1, d === 1 ? 1.14 : 1, 0.002, 18), OC2, new THREE.Matrix4().setPosition(0, 1, 0)); b.geo(new THREE.CylinderGeometry(0.8, 0.8, 0.002, 16), TM, new THREE.Matrix4().setPosition(0, 1.006, 0)); return b.build();
 }
 /** jednotková chladiaca veža: betónový hyperboloid na šikmých stĺpoch (výška 1, polomer päty 1) */
 function chladiaca() {

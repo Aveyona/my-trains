@@ -14,14 +14,6 @@ function mytn_cb_caka() {
 	return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mytn_cb_tab( '_oznac' ) . ' WHERE stav = 0' ); // phpcs:ignore WordPress.DB
 }
 
-/** Vezme hráčovi celý podiel bez náhrady. Skončené dni mu predtým vyplatí. Vráti počet percent. */
-function mytn_cb_admin_odober( $uid ) {
-	global $wpdb;
-	mytn_cb_vyplat( $uid );
-	delete_transient( 'mytn_bohati' );
-	return 25 * (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . mytn_cb_tab() . ' WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
-}
-
 add_action( 'admin_post_mytn_cbanka', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_cbanka' ) ) {
 		wp_die( 'Na toto nemáš oprávnenie.' );
@@ -36,8 +28,6 @@ add_action( 'admin_post_mytn_cbanka', function () {
 		}
 		$n['zap'] = empty( $_POST['zap'] ) ? 0 : 1;
 		update_option( 'mytn_cbanka_nast', $n );
-	} elseif ( 'odober' === $co ) {
-		mytn_cb_admin_odober( $id );
 	} elseif ( 'vybav' === $co ) {
 		$wpdb->update( mytn_cb_tab( '_oznac' ), array( 'stav' => 1 ), array( 'pohyb' => $id ) ); // phpcs:ignore WordPress.DB
 	}
@@ -68,7 +58,7 @@ function mytn_admin_centrala() {
 	echo '</tbody></table><h2>Majitelia</h2><table class="widefat striped" style="max-width:1000px"><thead><tr><th>Hráč</th><th>Podiel</th><th>Zaplatil</th><th>Vyplatené</th><th></th></tr></thead><tbody>';
 	$L = mytn_cb_prehlad();
 	foreach ( $L as $r ) {
-		echo '<tr><td>' . $t( $r->user_id ) . '</td><td>' . (int) $r->ks . ' %</td><td>' . esc_html( mytn_rv_eur( (int) $r->plat ) ) . '</td><td>' . esc_html( mytn_rv_eur( (int) $r->zar ) ) . '</td><td>' . mytn_cb_admin_form( 'odober', $r->user_id, 'Odobrať podiel', 'Naozaj odobrať celý podiel bez náhrady?' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput -- odkaz a formulár sú ošetrené
+		echo '<tr><td>' . $t( $r->user_id ) . '</td><td>' . (int) $r->ks . ' %</td><td>' . esc_html( mytn_rv_eur( (int) $r->plat ) ) . '</td><td>' . esc_html( mytn_rv_eur( (int) $r->zar ) ) . '</td><td>' . mytn_vlast_tlacidla( 'cbanka', 'cbanka', (int) $r->user_id ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput -- odkaz a formulár sú ošetrené
 	}
 	echo $L ? '' : '<tr><td colspan="5">Banku zatiaľ nikto nevlastní.</td></tr>';
 	echo '</tbody></table><h2>Nastavenia</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mytn_cbanka"><input type="hidden" name="co" value="nast">';

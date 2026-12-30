@@ -1,7 +1,7 @@
 // Termálne kúpalisko Bešeňová: bazény, hotely, tobogany, veľký biely stan, veža s toboganmi, divoká rieka.
 // Obrysy a poloha sú z OpenStreetMap (udaje-kupalisko.js), tvary a farby podľa fotografií. Os x = východ, z = juh; y = 0 temeno koľajnice na hrádzi.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur, textura } from '../stanice/spolocne.js';
 import { MEADOW, rng } from '../../nature.js';
 import { zasnez } from '../../rocne.js';

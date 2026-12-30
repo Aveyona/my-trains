@@ -1,7 +1,7 @@
 // Život pri skladoch a halách: pred bránou stojí nákladné auto alebo kamión, vysokozdvižný vozík doň nosí palety, skladník ich dováža ručným vozíkom, majster zapisuje a vodič čaká pri kabíne. Pri vjazde je vrátnica so strážnikom.
 // Kde to je, vychádza z mapy (haly a sklady do 260 m od koľaje a sklady s koľajou z depa.json), čo sa práve deje, zo spoločného času. Naraz sa kreslí len najbližšie miesto. Pracuje sa v pracovné dni od šiestej do osemnástej, v sobotu do obeda.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Stavba } from './stavba.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { odev, papier } from './odev.js';

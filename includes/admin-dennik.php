@@ -22,7 +22,7 @@ function mytn_dennik() {
 		$o[] = $d( $r->cas, $r->kto, in_array( $r->co, array( 'odmena', 'pokuta' ), true ) ? 'peniaze' : 'hrac', $r->user_id, $r->text, $r->dovod );
 	}
 	foreach ( $q( 'SELECT * FROM ' . mytn_vlast_tab() . ' WHERE 1 = 1' ) as $r ) {
-		$o[] = $d( $r->cas, $r->kto, 'majetok', $r->od, ( MYTN_VLAST_CO[ $r->co ] ?? $r->co ) . ': ' . trim( $r->popis . ', ' . $r->kde, ', ' ) . ( (int) $r->komu ? ', nový majiteľ ' . mytn_meno( (int) $r->komu ) : '' ) . ( (int) $r->eur ? ', vrátené ' . mytn_rv_eur( (int) $r->eur ) : '' ), $r->dovod );
+		$o[] = $d( $r->cas, $r->kto, 'majetok', $r->od, ( MYTN_VLAST_CO[ $r->co ] ?? $r->co ) . ': ' . trim( $r->popis . ', ' . $r->kde, ', ' ) . ( (int) $r->komu ? ', nový majiteľ ' . mytn_meno( (int) $r->komu ) : '' ) . ( (int) $r->eur ? ( 'vratit' === $r->co ? ', stiahnuté ' : ', vrátené ' ) . mytn_rv_eur( (int) $r->eur ) : '' ), $r->dovod );
 	}
 	foreach ( $q( "SELECT * FROM {$p}mytn_oznamy WHERE kto > 0" ) as $r ) {
 		$o[] = $d( $r->od, $r->kto, 'oznam', $r->komu, ( (int) $r->komu ? 'Správa: ' : 'Oznam všetkým: ' ) . $r->text );
