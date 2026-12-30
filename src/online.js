@@ -46,7 +46,7 @@ import { Praca, preber } from './praca.js';
 import { odosli, cudzia } from './cudzia-praca.js';
 import { OTAZKA, vyber, krok as krokChory, treba, veta } from './chory.js';
 import { letMisiaHtml } from './letiska-jazda.js';
-import { cestaStanic, poriadok, druhVlaku, postavCestu, hm } from './cestovny.js';
+import { cestaStanic, poriadok, casyTrate, druhVlaku, postavCestu, hm } from './cestovny.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const km = (d) => (d >= 1000 ? (d / 1000).toFixed(d < 10000 ? 1 : 0).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
@@ -68,7 +68,7 @@ export class Online {
   /** h = rozhranie hry z main.js, cfg = prihlásený hráč */
   constructor(h, cfg) {
     Object.assign(this, { h, cfg, rezim: 'volne', od: -1, hraci: [], vezu: [] /* hráči, ktorí sa vezú a vlak nevedú (src/kamarat.js) */, dispecer: null, von: [], duchovia: new Map(), zivo: new Map(), cp: null, sled: null, tS: 0, vyb: 0, zoom: 1, px: 0, py: 0, log: [], ukaz: h.store.get('ukaz', 1) });
-    this.mapaP = fetch(cfg.mapa).then((r) => r.json()).then((m) => { this.m = m; this.rozbal(m); return m; }).catch(() => null); this.grafP = h.grafP.then((g) => (this.graf = g)); this.vybV = 0; this.hlad = ''; this.praca = new Praca(this); this.kol = new KolajiskoHry(this); this.plan = new PlanStanice(this); h.ai.server = this.kol.obch; this.html();
+    this.mapaP = fetch(cfg.mapa).then((r) => r.json()).then((m) => { this.m = m; this.rozbal(m); return m; }).catch(() => null); this.grafP = h.grafP.then((g) => { if (g && g.d) casyTrate(g.d); return (this.graf = g); }); this.vybV = 0; this.hlad = ''; this.praca = new Praca(this); this.kol = new KolajiskoHry(this); this.plan = new PlanStanice(this); h.ai.server = this.kol.obch; this.html();
   }
   get st() { return this.h.net.stations; }
   meno(i) { return this.st[i] ? this.st[i].name : ''; }

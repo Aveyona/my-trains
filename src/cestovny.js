@@ -24,8 +24,14 @@ const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0], Sl: [42, 0] 
 const UZKE = { 600: 8, 760: 13, 1000: 32 };
 /** Pomalý rušeň: priemer v km/h je najviac 75 % jeho najvyššej rýchlosti, do 60 km/h 65 % (stratu v staniciach nemá ako dohnať). Rušne od 100 km/h majú časy bez zmeny. Rovnako ráta server (mytn_priemer v includes/misie.php). */
 export const priemer = (v, vmax) => (vmax > 0 && vmax < 100 ? Math.min(v, vmax * (vmax > 60 ? 0.75 : 0.65)) : v);
+/** Najkratší čas jazdy (ms) medzi zastávkami podľa skutočného grafikonu, 'z-do'. Na pomalých tratiach je dlhší, ako vyjde z priemernej rýchlosti. Platí len medzi zastávkami, kde stojí aj tento vlak. */
+let USEKY = null;
+export function casyTrate(graf) {
+  USEKY = new Map(); for (const t of graf.tr) { const s = t[5]; for (let i = 3; i < s.length; i += 3) { const k = s[i - 3] + '-' + s[i], c = (s[i + 1] - s[i - 1]) * 30000; if (c > 0 && !(USEKY.get(k) <= c)) USEKY.set(k, c); } }
+  for (const [k, c] of [...USEKY]) { const o = k.split('-').reverse().join('-'); if (!USEKY.has(o)) USEKY.set(o, c); } // smer, v ktorom nič nejazdí
+}
 export function poriadok(stanice, p, druh, od, cislo, vmax = 0) {
-  const uz = new Set(uzlove(stanice)), [v0, stoj] = RYCH[druh], v = Math.min(priemer(v0, vmax), UZKE[(stanice[p[0].k >> 1] || {}).rz] || v0), o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
+  const uz = new Set(uzlove(stanice)), [v0, stoj] = RYCH[druh], v = Math.min(priemer(v0, vmax), UZKE[(stanice[p[0].k >> 1] || {}).rz] || v0), o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; if (USEKY && zast) for (let j = Math.max(0, i - 60); j < i; j++) if (o[j].zast) t = Math.max(t, o[j].od + (USEKY.get((p[j].k >> 1) + '-' + st) || 0)); const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
   if (vmax > 0 && vmax <= 60) { const c = o[o.length - 1], z = Math.max(240000, (c.pr - od) * 0.1); c.pr += z; c.od += z; } // rezerva do cieľa: do kopca ide slabý rušeň pomalšie, ako smie
   return { cislo: `${druh} ${cislo || (druh === 'R' ? 600 : druh === 'Os' ? 3000 : druh === 'Pn' ? 48000 : 70000) + Math.floor(Math.random() * 99) * 2 + 1}`, druh, body: o, i: 1, ciel: o[o.length - 1].st };
 }
@@ -43,6 +49,11 @@ export function cestaKolaj(net, loc, st, max = 60000) {
   return vysl();
 }
 /** postaví výhybky pre vlak v mieste l k staniciam B (poradia staníc). Vráti false, keď k prvej z nich nevedie cesta. */
+/** Na pomalej trati (odbočka v Kraľovanoch na Oravu) prekročia prirážky za rýchlosť a smer hranicu hľadania, hoci je stanica pár kilometrov ďaleko. Druhý pokus hľadá ďalej, ale platí len cesta bez veľkej obchádzky. */
+export function vedieKu(net, l, st, max = 6e5) {
+  const S = net.stations[st], p = net.at(l.e, l.s); if (!S || !p) return null; const R = Math.hypot(S.x - p.x, S.z - p.z); if (R > 15000) return null;
+  const t = cestaKolaj(net, l, st, max); return t && t.E.reduce((a, e) => a + net.edges[e].len, 0) < R * 1.8 + 1500 ? t : null;
+}
 export function postavCestu(net, l, B) {
   // stanica, z ktorej sú načítané len niektoré koľaje, sa ešte neráta: cesta by viedla na tú načítanú, hoci je pre opačný smer
   const je = (q) => net.stations[q].on.some((o) => net.edges[o.e]), cela = (q) => net.nacitane(net.stations[q].x, net.stations[q].z), daj = (sw) => { for (const [k, i] of sw) if ((net.links.get(k) || []).length > 1) net.state.set(k, i); };
@@ -50,7 +61,7 @@ export function postavCestu(net, l, B) {
   const smer = (n, z) => !!net.smer && net.smer.get(n >> 1) === (n & 1 ? -z : z), kus = (sw) => { const A = sw.slice().reverse(), x = A.findIndex(([k, i]) => smer(net.links.get(k)[i], -1)); if (x < 0 || smer(l.e * 2 + (l.d > 0 ? 0 : 1), -1)) return sw; for (let m = x; m >= 0; m--) { const [k, i] = A[m], j = net.links.get(k).findIndex((n) => smer(n, 1)); if (j >= 0 && j !== i) return A.slice(0, m).concat([[k, j]]); } return sw; };
   // najprv cesta až k najvzdialenejšej z najbližších staníc, aby vlak pred nimi nezišiel na koľaj, ktorá ďalej nevedie
   for (let j = B.length - 1; j > 0; j--) { if (!je(B[j]) || !cela(B[j])) continue; const t = cestaKolaj(net, l, B[j]); if (t && B.slice(0, j).every((q) => !je(q) || net.stations[q].on.some((o) => t.E.includes(o.e)))) { daj(t.sw); return true; } }
-  for (const q of B.slice(0, 3)) { const c = cela(q); if (!c && q !== B[0]) return true; const t = cestaKolaj(net, l, q); if (!t) return q !== B[0] || !je(q); daj(c ? t.sw : kus(t.sw)); if (!c) return true; l = t.l; } return true;
+  for (const q of B.slice(0, 3)) { const c = cela(q); if (!c && q !== B[0]) return true; const t = cestaKolaj(net, l, q) || vedieKu(net, l, q); if (!t) return q !== B[0] || !je(q); daj(c ? t.sw : kus(t.sw)); if (!c) return true; l = t.l; } return true;
 }
 /** bez trasy: keď cesta vpredu končí slepou koľajou, zvolí na výhybke smer, ktorý vedie ďalej; rucne = výhybky nastavené na mape */
 export function mimoSlepej(net, l, rucne, max = 9000) {
