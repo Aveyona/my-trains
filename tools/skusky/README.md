@@ -271,3 +271,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 - `dvaja-online/` viac hráčov naraz na skutočnom WordPresse (zrážka, cestujúci, Zvolen pre dvoch, bane), opis je v jeho README.
 - `web-kontrola.mjs`: krátka kontrola skutočného webu so skúšobným účtom: misie v Príbehoch staníc, rádiá, ruleta, cestujúci s lístkom. `PODNIK=ladce,250000,125000` podnik aj kúpi a predá. Asi minúta a pol.
+- `web-vojna.mjs`: krátka kontrola webu od 0.615.0 so skúšobným účtom: vojenské misie v ponuke, bunker a náboje bez Hurbana, cena nábojov, noviny. Depo kúpi na pár sekúnd a predá (stojí 12 000 herných eur). Necelá minúta.
