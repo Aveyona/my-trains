@@ -1,4 +1,4 @@
-// Banská chodba podzemnej železnice v Kremnici (rozchod 600 mm, sieť vyrába tools/bana.py): skala s kremennou žilou, drevená výstuž, lampy na stene, káble, vzduchovod,
+// Banská chodba podzemných železníc v Kremnici, Hodruši a Pezinku (rozchod 600 mm, sieť vyrába tools/bana.py): skala s kremennou žilou, drevená výstuž, lampy na stene, káble, vzduchovod,
 // pri ťažnej strane násypka na rudu, na druhom konci výťah k stanici. Chodba je vymyslená, skutočná trasa pod mestom takto nevedie.
 import * as THREE from 'three';
 import { Builder } from './build.js';

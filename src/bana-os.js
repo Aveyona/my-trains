@@ -1,4 +1,4 @@
-// Os podzemnej trate v Kremnici: jedno číslo u v metroch od bane k výťahu namiesto hrán a výhybiek. Trať vyrába tools/bana.py, tu sa len číta.
+// Os podzemnej trate v bani (Kremnica, Hodruša alebo Pezinok, vždy je načítaná len jedna): jedno číslo u v metroch od bane k výťahu namiesto hrán a výhybiek. Trať vyrába tools/bana.py, tu sa len číta.
 // Hrany idú v poradí: zhlavie, stanica baňa (hlavná, bočná), trať, výhybňa (hlavná, bočná), trať, stanica výťah (hlavná, bočná), zhlavie.
 const HLAVNE = [0, 1, 3, 4, 6, 7, 9], VEDLA = { 1: 2, 4: 5, 7: 8 };
 
@@ -6,10 +6,10 @@ export class BanskaOs {
   constructor(net) {
     this.net = net; this.E = net.list.filter((e) => e.rz === 600).sort((a, b) => a.i - b.i).map((e) => e.i); this.ok = this.E.length === 10; if (!this.ok) return;
     this.U = [0]; for (const k of HLAVNE) this.U.push(this.U.at(-1) + this.dlzka(k)); this.L = this.U.at(-1); this.vyh = [this.U[3], this.U[4]]; // začiatok a koniec výhybne
-    this.nakl = this.stanica('Kremnica, baňa'); this.vytah = this.L - 14; /* tu zastaví čelo vlaku */
+    this.nakl = this.stanica(); this.vytah = this.L - 14; /* tu zastaví čelo vlaku */
   }
   dlzka(k) { return this.net.edges[this.E[k]].len; }
-  stanica(n) { const st = this.net.stations.find((s) => s.name === n), o = st && st.on.find((q) => HLAVNE.includes(this.E.indexOf(q.e))); return o ? this.u(o) : this.U[1] + 65; }
+  stanica() { let o = null; for (const s of this.net.stations) if (/, baňa$/.test(s.name)) o = o || s.on.find((q) => HLAVNE.includes(this.E.indexOf(q.e))); return o ? this.u(o) : this.U[1] + 65; }
   /** úsek hlavnej trate, v ktorom leží u */
   usek(u) { let i = 0; while (i < 6 && u > this.U[i + 1]) i++; return i; }
   /** koľaj → u; bočná koľaj sa prepočíta na dĺžku hlavnej */
