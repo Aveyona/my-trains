@@ -6,6 +6,8 @@ Treba php s mysqli a mariadb-server. WordPress bez sťahovania z wordpress.org: 
 Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta.
 PORADIE=súbor so zoznamom ciest: skúsi nahrávanie po jednom súbore v tomto poradí a po každom otvorí stránky. my-trains.php@0.614.0 = nové require so starým číslom verzie."""
 import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
+NOVE_MISIE = ['hhan1', 'hhan2', 'hcban1', 'hcban2']  # misie jedného hráča, ktoré odomyká majetok
+ODOMKNI = "$s=mytn_vycvik($u);$s['ok']=$n;mytn_vycvik_uloz($u,$s);$wpdb->insert($wpdb->prefix.'mytn_podiely',array('st'=>'Handlová','c'=>1,'user_id'=>$u,'cas'=>1));$wpdb->insert(mytn_cb_tab(),array('c'=>1,'user_id'=>$u,'cas'=>1,'den'=>'2026-01-01'));"
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); WP0 = os.path.realpath(sys.argv[1]); STARA = sys.argv[2] if len(sys.argv) > 2 else 'origin/main'
 D = tempfile.mkdtemp(prefix='mytn-wp-'); W = D + '/w'; S = D + '/s'; ZLE = []; P = W + '/wp-content/plugins/my-trains'
 def over(co, ok, x=''):
@@ -103,6 +105,30 @@ $T=time();$U=mytn_sta_posun(mytn_sta_den($T),1);mytn_sta_tik($T);foreach(array($
     j = json.loads(o[o.index('{"'):] if '{"' in o else '{}'); over('pôžička: peniaze na účte, druhá nie, splatenie aj s úrokom', j.get('poz') == 50000 and j.get('druha') and j.get('splat') == 900, o[-200:] + e[-300:]); over('podnik kúpia dvaja hráči', j.get('kup') == [1, 1] and j.get('maj') == 2)
     over('letisko: kúpia dvaja, odhad sa vyplatí raz, druhý kus nedostane nik, predaj', [j.get(k) for k in ('let', 'letz', 'letd', 'obch', 'letp')] == [[1, 1], 12600, 1, False, True], str([j.get(k) for k in ('let', 'letz', 'letd', 'obch', 'letp')]))
     over('štadión: kúpia dvaja, stávka raz, výsledok sa vyplatí raz, predaj', [j.get(k) for k in ('fut', 'futs', 'futd', 'futv', 'futz', 'futp')] == [[1, 1], 200, True, '', [0, 0, 1], True], str([j.get(k) for k in ('fut', 'futs', 'futd', 'futv', 'futz', 'futp')]))
+    # súbežné začiatky a reštarty misie dvojice: vždy ostane jedna rozohratá misia a jedna platba
+    o, e, k = php(ZAV + r"""$u=username_exists('skuska-a');$v=username_exists('skuska-b');global $wpdb;$wpdb->insert($wpdb->prefix.'mytn_pod_vstupy',array('st'=>'Čierny Balog','user_id'=>$u,'cas'=>1,'hral'=>0));mytn_na_ucet($u,50000,'uloha','skúška');$n=(int)round(microtime(true)*1000);
+$D=array('vodic'=>$u,'rola'=>'domino','od'=>$n,'cis'=>5,'st'=>array(),'voz'=>0);mytn_spol_uloz($u,array('s'=>$v)+$D);mytn_spol_uloz($v,array('s'=>$u)+$D);$wpdb->replace($wpdb->prefix.'mytn_hraci',array('user_id'=>$v,'rezim'=>'online','cas'=>$n+600000,'data'=>'{}'));$wpdb->insert(mytn_ban_tab(),array('bana'=>'kremnica','user_id'=>$u));
+$t=time()+3600;$s=WP_Session_Tokens::get_instance($u)->create($t);$c='';foreach(array('auth','logged_in') as $x){$c.=($x==='auth'?AUTH_COOKIE:LOGGED_IN_COOKIE).'='.rawurlencode(wp_generate_auth_cookie($u,$t,$x,$s)).'; ';}$_COOKIE[LOGGED_IN_COOKIE]=wp_generate_auth_cookie($u,$t,'logged_in',$s);wp_set_current_user($u);$m=mytn_misie_hlavne()['hkarci1'];echo '@@'.json_encode(array('u'=>$u,'v'=>$v,'c'=>trim($c,'; '),'n'=>wp_create_nonce('wp_rest'),'druh'=>$m['druh'],'zac'=>mytn_stanica_index($m['zac']),'ciel'=>mytn_stanica_index($m['ciel']),'cena'=>mytn_res_cena('hkarci1')));"""); assert '@@' in o, (o, e); X = json.loads(o.split('@@')[1])
+    from concurrent.futures import ThreadPoolExecutor
+    def misia(b):
+        q = urllib.request.Request(U + '/index.php?rest_route=/my-trains/v1/misia', data=json.dumps(b).encode(), headers={'Cookie': X['c'], 'X-WP-Nonce': X['n'], 'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(q, timeout=60) as r: return json.loads(r.read())
+        except urllib.error.HTTPError as x: return {'chyba': x.read().decode()[:200]}
+    naraz = lambda b: list(ThreadPoolExecutor(4).map(misia, [b] * 4)); ide = lambda: sql(f"SELECT COUNT(*) FROM wp_mytn_misie WHERE user_id={X['u']} AND stav='ide'").strip(); plat = lambda: sql(f"SELECT COUNT(*) FROM wp_mytn_pohyby WHERE user_id={X['u']} AND druh='misia'").strip()
+    P1 = {'akcia': 'prijat', 'nova': 1, 'druh': X['druh'], 'zac': X['zac'], 'ciel': X['ciel'], 'plan': int(time.time() * 1000) + 9000000, 'vlastna': 'hkarci1'}; r = naraz(P1); over('štyri začiatky naraz, jedna rozohratá misia', all('id' in q for q in r) and ide() == '1', f'{ide()} {r}'[:300])
+    for kolo in range(3):
+        php(ZAV + f"set_transient('mytn_res_{X['u']}',array('od'=>{X['u']},'komu'=>{X['v']},'id'=>'hkarci1','cas'=>(int)round(microtime(true)*1000),'ano'=>1),300);"); mid = sql(f"SELECT MAX(id) FROM wp_mytn_misie WHERE user_id={X['u']}").strip(); r = naraz({**P1, 'restart': 'm' + mid}); over(f'štyri reštarty dvojice naraz, {kolo + 1}. kolo: jedna misia a jedna platba', all('id' in q for q in r) and ide() == '1' and plat() == str(kolo + 1), f'{ide()} {plat()} {r}'[:300])
+    php(ZAV + f"mytn_spol_koniec({X['u']},(int)round(microtime(true)*1000));"); misia({'akcia': 'bmzac', 'id': 'fara'}); kl = misia({'akcia': 'resinfo', 'vl': 'bm-fara'}).get('kluc', ''); r = naraz({'akcia': 'bmzac', 'id': 'fara', 'restart': kl}); over('štyri reštarty v bani naraz, jedna platba', kl and all('bana' in q for q in r) and plat() == '4', f'{kl} {plat()} {r}'[:400])
+    # nové misie viazané na podiel alebo podnik: bez neho sa nezačnú, s ním ostane zo štyroch začiatkov naraz jedna rozohratá misia
+    o, e, k = php(ZAV + f"$u={X['u']};" + r"""global $wpdb;$o=array();foreach(NOVE_MISIE as $i){$m=mytn_misie_hlavne()[$i]??null;$o[$i]=$m?array('druh'=>$m['druh'],'zac'=>mytn_stanica_index($m['zac']),'ciel'=>mytn_stanica_index($m['ciel'])):null;}echo '@@'.json_encode($o);""".replace('NOVE_MISIE', 'array(' + ','.join(f"'{i}'" for i in NOVE_MISIE) + ')')); assert '@@' in o, o[-400:] + e[-400:]
+    NM = json.loads(o.split('@@')[1]); zac = lambda i: {'akcia': 'prijat', 'nova': 1, 'plan': int(time.time() * 1000) + 9000000, 'vlastna': i, **NM[i]}
+    for i in NOVE_MISIE: r = misia(zac(i)) if NM[i] else {}; over(f'{i}: bez podielu sa nezačne', 'chyba' in r, str(r)[:200])
+    php(ZAV + f"global $wpdb;$u={X['u']};$n=(int)round(microtime(true)*1000);" + ODOMKNI)
+    for i in NOVE_MISIE: r = naraz(zac(i)) if NM[i] else [{}]; over(f'{i}: štyri začiatky naraz, jedna rozohratá misia', all('id' in q for q in r) and ide() == '1', f'{ide()} {r}'[:400])
+    # priebeh misií v Map editore: správca dostane misie aj ich kroky, obyčajný hráč nič
+    o, e, k = php(ZAV + r"""$F=function($u){wp_set_current_user($u);$r=rest_do_request(new WP_REST_Request('GET','/my-trains/v1/editor/misie'));return array($r->get_status(),json_decode(json_encode($r->get_data()),true));};$a=$F(1);$b=$F(username_exists('skuska-a'));$h=array_filter($a[1]['m']??array(),fn($m)=>!empty($m['h']));echo json_encode(array('kod'=>array($a[0],$b[0]),'m'=>count($a[1]['m']??array()),'h'=>count($h),'bez'=>array_values(array_column(array_filter($h,fn($m)=>empty($m['h']['zac'])||empty($m['h']['ciel'])),'id'))));""")
+    j = json.loads(o[o.index('{"'):] if '{"' in o else '{}'); over('priebeh misií pre Map editor', j.get('kod') == [200, 403] and j.get('m', 0) > 20 and j.get('h', 0) > 10 and not j.get('bez'), o[-300:] + e[-300:])
     k, t = otvor('/trains', ck); over('hra pre prihláseného', k == 200, str(k))
     L = open(D + '/php.log').read() if os.path.exists(D + '/php.log') else ''; L = [re.sub(r'^\[[^\]]*\] ', '', l) for l in L.splitlines()]; H = sorted(set(l for l in L if re.search(r'Fatal|Uncaught|Parse|database error|my-trains', l))); over('v zázname nie je chyba doplnku', not H)
     for l in H[:25]: print('       ', l.replace(P, '')[:420])

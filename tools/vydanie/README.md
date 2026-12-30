@@ -8,3 +8,5 @@ Skripty na zlúčenie vetiev, kontrolu a nahratie na web. Cesty sú pevné: prem
 ## Poradie pri nových PHP súboroch
 
 Keď zmenený PHP súbor volá funkcie z nového súboru, stránka padá (500), kým sa nenahrá aj my-trains.php. Pri 0.605.0 to trvalo asi 20 sekúnd. Nabudúce nahrať najprv nové súbory a my-trains.php s novými require, ale so starým číslom verzie, potom ostatné a nakoniec my-trains.php s novou verziou.
+
+`poradie.py <čo je na webe> <nové>` vypíše poradie súborov na nahratie (nové súbory, my-trains.php so starým číslom, zmeny, my-trains.php s novým číslom). Vyskúša ho `PORADIE=súbor python3 tools/skusky/wordpress.py …`.

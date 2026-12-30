@@ -220,3 +220,6 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - `priemer` v src/cestovny.js: rušeň pomalší ako 100 km/h má v poriadku priemer najviac 75 % svojej najvyššej rýchlosti, do 60 km/h 65 % (Hurban 32,5 km/h). Od 100 km/h sa nič nemení. Rušeň do 60 km/h má navyše do cieľa rezervu desatinu času, najmenej 4 minúty, lebo do kopca ide pomalšie, ako smie (Hurban k Starej Kremničke asi 32 km/h na plný výkon). Podiely sú odhad overený jazdou podľa návodu v misiách hzvo1 a hzvo3.
 - Server ráta rovnako (`mytn_priemer` v includes/misie.php), zoznam pomalých rušňov je `MYTN_POMALE`. Nový pomalý rušeň treba pridať aj tam, kontroluje to `tools/skusky/casy.mjs`. Kto dlhší čas dostane na pomalý rušeň a príde rýchlejším, tomu platí bežný termín.
 - Rovnako úlohy na čas v src/udalosti.js. Misie fariem s limitom majú pre rušeň pomalší ako 80 km/h limit pomerne dlhší (`limitMisie`, `mytn_far_plan`). Skutočné vlaky z grafikonu, preteky a odmeny sa nemenili.
+
+## Bočné zrkadlá (30. 12. 2026)
+Tvar je v `src/zrkadlo-tvar.js` (oblý kryt, rám, dve ramená, držiak), polohu a obraz robí `src/zrkadla.js`. Miesto držiaka hľadá `kotva()` lúčom na skrini rušňa raz pre každú kabínu. Tvar je všeobecný odhad, nie podľa konkrétneho radu. Skúška `tools/skusky/zrkadla.mjs`.

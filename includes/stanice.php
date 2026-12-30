@@ -48,6 +48,8 @@ function mytn_db_install() {
 	mytn_stadiony_install();
 	mytn_stavky_install();
 	mytn_banka_install();
+	mytn_centrala_install();
+	mytn_obchod_install();
 	mytn_pd_install();
 	mytn_preteky_install();
 	mytn_editor_install();

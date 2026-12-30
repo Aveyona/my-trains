@@ -11,7 +11,7 @@ const vyber = () => misieStanic().filter((m) => m.hl && /^(pribeh|posun)$/.test(
 /** tri misie jednej farmy začínajú v rôznych staniciach, v zozname sú spolu pod menom farmy */
 const farma = (m) => /^hfarma/.test(m.id);
 
-const KUPIT = { st: 'Kúpiť podiel', farma: 'Kúpiť farmu', bana: 'Kúpiť baňu', stadion: 'Kúpiť štadión' };
+const KUPIT = { st: 'Kúpiť podiel', farma: 'Kúpiť farmu', bana: 'Kúpiť baňu', stadion: 'Kúpiť štadión', cbanka: 'Kúpiť podiel v banke' };
 
 export const PRIBEHY_STANIC = {
   /** pripravená misia m s vlakom a trasou, zapamätá sa, kým je obrazovka otvorená */
@@ -21,7 +21,7 @@ export const PRIBEHY_STANIC = {
   /** misia m ako jazda pre zoznam a príkaz */
   prJazda(m, v) {
     const e = this.h.esc, y = this.vy, i = this.st.findIndex((s) => s.name === m.st), r = this.prMisia(m), dz = m.id === 'drezina' && this.h.drez(), dvaja = m.hraci > 1, zn = [m.hot ? 'splnená' : '', dvaja ? 'pre dvoch hráčov' : ''].filter(Boolean).join(', '), hraci = ['Hráči', dvaja ? 'dvaja, druhého pozveš' : 'jeden'];
-    const eur = !m.eur ? '' : suma(m.druh === 'posun' ? m.eur[0] : dz && dz.cena ? (dz.cfg.u ? Math.round(dz.cena / 4) : dz.cena) : this.eurObt(m.eur[0])), zaklad = { v, id: m.id, m, zn, nazov: m.n, pod: m.sk || '', eur, t: m.t, hist: m.id, ciel: i, trasa: 'Stanica ' + m.st, p: [], mapa: { z: i } };
+    const eur = !m.eur ? '' : suma(m.druh === 'posun' ? m.eur[0] : dz && dz.cena ? (dz.cfg.u ? Math.round(dz.cena / 4) : dz.cena) : this.eurObt(m.eur[0])), zaklad = { v, id: m.id, m, zn, nazov: m.n, pod: m.sk || '', eur, t: m.t, hist: m.id, post: m.id === 'drezina' ? null : { id: m.druh === 'posun' ? 'posun2' : m.id }, ciel: i, trasa: 'Stanica ' + m.st, p: [], mapa: { z: i } };
     if (!m.ok) { const k = m.kup; return { ...zaklad, pod: '', zam: m.pod || 'Zatiaľ zamknutá.', kup: k, tl: k ? (KUPIT[k[0]] || KUPIT.st) : 'Zamknuté', pozn: 'odmena za misiu', riadky: [hraci, [k ? { farma: 'Farma', bana: 'Baňa', stadion: 'Štadión' }[k[0]] || 'Podiel' : '', k ? `${k[3] ? 'od ' + k[3] + ' % za ' : ''}${suma(k[2])}` : ''], ['Obtiažnosť', m.druh === 'posun' ? '' : this.obtText()]] }; }
     if (m.druh === 'posun') return { ...zaklad, pod: 'posun vo dvojici', tl: 'Pozvať hráča', riadky: [hraci, ['Priebeh', 'ty staviaš cestu ako výhybkár, pozvaný hráč vedie rušeň'], ['Odmena', 'dostanete ju obaja']] };
     if (dz) return { ...zaklad, pod: 'pešo, potichu', tl: 'Začať misiu', nie: !dz.cena, riadky: [hraci, ['Priebeh', '1. príď potichu k stanici, 2. vezmi kľúč, 3. obíď hliadku, 4. odomkni drezinu a odíď'], ['Potom', 'odomknú sa tri misie na Orave pre dvoch'], ['Obtiažnosť', this.obtText()]] };
