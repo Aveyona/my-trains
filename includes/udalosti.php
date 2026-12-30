@@ -32,6 +32,7 @@ const MYTN_UDALOSTI = array(
 	'lavina'     => array( 180, 500, 30, 50 ),
 	'kamene'     => array( 180, 500, 30, 50 ),
 	'uzovka'     => array( 180, 500, 30, 50 ),
+	'medved'     => array( 180, 500, 30, 15 ),
 	'utek'       => array( 180, 500, 30, 40 ),
 	'dymrus'     => array( 180, 500, 30, 45 ),
 	'iskry'      => array( 180, 500, 30, 45 ),
