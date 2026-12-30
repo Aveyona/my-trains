@@ -82,6 +82,16 @@ function mytn_poz_ma( $r, $druh ) {
 	return in_array( $druh, array_column( mytn_poz_objekty( $r ), 't' ), true );
 }
 
+/** Má hráč pri svojom depe bunker, ktorý odomyká vojenské misie? Vo dvojici stačí bunker jedného, partner je id druhého hráča. */
+function mytn_bunker_ma( $uid, $partner = 0 ) {
+	foreach ( array_filter( array( (int) $uid, (int) $partner ), fn( $u ) => $u > 0 ) as $u ) {
+		if ( mytn_poz_ma( mytn_poz_moje( $u ), 'bunker' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 /** Akú časť ceny opravy vlastného vozidla hráč platí: 1 bez haly, inak menej. Pamätá sa len počas jednej požiadavky, $znova ju po stavbe prepočíta. */
 function mytn_poz_opravy( $uid, $znova = false ) {
 	static $p = array();
@@ -225,10 +235,16 @@ function mytn_poz_vozidla( $uid, $K ) {
 	return $o;
 }
 
+/** Stavby, ktoré hráč ešte nemôže kúpiť: v údajoch majú „rusen“ a taký vlastný rušeň v garáži nemá. Už postavené mu ostávajú. */
+function mytn_poz_zamknute( $uid ) {
+	global $wpdb;
+	return array_keys( array_filter( mytn_poz_druhy(), fn( $d ) => ! empty( $d['rusen'] ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d AND rusen = 1 AND typ = %s LIMIT 1", $uid, $d['rusen'] ) ) ) ); // phpcs:ignore WordPress.DB
+}
+
 /** Stav obrazovky Môj biznis. */
 function mytn_poz_stav( $uid ) {
 	global $wpdb;
-	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid ) ), 'obs' => $wpdb->get_col( 'SELECT poz FROM ' . mytn_poz_tab() ), 'nast' => mytn_poz_nast() ); // phpcs:ignore WordPress.DB
+	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid ) ), 'obs' => $wpdb->get_col( 'SELECT poz FROM ' . mytn_poz_tab() ), 'nast' => mytn_poz_nast(), 'zamok' => mytn_poz_zamknute( $uid ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Suma, ktorú hráč dostane za predaj celého depa. */
@@ -330,6 +346,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		$dal = $mam ? max( array_keys( $mam ) ) + 1 : 1;
 		$V   = mytn_poz_vozidla( $uid, array_filter( array_merge( array(), ...array_map( fn( $o ) => is_array( $o['v'] ?? null ) ? array_slice( $o['v'], 0, 6 ) : array(), array_filter( array_slice( (array) ( $in['o'] ?? array() ), 0, 60 ), 'is_array' ) ) ), 'is_string' ) );
 		$O   = array();
+		$zam = mytn_poz_zamknute( $uid );
 		$e   = 0;
 		foreach ( array_slice( (array) ( $in['o'] ?? array() ), 0, 60 ) as $o ) {
 			$d = is_array( $o ) && is_string( $o['t'] ?? null ) ? ( mytn_poz_druhy()[ $o['t'] ] ?? null ) : null;
@@ -341,6 +358,9 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 			$x = array( 'i' => $s ? $i : $dal++, 't' => $o['t'], 'x' => round( (float) ( $o['x'] ?? 0 ), 2 ), 'z' => round( (float) ( $o['z'] ?? 0 ), 2 ), 'r' => ( mytn_cele( $o['r'] ?? 0, 0, 359 ) ), 'c' => $s ? (int) $s['c'] : (int) $n['c'][ $o['t'] ], 'k' => $s ? (int) ( $s['k'] ?? 0 ) : time() ); // k = kedy bol postavený, 0 = nezapísané
 			if ( $s && $s['t'] !== $o['t'] ) {
 				return $zle( 'Neznámy objekt.', 400 );
+			}
+			if ( ! $s && in_array( $o['t'], $zam, true ) ) {
+				return $zle( $d['zamok'], 403 );
 			}
 			unset( $mam[ $i ] );
 			$e += $s ? 0 : $x['c'];
