@@ -57,7 +57,7 @@ for ( $i = 0; $i < 30; $i++ ) { $x = $P( array( 'akcia' => 'oznac', 'id' => $I[ 
 
 // obchod medzi hráčmi
 $star = time() + 5; $ma1 = mytn_cb_obchod_ma( 2, $star ); $posun( 2, 2 ); $wpdb->query( "DELETE FROM wp_mytn_pohyby WHERE raz = 'cbanka-" . $den( 1 ) . "-2'" ); $pr = $ma( 2 );
-over( 'ponúknuť sa dá len dosť dlho držaný diel', array( 2, array() ), array( $ma1[0]['ks'], mytn_cb_obchod_ma( 2, time() - 100 ) ) );
+over( 'ponúknuť sa dá len dosť dlho držaný diel', array( 2, '', true ), array( $ma1[0]['ks'], $ma1[0]['nie'], '' !== mytn_cb_obchod_ma( 2, time() - 100 )[0]['nie'] ) );
 over( 'presun: jeden diel, včerajšok ešte predávajúcemu', array( true, 25, 25, 24000, 0 ), array( mytn_cb_obchod_presun( 'cbanka', 1, 2, 3, $star ), mytn_cb_ma( 2 ), mytn_cb_ma( 3 ), $ma( 2 ) - $pr, mytn_cb_vyplat( 3 ) ) );
 over( 'viac, ako má, sa nepresunie', false, mytn_cb_obchod_presun( 'cbanka', 2, 9, 3, $star ) );
 
