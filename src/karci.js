@@ -3,6 +3,7 @@
 
 import { VETERINAR } from './farmy-ulohy.js';
 import { STRAZCA } from './zlato-ulohy.js';
+import { STRELEC } from './strelec-ulohy.js';
 
 /** úlohy Domina podľa bočnej misie: [čo robiť teraz, tlačidlo, koľkokrát, hotovo] */
 export const DOMINO = {
@@ -47,9 +48,9 @@ export const DOMINO = {
   xzvo55: ['Upevni povolený plech.', ['Pritlačiť plech', 'Nasadiť skrutky', 'Dotiahnuť skrutky'], 3, 'Plech drží.'],
 };
 /** pomocníci, ktorí robia prácu pri zastávkach: [nadpis, kto na nich čaká] */
-export const PRACA_ROLE = { domino: ['Domino', 'Karči'], vozmajster: ['Vozmajster', 'Vlak'], veterinar: ['Veterinár', 'Vlak'], strazca: ['Strážca zlata', 'Vlak'] };
+export const PRACA_ROLE = { domino: ['Domino', 'Karči'], vozmajster: ['Vozmajster', 'Vlak'], veterinar: ['Veterinár', 'Vlak'], strazca: ['Strážca zlata', 'Vlak'], strelec: ['Strelec', 'Vlak'] };
 /** úlohy podľa role, vozmajster má svoje medzi Dominovými */
-const ULOHY = (rola) => (rola === 'veterinar' ? VETERINAR : rola === 'strazca' ? STRAZCA : DOMINO);
+const ULOHY = (rola) => (rola === 'veterinar' ? VETERINAR : rola === 'strazca' ? STRAZCA : rola === 'strelec' ? STRELEC : DOMINO);
 /** po týchto úlohách ide elektrina: dynamo sa roztočí a pri svadbe sa rozsvieti hostinec */
 const SVETLO = { xkar13: 0, xkar43: 1 };
 const CAKA = 60; // s, po ktorých prácu za Domina dokončí Fero

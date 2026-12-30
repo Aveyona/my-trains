@@ -49,7 +49,7 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 
 /** Pomocníci, ktorí robia prácu pri zastávkach vlaku, a misie, v ktorých ju majú. */
 function mytn_praca_roly() {
-	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => MYTN_ZLATO_DVAJA );
+	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => MYTN_ZLATO_DVAJA, 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array() );
 }
 
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
@@ -91,8 +91,8 @@ function mytn_karci_rest( $uid, $in, $now ) {
 	$i   = (int) ( $in['i'] ?? -1 );
 	$st  = 'karstoj' === ( $in['akcia'] ?? '' );
 	$r   = $d['rola'] ?? '';
-	$dom = ! in_array( $r, array( 'vozmajster', 'veterinar', 'strazca' ), true );
-	$kto = array( 'veterinar' => 'Veterinár', 'strazca' => 'Strážca' )[ $r ] ?? 'Vozmajster';
+	$dom = ! in_array( $r, array( 'vozmajster', 'veterinar', 'strazca', 'strelec' ), true );
+	$kto = array( 'veterinar' => 'Veterinár', 'strazca' => 'Strážca', 'strelec' => 'Strelec' )[ $r ] ?? 'Vozmajster';
 	if ( ! $d || ! isset( mytn_praca_roly()[ $r ] ) || ( $d['vodic'] === $uid ) !== $st ) {
 		return $zle( $st ? ( $dom ? 'Domino s tebou teraz nejde.' : "$kto s tebou teraz nejde." ) : ( $dom ? 'Túto úlohu robí Domino.' : 'Túto úlohu robí ' . mb_strtolower( $kto ) . '.' ) );
 	}
