@@ -143,7 +143,7 @@ export class Sound {
   /** parný rušeň hráča a najbližší cudzí parný vlak */
   parny(kmh, load, inside, o) {
     const z = hlas(o.id).para, a = o.ai, za = a && hlas(a.rad).para; if (this.para && (!z || this.para.c !== this.c)) { this.para.ticho(); this.para = null; } if (z && !this.para) this.para = new Para(this, this.g.lok, z);
-    if (z) this.para.krok(Math.abs(kmh), load, { near: (inside || !o.far ? 1 : o.far) * (o.lok ?? 1), dnu: inside, smyk: o.smyk, dist: o.dist, komp: o.komp });
+    if (z) this.para.krok(Math.abs(kmh), load, { near: (inside || !o.far ? 1 : o.far) * (o.lok ?? 1), dnu: inside, smyk: o.smyk, dist: o.dist, uhol: o.uhol, komp: o.komp });
     if (za) { if (!this.paraA || this.paraA.c !== this.c) this.paraA = new Para(this, this.pm.n, za); this.paraA.krok(a.v * 3.6, a.v > 1 ? 0.5 : 0, { near: Math.min(1, 24 / Math.max(10, a.dl)) ** 1.2 * (inside ? 0.7 : 1), len: 1 }); }
   }
   /** výstrel z kanóna, o = { d, smer, vpred, dnu, sila }; nabitie: a = sila */
