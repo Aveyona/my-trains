@@ -2,18 +2,27 @@
 /**
  * My Trains: hráči, ktorí sa vezú vo vlaku a nevedú ho (nastúpili z mapy). Kde sedia, vidia aj ostatní, môžu si k sebe pozvať kamaráta a vo vozni sa rozprávať.
  * Kto sa kde vezie, je v user meta mytn_vezie (vlak, práca, miesto vo vozni, čas), platí MYTN_VEZIE_MS od posledného spojenia. V hre je to src/kamarat.js.
- * Vlak je označený ako v miestach hráčov: g345 = automatika podľa grafikonu, h12 = vedie ho hráč 12.
+ * Vlak je označený ako v miestach hráčov: g345 = automatika podľa grafikonu, h12 = vedie ho hráč 12, n = hrá ako cestujúci a stojí vonku na stanici (src/cestujuci-online.js).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 const MYTN_VEZIE_MS = 25000;
+const MYTN_VEZIE_BLIZKO = 60; // na koľko metrov sa vonku počujú
 
 /** Zapíše miesto hráča zo spojenia, alebo ho zmaže, keď sa už nevezie. */
 function mytn_vezie_zapis( $uid, $v, $now ) {
 	$k = is_array( $v ) && is_string( $v['k'] ?? null ) && preg_match( '/^[gh][0-9]{1,10}$/D', $v['k'] ) ? $v['k'] : '';
 	$m = $k && is_array( $v['m'] ?? null ) ? array_values( $v['m'] ) : array();
+	if ( is_array( $v ) && 'n' === ( $v['k'] ?? '' ) && is_array( $v['p'] ?? null ) ) {
+		$p = array_values( $v['p'] );
+		$p = 3 === count( $p ) ? mytn_pesi_clean( array( $p[0], $p[1], $p[2], 0 ) ) : null;
+		if ( $p ) {
+			update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => 'n', 'spr' => 0, 'cest' => 1, 'pes' => $p, 'cas' => $now ) ) );
+			return;
+		}
+	}
 	if ( ! $k || $k === 'h' . $uid ) {
 		if ( '' !== (string) get_user_meta( $uid, 'mytn_vezie', true ) ) {
 			delete_user_meta( $uid, 'mytn_vezie' );
@@ -21,7 +30,7 @@ function mytn_vezie_zapis( $uid, $v, $now ) {
 		return;
 	}
 	$p = 6 === count( $m ) ? mytn_pesi_clean( array( 20, 48, $m[5], 1, $k, $m[0], $m[1], $m[2], $m[3], $m[4] ) ) : null;
-	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) ) );
+	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) ) );
 }
 
 /** Všetci, čo sa práve vezú: uid => array( k, spr, pes, cas ). */
@@ -44,16 +53,19 @@ function mytn_vezie_zoznam( $uid, $now ) {
 	$o = array();
 	foreach ( mytn_vezie_vsetci( $now ) as $id => $d ) {
 		if ( $id !== (int) $uid ) {
-			$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ), 'k' => $d['k'], 'spr' => $d['spr'], 'pes' => $d['pes'], 'vek' => round( ( $now - $d['cas'] ) / 1000, 2 ) );
+			$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ), 'k' => $d['k'], 'spr' => $d['spr'], 'cest' => $d['cest'] ?? 0, 'pes' => $d['pes'], 'vek' => round( ( $now - $d['cas'] ) / 1000, 2 ) );
 		}
 	}
 	return $o;
 }
 
-/** Kde hráč je: array( vlak, diel ), diel -1 = vedie vlak; null = nie je v žiadnom vlaku. $V = mytn_vezie_vsetci(). */
+/** Kde hráč je: array( vlak, diel ), diel -1 = vedie vlak; array( 'n', -1, dĺžka, šírka ) = pešo vonku; null = nevie sa. $V = mytn_vezie_vsetci(). */
 function mytn_vezie_kde( $uid, $V, $now ) {
 	global $wpdb;
 	if ( isset( $V[ $uid ] ) ) {
+		if ( 'n' === $V[ $uid ]['k'] ) {
+			return array( 'n', -1, $V[ $uid ]['pes'][0], $V[ $uid ]['pes'][1] );
+		}
 		return array( $V[ $uid ]['k'], $V[ $uid ]['pes'] ? (int) $V[ $uid ]['pes'][5] : -1 );
 	}
 	$r = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $uid, $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
@@ -61,7 +73,43 @@ function mytn_vezie_kde( $uid, $V, $now ) {
 		return null;
 	}
 	$p = $r['pes'] ?? null;
+	if ( $p && empty( $p[3] ) ) {
+		return array( 'n', -1, $p[0], $p[1] );
+	}
 	return ! $p ? array( 'h' . $uid, -1 ) : ( isset( $p[4] ) && preg_match( '/^[gh]/', $p[4] ) ? array( $p[4], (int) $p[5] ) : null );
+}
+
+/**
+ * Pre herňu a iné miesta v staniciach: presný názov stanice (ako v assets/siet/index.json), pri ktorej je hráč práve pešo.
+ * '' = je inde alebo vo vlaku, null = server to nevie (hra nehlási polohu, napríklad ju hráč nechce ukazovať). Poloha je z posledného spojenia, najviac 40 s stará.
+ */
+function mytn_cestujuci_kde( $uid ) {
+	$now = (int) round( microtime( true ) * 1000 );
+	$k   = mytn_vezie_kde( (int) $uid, mytn_vezie_vsetci( $now ), $now );
+	if ( ! $k ) {
+		return null;
+	}
+	$n = '';
+	$m = 0.9; // km, rovnako ako BLIZKO v src/cestujuci-online.js
+	foreach ( 'n' === $k[0] ? mytn_stanice_siet() : array() as $s ) {
+		$d = mytn_vzd( $k[2], $k[3], $s[1] / 1e7, $s[2] / 1e7 );
+		if ( $d < $m ) {
+			$m = $d;
+			$n = (string) $s[0];
+		}
+	}
+	return $n;
+}
+
+/** Počujú sa dvaja hráči? Vo vlaku v tom istom diele, vonku do MYTN_VEZIE_BLIZKO metrov. */
+function mytn_vezie_pocuje( $a, $b ) {
+	if ( ! $a || ! $b || $a[0] !== $b[0] ) {
+		return false;
+	}
+	if ( 'n' === $a[0] ) {
+		return hypot( ( $a[2] - $b[2] ) * 73400, ( $a[3] - $b[3] ) * 111200 ) <= MYTN_VEZIE_BLIZKO;
+	}
+	return $a[1] >= 0 && $a[1] === $b[1];
 }
 
 /** Akcie vezpozvi (pozve hráča k sebe do vlaku), vezodp (odpoveď na pozvánku) a vezrec (povie niečo tým, čo sú v tom istom vozni). */
@@ -83,14 +131,14 @@ function mytn_vezie_rest( $uid, $in, $now ) {
 			return array( 'ok' => true );
 		}
 		$k = mytn_vezie_kde( $od, $V, $now ); // medzitým mohol prestúpiť
-		if ( ! $k ) {
+		if ( ! $k || 'n' === $k[0] ) {
 			return $zle( mytn_meno( $od ) . ' sa už vo vlaku nevezie.' );
 		}
 		mytn_spol_sprava( $uid, $od, 'vezano', '', -1, $now );
 		return array( 'ok' => true, 'k' => $k[0], 'od' => $od, 'meno' => mytn_meno( $od ) );
 	}
 	$ja = mytn_vezie_kde( $uid, $V, $now );
-	if ( ! $ja ) {
+	if ( ! $ja || ( 'n' === $ja[0] && 'vezrec' !== $in['akcia'] ) ) {
 		return $zle( 'Najprv nastúp do vlaku.' );
 	}
 	if ( 'vezpozvi' === $in['akcia'] ) {
@@ -116,7 +164,7 @@ function mytn_vezie_rest( $uid, $in, $now ) {
 		}
 		return array( 'ok' => true );
 	}
-	// vezrec: počujú ho len hráči v tom istom diele vlaku
+	// vezrec: počujú ho len hráči v tom istom diele vlaku, vonku tí, čo stoja blízko
 	$z = mytn_vys_zakaz( $uid, $now );
 	$t = mytn_vys_text( $in['text'] ?? '' );
 	if ( $z || '' === $t || mytn_vys_odkaz( $t ) ) {
@@ -126,15 +174,15 @@ function mytn_vezie_rest( $uid, $in, $now ) {
 		return $zle( 'Chvíľu počkaj, hovoríš príliš rýchlo.' );
 	}
 	$K = array_keys( $V );
-	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE cas > %d AND data LIKE %s LIMIT 50", $now - 40000, '%' . $wpdb->esc_like( '"' . $ja[0] . '"' ) . '%' ) ) as $u ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE cas > %d AND data LIKE %s LIMIT 50", $now - 40000, '%' . $wpdb->esc_like( 'n' === $ja[0] ? '"pes":[' : '"' . $ja[0] . '"' ) . '%' ) ) as $u ) { // phpcs:ignore WordPress.DB
 		$K[] = (int) $u;
 	}
 	$n = 0;
 	foreach ( array_unique( $K ) as $u ) {
-		if ( $u !== (int) $uid && $ja[1] >= 0 && $ja === mytn_vezie_kde( $u, $V, $now ) && ! in_array( (int) $uid, mytn_vys_stlmeni( $u ), true ) ) {
+		if ( $u !== (int) $uid && mytn_vezie_pocuje( $ja, mytn_vezie_kde( $u, $V, $now ) ) && ! in_array( (int) $uid, mytn_vys_stlmeni( $u ), true ) ) {
 			mytn_spol_sprava( $uid, $u, 'vezrec', $t, -1, $now );
 			$n++;
 		}
 	}
-	return $n ? array( 'ok' => true, 'text' => $t ) : $zle( 'Vo vozni s tebou teraz nie je iný hráč.' );
+	return $n ? array( 'ok' => true, 'text' => $t ) : $zle( 'n' === $ja[0] ? 'Nikto nie je dosť blízko.' : 'Vo vozni s tebou teraz nie je iný hráč.' );
 }

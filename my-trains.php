@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 0.611.0
+ * Version: 0.614.0
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '0.611.0';
+const MYTN_VERSION = '0.614.0';
 define( 'MYTN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYTN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -69,6 +69,7 @@ require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/vezie.php';
+require_once MYTN_DIR . 'includes/cestujuci.php'; // kontrola lístka a pokuta
 require_once MYTN_DIR . 'includes/noviny.php';
 require_once MYTN_DIR . 'includes/stali.php';
 require_once MYTN_DIR . 'includes/navrat.php';

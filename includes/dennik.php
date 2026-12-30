@@ -30,8 +30,8 @@ const MYTN_O_HRE = array(
 	'zaver' => 'Hra je zadarmo a jej zdrojový kód je otvorený. Eurá v hre sú len herné peniaze.',
 );
 const MYTN_DENNIK_STRANA = 120; // najviac zmien na jednu stranu údajov, deň sa nedelí
-/** Vety, ktoré hráčom neukazujeme: ochrana hry a skúšobné účty. */
-const MYTN_DENNIK_NIE = '/zneužiti|falošne obviniť|Skúšobné účty|čiernej skrinky|server pripíše|kontrola cesty misie|sa každý deň zálohuje|sú v gite|README/u';
+/** Vety, ktoré hráčom neukazujeme: ochrana hry, skúšobné účty a tajný kód. Rovnaký vzor na nadpisy má tools/dennik/dennik.py. */
+const MYTN_DENNIK_NIE = '/zneužiti|falošne obviniť|Skúšobné účty|čiernej skrinky|server pripíše|kontrola cesty misie|sa každý deň zálohuje|sú v gite|README|\b666\b|[Cc]heat|Druhým napísaním sa/u';
 
 function mytn_na_webe( $v ) {
 	return version_compare( $v, MYTN_VERSION, '<=' );
@@ -57,11 +57,14 @@ function mytn_dennik_zmien() {
 			continue;
 		}
 		$q   = $g[ $v ] ?? array( '', '' );
-		$vet = array_filter( mytn_vety( $t ), function ( $s ) {
+		$vet = array_filter( mytn_vety( str_replace( ', cheaty a ', ' a ', $t ) ), function ( $s ) {
 			return ! preg_match( MYTN_DENNIK_NIE, $s );
 		} );
 		$d   = preg_match( '/^(\d+)\. (\d+)\. (\d{4})$/', $d, $m ) ? sprintf( '%d-%02d-%02d', $m[3], $m[2], $m[1] ) : '';
-		$n   = (string) $q[1];
+		$n   = preg_match( MYTN_DENNIK_NIE, (string) $q[1] ) ? '' : (string) $q[1];
+		if ( ! $vet && '' === $n ) {
+			continue; // celá verzia je len o tom, čo hráčom neukazujeme
+		}
 		if ( '' === $n ) { // verzia bez údajov z gitu: nadpis je začiatok textu
 			$n = (string) reset( $vet );
 			$n = mb_strlen( $n ) > 90 ? preg_replace( '/[\s,;:(]+\S*$/u', '', mb_substr( $n, 0, 90 ) ) . '…' : rtrim( $n, '.' );
