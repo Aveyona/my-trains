@@ -76,6 +76,7 @@ function mytn_hrac_cfg() {
 		'garaz'    => mytn_garaz_stav( get_current_user_id() ),
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'zamknute' => mytn_zamknute( get_current_user_id() ),
+		'pokuta'   => mytn_rv_nast()['ceur'], // jazda bez lístka, includes/cestujuci.php
 		'zmena'    => mytn_zmena_stav( get_current_user_id() ),
 		'grafikony' => mytn_grafikony_url(),
 		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),

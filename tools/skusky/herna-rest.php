@@ -1,7 +1,7 @@
 <?php
 // Skutočný server herne pre skúšku v prehliadači (herna.mjs): každý riadok na vstupe je telo požiadavky, odpoveď je riadok JSON. Riadok {"sql":"…"} zmení databázu v pamäti.
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
-$POS = 0; $KDE = null; // posun hodín kôl a poloha cestujúceho
+$POS = 0; $KDE = 'Ružomberok'; // posun hodín kôl a poloha cestujúceho
 function mytn_herna_cas() { return (int) ( microtime( true ) * 1000 ) + $GLOBALS['POS']; }
 function mytn_cestujuci_kde( $u ) { return $GLOBALS['KDE']; }
 $MENA = array( 1 => 'Aňa', 2 => 'Peter z Vrútok', 3 => 'Dlhé meno hráča, ktoré sa nezmestí' );

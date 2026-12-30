@@ -381,12 +381,14 @@ function mytn_herna_rest( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE $t SET vnutri = 0 WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true );
 	}
-	if ( 'vstup' === $a ) { // hráč prešiel dverami herne; null = server jeho polohu nevie, vtedy stačia dvere
-		$kde = function_exists( 'mytn_cestujuci_kde' ) ? mytn_cestujuci_kde( $uid ) : null;
-		if ( null !== $kde && MYTN_HERNA_ST !== $kde ) {
-			return $zle( 'K rulete sa dostaneš len pešo v stanici ' . MYTN_HERNA_ST . '. Ak v nej práve stojíš, skús to o chvíľu znova.' );
-		}
-	} elseif ( (int) $r->vnutri < $ms - MYTN_HERNA_VNUTRI ) {
+	$kde = in_array( $a, array( 'vstup', 'stavka', 'vlak' ), true ) ? mytn_cestujuci_kde( $uid ) : null; // null = server jeho polohu nevie
+	if ( null !== $kde && MYTN_HERNA_ST !== $kde ) {
+		return $zle( 'K rulete sa dostaneš len pešo v stanici ' . MYTN_HERNA_ST . '. Ak v nej práve stojíš, skús to o chvíľu znova.' );
+	}
+	if ( 'vstup' === $a && null === $kde ) { // majiteľ: hrá len ten, kto prišiel ako cestujúci alebo vystúpil z vlaku; pri stole krátky výpadok spojenia neprekáža
+		return $zle( 'Server nevie, že si v stanici ' . MYTN_HERNA_ST . '. V Jazde online vyber Cestujúci a začni v nej, alebo tam vystúp z vlaku. Ak si to práve urobil, skús to o chvíľu znova.' );
+	}
+	if ( 'vstup' !== $a && (int) $r->vnutri < $ms - MYTN_HERNA_VNUTRI ) {
 		return $zle( 'Najprv vojdi do herne dverami v stanici ' . MYTN_HERNA_ST . '.' );
 	}
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET vnutri = %d WHERE user_id = %d", $ms, $uid ) ); // phpcs:ignore WordPress.DB

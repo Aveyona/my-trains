@@ -37,7 +37,7 @@ over( 'bez príchodu dverami ani stôl nevidno', 'Najprv vojdi do herne dverami 
 $KDE = ''; over( 'vo vlaku alebo inde', true, str_contains( $P( array( 'akcia' => 'vstup' ) ), 'len pešo v stanici Ružomberok' ) );
 $KDE = 'Kraľovany'; over( 'pešo v inej stanici', true, str_contains( $P( array( 'akcia' => 'vstup' ) ), 'len pešo' ) );
 $KDE = 'Ružomberok'; over( 'pešo v Ružomberku', 5000, $P( array( 'akcia' => 'vstup' ) )['zvysok'] );
-$KDE = null; over( 'server polohu nevie, stačia dvere', 5000, $P( array( 'akcia' => 'vstup' ), 2 )['zvysok'] ); $P( array( 'akcia' => 'vstup' ), 3 );
+$KDE = null; over( 'server polohu nevie, dnu nepustí', true, str_contains( $P( array( 'akcia' => 'vstup' ), 2 ), 'Server nevie' ) ); $KDE = 'Ružomberok'; $P( array( 'akcia' => 'vstup' ), 2 ); $P( array( 'akcia' => 'vstup' ), 3 );
 $P( array( 'akcia' => 'odchod' ), 3 ); over( 'po odchode sa staviť nedá', 'Najprv vojdi do herne dverami v stanici Ružomberok.', $S( array( 'cervena' => 100 ), 3 ) ); $P( array( 'akcia' => 'vstup' ), 3 );
 // výplaty a neplatné stávky
 $zl = array(); foreach ( array_merge( array_map( fn( $n ) => 'n' . $n, range( 0, 36 ) ), array( 't1', 't2', 't3', 's1', 's2', 's3', 'cervena', 'cierna', 'parne', 'neparne', 'male', 'velke' ) ) as $p ) { $s = 0; for ( $n = 0; $n < 37; $n++ ) { $s += mytn_herna_nasobok( $p, $n ); } if ( 36 !== $s ) { $zl[ $p ] = $s; } }
