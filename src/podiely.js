@@ -10,7 +10,7 @@ const DRUHY = [['V stanici', jeMiesto], ['Špeciálne misie', (m) => !jeMiesto(m
 export const misieHtml = (st, esc) => DRUHY.map(([t, f]) => { const L = misieStanic().filter((m) => m.st === st && f(m)); return L.length ? `<div class="ps-mi${f({ typ: 'specialna' }) ? ' sp' : ''}"><h4>${t}</h4><ul>${L.map((m) => `<li><b>${esc(m.n)}</b>${m.hraci > 1 ? ' <em>pre dvoch hráčov</em>' : ''}${m.ok ? '' : `<small>${esc(m.pod || 'Zatiaľ zamknutá.')}</small>`}</li>`).join('')}</ul></div>` : ''; }).join('');
 
 /** stanica s drahým podielom: čo odomkne a čo zarobí vlak so zlatom; mam = percentá hráča */
-export const zlatoHtml = (s, mam) => (s.zl ? `<p>${mam >= s.zl[0] ? '<b>Misie so zlatom máš odomknuté.</b>' : `Od <b>${s.zl[0]} %</b> sa ti odomknú tri misie so zlatom pre dvoch hráčov${mam ? `, chýba ti ${s.zl[0] - mam} %` : ''}. Stačí, že podiel má jeden z vás.`} Za každý vlak so zlatom, ktorý ktorýkoľvek hráč dovezie do cieľa, dostaneš hneď ${suma(s.zl[1])} na každé 1 %.</p>` : '');
+export const zlatoHtml = (s, mam) => (s.zl ? `<p>${mam >= s.zl[0] ? '<b>Misie so zlatom máš odomknuté.</b>' : `Od <b>${s.zl[0]} %</b> sa ti odomknú tri misie so zlatom pre dvoch hráčov${mam ? `, chýba ti ${s.zl[0] - mam} %` : ''}. Stačí, že podiel má jeden z vás.`} Za každý vlak so zlatom, ktorý ktorýkoľvek hráč dovezie do cieľa, dostaneš hneď ${suma(s.zl[1])} na každé 1 %, za vlak iného hráča viac.</p>` : '');
 
 /** „2×“ podľa nastavenia správcu a viditeľný štítok, že za iného živého hráča je odmena vyššia; '' keď je odmena vypnutá */
 export const krat = (nasob) => (nasob / 100).toLocaleString('sk') + '×', zivyHtml = (nasob, t) => (nasob > 100 ? `<p class="bz-zi"><b>Živý hráč: odmena ${krat(nasob)}</b> ${t}</p>` : '');
