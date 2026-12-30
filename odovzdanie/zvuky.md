@@ -45,7 +45,8 @@ Nič z toho nie je začaté.
 **Húkačky a vysielačka, návrh z 30. 12. 2026 (hra ich zatiaľ nepoužíva):**
 - `src/hukacka.js`: hlboký tón 370 Hz, vysoký 660 Hz a píšťala, každé zvlášť. Dnes hra hrá naraz súzvuk, pri väčšine radov 370 a 440 alebo 466 Hz, čo je mimo oboch pásiem normy.
 - Overené: pásma 320–430 a 590–760 Hz pre EN 15153-2 (railwaynews.net), tóny 370 a 660 Hz (katalóg Zöllner Makrofon), oddelený nízky a vysoký tón a píšťala (návod k 742.71, zofsmost.mzf.cz; nízky tón pedálom).
-- Odhad: farba tónu, nábeh, výška píšťaly a rozdiely medzi radmi. So skutočnou nahrávkou slovenského rušňa neporovnané.
+- Farba a nábeh sú nastavené podľa rozboru dvoch skutočných húkačiek: freesound.org 157912 (Brusel, CC0: vysoký a potom hlboký tón, pomer 1,8) a 543432 (CC BY 4.0, hlboký tón 381 Hz). Nahrávky v hre ani v gite nie sú.
+- Odhad: výška píšťaly a rozdiely medzi radmi. So slovenským rušňom neporovnané, voľná nahrávka sa nenašla.
 - `src/radio-zvuk.js`: kliknutie, šum počas hovoru, dozvuk a zafarbenie hlasu. Hlas, ktorý číta prehliadač, sa zafarbiť nedá.
 - Majiteľ si má ukážky najprv vypočuť, až potom sa napoja.
 

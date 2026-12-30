@@ -18,6 +18,11 @@ export class RadioZvuk {
   koniec(ticho) {
     const q = this.on; this.on = null; if (!q || q.c !== this.snd.c) return; const t = q.c.currentTime + 0.01; q.kg.gain.cancelScheduledValues(t); q.kg.gain.setValueAtTime(0, t); q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, 0.012); q.s.stop(t + 0.15); q.k.stop(t + 0.15); if (ticho) return; if (q.ja) this._klik(t, 0); else this._sum(t, 0.13, 0.24, 2000, 0.45);
   }
+  /** tón výzvy pred hlásením výpravcu; vráti jeho dĺžku v sekundách */
+  vyzva() { return this._tony([[0, 1060, 0.14], [0.17, 1270, 0.2]], 0.13); }
+  /** tichý tón, keď príde textová správa */
+  sprava() { return this._tony([[0, 1480, 0.07], [0.1, 1480, 0.07]], 0.06); }
+  _tony(T, a) { const S = this.snd, c = S.c; if (!c || S.repro === 0) return 0; const t = c.currentTime + 0.01; let k = 0; for (const [d, f, l] of T) { const o = c.createOscillator(), g = c.createGain(), u = t + d; o.frequency.value = f; g.gain.setValueAtTime(0, u); g.gain.linearRampToValueAtTime(a, u + 0.006); g.gain.setValueAtTime(a, u + l - 0.015); g.gain.linearRampToValueAtTime(0, u + l); o.connect(g); g.connect(S.g.radio); o.start(u); o.stop(u + l + 0.02); k = d + l; } return k; }
   /** kam pripojiť hlas: zúži pásmo, vyrovná hlasitosť a jemne ho skreslí ako malý reproduktor */
   vstup() {
     const c = this.snd.c; if (!c) return null; if (this.vs && this.vs.c === c) return this.vs.n; const f = (t, x, q, g) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = x; b.Q.value = q; if (g) b.gain.value = g; return b; }, k = c.createDynamicsCompressor(), w = c.createWaveShaper(), g = c.createGain(), pr = c.createGain(); k.threshold.value = -30; k.ratio.value = 6; k.attack.value = 0.004; k.release.value = 0.12; pr.gain.value = 0.9; w.curve = krivka; g.gain.value = 0.52;
