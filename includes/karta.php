@@ -67,6 +67,7 @@ function mytn_karta( $uid ) {
 		'profil'  => mytn_profil( $uid ),
 		'kariera' => mytn_kariera( $uid, mytn_profil( $uid )['uroven'] ),
 		'statistika' => mytn_karta_statistika( $uid ),
+		'financie' => mytn_financie( $uid ),
 		'vyzvy'   => mytn_vyzvy( $uid, (int) round( microtime( true ) * 1000 ) ),
 		'stat'    => array( 'rus' => (object) $s['rus'] ) + $s,
 		'hod'     => (int) round( (float) $wpdb->get_var( $wpdb->prepare( "SELECT AVG(NULLIF(hod, 0)) FROM $t WHERE user_id = %d AND stav = 'hotova'", $uid ) ) ), // phpcs:ignore WordPress.DB
