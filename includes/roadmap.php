@@ -66,6 +66,9 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.594.0', '30. 12. 2026', 'Moje stavby: kúp si pozemok v Trnave, Liptovskom Mikuláši alebo Humennom, postav si vlastné depo s halou, skladom a kanceláriou a vystav v ňom svoje vozidlá. Pod okrúhlou mapkou už nie je panel s údajmi. Pri dlhom podržaní prsta sa už nezobrazuje ponuka prehliadača a panel výhybky na mobile neprekrýva tlačidlá.' ),
+		array( '0.593.0', '30. 12. 2026', 'Správca môže hráčovi poslať peniaze so správou, nový hráč dostane na začiatok 100 000 €. V Štatistike a na karte rušňovodiča pribudli financie.' ),
+		array( '0.592.0', '30. 12. 2026', 'Tlačidlo Späť na pult už neprekrýva mapku ani tlačidlá v jazde a údaje pod mapkou sa na menších obrazovkách neskracujú.' ),
 		array( '0.591.0', '30. 12. 2026', 'Okno výcviku sa už nekreslí cez iné otvorené menu. Nádoby na odpad pri cestách stoja už len pri domoch a na každej ulici len v deň zberu, raz za dva týždne.' ),
 		array( '0.590.0', '30. 12. 2026', 'Stromy blízko kamery už neblikajú pri zmene: podrobnejší strom sa objaví plynulo a strom pred rušňom sa pri pohľade zvonku rozplynie, nezmizne naraz. Prekážky a poruchy už nie sú medzi bočnými misiami. Nastanú samy, nedajú sa odmietnuť a karta ukazuje postup. Rušeň 140 má vlastný zelený pult podľa skutočných fotiek a prechodnú strojovňu podľa príbuzného radu 141. Depo: viac informácií a histórie o rušňoch, vozňoch a servisných vozidlách.' ),
 		array( '0.589.0', '30. 12. 2026', 'V jazde sú vpravo hore tri tlačidlá: hlavné menu, funkcie vlaku a mapa, s okrúhlou mapkou, ktorá ukazuje trať, návestidlá, stanice a vlaky v okolí. V noci vidno v daždi, hmle a snežení lúč reflektora a svetlo pod lampami.' ),
