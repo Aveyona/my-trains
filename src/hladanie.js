@@ -2,18 +2,19 @@
 export const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-–.,]+/g, ' ').replace(/\s+/g, ' ').trim();
 const DRUH = ['mesto', 'mesto', 'obec', 'časť obce', 'osada'];
 export const kmt = (d) => (d < 950 ? Math.round(d / 50) * 50 + ' m' : (d / 1000).toFixed(d < 9950 ? 1 : 0).replace('.', ',') + ' km');
+import { ponuka } from './uzke.js';
 /** vzdialenosť dvoch miest v metroch, stupne × 10⁷ */
 const dl = (a, b) => Math.hypot((a.lon - b.lon) / 1e7 * 111320 * Math.cos(a.lat / 1e7 * Math.PI / 180), (a.lat - b.lat) / 1e7 * 111200);
 
 export class Hladanie {
-  constructor(net, url) { this.net = net; this.url = url; this.O = null; this.S = net.stations.map((s, i) => ({ n: s.name, f: fold(s.name), i })); }
+  constructor(net, url) { this.net = net; this.url = url; this.O = null; this.S = net.stations.map((s, i) => ({ n: s.name, f: fold(s.name), i })).filter((s) => ponuka(net.stations[s.i])); }
   /** načíta obce; hotovo sa zavolá, len keď pribudli */
   nacitaj(hotovo) {
     if (this.O || !this.url) return; if (this.p) { this.p.then((ok) => ok && hotovo()); return; }
     this.p = fetch(this.url).then((r) => (r.ok ? r.json() : null)).then((d) => { if (!Array.isArray(d)) throw 0; this.O = d.map(([n, lat, lon, k]) => ({ n, f: fold(n), lat: lat * 1e3, lon: lon * 1e3, k })); return true; }).catch(() => { this.p = null; return false; }); this.p.then((ok) => ok && hotovo());
   }
   /** najbližšie stanice k miestu: [[číslo, metre]] */
-  blizke(m, n = 1) { const s = this.net.stations.map((q, i) => [i, dl(m, q)]).sort((a, b) => a[1] - b[1]); return s.slice(0, n); }
+  blizke(m, n = 1) { const s = this.net.stations.map((q, i) => [i, ponuka(q) ? dl(m, q) : 1e12]).sort((a, b) => a[1] - b[1]); return s.slice(0, n); }
   /** poradie zhody: začiatok názvu, začiatok slova, kdekoľvek; -1 = nesedí */
   static zhoda(f, q) { const i = f.indexOf(q); return i < 0 ? -1 : f === q ? 0 : i === 0 ? 1 : f[i - 1] === ' ' ? 2 : 3; }
   /** výsledky: stanice { st, n, halt } a obce { n, druh, lat, lon, st, d } so stanicou, ktorá je k nim najbližšie */
