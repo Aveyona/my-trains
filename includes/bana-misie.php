@@ -2,7 +2,7 @@
 /**
  * My Trains: misie zlatej bane v Kremnici pod zemou (src/bana-misie.js). Hrá ich majiteľ bane, vo dvojici stačí, že baňu má jeden z dvoch (rola banik v includes/spolocne.php).
  * Priebeh drží každý hráč vo vlastnej user meta mytn_bm_ide, aby si dvaja navzájom neprepisovali údaje: id misie, z začiatok (spoločný kľúč), ob obtiažnosť, p druhý hráč, vedie,
- * k hotové kroky (len u vedúceho), kc čas posledného kroku, kt časy krokov, ev udalosti hráča (čerpadlá, telefón, voľno), poz posledná poloha, pok znížená odmena.
+ * k hotové kroky (len u vedúceho), kc čas posledného kroku, kt časy krokov, ev udalosti hráča (čerpadlá, telefón, voľno, úlohy závozníka), poz posledná poloha, pok znížená odmena.
  * Splnené misie sú v mytn_bm: s = id => kedy prvýkrát.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,6 +14,7 @@ const MYTN_BM = array(
 	'fara'  => array( 'n' => 'Prvá fára', 't' => 'Prvá zmena nového majiteľa: lampa, desať vozíkov rudy, výhybňa a výťah.', 'eur' => 6000, 'xp' => 500, 'hraci' => array( 1, 1 ), 'k' => 5, 'min' => 420000, 'po' => '' ),
 	'voda'  => array( 'n' => 'Voda na koľaji', 't' => 'Do bane tečie voda a prúd stačí len na dve čerpadlá z troch. Jeden vedie vlak, druhý prepína čerpadlá.', 'eur' => 12000, 'xp' => 900, 'hraci' => array( 2, 2 ), 'k' => 4, 'min' => 420000, 'po' => '' ),
 	'proti' => array( 'n' => 'Protivlak', 't' => 'Dva banské vlaky, jedna koľaj a jediná výhybňa. Dohodnúť sa dá len banským telefónom.', 'eur' => 14000, 'xp' => 1000, 'hraci' => array( 2, 2 ), 'k' => 5, 'min' => 900000, 'po' => '' ),
+	'vozik' => array( 'n' => 'Trinásty vozík', 't' => 'Príbeh, 1. časť. O polnoci stíchnu čerpadlá a dvanásť vozíkov zlata musí byť dovtedy hore. Potom čaká nočný vlak do Bratislavy.', 'eur' => 12000, 'xp' => 1200, 'hraci' => array( 1, 2 ), 'k' => 6, 'min' => 600000, 'po' => 'fara' ),
 );
 const MYTN_BM_BANA = 'kremnica';
 const MYTN_BM_MS   = 10800000; // misia sa dá dohrať najneskôr 3 hodiny od začiatku
@@ -107,6 +108,7 @@ function mytn_bm_vyplat( $uid, $d, $pok, $now ) {
 	$s    = mytn_bm_stav( $uid );
 	$prvy = ! isset( $s['s'][ $d['id'] ] );
 	$eur  = (int) round( mytn_bm_eur( $uid, $d['id'], $d['ob'] ) * ( $pok ? 0.75 : 1 ) );
+	$eur  = (int) apply_filters( 'mytn_bana_eur', $eur, $uid, $d );
 	$xp   = $prvy ? $m['xp'] : 0;
 	if ( mytn_cheat( $uid ) ) {
 		return array( 'eur' => 0, 'xp' => 0, 'prvy' => 0, 'pok' => $pok, 'profil' => mytn_profil( $uid ), 'bm' => mytn_bm_cfg( $uid ) );
@@ -116,8 +118,10 @@ function mytn_bm_vyplat( $uid, $d, $pok, $now ) {
 		update_user_meta( $uid, 'mytn_bm', $s );
 	}
 	mytn_pripis( $uid, $xp, 0, 0, false, 'bana', false ); // založí aj herný účet
-	$ma = mytn_na_ucet( $uid, $eur, 'uloha', 'Misia bane: ' . $m['n'], 'bm:' . $uid . ':' . $d['id'] . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) ) );
-	return array( 'eur' => $ma ? $eur : 0, 'xp' => $xp, 'prvy' => $prvy ? 1 : 0, 'pok' => $pok, 'profil' => mytn_profil( $uid ), 'bm' => mytn_bm_cfg( $uid ) );
+	$ma = $eur > 0 && mytn_na_ucet( $uid, $eur, 'uloha', 'Misia bane: ' . $m['n'], 'bm:' . $uid . ':' . $d['id'] . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) ) );
+	$o  = array( 'eur' => $ma ? $eur : 0, 'xp' => $xp, 'prvy' => $prvy ? 1 : 0, 'pok' => $pok ) + ( 'vozik' === $d['id'] ? mytn_zlato_ponuka( $uid ) : array() ); // otvorí sa nočný vlak
+	$o  = (array) apply_filters( 'mytn_bana_vyplata', $o, $uid, $d );
+	return $o + array( 'profil' => mytn_profil( $uid ), 'bm' => mytn_bm_cfg( $uid ) );
 }
 
 /**
@@ -171,7 +175,7 @@ function mytn_bm_rest( $uid, $in, $now ) {
 		$d['poz'] = array( 'u' => round( (float) ( $p['u'] ?? 0 ), 1 ), 't' => mytn_cele( $p['t'] ?? 0, 0, 1 ), 'd' => (int) ( $p['d'] ?? 1 ) < 0 ? -1 : 1, 'v' => round( max( -9, min( 9, (float) ( $p['v'] ?? 0 ) ) ), 2 ), 'n' => mytn_cele( $p['n'] ?? 0, 0, 20 ), 'f' => mytn_cele( $p['f'] ?? 0, 0, 20 ), 'w' => round( (float) ( $p['w'] ?? 0 ), 1 ) );
 		$d['pc']  = $now;
 		foreach ( array_slice( is_array( $in['ev'] ?? null ) ? $in['ev'] : array(), 0, 5 ) as $x ) {
-			if ( is_array( $x ) && in_array( $x[0] ?? '', array( 'cerp', 'tel', 'volno' ), true ) ) {
+			if ( is_array( $x ) && in_array( $x[0] ?? '', array( 'cerp', 'tel', 'volno', 'uloha' ), true ) ) {
 				$d['ev'][] = array( $now, $x[0], mytn_cele( $x[1] ?? 0, 0, 99 ) );
 			}
 		}
@@ -180,6 +184,11 @@ function mytn_bm_rest( $uid, $in, $now ) {
 			$d['pok'] = 1;
 		}
 		$d = (array) apply_filters( 'mytn_bana_stav', $d, $uid, $in, $now );
+		mytn_bm_uloz( $uid, $d );
+		return array( 'bana' => (array) apply_filters( 'mytn_bana_pre', mytn_bm_pre( $uid, $d, $now ), $uid, $d, $now ) );
+	}
+	if ( 'bmvolba' === $a ) { // odpoveď na voľbu, ktorú poslal server (ukaz)
+		$d = (array) apply_filters( 'mytn_bana_volba', $d, $uid, mb_substr( (string) ( is_scalar( $in['v'] ?? null ) ? $in['v'] : '' ), 0, 20 ), $now );
 		mytn_bm_uloz( $uid, $d );
 		return array( 'bana' => (array) apply_filters( 'mytn_bana_pre', mytn_bm_pre( $uid, $d, $now ), $uid, $d, $now ) );
 	}

@@ -12,7 +12,16 @@ export const klietka = { g: null, ry: 0 };
 let MAT = null;
 /** materiál, ktorý má svetlo lámp zapečené v bodoch (svit): v bani nie je denné svetlo a skutočných lámp by bolo priveľa */
 export const banskyMat = () => mat();
-const mat = () => { if (!MAT) { MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); MAT.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float svit;\nvarying float vSvit;\nvoid main() {\n\tvSvit = svit;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vSvit;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.74, 0.46 ) * vSvit;'); }; MAT.customProgramCacheKey = () => 'bana'; } return MAT; };
+/** tma v chodbe: priamka v osi bane (počiatok a smer) a úsek od, do v metroch po nej, v ktorom lampy nesvietia; hýbe ňou src/bana-vozik.js */
+const uOs = { value: new THREE.Vector4(0, 0, 1, 0) }, uTma = { value: new THREE.Vector2(0, 0) };
+export function tmaOs(x, z, tx, tz) { uOs.value.set(x, z, tx, tz); } export function tma(od = 0, po = 0) { uTma.value.set(od, po); }
+const sTmou = (s, svit) => {
+  Object.assign(s.uniforms, { uOs, uTma }); s.vertexShader = s.vertexShader.replace('void main() {', `${svit ? 'attribute float svit;\nvarying float vSvit;\n' : ''}varying float vOs;\nuniform vec4 uOs;\nvoid main() {\n\t${svit ? 'vSvit = svit; ' : ''}vOs = dot( ( modelMatrix * vec4( position, 1.0 ) ).xz - uOs.xy, uOs.zw );`);
+  s.fragmentShader = s.fragmentShader.replace('void main() {', `${svit ? 'varying float vSvit;\n' : ''}varying float vOs;\nuniform vec2 uTma;\nfloat zhas() { float a = floor( vOs / 16.0 ) * 16.0; return a >= uTma.x && a < uTma.y ? 0.0 : 1.0; }\nvoid main() {`);
+};
+let SKL = null;
+const sklo = () => { if (!SKL) { SKL = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); SKL.onBeforeCompile = (s) => { sTmou(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb *= 0.12 + 0.88 * zhas();'); }; SKL.customProgramCacheKey = () => 'bana-sklo'; } return SKL; };
+const mat = () => { if (!MAT) { MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); MAT.onBeforeCompile = (s) => { sTmou(s, 1); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.74, 0.46 ) * ( zhas() > 0.5 ? vSvit : 0.01 );'); }; MAT.customProgramCacheKey = () => 'bana'; } return MAT; };
 
 /** W = World, d = úsek hrany { e, a, b }, G = skupina štvorca s počiatkom ox, oz */
 export function chodba(W, G, d, ox, oz) {
@@ -48,7 +57,7 @@ export function chodba(W, G, d, ox, oz) {
   if (E.main) for (const k of [0, 1]) if (!net.links.has(d.e * 2 + k) && (k ? d.b >= E.len - 0.01 : d.a <= 0.01)) kl = koniec(net, b, gl, LA, d.e, k, ox, oz, ST) || kl;
   const svet = (g) => { const po = g.attributes.position, S = new Float32Array(po.count); for (let i = 0; i < po.count; i++) { const x = po.getX(i), y = po.getY(i), z = po.getZ(i); let v = 0.012; for (const a of LA) { const r = (a[0] - x) ** 2 + (a[1] - y) ** 2 + (a[2] - z) ** 2; if (r < 260) v += 2.6 / (1 + r * 0.7); } S[i] = Math.min(2.4, v); }
     g.setAttribute('svit', new THREE.BufferAttribute(S, 1)); return new THREE.Mesh(g, mat()); };
-  G.add(svet(b.build())); if (kl) { const g = new THREE.Group(); g.add(svet(kl.b.build()), new THREE.Mesh(kl.gl.build(), W.m.glow)); G.add(g); Object.assign(klietka, { g, ry: kl.ry, P: kl.P }); } if (!gl.empty) G.add(new THREE.Mesh(gl.build(), W.m.glow));
+  G.add(svet(b.build())); if (kl) { const g = new THREE.Group(); g.add(svet(kl.b.build()), new THREE.Mesh(kl.gl.build(), W.m.glow)); G.add(g); Object.assign(klietka, { g, ry: kl.ry, P: kl.P }); } if (!gl.empty) G.add(new THREE.Mesh(gl.build(), sklo()));
 }
 /** miestna sústava na koľaji: P(vpravo, hore, dopredu) */
 function kus(net, e, s, ox, oz, d = 1) { const p = { ...net.at(e, s) }, y = net.y(e, s), tx = p.tx * d, tz = p.tz * d, ry = Math.atan2(-tx, -tz), P = (a, h, f) => [p.x - ox - tz * a + tx * f, y + h, p.z - oz + tx * a + tz * f]; return { P, ry, box: (b, a, h, f, w, v, l, c) => b.box(...P(a, h, f), w, v, l, c, ry) }; }

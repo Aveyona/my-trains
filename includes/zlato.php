@@ -55,6 +55,11 @@ function mytn_zlato_prijat( $uid, $id, $now ) {
 	return ! in_array( $id, MYTN_ZLATO_DVAJA, true ) || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape vlakov. Keď pozvánku prijme, spusti misiu znova.';
 }
 
+/** Nová ponuka hlavných misií, keď sa hráčovi otvorila ďalšia. */
+function mytn_zlato_ponuka( $uid ) {
+	return array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) );
+}
+
 /** Misie stanice v spoločnom zozname. */
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$H   = mytn_misie_moje()['hlavne'];
@@ -95,5 +100,5 @@ function mytn_zlato_odviezol( $uid, $m, $dat ) {
 
 /** Ponuka misií po vytvorení dvojice: vodič bez podielu ju dostane od strážcu, ktorý podiel má. */
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'my-trains/v1', '/zlato', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn() => array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( get_current_user_id() ) ) ) );
+	register_rest_route( 'my-trains/v1', '/zlato', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn() => mytn_zlato_ponuka( get_current_user_id() ) ) );
 } );
