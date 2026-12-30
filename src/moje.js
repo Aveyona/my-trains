@@ -2,7 +2,7 @@
 // vzhľad (náter, nápisy, kresby, vylepšenia) sa načíta zo servera a doplní do už postaveného vozidla.
 const VZHLAD = new Map(), CAKA = new Set(), ODVOD = new Map(), POSLUCH = new Set();
 let url = '', cas = 0;
-export const rozloz = (kod) => { const m = /^([a-z0-9]+?)q([0-9a-z]{1,8})$/i.exec(kod || ''); return m ? { typ: m[1], id: m[2] } : null; };
+export const rozloz = (kod) => { const m = /^(gbq|[a-z0-9]+?)q([0-9a-z]{1,8})$/i.exec(kod || ''); return m ? { typ: m[1], id: m[2] } : null; };
 /** typ vozidla bez čísla vlastného kusa */
 export const typ = (kod) => { const r = rozloz(kod); return r ? r.typ : kod; };
 export const nastavZdroj = (u) => { url = u || ''; };
@@ -27,6 +27,16 @@ const POZIC = new Map();
 export function specHraca(m) { if (m.moj) return m.spec; let q = POZIC.get(m.id); if (!q) { q = { spec: { ...m.spec } }; q.prepocitaj = () => { Object.assign(q.spec, m.spec); oslab(q.spec, m.id); }; POZIC.set(m.id, q); } q.prepocitaj(); return q.spec; }
 /** účinnosť bŕzd požičaného vozňa */
 export const brzdaVozna = (id) => (rozloz(id) ? 1 : 1 - slabne(id, 1, 0.25));
+// ---------------------------------------------------------------- vlastný vzhľad v misiách: vlak ostáva pôvodný typ (id, výkon aj opotrebenie), len sa kreslí vo farbách kúpeného kusu
+const SKINY = new Map(), vyzera = (d) => !!d && ['f', 'i', 's', 'l', 'k', 'v'].some((k) => (typeof d[k] === 'object' && d[k] ? Object.keys(d[k]).length : d[k]));
+/** kód kusu, ktorého vzhľad má typ vozidla dostať; sk = { typ: kód }, cudzie údaje sa overia */
+export const skinPre = (id, sk) => { const k = sk && sk[id], r = typeof k === 'string' && rozloz(k); return r && r.typ === id ? k : ''; };
+/** rušeň m vo farbách kusu podľa sk; bez vhodného kusu vráti m */
+export function vSkine(m, sk) { const k = m && !m.moj && skinPre(m.id, sk); if (!k) return m; let q = SKINY.get(k); if (!q) { vzhlad(k); SKINY.set(k, (q = Object.assign(Object.create(m), { zaklad: m.id, skin: k }))); } return q; }
+/** ktorý kus dáva vzhľad: hráčom určený (G.vzhladm, prázdny = žiadny), inak prvý, ktorý je nejako upravený */
+export function mojeSkiny(G) { const o = {}, U = (G && G.vzhladm) || {}; for (const v of (G && G.vozidla) || []) { const u = U[v.typ]; if (u === '' || o[v.typ]) continue; const urceny = u && G.vozidla.some((q) => q.kod === u); if (urceny ? v.kod === u : vyzera(v.d)) o[v.typ] = v.kod; } return o; }
+/** vzhľady, ktoré vlak naozaj používa: posielajú sa ostatným hráčom */
+export function skinyVlaku(m, voz) { const o = {}; if (m && m.skin) o[m.id] = m.skin; for (const w of voz) if (w.t && w.t.skin) o[w.t.m.id] = w.t.skin; return o; }
 /** má vlastné vozidlo toto vylepšenie? (kódy v src/vylepsenia.js); požičané nemá nikdy */
 export const maVyl = (kod, co) => { if (!rozloz(kod)) return false; const x = vzhlad(kod).x; return !!x && x.includes(co); };
 /** aká časť vozňov vlaku má vylepšenie, 0 až 1; K = kódy vozňov, ktoré sa rátajú */

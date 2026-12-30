@@ -1,6 +1,9 @@
 // Zvuky sveta okolo vlaku: most, oblúk, odrazy od stien, spriahadlá, príroda, počasie, ľudia v stanici, ostatné vlaky, zberač, vozeň a hala depa.
 // Všetko sa počíta vo Web Audio bez nahrávok. Stav sveta sa zisťuje 4-krát za sekundu, drahé podklady vzniknú až pri prvom použití.
 import { BrzdyZvuk } from './brzdy-zvuk.js';
+import { Ozvena } from './ozvena.js';
+import { StanicaZvuky } from './stanica-zvuky.js';
+import { NocneZvuky } from './nocne-zvuky.js';
 import * as P from './priestor.js';
 import { hlas } from './hlasy.js';
 import { huk } from './hukacka.js';
@@ -87,7 +90,7 @@ export class Ruch {
   }
   krok(dt) {
     const { snd, S } = this.h; if (!snd.c || snd.mute || snd.c.state !== 'running') { this.zat = 0; return; } if (this.c !== snd.c) this.stavba();
-    this.t += dt; if (S.run && !S.havaria) { this.spriahadla(dt); (this.brzdy = this.brzdy || new BrzdyZvuk(this)).krok(dt); } this.dalsie(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
+    this.t += dt; if (S.run && !S.havaria) { this.spriahadla(dt); (this.brzdy = this.brzdy || new BrzdyZvuk(this)).krok(dt); } this.dalsie(dt); if (!this.ozv) { this.ozv = new Ozvena(this); this.sta = new StanicaZvuky(this); this.nocZ = new NocneZvuky(this); } this.ozv.krok(dt); this.sta.krok(dt); this.nocZ.krok(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
   }
   /** ráz spriahadlami, keď sa mení ťah na tlak: prebehne vlakom od rušňa dozadu */
   spriahadla(dt) {
@@ -120,7 +123,7 @@ export class Ruch {
     // --- ostatné vlaky
     let br = null, ko = null; const M = new Set(); for (const [id, g] of this.vlaky()) {
       if (!g.ok || g.vrak || !g.L.body.visible) continue; const [s, e, vp] = this.smer(g.L.body.position); if (e > 900) continue; M.add(id); let q = this.V.get(id); if (!q) this.V.set(id, q = { v: g.v || 0, st: 0 }); if (g.hk !== undefined) { if (g.hk && !q.hk) q.hk = this.truba(g.rad, e, s, 25, vp); else if (!g.hk && q.hk) { q.hk.stop(); q.hk = null; } } /* hráč húka sám */ const vv = Math.abs(g.v || 0), sp = (q.v - vv) / dt; q.sp = (q.sp || 0) + (sp - (q.sp || 0)) * 0.4;
-      if (vv > 0.7 && vv < 8.5 && q.sp > 0.12 && e < 130 && (!br || e < br[1])) br = [s, e, vv, vp]; if (vv < 0.05) { q.st += dt; if (e < 80 && (!ko || e < ko[1])) ko = [s, e, id, vp]; } else { if (q.st > 6 && e < 700 && g.hk === undefined) this.zatrub(g.rad, e, s, 0.45, vp); q.st = 0; }
+      if (vv > 0.7 && vv < 8.5 && q.sp > 0.12 && e < 130 && (!br || e < br[1])) br = [s, e, vv, vp]; if (vv < 0.05) { q.st += dt; if (e < 80 && (!ko || e < ko[1])) ko = [s, e, id, vp]; } else { if (q.st > 6 && e < 700 && g.hk === undefined && !(e < 170 && g.V.osob && this.sta && this.sta.odchod(e, s, vp))) this.zatrub(g.rad, e, s, 0.45, vp); /* osobný vlak v stanici vypraví píšťalka */ q.st = 0; }
       if (vv > 6 && g.hk === undefined) for (const p of this.h.cars.groups || []) { const k = Math.hypot(p.x - g.L.body.position.x, p.z - g.L.body.position.z), kl = id + ':' + Math.round(p.x) + ':' + Math.round(p.z), [, ec] = this.smer(p); if (k < 330 && k > 90 && ec < 700 && !this.bolo.has(kl)) { this.bolo.add(kl); if (this.bolo.size > 300) this.bolo.clear(); if (!p.bar || R() < 0.3) this.zatrub(g.rad, e, s, 1.1, vp); } } q.v = vv; }
     for (const [id, q] of this.V) if (!M.has(id)) { if (q.hk) q.hk.stop(); this.V.delete(id); } const vn = dnu ? 0.6 : 1;
     set(n.cbrz.g, br ? 0.09 * vn * Math.min(1, br[2] / 2) / (1 + (br[1] / 22) ** 1.5) : 0, 0.3); if (br) n.cbrz.daj(br[0], br[3], 0.25); const bezi = ko && (Date.now() / 1000 + (parseInt(ko[2], 10) || 0) * 7) % 48 < 15; set(n.ckom.g, bezi ? 0.2 * vn / (1 + (ko[1] / 14) ** 1.5) : 0, 0.4); if (ko) n.ckom.daj(ko[0], ko[3], 0.25); x.tr = this.V.size;

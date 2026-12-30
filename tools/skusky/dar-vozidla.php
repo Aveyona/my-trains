@@ -15,7 +15,7 @@ class DB { public $prefix = ''; public $insert_id = 0; public $zle = false;
 	function get_results( $q ) { return array_values( array_filter( $GLOBALS['R'], fn( $r ) => (int) $r->user_id === $q[1][0] ) ); }
 	function insert( $t, $d ) { if ( $this->zle ) { return false; } $d['id'] = ++$this->insert_id; $GLOBALS['R'][ $d['id'] ] = (object) ( $d + array( 'op' => '5000,0,0,0,0,0,0' ) ); return 1; }
 	function delete( $t, $w ) { unset( $GLOBALS['R'][ $w['id'] ] ); return 1; } }
-$wpdb = new DB(); require MYTN_DIR . 'includes/opotrebenie.php'; function mytn_cvicny_rusen( $uid ) { return 0; } require MYTN_DIR . 'includes/garaz.php';
+$wpdb = new DB(); require MYTN_DIR . 'includes/opotrebenie.php'; function mytn_cvicny_rusen( $uid ) { return 0; } require MYTN_DIR . 'includes/garaz.php'; function mytn_znacky() { return array(); } function mytn_znacky_len_moje( $u, $d ) { return $d; }
 $zle = 0; $over = function ( $co, $je, $ma ) use ( &$zle ) { $ok = $je === $ma; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, $ok ? '' : ': ' . json_encode( $je ) . ' namiesto ' . json_encode( $ma ), "\n"; };
 $wpdb->zle = true; $over( 'zápis zlyhal, nárok ostáva', array( mytn_elektraren_daruj( 1 ), $M ), array( false, array() ) ); $wpdb->zle = false;
 $over( 'prvé pripísanie', mytn_elektraren_daruj( 1 ), true ); $over( 'druhé nič nepridá', array( mytn_elektraren_daruj( 1 ), count( $R ) ), array( false, 1 ) );

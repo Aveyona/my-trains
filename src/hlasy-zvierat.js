@@ -41,7 +41,7 @@ export const DOSAH = { krava: [260, 0.75, 55], ovca: [220, 0.55, 45], kon: [280,
 
 export class HlasyZvierat {
   /** h = { snd, ruch, zver, zvierata, cam, dnu() } */
-  constructor(h) { Object.assign(this, { h, B: new Map(), t: 0, dal: {} }); }
+  constructor(h) { Object.assign(this, { h, B: new Map(), t: 0, dal: {} }); if (h.ruch) h.ruch.hlasy = this; }
   /** obmeny jedného hlasu; mláďa má vlastné len tam, kde znie inak */
   obmeny(k, m) { const id = k + (m && DR[k].length ? 'm' : ''); let L = this.B.get(id); if (!L) this.B.set(id, (L = [])); return L; }
   /** vypočíta ďalšiu obmenu, najstaršia zo štyroch vypadne */

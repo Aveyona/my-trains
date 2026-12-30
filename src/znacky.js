@@ -1,6 +1,7 @@
 // Značky pri trati: kilometrovníky, rýchlostníky a predzvestníky, výstražné kolíky, sklonovníky, tabuľky pred zastávkou; čísla a prístrešky nástupíšť.
 import * as THREE from 'three';
 import { GROUND_Y } from './nature.js';
+import { odBudovy } from './world.js';
 
 const ZN = '0123456789/-,.abcdefABCDEFGHIJKLMNOPQRSTUVWXYZor', N = 8, RD = 8;
 let mat = null;
@@ -24,7 +25,7 @@ export class Cisla {
 const B = 0xf1f1ec, K = 0x16181a, S = 0x8d9296, C = 0xc4261d, Z = 0xf2c200;
 /** voľné miesto vedľa koľaje: najprv vpravo, potom vľavo; null = nikde. V tesnom medzikoľají stačí byť mimo prejazdného profilu. */
 export function miesto(world, x, z, fx, fz, od = 2.45) {
-  for (const [o, m] of [[od, od - 0.2], [2.25, 2.0], [2.05, 1.95]]) for (const s of [1, -1]) { const X = x - fz * o * s, Y = z + fx * o * s; if (world.net.near(X, Y, 5) < m) continue; const bl = world.blocked(X, Y, 4); if ((bl && bl(X, Y, 0.2)) || (world.domMapa && world.domMapa(X, Y, 0.2) === true)) continue; return [X, Y]; } return null;
+  for (const [o, m] of [[od, od - 0.2], [2.25, 2.0], [2.05, 1.95]]) for (const s of [1, -1]) { const X = x - fz * o * s, Y = z + fx * o * s; if (world.net.near(X, Y, 5) < m) continue; const bl = world.blocked(X, Y, 4); if ((bl && bl(X, Y, 0.2)) || (world.domMapa && world.domMapa(X, Y, 0.2) === true) || (world.haly && world.haly(X, Y).some((h) => odBudovy(h, X, Y) < 0.2))) continue; return [X, Y]; } return null;
 }
 /** miesto, kde značka nestojí v návestidle, stožiari ani v inej značke; keď treba, posunie sa po trati o pár metrov */
 function volneMiesto(world, z, od) {
