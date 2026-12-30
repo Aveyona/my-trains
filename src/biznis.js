@@ -4,9 +4,9 @@ import { POZEMKY } from './depo-pravidla.js';
 import { BiznisMapa } from './biznis-mapa.js';
 import { misieHtml, zlatoHtml } from './podiely.js';
 import { spocitaj, stlpce } from './biznis-financie.js';
-import { misieStanic, jeSpecialna, nastavMisieStanic } from './misie-stanic.js';
+import { misieStanic, jeSpecialna, jeMiesto, nastavMisieStanic } from './misie-stanic.js';
 
-const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky na depo'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Sýpky'], ['farma', 'Farmy'], ['bana', 'Zlaté bane']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
+const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky na depo'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['bana', 'Zlaté bane']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 
 const IKONA = { depo: '<path d="M4 6h16v13H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3.5 2.2"/><path d="M12 9v7M8.5 12.5h7" stroke="currentColor" stroke-width="2"/>', stanica: '<path d="M4 10 12 5l8 5v10h-6v-5h-4v5H4z"/>', sypka: '<path d="M3 9.5 7.5 6 12 9.5V20H3zM12.8 9.5 17 6l4.5 3.5V20h-8.7z"/>', farma: '<path d="M3 11 7 5h10l4 6v9h-5.5v-7h-7v7H3z"/>', bana: '<path d="M10 4h4l4.5 16h-4v-5a2.5 2.5 0 0 0-5 0v5h-4z"/>' };
 
@@ -32,7 +32,7 @@ export class Biznis {
     this.znova(B, n + 1);
   }
   /** stanice s misiami: názov => { z, s } základné a špeciálne, 1 = zamknuté, 2 = aspoň jedna sa dá hrať */
-  sMisiami() { const O = new Map(); for (const m of misieStanic()) { const q = O.get(m.st) || {}, k = jeSpecialna(m) ? 's' : 'z'; q[k] = Math.max(q[k] || 1, m.ok ? 2 : 1); O.set(m.st, q); } return O; }
+  sMisiami() { const O = new Map(); for (const m of misieStanic()) { if (jeMiesto(m)) continue; const q = O.get(m.st) || {}, k = jeSpecialna(m) ? 's' : 'z'; q[k] = Math.max(q[k] || 1, m.ok ? 2 : 1); O.set(m.st, q); } return O; }
   /** všetky miesta na mape: s = vo voľné, mo moje, cu cudzie alebo vypredané, ne podiely sa nepredávajú; t = cena, zárobok alebo majiteľ; mi = hviezdy misií. Filter skrýva druhy, moje miesta ostávajú. */
   miesta() {
     const { ja, obs, N } = this.h.depo(), bez = N.bez || [], O = new Map(this.D.map((d) => [d.p, d])), G = new Map(this.h.stanice.map((s) => [s.name, s])), moje = new Map(this.P.ja.map((j) => [j.n, j])), mx = Math.max(1, ...this.S.filter((s) => !s.m).map((s) => s.z)), L = [], MI = this.sMisiami(), F = this.filter, mi = (n) => { const q = MI.get(n), o = q && { z: F.z && q.z, s: F.s && q.s }; return o && (o.z || o.s) ? o : null; }, kr = (n) => n.replace(/ (hlavná|osobná) stanica$/, ''), zis = new Map(this.R.maj.map((q) => [q.k + q.kde, q.den])), den = (k, id) => (zis.get(k + id) ? `+${suma(zis.get(k + id))} za deň` : 'Tvoje, zatiaľ nič');

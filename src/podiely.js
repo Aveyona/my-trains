@@ -1,12 +1,12 @@
 // Podiely v staniciach v okne Môj biznis: vyťaženosť, hodnota a zisk každej stanice, kúpa a predaj. Čísla počíta a kúpu overuje server (includes/podiely.php).
 import { suma } from './misie.js';
-import { misieStanic, jeSpecialna, nastavMisieStanic } from './misie-stanic.js';
+import { misieStanic, jeSpecialna, jeMiesto, nastavMisieStanic } from './misie-stanic.js';
 
 const HRACI = 49, bez = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), cislo = (n, d = 0) => n.toLocaleString('sk', { maximumFractionDigits: d }), den = (n) => (n < 100 ? cislo(n, 1) + ' €' : suma(n));
 const TRIED = { v: ['Najvyťaženejšie', (a, b) => b.vl - a.vl], z: ['Najziskovejšie', (a, b) => b.z - a.z], c: ['Najlacnejšie', (a, b) => a.c - b.c || b.vl - a.vl], n: ['Podľa abecedy', (a, b) => a.n.localeCompare(b.n, 'sk')] };
 
-const DRUHY = [['Špeciálne misie', (m) => jeSpecialna(m)], ['Základné misie', (m) => !jeSpecialna(m)]];
-/** misie, ktoré v stanici začínajú, zo spoločného zoznamu (src/misie-stanic.js): špeciálne treba odomknúť, základné sú pre každého */
+const DRUHY = [['V stanici', jeMiesto], ['Špeciálne misie', (m) => !jeMiesto(m) && jeSpecialna(m)], ['Základné misie', (m) => !jeMiesto(m) && !jeSpecialna(m)]];
+/** misie, ktoré v stanici začínajú, zo spoločného zoznamu (src/misie-stanic.js): špeciálne treba odomknúť, základné sú pre každého; čo misia nie je (herňa, hry, byt), má vlastnú skupinu */
 export const misieHtml = (st, esc) => DRUHY.map(([t, f]) => { const L = misieStanic().filter((m) => m.st === st && f(m)); return L.length ? `<div class="ps-mi${f({ typ: 'specialna' }) ? ' sp' : ''}"><h4>${t}</h4><ul>${L.map((m) => `<li><b>${esc(m.n)}</b>${m.hraci > 1 ? ' <em>pre dvoch hráčov</em>' : ''}${m.ok ? '' : `<small>${esc(m.pod || 'Zatiaľ zamknutá.')}</small>`}</li>`).join('')}</ul></div>` : ''; }).join('');
 
 /** stanica s drahým podielom: čo odomkne a čo zarobí vlak so zlatom; mam = percentá hráča */

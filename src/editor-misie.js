@@ -1,10 +1,10 @@
 // Map editor: vrstva staníc s misiami. Značky nad mapou, odznak v zozname staníc a zoznam misií stanice. Údaje sú zo spoločného zoznamu (misie-stanic.js), upravujú sa v administrácii.
 import * as THREE from 'three';
-import { misieStanic, jeSpecialna } from './misie-stanic.js';
+import { misieStanic, jeSpecialna, jeMiesto } from './misie-stanic.js';
 
 const DOSAH = 40000, MAX_POPISOV = 3000, eur = (v) => v.toLocaleString('sk-SK') + ' €', slovo = (n) => n + ' ' + (n === 1 ? 'misia' : n > 1 && n < 5 ? 'misie' : 'misií');
 /** názov stanice → jej misie */
-const S = new Map(); for (const m of misieStanic()) (S.get(m.st) || S.set(m.st, []).get(m.st)).push(m);
+const S = new Map(); for (const m of misieStanic()) if (!jeMiesto(m)) (S.get(m.st) || S.set(m.st, []).get(m.st)).push(m);
 export const misieSt = (st) => S.get(st) || [], stanicSMisiami = S.size;
 export const odmena = (e) => !e ? 'podľa výkonu' : e[0] === e[1] ? eur(e[0]) : eur(e[0]) + ' až ' + eur(e[1]);
 /** hviezda ako na mape hráčov: základná samotná, špeciálna v tmavom kruhu */
