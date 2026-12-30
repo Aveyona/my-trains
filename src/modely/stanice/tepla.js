@@ -6,9 +6,11 @@ import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { Mur, obraz } from './spolocne.js';
 import { priehrada } from './vlachy.js';
+import { zahon } from './zahon.js';
 
 const F = 0.3, OM = 0xe2dcc6, OM2 = 0xd2ccb6, SOK = 0x56645c, HN = 0x5a3826, HT = 0x3d2a20, SK = 0x222c32, TM = 0x43464a, KR = 0x6f6453, KR2 = 0x555c58, BET = 0xa39d90, DLA = 0x958c82, ZL = 0x5f8074, SV = 0xc9cccb;
 const EV = F + 8.45, HR = F + 10.55; // odkvap a hrebeň poschodovej časti
+const STROM = [-10.2, 11.6, 0.75]; // strom pred stanicou podľa výškového modelu, údaj je aj v data/stanice/liptovska-tepla.json
 
 /** šikmá strešná doska: body v rovine, hrúbka smerom dole */
 export function doska(b, P, h, hore, hrana) {
@@ -52,7 +54,7 @@ function postav(nazov, textMat) {
   // stĺpy krytého nástupišťa s vzperami, nosník, bočná presklená stena a mreža pri poschodovej časti
   const ST = [-1.7, 2.65, 7.05, 11.4, 15.75, 20.1]; for (const x of ST) { b.box(x, F + 1.47, -3.35, 0.17, 2.94, 0.17, HT).box(x, F + 0.06, -3.35, 0.3, 0.12, 0.3, BET); for (const s of [-1, 1]) if (x + s * 0.7 > -1.9) b.rod([x, F + 2.35, -3.35], [x + s * 0.6, F + 2.91, -3.35], 0.045, HT, 4); } b.box(11.4, F + 3, -3.35, 26.3, 0.18, 0.16, HT);
   b.box(-1.82, F + 0.5, -1.7, 0.08, 1, 3.3, 0x6e665a).box(-1.82, F + 1.95, -1.7, 0.04, 1.8, 3.3, 0x5d6157); for (const z of [-3.3, -2.2, -1.1, -0.05]) b.box(-1.82, F + 1.45, z, 0.1, 2.9, 0.08, HT); b.rod([-1.78, F, -3.62], [-1.78, F + 2.7, -3.62], 0.065, 0xe6e6e0, 8);
-  for (let x = -1.55; x < 2.6; x += 0.2) b.rod([x, F, -3.32], [x, F + 2.65, -3.32], 0.011, 0xd9d2b8, 4); for (let y = 0.1; y < 2.7; y += 0.32) b.rod([-1.6, F + y, -3.32], [2.6, F + y, -3.32], 0.011, 0xd9d2b8, 4); b.box(1.3, F + 0.45, -3.62, 1.5, 0.75, 0.34, 0xc8741f); for (let i = 0; i < 9; i++) b.box(0.6 + i * 0.17, F + 0.92 + (i % 3) * 0.05, -3.6, 0.15, 0.2, 0.2, [0xb8322b, 0x4f7a34, 0xd98a2c][i % 3]);
+  for (let x = -1.55; x < 2.6; x += 0.2) b.rod([x, F, -3.32], [x, F + 2.65, -3.32], 0.011, 0xd9d2b8, 4); for (let y = 0.1; y < 2.7; y += 0.32) b.rod([-1.6, F + y, -3.32], [2.6, F + y, -3.32], 0.011, 0xd9d2b8, 4); b.box(1.3, F + 0.45, -3.62, 1.5, 0.75, 0.34, 0xc8741f); b.box(1.3, F + 0.83, -3.62, 1.42, 0.02, 0.27, 0x3f3125); zahon(b, 0.62, 1.98, -3.74, -3.5, F + 0.83, { sem: 31, hust: 26, vys: 0.8 });
   // stena pod strechou: okná, dvere, vývesky, lavičky
   dvere('N', 0, 3.4, 1, 1); okno('N', 0, 0.6, F + 1.65, 1.3, 1.3, 1); okno('N', 0, 5.3, F + 1.7, 1.25, 1.4); dvere('N', 0, 7.6, 1.5); okno('N', 0, 10, F + 1.7, 1.1, 1.4); okno('N', 0, 12.7, F + 1.7, 1.1, 1.4); dvere('N', 0, 14.6, 1.5); okno('N', 0, 16.7, F + 1.7, 1.1, 1.4); okno('N', 0, 18.9, F + 1.7, 0.95, 1.4); dvere('N', 2.4, 21.6, 1.1, 0); okno('N', 2.4, 23.4, F + 1.7, 0.9, 1.2);
   for (const [x, c] of [[4.35, 0xe8e6da], [8.8, 0xd9c34a], [11.35, 0xe8e6da]]) { na('N', 0, x, F + 1.7, 0.03, 0.72, 0.95, 0.05, 0x4d5357); na('N', 0, x, F + 1.7, 0.06, 0.62, 0.84, 0.02, c); }
@@ -67,7 +69,8 @@ function postav(nazov, textMat) {
   b.box(22.4, F - 0.6, 1.2, 4.4, 1.2, 2.5, DLA);
   b.box(16, F - 0.6, -2.45, 60, 1.2, 4.9, DLA).box(16, F - 0.58, -4.86, 60, 1.2, 0.26, 0xb7b1a3); for (let i = 0; i < 46; i++) b.box(-1.5 + i * 0.6, F + 0.004, -3.78, 0.3, 0.012, 0.16, i % 2 ? 0xd9b92a : 0x34332f); for (let x = -13; x < 46; x += 2) b.box(x, F + 0.003, -2.45, 0.03, 0.01, 4.6, 0x7f776d);
   { const z = -2.05; for (let i = 0; i <= 4; i++) { const x = 34.95 + i * 2.3; b.box(x, F + 0.62, z, 0.34, 1.24, 0.34, 0xa89f8f).box(x, F + 1.27, z, 0.42, 0.08, 0.42, 0xbab2a2); if (i === 4) break; b.box(x + 1.15, F + 0.2, z, 2, 0.4, 0.22, 0x9d9484); for (const h of [0.5, 1.12]) b.rod([x + 0.15, F + h, z], [x + 2.15, F + h, z], 0.018, 0x2f3133, 4); for (let k = 1; k < 14; k++) b.rod([x + 0.15 + k * 0.143, F + 0.45, z], [x + 0.15 + k * 0.143, F + 1.18, z], 0.009, 0x2f3133, 3); } }
-  for (const [x0, x1, z0, z1] of [[-7.2, -3.4, 0.6, 6.6], [-3.6, -2.05, 9.3, 11.9]]) { b.box((x0 + x1) / 2, F + 0.12, (z0 + z1) / 2, x1 - x0, 0.6, z1 - z0, 0x8a5a4a).box((x0 + x1) / 2, F + 0.41, (z0 + z1) / 2, x1 - x0 - 0.4, 0.06, z1 - z0 - 0.4, 0x4a5a2a); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < (x1 - x0) * (z1 - z0) * 3; i++) { const h = 0.16 + r() * 0.26; b.box(x0 + 0.35 + r() * (x1 - x0 - 0.7), F + 0.42 + h / 2, z0 + 0.35 + r() * (z1 - z0 - 0.7), 0.26, h, 0.26, [0x4c6e2c, 0x5f8438, 0x3f6128, 0xc23a34, 0xd9a53a][r() * 5 | 0], r() * 3); } }
+  for (const [x0, x1, z0, z1] of [[-7.2, -3.4, 0.6, 6.6], [-3.6, -2.05, 9.3, 11.9]]) { b.box((x0 + x1) / 2, F + 0.12, (z0 + z1) / 2, x1 - x0, 0.6, z1 - z0, 0x8a5a4a).box((x0 + x1) / 2, F + 0.41, (z0 + z1) / 2, x1 - x0 - 0.4, 0.06, z1 - z0 - 0.4, 0x3f3125); zahon(b, x0 + 0.25, x1 - 0.25, z0 + 0.25, z1 - 0.25, F + 0.44, { sem: x0 < -5 ? 7 : 19 }); }
+  { const [x, z, a] = STROM; for (const e of [-1, 1]) b.box(x, F + 0.02, z + e * a, 2 * a + 0.12, 0.2, 0.12, BET).box(x + e * a, F + 0.02, z, 0.12, 0.2, 2 * a, BET); b.box(x, F + 0.01, z, 2 * a, 0.12, 2 * a, 0x4a3b2c); } // obruba okolo stromu na ploche je odhad
   b.rod([-2.6, F, -0.6], [-2.6, F + 0.9, -0.6], 0.29, 0x2f66b0, 12); b.box(-3.4, F + 0.45, -0.5, 0.5, 0.9, 0.5, 0xe9eaea);
   for (let x = 22; x < 43; x += 0.62) b.box(x, F + 1, 13.6 - (x - 22) * 0.04, 0.46, 2, 0.05, (x * 50 | 0) % 3 ? 0x23482f : 0x2c5638); for (const h of [0.4, 1.6]) b.box(32.4, F + h, 13.26, 21, 0.09, 0.05, 0x1d3a27, 0.04);
 

@@ -5,7 +5,7 @@ const min = (m) => (m < 1 ? 'za chvíľu' : m < 1.7 ? 'o minútu' : m < 4.5 ? `o
 
 export class Zivot {
   /** h = { peso, ces, cars, net, neh, zasah, vypravca, sprievodca, nasl(), odchod(i) = { m = minúty, cislo, ciel } alebo null, trub(auto, dĺžka), toast, esc, hod() } */
-  constructor(h) { this.h = h; this.t = 0; this.tH = 0; this.kto = null; this.tr = new WeakMap(); h.peso.zivot = this; h.peso.pesi = 1; }
+  constructor(h) { this.h = h; this.t = 0; this.tH = 0; this.kto = null; this.tr = new WeakMap(); h.peso.zivot = this; h.peso.pesi = 1; if (h.vypravca) h.vypravca.hrac = () => (this.vonku ? h.peso : null); }
   get vonku() { const p = this.h.peso; return p.on && !p.vo && !p.auto; }
 
   /** najbližší človek na dosah: { d, q, typ, meno } */
@@ -16,7 +16,7 @@ export class Zivot {
   }
   /** kláves L pri človeku */
   oslov() {
-    const n = this.najdi(); if (!n) return false; const { toast, esc } = this.h, p = this.h.peso, q = n.q; if (n.typ === 'cestujuci' || n.typ === 'chodec' || n.typ === 'zastavka') { q.hov = HOVOR; q.hx = p; }
+    const n = this.najdi(); if (!n) return false; const { toast, esc } = this.h, p = this.h.peso, q = n.q; if (n.typ === 'cestujuci' || n.typ === 'chodec' || n.typ === 'zastavka' || n.typ === 'vypravca') { q.hov = HOVOR; q.hx = p; }
     toast(`<b>${n.meno}:</b> ${esc(this.povie(n))}`); return true;
   }
   povie({ q, typ }) {

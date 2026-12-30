@@ -97,7 +97,7 @@ export class Depo {
   /** zrkadlá sú na strane stanovišťa, pri ktorom hráč stojí */
   zrkadla(cam) {
     if (!this.L) return; const c = this.h.cab(), S = this.zS, V = this.vnutri === 'rusen', i = V ? (c.dvojity ? (c.sek === 1 ? 1 : 0) : this.K.z < (c.os || 0) ? 0 : 1) : 0; S.view = V ? 0 : 1; S.flip = i ? -1 : 1; if (this.vnutri === 'rusen' && c.dvojity && c.sek > 1) { this.zrk.G.visible = false; return; }
-    this.zO.position.copy(c.dvojity ? dielSek(this.L, i).body.position : this.L.body.position); this.zrk.poloz(this.zO); this.zrk.G.updateMatrixWorld(true); const u = (v) => this.ukazL(v || !V);
+    this.zO.position.copy(c.dvojity ? dielSek(this.L, i).body.position : this.L.body.position); this.zrk.poloz(this.zO, c.dvojity ? dielSek(this.L, i).body : this.L.body); this.zrk.G.updateMatrixWorld(true); const u = (v) => this.ukazL(v || !V);
     if (V) { cam.updateMatrixWorld(); this.zrk.kresli(cam, 0, 0, 1, u); } else if (this.zNove && this.zrk.Z.some((z) => z.ok)) { this.zNove = 0; for (const z of this.zrk.Z) if (z.ok) this.zrk.obraz(z, u); }
   }
   /** vozne za rušňom, bez rušňa stojí prvý v strede haly */

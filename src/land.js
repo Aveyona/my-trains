@@ -148,10 +148,10 @@ export class Land {
   priTrati(ox, oz) { const a = Math.floor((ox - 400) / 50), b = Math.floor((oz - 400) / 50), n = (C + 800) / 50; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) if (this.seg.has(a + i + ',' + (b + j))) return true; return false; }
   segs(x0, z0, x1, z1) { const o = [], a = (v) => Math.floor(v / 50); for (let i = a(x0) - 1; i <= a(x1) + 1; i++) for (let j = a(z0) - 1; j <= a(z1) + 1; j++) { const g = this.seg.na(i, j); if (g) o.push(...g); } return o; }
 
-  /** stojí bod v dome alebo bližšie než r od jeho steny? */
-  vDome(x, z, r = 0.3) {
+  /** stojí bod v dome alebo bližšie než r od jeho steny? bez(b) = staničná budova, ktorá sa nepočíta (prístrešok na stĺpoch) */
+  vDome(x, z, r = 0.3, bez = null) {
     const a = Math.floor(x / C), b = Math.floor(z / C); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const c = this.ch.na(i, j); if (!c) continue; for (const h of c.hs) { if (x < h.x0 - r || x > h.x1 + r || z < h.z0 - r || z > h.z1 + r) continue; const g = h.g, n = h.n; let v = false; for (let k = 0; k < n; k++) { const x0 = g[2 * k], z0 = g[2 * k + 1], e = (k + 1) % n, x1 = g[2 * e], z1 = g[2 * e + 1]; if ((z0 > z) !== (z1 > z) && x < (x1 - x0) * (z - z0) / (z1 - z0) + x0) v = !v; const dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(x0 + dx * t - x, z0 + dz * t - z) < r) return true; } if (v) return true; } }
-    const B = this.world.buildings; if (this.obB !== B || this.obN !== B.length) { this.obB = B; this.obN = B.length; this.obL = B.filter((q) => q.ob); this.obM = new Mriezka(); } let O = this.obL; if (r <= 25) { /* budovy s dosahom do štvorca sa vyberú raz */ O = this.obM.na(a, b); if (!O) this.obM.set(a + ',' + b, O = this.obL.filter((q) => { const d = q.r + 25; return q.c[0] > a * C - d && q.c[0] < a * C + C + d && q.c[1] > b * C - d && q.c[1] < b * C + C + d; })); } return O.some((q) => Math.abs(q.c[0] - x) < q.r + r && Math.abs(q.c[1] - z) < q.r + r && odBudovy(q, x, z) < r);
+    const B = this.world.buildings; if (this.obB !== B || this.obN !== B.length) { this.obB = B; this.obN = B.length; this.obL = B.filter((q) => q.ob); this.obM = new Mriezka(); } let O = this.obL; if (r <= 25) { /* budovy s dosahom do štvorca sa vyberú raz */ O = this.obM.na(a, b); if (!O) this.obM.set(a + ',' + b, O = this.obL.filter((q) => { const d = q.r + 25; return q.c[0] > a * C - d && q.c[0] < a * C + C + d && q.c[1] > b * C - d && q.c[1] < b * C + C + d; })); } return O.some((q) => Math.abs(q.c[0] - x) < q.r + r && Math.abs(q.c[1] - z) < q.r + r && odBudovy(q, x, z) < r && !(bez && bez(q)));
   }
 
   /** násyp a zárez: terén sa prispôsobí výške trate */
@@ -219,7 +219,7 @@ export class Land {
     edge((i) => [i, 0]); edge((i) => [i, n - 1]); edge((i) => [0, i]); edge((i) => [n - 1, i]);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
     yield; // povrch
-    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
+    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast && lod < 2, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach; malý obrázok do diaľky (256 bodov) je hotový do pár ms a po častiach by sa obzor dopĺňal pomaly */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
     for (const _ of paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tilesP.map((t) => ({ ...t, transportation: [] })) : tilesP, tr, lod === 0, rola, ih)) { if (hned) ga.getImageData(0, 0, 1, 1); yield; } if (hned) ga.getImageData(0, 0, 1, 1); yield;
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = platno;
@@ -422,12 +422,12 @@ export class Land {
   }
 
   /** zakrýva niečo úsečku a → b? (domy a staničné budovy s odstupom m) */
-  hit(ax, ay, az, bx, by, bz, m = 1.3) {
+  hit(ax, ay, az, bx, by, bz, m = 1.3, bez = null) {
     const x0 = Math.min(ax, bx) - m, x1 = Math.max(ax, bx) + m, z0 = Math.min(az, bz) - m, z1 = Math.max(az, bz) + m, L = [];
     for (let i = Math.floor(x0 / C); i <= Math.floor(x1 / C); i++) for (let j = Math.floor(z0 / C); j <= Math.floor(z1 / C); j++) { const c = this.ch.get(i + ',' + j); if (c) for (const h of c.hs) if (h.x1 > x0 && h.x0 < x1 && h.z1 > z0 && h.z0 < z1) L.push(h); }
-    for (const b of this.world.buildings) if (b.c[0] + b.r > x0 && b.c[0] - b.r < x1 && b.c[1] + b.r > z0 && b.c[1] - b.r < z1) L.push(b.box || (b.box = { g: b.pts.flat().concat(b.pts[0]), n: b.pts.length, top: b.y + Math.max(1, b.l) * 3.5 + 5.5 }));
+    for (const b of this.world.buildings) if (b.c[0] + b.r > x0 && b.c[0] - b.r < x1 && b.c[1] + b.r > z0 && b.c[1] - b.r < z1 && !(bez && bez(b))) L.push(b.box || (b.box = { g: b.pts.flat().concat(b.pts[0]), n: b.pts.length, top: b.y + Math.max(1, b.l) * 3.5 + 5.5 }));
     if (!L.length) return false; const D = Math.hypot(bx - ax, by - ay, bz - az), k = Math.ceil(D / 0.8);
-    for (let s = 0; s <= k; s++) { const t = s / k, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; for (const h of L) { if (y > h.top + 0.8) continue; let inside = false, near = false; const g = h.g; for (let i = 0; i < h.n; i++) { const p = g[2 * i], q = g[2 * i + 1], u = g[2 * i + 2], v = g[2 * i + 3]; if ((q > z) !== (v > z) && x < (u - p) * (z - q) / (v - q) + p) inside = !inside; const dx = u - p, dz = v - q, f = Math.max(0, Math.min(1, ((x - p) * dx + (z - q) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(p + dx * f - x, q + dz * f - z) < m) near = true; } if (inside || near) return true; } }
+    for (let s = 0; s <= k; s++) { const t = k ? s / k : 0 /* jeden bod */, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; for (const h of L) { if (y > h.top + 0.8) continue; let inside = false, near = false; const g = h.g; for (let i = 0; i < h.n; i++) { const p = g[2 * i], q = g[2 * i + 1], u = g[2 * i + 2], v = g[2 * i + 3]; if ((q > z) !== (v > z) && x < (u - p) * (z - q) / (v - q) + p) inside = !inside; const dx = u - p, dz = v - q, f = Math.max(0, Math.min(1, ((x - p) * dx + (z - q) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(p + dx * f - x, q + dz * f - z) < m) near = true; } if (inside || near) return true; } }
     return false;
   }
 
@@ -498,7 +498,7 @@ export class Land {
   mimo(x, z, d, o) { return this.celky ? this.blok(x, z, o) > this.range - 100 : d > this.range + 100; }
 
   /** koľko ms smie trvať dávka stavania: kým je okolie hotové až po okraj, stačí málo; keď jazda okraj dobieha, pridá sa. 0 = blízko, rozhodne volajúci */
-  davka() { const k = this.pokial / this.range; return this.pokial <= 1200 ? 0 : k > 0.88 ? 1 : k > 0.75 ? 1.7 : 2.4; }
+  davka() { const k = this.pokial / this.range; return this.pokial <= 1200 ? 0 : k > 0.95 ? 1 : k > 0.88 ? 1.6 : k > 0.75 ? 2.2 : 2.8; }
 
   /** plno = false: medzi snímkami pri vysokom FPS sa len dostavia rozrobené štvorce, okolie sa prechádza až v ďalšej */
   update(cam, center, sky, dt, plno = true) {

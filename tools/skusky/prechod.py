@@ -17,6 +17,9 @@ shutil.rmtree(WP / 'wp-content/mu-plugins', ignore_errors=True)
 (WP / 'wp-config.php').write_text(f"<?php define('DB_NAME','skuska');define('DB_USER','skuska');define('DB_PASSWORD','skuska');define('DB_HOST','localhost:/run/mysqld/mysqld.sock');define('DB_CHARSET','utf8mb4');define('DB_COLLATE','');define('AUTH_SALT','a');define('AUTH_KEY','b');define('WP_HOME','http://127.0.0.1:{PORT}');define('WP_SITEURL',WP_HOME);define('DISABLE_WP_CRON',true);define('WP_HTTP_BLOCK_EXTERNAL',true);define('WP_DEBUG',true);define('WP_DEBUG_DISPLAY',false);define('WP_DEBUG_LOG',ABSPATH.'chyby.log');$table_prefix='wp_';if(!defined('ABSPATH'))define('ABSPATH',__DIR__.'/');require ABSPATH.'wp-settings.php';")
 hra(R, '9.0.1'); nova(); cista = tab()
 hra(STARA, '9.0.0'); nova(); stara = tab(); php("$i=wp_insert_user(array('user_login'=>'h2','user_pass'=>'skuska','user_email'=>'h2@example.com','display_name'=>'Skúšobný'));mytn_profil_zaloz($i);mytn_na_ucet($i,50000,'spravca','x');"); pen = sql('SELECT user_id, peniaze FROM wp_mytn_profil')
+# bane a silá mali do 0.619 len jedného majiteľa: po výmene kľúča mu všetko ostane a to isté môže mať aj druhý hráč
+MAJ = {'wp_mytn_bane': ('bana', 'hodrusa'), 'wp_mytn_sypky': ('st', 'Leopoldov')}; [sql(f"INSERT INTO {t} ({k}, user_id, plat, cas, od, zar, vlaky) VALUES ('{v}', 2, 50000, 1700000000, 1700000100, 7200, 4)") for t, (k, v) in MAJ.items()]; sql("INSERT INTO wp_mytn_sypky_jazdy (misia, st, user_id, kto, cas, eur) VALUES (11, 'Leopoldov', 2, 5, 1700000200, 1600)")
+majetok = lambda: [sql(f'SELECT * FROM {t} WHERE user_id = 2') for t in (*MAJ, 'wp_mytn_sypky_jazdy')]; majp = majetok()
 LOG = WP / 'chyby.log'; LOG.unlink(missing_ok=True); hra(R, '9.0.2')
 srv = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '4'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
 o = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -27,6 +30,8 @@ def f(u, d=None):
 try:
     for _ in range(6): s = f('index.php?rest_route=/my-trains/v1/verzia')[0]
     ok('server po výmene odpovedá', s == 200, s); po = tab()
+    ok('doterajší majitelia baní a síl o nič neprišli', all(majp) and majetok() == majp, majetok())
+    for t, (k, v) in MAJ.items(): sql(f"INSERT IGNORE INTO {t} ({k}, user_id) VALUES ('{v}', 77)"); ok(f'{t}: to isté môže mať aj druhý hráč', sql(f"SELECT COUNT(*) FROM {t} WHERE {k} = '{v}'") == '2'); sql(f'DELETE FROM {t} WHERE user_id = 77')
     ok('nové tabuľky sú založené', set(cista) <= set(po), sorted(set(cista) - set(stara))); ok('stĺpce a indexy sú ako pri čistej inštalácii', all(po.get(t) == cista[t] for t in cista), [(t, sorted(set(cista[t]) ^ set(po.get(t, [])))) for t in cista if po.get(t) != cista[t]])
     ok('peniaze hráčov ostali', sql('SELECT user_id, peniaze FROM wp_mytn_profil') == pen and '50000' in pen or '150000' in pen, pen); f('wp-login.php'); f('wp-login.php', dict(log='spravca', pwd='skuska', testcookie=1)); s, h = f('wp-admin/admin.php?page=my-trains')
     L = sorted(set(re.findall(r'page=(my-trains[\w-]*)', h))); Z = []; print('      stránky administrácie:', len(L))
