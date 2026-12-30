@@ -25,6 +25,7 @@ const MYTN_TB_MAX = 12; // pri toľkých bodoch sa preukaz pozastaví, viac ich 
 const MYTN_TB_PO  = 6; // toľko ich ostane po pozastavení
 const MYTN_TB_STOP = 86400000; // ms, na ako dlho sa preukaz pozastaví
 const MYTN_TB_KM  = 100; // jeden bod zmizne za toľko km v dokončených misiách bez zavinenej nehody
+const MYTN_TB_SPOLU = 60000; // ms, tresty tak blízko po sebe sú jedna nehoda (vlak zrazí človeka a hneď narazí do vlaku): body platia len za ten prísnejší
 const MYTN_TB_CAS = 604800000; // a jeden za toľko ms bez zavinenej nehody
 const MYTN_TB_SMIE = array( 'osobak', 'servis' ); // čo smie viesť hráč s pozastaveným preukazom, rovnako v src/misie.js
 
@@ -41,14 +42,14 @@ function mytn_tresty( $uid, $km, $now = 0 ) {
 	$t   = (int) $s['t'];
 	if ( $s['s'] > $now ) {
 		$o['s'] = (int) $s['s'];
-		return $o;
+		return mytn_rv_stav( $uid, $o, $now );
 	}
 	if ( $s['s'] ) {
-		$o['b'] = MYTN_TB_PO;
+		$o['b'] = min( MYTN_TB_PO, $o['b'] ); // správca mohol body medzitým ubrať
 		$t      = (int) $s['s'];
 	}
 	$o['b'] = max( 0, $o['b'] - (int) floor( max( 0, $now - $t ) / MYTN_TB_CAS ) - (int) floor( max( 0, $km - (int) $s['k'] ) / MYTN_TB_KM ) );
-	return $o;
+	return mytn_rv_stav( $uid, $o, $now );
 }
 
 /** Strhne peniaze a XP, nikdy nie pod nulu. Oprávnenia, ktoré hráč dovtedy získal, si predtým zapamätá. */
@@ -62,14 +63,15 @@ function mytn_strhni( $uid, $eur, $xp ) {
 			$s['o'][] = $q['id'];
 		}
 	}
-	update_user_meta( $uid, 'mytn_tresty', wp_json_encode( $s ) );
+	update_user_meta( $uid, 'mytn_tresty', wp_slash( wp_json_encode( $s ) ) );
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET peniaze = GREATEST(0, peniaze - %d), xp = IF(xp > %d, xp - %d, 0) WHERE user_id = %d", $eur, $xp, $xp, $uid ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Potrestá vinníka: $co = koho alebo čo zrazil, $hav = číslo havárie vlakov. Vráti pokutu, XP, trestné body s dôvodmi a stav po treste. */
 function mytn_potrestaj( $uid, $co, $utek, $stoj, $now, $hav = 0 ) {
 	global $wpdb;
-	$d = array( array( 'nehoda', MYTN_TRESTY[ $co ] ) );
+	$n = mytn_rv_nast();
+	$d = array( array( 'nehoda', 'posun' === $co ? array( $n['peur'], $n['pxp'], $n['pb'] ) : MYTN_TRESTY[ $co ] ) );
 	if ( $utek ) {
 		$d[] = array( 'útek z miesta', MYTN_TRESTY['utek'] );
 	}
@@ -84,16 +86,22 @@ function mytn_potrestaj( $uid, $co, $utek, $stoj, $now, $hav = 0 ) {
 	mytn_strhni( $uid, $sum( 0 ), $sum( 1 ) );
 	$km  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT km FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$s   = mytn_tresty_stav( $uid );
-	$b   = min( MYTN_TB_MAX, mytn_tresty( $uid, $km, $now )['b'] + $sum( 2 ) );
-	$s   = array( 'b' => $b, 't' => $now, 'k' => $km, 's' => $b >= MYTN_TB_MAX ? $now + MYTN_TB_STOP : 0, 'e' => $s['e'] + $sum( 0 ), 'z' => $s['z'] + ( 'vlak' === $co ? 1 : 0 ) ) + $s;
-	$r   = array( 'peniaze' => $sum( 0 ), 'xp' => $sum( 1 ), 'utek' => $utek ? MYTN_TRESTY['utek'][0] : 0, 'tb' => array( 'n' => $sum( 2 ), 'd' => array_map( function ( $q ) {
+	$ist = $now - (int) ( $s['nt'] ?? 0 ) < MYTN_TB_SPOLU; // tá istá nehoda, za ktorú už body má
+	$uz  = $ist ? (int) $s['np'] : 0;
+	$tb  = max( 0, $sum( 2 ) - $uz );
+	$b   = min( MYTN_TB_MAX, mytn_tresty( $uid, $km, $now )['b'] + $tb );
+	$poz = $s['s'] > $now ? (int) $s['s'] : 0;
+	$nove = $tb && $b >= MYTN_TB_MAX && ! ( $ist && $poz ) && ! mytn_rv_vynimka( mytn_rv( $uid ), $now ); // preukaz sa pozastaví teraz
+	$s   = array( 'b' => $b, 't' => $now, 'k' => $km, 's' => $nove ? $now + MYTN_TB_STOP : $poz, 'nt' => $ist ? (int) $s['nt'] : $now, 'np' => $uz + $tb, 'e' => $s['e'] + $sum( 0 ), 'z' => $s['z'] + ( 'vlak' === $co ? 1 : 0 ) ) + $s;
+	$r   = array( 'peniaze' => $sum( 0 ), 'xp' => $sum( 1 ), 'utek' => $utek ? MYTN_TRESTY['utek'][0] : 0, 'tb' => array( 'n' => $tb, 'd' => $uz ? array() : array_map( function ( $q ) {
 		return array( $q[0], $q[1][2] );
-	}, $d ), 'b' => $b, 's' => $s['s'] ) );
+	}, $d ), 'b' => $b, 's' => mytn_rv_vynimka( mytn_rv( $uid ), $now ) ? 0 : $s['s'] ) );
 	if ( $hav ) {
 		$s['h'] = $hav;
 		$s['r'] = $r;
 	}
-	update_user_meta( $uid, 'mytn_tresty', wp_json_encode( $s ) );
+	update_user_meta( $uid, 'mytn_tresty', wp_slash( wp_json_encode( $s ) ) );
+	mytn_rv_po_treste( $uid, $co, $r, $nove, $now );
 	return $r;
 }
 

@@ -20,6 +20,7 @@ function posun_cas( $ms, $km = 0 ) { // ako keby od trestu prešiel čas a km
 	global $META, $wpdb;
 	$s = json_decode( $META[1]['mytn_tresty'], true );
 	$s['t'] -= $ms;
+	$s['nt'] -= $ms;
 	$s['s'] = $s['s'] ? $s['s'] - $ms : 0;
 	$META[1]['mytn_tresty'] = json_encode( $s );
 	$wpdb->query( "UPDATE wp_mytn_profil SET km = km + $km" );
@@ -56,7 +57,11 @@ $r = rest( array( 'akcia' => 'vysetri', 'havaria' => $id ) );
 over( 'zrážka vlakov po Stoj', array( 10000, 800, 8, 90000, 4200, 8, 1 ), array( $r['trest']['peniaze'], $r['trest']['xp'], $r['trest']['tb']['n'], $r['profil']['peniaze'], $r['profil']['xp'], $r['profil']['tresty']['b'], $r['profil']['zavinene'] ) );
 $r = rest( array( 'akcia' => 'vysetri', 'havaria' => $id ) );
 over( 'druhé načítanie nestrhne znova', array( 8, 90000 ), array( $r['trest']['tb']['n'], $r['profil']['peniaze'] ) );
+// tá istá nehoda: vlak zrazil človeka a hneď narazil do vlaku
+$r = zraz( 'clovek', 0, 0 );
+over( 'druhý trest do minúty body nepridá, peniaze áno', array( 0, 8, 8000 ), array( $r['tb']['n'], $r['tb']['b'], $r['peniaze'] ) );
 // 12 bodov
+posun_cas( 61000 );
 $r = zraz( 'autobus', 0, 0 );
 over( 'preukaz pozastavený, najviac 12 bodov', array( 12, true ), array( $r['tb']['b'], abs( $r['tb']['s'] - $teraz() - 86400000 ) < 5000 ) );
 $st = mytn_stanice_siet();
