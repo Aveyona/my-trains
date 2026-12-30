@@ -25,6 +25,7 @@ require_once MYTN_DIR . 'includes/garaz.php';
 require_once MYTN_DIR . 'includes/pozemky.php'; // vlastné depá hráčov
 require_once MYTN_DIR . 'includes/podiely.php'; // podiely hráčov v staniciach
 require_once MYTN_DIR . 'includes/sypky.php'; // obilné silá hráčov
+require_once MYTN_DIR . 'includes/farmy.php'; // farmy a misie proti nákaze
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';

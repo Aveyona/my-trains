@@ -391,7 +391,7 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 	if ( mytn_profil( $uid )['uroven'] < $m['uroven'] ) {
 		return $zl( 'Táto misia je od úrovne ' . $m['uroven'] . '.' );
 	}
-	$pre = mytn_karci_preco( $uid, $id );
+	$pre = (string) apply_filters( 'mytn_misia_preco', mytn_karci_preco( $uid, $id ), $uid, (string) $id );
 	if ( $pre ) {
 		return $zl( $pre );
 	}
@@ -422,8 +422,8 @@ function mytn_misie_cfg() {
 	$h = mytn_hlavne_hotove( get_current_user_id() );
 	$l = array();
 	foreach ( $o['hlavne'] as $k => $m ) {
-		if ( ! empty( $m['zap'] ) && '' === mytn_karci_preco( get_current_user_id(), (string) $k ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
-			$l[] = array( 'id' => (string) $k ) + $m;
+		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', mytn_karci_preco( get_current_user_id(), (string) $k ), get_current_user_id(), (string) $k ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
+			$l[] = array( 'id' => (string) $k, 'eur' => (int) apply_filters( 'mytn_misia_eur', (int) $m['eur'], get_current_user_id(), (string) $k ) ) + $m;
 		}
 	}
 	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ) );

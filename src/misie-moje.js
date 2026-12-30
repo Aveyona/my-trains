@@ -24,6 +24,8 @@ export function nastavMisie(cfg) {
   }
   for (const m of HLAVNE) for (const x of [m, ...(m.var || [])]) if (x.bocne) x.bocne = x.bocne.filter((k) => !ZRUSENE.has(k));
 }
+/** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
+export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** misia sa práve splnila: jednorazová a denná zmizne z ponuky */
 export const splnena = (id) => { HLAVNE = HLAVNE.filter((m) => m.id !== id || m.opak === 'vzdy'); };
 

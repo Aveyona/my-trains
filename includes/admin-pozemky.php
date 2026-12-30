@@ -145,6 +145,7 @@ function mytn_admin_pozemky() {
 		</form>
 		<?php mytn_admin_podiely(); ?>
 		<?php mytn_admin_sypky(); ?>
+		<?php mytn_admin_farmy(); ?>
 	</div>
 	<?php
 }
