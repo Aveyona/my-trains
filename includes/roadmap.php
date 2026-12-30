@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.588.0', '30. 12. 2026', 'Veľké kameňolomy majú skutočnú veľkosť, okolo nich je les alebo lúka (Strečno a ďalších 65). Haly od Liptovského Mikuláša po Poprad majú zameranú výšku a správnu strechu. Okolie stanice sa po výpadku hostingu načíta znova. Návestidlá podľa predpisu Ž 1: biely stožiar autobloku, pásy, rebrík a správny počet svetiel, červená svieti aj na susedných koľajach. Tabule pred predzvesťou. Stožiare a ramená trolejí zvlášť pre 3 kV a 25 kV. Značky, stožiare a návestidlá už nestoja v sebe. Pri trati pracuje deväť druhov čiat: opravujú trolej, zvárajú, podbíjajú, merajú, v zime odhadzujú sneh. Vzdialené stromy už nemajú tmavé bodky na okrajoch. Živý 3D pohľad na vybraný vlak alebo stanicu v mape hráčov aj na pulte výpravcu, dá sa zväčšiť na celú hru a zmeniť jeho kvalitu.' ),
 		array( '0.587.0', '30. 12. 2026', 'Keď server pri štarte odmietne súbor hry, hra ho stiahne znova, inak ukáže tlačidlo Skúsiť znova. Rušeň 731 Špageta má nový pult podľa skutočných fotiek, dĺžka a rozstup podvozkov sú podľa typového výkresu.' ),
 		array( '0.586.0', '30. 12. 2026', 'Mapa hráčov je samostatná obrazovka: reliéf Slovenska, celá trasa vybraného vlaku, grafikon tratí a kto riadi premávku.' ),
 		array( '0.585.0', '30. 12. 2026', 'Hmla leží v dolinách a nad riekou, ráno z nej vyčnievajú kopce.' ),

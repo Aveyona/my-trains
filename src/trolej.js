@@ -1,5 +1,5 @@
 // Trolejové vedenie: drôty, stožiare, brány nad viacerými koľajami, kotvenie na konci drôtu, lampy a osvetľovacie veže pri koľajach.
-// Podklady: typ JŽ (stupňovitý rúrkový stožiar so stúpačkami a oblúkovým výložníkom), priehradový stožiar, osvetľovací stožiar s košom.
+// Podklady: vedenie typu J a S (elzel.cz), stožiare D, T a BP, lampy typ JŽ (stupňovitý rúrkový stožiar so stúpačkami a oblúkovým výložníkom), priehradový stožiar, osvetľovací stožiar s košom.
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { hash2 } from './nature.js';
@@ -14,15 +14,30 @@ function mreza(b, x, z, y0, y1, s0, s1, c, dl = 0.62, r = 0.022) {
 }
 const patka = (b, w = 0.8) => b.box(0, -0.7, 0, w, 1.3, w, BET).box(0, -0.03, 0, w + 0.06, 0.05, w + 0.06, 0xb0aca2);
 const pruhy = (b, r) => { for (let i = 0; i < 6; i++) b.box(0, 0.15 + i * 0.28, 0, r, 0.28, r, i % 2 ? 0x1b1c1d : 0xe2bd1f); };
-/** izolátor od A smerom k B: 3 kV krátky hnedý, 25 kV dlhší sivý s tanierikmi */
-export const izolator = (b, A, B, sys = 1) => { if (sys === 1) return b.rod(A, B, 0.055, IZ, 8); const d = B.map((v, i) => v - A[i]), L = Math.hypot(...d), n = d.map((v) => v / L), P = (t) => A.map((v, i) => v + n[i] * t), D = 0.66; b.rod(A, P(D), 0.035, 0x6f6a66, 7); for (let i = 0; i < 6; i++) b.rod(P(0.07 + i * 0.1), P(0.1 + i * 0.1), 0.085, 0x8b8782, 10); return b; };
-/** výložník k troleji; koľaj je v smere -x */
-const vyloznik = (b, x = 0, sys = 1) => { b.rod([x - 0.1, YN, 0], [-3.05, YN, 0], 0.028, OC).rod([x - 0.1, 5.95, 0], [-3.05, 6.92, 0], 0.024, OC).rod([-1.55, 6.42, 0], [-2.7, 5.78, 0], 0.018, OC).rod([-2.7, 5.78, 0], [-3.1, 5.53, 0], 0.014, OC); izolator(b, [x - 0.2, YN, 0], [x - 0.55, YN, 0], sys); izolator(b, [x - 0.2, 5.98, 0], [x - 0.5, 6.08, 0], sys); return b; };
+/** izolátor od A smerom k B: 3 kV krátky hnedý, 25 kV dlhší sivý, oba s tanierikmi */
+export const izolator = (b, A, B, sys = 1) => { const d = B.map((v, i) => v - A[i]), L = Math.hypot(...d), n = d.map((v) => v / L), P = (t) => A.map((v, i) => v + n[i] * t), [D, N, r, R, c] = sys === 1 ? [0.36, 3, 0.04, 0.078, IZ] : [0.66, 5, 0.034, 0.085, 0x8b8782]; b.rod(A, P(D), r, sys === 1 ? 0x5a2519 : 0x6f6a66, 6); for (let i = 0; i < N; i++) { const t = 0.07 + i * (D - 0.14) / (N - 0.6); b.rod(P(t), P(t + 0.035), R, c, 8); } return b; };
+/** otočná konzola k troleji podľa zostavy J: ťahadlo k nosnému lanu, šikmá rúrka, prídržná rúrka a prehnutý bočný držiak; koľaj je v smere -x */
+const vyloznik = (b, x = 0, sys = 1) => {
+  const N = [-3.1, YN, 0], D = [x - 0.12, 5.72, 0], q = (t) => D.map((v, i) => v + (N[i] - v) * t);
+  b.rod([x - 0.1, 7.22, 0], [-3.02, YN + 0.1, 0], 0.013, OC, 5).rod(D, q(1.02), 0.03, OC, 7).rod(q(0.24), [-3.75, 5.98, 0], 0.021, OC, 6).rod([-3.62, 5.99, 0], q(0.985), 0.006, OC2, 3); // ťahadlo, šikmá a prídržná rúrka, záves jej konca
+  b.rod([-2.05, 5.97, 0], [-2.05, 5.82, 0], 0.014, OC, 4).rod([-2.05, 5.83, 0], [-2.75, 5.73, 0], 0.012, OC, 4).rod([-2.75, 5.73, 0], [-3.12, YT + 0.02, 0], 0.012, OC, 4).box(-3.13, YT + 0.02, 0, 0.05, 0.05, 0.07, 0x8a6a4a).box(-3.1, YN, 0, 0.07, 0.09, 0.1, OC2); // bočný držiak a svorky
+  for (const y of [7.22, 5.72]) b.box(x - 0.08, y, 0, 0.1, 0.13, 0.2, OC2); izolator(b, [x - 0.14, 7.21, 0], [x - 1.4, 7.16, 0], sys); izolator(b, q(0.02), q(0.4), sys); return b;
+};
+/** číslo stožiara a výstraha na stožiari, uzemňovací vodič ku koľajnici */
+const stitky = (b, w) => b.box(-w - 0.008, 1.75, 0, 0.012, 0.2, 0.15, 0xf1f1ec).box(-w - 0.016, 1.75, 0, 0.006, 0.1, 0.09, 0x1b1c1d).box(-w - 0.008, 2.05, 0, 0.012, 0.17, 0.12, 0xe2bd1f).box(-w - 0.016, 2.05, 0, 0.006, 0.11, 0.025, 0xc4261d);
+/** stožiar na širej trati: 3 kV dva zvarené profily U so spojkami (typ D), 25 kV odstupňovaná rúra (typ T); most = konzola na boku mosta */
+export function stoziarTrate(sys = 1, most = false) {
+  const b = new Builder(), H = 7.75; if (sys === 1) { const s0 = 0.17, s1 = 0.1; for (const e of [-1, 1]) for (const x of [-0.062, 0.062]) b.rod([x, -0.6, e * s0], [x, H, e * s1], 0.03, OC2, 4); for (const e of [-1, 1]) b.quad([-0.07 * e, -0.6, e * s0], [0.07 * e, -0.6, e * s0], [0.07 * e, H, e * s1], [-0.07 * e, H, e * s1], OC); for (let i = 0; i < 10; i++) { const y = 0.25 + i * 0.8, s = s0 + (s1 - s0) * (y + 0.6) / (H + 0.6); for (const x of [-0.075, 0.075]) b.box(x, y, 0, 0.012, 0.2, s * 2, OC2); } b.box(0, H, 0, 0.2, 0.03, 0.26, OC2); stitky(b, 0.082); }
+  else { b.rod([0, -0.6, 0], [0, 3.1, 0], 0.122, OC, 12).rod([0, 3.1, 0], [0, 3.22, 0], 0.112, OC2, 12).rod([0, 3.2, 0], [0, 5.9, 0], 0.1, OC, 10).rod([0, 5.9, 0], [0, 6.0, 0], 0.09, OC2, 10).rod([0, 5.98, 0], [0, H, 0], 0.08, OC, 10).rod([0, H, 0], [0, H + 0.04, 0], 0.09, OC2, 10); stitky(b, 0.122); }
+  if (most) { for (const y of [-0.2, -0.52]) b.box(-0.35, y, 0, 0.62, 0.09, 0.3, 0x6f777b); b.box(-0.635, -0.36, 0, 0.04, 0.5, 0.42, 0x6f777b); for (const z of [-0.13, 0.13]) b.rod([-0.62, -0.24, z], [-0.1, -0.5, z], 0.022, 0x6f777b, 4); } // na moste bez betónovej pätky
+  else b.box(0, -0.55, 0, 0.72, 0.6, 0.72, BET).box(0, -0.22, 0, 0.5, 0.08, 0.5, 0xb0aca2).rod([-0.1, -0.16, 0.05], [-2.42, -0.2, 0.05], 0.011, 0x2a2826, 3);
+  return vyloznik(b, 0, sys).build();
+}
 const zdiel = (g) => { g.userData.spol = 1; return g; };
 
 /** modely, ktoré sa kreslia opakovane; [názov, tvar] */
 const TVARY = {
-  mreza(sys = 1) { const b = new Builder(); patka(b, 0.86); mreza(b, 0, 0, -0.05, 8.1, 0.27, 0.15, OC2); b.box(0, 8.12, 0, 0.4, 0.05, 0.4, OC); vyloznik(b, 0, sys); return b; },
+  mreza(sys = 1) { const b = new Builder(); patka(b, 0.86); stitky(b, 0.27); mreza(b, 0, 0, -0.05, 8.1, 0.27, 0.15, OC2); b.box(0, 8.12, 0, 0.4, 0.05, 0.4, OC); vyloznik(b, 0, sys); return b; },
   mreza2() { return TVARY.mreza(2); },
   kotva() { const b = new Builder(); patka(b, 1.1); mreza(b, 0, 0, -0.05, 7.6, 0.36, 0.2, OC2); b.box(0, 7.62, 0, 0.5, 0.06, 0.5, OC); // kladka a stĺpec závaží
     b.rod([-0.36, 6.7, 0.5], [0.36, 6.7, 0.5], 0.03, OC).rod([0, 6.7, 0.42], [0, 6.7, 0.58], 0.26, 0x55595b, 14).rod([0, 6.7, 0.5], [0, 3.1, 0.5], 0.014, 0x2a2826, 4); for (let i = 0; i < 9; i++) b.rod([0, 1.5 + i * 0.18, 0.5], [0, 1.65 + i * 0.18, 0.5], 0.17, i % 2 ? 0x8f8b84 : 0x9c988f, 10); return b; },
@@ -54,6 +69,7 @@ export function* trolej(W, b, runs, G, ox, oz, klic, kluc = klic) {
   const cmost = (X, Z, y, r) => { let o = null; for (const M of W.land && W.land.mosty ? W.land.mosty.pri(X, Z) : []) { if (!M.Y || X < M.x0 || X > M.x1 || Z < M.z0 || Z > M.z1) continue; const e = W.land.mosty.bod(M, X, Z), d = Math.max(0, e[0] - M.w / 2 - 0.5, -e[2], e[2] - M.L); if (d > r || e[1] < y + 3) continue; if (!o || d < o[0] || (d === o[0] && e[1] - M.th < o[1])) o = [d, e[1] - M.th, e[1]]; } return o; };
   /** násyp nájazdu alebo mostovka: tu stožiar stáť nemôže */
   const podM = (X, Z, y) => cmost(X, Z, y, 2.5) !== null || (W.land && W.land.mosty ? W.land.mosty.pri(X, Z) : []).some((M) => { if (!M.Y || X < M.x0 || X > M.x1 || Z < M.z0 || Z > M.z1) return false; const e = W.land.mosty.bod(M, X, Z); return e[0] < M.w / 2 + 1.5 && e[1] > y + 1; });
+  const naNav = (X, Z, r = 1.3) => !!W.navPri && W.navPri(X, Z, r).length > 0; // stožiar nestojí v návestidle
   /** najbližší už postavený stožiar, brána alebo lampa bližšie než r; dva stožiare nesmú stáť cez seba */
   const stlp = (X, Z, y, r) => { let o = null; for (const q of W.stlpy) { const dx = q.x - X, dz = q.z - Z; if (Math.abs(dx) > r || Math.abs(dz) > r || Math.abs(q.y - y) > 5) continue; const d = Math.hypot(dx, dz); if (d < r && W.domMapa(q.x, q.z, 0.1) !== true) { r = d; o = q; } } return o; }, zapis = (X, Z, y, br = 0) => W.stlpy.push({ x: X, z: Z, y, br, klic, kluc });
   /** záves troleja pod nosníkom vo výške yb na mieste, kde ho križuje elektrifikovaná koľaj */
@@ -67,7 +83,7 @@ export function* trolej(W, b, runs, G, ox, oz, klic, kluc = klic) {
     for (const q of W.brany) { const dx = p.x - q.x, dz = p.z - q.z, u = dx * q.rx + dz * q.rz; if (Math.abs(dz * q.rx - dx * q.rz) < 32 && u > q.a - 1 && u < q.c + 1) return; }
     const N = {}, SP2 = {}, nast = W.blocked(p.x, p.z, 50), naNast = (X, Z) => nast && nast(X, Z, 0.45); let NN = 0; for (const [m, vedla] of [[2.5, 1], [2.2, 1], [2.05, 1], [2.5, 0], [2.2, 0], [2, 0]]) { // najprv miesto vedľa nástupišťa; keď je len na jednej strane, stačí konzola, na nástupišti stĺp stojí len v krajnom prípade
       if (!vedla && !NN) { NN = 1; const o = N[1] || N[-1]; if (o && o <= 14 && nast) break; }
-      for (const sd of [1, -1]) for (let o = 2.4; o < 46 && !N[sd]; o += 0.25) { const X = p.x + rx * o * sd, Z = p.z + rz * o * sd; if (dom(X, Z, vedla && m < 2.3 ? 0.12 : 0.3)) break; if (net.near(X, Z, 4) >= m && !(vedla && naNast(X, Z)) && !podM(X, Z, y)) { const q = stlp(X, Z, y, 2.4); if (q && !(q.br && Math.abs(q.y - y) < 1.2)) continue; N[sd] = o; SP2[sd] = q; } } if (N[1] && N[-1]) break; }
+      for (const sd of [1, -1]) for (let o = 2.4; o < 46 && !N[sd]; o += 0.25) { const X = p.x + rx * o * sd, Z = p.z + rz * o * sd; if (dom(X, Z, vedla && m < 2.3 ? 0.12 : 0.3)) break; if (net.near(X, Z, 4) >= m && !(vedla && naNast(X, Z)) && !podM(X, Z, y) && !naNav(X, Z, 1.1)) { const q = stlp(X, Z, y, 2.4); if (q && !(q.br && Math.abs(q.y - y) < 1.2)) continue; N[sd] = o; SP2[sd] = q; } } if (N[1] && N[-1]) break; }
     if (!N[1] && !N[-1]) return; if ((!N[1] || !N[-1]) && (N[1] || N[-1]) > 22) return; const kde = (sd) => (SP2[sd] ? [SP2[sd].x, SP2[sd].z] : [p.x + rx * sd * (N[sd] || 1.2), p.z + rz * sd * (N[sd] || 1.2)]), A = kde(-1), D = kde(1), L = Math.hypot(D[0] - A[0], D[1] - A[1]); if (L < 2 || (SP2[1] && SP2[1] === SP2[-1])) return;
     const sx = (D[0] - A[0]) / L, sz = (D[1] - A[1]) / L; for (let i = 0; i <= 8; i++) { const X = A[0] + sx * L * i / 8, Z = A[1] + sz * L * i / 8; if (net.nad(X, Z, y, 3.5) !== null || cmost(X, Z, y, 1)) return; } // nosník by prechádzal mostom
     { const q = N[-1] ? A : D; if (W.obj('stoziar', q[0], q[1], y - 0.6, 0.7, 8.6)) return; }
@@ -77,11 +93,11 @@ export function* trolej(W, b, runs, G, ox, oz, klic, kluc = klic) {
     if (L > 20 && hash2(Math.round(p.x), Math.round(p.z)) % 6 === 0) for (const [q, f] of [[N[1] && D, 1], [N[-1] && A, -1]]) { if (!q) continue; const X = q[0] + sx * 2.6 * f, Z = q[1] + sz * 2.6 * f; if (net.near(X, Z, 5) < 2.7 || dom(X, Z, 1) || podM(X, Z, y) || stlp(X, Z, y, 2)) continue; const bl = W.blocked(X, Z, 4); if (bl && bl(X, Z, 0.4)) continue; const r = Math.atan2(-sz * f, sx * f); if (!W.obj('stoziar', X, Z, y - 0.6, 0.9, 17)) { zapis(X, Z, y); daj('veza', X, Z, r, y); for (const e of [-1.15, 0, 1.15]) W.SL.push([X - ox + sz * e, y + 16.25, Z - oz - sx * e]); W.LA.push([X - ox, y + 16.2, Z - oz, y - 0.17]); } break; }
   };
   /** výložník z už postaveného stožiara k ďalšej koľaji */
-  const rameno = (q, A, sys) => { const X = A.x + A.rx * A.zz, Z = A.z + A.rz * A.zz, P = (t, h) => rel(q.x + (X - q.x) * t, A.y + h, q.z + (Z - q.z) * t); b.rod(P(0, YN), P(1, YN), 0.028, OC, 5).rod(P(0, 5.95), P(1, YN), 0.024, OC, 5).rod(P(0.5, 6.42), P(0.9, 5.78), 0.018, OC, 4).rod(P(0.9, 5.78), P(1, 5.53), 0.014, OC, 4); izolator(b, P(0.06, YN), P(0.18, YN), sys); };
+  const rameno = (q, A, sys) => { const X = A.x + A.rx * A.zz, Z = A.z + A.rz * A.zz, P = (t, h) => rel(q.x + (X - q.x) * t, A.y + h, q.z + (Z - q.z) * t); b.rod(P(0, 7.22), P(1, YN + 0.1), 0.013, OC, 5).rod(P(0, 5.72), P(1, YN), 0.03, OC, 6).rod(P(0.24, 6.02), P(1.18, 5.98), 0.021, OC, 5).rod(P(0.65, 5.83), P(0.88, 5.73), 0.012, OC, 4).rod(P(0.65, 5.98), P(0.65, 5.82), 0.014, OC, 4).rod(P(0.88, 5.73), P(1, 5.53), 0.012, OC, 4); izolator(b, P(0.04, 7.21), P(0.3, 7.16), sys); izolator(b, P(0.04, 5.77), P(0.3, 6.09), sys); };
   /** koniec drôtu: kotevný stožiar za koncom koľaje alebo vedľa nej */
   const kotva = (r, e, k1) => {
     const s = k1 ? e.len : 0, p = net.at(r.e, s), f = k1 ? 1 : -1, tx = p.tx * f, tz = p.tz * f, y = net.y(r.e, s), slepa = !net.links.has(r.e * 2 + (k1 ? 1 : 0));
-    for (const m of [2.5, 2.1]) for (const [d, o] of [...(slepa ? [[6, 0], [4.5, 0], [8, 0], [11, 0]] : []), [20, 3.2], [20, -3.2], [12, 3.2], [12, -3.2], [6, 3.3], [6, -3.3], [26, 5], [26, -5], [1, 3.3], [1, -3.3], [16, 7], [16, -7], [-8, 3.3], [-8, -3.3], [10, 10], [10, -10], [35, 3.2], [35, -3.2], [30, 8], [30, -8], [14, 14], [14, -14], [0, 18], [0, -18], [28, 0], [40, 0]]) { const X = p.x + tx * d - tz * o, Z = p.z + tz * d + tx * o; if (net.near(X, Z, 5) < m || dom(X, Z, 0.5)) continue; const bl = W.blocked(X, Z, 4); if ((bl && bl(X, Z, 0.1)) || podM(X, Z, y) || stlp(X, Z, y, 1.8) || [0.2, 0.4, 0.6, 0.8].some((t) => podM(p.x + (X - p.x) * t, p.z + (Z - p.z) * t, y))) continue; /* ani drôt ku kotve nejde cez most */ if (W.obj('stoziar', X, Z, y - 0.6, 0.8, 8.2)) return; zapis(X, Z, y);
+    for (const m of [2.5, 2.1]) for (const [d, o] of [...(slepa ? [[6, 0], [4.5, 0], [8, 0], [11, 0]] : []), [20, 3.2], [20, -3.2], [12, 3.2], [12, -3.2], [6, 3.3], [6, -3.3], [26, 5], [26, -5], [1, 3.3], [1, -3.3], [16, 7], [16, -7], [-8, 3.3], [-8, -3.3], [10, 10], [10, -10], [35, 3.2], [35, -3.2], [30, 8], [30, -8], [14, 14], [14, -14], [0, 18], [0, -18], [28, 0], [40, 0]]) { const X = p.x + tx * d - tz * o, Z = p.z + tz * d + tx * o; if (net.near(X, Z, 5) < m || dom(X, Z, 0.5)) continue; const bl = W.blocked(X, Z, 4); if ((bl && bl(X, Z, 0.1)) || podM(X, Z, y) || naNav(X, Z) || stlp(X, Z, y, 1.8) || [0.2, 0.4, 0.6, 0.8].some((t) => podM(p.x + (X - p.x) * t, p.z + (Z - p.z) * t, y))) continue; /* ani drôt ku kotve nejde cez most */ if (W.obj('stoziar', X, Z, y - 0.6, 0.8, 8.2)) return; zapis(X, Z, y);
       daj('kotva', X, Z, Math.atan2(-(p.z - Z), p.x - X) + Math.PI, y); const Y = [[YT, 6.1], [YN, 6.75]]; for (const [a, c] of Y) { const m = [(p.x + X) / 2, y + (a + c) / 2, (p.z + Z) / 2]; drot(rel(p.x, y + a, p.z), rel(...m)); drot(rel(...m), rel(X, y + c, Z)); const q = 0.9 / Math.max(1.2, Math.hypot(X - p.x, Z - p.z)); b.rod(rel(X + (p.x - X) * q, y + c, Z + (p.z - Z) * q), rel(X + (p.x - X) * q * 0.55, y + c, Z + (p.z - Z) * q * 0.55), 0.06, IZ, 7); } return; }
     if (W.vrstvy) (W.bezKotvy || (W.bezKotvy = [])).push([p.x, p.z]);
   };
@@ -89,7 +105,7 @@ export function* trolej(W, b, runs, G, ox, oz, klic, kluc = klic) {
   for (const r of runs) {
     const e = net.edges[r.e], [n, h] = pole(e), S = (k) => net.zc(r.e, k * h), s0 = r.pts[0][2], s1 = r.pts[r.pts.length - 1][2], el = elek(net, e);
     const sup = (k) => { const p = net.at(r.e, S(k)), zz = k === 0 || k === n ? 0 : (k % 2 ? 0.2 : -0.2); return { x: p.x, z: p.z, rx: -p.tz, rz: p.tx, zz, y: net.y(r.e, S(k)) }; }, tun = (s) => e.tu.some((q) => s > q[0] - 1 && s < q[1] + 1), strany = r.e % 2 ? [1, -1] : [-1, 1];
-    let sused = null; const volne = (A, o) => { sused = null; for (const sd of strany) { const X = A.x + A.rx * o * sd, Z = A.z + A.rz * o * sd; if (net.near(X, Z, 6) < 2.45 || net.nad(X, Z, A.y, 5) !== null) continue; const bl = W.blocked(X, Z, 4); if ((bl && bl(X, Z, -0.3)) || dom(X, Z, 0.1) || podM(X, Z, A.y)) continue; const q = stlp(X, Z, A.y, 1.7); if (q) { sused = sused || q; continue; } return [X, Z, sd]; } return null; };
+    let sused = null; const volne = (A, o) => { sused = null; for (const sd of strany) { const X = A.x + A.rx * o * sd, Z = A.z + A.rz * o * sd; if (net.near(X, Z, 6) < 2.45 || net.nad(X, Z, A.y, 5) !== null) continue; const bl = W.blocked(X, Z, 4); if ((bl && bl(X, Z, -0.3)) || dom(X, Z, 0.1) || podM(X, Z, A.y) || naNav(X, Z)) continue; const q = stlp(X, Z, A.y, 1.7); if (q) { sused = sused || q; continue; } return [X, Z, sd]; } return null; };
     const stoziar = (k) => { const A = sup(k); if (tun(S(k)) || cmost(A.x, A.z, A.y, 2.5)) return; /* pod cestným mostom stožiar nie je, drôt drží zo stožiarov pred ním a za ním */ const vis = strop(A.x, A.z, 1);
       if (vis) { const X = A.x + A.rx * A.zz, Z = A.z + A.rz * A.zz; if (vis.y > A.y + YN) b.rod(rel(X, vis.y, Z), rel(X, A.y + YN, Z), 0.03, OC2, 4).rod(rel(X, vis.y, Z), rel(X, vis.y - 0.25, Z), 0.08, IZ, 7).rod(rel(X + A.rx * 0.8, vis.y, Z + A.rz * 0.8), rel(X, A.y + YT, Z), 0.022, OC2, 4); return; } const m = volne(A, 3.15); if (!m && sused) return rameno(sused, A, e.nap > 1 ? 2 : 1); if (!m) return brana(A, A.rx, A.rz, A.y); if (W.obj('stoziar', m[0], m[1], A.y - 0.6, 0.7, 8.2)) return; zapis(m[0], m[1], A.y); daj((net.naMoste(m[0], m[1], A.y) ? 'mastm' : st(A.x, A.z) ? 'mreza' : 'mast') + (e.nap > 1 ? '2' : ''), m[0], m[1], Math.atan2(-A.rz * m[2], A.rx * m[2]), A.y); };
     /** uzol: 0 = nič, 1 = stožiar kreslí táto hrana, 2 = drôt tu končí */
