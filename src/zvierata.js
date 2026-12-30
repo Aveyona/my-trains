@@ -62,7 +62,7 @@ export class Zvierata {
   update(cam, dt, hod, V = []) {
     if (!this.on || !this.net.raw || !this.land.t) return; dt = Math.min(dt, 0.1); const [D, N, d0, d1] = KVAL[this.kval] || KVAL.high, t = this.cas(); CAS.value = t % 5000; if ((this.tC -= dt) <= 0) { this.tC = 0.4; this.stvorce(cam, hod, D); }
     const X = Math.round(cam.x / 100) * 100, Z = Math.round(cam.z / 100) * 100, M = []; this.G.position.set(X, 0, Z);
-    for (const q of this.navyse && this.navyse.length ? this.L.concat(this.navyse) : this.L) {
+    for (const q of (this.navyse && this.navyse.length) || this.farma ? this.L.concat(this.navyse || [], this.farma || [] /* stádo zachránenej farmy, farmy.js */) : this.L) {
       const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > D) continue; if (q.riad) { M.push([d, q]); continue; } /* zver na trati, zver-trat.js */ const [v, m] = this.hrozba(q, V), srna = q.d === 'srnka';
       if (q.ut) { // útek do lesa
         q.tu += dt; if (q.tu < q.ut) { q.cg = 0; q.cw = q.cb = 0; q.ct = v ? Math.max(-1.1, Math.min(1.1, kratko(smer(v[0] - q.x, v[1] - q.z) - q.a))) : 0; } else { const s = Math.min(9.5, 3 + (q.tu - q.ut) * 6), c = smer(q.U[0] + (q.n - 0.5) * 0.5, q.U[1] + (nah(q.h, 31) - 0.5) * 0.5); q.a += kratko(c - q.a) * Math.min(1, dt * 5); q.x -= Math.sin(q.a) * s * dt; q.z -= Math.cos(q.a) * s * dt; q.pr = (q.pr || 0) + s * dt; q.cg = q.ct = q.cw = 0; q.cb = 1; q.f += dt * 13; if (q.pr > q.U[2] + 34) { q.prec = true; continue; } }
