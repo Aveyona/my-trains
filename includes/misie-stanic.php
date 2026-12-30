@@ -66,7 +66,7 @@ function mytn_misia_typ( $id ) {
 	return in_array( (string) $id, array_merge( ...array_values( array_column( MYTN_MISIE_PODIEL, 'id' ) ) ), true ) ? 'specialna' : 'zakladna';
 }
 
-/** Zoznam pre hru, jeden riadok na misiu: st, id, n, t, hraci, eur = [od, do] podľa obtiažnosti alebo null, pod = podmienka slovami, ok = hráč ju smie hrať, druh, kde, typ = 'specialna' pri misiách, ktoré treba odomknúť, inak 'zakladna', typ = 'zakladna' alebo 'specialna', hl = 1 pri misiách zo skupín stanice. */
+/** Zoznam pre hru, jeden riadok na misiu: st, id, n, t, hraci, eur = [od, do] podľa obtiažnosti alebo null, pod = podmienka slovami, ok = hráč ju smie hrať, druh, kde, typ = 'zakladna' alebo 'specialna', hl = 1 pri misiách zo skupín stanice. */
 function mytn_misie_stanic_cfg( $uid ) {
 	$o   = array();
 	$ma  = array();
@@ -78,7 +78,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 			$id   = (string) ( $m['id'] ?? '' );
 			$prec = (string) ( $m['pod'] ?? ( $s['pod'] ?? '' ) );
 			$prec = $ok && '' === $prec && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : $prec;
-			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => empty( $s['kto'] ) ? 'zakladna' : 'specialna', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1 );
+			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => $m['t'] ?? '', 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1 );
 			$ma[ $id ] = 1;
 		}
 	}
