@@ -6,13 +6,15 @@ import { dotyk } from './telefon.js';
 
 const med = (x, a, b) => Math.max(a, Math.min(b, x));
 /** stav kotla rušňa, ktorý hráč vedie: tlak v baroch, voda = vodoznak 0 až 1, ohen 0 až 1, uhlie a nadrz = zásoby 0 až 1, prik/nap = sekundy do konca prikladania a napájania, dvere = otvorenie dvierok */
-export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1, rucne: 0 /* 1 = kurič má voľno aj mimo náročnej, cvičenia v src/trenazer.js */, v: 0, sp: 1 };
+export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1, rucne: 0 /* 1 = kurič má voľno aj mimo náročnej, cvičenia v src/trenazer.js */, v: 0, sp: 1, druhy: 0 /* 1 = kuričom je druhý hráč (src/karci.js) */, slabo: 0, fero: 0 };
 /** zásoby podľa spec.para: true = rušeň 320.2, inak { drevo: 1 = kúri sa drevom, voda: m³, palivo: t, oblak: mierka dymu } */
 export const zasoby = () => { const p = PARA.sp; return { voda: p.voda || 5, palivo: p.palivo || 2, drevo: !!p.drevo, co: p.drevo ? 'drevo' : 'uhlie', coho: p.drevo ? 'dreva' : 'uhlia' }; };
 export const MAXT = 13;
-export function novaPara() { Object.assign(PARA, { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0 }); }
+export function novaPara() { Object.assign(PARA, { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, slabo: 0, fero: 0 }); }
 /** priloženie uhlia; vráti text, keď sa nedá */
 export function priloz() { const P = PARA, z = zasoby(); if (P.prik > 0) return `${z.drevo ? 'Drevo' : 'Uhlie'} sa práve prikladá.`; if (P.uhlie <= 0.001) return `Zásoba ${z.coho} je prázdna. Doplní sa, keď zastavíš v stanici.`; if (P.ohen > 0.92) return `V ohnisku je ${z.coho} dosť, ďalšie by oheň udusilo.`; P.prik = 5; return ''; }
+/** stav kotla pre kuriča, ktorým je druhý hráč: tlak v desatinách baru, oheň a drevo v stotinách a číslo misie kvôli postupu */
+export const kotolVon = (m) => ({ kot: [Math.round(PARA.tlak * 10), Math.round(PARA.ohen * 100), Math.round(PARA.uhlie * 100), +((/^hkarci(\d)$/.exec((m && !m.koniec && m.vl) || '') || [])[1] || 0)] });
 /** injektor doplní vodu z nádrže do kotla */
 export function napajaj() { const P = PARA; if (P.nap > 0) { P.nap = 0; return 'Napájanie kotla je zastavené.'; } if (P.nadrz <= 0.001) return 'Nádrž je prázdna. Voda sa doplní, keď zastavíš v stanici.'; if (P.voda > 0.9) return 'Voda v kotle je vysoko, ďalšia netreba.'; P.nap = 14; return ''; }
 /** podiel ťahu podľa tlaku pary; nikdy neklesne na nulu, aby vlak neostal stáť na trati */
@@ -21,17 +23,18 @@ export const silaPary = () => med((PARA.tlak - 2.5) / 7, 0.25, 1);
 /** h = { S, snd, spec, sam: () => stará sa o kotol kurič?, stanica: () => stojí vlak v stanici?, povedz(k, text, c, po) } */
 export function krokPara(dt, h) {
   const { S, snd } = h, zv = snd.para, P = PARA, sp = h.spec, start = !!S.start, zap = S.hv !== false, zat = zap ? med(Math.abs(S.F || 0) * Math.max(Math.abs(S.v), 1.5) / sp.power, 0, 1.15) : 0; P.sam = h.sam() && !P.rucne ? 1 : 0; P.sp = sp.para; P.v = Math.abs(S.v); const Z = zasoby(); if (zv) zv.auto = false; /* prikladanie, napájanie a poistný ventil počuť vtedy, keď sa naozaj dejú */
-  if (P.sam && zap) { if (P.ohen < 0.58 + zat * 0.2 && P.prik <= 0) priloz(); if (P.voda < 0.52 && P.nap <= 0) napajaj(); }
+  if (P.druhy) { if (P.ohen < 0.3 || P.tlak < 5) P.slabo += dt; else if (P.ohen > 0.5 && P.tlak > 7.5) P.slabo = P.fero = 0; if (P.slabo > 40 && !P.fero) { P.fero = 1; h.povedz('fero', 'Oheň dohasínal, Fero prihodil drevo.', '', 5); } } else P.slabo = P.fero = 0; // druhý hráč zabudol prikladať: po chvíli to urobí hra, jedno oneskorenie misiu nepokazí
+  if (zap && (P.druhy ? P.fero : P.sam) && P.ohen < 0.58 + zat * 0.2 && P.prik <= 0) priloz(); if (P.sam && zap && P.voda < 0.52 && P.nap <= 0) napajaj();
   if (P.prik > 0) { P.prik -= dt; const q = Math.min(dt / 5, P.prik > 0 ? 1 : 0.2) * 0.16; P.ohen = Math.min(1, P.ohen + q); P.uhlie = Math.max(0, P.uhlie - q * 0.055); const l = Math.floor(P.prik / 1.2); if (l !== P.lop) { P.lop = l; if (zv) zv.lopata(S.view === 0 ? 1 : 0.4); } }
   P.dvere += ((P.prik > 0 ? 1 : 0) - P.dvere) * Math.min(1, dt * 5);
   if (P.nap > 0) { if (P.nap === 14 && zv) zv.injektor(0.8, 13); P.nap -= dt; const q = Math.min(dt * 0.016, P.nadrz * 0.9); P.voda = Math.min(0.97, P.voda + q); P.nadrz = Math.max(0, P.nadrz - q * 0.32); if (P.voda >= 0.96) P.nap = 0; }
-  P.ohen = Math.max(0.12, P.ohen - dt * (0.0011 + zat * 0.0034)); P.voda = Math.max(0.04, P.voda - dt * zat * 0.0042);
-  const teplo = P.ohen * (0.35 + 0.95 * Math.min(1, zat + 0.25)) * (P.dvere > 0.5 ? 0.8 : 1), berie = zat * 0.82 + (P.nap > 0 ? 0.16 : 0) + 0.1; if (zap) P.tlak = med(P.tlak + (teplo - berie) * dt * 0.075, 1.5, MAXT + 0.3);
+  const viac = P.druhy && !P.fero ? 1 : 0; /* keď kúri druhý hráč, tlak a oheň klesajú rýchlejšie, aby na jeho práci záležalo */ P.ohen = Math.max(0.12, P.ohen - dt * (0.0011 + zat * 0.0034) * (viac ? 1.4 : 1)); P.voda = Math.max(0.04, P.voda - dt * zat * 0.0042);
+  const teplo = P.ohen * (0.35 + 0.95 * Math.min(1, zat + 0.25)) * (P.dvere > 0.5 ? 0.8 : 1), berie = zat * 0.82 + (P.nap > 0 ? 0.16 : 0) + 0.1 + viac * 0.2; if (zap) P.tlak = med(P.tlak + (teplo - berie) * dt * 0.075, 1.5, MAXT + 0.3);
   if (P.tlak >= MAXT && !P.otv) { P.otv = 1; if (zv) zv.ventil(0.7, 4); } if (P.otv) { P.tlak -= dt * 0.12; if (P.tlak < MAXT - 0.5) P.otv = 0; } // poistné ventily
   if (Math.abs(S.v) < 0.1 && h.stanica()) { P.nadrz = Math.min(1, P.nadrz + dt / 70); P.uhlie = Math.min(1, P.uhlie + dt / 90); }
   if (start || !zap || !S.run) return; const kl = dotyk ? 'ťukni' : 'klikni';
-  if (!P.sam && !P.rucne) { if (P.ohen < 0.38) h.povedz('ohen', `Oheň v kotle slabne. Prilož ${Z.co}, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
-  if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${P.tlak.toFixed(1).replace('.', ',')} baru, ${Z.drevo ? 'stroj' : 'rušeň'} má menšiu silu.${P.sam ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
+  if (P.druhy && P.ohen < 0.38 && !P.fero) h.povedz('ohen', `Oheň v kotle slabne. Prikladá druhý hráč, zatiaľ uber paru.`, 'bad', 40); if (!P.sam && !P.rucne) { if (P.ohen < 0.38 && !P.druhy) h.povedz('ohen', `Oheň v kotle slabne. Prilož ${Z.co}, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
+  if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${P.tlak.toFixed(1).replace('.', ',')} baru, ${Z.drevo ? 'stroj' : 'rušeň'} má menšiu silu.${P.sam || P.druhy ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
   if (P.nadrz < 0.12) h.povedz('nadrz', 'Voda v nádrži sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120); if (P.uhlie < 0.1) h.povedz('uhlie', `${Z.drevo ? 'Drevo' : 'Uhlie'} sa míňa. Doplní sa, keď zastavíš v stanici.`, 'bad', 120);
 }
 

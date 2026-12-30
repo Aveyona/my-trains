@@ -1,6 +1,6 @@
 // Tvary vlastného depa hráča: jedna spoločná sieť na celé depo, tabuľa s názvom, pletivo a miesta lámp. Súradnice sú na pozemku (x pozdĺž trate, z k trati), výšky skutočné.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { textMat } from './world.js';
 import { DRUHY, OS, vHaleDepa } from './depo-pravidla.js';
 

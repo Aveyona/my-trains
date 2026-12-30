@@ -1,7 +1,7 @@
 // Otáčateľné 3D modely značiek a návestí v učebnici Výcviku. Nič sa tu nemodeluje: značky kreslí src/znacky.js a návestidlá world.signal(), teda presne to, čo stojí v hre popri trati.
 // Jeden malý vykresľovač pre všetky obrázky, výsledok sa kopíruje do plátna na strane. Mimo otvorenej učebnice nič nebeží.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Cisla, cisloMat, znacka } from './znacky.js';
 import { World } from './world.js';
 import { kriz } from './priecestie.js';

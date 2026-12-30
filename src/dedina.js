@@ -1,7 +1,7 @@
 // Všedný deň v dedine: poštár s taškou ide po ulici od domu k domu a smetiari pri zastávkach smetiarskeho auta vyprázdňujú nádoby, ktoré ráno stoja pri ceste.
 // Ulice, zastávky aj časy sú zo spoločného plánu (plan-aut.js), všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, zber, ZBER } from './plan-aut.js';
 import { chlad } from './dav-model.js';
 import { sirka } from './paint.js';

@@ -1,7 +1,7 @@
 // Psy a mačky pri domoch blízko trate: pes má plot, a keď ide vlak, beží popri ňom a šteká; mačka leží na kamennom múriku.
 // Kde bývajú, určuje zver.js podľa miesta na mape. Tu je len dvor a beh za vlakom.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah } from './plan-aut.js';
 import { priStrome } from './stvorce.js';
 

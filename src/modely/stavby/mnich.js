@@ -1,7 +1,7 @@
 // Telekomunikačná veža Mních nad stanicou Ružomberok podľa fotografií: 40 m priehradová veža s červenými a bielymi pásmi, dvoma plošinami a anténami, pri päte biely domček a dva kontajnery.
 // Poloha a výška sú z OpenStreetMap, pôdorys podľa leteckej snímky. Osi: x = východ, z = juh, pootočené o 17°, y = 0 terén pri päte.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import { vystrazne } from '../../vystrazne.js';
 

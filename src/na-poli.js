@@ -1,7 +1,8 @@
 // Práca na poli: v lete kosí kombajn a za ním zbiera slamu traktor s lisom, na jar traktor seje, na jeseň orie. Stroje jazdia po riadkoch tam a späť.
 // Pole, stroj aj jeho poloha vychádzajú z miesta na mape a zo spoločného času (plan-aut.js), všetci hráči vidia to isté a server o tom nevie.
+import { naPozemku } from './mimo-pozemkov.js';
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { model } from './vozidla.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { efekty } from './efekty.js';
@@ -44,7 +45,7 @@ export class NaPoli {
   von() { if (this.A) for (const c of this.A.V) this.h.scene.remove(c.G); this.A = null; }
   /** najväčší obdĺžnik v poli, po ktorom sa dá jazdiť; null = krajina tu ešte nie je, false = malé pole */
   plocha(p, id) {
-    const { land, net } = this.h, ok = (x, z) => { const a = land.at(x, z); return a ? vnutri(p.r, x, z) && a[2] < 40 && a[3] < 90 && !land.vDome(x, z, 7) && net.near(x, z, 16) > 15 && this.h.pole(x, z) : null; }; let u = 0, m = 0; for (let i = 2; i < p.r.length; i += 2) { const dx = p.r[i] - p.r[i - 2], dz = p.r[i + 1] - p.r[i - 1], l = dx * dx + dz * dz; if (l > m) { m = l; u = Math.atan2(dz, dx); } }
+    const { land, net } = this.h, ok = (x, z) => { const a = land.at(x, z); return a ? vnutri(p.r, x, z) && a[2] < 40 && a[3] < 90 && !land.vDome(x, z, 7) && net.near(x, z, 16) > 15 && !naPozemku(net, x, z, 5) && this.h.pole(x, z) : null; }; let u = 0, m = 0; for (let i = 2; i < p.r.length; i += 2) { const dx = p.r[i] - p.r[i - 2], dz = p.r[i + 1] - p.r[i - 1], l = dx * dx + dz * dz; if (l > m) { m = l; u = Math.atan2(dz, dx); } }
     const c = Math.cos(u), s = Math.sin(u); let naj = null; for (let k = 0; k < 9; k++) { const x = p.x0 + (p.x1 - p.x0) * (0.18 + 0.64 * nah(id, 5, k)), z = p.z0 + (p.z1 - p.z0) * (0.18 + 0.64 * nah(id, 6, k)), v = ok(x, z); if (v === null) return null; if (!v) continue; for (let L = 150, W = 42; L > 34; L *= 0.78, W *= 0.84) { let d = true; for (let i = -3; i <= 3 && d; i++) for (const j of [-1, -0.5, 0, 0.5, 1]) { const q = ok(x + c * L * i / 3 - s * W * j, z + s * L * i / 3 + c * W * j); if (q === null) return null; if (!q) { d = false; break; } } if (d) { if (!naj || L * W > naj.L * naj.W) naj = { x, z, c, s, L, W }; break; } } } return naj || false;
   }
   hladaj() {

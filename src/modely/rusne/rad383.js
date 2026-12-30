@@ -211,7 +211,7 @@ function interier(hora) {
   const cab2 = cab.clone(); cab2.rotation.y = Math.PI; parts.add(cab, cab2); for (const c of [cab, cab2]) levers.push({ rev: c.getObjectByName('pSmer'), power: c.getObjectByName('pTah'), brake: c.getObjectByName('pBrzda') }); for (const c of [cab, cab2]) for (const n of ['pSmer', 'pTah']) c.getObjectByName(n).userData.len = 0.085; for (const id in gomb) gomb[id].push(cab2.getObjectByName(id));
 
   // --- strojovňa: rovná ulička stredom, zariadenia v skriniach po oboch stranách
-  const m = new Builder(); m.box(0, F - 0.04, 0, 0.9, 0.08, 12.7, 0x55595a); for (let z = -6.2; z < 6.25; z += 0.2) m.box(0, F + 0.004, z, 0.76, 0.012, 0.03, 0x74797a); m.box(0, 3.93, 0, 2.6, 0.05, 12.7, 0xa7aaa4);
+  const m = new Builder(); m.box(0, F - 0.043, 0, 0.9, 0.08, 12.7, 0x55595a); for (let z = -6.2; z < 6.25; z += 0.2) m.box(0, F + 0.004, z, 0.76, 0.012, 0.03, 0x74797a); m.box(0, 3.93, 0, 2.6, 0.05, 12.7, 0xa7aaa4);
   const SK = [[-5.5, 1.3, 0], [-4.1, 1.3, 1], [-2.65, 1.4, 2], [-1.0, 1.7, 3], [0.8, 1.7, 3], [2.45, 1.4, 2], [3.95, 1.4, 1], [5.4, 1.3, 0]];
   for (const s of [-1, 1]) { m.box(s * 1.0, 3.72, 0, 1.0, 0.4, 12.6, 0x9ba09c).box(s * 0.94, F + 0.08, 0, 0.96, 0.16, 12.6, 0x3d4143); for (const y of [3.4, 3.47]) m.rod([s * 0.43, y, -6.2], [s * 0.43, y, 6.2], 0.018, y > 3.42 ? 0x2a62a8 : 0x8b9093, 8);
     for (const [z, w, t0] of SK) { const t = s > 0 ? t0 : (t0 + 2) % 4, X = s * 0.46, c = [0xc9ccc7, 0xb7bdc0, 0xc2c6c2, 0xa9b2b6][t]; m.box(s * 0.96, 2.6, z, 0.98, 1.72, w - 0.04, c); const fr = (dx, y, dz, h, d, q) => m.box(X - s * dx, y, z + dz, 0.02, h, d, q);
