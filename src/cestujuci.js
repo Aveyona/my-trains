@@ -29,10 +29,15 @@ function dvereG() {
 const f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, VESTA = f3(0xd8e02a), UCIT = f3(0xb5302c), TURISTI = [0xc4561c, 0x2a7ac4, 0x3f8a4a, 0xb8343c, 0xd9a02a].map(f3);
 export class Cestujuci {
   constructor(scene, world, net, max = 180) {
-    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), sloty: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); const [m, d] = material(); this.N = 300; this.S = [1, 0].map((jem) => { const g = postava(jem), A = {};
+    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), sloty: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); this.N = 300; this.S = [1, 0].map((jem) => { const g = postava(jem), A = {}, [m, d] = material(jem);
     for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3], ['iv', 4]]) { const a = A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
     const o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o); return { g, A, o, n: 0 }; });
     const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.gen = -1; this.chodci = new Chodci(world, net, (h) => this.vzhlad(h)); this.chodci.kStanici = (x, z, h) => this.zVozidla(x, z, h); this.chodci.naPerone = (p, x, z, m) => this.naPerone(p, x, z, m);
+  }
+  /** stupeň ľudí zblízka podľa kvality hry: 1 mobil a nízka (tvár), 2 PC (aj látky), 3 Ultra (jemnejšie telo, prsty, lesk); v diaľke a v počte kreslení sa nemení nič */
+  stupen(n) {
+    if (n === this.stup) return; this.stup = n; const q = this.S[0], M = this.mt || (this.mt = {}), T = this.tl || (this.tl = {}), u = n > 2 ? 2 : 1; if (!M[n]) M[n] = material(n); [q.o.material, q.o.customDepthMaterial] = M[n]; T[1] = T[1] || q.g;
+    if (!T[u]) { T[u] = postava(u); for (const k in q.A) T[u].setAttribute(k, q.A[k]); } T[u].instanceCount = q.g.instanceCount; q.g = q.o.geometry = T[u];
   }
   reset() { this.chodci.reset(); this.L = []; this.st.clear(); this.sloty.clear(); this.vl.clear(); this.ob.clear(); for (const q of this.S) q.g.instanceCount = 0; this.dv.count = 0; }
   zap(on) { this.on = on; for (const q of this.S) q.o.visible = on; this.dv.visible = on; if (!on) this.reset(); }
@@ -208,7 +213,8 @@ export class Cestujuci {
   update(c, vlaky, dt, hod = 12) {
     if (this.on === false) return; dt = Math.min(dt, 0.1); this.t += dt; if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } if ((this.tS -= dt) <= 0) { this.tS = 4; this.stanice(c, hod); } this.zAut(); this.T = vlaky; this.vlaky(vlaky || [], c, dt);
     for (const z of this.vl.values()) for (const d of z.D || []) { if (!z.L) d.tv += dt; if (d.von && this.t > d.volne && this.L.length < this.N - 5) { d.von--; d.volne = this.t + 1.3 + nah(d.kl, d.von, 7) * 0.8; const q = this.novy(d.p, d.u, d.o, 'vystup', cislo(d.kl, d.von, 8)), vy = d.vyl ? Vylet.von(d) : -1; if (vy >= 0) this.clenSkupinky(q, { typ: 'vylet', k: vy }); q.d = d; q.k = 1; this.prah(d, 1, q); this.vymena(d.w, -1, d, q); } }
-    const nove = []; for (const q of this.L) {
+    const nove = [], dt0 = dt; for (const q of this.L) {
+      dt = dt0 + (q.nt || 0); q.nt = 0; if (dt < 0.06 && (q.stav === 'stoji' || q.stav === 'pred' || q.stav === 'prichod' || q.stav === 'odchadza' || q.stav === 'prichadza') && Math.abs(q.x - c.x) + Math.abs(q.z - c.z) > 250) { q.nt = dt; continue; } // ďaleký cestujúci sa počíta asi 15-krát za sekundu, naraz za celý uplynutý čas; nastupovanie a vystupovanie vždy
       const x = q.x, z = q.z; q.v = 0; const H = this.pesi, dh = H ? Math.hypot(H.x - x, H.z - z) : 99; if (q.hov > 0 && q.stav !== 'dnu' && q.stav !== 'vystup' && q.stav !== 'kdveram' && q.stav !== 'rad') { q.hov -= dt; this.natoc(q, Math.atan2(-(q.hx.x - x), -(q.hx.z - z)), dt * 6); q.w = (q.w || 0) * Math.max(0, 1 - dt * 8); continue; }
       if (q.stav === 'stoji' && dh < 0.75) { const n = this.naPerone(q.p, H.x, H.z, 1); /* hráčovi uhne o krok pozdĺž nástupišťa */ if (n) { const L = this.os(q.p).L, k = q.u >= n[0] ? 1 : -1, u = q.u + k * dt * 1.2; q.u = u < 1.5 || u > L - 1.5 ? q.u - k * dt * 1.2 : u; this.miesto(q.p, q.u, q.o, q); q.v = 1; } }
       if (q.caka && q.stav === 'stoji' && (q.caka -= dt) <= 0) { const V = this.vchod(q.p); if (this.zatarasena(V)) q.caka = 5 + this.nq(q) * 4; else { q.caka = 0; q.stav = 'prec'; q.cu = V.u; q.co = V.o; } }
@@ -227,7 +233,7 @@ export class Cestujuci {
       else if (q.stav === 'prichadza') { if (this.poCeste(q, dt)) { const n = this.naPerone(q.p, q.x, q.z, 1); if (n) { q.u = n[0]; q.o = n[1]; } q.stav = 'prichod'; } }
       q.w = (q.w || 0) + ((q.v > 0 ? 1 : 0) - (q.w || 0)) * Math.min(1, dt * 8); q.f += dt * q.v * 4.9;
     }
-    this.L = this.L.filter((q) => !q.koniec); for (const q of nove) this.naBus(q); this.chodci.max = Math.round(this.max / 3); this.chodci.pesi = this.pesi; this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza' || q.pm).concat(this.chodci.L); this.kresli(c);
+    dt = dt0; this.L = this.L.filter((q) => !q.koniec); for (const q of nove) this.naBus(q); this.chodci.max = Math.round(this.max / 3); this.chodci.pesi = this.pesi; this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza' || q.pm).concat(this.chodci.L); this.kresli(c);
   }
   kresli(c) {
     const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, zima = chlad(), oko = this.oko || c, bl = this.max > 110 ? 36 : 18; let n = 0; for (const q of this.S) q.n = 0;

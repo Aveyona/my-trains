@@ -3,19 +3,25 @@ import { nastavHlavne } from './misie-moje.js';
 import { nastavMisieStanic } from './misie-stanic.js';
 import { povolZlato } from './spolocne.js';
 
-/** úlohy strážcu: [čo robiť teraz, tlačidlo alebo hľadanie, koľkokrát, hotovo]; kreslí ich src/karci.js */
-export const STRAZCA = {
-  xzla41: ['Obíď vlak s baterkou a posvieť na plomby.', ['Zapnúť baterku', 'Posvietiť na prvý vozeň', 'Posvietiť na druhý vozeň', 'Posvietiť na tretí vozeň'], 4, 'Plomby sú celé.'],
-  xzla42: ['Nájdi plombu s uvoľneným drôtom.', { n: 6, co: 'plomba', zle: 'má uvoľnený drôt', dobre: 'drží', kl: 'Posvietiť na ďalšiu plombu', ozn: 'Utiahnuť drôt' }, 1, 'Drôt je utiahnutý.'],
-  xzla43: ['Zapíš čísla plomb.', ['Prečítať prvé číslo', 'Prečítať druhé číslo', 'Prečítať tretie číslo', 'Podpísať zápis'], 4, 'Čísla plomb sú zapísané.'],
-  xzla51: ['Porovnaj váhu vozňov s nákladným listom a nájdi rozdiel.', { n: 6, co: 'debna', zle: 'váži o 12 kg menej než v liste', dobre: 'sedí s listom', kl: 'Odvážiť ďalšiu debnu', ozn: 'Zapísať rozdiel' }, 1, 'Rozdiel je zapísaný.'],
-  xzla52: ['Prepočítaj prúty v nákladnom liste a nájdi chybu.', { n: 8, co: 'riadok', zle: 'je v liste dvakrát', dobre: 'je v poriadku', kl: 'Prečítať ďalší riadok', ozn: 'Preškrtnúť riadok' }, 1, 'Nákladný list je opravený.'],
-  xzla53: ['Odváž vozne druhýkrát.', ['Odčítať prvý vozeň', 'Odčítať druhý vozeň', 'Odčítať tretí vozeň', 'Potvrdiť váhu'], 4, 'Váha sedí s listom.'],
-  xzla61: ['Ohlás dispečingu polohu vlaku.', ['Zapnúť vysielačku', 'Povedať heslo', 'Ohlásiť stanicu'], 3, 'Dispečing hlásenie potvrdil.'],
-  xzla62: ['Nájdi kanál, na ktorom je dispečing.', { n: 8, co: 'kanál', zle: 'je čistý, počuť dispečing', dobre: 'len šumí', kl: 'Prepnúť kanál', ozn: 'Ozvať sa' }, 1, 'Spojenie je späť.'],
-  xzla63: ['Priprav trezorový vozeň na odovzdanie.', ['Skontrolovať plombu', 'Odomknúť prvý zámok', 'Odomknúť druhý zámok', 'Ohlásiť dispečingu'], 4, 'Trezorový vozeň je pripravený.'],
-};
 /** má hráč v ponuke misie so zlatom pre dvoch? */
-export const maZlato = (hlavne) => (hlavne || []).some((m) => /^hzlato[456]$/.test(m.id));
+export const maZlato = (hlavne) => (hlavne || []).some((m) => /^hzlato[4567]$/.test(m.id));
 /** nová ponuka zo servera: { hlavne, misieStanic } */
 export function zlatoZmena(r) { if (!r || !Array.isArray(r.hlavne)) return; nastavHlavne(r.hlavne); povolZlato(maZlato(r.hlavne)); nastavMisieStanic(r.misieStanic); }
+
+const NOC = [[0.12, 'Mincovňa', 'Tu mincovňa. Raznica je zahriata a čaká už len na vás. Koľko vozíkov veziete? Dvanásť? Výborne, tak to máme aj v papieroch.'], [0.45, 'Výpravca', 'Zlatý vlak má dnes prednosť, ostatné počkajú. Šťastnú cestu a tichú noc.'], [0.85, 'Predák Ondrej', 'V bani je ticho, voda si chodbu vzala. Vezte to opatrne, viac toho už nebude.']];
+/** Nočný vlak z príbehu Trinásty vozík: na oblohe je noc a ku koncu trasy svitá, cestou sa ozve mincovňa, výpravca a predák. Pokyny môže doplniť server (bmnoc).
+    h = { jazda() = rozbehnutá misia online, radio(kto, text), api(telo), volby, esc, profil(p) } */
+export class NocnyVlak {
+  constructor(h) { this.h = h; this.t = 0; this.id = 0; this.ts = 0; this.R = []; }
+  get cp() { const c = this.h.jazda(); return c && c.misia && c.misia.vl === 'hzlato7' ? c : null; }
+  cast() { const c = this.cp, b = c && c.body && c.body.at(-1); return b && b.d > 0 ? Math.max(0, Math.min(1, (c.odo || 0) / b.d)) : 0; }
+  hodina() { return this.cp ? Math.round((1 + 6.5 * this.cast()) * 5) / 5 : null; }
+  krok(dt) {
+    if ((this.t += dt) < 2) return; this.t = 0; const c = this.cp; if (!c) { if (this.id) { this.id = 0; this.R = []; this.ukaz(null); } return; }
+    const k = this.cast(); if (this.id !== c.misia.id) { this.id = c.misia.id; this.k = ''; this.i = NOC.filter((q) => q[0] < k - 0.03).length; } const q = NOC[this.i]; if (q && k >= q[0]) { this.i++; this.R.push([q[1], q[2]]); }
+    if (this.R.length) { const [a, b] = this.R.shift(); this.h.radio(a, b); this.t = -4; } if ((this.ts -= 2) <= 0) { this.ts = 6; this.spoj(); }
+  }
+  async spoj(v = '') { if (this.vola) return; this.vola = 1; try { const r = await this.h.api({ akcia: 'bmnoc', ...(v ? { v } : {}) }); if (!this.cp) return; if (v && r.profil) this.h.profil(r.profil); this.ukaz(r.ukaz); } catch (e) { /* bez spojenia sa ozve neskôr */ } finally { this.vola = 0; } }
+  /** { k, sp: [[kto, text]], t, v: [[tlačidlo, id]] } alebo null */
+  ukaz(q) { const e = this.h.esc, k = q ? q.k : ''; if (k === this.k) return; this.k = k; if (q && q.sp) this.R.push(...q.sp); this.h.volby.ukaz('bana', q && q.t ? { nadpis: 'Nočný vlak', text: `<b>Teraz:</b> ${e(q.t)}`, volby: (q.v || []).map(([t, id]) => ({ t: e(t), main: 1, f: () => this.spoj(id) })) } : null); }
+}

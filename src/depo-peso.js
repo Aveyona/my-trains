@@ -13,7 +13,7 @@ export class DepoPeso {
   /** d = Depo */
   constructor(d) { Object.assign(this, { d, on: !!d.h.store.get('depoPesi', 1), x: 0, y: 0, z: 0, a: 0, dl: 3.8, dk: 3.8, f: 0, w: 0, t: 0, fig: null, strana: 1, html: '' }); }
   /** chodí práve teraz? Pri úprave vozidla a vo vnútri nie */
-  get ide() { return this.on && !this.d.vnutri && !this.d.up; }
+  get ide() { return this.on && !this.d.vnutri && !this.d.up && !this.d.kupa.kamera; }
   /** postaví sa pred vystavený vlak tak, aby ho mal hráč pred sebou */
   postav() { const [a] = this.d.miesto(), m = this.d.podl.najblizsie(4.9, a - 2.4) || [4.9, -16]; this.na(...m); this.d.P.yaw = 2.5; this.d.P.pitch = -0.09; this.a = 2.5; this.dk = this.dal; }
   na(x, z) { this.x = x; this.z = z; this.y = this.d.podl.zem(x, z); }

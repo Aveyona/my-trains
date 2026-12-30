@@ -5,7 +5,7 @@ import { Builder } from './build.js';
 import { Stavba } from './stavba.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { odev, papier } from './odev.js';
-import { nah, cislo, miesto } from './plan-aut.js';
+import { nah, cislo, miesto, skDatum } from './plan-aut.js';
 import { priStrome } from './stvorce.js';
 import { cezPlot } from './zasah.js';
 import { model, TAH } from './vozidla.js';
@@ -50,18 +50,18 @@ export class Expedicia extends Stavba {
     for (let u = u0; u <= u1 + 0.1; u += (u1 - u0) / Math.ceil((u1 - u0) / 2.5)) for (const v of [1.1, 3.4, 5.8, 8.2]) { const [px, pz] = this.W(m, u, v), q = land.at(px, pz); if (!q) return null; if (q[2] > 40 || q[3] > 90 || Math.abs(q[0] - y0) > 0.55 || land.vDome(px, pz, v < 2 ? 0.7 : 1) || net.near(px, pz, 8) < 5.5 || T(px, pz)) return false; }
     const A = this.W(m, u0, 4.6), B = this.W(m, u1, 4.6), t = priStrome(land, ...A, ...B, 4.6); if (t === null) return null; if (t) return false; const pl = okolie ? okolie.ploty() : []; return !cezPlot(pl, ...A, ...B);
   }
-  prac() { const d = new Date(this.h.plan.cas() * 1000).getDay(), H = this.h.hod(); return this.vzdy || (H > 6 && H < (d === 6 ? 12 : 18) && d !== 0); }
+  prac() { const d = skDatum(this.h.plan.cas()).getDay(), H = this.h.hod(); return this.vzdy || (H > 6 && H < (d === 6 ? 12 : 18) && d !== 0); }
   slot() { return Math.floor(this.h.plan.cas() / SLOT); }
-  postav(s) {
+  *postav(s) {
     const { land, scene } = this.h, G = new THREE.Group(), b = new Builder(), m = (this.m = { x: s.x, z: s.z, a: s.a, id: s.id, dl: s.dl, vr: s.vr, G, kl: this.slot() }), h = cislo(s.id, m.kl, 5); m.y = land.y(...this.W(m, 0, 2), 0); const Y = (m.Y = (u, v) => land.y(...this.W(m, u, v), m.y) - m.y), u0 = m.vr ? -11 : -5.4, u1 = R + m.dl + 1.2;
-    const d = new Builder(), nu = Math.ceil((u1 - u0) / 2), nv = 5; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const P = (e, f) => { const u = u0 + (u1 - u0) * (i + e) / nu, v = 0.1 + 8.2 * (j + f) / nv; return [u, Y(u, Math.max(0.6, v)) + 0.045, v]; }; d.quad(P(0, 0), P(0, 1), P(1, 1), P(1, 0), 0x6e6e6c); } const dv = siet(d); dv.castShadow = false; G.add(dv); // spevnený dvor
-    b.box(0, 1.85, 0.05, 3.9, 3.9, 0.16, 0x7c8386).box(0, 3.95, 0.5, 4.4, 0.1, 1.1, 0x4a5053); for (const e of [-1, 1]) b.box(e * 2.05, 0.55, 0.3, 0.16, 1.1, 0.16, ZL); stohy(b, s.id, Y); if (m.vr) { const q = vratnica(), M = new THREE.Mesh(q.build(), mat); M.castShadow = M.receiveShadow = true; M.position.set(-9.3, Y(-9.3, 1.6), 1.6); G.add(M); } G.add(siet(b));
+    const d = new Builder(), nu = Math.ceil((u1 - u0) / 2), nv = 5; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const P = (e, f) => { const u = u0 + (u1 - u0) * (i + e) / nu, v = 0.1 + 8.2 * (j + f) / nv; return [u, Y(u, Math.max(0.6, v)) + 0.045, v]; }; d.quad(P(0, 0), P(0, 1), P(1, 1), P(1, 0), 0x6e6e6c); } const dv = siet(d); dv.castShadow = false; G.add(dv); yield; // spevnený dvor
+    b.box(0, 1.85, 0.05, 3.9, 3.9, 0.16, 0x7c8386).box(0, 3.95, 0.5, 4.4, 0.1, 1.1, 0x4a5053); for (const e of [-1, 1]) b.box(e * 2.05, 0.55, 0.3, 0.16, 1.1, 0.16, ZL); stohy(b, s.id, Y); if (m.vr) { const q = vratnica(), M = new THREE.Mesh(q.build(), mat); M.castShadow = M.receiveShadow = true; M.position.set(-9.3, Y(-9.3, 1.6), 1.6); G.add(M); } G.add(siet(b)); yield;
     const tma = new Builder(); tma.box(0, 1.75, 0.12, 3.3, 3.4, 0.06, 0x14161a); m.tma = siet(tma); const br = new Builder(); for (let i = 0; i < 10; i++) br.box(0, 0.2 + i * 0.345, 0.14, 3.3, 0.33, 0.08, i % 2 ? 0xb9bfc2 : 0xaab0b3); m.br = siet(br); G.add(m.tma, m.br);
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.42), textMat('EXPEDÍCIA', { bg: '#f3efe2', fg: '#1d2b3a', w: 1024, h: 165, frame: false })); t.position.set(0, 4.32, 0.2); if (s.vy > 4.7) G.add(t);
-    m.je = nah(h, 1) < 0.85; const A = (m.A = auto(m.dl > 12, FARBY[nah(h, 2) * FARBY.length | 0])), y0 = Y(R + 1, VA), y1 = Y(R + m.dl - 1, VA); A.position.set(R, y0, VA); A.rotation.z = Math.atan2(y1 - y0, m.dl - 2); G.add(A); const V = (m.V = vysokozdvih()); V.W.traverse((o) => { if (o.isMesh) o.castShadow = true; }); G.add(V.W);
-    G.position.set(s.x, m.y, s.z); G.rotation.y = s.a; scene.add(G); m.lud = new ZivotDepa(scene, { zem: (x, z, y) => land.y(x, z, y) + 0.05 }); m.rob = undefined; this.stav();
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.42), textMat('EXPEDÍCIA', { bg: '#f3efe2', fg: '#1d2b3a', w: 1024, h: 165, frame: false })); t.position.set(0, 4.32, 0.2); if (s.vy > 4.7) G.add(t); yield;
+    m.je = nah(h, 1) < 0.85; const A = (m.A = auto(m.dl > 12, FARBY[nah(h, 2) * FARBY.length | 0])), y0 = Y(R + 1, VA), y1 = Y(R + m.dl - 1, VA); A.position.set(R, y0, VA); A.rotation.z = Math.atan2(y1 - y0, m.dl - 2); G.add(A); yield; const V = (m.V = vysokozdvih()); V.W.traverse((o) => { if (o.isMesh) o.castShadow = true; }); G.add(V.W);
+    G.position.set(s.x, m.y, s.z); G.rotation.y = s.a; scene.add(G); m.lud = new ZivotDepa(scene, { zem: (x, z, y) => land.y(x, z, y) + 0.05, postupne: 1 }); m.rob = undefined; this.stav();
   }
-  zrus() { const m = this.m; if (m) { m.V.W.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); m.G.remove(m.V.W); } super.zrus(); }
+  zrus() { const m = this.m; if (m && m.V) { m.V.W.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); m.G.remove(m.V.W); } super.zrus(); }
   /** pracuje sa, alebo je zatvorené */
   stav() { const m = this.m, r = this.prac(); if (r === m.rob) return; m.rob = r; m.A.visible = r && m.je; m.V.W.visible = r; m.tma.visible = r; m.br.visible = !r; if (r) this.ludia(m); else m.lud.reset(); }
   ludia(m) {

@@ -1,13 +1,17 @@
 <?php
 /**
  * Sedí odmena v ponuke misií s odmenou zo servera? Pre pripravené misie a náhodné dvojice staníc porovná dĺžku trasy z hry (src/misie.js) a zo servera (includes/misie.php).
- * Spustenie z priečinka my-trains: node tools/skusky/odmeny.mjs | php tools/skusky/odmeny.php
+ * Spustenie z priečinka my-trains: php tools/skusky/odmeny.php (trasy z hry si vypýta od odmeny.mjs sama, dajú sa poslať aj na vstup)
  */
 define( 'ABSPATH', '/' );
 define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' );
 function add_action() {}
 require MYTN_DIR . 'includes/misie.php';
-$l = json_decode( stream_get_contents( STDIN ), true );
+$l = json_decode( stream_isatty( STDIN ) ? '' : (string) stream_get_contents( STDIN ), true ) ?: json_decode( (string) shell_exec( 'node ' . escapeshellarg( __DIR__ . '/odmeny.mjs' ) ), true );
+if ( ! is_array( $l ) ) {
+	echo "Trasy z hry sa nenačítali, skús: node tools/skusky/odmeny.mjs\n";
+	exit( 1 );
+}
 $t = microtime( true );
 $zle = 0;
 foreach ( $l as $q ) {

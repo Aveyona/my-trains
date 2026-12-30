@@ -9,9 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Nastavenie zo stránky Rušňovodiči: zap = zákazy dáva hra sama, n = pri koľkom pozastavení, okno = za koľko dní, d1 a d2 = dĺžka prvého a ďalších zákazov v dňoch, p* = nehoda pri posune. */
-const MYTN_RV_NAST = array( 'zap' => 1, 'n' => 3, 'okno' => 30, 'd1' => 7, 'd2' => 30, 'pkmh' => 15, 'peur' => 3000, 'pxp' => 200, 'pb' => 3 );
-const MYTN_RV_MEDZE = array( 'zap' => array( 0, 1 ), 'n' => array( 2, 20 ), 'okno' => array( 1, 365 ), 'd1' => array( 1, 365 ), 'd2' => array( 1, 365 ), 'pkmh' => array( 7, 60 ), 'peur' => array( 0, 100000 ), 'pxp' => array( 0, 10000 ), 'pb' => array( 1, 12 ) );
+/** Nastavenie zo stránky Rušňovodiči: zap = zákazy dáva hra sama, n = pri koľkom pozastavení, okno = za koľko dní, d1 a d2 = dĺžka prvého a ďalších zákazov v dňoch, p* = nehoda pri posune, ceur a cxp = cestujúci bez lístka (includes/cestujuci.php). */
+const MYTN_RV_NAST = array( 'zap' => 1, 'n' => 3, 'okno' => 30, 'd1' => 7, 'd2' => 30, 'pkmh' => 15, 'peur' => 3000, 'pxp' => 200, 'pb' => 3, 'ceur' => 60, 'cxp' => 20 );
+const MYTN_RV_MEDZE = array( 'zap' => array( 0, 1 ), 'n' => array( 2, 20 ), 'okno' => array( 1, 365 ), 'd1' => array( 1, 365 ), 'd2' => array( 1, 365 ), 'pkmh' => array( 7, 60 ), 'peur' => array( 0, 100000 ), 'pxp' => array( 0, 10000 ), 'pb' => array( 1, 12 ), 'ceur' => array( 0, 10000 ), 'cxp' => array( 0, 1000 ) );
 const MYTN_RV_DEN = 86400000;
 
 /** Čo smie so zákazom jazdy online: dokončiť vyšetrovanie a skončiť, čo beží. Všetko ostatné, aj nové akcie, je zakázané. */
@@ -156,7 +156,7 @@ function mytn_rv_zakaz_chyba( $b ) {
 
 /** Volá mytn_potrestaj() po zavinenej nehode: zápis do histórie, koniec priepustky, varovanie a zákaz jazdy online. $nove = preukaz bol teraz pozastavený. */
 function mytn_rv_po_treste( $uid, $co, $r, $nove, $now ) {
-	$meno = array( 'auto' => 'zrážka s autom', 'traktor' => 'zrážka s traktorom', 'motorka' => 'zrážka s motorkou', 'nakladne' => 'zrážka s nákladným autom', 'autobus' => 'zrážka s autobusom', 'clovek' => 'zrážka s človekom', 'vlak' => 'zrážka s vlakom alebo vozňami', 'posun' => 'tvrdý náraz pri posune' )[ $co ] ?? $co;
+	$meno = array( 'auto' => 'zrážka s autom', 'zarazadlo' => 'prerazené zarážadlo', 'traktor' => 'zrážka s traktorom', 'motorka' => 'zrážka s motorkou', 'nakladne' => 'zrážka s nákladným autom', 'autobus' => 'zrážka s autobusom', 'clovek' => 'zrážka s človekom', 'vlak' => 'zrážka s vlakom alebo vozňami', 'posun' => 'tvrdý náraz pri posune' )[ $co ] ?? $co;
 	mytn_rv_zapis( $uid, 0, 'nehoda', 'Zavinená nehoda: ' . $meno . '. Pokuta ' . mytn_rv_eur( $r['peniaze'] ) . ', trestné body +' . $r['tb']['n'] . ', spolu ' . $r['tb']['b'] . ' z ' . MYTN_TB_MAX . '.' . ( $nove ? ' Preukaz pozastavený do ' . mytn_rv_cas( $r['tb']['s'] ) . '.' : '' ), '', 0 );
 	$d = mytn_rv( $uid );
 	if ( $d['pp'] ) {

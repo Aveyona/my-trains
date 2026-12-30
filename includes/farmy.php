@@ -133,13 +133,15 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$H   = mytn_misie_moje()['hlavne'];
 	$uid = get_current_user_id();
 	$ob  = mytn_obtiaznosti() ?: array( 1 );
-	foreach ( MYTN_FARMY as $q ) {
+	$ma  = mytn_far_moje( $uid );
+	$n   = mytn_far_nast();
+	foreach ( MYTN_FARMY as $f => $q ) {
 		foreach ( $q['m'] as $id ) {
 			if ( empty( $H[ $id ]['zap'] ) ) {
 				continue;
 			}
 			$e = (int) apply_filters( 'mytn_misia_eur', (int) $H[ $id ]['eur'], $uid, $id );
-			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => $q['n'], 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => $q['hraci'], 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
+			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => $q['n'], 'kup' => isset( $ma[ $f ] ) ? null : array( 'farma', $f, (int) $n[ 'cena_' . $f ], 0 ), 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => $q['hraci'], 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
 		}
 	}
 	return $o;
@@ -204,7 +206,7 @@ function mytn_far_ulohy( $dat ) {
 /** Prečo sa misia teraz nedá začať: misie pre dvoch potrebujú veterinára. Do ponuky misií táto podmienka nepatrí, tam sa misia ukáže vždy. */
 function mytn_far_prijat( $uid, $id, $now ) {
 	$m = mytn_far_misia( $id );
-	return $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 && ! mytn_far_veterinar( $uid, $now ) ? 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako veterinára: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape vlakov. Keď pozvánku prijme, spusti misiu znova.' : '';
+	return $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 && ! mytn_far_veterinar( $uid, $now ) ? 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako veterinára: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.' : '';
 }
 
 /** Termín misie na čas v ms; ostatné misie si nechajú svoj $plan. Navyše sú 3 minúty na odchod zo stanice, ich hodiny ukazuje aj hra. */
@@ -309,6 +311,34 @@ add_action( 'deleted_user', function ( $uid ) {
 } );
 
 // ---------------------------------------------------------------- správca
+
+/** Kúpené farmy všetkých hráčov pre administráciu, najnovšie prvé: farma, user_id, plat, cas (sekundy), hotove, zach, zar. */
+function mytn_far_prehlad() {
+	global $wpdb;
+	return (array) $wpdb->get_results( 'SELECT farma, user_id, plat, cas, hotove, zach, zar FROM ' . mytn_far_tab() . ' ORDER BY cas DESC, user_id, farma' ); // phpcs:ignore WordPress.DB
+}
+
+/** Prevedie farmu na iného hráča bez platby, aj s postupom misií a záchranou. Kto ju už má, druhú nedostane. Volá sa v transakcii. */
+function mytn_far_admin_prevod( $f, $od, $komu ) {
+	global $wpdb;
+	if ( $komu < 1 || (int) $od === (int) $komu || ! get_userdata( $komu ) || isset( mytn_far_moje( $komu )[ $f ] ) ) {
+		return false;
+	}
+	mytn_profil_zaloz( $komu );
+	return 1 === (int) $wpdb->query( $wpdb->prepare( 'UPDATE IGNORE ' . mytn_far_tab() . ' SET user_id = %d WHERE user_id = %d AND farma = %s', $komu, $od, $f ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Zoberie farmu; s náhradou hráč dostane, čo zaplatil. Vráti array( podarilo sa, vrátené € ). Volá sa v transakcii. */
+function mytn_far_admin_odober( $f, $uid, $nahrada ) {
+	global $wpdb;
+	$plat = $wpdb->get_var( $wpdb->prepare( 'SELECT plat FROM ' . mytn_far_tab() . ' WHERE user_id = %d AND farma = %s', $uid, $f ) ); // phpcs:ignore WordPress.DB
+	if ( null === $plat || 1 !== (int) $wpdb->delete( mytn_far_tab(), array( 'user_id' => $uid, 'farma' => $f ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+		return array( false, 0 );
+	}
+	$e = $nahrada ? (int) $plat : 0;
+	mytn_na_ucet( (int) $uid, $e, 'farma', 'Náhrada za farmu od správcu: ' . ( MYTN_FARMY[ $f ]['n'] ?? $f ) );
+	return array( true, $e );
+}
 
 add_action( 'admin_post_mytn_far_nast', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_far_nast' ) ) {

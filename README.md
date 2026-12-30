@@ -2,6 +2,24 @@
 
 3D simulátor rušňovodiča v prehliadači (Three.js) ako doplnok pre WordPress. Hrá sa na [hedlajner.sk/trains](https://hedlajner.sk/trains/), mapu krajiny si môžeš prezrieť na [hedlajner.sk/trains/editor](https://hedlajner.sk/trains/editor/).
 
+## O čom je hra
+
+My Trains je hra o vlakoch, ktorá baví a zároveň učí. Je to simulátor na 3D mape Slovenska s horami, mestami, dedinami a celou železničnou sieťou. Sadneš si do kabíny, vezieš ľudí alebo náklad po skutočných tratiach a stretávaš vlaky podľa cestovného poriadku.
+
+- **Výcvik.** Učebnica s obrázkami, trenažér v kabíne a skúšky ťa naučia, ako sa vedie vlak, riadi premávka a pracuje sprievodca.
+- **Misie.** Od pokojnej jazdy s cestujúcimi po náročné úlohy s prekážkami, poruchami a vlastným príbehom.
+- **Ekonomika.** Za jazdy dostávaš herné peniaze. Kúpiš si za ne podiel v stanici, vlastné depo, rušne alebo farmu a niektoré nákupy ti odomknú špeciálne misie.
+- **Hra s priateľmi.** Jazdíte online po tej istej mape, dohovoríte sa vysielačkou a niektoré misie sú priamo pre dvoch.
+- **Podľa skutočnosti.** Aktuálne počasie, denný čas a ročné obdobie, rušne a vozne podľa skutočných vzorov. Čo sa z mapy ani z fotografií nedá zistiť, dopĺňame odhadom a postupne spresňujeme.
+
+### Kam hra smeruje
+
+1. **Teraz vlaky.** Sústreďujeme sa na rušne, stanice, prevádzku a detaily popri tratiach, aby cesta vyzerala tak, ako ju poznáš z okna vlaku.
+2. **Potom ďalšie hry.** Mapa a hra Vlaky majú byť základom, na ktorom sa dá stavať ďalej.
+3. **Raz celá Európska únia.** K mape Slovenska chceme pridať ostatné krajiny a k vlakom lietadlá a ďalšie dopravné prostriedky. Je to zámer, termíny nemáme.
+
+Hra je zadarmo a jej zdrojový kód je otvorený. Eurá v hre sú len herné peniaze.
+
 ## Čo vie
 
 - **Trať:** celá železničná sieť Slovenska podľa OpenStreetMap: koľaje, výhybky, rýchlosti, stanice, nástupištia, návestidlá, značky a priecestia.
@@ -36,6 +54,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 |---|---|
 | `src/main.js` | jazda, ovládanie, kamery, údaje na obrazovke, menu |
 | `src/net.js` | koľajová sieť, výhybky, pohyb po koľaji |
+| `src/bana.js` | podzemná banská železnica v Kremnici (600 mm): chodba, lampy, násypka, výťah; koľaje robí `tools/bana.py`, štvorce `bana_*` sa načítajú len v podzemí |
 | `src/world.js`, `src/znacky.js` | koľajnice, trolej, nástupištia, stanice, návestidlá, značky |
 | `src/tiles.js`, `src/paint.js`, `src/land.js`, `src/nature.js` | krajina podľa mapy, stromy, tráva |
 | `src/polia.js`, `assets/polia/` | kde sú naozaj polia a stromy, podľa satelitnej mapy porastu (vytvára `tools/polia.py`) |

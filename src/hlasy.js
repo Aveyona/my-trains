@@ -20,6 +20,8 @@ const PULZ = { trak: 'pulz', m: [60, 6.4, 0.7], hum: [100, 300, 1.2], vent: [760
 const JEDN = { trak: 'menic', m: [80, 9.5, 0.55], vent: [980, 0.45, 288], komp: 71 };
 const HLAS = {
   drezina: { sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // poháňa ju človek, motor nemá
+  banik: { sila: 0, sum: 0, m: [90, 26, 0.9], hum: [50, 100, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 62 }, // batérie a jednosmerný motor: počuť len ozubenie
+  3202: { para: { koleso: 1.04 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // parný rušeň, zvuk robí src/para.js
   350: {},
   363: PULZ, 362: { ...PULZ, m: [60, 5.7, 0.7] }, 163: { ...PULZ, hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 162: { ...PULZ, m: [60, 5.7, 0.7], hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 263: { ...PULZ, hum: [100, 200, 1.7], vent: [820, 0.85, 247] }, 361: { ...PULZ, hum: [100, 400, 0.8], vent: [880, 0.7, 262] },
   110: { m: [52, 9.6, 1.4], hum: [90, 180, 0.4], vent: [520, 1.2, 168], stup: 26, komp: 40 }, 210: { ...PULZ, m: [54, 9.4, 1], hum: [100, 200, 1.6], vent: [600, 1.15, 188], komp: 44 },

@@ -52,6 +52,9 @@ add_action( 'wp_loaded', function () {
 			mytn_grafikony_render();
 			exit;
 		}
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && 0 === strpos( $path, '/trains/novinky' ) && mytn_novinky_cesta( substr( $path, 7 ) ) ) {
+			exit;
+		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/editor' === untrailingslashit( $path ) ) {
 			mytn_editor_render();
 			exit;
@@ -70,6 +73,9 @@ add_action( 'wp_loaded', function () {
 	}
 	if ( '/grafikony' === untrailingslashit( $path ) ) {
 		mytn_grafikony_render();
+		exit;
+	}
+	if ( mytn_novinky_cesta( $path ) ) {
 		exit;
 	}
 	if ( '/editor' === untrailingslashit( $path ) ) {
@@ -134,7 +140,7 @@ function mytn_chat_cfg() {
 		return null;
 	}
 	$out = array();
-	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky' ) as $slug => $k ) {
+	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ) as $slug => $k ) {
 		$r = myc_api_room( $slug );
 		if ( $r && (int) $r['active'] ) {
 			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
@@ -235,6 +241,7 @@ function mytn_render() {
 		'misie'   => mytn_misie_cfg(),
 		'farmy'   => mytn_far_hra( get_current_user_id() ),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
+		'hry'     => mytn_hry_cfg( get_current_user_id() ),
 		'cennik'  => mytn_cennik(),
 		'cenyUprav' => mytn_ceny_uprav(),
 		'vzhladUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/vzhlad' ) ),
@@ -245,8 +252,10 @@ function mytn_render() {
 		'trate'   => mytn_data( 'trate.json' ),
 		'napatie' => mytn_data( 'napatie.json' ),
 		'odstavene' => mytn_data( 'odstavene.json' ),
+		'radia'   => function_exists( 'mpl_public_list' ) && function_exists( 'mpl_hls_src' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-player/v1/' ) ), 'hls' => mpl_hls_src() ) : null, // stanice pre rádio v kabíne dáva doplnok My Player
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
 		'lietadla' => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
+		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
 		'naj'     => mytn_najlepsi(),
@@ -260,6 +269,9 @@ function mytn_render() {
 		'ucet'    => mytn_ucet_cfg(),
 		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-trains-modely' ) : '',
 		'verziaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/verzia' ) ),
+		'novinky' => mytn_novinky_cfg(),
+		'dennikUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/dennik' ) ),
+		'dennikPrecitane' => wp_make_link_relative( rest_url( 'my-trains/v1/dennik-precitane' ) ),
 		'homeUrl' => 'https://' . mytn_base_host() . '/',
 	);
 	?>

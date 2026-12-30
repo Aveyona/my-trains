@@ -24,7 +24,7 @@ export class Revizor {
   }
   /** pri sedadle: čo sa povie a ako dlho to trvá */
   kontrola(q) {
-    const T = this.h.toast, V = this.h.vagon; if (q.hrac) { T('<b>Revízor:</b> ' + vyber(['Dobrý deň, kolega. Rušňovodiči lístok nepotrebujú, pekný deň.', 'Kontrola lístkov. Aha, vy ste od nás, v poriadku.'])); this.tc = 3.2; return; }
+    const T = this.h.toast, V = this.h.vagon; if (q.hrac && this.h.cest && this.h.cest()) { T('<b>Sprievodca:</b> Dobrý deň, váš lístok, prosím.'); this.tc = 5; this.h.kontrola(); return; } if (q.hrac) { T('<b>Revízor:</b> ' + vyber(['Dobrý deň, kolega. Rušňovodiči lístok nepotrebujú, pekný deň.', 'Kontrola lístkov. Aha, vy ste od nás, v poriadku.'])); this.tc = 3.2; return; }
     if (!q.bez) { this.tc = 2.2 + R() * 1.4; if (!this.rec && Math.abs(q.z - this.K.z) < 4) { this.rec = 1; T('<b>Revízor:</b> Dobrý deň, cestovné lístky, prosím.'); } else if (R() < 0.3 && Math.abs(q.z - this.K.z) < 4) T('<b>Revízor:</b> ' + vyber(DOBRE)); return; }
     this.rec = 1; this.tc = 14; const w = this.W, stale = () => this.W === w, po = (t, f) => setTimeout(() => { if (stale()) f(); }, t * 1000); T('<b>Revízor:</b> Váš lístok, prosím. Nemáte? A prečo?'); po(3.6, () => T('<b>Cestujúci:</b> ' + vyber(VYHOVORKY)));
     if (R() < 0.55) po(8, () => T('<b>Revízor:</b> Ľutujem, bude to s prirážkou. Ďakujem, tu je doklad o zaplatení.')); else po(8, () => { T('<b>Revízor:</b> Tak si v najbližšej stanici vystúpite. Zoberte si veci.'); if (V.W === w && V.obs && V.obs.has(q.k) && !V.skr.has(q.k)) { const c = V.vstan(q.k, 'kdveram'); if (c) c.do = V.t + 900; } });

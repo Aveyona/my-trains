@@ -1,4 +1,4 @@
-// Skutočná história a video k misiám, ktoré odomkne podiel v stanici. Údaje sú v data/historia.json podľa id misie:
+// Skutočná história a video k misiám, ktoré odomkne podiel v stanici. Údaje sú v data/historia.json podľa id misie, posun vo dvojici má kľúč pd: + stanica:
 // { h: [odseky], z: [[názov zdroja, https adresa]], v: { yt: id videa na YouTube, n: názov videa, a: autor } }, v môže chýbať. Vymyslené časti misie treba v texte priznať.
 // Video sa nesťahuje ani neukladá: prehrá ho priamo prehrávač YouTube a načíta sa až po kliknutí. Použiť sa smie len video, ktorého autor vloženie na iné stránky povolil.
 import DATA from '../data/historia.json';

@@ -97,7 +97,7 @@ export class Technika {
     if (!S.run || S.sleduj) this.m = null; else {
       const el = this.h.spec().electric, N = { hv: S.hv !== false, zb: S.zbv ?? 1, st: !!S.start, ve: S.vent !== 0 && prist.p('ventil') > 0, ko: !!prist.komp, po: por.d, rad: this.h.rad(), ha: !!S.havaria }, M = this.m; this.m = N;
       if (M && N.ha && !M.ha && Date.now() - S.havaria.od < 2500) this.vykolajenie(med(S.havaria.sila ?? 0.5, 0.1, 1), this.h.voznov()); if (M && M.rad === N.rad && M.st >= N.st && !(M.st && !N.st && N.zb - M.zb > 0.3) && !(M.st && !N.st && N.hv && !M.hv) && !N.ha) {
-        if (el) { if (N.hv !== M.hv) this.vypinac(N.hv); if (N.zb >= 1 && M.zb < 1) this.zberac(1); if (N.zb <= 0 && M.zb > 0) this.zberac(0); } else if (N.hv !== M.hv && !this.h.spec().rucna) { if (N.hv) this.starter(); else { this.toc = 0; this.dobeh(); } }
+        if (el) { if (N.hv !== M.hv) this.vypinac(N.hv); if (N.zb >= 1 && M.zb < 1) this.zberac(1); if (N.zb <= 0 && M.zb > 0) this.zberac(0); } else if (N.hv !== M.hv && !this.h.spec().rucna) { if (this.h.spec().para) { /* kotol nemá štartér */ } else if (this.h.spec().aku) this.vypinac(N.hv); else if (N.hv) this.starter(); else { this.toc = 0; this.dobeh(); } }
         if (N.ve && !M.ve) this.ventily(); if (N.ko !== M.ko) this.kompresor(N.ko); if (N.po && N.po !== M.po) this.porucha(N.po);
       }
     }

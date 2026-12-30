@@ -45,10 +45,24 @@ function mytn_stat_pridaj( $uid, $in ) {
 	return $cheat || ! is_array( $in['op'] ?? null ) ? array() : mytn_opotrebuj( (int) $uid, $in['op'], $m );
 }
 
+/** Domáca stanica hráča, '' = predvolená (src/domov.js). */
+function mytn_domov( $uid ) {
+	return (string) get_user_meta( (int) $uid, 'mytn_domov', true );
+}
+
+/** Uloží domácu stanicu, názov musí byť zo siete. */
+function mytn_domov_uloz( $uid, $n ) {
+	if ( ! is_string( $n ) || ! in_array( $n, array_column( mytn_stanice_siet(), 0 ), true ) ) {
+		return new WP_Error( 'mytn_domov', 'Taká stanica v hre nie je.', array( 'status' => 400 ) );
+	}
+	update_user_meta( (int) $uid, 'mytn_domov', wp_slash( $n ) );
+	return array( 'domov' => $n );
+}
+
 /** Výcviky a majetok na záložku Kariéra. Stavby, podiely a sýpky sú samostatné časti, ktoré v hre nemusia byť. */
 function mytn_karta_majetok( $uid ) {
 	global $wpdb;
-	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array() );
+	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array(), 'bane' => array(), 'priemysel' => array() );
 	foreach ( array( 'r' => 'Rušňovodič', 'v' => 'Výpravca', 's' => 'Sprievodca' ) as $kz => $n ) {
 		$s = mytn_vycvik( $uid, $kz );
 		$K = mytn_vycvik_ucivo( $kz );
@@ -77,6 +91,16 @@ function mytn_karta_majetok( $uid ) {
 	foreach ( function_exists( 'mytn_syp_prehlad' ) ? mytn_syp_prehlad() : array() as $r ) {
 		if ( (int) $r->user_id === (int) $uid ) {
 			$o['sypky'][] = array( (string) $r->st, (int) $r->vlaky, (int) $r->zar );
+		}
+	}
+	foreach ( function_exists( 'mytn_ban_prehlad' ) ? mytn_ban_prehlad() : array() as $r ) {
+		if ( (int) $r->user_id === (int) $uid ) {
+			$o['bane'][] = array( MYTN_BANE[ $r->bana ]['n'] ?? (string) $r->bana, (int) $r->vlaky, (int) $r->zar );
+		}
+	}
+	foreach ( function_exists( 'mytn_prm_prehlad' ) ? mytn_prm_prehlad() : array() as $r ) {
+		if ( (int) $r->user_id === (int) $uid ) {
+			$o['priemysel'][] = array( mytn_prm_miesta()[ $r->podnik ]['n'] ?? (string) $r->podnik, (int) $r->vlaky, (int) $r->zar );
 		}
 	}
 	return $o;
@@ -129,6 +153,9 @@ add_action( 'rest_api_init', function () {
 			$in = is_array( $in ) ? $in : array();
 			if ( ! empty( $in['stat'] ) && is_array( $in['stat'] ) ) {
 				$op = mytn_stat_pridaj( get_current_user_id(), $in['stat'] );
+			}
+			if ( isset( $in['domov'] ) ) {
+				return mytn_domov_uloz( get_current_user_id(), $in['domov'] );
 			}
 			if ( isset( $in['kod'] ) ) {
 				$r = mytn_kod_pouzi( get_current_user_id(), $in['kod'] );

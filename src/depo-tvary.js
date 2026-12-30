@@ -26,6 +26,20 @@ const TVAR = {
     for (const s of [1, -1]) for (const y of [1.95, 4.95]) b.box(s * (l / 2 + 0.02), y, 0, 0.08, 1.5, 1.7, 0xf1efe8).box(s * (l / 2 + 0.05), y, 0, 0.06, 1.3, 1.5, OKNO);
     b.box(1.6, 1.3, w / 2 + 0.06, 1.2, 2.2, 0.08, 0x5a3b28).box(1.6, 2.75, w / 2 + 0.7, 2.2, 0.12, 1.5, KOV).box(1.6, 0, w / 2 + 0.6, 1.8, 0.35, 1.3, BET).box(-3.5, h + 0.9, -1, 0.7, 0.9, 0.7, 0x9a5a48);
   },
+  /** železobetónový bunker: hrubé steny so skosenými rohmi, strecha s presahom, strieľne k trati, pancierové dvere vzadu, po bokoch zemný násyp s trávou */
+  bunker(b) {
+    const { l, w } = DRUHY.bunker, B1 = 0x8f8d84, B2 = 0x7f7d75, B3 = 0x6f6d66, TMA = 0x16181a, ZEM = 0x5c6b3a, ZEM2 = 0x6a5b42, h = 3.1, X = 4.6, Z = 3.6, S = 1.4;
+    const osem = (x, z, s) => [[-x + s, z], [x - s, z], [x, z - s], [x, -z + s], [x - s, -z], [-x + s, -z], [-x, -z + s], [-x, z - s]], hranol = (P, y0, y1, col, vrch) => { P.forEach((p, i) => { const q = P[(i + 1) % 8]; b.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], i % 2 ? B2 : col); }); for (let i = 1; i < 7; i++) { b.tri([P[0][0], y1, P[0][1]], [P[i][0], y1, P[i][1]], [P[i + 1][0], y1, P[i + 1][1]], vrch); b.tri([P[0][0], y0, P[0][1]], [P[i + 1][0], y0, P[i + 1][1]], [P[i][0], y0, P[i][1]], B3); } };
+    hranol(osem(X, Z, S), -1.4, h, B1, B1); hranol(osem(X + 0.35, Z + 0.35, S), h, h + 0.95, 0x99978d, 0x86847a); for (const y of [0.75, 1.5, 2.25]) for (const s of [1, -1]) b.box(0, y, s * (Z + 0.005), 2 * (X - S), 0.035, 0.02, B2); // stopy po debnení
+    for (const x of [-1.75, 1.75]) b.box(x, 1.75, Z + 0.03, 2.3, 0.95, 0.12, B2).box(x, 1.75, Z + 0.07, 1.9, 0.62, 0.1, B3).box(x, 1.75, Z + 0.1, 1.35, 0.26, 0.08, TMA); // strieľne k trati
+    for (const s of [1, -1]) b.box(s * (X - S / 2 + 0.03), 1.9, Z - S / 2 + 0.03, 1.25, 0.7, 0.12, B2, s * Math.PI / 4).box(s * (X - S / 2 + 0.08), 1.9, Z - S / 2 + 0.08, 0.85, 0.24, 0.1, TMA, s * Math.PI / 4);
+    b.box(1.2, 1.15, -Z - 0.03, 1.7, 2.5, 0.14, B2).box(1.2, 1.05, -Z - 0.1, 1.15, 2.05, 0.1, 0x4d5a4a); for (const y of [0.45, 1.65]) b.box(0.72, y, -Z - 0.17, 0.3, 0.12, 0.06, KOV); b.rod([1.62, 1.05, -Z - 0.17], [1.62, 1.35, -Z - 0.17], 0.03, KOV).box(1.2, -0.1, -Z - 0.7, 1.9, 0.36, 1.3, BET).box(-1.6, 2, -Z - 0.04, 0.7, 0.35, 0.1, TMA);
+    for (const s of [1, -1]) b.box(1.2 + s * 1.25, 0.75, -Z - 0.85, 0.35, 1.9, 1.7, B1); // krídla pri vchode
+    b.rod([-2.4, h + 0.9, -1], [-2.4, h + 1.5, -1], 0.16, KOV, 10).rod([-2.4, h + 1.45, -1], [-2.4, h + 1.55, -1], 0.27, KOV, 10).rod([1.8, h + 0.95, 0.2], [1.8, h + 1.3, 0.2], 0.62, 0x5a6158, 14).rod([1.8, h + 1.3, 0.2], [1.8, h + 1.42, 0.2], 0.5, 0x4d544b, 14);
+    for (const s of [1, -1]) { // násyp po bokoch končí pod strieľňami
+      const v = [[s * X, 2.3, -1.6], [s * X, 2.3, 1.6], [s * (l / 2), -0.25, w / 2 - 2.2], [s * (l / 2), -0.25, -w / 2 + 1], [s * X, -0.25, Z - S], [s * X, -0.25, S - Z]], t = (A, C, D, col) => (s > 0 ? b.tri(v[A], v[C], v[D], col) : b.tri(v[A], v[D], v[C], col)); t(1, 2, 3, ZEM); t(1, 3, 0, ZEM); t(1, 4, 2, ZEM2); t(0, 3, 5, ZEM2);
+    }
+  },
   lampa(b) { b.box(0, 0, 0, 0.5, 0.6, 0.5, BET).rod([0, 0.2, 0], [0, 7.6, 0], 0.08, 0x7d8486, 8).rod([0, 7.6, 0], [0, 7.8, 1.5], 0.045, 0x7d8486).box(0, 7.76, 1.6, 0.28, 0.1, 0.7, KOV); },
   tabula(b) { for (const x of [-2, 2]) b.box(x, 1, 0, 0.16, 3.4, 0.16, KOV); b.box(0, 2.35, 0, 5, 1.9, 0.12, 0x0d2f6c); },
 };

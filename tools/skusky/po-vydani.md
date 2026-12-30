@@ -9,6 +9,14 @@ Robí ich tester. Kód hry nemení a nič nenahráva. Každá chyba sa hlási ta
 
 Server je v nich napodobnený. Že prejdú, neznamená, že to ide aj na webe.
 
+## 1b. So skutočným WordPressom a databázou, pred každým vydaním (asi 5 minút)
+
+Príprava: `apt-get install mariadb-server wordpress`, WordPress skopírovať do čistého priečinka len na skúšky, databáza a používateľ `skuska` (pozri `peniaze.py`).
+
+- `prechod.py wordpress stara-hra`: prechod zo staršej verzie, nové tabuľky, všetky stránky administrácie, všetky súbory v `includes`.
+- `server-hra.py wordpress obrazky`: prihlásený hráč klikne v depe na Kúpiť, Uložiť, Opraviť a Predať, kúpi pozemok, podiel a sýpku a server mu vyplatí posun. Kontroluje sa požiadavka, hláška aj účet.
+- `peniaze.py`, `nova-verzia.py`, `akcie.py`, `chyby.py`, `oznamy.py`, `misie-zoznam.py`, `vlastnictvo.py`.
+
 ## 2. Web bez prihlásenia
 
 - Verzia na webe je tá, ktorá sa vydala, a stránka nemá chyby v konzole ani chýbajúce súbory.
