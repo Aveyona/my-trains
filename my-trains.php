@@ -41,6 +41,7 @@ require_once MYTN_DIR . 'includes/kariera.php';
 require_once MYTN_DIR . 'includes/tresty.php';
 require_once MYTN_DIR . 'includes/rusnovodici.php';
 require_once MYTN_DIR . 'includes/vycvik.php';
+require_once MYTN_DIR . 'includes/vlastnictvo.php';
 require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/spolocne.php';
 require_once MYTN_DIR . 'includes/sprievodca.php';
@@ -65,6 +66,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
+	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie.php';
 	require_once MYTN_DIR . 'includes/admin-kontrola.php';
