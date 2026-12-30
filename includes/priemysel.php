@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: priemyselné podniky hráčov (oceliareň, rafinéria, automobilky, cementárne…). Zoznam aj s cenami je v data/priemysel.json, číta ho aj hra (src/sypky.js, src/biznis.js).
- * Každý podnik má najviac jedného majiteľa. Dostane peniaze za každý vlak hráča, ktorý odvezie tovar z podniku ( von ) alebo mu dovezie surovinu ( dnu ). Za iného živého hráča je suma vyššia ( mytn_zivy v includes/biznis.php ).
+ * Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu. Každý má svoj riadok, zásobu, zárobok aj predaj. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z podniku ( von ) alebo mu dovezie surovinu ( dnu ). Za iného živého hráča je suma vyššia ( mytn_zivy v includes/biznis.php ).
  * Zásoba bráni zneužitiu rovnako ako pri silách: najviac `zasoba` vlakov, jeden pribudne každých `dopln` hodín, stĺpec od = čas, od ktorého sa ráta.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,11 +22,26 @@ function mytn_prm_tab() {
 	return $wpdb->prefix . 'mytn_priemysel';
 }
 
+/** Do 0.615 mohol mať podnik len jeden hráč a kľúč tabuľky bol bez user_id. Kľúč sa vymení jedným príkazom, riadky ostanú; dbDelta primárny kľúč zmeniť nevie. */
+function mytn_prm_kluc( $t, $kluc ) {
+	global $wpdb;
+	$je = array_column( (array) $wpdb->get_results( "SHOW INDEX FROM $t WHERE Key_name = 'PRIMARY'" ), 'Column_name' ); // phpcs:ignore WordPress.DB
+	if ( $je && ! in_array( 'user_id', $je, true ) ) {
+		$wpdb->query( "ALTER TABLE $t DROP PRIMARY KEY, ADD PRIMARY KEY  ($kluc)" ); // phpcs:ignore WordPress.DB
+	}
+}
+
 function mytn_priemysel_install() {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	$t = mytn_prm_tab();
 	$c = $wpdb->get_charset_collate();
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $t ) ) ) ) { // phpcs:ignore WordPress.DB
+		mytn_prm_kluc( $t, 'podnik,user_id' );
+	}
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $t . '_jazdy' ) ) ) ) { // phpcs:ignore WordPress.DB
+		mytn_prm_kluc( $t . '_jazdy', 'misia,podnik,user_id' );
+	}
 	dbDelta( "CREATE TABLE $t (
   podnik varchar(30) NOT NULL,
   user_id bigint(20) unsigned NOT NULL,
@@ -35,7 +50,7 @@ function mytn_priemysel_install() {
   od bigint(20) unsigned NOT NULL DEFAULT 0,
   zar bigint(20) NOT NULL DEFAULT 0,
   vlaky int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY  (podnik),
+  PRIMARY KEY  (podnik,user_id),
   KEY hrac (user_id)
 ) $c;" );
 	dbDelta( "CREATE TABLE {$t}_jazdy (
@@ -45,7 +60,7 @@ function mytn_priemysel_install() {
   kto bigint(20) unsigned NOT NULL,
   cas bigint(20) unsigned NOT NULL,
   eur int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY  (misia,podnik),
+  PRIMARY KEY  (misia,podnik,user_id),
   KEY podnik (podnik,cas)
 ) $c;" );
 }
@@ -84,14 +99,20 @@ function mytn_prm_nast() {
 	return $n;
 }
 
-function mytn_prm_riadok( $id ) {
+/** Podnik, ako ho vlastní hráč $uid, alebo null. */
+function mytn_prm_riadok( $id, $uid ) {
 	global $wpdb;
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mytn_prm_tab() . ' WHERE podnik = %s', $id ) ); // phpcs:ignore WordPress.DB
+	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mytn_prm_tab() . ' WHERE podnik = %s AND user_id = %d', $id, $uid ) ); // phpcs:ignore WordPress.DB
 }
 
-function mytn_prm_riadky() {
+/** Kúpené podniky podľa id, pri každom riadky všetkých majiteľov od najstaršieho. */
+function mytn_prm_riadky( $id = null ) {
 	global $wpdb;
-	return (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_prm_tab() ); // phpcs:ignore WordPress.DB
+	$o = array();
+	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_prm_tab() . ( null === $id ? '' : $wpdb->prepare( ' WHERE podnik = %s', $id ) ) . ' ORDER BY cas, user_id' ) as $r ) { // phpcs:ignore WordPress.DB
+		$o[ $r->podnik ][] = $r;
+	}
+	return $o;
 }
 
 /** Koľko vlakov podnik teraz zaplatí. */
@@ -122,7 +143,7 @@ function mytn_prm_misia( $druh, $co, $z, $c ) {
 }
 
 /**
- * Dokončená misia: každý kúpený podnik na jej začiatku alebo konci zaplatí svojmu majiteľovi, rušňovodič dostane jeden príplatok. Volá sa po overení príchodu.
+ * Dokončená misia: každý kúpený podnik na jej začiatku alebo konci zaplatí každému svojmu majiteľovi, ktorý má voľné miesto pre vlak, rušňovodič dostane jeden príplatok. Volá sa po overení príchodu.
  * $hotova = nakládka aj vykládka sú dokončené, $eur = odmena rušňovodiča. Vráti null alebo array( p = [ názov, je jeho, € pre majiteľa ], pr príplatok ).
  */
 function mytn_prm_odviezol( $uid, $m, $dat, $hotova, $eur ) {
@@ -142,18 +163,16 @@ function mytn_prm_odviezol( $uid, $m, $dat, $hotova, $eur ) {
 	$krk = $n['dopln'] * 3600;
 	$o   = array();
 	foreach ( explode( ',', $q[1] ) as $id ) {
-		$r = isset( mytn_prm_miesta()[ $id ] ) ? mytn_prm_riadok( $id ) : null;
-		if ( ! $r ) {
-			continue;
+		foreach ( isset( mytn_prm_miesta()[ $id ] ) ? ( mytn_prm_riadky( $id )[ $id ] ?? array() ) : array() as $r ) {
+			$e = mytn_zivy( $n[ 'vlak_' . $id ], $uid, $r->user_id );
+			// jeden vlak zo zásoby jedným príkazom, aby dva vlaky naraz nevzali to isté miesto
+			if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET od = GREATEST(od, %d) + %d, zar = zar + %d, vlaky = vlaky + 1 WHERE podnik = %s AND user_id = %d AND od <= %d", $now - $n['zasoba'] * $krk, $krk, $e, $id, $r->user_id, $now - $krk ) ) ) { // phpcs:ignore WordPress.DB
+				continue;
+			}
+			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t}_jazdy (misia, podnik, user_id, kto, cas, eur) VALUES (%d, %s, %d, %d, %d, %d)", $m->id, $id, $r->user_id, $uid, $now, $e ) ); // phpcs:ignore WordPress.DB
+			mytn_na_ucet( (int) $r->user_id, $e, 'priemysel', 'Vlak s nákladom: ' . mytn_prm_miesta()[ $id ]['n'], 'priemysel-' . (int) $m->id . '-' . $id . '-' . (int) $r->user_id );
+			$o[] = array( mytn_prm_miesta()[ $id ]['n'], (int) $r->user_id === (int) $uid, $e );
 		}
-		$e = mytn_zivy( $n[ 'vlak_' . $id ], $uid, $r->user_id );
-		// jeden vlak zo zásoby jedným príkazom, aby dva vlaky naraz nevzali to isté miesto
-		if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET od = GREATEST(od, %d) + %d, zar = zar + %d, vlaky = vlaky + 1 WHERE podnik = %s AND user_id = %d AND od <= %d", $now - $n['zasoba'] * $krk, $krk, $e, $id, $r->user_id, $now - $krk ) ) ) { // phpcs:ignore WordPress.DB
-			continue;
-		}
-		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t}_jazdy (misia, podnik, user_id, kto, cas, eur) VALUES (%d, %s, %d, %d, %d, %d)", $m->id, $id, $r->user_id, $uid, $now, $e ) ); // phpcs:ignore WordPress.DB
-		mytn_na_ucet( (int) $r->user_id, $e, 'priemysel', 'Vlak s nákladom: ' . mytn_prm_miesta()[ $id ]['n'], 'priemysel-' . (int) $m->id . '-' . $id );
-		$o[] = array( mytn_prm_miesta()[ $id ]['n'], (int) $r->user_id === (int) $uid, $e );
 	}
 	if ( ! $o ) {
 		return null;
@@ -173,17 +192,18 @@ function mytn_prm_jazdy( $r, $kolko = 5 ) {
 	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kto, cas, eur FROM ' . mytn_prm_tab() . '_jazdy WHERE podnik = %s AND user_id = %d AND cas >= %d ORDER BY cas DESC, misia DESC LIMIT %d', $r->podnik, $r->user_id, $r->cas, $kolko ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Stav pre hráča: p = všetky podniky, ja = je môj, m = meno majiteľa ('' = voľný), j = posledné vlaky [ meno, čas, €, bol to on ]. */
+/** Stav pre hráča: p = všetky podniky, ja = je môj, v = všetci majitelia od najstaršieho [ meno, som to ja ], z = koľko vlakov mi podnik zaplatí, pri cudzom najviac z jeho majiteľov, j = posledné vlaky [ meno, čas, €, bol to on ]. */
 function mytn_prm_stav( $uid ) {
 	$n = mytn_prm_nast();
-	$K = array_column( mytn_prm_riadky(), null, 'podnik' );
+	$K = mytn_prm_riadky();
 	$o = array();
 	foreach ( mytn_prm_miesta() as $id => $b ) {
-		$r   = $K[ $id ] ?? null;
-		$ja  = $r && (int) $r->user_id === (int) $uid;
-		$z   = $r ? mytn_prm_zasoba( $r, $n ) : 0;
+		$V   = $K[ $id ] ?? array();
+		$r   = current( array_filter( $V, fn( $q ) => (int) $q->user_id === (int) $uid ) );
+		$ja  = (bool) $r;
+		$z   = $ja ? mytn_prm_zasoba( $r, $n ) : max( array( 0, ...array_map( fn( $q ) => mytn_prm_zasoba( $q, $n ), $V ) ) );
 		$krk = $n['dopln'] * 3600;
-		$o[] = array( 'cena' => $n[ 'cena_' . $id ], 'vlak' => $n[ 'vlak_' . $id ], 'ja' => $ja, 'm' => $r ? ( mytn_poz_meno( (int) $r->user_id ) ?: 'Hráč' ) : '', 'z' => $z )
+		$o[] = array( 'cena' => $n[ 'cena_' . $id ], 'vlak' => $n[ 'vlak_' . $id ], 'ja' => $ja, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ), 'z' => $z )
 			+ ( $ja ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vlaky' => (int) $r->vlaky, 'vykup' => mytn_prm_vykup( $r, $n ), 'dalsi' => $z < $n['zasoba'] ? $krk - ( time() - (int) $r->od ) % $krk : 0, 'j' => array_map( fn( $j ) => array( mytn_poz_meno( (int) $j->kto ) ?: 'Hráč', (int) $j->cas, (int) $j->eur, (int) $j->kto === (int) $uid ), mytn_prm_jazdy( $r ) ) ) : array() ) + $b;
 	}
 	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_PRM_CISLA + array( 'zap' => 1 ) ) + array( 'nasob' => mytn_biz_nasob() );
@@ -231,13 +251,13 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 		$now = time();
 		$sql = $wpdb->prepare( 'INSERT IGNORE INTO ' . mytn_prm_tab() . ' (podnik, user_id, plat, cas, od) VALUES (%s, %d, %d, %d, %d)', $id, $uid, $e, $now, $now - $n['zasoba'] * $n['dopln'] * 3600 );
 		$ok1 = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB
-		if ( false === $ok1 ) { // tabuľka po vydaní nevznikla
+		if ( 1 !== (int) $ok1 && ! mytn_prm_riadok( $id, $uid ) ) { // tabuľka po vydaní nevznikla alebo má ešte starý kľúč pre jedného majiteľa
 			mytn_priemysel_install();
 			$ok1 = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB
 		}
-		$r = mytn_prm_riadok( $id );
+		$r = mytn_prm_riadok( $id, $uid );
 		if ( 1 !== (int) $ok1 ) {
-			return $r ? $zle( (int) $r->user_id === $uid ? 'Tento podnik je už tvoj.' : 'Tento podnik už má iný hráč, nič sme ti nestrhli.' ) : $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
+			return $r ? $zle( 'Tento podnik je už tvoj.' ) : $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
 		}
 		if ( $moj() > $n['najviac'] ) { // až po zápise, aby strop platil aj pri dvoch kúpach naraz
 			mytn_prm_zmaz( $r );
@@ -250,8 +270,8 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 		return $ok();
 	}
 	if ( 'predaj' === $a ) {
-		$r = mytn_prm_riadok( $id );
-		if ( ! $r || (int) $r->user_id !== $uid ) {
+		$r = mytn_prm_riadok( $id, $uid );
+		if ( ! $r ) {
 			return $zle( 'Tento podnik ti nepatrí.' );
 		}
 		if ( mytn_prm_vykup( $r, $n ) !== $e ) {
@@ -269,7 +289,7 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/priemysel', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_prm_rest' ) );
 } );
 
-add_action( 'deleted_user', function ( $uid ) { // podnik zmazaného hráča je znova voľný
+add_action( 'deleted_user', function ( $uid ) { // ostatným majiteľom podnik ostáva
 	global $wpdb;
 	$wpdb->delete( mytn_prm_tab(), array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 } );
@@ -279,22 +299,22 @@ add_action( 'deleted_user', function ( $uid ) { // podnik zmazaného hráča je 
 /** Kúpené podniky pre administráciu: podnik, user_id, plat, cas (sekundy), zar, vlaky. */
 function mytn_prm_prehlad() {
 	global $wpdb;
-	return (array) $wpdb->get_results( 'SELECT podnik, user_id, plat, cas, zar, vlaky FROM ' . mytn_prm_tab() . ' ORDER BY podnik' ); // phpcs:ignore WordPress.DB
+	return (array) $wpdb->get_results( 'SELECT podnik, user_id, plat, cas, zar, vlaky FROM ' . mytn_prm_tab() . ' ORDER BY podnik, cas' ); // phpcs:ignore WordPress.DB
 }
 
-/** Prevedie podnik na iného hráča bez platby. Strop na hráča tu neplatí. */
-function mytn_prm_admin_prevod( $id, $komu ) {
+/** Prevedie podnik z hráča $od na iného bez platby. Kto ten istý podnik už má, druhý nedostane. Strop na hráča tu neplatí. */
+function mytn_prm_admin_prevod( $id, $od, $komu ) {
 	global $wpdb;
-	if ( $komu < 1 || ! get_userdata( $komu ) ) {
+	if ( $komu < 1 || $komu === $od || ! get_userdata( $komu ) || mytn_prm_riadok( $id, $komu ) ) {
 		return false;
 	}
 	mytn_profil_zaloz( $komu );
-	return 1 === (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_prm_tab() . ' SET user_id = %d WHERE podnik = %s AND user_id <> %d', $komu, $id, $komu ) ); // phpcs:ignore WordPress.DB
+	return 1 === (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_prm_tab() . ' SET user_id = %d WHERE podnik = %s AND user_id = %d', $komu, $id, $od ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Zoberie podnik; s náhradou majiteľ dostane, čo zaplatil. Vráti array( podarilo sa, vrátené € ). */
-function mytn_prm_admin_odober( $id, $nahrada ) {
-	$r = mytn_prm_riadok( $id );
+/** Zoberie podnik hráčovi $od; s náhradou majiteľ dostane, čo zaplatil. Vráti array( podarilo sa, vrátené € ). */
+function mytn_prm_admin_odober( $id, $od, $nahrada ) {
+	$r = mytn_prm_riadok( $id, $od );
 	if ( ! $r || ! mytn_prm_zmaz( $r ) ) {
 		return array( false, 0 );
 	}
@@ -320,7 +340,7 @@ function mytn_admin_priemysel() {
 	$n = mytn_prm_nast();
 	?>
 		<h2>Priemyselné podniky</h2>
-		<p>Každý podnik môže mať jeden hráč. Zarobí za každý vlak hráča, ktorý odvezie jeho tovar alebo mu dovezie surovinu.</p>
+		<p>Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu a s vlastným zárobkom. Zarobí za každý vlak hráča, ktorý odvezie jeho tovar alebo mu dovezie surovinu.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="mytn_prm_nast">
 			<?php wp_nonce_field( 'mytn_prm_nast' ); ?>
