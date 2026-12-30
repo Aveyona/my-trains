@@ -23,6 +23,11 @@ if ( defined( 'MYTN_PANCIER' ) && in_array( $argv[1] ?? '', MYTN_PANCIER, true )
 	if ( 'hzvo6' === $argv[1] ) { update_user_meta( 1, 'mytn_pancier', array_slice( MYTN_PANCIER, 0, 5 ) ); }
 	if ( MYTN_PANCIER_DVAJA === $argv[1] ) { foreach ( array( 1 => 2, 2 => 1 ) as $a => $b ) { mytn_spol_uloz( $a, array( 's' => $b, 'vodic' => 1, 'rola' => 'vozmajster', 'od' => (int) round( microtime( true ) * 1000 ), 'cis' => 5, 'st' => array(), 'voz' => 0, 'kar' => 7, 'karn' => 3 ) ); } }
 }
+if ( defined( 'MYTN_CADCA' ) && in_array( $argv[1] ?? '', MYTN_CADCA, true ) ) { // misie z Čadce: podiel v stanici, pri piatej štyri splnené, pri štvrtej vozmajster
+	$wpdb->query( 'INSERT INTO ' . mytn_pod_tab() . " (st, c, user_id, plat) VALUES ('" . MYTN_CADCA_ST . "', 1, 1, 1)" );
+	if ( 'hcad5' === $argv[1] ) { update_user_meta( 1, 'mytn_cadca', array_slice( MYTN_CADCA, 0, 4 ) ); }
+	if ( MYTN_CADCA_DVAJA === $argv[1] ) { foreach ( array( 1 => 2, 2 => 1 ) as $a => $b ) { mytn_spol_uloz( $a, array( 's' => $b, 'vodic' => 1, 'rola' => 'vozmajster', 'od' => (int) round( microtime( true ) * 1000 ), 'cis' => 5, 'st' => array(), 'voz' => 0, 'kar' => 7, 'karn' => 3 ) ); } }
+}
 $q = json_decode( stream_get_contents( STDIN ), true );
 $i = fn( $n ) => (int) array_key_first( array_filter( $st, fn( $s ) => $n === $s[0] ) );
 $r = null;

@@ -1,5 +1,5 @@
 // Hlasy zvierat: bučanie, bľačanie, erdžanie, štekot, mňaukanie, krákanie, kačky, husi, sliepky, kohút, líška, diviak a klepot bociana.
-// Žiadne nahrávky: hlasivky (pílovitý tón s chvením) a šum prejdú cez rezonancie hrdla a papule. Hotový zvuk sa vypočíta raz a potom sa len prehráva.
+// Štekot je skutočná nahrávka (src/nahravky.js), ostatné sú počítané: hlasivky (pílovitý tón s chvením) a šum prejdú cez rezonancie hrdla a papule. Hotový zvuk sa vypočíta raz a potom sa len prehráva.
 import * as P from './priestor.js';
 
 const SR = 22050, R = Math.random;
@@ -22,7 +22,6 @@ export const DR = {
   krava: () => { const k = r(0.88, 1.12), u = r(0.18, 0.3); return hlas({ d: r(1.5, 2.3), f: [[0, 92 * k], [0.35, 138 * k], [0.7, 128 * k], [1, 96 * k]], F: [[[[0, 230], [u, 260], [u + 0.2, 480], [0.85, 420], [1, 280]], 90, 1], [[[0, 700], [u + 0.2, 880], [1, 760]], 130, 0.45], [2300, 260, 0.1]], s: 0.06, o: [[0, 0], [0.12, 0.45], [0.4, 1], [0.8, 0.85], [1, 0]], ch: [5.5, 0.012], dr: 0.12 }); },
   ovca: (m) => { const k = (m ? 1.55 : 1) * r(0.9, 1.12); return hlas({ d: r(0.7, 1.15), f: [[0, 190 * k], [0.15, 232 * k], [1, 196 * k]], F: [[720 * (m ? 1.15 : 1), 130, 1], [1350, 180, 0.6], [2700, 260, 0.25]], s: 0.12, o: [[0, 0], [0.06, 1], [0.75, 0.75], [1, 0]], ch: [r(7, 9), 0.035], tr: [r(7, 9), 0.62], dr: 0.15 }); },
   kon: () => { const k = r(0.9, 1.1), L = [[0, hlas({ d: 1.5, f: [[0, 620 * k], [0.12, 1120 * k], [0.4, 980 * k], [0.75, 700 * k], [1, 430 * k]], F: [[1150, 260, 1], [2350, 320, 0.7], [3600, 420, 0.3]], s: 0.14, o: [[0, 0], [0.06, 0.9], [0.5, 1], [1, 0.25]], ch: [r(10, 12.5), 0.06], tr: [r(10, 12.5), 0.55], dr: 0.2 })]]; L.push([1.45, hlas({ d: 0.55, f: [[0, 210], [1, 120]], F: [[520, 160, 1], [1300, 260, 0.4]], s: 0.4, tr: [22, 0.8], o: [[0, 0.5], [0.3, 0.7], [1, 0]] }), 0.6]); return spolu(L); },
-  pes: () => { const k = r(0.75, 1.5), n = 2 + R() * 4 | 0; return opak(n, r(0.3, 0.48), () => hlas({ d: 0.17, f: [[0, 300 * k], [0.25, 560 * k], [1, 260 * k]], F: [[720 * k ** 0.4, 180, 1], [1500, 240, 0.7], [2700, 380, 0.3]], s: 0.32, o: [[0, 0], [0.07, 1], [0.45, 0.7], [1, 0]], dr: 0.45 })); },
   macka: () => { const k = r(0.9, 1.15); return hlas({ d: r(0.6, 1), f: [[0, 480 * k], [0.3, 720 * k], [0.7, 640 * k], [1, 420 * k]], F: [[[[0, 520], [0.35, 1150], [1, 600]], 150, 1], [[[0, 2300], [0.4, 1900], [1, 1300]], 240, 0.55], [3600, 380, 0.2]], s: 0.05, o: [[0, 0], [0.18, 0.7], [0.45, 1], [1, 0]], ch: [6, 0.012] }); },
   havran: () => { const k = r(0.88, 1.12), n = 1 + R() * 3 | 0; return opak(n, 0.52, () => hlas({ d: r(0.28, 0.4), f: [[0, 290 * k], [0.2, 350 * k], [1, 270 * k]], F: [[1050 * k, 200, 1], [1650 * k, 240, 0.8], [2900, 400, 0.35]], s: 0.42, o: [[0, 0], [0.08, 1], [0.7, 0.85], [1, 0]], tr: [r(60, 78), 0.55], dr: 0.6 })); },
   kacka: () => { const k = r(0.9, 1.15), n = 2 + R() * 5 | 0; return spolu(Array.from({ length: n }, (_, i) => [i * 0.23, hlas({ d: 0.15, f: [[0, 205 * k], [0.3, 250 * k], [1, 190 * k]], F: [[950, 170, 1], [1800, 210, 0.75], [2900, 340, 0.4]], s: 0.16, o: [[0, 0], [0.1, 1], [0.6, 0.8], [1, 0]], dr: 0.4 }), 1 - i * 0.12])); },
@@ -37,10 +36,10 @@ export const DR = {
   sova: () => { const k = r(0.92, 1.08), h = (d) => hlas({ d, f: [[0, 330 * k], [0.3, 390 * k], [1, 340 * k]], F: [[380, 90, 1], [780, 160, 0.2]], s: 0.04, o: [[0, 0], [0.2, 1], [0.7, 0.8], [1, 0]], ch: [7, 0.02], dr: 0.05 }); return spolu([[0, h(0.45)], [1.6, h(0.16)], [1.9, h(0.9)]]); },
   srnka: () => opak(1 + R() * 3 | 0, 0.75, () => hlas({ d: 0.26, f: [[0, 190], [0.2, 290], [1, 170]], F: [[620, 170, 1], [1250, 240, 0.6]], s: 0.45, dr: 0.7 })) };
 /** ako ďaleko ho počuť (m), hlasitosť a ako často sa jeden kus ozve (s) */
-export const DOSAH = { krava: [260, 0.75, 55], ovca: [220, 0.55, 45], kon: [280, 0.6, 130], pes: [300, 0.6, 55], macka: [55, 0.3, 90], havran: [260, 0.45, 35], kacka: [140, 0.42, 30], hus: [220, 0.5, 45], sliepka: [60, 0.3, 26], kohut: [380, 0.6, 75], liska: [280, 0.4, 60], diviak: [70, 0.4, 16], vlk: [460, 0.3, 170], jelen: [420, 0.32, 70], bocian: [220, 0.4, 70], srnka: [240, 0.4, 260], sova: [260, 0.35, 40] };
+export const DOSAH = { krava: [260, 0.75, 55], ovca: [220, 0.55, 45], kon: [280, 0.6, 130], pes: [300, 0.5, 200], macka: [55, 0.3, 90], havran: [260, 0.45, 35], kacka: [140, 0.42, 30], hus: [220, 0.5, 45], sliepka: [60, 0.3, 26], kohut: [380, 0.6, 75], liska: [280, 0.4, 60], diviak: [70, 0.4, 16], vlk: [460, 0.3, 170], jelen: [420, 0.32, 70], bocian: [220, 0.4, 70], srnka: [240, 0.4, 260], sova: [260, 0.35, 40] };
 
 /** vypnuté hlasy: majiteľovi zneli umelo (30. 12. 2026), zapnú sa až so skutočnými nahrávkami, ktoré schváli */
-export const VYPNUTE = new Set(['pes', 'recM', 'recZ', 'smiech', 'decko', 'vrava']);
+export const VYPNUTE = new Set(['recM', 'recZ', 'smiech', 'decko']);
 
 export class HlasyZvierat {
   /** h = { snd, ruch, zver, zvierata, cam, dnu() } */
@@ -58,14 +57,14 @@ export class HlasyZvierat {
     return L[R() * L.length | 0];
   }
   /** zviera q = { k, x, z, m } sa ozve; vráti, či ho bolo počuť */
-  ozvi(q, k = q.k, sila = 1) {
-    const { snd, ruch } = this.h, D = DOSAH[k]; if (!snd.c || !D || VYPNUTE.has(k)) return false; const [s, d, f] = ruch.smer(q), dnu = this.h.dnu(); if (!(d < D[0])) return false; const v = D[1] * sila * (1 - d / D[0]) ** 1.6 / (1 + d / 45) * (dnu ? 0.3 : 1) * Math.max(0, 1 - Math.abs(ruch.rychlost()) / (dnu ? 45 : 90)); if (v < 0.004 || !snd.miesto(v, 1.5)) return false;
-    const c = snd.c, n = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), p = P.smerovac(c, snd.g.priroda, snd.sluch); n.buffer = this.zvuk(k, q.m < 0.75); n.playbackRate.value = (0.95 + (q.s ?? R()) * 0.1); l.type = 'lowpass'; l.frequency.value = (dnu ? 900 : 7000) / (1 + d / 110); g.gain.value = v; p.daj(s, f); n.connect(l); l.connect(g); g.connect(p.n); n.start(); n.onended = () => { g.disconnect(); p.n.disconnect(); }; return true;
+  ozvi(q, k = q.k, sila = 1, odpoved = false) {
+    const { snd, ruch } = this.h, D = DOSAH[k]; if (!snd.c || !D || VYPNUTE.has(k)) return false; const [s, d, f] = ruch.smer(q), dnu = this.h.dnu(); if (!(d < D[0])) return false; const v = D[1] * sila * (1 - d / D[0]) ** 1.6 / (1 + d / 45) * (dnu ? 0.3 : 1) * Math.max(0, 1 - Math.abs(ruch.rychlost()) / (dnu ? 45 : 90)); if (v < 0.004) return false; let pes = null; if (k === 'pes') { const t = ruch.t; if (!odpoved && t - (this.tPes ?? -99) < 25) return false; pes = snd.nahravky && snd.nahravky.stek(snd.c, Math.floor(Math.abs((q.s ?? (q.x + q.z) * 0.137) * 997)) % 3); if (!pes) return false; } if (!snd.miesto(v, 1.5)) return false; if (pes) this.tPes = ruch.t; // štekot je zriedkavý, každý pes má svoj hlas
+    const c = snd.c, n = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), p = P.smerovac(c, snd.g.priroda, snd.sluch); n.buffer = pes ? pes.b : this.zvuk(k, q.m < 0.75); n.playbackRate.value = (0.95 + (q.s ?? R()) * 0.1); l.type = 'lowpass'; l.frequency.value = (dnu ? 900 : 7000) / (1 + d / 110); g.gain.value = v; p.daj(s, f); n.connect(l); l.connect(g); g.connect(p.n); if (pes) n.start(0, pes.od, pes.d); else n.start(); n.onended = () => { g.disconnect(); p.n.disconnect(); }; return true;
   }
   krok(dt) {
     if ((this.t -= dt) > 0) return; this.t = 0.4; const { zver, zvierata, snd } = this.h; if (!snd.c || snd.mute) return; const N = {}, p = this.h.cam.position, pridaj = (q, k = q.k) => { const D = DOSAH[k]; if (!D || q.ticho || Math.hypot(q.x - p.x, q.z - p.z) > D[0]) return; (N[k] || (N[k] = [])).push(q); };
     for (const q of zver.L) pridaj(q); for (const q of zvierata.L) if (q.x !== undefined && !q.prec) pridaj(q, q.d);
-    if (N.pes) { const q = N.pes.find((e) => e.brese || (zver.N || []).some((n) => Math.hypot(n.x - e.x, n.z - e.z) < (n.c ? 7 : 38))); if (q && this.dal.pes > 1.2) { this.dal.pes = 1 + R() * 2.5; this.ozvi(q, 'pes', 1.1); } } // pes brešte na vlak a na cudzieho
+    if (N.pes) { const q = N.pes.find((e) => e.brese || (zver.N || []).some((n) => Math.hypot(n.x - e.x, n.z - e.z) < (n.c ? 7 : 38))); if (q && this.dal.pes > 1.2) { this.dal.pes = 30 + R() * 60; this.ozvi(q, 'pes', 1.1); } } // pes brešte na vlak a na cudzieho
     for (const k in N) { if ((this.dal[k] = (this.dal[k] ?? R() * 6) - 0.4) > 0) continue; const n = N[k].length, T = DOSAH[k][2] / Math.min(n, 9); this.dal[k] = T * (0.5 + R()); this.ozvi(N[k][R() * n | 0], k); }
   }
 }

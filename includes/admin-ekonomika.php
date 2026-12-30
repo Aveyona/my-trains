@@ -20,6 +20,9 @@ function mytn_ekonomika( $od, $do ) {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT druh, FLOOR(cas / 3600000) h, SUM(IF(suma > 0, suma, 0)) a, SUM(IF(suma < 0, -suma, 0)) b FROM {$p}mytn_pohyby WHERE cas >= %d AND cas < %d" . mytn_bez_testerov() . ' GROUP BY druh, h', $od, $do ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$k = mytn_ms_datum( (int) $r->h * 3600000 );
 		foreach ( array( 'plus' => (int) $r->a, 'minus' => (int) $r->b ) as $s => $n ) {
+			if ( in_array( $r->druh, array( 'obchod', 'poslane' ), true ) ) { // peniaze len zmenili majiteľa
+				continue;
+			}
 			if ( 'pozicka' === $r->druh ) { // požičané nie je zárobok a vrátené nie je nákup
 				$o['banka'][ $s ] += $n;
 			} elseif ( $n > 0 ) {

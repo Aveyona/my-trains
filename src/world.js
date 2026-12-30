@@ -158,7 +158,7 @@ export class World {
       }
       const inr = (l, v) => l.some((q) => v >= q[0] - 0.05 && v <= q[1] + 0.05);
       P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; p.push((b[0] - a[0]) / l, (b[1] - a[1]) / l, net.y(e.i, p[2]), inr(e.tu, p[2]) ? 2 : inr(e.br, p[2]) ? 1 : 0); });
-      for (const [l, kind] of [[e.br, 'decks'], [e.tu, 'tubes']]) for (const q of l) for (let a = q[0], n = Math.max(1, Math.ceil((q[1] - q[0]) / 180)), k = 0; k < n; k++) { const s0 = a + (q[1] - a) * k / n, s1 = a + (q[1] - a) * (k + 1) / n, p = net.at(e.i, (s0 + s1) / 2); put(p.x, p.z, kind, { e: e.i, a: s0, b: s1, p0: k === 0, p1: k === n - 1, L: q[1] - q[0] }); }
+      for (const [l, kind] of [[e.br, 'decks'], [e.tu, 'tubes']]) for (const q of l) if (!e.sp.some((v) => q[0] > v[0] - 5 && q[1] < v[1] + 5)) for (let a = q[0], n = Math.max(1, Math.ceil((q[1] - q[0]) / 180)), k = 0; k < n; k++) { const s0 = a + (q[1] - a) * k / n, s1 = a + (q[1] - a) * (k + 1) / n, p = net.at(e.i, (s0 + s1) / 2); put(p.x, p.z, kind, { e: e.i, a: s0, b: s1, p0: k === 0, p1: k === n - 1, L: q[1] - q[0] }); }
       let run = null, key = null;
       for (let i = 1; i < P.length; i++) { const mx = (P[i][0] + P[i - 1][0]) / 2, mz = (P[i][1] + P[i - 1][1]) / 2, k = Math.floor(mx / C) + ',' + Math.floor(mz / C); if (k !== key) { key = k; run = { e: e.i, pts: [P[i - 1]] }; put(mx, mz, 'runs', run); } run.pts.push(P[i]); }
       for (const k of [0, 1]) if (!net.links.has(e.i * 2 + k) && !OKRAJ.has(e.i * 2 + k)) { const p = net.at(e.i, k ? e.len : 0), f = k ? 1 : -1; put(p.x, p.z, 'stops', { y: net.y(e.i, k ? e.len : 0), x: p.x, z: p.z, fx: p.tx * f, fz: p.tz * f, main: e.main, id: e.i * 2 + k }); }

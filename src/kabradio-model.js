@@ -6,10 +6,10 @@ import { MIESTA } from './kabradio-miesta.js';
 /** rozmery rádia v metroch: šírka, výška, hĺbka (tie isté má tools/kabradio/miesta.mjs) */
 export const ROZMER = [0.15, 0.085, 0.05];
 
-function teleso() {
+export function teleso() {
   const [w, h, d] = ROZMER, C = [], daj = (g, x, y, z, f, rz = 0) => { g.rotateZ(rz); g.translate(x, y, z); const n = g.attributes.position.count, c = new THREE.Color(f), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); C.push(g); };
-  daj(new THREE.BoxGeometry(w, h, d), 0, h / 2, 0, 0x7a2a22); daj(new THREE.BoxGeometry(w + 0.004, 0.006, d + 0.004), 0, 0.004, 0, 0x22211f); daj(new THREE.BoxGeometry(w + 0.004, 0.006, d + 0.004), 0, h - 0.003, 0, 0xb9b4a6);
-  for (const x of [-1, 1]) daj(new THREE.BoxGeometry(0.006, 0.022, 0.008), x * (w / 2 - 0.012), h + 0.011, 0, 0xb9b4a6); daj(new THREE.BoxGeometry(w - 0.018, 0.007, 0.012), 0, h + 0.024, 0, 0x22211f); // rúčka
+  daj(new THREE.BoxGeometry(w, h - 0.004, d), 0, h / 2, 0, 0x7a2a22); /* vrch aj spodok telesa sú schované v lištách, v jednej rovine by blikali */ daj(new THREE.BoxGeometry(w + 0.004, 0.006, d + 0.004), 0, 0.004, 0, 0x22211f); daj(new THREE.BoxGeometry(w + 0.004, 0.006, d + 0.004), 0, h - 0.003, 0, 0xb9b4a6);
+  for (const x of [-1, 1]) daj(new THREE.BoxGeometry(0.006, 0.022, 0.008), x * (w / 2 - 0.012), h + 0.011, 0, 0xb9b4a6); daj(new THREE.BoxGeometry(w - 0.022, 0.007, 0.012), 0, h + 0.024, 0, 0x22211f); // rúčka
   daj(new THREE.CylinderGeometry(0.0014, 0.002, 0.13, 6), w / 2 + 0.012, h + 0.055, -d / 2 + 0.008, 0xc9c9c6, -0.32); for (const x of [0.034, 0.058]) { const g = new THREE.CylinderGeometry(0.0085, 0.0095, 0.009, 14); g.rotateX(Math.PI / 2); daj(g, x, 0.02, d / 2 + 0.004, 0xd8d3c4); }
   return mergeGeometries(C);
 }

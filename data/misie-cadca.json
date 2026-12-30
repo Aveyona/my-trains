@@ -1,0 +1,913 @@
+{
+ "hlavne": {
+  "hcad1": {
+   "nazov": "Pán svetla",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "Čadca (Makovské nástupište)",
+   "ciel": "Turzovka",
+   "kmod": 3,
+   "kmdo": 120,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "V Turzovke je dnes slávnosť svetla. Drotár na ňu vezie päťdesiat lámp upletených z drôtu a tenkého skla. Sú vo vlaku s ľuďmi, preto choď tak, aby ani jedna necinkla.",
+   "z": "Všetkých päťdesiat lámp svieti na námestí. Jednu ti drotár zavesil do kabíny a povedal: „Dnes si bol pánom svetla ty.“",
+   "zz": "Lampy sú v Turzovke. Pár sklíčok drotár ešte vymení, slávnosť však začne načas.",
+   "eur": 3000,
+   "xp": 300,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xcad11",
+    "xcad12",
+    "xcad13"
+   ],
+   "var": [
+    {
+     "n": "Prasknuté sklíčko",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xcad11",
+      "xcad14",
+      "xcad13"
+     ]
+    }
+   ]
+  },
+  "hcad2": {
+   "nazov": "Trámy pre starý vláčik",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Krásno nad Kysucou",
+   "ciel": "Oščadnica",
+   "kmod": 3,
+   "kmdo": 120,
+   "co": "trámy",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Lesný vláčik vo Vychylovke potrebuje nové trámy na opravu mosta. Kmene ležia v Krásne, tesári čakajú v Oščadnici. Trasa je krátka, náklad ťažký a dlhý, brzdi preto včas a zľahka.",
+   "z": "Tesári pohladili prvý kmeň a prikývli. Na jar po ňom prejde starý vláčik.",
+   "zz": "Drevo je v Oščadnici, klanice však treba dotiahnuť. Tesári sa aj tak tešia.",
+   "eur": 4000,
+   "xp": 350,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xcad21",
+    "xcad22"
+   ],
+   "var": [
+    {
+     "n": "Vŕzgajúci kmeň",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xcad23",
+      "xcad22"
+     ]
+    }
+   ]
+  },
+  "hcad3": {
+   "nazov": "Telefón v pivnici",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "Čadca",
+   "ciel": "Svrčinovec",
+   "kmod": 3,
+   "kmdo": 120,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "poc": "burka",
+   "t": "Nad Kysucami je búrka a vysielačka každú chvíľu mlčí. V starej stanici však v pivnici ostal telefón s kľukou a pani Anna, ktorá ho vie obsluhovať. Dovez ľudí do Svrčinovca, varovanie môže prísť po drôte.",
+   "z": "Ľudia sú v Svrčinovci v suchu. Pani Anna zavesila slúchadlo a povedala: „Drôt je drôt.“",
+   "zz": "Vlak je v Svrčinovci. Nie každú správu bolo dobre počuť, dôležité je, že sú všetci v bezpečí.",
+   "eur": 5000,
+   "xp": 450,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xcad31",
+    "xcad32"
+   ],
+   "var": [
+    {
+     "n": "Praskanie v slúchadle",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xcad31",
+      "xcad33"
+     ]
+    }
+   ]
+  },
+  "hcad4": {
+   "nazov": "Tridsať promile",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "Čadca",
+   "ciel": "Skalité-Serafínov",
+   "kmod": 3,
+   "kmdo": 120,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Pre dvoch hráčov. Za Skalitým trať stúpa až tridsať metrov na kilometri a koľajnice sú mokré. Ty vedieš vlak hore k hranici, druhý hráč je vozmajster: sype piesok a stráži brzdy.",
+   "z": "Vlak stojí hore pri hranici a brzdy držia. Vozmajster vysypal z vrecka posledné zrnko piesku.",
+   "zz": "Vlak je hore. Brzdy ešte raz pozrú v depe, na taký kopec je to však dobrý výkon.",
+   "eur": 8000,
+   "xp": 550,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xcad41",
+    "xcad42",
+    "xcad43"
+   ],
+   "var": [
+    {
+     "n": "Primrznutý piesok",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xcad44",
+      "xcad42",
+      "xcad43"
+     ]
+    },
+    {
+     "n": "Zatvorený kohút",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xcad41",
+      "xcad45",
+      "xcad43"
+     ]
+    }
+   ]
+  },
+  "hcad5": {
+   "nazov": "Svetlá do Makova",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "Čadca (Makovské nástupište)",
+   "ciel": "Makov",
+   "kmod": 3,
+   "kmdo": 120,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "poc": "sneh",
+   "t": "Sneží, je noc a v dolinách vypadol prúd. Poslednému vlaku do Makova veria všetci: drotár, tesár aj pani Anna. V štyroch staniciach zastav a rozsvieť lampu, nech ľudia vedia, že vlak prišiel.",
+   "z": "Za tebou svieti celá dolina, lampa za lampou. V Makove niekto otvoril okno a zakýval.",
+   "zz": "Vlak je v Makove. Nie všetky lampy svietia, ale vlak prišiel a na to sa nezabúda.",
+   "eur": 9000,
+   "xp": 700,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xcad51",
+    "xcad52",
+    "xcad53",
+    "xcad54"
+   ],
+   "var": [
+    {
+     "n": "Vietor v doline",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xcad51",
+      "xcad55",
+      "xcad53",
+      "xcad54"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xcad11": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lampy na háčikoch",
+   "kto": "Drotár",
+   "stoj": 20,
+   "t": "Lampy visia na háčikoch pri oknách. V najbližšej stanici zastav plynulo, bez rýchlobrzdy, nech sa len pohojdajú.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Drotár chodí popri oknách a prstom zastavuje lampy.",
+   "konce": [
+    "Ani jedna necinkla."
+   ]
+  },
+  "xcad12": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 50,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Tichý úsek",
+   "kto": "Drotár",
+   "stoj": 20,
+   "t": "Teraz nesiem najtenšie sklo. Do ďalšej stanice choď najviac 50 km/h.",
+   "u": "Choď najviac 50 km/h a zastav v stanici.",
+   "stoji": "Drotár balí najtenšie sklo do šálu.",
+   "konce": [
+    "Sklo je celé a šál tiež."
+   ]
+  },
+  "xcad13": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Lampa svieti a celý vozeň stíchol."
+   ],
+   "volba": [
+    "Drotár podáva prvú lampu: „Rozsvietiš ju ty?“",
+    [
+     "Rozsvietiť lampu",
+     8,
+     1
+    ],
+    [
+     "Ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Skúška svetla",
+   "kto": "Drotár",
+   "stoj": 25,
+   "t": "V najbližšej stanici zastav, lampy vyskúšame, kým je čas.",
+   "u": "Zastav, lampy sa skúšajú.",
+   "stoji": "Drotár pripája lampy na batériu.",
+   "konce": [
+    "Lampy sú v poriadku, svietiť budú až na námestí."
+   ]
+  },
+  "xcad14": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 40,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Prasknuté sklíčko",
+   "kto": "Drotár",
+   "stoj": 30,
+   "t": "Jedno sklíčko prasklo. Choď najviac 40 km/h a zastav v stanici, opletiem ho novým drôtom.",
+   "u": "Choď najviac 40 km/h a zastav v stanici.",
+   "stoji": "Drotár opletá prasknuté sklíčko.",
+   "konce": [
+    "Sklíčko drží. S drôtom vyzerá krajšie než predtým."
+   ]
+  },
+  "xcad21": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Prvé brzdenie",
+   "kto": "Majster tesár",
+   "stoj": 20,
+   "t": "Kmene sú dlhé a radi sa hýbu. Zastav na trati plynulo, bez rýchlobrzdy, prezriem viazanie.",
+   "u": "Zastav plynulo a počkaj.",
+   "stoji": "Tesár skúša rukou každý popruh.",
+   "konce": [
+    "Popruhy držia, ide sa ďalej."
+   ]
+  },
+  "xcad22": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 40,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Klanice",
+   "kto": "Majster tesár",
+   "stoj": 20,
+   "t": "Pred Oščadnicou choď najviac 40 km/h a ešte raz zastav, dotiahnem klanice.",
+   "u": "Choď najviac 40 km/h, zastav a počkaj.",
+   "stoji": "Tesár doťahuje klanice.",
+   "konce": [
+    "Klanice sú pevné, kmene ležia ako prikované."
+   ]
+  },
+  "xcad23": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Vŕzgajúci kmeň",
+   "kto": "Majster tesár",
+   "stoj": 30,
+   "t": "Jeden kmeň vŕzga. Zastav plynulo hneď, ako to pôjde, podložím ho klinom.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Tesár zatĺka pod kmeň klin.",
+   "konce": [
+    "Kmeň stíchol."
+   ]
+  },
+  "xcad31": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Vysielačka mlčí",
+   "kto": "Pani Anna",
+   "stoj": 20,
+   "t": "Haló, počujete ma? Vysielačka vypadáva. Zastavte na trati a počkajte, spojíme sa inak.",
+   "u": "Zastav a počkaj na spojenie.",
+   "stoji": "Z vysielačky je počuť len hrmenie.",
+   "konce": [
+    "Spojenie je slabé, ďalej ide správa cez starý telefón."
+   ]
+  },
+  "xcad32": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 40,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "V slúchadle sa ozval traťmajster: štrk drží, môžete ísť."
+   ],
+   "volba": [
+    "Pri trati stojí skrinka so služobným telefónom a zvoní.",
+    [
+     "Zdvihnúť slúchadlo",
+     10,
+     1
+    ],
+    [
+     "Čakať vo vlaku"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Telefón zvoní",
+   "kto": "Pani Anna",
+   "stoj": 25,
+   "t": "Volám zo starého telefónu v pivnici. Za Čadcou voda berie štrk pri koľaji. Choďte najviac 40 km/h a zastavte, zistím, či je trať bezpečná.",
+   "u": "Choď najviac 40 km/h, zastav a počkaj.",
+   "stoji": "Pani Anna točí kľukou a volá traťmajstra.",
+   "konce": [
+    "Trať je bezpečná, pokračujte."
+   ]
+  },
+  "xcad33": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 40,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Pani Anna heslo počula: trať je voľná."
+   ],
+   "volba": [
+    "V slúchadle to praská.",
+    [
+     "Zakričať heslo znova",
+     10,
+     1
+    ],
+    [
+     "Čakať vo vlaku"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Praskanie v slúchadle",
+   "kto": "Pani Anna",
+   "stoj": 30,
+   "t": "Zle vás počujem, praská to. Zastavte ešte raz a zdvihnite telefón pri trati, najviac 40 km/h k nemu.",
+   "u": "Choď najviac 40 km/h, zastav a počkaj.",
+   "stoji": "Pani Anna prepája káblik v pivnici.",
+   "konce": [
+    "Káblik je prepojený a trať je voľná."
+   ]
+  },
+  "xcad41": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Piesok pod kolesá",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Pred kopcom treba doplniť piesok. Zastav v najbližšej stanici.",
+   "u": "Zastav, dopĺňa sa piesok.",
+   "stoji": "Vozmajster sype piesok do pieskovačov.",
+   "konce": [
+    "Pieskovače sú plné, kolesá budú držať."
+   ]
+  },
+  "xcad42": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Klátiky v kopci",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Kopec sa začína. Zastav v ďalšej stanici plynulo, pozriem, či brzdia všetky kolesá.",
+   "u": "Zastav plynulo, kontrolujú sa brzdy.",
+   "stoji": "Vozmajster klope na klátiky.",
+   "konce": [
+    "Klátiky doliehajú, vlak v kopci udržia."
+   ]
+  },
+  "xcad43": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Najstrmší úsek",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Ideme na najstrmší úsek. Zastav v stanici, vysypem piesok aj na koľajnice pred nami.",
+   "u": "Zastav, sype sa piesok na koľajnice.",
+   "stoji": "Vozmajster sype piesok na mokré koľajnice.",
+   "konce": [
+    "Koľajnice sú suché, môžeš pridať."
+   ]
+  },
+  "xcad44": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Primrznutý piesok",
+   "kto": "Vozmajster",
+   "stoj": 35,
+   "t": "Piesok v zásobníku primrzol. Zastav v najbližšej stanici, rozbijem ho.",
+   "u": "Zastav, uvoľňuje sa piesok.",
+   "stoji": "Vozmajster rozbíja primrznutý piesok.",
+   "konce": [
+    "Piesok sa sype ako má."
+   ]
+  },
+  "xcad45": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zatvorený kohút",
+   "kto": "Vozmajster",
+   "stoj": 35,
+   "t": "Posledný vozeň akoby nebrzdil. Zastav v ďalšej stanici, nájdem zatvorený kohút.",
+   "u": "Zastav, hľadá sa zatvorený kohút.",
+   "stoji": "Vozmajster kontroluje kohúty.",
+   "konce": [
+    "Kohút je otvorený a brzdia všetky vozne."
+   ]
+  },
+  "xcad51": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Raková",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Prvá lampa svieti. Drotár sa usmieva."
+   ],
+   "volba": [
+    "Lampa visí na stĺpe a čaká.",
+    [
+     "Rozsvietiť lampu",
+     8,
+     1
+    ],
+    [
+     "Ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lampa: Raková",
+   "kto": "Drotár",
+   "stoj": 20,
+   "t": "V Rakovej je tma ako vo vreci. Zastav tam, na nástupisku nechám prvú lampu.",
+   "u": "Zastav v stanici Raková a rozsvieť lampu.",
+   "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
+   "konce": [
+    "Lampu zapálil niekto z nástupišťa."
+   ]
+  },
+  "xcad52": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Staškov",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Schody je vidieť a nikto nespadol."
+   ],
+   "volba": [
+    "Tesár zavesil lampu nad schody.",
+    [
+     "Rozsvietiť lampu",
+     8,
+     1
+    ],
+    [
+     "Ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lampa: Staškov",
+   "kto": "Majster tesár",
+   "stoj": 20,
+   "t": "V Staškove vystupuje polovica vlaku. Zastav, pri schodoch nech nikto nespadne.",
+   "u": "Zastav v stanici Staškov a rozsvieť lampu.",
+   "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
+   "konce": [
+    "Lampu rozsvietil tesár sám."
+   ]
+  },
+  "xcad53": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Turzovka",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Sane odchádzajú za svetlom domov."
+   ],
+   "volba": [
+    "Pani Anna drží lampu v oboch rukách.",
+    [
+     "Rozsvietiť lampu",
+     8,
+     1
+    ],
+    [
+     "Ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lampa: Turzovka",
+   "kto": "Pani Anna",
+   "stoj": 20,
+   "t": "Tu Anna. V Turzovke na vás čakajú ľudia so saňami. Zastavte a dajte im svetlo.",
+   "u": "Zastav v stanici Turzovka a rozsvieť lampu.",
+   "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
+   "konce": [
+    "Lampu si zobrali ľudia so saňami."
+   ]
+  },
+  "xcad54": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Vysoká nad Kysucou",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Posledná lampa svieti a dolina je celá v svetlách."
+   ],
+   "volba": [
+    "Vozmajster oprášil z lampy sneh.",
+    [
+     "Rozsvietiť lampu",
+     8,
+     1
+    ],
+    [
+     "Ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lampa: Vysoká nad Kysucou",
+   "kto": "Vozmajster",
+   "stoj": 20,
+   "t": "Posledná lampa patrí do Vysokej. Zastav a potom už len Makov.",
+   "u": "Zastav v stanici Vysoká nad Kysucou a rozsvieť lampu.",
+   "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
+   "konce": [
+    "Lampa sa rozsvietila až na tretí raz."
+   ]
+  },
+  "xcad55": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Podvysoká",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Lampa svieti a vietor na ňu nemôže."
+   ],
+   "volba": [
+    "Závetrie stojí a knôt je suchý.",
+    [
+     "Rozsvietiť lampu",
+     8,
+     1
+    ],
+    [
+     "Ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lampa: Podvysoká",
+   "kto": "Majster tesár",
+   "stoj": 30,
+   "t": "V Podvysokej fúka tak, že lampy zhasínajú. Zastav tam, tesár postaví závetrie.",
+   "u": "Zastav v stanici Podvysoká a rozsvieť lampu.",
+   "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
+   "konce": [
+    "V závetrí ju rozsvietil tesár."
+   ]
+  }
+ }
+}

@@ -10,7 +10,7 @@ foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_myt
 $ma = fn( $u ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $A  = function ( $u, $b ) { $GLOBALS['UID'] = $u; $r = mytn_bm_rest( $u, $b, $GLOBALS['T'] ); return is_wp_error( $r ) ? $r->m : $r; };
 $T  = (int) ( microtime( true ) * 1000 );
-over( 'bez bane nie', true, str_contains( $A( 1, array( 'akcia' => 'bmzac', 'id' => 'fara' ) ), 'má jej majiteľ' ) );
+over( 'bez bane nie', true, str_contains( $A( 1, array( 'akcia' => 'bmzac', 'id' => 'fara' ) ), 'majú jej majitelia' ) );
 $wpdb->query( "INSERT INTO wp_mytn_bane (bana, user_id, plat, cas, od) VALUES ('kremnica', 1, 1500000, 1, 1)" );
 $c = $A( 1, array( 'akcia' => 'bmcfg' ) )['bm']; over( 'ponuka majiteľa', array( 1, 6000, '', '' ), array( $c['ma'], $c['m'][0]['eur'], $c['m'][0]['zam'], $c['m'][1]['zam'] ) );
 over( 'cudzí hráč má misie zamknuté', true, '' !== $A( 2, array( 'akcia' => 'bmcfg' ) )['bm']['m'][0]['zam'] );
@@ -50,6 +50,6 @@ $wpdb->query( "INSERT INTO wp_mytn_bane (bana, user_id, plat, cas, od) VALUES ('
 over( 'ponuka majiteľa Hodruše', array( 1, array( 'spad', 'smena', 'metrov' ), array( 'Hodruša, baňa' ) ), array( $c['ma'], array_column( $v, 'id' ), array_values( array_unique( array_column( $v, 'st' ) ) ) ) );
 $r = $A( 3, array( 'akcia' => 'bmzac', 'id' => 'spad' ) ); for ( $k = 1; $k < 5; $k++ ) { $T += 4000; $A( 3, array( 'akcia' => 'bmkrok', 'k' => $k ) ); } $T += 300000; over( 'odmena za Dlhý spád', array( 5000, 400 ), array_values( array_intersect_key( $A( 3, array( 'akcia' => 'bmkrok', 'k' => 5 ) )['hotovo'], array( 'eur' => 1, 'xp' => 1 ) ) ) );
 $UID = 3; $P = array_values( array_filter( apply_filters( 'mytn_misie_stanic', array() ), fn( $q ) => 'Misie zlatej bane' === $q['n'] && str_contains( $q['st'], 'baňa' ) ) );
-over( 'Príbehy staníc: tri bane, kúpiť sa dá len voľná', array( array( 'Kremnica, baňa', null, 4 ), array( 'Hodruša, baňa', null, 3 ), array( 'Pezinok, baňa', 1200000, 3 ) ), array_map( fn( $q ) => array( $q['st'], $q['kup'][2] ?? null, count( $q['m'] ) ), $P ) );
+over( 'Príbehy staníc: tri bane, kúpiť sa dá každá, ktorú hráč nemá, aj keď ju má iný', array( array( 'Kremnica, baňa', 1500000, 4 ), array( 'Hodruša, baňa', null, 3 ), array( 'Pezinok, baňa', 1200000, 3 ) ), array_map( fn( $q ) => array( $q['st'], $q['kup'][2] ?? null, count( $q['m'] ) ), $P ) );
 foreach ( mytn_bm_misie() as $id => $m ) { over( "údaje misie $id", true, $m['min'] > 0 && $m['k'] > 3 && $m['eur'] >= 5000 && isset( MYTN_BANE[ mytn_bm_bana( $id )['bana'] ] ) ); }
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
