@@ -42,7 +42,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	if ( 'hzvo6' !== $id || ! array_diff( MYTN_PANCIER, $s, array( 'hzvo6' ) ) ) {
 		return '';
 	}
-	return 'Najprv splň prvých päť misií zo Zvolena.' . ( in_array( MYTN_PANCIER_DVAJA, $s, true ) ? '' : ' Oprava za pár hodín je pre dvoch: na mape vlakov klikni na hráča a pozvi ho ako vozmajstra.' );
+	return 'Najprv splň prvých päť misií zo Zvolena.' . ( in_array( MYTN_PANCIER_DVAJA, $s, true ) ? '' : ' Oprava za pár hodín je pre dvoch: na Mape klikni na hráča a pozvi ho ako vozmajstra.' );
 }, 10, 3 );
 
 /** Misie stanice v spoločnom zozname. */
@@ -59,7 +59,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 		if ( ! empty( $H[ $id ]['zap'] ) && mytn_misie_st( $H[ $id ]['zac'] ?? '' ) ) {
 			$e   = (int) $H[ $id ]['eur'];
 			$dv  = MYTN_PANCIER_DVAJA === $id;
-			$t   = $H[ $id ]['t'] . ( $dv ? ' Druhého hráča pozvi na mape vlakov ako vozmajstra. Bez tejto misie sa šiesta neotvorí.' : '' );
+			$t   = $H[ $id ]['t'] . ( $dv ? ' Druhého hráča pozvi na Mape ako vozmajstra. Bez tejto misie sa šiesta neotvorí.' : '' );
 			$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $t, 'hraci' => $dv ? 2 : 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( $id, $s, true ), 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) + ( MYTN_PANCIER_ST === $H[ $id ]['zac'] ? array() : array( 'zo' => $H[ $id ]['zac'] ) );
 		}
 	}

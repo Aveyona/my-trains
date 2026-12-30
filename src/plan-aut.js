@@ -13,6 +13,8 @@ export const miesto = (net, x, z) => cislo(Math.round((net.raw.lon + x / net.raw
 const P = 100, DALEKO = 500, NECH = 550; // s, jazda podľa plánu; m, kde sa auto smie objaviť a zmiznúť
 const M = 360, MJ = 280, MH = 3e-5; // raz za M sekúnd môže niekde vyraziť zásahové vozidlo, jazdí MJ sekúnd
 export const HUST = 1.4 / 260;
+/** podiel zaokrúhlený nadol na stupne po pätine: malý rozdiel v načítanom okolí nezmení, koho hráči vidia */
+export const stupne = (p) => (p >= 1 ? 1 : 0.8 ** Math.ceil(Math.log(Math.max(1e-6, p)) / Math.log(0.8) - 1e-9));
 
 /** retazec na číslo */
 export const zRetazca = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h, 31) + t.charCodeAt(i) | 0; return h; };
@@ -22,13 +24,16 @@ export const rad = (h) => { let i = 0; return () => nah(h, ++i); };
 /** ulice, na ktorých smetiari zbierajú odpad */
 export const uliceZberu = (l) => l.k[0] > 8 && l.k[0] < 14;
 /** zber je na každej ulici raz za dva týždne (deň podľa čísla ulice), inak by nádoby stáli každý deň všade. ZBER.vzdy = každý deň, na skúšky */
+/** dátum a hodiny na Slovensku v čase t (s) ako bežný Date (platia getDay, getDate, getMonth, getHours): kto hrá z inej krajiny, vidí ten istý deň ako ostatní */
+let skK = NaN, skR = 0; const skF = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bratislava', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+export const skDatum = (t = Date.now() / 1000) => { const k = Math.floor(t / 900); if (k !== skK) { skK = k; const p = Object.fromEntries(skF.formatToParts(new Date(k * 9e5)).map((q) => [q.type, +q.value])); skR = new Date(p.year, p.month - 1, p.day, p.hour, p.minute) - k * 9e5; } return new Date(t * 1000 + skR); };
 export const ZBER = { den: 0, vzdy: false };
-const denZberu = (t) => { const d = new Date(t * 1000), n = Math.floor((t - d.getTimezoneOffset() * 60) / 86400) + 3, w = n % 7; return w > 4 ? -1 : (Math.floor(n / 7) % 2) * 5 + w; }; // 0–9 = pracovný deň v dvojtýždni, pondelok 0
+const denZberu = (t) => { const d = skDatum(t), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) + 3, w = n % 7; return w > 4 ? -1 : (Math.floor(n / 7) % 2) * 5 + w; }; // 0–9 = pracovný deň v dvojtýždni, pondelok 0
 export const zber = (l) => uliceZberu(l) && (ZBER.vzdy || (nah(l.kl, 62) * 10 | 0) === ZBER.den);
 
 export class PlanAut {
-  /** o = miery plánu: P = ako dlho sa ide podľa plánu (s), DALEKO a NECH = kde sa smie objaviť a zmiznúť (m), hust(l) = koľko ich je na ceste, v(q, l) = rýchlosť; bez o sú to autá */
-  constructor(pr, o) { this.pr = pr; this.o = { P, DALEKO, NECH, maj: 1, volno: 14, hust: (l) => l.len * l.k[2] * HUST, v: PlanAut.rychlost, ...o }; this.reset(); }
+  /** o = miery plánu: P = ako dlho sa ide podľa plánu (s), DALEKO a NECH = kde sa smie objaviť a zmiznúť (m), hust(l) = koľko ich je na ceste, diel(l) = podiel, ktorý sa z nich ukáže (smie závisieť len od mapy a kvality), v(q, l) = rýchlosť; bez o sú to autá */
+  constructor(pr, o) { this.pr = pr; this.o = { P, DALEKO, NECH, maj: 1, volno: 14, diel: () => 1, hust: (l) => l.len * l.k[2] * HUST, v: PlanAut.rychlost, ...o }; this.reset(); }
   reset() { this.m = new Map(); this.tS = 0; this.t0 = 0; this.tl = 0; }
   /** spoločný čas v sekundách */
   cas() { return (Date.now() + (this.pr.posun ? this.pr.posun() : 0)) / 1000; }
@@ -40,9 +45,9 @@ export class PlanAut {
     let n = prve ? 60 : 6; for (const [id, q] of this.m) { if (q.st) { if (t - q.t0 > this.o.P * 5) this.m.delete(id); continue; } if (q.dalsi > t) continue; if (n-- <= 0) break; this.skus(q, t, cam, prve); }
   }
   hladaj(t, podiel) {
-    const { P, hust, maj } = this.o, sl = Math.floor(t / M), id = 'M' + sl; let naj = null;
+    const { P, hust, maj, diel } = this.o, sl = Math.floor(t / M), id = 'M' + sl; let naj = null;
     for (const l of this.pr.lines) {
-      const n = hust(l); for (let j = 0; j < n + 1; j++) { const ph = nah(l.kl, j, 7) * P, e = Math.floor((t + ph) / P); for (let b = 0; b < 3; b++) { if (j + nah(l.kl, j, e - b) >= n * podiel) continue; const k = l.kl + ',' + j + ',' + (e - b); if (!this.m.has(k)) this.novy(k, l, cislo(l.kl, j, e - b, 3), (e - b) * P - ph); } }
+      const n = hust(l), kolko = n * podiel * diel(l); for (let j = 0; j < n + 1; j++) { const ph = nah(l.kl, j, 7) * P, e = Math.floor((t + ph) / P); for (let b = 0; b < 3; b++) { if (j + nah(l.kl, j, e - b) >= kolko) continue; const k = l.kl + ',' + j + ',' + (e - b); if (!this.m.has(k)) this.novy(k, l, cislo(l.kl, j, e - b, 3), (e - b) * P - ph); } }
       if (!maj || l.k[2] < 0.3) continue; const w = l.len * l.k[2]; if (w > 25) { const r = nah(l.kl, sl, 99) / w; if (r < MH && (!naj || r < naj.r)) naj = { r, l }; }
     }
     if (naj && !this.m.has(id)) { const h = cislo(naj.l.kl, sl, 5), u = nah(h, 1); this.novy(id, naj.l, h, sl * M + nah(sl, 4) * 60, u < 0.5 ? 13 : u < 0.8 ? 15 : 14); }

@@ -45,6 +45,7 @@ export function vidno(R, fr, o, cam) {
 }
 /** vykoná f a vráti počet vecí, ktoré sa ešte nenakreslili */
 export function lenivo(R, f, prvych = 4, naraz = NARAZ) {
+  if (typeof MYTN_LENIVE !== 'undefined' && !MYTN_LENIVE) { f(); return 0; } // Map editor a správa modelov majú pôvodné Three.js bez úprav z tools/zostav.mjs: zahrej() by tam prepísalo miesta obrázkov už použitým programom a stromy a koľajnice by sčerneli
   const st = [R.lenive, R.caka]; R.lenive = true; R.caka = 0; R.prvych = prvych; R.naraz = naraz; R.davka = prvych > 4 ? Infinity : DAVKA; R.smie = smie; R.vidno = vidno; R.vrhaTien = vrhaTien; R.hotovy = hotovy; zahrej(R, prvych > 4 ? 6 : 2); R.nehotove = nehotove(R); try { f(); } finally { const n = R.caka; [R.lenive, R.caka] = st; R.poslCaka = n; } return R.poslCaka;
 }
 /** Ovládač karty dokončí program až pri jeho prvom kreslení, čo zastavilo obraz aj na sekundu. Hotový program sa preto najprv použije nanečisto

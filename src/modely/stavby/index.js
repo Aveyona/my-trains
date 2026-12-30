@@ -4,7 +4,7 @@
 import { besenova } from './besenova.js';
 import { maraHradza, maraElektraren } from './mara.js';
 import { kupalisko } from './kupalisko.js';
-import { meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, zdravotneTepla, stanovisteTepla, halaLiskova, halaLiskova2, energetika, kolnaRuzomberok } from './liptov.js';
+import { meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, zdravotneTepla, stanovisteTepla, halaLiskova, halaLiskova2, energetika, kolnaRuzomberok, skladTepla, obchodTepla } from './liptov.js';
 import { komin204, komin120, kotolne } from './mondi.js';
 import { piliny } from './piliny.js';
 import { kominTexicom } from './texicom.js';
@@ -17,4 +17,4 @@ import { HRADY_STAVBY } from './hrady.js';
 import { FILM_STAVBY } from './film.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, kotolne, piliny, kominTexicom,
-  stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY];
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY];

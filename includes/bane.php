@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** id => n vymyslený názov, st stanica, lo a la poloha značky na mape, cena a vlak = základné € (správca ich môže zmeniť), misie, ktoré vezú zlato z tejto bane */
 const MYTN_BANE = array(
-	'kremnica' => array( 'n' => 'Baňa Zlatá žila', 'st' => 'Kremnica', 'lo' => 18.90828, 'la' => 48.71206, 'cena' => 1500000, 'vlak' => 20000, 'misie' => array( 'hzlato3', 'hzlato4', 'hzlato5', 'hzlato6' ) ),
+	'kremnica' => array( 'n' => 'Baňa Zlatá žila', 'st' => 'Kremnica', 'lo' => 18.90828, 'la' => 48.71206, 'cena' => 1500000, 'vlak' => 20000, 'misie' => array( 'hzlato3', 'hzlato4', 'hzlato5', 'hzlato6', 'hzlato7' ) ),
 );
 
 /** spoločné nastavenia: kľúč => názov, najmenej, najviac, základ */
@@ -59,7 +59,7 @@ function mytn_ban_polia() {
 	$p = MYTN_BAN_CISLA;
 	foreach ( MYTN_BANE as $id => $b ) {
 		$p[ 'cena_' . $id ] = array( $b['n'] . ': cena (€)', 1, 100000000, $b['cena'] );
-		$p[ 'vlak_' . $id ] = array( $b['n'] . ': zisk za jeden vlak so zlatom (€)', 0, 1000000, $b['vlak'] );
+		$p[ 'vlak_' . $id ] = array( $b['n'] . ': základný zisk za jeden vlak so zlatom (€)', 0, 1000000, $b['vlak'] );
 	}
 	return $p;
 }
@@ -102,7 +102,7 @@ function mytn_ban_odviezol( $uid, $m, $dat, $eur ) {
 	$n   = mytn_ban_nast();
 	$now = time();
 	$krk = $n['dopln'] * 3600;
-	$e   = $n[ 'vlak_' . $id ];
+	$e   = mytn_zivy( $n[ 'vlak_' . $id ], $uid, $r->user_id );
 	$kde = MYTN_BANE[ $id ]['n'];
 	// jeden náklad zo zásoby jedným príkazom, aby dva vlaky naraz nevzali ten istý; prázdna baňa nič neplatí
 	if ( 1 !== (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_ban_tab() . ' SET od = GREATEST(od, %d) + %d, zar = zar + %d, vlaky = vlaky + 1 WHERE bana = %s AND user_id = %d AND od <= %d', $now - $n['zasoba'] * $krk, $krk, $e, $id, $r->user_id, $now - $krk ) ) ) { // phpcs:ignore WordPress.DB

@@ -11,6 +11,8 @@ import { PODLAHA } from './vlak.js';
 const OKO = 1.66, SED = 1.2, VONKU = 500, DNU = 120, NAJ = 16, ODEV = { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b };
 /** cestujúci majú civilné oblečenie, každý hráč stále rovnaké; sprievodca a rušňovodič uniformu */
 const CIVIL = [[0x9a3b2c, 0x2b3a55], [0x2f6b4f, 0x23262b], [0xc98a1b, 0x35415a], [0x6b3f7a, 0x2a2c33], [0x2b7a9b, 0x4a4036]].map(([hore, dole]) => ({ hore, dole, ciapka: 0, uniforma: 0 })), odev = (q) => (q.k && !q.spr ? CIVIL[q.id % CIVIL.length] : ODEV);
+/** oblečenie hráča, ktorý hrá ako cestujúci: rovnaké, v akom ho vidia ostatní */
+export const civil = (id) => CIVIL[id % CIVIL.length];
 const v = new THREE.Vector3(), q0 = new THREE.Vector3(), q1 = new THREE.Vector3();
 const kam = (dx, dz) => Math.atan2(-dx, -dz), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a)), z2 = (n) => +n.toFixed(2);
 const POLOHA = [null, 'sedi', 'lezi'], GEO = {};
