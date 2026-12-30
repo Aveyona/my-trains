@@ -157,7 +157,7 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Poistka: `stanica: 'Čierny Balog'` v modeli a `MYTN_VOZIDLA_TRATE` v `includes/garaz.php`. Kým stanica v sieti nie je, vozidlo sa v obchode neukáže a server ho nepredá.
 
 ## Páková drezina (id `drezina`)
-- Model a ovládanie `src/modely/rusne/drezina.js`, pohyb páky a človek pri nej `src/drezina.js`. Predloha: fotky dreziny ČHŽ vo Vydrovskej doline a dreziny Rosnička na Wikimedia Commons. Rozmery, hmotnosť 620 kg, výkon 520 W, 25 km/h a cena 2 900 € sú odhad. Rozchod 1435 mm.
+- Model a ovládanie `src/modely/rusne/drezina.js`, pohyb páky a človek pri nej `src/drezina.js`. Predloha: fotky dreziny ČHŽ vo Vydrovskej doline a dreziny Rosnička na Wikimedia Commons. Rozmery, hmotnosť 620 kg, výkon 520 W, 25 km/h a cena 2 900 € sú odhad. Predávať sa nesmie (MYTN_LEN_ODMENA, m.odmena), majiteľ ju chce len ako odmenu za misie; cena slúži na opravy a vylepšenia. Rozchod 1435 mm.
 - `spec.rucna` = poháňa ju človek: bez motora, paliva, vzduchu a ich porúch, bez zvuku motora, pri každom zdvihu ticho klepne. Číta to pristroje.js, start.js, start-navod.js, poruchy.js, technika.js, zoradenie.js a depo.js.
 - Zvonku sa človek ohýba za pákou (`L.postava`, `L.riadi`), v depe je drezina prázdna. `vlastnyMuz` vypne spoločnú postavu zo `src/zrkadla.js`.
 - Kroky v `model.start` môžu mať vlastné `co` a `preco` do návodu.
