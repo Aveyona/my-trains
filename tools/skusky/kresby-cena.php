@@ -11,14 +11,14 @@ function mytn_profil() { return array( 'peniaze' => $GLOBALS['penaze'] ); } func
 class WP_Error { public $m; function __construct( $k, $t ) { $this->m = $t; } }
 class WP_REST_Request { public $b; function __construct( $b ) { $this->b = $b; } function get_body() { return json_encode( $this->b ); } }
 class DB { public $prefix = '';
-	function prepare( $q, ...$a ) { return array( $q, $a ); }
+	function prepare( $q, ...$a ) { return 0 === strpos( $q, 'INSERT' ) ? $q : array( $q, $a ); } // zápis pohybu na účte sa tu len spočíta
 	function r( $i ) { $v = $GLOBALS['riadky'][ $i ]; return (object) array( 'id' => $i, 'user_id' => $v[0], 'rusen' => $v[1], 'typ' => $v[2], 'data' => $v[3], 'cena' => 9000, 'op' => '' ); }
 	function get_row( $q ) { list( $id, $u ) = $q[1]; return isset( $GLOBALS['riadky'][ $id ] ) && $GLOBALS['riadky'][ $id ][0] === $u ? $this->r( $id ) : null; }
 	function get_results( $q ) { return array_map( array( $this, 'r' ), array_keys( array_filter( $GLOBALS['riadky'], function ( $v ) { return 1 === $v[0]; } ) ) ); }
-	function query( $q ) { if ( $GLOBALS['penaze'] < $q[1][2] ) { return 0; } $GLOBALS['penaze'] -= $q[1][0]; return 1; }
+	function query( $q ) { if ( is_string( $q ) ) { $GLOBALS['pohyby'] = ( $GLOBALS['pohyby'] ?? 0 ) + 1; return 1; } if ( $GLOBALS['penaze'] < $q[1][2] ) { return 0; } $GLOBALS['penaze'] -= $q[1][0]; return 1; }
 	function update( $t, $d, $w ) { $GLOBALS['riadky'][ $w['id'] ][3] = $d['data']; }
 }
-$wpdb = new DB(); require MYTN_DIR . 'includes/garaz.php';
+$wpdb = new DB(); require MYTN_DIR . 'includes/peniaze.php'; require MYTN_DIR . 'includes/garaz.php';
 $zle = 0; $ok = function ( $co, $a, $b ) use ( &$zle ) { $d = $a === $b; $zle += $d ? 0 : 1; echo ( $d ? 'ok   ' : 'ZLE  ' ) . $co . ( $d ? '' : ': ' . json_encode( $a ) . ' namiesto ' . json_encode( $b ) ) . "\n"; };
 $v = function ( $in ) { $r = mytn_garaz_rest( new WP_REST_Request( $in ) ); return $r instanceof WP_Error ? 'chyba' : $r['eur']; };
 $k = function ( $i ) { return json_decode( $GLOBALS['riadky'][ $i ][3], true )['k'] ?? ''; };
