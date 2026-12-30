@@ -657,7 +657,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   }
 
   // ------------------------------------------------------------ prístroje v kabíne
-  const diesel = new Diesel(scene, S); let udaje = { v: 0, kv: 0, i1: 0, pipe: 5, cyl: 0, km: 0 };
+  const diesel = new Diesel(scene, S); diesel.huka = () => !!snd.h; let udaje = { v: 0, kv: 0, i1: 0, pipe: 5, cyl: 0, km: 0 };
   const LV = { power: 0, brake: 0, rev: 0 };
   function dash() {
     const kmh = Math.abs(S.v) * 3.6, st = I.st && net.stations[I.st.i], el = net.edges[S.front.e].el;

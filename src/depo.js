@@ -198,7 +198,7 @@ export class Depo {
   }
   login(t) { return `<p class="dp-p">${t} <a href="${this.h.esc(this.h.cfg.loginUrl || '/')}">Prihlás sa</a>, peniaze zarobíš misiami v jazde online.</p>`; }
   udaje(m, r) {
-    const s = r ? m.spec : m.roz || { len: 24.5, mass: 41000, bv: 65 }, R = r ? [s.rucna ? ['Pohon', 'ľudská sila, asi ' + s.power + ' W'] : s.motor ? ['Naftový motor', cis(s.motor / 1000) + ' kW'] : ['Výkon', cis(s.power / 1000) + ' kW'], ['Ťažná sila', s.force < 5000 ? s.force + ' N' : cis(s.force / 1000) + ' kN'], ['Najvyššia rýchlosť', s.vmax + ' km/h'], ['Rýchlobrzda zo ' + Math.min(s.vmax, 100) + ' km/h', 'asi ' + cis(Math.round(draha(s, Math.min(s.vmax, 100)) / 10) * 10) + ' m'], ['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Dĺžka', cis(celkom(s), 1) + ' m']] : [['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Brzdiaca hmotnosť', cis(s.bv ?? s.mass * 0.00065, 1) + ' t'], ['Dĺžka', cis(s.len, 1) + ' m']];
+    const s = r ? m.spec : m.roz || { len: 24.5, mass: 41000, bv: 65 }, R = r ? [s.rucna ? ['Pohon', 'ľudská sila, asi ' + s.power + ' W'] : s.para ? ['Parný stroj', cis(s.power / 1000) + ' kW'] : s.motor ? ['Naftový motor', cis(s.motor / 1000) + ' kW'] : ['Výkon', cis(s.power / 1000) + ' kW'], ['Ťažná sila', s.force < 5000 ? s.force + ' N' : cis(s.force / 1000) + ' kN'], ['Najvyššia rýchlosť', s.vmax + ' km/h'], ['Rýchlobrzda zo ' + Math.min(s.vmax, 100) + ' km/h', 'asi ' + cis(Math.round(draha(s, Math.min(s.vmax, 100)) / 10) * 10) + ' m'], ['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Dĺžka', cis(celkom(s), 1) + ' m']] : [['Hmotnosť', cis(s.mass / 1000, 1) + ' t'], ['Brzdiaca hmotnosť', cis(s.bv ?? s.mass * 0.00065, 1) + ' t'], ['Dĺžka', cis(s.len, 1) + ' m']];
     const { esc, cfg } = this.h, C = cfg.cennik || {}, id = typ(m.id), t = `<table>${[...oVyrobe(id), ...R].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`;
     return zalozky(id, this.zal, t, esc, (i) => { const q = (C.r || {})[i] ? najdiRusen(i) : (C.v || {})[i] ? VAGONY[i] : null; return q && [q.nazov, !!(C.r || {})[i]]; }, popis(id, m, r));
   }
@@ -229,7 +229,7 @@ export class Depo {
       + (P.length || vsetky ? `<h3 class="dp-pren">Prenajaté</h3><p class="dp-p">Prenájom je zadarmo. Platí sa len oprava opotrebeného alebo poškodeného vozidla, a to polovica, druhú platí dopravca. Upravovať sa dajú len kúpené vozidlá.</p>${zoz('Rušne', P.filter((q) => q.v.rusen))}${zoz('Vozne', P.filter((q) => !q.v.rusen))}` : '');
   }
   /** filter pohonu platí len pre rušne */
-  pohon(m, rusen) { const p = this.zor.d.poh; return !p || !rusen || (!(m.spec && m.spec.rucna) && (p === 'die') === naftovy(m)); }
+  pohon(m, rusen) { const p = this.zor.d.poh; return !p || !rusen || (!(m.spec && (m.spec.rucna || m.spec.para)) && (p === 'die') === naftovy(m)); }
   /** prepínače nad zoznamom a zoradenie */
   filtre(zoznam, poh = 1) {
     const d = this.zor.d; return (zoznam === 'm' ? cipy('cie', [['', 'Moje a prenajaté'], ['moje', 'Len moje'], ['pren', 'Len prenajaté']], d.cie) : '') + (!poh ? '' : cipy('poh', [['', 'Každý pohon'], ['el', 'Elektrické'], ['die', 'Motorové']], d.poh)) + this.zor.html(zoznam);

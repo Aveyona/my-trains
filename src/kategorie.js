@@ -1,6 +1,6 @@
 // Kategórie rušňov a vozňov a zoznamy na výber: v kategórii podľa abecedy. Nový elektrický rušeň treba dopísať do NAPATIE, ostatné sa berú ako dieselové.
 import { typ } from './moje.js';
-const NAPATIE = { elektraren: 'spec', banik: 'spec', drezina: 'spec', '69muv': 'ser', '69muvr': 'ser', 110: 'js', 130: 'js', 140: 'js', 131: 'js', 162: 'js', 163: 'js', 181: 'js', 183: 'js', 210: 'st', 230: 'st', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 381: 'viac', 383: 'viac', 193: 'viac', 1932: 'viac', 1933: 'viac', 1934: 'viac', 1935: 'viac' };
+const NAPATIE = { elektraren: 'spec', banik: 'spec', drezina: 'spec', 3202: 'spec', '69muv': 'ser', '69muvr': 'ser', 110: 'js', 130: 'js', 140: 'js', 131: 'js', 162: 'js', 163: 'js', 181: 'js', 183: 'js', 210: 'st', 230: 'st', 240: 'st', 263: 'st', 350: 'viac', 361: 'viac', 362: 'viac', 363: 'viac', 381: 'viac', 383: 'viac', 193: 'viac', 1932: 'viac', 1933: 'viac', 1934: 'viac', 1935: 'viac' };
 /** motorové vozne a jednotky: cestujúcich vezú priamo v riadenom vozidle, vozne za ne hra nezapája */
 const VOZNE = new Set(['810', '811', '812', '813', '8131', '840', '850', '861', '8611', '425', '495', '460', '671', '660', '661', '561']);
 export const jeVozen = (id) => VOZNE.has(typ(String(id)));

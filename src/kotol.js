@@ -1,0 +1,53 @@
+// Parný rušeň (spec.para): tlak v kotle, voda, oheň, zásoba uhlia a vody, kurič a para z komína.
+// Tlak obmedzuje ťah. V ľahkej a normálnej jazde sa o kotol stará kurič, v náročnej misii prikladá a napája hráč.
+// Zásoby zodpovedajú rušňu 320.2 (5 m3 vody, 2 t uhlia); rýchlosť spotreby a rozkúrenia je zjednodušená, aby sa stíhala počas jednej jazdy.
+import * as THREE from 'three';
+import { dotyk } from './telefon.js';
+
+const med = (x, a, b) => Math.max(a, Math.min(b, x));
+/** stav kotla rušňa, ktorý hráč vedie: tlak v baroch, voda = vodoznak 0 až 1, ohen 0 až 1, uhlie a nadrz = zásoby 0 až 1, prik/nap = sekundy do konca prikladania a napájania, dvere = otvorenie dvierok */
+export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, otv: 0, sam: 1 };
+export const MAXT = 13;
+export function novaPara() { Object.assign(PARA, { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0 }); }
+/** priloženie uhlia; vráti text, keď sa nedá */
+export function priloz() { const P = PARA; if (P.prik > 0) return 'Uhlie sa práve prikladá.'; if (P.uhlie <= 0.001) return 'Zásobník uhlia je prázdny. Doplní sa, keď zastavíš v stanici.'; if (P.ohen > 0.92) return 'V ohnisku je uhlia dosť, ďalšie by oheň udusilo.'; P.prik = 5; return ''; }
+/** injektor doplní vodu z nádrže do kotla */
+export function napajaj() { const P = PARA; if (P.nap > 0) { P.nap = 0; return 'Napájanie kotla je zastavené.'; } if (P.nadrz <= 0.001) return 'Nádrž je prázdna. Voda sa doplní, keď zastavíš v stanici.'; if (P.voda > 0.9) return 'Voda v kotle je vysoko, ďalšia netreba.'; P.nap = 14; return ''; }
+/** podiel ťahu podľa tlaku pary; nikdy neklesne na nulu, aby vlak neostal stáť na trati */
+export const silaPary = () => med((PARA.tlak - 2.5) / 7, 0.25, 1);
+
+/** h = { S, snd, spec, sam: () => stará sa o kotol kurič?, stanica: () => stojí vlak v stanici?, povedz(k, text, c, po) } */
+export function krokPara(dt, h) {
+  const { S, snd } = h, P = PARA, sp = h.spec, start = !!S.start, zap = S.hv !== false, zat = zap ? med(Math.abs(S.F || 0) * Math.max(Math.abs(S.v), 1.5) / sp.power, 0, 1.15) : 0; P.sam = h.sam() ? 1 : 0;
+  if (P.sam && zap) { if (P.ohen < 0.58 + zat * 0.2 && P.prik <= 0) priloz(); if (P.voda < 0.52 && P.nap <= 0) napajaj(); }
+  if (P.prik > 0) { P.prik -= dt; const q = Math.min(dt / 5, P.prik > 0 ? 1 : 0.2) * 0.16; P.ohen = Math.min(1, P.ohen + q); P.uhlie = Math.max(0, P.uhlie - q * 0.055); const l = Math.floor(P.prik / 1.2); if (l !== P.lop) { P.lop = l; snd.hit(0.06, 260); } }
+  P.dvere += ((P.prik > 0 ? 1 : 0) - P.dvere) * Math.min(1, dt * 5);
+  if (P.nap > 0) { P.nap -= dt; const q = Math.min(dt * 0.016, P.nadrz * 0.9); P.voda = Math.min(0.97, P.voda + q); P.nadrz = Math.max(0, P.nadrz - q * 0.32); if (P.voda >= 0.96) P.nap = 0; }
+  P.ohen = Math.max(0.12, P.ohen - dt * (0.0011 + zat * 0.0034)); P.voda = Math.max(0.04, P.voda - dt * zat * 0.0042);
+  const teplo = P.ohen * (0.35 + 0.95 * Math.min(1, zat + 0.25)) * (P.dvere > 0.5 ? 0.8 : 1), berie = zat * 0.82 + (P.nap > 0 ? 0.16 : 0) + 0.1; if (zap) P.tlak = med(P.tlak + (teplo - berie) * dt * 0.075, 1.5, MAXT + 0.3);
+  if (P.tlak >= MAXT && !P.otv) { P.otv = 1; if (S.view === 0 || S.run) snd.puff(0.12, 2.4); } if (P.otv) { P.tlak -= dt * 0.12; if (P.tlak < MAXT - 0.5) P.otv = 0; } // poistné ventily
+  if (Math.abs(S.v) < 0.1 && h.stanica()) { P.nadrz = Math.min(1, P.nadrz + dt / 70); P.uhlie = Math.min(1, P.uhlie + dt / 90); }
+  if (start || !zap || !S.run) return; const kl = dotyk ? 'ťukni' : 'klikni';
+  if (!P.sam) { if (P.ohen < 0.38) h.povedz('ohen', `Oheň v kotle slabne. Prilož uhlie, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
+  if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${P.tlak.toFixed(1).replace('.', ',')} baru, rušeň má menšiu silu.${P.sam ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
+  if (P.nadrz < 0.12) h.povedz('nadrz', 'Voda v nádrži sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120); if (P.uhlie < 0.1) h.povedz('uhlie', 'Uhlie sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120);
+}
+
+/** para a dym: údery z komína podľa otáčok kolies, para z poistných ventilov, píšťaly a valcov */
+export class ParaDym {
+  constructor(scene, S, mapa) { this.S = S; this.scene = scene; this.mapa = mapa; this.D = null; this.v = new THREE.Vector3(); this.f = 0; this.tV = 0; this.tP = 0; }
+  priprav() { this.D = Array.from({ length: dotyk ? 16 : 54 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.mapa, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; this.scene.add(s); return { s, t: 9, T: 1, v: new THREE.Vector3(), k: 0, r0: 0.3, r1: 2 }; }); }
+  oblak(o, p, v, { T = 2, k = 0.4, r0 = 0.3, r1 = 2.6, svet = 0.9, noc = 0 }) {
+    const d = this.D.find((q) => !q.s.visible) || this.D.reduce((a, q) => (q.t / q.T > a.t / a.T ? q : a)), y = o.rotation.y, C = Math.cos(y), Q = Math.sin(y), vz = this.S.v * 0.4 * (this.S.flip || 1), [a, b, c] = v; o.localToWorld(this.v.set(...p)); d.s.position.copy(this.v); d.v.set(a * C + c * Q - Q * vz, b, -a * Q + c * C - C * vz); Object.assign(d, { t: 0, T, k, r0, r1 }); d.s.material.color.setScalar(svet * (1 - noc * 0.82)); d.s.material.rotation = Math.random() * 6; d.s.visible = true;
+  }
+  krok(dt, spec, L, noc, huka) {
+    const S = this.S, P = PARA; if (this.D) for (const d of this.D) if (d.s.visible) { d.t += dt; if (d.t > d.T) { d.s.visible = false; continue; } d.v.multiplyScalar(1 - Math.min(0.5, dt * 0.75)); d.v.y += dt * 0.25; d.s.position.addScaledVector(d.v, dt); const k = d.t / d.T; d.s.scale.setScalar(d.r0 + (d.r1 - d.r0) * Math.sqrt(k)); d.s.material.opacity = d.k * (1 - k) * (1 - k) * Math.min(1, d.t * 14); }
+    if (!S.run || !L.komin || S.sleduj) return; if (!this.D) this.priprav(); const o = L.mod ? L.mod.body : L.body, zat = S.hv === false ? 0 : Math.min(1, S.tract || 0), n = (x) => (Math.random() - 0.5) * x;
+    // štyri údery na otáčku; pri rýchlej jazde a na mobile sa zlievajú
+    const uh = Math.abs(S.wheel || 0) / (Math.PI / 2), krok = Math.max(1, Math.round(Math.abs(S.v) / (dotyk ? 2.2 : 5))), cislo = Math.floor(uh / krok); this.f -= dt;
+    if (zat > 0.03 && cislo !== this.cislo && Math.abs(S.v) > 0.05) this.oblak(o, L.komin, [n(0.4), 4 + zat * 3.6, n(0.4)], { T: 1.7 + zat * 1.4, k: 0.35 + zat * 0.4, r0: 0.34, r1: 2.2 + zat * 1.8, svet: 0.86 - P.ohen * zat * 0.32 - (P.prik > 0 ? 0.3 : 0), noc }); else if (zat <= 0.03 && this.f <= 0 && S.hv !== false) { this.f = dotyk ? 0.9 : 0.42; this.oblak(o, L.komin, [n(0.3), 1.3, n(0.3)], { T: 2.4, k: P.prik > 0 ? 0.42 : 0.17, r0: 0.28, r1: 1.7, svet: P.prik > 0 ? 0.32 : 0.55, noc }); } this.cislo = cislo;
+    this.tV -= dt; if (P.otv && this.tV <= 0) { this.tV = dotyk ? 0.22 : 0.09; this.oblak(o, L.ventily[0], [n(0.8), 7, n(0.8)], { T: 1.3, k: 0.5, r0: 0.12, r1: 1.7, svet: 0.96, noc }); }
+    this.tP -= dt; if (huka && this.tP <= 0) { this.tP = 0.08; this.oblak(o, L.ventily[1], [n(0.4), 4, n(0.4)], { T: 0.8, k: 0.6, r0: 0.08, r1: 0.9, svet: 0.97, noc }); }
+    if (Math.abs(S.v) > 0.05 && Math.abs(S.v) < 1.6 && zat > 0.05 && this.tP <= 0) { this.tP = dotyk ? 0.3 : 0.12; const p = L.ventily[2 + (Math.random() > 0.5 ? 1 : 0)]; this.oblak(o, p, [Math.sign(p[0]) * 1.8, 0.2, -1 + n(1)], { T: 1.1, k: 0.4, r0: 0.15, r1: 1.4, svet: 0.95, noc }); }
+  }
+}

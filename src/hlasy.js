@@ -19,6 +19,7 @@ const ZAKLAD = { trak: 'dc', m: [70, 7.2, 1], hum: [100, 300, 1], vent: [620, 1,
 const PULZ = { trak: 'pulz', m: [60, 6.4, 0.7], hum: [100, 300, 1.2], vent: [760, 0.9, 232], komp: 52 };
 const JEDN = { trak: 'menic', m: [80, 9.5, 0.55], vent: [980, 0.45, 288], komp: 71 };
 const HLAS = {
+  3202: { sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 34 }, // parný rušeň: údery pary dopĺňa zvuk pary, naftový motor nemá
   drezina: { sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // poháňa ju človek, motor nemá
   banik: { sila: 0, sum: 0, m: [90, 26, 0.9], hum: [50, 100, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 62 }, // batérie a jednosmerný motor: počuť len ozubenie
   350: {},
