@@ -12,6 +12,7 @@ export class KolajiskoHry {
   sprava(d) {
     if (d.k === 'obch') { if (d.cele) this.obch.mam.clear(); for (const [id, r] of Object.entries(d.V)) { if (r) { const s = this.obch.mam.get(+id); if (!s || s.vyp !== r.vyp) this.obch.presli.delete(+id); this.obch.mam.set(+id, r); } else { this.obch.mam.delete(+id); this.obch.presli.delete(+id); } } if (this.o.plan) this.o.plan.zmenaKolaje(); return; }
     if (d.k === 'stanica') return this.o.plan && this.o.plan.vedie(d.st, d.kto);
+    if (d.k === 'vlastne') { for (const [id, q] of Object.entries(d.V)) if (q && (q.stiah || this.o.ciele3 && this.o.ciele3.get(+id) > q.Z.length)) this.o.stiahnuty(+id, q.stiah ? q.Z[0][0] : q.Z[q.Z.length - 1][0]); this.o.ciele3 = new Map(this.o.graf ? [...this.o.graf.vlastne.values()].map((q) => [q.id, q.Z.length]) : []); }
     if (d.k === 'vlastne') return this.o.plan && this.o.plan.trasa.zmena(); if (d.k === 'vyprav') return this.o.plan.trasa.odpoved(d);
     if (d.k === 'vyhnie' && d.t) return this.h.toast(this.h.esc(d.t), 'bad'); if (d.k === 'vyhnie') return this.h.toast('Výhybka je v postavenej ceste, má ju <b>' + this.h.esc(this.kto(d.id)) + '</b>. Prestavíš ju, až keď prejde.', 'bad');
     if (d.k === 'vyh') { if (d.r) for (const [k, c] of d.V) this.odVypravcu(k, c); if (d.cele) this.vyh.clear(); for (const [k, c] of d.V) { this.vyh.set(k, c); this.cakaju.set(k, c); } if (this.o.plan) this.o.plan.kresli(); return; }
