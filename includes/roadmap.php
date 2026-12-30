@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.611.0', '30. 12. 2026', 'Baňa v Kremnici má vlastnú podzemnú železnicu: vyber stanicu Kremnica, baňa. Krajší ľudia, najviac na PC Ultra. Zvuk po kúpe vlaku. V stanici Ružomberok je tabuľa s návodom na misie v Čiernom Balogu. Nové značky vo výcviku a plynulejšia hra.' ),
 		array( '0.610.0', '30. 12. 2026', 'Hermes je výpravca v chate, v miestnostiach Stanica a Misie. Každý deň sú v ponuke nové misie dňa podľa skutočných podujatí. Baňa Zlatá žila v Kremnici sa dá kúpiť. Po kúpe vozidla príde nový vlak do haly depa. Misie odomykané v stanici majú skutočnú históriu a video.' ),
 		array( '0.609.0', '30. 12. 2026', 'Šesť tatranských misií s električkou a zubačkou a šesť opravárskych v Liptovskom Mikuláši, tri z nich pre dvoch. Zlato z Kremnice: tri bežné misie a tri pre dvoch hráčov s podielom v stanici. Pri nich nájdeš skutočnú históriu miesta aj video so zdrojom. V hale stanice Ružomberok sú dvere k hre My Snooker a do Ružomberského bytu. Byt kúpiš raz za 1 500 € v herných eurách. Návod pri zastavení na svahu drží „Zastav tu“ až do zastavenia.' ),
 		array( '0.608.0', '30. 12. 2026', 'Plynulejšia hra: rovnaké veci, napríklad kolesá, vozne a lampy, sa kreslia naraz. Lampy na staničných budovách svietia na stene. Pri príchode do Bratislavy sa obraz už nezasekne pri výpočte mostov.' ),
