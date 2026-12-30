@@ -42,7 +42,7 @@ export class Rozhlas {
   krok(dt) {
     if ((this.t += dt) < 0.5) return; const D = this.t; this.t = 0; const { S, net, snd, cam } = this.h; if (!S.run || !S.ready || S.havaria || (S.sleduj && !S.vezie) || !snd.c) return;
     for (const k of ['stan', 'vlak']) if (this.hra[k]) this.hra[k].gain.setTargetAtTime(this.sila(k), snd.c.currentTime, 0.2);
-    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0) this.stanica(st, now); if (this.h.vezie() && !S.vezie) this.vlak(now, D); }
+    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0) this.stanica(st, now); if (this.h.vezie() && !S.vezie && !(this.h.cp() || {}).mim) this.vlak(now, D); }
   }
   stanica(st, now) {
     const { net, S, ai, center } = this.h, G = this.h.graf(), N = (i) => '@' + net.stations[i].name, cp = this.h.cp(), M = (T, i, n) => '@' + n + '|' + net.stations[T.Z[i].st].name;
@@ -56,7 +56,7 @@ export class Rozhlas {
       }
       const s = net.stations[st]; for (const [id, g] of ai.V) { if (!g.ok || g.vrak || !(g.v > 12) || !g.T || g.T.Z.some((z) => z.st === st)) continue; const b = g.L.body.position, d = Math.hypot(b.x - s.x, b.z - s.z), bl = g.rzD !== undefined && d < g.rzD; g.rzD = d; if (bl && d > 250 && d < 900 && this.raz('x' + id + '.' + st, now)) this.daj('stan', ['prech'], now + 9000, 1); }
     }
-    if (cp && !cp.zav && this.h.vezie()) { // vlak hráča
+    if (cp && !cp.zav && !cp.mim && this.h.vezie()) { // vlak hráča
       const b = cp.body.findIndex((q, i) => i >= cp.i && q.st === st), p = cp.body[cp.i - 1], V1 = vlakSlovom(cp.cislo), s = net.stations[st], id = 'h' + cp.cislo + '.' + st; if (b >= 0 && cp.body[b].zast && Math.abs(S.v) > 2 && Math.hypot(s.x - center.x, s.z - center.z) < 600 && this.raz(id, now)) this.daj('stan', ['vaz', ...V1, 'dost', N(cp.ciel), 'prich', 'ustup'], now + 25000, 1);
       if (p && p.st === st && p.povol && !cp.hotovo && S.stopped === st && S.v === 0 && this.raz('o' + id, now)) this.daj('stan', veta('odchod', { cislo: cp.cislo, do: N(cp.ciel), kol: this.nove && this.h.hrana ? kolajHrany(this.h.hrana()) : '' }, this.nove), now + 15000, 1);
     }

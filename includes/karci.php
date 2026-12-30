@@ -165,3 +165,28 @@ function mytn_karci_rest( $uid, $in, $now ) {
 	mytn_spol_uloz( $d['vodic'], $v );
 	return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
 }
+
+const MYTN_KURIC_MS = 4000; // toľko sa prikladá jedno poleno, častejšie sa to nedá
+
+/** Koľkokrát druhý hráč priložil vodičovi do kotla. Počítadlo len rastie a je zvlášť od úloh, aby si ich dva zápisy naraz neprepísali. */
+function mytn_kuric_kolko( $vodic ) {
+	return (int) ( ( (array) get_user_meta( $vodic, 'mytn_kuric', true ) )[0] ?? 0 );
+}
+
+/** Akcia kurpriloz: druhý hráč priložil drevo. Tlak v kotle počíta hra vodiča (src/kotol.js), server len overí, že idú spolu v Karčiho misii. */
+function mytn_kuric_rest( $uid, $now ) {
+	global $wpdb;
+	$d = mytn_spol( $uid, $now );
+	if ( ! $d || 'domino' !== $d['rola'] || $d['vodic'] === $uid ) {
+		return new WP_Error( 'karci', 'Do kotla prikladá Domino.', array( 'status' => 409 ) );
+	}
+	$m = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' ORDER BY id DESC LIMIT 1", $d['vodic'] ) ), true ); // phpcs:ignore WordPress.DB
+	if ( ! in_array( $m['vl'] ?? '', MYTN_KARCI, true ) ) {
+		return new WP_Error( 'karci', 'Karči teraz nemá žiadnu misiu.', array( 'status' => 409 ) );
+	}
+	$k = (array) get_user_meta( $d['vodic'], 'mytn_kuric', true );
+	if ( (int) ( $k[1] ?? 0 ) <= $now - MYTN_KURIC_MS ) {
+		update_user_meta( $d['vodic'], 'mytn_kuric', array( (int) ( $k[0] ?? 0 ) + 1, $now ) );
+	}
+	return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
+}

@@ -444,7 +444,7 @@ function mytn_misie_cfg() {
 	$h = mytn_hlavne_hotove( get_current_user_id() );
 	foreach ( $o['hlavne'] + $D as $k => $m ) {
 		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( get_current_user_id(), (string) $k ) : '', get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
-			$l[] = array( 'id' => (string) $k, 'eur' => (int) apply_filters( 'mytn_misia_eur', (int) $m['eur'], get_current_user_id(), (string) $k ) ) + $m;
+			$l[] = array( 'id' => (string) $k, 'eur' => (int) apply_filters( 'mytn_misia_eur', (int) $m['eur'], get_current_user_id(), (string) $k ) ) + ( in_array( (string) $k, MYTN_KARCI, true ) ? array( 'mim' => 1 ) : array() ) + $m; // mim = mimoriadny vlak, neberie cestujúcich (src/elektrikari.js)
 		}
 	}
 	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ), 'drez' => mytn_drez_cfg( get_current_user_id() ), 'bm' => mytn_bm_cfg( get_current_user_id() ) );
