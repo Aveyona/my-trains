@@ -19,7 +19,7 @@ function mytn_vezie_zapis( $uid, $v, $now ) {
 		$p = array_values( $v['p'] );
 		$p = 3 === count( $p ) ? mytn_pesi_clean( array( $p[0], $p[1], $p[2], 0 ) ) : null;
 		if ( $p ) {
-			update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => 'n', 'spr' => 0, 'cest' => 1, 'pes' => $p, 'cas' => $now ) ) );
+			update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => 'n', 'spr' => 0, 'cest' => 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p, 'cas' => $now ) ) );
 			return;
 		}
 	}
@@ -30,7 +30,7 @@ function mytn_vezie_zapis( $uid, $v, $now ) {
 		return;
 	}
 	$p = 6 === count( $m ) ? mytn_pesi_clean( array( 20, 48, $m[5], 1, $k, $m[0], $m[1], $m[2], $m[3], $m[4] ) ) : null;
-	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) ) );
+	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) ) );
 }
 
 /** Všetci, čo sa práve vezú: uid => array( k, spr, pes, cas ). */
@@ -52,7 +52,7 @@ function mytn_vezie_vsetci( $now ) {
 function mytn_vezie_zoznam( $uid, $now ) {
 	$o = array();
 	foreach ( mytn_vezie_vsetci( $now ) as $id => $d ) {
-		if ( $id !== (int) $uid ) {
+		if ( $id !== (int) $uid && empty( $d['taj'] ) ) { // taj = nechce, aby ho ostatní videli
 			$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ), 'k' => $d['k'], 'spr' => $d['spr'], 'cest' => $d['cest'] ?? 0, 'pes' => $d['pes'], 'vek' => round( ( $now - $d['cas'] ) / 1000, 2 ) );
 		}
 	}
@@ -81,7 +81,7 @@ function mytn_vezie_kde( $uid, $V, $now ) {
 
 /**
  * Pre herňu a iné miesta v staniciach: presný názov stanice (ako v assets/siet/index.json), pri ktorej je hráč práve pešo.
- * '' = je inde alebo vo vlaku, null = server to nevie (hra nehlási polohu, napríklad ju hráč nechce ukazovať). Poloha je z posledného spojenia, najviac 40 s stará.
+ * '' = je inde alebo vo vlaku, null = server to nevie (hra nie je v Jazde online, alebo sa ešte neozvala). Poloha je z posledného spojenia, najviac 40 s stará.
  */
 function mytn_cestujuci_kde( $uid ) {
 	$now = (int) round( microtime( true ) * 1000 );
