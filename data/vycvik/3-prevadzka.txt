@@ -7,14 +7,17 @@ zdroj: Vyhláška 245/2010 Z. z., okruh 7.1 (súčasti dráhy, 40 hodín), vyhl�
 - Koľajnice sú dnes väčšinou zvarené do dlhých pásov, preto už vlak neklepe na stykoch.
 ## Rozchod
 Normálny rozchod je 1 435 milimetrov, meria sa medzi vnútornými hranami koľajníc. Na východe Slovenska je aj široký rozchod 1 520 milimetrov, vedie po ňom trať z Ukrajiny do Košíc. Tatranské elektrické železnice majú úzky rozchod 1 000 milimetrov.
+% trat | Priečny rez koľajou.
 ## Oblúk a prevýšenie
 V oblúku tlačí odstredivá sila vlak von. Vonkajšia koľajnica je preto vyššia než vnútorná. Rozdielu výšok sa hovorí prevýšenie. Každý oblúk má dovolenú rýchlosť podľa polomeru a prevýšenia.
+% prevysenie | Vozeň v oblúku. Náklon je zväčšený.
 ## Výhybka
 Výhybka vedie vlak z jednej koľaje na druhú. Pohyblivé časti sa volajú jazyky, miesto kríženia koľajníc je srdcovka.
 - Proti hrotu ide vlak vtedy, keď sa mu koľaj pred ním rozdeľuje. Vtedy musí jazyk presne priliehať.
 - Po hrote ide vtedy, keď sa dve koľaje spájajú do jednej.
 - Do odbočky sa ide pomaly, najčastejšie 40 alebo 50 km/h. Rýchle výhybky dovolia aj viac.
 Rýchlosť cez výhybky platí, kým neprejde celý vlak, nielen rušeň.
+% vyhybka | Výhybka zhora. Jazyky sú teraz prestavené priamo.
 ## Zábrzdná vzdialenosť
 Rušňovodič musí o zákaze jazdy vedieť skôr, než je neskoro. Predzvesť alebo predchádzajúce návestidlo je preto pred hlavným návestidlom najmenej na zábrzdnú vzdialenosť:
 - 400 metrov pri rýchlosti do 60 km/h,
@@ -23,6 +26,7 @@ Rušňovodič musí o zákaze jazdy vedieť skôr, než je neskoro. Predzvesť a
 - 1 500 metrov nad 140 do 160 km/h,
 - 2 000 metrov nad 160 do 200 km/h.
 Porovnaj to s dohľadom. V noci svetlo rušňa osvetlí niekoľko sto metrov. Na prekážku, ktorú zbadáš, už zvyčajne nezastavíš.
+% zabrzdna | Najmenšie zábrzdné vzdialenosti podľa rýchlosti.
 ## Kilometrovníky
 Vedľa trate sú značky s kilometrami a stovkami metrov. Podľa nich sa určuje poloha poruchy, pomalej jazdy aj nehody. Dobrý rušňovodič vie kedykoľvek povedať, pri ktorom kilometri je.
 ? Aký je normálny rozchod koľaje?
@@ -177,6 +181,7 @@ Trúb včas. Človek so slúchadlami potrebuje niekoľko sekúnd, kým si uvedom
 - Odbrzdite: ruka robí nad hlavou polkruhy.
 - Brzda v poriadku: ruka zvisle hore.
 Keď ktokoľvek na trati krúži rukou, zástavkou alebo svetlom, ber to ako príkaz zastaviť. Radšej zastav zbytočne, než by si prehliadol nebezpečenstvo.
+% navestirukou | Tri návesti pri skúške brzdy.
 ## Svetlá na vlaku
 Vpredu má vlak biele svetlá. Vzadu má dve červené svetlá, takzvaný koniec vlaku.
 Koniec vlaku je veľmi dôležitý. Výpravca podľa neho vie, že vlak prišiel celý a že na trati neostal žiadny vozeň. Ak pri míňaní iného vlaku zbadáš, že mu koniec chýba, hneď to ohlás.
@@ -223,6 +228,7 @@ zdroj: Vyhláška 245/2010 Z. z., okruhy 7.2 a 7.4, vyhláška 351/2010 Z. z.
 ## Prečo sa vlaky nezrazia
 Trať je rozdelená na úseky a v každom smie byť len jeden vlak. Kým predchádzajúci vlak úsek neuvoľní, návestidlo pred ním ukazuje Stoj. Tejto zásade sa hovorí jazda v priestorových oddieloch.
 O tom, či je úsek voľný, rozhoduje koľajový obvod alebo počítač náprav. Koľajový obvod je slabý prúd v koľajniciach, ktorý kolesá vlaku spoja. Počítač náprav počíta kolesá, ktoré do úseku vošli a ktoré z neho vyšli.
+% oddiely | V jednom oddiele je len jeden vlak.
 ## Vlaková cesta
 Skôr ako ti v stanici zasvieti dovoľujúca návesť, zabezpečovacie zariadenie overí, že výhybky sú prestavené a uzamknuté, koľaj je voľná a nikto iný tam nemá cestu. Kým je cesta postavená, výhybky v nej nemožno prestaviť.
 ## Jednokoľajná trať
@@ -232,6 +238,7 @@ Na odchod vlaku s cestujúcimi musia byť splnené všetky podmienky: návestidl
 ## Cestovný poriadok a grafikon
 Grafikon je obrázok všetkých jázd na trati. Vodorovne je čas, zvislo vzdialenosť. Každý vlak je šikmá čiara: čím strmšia, tým rýchlejší vlak. Tam, kde sa čiary pretínajú, sa vlaky križujú alebo predbiehajú.
 Rušňovodič má v rukách svoj výrez: zoznam staníc, časy príchodu a odchodu, dovolené rýchlosti a miesta zastavenia.
+% grafikon | Vymyslený grafikon. Osobný vlak stojí v stanici B a rýchlik ho tam mína.
 ## Pomalá jazda
 Na poškodenom alebo opravovanom mieste sa zníži rýchlosť. Pomalá jazda je ohlásená vopred, začiatok a koniec sú vyznačené pri trati. Zrýchliť smieš, až keď ním prejde koniec vlaku.
 ## Poradie vlakov
@@ -283,10 +290,12 @@ Vlak idúci rýchlejšie než 40 km/h musí mať samočinnú priebežnú brzdu.
 - Pridám malý ťah, vlak sa napne a pohne.
 - Pridávam postupne a sledujem prúd motorov a sklz.
 Pozeraj dopredu, nie na pult. Na prístroje stačí krátky pohľad.
+% pult | Čo nájdeš na pulte. Rozloženie sa v každom rade líši, tu je zjednodušené.
 ## Kde začať brzdiť
 Pri bežnom osobnom vlaku rátaj s tým, že zo 100 km/h zastavíš prevádzkovo asi na 700 až 1 000 metroch. Presné číslo závisí od vlaku, brzdiacich percent, sklonu a počasia, preto sa miesto brzdenia učí na trati.
 ~ Vzdialenosť je orientačná. V hre ju zistíš najlepšie pri cvičných jazdách.
 Dráha rastie s druhou mocninou rýchlosti. Z dvojnásobnej rýchlosti potrebuješ štvornásobnú dráhu.
+% draha | Porovnanie brzdnej dráhy pri rovnakom brzdení.
 ## Zastavenie pri nástupišti
 - Začni brzdiť skôr a miernejšie.
 - Uprav brzdu tak, aby si na začiatku nástupišťa išiel asi 40 km/h.
@@ -371,6 +380,7 @@ Posunovač hlási vzdialenosť. Zvyčajne v dĺžkach vozňa alebo v metroch: �
 - Spojí vzduchové hadice a až potom otvorí kohúty.
 - Pri osobných vozňoch zapojí kúrenie a káble.
 - Vystúpi a dá návesť. Nasleduje skúška brzdy.
+% spriahadlo | Spojenie dvoch vozňov a poradie prác.
 ## Rozpájanie
 Poradie je opačné: najprv sa vypne kúrenie, zatvoria kohúty, rozpoja hadice a nakoniec sa zvesí spriahadlo. Odstavené vozne musia byť ešte predtým zabezpečené proti pohybu.
 ## Tvrdý náraz
