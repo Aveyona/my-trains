@@ -22,7 +22,7 @@ function nutne(S, h, dotyk) {
   const v = Math.abs(S.v), { brzdi, K } = slova(dotyk), e = S.ev; if (v <= 0.05) return null;
   if (e && e.stoj) return { t: `Zastav: ${brzdi}.`, p: e.stoj === 2 ? 'Prešiel si povolenú dĺžku cúvania.' : 'Prešiel si návestidlo Stoj.', zle: 1 };
   if (vpredu(h.pred, v) === 'stoj') return { t: `Zastav: ${brzdi}.`, p: ktoVpredu(h.pred), zle: 1 };
-  if (S.bdel) return { t: 'Potvrď bdelosť, inak vlak zabrzdí rýchlobrzdou.', p: K('Kláves je napísaný na tlačidle Potvrď bdelosť, stačí aj iný úkon na rušni.', 'Ťukni na tlačidlo Potvrď bdelosť, stačí aj iný úkon na rušni.'), zle: 1 };
+  if (S.bdel) return { t: 'Potvrď bdelosť, inak vlak zabrzdí rýchlobrzdou.', p: K('Kláves je napísaný na tlačidle Potvrď bdelosť, stačí aj iný úkon na rušni.', 'Ťukni na svietiace tlačidlo so zvončekom, stačí aj iný úkon na rušni.'), zle: 1 };
   const n = h.nav, sk = h.por || h.zver || (h.farma && h.farma.t) || (h.ud && h.ud.sc && /^kahan/.test(h.ud.sc.k)); if (sk && n && n.stav === 'stoj' && n.d - 25 < brzdna(v, 0, 1, h.brz)) return { t: `Uber ťah a brzdi${K(' (S)', ' pákou Brzda')}. Zastavíš pred červenou o ${dl(n.d)}.`, zle: 1 };
   return null;
 }
