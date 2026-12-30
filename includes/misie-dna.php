@@ -434,16 +434,18 @@ function mytn_dna_hermes( $E, $S ) {
 	foreach ( $S as $j => $q ) {
 		$u .= 'S' . ( $j + 1 ) . ': ' . $q['n'] . ' | ' . $q['t'] . "\n";
 	}
-	if ( function_exists( 'mytn_ai_smie' ) && ! mytn_ai_smie( 'misie' ) ) { // spoločný mesačný strop s Hermesom v chate, includes/hermes-chat.php
+	$rez = mytn_ai_rezervuj( 'misie' ); // spoločný mesačný strop s Hermesom v chate, includes/hermes-ai.php
+	if ( ! $rez ) {
 		return new WP_Error( 'dna', 'Mesačný strop na umelú inteligenciu je vyčerpaný.' );
 	}
 	$sys = mytn_dna_pokyn( count( $E ) );
+	$t0  = mytn_ai_misie_tokeny();
 	$r   = mhr_gemini( $sys, $u, (string) mhr_opt()['text_model'], 24000, true, 110, array( 'kind' => 'vlaky' ) );
-	if ( is_wp_error( $r ) ) {
+	$t1  = mytn_ai_misie_tokeny();
+	$ok  = ! is_wp_error( $r );
+	mytn_ai_vyuctuj( $rez, max( $t1[0] - $t0[0], $ok ? (int) ( mb_strlen( $sys . $u ) / 3 ) : 0 ), max( $t1[1] - $t0[1], $ok ? (int) ( mb_strlen( $r ) / 3 ) : 0 ) ); // platí spotreba z My Hermesa, odhad z dĺžky textu je len poistka
+	if ( ! $ok ) {
 		return $r;
-	}
-	if ( function_exists( 'mytn_ai_minute' ) ) { // My Hermes presný počet nevracia, odhad je 3 znaky na token
-		mytn_ai_minute( 'misie', (int) ( mb_strlen( $sys . $u ) / 3 ), (int) ( mb_strlen( $r ) / 3 ) );
 	}
 	$j = json_decode( preg_replace( '/^```(?:json)?\s*|\s*```$/', '', (string) $r ), true );
 	$L = is_array( $j ) ? ( $j['m'] ?? $j ) : null;

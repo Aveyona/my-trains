@@ -43,7 +43,6 @@ export class MojeDepo {
     try { const r = await stav(0); if (r && this.pokus === T) this.prijmi(r); } catch (e) { this.K.innerHTML = `<h2>Môj biznis</h2><p>${this.h.esc(e.message)}</p><div class="go"><button type="button" data-x>Zavrieť</button></div>`; }
   }
   /** otvorí okno rovno pri stanici n na karte Stanice */
-  otvorStanicu(n) { this.tab = 'st'; this.karty.st.chcem = n; return this.otvor(); }
   /** otvorí inú kartu, prípadne v nej rovno stanicu alebo silo */
   async chod(t, id) { this.tab = t; if (t === 'ma' && id) { this.karty.ma.chcem = id; id = 0; } await this.kresli(); if (id && this.karty[t] && this.tab === t) this.karty[t].vyber(id); this.el.scrollTop = 0; }
   prijmi(r, bez) { this.ja = r.ja; this.obs = new Set(r.obs); this.N = r.nast; this.O = r.ja ? kopia(r.ja.o) : []; this.vyb = null; this.istota = this.odist = 0; this.volba = null; if (r.profil) this.h.prisla(r); if (!bez) this.kresli(); else this.K.querySelector('.md-h b').textContent = suma(this.penaze); }

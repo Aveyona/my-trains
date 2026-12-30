@@ -31,7 +31,7 @@ export class Net {
     this.clear();
   }
 
-  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+  clear() { this.priecestia = new Set(); /* koľaje s priecestím */ this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
 
   /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
   setOrigin(st) {
@@ -60,7 +60,7 @@ export class Net {
   nacitane(x, z, r = 4000) { if (!this.idx) return true; for (const [nm, lon, lat] of this.idx.c) if (BANA.test(nm) === !!this.podz && Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)) <= r + this.idx.cs / 2) { const c = this.cells.get(nm); if (!c || c.ok !== 1) return false; } return true; }
 
   add(d) {
-    const out = [];
+    const out = []; for (const p of d.x || []) this.priecestia.add(p[0]);
     d.e.forEach((e, q) => {
       const i = d.g + q, P = hladko(this.pts(e.p)), n = P.length, x = new Float64Array(n), z = new Float64Array(n), s = new Float64Array(n);
       for (let k = 0; k < n; k++) { x[k] = P[k][0]; z[k] = P[k][1]; if (k) s[k] = s[k - 1] + Math.hypot(x[k] - x[k - 1], z[k] - z[k - 1]); }
