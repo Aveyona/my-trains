@@ -8,7 +8,7 @@ export const maZlato = (hlavne) => (hlavne || []).some((m) => /^hzlato[4567]$/.t
 /** nová ponuka zo servera: { hlavne, misieStanic } */
 export function zlatoZmena(r) { if (!r || !Array.isArray(r.hlavne)) return; nastavHlavne(r.hlavne); povolZlato(maZlato(r.hlavne)); nastavMisieStanic(r.misieStanic); }
 
-const NOC = [[0.12, 'Mincovňa', 'Tu mincovňa. Raznica je zahriata a čaká už len na vás. Koľko vozíkov veziete? Dvanásť? Výborne, tak to máme aj v papieroch.'], [0.45, 'Výpravca', 'Zlatý vlak má dnes prednosť, ostatné počkajú. Šťastnú cestu a tichú noc.'], [0.85, 'Predák Ondrej', 'V bani je ticho, voda si chodbu vzala. Vezte to opatrne, viac toho už nebude.']];
+export const NOC = [[0.12, 'Mincovňa', 'Tu mincovňa. Raznica je zahriata a čaká už len na vás. Koľko vozíkov veziete? Dvanásť? Výborne, tak to máme aj v papieroch.'], [0.45, 'Výpravca', 'Zlatý vlak má dnes prednosť, ostatné počkajú. Šťastnú cestu a tichú noc.'], [0.85, 'Predák Ondrej', 'V bani je ticho, voda si chodbu vzala. Vezte to opatrne, viac toho už nebude.']];
 /** Nočný vlak z príbehu Trinásty vozík: na oblohe je noc a ku koncu trasy svitá, cestou sa ozve mincovňa, výpravca a predák. Pokyny môže doplniť server (bmnoc).
     h = { jazda() = rozbehnutá misia online, radio(kto, text), api(telo), volby, esc, profil(p) } */
 export class NocnyVlak {

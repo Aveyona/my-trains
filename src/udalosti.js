@@ -7,6 +7,8 @@ import { jeChyba, postup, postupHtml, ODPOVED, PRESIEL } from './chyby.js';
 import { PJ, CEZ } from './trat-ulohy.js';
 import { OTAZKA, chory, vyber, krok as krokChory, treba, dobre, veta } from './chory.js';
 
+/** po koľkých metroch trasy príde n-tý krok misie (od 0); K = { d: dĺžka trasy, L: kroky }. To isté ukazuje priebeh misie v Map editore. */
+export const miestoKroku = (K, n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2);
 /** kde: stanica = najbližšia vhodná stanica, trat = mimo stanice, hned = čo najskôr kdekoľvek; stoj = sekundy státia; lim = najvyššia rýchlosť; plyn = bez prudkého brzdenia; do = koľko sekúnd je na príchod navyše
     scena = úloha na trati, miesto a priebeh rieši src/trat-ulohy.js, @ v texte je vzdialenosť; chory = chorý cestujúci (src/chory.js);
     volba = rozhodnutie počas státia: [text, [tlačidlo, sekundy navyše, vyššia odmena], [tlačidlo]]; konce = ako to dopadlo, konceB = po dôkladnejšom riešení */
@@ -83,7 +85,7 @@ export class Udalosti {
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
     }
-    const { S } = this.h, od = (n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
+    const { S } = this.h, od = (n) => miestoKroku(K, n); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
     if (this.jazda < 45 || d < od(i) || (S.v < 1 && (UDALOSTI[K.L[i].k] || {}).scena) || this.vys || !this.h.zap(1)) return true; if (this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `)) return true;
     this.jazda = 40; if (i < K.L.length - 1 && d > od(i + 1)) { K.L[i].s = 'nic'; /* nebolo ju kde zadať, do bonusu sa neráta */ this.h.zmena(); } return true;
   }
