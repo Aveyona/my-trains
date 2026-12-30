@@ -106,3 +106,9 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 **Malé obrázky v zozname depa (30. 12. 2026)**
 - `assets/nahlady-r.webp` a `nahlady-v.webp` sú hárky so všetkými vozidlami, poradie je v `data/nahlady.json`. Vyrába ich `tools/nahlady.mjs` z herných modelov, bez parametra doplní len chýbajúce. `npm run build` ohlási vozidlo bez obrázka.
 - Hárok sa stiahne až po otvorení zoznamu. Vlastné vozidlo má obrázok v pôvodných farbách, nie vo farbách hráča.
+
+## Kresby cez celé vozidlo (30. 12. 2026)
+- Motívy kreslí `src/kresby.js` (vlastné, bez cudzích diel). Nová kresba = riadok v `KRESBY` a cena v `MYTN_CENY_KRESIEB` (`includes/garaz.php`), kódy musia sedieť, kontroluje to `tools/skusky/kresby-cena.php`.
+- Vo vzhľade vozidla je kresba pod kľúčom `k`, k ostatným hráčom ide spolu so vzhľadom cez `/vzhlad`. Prekryje sa len to, čo má pôvodnú farbu skrine, maskáč aj strechu a rám.
+- Celý vlak naraz: akcia `kresbasupravy`, cenu a správcu overuje server. Ceny sú návrh, majiteľ ich nepotvrdil.
+- Opravené pri tom: vlastné vozidlá mali v diaľke sivé boky a bez nápisov (`src/dialka.js`).
