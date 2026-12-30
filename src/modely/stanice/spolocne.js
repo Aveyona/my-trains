@@ -1,6 +1,6 @@
 // Materiály a pomôcky pre modely staníc: brizolit, tehla s UV v metroch, nápisy na stenu.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { MEADOW, rng } from '../../nature.js';
 import { zasnez } from '../../rocne.js';
 
@@ -17,7 +17,7 @@ export const materialy = () => {
 export class Mur extends Builder {
   constructor(m) { super(); this.m = m; this.u = []; }
   kvader(x0, x1, y0, y1, z0, z1, col = 0xffffff) {
-    const w = x1 - x0, h = y1 - y0, d = z1 - z0, g = new THREE.BoxGeometry(w, h, d), U = g.attributes.uv, R = [[d, h, z0, y0], [d, h, z0, y0], [w, d, x0, z0], [w, d, x0, z0], [w, h, x0, y0], [w, h, x0, y0]];
+    [x0, x1, y0, y1, z0, z1] = this.odsad(x0, x1, y0, y1, z0, z1, col, 0); const w = x1 - x0, h = y1 - y0, d = z1 - z0, g = new THREE.BoxGeometry(w, h, d), U = g.attributes.uv, R = [[d, h, z0, y0], [d, h, z0, y0], [w, d, x0, z0], [w, d, x0, z0], [w, h, x0, y0], [w, h, x0, y0]];
     for (let i = 0; i < 24; i++) { const r = R[i >> 2]; U.setXY(i, (U.getX(i) * r[0] + r[2]) / this.m, (U.getY(i) * r[1] + r[3]) / this.m); } const q = g.toNonIndexed(); this.u.push(...q.attributes.uv.array); return this.geo(q, col, new THREE.Matrix4().setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
   }
   build() { const g = super.build(); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); return g; }

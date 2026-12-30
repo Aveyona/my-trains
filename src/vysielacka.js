@@ -117,7 +117,7 @@ export class Vysielacka {
     else if ((co === 'zver' || co === 'prekazka') && h.cfg && this.chat.okolie().length) this.chat.posli(0, { rychla: co }).catch(() => {});
   }
   /** povolené cúvanie: po prejdení dĺžky výpravca vlak zastaví */
-  dozorCuv(c) { const k = this.cuv, S = this.h.S, t = performance.now(); if (!k) return; const dt = Math.min(2, (t - k.t) / 1000); k.t = t; if (S.v < 0) k.x -= S.v * dt; else if (S.v > 0.8) { this.cuv = null; return; } if (k.x > k.m + 15) { this.cuv = null; this.prijmi(c.kto || 'Výpravca ' + c.stanica, `Vlak ${c.vlak}, prešli ste povolených ${k.m} m. Okamžite zastavte cúvanie.`); } }
+  dozorCuv(c) { const k = this.cuv, S = this.h.S, t = performance.now(); if (!k) return; const dt = Math.min(2, (t - k.t) / 1000); k.t = t; if (S.v < 0) k.x -= S.v * dt; else if (S.v > 0.8) { this.cuv = null; return; } if (k.x > k.m + 15) { this.cuv = null; if (S.ev) S.ev.stoj = 2; this.prijmi(c.kto || 'Výpravca ' + c.stanica, `Vlak ${c.vlak}, prešli ste povolených ${k.m} m. Okamžite zastavte cúvanie.`); } }
 
   // ---------------------------------------------------------------- správy medzi vlakmi
   /** komu sa dá písať: kto riadi premávku a vlaky do 15 km */

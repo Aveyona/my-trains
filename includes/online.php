@@ -191,6 +191,7 @@ function mytn_poloha_clean( $d ) {
 		'brz'  => (int) $n( 'brz', 0, 1, 0 ), // vlak brzdí
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
+		'kot'  => is_array( $d['kot'] ?? null ) && 4 === count( $d['kot'] ) ? array_map( fn( $x ) => max( 0, min( 200, (int) $x ) ), array_values( $d['kot'] ) ) : 0, // kotol elektrárne pre kuriča: tlak v desatinách baru, oheň a drevo v stotinách, číslo misie
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
 		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
@@ -473,7 +474,12 @@ function mytn_sync( WP_REST_Request $q ) {
 	if ( $hr ) {
 		update_meta_cache( 'user', array_column( $hr, 'id' ) );
 	}
+	$tes = mytn_testeri();
+	$tes = in_array( $uid, $tes, true ) ? array() : $tes;
 	foreach ( $hr as $k => $h ) {
+		if ( in_array( $h['id'], $tes, true ) ) {
+			$hr[ $k ]['tes'] = 1; // skúšobný účet nesmie hráčovi držať stanicu
+		}
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
 		$ka = function_exists( 'mytn_kanon_von' ) ? mytn_kanon_von( $h['id'], $now ) : null;
 		if ( $ka ) {

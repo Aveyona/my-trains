@@ -445,6 +445,23 @@ function mytn_stanvlak_rest( $uid, $in, $now ) {
 		$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $h, 'typ' => 'prisadni', 'text' => '', 'ciel' => -1, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true, 'ms' => MYTN_PRIS_MS );
 	}
+	if ( 'stanuvolni' === $a ) { // na jeho mieste začína jazda iného hráča: opustený vlak alebo vlak skúšobného účtu uvoľní koľaj, misia mu ostane
+		$t   = mytn_testeri();
+		$tes = in_array( $h, $t, true ) && ! in_array( (int) $uid, $t, true );
+		if ( ! $tes && ( 'online' !== $r->rezim || ! empty( $d['rob'] ) || $now - (int) ( $d['sod'] ?? $now ) < MYTN_VOZNE_NECINNY * 1000 ) ) {
+			return $zle( 'Vo vlaku je vodič.' );
+		}
+		if ( mytn_hav_casto( 'stanu', $uid, 12 ) ) {
+			return $zle( 'Skús to neskôr.', 429 );
+		}
+		if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE user_id = %d AND cas = %d", $h, (int) $r->cas ) ) ) { // phpcs:ignore WordPress.DB
+			return $zle( 'Vlak sa práve pohol, skús to znova.' );
+		}
+		mytn_navrat_odchod( $h, $d, $now, $now ); // vlak čaká na návrat ako po zatvorení okna, potom ho vezme automatika
+		$wpdb->insert( $ts, array( 'od' => $uid, 'komu' => $h, 'typ' => 'odtiahnute', 'text' => 'uvolnil', 'ciel' => -1, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		mytn_server_ohlas( true );
+		return array( 'ok' => true );
+	}
 	// stanprevezmi: prázdny vlak
 	if ( 'online' !== $r->rezim || ! empty( $d['rob'] ) || $now - (int) ( $d['sod'] ?? $now ) < MYTN_VOZNE_NECINNY * 1000 ) {
 		return $zle( 'Vo vlaku je vodič. Môžeš ho požiadať o prisadnutie.' );

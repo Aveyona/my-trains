@@ -41,6 +41,25 @@ over( 'jeho misia sa zruší', 'zrusena', misia( 2 ) );
 over( 'dostane správu', 'odtiahnute prevzal', $wpdb->get_var( "SELECT typ || ' ' || text FROM wp_mytn_spravy WHERE komu = 2 ORDER BY id DESC LIMIT 1" ) );
 nie( 'druhý hráč ho už nedostane', 'nestojí', akcia( 3, 'stanprevezmi', 2 ) );
 
+// začiatok misie: koľaj uvoľní len opustený vlak alebo skúšobný účet, misia sa neruší
+cista();
+$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 2, 'druh' => 'naklad', 'stav' => 'ide', 'zac' => 0, 'ciel' => 1 ) );
+vlak( 2, 60 );
+nie( 'živý hráč koľaj neuvoľní', 'je vodič', akcia( 1, 'stanuvolni', 2 ) );
+vlak( 2, 400, array( 'v' => 5 ) );
+nie( 'idúci vlak neuvoľní', 'nestojí', akcia( 1, 'stanuvolni', 2 ) );
+vlak( 2, 400, array( 'rus' => '350q1a' ) );
+over( 'opustený vlak uvoľní aj s kúpeným rušňom', 'ok', akcia( 1, 'stanuvolni', 2 ) );
+over( 'misia mu ostane', 'ide', misia( 2 ) );
+over( 'dostane správu o uvoľnení', 'odtiahnute uvolnil', $wpdb->get_var( "SELECT typ || ' ' || text FROM wp_mytn_spravy WHERE komu = 2 ORDER BY id DESC LIMIT 1" ) );
+update_option( 'mytn_testeri', array( 2 ) );
+vlak( 2, 5 );
+over( 'skúšobný účet uvoľní hneď', 'ok', akcia( 1, 'stanuvolni', 2 ) );
+update_option( 'mytn_testeri', array( 1, 2 ) );
+vlak( 2, 5 );
+nie( 'skúšobný účet skúšobnému nie', 'je vodič', akcia( 1, 'stanuvolni', 2 ) );
+update_option( 'mytn_testeri', array() );
+
 cista();
 vlak( 2, 5 );
 over( 'žiadosť', 'ok', akcia( 1, 'prisadni', 2 ) );

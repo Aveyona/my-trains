@@ -2,7 +2,7 @@
 // Pôdorys a výšky striech z laserového merania DMP 1.0 © ÚGKK SR a z ortofotomapy (tools/vysky-rez.py), celková výška 80 m so stožiarom. Vzhľad podľa verejných fotografií, tie slúžili len na porovnanie.
 // Odhad: rozdelenie okien v podnoži, výška jednotlivých podlaží, spodok pyramídy. Osi: x = pozdĺž Mýtnej ulice na juhovýchod od parku, z = kolmo na ňu.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import { vystrazne } from '../../vystrazne.js';
 import { materialy, Plast } from './centralna-banka.js';

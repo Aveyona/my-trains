@@ -1,5 +1,6 @@
 // Bdelosť v náročnej misii: keď sa rušňovodič dlho nedotkne ovládania, rozsvieti sa kontrolka, ozve sa tón a nakoniec vlak zabrzdí rýchlobrzdou.
 // Kontrolku v kabíne kreslí src/pristroje.js podľa S.bdel (0 nič, 1 svieti, 2 bliká), tón je snd.bdelost.
+// Na dotykovom displeji sa namiesto veľkého tlačidla rozsvieti tlačidlo pri pákach (src/dotyk.js, bdi).
 /** sekundy bez úkonu vodiča: rozsvieti sa kontrolka, začne tón, zabrzdí */
 export const BDELOST = [30, 33, 37];
 

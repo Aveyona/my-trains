@@ -20,7 +20,7 @@ export class Podiely {
   /** h ako v moje-depo.js; url = …/podiely, hlas(text, chyba), zostatok() → prepíše peniaze v hlavičke okna */
   constructor(h) { this.h = h; this.tr = 'v'; this.q = ''; this.kolko = 12; this.st = ''; }
   async otvor(B) {
-    this.B = B; this.st = ''; this.istota = 0; B.innerHTML = '<p>Načítavam stanice…</p>'; const { posli, nacitaj, esc } = this.h;
+    this.B = B; this.st = ''; B.innerHTML = '<p>Načítavam stanice…</p>'; const { posli, nacitaj, esc } = this.h;
     try { const [S, r] = await Promise.all([nacitaj(this.h.url), posli(this.h.url, { akcia: 'stav' })]); this.stanice(S); this.R = r; if (this.B === B) this.kresli(); const n = this.chcem; this.chcem = ''; if (n && this.B === B && this.S.some((s) => s.n === n)) this.vyber(n); } catch (e) { B.innerHTML = `<p class="zle">${esc(e.message)}</p>`; }
   }
   stanice(S) { this.S = S.map((s) => ({ ...s, ...(s.mz && { z: s.mz[0], y: s.mz[1] }), vl: s.v[0] + s.v[1] + s.v[2], k: bez(s.n) })); }
@@ -53,7 +53,7 @@ export class Podiely {
       <dl class="ps-d">${s.m ? '' : `<div><dt>Hodnota stanice</dt><dd>${suma(s.c * 100)}</dd></div>`}<div><dt>Priemerný zisk za deň</dt><dd>${suma(s.z)}</dd></div><div><dt>Včerajší zisk</dt><dd>${suma(s.y)}</dd></div><div><dt>Vlaky stoja v stanici spolu</dt><dd>${h < 1 ? cislo(s.v[3]) + ' min' : cislo(h, 1) + ' h'} za deň</dd></div></dl>${zivyHtml(N.nasob, s.m ? 'Za iného hráča, ktorý tu dokončí svoju prvú misiu, je zisk vyšší.' : 'Keď tu zastaví iný hráč, za jeho vlak zarobíš viac ako za automatický. Za vlastnú jazdu ostáva základ.')}${this.herna(s, mam)}${misieHtml(s.n, esc)}${zlatoHtml(s, mam)}
       <h3>Vlaky, ktoré tu za deň zastavia</h3>${this.graf(s)}${s.m ? `<p>Táto stanica nezarába na vlakoch, ale na nových hráčoch. Za každého, kto s podielom dokončí svoju prvú misiu, získa ${suma(s.mn)}, teda ${suma(s.mn / 100)} na každé 1 %. Včera ich bolo ${s.mz[2]}.</p>` : ''}<h3>Kto stanicu vlastní</h3><div class="ps-v" role="img" aria-label="Štát 51 %, hráči ${s.p} %, voľné ${HRACI - s.p} %"><i style="flex:51">Štát 51 %</i>${s.p ? `<i class="hr" style="flex:${s.p}">${s.p > 13 ? `Hráči ${s.p} %` : ''}</i>` : ''}${HRACI - s.p ? `<i class="vo" style="flex:${HRACI - s.p}">${HRACI - s.p > 13 ? `Voľné ${HRACI - s.p} %` : ''}</i>` : ''}</div>${P ? majiteliaHtml(P, esc) : ''}
       ${s.m ? this.misie(s) : max > 0 && N.zap ? `<h3>Kúpiť podiel</h3><div class="ps-k">${this.pocet('ks', ks, max)}<span>Zarobí priemerne <b>${den(s.z * ks / 100)}</b> za deň</span><button type="button" class="main" data-a="kupp"${s.c * ks > this.h.penaze() ? ' disabled' : ''}>Kúpiť ${ks} % za ${suma(s.c * ks)}</button></div>${s.c * ks > this.h.penaze() ? `<p class="zle">Chýba ti ${suma(s.c * ks - this.h.penaze())}.</p>` : ''}` : `<p>${!N.zap ? 'Kupovanie podielov je teraz vypnuté.' : s.p >= HRACI ? 'Všetky podiely sú predané. Uvoľnia sa, keď niektorý hráč svoj podiel predá.' : `Máš najviac, koľko môže mať jeden hráč, ${N.hrac} %.`}</p>`}
-      ${mam && !s.m ? `<h3>Predať podiel</h3><p>Máš ${mam} %${j.nove ? `, z toho ${j.nove} % zarába až od zajtra` : ''}. Pri predaji dostaneš späť ${N.vykup} % z ceny, ktorú si zaplatil, alebo z dnešnej ceny, ak je nižšia.</p><div class="ps-k">${this.pocet('pr', pr, mam)}<button type="button" data-a="predajp">${this.istota ? 'Naozaj predať' : 'Predať'} ${pr} % za ${suma(j.vykup[pr - 1])}</button></div>` : ''}
+      ${mam && !s.m ? `<h3>Predať podiel</h3><p>Máš ${mam} %${j.nove ? `, z toho ${j.nove} % zarába až od zajtra` : ''}. Pri predaji dostaneš späť ${N.vykup} % z ceny, ktorú si zaplatil, alebo z dnešnej ceny, ak je nižšia.</p><div class="ps-k">${this.pocet('pr', pr, mam)}<button type="button" data-a="predajp">Predať ${pr} % za ${suma(j.vykup[pr - 1])}</button></div>` : ''}
       ${this.h.dvojica && this.h.dvojica.ma(s.n) ? `<h3>Posun vo dvojici</h3><p>V tejto stanici je misia pre dvoch hráčov. Majiteľ aspoň 1 % je výhybkár, pozvaný hráč posunuje, odmenu dostanú obaja.</p><div class="ps-k"><button type="button" data-a="dvojica">${mam ? 'Pozvať hráča' : 'Pozrieť misie'}</button></div>` : ''}
       <p class="ps-p">Zisk za včerajšok sa vypláca raz denne po prvej dokončenej jazde online, za všetky stanice spolu najviac ${suma(N.strop)} základného zisku. Odmena za živých hráčov ide navyše. V deň, keď nejazdíš, zisk nedostaneš.${s.zl ? ' Zisk za vlaky so zlatom do tohto stropu nepatrí a príde aj vtedy, keď nejazdíš.' : ''} Zastavenia hráčov základný zisk stanice zvyšujú, najviac o ${N.hrmax} %.</p>`;
   }
@@ -64,19 +64,19 @@ export class Podiely {
 
   /** vráti true, keď tlačidlo patrí staniciam */
   klik(a, v) {
-    if (a !== 'predajp') this.istota = 0; const s = this.st && this.S.find((x) => x.n === this.st);
+    const s = this.st && this.S.find((x) => x.n === this.st);
     if (a === 'stanica') this.vyber(v); else if (a === 'spatst') { this.st = ''; this.h.hlas(''); this.zoznam(); } else if (a === 'dalsie') { this.kolko += 24; this.riadky(); }
     else if (a === 'menej' || a === 'viac') { this[v] += a === 'viac' ? 1 : -1; this.detail(); const e = this.B.querySelector(`[data-a="${a}"][data-v="${v}"]`); if (e) e.focus(); }
     else if (a === 'kupp') this.posli({ akcia: 'kup', st: s.n, ks: this.ks, cena: s.c * this.ks }, `Podiel ${this.ks} % je tvoj. Zarábať začne zajtra.`);
     else if (a === 'dvojica') this.h.dvojica.ukaz(s.n);
     else if (a === 'kupm') this.posli({ akcia: 'misie', st: s.n, cena: s.mc }, 'Podiel je tvoj, misie sú odomknuté.');
-    else if (a === 'predajp') { const j = this.moje(s.n), e = j.vykup[this.pr - 1]; if (!this.istota) { this.istota = 1; this.detail(); this.B.querySelector('[data-a=predajp]').focus(); return true; } this.posli({ akcia: 'predaj', st: s.n, ks: this.pr, cena: e }, `Predané, na účet prišlo ${suma(e)}.`); }
+    else if (a === 'predajp') { const j = this.moje(s.n), e = j.vykup[this.pr - 1]; this.posli({ akcia: 'predaj', st: s.n, ks: this.pr, cena: e }, `Predané, na účet prišlo ${suma(e)}.`); }
     else return false; return true;
   }
   async vyber(n) { this.st = n; this.ks = this.pr = 1; this.h.hlas(''); this.detail(); this.h.hore(); try { const r = await this.h.posli(this.h.url, { akcia: 'stav', st: n }); if (this.st === n) { this.R = r; this.detail(); } } catch (e) { this.h.hlas(e.message, 1); } }
   async posli(b, ok) {
-    if (this.caka) return; this.caka = 1; this.B.classList.add('caka');
-    try { const r = await this.h.posli(this.h.url, b); this.R = r; nastavMisieStanic(r.misieStanic); this.stanice(r.stanice); this.istota = 0; this.h.prisla(r); this.kresli(); this.h.hlas(ok); this.h.hore(); }
+    if (this.caka) return; const pr = b.akcia === 'predaj'; if (!(await this.h.potvrd({ co: pr ? 'predať' : 'kúpiť', n: `Podiel${b.ks ? ` ${b.ks} %` : ''} v stanici ${b.st}`, eur: pr ? b.cena : -b.cena, t: b.akcia === 'misie' ? 'Odomkne misie stanice. Späť sa predať nedá.' : '' }))) return; this.caka = 1; this.B.classList.add('caka');
+    try { const r = await this.h.posli(this.h.url, b); this.R = r; nastavMisieStanic(r.misieStanic); this.stanice(r.stanice); this.h.prisla(r); this.kresli(); this.h.hlas(ok); this.h.hore(); }
     catch (e) { this.h.hlas(e.message, 1); this.h.hore(); try { this.stanice(await this.h.nacitaj(this.h.url)); this.detail(); } catch { /* ostane starý stav */ } } finally { this.caka = 0; this.B.classList.remove('caka'); }
   }
   vstup(e) { if (e.name === 'hladaj') { this.q = e.value; this.kolko = 12; this.riadky(); return true; } if (e.name === 'zorad') { this.tr = e.value; this.kolko = 12; this.riadky(); return true; } return false; }

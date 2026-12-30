@@ -46,7 +46,9 @@ class Trat:
         if t.spad is None: return t.h0 - 3 * s / t.L
         U = t.U; return t.h0 + t.spad / 1000 * (max(0, min(s, U[3] - 20) - U[2] - 20) + max(0, min(s, U[5] - 20) - U[4] - 20))
 def main():
-    ix = json.load(open(D + 'index.json')); ix['c'] = [c for c in ix['c'] if not c[0].startswith('bana_')]
+    ix = json.load(open(D + 'index.json'))
+    if any(c[0].startswith('kor_') for c in ix['c']): raise SystemExit('Korytnička (kor_*) musí ostať posledná: jej štvorce najprv odobrať z index.json, po baniach ju vyrobiť znova (tools/uzkorozchodne.py --kor)')
+    ix['c'] = [c for c in ix['c'] if not c[0].startswith('bana_')]
     G = max((lambda d: d['g'] + len(d['e']))(json.load(open(D + c[0] + '.json'))) for c in ix['c']); W = lambda f, d: json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); zap = 'zapis' in sys.argv
     M = json.load(open(A + '/mapa-sr.json'))
     for t in [Trat(*b) for b in BANE]:

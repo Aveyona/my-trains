@@ -1,6 +1,6 @@
 // Rybári na brehu riek a jazier: sedia na stoličke, prút majú nad vodou a plavák sa hojdá na hladine. Volavky a bobry má na starosti zver.js.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { Stvorce } from './stvorce.js';
 

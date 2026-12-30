@@ -4,7 +4,7 @@ import { POSTUPY } from './postup-texty.js';
 import { ROLE } from './spolocne.js';
 
 /** tlačidlá pozvánky v mape hráčov, rovnaké ako pozvankyHtml v src/spolocne.js */
-export const POZVANKA = { usporiadatel: 'Fanúšikovia: vediem, on je usporiadateľ', strazca: 'Misie so zlatom: vediem, on je strážca', pumpar: 'Misie s drezinou: vediem, pumpujeme obaja', veterinar: 'Misie fariem: ja vediem, on je veterinár', tunelar: 'Misie z Handlovej: vediem, on pomáha', domino: 'Karčiho misie: ja Karči, on Domino', vozmajster: 'Opravárske misie a Zvolen: vediem, on je vozmajster', strelec: 'Vojenské misie: vediem, on strieľa', taxikar: 'Hmla nad Tatrami: vediem vlak, on taxík', banik: 'Misie zlatej bane pre dvoch', posun: 'Posun v mojej stanici' };
+export const POZVANKA = { usporiadatel: 'Fanúšikovia: vediem, on je usporiadateľ', strazca: 'Misie so zlatom: vediem, on je strážca', pumpar: 'Misie s drezinou: vediem, pumpujeme obaja', veterinar: 'Misie fariem: ja vediem, on je veterinár', tunelar: 'Misie z Handlovej: vediem, on pomáha', domino: 'Karčiho misie: ja Karči, on kúri a pomáha', vozmajster: 'Opravárske misie, Zvolen a Čadca: vediem, on je vozmajster', strelec: 'Vojenské misie: vediem, on strieľa', taxikar: 'Hmla nad Tatrami: vediem vlak, on taxík', banik: 'Misie zlatej bane pre dvoch', posun: 'Posun v mojej stanici' };
 /** koľko hráčov treba, do riadku Hráči; '' = misia je pre jedného */
 export const hraciText = (id) => { const P = POSTUPY[id], r = P && P.rola; return r ? `${P.sam ? 'jeden alebo dvaja' : 'dvaja'}, druhý je ${(ROLE[r] || ROLE.posunovac).n}` : ''; };
 const JAZDA = 'Drž rýchlosť trate a sleduj návestidlá, pred červenou zastav.';
@@ -32,14 +32,14 @@ export function postupMisie(j) {
   const r = P && P.rola, dva = r && !P.sam, R = [];
   if (P && P.treba) R.push(['Čo treba', P.treba]);
   if (r) R.push(['Druhý hráč', `${dva ? 'Treba ho' : 'Netreba ho, môže sa pridať'}. ${P.druhy}`], ['Ako ho pozvať', r === 'posun' ? 'Tlačidlom Pozvať hráča v tomto príkaze, potom počkaj, kým pozvánku prijme.' : `V hlavnom menu otvor Mapu, ťukni na hráča a vyber „${POZVANKA[r]}“. Známych hráčov pozveš aj z Karty rušňovodiča v časti Spolujazdci.${dva ? ' Misiu začni, až keď pozvánku prijme.' : ''}`]);
-  R.push(['Čo mení odmenu', P && P.eur ? P.eur : (j.druh === 'servis' ? EURS : EUR) + (SPOLU[r] || '')], ['Kedy zlyhá', P && P.zle ? P.zle : ZLE + (P && P.zle2 ? ' ' + P.zle2 : '')]); return { k, r: R };
+  R.push(['Čo mení odmenu', P && P.eur ? P.eur : (j.druh === 'servis' ? EURS : EUR) + (SPOLU[r] || '')], ['Kedy zlyhá', P && P.zle ? P.zle : ZLE + (P && P.zle2 ? ' ' + P.zle2 : '')]); return { k, r: R, k2: (P && P.k2) || null, pozvi: !!r && r !== 'posun' };
 }
 /** kroky misie s príbehom v jednom odseku, na kartu ďalšej misie; '' = misia ich nemá */
 export const postupKratky = (id) => (POSTUPY[id] ? POSTUPY[id].k.map((t, i) => `${i + 1}. ${t}`).join(' ') : '');
 /** misia q z ponuky (src/vyber.js); o = Online, st = stanica začiatku */
 export const postupPre = (o, q, st, uloh = 0) => { const kd = q.druh === 'naklad' && o.kde ? o.kde(q.co, st, q.ciel) : {}, id = q.vl && q.vl.id; return { id, druh: q.druh, od: o.meno(st), do: o.meno(q.ciel), nakl: kd.n || '', vykl: kd.v || '', uloh }; };
 /** krok za krokom ako zoznam */
-export const postupHtml = (P, e) => (P ? `<div class="pstp"><h4>Postup</h4><ol>${P.k.map((t) => `<li>${e(t)}</li>`).join('')}</ol></div>` : '');
+export const postupHtml = (P, e, pozvi) => (P ? `<div class="pstp"><h4>Postup</h4><ol>${P.k.map((t) => `<li>${e(t)}</li>`).join('')}</ol>${P.k2 ? `<h4>Postup druhého hráča</h4><ol>${P.k2.map((t) => `<li>${e(t)}</li>`).join('')}</ol>` : ''}${P.pozvi && pozvi ? '<button type="button" class="pz2" data-pz2>Pozvať druhého hráča</button>' : ''}</div>` : '');
 /** ďalšie riadky do príkazu */
 export const postupRiadky = (P, e) => (P ? P.r.map(([a, b]) => [a, e(b)]) : []);
 /** postup do panela počas misie; ot = je otvorený */

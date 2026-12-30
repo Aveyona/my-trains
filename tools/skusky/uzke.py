@@ -2,7 +2,7 @@
 Pre každé miesto uloží do VYSTUP (/tmp/skusky) tri obrázky najbližšej úzkej koľaje: zblízka, z výšky rušňovodiča a zhora. KOREN, CHROME a HTTPS_PROXY ako v mosty.py."""
 import sys,os,json,time,base64,threading,http.server
 T=os.path.dirname(os.path.abspath(__file__));Z=open(T+'/troleje.py').read();C=Z[Z.index('from playwright'):Z.index('JS="""')]
-V=os.environ.get('VYSTUP','/tmp/skusky').rstrip('/')+'/';os.makedirs(V,exist_ok=True);exec(C);CFG['napatie']='/assets/napatie.json'
+V=os.environ.get('VYSTUP','/tmp/skusky').rstrip('/')+'/';os.makedirs(V,exist_ok=True);exec(C);CFG['napatie']='/assets/napatie.json';CFG['korytnica']={'zap':1,'ma':1}
 FOTO="""async()=>{const M=MYTNED,W=M.world,N=W.net,c=M.cam,o=[],T0=c.position.clone(),cv=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width-a.width)[0];
 let b=null;const U=N.around(T0.x,T0.z,300).filter(s=>N.edges[s[0]].rz<1435);for(const s of U){const d=Math.hypot((s[2]+s[4])/2-T0.x,(s[3]+s[5])/2-T0.z);if(!b||d<b.d)b={d,s}}if(!b)return[['nic','']];
 const x=(b.s[2]+b.s[4])/2,z=(b.s[3]+b.s[5])/2,y=N.yNear(x,z,5),l=Math.hypot(b.s[4]-b.s[2],b.s[5]-b.s[3]),t=[(b.s[4]-b.s[2])/l,(b.s[5]-b.s[3])/l],P=(f,p,h)=>[x+t[0]*f-t[1]*p,y+h,z+t[1]*f+t[0]*p];

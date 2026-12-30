@@ -1,7 +1,7 @@
 // Ľudia okolo vlakov, ktorých nestretneš každý deň: fotografi na konci nástupišťa, cestujúci na vozíku, ktorému pomôžu nastúpiť po rampe, a pes ležiaci pri svojom pánovi vo vozni.
 // Školské výlety a turisti sú medzi ostatnými čakajúcimi (src/cestujuci.js, skupinka), psy na nástupišti kreslí src/zver.js.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { nah, cislo } from './plan-aut.js';
 import { Ludia } from './modely/vagony/ludia.js';
