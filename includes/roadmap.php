@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.560.0', '30. 12. 2026', 'Kontrolky na pultoch všetkých rušňov svietia podľa skutočného stavu vlaku a v noci majú jemnú žiaru. Klik na kontrolku alebo prístroj povie, čo znamená.' ),
 		array( '0.559.0', '30. 12. 2026', 'Keď hra dlhšie ide pomaly, sama zníži kvalitu grafiky a oznámi to.' ),
 		array( '0.558.0', '30. 12. 2026', 'Zavinené nehody: o vrátenie preukazu sa dá požiadať priamo v hre. Správca má nový zoznam rušňovodičov s priepustkami, výnimkami, zákazmi, pokutami a odmenami. Tvrdý náraz pri posune je zavinená nehoda.' ),
 		array( '0.557.0', '30. 12. 2026', 'Po zavinenej nehode odvezie misijný vlak iný rušeň do najbližšej stanice.' ),
