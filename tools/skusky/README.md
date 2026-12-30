@@ -23,6 +23,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `troleje.py`: dĺžka drôtov, stožiare a brány okolo zadaných miest; porovnaním výstupu pred zmenou a po nej sa overí, že sa troleje nestratili.
 - `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
 - `plan.mjs "Ružomberok" 08:58:00`: koľajový plán stanice v riadení premávky na počítači a mobile, pri Ružomberku aj stavanie cesty, zámky výhybiek a návrat k automatike (asi 20 s). `KROKY=súbor.mjs` pridá vlastné kroky.
+- `vyprav-server.mjs`: server premávky bez siete: zmena koľaje automatického vlaku, viac výpravcov naraz (asi 2 s).
+- `plan-vlak.mjs`: kroky pre `plan.mjs` (`KROKY=tools/skusky/plan-vlak.mjs`), automatický vlak prejde stanicou po inej koľaji.
 - `vynaranie.py`: plynulé vynáranie stavieb v diaľke.
 - `galeria.py`: modely kostolov, veží a hradov vedľa seba; hrad sa zadáva skratkou, napríklad `["trencin","orava"]`.
 - `jednotka.mjs 661,660`: prechod jednotkou pešo z kabíny do kabíny a späť, aj okolo záchoda v poslednom vozni. Spúšťa sa cez Node (`node tools/skusky/jednotka.mjs 661`) s balíkom `playwright`. Na Windows nastav `CHROME` na `C:/Program Files/Google/Chrome/Application/chrome.exe`. Nespúšťaj dve skúšky naraz: postava sa vtedy nemusela pohnúť a skúška hlásila chybu, ktorá v hre nie je.
@@ -47,6 +49,8 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 ||||||| eec3978e
 - `stan-vlak.php` a `stan-vlak.py`: obsadená stanica. Prvá skúša pravidlá servera (prevzatie prázdneho vlaku, žiadosť o prisadnutie, odmietnutie, vypršanie), druhá to isté s dvomi hráčmi v prehliadači, asi dve minúty.
 - `rusnovodici.php`: žiadosť o vrátenie preukazu, priepustka, výnimka, zákaz jazdy online s varovaním, nehoda pri posune, pokuta a odmena od správcu. `php tools/skusky/rusnovodici.php`, pár sekúnd.
+- `statistika.php`: súčty na stránke Štatistika, na Karte rušňovodiča a trojica najlepších a najaktívnejších. `php tools/skusky/statistika.php`, pár sekúnd.
+- `statistika.mjs`: obrázky stránky Štatistika, záložky na karte a trojice v hlavnom menu s vymyslenými hráčmi. `node tools/skusky/statistika.mjs /tmp/obr`, do dvoch minút; `HRA=0` len stránka správcu.
 - `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`.
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
 - `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).
