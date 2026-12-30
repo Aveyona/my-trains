@@ -27,7 +27,7 @@ export class Pristavenie {
     } return false;
   }
   /** časť je hotová, ďalšia príde na rad po popotiahnutí; vráti metre */
-  dalsia(p) { const { net, vlak } = this.h, u = p.us, K = konce(vlak.nakladne, u.n), x = K[u.i + 1] - K[u.i], q = net.ahead(vlak.H, 1, x + 5).find((o) => x >= o.d0 && x < o.d0 + o.len); u.i++; u.m = q ? { e: q.e, s: +(q.from + q.sign * (x - q.d0)).toFixed(2), d: q.sign } : null; return Math.round(x); }
+  dalsia(p) { /* keď je pred vlakom málo miesta po návestidlo, stroj príde za vlakom a ďalšia časť sa robí na mieste */ const { net, vlak } = this.h, u = p.us, K = konce(vlak.nakladne, u.n), x = K[u.i + 1] - K[u.i], q = net.ahead(vlak.H, 1, x + 5).find((o) => x >= o.d0 && x < o.d0 + o.len); u.i++; if (x > this.volno() + 8) { u.m = null; return 0; } u.m = q ? { e: q.e, s: +(q.from + q.sign * (x - q.d0)).toFixed(2), d: q.sign } : null; return Math.round(x); }
   /** koľko metrov ešte treba popotiahnuť, záporné = vlak zašiel ďalej; null = miesto sa na koľaji nenašlo */
   kolko(m) { const { net, vlak } = this.h; if (!net.edges[m.e]) return null; for (const sg of [1, -1]) for (const q of net.ahead(vlak.H, sg, 400)) { const d = (m.s - q.from) * q.sign; if (q.e === m.e && d >= 0 && d <= q.len + 0.01) return sg * (q.d0 + d); } return null; }
 }
