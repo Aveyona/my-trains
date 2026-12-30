@@ -71,6 +71,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `chyby.py`: hlásenia chýb a plynulosti a stránka Chyby hry na skutočnom WordPresse. `python3 -I tools/skusky/chyby.py /wordpress /tmp/obr`, do minúty.
 - `oznamy.py`: stránky Práve teraz a Oznam hráčom a pruh s oznamom v hre na skutočnom WordPresse. `python3 -I tools/skusky/oznamy.py /wordpress /tmp/obr`, do minúty.
 - `misie-zoznam.py`: stránka Misie, pohľad Podľa staníc, na skutočnom WordPresse. `python3 -I tools/skusky/misie-zoznam.py /wordpress /tmp/obr`, do minúty.
+- `akcie.py`: akcie, darčekové kódy, Rovnováha peňazí, Denník správcu a skupiny v ponuke na skutočnom WordPresse. `python3 -I tools/skusky/akcie.py /wordpress /tmp/obr`, do minúty.
 - `statistika.php`: súčty na stránke Štatistika, na Karte rušňovodiča a trojica najlepších a najaktívnejších. `php tools/skusky/statistika.php`, pár sekúnd.
 - `mapka.mjs [priečinok] [stanica]`: kruhová mapka a tri tlačidlá v jazde na počítači, notebooku a mobile: prepínanie, zapamätanie, veľká mapa, prekrývanie, čas kreslenia, obrázky. `LEN=pc,vyska` vyberie obrazovky, `HODINA=12` dennú dobu (asi minúta).
 - `kamera-tunel.mjs`: vlak prejde tunelom, meria sa poloha vonkajšej kamery (v klenbe, nad terénom, bez skokov). `node tools/skusky/kamera-tunel.mjs /tmp/obr Čremošné vonku` (alebo `trat`, `spredu`), do dvoch minút, ďalší údaj sú metre od portálu pre obrázky.

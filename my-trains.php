@@ -32,6 +32,7 @@ require_once MYTN_DIR . 'includes/sutaz.php';
 require_once MYTN_DIR . 'includes/statistika.php';
 require_once MYTN_DIR . 'includes/chyby.php'; // hlásenia chýb a FPS z prehliadačov
 require_once MYTN_DIR . 'includes/oznamy.php'; // oznamy hráčom a kto má otvorenú hru
+require_once MYTN_DIR . 'includes/akcie.php'; // akcie s vyššou odmenou a darčekové kódy
 require_once MYTN_DIR . 'includes/karta.php';
 require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
@@ -83,4 +84,8 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-historia.php';
 	require_once MYTN_DIR . 'includes/admin-mapy.php';
 	require_once MYTN_DIR . 'includes/admin-modely.php';
+	require_once MYTN_DIR . 'includes/admin-akcie.php';
+	require_once MYTN_DIR . 'includes/admin-ekonomika.php';
+	require_once MYTN_DIR . 'includes/admin-dennik.php';
+	require_once MYTN_DIR . 'includes/admin-ponuka.php';
 }

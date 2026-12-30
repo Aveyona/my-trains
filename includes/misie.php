@@ -131,6 +131,9 @@ function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0, $l
 	if ( $eur ) {
 		mytn_pohyb( $uid, $eur, $misia ? 'jazda' : ( 'sutaz' === $druh ? 'sutaz' : 'uloha' ), MYTN_POHYB_CO[ $druh ] ?? '' );
 	}
+	if ( $misia && function_exists( 'mytn_akcia_bonus' ) ) { // vyššia odmena počas akcie, includes/akcie.php
+		mytn_akcia_bonus( $uid, $eur, $xp, $druh );
+	}
 }
 
 /** Stanice zo siete: array( názov, dĺžka, šírka ). */

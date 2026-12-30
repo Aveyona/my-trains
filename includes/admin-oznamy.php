@@ -88,7 +88,7 @@ function mytn_admin_oznamy() {
 	<h2>Oznamy a správy</h2>
 	<div class="k"><table class="widefat striped"><thead><tr><th>Text</th><th>Komu</th><th>Kedy</th><th>Stav</th><th>Videlo</th><th></th></tr></thead><tbody>
 	<?php
-	$L = (array) $wpdb->get_results( "SELECT o.*, (SELECT COUNT(*) FROM {$p}mytn_oznamy_kto k WHERE k.oznam = o.id) videlo, (SELECT SUM(zav) FROM {$p}mytn_oznamy_kto k WHERE k.oznam = o.id) zav FROM {$p}mytn_oznamy o ORDER BY o.id DESC LIMIT 200" ); // phpcs:ignore WordPress.DB
+	$L = (array) $wpdb->get_results( "SELECT o.*, (SELECT COUNT(*) FROM {$p}mytn_oznamy_kto k WHERE k.oznam = o.id) videlo, (SELECT SUM(zav) FROM {$p}mytn_oznamy_kto k WHERE k.oznam = o.id) zav FROM {$p}mytn_oznamy o WHERE o.druh <> 'akcia' ORDER BY o.id DESC LIMIT 200" ); // phpcs:ignore WordPress.DB
 	foreach ( $L as $r ) {
 		$plati = (int) $r->kon > $now;
 		$stav  = ! $plati ? array( '', 'skončil' ) : ( (int) $r->od > $now ? array( ' pozor', 'naplánovaný' ) : array( ' ok', 'zobrazuje sa' ) );
