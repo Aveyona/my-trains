@@ -37,7 +37,7 @@ export class TratUlohy {
   get je() { return !!this.s; }
   zrus() { const s = this.s; if (!s) return; this.s = null; if (s.M) this.h.zver.navyse = []; if (s.g) s.g.rucne = 0; for (const c of s.C || []) c.zahod(); if (s.P) s.P.skry(); if (s.o) this.h.spr().zmaz(UJDENY); if (s.G) { this.h.scene.remove(s.G); s.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (s.sneh && o.material) o.material.dispose(); if (o.userData.tab) { o.material.map.dispose(); o.material.dispose(); } }); } }
   /** bod na ceste vlaku vo vzdialenosti r: { e, s, sm, a, y } */
-  bod(r) { const q = (this.h.I.path || []).find((x) => r >= x.d0 && r < x.d0 + x.len); if (!q) return null; const s = q.from + q.sign * (r - q.d0), { net } = this.h; return { e: q.e, s, sm: q.sign, a: net.at(q.e, s, {}), y: net.y(q.e, s) }; }
+  bod(r) { if (r > this.kon) return null; /* miesto až za cieľom misie */ const q = (this.h.I.path || []).find((x) => r >= x.d0 && r < x.d0 + x.len); if (!q) return null; const s = q.from + q.sign * (r - q.d0), { net } = this.h; return { e: q.e, s, sm: q.sign, a: net.at(q.e, s, {}), y: net.y(q.e, s) }; }
   /** voľná trať mimo tunela, mosta, priecestia a stanice */
   volne(b, st = 450) { const { net, world, stanice } = this.h, E = net.edges[b.e], v = (l, m) => (l || []).some((x) => b.s > x[0] - m && b.s < x[1] + m); return !(b.s < 25 || b.s > E.len - 25 || v(E.tu, 90) || v(E.br, 50) || world.crossings.some((x) => Math.hypot(x.x - b.a.x, x.z - b.a.z) < 80) || (st && stanice().some((x) => Math.hypot(x.x - b.a.x, x.z - b.a.z) < st))); }
   /** koľko dospelých stromov stojí 4 až 16 m od koľaje */
@@ -45,13 +45,13 @@ export class TratUlohy {
   get brzdna() { const v = Math.abs(this.h.S.v); return Math.max(850, v * v / 0.7 + 450); }
 
   /** postaví úlohu na trati pred vlakom; krok = úloha je krok misie; vráti vzdialenosť v metroch alebo 0, keď tu nie je kde */
-  zacni(k, krok) { if (this.s) { if (!this.s.po || this.s.d > 0) return 0; this.zrus(); } const s = this['z_' + k] ? this['z_' + k](krok) : null; if (!s) return 0; Object.assign(s, { k, D: this.h.S.dist, bolo: 0, vmax: 0, huk: 0, cas: 0, zle: 0, faza: 'cesta', vys: null, txt: '' }); this.s = s; return s.d; }
+  zacni(k, krok) { if (this.s) { if (!this.s.po || this.s.d > 0) return 0; this.zrus(); } this.kon = this.h.koniec ? this.h.koniec() - 150 : Infinity; const s = this['z_' + k] ? this['z_' + k](krok) : null; if (!s) return 0; Object.assign(s, { k, D: this.h.S.dist, bolo: 0, vmax: 0, huk: 0, cas: 0, zle: 0, faza: 'cesta', vys: null, txt: '' }); this.s = s; return s.d; }
   z_strom(krok) {
     let naj = null; for (let r = this.brzdna; r < this.brzdna + 1500; r += 60) { const b = this.bod(r); if (!b) break; if (!this.volne(b)) continue; const n = this.stromy(b); if (n && (!naj || n > naj.n)) naj = { ...b, n, d: r }; if (n > 5) break; if (!n && krok && !naj) naj = { ...b, n: 0, d: r }; } if (!naj) return null; // na poli strom na trať nepadne
     const P = this.praca(), p = { typ: 'strom', m: { e: naj.e, s: naj.s, d: naj.sm }, g: 0, t: PILENIE }; return { ...naj, P, p };
   }
   z_priecestie() {
-    const { I, cars } = this.h, od = this.brzdna; let n = null; for (const q of I.path || []) { if (q.d0 > 2600) break; for (const g of cars.groups) if (g.bar) for (const m of g.m) if (m.e === q.e) { const d = q.d0 + (m.s - q.from) * q.sign; if (d > od && d < q.d0 + q.len && d < 2600 && (!n || d < n.d)) n = { g, e: m.e, s: m.s, sm: q.sign, d }; } } if (!n) return null;
+    const { I, cars } = this.h, od = this.brzdna; let n = null; for (const q of I.path || []) { if (q.d0 > 2600) break; for (const g of cars.groups) if (g.bar) for (const m of g.m) if (m.e === q.e) { const d = q.d0 + (m.s - q.from) * q.sign; if (d > od && d < q.d0 + q.len && d < Math.min(2600, this.kon) && (!n || d < n.d)) n = { g, e: m.e, s: m.s, sm: q.sign, d }; } } if (!n) return null;
     const { net } = this.h, a = net.at(n.e, n.s, {}); n.g.rucne = 1; return { ...n, a, y: net.y(n.e, n.s), C: [] };
   }
   z_vyluka() {
