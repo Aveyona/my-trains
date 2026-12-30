@@ -408,7 +408,7 @@ function mytn_vlast_detail( $r, $hlas ) {
 	}
 	mytn_rv_hlaska( $hlas );
 	$z = mytn_vlast_zarobky()[ (int) $r->id ] ?? array( 'spolu' => 0, 'd30' => 0 );
-	$d = mytn_poz_ma( $r, 'kanc' ) ? mytn_rv_eur( mytn_poz_denne( $r->poz ) ) . ' za deň s dokončenou jazdou' : 'nezarába, chýba kancelária';
+	$d = mytn_poz_ma( $r, 'kanc' ) ? mytn_rv_eur( mytn_poz_denne( $r->poz, $r->plat ) ) . ' za deň s dokončenou jazdou' : 'nezarába, chýba kancelária';
 	$b = fn( $co, $n, $t = '' ) => '<a class="button' . $t . '" href="' . esc_url( mytn_vlast_url( $r->id, $co ) ) . '">' . $n . '</a>';
 	echo '<div class="vl-h">' . $b( 'prevod', 'Previesť na iného hráča', ' button-primary' ) . $b( 'nazov', 'Premenovať' ) . ( $r->skry ? $b( 'ukaz', 'Znova ukázať v hre' ) : $b( 'skry', 'Skryť v hre' ) ) . $b( 'odober', 'Odobrať depo' ); // phpcs:ignore WordPress.Security.EscapeOutput
 	echo ( $m ? '<a class="button" target="_blank" rel="noopener" href="' . esc_url( sprintf( 'https://www.openstreetmap.org/?mlat=%1$.6F&mlon=%2$.6F#map=18/%1$.6F/%2$.6F', $m['la'] / 1e7, $m['lo'] / 1e7 ) ) . '">Miesto na mape</a>' : '' ) . '</div>';
