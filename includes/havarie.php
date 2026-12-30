@@ -98,6 +98,20 @@ function mytn_hav_stav( $s ) {
 /** Hlásenie havárie od hráča. $svedok = zrážku videl server sám (rozhodca), inak tvrdenia o druhom hráčovi platia, až keď ich potvrdí server alebo on sám. */
 function mytn_hav_nahlas( $uid, $in, $now, $svedok = false ) {
 	global $wpdb;
+	// jeden zámok na dvojicu hráčov: keď nehodu nahlásia obaja naraz, druhý počká a pridá sa k prvému záznamu
+	$iny = $in['z']['iny'] ?? null;
+	$iny = 'hrac' === ( $iny['typ'] ?? '' ) ? (int) ( $iny['id'] ?? 0 ) : 0;
+	$zam = 'mytn_hav_' . min( (int) $uid, $iny ) . '_' . max( (int) $uid, $iny );
+	if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $zam ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'havaria', 'Skús to znova.', array( 'status' => 409 ) ); // hra hlásenie zopakuje sama
+	}
+	$r = mytn_hav_nahlas_zapis( $uid, $in, $now, $svedok );
+	$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $zam ) ); // phpcs:ignore WordPress.DB
+	return $r;
+}
+
+function mytn_hav_nahlas_zapis( $uid, $in, $now, $svedok ) {
+	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_havarie';
 	$z = is_array( $in['z'] ?? null ) ? $in['z'] : array();
 	$x = round( max( 16, min( 23, (float) ( $z['x'] ?? 0 ) ) ), 5 );
@@ -135,6 +149,9 @@ function mytn_hav_nahlas( $uid, $in, $now, $svedok = false ) {
 
 	if ( $druh ) { // druhý hráč už tú istú zrážku nahlásil
 		$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE a = %d AND b = %d AND cas > %d AND stav = 'nova' ORDER BY id DESC LIMIT 1", $druh, $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
+		if ( $r && $svedok ) {
+			return array( 'id' => (int) $r->id ); // hráč bol rýchlejší než rozhodca, vlastné hlásenie druhého ešte príde
+		}
 		if ( $r ) {
 			$d            = json_decode( $r->data, true );
 			$d['hraci'][1] = $ja + array( 'hlasil' => true );
