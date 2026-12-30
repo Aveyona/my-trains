@@ -14,6 +14,8 @@ const MYTN_VRSTVY_MAX  = 12;
 const MYTN_VYKUP       = 0.7;
 /** Vozidlá, ktoré sa v obchode ukážu, až keď je v sieti ich stanica. V hre je to m.stanica pri modeli. */
 const MYTN_VOZIDLA_TRATE = array( 'elektraren' => 'Čierny Balog' );
+/** Vozidlá, ktoré sa nedajú kúpiť, len získať za misie (mytn_garaz_daruj). V hre je to m.odmena pri modeli, cena v cenníku slúži na opravy a vylepšenia. */
+const MYTN_LEN_ODMENA = array( 'drezina' );
 /** Ceny úprav: array( rušeň, vozeň ); výkon a brzdy v percentách ceny vozidla za stupeň. */
 const MYTN_CENY_UPRAV  = array(
 	'plocha' => array( 120, 60 ),
@@ -369,6 +371,9 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		$st  = MYTN_VOZIDLA_TRATE[ $typ ] ?? '';
 		if ( '' !== $st && ! in_array( $st, array_column( mytn_stanice_siet(), 0 ), true ) ) {
 			return mytn_garaz_chyba( 'Toto vozidlo ešte nie je v ponuke, jeho trať sa stavia.' );
+		}
+		if ( in_array( $typ, MYTN_LEN_ODMENA, true ) ) {
+			return mytn_garaz_chyba( 'Toto vozidlo sa nepredáva, dá sa získať len za misie.' );
 		}
 		if ( ! $c || ! empty( mytn_modely_verejne()[ ( $rus ? 'R' : '' ) . $typ ]['udrzba'] ) ) {
 			return mytn_garaz_chyba( 'Toto vozidlo nie je v ponuke.' );
