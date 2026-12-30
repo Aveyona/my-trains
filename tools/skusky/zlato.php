@@ -39,4 +39,19 @@ foreach ( array( 0, 1, 2 ) as $k ) { $a( 1, 'karstoj', $k ); $v = $a( 2, 'karkro
 $p2 = $ma( 2 ); $p1 = $ma(); $r = $hotovo( $i, 'hzlato5' ); over( 'strážca dostane polovicu odmeny, vodič aj zisk z podielu', array( 100, true, 1000 ), array( $r['spol']['podiel'] ?? $r, abs( $ma( 2 ) - $p2 - $r['peniaze'] / 2 ) <= 1, $r['zlato'] ) );
 $b = mytn_biznis( 1 ); over( 'Môj biznis ráta zisk z vlakov k bežnému zisku stanice', array( 2000 + ( $r['stanice'] ), true ), array( $b['maj'][0]['zar'], end( $b['dni'] )[2] >= 2000 ) );
 $P( array( 'akcia' => 'predaj', 'ks' => 1, 'cena' => 8000 ) ); over( 'po predaji pod 10 % sa misie zamknú', MYTN_ZLATO_BEZNE, ( function () use ( $pon ) { delete_user_meta( 1, 'mytn_spol' ); return $pon( 1 ); } )() );
+// zlatá baňa
+$B = function ( $b, $u = 1 ) { $GLOBALS['UID'] = $u; $r = mytn_ban_rest( new WP_REST_Request( $b + array( 'bana' => 'kremnica' ) ) ); return is_wp_error( $r ) ? $r->m : $r; };
+$dat = array( 'vl' => 'hzlato3' ); $mi = fn( $i ) => (object) array( 'id' => $i ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 1600000 WHERE user_id < 3' ); update_user_meta( 3, 'mytn_cheat', 0 );
+over( 'voľná baňa nikomu nezarobí', null, mytn_ban_odviezol( 2, $mi( 700 ), $dat, 9000 ) );
+over( 'iná cena neprejde', true, str_contains( $B( array( 'akcia' => 'kup', 'cena' => 1 ) ), 'Potvrď' ) );
+over( 'bez peňazí nie', 'Na účte nemáš dosť peňazí.', $B( array( 'akcia' => 'kup', 'cena' => 1500000 ), 3 ) );
+$r = $B( array( 'akcia' => 'kup', 'cena' => 1500000 ) ); over( 'kúpa: moja, plná, zaplatená', array( true, 3, 100000 ), array( $r['bane'][0]['ja'], $r['bane'][0]['z'], $ma() ) );
+over( 'druhý hráč ju už nekúpi a nič nestratí', array( true, 1600000 ), array( str_contains( $B( array( 'akcia' => 'kup', 'cena' => 1500000 ), 2 ), 'iný hráč' ), $ma( 2 ) ) );
+$r = mytn_ban_odviezol( 2, $mi( 701 ), $dat, 9000 ); over( 'cudzí vlak: majiteľ 20 000, rušňovodič 10 %', array( 120000, 1600900, array( 'n' => 'Baňa Zlatá žila', 'pr' => 900, 'moje' => false, 'eur' => 20000 ) ), array( $ma(), $ma( 2 ), $r ) );
+over( 'zlato do Kremnice nie je z tejto bane', null, mytn_ban_odviezol( 2, $mi( 702 ), array( 'vl' => 'hzlato1' ), 3000 ) );
+mytn_ban_odviezol( 1, $mi( 703 ), $dat, 0 ); mytn_ban_odviezol( 2, $mi( 704 ), $dat, 0 ); over( 'štvrtý vlak už nemá čo odviezť', array( null, 160000, 0 ), array( mytn_ban_odviezol( 2, $mi( 705 ), $dat, 9000 ), $ma(), $B( array( 'akcia' => 'stav' ) )['bane'][0]['z'] ) );
+$wpdb->query( 'UPDATE wp_mytn_bane SET od = od - 43200' ); over( 'po 12 hodinách pribudne jeden náklad', 1, $B( array( 'akcia' => 'stav' ) )['bane'][0]['z'] );
+$i = $prijmi( 'hzlato3', 2 ); $r = $hotovo( $i, 'hzlato3', 2 ); over( 'skutočná misia vyplatí majiteľa', array( 20000, 180000 + 900 ), array( $r['bana']['eur'] ?? $r, $ma() ) );
+$b = array_values( array_filter( mytn_biznis( 1 )['maj'], fn( $q ) => 'bana' === $q['k'] ) )[0]; over( 'Môj biznis vidí baňu', array( 1500000, 80000, 4, 750000 ), array( $b['plat'], $b['zar'], $b['ks'], $b['predaj'] ) );
+over( 'predať ju môže len majiteľ', 'Táto baňa ti nepatrí.', $B( array( 'akcia' => 'predaj', 'cena' => 750000 ), 2 ) ); $p1 = $ma(); $r = $B( array( 'akcia' => 'predaj', 'cena' => 750000 ) ); over( 'predaj vráti polovicu', array( 750000, '' ), array( $ma() - $p1, $r['bane'][0]['m'] ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

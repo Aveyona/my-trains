@@ -13,5 +13,5 @@ export function majHtml(d, e) {
     ${zoz('Výcviky', m.vycviky.map((v) => r(v.n, ...stavVyc(v))).join(''))}
     ${zoz('Vlastné vlaky', m.vozidla.map((q) => r(e(q.nazov), q.n + '×', q.rusen ? 'rušeň' : 'vozeň')).join(''), 'Zatiaľ žiadne. Rušne a vozne sa kupujú v Depe.')}
     ${zoz('Pozemok a depo', m.depo ? `<div class="cel"><dt>${e(m.depo.nazov || 'Vlastné depo')}</dt><dd>${e(m.depo.kde)}<small>${m.depo.o.length ? m.depo.o.map((q) => e(q[0]) + (q[1] > 1 ? ' ' + q[1] + '×' : '')).join(', ') : 'zatiaľ prázdny pozemok'}</small></dd></div>` : '', 'Zatiaľ žiadne. Pozemok si kúpiš v Mojom biznise.')}
-    ${m.podiely.length ? zoz('Podiely v staniciach', m.podiely.map((q) => r(e(q[0]), q[1] + ' %')).join('')) : ''}${m.sypky.length ? zoz('Sýpky', m.sypky.map((q) => r(e(q[0]), suma(q[2]), tvar(q[1], 'odvezený vlak', 'odvezené vlaky', 'odvezených vlakov'))).join('')) : ''}`;
+    ${m.podiely.length ? zoz('Podiely v staniciach', m.podiely.map((q) => r(e(q[0]), q[1] + ' %')).join('')) : ''}${m.sypky.length ? zoz('Sýpky', m.sypky.map((q) => r(e(q[0]), suma(q[2]), tvar(q[1], 'odvezený vlak', 'odvezené vlaky', 'odvezených vlakov'))).join('')) : ''}${(m.bane || []).length ? zoz('Zlaté bane', m.bane.map((q) => r(e(q[0]), suma(q[2]), tvar(q[1], 'odvezený vlak', 'odvezené vlaky', 'odvezených vlakov'))).join('')) : ''}`;
 }
