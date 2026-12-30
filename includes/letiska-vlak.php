@@ -9,9 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** misia => letisko a rez = minúty od príchodu podľa rozpisu do odletu, rovnako ako LETY v src/let-vlak.js */
 const MYTN_LEV = array(
-	'hlev1' => array( 'let' => 'bratislava', 'rez' => 4 ),
-	'hlev2' => array( 'let' => 'kosice', 'rez' => 6 ),
-	'hlev3' => array( 'let' => 'poprad', 'rez' => 5 ),
+	'hlev1' => array( 'let' => 'bratislava', 'rez' => 1 ),
+	'hlev2' => array( 'let' => 'kosice', 'rez' => 3 ),
+	'hlev3' => array( 'let' => 'poprad', 'rez' => 2 ),
 );
 const MYTN_LEV_CAK = 20; // minút zdržania, ktoré hráč nezavinil (úlohy misie, nehoda iného), najviac
 

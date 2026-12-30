@@ -70,5 +70,5 @@ $cas = function ( $id, $u, $mes, $cak ) use ( $wpdb, $prijmi, $st, &$z, $ms ) { 
 $a = $cas( 'hlev2', 2, 9, 0 ); over( 'po odlete tretina a nezapíše sa', array( array( 'preco' => 3, 'rola' => 'let' ), true ), array( $a['nezap'] ?? $a, $a['peniaze'] < 8000 * $nas / 3 * 1.2 && $a['peniaze'] > 8000 * $nas / 3 * 0.8 ) );
 $b = $cas( 'hlev2', 2, 0, 0 ); over( 'hneď znova, pribudne len rozdiel', array( null, $a['peniaze'], true ), array( $b['nezap'] ?? ( is_array( $b ) ? null : $b ), $b['uz'] ?? 0, ( $b['peniaze'] ?? 0 ) + $a['peniaze'] >= 8000 * $nas ) );
 over( 'splnená je dnes hotová', true, is_string( $prijmi( 'hlev2', 2 ) ) );
-$a = $cas( 'hlev1', 1, 9, 360 ); over( 'nezavinené zdržanie sa odpočíta', null, is_array( $a ) ? $a['nezap'] : $a );
+$a = $cas( 'hlev1', 1, 9, 540 ); over( 'nezavinené zdržanie sa odpočíta', null, is_array( $a ) ? $a['nezap'] : $a );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
