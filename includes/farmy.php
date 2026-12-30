@@ -210,9 +210,9 @@ function mytn_far_prijat( $uid, $id, $now ) {
 }
 
 /** Termín misie na čas v ms; ostatné misie si nechajú svoj $plan. Navyše sú 3 minúty na odchod zo stanice, ich hodiny ukazuje aj hra. */
-function mytn_far_plan( $id, $chce, $now, $plan ) {
+function mytn_far_plan( $id, $chce, $now, $plan, $vmax = 0 ) {
 	$m = mytn_far_misia( $id );
-	$l = $m ? ( MYTN_FARMY[ $m[0] ]['cas'][ $id ] ?? 0 ) * 60000 : 0;
+	$l = $m ? (int) round( ( MYTN_FARMY[ $m[0] ]['cas'][ $id ] ?? 0 ) * ( $vmax > 0 && $vmax < 80 ? 80 / $vmax : 1 ) ) * 60000 : 0; // rušeň pomalší ako 80 km/h má pomerne viac, rovnako limitMisie v src/farmy-misia.js
 	return $l ? max( $now + $l, min( $now + $l + 180000, (int) $chce ) ) : $plan;
 }
 

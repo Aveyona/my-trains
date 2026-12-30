@@ -18,6 +18,26 @@ const MYTN_MISIE = array(
 	'servis'  => array( 20, 12, 38 ),
 );
 
+/** Rušne pomalšie ako 100 km/h => najvyššia rýchlosť. Zoznam porovnáva s modelmi hry tools/skusky/casy.mjs. */
+const MYTN_POMALE = array(
+	'banik' => 10, 'drezina' => 25, 'elektraren' => 40, '3202' => 50, '710' => 60, '720' => 60, '69muv' => 60, '69muvr' => 60,
+	'730' => 80, '731' => 80, '721' => 80, '110' => 80, '210' => 80, '810' => 80, '811' => 80, '425' => 80, '495' => 80, '812' => 88,
+	'742' => 90, '735' => 90, '736' => 90, '770' => 90, '771' => 90, '181' => 90, '183' => 90, '813' => 90, '8131' => 90,
+);
+
+/** Najvyššia rýchlosť rušňa v km/h aj s úpravou správcu; 0 = 100 a viac alebo neznámy rušeň, časy ostávajú bez zmeny. */
+function mytn_vmax( $rus ) {
+	$rus = is_string( $rus ) ? preg_replace( '/^([a-z0-9]+?)q[0-9a-z]{1,8}$/', '$1', strtolower( $rus ) ) : '';
+	$m   = function_exists( 'mytn_modely' ) ? mytn_modely() : array();
+	$v   = (int) ( $m[ 'R' . $rus ]['spec']['vmax'] ?? MYTN_POMALE[ $rus ] ?? 0 );
+	return $v < 100 ? $v : 0;
+}
+
+/** Priemer, s ktorým ráta poriadok pomalého rušňa; rovnako priemer v src/cestovny.js. */
+function mytn_priemer( $v, $vmax ) {
+	return $vmax > 0 && $vmax < 100 ? min( $v, $vmax * ( $vmax > 60 ? 0.75 : 0.65 ) ) : $v;
+}
+
 function mytn_misie_install() {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -417,10 +437,16 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 		}
 		mytn_spol_misia( $uid, $now, $vl ? (string) $in['vlastna'] : '' );
 		$pr   = 'servis' === $druh ? max( 0, min( 4, (int) ( $in['prace'] ?? 0 ) ) ) : 0; // počet pracovísk na trati
-		$plan = min( $now + (int) ( $km / $p[2] * 3600000 * 1.6 ) + 1200000 + $pr * 180000 + ( 'elektraren' === ( $vl['rus'] ?? '' ) ? 1800000 : 0 ), max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
-		$plan = $vl ? mytn_far_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $plan ) : $plan; // misie na čas
+		$vmax = mytn_vmax( ! empty( $vl['rus'] ) ? $vl['rus'] : ( $in['rus'] ?? '' ) );
+		$strop = fn( $x ) => $now + (int) ( $km / mytn_priemer( $p[2], $x ) * 3600000 * 1.6 ) + 1200000 + $pr * 180000 + ( 'elektraren' === ( $vl['rus'] ?? '' ) ? 1800000 : 0 );
+		$termin = function ( $x ) use ( $strop, $in, $vl, $now, $km ) { // najneskorší uznaný príchod s rušňom, ktorý ide najviac $x km/h
+			$t = min( $strop( $x ), max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
+			return $vl ? mytn_far_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $t, $x ) : $t; // misie na čas
+		};
+		$plan = $termin( $vmax );
+		$bez  = $vmax ? $termin( 0 ) : $plan;
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) + ( empty( $in['va'] ) ? array() : array( 'va' => (int) $in['va'] ) ) : array() ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( empty( $in['noc'] ) ? array() : array( 'noc' => $now ) ) + ( function_exists( 'mytn_syp_misia' ) ? mytn_syp_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) : array() ) + mytn_prm_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $bez < $plan ? array( 'vm' => $vmax, 'bez' => $bez ) : array() ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) + ( empty( $in['va'] ) ? array() : array( 'va' => (int) $in['va'] ) ) : array() ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( empty( $in['noc'] ) ? array() : array( 'noc' => $now ) ) + ( function_exists( 'mytn_syp_misia' ) ? mytn_syp_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) : array() ) + mytn_prm_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 		$id = (int) $wpdb->insert_id;
 		if ( $vy ) { // ponuka platí raz
 			$wpdb->delete( $wpdb->prefix . 'mytn_spravy', array( 'id' => (int) $in['ponuka'], 'komu' => $uid ), array( '%d', '%d' ) ); // phpcs:ignore WordPress.DB
@@ -442,7 +468,7 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	if ( 'nastartovane' === $a ) { // náročná misia: čas spúšťania rušňa nie je meškanie, posunie sa raz
 		$d  = json_decode( (string) $m->data, true );
 		$ms = max( 0, min( MYTN_START_MS, $now - (int) $m->start, (int) ( $in['ms'] ?? 0 ) ) );
-		if ( $m->gvd || ! is_array( $d ) || 'narocna' !== ( $d['ob'] ?? '' ) || ! empty( $d['st'] ) || ! mytn_misia_data( $m, $d + array( 'st' => 1 ) ) ) {
+		if ( $m->gvd || ! is_array( $d ) || 'narocna' !== ( $d['ob'] ?? '' ) || ! empty( $d['st'] ) || ! mytn_misia_data( $m, ( empty( $d['bez'] ) ? array() : array( 'bez' => (int) $d['bez'] + $ms ) ) + $d + array( 'st' => 1 ) ) ) {
 			return array( 'ms' => 0 );
 		}
 		$wpdb->update( $t, array( 'plan' => (int) $m->plan + $ms ), array( 'id' => $m->id ), array( '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
@@ -485,7 +511,12 @@ function mytn_misia_rest( WP_REST_Request $q ) {
 	$cak   = $m->gvd ? max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000 : 0; // čakanie na križovanie nie je meškanie hráča
 	$cak  += max( 0, min( 1800, (int) ( $in['kriz'] ?? 0 ) ) ) * 1000; // státie pred protiidúcim vlakom, najviac 30 minút
 	$cak  += 'naklad' === $m->druh ? max( 0, min( 900, (int) ( $in['nakl'] ?? 0 ) ) ) * 1000 : 0; // čas nakládky po plánovanom odchode, najviac 15 minút (NAKL_MS v src/praca.js)
-	$mes   = max( 0, (int) round( ( $now - $cak - (int) $m->plan ) / 60000 ) );
+	$plan  = (int) $m->plan;
+	if ( ! empty( $dat['bez'] ) ) { // dlhší čas platí len pomalému rušňu; kto prišiel rýchlejším, má čas ako ostatní
+		$r    = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ), true )['rus'] ?? ''; // phpcs:ignore WordPress.DB
+		$plan = '' !== $r && ( mytn_vmax( $r ) ?: 999 ) > (int) $dat['vm'] ? min( $plan, (int) $dat['bez'] ) : $plan;
+	}
+	$mes   = max( 0, (int) round( ( $now - $cak - $plan ) / 60000 ) );
 	$far   = mytn_far_ciel( $dat, $in, $uid, $mes, $now ); // misia farmy proti nákaze (includes/farmy.php), inak null
 	if ( $far && 100 === $far['nak'] ) {
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB

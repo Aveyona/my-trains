@@ -205,6 +205,7 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Hra: `src/kanon.js` (mierenie, let strely, dym, terče pre misie), server `includes/kanon.php`, nastavenie `includes/admin-kanon.php` (My Trains, Pancierový vlak). Poškodenie vlakov robí `src/nicenie.js` a `includes/nicenie.php`.
 - Strieľa tankový vozeň (HTA, HTU) a delový vozeň (HDE). Kto vedie vlak sám, dostane sa ku kanónu len v stojacom vlaku. Za jazdy strieľa druhý hráč: v mape hráčov ťukne na vlak a vyberie Strelec pri kanóne, rušňovodič ho musí pustiť. Míňajú sa náboje majiteľa vlaku.
 - Majiteľ 30. 12.: náboje majú byť dosť drahé, aby na tratiach nebol chaos. Suma je náš výber, mení sa v administrácii: 10 nábojov za 20 000 €, najviac 40, prvých 10 zadarmo, výstrel raz za 4 sekundy.
+- Náš návrh, mení sa v administrácii: 10 nábojov za 400 €, najviac 40, prvých 10 zadarmo, výstrel raz za 4 sekundy.
 - Úsťová rýchlosť 675 m/s patrí kanónu vz. 34 (37 mm). Rýchlosť dela 80 mm (500 m/s), otáčanie veže a sila zásahu sú odhad.
 - Ľudí, zvieratá a budovy strela nezasiahne. Strelu zastaví terén aj budova, stromy nie.
 - Pre misie: `kanon.ciel({ x, z, y, ry, druh, zivot, typ, onZasah })` s druhom terc, skala, lad, vozen alebo rusen vráti `{ O, zivot, zasiahni(), zrus() }`. `kanon.cvicne(n, { slepe, vystrel })` dá náboje, ktoré sa neodpočítajú zo zásoby a vlakom neublížia, `cvicne(0)` ich zruší.
@@ -213,4 +214,9 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 ### Rada „brzdi“ podľa skutočného vlaku (30. 12.)
 - `src/brzdna.js` dostáva z `Jazda.brzdenie()` (src/jazda.js) spomalenie daného vlaku: brzdiaca hmotnosť, opotrebenie, porucha bŕzd a klesanie. Ráta so šiestym stupňom brzdy z desiatich, v prudkom klesaní nad 40 km/h až s ôsmym. Vlak so silnejšími brzdami má radu rovnakú ako predtým, nikdy nie neskôr.
 - Používa ju návod v misii, inštruktor aj trenažér. Skúška `tools/skusky/brzdna.mjs`.
-- Návod radí nižšiu z rýchlosti trate a najvyššej rýchlosti rušňa (`hranica` v src/navod.js). Je to len rada: tresty, inštruktor aj ukazovateľ hore ostávajú podľa trate a cestovné poriadky sa nemenili.
+- Návod radí nižšiu z rýchlosti trate a najvyššej rýchlosti rušňa (`hranica` v src/navod.js). Je to len rada: tresty, inštruktor aj ukazovateľ hore ostávajú podľa trate.
+
+### Časy podľa najvyššej rýchlosti rušňa (30. 12., schválil majiteľ)
+- `priemer` v src/cestovny.js: rušeň pomalší ako 100 km/h má v poriadku priemer najviac 75 % svojej najvyššej rýchlosti, do 60 km/h 65 % (Hurban 32,5 km/h). Od 100 km/h sa nič nemení. Rušeň do 60 km/h má navyše do cieľa rezervu desatinu času, najmenej 4 minúty, lebo do kopca ide pomalšie, ako smie (Hurban k Starej Kremničke asi 32 km/h na plný výkon). Podiely sú odhad overený jazdou podľa návodu v misiách hzvo1 a hzvo3.
+- Server ráta rovnako (`mytn_priemer` v includes/misie.php), zoznam pomalých rušňov je `MYTN_POMALE`. Nový pomalý rušeň treba pridať aj tam, kontroluje to `tools/skusky/casy.mjs`. Kto dlhší čas dostane na pomalý rušeň a príde rýchlejším, tomu platí bežný termín.
+- Rovnako úlohy na čas v src/udalosti.js. Misie fariem s limitom majú pre rušeň pomalší ako 80 km/h limit pomerne dlhší (`limitMisie`, `mytn_far_plan`). Skutočné vlaky z grafikonu, preteky a odmeny sa nemenili.
