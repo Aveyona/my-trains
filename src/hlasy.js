@@ -23,6 +23,8 @@ const HLAS = {
   banik: { sila: 0, sum: 0, m: [90, 26, 0.9], hum: [50, 100, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 62 }, // batérie a jednosmerný motor: počuť len ozubenie
   u37: { para: { koleso: 0.8 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] },
   3202: { para: { koleso: 1.04 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // parný rušeň, zvuk robí src/para.js
+  u37: { para: { koleso: 0.8, vyska: 1.24, sila: 0.8, pist: 1060 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // malý úzkorozchodný parný rušeň U 37.0
+  t47: { valce: 6, zlozky: K12V230, sila: 0.62, sum: 1.3, dol: [300, 600], klop: 0.9, turbo: [0, 0, 0], m: [74, 15, 0.7], vent: [700, 0.9, 150], komp: 62 }, // T 47.0: vidlicový dvanásťvalec 12 V 170 DR bez turba, 650 až 1 250 ot/min, elektrický prenos (atlaslokomotiv.net); farba podľa 754, iný dvanásťvalec sa nenašiel
   350: {},
   363: PULZ, 362: { ...PULZ, m: [60, 5.7, 0.7] }, 163: { ...PULZ, hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 162: { ...PULZ, m: [60, 5.7, 0.7], hum: [33.3, 100, 1.1], vent: [690, 1, 214] }, 263: { ...PULZ, hum: [100, 200, 1.7], vent: [820, 0.85, 247] }, 361: { ...PULZ, hum: [100, 400, 0.8], vent: [880, 0.7, 262] },
   110: { m: [52, 9.6, 1.4], hum: [90, 180, 0.4], vent: [520, 1.2, 168], stup: 26, komp: 40 }, 210: { ...PULZ, m: [54, 9.4, 1], hum: [100, 200, 1.6], vent: [600, 1.15, 188], komp: 44 },

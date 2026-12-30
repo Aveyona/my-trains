@@ -39,6 +39,9 @@ export const DR = {
 /** ako ďaleko ho počuť (m), hlasitosť a ako často sa jeden kus ozve (s) */
 export const DOSAH = { krava: [260, 0.75, 55], ovca: [220, 0.55, 45], kon: [280, 0.6, 130], pes: [300, 0.6, 55], macka: [55, 0.3, 90], havran: [260, 0.45, 35], kacka: [140, 0.42, 30], hus: [220, 0.5, 45], sliepka: [60, 0.3, 26], kohut: [380, 0.6, 75], liska: [280, 0.4, 60], diviak: [70, 0.4, 16], vlk: [460, 0.3, 170], jelen: [420, 0.32, 70], bocian: [220, 0.4, 70], srnka: [240, 0.4, 260], sova: [260, 0.35, 40] };
 
+/** vypnuté hlasy: majiteľovi zneli umelo (30. 12. 2026), zapnú sa až so skutočnými nahrávkami, ktoré schváli */
+export const VYPNUTE = new Set(['pes', 'recM', 'recZ', 'smiech', 'decko', 'vrava']);
+
 export class HlasyZvierat {
   /** h = { snd, ruch, zver, zvierata, cam, dnu() } */
   constructor(h) { Object.assign(this, { h, B: new Map(), t: 0, dal: {} }); if (h.ruch) h.ruch.hlasy = this; }
@@ -47,7 +50,7 @@ export class HlasyZvierat {
   /** vypočíta ďalšiu obmenu, najstaršia zo štyroch vypadne */
   nova(c, k, m, L = this.obmeny(k, m)) { const y = DR[k](m); let mx = 1e-6; for (const v of y) mx = Math.max(mx, Math.abs(v)); const b = c.createBuffer(1, y.length, SR), d = b.getChannelData(0); for (let i = 0; i < y.length; i++) d[i] = Math.tanh(y[i] / mx * 1.5) * 0.7; if (L.length >= 4) L.shift(); L.push(b); return b; }
   /** pred jazdou: pri každom volaní jedna obmena; false = všetky sú hotové */
-  priprav(c) { for (const k in DR) for (const m of DR[k].length ? [false, true] : [false]) { const L = this.obmeny(k, m); if (L.length < 4) { this.nova(c, k, m, L); return true; } } return false; }
+  priprav(c) { for (const k in DR) if (!VYPNUTE.has(k)) for (const m of DR[k].length ? [false, true] : [false]) { const L = this.obmeny(k, m); if (L.length < 4) { this.nova(c, k, m, L); return true; } } return false; }
   /** hotový zvuk; každý druh má štyri obmeny, občas sa jedna vymení za novú, ale len vo voľnej chvíli prehliadača */
   zvuk(k, m) {
     const c = this.h.snd.c, L = this.obmeny(k, m); if (!L.length) return this.nova(c, k, m, L);
@@ -56,7 +59,7 @@ export class HlasyZvierat {
   }
   /** zviera q = { k, x, z, m } sa ozve; vráti, či ho bolo počuť */
   ozvi(q, k = q.k, sila = 1) {
-    const { snd, ruch } = this.h, D = DOSAH[k]; if (!snd.c || !D) return false; const [s, d, f] = ruch.smer(q), dnu = this.h.dnu(); if (!(d < D[0])) return false; const v = D[1] * sila * (1 - d / D[0]) ** 1.6 / (1 + d / 45) * (dnu ? 0.3 : 1) * Math.max(0, 1 - Math.abs(ruch.rychlost()) / (dnu ? 45 : 90)); if (v < 0.004 || !snd.miesto(v, 1.5)) return false;
+    const { snd, ruch } = this.h, D = DOSAH[k]; if (!snd.c || !D || VYPNUTE.has(k)) return false; const [s, d, f] = ruch.smer(q), dnu = this.h.dnu(); if (!(d < D[0])) return false; const v = D[1] * sila * (1 - d / D[0]) ** 1.6 / (1 + d / 45) * (dnu ? 0.3 : 1) * Math.max(0, 1 - Math.abs(ruch.rychlost()) / (dnu ? 45 : 90)); if (v < 0.004 || !snd.miesto(v, 1.5)) return false;
     const c = snd.c, n = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), p = P.smerovac(c, snd.g.priroda, snd.sluch); n.buffer = this.zvuk(k, q.m < 0.75); n.playbackRate.value = (0.95 + (q.s ?? R()) * 0.1); l.type = 'lowpass'; l.frequency.value = (dnu ? 900 : 7000) / (1 + d / 110); g.gain.value = v; p.daj(s, f); n.connect(l); l.connect(g); g.connect(p.n); n.start(); n.onended = () => { g.disconnect(); p.n.disconnect(); }; return true;
   }
   krok(dt) {
