@@ -72,3 +72,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `oznacenie.mjs [vsetky alebo rušne] [začiatok názvu obrázkov]`: či krúžok v každom kroku spúšťania ukazuje na správny prvok kabíny na oboch stanovištiach, či ho klik splní a či žiadny krok nevisí. Nakreslí aj výrezy kabíny na kontrolu okom.
 
 `start-navod.mjs [vsetky alebo rušne] [priečinok]`: návod pri spúšťaní rušňa (`src/start-navod.js`). Vypíše vety ku každému kroku a overí, že nikde nechýba čo urobiť, kde to je a prečo, a že nesprávny úkon dostane vysvetlenie. Asi päť sekúnd na rušeň.
+
+`svetla.mjs [rušne] [začiatok názvu obrázkov]`: nočné svetlá rušňa z kabíny, spredu, zozadu, zboku a koniec vlaku. `CAS=1` zmeria kreslenie. Asi dve minúty na rušeň.
