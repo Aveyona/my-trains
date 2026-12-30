@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.578.0', '30. 12. 2026', 'Popri koľajach pribudla burina, kvety, kamene, betónové káblové a odvodňovacie žľaby, miestami staré podvaly a koľajnice. V zime je burina suchá a zasnežená. Na Mobile sa nekreslia.' ),
 		array( '0.577.0', '30. 12. 2026', 'Depo: každý rušeň, jednotka aj vozeň má v zozname malý obrázok.' ),
 		array( '0.576.0', '30. 12. 2026', 'Zvuk motorov 721, 751, 813, 840 a 861 podľa skutočných nahrávok, podobne aj 720, 749, 752, 770, 771, 811, 812, 813.1 a 861.1.' ),
 		array( '0.575.0', '30. 12. 2026', 'Riadenie premávky: pult výpravcu so schémou tratí, trasou vlaku a koľajiskom pod schémou. Riadenie premávky: výpravca vypraví vlastný nákladný vlak, vyberie tovar, nakládku, stanice po ceste a vykládku. Začne to fungovať po obnove servera premávky.' ),
