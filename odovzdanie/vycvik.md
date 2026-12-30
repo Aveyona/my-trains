@@ -33,3 +33,14 @@ Hranica 80 %, počty otázok, časy, tri cvičné jazdy a 60 km, 75 bodov na sk�
 
 ## Neskúšané
 Celá skúšobná jazda v skutočnej hre so serverom na webe. Vyhodnotenie sa skúša len na serverovom kóde.
+
+## Popisy vozidiel: doplnky z 30. 12. 2026
+
+`src/historia-doplnky.js` pridáva ďalšie časti (`D`) a roky (`RD`) k `src/historia-viac.js`. Nové vozidlo musí mať záznam v historia-viac.js, doplnok je dobrovoľný.
+
+- Rušne 110, 130, 181, 210, 720, 730, 731, 736: atlaslokomotiv.net (`loko-RAD.html`). Ďalej 130: vlaky.net 003311, 731 a 735: loco-info.com, 110 a 210: trainsdepot.org, 736: zoszv.sk, 181 až 183: loco-info.com/locomotive/12943.
+- Motorové vozne: vlaky.net 002793 (811), 002838 (812), 003625 a 003638 (850), sita.sk (813).
+- Osobné vozne, počty, miesta a vyradenie: vagonweb.cz, popisy vozňov ZSSK. Nákladné: parostroj.net (Raj, Es, Res, Falls, Taes).
+- Služobné: vlaky.net 003313 (MUV 69), 002833 (MVTV 2), 002595 (stroje), história na zsr.sk (koľajnice, podvaly, žeriavy), plassertheurer.com (podbíjanie).
+- Zdroje sa rozchádzajú: koniec výroby 210 (1983 alebo 1988) a roky prestavby 736 (naša stará tabuľka mala 2003 až 2009). Pri 736 je teraz len začiatok.
+- Bez doplnku: vozidlá, ku ktorým sa nič overené nenašlo (napríklad Rils, Tdgns, Hadgs).
