@@ -1,0 +1,250 @@
+# stroj|Ako parný rušeň funguje|0|Parný rušeň
+zdroj: TM 55-270 Operation of Railroads (1945), Wikipédia (časti parného rušňa), vyhláška 245/2010 Z. z. § 6 a príloha 1.
+## Od uhlia ku kolesám
+Parný rušeň si energiu vyrába sám. Oheň v ohnisku zohrieva vodu v kotle, z vody je para a para tlačí piesty, ktoré cez ojnice krútia kolesá.
+- Ohnisko je vzadu pri kabíne. Horí v ňom uhlie na rošte a popol padá do popolníka pod ním.
+- Horúce plyny idú z ohniska cez rúrky v kotle dopredu do dymnice a von komínom.
+- Para sa zbiera nad vodou a odoberá sa z parného dómu, čo je najvyššie miesto kotla.
+% kotol | Zjednodušený rez. Skutočný kotol má desiatky až stovky rúrok.
+## Prečo rušeň dychčí
+Para po práci vo valcoch vyfúkne cez dyšnu do komína. Strhne so sebou dym a oheň tým dostane nový vzduch. Čím viac rušeň pracuje, tým silnejší je ťah a tým lepšie oheň horí.
+Keď rušeň stojí, dyšna nefúka. Vtedy pomáha dúchadlo, prúd pary z kotla pustený priamo do komína.
+! V hre dúchadlo nie je. V stoji oheň dáva menej tepla, za jazdy pod parou viac.
+## Dvaja ľudia v kabíne
+Rušňovodič ovláda regulátor, rozvod a brzdu a sleduje trať. Kurič sa stará o oheň, vodu a tlak. Musia si rozumieť, lebo kotol potrebuje čas: teplo z uhlia, ktoré kurič priloží teraz, príde o chvíľu.
+V skutočnosti smie parný rušeň viesť len ten, kto má aspoň dva roky praxe na motorovom alebo elektrickom rušni a doklad na obsluhu parného kotla. K tomu treba 160 hodín na pracovisku a 144 hodín jazdy pod dozorom.
+! V hre je tento výcvik dobrovoľný. V ľahkej a normálnej obtiažnosti robí prácu kuriča hra, v náročnej prikladáš a dopĺňaš vodu sám.
+## Rušeň 320.2 a jeho zásoby
+Rušeň pancierového vlaku Hurban nemá vlečený tender, uhlie aj vodu vezie na sebe. Má 5 m³ vody a 2 tony uhlia a ísť smie najviac 50 km/h.
+Takéto zásoby vystačia len na kratšiu cestu, preto sa voda a uhlie dopĺňajú v staniciach.
+! V hre sa zásoby dopĺňajú samy, keď vlak stojí v stanici.
+? Čo poháňa piesty parného rušňa?
++ Para z kotla
+- Horúci dym z ohniska
+- Stlačený vzduch z čerpadla
+- Voda z nádrže
+? Kam idú horúce plyny z ohniska?
++ Cez rúrky v kotle do dymnice a komína
+- Rovno do valcov
+- Do nádrže na vodu
+- Cez regulátor na kolesá
+? Prečo oheň horí lepšie, keď rušeň ťahá?
++ Para z valcov fúka do komína a nasáva do ohňa vzduch
+- Kolesá poháňajú ventilátor
+- Uhlie sa otrasmi drví na prach
+- Do ohniska sa púšťa nafta
+? Čo pomáha ohňu, keď rušeň stojí?
++ Dúchadlo, prúd pary do komína
+- Zatiahnutá ručná brzda
+- Otvorené okno kabíny
+- Spustené pieskovanie
+? Odkiaľ sa z kotla odoberá para?
++ Z parného dómu nad vodou
+- Zo dna kotla
+- Z popolníka
+- Z vodoznaku
+? Čo má na starosti kurič?
++ Oheň, vodu a tlak v kotle
+- Návestidlá a výhybky
+- Lístky cestujúcich
+- Brzdenie vlaku
+# ohen|Oheň v ohnisku|0|Parný rušeň
+zdroj: TM 55-270 (1945), čl. 64, a K. Boone, How steam locomotives work (kevinboone.me).
+## Často a po troche
+Základné pravidlo kuriča je prikladať často a po troche. Veľa uhlia naraz zakryje žeravú vrstvu, oheň sa priduší a tlak klesne práve vtedy, keď paru potrebuješ.
+- Vrstva má byť rovnomerná po celom rošte, pri stenách a vzadu o trochu hrubšia.
+- Oheň má byť len taký silný, aký treba na prácu, ktorú rušeň robí.
+- Pred rozjazdom ťažkého vlaku nesmie byť vrstva príliš tenká. Silný ťah by ju nadvihol a cez dieru by išiel studený vzduch.
+! V hre jedno kliknutie na dvierka priloží niekoľko lopát a oheň zosilnie asi o 16 %. Keď je oheň nad 92 %, hra ďalšie uhlie nepustí.
+## Dvierka ohniska
+Dvierka sa otvárajú len na chvíľu. Studený vzduch, ktorý nimi prúdi, ochladzuje rúrky a steny ohniska. Striedanie tepla a chladu ich poškodzuje.
+Z toho istého dôvodu sa dúchadlo nepúšťa zbytočne silno, keď je oheň slabý.
+## Mysli dopredu
+Medzi priložením a vyšším tlakom prejde nejaký čas. Dobrý kurič preto sleduje trať:
+- Pred stúpaním prikladá skôr, než rušeň začne ťahať naplno.
+- Pred stanicou a pred dlhým klesaním prestane, aby kotol nemal zbytočne veľa pary.
+Dym je dobrá pomôcka. Hustý čierny dym znamená, že uhlie nestíha zhorieť.
+~ Ako rýchlo v hre oheň slabne, sme zjednodušili, aby si to zažil už počas krátkej jazdy.
+? Ako má kurič prikladať?
++ Často a po troche
+- Raz za jazdu veľa naraz
+- Len keď oheň zhasne
+- Iba počas brzdenia
+? Čo sa stane, keď naraz priložíš priveľa uhlia?
++ Oheň sa priduší a tlak klesne
+- Tlak hneď prudko stúpne
+- Voda v kotle zmizne
+- Rušeň začne brzdiť
+? Prečo sa dvierka ohniska otvárajú len nakrátko?
++ Studený vzduch škodí rúrkam a stenám ohniska
+- Aby uhlie nevypadlo na trať
+- Aby nebolo počuť píšťalu
+- Lebo sa za nimi skladuje voda
+? Kedy treba priložiť, ak ťa čaká stúpanie?
++ Skôr, než rušeň začne ťahať naplno
+- Až na vrchole
+- Keď vlak na stúpaní zastane
+- Vôbec, stačí doplniť vodu
+? Čo znamená hustý čierny dym z komína?
++ Uhlie nestíha dobre zhorieť
+- V kotle je priveľa vody
+- Brzdy sú zatiahnuté
+- Para je suchá a všetko je v poriadku
+? Čo spravíš s ohňom pred dlhým klesaním?
++ Prestanem prikladať, pary netreba toľko
+- Priložím čo najviac
+- Otvorím dvierka a nechám ich tak
+- Pustím naplno dúchadlo
+# voda|Voda v kotle|0|Parný rušeň
+zdroj: TM 55-270 (1945), čl. 64 až 66, Wikipédia (Fusible plug) a K. Boone (kevinboone.me).
+## Najdôležitejšie pravidlo
+Strop ohniska je celý čas nad žeravým ohňom. Pred roztavením ho chráni len voda, ktorá je nad ním. Keď voda klesne pod strop, kov zmäkne a kotol môže vybuchnúť.
+Voda preto má prednosť pred všetkým ostatným, aj pred tlakom a cestovným poriadkom.
+% vodoznak | Vodoznak je sklená rúrka na zadnej stene kotla. Hladina v nej je rovnaká ako v kotle.
+## Vodoznak
+Vodoznak sa kontroluje pred jazdou aj počas nej. Pred zakúrením má byť vody aspoň do polovice skla. Rúrka sa môže upchať a ukazovať nesprávne, preto sa skúša prefúknutím a rušeň má aj druhý spôsob kontroly, druhý vodoznak alebo skúšobné kohúty.
+Hladina sa mení aj tým, čo rušeň robí. Keď zavrieš regulátor, voda sa upokojí a hladina klesne. Na sklone sa voda preleje na jednu stranu kotla.
+## Injektor
+Injektor ženie vodu z nádrže do kotla prúdom pary. Nemá žiadne čerpadlo ani motor.
+- Voda z nádrže je oveľa chladnejšia než voda v kotle, preto napájanie na chvíľu zníži tlak.
+- Najlepšie je dopĺňať pri silnom ohni a vtedy, keď netreba plný výkon.
+- Pri slabom ohni sa veľa vody naraz nepúšťa. Kotol by vychladol a rúrky by mohli začať tiecť.
+! V hre je to mosadzné koliesko na kotle. Jedno kliknutie pustí vodu asi na 14 sekúnd, druhé ju zastaví skôr. Doplní sa asi 20 % vodoznaku.
+## Keď je vody málo alebo priveľa
+Keď hladina zmizne pod spodný okraj vodoznaku a nedá sa zistiť, koľko vody v kotle je, voda sa už NEPRIDÁVA. Oheň sa musí hneď uhasiť a kotol nechať vychladnúť. Studená voda na rozpálenom strope by mohla spôsobiť výbuch.
+Poslednou poistkou je tavná zátka v strope ohniska. Keď ju voda nechladí, jej výplň sa roztaví a para začne unikať do ohniska. Je to výstraha, nie náhrada za sledovanie vodoznaku.
+Ani priveľa vody nie je dobre. Voda sa strhne s parou do valcov. Stlačiť sa nedá, takže môže poškodiť piest alebo veko valca. Vtedy treba privrieť regulátor a otvoriť odvodňovacie ventily valcov.
+? Prečo musí byť strop ohniska stále pod vodou?
++ Voda ho chladí, inak by sa prehrial a kotol by mohol vybuchnúť
+- Aby sa uhlie nezaprášilo
+- Aby píšťala mala správny tón
+- Aby bol rušeň ťažší
+? Čo ukazuje vodoznak?
++ Koľko vody je v kotle
+- Koľko uhlia ostáva
+- Tlak v brzdovom potrubí
+- Teplotu ohňa
+? Hladina zmizla pod vodoznakom a nevieš, koľko vody v kotle je. Čo urobíš?
++ Vodu nepridám a oheň hneď uhasím
+- Rýchlo pustím oba injektory
+- Priložím uhlie, aby stúpol tlak
+- Pôjdem ďalej do najbližšej stanice
+? Čo robí injektor?
++ Prúdom pary ženie vodu z nádrže do kotla
+- Fúka vzduch do ohniska
+- Sype piesok pod kolesá
+- Púšťa paru do valcov
+? Čo sa stane s tlakom, keď pustíš do kotla vodu?
++ Na chvíľu klesne, voda z nádrže je chladnejšia
+- Hneď stúpne na najvyššiu hodnotu
+- Nikdy sa nezmení
+- Klesne na nulu
+? Prečo nie je dobré mať v kotle priveľa vody?
++ Voda sa dostane s parou do valcov a môže ich poškodiť
+- Rušeň by bol príliš tichý
+- Oheň by horel prisilno
+- Vodoznak by ukazoval rýchlosť
+? Načo je tavná zátka v strope ohniska?
++ Pri nedostatku vody sa roztaví a unikajúca para varuje posádku
+- Zapaľuje uhlie
+- Drží dvierka ohniska zavreté
+- Nahrádza vodoznak, ten potom netreba sledovať
+# tlak|Tlak pary|0|Parný rušeň
+zdroj: Wikipédia (časti parného rušňa), K. Boone (kevinboone.me), údaje o rade 320.2 a pravidlá hry.
+## Manometer
+Tlak v kotle ukazuje manometer. Rušeň 320.2 má najvyšší tlak 12 až 14 barov, zdroje sa v čísle líšia. Čím nižší je tlak, tým menšou silou para tlačí na piesty.
+! V hre má rušeň plnú silu od 9,5 baru. Pod 7 barov ťa hra upozorní a rušeň ťahá citeľne slabšie.
+## Poistné ventily
+Keď je pary priveľa, otvoria sa poistné ventily a para s hukotom uniká von. Chránia kotol pred pretrhnutím a nikdy sa nesmú zablokovať ani prestavovať.
+Keď ventily fúkajú, nie je to porucha, ale je to plytvanie. Vyletí nimi teplo aj voda, ktoré ti budú chýbať.
+! V hre sa ventily otvoria pri 13 baroch a zavrú sa o pol baru nižšie.
+## Ako udržať tlak
+Tlak je výsledok troch vecí: koľko tepla dáva oheň, koľko pary berú valce a koľko studenej vody púšťaš do kotla.
+- Tlak klesá a oheň je slabý: prilož a na chvíľu uber paru.
+- Tlak klesá, oheň je silný: napájaš priveľa alebo rušeň ťahá viac, než kotol stíha. Zastav napájanie a uber paru.
+- Tlak stúpa k ventilom: neprikladaj a dopĺňaj vodu. Studená voda tlak zníži a zároveň si urobíš zásobu.
+## Para nie je len na jazdu
+Z kotla berie paru aj píšťala, injektor a čerpadlo vzduchu, ktoré plní zásobník pre brzdy. Keď je kotol slabý, chýba para všetkým.
+? Načo sú poistné ventily?
++ Vypustia paru, keď je tlak v kotle privysoký
+- Púšťajú paru do valcov
+- Dopĺňajú vodu do kotla
+- Zapínajú brzdu
+? Tlak sa blíži k otvoreniu ventilov a vody je len polovica. Čo urobíš?
++ Prestanem prikladať a pustím do kotla vodu
+- Priložím uhlie
+- Zablokujem ventily
+- Otvorím naplno dúchadlo
+? Tlak klesá a oheň je slabý. Čo urobíš?
++ Priložím a na chvíľu uberiem paru
+- Pustím do kotla čo najviac vody
+- Otvorím regulátor naplno
+- Budem pískať
+? Čo sa stane, keď tlak v kotle klesne nízko?
++ Rušeň ťahá slabšie
+- Rušeň ide rýchlejšie
+- Kolesá sa zablokujú
+- Návestidlá zhasnú
+? Smú sa poistné ventily zablokovať, aby para neunikala?
++ Nie, kotol by sa mohol roztrhnúť
+- Áno, v stúpaní
+- Áno, keď je zima
+- Áno, ak s tým súhlasí kurič
+? Čo okrem valcov berie paru z kotla?
++ Píšťala, injektor a čerpadlo vzduchu
+- Návestidlá pri trati
+- Vysielačka výpravcu
+- Rošt a popolník
+# jazda|Jazda pod parou|0|Parný rušeň
+zdroj: TM 55-270 (1945), čl. 65 a 66, Wikipédia (časti parného rušňa) a K. Boone (kevinboone.me).
+## Regulátor a rozvod
+Regulátor púšťa paru z kotla do valcov. Rozvodom sa nastavuje smer jazdy a to, akú časť zdvihu piesta sa do valca púšťa para.
+- Pri rozjazde je rozvod naplno, para tlačí na piest takmer celý zdvih a ťah je najväčší.
+- Počas jazdy sa plnenie skracuje. Para sa vo valci ešte rozpína, takže tú istú prácu urobí s menšou spotrebou pary aj vody.
+! V hre má páka rozvodu len polohy vpred, nula a vzad. Plnenie nastavuje hra sama.
+## Rozjazd
+V studených valcoch sa para mení na vodu. Pred rozjazdom sa preto otvoria odvodňovacie ventily a rušeň sa rozbieha pomaly, kým z valcov ide voda s parou. Potom sa ventily zatvoria.
+Regulátor otváraj po troche. Pri prudkom otvorení sa kolesá prešmyknú, para sa zbytočne minie a prudký ťah rozhádže oheň.
+! V hre sa ventily valcov otvárajú samy, pri pomalej jazde z nich vidno paru.
+## Zásoby a zastávky
+Kurič počíta vodu a uhlie na celú cestu. Voda sa míňa rýchlejšie, preto určuje, kde treba zastaviť.
+Pred stanicou stačí zavrieť regulátor a nechať vlak ísť zotrvačnosťou. Kotol si oddýchne a v stanici môžeš doplniť vodu. Pozor: po zavretí regulátora hladina vo vodoznaku klesne, takže si nechaj rezervu.
+## Po jazde
+Rušeň sa po jazde nedá len tak vypnúť. Kým je oheň v ohnisku a tlak v kotle, musí pri ňom niekto byť. Rozvod sa dá na nulu, regulátor sa zavrie, ručná brzda zatiahne a v kotle sa nechá dosť vody.
+Potom sa vyčistí rošt, vyberie sa popol a premažú sa ložiská.
+~ Poradie prác po jazde sme zjednodušili. Každý rušeň má vlastný návod.
+? Čo robí regulátor?
++ Púšťa paru z kotla do valcov
+- Púšťa vodu z nádrže do kotla
+- Reguluje svetlo reflektora
+- Otvára dvierka ohniska
+? Prečo sa regulátor otvára pomaly?
++ Aby sa kolesá neprešmykli a para sa nemíňala zbytočne
+- Aby sa zohrial manometer
+- Aby kurič stihol zapískať
+- Lebo páka je krehká
+? Prečo sa pred rozjazdom otvárajú odvodňovacie ventily valcov?
++ Aby z valcov odišla voda, ktorá by ich poškodila
+- Aby sa umyli kolesá
+- Aby sa doplnila nádrž
+- Aby klesol tlak na nulu
+? Čo sa nastavuje rozvodom?
++ Smer jazdy a ako dlho sa do valca púšťa para
+- Množstvo uhlia na rošte
+- Hlasitosť píšťaly
+- Tlak v brzdovom potrubí
+? Prečo sa počas jazdy skracuje plnenie valcov?
++ Para sa rozpína a na tú istú prácu jej treba menej
+- Aby bol dym čierny
+- Aby kotol rýchlejšie vychladol
+- Aby kolesá ľahšie prekĺzli
+? Zavrel si regulátor a hladina vo vodoznaku klesla. Prečo?
++ Voda v kotle sa upokojila, preto treba mať rezervu
+- Vodoznak sa pokazil
+- Voda odtiekla do valcov
+- Uhlie nasiaklo vodu
+? Smie posádka odísť od rušňa, keď je oheň v ohnisku a kotol je pod tlakom?
++ Nie, niekto musí pri rušni ostať
+- Áno, na celú noc
+- Áno, keď je zatiahnutá brzda
+- Áno, ak je v kotle málo vody
