@@ -241,6 +241,7 @@ function mytn_render() {
 		'misie'   => mytn_misie_cfg(),
 		'farmy'   => mytn_far_hra( get_current_user_id() ),
 		'korytnica'   => function_exists( 'mytn_korytnica_cfg' ) ? mytn_korytnica_cfg( get_current_user_id() ) : array( 'zap' => 0, 'ma' => 0 ),
+		'pripojky' => mytn_poz_pripojky(),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
 		'hry'     => mytn_hry_cfg( get_current_user_id() ),
 		'cennik'  => mytn_cennik(),
