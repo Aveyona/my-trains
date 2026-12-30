@@ -11,7 +11,7 @@ const ULOHA = (n) => n + (n === 1 ? ' úloha' : n < 5 ? ' úlohy' : ' úloh');
 export const posunKroku = (k, r = Math.random() * 0.4 - 0.2) => (UDALOSTI[k].stan ? -0.3 : r);
 /** kroky misie z editora, v ľahkej bez prekážok na trati; d = dĺžka trasy v metroch; null = misia kroky nemá */
 export function krokyMisie(vl, ob, d) {
-  const L = vl && vl.kroky ? vl.bocne.filter((k) => UDALOSTI[k] && !(ob === 'lahka' && PREKAZKY.includes(k))).map((k) => ({ k, n: UDALOSTI[k].n, s: '', p: posunKroku(k) })) : []; return L.length ? { L, d } : null;
+  const L = vl && vl.kroky ? vl.bocne.filter((k) => UDALOSTI[k] && !(ob === 'lahka' && PREKAZKY.includes(k))).map((k) => ({ k, n: UDALOSTI[k].n, s: '', p: /^hhan/.test(vl.id || '') ? 0 : posunKroku(k) })) : []; return L.length ? { L, d } : null;
 }
 /** riadok pri výbere misie */
 export function krokyText(vl, ob) { const K = krokyMisie(vl, ob, 0), n = (vl && NALADA[vl.nalada]) || ''; return [n, K ? `${ULOHA(K.L.length)} počas jazdy, za všetky o ${KROKY_BONUS} % viac` : '', vl && vl.var && vl.var.length ? 'zakaždým prebehne inak' : ''].filter(Boolean).join(' · '); }

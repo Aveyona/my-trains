@@ -148,7 +148,7 @@ function mytn_pd_zoznam( $uid, $now ) {
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$uid = get_current_user_id();
 	foreach ( mytn_pd_zoznam( $uid, (int) round( microtime( true ) * 1000 ) ) as $q ) {
-		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať, Jazda online, Príbehy staníc', 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Odmenu z tejto stanice si dnes už dostal.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
+		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Odmenu z tejto stanice si dnes už dostal.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
 	}
 	return $o;
 } );

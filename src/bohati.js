@@ -1,7 +1,7 @@
 // Karta „Hráči“ v okne Môj biznis: rebríček podľa bohatstva alebo denného príjmu, po kliknutí na hráča čo vlastní. Čísla počíta server (includes/bohati.php).
 import { suma } from './misie.js';
 
-const DRUHY = [['cbanka', 'Centrálna banka'], ['depo', 'Vlastné depo'], ['stanica', 'Podiely v staniciach'], ['priemysel', 'Priemyselné podniky'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['bana', 'Zlaté bane'], ['kupele', 'Kúpele'], ['vozidlo', 'Rušne a vozne']];
+const DRUHY = [['cbanka', 'Centrálna banka'], ['depo', 'Vlastné depo'], ['stanica', 'Podiely v staniciach'], ['priemysel', 'Priemyselné podniky'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['letisko', 'Letiská'], ['stadion', 'Futbalové štadióny'], ['bana', 'Zlaté bane'], ['kupele', 'Kúpele'], ['vozidlo', 'Rušne a vozne']];
 const POR = { b: ['Najbohatší', 'pb', 'Bohatstvo'], d: ['Najvyšší príjem', 'pd', 'Príjem za deň'] }, eur = (n) => (n < 0 ? '−' : '') + suma(Math.abs(n)), cislo = (n) => n.toLocaleString('sk');
 
 export class Bohati {

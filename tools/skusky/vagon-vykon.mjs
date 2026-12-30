@@ -16,7 +16,7 @@ const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshade
 let zle = 0; const ok = (n, v, x) => { if (!v) zle++; console.log(v ? '  ok ' : '  ZLE', n, x === undefined ? '' : JSON.stringify(x)); };
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
 const sup = await g.evaluate((postel) => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=supr]'), o = [...a.options].find((q) => new RegExp(postel, 'i').test(q.textContent)) || a.options[1]; a.value = o.value; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); return o.textContent; }, process.argv[2] || 'osob|rých|expres');
-await g.waitForFunction('MYTN.S.ready&&MYTN.S.run', null, { timeout: 90000 }); await g.waitForTimeout(500); console.log(mobil ? 'mobil' : 'počítač', sup);
+for (let i = 0; i < 300 && !await g.evaluate('!!(MYTN.S.ready&&MYTN.S.run)'); i++) await g.waitForTimeout(300); await g.waitForTimeout(3000); console.log(mobil ? 'mobil' : 'počítač', sup);
 const meraj = (n) => g.evaluate(async (n) => {
   const R = MYTN.renderer, V = MYTN.vlak, W = V.voz; for (let i = 0; i < 10; i++) { MYTN.step(0.02); MYTN.draw(); await new Promise((r) => setTimeout(r, 60)); }
   const vozM = new Set(); for (const w of W) w.G.traverse((o) => o.isMesh && vozM.add(o)); let c = 0, t = 0; const zoz = {};
@@ -26,7 +26,7 @@ const meraj = (n) => g.evaluate(async (n) => {
   let k0 = performance.now(); for (let i = 0; i < 60; i++) MYTN.step(0.016); const krok = (performance.now() - k0) / 60;
   R.info.autoReset = true; return { n, kresleni: vsetko[0], troj: vsetko[1], vozne: [c, Math.round(t)], krok: +krok.toFixed(2), ine: Object.entries(hrub).sort((a, b) => b[1][1] - a[1][1]).slice(0, 12) };
 }, n);
-{ const t = await g.evaluate(() => { const t = performance.now(); let n = 0; while (n++ < 900 && MYTN.vlak.voz.some((w, i) => i > 1 && w.lu && w.lu.geometry === w.hum)) MYTN.step(0.001); return [n, Math.round(performance.now() - t)]; }); console.log('jednoduchší ľudia hotoví: krokov, ms', t, JSON.stringify(await g.evaluate(() => MYTN.vlak.voz.map((w) => w.lu ? [w.hum.attributes.position.count / 3, w.lu.geometry.attributes.position.count / 3] : 0)))); }
+{ const t = await g.evaluate(() => { const t = performance.now(); let n = 0; while (n++ < 900 && MYTN.vlak.voz.some((w, i) => i > 1 && w.lu && w.lu.geometry === w.hum)) MYTN.step(0.001); return [n, Math.round(performance.now() - t)]; }); console.log('jednoduchší ľudia hotoví: krokov, ms', t, JSON.stringify(await g.evaluate(() => MYTN.vlak.voz.map((w) => w.lu ? [(w.hum.index || w.hum.attributes.position).count / 3, w.lu.geometry.attributes.position.count / 3] : 0)))); }
 for (const [n, f] of [['kabína', () => { MYTN.S.view = 0; }], ['vozeň', () => { MYTN.vlak.vstup(2); }], ['zvonku', () => { MYTN.S.view = 1; }]]) { await g.evaluate(f); const v = await meraj(n); const { ine, ...x } = v; console.log(JSON.stringify(x)); await g.screenshot({ path: `/tmp/vykon-${process.argv[4] || ''}${['kabína', 'vozeň', 'zvonku'].indexOf(n)}.png` }); if (n === 'vozeň') { console.log(ine.map((q) => q[0] + ' ' + q[1]).join('\n')); } }
 if (process.argv[3] === 'profil') { // kde ide čas výpočtu vo vozni
   const P = await g.context().newCDPSession(g); await P.send('Profiler.enable'); await P.send('Profiler.setSamplingInterval', { interval: 500 }); await g.evaluate(() => { MYTN.S.view = 0; MYTN.vlak.vstup(2); MYTN.step(0.016); });

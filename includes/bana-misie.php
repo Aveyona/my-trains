@@ -167,7 +167,7 @@ function mytn_bm_rest( $uid, $in, $now ) {
 			return $zle( $p );
 		}
 		if ( ! empty( $in['restart'] ) && function_exists( 'mytn_res_plat' ) ) {
-			$p = mytn_res_plat( $uid, 'bm-' . $id, '', $now );
+			$p = mytn_res_plat( $uid, 'bm-' . $id, $in['restart'], $now );
 			if ( $p ) {
 				return $p;
 			}
@@ -284,7 +284,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$o = (array) $o;
 	foreach ( $S as $b => $m ) {
 		$volna = $n['zap'] && ! mytn_ban_riadok( $b );
-		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
+		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
 	}
 	return $o;
 } );
