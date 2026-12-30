@@ -28,6 +28,13 @@ const MYTN_UDALOSTI = array(
 	'strom'      => array( 180, 500, 30, 50 ), // úlohy na trati, src/trat-ulohy.js
 	'priecestie' => array( 110, 300, 20, 25 ),
 	'vyluka'     => array( 110, 300, 20, 60 ),
+	'clovek'     => array( 180, 500, 30, 20 ), // úlohy misií podľa skutočných udalostí, data/misie-skutocne.json
+	'lavina'     => array( 180, 500, 30, 50 ),
+	'kamene'     => array( 180, 500, 30, 50 ),
+	'uzovka'     => array( 180, 500, 30, 50 ),
+	'utek'       => array( 180, 500, 30, 40 ),
+	'dymrus'     => array( 180, 500, 30, 45 ),
+	'iskry'      => array( 180, 500, 30, 45 ),
 	// pôvodné bočné misie, odmeny rovnaké ako v MYTN_BOCNE
 	'presne'    => array( 60, 150, 15, 20 ),
 	'balik'     => array( 90, 250, 20, 28 ),

@@ -490,7 +490,7 @@ function mytn_hav_text( $a, $b, $v, $da, $db ) {
 function mytn_hav_zapis( $uid, $vinny, $id, $stoj, $now ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
-	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_profil_zaloz( $uid );
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET havarie = havarie + 1, zavinene = zavinene + %d WHERE user_id = %d", $vinny ? 1 : 0, $uid ) ); // phpcs:ignore WordPress.DB
 	if ( $vinny ) {
 		mytn_potrestaj( $uid, 'vlak', false, ! empty( $stoj ), $now, (int) $id );
