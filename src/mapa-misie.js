@@ -4,7 +4,7 @@ import { suma } from './misie.js';
 
 const ZLATA = '#ffc82e', HV = new Path2D(Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, r = i % 2 ? 0.45 : 1; return `${i ? 'L' : 'M'}${(Math.sin(a) * r).toFixed(3)} ${(-Math.cos(a) * r).toFixed(3)}`; }).join('') + 'Z');
 const misii = (n) => `${n} ${n === 1 ? 'misia' : n > 1 && n < 5 ? 'misie' : 'misií'}`, stanic = (n) => `${n} ${n === 1 ? 'stanica' : n > 1 && n < 5 ? 'stanice' : 'staníc'}`;
-const odmena = (q) => (Array.isArray(q.eur) ? `${suma(q.eur[0])} až ${suma(q.eur[1])}` : q.eur > 0 ? suma(q.eur) : ''), pre = (L) => { const H = new Set(L.map((q) => (q.hraci > 1 ? 2 : 1))); return H.size > 1 ? 'pre jedného aj dvoch' : H.has(2) ? 'pre dvoch' : 'pre jedného'; };
+const odmena = (q) => (Array.isArray(q.eur) && q.eur[0] === q.eur[1] ? suma(q.eur[0]) : Array.isArray(q.eur) ? `${suma(q.eur[0])} až ${suma(q.eur[1])}` : q.eur > 0 ? suma(q.eur) : 'odmena podľa dĺžky jazdy'), pre = (L) => { const H = new Set(L.map((q) => (q.hraci > 1 ? 2 : 1))); return H.size > 1 ? 'pre jedného aj dvoch' : H.has(2) ? 'pre dvoch' : 'pre jedného'; };
 
 export const MISIE_MAPA = {
   /** číslo stanice → { i, L: misie, sp: má aj inú než príbehovú misiu }; platí 5 sekúnd */
@@ -24,6 +24,6 @@ export const MISIE_MAPA = {
   },
   /** karta stanice: aké misie tu sú, pre koľkých, odmena, podmienka a kde sa spustia */
   misieKarta(i, e) {
-    const o = this.misieH().get(i); if (!o) return ''; return `<h4 class="mh-mh">Misie v tejto stanici</h4><ul class="mh-ml">${o.L.map((q) => `<li class="${q.ok ? 'ok' : ''}"><b>${e(q.n)}</b><span>${[q.hraci > 1 ? 'pre dvoch hráčov' : 'pre jedného hráča', odmena(q)].filter(Boolean).join(', ')}</span>${q.t ? `<p>${e(q.t)}</p>` : ''}<small>${q.ok ? 'Môžeš hrať.' + (q.kde ? ' ' + e(q.kde) : '') : 'Zamknuté. ' + e(q.pod || '')}</small></li>`).join('')}</ul>`;
+    const o = this.misieH().get(i); if (!o) return ''; return `<h4 class="mh-mh">Misie v tejto stanici</h4><ul class="mh-ml">${o.L.map((q) => `<li class="${q.ok ? 'ok' : ''}"><b>${e(q.n)}</b><span>${[q.hraci > 1 ? 'pre dvoch hráčov' : 'pre jedného hráča', odmena(q)].filter(Boolean).join(', ')}</span>${q.t ? `<p>${e(q.t)}</p>` : ''}<small>${q.ok ? 'Môžeš hrať.' + (q.kde ? ' Spustíš ju v menu ' + e(q.kde) + '.' : '') : 'Zamknuté. ' + e(q.pod || '')}</small></li>`).join('')}</ul>`;
   },
 };
