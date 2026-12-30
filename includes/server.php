@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+const MYTN_VLASTNE     = 9000; // poradie v dni, od ktorého sú vlaky mimo grafikonu (src/riad-trasa.js)
 const MYTN_SERVER_KROK = 3000; // ms medzi dvoma odoslaniami stavu
 
 function mytn_server() {
@@ -52,6 +53,36 @@ function mytn_server_listok( $uid ) {
 	return $t . '.' . hash_hmac( 'sha256', 'hrac.' . $t, $c['kluc'] );
 }
 
+/** Vlaky mimo grafikonu, ktoré pustili výpravcovia: číslo => array( 'c' => 'Os 90001', 't' => typ, 'k' => kedy, 'z' => array( array( stanica, príchod, odchod ) ), 'x' => už nejazdí ). */
+function mytn_vlastne() {
+	$o = get_option( 'mytn_vlastne' );
+	return is_array( $o ) ? $o : array();
+}
+
+/** Zoznam zo servera premávky; vlak, ktorý v ňom už nie je, ostane ešte 6 hodín kvôli rozbehnutej jazde hráča. */
+function mytn_vlastne_uloz( $v, $now ) {
+	$s = mytn_vlastne();
+	$n = array();
+	foreach ( array_slice( $v, 0, 60 ) as $q ) {
+		if ( ! is_array( $q ) || ! is_array( $q[4] ?? null ) || count( $q[4] ) < 2 || (int) $q[0] % 10000 < MYTN_VLASTNE ) {
+			continue;
+		}
+		$n[ (int) $q[0] ] = array( 'c' => sanitize_text_field( (string) $q[1] ), 't' => preg_replace( '/[^A-Za-z]/', '', (string) $q[2] ), 'k' => (int) $q[3], 'z' => array_map( function ( $z ) {
+			return array( (int) $z[0], (int) $z[1], (int) $z[2] );
+		}, array_slice( $q[4], 0, 121 ) ) );
+	}
+	foreach ( $s as $id => $q ) {
+		if ( ! isset( $n[ $id ] ) && $q['z'][ count( $q['z'] ) - 1 ][1] > $now - 21600000 ) {
+			$n[ $id ] = array( 'x' => 1 ) + $q;
+		}
+	}
+	ksort( $s );
+	ksort( $n );
+	if ( $n != $s ) { // phpcs:ignore Universal.Operators.StrictComparisons
+		update_option( 'mytn_vlastne', $n, false );
+	}
+}
+
 function mytn_server_posli( $cesta, $telo, $cas = 4 ) {
 	$c = mytn_server();
 	$t = time();
@@ -81,7 +112,11 @@ function mytn_server_stav( $now ) {
 		return array( 'id' => $q['id'], 'x' => $q['x'], 'y' => $q['y'], 'voz' => $q['voz'] );
 	}, mytn_vozne_teraz( $now ) );
 	$dis = array_column( mytn_vypravcovia(), 'id' );
-	return array( 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis[0] : 0, 'disi' => $dis, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_odtiahnute( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
+	$men = array_map( function ( $i ) {
+		return array( $i, mytn_meno( $i ) );
+	}, $dis );
+	$spr = get_option( 'mytn_gvd_len_spravca' ) ? array_values( array_filter( $dis, 'mytn_smie_gvd' ) ) : null;
+	return array( 'mena' => $men, 'gvdspr' => $spr, 'stiah' => array_column( mytn_stiahnute( $now ), 0 ), 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis[0] : 0, 'disi' => $dis, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_nejazdia( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
 }
 
 /** Po odoslaní odpovede hráčovi pošle stav serveru, najviac raz za 3 sekundy pre celý web. */
@@ -104,6 +139,9 @@ function mytn_server_ohlas( $hned = false ) {
 			litespeed_finish_request();
 		}
 		$r = mytn_server_posli( '/web', wp_json_encode( mytn_server_stav( $now ) ), 3 );
+		if ( isset( $r['vlastne'] ) && is_array( $r['vlastne'] ) ) {
+			mytn_vlastne_uloz( $r['vlastne'], $now );
+		}
 		if ( null === $r ) { // server neodpovedá: pol minúty ho neskúšať, aby web nečakal
 			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = 'mytn_server_cas'", (string) ( $now + 30000 ) ) ); // phpcs:ignore WordPress.DB
 		} elseif ( (int) get_option( 'mytn_server_viac', 0 ) !== (int) ! empty( $r['viac'] ) && empty( $r['data'] ) ) { // vie server viac výpravcov naraz (od verzie 1.10)?

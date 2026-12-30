@@ -72,6 +72,11 @@ function mytn_gvd_trat( $st, $a, $b ) {
 
 /** Vlak z grafikonu so skutočnými časmi (ms) alebo null. Výpočet je rovnaký ako v src/grafikon.js. */
 function mytn_gvd( $gvd ) {
+	$za = mytn_zasah( $gvd );
+	if ( (int) $gvd % 10000 >= MYTN_VLASTNE ) { // vlak mimo grafikonu, ktorý pustil výpravca
+		$q = mytn_vlastne()[ (int) $gvd ] ?? null;
+		return $q ? array( 'cislo' => $q['c'], 'typ' => $q['t'], 'z' => mytn_gvd_casy( $q['z'], $za ) ) : null;
+	}
 	$g   = mytn_gvd_subor();
 	$den = intdiv( (int) $gvd, 10000 );
 	$t   = $g['tr'][ (int) $gvd % 10000 ] ?? null;
@@ -82,23 +87,27 @@ function mytn_gvd( $gvd ) {
 		return null;
 	}
 	$z0 = ( ( new DateTimeImmutable( $g['od'] . ' 12:00:00', new DateTimeZone( 'Europe/Bratislava' ) ) )->modify( "+$den days" )->getTimestamp() - 43200 ) * 1000;
-	$za = mytn_zasah( $gvd );
-	$o  = array();
-	$m  = 0;
-	$s  = $t[5];
-	for ( $k = 0, $n = count( $s ); $k < $n; $k += 3 ) {
-		$i  = intdiv( $k, 3 );
-		$pr = $z0 + $s[ $k + 1 ] * 30000;
-		$od = $z0 + $s[ $k + 2 ] * 30000;
+	$z  = array();
+	for ( $k = 0, $s = $t[5], $n = count( $s ); $k < $n; $k += 3 ) {
+		$z[] = array( (int) $s[ $k ], $z0 + $s[ $k + 1 ] * 30000, $z0 + $s[ $k + 2 ] * 30000 );
+	}
+	return array( 'cislo' => $t[0], 'typ' => strtok( $t[0], ' ' ), 'z' => mytn_gvd_casy( $z, $za ) );
+}
+
+/** Časy vlaku so zásahmi výpravcu $za; $z = array( array( stanica, príchod, odchod ) ) podľa poriadku. */
+function mytn_gvd_casy( $z, $za ) {
+	$o = array();
+	$m = 0;
+	foreach ( $z as $i => list( $st, $pr, $od ) ) {
 		if ( $i ) {
-			$m = max( 0, $m - ( $pr - $z0 - $s[ $k - 1 ] * 30000 ) * 0.05 );
+			$m = max( 0, $m - ( $pr - $z[ $i - 1 ][2] ) * 0.05 );
 		}
 		$p2  = $pr + $m;
 		$o2  = max( $od, $p2 + min( $od - $pr, 30000 ) ) + (int) ( $za[ $i ] ?? 0 ) * 1000;
 		$m   = $o2 - $od;
-		$o[] = array( 'st' => (int) $s[ $k ], 'pr' => (int) $p2, 'od' => (int) $o2 );
+		$o[] = array( 'st' => $st, 'pr' => (int) $p2, 'od' => (int) $o2 );
 	}
-	return array( 'cislo' => $t[0], 'typ' => strtok( $t[0], ' ' ), 'z' => $o );
+	return $o;
 }
 
 /** Môže byť vlak z grafikonu teraz pri tomto mieste? Trať medzi stanicami nie je rovná a vlak môže meškať, preto s rezervou. */
@@ -146,8 +155,15 @@ function mytn_dlha_pasma() {
 
 /** Plánovaný čas jazdy v ms medzi zastávkami $a a $b bez meškania; zo státia sa ráta najviac 5 minút. Rovnako počíta src/dlha-trasa.js. */
 function mytn_dlha_ms( $gvd, $a, $b ) {
-	$s = mytn_gvd_subor()['tr'][ (int) $gvd % 10000 ][5] ?? array();
 	$o = 0;
+	if ( (int) $gvd % 10000 >= MYTN_VLASTNE ) {
+		$z = mytn_vlastne()[ (int) $gvd ]['z'] ?? array();
+		for ( $i = $a + 1; $i <= $b && isset( $z[ $i ] ); $i++ ) {
+			$o += $z[ $i ][1] - $z[ $i - 1 ][2] + ( $i < $b ? min( 300000, $z[ $i ][2] - $z[ $i ][1] ) : 0 );
+		}
+		return (int) $o;
+	}
+	$s = mytn_gvd_subor()['tr'][ (int) $gvd % 10000 ][5] ?? array();
 	for ( $i = $a + 1; $i <= $b && isset( $s[ $i * 3 + 2 ] ); $i++ ) {
 		$o += $s[ $i * 3 + 1 ] - $s[ $i * 3 - 1 ] + ( $i < $b ? min( 10, $s[ $i * 3 + 2 ] - $s[ $i * 3 + 1 ] ) : 0 );
 	}
@@ -197,6 +213,9 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '', $noc = fals
 	$n = $v ? count( $v['z'] ) : 0;
 	if ( ! $v || $od < 0 || $od >= $n - 1 ) {
 		return new WP_Error( 'misia', 'Tento vlak dnes nejazdí.', array( 'status' => 400 ) );
+	}
+	if ( ! empty( mytn_vlastne()[ (int) $gvd ]['x'] ) || in_array( (int) $gvd, array_column( mytn_nejazdia( $now ), 0 ), true ) ) {
+		return new WP_Error( 'misia', 'Tento vlak je stiahnutý z trate, vyber iný.', array( 'status' => 409 ) );
 	}
 	if ( $v['z'][ $od ]['od'] + $cak < $now - 60000 || $v['z'][ $od ]['od'] > $now + 7800000 ) {
 		return new WP_Error( 'misia', 'Vlak už z tejto stanice odišiel, vyber iný.', array( 'status' => 409 ) );

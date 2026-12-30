@@ -59,7 +59,7 @@ export class AiVlaky {
     let ch = i, cs = c - V.L; while (ch > 0 && s - o.K.slice(ch, i).reduce((t, q) => t + q[2], 0) > cs) ch--; return { K: o.K, i, ch, zv: len - m, e, s: d > 0 ? m : len - m, d, v: p.v, f: 1, cs: 1, P: o.K.slice(Math.max(0, ch - 3), i + 1).map((q) => [q[0], q[1]]), c: o.K.slice(i + 1, i + 14).map((q) => [q[0], q[1]]) };
   }
   /** rušeň a vozne vlaku z grafikonu; ten istý vlak má vždy tie isté */
-  zlozenie(T) { const dr = this.druh(T), v = SUP[dr], rus = this.h.rusenVlaku(T, dr); return { rus, voz: jeVozen(rus) ? zaMotorom(rus, T.id) : dr === 'osobak' && pushPull(rus) ? PUSHPULL : v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id) }; }
+  zlozenie(T) { if (T.vlastny && T.vlastny.druh === 'l') return { rus: this.h.rusenVlaku(T, 'naklad'), voz: [] }; /* pomocný rušeň ide sám */ const dr = this.druh(T), v = SUP[dr], rus = this.h.rusenVlaku(T, dr); return { rus, voz: jeVozen(rus) ? zaMotorom(rus, T.id) : dr === 'osobak' && pushPull(rus) ? PUSHPULL : v ? v[T.id % v.length] : supravaVlaku(dr, T.nazov, T.id) }; }
   /** vlak, ktorý hráč pozerá: ide v súprave V podľa hodín, pred vlakom hráča, stojacim vlakom a vrakom zastaví; { p, d } = poloha a hlásenie pre sleduj(), d je null, kým nie sú načítané koľaje */
   pozerany(T, V, graf) {
     const now = Date.now(), ub = Math.min(1000, now - (this.pozT || now)); this.pozT = now; let of = this.off.get(T.id) || 0; const p = graf.poloha(T, now - of); if (!p) return null; const d = this.trate && this.hlas(T, p, V); if (!d) return { p, d: null }; let r = 1;
