@@ -9,7 +9,24 @@ const PRED_CIM = { strom: 'pred spadnutým stromom', lavina: 'pred lavínou', ka
 
 const dl = (d) => (d >= 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, Math.round(d / 10) * 10) + ' m');
 const minuty = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-/** q = { S, lim, nl: {v,d}, nakl, brz: { a, t } = brzdenie tohto vlaku, vmax = najvyššia rýchlosť rušňa, keď je nižšia ako rýchlosť trate, dotyk, kde: 'stanica'|'trat'|'ciel', cakaj: { od, preco }, ciel: { n, d, typ }, cez, nav: { stav, d, pre }, obrat, spat, von, stoj, text }; vráti { t, p, zle } */
+/** vlak alebo vrak vpredu, p = ai.pred, v = rýchlosť v m/s: 'stoj' = hneď brzdiť, 'cakaj' = stáť, 'pomaly' = priblížiť sa krokom, 'drz' = nejsť rýchlejšie ako on, '' = nič. Podľa toho istého hlási aj výpravca (main.js, dozor) */
+export function vpredu(p, v) {
+  if (!p || p.d >= Math.max(700, v * v * 1.25 + 250)) return ''; const st = p.v <= 0.3, proti = p.oproti && !st;
+  if (v <= 0.05) return p.d < 150 || proti ? 'cakaj' : st ? 'pomaly' : ''; if (!st && !p.oproti && !p.vrak && v <= p.v + 1) return 'drz';
+  return !proti && v < 6.2 && p.d > (v * v) / 0.5 + v * 7 + 60 ? 'pomaly' : 'stoj';
+}
+const PRIBLIZ = 20; // km/h k stojacemu vlaku
+const ktoVpredu = (p) => (p.vrak ? `Na trati pred tebou je havária, ostáva ${dl(p.d)}.` : p.oproti ? `Po tej istej koľaji je oproti tebe ${p.cislo}, ostáva ${dl(p.d)}.` : `Pred tebou ${p.v <= 0.3 ? 'stojí' : 'ide pomalšie'} ${p.cislo}, ostáva ${dl(p.d)}.`);
+/** čo nepočká: platí pred poruchou, zverou aj úlohou; h = stav hry pre návod */
+function nutne(S, h, dotyk) {
+  const v = Math.abs(S.v), { brzdi, K } = slova(dotyk), e = S.ev; if (v <= 0.05) return null;
+  if (e && e.stoj) return { t: `Zastav: ${brzdi}.`, p: e.stoj === 2 ? 'Prešiel si povolenú dĺžku cúvania.' : 'Prešiel si návestidlo Stoj.', zle: 1 };
+  if (vpredu(h.pred, v) === 'stoj') return { t: `Zastav: ${brzdi}.`, p: ktoVpredu(h.pred), zle: 1 };
+  if (S.bdel) return { t: 'Potvrď bdelosť, inak vlak zabrzdí rýchlobrzdou.', p: K('Kláves je napísaný na tlačidle Potvrď bdelosť, stačí aj iný úkon na rušni.', 'Ťukni na tlačidlo Potvrď bdelosť, stačí aj iný úkon na rušni.'), zle: 1 };
+  const n = h.nav, sk = h.por || h.zver || (h.farma && h.farma.t) || (h.ud && h.ud.sc && /^kahan/.test(h.ud.sc.k)); if (sk && n && n.stav === 'stoj' && n.d - 25 < brzdna(v, 0, 1, h.brz)) return { t: `Uber ťah a brzdi${K(' (S)', ' pákou Brzda')}. Zastavíš pred červenou o ${dl(n.d)}.`, zle: 1 };
+  return null;
+}
+/** q = { S, pred = vlak vpredu, lim, nl: {v,d}, nakl, brz: { a, t } = brzdenie tohto vlaku, vmax = najvyššia rýchlosť rušňa, keď je nižšia ako rýchlosť trate, dotyk, kde: 'stanica'|'trat'|'ciel', cakaj: { od, preco }, ciel: { n, d, typ }, cez, nav: { stav, d, pre }, obrat, spat, von, stoj, text }; vráti { t, p, zle } */
 export function pokyn(q) {
   const { S } = q, v = Math.abs(S.v), kmh = v * 3.6, { K, brzdi } = slova(q.dotyk), stoji = v < 0.05, c = q.ciel, kam = c ? ` ${c.typ === 'st' ? 'do stanice ' : 'k miestu: '}${c.n}` : '';
   if (q.kde === 'ciel') return { t: 'Si v cieli, stoj. Misia sa dokončuje.', p: q.dalej };
@@ -25,17 +42,22 @@ export function pokyn(q) {
   // červená: prečo svieti a kedy pred ňou zastaviť
   const n = q.nav, preco = n && n.stav === 'stoj' ? (n.pre ? `Cestu má vlak ${n.pre}, po ňom príde zelená.` : 'Trať pred tebou je obsadená, zelená príde, keď sa uvoľní.') : '';
   if (preco && stoji && n.d < 250) return { t: 'Stoj, na návestidle je červená. Čakaj na zelenú.', p: preco };
+  const vp = !stoji || Math.sign(S.rev) === sm ? vpredu(q.pred, v) : '', pr = c && c.presne && c.d < (q.pred ? q.pred.d - 20 : 0); // pr = zastavuje sa ešte pred tým vlakom
+  if (vp === 'stoj') return { t: `Zastav: ${brzdi}.`, p: ktoVpredu(q.pred), zle: 1 };
+  if (vp === 'cakaj' && !pr) return { t: `Stoj a počkaj. ${ktoVpredu(q.pred)}`, p: q.pred.vrak ? 'Trať treba najprv odpratať.' : 'Keď sa nepohne, prestav výhybky na mape alebo cúvni.' };
+  if (vp === 'drz' || vp === 'pomaly' || vp === 'cakaj') { const l = vp === 'drz' ? Math.max(5, Math.floor(q.pred.v * 3.6)) : PRIBLIZ; if (l < q.lim) { q.lim = l; q.vmax = 0; q.dalej = ktoVpredu(q.pred); q.zaVlakom = 1; if (q.nl && q.nl.v >= l) q.nl = null; } }
   const M = []; if (preco) M.push({ d: n.d - 25, t: `pred červenou o ${dl(n.d)}`, p: preco }); if (c && c.d !== undefined && c.presne) M.push({ d: c.d, t: c.typ === 'st' ? `v stanici ${c.n}, ostáva ${dl(c.d)}` : `${c.n}, ostáva ${dl(c.d)}`, p: c.p }); M.sort((a, b) => a.d - b.d); const m = M[0];
   const drz = S.brake > 0.5 ? 1.7 : 1, naj = q.nl && q.nl.v < q.lim && q.nl.d < 700 ? q.nl.v : q.lim; /* kto už brzdí, dostáva ten istý pokyn až do konca */
+  if (m && v > 0.4 && m.d < brzdna(v, 0, q.nakl, q.brz) * drz) return { t: m.d < 40 && kmh < 25 ? `Zastav tu ${m.t.replace(/, ostáva.*| o \d.*/, '')}: ${brzdi}.` : `Uber ťah a brzdi${K(' (S)', ' pákou Brzda')}. Zastavíš ${m.t}.`, p: m.p, ...(kmh > q.lim + 3 ? { zle: 1 } : {}) };
   if (q.vmax && q.lim === q.vmax && kmh > q.lim + (S.brake > 0.5 ? 0 : 3) /* kto už brzdí, nech spomalí až na hranicu, pokyny sa potom nestriedajú */) return { t: `Spomaľ na ${q.lim} km/h: ${brzdi}.`, p: 'Tento rušeň nesmie ísť rýchlejšie, hoci trať by to dovolila.' }; /* len rada, trest je iba za rýchlosť trate */
-  if (kmh > q.lim + 3) return { t: `Spomaľ na ${q.lim} km/h: ${brzdi}.`, zle: 1 };
-  if (m && v > 0.4 && m.d < brzdna(v, 0, q.nakl, q.brz) * drz) return { t: m.d < 40 && kmh < 25 ? `Zastav tu ${m.t.replace(/, ostáva.*| o \d.*/, '')}: ${brzdi}.` : `Uber ťah a brzdi${K(' (S)', ' pákou Brzda')}. Zastavíš ${m.t}.`, p: m.p };
+  if (kmh > q.lim + 3) return { t: `Spomaľ na ${q.lim} km/h: ${brzdi}.`, ...(q.zaVlakom ? { p: q.dalej } : {}), zle: 1 };
   if (q.nl && q.nl.v < q.lim && kmh > q.nl.v + 2 && q.nl.d < brzdna(v, q.nl.v / 3.6, q.nakl, q.brz) * drz) return { t: `Spomaľ na ${q.nl.v} km/h${K(' (S)', ' pákou Brzda')}, platí to o ${dl(q.nl.d)}.` };
   if (q.smyk && S.power) return { t: `Kolesá sa šmýkajú, uber ťah${K(' (S)', ' pákou Ťah')}.`, p: 'Keď sa kolesá chytia, pridávaj ťah po troche. Šmýkajúci sa rušeň ťahá len napoly.', zle: 1 };
   const kd = c ? `${kam}${c.d === undefined ? '' : ', ostáva ' + (c.presne ? '' : 'asi ') + dl(c.d)}` : '', r = rozbehni(S, sm, q.dotyk, `Smer${kd}.`); if (r) return r;
   if (q.cez) return { t: `Stanicou ${q.cez} prejdi bez zastavenia, najviac ${naj} km/h.`, p: kd ? `Ideš${kd}.` : '' };
   if (n && n.stav === 'vystraha' && n.d < 900 && kmh > 40) return { t: 'Výstraha: za ňou bude červená. Uber ťah a priprav sa brzdiť.', p: kd ? `Ideš${kd}.` : '' };
-  return { t: `Choď${kd || ' ďalej'}. Najviac ${naj} km/h.`, p: S.brake > 0.5 ? `Brzda je zatiahnutá. Keď ešte nemáš zastaviť, stiahni ju dole${K(' (W)', '')}.` : !S.power && kmh < naj * 0.6 && !(m && m.d < 1200) ? `Ideš pomaly, môžeš pridať ťah${K(' (W)', '')}.` : q.dalej || '' };
+  if (S.emerg) return { t: 'Vlak brzdí rýchlobrzdou, počkaj, kým zastaví.', p: `Potom ju povoľ${K(' (X)', ' jej tlačidlom')} a pokračuj.` };
+  return { t: `Choď${kd || ' ďalej'}. Najviac ${naj} km/h.`, p: q.zaVlakom ? q.dalej : S.brake > 0.5 ? `Brzda je zatiahnutá. Keď ešte nemáš zastaviť, stiahni ju dole${K(' (W)', '')}.` : !S.power && kmh < naj * 0.6 && !(m && m.d < 1200) ? `Ideš pomaly, môžeš pridať ťah${K(' (W)', '')}.` : q.dalej || '' };
 }
 
 /** čo príde potom: ďalší vlak zmeny alebo ďalšia úloha misie; ukáže sa, keď nie je nič súrnejšie */
@@ -48,7 +70,7 @@ function dalej(o, c, u) {
 export const hranica = (trat, vmax) => (vmax && vmax < trat ? { lim: vmax, vmax } : { lim: trat, vmax: 0 });
 /** pozbiera stav misie; o = Online; vráti pokyn alebo null, keď vedie iné okno */
 export function navodMisie(o, dotyk) {
-  const c = o.cp, { S, I, vlak } = o.h, h = o.h.navod && o.h.navod(); if (c && h && h.por && !c.zav) return { t: h.por.t + '.', p: `${h.por.n}. Poruchu treba vyriešiť, nedá sa preskočiť.`, zle: 1 }; if (!c || !h || c.zav || h.ine || o.praca.vedie(c)) return null; const fa = h.farma; if (fa && fa.t) return fa; if (h.zver && S.v > 0.5) return h.zver === 1 ? { t: `Zver na trati, zatrúb${slova(dotyk).K(' (D)', ' tlačidlom Húkačka')}.`, p: 'Húkanie ju odplaší. Keď nejde preč, brzdi.', zle: 1 } : { t: 'Zver uteká z trate, buď pripravený brzdiť.', zle: 1 }; const now = Date.now(), p = c.body[c.i - 1], q = { S, ...hranica(I.lim, h.vmax), nl: I.nl, nakl: !c.ludia && vlak.voz.length > 3, brz: h.brz, dotyk, von: h.von, smyk: h.smyk, nav: h.nav, dalej: dalej(o, c, h.ud) }, u = h.ud;
+  const c = o.cp, { S, I, vlak } = o.h, h = o.h.navod && o.h.navod(); if (c && h && !c.zav && (h.por || !h.ine) && !o.praca.vedie(c)) { const z = nutne(S, h, dotyk); if (z) return z; } if (c && h && h.por && !c.zav) return { t: h.por.t + '.', p: `${h.por.n}. Poruchu treba vyriešiť, nedá sa preskočiť.`, zle: 1 }; if (!c || !h || c.zav || h.ine || o.praca.vedie(c)) return null; const fa = h.farma; if (fa && fa.t) return fa; if (h.zver && S.v > 0.5) return h.zver === 1 ? { t: `Zver na trati, zatrúb${slova(dotyk).K(' (D)', ' tlačidlom Húkačka')}.`, p: 'Húkanie ju odplaší. Keď nejde preč, brzdi.', zle: 1 } : { t: 'Zver uteká z trate, buď pripravený brzdiť.', zle: 1 }; const now = Date.now(), p = c.body[c.i - 1], q = { S, pred: h.pred, ...hranica(I.lim, h.vmax), nl: I.nl, nakl: !c.ludia && vlak.voz.length > 3, brz: h.brz, dotyk, von: h.von, smyk: h.smyk, nav: h.nav, dalej: dalej(o, c, h.ud) }, u = h.ud;
   if (h.odp && !h.von) { const m = h.odp.m; return m === undefined ? { t: 'Vráť sa k odpojeným vozňom.', p: 'Bez celej súpravy sa zastávka ani cieľ nepočíta. Na koľaj, kde stoja, prestav výhybky na mape.' } : m <= 6 && Math.abs(S.v) < 0.05 ? pripoj(dotyk) : pokynPosunu({ S, sg: h.odp.sg, d: Math.max(0, m), kam: 'k vozňom', vozne: 1, dotyk, potom: 'Bez celej súpravy sa zastávka ani cieľ nepočíta.' }); }
   if (u && u.faza === 'stoji') { q.stoj = u.pyta ? 'Odpovedz na otázku v okne úlohy.' : (u.q.stoji || u.q.u); return pokyn(q); } if (c.hotovo) { q.kde = 'ciel'; return pokyn(q); } if (h.odchod) { q.stoj = 'Posunovač odchádza s rušňom pred tebou, nechaj mu náskok.'; return pokyn(q); }
   const vSt = !!(p && S.stopped === p.st), k = c.body.findIndex((b, i) => i >= c.i && (b.zast !== false || i === c.body.length - 1)), b = c.body[k]; const rovno = b ? Math.hypot(o.st[b.st].x - o.h.center.x, o.st[b.st].z - o.h.center.z) : 0; q.obrat = (o.cestaZle || 0) > 3 && !c.preslo && rovno > 600 && !(I.st && b && I.st.i === b.st); const vz = b ? (o.h.center.x - o.st[b.st].x) * Math.sin(S.yaw) + (o.h.center.z - o.st[b.st].z) * Math.cos(S.yaw) : 0; /* > 0 = stanica je pred čelom, < 0 = za vlakom */ if (!c.preslo) c.spat = undefined; else if (c.spat === undefined || rovno > 250) c.spat = vz < 0; q.spat = !!c.spat;
