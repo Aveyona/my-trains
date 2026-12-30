@@ -34,6 +34,8 @@ const MYTN_POD_CISLA = array(
 	'novy'   => array( 'Zisk stanice s misiami za nového hráča, ktorý prvú misiu dokončí (€)', 0, 10000000, 10000 ),
 	'novymax' => array( 'Najviac započítaných nových hráčov za deň', 0, 10000, 10 ),
 	'strop'  => array( 'Najviac zisku pre hráča za deň zo všetkých staníc (€)', 0, 100000000, 2000 ),
+	'herna'  => array( 'Koľko zo zisku herne patrí stanici (%), majiteľ z toho dostane svoj podiel', 0, 100, 100 ),
+	'hernamax' => array( 'Najviac príjmu z herne pre majiteľa podielu za deň (€)', 0, 100000000, 1000 ),
 );
 
 function mytn_pod_tab() {
@@ -325,19 +327,44 @@ function mytn_pod_moj_zisk( $uid ) {
 	return $o;
 }
 
-/** Vyplatí hráčovi zisk zo staníc, najviac raz za deň. Volá sa po dokončenej jazde online. Vráti pripísané eurá. */
-function mytn_pod_prijem( $uid ) {
-	global $wpdb;
-	$Z = mytn_pod_moj_zisk( $uid );
-	$s = array_sum( $Z );
-	$e = (int) min( mytn_pod_nast()['strop'], round( $s ) );
-	if ( $e <= 0 || ! mytn_na_ucet( $uid, $e, 'stanica', 'Zisk zo staníc', 'stanice-' . $uid . '-' . mytn_ms_datum( mytn_polnoc() ) ) ) { // kľúč s dňom nepustí druhú výplatu
-		return 0;
+/**
+ * Podiel hráča na včerajšom zisku herne: stanica => €. Čisté prehry hráčov ( pri výhre záporné ) dáva mytn_herna_prehry( $den ) v includes/herna.php.
+ * Ráta sa zisk celej herne po odčítaní výhier, z vlastnej prehry hráč nič nemá. Vlastná výhra zisk znižuje, inak by dvaja hráči stavili proti sebe a majiteľ by si peniaze vyrobil.
+ */
+function mytn_pod_herna_zisk( $uid ) {
+	if ( ! function_exists( 'mytn_herna_prehry' ) || ! defined( 'MYTN_HERNA_ST' ) ) {
+		return array();
 	}
-	foreach ( $Z as $st => $x ) { // koľko ktorý podiel zarobil, len pre prehľad
+	$k = mytn_pod_stare( MYTN_HERNA_ST, $uid ); // podiely kúpené dnes ešte nezarábajú
+	if ( ! $k ) {
+		return array();
+	}
+	$P = (array) mytn_herna_prehry( mytn_ms_datum( mytn_polnoc( 1 ) ) );
+	$s = array_sum( $P ) - max( 0, $P[ $uid ] ?? 0 );
+	return $s > 0 ? array( MYTN_HERNA_ST => $s * mytn_pod_nast()['herna'] / 100 * $k / 100 ) : array();
+}
+
+/** Rozpíše vyplatené eurá k podielom, len pre prehľad. $Z = stanica => zisk pred stropom. */
+function mytn_pod_zarobili( $uid, $Z, $e ) {
+	global $wpdb;
+	$s = array_sum( $Z );
+	foreach ( $Z as $st => $x ) {
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_pod_tab() . ' SET zar = zar + %f WHERE st = %s AND user_id = %d AND cas < %d', $x * $e / $s / max( 1, mytn_pod_stare( $st, $uid ) ), $st, $uid, intdiv( mytn_polnoc(), 1000 ) ) ); // phpcs:ignore WordPress.DB
 	}
-	return $e;
+}
+
+/** Vyplatí hráčovi zisk zo staníc a z herní, najviac raz za deň. Volá sa po dokončenej jazde online. Vráti pripísané eurá. */
+function mytn_pod_prijem( $uid ) {
+	$n = mytn_pod_nast();
+	$o = 0;
+	foreach ( array( array( mytn_pod_moj_zisk( $uid ), 'strop', 'Zisk zo staníc', '' ), array( mytn_pod_herna_zisk( $uid ), 'hernamax', 'Podiel zo zisku herne', 'herna-' ) ) as $q ) {
+		$e = (int) min( $n[ $q[1] ], round( array_sum( $q[0] ) ) );
+		if ( $e > 0 && mytn_na_ucet( $uid, $e, 'stanica', $q[2], 'stanice-' . $q[3] . $uid . '-' . mytn_ms_datum( mytn_polnoc() ) ) ) { // kľúč s dňom nepustí druhú výplatu
+			mytn_pod_zarobili( $uid, $q[0], $e );
+			$o += $e;
+		}
+	}
+	return $o;
 }
 
 /** Koľko percent stanice mal hráč už pred dneškom. */
@@ -418,7 +445,7 @@ function mytn_pod_stav( $uid, $st = '' ) {
 		}
 	}
 	$raz = $wpdb->get_var( $wpdb->prepare( "SELECT suma FROM {$wpdb->prefix}mytn_pohyby WHERE raz = %s", 'stanice-' . $uid . '-' . mytn_ms_datum( mytn_polnoc() ) ) ); // phpcs:ignore WordPress.DB
-	return array( 'ja' => $ja, 'dnes' => null === $raz ? (int) min( $n['strop'], round( array_sum( mytn_pod_moj_zisk( $uid ) ) ) ) : (int) $raz, 'mam' => null !== $raz, 'maj' => $maj, 'misie' => array_values( array_filter( array_keys( mytn_pod_misijne() ), fn( $x ) => mytn_podiel_ma( $uid, $x ) ) ), 'mi' => mytn_pod_misie_stanic( $uid ), 'nast' => $n );
+	return array( 'ja' => $ja, 'dnes' => null === $raz ? (int) min( $n['strop'], round( array_sum( mytn_pod_moj_zisk( $uid ) ) ) ) : (int) $raz, 'mam' => null !== $raz, 'maj' => $maj, 'misie' => array_values( array_filter( array_keys( mytn_pod_misijne() ), fn( $x ) => mytn_podiel_ma( $uid, $x ) ) ), 'mi' => mytn_pod_misie_stanic( $uid ), 'he' => (int) min( $n['hernamax'], round( array_sum( mytn_pod_herna_zisk( $uid ) ) ) ), 'nast' => $n );
 }
 
 /** Koľko hráč dostane pri predaji jedného percenta: časť z nižšej z dvoch cien, zaplatenej a dnešnej, aby sa na zmene ceny nedalo zarobiť. */
