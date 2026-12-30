@@ -10,7 +10,7 @@ const odmena = (q) => (Array.isArray(q.eur) && q.eur[0] === q.eur[1] ? suma(q.eu
 export const MISIE_MAPA = {
   /** číslo stanice → { i, L: misie, sp: má špeciálnu misiu, za: má základnú }; platí 5 sekúnd */
   misieH() {
-    const t = performance.now(); if (this.MM && t - this.MM.t < 5000) return this.MM.M; const M = new Map(); if (this.st) { if (!this.menaSt) this.menaSt = new Map(this.st.map((s, i) => [s.name, i])); try { for (const q of misieStanic()) { const i = this.menaSt.get(q.st); if (i === undefined) continue; if (!M.has(i)) M.set(i, { i, L: [], sp: false, za: false }); const o = M.get(i); o.L.push(q); if (jeMiesto(q)) continue; if (jeSpecialna(q)) o.sp = true; else o.za = true; } } catch (e) { M.clear(); } }
+    const t = performance.now(); if (this.MM && t - this.MM.t < 5000) return this.MM.M; const M = new Map(); if (this.st) { this.menaSt = new Map(this.st.map((s, i) => [s.name, i])); try { for (const q of misieStanic()) { const i = this.menaSt.get(q.st); if (i === undefined) continue; if (!M.has(i)) M.set(i, { i, L: [], sp: false, za: false }); const o = M.get(i); o.L.push(q); if (jeMiesto(q)) continue; if (jeSpecialna(q)) o.sp = true; else o.za = true; } } catch (e) { M.clear(); } }
     for (const o of M.values()) o.L.sort((a, b) => jeSpecialna(b) - jeSpecialna(a)); this.MM = { t, M }; return M;
   },
   /** hviezdy podľa filtra v paneli, vybraná stanica vždy; vráti kreslenie na neskôr */

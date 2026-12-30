@@ -1,5 +1,6 @@
 // Ponuka štartu a rozchod koľají: úzka stanica vymení vozidlo za úzkorozchodné a naopak, potom krátka jazda jednotky 425 z Popradu do Tatier.
 // node tools/skusky/rozchod.mjs [priečinok na obrázky]   (treba zostavenú hru a playwright)
+// KOR=1 node tools/skusky/rozchod.mjs prejde celú Korytničku tam aj späť
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -7,6 +8,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), kam = process.argv[2];
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } }; CFG.hrac.garaz = { vozidla: [{ kod: 'elektrarenq1', typ: 'elektraren', rusen: 1, cena: 1, casti: [], op: Array(11).fill(0), d: {} }], pozicane: [], supravy: [], ceny: {}, vykup: 0.7 };
+if (process.env.KOR) CFG.korytnica = { zap: 1, ma: process.env.KOR === 'cudzia' ? 0 : 1 };
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script type=module src=/assets/trains.js></script>`); }
@@ -46,6 +48,12 @@ if (process.env.OZ) { // len ozubnica: nahor zo Štrby, nadol zo Štrbského Ple
   const w = await jazda('495', 'Štrbské Pleso', false, 80, +(process.env.MS || 30000)); over('495 zo Štrbského Plesa dolu do Štrby', w, w.m > 700 && w.maxV < 45);
   const x = await jazda('495', 'Štrbské Pleso', false, 80, 12000, true); over('bez ozubených kolies zastane pred ozubnicou', x, x.m > 20 && x.m < 400 && x.oz === false);
   console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1); }
+{ // Korytnička: vypnutá sa nenačíta a stanice nemá v ponuke; KOR=1 ju zapne a prejde celú tam aj späť, KOR=cudzia ukáže koľaje bez staníc
+  const q = await g.evaluate(() => { const n = MYTN.net; return { st: n.stations.filter((x) => /Korytnička|Korytnica|Podsuchá|Patočiny/.test(x.name)).length, c: n.idx.c.filter((x) => /^kor_/.test(x[0])).length }; });
+  over('Korytnička ' + (process.env.KOR || 'vypnutá'), q, process.env.KOR === '1' ? q.st === 5 && q.c === 5 : q.st === 0 && q.c === (process.env.KOR ? 5 : 0));
+  if (process.env.KOR === '1') { const z = await g.evaluate(() => { const K = window.MYTN_CONFIG.korytnica, n = MYTN.net.stations, f = () => { const i = document.querySelector('[data-m=st]'); i.focus(); i.value = 'korytn'; i.dispatchEvent(new Event('input', { bubbles: true })); return [...document.querySelectorAll('.list button[data-i]')].filter((q) => /Korytnička|Korytnica kúpele/.test(q.textContent.split(', najbližšia')[0])).length; }; K.ma = 0; const a = f(); K.ma = 1; return [a, f()]; }); over('predaj a kúpa areálu počas hry', z, z[0] === 0 && z[1] === 3); }
+  if (process.env.KOR === '1') for (const [z, e] of [['Ružomberok, Korytnička', true], ['Korytnica kúpele', true]]) { const w = await jazda('elektrarenq1', z, e, 30, +(process.env.MS || 600000)); over('z ' + z, w, w.m > 23000 && w.m < 23500 && w.hist > 23000); }
+  if (process.env.KOR) { console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1); } }
 s = await stanica('Čierny Balog'); over('Čiernohronská železnica', s, s.rusen === 'elektrarenq1' && s.stanica === 'Čierny Balog');
 let j = await jazda('425', 'Poprad-Tatry TEŽ', true, 80, +(process.env.MS || 25000)); over('425 z Popradu do hôr', j, j.m > 1000 && j.min > 50);
 j = await jazda('elektrarenq1', 'Vydrovo - Korytárske', false, 15, 30000); over('elektráreň do Prostrednej doliny', j, j.hist > 200 && j.rozchod[0] === j.rozchod[1]);
