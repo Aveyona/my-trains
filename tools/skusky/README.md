@@ -98,6 +98,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `koncovky.mjs [začiatok názvu obrázkov] [druhy, vsetky, vozne alebo rusne] [1 noc, 0 deň]`: prehľad zadných čiel všetkých vozňov a rušňov, či majú dve červené svetlá na správnom mieste. Asi minútu.
 - `koniec-vlaku.mjs [začiatok názvu obrázkov] [rušeň]`: červené svieti len na konci vlaku, aj po zmene smeru, odpojení, pripojení a pri cudzom vlaku. `FOTO=0` len skúšky (pol minúty), `FOTO=osobny` jeden nočný obrázok (minúta a pol; druhy: osobny, nakladny, cisterna, zdialky, dazd).
 - `kontrolky.mjs [rušne, vsetky alebo časť 2/11] [priečinok na obrázky]`: kontrolky na pultoch svietia podľa stavu, klik na ne aj na každý prístroj niečo povie. Asi 15 sekúnd na rušeň, pusti naraz najviac dve časti.
+- `prehlad.mjs [rušne alebo časť 1/3, vozne:1/3] /tmp/obr`: obrázok každého vozidla v depe zvonku a z kabíny, vozne len zvonku. Tri časti naraz sú hotové do dvoch minút.
+- `dialka.mjs`: dva rušne s kresbou z diaľky 500 m, kde sa kreslia zlúčené (`src/dialka.js`), obrázok do `/tmp/dialka.png`
 - `piesok.mjs [rušne] [priečinok]`: piesok a šmyk. Klik na skutočné miesto prepínača, hlášky, kláves, spotreba, zvuk, zrnká, kontrolky Záver a Prietok a pri akom ťahu sa kolesá šmýkajú na suchu, v daždi a na snehu (vypnutý piesok / automaticky / stále).
 - `vysielacka.mjs [priečinok]`: vysielačka. Príkazy a odpovede podľa stavu, hlásenia staníc, správy medzi vlakmi, písanie bez ovládania vlaku, na mobile voľná brzda. `BEZHRY=1` len pravidlá bez prehliadača (sekunda), `MOBIL=1` telefón, s priečinkom aj obrázky (asi pol minúty).
 - `vysielacka.php`: správy vysielačkou na serveri. Dosah, čistenie textu, limity, stlmenie, zákaz a nahlásenie.
