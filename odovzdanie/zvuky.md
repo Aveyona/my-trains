@@ -42,6 +42,15 @@ Nič z toho nie je začaté.
 - 750, 756 a 812 zdroj priamo overený nemajú, čísla zodpovedajú príbuzným radom 754, 757 a 813.
 - Neoverené sú 861 a 861.1: zdroje uvádzajú len MAN 588 kW, počet valcov nie. Ostáva 6 (dvanásťvalec).
 
+**Húkačky a vysielačka (30. 12. 2026):**
+- `src/hukacka.js`: hlboký tón, vysoký tón a píšťala, každé zvlášť. `snd.horn(1, druh)`: n, v, nv alebo p; bez druhu znie hlboký tón a pri druhom stlačení do 0,4 s vysoký. Iní hráči zatiaľ počujú len hlboký.
+- Staré rušne sú podľa slovenských nahrávok na Wikimedia Commons (Karel Furiš, CC BY-SA 3.0): „ZSSK Class 754, railway line 170, 180“ z kabíny, húkanie v 95., 111. a 189. sekunde, hlboký tón 445 Hz; „ZSSK Class 363“ v 3. sekunde, vysoký tón asi 690 Hz. V kategórii „Videos of trains in Slovakia“ je skoro každý rad z hry, hodia sa aj na motory. Server často vracia chybu 429, sťahovať po jednom a s kontaktom v hlavičke (majiteľ dovolil adresu hry).
+- Nové vozidlá a motorové vozne: 370 a 660 Hz podľa EN 15153-2 (pásma 320–430 a 590–760 Hz) a katalógu Zöllner, farba podľa freesound.org 157912 (CC0) a 543432 (CC BY 4.0).
+- Oddelený nízky tón, vysoký tón a píšťala: návod k 742.71 (zofsmost.mzf.cz), nízky tón pedálom.
+- Odhad: výška píšťaly a že ostatné staré rady majú húkačku ako 754 a 363. Nahrávky v hre ani v gite nie sú.
+- `src/radio-zvuk.js`: kliknutie, šum počas hovoru, dozvuk a zafarbenie hlasu. Hlas, ktorý číta prehliadač, sa zafarbiť nedá.
+- Nahrávky z rozhlasu idú vo vysielačke cez `rz.vstup()`. Kliknutia a šum napája `src/vysielacka.js`.
+
 ## 4. Kde čo je
 | Súbor | Obsah |
 |---|---|
