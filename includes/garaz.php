@@ -7,6 +7,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+require_once __DIR__ . '/peniaze.php'; // mytn_zaplat(); vďaka tomu hra funguje aj počas nahrávania, keď je my-trains.php ešte starší
 
 const MYTN_GARAZ_MAX   = 150; // vozidiel na hráča
 const MYTN_VRSTVY_MAX  = 12;
@@ -259,15 +260,6 @@ function mytn_garaz_stav( $uid ) {
 	return array( 'vozidla' => $v, 'pozicane' => array_values( array_map( 'mytn_vozidlo_von', mytn_pozicane( $uid ) ) ), 'supravy' => mytn_garaz_supravy( $uid ), 'ceny' => mytn_ceny_uprav(), 'zadarmo' => mytn_kresby_zadarmo( $uid ), 'vykup' => MYTN_VYKUP );
 }
 
-/** Strhne peniaze, len ak ich hráč má. */
-function mytn_zaplat( $uid, $eur ) {
-	global $wpdb;
-	if ( $eur <= 0 ) {
-		return true;
-	}
-	return 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze - %d WHERE user_id = %d AND peniaze >= %d", $eur, $uid, $eur ) ); // phpcs:ignore WordPress.DB
-}
-
 /** Ostatní hráči si po zmene načítajú vzhľad znova. */
 function mytn_garaz_zmena( $uid ) {
 	update_user_meta( $uid, 'mytn_garaz_rev', (int) get_user_meta( $uid, 'mytn_garaz_rev', true ) + 1 );
@@ -303,7 +295,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $n * $c['c'] ) {
 			return mytn_garaz_chyba( 'Cena sa medzitým zmenila, obnov stránku.', 409 );
 		}
-		if ( ! mytn_zaplat( $uid, $n * $c['c'] ) ) {
+		if ( ! mytn_zaplat( $uid, $n * $c['c'], 'vozidlo', ( $rus ? 'Rušeň ' : 'Vozeň ' ) . strtoupper( $typ ) . ( $n > 1 ? ', ' . $n . ' ks' : '' ) ) ) {
 			return mytn_garaz_chyba( $malo, 409 );
 		}
 		$d   = $rus ? mytn_garaz_clean( array( 'f' => mytn_farby( $uid )[ $typ ] ?? null ), 1 ) : array(); // skorší náter požičaného rušňa ostane
@@ -335,7 +327,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 				return mytn_garaz_chyba( 'Vozidlo je už predané.', 409 );
 			}
 			$eur = max( 0, (int) round( $r->cena * MYTN_VYKUP ) - mytn_oprava_cena( $r ) ); // opotrebované vozidlo sa predá lacnejšie
-			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze + %d WHERE user_id = %d", $eur, $uid ) ); // phpcs:ignore WordPress.DB
+			mytn_na_ucet( $uid, $eur, 'predaj', ( $r->rusen ? 'Rušeň ' : 'Vozeň ' ) . strtoupper( $r->typ ) );
 			$kod = mytn_garaz_kod( $r );
 			$s   = array();
 			foreach ( mytn_garaz_supravy( $uid ) as $x ) {
@@ -361,7 +353,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $eur ) {
 			return mytn_garaz_chyba( 'Úprava stojí ' . number_format( $eur, 0, ',', ' ' ) . ' €. Skontroluj ju a potvrď znova.', 409 );
 		}
-		if ( ! mytn_zaplat( $uid, $eur ) ) {
+		if ( ! mytn_zaplat( $uid, $eur, 'uprava', strtoupper( $r->typ ) ) ) {
 			return mytn_garaz_chyba( $malo, 409 );
 		}
 		$wpdb->update( $t, array( 'data' => wp_json_encode( (object) $nove, JSON_UNESCAPED_UNICODE ) ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
@@ -394,7 +386,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		if ( isset( $in['cena'] ) && (int) $in['cena'] !== $eur ) {
 			return mytn_garaz_chyba( 'Kresba na celý vlak stojí ' . number_format( $eur, 0, ',', ' ' ) . ' €. Skontroluj ju a potvrď znova.', 409 );
 		}
-		if ( ! mytn_zaplat( $uid, $eur ) ) {
+		if ( ! mytn_zaplat( $uid, $eur, 'uprava', 'Kresba na súpravu' ) ) {
 			return mytn_garaz_chyba( $malo, 409 );
 		}
 		foreach ( $nove as $id => $d ) {
@@ -435,7 +427,7 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		$x = array( 'id' => false === $k ? 'm' . substr( md5( $uid . microtime() ), 0, 8 ) : $id, 'nazov' => '' !== $n ? $n : 'Moja súprava ' . ( count( $S ) + 1 ), 'rus' => $rus, 'voz' => $voz );
 		// premenovanie je zadarmo, platí sa za zostavenie na spriahadlách
 		$eur = false !== $k && $S[ $k ]['voz'] === $voz && $S[ $k ]['rus'] === $rus ? 0 : MYTN_CENY_UPRAV['supr'];
-		if ( ! mytn_zaplat( $uid, $eur ) ) {
+		if ( ! mytn_zaplat( $uid, $eur, 'uprava', 'Zostavenie súpravy' ) ) {
 			return mytn_garaz_chyba( $malo, 409 );
 		}
 		if ( false === $k ) {

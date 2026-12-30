@@ -233,7 +233,7 @@ function mytn_servisak( $uid, $in, $now ) {
 	} else {
 		mytn_pozicane_uloz( $uid, $P );
 	}
-	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d) WHERE user_id = %d", MYTN_SERVISAK, $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_z_uctu( $uid, MYTN_SERVISAK, 'oprava', 'Oprava na trati' );
 	return array( 'ok' => 1, 'eur' => MYTN_SERVISAK, 'vozidlo' => mytn_vozidlo_von( $r ), 'profil' => mytn_profil( $uid ) );
 }
 
@@ -244,7 +244,7 @@ function mytn_odtah( $uid, $now ) {
 		return array( 'eur' => 0 );
 	}
 	update_user_meta( $uid, 'mytn_odtah', $now );
-	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = GREATEST(0, peniaze - %d) WHERE user_id = %d", MYTN_ODTAH, $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_z_uctu( $uid, MYTN_ODTAH, 'oprava', 'Odtiahnutie do depa' );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'zrusena', koniec = %d WHERE user_id = %d AND stav = 'ide'", $now, $uid ) ); // phpcs:ignore WordPress.DB
 	return array( 'eur' => MYTN_ODTAH, 'profil' => mytn_profil( $uid ) );
 }
@@ -281,7 +281,7 @@ function mytn_oprav( $uid, $kod, $cena, $len = null, $co = null ) {
 	if ( $cena !== $e ) {
 		return mytn_garaz_chyba( 'Oprava stojí ' . number_format( $e, 0, ',', ' ' ) . ' €. Potvrď ju znova.', 409 );
 	}
-	if ( ! mytn_zaplat( $uid, $e ) ) {
+	if ( ! mytn_zaplat( $uid, $e, 'oprava', 'Oprava vozidiel' ) ) {
 		return mytn_garaz_chyba( 'Na účte nemáš dosť peňazí.', 409 );
 	}
 	$poz = false;

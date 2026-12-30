@@ -117,7 +117,7 @@ function mytn_profil( $uid ) {
 function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0, $ludia = 0 ) {
 	global $wpdb;
 	$t = $wpdb->prefix . 'mytn_profil';
-	$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $t (user_id, druhy) VALUES (%d, '{}')", $uid ) ); // phpcs:ignore WordPress.DB
+	mytn_profil_zaloz( $uid );
 	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT druhy FROM $t WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
 	$d = is_array( $d ) ? $d : array();
 	$d[ $druh ] = (int) ( $d[ $druh ] ?? 0 ) + 1;
@@ -128,6 +128,9 @@ function mytn_pripis( $uid, $xp, $eur, $km, $nacas, $druh, $misia, $body = 0, $l
 		$d['dialka'] = (int) ( $d['dialka'] ?? 0 ) + 1;
 	}
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET xp = xp + %d, peniaze = peniaze + %d, body = body + %d, misie = misie + %d, km = km + %d, nacas = nacas + %d, druhy = %s WHERE user_id = %d", $xp, $eur, $body, $misia ? 1 : 0, $misia ? $km : 0, $nacas ? 1 : 0, wp_json_encode( $d ), $uid ) ); // phpcs:ignore WordPress.DB
+	if ( $eur ) {
+		mytn_pohyb( $uid, $eur, $misia ? 'jazda' : ( 'sutaz' === $druh ? 'sutaz' : 'uloha' ), MYTN_POHYB_CO[ $druh ] ?? '' );
+	}
 }
 
 /** Stanice zo siete: array( názov, dĺžka, šírka ). */
