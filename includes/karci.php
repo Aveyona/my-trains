@@ -72,7 +72,7 @@ function mytn_karci_podiel( $d ) {
 
 /** Misie povinne pre dvoch, ktoré sa zapíšu, len keď pomocník urobil aspoň jednu úlohu: id => jeho rola. */
 function mytn_dvaja_povinne() {
-	return ( defined( 'MYTN_VOJNA' ) ? array_fill_keys( MYTN_VOJNA, 'strelec' ) : array() ) + ( defined( 'MYTN_PANCIER_DVAJA' ) ? array( MYTN_PANCIER_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_HANDLOVA_DVAJA' ) ? array_fill_keys( MYTN_HANDLOVA_DVAJA, 'tunelar' ) : array() );
+	return ( defined( 'MYTN_VOJNA' ) ? array_fill_keys( MYTN_VOJNA, 'strelec' ) : array() ) + ( defined( 'MYTN_PANCIER_DVAJA' ) ? array( MYTN_PANCIER_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_HANDLOVA_DVAJA' ) ? array_fill_keys( MYTN_HANDLOVA_DVAJA, 'tunelar' ) : array() ) + ( defined( 'MYTN_LEJ_DVAJA' ) ? array( MYTN_LEJ_DVAJA => 'taxikar' ) : array() );
 }
 
 /** Prečo sa misia pre dvoch v cieli nezapíše: 0 = zapíše sa, 1 = pomocník nič neurobil, 2 = pomocník už vo dvojici nie je. Volať pred odmenou, tá prácu dvojice vynuluje. */

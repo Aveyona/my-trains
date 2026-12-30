@@ -219,7 +219,7 @@ export class Land {
     edge((i) => [i, 0]); edge((i) => [i, n - 1]); edge((i) => [0, i]); edge((i) => [n - 1, i]);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
     yield; // povrch
-    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
+    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast && lod < 2, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach; malý obrázok do diaľky (256 bodov) je hotový do pár ms a po častiach by sa obzor dopĺňal pomaly */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
     for (const _ of paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tilesP.map((t) => ({ ...t, transportation: [] })) : tilesP, tr, lod === 0, rola, ih)) { if (hned) ga.getImageData(0, 0, 1, 1); yield; } if (hned) ga.getImageData(0, 0, 1, 1); yield;
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = platno;
@@ -498,7 +498,7 @@ export class Land {
   mimo(x, z, d, o) { return this.celky ? this.blok(x, z, o) > this.range - 100 : d > this.range + 100; }
 
   /** koľko ms smie trvať dávka stavania: kým je okolie hotové až po okraj, stačí málo; keď jazda okraj dobieha, pridá sa. 0 = blízko, rozhodne volajúci */
-  davka() { const k = this.pokial / this.range; return this.pokial <= 1200 ? 0 : k > 0.88 ? 1 : k > 0.75 ? 1.7 : 2.4; }
+  davka() { const k = this.pokial / this.range; return this.pokial <= 1200 ? 0 : k > 0.95 ? 1 : k > 0.88 ? 1.6 : k > 0.75 ? 2.2 : 2.8; }
 
   /** plno = false: medzi snímkami pri vysokom FPS sa len dostavia rozrobené štvorce, okolie sa prechádza až v ďalšej */
   update(cam, center, sky, dt, plno = true) {

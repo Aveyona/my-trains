@@ -1,4 +1,4 @@
-// Obrazovka Jazda online: snímky na počítači a telefóne, výber v zozname a na mape, všetky druhy jazdy a obsadená stanica.
+// Obrazovka Hrať online: snímky na počítači a telefóne, výber v zozname a na mape, všetky druhy jazdy a obsadená stanica.
 // node tools/skusky/vyber.mjs /tmp/obr    (treba zostavenú hru, balík playwright; CHROME = cesta k prehliadaču). Posledný riadok je „bez chýb“ alebo zoznam chýb.
 import http from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';

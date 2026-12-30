@@ -1,5 +1,6 @@
 <?php
 /** Skúška servera: vlak zrazil auto, ktoré šoféruje hráč: overenie polohy, vina, pokuta, náhrada, zákaz auta, taxík a vyšetrovanie rušňovodiča. Spustenie: php tools/skusky/autovlak.php */
+define( 'BEZ_AUTA', 1 );
 require __DIR__ . '/server-zaklad.php';
 require_once MYTN_DIR . 'includes/autovlak.php';
 mytn_av_install();

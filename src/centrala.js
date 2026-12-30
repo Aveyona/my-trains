@@ -17,7 +17,7 @@ export class Centrala {
       <section><h3>Kto vidí transakcie</h3><p>Majitelia centrálnej banky vidia transakcie všetkých hráčov: herné meno, čas, sumu a za čo to bolo. E-maily ani správy nevidia. Podozrivú transakciu môžu označiť pre správcu, zastaviť ani vrátiť ju nemôžu.</p></section>${this.misie()}${r.ja ? this.prehlad() : ''}</div>`; if (r.ja) this.zoznam();
   }
   misie() {
-    const r = this.r, { esc } = this.h; if (!r.misie || !r.misie.length) return ''; return `<section class="cb-m"><h3>Misie banky</h3><p>${r.ja ? 'Máš ich odomknuté. Spustíš ich v menu Hrať, Jazda online, nákladný vlak.' : 'Odomkne ich už 25 % banky.'}</p><ul>${r.misie.map((m) => `<li><b>${esc(m.n)}</b><span>${esc(m.zac)} – ${esc(m.ciel)}</span><em>${suma(m.eur)}</em><p>${esc(m.t)}</p></li>`).join('')}</ul></section>`;
+    const r = this.r, { esc } = this.h; if (!r.misie || !r.misie.length) return ''; return `<section class="cb-m"><h3>Misie banky</h3><p>${r.ja ? 'Máš ich odomknuté. Spustíš ich v menu Hrať online, nákladný vlak.' : 'Odomkne ich už 25 % banky.'}</p><ul>${r.misie.map((m) => `<li><b>${esc(m.n)}</b><span>${esc(m.zac)} – ${esc(m.ciel)}</span><em>${suma(m.eur)}</em><p>${esc(m.t)}</p></li>`).join('')}</ul></section>`;
   }
   moja() { const r = this.r; return `<dl class="fi-s"><div><dt>Tvoj podiel</dt><dd>${r.ja} %</dd></div><div><dt>Výplata za deň</dt><dd class="dob">${suma(r.vyplata * r.ja / 25 + r.popl)}</dd></div><div><dt>Zatiaľ vyplatené</dt><dd>${suma(r.zar)}</dd></div></dl>${r.popl ? `<p>Z toho ${suma(r.popl)} sú poplatky z obchodov za včerajšok.</p>` : ''}`; }
   obchod() {
