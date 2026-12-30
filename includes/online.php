@@ -220,6 +220,10 @@ function mytn_riadenie_smie( $uid ) {
 	if ( user_can( (int) $uid, 'manage_options' ) ) {
 		return true;
 	}
+	$os = mytn_vycvik_riadenie( $uid ); // osvedčenie z kurzu výpravcu: 1 = stačí namiesto XP, -1 = chýba, 0 = nerozhoduje
+	if ( $os ) {
+		return $os > 0;
+	}
 	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT xp FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ) >= mytn_riadenie_xp(); // phpcs:ignore WordPress.DB
 }
 
