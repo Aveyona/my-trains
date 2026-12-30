@@ -138,8 +138,11 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vysielacka.php`: správy vysielačkou na serveri. Dosah, čistenie textu, limity, stlmenie, zákaz a nahlásenie.
 - `hlas.mjs`: hlas cez vysielačku. Balenie zvuku, pravidlá servera a skutočný prenos medzi dvomi prehliadačmi s umelým mikrofónom. `BEZHRY=1` len pravidlá. Asi desať sekúnd.
 - `pult-radio.mjs`: vysielačka na pulte výpravcu. Príkazy s potvrdením, upozornenia, správy, trasa cez stanice, misia a ich prijatie vo vlaku, snímky na počítači a mobile. Asi minútu.
-- `vlastne-server.mjs`: vlastné nákladné vlaky výpravcov na serveri. Vypravenie, celá jazda, odmietnutia, ukončenie, polnoc a obnova po reštarte. Asi 15 sekúnd.
-- `vlastny-vlak.mjs`: okno na plánovanie vlastného vlaku na počítači a mobile. Púšťa sa cez `plan.mjs`: `KROKY=tools/skusky/vlastny-vlak.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`. Asi desať sekúnd.
+- `vlastne-server.mjs`: vlaky mimo grafikonu na serveri. Druhy, dôvod, prednosť vlakov z poriadku, celá jazda, stiahnutie, polnoc a obnova po reštarte. Asi 30 sekúnd.
+- `vlastne-medzery.mjs`: koľko vlakov mimo grafikonu server prijme a ako dlho na trati čakajú.
+- `stoj-ai.mjs`: kde v staniciach stoja automatické vlaky a koľko ich prekáža na výhybke. Asi 3 sekundy.
+- `riadenie-gvd.php`: prevzatie, zdržanie a stiahnutie vlaku mimo grafikonu, vlak podľa grafikonu stiahne len správca.
+- `vlastny-vlak.mjs`: okno vlaku mimo grafikonu, jeho karta a stiahnutie, nová trasa pre hráča, na počítači a mobile. Púšťa sa cez `plan.mjs`: `KROKY=tools/skusky/vlastny-vlak.mjs node tools/skusky/plan.mjs "Vrútky" 09:00:00`. Asi 15 sekúnd.
 
 ## Húkačky a vysielačka
 - `hukacky.cjs priečinok [rady]`: húkačka cez zvuk hry: hlboký tón, vysoký (rýchle druhé stlačenie), oba a píšťala. Vypíše hlasitosť, dlhý tón zvonku mal pred 30. 12. 2026 −12 až −14 dB.
