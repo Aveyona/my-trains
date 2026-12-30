@@ -18,11 +18,11 @@ $TR = array();
 class WP_Error { public $c, $m; function __construct( $c = '', $m = '', $d = null ) { $this->c = $c; $this->m = $m; } function get_error_message() { return $this->m; } }
 class WP_REST_Request { public $b; function __construct( $b ) { $this->b = json_encode( $b ); } function get_body() { return $this->b; } }
 class DB {
-	public $prefix = 'wp_', $users = 'wp_users', $usermeta = 'wp_usermeta', $insert_id = 0, $last_error = '', $p;
+	public $prefix = 'wp_', $users = 'wp_users', $options = 'wp_options', $usermeta = 'wp_usermeta', $insert_id = 0, $last_error = '', $p;
 	function __construct() { $this->p = new PDO( 'sqlite::memory:' ); $this->p->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION ); $this->p->sqliteCreateFunction( 'GREATEST', 'max' ); $this->p->sqliteCreateFunction( 'IF', fn( $a, $b, $c ) => $a ? $b : $c ); }
 	function get_charset_collate() { return ''; }
 	function prepare( $q, ...$a ) { $a = isset( $a[0] ) && is_array( $a[0] ) ? $a[0] : $a; $i = 0; return preg_replace_callback( '/%([dsf])/', function ( $m ) use ( &$i, $a ) { $v = $a[ $i++ ]; return 's' === $m[1] ? $this->p->quote( (string) $v ) : ( 'd' === $m[1] ? (int) $v : (float) $v ); }, $q ); }
-	function query( $q ) { $q = str_replace( 'INSERT IGNORE', 'INSERT OR IGNORE', $q ); try { return $this->p->exec( $q ); } catch ( Exception $e ) { return $this->zle( $e, $q ); } }
+	function query( $q ) { $q = str_replace( array( 'INSERT IGNORE', 'START TRANSACTION' ), array( 'INSERT OR IGNORE', 'BEGIN' ), $q ); try { return $this->p->exec( $q ); } catch ( Exception $e ) { return $this->zle( $e, $q ); } }
 	function zle( $e, $q ) { if ( ! str_contains( $e->getMessage(), 'no such table' ) && ! str_contains( $e->getMessage(), 'already exists' ) ) { echo 'SQL: ', $e->getMessage(), ' ', substr( $q, 0, 160 ), "\n"; } return false; }
 	function get_results( $q ) { try { return $this->p->query( $q )->fetchAll( PDO::FETCH_OBJ ); } catch ( Exception $e ) { $this->zle( $e, $q ); return array(); } }
 	function get_row( $q ) { return $this->get_results( $q )[0] ?? null; }
@@ -36,8 +36,9 @@ class DB {
 	function delete( $t, $w ) { return $this->query( "DELETE FROM $t WHERE " . $this->kde( $w, ' AND ' ) ); }
 }
 $wpdb = new DB();
+$wpdb->query( 'CREATE TABLE wp_options (option_name TEXT PRIMARY KEY, option_value TEXT, autoload TEXT)' );
 function dbDelta( $q ) { global $wpdb; $q = is_array( $q ) ? $q : array( $q ); foreach ( $q as $s ) { $s = preg_replace( array( '/\bbigint\(\d+\) unsigned NOT NULL AUTO_INCREMENT/', '/,\s*PRIMARY KEY\s+\(id\)/', '/,\s*(UNIQUE )?KEY [^\n]*?\)(?=,|\s*\n)/', '/unsigned/' ), array( 'integer PRIMARY KEY AUTOINCREMENT', '', '', '' ), $s ); $wpdb->query( $s ); } }
-function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; }
+function get_option( $k, $d = false ) { global $OPT, $wpdb; return $OPT[ $k ] ?? ( str_starts_with( $k, 'mytn_sutaz_v_' ) ? $wpdb->get_var( "SELECT option_value FROM wp_options WHERE option_name = '$k'" ) : null ) ?? $d; }
 function update_option( $k, $v ) { global $OPT; $OPT[ $k ] = $v; return true; }
 function get_user_meta( $u, $k = '', $s = false ) { global $META; return $META[ $u ][ $k ] ?? ( $s ? '' : array() ); }
 function update_user_meta( $u, $k, $v ) { global $META; $META[ $u ][ $k ] = $v; return true; }
@@ -64,14 +65,4 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia' ) as $f ) {
-	require_once MYTN_DIR . "includes/$f.php";
-}
-foreach ( get_defined_functions()['user'] as $f ) {
-	if ( preg_match( '/^mytn_\w*install$/', $f ) && ! ( new ReflectionFunction( $f ) )->getNumberOfRequiredParameters() ) { try { $f(); } catch ( Error $e ) { continue; } } // spoločná inštalácia volá aj časti, ktoré tu nie sú
-}
-
-$st = mytn_stanice_siet();
-$zle = 0;
-function over( $co, $ma, $je ) { global $zle; $ok = $ma === $je; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, ': ', json_encode( $je ), $ok ? '' : ' má byť ' . json_encode( $ma ), "\n"; }
-function rest( $b ) { $r = mytn_misia_rest( new WP_REST_Request( $b ) ); if ( is_wp_error( $r ) ) { echo 'odpoveď: ', $r->m, "\n"; } return $r; }
+foreach ( explode( ' ', 'stanice posun supravy depo garaz online misie grafikon preteky sutaz karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia' ) as $f ) {
