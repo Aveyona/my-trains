@@ -12,7 +12,7 @@ with sync_playwright() as p:
     px=os.environ.get('HTTPS_PROXY');b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),proxy={'server':px,'bypass':'127.0.0.1'} if px else None,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     for j,q in enumerate(sys.argv[1:]):
         L,_,nm=q.partition('=');L=L.split(',');pg=b.new_context(viewport={'width':900,'height':600},ignore_https_errors=True).new_page();pg.on('requestfailed',lambda r:print('NEJDE',r.url[:120],r.failure));pg.on('pageerror',lambda e:print('CHYBA',str(e)[:400]));pg.on('console',lambda m:print('KONZOLA',m.text[:300]) if m.type=='error' and '404' not in m.text else None)
-        pg.goto(f"http://127.0.0.1:{S.server_port}/e.html#{L[0]},{L[1]},120,60,20");pg.add_style_tag(content='.e-top,.e-vr,.e-ob,.e-dole{display:none!important}');pg.wait_for_function('window.MYTNED&&MYTNED.ready',timeout=30000);kl=0;st=None;t0=time.time()
+        pg.goto(f"http://127.0.0.1:{S.server_port}/e.html#{L[0]},{L[1]},120,60,20");pg.add_style_tag(content='.e-top,.e-vr,.e-ob,.e-dole{display:none!important}');pg.wait_for_function('window.MYTNED&&MYTNED.ready',timeout=70000);kl=0;st=None;t0=time.time()
         for i in range(140):
             m=pg.evaluate(CAKA);kl=kl+1 if m==st and not m[3] else 0;st=m
             if (i>6 and kl>2 and m[0]==0) or time.time()-t0>110: break
