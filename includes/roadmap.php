@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.545.0', '30. 12. 2026', 'Pri spúšťaní rušňa je v každom kroku napísané, čo urobiť, kde to v kabíne je a prečo. Keď niečo nejde, hra povie dôvod.' ),
 		array( '0.544.0', '30. 12. 2026', 'Návod pri nakládke presnejšie píše o brzde a koľko vozňov ešte ostáva.' ),
 		array( '0.543.0', '30. 12. 2026', 'Pri nakládke a vykládke panel krok po kroku píše, čo treba urobiť práve teraz, a pri červenej je dôvod.' ),
 		array( '0.542.0', '30. 12. 2026', 'Vozmajster má v noci baterku: pri skúške brzdy si svieti na brzdu a na cestu popri vlaku, svetlo vidíš z kabíny aj v spätnom zrkadle.' ),
