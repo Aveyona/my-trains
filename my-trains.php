@@ -34,6 +34,7 @@ require_once MYTN_DIR . 'includes/karta.php';
 require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
 require_once MYTN_DIR . 'includes/pocasie.php';
+require_once MYTN_DIR . 'includes/lietadla.php';
 require_once MYTN_DIR . 'includes/havarie.php';
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
