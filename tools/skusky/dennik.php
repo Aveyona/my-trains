@@ -31,7 +31,7 @@ $s = 1; $n = array(); $m = 0; $naj = 0;
 do { $q = mytn_dennik_strana( $s ); foreach ( $q['dni'] as $d ) { $n = array_merge( $n, array_column( $d['z'], 'v' ) ); $m += count( $d['m'] ); } $naj = max( $naj, strlen( json_encode( $q ) ) ); if ( 1 === $s ) { over( 'päta len na prvej strane', isset( $q['pata']['github'] ) ); } $s = $q['dalsia']; } while ( $s && $s < 100 );
 over( 'strany pre kameň dajú všetko raz', count( $n ) === count( $V ) && ! array_diff( $V, $n ), 'najväčšia strana ' . round( $naj / 1024 ) . ' kB' );
 $R = file_get_contents( MYTN_DIR . 'README.md' );
-over( 'text o hre je rovnaký v README', false !== strpos( $R, MYTN_O_HRE['uvod'] ) && false !== strpos( $R, MYTN_O_HRE['zaver'] ) && ! array_filter( MYTN_O_HRE['body'], function ( $b ) use ( $R ) { return false === strpos( $R, '**' . $b[0] . '** ' . $b[1] ); } ) && isset( mytn_dennik_strana( 1 )['oHre'] ) && ! isset( mytn_dennik_strana( 2 )['oHre'] ) );
+over( 'text o hre je rovnaký v README', false !== strpos( $R, MYTN_O_HRE['uvod'] ) && false !== strpos( $R, MYTN_O_HRE['zaver'] ) && ! array_filter( array_merge( MYTN_O_HRE['body'], MYTN_O_HRE['plan'] ), function ( $b ) use ( $R ) { return false === strpos( $R, '**' . $b[0] . '** ' . $b[1] ); } ) && isset( mytn_dennik_strana( 1 )['oHre'] ) && ! isset( mytn_dennik_strana( 2 )['oHre'] ) );
 over( 'míľniky', $m === count( array_filter( array_keys( MYTN_MILNIKY ), 'mytn_na_webe' ) ), (string) $m );
 $S = array();
 foreach ( mytn_clanky() as $c ) {

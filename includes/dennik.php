@@ -14,11 +14,18 @@ const MYTN_GITHUB        = 'https://github.com/Aveyona/my-trains';
 const MYTN_DENNIK_PODPIS = 'Hru My Trains vedie Aveyona. Programujú ju a tento denník píšu agenti Claude od spoločnosti Anthropic.';
 /** O čom je hra: stránka Novinky a úvod na základnom kameni. To isté je v README.md, meniť naraz. */
 const MYTN_O_HRE = array(
-	'uvod'  => 'Základom je 3D mapa Slovenska podľa skutočnosti: hory, mestá, dediny, stanice a celá železničná sieť. Na nej stojí hra o vlakoch. Sadneš si do kabíny, vezieš ľudí alebo náklad po skutočných tratiach a na ceste stretávaš vlaky podľa cestovného poriadku aj ďalších hráčov.',
+	'uvod'  => 'My Trains je hra o vlakoch, ktorá baví a zároveň učí. Je to simulátor na 3D mape Slovenska s horami, mestami, dedinami a celou železničnou sieťou. Sadneš si do kabíny, vezieš ľudí alebo náklad po skutočných tratiach a stretávaš vlaky podľa cestovného poriadku.',
 	'body'  => array(
-		array( 'Teraz sú na rade vlaky.', 'Sústreďujeme sa na rušne, stanice, prevádzku a detaily popri tratiach, aby cesta vyzerala tak, ako ju poznáš z okna vlaku.' ),
-		array( 'Na tomto základe sa dá stavať ďalej.', 'Mapa a hra Vlaky majú byť základom, na ktorom môžu vzniknúť ďalšie hry.' ),
-		array( 'Kam to má raz dôjsť.', 'Mapu chceme rozšíriť na celú Európsku úniu a k vlakom pridať lietadlá a ostatné dopravné prostriedky. Je to zámer, termíny nemáme.' ),
+		array( 'Výcvik.', 'Učebnica s obrázkami, trenažér v kabíne a skúšky ťa naučia, ako sa vedie vlak, riadi premávka a pracuje sprievodca.' ),
+		array( 'Misie.', 'Od pokojnej jazdy s cestujúcimi po náročné úlohy s prekážkami, poruchami a vlastným príbehom.' ),
+		array( 'Ekonomika.', 'Za jazdy dostávaš herné peniaze. Kúpiš si za ne podiel v stanici, vlastné depo, rušne alebo farmu a niektoré nákupy ti odomknú špeciálne misie.' ),
+		array( 'Hra s priateľmi.', 'Jazdíte online po tej istej mape, dohovoríte sa vysielačkou a niektoré misie sú priamo pre dvoch.' ),
+		array( 'Podľa skutočnosti.', 'Aktuálne počasie, denný čas a ročné obdobie, rušne a vozne podľa skutočných vzorov. Čo sa z mapy ani z fotografií nedá zistiť, dopĺňame odhadom a postupne spresňujeme.' ),
+	),
+	'plan'  => array( // kam hra smeruje
+		array( 'Teraz vlaky.', 'Sústreďujeme sa na rušne, stanice, prevádzku a detaily popri tratiach, aby cesta vyzerala tak, ako ju poznáš z okna vlaku.' ),
+		array( 'Potom ďalšie hry.', 'Mapa a hra Vlaky majú byť základom, na ktorom sa dá stavať ďalej.' ),
+		array( 'Raz celá Európska únia.', 'K mape Slovenska chceme pridať ostatné krajiny a k vlakom lietadlá a ďalšie dopravné prostriedky. Je to zámer, termíny nemáme.' ),
 	),
 	'zaver' => 'Hra je zadarmo a jej zdrojový kód je otvorený. Eurá v hre sú len herné peniaze.',
 );
@@ -257,11 +264,15 @@ function mytn_novinky_zoznam( $C, $s ) {
 	}
 	echo '<h1>Novinky</h1><ul class="ka">';
 	mytn_novinky_karty( $C );
-	echo '</ul><section id="o-hre"><h2>O čom je hra</h2><p>' . esc_html( MYTN_O_HRE['uvod'] ) . '</p><ol>';
-	foreach ( MYTN_O_HRE['body'] as $b ) {
-		echo '<li><b>' . esc_html( $b[0] ) . '</b> ' . esc_html( $b[1] ) . '</li>';
+	echo '</ul><section id="o-hre"><h2>O čom je hra</h2><p>' . esc_html( MYTN_O_HRE['uvod'] ) . '</p>';
+	foreach ( array( 'body' => 'ul', 'plan' => 'ol' ) as $k => $l ) {
+		echo ( 'plan' === $k ? '<h3>Kam hra smeruje</h3>' : '' ) . '<' . $l . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- pevné značky
+		foreach ( MYTN_O_HRE[ $k ] as $b ) {
+			echo '<li><b>' . esc_html( $b[0] ) . '</b> ' . esc_html( $b[1] ) . '</li>';
+		}
+		echo '</' . $l . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
-	echo '</ol><p>' . esc_html( MYTN_O_HRE['zaver'] ) . '</p></section><section id="milniky"><h2>Míľniky</h2><ol class="mi">';
+	echo '<p>' . esc_html( MYTN_O_HRE['zaver'] ) . '</p></section><section id="milniky"><h2>Míľniky</h2><ol class="mi">';
 	$d = array_column( mytn_dennik(), 'd', 'v' );
 	foreach ( array_reverse( MYTN_MILNIKY, true ) as $v => $t ) {
 		if ( isset( $d[ $v ] ) ) {
