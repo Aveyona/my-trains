@@ -234,7 +234,13 @@ function mytn_syp_rest( WP_REST_Request $q ) {
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
 		$now = time();
-		if ( 1 !== (int) $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO ' . mytn_syp_tab() . ' (st, user_id, plat, cas, od) VALUES (%s, %d, %d, %d, %d)', $st, $uid, $e, $now, $now - $n['zasoba'] * $n['dopln'] * 3600 ) ) ) { // phpcs:ignore WordPress.DB
+		$sql = $wpdb->prepare( 'INSERT IGNORE INTO ' . mytn_syp_tab() . ' (st, user_id, plat, cas, od) VALUES (%s, %d, %d, %d, %d)', $st, $uid, $e, $now, $now - $n['zasoba'] * $n['dopln'] * 3600 );
+		$ok1 = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB
+		if ( false === $ok1 ) { // tabuľka po vydaní nevznikla
+			mytn_sypky_install();
+			$ok1 = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB
+		}
+		if ( 1 !== (int) $ok1 ) {
 			return mytn_syp_silo( $st ) ? $zle( 'Toto silo práve kúpil iný hráč, nič sme ti nestrhli.' ) : $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
 		}
 		$r = mytn_syp_silo( $st );

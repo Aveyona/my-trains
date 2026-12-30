@@ -49,5 +49,6 @@ $e = $ma(); $P( array( 'akcia' => 'predaj', 'st' => $S, 'cena' => 25000 ) );
 over( 'predaj vráti polovicu', array( 25000, null ), array( $ma() - $e, mytn_syp_silo( $S ) ) );
 over( 'nekúpené silo nikomu neplatí', null, $bez( $jazda( 2, array( 'TDS' ) ) ) );
 over( 'správca: prevod a odobratie s náhradou', array( true, array( true, 50000 ), null ), array( mytn_syp_admin_prevod( 'Galanta', 3 ), mytn_syp_admin_odober( 'Galanta', true ), mytn_syp_silo( 'Galanta' ) ) );
+$wpdb->query( 'DROP TABLE wp_mytn_sypky' ); $r = $P( $k, 3 ); over( 'chýbajúca tabuľka sa pri kúpe vytvorí sama', $S, $r['ja'][0]['st'] ?? $r );
 $OPT['mytn_sypky_nast'] = array( 'zap' => 0 ); over( 'vypnutý predaj', true, str_contains( $P( $k ), 'vypnuté' ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
