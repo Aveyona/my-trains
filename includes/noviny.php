@@ -210,7 +210,9 @@ function mytn_nov_trasa( array $S ) {
 
 /** GET noviny?co=web|sk|trasa&st=12,40: { L: [ správy ] } */
 function mytn_noviny_rest( WP_REST_Request $q ) {
-	$co = (string) $q->get_param( 'co' );
+	$co = $q->get_param( 'co' ); // co[]= a st[]= prídu ako pole
+	$st = $q->get_param( 'st' );
+	$ci = is_scalar( $st ) ? substr( (string) $st, 0, 100 ) : '';
 	if ( 'web' === $co ) {
 		$L = mytn_nov_pamat( 'web', 'mytn_nov_web' );
 	} elseif ( 'sk' === $co ) {
@@ -220,7 +222,7 @@ function mytn_noviny_rest( WP_REST_Request $q ) {
 	} elseif ( 'trasa' === $co ) {
 		$st = mytn_stanice_siet();
 		$S  = array();
-		foreach ( array_slice( explode( ',', substr( (string) $q->get_param( 'st' ), 0, 100 ) ), 0, 8 ) as $i ) {
+		foreach ( array_slice( explode( ',', $ci ), 0, 8 ) as $i ) {
 			if ( ctype_digit( $i ) && isset( $st[ (int) $i ] ) ) {
 				$S[] = (int) $i;
 			}
