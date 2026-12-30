@@ -9,6 +9,7 @@ import { najdiRusen } from './modely/rusne/index.js';
 import { typ } from './moje.js';
 import { celkom } from './dvojica.js';
 import { obnovMiesto } from './upravy.js';
+import { SypkyTabule } from './sypky-tabule.js';
 
 const VIDNO = 1600, VOZIDLA = 420, NIC = { len: 0, bogie: 0, mass: 0, brake: 0 };
 /** rušeň alebo vozeň podľa kódu: { rusen, len } alebo null */
@@ -23,8 +24,8 @@ export const zrusVozidla = (G) => { G.removeFromParent(); G.userData.V.set([], N
 
 export class VlastneDepa {
   /** zem(x, z) = výška terénu alebo null, kým krajina nie je hotová; h = { url, nizka() } */
-  constructor(scene, net, land, world, zem, h) { Object.assign(this, { scene, net, land, world, zem, h }); this.D = new Map(); this.M = new Map(); this.t = this.tN = 0; this.L = []; }
-  async nacitaj() { this.tN = performance.now(); if (!this.h.url) return; try { const r = await fetch(this.h.url, { credentials: 'same-origin' }); if (r.ok) this.nastav(await r.json()); } catch { /* skúsi sa o minútu */ } }
+  constructor(scene, net, land, world, zem, h) { Object.assign(this, { scene, net, land, world, zem, h }); this.D = new Map(); this.M = new Map(); this.t = this.tN = 0; this.L = []; this.tabule = new SypkyTabule(scene, net, (h.url || '').replace(/pozemky(?=$|[?&])/, 'sypky')); }
+  async nacitaj() { this.tN = performance.now(); this.tabule.tN = 0; if (!this.h.url) return; try { const r = await fetch(this.h.url, { credentials: 'same-origin' }); if (r.ok) this.nastav(await r.json()); } catch { /* skúsi sa o minútu */ } }
   nastav(L) { this.D = new Map((Array.isArray(L) ? L : []).filter((q) => pozemok(q.p)).map((q) => [q.p, { n: q.n, m: q.m, o: q.o.map(([t, x, z, r, v]) => ({ t, x, z, r, v })) }])); this.t = 0; }
   zrus(k) { const q = this.M.get(k); if (!q) return; for (const v of q.voz) zrusVozidla(v); zrusDepo(q.G); this.scene.remove(q.G); this.M.delete(k); }
   /** na kúpenom pozemku nerastú stromy */
@@ -33,7 +34,7 @@ export class VlastneDepa {
     const R = Math.hypot(p.w, p.h) / 2; up.pridaj({ k, t: 'plocha', d: 'strom', p: [p.lo, p.la], r: R, b }); obnovMiesto(this.world, this.land, x, z, R);
   }
   update(c) {
-    const n = performance.now(); if (n - this.t < 1000) return; this.t = n; if (this.gen !== this.net.gen) { this.gen = this.net.gen; for (const k of [...this.M.keys()]) this.zrus(k); }
+    const n = performance.now(); if (n - this.t < 1000) return; this.t = n; this.tabule.update(c); if (this.gen !== this.net.gen) { this.gen = this.net.gen; for (const k of [...this.M.keys()]) this.zrus(k); }
     const B = []; for (const p of POZEMKY) { const x = this.net.X(p.lo), z = this.net.Z(p.la), d = Math.hypot(x - c.x, z - c.z); if (d < VIDNO) B.push([p, x, z, d]); } if (B.length && (!this.tN || n - this.tN > 60000)) this.nacitaj();
     const vid = new Set(); for (const [p, x, z, d] of B) { const D = this.D.get(p.id); if (!D) continue; vid.add(p.id); this.jedno(p, D, x, z, d); } for (const k of [...this.M.keys()]) if (!vid.has(k)) this.zrus(k);
   }

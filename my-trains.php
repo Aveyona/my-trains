@@ -24,16 +24,22 @@ require_once MYTN_DIR . 'includes/peniaze.php';
 require_once MYTN_DIR . 'includes/garaz.php';
 require_once MYTN_DIR . 'includes/pozemky.php'; // vlastné depá hráčov
 require_once MYTN_DIR . 'includes/podiely.php'; // podiely hráčov v staniciach
+require_once MYTN_DIR . 'includes/sypky.php'; // obilné silá hráčov
+require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
 require_once MYTN_DIR . 'includes/preteky.php';
 require_once MYTN_DIR . 'includes/sutaz.php';
 require_once MYTN_DIR . 'includes/statistika.php';
+require_once MYTN_DIR . 'includes/chyby.php'; // hlásenia chýb a FPS z prehliadačov
+require_once MYTN_DIR . 'includes/oznamy.php'; // oznamy hráčom a kto má otvorenú hru
+require_once MYTN_DIR . 'includes/akcie.php'; // akcie s vyššou odmenou a darčekové kódy
 require_once MYTN_DIR . 'includes/karta.php';
 require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
 require_once MYTN_DIR . 'includes/pocasie.php';
+require_once MYTN_DIR . 'includes/lietadla.php';
 require_once MYTN_DIR . 'includes/havarie.php';
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
@@ -47,6 +53,12 @@ require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/spolocne.php';
 require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
+require_once MYTN_DIR . 'includes/opravar.php';
+require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
+require_once MYTN_DIR . 'includes/karci.php';
+require_once MYTN_DIR . 'includes/misie-stanic.php';
+require_once MYTN_DIR . 'includes/listok.php';
+require_once MYTN_DIR . 'includes/stali.php';
 require_once MYTN_DIR . 'includes/navrat.php';
 require_once MYTN_DIR . 'includes/zamknute.php';
 require_once MYTN_DIR . 'includes/zmena.php';
@@ -65,10 +77,14 @@ require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
+	require_once MYTN_DIR . 'includes/admin-teraz.php';
+	require_once MYTN_DIR . 'includes/admin-oznamy.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
+	require_once MYTN_DIR . 'includes/admin-chyby.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
+	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc
 	require_once MYTN_DIR . 'includes/admin-misie.php';
 	require_once MYTN_DIR . 'includes/admin-kontrola.php';
 	require_once MYTN_DIR . 'includes/admin-garaz.php';
@@ -77,4 +93,8 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-historia.php';
 	require_once MYTN_DIR . 'includes/admin-mapy.php';
 	require_once MYTN_DIR . 'includes/admin-modely.php';
+	require_once MYTN_DIR . 'includes/admin-akcie.php';
+	require_once MYTN_DIR . 'includes/admin-ekonomika.php';
+	require_once MYTN_DIR . 'includes/admin-dennik.php';
+	require_once MYTN_DIR . 'includes/admin-ponuka.php';
 }

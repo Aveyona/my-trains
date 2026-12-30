@@ -1,6 +1,7 @@
 // Karta rušňovodiča: počítanie času, kilometrov a cheatov a okno so všetkými údajmi hráča.
 import { znamka } from './hodnotenie.js';
 import { statHtml } from './statistika.js';
+import { majHtml } from './majetok.js';
 import { DRUHY, ODZNAKY, suma, preukaz, TB_MAX } from './misie.js';
 
 const c = (n) => Math.round(n || 0).toLocaleString('sk'), km = (m) => (m / 1000).toLocaleString('sk', { maximumFractionDigits: m < 1e5 ? 1 : 0 }) + ' km', cas = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${c(h)} h ${m} min` : `${m} min`; };
@@ -13,7 +14,13 @@ export class Karta {
   constructor(app, h) {
     this.h = h; this.nula(); this.d0 = null; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Karta rušňovodiča'); E.innerHTML = '<div class="mt-card"></div>'; app.append(E); this.K = E.firstChild;
     E.addEventListener('click', (e) => { if (e.target === E || e.target.closest('[data-x]')) this.zavri(); const t = e.target.closest('[data-tab]'); if (t) { const k = t.dataset.tab; this.reb = 0; if (k === 'reb') this.rebricek(); else if (k === 'spj') this.h.spolujazdci(this.K, this.zal('spj')); else if (!this.d) this.otvor(); else if (k === 'sta') this.kresliSta(); else if (k === 'kar') this.kresliKar(); else if (k === 'vyz') this.kresliVyz(); else this.kresli(); } const q = e.target.closest('[data-kedy]'); if (q) { this.kedy = q.dataset.kedy; this.kresliReb(); } const zz = e.target.closest('[data-zaz]'); if (zz) { this.zavri(); this.h.zaznamy.otvor(+zz.dataset.zaz); } const v = e.target.closest('[data-viac]'); if (v) { this.vsetko = 1; this.kresli(); } }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.zavri(); });
+    E.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('.kod')) this.kod(e.target); });
     if (h.hrac) { setInterval(() => this.odosli(), 60000); addEventListener('pagehide', () => this.odosli()); }
+  }
+  /** darčekový kód od správcu */
+  async kod(f) {
+    const p = f.querySelector('p'), b = f.querySelector('button'), k = f.kod.value.trim(); if (!k || b.disabled) return; b.disabled = true; p.className = ''; p.textContent = 'Overujem kód…';
+    try { const r = await this.h.posli(this.h.hrac.kartaUrl, { kod: k }), s = this.K.scrollTop; this.d = r.karta; this.h.hrac.profil = r.karta.profil; this.kodT = r.text; this.kresli(); this.kodT = ''; this.K.scrollTop = s; const m = document.querySelector('.mt-hm .mt-prof span:nth-of-type(3)'); if (m) m.textContent = suma(r.karta.profil.peniaze); } catch (x) { p.className = 'zle'; p.textContent = x.message; b.disabled = false; }
   }
   nula() { this.o = { b: 0, s: 0, e: 0 }; this.s = { sek: 0, m: 0, max: 0, cheatmax: 0, jazdy: 0, cheat: 0 }; }
   /** každý krok hry počas jazdy */
@@ -32,7 +39,7 @@ export class Karta {
   pas(m, t) { return `<i class="ps"><u style="width:${Math.round(Math.min(1, m / Math.max(1, t)) * 100)}%"></u></i>`; }
   kresliSta() { this.K.innerHTML = this.zal('sta') + statHtml(this.d, this.h) + '<div class="go"><button class="main" data-x>Zavrieť</button></div>'; this.K.scrollTop = 0; }
   kresliKar() {
-    const e = this.h.esc, d = this.d, p = d.profil, n = HODNOST.findIndex((q) => q[0] > p.uroven), dal = n > 0 ? HODNOST[n] : null; this.K.innerHTML = `${this.zal('kar')}<h2>${hodnost(p.uroven)}</h2><p>Úroveň ${p.uroven}, príplatok k odmene ${p.priplatok || 0} %.${dal ? ` Od úrovne ${dal[0]} budeš ${dal[1].toLowerCase()} s príplatkom ${n * 2} %.` : ' Vyššia hodnosť už nie je.'}</p>
+    const e = this.h.esc, d = this.d, p = d.profil, n = HODNOST.findIndex((q) => q[0] > p.uroven), dal = n > 0 ? HODNOST[n] : null; this.K.innerHTML = `${this.zal('kar')}<h2>${hodnost(p.uroven)}</h2><p>Úroveň ${p.uroven}, príplatok k odmene ${p.priplatok || 0} %.${dal ? ` Od úrovne ${dal[0]} budeš ${dal[1].toLowerCase()} s príplatkom ${n * 2} %.` : ' Vyššia hodnosť už nie je.'}</p>${majHtml(d, e)}
       <h3>Oprávnenia</h3><ul class="kar">${d.kariera.map((q) => `<li class="${q.ma ? 'ma' : ''}"><b>${e(q.n)}</b><em>${q.ma ? 'Máš' : 'Ešte nemáš'}</em><small>${e(q.t)}</small>${q.ma ? '' : q.pod.map((c0) => `<div><span>${e(c0[0])}</span><span>${c(Math.min(c0[1], c0[2]))} z ${c(c0[2])}</span>${this.pas(c0[1], c0[2])}</div>`).join('')}</li>`).join('')}</ul>
       <p><small>Zvláštne misie, ponuky výpravcu a jazda bez misie oprávnenie nepotrebujú.</small></p><div class="go"><button class="main" data-x>Zavrieť</button></div>`; this.K.scrollTop = 0;
   }
@@ -52,8 +59,9 @@ export class Karta {
     this.K.innerHTML = `${this.zal('ja')}<div class="kh"><img src="${e(d.foto)}" alt="" width="72" height="72"><div><h2>${e(d.meno)}</h2><b>${hodnost(p.uroven)}</b><small>${d.od ? 'jazdí od ' + den(d.od * 1000) : 'ešte nejazdil'}</small></div><span class="ur"><b>${p.uroven}</b>úroveň</span></div>
       <p class="ks">${e(this.h.stav())}</p>
       <div class="kx"><i><u style="width:${pct}%"></u></i><small>${c(p.xp)} XP, do ďalšej úrovne chýba ${c(p.do - p.xp)} XP</small></div>
-      <div class="kv"><div><b>${suma(p.peniaze)}</b>na účte</div><div><b>${c(p.body)}</b>bodov</div><div><b>${c(p.xp)}</b>XP</div><div><b>${cas(s.sek)}</b>vo vlaku</div><div><b>${km(s.m)}</b>najazdené</div><div class="ch"><b>${c(s.cheat)}×</b>cheat 666</div></div>
+      <div class="kv"><div class="eur"><b>${suma(p.peniaze)}</b>na účte</div><div><b>${c(p.body)}</b>bodov</div><div><b>${c(p.xp)}</b>XP</div><div><b>${cas(s.sek)}</b>vo vlaku</div><div><b>${km(s.m)}</b>najazdené</div><div class="ch"><b>${c(s.cheat)}×</b>cheat 666</div></div>
       ${sek('Financie', r('Stav účtu', suma(p.peniaze)) + r('Zarobené v misiách', suma(M.zarobil)) + r('Pokuty za nehody', suma((p.zavinene - (p.tresty ? p.tresty.z : 0)) * 3000 + (p.tresty ? p.tresty.e : 0))))}
+      <form class="kod"><label>Darčekový kód<input name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button>Použiť</button><p role="status">${this.kodT ? e(this.kodT) : ''}</p></form>
       ${sek('Jazda', r('Hodiny vo vlaku', cas(s.sek)) + r('Najazdené spolu', km(s.m)) + r('Z toho v misiách', c(p.km) + ' km') + r('Počet jázd', c(s.jazdy)) + r('Priemerná rýchlosť', hod > 0.02 ? c(s.m / 1000 / hod) + ' km/h' : 'zatiaľ málo jázd') + r('Najvyššia rýchlosť', c(s.max) + ' km/h', 'bez cheatu'))}
       ${sek('Misie', r('Splnené', c(p.misie)) + r('Priemerná známka', d.hod ? znamka(d.hod) : 'zatiaľ žiadna', d.hod ? d.hod + ' bodov zo 100' : '') + r('Príchody načas', c(d.nacas)) + r('Zrušené', c(M.zrusene)) + r('Prevezení cestujúci', c(D.ludia)) + r('Vedľajšie misie', c(D.bocna)) + r('Mimoriadne udalosti', c(D.udalost)) + (druhy ? `<div class="cel"><dt>Podľa druhu</dt><dd>${druhy}</dd></div>` : ''))}
       ${sek('Bezpečnosť', r('Havárie', c(p.havarie)) + r('Zavinené', c(p.zavinene)) + (p.tresty ? r('Trestné body', p.tresty.b + ' z ' + TB_MAX, p.tresty.s > Date.now() ? preukaz(p, '') : p.tresty.b ? 'jeden zmizne za 100 km v misiách alebo za 7 dní bez zavinenej nehody' : '') : '') + r('Zrážky s autom alebo človekom', c((D.zrazka || 0) + (D.zrazkavina || 0)), D.zrazkavina ? 'zavinené ' + c(D.zrazkavina) : '') + r('Cheat 666 zapnutý', c(s.cheat) + '×') + r('S cheatom najviac', c(s.cheatmax) + ' km/h', km(s.cheatm)))}

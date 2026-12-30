@@ -20,8 +20,10 @@ export const druhVlaku = (voz, VAG, rus = '') => (!voz.length ? (jeVozen(rus) ? 
 const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0], Sl: [42, 0] };
 
 /** zostaví poriadok: body so skutočným časom (ms) */
+/** km/h, s ktorými ráta poriadok na úzkych koľajach: 760 mm lesná železnica, 1000 mm Tatry */
+const UZKE = { 760: 13, 1000: 32 };
 export function poriadok(stanice, p, druh, od, cislo) {
-  const uz = new Set(uzlove(stanice)), [v, stoj] = RYCH[druh], o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
+  const uz = new Set(uzlove(stanice)), [v0, stoj] = RYCH[druh], v = Math.min(v0, UZKE[(stanice[p[0].k >> 1] || {}).rz] || v0), o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
   return { cislo: `${druh} ${cislo || (druh === 'R' ? 600 : druh === 'Os' ? 3000 : druh === 'Pn' ? 48000 : 70000) + Math.floor(Math.random() * 99) * 2 + 1}`, druh, body: o, i: 1, ciel: o[o.length - 1].st };
 }
 

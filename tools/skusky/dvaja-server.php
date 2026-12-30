@@ -26,6 +26,14 @@ while ( $r = fgets( STDIN ) ) {
 		mytn_spol_uloz( 1, array( 's' => 2 ) + $d );
 		mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
 		$o = array( 'ok' => true );
+	} elseif ( 'karci' === $a ) { // skúška karci.mjs: dvojica Karči a Domino s misiou id a variáciou va
+		update_option( 'mytn_misie_moje', mytn_misie_clean( json_decode( file_get_contents( MYTN_DIR . ( str_starts_with( $b['id'], 'hmik' ) ? 'data/misie-mikulas.json' : 'data/misie-karci.json' ) ), true ) ) );
+		$d = array( 'vodic' => 1, 'rola' => str_starts_with( $b['id'], 'hmik' ) ? 'vozmajster' : 'domino', 'od' => $now, 'cis' => 5, 'st' => array(), 'voz' => 0 );
+		mytn_spol_uloz( 1, array( 's' => 2 ) + $d );
+		mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
+		$wpdb->query( 'DELETE FROM wp_mytn_misie' );
+		$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'stav' => 'ide', 'druh' => 'osobak', 'zac' => 0, 'ciel' => 1, 'km' => 5, 'start' => $now, 'data' => json_encode( array( 'vl' => $b['id'], 'va' => $b['va'] ) ) ) );
+		$o = array( 'kroky' => array_values( mytn_misia_kroky( array( 'vl' => $b['id'], 'va' => $b['va'] ) ) ) );
 	} elseif ( 'podiel' === $a ) {
 		$o = array( 'podiel' => mytn_spol_podiel( mytn_spol_meta( 1 ), 1 ) );
 	} elseif ( 'kody' === $a ) {
@@ -33,7 +41,7 @@ while ( $r = fgets( STDIN ) ) {
 	} elseif ( 'spr' === $a ) {
 		$o = array( 'ma' => mytn_spr_smie( $uid ) );
 	} else {
-		$o = str_starts_with( $a, 'dv' ) ? mytn_dvaja_rest( $uid, $b, $now ) : mytn_spol_rest( $uid, $b, $now );
+		$o = str_starts_with( $a, 'kar' ) ? mytn_karci_rest( $uid, $b, $now ) : ( str_starts_with( $a, 'dv' ) ? mytn_dvaja_rest( $uid, $b, $now ) : mytn_spol_rest( $uid, $b, $now ) );
 	}
 	echo json_encode( is_wp_error( $o ) ? array( 'chyba' => $o->get_error_message() ) : $o + array( 'stav' => mytn_spol_stav( $uid, $now ) ), JSON_UNESCAPED_UNICODE ), "\n";
 }
