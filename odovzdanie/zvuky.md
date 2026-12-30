@@ -56,10 +56,16 @@ Nič z toho nie je začaté.
 - V 721 a 751 sú merané nízke otáčky, plný výkon je z nich dopočítaný. Pod nahrávkami je aj hluk kolies a stanice.
 - Meranie: `tools/skusky/motor-rady.py` (sila násobkov pri zadaných otáčkach), `motor-tabulka.py` (tabuľka do `hlasy.js`).
 
-**Koľaje bez klopania (30. 12. 2026, čaká na vypočutie majiteľom):**
+**Koľaje bez klopania (30. 12. 2026, majiteľ schválil):**
 - `snd.styk()` a `zvarena()` v `src/sound.js`: hlavné trate od 60 km/h a vedľajšie od 80 km/h sú zvarené, neklope tam nič okrem izolovaného styku raz za 700 až 1 600 m. Ostatné trate a staničné koľaje majú koľajnice po 25 m a znejú ako doteraz. Výhybky sa nemenili.
 - Hranice rýchlosti sú odhad, mapa druh koľaje nemá a zoznam zvarených tratí ŽSR sa nenašiel. Podklad: vo videu z kabíny 754 (trate 170 a 180) sa pravidelné klopanie nedá namerať.
 - Ukážky: `tools/skusky/kolaje-zvuk.cjs`.
+
+**Mosty a tunel (30. 12. 2026, čaká na vypočutie majiteľom):**
+- Vzor je video z kabíny 754: oceľový most bez štrku (138. až 141. s) pridá 6 až 10 dB medzi 400 a 1 600 Hz, priehradový so štrkovým lôžkom (170. až 172. s) len 5 až 6 dB pod 63 Hz. Tunel (110. až 116. s a 56. až 66. s) sa z nahrávky meria nepresne, lebo sa zároveň mení ťah motora.
+- `Ruch.most()` určí druh a silu (`snd.most`), hrá ho `sound.js` (`mos*`, `tul`, `tuh`, čísla v `MOST`), `tlak()` je tlaková vlna pri vjazde a výjazde.
+- Ktorý most je oceľový, je odhad: od 12 m, trať pod 120 km/h, každý druhý. V mape je takých 424 z 1 147 mostov od 12 m. Model mosta v hre je pre všetky rovnaký. Tlaková vlna v tuneli je tiež odhad.
+- Skúška: `tools/skusky/mosty-zvuk.cjs priečinok [km/h]`.
 
 **Húkačky a vysielačka (30. 12. 2026):**
 - `src/hukacka.js`: hlboký tón, vysoký tón a píšťala, každé zvlášť. `snd.horn(1, druh)`: n, v, nv alebo p; bez druhu znie hlboký tón a pri druhom stlačení do 0,4 s vysoký. Iní hráči zatiaľ počujú len hlboký.

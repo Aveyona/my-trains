@@ -96,7 +96,7 @@ function mytn_pod_ma_vlastnika( $st ) {
 function mytn_pod_misie_stanic( $uid ) {
 	$o = array();
 	foreach ( function_exists( 'mytn_misie_stanic' ) ? (array) mytn_misie_stanic() : array() as $q ) {
-		$q['ok'] = 'ja' === $q['kto'] ? mytn_podiel_ma( $uid, $q['st'] ) || ( $uid > 0 && mytn_pod_cisla( $q['st'], $uid ) ) : mytn_pod_ma_vlastnika( $q['st'] );
+		$q['ok'] = empty( $q['kto'] ) ? true : ( 'ja' === $q['kto'] ? mytn_podiel_ma( $uid, $q['st'] ) || ( $uid > 0 && mytn_pod_cisla( $q['st'], $uid ) ) : mytn_pod_ma_vlastnika( $q['st'] ) );
 		$o[]     = $q;
 	}
 	return $o;

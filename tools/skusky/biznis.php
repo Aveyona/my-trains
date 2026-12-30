@@ -1,5 +1,7 @@
 <?php
 // Prehľad Môj biznis na serveri: zaplatené, zarobené, predaj, návratnosť a príjem podľa dní. php tools/skusky/biznis.php
+$MS = array();
+function apply_filters( $k, $v ) { return 'mytn_misie_stanic' === $k ? $GLOBALS['MS'] : $v; }
 require __DIR__ . '/server-zaklad.php';
 $t = time(); $den = 86400;
 over( 'bez majetku', array( array(), 14, 0 ), array( mytn_biznis( 1 )['maj'], count( mytn_biznis( 1 )['dni'] ), mytn_biznis( 1 )['spolu']['plat'] ) );
@@ -18,6 +20,6 @@ over( 'silo: len moje', array( 10, 8000, 25000, 800, 53 ), array( $M['sypka']['k
 over( 'dni: príjem áno, predaj nie, starší deň nie', array( 1000, 0, 800 ), array( array_sum( array_column( $b['dni'], 1 ) ), array_sum( array_column( $b['dni'], 2 ) ), array_sum( array_column( $b['dni'], 3 ) ) ) );
 over( 'súčet zarobeného', 9200, $b['spolu']['zar'] );
 over( 'misie: bez zoznamu nič', array(), mytn_pod_misie_stanic( 1 ) );
-if ( true ) { function mytn_misie_stanic() { return array( array( 'st' => 'Štrba', 'n' => 'A', 'kto' => 'ja', 'm' => array() ), array( 'st' => 'Štrba', 'n' => 'B', 'kto' => 'niekto', 'm' => array() ), array( 'st' => 'Svit', 'n' => 'C', 'kto' => 'niekto', 'm' => array() ) ); } }
-over( 'misie: majiteľ, iný hráč, neprihlásený', array( array( true, true, false ), array( false, true, false ), array( false, true, false ) ), array_map( fn( $u ) => array_column( mytn_pod_misie_stanic( $u ), 'ok' ), array( 1, 2, 0 ) ) );
+$m1 = array( array( 'id' => 'x', 'n' => 'X' ) ); $MS = array( array( 'st' => 'Štrba', 'n' => 'A', 'kto' => 'ja', 'm' => $m1 ), array( 'st' => 'Štrba', 'n' => 'B', 'kto' => 'niekto', 'm' => $m1 ), array( 'st' => 'Svit', 'n' => 'C', 'kto' => 'niekto', 'm' => $m1 ), array( 'st' => 'Svit', 'n' => 'D', 'kto' => '', 'm' => $m1 ) );
+over( 'misie: majiteľ, iný hráč, neprihlásený', array( array( true, true, false, true ), array( false, true, false, true ), array( false, true, false, true ) ), array_map( fn( $u ) => array_column( mytn_pod_misie_stanic( $u ), 'ok' ), array( 1, 2, 0 ) ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
