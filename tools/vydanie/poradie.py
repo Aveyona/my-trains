@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Poradie súborov na nahratie: python3 tools/vydanie/poradie.py <čo je na webe> <nové> > poradie.txt
-Najprv nové súbory, potom my-trains.php s novými require a starým číslom (zapísaný ako my-trains.php@číslo, po ňom počkať asi 5 s),
+Najprv includes/server.php (ak sa zmenil), nové súbory, potom my-trains.php s novými require a starým číslom (zapísaný ako my-trains.php@číslo, po ňom počkať asi 5 s),
 potom zmenené PHP, údaje, obrázky a zostavený kód, page.php a my-trains.php s novým číslom ako posledné.
 Každé poradie treba vyskúšať: PORADIE=poradie.txt python3 tools/skusky/wordpress.py <WordPress> <čo je na webe> <mu-plugin>"""
 import re, subprocess, sys
@@ -13,8 +13,9 @@ if D: print('Zmazané súbory, na webe sa nemusia mazať: ' + ', '.join(D), file
 SKOR = ['includes/peniaze.php', 'includes/misie.php', 'includes/zmena.php', 'includes/zlato.php', 'includes/banka.php']  # volajú ich nové súbory alebo zmenené PHP
 KOD = ['assets/trains.css', 'assets/editor.css', 'assets/modely.js', 'assets/misie.js', 'assets/editor.js', 'assets/trains.js']
 php = lambda f: f.startswith('includes/'); ind = lambda L: sorted(L, key=lambda f: (f.rsplit('/', 1)[0], f.endswith('index.json'), f))
-O = ind(f for f in N if not php(f)) + [f for f in N if php(f)] + [f for f in SKOR if f in M] + ['my-trains.php@' + ver]
-P = [f for f in M if php(f) and f not in SKOR and f != 'includes/page.php']; P.sort(key=lambda f: (f != 'includes/stanice.php', 'admin-' in f, f))
+PRVE = [f for f in ['includes/server.php'] if f in M]  # zapamätá si údaje pre server premávky skôr, než sa zmenia; po ňom počkať asi 20 s
+O = PRVE + ind(f for f in N if not php(f)) + [f for f in N if php(f)] + [f for f in SKOR if f in M] + ['my-trains.php@' + ver]
+P = [f for f in M if php(f) and f not in SKOR + PRVE and f != 'includes/page.php']; P.sort(key=lambda f: (f != 'includes/stanice.php', 'admin-' in f, f))
 R = [f for f in M if not php(f) and f not in KOD and f != 'my-trains.php']; O += P + ind(f for f in R if f.startswith('data/')) + ind(f for f in R if f.startswith('assets/')) + [f for f in KOD if f in M]
 O += ['includes/page.php'] * ('includes/page.php' in M) + ['my-trains.php']
 assert sorted(f for f in O if '@' not in f) == sorted(N + M), set(N + M) ^ set(O)
