@@ -224,6 +224,10 @@
    "n": "Rad 193 „Veľký Rozsutec“",
    "c": 88200
   },
+  "3202": {
+   "n": "Rad 320.2, pancierový vlak Hurban",
+   "c": 95000
+  },
   "7426": {
    "n": "Rad 742.6 „Kocúr“ po prestavbe",
    "c": 25500
@@ -593,6 +597,26 @@
   "BVO": {
    "n": "Banský vozík na rudu",
    "c": 1500
+  },
+  "HTA": {
+   "n": "Tankový vozeň vlaku Hurban",
+   "c": 2700
+  },
+  "HTU": {
+   "n": "Tankový vozeň s uhlím vlaku Hurban",
+   "c": 2700
+  },
+  "HDE": {
+   "n": "Delový vozeň vlaku Hurban",
+   "c": 2500
+  },
+  "HGU": {
+   "n": "Guľometný vozeň vlaku Hurban",
+   "c": 2500
+  },
+  "HTY": {
+   "n": "Vozeň s tykadlom vlaku Hurban",
+   "c": 2600
   },
   "UDI": {
    "n": "Dielenský vozeň údržby",
