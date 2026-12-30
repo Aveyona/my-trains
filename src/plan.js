@@ -2,13 +2,14 @@
 // Výpravca výhybku prestaví ťuknutím; ťuknutím na dve koľaje postaví celú vlakovú cestu (src/riad-cesta.js).
 import { Net } from './net.js';
 import { PULT_F, druhPultu } from './pult-schema.js';
+import { TrasaVlaku } from './riad-vlak.js';
 import { Cesty, hrany, najdi, najdiKolaj, polohy, sledVlaku } from './riad-cesta.js';
 const R = 1500, BOK = 130, F = '"Segoe UI", system-ui, sans-serif';
 
 export class PlanStanice {
   /** o = Online */
   constructor(o) {
-    this.o = o; this.st = -1; this.od = this.nav = null; this.vl = this.ma = 0; this.LK = new Map(); this.cesty = new Cesty({ links: () => this.LK, plati: (k) => { const c = o.kol.vyh.get(k), l = this.LK.get(k); return l && l.some((q) => q >> 1 === c) ? c : l ? l[0] >> 1 : c; }, posli: (k, c) => o.kol.prestavVyh(k, c), vlaky: () => this.vlaky(), zmena: () => { this.strazca(); this.lista(); this.kresli(); }, hlas: (t, zle) => o.h.toast(o.h.esc(t), zle ? 'bad' : '') });
+    this.o = o; this.trasa = new TrasaVlaku(o); this.st = -1; this.od = this.nav = null; this.vl = this.ma = 0; this.LK = new Map(); this.cesty = new Cesty({ links: () => this.LK, plati: (k) => { const c = o.kol.vyh.get(k), l = this.LK.get(k); return l && l.some((q) => q >> 1 === c) ? c : l ? l[0] >> 1 : c; }, posli: (k, c) => o.kol.prestavVyh(k, c), vlaky: () => this.vlaky(), zmena: () => { this.strazca(); this.lista(); this.kresli(); }, hlas: (t, zle) => o.h.toast(o.h.esc(t), zle ? 'bad' : '') });
   }
   /** kým je plán otvorený alebo niečo postavené, beží vlastný takt; inak nič */
   strazca() { const treba = this.otvoreny || this.cesty.nieco; if (treba && !this.tk) { let n = 0; this.tk = setInterval(() => { this.cesty.krok(); if (++n % 100 === 0 && this.otvoreny && this.dis) this.o.kol.stanica(this.st); if (n % 5 === 0 && this.otvoreny) { this.lista(); this.kresli(); } this.strazca(); }, 200); } else if (!treba && this.tk) { clearInterval(this.tk); this.tk = 0; } }
@@ -33,7 +34,7 @@ export class PlanStanice {
   /** späť na mapu; postavené cesty platia ďalej */
   skry() { if (this.st >= 0 && this.dis) this.o.kol.stanica(-1); this.vl = this.ma = 0; this.st = -1; this.N = this.D = this.vC = this.od = this.nav = null; if (this.el) this.el.hidden = true; this.strazca(); }
   /** mapa sa zatvára: výpravca končí a výhybky sa vrátia automatike */
-  zavri() { this.skry(); if (this.cesty.nieco) this.cesty.koniec(); }
+  zavri() { this.trasa.rezim(false); this.skry(); if (this.cesty.nieco) this.cesty.koniec(); }
   q(s) { return this.el.querySelector(s); }
   html() {
     const el = this.el = document.createElement('div'); el.className = 'mt-plan'; el.innerHTML = '<div class="ph"><span>Koľajový plán: <b></b></span><button>Späť na mapu</button></div><canvas></canvas><div class="pc" aria-live="polite"></div><div class="pl"><i></i><span><u style="background:#35e05a"></u>postavená cesta</span><span><u style="background:#ff3b30"></u>obsadená koľaj</span><span><u style="background:#ffffff"></u>kam vedie výhybka</span><span><u style="background:#fff45c"></u>vybraná cesta</span></div>'; this.o.O('bok').parentNode.append(el); this.cv = this.q('canvas'); this.q('button').onclick = () => { this.skry(); this.o.kresli(); };
@@ -63,7 +64,7 @@ export class PlanStanice {
   /** na obrazovku */
   px(q) { const w = this.cv.clientWidth, h = this.cv.clientHeight, D = this.D, sy = Math.min(9, (h - 120) / Math.max(20, D.hi - D.lo)) * Math.min(2, Math.sqrt(this.z)); return [w / 2 + this.pozdlz(D, q[0]) * w / 2 * this.z + this.x, h / 2 + 10 + (this.nabok(q[1]) - (D.hi + D.lo) / 2) * sy + this.y]; }
   ciel(v) { const c = this.o.kol.vyh.get(v.key), i = v.l.findIndex((k) => k >> 1 === c); return i < 0 ? 0 : i; }
-  popisHned() { if (this.otvoreny) this.o.kol.stanica(this.dis ? this.st : -1); if (!this.dis) { this.od = this.nav = null; this.vl = this.ma = 0; if (this.cesty.nieco) this.cesty.koniec(); } if (this.otvoreny) { this.popis(); this.lista(); } }
+  popisHned() { this.trasa.rezim(); if (this.otvoreny) this.o.kol.stanica(this.dis ? this.st : -1); if (!this.dis) { this.od = this.nav = null; this.vl = this.ma = 0; if (this.cesty.nieco) this.cesty.koniec(); } if (this.otvoreny) { this.popis(); this.lista(); } }
   popis() { const i = this.q('i'); if (!this.D) return; const kto = this.ma && this.o.hraci.find((q) => q.id === this.ma); i.textContent = this.ma ? `Túto stanicu práve riadi ${kto ? kto.meno : 'iný výpravca'}. Vyber si inú.` : this.dis ? 'Ťukni na výhybku a prestaví sa. Približuje koliesko alebo dva prsty.' : 'Výhybky prestavuje výpravca. Približuje koliesko alebo dva prsty.'; }
   /** názov koľaje podľa odchodového návestidla (S3 alebo L3 stojí pri tretej koľaji) */
   kolaj(e) { for (const g of this.D.G) { const m = g.e === e && /^[SL]c?(\d+[a-z]?)$/.exec(g.ref); if (m) return 'koľaj ' + m[1]; } const n = this.D.G.find((g) => g.e === e && g.ref); return n ? 'trať pri návestidle ' + n.ref : this.D.N.edges[e].main ? 'hlavná koľaj' : 'vedľajšia koľaj'; }
