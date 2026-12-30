@@ -2,7 +2,7 @@
 // Keď Karči zastaví pri úlohe, Dominovi sa otvorí jeho časť práce a vlak naňho chvíľu počká. Sám hráč je Karči a prácu Domina urobí hra.
 
 import { VETERINAR } from './farmy-ulohy.js';
-import { STRAZCA } from './zlato.js';
+import { STRAZCA } from './zlato-ulohy.js';
 
 /** úlohy Domina podľa bočnej misie: [čo robiť teraz, tlačidlo, koľkokrát, hotovo] */
 export const DOMINO = {
