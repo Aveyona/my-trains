@@ -9,7 +9,7 @@ import { sprievodca } from './modely/vagony/ludia.js';
 export const KOLESO = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export const CERVENE = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 export const farba = (n) => (n ? (CERVENE.has(n) ? 'c' : 'k') : 'z');
-export const ZETONY = [[10, 0xd9d4c6], [50, 0xb3322c], [100, 0x2b5aa3], [500, 0x6b3a82]];
+export const ZETONY = [[10, 0xd9d4c6], [50, 0xb3322c], [100, 0x2b5aa3], [500, 0x6b3a82], [1000, 0xc9861a], [5000, 0x1f7a5c], [10000, 0x23262b]];
 
 const PI = Math.PI, SX = 4.2, SZ = 3.6, STROP = 3.6, OKNA = [[2.95, 1.3, 3], [0, 2.3, 4], [-2.95, 1.3, 3]], OD = 0.6, DO = 2.7; // okná: stred, šírka, počet krídel; spodok a vrch nad podlahou
 const VY = 0.8, L0 = 0.47, Z0 = -0.52, NU = 0.12, ST = 0.125, RI = 0.165, PO = 0.12; // plátno: výška, ľavý okraj, bližší okraj, šírka nuly, stĺpca, riadka a poľa pod číslami
@@ -17,6 +17,9 @@ const KX = 1.02, KZ = -0.02, KR = 0.41; // stred a polomer kolesa
 export const sten = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, ...o });
 export const obr = (w, h, f, op) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (op) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...op); } return t; };
 export const nah = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+
+/** stoličky pri stole: x, z, natočenie (0 = tvárou k −z); prvé sú tie, ktoré hráč od stola najlepšie vidí */
+export const STOLICKY = [[-0.8, 1.14, 0], [-2.08, 0, -PI / 2], [1.25, 1.14, 0], [2.08, 0, PI / 2], [-1.0, -1.14, PI], [0.9, -1.14, PI]];
 
 /** polia na plátne: kľúč stávky => [vľavo, zdola, šírka, výška] v metroch od ľavého bližšieho rohu */
 export const POLIA = (() => {
@@ -69,7 +72,7 @@ export class Izba {
     obkl(1, -SX, -SZ, SZ); obkl(1, SX, -SZ, SZ); obkl(0, -SZ, -SX, -0.6); obkl(0, -SZ, 0.6, SX); { let x = -SX; for (const [s, w] of [...OKNA].reverse()) { obkl(0, SZ, x, s - w / 2 - 0.02); x = s + w / 2 + 0.02; } obkl(0, SZ, x, SX); }
     // okná: hrubý múr, rám, priečky ako zvonka, parapet
     for (const [s, w, n] of OKNA) {
-      const z = SZ + 0.42, h = DO - OD, y = (DO + OD) / 2, R = 0xefe9da; for (const q of [-1, 1]) b.box(s + q * (w / 2 + 0.01), y, SZ + 0.22, 0.02, h, 0.46, R); b.box(s, DO + 0.01, SZ + 0.22, w, 0.02, 0.46, R); b.box(s, OD - 0.02, SZ + 0.16, w + 0.16, 0.05, 0.62, TB); d.box(s, 0.28, SZ - 0.012, w + 0.04, 0.58, 0.024, TA).box(s, 0.08, SZ - 0.025, w + 0.04, 0.16, 0.05, TA); for (let i = 0; i < n - 1; i++) d.box(s - w / 2 + (i + 0.5) * w / (n - 1), 0.36, SZ - 0.017, w / (n - 1) - 0.16, 0.32, 0.034, TB);
+      const z = SZ + 0.42, h = DO - OD, y = (DO + OD) / 2, R = 0xefe9da; for (const q of [-1, 1]) b.box(s + q * (w / 2 - 0.002), y, SZ + 0.22, 0.02, h, 0.46, R); b.box(s, DO - 0.002, SZ + 0.22, w, 0.02, 0.46, R); /* o centimeter pred stenou, v jednej rovine by blikali */ b.box(s, OD - 0.02, SZ + 0.16, w + 0.16, 0.05, 0.62, TB); d.box(s, 0.28, SZ - 0.012, w + 0.04, 0.58, 0.024, TA).box(s, 0.08, SZ - 0.025, w + 0.04, 0.16, 0.05, TA); for (let i = 0; i < n - 1; i++) d.box(s - w / 2 + (i + 0.5) * w / (n - 1), 0.36, SZ - 0.017, w / (n - 1) - 0.16, 0.32, 0.034, TB);
       for (const q of [-1, 1]) { b.box(s + q * (w / 2 - 0.04), y, z, 0.08, h, 0.07, R); b.box(s + q * (w / 2 + 0.05), y, SZ - 0.02, 0.1, h + 0.2, 0.05, R); } b.box(s, OD + 0.04, z, w, 0.08, 0.07, R).box(s, DO - 0.04, z, w, 0.08, 0.07, R).box(s, y + h * 0.18, z, w, 0.07, 0.07, R).box(s, DO + 0.06, SZ - 0.02, w + 0.3, 0.12, 0.06, R); for (let i = 1; i < n; i++) b.box(s - w / 2 + w * i / n, y, z, 0.07, h, 0.07, R);
       const kr = new Builder(); for (const q of [-1, 1]) for (let i = 0; i < 7; i++) kr.rod([s + q * (w / 2 + 0.16 - i * 0.045), 0.06, SZ - 0.11 + (i % 2) * 0.035], [s + q * (w / 2 + 0.16 - i * 0.045), DO + 0.2, SZ - 0.11 + (i % 2) * 0.035], 0.032, i % 2 ? 0x6e1f24 : 0x7d262b, 10); kr.rod([s - w / 2 - 0.27, DO + 0.21, SZ - 0.1], [s + w / 2 + 0.27, DO + 0.21, SZ - 0.1], 0.018, 0xb98d3e, 10); M(kr.build(), sten({ roughness: 0.95 })).castShadow = true;
     }
@@ -94,6 +97,9 @@ export class Izba {
     // nástenné lampy a luster
     const sv = new Builder(); for (const [x, z] of [[SX, 2.6], [SX, -0.15], [SX, -2.7], [-SX, -0.6], [-SX, -2.7]]) { const s = Math.sign(x), q = x - s * 0.16; k.rod([x - s * 0.01, 1.95, z], [q, 1.95, z], 0.012, Z, 8).rod([x, 1.95, z], [x - s * 0.03, 1.95, z], 0.05, Z, 16).rod([q, 1.93, z], [q, 2.0, z], 0.03, Z, 12); sv.rod([q, 2.0, z], [q, 2.16, z], 0.05, 0xffe6b8, 16); }
     k.rod([0, STROP, -0.05], [0, STROP - 0.05, -0.05], 0.16, Z, 24).rod([0, STROP - 0.04, -0.05], [0, 2.92, -0.05], 0.014, Z, 8).rod([0, 2.98, -0.05], [0, 2.8, -0.05], 0.045, Z, 16); for (let i = 0; i < 8; i++) { const a = i * PI / 4, x = Math.cos(a) * 0.52, z = -0.05 + Math.sin(a) * 0.52; k.rod([0, 2.84, -0.05], [x * 0.6, 2.76, -0.05 + (z + 0.05) * 0.6], 0.011, Z, 6).rod([x * 0.6, 2.76, -0.05 + (z + 0.05) * 0.6], [x, 2.86, z], 0.011, Z, 6).rod([x, 2.86, z], [x, 2.875, z], 0.036, Z, 12); sv.rod([x, 2.875, z], [x, 2.98, z], 0.03, 0xffe9c2, 12); }
+    // stoličky okolo stola, sedia na nich ostatní hráči
+    const st = new Builder(), CA = 0x6e1f24, NO = 0x3b1d10; for (const [x, z, a] of STOLICKY) { const s = Math.sin(a), c = Math.cos(a), B = (u, y, w, l, h, d, f) => st.box(x + u * c + w * s, y, z - u * s + w * c, l, h, d, f, a); B(0, 0.42, 0, 0.42, 0.05, 0.42, NO); B(0, 0.465, 0, 0.4, 0.05, 0.4, CA); for (const u of [-1, 1]) { B(u * 0.18, 0.2, -0.18, 0.04, 0.4, 0.04, NO); B(u * 0.18, 0.47, 0.2, 0.04, 0.94, 0.04, NO); } B(0, 0.76, 0.2, 0.33, 0.3, 0.035, CA); B(0, 0.93, 0.2, 0.4, 0.05, 0.045, NO); }
+    const ST = M(st.build(), sten({ roughness: 0.6 })); ST.castShadow = ST.receiveShadow = true;
     M(sv.build(), new THREE.MeshBasicMaterial({ vertexColors: true })); M(k.build(), sten({ roughness: 0.32, metalness: 0.25 })); const B = M(b.build(), sten({ roughness: 0.4 })); B.castShadow = B.receiveShadow = true;
     // nápis nad stredným oknom
     M(new THREE.PlaneGeometry(1.95, 0.27), new THREE.MeshBasicMaterial({ map: obr(1400, 194, napis), transparent: true }), 0, 3.03, SZ - 0.07).rotation.y = PI;
@@ -139,7 +145,7 @@ export class Izba {
   }
   /** žetóny na plátne: kľúč poľa => suma; O = žetóny ostatných hráčov, ležia vedľa mojich */
   zetony(S, O = {}) {
-    for (const I of this.kopy) { this.scena.remove(I); I.dispose(); } this.kopy = []; const Q = new THREE.Object3D(), R = this.zm.map(() => []); for (const [k, eur, dx, dy] of [...Object.entries(S).map((q) => [...q, 0, 0]), ...Object.entries(O).map((q) => [...q, 0.016, 0.014])]) { let z = Math.min(eur, 5000), h = 0; let [x, y] = stred(k); x += dx; y += dy; for (let i = ZETONY.length - 1; i >= 0; i--) for (; z >= ZETONY[i][0]; z -= ZETONY[i][0]) R[i].push([x, VY + 0.005 + 0.0043 * h++, y]); }
+    for (const I of this.kopy) { this.scena.remove(I); I.dispose(); } this.kopy = []; const Q = new THREE.Object3D(), R = this.zm.map(() => []); for (const [k, eur, dx, dy] of [...Object.entries(S).map((q) => [...q, 0, 0]), ...Object.entries(O).map((q) => [...q, 0.016, 0.014])]) { let z = Math.min(eur, 100000), h = 0; let [x, y] = stred(k); x += dx; y += dy; for (let i = ZETONY.length - 1; i >= 0; i--) for (; z >= ZETONY[i][0]; z -= ZETONY[i][0]) R[i].push([x, VY + 0.005 + 0.0043 * h++, y]); }
     R.forEach((L, i) => { if (!L.length) return; const I = new THREE.InstancedMesh(this.zg, this.zm[i], L.length); L.forEach((p, j) => { Q.position.set(...p); Q.rotation.y = j * 1.3; Q.updateMatrix(); I.setMatrixAt(j, Q.matrix); }); I.castShadow = true; I.frustumCulled = false; this.scena.add(I); this.kopy.push(I); });
   }
   zrus() { for (const I of this.kopy) I.dispose(); for (const o of new Set(this.volne)) o.dispose(); this.tien.dispose(); this.scena.clear(); }
