@@ -56,6 +56,7 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   });
   yield; cover(0); yield; cover(1); cover(2); yield; cover(3); yield;
   each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk' || f.c === 'parking_svetly')) fill(f, f.c === 'pitch' && ihr ? '#668539' : LAND[f.c], '#000000'); });
+  g.lineWidth = 0.8; each('landuse', (f) => { if (f.c === 'areal') { fill(f, f.farba, f.maska); g.strokeStyle = f.farba; g.stroke(pathOf(f)); } }); // povrch areálov podľa leteckých snímok
   if (ihr && ihr.length) malujIhriska(g, m, ihr, k);
   const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
   each('waterway', (f) => { if (f.t !== 2 || f.b === 'tunnel') return; const w = f.c === 'river' ? 9 : f.c === 'canal' ? 5 : f.c === 'stream' ? 2.4 : 1.4; line(f, w + 3, '#56682f', '#000000'); line(f, w, '#2f4a4a', '#00ff00'); });
