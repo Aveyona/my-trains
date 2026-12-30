@@ -10,6 +10,7 @@ function get_current_user_id() { return $GLOBALS['JA'] ?? 1; }
 require __DIR__ . '/server-zaklad.php';
 require_once MYTN_DIR . 'includes/vlastnictvo.php';
 require_once MYTN_DIR . 'includes/obchod.php';
+require_once MYTN_DIR . 'includes/admin-obchod.php';
 
 /** wpdb nad skutočnou MariaDB */
 class DBM extends DB {
@@ -128,7 +129,11 @@ $HAKY = array();
 // ---- druh majetku z iného súboru
 $DIEL = array( 1 => 3 ); $HAKY['mytn_obchod_druhy'] = function ( $o ) use ( &$DIEL ) { return $o + array( 'skuska' => array( 'n' => 'Skúška', 'pct' => 25, 'majetok' => function ( $u, $s ) use ( &$DIEL ) { return ( $DIEL[ $u ] ?? 0 ) ? array( array( 'vec' => 'x', 'n' => 'Letisko', 'ks' => $DIEL[ $u ], 'hodnota' => 1000 ) ) : array(); }, 'miesto' => function ( $v, $k, $u ) use ( &$DIEL ) { return ( $DIEL[ $u ] ?? 0 ) + $k > 2 ? 'Plno.' : ''; }, 'presun' => function ( $v, $k, $od, $komu, $s ) use ( &$DIEL ) { $DIEL[ $od ] -= $k; $DIEL[ $komu ] = ( $DIEL[ $komu ] ?? 0 ) + $k; return true; } ) ); };
 nanovo(); $i = ponuka( 1, array( 'druh' => 'skuska', 'vec' => 'x', 'ks' => 3, 'cena' => 3000 ) ); $j = ponuka( 1, array( 'druh' => 'skuska', 'vec' => 'x', 'ks' => 2, 'cena' => 2000, 'komu' => 3 ) );
-over( 'iný druh majetku', array( 'Plno.', 'ok', array( 1 => 1, 3 => 2 ), 'Podiel 50 % Letisko', 'Predávajúci to už nemá.' ), array( prijmi( 3, $i ), prijmi( 3, $j ), $DIEL, jeden( "SELECT popis FROM wp_mytn_obchod WHERE id = $j" ), prijmi( 2, $i ) ) ); $HAKY = array();
+over( 'iný druh majetku', array( 'Plno.', 'ok', array( 1 => 1, 3 => 2 ), 'Podiel 50 % Letisko', 'Predávajúci to už nemá.' ), array( prijmi( 3, $i ), prijmi( 3, $j ), $DIEL, jeden( "SELECT popis FROM wp_mytn_obchod WHERE id = $j" ), prijmi( 2, $i ) ) ); 
+nanovo(); $j = ponuka( 1, array( 'druh' => 'skuska', 'vec' => 'x', 'ks' => 1, 'cena' => 1000 ) ); $r = api( 2, array( 'akcia' => 'prijmi', 'id' => $j, 'cena' => 1000 ) );
+over( 'aj iný druh majetku vráti nové misie', array( true, true ), array( isset( $r['hlavne'] ), isset( $r['misieStanic'] ) || ! function_exists( 'mytn_misie_stanic_cfg' ) ) ); $HAKY = array();
+$P( 1, 3, 500 ); $P( 1, 2, 900 ); $L = mytn_obch_podozrive(); $S = array_map( fn( $q ) => (int) $q->eur + abs( (int) $q->nad ), $L ); $T = $S; rsort( $T );
+over( 'správca: medzi kým ide najviac peňazí', array( true, $T ), array( count( $L ) > 1, $S ) );
 
 // ---- stropy obchodov, platnosť, vypnutie
 nanovo(); $OPT['mytn_obchod_nast'] = array( 'denne' => 1, 'drzat' => 0 ); $h = mytn_obch_vec( 'vozidlo', $d, 1, mytn_obchod_nast() )['hodnota'];
