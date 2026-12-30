@@ -36,6 +36,7 @@ Trať zo zdrojových údajov: `sh tools/stiahni-osm.sh osm && python3 -I tools/t
 |---|---|
 | `src/main.js` | jazda, ovládanie, kamery, údaje na obrazovke, menu |
 | `src/net.js` | koľajová sieť, výhybky, pohyb po koľaji |
+| `src/bana.js` | podzemná banská železnica v Kremnici (600 mm): chodba, lampy, násypka, výťah; koľaje robí `tools/bana.py`, štvorce `bana_*` sa načítajú len v podzemí |
 | `src/world.js`, `src/znacky.js` | koľajnice, trolej, nástupištia, stanice, návestidlá, značky |
 | `src/tiles.js`, `src/paint.js`, `src/land.js`, `src/nature.js` | krajina podľa mapy, stromy, tráva |
 | `src/polia.js`, `assets/polia/` | kde sú naozaj polia a stromy, podľa satelitnej mapy porastu (vytvára `tools/polia.py`) |
