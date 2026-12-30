@@ -174,3 +174,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `zoradenie.mjs`: zoradenie a filtre v depe, poradie podľa každého údaja, elektrické a motorové, moje a prenajaté, zapamätanie po obnovení (`MOBIL=1` telefón).
 - `jednotka-ludia.mjs 660,812`: cestujúci motorových jednotiek zblízka podrobní, ďalej jednoduchší, a počet trojuholníkov. `node tools/skusky/jednotka-ludia.mjs 660`, jednotka asi 20 sekúnd.
 - `listok.php`: cesta s cieľom na kóde servera (cena, platba, pečiatky, strop XP). `php tools/skusky/listok.php`, sekunda. V hre ju skúša `nastup-mapa.mjs cesta`, asi minúta.
+- `chrapanie.mjs`: ukážka chrápania z nočného vlaku ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav]`, pár sekúnd.

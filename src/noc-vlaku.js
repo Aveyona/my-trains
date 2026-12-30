@@ -33,7 +33,7 @@ export class NocVlaku {
   krok(dt) {
     const { h } = this, s = h.miesto.stav(), dnu = !!(s && s.car && !s.von); this.jeNoc = nocVoVlaku(h.hod()); if (!s || !s.lezi) this.zhas = false;
     const p = !dnu || !this.jeNoc ? 1 : this.zhas || this.spi ? 0.1 : 0.45; Vlak.prit = dnu || Math.abs(Vlak.prit - 1) < 0.02 ? Vlak.prit + (p - Vlak.prit) * Math.min(1, dt * 2.5) : 1;
-    if ((this.tCh -= dt) < 0) { this.tCh = 4.2 + Math.random() * 0.8; if (dnu && this.jeNoc) { const d = this.spiaci(); if (d < 7) this.chrap(0.05 / (1 + d * 0.6)); } }
+    if ((this.tCh -= dt) < 0) { this.tCh = 4.2 + Math.random() * 0.8; if (dnu && this.jeNoc) { const d = this.spiaci(); if (d < 7) this.chrap(0.6 / (1 + d * 0.6)); } }
     if ((this.t += dt) < 0.3) return; this.t = 0; const q = this.spi; if (!q) return; if (!this.smie(s) || s.lezi !== q.lezi || h.S.havaria) return this.zobud();
     const c = h.vagon.h.ciel(s.w), st = this.ciel(), e = h.esc, n = c && e(c.nazov); if (this.blizko(c)) return this.zobud(c.vStanici ? `<b>Sprievodca:</b> Vstávajte, sme v stanici ${n}.` : `<b>Sprievodca:</b> Vstávajte, o chvíľu sme v stanici ${n}.`);
     h.volby.ukaz('spanok', { nadpis: 'Spíš', text: `<b>Teraz:</b> Oddychuj, ${st >= 0 ? `sprievodca ťa zobudí pred stanicou ${e(h.meno(st))}` : c ? `sprievodca ťa zobudí pred stanicou ${n}` : 'zobudíš sa sám'}.`, volby: [{ t: 'Zobudiť sa', main: 1, f: () => this.zobud() }] });
