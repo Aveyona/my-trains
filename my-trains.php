@@ -71,6 +71,7 @@ require_once MYTN_DIR . 'includes/tresty.php';
 require_once MYTN_DIR . 'includes/rusnovodici.php';
 require_once MYTN_DIR . 'includes/vycvik.php';
 require_once MYTN_DIR . 'includes/vlastnictvo.php';
+require_once MYTN_DIR . 'includes/vlastnictvo-spat.php'; // vozidlá a banka vo Vlastníctve, vrátenie odobratého majetku
 require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/posun.php'; // odmena za posun v jazde online
 require_once MYTN_DIR . 'includes/spolocne.php';
@@ -129,6 +130,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-obchod.php';
 	require_once MYTN_DIR . 'includes/admin-futbal.php'; // výsledky zápasov
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
+	require_once MYTN_DIR . 'includes/admin-vlastnictvo-kto.php'; // kto čo vlastní, história nákupov, vrátenie späť
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc
 	require_once MYTN_DIR . 'includes/admin-misie.php';
