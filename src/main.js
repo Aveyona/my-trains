@@ -212,6 +212,7 @@ import { nabite } from './fanusikovia-ulohy.js';
 import { maFarmuDvaja, FarmaMisia, farmaZmena } from './farmy-misia.js';
 import { bezPrekazok, obtiaznost } from './obtiaznost.js';
 import { vpredu } from './navod.js';
+import { cielMisie } from './ciel-misie.js';
 import { Bdelost } from './bdelost.js';
 import { dlzka, vCeste } from './zaciatok.js';
 import { menuHtml, klavHtml, Menu, cela, supMoznosti } from './menu.js';
@@ -474,6 +475,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
       }
       if (!I.st) for (const o of net.onEdge.get(p.e) || []) { const d = p.d0 + (o.s - p.from) * p.sign + SPEC.bogie; if (d > -60 && (d >= p.d0 - 60) && (d <= p.d0 + p.len + SPEC.bogie) && !(S.stopped === o.st)) { if (!I.st || d < I.st.d) I.st = { i: o.st, d }; } }
     }
+    { const c = S.online && online && cielMisie(online.cp, { net, I, center, S }); I.ciel = c && c.tu ? { st: c.st, za: !online.cp.hotovo } : null; if (I.ciel && !I.ciel.za) I.st = { i: c.st, d: 0 }; } // v cieli misie sa už ďalšia stanica neukazuje; za = vlak je kúsok za cieľom a ešte nezastavil
     { const o = trat.limit(); if (o && o.v < I.lim) { if (!o.d) I.lim = o.v; else if (o.d < 2500 && (!I.nl || o.d < I.nl.d)) I.nl = { v: o.v, d: o.d }; } } // výluka s pomalou jazdou
     const last = P[P.length - 1]; if (last && !P.open && last.d0 + last.len < 9000) I.end = last.d0 + last.len;
     // zastavenie v stanici
@@ -714,8 +716,8 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   const diesel = new Diesel(scene, S); diesel.huka = () => !!snd.h; let udaje = { v: 0, kv: 0, i1: 0, pipe: 5, cyl: 0, km: 0 };
   const LV = { power: 0, brake: 0, rev: 0 };
   function dash() {
-    const kmh = Math.abs(S.v) * 3.6, st = I.st && net.stations[I.st.i], el = net.edges[S.front.e].el;
-    const D = udaje = { time: clock(), zap: S.riad !== 0, vzd: S.vzd, dir: S.rev > 0 ? 'VPRED' : S.rev < 0 ? 'VZAD' : 'NULA', st: st ? st.name : '', sd: st ? dist(Math.max(0, I.st.d)) : '', nl: I.nl ? 'o ' + dist(I.nl.d) + ': ' + I.nl.v + ' km/h' : '', sw: I.sw ? 'Výhybka o ' + dist(I.sw.d) + ' ' + ['▲ rovno', '► vpravo', '◄ vľavo'][(I.sw.dir + 3) % 3] : '', gr: Math.abs(S.pitch) > 0.0008 ? (S.pitch > 0 ? 'Stúpanie ' : 'Klesanie ') + Math.round(Math.abs(S.pitch) * 1000) + ' ‰' : 'Rovina',
+    const kmh = Math.abs(S.v) * 3.6, st = I.ciel ? net.stations[I.ciel.st] : I.st && net.stations[I.st.i], el = net.edges[S.front.e].el;
+    const D = udaje = { time: clock(), zap: S.riad !== 0, vzd: S.vzd, dir: S.rev > 0 ? 'VPRED' : S.rev < 0 ? 'VZAD' : 'NULA', st: st ? st.name : '', sd: I.ciel ? 'cieľ' : st ? dist(Math.max(0, I.st.d)) : '', nl: I.nl ? 'o ' + dist(I.nl.d) + ': ' + I.nl.v + ' km/h' : '', sw: I.sw ? 'Výhybka o ' + dist(I.sw.d) + ' ' + ['▲ rovno', '► vpravo', '◄ vľavo'][(I.sw.dir + 3) % 3] : '', gr: Math.abs(S.pitch) > 0.0008 ? (S.pitch > 0 ? 'Stúpanie ' : 'Klesanie ') + Math.round(Math.abs(S.pitch) * 1000) + ' ‰' : 'Rovina',
       v: kmh, km: S.dist / 1000, lim: I.lim, over: kmh > I.lim + 3, ciel: I.nl ? I.nl.d : I.st ? Math.max(0, I.st.d) : -1, kv: el && !S.bezN && S.zbv >= 0.98 ? (vlak.H && (net.edges[vlak.H.e] || {}).nap === 4 ? 1.55 - S.tract * 0.12 : 3.05 - S.tract * 0.25) : 0, hv: S.hv, vk: prv.P.vlakkur || 0, osv: S.osv, sed: S.sit >= 0 ? S.sit : cab.dvojity ? cab.sek : S.wz < (cab.os || 0) ? 0 : 1, i1: S.tract * 760, ia: S.tract * (prv.P.radenie === 2 ? 0 : 760), ib: S.tract * (prv.P.radenie === 1 ? 0 : 745), kn: Math.abs(S.F || 0) / 1000, ...(SPEC.electric ? null : diesel.stav), pipe: S.emerg ? 0 : 5 - S.brake * 0.15, cyl: Math.max(S.cyl, (S.pb || 0) * 0.4), power: S.power, brake: S.brake, emerg: S.emerg }; cab.panel(D, Math.max(sky.night, tmaV(cam.position))); prv.obnov();
   }
   const clock = () => { const h = (S.hour + S.t / 3600 + 24) % 24; return String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h * 60 % 60)).padStart(2, '0'); };
@@ -740,7 +742,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   function hud() {
     app.classList.toggle('mt-online', !!S.online); if (dot) dot.krok();
     const kmh = Math.abs(S.v) * 3.6; set('v', String(Math.round(kmh))); set('lim', String(I.lim)); set('nl2', I.nl ? 'o ' + dist(I.nl.d) + ' bude ' + I.nl.v + ' km/h' : ''); K.v.parentNode.classList.toggle('bad', kmh > I.lim + 3);
-    set('st', I.st ? net.stations[I.st.i].name : I.end !== null ? 'Koniec koľaje' : '–'); set('tb', turbo() ? 'Šinkanzen 666' : ''); set('zk', S.zla ? 'Nesprávna koľaj' : napSlovo()); set('kn', I.kn && I.kn.d < 1200 && vlak.vezie ? 'Koniec nástupišťa o ' + dist(I.kn.d) : ''); set('sd', I.st ? dist(Math.max(0, I.st.d)) : I.end !== null ? dist(I.end) : '');
+    set('st', I.ciel ? net.stations[I.ciel.st].name : I.st ? net.stations[I.st.i].name : I.end !== null ? 'Koniec koľaje' : '–'); set('tb', turbo() ? 'Šinkanzen 666' : ''); set('zk', S.zla ? 'Nesprávna koľaj' : napSlovo()); set('kn', I.kn && I.kn.d < 1200 && vlak.vezie ? 'Koniec nástupišťa o ' + dist(I.kn.d) : ''); set('sd', I.ciel ? (I.ciel.za ? 'cieľ je za tebou' : 'cieľ misie') : I.st ? dist(Math.max(0, I.st.d)) : I.end !== null ? dist(I.end) : '');
     set('cas', [clock(), pocasie.popis(), pocasie.slovo()].filter(Boolean).join(' · ')); set('vpred', ai.pred ? (ai.pred.vrak ? 'Havária na trati' : ai.pred.oproti ? 'Oproti ide ' + ai.pred.cislo : 'Pred tebou ' + ai.pred.cislo) + ', ' + dist(ai.pred.d) : ''); K.vpred.classList.toggle('bad', !!ai.pred && (ai.pred.oproti || ai.pred.d < 60 + S.v * S.v * 0.9)); { const q = S.run && navest.text(); const pr = q && q[2] === 'stoj' && S.online && online && online.cp ? online.praca.dovod(online.cp) : ''; set('nav', q ? q[0] + ' o ' + dist(q[1]) + (pr ? ', ' + pr : '') : ''); K.nav.dataset.s = q ? q[2] : ''; }
 set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length - 1]].name : '');
   }
