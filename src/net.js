@@ -2,9 +2,10 @@
 import { nacitajOdhad, doplnOdhad } from './navestidla-odhad.js';
 import { Mriezka } from './mriezka.js';
 import TOCNE from '../assets/tocne.json';
+import { pridajPripojky } from './pripojky.js';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
-export const TOC = 1000000, naTocni = (e) => e >= TOC;
+export const TOC = 1000000, naTocni = (e) => e >= TOC && e < 2000000; // od 2 000 000 sú prípojky vlastných diep (src/pripojky.js)
 /** konce koľají pri jame točne: nie je tam zarážadlo */
 export const OKRAJ = new Set(TOCNE.flatMap((t) => t.k));
 
@@ -71,11 +72,18 @@ export class Net {
       const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), tu: (e.tu || []).map((r) => r.map(F)), v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, hist: !!e.hi, rz: e.rz || 1435, oz: (e.oz || []).map((r) => r.map(F)), nap: this.nap ? this.nap.kod(i) : e.el ? 2 : 0, el: this.nap ? this.nap.kod(i) > 0 : !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
       if (e.a) this.links.set(i * 2, e.a); if (e.b) this.links.set(i * 2 + 1, e.b);
       if (e.st) { const l = []; for (const [k, a] of e.st) { l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
-      for (let k = 1; k < n; k++) { const m = Math.ceil((s[k] - s[k - 1]) / 20); let last = null; for (let t = 0; t <= m; t++) { const c = Math.floor((x[k - 1] + (x[k] - x[k - 1]) * t / m) / this.cell) + ',' + Math.floor((z[k - 1] + (z[k] - z[k - 1]) * t / m) / this.cell); if (c === last) continue; last = c; if (!this.grid.has(c)) this.grid.set(c, []); this.grid.get(c).push([i, k, x[k - 1], z[k - 1], x[k], z[k]]); } }
+      this.doMriezky(E);
     });
     this.pridajTocne();
-    return out;
+    out.push(...pridajPripojky(this)); return out;
   }
+  /** hrana, ktorá v údajoch siete nie je: P = body v metroch, h = výšky rozložené rovnomerne po dĺžke, zv = rýchlosti a prúd */
+  hrana(i, P, h, zv) {
+    const n = P.length, x = Float64Array.from(P, (q) => q[0]), z = Float64Array.from(P, (q) => q[1]), s = new Float64Array(n), c = new Float64Array(n), rd = Math.PI / 180;
+    for (let k = 1; k < n; k++) { const dx = x[k] - x[k - 1], dz = z[k] - z[k - 1], la = this.raw.lat - (z[k] + z[k - 1]) / 2 / this.raw.ky; s[k] = s[k - 1] + Math.hypot(dx, dz); c[k] = c[k - 1] + Math.hypot(dx * (111412.88 * Math.cos(la * rd) - 93.5 * Math.cos(3 * la * rd)) / this.raw.kx, dz); }
+    const E = { i, x, z, s, c, n, h: Float32Array.from(h), len: s[n - 1], br: [], sp: [], tu: [], v: [[0, 40]], main: 0, hist: false, rz: 1435, oz: [], nap: 0, el: false, ...zv }; this.edges[i] = E; this.list.push(E); this.doMriezky(E); return E;
+  }
+  doMriezky({ i, n, x, z, s }) { for (let k = 1; k < n; k++) { const m = Math.ceil((s[k] - s[k - 1]) / 20); let last = null; for (let t = 0; t <= m; t++) { const c = Math.floor((x[k - 1] + (x[k] - x[k - 1]) * t / m) / this.cell) + ',' + Math.floor((z[k - 1] + (z[k] - z[k - 1]) * t / m) / this.cell); if (c === last) continue; last = c; if (!this.grid.has(c)) this.grid.set(c, []); this.grid.get(c).push([i, k, x[k - 1], z[k - 1], x[k], z[k]]); } } }
 
   /** postaví mosty točien, ktorých koľaje sú už načítané */
   pridajTocne() {

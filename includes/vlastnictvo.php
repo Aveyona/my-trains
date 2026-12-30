@@ -198,6 +198,8 @@ function mytn_vlast_kusy() {
 		'sypka' => array( 'karta' => 'sypky', 'zal' => 'Sýpky', 'n' => 'Sýpka', 'naj' => 'sýpku', 'pr' => 'mytn_syp_prehlad', 'k' => 'st', 'co' => null ),
 		'bana'  => array( 'karta' => 'bane', 'zal' => 'Bane', 'n' => 'Baňa', 'naj' => 'baňu', 'pr' => 'mytn_ban_prehlad', 'k' => 'bana', 'co' => defined( 'MYTN_BANE' ) ? MYTN_BANE : array() ),
 		'priemysel' => array( 'karta' => 'priemysel', 'zal' => 'Priemysel', 'n' => 'Podnik', 'naj' => 'podnik', 'pr' => 'mytn_prm_prehlad', 'k' => 'podnik', 'co' => function_exists( 'mytn_prm_miesta' ) ? mytn_prm_miesta() : array() ),
+		'letisko' => array( 'karta' => 'letiska', 'zal' => 'Letiská', 'n' => 'Letisko', 'naj' => 'letisko', 'pr' => 'mytn_let_prehlad', 'k' => 'letisko', 'co' => defined( 'MYTN_LETISKA' ) ? MYTN_LETISKA : array() ),
+		'stadion' => array( 'karta' => 'stadiony', 'zal' => 'Štadióny', 'n' => 'Štadión', 'naj' => 'štadión', 'pr' => 'mytn_sta_prehlad', 'k' => 'stadion', 'co' => defined( 'MYTN_STADIONY' ) ? array_map( fn( $q ) => array( 'n' => $q['n'] . ', ' . $q['m'] ) + $q, MYTN_STADIONY ) : array() ),
 		'farma' => array( 'karta' => 'farmy', 'zal' => 'Farmy', 'n' => 'Farma', 'naj' => 'farmu', 'pr' => 'mytn_far_prehlad', 'k' => 'farma', 'co' => defined( 'MYTN_FARMY' ) ? MYTN_FARMY : array() ),
 	);
 }
@@ -222,10 +224,16 @@ function mytn_vlast_kus_urob( $in, $co, $nahrada ) {
 	if ( 'priemysel' === $typ ) {
 		return 'prevod' === $co ? array( mytn_prm_admin_prevod( $st, $od, $komu ), 0 ) : mytn_prm_admin_odober( $st, $od, $nahrada );
 	}
-	if ( 'prevod' === $co ) {
-		return array( 'farma' === $typ ? mytn_far_admin_prevod( $st, $od, $komu ) : ( 'bana' === $typ ? mytn_ban_admin_prevod( $st, $komu ) : mytn_syp_admin_prevod( $st, $komu ) ), 0 );
+	if ( 'letisko' === $typ ) {
+		return 'prevod' === $co ? array( mytn_let_admin_prevod( $st, $od, $komu ), 0 ) : mytn_let_admin_odober( $st, $od, $nahrada );
 	}
-	return 'farma' === $typ ? mytn_far_admin_odober( $st, $od, $nahrada ) : ( 'bana' === $typ ? mytn_ban_admin_odober( $st, $nahrada ) : mytn_syp_admin_odober( $st, $nahrada ) );
+	if ( 'stadion' === $typ ) {
+		return 'prevod' === $co ? array( mytn_sta_admin_prevod( $st, $od, $komu ), 0 ) : mytn_sta_admin_odober( $st, $od, $nahrada );
+	}
+	if ( 'prevod' === $co ) {
+		return array( 'farma' === $typ ? mytn_far_admin_prevod( $st, $od, $komu ) : ( 'bana' === $typ ? mytn_ban_admin_prevod( $st, $od, $komu ) : mytn_syp_admin_prevod( $st, $od, $komu ) ), 0 );
+	}
+	return 'farma' === $typ ? mytn_far_admin_odober( $st, $od, $nahrada ) : ( 'bana' === $typ ? mytn_ban_admin_odober( $st, $od, $nahrada ) : mytn_syp_admin_odober( $st, $od, $nahrada ) );
 }
 
 /** Ceny posledných $ks percent hráča v stanici, tých, na ktoré siahne zásah. */
@@ -258,18 +266,18 @@ function mytn_vlast_pod_plan( $in ) {
 		$C = $in['ks'] > 0 ? mytn_vlast_pod_ceny( $in['st'], $in['hrac'], $in['ks'] ) : array();
 	}
 	if ( ! $C || ( ! $kus && count( $C ) < $in['ks'] ) ) {
-		return $zle( $kus ? 'Túto ' . $kus['naj'] . ' už hráč nemá.' : 'Toľko percent tejto stanice hráč nemá.' );
+		return $zle( $kus ? ( array( 'priemysel' => 'Tento ', 'stadion' => 'Tento ', 'letisko' => 'Toto ' )[ $in['typ'] ] ?? 'Túto ' ) . $kus['naj'] . ' už hráč nemá.' : 'Toľko percent tejto stanice hráč nemá.' );
 	}
 	if ( '' === $in['text'] ) {
 		return $zle( 'Napíš dôvod, hráč ho uvidí v hre.' );
 	}
 	$p = $kus ? $kus['naj'] . ( $s->n === $s->kde ? ' v stanici ' : ' ' ) . $s->m : 'podiel ' . $in['ks'] . ' % stanice ' . $in['st'];
-	if ( 'prevod' === $in['co'] && in_array( $in['typ'], array( 'farma', 'priemysel' ), true ) && mytn_vlast_kus( $in['typ'], $in['st'], $in['komu'] ) ) {
-		return $zle( 'farma' === $in['typ'] ? 'Tento hráč už takú farmu má.' : 'Tento hráč už taký podnik má.' ); // tú istú farmu aj podnik môže mať viac hráčov, ale každý len raz
+	if ( 'prevod' === $in['co'] && $kus && mytn_vlast_kus( $in['typ'], $in['st'], $in['komu'] ) ) {
+		return $zle( 'Tento hráč už ' . ( array( 'letisko' => 'toto letisko', 'stadion' => 'tento štadión', 'priemysel' => 'taký podnik', 'farma' => 'takú farmu' )[ $in['typ'] ] ?? 'túto ' . $kus['naj'] ) . ' má.' ); // to isté môže mať viac hráčov, ale každý len raz
 	}
 	if ( 'prevod' === $in['co'] ) {
 		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )
-			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol ' . ( $kus ? 'tvoju ' : 'tvoj ' ) . $p . ' na iného hráča.', 'komu' => 'Správca ti dal ' . $p . '. Nájdeš ' . ( $kus ? 'ju' : 'ho' ) . ' v Mojom biznise.' );
+			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol ' . ( $kus ? ( array( 'priemysel' => 'tvoj ', 'stadion' => 'tvoj ', 'letisko' => 'tvoje ' )[ $in['typ'] ] ?? 'tvoju ' ) : 'tvoj ' ) . $p . ' na iného hráča.', 'komu' => 'Správca ti dal ' . $p . '. Nájdeš ' . ( $kus && ! in_array( $in['typ'], array( 'priemysel', 'letisko', 'stadion' ), true ) ? 'ju' : 'ho' ) . ' v Mojom biznise.' );
 	}
 	$e = 'vsetko' === $in['vrat'] ? array_sum( $C ) : 0;
 	return array( 'co' => 'odober', 'eur' => $e, 'od' => 'Správca ti odobral ' . $p . '.' . ( $e ? ' Na účet sa ti vrátilo ' . mytn_rv_eur( $e ) . '.' : '' ), 'komu' => '' );

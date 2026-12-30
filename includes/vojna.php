@@ -72,7 +72,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 		}
 	}
 	if ( $m ) {
-		$o[] = array( 'st' => MYTN_PANCIER_ST, 'n' => 'Vojenské misie s Hurbanom', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => null );
+		$o[] = array( 'st' => MYTN_PANCIER_ST, 'n' => 'Vojenské misie s Hurbanom', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => null );
 	}
 	return $o;
 } );

@@ -26,10 +26,16 @@ const cislo = (e) => { if (BEZ_NAVESTI[e]) return BEZ_NAVESTI[e]; for (const n o
 const naSlede = (u, kon) => { if (!u) return ['', 1e9]; const n = u.length / 2 - 1; let l = 0; for (let j = 0; j < n && l < HLADAJ; j++) { const k = kon ? n - 1 - j : j, c = cislo(u[2 + 2 * k] >> 1); if (c) return [c, l]; l += u[3 + 2 * k] * (j ? 1 : 0.5); } return ['', 1e9]; };
 /** koľaj, pri ktorej vlak T stojí vo svojej i-tej zastávke; '' = nevie sa */
 export function kolajZastavky(T, i) {
-  const X = h.trate(), R = X && X.t[T.id % 10000]; if (!R) return ''; const od = X.u[R[i]], pr = i ? X.u[R[i - 1]] : null, e = od ? od[2] >> 1 : pr ? pr[pr.length - 2] >> 1 : -1, z = h.zmena(T.id);
+  const X = h && h.trate(), R = X && X.t[T.id % 10000]; if (!R) return ''; const od = X.u[R[i]], pr = i ? X.u[R[i - 1]] : null, e = od ? od[2] >> 1 : pr ? pr[pr.length - 2] >> 1 : -1, z = h.zmena(T.id);
   if (z && z.povodne.some((q) => q[0] === e)) { for (const q of z.nove) { const c = cislo(q[0]); if (c) return c; } return ''; } // výpravca ho poslal inam
   const a = naSlede(od, 0), b = naSlede(pr, 1); return a[1] <= b[1] ? a[0] : b[0];
 }
+/** nová koľaj, keď výpravca poslal vlak na inú, než mal; inak '' */
+export function zmenaKolaje(T, i) { const X = h && h.trate(), R = X && X.t[T.id % 10000], z = R && h.zmena(T.id), od = z && X.u[R[i]], e = od ? od[2] >> 1 : -1; if (!z || !z.povodne.some((q) => q[0] === e)) return ''; const n = kolajZastavky(T, i); return n && n !== naSlede(od, 0)[0] ? n : ''; }
+/** koľaj, na ktorej hrane vlak hráča stojí; '' = nevie sa */
+export const kolajHrany = (e) => (h ? cislo(e) : '');
+/** čas z poriadku tak, ako ho ukazuje tabuľa */
+export const casTabule = (ms) => hm(ms, posun(Date.now()));
 // ---------------------------------------------------------------- riadky tabule
 /** najbližšie vlaky s cestujúcimi: [{ cas podľa poriadku, vlak, kam = konečná alebo odkiaľ ide, kol, m = meškanie v minútach }] */
 export function vlakyStanice(st, typ, kolko, now = Date.now()) {

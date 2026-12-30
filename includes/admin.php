@@ -39,6 +39,7 @@ function mytn_admin_page() {
 		<?php mytn_uvitanie_form(); ?>
 		<?php mytn_riadenie_form(); ?>
 		<?php mytn_dlha_form(); ?>
+		<?php mytn_zmena_form(); ?>
 		<?php mytn_vycvik_form(); ?>
 		<?php mytn_sutaz_form(); ?>
 		<?php function_exists( 'mytn_tester_form' ) && mytn_tester_form(); ?>
