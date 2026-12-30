@@ -37,6 +37,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `odmeny.mjs` a `odmeny.php`: sedí odmena v ponuke s odmenou zo servera? `node tools/skusky/odmeny.mjs | php tools/skusky/odmeny.php`, pár sekúnd.
 - `tresty.php`: pokuty, XP, trestné body, pozastavený preukaz a mazanie bodov na kóde servera. `php tools/skusky/tresty.php`, pár sekúnd. Základ (`server-zaklad.php`) má spoločný s `misie-server.php`.
 - `rusnovodici.mjs`: obrázky stránky Rušňovodiči z administrácie a skúška okna Preukaz rušňovodiča v hre. `node tools/skusky/rusnovodici.mjs /tmp/obr`, minúta; `HRA=0` len stránka správcu (`rusnovodici-strana.php`).
+- `tester.php`: skúšobné účty a prihlásenie kľúčom: bez kľúča je vstup vypnutý, kľúč nepustí iný účet ani účet s právami, obmedzenie pokusov, vynulovanie, rebríček bez testerov. `php tools/skusky/tester.php`, pár sekúnd.
 - `rusnovodici.php`: žiadosť o vrátenie preukazu, priepustka, výnimka, zákaz jazdy online s varovaním, nehoda pri posune, pokuta a odmena od správcu. `php tools/skusky/rusnovodici.php`, pár sekúnd.
 - `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`.
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
@@ -54,7 +55,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `narocna.mjs 350 /tmp/obr medzernik`: skutočné stlačenia klávesnice a myši: čo potvrdí bdelosť, čo nie, rýchlobrzda, písanie do poľa, zamknuté riadenie premávky a pripravený rušeň vo voľnej jazde.
 - `riadenie.php`: server pustí riadiť premávku len hráča s dosť XP alebo správcu, zásah iného nezapíše.
 - `narocna.mjs 350 /tmp/obr variacie`: variácie misií (`src/variacie.js`), 40 prijatí po sebe, či sa tá istá nezopakuje. `misie-admin.mjs /tmp/admin.png`: úprava variácií v administrácii. Údaje a odmeny kontroluje `kroky.php`.
-- `narocna.mjs 363 /tmp/obr nakladka`: nakládka a vykládka po častiach vrátane príchodu stroja; `skok` je najväčší posun stroja za 0,1 s, `cakanie` sekundy, kým vlak čaká na stroj.
+- `narocna.mjs 363 /tmp/obr nakladka`: nakládka a vykládka po častiach vrátane príchodu stroja; `skok` je najväčší posun stroja za 0,1 s (má byť pod 1,5 m), `novy` je, ako ďaleko od ostatných sa objavil ďalší stroj (aspoň 100 m), `cakanie` sekundy, kým vlak čaká na stroj.
 - `CAST=0/3 node tools/skusky/narocna.mjs 363 /tmp/obr stroje`: na skutočných miestach nakládky overí, či má stroj vedľa vlaku koľaj. Tri časti (0/3, 1/3, 2/3) môžu bežať naraz, viac nie, spolu pár minút. S `VYCHOD=1` ide vlak opačným smerom. Stanice bez koľaje patria do `BEZ` v `src/miesta-nakladky.js`.
 - `MIESTA=Dobšiná,Jasov node tools/skusky/narocna.mjs 363 /tmp/obr zaciatok`: skutočný začiatok misie, vlak sa sám postaví k nakladacej koľaji (`src/miesto-vlaku.js`).
 - `narocna.mjs 350 /tmp/obr zver`: nočné zvieratá pri trati na štyroch miestach, prechod cez koľaj s húkaním, bez neho a v ľahkej obtiažnosti (`pozor` 1 = zatrúb, 2 = uteká, za ním metre pred vlakom) a obraz z kabíny s očami v reflektore. Asi minúta.
