@@ -148,7 +148,7 @@ export class VoVlaku {
   /** zobudí ho, hlavu zdvihne; vo vlaku automatiky v okolí je sieť spoločná, preto len vo vlaku, v ktorom hráč je */
   zobud(k) { if (!this.od) return; const p = this.pov.attributes.pa, a = k ? this.lu.od[k - 1] : 0, b = this.lu.od[k], w = p.getW(b - 1); let n = w; while ((n * 0.731) % 1 < 0.7) n += 0.1; for (let i = a; i < b; i++) if (p.getW(i) > 0.5) p.setW(i, n); p.addUpdateRange(a * 4, (b - a) * 4); p.needsUpdate = true; }
   /** rozhovor s k-tym cestujúcim (src/rozhovory.js); sam = začal ho on */
-  rozprava(k, stav, sam) { const K = this.K, vz = this.lu.vz[k], spal = stav === 'sedi' && this.spi(k); if (spal && sam) return false; if (spal) this.zobud(k); if (this.rozhovory && vz) return this.rozhovory.zacni({ W: this.W, k, vz, co: stav === 'sedi' ? vz.co : null, kluc: `${K.host ? K.host.cislo : 'moj'}:${K.i ?? K.sek}:${k}`, stav, host: K.host, sam, spal }); this.povedz(this.veta(stav)); return true; }
+  rozprava(k, stav, sam) { const K = this.K, vz = this.lu.vz[k], spal = stav === 'sedi' && this.spi(k); if (spal && sam) return false; if (spal) this.zobud(k); if (this.stali && !sam && stav === 'sedi' && this.stali.oslov(this.W, k)) return true; if (this.rozhovory && vz) return this.rozhovory.zacni({ W: this.W, k, vz, co: stav === 'sedi' ? vz.co : null, kluc: `${K.host ? K.host.cislo : 'moj'}:${K.i ?? K.sek}:${k}`, stav, host: K.host, sam, spal }); this.povedz(this.veta(stav)); return true; }
   /** kde je k-ty cestujúci: [x, z] alebo null, keď už odišiel */
   kdeJe(W, k) { if (this.W !== W || !this.obs.has(k)) return null; const q = this.L.find((e) => e.k === k); if (q) return q.p.G.visible && !q.koniec ? [q.x, q.z] : null; const s = this.lu.sedia[k]; return s && [s.x, s.z]; }
   veta(n) {

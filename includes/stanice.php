@@ -46,6 +46,10 @@ function mytn_db_install() {
 	mytn_statistika_install();
 	mytn_peniaze_install();
 	mytn_vlast_install();
+	mytn_herna_install();
+	mytn_chyby_install();
+	mytn_oznamy_install();
+	mytn_akcie_install();
 	mytn_push_naplanuj();
 }
 

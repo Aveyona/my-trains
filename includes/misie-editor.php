@@ -391,7 +391,7 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 	if ( mytn_profil( $uid )['uroven'] < $m['uroven'] ) {
 		return $zl( 'Táto misia je od úrovne ' . $m['uroven'] . '.' );
 	}
-	$pre = mytn_karci_preco( $uid, $id );
+	$pre = function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : '';
 	if ( $pre ) {
 		return $zl( $pre );
 	}
@@ -422,7 +422,7 @@ function mytn_misie_cfg() {
 	$h = mytn_hlavne_hotove( get_current_user_id() );
 	$l = array();
 	foreach ( $o['hlavne'] as $k => $m ) {
-		if ( ! empty( $m['zap'] ) && '' === mytn_karci_preco( get_current_user_id(), (string) $k ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
+		if ( ! empty( $m['zap'] ) && ( ! function_exists( 'mytn_karci_preco' ) || '' === mytn_karci_preco( get_current_user_id(), (string) $k ) ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
 			$l[] = array( 'id' => (string) $k ) + $m;
 		}
 	}
