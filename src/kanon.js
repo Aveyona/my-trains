@@ -57,7 +57,9 @@ export class Kanon {
     addEventListener('keyup', (e) => { this.klav.delete(e.code); }, true); addEventListener('blur', () => this.klav.clear());
   }
   /** vlak, v ktorom hráč je: { V, id ('ja' alebo 'h12'), cudzi } */
-  kde() { const { S } = this.h, k = S.vezie && String(S.vezie.k || ''); if (k) { const m = /^h(\d+)$/.exec(k), g = m && this.h.online() && this.h.online().duchovia.get(+m[1]); return g ? { V: g.V, id: k, cudzi: +m[1] } : null; } return S.sleduj ? null : { V: this.h.vlak(), id: 'ja', cudzi: 0 }; }
+  kde() { const { S } = this.h, k = S.vezie && String(S.vezie.k || ''); if (k) { const m = /^h(\d+)$/.exec(k), g = m && this.duch(+m[1]); return g ? { V: g.V, id: k, cudzi: +m[1] } : null; } return S.sleduj ? null : { V: this.h.vlak(), id: 'ja', cudzi: 0 }; }
+  /** vlak iného hráča; ktorý hráč práve pozerá, ten je postavený z jeho vlastného vlaku a medzi ostatnými chýba */
+  duch(id) { const on = this.h.online(); return this.h.S.sleduj === id ? { V: this.h.vlak() } : on && on.duchovia.get(id); }
   zbrane(V) { return V.voz.map((v, i) => (v.zbr ? { v, d: i + 1, z: v.zbr, D: druhZ(v.zbr) } : null)).filter(Boolean); }
   /** čas medzi výstrelmi v sekundách */
   pauza() { const s = this.h.stav(); return (s && s.pauza) || 4; }
@@ -89,7 +91,7 @@ export class Kanon {
   }
   /** záblesk, dym, spätný ráz a zvuk */
   vypal(w, P, D, dnu) {
-    w.z.stav.spat = w.D.spat; const r = w.D === DRUHY.delo ? 1.5 : 1; this.ob.blesk(V3.copy(P).addScaledVector(D, 0.5 * r), 2.6 * r); for (let i = 0; i < (DOTYK ? 3 : 7); i++) this.ob.daj(V3.copy(P).addScaledVector(D, i * 0.45 * r), V1.copy(D).multiplyScalar(9 - i).add(V2.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5)), 1.6 + Math.random() * 1.4, 0.5, 0.5, 2.6 * r, i % 2 ? 0xd9d6cf : 0xb5b1a8);
+    w.z.stav.spat = w.D.spat; const r = w.D === DRUHY.delo ? 1.5 : 1; this.ob.blesk(V3.copy(P).addScaledVector(D, 0.5 * r), dnu ? 1.1 * this.fov / 38 : 2.6 * r); /* strelca záblesk nesmie oslepiť */ for (let i = 0; i < (DOTYK ? 3 : 7); i++) this.ob.daj(V3.copy(P).addScaledVector(D, i * 0.45 * r), V1.copy(D).multiplyScalar(9 - i).add(V2.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5)), 1.6 + Math.random() * 1.4, 0.5, 0.5, 2.6 * r, i % 2 ? 0xd9d6cf : 0xb5b1a8);
     const c = this.h.cam, o = V1.copy(P).sub(c.position), d = o.length(); o.applyQuaternion(Q1.copy(c.quaternion).invert()); if (this.h.snd.vystrel) this.h.snd.vystrel({ d: dnu ? 2 : d, smer: d > 1 ? med(o.x / d, -1, 1) : 0, vpred: d > 1 ? med(-o.z / d, -1, 1) : 0.5, dnu, sila: w.D.sila }); if (dnu) this.tras = 0.35;
   }
   strela(P, D, d, o) { if (!this.svet) { this.svet = new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false }); this.tvar = new THREE.CylinderGeometry(0.035, 0.035, 5, 6).rotateX(Math.PI / 2); } const m = new THREE.Mesh(this.tvar, this.svet); m.position.copy(P); m.quaternion.setFromUnitVectors(V1.set(0, 0, 1), D); m.frustumCulled = false; this.h.scene.add(m); return { m, p: P.clone(), v: D.clone().multiplyScalar(d.v), t: 0, D: d, ...o }; }
@@ -128,7 +130,7 @@ export class Kanon {
 
   /** výstrel iného hráča zo zosúladenia: h = hráč, ktorého vlak strieľal, ka = { t, vek, kto, d, a, z } */
   zoServera(id, ka) {
-    if (!ka || this.videne.get(id) === ka.t) return; this.videne.set(id, ka.t); if (ka.kto === this.h.ja()) return; const on = this.h.online(), g = id === this.h.ja() ? { V: this.h.vlak() } : on && on.duchovia.get(id), v = g && g.V.voz[ka.d - 1]; if (!v || !v.zbr) return; const w = { v, z: v.zbr, d: ka.d, D: druhZ(v.zbr) };
+    if (!ka || this.videne.get(id) === ka.t) return; this.videne.set(id, ka.t); if (ka.kto === this.h.ja()) return; const g = id === this.h.ja() ? { V: this.h.vlak() } : this.duch(id), v = g && g.V.voz[ka.d - 1]; if (!v || !v.zbr) return; const w = { v, z: v.zbr, d: ka.d, D: druhZ(v.zbr) };
     w.z.stav.a = ka.a; w.z.stav.z = ka.z; w.z.nastav(); const P = new THREE.Vector3(), D = new THREE.Vector3(); this.ustie(w.z, P, D); if (P.distanceTo(this.h.cam.position) > 4000) return; this.ziv = this.ziv || new Set(); this.ziv.add(w.z); this.vypal(w, P, D, false); this.S.push(this.strela(P, D, w.D, { moja: false, od: id === this.h.ja() ? 'ja' : 'h' + id })); if (id === this.h.ja()) this.h.nastavNaboje(null);
   }
   /** správy medzi strelcom a rušňovodičom */
