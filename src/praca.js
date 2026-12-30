@@ -115,7 +115,7 @@ export class Praca {
   /** panel pri nakládke a vykládke: čo má rušňovodič urobiť práve teraz, koľko je vo vozňoch a prečo svieti Stoj */
   poCastiach(p) {
     const u = p.us, vy = p.typ === 'vykladka', N = this.h.vlak.nakladne, d = u && u.m ? this.pris.kolko(u.m) : 0, od = u ? Math.round(u.i * N.length / u.n) : 0, po = u ? Math.round((u.i + 1) * N.length / u.n) : N.length, k = u ? this.podiel(p) : Math.min(1, p.g / cas(p)), i = Math.min(po, od + 1 + Math.floor(k * (po - od)));
-    const q = navod(this.h.S, d, `${vy ? 'vykladá' : 'nakladá'} sa vozeň ${i} z ${N.length}`, dotyk), kl = this.h.klText || ((x) => x);
+    const q = navod(this.h.S, d, `${vy ? 'vykladá' : 'nakladá'} sa vozeň ${i} z ${N.length}${i < N.length ? `, potom ešte ${N.length - i}` : ', posledný'}`, dotyk), kl = this.h.klText || ((x) => x);
     return `<div class="boc${q.zle ? ' zle' : ''}"><b>${PRACE[p.typ].n}</b><span class="teraz">${kl(q.t)}</span><i class="nv">${N.map((w, i) => `<u${i >= od && i < po ? ' class="on"' : ''}><s style="height:${Math.round((w.nal || 0) * 100)}%"></s></u>`).join('')}</i><small>${vy ? 'Misia sa skončí po vyložení všetkých vozňov.' : 'Na návestidle je Stoj. Zelená príde po naložení všetkých vozňov.'}</small></div>`;
   }
   /** prečo je na návestidle Stoj, krátko k údaju o návestidle */

@@ -13,8 +13,8 @@ export function navod(S, d, voz, dotyk) {
   if (v <= 0.05 && Math.sign(S.rev) !== sm) return { t: `Prepni smer ${vzad ? 'dozadu' : 'dopredu'}${K(' (R)', ' tlačidlom Smer')}, treba ${vzad ? 'cúvnuť' : 'popotiahnuť'} o ${m} m.` };
   if (S.emerg) return { t: `Povoľ rýchlobrzdu${K(' (X)', ' jej tlačidlom')}.` };
   if (k > naj + 2) return { t: `Spomaľ na ${naj} km/h: ${brzdi}, ${os}.`, zle: 1 };
-  if (v > 0.3 && m < v * 3 + v * v / 0.5) return { t: `Zastav: ${brzdi}, ${os}.` };
-  if (S.brake > 0.5) return { t: `Uvoľni brzdu${K(' stláčaním (W)', ' pákou Brzda')}, ${os}.` };
+  if (v > 0.3 && m < v * 3 + v * v / 0.5) return { t: `Uber ťah a začni brzdiť${K(': stláčaj (S)', ' pákou Brzda')}, ${os}.` };
+  if (S.brake > 0.5) return { t: `Stiahni brzdu úplne dole${K(': stláčaj (W)', '')}, ${vzad ? 'cúvnuť' : 'popotiahnuť'} treba ešte ${m} m.` };
   if (v < 0.3 && S.power < 10) return { t: S.power ? `Pridávaj ťah${K(' (W)', ' pákou Ťah')}, kým sa vlak nepohne ${vzad ? 'dozadu' : 'dopredu'}.` : `Pridaj ťah${K(' (W)', ' pákou Ťah')} a ${vzad ? 'cúvni' : 'popotiahni'}, ${os}.` };
   return { t: `${vzad ? 'Cúvaj' : 'Choď'} pomaly, najviac ${naj} km/h, ${os}.` };
 }
