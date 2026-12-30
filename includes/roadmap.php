@@ -66,6 +66,8 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.548.0', '30. 12. 2026', 'Piesok sa zapína aj klávesom Y alebo Z, po kliku hra napíše polohu a zásobu, sypanie počuť a zvonku vidno. Záver a Prietok sú kontrolky brzdy a začali svietiť.' ),
+		array( '0.547.0', '30. 12. 2026', 'Nakladá a vykladá sa len na skutočných miestach. Panel misie v riadku Teraz píše, čo treba práve urobiť. Meškanie sa pri nakládke nepočíta, najviac 15 minút. Prevzatý vlak na dlhej trase má vyššiu odmenu. Poruchy už nie sú doplnkovou misiou.' ),
 		array( '0.546.0', '30. 12. 2026', 'Krajšie nočné svetlá rušňov: mäkký lúč bez ostrého kruhu, farba podľa druhu rušňa, červené svetlá na konci vlaku.' ),
 		array( '0.545.0', '30. 12. 2026', 'Pri spúšťaní rušňa je v každom kroku napísané, čo urobiť, kde to v kabíne je a prečo. Keď niečo nejde, hra povie dôvod.' ),
 		array( '0.544.0', '30. 12. 2026', 'Návod pri nakládke presnejšie píše o brzde a koľko vozňov ešte ostáva.' ),
