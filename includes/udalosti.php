@@ -40,6 +40,30 @@ const MYTN_UDALOSTI = array(
 	'balik'     => array( 90, 250, 20, 28 ),
 	'lekar'     => array( 70, 200, 15, 45 ),
 	'plynulo'   => array( 80, 200, 20, 20 ),
+	// bočné misie cez vysielačku, src/radio-misie.js
+	'koncove'   => array( 60, 150, 15, 10 ),
+	'burka'     => array( 90, 250, 20, 90 ),
+	'zavory'    => array( 70, 200, 15, 8 ),
+	'rychlik'   => array( 80, 250, 20, 45 ),
+	'kolega'    => array( 80, 200, 20, 20 ),
+	'signal'    => array( 60, 150, 15, 60 ),
+	'bezradia'  => array( 90, 250, 20, 8 ),
+	'pes'       => array( 70, 150, 15, 12 ),
+	'foto'      => array( 60, 150, 15, 15 ),
+	'klud'      => array( 70, 200, 15, 80 ),
+);
+/** misie cez vysielačku => array( smie sa splniť počas jazdy, zdržia vlak ); zdržanie sa neráta ako meškanie, rovnako ako bezc v src/udalosti.js */
+const MYTN_RADIO_MISIE = array(
+	'koncove'  => array( 1, 0 ),
+	'burka'    => array( 1, 1 ),
+	'zavory'   => array( 1, 0 ),
+	'rychlik'  => array( 0, 1 ),
+	'kolega'   => array( 0, 1 ),
+	'signal'   => array( 1, 0 ),
+	'bezradia' => array( 1, 0 ),
+	'pes'      => array( 1, 1 ),
+	'foto'     => array( 1, 1 ),
+	'klud'     => array( 1, 1 ),
 );
 const MYTN_UDALOST_ODSTUP = 180; // sekúnd medzi dvoma odmenami
 
@@ -73,7 +97,8 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 	$h  = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$d  = $h ? json_decode( $h->data, true ) : null;
 	$st = mytn_stanice_siet();
-	if ( ! $d || $now - (int) $h->cas > 40000 || abs( (float) $d['v'] ) > 15 || ( (int) $s['st'] >= 0 && ( ! isset( $st[ (int) $s['st'] ] ) || ! mytn_pri_stanici( $uid, $st[ (int) $s['st'] ], $now ) ) ) ) {
+	$rad = MYTN_RADIO_MISIE[ $typ ] ?? null;
+	if ( ! $d || $now - (int) $h->cas > 40000 || ( abs( (float) $d['v'] ) > 15 && empty( $rad[0] ) ) || ( (int) $s['st'] >= 0 && ( ! isset( $st[ (int) $s['st'] ] ) || ! mytn_pri_stanici( $uid, $st[ (int) $s['st'] ], $now ) ) ) ) {
 		return new WP_Error( 'udalost', 'Vlak nestojí na mieste udalosti.', array( 'status' => 409 ) );
 	}
 	if ( ! update_user_meta( $uid, 'mytn_udalost', wp_json_encode( array( 'typ' => '', 't' => 0, 'st' => -1, 'odm' => $t ) ), get_user_meta( $uid, 'mytn_udalost', true ) ) ) {
@@ -84,9 +109,9 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 	}
 	$k = empty( $in['bonus'] ) ? 1 : 1.4;
 	$r = array( 'xp' => (int) round( $o[0] * $k ), 'peniaze' => (int) round( $o[1] * $k ), 'body' => (int) round( $o[2] * $k ) );
-	mytn_pripis( $uid, $r['xp'], $r['peniaze'], 0, false, isset( MYTN_BOCNE[ $typ ] ) || $o[4] ? 'bocna' : 'udalost', false, $r['body'] );
+	mytn_pripis( $uid, $r['xp'], $r['peniaze'], 0, false, isset( MYTN_BOCNE[ $typ ] ) || $rad || $o[4] ? 'bocna' : 'udalost', false, $r['body'] );
 	mytn_pripis( $uid, 0, 0, 0, false, $o[4] ? 'u_vlastna' : 'u_' . $typ, false );
-	if ( ! in_array( $typ, array( 'presne', 'plynulo' ), true ) ) {
+	if ( ! in_array( $typ, array( 'presne', 'plynulo' ), true ) && ! ( $rad && ! $rad[1] ) ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB -- zdržanie pri zásahu nie je meškanie
 	}
 	return $r + array( 'profil' => mytn_profil( $uid ) );
