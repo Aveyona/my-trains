@@ -156,7 +156,7 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Zvonkohra je v tónine húkačky daného radu. Celý zvuk je vymyslený, nie podľa nahrávky, len húkačka je tá z hry.
 
 ## Parný rušeň 320.2 a kanón (src/para.js, src/delo.js, čaká na vypočutie majiteľom)
-- Rušeň pozná podľa id 3202 (`para` v src/hlasy.js), výfuky idú z rýchlosti: 4 na otáčku, koleso 1 040 mm. Ak `snd.update` dostane `dist: S.dist`, sedia presne s kolesom. `snd.para.posl` je čas posledného naplánovaného výfuku (na dym).
+- Rušeň pozná podľa id 3202 (`para` v src/hlasy.js), výfuky idú z rýchlosti: 4 na otáčku, koleso 1 040 mm. Ak `snd.update` dostane `uhol: S.wheel`, sedia s kolesom aj s oblakmi z komína (src/kotol.js). `snd.para.posl` je čas posledného naplánovaného výfuku (na dym).
 - Injektor, prikladanie a poistný ventil si robí sám (`snd.para.auto`), dajú sa aj zavolať: `injektor()`, `lopata()`, `ventil()`. Húkačka je parná píšťala cez obvyklé `snd.horn`.
 - Kanón: `snd.nabitie()` (1,3 s) a `snd.vystrel({ d, smer, vpred, dnu })`, d = vzdialenosť v metroch, nad 250 m znie ako vzdialený. Ozvenu dá krajina.
 - Namerané: priebeh a farba výfuku (freesound 321180, 125211, 453192), státie (752568), píšťala 835 a 906 Hz (453192, 321180), delo (654077, 415293). Odhad: že 320.2 a 37 mm kanón zneli rovnako, pumpa, injektor, prikladanie a nabíjanie.
