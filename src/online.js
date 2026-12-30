@@ -29,6 +29,7 @@ import { JO } from './jo.js';
 import { OBT, START_NAJ } from './obtiaznost.js';
 import { NOCNY } from './nocny.js';
 import { DALSIA } from './dalsia.js';
+import { DNA } from './misie-dna.js';
 import { ZMENA } from './zmena.js';
 import { PlanStanice } from './plan.js';
 import { Schema } from './pult-schema.js';
@@ -379,4 +380,4 @@ export class Online {
   }
 
 }
-Object.assign(Online.prototype, ZAVOD, VYBER, JO, STANV, ZMENA, OBT, NOCNY, DLHA, DALSIA, PULT, HRACI, STAV, LIETADLA, MISIE_MAPA);
+Object.assign(Online.prototype, ZAVOD, VYBER, JO, STANV, ZMENA, OBT, NOCNY, DLHA, DALSIA, DNA, PULT, HRACI, STAV, LIETADLA, MISIE_MAPA);

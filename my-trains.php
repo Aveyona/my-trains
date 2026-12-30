@@ -42,6 +42,7 @@ require_once MYTN_DIR . 'includes/akcie.php'; // akcie s vyššou odmenou a dar�
 require_once MYTN_DIR . 'includes/karta.php';
 require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
+require_once MYTN_DIR . 'includes/misie-dna.php'; // misie dňa podľa podujatí a správ
 require_once MYTN_DIR . 'includes/pocasie.php';
 require_once MYTN_DIR . 'includes/lietadla.php';
 require_once MYTN_DIR . 'includes/grafikony.php';
@@ -96,6 +97,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc
 	require_once MYTN_DIR . 'includes/admin-misie.php';
+	require_once MYTN_DIR . 'includes/admin-misie-dna.php'; // misie dňa
 	require_once MYTN_DIR . 'includes/admin-kontrola.php';
 	require_once MYTN_DIR . 'includes/admin-garaz.php';
 	require_once MYTN_DIR . 'includes/admin-pozemky.php';

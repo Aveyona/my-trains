@@ -9,7 +9,7 @@ const MYTN_PONUKA = array(
 	'Hráči'             => array( 'teraz', 'rusnovodici', 'statistika', 'oznamy', 'vysielacka' ),
 	'Peniaze a majetok' => array( 'peniaze', 'akcie', 'ekonomika', 'vlastnictvo', 'pozemky', 'garaz' ),
 	'Mapa'              => array( 'editor', 'stanice', 'kontrola', 'historia', 'mapy' ),
-	'Hra'               => array( 'chyby', 'misie', 'modely', 'dennik', 'plan' ),
+	'Hra'               => array( 'chyby', 'misie', 'misie-dna', 'modely', 'dennik', 'plan' ),
 );
 
 /** Čo čaká na rozhodnutie správcu: stránka => array( počet, text s počtom ). Bez čakajúcich je prázdne. */
