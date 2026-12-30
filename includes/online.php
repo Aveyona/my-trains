@@ -126,6 +126,17 @@ function mytn_dvere_clean( $a ) {
 	return $o ? $o : null;
 }
 
+/** Plán voľnej jazdy: array( stanica, príchod v minútach od roku 1970, 1 = zastaví ), najviac 24, posledná je cieľ. */
+function mytn_plan_clean( $a ) {
+	$o = array();
+	foreach ( is_array( $a ) ? array_slice( array_values( $a ), 0, 24 ) : array() as $q ) {
+		if ( is_array( $q ) && is_int( $q[0] ?? null ) && is_int( $q[1] ?? null ) && $q[0] >= 0 && $q[0] <= 5000 && $q[1] > 0 && $q[1] < 1e9 ) {
+			$o[] = array( $q[0], $q[1], empty( $q[2] ) ? 0 : 1 );
+		}
+	}
+	return $o;
+}
+
 function mytn_poloha_clean( $d ) {
 	if ( ! is_array( $d ) || ! isset( $d['e'], $d['s'], $d['x'], $d['y'] ) ) {
 		return null;
@@ -160,6 +171,7 @@ function mytn_poloha_clean( $d ) {
 		'st'   => (int) $n( 'st', -1, 5000, 0 ),
 		'stoji' => (int) $n( 'stoji', -1, 5000, 0 ),
 		'ciel' => (int) $n( 'ciel', -1, 5000, 0 ),
+		'pl'   => mytn_plan_clean( $d['pl'] ?? null ),
 		'gvd'  => (int) $n( 'gvd', 0, 9999999, 0 ),
 		'gi'   => (int) $n( 'gi', 0, 120, 0 ),
 		'por'  => (int) $n( 'por', 0, 31, 0 ), // porušenia: 1 rýchlosť, 2 návestidlo Stoj, 4 odchod bez povolenia, 8 vynechaná zastávka, 16 nesprávna koľaj
