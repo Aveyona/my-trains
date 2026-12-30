@@ -40,6 +40,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `editor-nac.py`: Map editor, načítavacia obrazovka (skladačka Slovenska): skutočný postup, koniec, telefón, bez pohybu (asi pol minúty).
 - `editor-misie.py`: Map editor, vrstva staníc s misiami, otvorenie editora na stanici cez adresu, filter a vypnutie vrstvy.
 - `priebeh.php` a `priebeh.py`: priebeh a simulácia misií v Map editore. PHP overí, že údaje dostane len správca, a pripraví ich do `/tmp/pr/`; Python prejde všetkých 49 misií od začiatku po cieľ aj posun a pozrie, že návštevník nemá tlačidlo ani súbor (asi 4 minúty). `OBR=1 priebeh.py hkarci1` = obrázok v krajine.
+- `kaplnka.py`: kaplnka sv. Ondreja v Korytnici zo štyroch strán, bez hry (pár sekúnd).
 - `mapa-cierna.py`: Mapa krajiny, či stromy a koľajnice nie sú čierne: odfotí okolie stanice a zmeria farbu stromov, povie ok alebo ZLE.
 - `strom.py`: jeden druh stromu zblízka: podrobný model, model od strednej vzdialenosti a obrázok do diaľky.
 - `blikanie.py PORT Stanica kabina|zvonku KROKY`: blikajú stromy pri pohybe? Skok pri výmene modelu, rozplynutie stromu pred rušňom, chvenie pri posune o 1 cm, čas snímky a trojuholníky. Obrázky do VYSTUP.
@@ -55,7 +56,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `uzke.py`: úzkorozchodné trate (Tatry, Čierny Hron) na skutočnej mape, tri obrázky z každého zadaného miesta.
-- `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny.
+- `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny. Kontroluje aj, že je Korytnička vypnutá. S KOR=1 ju zapne, vyskúša predaj a kúpu areálu počas hry a prejde celých 23 km tam aj späť (asi 10 min), KOR=cudzia je hráč bez areálu. Kde by trať ležala na dnešnej ceste, vypíše `tools/korytnicka-cesty.py`.
 - `tatry-vlaky.mjs "stanica" čas [minúty] [obrázok]`: automatické vlaky v Tatrách podľa poriadku (vozidlo, rozchod, rýchlosť, meškanie) a či stanica pozná úzkorozchodné vozidlá; s obrázkom trvá v cloude aj niekoľko minút
 - `budovy.py`: výška a farby postavených domov, porovnaním pred zmenou a po nej ukáže, ktoré domy sa zmenili.
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
@@ -190,6 +191,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vlastne-server.mjs`: vlaky mimo grafikonu na serveri. Druhy, dôvod, prednosť vlakov z poriadku, celá jazda, stiahnutie, polnoc a obnova po reštarte. Asi 30 sekúnd.
 - `vlastne-medzery.mjs`: koľko vlakov mimo grafikonu server prijme a ako dlho na trati čakajú.
 - `stoj-ai.mjs`: kde v staniciach stoja automatické vlaky a koľko ich prekáža na výhybke. Asi 3 sekundy.
+- `server-udaje.php`: serveru premávky sa nový grafikon, trate a zastavenia ohlásia naraz, až keď sa zmení číslo verzie hry.
 - `../nastupistia-vlakov.mjs --len-suhrn --podrobne`: vlaky s cestujúcimi pri koľaji bez nástupišťa, vlaky, ktoré v stanici preskočia na inú koľaj, a spojené vlaky zapísané dvakrát. Bez prepínača ich opraví, potom treba `node tools/zastavenia.mjs`.
 - `../nastupistia-foto.mjs`: nástupištia, ktoré v OpenStreetMap chýbajú, podľa leteckej snímky. Spúšťa sa po `perony.py`, potom `zastavenia.mjs`.
 - `riadenie-gvd.php`: prevzatie, zdržanie a stiahnutie vlaku mimo grafikonu, vlak podľa grafikonu stiahne len správca.
@@ -281,7 +283,11 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `historia.mjs`: skutočná história pri misiách stanice: zdroje, videá, priznaná vymyslená časť
 - `handlova.php`: misie z Handlovej na serveri: podiel, dve misie pre dvoch, šiesta po piatich, kahanec a pamätný vozeň len raz a nikdy na predaj. Celá jazda: `SADA=handlova VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=420 node tools/skusky/karci-jazda.mjs hhan1`, tri až sedem minút.
 - `handlova-obrazky.mjs 754 /tmp/obr kabina`: obrázok kahanca v kabíne, `tunel` = voda v Bralskom tuneli, `VOZ=UHP` = pamätný vozeň zvonku. Pol minúty.
+- `cadca.php`: misie z Čadce na serveri: podiel, misia pre dvoch, piata po štyroch. `php tools/skusky/cadca.php`, sekunda. Celá jazda: `SADA=cadca VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=540 node tools/skusky/karci-jazda.mjs hcad1 0`.
 - `pancier.php`: misie zo Zvolena na serveri: podiel, povinná misia pre dvoch, šiesta po piatich, rušeň len raz a nikdy na predaj. `php tools/skusky/pancier.php`, sekunda.
+- `kupele.php`: kúpele Korytnica na serveri: vypnuté, kúpa s rušňom, zárobok z vody a hostí cez skutočnú misiu, denný počet, iný hráč vo vlaku, predaj, správca. Chýbajúcu trať si doplní do dočasnej kópie. `php tools/skusky/kupele.php`, sekunda. Obrazovku skúša `LEN=mapa moje-depo.mjs`.
+- `kupele-vlaky.mjs`: vlaky s vodou a hosťami v ponuke misií, bez prehliadača, sekunda.
+- `korytnica.php`: Korytnička na serveri: vypnutý prepínač, zámok kúpou kúpeľov, poradie štyroch misií, rušne ku kúpe a za misie. Chýbajúce stanice a rušne si doplní len do dočasnej kópie. `php tools/skusky/korytnica.php`, sekunda.
 - `chrapanie.mjs`: ukážka chrápania z nočného vlaku alebo Matejovej pesničky ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav] [piesen]`, pár sekúnd.
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
 - `sprievodca-ulohy.mjs`: prosby cestujúcich podľa hodnosti sprievodcu, vždy jedna správna odpoveď. `node tools/skusky/sprievodca-ulohy.mjs`, sekunda. V hre ich skúša `nastup-mapa.mjs hodnost`, asi minúta.
@@ -301,9 +307,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dennik.php` a `dennik.mjs`: novinky, články, denník zmien, údaje pre základný kameň a novinky v hlavnom menu. `php tools/skusky/dennik.php /tmp/novinky && node tools/skusky/dennik.mjs /tmp/novinky`, pol minúty.
 - `ai-naraz.php`: strop na AI a denný limit otázok pri skutočnom súbehu, 12 procesov naraz nad dočasnou databázou MariaDB, AI je napodobnená. `php tools/skusky/ai-naraz.php`, asi 10 sekúnd, treba balíky mariadb-server a php-mysql.
 - `vyjazd-depa.mjs`: výjazd z depa pre všetky haly naraz, bez prehliadača, pár sekúnd: rušeň sa zmestí do haly, nájde sa voľná koľaj pre vozne a po ceste z návodu k nim naozaj dôjde. `node tools/skusky/vyjazd-depa.mjs 17 6` = dĺžka rušňa a počet vozňov. Spustiť po zmene koľajovej siete, hál alebo odstavených vlakov.
-- `pripojky.mjs`: koľaje do vlastných diep hráčov, bez prehliadača, pár sekúnd: každý pozemok v ponuke sa pripojí na trať bez zlomu a prudkého sklonu, nemení cudzie výhybky, automatické vlaky doň nezájdu a rušeň prejde do haly aj späť. Spustiť po zmene koľají alebo `assets/pozemky.json`. Ako depo vyzerá v krajine: `LEN=hra POZ=LM5 UHLY=1 node tools/skusky/moje-depo.mjs /tmp/md`.
+- `pripojky.mjs`: koľaje do vlastných diep hráčov, bez prehliadača, pár sekúnd: každý pozemok v ponuke sa pripojí na trať bez zlomu a prudkého sklonu, nemení cudzie výhybky, automatické vlaky doň nezájdu a rušeň prejde do haly aj späť. Spustiť po zmene koľají alebo `assets/pozemky.json`. Celá cesta v hre (presun starého depa, hala, jazda dnu a von, 12 hodín vlakov z grafikonu, asi 3 minúty): `LEN=jazda POZ=LM5 node tools/skusky/moje-depo.mjs /tmp/md`, POZ aj VR1 alebo TT5. Ako depo vyzerá v krajine: `LEN=hra POZ=LM5 UHLY=1 node tools/skusky/moje-depo.mjs /tmp/md`.
 - `vyjazd.mjs`: to isté v hre: tlačidlo v úprave rušňa, výber depa, štart v hale, jazda podľa návodu, pripojenie vozňov. `OBR=/tmp/ob node tools/skusky/vyjazd.mjs Trnava`, ďalšie voľby `SUPR=0`, `RUS=350`, `MOBIL=1`, `F5=1`.
 - `dvojite.php`: funkcie, triedy a konštanty, ktoré sú v PHP súboroch dvakrát (stránka by spadla). Pustiť pred každým vydaním: `php tools/skusky/dvojite.php ../hedlajner-my/plugins`, sekunda.
+- `kabradio-plochy.mjs`: rádio v kabíne nemá dve prekrývajúce sa plochy v jednej rovine (v hre by blikali). Bez hry, asi sekunda.
 - `kabradio.mjs [mobil]`: rádio v kabíne. Kliknutie na rádio, výber stanice, stíšenie rušňa, prednosť vysielačky, hudba vo vozňoch, druhý hráč ju počuje a vypne, stanica bez vysielania, ticho v menu. Stanice aj server sú napodobené, asi dve minúty.
 - `wordpress.py`: (`PORADIE=zoznam` skúsi aj nahrávanie po jednom súbore) celý doplnok na skutočnom WordPresse s vlastnou databázou: prechod zo starej verzie, nová databáza, tabuľky, verejné stránky a všetky stránky administrácie. Pustiť pred každým vydaním: `python3 tools/skusky/wordpress.py <priečinok WordPressu> origin/main`, asi minúta. Odkiaľ vziať WordPress, je napísané v súbore.
 - `para-zvuk.cjs priečinok [jazda,kabina,pistala,stojky,delo]`: parný rušeň 320.2 a kanón tankového vozňa.

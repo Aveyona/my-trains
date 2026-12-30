@@ -32,6 +32,6 @@ export function pistala(c, kam, { f = 1180, seed, sum }, t = c.currentTime) {
 /** húkačka radu: druh n, v, nv alebo p; t = začiatok; vráti stop(kedy). Vozíky MUV majú jednu malú húkačku. */
 export function huk(c, kam, rad, druh, sum, t = c.currentTime) {
   const id = String(rad || 350), typ = /^(361|381|383|193[2-5]?|7426|561|66[01]|671|757|840|8611?)$/.test(id) ? 'nova' : /^(81|82|85|69muv)/.test(id) ? 'vozen' : 'stara', seed = [...id].reduce((a, z) => (a * 7 + z.charCodeAt(0)) % 997, 3), muv = /^69/.test(id), g = c.createGain(); g.gain.value = muv ? 0.2 : druh === 'nv' ? 0.32 : 0.36; g.connect(kam);
-  if (hlas(id).para) { g.gain.value = 1.15; return parnaPistala(c, g, druh, sum, t); }
+  if (hlas(id).para) { g.gain.value = 1.15; return parnaPistala(c, g, druh, sum, t, hlas(id).para.pist); }
   const S = [...druh].map((k) => (k === 'p' ? pistala(c, g, { seed, sum }, t) : ton(c, g, { f: muv ? 494 : typ === 'stara' ? (k === 'v' ? 690 : 445) : k === 'v' ? 660 : 370, typ, seed, sum }, t))); return (u) => { for (const f of S) f(u); };
 }

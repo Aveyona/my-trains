@@ -82,7 +82,10 @@ function mytn_auto_rest( $uid, $in, $now ) {
 	}
 	$eur = mytn_taxi_cena( $s[ $z ], $s[ $c ] );
 	mytn_profil_zaloz( $uid );
-	if ( ! mytn_zaplat( $uid, $eur, 'ine', 'Taxík ' . $s[ $z ][0] . ' – ' . $s[ $c ][0] ) ) {
+	// jedna objednávka sa platí raz, aj keď príde viackrát naraz; bez čísla objednávky (staršia hra) platí tá istá cesta raz za 30 sekúnd
+	$k   = is_string( $in['k'] ?? null ) && preg_match( '/^[a-z0-9]{8,24}$/', $in['k'] ) ? $in['k'] : 't' . (int) ( $now / 30000 );
+	$raz = 'taxi-' . $uid . '-' . $z . '-' . $c . '-' . $k;
+	if ( ! mytn_zaplat( $uid, $eur, 'ine', 'Taxík ' . $s[ $z ][0] . ' – ' . $s[ $c ][0], $raz ) && ! mytn_pohyb_je( $raz ) ) {
 		return $zle( 'Na taxík nemáš dosť peňazí.' );
 	}
 	return array( 'ok' => true, 'eur' => $eur );
