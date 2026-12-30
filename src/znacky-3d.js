@@ -4,13 +4,14 @@ import * as THREE from 'three';
 import { Builder } from './build.js';
 import { Cisla, cisloMat, znacka } from './znacky.js';
 import { World } from './world.js';
+import { kriz } from './priecestie.js';
 import { tvarNav, vyskaSvetla, SVETLA, ZHAS } from './navest-tvar.js';
 
 /** svetelná návesť => [svetlá odhora podľa poradia na štíte, perióda prerušovania v s, pásy pod svetlami, druh návestidla]; štít má svetlá žlté, zelené, červené, biele, žlté */
 const SVET = { stoj: [[2]], vystraha: [[0]], volno: [[1]], o40: [[0], 1.1], o60: [[0], 0.45], o80: [[1], 1.1], o100: [[1], 0.45], r40v: [[1, 4]], r60v: [[1, 4], 0, 'z'], r80v: [[1, 4], 0, 'g'], r100v: [[1, 4], 0, 'gg'], r40s: [[0, 4]], priv: [[3], 0.8], posun: [[0], 0, '', 's'], zakaz: [[1], 0, '', 's'] };
 const DRUHY = { nhlavne: [{ kind: 'm', ref: 'S1' }, 2], nblok: [{ kind: 'm', ref: '1-2537' }, 1], npredzvest: [{ kind: 'd', ref: 'PrL' }, 0], nposun: [{ kind: 's', ref: 'Se1' }, 1], nnizke: [{ kind: 'm', ref: 'S2', dwarf: 1 }, 2] };
 /** výrez [výška stredu, výška záberu]; bez záznamu je to tabuľa vo výške 1,75 m */
-const VYREZ = { v: [2.1, 1.1], w: [2.05, 1.5], u: [1.75, 1.9], n: [1.75, 1.1], z: [1.75, 1.7], m: [1.75, 1.1], k: [1, 3], km: [0.95, 1.1], s: [1.25, 1.6], e: [2.75, 1.6] };
+const VYREZ = { v: [2.1, 1.1], w: [2.05, 1.5], u: [1.75, 1.9], n: [1.75, 1.1], z: [1.75, 1.7], m: [1.75, 1.1], k: [1, 3], a: [-0.12, 0.8], o: [0.4, 1.9], km: [0.95, 1.1], s: [1.25, 1.6], e: [2.75, 1.6] };
 const pohyb = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export class Znacky3d {
@@ -28,10 +29,10 @@ export class Znacky3d {
       [...t.sv].forEach((f, i) => { const L = vyskaSvetla(t, i); if (on.includes(i)) svieti.rod([0, L, z0], [0, L, z0 - 0.04], sl, SVETLA[f], 18); if (i === t.zakl) b.rod([0, L, z0 + 0.01], [0, L, z0 - (on.includes(i) && !per ? 0 : 0.03)], sl, ZHAS[f], 18); });
       [...pas].forEach((f, i) => b.box(0, dol - 0.7 - i * 0.16, -0.12, 0.62, 0.15, 0.03, 0x17191b).box(0, dol - 0.7 - i * 0.16, -0.14, 0.56, 0.09, 0.02, SVETLA[f]));
       const m = new THREE.Mesh(svieti.build(), new THREE.MeshBasicMaterial({ vertexColors: true })); G.add(m); if (per) B = [m, per]; if (SVET[id]) { y = (t.y0 + dol) / 2 - (pas ? 0.32 : 0); h = v + (pas ? 1.75 : 1.05); } else { h = t.y0 + 0.9; y = h / 2 - 0.2; }
-    } else if (id === 'zar') { World.prototype.buffer.call({}, b, { x: 0, z: 0, fx: 0, fz: 1 }, 0, 0); y = 0.65; h = 2.1; } else {
+    } else if (/^zar/.test(id)) { World.prototype.buffer.call({}, b, { x: 0, z: 0, fx: 0, fz: 1 }, 0, 0, +id.slice(3)); y = id === 'zar4' ? 0.85 : 0.65; h = id === 'zar4' ? 2.6 : 2.1; } else if (id === 'kriz') { const m = new THREE.Mesh(kriz(), this.mat); m.rotation.y = Math.PI; G.add(m); y = 1.6; h = 3.5; } else {
       const [, t, c] = /^z(e\d|ep|km|[a-z])(-?\d+)?$/.exec(id) || [0, 'k', 0], v = { v: 80, w: 60, m: 130, km: 12300 }[t] ?? +(c || 0); znacka(b, T, { t, v, x: 0, z: 0, y: 0, fx: 0, fz: 1 }, { net: { near: () => 9 }, blocked: () => null }, -2.45, 0); [y, h] = VYREZ[t] || VYREZ[t[0]];
     }
-    G.add(new THREE.Mesh(b.build(), this.mat)); if (!T.empty) G.add(new THREE.Mesh(T.build(), cisloMat()));
+    if (!b.empty) G.add(new THREE.Mesh(b.build(), this.mat)); if (!T.empty) G.add(new THREE.Mesh(T.build(), cisloMat()));
     if (/^z/.test(id)) { const X = new THREE.Box3().setFromObject(G), c = (X.min.x + X.max.x) / 2; if (!/^zs/.test(id)) for (const o of G.children) o.position.x -= c; } // značka stojí vedľa koľaje, tu má byť v strede plátna
     const R = new THREE.Group(); R.add(G); this.M.set(id, (q = { G: R, y, h, B })); return q;
   }
