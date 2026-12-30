@@ -167,9 +167,7 @@
    "xp": 1300,
    "uroven": 1,
    "opak": "vzdy",
-   "bocne": [
-    "xkolesa"
-   ]
+   "bocne": []
   },
   "hauta1": {
    "nazov": "Nové autá na sever",
@@ -249,9 +247,7 @@
    "xp": 1100,
    "uroven": 2,
    "opak": "vzdy",
-   "bocne": [
-    "xkolesa"
-   ]
+   "bocne": []
   },
   "hvaha01": {
    "nazov": "Strom po búrke",
@@ -539,47 +535,6 @@
    "xp": 95,
    "body": 20,
    "vaha": 1,
-   "uroven": 1
-  },
-  "xkolesa": {
-   "n": "Horúce ložisko",
-   "zap": 1,
-   "v": "nak",
-   "kto": "Dispečer",
-   "tim": "",
-   "kde": "stanica",
-   "stan": "",
-   "stoj": 40,
-   "do": null,
-   "lim": 60,
-   "plyn": 0,
-   "rych": 0,
-   "t": "Snímač na trati nameral na jednom vozni vysokú teplotu ložiska.",
-   "u": "Choď najviac 60 km/h, v stanici vozeň skontrolujú.",
-   "stoji": "Vozmajster meria teplotu ložísk.",
-   "konce": [
-    "Ložisko je v poriadku, snímač sa pomýlil.",
-    "Ložisko premazali, do cieľa vydrží."
-   ],
-   "konceB": [
-    "Vozmajster našiel ešte jedno zlé ložisko. Zabránil si veľkej škode."
-   ],
-   "volba": [
-    "Jedno ložisko je teplejšie než ostatné.",
-    [
-     "Skontrolovať všetky vozne",
-     25,
-     1
-    ],
-    [
-     "Pokračovať opatrne"
-    ]
-   ],
-   "dalej": null,
-   "eur": 480,
-   "xp": 170,
-   "body": 28,
-   "vaha": 2,
    "uroven": 1
   },
   "xrevizor": {

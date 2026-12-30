@@ -2,6 +2,7 @@
 // typ: 'zalam' = staršie skladacie krídlo, 'posuv' = predsuvné dvere moderného vozňa, 'dvoj' = dve predsuvné krídla od seba.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
+import { snimac } from '../../kresby.js';
 
 const OC = 0xb9bdbb, RUB = 0x141516, SK = 0x1e2c32, X0 = 1.395, Y0 = 1.21, Y1 = 3.15;
 export const SKLOM = new THREE.MeshLambertMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
@@ -52,7 +53,7 @@ vec3 dvOtoc(vec3 q, float S, float bod){ if(dv.x<0.5||dv.y>2.5) return q; float 
 export function latka(vzor, X = X0) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: vzor.roughness, metalness: vzor.metalness }); m.uD = { value: new Float32Array(8) }; m.uX = { value: X }; m.customProgramCacheKey = () => 'dverevozna';
   m.onBeforeCompile = (s) => { s.uniforms.uD = m.uD; s.uniforms.uX = m.uX; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VZOR).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=dvOtoc(objectNormal,sign(position.x),0.0);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed=dvOtoc(transformed,sign(position.x),1.0); vTl=dv.x>0.5&&dv.w>8.5?smoothstep(0.0,0.08,uD[int(dv.x-0.5)]):0.0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTl;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ndiffuseColor.rgb*=1.0-vTl; totalEmissiveRadiance+=vec3(0.0,0.5,0.03)*vTl;'); }; return m;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTl;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ndiffuseColor.rgb*=1.0-vTl; totalEmissiveRadiance+=vec3(0.0,0.5,0.03)*vTl;'); }; return vzor.kresba ? snimac(m, vzor.kresba) : m;
 }
 /** krídla pre pohľad zvnútra: [{ i, k, … , g }] vložené do skupiny I */
 export function kridlaVnutri(I, D, dvv, mat) {

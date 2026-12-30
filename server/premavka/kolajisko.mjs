@@ -15,6 +15,7 @@ export class Kolajisko {
   /** príkaz výpravcu: ďalšiu cestu hráčovi nedávať (stojacemu ju hneď vziať) alebo ho pustiť */
   prikaz(kto, d) {
     if (!this.dis.has(kto)) return; const nie = (t) => this.h.posliDis({ k: 'vyhnie', t }, kto); if (d.kom === 'stanica') return this.h.posliDis({ k: 'stanica', st: d.st, kto: this.stanica(kto, d.st) }, kto);
+    if (d.kom === 'vyprav' || d.kom === 'ukonci') { const W = this.h.vlastne && this.h.vlastne(); if (!W) return; const r = d.kom === 'vyprav' ? W.vyprav(kto, d.P) : W.ukonci(kto); return this.h.posliDis({ k: 'vyprav', ...(typeof r === 'string' ? { t: r } : { id: r.id }), kom: d.kom }, kto); } // vlastný nákladný vlak
     if (d.kom === 'kolaj') { // vlak z poriadku po inej koľaji
       const V = this.h.vlaky && this.h.vlaky(); if (!V || !Number.isInteger(d.id)) return; if (!this.ma(kto)) return nie('Stanicu riadi iný výpravca.'); if (!d.r) { if (!V.zrusPresmerovanie(d.id)) return nie('Vlak je už príliš blízko, cesta sa nedá zrušiť.'); return this.h.vsetkym({ k: 'obch', V: { [d.id]: null } }); } const r = V.presmeruj(d.id, d.r, [...this.H.values()].map((q) => q.z.slice(0, q.n))); return typeof r === 'string' ? nie(r) : this.h.vsetkym({ k: 'obch', V: { [d.id]: r } });
     }

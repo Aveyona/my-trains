@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { Tiles, pathOf } from './tiles.js';
 import { paint, fields, setMiesto, uholPola, pasy, CROPS, ROADS, sirka, kamenVzor } from './paint.js';
 import { lampy, lampyNoc, svieti } from './svetla.js';
-import { POC, SNEH } from './rocne.js';
+import { HMLA } from './hmla.js';
+import { POC, SNEH, MOKRO, mokro } from './rocne.js';
 import { SVET } from './dym.js';
 import { druhStromu } from './pred-stanicou.js';
 import { kraj, jePole } from './kraj.js';
@@ -49,7 +50,7 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
   m.onBeforeCompile = (s) => {
     if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th }, uMier: { value: mier } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz; vNy=normal.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[8]; uniform float uTh[8]; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + WATER + CLOUD + ' float gWater;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[8]; uniform float uTh[8]; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + MOKRO + WATER + CLOUD + ' float gWater;')
       .replace('#include <map_fragment>', `if(uTh[0]<1e5) for(int i=0;i<8;i++){ if(uTh[i]>1e5) break; vec2 a=uTa[i].xy,d=uTa[i].zw-a; float k=clamp(dot(vW.xz-a,d)/dot(d,d),-0.12,1.12); if(distance(a+d*k,vW.xz)<3.3 && vW.y>uTh[i]-1.2 && vW.y<uTh[i]+7.2) discard; }
         vec4 mk=texture2D(uMask,vMapUv); vec3 cc=texture2D(map,vMapUv).rgb; float gd=length(vViewPosition);
         float g1=texture2D(uDet,vW.xz/2.5).r, g2=texture2D(uDet,vW.zx/11.0).r, det=mix(g1*g2*2.1,1.0,smoothstep(40.0,500.0,gd)*0.75);
@@ -61,7 +62,7 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
           if(la>0.004&&la<0.996&&(mk.b>0.5||mr>0.5)){ float q=smoothstep(0.12,0.88,la+(mtN(vW.xz*0.45)-0.5)*0.35+(g2-0.5)*0.25); vec3 pod=mk.b>0.5?cc:vec3(0.080,0.117,0.024)*(0.8+0.4*mtN(vW.xz*0.3)); diffuseColor.rgb=mix(mk.b>0.5?md*det:diffuseColor.rgb,pod*det,q); } }
         float sk=sneh(vW,vNy)*mix(1.0,0.22+0.3*smoothstep(0.45,0.7,g2),ces); sk*=mix(1.0,mix(0.62,1.0,smoothstep(0.55,1.15,det)),smoothstep(120.0,20.0,gd)*(0.35+0.65*pole));
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF*(0.93+0.09*g2),sk)*cshade(vW.xz); gWater=smoothstep(0.72,0.88,mk.g);` + (osm ? ' { vec4 os=texture2D(uOsm,vMapUv); float ok=uOsmK*os.a; diffuseColor.rgb=mix(diffuseColor.rgb,os.rgb,ok); gWater*=1.0-ok; }' : ''))
-      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', mokro('vW', 'ces*(1.0-pole)*(1.0-sk)*smoothstep(0.75,0.95,vNy)') + 'outgoingLight=mix(outgoingLight,waterCol(vW,normalize(vW-cameraPosition)),gWater);\n#include <opaque_fragment>');
   };
   if (pole) {
     const f = m.onBeforeCompile; m.customProgramCacheKey = () => 'zem-pole'; m.onBeforeCompile = (s) => { f(s); Object.assign(s.uniforms, { uPoleM: { value: map }, uPoleK: { value: mask } }); delete s.uniforms.uMask;
@@ -125,7 +126,7 @@ function stoji(G) { let nove = true; G.updateMatrixWorld = function () { if (nov
 /** využitie územia, kde sú spevnené plochy, haly, žeriavy a sklady */ const AREAL = new Set(['industrial', 'commercial', 'retail', 'quarry', 'railway', 'bus_station', 'garages', 'military', 'construction', 'depot', 'landfill']);
 const platno = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
 export class Land {
-  constructor(scene, net, world, det) { world.land = this; this.vys = new Vysielace(scene, world); this.kostoly = new Kostoly(scene, world); this.priemysel = new Priemysel(scene, world);
+  constructor(scene, net, world, det) { world.land = this; HMLA.land = this; this.vys = new Vysielace(scene, world); this.kostoly = new Kostoly(scene, world); this.priemysel = new Priemysel(scene, world);
     this.scene = scene; this.net = net; this.world = world; this.ch = new Map(); this.range = 1400; this.dens = 1; SHARE.uDet.value = det;
     this.wall = wallMat(); this.deckM = world.m.stat; this.seg = new Map(); this.coarse = []; this.miss = 999; this.hlad = new Map();
     this.cc = document.createElement('canvas'); this.cm = document.createElement('canvas'); this.jobs = 0;
@@ -295,7 +296,7 @@ export class Land {
   hladiny() { const o = []; for (const c of this.ch.values()) if (c.vod) o.push(c.vod); return o; }
   hladinyBalik() { return this.spaj ? this.spaj.W.map((w) => w.z.mesh) : []; }
   /** kvalita vody 0–3 */
-  voda(vk) { kvalitaVody(vk, [...this.hladiny(), ...this.hladinyBalik()]); }
+  voda(vk) { POC.uLesk.value = vk; kvalitaVody(vk, [...this.hladiny(), ...this.hladinyBalik()]); }
   y(x, z, d = 0) { const a = this.at(x, z); return a ? a[0] : d; }
 
   * objects(ch, tiles, segs, blds, mos = []) {
