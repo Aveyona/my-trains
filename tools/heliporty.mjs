@@ -1,8 +1,8 @@
-// Heliporty Slovenska z dlaždíc OpenStreetMap (OpenFreeMap): node tools/heliporty.mjs výstup.json   (asi 2 minúty, okolo 12 000 dlaždíc, púšťať len pri obnove údajov)
-// Hľadá do 4 km od staníc, ostatné dôležité miesta sú doplnené v tools/lietadla-udaje.py. Treba priečinok D na dlaždice (asi 700 MB).
-import { VectorTile } from '@mapbox/vector-tile'; import Pbf from 'pbf'; import { readFileSync, writeFileSync } from 'node:fs'; import https from 'node:https'; import { execFile, execFileSync } from 'node:child_process';
+// Heliporty Slovenska z dlaždíc OpenStreetMap (OpenFreeMap): node tools/heliporty.mjs výstup.json   (asi pol minúty, okolo 9 300 dlaždíc, púšťať len pri obnove údajov)
+// Hľadá do 4 km od staníc. Premenná D je priečinok na dlaždice (asi 180 MB). Výstup číta tools/lietadla-udaje.py.
+import { VectorTile } from '@mapbox/vector-tile'; import Pbf from 'pbf'; import { readFileSync, writeFileSync } from 'node:fs'; import { execFile, execFileSync } from 'node:child_process';
 const Z = 14, N = 2 ** Z, R = Math.PI / 180, st = JSON.parse(readFileSync(new URL('../assets/siet/index.json', import.meta.url))).st, U = JSON.parse(execFileSync('curl', ['-sS', 'https://tiles.openfreemap.org/planet'])).tiles[0];
-const X = (lo) => Math.floor((lo + 180) / 360 * N), Y = (la) => Math.floor((1 - Math.asinh(Math.tan(la * R)) / Math.PI) / 2 * N), T = new Set(); void https;
+const X = (lo) => Math.floor((lo + 180) / 360 * N), Y = (la) => Math.floor((1 - Math.asinh(Math.tan(la * R)) / Math.PI) / 2 * N), T = new Set();
 for (const s of st) { const x = X(s[1] / 1e7), y = Y(s[2] / 1e7); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) T.add((x + i) + '/' + (y + j)); }
 const Q = [...T], O = []; let chyb = 0; console.log('dlaždíc', Q.length); const get = (ks) => new Promise((r) => execFile('curl', ['-sS', '--compressed', '--parallel', '--parallel-max', '8', '--retry', '2', ...ks.flatMap((k) => ['-o', process.env.D + '/' + k.replace('/', '_'), U.replace('{z}', Z).replace('{x}/{y}', k)])], () => r()));
 const davky = []; for (let i = 0; i < Q.length; i += 60) davky.push(Q.slice(i, i + 60)); await Promise.all([0, 1, 2].map(async () => { for (let d; (d = davky.pop());) await get(d); }));
