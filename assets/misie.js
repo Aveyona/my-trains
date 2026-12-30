@@ -3706,7 +3706,7 @@ void mytnTunel( vec3 mv ) {
 		s += L; a = b;
 	}
 	float h = min( lightProbe[ 8 ].x > 0.5 ? sN : 1e4, lightProbe[ 8 ].y > 0.5 ? s - sN : 1e4 );
-	if ( h > 0.0 && d < ${kf0} + ( h > 1e3 ? 6.0 : 0.0 ) && p.y > yN - 3.0 ) mytnDen = mix( 1.0 / ( 1.0 + h * h * ${(1/Mf0**2).toFixed(5)} ), 1.0, smoothstep( 7.8, 8.6, p.y - yN ) );
+	if ( h > 0.0 && d < ${kf0} + ( h > 1e3 ? 6.0 : 0.0 ) && p.y > yN - 3.0 ) mytnDen = mix( max( lightProbe[ 8 ].z, 1.0 / ( 1.0 + h * h * ${(1/Mf0**2).toFixed(5)} ) ), 1.0, smoothstep( 7.8, 8.6, p.y - yN ) );
 }
 #endif
 `,t("lights_pars_begin","light.color = directionalLight.color;","light.color = directionalLight.color * mytnDen;"),e.lights_fragment_begin=`#ifdef MYTN_TMA
