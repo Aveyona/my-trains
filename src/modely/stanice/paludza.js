@@ -2,7 +2,7 @@
 // Pôdorys, nástupištia a cesty sú z OpenStreetMap. Fotografia nebola k dispozícii, preto je vzhľad ODHAD podľa bežných prevádzkových budov výhybní na tejto trati.
 // Budova stojí severne od trate: os x = západ pozdĺž koľají, z = od koľají na sever (bližšia koľaj je na -15), y = 0 temeno koľajnice, počiatok je juhovýchodný roh.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from './spolocne.js';
 import { priehrada } from './vlachy.js';
 import { lampaJZ } from '../../trolej.js';

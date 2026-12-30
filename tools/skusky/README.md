@@ -44,6 +44,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `mapa-cierna.py`: Mapa krajiny, či stromy a koľajnice nie sú čierne: odfotí okolie stanice a zmeria farbu stromov, povie ok alebo ZLE.
 - `strom.py`: jeden druh stromu zblízka: podrobný model, model od strednej vzdialenosti a obrázok do diaľky.
 - `blikanie.py PORT Stanica kabina|zvonku KROKY`: blikajú stromy pri pohybe? Skok pri výmene modelu, rozplynutie stromu pred rušňom, chvenie pri posune o 1 cm, čas snímky a trojuholníky. Obrázky do VYSTUP.
+- `plochy.mjs "Stanica" …`: ktoré rôzne farebné plochy stavieb ležia v tej istej rovine a blikajú; vypíše súbor a m², `PODROBNE=1` aj riadky. Asi 15 s na stanicu. Stavby sa pred tým chránia samy: nový súbor so stavbou nech berie `import { Stavbar as Builder } from './build.js'` (vozidlá a kabíny obyčajný `Builder`).
 - `koruny.py PORT Stanica meno`: chvenie korún blízkych stromov pri plynulej jazde v číslach, aj ostrosť a jas koruny; pred zmenou a po nej v rovnakom ročnom období (ROK).
 - `nadoby.py`: koľko nádob na odpad stojí pri cestách okolo stanice dnes a koľko, keby sa zbieralo na všetkých uliciach naraz.
 - `stromy-vysky.py`: stoja stromy, domy a lampy popri trati na zemi? Vlak prejde 1,5 km vo vzorke miest a výšky sa porovnajú s trojuholníkmi terénu, ktoré sa kreslia.

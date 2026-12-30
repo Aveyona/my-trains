@@ -2,7 +2,7 @@
 // Kde a kedy je, vychádza zo stanice a z dátumu, takže všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js), tu sú stánky, debny a dodávky.
 import { naPozemku } from './mimo-pozemkov.js';
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, skDatum } from './plan-aut.js';
 import { model } from './vozidla.js';
 import { plocha } from './stvorce.js';

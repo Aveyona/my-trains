@@ -1,7 +1,7 @@
 // Čata v depe: pri oprave robí na vozidle práve tie práce, ktoré si hráč zaplatil. Rovnaká čata je v hale pri stanici aj v Depe v menu.
 import * as THREE from 'three';
 import { monterky, papier } from './odev.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { efekty } from './efekty.js';
 

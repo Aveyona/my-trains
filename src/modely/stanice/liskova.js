@@ -2,7 +2,7 @@
 // Pôdorys je z OpenStreetMap, vzhľad od koľaje a okolie priecestia podľa fotografie. Zadná a západná strana na nej nie sú, sú doplnené v rovnakom štýle.
 // Budova stojí severne od trate: os x = západ pozdĺž koľaje, z = od koľaje na sever (prvá koľaj je na -7,7, druhá na -12,3), y = 0 temeno koľajnice, počiatok je v línii stĺpov.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur, obraz } from './spolocne.js';
 import { priehrada } from './vlachy.js';
 import { doska } from './tepla.js';

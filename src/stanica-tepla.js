@@ -3,7 +3,7 @@
 // ODHAD (vnútro nikde nie je zverejnené): priečky, pokladňa, lavičky, dlažba, farby, ľudia a výhľad z okien. Základný kameň je vymyslený, v skutočnej stanici nie je.
 // Os x = pozdĺž koľají na východ, z = od koľají do dvora, y = 0 podlaha; x = 0 je v osiach modelu budovy 11,2.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { rucicky, tabulaVlakov } from './stanicne-hodiny.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { nah, obr, sten, vyhlad } from './herna-izba.js';

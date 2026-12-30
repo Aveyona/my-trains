@@ -2,7 +2,7 @@
 // Miestna sústava stĺpika: +z hľadí na prichádzajúceho vodiča, cesta je vľavo od neho (−x), y = 0 je povrch cesty.
 import * as THREE from 'three';
 import { kolajnica } from './uzke.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { ROADS, sirka } from './paint.js';
 import { MEADOW } from './nature.js';
 import { zasnez } from './rocne.js';

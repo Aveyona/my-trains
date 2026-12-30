@@ -1,7 +1,7 @@
 // Zimné ráno a večer pri trati: z komínov domov stúpa dym, zaparkované autá sú zasnežené a ráno ich ľudia škrabú pri bežiacom motore, pred stanicou sa odhŕňa sneh a ľuďom vidno dych.
 // Kde a kedy sa čo deje, vychádza z miesta na mape a zo spoločného času (plan-aut.js), všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js), autá okolie.js.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { chlad } from './dav-model.js';
 import { SVET } from './dym.js';

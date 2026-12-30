@@ -1,7 +1,7 @@
 // Farmy proti nákaze v krajine (includes/farmy.php). Budovy dvora sú skutočné z mapy, tu sú len veci okolo nich: brána, ohrada, tabule, dezinfekcia, ľudia, kravy.
 // Každý hráč vidí stav podľa seba: 0 na predaj, 1 v nákaze (zatvorené, prázdny výbeh, veterinári), 2 zachránená (otvorené, kravy s teľatami, gazda, traktor, svetlo).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { textMat } from './world.js';
 import { lampy } from './svetla.js';
 import { Clen } from './clen.js';

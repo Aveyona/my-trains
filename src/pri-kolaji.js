@@ -1,7 +1,7 @@
 // Pás pri koľajach: burina, kamene, káblové žľaby, odvodňovacie žľaby, staré podvaly a koľajnice. Kreslia sa len blízko vlaku, na Mobile vôbec.
 // Kde čo je, vychádza z miesta na trati, preto sa to pri každom prejazde nájde na tom istom mieste. Rovnaké veci sú v jednej sieti (jeden príkaz na kreslenie na druh).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { hash2, MEADOW } from './nature.js';
 import { POC, SNEH } from './rocne.js';
 import { nah } from './plan-aut.js';

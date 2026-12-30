@@ -2,7 +2,7 @@
 // Pôdorys je z OpenStreetMap, východný koniec, dvor, technická budova a okolie podľa fotografií. Stena od koľaje a západný koniec na nich nevidno, sú doplnené v rovnakom štýle.
 // Os x = východ pozdĺž koľaje, z = od koľaje na juh (koľaj je na -10), y = 0 temeno koľajnice, počiatok je roh čakárne.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { MEADOW } from '../../nature.js';
 import { zasnez } from '../../rocne.js';
 import { Mur, obraz, textura } from './spolocne.js';
