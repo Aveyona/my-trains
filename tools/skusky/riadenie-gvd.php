@@ -55,11 +55,17 @@ $st = array( array( 'typ' => 'stiahni', 'gvd' => $gvd, 'cas' => $now + 60000 ) )
 sync( 1, 'mapa' );
 sync( 1, 'dispecer', $st );
 over( 'výpravca vlak podľa grafikonu nestiahne', 0, count( mytn_stiahnute( $now ) ) );
-sync( 1, 'dispecer', array( array( 'typ' => 'zasah', 'gvd' => $gvd, 'i' => 1, 'd' => 60 ) ) );
-over( 'zdržať ho smie, kým prepínač nie je zapnutý', 2, zasahy() );
-update_option( 'mytn_gvd_len_spravca', 1 );
-sync( 1, 'dispecer', array( array( 'typ' => 'zasah', 'gvd' => $gvd, 'i' => 2, 'd' => 60 ) ) );
-over( 'po zapnutí prepínača už nie', 2, zasahy() );
+$zas = array( array( 'typ' => 'zasah', 'gvd' => $gvd, 'i' => 1, 'd' => 60 ) );
+$bolo = zasahy();
+update_option( 'mytn_gvd_len_spravca', 0 ); // staré nastavenie uložené spolu s XP už nerozhoduje
+over( 'výpravca predvolene nesmie meniť vlaky podľa grafikonu', false, mytn_smie_gvd( 1 ) );
+sync( 1, 'dispecer', $zas );
+over( 'výpravca vlak podľa grafikonu nezdrží', $bolo, zasahy() );
+over( 'správca ho zdržať smie', true, mytn_smie_gvd( 3 ) );
+update_option( 'mytn_gvd_spravca', 0 );
+sync( 1, 'dispecer', $zas );
+over( 'keď to správca povolí všetkým, výpravca ho zdrží', $bolo + 1, zasahy() );
+update_option( 'mytn_gvd_spravca', 1 );
 sync( 1, 'mapa' );
 sync( 3, 'dispecer', $st );
 over( 'správca ho stiahne', array( $gvd ), array_column( mytn_stiahnute( $now ), 0 ) );

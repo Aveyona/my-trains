@@ -15,7 +15,7 @@ function kreslo(b, x, z, d, S, st) {
 /** stôl: širší pri dvojici, užší pri jednotlivých kreslách */
 function stolik(b, x, w, z) { const s = Math.sign(x), n = s * (Math.abs(x) - w / 2 + 0.14); b.box(x, F + 0.74, z, w, 0.03, 0.52, 0x8d9395).box(x, F + 0.757, z, w - 0.03, 0.008, 0.49, ST); for (let i = 0; i < 5; i++) b.box(x, F + 0.762, z - 0.19 + i * 0.09, w - 0.05, 0.002, 0.012, i === 2 ? CI : CIA); b.rod([n, F, z], [n, F + 0.73, z], 0.026, OC, 10); for (const q of [-1, 1]) b.rod([x + s * w * 0.3, F + 0.76, z + q * 0.12], [x + s * w * 0.3, F + 0.764, z + q * 0.12], 0.04, 0x2c1a14, 14); }
 /** úzky regál na kufre medzi operadlami */
-function regal(b, z) { for (const y of [0.12, 0.72, 1.3]) b.box(0.86, F + y, z, 0.92, 0.025, 0.36, 0x3a3e40); for (const k of [-0.17, 0.17]) b.rod([0.42, F, z + k], [0.42, F + 1.75, z + k], 0.014, OC, 8); for (const [x, y, w, h, c] of [[0.68, 0.14, 0.4, 0.5, 0x2c4f70], [1.1, 0.14, 0.34, 0.42, 0x33302e], [0.8, 0.74, 0.5, 0.36, 0x7a2a24], [1.0, 1.32, 0.44, 0.28, 0x37553a]]) b.box(x, F + y + h / 2, z, w, h, 0.3, c); }
+function regal(b, z) { for (const y of [0.12, 0.72, 1.3]) b.box(0.86, F + y, z, 0.92, 0.025, 0.36, 0x3a3e40); for (const k of [-0.17, 0.17]) b.rod([0.42, F, z + k], [0.42, F + 1.75, z + k], 0.014, OC, 8); for (const [x, y, w, h, c] of [[0.68, 0.14, 0.4, 0.5, 0x2c4f70], [1.1, 0.14, 0.34, 0.42, 0x33302e], [0.8, 0.74, 0.5, 0.36, 0x7a2a24], [1.0, 1.32, 0.44, 0.28, 0x37553a]]) b.kufor(x, F + y + h / 2, z, w, h, 0.3, c); }
 
 export const ampz = {
   id: 'APZ', nazov: 'Vozeň Ampz 1. triedy z Vrútok', napis: ['', ''], novy: true, obsad: 0.5, zad: ZAD, priecky: DVERE, wc: WCB, podv: podvozokSF, roz: { len: 26.4, bogie: 9.5, wheel: 0.46, mass: 49000, bv: 76 },

@@ -9,7 +9,7 @@ import { Net } from './net.js';
 
 const USEK = 24, BET = 0x9c988e, BET2 = 0x87837a, DREVO = 0x3b2f26, HRDZA = 0x5e3823;
 /** z čoho sa skladá burina: listy a stonky ako tenké plochy; k = 1 je kvet, farbu dostane podľa rastliny */
-class Rastlina {
+export class Rastlina {
   constructor() { this.p = []; this.c = []; this.k = []; }
   tri(a, b, c, f, k = 0) { for (const q of [a, b, c]) { this.p.push(...q); const s = k ? 1 : 0.55 + 0.6 * Math.min(1, q[1] / 0.5); this.c.push(f[0] * s, f[1] * s, f[2] * s); this.k.push(k); } }
   /** list alebo steblo z bodu do diaľky d vo výške h, w = polovica šírky */
@@ -24,7 +24,7 @@ const nizka = () => { const r = new Rastlina(); for (let i = 0; i < 16; i++) { c
 const vysoka = () => { const r = new Rastlina(); for (let i = 0; i < 6; i++) { const a = i * 1.05 + nah(i, 7) * 0.6, x = Math.cos(a) * 0.09, z = Math.sin(a) * 0.09, h = 0.5 + nah(i, 8) * 0.45, d = 0.07 + nah(i, 9) * 0.12; r.list(x, z, a, d, h, 0.011, i % 2 ? SUCH : ZEL2); r.list(x + Math.cos(a) * d * 0.2, z + Math.sin(a) * d * 0.2, a + 0.6, 0.17, h * 0.42, 0.014, ZEL); if (i % 2) r.list(x + Math.cos(a) * d * 0.6, z + Math.sin(a) * d * 0.6, a, d * 0.7, h * 1.06, 0.016, SUCH); } return r; };
 /** kvitnúca burina: žltá, biela alebo modrá podľa rastliny */
 const kvitnuca = () => { const r = new Rastlina(); for (let i = 0; i < 6; i++) { const a = i * 1.05 + nah(i, 17) * 0.7, d = 0.08 + nah(i, 18) * 0.12, h = 0.26 + nah(i, 19) * 0.3; r.list(0, 0, a, d, h, 0.009, ZEL2); r.list(0, 0, a + 0.5, 0.18, 0.13 + nah(i, 20) * 0.08, 0.013, ZEL); r.kvet(Math.cos(a) * d, h - 0.01, Math.sin(a) * d, 0.032 + nah(i, 21) * 0.018); } return r; };
-const tuhe = (f) => { const b = new Builder(); f(b); const q = b.build(), g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, q.attributes[k]); g.setAttribute('kv', new THREE.Float32BufferAttribute(new Float32Array(q.attributes.position.count), 1)); return g; };
+export const tuhe = (f) => { const b = new Builder(); f(b); const q = b.build(), g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, q.attributes[k]); g.setAttribute('kv', new THREE.Float32BufferAttribute(new Float32Array(q.attributes.position.count), 1)); return g; };
 /** hŕstka kameňov, ktoré odleteli zo štrkového lôžka */
 const kamene = () => tuhe((b) => { /* normály viac nahor, aby drobné kamene neboli z tieňa čierne */ for (let i = 0; i < 6; i++) { const r = 0.02 + nah(i, 31) * 0.026, m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(nah(i, 32) * 3, nah(i, 33) * 6, 0)).scale(new THREE.Vector3(1.25, 0.8, 1)).setPosition((nah(i, 34) - 0.5) * 0.9, r * 0.45, (nah(i, 35) - 0.5) * 0.9); b.geo(new THREE.IcosahedronGeometry(r), [0xa39d92, 0x8d877d, 0xb5afa4][i % 3], m); } for (let i = 1; i < b.n.length; i += 3) b.n[i] += 1.2; });
 /** betónový káblový žľab s vekami, 2 m pozdĺž z */
@@ -42,14 +42,14 @@ const kolajnica = () => tuhe((b) => b.box(0, 0.02, 0, 0.14, 0.03, 7, 0x4b2c1c).b
 const DRUHY = [[nizka, 7000, 1], [vysoka, 1800, 1], [kvitnuca, 1400, 1], [kamene, 1600], [zlab, 420], [odvodnenie, 420], [jeden, 60], [hromada, 40], [kolajnica, 40]];
 const NIZKA = 0, VYSOKA = 1, KVET = 2, KAMENE = 3, ZLAB = 4, ODV = 5, PODVAL = 6, HROMADA = 7, KOLAJNICA = 8;
 
-function material(rast) {
+export function material(rast) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: rast ? THREE.DoubleSide : THREE.FrontSide }), u = { ...POC, uD: { value: 100 }, uT: { value: 0 } }; m.userData.u = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 i1,i2; attribute float kv; uniform float uD,uT; varying vec3 vPk;' + MEADOW + SNEH)
       .replace('#include <beginnormal_vertex>', `float ca=cos(i1.w),sa=sin(i1.w); vec3 objectNormal=${rast ? 'vec3(0.0,1.0,0.0)' : 'vec3(normal.x*ca+normal.z*sa,normal.y,-normal.x*sa+normal.z*ca)'};`)
       .replace('#include <begin_vertex>', `vec3 wp=(modelMatrix*vec4(i1.xyz,1.0)).xyz; float dd=distance(wp.xz,cameraPosition.xz), sc=1.0-smoothstep(uD*0.8,uD,dd), sk=sneh(wp,1.0);
-        vec3 transformed=position*i2.xyx*sc; ${rast ? 'transformed.y*=1.0-0.5*uRok.x-0.35*sk; if(kv>0.5&&uRok.x+uRok.y>0.5) transformed*=0.0; float wi=sin(uT*1.9+wp.x*0.7+wp.z*0.4)*0.05+sin(uT*4.3+wp.x*2.1)*0.02; transformed.xz+=vec2(wi,wi*0.6)*position.y*position.y;' : 'transformed.y+=i2.z*transformed.z;'}
+        vec3 transformed=position*i2.xyx*sc; ${rast ? 'transformed.y*=1.0-0.5*uRok.x-0.35*sk; if(kv>0.5&&uRok.x+uRok.y>0.5) transformed*=0.0; float wi=sin(uT*1.9+wp.x*0.7+wp.z*0.4)*0.05+sin(uT*4.3+wp.x*2.1)*0.02; transformed.xz+=vec2(wi,wi*0.6)*position.y*position.y;' : ''} transformed.y+=i2.z*position.z*sc;
         transformed=vec3(transformed.x*ca+transformed.z*sa,transformed.y,-transformed.x*sa+transformed.z*ca)+i1.xyz;
         ${rast ? `vec3 lc=color*(0.7+0.6*i2.w); float lg=dot(lc,vec3(0.3,0.6,0.1)); lc=mix(lc,vec3(1.25,0.96,0.55)*lg,uRok.x*0.85+uRok.y*0.45); vPk=kv>0.5?(i2.w<0.4?vec3(0.72,0.5,0.03):i2.w<0.75?vec3(0.72,0.72,0.66):vec3(0.2,0.2,0.62)):lc; vPk=mix(vPk,SNF,sk*0.45);` : 'vPk=mix(color*(0.8+0.4*i2.w),SNF,sk*smoothstep(0.3,0.8,normal.y)*0.9)*(1.0-0.3*uMok);'}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPk;').replace('#include <color_fragment>', 'diffuseColor.rgb=vPk;');

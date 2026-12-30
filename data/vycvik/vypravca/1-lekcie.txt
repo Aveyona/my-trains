@@ -269,7 +269,7 @@ Keď je plánovaná koľaj obsadená, vlak ide na inú. Pred zmenou over dĺžku
 Vlak zdržíš, keď by ďalej len stál na trati, keď čaká na križovanie alebo keď má prestup meškajúci spoj. Zdrž ho radšej v stanici než na trati. V stanici môžu ľudia vystúpiť a pomôcť mu môže viac vecí.
 ## Meškanie sa prenáša
 Jeden meškajúci vlak na jednokoľajnej trati zdrží aj vlaky oproti. Premýšľaj o stanicu dopredu: kde sa vlaky stretnú, keď mešká desať minút? Niekedy stačí presunúť križovanie do inej stanice.
-! V hre ťukni na vlak a na pravej strane vyber, na koľko ho zadržíš. Koľaj mu zmeníš v koľajisku stanice: ťukni na vlak a potom na inú voľnú koľaj. Zmena koľaje funguje, keď ju už vie aj server premávky. Skutočným vlakom z cestovného poriadku meníš len koľaj a zdržanie, nie trasu.
+! V hre takto riadiš vlaky mimo grafikonu, teda tie, ktoré vypravili výpravcovia. Ťukni na vlak a na pravej strane vyber, na koľko ho zadržíš. Koľaj mu zmeníš v koľajisku stanice: ťukni na vlak a potom na inú voľnú koľaj. Zmena koľaje funguje, keď ju už vie aj server premávky. Skutočné vlaky z cestovného poriadku zdrží a pošle po inej koľaji len správca. Hráčom dávaš príkazy vysielačkou.
 ? Čo je križovanie?
 + Protiidúce vlaky sa minú v stanici
 - Rýchlejší vlak obíde pomalší

@@ -70,7 +70,7 @@ export class Start {
   urob() { if (this.k) { if (this.bezPreskoc) this.rucne(); else this.spusti(); } else if (this.skb && this.skb.bezi) this.skb.urob(); else this.nap.urob(); }
   rucne() { const t = performance.now(); if (t - (this.tN || 0) < 1500) return; this.tN = t; this.h.snd.click(0.2); this.h.toast('V náročnej misii urobíš každý krok sám. Použi označený prvok v kabíne.'); }
   ohlas() {
-    const { radio, snd } = this.h, v = this.h.vlak(), st = this.h.stanica(), o = this.h.online(), kto = (o && o.dispecer && o.dispecer.meno) || 'Výpravca'; clearTimeout(radio.skry); if (radio.el.hidden) radio.el.classList.add('sama'); radio.el.hidden = false; snd.radio(0.6); radio.line('ja', `Vlak ${v} v stanici ${st}, ${this.K.some((q) => q.druh === 'motor') ? 'motor beží' : 'zberač zdvihnutý'}. Žiadam povolenie na jazdu.`);
+    const { radio, snd } = this.h, v = this.h.vlak(), st = this.h.stanica(), o = this.h.online(), kto = (o && o.dispecer && o.dispecer.meno) || 'Výpravca'; clearTimeout(radio.skry); if (radio.el.hidden) radio.el.classList.add('sama'); radio.el.hidden = false; snd.radio(0.6); radio.line('ja', `Vlak ${v} v stanici ${st}, ${this.spec && this.spec().rucna ? 'drezina pripravená' : this.K.some((q) => q.druh === 'motor') ? 'motor beží' : 'zberač zdvihnutý'}. Žiadam povolenie na jazdu.`);
     const K = this.K; this.tR = setTimeout(() => { if (this.K !== K) return; radio.prijmi(kto, o && o.zakaz() ? `Vlak ${v}, rozumiem. Pripravte rušeň, návestidlo dostanete v čase odchodu.` : `Vlak ${v}, jazda povolená, staviam vlakovú cestu. Sledujte návestidlo.`); this.odp = 1; }, 2300); this.odp = 0;
   }
   /** klik na prvok v kabíne; true = vybavené tu */
