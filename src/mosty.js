@@ -130,7 +130,7 @@ export class Mosty {
   ter(x, z) { const h = this.land.demGrid(x, z, 1, 2)[0], s = this.land.segs(x - 30, z - 30, x + 30, z + 30); return s.length ? this.land.conform(x, z, h, s) : h; }
 
   /** vzdialenosť bodu od osi najbližšej koľaje */
-  kKolaji(S, x, z) { let m = 1e9, y = 0; for (const r of S) { if (r[6]) continue; const dx = r[2] - r[0], dz = r[3] - r[1], k = Math.max(0, Math.min(1, ((x - r[0]) * dx + (z - r[1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(r[0] + dx * k - x, r[1] + dz * k - z); if (d < m) { m = d; y = r[4] + (r[5] - r[4]) * k; } } return [m, y]; }
+  kKolaji(S, x, z) { let m = 1e9, y = 0; for (const r of S) { if (r[6] || (r[0] - x > m && r[2] - x > m) || (x - r[0] > m && x - r[2] > m) || (r[1] - z > m && r[3] - z > m) || (z - r[1] > m && z - r[3] > m)) continue; /* celý úsek je ďalej než doterajší výsledok */ const dx = r[2] - r[0], dz = r[3] - r[1], k = Math.max(0, Math.min(1, ((x - r[0]) * dx + (z - r[1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(r[0] + dx * k - x, r[1] + dz * k - z); if (d < m) { m = d; y = r[4] + (r[5] - r[4]) * k; } } return [m, y]; }
   /** most nad traťou: konce mostovky sa posunú tak ďaleko od koľají, aby sa násyp nájazdu zmestil vedľa trate */
   predlz(M, S) {
     if (M.o) { Object.assign(M, M.o); M.pod = M.o.pod.map((q) => ({ ...q })); } else M.o = { L: M.L, La: M.La, Lb: M.Lb, B: M.B, V: M.V, na: M.na, nb: M.nb, pod: M.pod.map((q) => ({ ...q })) };
@@ -240,7 +240,8 @@ export class Mosty {
   /** tvar mostov ako text: keď sa zmení, treba ich nakresliť znova */
   podpis(Ms) { return Ms.map((M) => M.c + M.V.length + ':' + M.na + ':' + (M.Yk || M.Y).map((y) => Math.round(y * 20)).join()).join('|'); }
   /** mosty, ktoré zasahujú do štvorca */
-  okolo(ts, x0, z0, x1, z1) { return this.z(ts).filter((M) => M.x1 > x0 && M.x0 < x1 && M.z1 > z0 && M.z0 < z1).map((M) => this.profil(M)); }
+  okolo(ts, x0, z0, x1, z1) { return this.vOkoli(ts, x0, z0, x1, z1).map((M) => this.profil(M)); }
+  vOkoli(ts, x0, z0, x1, z1) { return this.z(ts).filter((M) => M.x1 > x0 && M.x0 < x1 && M.z1 > z0 && M.z0 < z1); }
 
   /** výška terénu pri moste: násyp pod nájazdom, voľný priestor pod mostovkou, zárez pre cestu popod */
   teren(x, z, h, Ms) {
