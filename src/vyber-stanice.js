@@ -1,4 +1,4 @@
-// Výber stanice v Jazde online: okno so zoznamom všetkých staníc, hľadaním a mapou, na ktorú sa dá ťuknúť. Otvára ho pole stanice vľavo (src/jo.js) a plán trasy vlastného vlaku (src/vyber.js).
+// Výber stanice v ponuke Hrať online: okno so zoznamom všetkých staníc, hľadaním a mapou, na ktorú sa dá ťuknúť. Otvára ho pole stanice vľavo (src/jo.js) a plán trasy vlastného vlaku (src/vyber.js).
 // Je tu aj pomenovanie smerov zo stanice. Cestu a jej dĺžku ráta src/trasa-planu.js.
 import { JoMapa } from './jo-mapa.js';
 import { uzlove } from './cestovny.js';

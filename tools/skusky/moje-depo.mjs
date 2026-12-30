@@ -46,6 +46,7 @@ const srv = http.createServer(async (q, o) => {
   if (u === '/x/bane') { o.setHeader('Content-Type', 'application/json'); return o.end(LEN === 'sypky' ? '{"bane":[{"id":"kremnica","n":"Baňa Zlatá žila","st":"Kremnica","cena":1500000,"v":[["Iný hráč",false]]}],"zap":1}' : '{"bane":[],"zap":0}'); }
   if (u === '/x/priemysel') { let t = ''; for await (const c of q) t += c; o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(priemysel(JSON.parse(t)))); }
   if (u === '/x/letiska') { let t = ''; for await (const c of q) t += c; o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(letiska(JSON.parse(t)))); }
+  if (u === '/x/nakupy') { let t = ''; for await (const c of q) t += c; const { nakupy } = await import('./moje-depo-hraci.mjs'); o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(nakupy(JSON.parse(t)))); }
   if (u === '/x/bohati') { o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(bohati())); }
   if (u === '/x/kupele') { let t = ''; for await (const c of q) t += c; o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(kupele(JSON.parse(t)))); }
   if (u === '/x/obchod') { let t = ''; for await (const c of q) t += c; const { odpoved } = await import('./moje-depo-obchod.mjs'), r = odpoved(JSON.parse(t), { eur: (n) => (n === undefined ? eur : (eur = n)), prof }); o.setHeader('Content-Type', 'application/json'); if (r.chyba) o.statusCode = 409; return o.end(JSON.stringify(r.chyba ? { message: r.chyba } : r)); }

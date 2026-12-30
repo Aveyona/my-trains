@@ -179,3 +179,10 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Veľká stanica (`snd.miesta.vel` aspoň 2) má halu plnú ľudí, menšia ľudí vonku, vozeň tichý rozhovor a od polovice obsadených miest plný vozeň. Kde sa mení jedno na druhé, je náš odhad.
 - Štekot najviac raz za 25 s (v noci pes odpovie skôr), každý pes má jeden z troch hlasov.
 - Vypnuté ostávajú počítané rozhovory, smiech a deti pri domoch: zoznam `VYPNUTE` v src/hlasy-zvierat.js. Zapnúť len so skutočnými nahrávkami, ktoré majiteľ schváli.
+
+## Herňa Disrespect
+- Majiteľ 30. 12. 2026: v herni má byť ticho a pokoj, okrem jemných zvukov hry sa smú ozývať len hlásenia vlakov zo stanice. Ruch baru ani hudba sa nerobí.
+- Súbory v assets/nahravky a návrh sily (0 až 1): herna-koleso 0,25, herna-dopad 0,5, herna-zeton 0,4, herna-zetony 0,4, herna-vyhra 0,25, snooker-ruch 0,2 (slučka 16 s, len v hale pri dverách snookra).
+- herna-dopad pustiť tak, aby skončil s guľôčkou: začiatok v čase 0,92 × T mínus 1,55 s. Pri kratšom točení herna-koleso stíšiť do 0,92 × T.
+- Hlásenie cez stenu: za terajší reťazec dva dolnopriepustné filtre 750 Hz a 1 100 Hz (Q 0,5) a silu 0,15.
+- Samotný snooker (doplnok My Snooker) má vlastné zvuky gulí, mantinelov a jamiek, nové netreba.

@@ -73,7 +73,7 @@ function mytn_spol_rest( $uid, $in, $now ) {
 		if ( 'sprievodca' === $rola && ! mytn_spr_smie( empty( $in['pomaham'] ) ? $komu : $uid ) ) {
 			return $zle( empty( $in['pomaham'] ) ? 'Tento hráč ešte nemá výcvik sprievodcu.' : 'Najprv si sprav krátky výcvik sprievodcu.' );
 		}
-		$mimo = ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ); // phpcs:ignore WordPress.DB
+		$mimo = ! mytn_vezie_kde( $komu, mytn_vezie_vsetci( $now ), $now ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ); // phpcs:ignore WordPress.DB
 		if ( mytn_spol( $komu, $now ) ) { // nižšie: mimo hry dostane pozvánku ako upozornenie
 			return $zle( 'Tento hráč už s niekým jazdí.' );
 		}
