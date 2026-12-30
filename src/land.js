@@ -415,7 +415,7 @@ export class Land {
     this.far = new THREE.Mesh(g, farMat()); this.far.frustumCulled = false; this.far.visible = false; this.scene.add(this.far); this.fC = null; this.fJob = null;
   }
   farUpdate(x, z) {
-    if (this.fJob) { const t0 = performance.now(); while (performance.now() - t0 < (this.fast ? 40 : 3)) if (this.fJob.next().done) { this.fJob = null; break; } return; }
+    if (this.fJob) { const t0 = performance.now(); while (performance.now() - t0 < (this.fast ? 40 : this.stoji ? this.podiel : 3)) if (this.fJob.next().done) { this.fJob = null; break; } return; }
     const gx = Math.round(x / 1500) * 1500, gz = Math.round(z / 1500) * 1500; if (this.fC && this.fC[0] === gx && this.fC[1] === gz && !this.fRe) return;
     const T = this.t, D = [], Vv = []; let wait = false;
     for (const [zz, R, A, fn] of [[10, 36000, D, 'dem'], [12, 9000, D, 'dem'], [12, 9000, Vv, 'vec'], [9, 36000, Vv, 'vec']]) for (let a = Math.floor(T.tx(gx - R, zz)); a <= Math.floor(T.tx(gx + R, zz)); a++) for (let b = Math.floor(T.ty(gz - R, zz)); b <= Math.floor(T.ty(gz + R, zz)); b++) { const t = T[fn](zz, a, b); A.push(t); if (!t.ok) wait = true; }
@@ -480,10 +480,10 @@ export class Land {
   update(cam, center, sky, dt, plno = true) {
     this.oko = cam;
     SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value); SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
-    this.dtZ = (this.dtZ || 0) + dt; const zlava = plno && !this.fast && this.pokial > 1200 && this.dtZ < 0.06; /* okolie je pripravené ďaleko dopredu: stačí ho prejsť asi 15-krát za sekundu */
+    this.dtZ = (this.dtZ || 0) + dt; const zlava = plno && !this.fast && !this.stoji && this.pokial > 1200 && this.dtZ < 0.06; /* okolie je pripravené ďaleko dopredu: stačí ho prejsť asi 15-krát za sekundu */
     if ((!plno || zlava) && !this.fast) {
       if (this.pocka) return; if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } return;
-    } dt = this.dtZ; this.dtZ = 0; this.vys.update(cam, this, dt); this.priemysel.update(cam, this, dt); this.kostoly.update(cam, this, dt);
+    } dt = this.dtZ; this.dtZ = 0; this.podiel = Math.max(5, Math.min(30, dt * 300)); /* vlak stojí a okolie sa ešte dostavuje: najviac asi 30 % času, aby obraz ostal plynulý aj na pomalom počítači */ this.vys.update(cam, this, dt); this.priemysel.update(cam, this, dt); this.kostoly.update(cam, this, dt);
     this.celky = this.range >= 1800 && !this.vrstvy; const R = Math.ceil(this.range / C) + (this.celky ? 5 : 1), cx = Math.floor(center.x / C), cz = Math.floor(center.z / C), todo = []; let hole = this.range - 40, miss = 0;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
       const X = (cx + a + 0.5) * C, Y = (cz + b + 0.5) * C, d = Math.hypot(X - center.x, Y - center.z); if (this.mimo(cx + a, cz + b, d, center)) { if (d <= this.range + 100) hole = Math.min(hole, Math.max(0, d - 145)); continue; } const c = this.ch.get((cx + a) + ',' + (cz + b)), e = this.eff(X, Y, d), l = this.lodOf(e, c ? c.lod : -1);
@@ -495,7 +495,7 @@ export class Land {
     if (this.pribudli && !miss) { this.pribudli = 0; for (const c of this.ch.values()) for (const m of c.mv || []) if (this.mosty.profil(m[0]).ver !== m[1]) { c.zle = 1; break; } }
     if (!miss) { const S = [...this.ch.values()]; for (let i = 0; i < 3 && S.length; i++) { const c = S[(this.km = ((this.km || 0) + 1) % S.length)]; if (!c.zle && c.mv.some((m) => this.mosty.profil(m[0]).ver !== m[1])) c.zle = 1; } } // výšky sa mohli spresniť aj neskôr
     for (const c of this.ch.values()) if (c.zle && c.G.visible && !todo.some((q) => q[1] === c.cx && q[2] === c.cz)) todo.push([300, c.cx, c.cz, c.lod]);
-    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? this.lim || 60 : this.pocka ? 0 : dt < 0.09 && this.pokial > 700 ? this.davka() || 3 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = 0;
+    todo.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), lim = this.fast ? this.lim || 60 : this.pocka ? 0 : this.stoji ? this.podiel : dt < 0.09 && this.pokial > 700 ? this.davka() || 3 : 5; /* v snímke, kde sa stavala stanica, terén počká */ let made = 0;
     if (this.robCh && (!this.rozrob || this.fast || this.ch.get(this.robCh.key) !== this.robCh.ch)) this.nechaj();
     if (this.fast) this.rozrob = null; else if (this.rozrob && lim) { for (;;) { const q = this.rozrob.next(); if (q.done) { this.rozrob = null; if (q.value) made++; break; } if (performance.now() - t0 > lim) break; } }
     if (!this.rozrob && performance.now() - t0 < lim) for (const [, x, z, l] of todo) { if (this.fast) { if (this.build(x, z, l)) made++; if (performance.now() - t0 > lim) break; continue; } const c = this.ch.get(x + ',' + z); if (c && c.lod === l && !c.zle) continue; const it = this.stavaj(x, z, l); let q; do q = it.next(); while (!q.done && performance.now() - t0 < lim); if (!q.done) { this.rozrob = it; break; } if (q.value) made++; if (performance.now() - t0 > lim) break; }

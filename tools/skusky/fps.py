@@ -1,7 +1,8 @@
 """Skutočné FPS na počítači s grafickou kartou. Otvorí okno Chrome na celú obrazovku, z danej stanice ide 120 km/h a zmeria každú snímku bez obmedzenia
 na frekvenciu monitora: najprv len FPS, potom rovnako dlho aj s profilom, ktorý ku každému dlhému zaseknutiu vypíše miesto v zdrojovom kóde. Asi 1,5 minúty na stupeň.
 python tools/skusky/fps.py full,ultra "Kraľovany" [sekundy, inak 20]   (treba node_modules a playwright; CHROME = cesta k prehliadaču, inak nainštalovaný Chrome)
-POCASIE=dazd|sneh|hmla|jasno, HODINA=10; BEZKARTY=1 vyskúša len skript na počítači bez karty."""
+POCASIE=dazd|sneh|hmla|jasno, HODINA=10; LENZACIATOK=1 zmeria len prvých 16 s po načítaní, PROFILZ=6 k prvým 6 sekundám vypíše aj miesta v kóde. BEZKARTY=1 vyskúša len skript na počítači bez karty,
+s BEZKRESLENIA=1 zmeria aj koniec načítavania (n) a len prácu procesora v kroku hry."""
 import sys, re, http.server, threading, time, json, os, collections, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding='utf-8')
@@ -58,11 +59,19 @@ with sync_playwright() as p:
         try:
             g.on('pageerror',lambda e:E.append(str(e)[:300])); g.add_init_script(INI+''.join(f'localStorage.setItem("mytn_{k}",{json.dumps(json.dumps(v))});' for k,v in {'detaily':q,'ostrost':'plna','pocasie':{'rok':'zima' if POC=='sneh' else 'leto','typ':POC}}.items()))
             g.goto(f'http://127.0.0.1:{S.server_address[1]}/e.html'); g.bring_to_front(); g.wait_for_function('window.MYTN&&MYTN.S.ready')
-            g.evaluate("(n)=>{const i=MYTN.net.stations.findIndex(s=>s.name===n);if(i<0)throw Error('stanica '+n);MYTN.choose(i)}",ST); VOL="(()=>{const n=document.getElementById('mytn-nac');return !n||n.hidden||!n.offsetParent})()"
-            g.wait_for_function('MYTN.S.ready&&'+VOL); g.evaluate("()=>document.querySelector('[data-m=go]').click()"); g.wait_for_function('MYTN.S.run&&'+VOL); g.evaluate("(h)=>{MYTN.setHour&&MYTN.setHour(h);MYTN.start.preskoc()}",HOD)
+            g.evaluate("(n)=>{const i=MYTN.net.stations.findIndex(s=>s.name===n);if(i<0)throw Error('stanica '+n);MYTN.choose(i)}",ST); VOL="(()=>{const n=document.getElementById('mytn-nac');return !n||n.hidden||n.classList.contains('von')})()"
+            g.wait_for_function('MYTN.S.ready'+('' if os.environ.get('BEZKRESLENIA') else '&&'+VOL)); g.evaluate("()=>document.querySelector('[data-m=go]').click()"); g.wait_for_function('MYTN.S.run'+('' if os.environ.get('BEZKRESLENIA') else '&&'+VOL)); g.evaluate("(h)=>{MYTN.setHour&&MYTN.setHour(h);MYTN.start.preskoc()}",HOD)
             print(q,ST,POC,g.evaluate("()=>{const l=MYTN.renderer.getContext(),x=l.getExtension('WEBGL_debug_renderer_info'),c=MYTN.renderer.domElement;return [l.getParameter(x?x.UNMASKED_RENDERER_WEBGL:l.RENDERER),'kreslí '+c.width+'x'+c.height,'obrazovka '+screen.width+'x'+screen.height+' x'+devicePixelRatio]}"),'načítané za',round(time.time()-t0),'s',flush=True)
-            time.sleep(4); MER="(o)=>{if(o){F.t=[];F.c=[];F.on=1}else{F.on=0;return [F.t,F.c]}}"
-            g.evaluate(MER,1); time.sleep(6); cast(*g.evaluate(MER,0),'stojí v stanici'); g.evaluate(JAZDA)
+            MER="(o)=>{if(o){F.t=[];F.c=[];F.on=1}else{F.on=0;return [F.t,F.c]}}"; os.environ.get('BEZKRESLENIA') and g.evaluate("()=>{MYTN.renderer.render=()=>{}}")
+            # hneď po načítaní: vlak stojí a krajina sa ešte dostavuje do diaľky
+            pz=os.environ.get('PROFILZ')
+            if pz: c=g.context.new_cdp_session(g); c.send('Profiler.enable'); c.send('Profiler.setSamplingInterval',{'interval':1000}); c.send('Profiler.start')
+            g.evaluate(MER,1); W=[]; z=time.time()
+            for i in range(int(pz or 16)): time.sleep(max(0,z+i+1-time.time())); W.append(g.evaluate("()=>[F.t.length,MYTN.land.miss,"+VOL+"]"))
+            X=g.evaluate(MER,0); cast(*X,'stojí v stanici, po načítaní'); print('   po sekundách FPS/chýba štvorcov:',' '.join(f'{y[0]-x[0]}/{y[1]}{'' if y[2] else 'n'}' for x,y in zip([[0]]+W,W)),flush=True)
+            if pz: profil(c.send('Profiler.stop')['profile'])
+            if os.environ.get('LENZACIATOK'): b.close(); continue
+            g.evaluate(JAZDA)
             g.evaluate(MER,1); time.sleep(DL); cast(*g.evaluate(MER,0),'jazda 120 km/h')
             c=g.context.new_cdp_session(g); c.send('Profiler.enable'); c.send('Profiler.setSamplingInterval',{'interval':1000}); c.send('Profiler.start'); g.evaluate(MER,1); time.sleep(DL); X=g.evaluate(MER,0); P=c.send('Profiler.stop')['profile']; cast(*X,'jazda s profilom'); profil(P)
             print('   stav:',g.evaluate("()=>{const M=MYTN,I=M.renderer.info;return {km_h:Math.round(M.S.v*3.6),jazda:!!M.S.run,nehoda:!!M.S.havaria,textur:I.memory.textures,tvarov:I.memory.geometries,programov:I.programs.length,kvalita:document.querySelector('[data-m=qT]').textContent}}"),'chyby',E[:3],round(time.time()-t0),'s',flush=True)
