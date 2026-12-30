@@ -252,6 +252,7 @@ function mytn_render() {
 		'trate'   => mytn_data( 'trate.json' ),
 		'napatie' => mytn_data( 'napatie.json' ),
 		'odstavene' => mytn_data( 'odstavene.json' ),
+		'radia'   => function_exists( 'mpl_public_list' ) && function_exists( 'mpl_hls_src' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-player/v1/' ) ), 'hls' => mpl_hls_src() ) : null, // stanice pre rádio v kabíne dáva doplnok My Player
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
 		'lietadla' => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
 		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
