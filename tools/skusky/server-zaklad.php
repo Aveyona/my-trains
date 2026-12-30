@@ -69,7 +69,10 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier korytnica handlova vojna karci drezina-misie sypky farmy zlato bane priemysel korytnica-kupele letiska bana-misie restart banka centrala centrala-misie obchod biznis bohati' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier korytnica cierna handlova vojna fanusikovia karci drezina-misie sypky farmy zlato bane priemysel korytnica-kupele letiska stadiony stavky letiska-jazdy auto bana-misie restart banka centrala centrala-misie obchod biznis bohati' ) as $f ) {
+	if ( 'auto' === $f && defined( 'BEZ_AUTA' ) ) { // skúška si polohu auta dáva sama
+		continue;
+	}
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {

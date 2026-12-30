@@ -74,9 +74,12 @@ function mytn_poz_cena( $poz ) {
 	return (int) ( mytn_poz_nast()['ceny'][ mytn_poz_miesta()[ $poz ]['m'] ?? '' ] ?? 0 );
 }
 
-/** Denný príjem z kancelárie na pozemku v eurách. */
-function mytn_poz_denne( $poz ) {
-	return (int) round( mytn_poz_cena( $poz ) * mytn_poz_nast()['promile'] / 1000 );
+const MYTN_POZ_NAJMENEJ = 500; // eur denne, toľko zarábala kancelária na starých lacných pozemkoch
+
+/** Denný príjem z kancelárie v eurách: podiel zo zaplatenej ceny pozemku, aj po bezplatnom presune. Bez $plat z dnešnej ceny pozemku. Rovnaký výpočet je v denne() v src/depo-pravidla.js. */
+function mytn_poz_denne( $poz, $plat = null ) {
+	$pm = mytn_poz_nast()['promile'];
+	return $pm > 0 ? max( MYTN_POZ_NAJMENEJ, (int) round( ( null === $plat ? mytn_poz_cena( $poz ) : (int) $plat ) * $pm / 1000 ) ) : 0;
 }
 
 /** Dá sa pozemok kúpiť? Staré pozemky bez prípojky (star) sa už nepredávajú. */
@@ -188,7 +191,7 @@ function mytn_poz_prijem( $uid ) {
 	global $wpdb;
 	$r   = mytn_poz_moje( $uid );
 	$den = wp_date( 'Y-m-d' );
-	$eur = $r ? mytn_poz_denne( $r->poz ) : 0;
+	$eur = $r ? mytn_poz_denne( $r->poz, $r->plat ) : 0;
 	if ( ! $r || $eur <= 0 || $r->prijem === $den || ! mytn_poz_ma( $r, 'kanc' ) ) {
 		return 0;
 	}

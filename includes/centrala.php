@@ -122,6 +122,12 @@ function mytn_cb_poplatky( $den, $n ) {
 	return min( $n['strop'], (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(eur) FROM ' . mytn_cb_tab( '_popl' ) . ' WHERE den = %s', $den ) ) ); // phpcs:ignore WordPress.DB
 }
 
+/** V transakcii zamkne najprv účet hráča, rovnako ako obchod medzi hráčmi. Predaj, výplata a obchod naraz sa potom navzájom nezablokujú, len počkajú. */
+function mytn_cb_zamok( $uid ) {
+	global $wpdb;
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_profil SET peniaze = peniaze WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
+}
+
 /** Vyplatí hráčovi všetky skončené dni, ktoré ešte nedostal. Diely kúpené v ten istý deň idú spolu, deň kúpy sa neráta. $sama = 0: beží v cudzej transakcii, vlastnú neotvorí. Vráti pripísané eurá, pri chybe v cudzej transakcii false. */
 function mytn_cb_vyplat( $uid, $sama = 1 ) {
 	global $wpdb;
@@ -137,6 +143,7 @@ function mytn_cb_vyplat( $uid, $sama = 1 ) {
 		$den = ( new DateTimeImmutable( $d ) )->modify( '+1 day' )->format( 'Y-m-d' );
 		$eur = intdiv( $n['vyplata'] + mytn_cb_poplatky( $den, $n ), MYTN_CB_DIELY );
 		$sama && $wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB
+		$sama && mytn_cb_zamok( $uid );
 		$ks = (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET den = %s, zar = zar + %d WHERE user_id = %d AND den = %s", $den, $eur, $uid, $d ) ); // phpcs:ignore WordPress.DB
 		$e  = $ks * $eur;
 		$ok = $ks > 0 && ( ! $e || mytn_na_ucet( $uid, $e, 'cbanka', 'Výplata z centrálnej banky za ' . mytn_ms_datum( strtotime( $den . ' 12:00 UTC' ) * 1000, 'j. n.' ), 'cbanka-' . $den . '-' . $uid ) );
@@ -167,9 +174,9 @@ add_action( 'mytn_cb_tik', function () {
 
 // ---------------------------------------------------------------- obchody medzi hráčmi (includes/obchod.php)
 
-/** Poplatok banky v celých €. Platí sa, aj keď banku nikto nevlastní. */
+/** Poplatok banky v celých €, len z obchodov s majetkom, z poslaných eur nie. Platí sa, aj keď banku nikto nevlastní. */
 function mytn_cb_poplatok( $eur, $q ) {
-	return $eur + (int) round( max( 0, (int) ( $q['cena'] ?? 0 ) ) * mytn_cb_nast()['poplatok'] / 100 );
+	return 'eur' === ( $q['druh'] ?? '' ) ? $eur : $eur + (int) round( max( 0, (int) ( $q['cena'] ?? 0 ) ) * mytn_cb_nast()['poplatok'] / 100 );
 }
 add_filter( 'mytn_obchod_poplatok', 'mytn_cb_poplatok', 10, 2 );
 
@@ -269,6 +276,7 @@ function mytn_cb_kup_teraz( $uid, $ks, $cena, $c1, $nic ) {
 	global $wpdb;
 	$C = array();
 	$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB
+	mytn_cb_zamok( $uid );
 	for ( $c = 1; $c <= MYTN_CB_DIELY && count( $C ) < $ks; $c++ ) {
 		$je = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO ' . mytn_cb_tab() . ' (c, user_id, plat, cas, den) VALUES (%d, %d, %d, %d, %s)', $c, $uid, $c1, time(), mytn_ms_datum( mytn_polnoc() ) ) ); // phpcs:ignore WordPress.DB
 		if ( false === $je ) {
@@ -308,6 +316,7 @@ function mytn_cb_predaj( $uid, $ks, $cena ) {
 		return 'Za ' . $ks * 25 . ' % dostaneš ' . mytn_rv_eur( $v ) . '. Potvrď predaj znova.';
 	}
 	$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB
+	mytn_cb_zamok( $uid );
 	$ok = count( mytn_cb_zmaz( $uid, $C ) ) === $ks && ( ! $v || mytn_na_ucet( $uid, $v, 'cbanka', 'Predaj podielu ' . $ks * 25 . ' %: ' . MYTN_CB_MIESTO['n'] ) );
 	$wpdb->query( $ok ? 'COMMIT' : 'ROLLBACK' ); // phpcs:ignore WordPress.DB
 	delete_transient( 'mytn_bohati' );

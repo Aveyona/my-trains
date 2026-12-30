@@ -147,5 +147,17 @@ over( 'vlastný kus rušňa', $zk( 39 ), $plan( '710q1a' ) );
 over( 'dlhší čas platí drezine, nie tomu, kto pre ňu vzal rýchly rušeň', array( 0, 30 ), array( $plan( 'drezina', 'drezina' ), $plan( 'drezina', '754' ) ) );
 over( 'priemer', array( 60, 60, 32.5, 52 ), array( mytn_priemer( 60, mytn_vmax( '754' ) ), mytn_priemer( 60, 80 ), mytn_priemer( 60, 50 ), mytn_priemer( 52, 90 ) ) );
 over( 'farma na čas: 45 minút, pre Hurbana 72', array( 45, 45, 72 ), array_map( fn( $x ) => (int) ( mytn_far_plan( 'hfarma7', 0, 0, 0, $x ) / 60000 ), array( 0, 80, 50 ) ) );
+// zmena: príplatok podľa dĺžky, bez meškania navyše, len po poslednom vlaku; staršia rozbehnutá zmena bez dĺžky má príplatok za 1 hodinu
+$zm = function ( $hod, $mes ) use ( $now ) {
+	update_user_meta( 1, 'mytn_zmena', json_encode( array( 'od' => $now, 'do' => $now + 9e6, 'n' => 2, 'st' => 5, 'plan' => array(), 'hot' => array() ) + ( $hod ? array( 'hod' => $hod ) : array() ) ) );
+	$m = (object) array( 'gvd' => 1, 'start' => $now, 'zac' => 5, 'ciel' => 5 );
+	$a = mytn_zmena_misia( 1, $m, 1000, 100, 80, 0, $now );
+	$b = mytn_zmena_misia( 1, $m, 1326, 100, 80, $mes, $now );
+	return array( isset( $a['eur'] ), $b['eur'], $b['xp'] );
+};
+over( 'zmena s meškaním: 1, 2, 3 hodiny, bez dĺžky', array( array( false, 1163, 50 ), array( false, 2326, 50 ), array( false, 4652, 50 ), array( false, 1163, 50 ) ), array( $zm( 1, 9 ), $zm( 2, 9 ), $zm( 3, 9 ), $zm( 0, 9 ) ) );
+over( 'zmena bez meškania: 1, 2, 3 hodiny', array( 3489, 4652, 6978 ), array( $zm( 1, 5 )[1], $zm( 2, 5 )[1], $zm( 3, 5 )[1] ) );
+for ( $i = 0, $vl = 0; $i < 10000 && ! $vl; $i++ ) { $v = mytn_gvd( $den * 10000 + $i ); if ( $v && end( $v['z'] )['pr'] - $v['z'][0]['od'] > 5e6 && end( $v['z'] )['pr'] - $v['z'][0]['od'] < 7e6 ) { $vl = $den * 10000 + $i; $od = $v['z'][0]['od']; $k = count( $v['z'] ) - 1; } }
+over( 'zmena: dĺžka sa overí podľa plánu', array( 2, 2, 1, 1 ), array( mytn_zmena_hod( 3, $od, array( array( $vl, 0, $k ) ) ), mytn_zmena_hod( 2, $od, array( array( $vl, 0, $k ) ) ), mytn_zmena_hod( 1, $od, array( array( $vl, 0, $k ) ) ), mytn_zmena_hod( 3, $od, array( array( $vl, 0, 1 ) ) ) ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

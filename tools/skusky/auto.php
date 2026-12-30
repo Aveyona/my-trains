@@ -33,6 +33,19 @@ $S = mytn_stanice_siet();
 $i = fn( $n ) => array_search( $n, array_column( $S, 0 ), true );
 $x = mytn_auto_rest( 1, array( 'akcia' => 'taxi', 'z' => $i( 'Liptovský Mikuláš' ), 'st' => $i( 'Ružomberok' ) ), $t );
 over( 'taxík Liptovský Mikuláš – Ružomberok sa zaplatí', array( true, 1000 - $x['eur'] ), array( $x['eur'] > 25 && $x['eur'] < 50, (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 1' ) ) );
+$wpdb->query( 'CREATE UNIQUE INDEX IF NOT EXISTS taxi_raz ON wp_mytn_pohyby (raz)' );
+$ma  = fn() => (int) $wpdb->get_var( 'SELECT peniaze FROM wp_mytn_profil WHERE user_id = 1' );
+$ide = fn( $k, $cas = 0 ) => mytn_auto_rest( 1, array( 'akcia' => 'taxi', 'z' => $i( 'Liptovský Mikuláš' ), 'st' => $i( 'Ružomberok' ) ) + ( $k ? array( 'k' => $k ) : array() ), $t + $cas );
+$e   = $ma();
+for ( $j = 0; $j < 4; $j++ ) {
+	$x = $ide( 'objednavka1' );
+}
+over( 'štyri rovnaké objednávky zaplatia raz', array( true, $e - $x['eur'] ), array( $x['ok'], $ma() ) );
+$x = $ide( 'objednavka2' );
+over( 'nová objednávka sa platí znova', $e - 2 * $x['eur'], $ma() );
+$ide( '' );
+$ide( '' );
+over( 'bez čísla objednávky raz za 30 sekúnd', $e - 2 * $x['eur'], $ma() );
 over( 'bez peňazí neodvezie', true, is_wp_error( mytn_auto_rest( 2, array( 'akcia' => 'taxi', 'z' => $i( 'Liptovský Mikuláš' ), 'st' => $i( 'Košice' ) ), $t ) ) );
 over( 'neznáma stanica', true, is_wp_error( mytn_auto_rest( 1, array( 'akcia' => 'taxi', 'z' => 1, 'st' => 99999 ), $t ) ) );
 over( 'auto si smie vziať', array( 'ok' => true ), mytn_auto_rest( 1, array( 'akcia' => 'autovezmi' ), $t ) );
