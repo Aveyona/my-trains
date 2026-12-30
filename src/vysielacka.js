@@ -3,6 +3,7 @@
 import { ponuka, V, vyp } from './radio-prikazy.js';
 import { stav, zaVlakom } from './radio-stav.js';
 import { HlaseniaTrate } from './radio-trat.js';
+import { RadioHlas } from './radio-hlas.js';
 import { RadioChat, RYCHLE, ZNAKOV } from './radio-chat.js';
 
 const DRUHY = { Os: 'osobný vlak', REX: 'regionálny expres', Zr: 'zrýchlený vlak', RRR: 'rýchlik', R: 'rýchlik', Ex: 'expres', EC: 'Eurosity', IC: 'Intersity', SC: 'Supersity', EN: 'nočný vlak', Pn: 'nákladný vlak', Lv: 'rušňový vlak', Sl: 'služobný vlak' };
@@ -21,8 +22,8 @@ const POSL = 14000, RIADKOV = 14, HOVOR = 0.075, el = (t, c, x) => { const e = d
 export class Vysielacka {
   constructor(app, snd, ctx) {
     this.snd = snd; this.ctx = ctx; this.rad = []; this.ide = null; this.h = null; this.chat = null; this.trat = new HlaseniaTrate(); this.karta = 'vyp'; this.komu = 0; this.cuv = null; this.c = null; this.podpis = ''; try { window.speechSynthesis.getVoices(); } catch (e) { /* bez hlasu */ }
-    const e = (this.el = el('div', 'mt-radio')); e.hidden = true; e.innerHTML = '<div class="hlv"><i class="led" aria-hidden="true"></i><b>Vysielačka</b><button type="button" data-r="nast" aria-label="Nastavenie vysielačky" aria-expanded="false">⚙</button><button type="button" data-r="x" aria-label="Zavrieť vysielačku">✕</button></div><div class="disp" aria-hidden="true"><span></span><em></em></div><div class="log" role="log"></div><div class="kar" role="tablist"><button type="button" role="tab" data-kar="vyp">Výpravca</button><button type="button" role="tab" data-kar="vlaky">Vlaky</button></div><div class="tl"></div><div class="vl"><div class="komu"></div><div class="ry"></div><form><input type="text" maxlength="' + ZNAKOV + '" autocomplete="off" enterkeyhint="send" aria-label="Správa vlakom" placeholder="Napíš správu"><button>Poslať</button></form><small></small></div><div class="nas" hidden></div>';
-    app.append(e); const q = (s) => e.querySelector(s); Object.assign(this, { log: q('.log'), tl: q('.tl'), vl: q('.vl'), nas: q('.nas'), inp: q('input'), pozn: q('.vl small') });
+    const e = (this.el = el('div', 'mt-radio')); e.hidden = true; e.innerHTML = '<div class="hlv"><i class="led" aria-hidden="true"></i><b>Vysielačka</b><button type="button" data-r="nast" aria-label="Nastavenie vysielačky" aria-expanded="false">⚙</button><button type="button" data-r="x" aria-label="Zavrieť vysielačku">✕</button></div><div class="disp" aria-hidden="true"><span></span><em></em></div><div class="log" role="log"></div><div class="kar" role="tablist"><button type="button" role="tab" data-kar="vyp">Výpravca</button><button type="button" role="tab" data-kar="vlaky">Vlaky</button></div><div class="tl"></div><div class="vl"><button type="button" class="hov" hidden>Podrž a hovor</button><div class="komu"></div><div class="ry"></div><form><input type="text" maxlength="' + ZNAKOV + '" autocomplete="off" enterkeyhint="send" aria-label="Správa vlakom" placeholder="Napíš správu"><button>Poslať</button></form><small></small></div><div class="nas" hidden></div>';
+    this.tab = el('div', 'mt-vysiela'); this.tab.hidden = true; this.tab.setAttribute('role', 'status'); app.append(e, this.tab); const q = (s) => e.querySelector(s); Object.assign(this, { log: q('.log'), tl: q('.tl'), vl: q('.vl'), nas: q('.nas'), inp: q('input'), pozn: q('.vl small') });
     for (const [k, [n, t]] of Object.entries(RYCHLE)) { const b = el('button', '', n); b.dataset.ry = k; b.title = t; q('.ry').append(b); }
     e.addEventListener('click', (ev) => this.klik(ev)); q('form').onsubmit = (ev) => { ev.preventDefault(); this.posli({ text: this.inp.value }); };
     this.inp.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Escape') { ev.preventDefault(); this.inp.blur(); } }); e.addEventListener('wheel', (ev) => ev.stopPropagation(), { passive: true });
@@ -30,8 +31,16 @@ export class Vysielacka {
   }
   /** zapojenie do hry: údaje pre radio-stav.js a navyše cfg, store, toast, dist, jazdi() = jazda na obrazovke, odomkni() = uvoľní myš, ja() = [dĺžka, šírka] */
   pripoj(h) {
-    this.h = h; this.chat = new RadioChat(h.cfg, () => { const o = h.online(); return o ? o.hraci : []; }, h.ja); if (h.cfg) this.chat.volaj({ akcia: 'stav' }).catch(() => {}); this.tik(); this.casovac = setInterval(() => this.tik(), 500); return this;
+    this.h = h; this.chat = new RadioChat(h.cfg, () => { const o = h.online(); return o ? o.hraci : []; }, h.ja); if (h.cfg) this.chat.volaj({ akcia: 'stav' }).catch(() => {}); if (h.cfg && h.spoj) this.zapojHlas(h); this.tik(); this.casovac = setInterval(() => this.tik(), 500); return this;
   }
+  /** hlas medzi vlakmi: h.spoj() vracia spojenie so serverom premávky */
+  zapojHlas(h) {
+    const H = (this.hlasky = new RadioHlas({ spoj: () => { const s = h.spoj(); if (s) s.hlas = H; return s; }, volaj: (b) => this.chat.volaj(b), snd: this.snd, zap: () => !!h.store.get('radioHlas', 1), jazdi: h.jazdi, meno: (id) => { const q = h.online().hraci.find((x) => x.id === id), v = this.chat.vlak(id); return q ? (v ? v + ' · ' : '') + q.meno : 'iný vlak'; }, toast: (t, c) => h.toast(h.esc(t), c), stlmeni: () => this.chat.stlmeni.map((q) => q.id), zmena: (s) => this.vysiela(s) })), b = this.el.querySelector('.hov');
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* nič */ } H.stlac(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => H.pusti()); b.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  /** kláves na hovorenie: on = stlačený */
+  hovorit(on) { if (!this.hlasky) return; if (on) this.hlasky.stlac(); else this.hlasky.pusti(); }
+  vysiela(s) { this.tab.hidden = !s; this.tab.classList.toggle('ja', !!(s && s.ja)); this.tab.textContent = s ? (s.ja ? '● VYSIELAŠ' : '🔊 ' + s.t) : ''; this.el.dataset.tx = s ? (s.ja ? 'ja' : 'on') : ''; const b = this.el.querySelector('.hov'); b.textContent = s && s.ja ? '● Vysielaš' : s ? 'Hovorí ' + s.t : 'Podrž a hovor'; b.classList.toggle('ja', !!(s && s.ja)); if (s && !s.ja && this.ide) { this.rad = []; try { window.speechSynthesis.cancel(); } catch (e) { /* nič */ } } this.snd.hovori = s && !s.ja ? 1 : 0; }
   get otvorena() { return !this.el.hidden && !this.el.classList.contains('sama'); }
   stav() { const x = this.ctx(); return this.h ? stav(this.h) : { bezi: true, vlak: x.vlak, stanica: x.stanica, kto: '', v: 0, stoji: true, now: Date.now() }; }
 
@@ -56,19 +65,19 @@ export class Vysielacka {
   volba(i) { if (this.el.hidden) return false; const ok = [...this.log.querySelectorAll('.ok')].pop(); if (ok) { const n = ok.nextElementSibling, b = i ? n && n.classList.contains('nie') && n : ok; if (b) { b.click(); return true; } } return this.otvorena && this.polozka(i); }
   /** dvakrát za sekundu: ponuka podľa stavu, hlásenia staníc, dozor nad cúvaním */
   tik() {
-    if (!this.h) return; const jazdi = this.h.jazdi(); if (!jazdi) { this.cuv = null; if (!this.h.S.run) this.trat.reset(); return; } const c = (this.c = this.stav()); this.dozorCuv(c); if (this.otvorena) this.kresli(c);
+    if (!this.h) return; const jazdi = this.h.jazdi(); if (!jazdi) { if (this.hlasky) this.hlasky.pusti(); this.cuv = null; if (!this.h.S.run) this.trat.reset(); return; } const c = (this.c = this.stav()); this.dozorCuv(c); if (this.otvorena) this.kresli(c);
     if (this.busy || this.ide || this.rad.length || this.log.querySelector('.ok') || !this.h.store.get('radioStanice', 1) || c.zivy) return; const r = this.trat.krok({ ...c, klud: c.klud && !this.cuv }); if (r) this.prijmi(r.kto, r.t, null, null, undefined, 1);
   }
   kresli(c = this.stav()) {
     const [a, b] = this.el.querySelectorAll('.disp span,.disp em'); a.textContent = c.vlak; b.textContent = c.kto ? 'výpravca ' + c.kto : c.stanica || ''; const O = this.chat ? this.chat.okolie() : [], kar = this.el.querySelector('[data-kar=vlaky]'); kar.textContent = O.length ? `Vlaky (${O.length})` : 'Vlaky';
     if (this.karta === 'vyp') { const P = ponuka(c), s = 'v' + P.map((p) => p.id).join() + (this.busy ? 1 : 0); if (s === this.podpis) return; this.podpis = s; this.tl.textContent = ''; P.forEach((p, i) => { const q = el('button', '', p.n); q.dataset.p = p.id; q.disabled = !!this.busy; if (i < 9) q.prepend(el('kbd', '', String(i + 1))); this.tl.append(q); }); return; }
-    if (this.komu && !O.some((q) => q.id === this.komu)) this.komu = 0; const s = 't' + this.komu + '|' + O.map((q) => q.id + ':' + Math.round(q.d / 500)).join() + this.chat.zakaz + this.chat.vyp; if (s === this.podpis) return; this.podpis = s; const K = this.vl.querySelector('.komu'); K.textContent = '';
+    this.el.querySelector('.hov').hidden = !(this.hlasky && (this.hlasky.hotovy || this.hlasky.zac)); if (this.komu && !O.some((q) => q.id === this.komu)) this.komu = 0; const s = 't' + this.komu + '|' + O.map((q) => q.id + ':' + Math.round(q.d / 500)).join() + this.chat.zakaz + this.chat.vyp; if (s === this.podpis) return; this.podpis = s; const K = this.vl.querySelector('.komu'); K.textContent = '';
     for (const q of [{ id: 0, n: 'Všetky v okolí' }, ...O.slice(0, 12).map((x) => ({ id: x.id, n: `${x.vlak} · ${x.meno}`, d: x.d }))]) { const x = el('button', '', q.n); x.dataset.komu = String(q.id); x.setAttribute('aria-pressed', String(q.id === this.komu)); if (q.d !== undefined) x.append(el('i', '', this.h.dist(q.d))); K.append(x); }
     const zle = !this.h.cfg ? 'Písať môžu len prihlásení hráči.' : this.chat.zakaz || (!O.length ? 'Do 15 km teraz nejazdí žiadny hráč.' : ''); this.pozn.textContent = zle; for (const x of this.vl.querySelectorAll('.ry button,form *')) x.disabled = !!zle;
   }
   nastav() {
     const N = this.nas, ot = N.hidden; this.el.querySelector('[data-r=nast]').setAttribute('aria-expanded', String(ot)); N.hidden = !ot; if (!ot || !this.h) return; N.textContent = ''; const st = this.h.store, box = (n, on, f) => { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = !!on; i.onchange = () => { f(i.checked); i.blur(); }; l.append(i, n); N.append(l); };
-    box('Hlásenia staníc a dispečera', st.get('radioStanice', 1), (v) => st.set('radioStanice', v ? 1 : 0)); box('Čítať správy vlakov nahlas', st.get('radioCitaj', 1), (v) => st.set('radioCitaj', v ? 1 : 0)); if (!this.h.cfg) return;
+    box('Hlásenia staníc a dispečera', st.get('radioStanice', 1), (v) => st.set('radioStanice', v ? 1 : 0)); box('Čítať správy vlakov nahlas', st.get('radioCitaj', 1), (v) => st.set('radioCitaj', v ? 1 : 0)); if (!this.h.cfg) return; if (this.hlasky) box('Hlas medzi vlakmi', st.get('radioHlas', 1), (v) => { st.set('radioHlas', v ? 1 : 0); if (!v) this.hlasky.pusti(); this.hlasky.prihlas(); });
     box('Prijímať správy od hráčov', !this.chat.vyp, (v) => this.chat.volaj({ akcia: 'vypni', on: v ? 0 : 1 }).catch((e) => this.h.toast(e.message, 'bad'))); for (const q of this.chat.stlmeni) { const r = el('div', 'stl', q.meno), b = el('button', '', 'Zrušiť stlmenie'); b.onclick = () => this.chat.stlm(q.id, 0).then(() => r.remove(), (e) => this.h.toast(e.message, 'bad')); r.append(b); N.append(r); }
   }
 
