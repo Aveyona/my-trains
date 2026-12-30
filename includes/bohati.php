@@ -40,7 +40,7 @@ function mytn_boh_majetok( $len = 0 ) {
 	foreach ( mytn_prm_prehlad() as $r ) {
 		$daj( $r->user_id, 'priemysel', mytn_prm_miesta()[ $r->podnik ]['n'] ?? $r->podnik, $r->podnik, 0, $r->plat, $r->zar, $r->cas );
 	}
-	foreach ( mytn_kup_prehlad() as $r ) {
+	foreach ( function_exists( 'mytn_kup_prehlad' ) ? mytn_kup_prehlad() : array() as $r ) {
 		$daj( $r->user_id, 'kupele', MYTN_KUP_MIEST['korytnica']['n'], 'korytnica', 0, $r->plat, $r->zar, $r->cas );
 	}
 	$c = mytn_cennik();
@@ -99,7 +99,7 @@ function mytn_bohati( $uid ) {
 	$L = array();
 	foreach ( $N as $u => $M ) {
 		$q = $o['h'][ $u ];
-		if ( $u !== $uid && ! mytn_kup_zap() ) {
+		if ( $u !== $uid && function_exists( 'mytn_kup_zap' ) && ! mytn_kup_zap() ) {
 			$M = array_filter( $M, fn( $x ) => 'kupele' !== $x[0] ); // kým nie sú pre hráčov zapnuté, cudzie sa neukazujú
 		}
 		$L[] = array( 'm' => mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč', 'ja' => $u === $uid, 'ur' => mytn_uroven( $q['xp'] ), 'o' => array_values( $M ) ) + array_diff_key( $q, array( 'xp' => 1 ) );
