@@ -53,7 +53,7 @@ export class Luce {
   /** najbližšie svietiace lampy: na nástupištiach (svet) aj pouličné (bodové žiary z lampy() v svetla.js) */
   lampy(c) {
     const O = [], q = new THREE.Vector3(), W = HMLA.land && HMLA.land.world, daj = (x, y, z) => { const d = Math.hypot(x - c.x, z - c.z); if (d < 130) O.push([d, x, y, z]); }; if (W) for (const l of W.lamps) daj(l[0], 4.8 + l[2], l[1]);
-    const hl = (o, n) => { if (!o.visible) return; if (o.isPoints && o.material.size === 6 && o.material.isPointsMaterial) { const p = o.geometry.attributes.position, R = o.kusy ? [...o.kusy.K].filter((k) => k.vid && Math.hypot(k.x - c.x, k.zz - c.z) < k.r + 130).map((k) => [k.z, k.z + k.nv]) : [[0, p.count]]; /* spojené lampy (src/baliky.js): len obsadené kusy v okolí */ for (const [a, b] of R) for (let i = a; i < b; i++) { q.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); daj(q.x, q.y - 0.1, q.z); } } else if (n < 4 && !o.isMesh) for (const k of o.children) hl(k, n + 1); }; hl(this.scene, 0);
+    const hl = (o, n) => { if (!o.visible) return; if (o.isPoints && o.material.size === 6 && o.material.isPointsMaterial) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); daj(q.x, q.y - 0.1, q.z); } } else if (n < 4 && !o.isMesh) for (const k of o.children) hl(k, n + 1); }; hl(this.scene, 0);
     O.sort((a, b) => a[0] - b[0]); this.L = []; for (const l of O) { if (this.L.length >= LAMP) break; if (!this.L.some((m) => Math.hypot(m.x - l[1], m.z - l[3]) < 2)) this.L.push(new THREE.Vector3(l[1], l[2], l[3])); }
   }
   /** s = stav počasia, noc 0–1, vrstva = hustota prízemnej hmly na meter */

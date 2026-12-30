@@ -48,6 +48,10 @@ add_action( 'wp_loaded', function () {
 			mytn_render();
 			exit;
 		}
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/grafikony' === untrailingslashit( $path ) ) {
+			mytn_grafikony_render();
+			exit;
+		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/editor' === untrailingslashit( $path ) ) {
 			mytn_editor_render();
 			exit;
@@ -62,6 +66,10 @@ add_action( 'wp_loaded', function () {
 	}
 	if ( mytn_hosts()[0] !== $host && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // alias vedie na hlavnú adresu hry
 		wp_redirect( 'https://' . mytn_hosts()[0] . $path, 301 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
+		exit;
+	}
+	if ( '/grafikony' === untrailingslashit( $path ) ) {
+		mytn_grafikony_render();
 		exit;
 	}
 	if ( '/editor' === untrailingslashit( $path ) ) {
@@ -225,6 +233,7 @@ function mytn_render() {
 		'mapa'    => mytn_mapa_cfg(),
 		'supravy' => mytn_supravy(),
 		'misie'   => mytn_misie_cfg(),
+		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
 		'cennik'  => mytn_cennik(),
 		'cenyUprav' => mytn_ceny_uprav(),
 		'vzhladUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/vzhlad' ) ),
@@ -236,6 +245,7 @@ function mytn_render() {
 		'napatie' => mytn_data( 'napatie.json' ),
 		'odstavene' => mytn_data( 'odstavene.json' ),
 		'pocasie' => wp_make_link_relative( rest_url( 'my-trains/v1/pocasie' ) ),
+		'lietadla' => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
 		'naj'     => mytn_najlepsi(),
@@ -277,6 +287,8 @@ function mytn_render() {
 <?php endif; ?>
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
 <link rel="preload" as="script" href="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>">
+<?php function_exists( 'mytn_chyby_skript' ) && mytn_chyby_skript(); // počas nahrávania novej verzie ešte nemusí byť načítané ?>
+<?php function_exists( 'mytn_oznamy_skript' ) && mytn_oznamy_skript(); ?>
 <?php mytn_bez_ponuky(); ?>
 </head>
 <body>

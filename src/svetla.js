@@ -1,6 +1,7 @@
 // Nočné svetlá: žiara reflektorov a koncoviek vlakov, svetlo z okien vozňov na zemi, pouličné lampy v obciach.
 import * as THREE from 'three';
 import { DRUHY, druhSvetiel } from './svetla-typy.js';
+import { priZmene } from './moje.js';
 const plat = (fn, w = 64, h = 64) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const ZIARA = plat((g) => { const q = g.createRadialGradient(32, 32, 1, 32, 32, 31); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.18, 'rgba(255,255,255,.55)'); q.addColorStop(0.5, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
 const LUC = plat((g, w, h) => { for (let y = 0; y < h; y++) { const k = 1 - y / h, s = (0.16 + 0.34 * k) * w, q = g.createLinearGradient(w / 2 - s, 0, w / 2 + s, 0), a = Math.pow(1 - k, 1.4) * 0.8; q.addColorStop(0, 'rgba(255,240,210,0)'); q.addColorStop(0.5, `rgba(255,240,210,${a})`); q.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = q; g.fillRect(0, y, w, 1); } }, 64, 128);
@@ -38,12 +39,15 @@ function miestaSvetiel(o) {
 // spoločné materiály pre každý druh svetiel: žiara, sklo svietidla, lúč na zemi
 const M = {}; for (const [k, d] of Object.entries(DRUHY)) M[k] = { d, h: new THREE.SpriteMaterial(add({ map: ZIARA, color: d.f })), l: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(...d.l) }), b: new THREE.MeshBasicMaterial(add({ map: LUCV, color: d.f, side: THREE.DoubleSide })) };
 const LG = new THREE.PlaneGeometry(17, 84).rotateX(-Math.PI / 2);
+const lampa = (s, m) => { s.color.set(m.d.f).multiplyScalar(m.d.s); s.distance = m.d.d || 520; };
 /** žiara lámp rušňa; luc = aj svetelný kužeľ na trati (vlaky bez reflektora) */
 export function halo(L, luc) {
-  const S = [], D = [], m = M[druhSvetiel(L.body.userData.typ)]; L.lamps.forEach((l, i) => { const e = i ? 1 : -1; if (l.white.isMesh) l.white.material = m.l; for (const [o, q, v] of [[l.white, m.h, 1.5], [l.red, HR, 1.25]]) for (const [x, y, z] of miestaSvetiel(o)) { const s = new THREE.Sprite(q); s.position.set(x, y, z + e * 0.1); s.userData = { v, e, i, c: o === l.red }; o.add(s); S.push(s); } D.push(odlesk(l.red, e)); if (luc) { const b = new THREE.Mesh(LG, m.b); b.position.set(0, 0.06, e * 50); if (e > 0) b.rotation.y = Math.PI; b.renderOrder = 2; l.white.add(b); } });
-  if (!luc) for (const [i, s] of (L.spots || []).entries()) { const e = i ? 1 : -1; s.color.set(m.d.f).multiplyScalar(m.d.s); s.angle = 0.62; s.decay = 0.85; s.distance = 520; s.target.position.set(0, 0.5, e * 95); }
-  const h = { S, D, body: L.body, lamps: L.lamps, vz: 0 }; zoz.add(h); return h;
+  const S = [], D = [], luce = [], m = M[druhSvetiel(L.body.userData.kod || L.body.userData.typ)]; L.lamps.forEach((l, i) => { const e = i ? 1 : -1; if (l.white.isMesh) l.white.material = m.l; for (const [o, q, v] of [[l.white, m.h, 1.5], [l.red, HR, 1.25]]) for (const [x, y, z] of miestaSvetiel(o)) { const s = new THREE.Sprite(q); s.position.set(x, y, z + e * 0.1); s.userData = { v, e, i, c: o === l.red }; o.add(s); S.push(s); } D.push(odlesk(l.red, e)); if (luc) { const b = new THREE.Mesh(LG, m.b); b.position.set(0, 0.06, e * 50); if (e > 0) b.rotation.y = Math.PI; b.renderOrder = 2; l.white.add(b); luce.push(b); } });
+  if (!luc) for (const [i, s] of (L.spots || []).entries()) { const e = i ? 1 : -1; lampa(s, m); s.angle = 0.62; s.decay = 0.85; s.target.position.set(0, 0.5, e * 95); }
+  const h = { L, luce, S, D, body: L.body, lamps: L.lamps, vz: 0 }; zoz.add(h); return h;
 }
+// hráč si kúpil iné reflektory alebo sa vzhľad vlastného rušňa práve načítal
+priZmene((kod) => { for (const h of zoz) if (h.body.userData.kod === kod) { const m = M[druhSvetiel(kod)]; for (const l of h.lamps) if (l.white.isMesh) l.white.material = m.l; for (const q of h.S) if (!q.userData.c) q.material = m.h; for (const b of h.luce) b.material = m.b; if (!h.luce.length) for (const q of h.L.spots || []) lampa(q, m); } });
 export const bezHala = (h) => zoz.delete(h);
 const P = new THREE.Vector3(), O = new THREE.Vector3();
 /** koniec, na ktorom sú pripojené vozne, červené nemá; vz = +1 alebo −1 podľa osi rušňa, 0 = ide sám */
@@ -115,11 +119,10 @@ export class Semafory {
 // ---- pouličné lampy
 const LM = new THREE.PointsMaterial({ map: ZIARA, color: 0xffc983, size: 6, ...add({}) }); LM.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize=max(gl_PointSize,7.0);\n#include <logdepthbuf_vertex>'); };
 const KM = new THREE.MeshBasicMaterial(add({ map: ZIARA, color: 0xffb765, opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-LM.userData.spaj = KM.userData.spaj = 1; // lampy zo všetkých štvorcov kreslí src/baliky.js naraz: svetlo sa len pripočítava, na poradí nezáleží
 /** lampy štvorca krajiny: Q = [[x, y hlavy, z, [výšky zeme v štyroch rohoch]]] v miestnych súradniciach */
 export function lampy(Q) {
   const G = new THREE.Group(), a = new Float32Array(Q.length * 3), p = [], u = [], ix = [], R = 9; Q.forEach(([x, y, z, h], i) => { a.set([x, y, z], i * 3); const b = p.length / 3; if (Array.isArray(h[0])) p.push(...h[0], ...h[1], ...h[2], ...h[3]); else p.push(x - R, h[0] + 0.14, z - R, x + R, h[1] + 0.14, z - R, x + R, h[2] + 0.14, z + R, x - R, h[3] + 0.14, z + R); u.push(0, 0, 1, 0, 1, 1, 0, 1); ix.push(b, b + 2, b + 1, b, b + 3, b + 2); });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const k = new THREE.BufferGeometry(); k.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); k.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); k.setIndex(ix); const m = new THREE.Mesh(k, KM); m.renderOrder = 1; G.add(new THREE.Points(g, LM), m); G.userData.lampy = 1; return G;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const k = new THREE.BufferGeometry(); k.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); k.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); k.setIndex(ix); const m = new THREE.Mesh(k, KM); m.renderOrder = 1; G.add(new THREE.Points(g, LM), m); return G;
 }
 export function lampyNoc(n) { const on = n > 0.35; LM.visible = KM.visible = on; LM.opacity = Math.min(1, n * 1.1); KM.opacity = n * 0.95; }
 /** podiel rozsvietených okien podľa hodiny */

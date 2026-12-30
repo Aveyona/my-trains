@@ -7,7 +7,7 @@ import { jeMuv } from './kategorie.js';
 /** nájdené miesta zrkadiel podľa kabíny, spoločné pre jazdu aj depo */
 const KES = new WeakMap();
 /** polovica šírky skrine radu id */
-export const sirkaR = (id, spec) => (jeMuv(id) ? 1.11 : spec.osob ? spec.osob.sirka || 1.48 : 1.5);
+export const sirkaR = (id, spec) => (jeMuv(id) ? 1.11 : spec.sirka ? spec.sirka : spec.osob ? spec.osob.sirka || 1.48 : 1.5);
 
 /** rady, ktoré majú kryty zrkadiel už v modeli: zvonku sa druhé neukazujú */
 const SVOJE = /^(812|840|671)$/;
@@ -39,6 +39,7 @@ export class Zrkadla {
   }
   /** nájde miesto zrkadiel pre stanovište i: čo najviac vpredu a celé viditeľné cez okno */
   hladaj(cab, i) {
+    if (cab.bezZrkadiel) return [null, null];
     const q = cab.seats[i], f = i ? -1 : 1, X = this.h.sirka(), T = [], ray = new THREE.Raycaster(), oko = new THREE.Vector3(q.x, cab.eyeSit, q.z); cab.scene.updateMatrixWorld(true);
     cab.scene.traverseVisible((o) => { if (o.isMesh && o.geometry && !o.geometry.boundsTree && ![o.material].flat().some((m) => m.transparent || m.isShaderMaterial)) T.push(o); });
     const vidno = (x, y, z) => { V.set(x, y, z).sub(oko); ray.far = V.length() - 0.05; ray.near = 0.12; ray.set(oko, V.normalize()); return !ray.intersectObjects(T, false).length; };
@@ -47,7 +48,7 @@ export class Zrkadla {
   /** O = teleso, v ktorom rušňovodič sedí; vidiet = skryje/ukáže vlastný vlak pri kreslení obrazu */
   poloz(O) {
     const { S } = this.h, cab = this.h.cab(), i = S.flip > 0 ? 0 : 1, ka = this.ka = KAMERY[this.h.id()]; for (const z of this.Z) if (z.D.parent && (!ka || z.D.parent !== cab.scene)) z.D.removeFromParent(); this.G.visible = !!S.run && !S.havaria; if (!this.G.visible) return; this.G.position.copy(O.position); this.G.quaternion.copy(O.quaternion); let K = this.kes.get(cab); if (!K) this.kes.set(cab, K = []); if (!K[i] && (!cab.dvojity || cab.sek === i)) K[i] = this.hladaj(cab, i); const q = cab.seats[i];
-    this.muz.visible = S.view !== 0 && !(S.sleduj && this.h.vstal(S.sleduj)); this.muz.position.set(q.x, cab.eyeSit, q.z); this.muz.rotation.y = q.yaw; if (ka) { const f = i ? -1 : 1; this.Z.forEach((z, k) => { const p = ka[k]; if (!z.D.parent) cab.scene.add(z.D); z.D.position.set(p[0] * f, p[1], p[2] * f); z.D.rotation.y = Math.atan2(q.x - p[0] * f, q.z - p[2] * f); z.g.position.set(z.s * f * (this.h.sirka() + 0.35), 3.0, q.z); z.g.visible = z.r.visible = false; z.ok = true; }); return; } const P = K[i] || [];
+    this.muz.visible = S.view !== 0 && !cab.vlastnyMuz && !(S.sleduj && this.h.vstal(S.sleduj)); this.muz.position.set(q.x, cab.eyeSit, q.z); this.muz.rotation.y = q.yaw; if (ka) { const f = i ? -1 : 1; this.Z.forEach((z, k) => { const p = ka[k]; if (!z.D.parent) cab.scene.add(z.D); z.D.position.set(p[0] * f, p[1], p[2] * f); z.D.rotation.y = Math.atan2(q.x - p[0] * f, q.z - p[2] * f); z.g.position.set(z.s * f * (this.h.sirka() + 0.35), 3.0, q.z); z.g.visible = z.r.visible = false; z.ok = true; }); return; } const P = K[i] || [];
     this.Z.forEach((z, k) => { const p = P[k]; z.ok = !!p; z.g.visible = z.r.visible = !!p && !(S.view !== 0 && SVOJE.test(this.h.id())); if (!p) return; z.g.position.set(...p); z.g.rotation.y = Math.atan2(q.x - p[0], q.z - p[2]); const x0 = z.s * this.h.sirka(); z.r.position.set((x0 + p[0]) / 2, p[1] + 0.12, p[2] - (i ? -0.04 : 0.04)); z.r.scale.x = Math.abs(p[0] - x0) + 0.06; });
   }
   /** rosa 0–1, mokro 0–1, svetlo 0–1; ukaz(true) ukáže vlastný vlak, ukaz(false) vráti pôvodný stav */

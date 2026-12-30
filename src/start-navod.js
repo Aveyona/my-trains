@@ -39,19 +39,19 @@ export function kde(C, i, p) {
 
 /** text kroku: { co = čo urobiť práve teraz, preco, cakaj = netreba robiť nič }; t = Start */
 export function navod(t) {
-  const { S } = t.h, k = t.k, d = k.druh, P = PRVKY[k.prvok] || ['označený prvok', ''], von = S.view !== 0, stoji = S.sit < 0, preco = DRUHY[d] || P[1], bezN = t.bezPreskoc || dotyk ? '' : ' Alebo stlač N, krok sa urobí sám.';
+  const { S } = t.h, k = t.k, d = k.druh, rucna = t.spec && t.spec().rucna, P = (k.co && [k.co, k.preco]) || PRVKY[k.prvok] || ['označený prvok', ''], von = S.view !== 0, stoji = S.sit < 0, preco = DRUHY[d] || P[1], bezN = t.bezPreskoc || dotyk ? '' : ' Alebo stlač N, krok sa urobí sám.';
   if (d === 'cakaj') return { co: 'Nič nerob, len chvíľu počkaj.', preco: /olej/i.test(k.nazov) ? 'Motor sa smie zaťažiť, až keď je v ňom dosť oleja pod tlakom.' : 'Rušeň sa zapína podobne ako počítač.', cakaj: 1 };
   if (d === 'navestidlo') return { co: 'Nič nerob, čakaj na zelené svetlo na návestidle vpredu.', preco, cakaj: 1 };
   if (t.bezi) return { co: { kompresor: `Počkaj, vzduch pribúda: ${c1(S.vzd)} z ${c1(t.tl)} baru.`, zberac: 'Počkaj, zberač sa zdvíha k drôtu.', vysielacka: 'Počkaj, kým ti výpravca odpovie.', motor: 'Počkaj, motor sa rozbieha.' }[d] || 'Dobre. Chvíľu počkaj, kým sa krok dokončí.', preco, cakaj: 1 };
   if (stoji) return { co: `Najprv si sadni na miesto rušňovodiča${kl('L')}.`, preco: 'Rušeň sa spúšťa z jeho miesta.', zle: 1 };
   if (von) return { co: `Prepni pohľad do kabíny${kl('C')}.`, preco: 'Prvky, ktoré treba zapnúť, sú v kabíne.', zle: 1 };
-  if (d === 'brzda') return S.brake < 5 ? { co: dotyk ? 'Potiahni ľavú páku Brzda hore, aspoň na 5.' : 'Stláčaj S, kým páka Brzda vľavo dole neukáže aspoň 5. Môžeš aj potiahnuť označenú páku.', preco } : { co: `Drž zabrzdené a počkaj, tlak v brzde stúpa: ${c1(S.cyl)} z 2 barov.`, preco, cakaj: 1 };
+  if (d === 'brzda') return S.brake < 5 ? { co: dotyk ? 'Potiahni ľavú páku Brzda hore, aspoň na 5.' : 'Stláčaj S, kým páka Brzda vľavo dole neukáže aspoň 5. Môžeš aj potiahnuť označenú páku.', preco } : { co: rucna ? 'Drž páku brzdy a počkaj, kláty dosadajú na kolesá.' : `Drž zabrzdené a počkaj, tlak v brzde stúpa: ${c1(S.cyl)} z 2 barov.`, preco, cakaj: 1 };
   if (d === 'odchod') {
     const o = t.h.online(); if (S.emerg) return { co: `Povoľ rýchlobrzdu${kl('X')}.`, preco: 'Rýchlobrzda drží celý vlak.', zle: 1 };
     if (o && o.zakaz()) return { co: 'Ešte stoj, odchod nie je povolený. Počkaj na zelenú.', preco: 'Keď príde čas odchodu, výpravca ti dá zelenú. Potom odbrzdi a pridaj ťah.', cakaj: 1 };
     if (S.brake > 0) return { co: dotyk ? 'Stiahni ľavú páku Brzda celkom dolu na nulu.' : 'Drž W, kým páka Brzda vľavo dole neklesne na nulu.', preco };
     if (!S.power) return { co: dotyk ? 'Potiahni pravú páku Ťah hore, stačí na 2 alebo 3.' : 'Pridaj ťah: stlač W dva alebo trikrát.', preco: 'Ťah rozbehne vlak. Ťažký vlak sa rozbieha pomaly.' };
-    return { co: 'Výborne, vlak sa rozbieha. Ťah pridávaj postupne.', preco: '', cakaj: 1 };
+    return { co: rucna ? 'Výborne, drezina sa rozbieha.' : 'Výborne, vlak sa rozbieha. Ťah pridávaj postupne.', preco: '', cakaj: 1 };
   }
   const q = t.prist && t.nap.prv(), p = q && k.prvok ? q.miesto(k.prvok, new THREE.Vector3()) : null, m = p ? kde(t.h.cab(), S.sit, p) : '';
   return { co: `Klikni na ${P[0]}${m ? ', je ' + m : ''}.${t.r.classList.contains('mimo') && !t.r.hidden ? ` Otoč sa tam: ${dotyk ? 'potiahni prstom po obraze' : 'ťahaj myšou po obraze'}.` : ' Sleduj oranžový krúžok.'}${bezN}`, preco };

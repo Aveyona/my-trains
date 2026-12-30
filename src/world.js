@@ -9,6 +9,7 @@ import { drotMat } from './drot.js';
 import { lampy } from './svetla.js';
 import { Tma, TMA } from './tma.js';
 import { Vozovky } from './priecestie.js';
+import { zarazadlo, druhZarazadla } from './zarazadla.js';
 import { nacitajZastavenia, zastavenia } from './zastavenie.js';
 import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
@@ -110,9 +111,16 @@ export class World {
   opravMosty() { if (!this.land || !this.land.ch) return; for (const [k, g] of this.loaded) { const u = g.userData; if (u.mosig === undefined || u.znova) continue; const c = this.land.ch.get(k); if (!c || !c.mz || c.mz === u.mzr) continue; u.mzr = c.mz; const [a, b] = k.split(',').map(Number); if (this.mostyTu(a, b) !== u.mosig) u.znova = 1; return; } }
   /** chýba ešte mapa domov niekde v štvorci alebo tesne pri ňom? (štvorec môže ležať vo viacerých mapových dlaždiciach) */
   bezMapy(ox, oz) { return [-45, C + 45].some((a) => [-45, C + 45].some((b) => this.domMapa(ox + a, oz + b) === null)); }
+  /** lampa pri koľaji by stála v dome alebo by jej pätka visela nad svahom či cestou pod traťou; kým krajina nie je hotová, false */
+  lampaZle(x, z, y) { const l = this.land; if (!l || !l.ch || !l.at) return false; const a = l.at(x, z); return !!a && (y - 0.6 - a[0] > 2.4 || l.vDome(x, z, 0.1)); }
+  /** trať býva hotová skôr než krajina: štvorec so zlou lampou sa raz postaví znova */
+  opravLampy() {
+    if (!this.land || !this.land.ch) return; for (const g of this.loaded.values()) { const u = g.userData, p = g.position; if (u.lampyOk || u.znova) continue; let caka = false, je = false; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = this.land.ch.get(Math.floor((p.x + a * (C - 1)) / 200) + ',' + Math.floor((p.z + b * (C - 1)) / 200)); if (!c || !c.trees) caka = true; } if (caka) continue; u.lampyOk = true;
+      g.traverse((m) => { if (je || !m.isInstancedMesh || m.name !== 'lampa') return; const e = m.instanceMatrix.array; for (let i = 0; i < m.count && !je; i++) je = this.lampaZle(e[16 * i + 12] + p.x, e[16 * i + 14] + p.z, e[16 * i + 13]); }); if (je) u.znova = 1; return; }
+  }
   /** štvorec postavený skôr, než sa načítala mapa: ak jeho stožiar, lampa alebo veža vyšli v dome (lampa aj na ceste), postaví sa znova */
   opravStoziare() {
-    for (const [k, g] of this.loaded) { if (!g.userData.bezMapy || this.bezMapy(g.position.x, g.position.z)) continue; g.userData.bezMapy = false; let zle = this.stlpy.some((q) => q.klic === g.userData.klic && this.domMapa(q.x, q.z, 0.1) === true) || this.brany.some((q) => q.klic === g.userData.klic && q.nohy.some((p) => this.domMapa(p[0], p[1], 0.1) === true)); /* aj stĺpy brán, tie môžu patriť susednému štvorcu */ g.traverse((m) => { if (zle || !m.isInstancedMesh || !['veza', 'lampa', 'mast', 'mast2', 'mreza', 'mreza2', 'kotva'].includes(m.name)) return; const e = m.instanceMatrix.array; for (let i = 0; i < m.count && !zle; i++) { const x = e[16 * i + 12] + g.position.x, z = e[16 * i + 14] + g.position.z; zle = this.domMapa(x, z, 0.1) === true || (m.name === 'lampa' && this.cestaMapa(x, z) === true); } });
+    for (const [k, g] of this.loaded) { if (!g.userData.bezMapy || this.bezMapy(g.position.x, g.position.z)) continue; g.userData.bezMapy = false; let zle = this.stlpy.some((q) => q.klic === g.userData.klic && this.domMapa(q.x, q.z, 0.1) === true) || this.brany.some((q) => q.klic === g.userData.klic && q.nohy.some((p) => this.domMapa(p[0], p[1], 0.1) === true)); /* aj stĺpy brán, tie môžu patriť susednému štvorcu */ const { x: gx, z: gz } = g.position; if (!zle) for (const l of this.znG.values()) { const [a, b] = l[0]; if (a > gx - 5 && a < gx + C + 5 && b > gz - 5 && b < gz + C + 5 && l.some((q) => this.domMapa(q[0], q[1], 0.1) === true)) { zle = true; break; } } /* značky */ g.traverse((m) => { if (zle || !m.isInstancedMesh || !['veza', 'lampa', 'mast', 'mast2', 'mreza', 'mreza2', 'kotva'].includes(m.name)) return; const e = m.instanceMatrix.array; for (let i = 0; i < m.count && !zle; i++) { const x = e[16 * i + 12] + g.position.x, z = e[16 * i + 14] + g.position.z; zle = this.domMapa(x, z, 0.1) === true || (m.name === 'lampa' && this.cestaMapa(x, z) === true); } });
       if (zle) g.userData.znova = 1; /* starý štvorec ostane, kým nie je hotový nový */ return; }
   }
   obj(d, x, z, y, r, h, o) { const u = this.up ? this.up.naj(d, x, z) : null; if (this.ED && !u) this.ED.push({ d, x, z, y, r, h, ...o }); return !!u; }
@@ -142,15 +150,15 @@ export class World {
       for (const [l, kind] of [[e.br, 'decks'], [e.tu, 'tubes']]) for (const q of l) for (let a = q[0], n = Math.max(1, Math.ceil((q[1] - q[0]) / 180)), k = 0; k < n; k++) { const s0 = a + (q[1] - a) * k / n, s1 = a + (q[1] - a) * (k + 1) / n, p = net.at(e.i, (s0 + s1) / 2); put(p.x, p.z, kind, { e: e.i, a: s0, b: s1, p0: k === 0, p1: k === n - 1, L: q[1] - q[0] }); }
       let run = null, key = null;
       for (let i = 1; i < P.length; i++) { const mx = (P[i][0] + P[i - 1][0]) / 2, mz = (P[i][1] + P[i - 1][1]) / 2, k = Math.floor(mx / C) + ',' + Math.floor(mz / C); if (k !== key) { key = k; run = { e: e.i, pts: [P[i - 1]] }; put(mx, mz, 'runs', run); } run.pts.push(P[i]); }
-      for (const k of [0, 1]) if (!net.links.has(e.i * 2 + k) && !OKRAJ.has(e.i * 2 + k)) { const p = net.at(e.i, k ? e.len : 0), f = k ? 1 : -1; put(p.x, p.z, 'stops', { y: net.y(e.i, k ? e.len : 0), x: p.x, z: p.z, fx: p.tx * f, fz: p.tz * f }); }
+      for (const k of [0, 1]) if (!net.links.has(e.i * 2 + k) && !OKRAJ.has(e.i * 2 + k)) { const p = net.at(e.i, k ? e.len : 0), f = k ? 1 : -1; put(p.x, p.z, 'stops', { y: net.y(e.i, k ? e.len : 0), x: p.x, z: p.z, fx: p.tx * f, fz: p.tz * f, main: e.main, id: e.i * 2 + k }); }
       return P;
     });
-    for (const s of D.sg) { const e = net.edges[s[0]], q = s[1] / 1e5 * e.len, p = net.at(s[0], q), o = odstup(net, p, s[2]), fx = p.tx * s[2], fz = p.tz * s[2], X = p.x - fz * o, Z = p.z + fx * o, n = { s: q, dir: s[2], kind: s[3], dwarf: s[4], ref: s[5], x: p.x, z: p.z, y: net.y(s[0], q), fx, fz, o };
+    for (const s of D.sg) { const e = net.edges[s[0]], q = s[1] / 1e5 * e.len, p = net.at(s[0], q), o = s[7] ? s[7] * Math.abs(odstup(net, p, s[2])) : odstup(net, p, s[2]), fx = p.tx * s[2], fz = p.tz * s[2], X = p.x - fz * o, Z = p.z + fx * o, n = { s: q, dir: s[2], kind: s[3], dwarf: s[4], ref: s[5], odhad: s[6], x: p.x, z: p.z, y: net.y(s[0], q), fx, fz, o };
       const sus = this.navPri(X, Z, 0.7), kopia = sus.find((k) => k.kind === n.kind && k.ref === n.ref && k.fx * fx + k.fz * fz > 0); if (kopia) n.kopia = 1; // to isté návestidlo zapísané na oboch koľajach spoja sa kreslí raz
       let l = this.navest.get(s[0]); if (!l) this.navest.set(s[0], l = []); l.push(n); if (kopia) continue; const m = { ...n }; n.m = m; const chrb = sus.find((k) => k.m && !k.m.par && k.fx * fx + k.fz * fz < 0 && tvarNav(k).stl.length + tvarNav(n).stl.length > 1 && !k.dwarf && !n.dwarf && k.kind !== 's' && n.kind !== 's');
       if (chrb) { chrb.m.par = chrb.par = 1; m.par = n.par = 2; this.put(chrb.x, chrb.z, 'sigs', null); } const g = Math.floor(X / 8) + ',' + Math.floor(Z / 8); if (!this.navG.has(g)) this.navG.set(g, []); this.navG.get(g).push(n); put(p.x, p.z, 'sigs', m);
       if (n.kind === 'd') { const [N, d] = upozornovadla(net.limit(s[0], q)), vod = /[LS]o\d*$/.test(n.ref) ? 10 : 0; for (let k = 1; k <= N; k++) { const u = q - s[2] * d * k; if (u < 1 || u > e.len - 1) break; const w = net.at(s[0], u); put(w.x, w.z, 'zn', { t: 'u', v: k + vod, x: w.x, z: w.z, y: net.y(s[0], u), fx: w.tx * s[2], fz: w.tz * s[2] }); } } }
-    for (const x of D.x) { const e = net.edges[x[0]], q = x[1] / 1e5 * e.len, p = net.at(x[0], q), o = { e: x[0], s: q, x: p.x, z: p.z, y: net.y(x[0], q), u: [x[2], x[3]], w: x[4], track: x[5], bar: x[6] }; this.crossings.push(o); put(p.x, p.z, 'cross', o); }
+    for (const x of D.x) { const e = net.edges[x[0]], q = x[1] / 1e5 * e.len, p = net.at(x[0], q), o = { e: x[0], s: q, x: p.x, z: p.z, y: net.y(x[0], q), u: [x[2], x[3]], w: x[4], track: x[5], bar: x[6], bez: x[7] }; this.crossings.push(o); put(p.x, p.z, 'cross', o); }
     for (const [i, s5, d, t, v] of D.zn || []) { const s = net.zc(i, s5 / 1e5 * net.edges[i].c[net.edges[i].n - 1]), p = net.at(i, s); put(p.x, p.z, 'zn', { t, v, x: p.x, z: p.z, y: net.y(i, s), fx: p.tx * d, fz: p.tz * d }); }
     this.miestaZast(edges);
     for (const e of edges) for (const [m, d, t] of navestiPrudu(net, e)) { const s = Math.max(0, Math.min(e.len, m)), p = net.at(e.i, s); put(p.x, p.z, 'zn', { t, v: 0, x: p.x, z: p.z, y: net.y(e.i, s), fx: p.tx * d, fz: p.tz * d }); }
@@ -158,7 +166,7 @@ export class World {
     for (const p of D.pl) this.wait.push(['p', p]); for (const b of D.b) if (!PREDLOHY[net.stations[b.s].name]) this.wait.push(['b', b]); this.predlohy();
     this.wait = this.wait.filter(([t, d]) => { // výšku dá susedná koľaj, tá môže byť v ďalšom štvorci
       const q = net.pts(d.p), y0 = net.yNear(q[0][0], q[0][1], t === 'p' ? 20 : 90); if (y0 === null) return true;
-      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0]); const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); this.konceNastupista(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
+      if (t === 'p') { const rows = []; for (let i = 0; i < q.length; i += 2) rows.push([...q[i], ...q[i + 1], (net.yNear((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 20) ?? y0) - (net.stations[d.s].rz < 900 ? 0.23 : 0)]); /* lesná železnica má nízke nástupištia */ const p = { st: d.s, rows, n: d.n, k: d.k }; this.platforms.push(p); this.konceNastupista(p); for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; put((a[0] + b[2]) / 2, (a[1] + b[3]) / 2, 'plats', { p, i }); } }
       else { const c = q.reduce((a, r) => [a[0] + r[0] / q.length, a[1] + r[1] / q.length], [0, 0]), b = { st: d.s, l: d.l, pts: q, c, r: Math.max(...q.map((r) => Math.hypot(r[0] - c[0], r[1] - c[1]))), y: net.yNear(c[0], c[1], 90) ?? y0 }; b.nad = this.podBudovou(q); this.buildings.push(b); if (!b.nad) this.svetlaBudovy(q, (x, z) => this.lamps.push([x, z, b.y - 1.5])); put(c[0], c[1], 'blds', b); }
       return false;
     });
@@ -266,9 +274,8 @@ export class World {
     const SL = this.SL || []; this.SL = null;
     yield* voP('kolaje', function* (b) { for (const p of d.decks) { this.deck(b, p, ox, oz); yield; } for (const p of d.tubes) { this.tube(G, p, ox, oz); yield; } });
     yield* voP('stanice', function* (b, glow, glowN) { for (const p of d.plats) { this.platform(b, glowN, G, p, ox, oz); yield; } });
-    const zdvih = (n, y) => { for (let j = n; j < this.LA.length; j++) { const q = this.LA[j]; q[1] += y; if (!q[4]) q[3] += y; } }; // lampy na budove idú do výšky s ňou
-    const upP = (v, y, fn) => voP(v, function* (b, glow, glowN) { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length, nl = this.LA.length; yield* fn.call(this, b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; zdvih(nl, y); });
-    const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length, nl = this.LA.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; zdvih(nl, y); });
+    const upP = (v, y, fn) => voP(v, function* (b, glow, glowN) { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; yield* fn.call(this, b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
+    const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; });
     for (const x of d.blds) { yield; if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) yield* upP('stanice', x.y, function* (b, glow, glowN) { if (x.m) yield* this.predloha(glowN, G, x, ox, oz); else this.building(b, glowN, G, x, ox, oz); }); } yield;
     for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * (s.o || 2.36), s.z + s.fx * (s.o || 2.36), s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); yield; }
     for (const s of d.stops) this.obj('zarazadlo', s.x, s.z, s.y - 0.5, 1.6, 2); for (const [l, k] of [[d.decks, 'most'], [d.tubes, 'tunel']]) for (const q of l) { const p = this.net.at(q.e, (q.a + q.b) / 2); this.obj(k, p.x, p.z, this.net.y(q.e, (q.a + q.b) / 2) - 1.8, 2.6, k === 'most' ? 1.6 : 8, { dl: q.L }); }
@@ -408,11 +415,11 @@ export class World {
     }
   }
 
-  buffer(b, s, ox, oz) {
-    const X = s.x - ox, Z = s.z - oz, ry = Math.atan2(-s.fx, -s.fz), rx = -s.fz, rz = s.fx;
-    for (const k of [-0.75, 0.75]) b.box(X + rx * k, 0.45, Z + rz * k, 0.16, 1.2, 0.2, 0x3b3f43, ry).rod([X + rx * k, 0.95, Z + rz * k], [X + rx * k + s.fx * 1.4, -0.1, Z + rz * k + s.fz * 1.4], 0.06, 0x3b3f43);
-    b.box(X, 1.05, Z, 2.4, 0.34, 0.22, 0xc4261d, ry); for (const k of [-0.6, 0.6]) b.box(X + rx * k - s.fx * 0.01, 1.05, Z + rz * k - s.fz * 0.01, 0.4, 0.345, 0.225, 0xf2f2ee, ry);
-  }
+  buffer(b, s, ox, oz, d = s.d ?? this.druhKonca(s)) { zarazadlo(b, s, ox, oz, d); }
+  /** druh zarážadla podľa trate a nástupišťa v okolí */
+  druhKonca(s) {
+    const N = (o) => this.net.near(s.x + s.fx * o, s.z + s.fz * o, 6, s.id >> 1); if (N(0) < 1.9) return -1; /* koľaj v mape len nenadväzuje na susednú, zarážadlo by stálo v nej */ if (Math.min(N(1.4), N(2.8)) < 2.9) return 4;
+    const nast = this.platforms.some((p) => p.rows.some((r) => Math.hypot(r[0] - s.x, r[1] - s.z) < 25)); return druhZarazadla({ hlavna: s.main, nast, a: s.id || 0, b: (s.id || 0) % 97 }); }
 
   setNight(n) { this.night = n; for (const g of this.loaded.values()) for (const o of g.userData.lamps || []) o.visible = n > 0.4 && !o.vBaliku; }
 
@@ -427,7 +434,7 @@ export class World {
     const pre = new Set(); for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const k = Math.floor(w[0] / C) + ',' + Math.floor(w[1] / C); if (pre.has(k)) continue; pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([w[2], k]); }
     for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
-    this.opravStoziare(); this.opravMosty();
+    this.opravStoziare(); this.opravMosty(); this.opravLampy();
     const hotovo = (k, g) => { const st = this.loaded.get(k); if (st) this.dispose(st); this.loaded.set(k, g); this.scene.add(g); };
     const tS = performance.now(); this.stavalo = false; if (davky && !this.vrstvy) {
       const lim = todo.length && todo[0][0] < 320 ? 5 : todo.length && todo[0][0] < 900 ? 2.5 : 1.2; if (!this.robS && todo.length) { this.robS = { k: todo[0][1], G: null }; this.robS.it = this.stavaj(todo[0][1]); }

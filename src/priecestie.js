@@ -29,6 +29,13 @@ export function stlpik(bar, el) {
   if (bar) { b.box(0.06, 0.98, 0.02, 0.5, 0.52, 0.4, SIVA).box(0.06, 1.25, 0.02, 0.54, 0.035, 0.44, 0xe2e4e2).box(0.06, 0.98, 0.225, 0.36, 0.36, 0.012, 0xaeb5b6).rod([0, OS, 0.2], [0, OS, RZ + 0.06], 0.055, 0x6d7578, 12).box(0.24, 0.72, -0.02, 0.16, 0.22, 0.24, SIVA); }
   return b.build();
 }
+/** nezabezpečené priecestie: na stĺpiku je len výstražný kríž */
+export function kriz(el) {
+  const b = new Builder(); b.box(0, -0.62, 0, 0.42, 1.2, 0.42, 0xa9a69c).rod([0, -0.05, 0], [0, 2.95, 0], 0.045, KOV, 10);
+  for (const r of [1, -1]) { const m = M(0, 2.6, r > 0 ? 0.1 : 0.075, r * 0.98); for (const [x, l, c] of [[0, 0.74, BIELA], [-0.5, 0.26, CERV], [0.5, 0.26, CERV]]) b.geo(new THREE.BoxGeometry(l, 0.19, 0.024), c, m.clone().multiply(M(x, 0, 0))); } // výstražný kríž
+  if (el) b.tri([-0.045, 2.58, 0.118], [0.03, 2.60, 0.118], [0.03, 2.73, 0.118], CERV), b.tri([-0.03, 2.61, 0.118], [-0.03, 2.47, 0.118], [0.045, 2.62, 0.118], CERV);
+  return b.build();
+}
 /** rameno: čap v počiatku, vystiera sa k ceste (−x); vráti [rameno, svetlá na ramene] */
 export function rameno(L) {
   const b = new Builder(), s = new Builder(), z = 0;

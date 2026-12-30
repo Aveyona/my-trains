@@ -7,14 +7,17 @@ const v = new THREE.Vector3(), v2 = new THREE.Vector3();
 /** pohyb rúk a tela pri práci; G má diely v poradí trup, hlava, nohy, ruky */
 export const POZY = {
   hadica: (G, t) => { ruky(G, 1.2, 0.95, 0.35, -0.3); G.rotation.x = -0.1 + Math.sin(t * 9) * 0.008; }, praca: (G, t) => { const s = Math.sin(t * 6.5) * 0.22; ruky(G, 0.6 + s, 0.62 + s); G.rotation.x = -0.34; }, stroj: (G, t) => { const s = Math.sin(t * 42) * 0.03; ruky(G, 0.42 + s, 0.42 + s, 0.12, -0.12); G.rotation.x = -0.2; },
-  klaci: (G, t) => { const s = Math.sin(t * 5) * 0.25; kolena(G); ruky(G, 0.55 + s, 0.6 - s); G.position.y -= 0.48; G.rotation.x = -0.12; }, tlaci: (G) => ruky(G, 0.85, 0.85), nesie: (G) => ruky(G, 0.55, 0.55, 0.05, -0.05), puta: (G) => { ruky(G, -0.5, -0.5, 0.38, -0.38); G.children[1].rotation.x = -0.35; },
+  klaci: (G, t) => { const s = Math.sin(t * 5) * 0.25; kolena(G); ruky(G, 0.55 + s, 0.6 - s); G.position.y -= 0.42; G.rotation.x = -0.12; }, tlaci: (G) => ruky(G, 0.85, 0.85), nesie: (G) => ruky(G, 0.55, 0.55, 0.05, -0.05), puta: (G) => { ruky(G, -0.5, -0.5, 0.38, -0.38); G.children[1].rotation.x = -0.35; },
   mava: (G, t) => ruky(G, 0.1, 2.7, 0, Math.sin(t * 6) * 0.4), jasa: (G, t) => { ruky(G, 2.6 + Math.sin(t * 7) * 0.25, 2.6 + Math.cos(t * 6) * 0.25); G.position.y += Math.abs(Math.sin(t * 6)) * 0.09; }, hlada: (G, t) => { ruky(G, 0.15, 1.25 + Math.sin(t * 1.3) * 0.15, 0, Math.sin(t * 1.1) * 0.35); G.children[1].rotation.y = Math.sin(t * 1.1) * 0.6; }, foti: (G) => { ruky(G, 1.75, 1.75, 0.32, -0.32); G.children[1].rotation.x = -0.1; }, zapisuje: (G, t) => { ruky(G, 1.1, 1.05 + Math.sin(t * 9) * 0.05, 0.35, -0.25 + Math.sin(t * 7) * 0.05); G.children[1].rotation.x = Math.sin(t * 0.8) > 0.2 ? -0.42 : 0.05; }, meria: (G, t) => { ruky(G, 0.1, 0.85 + Math.sin(t * 1.7) * 0.06); G.rotation.x = -0.12; G.children[1].rotation.x = -0.35; }, straz: (G) => ruky(G, 0.55, 0.55, 0.42, -0.42), volny: () => {},
 };
-/** kľačanie na jednom kolene: nohy sú z jedného kusa, preto sa stehno skráti a predkolenie sa pridá */
-function kolena(G) {
-  const A = G.children[2], B = G.children[3]; let K = G.userData.kol; if (!K) { K = G.userData.kol = [A, B].map((n) => { const m = new THREE.Group(); n.traverse((q) => { if (q.isMesh) { const o = new THREE.Mesh(q.geometry, q.material); o.castShadow = true; m.add(o); } }); m.scale.y = 0.5; G.add(m); return m; }); }
-  A.scale.y = B.scale.y = 0.5; A.rotation.x = 1.38; B.rotation.x = -0.12; K[0].position.set(A.position.x, A.position.y - 0.08, A.position.z - 0.42); K[0].rotation.x = 0; K[1].position.set(B.position.x, B.position.y - 0.41, B.position.z + 0.05); K[1].rotation.x = -1.42; K[0].visible = K[1].visible = true;
-}
+/** nohy v kolenách: stehno a predkolenie ľavej a pravej nohy */
+export function nohy(G, a, al, b, bl) { const A = G.children[2], B = G.children[3]; A.rotation.x = a; A.children[0].rotation.x = al; B.rotation.x = b; B.children[0].rotation.x = bl; }
+/** predklon v páse: trup, hlava aj ruky sa otočia okolo bokov, nohy ostanú stáť; k = uhol, dole = o koľko klesnú boky */
+export function predklon(G, k, dole = 0) { const c = Math.cos(k), s = Math.sin(k), H = 0.92; G.position.y -= dole; for (let i = 0; i < 6; i++) { if (i === 2 || i === 3) continue; const o = G.children[i], y = o.position.y - H; o.position.y = H + y * c; o.position.z = -y * s; if (i < 2) o.rotation.x -= k; } }
+/** okamihy úderov kladivkom v polohe tela: [sekunda od začiatku, na čo udrel] */
+export const UDERY = {};
+/** kľačanie na jednom kolene */
+function kolena(G) { nohy(G, 1.5, -1.5, -0.05, -1.5); }
 function ruky(G, a, b, za = 0, zb = 0) { G.children[4].rotation.set(a, 0, za); G.children[5].rotation.set(b, 0, zb); }
 
 export class Clen {
@@ -22,7 +25,7 @@ export class Clen {
   constructor(h, mat, o, { doplnky, nastroj, m = 1 } = {}) {
     this.h = h; if (doplnky && doplnky.o) o = { ...o, ...doplnky.o }; // výbava môže so sebou niesť aj oblečenie (odev.js)
     const novy = () => { const g = sprievodca(mat, { ...o, prazdne: 1 }); for (const [f, k] of [[doplnky, g], [nastroj, g.children[5]], [nastroj && nastroj.lava, g.children[4]]]) if (f) { const b = new Builder(); f(b); if (!b.empty) k.add(new THREE.Mesh(b.build(), mat)); } g.traverse((q) => { if (q.isMesh) q.castShadow = true; }); g.rotation.order = 'YXZ'; g.scale.setScalar(m); return g; };
-    this.novy = novy; this.g = novy(); this.g.visible = false; h.scene.add(this.g); this.U = []; this.x = this.y = this.z = 0; this.a = 0; this.f = Math.random() * 6; this.w = 0; this.kr = Math.random() * 9; this.poza = 'volny'; this.voz = null; this.lx = this.lz = 0; this.hotovy = false; this.r = 1.5;
+    this.novy = novy; this.g = novy(); this.g.visible = false; h.scene.add(this.g); this.U = []; this.x = this.y = this.z = 0; this.a = 0; this.f = Math.random() * 6; this.w = 0; this.kr = Math.random() * 9; this.poza = 'volny'; this.voz = null; this.lx = this.lz = 0; this.hotovy = false; this.r = 1.5; this.pt = 0;
   }
   na(x, z, y) { this.x = x; this.z = z; this.y = this.h.ces.zem(x, z, y ?? this.y); this.voz = null; this.g.visible = true; return this; }
   // --- úlohy
@@ -52,9 +55,15 @@ export class Clen {
     this.w += ((ide ? 1 : 0) - this.w) * Math.min(1, dt * 8); this.kr += dt * ide * 4.7; const vnutri = this.voz && !(q && (q.u === 'dvere' || q.u === 'zlez'));
     if (vnutri) { const w = this.voz, P = this.svet(w, this.lx, w.F || this.F || 1.2, this.lz); this.x = P.x; this.y = P.y; this.z = P.z; let e = (q && q.la !== undefined ? q.la : this.la || 0) - (this.li ?? 0); while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; this.li = (this.li ?? 0) + e * Math.min(1, dt * 7); this.a = this.li + w.G.rotation.y; }
     else if (!q || q.u === 'chod' || q.u === 'cakaj') { if (!this.strecha) this.y += (this.h.ces.zem(this.x, this.z, this.y) - this.y) * Math.min(1, dt * 9); }
-    this.v = dt > 0 ? Math.hypot(this.x - ox, this.z - oz) / dt : 0; this.akt = poza; this.kresli(g, this.x, this.y, this.z, this.a, poza, T); const w = this.voz; if (vnutri && w.I && w.t && w.t.m.os) { if (!this.g2) this.g2 = this.novy(); if (this.g2.parent !== w.I) w.I.add(this.g2); this.kresli(this.g2, this.lx, w.F || this.F || 1.2, this.lz, this.li, poza, T); g.visible = g.visible && true; } else if (this.g2 && this.g2.parent) this.g2.parent.remove(this.g2);
+    this.v = dt > 0 ? Math.hypot(this.x - ox, this.z - oz) / dt : 0; if (poza !== this.akt) this.pt = 0; else { const o = this.pt, U = UDERY[poza]; this.pt += dt; if (U && this.uder) for (const [t, d] of U) if (t > o && t <= this.pt) this.uder(d); } this.akt = poza; this.kresli(g, this.x, this.y, this.z, this.a, poza, T); const w = this.voz; if (vnutri && w.I && w.t && w.t.m.os) { if (!this.g2) this.g2 = this.novy(); if (this.g2.parent !== w.I) w.I.add(this.g2); this.kresli(this.g2, this.lx, w.F || this.F || 1.2, this.lz, this.li, poza, T); g.visible = g.visible && true; } else if (this.g2 && this.g2.parent) this.g2.parent.remove(this.g2);
   }
-  kresli(g, x, y, z, a, poza, T) { g.position.set(x, y, z); g.rotation.set(0, a, 0); g.children[2].scale.y = g.children[3].scale.y = 1; if (g.userData.kol) for (const k of g.userData.kol) k.visible = false; g.userData.hyb(this.kr, this.w, T + this.f); const p = this.vzdy && (poza === 'volny' || !POZY[poza]) ? this.vzdy : poza; (POZY[p] || POZY.volny)(g, T + this.f); }
+  kresli(g, x, y, z, a, poza, T) {
+    const D = g.children, Z = (g.userData.zaklad ||= D.slice(0, 6).map((o) => o.position.clone())); for (let i = 0; i < 6; i++) { D[i].position.copy(Z[i]); D[i].rotation.set(0, 0, 0); }
+    g.position.set(x, y, z); g.rotation.set(0, a, 0); g.userData.hyb(this.kr, this.w, T + this.f); const p = this.vzdy && (poza === 'volny' || !POZY[poza]) ? this.vzdy : poza; (POZY[p] || POZY.volny)(g, T + this.f, this.pt);
+    // plynulý prechod medzi polohami tela: krátko sa mieša posledný stav predošlej polohy s novou
+    const q = (g.userData.prechod ||= { p, od: -9, K: [], S: [] }), K = [g, D[0], D[1], D[2], D[3], D[4], D[5], D[2].children[0], D[3].children[0]]; if (q.p !== p) { q.p = p; q.od = T; q.S = q.K; q.K = []; }
+    const k = Math.min(1, (T - q.od) / 0.3), h = k * k * (3 - 2 * k); K.forEach((o, i) => { const s = q.S[i], r = o.rotation, m = o.position, vy = i ? m.y : m.y - y; if (k < 1 && s) { r.x = s[0] + (r.x - s[0]) * h; if (i) { r.y = s[1] + (r.y - s[1]) * h; m.z = s[4] + (m.z - s[4]) * h; } r.z = s[2] + (r.z - s[2]) * h; m.y = (i ? 0 : y) + s[3] + (vy - s[3]) * h; } const c = (q.K[i] ||= []); c[0] = r.x; c[1] = r.y; c[2] = r.z; c[3] = i ? m.y : m.y - y; c[4] = i ? m.z : 0; });
+  }
   /** bod v ruke vo svete */
   ruka(o = v2) { return this.g.children[5].localToWorld(o.set(0.02, -0.58, -0.3)); }
   zahod() { this.h.scene.remove(this.g); for (const g of [this.g, this.g2]) if (g) { if (g.parent) g.parent.remove(g); g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); } }

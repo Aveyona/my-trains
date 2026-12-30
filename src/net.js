@@ -1,5 +1,5 @@
 // Koľajová sieť SR (assets/siet): načítava sa po štvorcoch 8 km okolo vlaku. Hrany, výhybky, pohyb po koľaji, cesta vpredu.
-import { Mriezka } from './mriezka.js';
+import { nacitajOdhad, doplnOdhad } from './navestidla-odhad.js';
 import TOCNE from '../assets/tocne.json';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
@@ -26,7 +26,7 @@ export class Net {
     this.clear();
   }
 
-  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+  clear() { this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Map(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
 
   /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
   setOrigin(st) {
@@ -44,7 +44,7 @@ export class Net {
     const gen = this.gen, jobs = [];
     for (const [nm, lon, lat] of this.idx.c) {
       const d = Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)); if (d > R + this.idx.cs / 2) continue;
-      if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => { if (gen !== this.gen) return; c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
+      if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return Promise.all([r.json(), nacitajOdhad(this.base, this.ver)]); }).then(([d, o]) => { if (gen !== this.gen) return; doplnOdhad(d, o); c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
       if (!this.cells.get(nm).ok) jobs.push(this.cells.get(nm).p);
     }
     return Promise.all(jobs);
@@ -62,7 +62,7 @@ export class Net {
       const c = new Float64Array(n), rd = Math.PI / 180; for (let k = 1; k < n; k++) { const la = this.raw.lat - (z[k] + z[k - 1]) / 2 / this.raw.ky; c[k] = c[k - 1] + Math.hypot((x[k] - x[k - 1]) * (111412.88 * Math.cos(la * rd) - 93.5 * Math.cos(3 * la * rd)) / this.raw.kx, z[k] - z[k - 1]); }
       const len = s[n - 1], F = (v) => v / 1e5 * len; let hc = 0; const h = Float32Array.from(e.h, (v) => (hc += v) / 100);
       if (!this.raw.h0) this.raw.h0 = Math.round(h[0]); for (let k = 0; k < h.length; k++) h[k] -= this.raw.h0;
-      const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), tu: (e.tu || []).map((r) => r.map(F)), v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, rz: e.rz || 1435, oz: (e.oz || []).map((r) => r.map(F)), nap: this.nap ? this.nap.kod(i) : e.el ? 2 : 0, el: this.nap ? this.nap.kod(i) > 0 : !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
+      const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), tu: (e.tu || []).map((r) => r.map(F)), v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, hist: !!e.hi, rz: e.rz || 1435, oz: (e.oz || []).map((r) => r.map(F)), nap: this.nap ? this.nap.kod(i) : e.el ? 2 : 0, el: this.nap ? this.nap.kod(i) > 0 : !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
       if (e.a) this.links.set(i * 2, e.a); if (e.b) this.links.set(i * 2 + 1, e.b);
       if (e.st) { const l = []; for (const [k, a] of e.st) { l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
       for (let k = 1; k < n; k++) { const m = Math.ceil((s[k] - s[k - 1]) / 20); let last = null; for (let t = 0; t <= m; t++) { const c = Math.floor((x[k - 1] + (x[k] - x[k - 1]) * t / m) / this.cell) + ',' + Math.floor((z[k - 1] + (z[k] - z[k - 1]) * t / m) / this.cell); if (c === last) continue; last = c; if (!this.grid.has(c)) this.grid.set(c, []); this.grid.get(c).push([i, k, x[k - 1], z[k - 1], x[k], z[k]]); } }
@@ -91,7 +91,7 @@ export class Net {
   around(x, z, r) {
     const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
     for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
-      const g = this.grid.na(a, b);
+      const g = this.grid.get(a + ',' + b);
       if (g) for (const s of g) out.push(s);
     }
     return out;
@@ -100,7 +100,7 @@ export class Net {
   /** úseky bližšie než r (d = polovica prehľadávaného štvorca) */
   blizke(x, z, r, d = r) {
     const R = Math.ceil(d / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell), out = [];
-    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) { if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > r + 21) continue; const g = this.grid.na(a, b); if (g) for (const s of g) if (Net.segDist(s, x, z) < r) out.push(s); }
+    for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) { if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > r + 21) continue; const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (Net.segDist(s, x, z) < r) out.push(s); }
     return out;
   }
 
@@ -120,7 +120,7 @@ export class Net {
     const R = Math.ceil(r / this.cell), cx = Math.floor(x / this.cell), cz = Math.floor(z / this.cell);
     for (let a = cx - R; a <= cx + R; a++) for (let b = cz - R; b <= cz + R; b++) {
       if (Math.max(a * this.cell - x, x - (a + 1) * this.cell, b * this.cell - z, z - (b + 1) * this.cell) > best + 21) continue; // štvorec je ďalej než doterajší výsledok (úsek patrí do štvorcov po 20 m)
-      const g = this.grid.na(a, b); if (g) for (const s of g) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
+      const g = this.grid.get(a + ',' + b); if (g) for (const s of g) if (s[0] !== skip) { const d = Net.segDist(s, x, z); if (d < best) best = d; }
     }
     return best;
   }

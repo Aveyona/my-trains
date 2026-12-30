@@ -7,7 +7,7 @@ function add_action() {} function user_can( $u, $c ) { return $GLOBALS['spravca'
 function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); } function wp_slash( $v ) { return $v; } function sanitize_text_field( $t ) { return trim( strip_tags( $t ) ); }
 function get_user_meta( $u, $k ) { return $GLOBALS['meta'][ $k ] ?? ''; } function update_user_meta( $u, $k, $v ) { $GLOBALS['meta'][ $k ] = $v; }
 function mytn_farba_ok( $f ) { return is_string( $f ) && preg_match( '/^#[0-9a-f]{6}$/i', $f ); } function mytn_farby_clean( $f ) { return is_array( $f ) ? array_filter( $f, 'mytn_farba_ok' ) : array(); }
-function mytn_profil() { return array( 'peniaze' => $GLOBALS['penaze'] ); } function mytn_pozicane() { return array(); } function mytn_vozidlo_von( $r ) { return array( 'kod' => mytn_garaz_kod( $r ), 'rusen' => (int) $r->rusen ); }
+function mytn_profil() { return array( 'peniaze' => $GLOBALS['penaze'] ); } function mytn_pozicane() { return array(); } function mytn_zaklad( $r ) { return (int) $r->cena; } function mytn_vozidlo_von( $r ) { return array( 'kod' => mytn_garaz_kod( $r ), 'rusen' => (int) $r->rusen ); }
 class WP_Error { public $m; function __construct( $k, $t ) { $this->m = $t; } }
 class WP_REST_Request { public $b; function __construct( $b ) { $this->b = $b; } function get_body() { return json_encode( $this->b ); } }
 class DB { public $prefix = '';
@@ -18,7 +18,7 @@ class DB { public $prefix = '';
 	function query( $q ) { if ( is_string( $q ) ) { $GLOBALS['pohyby'] = ( $GLOBALS['pohyby'] ?? 0 ) + 1; return 1; } if ( $GLOBALS['penaze'] < $q[1][2] ) { return 0; } $GLOBALS['penaze'] -= $q[1][0]; return 1; }
 	function update( $t, $d, $w ) { $GLOBALS['riadky'][ $w['id'] ][3] = $d['data']; }
 }
-$wpdb = new DB(); require MYTN_DIR . 'includes/peniaze.php'; require MYTN_DIR . 'includes/garaz.php';
+$wpdb = new DB(); require MYTN_DIR . 'includes/peniaze.php'; function mytn_cvicny_rusen( $uid ) { return 0; } require MYTN_DIR . 'includes/garaz.php';
 $zle = 0; $ok = function ( $co, $a, $b ) use ( &$zle ) { $d = $a === $b; $zle += $d ? 0 : 1; echo ( $d ? 'ok   ' : 'ZLE  ' ) . $co . ( $d ? '' : ': ' . json_encode( $a ) . ' namiesto ' . json_encode( $b ) ) . "\n"; };
 $v = function ( $in ) { $r = mytn_garaz_rest( new WP_REST_Request( $in ) ); return $r instanceof WP_Error ? 'chyba' : $r['eur']; };
 $k = function ( $i ) { return json_decode( $GLOBALS['riadky'][ $i ][3], true )['k'] ?? ''; };

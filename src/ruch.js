@@ -1,5 +1,6 @@
 // Zvuky sveta okolo vlaku: most, oblúk, odrazy od stien, spriahadlá, príroda, počasie, ľudia v stanici, ostatné vlaky, zberač, vozeň a hala depa.
 // Všetko sa počíta vo Web Audio bez nahrávok. Stav sveta sa zisťuje 4-krát za sekundu, drahé podklady vzniknú až pri prvom použití.
+import { BrzdyZvuk } from './brzdy-zvuk.js';
 import * as P from './priestor.js';
 import { hlas } from './hlasy.js';
 import { huk } from './hukacka.js';
@@ -30,7 +31,6 @@ export class Ruch {
     const sum = (typ, f, q, kam, buf = snd.buf) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), z = c.createGain(); s.buffer = buf; s.loop = true; fl.type = typ; fl.frequency.value = f; fl.Q.value = q; z.gain.value = 0; s.connect(fl); fl.connect(z); z.connect(kam); P.brana(z, kam); s.start(0, R() * buf.duration); return { f: fl.frequency, g: z.gain, z }; };
     const pan = (kam) => P.smerovac(c, kam, snd.sluch);
     const n = this.n; this.pan = pan;
-    n.most = sum('bandpass', 105, 2.6, o.jazda); n.most2 = sum('bandpass', 265, 5, o.jazda); // dunenie mostovky a chvenie nosníkov
     n.vietor = sum('bandpass', 330, 0.7, o.priroda); n.vietor2 = sum('bandpass', 950, 1.6, o.priroda); n.prud = sum('bandpass', 520, 0.4, o.jazda); // prud = vzduch okolo otvoreného okna
     n.zber = sum('bandpass', 5200, 1.1, o.lok); n.klima = sum('bandpass', 250, 0.8, o.jazda); n.kufor = sum('bandpass', 1250, 1.4, g.priroda);
     { // okolok o koľajnicu v oblúku: dva drsné tóny a šuchot
@@ -75,7 +75,8 @@ export class Ruch {
   // ---------------------------------------------------------------- stav sveta
   /** polomer oblúka pod vlakom v metroch; tri body po 35 m vyhladia zalomenia mapy */
   polomer() { const { net } = this.h, L = this.h.path() || [], B = []; for (const r of [0, 35, 70]) { const q = L.find((w) => r >= w.d0 && r <= w.d0 + w.len); if (!q || !net.edges[q.e]) return 1e5; const a = net.at(q.e, med(q.from + q.sign * (r - q.d0), 0, net.edges[q.e].len), {}); B.push([a.x, a.z]); } const [a, b, c] = B, S = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); return S < 1e-3 ? 1e5 : Math.hypot(a[0] - b[0], a[1] - b[1]) * Math.hypot(b[0] - c[0], b[1] - c[1]) * Math.hypot(a[0] - c[0], a[1] - c[1]) / (2 * S); }
-  most() { const { S, net, vlak } = this.h; let m = 0; for (const l of [S.front, vlak.at(45)]) { const E = l && net.edges[l.e]; if (E) for (const q of E.br) if (l.s > q[0] - 2 && l.s < q[1] + 2) m = Math.max(m, med(0.45 + (q[1] - q[0]) / 130, 0.5, 1)); } return m; }
+  /** most pod vlakom: [druh, sila], druh 1 = oceľový bez štrku, 0 = so štrkovým lôžkom. Mapa druh nemá: na tratiach od 120 km/h a kratšie ako 12 m sú so štrkom, z ostatných je oceľový každý druhý (odhad, pre ten istý most vždy rovnako) */
+  most() { const { S, net, vlak } = this.h; let m = null; for (const l of [S.front, vlak.at(45)]) { const E = l && net.edges[l.e]; if (E) for (const q of E.br) if (l.s > q[0] - 2 && l.s < q[1] + 2) { const d = q[1] - q[0], o = d >= 12 && net.limit(l.e, l.s) < 120 && Math.round(d * 10) % 2 ? 1 : 0, k = med(0.45 + d / 60, 0.5, 1); if (!m || k > m[1]) m = [o, k]; } } return m; }
   /** steny po stranách: vráti pre ľavú a pravú stranu [sila, vzdialenosť] */
   steny() {
     const { world, land } = this.h, b = this.h.body(), M = b.matrixWorld.elements, p = b.position, o = [[0, 10], [0, 10]], rx = M[0], rz = M[2], fx = M[8], fz = M[10];
@@ -86,7 +87,7 @@ export class Ruch {
   }
   krok(dt) {
     const { snd, S } = this.h; if (!snd.c || snd.mute || snd.c.state !== 'running') { this.zat = 0; return; } if (this.c !== snd.c) this.stavba();
-    this.t += dt; if (S.run && !S.havaria) this.spriahadla(dt); this.dalsie(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
+    this.t += dt; if (S.run && !S.havaria) { this.spriahadla(dt); (this.brzdy = this.brzdy || new BrzdyZvuk(this)).krok(dt); } this.dalsie(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
   }
   /** ráz spriahadlami, keď sa mení ťah na tlak: prebehne vlakom od rušňa dozadu */
   spriahadla(dt) {
@@ -96,7 +97,7 @@ export class Ruch {
   obnov(dt) {
     const { S, snd, cam, pocasie, sky, vlak, ai, cestujuci } = this.h, n = this.n, t = this.c.currentTime, set = (p, x, k = 0.25) => P.nastav(p, x, t, k, t), v = S.run && !S.sleduj ? Math.abs(S.v) * 3.6 : 0, dnu = this.h.dnu(), tu = S.front && this.h.tunel() ? 1 : 0, far = dnu ? 1 : med(26 / Math.max(26, cam.position.distanceTo(this.h.center)), 0, 1), okn = dnu && S.oknoO && !vlak.car ? 1 : 0, r = Math.min(1, v / 90), x = this.x, a = pocasie.a || {}, hod = sky.hour ?? 12, rok = pocasie.rok(), d = pocasie.skut() && pocasie.data, tep = d ? d.t : { zima: -3, jar: 11, leto: 24, jesen: 9 }[rok];
     // --- trať
-    const mo = S.run && S.front ? this.most() : 0; set(n.most.g, mo * r ** 0.7 * 1.25 * far, 0.12); set(n.most2.g, mo * r * 0.85 * far, 0.12); set(n.most.f, 88 + v * 0.35);
+    snd.most = S.run && S.front ? this.most() : null;
     x.R = S.run && S.front && v > 6 ? this.polomer() : 1e5; const ob = v > 7 && v < 75 ? med((420 - x.R) / 260, 0, 1) * Math.min(1, (v - 7) / 12) * Math.min(1, (75 - v) / 20) * (1 - 0.7 * (a.dazd || 0)) : 0; this.obv = (this.obv || 0) + ((R() < 0.72 ? ob : ob * 0.15) - (this.obv || 0)) * 0.5; set(n.obluk, this.obv * 0.1 * far, 0.18); set(n.such.g, ob * 0.12 * far); n.obT.forEach((o, i) => set(o.frequency, [2410, 2436, 3870, 5150][i] * (0.96 + this.obv * 0.05 + R() * 0.012), 0.3));
     const st = S.run && S.front && v > 4 && !tu ? this.steny() : [[0, 10], [0, 10]]; n.od.forEach((o, i) => { set(o.g, st[i][0] * 0.5, 0.1); set(o.d, med(st[i][1] * 2 / 340, 0.008, 0.15), 0.3); });
     set(n.prud.g, okn * r ** 1.5 * 0.9 + (S.view === 3 ? 0.05 : 0), 0.3); set(n.prud.f, 380 + v * 4);
@@ -145,7 +146,7 @@ export class Ruch {
   /** depo = null pri zatvorení; vnútri znie sieť, vzdialená práca a kroky s dozvukom haly */
   depo(dt, d) {
     const { snd } = this.h; if (!d) { if (this.dc) { try { this.dc.g.gain.setTargetAtTime(0, this.dc.c.currentTime, 0.1); } catch (e) { /* zvuk medzitým postavený nanovo */ } const z = this.dc; this.dc = null; setTimeout(() => { for (const o of z.o) try { o.stop(); } catch (e) { /* už stojí */ } z.g.disconnect(); if (z.stlm && z.c === snd.c && !this.dc && !this.h.S.run) snd.pause(true); }, 500); } return; }
-    if (!this.dc || this.dc.c !== snd.c) { const stlm = !snd.c || snd.mute; if (!snd.c) snd.start(); if (!snd.c) return; if (stlm) snd.pause(false); if (this.c !== snd.c) this.stavba(); for (const p of [this.n.most.g, this.n.most2.g, this.n.vietor.g, this.n.vietor2.g, this.n.cvrcky, this.n.obluk, this.n.such.g, this.n.cbrz.g, this.n.ckom.g, this.n.klima.g, this.n.zber.g, this.n.prud.g, this.n.kufor.g, this.n.vrava, this.n.kvap]) if (p) p.setTargetAtTime(0, snd.c.currentTime, 0.1); snd.ticho(); if (snd.tech) for (const q of [snd.tech, snd.vozne, snd.miesta]) q.ticho();
+    if (!this.dc || this.dc.c !== snd.c) { const stlm = !snd.c || snd.mute; if (!snd.c) snd.start(); if (!snd.c) return; if (stlm) snd.pause(false); if (this.c !== snd.c) this.stavba(); for (const p of [this.n.vietor.g, this.n.vietor2.g, this.n.cvrcky, this.n.obluk, this.n.such.g, this.n.cbrz.g, this.n.ckom.g, this.n.klima.g, this.n.zber.g, this.n.prud.g, this.n.kufor.g, this.n.vrava, this.n.kvap]) if (p) p.setTargetAtTime(0, snd.c.currentTime, 0.1); snd.ticho(); if (snd.tech) for (const q of [snd.tech, snd.vozne, snd.miesta]) q.ticho();
       const c = snd.c, g = c.createGain(), k = snd.usp ? c.createDelay(0.5) : c.createConvolver(), kz = c.createGain(), o = []; if (snd.usp) k.delayTime.value = 0.17; else k.buffer = hala(c); kz.gain.value = 0.9; g.gain.value = 1; g.connect(snd.g.priroda); g.connect(snd.usp ? k : P.doOzveny(c, k, snd.sluch)); k.connect(kz); kz.connect(snd.o.priroda); for (const [f, a] of [[100, 0.012], [200, 0.007], [300, 0.004]]) { const q = c.createOscillator(), z = c.createGain(); q.frequency.value = f; z.gain.value = a; q.connect(z); z.connect(g); q.start(); o.push(q); } const s = c.createBufferSource(), f = c.createBiquadFilter(), z = c.createGain(); s.buffer = snd.buf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 240; z.gain.value = 0.05; s.connect(f); f.connect(z); z.connect(g); s.start(); o.push(s); this.dc = { c, g, o, stlm, t: 2, k: 0, p: null }; }
     const D = this.dc; if (D.c.state !== 'running') return; if ((D.t -= dt) < 0) { D.t = 5 + R() * 11; const m = 1 + (R() * 4 | 0), v = 1 + R() * 0.9, s = R() * 1.6 - 0.8; for (let i = 0; i < m; i++) this.ocel(D.g, 0.05 + R() * 0.07, v, i * (0.28 + R() * 0.12), s); if (R() < 0.25) this.puk(D.g, 'highpass', 2600, 0.5, 0.06, 0.9, 0.4, s); }
     const K = d.vnutri ? d.K : null; if (K) { if (D.p && D.v === d.vnutri) { D.k += Math.hypot(K.x - D.p[0], K.z - D.p[1]); if (D.k > 0.72) { D.k = 0; this.puk(D.g, 'lowpass', 420, 0.8, 0.22, 0.09); } } D.p = [K.x, K.z]; } else D.p = null; if (D.v !== d.vnutri) { if (D.v !== undefined) { this.puk(D.g, 'lowpass', 300, 0.8, 0.5, 0.16); this.ocel(D.g, 0.1, 0.9, 0.05); } D.v = d.vnutri; }
