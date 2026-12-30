@@ -34,16 +34,18 @@ export class BanaMisia {
   async obnov(f) { try { const r = await this.h.api({ akcia: 'bmcfg' }), a = JSON.stringify(this.cfg || null); if (r.bm) { this.h.zmena(r.bm); if (a !== JSON.stringify(r.bm) && f) f(); } } catch (e) { /* bez spojenia ostane pôvodná ponuka */ } }
 
   // ---------------------------------------------------------------- začiatok a koniec
-  async start(id) {
+  async start(id, plat) {
     if (this.on || this.bezi) return; this.bezi = 1; const { toast, esc } = this.h; try {
-      const ob = this.h.obt()[0] || ''; this.z = null; this.k = 0; this.kam = 0; this.ev = []; this.von = []; this.leti = null; this.druhy = this.dz = null; this.pok = this.poslE = this.k2 = this.prvy = this.volal = this.stal = this.chyba = 0; this.dU = this.pos = undefined; this.minul = false; this.X = this.ukaz = null; const r = await this.h.api({ akcia: 'bmzac', id, ...(ob ? { obt: ob } : {}) });
+      const ob = this.h.obt()[0] || ''; this.z = null; this.k = 0; this.kam = 0; this.ev = []; this.von = []; this.leti = null; this.druhy = this.dz = null; this.pok = this.poslE = this.k2 = this.prvy = this.volal = this.stal = this.chyba = 0; this.dU = this.pos = undefined; this.minul = false; this.X = this.ukaz = null; const r = await this.h.api({ akcia: 'bmzac', id, ...(ob ? { obt: ob } : {}), ...(plat ? { restart: 1 } : {}) });
       this.stav(r.bana); this.id = id; this.ob = r.bana.ob || ''; this.par = !!r.bana.druhy || this.cfg.m.find((m) => m.id === id).hraci[0] > 1; this.vedie = !!r.bana.vedie; if (id === 'vozik') this.X = new Vozik(this); if (DALSIE[id]) this.X = new DALSIE[id](this); const ME = this.mesto(id), D = DALSIE[id] ? this.X : null; let Z = null; const strojnik = id === 'voda' && !this.vedie, B = id === 'proti' && !this.vedie;
       await this.h.postav(ME + (strojnik || B ? ', výťah' : ', baňa'), strojnik || (this.X && !this.vedie) ? 0 : this.N, () => { const O = (this.O = new BanskaOs(this.h.net)); if (!O.ok) throw new Error('Banskú trať sa nepodarilo načítať.'); if (D) return (Z = D.zac(O)).p; return this.X && !this.vedie ? O.poloha(O.U[1] + 60, 1, 1) : strojnik ? O.poloha(O.U[6] - 25, -1, 1) : B ? O.poloha(O.L - 155, -1) : O.poloha(id === 'voda' ? O.nakl + 32 : O.nakl - 5, 1); }, () => { const O = this.O; if (D) return Z.pes ? Z.pes(O) : null; if (id === 'fara' || (this.X && (!this.par || !this.vedie))) { const p = O.bod(O.nakl - 45, 0.5); return [p.x, p.z, p.y, p.a]; } if (strojnik) { const p = O.bod(O.U[5] - 8, 0.5); return [p.x, p.z, p.y, p.a + Math.PI]; } return null; });
       this.priprav(); this.on = 1; this.f = 0; this.cas = 0; this.tP = this.tS = this.tK = 0; this.H = {}; this.leg = 0; this.naloz((id === 'voda' && this.vedie) || (Z && Z.nal) ? 1 : 0); this.uvod();
-    } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
+    } catch (e) { if (plat) this.h.api({ akcia: 'bmkoniec' }).catch(() => {}); /* druhý hráč nesmie čakať */ this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
   }
+  /** misia od začiatku: plat = vodič platí reštart (src/restart.js), inak sa pridáva k tomu, čo začal druhý hráč */
+  async odznova(id, plat) { if (this.bezi) return; if (this.on) { this.z = null; /* bez odhlásenia, aby druhému hráčovi misia neskončila */ this.zrus(); } await new Promise((q) => setTimeout(q, 300)); await this.start(id, plat); this.resT = this.on ? 0 : Date.now(); }
   /** druhý hráč dostal výzvu, že misia sa začína */
-  pripoj(id) { if (this.h.S.run) return this.h.toast('Najprv opusti svoj vlak. Potom sa pripojíš v menu Hrať, Jazda online, stanica ' + this.mesto(id) + ', baňa.', 'bad'); if (!this.cfg || !this.cfg.m.some((m) => m.id === id)) return; this.start(id); }
+  pripoj(id) { if (this.on || this.bezi) return; /* reštart sa pripojí sám */ if (this.h.S.run) return this.h.toast('Najprv opusti svoj vlak. Potom sa pripojíš v menu Hrať, Jazda online, stanica ' + this.mesto(id) + ', baňa.', 'bad'); if (!this.cfg || !this.cfg.m.some((m) => m.id === id)) return; this.start(id); }
   uvod() {
     if (this.X) return this.X.uvod();
     const o = (t) => this.h.radio('Predák Ondrej', t); if (this.id === 'fara') o('Baňa je vaša, pán majiteľ. Ale kým neodveziete prvých desať vozíkov, ste tu len návšteva.');
@@ -72,11 +74,11 @@ export class BanaMisia {
   uprac() {
     tma(); if (this.X) this.X.zrus(); this.X = this.ukaz = null; for (const c of this.C) c.zahod(); this.C = []; if (this.duch) { this.duch.zrus(); this.duch = null; } if (this.vyt) this.vytahKoniec(); if (this.g) { this.h.scene.remove(this.g); this.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== MAT && o.material !== banskyMat()) o.material.dispose(); }); this.g = null; } this.on = 0; this.dz = null; if (this.h.volby.je('bana')) this.h.volby.ukaz('bana', null);
   }
-  zrus() { if (this.z) { this.h.api({ akcia: 'bmkoniec' }).catch(() => {}); this.z = null; } this.uprac(); this.h.koniec(); }
+  zrus() { if (this.on) this.resT = Date.now(); if (this.z) { this.h.api({ akcia: 'bmkoniec' }).catch(() => {}); this.z = null; } this.uprac(); this.h.koniec(); }
 
   // ---------------------------------------------------------------- server
   stav(d) {
-    if (!d) return; this.posun = d.now - Date.now(); this.z = d.z; this.k = Math.max(this.k, d.k); this.ev = [...d.ev, ...[...(this.leti || []), ...this.von].map(([a, n]) => [d.now, a, n, 1])]; /* aj udalosti, ktoré server ešte nedostal */ this.k2 = d.k2 || 0; if (d.pok) this.pok = 1; if ('ukaz' in d && this.X) this.X.server(d.ukaz); if ('druhy' in d) { this.druhy = d.druhy; if (d.druhy && d.druhy.poz) this.dz = { ...d.druhy.poz, t0: performance.now() - Math.max(0, d.druhy.vek) }; }
+    if (!d) return; if (this.on && this.z && d.z !== this.z && !d.vedie) { this.h.toast(`<b>${this.h.esc(this.meno)}</b> začal misiu odznova.`); return void this.odznova(d.id); } this.posun = d.now - Date.now(); this.z = d.z; this.k = Math.max(this.k, d.k); this.ev = [...d.ev, ...[...(this.leti || []), ...this.von].map(([a, n]) => [d.now, a, n, 1])]; /* aj udalosti, ktoré server ešte nedostal */ this.k2 = d.k2 || 0; if (d.pok) this.pok = 1; if ('ukaz' in d && this.X) this.X.server(d.ukaz); if ('druhy' in d) { this.druhy = d.druhy; if (d.druhy && d.druhy.poz) this.dz = { ...d.druhy.poz, t0: performance.now() - Math.max(0, d.druhy.vek) }; }
     for (const e of d.ev) if (!e[3] && e[0] > (this.poslE || 0) && this.on) this.prislo(e); this.poslE = d.ev.reduce((a, e) => Math.max(a, e[0]), this.poslE || 0);
   }
   cas0() { return Date.now() + this.posun; }

@@ -2,13 +2,14 @@
 // Pôdorys je z OpenStreetMap, strana od mesta podľa fotografie z Wikimedia Commons, strana od koľají podľa verejných snímok. Reklamy sú vynechané.
 // Os x = východ pozdĺž koľají, z = od koľají na juh k mestu (najbližšia koľaj je na -6,4), počiatok je severozápadný roh.
 import { stavebnica } from './stavebnica.js';
+import { rucicky } from '../../stanicne-hodiny.js';
 
 const F = 0.35, OM = 0xe9e9dc, SOK = 0x5d655f, KR = 0x5f6660, KR2 = 0x5a6650, HN = 0x7a3226, DR = 0x5e4030, PI = Math.PI;
-const hodiny = (g, w) => { const r = w / 2; g.clearRect(0, 0, w, w); g.strokeStyle = '#3c5a34'; g.lineWidth = w * 0.03; for (let i = 0; i < 12; i++) { const a = i * PI / 6; g.beginPath(); g.moveTo(r + Math.cos(a) * r * 0.72, r + Math.sin(a) * r * 0.72); g.lineTo(r + Math.cos(a) * r * 0.96, r + Math.sin(a) * r * 0.96); g.stroke(); } g.beginPath(); g.arc(r, r, r * 0.72, 0, 7); g.stroke(); g.lineWidth = w * 0.045; g.beginPath(); g.moveTo(r, r * 0.5); g.lineTo(r, r); g.lineTo(r * 1.36, r * 1.12); g.stroke(); };
+const hodiny = (g, w) => { const r = w / 2; g.clearRect(0, 0, w, w); g.strokeStyle = '#3c5a34'; g.lineWidth = w * 0.03; for (let i = 0; i < 12; i++) { const a = i * PI / 6; g.beginPath(); g.moveTo(r + Math.cos(a) * r * 0.72, r + Math.sin(a) * r * 0.72); g.lineTo(r + Math.cos(a) * r * 0.96, r + Math.sin(a) * r * 0.96); g.stroke(); } g.beginPath(); g.arc(r, r, r * 0.72, 0, 7); g.stroke(); };
 function postav(nazov, textMat) {
   const S = stavebnica({ F, OM, SOK, vs: 1.05, RAM: HN, OD: 0xb9bfbf, KR, LEM: 0x8d9290, DR: 0x8a3a26 }, textMat), { b, okno, dvere } = S, XD = 22.4, X1 = 39.3, Z1 = 11.3, E = F + 7.4, R = F + 10.5, E2 = F + 4.7, R2 = F + 8.4;
   // dvojpodlažná časť s rizalitom, nižšie krídlo so štítom na východ
-  S.stena(0, XD, 0, Z1, E); S.sedlo(0, 0, XD, 0, Z1, E, R, { pr: 0.6 }); S.stena(XD, X1, 0, Z1, E2); S.sedlo(0, XD + 0.6, X1, 0, Z1, E2, R2, { c: KR2, st0: 0, pr: 0.5 }); S.stena(7, 15.6, Z1, 11.8, E); S.sedlo(1, 5.65, 11.8, 7, 15.6, E, F + 10.2, { pr: 0.35, st0: 0, pe: 0.45 }); S.obr(1.4, 1.4, 256, 0, 11.3, F + 8.2, 11.86, hodiny); S.na('S', 11.8, 11.3, F + 5.7, 0.03, 0.8, 0.6, 0.06, 0xf4f5f3);
+  S.stena(0, XD, 0, Z1, E); S.sedlo(0, 0, XD, 0, Z1, E, R, { pr: 0.6 }); S.stena(XD, X1, 0, Z1, E2); S.sedlo(0, XD + 0.6, X1, 0, Z1, E2, R2, { c: KR2, st0: 0, pr: 0.5 }); S.stena(7, 15.6, Z1, 11.8, E); S.sedlo(1, 5.65, 11.8, 7, 15.6, E, F + 10.2, { pr: 0.35, st0: 0, pe: 0.45 }); S.obr(1.4, 1.4, 256, 0, 11.3, F + 8.2, 11.86, hodiny); S.G.add(rucicky(11.3, F + 8.2, 11.875, 0, 0.5, { c: 0x3c5a34 })); S.na('S', 11.8, 11.3, F + 5.7, 0.03, 0.8, 0.6, 0.06, 0xf4f5f3);
   S.na('V', XD, 5.65, F + 9.35, 0.03, 0.6, 0.6, 0.05, 0x20262a); S.komin(17.5, 5, F + 10, F + 11.3, { c: 0xc9c5b6, w: 1.1 }); S.na('V', X1, 5.65, F + 6.6, 0.03, 0.55, 0.9, 0.06, HN); S.tab(nazov.toUpperCase(), 5, 0.72, X1 + 0.06, F + 5.3, 3.4, PI / 2);
   // okná: poschodie k mestu a ku koľajam, prízemie
   for (const x of [1.9, 5.3, 17.4, 20.4]) okno('S', Z1, x, F + 5.55, 0.95, 1.55, { n: 1 }); for (const x of [9.4, 13.2]) okno('S', 11.8, x, F + 5.55, 1, 1.6, { n: 1 }); for (let i = 0; i < 7; i++) okno('N', 0, 1.8 + i * 3.1, F + 5.55, 0.95, 1.55, { n: 1 }); for (const z of [3.4, 8]) okno('Z', 0, z, F + 5.55, 1, 1.5, { n: 1 });
