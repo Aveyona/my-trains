@@ -1,6 +1,7 @@
 // Spoločné časti osobných vozňov: rozmery, skriňa, podvozky, steny, sedadlá. Vozeň 24,5 m, otočné čapy 17,2 m.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
+import { Makke } from './makke.js';
 import { otvory, dvereVon, ramDveri, pohybDveri, HD } from './dvere-von.js';
 
 export const ROZ = { len: 24.5, bogie: 8.6, wheel: 0.46, mass: 41000, bv: 65 };
@@ -76,7 +77,7 @@ export function wc(b, x0, x1, zm) {
 export function dvereWC() { const b = new Builder(); b.box(0, 2.25, -0.31, 0.03, 1.95, 0.61, 0xb9a57f); for (const s of [-1, 1]) { b.box(s * 0.03, 2.2, -0.53, 0.03, 0.03, 0.1, OC).box(s * 0.018, 2.95, -0.31, 0.008, 0.14, 0.24, 0x2459a6); const P = (u, y) => [s * 0.024, 2.95 + y, -0.31 - s * u], c = (...B) => { for (let i = 1; i < B.length; i++) b.rod(P(...B[i - 1]), P(...B[i]), 0.007, 0xffffff, 5); }; c([-0.095, 0.045], [-0.075, -0.045], [-0.05, 0.03], [-0.025, -0.045], [-0.005, 0.045]); c([0.09, 0.035], [0.06, 0.047], [0.03, 0.03], [0.025, 0], [0.03, -0.03], [0.06, -0.047], [0.09, -0.035]); } return b.build(); }
 /** vnútorný plášť: podlaha, strop, steny s oknami, predstavky, záchody. zad = [ľavý blok po x, pravý blok od x] vpredu a vzadu */
 export function vnutro({ L, P, zad, steny = 0xe2dccb, spodok = 0x9c8b6e, podlaha = 0x5b5f62, koberec = 0x6b2a2e, zaves = 0x9a2f2a, d = 0, stred, dv }) { // stred = nástupy nie sú na koncoch, rozdelenie si kreslí vozeň sám
-  const Z = KON + d - 0.04, b = new Builder(); b.quad([-IW, F, Z], [IW, F, Z], [IW, F, -Z], [-IW, F, -Z], podlaha); if (koberec) b.box(koberec[1] ?? 0, F + 0.004, 0, 0.56, 0.008, 18.5 + 2 * d, koberec[0] ?? koberec);
+  const Z = KON + d - 0.04, b = new Makke(); b.quad([-IW, F, Z], [IW, F, Z], [IW, F, -Z], [-IW, F, -Z], podlaha); if (koberec) b.box(koberec[1] ?? 0, F + 0.004, 0, 0.56, 0.008, 18.5 + 2 * d, koberec[0] ?? koberec);
   const st = [[-IW, 3.2], [-1.12, 3.4], [-0.6, STROP], [0.6, STROP], [1.12, 3.4], [IW, 3.2]]; for (let i = 1; i < st.length; i++) b.quad([st[i - 1][0], st[i - 1][1], -Z], [st[i][0], st[i][1], -Z], [st[i][0], st[i][1], Z], [st[i - 1][0], st[i - 1][1], Z], 0xefece2);
   for (const [s, W] of [[-1, L], [1, P]]) { stena(b, s * IW, -s, -Z, Z, [[F, 1.9, spodok], [1.9, 3.2, steny]], [...W, ...otvory(dv || dvere('posuv', d), F)]); ramDveri(b, s, dv || dvere('posuv', d), F); for (const h of W) { ram(b, s, h, 1.372, 0.03, 0.075, RUB); if (h[1] - h[0] > 1) { b.box(s * (IW - 0.03), h[2] - 0.02, (h[0] + h[1]) / 2, 0.09, 0.03, h[1] - h[0] + 0.1, OC); if (zaves && !h[5]) for (const k of [0, 1]) for (let i = 0; i < 4; i++) b.box(s * (IW - 0.035 - (i % 2) * 0.012), (h[2] + h[3]) / 2 + 0.03, h[k] + (k ? -1 : 1) * (0.02 + i * 0.035), 0.012, h[3] - h[2] + 0.1, 0.036, i % 2 ? zaves : new THREE.Color(zaves).multiplyScalar(0.8).getHex()); b.rod([s * (IW - 0.04), h[3] + 0.09, h[0] - 0.05], [s * (IW - 0.04), h[3] + 0.09, h[1] + 0.05], 0.009, OC); } } if (!stred) b.box(s * (IW - 0.02), F + 0.09, 0, 0.05, 0.16, 18.6 + 2 * d, 0x4a4d4f); }
   [-1, 1].forEach((e, q) => { const [a, c] = zad[q], z0 = 9.35 + d, z1 = 10.55 + d, zm = e * (z0 + z1) / 2;
@@ -101,7 +102,7 @@ export function sedadlo(b, x, z, d, col, w = 0.47, oper = true) {
 }
 /** polica s batožinou nad oknami */
 export function polica(b, s, z0, z1, r, hust = 0.6, BOD = [0x7a2a24, 0x2c4f70, 0x37553a, 0x33302e, 0x8a6a3a, 0x5a5f66]) {
-  const x = s * 1.1; for (const k of [-0.16, -0.05, 0.06, 0.17]) b.rod([x + k, 3.06, z0], [x + k, 3.06, z1], 0.01, OC, 5); for (let z = z0; z <= z1 + 0.01; z += (z1 - z0) / Math.max(1, Math.round((z1 - z0) / 1.86))) b.box(x, 3.05, z, 0.46, 0.03, 0.025, 0x7d8385);
-  for (let z = z0 + 0.35; z < z1 - 0.3; z += 0.62) if (r() < hust) { const h = 0.17 + r() * 0.08, c = BOD[r() * BOD.length | 0]; b.box(x, 3.07 + h / 2, z, 0.32, h, 0.38 + r() * 0.16, c, (r() - 0.5) * 0.2); b.box(x - s * 0.165, 3.07 + h * 0.6, z, 0.015, 0.02, 0.12, 0x151515); }
+  const x = s * 1.1; for (const k of [-0.16, -0.05, 0.06, 0.17]) b.rod([x + k, 3.06, z0], [x + k, 3.06, z1], 0.01, OC, 5); for (let z = z0; z <= z1 + 0.01; z += (z1 - z0) / Math.max(1, Math.round((z1 - z0) / 1.86))) b.box(x, 3.05, z, 0.46, 0.03, 0.025, 0x7d8385); for (const z of [z0, z1]) b.rod([x - 0.17, 3.06, z], [x + 0.18, 3.06, z], 0.01, OC, 5);
+  for (let z = z0 + 0.35; z < z1 - 0.3; z += 0.62) if (r() < hust) { const h = 0.17 + r() * 0.08, c = BOD[r() * BOD.length | 0]; b.kufor(x, 3.07 + h / 2, z, 0.32, h, 0.38 + r() * 0.16, c, (r() - 0.5) * 0.2); }
 }
 export { Builder, R, CR, OC, RUB };

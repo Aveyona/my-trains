@@ -49,6 +49,13 @@ if ( $ako ) {
 	$_GET = array( 'obd' => $argv[2] ?? 30 );
 	ob_end_clean();
 	if ( 'karta' === $ako ) {
+		foreach ( array( array( 1, '350' ), array( 1, '163' ), array( 0, 'B' ), array( 0, 'B' ), array( 0, 'BDS' ) ) as $q ) { $wpdb->insert( 'wp_mytn_garaz', array( 'user_id' => 1, 'rusen' => $q[0], 'typ' => $q[1], 'cena' => 9000, 'data' => '{}' ) ); }
+		$wpdb->insert( 'wp_mytn_garaz', array( 'user_id' => 2, 'rusen' => 1, 'typ' => '754', 'data' => '{}' ) );
+		$wpdb->insert( mytn_poz_tab(), array( 'poz' => array_key_first( mytn_poz_miesta() ), 'user_id' => 1, 'nazov' => 'Depo <b>U Joža</b>', 'data' => json_encode( array( array( 'i' => 1, 't' => 'hala', 'c' => 1 ), array( 'i' => 2, 't' => 'kolaj', 'c' => 1 ), array( 'i' => 3, 't' => 'kolaj', 'c' => 1 ) ) ) ) );
+		foreach ( array( 1, 2, 3 ) as $i ) { mytn_pod_pridaj( 'Trnava', 1 + intdiv( $i, 3 ), 1, 5000 ); }
+		$wpdb->query( "UPDATE wp_mytn_profil SET druhy = '{\"osobak\":7,\"naklad\":3}', peniaze = 1103155 WHERE user_id = 1" );
+		mytn_vycvik_uloz( 1, array( 'ok' => $now ) + mytn_vycvik( 1, 'v' ) );
+		mytn_vycvik_uloz( 1, array( 'c' => array( array_key_first( mytn_vycvik_ucivo( 's' ) ) => 99 ) ) + mytn_vycvik( 1, 's' ) );
 		echo json_encode( array( 'karta' => mytn_karta( 1 ), 'naj' => mytn_najlepsi() ) );
 	} else {
 		mytn_admin_statistika();

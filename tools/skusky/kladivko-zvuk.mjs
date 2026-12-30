@@ -1,0 +1,11 @@
+// Ukážka poklepu vozmajstra: vypočíta zvuky z hry a uloží wav (treba ffmpeg). node tools/skusky/kladivko-zvuk.mjs priečinok   (STARE=súbor hlasy-ludi.js na porovnanie)
+import path from 'path'; import fs from 'fs'; import os from 'os'; import { execFileSync } from 'child_process'; import { createRequire } from 'module'; import { fileURLToPath, pathToFileURL } from 'url';
+const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), es = createRequire(R + '/x.js')('esbuild'), W = process.argv[2], T = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-')), SR = 22050; fs.mkdirSync(W, { recursive: true });
+const nacitaj = async (z, m) => { fs.writeFileSync(T + `/${m}.js`, `import ${JSON.stringify(path.resolve(z))}; export { DR } from ${JSON.stringify(R + '/src/hlasy-zvierat.js')};`); es.buildSync({ entryPoints: [T + `/${m}.js`], bundle: true, format: 'esm', outfile: T + `/${m}.mjs`, logLevel: 'error' }); return (await import(pathToFileURL(T + `/${m}.mjs`))).DR; };
+const zvuk = (DR, k) => { const y = DR[k](); let m = 1e-6; for (const v of y) m = Math.max(m, Math.abs(v)); return y.map((v) => Math.tanh(v / m * 1.5) * 0.7); }; // rovnako ako HlasyZvierat.nova
+const uloz = (DR, meno, L) => { const n = Math.ceil((Math.max(...L.map((q) => q[0])) + 2) * SR), x = new Float32Array(n); for (const [t, k, a = 1] of L) zvuk(DR, k).forEach((v, i) => { const j = i + (t * SR | 0); if (j < n) x[j] += v * a * 0.8; }); let s = 0; for (const v of x) s = Math.max(s, Math.abs(v)); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', '-', path.join(W, meno)], { input: Buffer.from(x.buffer) }); console.log(meno, (n / SR).toFixed(1) + ' s, špička', s.toFixed(2)); };
+const D = await nacitaj(R + '/src/hlasy-ludi.js', 'n');
+uloz(D, '1-zabrzdene.wav', [[0.2, 'klatikB'], [0.85, 'klatikB', 0.8], [1.7, 'kladivkoB'], [3.6, 'klatikB'], [4.2, 'klatikB', 0.85], [5, 'kladivkoB', 0.9]]);
+uloz(D, '2-odbrzdene.wav', [[0.2, 'klatikV'], [1.1, 'klatikV', 0.8], [2, 'kladivko'], [4.6, 'klatikV'], [5.5, 'kladivko', 0.9], [6.2, 'kladivko', 0.7]]);
+if (process.env.STARE) uloz(await nacitaj(process.env.STARE, 's'), '0-doteraz.wav', [[0.2, 'kladivko'], [1.45, 'kladivko'], [2.7, 'kladivko']]);
+fs.rmSync(T, { recursive: true });

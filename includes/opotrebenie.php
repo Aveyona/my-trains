@@ -26,12 +26,17 @@ function mytn_op( $r ) {
 	return $p;
 }
 
+/** Cena, z ktorej sa počítajú opravy a vylepšenia: vozidlo získané za misie má zaplatenú cenu 0, berie sa cenník. */
+function mytn_zaklad( $r ) {
+	return (int) $r->cena ? (int) $r->cena : (int) ( mytn_cennik()[ $r->rusen ? 'r' : 'v' ][ $r->typ ]['c'] ?? 0 );
+}
+
 /** Ceny opravy jednotlivých častí v eurách, 0 = nie je čo opravovať. */
 function mytn_oprava_casti( $r ) {
 	$c = array();
 	$k = empty( $r->poz ) ? ( function_exists( 'mytn_poz_opravy' ) ? mytn_poz_opravy( (int) ( $r->user_id ?? 0 ) ) : 1 ) : MYTN_POZICANE; // vlastná hala a sklad opravy zlacnia (includes/pozemky.php)
 	foreach ( mytn_op( $r ) as $i => $v ) {
-		$e   = $r->cena * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * $k;
+		$e   = mytn_zaklad( $r ) * MYTN_OPRAVA[ $i ] / 100 * $v / 10000 * $k;
 		$c[] = $e > 0 ? max( 1, (int) round( $e ) ) : 0;
 	}
 	return $c;
@@ -50,7 +55,7 @@ function mytn_oprava_pol( $e ) {
 /** Vozidlo pre hru. */
 function mytn_vozidlo_von( $r ) {
 	$c = mytn_oprava_casti( $r );
-	return array( 'kod' => empty( $r->poz ) ? mytn_garaz_kod( $r ) : $r->typ, 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => (int) $r->cena, 'op' => mytn_op( $r ), 'casti' => $c, 'oprava' => array_sum( $c ) ) + ( empty( $r->poz ) ? array() : array( 'poz' => 1 ) );
+	return array( 'kod' => empty( $r->poz ) ? mytn_garaz_kod( $r ) : $r->typ, 'typ' => $r->typ, 'rusen' => (int) $r->rusen, 'cena' => mytn_zaklad( $r ), 'op' => mytn_op( $r ), 'casti' => $c, 'oprava' => array_sum( $c ) ) + ( empty( $r->poz ) ? array() : array( 'poz' => 1 ) ) + ( empty( $r->poz ) && ! (int) $r->cena ? array( 'dar' => 1 ) : array() );
 }
 
 /** Požičané vozidlo daného typu alebo null. */
@@ -88,10 +93,17 @@ function mytn_opotrebuj_r( $r, $km, $b, $s, $e ) {
 	$n = $p[6] >= 10000 ? 1.5 : 1;
 	// stotiny percenta: 1 km = 0,08 % podvozka a 0,05 % motora, zastavenie z 80 km/h = 0,12 % bŕzd, špinavé je vozidlo asi po 400 km, kontrola je po 1000 km
 	$d = array( 8 * $km + $s * ( $r->rusen ? 2 : 0 ) + $e * 15, 0.15 * $b + $e * 20, 5 * $km + $s, 3 * $km + $e * 10, 1.5 * $km );
+	$V = empty( $r->poz ) && function_exists( 'mytn_vylepsenia' ) ? mytn_vylepsenia( $r->data ?? '' ) : array();
+	if ( in_array( 'podv', $V, true ) ) { // odolnejší podvozok a motor: o tretinu pomalšie
+		$d[0] *= 2 / 3;
+		$d[2] *= 2 / 3;
+	}
+	$nat   = in_array( 'nat', $V, true ) ? 0.5 : 1; // ochranný náter: hrdza a špina o polovicu pomalšie
+	$d[4] *= $nat;
 	foreach ( $d as $i => $x ) {
 		$p[ $i ] += $x * $n;
 	}
-	$p[5] += 25 * $km;
+	$p[5] += 25 * $km * $nat;
 	$p[6] += 10 * $km;
 	$r->op = implode( ',', array_map( function ( $x ) {
 		return (int) min( 10000, round( $x ) );
@@ -161,6 +173,7 @@ function mytn_poskod( $uid, $in, $now ) {
 	}
 	update_user_meta( $uid, 'mytn_poskod', $now );
 	$k = max( 0.2, min( 1, (float) ( $in['v'] ?? 0 ) / 90 ) );
+	$k *= empty( $r->poz ) && function_exists( 'mytn_vylepsenia' ) && in_array( 'celo', mytn_vylepsenia( $r->data ?? '' ), true ) ? 0.6 : 1; // zosilnené čelo
 	$p = mytn_op( $r );
 	foreach ( array( 9, 7, 8, 0, 3, 4, 10 ) as $i => $kam ) {
 		$p[ $kam ] = (int) min( 10000, round( $p[ $kam ] + $T[ $co ][ $i ] * $k ) );

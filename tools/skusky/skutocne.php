@@ -1,0 +1,37 @@
+<?php
+/**
+ * Serverová časť celej jazdy pre skutocne.mjs: na vstupe dostane JSON { volania: [{ t, x, y, v, neskoro, in }] } (t = herný čas v ms, x a y = poloha vlaku, neskoro = ms po pláne),
+ * zopakuje ich od začiatku na skutočnom kóde servera s posunutým časom a vypíše odpoveď na posledné volanie.
+ */
+ob_start();
+require __DIR__ . '/server-zaklad.php';
+foreach ( $INIT[10] as $f ) { if ( 'misie-editor.php' === basename( ( new ReflectionFunction( $f ) )->getFileName() ) ) { $f(); } } // pridá pripravené sady misií
+$q = json_decode( stream_get_contents( STDIN ), true );
+$i = fn( $n ) => (int) array_key_first( array_filter( $st, fn( $s ) => $n === $s[0] ) );
+$r = null;
+$id = 0;
+$pred = 0;
+foreach ( $q['volania'] as $w ) {
+	$now = (int) round( microtime( true ) * 1000 );
+	$in  = $w['in'];
+	$el  = $pred ? (int) round( ( $w['t'] - $pred ) / 1000 ) : 0;
+	$pred = $w['t'];
+	$s = json_decode( (string) get_user_meta( 1, 'mytn_udalost', true ), true );
+	if ( is_array( $s ) ) { // čas medzi volaniami ubehol v hre, nie na serveri
+		$s['t'] -= $s['t'] ? $el : 0;
+		$s['odm'] -= $s['odm'] ? $el : 0;
+		update_user_meta( 1, 'mytn_udalost', wp_json_encode( $s ) );
+	}
+	$wpdb->query( 'DELETE FROM wp_mytn_hraci' );
+	$wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $now, 'data' => json_encode( array( 'x' => $w['x'], 'y' => $w['y'], 'v' => $w['v'] ) ) ) );
+	foreach ( array( 'zac', 'ciel', 'st' ) as $k ) { if ( isset( $in[ $k ] ) && is_string( $in[ $k ] ) ) { $in[ $k ] = '' === $in[ $k ] ? -1 : $i( $in[ $k ] ); } }
+	if ( 'prijat' === $in['akcia'] ) { $in['plan'] = $now + 9e6; }
+	if ( 'hotovo' === $in['akcia'] ) {
+		$in['id'] = $id;
+		$wpdb->query( 'UPDATE wp_mytn_misie SET start = ' . min( MYTN_TRASA_OD - 1000, $now - 7200000 ) . ', plan = ' . ( $now - (int) $w['neskoro'] ) . ' WHERE id = ' . $id );
+	}
+	$r = rest( $in );
+	if ( 'prijat' === $in['akcia'] && ! is_wp_error( $r ) ) { $id = $r['id']; }
+}
+$vypis = trim( ob_get_clean() );
+echo wp_json_encode( is_wp_error( $r ) ? array( 'chyba' => $r->get_error_message(), 'vypis' => $vypis ) : $r );
