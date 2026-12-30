@@ -51,7 +51,6 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `tresty.php`: pokuty, XP, trestné body, pozastavený preukaz a mazanie bodov na kóde servera. `php tools/skusky/tresty.php`, pár sekúnd. Základ (`server-zaklad.php`) má spoločný s `misie-server.php`.
 - `rusnovodici.mjs`: obrázky stránky Rušňovodiči z administrácie a skúška okna Preukaz rušňovodiča v hre. `node tools/skusky/rusnovodici.mjs /tmp/obr`, minúta; `HRA=0` len stránka správcu (`rusnovodici-strana.php`).
 - `tester.php`: skúšobné účty a prihlásenie kľúčom: bez kľúča je vstup vypnutý, kľúč nepustí iný účet ani účet s právami, obmedzenie pokusov, vynulovanie, rebríček bez testerov. `php tools/skusky/tester.php`, pár sekúnd.
-||||||| eec3978e
 - `stan-vlak.php` a `stan-vlak.py`: obsadená stanica. Prvá skúša pravidlá servera (prevzatie prázdneho vlaku, žiadosť o prisadnutie, odmietnutie, vypršanie), druhá to isté s dvomi hráčmi v prehliadači, asi dve minúty.
 - `rusnovodici.php`: žiadosť o vrátenie preukazu, priepustka, výnimka, zákaz jazdy online s varovaním, nehoda pri posune, pokuta a odmena od správcu. `php tools/skusky/rusnovodici.php`, pár sekúnd.
 - `statistika.php`: súčty na stránke Štatistika, na Karte rušňovodiča a trojica najlepších a najaktívnejších. `php tools/skusky/statistika.php`, pár sekúnd.
