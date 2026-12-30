@@ -2,14 +2,14 @@
 // Nahraný obrázok uvidia ostatní až po schválení správcom, o tom rozhoduje server (includes/znacky.php). Žiadne skutočné logá tu nie sú.
 
 const TAU = Math.PI * 2, cesta = (P) => (g) => { P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
-/** tvary v štvorci −1 až 1: [názov, obrys, o koľko nižšie je stred] */
+/** tvary v štvorci −1 až 1: [názov, obrys, čo je pod ním] */
 export const TVARY = [
   ['Štít', (g) => { g.moveTo(-0.82, -0.9); g.quadraticCurveTo(0, -0.72, 0.82, -0.9); g.bezierCurveTo(0.95, 0.1, 0.55, 0.7, 0, 0.98); g.bezierCurveTo(-0.55, 0.7, -0.95, 0.1, -0.82, -0.9); g.closePath(); }],
   ['Kruh', (g) => { g.arc(0, 0, 0.95, 0, TAU); g.closePath(); }],
   ['Šesťuholník', cesta(Array.from({ length: 6 }, (_, i) => [Math.cos(i / 6 * TAU) * 0.98, Math.sin(i / 6 * TAU) * 0.98]))],
   ['Tabuľka', (g) => { g.roundRect(-1.35, -0.72, 2.7, 1.44, 0.24); }],
   ['Kosoštvorec', cesta([[-1.3, 0], [0, -0.95], [1.3, 0], [0, 0.95]])],
-  ['Krídla', (g) => { for (const s of [1, -1]) { g.moveTo(s * 0.5, -0.5); g.bezierCurveTo(s * 1.2, -0.95, s * 1.9, -0.75, s * 2.3, -0.6); g.lineTo(s * 1.95, -0.3); g.lineTo(s * 2.05, -0.15); g.lineTo(s * 1.65, 0.05); g.lineTo(s * 1.7, 0.2); g.lineTo(s * 1.2, 0.35); g.lineTo(s * 0.5, 0.45); g.closePath(); } g.moveTo(0.78, 0); g.arc(0, 0, 0.78, 0, TAU); g.closePath(); }],
+  ['Krídla', (g) => { g.arc(0, 0, 0.8, 0, TAU); g.closePath(); }, (g) => { for (const s of [1, -1]) { g.moveTo(s * 0.5, -0.5); g.bezierCurveTo(s * 1.2, -0.95, s * 1.9, -0.75, s * 2.3, -0.6); g.lineTo(s * 1.95, -0.3); g.lineTo(s * 2.05, -0.15); g.lineTo(s * 1.65, 0.05); g.lineTo(s * 1.7, 0.2); g.lineTo(s * 1.2, 0.35); g.lineTo(s * 0.5, 0.45); g.closePath(); } }],
   ['Ozubené koleso', cesta(Array.from({ length: 48 }, (_, i) => { const r = i % 4 < 2 ? 0.98 : 0.8, a = i / 48 * TAU; return [Math.cos(a) * r, Math.sin(a) * r]; }))],
   ['Stuha', cesta([[-1.6, -0.35], [-1.15, -0.35], [-1.15, -0.6], [1.15, -0.6], [1.15, -0.35], [1.6, -0.35], [1.4, 0.1], [1.6, 0.6], [1.0, 0.6], [1.0, 0.42], [-1.0, 0.42], [-1.0, 0.6], [-1.6, 0.6], [-1.4, 0.1]])],
 ];
@@ -37,7 +37,7 @@ let pom = null;
 function znak(g, m, e, x, y, r) { const z = ZNAKY[m]; if (!z || !m) return; const n = 256; pom = pom || document.createElement('canvas'); pom.width = pom.height = n; const c = pom.getContext('2d'); c.setTransform(n / 2.4, 0, 0, n / 2.4, n / 2, n / 2); c.fillStyle = e; z[1](c); g.drawImage(pom, x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4); }
 /** zložená značka v štvorci −1 až 1; v = { k: tvar, m: znak, w: písmená, c: plocha, d: okraj, e: znak a písmo } */
 export function kresliZnak(g, v) {
-  const [nazov, obrys] = TVARY[v.k] || TVARY[0]; g.save(); g.lineJoin = 'round'; g.beginPath(); obrys(g); g.strokeStyle = '#14110d'; g.lineWidth = 0.2; g.stroke(); g.strokeStyle = v.d; g.lineWidth = 0.13; g.stroke(); g.fillStyle = v.c; g.fill('nonzero');
+  const [nazov, obrys, pod] = TVARY[v.k] || TVARY[0]; g.save(); g.lineJoin = 'round'; for (const f of pod ? [pod, obrys] : [obrys]) { g.beginPath(); f(g); g.strokeStyle = '#14110d'; g.lineWidth = 0.2; g.stroke(); g.strokeStyle = v.d; g.lineWidth = 0.13; g.stroke(); g.fillStyle = v.c; g.fill(); }
   const w = v.w || '', siroky = nazov === 'Tabuľka' || nazov === 'Stuha', st = nazov === 'Stuha' ? -0.09 : 0, sirka = siroky ? 2.1 : nazov === 'Kosoštvorec' ? 1.25 : 1.3; let ty = st, th = siroky ? 0.72 : 0.66;
   if (v.m && w) { if (siroky) { znak(g, v.m, v.e, -0.78, st, 0.38); } else { znak(g, v.m, v.e, 0, -0.26, 0.42); ty = 0.42; th = 0.42; } } else if (v.m) znak(g, v.m, v.e, 0, st, siroky ? 0.42 : 0.58);
   if (w) { const x = v.m && siroky ? 0.32 : 0, mx = v.m && siroky ? 1.45 : ty > 0.2 ? sirka * 0.78 : sirka; g.fillStyle = v.e; g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(x, ty + th * 0.06); const S = 100; g.scale(1 / S, 1 / S); g.font = `600 ${th * S * 1.2}px BarlowC, "Arial Narrow", sans-serif`; const q = g.measureText(w).width / S, k = Math.min(1, mx / q); g.scale(k, k); g.fillText(w, 0, 0); }
