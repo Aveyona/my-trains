@@ -97,5 +97,5 @@ const start = [
   { druh: 'odchod', prvok: 'tah', nazov: 'Odbrzdi a pumpuj', popis: 'Skontroluj zelenú, povoľ brzdu (W) a začni pumpovať (W). Čím viac pridáš, tým silnejšie tlačíš do páky. Do kopca to pôjde pomaly.' },
 ];
 /** spec.rucna = poháňa ju človek: nemá motor, palivo ani vzduch (src/pristroje.js, start.js, poruchy.js, technika.js) */
-export const drezina = { id: 'drezina', nazov: 'Páková drezina', cislo: '1', popis: 'Ručná drezina s pákou, bez motora, 25 km/h', cena: 2900, tlak: 7, start,
+export const drezina = { id: 'drezina', nazov: 'Páková drezina', cislo: '1', popis: 'Ručná drezina s pákou, bez motora, 25 km/h', cena: 2900, lenKupa: true, nepredaj: 1, tlak: 7, start,
   spec: { rucna: true, mass: 620, power: 520, force: 520, vmax: 25, bv: 0.42, len: 3.3, bogie: NAP, wheel: R, floor: F, electric: false, ot: [210, 400], sirka: 0.85 }, farby: [], exterier, interier };

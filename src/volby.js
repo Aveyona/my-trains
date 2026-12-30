@@ -1,6 +1,6 @@
 // Spoločný panel s možnosťami na výber: rozhovor, práca sprievodcu a miesto, na ktorom hráč sedí. Vyberá sa ťuknutím, myšou alebo číslicami 1 až 5.
 // Naraz vidno len to najdôležitejšie; kto = kľúč z PORADIA.
-const PORADIE = ['rozhovor', 'udalost', 'karci', 'sprievodca', 'miesto', 'vystup'];
+const PORADIE = ['rozhovor', 'udalost', 'karci', 'partak', 'drezina', 'sprievodca', 'miesto', 'vystup', 'pumpa'];
 
 export class Volby {
   /** h = { app, touch, esc, zaneprazdneny() = číslice 1 a 2 patria inej otázke, bezi() = hrá sa jazda } */

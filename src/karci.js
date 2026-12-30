@@ -24,21 +24,21 @@ export const DOMINO = {
 const CAKA = 60; // s, po ktorých prácu za Domina dokončí Fero
 
 export class Karci {
-  /** h = { S, spol, udal, volby, snd, toast, esc } */
-  constructor(h) { this.h = h; this.t = 0; this.n = 0; this.k = ''; }
-  get d() { const d = this.h.spol.d; return d && d.rola === 'domino' ? d : null; }
+  /** h = { S, spol, udal, volby, snd, toast, esc }; V = iná dvojica s rovnakou deľbou práce (src/pumpari.js) */
+  constructor(h, V) { this.h = h; this.t = 0; this.n = 0; this.k = ''; this.V = { rola: 'domino', U: DOMINO, kluc: 'karci', nad: 'Domino', caka: 'Karči stojí a čaká na teba.', stoj: 'karstoj', krok: 'karkrok', ...V }; }
+  get d() { const d = this.h.spol.d; return d && d.rola === this.V.rola ? d : null; }
   async posli(b) { if (this.ide) return; this.ide = 1; try { await this.h.spol.volaj(b); } finally { this.ide = 0; } }
   /** úloha misie, pri ktorej Karči práve stojí a Domino ju ešte neurobil: jej poradie alebo -1 */
-  teraz() { const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(); if (!d || !d.vediem || !u || u.faza !== 'stoji' || !u.kr || !DOMINO[u.k] || !K || !this.h.spol.druhy()) return -1; const i = K.L.indexOf(u.kr); return i >= 0 && !(d.kar >> i & 1) ? i : -1; }
+  teraz() { const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(); if (!d || !d.vediem || !u || u.faza !== 'stoji' || !u.kr || !this.V.U[u.k] || !K || !this.h.spol.druhy()) return -1; const i = K.L.indexOf(u.kr); return i >= 0 && !(d.kar >> i & 1) ? i : -1; }
   /** má vlak ešte počkať na Domina? */
   caka() { return this.teraz() >= 0 && this.cas < CAKA; }
   krok(dt) {
-    if ((this.t += dt) < 0.4) return; const T = this.t; this.t = 0; const d = this.d, { volby, snd, toast, spol } = this.h; if (!d) { if (volby.je('karci')) volby.ukaz('karci', null); this.k = ''; return; }
-    if (d.vediem) { const i = this.teraz(), k = i < 0 ? '' : this.h.udal.u.k + i; if (k !== this.k) { this.k = k; this.cas = 0; } if (i >= 0) { this.cas += T; if (!(d.karc > i)) this.posli({ akcia: 'karstoj', i }); } if (volby.je('karci')) volby.ukaz('karci', null); return; }
-    let i = 0; while (d.kar >> i & 1) i++; const key = i < d.karc ? d.kark[i] : '', D = DOMINO[key], k = D ? key + i : ''; if (k !== this.k) { this.k = k; this.n = 0; if (D) snd.radio(0.6); }
-    if (!D) { if (volby.je('karci')) volby.ukaz('karci', null); return; }
-    const [t, tl, n, ok] = D, f = () => { if (this.ide || this.k !== k || this.n >= n) return; this.n++; snd.beep(880, 0.06); if (this.n >= n) this.posli({ akcia: 'karkrok', i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } else this.n = 0; }); this.t = 1; this.krok(0); };
-    volby.ukaz('karci', { nadpis: 'Domino', pod: `${Math.min(this.n, n)} z ${n}`, text: `<b>Teraz:</b> ${t} Karči stojí a čaká na teba.`, volby: this.n < n ? [{ t: Array.isArray(tl) ? tl[this.n] : tl, main: 1, f }] : [] });
+    if ((this.t += dt) < 0.4) return; const T = this.t; this.t = 0; const d = this.d, { volby, snd, toast, spol } = this.h; if (!d) { if (volby.je(this.V.kluc)) volby.ukaz(this.V.kluc, null); this.k = ''; return; }
+    if (d.vediem) { const i = this.teraz(), k = i < 0 ? '' : this.h.udal.u.k + i; if (k !== this.k) { this.k = k; this.cas = 0; } if (i >= 0) { this.cas += T; if (!(d.karc > i)) this.posli({ akcia: this.V.stoj, i }); } if (volby.je(this.V.kluc)) volby.ukaz(this.V.kluc, null); return; }
+    let i = 0; while (d.kar >> i & 1) i++; const key = i < d.karc ? d.kark[i] : '', D = this.V.U[key], k = D ? key + i : ''; if (k !== this.k) { this.k = k; this.n = 0; if (D) snd.radio(0.6); }
+    if (!D) { if (volby.je(this.V.kluc)) volby.ukaz(this.V.kluc, null); return; }
+    const [t, tl, n, ok] = D, f = () => { if (this.ide || this.k !== k || this.n >= n) return; this.n++; snd.beep(880, 0.06); if (this.n >= n) this.posli({ akcia: this.V.krok, i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } else this.n = 0; }); this.t = 1; this.krok(0); };
+    volby.ukaz(this.V.kluc, { nadpis: this.V.nad, pod: `${Math.min(this.n, n)} z ${n}`, text: `<b>Teraz:</b> ${t} ${this.V.caka}`, volby: this.n < n ? [{ t: Array.isArray(tl) ? tl[this.n] : tl, main: 1, f }] : [] });
   }
 }
 /** má hráč Karčiho misie v ponuke? (server ich posiela až po kúpe podielu) */

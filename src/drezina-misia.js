@@ -59,6 +59,8 @@ export class DrezinaMisia {
     this.C = this.S.L.map(() => { const c = this.h.zasah.uniforma(this.h.policia, {}); this.h.zasah.L.splice(this.h.zasah.L.indexOf(c), 1); c.g.visible = true; c.y = y0; c.bat = new Baterka(scene, ces); const n = (UH + 1) * (KR + 1), G = new THREE.BufferGeometry(), I = []; for (let i = 0; i < UH; i++) for (let j = 0; j < KR; j++) { const a = i * (KR + 1) + j; I.push(a, a + KR + 1, a + 1, a + 1, a + KR + 1, a + KR + 2); } G.setIndex(I); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); c.luc = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); c.luc.frustumCulled = false; c.luc.renderOrder = 3; g.add(c.luc); return c; });
   }
   uprac() { for (const c of this.C) { c.bat.zahod(); c.zahod(); } this.C = []; if (this.g) { this.h.scene.remove(this.g); this.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.g = null; } this.on = 0; this.K = []; if (this.h.volby.je('drezina')) this.h.volby.ukaz('drezina', null); }
+  /** hráč misiu skončil sám */
+  zrus() { this.uprac(); this.h.koniec(); }
   /** hodina, ktorú má mať obloha počas misie, alebo null */
   hodina() { return this.on ? HODINA : null; }
 
@@ -73,7 +75,7 @@ export class DrezinaMisia {
 
   // ---------------------------------------------------------------- priebeh
   krok(dt, T) {
-    if (!this.on) return; const { S } = this.h, p = this.h.peso(); if (!S.run || S.online || S.sleduj || S.havaria) return this.uprac(); if (!(dt > 0)) return; this.cas += dt; if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = this.h.loko.x; p.z = this.h.loko.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; }
+    if (!this.on) return; const { S } = this.h, p = this.h.peso(); if (!S.run || S.online || S.sleduj || S.havaria) return this.zrus(); if (!(dt > 0)) return; this.cas += dt; if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = this.h.loko.x; p.z = this.h.loko.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; }
     if (this.konc) return this.kresli(dt, T);
     // na drezinu sa dá dostať len pri nej a s kľúčom
     const L = this.h.loko; if (p.on) { this.pos = [p.x, p.z, p.y, this.h.look.yaw]; this.bol = 1; } else if (this.bol) { const d = this.pos ? Math.hypot(this.pos[0] - L.x, this.pos[1] - L.z) : 0; this.bol = 0; if (!this.kluc || d > 5) { p.obnov(...this.pos); p.drzY = 0; this.bol = 1; this.h.toast(d > 5 ? 'Drezina je ďaleko, musíš k nej prísť pešo.' : 'Drezina je zamknutá, najprv vezmi kľúč.', 'bad'); } else { this.krk = 3; this.odk = [L.x, L.z]; this.h.toast('Si na drezine. Hliadka je stále nablízku.'); } }
