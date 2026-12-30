@@ -215,7 +215,7 @@ export class Online {
   }
   /** misia pre dvoch bez práce pomocníka: čo chýbalo a čo urobiť */
   nezapisane(r) {
-    const s = r.nezap.rola === 'strelec'; if (r.nezap.rola === 'taxikar') return `<p class="nova"><b>${r.nezap.preco === t = r.nezap.rola === 'tunelar', 2 ? 'V cieli už s tebou nebol taxikár' : 'Cestujúci z letiska ostali v Košiciach'}, preto sa misia nezapísala.</b> Môžete ju ísť hneď znova. Vlak odchádza, až keď taxikár privezie cestujúcich.</p>`; const kto = s ? 'strelec' : t ? 'pomocník' : 'vozmajster', K = s ? 'Strelec' : t ? 'Pomocník' : 'Vozmajster';
+    const s = r.nezap.rola === 'strelec', t = r.nezap.rola === 'tunelar'; if (r.nezap.rola === 'taxikar') return `<p class="nova"><b>${r.nezap.preco === 2 ? 'V cieli už s tebou nebol taxikár' : 'Cestujúci z letiska ostali v Košiciach'}, preto sa misia nezapísala.</b> Môžete ju ísť hneď znova. Vlak odchádza, až keď taxikár privezie cestujúcich.</p>`; const kto = s ? 'strelec' : t ? 'pomocník' : 'vozmajster', K = s ? 'Strelec' : t ? 'Pomocník' : 'Vozmajster';
     return `<p class="nova"><b>${r.nezap.preco === 2 ? `V cieli už s tebou nebol ${kto}` : `${K} neurobil ani jednu úlohu`}, preto sa misia nezapísala.</b> Môžete ju ísť hneď znova. Stačí, aby ${kto} aspoň ${t ? 'pri jednej zastávke' : 'v jednej stanici'} ${s ? 'trafil všetky ciele' : 'dokončil svoju prácu'}, keď vlak zastaví.</p>`;
   }
   /** záver príbehu: iný, keď hráč nesplnil všetky kroky */
