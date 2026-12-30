@@ -68,6 +68,15 @@ if ( $vl ) {
 } else {
 	echo "vlak z poriadku sa nenašiel, táto časť je preskočená\n";
 }
+// dlhá trasa: násobok podľa plánovaného času jazdy, mení sa v nastavení; meškanie dĺžku nezvýši
+over( 'dlhá trasa, pásma', array( 1, 1.5, 2.0, 3.0 ), array_map( fn( $x ) => mytn_dlha( $x * 3600000 ), array( 1, 1.5, 3, 5 ) ) );
+delete_user_meta( 1, 'mytn_zmena' );
+foreach ( array( 1, 2, 4 ) as $hod ) {
+	for ( $i = 0, $vl = null; $i < 10000 && ! $vl; $i++ ) { $v = mytn_gvd( $den * 10000 + $i ); if ( $v && 'osobak' === mytn_gvd_druh( $v['typ'] ) && $v['z'][0]['od'] > $now - 5e4 && $v['z'][0]['od'] < $now + 7.7e6 && mytn_dlha_ms( $den * 10000 + $i, 0, count( $v['z'] ) - 1 ) > $hod * 3600000 ) { $vl = $den * 10000 + $i; } }
+	if ( ! $vl ) { echo "vlak nad $hod h teraz neodchádza, preskočené\n"; continue; }
+	$p = array( 'akcia' => 'prijat', 'nova' => 1, 'gvd' => $vl, 'od' => 0 ); $r = rest( $p ); if ( is_wp_error( $r ) ) { echo "vlak nad $hod h: " . $r->get_error_message() . "\n"; continue; }
+	over( "vlak nad $hod h, eurá", (int) round( ( 80 + $r['km'] * 14 ) * mytn_dlha( $r['dl'][0] ) ), $r['peniaze'] );
+}
 // nočný príplatok: čas jazdy v noci, zapnutá noc pri prijatí aj dokončení, zamknutý vlak sa neráta
 $h = fn( $t ) => ( new DateTimeImmutable( $t, new DateTimeZone( 'Europe/Bratislava' ) ) )->getTimestamp() * 1000;
 foreach ( array(
@@ -102,6 +111,19 @@ if ( empty( $x[1]['noc'] ) ) {
 	echo "o tomto čase sa polovica jazdy v noci nedá nasimulovať, porovnanie odmien je preskočené\n";
 } else {
 	over( 'náročná v noci: eurá 1,4×, XP rovnaké', array( (int) round( $x[0]['peniaze'] * 1.4 ), $x[0]['xp'], $x[1]['peniaze'] - $x[0]['peniaze'] ), array( $x[1]['peniaze'], $x[1]['xp'], $x[1]['noc']['eur'] ) );
+}
+$x = $wpdb->get_results( 'SELECT * FROM wp_mytn_misie LIMIT 1', ARRAY_A )[0]; // oprávnenie na nákladné vlaky dajú až hotové misie
+$x = (array) $x;
+unset( $x['id'] );
+foreach ( range( 1, 12 ) as $k ) { $wpdb->insert( 'wp_mytn_misie', array( 'stav' => 'hotova', 'druh' => 'osobak', 'hod' => 90 ) + $x ); }
+// nakládka: meškanie, ktoré vznikne po plánovanom odchode, sa neráta, najviac 15 minút a len v nákladnej misii
+foreach ( array( array( 'naklad', 14, 900, 0 ), array( 'naklad', 40, 90000, 25 ), array( 'osobak', 14, 900, 14 ) ) as list( $dr, $min, $na, $ma ) ) {
+	unset( $META[1] );
+	$now = (int) round( microtime( true ) * 1000 );
+	$p   = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $dr, 'zac' => $z, 'ciel' => $c ) );
+	$wpdb->query( 'UPDATE wp_mytn_misie SET plan = ' . ( $now - $min * 60000 ) . ', start = ' . min( MYTN_TRASA_OD - 1000, $now - 7200000 ) . ' WHERE id = ' . (int) ( $p['id'] ?? 0 ) );
+	$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'] ?? 0, 'hod' => array(), 'nakl' => $na ) );
+	over( "nakládka, $dr, meškanie $min min", $ma, is_wp_error( $r ) ? $r->get_error_message() : $r['mes'] );
 }
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

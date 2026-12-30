@@ -306,7 +306,6 @@
    "uroven": 3,
    "opak": "vzdy",
    "bocne": [
-    "dym",
     "xrevizor"
    ]
   },
@@ -640,9 +639,7 @@
    "xp": 600,
    "uroven": 1,
    "opak": "vzdy",
-   "bocne": [
-    "unik"
-   ]
+   "bocne": []
   },
   "hlevzvo": {
    "nazov": "Tovar pre obchody",
@@ -741,9 +738,7 @@
    "xp": 0,
    "uroven": 1,
    "opak": "vzdy",
-   "bocne": [
-    "unik"
-   ]
+   "bocne": []
   },
   "hnocnak": {
    "nazov": "Nočná jazda s kontajnermi",

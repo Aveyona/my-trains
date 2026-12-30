@@ -37,6 +37,7 @@ function mytn_admin_page() {
 			<p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">prispievatelia OpenStreetMap</a>, licencia ODbL. Polia: © ESA WorldCover 2021, upravené údaje Copernicus Sentinel, licencia CC BY 4.0. Druhy stromov v lesoch: © SAŽP, Atlas krajiny SR, upravené, licencia CC BY 4.0. Výšky budov a stromy, zdroj produktov LLS: ÚGKK SR, upravené. Farby striech: Ortofotomozaika SR, © GKÚ Bratislava, NLC, upravené, licencia CC BY 4.0. Uvedenie zdroja v hre musí ostať.</p>
 		</div>
 		<?php mytn_riadenie_form(); ?>
+		<?php mytn_dlha_form(); ?>
 		<?php mytn_mimoriadnosti_form(); ?>
 		<p><a class="button button-primary" href="<?php echo esc_url( mytn_editor_url() ); ?>" target="_blank" rel="noopener">Map editor</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-modely' ) ); ?>">Modely a súpravy</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-stanice' ) ); ?>">Okolie staníc</a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-plan' ) ); ?>">Plán vývoja a denník zmien</a></p>
 	</div>

@@ -5,12 +5,13 @@ import { OBTIAZNOSTI } from './obtiaznost.js';
 import { NALADA, KROKY_BONUS } from './kroky.js';
 import { RUSNE } from './modely/rusne/index.js';
 import { SUPRAVY } from './modely/vagony/index.js';
-import { TYP_DRUHU } from './misie-moje.js';
+import { TYP_DRUHU, ZRUSENE } from './misie-moje.js';
 
 const root = document.getElementById('mytn-misie'), CFG = window.MYTN_MISIE || {}, q = (s) => root.querySelector(s), O = q('[data-k=obsah]'), F = q('[data-k=form]');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), kopia = (o) => JSON.parse(JSON.stringify(o)), idN = (p) => p + Math.random().toString(36).slice(2, 9).padEnd(7, '0');
 const D = { hlavne: { ...CFG.hlavne }, bocne: { ...CFG.bocne }, druhy: { ...CFG.druhy }, obt: { ...CFG.obt } }, STAN = CFG.stanice || [], SUPR = CFG.supravy && CFG.supravy.length ? CFG.supravy : SUPRAVY;
 const PRED = Object.fromEntries(Object.entries(UDALOSTI).map(([k, v]) => [k, { zap: 1, v: v.v, n: v.n, kto: v.kto, tim: v.tim || '', kde: v.kde, stan: '', stoj: v.stoj, do: v.do ?? null, lim: v.lim || 0, plyn: v.plyn || 0, rych: v.rych || 0, t: v.t, u: v.u, stoji: v.stoji, konce: v.konce, konceB: v.konceB || [], volba: v.volba ? [v.volba[0], [v.volba[1][0], v.volba[1][1], 1], [v.volba[2][0]]] : null, dalej: v.dalej || null, eur: v.eur, xp: v.xp, body: v.body, vaha: v.bocna ? 2 : 1, uroven: 1 }]));
+for (const k of ZRUSENE) delete D.bocne[k]; for (const m of Object.values(D.hlavne)) for (const x of [m, ...(m.var || [])]) if (x.bocne) x.bocne = x.bocne.filter((k) => !ZRUSENE.has(k));
 const NOVA_H = { nazov: '', druh: 'osobak', zap: 1, zac: 'Liptovská Teplá', ciel: '', kmod: 10, kmdo: 60, co: '', rus: '', supr: '', t: '', z: '', eur: 0, xp: 0, uroven: 1, opak: 'vzdy', zz: '', nalada: '', kroky: 0, bocne: [], var: [] };
 const NOVA_B = { zap: 1, v: 'vs', n: '', kto: 'Výpravca', tim: '', kde: 'stanica', stan: '', stoj: 20, do: null, lim: 0, plyn: 0, rych: 0, t: '', u: '', stoji: 'Čakaj, kým nebude hotovo.', konce: [''], konceB: [], volba: null, dalej: null, eur: 250, xp: 90, body: 20, vaha: 2, uroven: 1 };
 const DRUH = Object.fromEntries(Object.entries(DRUHY).map(([k, v]) => [k, v.n])), TIM = { '': 'Nikto', policia: 'Polícia', zachranka: 'Záchranári', hasici: 'Hasiči', colnici: 'Colníci' }, KDE = { stanica: 'V stanici', trat: 'Na trati mimo stanice', hned: 'Čo najskôr, kdekoľvek', brzda: 'Vlak zastaví sám (záchranná brzda)' }, PRE = { vs: 'Každý vlak s vozňami', os: 'Osobné vlaky', nak: 'Nákladné vlaky' };
