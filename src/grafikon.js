@@ -103,7 +103,9 @@ export class Grafikon {
     const W = zastavenia(C[i - 1]), J = casJazdy(W, now - C[i - 1].od), q = this.trat(C[i - 1].st, C[i].st), D = (C[i].pr - C[i - 1].od - W.reduce((a, z) => a + z[1], 0)) / 1000, t = J.t / 1000, r = Math.min(40, D * 0.2), v = q.d / Math.max(1, D - r), s = t < r ? v * t * t / 2 / r : t > D - r ? q.d - v * (D - t) ** 2 / 2 / r : v * (t - r / 2), V = t < r ? v * t / r : t > D - r ? v * (D - t) / r : v;
     let k = 1; while (k < q.L.length - 1 && q.L[k] < s) k++; const f = Math.max(0, Math.min(1, (s - q.L[k - 1]) / Math.max(0.1, q.L[k] - q.L[k - 1]))), A = q.P[k - 1], B = q.P[k]; return { x: A[0] + (B[0] - A[0]) * f, y: A[1] + (B[1] - A[1]) * f, a: smer(A, B), v: V * J.k, i, stoji: false, f: q.d ? Math.max(0, Math.min(1, s / q.d)) : 0 };
   }
-  meska(T, i) { const C = this.casy(T); return Math.max(0, Math.round((C[i].pr - T.Z[i].pr) / 60000), Math.round((C[i].od - T.Z[i].od) / 60000)); }
+  meska(T, i) { const C = this.casy(T), m = (a, b) => (a > 8e15 ? 0 : Math.round((a - b) / 60000)); /* 9e15 = už nepôjde, to nie je meškanie */ return Math.max(0, m(C[i].pr, T.Z[i].pr), m(C[i].od, T.Z[i].od)); }
+  /** vlak ostal stáť v zastávke i a ďalej nepôjde (havária alebo ho odtiahol hráč) */
+  nejde(T, i) { return i < T.Z.length - 1 && this.casy(T)[i].od > 8e15; }
   /** odchody zo stanice v najbližšom čase */
   odchody(st, od, po) { const o = []; for (const T of this.dnes()) { const C = this.casy(T); for (let i = 0; i < C.length - 1; i++) if (C[i].st === st && C[i].od >= od && C[i].od <= po) { o.push({ T, i, od: C[i].od }); break; } } return o.sort((a, b) => a.od - b.od); }
   /** rozpis pre hráča od zastávky i: aj stanice, ktorými vlak iba prejde */
