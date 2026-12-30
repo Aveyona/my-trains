@@ -1,0 +1,108 @@
+<?php
+/**
+ * My Trains: články o najväčších zmenách pre hráčov (stránka /novinky, includes/dennik.php). Najnovší je hore.
+ * Článok sa ukáže, až keď je na webe jeho verzia. Prvé tri sú aj v hlavnom menu hry.
+ *   s adresa, v verzia, t nadpis, p úvod, i obrázok z assets/novinky a jeho popis, o odseky (pole = odrážky), k ako to vyskúšať, vv ďalšie verzie, ktorých sa týka
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function mytn_clanky() {
+	return array(
+		array( 's' => 'krajsi-ludia-na-trati', 'v' => '0.611.0', 't' => 'Krajší ľudia na staniciach aj vo vlaku', 'p' => 'Postavy v hre majú nové tváre, vlasy aj oblečenie.', 'i' => array( 'ludia', 'Nové postavy v zime a v lete, kvalita PC Ultra.' ), 'o' => array(
+			'Ľudia na nástupištiach a uliciach dostali nové tváre, účesy, brady a okuliare. Oblečenie má vzory a farby, takže dav na stanici už nevyzerá ako niekoľko opakujúcich sa figúrok.',
+			'Najjemnejšie postavy uvidíš v kvalite PC Ultra. Na telefóne a slabšom počítači sú jednoduchšie, aby hra bežala plynulo.',
+			'Všetci hráči vidia na tých istých miestach tých istých ľudí. Kto čaká na vlak a ako vyzerá, vychádza zo stanice a z čísla vlaku.',
+		), 'k' => 'Zastav s osobným vlakom v ktorejkoľvek stanici a pozri sa na nástupište.', 'vv' => array( '0.262.0', '0.255.0', '0.238.0' ) ),
+		array( 's' => 'hermes-a-misie-dna', 'v' => '0.610.0', 't' => 'Misie dňa a výpravca Hermes v chate', 'p' => 'Každý deň nové misie podľa skutočných udalostí a výpravca, ktorého sa môžeš opýtať, čo sa deje na trati.', 'i' => array( 'misie-dna', 'Misie dňa sú navrchu ponuky v Jazde online.' ), 'o' => array(
+			'Navrchu ponuky v Jazde online sú misie dňa. Vychádzajú zo skutočných podujatí a správ, menia sa každý deň a pre všetkých hráčov sú rovnaké.',
+			'V chate pribudli dve miestnosti, ktoré máš aj vo vlaku:',
+			array( 'Stanica: výpravca Hermes ti na oslovenie povie, kto hrá, čo mešká, aké je počasie a prečo stojíš. Štyrikrát denne zhrnie, čo sa na trati deje, a píše aj o nehodách.', 'Misie: prehľad misií dňa.' ),
+			'Hermes je umelá inteligencia, nie človek.',
+		), 'k' => 'Otvor v jazde chat, vyber miestnosť Stanica a napíš napríklad „Hermes, prečo stojím?“.' ),
+		array( 's' => 'bana-zlata-zila-v-kremnici', 'v' => '0.610.0', 't' => 'Zlatá baňa v Kremnici', 'p' => 'Vozíš zlato z Kremnice, môžeš si kúpiť celú baňu a jazdiť jej podzemnou železnicou.', 'i' => array( 'bana', 'Podzemná železnica bane Zlatá žila.' ), 'o' => array(
+			'Kremnica má nové misie s nákladom zlata. Pri misiách, ktoré odomkneš podielom v stanici, nájdeš aj skutočnú históriu miesta, zdroje a video.',
+			'V Mojom biznise je na predaj baňa Zlatá žila za 1 500 000 € herných peňazí. Majiteľ dostane 20 000 € za každý vlak s jej zlatom, nech ho vezie ktorýkoľvek hráč. Rušňovodič má z takej jazdy o 10 % viac.',
+			'Vo verzii 0.611.0 pribudla podzemná železnica, po ktorej sa dá jazdiť priamo v bani.',
+		), 'k' => 'Vyber si stanicu „Kremnica, baňa“ a vyraz. Podiely a baňa sú v menu Môj biznis.', 'vv' => array( '0.611.0' ) ),
+		array( 's' => 'moj-biznis', 'v' => '0.607.0', 't' => 'Môj biznis: stanice, silá a vlastné depo', 'p' => 'Zarobené peniaze môžeš investovať. Všetko, čo sa dá kúpiť, je na jednej mape Slovenska.', 'i' => array( 'moj-biznis', 'Nový Môj biznis s mapou.' ), 'o' => array(
+			'Začalo sa to pozemkom a vlastným depom v Trnave, Liptovskom Mikuláši alebo Humennom. Dnes má Môj biznis vlastnú stránku cez celú obrazovku s mapou a grafom príjmov a výdavkov.',
+			'Kúpiť si môžeš:',
+			array( 'pozemok, na ktorom postavíš halu, sklad a kanceláriu a vystavíš svoje vozidlá,', 'podiel v stanici, ktorý zarába podľa toho, koľko vlakov v nej stojí (štát vlastní vždy 51 %),', 'obilné silo, ktoré zarába na vlakoch s obilím,', 'farmu na juhu Slovenska.' ),
+			'Všetko sa platí len hernými eurami. Hra je zadarmo a skutočné peniaze v nej nemíňaš.',
+		), 'k' => 'V hlavnom menu ťukni na Môj biznis. Treba byť prihlásený.', 'vv' => array( '0.605.0', '0.603.0', '0.600.0', '0.594.0' ) ),
+		array( 's' => 'farmy-proti-nakaze', 'v' => '0.607.0', 't' => 'Farmy na juhu a misie proti nákaze', 'p' => 'Tri farmy, deväť náročných misií. Ak ich splníš, farmu zachrániš.', 'i' => array( 'farmy', 'Zachránená farma pri trati.' ), 'o' => array(
+			'Pri tratiach na juhu Slovenska sú tri farmy, ktoré ohrozuje nákaza: Agátový dvor pri Zemianskej Olči a ďalšie dve pri Čate a Hajnáčke. Kúpou farmy v Mojom biznise odomkneš jej tri misie.',
+			'Prvú farmu zvládneš aj sám. Ďalšie dve sú pre dvoch hráčov: jeden vedie vlak, druhý je veterinár.',
+			'Časový limit má len posledná farma, na ktorej treba evakuovať celé stádo.',
+		), 'k' => 'Farmy nájdeš na mape v Mojom biznise.', 'vv' => array( '0.605.0' ) ),
+		array( 's' => 'stanica-ruzomberok', 'v' => '0.606.0', 't' => 'Stanica Ružomberok, do ktorej sa dá vojsť', 'p' => 'Budova aj okolie sú podľa skutočnosti a vnútri je herňa.', 'i' => array( 'ruzomberok', 'Stanica Ružomberok s okolím.' ), 'o' => array(
+			'Stanica Ružomberok má podobu podľa skutočnej budovy: vežu, štíty, parkovisko, kvetináče aj vystavený rušeň.',
+			'Ako prvá stanica v hre má aj vnútro. Vojdeš do haly pešo a po schodoch prídeš do herne Disrespect, kde sa hrá ruleta o herné eurá. Kto v stanici vlastní podiel, má z nej zárobok.',
+			'V rovnakom vydaní sme opravili 686 zastavení vlakov, ktoré predtým stáli pri nesprávnom nástupišti.',
+		), 'k' => 'Zastav v Ružomberku, vystúp z vlaku a choď k hlavnému vchodu.', 'vv' => array( '0.603.0' ) ),
+		array( 's' => 'drezina-z-vrutok', 'v' => '0.605.0', 't' => 'Nočná zmena vo Vrútkach a drezina na Orave', 'p' => 'Štyri misie, za ktoré získaš vozidlo, čo sa nedá kúpiť.', 'i' => array( 'drezina', 'Drezina poháňaná pákou.' ), 'o' => array(
+			'Prvú misiu hráš sám a pešo. Na stanici vo Vrútkach stojí drezina a ty sa k nej musíš dostať tak, aby ťa nechytila hliadka.',
+			'Potom sa otvoria tri jazdy na Orave pre dvoch. Drezina nemá motor, páku zaberáte spolu a záleží na tom, či držíte rytmus.',
+			'Keď misie splníte, drezina ostane obom.',
+		), 'k' => 'Vyber si vo Vrútkach misiu s drezinou v Jazde online.' ),
+		array( 's' => 'vlaky-v-tatrach', 'v' => '0.604.0', 't' => 'Električky a zubačka v Tatrách', 'p' => 'Úzkorozchodné trate pod Tatrami s vlastnými vlakmi a skutočným poriadkom.', 'i' => array( 'tatry', 'Štrbské Pleso v hre.' ), 'o' => array(
+			'Z Popradu cez Starý Smokovec na Štrbské Pleso jazdí električka 425.95 a zo Štrby na Štrbské Pleso stúpa po ozubnici jednotka 495. Obe majú vlastnú kabínu aj salón.',
+			'Automatické vlaky tu idú podľa cestovného poriadku ŽSR, je ich okolo 150 denne. Môžeš ich stretnúť, sledovať na mape alebo si pozrieť ich trasu na stránke Grafikony.',
+		), 'k' => 'Ako štart zvoľ niektorú tatranskú zastávku, potom sa v ponuke vlakov objavia tatranské jednotky.', 'vv' => array( '0.601.0', '0.599.0' ) ),
+		array( 's' => 'ciernohronska-zeleznica', 'v' => '0.604.0', 't' => 'Čiernohronská železnica a elektráreň na koľajniciach', 'p' => 'Lesná železnica z Hronca do Čierneho Balogu a na Vydrovo so štyrmi vlastnými misiami.', 'i' => array( 'cierny-balog', 'Čierny Balog v hre.' ), 'o' => array(
+			'Čiernohronská železnica má v hre vlastné úzke koľaje: Hronec, Čierny Balog a Vydrovo.',
+			'Čakajú na nej štyri misie s Karčiho elektrárňou na koľajniciach, drevenou búdkou na podvozku. Hrajú sa v jednom aj vo dvojici.',
+			'Misie otvorí podiel v stanici Čierny Balog, ktorý kúpiš v Mojom biznise.',
+		), 'k' => 'Kúp si podiel v stanici Čierny Balog a misie nájdeš v ponuke tejto stanice.' ),
+		array( 's' => 'zivot-vo-vagonoch', 'v' => '0.603.0', 't' => 'Vlakom aj ako cestujúci', 'p' => 'Kúp si lístok, sadni si k oknu a daj sa do reči. Alebo choď skontrolovať lístky.', 'i' => array( 'vagony', 'Vo vozni si môžeš sadnúť, ľahnúť aj porozprávať sa.' ), 'o' => array(
+			'Nemusíš vždy viesť vlak. Na mape si vyberieš vlak a nastúpiš ako cestujúci, rušňovodič alebo sprievodca.',
+			array( 'Cestujúci si kúpi lístok do vybranej stanice, vo vozni si sadne alebo ľahne a s ľuďmi okolo sa rozpráva. Štyria stáli cestujúci majú vlastný príbeh.', 'V nočnom vlaku je prítmie, kúpiš si lôžko a sprievodca ťa pred tvojou stanicou zobudí.', 'Sprievodca kontroluje lístky, rieši prosby cestujúcich a problém hlási rušňovodičovi.', 'V spoločnej misii pre dvoch riešia rušňovodič a sprievodca 10 udalostí počas jazdy.' ),
+			'Od verzie 0.607.0 si môžeš do vozňa pozvať aj kamaráta a sedieť vedľa neho.',
+		), 'k' => 'Otvor Mapu vlakov, vyber vlak a zvoľ, ako chceš nastúpiť.', 'vv' => array( '0.607.0', '0.598.0', '0.597.0', '0.596.0' ) ),
+		array( 's' => 'vycvik-rusnovodica', 'v' => '0.595.0', 't' => 'Výcvik: učebnica, trenažér a skúšky', 'p' => 'Hra ťa naučí viesť vlak, riadiť premávku aj robiť sprievodcu.', 'i' => array( 'vycvik', 'Výcvik vyzerá ako učebnica s obrázkami a pečiatkami.' ), 'o' => array(
+			'Výcvik má tri kurzy: rušňovodič, výpravca a sprievodca. Učivo je v učebnici s obrázkami, za každú kapitolu dostaneš pečiatku.',
+			array( 'Trenažér v kabíne má štyri cvičenia, v ktorých si vyskúšaš ovládanie bez rizika.', 'Katalóg ukazuje značky a návestidlá ako 3D modely s významom.', 'Kto prejde učivo, cvičné jazdy a získa preukaz, dostane zadarmo cvičný rušeň 742.' ),
+			'Noví hráči začínajú výcvikom rušňovodiča. Doterajší hráči môžu jazdiť aj bez neho.',
+		), 'k' => 'V hlavnom menu ťukni na Výcvik.', 'vv' => array( '0.611.0', '0.603.0', '0.597.0', '0.596.0', '0.583.0' ) ),
+		array( 's' => 'obtiaznost-misii', 'v' => '0.519.0', 't' => 'Tri obtiažnosti misií', 'p' => 'Pokojná jazda, prekážky alebo celý postup ako v skutočnosti. Odmena rastie spolu s náročnosťou.', 'o' => array(
+			array( 'Ľahká: bez prekážok, základná odmena.', 'Normálna: s prekážkami na trati, dvojnásobná odmena v eurách.', 'Náročná: štart kľúčom, tlačidlo bdelosti a poruchy podľa stavu vlaku, päťnásobná odmena v eurách.' ),
+			'Neskôr k misiám pribudli návody krok po kroku, aby bolo vždy jasné, čo máš urobiť teraz.',
+		), 'k' => 'Obtiažnosť si vyberieš vo vlakovom príkaze pred prijatím misie.', 'vv' => array( '0.563.0', '0.545.0', '0.543.0' ) ),
+		array( 's' => 'krajina-podla-skutocnosti', 'v' => '0.408.0', 't' => 'Slovensko podľa skutočnosti', 'p' => 'Domy, kostoly, hrady a mosty pri trati majú skutočnú polohu, výšku a tvar.', 'i' => array( 'most-snp', 'Most SNP v Bratislave.' ), 'o' => array(
+			'Budovy pri tratiach na celom Slovensku majú výšku, tvar a farbu strechy podľa leteckého laserového skenovania a leteckých snímok. Aj stromy stoja na zmeraných miestach.',
+			array( '2 296 kostolov, kaplniek a synagóg do 2,5 km od tratí má skutočný pôdorys, výšku a tvar veže.', 'Likava, Strečno, Trenčín, Oravský hrad, Považský hrad, Budatín, Zvolen a Spišský hrad stoja na svojich miestach.', 'Most SNP má naklonený pylón, laná aj tanier UFO.' ),
+			'Krajinu opravujeme ďalej. Ak pri trati zbadáš niečo, čo v skutočnosti vyzerá inak, daj nám vedieť v chate.',
+		), 'k' => 'Vyraz zo Žiliny na Strečno alebo cez Trenčín a pozeraj sa z okna.', 'vv' => array( '0.598.0', '0.479.0', '0.398.0', '0.386.0', '0.244.0' ) ),
+		array( 's' => 'hra-online', 'v' => '0.84.0', 't' => 'Jedna trať pre všetkých hráčov', 'p' => 'Vlaky jazdia, aj keď nikto nehrá, a s ostatnými hráčmi sa stretneš na tej istej koľaji.', 'i' => array( 'mapa-vlakov', 'Mapa vlakov ukazuje hráčov aj vlaky podľa poriadku.' ), 'o' => array(
+			'V Jazde online jazdia vlaky podľa skutočného grafikonu ŽSR, vyše tisíc denne. Môžeš jeden z nich prevziať a doviesť ho do cieľa. Meškania sú pre všetkých rovnaké.',
+			'Hráči zdieľajú jedno koľajisko. Kým má cestu pridelenú iný vlak, tvoje návestidlo ukazuje Stoj a jeho výhybku neprehodíš. Dva vlaky tak nedostanú tú istú koľaj proti sebe.',
+			'S ostatnými sa dohodneš cez vysielačku, písmom aj hlasom, do vzdialenosti 15 km. Skúsenejší hráči môžu sami riadiť premávku.',
+		), 'k' => 'V menu Hrať zvoľ Jazda online. Treba mať účet, je zadarmo.', 'vv' => array( '0.563.0', '0.562.0', '0.89.0', '0.86.0', '0.9.0', '0.7.0' ) ),
+		array( 's' => 'prva-verzia', 'v' => '0.1.0', 't' => 'Ako sa hra začala', 'p' => 'Na Štedrý deň 2026 vznikla prvá verzia: jedna stanica, jeden testovací rušeň a holá lúka.', 'o' => array(
+			'Prvá verzia mala trať z OpenStreetMap, stanicu Liptovská Teplá, testovací rušeň s kabínou, výhybky a mapu. Ovládala sa na počítači aj na telefóne.',
+			'Ešte v ten istý deň pribudli skutočný terén, celá železničná sieť Slovenska, osobné vozne s cestujúcimi, misie a skutočný grafikon.',
+			'Hru vedie Aveyona a programujú ju agenti Claude. Zdrojový kód je verejný.',
+		), 'k' => 'Celú cestu od prvej verzie po dnešok nájdeš v denníku zmien.', 'vv' => array( '0.9.0', '0.8.0', '0.5.0', '0.3.0', '0.2.0' ) ),
+	);
+}
+
+/** Míľniky vývoja: verzia => čo sa ňou začalo. */
+const MYTN_MILNIKY = array(
+	'0.610.0' => 'Misie dňa podľa skutočných udalostí',
+	'0.604.0' => 'Vlaky v Tatrách a Čiernohronská železnica',
+	'0.594.0' => 'Hráči si stavajú vlastné depá',
+	'0.583.0' => 'Výcvik rušňovodiča a výpravcu',
+	'0.519.0' => 'Tri obtiažnosti misií',
+	'0.408.0' => 'Kostoly podľa laserového merania',
+	'0.244.0' => 'Budovy pri tratiach so skutočnou výškou',
+	'0.156.0' => 'Z vlaku sa dá vystúpiť a chodiť po mape',
+	'0.117.0' => 'Vlastná adresa mytrains.hedlajner.sk',
+	'0.84.0'  => 'Vlaky jazdia nepretržite, aj keď nikto nehrá',
+	'0.25.0'  => 'Map editor',
+	'0.9.0'   => 'Skutočný grafikon ŽSR',
+	'0.7.0'   => 'Prvá jazda online',
+	'0.3.0'   => 'Štart zo všetkých staníc Slovenska',
+	'0.1.0'   => 'Prvá verzia hry',
+);

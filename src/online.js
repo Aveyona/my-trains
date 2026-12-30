@@ -25,6 +25,7 @@ import { splnena } from './misie-moje.js';
 import { BOCNE, ponuka as ponukaBocna, krok as krokBocna } from './bocne.js';
 import { ZAVOD } from './preteky.js';
 import { VYBER } from './vyber.js';
+import { PRIBEHY_STANIC } from './pribehy-stanic.js';
 import { JO } from './jo.js';
 import { OBT, START_NAJ } from './obtiaznost.js';
 import { NOCNY } from './nocny.js';
@@ -380,4 +381,4 @@ export class Online {
   }
 
 }
-Object.assign(Online.prototype, ZAVOD, VYBER, JO, STANV, ZMENA, OBT, NOCNY, DLHA, DALSIA, DNA, PULT, HRACI, STAV, LIETADLA, MISIE_MAPA);
+Object.assign(Online.prototype, ZAVOD, VYBER, JO, STANV, ZMENA, OBT, NOCNY, DLHA, DALSIA, DNA, PULT, HRACI, STAV, LIETADLA, MISIE_MAPA, PRIBEHY_STANIC);

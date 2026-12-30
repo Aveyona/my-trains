@@ -67,7 +67,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 			$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 2, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) );
 		}
 	}
-	$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Zlato z Kremnice', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m );
+	$o[] = array( 'st' => MYTN_POD_ZLATO, 'n' => 'Zlato z Kremnice', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => mytn_zlato_podiel( $uid ) ? null : mytn_misie_kup_podiel( MYTN_POD_ZLATO, mytn_pod_nast()['zlmisie'] ) );
 	return $o;
 } );
 

@@ -60,7 +60,7 @@ export class Kamarat {
   /** správy od servera; true = spracovaná */
   sprava(m) {
     if (!/^vez/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.online(), kto = esc(m.meno);
-    if (m.typ === 'vezrec') { this.zapis(m.meno, m.text); snd.beep(880, 0.08); this.h.spoluhr.povedal(m.od, m.text); if (!this.otv && this.h.volby.kto !== 'spolu') toast(`<b>${kto}:</b> ${esc(m.text)}`); }
+    if (m.typ === 'vezrec') { this.zapis(m.meno, m.text); snd.beep(880, 0.08); this.h.spoluhr.povedal(m.od, m.text); if (!this.otv && this.h.volby.kto !== 'spolu') toast(`<b>${kto}:</b> ${esc(m.text)}`, '', 6000); }
     else if (m.typ === 'vezano') { snd.beep(990, 0.2); toast(`<b>${kto}</b> prijal pozvánku a nastupuje k tebe.`, 'ok'); } else if (m.typ === 'veznie') toast(`<b>${kto}</b> teraz nemôže.`);
     else if (m.typ === 'vezpozvi') { const T = m.text[0] === 'g' && on.graf && on.graf.vlak(+m.text.slice(1)); snd.radio(0.7); on.radio(m.meno, `Veziem sa vlakom${T ? ` ${T.cislo} do stanice ${T.ciel}` : ''}. Prisadneš si ku mne?`, () => this.prijmi(m.id), () => on.api({ akcia: 'vezodp', pozvanka: m.id, ano: 0 }).catch(() => {}), ['Prisadnúť', 'Odmietnuť', 'Už idem.', 'Teraz nemôžem.']); }
     return true;
