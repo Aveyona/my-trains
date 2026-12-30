@@ -5,6 +5,7 @@ import { Builder } from './build.js';
 import { textMat } from './world.js';
 import { lampy } from './svetla.js';
 import { PriKolaji } from './pri-kolaji.js';
+import { Zahrady } from './zahrady.js';
 
 const DR = 0x8a5a2c, KOV = 0x3a3f43, SIV = 0x8d9296, BET = 0xb4b0a6, SKLO = 0x9fb4bb, MODRA = 0x0d2f6c;
 const kvety = (b, w, d, y) => { const F = [0xc93a3a, 0xe2b22e, 0xb05aa8, 0xe8e4da], nx = Math.round(w / 0.13), nz = Math.max(1, Math.round(d / 0.17)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const h = 0.1 + (i * 7 + j * 5) % 6 * 0.018, x = (i + 0.5) / nx * w - w / 2, z = (j + 0.5) / nz * d - d / 2; b.box(x, y + h / 2, z, 0.12, h, 0.12, (i + j) % 2 ? 0x3f6a2c : 0x51803a, i * 1.3 + j, 0.2); if ((i * 3 + j) % 4) b.box(x, y + h + 0.02, z, 0.075, 0.055, 0.075, F[(i * 5 + j * 3) % 4], i, 0.35); } };
@@ -52,12 +53,12 @@ export function ukazka(i, mat) { const G = new THREE.Group(); G.add(new THREE.Me
 const S = 200;
 export class Drobne {
   /** zem(x, z) = výška povrchu vrátane nástupíšť alebo null, kým krajina nie je hotová; vrstva = vrstva kamery v editore */
-  constructor(scene, net, land, zem, vrstva) { Object.assign(this, { scene, net, land, zem, vrstva }); this.M = new Map(); this.L = []; this.t = 0; this.pas = vrstva ? null : new PriKolaji(scene, net, land, zem); /* burina, žľaby a podvaly pri koľajach, len v hre */ }
+  constructor(scene, net, land, zem, vrstva) { Object.assign(this, { scene, net, land, zem, vrstva }); this.M = new Map(); this.L = []; this.t = 0; this.pas = vrstva ? null : new PriKolaji(scene, net, land, zem); this.zahrady = vrstva ? null : new Zahrady(scene, net, land); /* burina, žľaby a podvaly pri koľajach, len v hre */ }
   reset() { for (const m of this.M.values()) this.zrus(m); this.M.clear(); this.L = []; this.t = 0; }
   zrus(m) { if (!m.G) return; this.scene.remove(m.G); m.G.traverse((o) => { if (o.geometry && !o.userData.spolocne) o.geometry.dispose(); }); m.G = null; }
   /** kreslí sa po štvorcoch do vzdialenosti R; výšky sa kontrolujú raz za sekundu, lebo terén aj nástupištia sa načítavajú postupne */
   update(c, R = 700) {
-    if (this.pas) this.pas.update(c);
+    if (this.pas) { this.pas.update(c); this.zahrady.update(c); }
     const up = this.land.up; if (!up) return; if (this.gen !== this.net.gen) { this.reset(); this.gen = this.net.gen; } if (!up.O.size && !this.M.size) return;
     const n = performance.now(); if (this.ver === up.verO && n - this.t < 1000) return; this.t = n; this.ver = up.verO; const Q = new Map(); this.L = [];
     for (const u of up.O) { const x = this.net.X(u.p[0]), z = this.net.Z(u.p[1]); if (Math.abs(x - c.x) > R || Math.abs(z - c.z) > R || !PREDMETY[u.q]) continue; const y = this.zem(x, z); if (y === null || y === undefined) continue; const k = Math.floor(x / S) + ',' + Math.floor(z / S); if (!Q.has(k)) Q.set(k, []); Q.get(k).push([u, x, y, z]); }
