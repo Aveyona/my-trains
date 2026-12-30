@@ -88,7 +88,7 @@ export class Sky {
           vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(v,1.0); gl_Position=dot(vF,vec3(1.0))>0.01?p.xyww:vec4(2.0,2.0,2.0,1.0); gl_PointSize=uPx*(1.7+1.5*jf.x); }`,
         fragmentShader: `varying vec3 vF; void main(){ float d=length(gl_PointCoord-0.5)*2.0; gl_FragColor=vec4(vF*(smoothstep(0.55,0.1,d)+0.12*smoothstep(1.0,0.0,d)),1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); this.hv.frustumCulled = false; this.hv.renderOrder = -999; scene.add(this.hv); }
     this.hmla = new Hmla(0xbcd3e6); scene.fog = this.hmla.f;
-    this.sun = new THREE.DirectionalLight(0xffffff, 3); POC.uMh.value = this.u.hor.value; POC.uMz.value = this.u.zen.value; POC.uMs.value = this.u.sun.value; POC.uMc.value = this.u.sunC.value; // tie isté farby odrážajú mokré plochy
+    this.sun = new THREE.DirectionalLight(0xffffff, 3); POC.uMh.value = this.u.hor.value; POC.uMz.value = this.u.zen.value; POC.uMs.value = this.u.sun.value;  // tie isté farby odrážajú mokré plochy
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x5a6a35, 1);
     scene.add(this.sun, this.sun.target, this.hemi);
     this.tiene = new Tiene(scene, this.sun);
@@ -116,7 +116,7 @@ export class Sky {
     const mv = U.uMe.value, mes = this.mes = Math.pow(me.f, 1.4) * THREE.MathUtils.smoothstep(mv.y, -0.02, 0.3); U.uMf.value = me.f; // koľko svieti mesiac
     const e2 = Math.max(el, 0.035); this.dir.set(-Math.sin(az) * Math.cos(e2), Math.sin(e2), Math.cos(az) * Math.cos(e2)); if (E > -4) U.uSl.value.set(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     if (E < -5) { if (mes > 0.03) this.dir.set(mv.x, Math.max(mv.y, 0.14), mv.z); else this.dir.set(-0.35, 0.8, 0.45); } /* v noci svieti mesiac, bez neho slabé svetlo hviezd zhora */ this.dir.normalize(); const noc = THREE.MathUtils.smoothstep(-E, 5, 8), prech = E < 0 ? 0.25 + 0.75 * THREE.MathUtils.smoothstep(Math.abs(E + 5), 0, 1.6) : 1;
-    U.sunC.value.multiplyScalar(1 - noc * (1 - (0.12 + 0.88 * mes))); U.sun.value.copy(this.dir);
+    U.sunC.value.multiplyScalar(1 - noc * (1 - (0.12 + 0.88 * mes))); U.sun.value.copy(this.dir); POC.uMc.value.copy(U.sunC.value).multiplyScalar(Math.max(0, 1 - 1.06 * s));
     this.night = this.u.night.value = Math.min(1, Math.max(0, (2 - E) / 8));
     this.sun.color.lerpColors(a[3], b[3], k); this.sun.intensity = (a[4] + (b[4] - a[4]) * k) * (1 - 0.92 * s) * prech * (1 + noc * (0.75 + 2.9 * mes - 1)); this.tiene.sila = 1 - THREE.MathUtils.smoothstep(s, 0.45, 0.85); // pod mrakom tiene slabnú
     this.hemi.color.lerpColors(this.u.zen.value, this.u.hor.value, 0.6).lerp(this._n || (this._n = new THREE.Color(0x414b66)), this.night * 0.55); this.hemi.intensity = (a[5] + (b[5] - a[5]) * k) * 1.25 * (1 + 0.8 * s + Math.max(0, 1 - Math.abs(E - 13) / 20) * 0.75 + this.night * (1.5 + this.biela * 1.4)) * (1 - 0.15 * this.tma) + BLESK * this.blesk; this.hemi.groundColor.setHex(0x5a6a35).lerp(this._w || (this._w = new THREE.Color(0xaab4c4)), this.biela);
