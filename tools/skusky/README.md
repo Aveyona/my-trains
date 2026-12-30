@@ -216,6 +216,9 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `herna.php`: ruleta v stanici Ružomberok na kóde servera: výplaty všetkých polí, stropy, súbežné stávky, stávka na vlak. `php tools/skusky/herna.php`, pár sekúnd.
 - `herna.mjs`: stanica Ružomberok a herňa v prehliadači proti `includes/herna.php` (cez `herna-rest.php`). `LEN=stol` = rovno k stolu, stávky a točenie, `LEN=pesi` = pešo od koľají do haly, po schodoch do herne, hra a von pred stanicu, bez `LEN` oboje. `node tools/skusky/herna.mjs [priečinok na obrázky]`, `MOBIL=vyska` alebo `MOBIL=sirka` telefón, asi 40 sekúnd.
 - `zastavky-ludia.mjs /tmp/obr "Ružomberok" "Žilina osobná stanica"`: ľudia na autobusových zastávkach pri stanici nestoja v rade ani v sebe, obrázok prvej zastávky, asi 40 sekúnd na stanicu.
+- `ludia-obraz.mjs`: obrázok ľudí a tvárí bez hry, zima aj leto, stupeň 0 až 3, počet trojuholníkov
+- `ludia-hra.mjs`: ľudia v hre na každom stupni kvality: obrázok, kreslenia, trojuholníky, chyby shaderov
+- `historia.mjs`: skutočná história pri misiách stanice: zdroje, videá, priznaná vymyslená časť
 - `chrapanie.mjs`: ukážka chrápania z nočného vlaku alebo Matejovej pesničky ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav] [piesen]`, pár sekúnd.
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
 - `sprievodca-ulohy.mjs`: prosby cestujúcich podľa hodnosti sprievodcu, vždy jedna správna odpoveď. `node tools/skusky/sprievodca-ulohy.mjs`, sekunda. V hre ich skúša `nastup-mapa.mjs hodnost`, asi minúta.
