@@ -1042,7 +1042,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     const klik = (q) => { const b = [...app.querySelectorAll(q)].filter((e) => !e.closest('.mt-vz') && vidno(e)).pop(); if (b) b.click(); return !!b; };
     if (nac.on || odvol.on || podV.on) return ''; if (klik('[data-x]')) return ''; if (!help.hidden) { help.hidden = true; return ''; } if (S.sleduj) { sledujKoniec(); return ''; }
     if (depo.otv) { dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' })); return ''; }
-    if (online && online.map && !online.map.hidden) { if (!klik('.mt-plan .ph button')) online.zavri(true); return ''; }
+    if (online && online.map && !online.map.hidden) { if (!klik('.mt-plan .ph button') && !klik('.mt-graf .zav')) online.zavri(true); return ''; }
     if ([oknoOn, okno3 && okno3.parentNode].some((o) => o && !o.hidden)) { klik('.mt-on .jo-spat') || klik('.mt-on [data-z]:not(.main)') || klik('.mt-on [data-m]') || klik('.mt-on [data-d]'); return ''; }
     if (!menu.hidden) { if (mn.chyta) mn.chyt(null); else if (mn.str === 'vlak') mn.otvor('hrat'); else if (mn.str && !(mn.str === 'hrat' && innerWidth > 900)) mn.otvor(''); else return 'koniec'; return ''; }
     if (S.run) return 'menu'; openMenu(); return '';
