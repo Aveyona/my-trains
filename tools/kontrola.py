@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Kontrola objektov na mape: v stránke Map editora postaví okolie každého miesta a nájde stromy, lampy, stĺpy, návestidlá, autá a domy, ktoré stoja na koľaji, na ceste, v budove, cez seba alebo mimo terénu.
 Pravidlá sú v tools/kontrola.js. Výsledok: JSON { miesto: [[druh, dĺžka*1e7, šírka*1e7, popis, veľkosť], …] }, v už rozpracovanom súbore pokračuje ďalej.
+Iné pravidlá: JS=cesta k súboru (napr. tools/kontrola-stlpy.js), okruh v metroch R=250.
 Použitie: python3 tools/kontrola.py vystup.json [diel/počet] [šírka,dĺžka …]   (bez miest prejde všetky stanice zo siete; potrebuje playwright a Chrome)"""
 import http.server, json, os, random, sys, threading, time, glob
 from playwright.sync_api import sync_playwright
@@ -17,7 +18,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); P = srv.server_address[1]
 S = json.load(open(KOR + '/assets/siet/index.json'))['st']; M = [(a, *[float(v) for v in a.split(',')]) for a in A] or [(s[0], s[2] / 1e7, s[1] / 1e7) for i, s in enumerate(S) if i % diel[1] == diel[0]]
 random.Random(7).shuffle(M)  # náhodné poradie: aj čiastočný výsledok je vzorka z celého Slovenska
-V = json.load(open(von)) if os.path.exists(von) else {}; JS = open(KOR + '/tools/kontrola.js').read()
+V = json.load(open(von)) if os.path.exists(von) else {}; JS = open(os.environ.get('JS') or KOR + '/tools/kontrola.js').read()
 with sync_playwright() as p:
     b = None
     for i, (n, la, lo) in enumerate(M):
