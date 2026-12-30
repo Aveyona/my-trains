@@ -112,3 +112,9 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Vo vzhľade vozidla je kresba pod kľúčom `k`, k ostatným hráčom ide spolu so vzhľadom cez `/vzhlad`. Prekryje sa len to, čo má pôvodnú farbu skrine, maskáč aj strechu a rám.
 - Celý vlak naraz: akcia `kresbasupravy`, cenu a správcu overuje server. Ceny sú návrh, majiteľ ich nepotvrdil.
 - Opravené pri tom: vlastné vozidlá mali v diaľke sivé boky a bez nápisov (`src/dialka.js`).
+
+**Pult 710 „Rosnička“ (30. 12. 2026)**
+- Vlastné stanovište podľa fotografií rušňov 710 003-5, 710 090-2 a 710 655-2: kontrolér na bielom kotúči, zahnutá páčka smeru, brzdič na stojane, zelený kužeľ priamočinnej brzdy, sklonený panel. Prenos je hydrodynamický, preto nemá ampérmeter, ale teplomer oleja prevodovky.
+- Zistené: nerovnaký rázvor 2,0 + 2,2 m, voľnobeh 650 a najviac 1 360 otáčok, šesť stupňov kontroléra. Kabína je o 20 cm vyššia než pred tým.
+- Odhad: popisy páčok pod prístrojmi, poradie kontroliek, teplota oleja prevodovky sa odvodzuje od teploty oleja motora, sedadlá a zadná stena. Posunovací a traťový režim (30 a 60 km/h) v hre nie je.
+- Skúšané: chodza, oznacenie, kontrolky, start-navod a krátka jazda. Neskúšalo sa: telefón a noc v skutočnej hre.
