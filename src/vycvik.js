@@ -1,5 +1,6 @@
 // Výcvik rušňovodiča: učivo po kapitolách, testy, záverečná skúška a preukaz. Učivo, otázky aj vyhodnotenie má server (includes/vycvik.php, data/vycvik/*.txt).
 import { pultHtml, pultKlik, pultPopis } from './cvicny-pult.js';
+import { schema } from './vycvik-schemy.js';
 import { PULT_F as F } from './pult-schema.js';
 const suma = (n) => Math.round(n).toLocaleString('sk') + ' €';
 const datum = (t) => { const d = new Date(t); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`; };
@@ -65,7 +66,7 @@ export class Vycvik {
   }
   async kapitola(id) { this.k = await this.api({ akcia: 'kapitola', k: id }); this.str = 'kap'; this.kresliKap(); }
   cast([n, R], i) {
-    const e = this.h.esc; let o = '', ul = 0; for (const r of R) { const li = r.startsWith('- '); if (li !== !!ul) { o += li ? '<ul class="vy-t">' : '</ul>'; ul = li ? 1 : 0; } const t = r.slice(2); if (li) o += `<li>${e(t)}</li>`; else if (r.startsWith('@ ')) { const [k, p] = t.split('|').map((q) => q.trim()); o += `<div class="vy-n">${navestidlo(k)}<p>${e(p)}</p></div>`; } else if (r.startsWith('! ')) o += `<p class="vy-hra">${e(t)}</p>`; else if (r.startsWith('~ ')) o += `<p class="vy-od"><b>Odhad:</b> ${e(t)}</p>`; else o += `<p>${e(r)}</p>`; }
+    const e = this.h.esc; let o = '', ul = 0; for (const r of R) { const li = r.startsWith('- '); if (li !== !!ul) { o += li ? '<ul class="vy-t">' : '</ul>'; ul = li ? 1 : 0; } const t = r.slice(2); if (li) o += `<li>${e(t)}</li>`; else if (r.startsWith('@ ')) { const [k, p] = t.split('|').map((q) => q.trim()); o += `<div class="vy-n">${navestidlo(k)}<p>${e(p)}</p></div>`; } else if (r.startsWith('% ')) { const [k, p] = t.split('|').map((q) => q.trim()); o += schema(k, e(p)); } else if (r.startsWith('! ')) o += `<p class="vy-hra">${e(t)}</p>`; else if (r.startsWith('~ ')) o += `<p class="vy-od"><b>Odhad:</b> ${e(t)}</p>`; else o += `<p>${e(r)}</p>`; }
     return `<section data-c="${i}"><h3>${i + 1}. ${e(n)}</h3>${o}${ul ? '</ul>' : ''}</section>`;
   }
   kresliKap(hore = true) {
