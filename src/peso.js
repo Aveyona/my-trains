@@ -90,7 +90,7 @@ export class Peso {
     const on = this.h.online(); if (S.online && on && on.cp && on.cp.zav) return toast('Počas pretekov z vlaku nevystúpiš.'); if (Math.abs(S.v) > 0.05) return toast('Vystúpiť môžeš, až keď vlak stojí.'); if (this.h.drzi()) return toast('Počkaj, kým sa skončí zásah.');
     const G = vlak.car ? vlak.voz[vlak.car - 1].G : this.h.diel(), K = cab(), sp = spec(), z = vlak.car ? S.wz : S.sit >= 0 ? K.seats[S.sit].z : S.wz, D = vlak.car ? vlak.dvereZ(vlak.car) : sp.osob && S.sit < 0 ? sp.osob.dvere.concat(sp.osob.dvere.map((q) => -q)) : [z];
     const vz = vlak.car ? vlak.voz[vlak.car - 1] : sp.osob && S.sit < 0 ? { G } : null; if (vlak.car) vlak.vstup(0); S.power = 0; S.tract = 0; S.emerg = false; S.brake = 10; S.ws = null; S.sit = S.flip > 0 ? 0 : 1; this.on = true; this.vo = null; this.vonku(); this.poloz(G, this.strana ? [z] : D, z); this.zaSebou(vz);
-    toast(this.h.touch ? 'Si vonku, vlak stojí zabrzdený. Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš.' : `Si vonku, vlak stojí zabrzdený: W A S D = chôdza, Shift = beh, <b>${this.h.klaves()}</b> = otvoriť dvere, nastúpiť, vojsť do budovy, K = späť do svojho rušňa, C = pohľad.`);
+    toast(this.h.touch ? 'Si vonku, vlak stojí zabrzdený. Kruhom vľavo dole chodíš, potiahnutím za jeho okraj bežíš.' : `Si vonku, vlak stojí zabrzdený: W A S D = chôdza, Shift = beh, <b>${this.h.klaves()}</b> = otvoriť dvere, nastúpiť, vojsť do budovy, K = späť do svojho rušňa, C = pohľad.`);
   }
   vonku() { const { S, app } = this.h; S.view = 4; app.dataset.view = 4; app.classList.add('mt-walk', 'mt-peso'); this.tL = 0; this.tN = 0; this.tri = null; this.way = null; this.h.zmena(); }
   /** postaví hráča vedľa vozidla G k dverám najbližším k miestu z, radšej na nástupište */

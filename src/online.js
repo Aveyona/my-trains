@@ -324,7 +324,7 @@ export class Online {
   typMisie(voz, c, rus = this.h.rusen()) { const d = druhVlaku(voz, this.h.VAG, rus), l = c ? c[c.length - 1].d : 0; return d === 'Lv' ? 'rusen' : d === 'Sl' ? 'servis' : d === 'Pn' ? 'naklad' : voz.some((v) => v.split('Q')[0] === 'WL') ? 'nocny' : d === 'Os' ? 'osobak' : l > 150000 ? 'ic' : 'rychlik'; }
   /** hlásenie rušňovodiča živému výpravcovi; false = nikto neriadi */
   /** úzka obrazovka: plán stanice je cez celú plochu */
-  uzky() { return this.map.clientWidth <= 760; }
+  uzky() { return this.map.clientWidth <= 760 || (this.map.classList.contains('hraci') && this.map.clientHeight <= 500); }
   hlas(text) { if (!this.dispecer || this.rezim !== 'online') return false; this.posli({ typ: 'odpoved', text }); return true; }
   zapis(kto, t) { this.log.push([hm(Date.now()), kto, t]); this.log = this.log.slice(-30); this.zoznam(); }
 
