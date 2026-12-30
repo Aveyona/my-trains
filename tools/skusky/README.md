@@ -375,3 +375,5 @@ Všetko ide cez `web-spojenie.mjs`, treba `KOPIA` (priečinok s vydanou hrou), `
 
 Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja-online/cela-jazda.py`. DIAG vypíše každých 5 s návestidlo a vlak vpredu.
 `POMALY=1` pridá do tej istej skúšky vymyslený pomalší vlak, ktorý potom zastane: robot ide len podľa riadka Teraz a nesmie doň naraziť.
+- `dvaja-online/nakupy.mjs`: kúpa elektrárne, prestavby a hodinového lístka na skutočnej databáze, odomknutie misie a nástup z Mapy (`SKRIPT=nakupy.mjs python3 -I tools/skusky/dvaja-online/cela-jazda.py /wordpress nehoda`).
+- `cela-jazda.py` pozná aj misie elektrárne: `PRIPRAV` = PHP pred jazdou, `OB=normalna` obtiažnosť, `UVIAZNI=1` auto na priecestí. `karci-dvaja-misie.mjs` má aj hkarci5, hkarci6 a hzach1 až hzach4.
