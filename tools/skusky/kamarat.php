@@ -11,6 +11,7 @@ function get_userdata( $u ) { return $u > 0 && $u < 10; }
 function mytn_meno( $u ) { return 'Hráč ' . $u; }
 function mytn_push_pozvi( $u, $k ) { return 9 === $k ? '' : 'Tento hráč teraz nie je v hre a upozornenie sa mu poslať nedá.'; }
 function mytn_push_posli( $k, $o ) { global $PUSH; $PUSH[] = array( $k, $o ); }
+function mytn_v_hre( $now ) { global $H; return array_fill_keys( array_keys( $H ), 1 ); }
 function mytn_vys_zakaz() { return ''; }
 function mytn_vys_text( $t ) { return trim( strip_tags( (string) $t ) ); }
 function mytn_spol_sprava( $od, $komu, $typ, $text, $ciel, $now ) { global $S, $wpdb; $wpdb->insert_id = count( $S ) + 1; $S[ $wpdb->insert_id ] = (object) array( 'id' => $wpdb->insert_id, 'od' => $od, 'komu' => $komu, 'typ' => $typ, 'text' => $text, 'cas' => $now ); }

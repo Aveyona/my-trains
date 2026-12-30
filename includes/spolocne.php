@@ -47,10 +47,12 @@ function mytn_v_hre( $now ) {
 function mytn_bez_vlaku( $uid, $now ) {
 	$o = array();
 	$t = in_array( (int) $uid, mytn_testeri(), true ) ? array() : mytn_testeri(); // skúšobné účty vidia len seba navzájom
-	foreach ( mytn_v_hre( $now ) as $id => $s ) {
-		if ( 2 === $s && $id !== (int) $uid && ! in_array( $id, $t, true ) && count( $o ) < 60 ) {
-			$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) );
-		}
+	$L = array_slice( array_diff( array_keys( mytn_v_hre( $now ), 2, true ), $t, array( (int) $uid ) ), 0, 60 );
+	if ( $L && function_exists( 'cache_users' ) ) {
+		cache_users( $L ); // mená naraz: pýta sa to každá hra raz za 3 až 20 sekúnd, po jednom by to boli dva dotazy na hráča
+	}
+	foreach ( $L as $id ) {
+		$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) );
 	}
 	return $o;
 }
