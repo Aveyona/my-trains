@@ -284,3 +284,13 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `jazda-krajina.mjs`: dlhšia jazda, krajina kreslená po častiach bez dier a rovnaká ako postavená naraz, vystúpenie a nastúpenie klávesom E.
 - `taxi-cela.mjs`: dôjde taxík z Liptovského Mikuláša až do Ružomberka (`CAST=taxi`, `OD=` metre od začiatku trasy).
 - `editor-spravca.mjs`: Map editor na skutočnom WordPresse ako správca, príprava a prehratie misie.
+
+### Celé jazdy testera na skutočnom WordPresse (zrýchlený čas)
+
+Treba node s playwright, zostavenú hru, mariadb-server a balík faketime. `HRA` je priečinok s verziou hry, `PORT` číslo portu, `LIMIT` najviac sekúnd. Jedno okno hry berie asi 4 GB pamäte, naraz púšťať najviac tri.
+
+- `dvaja-online/cela-jazda.py <wordpress> plan|voda|nehoda|<kód misie> [obrázky]`: celá jazda jedného hráča až po odmenu. `plan` je vlastný vlak so zastávkami (`ZAC`, `CEZ`, `CIEL`), `voda` kúpi kúpele Korytnica a odvezie minerálnu vodu, `nehoda` jazdí chaoticky, zaviní zrážku a urobí preskúšanie vo Výcviku.
+- `dvaja-online/misia-dvaja.py <wordpress> hcad4|hcie5 [obrázky]`: misia pre dvoch od pozvánky po odmenu oboch. `TICHO=1` vypne pomocníkovi ukazovanie ostatným.
+- `dvaja-online/zmena.php`: príplatok za zmenu rušňovodiča na databáze, aj tri žiadosti naraz.
+- `hala-prijazd.mjs`: príjazd do vlastnej haly a výjazd z nej na všetkých pozemkoch.
+- `web-restart.mjs [1|2] [obrázky]`: reštart misie z ponuky na webe skúšobným účtom (`KOPIA`, `MISIA`, `LEN=restart`).

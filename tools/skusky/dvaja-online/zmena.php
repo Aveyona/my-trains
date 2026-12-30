@@ -1,0 +1,23 @@
+<?php
+// Zmena rušňovodiča na skutočnom WordPresse: plán z grafikonu na 1, 2 a 3 hodiny, príplatok 50/100/200 % a +100 % bez meškania, vyplatený raz aj pri dvoch požiadavkách naraz.
+// php tools/skusky/dvaja-online/zmena.php /tmp/wp   Doplnok musí byť v tom WordPresse zapnutý, databáza je skúšobná.
+$_SERVER['HTTP_HOST'] = 'x'; require $argv[1] . '/wp-load.php'; global $wpdb;
+for ( $i = 0; $i < 9; $i++ ) { mytn_nova_verzia(); }
+$zle = 0; function ok( $n, $v, $x = '' ) { global $zle; $zle += ! $v; echo $v ? 'ok   ' : 'ZLE  ', $n, ' ', is_string( $x ) ? $x : json_encode( $x, JSON_UNESCAPED_UNICODE ), "\n"; }
+if ( isset( $argv[2] ) ) { $m = json_decode( $argv[2] ); while ( microtime( true ) < $argv[3] ) { usleep( 200 ); } $r = mytn_zmena_misia( 2, $m, 1000, 100, 90, 0, (int) ( microtime( true ) * 1000 ) ); echo json_encode( $r ); exit; }
+if ( ! get_user_by( 'id', 2 ) ) { wp_insert_user( array( 'user_login' => 'zm2', 'user_pass' => 'skuska', 'user_email' => 'zm2@example.com' ) ); } mytn_profil_zaloz( 2 );
+$now = (int) ( microtime( true ) * 1000 ); $G = array(); // najbližšie vlaky podľa stanice
+$max = 0; $den = 10000 * (int) round( ( strtotime( wp_date( "Y-m-d", null, new DateTimeZone( "Europe/Bratislava" ) ) ) - strtotime( mytn_gvd_subor()["od"] ) ) / 86400 ); for ( $g = $den; $g < $den + 9000; $g++ ) { try { $v = mytn_gvd( $g ); } catch ( Throwable $e ) { $v = null; } if ( ! $v || 'naklad' === mytn_gvd_druh( $v['typ'] ) ) { continue; } $max++; foreach ( $v['z'] as $i => $z ) { if ( $i < count( $v['z'] ) - 1 && $z['od'] > $now && $z['od'] < $now + 4 * 3600000 ) { $G[ $z['st'] ][] = array( $z['od'], $g, $i ); } } }
+foreach ( $G as &$q ) { sort( $q ); } unset( $q ); echo "vlakov $max\n";
+$plan = function ( $hod ) use ( $G, $now ) { foreach ( $G as $st => $L ) { foreach ( array_slice( $L, 0, 3 ) as $a ) { $s = $st; $t = $now; $P = array(); $z0 = $a[0]; $u = $a; for ( $n = 0; $n < 7 && $u; $n++ ) { $v = mytn_gvd( $u[1] ); $k = count( $v['z'] ) - 1; $P[] = array( $u[1], $u[2], $k ); $t = $v['z'][ $k ]['pr']; $ms = $t - $z0; if ( $n && $ms >= $hod * 3600000 * 0.7 && $ms <= $hod * 3600000 * 1.15 ) { return $P; } if ( $ms > $hod * 3600000 ) { break; } $s = $v['z'][ $k ]['st']; $u = null; foreach ( $G[ $s ] ?? array() as $q ) { if ( $q[0] > $t + 120000 && $q[0] < $t + 3600000 ) { $u = $q; break; } } } } } return null; };
+foreach ( array( array( 1, 0, 150 ), array( 2, 0, 200 ), array( 3, 0, 300 ), array( 3, 9, 200 ), array( 1, 9, 50 ) ) as list( $h, $mes, $cak ) ) {
+	$p = $plan( $h ); if ( ! $p ) { ok( "$h h: plán", false ); continue; }
+	delete_user_meta( 2, 'mytn_zmena' ); $r = mytn_zmena_rest( 2, array( 'akcia' => 'zmenazac', 'plan' => $p, 'hod' => $h ), $now ); if ( is_wp_error( $r ) ) { ok( "$h h: začiatok", false, $r->get_error_message() ); continue; } ok( "$h h: začiatok", (int) $r['zmena']['hod'] === $h, array( 'vlakov' => count( $p ), 'hod' => $r['zmena']['hod'] ) );
+	$e0 = mytn_profil( 2 ); $o = null; foreach ( $p as $j => $q ) { $v = mytn_gvd( $q[0] ); $m = (object) array( 'gvd' => $q[0], 'start' => (int) ( microtime( true ) * 1000 ), 'zac' => $v['z'][ $q[1] ]['st'], 'ciel' => $v['z'][ $q[2] ]['st'] ); if ( $j < count( $p ) - 1 ) { $o = mytn_zmena_misia( 2, $m, 1000, 100, 90, $mes, $now ); continue; }
+		$T = microtime( true ) + 1.5; $H = array(); if ( $mes ) { $o = mytn_zmena_misia( 2, $m, 1000, 100, 90, $mes, $now ); break; } for ( $c = 0; $c < 3; $c++ ) { $H[] = popen( 'php ' . escapeshellarg( __FILE__ ) . ' ' . escapeshellarg( $argv[1] ) . ' ' . escapeshellarg( json_encode( $m ) ) . ' ' . $T, 'r' ); } $O = array_map( fn( $x ) => json_decode( (string) stream_get_contents( $x ), true ), $H ); $o = current( array_filter( $O ) ); }
+	wp_cache_flush(); $e1 = mytn_profil( 2 ); $d = (int) $e1['peniaze'] - (int) $e0['peniaze']; $c = count( $p ) * 10 * $cak; ok( "$h h, meškanie $mes min: príplatok $cak % raz", $d === $c && (int) $o['eur'] === $c, array( 'pribudlo' => $d, 'má byť' => $c, 'karta' => array_intersect_key( (array) $o, array_flip( array( 'pr', 'eur', 'xp', 'nacas' ) ) ) ) ); ok( "$h h: zmena sa skončila", null === mytn_zmena( 2 ) );
+}
+// krátky plán s nahlásenými tromi hodinami dostane príplatok len za skutočnú dĺžku
+$p = $plan( 1 ); $r = mytn_zmena_rest( 2, array( 'akcia' => 'zmenazac', 'plan' => $p, 'hod' => 3 ), $now ); ok( 'hodinový plán nahlásený ako 3 h sa ráta ako 1 h', ! is_wp_error( $r ) && 1 === (int) $r['zmena']['hod'] ); delete_user_meta( 2, 'mytn_zmena' );
+$r = mytn_zmena_rest( 2, array( 'akcia' => 'zmenazac', 'plan' => array( $p[0], $p[0] ), 'hod' => 1 ), $now ); ok( 'nenadväzujúce vlaky server odmietne', is_wp_error( $r ), is_wp_error( $r ) ? $r->get_error_message() : '' );
+echo $zle ? "Nesedí $zle\n" : "Všetko sedí\n"; exit( $zle ? 1 : 0 );
