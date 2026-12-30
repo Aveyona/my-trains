@@ -8,6 +8,7 @@ import { NocneZvuky } from './nocne-zvuky.js';
 import * as P from './priestor.js';
 import { hlas } from './hlasy.js';
 import { huk } from './hukacka.js';
+import { VYPNUTE } from './hlasy-zvierat.js';
 const C = new Map(), raz = (k, f) => { if (!C.has(k)) C.set(k, f()); return C.get(k); };
 const R = Math.random, med = (v, a, b) => Math.max(a, Math.min(b, v));
 /** vrava v stanici: niekoľko hlasov, ktoré hovoria slabiky bez slov; slučka 9 s */
@@ -120,7 +121,7 @@ export class Ruch {
     const cv = (rok === 'leto' ? 1 : rok === 'jesen' && tep > 13 ? 0.4 : 0) * (hod > 19 || hod < 2.5 ? 1 : hod > 11 ? 0.25 : 0) * (1 - Math.min(1, zle * 2)) * ticho * (tep > 11 ? 1 : 0); set(n.cvrcky, cv * 0.035, 0.8); if (!den && rok !== 'zima' && ticho > 0.3 && !zle && !stan && R() < dt / 70) this.sova();
     // --- ľudia
     let L = 0, kr = null, ku = 0; if (cestujuci.on !== false) for (const q of cestujuci.L) { const e = Math.hypot(q.x - cam.position.x, q.z - cam.position.z); if (e > 70) continue; L += 1 / (1 + (e / 14) ** 2); if (q.v > 0.4) { if (e < 16 && (!kr || e < kr[1])) kr = [q, e]; if (e < 20 && this.kufor(q)) ku = Math.max(ku, 1 - e / 20); } }
-    const V = voz && vlak.voz[vlak.car - 1], plny = V && V.seats ? med((V.n || 0) / Math.max(20, V.seats.length), 0, 1) : 0; x.plny = plny; const vr = Math.max(plny * 0.32, this.jasot || 0, Math.min(1, L / 9) * (dnu ? 0.45 : 1) * (tu ? 0 : 1) * med(1 - v / 80, 0, 1)); if (vr > 0.02 && !n.vrava) { const s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = vrava(this.c); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(snd.o.priroda); s.start(0, R() * 8); n.vrava = g.gain; } if (n.vrava) set(n.vrava, vr * 0.5, 0.8); set(n.kufor.g, ku * 0.14 * (dnu ? 0.3 : 1), 0.2); x.kr = kr; x.ludia = L;
+    const V = voz && vlak.voz[vlak.car - 1], plny = V && V.seats ? med((V.n || 0) / Math.max(20, V.seats.length), 0, 1) : 0; x.plny = plny; const vr = Math.max(plny * 0.32, this.jasot || 0, Math.min(1, L / 9) * (dnu ? 0.45 : 1) * (tu ? 0 : 1) * med(1 - v / 80, 0, 1)); if (vr > 0.02 && !n.vrava && !VYPNUTE.has('vrava')) { const s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = vrava(this.c); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(snd.o.priroda); s.start(0, R() * 8); n.vrava = g.gain; } if (n.vrava) set(n.vrava, vr * 0.5, 0.8); set(n.kufor.g, ku * 0.14 * (dnu ? 0.3 : 1), 0.2); x.kr = kr; x.ludia = L;
     // --- ostatné vlaky
     let br = null, ko = null; const M = new Set(); for (const [id, g] of this.vlaky()) {
       if (!g.ok || g.vrak || !g.L.body.visible) continue; const [s, e, vp] = this.smer(g.L.body.position); if (e > 900) continue; M.add(id); let q = this.V.get(id); if (!q) this.V.set(id, q = { v: g.v || 0, st: 0 }); if (g.hk !== undefined) { if (g.hk && !q.hk) q.hk = this.truba(g.rad, e, s, 25, vp); else if (!g.hk && q.hk) { q.hk.stop(); q.hk = null; } } /* hráč húka sám */ const vv = Math.abs(g.v || 0), sp = (q.v - vv) / dt; q.sp = (q.sp || 0) + (sp - (q.sp || 0)) * 0.4;

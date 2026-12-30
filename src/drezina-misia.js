@@ -7,18 +7,18 @@ import { Straznici, OBT_HLIADKY } from './straznici.js';
 import { suma } from './misie.js';
 
 /** stred a smer stanice Vrútky: os x ide popri koľajach na východ (0 až 129 je budova), os z od koľají k mestu */
-const LON = 189234281, LAT = 491152748, C = 0.86152, D = 0.50772;
+export const LON = 189234281, LAT = 491152748, C = 0.86152, D = 0.50772;
 /** začiatok za odstavenými vozňami, kľúč, drezina, útek je hotový OD metrov od miesta, kde stála */
-const ZAC = [-108, 21], OD = 330, HODINA = 1;
+export const ZAC = [-108, 21], OD = 330, HODINA = 1;
 /** kde visí kľúč a kade chodí hliadka, zakaždým inak: [text, x, z, trasy]; a je pohľad v uhloch stanice (0 = k mestu od koľají preč) */
-const VAR = [
+export const VAR = [
   { kde: 'na západnom konci budovy, na stene oproti odstaveným vozňom', k: [-0.75, 7.5], T: [[[26, -3.4, 4, 'z'], [104, -3.4, 4, 'v']], [[146, 6, 4, 'z'], [172, 3, 5, 'v'], [172, 11, 2, 'j']], [[20, 17.5, 3, 'z'], [112, 17.5, 3, 'v']]] },
   { kde: 'na mestskej strane budovy, pri dverách služobnej miestnosti', k: [22, 12.75], T: [[[118, -3.4, 4, 'v'], [16, -3.4, 5, 'z']], [[170, 4, 5, 'v'], [144, 8, 4, 'z']], [[96, 17.5, 4, 'j'], [44, 17.5, 3, 'z']]] },
   { kde: 'na západnom konci budovy, na stene oproti odstaveným vozňom', k: [-0.75, 4], T: [[[60, -3.4, 5, 's'], [8, -3.4, 4, 'z'], [112, -3.4, 3, 'v']], [[150, 9, 4, 'j'], [150, 3, 3, 'z'], [176, 3, 4, 'v']], [[118, 17.5, 4, 'z'], [12, 17.5, 3, 'z']]] },
 ];
 /** debny a podvaly, za ktoré sa dá schovať: x, z, dĺžka popri koľaji, šírka, výška, druh */
-const KRYTY = [[-34, 12.5, 3.2, 1.3, 1.7, 0], [-14, 17, 2.6, 1.2, 1.6, 1], [40, 20.5, 2.6, 1.2, 1.6, 1], [84, 21, 3.2, 1.3, 1.7, 0], [133.5, 13.5, 2.6, 1.3, 1.7, 1], [141, 2, 3.2, 1.2, 1.7, 0], [158, 7.5, 3.2, 1.3, 1.7, 0], [164, -1.2, 2.4, 1.1, 1.5, 1]];
-const SMER = { z: [-1, 0], v: [1, 0], j: [0, 1], s: [0, -1] };
+export const KRYTY = [[-34, 12.5, 3.2, 1.3, 1.7, 0], [-14, 17, 2.6, 1.2, 1.6, 1], [40, 20.5, 2.6, 1.2, 1.6, 1], [84, 21, 3.2, 1.3, 1.7, 0], [133.5, 13.5, 2.6, 1.3, 1.7, 1], [141, 2, 3.2, 1.2, 1.7, 0], [158, 7.5, 3.2, 1.3, 1.7, 0], [164, -1.2, 2.4, 1.1, 1.5, 1]];
+export const SMER = { z: [-1, 0], v: [1, 0], j: [0, 1], s: [0, -1] };
 const HLAS = { stoj: ['Stoj! Polícia!', 'Stáť! Vidím ťa!'], videli: ['Je tam niekto?', 'Hej, kto je tam?'], poculi: ['Počul si to?', 'Čo to bolo?'], stratil: ['Kam zmizol?', 'Niekde tu musí byť.'], nic: ['Asi mačka.', 'Nič tu nie je, ideme ďalej.'] };
 const FARBY = [[1, 0.93, 0.7, 0.2], [1, 0.62, 0.2, 0.3], [1, 0.16, 0.1, 0.36]], UH = 9, KR = 5, nah = (l) => l[Math.random() * l.length | 0], v3 = new THREE.Vector3();
 
@@ -69,6 +69,8 @@ export class DrezinaMisia {
   uprac() { for (const c of this.C) { c.bat.zahod(); c.zahod(); } this.C = []; if (this.g) { this.h.scene.remove(this.g); this.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.g = null; } this.on = 0; this.K = []; if (this.h.volby.je('drezina')) this.h.volby.ukaz('drezina', null); }
   /** hráč misiu skončil sám */
   zrus() { this.uprac(); this.h.koniec(); }
+  /** misia od začiatku (src/restart.js) */
+  async odznova() { if (this.bezi) return; if (this.on) this.zrus(); await new Promise((q) => setTimeout(q, 300)); return this.start(); }
   /** hodina, ktorú má mať obloha počas misie, alebo null */
   hodina() { return this.on ? HODINA : null; }
 

@@ -53,16 +53,20 @@ export class Kamarat {
   async povedz(t) { try { const r = await this.h.online().api({ akcia: 'vezrec', text: t }); this.zapis('Ty', r.text || t); this.h.online().skor(); return true; } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); return false; } }
   zapis(kto, t) { this.log.push([kto, t]); if (this.log.length > 3) this.log.shift(); this.t = 1; }
   async pozvi(id, meno) { this.chce = 1; try { await this.h.online().sync(); await this.h.online().api({ akcia: 'vezpozvi', komu: id }); this.h.toast(`Pozvánka pre hráča <b>${this.h.esc(meno)}</b> odišla. Keď ju prijme, prisadne si k tebe.`); this.otv = ''; this.t = 1; } catch (e) { this.h.toast(this.h.esc(e.message), 'bad'); } }
-  async zoznam() { this.otv = 'pozvi'; this.L = null; this.t = 1; const on = this.h.online(), tu = new Set(this.spolu().map((q) => q.id)), M = new Map(); try { const U = this.h.upo(), d = U && U.h.cfg && await U.api({ akcia: 'stav' }); for (const q of (d && d.spolu) || []) if (q.hra || q.push) M.set(q.id, { id: q.id, meno: q.meno, hra: q.hra }); } catch { /* bez spolujazdcov */ } for (const q of [...on.vezu, ...on.hraci]) if (q.id !== on.cfg.id) M.set(q.id, { id: q.id, meno: q.meno, hra: 1 }); this.L = [...M.values()].filter((q) => !tu.has(q.id)).slice(0, 5); this.t = 1; }
+  async zoznam() { this.otv = 'pozvi'; this.L = null; this.t = 1; const tu = new Set(this.spolu().map((q) => q.id)), L = await this.hraci(); this.L = L.filter((q) => !tu.has(q.id)).slice(0, 5); this.t = 1; }
+  /** koho možno pozvať: spolujazdci, aj mimo hry, keď majú upozornenia, a hráči v hre */
+  async hraci() { const on = this.h.online(), M = new Map(); try { const U = this.h.upo(), d = U && U.h.cfg && await U.api({ akcia: 'stav' }); for (const q of (d && d.spolu) || []) if (q.hra || q.push) M.set(q.id, { id: q.id, meno: q.meno, hra: q.hra }); } catch { /* bez spolujazdcov */ } for (const q of on ? [...on.vezu, ...on.hraci] : []) if (q.id !== on.cfg.id) M.set(q.id, { id: q.id, meno: q.meno, hra: 1 }); return [...M.values()]; }
   /** pozvánku prijal: nastúpi do vlaku toho, kto volá, a sadne si k nemu */
   async prijmi(id) {
     const { toast, esc } = this.h, on = this.h.online(); let r; try { r = await on.api({ akcia: 'vezodp', pozvanka: id, ano: 1 }); } catch (e) { return toast(esc(e.message), 'bad'); } for (let i = 0; i < 120 && !this.h.pripravene(); i++) await new Promise((q) => setTimeout(q, 500)); /* hra otvorená z upozornenia sa ešte načítava */
     this.chce = 1; await this.kHracovi(naMapu(r.k), r.od);
   }
   async kHracovi(k, id) { if (k[0] === 'h' && !this.h.online().hraci.some((q) => q.id === +k.slice(1))) await this.h.online().sync(); await this.h.nastup(k, 'cestujuci'); if (this.h.S.vezie && this.h.S.vezie.k === k) { this.h.online().sync(); this.k(id); } }
+  /** pozvánka k rulete z upozornenia (src/herna.js) */
+  kRulete(id, ano) { return ano ? this.h.herna().pridem(id) : this.h.herna().odpovedz(id, 0); }
   /** správy od servera; true = spracovaná */
   sprava(m) {
-    if (!/^vez/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.online(), kto = esc(m.meno);
+    if (/^her/.test(m.typ)) return this.h.herna().sprava(m); if (!/^vez/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.online(), kto = esc(m.meno);
     if (m.typ === 'vezlistok') toast(`<b>Sprievodca ${kto}:</b> Lístok je v poriadku, šťastnú cestu.`, 'ok'); else if (m.typ === 'vezpokuta') { const [eur, xp] = String(m.text).split('|').map(Number); snd.beep(420, 0.2); if (this.h.pokuta) this.h.pokuta({ eur, xp }, `Sprievodca ${kto}`); }
     else if (m.typ === 'vezrec') { this.zapis(m.meno, m.text); snd.beep(880, 0.08); this.h.spoluhr.povedal(m.od, m.text); if (!this.otv && this.h.volby.kto !== 'spolu') toast(`<b>${kto}:</b> ${esc(m.text)}`, '', 6000); }
     else if (m.typ === 'vezano') { snd.beep(990, 0.2); toast(`<b>${kto}</b> prijal pozvánku a nastupuje k tebe.`, 'ok'); } else if (m.typ === 'veznie') toast(`<b>${kto}</b> teraz nemôže.`);

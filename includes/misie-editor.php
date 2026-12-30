@@ -382,7 +382,7 @@ function mytn_hlavne_hotove( $uid ) {
 	if ( $uid && array_filter( mytn_misie_hlavne(), fn( $m ) => 'vzdy' !== $m['opak'] ) ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND data LIKE %s ORDER BY id", $uid, '%"vl":"%' ) ) as $r ) { // phpcs:ignore WordPress.DB
 			$d = json_decode( $r->data, true );
-			if ( ! empty( $d['vl'] ) ) {
+			if ( ! empty( $d['vl'] ) && empty( $d['nz'] ) ) { // nz = misia pre dvoch sa nezapísala, dá sa ísť hneď znova
 				$o[ $d['vl'] ] = (int) ( $r->koniec / 1000 );
 			}
 		}

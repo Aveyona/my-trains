@@ -125,5 +125,27 @@ foreach ( array( array( 'naklad', 14, 900, 0 ), array( 'naklad', 40, 90000, 25 )
 	$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'] ?? 0, 'hod' => array(), 'nakl' => $na ) );
 	over( "nakládka, $dr, meškanie $min min", $ma, is_wp_error( $r ) ? $r->get_error_message() : $r['mes'] );
 }
+// pomalý rušeň: neskorší príchod uzná server len jemu, rovnaký priemer ráta hra (src/cestovny.js)
+$far = array_key_first( array_filter( $st, fn( $s ) => 'Košice' === $s[0] ) );
+$plan = function ( $rus, $ide = null ) use ( $z, $far, $st, $wpdb ) {
+	unset( $GLOBALS['META'][1] );
+	$now = (int) round( microtime( true ) * 1000 );
+	$p   = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => 'rusen', 'zac' => $z, 'ciel' => $far, 'plan' => $now + 864e5, 'rus' => $rus ) );
+	if ( is_wp_error( $p ) ) { return $p->get_error_message(); }
+	$min = (int) round( ( $wpdb->get_var( 'SELECT plan FROM wp_mytn_misie WHERE id = ' . (int) $p['id'] ) - $now ) / 60000 );
+	if ( null === $ide ) { return $min; }
+	$wpdb->query( "DELETE FROM wp_mytn_hraci" );
+	$wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $now, 'data' => json_encode( array( 'x' => $st[ $far ][1] / 1e7, 'y' => $st[ $far ][2] / 1e7, 'v' => 0, 'rus' => $ide ) ) ) );
+	$d = json_decode( $wpdb->get_var( 'SELECT data FROM wp_mytn_misie WHERE id = ' . (int) $p['id'] ), true );
+	$wpdb->update( 'wp_mytn_misie', array( 'plan' => $now, 'start' => min( MYTN_TRASA_OD - 1000, $now - 36000000 ), 'data' => json_encode( array( 'bez' => $now - 1800000 ) + $d ) ), array( 'id' => (int) $p['id'] ) );
+	$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array() ) );
+	return is_wp_error( $r ) ? $r->get_error_message() : $r['mes'];
+};
+$zk = fn( $v ) => (int) round( mytn_trasa_km( $z, $far ) / $v * 60 * 1.6 + 20 );
+over( 'termín: 100 km/h a viac a neznámy rušeň bez zmeny, Hurban a drezina viac', array( $zk( 60 ), $zk( 60 ), $zk( 32.5 ), $zk( 16.25 ) ), array( $plan( '754' ), $plan( 'xyz' ), $plan( '3202' ), $plan( 'drezina' ) ) );
+over( 'vlastný kus rušňa', $zk( 39 ), $plan( '710q1a' ) );
+over( 'dlhší čas platí drezine, nie tomu, kto pre ňu vzal rýchly rušeň', array( 0, 30 ), array( $plan( 'drezina', 'drezina' ), $plan( 'drezina', '754' ) ) );
+over( 'priemer', array( 60, 60, 32.5, 52 ), array( mytn_priemer( 60, mytn_vmax( '754' ) ), mytn_priemer( 60, 80 ), mytn_priemer( 60, 50 ), mytn_priemer( 52, 90 ) ) );
+over( 'farma na čas: 45 minút, pre Hurbana 72', array( 45, 45, 72 ), array_map( fn( $x ) => (int) ( mytn_far_plan( 'hfarma7', 0, 0, 0, $x ) / 60000 ), array( 0, 80, 50 ) ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

@@ -3,8 +3,9 @@
 
 python3 tools/skusky/wordpress.py <priečinok s rozbaleným WordPressom> [stará verzia v gite, napr. origin/main] [ďalšie mu-plugins]
 Treba php s mysqli a mariadb-server. WordPress bez sťahovania z wordpress.org: npm pack @wp-playground/wordpress-builds, vnútri je wp-6.5.zip.
-Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta."""
-import os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
+Databázu si spustí vlastnú v dočasnom priečinku a na konci ju vypne. Von na internet nič neposiela. Asi minúta.
+PORADIE=súbor so zoznamom ciest: skúsi nahrávanie po jednom súbore v tomto poradí a po každom otvorí stránky. my-trains.php@0.614.0 = nové require so starým číslom verzie."""
+import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); WP0 = os.path.realpath(sys.argv[1]); STARA = sys.argv[2] if len(sys.argv) > 2 else 'origin/main'
 D = tempfile.mkdtemp(prefix='mytn-wp-'); W = D + '/w'; S = D + '/s'; ZLE = []; P = W + '/wp-content/plugins/my-trains'
 def over(co, ok, x=''):
@@ -62,6 +63,18 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
 
     print('== zo staršej verzie', STARA); novy_web(); doplnok(STARA); zapni(); otvor('/'); otvor('/'); A = stlpce(); print('     tabuliek:', len(A))
     sql("INSERT INTO wp_mytn_herna (user_id,den,prehra,tocenia,vsadene,vyhrate) VALUES (1,'2026-12-29',40,3,100,60)") if 'wp_mytn_herna' in A else None
+    if os.environ.get('PORADIE'): # nahrávanie po jednom súbore: po každom musí web odpovedať
+        ck = php(ZAV + "$t=time()+3600;foreach(array('auth','logged_in') as $s){echo ($s==='auth'?AUTH_COOKIE:LOGGED_IN_COOKIE).'='.rawurlencode(wp_generate_auth_cookie(1,$t,$s)).'; ';}")[0].strip('; '); dl = lambda: [l for l in (open(D + '/php.log').read().splitlines() if os.path.exists(D + '/php.log') else []) if re.search('Fatal|Uncaught|Parse error|my-trains', l)]; n0 = len(dl()); krok = 0
+        for r in open(os.environ['PORADIE']).read().split():
+            f, _, cis = r.partition('@'); t = open(f'{R}/{f}', 'rb').read(); krok += 1
+            if cis: t = re.sub(rb"(const MYTN_VERSION = ')[^']+", rb'\g<1>' + cis.encode(), t)
+            os.makedirs(os.path.dirname(f'{P}/{f}'), exist_ok=True); open(f'{P}/{f}', 'wb').write(t)
+            if f.startswith('assets/'): continue
+            K = [(c, otvor(c, k)[0]) for c, k in (('/', ''), ('/trains', ''), ('/trains', ck), ('/trains/novinky', ''), ('/index.php?rest_route=/my-trains/v1/verzia', ''), ('/wp-admin/admin.php?page=my-trains', ck))]; Z = [q for q in K if q[1] != 200]; L = dl()
+            if Z or len(L) > n0: over('nahratie ' + r, False, f'{Z} ' + ' '.join(sorted(set(re.sub(r'^\[[^\]]*\] ', '', l)[:300] for l in L[n0:]))[:2]))
+            n0 = len(L)
+        ch = [f for f in subprocess.run(['git', '-C', R, 'diff', '--name-only', STARA, 'HEAD', '--', 'my-trains.php', 'includes', 'data', 'assets'], capture_output=True, text=True).stdout.split() if open(f'{R}/{f}', 'rb').read() != (open(f'{P}/{f}', 'rb').read() if os.path.exists(f'{P}/{f}') else b'')]
+        over(f'nahrávanie po súboroch, {krok} krokov, nič nechýba', not ch, ', '.join(ch))
     doplnok('', '99.0.0')
     for _ in range(12):
         k, t = otvor('/'); 
@@ -80,6 +93,12 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
     k, t = otvor('/wp-admin/index.php', ck); over('nástenka administrácie', k == 200 and 'wpadminbar' in t, str(k)); M = sorted(set(re.findall(r"page=(mytn[\w-]*|my-trains[\w-]*)", t))); over('menu My Trains', len(M) > 3, ', '.join(M))
     for m in [m for m in M if m != 'my-trains-editor']: # Map editor presmeruje na hru, skúša sa vyššie
         k, t = otvor('/wp-admin/admin.php?page=' + m, ck); over('administrácia ' + m, k == 200 and 'critical error' not in t and '</html>' in t, f'{k}, {len(t)} znakov')
+    # pôžička a podnik pre dvoch hráčov cez skutočné rozhranie a databázu
+    o, e, k = php(ZAV + r"""$R=function($u,$c,$b){wp_set_current_user($u);$q=new WP_REST_Request('POST','/my-trains/v1/'.$c);$q->set_header('Content-Type','application/json');$q->set_body(json_encode($b));$r=rest_do_request($q);return $r->is_error()?$r->as_error()->get_error_message():$r->get_data();};
+$a=wp_create_user('skuska-a',wp_generate_password(),'a@example.test');$b=wp_create_user('skuska-b',wp_generate_password(),'b@example.test');foreach(array($a,$b) as $u){mytn_profil_zaloz($u);}$P=fn($u)=>(int)mytn_profil($u)['peniaze'];
+$z=$P($a);$s=$R($a,'banka',array('akcia'=>'stav'));$l=mytn_banka_splatka(50000,30,$s['urok']);$r=$R($a,'banka',array('akcia'=>'pozicaj','suma'=>50000,'dni'=>30,'splatka'=>$l));$o=array('poz'=>is_array($r)?$P($a)-$z:$r);$r2=$R($a,'banka',array('akcia'=>'pozicaj','suma'=>50000,'dni'=>30,'splatka'=>$l));$o['druha']=is_string($r2);mytn_na_ucet($a,1000,'uloha','skúška');$r=$R($a,'banka',array('akcia'=>'splat','cena'=>$r['p']['vsetko']??0));$o['splat']=is_array($r)&&null===$r['p']?$P($a)-$z:$r;
+$n=mytn_prm_nast();$id=array_key_first(mytn_prm_miesta());foreach(array($a,$b) as $u){mytn_na_ucet($u,$n['cena_'.$id],'uloha','skúška');$r=$R($u,'priemysel',array('akcia'=>'kup','podnik'=>$id,'cena'=>$n['cena_'.$id]));$o['kup'][]=is_array($r)?1:$r;}$o['maj']=count(mytn_prm_riadky($id)[$id]??array());echo json_encode($o,JSON_UNESCAPED_UNICODE);"""); o = o or '{}'
+    j = json.loads(o[o.index('{"'):] if '{"' in o else '{}'); over('pôžička: peniaze na účte, druhá nie, splatenie aj s úrokom', j.get('poz') == 50000 and j.get('druha') and j.get('splat') == 900, o[-200:] + e[-300:]); over('podnik kúpia dvaja hráči', j.get('kup') == [1, 1] and j.get('maj') == 2)
     k, t = otvor('/trains', ck); over('hra pre prihláseného', k == 200, str(k))
     L = open(D + '/php.log').read() if os.path.exists(D + '/php.log') else ''; L = [re.sub(r'^\[[^\]]*\] ', '', l) for l in L.splitlines()]; H = sorted(set(l for l in L if re.search(r'Fatal|Uncaught|Parse|database error|my-trains', l))); over('v zázname nie je chyba doplnku', not H)
     for l in H[:25]: print('       ', l.replace(P, '')[:420])
