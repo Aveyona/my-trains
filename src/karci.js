@@ -131,7 +131,7 @@ export class Karci {
   }
   /** druhý hráč medzi zastávkami: stráži oheň a prikladá. Stav kotla posiela vodič s polohou vlaku. false = nevezie sa alebo misia nebeží */
   kuric(d) {
-    const { volby, S, snd, spol, kotol } = this.h, q = d.rola === 'domino' && S.sleduj === d.s && spol.druhy(), k = q && q.d && q.d.kot; if (!k || !k[3]) return false; const [tlak, ohen, drevo] = k, zien = Math.floor(k[3] / 10) % 4, now = performance.now(), ide = now - (this.tP || -1e9) < PRIKLADA;
+    const { volby, S, snd, spol, kotol } = this.h, q = d.rola === 'domino' && S.sleduj === d.s && spol.druhy(), k = q && q.d && q.d.kot; if (!k || !k[3]) return false; const [tlak, ohen, drevo] = k, zien = k[3] % 10 > 4 ? Math.floor(k[3] / 10) % 4 : 0, now = performance.now(), ide = now - (this.tP || -1e9) < PRIKLADA;
     if (kotol) Object.assign(kotol.PARA, { tlak: tlak / 10, ohen: ohen / 100, uhlie: drevo / 100 }); if (ohen < 30 && !this.slabo) snd.radio(0.6); this.slabo = ohen < 30;
     const text = ide ? 'Drevo je v kotle, oheň o chvíľu zosilnie.' : drevo < 1 ? 'Drevo došlo. Doplní sa, keď vlak zastaví v stanici.' : ohen > 88 ? 'V kotle je dreva dosť. Chvíľu počkaj, ďalšie by oheň udusilo.' : ohen < 30 ? 'Oheň dohasína, hneď prilož drevo!' : ohen < 60 ? 'Oheň slabne, prilož drevo.' : tlak < 90 ? 'Tlak je nízky, prilož ešte.' : 'Oheň horí dobre. Keď klesne pod 60 %, prilož.';
     const V = []; if (!ide && drevo >= 1 && ohen <= 88) V.push({ t: 'Priložiť drevo', main: 1, f: () => { if (this.ide || performance.now() - (this.tP || -1e9) < PRIKLADA) return; this.tP = performance.now(); snd.hit(0.12, 180); this.posli({ akcia: 'kurpriloz' }); this.t = 1; this.krok(0); } });

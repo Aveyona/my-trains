@@ -260,6 +260,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vagon-zivot.mjs`: rozhovor s cestujúcim, sadnutie, ľahnutie, vlak zvonku a ich tlačidlá v prehliadači. `node tools/skusky/vagon-zivot.mjs /tmp/obr [mobil | postel]`, asi minúta.
 - `nastup-mapa.mjs`: nástup z mapy hráčov do vlaku z poriadku, práca sprievodcu (lístky, hlásenie, ohlásenie stanice, pokyn na odchod) alebo cesta cestujúceho; `noc` = lôžko, prítmie, spánok a budenie. `node tools/skusky/nastup-mapa.mjs [mobil | cestujuci | cesta | noc | noc-mobil | stali | stali-mobil | hodnost | hodnost-mobil]`, asi 90 sekúnd.
 - `sprievodca-praca.php`: odmena, strop a správy sprievodcu na kóde servera. `php tools/skusky/sprievodca-praca.php`, sekunda.
+- `sprievodca-menu.mjs [mobil | stojato]`: položka Sprievodca v ponuke Hrať online, zamknutá bez výcviku, výber vlaku a nástup do služby. Minúta.
+- `cestujuci-mapa.mjs [mobil | navrat]`: nástup z Mapy ako cestujúci s lístkom na hodinu a chôdza po vlaku. Asi dve minúty.
 - `dvaja.mjs`: misia pre dvoch bez prehliadača: rušňovodič aj sprievodca odohrajú všetkých 10 udalostí proti kódu servera (`dvaja-server.php`). `node tools/skusky/dvaja.mjs`, pár sekúnd.
 - `dvaja-hra.mjs`: panely misie pre dvoch a nástup sprievodcu do vlaku hráča v prehliadači. `node tools/skusky/dvaja-hra.mjs [mobil]`, asi minúta.
 - `posun-dvaja.php`, `posun-dvaja.mjs [stanica alebo vsetky]`: posun vo dvojici: server (`php`) a celá misia s dvoma prehliadačmi od pozvánky po odmenu; `vsetky` prejde šesť staníc asi za 20 minút. Po zmene koľají v staniciach najprv `node tools/posun-dvaja.mjs`
@@ -361,3 +363,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `domino.mjs [misia] [variácia] [priečinok na obrázky]`: Domino a ľudia v Karčiho misiách pri stojacom vlaku (vystúpi, obíde miesta, vráti sa, ľudia nastúpia a vystúpia) a druhý hráč v úlohe Domina. `SADA=laznicky`, `UL=xkar21,xkar33` len niektoré úlohy.
 - `herna-vstup.mjs` cez `server-hra.py`: dvaja cestujúci vojdú z nástupišťa v Ružomberku do herne a stavia, z iných staníc server nepustí.
 - `odmena-poradie.py <WordPress> <poradie.txt> [čo je na webe]`: nahrávanie po jednom súbore, v každom medzistave sa dokončí misia sám aj vo dvojici a hľadajú sa nové funkcie a konštanty použité skôr, než sú na webe. Asi 3 minúty, pred každým vydaním.
+
+`bez-troleja.mjs`: trať bez troleja, ktorý rušeň hra požičia a čo povie riadok Teraz (bez prehliadača). `bez-troleja-hra.mjs [priečinok na obrázky]`: to isté v hre, obchádzka Martin-Sever, Martin, Priekopa a okno Jazdiť aj bez prúdu.
+
+`prekazky-navod.mjs [priečinok na obrázky]`: riadok Teraz pri prekážkach s vlastným oknom (auto na priecestí, chodec, zver, vyšetrovanie zrážky, porucha zo zanedbania so servisom, odpratávanie nehody). Nová prekážka s vlastným oknom musí dostať pokyn v `src/navod-prekazky.js`.
