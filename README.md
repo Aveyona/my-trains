@@ -4,11 +4,19 @@
 
 ## O čom je hra
 
-Základom je 3D mapa Slovenska podľa skutočnosti: hory, mestá, dediny, stanice a celá železničná sieť. Na nej stojí hra o vlakoch. Sadneš si do kabíny, vezieš ľudí alebo náklad po skutočných tratiach a na ceste stretávaš vlaky podľa cestovného poriadku aj ďalších hráčov.
+My Trains je hra o vlakoch, ktorá baví a zároveň učí. Je to simulátor na 3D mape Slovenska s horami, mestami, dedinami a celou železničnou sieťou. Sadneš si do kabíny, vezieš ľudí alebo náklad po skutočných tratiach a stretávaš vlaky podľa cestovného poriadku.
 
-1. **Teraz sú na rade vlaky.** Sústreďujeme sa na rušne, stanice, prevádzku a detaily popri tratiach, aby cesta vyzerala tak, ako ju poznáš z okna vlaku.
-2. **Na tomto základe sa dá stavať ďalej.** Mapa a hra Vlaky majú byť základom, na ktorom môžu vzniknúť ďalšie hry.
-3. **Kam to má raz dôjsť.** Mapu chceme rozšíriť na celú Európsku úniu a k vlakom pridať lietadlá a ostatné dopravné prostriedky. Je to zámer, termíny nemáme.
+- **Výcvik.** Učebnica s obrázkami, trenažér v kabíne a skúšky ťa naučia, ako sa vedie vlak, riadi premávka a pracuje sprievodca.
+- **Misie.** Od pokojnej jazdy s cestujúcimi po náročné úlohy s prekážkami, poruchami a vlastným príbehom.
+- **Ekonomika.** Za jazdy dostávaš herné peniaze. Kúpiš si za ne podiel v stanici, vlastné depo, rušne alebo farmu a niektoré nákupy ti odomknú špeciálne misie.
+- **Hra s priateľmi.** Jazdíte online po tej istej mape, dohovoríte sa vysielačkou a niektoré misie sú priamo pre dvoch.
+- **Podľa skutočnosti.** Aktuálne počasie, denný čas a ročné obdobie, rušne a vozne podľa skutočných vzorov. Čo sa z mapy ani z fotografií nedá zistiť, dopĺňame odhadom a postupne spresňujeme.
+
+### Kam hra smeruje
+
+1. **Teraz vlaky.** Sústreďujeme sa na rušne, stanice, prevádzku a detaily popri tratiach, aby cesta vyzerala tak, ako ju poznáš z okna vlaku.
+2. **Potom ďalšie hry.** Mapa a hra Vlaky majú byť základom, na ktorom sa dá stavať ďalej.
+3. **Raz celá Európska únia.** K mape Slovenska chceme pridať ostatné krajiny a k vlakom lietadlá a ďalšie dopravné prostriedky. Je to zámer, termíny nemáme.
 
 Hra je zadarmo a jej zdrojový kód je otvorený. Eurá v hre sú len herné peniaze.
 
