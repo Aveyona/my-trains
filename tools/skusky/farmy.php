@@ -11,7 +11,7 @@ $P  = function ( $b, $u = 1 ) { $GLOBALS['UID'] = $u; $r = mytn_far_rest( new WP
 $ma = fn( $u = 1 ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 100000, xp = 0 WHERE user_id = $u" ); }
 $H = mytn_misie_moje(); $men = array_column( $st, 0 );
-over( 'tri misie a šesť úloh sa pridali celé', array( 3, 6, array( 'Dunajská Streda', 'Zemianska Olča', 'Zemianska Olča' ), array( 'Zemianska Olča', 'Nové Zámky', 'Veľké Leváre' ), array( 1, 2, 3 ) ), array( count( $H['hlavne'] ), count( $H['bocne'] ), array_values( array_column( $H['hlavne'], 'zac' ) ), array_values( array_column( $H['hlavne'], 'ciel' ) ), array_values( array_map( fn( $m ) => count( $m['bocne'] ), $H['hlavne'] ) ) ) );
+over( 'deväť misií a 21 úloh sa pridali celé', array( 9, 21, array( 'Dunajská Streda', 'Zemianska Olča', 'Zemianska Olča' ), array( 'Zemianska Olča', 'Nové Zámky', 'Veľké Leváre' ), array( 1, 2, 3 ) ), array( count( $H['hlavne'] ), count( $H['bocne'] ), array_slice( array_column( $H['hlavne'], 'zac' ), 0, 3 ), array_slice( array_column( $H['hlavne'], 'ciel' ), 0, 3 ), array_slice( array_values( array_map( fn( $m ) => count( $m['bocne'] ), $H['hlavne'] ) ), 0, 3 ) ) );
 over( 'texty sa neskrátili', true, array_reduce( json_decode( file_get_contents( MYTN_DIR . 'data/misie-farmy.json' ), true )['hlavne'], fn( $a, $m ) => $a && in_array( $m['t'], array_column( $H['hlavne'], 't' ), true ), true ) );
 $jazda = function ( $u, $id, $nak = 0, $obt = 'lahka', $mes = 0 ) use ( $wpdb, $st, $men, $H ) {
 	$GLOBALS['UID'] = $u; $z = array_search( $H['hlavne'][ $id ]['zac'], $men, true ); $c = array_search( $H['hlavne'][ $id ]['ciel'], $men, true );
@@ -24,7 +24,7 @@ $jazda = function ( $u, $id, $nak = 0, $obt = 'lahka', $mes = 0 ) use ( $wpdb, $
 $k = array( 'akcia' => 'kup', 'farma' => 'agat', 'cena' => 60000 );
 over( 'bez farmy misia nejde', true, str_contains( $jazda( 1, 'hfarma1' ), 'Agátový dvor' ) );
 $F = array_values( array_filter( mytn_misie_stanic_cfg( 1 ), fn( $q ) => str_starts_with( $q['id'], 'hfarma' ) ) ); // iné misie do skúšky nepatria
-over( 'bez farmy nie je v ponuke hry, v zozname staníc je zamknutá', array( 0, 3, false, 'specialna' ), array( count( mytn_misie_cfg()['hlavne'] ), count( $F ), $F[0]['ok'], $F[0]['typ'] ) );
+over( 'bez farmy nie je v ponuke hry, v zozname staníc je zamknutá', array( 0, 9, false, 'specialna' ), array( count( mytn_misie_cfg()['hlavne'] ), count( $F ), $F[0]['ok'], $F[0]['typ'] ) );
 over( 'iná cena', true, str_contains( $P( array( 'cena' => 1 ) + $k ), 'Potvrď' ) );
 $r = $P( $k ); over( 'kúpa', array( 1, 0, 40000, 'hfarma1' ), array( $r['farmy'][0]['ja'] ?? $r, $r['farmy'][0]['zach'] ?? 9, $ma(), $r['misie'][0]['id'] ?? '' ) );
 over( 'druhá kúpa tej istej nič nestrhne', array( 'Na účte nemáš dosť peňazí.', 40000 ), array( $P( $k ), $ma() ) );
@@ -45,4 +45,31 @@ over( 'cudzia nezachránená farma nezarába', 0, $jazda( 2, 'hfarma1' )['farmy'
 $b = mytn_biznis( 1 ); over( 'Môj biznis: cena, zarobené a príjem dňa', array( 'farma', 60000, 1000, 1000 ), array( $b['maj'][0]['k'], $b['maj'][0]['plat'], $b['maj'][0]['zar'], end( $b['dni'] )[4] ) );
 $wpdb->query( 'DROP TABLE wp_mytn_farmy' ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 100000 WHERE user_id = 3' ); $r = $P( $k, 3 ); over( 'chýbajúca tabuľka sa pri kúpe vytvorí sama', 1, $r['farmy'][0]['ja'] ?? $r );
 $OPT['mytn_farmy_nast'] = array( 'zap' => 0 ); over( 'vypnutý predaj', true, str_contains( $P( $k ), 'vypnuté' ) );
+$OPT['mytn_farmy_nast'] = array();
+// ---- farmy pre dvoch: vodič 11 má farmu, veterinár je 12
+foreach ( array( 11, 12 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 1000000, xp = 0 WHERE user_id = $u" ); }
+$dvojica = function ( $rola = 'veterinar' ) { foreach ( array( 11 => 12, 12 => 11 ) as $a => $b ) { mytn_spol_uloz( $a, array( 's' => $b, 'vodic' => 11, 'rola' => $rola, 'od' => time() * 1000, 'cis' => 5, 'st' => array(), 'voz' => 0 ) ); } };
+$akt = function ( $u, $a, $i ) { $GLOBALS['UID'] = $u; $r = rest( array( 'akcia' => $a, 'i' => $i ) ); return is_wp_error( $r ) ? $r->m : (array) $r['spol']['kark'] + array( 'kar' => $r['spol']['kar'], 'n' => $r['spol']['karn'] ); };
+$zacni = function ( $id, $plan = 0 ) use ( $H, $men ) { $GLOBALS['UID'] = 11; $r = rest( array( 'akcia' => 'prijat', 'druh' => 'naklad', 'zac' => array_search( $H['hlavne'][ $id ]['zac'], $men, true ), 'ciel' => array_search( $H['hlavne'][ $id ]['ciel'], $men, true ), 'co' => 'kontajnery', 'vlastna' => $id, 'obt' => 'lahka', 'plan' => $plan ) ); return is_wp_error( $r ) ? $r->m : $r['id']; };
+$ciel = function ( $id, $misia, $nak = 0, $mes = 0 ) use ( $wpdb, $st, $men, $H ) { $GLOBALS['UID'] = 11; $c = $st[ array_search( $H['hlavne'][ $misia ]['ciel'], $men, true ) ]; $wpdb->query( "UPDATE wp_mytn_misie SET start = 1000, plan = " . ( ( time() - $mes * 60 ) * 1000 ) . " WHERE id = $id" ); $wpdb->replace( 'wp_mytn_hraci', array( 'user_id' => 11, 'rezim' => 'online', 'data' => json_encode( array( 'x' => $c[1] / 1e7, 'y' => $c[2] / 1e7, 'v' => 0, 'voz' => array( 'SGS' ) ) ), 'cas' => time() * 1000 ) ); $r = rest( array( 'akcia' => 'hotovo', 'id' => $id, 'nak' => $nak ) ); return is_wp_error( $r ) ? $r->m : $r; };
+over( 'stanice všetkých misií sú v sieti', array(), array_values( array_diff( array_merge( array_column( $H['hlavne'], 'zac' ), array_column( $H['hlavne'], 'ciel' ) ), $men ) ) );
+$P( array( 'akcia' => 'kup', 'farma' => 'topol', 'cena' => 90000 ), 11 ); $P( array( 'akcia' => 'kup', 'farma' => 'cer', 'cena' => 120000 ), 11 ); $P( array( 'akcia' => 'kup', 'farma' => 'topol', 'cena' => 90000 ), 12 );
+over( 'obe farmy kúpené', true, isset( mytn_far_moje( 11 )['topol'], mytn_far_moje( 11 )['cer'] ) );
+over( 'sám misiu nezačne', true, str_contains( $zacni( 'hfarma4' ), 'nemôžeš hrať sám' ) );
+$dvojica( 'vypravca' ); over( 'ani s výpravcom', true, str_contains( $zacni( 'hfarma4' ), 'nemôžeš hrať sám' ) );
+$dvojica(); $i4 = $zacni( 'hfarma4' ); over( 'vo dvojici áno, má dve úlohy', array( true, array( 'xfar41', 'xfar42' ) ), array( is_int( $i4 ), mytn_far_ulohy( array( 'vl' => 'hfarma4' ) ) ) );
+over( 'veterinár pred zastavením nič', 'Počkaj, kým vlak zastaví.', $akt( 12, 'karkrok', 0 ) ); over( 'vodič úlohu neurobí', 'Túto úlohu robí veterinár.', $akt( 11, 'karkrok', 0 ) );
+$akt( 11, 'karstoj', 0 ); over( 'po zastavení úlohu splní', array( 'xfar41', 'kar' => 1, 'n' => 2 ), $akt( 12, 'karkrok', 0 ) );
+$pr = $ma( 12 ); $r = $ciel( $i4, 'hfarma4' ); over( 'splnená, veterinár za polovicu úloh dostal štvrtinu, misia sa ráta obom', array( 1, 50, true, 1, 1, 0 ), array( $r['farma']['ma'] ?? $r, $r['spol']['podiel'] ?? 0, abs( $ma( 12 ) - $pr - $r['spol']['jeho'] ) < 2, (int) mytn_far_moje( 11 )['topol']->hotove, (int) mytn_far_moje( 12 )['topol']->hotove, $r['farma']['sam'] ) );
+$i5 = $zacni( 'hfarma5' ); over( 'pečate sú prvá zo štyroch úloh', array( 'pecat', 'xfar51', 'xfar52', 'xfar53' ), mytn_far_ulohy( array( 'vl' => 'hfarma5' ) ) );
+$r = $ciel( $i5, 'hfarma5' ); over( 'veterinár nič neurobil: misia sa neráta, odmena polovičná', array( 1, 1, 1 ), array( $r['farma']['sam'] ?? $r, $r['farma']['ma'], $r['farma']['pol'] ) );
+$i5 = $zacni( 'hfarma5' ); over( 'veterinár prišiel neskôr: staršie úlohy sa preskočia bez zásluhy', array( 2 => 'xfar52', 'kar' => 3, 'n' => 4 ), $akt( 11, 'karstoj', 2 ) ); $akt( 12, 'karkrok', 2 ); over( 'podiel je štvrtina', 0.25, mytn_karci_podiel( mytn_spol_meta( 11 ) ) ); $ciel( $i5, 'hfarma5' );
+$vsetko = function ( $m, $nak = 0, $mes = 0 ) use ( $zacni, $akt, $ciel ) { $id = $zacni( $m ); if ( ! is_int( $id ) ) { return $id; } foreach ( array_keys( mytn_far_ulohy( array( 'vl' => $m ) ) ) as $i ) { $akt( 11, 'karstoj', $i ); $akt( 12, 'karkrok', $i ); } return $ciel( $id, $m, $nak, $mes ); };
+$r = $vsetko( 'hfarma6' ); over( 'druhá farma je zachránená obom', array( 1, 100, true, true ), array( $r['farma']['zach'] ?? $r, $r['spol']['podiel'], mytn_far_moje( 11 )['topol']->zach > 0, mytn_far_moje( 12 )['topol']->zach > 0 ) );
+$t0 = time() * 1000; $i7 = $zacni( 'hfarma7', $t0 + 45 * 60000 + 60000 ); $pl = (int) $wpdb->get_var( "SELECT plan FROM wp_mytn_misie WHERE id = $i7" ) - $t0; over( 'tretia farma je na čas: 45 minút a odchod', true, abs( $pl - 46 * 60000 ) < 5000 );
+$i7 = $zacni( 'hfarma7', $t0 + 9e7 ); over( 'dlhší čas si hra nevypýta', true, abs( (int) $wpdb->get_var( "SELECT plan FROM wp_mytn_misie WHERE id = $i7" ) - $t0 - 48 * 60000 ) < 5000 );
+$a = $vsetko( 'hfarma7', 0, 2 ); over( 'po termíne je odmena polovičná, misia sa ráta', array( 1, 1, 1 ), array( $a['farma']['po'] ?? $a, $a['farma']['pol'], $a['farma']['ma'] ) );
+$b = $vsetko( 'hfarma7' ); over( 'opakovaná v termíne je štvrtina', array( 0, 0 ), array( $b['farma']['po'] ?? $b, $b['farma']['pol'] ) ); $vsetko( 'hfarma8' );
+$P( array( 'akcia' => 'kup', 'farma' => 'agat', 'cena' => 60000 ), 11 ); $wpdb->query( "UPDATE wp_mytn_farmy SET hotove = 7, zach = 5 WHERE user_id = 11 AND farma = 'agat'" ); $r = $vsetko( 'hfarma9' ); over( 'za všetky farmy 50 000 € a odznak, len raz', array( 50000, 1, true ), array( $r['farma']['dar'] ?? $r, (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_mytn_pohyby WHERE raz = 'farmy-vsetky-11'" ), in_array( 'farmar', mytn_profil( 11 )['odznaky'], true ) ) );
+$GLOBALS['UID'] = 1;
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

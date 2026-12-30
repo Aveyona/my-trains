@@ -1,6 +1,6 @@
 <?php
 // Vlastné depá hráčov na serveri: kúpa, stavanie, zľava na opravy, denný príjem a predaj. php tools/skusky/pozemky.php
-require __DIR__ . '/server-zaklad.php';
+require __DIR__ . '/server-zaklad.php'; if ( ! function_exists( 'mytn_znacky' ) ) { function mytn_znacky() { return array(); } function mytn_znacky_len_moje( $u, $d ) { return $d; } }
 $wpdb->query( 'CREATE UNIQUE INDEX u1 ON wp_mytn_pozemky (poz)' );
 $wpdb->query( 'CREATE UNIQUE INDEX u2 ON wp_mytn_pozemky (user_id, druh)' );
 if ( ! function_exists( 'user_can' ) ) { function user_can() { return false; } }

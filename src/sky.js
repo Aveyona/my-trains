@@ -5,6 +5,7 @@ import { lenivo } from './lenive.js';
 import { POC } from './rocne.js';
 import { TMA } from './tma.js';
 import { Hmla } from './hmla.js';
+import { Oblaky, PAN, TIEN_OBL } from './oblaky.js';
 import { smer, dni, hviezdnyCas, mesiac, slnko, HVIEZDY } from './nebo.js';
 
 const C = (h) => new THREE.Color(h);
@@ -29,12 +30,13 @@ export const BLESK = 2.6;
 export class Sky {
   constructor(renderer, scene) {
     this.scene = scene; this.renderer = renderer;
-    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 }, zor: { value: 0 }, zs: { value: new THREE.Vector2(0, 1) }, uVo: { value: new THREE.Vector2() }, uSl: { value: new THREE.Vector3(0, 1, 0) }, uMe: { value: new THREE.Vector3(0, -1, 0) }, uMf: { value: 0 }, uHv: { value: new THREE.Matrix3() }, uL: POC.uLesk }; this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
+    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 }, zor: { value: 0 }, zs: { value: new THREE.Vector2(0, 1) }, uVo: { value: new THREE.Vector2() }, uSl: { value: new THREE.Vector3(0, 1, 0) }, uMe: { value: new THREE.Vector3(0, -1, 0) }, uMf: { value: 0 }, uHv: { value: new THREE.Matrix3() }, uL: POC.uLesk }; this.oblaky = new Oblaky(renderer); Object.assign(this.u, this.oblaky.u); this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
     const mat = new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma,zor,uMf,uL; uniform vec2 zs,uVo; uniform vec3 uSl,uMe; uniform mat3 uHv;
+      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma,zor,uMf,uL; uniform vec2 zs,uVo; uniform vec3 uSl,uMe; uniform mat3 uHv; uniform float uPz;
       ${OBLAKY}
+      ${PAN}
       // hviezdy v mriežke na kocke okolo hráča, otáčajú sa s oblohou; Mliečna cesta je pás hustejších a slabších
       vec3 hviezdy(vec3 v){ vec3 e=uHv*v, a=abs(e); float m=max(a.x,max(a.y,a.z)); vec2 q=(a.x==m?e.yz/e.x+vec2(e.x>0.0?0.0:7.0,0.0):a.y==m?e.xz/e.y+vec2(e.y>0.0?14.0:21.0,3.0):e.xy/e.z+vec2(e.z>0.0?28.0:35.0,6.0))*52.0;
         float mc=dot(e,vec3(-0.868,-0.198,0.456)), pas=exp(-mc*mc*22.0), o=n(e.xy*5.0+e.z*4.0)*0.6+n(e.yz*11.0+e.x*9.0)*0.4; vec2 c=floor(q), p=fract(q)-0.5; float r=h(c), j=h(c+37.7);
@@ -61,6 +63,17 @@ export class Sky {
           if(uL>0.5&&sivo<0.9){ // vysoké riasy: jemné vlákna nad kopovitými oblakmi
             vec2 z=v.xz/(v.y+0.30)*0.85-uVo*0.35, zk=vec2(n(z*0.9+3.0),n(z*0.9+11.0))-0.5; z+=zk*1.5; float ri=fbm(vec2(z.x*0.8+z.y*0.6,(z.y*0.8-z.x*0.6)*2.3)*1.5), rk=smoothstep(0.44,0.92,ri*0.75+n(z*0.7+5.0)*0.42)*(0.10+0.42*cloud)*zak*smoothstep(0.02,0.28,v.y);
             vec3 rc=mix(mix(hor,sunC,0.55)*1.05+sunC*pow(s,24.0)*0.5,(hor*0.5+vec3(0.10,0.12,0.18)*uMf*0.6)*1.0,night); if(zor>0.01) rc=mix(rc,zf*1.25,zor*0.8); c=mix(c,rc,rk); }
+          if(uPz>0.5){ // priestorové oblaky (oblaky.js)
+            vec4 o=pan(v); float K=o.a, pr=clamp(o.b/max(K,0.02),0.0,1.0), dn=1.0-night, si=sivo*sivo, op=smoothstep(0.015,mix(0.15,0.06,sivo),v.y); // farby sa rátajú rovno s krytím, preto okraje nemajú lem
+            vec3 ob=mix(hor,zen,0.30), sl=mix(sunC,vec3(dot(sunC,vec3(0.33))),0.25)*dn; if(zor>0.01) sl=mix(sl,zf*(0.55+1.0*zg),zor*0.85);
+            vec3 cc=ob*(0.24*K+0.42*o.g)*mix(vec3(1.0),vec3(0.86,0.93,1.04),zak)*mix(1.0,0.10,night)+sl*o.r*zak*(0.74+1.5*pow(s,5.0)*pr)+hor*o.b*0.30*(0.4+0.6*sivo)*mix(1.0,0.10,night);
+            cc+=sunC*dn*zak*(pow(s,40.0)*0.7+pow(s,400.0)*2.0)*o.b*pr*(1.0-K*0.85);
+            if(night>0.2){ // mesiac osvetľuje oblaky a cez ne presvitá rozmazane: cez tenké silno, cez husté slabšie
+              float ml=max(dot(v,uMe),0.0), mf=uMf*uMf*night*smoothstep(-0.02,0.06,uMe.y); vec3 mc=mix(vec3(0.95,0.72,0.50),vec3(0.66,0.74,0.92),smoothstep(0.03,0.30,uMe.y));
+              cc+=vec3(0.50,0.60,0.88)*uMf*night*step(0.0,uMe.y)*0.075*o.r*zak+mc*mf*(1.0-tma)*(pow(ml,6000.0)*0.9*pr*pr+pow(ml,1500.0)*0.42*pr+pow(ml,160.0)*0.12*(0.35+0.65*pr)+pow(ml,18.0)*0.035)*mix(K,1.0,si)*mix(1.0,0.55,sivo); }
+            cc+=hor*(0.52+0.1*sivo)*mix(1.0,0.22,night)*(1.0-K)*si; cc*=mix(vec3(1.0),vec3(0.30,0.33,0.38)*(0.6+0.9*pr),tma*0.9);
+            float KK=mix(K,1.0,si), hz=smoothstep(0.012,0.05,v.y); c=mix(c,c*(1.0-KK)+mix(c*KK,cc,0.30+0.70*op),hz);
+          } else {
           vec2 q=obl(v);
           float f=fbm(q+fbm(q*0.7)*0.6), k=kryt(f);
           float f2=fbm(q+sun.xz*0.12+fbm(q*0.7)*0.6);
@@ -69,7 +82,7 @@ export class Sky {
           if(uL>0.5){ cc*=mix(1.0,0.80+0.32*smoothstep(0.75,0.2,k),1.0-sivo); cc+=sunC*(1.0-night)*zak*(pow(s,18.0)*0.35+pow(s,160.0)*1.1)*(1.0-k)*k*2.6; // hrubý stred tmavší, okraj pri slnku žiari
             if(night>0.2){ float ml=max(dot(v,uMe),0.0); cc+=vec3(0.50,0.60,0.88)*uMf*night*step(0.0,uMe.y)*(0.020*lit+(pow(ml,26.0)*0.10+pow(ml,300.0)*0.4)*(1.0-0.8*k)*zak); } }
           if(zor>0.01){ float zl=clamp(0.35+(f-f2)*3.2+zg*0.35,0.0,1.0); cc=mix(cc,mix(vec3(0.20,0.13,0.20)+zf*0.10,zf*(0.62+0.75*zg),zl),zor*(0.55+0.4*zg)); cc+=vec3(1.0,0.42,0.12)*zor*pow(s,10.0)*(1.0-k)*0.7; } // spodok oblakov svieti od slnka, okraje najviac
-          c=mix(c,cc,min(1.0,k+sivo)*smoothstep(0.015,mix(0.16,0.06,sivo),v.y)*mix(0.92,1.0,sivo));
+          c=mix(c,cc,min(1.0,k+sivo)*smoothstep(0.015,mix(0.16,0.06,sivo),v.y)*mix(0.92,1.0,sivo)); }
         }
         if(blesk.w>0.001) c+=vec3(0.62,0.70,0.95)*blesk.w*(0.16+1.1*pow(max(0.0,dot(normalize(v),blesk.xyz)),9.0))*smoothstep(-0.05,0.1,v.y);
         if(uL<0.5&&night>0.3){ vec2 g=v.xz/(v.y+0.4)*220.0; float st=step(0.9975,h(floor(g)))*smoothstep(0.5,0.0,length(fract(g)-0.5)); c+=vec3(st)*night*(1.0-sivo)*smoothstep(0.05,0.3,v.y)*0.8; }
@@ -83,8 +96,9 @@ export class Sky {
     // súhvezdia: najjasnejšie skutočné hviezdy na svojich miestach
     { const g = new THREE.BufferGeometry(), a = new Float32Array(HVIEZDY.length * 3), b = new Float32Array(HVIEZDY.length * 2); HVIEZDY.forEach(([ra, dec, m, f], i) => { const x = ra * Math.PI / 12, y = dec * Math.PI / 180; a.set([Math.cos(y) * Math.cos(x), Math.cos(y) * Math.sin(x), Math.sin(y)], 3 * i); b.set([10 ** (-0.16 * m), f], 2 * i); }); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.setAttribute('jf', new THREE.BufferAttribute(b, 2));
       this.hv = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { ...this.u, uPx: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, fog: false, blending: THREE.AdditiveBlending,
-        vertexShader: `attribute vec2 jf; uniform mat3 uHv; uniform float t,night,cloud,sivo,uMf,uPx; uniform vec2 uVo; varying vec3 vF; ${OBLAKY}
-        void main(){ vec3 v=position*uHv; float k=0.0; if(v.y>0.015){ vec2 q=obl(v); k=kryt(fbm(q+fbm(q*0.7)*0.6)); } float j=jf.x*(0.85+0.15*sin(t*6.0+position.x*90.0)); vF=mix(vec3(0.78,0.88,1.15),vec3(1.2,0.82,0.55),jf.y)*j*1.5*smoothstep(0.35,0.9,night)*(1.0-sivo)*(1.0-k)*smoothstep(-0.01,0.2,v.y)*(1.0-0.2*uMf);
+        vertexShader: `attribute vec2 jf; uniform mat3 uHv; uniform float t,night,cloud,sivo,uMf,uPx; uniform vec2 uVo; uniform float uPz; varying vec3 vF; ${OBLAKY}
+${PAN}
+        void main(){ vec3 v=position*uHv; float k=0.0; if(v.y>0.015){ vec2 q=obl(v); k=uPz>0.5?pan(v).a:kryt(fbm(q+fbm(q*0.7)*0.6)); } float j=jf.x*(0.85+0.15*sin(t*6.0+position.x*90.0)); vF=mix(vec3(0.78,0.88,1.15),vec3(1.2,0.82,0.55),jf.y)*j*1.5*smoothstep(0.35,0.9,night)*(1.0-sivo)*(1.0-k)*smoothstep(-0.01,0.2,v.y)*(1.0-0.2*uMf);
           vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(v,1.0); gl_Position=dot(vF,vec3(1.0))>0.01?p.xyww:vec4(2.0,2.0,2.0,1.0); gl_PointSize=uPx*(1.7+1.5*jf.x); }`,
         fragmentShader: `varying vec3 vF; void main(){ float d=length(gl_PointCoord-0.5)*2.0; gl_FragColor=vec4(vF*(smoothstep(0.55,0.1,d)+0.12*smoothstep(1.0,0.0,d)),1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); this.hv.frustumCulled = false; this.hv.renderOrder = -999; scene.add(this.hv); }
     this.hmla = new Hmla(0xbcd3e6); scene.fog = this.hmla.f;
@@ -118,7 +132,7 @@ export class Sky {
     if (E < -5) { if (mes > 0.03) this.dir.set(mv.x, Math.max(mv.y, 0.14), mv.z); else this.dir.set(-0.35, 0.8, 0.45); } /* v noci svieti mesiac, bez neho slabé svetlo hviezd zhora */ this.dir.normalize(); const noc = THREE.MathUtils.smoothstep(-E, 5, 8), prech = E < 0 ? 0.25 + 0.75 * THREE.MathUtils.smoothstep(Math.abs(E + 5), 0, 1.6) : 1;
     U.sunC.value.multiplyScalar(1 - noc * (1 - (0.12 + 0.88 * mes))); U.sun.value.copy(this.dir); POC.uMc.value.copy(U.sunC.value).multiplyScalar(Math.max(0, 1 - 1.06 * s));
     this.night = this.u.night.value = Math.min(1, Math.max(0, (2 - E) / 8));
-    this.sun.color.lerpColors(a[3], b[3], k); this.sun.intensity = (a[4] + (b[4] - a[4]) * k) * (1 - 0.92 * s) * prech * (1 + noc * (0.75 + 2.9 * mes - 1)); this.tiene.sila = (1 - THREE.MathUtils.smoothstep(s, 0.45, 0.85)) * Math.max(1 - THREE.MathUtils.smoothstep(-E, 0.5, 4), noc * THREE.MathUtils.smoothstep(mes, 0.04, 0.3)); this.tiene.mesiac = E < -4; // pod mrakom tiene slabnú; po západe slnka a v noci bez mesiaca nie sú žiadne, vtedy sa ani nekreslia
+    this.sun.color.lerpColors(a[3], b[3], k); this.sila = this.sun.intensity = (a[4] + (b[4] - a[4]) * k) * (1 - 0.92 * s) * prech * (1 + noc * (0.75 + 2.9 * mes - 1)); this.tiene.sila = (1 - THREE.MathUtils.smoothstep(s, 0.45, 0.85)) * Math.max(1 - THREE.MathUtils.smoothstep(-E, 0.5, 4), noc * THREE.MathUtils.smoothstep(mes, 0.04, 0.3)); this.tiene.mesiac = E < -4; // pod mrakom tiene slabnú; po západe slnka a v noci bez mesiaca nie sú žiadne, vtedy sa ani nekreslia
     this.hemi.color.lerpColors(this.u.zen.value, this.u.hor.value, 0.6).lerp(this._n || (this._n = new THREE.Color(0x414b66)), this.night * 0.55); this.hemi.intensity = (a[5] + (b[5] - a[5]) * k) * 1.25 * (1 + 0.8 * s + Math.max(0, 1 - Math.abs(E - 13) / 20) * 0.75 + this.night * (1.5 + this.biela * 1.4)) * (1 - 0.15 * this.tma) + BLESK * this.blesk; this.hemi.groundColor.setHex(0x5a6a35).lerp(this._w || (this._w = new THREE.Color(0xaab4c4)), this.biela);
     this.scene.fog.color.copy(this.u.hor.value).lerp(this.u.zen.value, 0.22);
     this.envGround.material.color.setHex(0x4a5a2a).lerp(this._w, this.biela * 0.8).multiplyScalar(0.12 + 0.88 * (1 - this.night));
@@ -131,7 +145,7 @@ export class Sky {
   }
 
   update(cam, dt, vonku = true) { POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (!dt) this.hmla.krok(cam.position, { vis: this.vis, E: this.E ?? 30, h: this.hour ?? 12, den: this.den, sivo: this.sivo, prsi: POC.uPrsi.value, mokro: POC.uMok.value, efekt: POC.uLesk.value > 0.5 }); if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
-    this.u.t.value += dt; if (dt) { const w = this.vietor; this.u.uVo.value.x += dt * (w ? w.x : -2) * 0.0022; this.u.uVo.value.y += dt * (w ? w.y : -0.8) * 0.0022; } if (!dt) { this.hv.visible = this.night > 0.35 && this.sivo < 0.95 && POC.uLesk.value > 0.5; this.hv.material.uniforms.uPx.value = Math.max(1, this.renderer.domElement.height / 760) * Math.min(2, 50 / (cam.fov || 50)); } if (this.znova && !--this.znova) this.obloha();
+    this.u.t.value += dt; if (dt) { const w = this.vietor; this.u.uVo.value.x += dt * (w ? w.x : -2) * 0.0022; this.u.uVo.value.y += dt * (w ? w.y : -0.8) * 0.0022; this.oblaky.posun(dt, (w ? w.x : -2) * 2, (w ? w.y : -0.8) * 2); } else { this.oblaky.krok(cam, this); this.sun.intensity = this.sila * TIEN_OBL.uObK.value; if (this.oblaky.novy) { this.oblaky.novy = false; if (this.oblaky.skok) this.znova = 1; } } /* oblak pred slnkom zoslabí svetlo pri hráčovi */ if (!dt) { this.hv.visible = this.night > 0.35 && this.sivo < 0.95 && POC.uLesk.value > 0.5; this.hv.material.uniforms.uPx.value = Math.max(1, this.renderer.domElement.height / 760) * Math.min(2, 50 / (cam.fov || 50)); } if (this.znova && !--this.znova) this.obloha();
     this.sun.target.position.copy(cam.position); this.sun.position.copy(this.dir).multiplyScalar(350).add(cam.position); this.tiene.krok(cam, this.dir, vonku);
   }
 }

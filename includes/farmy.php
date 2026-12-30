@@ -3,21 +3,25 @@
  * My Trains: farmy proti nákaze. Hráč si kúpi farmu pri trati (tú istú môže mať každý) a tá mu odomkne tri misie, ktoré idú za sebou. Po tretej je farma natrvalo zachránená a zarába.
  * Tabuľka mytn_farmy: jeden riadok na hráča a farmu. Stĺpec hotove má jeden bit na misiu, zach = čas záchrany, zar = zarobené príjmom, prijem = deň poslednej výplaty.
  * Misie sú v data/misie-farmy.json a do nastavenia sa pridajú raz. Prvá farma nemá časový limit, preto sa v jej misiách meškanie neráta.
+ * Druhá a tretia farma sa hrajú len vo dvojici: majiteľ farmy vedie vlak a druhý hráč je veterinár (includes/spolocne.php, úlohy veterinára prijíma includes/karci.php). Tretia farma má misie na čas.
  * Nákaza 0 až 100 (počíta ju src/farmy-misia.js): pod 50 plná odmena, 50 až 99 polovica, pri 100 sa misia nepodarila.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Farmy: n názov, st stanica, lo a la stred budov, cena, prijem € za deň po záchrane, hraci = najmenej hráčov, m = misie po poradí, cas 1 = misie na čas. */
+/** Farmy: n názov, st stanica, lo a la stred budov, cena, prijem € za deň po záchrane, hraci = najmenej hráčov, m = misie po poradí, cas = limity misií v minútach (rovnaké sú v src/farmy-misia.js) alebo 0, pred = čo má veterinár urobiť ešte pred odchodom. */
 const MYTN_FARMY = array(
 	'agat' => array( 'n' => 'Agátový dvor', 'st' => 'Zemianska Olča', 'lo' => 17.85344, 'la' => 47.80661, 'cena' => 60000, 'prijem' => 1000, 'hraci' => 1, 'cas' => 0, 'm' => array( 'hfarma1', 'hfarma2', 'hfarma3' ) ),
+	'topol' => array( 'n' => 'Topoľový majer', 'st' => 'Čata', 'lo' => 18.64685, 'la' => 47.95268, 'cena' => 90000, 'prijem' => 1500, 'hraci' => 2, 'cas' => 0, 'm' => array( 'hfarma4', 'hfarma5', 'hfarma6' ), 'pred' => array( 'hfarma5' => 'pecat', 'hfarma6' => 'pecat' ) ),
+	'cer' => array( 'n' => 'Cerový dvor', 'st' => 'Hajnáčka', 'lo' => 19.93, 'la' => 48.236, 'cena' => 120000, 'prijem' => 2000, 'hraci' => 2, 'cas' => array( 'hfarma7' => 45, 'hfarma8' => 80, 'hfarma9' => 155 ), 'm' => array( 'hfarma7', 'hfarma8', 'hfarma9' ), 'pred' => array( 'hfarma8' => 'vzorky', 'hfarma9' => 'stado' ) ),
 );
-const MYTN_FAR_MISIE_VER = 1; // zvýšiť, keď do data/misie-farmy.json pribudnú misie
+const MYTN_FAR_MISIE_VER = 2; // zvýšiť, keď do data/misie-farmy.json pribudnú misie
 
 /** spoločné číselné nastavenia: kľúč => názov, najmenej, najviac, základ */
 const MYTN_FAR_CISLA = array(
 	'opak' => array( 'Odmena za opakovanú misiu (%)', 0, 100, 25 ),
+	'vsetky' => array( 'Jednorazová odmena za záchranu všetkých fariem (€)', 0, 10000000, 50000 ),
 );
 
 function mytn_far_tab() {
@@ -84,13 +88,18 @@ function mytn_far_misia( $id ) {
 
 /** Pridá misie do nastavenia raz; čo správca neskôr zmení alebo zmaže, ostane podľa neho. */
 add_action( 'init', function () {
-	if ( (int) get_option( 'mytn_farmy_misie', 0 ) >= MYTN_FAR_MISIE_VER ) {
+	$bola = (int) get_option( 'mytn_farmy_misie', 0 );
+	if ( $bola >= MYTN_FAR_MISIE_VER ) {
 		return;
 	}
 	update_option( 'mytn_farmy_misie', MYTN_FAR_MISIE_VER );
 	$z = json_decode( (string) file_get_contents( MYTN_DIR . 'data/misie-farmy.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	if ( is_array( $z ) ) {
-		$z            = mytn_misie_clean( $z );
+		$z = mytn_misie_clean( $z );
+		if ( $bola ) { // misie prvej farmy už boli pridané, čo z nich správca zmazal, sa nevráti
+			$z['hlavne'] = array_diff_key( $z['hlavne'], array_flip( MYTN_FARMY['agat']['m'] ) );
+			$z['bocne']  = array_filter( $z['bocne'], fn( $k ) => ! preg_match( '/^xfar[123]/', $k ), ARRAY_FILTER_USE_KEY );
+		}
 		$o            = mytn_misie_moje();
 		$o['hlavne'] += $z['hlavne'];
 		$o['bocne']  += $z['bocne'];
@@ -137,13 +146,17 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 } );
 
 /** Pri dokončení: misia farmy s nákazou ( f, i, nak, k = podiel odmeny, cas ) alebo null, keď misia k farme nepatrí. */
-function mytn_far_ciel( $dat, $in ) {
+function mytn_far_ciel( $dat, $in, $uid = 0, $mes = 0, $now = 0 ) {
 	$m = is_array( $dat ) ? mytn_far_misia( $dat['vl'] ?? '' ) : null;
 	if ( ! $m ) {
 		return null;
 	}
 	$n = isset( $in['nak'] ) ? mytn_cele( $in['nak'], 0, 100, 0 ) : 50; // hra, ktorá nákazu nepošle, dostane polovicu
-	return array( 'f' => $m[0], 'i' => $m[1], 'nak' => $n, 'k' => $n < 50 ? 1 : ( $n < 100 ? 0.5 : 0 ), 'cas' => MYTN_FARMY[ $m[0] ]['cas'] );
+	$q   = MYTN_FARMY[ $m[0] ];
+	$po  = $q['cas'] && $mes > 0 ? 1 : 0; // po termíne
+	$vet = $q['hraci'] > 1 ? mytn_far_veterinar( $uid, $now ) : 0;
+	$sam = $q['hraci'] > 1 && ! ( $vet && mytn_karci_podiel( mytn_spol_meta( $uid ) ) > 0 ) ? 1 : 0; // veterinár odišiel alebo nič neurobil
+	return array( 'f' => $m[0], 'i' => $m[1], 'nak' => $n, 'k' => $n < 50 && ! $po && ! $sam ? 1 : ( $n < 100 ? 0.5 : 0 ), 'cas' => $q['cas'] ? 1 : 0, 'po' => $po, 'sam' => $sam, 'vet' => $vet );
 }
 
 /** Zapíše splnenú misiu; po poslednej farmu zachráni. Vráti údaje na kartu. Volá sa po pripísaní odmeny. */
@@ -151,16 +164,54 @@ function mytn_far_hotova( $uid, $c ) {
 	global $wpdb;
 	$q   = MYTN_FARMY[ $c['f'] ];
 	$t   = mytn_far_tab();
+	$dar = 0;
 	$vse = ( 1 << count( $q['m'] ) ) - 1;
-	$wpdb->query( $wpdb->prepare( "UPDATE $t SET hotove = hotove | %d WHERE user_id = %d AND farma = %s", 1 << $c['i'], $uid, $c['f'] ) ); // phpcs:ignore WordPress.DB
+	if ( ! $c['sam'] ) { // misiu pre dvoch, ktorú hráč dokončil sám, farma neráta
+		$wpdb->query( $wpdb->prepare( "UPDATE $t SET hotove = hotove | %d WHERE user_id = %d AND farma = %s", 1 << $c['i'], $uid, $c['f'] ) ); // phpcs:ignore WordPress.DB
+	}
 	$zach = 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET zach = %d WHERE user_id = %d AND farma = %s AND zach = 0 AND hotove = %d", time(), $uid, $c['f'], $vse ) ); // phpcs:ignore WordPress.DB
+	if ( $zach && count( array_filter( mytn_far_moje( $uid ), fn( $x ) => $x->zach ) ) === count( MYTN_FARMY ) && mytn_na_ucet( $uid, mytn_far_nast()['vsetky'], 'farma', 'Záchrana všetkých fariem', 'farmy-vsetky-' . $uid ) ) {
+		$dar = mytn_far_nast()['vsetky'];
+		mytn_pripis( $uid, 0, 0, 0, false, 'farmar', false ); // odznak na Karte rušňovodiča
+	}
 	$r    = mytn_far_moje( $uid )[ $c['f'] ] ?? null;
 	$h    = $r ? (int) $r->hotove : 0;
 	$ma   = 0;
 	foreach ( $q['m'] as $i => $x ) {
 		$ma += $h >> $i & 1;
 	}
-	return array( 'n' => $q['n'], 'nak' => $c['nak'], 'pol' => $c['k'] < 1 ? 1 : 0, 'ma' => $ma, 'z' => count( $q['m'] ), 'zach' => $zach ? 1 : 0, 'prijem' => mytn_far_nast()[ 'prijem_' . $c['f'] ], 'cas' => $c['cas'], 'misie' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ), 'farmy' => mytn_far_hra( $uid ) );
+	return array( 'n' => $q['n'], 'nak' => $c['nak'], 'pol' => $c['k'] < 1 ? 1 : 0, 'po' => $c['po'], 'sam' => $c['sam'], 'dar' => $dar, 'ma' => $ma, 'z' => count( $q['m'] ), 'zach' => $zach ? 1 : 0, 'prijem' => mytn_far_nast()[ 'prijem_' . $c['f'] ], 'cas' => $c['cas'], 'misie' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ), 'farmy' => mytn_far_hra( $uid ) );
+}
+
+/** Číslo hráča, ktorý ide s vodičom $uid ako veterinár, inak 0. */
+function mytn_far_veterinar( $uid, $now ) {
+	$d = mytn_spol( $uid, $now );
+	return $d && 'veterinar' === $d['rola'] && $d['vodic'] === $uid ? (int) $d['s'] : 0;
+}
+
+/** Misie fariem, ktoré sa hrajú vo dvojici s veterinárom. */
+function mytn_far_dvaja() {
+	return array_merge( ...array_values( array_map( fn( $f ) => $f['hraci'] > 1 ? $f['m'] : array(), MYTN_FARMY ) ) );
+}
+
+/** Úlohy veterinára v misii po poradí: čo treba pred odchodom a potom kroky misie. */
+function mytn_far_ulohy( $dat ) {
+	$m = mytn_far_misia( $dat['vl'] ?? '' );
+	$p = $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 ? MYTN_FARMY[ $m[0] ]['pred'][ $dat['vl'] ] ?? '' : null;
+	return null === $p ? array() : array_merge( $p ? array( $p ) : array(), array_values( mytn_misia_kroky( $dat ) ) );
+}
+
+/** Prečo sa misia teraz nedá začať: misie pre dvoch potrebujú veterinára. Do ponuky misií táto podmienka nepatrí, tam sa misia ukáže vždy. */
+function mytn_far_prijat( $uid, $id, $now ) {
+	$m = mytn_far_misia( $id );
+	return $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 && ! mytn_far_veterinar( $uid, $now ) ? 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako veterinára: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape vlakov. Keď pozvánku prijme, spusti misiu znova.' : '';
+}
+
+/** Termín misie na čas v ms; ostatné misie si nechajú svoj $plan. Navyše sú 3 minúty na odchod zo stanice, ich hodiny ukazuje aj hra. */
+function mytn_far_plan( $id, $chce, $now, $plan ) {
+	$m = mytn_far_misia( $id );
+	$l = $m ? ( MYTN_FARMY[ $m[0] ]['cas'][ $id ] ?? 0 ) * 60000 : 0;
+	return $l ? max( $now + $l, min( $now + $l + 180000, (int) $chce ) ) : $plan;
 }
 
 /** Denný príjem zo zachránených fariem, raz za deň po dokončenej jazde. Vráti pripísanú sumu. */
@@ -197,12 +248,12 @@ function mytn_far_stav( $uid ) {
 		$m   = array();
 		foreach ( $q['m'] as $i => $id ) {
 			if ( isset( $H[ $id ] ) ) {
-				$m[] = array( 'n' => $H[ $id ]['nazov'], 'zac' => $H[ $id ]['zac'], 'ciel' => $H[ $id ]['ciel'], 'eur' => (int) $H[ $id ]['eur'], 'ok' => $r ? (int) $r->hotove >> $i & 1 : 0 );
+				$m[] = array( 'n' => $H[ $id ]['nazov'], 'zac' => $H[ $id ]['zac'], 'ciel' => $H[ $id ]['ciel'], 'eur' => (int) $H[ $id ]['eur'], 'min' => $q['cas'][ $id ] ?? 0, 'ok' => $r ? (int) $r->hotove >> $i & 1 : 0 );
 			}
 		}
-		$o[] = array( 'id' => $f, 'n' => $q['n'], 'st' => $q['st'], 'lo' => $q['lo'], 'la' => $q['la'], 'hraci' => $q['hraci'], 'cena' => $n[ 'cena_' . $f ], 'prijem' => $n[ 'prijem_' . $f ], 'ja' => $r ? 1 : 0, 'zach' => $r && $r->zach ? 1 : 0, 'zar' => $r ? (int) $r->zar : 0, 'm' => $m );
+		$o[] = array( 'id' => $f, 'n' => $q['n'], 'st' => $q['st'], 'lo' => $q['lo'], 'la' => $q['la'], 'hraci' => $q['hraci'], 'cena' => $n[ 'cena_' . $f ], 'prijem' => $n[ 'prijem_' . $f ], 'cas' => $q['cas'] ? 1 : 0, 'ja' => $r ? 1 : 0, 'zach' => $r && $r->zach ? 1 : 0, 'zar' => $r ? (int) $r->zar : 0, 'm' => $m );
 	}
-	return array( 'farmy' => $o, 'zap' => $n['zap'], 'opak' => $n['opak'] );
+	return array( 'farmy' => $o, 'zap' => $n['zap'], 'opak' => $n['opak'], 'vsetky' => $n['vsetky'] );
 }
 
 function mytn_far_rest( WP_REST_Request $q ) {
@@ -276,7 +327,7 @@ function mytn_admin_farmy() {
 	$n = mytn_far_nast();
 	?>
 		<h2>Farmy</h2>
-		<p>Kúpa farmy odomkne jej misie proti nákaze. Po splnení všetkých troch je farma zachránená a zarába v deň, keď hráč dokončí jazdu. Odmeny misií sa menia na stránke Misie.</p>
+		<p>Kúpa farmy odomkne jej misie proti nákaze. Druhú a tretiu farmu hrajú dvaja: majiteľ vedie vlak a druhý je veterinár. Po splnení všetkých troch misií je farma zachránená a zarába v deň, keď hráč dokončí jazdu. Odmeny misií sa menia na stránke Misie.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="mytn_far_nast">
 			<?php wp_nonce_field( 'mytn_far_nast' ); ?>
