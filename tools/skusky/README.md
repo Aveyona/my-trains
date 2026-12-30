@@ -63,6 +63,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `sklony.py von.json lat,lon …`: mosty strmšie ako 12 % a prudké cesty do 60 m od mostov.
 
 - `rusen.mjs`: obrázky rušňa v depe zvonku a z kabíny, krátky rozbeh a brzdenie (`node tools/skusky/rusen.mjs 730 x jazda`), meranie stieračov.
+- `vlak-obrazky.mjs`: rušeň s celou súpravou na trati zvonku, pri parnom vypíše aj stav kotla. `node tools/skusky/vlak-obrazky.mjs 3202 hurban /tmp/obr "x,y,z,tx,ty,tz;…" [hodina]`
 - `kresby.mjs /tmp/kr maskac,hory 754 BDS,EAS`: kresby cez celé vozidlo v depe, na celom vlaku aj na zjednodušenom vlaku v diaľke.
 - `spina.mjs /tmp/sp 183 EAS,BDS 0-0,50-30,100-100`: špina a hrdza v depe podľa opotrebenia (čistota-náter v percentách). KRESBA=hory skúša vozidlá s kresbou, CAS=1 porovná čas snímky.
 - `depo-cas.mjs [priečinok hry] [hned]`: ako dlho sa otvára depo z menu, najdlhšie zaseknutie a čo píše pásik. V cloude bez grafickej karty je aj samotné kreslenie pomalé, porovnávať len verzie medzi sebou.

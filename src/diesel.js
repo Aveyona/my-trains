@@ -6,7 +6,7 @@ export class Diesel {
   /** scene = svet, S = stav jazdy */
   constructor(scene, S) {
     this.S = S; this.ot = 0; this.olejt = 38; this.voda = 45; this.olej = 0; this.palivo = 0.92; this.cas = 0; this.v = new THREE.Vector3();
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(255,255,255,.9)'); q.addColorStop(0.5, 'rgba(255,255,255,.35)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); this.pd = new ParaDym(scene, S, t);
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(255,255,255,.9)'); q.addColorStop(0.5, 'rgba(255,255,255,.35)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); this.pd = new ParaDym(scene, S);
     this.D = Array.from({ length: 30 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: 0x3a3836, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; scene.add(s); return { s, t: 9, T: 1, v: new THREE.Vector3(), k: 0 }; });
   }
   get stav() { return { ot: this.ot, olej: this.olej, olejt: this.olejt, voda: this.voda, palivo: this.palivo }; }

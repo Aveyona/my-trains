@@ -20,7 +20,7 @@ const g = await b.newPage({ viewport: { width: 480, height: 480 } }), chyby = []
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 }); await g.evaluate(() => { window.requestAnimationFrame = () => 0; });
 const vs = await g.evaluate(() => MYTN.RUSNE.map((r) => r.id)), Z = ids === 'vsetky' ? vs : ids.split(','); let zle = 0;
 for (const id of Z) {
-  await g.evaluate((id) => { MYTN.S.run = false; const a = document.querySelector('[data-m=rusen]'); a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); }, id); await g.waitForFunction('MYTN.S.ready', null, { timeout: 60000, polling: 100 });
+  await g.evaluate((id) => { MYTN.S.run = false; const a = document.querySelector('[data-m=rusen]'); if (![...a.options].some((o) => o.value === id)) a.add(new Option(id, id)); /* aj vozidlá, ktoré sa dajú len získať */ a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); }, id); await g.waitForFunction('MYTN.S.ready', null, { timeout: 60000, polling: 100 });
   const v = await g.evaluate(async ([id, obr, fovv, W, prv]) => {
     const M = MYTN; if (!M.S.run) document.querySelector('[data-m=go]').click(); await new Promise((r) => setTimeout(r, 30)); const S = M.S, c = M.cab, C = M.cabCam, st = M.start, m = M.RUSNE.find((r) => r.id === id), P = [], O = document.createElement('canvas'), K = prv ? [{ nazov: prv, prvok: prv, druh: 'len' }] : m.start || []; S.view = 0; S.run = true;
     if (M.depo.h.model().id !== id) return { P: ['rušeň sa nevymenil'] }; O.width = W * K.length || 1; O.height = W; const o = O.getContext('2d'), v3 = M.stierace.T.Vector3, al = (q) => (q === 'mikro' || q === 'telefon' ? 'vysiel' : q);

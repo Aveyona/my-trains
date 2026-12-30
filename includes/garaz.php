@@ -15,7 +15,7 @@ const MYTN_VYKUP       = 0.7;
 /** Vozidlá, ktoré sa v obchode ukážu, až keď je v sieti ich stanica. V hre je to m.stanica pri modeli. */
 const MYTN_VOZIDLA_TRATE = array( 'elektraren' => 'Čierny Balog', 'banik' => 'Kremnica, baňa' );
 /** Vozidlá, ktoré sa nedajú kúpiť, len získať za misie (mytn_garaz_daruj). V hre je to m.odmena pri modeli, cena v cenníku slúži na opravy a vylepšenia. */
-const MYTN_LEN_ODMENA = array( 'drezina', '3202' );
+const MYTN_LEN_ODMENA = array( 'drezina', '3202', 'HTA', 'HTU', 'HDE', 'HGU', 'HTY' );
 /** Ceny úprav: array( rušeň, vozeň ); výkon a brzdy v percentách ceny vozidla za stupeň. */
 const MYTN_CENY_UPRAV  = array(
 	'plocha' => array( 120, 60 ),
