@@ -1,0 +1,247 @@
+{
+ "hlavne": {},
+ "bocne": {
+  "xzvo15": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Skúška píšťaly",
+   "kto": "Majster z dielne",
+   "stoj": 20,
+   "t": "Píšťala dnes znie, akoby bola prechladnutá. Zastav v stanici, vyčistím ju.",
+   "u": "Zastav, čistí sa píšťala.",
+   "stoji": "Majster čistí píšťalu.",
+   "konce": [
+    "Píšťala je zdravá a počul ju celý Zvolen."
+   ]
+  },
+  "xzvo25": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Podložený kus",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Jeden plech leží nakrivo. Zastav v stanici, podložím ho drevom.",
+   "u": "Zastav v stanici, podloží sa náklad.",
+   "stoji": "Vozmajster podkladá plech drevom.",
+   "konce": [
+    "Plech leží rovno ako stôl."
+   ]
+  },
+  "xzvo35": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Nová výzdoba",
+   "kto": "Učiteľka",
+   "stoj": 25,
+   "t": "Na stanici nás čaká kôš ďalších vetvičiek od starých rodičov. Zastav, naložíme ho.",
+   "u": "Zastav v stanici, nakladajú sa vetvičky.",
+   "stoji": "Deti nakladajú kôš s vetvičkami.",
+   "konce": [
+    "Kôš je vo vlaku aj s koláčmi, ktoré boli pod vetvičkami."
+   ]
+  },
+  "xzvo45": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Náhradné sviečky",
+   "kto": "Sprievodca",
+   "stoj": 30,
+   "t": "Lampášov máme dosť, sviečok nie. V najbližšej stanici na nás čaká krabica, zastav.",
+   "u": "Zastav v stanici, naloží sa krabica sviečok.",
+   "stoji": "Sprievodca nakladá sviečky.",
+   "konce": [
+    "Sviečok je teraz dosť aj na cestu späť."
+   ]
+  },
+  "xzvo65": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Stará mapa",
+   "kto": "Kronikár",
+   "stoj": 25,
+   "t": "Pani v stanici má mapu, na ktorej je táto trať nakreslená rukou. Zastav, odfotím ju do kroniky.",
+   "u": "Zastav v stanici, fotí sa stará mapa.",
+   "stoji": "Kronikár fotí starú mapu.",
+   "konce": [
+    "Mapa je v kronike a pani dostala miesto pri okne."
+   ]
+  }
+ },
+ "pridaj": {
+  "hzvo1": [
+   {
+    "n": "Prechladnutá píšťala",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "",
+    "zz": "",
+    "bocne": [
+     "xzvo15",
+     "xzvo12",
+     "xzvo13"
+    ]
+   }
+  ],
+  "hzvo2": [
+   {
+    "n": "Krivý plech",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "",
+    "zz": "",
+    "bocne": [
+     "xzvo21",
+     "xzvo22",
+     "xzvo25"
+    ]
+   }
+  ],
+  "hzvo3": [
+   {
+    "n": "Kôš od starých rodičov",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "",
+    "zz": "",
+    "bocne": [
+     "xzvo35",
+     "xzvo32",
+     "xzvo33"
+    ]
+   }
+  ],
+  "hzvo4": [
+   {
+    "n": "Náhradné sviečky",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "",
+    "zz": "",
+    "bocne": [
+     "xzvo45",
+     "xzvo42",
+     "xzvo43"
+    ]
+   }
+  ],
+  "hzvo6": [
+   {
+    "n": "Stará mapa",
+    "druh": "",
+    "zac": "",
+    "ciel": "",
+    "kmod": 0,
+    "kmdo": 0,
+    "kedy": "",
+    "poc": "",
+    "t": "",
+    "z": "",
+    "zz": "",
+    "bocne": [
+     "xzvo61",
+     "xzvo62",
+     "xzvo65"
+    ]
+   }
+  ]
+ }
+}

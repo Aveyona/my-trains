@@ -9,7 +9,7 @@ if ( ! function_exists( 'mytn_bunker_ma' ) ) { function mytn_bunker_ma( $u, $p =
 $z = json_decode( file_get_contents( MYTN_DIR . 'data/misie-bunker.json' ), true );
 over( 'kým sada nie je zapnutá, v zozname nič nie je', array(), array_filter( mytn_misie_stanic_cfg( 1 ), fn( $q ) => str_starts_with( $q['id'], 'hbun' ) ) );
 $H = mytn_misie_clean( $z ); update_option( 'mytn_misie_moje', $H );
-over( 'šesť misií a úlohy prešli celé', array( 6, 24, true ), array( count( $H['hlavne'] ), count( $H['bocne'] ), array_column( $z['bocne'], 't' ) === array_column( $H['bocne'], 't' ) && array_column( $z['bocne'], 'u' ) === array_column( $H['bocne'], 'u' ) && array_column( $z['hlavne'], 't' ) === array_column( $H['hlavne'], 't' ) ) );
+over( 'šesť misií a úlohy prešli celé', array( 6, 30, true ), array( count( $H['hlavne'] ), count( $H['bocne'] ), array_column( $z['bocne'], 't' ) === array_column( $H['bocne'], 't' ) && array_column( $z['bocne'], 'u' ) === array_column( $H['bocne'], 'u' ) && array_column( $z['hlavne'], 't' ) === array_column( $H['hlavne'], 't' ) ) );
 over( 'stanice existujú', array(), array_filter( $z['hlavne'], fn( $m ) => mytn_stanica_index( $m['zac'] ) < 0 || mytn_stanica_index( $m['ciel'] ) < 0 ) );
 $ms  = fn() => (int) round( microtime( true ) * 1000 );
 $pon = fn( $u ) => ( $GLOBALS['UID'] = $u ) ? array_values( preg_grep( '/^hbun/', array_column( mytn_misie_cfg()['hlavne'], 'id' ) ) ) : 0;

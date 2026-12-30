@@ -25,10 +25,17 @@ export const STRELEC = {
   xbun62: ['Nájdi v zátarase slabé miesto.', { n: 8, co: 'miesto', zle: 'je tu len ľad', dobre: 'je tu kameň', kl: 'Zamieriť inam', ozn: 'Vystreliť' }, 1, 'Zátaras je na kusy.'],
   xbun63: ['Dokonči cvičenie na vyradenom rušni.', ['Pozrieť, či je rušeň prázdny', 'Nabiť', 'Prvá rana', 'Znova nabiť', 'Posledná rana'], 5, 'Cvičenie je splnené.'],
   xbun64: ['Máš jediný pokus, zamier poriadne.', ['Nabiť', 'Zamieriť', 'Zadržať dych', 'Vystreliť'], 4, 'Trafené na prvý raz.'],
+  xbun15: ['Zhoď tri terče.', ['Nabiť', 'Prvý terč', 'Znova nabiť', 'Druhý terč', 'Znova nabiť', 'Tretí terč'], 6, 'Všetky tri sú dole.'],
+  xbun25: ['Rozbi oba balvany.', ['Nabiť', 'Prvý balvan', 'Znova nabiť', 'Druhý balvan'], 4, 'Balvany sú na štrk.'],
+  xbun35: ['Traf podvozok vozňa, vydrží dve rany.', ['Nabiť', 'Prvá rana', 'Znova nabiť', 'Druhá rana'], 4, 'Vozeň spomalil.'],
+  xbun45: ['Zhoď oba kusy ľadu.', ['Nabiť', 'Prvý kus', 'Znova nabiť', 'Druhý kus'], 4, 'Oba kusy sú dole.'],
+  xbun55: ['Traf druhú anténu na streche lokomotívy.', ['Nabiť', 'Zamieriť na strechu', 'Vystreliť na anténu'], 3, 'Druhá anténa je preč.'],
+  xbun65: ['Zhoď oba terče, šetri náboje.', ['Nabiť', 'Prvý terč', 'Znova nabiť', 'Druhý terč'], 4, 'Terče sú dole.'],
 };
 /** na čo sa pri úlohe strieľa (hľadanie vozňa a svetiel tu nie je): [druh cieľa pre kanon.ciel(), koľko cieľov, koľko zásahov každý vydrží] */
 export const CIELE = {
   xbun11: ['terc', 1, 1], xbun12: ['terc', 2, 1], xbun13: ['terc', 2, 1], xbun14: ['terc', 1, 1], xbun21: ['skala', 1, 2], xbun22: ['skala', 1, 1], xbun23: ['skala', 1, 3], xbun24: ['skala', 1, 1],
   xbun32: ['vozen', 1, 1], xbun33: ['vozen', 1, 2], xbun41: ['lad', 1, 1], xbun42: ['lad', 2, 2], xbun43: ['lad', 3, 1], xbun44: ['lad', 1, 1],
   xbun52: ['rusen', 1, 1], xbun53: ['rusen', 1, 2], xbun54: ['rusen', 1, 1], xbun61: ['terc', 2, 1], xbun62: ['lad', 1, 3], xbun63: ['rusen', 1, 2], xbun64: ['terc', 1, 1],
+  xbun15: ['terc', 3, 1], xbun25: ['skala', 2, 1], xbun35: ['vozen', 1, 2], xbun45: ['lad', 2, 1], xbun55: ['rusen', 1, 1], xbun65: ['terc', 2, 1],
 };

@@ -34,7 +34,7 @@ for (const [n, key, i] of [[1, 'xbun12', 0], [2, 'xbun23', 1], [3, 'xbun43', 2],
     for (let k = 0; k < 12; k++) { A.krok(0.5); await new Promise((r) => setTimeout(r, 5)); } await W.hra(20); const s = A.h.strelba, o = { ciele: s.ostava(), sedi: !!K.on, naboje: K.naboje(), text: (document.querySelector('.mt-volby') || {}).innerText }; if (s.C) { W.mier(s.C[0].O.position.clone().add(new W.T.Vector3(0, 1.4, 0))); K.fov = 24; } await W.hra(14); o.co = K.on && K.naCo(); W.P = P; return o;
   }, [key, i]); await foto('strelec-' + key);
   const v = await g.evaluate(async () => {
-    const M = MYTN, K = M.kanon, A = M.karciM, s = A.h.strelba; let ran = 0; for (let k = 0; k < 14 && s.C; k++) { const P = s.C[0].O.position.clone().add(new W.T.Vector3(0, s.C[0].druh === 'terc' ? 1.9 : 1.6, 0)); W.mier(P); K.tN = 0; await K.vystrel(); ran++; W.krok(40, 0.03); } for (let k = 0; k < 4; k++) { A.krok(0.5); await new Promise((r) => setTimeout(r, 5)); } return { ran, P: W.P, potomSedi: !!K.on, cvic: K.cvic, zvysne: K.T.size };
+    const M = MYTN, K = M.kanon, A = M.karciM, s = A.h.strelba; let ran = 0; for (let k = 0; k < 14 && s.C; k++) { const P = s.C[0].O.position.clone().add(new W.T.Vector3(0, s.C[0].druh === 'terc' ? 1.9 : 1.6, 0)); W.mier(P); K.tN = 0; await K.vystrel(); ran++; W.krok(40, 0.03); } for (let k = 0; k < 4; k++) { A.krok(0.5); await new Promise((r) => setTimeout(r, 5)); } return { ran, cas: W.cas, P: W.P, potomSedi: !!K.on, cvic: K.cvic, zvysne: K.T.size };
   }); ok('strelec ' + key, r.ciele && r.sedi && /^Terč/.test(r.co) && v.P.join() === 'karkrok' + i && !v.potomSedi && !v.cvic && !v.zvysne, { ...r, ...v });
 }
 const v1 = await g.evaluate(async () => {

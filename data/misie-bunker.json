@@ -44,6 +44,24 @@
       "xbun14",
       "xbun13"
      ]
+    },
+    {
+     "n": "Tri naraz",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xbun11",
+      "xbun12",
+      "xbun15"
+     ]
     }
    ]
   },
@@ -88,6 +106,24 @@
      "zz": "",
      "bocne": [
       "xbun24",
+      "xbun22",
+      "xbun23"
+     ]
+    },
+    {
+     "n": "Dva balvany",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xbun25",
       "xbun22",
       "xbun23"
      ]
@@ -138,6 +174,24 @@
       "xbun32",
       "xbun33"
      ]
+    },
+    {
+     "n": "Tvrdohlavý vozeň",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xbun31",
+      "xbun35",
+      "xbun33"
+     ]
     }
    ]
   },
@@ -182,6 +236,24 @@
      "zz": "",
      "bocne": [
       "xbun44",
+      "xbun42",
+      "xbun43"
+     ]
+    },
+    {
+     "n": "Dva kusy ľadu",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xbun45",
       "xbun42",
       "xbun43"
      ]
@@ -232,6 +304,24 @@
       "xbun54",
       "xbun53"
      ]
+    },
+    {
+     "n": "Druhá anténa",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xbun51",
+      "xbun55",
+      "xbun53"
+     ]
     }
    ]
   },
@@ -276,6 +366,24 @@
      "zz": "",
      "bocne": [
       "xbun64",
+      "xbun62",
+      "xbun63"
+     ]
+    },
+    {
+     "n": "Iné poradie",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xbun65",
       "xbun62",
       "xbun63"
      ]
@@ -954,6 +1062,174 @@
    "stoji": "Strelec má jediný pokus.",
    "konce": [
     "Rozhodca si zapísal dve hviezdičky."
+   ]
+  },
+  "xbun15": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 100,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Tri naraz",
+   "kto": "Veliteľ cvičenia",
+   "stoj": 45,
+   "t": "Tri terče stoja vedľa seba. Strelec ich zhodí všetky, ty zatiaľ drž vlak na mieste.",
+   "u": "Zastav, strelec zhodí tri terče.",
+   "stoji": "Strelec mieri na tri terče.",
+   "konce": [
+    "Všetky tri sú dole."
+   ]
+  },
+  "xbun25": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 100,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Dva balvany",
+   "kto": "Traťmajster",
+   "stoj": 45,
+   "t": "Z balvana sú zrazu dva, svah sa ešte hýbe. Zastav, strelec ich rozbije.",
+   "u": "Zastav, strelec rozbije dva balvany.",
+   "stoji": "Strelec rozbíja balvany.",
+   "konce": [
+    "Balvany sú na štrk, ten sa zíde."
+   ]
+  },
+  "xbun35": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 100,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Tvrdohlavý vozeň",
+   "kto": "Dispečer",
+   "stoj": 50,
+   "t": "Vozeň dostal ranu a ide ďalej, akoby nič. Zastav, strelec mu trafí podvozok ešte raz.",
+   "u": "Zastav, strelec mieri na podvozok.",
+   "stoji": "Strelec mieri na podvozok.",
+   "konce": [
+    "Vozeň pochopil a spomalil."
+   ]
+  },
+  "xbun45": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 100,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Dva kusy ľadu",
+   "kto": "Traťmajster",
+   "stoj": 45,
+   "t": "Nad koľajou visia dva kusy ľadu, jeden väčší ako druhý. Zastav, strelec ich zhodí oba.",
+   "u": "Zastav, strelec zhodí ľad.",
+   "stoji": "Strelec mieri na ľad.",
+   "konce": [
+    "Oba kusy sú dole."
+   ]
+  },
+  "xbun55": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 100,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Druhá anténa",
+   "kto": "Dispečer",
+   "stoj": 50,
+   "t": "Vlak má na streche ešte jednu anténu. Zastav, strelec ju trafí.",
+   "u": "Zastav, strelec mieri na anténu.",
+   "stoji": "Strelec mieri na druhú anténu.",
+   "konce": [
+    "Teraz už vlak naozaj nikoho nepočúva a spomaľuje."
+   ]
+  },
+  "xbun65": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 100,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Iné poradie",
+   "kto": "Veliteľ cvičenia",
+   "stoj": 45,
+   "t": "Rozhodca otočil poradie. Najprv terče rozostavené ďalej od seba, potom zvyšok.",
+   "u": "Zastav, strelec zhodí terče.",
+   "stoji": "Strelec mieri na terče.",
+   "konce": [
+    "Rozhodca prikývol, to robí málokedy."
    ]
   }
  }
