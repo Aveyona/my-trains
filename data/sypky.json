@@ -1,0 +1,88 @@
+{
+ "s": [
+  {
+   "st": "Leopoldov",
+   "n": "Obilné silo Leopoldov",
+   "lo": 17.75641,
+   "la": 48.43997
+  },
+  {
+   "st": "Dolný Štál",
+   "n": "Obilné silo Dolný Štál",
+   "lo": 17.74117,
+   "la": 47.95068
+  },
+  {
+   "st": "Dunajská Streda",
+   "n": "Obilné silo Dunajská Streda",
+   "lo": 17.59966,
+   "la": 47.99408
+  },
+  {
+   "st": "Hontianske Tesáre",
+   "n": "Obilné silo Hontianske Tesáre",
+   "lo": 18.93476,
+   "la": 48.20966
+  },
+  {
+   "st": "Lastovce",
+   "n": "Obilné silo Lastovce",
+   "lo": 21.61839,
+   "la": 48.52967
+  },
+  {
+   "st": "Zemianska Olča",
+   "n": "Obilné silo Zemianska Olča",
+   "lo": 17.85445,
+   "la": 47.80658
+  },
+  {
+   "st": "Šenkvice",
+   "n": "Obilné silo Šenkvice",
+   "lo": 17.34409,
+   "la": 48.30235
+  },
+  {
+   "st": "Prievidza nákladná stanica",
+   "n": "Obilné silo Prievidza",
+   "lo": 18.61329,
+   "la": 48.76141
+  },
+  {
+   "st": "Bánovce nad Ondavou",
+   "n": "Obilné silo Bánovce nad Ondavou",
+   "lo": 21.82669,
+   "la": 48.67225
+  },
+  {
+   "st": "Malacky",
+   "n": "Obilné silo Malacky",
+   "lo": 17.02248,
+   "la": 48.42985
+  },
+  {
+   "st": "Galanta",
+   "n": "Obilné silo Galanta",
+   "lo": 17.73295,
+   "la": 48.18373
+  },
+  {
+   "st": "Trenčín-Zlatovce",
+   "n": "Obilné silo Trenčín-Zlatovce",
+   "lo": 18.01262,
+   "la": 48.89977
+  }
+ ],
+ "v": [
+  "Hurbanovo",
+  "Pohronský Ruskov",
+  "Michalovce",
+  "Sládkovičovo",
+  "Šurany",
+  "Trnava",
+  "Spišské Vlachy",
+  "Krásna nad Hornádom",
+  "Ivanka pri Nitre",
+  "Bíňa"
+ ]
+}
