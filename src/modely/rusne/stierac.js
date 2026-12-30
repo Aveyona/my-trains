@@ -21,7 +21,7 @@ export const TYPY = {
   561: { O: [-0.8, 0.8, 2.46, 3.5], p: [-0.2, 2.34], r: 1, k: -1, L: 0.62, jeden: 1 }, 671: { O: [-0.86, 0.86, 2.32, 3.18], p: [0, 2.17], k: -1, L: 0.66, max: 74, jeden: 1 }, 460: { O: [0.1, 1.06, 2.46, 3.02], p: [0.56, 3.12], k: -1, L: 0.44, spolu: 1 },
   '69muv': { O: [0.07, 1.02, 2.05, 2.6], p: [0.5, 2.68], k: 1, L: 0.38 },
 };
-const typ = (id) => { const k = String(id).split('q')[0]; return TYPY[k] || TYPY[k.replace(/r$/, '')]; };
+const typ = (id) => { const k = String(id).split('q')[0]; return TYPY[k] || (/^193[2-5]?$/.test(k) && TYPY[383]) || TYPY[k.replace(/r$/, '')]; };
 const { sin, cos, min, hypot, PI } = Math;
 /** rozmery jedného stierača; uhly od zvislice k +x, pri čape hore sa meria od smeru nadol; dy = smer od čapu na sklo */
 function rozmer(T, s) {

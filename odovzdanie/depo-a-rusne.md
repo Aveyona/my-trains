@@ -86,3 +86,11 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Návrhy vzhľadu posielať ako obrázok, nie ako text.
 - Odpovedať krátko a jednoducho: čo je hotové, čo je odhad, čo sa neskúšalo.
 - 28. 12. dal pokyn dorobiť zvyšné rušne a vozne bez ďalších otázok. Platil pre tú prácu, ktorá je hotová.
+
+**Vectron 193 s kresbou hôr (30. 12. 2026)**
+- Päť podôb: 193 Kriváň, 1932 Lomnický štít, 1933 Gerlachovský štít, 1934 Vršatec, 1935 Veľký Rozsutec. Pôvodný 383 ostal bez zmeny. Kabína, strojovňa a jazda sú spoločné s 383.
+- Kresba je vlastná, počíta ju `src/modely/rusne/hory193.js` (obrysy hôr, vlny, farby). Na mobile má polovičné rozlíšenie. Logo dopravcu sa nekreslí.
+- Zistené: rušne vyšli 8. 7. 2025, Kriváň je na 193 131 a Lomnický štít na 193 132, každý vrch má iné farby.
+- Odhad: 193 133 Gerlachovský štít, 193 134 Vršatec a 193 135 Veľký Rozsutec sú priradené podľa poradia, v akom ich vymenúvajú správy. Obrysy hôr, odtiene a druhý koniec rušňa sú približné.
+- V depe sa dá zmeniť odtieň celej kresby, rám, strecha a podvozok.
+- Neskúšalo sa: jazda v skutočnej hre s ostatnými vlakmi, noc a telefón.

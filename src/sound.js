@@ -2,6 +2,7 @@
 // Cesta zvuku: zdroj → hlasitosť skupiny (g) → filter miesta (stroj, spodok, vonok: v kabíne tlmia výšky) → výstup; bokom ide ozvena tunela a krajiny.
 import * as P from './priestor.js';
 import { hlas, menicTon, pulzTon, novaBdelost } from './hlasy.js';
+import { huk } from './hukacka.js';
 /** skupiny zvukov, ktorých hlasitosť sa dá nastaviť zvlášť (hlas číta prehliadač, nejde cez Web Audio) */
 export const ZVUKY = { lok: 'Rušeň a motory', jazda: 'Kolesá a koľaje', huk: 'Húkačka', dvere: 'Dvere vo vlaku', okolie: 'Priecestia, autá a dážď', priroda: 'Príroda, vietor a ľudia', rych: 'Pípanie pri prekročení rýchlosti', upoz: 'Ostatné upozornenia', radio: 'Šum vysielačky', hlas: 'Hlas vo vysielačke', stan: 'Rozhlas v stanici a vo vlaku', tlac: 'Klikanie tlačidiel' };
 export class Sound {
@@ -70,8 +71,8 @@ export class Sound {
     this.comp = osc(P.valce(c, 2, 1.4, 5), 12, 18); this.kom = noise('bandpass', 1500, 0.8, 'lok');
     // naftový motor: zapaľovanie valcov, spodné dunenie a pískanie turbodúchadla
     const df = this.df = c.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 260; df.Q.value = 0.9; df.connect(zl); this.d1 = osc('sawtooth', 48, 14, df); this.d2 = osc('sawtooth', 4, 14, df); this.d3 = osc('sawtooth', 49, 20, df); this.dn = noise('bandpass', 170, 0.8, 'lok'); this.dl = c.createOscillator(); this.dl.type = 'sawtooth'; this.dl.frequency.value = 24; this.dlg = c.createGain(); this.dlg.gain.value = 0; this.dl.connect(this.dlg); this.dlg.connect(this.dn.g.gain); this.dl.start(); this.tur = osc('sine', 1500, 20); this.turs = noise('bandpass', 1500, 7, 'lok'); const ml = c.createBiquadFilter(); ml.type = 'lowpass'; ml.frequency.value = 2400; ml.connect(zl); this.me = osc('sawtooth', 300); this.me.g.disconnect(); this.me.g.connect(ml); P.brana(this.me.g, ml); this.me2 = osc('triangle', 600); this.me2.g.disconnect(); this.me2.g.connect(ml); P.brana(this.me2.g, ml);
-    // húkačka: tóny idú cez membránu a dva zvukovody, potom vzdialenosť
-    { const f = this.hf = c.createGain(), w = c.createWaveShaper(), d = this.hd = c.createGain(); f.gain.value = 0.42; w.curve = P.membrana(); f.connect(w); for (const [x, q, a] of [[620, 0.9, 1], [1350, 1.3, 0.75], [2700, 1.2, 0.35]]) { const b = c.createBiquadFilter(), g = c.createGain(); b.type = 'bandpass'; b.frequency.value = x; b.Q.value = q; g.gain.value = a; w.connect(b); b.connect(g); g.connect(d); } d.connect(this.g.huk); }
+    // húkačka: vzdialenosť
+    this.hd = c.createGain(); this.hd.connect(this.g.huk);
   }
   /** reč má prednosť: kým hovorí rozhlas alebo vysielačka, ostatné zvuky sa stíšia podľa toho, ako hlasno reč znie; vlastná húkačka ostane počuť */
   prednost(t) {
@@ -163,14 +164,10 @@ export class Sound {
   }
   /** zvonenie priecestia: smer −1 až 1, k = zmena výšky pri približovaní a vzďaľovaní */
   bell(v, smer = 0, k = 1, vpred = 0.5) { if (!this.c) return; const c = this.c, t = c.currentTime, sm = P.smerovac(c, this.g.okolie, this.sluch), von = sm.n; sm.daj(smer, vpred); for (const [f, a, l] of [[1180, 1, 0.5], [1187, 0.45, 0.42], [2790, 0.4, 0.26], [4620, 0.2, 0.12], [592, 0.25, 0.6]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(v * a * 0.35, t); g.gain.exponentialRampToValueAtTime(0.0005, t + l); o.connect(g); g.connect(von); o.start(t); o.stop(t + l + 0.05); } }
-  horn(on) {
-    if (!this.c) return; const c = this.c, t = c.currentTime;
-    if (on && !this.h) {
-      // vzduch sa do zvukovodu dostane postupne: tón nabehne zospodu, každý hlas trochu inokedy, a pod ním šumí vzduch
-      const g = c.createGain(), H = (this.hl || hlas()).huk, o = []; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.75, t + 0.05); g.gain.linearRampToValueAtTime(1, t + 0.2); g.connect(this.hf);
-      H.forEach((x, i) => { for (const [k, a] of [[1, 0.5], [1.0035, 0.3]]) { const q = c.createOscillator(), z = c.createGain(), t0 = t + i * 0.018; q.type = 'sawtooth'; q.frequency.setValueAtTime(x * k * 0.9, t0); q.frequency.exponentialRampToValueAtTime(x * k * 1.006, t0 + 0.09); q.frequency.exponentialRampToValueAtTime(x * k, t0 + 0.3); z.gain.value = a * 1.6 / H.length; q.connect(z); z.connect(g); q.start(t0); o.push(q); } });
-      const s = c.createBufferSource(), fl = c.createBiquadFilter(), sg = c.createGain(); s.buffer = this.buf; s.loop = true; fl.type = 'bandpass'; fl.frequency.value = 2100; fl.Q.value = 0.6; sg.gain.setValueAtTime(0.9, t); sg.gain.exponentialRampToValueAtTime(0.28, t + 0.25); s.connect(fl); fl.connect(sg); sg.connect(g); s.start(t, Math.random() * 3); o.push(s); this.h = { g, o };
-    }
-    this.tH = performance.now(); if (!on && this.h) { const { g, o } = this.h; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.06); o.forEach((q) => { try { if (q.frequency) { q.frequency.cancelScheduledValues(t); q.frequency.setTargetAtTime(q.frequency.value * 0.94, t, 0.12); } q.stop(t + 0.5); } catch (e) { /* zvuk medzitým postavený nanovo */ } }); this.h = null; }
+  /** húkačka rušňa: druh n = hlboký tón, v = vysoký, nv = oba, p = píšťala. Bez neho znie hlboký tón a pri rýchlom druhom stlačení vysoký. */
+  horn(on, druh) {
+    if (!this.c) return; const c = this.c, t = performance.now();
+    if (on && !this.h) { const id = this.hid, k = druh || (t - (this.tHk || -9e9) < 400 && this.dH === 'n' ? 'v' : 'n'); this.dH = k; this.h = { c, stop: huk(c, this.hd, id, k, this.buf) }; }
+    this.tH = t; if (!on && this.h) { this.tHk = t; if (this.h.c === c) this.h.stop(); this.h = null; }
   }
 }
