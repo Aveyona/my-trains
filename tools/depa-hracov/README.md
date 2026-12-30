@@ -15,3 +15,13 @@ Mapa nemusí mať všetky budovy. Pred predajom treba každý pozemok pozrieť n
 3. Kód už predaného pozemku (napríklad TT1) sa nesmie zmeniť ani použiť inde. Dlhšia strana vedie pozdĺž trate a trať je na strane +z.
 
 Objekty a ceny sú v `data/depo-objekty.json`, pravidlá v `includes/pozemky.php` a rovnaké v `src/depo-pravidla.js`. Skúšky: `php tools/skusky/pozemky.php` a `node tools/skusky/moje-depo.mjs`.
+
+## Pozemky s prípojkou na trať
+
+Od 0.620.0 sa predávajú len pozemky, ku ktorým sa dá priviesť koľaj (`od` v `assets/pozemky.json`). Staré bez prípojky majú `star`, zostávajú v údajoch kvôli hráčom, ktorí na nich majú depo.
+
+1. `python3 pripojky.py` nájde miesta (z konca kusej koľaje alebo novou výhybkou, bez križovania iných koľají, sklon do 25 promile), `python3 pripojky-vysky.py` spíše ich do `v3.pkl`.
+2. `python3 pripojky-foto.py 0 4 7` ich nakreslí na letecké snímky. Miesta, kde niečo stojí, vynechať.
+3. Vybrané dať do `pripojky-vyber.json` (kód hrany, stanica, predpona kódu, cena) a spustiť `python3 pripojky-zapis.py v3.pkl`, potom `node tools/pozemky-kolaje.mjs` a `node tools/skusky/pripojky.mjs`.
+
+Polia: `od` konce koľají, na ktoré sa prípojka napojí, `f` a `t` hrana a metre, po ktorých ide najprv spolu s ňou, `d` metre po okraj pozemku, `y` výška koľaje v centimetroch, `sm` smer príchodu, `c` body osi. Poradie pozemkov sa nesmie zmeniť, z neho je číslo hrany v hre.
