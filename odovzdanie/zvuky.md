@@ -42,13 +42,13 @@ Nič z toho nie je začaté.
 - 750, 756 a 812 zdroj priamo overený nemajú, čísla zodpovedajú príbuzným radom 754, 757 a 813.
 - Neoverené sú 861 a 861.1: zdroje uvádzajú len MAN 588 kW, počet valcov nie. Ostáva 6 (dvanásťvalec).
 
-**Húkačky a vysielačka, návrh z 30. 12. 2026 (hra ich zatiaľ nepoužíva):**
-- `src/hukacka.js`: hlboký tón 370 Hz, vysoký 660 Hz a píšťala, každé zvlášť. Dnes hra hrá naraz súzvuk, pri väčšine radov 370 a 440 alebo 466 Hz, čo je mimo oboch pásiem normy.
+**Húkačky a vysielačka (30. 12. 2026):**
+- `src/hukacka.js`: hlboký tón 370 Hz, vysoký 660 Hz a píšťala, každé zvlášť. `snd.horn(1, druh)`: n, v, nv alebo p; bez druhu znie hlboký tón a pri druhom stlačení do 0,4 s vysoký. Iní hráči zatiaľ počujú len hlboký.
 - Overené: pásma 320–430 a 590–760 Hz pre EN 15153-2 (railwaynews.net), tóny 370 a 660 Hz (katalóg Zöllner Makrofon), oddelený nízky a vysoký tón a píšťala (návod k 742.71, zofsmost.mzf.cz; nízky tón pedálom).
 - Farba a nábeh sú nastavené podľa rozboru dvoch skutočných húkačiek: freesound.org 157912 (Brusel, CC0: vysoký a potom hlboký tón, pomer 1,8) a 543432 (CC BY 4.0, hlboký tón 381 Hz). Nahrávky v hre ani v gite nie sú.
 - Odhad: výška píšťaly a rozdiely medzi radmi. So slovenským rušňom neporovnané, voľná nahrávka sa nenašla.
 - `src/radio-zvuk.js`: kliknutie, šum počas hovoru, dozvuk a zafarbenie hlasu. Hlas, ktorý číta prehliadač, sa zafarbiť nedá.
-- Majiteľ si má ukážky najprv vypočuť, až potom sa napoja.
+- Nahrávky z rozhlasu idú vo vysielačke cez `rz.vstup()`. Kliknutia a šum napája `src/vysielacka.js`.
 
 ## 4. Kde čo je
 | Súbor | Obsah |

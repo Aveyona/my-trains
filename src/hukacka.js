@@ -1,4 +1,4 @@
-// Vzduchová húkačka a píšťala rušňa: hlboký a vysoký tón zvlášť, ako na skutočnom vozidle. NÁVRH, hra ho zatiaľ nepoužíva (ukážky: tools/skusky/hukacky.cjs).
+// Vzduchová húkačka a píšťala rušňa: hlboký a vysoký tón zvlášť, ako na skutočnom vozidle. Ukážky: tools/skusky/hukacky.cjs.
 // Overené: tóny okolo 370 a 660 Hz (EN 15153-2: 320–430 a 590–760 Hz, Zöllner Makrofon) a oddelené ovládanie nízkeho tónu, vysokého tónu a píšťaly (návod k 742.71). Farba a nábeh sú podľa rozboru dvoch skutočných húkačiek (freesound.org 157912 v Bruseli a 543432), nahrávky v hre nie sú. Odhad: výška píšťaly a rozdiely medzi radmi.
 import { nahoda } from './priestor.js';
 const raz = new WeakMap();
@@ -24,4 +24,9 @@ export function pistala(c, kam, { f = 1180, seed, sum }, t = c.currentTime) {
   const N = nahoda(seed * 53 + 7), F = f * (0.97 + N() * 0.06), g = c.createGain(), O = []; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.045); g.connect(kam); for (const [k, a] of [[1, 0.34], [2.004, 0.05], [3.01, 0.035]]) { const o = c.createOscillator(), z = c.createGain(); z.gain.value = a; o.frequency.setValueAtTime(F * k * 0.95, t); o.frequency.exponentialRampToValueAtTime(F * k, t + 0.06); o.connect(z); z.connect(g); o.start(t); O.push(o); }
   const s = c.createBufferSource(), lp = c.createBiquadFilter(), v = c.createGain(), bp = c.createBiquadFilter(), z = c.createGain(); s.buffer = sum; s.loop = true; lp.type = 'lowpass'; lp.frequency.value = 45; v.gain.value = 60; s.connect(lp); lp.connect(v); for (const o of O) v.connect(o.detune); bp.type = 'bandpass'; bp.frequency.value = F * 1.5; bp.Q.value = 0.8; z.gain.value = 0.22; s.connect(bp); bp.connect(z); z.connect(g); s.start(t, N() * 4); O.push(s);
   return (u = c.currentTime) => { u = Math.max(u, t + 0.06); g.gain.cancelScheduledValues(u); g.gain.setTargetAtTime(0, u, 0.03); for (const o of O) { if (o.frequency) o.frequency.setTargetAtTime(F * 0.9, u, 0.08); o.stop(u + 0.4); } };
+}
+/** húkačka radu: druh n, v, nv alebo p; t = začiatok; vráti stop(kedy). Vozíky MUV majú jednu malú húkačku. */
+export function huk(c, kam, rad, druh, sum, t = c.currentTime) {
+  const id = String(rad || 350), typ = /^(361|381|383|66[01]|671|757|840|8611?)$/.test(id) ? 'nova' : /^(81|82|85|69muv)/.test(id) ? 'vozen' : 'stara', seed = [...id].reduce((a, z) => (a * 7 + z.charCodeAt(0)) % 997, 3), muv = /^69/.test(id), g = c.createGain(); g.gain.value = muv ? 0.2 : druh === 'nv' ? 0.32 : 0.36; g.connect(kam);
+  const S = [...druh].map((k) => (k === 'p' ? pistala(c, g, { seed, sum }, t) : ton(c, g, { f: muv ? 494 : k === 'v' ? 660 : 370, typ, seed, sum }, t))); return (u) => { for (const f of S) f(u); };
 }
