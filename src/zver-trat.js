@@ -8,7 +8,7 @@ const UTEK = 2500, CAS = 150, KONTROLA = 20; // dokedy zastaviť (m, s) a ako dl
 const smer = (dx, dz) => Math.atan2(-dx, -dz);
 
 export class ZverTrat {
-  /** h = { S, net, land, ces, world, zver, zvierata, cas(), hod(), huka(), zima(), smie(), api() → volanie servera alebo null, posun(ms), snd, toast, radio(kto, text), app } */
+  /** h = { S, net, land, ces, world, zver, zvierata, cas(), hod(), huka(), zima(), smie(), lahka() = zver ujde vždy sama, api() → volanie servera alebo null, posun(ms), snd, toast, radio(kto, text), app } */
   constructor(h) { this.h = h; this.T = 0; this.g = null; this.tC = 0; this.dalsi = 60; this.bol = new Set(); this.kon = null; this.svah = 8; this.cast = 1; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-nasl'; E.hidden = true; E.setAttribute('role', 'status'); h.app.append(E); }
   reset() { this.zmaz(); this.kon = null; this.el.hidden = true; this.bol.clear(); this.dalsi = this.T + 60; }
   zmaz() { this.g = null; this.h.zver.navyse = []; this.h.zvierata.navyse = []; }
@@ -31,7 +31,7 @@ export class ZverTrat {
     const { S, net } = this.h, od = Math.max(260, S.v * 13), max = od + 420, t = this.h.cas(), hod = this.h.hod(), noc = hod < 7.5 || hod > 17.5;
     for (const q of net.ahead(S.front, 1, max)) for (let i = 0; i * KUS < net.edges[q.e].len; i++) {
       const s = (i + 0.5) * KUS; if (s > net.edges[q.e].len) break; const d = q.d0 + (s - q.from) * q.sign; if (d < Math.max(q.d0, od) || d > max) continue; const p = net.at(q.e, s, {}), id = cislo(Math.round((net.raw.lon + p.x / net.raw.kx) * 1500), Math.round((net.raw.lat - p.z / net.raw.ky) * 2200), Math.floor(t / SLOT)); if (this.bol.has(id)) continue;
-      if (nah(id, 21) > (noc ? 0.075 : 0.03) * this.cast) { this.bol.add(id); continue; } const u = nah(id, 22), g = this.skupina(q.e, s, id, this.druh(p, noc, u)); if (g === null) continue; this.bol.add(id); if (g) { this.g = g; return; }
+      if (nah(id, 21) > (noc ? 0.15 : 0.03) * this.cast) { this.bol.add(id); continue; } const u = nah(id, 22), g = this.skupina(q.e, s, id, this.druh(p, noc, u)); if (g === null) continue; this.bol.add(id); if (g) { this.g = g; return; }
     }
     if (this.bol.size > 600) this.bol.clear();
   }
@@ -39,14 +39,19 @@ export class ZverTrat {
   /** vo vyšších polohách aj jelene, mimo zimy zriedka medveď */
   druh(p, noc, u) { const { land } = this.h, a = land.at(p.x, p.z), h = a ? a[0] + (land.t ? land.t.h0 : 0) : 0; if (h > 560 && !this.h.zima() && u > 0.95) return 'medved'; if (h > 330 && u > (noc ? 0.72 : 0.84)) return 'jelen'; return noc ? (u < 0.36 ? 'srnka' : u < 0.6 ? 'diviak' : 'liska') : u < 0.76 ? 'srnka' : 'liska'; }
 
+  /** predok vlaku a smer reflektora */
+  predok() { const { S, net } = this.h; if (!S.front || !net.edges[S.front.e]) return null; const F = net.at(S.front.e, S.front.s, {}), d = S.front.d; return { x: F.x, z: F.z, dx: F.tx * d, dz: F.tz * d }; }
+  /** zver na koľaji alebo tesne pred ňou, ktorú má rušňovodič odplašiť; 0 nič, 1 zatrúb, 2 už uteká */
+  get pozor() { const g = this.g; if (!g || !(g.dial > 0 && g.dial < 520)) return 0; let p = 0; for (const q of g.Z) { if (q.st === 'stoji') p = Math.max(p, q.boji ? 2 : 3); else if ((q.st === 'chce' && q.ku > 0) || (q.st === 'bezi' && (q.ciel - q.o) * q.o < 0 && Math.abs(q.o) > 2)) p = Math.max(p, g.hukal ? 2 : 3); else if (q.st === 'bezi' && Math.abs(q.o) < 4) p = Math.max(p, 2); } return p === 3 ? 1 : p; }
+
   // ------------------------------------------------ čo robia
   /** ku: +1 cez koľaj na druhú stranu, −1 späť do lesa */
   bez(q, ku) { const g = this.g; if (q.st === 'prec' || q.st === 'zrazena') return; q.st = 'bezi'; q.ciel = ku > 0 ? -g.od * ((g.od > 0 ? g.B : g.A) + 14) : g.od * ((g.od > 0 ? g.A : g.B) + 14); q.zas = 0; }
   krokG(dt) {
-    const g = this.g, { S, net, ces } = this.h, F = net.at(S.front.e, S.front.s, {}), sg = S.front.d, fx = F.tx * sg, fz = F.tz * sg, v = Math.max(0, S.v), vz = (g.p.x - F.x) * fx + (g.p.z - F.z) * fz, dial = Math.hypot(g.p.x - F.x, g.p.z - F.z) * (vz < 0 ? -1 : 1), tt = dial / Math.max(v, 0.1), D = DR[g.k], huk = this.h.huka() && dial > -30 && dial < 480;
+    const g = this.g, { S, net, ces } = this.h, F = net.at(S.front.e, S.front.s, {}), sg = S.front.d, fx = F.tx * sg, fz = F.tz * sg, v = Math.max(0, S.v), vz = (g.p.x - F.x) * fx + (g.p.z - F.z) * fz, dial = Math.hypot(g.p.x - F.x, g.p.z - F.z) * (vz < 0 ? -1 : 1), tt = dial / Math.max(v, 0.1), D = DR[g.k], huk = this.h.huka() && dial > -30 && dial < 520, sam = this.h.lahka(), hod = this.h.hod(), noc = hod < 7.5 || hod > 17.5; g.dial = dial;
     if (dial < -260 || dial > 1600) return this.zmaz(); if (huk && !g.hukal) { g.hukal = 1; if (g.Z.every((q) => q.st === 'caka')) { const spat = nah(g.h, 11) < 0.75; for (const q of g.Z) { q.st = 'chce'; q.tc = 0.2 + q.cak; q.ku = spat || tt < 5 ? -1 : 1; } } }
-    if (huk) for (const q of g.Z) if (q.st === 'stoji' && !q.boji) q.boji = 0.35 + q.s * 0.5;
-    if (g.Z[0].st === 'caka' && dial > 0) { const neskoro = g.m > 0.82; if (v < 1.5 ? dial < 60 : neskoro ? tt < 3.6 : tt < 13 || dial < 150) for (const q of g.Z) { q.st = 'chce'; q.tc = q.cak * (neskoro ? 0.7 : 1); q.ku = !neskoro && tt < 4 ? -1 : 1; q.zas = !neskoro && g.m > 0.5 && q.i === g.Z.length - 1 ? 1 : 0; } }
+    if (huk) for (const q of g.Z) if (q.st === 'stoji' && !q.boji) q.boji = 0.35 + q.s * 0.5 + (noc && q.s > 0.6 && tt > 6 ? 1.6 : 0); /* v reflektore niektoré najprv zamrzne */
+    if (g.Z[0].st === 'caka' && dial > 0) { const neskoro = g.m > 0.82 && !noc && !sam; /* v noci vybehne vždy dosť skoro na zatrúbenie */ if (v < 1.5 ? dial < 60 : neskoro ? tt < 3.6 : tt < 13 || dial < 150) for (const q of g.Z) { q.st = 'chce'; q.tc = q.cak * (neskoro ? 0.7 : 1); q.ku = !neskoro && tt < (sam ? 9 : 4) ? -1 : 1; q.zas = !sam && !neskoro && g.m > 0.5 && q.i === g.Z.length - 1 ? 1 : 0; } }
     let ziju = 0; for (const q of g.Z) {
       const x0 = q.x, z0 = q.z; if (q.st === 'chce' && (q.tc -= dt) <= 0) { if (q.ku > 0 && dial > 0 && tt < 1.6 && Math.abs(q.o) > 6) q.ku = -1; const z = q.zas; this.bez(q, q.ku); q.zas = z; }
       if (q.st === 'stoji') { q.ts += dt; if (q.boji && (q.boji -= dt) <= 0) this.bez(q, 1); else if ((dial < 14 && v < 3) || (v < 0.5 && q.ts > 5) || (tt < 2.1 && !q.skok)) { q.skok = 1; if (v < 3 || nah(q.h, 12) < 0.45) this.bez(q, 1); } }
@@ -56,7 +61,7 @@ export class ZverTrat {
       const ka = r ? smer(q.x - x0, q.z - z0) : smer(F.x - q.x, F.z - q.z); let da = ka - q.a; da = Math.atan2(Math.sin(da), Math.cos(da)); if (r) q.a += da * Math.min(1, dt * 9); else if (q.st === 'caka' && q.a === 0) q.a = smer(g.p.x - q.x, g.p.z - q.z) + (q.s - 0.5) * 1.6;
       const pas = q.st === 'caka' && Math.sin(this.T * 0.35 + q.s * 9) > 0; if (g.k === 'srnka') { const K = Math.min(1, dt * 5); q.b += ((r ? 1 : 0) - q.b) * K; q.g += ((pas ? 0.95 : 0) - q.g) * K * 0.4; let c = r || pas ? 0 : ka - q.a; c = Math.atan2(Math.sin(c), Math.cos(c)); q.t += (Math.max(-1.1, Math.min(1.1, c)) - q.t) * K * 0.6; q.f += r ? dt * 13 : 0; } else { q.st_ = r ? 1 : 0; q.w = r ? 1 : 0; q.f += r * dt / ((D.kr || 0.75) * 3.2) * 6.2832; q.hl += ((pas ? 0.9 : 0.1) - q.hl) * Math.min(1, dt * 2); }
       // stret s predkom vlaku
-      const l = (q.x - F.x) * fx + (q.z - F.z) * fz, o = Math.abs((q.x - F.x) * -fz + (q.z - F.z) * fx); if (S.v > 1.2 && l < 0.7 && l > -3 - v * dt && o < 1.35) { q.st = 'zrazena'; this.stret(g.k, v); }
+      const l = (q.x - F.x) * fx + (q.z - F.z) * fz, o = Math.abs((q.x - F.x) * -fz + (q.z - F.z) * fx); if (!sam && S.v > 1.2 && l < 0.7 && l > -3 - v * dt && o < 1.35) { q.st = 'zrazena'; this.stret(g.k, v); }
     }
     if (!ziju) return this.zmaz(); const L = g.Z.filter((q) => q.st !== 'prec' && q.st !== 'zrazena' && q.yx !== undefined); if (g.k === 'srnka') this.h.zvierata.navyse = L; else this.h.zver.navyse = L.map((q) => { q.kr = q.kr || { ...q }; return Object.assign(q.kr, { x: q.x, y: q.y, z: q.z, a: q.a, f: q.f, w: q.w, hl: q.hl, st: q.st_ || 0 }); });
   }
@@ -75,6 +80,6 @@ export class ZverTrat {
   }
   krok(dt) {
     this.T += dt; const { S, h } = { S: this.h.S, h: this.h }; if (!S.run || S.sleduj || S.havaria) { if (this.g || this.kon) this.reset(); return; }
-    if (this.g) { this.krokG(dt); if (!this.g) this.dalsi = this.T + 200 + Math.random() * 120; } else if (S.v > 6 && this.T > this.dalsi && (this.tC -= dt) <= 0) { this.tC = 1; if (h.smie() && !this.kon) this.hladaj(); } if (this.kon) { this.krokK(dt); this.kresli(); }
+    if (this.g) { this.krokG(dt); if (!this.g) { const h = this.h.hod(); this.dalsi = this.T + (h < 7.5 || h > 17.5 ? 110 : 200) + Math.random() * 120; } } else if (S.v > 6 && this.T > this.dalsi && (this.tC -= dt) <= 0) { this.tC = 1; if (h.smie() && !this.kon) this.hladaj(); } if (this.kon) { this.krokK(dt); this.kresli(); }
   }
 }

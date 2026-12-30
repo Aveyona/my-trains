@@ -4,13 +4,13 @@ import { najhorsiaCast, riziko } from './stav.js';
 // Obtiažnosť misie. Hráč ju vyberie pred jazdou, server si ju pri prijatí uloží a sám násobí odmenu (includes/misie-editor.php, MYTN_OBTIAZNOST).
 // Násobky prídu v nastavení misie.obt; kým výber správca nezapne, je tam null a misie idú ako doteraz.
 export const OBTIAZNOSTI = {
-  lahka: { n: 'Ľahká', t: 'Bez prekážok na trati, rušeň je pripravený na jazdu.' },
+  lahka: { n: 'Ľahká', t: 'Na trati nie sú chodci ani autá, zver ujde sama. Rušeň je pripravený na jazdu.' },
   normalna: { n: 'Normálna', t: 'Na trati môžu byť chodci, autá a zver. Rušeň je pripravený na jazdu.' },
   narocna: { n: 'Náročná', t: 'Rušeň spúšťaš kľúčom, potvrdzuješ bdelosť a opotrebovaný vlak sa môže pokaziť.' },
 };
 /** obtiažnosť misie, ktorá práve beží, alebo '' */
 export const obtiaznost = (cp) => (cp && cp.misia && !cp.misia.koniec && cp.misia.ob) || '';
-/** ľahká misia: na trati nie sú chodci, uviaznuté autá, zver, čata ani udalosti s prekážkou */
+/** ľahká misia: na trati nie sú chodci, uviaznuté autá, čata ani udalosti s prekážkou */
 export const bezPrekazok = (cp) => obtiaznost(cp) === 'lahka';
 /** odchod sa kvôli spúšťaniu posunie najviac o toľko sekúnd, rovnako na serveri (MYTN_START_MS) */
 export const START_NAJ = 600;
