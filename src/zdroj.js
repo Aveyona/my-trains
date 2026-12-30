@@ -1,4 +1,5 @@
 // Odkiaľ hra berie mapu a výšky: najprv vlastné údaje krajín (server/mapy), pri výpadku alebo mimo pripravenej krajiny pôvodné služby.
+import './stahuj.js';
 const MAPA = 'https://tiles.openfreemap.org/planet', VYSKY = 'https://tiles.mapterhorn.com', cfg = () => (typeof window !== 'undefined' && window.MYTN_CONFIG) || {};
 let P = null, chyb = 0, tpl = null;
 const sCasom = (u, ms, o = {}) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
