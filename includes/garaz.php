@@ -14,7 +14,6 @@ const MYTN_VRSTVY_MAX  = 12;
 const MYTN_VYKUP       = 0.7;
 /** Vozidlá, ktoré sa v obchode ukážu, až keď je v sieti ich stanica. V hre je to m.stanica pri modeli. */
 const MYTN_VOZIDLA_TRATE = array( 'elektraren' => 'Čierny Balog' );
-const MYTN_VOZIDLA_MISIE = array( 'drezina' ); // nedajú sa kúpiť, sú odmenou za misie (includes/drezina-misie.php)
 /** Ceny úprav: array( rušeň, vozeň ); výkon a brzdy v percentách ceny vozidla za stupeň. */
 const MYTN_CENY_UPRAV  = array(
 	'plocha' => array( 120, 60 ),
@@ -317,9 +316,6 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		$c   = mytn_cennik()[ $rus ? 'r' : 'v' ][ $typ ] ?? null;
 		$n   = mytn_cele( $in['n'] ?? 1, 1, 10, 1 );
 		$st  = MYTN_VOZIDLA_TRATE[ $typ ] ?? '';
-		if ( $rus && in_array( $typ, MYTN_VOZIDLA_MISIE, true ) ) {
-			return mytn_garaz_chyba( 'Drezina sa nedá kúpiť, získaš ju za misie, ktoré sa začínajú vo Vrútkach.' );
-		}
 		if ( '' !== $st && ! in_array( $st, array_column( mytn_stanice_siet(), 0 ), true ) ) {
 			return mytn_garaz_chyba( 'Toto vozidlo ešte nie je v ponuke, jeho trať sa stavia.' );
 		}
