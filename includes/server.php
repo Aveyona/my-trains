@@ -8,7 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VLASTNE     = 9000; // poradie v dni, od ktorého sú vlaky mimo grafikonu (src/riad-trasa.js)
 const MYTN_SERVER_KROK = 3000; // ms medzi dvoma odoslaniami stavu
 
 function mytn_server() {
@@ -52,36 +51,6 @@ function mytn_server_listok( $uid ) {
 	}
 	$t = (int) $uid . '.' . ( time() + 900 );
 	return $t . '.' . hash_hmac( 'sha256', 'hrac.' . $t, $c['kluc'] );
-}
-
-/** Vlaky mimo grafikonu, ktoré pustili výpravcovia: číslo => array( 'c' => 'Os 90001', 't' => typ, 'k' => kedy, 'z' => array( array( stanica, príchod, odchod ) ), 'x' => už nejazdí ). */
-function mytn_vlastne() {
-	$o = get_option( 'mytn_vlastne' );
-	return is_array( $o ) ? $o : array();
-}
-
-/** Zoznam zo servera premávky; vlak, ktorý v ňom už nie je, ostane ešte 6 hodín kvôli rozbehnutej jazde hráča. */
-function mytn_vlastne_uloz( $v, $now ) {
-	$s = mytn_vlastne();
-	$n = array();
-	foreach ( array_slice( $v, 0, 60 ) as $q ) {
-		if ( ! is_array( $q ) || ! is_array( $q[4] ?? null ) || count( $q[4] ) < 2 || (int) $q[0] % 10000 < MYTN_VLASTNE ) {
-			continue;
-		}
-		$n[ (int) $q[0] ] = array( 'c' => sanitize_text_field( (string) $q[1] ), 't' => preg_replace( '/[^A-Za-z]/', '', (string) $q[2] ), 'k' => (int) $q[3], 'z' => array_map( function ( $z ) {
-			return array( (int) $z[0], (int) $z[1], (int) $z[2] );
-		}, array_slice( $q[4], 0, 121 ) ) );
-	}
-	foreach ( $s as $id => $q ) {
-		if ( ! isset( $n[ $id ] ) && $q['z'][ count( $q['z'] ) - 1 ][1] > $now - 21600000 ) {
-			$n[ $id ] = array( 'x' => 1 ) + $q;
-		}
-	}
-	ksort( $s );
-	ksort( $n );
-	if ( $n != $s ) { // phpcs:ignore Universal.Operators.StrictComparisons
-		update_option( 'mytn_vlastne', $n, false );
-	}
 }
 
 function mytn_server_posli( $cesta, $telo, $cas = 4 ) {
