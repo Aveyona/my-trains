@@ -30,8 +30,8 @@ export function miesto(world, x, z, fx, fz, od = 2.45) {
 function volneMiesto(world, z, od) {
   if (!world.navPri) return [miesto(world, z.x, z.z, z.fx, z.fz, od), z.x, z.z]; const G = world.znG;
   for (const d of [0, -2.5, 2.5, -5, 5, -8, 8]) { const x = z.x + z.fx * d, y = z.z + z.fz * d, m = miesto(world, x, y, z.fx, z.fz, od); if (!m || world.net.near(x, y, 3) > 0.6 || world.navPri(m[0], m[1], 1.3).length || (world.stlpy || []).some((q) => Math.abs(q.x - m[0]) < 0.8 && Math.abs(q.z - m[1]) < 0.8)) continue;
-    const k = Math.floor(m[0] / 4) + ',' + Math.floor(m[1] / 4), id = z.t + z.v + ',' + Math.round(z.x) + ',' + Math.round(z.z) + ',' + Math.round(z.fx * 9); const pri = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) pri.push(...(G.get((Math.floor(m[0] / 4) + a) + ',' + (Math.floor(m[1] / 4) + b)) || [])); if (pri.some((q) => q[2] !== id && Math.hypot(q[0] - m[0], q[1] - m[1]) < 1.1)) continue;
-    if (!pri.some((q) => q[2] === id)) { if (!G.has(k)) G.set(k, []); G.get(k).push([m[0], m[1], id]); } return [m, x, y]; } return [null];
+    const k = Math.floor(m[0] / 4) + ',' + Math.floor(m[1] / 4), id = z.t + z.v + ',' + Math.round(z.x) + ',' + Math.round(z.z) + ',' + Math.round(z.fx * 9); const pri = []; for (const a of [-2, -1, 0, 1, 2]) for (const b of [-2, -1, 0, 1, 2]) pri.push(...(G.get((Math.floor(m[0] / 4) + a) + ',' + (Math.floor(m[1] / 4) + b)) || [])); if (pri.some((q) => q[2] !== id && Math.hypot(q[0] - m[0], q[1] - m[1]) < 1.1)) continue;
+    const uz = pri.find((q) => q[2] === id); if (uz) { uz[0] = m[0]; uz[1] = m[1]; } else { if (!G.has(k)) G.set(k, []); G.get(k).push([m[0], m[1], id]); } return [m, x, y]; } return [null];
 }
 /** Námedzník, Ž 1 návesť 53: biely vodorovný trámec s čiernymi pásmi na koncoch a šikmým ukončením, leží naprieč medzi zbiehajúcimi sa koľajami */
 function namedznik(b, z, world, ox, oz) {
