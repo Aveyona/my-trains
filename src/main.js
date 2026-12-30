@@ -619,7 +619,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   ui.querySelectorAll('[data-a]').forEach((b) => { const a = b.dataset.a; let rep; const off = () => { clearInterval(rep); if (a === 'horn') snd.horn(false); S.tw = 0; };
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.sit < 0 && S.view === 0 && (a === 'up' || a === 'down')) { S.tw = a === 'up' ? 1 : -1; return; } ukon(a); act[a](true); hud(); if (a === 'up' || a === 'down') rep = setInterval(() => { act[a](); hud(); }, 260); }); b.addEventListener('pointerup', () => { off(); if (a === 'walk' || a === 'vlak') mysou(); }); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); b.addEventListener('keydown', (e) => { if (e.code === 'Enter') { if (!e.repeat) ukon(a); act[a](true); hud(); if (a === 'horn') setTimeout(off, 600); } }); });
   const toastE = ui.querySelector('.mt-toast'); let tt; function toast(h, c = '') { toastE.innerHTML = kl.text(bezKlaves(h)); toastE.className = 'mt-toast on ' + c; clearTimeout(tt); tt = setTimeout(() => { toastE.className = 'mt-toast'; }, 4200); }
-  dot = new Dotyk(app, { S, act, snd, ukon: (k) => ukon(k), vozne: () => (S.run && !S.sleduj ? spr.popis : ''), hud: () => hud(), mysou: () => mysou() }); dot.pult(model);
+  dot = new Dotyk(app, { S, act, snd, ukon: (k) => ukon(k), vozne: () => (S.run && !S.sleduj ? spr.popis : ''), hud: () => hud(), mysou: () => mysou(), mapa: (m) => nastavMapu(m) }); dot.pult(model);
   const set = (k, v) => { if (K[k]._v !== v) { K[k]._v = v; K[k].textContent = v; } };
   function hud() {
     app.classList.toggle('mt-online', !!S.online); if (dot) dot.krok();
@@ -631,8 +631,10 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
 
   // ------------------------------------------------------------ mapa trate
   const nastavMapu = (m) => { mapMode = m; app.dataset.map = m; mapa.nastav(m); if (m === 1) odomkni(); else mysou(); };
+  /** ťuknutie na kruhovú mapku: v jazde online mapa hráčov s mojím vlakom (tlačidlom Okolie vlaku sa z nej ide na podrobnú), inak podrobná mapa trate */
+  const velkaMapa = () => { if (!(S.online && online && online.map)) return nastavMapu(1); odomkni(); const M = online.map; let b = M.querySelector('.mt-okv'); if (!b) { b = el('button', 'mt-okv', 'Okolie vlaku'); b.type = 'button'; b.onclick = () => { online.zavri(true); nastavMapu(1); }; M.querySelector('[data-o=zavri]').before(b); } online.otvor().then(() => { const id = CFG.hrac.id; if (!online.hraci.some((q) => q.id === id)) return; online.vyberHraca(id); online.stred(id); online.zoznam(true); online.kresli(); }); };
   const HL = new Hladanie(net, CFG.obce);
-  const mapa = new Mapa(ui.querySelector('.mt-map'), { odst: () => spr.vsetky, noc: () => sky.night > 0.45, S, net, I, center, store, esc, ai, online: () => (S.online ? online : online && { tr: online.tr }), trasa: () => (S.online ? null : trasa), rucne, hraci: () => online, klik: (x, y) => mapaKlik(x, y), rezim: (m) => nastavMapu(m) });
+  const mapa = new Mapa(ui.querySelector('.mt-map'), { navest: () => (S.run ? navest.L : []), velka: () => velkaMapa(), odst: () => spr.vsetky, noc: () => sky.night > 0.45, S, net, I, center, store, esc, ai, online: () => (S.online ? online : online && { tr: online.tr }), trasa: () => (S.online ? null : trasa), rucne, hraci: () => online, klik: (x, y) => mapaKlik(x, y), rezim: (m) => nastavMapu(m) });
   const hladac = new HladacMapy(ui.querySelector('.mt-map'), { hl: HL, esc, stav: () => ({ idem: S.run && !S.sleduj, online: S.online }), ukaz: (r) => mapa.ukaz(r), trasa: (i) => trasaDoStanice(i), zacni: (i) => { nastavMapu(0); choose(i); } });
   let mapMode = mapa.mode; const mT = (x, z) => (mapa.T ? mapa.T(x, z) : [0, 0]), sizeMap = () => mapa.velkost(), drawMap = () => mapa.kresli();
 
@@ -1045,6 +1047,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     if (online && online.map && !online.map.hidden) { if (!klik('.mt-plan .ph button') && !klik('.mt-graf .zav')) online.zavri(true); return ''; }
     if ([oknoOn, okno3 && okno3.parentNode].some((o) => o && !o.hidden)) { klik('.mt-on .jo-spat') || klik('.mt-on [data-z]:not(.main)') || klik('.mt-on [data-m]') || klik('.mt-on [data-d]'); return ''; }
     if (!menu.hidden) { if (mn.chyta) mn.chyt(null); else if (mn.str === 'vlak') mn.otvor('hrat'); else if (mn.str && !(mn.str === 'hrat' && innerWidth > 900)) mn.otvor(''); else return 'koniec'; return ''; }
+    if (S.run && !dot.V.hidden) { dot.ponuka(false); return ''; } if (S.run && mapMode === 1) { nastavMapu(0); return ''; }
     if (S.run) return 'menu'; openMenu(); return '';
   } });
   radio.pripoj({ S, I, net, navest, ai, vlak, zaned, poruchy, zverT, udal, posunU, start, pocasie, store, esc, dist, cfg: CFG.hrac, celo: (sg) => celo(sg), toast: (t, c) => toast(t, c), odomkni: () => odomkni(), graf: () => graf, online: () => online, spoj: () => spojenie,
