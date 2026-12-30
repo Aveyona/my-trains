@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.583.0', '30. 12. 2026', 'Výcvik rušňovodiča a kurz výpravcu so skúškami, podrobné popisy všetkých vozidiel v depe.' ),
 		array( '0.582.0', '30. 12. 2026', 'Pult výpravcu: návod krok za krokom, oprava nezmyselného meškania a prekrytých názvov staníc.' ),
 		array( '0.581.0', '30. 12. 2026', 'Hra po vydaní novej verzie odpovedá bez čakania, prípravu robí naraz len jedna požiadavka.' ),
 		array( '0.580.0', '30. 12. 2026', 'Tlačidlo Vzad v prehliadači a gesto Späť na telefóne vrátia hráča do hlavného menu, tam sa hra spýta, či ju ukončiť a opustiť stránku. Vectrony 193, rušeň 742.6 a jednotka 561 majú správnu húkačku nových vozidiel.' ),

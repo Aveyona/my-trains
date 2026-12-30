@@ -1,5 +1,6 @@
 // Údaje, história a výrobca vozidiel do depa. Píšu sa len overené veci: čo sa nepodarilo overiť, sem nepatrí a riadok alebo záložka sa neukáže.
 // H: id = [výrobca, roky výroby alebo prestavby, text histórie, pôvodné označenie, počet kusov]; rok na začiatku odseku ('1973|text') sa ukáže ako časová os.
+import { R } from './historia-viac.js';
 export const VYROBCA = {
   sk: { n: 'Škoda Plzeň', t: ['1859|Gróf Valdštejn zakladá v Plzni strojáreň.', '1869|Podnik kupuje jeho konštruktér Emil Škoda a dáva mu svoje meno.', '1920|V júni odovzdáva továreň prvý parný rušeň.', '1927|Vzniká prvý elektrický rušeň.', '1995|Železničnú výrobu preberá Škoda Transportation.'] },
   ba: { n: 'Waggonbau Bautzen', t: ['1846|V saskom Bautzene vzniká zlievareň železa.', '1896|Podnik sa mení na výrobcu železničných vozňov.', '1953|Stáva sa štátnym podnikom NDR.', '1990|Prechádza pod Deutsche Waggonbau.'] },
@@ -51,10 +52,15 @@ const NV = {
 Object.assign(H, NV);
 /** riadky navyše do tabuľky údajov */
 export const oVyrobe = (id) => { const h = H[id]; if (!h) return []; return [['Výrobca', h[0] && VYROBCA[h[0]].n], ['Roky výroby', h[1]], [/^\d\d /.test(h[3] || '') || /^(\d\d-|0|9)/.test(h[3] || '') ? 'Označenie' : 'Typ', h[3]], ['Počet kusov', h[4]]].filter((q) => q[1]); };
-const riadky = (T, esc) => `<dl class="dp-os">${T.map((q) => { const m = /^(\d{4})\|(.*)$/.exec(q); return m ? `<dt>${m[1]}</dt><dd>${esc(m[2])}</dd>` : `<dd class="cel">${esc(q)}</dd>`; }).join('')}</dl>`;
-/** záložky pod vybraným vozidlom; predaj(id) = [názov, je to rušeň] pre vozidlá z obchodu, inak nič */
-export function zalozky(id, kto, tabulka, esc, predaj) {
-  const h = H[id]; if (!h) return tabulka; const v = VYROBCA[h[0]], K = [['u', 'Údaje'], ['h', 'História'], ...(v ? [['v', 'Výrobca']] : [])], k = K.some((q) => q[0] === kto) ? kto : 'u';
-  let t = tabulka; if (k === 'h') t = riadky(h[2], esc); else if (k === 'v') { const I = Object.keys(H).filter((i) => i !== String(id) && H[i][0] === h[0]).map((i) => [i, predaj(i)]).filter((q) => q[1]); t = `<h4>${esc(v.n)}</h4>${v.t ? riadky(v.t, esc) : ''}${I.length ? `<p class="dp-p">Od tohto výrobcu máme aj:</p><div class="dp-cip dp-dal">${I.map(([i, n]) => `<button type="button" data-dalsi="${i}" title="${esc(n[0])}">${esc(n[1] ? i : (/vozeň \d/i.test(n[0]) ? n[0] : n[0].replace(/^.*?vozeň /i, '')))}</button>`).join('')}</div>` : ''}`; }
+/** riadok '1973|text' alebo '23. 8. 1973|text' či '8/1973|text' => [rok, text], inak null */
+const rok = (q) => { const m = /^(.{0,10}?)(\d{4})\|(.*)$/.exec(q); return m && [m[2], (m[1] ? q.slice(0, q.indexOf('|')) + ': ' : '') + m[3]]; };
+const riadky = (T, esc) => `<dl class="dp-os">${T.map((q) => { const m = rok(q); return m ? `<dt>${m[0]}</dt><dd>${esc(m[1])}</dd>` : `<dd class="cel">${esc(q)}</dd>`; }).join('')}</dl>`;
+/** história aj s ďalšími rokmi z historia-viac.js, zoradená; rok, ktorý už v histórii je, sa nezdvojí */
+export const historia = (id) => { const T = (H[id] && H[id][2]) || [], ma = new Set(T.map((q) => (rok(q) || [])[0])), V = [...T, ...(R[id] || []).filter((q) => !ma.has(rok(q)[0]))]; return [...V.filter((q) => !rok(q)), ...V.filter(rok).sort((a, b) => rok(a)[0] - rok(b)[0])]; };
+const popisHtml = (P, esc) => `<div class="dp-popis">${P.map(([n, t]) => `<h4>${esc(n)}</h4>${Array.isArray(t) ? `<dl>${t.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : `<p>${esc(t)}</p>`}`).join('')}</div>`;
+/** záložky pod vybraným vozidlom; predaj(id) = [názov, je to rušeň] pre vozidlá z obchodu, inak nič; P = časti popisu z historia-viac.js */
+export function zalozky(id, kto, tabulka, esc, predaj, P = []) {
+  const h = H[id] || []; if (!h.length && !P.length) return tabulka; const v = VYROBCA[h[0]], his = historia(id), K = [['u', 'Údaje'], ...(P.length ? [['p', 'Popis']] : []), ...(his.length ? [['h', 'História']] : []), ...(v ? [['v', 'Výrobca']] : [])], k = K.some((q) => q[0] === kto) ? kto : 'u';
+  let t = tabulka; if (k === 'p') t = popisHtml(P, esc); else if (k === 'h') t = riadky(his, esc); else if (k === 'v') { const I = Object.keys(H).filter((i) => i !== String(id) && H[i][0] === h[0]).map((i) => [i, predaj(i)]).filter((q) => q[1]); t = `<h4>${esc(v.n)}</h4>${v.t ? riadky(v.t, esc) : ''}${I.length ? `<p class="dp-p">Od tohto výrobcu máme aj:</p><div class="dp-cip dp-dal">${I.map(([i, n]) => `<button type="button" data-dalsi="${i}" title="${esc(n[0])}">${esc(n[1] ? i : (/vozeň \d/i.test(n[0]) ? n[0] : n[0].replace(/^.*?vozeň /i, '')))}</button>`).join('')}</div>` : ''}`; }
   return `<div class="dp-zal" role="group" aria-label="O vozidle">${K.map(([i, n]) => `<button type="button" data-zal="${i}" aria-pressed="${i === k}">${n}</button>`).join('')}</div><div class="dp-ozl">${t}</div>`;
 }
