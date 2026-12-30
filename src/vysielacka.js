@@ -130,14 +130,18 @@ export class Vysielacka {
   /** keď sa text nečíta nahlas, ostane aspoň cvaknutie a krátky šum */
   kratko(ja) { const d = this.rz.zacni({ ja }); if (d) setTimeout(() => { if (!this.ide) this.rz.koniec(); }, 450); }
   hlas() { const q = window.speechSynthesis; if (!q) return null; const v = q.getVoices(); return v.find((x) => /^sk/i.test(x.lang)) || v.find((x) => /^cs/i.test(x.lang)) || null; }
+  /** stíchne všetko so značkou zn: práve čítaná veta aj čakajúce v poradí; ostatné hlásenia zostanú */
+  ticho(zn) { this.rad = this.rad.filter((q) => q.o.zn !== zn); if (!this.ide || this.ide.zn !== zn) return; try { window.speechSynthesis.cancel(); } catch (e) { /* nič */ } if (this.ide.stop) this.ide.stop(); this.ide.kon(); }
+  /** hlásenie patrí k veci so značkou zn, neskôr sa dá stíšiť cez ticho(zn) */
+  so(zn, f) { const p = this.zn; this.zn = zn; try { return f(); } finally { this.zn = p; } }
   /** prečíta text; o = { ja: hovorí rušňovodič, kto, po: zavolá sa po dohovorení }. Vráti false, keď sa nehovorí. */
   hovor(t, o = {}) {
     if (this.snd.repro === 0 || this.snd.vol < 0.03 || this.snd.sk.hlas < 0.03) return false; const surne = /okamžite|bez povolenia|^pozor/i.test(t);
-    if (surne) { this.rad = []; if (this.ide) { try { window.speechSynthesis.cancel(); } catch (e) { /* nič */ } this.ide.kon(); } } if (this.rad.length > 2) this.rad.shift(); this.rad.push({ t, o }); this.dalsi(); return true;
+    if (surne) { this.rad = []; if (this.ide) { try { window.speechSynthesis.cancel(); } catch (e) { /* nič */ } this.ide.kon(); } } if (this.rad.length > 2) this.rad.shift(); if (this.zn) o.zn = this.zn; this.rad.push({ t, o }); this.dalsi(); return true;
   }
   dalsi() {
-    if (this.ide || !this.rad.length) return; const { t, o } = this.rad.shift(), g = this.hlas(), ide = this.ide = {}; let bol = 0; this.el.dataset.tx = o.ja ? 'ja' : 'on'; ide.kon = () => { if (bol) return; bol = 1; clearTimeout(ide.t); if (this.ide === ide) { this.ide = null; this.snd.hovori = 0; } this.rz.koniec(); this.el.dataset.tx = ''; if (o.po) o.po(); setTimeout(() => this.dalsi(), 350); }; ide.t = setTimeout(ide.kon, 5000 + t.length * 110); const zac = (f) => setTimeout(() => { if (!bol) setTimeout(() => { if (!bol) f(); }, this.rz.zacni({ ja: o.ja }) * 1000); }, o.vyzva ? this.rz.vyzva() * 1000 + 60 : 0);
-    if (!g) { const k = o.ja ? null : nahrada(t); return void zac(() => { if (!k || !this.nahravka) setTimeout(ide.kon, 1000); else this.nahravka(k).then(ide.kon, ide.kon); }); } // bez slovenského hlasu v prehliadači zaznie nahrávka
+    if (this.ide || !this.rad.length) return; const { t, o } = this.rad.shift(), g = this.hlas(), ide = this.ide = { zn: o.zn }; let bol = 0; this.el.dataset.tx = o.ja ? 'ja' : 'on'; ide.kon = () => { if (bol) return; bol = 1; clearTimeout(ide.t); if (this.ide === ide) { this.ide = null; this.snd.hovori = 0; } this.rz.koniec(); this.el.dataset.tx = ''; if (o.po) o.po(); setTimeout(() => this.dalsi(), 350); }; ide.t = setTimeout(ide.kon, 5000 + t.length * 110); const zac = (f) => setTimeout(() => { if (!bol) setTimeout(() => { if (!bol) f(); }, this.rz.zacni({ ja: o.ja }) * 1000); }, o.vyzva ? this.rz.vyzva() * 1000 + 60 : 0);
+    if (!g) { const k = o.ja ? null : nahrada(t); return void zac(() => { if (!k || !this.nahravka) setTimeout(ide.kon, 1000); else ide.stop = this.stopNahravky, this.nahravka(k).then(ide.kon, ide.kon); }); } // bez slovenského hlasu v prehliadači zaznie nahrávka
     try { const u = new SpeechSynthesisUtterance(citaj(t)); u.voice = g; u.lang = g.lang; const h = o.ja ? 0 : [...(o.kto || '')].reduce((a, z) => (a * 31 + z.charCodeAt(0)) % 997, 7); u.rate = o.ja ? 1.12 : 1.02 + (h % 5) * 0.02; u.pitch = o.ja ? 1.15 : 0.72 + (h % 7) * 0.05; u.volume = Math.min(1, this.snd.vol * 1.2 * this.snd.sk.hlas); u.onend = u.onerror = ide.kon; ide.u = u; zac(() => { this.snd.hovori = 1; window.speechSynthesis.speak(u); }); } catch (e) { ide.kon(); }
   }
 }
