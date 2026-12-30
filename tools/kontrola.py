@@ -17,7 +17,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); P = srv.server_address[1]
 S = json.load(open(KOR + '/assets/siet/index.json'))['st']; M = [(a, *[float(v) for v in a.split(',')]) for a in A] or [(s[0], s[2] / 1e7, s[1] / 1e7) for i, s in enumerate(S) if i % diel[1] == diel[0]]
 random.Random(7).shuffle(M)  # náhodné poradie: aj čiastočný výsledok je vzorka z celého Slovenska
-V = json.load(open(von)) if os.path.exists(von) else {}; JS = open(KOR + '/tools/kontrola.js').read()
+V = json.load(open(von)) if os.path.exists(von) else {}; JS = open(os.environ.get('JS') or KOR + '/tools/kontrola.js').read()
 with sync_playwright() as p:
     b = None
     for i, (n, la, lo) in enumerate(M):
