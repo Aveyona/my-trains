@@ -29,7 +29,7 @@ export class HracDomino {
   /** hráč nastúpil: vidí svoju postavu a dozvie sa, ako sa ovláda */
   zacni() {
     const { S, look, app, touch, klaves, toast } = this.dom.h; this.zap = 1; this.kde = 'sed'; this.nes = 0; this.praca = null; this.key = ''; S.view = 1; app.dataset.view = 1; look.yaw = 0.55; look.pitch = -0.2; this.dk = this.dl;
-    toast(`Ovládaš vlastnú postavu. ${touch ? 'Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš a prácu urobíš tlačidlom v paneli.' : `<b>W A S D</b> chodíš, myšou sa rozhliadaš, <b>${klaves()}</b> urobíš prácu.`} Žltá šípka ukazuje, kam ísť.`); this.dom.h.zmena();
+    toast(`Si <b>kurič Domino</b> a ovládaš vlastnú postavu. ${touch ? 'Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš a prácu urobíš tlačidlom v paneli.' : `<b>W A S D</b> chodíš, myšou sa rozhliadaš, <b>${klaves()}</b> urobíš prácu.`} Žltá šípka ukazuje, kam ísť.`); this.dom.h.zmena();
   }
   skonci() { if (!this.zap) return; this.zap = 0; this.pohlad = 0; this.praca = null; this.akcia = null; if (this.S3) this.S3.visible = false; this.dom.h.S.hr = null; this.dom.h.zmena(); }
 
@@ -72,8 +72,13 @@ export class HracDomino {
     if (uz > 0.35 && this.z > 2.5 && Math.abs(this.x) < 0.5) { if (Math.abs(h.S.v) < 0.1) { this.vystup(); return 1; } if (performance.now() - (this.tT || -1e9) > 5000) { this.tT = performance.now(); h.toast('Vlak ide. Vystúpiš, až keď zastaví.'); } }
     this.a += uhol(Math.atan2(-ux, -uz) - this.a) * Math.min(1, dt * 10); return ide;
   }
+  /** kto vrazí do vlaku, ide popri ňom: z pohybu ostane časť pozdĺž steny */
+  popri(p, f, r) {
+    if (!f && !r) return [0, 0]; const y = this.dom.h.look.yaw - this.smer, s = Math.sin(y), c = Math.cos(y), lx = -s * f + c * r, lz = -c * f - s * r, l = Math.hypot(lx, lz), dnu = (a, b) => Math.abs(p[0] + a) < VLAK + 0.02 && p[1] + b > VPREDU - 0.02 && p[1] + b < VZADU + 0.02, k = 0.14 / l; if (dnu(0, 0) || !dnu(lx * k, lz * k)) return [f, r];
+    const boky = !dnu(0, lz * k), celo = !dnu(lx * k, 0); if (!boky && !celo) return [f, r]; const [a, b] = boky && (!celo || Math.abs(lz) > Math.abs(lx)) ? [0, lz] : [lx, 0]; return [-s * a - c * b, c * a - s * b];
+  }
   chodVon(dt, f, r, beh, noc) {
-    const { P, dom } = this, x = P.x, z = P.z, p0 = this.tu; P.krok(dt, f, r, beh, noc); const p = this.tu, l = Math.hypot(P.x - x, P.z - z), medza = this.key === 'zavprud' ? DALEKOP : DALEKO; if (Math.hypot(...p) > medza && Math.hypot(...p) > Math.hypot(...p0)) { P.x = x; P.z = z; if (performance.now() - (this.tT || -1e9) > 5000) { this.tT = performance.now(); dom.h.toast('Ďalej od vlaku nechoď, vlak na teba čaká.'); } }
+    const { P, dom } = this, x = P.x, z = P.z, p0 = this.tu; P.krok(dt, ...this.popri(p0, f, r), beh, noc); const p = this.tu, l = Math.hypot(P.x - x, P.z - z), medza = this.key === 'zavprud' ? DALEKOP : DALEKO; if (Math.hypot(...p) > medza && Math.hypot(...p) > Math.hypot(...p0)) { P.x = x; P.z = z; if (performance.now() - (this.tT || -1e9) > 5000) { this.tT = performance.now(); dom.h.toast('Ďalej od vlaku nechoď, vlak na teba čaká.'); } }
     if (!f && !r) return 0; const y = dom.h.look.yaw, s = Math.sin(y), c = Math.cos(y), m = Math.hypot(f, r), ux = (-s * f + c * r) / m, uz = (-c * f - s * r) / m, k = dom.lok(P.x + ux, P.z + uz); this.a += uhol(Math.atan2(-ux, -uz) - this.a) * Math.min(1, dt * 10);
     if (!P.h.vlak.voz.length && Math.abs(p[0]) < 0.8 && p[1] > VZADU - 0.1 && p[1] < VZADU + 0.55 && k[1] - p[1] < -0.5) { this.nastup(); return 1; } return l > 1e-4 ? 1 : 0; // vykročil na schodík
   }

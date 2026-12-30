@@ -120,7 +120,7 @@ export class Domino {
   }
   /** vodič vidí druhého hráča: poloha hr chodí každé dve až tri sekundy, medzi nimi postava dôjde na posledné známe miesto */
   krokDruheho(s, dt, ide) {
-    const D = this.d, c = D.c, [kde, x, z, a, p, nes] = s.hr, poza = pozaZ(p), K = s.hr.join(), nova = K !== D.hk; D.hk = K; D.U = []; D.kde = D.ciel = 'chodba'; if (s.key !== D.key) { D.key = s.key; if (s.key) this.sm = this.strana(); } D.j = s.key ? s.p + nes + 1 : 0; let kr = 0;
+    const D = this.d, c = D.c, [kde, x, z, a, p, nes] = s.hr, poza = pozaZ(p), K = s.hr.join(), nova = K !== D.hk; D.hk = K; D.U = []; { const u = this.h.udal.u, sc = u && u.sc; if (sc && sc.kto === 'Domino') for (const q of sc.C || []) q.g.visible = false; } /* na priecestí stojí druhý hráč sám */ D.kde = D.ciel = 'chodba'; if (s.key !== D.key) { D.key = s.key; if (s.key) this.sm = this.strana(); } D.j = s.key ? s.p + nes + 1 : 0; let kr = 0;
     if (D.von && (ide || kde !== 2)) { if (ide || D.idDnu > 1) { this.sadni(); D.kde = 'chodba'; D.x = 0; D.z = 2.5; } else if (!D.idDnu) { D.idDnu = 1; c.zrus(); for (const q of okolo(this.lok(c.x, c.z), [0, 3.35])) { const w = this.W(q[0], q[1]); c.chod(w.x, w.z, 2.8); } c.robi(() => { D.idDnu = 2; }); } }
     else if (!D.von && kde === 2 && !ide) { this.von(); D.idDnu = 0; D.hk = ''; }
     if (D.von) {
@@ -166,7 +166,7 @@ export class Domino {
     this.krokLudi(s, dt); this.krokKopy(s); if (this.B !== this.h.loco().body || (this.tk = (this.tk || 0) - dt) < 0) { this.B = this.h.loco().body; this.tk = 0.3; this.karci(s); }
   }
   /** sedí Domino práve na plošine? null = v tomto vlaku nie je */
-  get sedi() { const u = this.h.udal.u; if (u && u.sc && u.sc.kto === 'Domino') return false; /* práve stojí na priecestí */ return this.s && this.d ? !!this.d.sedi : null; }
+  get sedi() { const u = this.h.udal.u; if (u && u.sc && u.sc.kto === 'Domino' && !(this.s && this.s.hr)) return false; /* práve stojí na priecestí */ return this.s && this.d ? !!this.d.sedi : null; }
   /** ovládam práve druhého hráča z tretej osoby? */
   get pohlad() { return this.hrac.zap && this.hrac.pohlad ? 1 : 0; }
   kamera(cam) { return this.hrac.kamera(cam); }

@@ -30,6 +30,7 @@ $wpdb = new DB(); $I = dirname( __DIR__, 2 ) . '/includes/';
 foreach ( array( 'online.php' => 'mytn_pesi_clean', 'vysielacka.php' => 'mytn_vys_stlmeni', ) as $s => $f ) { preg_match( '/^function ' . $f . '\(.*?^}/ms', file_get_contents( $I . $s ), $m ); eval( $m[0] ); }
 preg_match( '/^function mytn_vys_odkaz\(.*?^}/ms', file_get_contents( $I . 'vysielacka.php' ), $m ); eval( $m[0] );
 require $I . 'vezie.php';
+function mytn_v_hre( $now ) { return array(); } // kto má hru pustenú, skúša pozvanka.php
 function ok( $n, $v, $x = null ) { global $zle; if ( ! $v ) { $zle++; } echo $v ? 'ok  ' : 'ZLE ', $n, null === $x ? '' : ' ' . json_encode( $x, JSON_UNESCAPED_UNICODE ), "\n"; }
 $t = $TERAZ; $e = fn( $r ) => $r instanceof WP_Error ? $r->t : ''; $posl = fn() => end( $GLOBALS['S'] );
 $sedi = fn( $u, $k, $d, $x = 0.7 ) => mytn_vezie_zapis( $u, array( 'k' => $k, 'rola' => 'cestujuci', 'm' => array( $d, $x, 2.5, 2.4, 1, 0 ) ), $GLOBALS['t'] );
@@ -53,5 +54,6 @@ mytn_vezie_zapis( 1, array( 'k' => 'n', 'taj' => 1, 'p' => array( $rk[1] / 1e7, 
 ok( 'server vie, že je pešo v Ružomberku', 'Ružomberok' === mytn_cestujuci_kde( 1 ) && '' === mytn_cestujuci_kde( 2 ) && null === mytn_cestujuci_kde( 3 ), array( mytn_cestujuci_kde( 1 ), mytn_cestujuci_kde( 2 ), mytn_cestujuci_kde( 3 ) ) ); $M = $M2; $t = $T0;
 // herňa v Ružomberku: úzkorozchodná Korytnička pri stanici nesmie zakryť hlavnú stanicu
 $M3 = $M; $tr = $t; $t = $T0; foreach ( array( array( 'z nástupišťa Ružomberka', 'Ružomberok', 19.30989, 49.082249 ), array( 'pri koľaji Korytničky', 'Ružomberok', 19.310286, 49.082013 ), array( 'Malé nádražie', 'Ružomberok - Malé nádražie', 19.3056755, 49.0663432 ), array( 'Rybárpole', 'Ružomberok-Rybárpole', 19.281431, 49.0860594 ), array( 'Lisková', 'Lisková zastávka', 19.353791, 49.0873729 ), array( 'len úzka trať, Biely Potok', 'Biely Potok', 19.297962, 49.0376750 ), array( 'ďaleko od staníc', '', 19.33, 49.12 ) ) as $q ) { mytn_vezie_zapis( 1, array( 'k' => 'n', 'p' => array( $q[2], $q[3], 0 ) ), (int) round( microtime( true ) * 1000 ) ); $r = mytn_cestujuci_kde( 1 ); ok( 'kde je pešo: ' . $q[0], $q[1] === $r, $r ); } $M = $M3; $t = $tr;
+mytn_vezie_zapis( 7, array( 'k' => 'h1', 'rola' => 'domino', 'm' => null, 'taj' => 1, 'hr' => array( 2, 1.5, -9999, 1.57, 2, 1 ) ), $t ); $hr = json_decode( $M[7]['mytn_vezie'], true )['hr'] ?? null; mytn_vezie_zapis( 7, array( 'k' => 'h1', 'rola' => 'domino', 'taj' => 1, 'hr' => array( 2, 'x', 1, 1, 1, 1 ) ), $t ); ok( 'poloha druhého hráča v misii sa zapíše orezaná, nezmysel nie', array( 2, 1.5, -500, 1.57, 2, 1 ) == $hr && ! isset( json_decode( $M[7]['mytn_vezie'], true )['hr'] ), $hr ); mytn_vezie_zapis( 7, null, $t );
 ok( 'po zatvorení hry zmizne', ! mytn_vezie_zoznam( 9, $t + 190000 ) ); mytn_vezie_zapis( 1, null, $t ); ok( 'po vystúpení zmizne hneď', ! isset( $M[1]['mytn_vezie'] ) );
 echo $zle ? "CHYBA\n" : "bez chýb\n"; exit( $zle ? 1 : 0 );
