@@ -118,4 +118,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `hukacky.cjs priečinok [rady]`: húkačka cez zvuk hry: hlboký tón, vysoký (rýchle druhé stlačenie), oba a píšťala. Vypíše hlasitosť, dlhý tón zvonku mal pred 30. 12. 2026 −12 až −14 dB.
 - `radio-zvuk.cjs priečinok`: to isté hlásenie cez súčasný zvuk vysielačky a cez `src/radio-zvuk.js`.
 - `motor-porovnaj.cjs priečinok rad:otáčky:najviac:ťah:rýchlosť:k|v[:meno] …`: uloží zvuk motora z hry v zadanom stave (k kabína, v vonku), aby sa dal porovnať so skutočnou nahrávkou. `KOLESA=1` pridá hluk kolies.
+- `motor-rady.py`, `motor-tabulka.py`: z nahrávky motora pri známych otáčkach zistia silu zložiek a pripravia tabuľku pre `src/hlasy.js` (použitie je v prvom riadku).
 - `pult.mjs [x] [HH:MM:SS]`: pult výpravcu. Schéma tratí so všetkými vlakmi, trasa vlaku, koľajisko pod schémou, filter, hľadanie, návrat na mapu a mobil. Asi 20 sekúnd.
