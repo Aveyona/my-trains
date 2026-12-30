@@ -59,7 +59,7 @@ function mytn_vycvik_ucivo( $kz = 'r' ) {
 				$K[ $k ]['c'][] = array( substr( $x, 3 ), array() );
 				$r = '';
 			} elseif ( '? ' === $p ) {
-				preg_match( '/^\? (?:\[(\w+)\] )?(.+)$/u', $x, $m );
+				preg_match( '/^\? (?:\[([\w-]+)\] )?(.+)$/u', $x, $m );
 				$K[ $k ]['o'][] = array( $m[2], $m[1], '', array() );
 				$r = 'o';
 			} elseif ( '> ' === $p ) {
@@ -483,6 +483,29 @@ function mytn_vycvik_prehlad( $uid, $s ) {
 	);
 }
 
+/** Zoznam návestí a značiek do učebnice: riadky '@ obrázok | názov. význam' z kapitol, ktoré ich vysvetľujú: array( array( nadpis, array( array( obrázok, text ), … ), poznámky ), … ). */
+function mytn_vycvik_znacky() {
+	$K = mytn_vycvik_ucivo( 'r' );
+	$o = array();
+	foreach ( array( 'znacky', 'navesti' ) as $k ) {
+		foreach ( $K[ $k ]['c'] as $c ) {
+			$L = array();
+			$p = '';
+			foreach ( $c[1] as $x ) {
+				if ( '@ ' === substr( $x, 0, 2 ) ) {
+					$L[] = array_map( 'trim', explode( '|', substr( $x, 2 ), 2 ) );
+				} elseif ( '! ' === substr( $x, 0, 2 ) ) {
+					$p = substr( $x, 2 );
+				}
+			}
+			if ( $L ) {
+				$o[] = array( $c[0], $L, $p );
+			}
+		}
+	}
+	return $o;
+}
+
 function mytn_vycvik_slov( $casti ) {
 	$n = 0;
 	foreach ( $casti as $c ) {
@@ -491,7 +514,7 @@ function mytn_vycvik_slov( $casti ) {
 	return $n;
 }
 
-/** Akcie: stav, kapitola { k }, precital { k, i }, test { k }, over { i, o } (jedna úloha cvičenia na pulte), odpovede { o }, kolok { suma }, jazda, jazdazrus, cvicenie { k, n } (n = 0 začiatok, 1 až 3 hviezdičky). Kurz výpravcu má navyše kurz: 'v', kurz sprievodcu kurz: 's'. */
+/** Akcie: stav, kapitola { k }, precital { k, i }, test { k }, over { i, o } (jedna úloha cvičenia na pulte), odpovede { o }, kolok { suma }, jazda, jazdazrus, znacky (zoznam návestí a značiek), cvicenie { k, n } (n = 0 začiatok, 1 až 3 hviezdičky). Kurz výpravcu má navyše kurz: 'v', kurz sprievodcu kurz: 's'. */
 function mytn_vycvik_rest( WP_REST_Request $q ) {
 	$in  = json_decode( $q->get_body(), true );
 	$in  = is_array( $in ) ? $in : array();
@@ -611,6 +634,8 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 			$s['tz']       = null;
 		}
 		mytn_vycvik_uloz( $uid, $s );
+	} elseif ( 'znacky' === $a ) {
+		return array( 'znacky' => mytn_vycvik_znacky() );
 	} elseif ( 'stav' !== $a ) {
 		return $zle( 'Neznáma akcia.', 400 );
 	}
