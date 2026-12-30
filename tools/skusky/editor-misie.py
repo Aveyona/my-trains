@@ -16,6 +16,9 @@ class H(http.server.SimpleHTTPRequestHandler):
         s.send_response(200);s.send_header('Content-Type','text/html');s.end_headers();s.wfile.write(b)
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start();U='http://127.0.0.1:%d/e.html'%srv.server_address[1]
 ZLE=[]
+def do(vyraz,ms=20000):
+    try: pg.wait_for_function(vyraz,timeout=ms);return True
+    except Exception: return False
 KL=lambda q: pg.evaluate('(q)=>document.querySelector(q).click()',q)
 def over(co,ok): print('ok  ' if ok else 'ZLE ',co,flush=True);ok or ZLE.append(co)
 with sync_playwright() as p:
@@ -28,6 +31,6 @@ with sync_playwright() as p:
     KL('.e-ob [data-st="-1"]');KL('[data-lmi]');pg.wait_for_timeout(1200);over('filter Len s misiami',pg.locator('.e-st li').count()==2 and pg.locator('small.mi').count()==2)
     pg.evaluate("()=>{const M=MYTNED;M.P.d=3500;M.P.pitch=.7;const s=M.net.stations.find(s=>s.name==='Bytčica');M.T.x=s.x;M.T.z=s.z}");pg.wait_for_timeout(2500);pg.screenshot(path=VY+'/editor-misie-mapa.jpg',type='jpeg',quality=85)
     pg.evaluate("()=>[...document.querySelectorAll('.e-mz button')].find(b=>b.textContent.includes('Bytčica')).click()");pg.wait_for_timeout(1500);over('klik na značku otvorí stanicu',pg.inner_text('.e-ob h2')=='Bytčica' and 'Vzorová nakládka' in pg.inner_text('.e-ob'))
-    KL('[data-v=misie]');pg.wait_for_timeout(1500);over('vypnutá vrstva nič neukáže',pg.evaluate("document.querySelector('.e-mz').hidden") and pg.locator('.e-mi').count()==0)
+    KL('[data-v=misie]');over('vypnutá vrstva nič neukáže',do("document.querySelector('.e-mz').hidden&&!document.querySelector('.e-mi')"))
     pg.goto(U+'?bez');pg.wait_for_function('window.MYTNED&&MYTNED.ready',timeout=60000);over('bez zoznamu vrstva nie je',pg.locator('[data-v=misie]').count()==0);over('bez chýb '+str(E[:3]),not E);b.close()
 print('ZLE: '+', '.join(ZLE) if ZLE else 'Všetko v poriadku')
