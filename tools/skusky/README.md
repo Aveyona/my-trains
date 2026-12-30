@@ -288,3 +288,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dvaja-online/` viac hráčov naraz na skutočnom WordPresse (zrážka, cestujúci, Zvolen pre dvoch, bane), opis je v jeho README.
 
 - `node tools/skusky/presla-stanica.mjs hkarci1`: vlak prejde stanice bez zastavenia; hláška „K ďalšej stanici nevedie cesta týmto smerom“ sa smie ukázať len v opačnom smere a za cieľom (RYCH=km/h, SADA, VOZIDLO, STANICA ako pri karci-jazda.mjs).
+- `telefon.mjs priečinok`: prejde menu, jazdu, chôdzu a depo prstom (`LEN=menu|jazda|pesi|depo`). Spúšťa sa s `telefon-oko.mjs`, ktoré z ľubovoľnej skúšky spraví telefón a pri každom obrázku vypíše prekryté tlačidlá, tlačidlá pod 34 bodov, prvky mimo obrazovky a texty o klávesnici: `TEL=360x660 node --import ./tools/skusky/telefon-oko.mjs tools/skusky/telefon.mjs /tmp/tel`. Naležato 740x340 a 844x360. Skúšky, ktoré merajú šírku na počítači, pod ním skončia chybou.
