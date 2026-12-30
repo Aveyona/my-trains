@@ -253,9 +253,10 @@ function mytn_garaz_supravy( $uid ) {
 /** Garáž pre hru: peniaze, vozidlá a súpravy hráča. */
 function mytn_garaz_stav( $uid ) {
 	global $wpdb;
-	$v = array();
+	$v  = array();
+	$cv = mytn_cvicny_rusen( $uid );
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d ORDER BY rusen DESC, id", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
-		$v[] = mytn_vozidlo_von( $r ) + array( 'd' => (object) json_decode( $r->data, true ) );
+		$v[] = mytn_vozidlo_von( $r ) + array( 'd' => (object) json_decode( $r->data, true ) ) + ( $cv === (int) $r->id ? array( 'cvicny' => 1 ) : array() );
 	}
 	return array( 'vozidla' => $v, 'pozicane' => array_values( array_map( 'mytn_vozidlo_von', mytn_pozicane( $uid ) ) ), 'supravy' => mytn_garaz_supravy( $uid ), 'ceny' => mytn_ceny_uprav(), 'zadarmo' => mytn_kresby_zadarmo( $uid ), 'vykup' => MYTN_VYKUP );
 }
@@ -323,6 +324,9 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 			return mytn_garaz_chyba( 'Toto vozidlo nemáš v depe.', 404 );
 		}
 		if ( 'predaj' === $a ) {
+			if ( mytn_cvicny_rusen( $uid ) === (int) $r->id ) {
+				return mytn_garaz_chyba( 'Cvičný rušeň z výcviku sa predať nedá.', 409 );
+			}
 			if ( 1 !== (int) $wpdb->delete( $t, array( 'id' => (int) $r->id, 'user_id' => $uid ), array( '%d', '%d' ) ) ) { // phpcs:ignore WordPress.DB
 				return mytn_garaz_chyba( 'Vozidlo je už predané.', 409 );
 			}

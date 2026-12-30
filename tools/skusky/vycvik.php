@@ -36,7 +36,8 @@ over( 'na záverečný test je dosť otázok', true, $ot >= 2 * MYTN_VY_PISOM &&
 
 // čítanie
 $k = array_key_first( $K );
-over( 'test pred prečítaním', 'Najprv prečítaj celú kapitolu.', v( array( 'akcia' => 'test', 'k' => $k ) ) );
+over( 'test sa dá aj bez prečítania', true, is_array( v( array( 'akcia' => 'test', 'k' => $k ) ) ) );
+mytn_vycvik_uloz( 1, array( 'q' => null ) + mytn_vycvik( 1 ) );
 v( array( 'akcia' => 'kapitola', 'k' => $k ) );
 over( 'rýchle preklikanie neprejde', true, str_starts_with( v( array( 'akcia' => 'precital', 'k' => $k, 'i' => 0 ) ), 'Tak rýchlo' ) );
 over( 'preskočenie časti neprejde', 'Časti sa čítajú po poradí.', v( array( 'akcia' => 'precital', 'k' => $k, 'i' => 2 ) ) );
