@@ -25,6 +25,6 @@ export const MISIE_MAPA = {
   },
   /** karta stanice: špeciálne a základné misie, pre koľkých, odmena, podmienka a kde sa spustia */
   misieKarta(i, e) {
-    const o = this.misieH().get(i); if (!o) return ''; const cast = (t, L) => (L.length ? `<h4 class="mh-mh">${t}</h4><ul class="mh-ml">${L.map((q) => `<li class="${q.ok ? 'ok' : ''}"><b>${e(q.n)}</b><span>${[q.hraci > 1 ? 'pre dvoch hráčov' : 'pre jedného hráča', odmena(q)].filter(Boolean).join(', ')}</span>${q.t ? `<p>${e(q.t)}</p>` : ''}<small>${q.ok ? 'Môžeš hrať.' + (q.kde ? ' Spustíš ju v menu ' + e(q.kde) + '.' : '') : 'Zamknuté. ' + e(q.pod || '')}</small></li>`).join('')}</ul>` : ''); return cast('Špeciálne misie', o.L.filter(jeSpecialna)) + cast('Základné misie', o.L.filter((q) => !jeSpecialna(q)));
+    const o = this.misieH().get(i); if (!o) return ''; const cast = (t, L) => (L.length ? `<section><h4 class="mh-mh">${t}${L.length > 1 ? ` <i>${L.length}</i>` : ''}</h4><ul class="mh-ml">${L.map((q) => `<li class="${q.ok ? 'ok' : ''}"><b>${e(q.n)}</b><span>${[q.hraci > 1 ? 'pre dvoch hráčov' : 'pre jedného hráča', odmena(q)].filter(Boolean).join(', ')}</span>${q.t ? `<p>${e(q.t)}</p>` : ''}<small>${q.ok ? 'Môžeš hrať' + (q.kde ? ': ' + e(q.kde) : '') : 'Zamknuté. ' + e(q.pod || '')}</small></li>`).join('')}</ul></section>` : ''); return cast('Špeciálne misie', o.L.filter(jeSpecialna)) + cast('Základné misie', o.L.filter((q) => !jeSpecialna(q)));
   },
 };
