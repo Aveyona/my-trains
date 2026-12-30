@@ -10,6 +10,7 @@ import { farbyRusna, nafarbi } from './farby.js';
 import { celkom, prejdi, rozloz, dielSek } from './dvojica.js';
 import { Zrkadla, sirkaR } from './zrkadla.js';
 import { HM } from './modely/vagony/materialy.js';
+import { lenivo, zahrej, nehotove } from './lenive.js';
 import { postupHtml } from './start.js';
 import { suma } from './misie.js';
 import { zalozky, oVyrobe } from './historia.js';
@@ -51,10 +52,25 @@ export class Depo {
     const H = hala(); s.add(H.G); this.zavadza = H.zavadza; this.hemi = new THREE.HemisphereLight(0xf2f7ff, 0x8a8375, 1.15); s.add(this.hemi);
     const d = this.slnko = new THREE.DirectionalLight(0xfff1d8, 2.6); d.position.set(-26, 38, -52); d.target.position.set(0, 0, -2); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -34, right: 34, top: 30, bottom: -30, near: 10, far: 130 }); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.04; s.add(d, d.target);
     this.lampy = [-9, 7, 23].flatMap((z) => [-5.25, 5.25].map((x) => { const l = new THREE.PointLight(0xffe6bd, z < 20 ? 62 : 0, 26, 1.6); l.position.set(x, 6.5, z); s.add(l); return l; }));
-    const pm = new THREE.PMREMGenerator(R), t = pm.fromScene(s, 0.03, 0.5, 400); s.environment = t.texture; s.environmentIntensity = 0.55; pm.dispose(); this.hemi.intensity = 0.75;
     this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null); const Po = (this.podl = new Podlaha(H.G, () => this.stoja())), ch = { zem: (x, z) => Po.zem(x, z), trasa: (...a) => Po.trasa(...a) }; this.mech = new Mechanici(s, ch); this.zivot = new ZivotDepa(s, ch);
     // zrkadlá ako v jazde, kabína vystaveného vozidla je prázdna; S je stav, ktorý trieda zrkadiel inak číta z jazdy
     const h = this.h, m = () => h.model(); this.zS = { run: true, havaria: null, flip: 1, view: 1 }; this.zrk = new Zrkadla({ scene: s, renderer: R, S: this.zS, id: () => m().zaklad || m().id, cab: () => h.cab(), nizka: h.nizka, sirka: () => sirkaR(m().id, m().spec) }); this.zO = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
+  }
+  /** odlesky haly na vozidlách */
+  odlesky() { const s = this.scene, pm = new THREE.PMREMGenerator(this.h.renderer), t = pm.fromScene(s, 0.03, 0.5, 400); s.environment = t.texture; s.environmentIntensity = 0.55; pm.dispose(); this.hemi.intensity = 0.75; }
+  /** nakreslí halu do malého obrázka s rovnakým nastavením ako odlesky, aby si karta vopred pripravila ich programy; vráti počet čakajúcich vecí */
+  skusOdlesky() {
+    const R = this.h.renderer, c = this.oC || (this.oC = new THREE.PerspectiveCamera(110, 1, 0.5, 400)), t = this.oT || (this.oT = new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace })), m = R.toneMapping; c.position.set(0, 4, HALA.z1 - 1); c.updateMatrixWorld();
+    R.toneMapping = THREE.NoToneMapping; let n; try { n = lenivo(R, () => { R.setRenderTarget(t); R.render(this.scene, c); }, 12, 10); } finally { R.setRenderTarget(null); R.toneMapping = m; } if (!n) { t.dispose(); this.oT = null; } return n;
+  }
+  /** otvorenie po častiach pod obrazovkou načítania: stav(p, text) posúva pásik, dych() nechá prehliadač kresliť. Karta pripravuje programy popri tom, hra na ne nečaká zaseknutá. */
+  async priprav(stav, dych) { try { await this.postupne(stav, dych); } finally { this.prip = false; } }
+  async postupne(stav, dych) {
+    const R = this.h.renderer, kym = async (f, a, b, text) => { let naj = 1, n = 1, u = -1, tk = 0; for (const t0 = performance.now(); performance.now() - t0 < 60000;) { zahrej(R, 6); const h1 = nehotove(R), t = performance.now(); if (h1 !== u || t - tk > 250) { n = f(); u = nehotove(R); tk = performance.now(); } if (!n) return; naj = Math.max(naj, n); const h = 1 - n / naj; stav(a + (b - a) * Math.max(h, 1 - Math.exp(-(performance.now() - t0) / 9000)), text); await dych(); } };
+    stav(0.05, 'Otváram bránu depa…'); await dych(); if (!this.scene) this.postav(); stav(0.15, 'Pripravujem halu…'); await dych();
+    if (!this.scene.environment) { await kym(() => this.skusOdlesky(), 0.15, 0.45, 'Rozsvecujem lampy v hale…'); this.odlesky(); }
+    stav(0.5, 'Pristavujem vozidlo do haly…'); await dych(); this.prip = true; const T = this.tiene; if (T !== 'vyp') this.tiene = 'niz'; /* malé tiene len počas prípravy */ try { this.otvor(); } finally { this.tiene = T; } await dych(); this.krok(0.016);
+    /* na programy stačí rožtek obrazu, celý sa kreslí až hotový */ await kym(() => { this.tZm = performance.now(); R.setScissorTest(true); R.setScissor(0, 0, 24, 24); try { return lenivo(R, () => this.kresli(true), 12, 10); } finally { R.setScissorTest(false); } }, 0.55, 0.95, 'Leštím vozidlo a halu…'); this.tZm = performance.now(); this.prip = false; this.nastavTiene(); this.kresli(); stav(1, 'Hotovo'); await dych();
   }
   /** rušeň do haly; id = číslo radu alebo kód vlastného */
   dajRusen(id) {
@@ -87,7 +103,7 @@ export class Depo {
   }
   otvor() {
     this.nastavTiene();
-    if (this.otv) return; if (!this.scene) this.postav(); this.otv = true; this.el.hidden = false; this.h.app.classList.add('mt-vdepe'); this.dr.clear(); this.up = this.sup = null; this.von(); const id = this.h.model().id; if (!this.karta || !this.G.vozidla.length) this.karta = this.G.vozidla.length ? 'moje' : 'obchod'; if (!this.G.vozidla.length) this.obch = 'r'; this.vystav({ r: 1, id }); this.menu(true); this.obsah();
+    if (this.otv) return; if (!this.scene) this.postav(); if (!this.scene.environment) this.odlesky(); this.otv = true; this.el.hidden = false; this.h.app.classList.add('mt-vdepe'); this.dr.clear(); this.up = this.sup = null; this.von(); const id = this.h.model().id; if (!this.karta || !this.G.vozidla.length) this.karta = this.G.vozidla.length ? 'moje' : 'obchod'; if (!this.G.vozidla.length) this.obch = 'r'; this.vystav({ r: 1, id }); this.menu(true); this.obsah();
   }
   /** tiene v hale podľa nastavenia: vyp, niz, norm */
   nastavTiene() { const d = this.slnko, t = this.tiene || 'norm', s = d.shadow, m = t === 'norm' ? 4096 : 1024; if (this.tieneB === t) return; this.tieneB = t; d.castShadow = t !== 'vyp'; if (s.map) { s.map.dispose(); s.map = null; } s.mapSize.set(m, m); s.radius = t === 'norm' ? 0.03 : 1; s.bias = t === 'norm' ? -0.0003 : -0.0008; s.normalBias = t === 'norm' ? 0.02 : 0.07; }
@@ -127,7 +143,7 @@ export class Depo {
     const k = this.vnutri ? this.K : this.P, t = performance.now(), c = [k.x, k.y || 0, k.z, k.yaw, k.pitch].map((q) => q.toFixed(4)).join() + innerWidth + 'x' + innerHeight + (this.vnutri || ''); if (c !== this.kB) { this.kB = c; this.tB = t; } return this.vnutri || this.mech.C.length > 0 || (this.zivot.ide && !this.h.nizka() && t - (this.tK || 0) > 40) || t - (this.tB || 0) < 400 || t - (this.tZm || 0) < 1500 || t - (this.tK || 0) > 1000;
   }
   /** vozidlá v depe sú prázdne: rušňovodič, cestujúci aj sprievodca majú spoločný materiál HM, ľudia v hale a postava hráča majú vlastný */
-  kresli() { HM.visible = false; try { this.obraz(); } finally { HM.visible = true; } }
+  kresli(pripr) { if (this.prip && !pripr) return; /* pod obrazovkou načítania kreslí len príprava */ HM.visible = false; try { this.obraz(); } finally { HM.visible = true; } }
   obraz() {
     if (!this.treba()) return; this.tK = performance.now(); { const s = this.h.renderer.shadowMap, tz = this.slnko.target.position.z; s.autoUpdate = false; if (this.tK - (this.tZm || 0) < 1500 || tz !== this.tzB) { s.needsUpdate = true; this.tzB = tz; } }
     const { renderer: R, cam, cabCam } = this.h, V = this.vnutri; if (cam.view && cam.view.enabled) cam.clearViewOffset(); /* posun obrazu z menu, inak výhľad nesedí s kabínou */ cam.fov = V ? 64 : this.up ? 70 : 58; if (this.pesi.ide) { /* postava je v strede časti, ktorú nezakrýva panel */ const W = innerWidth, H = innerHeight, r = this.pn.getBoundingClientRect(), dole = (this.pesi.uzke = r.width > W * 0.9); cam.setViewOffset(W, H, dole ? 0 : -r.width / 2, dole ? Math.min(r.height, H * 0.6) / 2 : 0, W, H); } if (this.L) { this.ukazL(V !== 'rusen'); } const w = this.vlak.voz[V === 'vozen' ? this.kv - 1 : 0]; this.vlak.voz.forEach((q) => { const vid = V !== 'vozen' || q !== w; q.G.visible = vid; q.B.forEach((b) => { b.visible = vid; }); });

@@ -137,3 +137,8 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Odhad: hranice stupňov, miesta a farba hrdze. Pri iných hráčoch online vidno len špinu, hrdza sa neposiela.
 - Na dotykových zariadeniach ostáva pôvodné jednoduché zosivenie.
 - Skúšané: 183, 754 s kresbou, 861, Eas a Bds, čas snímky na softvérovom kreslení asi o 4 % dlhší pri celom špinavom vlaku v zábere. Neskúšalo sa: skutočná grafická karta, telefón, hra online.
+
+**Otváranie depa (30. 12. 2026)**
+- `priprav()` v `src/depo.js`: programy grafickej karty sa pripravujú postupne cez `src/lenive.js`, pásik sa hýbe. Predtým depo čakalo na 19 programov naraz, prvé čakanie bolo na 20 %.
+- Počas prípravy kreslí len ona (`this.prip`), do rožka obrazu a s malými tieňmi. Hotový obraz je rovnaký ako predtým.
+- V cloude najdlhšie zaseknutie 3,1 s pred a 1,4 s po (`tools/skusky/depo-cas.mjs`), celý čas 3,7 s a 6,4 s, lebo softvérové kreslenie pár snímok navyše trvá dlho. Na skutočnej karte nemerané.
