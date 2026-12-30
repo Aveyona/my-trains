@@ -5,6 +5,7 @@ import { Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { nah, cislo } from './plan-aut.js';
 import { Ludia } from './modely/vagony/ludia.js';
+import { HV } from './modely/vagony/materialy.js';
 import { F } from './modely/vagony/spolocne.js';
 import { Zver } from './zver-model.js';
 import { FARBY } from './zver.js';
@@ -37,7 +38,7 @@ export class Fotografi {
 const KOV = 0x9aa1a6, CIER = 0x1b1d1f;
 export function vozik(h) {
   const b = new Builder(), koleso = (x, y, z, r, t, c) => b.geo(new THREE.TorusGeometry(r, t, 6, 20).rotateY(Math.PI / 2), c, new THREE.Matrix4().setPosition(x, y, z)); for (const s of [-1, 1]) { koleso(s * 0.3, 0.3, 0.12, 0.28, 0.02, CIER); koleso(s * 0.335, 0.3, 0.12, 0.235, 0.009, KOV); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; b.rod([s * 0.3, 0.3 + Math.sin(a) * 0.27, 0.12 + Math.cos(a) * 0.27], [s * 0.3, 0.3 - Math.sin(a) * 0.27, 0.12 - Math.cos(a) * 0.27], 0.004, KOV, 4); } koleso(s * 0.24, 0.09, -0.36, 0.075, 0.018, CIER); b.rod([s * 0.25, 0.09, -0.36], [s * 0.25, 0.44, -0.3], 0.013, KOV, 6).rod([s * 0.25, 0.44, -0.33], [s * 0.25, 0.44, 0.24], 0.014, KOV, 6).rod([s * 0.25, 0.3, 0.2], [s * 0.25, 0.98, 0.3], 0.014, KOV, 6).rod([s * 0.25, 0.98, 0.3], [s * 0.25, 0.98, 0.42], 0.016, CIER, 6).box(s * 0.27, 0.66, 0.02, 0.045, 0.025, 0.3, CIER).rod([s * 0.13, 0.12, -0.47], [s * 0.2, 0.42, -0.34], 0.011, KOV, 6).box(s * 0.11, 0.07, -0.47, 0.13, 0.015, 0.16, CIER); } b.box(0, 0.45, -0.02, 0.48, 0.035, 0.46, 0x24344a).box(0, 0.74, 0.27, 0.46, 0.44, 0.025, 0x24344a, -0.12);
-  const G = new THREE.Group(), m = new THREE.MeshLambertMaterial({ vertexColors: true }), L = new Ludia(h % 9999, true); L.sedi(0, 0, 0.02, 0, 'nic'); const a = new THREE.Mesh(b.build(), m), c = new THREE.Mesh(L.build(), m); for (const o of [a, c]) { o.castShadow = true; o.geometry.userData.hned = 1; G.add(o); } return G;
+  const G = new THREE.Group(), m = new THREE.MeshLambertMaterial({ vertexColors: true }), L = new Ludia(h % 9999); L.sedi(0, 0, 0.02, 0, 'nic'); const a = new THREE.Mesh(b.build(), m), c = new THREE.Mesh(L.build(), HV); for (const o of [a, c]) { o.castShadow = true; o.geometry.userData.hned = 1; G.add(o); } return G;
 }
 export class Vozickar {
   /** h = { S, scene, net, ces, center, stojace() → [{ id, zostava (s), stoji() }] vlaky v stanici } */

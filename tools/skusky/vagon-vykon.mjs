@@ -14,7 +14,7 @@ const srv = http.createServer(async (q, o) => {
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await (await b.newContext(mobil ? devices['Pixel 5 landscape'] : { viewport: { width: 1100, height: 640 } })).newPage(), chyby = []; g.setDefaultTimeout(60000); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 400)));
 let zle = 0; const ok = (n, v, x) => { if (!v) zle++; console.log(v ? '  ok ' : '  ZLE', n, x === undefined ? '' : JSON.stringify(x)); };
-await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo&&MYTN.S.ready', null, { timeout: 90000 });
 const sup = await g.evaluate((postel) => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=supr]'), o = [...a.options].find((q) => new RegExp(postel, 'i').test(q.textContent)) || a.options[1]; a.value = o.value; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); return o.textContent; }, process.argv[2] || 'osob|rých|expres');
 for (let i = 0; i < 300 && !await g.evaluate('!!(MYTN.S.ready&&MYTN.S.run)'); i++) await g.waitForTimeout(300); await g.waitForTimeout(3000); console.log(mobil ? 'mobil' : 'počítač', sup);
 const meraj = (n) => g.evaluate(async (n) => {

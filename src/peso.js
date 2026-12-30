@@ -5,11 +5,11 @@ import { cezPlot } from './zasah.js';
 import { odBudovy } from './world.js';
 import * as THREE from 'three';
 import { PODLAHA, Vlak } from './vlak.js';
-import { HM, U } from './modely/vagony/materialy.js';
+import { HM, HV, U } from './modely/vagony/materialy.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { prejdi, stredne } from './dvojica.js';
 import { Dvere } from './dvere.js';
-import { civil } from './spoluhraci.js';
+import { civil, vUniforme } from './spoluhraci.js';
 import { doska, HORE } from './modely/vagony/plosina.js';
 
 const OKO = 1.66, KROK = 0.8, VYLEZ = 1.05 /* na nástupište sa dá zo zeme vyliezť */, SCHOD = 0.42, C = 200, DOSAH = 2.4, NECINNY = 180;
@@ -300,7 +300,7 @@ export class Peso {
   }
   /** vlastná postava v uniforme, cestujúci v civilnom oblečení */
   postava(dt) {
-    this.postavaDnu(dt); const ci = this.cest(); if (this.fig && this.figC !== ci) { this.fig.removeFromParent(); this.fig.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.fig = null; } this.figC = ci; const vid = this.on && !this.vo && !this.auto && this.tretia && this.dk > 0.75; if (!vid) { if (this.fig) this.fig.visible = false; return; } if (!this.fig) { this.mat = this.mat || new THREE.MeshLambertMaterial({ vertexColors: true }); this.fig = sprievodca(this.mat, { ...(ci ? civil(this.h.ja()) : { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b }), prazdne: 1 }); this.fig.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.h.scene.add(this.fig); }
+    this.postavaDnu(dt); const ci = this.cest(); if (this.fig && this.figC !== ci) { this.fig.removeFromParent(); this.fig.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.fig = null; } this.figC = ci; const vid = this.on && !this.vo && !this.auto && this.tretia && this.dk > 0.75; if (!vid) { if (this.fig) this.fig.visible = false; return; } if (!this.fig) { this.mat = HV; this.fig = sprievodca(this.mat, { ...(ci ? civil(this.h.ja()) : vUniforme(this.h.ja())), prazdne: 1 }); this.fig.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.h.scene.add(this.fig); }
     const G = this.fig, dx = this.x - (this.px ?? this.x), dz = this.z - (this.pz ?? this.z), l = Math.hypot(dx, dz), v = l / Math.max(dt, 1e-3); this.px = this.x; this.pz = this.z; if (l < 3) { if (v > 0.2) { let e = kam(dx, dz) - this.pa; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; this.pa += e * Math.min(1, dt * 11); } this.pf += l * (v > 3.2 ? 2.7 : 4.2); } else this.pa = this.h.look.yaw;
     this.pw += ((v > 0.2 ? (v > 3.2 ? 1.6 : 1) : 0) - this.pw) * Math.min(1, dt * 9); this.pt += dt; G.visible = true; G.position.set(this.x, this.oko ?? this.y, this.z); G.rotation.order = 'YXZ'; G.rotation.set(v > 3.2 ? -0.13 : 0, this.pa, 0); G.userData.hyb(this.pf, this.pw, this.pt);
   }

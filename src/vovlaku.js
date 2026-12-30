@@ -42,7 +42,7 @@ const PODLAHY = new Map();
 const ZNAK = { plet: 0x010000, vlasy: 0x020000, hore: 0x030000, dole: 0x040000, topanky: 0x050000 }, SKLAD = [], cc = new THREE.Color();
 /** farby(o) oblečie postavu ako cestujúceho o: rovnaká tvár, účes aj oblečenie, ako mal na sedadle */
 export function novaPostava(zena) {
-  const G = sprievodca(HM, { ...ZNAK, zena, ciapka: 0, uniforma: 0, prazdne: 1, volby: 1 }), { trup, hlava, N, P, R } = G.userData.kostra, SU = G.userData.sukna, M = [trup, hlava, ...N, ...P, ...R, SU]; let jem = 0, kto = null;
+  const G = sprievodca(HM, { ...ZNAK, stary: 1, zena, ciapka: 0, uniforma: 0, prazdne: 1, volby: 1 }), { trup, hlava, N, P, R } = G.userData.kostra, SU = G.userData.sukna, M = [trup, hlava, ...N, ...P, ...R, SU]; let jem = 0, kto = null;
   return { G, zena, volna: true, farby: (o) => {
     const j = ultra() ? 2 : 1; if (kto === o && jem === j) return; kto = o; jem = j; G.userData.volby({}); const q = naKlby(o, o.sem ?? (o.sem = Math.random()), j);
     M.forEach((m, i) => { const g = q.G[i]; m.geometry.dispose(); m.visible = !!g; if (g) { g.userData.hned = 1; m.geometry = g; } const K = KLBY[i]; if (P.includes(m)) m.position.set(0, -0.4 * q.m, 0); else m.position.set(K[0] * q.m, K[1] * q.m, 0); });
