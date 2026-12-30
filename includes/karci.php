@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_KARCI = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4' ); // poradie misií, rovnaké id sú v data/misie-karci.json
 const MYTN_LAZNICKY   = array( 'hkarci5', 'hkarci6' ); // Lazníčky idú sadiť: ráno a večer, data/misie-laznicky.json. Do štyroch misií za elektráreň sa nerátajú, vo dvojici dostanú obaja celú odmenu.
-const MYTN_ELEKTRAREN = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4', 'hkarci5', 'hkarci6' ); // misie s požičanou elektrárňou, v ktorej druhý hráč kúri
+const MYTN_ELEKTRAREN = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4', 'hkarci5', 'hkarci6', 'hzach1', 'hzach2', 'hzach3', 'hzach4' ); // misie s požičanou elektrárňou, v ktorej druhý hráč kúri
 
 /** Nové trasy Karčiho misií (majiteľ 30. 12. 2026): id => array( staré [ zac, ciel ], nové, variácia => [ zac, ciel ] ). Uložené misie sa zmenia raz a len tie, ktoré správca neupravil. */
 const MYTN_KARCI_TRASY = array(

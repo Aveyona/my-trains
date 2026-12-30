@@ -8,6 +8,7 @@ import { HM, HV } from './modely/vagony/materialy.js';
 import { Builder } from './build.js';
 import { MIESTA } from './elektraren.js';
 import { DOMINO } from './karci.js';
+import { zachranaPraca, ZACHRANA_LUDIA } from './zachrana-ulohy.js';
 import { menovka } from './spoluhraci.js';
 import { vodic, miestoVodica } from './vodic.js';
 
@@ -23,13 +24,14 @@ export const PRACA = {
   xlaz11: Array(4).fill(NOS), xlaz12: [[1.8, 4.6, 'tlaci', 2], VON, VON, RATA], xlaz13: [[2.4, 5, 'mava', 3], [2.7, 6, 'hlada', 3], VON, VON, RATA], xlaz14: [[...KOPA, 'praca', 2], [...KOPA, 'klaci', 2], NOS, NOS],
   xlaz15: [[2.3, 5, 'mava', 3], [2, 4.6, 'tlaci', 2], VON, RATA], xlaz21: [[2.3, 5, 'mava', 3], [2.3, 5, 'mava', 2], [1.7, 4.4, 'tlaci', 2], RATA], xlaz22: [[2.6, 1, 'hlada', 3], NOS, RATA], xlaz23: [[1.8, 4.4, 'hlada', 2], VON, VON, RATA],
   xlaz24: [[1.5, -1.2, 'klaci', 3], [-1.5, 1.2, 'klaci', 3], [-1.2, -3.4, 'praca', 3]],
+  ...zachranaPraca({ KOLESA, NOS, KOTOL, PANEL }),
 };
 const ZENA = (hore, dole, ciapka, vlasy, plet) => ({ zena: true, sukna: 1, zastera: 1, hore, dole, ciapka, latka: 1, vlasy, plet, topanky: 0x2a2320, uniforma: 0, civil: 1 });
 const LAZ = [ZENA(0x7a5a48, 0x37424f, 0xb8362c, 0x4a3020, 0xe3b08c), ZENA(0x8a8f94, 0x5a3b34, 0x2f5f8a, 0x8a8580, 0xe8b896), ZENA(0x6b2f3a, 0x3f4a34, 0x4a7a3c, 0x2a1c14, 0xdca683)];
 const ZLATKA = { zena: true, sukna: 1, hore: 0xf0e4d0, dole: 0x9a4a5a, ciapka: 0, vlasy: 0xb08a50, plet: 0xf0c6a6, topanky: 0x6b3a2a, uniforma: 0, civil: 1 }, PANI = ZENA(0x54606a, 0x3a3f36, 0x9a6a3a, 0x9a9690, 0xe3b08c);
 const BABKA = ZENA(0x4a3a52, 0x26262c, 0x7a2f4a, 0x9a9690, 0xe8b896), KRSTNY = { hore: 0x23262e, dole: 0x1d2026, ciapka: 0, vlasy: 0x6a6660, plet: 0xdca683, topanky: 0x111111, uniforma: 0, civil: 1 }, HARMONIKAR = { hore: 0x3f5f45, dole: 0x3a3228, ciapka: 0x3a2c20, vlasy: 0x2a1c14, plet: 0xe0ae8a, topanky: 0x1c1a19, uniforma: 0, civil: 1 };
 /** ľudia na zastávke: [smer: 1 nastúpia, −1 vystúpia, 0 čakajú, ...podoby] */
-export const LUDIA = { xlaz12: [1, LAZ[1], LAZ[2]], xlaz15: [1, LAZ[1], LAZ[2]], xlaz21: [1, LAZ[2]], xlaz13: [-1, ...LAZ], xlaz23: [-1, ...LAZ], xkar33: [0, ZLATKA], xkar34: [0, PANI], xkar41: [1, BABKA, KRSTNY], xkar44: [1, HARMONIKAR] };
+export const LUDIA = { xlaz12: [1, LAZ[1], LAZ[2]], xlaz15: [1, LAZ[1], LAZ[2]], xlaz21: [1, LAZ[2]], xlaz13: [-1, ...LAZ], xlaz23: [-1, ...LAZ], xkar33: [0, ZLATKA], xkar34: [0, PANI], xkar41: [1, BABKA, KRSTNY], xkar44: [1, HARMONIKAR], ...ZACHRANA_LUDIA };
 
 /** ide úsečka cez elektráreň? */
 const cez = (a, b) => { let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[a[0], b[0] - a[0], -1.3, 1.3], [a[1], b[1] - a[1], -2.95, 3.15]]) { if (Math.abs(d) < 1e-6) { if (p <= lo || p >= hi) return false; continue; } let u = (lo - p) / d, w = (hi - p) / d; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); } return t1 - t0 > 1e-6; };
@@ -138,7 +140,7 @@ export class Domino {
   }
   /** kopa dreva alebo prepravky so sadenicami vedľa vlaku; ubúdajú, ako sa nosia */
   krokKopy(s) {
-    const NO = s.stoji && /^x(kar11|laz11|laz14)$/.test(s.key); if (!NO) { if (this.kopa) { this.kopa.visible = false; this.kopa.k = ''; } return; } if (!this.sm) return; const laz = s.key !== 'xkar11';
+    const NO = s.stoji && /^x(kar11|laz11|laz14|zach31|zach41)$/.test(s.key); if (!NO) { if (this.kopa) { this.kopa.visible = false; this.kopa.k = ''; } return; } if (!this.sm) return; const laz = s.key.startsWith('xlaz');
     if (!this.kopa || this.kopa.laz !== laz) { if (this.kopa) this.kopa.removeFromParent(); const G = (this.kopa = new THREE.Group()); G.laz = laz; for (let i = 0; i < 6; i++) { const m = naklad(laz); m.position.set((i % 2 - 0.5) * 0.52, 0.09 + (i >> 1) * (laz ? 0.3 : 0.2), 0); G.add(m); } this.h.scene.add(G); }
     const K = this.kopa; if (K.k !== s.key) { K.k = s.key; const w = this.W((KOPA[0] + 0.65) * this.sm, KOPA[1]); K.position.set(w.x, this.h.ces.zem(w.x, w.z, w.y), w.z); K.rotation.y = this.h.loco().body.rotation.y + Math.PI / 2; } K.visible = true; const n = DOMINO[s.key][2], o = Math.max(0, n - Math.max(0, (this.d && this.d.j || 0) - 1)); K.children.forEach((m, i) => { m.visible = i < o; });
   }
@@ -152,7 +154,7 @@ export class Domino {
     this.krokLudi(s, dt); this.krokKopy(s); if (this.B !== this.h.loco().body || (this.tk = (this.tk || 0) - dt) < 0) { this.B = this.h.loco().body; this.tk = 0.3; this.karci(s); }
   }
   /** sedí Domino práve na plošine? null = v tomto vlaku nie je */
-  get sedi() { return this.s && this.d ? !!this.d.sedi : null; }
+  get sedi() { const u = this.h.udal.u; if (u && u.sc && u.sc.kto === 'Domino') return false; /* práve stojí na priecestí */ return this.s && this.d ? !!this.d.sedi : null; }
   /** kamera druhého hráča, keď pracuje vonku: za jeho chrbtom, tak aby medzi ním a kamerou nestál vlak */
   kamera(cam, dt = 1 / 60) {
     const D = this.d, s = this.s; if (!s || !s.ja || !D || !D.von) { this.pohlad = 0; return false; } const p = this.lok(D.c.x, D.c.z), l = Math.hypot(p[0], p[1]) || 1, sx = Math.abs(p[0]) > 1.3 ? Math.sign(p[0]) : 0, w = this.W(p[0] + (sx ? sx * 3.4 : p[0] / l * 1.5 + 0.8), p[1] + (p[1] > 0 ? 2.6 : -2.6)), k = this.pohlad ? Math.min(1, dt * 2.2) : 1, y = Math.max(D.c.y + 2, this.h.land.y(w.x, w.z, -99) + 1.2);

@@ -189,7 +189,7 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '' ) {
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => mytn_drez_jeho( $d ) ) + $o;
 		$pol = $o['jeho'] ? 1 : 0;
 	}
-	if ( in_array( $d['rola'], array( 'vozmajster', 'strelec', 'usporiadatel', 'tunelar', 'taxikar' ), true ) || ( 'domino' === $d['rola'] && in_array( $vl, MYTN_LAZNICKY, true ) ) ) { // lazníčky, opravárske, vojenské a futbalové misie a misie z Handlovej pre dvoch: vodič má celú odmenu za misiu a pomocník rovnakú
+	if ( in_array( $d['rola'], array( 'vozmajster', 'strelec', 'usporiadatel', 'tunelar', 'taxikar' ), true ) || ( 'domino' === $d['rola'] && in_array( $vl, array_merge( MYTN_LAZNICKY, MYTN_ZACHRANA ), true ) ) ) { // záchranná elektráreň, lazníčky, opravárske, vojenské a futbalové misie a misie z Handlovej pre dvoch: vodič má celú odmenu za misiu a pomocník rovnakú
 		$pol = 1;
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => (int) round( $eur * $p ) ) + $o;
 	}

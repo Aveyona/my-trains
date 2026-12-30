@@ -14,7 +14,7 @@ export const ZRUSENE = new Set(['dym', 'unik']);
 export const TYP_DRUHU = { osobak: 'osobny', rychlik: 'osobny', ic: 'osobny', nocny: 'osobny', naklad: 'nakladny', rusen: 'nakladny', servis: 'servis' };
 let HLAVNE = [];
 /** misie so snehom a mrazom sa ponúkajú len od novembra do marca */
-export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htatdol']), jeZima = (t = Date.now()) => [10, 11, 0, 1, 2].includes(new Date(t).getMonth());
+export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htatdol', 'hzach4']), jeZima = (t = Date.now()) => [10, 11, 0, 1, 2].includes(new Date(t).getMonth());
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {

@@ -96,6 +96,7 @@ require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
 require_once MYTN_DIR . 'includes/herna.php'; // herňa v stanici Ružomberok
 require_once MYTN_DIR . 'includes/hry-stanice.php'; // snooker a Ružomberský byt v stanici Ružomberok
 require_once MYTN_DIR . 'includes/karci.php';
+require_once MYTN_DIR . 'includes/zachrana.php'; // misie Záchranná elektráreň po prestavbe na bežné koľaje
 require_once MYTN_DIR . 'includes/drezina-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
