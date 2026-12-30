@@ -33,6 +33,7 @@ foreach ( MYTN_KARCI as $j => $k ) {
 	$wpdb->query( "UPDATE wp_mytn_misie SET start = " . min( MYTN_TRASA_OD - 1000, $ms() - 7200000 ) . " WHERE stav = 'ide'" );
 	$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array() ) );
 	over( "$k dokončená", array( '', $j + 1, 3 === $j ? 1 : 0, 100 ), is_wp_error( $r ) ? $chyba( $r ) : array( '', $r['karci']['n'], $r['karci']['dar'], $r['spol']['podiel'] ) );
+	if ( $j < 3 ) { over( "po $k je hneď v ponuke ďalšia", true, in_array( MYTN_KARCI[ $j + 1 ], array_column( $r['hlavne'] ?? array(), 'id' ), true ) ); }
 	over( "$k úlohy sa vynulovali", 0, mytn_spol_stav( 1, $ms() )['kar'] );
 }
 over( 'elektráreň dostal Karči aj Domino', array( 1, 2 ), array_map( 'intval', $wpdb->get_col( "SELECT user_id FROM {$wpdb->prefix}mytn_garaz WHERE typ = 'elektraren' ORDER BY user_id" ) ) );
