@@ -26,6 +26,7 @@ require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
 require_once MYTN_DIR . 'includes/preteky.php';
 require_once MYTN_DIR . 'includes/sutaz.php';
+require_once MYTN_DIR . 'includes/statistika.php';
 require_once MYTN_DIR . 'includes/karta.php';
 require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
@@ -57,6 +58,7 @@ require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
+	require_once MYTN_DIR . 'includes/admin-statistika.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie.php';
 	require_once MYTN_DIR . 'includes/admin-kontrola.php';
