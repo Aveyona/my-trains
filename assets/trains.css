@@ -446,3 +446,5 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 @media(min-width:761px){.mt-mapa.pult .tl:has(>.mt-plan:not([hidden]))>canvas{height:calc(100% - min(54%,480px))}}
 #mytn-app .mt-mapa.pult aside button.plan{margin:0 0 8px}
 .mt-mapa.pult .mt-vtr{background:#121615;color:#e6ece8}.mt-mapa.pult .mt-vtr label,.mt-mapa.pult .mt-vtr td:first-child{color:#aab5b0}.mt-mapa.pult .mt-vtr select,.mt-mapa.pult .mt-vtr input{background:#0a0d0c;border-radius:2px}.mt-mapa.pult .mt-vtr td small{color:#ffc163}
+.mt-vz{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(8,9,11,.72)}.mt-vz[hidden]{display:none}.mt-vz .mt-card{max-width:460px;width:100%;box-sizing:border-box}.mt-vz .go{display:flex;flex-wrap:wrap;gap:10px}
+||||||| ac16e77e

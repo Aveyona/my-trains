@@ -66,6 +66,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '0.580.0', '30. 12. 2026', 'Tlačidlo Vzad v prehliadači a gesto Späť na telefóne vrátia hráča do hlavného menu, tam sa hra spýta, či ju ukončiť a opustiť stránku. Vectrony 193, rušeň 742.6 a jednotka 561 majú správnu húkačku nových vozidiel.' ),
 		array( '0.579.0', '30. 12. 2026', 'Dážď: mokré cesty a nástupištia sa lesknú, vznikajú kaluže, v noci sa v nich odrážajú svetlá. Východ a západ slnka: oblaky sa sfarbia do oranžova a ružova, okolo slnka je žiara.' ),
 		array( '0.578.0', '30. 12. 2026', 'Popri koľajach pribudla burina, kvety, kamene, betónové káblové a odvodňovacie žľaby, miestami staré podvaly a koľajnice. V zime je burina suchá a zasnežená. Na Mobile sa nekreslia.' ),
 		array( '0.577.0', '30. 12. 2026', 'Depo: každý rušeň, jednotka aj vozeň má v zozname malý obrázok.' ),
