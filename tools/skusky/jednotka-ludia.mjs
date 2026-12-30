@@ -17,9 +17,9 @@ const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: pro
 let zle = 0;
 for (const id of ids) {
   const g = await b.newPage({ viewport: { width: 900, height: 520 } }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e).slice(0, 300)));
-  await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
+  await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo&&MYTN.S.ready', null, { timeout: 90000 });
   await g.evaluate((id) => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=rusen]'); a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); }, id);
-  await g.waitForFunction('MYTN.S.ready', null, { timeout: 90000 }); await g.waitForTimeout(500);
+  for (let i = 0; i < 300 && !await g.evaluate('!!(MYTN.S.ready&&MYTN.S.run)'); i++) await g.waitForTimeout(300); await g.waitForTimeout(500);
   const v = await g.evaluate(async () => {
     const M = MYTN, R = M.renderer, out = {}, cd = () => new Promise((r) => setTimeout(r, 50)), T = M.stierace.T, st = () => { const Z = []; M.scene.traverse((o) => { if (o.isLOD && o.a && o.b) { let v = true; for (let q = o.parent; q; q = q.parent) if (!q.visible) v = false; const w = o.getWorldPosition(new T.Vector3()); if (w.distanceTo(M.loco.body.position) < 170) Z.push([v ? 1 : 0, o.a.visible ? 'podr' : o.b.visible ? 'jedn' : 'nič', Math.round(o.a.geometry.attributes.position.count / 3), Math.round(o.b.geometry.attributes.position ? o.b.geometry.attributes.position.count / 3 : 0)]); } }); return Z; };
     M.act.help && (document.querySelector('.mt-help').hidden = true); M.start.preskoc(); const kr = async (n) => { for (let i = 0; i < n; i++) { M.step(0.02); if (i % 3 === 0) { M.draw(); await cd(); } } R.info.autoReset = false; R.info.reset(); M.draw(); R.info.autoReset = true; return R.info.render.triangles; };

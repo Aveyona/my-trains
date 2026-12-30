@@ -40,6 +40,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `editor-nac.py`: Map editor, načítavacia obrazovka (skladačka Slovenska): skutočný postup, koniec, telefón, bez pohybu (asi pol minúty).
 - `editor-misie.py`: Map editor, vrstva staníc s misiami, otvorenie editora na stanici cez adresu, filter a vypnutie vrstvy.
 - `priebeh.php` a `priebeh.py`: priebeh a simulácia misií v Map editore. PHP overí, že údaje dostane len správca, a pripraví ich do `/tmp/pr/`; Python prejde všetkých 49 misií od začiatku po cieľ aj posun a pozrie, že návštevník nemá tlačidlo ani súbor (asi 4 minúty). `OBR=1 priebeh.py hkarci1` = obrázok v krajine.
+- `kaplnka.py`: kaplnka sv. Ondreja v Korytnici zo štyroch strán, bez hry (pár sekúnd).
 - `mapa-cierna.py`: Mapa krajiny, či stromy a koľajnice nie sú čierne: odfotí okolie stanice a zmeria farbu stromov, povie ok alebo ZLE.
 - `strom.py`: jeden druh stromu zblízka: podrobný model, model od strednej vzdialenosti a obrázok do diaľky.
 - `blikanie.py PORT Stanica kabina|zvonku KROKY`: blikajú stromy pri pohybe? Skok pri výmene modelu, rozplynutie stromu pred rušňom, chvenie pri posune o 1 cm, čas snímky a trojuholníky. Obrázky do VYSTUP.
@@ -55,7 +56,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `uzke.py`: úzkorozchodné trate (Tatry, Čierny Hron) na skutočnej mape, tri obrázky z každého zadaného miesta.
-- `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny.
+- `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny. Kontroluje aj, že je Korytnička vypnutá. S KOR=1 ju zapne, vyskúša predaj a kúpu areálu počas hry a prejde celých 23 km tam aj späť (asi 10 min), KOR=cudzia je hráč bez areálu. Kde by trať ležala na dnešnej ceste, vypíše `tools/korytnicka-cesty.py`.
 - `tatry-vlaky.mjs "stanica" čas [minúty] [obrázok]`: automatické vlaky v Tatrách podľa poriadku (vozidlo, rozchod, rýchlosť, meškanie) a či stanica pozná úzkorozchodné vozidlá; s obrázkom trvá v cloude aj niekoľko minút
 - `budovy.py`: výška a farby postavených domov, porovnaním pred zmenou a po nej ukáže, ktoré domy sa zmenili.
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
@@ -116,10 +117,13 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
 - `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).
 - `narocna.mjs 350 /tmp/obr odvoz`: misijný vlak po zavinenej nehode preberie iný rušeň a odvezie ho. Serverovú časť kontroluje `tresty.php`.
+- `misie-vsetky.php [začiatok id]`: všetky hlavné misie aj s variáciami na kóde servera v poradí, v akom sa odomykajú: začať, opustiť, začať znova, zavretá hra, dokončiť, výplata len raz vodičovi aj pomocníkovi, opakovanie. Asi 5 sekúnd. `VYPIS=1` vypíše odmeny, `ROZPIS=1` aj ich časti.
+- `mimo-pozemkov.mjs`: zvieratá a ohrady nesmú stáť na pozemkoch pre depá (všetky pozemky, bez prehliadača).
 - `misie-stanic.php`: zoznam misií podľa staníc pre Mapu vlakov a Môj biznis (`includes/misie-stanic.php`), podmienka s podielom, úroveň a doplnenie z iných častí. `php tools/skusky/misie-stanic.php`
 - `karci.php`: Karčiho misie na kóde servera (`includes/karci.php`): odomknutie kúpou podielu, poradie, úlohy Domina, odmena vo dvojici a elektráreň raz každému. `php tools/skusky/karci.php`, pár sekúnd.
 - `restart.php`: reštart misie na kóde servera (`includes/restart.php`): cena, platba len raz, málo peňazí, súhlas dvojice a kto platí, misie bane. Pár sekúnd.
 - `restart.mjs /tmp/obr`: reštart misie v hre (`src/restart.js`): panel, karta s cenou, hlavné menu, obrazovky nehody a dohoda dvojice, na počítači aj telefóne (`LEN=pc` alebo `LEN=tel`). Asi minúta. Reštart v bani: `RESTART=1 node tools/skusky/bana-misie.mjs voda`.
+- `druhy.mjs`: vidí vodič pomocníka, ktorý sedí v jeho vlaku? Skutočná odpoveď servera (`druhy.php`) a skutočný `src/spolocne.js`, všetky misie pre dvoch (bez prehliadača, pár sekúnd).
 - `karci.mjs`: Karčiho misie pre dvoch v hre proti kódu servera (bez prehliadača, pár sekúnd).
 - `kroky.php`: misia s viacerými krokmi na kóde servera, vyššia odmena za všetky úlohy. `php tools/skusky/kroky.php`, pár sekúnd. V hre to isté skúša `narocna.mjs 350 /tmp/obr kroky`. Rozhovory so sprievodcom skúša `narocna.mjs 350 /tmp/obr partak`. Prestup na skutočné vlaky z poriadku skúša `narocna.mjs 350 /tmp/obr pripoj`. Nakládku a vykládku po častiach skúša `narocna.mjs 363 /tmp/obr nakladka`. Režim `baterka` skúša baterku vozmajstra, `navod` návod pri nakládke a `navodmisia` pokyny počas celej misie: robot robí len to, čo píše riadok s pokynom, a musí prísť do cieľa. Režim `dalsia` skúša voľby po skončení misie (ďalšia misia pre ten istý vlak, voľná jazda, iná misia).
 - `misie-dna.php [podujatia.json]`: misie dňa podľa podujatí a správ (`includes/misie-dna.php`): záložné misie, kontrola napodobnenej odpovede Hermesa, prijatie, dokončenie, zrušené podujatie a deň bez podujatí. `VYPIS=1` misie vypíše. `php tools/skusky/misie-dna.php`, sekunda.
@@ -190,6 +194,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vlastne-server.mjs`: vlaky mimo grafikonu na serveri. Druhy, dôvod, prednosť vlakov z poriadku, celá jazda, stiahnutie, polnoc a obnova po reštarte. Asi 30 sekúnd.
 - `vlastne-medzery.mjs`: koľko vlakov mimo grafikonu server prijme a ako dlho na trati čakajú.
 - `stoj-ai.mjs`: kde v staniciach stoja automatické vlaky a koľko ich prekáža na výhybke. Asi 3 sekundy.
+- `server-udaje.php`: serveru premávky sa nový grafikon, trate a zastavenia ohlásia naraz, až keď sa zmení číslo verzie hry.
 - `../nastupistia-vlakov.mjs --len-suhrn --podrobne`: vlaky s cestujúcimi pri koľaji bez nástupišťa, vlaky, ktoré v stanici preskočia na inú koľaj, a spojené vlaky zapísané dvakrát. Bez prepínača ich opraví, potom treba `node tools/zastavenia.mjs`.
 - `../nastupistia-foto.mjs`: nástupištia, ktoré v OpenStreetMap chýbajú, podľa leteckej snímky. Spúšťa sa po `perony.py`, potom `zastavenia.mjs`.
 - `riadenie-gvd.php`: prevzatie, zdržanie a stiahnutie vlaku mimo grafikonu, vlak podľa grafikonu stiahne len správca.
@@ -252,9 +257,12 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `bohati.php`: rebríček hráčov v Mojom biznise (bohatstvo, denný príjem, poradie, čo ide von). V prehliadači `LEN=hraci node moje-depo.mjs`.
 - `centrala.php`: centrálna banka na serveri: kúpa, denná výplata, poplatky z obchodov, presun podielu medzi hráčmi, prehľad transakcií a čo v ňom nesmie byť (pár sekúnd). Obrazovku skúša `LEN=centrala moje-depo.mjs`.
 - `centrala-naraz.py`: tá istá banka na skutočnom WordPresse a MariaDB, 12 kúp, výplat a predajov naraz a stránka správcu.
+- `biznis-naraz.py`: všetky peniaze v Mojom biznise na skutočnom WordPresse a MariaDB: dvaja prihlásení hráči, kúpa, predaj, obchod, posielanie eur, pôžička, výplaty, stávky a ruleta, každá platba aj 10-krát naraz (asi 90 s)
 - `centrala-misie.php` a `centrala-misie.mjs`: tri misie banky: odomknutie podielom, strážca, trasa cez určené stanice, zisk baní, ponuka v hre a vozne, ktoré sa cestou plnia. Zastávky na skutočných koľajach skúša `priebeh.py hcban1 hcban2 hcban3`.
 - `obchod.php`: obchodovanie medzi hráčmi a posielanie eur (pravidlá, stropy, dlh, háčiky centrálnej banky, druh majetku z iného súboru). S `MYSQL=/cesta/mysqld.sock` beží na skutočnej MariaDB a navyše skúša dvojklik a kúpy naraz z viacerých procesov. V prehliadači `LEN=obchod node moje-depo.mjs`.
 - `farmy.php`: farmy proti nákaze na serveri (kúpa, poradie misií, odmena podľa nákazy, záchrana, denný príjem). `farmy.mjs`: to isté v prehliadači, `LEN=biznis` kúpa v Mojom biznise, `LEN=misia` pečate, rampa a ukazovateľ nákazy, `LEN=ciel` odoslanie nákazy v cieli, `LEN=kupa` karta farmy pre dvoch s návodom na pozvanie, `LEN=dvaja` vodič, veterinár a termín (`OBR=1` aj obrázky), `FARMA=agat|topol|cer LEN=vzhlad` farma počas nákazy a po záchrane (`STAV=nakaza|zachranena POHLAD=den,kolaj,brana,noc K=-86,24`)
+- `fanusikovia.php`: misie s futbalovými fanúšikmi na serveri (odomknutie štadiónom, časti tretej misie, dvojica, odmena). `fanusikovia.mjs`: nástup s policajtmi, zablokovaný odchod, plné a prázdne vozne, výstup a usporiadateľ v prehliadači, `OBR=1` uloží aj obrázky (bez nich asi 2 minúty).
+- `fanusikovia-dvaja.py`: misia Plný vlak pre dvoch, dvaja prihlásení hráči v dvoch prehliadačoch na skutočnom WordPresse a MariaDB (vlastná dočasná databáza). Kúpa štadióna, pozvánka, celá jazda, odmena obom. `LIMIT=4500 python3 -I tools/skusky/fanusikovia-dvaja.py <priečinok s WordPressom> <priečinok na obrázky>`, asi 40 minút a 9 GB pamäte, treba balík `faketime`. `OBR=1` uloží obrázky, `MOBIL=1` dá druhému hráčovi telefón.
 - `[OBT=narocna LIMIT=80 MIESTA=1] bana-misie.mjs <fara|voda|proti|vozik|spad|smena|metrov|vino|nadva|kamen> [priečinok]`: robot prejde celú misiu bane podľa návodu, vo dvojici dve stránky naraz (najviac tri skúšky súčasne, inak dôjde pamäť). MIESTA=1 urobí len obrázky miest. Server skúša `bana-misie.php`.
 - `[BANA=Hodruša|Pezinok] bana.mjs [priečinok]`: podzemná železnica, inak Kremnica: ponuka vozidla, celá jazda s vozíkmi k výťahu a návrat na povrch, s priečinkom aj obrázky (asi 40 s).
 - `zlato.php`: misie so zlatom na serveri (zlatá baňa, podiel v Kremnici, dvojica, strážca, zisk z vlakov so zlatom). `zlato.mjs`: v prehliadači trasy všetkých misií, história a video v príkaze, kúpa podielu a bane a úlohy strážcu.
@@ -278,7 +286,11 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `historia.mjs`: skutočná história pri misiách stanice: zdroje, videá, priznaná vymyslená časť
 - `handlova.php`: misie z Handlovej na serveri: podiel, dve misie pre dvoch, šiesta po piatich, kahanec a pamätný vozeň len raz a nikdy na predaj. Celá jazda: `SADA=handlova VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=420 node tools/skusky/karci-jazda.mjs hhan1`, tri až sedem minút.
 - `handlova-obrazky.mjs 754 /tmp/obr kabina`: obrázok kahanca v kabíne, `tunel` = voda v Bralskom tuneli, `VOZ=UHP` = pamätný vozeň zvonku. Pol minúty.
+- `cadca.php`: misie z Čadce na serveri: podiel, misia pre dvoch, piata po štyroch. `php tools/skusky/cadca.php`, sekunda. Celá jazda: `SADA=cadca VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=540 node tools/skusky/karci-jazda.mjs hcad1 0`.
 - `pancier.php`: misie zo Zvolena na serveri: podiel, povinná misia pre dvoch, šiesta po piatich, rušeň len raz a nikdy na predaj. `php tools/skusky/pancier.php`, sekunda.
+- `kupele.php`: kúpele Korytnica na serveri: vypnuté, kúpa s rušňom, zárobok z vody a hostí cez skutočnú misiu, denný počet, iný hráč vo vlaku, predaj, správca. Chýbajúcu trať si doplní do dočasnej kópie. `php tools/skusky/kupele.php`, sekunda. Obrazovku skúša `LEN=mapa moje-depo.mjs`.
+- `kupele-vlaky.mjs`: vlaky s vodou a hosťami v ponuke misií, bez prehliadača, sekunda.
+- `korytnica.php`: Korytnička na serveri: vypnutý prepínač, zámok kúpou kúpeľov, poradie štyroch misií, rušne ku kúpe a za misie. Chýbajúce stanice a rušne si doplní len do dočasnej kópie. `php tools/skusky/korytnica.php`, sekunda.
 - `chrapanie.mjs`: ukážka chrápania z nočného vlaku alebo Matejovej pesničky ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav] [piesen]`, pár sekúnd.
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
 - `sprievodca-ulohy.mjs`: prosby cestujúcich podľa hodnosti sprievodcu, vždy jedna správna odpoveď. `node tools/skusky/sprievodca-ulohy.mjs`, sekunda. V hre ich skúša `nastup-mapa.mjs hodnost`, asi minúta.
@@ -298,8 +310,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dennik.php` a `dennik.mjs`: novinky, články, denník zmien, údaje pre základný kameň a novinky v hlavnom menu. `php tools/skusky/dennik.php /tmp/novinky && node tools/skusky/dennik.mjs /tmp/novinky`, pol minúty.
 - `ai-naraz.php`: strop na AI a denný limit otázok pri skutočnom súbehu, 12 procesov naraz nad dočasnou databázou MariaDB, AI je napodobnená. `php tools/skusky/ai-naraz.php`, asi 10 sekúnd, treba balíky mariadb-server a php-mysql.
 - `vyjazd-depa.mjs`: výjazd z depa pre všetky haly naraz, bez prehliadača, pár sekúnd: rušeň sa zmestí do haly, nájde sa voľná koľaj pre vozne a po ceste z návodu k nim naozaj dôjde. `node tools/skusky/vyjazd-depa.mjs 17 6` = dĺžka rušňa a počet vozňov. Spustiť po zmene koľajovej siete, hál alebo odstavených vlakov.
+- `pripojky.mjs`: koľaje do vlastných diep hráčov, bez prehliadača, pár sekúnd: každý pozemok v ponuke sa pripojí na trať bez zlomu a prudkého sklonu, nemení cudzie výhybky, automatické vlaky doň nezájdu a rušeň prejde do haly aj späť. Spustiť po zmene koľají alebo `assets/pozemky.json`. Celá cesta v hre (presun starého depa, hala, jazda dnu a von, 12 hodín vlakov z grafikonu, asi 3 minúty): `LEN=jazda POZ=LM5 node tools/skusky/moje-depo.mjs /tmp/md`, POZ aj VR1 alebo TT5. Ako depo vyzerá v krajine: `LEN=hra POZ=LM5 UHLY=1 node tools/skusky/moje-depo.mjs /tmp/md`.
 - `vyjazd.mjs`: to isté v hre: tlačidlo v úprave rušňa, výber depa, štart v hale, jazda podľa návodu, pripojenie vozňov. `OBR=/tmp/ob node tools/skusky/vyjazd.mjs Trnava`, ďalšie voľby `SUPR=0`, `RUS=350`, `MOBIL=1`, `F5=1`.
 - `dvojite.php`: funkcie, triedy a konštanty, ktoré sú v PHP súboroch dvakrát (stránka by spadla). Pustiť pred každým vydaním: `php tools/skusky/dvojite.php ../hedlajner-my/plugins`, sekunda.
+- `kabradio-plochy.mjs`: rádio v kabíne nemá dve prekrývajúce sa plochy v jednej rovine (v hre by blikali). Bez hry, asi sekunda.
 - `kabradio.mjs [mobil]`: rádio v kabíne. Kliknutie na rádio, výber stanice, stíšenie rušňa, prednosť vysielačky, hudba vo vozňoch, druhý hráč ju počuje a vypne, stanica bez vysielania, ticho v menu. Stanice aj server sú napodobené, asi dve minúty.
 - `wordpress.py`: (`PORADIE=zoznam` skúsi aj nahrávanie po jednom súbore) celý doplnok na skutočnom WordPresse s vlastnou databázou: prechod zo starej verzie, nová databáza, tabuľky, verejné stránky a všetky stránky administrácie. Pustiť pred každým vydaním: `python3 tools/skusky/wordpress.py <priečinok WordPressu> origin/main`, asi minúta. Odkiaľ vziať WordPress, je napísané v súbore.
 - `para-zvuk.cjs priečinok [jazda,kabina,pistala,stojky,delo]`: parný rušeň 320.2 a kanón tankového vozňa.
@@ -307,6 +321,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dvaja-online/` viac hráčov naraz na skutočnom WordPresse (zrážka, cestujúci, Zvolen pre dvoch, bane), opis je v jeho README.
 
 - `node tools/skusky/presla-stanica.mjs hkarci1`: vlak prejde stanice bez zastavenia; hláška „K ďalšej stanici nevedie cesta týmto smerom“ sa smie ukázať len v opačnom smere a za cieľom (RYCH=km/h, SADA, VOZIDLO, STANICA ako pri karci-jazda.mjs).
+
+- `node tools/skusky/presla-stanica.mjs hkarci1`: vlak prejde stanice bez zastavenia; hláška „K ďalšej stanici nevedie cesta týmto smerom“ sa smie ukázať len v opačnom smere a za cieľom (RYCH=km/h, SADA, VOZIDLO, STANICA ako pri karci-jazda.mjs).
 - `hlasenia.mjs [stanica …]`: vety staničného rozhlasu za dve hodiny prevádzky, či majú smer, koľaj a pravidelný odchod podľa tabule a či má každý kúsok vety nahrávku v `tools/hlasy.py`. Bez zvuku, asi minútu a pol. Koľaj bez čísla je tam, kde ju nemá ani mapa.
 - `../hlasenia/ukazky.mjs`: vyrobí ukážky staničných hlásení na vypočutie so znelkou a ozvenou ako v hre, bez spustenia hry.
 - `telefon.mjs priečinok`: prejde menu, jazdu, chôdzu a depo prstom (`LEN=menu|jazda|pesi|depo`). Spúšťa sa s `telefon-oko.mjs`, ktoré z ľubovoľnej skúšky spraví telefón a pri každom obrázku vypíše prekryté tlačidlá, tlačidlá pod 34 bodov, prvky mimo obrazovky a texty o klávesnici: `TEL=360x660 node --import ./tools/skusky/telefon-oko.mjs tools/skusky/telefon.mjs /tmp/tel`. Naležato 740x340 a 844x360. Skúšky, ktoré merajú šírku na počítači, pod ním skončia chybou.
+
+- `php tools/skusky/cierna.php`: misie Suchý prístav na serveri (podiel, misia pre dvoch, šiesta po piatich, odznak, cena reštartu). Celá jazda: `SADA=cierna VOZIDLO=131 STANICA=Vrútky OB=lahka LAD=700 node tools/skusky/karci-jazda.mjs hcie1`.

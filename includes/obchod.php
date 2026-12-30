@@ -254,6 +254,9 @@ function mytn_obch_miesto( $druh, $vec, $ks, $uid ) {
 	if ( 'priemysel' === $druh && mytn_prm_riadok( $vec, $uid ) ) {
 		return 'Kupujúci už tento podnik má.';
 	}
+	if ( ( 'sypka' === $druh && mytn_syp_silo( $vec, $uid ) ) || ( 'bana' === $druh && mytn_ban_riadok( $vec, $uid ) ) ) {
+		return 'bana' === $druh ? 'Kupujúci už túto baňu má.' : 'Kupujúci už toto silo má.';
+	}
 	if ( 'priemysel' === $druh && $kolko( mytn_prm_tab() ) >= mytn_prm_nast()['najviac'] ) {
 		return 'Kupujúci už má najviac podnikov, koľko sa dá (' . mytn_prm_nast()['najviac'] . ').';
 	}
@@ -640,8 +643,21 @@ function mytn_obchod_rest( WP_REST_Request $q ) {
 	return $zle( 'Neznáma akcia.', 400 );
 }
 
+/** Nové ponuky jedného hráča idú po jednej, aby rýchle klikanie neuložilo tú istú viackrát. Prijatie čaká na kúpy a predaje predávajúceho, aby nepredal ešte nezaplatené. */
+function mytn_obchod_rad( WP_REST_Request $q ) {
+	global $wpdb;
+	$in = json_decode( $q->get_body(), true );
+	$a  = is_array( $in ) ? $in['akcia'] ?? '' : '';
+	$u  = 'ponuka' === $a ? get_current_user_id() : 0;
+	if ( 'prijmi' === $a ) {
+		$r = $wpdb->get_row( $wpdb->prepare( 'SELECT typ, kto FROM ' . mytn_obch_tab() . ' WHERE id = %d', (int) ( $in['id'] ?? 0 ) ) ); // phpcs:ignore WordPress.DB
+		$u = $r && 'predaj' === $r->typ ? (int) $r->kto : get_current_user_id();
+	}
+	return $u ? mytn_po_jednom( $u, fn() => mytn_obchod_rest( $q ) ) : mytn_obchod_rest( $q );
+}
+
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'my-trains/v1', '/obchod', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_obchod_rest' ) );
+	register_rest_route( 'my-trains/v1', '/obchod', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_obchod_rad' ) );
 } );
 
 add_action( 'deleted_user', function ( $uid ) { // otvorené ponuky zmazaného hráča zaniknú, hotové prevody ostanú v zázname

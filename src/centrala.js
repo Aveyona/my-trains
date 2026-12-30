@@ -13,7 +13,7 @@ export class Centrala {
   }
   kresli() {
     const r = this.r, { esc } = this.h; this.B.innerHTML = `<div class="fi bk cb"><section><h3>${esc(r.n)} v Bratislave</h3>${r.ja ? this.moja() : `<p>Najdrahší podnik v hre. Predáva sa po 25 %, spolu ju teda môžu vlastniť najviac štyria hráči. Majiteľ dostáva peniaze na účet každý deň sám, aj keď nehrá.</p>`}${majiteliaHtml(r.v, esc)}<p>${r.volne ? `Na predaj je ešte ${r.volne} %.` : 'Celá banka je predaná.'}</p></section>${this.obchod()}
-      <section><h3>Ako banka zarába</h3><p>Za každých 25 % dostaneš ${suma(r.vyplata)} za deň${r.poplatok && r.strop ? ` a k tomu štvrtinu poplatkov z obchodov medzi hráčmi, najviac ${suma(r.strop)} za deň` : ''}. Výplata príde po polnoci za každý celý deň, deň kúpy sa ešte neráta.</p>${r.poplatok ? `<p>Z každého obchodu medzi hráčmi ide banke ${r.poplatok} %. Platí to, aj keď banku nikto nevlastní.</p>` : ''}</section>
+      <section><h3>Ako banka zarába</h3><p>Za každých 25 % dostaneš ${suma(r.vyplata)} za deň${r.poplatok && r.strop ? ` a k tomu štvrtinu poplatkov z obchodov medzi hráčmi, najviac ${suma(r.strop)} za deň` : ''}. Výplata príde po polnoci za každý celý deň, deň kúpy sa ešte neráta.</p>${r.poplatok ? `<p>Z každého obchodu medzi hráčmi ide banke ${r.poplatok} %. Z poslaných eur sa neplatí nič. Platí to, aj keď banku nikto nevlastní.</p>` : ''}</section>
       <section><h3>Kto vidí transakcie</h3><p>Majitelia centrálnej banky vidia transakcie všetkých hráčov: herné meno, čas, sumu a za čo to bolo. E-maily ani správy nevidia. Podozrivú transakciu môžu označiť pre správcu, zastaviť ani vrátiť ju nemôžu.</p></section>${this.misie()}${r.ja ? this.prehlad() : ''}</div>`; if (r.ja) this.zoznam();
   }
   misie() {

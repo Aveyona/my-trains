@@ -9,7 +9,7 @@ export const DRUHY = {
   /** kúpené LED reflektory na vlastnom rušni: silnejšie a s dlhším dosahom d v metroch */
   led2: { f: 0xe9f1ff, l: [1.6, 1.74, 1.95], s: 1.75, d: 760 },
 };
-const ZIAR = '110 130 131 140 181 183 210 230 240 721 735 742 749 751 752 770 771 781 710 720 731 810 811 830 850 69muv 69muvr elektraren drezina banik 3202', LED = '381 383 7426 193 1932 1933 1934 1935 561 660 661 8131 8611';
+const ZIAR = '110 130 131 140 181 183 210 230 240 721 735 742 749 751 752 770 771 781 710 720 731 810 811 830 850 69muv 69muvr elektraren drezina banik 3202 u37 t47', LED = '381 383 7426 193 1932 1933 1934 1935 561 660 661 8131 8611';
 const T = new Map([...ZIAR.split(' ').map((k) => [k, 'ziarovka']), ...LED.split(' ').map((k) => [k, 'led'])]);
 /** druh svetiel podľa radu, aj pre vlastné vozidlo (350q1a) */
 export const druhSvetiel = (id) => (maVyl(String(id ?? ''), 'led') ? 'led2' : T.get(String(id ?? '').split('q')[0].toLowerCase()) || 'halogen');
