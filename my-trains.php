@@ -33,6 +33,7 @@ require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráč
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
 require_once MYTN_DIR . 'includes/banka.php'; // pôžičky od banky
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
+require_once MYTN_DIR . 'includes/bohati.php'; // rebríček najbohatších hráčov
 require_once MYTN_DIR . 'includes/online.php';
 require_once MYTN_DIR . 'includes/misie.php';
 require_once MYTN_DIR . 'includes/grafikon.php';
