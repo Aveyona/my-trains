@@ -9,6 +9,7 @@ import { hala, smie, HALA } from './hala.js';
 import { farbyRusna, nafarbi } from './farby.js';
 import { celkom, prejdi, rozloz, dielSek } from './dvojica.js';
 import { Zrkadla, sirkaR } from './zrkadla.js';
+import { HM } from './modely/vagony/materialy.js';
 import { postupHtml } from './start.js';
 import { suma } from './misie.js';
 import { zalozky, oVyrobe } from './historia.js';
@@ -48,7 +49,7 @@ export class Depo {
     this.lampy = [-9, 7, 23].flatMap((z) => [-5.25, 5.25].map((x) => { const l = new THREE.PointLight(0xffe6bd, z < 20 ? 62 : 0, 26, 1.6); l.position.set(x, 6.5, z); s.add(l); return l; }));
     const pm = new THREE.PMREMGenerator(R), t = pm.fromScene(s, 0.03, 0.5, 400); s.environment = t.texture; s.environmentIntensity = 0.55; pm.dispose(); this.hemi.intensity = 0.75;
     this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null); const Po = (this.podl = new Podlaha(H.G, () => this.stoja())), ch = { zem: (x, z) => Po.zem(x, z), trasa: (...a) => Po.trasa(...a) }; this.mech = new Mechanici(s, ch); this.zivot = new ZivotDepa(s, ch);
-    // zrkadlá a rušňovodič ako v jazde; S je stav, ktorý trieda zrkadiel inak číta z jazdy
+    // zrkadlá ako v jazde, kabína vystaveného vozidla je prázdna; S je stav, ktorý trieda zrkadiel inak číta z jazdy
     const h = this.h, m = () => h.model(); this.zS = { run: true, havaria: null, flip: 1, view: 1 }; this.zrk = new Zrkadla({ scene: s, renderer: R, S: this.zS, id: () => m().zaklad || m().id, cab: () => h.cab(), nizka: h.nizka, sirka: () => sirkaR(m().id, m().spec) }); this.zO = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
   }
   /** rušeň do haly; id = číslo radu alebo kód vlastného */
@@ -57,7 +58,7 @@ export class Depo {
   }
   /** vlastný rušeň zmizne len pri pohľade z kabíny, v zrkadle ho vidno */
   ukazL(v) { this.L.body.visible = v; this.L.bogies.forEach((b) => { b.visible = v; }); }
-  /** rušňovodič sedí v kabíne, len keď je hráč vonku; zrkadlá sú na strane stanovišťa, pri ktorom hráč stojí */
+  /** zrkadlá sú na strane stanovišťa, pri ktorom hráč stojí */
   zrkadla(cam) {
     if (!this.L) return; const c = this.h.cab(), S = this.zS, V = this.vnutri === 'rusen', i = V ? (c.dvojity ? (c.sek === 1 ? 1 : 0) : this.K.z < (c.os || 0) ? 0 : 1) : 0; S.view = V ? 0 : 1; S.flip = i ? -1 : 1; if (this.vnutri === 'rusen' && c.dvojity && c.sek > 1) { this.zrk.G.visible = false; return; }
     this.zO.position.copy(c.dvojity ? dielSek(this.L, i).body.position : this.L.body.position); this.zrk.poloz(this.zO); this.zrk.G.updateMatrixWorld(true); const u = (v) => this.ukazL(v || !V);
@@ -119,7 +120,9 @@ export class Depo {
   treba() {
     const k = this.vnutri ? this.K : this.P, t = performance.now(), c = [k.x, k.y || 0, k.z, k.yaw, k.pitch].map((q) => q.toFixed(4)).join() + innerWidth + 'x' + innerHeight + (this.vnutri || ''); if (c !== this.kB) { this.kB = c; this.tB = t; } return this.vnutri || this.mech.C.length > 0 || (this.zivot.ide && !this.h.nizka() && t - (this.tK || 0) > 40) || t - (this.tB || 0) < 400 || t - (this.tZm || 0) < 1500 || t - (this.tK || 0) > 1000;
   }
-  kresli() {
+  /** vozidlá v depe sú prázdne: rušňovodič, cestujúci aj sprievodca majú spoločný materiál HM, ľudia v hale a postava hráča majú vlastný */
+  kresli() { HM.visible = false; try { this.obraz(); } finally { HM.visible = true; } }
+  obraz() {
     if (!this.treba()) return; this.tK = performance.now(); { const s = this.h.renderer.shadowMap, tz = this.slnko.target.position.z; s.autoUpdate = false; if (this.tK - (this.tZm || 0) < 1500 || tz !== this.tzB) { s.needsUpdate = true; this.tzB = tz; } }
     const { renderer: R, cam, cabCam } = this.h, V = this.vnutri; if (cam.view && cam.view.enabled) cam.clearViewOffset(); /* posun obrazu z menu, inak výhľad nesedí s kabínou */ cam.fov = V ? 64 : this.up ? 70 : 58; if (this.pesi.ide) { /* postava je v strede časti, ktorú nezakrýva panel */ const W = innerWidth, H = innerHeight, r = this.pn.getBoundingClientRect(), dole = (this.pesi.uzke = r.width > W * 0.9); cam.setViewOffset(W, H, dole ? 0 : -r.width / 2, dole ? Math.min(r.height, H * 0.6) / 2 : 0, W, H); } if (this.L) { this.ukazL(V !== 'rusen'); } const w = this.vlak.voz[V === 'vozen' ? this.kv - 1 : 0]; this.vlak.voz.forEach((q) => { const vid = V !== 'vozen' || q !== w; q.G.visible = vid; q.B.forEach((b) => { b.visible = vid; }); });
     if (V) { const K = this.K, O = V === 'rusen' ? this.gL : this.gV; cabCam.fov = 64; const vk = V === 'rusen' && this.h.cab().vyska; cabCam.far = V === 'rusen' && this.h.cab().dvojity ? 170 : V === 'vozen' || vk ? 70 : 20; cabCam.position.set(K.x, V === 'rusen' ? this.h.cab().eyeStand + (vk ? vk(K.z, K.x) : 0) : this.vlak.podl(K.x, K.z) + 1.66, K.z); cabCam.rotation.set(K.pitch, K.yaw, 0, 'YXZ'); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).add(O.position); if (V === 'vozen' && w) cam.position.z += w.G.position.z; if (V === 'rusen') { const o = dielSek(this.L, this.h.cab().sek).body.position; cam.position.x += o.x; cam.position.z += o.z; } cam.quaternion.copy(cabCam.quaternion); } else { cam.position.set(this.P.x, this.P.y, this.P.z); cam.rotation.set(this.P.pitch, this.P.yaw, 0, 'YXZ'); }
