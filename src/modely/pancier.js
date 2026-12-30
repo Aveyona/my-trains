@@ -2,7 +2,7 @@
 // Rozmery sú podľa návrhu, ktorý majiteľ schválil 30. 12. 2026. Výkresy sa nezachovali, preto sú rozmery vozňov a tvar panciera odhad.
 import * as THREE from 'three';
 
-export const ZK = 0x596044, ZT = 0x4b5138, ZS = 0x687050, RAM = 0x3f4430, OB = 0x31352a, CI = 0x23241f, CIE = 0x141411, ZEL = 0x55595b;
+export const ZK = 0x636b49, ZT = 0x545b3e, ZS = 0x727a56, RAM = 0x3f4430, OB = 0x31352a, CI = 0x23241f, CIE = 0x141411, ZEL = 0x55595b;
 export const PMAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.08, side: THREE.DoubleSide });
 const nah = (n) => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
