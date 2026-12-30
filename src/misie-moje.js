@@ -46,6 +46,12 @@ export function hlavneMisie(o, rnd = Math.random) {
   }
   return { tu, inde };
 }
+/** jedna misia podľa id aj s vlakom a trasou z jej vlastnej stanice, null = teraz sa nedá; o ako v hlavneMisie, len mam(st) a C(st) sú funkcie → { q, st } */
+export function misiaPodla(id, o, rnd = Math.random) {
+  const z0 = HLAVNE.find((m) => m.id === id), idx = (n) => (n ? o.stanice.findIndex((s) => s.name === n) : -1); if (!z0) return null;
+  for (const i of poradieVariacii(z0, rnd)) { const m = obmena(z0, i), st = idx(m.zac); if (st < 0) continue; const q = zostav(m, { ...o, st, mam: o.mam(st), C: m.ciel ? [] : o.C(st) }, rnd, idx); if (typeof q === 'object') return { q, st }; }
+  return null;
+}
 /** misia zo stanice o.st s trasou a vlakom; číslo = začína v inej stanici (-1 = nedá sa) */
 function zostav(m, o, rnd, idx) {
   const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) return -1; if (z >= 0 && z !== o.st) return z; if (c === o.st) return -1;
