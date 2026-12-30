@@ -7,12 +7,16 @@ const SIR = 1.28, VYS = 2.4, LAMPA = 16, DREVO = [0x6b5138, 0x5c452f, 0x77603f],
 const h2 = (a, b) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const hl = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 export const jeBana = (E) => !!E && E.rz === 600;
+/** pohyblivá výťahová klietka naposledy postavenej šachty: { g = skupina s počiatkom na dne, ry }; hýbe ňou src/bana-misie.js */
+export const klietka = { g: null, ry: 0 };
 let MAT = null;
 /** materiál, ktorý má svetlo lámp zapečené v bodoch (svit): v bani nie je denné svetlo a skutočných lámp by bolo priveľa */
+export const banskyMat = () => mat();
 const mat = () => { if (!MAT) { MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); MAT.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float svit;\nvarying float vSvit;\nvoid main() {\n\tvSvit = svit;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vSvit;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.74, 0.46 ) * vSvit;'); }; MAT.customProgramCacheKey = () => 'bana'; } return MAT; };
 
 /** W = World, d = úsek hrany { e, a, b }, G = skupina štvorca s počiatkom ox, oz */
 export function chodba(W, G, d, ox, oz) {
+  let kl = null;
   const net = W.net, E = net.edges[d.e], ST = net.stations.filter((s) => s.rz === 600), L = d.b - d.a, n = Math.max(1, Math.round(L / 1.5)), b = new Builder(), gl = new Builder(), LA = [], Q = [];
   /** voľná šírka k susednej koľaji na danú stranu, inak 0 = tam je stena */
   const sused = (p, s) => { let m = 0; for (const q of net.around(p.x, p.z, 3)) { if (q[0] === d.e) continue; const dx = q[4] - q[2], dz = q[5] - q[3], ll = dx * dx + dz * dz || 1e-9, k = Math.max(0, Math.min(1, ((p.x - q[2]) * dx + (p.z - q[3]) * dz) / ll)), X = q[2] + dx * k - p.x, Z = q[3] + dz * k - p.z, o = -X * p.tz + Z * p.tx, u = X * p.tx + Z * p.tz; if (Math.abs(u) > 0.3 || Math.hypot(X, Z) > 2.6 || o * s < -1e-3) continue; const v = Math.max(0.02, Math.abs(o) / 2); if (!m || v < m) m = v; } return m; };
@@ -41,9 +45,10 @@ export function chodba(W, G, d, ox, oz) {
   const lampa = (s) => { const q = Q[Math.max(0, Math.min(n, Math.round((s - d.a) / L * n)))], st = q.p ? (q.l ? 0 : -1) : 1; if (!st) return; const o = st * (q.w - 0.16), y = 1.85 + q.k * 0.5, a = at(q, o, y); LA.push([a[0] - q.rx * st * 0.12, a[1], a[2] - q.rz * st * 0.12]); if (s < d.a || s >= d.b) return; b.rod(at(q, o + st * 0.14, y + 0.12), at(q, o, y + 0.1), 0.014, CI, 6).rod(at(q, o, y + 0.05), at(q, o, y + 0.13), 0.06, CI, 12); gl.rod(at(q, o, y - 0.09), at(q, o, y + 0.05), 0.07, 0xffe3a8, 12); for (let i = 0; i < 6; i++) { const u = i * 1.047; b.rod(at(q, o + Math.cos(u) * 0.085, y + 0.05, Math.sin(u) * 0.085), at(q, o + Math.cos(u) * 0.075, y - 0.11, Math.sin(u) * 0.075), 0.005, CI, 4); } };
   for (let s = Math.ceil((d.a - 14) / LAMPA) * LAMPA + LAMPA / 2 - LAMPA; s < d.b + 14; s += LAMPA) if (s >= 0 && s <= E.len) lampa(s);
   for (const o of net.onEdge.get(d.e) || []) if (E.main && o.s >= d.a && o.s < d.b) { const st = net.stations[o.st], m = kus(net, d.e, o.s, ox, oz); if (/baňa/.test(st.name)) nasypka(b, gl, LA, m); }
-  if (E.main) for (const k of [0, 1]) if (!net.links.has(d.e * 2 + k) && (k ? d.b >= E.len - 0.01 : d.a <= 0.01)) koniec(net, b, gl, LA, d.e, k, ox, oz, ST);
-  const g = b.build(), po = g.attributes.position, S = new Float32Array(po.count); for (let i = 0; i < po.count; i++) { const x = po.getX(i), y = po.getY(i), z = po.getZ(i); let v = 0.012; for (const a of LA) { const r = (a[0] - x) ** 2 + (a[1] - y) ** 2 + (a[2] - z) ** 2; if (r < 260) v += 2.6 / (1 + r * 0.7); } S[i] = Math.min(2.4, v); }
-  g.setAttribute('svit', new THREE.BufferAttribute(S, 1)); const o = new THREE.Mesh(g, mat()); G.add(o); if (!gl.empty) G.add(new THREE.Mesh(gl.build(), W.m.glow));
+  if (E.main) for (const k of [0, 1]) if (!net.links.has(d.e * 2 + k) && (k ? d.b >= E.len - 0.01 : d.a <= 0.01)) kl = koniec(net, b, gl, LA, d.e, k, ox, oz, ST) || kl;
+  const svet = (g) => { const po = g.attributes.position, S = new Float32Array(po.count); for (let i = 0; i < po.count; i++) { const x = po.getX(i), y = po.getY(i), z = po.getZ(i); let v = 0.012; for (const a of LA) { const r = (a[0] - x) ** 2 + (a[1] - y) ** 2 + (a[2] - z) ** 2; if (r < 260) v += 2.6 / (1 + r * 0.7); } S[i] = Math.min(2.4, v); }
+    g.setAttribute('svit', new THREE.BufferAttribute(S, 1)); return new THREE.Mesh(g, mat()); };
+  G.add(svet(b.build())); if (kl) { const g = new THREE.Group(); g.add(svet(kl.b.build()), new THREE.Mesh(kl.gl.build(), W.m.glow)); G.add(g); Object.assign(klietka, { g, ry: kl.ry, P: kl.P }); } if (!gl.empty) G.add(new THREE.Mesh(gl.build(), W.m.glow));
 }
 /** miestna sústava na koľaji: P(vpravo, hore, dopredu) */
 function kus(net, e, s, ox, oz, d = 1) { const p = { ...net.at(e, s) }, y = net.y(e, s), tx = p.tx * d, tz = p.tz * d, ry = Math.atan2(-tx, -tz), P = (a, h, f) => [p.x - ox - tz * a + tx * f, y + h, p.z - oz + tx * a + tz * f]; return { P, ry, box: (b, a, h, f, w, v, l, c) => b.box(...P(a, h, f), w, v, l, c, ry) }; }
@@ -57,14 +62,15 @@ function nasypka(b, gl, LA, { P, box }) {
 }
 /** koniec chodby: čelo so zarážadlom; pri stanici za ním výťahová klietka v osvetlenej šachte */
 function koniec(net, b, gl, LA, e, k, ox, oz, ST) {
-  const E = net.edges[e], { P, box } = kus(net, e, k ? E.len : 0, ox, oz, k ? 1 : -1), q = net.at(e, k ? E.len : 0), st = ST.reduce((a, s) => (!a || Math.hypot(s.x - q.x, s.z - q.z) < Math.hypot(a.x - q.x, a.z - q.z) ? s : a), null), vytah = !!st && /výťah/.test(st.name);
+  const E = net.edges[e], K = new Builder(), kg = new Builder(), { P, box, ry } = kus(net, e, k ? E.len : 0, ox, oz, k ? 1 : -1), q = net.at(e, k ? E.len : 0), st = ST.reduce((a, s) => (!a || Math.hypot(s.x - q.x, s.z - q.z) < Math.hypot(a.x - q.x, a.z - q.z) ? s : a), null), vytah = !!st && /výťah/.test(st.name);
   box(b, 0, 0.32, 0.02, 1.1, 0.26, 0.24, 0x5c452f); for (const a of [-0.3, 0.3]) b.rod(P(a, -0.1, -0.05), P(a, 0.4, 0.05), 0.045, HR, 8).rod(P(a, 0.38, 0.1), P(a, -0.15, 0.75), 0.04, HR, 8); // zarážadlo
   if (!vytah) { for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) box(b, -1.35 + i * 0.54, 0.05 + j * 0.56, 1.0 + h2(i, j) * 0.3, 0.6, 0.62, 0.5, [0x5a554e, 0x4e4943, 0x9d9580][h2(i * 3, j) * 2.3 | 0]); return; } // čelo, kde sa ešte ťaží
   // šachta: betónové steny do výšky, vodidlá, klietka s mrežou a svetlom, tabuľa a zvonček
   for (const [a, f, w, l] of [[-1.5, 2.0, 0.2, 2.6], [1.5, 2.0, 0.2, 2.6], [0, 3.3, 3.2, 0.2]]) box(b, a, 5, f, w, 11, l, 0x8d8a82); for (const s of [-1, 1]) box(b, s * 1.75, 1.4, 0.75, 1.1, 3.6, 0.25, 0x8d8a82); box(b, 0, 2.85, 0.75, 2.4, 0.7, 0.25, 0x8d8a82); box(b, 0, 2.62, 0.61, 1.9, 0.12, 0.03, 0xe2b51c);
   box(b, 0, -0.35, 1.9, 3.3, 0.3, 2.9, 0x6f6c65); box(b, 0, 10.5, 1.9, 3.3, 0.2, 2.9, 0x2b2a28); // dno a vrch šachty
-  for (const s of [-1, 1]) for (const f of [1.05, 2.95]) b.rod(P(s * 0.92, -0.3, f), P(s * 0.92, 10, f), 0.05, CI, 8); box(b, 0, -0.03, 2.0, 1.74, 0.08, 1.8, 0x55595b); box(b, 0, 2.3, 2.0, 1.74, 0.08, 1.8, 0x55595b);
-  for (const s of [-1, 1]) { for (let i = 0; i <= 9; i++) b.rod(P(s * 0.85, 0, 1.12 + i * 0.195), P(s * 0.85, 2.28, 1.12 + i * 0.195), 0.011, 0xb98a18, 5); for (const y of [0.05, 1.1, 2.25]) b.rod(P(s * 0.85, y, 1.1), P(s * 0.85, y, 2.9), 0.02, 0xb98a18, 6); for (let i = 0; i < 5; i++) b.rod(P(s * (0.42 + i * 0.1), 0, 1.0), P(s * (0.42 + i * 0.1), 2.2, 1.0), 0.012, 0xc4261d, 5); } // odsunutá mrežová brána
-  for (const s of [-0.3, 0.3]) box(b, s, 0.03, 2.0, 0.05, 0.05, 1.75, 0x9a948c); for (const s of [-0.12, 0.12]) b.rod(P(s, 2.34, 2.0), P(s, 10, 2.0), 0.022, 0x17191a, 6); // koľaj v klietke a ťažné laná
-  gl.box(...P(0, 2.24, 2.0), 0.5, 0.03, 0.5, 0xfff0cc); gl.rod(P(1.32, 1.9, 0.6), P(1.32, 1.9, 0.56), 0.06, 0x35d06a, 14); LA.push(P(0, 2.0, 1.9), P(0, 2.1, 0.2)); box(b, 1.32, 1.35, 0.6, 0.24, 0.4, 0.08, 0x3a3f42); b.rod(P(1.32, 1.42, 0.56), P(1.32, 1.42, 0.53), 0.035, 0xc4261d, 14);
+  for (const s of [-1, 1]) for (const f of [1.05, 2.95]) b.rod(P(s * 0.92, -0.3, f), P(s * 0.92, 10, f), 0.05, CI, 8); box(K, 0, -0.03, 2.0, 1.74, 0.08, 1.8, 0x55595b); box(K, 0, 2.3, 2.0, 1.74, 0.08, 1.8, 0x55595b);
+  for (const s of [-1, 1]) { for (let i = 0; i <= 9; i++) K.rod(P(s * 0.85, 0, 1.12 + i * 0.195), P(s * 0.85, 2.28, 1.12 + i * 0.195), 0.011, 0xb98a18, 5); for (const y of [0.05, 1.1, 2.25]) K.rod(P(s * 0.85, y, 1.1), P(s * 0.85, y, 2.9), 0.02, 0xb98a18, 6); for (let i = 0; i < 5; i++) b.rod(P(s * (0.42 + i * 0.1), 0, 1.0), P(s * (0.42 + i * 0.1), 2.2, 1.0), 0.012, 0xc4261d, 5); } // odsunutá mrežová brána
+  for (const s of [-0.3, 0.3]) box(K, s, 0.03, 2.0, 0.05, 0.05, 1.75, 0x9a948c); for (const s of [-0.12, 0.12]) b.rod(P(s, 2.34, 2.0), P(s, 10, 2.0), 0.022, 0x17191a, 6); // koľaj v klietke a ťažné laná
+  kg.box(...P(0, 2.24, 2.0), 0.5, 0.03, 0.5, 0xfff0cc); gl.rod(P(1.32, 1.9, 0.6), P(1.32, 1.9, 0.56), 0.06, 0x35d06a, 14); LA.push(P(0, 2.0, 1.9), P(0, 2.1, 0.2)); box(b, 1.32, 1.35, 0.6, 0.24, 0.4, 0.08, 0x3a3f42); b.rod(P(1.32, 1.42, 0.56), P(1.32, 1.42, 0.53), 0.035, 0xc4261d, 14);
+  return { b: K, gl: kg, ry, P };
 }
