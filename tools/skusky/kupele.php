@@ -37,6 +37,7 @@ $ks = fn( $u ) => (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_mytn_garaz WHER
 foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 2000000, xp = 100000, misie = 100 WHERE user_id = $u" ); }
 foreach ( array( 1, 1, 1, 2, 2, 2 ) as $u ) { $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => $u, 'druh' => 'naklad', 'zac' => 1, 'ciel' => 2, 'km' => 5, 'plan' => 0, 'start' => 0, 'koniec' => 1000, 'peniaze' => 0, 'xp' => 0, 'gvd' => 0, 'data' => '{}', 'stav' => 'hotova' ) ); } // oprávnenie na nákladné vlaky
 $k = array( 'akcia' => 'kup', 'cena' => 500000 );
+update_option( 'mytn_korytnica_zap', 0 ); // v hre je zapnutá
 over( 'vypnuté: nič nevidno, nedá sa kúpiť', array( array(), 'Kúpele Korytnica teraz nie sú v ponuke.' ), array( $P( array( 'akcia' => 'stav' ) )['p'], $P( $k ) ) );
 update_option( 'mytn_korytnica_zap', 1 );
 if ( $bez ) {
@@ -48,7 +49,7 @@ $jazda = function ( $druh, $z, $c, $co, $voz, $prace = 2, $u = 1 ) use ( $wpdb )
 	$GLOBALS['UID'] = $u; $r = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $druh, 'zac' => mytn_stanica_index( $z ), 'ciel' => mytn_stanica_index( $c ), 'co' => $co, 'plan' => time() * 1000 + 9e6 ) ); if ( is_wp_error( $r ) ) { return $r->m; }
 	$wpdb->query( "DELETE FROM wp_mytn_hraci WHERE user_id = $u" ); $s = mytn_stanice_siet()[ mytn_stanica_index( $c ) ];
 	$wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => $u, 'cas' => (int) ( microtime( true ) * 1000 ), 'rezim' => 'online', 'data' => json_encode( array( 'x' => $s[1] / 1e7, 'y' => $s[2] / 1e7, 'voz' => $voz ) ) ) );
-	$wpdb->query( 'UPDATE wp_mytn_misie SET start = start - 90000000 WHERE id = ' . (int) $r['id'] );
+	$wpdb->query( 'UPDATE wp_mytn_misie SET start = start - 90000000 WHERE id = ' . (int) $r['id'] ); $wpdb->query( "UPDATE wp_mytn_misie SET trasa = '" . json_encode( array( $s[1] / 1e7, $s[2] / 1e7, (int) ( microtime( true ) * 1000 ), 23.4, 0, 0, 0, 0, 0 ) ) . "' WHERE id = " . (int) $r['id'] ); // cesta, ktorú videl server
 	$h = rest( array( 'akcia' => 'hotovo', 'id' => $r['id'], 'prace' => $prace ) ); return is_wp_error( $h ) ? $h->m : $h;
 };
 $voda = fn( $voz = array( 'u37', 'KOZ' ), $pr = 2, $u = 1 ) => $jazda( 'naklad', MYTN_KUP_ST, MYTN_KUP_RK, 'minerálna voda', $voz, $pr, $u );
@@ -73,12 +74,12 @@ $voda(); $e = (int) mytn_kup_riadok( 1 )->zar; $r = $voda(); over( 'štvrtá vod
 over( 'hostia majú vlastný počet, oba druhy vozňov', array( 1500, 1500 ), array( $dost( $host() ), $dost( $host( array( 't47', 'KBA' ) ) ) ) );
 over( 'cudzí majiteľ z toho nemá nič', 0, (int) mytn_kup_riadok( 2 )->zar );
 $s = $P( array( 'akcia' => 'stav' ) )['p'][0]; over( 'stav: zarobené a dnešné vlaky', array( 21000, 5, array( 'voda' => 3, 'hostia' => 2 ) ), array( $s['zar'], $s['vlaky'], $s['dnes'] ) );
-$B = mytn_biznis( 1 ); over( 'Môj biznis: majetok, dnešný príjem a graf', array( 1, 21000, 21000 ), array( count( array_filter( $B['maj'], fn( $q ) => 'kupele' === $q['k'] ) ), end( $B['dni'] )[7], array_sum( array_map( fn( $q ) => 'bkupele' === $q[1] ? $q[2] : 0, $B['fin']['p'] ) ) ) );
+$B = mytn_biznis( 1 ); over( 'Môj biznis: majetok, dnešný príjem a graf', array( 1, 21000, 21000 ), array( count( array_filter( $B['maj'], fn( $q ) => 'kupele' === $q['k'] ) ), end( $B['dni'] )[9], array_sum( array_map( fn( $q ) => 'bkupele' === $q[1] ? $q[2] : 0, $B['fin']['p'] ) ) ) );
 $wpdb->query( "UPDATE wp_mytn_kupele SET den = '2026-01-01'" ); over( 'na druhý deň zarába znova a počíta od jednej', array( 4500, 1, 0 ), ( function () use ( $voda ) { $r = $voda(); return is_array( $r ) ? array( $r['kupele']['eur'], $r['kupele']['kolko'], (int) mytn_kup_riadok( 1 )->hostia ) : $r; } )() );
 $e = $ma(); $r = $P( array( 'akcia' => 'predaj', 'cena' => 250000 ) ); over( 'predaj vráti polovicu, trať sa zatvorí, rušeň ostane', array( 250000, 0, 1, 'Kúpele ti nepatria.' ), is_array( $r ) ? array( $ma() - $e, $r['korytnica']['ma'], $ks( 1 ), $P( array( 'akcia' => 'predaj', 'cena' => 250000 ) ) ) : $r );
 $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 2000000 WHERE user_id = 1' ); $P( $k ); over( 'nová kúpa druhý rušeň nedá', 1, $ks( 1 ) );
 over( 'správca: prevod len na hráča bez kúpeľov, s rušňom', array( false, true, 1, null ), array( mytn_kup_admin_prevod( 1, 2 ), mytn_kup_admin_prevod( 1, 3 ), $ks( 3 ), mytn_kup_riadok( 1 ) ) );
 over( 'správca: odobratie s náhradou', array( true, 500000 ), mytn_kup_admin_odober( 3, true ) );
-update_option( 'mytn_korytnica_zap', 0 ); $s = $P( array( 'akcia' => 'stav' ), 2 ); over( 'po vypnutí majiteľovi ostanú, nezarábajú a dajú sa predať', array( 1, 0, null, true ), array( count( $s['p'] ), $s['zap'], $dost( $voda( array( 'u37', 'KOZ' ), 2, 2 ) ), is_array( $P( array( 'akcia' => 'predaj', 'cena' => 250000 ), 2 ) ) ) );
+update_option( 'mytn_korytnica_zap', 0 ); $s = $P( array( 'akcia' => 'stav' ), 2 ); over( 'po vypnutí majiteľovi ostanú, nezarábajú a dajú sa predať', array( 1, 0, 'Takúto misiu server nepozná.', true ), array( count( $s['p'] ), $s['zap'], $dost( $voda( array( 'u37', 'KOZ' ), 2, 2 ) ), is_array( $P( array( 'akcia' => 'predaj', 'cena' => 250000 ), 2 ) ) ) );
 exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' bez', $x, $n ); over( 'beh bez staníc Korytničky', 0, $n );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

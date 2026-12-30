@@ -49,7 +49,7 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 
 /** Pomocníci, ktorí robia prácu pri zastávkach vlaku, a misie, v ktorých ju majú. */
 function mytn_praca_roly() {
-	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( MYTN_ZLATO_DVAJA, array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array() );
+	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( mytn_zlato_dvaja(), array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array(), 'usporiadatel' => defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA ) : array(), 'tunelar' => defined( 'MYTN_HANDLOVA_DVAJA' ) ? MYTN_HANDLOVA_DVAJA : array() );
 }
 
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
@@ -72,7 +72,7 @@ function mytn_karci_podiel( $d ) {
 
 /** Misie povinne pre dvoch, ktoré sa zapíšu, len keď pomocník urobil aspoň jednu úlohu: id => jeho rola. */
 function mytn_dvaja_povinne() {
-	return ( defined( 'MYTN_VOJNA' ) ? array_fill_keys( MYTN_VOJNA, 'strelec' ) : array() ) + ( defined( 'MYTN_PANCIER_DVAJA' ) ? array( MYTN_PANCIER_DVAJA => 'vozmajster' ) : array() );
+	return ( defined( 'MYTN_VOJNA' ) ? array_fill_keys( MYTN_VOJNA, 'strelec' ) : array() ) + ( defined( 'MYTN_PANCIER_DVAJA' ) ? array( MYTN_PANCIER_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA => 'usporiadatel' ) : array() ) + ( defined( 'MYTN_CIERNA_DVAJA' ) ? array( MYTN_CIERNA_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_CADCA_DVAJA' ) ? array( MYTN_CADCA_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_HANDLOVA_DVAJA' ) ? array_fill_keys( MYTN_HANDLOVA_DVAJA, 'tunelar' ) : array() ) + ( defined( 'MYTN_LEJ_DVAJA' ) ? array( MYTN_LEJ_DVAJA => 'taxikar' ) : array() );
 }
 
 /** Prečo sa misia pre dvoch v cieli nezapíše: 0 = zapíše sa, 1 = pomocník nič neurobil, 2 = pomocník už vo dvojici nie je. Volať pred odmenou, tá prácu dvojice vynuluje. */
@@ -89,7 +89,7 @@ function mytn_dvaja_nezapise( $uid, $id, $now ) {
 function mytn_dvaja_dnes( $uid, $id, $now ) {
 	global $wpdb;
 	$o = array( 0, 0 );
-	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) ) {
+	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) && ! ( defined( 'MYTN_LEV' ) && isset( MYTN_LEV[ $id ] ) ) ) {
 		return $o;
 	}
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec, peniaze, xp FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND koniec > %d", $uid, $now - 90000000 ) ) as $r ) { // phpcs:ignore WordPress.DB
@@ -106,7 +106,10 @@ function mytn_karci_ulohy( $rola, $m ) {
 	if ( ! in_array( $m['vl'] ?? '', mytn_praca_roly()[ $rola ] ?? array(), true ) ) {
 		return array();
 	}
-	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( mytn_misia_kroky( $m ), 0, MYTN_KARCI_KROKY );
+	if ( 'usporiadatel' === $rola ) {
+		return mytn_fan_ulohy( $m );
+	}
+	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( mytn_misia_kroky( $m ), 0, 'tunelar' === $rola ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest
 }
 
 /** Čo má Domino robiť, pre obe hry: misia, koľko úloh je otvorených a kľúč poslednej otvorenej (texty sú v src/karci.js). */
@@ -122,8 +125,8 @@ function mytn_karci_rest( $uid, $in, $now ) {
 	$i   = (int) ( $in['i'] ?? -1 );
 	$st  = 'karstoj' === ( $in['akcia'] ?? '' );
 	$r   = $d['rola'] ?? '';
-	$dom = ! in_array( $r, array( 'vozmajster', 'veterinar', 'strazca', 'strelec' ), true );
-	$kto = array( 'veterinar' => 'Veterinár', 'strazca' => 'Strážca', 'strelec' => 'Strelec' )[ $r ] ?? 'Vozmajster';
+	$dom = ! in_array( $r, array( 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar' ), true );
+	$kto = array( 'veterinar' => 'Veterinár', 'strazca' => 'Strážca', 'strelec' => 'Strelec', 'usporiadatel' => 'Usporiadateľ', 'tunelar' => 'Pomocník' )[ $r ] ?? 'Vozmajster';
 	if ( ! $d || ! isset( mytn_praca_roly()[ $r ] ) || ( $d['vodic'] === $uid ) !== $st ) {
 		return $zle( $st ? ( $dom ? 'Domino s tebou teraz nejde.' : "$kto s tebou teraz nejde." ) : ( $dom ? 'Túto úlohu robí Domino.' : 'Túto úlohu robí ' . mb_strtolower( $kto ) . '.' ) );
 	}
@@ -142,7 +145,7 @@ function mytn_karci_rest( $uid, $in, $now ) {
 		$v['karc']       = max( (int) ( $v['karc'] ?? 0 ), $i + 1 );
 		$v['kark'][ $i ] = $k;
 		$v['karn']       = count( $U );
-		for ( $j = 0; 'veterinar' === $r && $j < $i; $j++ ) { // úlohy spred príchodu veterinára sa mu nedajú, ale ani nepripíšu
+		for ( $j = 0; in_array( $r, array( 'veterinar', 'usporiadatel' ), true ) && $j < $i; $j++ ) { // úlohy spred príchodu pomocníka sa mu nedajú, ale ani nepripíšu
 			if ( ! isset( $v['kark'][ $j ] ) && ! ( $h >> $j & 1 ) ) {
 				$h        |= 1 << $j;
 				$v['kar']  = $h;

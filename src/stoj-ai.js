@@ -10,7 +10,7 @@ export class StojAi {
   /** posun v zastávke i pre vlak dĺžky L, v smere príchodu (v prvej stanici v smere odchodu) */
   vStanici(T, i, L) {
     const kl = T.id + ':' + i + ':' + Math.round(L), m = this.M.get(kl); if (m !== undefined) return m; if (this.M.size > 4000) this.M.clear(); const { D, X } = this, R = X.t[T.id % 10000] || [], Z = T.Z[i], a = X.u[R[i - 1]], b = X.u[R[i]], n = a || b; let p = 0;
-    if (n && Z && (i === 0 || i === T.Z.length - 1 || Z.od - Z.pr >= 20000)) { // kto staničkou len prejde, toho sa to netýka
+    if (n && Z && (i === 0 || i === T.Z.length - 1 || Z.od - Z.pr >= 20000 || !/^(Pn|Sl|Mn|Lv)/.test(T.cislo))) { // nákladný vlak, ktorý stanicou len prejde, neposúvať; vlak s cestujúcimi stojí v každej svojej zastávke, aj keď má v poriadku jeden čas
       const k = a ? a.length - 2 : 2, [e, d] = hrana(n[k]), s = (a ? a[1] : b[0]) / 1e4 * n[k + 1], q = a ? kolajVlaku(D, R[i - 1], R[i], e, Z.st) : kolajStanice(D.k, e, Z.st);
       if (q) { p = miestoZastavenia(q, d, L, /^(Pn|Sl)/.test(T.cislo)).celo - L / 2 + (q[1] - s) * d; if (!(Math.abs(p) <= NAJ)) p = 0; }
     } this.M.set(kl, p); return p;

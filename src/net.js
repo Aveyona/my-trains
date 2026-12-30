@@ -1,10 +1,12 @@
 // Koľajová sieť SR (assets/siet): načítava sa po štvorcoch 8 km okolo vlaku. Hrany, výhybky, pohyb po koľaji, cesta vpredu.
+import { odomkniSiet, zamkniStanice } from './korytnicka.js';
 import { nacitajOdhad, doplnOdhad } from './navestidla-odhad.js';
 import { Mriezka } from './mriezka.js';
 import TOCNE from '../assets/tocne.json';
+import { pridajPripojky } from './pripojky.js';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
-export const TOC = 1000000, naTocni = (e) => e >= TOC;
+export const TOC = 1000000, naTocni = (e) => e >= TOC && e < 2000000; // od 2 000 000 sú prípojky vlastných diep (src/pripojky.js)
 /** konce koľají pri jame točne: nie je tam zarážadlo */
 export const OKRAJ = new Set(TOCNE.flatMap((t) => t.k));
 
@@ -26,9 +28,9 @@ const BANA = /^bana_/;
 
 export class Net {
   constructor(index, base, ver) {
-    this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
+    index = odomkniSiet(index); this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
     this.stations = index.st.map((s) => ({ name: s[0], lon: s[1], lat: s[2], halt: !!s[3], rz: s[4] || 1435, x: 0, z: 0, on: [] }));
-    this.clear();
+    zamkniStanice(this.stations, index.kor); this.clear();
   }
 
   clear() { this.priecestia = new Set(); /* koľaje s priecestím */ this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
@@ -50,7 +52,7 @@ export class Net {
     for (const [nm, lon, lat] of this.idx.c) {
       if (BANA.test(nm) !== !!this.podz) continue;
       const d = Math.max(Math.abs(this.X(lon) - x), Math.abs(this.Z(lat) - z)); if (d > R + this.idx.cs / 2) continue;
-      if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return Promise.all([r.json(), nacitajOdhad(this.base, this.ver)]); }).then(([d, o]) => { if (gen !== this.gen) return; doplnOdhad(d, o); c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
+      if (!this.cells.has(nm)) { const c = { ok: 0 }; this.cells.set(nm, c); c.p = fetch(this.base + nm + '.json' + this.ver).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return Promise.all([r.json(), nacitajOdhad(this.base, this.ver)]); }).then(([d, o]) => { if (gen !== this.gen) return; doplnOdhad(d, o); if (d.pl) d.pl = d.pl.filter((p) => this.stations[p.s]); c.ok = 1; onAdd(this.add(d), d); }).catch(() => { if (gen === this.gen) { c.ok = -1; setTimeout(() => { if (gen === this.gen) this.cells.delete(nm); }, 5000); } }); }
       if (!this.cells.get(nm).ok) jobs.push(this.cells.get(nm).p);
     }
     return Promise.all(jobs);
@@ -68,21 +70,28 @@ export class Net {
       const c = new Float64Array(n), rd = Math.PI / 180; for (let k = 1; k < n; k++) { const la = this.raw.lat - (z[k] + z[k - 1]) / 2 / this.raw.ky; c[k] = c[k - 1] + Math.hypot((x[k] - x[k - 1]) * (111412.88 * Math.cos(la * rd) - 93.5 * Math.cos(3 * la * rd)) / this.raw.kx, z[k] - z[k - 1]); }
       const len = s[n - 1], F = (v) => v / 1e5 * len; let hc = 0; const h = Float32Array.from(e.h, (v) => (hc += v) / 100);
       if (!this.raw.h0) this.raw.h0 = Math.round(h[0]); for (let k = 0; k < h.length; k++) h[k] -= this.raw.h0;
-      const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), tu: (e.tu || []).map((r) => r.map(F)), v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, hist: !!e.hi, rz: e.rz || 1435, oz: (e.oz || []).map((r) => r.map(F)), nap: this.nap ? this.nap.kod(i) : e.el ? 2 : 0, el: this.nap ? this.nap.kod(i) > 0 : !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
+      const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), sp: (e.sp || []).map((r) => r.map(F)) /* splietka: lôžko, podvaly a most má normálna koľaj */, tu: (e.tu || []).map((r) => r.map(F)), v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, hist: !!e.hi, rz: e.rz || 1435, oz: (e.oz || []).map((r) => r.map(F)), nap: this.nap ? this.nap.kod(i) : e.el ? 2 : 0, el: this.nap ? this.nap.kod(i) > 0 : !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
       if (e.a) this.links.set(i * 2, e.a); if (e.b) this.links.set(i * 2 + 1, e.b);
-      if (e.st) { const l = []; for (const [k, a] of e.st) { l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
-      for (let k = 1; k < n; k++) { const m = Math.ceil((s[k] - s[k - 1]) / 20); let last = null; for (let t = 0; t <= m; t++) { const c = Math.floor((x[k - 1] + (x[k] - x[k - 1]) * t / m) / this.cell) + ',' + Math.floor((z[k - 1] + (z[k] - z[k - 1]) * t / m) / this.cell); if (c === last) continue; last = c; if (!this.grid.has(c)) this.grid.set(c, []); this.grid.get(c).push([i, k, x[k - 1], z[k - 1], x[k], z[k]]); } }
+      if (e.st) { const l = []; for (const [k, a] of e.st) { if (!this.stations[k]) continue; l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
+      this.doMriezky(E);
     });
     this.pridajTocne();
-    return out;
+    out.push(...pridajPripojky(this)); return out;
   }
+  /** hrana, ktorá v údajoch siete nie je: P = body v metroch, h = výšky rozložené rovnomerne po dĺžke, zv = rýchlosti a prúd */
+  hrana(i, P, h, zv) {
+    const n = P.length, x = Float64Array.from(P, (q) => q[0]), z = Float64Array.from(P, (q) => q[1]), s = new Float64Array(n), c = new Float64Array(n), rd = Math.PI / 180;
+    for (let k = 1; k < n; k++) { const dx = x[k] - x[k - 1], dz = z[k] - z[k - 1], la = this.raw.lat - (z[k] + z[k - 1]) / 2 / this.raw.ky; s[k] = s[k - 1] + Math.hypot(dx, dz); c[k] = c[k - 1] + Math.hypot(dx * (111412.88 * Math.cos(la * rd) - 93.5 * Math.cos(3 * la * rd)) / this.raw.kx, dz); }
+    const E = { i, x, z, s, c, n, h: Float32Array.from(h), len: s[n - 1], br: [], sp: [], tu: [], v: [[0, 40]], main: 0, hist: false, rz: 1435, oz: [], nap: 0, el: false, ...zv }; this.edges[i] = E; this.list.push(E); this.doMriezky(E); return E;
+  }
+  doMriezky({ i, n, x, z, s }) { for (let k = 1; k < n; k++) { const m = Math.ceil((s[k] - s[k - 1]) / 20); let last = null; for (let t = 0; t <= m; t++) { const c = Math.floor((x[k - 1] + (x[k] - x[k - 1]) * t / m) / this.cell) + ',' + Math.floor((z[k - 1] + (z[k] - z[k - 1]) * t / m) / this.cell); if (c === last) continue; last = c; if (!this.grid.has(c)) this.grid.set(c, []); this.grid.get(c).push([i, k, x[k - 1], z[k - 1], x[k], z[k]]); } } }
 
   /** postaví mosty točien, ktorých koľaje sú už načítané */
   pridajTocne() {
     TOCNE.forEach((t, i) => {
       if (this.toc.has(i) || !t.k.every((k) => this.edges[k >> 1])) return; const x = this.X(t.p[0]), z = this.Z(t.p[1]), p = {}; let r = 0, y = 0;
       const K = t.k.map((k) => { const s = k & 1 ? this.edges[k >> 1].len : 0; this.at(k >> 1, s, p); r += Math.hypot(p.x - x, p.z - z) / t.k.length; y += this.y(k >> 1, s) / t.k.length; return { k, u: Math.atan2(p.z - z, p.x - x) }; }).sort((a, b) => a.u - b.u);
-      const e = TOC + i, len = 2 * r, F = (v) => Float64Array.from(v), E = { i: e, x: F([0, 0]), z: F([0, 0]), s: F([0, len]), c: F([0, len]), n: 2, h: Float32Array.from([y, y]), len, br: [], tu: [], v: [[0, 10]], main: 0, rz: 1435, oz: [], nap: Math.max(...t.k.map((k) => this.edges[k >> 1].nap)), el: t.k.some((k) => this.edges[k >> 1].el) };
+      const e = TOC + i, len = 2 * r, F = (v) => Float64Array.from(v), E = { i: e, x: F([0, 0]), z: F([0, 0]), s: F([0, len]), c: F([0, len]), n: 2, h: Float32Array.from([y, y]), len, br: [], sp: [], tu: [], v: [[0, 10]], main: 0, rz: 1435, oz: [], nap: Math.max(...t.k.map((k) => this.edges[k >> 1].nap)), el: t.k.some((k) => this.edges[k >> 1].el) };
       this.edges[e] = E; const T = { i, e, x, z, r, y, K, stanica: t.s, u: 0, m: null }; this.toc.set(i, T); this.natocMost(T, K[0].u, true);
     });
   }

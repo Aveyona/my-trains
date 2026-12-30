@@ -1,5 +1,6 @@
 // Zvieratá v krajine: kravy na lúkach a srnky na okraji lesa. Tvary a pohyb sú v modely/zvierata, tu sa rozhoduje, kde sú a čo robia.
 // Miesto, počet, plemeno aj pohyb vychádzajú z miesta na mape a zo spoločného času, preto ich všetci hráči vidia rovnako. Útek pred vlakom počíta každý sám.
+import { naPozemku } from './mimo-pozemkov.js';
 import * as THREE from 'three';
 import { POC } from './rocne.js';
 import { ZP } from './polia.js';
@@ -35,7 +36,7 @@ export class Zvierata {
   /** srnky v štvorci: vychádzajú na otvorené miesto pri lese, najviac ráno a večer */
   srnky(i, j, hod) {
     const h = cislo(i, j, 502, Math.floor(this.cas() / HOD)), po = (hod > 4 && hod < 8.5) || (hod > 17.5 && hod < 21.5) ? 0.42 : hod <= 4 || hod >= 21.5 ? 0.42 : 0.13; if (nah(h, 1) > po) return null; const R = 14;
-    for (let k = 0; k < 9; k++) { const x = this.net.X((i + nah(h, k, 2)) * DL * 1e7), z = this.net.Z((j + nah(h, k, 3)) * DS * 1e7), v = (k < 6 && (hod < 6 || hod > 18) && this.net.near(x, z, 56) >= 55) ? 0 : this.volne(x, z, false, 16, 45); /* v noci najprv miesta pri trati */ if (v === null) return undefined; if (!v) continue; let U = null, nic = false;
+    for (let k = 0; k < 9; k++) { const x = this.net.X((i + nah(h, k, 2)) * DL * 1e7), z = this.net.Z((j + nah(h, k, 3)) * DS * 1e7), v = (k < 6 && (hod < 6 || hod > 18) && this.net.near(x, z, 56) >= 55) ? 0 : this.volne(x, z, false, 16, 45); /* v noci najprv miesta pri trati */ if (v === null) return undefined; if (!v || naPozemku(this.net, x, z, 14)) continue; let U = null, nic = false;
       for (let r = R; r <= 56 && !U; r += 14) for (let q = 0; q < 10; q++) { const a = nah(h, k, 4) * 6.28 + q * 0.628, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, t = this.land.at(X, Z); if (!t) { nic = true; continue; } if (t[3] > 120) { U = [Math.cos(a), Math.sin(a), r]; break; } } if (!U) { if (nic) return undefined; continue; }
       const n = 1 + Math.floor(nah(h, 5) * 4), L = []; for (let c = 0; c < n; c++) { const X = x + (nah(h, c, 6) - 0.5) * 13, Z = z + (nah(h, c, 7) - 0.5) * 13; if (this.volne(X, Z, false, 16, 25) !== 1) continue; const q = this.kus('srnka', cislo(h, c), X, Z, c ? 0 : nah(h, 8) < 0.45 ? 1 : 0, 0.92 + nah(h, c, 9) * 0.14); q.U = U; q.boji = nah(h, 10) < 0.7; L.push(q); } return L.length ? L : null; } return null;
   }

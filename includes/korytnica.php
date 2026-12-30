@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_KORYTNICA_HRA    = 0; // 1 = pre všetkých hráčov; voľba mytn_korytnica_zap má prednosť
+const MYTN_KORYTNICA_HRA    = 1; // 1 = pre všetkých hráčov; voľba mytn_korytnica_zap má prednosť
 const MYTN_KORYTNICA        = array( 'hkor1', 'hkor2', 'hkor3', 'hkor4' );
 const MYTN_KORYTNICA_ST     = 'Korytnica kúpele';
 const MYTN_KORYTNICA_KUPA   = 'u37';
@@ -101,7 +101,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 			$m[] = array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( $id, $s, true ), 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) + ( MYTN_KORYTNICA_ST === $H[ $id ]['zac'] ? array() : array( 'zo' => $H[ $id ]['zac'] ) );
 		}
 	}
-	$o[] = array( 'st' => MYTN_KORYTNICA_ST, 'n' => 'Korytnička', 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => $m, 'kup' => null );
+	$o[] = array( 'st' => MYTN_KORYTNICA_ST, 'n' => 'Korytnička', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => null );
 	return $o;
 } );
 

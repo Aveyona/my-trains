@@ -141,7 +141,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 				continue;
 			}
 			$e = (int) apply_filters( 'mytn_misia_eur', (int) $H[ $id ]['eur'], $uid, $id );
-			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => $q['n'], 'kup' => isset( $ma[ $f ] ) ? null : array( 'farma', $f, (int) $n[ 'cena_' . $f ], 0 ), 'kde' => 'Hrať, Jazda online', 'typ' => 'specialna', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => $q['hraci'], 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
+			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => $q['n'], 'kup' => isset( $ma[ $f ] ) ? null : array( 'farma', $f, (int) $n[ 'cena_' . $f ], 0 ), 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => $q['hraci'], 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
 		}
 	}
 	return $o;

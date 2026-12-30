@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Zver, CAS } from './zver-model.js';
 import { nah, cislo, miesto, zRetazca } from './plan-aut.js';
+import { naPozemku } from './mimo-pozemkov.js';
 import { dvor as dvorZv, stavba, hrad, krmidlo, pes as pesZaVlakom } from './domace.js';
 
 const DLON = 0.0033, DLAT = 0.0022, VIDNO = 460, SLOT = 1200; // štvorec mapy asi 240 m; dokiaľ ich vidno; ako dlho je zver na jednom mieste (s)
@@ -34,7 +35,7 @@ export class Zverinec {
   pole(x, z) { if (this.h.pole && this.h.pole(x, z)) return true; const c = this.h.land.ch.get(Math.floor(x / 200) + ',' + Math.floor(z / 200)); if (!c || !c.po) return false; for (const p of c.po) { if (x < p.x0 || x > p.x1 || z < p.z0 || z > p.z1) continue; const g = p.r; let v = false; for (let i = 0, j = g.length - 2; i < g.length; j = i, i += 2) if ((g[i + 1] > z) !== (g[j + 1] > z) && x < (g[j] - g[i]) * (z - g[i + 1]) / (g[j + 1] - g[i + 1]) + g[i]) v = !v; if (v) return true; } return false; }
   /** otvorená plocha s polomerom r bez vody, lesa, ciest, domov a koľají; null = krajina tu ešte nie je */
   volne(x, z, r, poleOk, kolaj = 12) {
-    const { land, net } = this.h, a = land.at(x, z); if (!a) return null; if (net.near(x, z, r + kolaj + 2) < r + kolaj) return false; const n = r > 12 ? 12 : 6, B = [[x, z]];
+    const { land, net } = this.h, a = land.at(x, z); if (!a) return null; if (net.near(x, z, r + kolaj + 2) < r + kolaj || naPozemku(net, x, z, r)) return false; const n = r > 12 ? 12 : 6, B = [[x, z]];
     for (let i = 0; i < n; i++) { const u = i / n * 6.2832; B.push([x + Math.cos(u) * r, z + Math.sin(u) * r]); if (r > 6) B.push([x + Math.cos(u + 0.3) * r * 0.55, z + Math.sin(u + 0.3) * r * 0.55]); }
     for (const [X, Z] of B) { const q = land.at(X, Z); if (!q) return null; if (q[2] > 40 || q[3] > 60 || Math.abs(q[0] - a[0]) > r * 0.3 + 0.3) return false; if (q[1] < 110 && !(poleOk && this.pole(X, Z))) return false; if (!poleOk && this.pole(X, Z)) return false; if (land.vDome(X, Z, 4)) return false; } return true;
   }

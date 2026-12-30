@@ -12,7 +12,7 @@ import { obsad } from './modely/vagony/ludia.js';
 import * as Vylet from './vylet.js';
 import * as Oslava from './oslava.js';
 import * as Fan from './zapas.js';
-import { postava, material, podoba, chlad, kto, KROK } from './dav-model.js';
+import { postava, material, podoba, chlad, kto, vRuke, KROK } from './dav-model.js';
 import { nah, cislo, rad, zRetazca, miesto as bodMapy } from './plan-aut.js';
 import { F, R as CERV, CR } from './modely/vagony/spolocne.js';
 
@@ -248,7 +248,7 @@ export class Cestujuci {
     const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, zima = chlad(), oko = this.oko || c, bl = this.max > 110 ? 36 : 18; let n = 0; for (const q of this.S) q.n = 0;
     for (const q of this.L.concat(this.chodci.L, this.chodci.cars && this.chodci.cars.jazdci || [], this.doma || [])) {
       if (n >= this.N) break; if (q.skry) continue; const { A, n: i } = this.S[Math.hypot(q.x - oko.x, q.z - oko.z) < bl && this.S[0].n < 32 ? 0 : 1]; this.S[A === this.S[0].A ? 0 : 1].n++; n++; if (q.dz === undefined) q.dz = this.nq(q) < 0.65 && !(q.fl & 2) && !(q.typ === 1 || q.typ === 2 || q.typ === 4); if (!q.iv || q.ivz !== zima) { q.iv = podoba(q, zima); q.ivz = zima; if (q.iv[4] < 1) { if (q.c3[0] > 0.2) q.c3 = V_[q.fl & 1 ? 3 : 1]; if (!(q.fl & 2) && !q.hra && nah(q.h, 721) < 0.6) q.fl |= 4; /* školák s taškou */ } if (q.typ === 1) q.c3 = V_[5]; }
-      A.im.setXYZW(i, q.x - ox, q.y, q.z - oz, q.a); A.iw.setXYZW(i, q.f, q.w || 0, (q.iv[4] < 1 ? q.fl & ~2 : q.fl) + (this.prsi && q.dz ? 8 : 0), q.m * q.iv[4]); A.iv.setXYZW(i, q.iv[0], q.iv[1], q.iv[2], q.iv[3]); A.c0.setXYZ(i, ...q.c0); A.c1.setXYZ(i, ...q.c1); A.c2.setXYZ(i, ...q.c2); A.c3.setXYZ(i, ...q.c3);
+      A.im.setXYZW(i, q.x - ox, q.y, q.z - oz, q.a); A.iw.setXYZW(i, q.f, q.w || 0, (q.iv[4] < 1 ? q.fl & ~2 : q.fl) + (this.prsi && q.dz ? 8 : 0), q.m * q.iv[4]); const vr = this.prsi && q.dz ? 0 : vRuke(q, q.pm || q.zas || q.l); if (vr && q.vt !== undefined && !(q.w > 0.3)) q.f += Math.min(0.2, this.t - q.vt); q.vt = this.t; /* v stoji občas zdvihne ruku k ústam */ A.iv.setXYZW(i, q.iv[0], q.iv[1], vr ? q.iv[2] % 4 + 4 * vr : q.iv[2], q.iv[3]); A.c0.setXYZ(i, ...q.c0); A.c1.setXYZ(i, ...q.c1); A.c2.setXYZ(i, ...q.c2); A.c3.setXYZ(i, ...q.c3);
     }
     for (const q of this.S) { q.g.instanceCount = q.n; if (q.n) for (const a of Object.values(q.A)) a.needsUpdate = true; q.o.position.set(ox, 0, oz); q.o.visible = q.n > 0 && this.on !== false; }
     const M = this._m || (this._m = new THREE.Matrix4()), Q = this._k || (this._k = new THREE.Matrix4()); let k = 0; for (const D of [this.navyse || [], ...[...this.vl.values()].map((z) => z.D || [])]) for (const d of D) { if (k >= 160) break; if (this.dvereV && this.dvereV.stanica(d)) continue; /* vozeň má skutočné dvere */ const o = Math.min(1, d.tv * 2.2); Q.makeRotationY(d.s > 0 ? 0 : Math.PI).scale(new THREE.Vector3(Math.max(0.05, o), 1, 1)).setPosition(d.s * d.sch, d.F - 0.06, d.z); this.dv.setMatrixAt(k++, M.multiplyMatrices(d.w.G.matrixWorld, Q)); } this.dv.count = k; this.dv.instanceMatrix.needsUpdate = true;

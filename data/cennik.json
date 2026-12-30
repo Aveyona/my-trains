@@ -640,6 +640,14 @@
    "n": "Krytý vozeň Korytničky na minerálnu vodu",
    "c": 2400
   },
+  "UHP": {
+   "n": "Pamätný uhoľný vozeň z Handlovej",
+   "c": 3500
+  },
+  "BLO": {
+   "n": "Plošinový vozeň s banskou lokomotívou",
+   "c": 3600
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400

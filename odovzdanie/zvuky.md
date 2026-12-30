@@ -168,5 +168,21 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Všetky idú cez spoločný výstup, ktorý sa mäkko nasýti, aby veľká zrážka nepraskala. Skúška: `para-zvuk.cjs priečinok nehoda,naraz,kolaj,zasah`.
 - Vzor: náraz nákladných vozňov (freesound 75303) a filmové nárazy plechu (675850, 237375). Nahrávka skutočnej zrážky vlakov nebola, zvyšok je odhad.
 
-## Vypnuté hlasy
-- Vrava na stanici a vo vozni, rozhovory, smiech a deti pri domoch a štekot psa sú od 30. 12. 2026 vypnuté, majiteľovi zneli umelo. Zoznam je `VYPNUTE` v src/hlasy-zvierat.js. Zapnúť len so skutočnými nahrávkami, ktoré majiteľ schváli.
+## Korytnička (id u37 a t47)
+- U 37.0: `para: { koleso: 0.8, vyska: 1.24, sila: 0.8, pist: 1060 }` v src/hlasy.js, stroj počíta src/para.js ako pri 320.2, len vyššie, kratšie a tichšie. Koleso 800 mm a dva valce sú doložené (loco-info.com), výška zvuku a píšťaly je odhad.
+- Zvonec nie je: v prameňoch sa o ňom pri U 37.006 nič nenašlo.
+- T 47.0: motor 12 V 170 DR bez turba, 650 až 1 250 ot/min, najviac 40 alebo 50 km/h podľa čísla (atlaslokomotiv.net). Farba je podľa nahrávky 754, nahrávka T 47 sa nenašla. Húkačka je spoločná so starými radmi.
+- Skúška: `RUSEN=u37 node tools/skusky/para-zvuk.cjs priečinok jazda,pistala`, to isté s `RUSEN=t47`.
+
+## Nahrávky ľudí a psov (src/nahravky.js)
+- Majiteľ 30. 12. 2026: umelá vrava a štekot zneli otrasne, schválil všetkých sedem nahrávok. Sú v assets/nahravky, výroba tools/nahravky/priprav.py, zdroje v THIRD-PARTY.md.
+- Veľká stanica (`snd.miesta.vel` aspoň 2) má halu plnú ľudí, menšia ľudí vonku, vozeň tichý rozhovor a od polovice obsadených miest plný vozeň. Kde sa mení jedno na druhé, je náš odhad.
+- Štekot najviac raz za 25 s (v noci pes odpovie skôr), každý pes má jeden z troch hlasov.
+- Vypnuté ostávajú počítané rozhovory, smiech a deti pri domoch: zoznam `VYPNUTE` v src/hlasy-zvierat.js. Zapnúť len so skutočnými nahrávkami, ktoré majiteľ schváli.
+
+## Herňa Disrespect
+- Majiteľ 30. 12. 2026: v herni má byť ticho a pokoj, okrem jemných zvukov hry sa smú ozývať len hlásenia vlakov zo stanice. Ruch baru ani hudba sa nerobí.
+- Súbory v assets/nahravky a návrh sily (0 až 1): herna-koleso 0,25, herna-dopad 0,5, herna-zeton 0,4, herna-zetony 0,4, herna-vyhra 0,25, snooker-ruch 0,2 (slučka 16 s, len v hale pri dverách snookra).
+- herna-dopad pustiť tak, aby skončil s guľôčkou: začiatok v čase 0,92 × T mínus 1,55 s. Pri kratšom točení herna-koleso stíšiť do 0,92 × T.
+- Hlásenie cez stenu: za terajší reťazec dva dolnopriepustné filtre 750 Hz a 1 100 Hz (Q 0,5) a silu 0,15.
+- Samotný snooker (doplnok My Snooker) má vlastné zvuky gulí, mantinelov a jamiek, nové netreba.

@@ -57,13 +57,88 @@ function mytn_poz_miesta() {
 
 /** Ceny, výhody a vypínače; správca ich mení na stránke Stavby hráčov. */
 function mytn_poz_nast() {
-	$zaklad = array( 'stavat' => 1, 'vidiet' => 1, 'pozemok' => 40000, 'prijem' => 500, 'hala' => 60, 'sklad' => 10, 'vykup' => 70, 'spolu' => 15, 'c' => array(), 'bez' => array() );
+	$zaklad = array( 'stavat' => 1, 'vidiet' => 1, 'ceny' => array(), 'promile' => 8, 'hala' => 60, 'sklad' => 10, 'vykup' => 70, 'spolu' => 15, 'c' => array(), 'bez' => array() );
 	$o      = get_option( 'mytn_pozemky_nast', array() );
 	$o      = array_merge( $zaklad, is_array( $o ) ? array_intersect_key( $o, $zaklad ) : array() );
 	foreach ( mytn_poz_druhy() as $k => $d ) {
 		$o['c'][ $k ] = isset( $o['c'][ $k ] ) ? (int) $o['c'][ $k ] : (int) $d['c'];
 	}
+	foreach ( mytn_poz_miesta() as $m ) {
+		$o['ceny'][ $m['m'] ] = (int) ( $o['ceny'][ $m['m'] ] ?? $m['cena'] );
+	}
 	return $o;
+}
+
+/** Cena pozemku podľa miesta, starý pozemok bez prípojky má cenu svojho mesta. */
+function mytn_poz_cena( $poz ) {
+	return (int) ( mytn_poz_nast()['ceny'][ mytn_poz_miesta()[ $poz ]['m'] ?? '' ] ?? 0 );
+}
+
+const MYTN_POZ_NAJMENEJ = 500; // eur denne, toľko zarábala kancelária na starých lacných pozemkoch
+
+/** Denný príjem z kancelárie v eurách: podiel zo zaplatenej ceny pozemku, aj po bezplatnom presune. Bez $plat z dnešnej ceny pozemku. Rovnaký výpočet je v denne() v src/depo-pravidla.js. */
+function mytn_poz_denne( $poz, $plat = null ) {
+	$pm = mytn_poz_nast()['promile'];
+	return $pm > 0 ? max( MYTN_POZ_NAJMENEJ, (int) round( ( null === $plat ? mytn_poz_cena( $poz ) : (int) $plat ) * $pm / 1000 ) ) : 0;
+}
+
+/** Dá sa pozemok kúpiť? Staré pozemky bez prípojky (star) sa už nepredávajú. */
+function mytn_poz_vponuke( $poz ) {
+	$m = mytn_poz_miesta()[ $poz ] ?? null;
+	return $m && empty( $m['star'] ) && ! in_array( $m['m'], mytn_poz_nast()['bez'], true );
+}
+
+/** Os prípojky je 14 m od stredu pozemku smerom k trati (rovnako v src/depo-pravidla.js). */
+const MYTN_POZ_OS = 14;
+
+/** Koľko metrov vedie prípojka vnútri pozemku: až do haly na jej osi, inak pred prvú prekážku. 0 = pozemok bez prípojky alebo ešte bez haly. */
+function mytn_poz_kolaj( $O, $m ) {
+	if ( empty( $m['od'] ) || ! in_array( 'hala', array_column( $O, 't' ), true ) ) {
+		return 0;
+	}
+	$l = $m['w'] - 2;
+	foreach ( $O as $o ) {
+		if ( in_array( $o['t'], array( 'plot', 'plocha' ), true ) ) {
+			continue;
+		}
+		$q = mytn_poz_rohy( $o );
+		$z = array_column( $q, 1 );
+		$x = array_map( fn( $b ) => $m['sm'] > 0 ? $b[0] + $m['w'] / 2 : $m['w'] / 2 - $b[0], $q );
+		if ( min( $z ) >= MYTN_POZ_OS + 2.2 || max( $z ) <= MYTN_POZ_OS - 2.2 ) {
+			continue;
+		}
+		$l = min( $l, 'hala' === $o['t'] && 0 === (int) $o['r'] % 180 && abs( $o['z'] - MYTN_POZ_OS ) < 0.3 ? max( $x ) - 2.5 : min( $x ) - 2 );
+	}
+	return round( max( 2, $l ), 1 );
+}
+
+/** Halu postaví na os prípojky, keď sa tam zmestí. */
+function mytn_poz_zarovnaj( $O, $m ) {
+	$i = array_search( 'hala', array_column( $O, 't' ), true );
+	if ( empty( $m['od'] ) || false === $i ) {
+		return $O;
+	}
+	for ( $x = 24.0; $x <= $m['w'] - 13; $x += 0.5 ) {
+		$P       = $O;
+		$P[ $i ] = array_merge( $O[ $i ], array( 'x' => $m['sm'] > 0 ? $x - $m['w'] / 2 : $m['w'] / 2 - $x, 'z' => MYTN_POZ_OS, 'r' => 0 ) );
+		if ( '' === mytn_poz_zle( $P, $m, mytn_poz_nast() ) && abs( mytn_poz_kolaj( $P, $m ) - $x - 10.5 ) < 0.2 ) {
+			return $P;
+		}
+	}
+	return $O;
+}
+
+/** Prípojky všetkých diep s halou pre hru: kód pozemku => metre vnútri pozemku. */
+function mytn_poz_pripojky() {
+	global $wpdb;
+	$o = array();
+	foreach ( mytn_poz_nast()['vidiet'] ? (array) $wpdb->get_results( 'SELECT poz, data FROM ' . mytn_poz_tab() . " WHERE skry = 0 AND data LIKE '%hala%'" ) : array() as $r ) { // phpcs:ignore WordPress.DB
+		$l = mytn_poz_kolaj( mytn_poz_objekty( $r ), mytn_poz_miesta()[ $r->poz ] ?? array() );
+		if ( $l ) {
+			$o[ $r->poz ] = $l;
+		}
+	}
+	return (object) $o;
 }
 
 /** Depo hráča alebo null. */
@@ -116,7 +191,7 @@ function mytn_poz_prijem( $uid ) {
 	global $wpdb;
 	$r   = mytn_poz_moje( $uid );
 	$den = wp_date( 'Y-m-d' );
-	$eur = (int) mytn_poz_nast()['prijem'];
+	$eur = $r ? mytn_poz_denne( $r->poz, $r->plat ) : 0;
 	if ( ! $r || $eur <= 0 || $r->prijem === $den || ! mytn_poz_ma( $r, 'kanc' ) ) {
 		return 0;
 	}
@@ -219,7 +294,7 @@ function mytn_poz_vsetky() {
 	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_poz_tab() . ' WHERE skry = 0 ORDER BY id' ) as $r ) { // phpcs:ignore WordPress.DB
 		$O   = mytn_poz_objekty( $r );
 		$mam = mytn_poz_vozidla( (int) $r->user_id, array_merge( array(), ...array_column( $O, 'v' ) ) );
-		$o[] = array( 'p' => $r->poz, 'n' => $r->nazov, 'm' => mytn_poz_meno( (int) $r->user_id ), 'o' => array_map( fn( $q ) => array( $q['t'], $q['x'], $q['z'], $q['r'], array_values( array_intersect( $q['v'] ?? array(), $mam ) ) ), $O ) );
+		$o[] = array( 'p' => $r->poz, 'n' => $r->nazov, 'm' => mytn_poz_meno( (int) $r->user_id ), 'o' => array_map( fn( $q ) => array( $q['t'], $q['x'], $q['z'], $q['r'], array_values( array_intersect( $q['v'] ?? array(), $mam ) ) ), $O ), 'k' => mytn_poz_kolaj( $O, mytn_poz_miesta()[ $r->poz ] ?? array() ) );
 	}
 	return $o;
 }
@@ -244,7 +319,8 @@ function mytn_poz_zamknute( $uid ) {
 /** Stav obrazovky Môj biznis. */
 function mytn_poz_stav( $uid ) {
 	global $wpdb;
-	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid ) ), 'obs' => $wpdb->get_col( 'SELECT poz FROM ' . mytn_poz_tab() ), 'nast' => mytn_poz_nast(), 'zamok' => mytn_poz_zamknute( $uid ) ); // phpcs:ignore WordPress.DB
+	$R = (array) $wpdb->get_results( 'SELECT poz, user_id FROM ' . mytn_poz_tab() ); // phpcs:ignore WordPress.DB
+	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid ) ), 'obs' => array_column( $R, 'poz' ), 'maj' => (object) array_map( fn( $u ) => mytn_poz_meno( (int) $u ), array_column( $R, 'user_id', 'poz' ) ), 'nast' => mytn_poz_nast(), 'zamok' => mytn_poz_zamknute( $uid ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Suma, ktorú hráč dostane za predaj celého depa. */
@@ -278,7 +354,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 	if ( 'kup' === $a ) {
 		$p = (string) ( $in['poz'] ?? '' );
 		$m = mytn_poz_miesta()[ $p ] ?? null;
-		if ( ! $m || in_array( $m['m'], $n['bez'], true ) ) {
+		if ( ! mytn_poz_vponuke( $p ) ) {
 			return $zle( 'Tento pozemok nie je v ponuke.' );
 		}
 		if ( $r ) {
@@ -287,14 +363,15 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		if ( ! $naz ) {
 			return $zle( 'Napíš slušný názov depa, najviac 28 znakov.', 400 );
 		}
-		if ( (int) ( $in['cena'] ?? 0 ) !== (int) $n['pozemok'] ) {
-			return $zle( 'Pozemok stojí ' . $eur( $n['pozemok'] ) . '. Potvrď kúpu znova.' );
+		$c = mytn_poz_cena( $p );
+		if ( (int) ( $in['cena'] ?? 0 ) !== $c ) {
+			return $zle( 'Pozemok stojí ' . $eur( $c ) . '. Potvrď kúpu znova.' );
 		}
-		if ( mytn_profil( $uid )['peniaze'] < $n['pozemok'] ) {
+		if ( mytn_profil( $uid )['peniaze'] < $c ) {
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
 		$je  = fn() => $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE poz = %s", $p ) ); // phpcs:ignore WordPress.DB
-		$zap = fn() => $wpdb->insert( $t, array( 'poz' => $p, 'user_id' => $uid, 'nazov' => $naz, 'data' => '[]', 'plat' => (int) $n['pozemok'], 'cas' => time() ), array( '%s', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		$zap = fn() => $wpdb->insert( $t, array( 'poz' => $p, 'user_id' => $uid, 'nazov' => $naz, 'data' => '[]', 'plat' => $c, 'cas' => time() ), array( '%s', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 		if ( $je() ) {
 			return $zle( 'Tento pozemok práve kúpil iný hráč, nič sme ti nestrhli. Vyber si iný voľný.' );
 		}
@@ -308,7 +385,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 				return $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
 			}
 		}
-		if ( ! mytn_zaplat( $uid, (int) $n['pozemok'], 'depo', 'Pozemok ' . $m['n'] ) ) {
+		if ( ! mytn_zaplat( $uid, $c, 'depo', 'Pozemok ' . $m['n'] ) ) {
 			$wpdb->delete( $t, array( 'poz' => $p, 'user_id' => $uid ), array( '%s', '%d' ) ); // phpcs:ignore WordPress.DB
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
@@ -325,6 +402,21 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		}
 		$wpdb->update( $t, array( 'nazov' => $naz ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return $ok();
+	}
+
+	if ( 'presun' === $a ) { // depo zo starého pozemku bez prípojky sa presunie zadarmo, zaplatená cena sa nemení
+		$p = (string) ( $in['poz'] ?? '' );
+		if ( empty( mytn_poz_miesta()[ $r->poz ]['star'] ) ) {
+			return $zle( 'Toto depo už stojí na pozemku s prípojkou. Zadarmo sa presúva len zo starého pozemku.' );
+		}
+		if ( ! mytn_poz_vponuke( $p ) ) {
+			return $zle( 'Tento pozemok nie je v ponuke.' );
+		}
+		$O = mytn_poz_zarovnaj( mytn_poz_objekty( $r ), mytn_poz_miesta()[ $p ] );
+		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE poz = %s", $p ) ) && 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET poz = %s, data = %s, rev = rev + 1 WHERE id = %d AND rev = %d", $p, wp_json_encode( $O ), $r->id, $r->rev ) ) ) { // phpcs:ignore WordPress.DB -- jedinečný kľúč poz nepustí dvoch hráčov na jedno miesto
+			return $ok();
+		}
+		return $zle( 'Tento pozemok práve obsadil iný hráč, tvoje depo ostalo na pôvodnom mieste. Vyber si iný voľný.' );
 	}
 
 	if ( 'predaj' === $a ) {
@@ -392,7 +484,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/pozemky', array(
-		array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_poz_rest' ),
+		array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn( $q ) => function_exists( 'mytn_rest_po_jednom' ) ? mytn_rest_po_jednom( $q, 'mytn_poz_rest' ) : mytn_poz_rest( $q ) ),
 		array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'mytn_poz_vsetky' ), // depá v krajine vidia všetci
 	) );
 } );

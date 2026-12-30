@@ -62,7 +62,7 @@ over( 'iná misia sa neráta', null, mytn_korytnica_koniec( 1, 'hzvo1' ) );
 $KUPILI = array();
 over( 'po predaji sa misie zamknú, splnené ostanú', array( array(), 4 ), array( $pon( 1 ), count( mytn_korytnica_splnene( 1 ) ) ) );
 update_option( 'mytn_korytnica_zap', 0 ); $KUPILI = array( 1 );
-over( 'po vypnutí sa nedá hrať', array( array(), false ), array( $pon( 1 ), $zoz( 1 )['hkor1']['ok'] ) );
+over( 'po vypnutí misie aj ich stanice zmiznú', array( array(), array() ), array( $pon( 1 ), $zoz( 1 ) ) );
 passthru( PHP_BINARY . ' ' . escapeshellarg( __FILE__ ) . ' bez-stanic', $k );
 $zle += $k ? 1 : 0;
 echo $chyba ? 'V sieti ešte chýba: ' . implode( ', ', $chyba ) . "\n" : '', $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
