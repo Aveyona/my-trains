@@ -35,10 +35,10 @@ export class Rusnovodic {
   async sync(rv) {
     if (!rv || !this.h.hrac) return; const nove = rv.sp > this.sp, zk = rv.zk > Date.now() && !this.zakaz; this.sp = rv.sp; if (!nove && !zk) return;
     try { await this.api({ akcia: 'stav' }); } catch (e) { this.sp = 0; return; } /* skúsi sa pri ďalšej synchronizácii */
-    if (this.zakaz) { if (this.h.vyhod) this.h.vyhod(); this.otvor(); } else if (nove) this.ohlas();
+    if (this.zakaz) { if (this.h.vyhod) this.h.vyhod(); this.ohlas(); } else if (nove) this.ohlas();
   }
   /** posun: tvrdý náraz do vozňov alebo zarážadla. u = úloha posunu; vráti odpoveď servera, keď je to zavinená nehoda, inak null */
-  async posun(u, kmh) { if (!this.h.hrac || !u || !u.id || u.nehoda) return null; try { const r = await this.api({ akcia: 'posunnehoda', id: u.id, kmh: Math.round(kmh) }); if (!r.vinny) return null; u.nehoda = 1; this.sp = this.tresty.sp || 0; return r; } catch (e) { return null; } }
+  async posun(u, kmh) { if (!this.h.hrac || !u || !u.id || u.nehoda || kmh < 7) return null; try { const r = await this.api({ akcia: 'posunnehoda', id: u.id, kmh: Math.round(kmh) }); if (!r.vinny) return null; u.nehoda = 1; this.sp = this.tresty.sp || 0; return r; } catch (e) { return null; } }
   async api(b) { const r = await this.h.posli(this.url, b); if (r.profil) { this.h.hrac.profil = r.profil; this.h.profil(r.profil); } return r; }
   async otvor() {
     this.el.hidden = false; this.K.innerHTML = '<h2>Preukaz rušňovodiča</h2><p>Načítavam…</p><div class="go"><button type="button" data-x>Zavrieť</button></div>';

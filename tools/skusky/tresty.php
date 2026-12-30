@@ -4,6 +4,7 @@
  * Spustenie z priečinka my-trains: php tools/skusky/tresty.php (treba pdo_sqlite)
  */
 require __DIR__ . '/server-zaklad.php';
+function mytn_server_ohlas() {}
 $teraz = fn() => (int) round( microtime( true ) * 1000 );
 function novy( $eur = 100000, $xp = 5000 ) {
 	global $wpdb, $META, $teraz;
@@ -90,5 +91,17 @@ $pred = $ma();
 for ( $i = 0; $i < 4; $i++ ) { zraz( 'clovek', 0, 0 ); }
 over( 'oprávnenia po páde na úroveň ' . mytn_profil( 1 )['uroven'], $pred, $ma() );
 over( 'medzi nimi rýchlik a diaľkový nákladný', true, ! array_diff( array( 'rychlik', 'dialka' ), $pred ) );
+// vlak podľa grafikonu prevezme automatika tam, kde stojí
+novy();
+$g = mytn_gvd_subor(); $den = ( new DateTimeImmutable( $g['od'] ) )->diff( new DateTimeImmutable( 'today' ) )->days; $now = $teraz(); $si = mytn_stanice_siet();
+for ( $k = 0, $gv = 0; $k < count( $g['tr'] ) && ! $gv; $k++ ) { $t = mytn_gvd( $den * 10000 + $k ); if ( $t ) { foreach ( $t['z'] as $i => $q ) { if ( $i && isset( $t['z'][ $i + 1 ] ) && $q['od'] < $now - 600000 && $q['od'] > $now - 3600000 && $t['z'][ $i + 1 ]['pr'] - $q['od'] > 240000 ) { $gv = $den * 10000 + $k; $zi = $i; break; } } } }
+if ( $gv ) {
+	$a = $si[ $t['z'][ $zi ]['st'] ]; $b = $si[ $t['z'][ $zi + 1 ]['st'] ];
+	$wpdb->query( 'DELETE FROM wp_mytn_hraci' ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $now, 'data' => json_encode( array( 'x' => ( $a[1] + $b[1] ) / 2e7, 'y' => ( $a[2] + $b[2] ) / 2e7, 'v' => 0, 'gvd' => $gv, 'gi' => $zi + 1 ) ) ) );
+	$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'druh' => 'osobak', 'zac' => 1, 'ciel' => 2, 'km' => 20, 'stav' => 'ide', 'gvd' => $gv, 'start' => $now - 60000 ) );
+	$r = zraz( 'auto', 0, 0 ); $n = mytn_gvd( $gv ); $pol = ( $now - $n['z'][ $zi ]['od'] ) / ( $n['z'][ $zi + 1 ]['pr'] - $n['z'][ $zi ]['od'] );
+	over( 'automatika pokračuje z miesta nehody', true, $r['misia'] && $pol > 0.3 && $pol < 0.55 ); echo '  v polovici cesty, poloha ' . round( $pol, 2 ) . "\n";
+	over( 'druhé hlásenie nestrhne znova', true, is_wp_error( rest( array( 'akcia' => 'zrazka', 'co' => 'auto' ) ) ) );
+} else { echo "Vlak na skúšku sa nenašiel\n"; }
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

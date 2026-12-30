@@ -443,7 +443,8 @@ function mytn_rv_zasah( $uid, $kto, $co, $in, $now ) {
 				return $zle( 'Pri zákaze napíš dôvod, hráč ho uvidí.' );
 			}
 			mytn_rv_daj_zakaz( $uid, $kto, $do, $text, $now );
-			// rozbehnutá jazda sa končí hneď
+			// rozbehnutá jazda sa končí hneď, vlak podľa grafikonu vedie ďalej automatika
+			mytn_navrat_prevezmi( $uid, $now );
 			$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 			$wpdb->delete( $wpdb->prefix . 'mytn_hraci', array( 'user_id' => $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 			mytn_spol_koniec( $uid, $now );
