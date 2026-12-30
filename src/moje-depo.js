@@ -33,7 +33,7 @@ export class MojeDepo {
     if (on === app.classList.contains('mt-stavby')) return; if (on) { this.pred = T.find((q) => q.hasAttribute('aria-current')); oz(T.find((q) => q.dataset.m === 'mdepo')); } else oz(this.pred); app.classList.toggle('mt-stavby', on);
   }
   /** otvorí stanicu n na karte Stanice */
-  otvorStanicu(n) { this.tab = 'st'; this.P.chcem = n; return this.otvor(); }
+  otvorStanicu(n) { this.tab = 'st'; this.karty.st.chcem = n; return this.otvor(); }
   async otvor() {
     this.el.hidden = false; this.stranka(true); this.odist = this.istota = 0; this.K.innerHTML = '<h2>Môj biznis</h2><p>Načítavam…</p><div class="go"><button type="button" data-x>Zavrieť</button></div>';
     try { this.prijmi(await this.h.posli(this.h.url, { akcia: 'stav' })); } catch (e) { this.K.innerHTML = `<h2>Môj biznis</h2><p>${this.h.esc(e.message)}</p><div class="go"><button type="button" data-x>Zavrieť</button></div>`; }
