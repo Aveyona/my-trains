@@ -3,9 +3,8 @@
 import { cestaStanic, hm } from './cestovny.js';
 import { druhPultu } from './pult-schema.js';
 import { MH_F as C, kratko } from './mapa-hracov.js';
+import { TRATE } from './trate-zoznam.js';
 
-const BA = 'Bratislava hlavná stanica', ZA = 'Žilina osobná stanica', ZV = 'Zvolen osobná stanica';
-const TRATE = [['Bratislava – Žilina', BA, 'Trnava', 'Leopoldov', 'Trenčín', 'Púchov', ZA], ['Žilina – Košice', ZA, 'Vrútky', 'Liptovský Mikuláš', 'Poprad-Tatry', 'Spišská Nová Ves', 'Kysak', 'Košice'], ['Bratislava – Štúrovo', BA, 'Galanta', 'Nové Zámky', 'Štúrovo'], ['Bratislava – Komárno', BA, 'Dunajská Streda', 'Komárno'], ['Bratislava – Kúty', BA, 'Zohor', 'Kúty'], ['Kúty – Trnava', 'Kúty', 'Jablonica', 'Trnava'], ['Nové Zámky – Zvolen', 'Nové Zámky', 'Šurany', 'Levice', 'Hronská Dúbrava', ZV], ['Zvolen – Košice', ZV, 'Lučenec', 'Fiľakovo', 'Plešivec', 'Rožňava', 'Košice'], ['Zvolen – B. Bystrica – Vrútky', ZV, 'Banská Bystrica', 'Čremošné', 'Vrútky'], ['Zvolen – Kremnica – Vrútky', ZV, 'Hronská Dúbrava', 'Kremnica', 'Vrútky'], ['Banská Bystrica – Margecany', 'Banská Bystrica', 'Brezno', 'Červená Skala', 'Margecany'], ['Leopoldov – Prievidza', 'Leopoldov', 'Zbehy', 'Chynorany', 'Prievidza'], ['Šurany – Zbehy', 'Šurany', 'Nitra', 'Zbehy'], ['Trenčín – Chynorany', 'Trenčín', 'Chynorany'], ['Žilina – Skalité', ZA, 'Čadca', 'Skalité-Serafínov'], ['Kraľovany – Trstená', 'Kraľovany', 'Trstená'], ['Košice – Čierna nad Tisou', 'Košice', 'Michaľany', 'Čierna nad Tisou'], ['Košice – Plaveč', 'Košice', 'Kysak', 'Prešov', 'Plaveč'], ['Prešov – Humenné', 'Prešov', 'Strážske', 'Humenné'], ['Michaľany – Medzilaborce', 'Michaľany', 'Trebišov', 'Humenné', 'Medzilaborce'], ['Poprad – Plaveč', 'Poprad-Tatry', 'Studený Potok', 'Plaveč']];
 const F = 'BarlowT, "Segoe UI", system-ui, sans-serif', HOD = 36e5;
 
 export class GrafTrate {
@@ -19,11 +18,13 @@ export class GrafTrate {
     c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); if (!D.size) mv = 0; D.set(e.pointerId, e.clientX); }); c.addEventListener('pointermove', (e) => { const p = D.get(e.pointerId); if (p === undefined || !this.R) return; const I = [...D].find(([k]) => k !== e.pointerId), dx = e.clientX - p; mv += Math.abs(dx); D.set(e.pointerId, e.clientX); if (I) { mv = 99; return zoom(Math.max(20, Math.abs(p - I[1])) / Math.max(20, Math.abs(e.clientX - I[1])), (e.clientX + I[1]) / 2 - c.getBoundingClientRect().left); } if (mv < 6) return; this.sled = 0; this.t0 -= dx / this.R.gw * this.roz; this.kresli(1); });
     const pusti = (e) => { if (D.delete(e.pointerId) && !D.size && mv < 6 && e.type === 'pointerup') this.klik(e); }; c.addEventListener('pointerup', pusti); c.addEventListener('pointercancel', pusti); c.addEventListener('wheel', (e) => { e.preventDefault(); if (this.R) zoom(e.deltaY > 0 ? 1.18 : 0.85, e.clientX - c.getBoundingClientRect().left); }, { passive: false });
   }
+  /** trať, na ktorej podľa poriadku naozaj niečo jazdí */
+  jeTrat(q) { const i = this.o.st.findIndex((s) => s.name === q[q.length - 1]); return i >= 0 && this.o.graf.d.tr.some((t) => t[5].some((x, k) => k % 3 === 0 && x === i)); }
   get otvoreny() { return !this.el.hidden; }
   zavri() { this.el.hidden = true; }
   /** id = vlak, ktorého trasa bude zvislá os; bez neho ostane posledná trať */
   otvor(id) {
-    const T = id && this.o.graf.vlak(id); this.vl = T ? id : 0; this.el.hidden = false; this.sled = 1; this.roz = (this.o.uzky() ? 1.5 : 3) * HOD; this.sel.innerHTML = `${T ? `<option value="v">Trasa vlaku ${this.o.h.esc(T.cislo)}</option>` : ''}${TRATE.map((q, i) => `<option value="${i}">${q[0]}</option>`).join('')}`; this.nastav(T ? 'v' : '1'); this.kresli(1);
+    const T = id && this.o.graf.vlak(id); this.vl = T ? id : 0; this.el.hidden = false; this.sled = 1; this.roz = (this.o.uzky() ? 1.5 : 3) * HOD; this.sel.innerHTML = `${T ? `<option value="v">Trasa vlaku ${this.o.h.esc(T.cislo)}</option>` : ''}${TRATE.map((q, i) => (this.jeTrat(q) ? `<option value="${i}">${q[0]}</option>` : '')).join('')}`; this.nastav(T ? 'v' : '1'); this.kresli(1);
   }
   /** najkratšia cesta medzi stanicami: [[stanica, metre od začiatku], …] */
   cesta(a, b) {

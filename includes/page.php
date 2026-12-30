@@ -48,6 +48,10 @@ add_action( 'wp_loaded', function () {
 			mytn_render();
 			exit;
 		}
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/grafikony' === untrailingslashit( $path ) ) {
+			mytn_grafikony_render();
+			exit;
+		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/editor' === untrailingslashit( $path ) ) {
 			mytn_editor_render();
 			exit;
@@ -62,6 +66,10 @@ add_action( 'wp_loaded', function () {
 	}
 	if ( mytn_hosts()[0] !== $host && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // alias vedie na hlavnú adresu hry
 		wp_redirect( 'https://' . mytn_hosts()[0] . $path, 301 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
+		exit;
+	}
+	if ( '/grafikony' === untrailingslashit( $path ) ) {
+		mytn_grafikony_render();
 		exit;
 	}
 	if ( '/editor' === untrailingslashit( $path ) ) {
