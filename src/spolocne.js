@@ -33,6 +33,7 @@ export class Spolocne {
     else if (m.typ === 'spolkoniec') { this.d = null; toast(`<b>${esc(kto)}</b> ukončil spoločnú jazdu.`); }
     else if (m.typ === 'spolodchod') { this.ok = m.ciel; snd.radio(0.6); }
     else if (m.typ === 'spolvozne') toast(`<b>${esc(kto)}</b> si vzal tvoje vozne: ${esc(m.text)}.`);
+    else if (m.typ === 'spolnic') toast('<b>Misia sa nezapísala.</b> Neurobil si v nej ani jednu úlohu. Môžete ju ísť hneď znova.', 'bad');
     else if (m.typ === 'spolodmena') { snd.beep(990, 0.3); toast(`Spoločná misia je splnená, tvoja odmena: <b>${esc(m.text)}</b>.`); }
     this.kresli(); return true;
   }
