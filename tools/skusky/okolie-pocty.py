@@ -4,7 +4,7 @@ import sys,os;T=os.path.dirname(os.path.abspath(__file__));src=open(T+'/hra.py')
 __file__=T+"/x.py"
 ST=sys.argv[2];HR=float(sys.argv[3]);DD=int(sys.argv[4])
 src+='''
-    pg.add_init_script("localStorage.setItem('mytn_detaily',JSON.stringify('full'));localStorage.setItem('mytn_noc','1');localStorage.setItem('mytn_pocasie',JSON.stringify({rok:'leto',typ:'jasno'}))");pg.goto('http://127.0.0.1:'+sys.argv[1]+'/e.html');pg.wait_for_function('window.MYTN&&MYTN.S.ready',timeout=150000);t0=time.time()
+    pg.add_init_script("document.hasFocus=()=>false;localStorage.setItem('mytn_detaily',JSON.stringify('full'));localStorage.setItem('mytn_noc','1');localStorage.setItem('mytn_pocasie',JSON.stringify({rok:'leto',typ:'jasno'}))");pg.goto('http://127.0.0.1:'+sys.argv[1]+'/e.html');pg.wait_for_function('window.MYTN&&MYTN.S.ready',timeout=150000);t0=time.time()
     pg.evaluate("()=>MYTN.go()");time.sleep(4)
     pg.evaluate("async([n,h])=>{const M=MYTN,si=M.net.stations.findIndex(s=>s.name===n);await M.goTo(si,true);M.S.run=true;M.setHour(h);return 'ok'}",[ST,HR])
     for k in range(DD):

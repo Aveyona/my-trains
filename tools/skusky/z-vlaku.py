@@ -5,7 +5,7 @@ import os;T=os.path.dirname(os.path.abspath(__file__));src=open(T+'/hra.py').rea
 ROK=os.environ.get('ROK','leto');POC=os.environ.get('POC','jasno');ST=sys.argv[2].split('|');KV=os.environ.get('KVALITA','full')
 src+='''
     import base64
-    pg.add_init_script("localStorage.setItem('mytn_detaily',JSON.stringify('"+KV+"'));localStorage.setItem('mytn_noc','1');localStorage.setItem('mytn_pocasie',JSON.stringify({rok:'"+ROK+"',typ:'"+POC+"'}))");pg.goto('http://127.0.0.1:'+sys.argv[1]+'/e.html');pg.wait_for_function('window.MYTN&&MYTN.S.ready',timeout=150000);t0=time.time()
+    pg.add_init_script("document.hasFocus=()=>false;localStorage.setItem('mytn_detaily',JSON.stringify('"+KV+"'));localStorage.setItem('mytn_noc','1');localStorage.setItem('mytn_pocasie',JSON.stringify({rok:'"+ROK+"',typ:'"+POC+"'}))");pg.goto('http://127.0.0.1:'+sys.argv[1]+'/e.html');pg.wait_for_function('window.MYTN&&MYTN.S.ready',timeout=150000);t0=time.time()
     pg.evaluate("()=>MYTN.go()");time.sleep(5)
     for q in ST:
         n,v,ms,hs=q.split(':');D=0
