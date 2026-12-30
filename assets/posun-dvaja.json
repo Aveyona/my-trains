@@ -1,0 +1,418 @@
+{
+ "Ružomberok": {
+  "n": "Drevo pre papiereň",
+  "eur": 6000,
+  "xp": 600,
+  "t": "Plné vozne s drevom odovzdaj papierni a prázdne priprav na odchod.",
+  "S": [
+   {
+    "e": 14620,
+    "voz": [
+     "SNP",
+     "SNP",
+     "SNP"
+    ]
+   },
+   {
+    "e": 14595,
+    "voz": [
+     "SPS",
+     "SPS"
+    ],
+    "p": 1
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 14620,
+    "n": 3,
+    "t": "Vezmi plné vozne s drevom"
+   },
+   {
+    "a": "odstav",
+    "e": 14588,
+    "n": 3,
+    "t": "Odovzdaj ich papierni"
+   },
+   {
+    "a": "vezmi",
+    "e": 14595,
+    "n": 2,
+    "t": "Vezmi prázdne vozne"
+   },
+   {
+    "a": "odstav",
+    "e": 14620,
+    "n": 2,
+    "t": "Priprav ich na odchod"
+   }
+  ]
+ },
+ "Varín": {
+  "n": "Nové autá v poradí",
+  "eur": 8000,
+  "xp": 800,
+  "t": "Vozne s novými autami zoraď presne podľa zoznamu.",
+  "S": [
+   {
+    "e": 11733,
+    "voz": [
+     "LAD",
+     "HAD"
+    ]
+   },
+   {
+    "e": 11741,
+    "voz": [
+     "HBB"
+    ]
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 11733,
+    "n": 2,
+    "t": "Vezmi prvé dva vozne s autami"
+   },
+   {
+    "a": "odstav",
+    "e": 11734,
+    "n": 1,
+    "t": "Vozeň číslo 3 odlož nabok"
+   },
+   {
+    "a": "vezmi",
+    "e": 11741,
+    "n": 1,
+    "t": "Pripoj vozeň číslo 2"
+   },
+   {
+    "a": "vezmi",
+    "e": 11734,
+    "n": 1,
+    "t": "Pripoj vozeň číslo 3"
+   },
+   {
+    "a": "odstav",
+    "e": 11736,
+    "n": 3,
+    "t": "Zoradený vlak 1, 2, 3 odstav na odchod"
+   }
+  ]
+ },
+ "Podbrezová": {
+  "n": "Šrot do železiarní",
+  "eur": 10000,
+  "xp": 1000,
+  "t": "Na krátkych koľajach vymeň vozne so šrotom.",
+  "S": [
+   {
+    "e": 15228,
+    "voz": [
+     "EAS",
+     "EAS"
+    ]
+   },
+   {
+    "e": 15234,
+    "voz": [
+     "EAN",
+     "EAN"
+    ],
+    "p": 1
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 15234,
+    "n": 2,
+    "t": "Vezmi vyložené vozne zo železiarní"
+   },
+   {
+    "a": "odstav",
+    "e": 15233,
+    "n": 2,
+    "t": "Odlož ich nabok"
+   },
+   {
+    "a": "vezmi",
+    "e": 15228,
+    "n": 2,
+    "t": "Vezmi plné vozne so šrotom"
+   },
+   {
+    "a": "odstav",
+    "e": 15234,
+    "n": 2,
+    "t": "Odovzdaj ich železiarňam"
+   },
+   {
+    "a": "vezmi",
+    "e": 15233,
+    "n": 2,
+    "t": "Vezmi vyložené vozne"
+   },
+   {
+    "a": "odstav",
+    "e": 15228,
+    "n": 2,
+    "t": "Priprav ich na odchod"
+   }
+  ]
+ },
+ "Haniska pri Košiciach": {
+  "n": "Kontajnery na čas",
+  "eur": 13000,
+  "xp": 1300,
+  "t": "Prelož kontajnerové vozne medzi dvoma vlakmi a včas uvoľni koľaj.",
+  "S": [
+   {
+    "e": 21385,
+    "voz": [
+     "SGS",
+     "SGS",
+     "RES"
+    ]
+   },
+   {
+    "e": 21401,
+    "voz": [
+     "SGS",
+     "SGS"
+    ]
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 21385,
+    "n": 3,
+    "t": "Vezmi vozne prvého vlaku"
+   },
+   {
+    "a": "odstav",
+    "e": 21446,
+    "n": 1,
+    "do": 1200,
+    "t": "Odlož posledný vozeň, koľaj musí byť včas voľná"
+   },
+   {
+    "a": "vezmi",
+    "e": 21401,
+    "n": 2,
+    "t": "Pripoj kontajnery druhého vlaku"
+   },
+   {
+    "a": "odstav",
+    "e": 21445,
+    "n": 4,
+    "t": "Štyri kontajnerové vozne odstav spolu"
+   },
+   {
+    "a": "vezmi",
+    "e": 21446,
+    "n": 1,
+    "t": "Vezmi odložený vozeň"
+   },
+   {
+    "a": "odstav",
+    "e": 21352,
+    "n": 1,
+    "t": "Odstav ho k vykládke"
+   }
+  ]
+ },
+ "Vrútky nákladná stanica": {
+  "n": "Tri vlaky z jedného",
+  "eur": 16000,
+  "xp": 1600,
+  "t": "Deväť vozňov roztrieď do troch vlakov.",
+  "S": [
+   {
+    "e": 12560,
+    "voz": [
+     "EAN",
+     "EAN",
+     "GBQ",
+     "TDS",
+     "TDS"
+    ]
+   },
+   {
+    "e": 12455,
+    "voz": [
+     "EAN"
+    ]
+   },
+   {
+    "e": 12444,
+    "voz": [
+     "GBQ",
+     "GBQ"
+    ]
+   },
+   {
+    "e": 12538,
+    "voz": [
+     "TDS"
+    ]
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 12560,
+    "n": 5,
+    "t": "Vezmi päť zmiešaných vozňov"
+   },
+   {
+    "a": "odstav",
+    "e": 12470,
+    "n": 2,
+    "t": "Odstav dva výsypné vozne"
+   },
+   {
+    "a": "odstav",
+    "e": 12464,
+    "n": 1,
+    "t": "Odstav krytý vozeň"
+   },
+   {
+    "a": "vezmi",
+    "e": 12455,
+    "n": 1,
+    "t": "Pripoj tretí otvorený vozeň"
+   },
+   {
+    "a": "odstav",
+    "e": 12555,
+    "n": 3,
+    "t": "Prvý vlak je hotový, odstav ho"
+   },
+   {
+    "a": "vezmi",
+    "e": 12444,
+    "n": 2,
+    "t": "Vezmi dva kryté vozne"
+   },
+   {
+    "a": "vezmi",
+    "e": 12464,
+    "n": 1,
+    "t": "Pripoj tretí krytý vozeň"
+   },
+   {
+    "a": "odstav",
+    "e": 12458,
+    "n": 3,
+    "t": "Druhý vlak je hotový, odstav ho"
+   },
+   {
+    "a": "vezmi",
+    "e": 12538,
+    "n": 1,
+    "t": "Vezmi výsypný vozeň"
+   },
+   {
+    "a": "vezmi",
+    "e": 12470,
+    "n": 2,
+    "t": "Pripoj ďalšie dva výsypné vozne"
+   },
+   {
+    "a": "odstav",
+    "e": 12515,
+    "n": 3,
+    "t": "Tretí vlak je hotový, odstav ho"
+   }
+  ]
+ },
+ "Čierna nad Tisou": {
+  "n": "Veľké prekladisko",
+  "eur": 25000,
+  "xp": 2500,
+  "t": "Dvanásť vozňov poskladaj do dvoch súprav.",
+  "S": [
+   {
+    "e": 24250,
+    "voz": [
+     "EAN",
+     "EAN",
+     "EAN",
+     "ZAC",
+     "ZAC",
+     "ZAC"
+    ]
+   },
+   {
+    "e": 24342,
+    "voz": [
+     "EAN",
+     "EAN",
+     "EAN",
+     "GBQ"
+    ]
+   },
+   {
+    "e": 24235,
+    "voz": [
+     "ZAC",
+     "ZAC"
+    ]
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 24250,
+    "n": 6,
+    "t": "Vezmi šesť vozňov z prekladiska"
+   },
+   {
+    "a": "odstav",
+    "e": 24350,
+    "n": 3,
+    "t": "Odstav tri cisterny"
+   },
+   {
+    "a": "vezmi",
+    "e": 24342,
+    "n": 4,
+    "t": "Pripoj vozne s rudou"
+   },
+   {
+    "a": "odstav",
+    "e": 24389,
+    "n": 1,
+    "t": "Poškodený vozeň odstav na opravu"
+   },
+   {
+    "a": "odstav",
+    "e": 24431,
+    "n": 6,
+    "t": "Prvá súprava je hotová, odstav ju"
+   },
+   {
+    "a": "vezmi",
+    "e": 24235,
+    "n": 2,
+    "t": "Vezmi dve cisterny"
+   },
+   {
+    "a": "vezmi",
+    "e": 24350,
+    "n": 3,
+    "t": "Pripoj ďalšie tri cisterny"
+   },
+   {
+    "a": "odstav",
+    "e": 24187,
+    "n": 5,
+    "t": "Druhá súprava je hotová, odstav ju"
+   }
+  ]
+ }
+}

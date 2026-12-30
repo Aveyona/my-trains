@@ -1,0 +1,2 @@
+# súhrn sledovania
+F=$1; echo "požiadaviek $(wc -l <$F), iné než 200: $(awk '$3!=200' $F | wc -l), nad 3 s: $(awk '$3==200 && $4>3000' $F | wc -l)"; awk '$3!=200 || $4>3000 || /CHYBA/' $F | head -40; echo "nová verzia prvýkrát: $(grep -m1 "$2" $F)"; for n in str ver trains.js hudba.js; do echo "$n medián $(awk -v n=$n '$2==n{print $4}' $F | sort -n | awk '{a[NR]=$1}END{print a[int((NR+1)/2)], "najviac", a[NR]}') ms"; done

@@ -18,8 +18,8 @@ foreach ( $K as $k => $c ) { foreach ( $c['o'] as $q ) { if ( ! $q[2] || 4 !== c
 ok( 'učivo je úplné', array(), $zla );
 ok( 'štyri lekcie, dosť otázok', array( 4, true ), array( count( $K ), array_sum( array_map( fn( $c ) => count( $c['o'] ), $K ) ) >= 20 ) );
 ok( 'na začiatku oprávnenie nie je', array( false, false, false ), array( mytn_sprievodca_ma( 1 ), mytn_sprievodca_ma( 0 ), mytn_vycvik_profil( 1 )['spr'] ) );
-ok( 'test bez lekcií nejde', 'Najprv prečítaj všetky lekcie.', s( array( 'akcia' => 'test', 'k' => 'pis' ) ) );
-ok( 'kolok bez lekcií nejde', 'Najprv prečítaj všetky lekcie.', s( array( 'akcia' => 'kolok', 'suma' => 20 ) ) );
+ok( 'test bez kolku nejde ani bez lekcií', 'Najprv zaplať kolok za skúšku.', s( array( 'akcia' => 'test', 'k' => 'pis' ) ) );
+ok( 'kolok bez peňazí nejde', true, str_starts_with( s( array( 'akcia' => 'kolok', 'suma' => 20 ) ), 'Na kolok potrebuješ' ) );
 ok( 'iné skúšky kurz nemá', array( 'Taký test nie je.', 'Taký test nie je.', 'Taký test nie je.' ), array( s( array( 'akcia' => 'test', 'k' => 'pult' ) ), s( array( 'akcia' => 'test', 'k' => 'ust' ) ), s( array( 'akcia' => 'test', 'k' => 'dvere' ) ) ) );
 mytn_vycvik_uloz( 1, array( 'c' => array_map( fn( $c ) => count( $c['c'] ), $K ) ) + mytn_vycvik( 1, 's' ) );
 ok( 'test bez kolku nejde', true, is_string( s( array( 'akcia' => 'test', 'k' => 'pis' ) ) ) );
