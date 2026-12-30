@@ -93,7 +93,7 @@ function mytn_spolujazdci( $uid ) {
 /** Hráč začal jazdiť online: vedia to tí, ktorí si ho pridali, najviac raz za 3 hodiny. */
 function mytn_push_zacal( $uid ) {
 	global $wpdb;
-	if ( get_transient( 'mytn_zacal_' . $uid ) ) {
+	if ( get_transient( 'mytn_zacal_' . $uid ) || in_array( (int) $uid, mytn_testeri(), true ) ) {
 		return;
 	}
 	set_transient( 'mytn_zacal_' . $uid, 1, 3 * HOUR_IN_SECONDS );
