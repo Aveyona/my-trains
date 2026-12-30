@@ -115,10 +115,11 @@ export class Semafory {
 // ---- pouličné lampy
 const LM = new THREE.PointsMaterial({ map: ZIARA, color: 0xffc983, size: 6, ...add({}) }); LM.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize=max(gl_PointSize,7.0);\n#include <logdepthbuf_vertex>'); };
 const KM = new THREE.MeshBasicMaterial(add({ map: ZIARA, color: 0xffb765, opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+LM.userData.spaj = KM.userData.spaj = 1; // lampy zo všetkých štvorcov kreslí src/baliky.js naraz: svetlo sa len pripočítava, na poradí nezáleží
 /** lampy štvorca krajiny: Q = [[x, y hlavy, z, [výšky zeme v štyroch rohoch]]] v miestnych súradniciach */
 export function lampy(Q) {
   const G = new THREE.Group(), a = new Float32Array(Q.length * 3), p = [], u = [], ix = [], R = 9; Q.forEach(([x, y, z, h], i) => { a.set([x, y, z], i * 3); const b = p.length / 3; if (Array.isArray(h[0])) p.push(...h[0], ...h[1], ...h[2], ...h[3]); else p.push(x - R, h[0] + 0.14, z - R, x + R, h[1] + 0.14, z - R, x + R, h[2] + 0.14, z + R, x - R, h[3] + 0.14, z + R); u.push(0, 0, 1, 0, 1, 1, 0, 1); ix.push(b, b + 2, b + 1, b, b + 3, b + 2); });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const k = new THREE.BufferGeometry(); k.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); k.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); k.setIndex(ix); const m = new THREE.Mesh(k, KM); m.renderOrder = 1; G.add(new THREE.Points(g, LM), m); return G;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const k = new THREE.BufferGeometry(); k.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); k.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); k.setIndex(ix); const m = new THREE.Mesh(k, KM); m.renderOrder = 1; G.add(new THREE.Points(g, LM), m); G.userData.lampy = 1; return G;
 }
 export function lampyNoc(n) { const on = n > 0.35; LM.visible = KM.visible = on; LM.opacity = Math.min(1, n * 1.1); KM.opacity = n * 0.95; }
 /** podiel rozsvietených okien podľa hodiny */
