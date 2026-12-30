@@ -33,6 +33,7 @@ require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráč
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
 require_once MYTN_DIR . 'includes/restart.php'; // reštart misie za polovicu ceny odomknutia
 require_once MYTN_DIR . 'includes/banka.php'; // pôžičky od banky
+require_once MYTN_DIR . 'includes/obchod.php'; // obchodovanie medzi hráčmi a posielanie eur
 require_once MYTN_DIR . 'includes/biznis.php'; // prehľad majetku hráča
 require_once MYTN_DIR . 'includes/bohati.php'; // rebríček najbohatších hráčov
 require_once MYTN_DIR . 'includes/online.php';
@@ -110,6 +111,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-chyby.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
 	require_once MYTN_DIR . 'includes/admin-banka.php';
+	require_once MYTN_DIR . 'includes/admin-obchod.php';
 	require_once MYTN_DIR . 'includes/admin-vlastnictvo.php';
 	require_once MYTN_DIR . 'includes/admin-rusnovodici.php';
 	require_once MYTN_DIR . 'includes/admin-misie-zoznam.php'; // misie podľa staníc

@@ -1,5 +1,5 @@
 // Vlastné depo hráča: obrazovka Môj biznis (kúpa, pridanie objektov, ťahanie, stavba, vozidlá, náhľad v 3D) a pohľad na depo v krajine. Server je napodobnený.
-// node tools/skusky/moje-depo.mjs /tmp/md [LEN=bunker|obrazovka|hra|mapa|stanice|sypky|silo|banka] [POZ=TT1]; treba zostavenú hru a balík playwright, CHROME = cesta k prehliadaču. Serverová časť: php tools/skusky/pozemky.php
+// node tools/skusky/moje-depo.mjs /tmp/md [LEN=bunker|obrazovka|hra|mapa|stanice|sypky|silo|banka|hraci|obchod] [POZ=TT1]; treba zostavenú hru a balík playwright, CHROME = cesta k prehliadaču. Serverová časť: php tools/skusky/pozemky.php
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -32,6 +32,7 @@ const srv = http.createServer(async (q, o) => {
   if (u === '/x/bane') { o.setHeader('Content-Type', 'application/json'); return o.end(LEN === 'sypky' ? '{"bane":[{"id":"kremnica","n":"Baňa Zlatá žila","st":"Kremnica","cena":1500000,"m":""}],"zap":1}' : '{"bane":[],"zap":0}'); }
   if (u === '/x/priemysel') { let t = ''; for await (const c of q) t += c; o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(priemysel(JSON.parse(t)))); }
   if (u === '/x/bohati') { o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(bohati())); }
+  if (u === '/x/obchod') { let t = ''; for await (const c of q) t += c; const { odpoved } = await import('./moje-depo-obchod.mjs'), r = odpoved(JSON.parse(t), { eur: (n) => (n === undefined ? eur : (eur = n)), prof }); o.setHeader('Content-Type', 'application/json'); if (r.chyba) o.statusCode = 409; return o.end(JSON.stringify(r.chyba ? { message: r.chyba } : r)); }
   if (u === '/x/banka') { let t = ''; for await (const c of q) t += c; o.setHeader('Content-Type', 'application/json'); return o.end(JSON.stringify(banka(JSON.parse(t)))); }
   if (u === '/x/podiely') { o.setHeader('Content-Type', 'application/json'); if (q.method === 'GET') return o.end(JSON.stringify(pod[0])); let t = ''; for await (const c of q) t += c; return o.end(JSON.stringify(podiely(JSON.parse(t)))); }
   if (u === '/x/biznis' && !q.headers['x-wp-nonce']) { o.statusCode = 401; return o.end('{}'); } // ako WordPress: bez kľúča hráča nepozná
@@ -50,6 +51,7 @@ const obr = (n) => g.screenshot({ path: `${kam}-${n}.jpg`, quality: 85, type: 'j
 await g.evaluate(() => { window.requestAnimationFrame = () => 0; document.querySelectorAll('.mt-nac,.mt-load').forEach((e) => { e.hidden = true; }); document.querySelector('nav [data-m=mdepo]').click(); }); over('položka v menu', true, /^(Môj biznis|Moje stavby)$/.test(await g.evaluate(() => document.querySelector('nav [data-m=mdepo]').textContent))); await g.waitForSelector('.mt-md .bz, .mt-md .zle');
 if (LEN === 'mapa') { const { mapa } = await import('./moje-depo-mapa.mjs'); await mapa({ vypadok, g, obr, kl, over, eur: () => eur, cenaP: (n) => pod[0].find((q) => q.n === n).c }); console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length || zle.length ? 1 : 0); }
 if (LEN === 'hraci') { const { hraci: skus } = await import('./moje-depo-hraci.mjs'); await skus({ g, obr, kl, over }); console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length || zle.length ? 1 : 0); }
+if (LEN === 'obchod') { const { obchod: skus } = await import('./moje-depo-obchod.mjs'); await skus({ g, obr, kl, over, eur: () => eur }); console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length || zle.length ? 1 : 0); }
 if (LEN === 'banka') { const { banka: skus } = await import('./moje-depo-banka.mjs'); await skus({ g, obr, kl, over, eur: (n) => (n === undefined ? eur : (eur = n)), dlh: (z) => Object.assign(dlhB, z) }); console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length || zle.length ? 1 : 0); }
 await kl('tab', 'depo'); await g.waitForSelector('.mt-md .md-p');
 if (LEN === 'stanice') {
