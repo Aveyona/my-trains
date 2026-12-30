@@ -1,8 +1,7 @@
 <?php
 /** Karčiho misie na kóde servera: podiel v stanici, poradie, úlohy Domina, delenie odmeny a elektráreň obom len raz. php tools/skusky/karci.php, pár sekúnd. */
 require __DIR__ . '/server-zaklad.php';
-$PODIEL = array(); $DAR = array();
-function mytn_podiel_ma( $u, $s ) { return 'Čierny Balog' === $s && in_array( $u, $GLOBALS['PODIEL'], true ); }
+$DAR = array();
 function mytn_elektraren_daruj( $u ) { if ( in_array( $u, $GLOBALS['DAR'], true ) ) { return false; } $GLOBALS['DAR'][] = $u; return true; }
 foreach ( array( 'spravy' => 'id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT, text TEXT, ciel INT, cas INT', 'hraci' => 'user_id INTEGER PRIMARY KEY, data TEXT, cas INT, rezim TEXT' ) as $t => $s ) { $wpdb->query( "CREATE TABLE IF NOT EXISTS wp_mytn_$t ($s)" ); }
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
@@ -17,7 +16,7 @@ $chyba = fn( $r ) => is_wp_error( $r ) ? $r->get_error_message() : '';
 $ponuka = fn() => array_column( mytn_misie_cfg()['hlavne'], 'id' );
 over( 'bez podielu sa neponúkajú', array(), $ponuka() );
 over( 'bez podielu sa nedajú prijať', 'Karčiho misie sa odomknú kúpou podielu v stanici Čierny Balog.', $chyba( $prijmi( 'hkarci1' ) ) );
-$PODIEL = array( 1 );
+$wpdb->query( "INSERT INTO wp_mytn_pod_vstupy (st, user_id, cas, hral) VALUES ('Čierny Balog', 1, 1, 0)" );
 over( 's podielom je v ponuke prvá', array( 'hkarci1' ), $ponuka() );
 over( 'druhá až po prvej', 'Najprv splň predchádzajúcu Karčiho misiu.', $chyba( $prijmi( 'hkarci2' ) ) );
 $n = $ms(); $d = array( 'vodic' => 1, 'rola' => 'domino', 'od' => $n, 'cis' => 5, 'st' => array(), 'voz' => 0 );
@@ -40,6 +39,7 @@ foreach ( MYTN_KARCI as $j => $k ) {
 }
 over( 'elektráreň dostal Karči aj Domino', array( 1, 2 ), ( function () { sort( $GLOBALS['DAR'] ); return $GLOBALS['DAR']; } )() );
 over( 'pri opakovaní už nie', 0, mytn_karci_hotova( 1, 'hkarci4', $ms() )['dar'] );
+over( 'stanica dostane prvú misiu nového hráča', 1, (int) $wpdb->get_var( 'SELECT hral > 0 FROM wp_mytn_pod_vstupy WHERE user_id = 1' ) );
 over( 'iná misia sa neráta', null, mytn_karci_hotova( 1, 'hlavina', $ms() ) );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

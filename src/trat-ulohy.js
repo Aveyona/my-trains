@@ -6,6 +6,7 @@ import { Clen, POZY } from './clen.js';
 import { Praca } from './praca.js';
 import { textMat } from './world.js';
 import { prilba } from './cata-trat.js';
+import { FARBY } from './zver.js';
 import { CATA_SAMA, CATA_DO } from './chyby.js';
 
 /** rýchlosti v km/h, dĺžka pomalej jazdy v metroch, sekundy pílenia a zastavovania áut */
@@ -119,7 +120,7 @@ export class TratUlohy {
   }
   // ------------------------------------------------------------ medveď na koľaji: kráča pred vlakom, zatrúbenie ho odplaší, nikdy sa mu nič nestane
   z_medved() { for (let r = this.brzdna + 100; r < this.brzdna + 1500; r += 60) { const b = this.bod(r), c = b && this.bod(r + MEDVED); if (!b) return null; if (c && c.e === b.e && this.volne(b, 350)) return { ...b, d: r, w: 0, f: 0, M: null }; } return null; }
-  s_medved(s) { s.M = { k: 'medved', d: 'medved', i: 0, h: 7, s: 0.4, n: 0.4, p: 0, m: 1, par: 0, c1: 0x5a4030, c2: 0x7a5a40, f: 0, w: 1, hl: 0.1, b: 0, g: 0, t: 0, sf: 0, sb: 0, st: 0, o: 0 }; }
+  s_medved(s) { s.M = { k: 'medved', d: 'medved', i: 0, h: 7, s: 0.4, n: 0.4, p: 0, m: 1, par: 0, c1: FARBY.medved[0][0], c2: FARBY.medved[0][1], f: 0, w: 1, hl: 0.1, b: 0, g: 0, t: 0, sf: 0, sb: 0, st: 0, o: 0 }; }
   /** poloha: w metrov po koľaji od začiatku, o metrov do strany */
   medvedPoz(s, dt, vp) {
     const M = s.M, { net, zver, ces } = this.h; if (!M) return; const a = net.at(s.e, s.s + s.sm * s.w, {}), x = a.x - a.tz * M.o * (s.bok || 1), z = a.z + a.tx * M.o * (s.bok || 1), y = net.y(s.e, s.s + s.sm * s.w), dx = M.x === undefined ? a.tx * s.sm : x - M.x, dz = M.x === undefined ? a.tz * s.sm : z - M.z;

@@ -2,7 +2,7 @@
 /** Spoločný základ skúšok servera: napodobnený WordPress, databáza v pamäti a funkcie over() a rest(). Samostatne sa nespúšťa. */
 error_reporting( E_ALL & ~E_DEPRECATED );
 define( 'ABSPATH', sys_get_temp_dir() . '/mytn-skuska/' );
-define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' );
+defined( 'MYTN_DIR' ) || define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' );
 define( 'MYTN_URL', 'https://example.com/' );
 define( 'MYTN_VERSION', 'skuska' );
 define( 'HOUR_IN_SECONDS', 3600 );
@@ -66,7 +66,7 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky sprievodca dvaja karci' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja karci' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {
