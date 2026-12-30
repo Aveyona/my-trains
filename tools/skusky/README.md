@@ -231,3 +231,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `brzdy-zvuk.cjs priečinok [koreň hry]`: zastavenie a odbrzdenie vlaku so starými, novými a nákladnými vozňami, vypíše hlasitosť a počet syknutí. Druhý údaj umožní porovnať inú kópiu hry.
 - `okolie-zvuk.cjs priečinok [scéna …]`: ukážky ozveny húkačky (rovina, údolie, mesto), zvukov stanice a noci, vypíše oneskorenie a silu odrazov.
 - `depo-kupa.mjs`: animácia po kúpe vozidla v depe (príchod, nápis, preskočenie, mobil). `node tools/skusky/depo-kupa.mjs [priečinok na snímky]`, asi minúta.
+- `kupa-zvuk.cjs priečinok [rad alebo vozen …]`: zvuk po kúpe vozidla v hale depa.

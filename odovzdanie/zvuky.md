@@ -150,3 +150,7 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - `src/nocne-zvuky.js`: sova lesná, slávik a žaby na jar, psy v dedine, vzdialený vlak, hukot mesta. Podľa freesound 63220, 454842, 97603, 188619 a 519272.
 - Všetko sa počíta, nahrávky v hre nie sú. Tri moduly spúšťa `krok` v `src/ruch.js`.
 - Odhad: sila odrazov, ktoré stanice majú klapkovú tabuľu (všetky so štyrmi a viac nástupišťami), ako často sa zvuky ozvú.
+
+## Zvuk po kúpe vozidla (src/kupa-zvuk.js, majiteľ schválil)
+- Depo volá `snd.kupa({ rad, rusen, dojazd, spolu })` na začiatku animácie a `snd.kupaStop()` pri preskočení. Zvuk hrá `depo()` v `src/ruch.js` s ozvenou haly.
+- Zvonkohra je v tónine húkačky daného radu. Celý zvuk je vymyslený, nie podľa nahrávky, len húkačka je tá z hry.
