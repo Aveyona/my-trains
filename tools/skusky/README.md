@@ -7,6 +7,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `posunute.mjs "stanica:hrana,hrana"`: prejde zadané hrany oboma smermi a vypíše skok, zlom a podiel trate s trolejou; s `KOREN` porovná staršiu kópiu hry. Asi 20 sekúnd na hranu.
 - `pocasie.mjs dazd|slnko|burina "Stanica" /tmp/obr`: obrázky dažďa, východu a západu slnka alebo buriny pri koľajach. Asi minúta na druh; `HOD=5,20.3` vyberie hodiny.
 - `web.mjs [verzia] [priečinok]`: skutočný web bez prihlásenia: verzia, chyby, odmietnuté súbory, menu a formulár prihlásenia. Asi 20 sekúnd, nespúšťať častejšie ako raz za 5 minút.
+- `lietadla.mjs [dlaždice výšok]` a `lietadla.php`: malé lietadlá podľa plánu (rovnaké u každého hráča, odstup od terénu), plynulosť skutočných a serverová časť, pár sekúnd. `lietadla-obr.mjs /tmp/obr`: obrázky modelov, stopy a nočných svetiel, `LEN=model,noc` vyberie časť. Údaje letísk a výšok robí `tools/lietadla-udaje.py`.
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `vysky-popri-trati.py výstup.json šírka,dĺžka …`: či stožiare, návestidlá a značky nevisia nad terénom (10 až 20 s na miesto).
 - `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
@@ -31,6 +32,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `uzke.py`: úzkorozchodné trate v Tatrách na skutočnej mape, tri obrázky z každého zadaného miesta.
+- `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky jednotku 425 a naopak, krátka jazda z Popradu do hôr.
 - `budovy.py`: výška a farby postavených domov, porovnaním pred zmenou a po nej ukáže, ktoré domy sa zmenili.
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
 - `cesty.py`: sklon všetkých ciest po 4 m, porovnaním pred zmenou a po nej ukáže, kde schod na ceste zmizol alebo pribudol.
@@ -72,7 +74,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `kamera-tunel.mjs`: vlak prejde tunelom, meria sa poloha vonkajšej kamery (v klenbe, nad terénom, bez skokov). `node tools/skusky/kamera-tunel.mjs /tmp/obr Čremošné vonku` (alebo `trat`, `spredu`), do dvoch minút, ďalší údaj sú metre od portálu pre obrázky.
 - `caty.mjs /tmp/obr [zima|leto] [druh,druh] [stanica]`: pracovné čaty pri trati, každý druh postaví na skutočné miesto, odfotí a overí, že do 9 s všetci ustúpia z koľaje.
 - `vzad.mjs`: tlačidlo Vzad v prehliadači, podstránky menu, karta, mapa, depo, jazda a otázka na ukončenie, na počítači aj telefóne. `node tools/skusky/vzad.mjs /tmp/obr`, do dvoch minút.
-- `statistika.mjs`: obrázky stránky Štatistika, záložky na karte a trojice v hlavnom menu s vymyslenými hráčmi. `node tools/skusky/statistika.mjs /tmp/obr`, do dvoch minút; `HRA=0` len stránka správcu.
+- `statistika.mjs`: obrázky stránky Štatistika, záložiek Štatistika a Kariéra na karte a trojice v hlavnom menu s vymyslenými hráčmi. `node tools/skusky/statistika.mjs /tmp/obr`, do dvoch minút; `HRA=0` len stránka správcu.
 - `nova-verzia.py`: prechod na novú verziu na skutočnom WordPresse a MariaDB: desať požiadaviek naraz, pád uprostred, zmenené a ručne upravené stanice, chýbajúca tabuľka. `python3 -I tools/skusky/nova-verzia.py /priečinok/s/wordpressom`, do minúty; databázu `skuska` vymaže.
 - `peniaze.py` (obrázky robí `peniaze-obr.mjs`): herné peniaze na skutočnom WordPresse a MariaDB: uvítanie raz, poslanie od správcu, dvojité kliknutie, súčasné platby, oprávnenia a súčet pohybov. `python3 -I tools/skusky/peniaze.py /priečinok/s/wordpressom [/tmp/obr]`, do minúty; databázu `skuska` vymaže.
 - `vlastnictvo.py` (obrázky robí `vlastnictvo-obr.mjs`): stránka Vlastníctvo na skutočnom WordPresse a MariaDB: prevod, odobratie a zbúranie depa, vrátenie peňazí, dvojité kliknutie, oprávnenia, záznam. Spúšťa sa ako `peniaze.py`, prípravu má spoločnú.
@@ -141,8 +143,11 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vysielacka.php`: správy vysielačkou na serveri. Dosah, čistenie textu, limity, stlmenie, zákaz a nahlásenie.
 - `hlas.mjs`: hlas cez vysielačku. Balenie zvuku, pravidlá servera a skutočný prenos medzi dvomi prehliadačmi s umelým mikrofónom. `BEZHRY=1` len pravidlá. Asi desať sekúnd.
 - `pult-radio.mjs`: vysielačka na pulte výpravcu. Príkazy s potvrdením, upozornenia, správy, trasa cez stanice, misia a ich prijatie vo vlaku, snímky na počítači a mobile. Asi minútu.
-- `vlastne-server.mjs`: vlastné nákladné vlaky výpravcov na serveri. Vypravenie, celá jazda, odmietnutia, ukončenie, polnoc a obnova po reštarte. Asi 15 sekúnd.
-- `vlastny-vlak.mjs`: okno na plánovanie vlastného vlaku na počítači a mobile. Púšťa sa cez `plan.mjs`: `KROKY=tools/skusky/vlastny-vlak.mjs node tools/skusky/plan.mjs "Kraľovany" 09:00:00`. Asi desať sekúnd.
+- `vlastne-server.mjs`: vlaky mimo grafikonu na serveri. Druhy, dôvod, prednosť vlakov z poriadku, celá jazda, stiahnutie, polnoc a obnova po reštarte. Asi 30 sekúnd.
+- `vlastne-medzery.mjs`: koľko vlakov mimo grafikonu server prijme a ako dlho na trati čakajú.
+- `stoj-ai.mjs`: kde v staniciach stoja automatické vlaky a koľko ich prekáža na výhybke. Asi 3 sekundy.
+- `riadenie-gvd.php`: prevzatie, zdržanie a stiahnutie vlaku mimo grafikonu, vlak podľa grafikonu stiahne len správca.
+- `vlastny-vlak.mjs`: okno vlaku mimo grafikonu, jeho karta a stiahnutie, nová trasa pre hráča, na počítači a mobile. Púšťa sa cez `plan.mjs`: `KROKY=tools/skusky/vlastny-vlak.mjs node tools/skusky/plan.mjs "Vrútky" 09:00:00`. Asi 15 sekúnd.
 
 ## Húkačky a vysielačka
 - `hukacky.cjs priečinok [rady]`: húkačka cez zvuk hry: hlboký tón, vysoký (rýchle druhé stlačenie), oba a píšťala. Vypíše hlasitosť, dlhý tón zvonku mal pred 30. 12. 2026 −12 až −14 dB.
@@ -174,7 +179,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dvaja.mjs`: misia pre dvoch bez prehliadača: rušňovodič aj sprievodca odohrajú všetkých 10 udalostí proti kódu servera (`dvaja-server.php`). `node tools/skusky/dvaja.mjs`, pár sekúnd.
 - `dvaja-hra.mjs`: panely misie pre dvoch a nástup sprievodcu do vlaku hráča v prehliadači. `node tools/skusky/dvaja-hra.mjs [mobil]`, asi minúta.
 - `vagon-vykon.mjs`: koľko sa kreslí v kabíne, vo vozni a pri pohľade na vlak zvonku, a kde ide čas výpočtu. `node tools/skusky/vagon-vykon.mjs [text súpravy] [profil]`, asi minúta. Milisekundy porovnávať len na tom istom stroji.
+- `mosty-zvuk.cjs priečinok [km/h]`: zvuk oceľového mosta, mosta so štrkom a tunela, vypíše zmenu pásiem v dB oproti trati.
 - `zoradenie.mjs`: zoradenie a filtre v depe, poradie podľa každého údaja, elektrické a motorové, moje a prenajaté, zapamätanie po obnovení (`MOBIL=1` telefón).
 - `herna.php`: ruleta v stanici Ružomberok na kóde servera: výplaty všetkých polí, stropy, súbežné stávky, stávka na vlak. `php tools/skusky/herna.php`, pár sekúnd.
 - `herna.mjs`: stanica Ružomberok a herňa v prehliadači proti `includes/herna.php` (cez `herna-rest.php`). `LEN=stol` = rovno k stolu, stávky a točenie, `LEN=pesi` = pešo od koľají do haly, po schodoch do herne, hra a von pred stanicu, bez `LEN` oboje. `node tools/skusky/herna.mjs [priečinok na obrázky]`, `MOBIL=vyska` alebo `MOBIL=sirka` telefón, asi 40 sekúnd.
 - `kladivko-zvuk.mjs`: ukážka poklepu vozmajstra na koleso a klátik pri zabrzdenom a odbrzdenom vlaku (`node tools/skusky/kladivko-zvuk.mjs priečinok`).
+- `biznis.php`: spoločný prehľad majetku v Mojom biznise: zaplatené, zarobené, predaj, návratnosť, príjem podľa dní.
+- `sypky.php`: obilné silá na serveri: kúpa, zárobok za odvezený vlak cez skutočnú misiu, zásoba, predaj a zásahy správcu (pár sekúnd). Obrazovku skúša `LEN=sypky moje-depo.mjs`, tabuľu s menom na sile `LEN=silo moje-depo.mjs`. Zoznam síl vyrába `tools/sypky.mjs`.

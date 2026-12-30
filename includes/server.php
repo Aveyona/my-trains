@@ -24,13 +24,14 @@ function mytn_server() {
 function mytn_server_hash() {
 	$a = MYTN_DIR . 'assets/grafikon.json';
 	$b = MYTN_DIR . 'assets/trate.json';
+	$z = MYTN_DIR . 'assets/zastavenia.json'; // kde vlaky v staniciach stoja, nemusí byť
 	if ( ! is_file( $a ) || ! is_file( $b ) ) {
 		return '';
 	}
-	$k = filemtime( $a ) . '-' . filesize( $a ) . '-' . filemtime( $b ) . '-' . filesize( $b );
+	$k = filemtime( $a ) . '-' . filesize( $a ) . '-' . filemtime( $b ) . '-' . filesize( $b ) . ( is_file( $z ) ? '-' . filemtime( $z ) . '-' . filesize( $z ) : '' );
 	$o = get_option( 'mytn_server_hash' );
 	if ( ! is_array( $o ) || $o[0] !== $k ) {
-		$o = array( $k, substr( md5( md5_file( $a ) . md5_file( $b ) ), 0, 16 ) );
+		$o = array( $k, substr( md5( md5_file( $a ) . md5_file( $b ) . ( is_file( $z ) ? md5_file( $z ) : '' ) ), 0, 16 ) );
 		update_option( 'mytn_server_hash', $o, true );
 	}
 	return $o[1];
@@ -81,7 +82,11 @@ function mytn_server_stav( $now ) {
 		return array( 'id' => $q['id'], 'x' => $q['x'], 'y' => $q['y'], 'voz' => $q['voz'] );
 	}, mytn_vozne_teraz( $now ) );
 	$dis = array_column( mytn_vypravcovia(), 'id' );
-	return array( 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis[0] : 0, 'disi' => $dis, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_odtiahnute( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
+	$men = array_map( function ( $i ) {
+		return array( $i, mytn_meno( $i ) );
+	}, $dis );
+	$spr = get_option( 'mytn_gvd_len_spravca' ) ? array_values( array_filter( $dis, 'mytn_smie_gvd' ) ) : null;
+	return array( 'mena' => $men, 'gvdspr' => $spr, 'stiah' => array_column( mytn_stiahnute( $now ), 0 ), 'hash' => mytn_server_hash(), 'dis' => $dis ? $dis[0] : 0, 'disi' => $dis, 'hav' => $hav, 'vozne' => $voz, 'odt' => mytn_nejazdia( $now ), 'zas' => mytn_zasahy_od( 0, $now ), 'hraci' => $h, 'pocet' => $n );
 }
 
 /** Po odoslaní odpovede hráčovi pošle stav serveru, najviac raz za 3 sekundy pre celý web. */
@@ -104,6 +109,9 @@ function mytn_server_ohlas( $hned = false ) {
 			litespeed_finish_request();
 		}
 		$r = mytn_server_posli( '/web', wp_json_encode( mytn_server_stav( $now ) ), 3 );
+		if ( isset( $r['vlastne'] ) && is_array( $r['vlastne'] ) ) {
+			mytn_vlastne_uloz( $r['vlastne'], $now );
+		}
 		if ( null === $r ) { // server neodpovedá: pol minúty ho neskúšať, aby web nečakal
 			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = 'mytn_server_cas'", (string) ( $now + 30000 ) ) ); // phpcs:ignore WordPress.DB
 		} elseif ( (int) get_option( 'mytn_server_viac', 0 ) !== (int) ! empty( $r['viac'] ) && empty( $r['data'] ) ) { // vie server viac výpravcov naraz (od verzie 1.10)?
@@ -114,7 +122,7 @@ function mytn_server_ohlas( $hned = false ) {
 			$s = array_map( function ( $q ) {
 				return array( $q[0], $q[1], $q[2] );
 			}, $i['st'] ?? array() );
-			$d = '{"hash":' . wp_json_encode( mytn_server_hash() ) . ',"stanice":' . wp_json_encode( $s ) . ',"grafikon":' . file_get_contents( MYTN_DIR . 'assets/grafikon.json' ) . ',"trate":' . file_get_contents( MYTN_DIR . 'assets/trate.json' ) . '}'; // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$d = '{"hash":' . wp_json_encode( mytn_server_hash() ) . ',"stanice":' . wp_json_encode( $s ) . ',"grafikon":' . file_get_contents( MYTN_DIR . 'assets/grafikon.json' ) . ',"trate":' . file_get_contents( MYTN_DIR . 'assets/trate.json' ) . ( is_file( MYTN_DIR . 'assets/zastavenia.json' ) ? ',"zastavenia":' . file_get_contents( MYTN_DIR . 'assets/zastavenia.json' ) : '' ) . '}'; // phpcs:ignore WordPress.WP.AlternativeFunctions
 			mytn_server_posli( '/data', gzencode( $d, 6 ), 25 );
 		}
 	}, 99 );
