@@ -5,3 +5,5 @@ Miesto papiera s trasou v každej kabíne je v `src/zapisnik-miesta.js`. Po novo
 1. `node tools/zapisnik/miesta.mjs 350,840 von.json` nájde voľné rovné miesto, prednosť má nakreslený papier. `TESNE=1` dovolí menší odstup od gombíkov.
 2. `node tools/zapisnik/miesta.mjs zapis von1.json von2.json` zapíše **celú** tabuľku, preto treba výstupy pre všetky vozidlá. Jedno vozidlo je jednoduchšie dopísať ručne. Riadky s poznámkou `// ručne` ostanú.
 3. `node tools/zapisnik/prehlad.mjs priečinok 350,840` odfotí kabíny, vždy si ich pozri. Naraz spúšťať najviac tri, inak dôjde pamäť.
+
+Vozidlo s dvomi stanovišťami dostane druhý papier zrkadlovo otočený, preto miesto musí byť aj tam (nie napríklad debna len na jednej strane).
