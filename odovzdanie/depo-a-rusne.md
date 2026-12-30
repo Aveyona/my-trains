@@ -102,3 +102,7 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Odhad: šírka kapoty, popisy prepínačov, čo presne ukazujú obrazovky, pravý kraj pultu (brzdič, priamočinná brzda), brzdiaca hmotnosť 46 t, otáčky 600 až 1 800 a zadná časť kabíny. Logo dopravcu sa nekreslí.
 - Okná na čele môžu byť na každom konci iné: `okna.plneZ` v `kapota.js`.
 - Neskúšalo sa: jazda v skutočnej hre s vlakmi, noc a telefón.
+
+**Malé obrázky v zozname depa (30. 12. 2026)**
+- `assets/nahlady-r.webp` a `nahlady-v.webp` sú hárky so všetkými vozidlami, poradie je v `data/nahlady.json`. Vyrába ich `tools/nahlady.mjs` z herných modelov, bez parametra doplní len chýbajúce. `npm run build` ohlási vozidlo bez obrázka.
+- Hárok sa stiahne až po otvorení zoznamu. Vlastné vozidlo má obrázok v pôvodných farbách, nie vo farbách hráča.
