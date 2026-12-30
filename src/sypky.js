@@ -1,6 +1,7 @@
 // Karta „Farmy a priemysel“ v okne Môj biznis. Farmy, zlaté bane a priemyselné podniky sú tu len v zozname, kupujú sa na mape (src/biznis.js). Obilné silá: kúpa skutočných obilných síl, zásoba, zárobok z odvezených vlakov a predaj. Čísla počíta a kúpu overuje server (includes/sypky.php).
 import { suma } from './misie.js';
 import { zivyHtml } from './podiely.js';
+import { ktoMa, majiteliaHtml } from './majitelia.js';
 import OBRYS from './sypky-obrys.json';
 
 const X = (lo) => (lo - 16.7) * 100, Y = (la) => (49.7 - la) * 151, vlakov = (n) => `${n} ${n === 1 ? 'vlak' : n > 1 && n < 5 ? 'vlaky' : 'vlakov'}`;
@@ -19,21 +20,21 @@ export class Sypky {
   }
   moje(st) { return this.R.ja.find((j) => j.st === st); }
   teraz() {
-    const { ja, nast: N } = this.R; if (!ja.length) return N.zap ? 'Vyber si voľné silo na mapke alebo v zozname a kúp ho.' : 'Kupovanie síl je teraz vypnuté.';
+    const { ja, nast: N } = this.R; if (!ja.length) return N.zap ? 'Vyber si silo na mapke alebo v zozname a kúp ho.' : 'Kupovanie síl je teraz vypnuté.';
     return ja.some((j) => j.z) ? 'Obilie čaká na odvoz. Odvezieš ho sám alebo ho odvezie iný hráč, zaplatené dostaneš vždy.' : `Silá sú prázdne, ďalšie obilie pribudne o ${cas(Math.min(...ja.map((j) => j.dalsi)))}.`;
   }
   kresli() {
-    const { esc } = this.h, { ja, sila, ciele, nast: N } = this.R, druh = (s) => (this.moje(s.st) ? 'mo' : s.m ? 'ob' : 'vo'), stav = (s) => (this.moje(s.st) ? 'Tvoje' : s.m ? esc(s.m) : 'Voľné');
+    const { esc } = this.h, { ja, sila, ciele, nast: N } = this.R, druh = (s) => (this.moje(s.st) ? 'mo' : 'vo'), stav = (s) => esc((this.moje(s.st) ? 'Tvoje' : 'Na predaj') + ktoMa(s.v));
     this.B.innerHTML = `<p class="md-t"><b>Teraz:</b> ${this.teraz()}</p>${ja.map((j) => this.karta(j)).join('')}
       ${zivyHtml(N.nasob, 'Keď náklad odvezie iný hráč, dostaneš viac. Za vlastnú jazdu ostáva základ. Pri automatických vlakoch sa odmena nezvyšuje.')}
       <h2 class="sy-n">Poľnohospodárstvo</h2><h3>Obilné silá</h3><svg class="sy-m" viewBox="-6 -6 602 314" role="img" aria-label="Mapka Slovenska so silami">
         <path d="${TVAR}"/>${sila.map((s) => `<g class="${druh(s)}${s.st === this.st ? ' on' : ''}" data-st="${esc(s.st)}" transform="translate(${X(s.lo).toFixed(1)} ${Y(s.la).toFixed(1)})"><circle r="16" fill="transparent"/><circle r="${s.st === this.st ? 9 : 6.5}"/></g>`).join('')}</svg>
-      <p class="sy-l"><span class="vo">Voľné</span><span class="mo">Tvoje</span><span class="ob">Iného hráča</span></p>
-      <div class="ps-z sy-z"><ul>${sila.map((s) => `<li><button type="button" data-a="silo" data-v="${esc(s.st)}" aria-expanded="${s.st === this.st}"><b>${esc(s.st)}</b><span>${stav(s)}</span><small>${s.m ? `V sile ${vlakov(s.z)}` : suma(N.cena)}</small></button>${s.st === this.st ? this.kupa(s) : ''}</li>`).join('')}</ul></div>
-      <details class="sy-ako"><summary>Ako silo zarába</summary><ul class="sy-a"><li>Za každý vlak obilia, ktorý z neho odvezie iný hráč, dostaneš ${suma(N.vlak * N.nasob / 100)}, za svoju jazdu ${suma(N.vlak)}. Zaplatené je, až keď vlak dôjde do cieľa a vyloží sa.</li><li>V sile je najviac ${vlakov(N.zasoba)} obilia. Ďalší pribudne každých ${N.dopln} h, takže za deň zarobíš najviac ${suma(Math.floor(24 / N.dopln) * N.vlak * N.nasob / 100)}.</li><li>${N.jazdec ? `Rušňovodič dostane za takú jazdu o ${N.jazdec} % viac, aj keď vezie zo svojho sila.` : 'Obilie môžeš odviezť aj sám.'}</li><li>Obilie sa vozí do staníc ${ciele.map(esc).join(', ')}.</li><li>Automatické vlaky zo síl zatiaľ nevozia.</li></ul></details>
+      <p class="sy-l"><span class="vo">Na predaj</span><span class="mo">Tvoje</span></p>
+      <div class="ps-z sy-z"><ul>${sila.map((s) => `<li><button type="button" data-a="silo" data-v="${esc(s.st)}" aria-expanded="${s.st === this.st}"><b>${esc(s.st)}</b><span>${stav(s)}</span><small>${this.moje(s.st) ? `V sile ${vlakov(s.z)}` : suma(N.cena)}</small></button>${s.st === this.st ? this.kupa(s) : ''}</li>`).join('')}</ul></div>
+      <details class="sy-ako"><summary>Ako silo zarába</summary><ul class="sy-a"><li>Za každý vlak obilia, ktorý z neho odvezie iný hráč, dostaneš ${suma(N.vlak * N.nasob / 100)}, za svoju jazdu ${suma(N.vlak)}. Zaplatené je, až keď vlak dôjde do cieľa a vyloží sa.</li><li>To isté silo si môže kúpiť viac hráčov, každý za plnú cenu. Každý má vlastnú zásobu aj zárobok. Jeden vlak zaplatí všetkým majiteľom, ktorým v sile čaká obilie.</li><li>Tvoja zásoba je najviac ${vlakov(N.zasoba)} obilia. Ďalší pribudne každých ${N.dopln} h, takže za deň zarobíš najviac ${suma(Math.floor(24 / N.dopln) * N.vlak * N.nasob / 100)}.</li><li>${N.jazdec ? `Rušňovodič dostane za takú jazdu o ${N.jazdec} % viac, aj keď vezie zo svojho sila.` : 'Obilie môžeš odviezť aj sám.'}</li><li>Obilie sa vozí do staníc ${ciele.map(esc).join(', ')}.</li><li>Automatické vlaky zo síl zatiaľ nevozia.</li></ul></details>
       <h3>Farmy</h3>${this.zoznam('farma', this.F, (f) => [f.n, `Stanica ${f.st}`, f.ja ? (f.zach ? `Tvoja, +${suma(f.prijem)} za deň` : 'Tvoja, čaká na záchranu') : suma(f.cena), f.ja])}
       <h2 class="sy-n">Priemysel</h2><h3>Priemyselné podniky</h3>${this.zoznam('priemysel', this.I && [...this.I].sort((a, b) => !!b.ja - !!a.ja || a.cena - b.cena), (p) => [p.n, tovar(p), p.ja ? `Tvoj, zarobil ${suma(p.zar)}` : suma(p.cena) + ((p.v || []).length ? `, už ho ${p.v.length === 1 ? 'má 1 hráč' : p.v.length < 5 ? `majú ${p.v.length} hráči` : `má ${p.v.length} hráčov`}` : ''), p.ja])}
-      ${(this.K || []).length ? `<h3>Kúpele</h3>${this.zoznam('kupele', this.K, (k) => [k.n, `Stanica ${k.st}`, k.ja ? `Tvoje, zarobili ${suma(k.zar)}` : suma(k.cena), k.ja])}` : ''}<h3>Zlaté bane</h3>${this.zoznam('bana', this.Z, (b) => [b.n, `Stanica ${b.st}`, b.ja ? 'Tvoja' : b.m ? `Patrí hráčovi ${b.m}` : suma(b.cena), b.ja])}
+      ${(this.K || []).length ? `<h3>Kúpele</h3>${this.zoznam('kupele', this.K, (k) => [k.n, `Stanica ${k.st}`, k.ja ? `Tvoje, zarobili ${suma(k.zar)}` : suma(k.cena), k.ja])}` : ''}<h3>Zlaté bane</h3>${this.zoznam('bana', this.Z, (b) => [b.n, `Stanica ${b.st}`, (b.ja ? 'Tvoja' : suma(b.cena)) + ktoMa(b.v), b.ja])}
       <h2 class="sy-n">Letiská</h2>${this.zoznam('letisko', this.L, (p) => [p.n, 'Zisk zo skutočných príletov a odletov', p.ja ? `Tvoje, zarobilo ${suma(p.zar)}` : p.caka ? 'Predaj sa pripravuje' : suma(p.cena), p.ja])}
       <h2 class="sy-n">Futbalové štadióny</h2>${this.zoznam('stadion', this.T && this.T.filter((p) => p.ja || !p.mimo), (p) => [`${p.n}, ${p.m}`, 'Zisk za domáce zápasy, stávky pre majiteľov', p.ja ? `Tvoj, zarobil ${suma(p.zar)}` : suma(p.cena), p.ja])}`;
   }
@@ -49,9 +50,9 @@ export class Sypky {
       <div class="ps-k"><button type="button" data-a="predajs" data-v="${esc(j.st)}">${this.istota === j.st ? 'Naozaj predať' : 'Predať silo'} za ${suma(j.vykup)}</button></div></section>`;
   }
   kupa(s) {
-    const { esc } = this.h, N = this.R.nast, chyba = N.cena - this.h.penaze(); if (this.moje(s.st)) return '<div class="sy-d"><p>Toto silo je tvoje, údaje máš hore.</p></div>'; if (s.m) return `<div class="sy-d"><p>Silo patrí hráčovi ${esc(s.m)}. Obilie z neho môžeš voziť${N.jazdec ? ` a dostaneš o ${N.jazdec} % viac` : ''}.</p></div>`;
-    if (!N.zap) return '<div class="sy-d"><p>Kupovanie síl je teraz vypnuté.</p></div>'; if (this.R.ja.length >= N.najviac) return `<div class="sy-d"><p>Viac síl už kúpiť nemôžeš, jeden hráč ich môže mať najviac ${N.najviac}.</p></div>`;
-    return `<div class="sy-d"><p>${esc(s.n)} pri trati. Na silo sa vyvesí tabuľa s tvojím menom a uvidia ju všetci hráči. Pri predaji sa vráti ${N.vykup} % ceny.</p><div class="ps-k"><button type="button" class="main" data-a="kups" data-v="${esc(s.st)}"${chyba > 0 ? ' disabled' : ''}>Kúpiť silo za ${suma(N.cena)}</button></div>${chyba > 0 ? `<p class="zle">Chýba ti ${suma(chyba)}.</p>` : ''}</div>`;
+    const { esc } = this.h, N = this.R.nast, chyba = N.cena - this.h.penaze(); if (this.moje(s.st)) return '<div class="sy-d"><p>Toto silo je tvoje, údaje máš hore.</p></div>'; const V = s.v || [], maj = majiteliaHtml(V, esc) + (V.length && N.jazdec && s.z ? `<p>Keď odtiaľto odvezieš obilie už teraz, dostaneš k odmene o ${N.jazdec} % viac.</p>` : '');
+    if (!N.zap) return `<div class="sy-d">${maj}<p>Kupovanie síl je teraz vypnuté.</p></div>`; if (this.R.ja.length >= N.najviac) return `<div class="sy-d">${maj}<p>Viac síl už kúpiť nemôžeš, jeden hráč ich môže mať najviac ${N.najviac}.</p></div>`;
+    return `<div class="sy-d">${maj}<p>${esc(s.n)} pri trati. Tvoje meno pribudne na tabuľu na sile a uvidia ju všetci hráči. Pri predaji sa vráti ${N.vykup} % ceny.</p><div class="ps-k"><button type="button" class="main" data-a="kups" data-v="${esc(s.st)}"${chyba > 0 ? ' disabled' : ''}>Kúpiť silo za ${suma(N.cena)}</button></div>${chyba > 0 ? `<p class="zle">Chýba ti ${suma(chyba)}.</p>` : ''}</div>`;
   }
   /** vráti true, keď tlačidlo patrí sýpkam */
   klik(a, v) {

@@ -103,7 +103,7 @@ function mytn_admin_sypky() {
 	$n = mytn_syp_nast();
 	?>
 		<h2>Sýpky</h2>
-		<p>Hráč si kúpi obilné silo a dostane peniaze za každý vlak hráča, ktorý z neho dovezie obilie do cieľa. V ponuke je <?php echo count( mytn_syp_miesta()['s'] ); ?> skutočných síl.</p>
+		<p>Hráč si kúpi obilné silo a dostane peniaze za každý vlak hráča, ktorý z neho dovezie obilie do cieľa. To isté silo si môže kúpiť viac hráčov, každý za plnú cenu a s vlastným zárobkom. V ponuke je <?php echo count( mytn_syp_miesta()['s'] ); ?> skutočných síl.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="mytn_syp_nast">
 			<?php wp_nonce_field( 'mytn_syp_nast' ); ?>
