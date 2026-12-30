@@ -27,16 +27,19 @@ const zuby = () => {
   zubG = b.build(); zubG.userData.spol = 1; return zubG;
 };
 
+/** úseky koľají bez splietky: tam leží úzka koľaj na podvaloch normálnej */
+const bezSplietky = (net, runs) => runs.flatMap((r) => { const sp = net.edges[r.e].sp; if (!sp.length) return [r]; const o = []; let c = null; for (let i = 1; i < r.pts.length; i++) { const m = (r.pts[i - 1][2] + r.pts[i][2]) / 2; if (sp.some((q) => m > q[0] && m < q[1])) { c = null; continue; } if (!c) o.push(c = { e: r.e, pts: [r.pts[i - 1]] }); c.pts.push(r.pts[i]); } return o; });
+
 /** nakreslí úzke koľaje štvorca mapy; W = World, runs = úseky koľají, add = pridá sieť do štvorca */
 export function* uzkeKolaje(W, runs, G, ox, oz, add) {
-  const net = W.net, GY = -0.6, rz = net.edges[runs[0].e].rz, [R, PODV, DP, m, LO] = TVAR[rz] || TVAR[1000]; add(W.sweep(runs, [[-LO - 1.05, GY - 0.05, -LO, -0.2], [-LO, -0.2, LO, -0.2], [LO, -0.2, LO + 1.05, GY - 0.05]], ox, oz, true), W.m.ballast, false); yield;
+  const net = W.net, GY = -0.6, rz = net.edges[runs[0].e].rz, [R, PODV, DP, m, LO] = TVAR[rz] || TVAR[1000]; add(W.sweep(bezSplietky(net, runs), [[-LO - 1.05, GY - 0.05, -LO, -0.2], [-LO, -0.2, LO, -0.2], [LO, -0.2, LO + 1.05, GY - 0.05]], ox, oz, true), W.m.ballast, false); yield;
   const top = [], side = []; for (const s of [-R, R]) { const h = 0.032 * m, t = 0.01 * m, u = 0.062 * m; top.push([s - h, 0, s + h, 0]); side.push([s - h, -0.04, s - h, 0], [s - t, -0.13, s - t, -0.04], [s - u, -0.17, s - t, -0.13], [s + h, 0, s + h, -0.04], [s + t, -0.04, s + t, -0.13], [s + t, -0.13, s + u, -0.17]); }
   add(W.sweep(runs, top, ox, oz), W.m.top, false); yield; add(W.sweep(runs, side, ox, oz), W.m.side, false);
   const S = [], O = [], lista = []; for (const r of runs) {
     yield; const e = net.edges[r.e], oz1 = (s) => e.oz.some((q) => s >= q[0] && s <= q[1]); let rad = null;
     for (let i = 1; i < r.pts.length; i++) {
       const a = r.pts[i - 1], b = r.pts[i], L = b[2] - a[2]; if (L <= 0) continue; const h = Math.atan2(b[0] - a[0], b[1] - a[1]), sk = Math.atan2(a[5] - b[5], L), daj = (o, s, y) => { const k = (s - a[2]) / L; o.push([a[0] + (b[0] - a[0]) * k - ox, a[5] + (b[5] - a[5]) * k + y, a[1] + (b[1] - a[1]) * k - oz, h, sk]); };
-      for (let s = Math.ceil(a[2] / PODV) * PODV; s < b[2]; s += PODV) daj(S, s, -0.002 * (r.e % 6)); if (!e.oz.length) continue;
+      for (let s = Math.ceil(a[2] / PODV) * PODV; s < b[2]; s += PODV) if (!e.sp.some((q) => s > q[0] && s < q[1])) daj(S, s, -0.002 * (r.e % 6)); if (!e.oz.length) continue;
       for (let s = Math.ceil(a[2]); s < b[2]; s++) if (oz1(s)) daj(O, s, 0);
       if (oz1((a[2] + b[2]) / 2)) { if (!rad) lista.push(rad = { e: r.e, pts: [a] }); rad.pts.push(b); } else rad = null;
     }

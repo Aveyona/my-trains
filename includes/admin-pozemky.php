@@ -15,13 +15,17 @@ function mytn_poz_admin_spat( $co ) {
 
 /** číselné nastavenia: kľúč => názov, najmenej, najviac */
 const MYTN_POZ_CISLA = array(
-	'pozemok' => array( 'Cena malého pozemku (€)', 0, 100000000 ),
-	'prijem'  => array( 'Denný príjem z kancelárie (€)', 0, 1000000 ),
+	'promile' => array( 'Denný príjem z kancelárie v promile ceny pozemku (8 = vráti sa za 125 dní)', 0, 1000 ),
 	'hala'    => array( 'Hala zlacní opravy o (%)', 0, 100 ),
 	'sklad'   => array( 'Sklad zlacní opravy ešte o (%)', 0, 100 ),
 	'vykup'   => array( 'Pri predaji a zbúraní sa vráti (%)', 0, 100 ),
 	'spolu'   => array( 'Najviac objektov na pozemku', 1, 60 ),
 );
+
+/** Miesta, kde sa pozemky predávajú. */
+function mytn_poz_mesta() {
+	return array_values( array_unique( array_column( array_filter( mytn_poz_miesta(), fn( $m ) => empty( $m['star'] ) ), 'm' ) ) );
+}
 
 add_action( 'admin_post_mytn_poz_nast', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_poz_nast' ) ) {
@@ -34,10 +38,13 @@ add_action( 'admin_post_mytn_poz_nast', function () {
 	foreach ( array_keys( $n['c'] ) as $k ) {
 		$n['c'][ $k ] = mytn_cele( wp_unslash( $_POST['c'][ $k ] ?? '' ), 0, 100000000, $n['c'][ $k ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	}
+	foreach ( array_keys( $n['ceny'] ) as $k ) {
+		$n['ceny'][ $k ] = mytn_cele( wp_unslash( $_POST['ceny'][ md5( $k ) ] ?? '' ), 0, 100000000, $n['ceny'][ $k ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	}
 	$n['stavat'] = empty( $_POST['stavat'] ) ? 0 : 1;
 	$n['vidiet'] = empty( $_POST['vidiet'] ) ? 0 : 1;
 	$ano         = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['miesta'] ?? array() ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-	$n['bez']    = array_values( array_diff( array_unique( array_column( mytn_poz_miesta(), 'm' ) ), $ano ) );
+	$n['bez']    = array_values( array_diff( mytn_poz_mesta(), $ano ) );
 	update_option( 'mytn_pozemky_nast', $n );
 	mytn_poz_admin_spat( 1 );
 } );
@@ -132,7 +139,10 @@ function mytn_admin_pozemky() {
 			<p><label><input type="checkbox" name="stavat" value="1" <?php checked( $n['stavat'] ); ?>> Hráči môžu kupovať pozemky a stavať. Po vypnutí ostane všetko postavené.</label></p>
 			<p><label><input type="checkbox" name="vidiet" value="1" <?php checked( $n['vidiet'] ); ?>> Depá je v hre vidieť.</label></p>
 			<table class="form-table">
-				<tr><th>Miesta v ponuke</th><td><?php foreach ( array_unique( array_column( $M, 'm' ) ) as $m ) : ?><label style="margin-right:16px"><input type="checkbox" name="miesta[]" value="<?php echo esc_attr( $m ); ?>" <?php checked( ! in_array( $m, $n['bez'], true ) ); ?>> <?php echo esc_html( $m ); ?></label><?php endforeach; ?></td></tr>
+				<tr><th>Miesta v ponuke</th><td><?php foreach ( mytn_poz_mesta() as $m ) : ?><label style="margin-right:16px"><input type="checkbox" name="miesta[]" value="<?php echo esc_attr( $m ); ?>" <?php checked( ! in_array( $m, $n['bez'], true ) ); ?>> <?php echo esc_html( $m ); ?></label><?php endforeach; ?></td></tr>
+				<?php foreach ( mytn_poz_mesta() as $m ) : ?>
+				<tr><th><label for="m_<?php echo esc_attr( md5( $m ) ); ?>">Pozemok, <?php echo esc_html( $m ); ?> (€)</label></th><td><input type="number" id="m_<?php echo esc_attr( md5( $m ) ); ?>" name="ceny[<?php echo esc_attr( md5( $m ) ); ?>]" min="0" max="100000000" value="<?php echo (int) $n['ceny'][ $m ]; ?>"></td></tr>
+				<?php endforeach; ?>
 				<?php foreach ( MYTN_POZ_CISLA as $k => $q ) : ?>
 				<tr><th><label for="p_<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $q[0] ); ?></label></th><td><input type="number" id="p_<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" min="<?php echo (int) $q[1]; ?>" max="<?php echo (int) $q[2]; ?>" value="<?php echo (int) $n[ $k ]; ?>"></td></tr>
 				<?php endforeach; ?>
@@ -149,6 +159,7 @@ function mytn_admin_pozemky() {
 		<?php mytn_admin_bane(); ?>
 		<?php mytn_admin_priemysel(); ?>
 		<?php mytn_admin_kupele(); ?>
+		<?php mytn_admin_letiska(); ?>
 		<?php mytn_admin_zivy(); ?>
 	</div>
 	<?php

@@ -1,5 +1,5 @@
 // Celá Karčiho misia v hre: ponuka v inej stanici, požičaná elektráreň, tri úlohy, svetlo a návrat vlastného rušňa. Robot robí len to, čo píše návod.
-// SADA=tatry VOZIDLO=425 skúša misie z data/misie-tatry.json, SADA=mikulas VOZIDLO=361 STANICA=Vrútky opravárske misie, SADA=zvolen VOZIDLO=754 STANICA=Vrútky misie zo Zvolena aj s nakládkou.
+// SADA=tatry VOZIDLO=425 skúša misie z data/misie-tatry.json, SADA=mikulas VOZIDLO=361 STANICA=Vrútky opravárske misie, SADA=zvolen VOZIDLO=754 STANICA=Vrútky misie zo Zvolena aj s nakládkou, SADA=korytnica VOZIDLO=754 STANICA=Vrútky misie Korytničky.
 // node tools/skusky/karci-jazda.mjs hkarci1 [variácia 0–2] [priečinok na obrázok]   (treba zostavenú hru a playwright, asi 2 až 4 minúty)
 // OB=lahka jazda bez náhodných prekážok, SADA, VOZIDLO, STANICA, VSETKO=1 celý návod, LAD=sekundy priebežný výpis, ZAC=stanica bližšie k cieľu (kratšia jazda, overí koniec dlhej misie)
 import http from 'node:http';
@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id = 'hkarci1', va = '0', kam = ''] = process.argv.slice(2), D = JSON.parse(await readFile(`${R}/data/misie-${process.env.SADA || 'karci'}.json`, 'utf8'));
 if (process.env.ZAC) { D.hlavne[id].zac = process.env.ZAC; for (const q of D.hlavne[id].var || []) q.zac = ''; }
 const misie = { hlavne: [{ id, ...D.hlavne[id] }], bocne: D.bocne, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 }, posl: {} };
-const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, misie, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+const CFG = { ...(process.env.SADA === 'korytnica' ? { korytnica: { zap: 1, ma: 1 } } : {}), version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, misie, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script type=module src=/assets/trains.js></script>`); }

@@ -167,7 +167,7 @@ function mytn_bm_rest( $uid, $in, $now ) {
 			return $zle( $p );
 		}
 		if ( ! empty( $in['restart'] ) && function_exists( 'mytn_res_plat' ) ) {
-			$p = mytn_res_plat( $uid, 'bm-' . $id, '', $now );
+			$p = mytn_res_plat( $uid, 'bm-' . $id, $in['restart'], $now );
 			if ( $p ) {
 				return $p;
 			}

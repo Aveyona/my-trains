@@ -80,10 +80,16 @@ function mytn_zlato_dukat( $uid, $vl, $now ) {
 	}
 }
 
+/** Misie, ktoré sa bez strážcu nedajú začať: zlato z Kremnice a prevoz do centrálnej banky (includes/centrala-misie.php). */
+function mytn_zlato_dvaja() {
+	return array_merge( MYTN_ZLATO_DVAJA, defined( 'MYTN_CB_DVAJA' ) ? MYTN_CB_DVAJA : array() );
+}
+
 /** Prečo sa misia teraz nedá začať: treba strážcu. V ponuke sa ukáže aj bez neho. */
 function mytn_zlato_prijat( $uid, $id, $now ) {
-	$d = in_array( $id, MYTN_ZLATO_DVAJA, true ) ? mytn_zlato_dvojica( $uid, $now ) : null;
-	return ! in_array( $id, MYTN_ZLATO_DVAJA, true ) || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
+	$s = in_array( $id, mytn_zlato_dvaja(), true );
+	$d = $s ? mytn_zlato_dvojica( $uid, $now ) : null;
+	return ! $s || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Nová ponuka hlavných misií, keď sa hráčovi otvorila ďalšia. */
