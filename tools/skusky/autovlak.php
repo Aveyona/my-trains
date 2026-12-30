@@ -64,5 +64,23 @@ echo '     ', $r['text'], "\n";
 $nove();
 $wpdb->query( "UPDATE wp_mytn_hraci SET rezim = 'volna' WHERE user_id = 1" );
 over( 'mimo hry online sa nič nestrháva', array( 1, 50000 ), array( $naraz()['bez'] ?? 0, $eur( 1 ) ) );
+// hráč, ktorý prišiel pešo a vlastný vlak nemá (v mytn_hraci nemá riadok)
+$bezvlaku = function () use ( $nove, $wpdb ) {
+	$nove();
+	$wpdb->query( 'DELETE FROM wp_mytn_hraci WHERE user_id = 1' );
+};
+$bezvlaku();
+$r = $naraz();
+over( 'vodič bez vlastného vlaku: zápis, pokuta, náhrada, zákaz', array( true, 47000, 51000, 1, true ), array( $r['vinny'] ?? null, $eur( 1 ), $eur( 2 ), count( mytn_av_teraz( $teraz() ) ), mytn_auto_smie( 1, $teraz() ) > 0 ) );
+$bezvlaku();
+update_user_meta( 1, 'mytn_cheat', 1 );
+over( 'cheat ostáva vylúčený', array( 1, 50000, 0 ), array( $naraz()['bez'] ?? 0, $eur( 1 ), count( mytn_av_teraz( $teraz() ) ) ) );
+$bezvlaku();
+$A    = $AUTO;
+$AUTO = null;
+over( 'bez vlaku aj bez auta sa nič nestrháva', array( 1, 50000 ), array( $naraz()['bez'] ?? 0, $eur( 1 ) ) );
+update_user_meta( 1, 'mytn_vezie', json_encode( array( 'k' => 'n', 'spr' => 0, 'cest' => 1, 'pes' => array( 19.3, 49.08, 0 ), 'cas' => $teraz() ) ) );
+over( 'cestujúci, ktorý vošiel pešo pod vlak, má pokutu', array( 4000, 46000 ), array( mytn_podvlakom( 1, $teraz() )['peniaze'], $eur( 1 ) ) );
+$AUTO = $A;
 echo $zle ? "ZLE: $zle\n" : "všetko ok\n";
 exit( $zle ? 1 : 0 );
