@@ -1158,7 +1158,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   /** pozvánka k rulete: 'tu' = hráč je pešo v Ružomberku, 'volny' = nejazdí a môže tam začať, '' = má vlak, misiu, cestu alebo riadi premávku */
   const kRulete = () => {
     if (S.havaria || trenazer.on || drezM.on || drezM.bezi || drezM.p0 || banaM.on || banaM.bezi || banaM.p0 || posunU.pd || spol.d || (online && online.rezim === 'dispecer')) return '';
-    if (S.cest && S.run) { if (peso.vo) return ''; const i = cestO.tu(); return i >= 0 && net.stations[i].name === 'Ružomberok' ? 'tu' : cestO.listok() ? '' : 'volny'; }
+    if (S.cest && S.run) { if (peso.vo) return ''; const s = net.stations.find((q) => q.name === 'Ružomberok'); /* nie najbližšia stanica, tou býva Korytnička */ return s && Math.hypot(s.x - peso.x, s.z - peso.z) < 900 ? 'tu' : cestO.listok() ? '' : 'volny'; }
     if (S.run) return S.sleduj && S.sleduj !== 'zaznam' && !S.vezie && !poSled ? 'volny' : ''; const j = store.get('jazda', null); return j && (j.cp || j.plne) && Date.now() - j.t < 3e5 ? '' : 'volny';
   };
   const doRuzomberka = async () => { if (depo.otv) depo.zavri(); if (online.map && !online.map.hidden) online.zavri(); menu.hidden = true; try { await cestStart(net.stations.findIndex((q) => q.name === 'Ružomberok'), 0); } catch (x) { openMenu(); throw x; } };
