@@ -11,6 +11,7 @@ import { Tma, TMA } from './tma.js';
 import { Vozovky } from './priecestie.js';
 import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
+import { uzka, uzkeKolaje } from './uzke.js';
 import { zasnez } from './rocne.js';
 import { trolej, stoziarTrate } from './trolej.js';
 import { vchody } from './modely/stanice/stavebnica.js';
@@ -238,14 +239,16 @@ export class World {
     /* v editore má každá vrstva vlastné siete, v hre je všetko spolu */ const vo = (v, fn) => { const q = SD(v), n = G.children.length; this.T = q.T; this.LA = q.LA; fn(q.b, q.glow, q.glowN); if (this.vrstvy) for (let j = n; j < G.children.length; j++) G.children[j].traverse((o) => o.layers.set(VR[v])); };
     const voP = function* (v, fn) { const q = SD(v), n = G.children.length; this.T = q.T; this.LA = q.LA; yield* fn.call(this, q.b, q.glow, q.glowN); if (this.vrstvy) for (let j = n; j < G.children.length; j++) G.children[j].traverse((o) => o.layers.set(VR[v])); }.bind(this); // to isté po krokoch
     this.ED = this.vrstvy ? (G.userData.ed = []) : null;
-    if (d.runs.length) yield* voP('kolaje', function* () {
-      add(this.sweep(d.runs, [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]], ox, oz, true), this.m.ballast, false);
+    const RN = d.runs.filter((r) => !uzka(this.net.edges[r.e])), RU = RN.length < d.runs.length ? d.runs.filter((r) => !RN.includes(r)) : [];
+    if (RU.length) yield* voP('kolaje', function* () { yield* uzkeKolaje(this, RU, G, ox, oz, add); });
+    if (RN.length) yield* voP('kolaje', function* () {
+      add(this.sweep(RN, [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]], ox, oz, true), this.m.ballast, false);
       yield; const R = 0.7535, top = [], side = [];
       for (const s of [-R, R]) { top.push([s - 0.036, 0, s + 0.036, 0]); side.push([s - 0.036, -0.045, s - 0.036, 0], [s - 0.012, -0.15, s - 0.012, -0.045], [s - 0.072, -0.17, s - 0.012, -0.145], [s + 0.036, 0, s + 0.036, -0.045], [s + 0.012, -0.045, s + 0.012, -0.15], [s + 0.012, -0.145, s + 0.072, -0.17]); }
-      add(this.sweep(d.runs, top, ox, oz), this.m.top, false); yield; add(this.sweep(d.runs, side, ox, oz), this.m.side, false);
+      add(this.sweep(RN, top, ox, oz), this.m.top, false); yield; add(this.sweep(RN, side, ox, oz), this.m.side, false);
       // podvaly
       const S = [], q = new THREE.Quaternion(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
-      for (const r of d.runs) {
+      for (const r of RN) {
         yield; const e = this.net.edges[r.e];
         for (let i = 1; i < r.pts.length; i++) {
           const a = r.pts[i - 1], b = r.pts[i], L = b[2] - a[2], h = Math.atan2(b[0] - a[0], b[1] - a[1]);
@@ -427,7 +430,7 @@ export class World {
     } else for (const [, k] of todo.slice(0, max)) { this.stavalo = true; hotovo(k, this.build(k)); if (max > 1 && performance.now() - tS > 60) break; }
     for (const [k, g] of this.loaded) {
       const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
-      for (const [s, m] of [[g.userData.sleepers, 900], [g.userData.wire, 1500]]) if (s) { s.blizko = d < m; if (!s.vBaliku) s.visible = s.blizko; }
+      for (const [s, m] of [[g.userData.sleepers, 900], [g.userData.podvalyUz, 900], [g.userData.zuby, 160], [g.userData.wire, 1500]]) if (s) { s.blizko = d < m; if (!s.vBaliku) s.visible = s.blizko; }
       if (d > this.range + 250 && !pre.has(k)) { this.dispose(g); this.loaded.delete(k); }
     }
     return todo.length;

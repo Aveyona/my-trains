@@ -79,6 +79,7 @@ import { Opravy } from './opravy.js';
 import { Tocne } from './tocne.js';
 import { NasypkyMiesta } from './nasypky-miesta.js';
 import { Spriahlo } from './spriahlo.js';
+import { ponuka } from './uzke.js';
 import { Napatie, NAP, systemy, moze, slovom, vozidloVlaku } from './napatie.js';
 import { drotySvetlo } from './drot.js';
 import { TMA, tmaV } from './tma.js';
@@ -648,7 +649,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const M = (k) => menu.querySelector(`[data-m="${k}"]`), mark = () => { for (const [k, v] of [['east', sel.east ? '1' : '0'], ['hour', String(sel.hour)], ['q', vlast.on ? 'vl' : qv], ['tien', tienov()]]) M(k).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); posuv(); };
   const again = () => { if (!S.run && S.ready) place(sel.st, sel.east); };
   // výber stanice: hľadanie bez diakritiky v zozname celej SR
-  const inp = M('st'), list = menu.querySelector('.list'), names = net.stations.map((q, i) => [fold(q.name), i]); let cur = 0;
+  const inp = M('st'), list = menu.querySelector('.list'), names = net.stations.map((q, i) => [fold(q.name), i]).filter(([, i]) => ponuka(net.stations[i])); let cur = 0;
   const showList = () => { const q = fold(inp.value.trim()), all = inp.dataset.all === '1', r = names.filter(([n]) => all || n.includes(q)).sort((a, b) => (all ? 0 : b[0].startsWith(q) - a[0].startsWith(q)) || net.stations[a[1]].halt - net.stations[b[1]].halt || a[0].localeCompare(b[0], 'sk')).slice(0, 60); const O = all || !q ? [] : HL.najdi(inp.value, 0, 12).ob; cur = 0; list.innerHTML = r.length || O.length ? r.map(([, i], k) => `<button type="button" data-i="${i}"${k ? '' : ' class="on"'}>${esc(net.stations[i].name)}${net.stations[i].halt ? '<small> zastávka</small>' : ''}</button>`).join('') + O.map((o, k) => `<button type="button" data-i="${o.st}"${k || r.length ? '' : ' class="on"'}>${esc(o.n)}<small> ${o.druh}, najbližšia stanica ${esc(net.stations[o.st].name)} ${kmt(o.d)}</small></button>`).join('') : '<em>Taká stanica ani obec v zozname nie je.</em>'; list.hidden = false; };
   // Robo: počas jazdy sa vlak neopustí výberom v menu – stanica, rušeň a súprava sa použijú až po „Opustiť vlak“
   let novaSt = false; const jazdim = () => S.run && !S.sleduj;
@@ -1103,7 +1104,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   }
   /** vráti vlak presne tam a tak, ako bol pri poslednom uložení */
   async function obnov(j) {
-    sup = SUPRAVY.find((q) => q.id === j.supr) || sup; M('supr').value = sup.id; const X = j.x * 1e7, Y = j.y * 1e7; let k = 0, m = 1e18; net.stations.forEach((q, i) => { const d = Math.hypot((q.lon - X) * 0.66, q.lat - Y); if (d < m) { m = d; k = i; } });
+    sup = SUPRAVY.find((q) => q.id === j.supr) || sup; M('supr').value = sup.id; const X = j.x * 1e7, Y = j.y * 1e7; let k = 0, m = 1e18; net.stations.forEach((q, i) => { const d = Math.hypot((q.lon - X) * 0.66, q.lat - Y); if (d < m && ponuka(q)) { m = d; k = i; } });
     sel.st = k; sel.east = j.east; inp.value = net.stations[k].name; await goTo(k, sel.east); await net.load(net.X(X), net.Z(Y), 6000, addNet); if (j.P.some((p) => !net.edges[p[0]])) { toast('Poslednú jazdu sa nepodarilo obnoviť.', 'bad'); return false; }
     sel.hour = j.h; mark(); if (j.S.cheat) store.set('cheat', 0); jazdi(); kartaR.s.jazdy = 0; if (j.rus && zamenRusen(j.rus)) place(k, sel.east); start.zrus(); if (j.voz.join() !== vlak.voz.map((v) => v.t.m.id).join()) { vlak.set(j.voz, SPEC); vlak.ids = sup.voz; } vlak.nl = j.nl; tocne.obnov(j.toc); prestav(net, retaz(j)); vlak.zPolohy(j); spr.obnov(j.odst); { const s0 = S.rv; Object.assign(S, j.S); S.rv = s0 || 0; if (j.S.rv && !S.rv) { if (mozeRv()) setRv(1); else { S.flip = 1; S.sit = 0; } } } if (S.view > 3) { S.view = 0; S.sit = S.flip > 0 ? 0 : 1; } S.ended = false; if (S.cheat) { store.set('cheat', 1); if (online) online.cheat(true); } locs(); setHour(j.S.hour); S.t = j.S.t; S.light = j.S.light ? 1 : 0; if (j.car > 0 && j.car <= vlak.osob) vlak.vstup(j.car); if (S.view !== 0) S.sit = Math.max(0, S.sit); if (cab.dvojity && S.sit < 0 && !vlak.car) S.sit = S.flip > 0 ? 0 : 1; Object.assign(look, j.look); app.dataset.view = S.view; app.classList.toggle('mt-walk', S.view === 0 && (vlak.car > 0 || S.sit < 0)); trasa = j.tr && Array.isArray(j.tr.st) ? j.tr : null; S.plne = j.plne || j.cp ? 1 : 0; if (j.cp && online) { S.online = true; online.start(j.cp, true); if (obt() === 'narocna' && !j.cp.misia.st && Math.abs(S.v) < 0.05) startuj(); } else if (S.plne && online) online.volny(); posunU.obnov(j.posun); if (j.zs && !S.v) startuj(); if (j.pes) await pesObnov(j.pes);
     pose(); trees.last = null; for (let i = 0; i < 6; i++) world.update(center, 1); info(); hud(); help.hidden = true; toast('Pokračuješ tam, kde si skončil.'); return true;
