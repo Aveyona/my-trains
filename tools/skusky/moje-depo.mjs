@@ -37,6 +37,10 @@ if (LEN === 'stanice') {
   await kl('spatst'); await g.fill('[name=hladaj]', 'strba'); await g.evaluate(() => { document.querySelector('.mt-md').scrollTop = 0; }); await obr('s4-moje'); await g.setViewportSize({ width: 390, height: 844 }); await obr('s5-mobil'); await sirka('zoznam'); await kl('stanica', 'Štrba'); await g.waitForTimeout(300); await obr('s6-mobil'); await sirka('stanica');
   console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length || zle.length ? 1 : 0);
 }
+{ // okno je stránka menu: Hrať pod ním nevidno, označené je Moje stavby a iná položka ho zavrie
+  const menu = () => g.evaluate(() => [document.querySelector('.mt-menu nav [aria-current]')?.textContent, getComputedStyle(document.querySelector('.mt-hm section.on')).visibility, !document.querySelector('.mt-md').hidden]), kn = (m) => g.evaluate((m) => document.querySelector(`.mt-menu nav [data-m=${m}]`).click(), m); over('menu pri okne', ['Moje stavby', 'hidden', true], await menu());
+  await kn('n_nast'); over('Nastavenia okno zavrú', ['Nastavenia', 'visible', false], await menu()); await kn('mdepo'); await g.waitForSelector('.mt-md .md-p'); await g.evaluate(() => document.querySelector('.mt-md [data-x]').click()); over('Zavrieť vráti predošlú stránku', ['Nastavenia', 'visible', false], await menu()); await kn('n_hrat'); await kn('mdepo'); await g.waitForSelector('.mt-md .md-p');
+}
 if (LEN === 'sypky') {
   const sirka = async (n) => over('mobil bez vodorovného posúvania, ' + n, true, await g.evaluate(() => { const e = document.querySelector('.mt-md'); return e.scrollWidth <= e.clientWidth + 1; }));
   await kl('tab', 'sy'); await g.waitForSelector('.sy-z li'); over('silá v zozname a na mapke', [12, 12], await g.evaluate(() => [document.querySelectorAll('.sy-z li').length, document.querySelectorAll('.sy-m g').length])); await obr('y1-zoznam'); await g.evaluate(() => { const e = document.querySelector('.sy-m [data-st="Leopoldov"]'); e.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); await g.waitForSelector('[data-a=kups]'); await g.waitForTimeout(200); await obr('y2-kupa');

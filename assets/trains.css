@@ -594,3 +594,5 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 .mt-md .sy-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 12px;font-size:14px}.mt-md .sy-l span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:50%;background:#ffc65c}.mt-md .sy-l .mo::before{background:#6fd08c}.mt-md .sy-l .ob::before{background:#aeb6c2}
 #mytn-app .mt-md .sy-z li button[data-a=silo]{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 130px}.mt-md .sy-z span{overflow-wrap:anywhere}.mt-md .sy-d{padding:4px 14px 14px}.mt-md .sy-a{margin:0;padding-left:20px;max-width:70ch}.mt-md .sy-a li{display:list-item;margin:0 0 6px;padding:0;border:0}
 #mytn-app .mt-md .sy-z .sy-d .ps-k button{display:block;width:auto;min-height:44px;padding:0 18px;background:#ffc65c;color:#17130a;font-weight:700}#mytn-app .mt-md .sy-z .sy-d .ps-k button:disabled{background:rgba(255,255,255,.12);color:#c3cbb9}
+/* Moje stavby sú stránka hlavného menu, ostatné stránky pod oknom nevidno */
+.mt-stavby .mt-hm section{visibility:hidden}
