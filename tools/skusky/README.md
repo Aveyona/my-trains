@@ -377,3 +377,6 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 `POMALY=1` pridá do tej istej skúšky vymyslený pomalší vlak, ktorý potom zastane: robot ide len podľa riadka Teraz a nesmie doň naraziť.
 - `dvaja-online/nakupy.mjs`: kúpa elektrárne, prestavby a hodinového lístka na skutočnej databáze, odomknutie misie a nástup z Mapy (`SKRIPT=nakupy.mjs python3 -I tools/skusky/dvaja-online/cela-jazda.py /wordpress nehoda`).
 - `cela-jazda.py` pozná aj misie elektrárne: `PRIPRAV` = PHP pred jazdou, `OB=normalna` obtiažnosť, `UVIAZNI=1` auto na priecestí. `karci-dvaja-misie.mjs` má aj hkarci5, hkarci6 a hzach1 až hzach4.
+- `cela-jazda.py`: `SERVIS=0..3` pridá poruchu z nedbanlivosti (robot ťukne na Privolať servis), `OPROTI=1` vymyslený vlak oproti, ktorý po 40 s odíde.
+- `dvaja-online/sprievodca-dvaja.mjs`: sprievodca z Hrať online na skutočnej databáze, zamknutie bez výcviku aj na serveri, nástup do vlaku iného hráča a do vlaku z grafikonu (`SKRIPT=sprievodca-dvaja.mjs … cela-jazda.py /wordpress nehoda`).
+- `web-listok.mjs`: hodinový lístok a nástup z Mapy na skutočnom webe, skúšobný účet.
