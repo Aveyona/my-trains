@@ -2,6 +2,7 @@
 // Pravý bok (+x) je pri chodbičke a má štyri malé okná, ľavý (−x) má nasávacie žalúzie strojovne.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
+import { STAV, kontrolka } from '../../kontrolky.js';
 
 const R = 0xbe1319, CR = 0xe2e2dd, KA = 0x7d868a, RAM = 0x596064, DK = 0x1f2224, GY = 0x747b7f, BG = 0x3b3f42, RP = 0x742a22;
 const spec = { mass: 89600, power: 4000000, force: 210000, vmax: 160, bv: 84, len: 16.74, bogie: 4.15, wheel: 0.625, floor: 1.66, electric: true };
@@ -300,7 +301,7 @@ function interier() {
   /** d = údaje vlaku, night = tma (0–1), d.osv = gombík osvetlenia prístrojov (0–3) */
   function panel(d, night) {
     const osv = d.osv === undefined ? 2 : d.osv; night = Math.round(night * 20) / 20; svit.position.set(...(d.sed === 1 ? [-0.42, 2.8, 7.42] : [0.42, 2.8, -7.42])); svit.intensity = night * osv * 0.12;
-    const ps = [d.time, d.st, Math.round(d.v * 2), Math.round(d.kv * 30), Math.round(d.i1 / 8), Math.round(d.pipe * 25), Math.round(d.cyl * 25), d.power > 0, d.brake > 0, d.emerg, d.over, d.hv, d.zap, Math.round((d.vzd ?? 8.6) * 10), Math.floor((d.km || 0) * 10), d.lim, d.nl, d.sd, d.dir, d.gr, Math.round((d.ciel ?? -1) / 10), night, osv].join(); if (ps === podpis) return; podpis = ps;
+    const ps = [d.time, d.st, Math.round(d.v * 2), Math.round(d.kv * 30), Math.round(d.i1 / 8), Math.round(d.pipe * 25), Math.round(d.cyl * 25), d.power > 0, d.brake > 0, d.emerg, d.over, d.hv, d.zap, Math.round((d.vzd ?? 8.6) * 10), Math.floor((d.km || 0) * 10), d.lim, d.nl, d.sd, d.dir, d.gr, Math.round((d.ciel ?? -1) / 10), night, osv, STAV.k].join(); if (ps === podpis) return; podpis = ps;
     br = 1 - night * 0.86; pd = night * [0, 0.5, 0.85, 1.2][osv]; g.setTransform(MK, 0, 0, MK, 0, 0); g.textBaseline = 'middle'; g.fillStyle = col('#191b1c'); g.fillRect(0, 0, 1536, 324); for (const x of [474, 736, 1114, 1400]) { ciara(x, 4, x, 320, 4, col('#090a0a')); ciara(x + 3, 4, x + 3, 320, 1, col('#3a3e40')); }
     // terminál Kapsch: zelený displej, oranžové a modré tlačidlá, dve klávesnice
     box(6, 6, 462, 212, col('#0c0d0e'), 6); box(30, 12, 414, 200, col('#2b2e30'), 4); T('KAPSCH', 372, 28, 17, sv('#d2a63c')); box(46, 44, 196, 66, '#040706', 3); g.strokeStyle = col('#8d9294'); g.lineWidth = 1; g.strokeRect(40, 38, 208, 78); g.save(); g.beginPath(); g.rect(48, 46, 192, 62); g.clip(); T(d.time + '  350 012-1', 56, 64, 19, '#37c79a', 'left', 600); T((d.st || '').slice(0, 20), 56, 91, 16, '#2fae88', 'left', 600); g.restore();
@@ -313,7 +314,7 @@ function interier() {
     for (const [x, y, v, m, l, u, n] of [[494, 36, d.kv, 4, 'TROLEJ. NAPÄTIE ~', 'kV', 'EŽ'], [618, 36, d.i1, 1200, 'TRAK. PRÚD I', 'A', 'EŽ'], [494, 190, d.kv * 0.98, 4, 'TROLEJ. NAPÄTIE =', 'kV', 'EŽ'], [618, 190, d.i1 * 0.98, 1200, 'TRAK. PRÚD II', 'A', 'EŽ']]) { stvor(x, y, 104, v, m, u, n); box(x + 2, y - 24, 100, 15, sv('#dcc63a'), 2); T(l, x + 52, y - 16, 9, '#17191a', 'center', 700); }
     etcs(752, 46, 264, 220, d);
     // panel vlakového zabezpečovača: červené číslice povolenej rýchlosti a kontrolky
-    box(1030, 14, 74, 166, col('#0a0b0c'), 3); g.strokeStyle = col('#303436'); g.lineWidth = 2; g.strokeRect(1030, 14, 74, 166); box(1038, 26, 58, 40, '#140404', 2); T(String(Math.round(d.lim || 0)), 1067, 47, 30, d.over ? '#ff5a3a' : '#e8331f', 'center'); kruh(1050, 92, 6, '#3f63ff'); kruh(1084, 92, 6, d.over ? '#ffb02a' : '#3a2c10'); kruh(1050, 120, 6, d.emerg ? '#ff3a28' : '#3a1210'); kruh(1084, 120, 6, d.hv === false ? '#3a1210' : '#2fd07a'); stitk('VLAKOVÝ ZAB.', 1067, 152, 66); T('Rad 350', 1067, 300, 10, col('#8d9294'), 'center', 500);
+    box(1030, 14, 74, 166, col('#0a0b0c'), 3); g.strokeStyle = col('#303436'); g.lineWidth = 2; g.strokeRect(1030, 14, 74, 166); box(1038, 26, 58, 40, '#140404', 2); T(String(Math.round(d.lim || 0)), 1067, 47, 30, d.over ? '#ff5a3a' : '#e8331f', 'center'); [[1050, 92, 'MIREL', '#3f63ff', true], [1084, 92, 'OVER', '#ffb02a', d.over], [1050, 120, 'RB', '#ff3a28', d.emerg], [1084, 120, 'HV', '#2fd07a', d.hv !== false]].forEach(([x, y, n, c, on]) => { kruh(x, y, 6, mix(c, 0.22)); kontrolka(g, n, x, y, 6, c, on); }); stitk('VLAKOVÝ ZAB.', 1067, 152, 66); T('Rad 350', 1067, 300, 10, col('#8d9294'), 'center', 500);
     // manometre, zelený displej, gombík
     mano(1196, 88, 52, [d.pipe, d.cyl], 10); mano(1328, 78, 52, [d.vzd ?? 8.6], 12); stitk('POTRUBIE / VALEC', 1196, 162, 98); stitk('VZDUCHOJEM', 1328, 152, 84); box(1156, 190, 92, 104, col('#0d0e0f'), 4); box(1166, 200, 72, 84, mix('#27331d', Math.max(br, 0.25), pd * 0.5), 2); { const c = mix('#a9c24a', Math.max(br, 0.4), pd * 0.4); T(((d.km || 0)).toFixed(1).replace('.', ','), 1202, 228, 20, c, 'center'); T('km', 1202, 252, 12, c, 'center'); T(d.hv === false ? 'VYP' : 'HV', 1202, 272, 11, c, 'center'); } stitk('JAS', 1332, 262, 44);
     // pravý stĺpec: gombík, zelené a červené tlačidlo so žltými štítkami
