@@ -255,7 +255,7 @@ function mytn_herna_stol( $uid, $k, $n ) {
 	$o = array();
 	foreach ( $L as $u => $r ) {
 		$S   = $r ? (array) json_decode( $r->stavky, true ) : array();
-		$o[] = array( 'm' => mytn_meno( $u ), 'ja' => $u === $uid, 'e' => $r ? (int) $r->eur : 0, 's' => (object) $S, 'v' => $r && null !== $n ? mytn_herna_vyhra( $S, $n )[0] : null );
+		$o[] = array( 'id' => (int) $u, 'm' => mytn_meno( $u ), 'ja' => $u === $uid, 'e' => $r ? (int) $r->eur : 0, 's' => (object) $S, 'v' => $r && null !== $n ? mytn_herna_vyhra( $S, $n )[0] : null );
 	}
 	return $o;
 }
@@ -357,6 +357,56 @@ function mytn_herna_daj_vlak( $uid ) {
 	return $o;
 }
 
+/**
+ * Pozvánka k rulete ( správa herpozvi cez mytn_spravy, odpoveď herano alebo hernie ). Vráti '' alebo prečo sa nedá poslať.
+ * Toho istého hráča možno pozvať raz za MYTN_HERNA_POZV sekúnd, aj keď odmietol, a za hodinu poslať najviac 10 pozvánok.
+ */
+defined( 'MYTN_HERNA_POZV' ) || define( 'MYTN_HERNA_POZV', 900 );
+function mytn_herna_pozvi( $uid, $komu ) {
+	global $wpdb;
+	if ( $komu < 1 || $komu === (int) $uid || ! get_userdata( $komu ) || in_array( (int) $uid, mytn_vys_stlmeni( $komu ), true ) ) {
+		return 'Tohto hráča nemožno pozvať.';
+	}
+	$r = mytn_herna_riadok( $komu );
+	if ( $r && (int) $r->vnutri >= mytn_herna_cas() - 90000 ) {
+		return mytn_meno( $komu ) . ' už v herni je.';
+	}
+	$kl = 'mytn_herpozv_' . $uid . '_' . $komu;
+	$do = (int) get_transient( $kl ) - time();
+	if ( $do > 0 ) {
+		return 'Tohto hráča si už pozval. Znova ho môžeš pozvať o ' . (int) ceil( $do / 60 ) . ' min.';
+	}
+	$n = (int) get_transient( 'mytn_herpozvy_' . $uid );
+	if ( $n >= 10 ) {
+		return 'Poslal si priveľa pozvánok, skús to o hodinu.';
+	}
+	$now  = (int) round( microtime( true ) * 1000 );
+	$mimo = ! mytn_vezie_kde( $komu, mytn_vezie_vsetci( $now ), $now ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ); // phpcs:ignore WordPress.DB
+	if ( $mimo && ! mytn_push_moze( $komu, 'pozvanka' ) ) {
+		return 'Tento hráč teraz nie je v hre a upozornenie sa mu poslať nedá.';
+	}
+	set_transient( $kl, time() + MYTN_HERNA_POZV, MYTN_HERNA_POZV );
+	set_transient( 'mytn_herpozvy_' . $uid, $n + 1, HOUR_IN_SECONDS );
+	mytn_spol_sprava( $uid, $komu, 'herpozvi', '', -1, $now );
+	if ( $mimo ) {
+		mytn_push_posli( $komu, array( 'title' => mytn_meno( $uid ) . ' ťa volá k rulete', 'body' => 'Herňa Disrespect je v stanici ' . MYTN_HERNA_ST . '. Pozvánka platí 15 minút.', 'tag' => 'mytn-pozvanka', 'pozvanka' => (int) $wpdb->insert_id, 'ttl' => 840 ) );
+	}
+	return '';
+}
+
+/** Odpoveď na pozvánku: true, ak ešte platila. $hned = príde hneď, inak až po svojej jazde. */
+function mytn_herna_odpoved( $uid, $id, $ano, $hned ) {
+	global $wpdb;
+	$ts  = $wpdb->prefix . 'mytn_spravy';
+	$now = (int) round( microtime( true ) * 1000 );
+	$p   = $wpdb->get_row( $wpdb->prepare( "SELECT id, od FROM $ts WHERE id = %d AND komu = %d AND typ = 'herpozvi' AND cas > %d", $id, $uid, $now - 900000 ) ); // phpcs:ignore WordPress.DB
+	if ( ! $p || 1 !== (int) $wpdb->delete( $ts, array( 'id' => (int) $p->id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
+		return false;
+	}
+	mytn_spol_sprava( $uid, (int) $p->od, $ano ? 'herano' : 'hernie', $ano && $hned ? '1' : '', -1, $now );
+	return true;
+}
+
 function mytn_herna_rest( WP_REST_Request $q ) {
 	global $wpdb;
 	$uid = get_current_user_id();
@@ -381,6 +431,9 @@ function mytn_herna_rest( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE $t SET vnutri = 0 WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true );
 	}
+	if ( 'odpoved' === $a ) { // pozvaný hráč ešte v herni nie je
+		return mytn_herna_odpoved( $uid, (int) ( $in['pozvanka'] ?? 0 ), ! empty( $in['ano'] ), ! empty( $in['hned'] ) ) ? array( 'ok' => true ) : $zle( 'Pozvánka už neplatí.' );
+	}
 	$kde = in_array( $a, array( 'vstup', 'stavka', 'vlak' ), true ) ? mytn_cestujuci_kde( $uid ) : null; // null = server jeho polohu nevie
 	if ( null !== $kde && MYTN_HERNA_ST !== $kde ) {
 		return $zle( 'K rulete sa dostaneš len pešo v stanici ' . MYTN_HERNA_ST . '. Ak v nej práve stojíš, skús to o chvíľu znova.' );
@@ -397,6 +450,10 @@ function mytn_herna_rest( WP_REST_Request $q ) {
 	}
 	if ( 'stav' === $a || 'vstup' === $a ) {
 		return mytn_herna_stav( $uid ) + ( empty( $in['garaz'] ) ? array() : array( 'garaz' => mytn_garaz_stav( $uid ) ) );
+	}
+	if ( 'pozvi' === $a ) {
+		$x = mytn_herna_pozvi( $uid, (int) ( $in['komu'] ?? 0 ) );
+		return '' === $x ? array( 'ok' => true ) : $zle( $x );
 	}
 	if ( 'stavka' === $a ) {
 		$x = is_int( $in['kolo'] ?? null ) ? mytn_herna_stav_kolo( $uid, $in['kolo'], $in['stavky'] ?? null ) : 'Táto stávka neplatí.';
