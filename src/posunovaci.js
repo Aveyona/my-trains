@@ -15,7 +15,7 @@ Object.assign(POZY, {
   ukazovatel: (G, t, pt = 1) => { nohy(G, 0.5, -0.55, 0.05, -0.35); predklon(G, 0.5, 0.04); ruky(G, 0.75, 0.5 + 0.75 * mak(pt, 0.4, 0.8) * (1 - mak(pt, 1.3, 1.6)), 0, 0.1); G.children[1].rotation.set(-0.35 + Math.sin(Math.max(0, pt - 1.1) * 9) * 0.12 * (pt > 1.1 && pt < 1.8 ? 1 : 0), 0, 0); },
   podVozen: (G, t) => { nohy(G, 1.5, -1.5, -0.05, -1.5); predklon(G, 0.62, 0.42); ruky(G, 0.7, 0.15); G.children[1].rotation.set(-0.1, Math.sin(t * 1.9) * 0.5, 0); },
 });
-Object.assign(UDERY, { klepe: [[0.78, 'klatik'], [1.18, 'klatik'], [1.74, 'koleso']], klepe1: [[0.7, 'volny'], [1.2, 'koleso']] });
+Object.assign(UDERY, { klepe: [[0.78, 'klatik'], [1.18, 'klatik'], [1.74, 'koleso']], klepe1: [[0.7, 'klatik'], [1.2, 'koleso']] });
 function mak(t, a, b) { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); }
 /** predklon k brzde a údery: pomalý nápriah, rýchly úder a malý odskok; po poslednom údere postava nakloní hlavu a počúva */
 function zohne(G, k, pt, U, sila) {
@@ -66,7 +66,7 @@ export class Posunovaci {
   }
   krokM(dt) {
     const { center } = this.h; let m = this.m; if (!m) { if ((this.dal -= dt) > 0) return; this.dal = 3; const q = this.vlakNaPrehliadku(); if (!q || q.V.prezrety === q.V.voz || (q.V === this.h.vlak && this.skusa && this.skusa())) { this.kand = null; return; } if (this.kand !== q.V.voz) { this.kand = q.V.voz; return; } // stojí aspoň pár sekúnd
-      const w = q.V.voz[0], [e, L] = this.koniec(w, q.L.position), s = this.strana(w, 0), [x, z, y] = this.svet(w, s * BOK, e * (L + 0.4)); if (Math.hypot(x - center.x, z - center.z) > 260) return; m = this.m = { ...q, voz: q.V.voz, c: this.novy(1), s, i: 0 }; q.V.prezrety = q.V.voz; m.c.na(x, z, y); m.c.r = 1.7; m.c.uder = (d) => { if (this.h.tuk && Math.hypot(m.c.x - center.x, m.c.z - center.z) < 70) this.h.tuk(m.c, d); }; this.plan(m); }
+      const w = q.V.voz[0], [e, L] = this.koniec(w, q.L.position), s = this.strana(w, 0), [x, z, y] = this.svet(w, s * BOK, e * (L + 0.4)); if (Math.hypot(x - center.x, z - center.z) > 260) return; m = this.m = { ...q, voz: q.V.voz, c: this.novy(1), s, i: 0 }; q.V.prezrety = q.V.voz; m.c.na(x, z, y); m.c.r = 1.7; m.c.uder = (d) => { if (this.h.tuk && Math.hypot(m.c.x - center.x, m.c.z - center.z) < 70) this.h.tuk(m.c, d, true); }; this.plan(m); }
     if (m.stav !== 'von' && (m.v() > 0.12 || m.V.voz !== m.voz)) { m.stav = 'von'; const c = m.c, w = m.voz[Math.min(m.i, m.voz.length - 1)]; c.zrus(); if (w.G.parent) { const q = w.G.worldToLocal(v.set(c.x, c.y, c.z)), z = q.z, [x, zz] = this.svet(w, m.s * (BOK + 1.0), z); if (this.h.net.near(x, zz, 3) > 1.9) c.chod(x, zz, 2); } c.cakaj(14, 'volny').zmiz(); }
     m.c.krok(dt, this.T); if (this.h.noc) (m.c.bat ||= new Baterka(this.h.scene, this.h.ces)).krok(m.c, ...pri(m.c, m.voz.map((w) => [w.G, w.z.len / 2])), this.h.noc()); if (m.c.hotovy || Math.hypot(m.c.x - center.x, m.c.z - center.z) > 420) { m.c.bat?.zahod(); m.c.zahod(); this.m = null; this.dal = 6; }
   }
