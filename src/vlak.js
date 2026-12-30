@@ -74,6 +74,8 @@ export class Vlak {
     this.prepocitaj(); this.car = 0; Object.assign(this.con, { car: 1, z: -6, dir: 1, pauza: 0 }); this.detail(this.det);
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
+  /** vezie súprava ľudí? prvý vozeň za rušňom je osobný */
+  static ludia(ids) { const m = ids && VAGONY[ids[0]]; return !!m && !m.nakl && !Vlak.jeRusen(ids[0]); }
   static jeRusen(id) { return /^R\d/.test(id); }
   /** nastaví hra: je teraz dopravná špička? */
   static spicka() { return false; }

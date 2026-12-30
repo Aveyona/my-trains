@@ -61,7 +61,7 @@ export class Kamarat {
     const { toast, esc } = this.h, on = this.h.online(); let r; try { r = await on.api({ akcia: 'vezodp', pozvanka: id, ano: 1 }); } catch (e) { return toast(esc(e.message), 'bad'); } for (let i = 0; i < 120 && !this.h.pripravene(); i++) await new Promise((q) => setTimeout(q, 500)); /* hra otvorená z upozornenia sa ešte načítava */
     this.chce = 1; await this.kHracovi(naMapu(r.k), r.od);
   }
-  async kHracovi(k, id) { if (k[0] === 'h' && !this.h.online().hraci.some((q) => q.id === +k.slice(1))) await this.h.online().sync(); await this.h.nastup(k, 'cestujuci'); if (this.h.S.vezie && this.h.S.vezie.k === k) { this.h.online().sync(); this.k(id); } }
+  async kHracovi(k, id) { if (k[0] === 'h' && !this.h.online().hraci.some((q) => q.id === +k.slice(1))) await this.h.online().sync(); const vo = await this.h.nastup(k, 'cestujuci', id); if (vo === true && this.h.S.cest) { this.chce = 1; this.h.online().sync(); for (let i = 0; i < 16 && this.vCest(); i++) { await new Promise((r) => setTimeout(r, 500)); const q = this.spolu().find((x) => x.id === id); if (q && q.tu && q.pes[9] === 1 && i > 1) return this.vedla(q); } return; } /* chodí vlastnou postavou, sadne si vedľa kamaráta */ if (this.h.S.vezie && this.h.S.vezie.k === k) { this.h.online().sync(); this.k(id); } }
   /** pozvánka k rulete z upozornenia (src/herna.js) */
   kRulete(id, ano) { return ano ? this.h.herna().pridem(id) : this.h.herna().odpovedz(id, 0); }
   /** správy od servera; true = spracovaná */
