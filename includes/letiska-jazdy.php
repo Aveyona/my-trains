@@ -35,7 +35,7 @@ const MYTN_LEJ_MISIE = array(
 	), 'z' => 'Husle si podal priamo pri dverách. Večer v Londýne zahrala pridavok a venovala ho železničiarom a taxikárom.' ),
 	'hlet4' => array( 'let' => 'kosice', 'eur' => 0, 'xp' => 0, 'min' => 20, 'od' => array( 21.23657, 48.67334, -58 ), 'body' => array(
 		array( 'p' => 's', 'n' => 'Košice, stanica', 't' => 'Vezieš cestujúcich z lietadla k mimoriadnemu vlaku.' ),
-	), 'z' => 'Cestujúci prestupujú do vlaku. Nastúp k rušňovodičovi, do Popradu idete spolu.' ),
+	), 'z' => 'Cestujúci prestupujú do vlaku. Nastúp k rušňovodičovi, do Margecian idete spolu.' ),
 );
 const MYTN_LEJ_DVAJA = 'hlet4';
 const MYTN_LEJ_KM    = 0.3;      // km od miesta, kde už server uzná príchod; hra ho ohlási do 60 m
@@ -278,7 +278,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	$ma = fn( $u ) => array_column( array_filter( mytn_let_prehlad(), fn( $r ) => (int) $r->user_id === (int) $u ), 'letisko' );
 	if ( MYTN_LEJ_DVAJA !== $id ) {
 		$l = MYTN_LEJ_MISIE[ $id ]['let'];
-		return in_array( $l, $ma( $uid ), true ) ? '' : 'Odomkne sa kúpou letiska v Mojom biznise: ' . MYTN_LETISKA[ $l ]['n'] . '.';
+		return in_array( $l, $ma( $uid ), true ) ? '' : 'Odomkne sa kúpou letiska v časti Magnát: ' . MYTN_LETISKA[ $l ]['n'] . '.';
 	}
 	$d = $uid ? mytn_spol( $uid, (int) round( microtime( true ) * 1000 ) ) : null;
 	$L = array_merge( $ma( $uid ), mytn_spol_volna( $d ) ? $ma( $d['s'] ) : array() );

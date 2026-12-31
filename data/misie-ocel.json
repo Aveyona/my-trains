@@ -144,16 +144,16 @@
    "druh": "naklad",
    "zap": 1,
    "zac": "Haniska pri Košiciach",
-   "ciel": "Martin",
+   "ciel": "Kysak",
    "kmod": 3,
    "kmdo": 400,
    "co": "zvitky plechu",
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V sklade ocele v Martine čakajú na plech. Jeden zvitok váži aj dvadsať ton a nesmie sa pohnúť. V Kysaku zastav na kontrolu a potom už brzdi len zľahka.",
-   "z": "Všetky zvitky sú v Martine a ani jeden sa nepohol. Skladník si pochvalne pískol.",
-   "zz": "Zvitky sú v Martine. Skladník ich ešte raz premeria, plech je však celý.",
+   "t": "V sklade ocele v Martine čakajú na plech. Jeden zvitok váži aj dvadsať ton a nesmie sa pohnúť. Brzdi zľahka a po malých krokoch. V Kysaku zvitky skontrolujú a vlak si prevezme kolega.",
+   "z": "Všetky zvitky sú v Kysaku a ani jeden sa nepohol. Kolega si pochvalne pískol a odviezol ich do Martina.",
+   "zz": "Zvitky sú v Kysaku. Vozmajster ich ešte raz premeria, plech je však celý.",
    "eur": 9000,
    "xp": 700,
    "uroven": 1,
@@ -161,9 +161,9 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
-    "xhut41",
     "xhut42",
-    "xhut43"
+    "xhut43",
+    "xhut41"
    ],
    "var": [
     {
@@ -179,9 +179,9 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xhut41",
       "xhut42",
-      "xhut44"
+      "xhut44",
+      "xhut41"
      ]
     }
    ]
@@ -536,7 +536,7 @@
    "n": "Kontrola v Kysaku",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "V Kysaku zastav. Po prvých kilometroch treba skontrolovať, či si zvitky dobre sadli.",
+   "t": "V Kysaku zastav. Skôr než vlak pôjde do hôr, treba skontrolovať, či zvitky dobre sedia.",
    "u": "Zastav v Kysaku, skontrolujú sa zvitky.",
    "stoji": "Kontrolujú sa zvitky v lôžkach.",
    "konce": [
@@ -596,7 +596,7 @@
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Zaisťujú sa plachty vozňov.",
    "konce": [
-    "Plachty sú zaistené, čakáme vás v Martine."
+    "Plachty sú zaistené, v Martine budú radi."
    ]
   },
   "xhut44": {
@@ -624,7 +624,7 @@
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Mení sa poistka plachty.",
    "konce": [
-    "Plachta drží, čakáme vás v Martine."
+    "Plachta drží, v Martine budú radi."
    ]
   },
   "xhut51": {

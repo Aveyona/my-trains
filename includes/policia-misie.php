@@ -312,10 +312,10 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 		return $pre;
 	}
 	if ( MYTN_PM_DVAJA !== $id ) {
-		return 'Odomkne sa kúpou Dopravného úradu v Mojom biznise.';
+		return 'Odomkne sa kúpou Dopravného úradu v časti Magnát.';
 	}
 	$d = $uid ? mytn_spol( $uid, (int) round( microtime( true ) * 1000 ) ) : null;
-	return mytn_spol_volna( $d ) && mytn_urad_ma( (int) $d['s'] ) ? '' : 'Odomkne sa kúpou Dopravného úradu v Mojom biznise. Stačí, že ho má jeden z vás dvoch.';
+	return mytn_spol_volna( $d ) && mytn_urad_ma( (int) $d['s'] ) ? '' : 'Odomkne sa kúpou Dopravného úradu v časti Magnát. Stačí, že ho má jeden z vás dvoch.';
 }, 10, 3 );
 
 /** Misie v spoločnom zozname. */

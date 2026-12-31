@@ -514,7 +514,7 @@ function mytn_admin_vlastnictvo() {
 	}
 	$V = '' === $s ? $R : array_filter( $R, fn( $r ) => str_contains( mytn_vlast_hladaj( mytn_meno( (int) $r->user_id ) . '|' . $r->nazov . '|' . mytn_vlast_kde( $r ) . '|' . mytn_vlast_objekty( $r ) ), mytn_vlast_hladaj( $s ) ) );
 	?>
-	<p>Pozemky, depá a objekty, ktoré si hráči kúpili v Mojom biznise. Ceny a pravidlá sa menia na stránke <a href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-pozemky' ) ); ?>">Stavby hráčov</a>.</p>
+	<p>Pozemky, depá a objekty, ktoré si hráči kúpili v časti Magnát. Ceny a pravidlá sa menia na stránke <a href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-pozemky' ) ); ?>">Stavby hráčov</a>.</p>
 	<div class="st-k">
 		<div><span>Kúpené pozemky</span><b><?php echo count( $R ); ?></b><small>z <?php echo count( array_filter( mytn_poz_miesta(), fn( $m ) => empty( $m['star'] ) ) ); ?> v ponuke</small></div>
 		<div><span>Postavené objekty</span><b><?php echo (int) array_sum( array_map( fn( $r ) => count( mytn_poz_objekty( $r ) ), $R ) ); ?></b></div>

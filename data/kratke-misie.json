@@ -286,6 +286,2230 @@
     "Prostredná dolina",
     "Vydrovo - Horný tábor"
    ]
+  },
+  "hbardotka": {
+   "zac": [
+    "Zvolen osobná stanica",
+    "Turčianske Teplice"
+   ],
+   "t": [
+    "Vo Vrútkach je deň otvorených dverí a hlavná hviezda chýba. Priveďte ju po vlastnej osi.",
+    "Vo Vrútkach je deň otvorených dverí a hlavná hviezda chýba. Priveďte ju po vlastnej osi. Kolega ju doviedol do Turčianskych Teplíc, ďalej je vaša."
+   ]
+  },
+  "hdivad1": {
+   "zac": [
+    "Bratislava hlavná stanica",
+    "Harmanec jaskyňa"
+   ],
+   "t": [
+    "Herci vezú kulisy, kostýmy a trému. Predstavenie sa začína hneď večer.",
+    "Herci vezú kulisy, kostýmy a trému. Predstavenie sa začína hneď večer. Rýchlik preberáte v stanici Harmanec jaskyňa, do začiatku ostáva posledný úsek cez hory."
+   ]
+  },
+  "hdrevo1": {
+   "zac": [
+    "Zvolen nákladná stanica",
+    "Podkriváň"
+   ],
+   "t": [
+    "Píla v Lučenci stojí a tesári čakajú na guľatinu. Naložených je desať vozňov.",
+    "Píla v Lučenci stojí a tesári čakajú na guľatinu. Naložených je desať vozňov. Vlak na vás čaká v Podkriváni."
+   ]
+  },
+  "hfestiv": {
+   "zac": [
+    "Bratislava hlavná stanica",
+    "Piešťany"
+   ],
+   "t": [
+    "Stany, gitary a gumáky pre prípad dažďa. Hudba hrá už vo vlaku.",
+    "Stany, gitary a gumáky pre prípad dažďa. Hudba hrá už vo vlaku. Kolega z Bratislavy vám vlak odovzdá v Piešťanoch."
+   ]
+  },
+  "hgorila": {
+   "zac": [
+    "Bratislava hlavná stanica",
+    "Šaľa"
+   ],
+   "t": [
+    "V Nových Zámkoch čaká rýchlik a jeho rušeň má poruchu. Gorila je jediná voľná.",
+    "V Nových Zámkoch čaká rýchlik a jeho rušeň má poruchu. Gorila je jediná voľná. Čaká na vás v Šali."
+   ]
+  },
+  "hhektor": {
+   "zac": [
+    "Haniska pri Košiciach",
+    "Margecany"
+   ],
+   "t": [
+    "Veľký Hektor má pred sebou ťažkú sezónu. Presuňte ho, nech si zvykne na kopce.",
+    "Veľký Hektor má pred sebou ťažkú sezónu. Presuňte ho, nech si zvykne na kopce. Z Košíc ho priviezli do Margecian, kopce sú už na vás."
+   ]
+  },
+  "hhokej1": {
+   "zac": [
+    "Žilina osobná stanica",
+    "Trnava"
+   ],
+   "t": [
+    "Fanúšikovia musia stihnúť finále. Spievať budú celú cestu, vy sa sústreďte na čas.",
+    "Fanúšikovia musia stihnúť finále. Spievať budú celú cestu, vy sa sústreďte na čas. V Trnave preberáte vlak od unaveného kolegu, vraj mu ešte zvoní v ušiach."
+   ]
+  },
+  "hhrnser": {
+   "zac": [
+    "Brezno",
+    "Nemecká"
+   ],
+   "t": [
+    "Vietor zhodil stromy a trať je na viacerých miestach zúžená. Píly sú nabrúsené.",
+    "Vietor zhodil stromy a trať je na viacerých miestach zúžená. Píly sú nabrúsené. Čata začína v Nemeckej a ide dolu údolím."
+   ]
+  },
+  "hhrony1": {
+   "ciel": [
+    "Brezno",
+    "Nemecká"
+   ],
+   "t": [
+    "Celá škola ide na výlet. Učitelia majú zoznam, vy máte cestovný poriadok.",
+    "Celá škola ide na výlet. Učitelia majú zoznam, vy máte cestovný poriadok. Autobus odpadol, preto ide celá trieda až do Nemeckej vlakom."
+   ]
+  },
+  "hickont": {
+   "zac": [
+    "Žilina osobná stanica",
+    "Margecany"
+   ],
+   "t": [
+    "V aktovke je zmluva, na ktorú čaká celá fabrika. Bez podpisu sa zajtra nerobí.",
+    "V aktovke je zmluva, na ktorú čaká celá fabrika. Bez podpisu sa zajtra nerobí. V Margecanoch sa mení posádka a posledný úsek je váš."
+   ]
+  },
+  "hicrano": {
+   "zac": [
+    "Bratislava hlavná stanica",
+    "Púchov"
+   ],
+   "t": [
+    "Obchodníci raňajkovali v Bratislave a obed majú objednaný v Žiline. O polievku nesmú prísť.",
+    "Obchodníci raňajkovali v Bratislave a obed majú objednaný v Žiline. O polievku nesmú prísť. V Púchove si sadáte za pult vy a na hodinách je málo času."
+   ]
+  },
+  "hkamene1": {
+   "ciel": [
+    "Turčianske Teplice",
+    "Čremošné"
+   ],
+   "t": [
+    "Trať vedie úzkou dolinou pod skalami a po mraze sa z nich občas niečo odlomí. Cestujúci sa spoliehajú na vás.",
+    "Trať vedie úzkou dolinou pod skalami a po mraze sa z nich občas niečo odlomí. Cestujúci sa spoliehajú na vás. Vaša jazda sa končí hore v Čremošnom."
+   ]
+  },
+  "hkont01": {
+   "zac": [
+    "Bratislava-Nové Mesto",
+    "Malacky"
+   ],
+   "t": [
+    "Vlak musí stihnúť odovzdanie na hranici, inak bude čakať do zajtra.",
+    "Vlak musí stihnúť odovzdanie na hranici, inak bude čakať do zajtra. Vlak preberáte v Malackách."
+   ]
+  },
+  "hkupele": {
+   "zac": [
+    "Prešov",
+    "Raslavice"
+   ],
+   "t": [
+    "Vezieme hostí do kúpeľov. Majú čas, trpezlivosť a veľmi veľa kufrov.",
+    "Vezieme hostí do kúpeľov. Majú čas, trpezlivosť a veľmi veľa kufrov. V Raslaviciach ste vystriedali kolegu, ktorý nosil kufre od Prešova."
+   ]
+  },
+  "hlevzvo": {
+   "zac": [
+    "Levice",
+    "Žiar nad Hronom"
+   ],
+   "t": [
+    "V regáloch chýba všeličo od múky po žiarovky. Zoradený vlak čaká na odchod.",
+    "V regáloch chýba všeličo od múky po žiarovky. Zoradený vlak čaká v Žiari nad Hronom na odchod."
+   ]
+  },
+  "hlucen1": {
+   "zac": [
+    "Zvolen osobná stanica",
+    "Podkriváň"
+   ],
+   "t": [
+    "V Lučenci premietajú film o železnici a záujem je veľký.",
+    "V Lučenci premietajú film o železnici a záujem je veľký. Diváci už čakajú v Podkriváni."
+   ]
+  },
+  "hlyziari": {
+   "zac": [
+    "Poprad-Tatry",
+    "Kraľovany"
+   ],
+   "t": [
+    "Vlak je plný unavených lyžiarov a mokrých lyží. Jazdite plynulo, polovica z nich už spí.",
+    "Vlak je plný unavených lyžiarov a mokrých lyží. Jazdite plynulo, polovica z nich už spí. V Kraľovanoch ho preberáte od kolegu z Tatier."
+   ]
+  },
+  "hncsneh": {
+   "zac": [
+    "Bratislava hlavná stanica",
+    "Kráľova Lehota"
+   ],
+   "t": [
+    "Lyže sú v chodbe, topánky na radiátore a lôžka plné. Ráno nech je za oknom biele.",
+    "Lyže sú v chodbe, topánky na radiátore a lôžka plné. Ráno nech je za oknom biele. Nočnú zmenu preberáte v Kráľovej Lehote, najkrajší úsek pod Tatrami je váš."
+   ]
+  },
+  "hnocna1": {
+   "zac": [
+    "Košice",
+    "Kraľovany"
+   ],
+   "t": [
+    "Cestujúci spia v lôžkach a zobudiť sa chcú až medzi kopcami. Žiadne trhanie, žiadna rýchlobrzda.",
+    "Cestujúci spia v lôžkach a zobudiť sa chcú až medzi kopcami. Žiadne trhanie, žiadna rýchlobrzda. V Kraľovanoch sa ticho vymeníte s kolegom."
+   ]
+  },
+  "horava1": {
+   "zac": [
+    "Kraľovany",
+    "Krivá"
+   ],
+   "t": [
+    "Ďalší vlak ide až ráno. Odvezte ľudí domov popri Váhu a Orave až na koniec trate.",
+    "Ďalší vlak ide až ráno. V Krivej ho preberáte od kolegu. Odvezte ľudí domov popri Orave až na koniec trate."
+   ]
+  },
+  "horvdre": {
+   "zac": [
+    "Trstená",
+    "Dolný Kubín"
+   ],
+   "t": [
+    "Guľatina voní po celom údolí. Trať je kľukatá a vlak ťažký, brzdite včas.",
+    "Guľatina voní po celom údolí. Trať je kľukatá a vlak ťažký, brzdite včas. Naložený vlak stojí v Dolnom Kubíne."
+   ]
+  },
+  "hpapier1": {
+   "zac": [
+    "Ružomberok",
+    "Turany"
+   ],
+   "t": [
+    "Ráno majú vyjsť noviny a tlačiarňam dochádza papier. Kontajnery sú naložené, chýba len rušňovodič.",
+    "Ráno majú vyjsť noviny a tlačiarňam dochádza papier. Naložený vlak stojí v Turanoch, chýba len rušňovodič."
+   ]
+  },
+  "hpristav": {
+   "zac": [
+    "Bratislava-Petržalka",
+    "Pezinok"
+   ],
+   "t": [
+    "Loď priplávala skôr a prístav je plný. Odvezte kontajnery do Trnavy, kým ich je kam vykladať.",
+    "Loď priplávala skôr a prístav je plný. Prvý vlak z neho čaká v Pezinku, odvezte ho do Trnavy, kým je kam vykladať."
+   ]
+  },
+  "hsest01": {
+   "ciel": [
+    "Poprad-Tatry",
+    "Ružomberok"
+   ],
+   "t": [
+    "Rušeň je čerstvo opravený a nalakovaný. Prvá jazda ukáže, či drží všetko, čo má.",
+    "Rušeň je čerstvo opravený a nalakovaný. Prvá jazda ukáže, či drží všetko, čo má. Skúša sa po Ružomberok."
+   ]
+  },
+  "hstrkpl": {
+   "zac": [
+    "Plešivec",
+    "Turňa nad Bodvou"
+   ],
+   "t": [
+    "Na východe sa stavia a bez štrku stojí celá stavba. Plné výsypné vozne sú ťažké, rozbiehajte sa pomaly.",
+    "Na východe sa stavia a bez štrku stojí celá stavba. Plné výsypné vozne sú ťažké, rozbiehajte sa pomaly. Z lomu ich priviezli do Turne nad Bodvou, odtiaľ sú vaše."
+   ]
+  },
+  "hstuden": {
+   "zac": [
+    "Žilina osobná stanica",
+    "Margecany"
+   ],
+   "t": [
+    "Nedeľa večer, plný vlak študentov a bielizne od mamy. Internát zatvárajú o jedenástej.",
+    "Nedeľa večer, plný vlak študentov a bielizne od mamy. Internát zatvárajú o jedenástej. V Margecanoch preberáte vlak na posledný úsek, každá minúta je dobrá."
+   ]
+  },
+  "hsviat1": {
+   "zac": [
+    "Žilina osobná stanica",
+    "Margecany"
+   ],
+   "t": [
+    "Batožina je plná darčekov a nikto nechce sedieť pri strome neskoro.",
+    "Batožina je plná darčekov a nikto nechce sedieť pri strome neskoro. V Margecanoch ste vystriedali kolegu, aby aj on stihol večeru."
+   ]
+  },
+  "htatpln": {
+   "ciel": [
+    "Štrbské Pleso",
+    "Starý Smokovec"
+   ],
+   "t": [
+    "Je krásny letný deň a do Tatier chcú naraz všetci. Zastavuj presne a zľahka, vo vozňoch sa nedá ani spadnúť.",
+    "Je krásny letný deň a do Tatier chcú naraz všetci. Zastavuj presne a zľahka, vo vozňoch sa nedá ani spadnúť. V Starom Smokovci si električku prevezme druhá posádka."
+   ],
+   "z": [
+    "Všetci sú hore a nikto nezostal na nástupišti. Aspoň dnes.",
+    "Všetci sú v Smokovci a nikto nezostal na nástupišti. Aspoň dnes."
+   ]
+  },
+  "htermal": {
+   "zac": [
+    "Bratislava hlavná stanica",
+    "Nové Zámky"
+   ],
+   "t": [
+    "Nafukovacie kolesá sa do dverí zmestia len bokom. Všetci chcú byť pri vode na obed.",
+    "Nafukovacie kolesá sa do dverí zmestia len bokom. Všetci chcú byť pri vode na obed. Kolega vám vlak odovzdá v Nových Zámkoch."
+   ]
+  },
+  "htunel1": {
+   "ciel": [
+    "Vrútky",
+    "Harmanec jaskyňa"
+   ],
+   "t": [
+    "Horská trať cez Harmanec, tunel za tunelom. Svetlá nechajte zapnuté a dodržte rýchlosť.",
+    "Horská trať cez Harmanec, tunel za tunelom. Svetlá nechajte zapnuté a dodržte rýchlosť. Vaša služba sa končí hore v stanici Harmanec jaskyňa."
+   ]
+  },
+  "huhlie1": {
+   "zac": [
+    "Čierna nad Tisou",
+    "Kalša"
+   ],
+   "t": [
+    "Na východe sa kúri naplno a zásoby sa míňajú. Odvezte plnú súpravu uhlia, pri rozjazde pozor na hmotnosť.",
+    "Na východe sa kúri naplno a zásoby sa míňajú. Odvezte plnú súpravu uhlia, pri rozjazde pozor na hmotnosť. Od hranice prišla do Kalše, tam ju preberáte."
+   ]
+  },
+  "huhpri1": {
+   "ciel": [
+    "Topoľčany",
+    "Partizánske"
+   ],
+   "t": [
+    "Kotolne sa pýtajú, kde je ich uhlie. Povedzte im, že na koľajach.",
+    "Kotolne sa pýtajú, kde je ich uhlie. Povedzte im, že na koľajach. V Partizánskom si vlak prevezme kolega."
+   ]
+  },
+  "hvectron": {
+   "ciel": [
+    "Žilina osobná stanica",
+    "Východná"
+   ],
+   "t": [
+    "Technici chcú vedieť, ako sa rušeň správa na horskej trati. Jazdite podľa návestí a nič nevynechajte.",
+    "Technici chcú vedieť, ako sa rušeň správa na horskej trati. Jazdite podľa návestí a nič nevynechajte. Skúšobný úsek vedie z Popradu po Východnú."
+   ]
+  },
+  "hzemply": {
+   "zac": [
+    "Humenné",
+    "Kalša"
+   ],
+   "t": [
+    "Ľudia idú za úradmi, nákupmi aj láskou. Najviac sa ponáhľajú tí poslední.",
+    "Ľudia idú za úradmi, nákupmi aj láskou. Najviac sa ponáhľajú tí poslední. V Kalši preberáte vlak od kolegu z Humenného."
+   ]
+  },
+  "htau4": {
+   "ciel": [
+    "Devínska Nová Ves",
+    "Pezinok"
+   ],
+   "t": [
+    "Leto 2006. Z automobilky odchádza prvý vlak s novými autami a meria 550 metrov. Jeho koniec z rušňa neuvidíš. Pri výhybkách musíš sám odhadnúť, kedy ich prešiel celý vlak, a až potom smieš zrýchliť.",
+    "Leto 2006. Z automobilky odchádza prvý vlak s novými autami a meria 550 metrov. Jeho koniec z rušňa neuvidíš. Pri výhybkách musíš sám odhadnúť, kedy ich prešiel celý vlak, a až potom smieš zrýchliť. V Pezinku vlak prevezme kolega a odvezie ho k hranici."
+   ],
+   "z": [
+    "Prvý vlak je v Devínskej Novej Vsi a ani jedno auto sa nepohlo. Odteraz budú chodiť každý deň.",
+    "Prvý vlak je v Pezinku a ani jedno auto sa nepohlo. Odteraz budú chodiť každý deň."
+   ],
+   "zz": [
+    "Vlak je v Devínskej Novej Vsi. Posledné vozne trochu poskočili, na slávnostnej fotke to však nevidno.",
+    "Vlak je v Pezinku. Posledné vozne trochu poskočili, na slávnostnej fotke to však nevidno."
+   ]
+  },
+  "hbun2": {
+   "ciel": [
+    "Harmanec jaskyňa",
+    "Harmanec"
+   ]
+  },
+  "hbun4": {
+   "zac": [
+    "Banská Bystrica",
+    "Uľanka"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Mráz a závej zavreli trať do hôr. Strelec láme ľad a ty sa s vlakom posúvaš po kúskoch až hore.",
+    "Pre dvoch hráčov. Mráz a závej zavreli trať do hôr. Strelec láme ľad a ty sa s vlakom posúvaš po kúskoch až hore. Začínate v Uľanke, ďalej už nikto neprešiel."
+   ]
+  },
+  "hbun5": {
+   "zac": [
+    "Brezno",
+    "Radvaň"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Skúšobný nákladný vlak na diaľkové riadenie prestal počúvať, nikto v ňom nie je. Treba ho dohnať a zastaviť lokomotívu, vozne s nákladom nechať celé. Najlepšie v noci.",
+    "Pre dvoch hráčov. Skúšobný nákladný vlak na diaľkové riadenie prestal počúvať, nikto v ňom nie je. Treba ho dohnať a zastaviť lokomotívu, vozne s nákladom nechať celé. Najlepšie v noci. Naposledy ho videli prefrčať cez Radvaň, tam sa začína naháňačka."
+   ]
+  },
+  "hbun6": {
+   "ciel": [
+    "Podbrezová",
+    "Banská Bystrica"
+   ],
+   "zz": [
+    "Vlak je v Podbrezovej. Rozhodca vám dáva opravný termín.",
+    "Vlak je v Banskej Bystrici. Rozhodca vám dáva opravný termín."
+   ]
+  },
+  "hcban1": {
+   "zac": [
+    "Bratislava hlavná stanica",
+    "Zvolen osobná stanica"
+   ],
+   "t": [
+    "Február 1993. O pár dní sa začne platiť novou menou a pobočka v Banskej Bystrici ešte nemá okolkované bankovky. Vezieš ich v debnách pod pečaťou, cestou sa trikrát kontrolujú. Jedna debna bude vyzerať inak než ostatné.",
+    "Február 1993. O pár dní sa začne platiť novou menou a pobočka v Banskej Bystrici ešte nemá okolkované bankovky. Vlak z Bratislavy preberáš vo Zvolene. Debny sú pod pečaťou a do cieľa sa trikrát kontrolujú. Jedna debna bude vyzerať inak než ostatné."
+   ]
+  },
+  "xcba11": {
+   "stan": [
+    "Galanta",
+    "Sliač kúpele"
+   ],
+   "t": [
+    "V Galante skontrolujem pečate na vozňoch. Debny nesmie nikto otvoriť skôr než v Banskej Bystrici.",
+    "Na Sliači skontrolujem pečate na vozňoch. Debny nesmie nikto otvoriť skôr než v Banskej Bystrici."
+   ],
+   "u": [
+    "Zastav v Galante, skontrolujú sa pečate.",
+    "Zastav na Sliači, skontrolujú sa pečate."
+   ]
+  },
+  "xcba12": {
+   "stan": [
+    "Levice",
+    "Vlkanová"
+   ],
+   "t": [
+    "V Leviciach spočítam debny. Podľa zoznamu ich má byť štyridsať a na každej pečiatka.",
+    "Vo Vlkanovej spočítam debny. Podľa zoznamu ich má byť štyridsať a na každej pečiatka."
+   ],
+   "u": [
+    "Zastav v Leviciach, spočítajú sa debny.",
+    "Zastav vo Vlkanovej, spočítajú sa debny."
+   ]
+  },
+  "xcba13": {
+   "stan": [
+    "Zvolen osobná stanica",
+    "Radvaň"
+   ],
+   "t": [
+    "Vo Zvolene je posledná kontrola pred cieľom. Zastav plynulo, debny sú naukladané až po strop.",
+    "V Radvani je posledná kontrola pred cieľom. Zastav plynulo, debny sú naukladané až po strop."
+   ],
+   "u": [
+    "Zastav vo Zvolene plynulo, bez rýchlobrzdy.",
+    "Zastav v Radvani plynulo, bez rýchlobrzdy."
+   ]
+  },
+  "hcban2": {
+   "zac": [
+    "Levice",
+    "Pusté Úľany"
+   ],
+   "t": [
+    "Január 2009. Platí sa už eurom a staré korunové mince idú do Bratislavy vo vreciach. V Leviciach máš prvé dva vozne, v každej stanici na trase pribudnú ďalšie dva. Vlak bude čoraz ťažší a brzdiť treba čoraz skôr.",
+    "Január 2009. Platí sa už eurom a staré korunové mince idú do Bratislavy vo vreciach. V Pustých Úľanoch máš prvé dva vozne, na troch zastávkach na trase pribudnú ďalšie dva. Vlak bude čoraz ťažší a brzdiť treba čoraz skôr."
+   ]
+  },
+  "xcba21": {
+   "stan": [
+    "Šurany",
+    "Reca"
+   ],
+   "n": [
+    "Vrecia zo Šurian",
+    "Vrecia z okolia"
+   ],
+   "t": [
+    "V Šuranoch čakajú vrecia mincí z okolitých pobočiek. Naložíme ich do ďalších dvoch vozňov.",
+    "V Reci čakajú vrecia mincí z okolitých pobočiek. Naložíme ich do ďalších dvoch vozňov."
+   ],
+   "u": [
+    "Zastav v Šuranoch, naložia sa vrecia.",
+    "Zastav v Reci, naložia sa vrecia."
+   ]
+  },
+  "xcba22": {
+   "stan": [
+    "Šaľa",
+    "Senec"
+   ],
+   "t": [
+    "V Šali naložíme ďalšie dva vozne. Jedno vrece tu vážili trikrát a zakaždým vyšlo inak.",
+    "V Senci naložíme ďalšie dva vozne. Jedno vrece tu vážili trikrát a zakaždým vyšlo inak."
+   ],
+   "u": [
+    "Zastav v Šali, naložia sa vrecia.",
+    "Zastav v Senci, naložia sa vrecia."
+   ]
+  },
+  "xcba23": {
+   "stan": [
+    "Senec",
+    "Bernolákovo"
+   ],
+   "t": [
+    "V Senci vás čakajú posledné vrecia. Vlak je už ťažký, začni brzdiť skôr, než si zvyknutý.",
+    "V Bernolákove vás čakajú posledné vrecia. Vlak je už ťažký, začni brzdiť skôr, než si zvyknutý."
+   ],
+   "u": [
+    "Zastav v Senci plynulo, bez rýchlobrzdy.",
+    "Zastav v Bernolákove plynulo, bez rýchlobrzdy."
+   ]
+  },
+  "hcie3": {
+   "ciel": [
+    "Haniska pri Košiciach",
+    "Slovenské Nové Mesto"
+   ],
+   "t": [
+    "Ruda v mraze zmrzne na kameň. V prístave ju rozohriali, teraz ju treba doviezť do Hanisky skôr, než znova zamrzne. Vlak je ťažký a koľaje šmykľavé, brzdi skôr.",
+    "Ruda v mraze zmrzne na kameň. V prístave ju rozohriali, teraz musí byť v Haniske skôr, než znova zamrzne. Do Slovenského Nového Mesta ju vezieš ty, tam čaká silnejší rušeň. Vlak je ťažký a koľaje šmykľavé, brzdi skôr. V Dobrej na teba čaká naložená."
+   ],
+   "z": [
+    "Ruda je v Haniske a dá sa vysypať. Majster ju skúsil lopatou a spokojne prikývol.",
+    "Ruda je v Slovenskom Novom Meste a ešte je teplá. Druhý rušeň ju hneď berie do Hanisky."
+   ],
+   "zz": [
+    "Ruda je v Haniske, časť však budú musieť znova rozohriať.",
+    "Ruda je v Slovenskom Novom Meste, časť však budú musieť znova rozohriať."
+   ],
+   "zac": [
+    "Čierna nad Tisou",
+    "Dobrá"
+   ]
+  },
+  "hcie5": {
+   "ciel": [
+    "Michaľany",
+    "Slovenské Nové Mesto"
+   ],
+   "z": [
+    "Zmena sa skončila, vlak je v poriadku a nad Michaľanmi svitá. Čaj zo spoločnej termosky chutil obom.",
+    "Zmena sa skončila, vlak je v poriadku a nad Slovenským Novým Mestom svitá. Čaj zo spoločnej termosky chutil obom."
+   ],
+   "zz": [
+    "Vlak je v Michaľanoch, zvyšok opraví ranná zmena.",
+    "Vlak je v Slovenskom Novom Meste, zvyšok opraví ranná zmena."
+   ],
+   "zac": [
+    "Čierna nad Tisou",
+    "Dobrá"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Vozne prišli do prístavu z veľkej diaľky a nie všetky sú v poriadku. Ty vedieš vlak, druhý hráč je vozmajster a v staniciach hľadá a opravuje chyby. Najlepšie v noci.",
+    "Pre dvoch hráčov. Vozne prišli do prístavu z veľkej diaľky a nie všetky sú v poriadku. Ty vedieš vlak, druhý hráč je vozmajster a v staniciach hľadá a opravuje chyby. Najlepšie v noci. Začínate v Dobrej."
+   ]
+  },
+  "hdnv1": {
+   "ciel": [
+    "Kúty",
+    "Malacky"
+   ],
+   "z": [
+    "Prototyp je v Kútoch a nikto ho nevidel. Falošné auto ostalo stáť cestou, zemiaky z neho si rozobrali ľudia zo stanice.",
+    "Prototyp je v Malackách a nikto ho nevidel. Falošné auto ostalo stáť cestou, zemiaky z neho si rozobrali ľudia zo stanice."
+   ],
+   "zz": [
+    "Vlak je v Kútoch, ale nikto si nie je istý, čo je vlastne pod plachtami. Konštruktéri to radšej otvoria až v noci.",
+    "Vlak je v Malackách, ale nikto si nie je istý, čo je vlastne pod plachtami. Konštruktéri to radšej otvoria až v noci."
+   ]
+  },
+  "hdnv3": {
+   "zac": [
+    "Kúty",
+    "Malacky"
+   ],
+   "t": [
+    "Vezieš dvere, sedadlá a motory rovno k výrobnej linke. V Devínskej Novej Vsi zmeň smer a vozne zatlač k rampe pri montáži. Ktorý vozeň pristaviť prvý, ti povie človek pri linke, lebo len on vidí, čo dochádza.",
+    "Vezieš dvere, sedadlá a motory rovno k výrobnej linke. V Devínskej Novej Vsi zmeň smer a vozne zatlač k rampe pri montáži. Ktorý vozeň pristaviť prvý, ti povie človek pri linke, lebo len on vidí, čo dochádza. Vlak na teba čaká v Malackách."
+   ]
+  },
+  "hdyn4": {
+   "zac": [
+    "Dunajská Streda",
+    "Kvetoslavov"
+   ],
+   "t": [
+    "Píše sa rok 1884 a továreň má ako jedna z prvých dostať elektrické svetlo. Privez dynamo a debny so žiarovkami. Druhý hráč pripája káble bez popisu a nevidí, čo sa rozsvietilo. Ty popojdeš vlakom pomedzi haly a hlásiš mu to.",
+    "Píše sa rok 1884 a továreň má ako jedna z prvých dostať elektrické svetlo. V Kvetoslavove prevezmi dynamo a debny so žiarovkami a privez ich. Druhý hráč pripája káble bez popisu a nevidí, čo sa rozsvietilo. Ty popojdeš vlakom pomedzi haly a hlásiš mu to."
+   ]
+  },
+  "hfarma2": {
+   "ciel": [
+    "Nové Zámky",
+    "Komárno"
+   ],
+   "t": [
+    "Vozne s uhynutými zvieratami sú naložené, zapečatené a označené. Skontroluj pečate, prejdi dezinfekciou a v Nových Zámkoch vlak odovzdaj ďalšej čate.",
+    "Vozne s uhynutými zvieratami sú naložené, zapečatené a označené. Skontroluj pečate, prejdi dezinfekciou a v Komárne vlak odovzdaj ďalšej čate."
+   ]
+  },
+  "hfarma3": {
+   "ciel": [
+    "Veľké Leváre",
+    "Dunajská Streda"
+   ],
+   "t": [
+    "Spracovateľský závod je plný. Posledné kontajnery z farmy odvez do Veľkých Levárov, tam ich prevezmú vojaci.",
+    "Spracovateľský závod je plný. Posledné kontajnery z farmy pôjdu na Záhorie. Ty ich odvezieš do Dunajskej Stredy, tam vlak prevezmú vojaci."
+   ]
+  },
+  "hfarma5": {
+   "ciel": [
+    "Zvolen osobná stanica",
+    "Levice"
+   ],
+   "z": [
+    "Vlak prešiel cez uzáveru a všetky pečate sú celé. Vo Zvolene čaká ďalšia čata.",
+    "Vlak prešiel cez uzáveru a všetky pečate sú celé. V Leviciach čaká ďalšia čata."
+   ],
+   "zz": [
+    "Vlak prešiel cez uzáveru, vozne však vo Zvolene ešte raz vydezinfikujú.",
+    "Vlak prešiel cez uzáveru, vozne však v Leviciach ešte raz vydezinfikujú."
+   ]
+  },
+  "hfarma6": {
+   "zac": [
+    "Zvolen osobná stanica",
+    "Martin"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Vo Zvolene prevezmete vlak s kontajnermi a odveziete ho k spracovateľskému závodu. Veterinár cestou kontroluje, či sú tesné.",
+    "Pre dvoch hráčov. V Martine prevezmete vlak s kontajnermi a odveziete ho k spracovateľskému závodu. Veterinár cestou kontroluje, či sú tesné."
+   ]
+  },
+  "hfarma8": {
+   "ciel": [
+    "Zvolen osobná stanica",
+    "Lučenec"
+   ],
+   "t": [
+    "Pre dvoch hráčov, na 80 minút. Bez dobrého výsledku stádo nesmie odísť. Veterinár odoberie vzorky a stráži ich v chlade, ty ich odvez do laboratória.",
+    "Pre dvoch hráčov, na 45 minút. Bez dobrého výsledku stádo nesmie odísť. Veterinár odoberie vzorky a stráži ich v chlade, ty ich odvez do Lučenca, odtiaľ pôjdu do laboratória vo Zvolene."
+   ]
+  },
+  "hfut1": {
+   "zac": [
+    "Trnava",
+    "Beluša"
+   ],
+   "t": [
+    "Na zápas do Žiliny ide toľko fanúšikov, že vlak má jedenásť vozňov a vlastný policajný sprievod. Odíď, až keď policajti rozdelia ľudí po vozňoch. Plný vlak sa ťažšie rozbieha a dlhšie brzdí.",
+    "Na zápas do Žiliny ide toľko fanúšikov, že vlak má jedenásť vozňov a vlastný policajný sprievod. Odíď, až keď policajti rozdelia ľudí po vozňoch. Plný vlak sa ťažšie rozbieha a dlhšie brzdí. V Beluši vlak preberáš od kolegu z Trnavy."
+   ],
+   "bocne": [
+    [
+     "xfut11",
+     "xfut12",
+     "xfut13",
+     "xfut14"
+    ],
+    [
+     "xfut12",
+     "xfut11",
+     "xfut13",
+     "xfut14"
+    ]
+   ]
+  },
+  "xfut12": {
+   "stan": [
+    "Trenčín",
+    "Púchov"
+   ],
+   "n": [
+    "Výmena sprievodu v Trenčíne",
+    "Výmena sprievodu v Púchove"
+   ],
+   "t": [
+    "V Trenčíne končí naša zmena. Zastavte tam, vystúpime a do vozňov nastúpia kolegovia. Kým sa nevystriedame, vlak musí stáť.",
+    "V Púchove končí naša zmena. Zastavte tam, vystúpime a do vozňov nastúpia kolegovia. Kým sa nevystriedame, vlak musí stáť."
+   ],
+   "u": [
+    "Zastav v Trenčíne a počkaj na výmenu policajtov.",
+    "Zastav v Púchove a počkaj na výmenu policajtov."
+   ]
+  },
+  "hfut4": {
+   "zac": [
+    "Žilina osobná stanica",
+    "Vrútky"
+   ],
+   "t": [
+    "Po večernom zápase sa druhý vlak pokazil a domov musia obe skupiny naraz. Medzi nimi je prázdny vozeň s policajtmi. Brzdi jemne, stoj čo najkratšie a každú skupinu vylož zvlášť.",
+    "Po večernom zápase sa druhý vlak vo Vrútkach pokazil a domov musia obe skupiny naraz. Medzi nimi je prázdny vozeň s policajtmi. Brzdi jemne, stoj čo najkratšie a každú skupinu vylož zvlášť."
+   ]
+  },
+  "hfut5": {
+   "zac": [
+    "Košice",
+    "Čeľovce"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Ty vedieš plný vlak, druhý hráč je vo vozňoch s policajtmi ako usporiadateľ. Uvoľňuje uličky, zatvára dvere a hlási ti, kedy môžeš odísť. Odmenu dostanete obaja rovnakú.",
+    "Pre dvoch hráčov. Ty vedieš plný vlak, druhý hráč je vo vozňoch s policajtmi ako usporiadateľ. Uvoľňuje uličky, zatvára dvere a hlási ti, kedy môžeš odísť. Odmenu dostanete obaja rovnakú. Vlak z Košíc preberáte v Čeľovciach."
+   ]
+  },
+  "hhan6": {
+   "ciel": [
+    "Zemianske Kostoľany",
+    "Prievidza nákladná stanica"
+   ],
+   "t": [
+    "Výstava je hotová a z Handlovej odchádza spomienkový vlak uhlia. Popri trati stoja bývalí baníci s rozsvietenými lampami. Pri každej skupine zatrúb. Najkrajšia je táto jazda večer.",
+    "Výstava je hotová a z Handlovej odchádza spomienkový vlak uhlia. Popri trati stoja bývalí baníci s rozsvietenými lampami. Pri každej skupine zatrúb. Najkrajšia je táto jazda večer. V Prievidzi vlak odovzdáš."
+   ]
+  },
+  "hboh2": {
+   "ciel": [
+    "Sereď",
+    "Piešťany"
+   ],
+   "zz": [
+    "Tekvica je v Seredi, len trochu otlčená. Rekord 295 kilogramov ostáva Žofke a záhradník už sadí ďalšiu.",
+    "Tekvica je v Piešťanoch, len trochu otlčená. Rekord 295 kilogramov ostáva Žofke a záhradník už sadí ďalšiu."
+   ]
+  },
+  "hboh3": {
+   "zac": [
+    "Šaľa",
+    "Piešťany"
+   ],
+   "t": [
+    "Mrzne a cisterny s kvapalným hnojivom nesmú vychladnúť pod −10 °C. Rušňovodič sa nesmie zdržať. Druhý hráč meria teplotu, prikrýva ventily a pod prístreškom zapojí hadicu, ku ktorej rušňovodič každú cisternu presne pristaví.",
+    "Mrzne a cisterny s kvapalným hnojivom nesmú vychladnúť pod −10 °C. Rušňovodič sa nesmie zdržať. Druhý hráč meria teplotu, prikrýva ventily a pod prístreškom zapojí hadicu, ku ktorej rušňovodič každú cisternu presne pristaví. Vlak preberáte v Piešťanoch."
+   ]
+  },
+  "hkna1": {
+   "zac": [
+    "Michalovce",
+    "Ruskov"
+   ],
+   "t": [
+    "Výpravca v Michalovciach počul, že jedno koleso tvojho vlaku pri každej otáčke klope. V stanici ho nájdi kladivom a potom choď tak pomaly, aby sa ložisko neprehrialo. Zlý vozeň nechaj v Košiciach pred opravovňou.",
+    "Výpravca v Ruskove počul, že jedno koleso tvojho vlaku pri každej otáčke klope. V stanici ho nájdi kladivom a potom choď tak pomaly, aby sa ložisko neprehrialo. Zlý vozeň nechaj v Košiciach pred opravovňou."
+   ]
+  },
+  "hkna3": {
+   "ciel": [
+    "Poprad-Tatry",
+    "Ružín"
+   ],
+   "t": [
+    "Zberatelia posielajú historické autá na zraz do Popradu. Každé naveď po rampe na vozeň, pripútaj a premeraj pod obrysnicou. Jedno je so strešným nosičom privysoké, to treba vyriešiť pred odchodom.",
+    "Zberatelia posielajú historické autá na zraz do Popradu. Každé naveď po rampe na vozeň, pripútaj a premeraj pod obrysnicou. Jedno je so strešným nosičom privysoké, to treba vyriešiť pred odchodom. V Ružíne vlak odovzdáš kolegovi, ktorý ide do Popradu."
+   ],
+   "z": [
+    "Autá sú v Poprade bez jediného škrabanca. Zberatelia ich najprv pohladili a až potom sa pozdravili s tebou.",
+    "Autá sú v Ružíne bez jediného škrabanca. Zberatelia, ktorí sa vezú s nimi, ich najprv pohladili a až potom sa pozdravili s tebou."
+   ],
+   "zz": [
+    "Autá sú v Poprade. Jeden zberateľ našiel na laku odtlačok popruhu a tvári sa, že je dobový.",
+    "Autá sú v Ružíne. Jeden zberateľ našiel na laku odtlačok popruhu a tvári sa, že je dobový."
+   ]
+  },
+  "hkrm1": {
+   "zac": [
+    "Kežmarok",
+    "Východná"
+   ],
+   "t": [
+    "Na Liptov sa ženie sneženie a gazdom dochádza krmivo. Výrobňa v Okoličnom má zásobu už len na deň. Dovez jej obilie z Kežmarku skôr, než zapadnú cesty.",
+    "Na Liptov sa ženie sneženie a gazdom dochádza krmivo. Výrobňa v Okoličnom má zásobu už len na deň. Vo Východnej preberáš vlak s obilím z Kežmarku, dovez ho skôr, než zapadnú cesty."
+   ]
+  },
+  "hkrm2": {
+   "zac": [
+    "Trenčín-Zlatovce",
+    "Liptovská Teplá"
+   ],
+   "t": [
+    "Obilie naložili po daždi a vlhké zrno sa vo vozni samo zohrieva. V Okoličnom majú sušiareň. Cestou kontroluj teplotu a zbytočne sa nezdržuj.",
+    "Obilie naložili po daždi a vlhké zrno sa vo vozni samo zohrieva. V Okoličnom majú sušiareň. Cestou kontroluj teplotu a zbytočne sa nezdržuj. Vlak preberáš v Liptovskej Teplej."
+   ]
+  },
+  "hkrm3": {
+   "ciel": [
+    "Kežmarok",
+    "Východná"
+   ],
+   "t": [
+    "Výrobňa v Okoličnom potrebuje do rána vymeniť vozne. V Okoličnom zastav: na vlečku sa pristavia plné, prázdne sa pripoja k tebe. Odvez ich do Kežmarku, ráno ich znova naložia.",
+    "Výrobňa v Okoličnom potrebuje do rána vymeniť vozne. V Okoličnom zastav: na vlečku sa pristavia plné, prázdne sa pripoja k tebe. Odvez ich do Východnej, odtiaľ pôjdu do Kežmarku a ráno ich znova naložia."
+   ],
+   "z": [
+    "Prázdne vozne stoja v Kežmarku pri sile a na vlečke v Okoličnom sa už vykladá. Ráno nikto nečaká.",
+    "Prázdne vozne prevzal vo Východnej rušeň z Kežmarku a na vlečke v Okoličnom sa už vykladá. Ráno nikto nečaká."
+   ],
+   "zz": [
+    "Vozne sú v Kežmarku. Rannej zmene ostalo ešte pár drobností, nakladať však môže.",
+    "Vozne sú vo Východnej. Rannej zmene ostalo ešte pár drobností, nakladať však môže."
+   ]
+  },
+  "hkro2": {
+   "zac": [
+    "Košice",
+    "Kysak"
+   ],
+   "t": [
+    "Pec v krompašskej hute po odstávke znova zapaľujú a chýba jej koks. Bez neho vychladne a všetko sa začne odznova. Príď načas a vozne zatlač cúvaním až k peci.",
+    "Pec v krompašskej hute po odstávke znova zapaľujú a chýba jej koks. Bez neho vychladne a všetko sa začne odznova. Vlak s koksom preberáš v Kysaku. Príď načas a vozne zatlač cúvaním až k peci."
+   ]
+  },
+  "hkro3": {
+   "zac": [
+    "Košice",
+    "Kysak"
+   ],
+   "t": [
+    "Pri Krompachoch sa vykoľajilo deväť vozňov. Nikomu sa nič nestalo, no huta ostala odrezaná a na vlečke uviazla meď. Privez tank, ktorý vozne odtiahne, a nové koľajnice. Potom meď vytlač do stanice.",
+    "Pri Krompachoch sa vykoľajilo deväť vozňov. Nikomu sa nič nestalo, no huta ostala odrezaná a na vlečke uviazla meď. Z Kysaku privez tank, ktorý vozne odtiahne, a nové koľajnice. Potom meď vytlač do stanice."
+   ]
+  },
+  "hkys1": {
+   "zac": [
+    "Dvorníky-Zádiel",
+    "Haniska pri Košiciach"
+   ],
+   "t": [
+    "V Kysaku začali odlievať mostný nosník a cement v silách dochádza. Keď sa liatie preruší, nosník je na vyhodenie. Naložte cement pri cementárni v Dvorníkoch a dovezte ho po vlečke až k silám, skôr než betón stuhne.",
+    "V Kysaku začali odlievať mostný nosník a cement v silách dochádza. Keď sa liatie preruší, nosník je na vyhodenie. Naložený vlak z cementárne v Dvorníkoch čaká v Haniske pri Košiciach. Dovezte ho po vlečke až k silám, skôr než betón stuhne."
+   ]
+  },
+  "hlad2": {
+   "ciel": [
+    "Nové Mesto nad Váhom",
+    "Trenčín"
+   ]
+  },
+  "hlad3": {
+   "zac": [
+    "Ladce",
+    "Bytča"
+   ],
+   "t": [
+    "K rušňu pribehol profesor s balíkom v prikrývke. Je v ňom skamenelý amonit z lomu Butkov, má vyše sto miliónov rokov a musí byť v Žiline ešte dnes. Profesor si sadá k tebe a tvrdí, že jeho spoločník má nárok na zľavu pre dôchodcov.",
+    "V Bytči pribehol k rušňu profesor s balíkom v prikrývke. Je v ňom skamenelý amonit z lomu Butkov, má vyše sto miliónov rokov a musí byť v Žiline ešte dnes. Profesor si sadá k tebe a tvrdí, že jeho spoločník má nárok na zľavu pre dôchodcov."
+   ]
+  },
+  "hlev1": {
+   "zac": [
+    "Piešťany",
+    "Brestovany"
+   ],
+   "t": [
+    "Detský zbor letí na súťaž, ale druhá polovica detí ide do Leopoldova prípojom, ktorý mešká. Počkaj tam na ne, potom dožeň stratený čas a príď do stanice Bratislava-Vajnory pred odletom.",
+    "Detský zbor letí na súťaž, ale druhá polovica detí ide do Trnavy prípojom, ktorý mešká. Počkaj tam na ne, potom dožeň stratený čas a príď do stanice Bratislava-Vajnory pred odletom."
+   ]
+  },
+  "xlv11": {
+   "stan": [
+    "Leopoldov",
+    "Trnava"
+   ],
+   "t": [
+    "Prípoj z Nitry mešká a je v ňom druhá polovica zboru. Zastav v Leopoldove a počkaj na deti.",
+    "Prípoj z Nitry mešká a je v ňom druhá polovica zboru. Zastav v Trnave a počkaj na deti."
+   ],
+   "u": [
+    "Zastav v Leopoldove a počkaj na druhú polovicu zboru.",
+    "Zastav v Trnave a počkaj na druhú polovicu zboru."
+   ]
+  },
+  "hlev2": {
+   "zac": [
+    "Rožňava",
+    "Turňa nad Bodvou"
+   ],
+   "t": [
+    "Pilot zaspal a cestujúci už sedia v lietadle v Košiciach. Bez neho neodletia a čakať budú len chvíľu. Dovez ho z Rožňavy do stanice Barca, odtiaľ je to na letisko kúsok.",
+    "Pilot zaspal a cestujúci už sedia v lietadle v Košiciach. Bez neho neodletia a čakať budú len chvíľu. Autom ho doviezli do Turne nad Bodvou, ďalej je cesta zavretá. Dovez ho do stanice Barca, odtiaľ je to na letisko kúsok."
+   ]
+  },
+  "hlev3": {
+   "zac": [
+    "Ružomberok",
+    "Kráľova Lehota"
+   ],
+   "t": [
+    "Lyžiari letia z Popradu domov a nad Tatry sa blíži snehová búrka. Sleduj čas do odletu a počúvaj vysielačku, letisko sa cestou ozve.",
+    "Lyžiari letia z Popradu domov a nad Tatry sa blíži snehová búrka. Sleduj čas do odletu a počúvaj vysielačku, letisko sa cestou ozve. Vlak preberáš v Kráľovej Lehote."
+   ]
+  },
+  "xlv31": {
+   "stan": [
+    "Liptovský Mikuláš",
+    "Štrba"
+   ],
+   "t": [
+    "V Liptovskom Mikuláši čaká posledná partia lyžiarov na ten istý let. Zastav tam a naber ich.",
+    "V Štrbe čaká posledná partia lyžiarov na ten istý let. Zastav tam a naber ich."
+   ],
+   "u": [
+    "Zastav v Liptovskom Mikuláši.",
+    "Zastav v Štrbe."
+   ]
+  },
+  "hlet4": {
+   "ciel": [
+    "Poprad-Tatry",
+    "Margecany"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Lietadlo do Popradu pre hmlu pristálo v Košiciach. Jeden vozí cestujúcich taxíkom z letiska na stanicu, druhý zatiaľ pripraví mimoriadny vlak. Potom idete spolu do Popradu.",
+    "Pre dvoch hráčov. Lietadlo do Popradu pre hmlu pristálo v Košiciach. Jeden vozí cestujúcich taxíkom z letiska na stanicu, druhý zatiaľ pripraví mimoriadny vlak. Potom idete spolu do Margecian, tam čaká rýchlik pod Tatry."
+   ],
+   "z": [
+    "Hmla sa práve dvíha a cestujúci vystupujú rovno pod Tatrami. Kapitán lietadla vraj uznal, že vlak bol dnes lepší pilot.",
+    "Rýchlik na druhej koľaji sa pohol a cestujúci mávajú z okien. Kapitán lietadla vraj uznal, že vlak bol dnes lepší pilot."
+   ],
+   "zz": [
+    "Cestujúci sú v Poprade, hoci cesta mala pár háčikov. Tatry sa už ukazujú z hmly.",
+    "Cestujúci sú v Margecanoch, hoci cesta mala pár háčikov. Rýchlik do Popradu na nich počkal."
+   ]
+  },
+  "hmag2": {
+   "zac": [
+    "Lubeník",
+    "Čečejovce"
+   ],
+   "t": [
+    "V Magnezitke chcú na skúšku znova vypáliť magnezit a z Lubeníka im vezieš deväť vozňov. V jednom je však omylom obyčajný vápenec. Na pohľad sú rovnaké, prezradí ho len ocot: vápenec šumí, magnezit nie.",
+    "V Magnezitke chcú na skúšku znova vypáliť magnezit a z Lubeníka im ide deväť vozňov. Preberáš ich v Čečejovciach. V jednom je však omylom obyčajný vápenec. Na pohľad sú rovnaké, prezradí ho len ocot: vápenec šumí, magnezit nie."
+   ]
+  },
+  "hmik2": {
+   "ciel": [
+    "Poprad-Tatry",
+    "Štrba"
+   ],
+   "t": [
+    "Rýchlik stál celú noc na mraze a brzdy mu primrzli. Uvoľni ich a dovez ľudí do Popradu čo najbližšie k času.",
+    "Rýchlik stál celú noc na mraze a brzdy mu primrzli. Uvoľni ich a dovez ľudí do Štrby čo najbližšie k času."
+   ],
+   "z": [
+    "Rýchlik je v Poprade a brzdy sa hýbu ako nové. Cestujúci si námrazu ani nevšimli.",
+    "Rýchlik je v Štrbe a brzdy sa hýbu ako nové. Cestujúci si námrazu ani nevšimli."
+   ],
+   "zz": [
+    "Rýchlik je v Poprade, len s trochou námrazy navyše.",
+    "Rýchlik je v Štrbe, len s trochou námrazy navyše."
+   ]
+  },
+  "hnms3": {
+   "ciel": [
+    "Trnava",
+    "Veľké Kostoľany"
+   ],
+   "t": [
+    "V sile zatieklo a jačmeň navlhol. V teplých vozňoch začína klíčiť a vlak sa zelená pred očami. Vytlač vozne zo sila, odvez ich do sladovne v Trnave a cestou vetraj: na slnku poklopy otvor, pred dažďom ich zavri.",
+    "V sile zatieklo a jačmeň navlhol. V teplých vozňoch začína klíčiť a vlak sa zelená pred očami. Vytlač vozne zo sila, odvez ich do Veľkých Kostolian, kde čaká rušeň zo sladovne, a cestou vetraj: na slnku poklopy otvor, pred dažďom ich zavri."
+   ],
+   "z": [
+    "Jačmeň je v sladovni a klíči už len tam, kde má. Kvetinárstvo si pýtalo dva vozne späť.",
+    "Jačmeň prevzala sladovňa a klíči už len tam, kde má. Kvetinárstvo si pýtalo dva vozne späť."
+   ],
+   "zz": [
+    "Jačmeň je v Trnave. Z jedného vozňa ho museli najprv pokosiť.",
+    "Jačmeň je vo Veľkých Kostoľanoch. Z jedného vozňa ho museli najprv pokosiť."
+   ]
+  },
+  "hhut4": {
+   "ciel": [
+    "Martin",
+    "Kysak"
+   ],
+   "t": [
+    "V sklade ocele v Martine čakajú na plech. Jeden zvitok váži aj dvadsať ton a nesmie sa pohnúť. V Kysaku zastav na kontrolu a potom už brzdi len zľahka.",
+    "V sklade ocele v Martine čakajú na plech. Jeden zvitok váži aj dvadsať ton a nesmie sa pohnúť. Brzdi zľahka a po malých krokoch. V Kysaku zvitky skontrolujú a vlak si prevezme kolega."
+   ],
+   "z": [
+    "Všetky zvitky sú v Martine a ani jeden sa nepohol. Skladník si pochvalne pískol.",
+    "Všetky zvitky sú v Kysaku a ani jeden sa nepohol. Kolega si pochvalne pískol a odviezol ich do Martina."
+   ],
+   "zz": [
+    "Zvitky sú v Martine. Skladník ich ešte raz premeria, plech je však celý.",
+    "Zvitky sú v Kysaku. Vozmajster ich ešte raz premeria, plech je však celý."
+   ],
+   "bocne": [
+    [
+     "xhut41",
+     "xhut42",
+     "xhut43"
+    ],
+    [
+     "xhut42",
+     "xhut43",
+     "xhut41"
+    ]
+   ]
+  },
+  "xhut43": {
+   "konce": [
+    [
+     "Plachty sú zaistené, čakáme vás v Martine."
+    ],
+    [
+     "Plachty sú zaistené, v Martine budú radi."
+    ]
+   ]
+  },
+  "xhut44": {
+   "konce": [
+    [
+     "Plachta drží, čakáme vás v Martine."
+    ],
+    [
+     "Plachta drží, v Martine budú radi."
+    ]
+   ]
+  },
+  "hvru3": {
+   "ciel": [
+    "Poprad-Tatry",
+    "Ľubochňa"
+   ],
+   "t": [
+    "V hale stojí na vozni časť opravenej tatranskej električky. Má užší rozchod, po vlastných kolesách domov neprejde. Vyvez ju z haly a dovez do Popradu.",
+    "V hale stojí na vozni časť opravenej tatranskej električky. Má užší rozchod, po vlastných kolesách domov neprejde. Vyvez ju z haly a dovez do Ľubochne, odtiaľ ju kolega v noci odvezie do Popradu."
+   ],
+   "z": [
+    "Električka je v Poprade bez škrabanca. Zajtra ju zložia na úzke koľaje a pôjde do Smokovca už sama.",
+    "Električka je v Ľubochni bez škrabanca. V Poprade ju zložia na úzke koľaje a pôjde do Smokovca už sama."
+   ],
+   "zz": [
+    "Električka je v Poprade. Reťaze treba dotiahnuť, no na úzke koľaje sa dostane.",
+    "Električka je v Ľubochni. Reťaze treba dotiahnuť, no na úzke koľaje sa dostane."
+   ]
+  },
+  "hpie2": {
+   "ciel": [
+    "Trenčianska Teplá",
+    "Trenčianske Bohuslavice"
+   ],
+   "t": [
+    "Kúpele v Trenčianskych Tepliciach si požičali piešťanské bahno. V hale ho plnia do sudov a čas beží: vychladnuté stuhne, prehriatemu vyskakujú veká. Skladníkov navyše zázračne rozboleli kríže a treba strážiť, aby si do sudov nesadli.",
+    "Kúpele v Trenčianskych Tepliciach si požičali piešťanské bahno. V hale ho plnia do sudov a čas beží: vychladnuté stuhne, prehriatemu vyskakujú veká. Skladníkov navyše zázračne rozboleli kríže a treba strážiť, aby si do sudov nesadli. V Trenčianskych Bohuslaviciach ich čaká auto z kúpeľov."
+   ]
+  },
+  "hpil1": {
+   "zac": [
+    "Žilina-Teplička tranzitná skupina",
+    "Liptovské Vlachy"
+   ],
+   "t": [
+    "V Tepličke stojí dlhý vlak s guľatinou, ktorý prišiel až z Nemecka. Prevezmi ho a odvez cez Vrútky a Ružomberok do Liptovského Hrádku. Tam zájdi po vlečke až na pílu, kde sa drevo vyloží.",
+    "V Liptovských Vlachoch stojí dlhý vlak s guľatinou, ktorý prišiel až z Nemecka. Prevezmi ho a odvez do Liptovského Hrádku. Tam zájdi po vlečke až na pílu, kde sa drevo vyloží."
+   ]
+  },
+  "hkon1": {
+   "ciel": [
+    "Ružomberok",
+    "Turany"
+   ],
+   "t": [
+    "Na vlaku sú dva kontajnery s rovnakým číslom, líšia sa len poslednou číslicou. Jeden je falošný a v Ružomberku si poň niekto príde. Zisti, ktorý to je, a potom ho odvez, akoby si nič nevedel. Nemeškaj, zbytočne nestoj a netrúb.",
+    "Na vlaku sú dva kontajnery s rovnakým číslom, líšia sa len poslednou číslicou. Jeden je falošný a v Turanoch si poň niekto príde. Zisti, ktorý to je, a potom ho odvez, akoby si nič nevedel. Nemeškaj, zbytočne nestoj a netrúb."
+   ],
+   "zz": [
+    "Kontajnery sú v Ružomberku, ale po falošný nikto neprišiel. Špión zrejme zbadal, že sa niečo deje.",
+    "Kontajnery sú v Turanoch, ale po falošný nikto neprišiel. Špión zrejme zbadal, že sa niečo deje."
+   ]
+  },
+  "hpuc2": {
+   "ciel": [
+    "Žilina-Teplička tranzitná skupina",
+    "Bytča"
+   ],
+   "t": [
+    "Od skladu odchádza vlak plný duší do pneumatík a pôjde cez Žilinu do Tepličky. Do vysielačky pravdivo nahlás, čo vezieš. Výpravca je nový a slovo duša pozná len z kostola.",
+    "Od skladu odchádza vlak plný duší do pneumatík a pôjde do Bytče. Do vysielačky pravdivo nahlás, čo vezieš. Výpravca je nový a slovo duša pozná len z kostola."
+   ],
+   "z": [
+    "Duše sú v Tepličke, všetky dobre zabalené. Výpravca si ospravedlnenie zapísal do knihy a prosil, aby sa o tom veľa nehovorilo.",
+    "Duše sú v Bytči, všetky dobre zabalené. Výpravca si ospravedlnenie zapísal do knihy a prosil, aby sa o tom veľa nehovorilo."
+   ],
+   "zz": [
+    "Duše dorazili do Tepličky. Farár z Považia však ešte stále čaká na vysvetlenie.",
+    "Duše dorazili do Bytče. Farár z Považia však ešte stále čaká na vysvetlenie."
+   ]
+  },
+  "hram1": {
+   "zac": [
+    "Košice",
+    "Margecany"
+   ],
+   "t": [
+    "Povodeň strhla most na trati do Spišského Podhradia. Z dielní na Rampovej odvez koľajový žeriav a nový most na tri diely. Pri rieke posúvaj vlak podľa pokynov majstra, žeriav ukladá diel za dielom.",
+    "Povodeň strhla most na trati do Spišského Podhradia. Z dielní na Rampovej v Košiciach prišiel do Margecian koľajový žeriav a nový most na tri diely. Odvez ich k rieke. Tam posúvaj vlak podľa pokynov majstra, žeriav ukladá diel za dielom."
+   ]
+  },
+  "hspv1": {
+   "zac": [
+    "Poprad-Tatry",
+    "Spišská Nová Ves"
+   ],
+   "t": [
+    "Farmám na Spiši sa míňa krmivo a výrobni v Spišských Vlachoch dochádza obilie. V Poprade stojí naložený vlak so zrnom z Kežmarku, dovez ho rovno k silu. Cestou sa z každého vozňa vezme vzorka, bez nej sa vykladať nesmie.",
+    "Farmám na Spiši sa míňa krmivo a výrobni v Spišských Vlachoch dochádza obilie. V Spišskej Novej Vsi stojí naložený vlak so zrnom z Kežmarku, dovez ho rovno k silu. Cestou sa z každého vozňa vezme vzorka, bez nej sa vykladať nesmie."
+   ]
+  },
+  "hspv2": {
+   "zac": [
+    "Bánovce nad Ondavou",
+    "Margecany"
+   ],
+   "t": [
+    "Z nížiny vezieš deväť vozňov zrna a nad traťou sa ženie búrka. V prvej stanici zavri veká, cestou ich skontroluj a do sila v Spišských Vlachoch dovez suché zrno. Mokré tam neprevezmú.",
+    "V Margecanoch preberáš deväť vozňov zrna z nížiny a nad traťou sa ženie búrka. V prvej stanici zavri veká, cestou ich skontroluj a do sila v Spišských Vlachoch dovez suché zrno. Mokré tam neprevezmú."
+   ]
+  },
+  "hpbs2": {
+   "zac": [
+    "Žilina osobná stanica",
+    "Bytča"
+   ],
+   "t": [
+    "Leto 1920. V Žiline kúpili prvú futbalovú loptu pre Považskú Bystricu a ty ju vezieš parným vlakom spolu so žrďami na bránky. Lopta je okrúhla a vo vlaku nevydrží na jednom mieste. Dovez ju skôr, než chlapci vo Vŕbí stratia trpezlivosť.",
+    "Leto 1920. V Žiline kúpili prvú futbalovú loptu pre Považskú Bystricu a ty ju z Bytče vezieš parným vlakom spolu so žrďami na bránky. Lopta je okrúhla a vo vlaku nevydrží na jednom mieste. Dovez ju skôr, než chlapci vo Vŕbí stratia trpezlivosť."
+   ]
+  },
+  "hlavina": {
+   "ciel": [
+    "Turčianske Teplice",
+    "Harmanec jaskyňa"
+   ]
+  },
+  "hsla1": {
+   "ciel": [
+    "Bratislava-Nové Mesto",
+    "Pezinok"
+   ],
+   "zz": [
+    "Vlak je v Bratislave. Vzorky ešte raz preosejú v prístave, loď na ne počká.",
+    "Vlak je v Pezinku. Vzorky ešte raz preosejú v prístave, loď na ne počká."
+   ],
+   "t": [
+    "Píše sa rok 1983 a slad z Trnavy pláva až do Japonska. Niekto v ňom posiela von tajný mikrofilm, schovaný v dutom zrnku. V troch staniciach odober vzorku a preosej ju cez dve sitá. Falošné zrnko sa správa inak než pravé, nájdi ho skôr, než vlak dôjde k prístavu.",
+    "Píše sa rok 1983 a slad z Trnavy pláva až do Japonska. Niekto v ňom posiela von tajný mikrofilm, schovaný v dutom zrnku. V troch staniciach odober vzorku a preosej ju cez dve sitá. Falošné zrnko sa správa inak než pravé, nájdi ho skôr, než vlak dôjde k prístavu. V Pezinku vlak prevezme kolega."
+   ]
+  },
+  "hbyt2": {
+   "ciel": [
+    "Liptovský Mikuláš",
+    "Varín"
+   ],
+   "t": [
+    "Na bytčiansky zámok mala prísť plechová socha zbojníka Uhorčíka. Niekto ju pomýlil so starým železom a naložil do vlaku. Raz už odtiaľto utiekol, teraz sa vezie. Odvez šrot do Liptovského Mikuláša a v každej stanici ho hľadaj.",
+    "Na bytčiansky zámok mala prísť plechová socha zbojníka Uhorčíka. Niekto ju pomýlil so starým železom a naložil do vlaku. Raz už odtiaľto utiekol, teraz sa vezie. Odvez šrot do Varína a v každej stanici ho hľadaj."
+   ],
+   "z": [
+    "Uhorčík sedel celý čas na poslednom nárazníku. V Mikuláši vystúpil prvý, vraj išiel pozrieť Jánošíka. Na zámok ho vrátia ďalším vlakom, tentoraz priviazaného.",
+    "Uhorčík sedel celý čas na poslednom nárazníku. Vo Varíne vystúpil prvý, vraj ide do Mikuláša za Jánošíkom. Na zámok ho vrátia ďalším vlakom, tentoraz priviazaného."
+   ]
+  },
+  "hbyt3": {
+   "ciel": [
+    "Podbrezová",
+    "Varín"
+   ],
+   "t": [
+    "Pec v Podbrezovej roztaví za hodinu 60 ton šrotu. Taviči chcú vozne naložené presne, preto tri posledné doložíš bagrom podľa váhy. Vo dvojici druhý hráč nakladá a stráži váhu, ty vedieš ťažký vlak až k peci.",
+    "Pec v Podbrezovej roztaví za hodinu 60 ton šrotu. Taviči chcú vozne naložené presne, preto tri posledné doložíš bagrom podľa váhy. Vo dvojici druhý hráč nakladá a stráži váhu, ty vedieš ťažký vlak do Varína, kde ho prevezme ďalší rušeň."
+   ],
+   "z": [
+    "Prvý kôš šrotu padá do pece a váha sedí na desatinu. Tavič ti ukázal palec hore.",
+    "Vlak prevzal druhý rušeň a váha sedí na desatinu. Tavič z Podbrezovej ti cez vysielačku poďakoval."
+   ]
+  },
+  "hpst2": {
+   "ciel": [
+    "Čadca",
+    "Dolný Hričov"
+   ],
+   "t": [
+    "Mopedy z Považskej Bystrice idú na vývoz a v Čadci na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list.",
+    "Mopedy z Považskej Bystrice idú na vývoz a v Dolnom Hričove na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list."
+   ],
+   "zz": [
+    "Mopedy sú v Čadci. Zákazník dostal čosi iné, než chcel, ale o hodinu by si to aj tak rozmyslel.",
+    "Mopedy sú v Dolnom Hričove. Zákazník dostal čosi iné, než chcel, ale o hodinu by si to aj tak rozmyslel."
+   ]
+  },
+  "hpst3": {
+   "ciel": [
+    "Vrútky",
+    "Dolný Hričov"
+   ],
+   "zz": [
+    "Vlak je vo Vrútkach. Časť merania zopakujú, no najdôležitejšie čísla v zápisníku sú.",
+    "Vlak je v Dolnom Hričove. Časť merania zopakujú, no najdôležitejšie čísla v zápisníku sú."
+   ]
+  },
+  "hsvi1": {
+   "zac": [
+    "Podunajské Biskupice",
+    "Východná"
+   ],
+   "t": [
+    "Linka na fólie vo Svite beží bez prestávky a silá budú do rána prázdne. V rafinérii ti naložia plastový granulát, biele zrnká, z ktorých sa robí fólia. Odvez ich až k silám v areáli továrne.",
+    "Linka na fólie vo Svite beží bez prestávky a silá budú do rána prázdne. Z rafinérie v Bratislave ide plastový granulát, biele zrnká, z ktorých sa robí fólia. Vo Východnej vlak prevezmi a odvez ich až k silám v areáli továrne."
+   ]
+  },
+  "hsvi3": {
+   "ciel": [
+    "Čadca",
+    "Východná"
+   ],
+   "t": [
+    "Pri hale nakladajú kotúče fólie do krytých vozňov. V Čadci čaká rušeň do Česka a bez teba neodíde. Vytlač vozne z areálu za stanicu, zmeň smer a choď na západ. Prudké brzdenie by kotúče poškodilo.",
+    "Pri hale nakladajú kotúče fólie do krytých vozňov. Vo Východnej čaká rušeň do Česka a bez teba neodíde. Vytlač vozne z areálu za stanicu, zmeň smer a choď na západ. Prudké brzdenie by kotúče poškodilo."
+   ],
+   "z": [
+    "Kotúče prišli bez škrabanca a český rušeň už zapája vozne. O pár dní bude vo fólii zabalený chlieb.",
+    "Kotúče prišli bez škrabanca a druhý rušeň už zapája vozne. O pár dní bude vo fólii zabalený chlieb."
+   ],
+   "zz": [
+    "Fólie sú v Čadci. Pár kotúčov ešte skontrolujú, no vlak do Česka odíde.",
+    "Fólie sú vo Východnej. Pár kotúčov ešte skontrolujú, no vlak do Česka odíde."
+   ]
+  },
+  "htatlad": {
+   "ciel": [
+    "Štrbské Pleso",
+    "Tatranská Polianka"
+   ],
+   "z": [
+    "Trať je prejdená a po tebe už idú ďalšie električky. Ľad z troleja zametajú spod nástupišťa.",
+    "Najhorší úsek je prejdený a po tebe už idú ďalšie električky. Ľad z troleja zametajú spod nástupišťa."
+   ]
+  },
+  "htep1": {
+   "zac": [
+    "Plaveč",
+    "Drienovská Nová Ves"
+   ],
+   "t": [
+    "Mesto mrzne a košická tepláreň čaká na vlak uhlia. V papieroch z nakládky však jedno číslo nesedí: niekto s uhlím naložil aj kus železa. Dovez vlak na váhu v teplárni a nájdi ho skôr, než roztrhne pás do kotolne.",
+    "Mesto mrzne a košická tepláreň čaká na vlak uhlia. V papieroch z nakládky však jedno číslo nesedí: niekto s uhlím naložil aj kus železa. Dovez vlak na váhu v teplárni a nájdi ho skôr, než roztrhne pás do kotolne. Vlak preberáš v Drienovskej Novej Vsi."
+   ]
+  },
+  "htep3": {
+   "zac": [
+    "Spišská Nová Ves",
+    "Kluknava"
+   ],
+   "t": [
+    "Tepláreň vymieňa staré uhoľné kotly za plynové motory. Jeden z nich ide v noci údolím Hornádu na vlaku, lebo cez deň by zdržal celú trať. Cez mosty choď pomaly, v Margecanoch skontrolujte reťaze a v teplárni zastav presne pod závesom.",
+    "Tepláreň vymieňa staré uhoľné kotly za plynové motory. Jeden z nich preberáš v Kluknave a ide v noci údolím Hornádu na vlaku, lebo cez deň by zdržal celú trať. Cez mosty choď pomaly, v Margecanoch skontrolujte reťaze a v teplárni zastav presne pod závesom."
+   ]
+  },
+  "htsk4": {
+   "ciel": [
+    "Jablonica",
+    "Smolenice"
+   ],
+   "zz": [
+    "Dostal si sa do Jablonice, aj keď s vlakom plným snehu. Chlieb trochu zamrzol, zato prípitok bude studený.",
+    "Dostal si sa do Smoleníc, aj keď s vlakom plným snehu. Chlieb trochu zamrzol, zato prípitok bude studený."
+   ],
+   "t": [
+    "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi.",
+    "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Prekopeš sa až do Smoleníc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi."
+   ]
+  },
+  "xtsk41": {
+   "stan": [
+    "Smolenice",
+    "Bíňovce"
+   ],
+   "t": [
+    "Ľudia sú premočení a hladní. V Smoleniciach zastav, zohrejeme ich, kým pôjdu do ďalšieho záveja.",
+    "Ľudia sú premočení a hladní. V Bíňovciach zastav, zohrejeme ich, kým pôjdu do ďalšieho záveja."
+   ],
+   "u": [
+    "Zastav v Smoleniciach a postaraj sa o ľudí.",
+    "Zastav v Bíňovciach a postaraj sa o ľudí."
+   ]
+  },
+  "xtsk42": {
+   "stan": [
+    "Smolenice",
+    "Bíňovce"
+   ],
+   "t": [
+    "Jedna lopata má prasknutú rúčku a nikto nevie ktorá. V Smoleniciach zastav, nájdeme ju.",
+    "Jedna lopata má prasknutú rúčku a nikto nevie ktorá. V Bíňovciach zastav, nájdeme ju."
+   ],
+   "u": [
+    "Zastav v Smoleniciach a nájdi prasknutú lopatu.",
+    "Zastav v Bíňovciach a nájdi prasknutú lopatu."
+   ]
+  },
+  "hvko1": {
+   "zac": [
+    "Kúty",
+    "Trnava"
+   ],
+   "t": [
+    "Vezieš zelené banány do dozrievarne vo Veľkých Kostoľanoch. V jednom vozni však dozreli priskoro a plyn z nich urýchľuje dozrievanie ostatných. Na zastávkach rozdávaj zrelé debny ľuďom na stanici. Keď ich rozdáš málo, zožltne celý vlak, a keď priveľa, budú v sklade chýbať.",
+    "Z Trnavy vezieš zelené banány do dozrievarne vo Veľkých Kostoľanoch. V jednom vozni však dozreli priskoro a plyn z nich urýchľuje dozrievanie ostatných. Na zastávkach rozdávaj zrelé debny ľuďom na stanici. Keď ich rozdáš málo, zožltne celý vlak, a keď priveľa, budú v sklade chýbať."
+   ]
+  },
+  "hvko4": {
+   "zac": [
+    "Bratislava-Rača",
+    "Trnava"
+   ],
+   "t": [
+    "Rok 1949. Pri Veľkých Kostoľanoch začína vysielať nový rozhlasový vysielač a redaktor chce doň nahrať skutočný vlak. Na znamenie zatrúbiš, nechaš vlak bežať bez motora a zastavíš tak, aby sa brzdy neozvali. Pokazený záznam sa zopakuje na ďalšom úseku.",
+    "Rok 1949. Pri Veľkých Kostoľanoch začína vysielať nový rozhlasový vysielač a redaktor chce doň nahrať skutočný vlak. Na znamenie zatrúbiš, nechaš vlak bežať bez motora a zastavíš tak, aby sa brzdy neozvali. Pokazený záznam sa zopakuje na ďalšom úseku. Začínate v Trnave."
+   ]
+  },
+  "hnmv1": {
+   "ciel": [
+    "Trnava",
+    "Veľké Kostoľany"
+   ],
+   "t": [
+    "Rok 2004. Trať medzi Bratislavou a Trnavou sa prestavuje pre rýchle vlaky a robotníci čakajú na nové výhybky. Sú také veľké, že trčia cez okraj vozňov. Druhý hráč stráži náklad: vidí úzke miesta aj vlak oproti a hlási ti, kedy spomaliť a kedy zastaviť.",
+    "Rok 2004. Trať medzi Bratislavou a Trnavou sa prestavuje pre rýchle vlaky a robotníci čakajú na nové výhybky. Vo Veľkých Kostoľanoch ich prevezme stavebný vlak. Sú také veľké, že trčia cez okraj vozňov. Druhý hráč stráži náklad: vidí úzke miesta aj vlak oproti a hlási ti, kedy spomaliť a kedy zastaviť."
+   ],
+   "z": [
+    "Výhybky sú v Trnave celé a do rána ležia v koľaji. Vlaky po nich raz pôjdu rýchlejšie, než si dnes išiel ty.",
+    "Výhybky sú vo Veľkých Kostoľanoch celé a do rána budú ležať v koľaji. Vlaky po nich raz pôjdu rýchlejšie, než si dnes išiel ty."
+   ],
+   "zz": [
+    "Výhybky sú v Trnave. Jednu musia znova premerať, ale trať bude hotová načas.",
+    "Výhybky sú vo Veľkých Kostoľanoch. Jednu musia znova premerať, ale trať bude hotová načas."
+   ]
+  },
+  "hzil2": {
+   "ciel": [
+    "Trenčín",
+    "Považská Teplá"
+   ],
+   "z": [
+    "Tajomstvo si udržal a papier je v Trenčíne celý. O hodinu stál pred obchodom rad až na námestie.",
+    "Tajomstvo si udržal a papier je v Považskej Teplej celý. O hodinu stál pred obchodom rad až na námestie."
+   ],
+   "zz": [
+    "Papier je v Trenčíne, len je ho o čosi menej. Na staniciach za tebou sú dnes všetci podozrivo spokojní.",
+    "Papier je v Považskej Teplej, len je ho o čosi menej. Na staniciach za tebou sú dnes všetci podozrivo spokojní."
+   ]
+  },
+  "hzlato2": {
+   "zac": [
+    "Pezinok",
+    "Horná Štubňa"
+   ],
+   "t": [
+    "Zo zlata spod pezinských viníc majú byť v Kremnici mince. Cesta je dlhá a na zastaveniach sa kontrolujú plomby.",
+    "Zo zlata spod pezinských viníc majú byť v Kremnici mince. Vlak preberáš v Hornej Štubni, hore do Kremnice je to kopec. Na zastaveniach sa kontrolujú plomby."
+   ]
+  },
+  "hzlato3": {
+   "zac": [
+    "Kremnica",
+    "Pezinok"
+   ],
+   "t": [
+    "Výstava v Bratislave sa otvára dnes a vitríny sú prázdne. Nové dukáty z Kremnice musia prísť načas.",
+    "Výstava v Bratislave sa otvára dnes a vitríny sú prázdne. Nové dukáty z Kremnice preberáš v Pezinku a musia prísť načas."
+   ]
+  },
+  "hzlato4": {
+   "ciel": [
+    "Zvolen osobná stanica",
+    "Hronská Dúbrava"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Vozeň so zlatom ide do Zvolena pod plombou. Ty vedieš vlak, strážca pri každom zastavení obíde vozne s baterkou a skontroluje plomby.",
+    "Pre dvoch hráčov. Vozeň so zlatom ide do Zvolena pod plombou, vy ho odovzdáte v Hronskej Dúbrave. Ty vedieš vlak, strážca pri každom zastavení obíde vozne s baterkou a skontroluje plomby."
+   ],
+   "z": [
+    "Plomba je celá a vozeň prevzal zvolenský strážca. Podpisov je na papieri viac než zlata vo vozni.",
+    "Plomba je celá a vozeň prevzal strážca zo Zvolena. Podpisov je na papieri viac než zlata vo vozni."
+   ],
+   "zz": [
+    "Vozeň je vo Zvolene, plomby tam ešte raz prezrú.",
+    "Vozeň je v Hronskej Dúbrave, plomby vo Zvolene ešte raz prezrú."
+   ]
+  },
+  "xzla43": {
+   "t": [
+    "Pred Zvolenom prejdem vlak ešte raz a zapíšem čísla plomb.",
+    "Pred Hronskou Dúbravou prejdem vlak ešte raz a zapíšem čísla plomb."
+   ]
+  },
+  "hzlato5": {
+   "zac": [
+    "Kremnica",
+    "Hronská Dúbrava"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Zlato na výstavu v Banskej Štiavnici sa cestou dvakrát váži. Ty pristavuješ vozne na váhu, strážca porovnáva váhu s nákladným listom a hľadá chybu.",
+    "Pre dvoch hráčov. Zlato na výstavu v Banskej Štiavnici sa cestou dvakrát váži. Ty pristavuješ vozne na váhu, strážca porovnáva váhu s nákladným listom a hľadá chybu. Vlak z Kremnice preberáte v Hronskej Dúbrave."
+   ]
+  },
+  "hzlato7": {
+   "zac": [
+    "Kremnica",
+    "Šenkvice"
+   ],
+   "t": [
+    "Príbeh, 2. časť. Dvanásť vozíkov zlata z bane je preložených a zaplombovaných. Odvez ich cez spiacu krajinu do Bratislavy, mincovňa ich čaká do rána. Dá sa ísť sám alebo so strážcom.",
+    "Príbeh, 2. časť. Dvanásť vozíkov zlata z bane je preložených a zaplombovaných. V Šenkviciach ich preberáš a cez spiacu krajinu odvezieš do Bratislavy, mincovňa ich čaká do rána. Dá sa ísť sám alebo so strážcom."
+   ]
+  },
+  "hzvo2": {
+   "zac": [
+    "Podbrezová",
+    "Banská Bystrica"
+   ],
+   "t": [
+    "Tretí pancierový vlak mal plechy z Podbrezovej. Dnes odtiaľ vezieš oceľ na opravu výstavného vozňa. Náklad je ťažký, brzdi skôr a zľahka.",
+    "Tretí pancierový vlak mal plechy z Podbrezovej. V Banskej Bystrici dnes preberáš oceľ odtiaľ na opravu výstavného vozňa. Náklad je ťažký, brzdi skôr a zľahka."
+   ]
+  },
+  "hzvo4": {
+   "zac": [
+    "Zvolen osobná stanica",
+    "Kostiviarska"
+   ],
+   "t": [
+    "V Hornom Harmanci sa skončila cesta vlaku Hurban. Vezieš tam ľudí s lampášmi. Trať stúpa a je na nej veľa tunelov. Najkrajšia je táto jazda večer.",
+    "V Hornom Harmanci sa skončila cesta vlaku Hurban. Z Kostiviarskej tam vezieš ľudí s lampášmi. Trať stúpa a je na nej veľa tunelov. Najkrajšia je táto jazda večer."
+   ]
+  },
+  "hzvo5": {
+   "zac": [
+    "Čremošné",
+    "Radvaň"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Poškodený Hurban opravili vo Zvolene za pár hodín. Ty vedieš výstavný vlak z Čremošného, druhý hráč je vozmajster a v staniciach hľadá a opravuje chyby.",
+    "Pre dvoch hráčov. Poškodený Hurban opravili vo Zvolene za pár hodín. Ty vedieš výstavný vlak z Čremošného, v Radvani ste ho práve prevzali, druhý hráč je vozmajster a v staniciach hľadá a opravuje chyby."
+   ]
+  },
+  "hzvo6": {
+   "ciel": [
+    "Uľanka",
+    "Banská Bystrica"
+   ],
+   "t": [
+    "V októbri 1944 odišiel Štefánik zo Zvolena ako posledný vlak. Spomienková jazda ide tou istou cestou do Uľanky. Vezieš pamätníkov, fotografie aj kroniku. Najlepšie v noci.",
+    "V októbri 1944 odišiel Štefánik zo Zvolena ako posledný vlak. Spomienková jazda ide tou istou cestou do Banskej Bystrice, kronika potom putuje do Uľanky. Vezieš pamätníkov, fotografie aj kroniku. Najlepšie v noci."
+   ],
+   "z": [
+    "Kronika je v Uľanke a na poslednú stranu pribudlo aj tvoje meno. Spomienková jazda je na konci.",
+    "Kronika je v Bystrici a na poslednú stranu pribudlo aj tvoje meno. Spomienková jazda je na konci."
+   ],
+   "zz": [
+    "Vlak je v Uľanke. Kroniku dopíšu zajtra, na dlhú cestu sa nezabudne.",
+    "Vlak je v Banskej Bystrici. Kroniku dopíšu zajtra, na dlhú cestu sa nezabudne."
+   ]
+  },
+  "xzvo62": {
+   "konce": [
+    [
+     "Cesta je voľná až do Uľanky."
+    ],
+    [
+     "Cesta je voľná až do Bystrice."
+    ]
+   ]
+  },
+  "hzenich": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hobraz1": {
+   "kmod": [
+    40,
+    15
+   ],
+   "kmdo": [
+    130,
+    35
+   ]
+  },
+  "hzoo001": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "htrafo1": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hpripoj": {
+   "kmod": [
+    40,
+    15
+   ],
+   "kmdo": [
+    130,
+    35
+   ]
+  },
+  "hprvyde": {
+   "kmod": [
+    30,
+    15
+   ],
+   "kmdo": [
+    90,
+    26
+   ]
+  },
+  "hvlakved": {
+   "kmod": [
+    45,
+    15
+   ],
+   "kmdo": [
+    140,
+    35
+   ]
+  },
+  "htatran1": {
+   "kmod": [
+    45,
+    15
+   ],
+   "kmdo": [
+    140,
+    35
+   ]
+  },
+  "hdievca1": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hclovek1": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hdymrus": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "huzovka1": {
+   "kmdo": [
+    60,
+    22
+   ]
+  },
+  "hujdeny1": {
+   "kmod": [
+    20,
+    15
+   ],
+   "kmdo": [
+    80,
+    35
+   ]
+  },
+  "htaska01": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hiskry01": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hkable01": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hvyhybky": {
+   "kmdo": [
+    60,
+    22
+   ]
+  },
+  "hspieva1": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hburka1": {
+   "kmod": [
+    30,
+    15
+   ],
+   "kmdo": [
+    90,
+    26
+   ]
+  },
+  "hzavory": {
+   "kmod": [
+    25,
+    15
+   ],
+   "kmdo": [
+    80,
+    26
+   ]
+  },
+  "hdarca1": {
+   "kmod": [
+    40,
+    15
+   ],
+   "kmdo": [
+    130,
+    35
+   ]
+  },
+  "hvecer1": {
+   "kmdo": [
+    60,
+    26
+   ]
+  },
+  "hmalnak": {
+   "kmdo": [
+    40,
+    26
+   ]
+  },
+  "hpohoto": {
+   "kmdo": [
+    40,
+    22
+   ]
+  },
+  "hkolega": {
+   "kmdo": [
+    45,
+    26
+   ]
+  },
+  "hsurna1": {
+   "kmod": [
+    20,
+    15
+   ],
+   "kmdo": [
+    90,
+    26
+   ]
+  },
+  "hkos2": {
+   "ciel": [
+    "Podbrezová",
+    "Margecany"
+   ],
+   "t": [
+    "Pec v Podbrezovej čaká na šrot. Na starej stanici ho do vozňov ukladá magnetový žeriav a ty určíš, kam ktoré bremeno príde. Vozeň nesmie byť na jednej strane ťažší, čaká vás cesta cez hory, oblúky a dlhé klesanie z Telgártu.",
+    "Pec v Podbrezovej čaká na šrot. Na starej stanici ho do vozňov ukladá magnetový žeriav a ty určíš, kam ktoré bremeno príde. Vozeň nesmie byť na jednej strane ťažší, vlak čaká cesta cez hory, oblúky a dlhé klesanie z Telgártu. V Margecanoch ho prevezme kolega s horským rušňom."
+   ],
+   "z": [
+    "Šrot je v peci a zajtra z neho budú rúry. Vozne v oblúkoch ani raz nezaškrípali.",
+    "Kolega v Margecanoch prešiel popri vozňoch a len prikývol. Zajtra ráno je šrot v peci v Podbrezovej a budú z neho rúry."
+   ],
+   "zz": [
+    "Šrot je v Podbrezovej. Cesta cez hory bola dlhá, no pec už má čo taviť.",
+    "Šrot je v Margecanoch. Kolega musí pred horami dotiahnuť siete, no pec už má čo taviť."
+   ]
+  },
+  "xkos22": {
+   "stan": [
+    "Vernár",
+    ""
+   ],
+   "t": [
+    "Za Vernárom sa trať prevalí cez sedlo a potom dlho klesá cez Telgárt. Vo Vernári zastav, skontroluje sa náklad a brzdy.",
+    "Za Margecanmi vlak čaká stúpanie do Vernára a potom dlhé klesanie cez Telgárt. V najbližšej stanici zastav, náklad a brzdy sa skontrolujú ešte pred horami."
+   ],
+   "u": [
+    "Zastav vo Vernári, skontroluje sa náklad a brzdy.",
+    "Zastav v stanici, skontroluje sa náklad a brzdy."
+   ],
+   "konce": [
+    [
+     "Náklad drží a brzdy sú v poriadku. Dole choď zľahka."
+    ],
+    [
+     "Náklad drží a brzdy sú v poriadku. Kolega môže ísť do hôr pokojne."
+    ]
+   ]
+  },
+  "hmedzil": {
+   "zac": [
+    "Humenné",
+    "Koškovce"
+   ],
+   "t": [
+    "Trať vedie údolím Laborca až k hraniciam. Vo vlaku sa všetci poznajú, onedlho aj s vami.",
+    "Trať vedie údolím Laborca až k hraniciam. Vo vlaku sa všetci poznajú, onedlho aj s vami. V Koškovciach vlak preberáš od kolegu z Humenného."
+   ]
+  },
+  "hnitra1": {
+   "zac": [
+    "Leopoldov",
+    "Rišňovce"
+   ],
+   "t": [
+    "Začalo sa skúškové a v každom vozni sa niekto učí. Potrebujú ticho a presný príchod.",
+    "Začalo sa skúškové a v každom vozni sa niekto učí. Potrebujú ticho a presný príchod. V Rišňovciach vlak preberáš od kolegu z Leopoldova."
+   ]
+  },
+  "hmik3": {
+   "zac": [
+    "Liptovský Mikuláš",
+    "Kráľova Lehota"
+   ],
+   "t": [
+    "V Štrbe stojí vozeň bez kolies. Odvez tam opravárov aj nové dvojkolesie, váži vyše tony a nesmie sa pohnúť.",
+    "V Štrbe stojí vozeň bez kolies. Odvez tam opravárov aj nové dvojkolesie, váži vyše tony a nesmie sa pohnúť. V Kráľovej Lehote preberáš naložený vlak od kolegu z Mikuláša."
+   ]
+  },
+  "hmik4": {
+   "zac": [
+    "Liptovský Mikuláš",
+    "Liptovský Hrádok"
+   ],
+   "t": [
+    "Vozmajster počul vo vlaku tri zvuky, ktoré tam nepatria. Ty vedieš, on v staniciach hľadá chyby kladivkom.",
+    "Vozmajster počul vo vlaku tri zvuky, ktoré tam nepatria. Ty vedieš, on v staniciach hľadá chyby kladivkom. V Liptovskom Hrádku preberáš vlak od kolegu."
+   ]
+  },
+  "hmik5": {
+   "zac": [
+    "Liptovský Mikuláš",
+    "Liptovský Hrádok"
+   ],
+   "t": [
+    "Vlak stúpa na Štrbu a časť vozňov prestala brzdiť. Ty ho udržíš na mieste, vozmajster nájde zatvorený kohút.",
+    "Vlak stúpa na Štrbu a časť vozňov prestala brzdiť. Ty ho udržíš na mieste, vozmajster nájde zatvorený kohút. V Liptovskom Hrádku preberáš vlak od kolegu."
+   ]
+  },
+  "hcie2": {
+   "zac": [
+    "Čierna nad Tisou",
+    "Dobrá"
+   ],
+   "t": [
+    "V roku 1947 pomohlo obilie z tejto stanice odvrátiť hlad. Dnes tou istou cestou ide spomienkový vlak. Z jedného vozňa sa však začne sypať zrno.",
+    "V roku 1947 pomohlo obilie z tejto stanice odvrátiť hlad. Dnes tou istou cestou ide spomienkový vlak. Z jedného vozňa sa však začne sypať zrno. V Dobrej ho preberáš naložený."
+   ]
+  },
+  "hcie4": {
+   "zac": [
+    "Slovenské Nové Mesto",
+    "Streda nad Bodrogom"
+   ],
+   "t": [
+    "V lete 1968 stál v Čiernej nad Tisou vlak, ktorý večer odchádzal za hranicu a ráno sa vracal. Vezieš tam výstavu starých fotografií. Najdôležitejšia sa cestou stratí.",
+    "V lete 1968 stál v Čiernej nad Tisou vlak, ktorý večer odchádzal za hranicu a ráno sa vracal. Vezieš tam výstavu starých fotografií. Najdôležitejšia sa cestou stratí. V Strede nad Bodrogom ju preberáš od kolegu."
+   ]
+  },
+  "hmon2": {
+   "zac": [
+    "Vrútky",
+    "Turany"
+   ],
+   "t": [
+    "Vo Vrútkach čaká guľatina pre papiereň v Ružomberku. Po naložení choď popri Váhu cez Kraľovany. Cestou dávaj pozor na náklad a drevo dovez až do areálu na vykládku.",
+    "V Turanoch čaká naložená guľatina pre papiereň v Ružomberku. Choď popri Váhu cez Kraľovany. Cestou dávaj pozor na náklad a drevo dovez až do areálu na vykládku."
+   ]
+  },
+  "hhri1": {
+   "zac": [
+    "Púchov",
+    "Považská Bystrica"
+   ],
+   "t": [
+    "V Púchove čaká nočný vlak s naftou pre terminál pri Hornom Hričove. Papiere sú v poriadku, len strážnik videl medzi cisternami niekoho s baterkou. Cestou skontroluj plomby a pred terminálom prejdi pomaly cez koľajovú váhu.",
+    "Z Púchova ide nočný vlak s naftou pre terminál pri Hornom Hričove. Papiere sú v poriadku, len strážnik videl medzi cisternami niekoho s baterkou. Cestou skontroluj plomby a pred terminálom prejdi pomaly cez koľajovú váhu. V Považskej Bystrici vlak preberáš od kolegu."
+   ]
+  },
+  "hhri2": {
+   "zac": [
+    "Ladce",
+    "Považská Bystrica"
+   ],
+   "t": [
+    "Prefa pri Hornom Hričove čaká na cement a formy sú pripravené. V Ladciach zatiaľ z rušňa zmizla desiata a na stúpačke ostali biele odtlačky labiek. Odvez cement a zisti, kto sa vezie s tebou.",
+    "Prefa pri Hornom Hričove čaká na cement a formy sú pripravené. V Ladciach sa cement naložil, no z rušňa zmizla desiata a na stúpačke ostali biele odtlačky labiek. V Považskej Bystrici vlak preberáš ty. Odvez cement a zisti, kto sa vezie s tebou."
+   ]
+  },
+  "hkon2": {
+   "zac": [
+    "Púchov",
+    "Bytča"
+   ],
+   "t": [
+    "Automobilka čaká na prevodovky, vezieš ich v kontajneroch na prekladisko. Z jedného kontajnera sa však cestou ozýva pískanie. Jazdi plynulo, dvere na ňom nedržia.",
+    "Automobilka čaká na prevodovky, vezieš ich v kontajneroch na prekladisko. Z jedného kontajnera sa však cestou ozýva pískanie. Jazdi plynulo, dvere na ňom nedržia. V Bytči vlak preberáš od kolegu z Púchova."
+   ]
+  },
+  "htau2": {
+   "ciel": [
+    "Bratislava-Rača",
+    "Pezinok"
+   ],
+   "zz": [
+    "Vlak je v Rači, hoci navigácie trvajú na tom, že si mal odbočiť pri Senci. Prepočítavajú dodnes.",
+    "Vlak je v Pezinku, hoci navigácie trvajú na tom, že si mal odbočiť pri Senci. Prepočítavajú dodnes."
+   ]
+  },
+  "htau3": {
+   "zac": [
+    "Bratislava-Rača",
+    "Pezinok"
+   ],
+   "t": [
+    "Nové autá stoja na otvorených vozňoch a blíži sa búrka s krúpami. Druhý hráč vidí radar a hovorí, kedy pridať, spomaliť alebo počkať. V automobilke zastav pri rampe medzi sieťami skôr, než začnú krúpy padať aj tam.",
+    "Nové autá stoja na otvorených vozňoch a blíži sa búrka s krúpami. Druhý hráč vidí radar a hovorí, kedy pridať, spomaliť alebo počkať. V automobilke zastav pri rampe medzi sieťami skôr, než začnú krúpy padať aj tam. Naložený vlak preberáš v Pezinku."
+   ]
+  },
+  "hpbs1": {
+   "ciel": [
+    "Trenčianska Teplá",
+    "Ilava"
+   ],
+   "t": [
+    "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Trenčianskej Teplej a počúvaj, kto sa na ne bude pýtať.",
+    "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Ilavy a počúvaj, kto sa na ne bude pýtať."
+   ]
+  },
+  "xpbs12": {
+   "konce": [
+    [
+     "Muž odišiel a bude čakať v Trenčianskej Teplej."
+    ],
+    [
+     "Muž odišiel a bude čakať v Ilave."
+    ]
+   ]
+  },
+  "hlet2": {
+   "zac": [
+    "Prešov",
+    "Drienovská Nová Ves"
+   ],
+   "t": [
+    "V máji 1924 pristálo v Košiciach prvé dopravné lietadlo z Prahy. Vnuk vtedajšieho mechanika vezie na výstavu na letisku jedinú starú fotografiu za tenkým sklom. Choď opatrne.",
+    "V máji 1924 pristálo v Košiciach prvé dopravné lietadlo z Prahy. Vnuk vtedajšieho mechanika vezie na výstavu na letisku jedinú starú fotografiu za tenkým sklom. Choď opatrne. Nastupuje v Drienovskej Novej Vsi, tam vlak preberáš od kolegu."
+   ]
+  },
+  "hlet3": {
+   "zac": [
+    "Trnava",
+    "Šenkvice"
+   ],
+   "t": [
+    "Huslistka má večer koncert v Londýne a lietadlo na ňu nepočká. Cestou sa pokazilo návestidlo, zdržaniu sa nevyhneš. Dovez ju do Bratislavy a potom taxíkom na letisko.",
+    "Huslistka má večer koncert v Londýne a lietadlo na ňu nepočká. Cestou sa pokazilo návestidlo, zdržaniu sa nevyhneš. Dovez ju do Bratislavy a potom taxíkom na letisko. V Šenkviciach vlak preberáš od kolegu z Trnavy."
+   ]
+  },
+  "hkna4": {
+   "ciel": [
+    "Michaľany",
+    "Slanec"
+   ],
+   "t": [
+    "Od juhu sa blíži búrka a do Michalian musia ešte dnes prejsť dva nákladné vlaky. Ty vedieš predný. Druhému hráčovi hlás vysielačkou konáre, zver aj zhasnuté návestidlá, vezie krehký náklad.",
+    "Od juhu sa blíži búrka a do Slanca musia ešte dnes prejsť dva nákladné vlaky. Ty vedieš predný. Druhému hráčovi hlás vysielačkou konáre, zver aj zhasnuté návestidlá, vezie krehký náklad."
+   ],
+   "z": [
+    "Oba vlaky sú v Michaľanoch a prvé kvapky padli až na zastavené vozne. Výpravca zavrel okno a uvaril čaj.",
+    "Oba vlaky sú v Slanci a prvé kvapky padli až na zastavené vozne. Výpravca zavrel okno a uvaril čaj."
+   ],
+   "zz": [
+    "Oba vlaky sú v Michaľanoch, zadný trochu otrasený. Výpravca počíta črepy a búrka klope na okno.",
+    "Oba vlaky sú v Slanci, zadný trochu otrasený. Výpravca počíta črepy a búrka klope na okno."
+   ]
+  },
+  "hkna5": {
+   "ciel": [
+    "Michaľany",
+    "Slanec"
+   ],
+   "t": [
+    "Vedieš zadný vlak so sklom. Predný ti hlási, čo ho na trati prekvapilo. Podľa hlásení včas spomaľ a drž rozostup dva až osem kilometrov.",
+    "Vedieš zadný vlak so sklom. Predný ti hlási, čo ho na trati prekvapilo. Podľa hlásení včas spomaľ a drž rozostup dva až osem kilometrov. V Slanci vlak prevezme kolega."
+   ]
+  },
+  "hkro1": {
+   "zac": [
+    "Kostoľany nad Hornádom",
+    "Kysak"
+   ],
+   "t": [
+    "Vezieš medený šrot do huty v Krompachoch. Starosta neďalekej obce zistil, že z veže zmizol kostolný zvon, a stopa vedie do tvojho vlaku. Nájdi ho skôr, než ho hodia do pece.",
+    "Vezieš medený šrot do huty v Krompachoch. Starosta neďalekej obce zistil, že z veže zmizol kostolný zvon, a stopa vedie do tvojho vlaku. Nájdi ho skôr, než ho hodia do pece. Naložený vlak preberáš v Kysaku."
+   ]
+  },
+  "hboh1": {
+   "ciel": [
+    "Leopoldov",
+    "Piešťany"
+   ],
+   "t": [
+    "Niekto ukryl vo vozni s obilím 28-tisíc rokov starý kamenný hrot a chce ho prepašovať na čierny trh. V noci potichu prehľadajte vozne, hrot vymeňte za kópiu a choďte tak, aby si pašerák nič nevšimol. V Leopoldove príde po kópiu rovno k polícii.",
+    "Niekto ukryl vo vozni s obilím 28-tisíc rokov starý kamenný hrot a chce ho prepašovať na čierny trh. V noci potichu prehľadajte vozne, hrot vymeňte za kópiu a choďte tak, aby si pašerák nič nevšimol. V Piešťanoch príde po kópiu rovno k polícii."
+   ],
+   "z": [
+    "Pašerák si v Leopoldove prišiel po kópiu a čakala ho tam polícia. Pravý hrot ide do múzea.",
+    "Pašerák si v Piešťanoch prišiel po kópiu a čakala ho tam polícia. Pravý hrot ide do múzea."
+   ]
+  },
+  "xboh13": {
+   "konce": [
+    [
+     "Kópia je na mieste. V Leopoldove už čaká polícia."
+    ],
+    [
+     "Kópia je na mieste. V Piešťanoch už čaká polícia."
+    ]
+   ]
+  },
+  "hvru1": {
+   "ciel": [
+    "Ružomberok",
+    "Ľubochňa"
+   ],
+   "zz": [
+    "Skúšobný vlak je v Ružomberku. Niektoré čísla boli pravé, no bez ostatných sú špiónovi na nič.",
+    "Skúšobný vlak je v Ľubochni. Niektoré čísla boli pravé, no bez ostatných sú špiónovi na nič."
+   ]
+  },
+  "hpuc1": {
+   "ciel": [
+    "Trenčín",
+    "Trenčianska Teplá"
+   ],
+   "t": [
+    "Na debnách je napísané Obruče na tanky a niekto sa o ne až priveľmi zaujíma. Vytlač vozne od skladu za stanicu, zmeň smer a choď do Trenčína. Trikrát zastav a pozeraj sa na autá pri trati. Ktoré bude všade, to je chvost.",
+    "Na debnách je napísané Obruče na tanky a niekto sa o ne až priveľmi zaujíma. Vytlač vozne od skladu za stanicu, zmeň smer a choď do Trenčianskej Teplej. Trikrát zastav a pozeraj sa na autá pri trati. Ktoré bude všade, to je chvost."
+   ],
+   "z": [
+    "Chvost sledoval tvoj vlak až do Trenčína a v debnách našiel len vzduch. Skutočné obruče medzitým odišli iným vlakom na druhú stranu.",
+    "Chvost sledoval tvoj vlak až do Trenčianskej Teplej a v debnách našiel len vzduch. Skutočné obruče medzitým odišli iným vlakom na druhú stranu."
+   ],
+   "zz": [
+    "Vlak je v Trenčíne a debny sú prázdne, presne podľa plánu. Kto vás sledoval, sa však nepodarilo zistiť naisto.",
+    "Vlak je v Trenčianskej Teplej a debny sú prázdne, presne podľa plánu. Kto vás sledoval, sa však nepodarilo zistiť naisto."
+   ]
+  },
+  "hsla3": {
+   "ciel": [
+    "Svätý Jur",
+    "Pezinok"
+   ],
+   "zz": [
+    "Vlak je vo Svätom Jure. Pár vriec si pivovary ešte medzi sebou vymenia.",
+    "Vlak je v Pezinku. Pár vriec si pivovary ešte medzi sebou vymenia."
+   ]
+  },
+  "hpst1": {
+   "ciel": [
+    "Žilina osobná stanica",
+    "Dolný Hričov"
+   ],
+   "t": [
+    "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami.",
+    "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami. V Dolnom Hričove stroje prevezme iný vlak."
+   ],
+   "z": [
+    "Stroje sú v Žiline a o správe nikto nevie. V novinách o nej nebude ani riadok, a to je najlepšia pochvala.",
+    "Stroje sú v Dolnom Hričove a o správe nikto nevie. V novinách o nej nebude ani riadok, a to je najlepšia pochvala."
+   ],
+   "zz": [
+    "Stroje sú v Žiline. Správa má medzery, no aj z nej sa dá niečo vyčítať.",
+    "Stroje sú v Dolnom Hričove. Správa má medzery, no aj z nej sa dá niečo vyčítať."
+   ]
+  },
+  "hvinobr": {
+   "ciel": [
+    "Trnava",
+    "Pezinok"
+   ],
+   "t": [
+    "Cestujúci idú ochutnávať mušt. Domov pôjdu ďalším vlakom, vy ich len dovezte tam.",
+    "Cestujúci idú do Pezinka ochutnávať mušt. Domov pôjdu ďalším vlakom, vy ich len dovezte tam."
+   ]
+  },
+  "htrenc1": {
+   "zac": [
+    "Trenčín",
+    "Trenčianska Teplá"
+   ],
+   "t": [
+    "Žiacke mužstvo hrá dôležitý zápas. Lopta je vo vlaku, tréner nervózny.",
+    "Žiacke mužstvo hrá dôležitý zápas. Lopta je vo vlaku, tréner nervózny. V Trenčianskej Teplej vlak preberáte od kolegu z Trenčína."
+   ]
+  },
+  "htrolmi": {
+   "zac": [
+    "Margecany",
+    "Spišské Vlachy"
+   ],
+   "t": [
+    "Na horskom úseku praskol izolátor a rušňom vypadáva prúd. Montéri idú s vami.",
+    "Na horskom úseku praskol izolátor a rušňom vypadáva prúd. Montéri idú s vami. Vyrážate zo Spišských Vlách."
+   ]
+  },
+  "hauta1": {
+   "ciel": [
+    "Čadca",
+    "Krásno nad Kysucou"
+   ],
+   "t": [
+    "Na vozňoch sú nové autá, každé ešte vo fólii. Zákazník bude hľadať aj najmenší škrabanec.",
+    "Na vozňoch sú nové autá, každé ešte vo fólii. Zákazník bude hľadať aj najmenší škrabanec. V Krásne nad Kysucou vlak prevezme kolega."
+   ]
+  },
+  "hstrk01": {
+   "zac": [
+    "Štúrovo",
+    "Nová Vieska"
+   ],
+   "t": [
+    "Čata na juhu nemá čo podbíjať. Dovezte štrk skôr, než zaschne káva v termoske.",
+    "Čata na juhu nemá čo podbíjať. Dovezte štrk skôr, než zaschne káva v termoske. Naložený vlak čaká v Novej Vieske."
+   ]
+  },
+  "hsiz2": {
+   "zac": [
+    "Púchov",
+    "Ladce"
+   ],
+   "t": [
+    "Do vlaku so zrnom z východu sa nasťahoval škrečok. V každom vozni si robí zásoby a nájom neplatí. Vezmi vlak z Púchova k silu v Zlatovciach, jazdi zľahka, aby sa nezľakol, a cestou ho nájdi. V sile bývať nesmie.",
+    "Do vlaku so zrnom z východu sa nasťahoval škrečok. V každom vozni si robí zásoby a nájom neplatí. Vlak čaká v Ladciach. Odvez ho k silu v Zlatovciach, jazdi zľahka, aby sa nezľakol, a cestou ho nájdi. V sile bývať nesmie."
+   ]
+  },
+  "htrf1": {
+   "ciel": [
+    "Trnava",
+    "Báhoň"
+   ],
+   "t": [
+    "Píše sa rok 1967 a závod pri Rači práve otvorili. Cudzí agent chce jeho tajné výkresy, tak mu ich kontrarozviedka pošle. Samozrejme falošné. Vytlač vozne do stanice, zmeň smer a cestou do Trnavy zhoď tri balíky trom veľmi nenápadným ľuďom. Vlak pri nich nesmie zastaviť.",
+    "Píše sa rok 1967 a závod pri Rači práve otvorili. Cudzí agent chce jeho tajné výkresy, tak mu ich kontrarozviedka pošle. Samozrejme falošné. Vytlač vozne do stanice, zmeň smer a cestou do Báhoňa zhoď tri balíky trom veľmi nenápadným ľuďom. Vlak pri nich nesmie zastaviť."
+   ],
+   "zz": [
+    "Vlak je v Trnave, ale agentovi chýba kus receptu. Halušky mu bez bryndze veľmi nechutili.",
+    "Vlak je v Báhoni, ale agentovi chýba kus receptu. Halušky mu bez bryndze veľmi nechutili."
+   ]
+  },
+  "hdyn1": {
+   "ciel": [
+    "Trnava",
+    "Šenkvice"
+   ],
+   "t": [
+    "Je rok 1957. Stanica Bratislava Dynamitka dostala nové meno Bratislava predmestie a cudzí agent o tom nevie, lebo má v kabáte starý cestovný poriadok. Vezieš hnojivá do Trnavy a počúvaš vysielačku. Nájdi hlas, ktorý použije starý názov, a povedz, kam má ísť hliadka.",
+    "Je rok 1957. Stanica Bratislava Dynamitka dostala nové meno Bratislava predmestie a cudzí agent o tom nevie, lebo má v kabáte starý cestovný poriadok. Vezieš hnojivá do Šenkvíc a počúvaš vysielačku. Nájdi hlas, ktorý použije starý názov, a povedz, kam má ísť hliadka."
+   ],
+   "z": [
+    "Hnojivá sú v Trnave a agent v rukách hliadky. Do hlásenia napísal, že mu niekto ukradol stanicu.",
+    "Hnojivá sú v Šenkviciach a agent v rukách hliadky. Do hlásenia napísal, že mu niekto ukradol stanicu."
+   ],
+   "zz": [
+    "Hnojivá sú v Trnave. Agent stále hľadá stanicu, ktorá zmizla, a pýta sa na ňu okoloidúcich.",
+    "Hnojivá sú v Šenkviciach. Agent stále hľadá stanicu, ktorá zmizla, a pýta sa na ňu okoloidúcich."
+   ]
+  },
+  "hvaz4": {
+   "zac": [
+    "Nitra",
+    "Zbehy"
+   ],
+   "t": [
+    "Dvaja väzni sedia každý v inom vozni a cez dvere si vykrikujú šachové ťahy. Druhý hráč je dozorca a tuší, že to nie je šach, ale odkaz o ukrytej koristi. Počúva ťahy, ty počúvaš vysielačku. Ich spoločník vonku vie to isté, preto ide o čas.",
+    "Dvaja väzni sedia každý v inom vozni a cez dvere si vykrikujú šachové ťahy. Druhý hráč je dozorca a tuší, že to nie je šach, ale odkaz o ukrytej koristi. Počúva ťahy, ty počúvaš vysielačku. Ich spoločník vonku vie to isté, preto ide o čas. Vlak preberáte v Zbehoch."
+   ]
+  },
+  "hpie3": {
+   "zac": [
+    "Trnava",
+    "Brestovany"
+   ],
+   "t": [
+    "Železná socha váži dvadsaťdva ton a pol storočia ležala v sklade. Teraz sa vracia domov. V Piešťanoch ju jeden z vás dvíha žeriavom a druhý na vozni podkladá trámy, aby sa vozeň nenaklonil.",
+    "Železná socha váži dvadsaťdva ton a pol storočia ležala v sklade. Teraz sa vracia domov. V Piešťanoch ju jeden z vás dvíha žeriavom a druhý na vozni podkladá trámy, aby sa vozeň nenaklonil. Vlak preberáte v Brestovanoch."
+   ]
+  },
+  "hrac3": {
+   "zac": [
+    "Trnava",
+    "Báhoň"
+   ],
+   "t": [
+    "Tyče pre veľkosklad železa v Rači vyzerajú rovnako, no každá oceľ je iná a pozná sa len podľa farby na konci. Druhý hráč chodí pri vozňoch a hlási farby, rušňovodič má zoznam, na ktorú koľaj patria. Roztriediť ich viete len spolu.",
+    "Tyče pre veľkosklad železa v Rači vyzerajú rovnako, no každá oceľ je iná a pozná sa len podľa farby na konci. Druhý hráč chodí pri vozňoch a hlási farby, rušňovodič má zoznam, na ktorú koľaj patria. Roztriediť ich viete len spolu. Vlak preberáte v Báhoni."
+   ]
+  },
+  "hkov1": {
+   "ciel": [
+    "Bratislava-Rača",
+    "Pezinok"
+   ],
+   "t": [
+    "Vezieš práčky na vývoz a v jednej z nich je ukrytá správa. Heslo visí pri trati na šnúrach: červená ponožka, dve košele a zástera. Zapamätaj si poradie, v cieli podľa neho otočíš kruhom na práčke a zistíš, kto správu poslal.",
+    "Vezieš práčky na vývoz a v jednej z nich je ukrytá správa. Heslo visí pri trati na šnúrach: červená ponožka, dve košele a zástera. Zapamätaj si poradie, v cieli podľa neho otočíš kruhom na práčke a zistíš, kto správu poslal. V Pezinku vlak prevezme kolega."
+   ],
+   "zz": [
+    "Práčky sú v Rači. Časť správy ostala nejasná, zato jedna práčka je naozaj čistá.",
+    "Práčky sú v Pezinku. Časť správy ostala nejasná, zato jedna práčka je naozaj čistá."
+   ]
+  },
+  "hzil1": {
+   "ciel": [
+    "Čadca",
+    "Krásno nad Kysucou"
+   ],
+   "t": [
+    "Koniec vojny je blízko a stroje z Celulózky majú odísť preč. Robotníci ich v noci schovali a do debien dali šrot. V papieroch je plná váha, no vlak je ľahký a v kabíne sedí inšpektor. Jazdi tak, akoby si viezol ťažké stroje.",
+    "Koniec vojny je blízko a stroje z Celulózky majú odísť preč. Robotníci ich v noci schovali a do debien dali šrot. V papieroch je plná váha, no vlak je ľahký a v kabíne sedí inšpektor. Jazdi tak, akoby si viezol ťažké stroje. V Krásne nad Kysucou debny prevezme iný vlak."
+   ],
+   "zz": [
+    "Debny sú v Čadci. Inšpektor si čosi zapísal, no jeho hlásenie sa v zmätku na konci vojny stratilo.",
+    "Debny sú v Krásne nad Kysucou. Inšpektor si čosi zapísal, no jeho hlásenie sa v zmätku na konci vojny stratilo."
+   ]
+  },
+  "hzil3": {
+   "zac": [
+    "Čadca",
+    "Krásno nad Kysucou"
+   ],
+   "t": [
+    "V Žiline mrzne a teplárni dochádza uhlie. V takej zime ho spáli asi tisíc ton denne. V Čadci čaká plný vlak. Dovez ho do areálu a vozne zatlač pod prístrešok. Na ich koniec z rušňa nevidíš, navádza ťa skládka.",
+    "V Žiline mrzne a teplárni dochádza uhlie. V takej zime ho spáli asi tisíc ton denne. V Krásne nad Kysucou čaká plný vlak. Dovez ho do areálu a vozne zatlač pod prístrešok. Na ich koniec z rušňa nevidíš, navádza ťa skládka."
+   ]
+  },
+  "hvar3": {
+   "ciel": [
+    "Čadca",
+    "Krásno nad Kysucou"
+   ],
+   "t": [
+    "Pre dvoch hráčov. Šesť vozňov treba naplniť vápnom priamo pod hubicou vápenky. Ty posúvaš vlak po metroch, druhý hráč otvára strechy vozňov, sype vápno a zatvára. Potom vlak odvezieš do Čadce, odkiaľ pokračuje na hranicu.",
+    "Pre dvoch hráčov. Šesť vozňov treba naplniť vápnom priamo pod hubicou vápenky. Ty posúvaš vlak po metroch, druhý hráč otvára strechy vozňov, sype vápno a zatvára. Potom vlak odvezieš do Krásna nad Kysucou, odkiaľ pokračuje na hranicu."
+   ],
+   "z": [
+    "Vápno je v Čadci a ani zrnko neostalo na koľaji. Cez hranicu ho odvezie ďalší vlak.",
+    "Vápno je v Krásne nad Kysucou a ani zrnko neostalo na koľaji. Cez hranicu ho odvezie ďalší vlak."
+   ],
+   "zz": [
+    "Vápno je v Čadci. Cez hranicu ho odvezie ďalší vlak.",
+    "Vápno je v Krásne nad Kysucou. Cez hranicu ho odvezie ďalší vlak."
+   ]
+  },
+  "hvyzva1": {
+   "kmdo": [
+    35,
+    22
+   ]
+  },
+  "xhut41": {
+   "t": [
+    "V Kysaku zastav. Po prvých kilometroch treba skontrolovať, či si zvitky dobre sadli.",
+    "V Kysaku zastav. Skôr než vlak pôjde do hôr, treba skontrolovať, či zvitky dobre sedia."
+   ]
   }
  },
  "var": {
@@ -383,6 +2607,48 @@
      [
       "xkor41",
       "xkor42"
+     ]
+    ]
+   }
+  },
+  "hlavina": {
+   "So psom z horskej služby": {
+    "ciel": [
+     "Červená Skala",
+     "Heľpa"
+    ]
+   }
+  },
+  "hfut1": {
+   "Zaseknuté dvere": {
+    "bocne": [
+     [
+      "xfut15",
+      "xfut12",
+      "xfut11",
+      "xfut14"
+     ],
+     [
+      "xfut12",
+      "xfut15",
+      "xfut11",
+      "xfut14"
+     ]
+    ]
+   }
+  },
+  "hhut4": {
+   "Povolená poistka": {
+    "bocne": [
+     [
+      "xhut41",
+      "xhut42",
+      "xhut44"
+     ],
+     [
+      "xhut42",
+      "xhut44",
+      "xhut41"
      ]
     ]
    }
