@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Závod na transformátory pri Bratislave-Rači: haly ako kvádre so skutočnou výškou a farbou strechy, údaje pre src/modely/stavby/trafo-areal.js.
+"""Závod na transformátory pri Bratislave-Rači: haly ako kvádre so skutočnou výškou a farbou strechy, údaje pre src/modely/stavby/raca-trafo.js.
 
 Výšky: laserové skenovanie, povrch DMP 1.0 (© ÚGKK SR, CC BY 4.0). Farby striech: Ortofotomozaika SR (© GKÚ Bratislava, NLC, CC BY 4.0). Obrysy domov a koľaje: © prispievatelia OpenStreetMap (ODbL, cez OpenFreeMap).
 Postup:
   1. python3 tools/kostoly/udaje.py rozbal; python3 tools/kostoly/index.py (stačí časť, ktorá zapíše /tmp/orto/li/DMP1.npz a li.py)
   2. python3 tools/kostoly/okno.py raca 48.2222 17.1850 450 400     výšky po 1 m do /tmp/kostoly/raca.npy
-  3. python3 tools/trafo-areal.py snimka                             letecká snímka zo všetkých mapových listov
-  4. python3 tools/trafo-areal.py                                    zapíše src/modely/stavby/udaje-trafo-areal.js
-     python3 tools/trafo-areal.py nahlad /tmp/obr                    snímka, namerané výšky a kvádre pod sebou
+  3. python3 tools/raca-trafo.py snimka                             letecká snímka zo všetkých mapových listov
+  4. python3 tools/raca-trafo.py                                    zapíše src/modely/stavby/udaje-raca-trafo.js
+     python3 tools/raca-trafo.py nahlad /tmp/obr                    snímka, namerané výšky a kvádre pod sebou
 Výpočet je z tools/hricov-areal.py. Osi: u pozdĺž vlečky na severovýchod, v kolmo na juhovýchod."""
 import gzip, importlib.util, json, math, os, sys, urllib.request
 import cv2, numpy as np
@@ -74,7 +74,7 @@ def main():
             if any(a < u < b and p < v < q for a, b, p, q in ZAVOD): S.append(P)
         V[m] = {**{k: c[k] for k in ('la', 'lo', 'uhol', 'v')}, 'd': rozdel(R.cast(m, c, A, J, S))}
     if sys.argv[1:2] == ['nahlad']: return
-    F = TU + '/../src/modely/stavby/udaje-trafo-areal.js'; open(F, 'w').write('// Vytvára tools/trafo-areal.py: závod na transformátory pri Bratislave-Rači, v každej časti: k = kvádre [u0, u1, v0, v1, strecha, zem (dm nad nm), farba strechy, 1 = pod strechou ide koľaj], n = nadstavby, g = zem v rohoch, s = domy na skrytie. Laserové meranie (© ÚGKK SR, CC BY 4.0), letecká snímka (© GKÚ Bratislava, NLC, CC BY 4.0), obrysy © prispievatelia OpenStreetMap (ODbL). Neupravovať ručne.\nexport const R = ' + json.dumps(V, separators=(',', ':'), ensure_ascii=False) + ';\n'); print(os.path.getsize(F), 'B')
+    F = TU + '/../src/modely/stavby/udaje-raca-trafo.js'; open(F, 'w').write('// Vytvára tools/raca-trafo.py: závod na transformátory pri Bratislave-Rači, v každej časti: k = kvádre [u0, u1, v0, v1, strecha, zem (dm nad nm), farba strechy, 1 = pod strechou ide koľaj], n = nadstavby, g = zem v rohoch, s = domy na skrytie. Laserové meranie (© ÚGKK SR, CC BY 4.0), letecká snímka (© GKÚ Bratislava, NLC, CC BY 4.0), obrysy © prispievatelia OpenStreetMap (ODbL). Neupravovať ručne.\nexport const R = ' + json.dumps(V, separators=(',', ':'), ensure_ascii=False) + ';\n'); print(os.path.getsize(F), 'B')
 
 
 if __name__ == '__main__':

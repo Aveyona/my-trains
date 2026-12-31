@@ -1,0 +1,11 @@
+{
+  "historia": [
+    ["2018", "Zmluva opisuje vlečku k terminálu a koľajovú váhu, na ktorej sa vážia cisterny."],
+    ["2022", "Okresný úrad viedol terminál medzi podnikmi, na ktoré dohliada, lebo skladujú horľavé látky."]
+  ],
+  "vlak": "Kedy terminál postavili, sa nám nepodarilo zistiť.",
+  "zdroje": [
+    ["Register zmlúv, vlečka a váha", "https://www.crz.gov.sk//data/att/2708835.pdf"],
+    ["Okresný úrad Žilina, zoznam z roku 2022", "https://www.minv.sk/swift_data/source/miestna_statna_sprava/ou_zilina/okr/2022/PHU_Ohrozovatelia_2022.pdf"]
+  ]
+}

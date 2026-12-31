@@ -1,9 +1,9 @@
 // Závod na transformátory pri Bratislave-Rači (nová prevádzka otvorená v roku 1967): veľká hala s krytou loďou, cez ktorú prechádza vlečka, východná hala, dlhý sklad popri záhradkách, výšková administratíva, nádrže na olej a remíza na konci krátkej koľaje.
-// Polohy, pôdorysy, výšky a farby striech sú z laserového merania (© ÚGKK SR, CC BY 4.0), leteckej snímky (© GKÚ Bratislava, NLC, CC BY 4.0) a z OpenStreetMap, vyrába ich tools/trafo-areal.py do udaje-trafo-areal.js.
+// Polohy, pôdorysy, výšky a farby striech sú z laserového merania (© ÚGKK SR, CC BY 4.0), leteckej snímky (© GKÚ Bratislava, NLC, CC BY 4.0) a z OpenStreetMap, vyrába ich tools/raca-trafo.py do udaje-raca-trafo.js.
 // Odhad: farby a okná stien, brány, mostový žeriav, nádrž pod remízou, hotové transformátory na dvore. V hre nie je meno ani logo firmy.
 import { hala, kv, nadstavba, novy, valec } from './svit-areal.js';
 import { most } from './hricov-areal.js';
-import { R } from './udaje-trafo-areal.js';
+import { R } from './udaje-raca-trafo.js';
 
 const KX = 74194, KZ = 111200, STENA = 0xd3cdbd, BET = 0xb5b1a5, OC = 0x858d90, TM = 0x474d50, ZL = 0xd2a21c, OKNO = 0x2b363d, TR = 0x6f7f78;
 /** zvislý múr s bránou: rovina x, od z0 po z1, otvor g0 až g1 do výšky y1 */
@@ -29,7 +29,7 @@ const RUCNE = [
   (q, X, y) => { const { b } = q, g = y(136), v0 = 57.5, v1 = 86, a = X(60.5), c = X(81.6); for (const [p, r, s, t] of [[a, c, v0, v0 + 0.3], [a, c, v1 - 0.3, v1], [a, a + 0.3, v0, v1], [c - 0.3, c, v0, v1]]) kv(b, p, r, g - 1.5, g + 0.7, s, t, BET); for (const [u, v] of [[77, 62], [65, 71.5], [77, 71.5], [65, 81], [77, 81]]) { const x = X(u); valec(b, x, v, g - 1.5, g + 6.9, 3, 3, 0xdfe2df, 24); valec(b, x, v, g + 6.9, g + 7.9, 3, 0.4, 0xc9cecc, 24, true); b.rod([x + 3.2, g, v], [x + 3.2, g + 8.2, v], 0.09, TM, 4); } for (const s of [0, 0.7]) { b.rod([X(71 + s), g + 0.9, 84], [X(71 + s), g + 0.9, 54.8], 0.13, OC, 6); b.rod([X(71 + s), g + 0.9, 54.8], [X(71 + s), g - 1, 54.8], 0.13, OC, 6); } q.lampy.push([X(82), g + 5, 57]); },
 ];
 
-export const TRAFO_AREAL = Object.values(R).flatMap((c) => c.d.map((D, i) => {
+export const RACA_TRAFO = Object.values(R).flatMap((c) => c.d.map((D, i) => {
   const a = c.uhol * Math.PI / 180, C = Math.cos(a), S = Math.sin(a), m = (D.u[0] + D.u[1]) / 2, X = (u) => u - m, K = D.k.map((k) => [X(k[0]), X(k[1]), k[2], k[3], k[4] / 10, k[5] / 10, k[6], k[7]]), r = (D.u[1] - D.u[0]) / 2, V = c.v;
   return { nazov: 'Závod na transformátory Bratislava-Rača ' + (i + 1), druh: 'továrenský areál', p: [Math.round((c.lo + m * C / KX) * 1e7), Math.round((c.la - m * S / KZ) * 1e7)], os: [C, S], podlazia: 1, nm: D.nm, zem: 0, dominanta: 3000, stred: [0, 0], obrys: [[-r, V[0]], [r, V[0]], [r, V[1]], [-r, V[1]]], skryte: D.s.map((q) => [X(q[0]), q[1]]),
     casti: K.flatMap((k) => k[7] ? [[k[0], k[1], k[2], k[2] + 0.4]] : [k.slice(0, 4)]), stropy: K.filter((k) => k[7]).map((k) => [...k.slice(0, 4), k[4]]),
