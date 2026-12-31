@@ -129,6 +129,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `tunely.py`: čo zasahuje do prierezu železničných tunelov (kopec, stromy, domy, ploty, mosty) a kde klenba trčí zo zeme. Bez miest prejde všetky tunely na mape (asi 15 minút), so súradnicami `šírka,dĺžka` trvá pár sekúnd na miesto.
 - `oko.mjs priečinok stred=lat,lon meno=lat,lon,výška,lat,lon,výška`: pohľad z ľubovoľnej výšky aj spod mosta, viac záberov z jedného načítania, počty trojuholníkov, porovnanie cez `KOREN`.
 - `kamera-mapa.py`: obrázok ktoréhokoľvek miesta mapy z ľubovoľného pohľadu, aj na porovnanie pred a po (`KOREN`). `python3 tools/skusky/kamera-mapa.py /tmp/obr -120_-210_75_60_0_10 49.0572,19.6935`.
+- `steny-tvar.py výstup.json [miesta.json | šírka,dĺžka …]`: protihlukové steny v hre: schody, diery, rozpojené a skrútené dieliky, stena cez koľaj alebo vo vozovke mosta. Bez miest prejde celú mapu (asi 360 miest, na 4 jadrách vyše hodiny), jedno miesto trvá pár sekúnd.
 - `mosty-tvar.mjs`: celá mapa asi za dve minúty bez kreslenia: hrby a zlomy mostov, schod pri delení a spájaní mostov, piliere nad zemou, lávky končiace vo vzduchu. Zoznam miest vyrobí `MIESTA=miesta.json python3 tools/skusky/mosty-vzduch.py <priečinok na dlaždice>`, potom `node tools/skusky/mosty-tvar.mjs miesta.json`.
 - `mosty-vzduch.py`: piliere a konce lávok nad skutočne nakresleným terénom, na jednotlivé miesta.
 - `rovnaky-svet.mjs [stanica] [susedná stanica]`: dvaja hráči na tom istom mieste s iným časovým pásmom a začiatkom súradníc vidia tie isté čaty, pochôdzkara, autá a zver.
