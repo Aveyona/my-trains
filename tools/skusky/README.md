@@ -4,6 +4,7 @@ Zoznam skúšok po každom vydaní a pravidlá pre skúšanie na webe: `po-vydan
 
 Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/bin/google-chrome`). Najprv `npm ci` a `npm run build`. Obrázky sa ukladajú do priečinka `VYSTUP` (predvolene `/tmp/skusky`). Spúšťaj vždy len jednu skúšku naraz, berú veľa pamäte.
 
+- `LEN=nacitanie moje-depo.mjs /tmp/nn`: načítacia obrazovka mapy v časti Magnát na počítači, telefóne na výšku aj naširoko, zatvorenie počas načítania a výpadok jednej časti (asi 20 sekúnd). Starý názov Môj biznis v zlúčenej práci opraví `python3 tools/nazov-magnat.py`.
 - `odstavene.mjs ["Košice" 48.7125,21.2757 /tmp/ods]`: odstavené súpravy na koľajiskách. Bez parametrov len kontrola údajov (pár sekúnd), s nimi aj v hre: skutočná súprava pred vlakom, uvoľnenie koľaje pre trasu, počet kreslení a obrázky pred a po (asi 1,5 minúty). `TELEFON=1` = telefón. Údaje vyrába `tools/odstavene.py`, po ňom `tools/bocne.py`.
 - `posunute.mjs "stanica:hrana,hrana"`: prejde zadané hrany oboma smermi a vypíše skok, zlom a podiel trate s trolejou; s `KOREN` porovná staršiu kópiu hry. Asi 20 sekúnd na hranu.
 - `pocasie.mjs dazd|slnko|burina "Stanica" /tmp/obr`: obrázky dažďa, východu a západu slnka alebo buriny pri koľajach. Asi minúta na druh; `HOD=5,20.3` vyberie hodiny.

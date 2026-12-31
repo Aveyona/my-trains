@@ -49,7 +49,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 		$ma = $d && mytn_sta_ma( (int) $d['s'] );
 	}
 	if ( ! $ma ) {
-		return 'Kúp si futbalový štadión v Mojom biznise, stačí ktorýkoľvek.' . ( MYTN_FAN_DVAJA === $id ? ' V tejto misii stačí, že ho má jeden z vás dvoch.' : '' );
+		return 'Kúp si futbalový štadión v časti Magnát, stačí ktorýkoľvek.' . ( MYTN_FAN_DVAJA === $id ? ' V tejto misii stačí, že ho má jeden z vás dvoch.' : '' );
 	}
 	return in_array( $id, MYTN_FAN_CASTI, true ) && mytn_fan_cast( $uid, $now ) !== $id ? 'Najprv splň predchádzajúcu časť misie.' : '';
 }, 10, 3 );
