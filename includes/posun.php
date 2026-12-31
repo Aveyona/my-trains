@@ -52,7 +52,7 @@ function mytn_posun_zac( $uid, $in, $now ) {
 	if ( $p && $p['st'] !== mytn_stanice_siet()[ $s ][0] ) {
 		return new WP_Error( 'posun', 'Táto misia sa hrá v stanici ' . $p['st'] . '.', array( 'status' => 400 ) );
 	}
-	if ( $p && '' !== mytn_mj_preco( $uid, $p['id'] ) ) { // areál patrí inému alebo je misia dnes už splnená
+	if ( $p && function_exists( 'mytn_mj_preco' ) && '' !== mytn_mj_preco( $uid, $p['id'] ) ) { // areál patrí inému alebo je misia dnes už splnená
 		return new WP_Error( 'posun', mytn_mj_preco( $uid, $p['id'] ), array( 'status' => 409 ) );
 	}
 	if ( mytn_posun_dnes( $uid, $now ) >= MYTN_POSUN_DENNE ) {

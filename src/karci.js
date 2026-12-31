@@ -336,6 +336,6 @@ export class Karci {
   }
 }
 /** sú otvorené opravárske misie pre dvoch? */
-export const maOpravar = (misie) => !!(misie && (misie.hlavne || []).some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4|hhut[1-5]|hmen[1-4]|hmon[1-3]|hkrm[1-3]|hspv[1-3]|hsiz[1-3]|hsvi[1-3]|hpil[12]|hcuk[1-3]|hkys[1-3]|hkos[1-3]|hkro[1-3]|hmag[1-3]|hram[1-3]|hkna1|hzil[1-3]|hbyt[1-3]|hsla[1-3]|hlad[1-4]|hhri[1-3]|hpst[23]|hkon[1-3]|hpbs[23]|hkub[1-4]|hlie[1-3]|htur[1-4]|hsuc[23]|hvar4|hvru[1-4]|hvko[12])$/.test(m.id)));
+export const maOpravar = (misie) => !!(misie && (misie.hlavne || []).some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4|hhut[1-5]|hmen[1-4]|hmon[1-3]|hkrm[1-3]|hspv[1-3]|hsiz[1-3]|hsvi[1-3]|hpil[12]|hcuk[1-3]|hkys[1-3]|hkos[1-3]|hkro[1-3]|hmag[1-3]|hram[1-3]|hkna1|hzil[1-3]|hbyt[1-3]|hsla[1-3]|hlad[1-4]|hhri[1-3]|hpst[23]|hkon[1-3]|hpbs[23]|hkub[1-4]|hlie[1-3]|hpuc[1-4]|hdnv[1-4]|htur[1-4]|hsuc[23]|hvar4|hvru[1-4]|hvko[12])$/.test(m.id)));
 /** má hráč Karčiho misie v ponuke? (server ich posiela až po kúpe podielu) */
 export const maKarciho = (misie) => !!(misie && (misie.hlavne || []).some((m) => /^h(karci|zach)\d$/.test(m.id)));

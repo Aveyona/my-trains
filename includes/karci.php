@@ -215,7 +215,7 @@ function mytn_karci_ulohy( $rola, $m ) {
 		return mytn_fan_ulohy( $m );
 	}
 	if ( in_array( $rola, array( 'vapenkar', 'agent', 'stopar' ), true ) ) {
-		return mytn_varin_ulohy( $rola, $m );
+		return function_exists( 'mytn_varin_ulohy' ) ? mytn_varin_ulohy( $rola, $m ) : array();
 	}
 	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( array_diff( mytn_misia_kroky( $m ), array_merge( array( 'meranie', 'setrit', 'svpriec', 'ctpostrk', 'ctlampa', 'ctdiviak', 'ctdisp', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2', 'hrvaha', 'hrhladko', 'dnvkluc', 'dnvfoto', 'pstpocet', 'pstsvetlo', 'pstzel1', 'pstzel2', 'pstlist', 'pstrych1', 'pstrych2', 'dvojca', 'nenapad', 'kacky', 'potichu', 'tichy', 'pena', 'vrucisla', 'vruspanok', 'vrupomaly', 'vruskuska', 'vrubrzda', 'vkom1', 'vkom2', 'vkom3', 'vkon1', 'vkon2', 'vkon3' ), defined( 'MYTN_ZILINA_VODIC' ) ? MYTN_ZILINA_VODIC : array(), array( 'turteplo' ) ) ), 0, 'tunelar' === $rola || ( defined( 'MYTN_RAMPOVA' ) && in_array( $m['vl'], MYTN_RAMPOVA, true ) ) ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest, pri moste a stožiaroch sú štyri
 }
@@ -264,7 +264,7 @@ function mytn_karci_rest( $uid, $in, $now ) {
 		$v['karc']       = max( (int) ( $v['karc'] ?? 0 ), $i + 1 );
 		$v['kark'][ $i ] = $k;
 		$v['karn']       = count( $U );
-		if ( 'stopar' === $r && isset( $in['stopy'] ) ) {
+		if ( 'stopar' === $r && isset( $in['stopy'] ) && function_exists( 'mytn_varin_stopy' ) ) {
 			$v['karv'] = mytn_varin_stopy( $in['stopy'] );
 		}
 		for ( $j = 0; $j < $i + ( empty( $in['bez'] ) ? 0 : 1 ); $j++ ) { // úlohy spred príchodu pomocníka, zrušené, vynechané a nestihnuté (bez = vlak odišiel bez neho) sa mu nedajú, ale ani nepripíšu, inak by robil staré a vodič by čakal
