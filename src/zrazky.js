@@ -1,6 +1,7 @@
 // Zrážky vlakov s autami a ľuďmi na trati: vlak hráča, automatické vlaky aj vlaky iných hráčov. Auto odletí nabok a ostane stáť;
 // človek zo scény zmizne, nič sa neukazuje. Vyšetrovanie rieši src/nehody.js, dostane ho cez h.stalo(co, rýchlosť v m/s, auto alebo človek).
 import * as THREE from 'three';
+import { uhni } from './uhni.js';
 import { VrakyAut, HMOT, tazke } from './vrak-auta.js';
 
 const v = new THREE.Vector3(), POL = 1.45, DRUH = { 4: 'autobus', 11: 'motorka', 12: 'traktor', 3: 'nakladne', 9: 'nakladne', 14: 'nakladne', 17: 'nakladne', 18: 'nakladne', 19: 'nakladne', 22: 'nakladne' }, ZIVE = 60000;
@@ -47,8 +48,8 @@ export class Zrazky {
   dial(b) { return b.position.distanceTo(this.h.loco().position); }
   /** g = kde si pamätá minulé miesto, casti() = vozidlá vlaku, r = rýchlosť, auto(druh, hmotnosť, auto) a clovek() = čo sa stalo, moje() = vlak trafil auto, v ktorom sedí hráč */
   vlak(g, body, casti, r, auto, clovek, moje) {
-    const { cars, ces } = this.h, pr = g.zrM || body.position, dx = body.position.x - pr.x, dz = body.position.z - pr.z, l = Math.hypot(dx, dz); g.zrM = body.position.clone(); if (l < 1e-4 || l > 12) return; const fx = dx / l, fz = dz / l;
-    for (const [G, L] of casti()) {
+    const { cars, ces } = this.h, pr = g.zrM || body.position, dx = body.position.x - pr.x, dz = body.position.z - pr.z, l = Math.hypot(dx, dz); g.zrM = body.position.clone(); if (l < 1e-4 || l > 12) return; const fx = dx / l, fz = dz / l; const K = casti(); uhni(this.h, K, fx, fz, r, Math.min(0.3, l / r)); // ľudia pred vlakom uskočia
+    for (const [G, L] of K) {
       const os = (c) => { const q = (c.x - G.position.x) * fx + (c.z - G.position.z) * fz; return { x: G.position.x + fx * q, z: G.position.z + fz * q }; }; /* bod na osi vlaku oproti autu */ for (const c of cars.cars) { if (c.x === undefined || c.dead || c.zr || !this.zasiahol(c, G, L)) continue; const [vx, vz, bok] = this.smer(c, G, fx, fz, r); this.odleti(c, vx, vz, r, bok, os(c)); auto(druhAuta(c.k), HMOT[c.k] || 1500, c); }
       if (moje && this.ja && this.zasiahol(this.ja, G, L)) { const c = this.ja, [vx, vz] = this.smer(c, G, fx, fz, r); this.ja = null; moje(c, vx, vz, os(c)); }
       for (const q of [...(ces.naCeste || []), ...(this.h.chodci ? this.h.chodci() : [])]) { if (q.koniec || q.skry || Math.abs(q.x - G.position.x) + Math.abs(q.z - G.position.z) > L + 5 || Math.abs(q.y - G.position.y) > 1.6) continue; v.set(q.x, G.position.y, q.z); G.worldToLocal(v); if (Math.abs(v.x) > POL || Math.abs(v.z) > L + 0.4) continue; q.koniec = 1; q.skry = true; if (this.t - (this.tc.get(g) ?? -99) > 6) { this.tc.set(g, this.t); clovek(q); } }
