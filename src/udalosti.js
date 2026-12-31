@@ -268,7 +268,7 @@ export class Udalosti {
     }
     if (uz !== null) { /* lesná železnica: trať je krátka a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
-      if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
+      if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25 && this.h.S.dist - (uk.odD ??= this.h.S.dist) > 400 /* nie hneď pri rozjazde */)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
     }
     if ((UDALOSTI[K.L[i].k] || {}).miesto) { /* pevné miesto na trati: príde pred ním, prejdené sa neráta */
       if ((this.vys && !(/^bohhad[23]$/.test(uk.k) && this.T > this.vys.t - 6)) /* ďalšia cisterna je len kúsok ďalej, značka musí prísť skôr, než sa vlak rozbehne */ || !this.h.zap(1) || (/^tr(vec|zdv)/.test(K.L[i].k) && this.h.odchodCaka && this.h.odchodCaka(-1)) /* vlak ešte čaká na odchod zo závodu */) return true; const R = this.h.radioM, m = R.kPrameni(K.L[i].k); if (m) { K.pri = K.L[i]; if (m.d < (m.od || 1000)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); } else if (K.L.slice(i + 1).some((x) => R.kPrameni(x.k)) || (K.L[i].k === 'mosttest' && K.pri === K.L[i]) /* most je už za vlakom */) { K.L[i].s = 'nic'; this.h.zmena(); } return true;
