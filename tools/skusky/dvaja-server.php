@@ -45,7 +45,7 @@ while ( $r = fgets( STDIN ) ) {
 	} elseif ( 'spr' === $a ) {
 		$o = array( 'ma' => mytn_spr_smie( $uid ) );
 	} else {
-		$o = str_starts_with( $a, 'kar' ) ? mytn_karci_rest( $uid, $b, $now ) : ( str_starts_with( $a, 'dv' ) ? mytn_dvaja_rest( $uid, $b, $now ) : mytn_spol_rest( $uid, $b, $now ) );
+		$o = 'kurpriloz' === $a ? mytn_kuric_rest( $uid, $now ) : ( str_starts_with( $a, 'kar' ) ? mytn_karci_rest( $uid, $b, $now ) : ( str_starts_with( $a, 'dv' ) ? mytn_dvaja_rest( $uid, $b, $now ) : mytn_spol_rest( $uid, $b, $now ) ) );
 	}
 	echo json_encode( is_wp_error( $o ) ? array( 'chyba' => $o->get_error_message() ) : $o + array( 'stav' => mytn_spol_stav( $uid, $now ) ), JSON_UNESCAPED_UNICODE ), "\n";
 }

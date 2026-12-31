@@ -48,7 +48,7 @@ export function pridajCukrovar(P) {
       else if ((Q.t -= dt) <= 0) { const st = (w) => (w < 1 ? 10 : w > 15.5 ? 2 : w > 13 ? 4 : w > 9 ? 6 : 8), c = st(v + 0.8) <= POSTRK.P && st(v - 0.8) >= POSTRK.P ? POSTRK.P : st(v) /* pri hranici sa stupeň stále nemení */; if (Math.abs(c - POSTRK.P) > 0.6) { POSTRK.P += Math.max(-2, Math.min(2, c - POSTRK.P)); Q.t = 12; } }
     }
     const tlaci = !Q.dole && (POSTRK.faza === 2 || Q.sam) && !(S.cyl > 0.3) && !S.emerg && (v > 0.5 || S.tract > 0.05) && v < 16.6; S.postrk = tlaci ? POSTRK.P / 10 * Math.min(TLAK, VYKON / Math.max(2, v)) * S.rev : 0;
-    if (!spr || !S.front || !net.edges[S.front.e]) return; let o = Q.o; if (o && !spr.M.has(POSTRK_ID)) o = Q.o = null; const L = this.h.dlzka() + 9.5;
+    if (!spr || !S.front || !net.edges[S.front.e]) return; let o = Q.o; if (o && !spr.M.has(POSTRK_ID)) o = Q.o = null; const L = this.h.dlzka() - 3.7; /* S.front je pri prvom podvozku, postrk sa meria od predného spriahadla */
     if (Q.dole) { if (o) { const p = o.voz[0].G.position; if (Math.hypot(p.x - center.x, p.z - center.z) > 900) this.zrusPostrk(); } else this.zrusPostrk(); return; }
     if (o) { const ds = S.dist - Q.dist; Q.dist = S.dist; if (ds > 0) { o.move(ds, () => {}); Q.os += ds; o.pose(Q.os, Q.os / 0.5, v); } }
     if ((Q.cak = (Q.cak || 0) - dt) > 0) return; Q.cak = 1; const cesta = net.ahead(S.front, -1, L + 60), i = cesta.findIndex((q) => L >= q.d0 && L <= q.d0 + q.len); if (i < 0) return; const q = cesta[i], s0 = q.from + (L - q.d0) * q.sign;
@@ -90,7 +90,7 @@ export function pridajCukrovar(P) {
     s.zver.kresli(K, this.h.cam.position);
   };
   P.k_ctdiviak = function (s, dt, v, d) {
-    const kmh = v * 3.6, von = () => { if (!s.Z) s.Z = [0, 1, 2, 3, 4].map((i) => ({ u: -d - 38 - i * 1.6, o: s.bk * 2.2, f: i, cak: i * 0.45 })); }; if (s.von) { s.txt = 'Diviaky vyskočili a bežia ku krmelcu!'; if (this.T - s.von > 9) this.hotovo(true, `Všetkých päť diviakov je pri krmelci. V najplnšom vozni ostalo ${Math.round(s.rep)} % repy.`); return; }
+    const kmh = v * 3.6, von = () => { if (!s.Z) s.Z = [0, 1, 2, 3, 4].map((i) => ({ u: -d - 38 - i * 1.6, o: s.bk * 2.2, f: i, cak: i * 0.45 })); }; if (s.von) { s.txt = 'Diviaky vyskočili a bežia ku krmelcu!'; if (this.T - s.von > 16) this.hotovo(true, `Všetkých päť diviakov je pri krmelci. V najplnšom vozni ostalo ${Math.round(s.rep)} % repy.`); return; }
     s.rep = Math.max(0, s.rep - dt / 6); s.pod = s.rep / 100; if (s.rep < 30) return this.hotovo(false, 'Diviaky dojedli vozeň, zaspali v ňom a poľovník ich vyložil až neskôr.'); s.lim = d < 450 ? KRMELEC.v : d < 1000 ? 40 : d < 1800 ? 60 : 0; s.trub = d < KRMELEC.od && d > 0 && kmh <= KRMELEC.v + 3 && !s.ok ? 1 : 0;
     if (s.zahukal && d < KRMELEC.od && d > -20) { if (kmh <= KRMELEC.v + 3) s.ok = 1; else s.rych = this.T; } if (s.ok && d < 60) { s.von = this.T; von(); return; }
     if (d < -30) return this.hotovo(false, kmh > KRMELEC.v + 3 ? 'Vlak išiel prirýchlo, diviaky sa báli vyskočiť. Vyložili ich až pri vedľajšom poli.' : 'Pri krmelci si nezatrúbil a diviaky ho prespali za repou. Vyložili ich až pri vedľajšom poli.');
