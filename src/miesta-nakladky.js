@@ -13,6 +13,7 @@
 //      Strojársky areál v Považskej Bystrici (bývalé Považské strojárne): vlečka je v [1] (Tepláreň), stroje a ložiská sa v závode vyrábali (historickapb.sk). Že dnes po koľaji chodí oceľ, plech, stroje a ložiská, je úsudok.
 //      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
+//      Automobilka pri Trnave: vlečka je v [1], vlaky s autami opisujú vlaky.net (správa 3351) a railpage.net (júl 2006). Prvý vlak a krúpy sú len v misiách (data/misie-automobilka.json), vlaky v nich stoja už naložené.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
 drevo n: Betliar=Lesy SR; Brezno=Lesy SR; Hronec=Lesy SR; Dobšiná=Mestské lesy Dobšiná; Dunajská Streda=Lesy SR; Jasov=Lesy Svätého Huberta; Kriváň=Lesy SR; Lietavská Lúčka=Lesy SR; Lipovník=Lesy SR; Lučenec=Lesy SR; Malá Lodina=Mestské lesy Košice; Michalovce=Lesy SR; Mníšek nad Hnilcom=Lesy SR; Muráň=Lesy SR; Nitrianske Pravno=Lesy SR; Nižná Slaná=Lesy SR; Nováky=Lesy SR; Polomka=Lesy SR; Heľpa=Lesy SR; Považská Bystrica=Lesy SR; Príbovce-Rakovo=Lesy SR; Radvaň nad Laborcom=Lesy SR; Revúca=Lesy SR; Rimavská Baňa=Lesy SR; Rimavská Sobota=Lesy SR; Ružomberok=Lesy SR; Sečovce=Lesy SR; Slanec=Lesy SR; Švedlár=Lesy SR; Topoľčany=Lesy SR; Topoľčianky=Lesy SR; Trenčianska Turná=Lesy SR; Trnovec nad Váhom=Lesy SR; Udavské=Lesy SR; Veľké Kozmálovce=Lesy SR; Veľké Uherce=Lesy SR; Vígľaš=Lesy SR; Vranov nad Topľou=Lesy SR; Vrútky=Lesy SR
@@ -32,6 +33,8 @@ palivo v: Stožok=Slovnaft; Kapušany pri Prešove=Slovnaft; Rišňovce=Slovnaft
 kontajnery nv: Dunajská Streda=Metrans; Haniska pri Košiciach=Metrans; Košice=ČSKD Intrans; Žilina-Teplička tranzitná skupina=terminál Žilina; Dobrá=prekladisko Dobrá
 nové autá n: Devínska Nová Ves=Volkswagen Slovakia; Trnava=PCA Slovakia; Varín=Žilina Invest, automobilka
 nové autá v: Vrútky=Volkswagen Slovakia
+prvé nové autá n: Trnava=PCA Slovakia
+autá na otvorených vozňoch v: Trnava=PCA Slovakia
 šrot n: Galanta=Šrotservis; Bytča=TSR Slovakia; Dolný Hričov=Zberné suroviny; Krásna nad Hornádom=Raven; Sereď=Kovod; Šalková=Kovod; Spišská Nová Ves=Kovozber; Košice=Kovmetal; Kostoľany nad Hornádom=Kovplus
 šrot v: Podbrezová=Železiarne Podbrezová; Haniska pri Košiciach=U. S. Steel; Krompachy=Kovohuty; Hronec=ZLH Plus
 cukrová repa v: Sereď=Slovenské cukrovary; Trenčianska Teplá=Považský cukor

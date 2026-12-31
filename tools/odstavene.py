@@ -104,6 +104,8 @@ def suprava_nakladna(r, nap, L):
 
 # koľaje, ktoré potrebujú podniky a misie; čísla hrán platia pre assets/siet v 1.0.7
 PEVNE = {
+    # automobilka pri Trnave: rampy, koľajisko, zhlavie a cesta do stanice (misie od 3984, 3994 a do 4007)
+    3983, 3984, 4007, 4008, 3985, 3986, 3987, 3994, 3995, 3996, 3997, 3999, 3919, 3920, 3922,
     # kontajnerové prekladisko Žilina a koľaj, kde vlak mení smer
     10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,
     # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie

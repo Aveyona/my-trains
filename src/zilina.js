@@ -11,7 +11,7 @@ const NAV = { d: 0, t: -1e9 }, DV = { spol: null };
 /** dvojica hráčov zo src/spolocne.js, dostane ju pri štarte src/karci.js */
 export const nastavDvojicu = (spol) => { DV.spol = spol; };
 /** druhý hráč, ktorý vodiča navádza, alebo null */
-const druhy = () => { const s = DV.spol, d = s && s.d; return d && d.vediem && d.rola === 'vozmajster' && s.druhy() ? d : null; };
+export const druhy = () => { const s = DV.spol, d = s && s.d; return d && d.vediem && d.rola === 'vozmajster' && s.druhy() ? d : null; };
 /** tlačia sa práve vozne na skládku? Kým sa netrafia pod prístrešok, uhlie sa nesype. */
 export const naSkladke = () => performance.now() - NAV.t < 1500;
 /** poloha vozňov pre druhého hráča, posiela sa s polohou vlaku */
