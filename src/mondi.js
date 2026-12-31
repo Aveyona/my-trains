@@ -3,6 +3,9 @@
 // Ďalší závod: riadok v AREALY a jeho misie v DO_AREALU. Cieľ misie v údajoch ostáva najbližšia stanica (server overuje polohu do 2,5 km od nej) a tovar musí mať vykládku v src/miesta-nakladky.js.
 /** e = koľaj v areáli (vedľa nej má byť ďalšia, na nej stojí nakladací stroj), s = metre na nej, kde zastane rušeň, vozne sú za ním; lon, lat = to isté miesto × 1e7; m = koľko metrov je zo stanice; kam, z, pri = do vety; trolej = 1, keď je nad koľajou; k = areál, ku ktorému patrí miesto na zmenu smeru, nevykladá sa na ňom; r = do koľkých metrov od miesta platí zastavenie, inak 250 */
 export const AREALY = {
+  // cementáreň Ladce: vlečka odbočuje zo západného zhlavia, vlak od Púchova prejde stanicou, za ňou zmení smer a vozne tlačí
+  [-89]: { name: 'Cementáreň Ladce', e: 7687, s: 150, lon: 182920481, lat: 490328388, m: 1040, kam: 'do cementárne', vNazve: /^$/, z: 'z areálu cementárne', pri: 'pri hadiciach v cementárni', co: 'Areál cementárne', v: 'v areáli cementárne', trolej: 0 },
+  [-90]: { name: 'Ladce, západné zhlavie', e: 7749, s: 671, lon: 182821954, lat: 490261896, m: 1050, obrat: 1, kam: '', z: 'zo zhlavia stanice Ladce', pri: 'za stanicou Ladce', co: 'Západné zhlavie stanice Ladce', v: 'za stanicou Ladce', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
   // Chemosvit vo Svite: továreň je na slepej vlečke, z koľaje pri hale na fólie sa ide len na východ cez zhlavie stanice. Pri tlačení stojí na mieste čelo vozňov a rušeň je o dĺžku vlaku ďalej
   [-11]: { name: 'Chemosvit Svit', e: 16512, s: 40, lon: 201805196, lat: 490580699, m: 2300, kam: 'do Chemosvitu', vNazve: /^$/, z: 'z areálu továrne', pri: 'pri silách v areáli Chemosvitu', co: 'Areál Chemosvitu', v: 'v areáli Chemosvitu pri silách', trolej: 0 },
   [-12]: { name: 'Chemosvit Svit', e: 16511, s: 22, lon: 201788582, lat: 490579157, m: 2300, kam: 'do Chemosvitu', vNazve: /^$/, z: 'z areálu továrne', pri: 'pri silách v areáli Chemosvitu', co: 'Areál Chemosvitu', v: 'v areáli Chemosvitu pri hale na fólie', trolej: 0 },
@@ -21,7 +24,7 @@ const Z_AREALU = { hpil2: -8 };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };
-const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7 };
+const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hlad4: -89 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200 };
 export const jeOkruh = (id) => !!OKRUHY[id];
@@ -36,7 +39,7 @@ export const okruh = (st, id) => { const s = id === 'hspv3' ? 0 : 1 /* k silu sa
 const MIN = 60000;
 /** do hotového rozpisu (po naplánovaní nakládky a vykládky) pridá areál ako miesto vykládky; cp.vlecka = číslo areálu, cp.miesta = všetky miesta mimo zoznamu staníc, na ktorých misia zastaví */
 export function doArealu(cp, id) {
-  zArealu(cp, id); const st = arealMisie(id); if (id === 'hsvi3') return zAreal(cp, -12, -13); if (!st) return cp; cp.vlecka = st; cp.miesta = [st, ...Object.keys(AREALY).map(Number).filter((n) => AREALY[n].k === st)]; if (id === 'hsvi1') obratZa(cp, -13); const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
+  zArealu(cp, id); const st = arealMisie(id); if (id === 'hsvi3') return zAreal(cp, -12, -13); if (!st) return cp; cp.vlecka = st; cp.miesta = [st, ...Object.keys(AREALY).map(Number).filter((n) => AREALY[n].k === st)]; if (id === 'hsvi1') obratZa(cp, -13); if (id === 'hlad4') obratZa(cp, -90); const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
   if (st === -21) {
     const p = (q, d, t, x) => ({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...x }), o = AREALY[-22].m, C = (a) => a / 5 * 1000 + MIN;
     if (id === 'hspv3') { const a = B[0].od + C(o), b = a + C(m), c = b + 5 * MIN + C(m); B.splice(1, 0, p(-22, o, a, { uvrat: true }), p(-21, o + m, b, { uvrat: true, od: b + 5 * MIN }), p(-22, o + 2 * m, c, { uvrat: true })); z.pr = z.od = c + C(o); if (v) v.i = 2; return cp; }

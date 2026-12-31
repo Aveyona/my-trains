@@ -7,6 +7,7 @@ import { kupalisko } from './kupalisko.js';
 import { meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, zdravotneTepla, stanovisteTepla, halaLiskova, halaLiskova2, energetika, kolnaRuzomberok, skladTepla, obchodTepla } from './liptov.js';
 import { komin204 } from './mondi.js';
 import { MONDI_AREAL } from './mondi-areal.js';
+import { LADCE_AREAL } from './ladce-areal.js';
 import { piliny } from './piliny.js';
 import { kominTexicom } from './texicom.js';
 import { mnich } from './mnich.js';
@@ -28,4 +29,4 @@ import { TATRY_STAVBY, MESTO_STAVBY } from './tatry.js';
 import { TEPLAREN_KOSICE } from './teplaren-kosice.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, piliny, kominTexicom,
-  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, ...OCELIARNE, ...SVIT_AREAL, ...MONDI_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY];
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, ...OCELIARNE, ...SVIT_AREAL, ...MONDI_AREAL, ...LADCE_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY];

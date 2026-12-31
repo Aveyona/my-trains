@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Nakladacie miesta s násypkou nad vedľajšou koľajou (assets/nasypky.json). Zoznam miest je z OpenStreetMap: lomy, bane, cementárne, obilné silá a cukrovary, ku ktorým v hre vedie vlečka.
 Nástroj nájde na najbližšej vedľajšej koľaji rovný kus, kde sa stĺpy zmestia medzi susedné koľaje a vedľa je miesto na zásobník.
-Výstup: [{ n názov, s stanica, d druh, p [dĺžka, šírka] * 1e7, e hrana, m metre od začiatku hrany, u [smer koľaje východ, juh], v vzdialenosť zásobníka od osi koľaje (záporná = vľavo, 0 = nie je preň miesto), h vzdialenosť hromady (0 = bez nej), k = [vľavo, vpravo] vzdialenosť stĺpov }]
+Výstup: [{ n názov, s stanica, d druh, p [dĺžka, šírka] * 1e7, e hrana, m metre od začiatku hrany, u [smer koľaje východ, juh], v vzdialenosť zásobníka od osi koľaje (záporná = vľavo, 0 = nie je preň miesto), h vzdialenosť hromady (0 = bez nej), k = [vľavo, vpravo] vzdialenosť stĺpov, bez = 1, keď silá kreslí model areálu }]
 Použitie: python3 -I tools/nasypky.py okolie.json
   okolie.json: [[druh, [[dĺžka, šírka], …]], …] budovy (b), silá (s), cesty (c) a nástupištia (p) do 330 m od miest, z Overpass   (po novej sieti assets/siet treba spustiť znova)"""
 import json, math, os, sys, collections
@@ -95,4 +95,7 @@ for n, druh, la, lo in MIESTA:
     if not naj: print('NIE  ', n, len(H)); continue
     c, i, m, x, y, ux, uy, st, d, L, hr, vol = naj; s = min(S['st'], key=lambda q: math.hypot((q[1] / 1e7 - x) * kx(y), (q[2] / 1e7 - y) * KY)); ds = round(math.hypot((s[1] / 1e7 - x) * kx(y), (s[2] / 1e7 - y) * KY))
     O.append({'n': n, 's': s[0], 'd': druh, 'p': [round(x * 1e7), round(y * 1e7)], 'e': i, 'm': m, 'u': [round(ux, 5), round(uy, 5)], 'v': st, 'h': hr, 'k': [round(min(3.0, vol[-1] - 2.1), 2), round(min(3.0, vol[1] - 2.1), 2)]}); print('ok   ', n, '|', s[0], ds, 'm | hrana', i, L, 'm, na', m, '| od miesta', d, '| zásobník', st, 'hromada', hr, {k: round(v, 1) for k, v in vol.items()})
+# Ladce: silá aj prestrešok nad koľajou kreslí src/modely/stavby/ladce-areal.js, násypka stojí pod prestreškom a kreslí sa bez síl (bez = 1)
+for o in O:
+    if o['n'] == 'Cementáreň Ladce': o.update(p=[182902941, 490337491], e=7669, m=152, u=[0.55603, -0.83116], v=8, h=0, k=[2.72, 3.0], bez=1)
 json.dump(O, open('assets/nasypky.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(O), 'miest')
