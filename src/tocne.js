@@ -17,6 +17,10 @@ export class Tocne {
   }
   /** stojí na moste celý rušeň sám, bez vozňov? */
   cely(T) { const { vlak, net } = this.h, L = net.edges[T.e].len; return !vlak.voz.length && vlak.P.length === 1 && vlak.P[0].e === T.e && [vlak.H.s, vlak.T.s].every((s) => s > 0.7 && s < L - 0.7); }
+  /** rušeň skoro taký dlhý ako most (475.1 s tendrom) by pri otáčaní prečnieval, preto sa najprv posunie presne do stredu */
+  dlhy(T) { return this.drzi && this.h.vlak.loko && this.h.vlak.loko.len > 2 * T.r - 2; }
+  /** posúva rušeň k stredu mosta; true = ešte nie je v strede */
+  stred(T, dt) { const { vlak, net } = this.h, o = net.edges[T.e].len / 2 - (vlak.H.s + vlak.T.s) / 2; if (Math.abs(o) < 0.02) return false; vlak.move(Math.sign(o) * vlak.H.d * Math.min(Math.abs(o), 0.7 * dt)); return true; }
   /** je predok rušňa na konci mosta, ktorý ukazuje do smeru u? 1 áno, 0 nie */
   get predok() { return this.h.S.front.d > 0 ? 1 : 0; }
   smer(T) { return T.u + (this.predok ? 0 : Math.PI); }
@@ -38,6 +42,7 @@ export class Tocne {
   krok(dt) {
     const { net, S, snd } = this.h, I = this.ide;
     if (I && net.toc.get(I.T.i) !== I.T) this.ide = null;
+    else if (I && this.dlhy(I.T) && this.stred(I.T, dt)) { S.v = 0; S.power = 0; }
     else if (I) {
       const zv = I.ciel - I.T.u, s = Math.sign(zv), br = Math.sqrt(2 * 0.05 * Math.abs(zv)); I.v = Math.min(I.v + 0.05 * dt, RYCH, Math.max(0.012, br)); const d = Math.min(Math.abs(zv), I.v * dt); if (this.drzi) { S.v = 0; S.power = 0; }
       I.T.m = 1; if (Math.abs(zv) - d < 1e-5) { net.natocMost(I.T, rozd(I.ciel), true); this.ide = null; snd.hit(0.7, 120); if (this.h.vlak.P.some((p) => p.e === I.T.e)) snd.beep(990, 0.15); this.t = 0; } else { net.natocMost(I.T, I.T.u + s * d, false); if ((I.zv -= dt) <= 0) { I.zv = 0.55; if (Math.hypot(I.T.x - this.h.center.x, I.T.z - this.h.center.z) < 120) snd.hit(0.12, 210); } } this.model(I.T);

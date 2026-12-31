@@ -17,6 +17,13 @@ def f(m):
     r=sp.run(['git','merge-file','-p','--diff3',*F],capture_output=True);o=r.stdout.decode('utf-8')
     if r.returncode and os.environ.get('OBA'): # obe strany len vkladajú na to isté miesto: nechá našu a za ňu ich
         o=re.sub(r'<<<<<<< [^\n]*\n([^<>]*?|.*?)\|\|\|\|\|\|\| [^\n]*\n=======\n(.*?)>>>>>>> [^\n]*\n',lambda q:(print('OBA:',q[1].replace('\n','')[:200],'+',q[2].replace('\n','')[:200]),q[1]+q[2])[1],o,flags=re.S)
+        def vloz(b,x): # kde a čo pridáva x oproti b, ak len vkladá na jedno miesto (napr. ďalšia skupina v regulárnom výraze)
+            i=len(os.path.commonprefix([b,x])); return (i,x[i:i+len(x)-len(b)]) if len(x)>len(b) and x.endswith(b[i:]) else None
+        def g2(q):
+            A,B,C=(z.replace('\n','') for z in q.groups());u=vloz(B,A);v=vloz(B,C)
+            if not u or not v or u[0]!=v[0] or u[1][0]!='|' or v[1][0]!='|': return q[0]
+            print('OBA vnútri:',u[1][:80],'+',v[1][:80]); return B[:u[0]]+u[1]+v[1]+B[u[0]:]+'\n'
+        o=re.sub(r'<<<<<<< [^\n]*\n((?:(?!<<<<<<<).)*?)\|\|\|\|\|\|\| [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n',g2,o,flags=re.S)
         r.returncode=int('<<<<<<< ' in o)
     if r.returncode: zle=1;print('SPOR:',re.sub(r'\n','',' '.join(re.findall(r'<<<<<<<.*?>>>>>>>[^\n]*',o,re.S)))[:1800]);return m[0]
     v=''.join(o.split('\n')).replace('␤','\n').replace('␍','\r')

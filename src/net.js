@@ -38,11 +38,11 @@ export class Net {
 
   clear() { this.priecestia = new Set(); /* koľaje s priecestím */ this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; for (const n in AREALY) this.stations[n].on = []; }
 
-  /** zapne miesto vykládky v areáli závodu (src/mondi.js) ako zastávku rozpisu; 0 = vypne */
-  areal(n) { this.are = n || 0; this.arealNa(); }
+  /** zapne miesto vykládky v areáli závodu (src/mondi.js) ako zastávku rozpisu; n = zoznam čísel, 0 = vypne */
+  areal(n) { this.are = n && n.length ? n : 0; this.arealNa(); }
   arealNa() {
     for (const n in AREALY) {
-      const { e, s } = AREALY[n], L = (this.onEdge.get(e) || []).filter((o) => o.st !== +n), ano = (this.are === +n || (AREALY[n].k && AREALY[n].k === this.are)) && !!this.edges[e]; this.stations[n].on = ano ? [{ e, s }] : [];
+      const { e, s } = AREALY[n], L = (this.onEdge.get(e) || []).filter((o) => o.st !== +n), ano = !!this.are && this.are.includes(+n) && !!this.edges[e]; this.stations[n].on = ano ? [{ e, s }] : [];
       if (ano) L.push({ st: +n, s }); if (L.length) this.onEdge.set(e, L); else this.onEdge.delete(e);
     }
   }
