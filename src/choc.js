@@ -12,7 +12,7 @@ import { civil, menovka } from './spoluhraci.js';
 
 const V_ODL = 8, STROP_NM = 2600, MOJE = [3.5, -5]; // m/s odlepenia; najvyššie m n. m.; kde stojí rogalo hráča (východ a juh od stredu čistiny)
 // ľudia na čistine: [východ, juh, otočenie, číslo podoby]; prvý v každej skupine odchádza lietať
-const MENO_TR = 'Marcel Bukovský, tréner'; // skutočný tréner, s menom v hre súhlasil (31. 12. 2026). Len meno: žiadna podoba ani výroky, rady v paneli sú pravidlá hry.
+const MENO_TR = 'Marcel Bukovy, tréner'; // skutočný tréner, s menom v hre súhlasil (31. 12. 2026). Len meno: žiadna podoba ani výroky, rady v paneli sú pravidlá hry.
 const ROGALISTI = [[-13, -4, 2.6, 41], [12, -13, 3.3, 52]], TRENER = [-3.5, -9, 3.4, 63], PARA = [[-13, 9, 2.9, 74], [15, 7, 3.4, 85], [-7, 21, 3.1, 96]];
 
 /** let hráča bez motora: rozbeh dolu svahom, kĺzanie, stúpavé prúdy; ovláda sa prenášaním tela */
