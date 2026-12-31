@@ -1,0 +1,30 @@
+// Biele stopy vo Varíne (src/stopy.js): rušeň ide podľa pokynov hry, delí vozne a hľadá stopy, na konci musí prísť odmena. VINA=101 určí, či je špión pri rušni (1) alebo v odstavených (0) po každom delení.
+// node tools/skusky/posun-varin.mjs [priečinok na obrázky]   (treba zostavenú hru a playwright, asi dve minúty; VINA skús 111, 000, 101)
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright'), R = path.resolve(import.meta.dirname, '../..'), kam = process.argv[2] || ''; if (kam) mkdirSync(kam, { recursive: true });
+const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/x', profil: { uroven: 5, xp: 3000, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script type=module src=/assets/trains.js></script>`); }
+  if (u.startsWith('/api/')) { o.setHeader('Content-Type', 'application/json'); return o.end('{}'); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); } try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), chyby = []; g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S.ready&&MYTN.online&&MYTN.online.m', null, { timeout: 120000 });
+const zac = await g.evaluate(async (V) => { window.requestAnimationFrame = () => 0; const M = MYTN, O = M.online; O.sync = async () => {}; window.volania = []; O.api = async (q) => { volania.push(q); return q.akcia === 'posunzac' ? { id: 7, peniaze: 6000, xp: 480 } : q.akcia === 'posunhotovo' ? { peniaze: 6000, xp: 480, noveOdznaky: [], profil: { uroven: 5 } } : {}; }; await O.vstup(O.h.karta()); { let n = 0; Math.nahoda = Math.random; const K = M.posunU.stopy, s0 = K.krok.bind(K); K.krok = (u) => { const f = u.sp.f; if (f === 'posun') Math.random = () => (V[n] === '1' ? 0.1 : 0.9); const v = s0(u); Math.random = Math.nahoda; if (f === 'posun' && u.sp.f === 'citaj') n++; return v; }; } await O.posunMisia('hvar1'); for (let i = 0; i < 100 && !M.posunU.u; i++) await new Promise((r) => setTimeout(r, 100)); if (M.start && M.start.preskoc) M.start.preskoc(); const h = document.querySelector('.mt-help'); if (h) h.hidden = true; return { u: !!M.posunU.u, toast: (document.querySelector('.mt-toast') || {}).innerText, rus: O.h.rusen() }; }, process.env.VINA || '101');
+console.log(JSON.stringify(zac)); const T0 = Date.now(); let v = {}, posl = '';
+while (zac.u && Date.now() - T0 < 280000) {
+  v = await g.evaluate(() => { const M = MYTN, U = M.posunU, S = M.S; for (let n = 0; n < 200; n++) {
+    const u = U.u; if (!u || u.hotovo) break; const L = [...document.querySelectorAll('.mt-pos [data-q=stopa]')]; if (L.length) { S.v = 0; if (L.length < 4) { L[0].click(); document.querySelectorAll('.mt-pos [data-q=stopa]')[1].click(); } else L[u.sp.vina ? 2 : 3].click(); M.step(0.1); continue; } const t = (document.querySelector('.mt-pos .teraz') || {}).innerText || '', k = u.kroky[u.i];
+    if (/^Pripoj vozne/.test(t)) { S.v = 0; M.spr.prepni(); } else if (/^Odpoj vozne/.test(t) && M.vlak.voz.length) { S.v = 0; M.spr.odpoj(M.vlak.voz.length - k.n); U.t = 0; M.step(0.1); continue; }
+    let c = 0; const r = U.r; if (r && !/^(Stoj|Odpoj|Pripoj|Zastav)/.test(t)) { const voz = k.vezmi !== undefined && !r.obrat, D = r.d; c = r.sg * (voz ? (D > 25 ? Math.min(6, D / 6) : 1.1) : Math.min(6, Math.max(0.4, D / 4))); if (!voz && D < 0.3) c = 0; }
+    S.rev = c < 0 ? -1 : c > 0 ? 1 : S.rev; S.v = c; S.brake = 0; S.emerg = false; M.step(0.1); if (n % 8 === 7) U.t = 0; }
+    const u = U.u, w = document.querySelector('.mt-pos'); return { i: u && u.i, hot: u && u.hotovo, cas: u && Math.round(u.cas || u.t), narazy: u && u.narazy, r: U.r && [U.r.sg, Math.round(U.r.d), Math.round(U.r.spolu), U.r.obrat, U.r.sw.length], e: M.vlak.P.map((p) => p.e), t: w && w.innerText.replace(/\n+/g, ' | ') }; });
+  const z = v.i + (v.t || '').replace(/\d+/g, '#'); if (z !== posl) { posl = z; console.log(v.i, v.cas + ' s', process.env.UKAZ ? JSON.stringify([v.r, v.e]) : '', v.t); } if (kam && !globalThis['s' + v.i]) { globalThis['s' + v.i] = 1; await g.evaluate(() => { const n = document.getElementById('mytn-nac'); if (n) n.style.display = 'none'; MYTN.draw(); }); await g.screenshot({ path: `${kam}/posun-${v.i}.png` }); }
+  if (v.hot || v.i === undefined) break; await g.waitForTimeout(5);
+}
+await g.waitForFunction(() => /Odmena/.test(document.querySelector('.mt-pos').innerText), null, { timeout: 8000 }).catch(() => 0); const kon = await g.evaluate(() => ({ t: document.querySelector('.mt-pos').innerText, volania }));
+const ok = !!v.hot && !chyby.length && /Stihol si to pred odchodom/.test(kon.t) && /6\s?000/.test(kon.t) && kon.volania.some((q) => q.akcia === 'posunzac' && q.misia === 'hvar1'); console.log(kon.t.replace(/\n+/g, ' | ')); console.log(ok ? 'v poriadku' : 'ZLE ' + chyby.join('\n')); await b.close(); srv.close(); process.exitCode = ok ? 0 : 1;

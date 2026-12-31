@@ -15,7 +15,7 @@ const DRUH = {
   rusen: ['Vedieš samotný rušeň, stanicami prechádzaš bez zastavenia.', JAZDA],
   servis: ['Zastav pri každom pracovisku na trati, ktoré ukáže riadok Teraz.', 'Stoj, kým čata prácu dokončí, potom choď k ďalšiemu.', JAZDA],
 };
-const POL = ' Druhý hráč dostane za svoju prácu až polovicu tvojej odmeny.', CELA = ' Celú odmenu dostanete obaja.', SPOLU = { strazca: POL, domino: POL, tunelar: CELA, dozorca: CELA, strelec: CELA, vozmajster: CELA, taxikar: CELA, policajt: CELA };
+const POL = ' Druhý hráč dostane za svoju prácu až polovicu tvojej odmeny.', CELA = ' Celú odmenu dostanete obaja.', SPOLU = { strazca: POL, domino: POL, tunelar: CELA, dozorca: CELA, strelec: CELA, vozmajster: CELA, taxikar: CELA, policajt: CELA, vapenkar: CELA, agent: CELA, stopar: CELA };
 const ULOHY = (n) => (n === 1 ? 'Počas jazdy príde jedna úloha' : `Počas jazdy ${n < 5 ? 'prídu' : 'príde'} ${n} ${n < 5 ? 'úlohy' : 'úloh'} po poradí`) + '. Každú ohlási vysielačka a panel povie, kde zastaviť.';
 const EUR = 'Za príchod načas o 20 % viac, za jazdu na jednotku o 10 % viac. Každá minúta meškania uberie 1 %, prekročená rýchlosť 3 %, vynechaná stanica 5 %.';
 const EURS = 'Za príchod načas o 20 % viac. Keď pracoviská vynecháš, dostaneš polovicu.';
