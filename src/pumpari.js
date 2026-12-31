@@ -48,7 +48,7 @@ export class Rytmus {
 const CAKA = 60; // s, po ktorých prácu za parťáka dokončí hra
 
 export class Pumpari {
-  /** h = { S, spol, udal, volby, snd, toast, esc, scene, net, I, zver, zvierata, spec(), loko, look, app, touch, telo() = plošina, cab(), peso(), ces, start(), drzi(akcia) = drží kláves?, klaves(akcia) = jeho názov, zamok() = páka je zamknutá, nocna() = beží nočná misia vo Vrútkach, volno(), zmena() } */
+  /** h = { S, spol, udal, volby, snd, toast, esc, scene, net, I, zver, zvierata, spec(), loko, look, app, touch, telo() = plošina, cab(), peso(), ces, start(), drzi(akcia) = drží kláves?, klaves(akcia) = jeho názov (do páky sa zaberá medzerníkom, akcia bdelost, tú drezina nepotrebuje; W ostáva ako záloha), zamok() = páka je zamknutá, nocna() = beží nočná misia vo Vrútkach, volno(), zmena() } */
   constructor(h) { this.h = h; this.t = 0; this.n = 0; this.k = ''; this.r = new Rytmus(); this.tR = -1e9; this.pos = 0; this.v = this.p = this.w = 1; this.o = null; this.u = 0; this.onS = 0; this.riz = 0; this.ax = 0; this.pad = null; this.panel(); }
   get d() { const d = this.h.spol.d; return d && d.rola === 'pumpar' ? { ...d, kar: d.dr || 0, karc: d.drc || 0, kark: d.drk || {} } : null; }
   async posli(b) { if (this.ide) return; this.ide = 1; try { await this.h.spol.volaj(b); } finally { this.ide = 0; } }
@@ -63,6 +63,8 @@ export class Pumpari {
     const [t, tl, n, ok] = D, f = () => { if (this.ide || this.k !== k || this.n >= n) return; this.n++; snd.beep(880, 0.06); if (this.n >= n) this.posli({ akcia: 'drezkrok', i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } else this.n = 0; }); this.t = 1; this.uloha(0); };
     volby.ukaz('partak', { nadpis: 'Parťák', pod: `${Math.min(this.n, n)} z ${n}`, text: `<b>Teraz:</b> ${t} Drezina stojí a čaká na teba.`, volby: this.n < n ? [{ t: Array.isArray(tl) ? tl[this.n] : tl, main: 1, f }] : [] });
   }
+  /** názov klávesu, ktorým sa zaberá do páky */
+  get kPaka() { const k = this.h.klaves('bdelost') || this.h.klaves('up'); return k === 'Medzerník' ? 'medzerník' : k; }
   get dreziny() { return !!this.h.spec().rucna; }
   /** je hráč teraz na spoločnej drezine? */
   get spolu() { const d = this.d, { S } = this.h; return !!d && S.run && !this.h.nocna() && this.dreziny && (d.vediem ? !S.sleduj && !!this.h.spol.druhy() : S.sleduj === d.s); }
@@ -89,7 +91,7 @@ export class Pumpari {
 
   // ---------------------------------------------------------------- pumpovanie a brzda
   pumpuj(dt, now, hz) {
-    const drz = this.mozno && this.h.volno() && (this.h.drzi('up') || this.dT) ? 1 : 0; if (this.tuk) { this.tuk = 0; if (this.mozno) this.zaber(); } else if (drz && !this.drz) this.zaber(); this.dl = drz ? (this.dl || 0) + dt : 0; this.drz = drz;
+    const drz = this.mozno && this.h.volno() && (this.h.drzi('bdelost') || this.h.drzi('up') || this.dT) ? 1 : 0; if (this.tuk) { this.tuk = 0; if (this.mozno) this.zaber(); } else if (drz && !this.drz) this.zaber(); this.dl = drz ? (this.dl || 0) + dt : 0; this.drz = drz;
     if (drz && this.dl > 0.45 && (hz ? Rytmus.hore(this.faza) > 0.9 : now - this.r.t > 800)) this.zaber(1); /* kto kláves len drží, pumpuje pomaly sám */ this.u = Math.max(0, this.u - dt * Math.max(0.5, hz) / 1.7);
   }
   /** jeden záber do páky; drzi = hráč tlačidlo len drží */
@@ -107,7 +109,7 @@ export class Pumpari {
   /** klávesy a tlačidlá vlaku, ktoré na drezine znamenajú niečo iné; true = vybavené tu */
   klaves(a) {
     if (!this.jazdi) return false; const { S } = this.h; if (this.h.peso().on) { if (!this.partak || !/^(ukon|walk|von|vlak)$/.test(a)) return false; this.nastup(); return true; }
-    if (a === 'up') { if (!this.drz) this.tuk = 1; return true; } if (a === 'down' || a === 'brake') { this.brT = 0.25; return true; } if (/^(emerg|release|bdelost|wiper|okno|cabin)$/.test(a)) return a !== 'cabin' || S.sleduj || this.spolu; if (a === 'walk' || (a === 'ukon' && this.partak)) return this.pusti(); return false;
+    if (a === 'bdelost' || a === 'up') { if (!this.drz) this.tuk = 1; return true; } if (a === 'down' || a === 'brake') { this.brT = 0.25; return true; } if (/^(emerg|release|wiper|okno|cabin)$/.test(a)) return a !== 'cabin' || S.sleduj || this.spolu; if (a === 'walk' || (a === 'ukon' && this.partak)) return this.pusti(); return false;
   }
   /** pustí páku a chodí po plošine, alebo sa páky znova chytí */
   pusti() {
@@ -154,7 +156,7 @@ export class Pumpari {
   }
   /** čo má hráč urobiť práve teraz: [text, 1 = pozor] */
   teraz1(d, sp, ja, on, v) {
-    const { S, touch, udal } = this.h, W1 = touch ? 'tlačidlo Zaber' : this.h.klaves('up'), S1 = touch ? 'tlačidlo Brzda' : this.h.klaves('down'), stoji = v < 0.3, u = udal.u, meno = d ? this.h.esc(d.meno) : ''; if (this.pad) { const p = this.h.peso(), L = this.h.loko, m = Math.hypot(p.x - L.x, p.z - L.z); return stoji ? [m < 3.6 ? `nastúp na drezinu${touch ? ' tlačidlom' : ` (${this.h.klaves('ukon')})`}.` : `dobehni k drezine, je ${metre(m)} od teba.`] : [`bež za drezinou, už brzdí a počká na teba (${metre(m)}).`]; }
+    const { S, touch, udal } = this.h, W1 = touch ? 'tlačidlo Zaber' : this.kPaka, S1 = touch ? 'tlačidlo Brzda' : this.h.klaves('down'), stoji = v < 0.3, u = udal.u, meno = d ? this.h.esc(d.meno) : ''; if (this.pad) { const p = this.h.peso(), L = this.h.loko, m = Math.hypot(p.x - L.x, p.z - L.z); return stoji ? [m < 3.6 ? `nastúp na drezinu${touch ? ' tlačidlom' : ` (${this.h.klaves('ukon')})`}.` : `dobehni k drezine, je ${metre(m)} od teba.`] : [`bež za drezinou, už brzdí a počká na teba (${metre(m)}).`]; }
     if (S.sit < 0) return this.kraj && v > 1.2 ? ['stojíš na kraji, ustúp k páke, inak vypadneš!', 1] : [`${this.kraj ? 'ešte krok a zosadneš na zem. ' : 'chodíš po plošine. '}Pumpovať môžeš len pri páke.`];
     if (sp && on === MIMO) return [`${meno} je na zemi vedľa trate. Drezina počká, kým nastúpi.`]; if (sp && u && u.faza === 'stoji' || (sp && !d.vediem && stoji && narade(d) < d.karc)) return [d.vediem ? 'stoj, parťák pracuje.' : 'urob úlohu v paneli Parťák.'];
     if (sp && d.vediem && this.o) return stoji ? ['popojdi bližšie k prekážke na koľaji a zastav pred ňou.'] : [`na koľaji je prekážka, ešte ${metre(this.oD || 0)}. Prestaň pumpovať a drž ${S1}.`, 1]; if (stoji && sp && !d.vediem) return [`počkaj, kým sa ${meno} pohne, potom zaberaj tiež: ${W1}.`];
@@ -165,7 +167,7 @@ export class Pumpari {
     if ((this.tV = (this.tV || 0) - dt) > 0) return; this.tV = 0.25; const [t, p] = this.teraz1(d, sp, ja, on, v), bod = (n) => `<b class="dr-u" aria-label="${n === MIMO ? 'mimo dreziny' : n + ' zo 4'}">${n === MIMO ? 'mimo dreziny' : '●'.repeat(n) + '<s>' + '●'.repeat(4 - n) + '</s>'}</b>`, H = `<b>Teraz:</b> ${t}`, M = pak ? `Ty ${bod(ja)}${sp ? ` &nbsp; ${this.h.esc(d.meno)} ${bod(on)}` : ''}` : '', B = this.pad ? (this.pad.t > 25 ? '<button type="button" data-c="spat">Vrátiť sa hneď</button>' : '') + (v < 0.3 && Math.hypot(this.h.peso().x - this.h.loko.x, this.h.peso().z - this.h.loko.z) < 3.6 ? '<button type="button" class="main" data-c="nastup">Nastúpiť</button>' : '') : (S.view === 0 ? `<button type="button" data-c="paka">${pak ? 'Pustiť páku' : 'Chytiť páku'}${this.h.touch ? '' : ` (${this.h.klaves('walk')})`}</button>` : '') + (v < 0.3 ? '<button type="button" data-c="navod">Návod</button>' : '');
     const K = H + M + B + p; if (K !== this.kH) { this.kH = K; Q.t.innerHTML = H; Q.m.innerHTML = M; Q.b.innerHTML = B; E.classList.toggle('pozor', !!p); E.classList.toggle('chodi', !pak); E.classList.toggle('prac', /parťák pracuje|paneli Parťák/.test(t)); }
   }
-  navod(vediem) { ukazNavod(this.h.karta(), this.d ? 'Jazda na drezine vo dvojici' : 'Jazda na drezine', this.d ? spolocny(vediem, this.h.touch) : jazda(this.h.touch)); }
+  navod(vediem) { ukazNavod(this.h.karta(), this.d ? 'Jazda na drezine vo dvojici' : 'Jazda na drezine', this.d ? spolocny(vediem, this.h.touch, this.kPaka) : jazda(this.h.touch, this.kPaka)); }
   /** prekážka na koľaji pre mapu */
   ciel() { const o = this.o; return o ? { x: o.x, z: o.z, n: 'Prekážka' } : null; }
   /** fáza vlastnej rukoväti, 0.25 = hore; kto stojí vzadu (miesto 0), má ju oproti prednému opačnú */
