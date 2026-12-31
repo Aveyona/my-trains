@@ -28,3 +28,7 @@ Keď zmenený PHP súbor volá funkcie z nového súboru, stránka padá (500), 
 - `vydanie.sh`: `WEB=<commit na webe>`, keď je main už ďalej než web, `VECAS` = vzor verzií, ktoré v denníku dostanú čas vydania.
 - `BEZ_HRY=1`: kontrola webu neotvorí hru v prehliadači.
 - Defender na pYusX zmazal `assets/modely.js` z 1.0.7 (Trojan:Script/ObfusScript.A!ml, pravdepodobne falošný poplach). Celú verziu treba prezrieť pred vydaním, výnimky sa nerobia.
+
+## Záloha databázy a dávky (1.0.9)
+- `naweb.sh` s `DAVKY=<verzia na webe>` a `DPORADIE=<súbor poradia>` nahráva cez `davky.py`; v poradí nesmie byť riadok `my-trains.php@X` prvý.
+- UpdraftPlus zálohu po dokončení presunie na vzdialené úložisko a z `wp-content/updraft` ju zmaže. Výsledok je v súbore `log.*.txt` v tom istom priečinku („The backup succeeded“, „Total database tables backed up“). `overzalohu.py` overí obsah, len ak súbor na webe ostal.

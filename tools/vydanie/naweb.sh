@@ -26,9 +26,13 @@ git commit -q -m "My Trains $V: prevzaté z Aveyona/my-trains ($TXT)
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"; git fetch -q origin; [ -z "$(git log --oneline HEAD..origin/main)" ] || { echo main sa pohol; exit 1; }; git push -q || exit 1
 # PRV = vzor súborov, ktoré musia byť na webe skôr (spolu s my-trains.php)
 if [ -n "$PRV" ]; then M=$(py -3 -X utf8 -c "import json,sys;print(json.dumps({f:f for f in sys.argv[1:]}))" $(echo $PG | tr ' ' '\n' | grep -E "$PRV") plugins/my-trains/my-trains.php); py -3 -X utf8 tools/upload.py "$(cygpath -m "$PWD")" my-trains-$N-prv "$M" || { echo PRVY KROK ZLYHAL; exit 1; }; curl -s -o /dev/null -w 'hra po prvom kroku %{http_code}\n' https://hedlajner.sk/trains/; fi
+# DAVKY=1: nahrá podľa poradie$N.txt po malých dávkach s opakovaním (davky.py), inak postaru v jednom spojení
+if [ -n "$DAVKY" ]; then py -3 -X utf8 $D/davky.py "$DAVKY" $V "$DPORADIE" $P my-trains-$N $H > $D/up.txt 2>&1; K=$?; grep -E "^(dávk|[0-9:]{8} dávka|HOTOVO|NENAHRAT|MISM)|zlyhala" $D/up.txt; echo "kod $K"; [ $K = 0 ] || exit 1
+else
 # NOVE_PHP = nové PHP súbory: idú prvé spolu s my-trains.php, ktorý ich už načíta, ale má ešte staré číslo verzie; stránka tak medzi krokmi nepadá
 if [ -n "$NOVE_PHP" ]; then py -3 -X utf8 $D/prvykrok.py "$(cygpath -m "$PWD")" "$(git -C $MT show $P:my-trains.php | grep -oE "Version: *[0-9.]+" | grep -oE '[0-9.]+$')" $V my-trains-$N-prv $NOVE_PHP || { echo PRVY KROK ZLYHAL; exit 1; }; curl -s -o /dev/null -w 'hra po prvom kroku %{http_code}\n' https://mytrains.hedlajner.sk/; fi
 printf '%s\n' $PG $H | py -3 -X utf8 $D/nahraj.py "$(cygpath -m "$PWD")" my-trains-$N > $D/up.txt 2>&1; K=$?; grep -v '^OK' $D/up.txt; echo "OK súborov: $(grep -c '^OK' $D/up.txt)"; echo "kod $K"; [ $K = 0 ] || exit 1
+fi
 curl -s https://hedlajner.sk/wp-json/my-trains/v1/verzia; echo
 "$PY" $D/web.py F:/_Webs/Hedlajner/hedlajner-my origin/main "" $PG $H > $D/cmp2.txt & { [ -n "$BEZ_HRY" ] && curl -s https://mytrains.hedlajner.sk/ | grep -oE "trains\.js[^\"]{0,20}" | sort -u || node $D/live.cjs; } & wait
 echo "web po nahratí: rovnaké $(grep -c '^ROVNAKE' $D/cmp2.txt) z $(echo $PG $H | wc -w)"; grep -v '^ROVNAKE' $D/cmp2.txt; git status -sb; git -C $MT status -sb
