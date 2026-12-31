@@ -13,7 +13,9 @@ export const VODA = { E: { 4950: 200, 4946: 121 }, po: 160, od: 70, dl: 480, lim
 /** návnada: koľko sekúnd treba udržať pozornosť, o koľko klesá za sekundu a o koľko ju zdvihne zapískanie */
 export const NAVNADA = { s: 75, pokles: 2.2, pisk: 24, malo: 15, vela: 92 };
 /** výhybka cez okraj vozňa: o koľko metrov je prvé úzke miesto, druhé a miesto na zastavenie, dĺžka úzkeho miesta, rýchlosť v ňom, čakanie na protiidúci vlak */
-export const PREVYS = { M: [1600, 3600, 5400], dl: 160, lim: 30, caka: 22, ticho: 25 };
+/** brzdná dráha nákladného vlaku z v na w (m/s) aj so zásobou, v metroch */
+export const brzdna = (v, w = 0) => Math.max(0, v * v - w * w) / 0.62 + 350;
+export const PREVYS = { M: [2900, 5100, 7000], krok: 60, dl: 160, lim: 30, caka: 22, ticho: 25 };
 export const KLICI = { kol: 5, medzi: 1100, zle: 3 }, PENA = { od: 1000, dl: 4000, min: 30, max: 55 };
 export const TROJA = ['skladník Hruška', 'kreslič Vrabec', 'šofér Kohút'], STANICE3 = ['Trenčianske Bohuslavice', 'Melčice', 'Kostolná-Záriečie'];
 
@@ -21,7 +23,7 @@ const DV = { spol: null }, NAV = { n: 0, t: -1e9 };
 /** dvojica hráčov zo src/spolocne.js, dostane ju pri štarte src/karci.js */
 export const nastavDvojicuNm = (spol) => { DV.spol = spol; };
 const druhy = () => { const s = DV.spol, d = s && s.d; return d && d.vediem && d.rola === 'vozmajster' && s.druhy() ? d : null; };
-/** čo vidí druhý hráč: 901 až 949 = úzke miesto o (n − 901) × 25 m, 951 až 999 = zastavenie pred protiidúcim vlakom; nižšie čísla patria skládke v Žiline */
+/** čo vidí druhý hráč: 901 až 949 = úzke miesto o (n − 901) × 60 m, 951 až 999 = zastavenie pred protiidúcim vlakom; nižšie čísla patria skládke v Žiline */
 export const navVonNm = (m) => (m && m.vl === 'hnmv1' && performance.now() - NAV.t < 1500 && NAV.n ? { nav: NAV.n } : {});
 const HLAS = { 1: 'Voľno, pokračuj.', 2: `Spomaľ na ${PREVYS.lim}, blíži sa úzke miesto.`, 3: 'Krokom, už sme blízko.', 4: 'Stoj! Oproti ide vlak.' };
 
@@ -94,16 +96,16 @@ export function pridajNoveMesto(P) {
   // ------------------------------------------------------------ výhybka cez okraj vozňa (misia Výhybka pre rýchlu trať)
   P.z_nprevys = function () { return PREVYS.M[2] + 600 > this.h.trat.h.koniec() ? null : { t: `Výhybky trčia cez okraj vozňov. Pred nami sú dve úzke miesta, cez ne najviac ${PREVYS.lim} km/h. Potom treba zastaviť, kým dispečer zadrží vlak oproti.` }; };
   P.k_nprevys = function (s, dt, v) {
-    const D = druhy(), x = this.h.S.dist - s.D0, L = this.h.dlzka(), kmh = v * 3.6; s.f = s.f || 0; s.tajne = D ? 1 : 0; const m = PREVYS.M[s.f], d = m - x; s.pod = Math.min(1, x / PREVYS.M[2]); NAV.t = performance.now(); NAV.n = (s.f < 2 ? 901 : 951) + Math.round(obm(0, d, 1200) / 25);
+    const D = druhy(), x = this.h.S.dist - s.D0, L = this.h.dlzka(), kmh = v * 3.6; s.f = s.f || 0; s.tajne = D ? 1 : 0; const m = PREVYS.M[s.f], d = m - x; s.pod = Math.min(1, x / PREVYS.M[2]); NAV.t = performance.now(); NAV.n = (s.f < 2 ? 901 : 951) + Math.round(obm(0, d, 48 * PREVYS.krok) / PREVYS.krok); const bz = brzdna(v, s.f < 2 ? PREVYS.lim / 3.6 : 0);
     if (D && s.zn === undefined) s.zn = D.znav || 0; if (D && D.znav && D.znav !== s.zn) { s.zn = D.znav; s.po = D.znav % 10; s.tH = this.T; this.h.radio(D.meno, HLAS[s.po]); }
-    if (!s.auto && d < 1100 && (!D || this.T - (s.tH ?? -99) > PREVYS.ticho)) { s.auto = 1; s.po = s.f < 2 ? 2 : 4; this.h.radio(D ? 'Dispečer' : 'Stráž nákladu', s.f < 2 ? `O ${kde(d)} je úzke miesto. Spomaľte na ${PREVYS.lim} km/h.` : `Oproti ide vlak. Zastavte do ${kde(d)}.`); }
+    if (!s.auto && d < bz + v * 4 && (!D || this.T - (s.tH ?? -99) > PREVYS.ticho)) { s.auto = 1; s.po = s.f < 2 ? 2 : 4; this.h.radio(D ? 'Dispečer' : 'Stráž nákladu', s.f < 2 ? `O ${kde(d)} je úzke miesto. Spomaľte na ${PREVYS.lim} km/h.` : `Oproti ide vlak. Zastavte do ${kde(d)}.`); }
     if (s.f < 2) {
       if (d < 0 && this.rychlo(s, dt, PREVYS.lim, 'V úzkom mieste výhybka škrtla o stĺp. V Trnave ju musia znova premerať.')) return; if (d < -PREVYS.dl - L) { s.f++; s.auto = 0; s.po = 1; s.zle = 0; this.h.radio('Stráž nákladu', s.f < 2 ? 'Prešli sme, z okraja chýba len kus farby na stĺpe. Teda na tom stĺpe.' : 'Aj druhé úzke miesto je za nami.'); return; }
-      s.nav = { lim: d < 1000 && (!D || s.po > 1) ? PREVYS.lim : 0 }; s.txt = d < 0 ? `Vlak ide úzkym miestom. Drž najviac ${PREVYS.lim} km/h.` : D ? `Úzke miesto nevidíš. ${D.meno} hlási: ${HLAS[s.po || 1]}` : `Úzke miesto je o ${kde(d)}. Spomaľ na ${PREVYS.lim} km/h.`; return;
+      s.nav = { lim: d < bz && (!D || s.po > 1) ? PREVYS.lim : 0 }; s.txt = d < 0 ? `Vlak ide úzkym miestom. Drž najviac ${PREVYS.lim} km/h.` : D ? `Úzke miesto nevidíš. ${D.meno} hlási: ${HLAS[s.po || 1]}` : `Úzke miesto je o ${kde(d)}. Spomaľ na ${PREVYS.lim} km/h.`; return;
     }
     if (s.caka !== undefined) { s.caka += dt; s.txt = 'Stoj, dispečer púšťa vlak oproti na bezpečnú koľaj.'; s.nav = { stoj: s.txt }; if (s.caka > PREVYS.caka) this.hotovo(true, 'Cesta je voľná a výhybky sú celé. Do Trnavy už nič úzke nie je.'); return; }
-    if (d < 0) return this.hotovo(false, 'Nezastavil si včas. Vlak oproti musel prudko zabrzdiť a výhybky ho minuli o dlaň.'); if (kmh < 0.2 && d < 1200) { s.caka = 0; this.h.radio('Dispečer', 'Vidím, že stojíte. Dvadsať sekúnd a môžete ísť.'); return; }
-    s.nav = D && s.po !== 4 ? {} : { n: 'pred vlakom oproti', d, lim: d < 900 ? 60 : 0 }; s.txt = D ? `${D.meno} hlási: ${HLAS[s.po || 1]}` : d < 1100 ? `Zastav, oproti ide vlak. Máš na to ${kde(d)}.` : 'Pokračuj a počúvaj vysielačku.';
+    if (d < 0) return this.hotovo(false, 'Nezastavil si včas. Vlak oproti musel prudko zabrzdiť a výhybky ho minuli o dlaň.'); if (kmh < 0.2 && d < 1700) { s.caka = 0; this.h.radio('Dispečer', 'Vidím, že stojíte. Dvadsať sekúnd a môžete ísť.'); return; }
+    s.nav = D && s.po !== 4 ? {} : { n: 'pred vlakom oproti', d, lim: d < 900 && kmh > 60 ? 60 : 0 }; s.txt = D ? `${D.meno} hlási: ${HLAS[s.po || 1]}` : s.auto ? `Zastav, oproti ide vlak. Máš na to ${kde(d)}.` : 'Pokračuj a počúvaj vysielačku.';
   };
   // ------------------------------------------------------------ tri rôzne pravdy (misia Tri rôzne pravdy)
   P.z_npravdy = function () { novaTaj(); return { i: 0, t: 'Výkresy výhybiek niekto fotí. Podozriví sú traja a všetci chcú vedieť, kde zastavíte. Každému povedzte inú stanicu a dobre si zapamätajte, komu ktorú.' }; };
@@ -144,7 +146,7 @@ export function pridajNoveMesto(P) {
 }
 /** panel druhého hráča pri výhybkách: vidí úzke miesta a vlak oproti, vodič nie; false = teraz sa nehlási */
 export function hlasiPrevys(K, d) {
-  const { spol, volby, S } = K.h, q = d.rola === 'vozmajster' && !d.vediem && S.sleduj === d.s && spol.druhy(), n = q && q.d && q.d.nav; if (!n || n <= 900) return false; const stop = n > 950, m = (n - (stop ? 951 : 901)) * 25, k = Math.round(Math.abs((q.d.v || 0) * 3.6)), rada = stop ? (m < 900 ? 4 : 1) : m < 500 ? 2 : 1, T = { 1: 'Voľno, pokračuj', 2: `Spomaľ na ${PREVYS.lim}`, 4: 'Stoj!' };
+  const { spol, volby, S } = K.h, q = d.rola === 'vozmajster' && !d.vediem && S.sleduj === d.s && spol.druhy(), n = q && q.d && q.d.nav; if (!n || n <= 900) return false; const stop = n > 950, m = (n - (stop ? 951 : 901)) * PREVYS.krok, k = Math.round(Math.abs((q.d.v || 0) * 3.6)), bz = brzdna(k / 3.6, stop ? 0 : PREVYS.lim / 3.6) + k * 2, rada = m < bz ? (stop ? 4 : 2) : 1, T = { 1: 'Voľno, pokračuj', 2: `Spomaľ na ${PREVYS.lim}`, 4: 'Stoj!' };
   const posli = (h) => () => { if (K.nvT && performance.now() - K.nvT < 1200) return; K.nvT = performance.now(); K.nvH = h; spol.volaj({ akcia: 'zilnav', h }); K.t = 1; K.krok(0); };
   volby.ukaz('karci', { nadpis: 'Stráž pri výhybkách', pod: `${k} km/h`, text: `<b>Teraz:</b> ${stop ? `Oproti ide vlak. Vodič musí zastať do <b>${m} m</b>.` : m ? `Úzke miesto je o <b>${m} m</b>, cez neho najviac ${PREVYS.lim} km/h.` : `Vlak ide úzkym miestom, najviac ${PREVYS.lim} km/h.`} Vodič to nevidí, hlás mu, čo má robiť. Hlásenie príde o chvíľu, preto volaj radšej skôr.${K.nvH ? ` Naposledy si hlásil: ${T[K.nvH] || ''}` : ''}`, volby: [1, 2, 4].map((h) => ({ t: T[h], main: h === rada, f: posli(h) })) }); return true;
 }
