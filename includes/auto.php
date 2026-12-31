@@ -24,13 +24,15 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		}
 		return;
 	}
+	$pol = 15 === (int) $n( 'k', 0, 15 ) && ( mytn_urad_ma( $uid ) || 'policajt' === ( mytn_spol_meta( $uid )['rola'] ?? '' ) ); // policajné auto len policajtovi
 	update_user_meta( $uid, 'mytn_auto', wp_slash( wp_json_encode( array(
 		'x'    => round( (float) $d['x'], 6 ),
 		'y'    => round( (float) $d['y'], 6 ),
 		'a'    => round( $n( 'a', -7, 7 ), 2 ),
-		'v'    => round( $n( 'v', -10, 60 ), 1 ),
+		'v'    => round( $n( 'v', -10, $pol ? 100 : 60 ), 1 ),
 		't'    => 'taxi' === ( $d['t'] ?? '' ) ? 'taxi' : 'auto',
-		'k'    => (int) $n( 'k', 0, 8 ),
+		'k'    => $pol ? 15 : (int) $n( 'k', 0, 8 ),
+		'm'    => $pol && ! empty( $d['m'] ) ? 1 : 0, // majáky
 		'c'    => (int) $n( 'c', 0, 0xffffff ),
 		'n'    => mytn_text_von( $d['n'] ?? '', 24 ),
 		'ciel' => isset( $d['ciel'] ) ? (int) $n( 'ciel', -1, 5000 ) : -1,

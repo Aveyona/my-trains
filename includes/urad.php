@@ -40,7 +40,7 @@ function mytn_ur_polia() {
 	foreach ( MYTN_URAD as $id => $b ) {
 		$p[ 'cena_' . $id ] = array( $b['n'] . ': cena (€)', 1, 100000000, $b['cena'] );
 	}
-	return $p;
+	return $p + ( defined( 'MYTN_POL_CISLA' ) ? MYTN_POL_CISLA : array() ); // odmeny a pokuty policajta
 }
 
 function mytn_ur_nast() {
