@@ -492,6 +492,10 @@ function mytn_sync( WP_REST_Request $q ) {
 			$hr[ $k ]['tes'] = 1; // skúšobný účet nesmie hráčovi držať stanicu
 		}
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
+		$dvo = mytn_spol( $h['id'], $now );
+		if ( $dvo ) {
+			$hr[ $k ]['dvo'] = $dvo['s']; // s kým práve hrá, tretí sa k nim už nepridá
+		}
 		$ka = function_exists( 'mytn_kanon_von' ) ? mytn_kanon_von( $h['id'], $now ) : null;
 		if ( $ka ) {
 			$hr[ $k ]['ka'] = $ka; // výstrel z kanóna

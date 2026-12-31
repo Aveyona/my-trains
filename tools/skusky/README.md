@@ -462,6 +462,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vyjazd.mjs`: to isté v hre: tlačidlo v úprave rušňa, výber depa, štart v hale, jazda podľa návodu, pripojenie vozňov. `OBR=/tmp/ob node tools/skusky/vyjazd.mjs Trnava`, ďalšie voľby `SUPR=0`, `RUS=350`, `MOBIL=1`, `F5=1`.
 - `dvojite.php`: funkcie, triedy a konštanty, ktoré sú v PHP súboroch dvakrát (stránka by spadla). Pustiť pred každým vydaním: `php tools/skusky/dvojite.php ../hedlajner-my/plugins`, sekunda.
 - `kabiny.mjs [rušne] [priečinok na obrázky]`: nápisy a prvky vo všetkých kabínach z oboch stanovíšť. Nájde nápis orezaný okrajom, premaľovaný, zrkadlový, zakrytý iným dielom a prvok, ktorý je schovaný, vo vzduchu, nedosiahnuteľný alebo bez popisu. `DIEL=0/3` = len tretina vozidiel, `PRVY=1` = len prvé stanovište, `BLIZKO=1` = aj pohľad zblízka, `PRVKY=1` = zoznam prvkov, `HLADAJ=pistala|autoradio|zapisnik` = nájde na pulte voľné miesto. Všetko v troch procesoch asi 4 minúty. Nemeria ručičky mimo stupnice ani blikanie plôch.
+- `kvapky.mjs [rušne] [priečinok na obrázky]`: či kvapky dažďa sedia s oknami na oboch stanovištiach. Nájde stenu hneď za kvapkami. Po každom novom vozidle a zmene okien spustiť, `DIEL=0/3` = len tretina.
 - `kabradio-plochy.mjs`: rádio v kabíne nemá dve prekrývajúce sa plochy v jednej rovine (v hre by blikali). Bez hry, asi sekunda.
 - `kabradio.mjs [mobil]`: rádio v kabíne. Kliknutie na rádio, výber stanice, stíšenie rušňa, prednosť vysielačky, hudba vo vozňoch, druhý hráč ju počuje a vypne, stanica bez vysielania, ticho v menu. Stanice aj server sú napodobené, asi dve minúty.
 - `wordpress.py`: (`PORADIE=zoznam` skúsi aj nahrávanie po jednom súbore) celý doplnok na skutočnom WordPresse s vlastnou databázou: prechod zo starej verzie, nová databáza, tabuľky, verejné stránky a všetky stránky administrácie. Pustiť pred každým vydaním: `python3 tools/skusky/wordpress.py <priečinok WordPressu> origin/main`, asi minúta. Odkiaľ vziať WordPress, je napísané v súbore.
@@ -490,6 +491,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `prekazky-navod.mjs [priečinok na obrázky]`: riadok Teraz pri prekážkach s vlastným oknom (auto na priecestí, chodec, zver, vyšetrovanie zrážky, porucha zo zanedbania so servisom, odpratávanie nehody). Nová prekážka s vlastným oknom musí dostať pokyn v `src/navod-prekazky.js`.
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
+`misia-plna.mjs`: do misie, ktorú už hrajú dvaja, sa tretí na Mape nepridá, len ju pozerá (asi 30 sekúnd). Server skúša `pozvanka.php`.
+
 `pozvanka-vsade.mjs [tel]`: pozvánku musí byť vidno na stránkach menu, v Depe, na mape, pri výbere jazdy, po jazde aj po výpadku spojenia (asi 4 minúty).
 
 `php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).
