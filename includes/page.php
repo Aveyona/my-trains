@@ -55,6 +55,9 @@ add_action( 'wp_loaded', function () {
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && 0 === strpos( $path, '/trains/novinky' ) && mytn_novinky_cesta( substr( $path, 7 ) ) ) {
 			exit;
 		}
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && 0 === strpos( $path, '/trains/ochrana-udajov' ) && mytn_ochrana_cesta( substr( $path, 7 ) ) ) {
+			exit;
+		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/editor' === untrailingslashit( $path ) ) {
 			mytn_editor_render();
 			exit;
@@ -75,7 +78,7 @@ add_action( 'wp_loaded', function () {
 		mytn_grafikony_render();
 		exit;
 	}
-	if ( mytn_novinky_cesta( $path ) ) {
+	if ( mytn_ochrana_cesta( $path ) || mytn_novinky_cesta( $path ) ) {
 		exit;
 	}
 	if ( '/editor' === untrailingslashit( $path ) ) {
@@ -274,6 +277,7 @@ function mytn_render() {
 		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-trains-modely' ) : '',
 		'verziaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/verzia' ) ),
 		'novinky' => mytn_novinky_cfg(),
+		'ochranaUrl' => mytn_ochrana_url(),
 		'dennikUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/dennik' ) ),
 		'dennikPrecitane' => wp_make_link_relative( rest_url( 'my-trains/v1/dennik-precitane' ) ),
 		'homeUrl' => 'https://' . mytn_base_host() . '/',
