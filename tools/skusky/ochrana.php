@@ -2,6 +2,7 @@
 /**
  * Stránka Ochrana osobných údajov: kto ju vidí, vyznačené miesta, ošetrenie údajov správcu, odkazy v obsahu. php tools/skusky/ochrana.php
  * S priečinkom (php tools/skusky/ochrana.php /tmp/ochrana) uloží návrh aj zverejnenú podobu na snímky, urobí ich ochrana.mjs. Údaje sú vymyslené.
+ * NAVST=1 pridá časť o štatistike z includes/navstevnost.php, BEZ_STATS=1 vynechá meranie My Stats.
  */
 error_reporting( E_ALL );
 ob_start();
@@ -12,6 +13,7 @@ $OPT = array();
 $SPRAVCA = false;
 function get_option( $k, $d ) { global $OPT; return $OPT ?: $d; }
 function current_user_can() { global $SPRAVCA; return $SPRAVCA; }
+if ( getenv( 'NAVST' ) ) { function mytn_navst() {} }
 function has_action() { return ! getenv( 'BEZ_STATS' ); }
 function mytn_url() { return '/'; }
 function mytn_novinky_url() { return '/novinky'; }

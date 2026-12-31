@@ -111,6 +111,12 @@ function mytn_ochrana_text() {
 			'Meriame, koľko ľudí hru otvorí a ako dlho v nej ostanú. Ukladáme denne sa meniaci odtlačok IP adresy a prehliadača, krajinu a mesto, typ zariadenia, prehliadač, systém a web, z ktorého si prišiel. V pamäti prehliadača je na to číslo návštevy, ktoré zmizne po zatvorení karty.',
 		) );
 	}
+	if ( function_exists( 'mytn_navst' ) ) { // includes/navstevnost.php
+		$o['statistika'] = array( 'Štatistika hry', array(
+			'Počítame, koľko ľudí hru otvorí, ako dlho sú v menu a v jazde, či hrajú na mobile alebo počítači a z akého webu prišli. Do prehliadača kvôli tomu nič neukladáme a nič z neho nečítame.',
+			'Ak si prihlásený, údaje sú pri tvojom účte. Ak nie si, rozlíšime ťa odtlačkom IP adresy a prehliadača, ktorý platí jeden deň a potom ho nahradí náhodné číslo. Samotnú IP adresu ani mesto do štatistiky neukladáme.',
+		) );
+	}
 	return $o + array(
 		'cookies'    => array( 'Cookies a pamäť prehliadača', array(
 			'Cookie je malý súbor, ktorý si web uloží do prehliadača. Hra nepoužíva reklamné cookies. Kým sa neprihlasuješ, neukladá žiadne cookies. Na zapamätanie nastavení používa pamäť prehliadača.',
@@ -160,7 +166,7 @@ function mytn_ochrana_text() {
 				array( 'Správy v chate', 'Kým ich nezmažeš, v niektorých miestnostiach sa mažú samy' ),
 				array( 'Hlásenia chýb a plynulosti', '90 dní' ),
 				array( 'Zdieľaný záznam jazdy', '90 dní alebo kým ho nezrušíš' ),
-			), has_action( 'my_stats_beacon' ) ? array( array( 'Meranie návštevnosti', 'Bez určenej lehoty' ) ) : array() ) ),
+			), has_action( 'my_stats_beacon' ) ? array( array( 'Meranie návštevnosti', 'Bez určenej lehoty' ) ) : array(), function_exists( 'mytn_navst' ) ? array( array( 'Štatistika hry', '400 dní, po zrušení účtu bez spojenia s tebou' ) ) : array() ) ),
 		) ),
 		'zmazanie'   => array( 'Zrušenie účtu', array(
 			'Účet zrušíš v časti Môj účet. Zmaže sa meno, e-mail, prihlasovacie údaje, prístupové kľúče, upozornenia, hlásenia chýb a väčšina herných údajov.',
