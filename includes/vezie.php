@@ -43,6 +43,13 @@ function mytn_vezie_zapis( $uid, $v, $now ) {
 		}
 		return;
 	}
+	if ( 'h' === $k[0] && function_exists( 'mytn_misia_plna' ) && mytn_misia_plna( (int) substr( $k, 1 ), $uid, $now ) ) { // misiu už hrajú dvaja; kto v tom vlaku sedel skôr, ostane
+		$j = json_decode( (string) get_user_meta( $uid, 'mytn_vezie', true ), true );
+		if ( ! is_array( $j ) || ( $j['k'] ?? '' ) !== $k || ( $j['cas'] ?? 0 ) < $now - MYTN_VEZIE_MS ) {
+			delete_user_meta( $uid, 'mytn_vezie' );
+			return;
+		}
+	}
 	$h = mytn_vezie_hr( $v['hr'] ?? null );
 	$p = 6 === count( $m ) ? mytn_pesi_clean( array( 20, 48, $m[5], 1, $k, $m[0], $m[1], $m[2], $m[3], $m[4] ) ) : null;
 	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'kon' => in_array( $v['rola'] ?? '', MYTN_VEZIE_SPR, true ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) + ( null === $h ? array() : array( 'hr' => $h ) ) ) );
@@ -164,6 +171,9 @@ function mytn_vezie_rest( $uid, $in, $now ) {
 		if ( ! $k || 'n' === $k[0] ) {
 			return $zle( mytn_meno( $od ) . ' sa už vo vlaku nevezie.' );
 		}
+		if ( 'h' === $k[0][0] && mytn_misia_plna( (int) substr( $k[0], 1 ), $uid, $now ) ) {
+			return $zle( 'Túto misiu už hrajú dvaja, ďalší hráč sa pridať nemôže.' );
+		}
 		mytn_spol_sprava( $uid, $od, 'vezano', '', -1, $now );
 		return array( 'ok' => true, 'k' => $k[0], 'od' => $od, 'meno' => mytn_meno( $od ) );
 	}
@@ -175,6 +185,9 @@ function mytn_vezie_rest( $uid, $in, $now ) {
 		$komu = (int) ( $in['komu'] ?? 0 );
 		if ( $komu === (int) $uid || ! get_userdata( $komu ) || in_array( (int) $uid, mytn_vys_stlmeni( $komu ), true ) ) {
 			return $zle( 'Tohto hráča nemožno pozvať.' );
+		}
+		if ( 'h' === $ja[0][0] && mytn_misia_plna( (int) substr( $ja[0], 1 ), $komu, $now ) ) {
+			return $zle( 'Túto misiu už hrajú dvaja, ďalší hráč sa pridať nemôže.' );
 		}
 		$on = mytn_vezie_kde( $komu, $V, $now );
 		if ( $on && $on[0] === $ja[0] ) {

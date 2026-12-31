@@ -39,7 +39,7 @@ export const PRIBEHY_STANIC = {
     const e = this.h.esc, S = new Map(), J = vyber().map((m, v) => this.prJazda(m, v)), znova = () => this.vyPribehy(T, g), hrana = (q) => q.m.hot || q.m.dnes, nadpis = (a, b) => `<div class="lab prs"><b>${e(a)}</b>${b ? `<span>${e(b)}</span>` : ''}</div>`;
     for (const q of J) { if (hrana(q)) continue; const k = (farma(q.m) ? '' : q.m.st) + '|' + (q.m.sk || ''); if (!S.has(k)) S.set(k, []); S.get(k).push(q); }
     const L = [...S.values()].sort((a, b) => b.some((q) => q.m.ok) - a.some((q) => q.m.ok)), H = J.filter(hrana).sort((a, b) => !!b.m.ok - !!a.m.ok).map((q) => ({ ...q, zn: q.zn.replace(/^splnená(, )?/, ''), pod: q.pod.includes(q.m.st) ? q.pod : [q.m.st, q.pod].filter(Boolean).join(', ') }));
-    const kde = 'v ponuke Môj biznis kúpou areálu, depa, farmy, bane alebo podielu v stanici.', veta = !J.length ? `Zatiaľ nemáš žiadne misie. Získaš ich ${kde}` : J.some((q) => jeSpecialna(q.m)) ? '' : `Ďalšie misie získaš ${kde}`;
+    const kde = 'v ponuke Moje impérium kúpou areálu, depa, farmy, bane alebo podielu v stanici.', veta = !J.length ? `Zatiaľ nemáš žiadne misie. Získaš ich ${kde}` : J.some((q) => jeSpecialna(q.m)) ? '' : `Ďalšie misie získaš ${kde}`;
     T.innerHTML = `<div class="cps">${L.map((Q) => { const m = Q[0].m; return nadpis(farma(m) ? m.sk : m.st, farma(m) ? 'farma' : m.sk) + Q.map((q) => this.joRiadok(q)).join(''); }).join('')}${H.length ? nadpis('Už hrané') + H.map((q) => this.joRiadok(q)).join('') : ''}${veta ? `<p>${veta}</p>` : ''}</div>`;
     let v = 0; const P = [...L.flat(), ...H], d = P.find((q) => q.m.ok && !q.zam && !q.nie) || P[0]; this.obtVyber(T, znova); this.joJazdy(T, g, P, d ? d.v : -1, (n) => { v = n; });
     g.onclick = () => {

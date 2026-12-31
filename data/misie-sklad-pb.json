@@ -5,14 +5,14 @@
    "druh": "naklad",
    "zap": 1,
    "zac": "Považská Bystrica",
-   "ciel": "Trenčianska Teplá",
+   "ciel": "Ilava",
    "kmod": 3,
    "kmdo": 400,
    "co": "drevo",
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Trenčianskej Teplej a počúvaj, kto sa na ne bude pýtať.",
+   "t": "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Ilavy a počúvaj, kto sa na ne bude pýtať.",
    "z": "Falšovateľ si po kmene prišiel sám a na nástupišti ho čakala polícia. Sklad bol obeťou podvodu a drevo dostane späť pravý majiteľ.",
    "zz": "Falošné kmene sú v bezpečí a polícia už vie, čí hlas sa na ne pýtal.",
    "eur": 5000,
@@ -49,7 +49,7 @@
    "nazov": "Lopta zo Žiliny",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Žilina osobná stanica",
+   "zac": "Bytča",
    "ciel": "Považská Bystrica",
    "kmod": 3,
    "kmdo": 400,
@@ -57,7 +57,7 @@
    "rus": "3202",
    "supr": "",
    "poc": "",
-   "t": "Leto 1920. V Žiline kúpili prvú futbalovú loptu pre Považskú Bystricu a ty ju vezieš parným vlakom spolu so žrďami na bránky. Lopta je okrúhla a vo vlaku nevydrží na jednom mieste. Dovez ju skôr, než chlapci vo Vŕbí stratia trpezlivosť.",
+   "t": "Leto 1920. V Žiline kúpili prvú futbalovú loptu pre Považskú Bystricu a ty ju z Bytče vezieš parným vlakom spolu so žrďami na bránky. Lopta je okrúhla a vo vlaku nevydrží na jednom mieste. Dovez ju skôr, než chlapci vo Vŕbí stratia trpezlivosť.",
    "z": "Lopta je v Považskej Bystrici, žrde tiež. Prvý zápas sa môže začať, len čo z ihriska odíde posledná krava.",
    "zz": "Lopta dorazila trochu obitá a bránka má jednu žrď kratšiu. Kravám sa to páči.",
    "eur": 4500,
@@ -214,7 +214,7 @@
    "u": "Zastav v stanici a tvár sa, že nič nevieš.",
    "stoji": "Okolo vozňov chodí muž s baterkou a číta čelá kmeňov.",
    "konce": [
-    "Muž odišiel a bude čakať v Trenčianskej Teplej."
+    "Muž odišiel a bude čakať v Ilave."
    ]
   },
   "xpbs13": {

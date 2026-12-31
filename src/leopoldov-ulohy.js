@@ -36,4 +36,4 @@ export const jeLeopoldov = (k) => !!LEOPOLDOV[k];
 /** úlohy samotného rušňovodiča, src/leopoldov.js; rovnaké sú v MYTN_LEO_VODIC (includes/leopoldov.php) */
 export const LEO_VODIC = ['leoatr', 'leohes', 'leokm1', 'leokm2', 'vazspev', 'vazkm', 'vazkm2'];
 /** misie s väzňami: len pre dvoch a na čas, v minútach; rovnaké sú v MYTN_VAZ_CAS (includes/leopoldov.php) */
-export const VAZ_CAS = { hvaz1: 30, hvaz2: 35, hvaz3: 25, hvaz4: 50 };
+export const VAZ_CAS = { hvaz1: 30, hvaz2: 35, hvaz3: 25, hvaz4: 37 };

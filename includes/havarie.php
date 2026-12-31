@@ -249,7 +249,7 @@ function mytn_hav_odst( $o, $uid, $x, $y ) {
 	if ( $id ) {
 		$r = $wpdb->get_row( $wpdb->prepare( "SELECT user_id, data FROM {$wpdb->prefix}mytn_vozne WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
 		$p = $r ? json_decode( $r->data, true ) : null;
-		if ( ! $p || mytn_vzd( $p['x'], $p['y'], $x, $y ) > 1.5 || 1 !== (int) $wpdb->delete( $wpdb->prefix . 'mytn_vozne', array( 'id' => $id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
+		if ( ! $p || mytn_vzd( $p['x'], $p['y'], $x, $y ) > 1.5 || 1 !== (int) ( empty( $p['zam'] ) ? $wpdb->delete( $wpdb->prefix . 'mytn_vozne', array( 'id' => $id ), array( '%d' ) ) : ( empty( $p['von'] ) && empty( $p['bezk'] ) && mytn_zam_naraz( $id, $r, $p ) ) ) ) { // phpcs:ignore WordPress.DB
 			return null; // tú istú nehodu už nahlásil iný hráč
 		}
 		$maj = (int) $r->user_id;

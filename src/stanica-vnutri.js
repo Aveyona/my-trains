@@ -120,7 +120,7 @@ export class Vestibul {
     this.tab(s, v, (g, w, h) => {
       const T = (t, px, py, vel, f, a = 'left', m = w * 0.92) => { g.fillStyle = f; g.textAlign = a; g.textBaseline = 'middle'; g.font = `600 ${h * vel}px BarlowC, Arial Narrow, sans-serif`; g.fillText(t, px * w, py * h, m); };
       g.fillStyle = '#fbf8ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b3f94'; g.fillRect(0, 0, w, h * 0.24); T('MISIE V ČIERNOM BALOGU', 0.5, 0.09, 0.1, '#ffffff', 'center'); T('Ako ich získaš', 0.5, 0.18, 0.065, '#ffe2a0', 'center');
-      [['Kúp podiel v stanici', `Môj biznis, raz za ${suma(K.cena)}`], ['Vyber si misiu', 'Hrať online, Osobný vlak'], [`Splň všetky ${K.m.length}`, 'Elektráreň na koľajach ti ostane']].forEach(([a, c], i) => { const q = 0.355 + i * 0.185; g.fillStyle = '#c0392b'; g.beginPath(); g.arc(0.095 * w, q * h, 0.062 * h, 0, 7); g.fill(); T(String(i + 1), 0.095, q + 0.005, 0.09, '#ffffff', 'center'); T(a, 0.18, q - 0.033, 0.085, '#15171a', 'left', w * 0.78); T(c, 0.18, q + 0.043, 0.06, '#4a4f55', 'left', w * 0.78); });
+      [['Kúp podiel v stanici', `Moje impérium, raz za ${suma(K.cena)}`], ['Vyber si misiu', 'Hrať online, Osobný vlak'], [`Splň všetky ${K.m.length}`, 'Elektráreň na koľajach ti ostane']].forEach(([a, c], i) => { const q = 0.355 + i * 0.185; g.fillStyle = '#c0392b'; g.beginPath(); g.arc(0.095 * w, q * h, 0.062 * h, 0, 7); g.fill(); T(String(i + 1), 0.095, q + 0.005, 0.09, '#ffffff', 'center'); T(a, 0.18, q - 0.033, 0.085, '#15171a', 'left', w * 0.78); T(c, 0.18, q + 0.043, 0.06, '#4a4f55', 'left', w * 0.78); });
       g.fillStyle = '#e8e0cc'; g.fillRect(0, h * 0.86, w, h * 0.14); T('Príď bližšie a otvor si celý návod', 0.5, 0.932, 0.065, '#15171a', 'center');
     }, x, y, ZA + 0.06, 0, { px: 1024 });
   }
