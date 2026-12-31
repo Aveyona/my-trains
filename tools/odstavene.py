@@ -132,6 +132,8 @@ PEVNE = {
     11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429,
     # sladovňa Trnava a koľaj, na ktorej vlak do Leopoldova mení smer
     3934, 3935, 3937, 3938, 3939, 3930, 3803,
+    # Nové Mesto nad Váhom: obilné silo, výhybkáreň, koľaj, kde vlak zo sila mení smer
+    4843, 4844, 4845, 4846, 4847, 4848, 4854, 4855, 4874, 4876, 4909, 4936, 4937, 4938, 4939,
     # šrotovisko Bytča
     9350, 9351, 9352, 9353, 9354, 9355, 9356, 9360,
     # cementáreň Ladce: vlečka cez závod z oboch strán, koľaje pod nakladacími silami

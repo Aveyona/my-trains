@@ -24,6 +24,7 @@
 //      Veľké Kostoľany: banány po koľaji v rokoch 2004 až 2007 opisuje k-report.net, dovoz kameniva a ocele do stavebného areálu na druhej strane stanice je úsudok.
 //      Opravovňa vozňov v Trnave: vlečka je v opise stanice (vlaky.net, objekt 532), opravy opisuje zostt.sk.
 //      Strojárne Trnava (bývalé Coburgove závody a automobilka): vlečka je v [1], oceľ, výkovky a stroje sú odvodené z výroby. Skláreň vlákien Trnava má koľaj z tej istej vlečky, dnes surovinu vozia kamióny (enviroportal.sk/eia/dokument/296701), že piesok, vápenec a vlákno išli po koľaji, je úsudok. Drôt a káble sú len v misiách.
+//      Obilné silo v Novom Meste nad Váhom: vlečka je v [1], silo s koľajou uvádza zoznam intervenčných skladov Európskej únie. Výhybky a koľajnice stoja na vozňoch už naložené, žeriav na ne hra nemá.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 //      Automobilka pri Trnave: vlečka je v [1], vlaky s autami opisujú vlaky.net (správa 3351) a railpage.net (júl 2006). Prvý vlak a krúpy sú len v misiách (data/misie-automobilka.json), vlaky v nich stoja už naložené.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
@@ -88,6 +89,9 @@ liečivé bahno n: Piešťany=krytá hala pri stanici
 papier n: Žilina osobná stanica=papiereň Žilina
 debny so strojmi n: Žilina osobná stanica=Celulózka
 toaletný papier n: Žilina osobná stanica=papiereň Žilina
+obilie n: Nové Mesto nad Váhom=obilné silo
+obilie v: Nové Mesto nad Váhom=obilné silo
+jačmeň v: Trnava=Trnavské sladovne
 palivo v: Dolný Hričov=terminál Horný Hričov
 stroje n: Považská Bystrica=strojársky areál
 ložiská n: Považská Bystrica=strojársky areál

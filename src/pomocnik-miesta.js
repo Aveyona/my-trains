@@ -36,6 +36,7 @@ export const MIESTO = {
   xpie11: V1, xpie12: V2, xpie21: 'vozne', xpie22: 'vozne', xpie23: V2, xpie31: V2, xpie32: V2, xpie33: V2, xpie34: V2, xpie35: V2, xpie36: V2, xpie41: V2, xpie42: 'vozne',
   xzil11: 'vozne', xzil12: V2, xzil21: 'vozne', xzil22: V1, xzil31: 'vozne', xzil32: 'vozne', xzil33: 'vozne',
   xsla11: V2, xsla12: V3, xsla13: POSL, xsla21: POSL, xsla22: 'vozne', xsla23: POSL, xsla31: V1, xsla32: V2, xsla33: V3,
+  xvyh11: 'vozne', xvyh12: 'vozne', xvyh13: [V1, POSL, POSL], xvyh21: V1, xvyh22: 'vozne', xvyh31: 'vozne', xvyh32: 'vozne', xsnm11: 'vozne', xsnm21: 'vozne', xsnm22: 'vozne', xsnm31: V1, xsnm32: 'vozne', xsnm33: V2, nvoda1: K0, nvoda2: K0, nvoda3: K0, nnavnada: V1,
   xbyt11: 'vozne', xbyt12: [K0, K0, V1, V1], xbyt13: K0, xbyt21: 'vozne', xbyt22: 'vozne', xbyt23: 'vozne', xbyt24: V2, xbyt31: V1, xbyt32: 'vozne', xbyt33: 'vozne', xbyt34: 'vozne',
   xvko11: V2, xvko12: V2, xvko13: V2, xvko14: V2, vkot1: 'vozne', vkot2: [M(6, 0.9), M(6, 0.9), M(6, 0.9), K0], vkot3: [M(3, 0.9), M(3, 0.9), M(3, 0.9), K0],
   xkov11: 'vozne', xkov21: 'vozne', xkov22: 'vozne', xkov31: 'vozne', xkov33: V1, xskl11: 'vozne', xskl12: 'vozne', xskl21: 'vozne', xskl22: V2, xskl31: V1,
