@@ -202,6 +202,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `mapka-tlacidla.mjs`: tri tlačidlá pri kruhovej mapke v trinástich veľkostiach okna, rovnaká medzera od kruhu, žiadne prekrytie s údajmi ani s ponukou Funkcie rušňovodiča.
 - `pult-dosah.mjs`: na pulte každého vozidla sa dajú myšou aj prstom (`MOBIL=1`) stlačiť ovládače, ktoré nie sú v ponuke Funkcie rušňovodiča.
 - `hukacka-pult.mjs`: húkačka na pulte a pri páke (ťahaním vysoký tón a píšťala), vypínače na pulte, obsah ponuky, klávesy 8 a 9.
+- `hlasky-mobil.mjs`: hlášky počas jazdy na telefóne sú v jednom riadku pri okraji, naraz jedna, nezakrývajú trať, páky ani mapu, tlačidlo servisu, pozvánka a návod na štart. PRED=1 urobí len obrázky.
 - `mapa-dotyk.mjs`: na telefóne a tablete sa mapa zväčší nad jazdou tlačidlom aj ťuknutím, Zmenšiť a Schovať vrátia, aj v jazde online.
 - `mapa-ciel.mjs`: trasa na kruhovej aj veľkej mape končí v cieli misie, hore sa v cieli neukáže ďalšia stanica, bez misie a s vlakom z poriadku sa nič nemení.
 - `bdelost.mjs`: vypíše rušne, ktoré v kabíne nemajú tlačidlo bdelosti.
