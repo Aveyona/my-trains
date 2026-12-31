@@ -159,6 +159,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 
 - `bdelost-dotyk.mjs`: tlačidlo bdelosti pri pákach na telefóne a tablete (len náročná jazda, rozsvietenie vopred, výzva, zhasnutie, prekrývanie).
 - `mapka-tlacidla.mjs`: tri tlačidlá pri kruhovej mapke v trinástich veľkostiach okna, rovnaká medzera od kruhu, žiadne prekrytie s údajmi ani s ponukou Funkcie vlaku.
+- `mapa-dotyk.mjs`: na telefóne a tablete sa mapa zväčší nad jazdou tlačidlom aj ťuknutím, Zmenšiť a Schovať vrátia, aj v jazde online.
 - `mapa-ciel.mjs`: trasa na kruhovej aj veľkej mape končí v cieli misie, hore sa v cieli neukáže ďalšia stanica, bez misie a s vlakom z poriadku sa nič nemení.
 - `bdelost.mjs`: vypíše rušne, ktoré v kabíne nemajú tlačidlo bdelosti.
 - `narocna.mjs 350 /tmp/obr medzernik`: skutočné stlačenia klávesnice a myši: čo potvrdí bdelosť, čo nie, rýchlobrzda, písanie do poľa, zamknuté riadenie premávky a pripravený rušeň vo voľnej jazde.
