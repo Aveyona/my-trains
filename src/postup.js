@@ -4,7 +4,7 @@ import { POSTUPY } from './postup-texty.js';
 import { ROLE } from './spolocne.js';
 
 /** tlačidlá pozvánky v mape hráčov, rovnaké ako pozvankyHtml v src/spolocne.js */
-export const POZVANKA = { usporiadatel: 'Fanúšikovia: vediem, on je usporiadateľ', strazca: 'Misie so zlatom: vediem, on je strážca', pumpar: 'Misie s drezinou: vediem, pumpujeme obaja', veterinar: 'Misie fariem: ja vediem, on je veterinár', tunelar: 'Misie z Handlovej: vediem, on pomáha', domino: 'Karčiho misie: ja Karči, on kúri a pomáha', vozmajster: 'Opravárske misie, Zvolen a Čadca: vediem, on je vozmajster', strelec: 'Vojenské misie: vediem, on strieľa', taxikar: 'Hmla nad Tatrami: vediem vlak, on taxík', banik: 'Misie zlatej bane pre dvoch', posun: 'Posun v mojej stanici' };
+export const POZVANKA = { usporiadatel: 'Fanúšikovia: vediem, on je usporiadateľ', strazca: 'Misie so zlatom: vediem, on je strážca', pumpar: 'Misie s drezinou: vediem, pumpujeme obaja', veterinar: 'Misie fariem: ja vediem, on je veterinár', tunelar: 'Misie z Handlovej: vediem, on pomáha', domino: 'Karčiho misie: ja Karči, on kúri a pomáha', vozmajster: 'Opravárske misie, Zvolen, Čadca a oceliarne: vediem, on je vozmajster', strelec: 'Vojenské misie: vediem, on strieľa', taxikar: 'Hmla nad Tatrami: vediem vlak, on taxík', banik: 'Misie zlatej bane pre dvoch', posun: 'Posun v mojej stanici' };
 /** koľko hráčov treba, do riadku Hráči; '' = misia je pre jedného */
 export const hraciText = (id) => { const P = POSTUPY[id], r = P && P.rola; return r ? `${P.sam ? 'jeden alebo dvaja' : 'dvaja'}, druhý je ${(ROLE[r] || ROLE.posunovac).n}` : ''; };
 const JAZDA = 'Drž rýchlosť trate a sleduj návestidlá, pred červenou zastav.';

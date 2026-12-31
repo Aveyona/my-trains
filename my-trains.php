@@ -90,6 +90,7 @@ require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách 
 require_once MYTN_DIR . 'includes/korytnica.php'; // Korytnička: prepínač a misie
 require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na kúpu
 require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
+require_once MYTN_DIR . 'includes/ocel.php'; // misie okolo oceliarní U. S. Steel Košice
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
