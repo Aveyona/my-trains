@@ -424,6 +424,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( in_array( $a, array( 'vykzac', 'vykprid', 'vyknoc', 'vykprec', 'vykchyt', 'vykutek' ), true ) ) {
 		return mytn_vykres_rest( $uid, $in, $now );
 	}
+	if ( in_array( $a, array( 'kockazac', 'kockaprid', 'kockanoc', 'kockaprec', 'kockachyt', 'kockautek' ), true ) ) {
+		return mytn_kocka_rest( $uid, $in, $now );
+	}
 	if ( 0 === strpos( $a, 'drez' ) ) {
 		return mytn_drez_rest( $uid, $in, $now );
 	}

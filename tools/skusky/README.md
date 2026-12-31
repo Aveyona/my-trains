@@ -405,6 +405,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vykres.php`: misia Výkres z roku 1940 na kóde servera: začiatok, dvojica, pokuta, odmena. `php tools/skusky/vykres.php`, sekunda.
 - `vykres-hra.mjs`: tá istá misia v prehliadači od výkresu po odchod z vlečky, asi 2 minúty, skontroluje aj miesta skrýš a strážnikov. `OBM=číslo` vyberie skrýšu, `NAHLAS=1` skúša priveľmi hlasný odchod, `CAST=mapa` vypíše voľné miesta v areáli, `BEZ_SNIMOK=1` bez snímok.
 - `para-dvaja.mjs`: tá istá misia vo dvojici, dve hry prepojené v jednom prehliadači.
+- `kocka-misia.php`: misia Kocka číslo sedem na kóde servera: začiatok, dvojica, pokuta, odmena. `php tools/skusky/kocka-misia.php`, sekunda.
+- `kocka-hra.mjs`: celá misia v prehliadači od dvora po Vrútky, asi 5 minút. `HLUK=1` skúša chytenie, `CAST=scena` len dvor, `CAST=den` dvor cez deň, `BEZ_SNIMOK=1` rýchlejšie.
+- `kocka-dvaja.mjs`: tá istá misia vo dvojici, dve hry prepojené v jednom prehliadači.
+- Misie Prefy Sučany s nákladom: `LAD=520 SADA=sucany OB=lahka VOZIDLO=754 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hsuc2`, pre `hsuc3` `STANICA=Martin`.
 - `depo-ulozenie.mjs`: nákup v obchode depa a uloženie úpravy odošlú požiadavku na server. `node tools/skusky/depo-ulozenie.mjs`, asi pol minúty.
 - `vlastne-znacky.php`: nahratie, schválenie a zamietnutie vlastnej značky, výber vzhľadu do misií a pole `vz` v polohe vlaku na kóde servera. `php tools/skusky/vlastne-znacky.php`, sekunda.
 - `vlastny-vzhlad.mjs`: riadok Moje vlaky v menu, vlastný vzhľad v misii, cudzí vlak, prepínač v depe a nahratie obrázka. `node tools/skusky/vlastny-vzhlad.mjs /tmp/vz` (`MOBIL=1` telefón, len menu a depo), asi minúta.

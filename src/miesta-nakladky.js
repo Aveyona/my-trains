@@ -6,6 +6,7 @@
 //      Vlečka k silu v Trenčíne-Zlatovciach je v [1] (km 121,357). Že sa po nej obilie aj dováža, je odvodené z výroby krmív pri sile.
 //      Vlečka U. S. Steel v Turni nad Bodvou (lom Včeláre) je v [1] a píše o nej aj sk.nipponsteel.com, vlak Kamenár.
 //      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
+//      Prefa Sučany: vlečka je v [1] pri Vrútkach nákladnej stanici, jej kilometer 311,54 aj koľaje sú však pri stanici Sučany. Že sa po nej vozil cement, štrk a rúry, je úsudok.
 //      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
 //      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
@@ -22,13 +23,13 @@ const T = `
 drevo n: Betliar=Lesy SR; Brezno=Lesy SR; Hronec=Lesy SR; Dobšiná=Mestské lesy Dobšiná; Dunajská Streda=Lesy SR; Jasov=Lesy Svätého Huberta; Kriváň=Lesy SR; Lietavská Lúčka=Lesy SR; Lipovník=Lesy SR; Lučenec=Lesy SR; Malá Lodina=Mestské lesy Košice; Michalovce=Lesy SR; Mníšek nad Hnilcom=Lesy SR; Muráň=Lesy SR; Nitrianske Pravno=Lesy SR; Nižná Slaná=Lesy SR; Nováky=Lesy SR; Polomka=Lesy SR; Heľpa=Lesy SR; Považská Bystrica=Lesy SR; Príbovce-Rakovo=Lesy SR; Radvaň nad Laborcom=Lesy SR; Revúca=Lesy SR; Rimavská Baňa=Lesy SR; Rimavská Sobota=Lesy SR; Ružomberok=Lesy SR; Sečovce=Lesy SR; Slanec=Lesy SR; Švedlár=Lesy SR; Topoľčany=Lesy SR; Topoľčianky=Lesy SR; Trenčianska Turná=Lesy SR; Trnovec nad Váhom=Lesy SR; Udavské=Lesy SR; Veľké Kozmálovce=Lesy SR; Veľké Uherce=Lesy SR; Vígľaš=Lesy SR; Vranov nad Topľou=Lesy SR; Vrútky=Lesy SR
 drevo v: Ružomberok=Mondi SCP; Nižný Hrabovec=Bukocel; Zvolen nákladná stanica=Bučina DDD; Malacky=Swedspan; Banská Bystrica=Doka Drevo
 štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom
-štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
+štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Sučany=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
 dolomit n: Kostoľany nad Hornádom=Carmeuse
 dolomit v: Haniska pri Košiciach=U. S. Steel
 vápenec n: Turňa nad Bodvou=lom Včeláre
 vápenec v: Haniska pri Košiciach=U. S. Steel
 cement n: Ladce=Považská cementáreň; Horné Srnie=Cemmac; Lietavská Lúčka=Cementáreň Lietavská Lúčka; Rohožník=Holcim; Dvorníky-Zádiel=cementáreň Turňa nad Bodvou
-cement v: Zvolen osobná stanica=TBG Doprastav; Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Čaňa=ŽPSV; Sereď=ZIPP; Kysak=Inžinierske stavby
+cement v: Zvolen osobná stanica=TBG Doprastav; Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Dolný Hričov=Váhostav Prefa; Sučany=Prefa Sučany; Čaňa=ŽPSV; Sereď=ZIPP; Kysak=Inžinierske stavby
 uhlie n: Handlová=Hornonitrianske bane; Prievidza=Hornonitrianske bane; Nováky=Baňa Nováky; Kúty=Baňa Čáry; Maťovce ŠRT=Transmat, prekládka z Ukrajiny
 uhlie v: Zemianske Kostoľany=Slovenské elektrárne; Vojany=Slovenské elektrárne; Košice=Tepláreň Košice; Vrútky=Stredoslovenská energetika; Považská Bystrica=Tepláreň; Žilina osobná stanica=Žilinská teplárenská; Haniska pri Košiciach=U. S. Steel; Snina=Energy Snina; Šaľa=Palivá Šaľa; Šarišské Lúky=Palivá; Komárno=Prvá uhoľná spoločnosť
 palivo n: Podunajské Biskupice=Slovnaft
@@ -54,6 +55,7 @@ fólie n: Svit=Chemosvit
 drevo v: Liptovský Hrádok=píla Rettenmeier
 štiepky n: Liptovský Hrádok=píla Rettenmeier
 štiepky v: Ružomberok=Mondi SCP
+betónové rúry n: Sučany=Prefa Sučany
 koks v: Krompachy=Kovohuty
 vyslobodzovací tank a koľajnice v: Krompachy=Kovohuty
 medené platne n: Krompachy=Kovohuty

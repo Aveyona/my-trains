@@ -1521,6 +1521,57 @@
    ]
   ]
  },
+ "kocka": {
+ "h": [
+  "Betonári skúšajú betón na kockách, ktoré odlejú z tej istej zmesi ako výrobok. Po 28 dňoch ich v laboratóriu rozdrví lis a ukáže, koľko betón vydrží.",
+  "Závod v Sučanoch robí betónové dielce od roku 1948 a má vlastné laboratórium. V roku 2024 otvoril novú halu na stropné panely s plochou 3 080 m².",
+  "Vymenená kocka, dodávateľ, strážnici aj nočná jazda do Vrútok sú vymyslené. Závod je v príbehu ten, kto chce zistiť pravdu."
+ ],
+ "z": [
+  [
+   "TERAZ.sk: Prefa Sučany otvorila halu na stropné panely",
+   "https://www.teraz.sk/ekonomika/prefa-sucany-otvorila-halu-na-vyrobu-s/787492-clanok.html"
+  ],
+  [
+   "OpenStreetMap: Sučany, vlečka závodu",
+   "https://www.openstreetmap.org/?mlat=49.1006&mlon=19.0085#map=16/49.1006/19.0085"
+  ]
+ ]
+},
+"hsuc2": {
+ "h": [
+  "Závod v Sučanoch vyrábal aj betónové kanalizačné rúry a má vlastnú vlečku, ktorá ide popod žeriavy.",
+  "Že sa rúry vozili vlakom práve do Tepličky, doložené nie je. Kohút je celkom vymyslený.",
+  "Betónová rúra zosilní hlas ako trúba, preto kohúta z nej počuť ďaleko."
+ ],
+ "z": [
+  [
+   "TERAZ.sk: Prefa Sučany otvorila halu na stropné panely",
+   "https://www.teraz.sk/ekonomika/prefa-sucany-otvorila-halu-na-vyrobu-s/787492-clanok.html"
+  ],
+  [
+   "OpenStreetMap: Sučany, vlečka závodu",
+   "https://www.openstreetmap.org/?mlat=49.1006&mlon=19.0085#map=16/49.1006/19.0085"
+  ]
+ ]
+},
+"hsuc3": {
+ "h": [
+  "Štrk sa ťaží severne od trate a do závodu ide dvoma krytými pásmi ponad hlavnú trať Žilina – Košice. Na leteckej snímke z roku 2018 ich dobre vidieť.",
+  "Kedysi strážca trate zastavoval vlak červenou zástavkou alebo červeným svetlom. Platí to dodnes: červené svetlo na trati znamená Stoj.",
+  "Roztrhnutá guma a kamene na koľaji sú v hre vymyslené."
+ ],
+ "z": [
+  [
+   "ÚGKK SR: letecké snímky a laserové meranie",
+   "https://zbgis.skgeodesy.sk/mapka/sk/zakladna-mapa"
+  ],
+  [
+   "OpenStreetMap: Sučany, vlečka závodu",
+   "https://www.openstreetmap.org/?mlat=49.1006&mlon=19.0085#map=16/49.1006/19.0085"
+  ]
+ ]
+},
  "hsvi1": {
   "h": [
    "Vlečku do továrne vo Svite slávnostne otvorili 11. novembra 1941.",

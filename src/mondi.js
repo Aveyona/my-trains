@@ -33,6 +33,9 @@ export const AREALY = {
   [-102]: { name: 'Zlatovce, koľaj pri vlečke', k: -101, e: 5779, s: 380, lon: 180253520, lat: 489007862, m: 190, kam: 'na koľaj pri vlečke', vNazve: /koľaj pri vlečke/, z: 'z koľaje pri vlečke', pri: 'na koľaji pri vlečke', co: 'Zlatovce, koľaj pri vlečke', v: 'na koľaji pri vlečke', trolej: 1 },
   /* píla Rettenmeier: zem = strana koľaje (podľa jej metrov), na ktorej stojí stroj na spevnenej ploche, susedná koľaj je tu krátka; zac = čelo vlaku na začiatku misie, ktorá sa v areáli začína */
   [-8]: { name: 'Píla Liptovský Hrádok', e: 15609, s: 140, lon: 197252873, lat: 490335836, m: 780, kam: 'na pílu v Liptovskom Hrádku', vNazve: /píl/, z: 'z vlečky píly', pri: 'pri vykládke na píle', co: 'Areál píly', v: 'na vlečke píly', trolej: 0, zem: 1, zac: { e: 15609, s: 22, d: -1 } },
+  /* Prefa Sučany: vlak stojí pri žeriavovom sklade a odchádza na západ do stanice Sučany; -47 je hlavná trať za druhým pásom so štrkom, tam pracovný vlak vyloží gumu */
+  [-45]: { name: 'Prefa Sučany', e: 13114, s: 190, lon: 190059787, lat: 491018385, m: 1300, kam: 'do Prefy Sučany', vNazve: /^$/, z: 'z areálu Prefy Sučany', pri: 'pri nakládke v Prefe Sučany', co: 'Areál Prefy Sučany', v: 'v areáli Prefy Sučany', trolej: 0, zem: -1, zac: { e: 13114, s: 190, d: -1 } },
+  [-47]: { name: 'Sučany, za pásmi', e: 13100, s: 2800, lon: 190094801, lat: 491021424, m: 1570, r: 120, kam: 'za pásy pri Prefe Sučany', vNazve: /^$/, z: 'od pásov', pri: 'za druhým pásom so štrkom', co: 'Trať za pásmi', v: 'na trati za pásmi pri Prefe Sučany', trolej: 1 },
   // Žilina: na skládku uhlia sa vchádza od východu, preto vlak najprv prejde na koľaj pri papierni (-56), zmení smer a vozne zatlačí pod prístrešok (-55, v metri 100 až 263). Papiereň nakladá na -57
   [-55]: { name: 'Tepláreň Žilina', e: 11434, s: 240, lon: 187621620, lat: 492187328, m: 2740, cez: -56, kam: 'do teplárne v Žiline', vNazve: /^$/, z: 'zo skládky teplárne', pri: 'pod prístreškom na skládke uhlia', co: 'Skládka uhlia', v: 'na skládke uhlia pod prístreškom', trolej: 0 },
   // Drevina Turany: slepá vlečka pri veľkej hale. Zo stanice sa do nej ide len od východu, preto vlak najprv vytlačí vozne za východné zhlavie (-36) a odtiaľ ide na západ; d = kam sa díva rušeň na začiatku (na slepý koniec)
@@ -76,7 +79,7 @@ export const AREALY = {
   [-95]: { name: 'Púchov, severné zhlavie', e: 8251, s: 560, lon: 183273526, lat: 491143694, m: 70, obrat: 1, kam: 'na severnú stranu stanice Púchov', vNazve: /$^/, z: 'zo stanice Púchov', pri: 'na severnej strane stanice', co: 'Severná strana stanice Púchov', v: 'na severnej strane stanice', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94 };
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
 const Z_OBRAT = new Set(['hkub2']);
 /** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
@@ -86,7 +89,7 @@ const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
-const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93 };
+const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100 };
 export const jeOkruh = (id) => !!OKRUHY[id];
@@ -117,7 +120,7 @@ export function doArealu(cp, id) {
   if (id === 'hsiz3') { /* rušeň do haly nesmie: vytiahne vozne na koľaj pri vlečke, zatlačí ich k silu a prázdne odvezie rovno do stanice */ const o = AREALY[-102], C = (a) => a / 5 * 1000 + MIN, a = B[0].od + C(o.m), b = a + C(m), q = (n, d, t, od) => ({ st: n, k: z.k, d, pr: t, od, zast: true, stav: '', musi: 1, okr: AREALY[n].r || 250, uvrat: true }); B.splice(1, 0, q(-102, o.m, a, a), q(st, o.m + m, b, b + 5 * MIN)); z.pr = z.od = b + 5 * MIN + C(m); if (v) v.i = 2; cp.krokom = 1; /* celá jazda je pomalá, úlohy prichádzajú aj pri 6 km/h */ return cp; }
   if (jeNocnaZmena(id)) { const t = B[0].od + T + MIN, od = t + 5 * MIN; B.splice(1, 0, { st, k: z.k, d: m, pr: t, od, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }); z.pr = z.od = od + T + 3 * MIN; if (v) v.i = 1; }
   else if (UVRAT[id]) { cp.uvratna = UVRAT[id]; cp.bezStanice = z.st; Object.assign(z, { st: cp.uvratna, zast: true, uvrat: true, okr: AREALY[cp.uvratna].r || 250, od: z.pr + 4 * MIN }); B.push({ st, k: z.k ^ 1, d: z.d + m, pr: z.od + T + 2 * MIN, od: z.od + T + 2 * MIN, zast: true, stav: '', okr: AREALY[st].r || 250 }); if (v) v.i = B.length - 1; }
-  else { if (!z.uvrat) { z.zast = false; z.od = z.pr; } B.push({ st, k: z.k, d: z.d + m, pr: z.od + T, od: z.od + T, zast: true, stav: '', okr: 250 }); if (v) v.i = B.length - 1; }
+  else { if (!z.uvrat) { z.zast = false; z.od = z.pr; } B.push({ st, k: z.k, d: z.d + m, pr: z.od + T, od: z.od + T, zast: true, stav: '', okr: AREALY[st].r || 250 }); if (v) v.i = B.length - 1; }
   if (id === 'hkro3') { const k = B.length - 1, v3 = B[k], T3 = v3.pr + 5 * MIN; Object.assign(v3, { od: T3, uvrat: true, musi: 1 }); cp.miesta.push(-88); cp.potom = 'Potom prejdite na druhé stanovište a pomaly cúvajte k vozňom s meďou, ktoré uviazli medzi hutou a stanicou.'; B.push({ st: -88, k: z.k, d: v3.d + AREALY[-88].m, pr: T3 + 3 * MIN, od: T3 + 5 * MIN, zast: true, stav: '', okr: 150, musi: 1 }, { ...z, d: v3.d + 1500, pr: T3 + 10 * MIN, od: T3 + 10 * MIN, zast: true, stav: '', okr: 300 }); }
   return cp;
 }

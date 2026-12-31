@@ -28,6 +28,7 @@ $wpdb->insert( mytn_poz_tab(), array( 'poz' => 'TT1', 'user_id' => 1, 'druh' => 
 $wpdb->insert( mytn_cb_tab(), array( 'c' => 1, 'user_id' => 1, 'cas' => 1, 'den' => '2026-01-01' ) );
 update_user_meta( 1, 'mytn_bm', array( 's' => array( 'vozik' => 1 ) ) );
 update_user_meta( 1, 'mytn_drez', array( 'u' => 1 ) );
+update_user_meta( 1, 'mytn_vykres', array( 'u' => 1 ) );
 $wpdb->insert( mytn_sta_tab(), array( 'stadion' => array_key_first( MYTN_STADIONY ), 'user_id' => 1, 'cas' => 1 ) );
 foreach ( array_keys( MYTN_LETISKA ) as $l ) { $wpdb->insert( 'wp_mytn_letiska', array( 'letisko' => $l, 'user_id' => 1, 'cas' => 1 ) ); }
 $H = mytn_misie_moje()['hlavne'];
