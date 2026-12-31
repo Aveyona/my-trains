@@ -3,7 +3,7 @@
 import { CIELE } from './strelec-ulohy.js';
 
 const M = (car, u = 0, dnu = 0) => ({ car, u, dnu }), I = (car, u = 0) => M(car, u, 1);
-const K0 = M(0, -0.8), K1 = M(0, 0.8), V1 = M(1), V2 = M(2), V3 = M(3), L1 = M(1, -0.8), SPOJ = M(0, 1), POSL = M(-1, 0.9), CELO = { typ: 'celo' }, KON = (x) => ({ typ: 'koniec', x }), DV = (car) => ({ typ: 'dvere', car });
+const K0 = M(0, -0.8), K1 = M(0, 0.8), V1 = M(1), V2 = M(2), V3 = M(3), L1 = M(1, -0.8), SPOJ = M(0, 1), POSL = M(-1, 0.9), CELO = { typ: 'celo' }, KON = (x) => ({ typ: 'koniec', x }), DV = (car) => ({ typ: 'dvere', car }), HUB = (car) => [M(car, 0.9), M(car, 0), M(car, 0.9)];
 /** jedno miesto pre celú úlohu, zoznam miest podľa krokov, 'vlak' alebo 'vozne' = každý krok pri ďalšom kolese vlaku */
 export const MIESTO = {
   xmik53: [K0, K0, K1, K1], xmik54: SPOJ, xmik55: SPOJ, xmik62: L1, xmik63: L1, xmik65: L1, xzvo53: [K0, K1, K1], xzvo55: K1, xcad41: K0, xcad43: K0, xcad44: K0, xcie51: 'vozne', xcie52: SPOJ, xcie54: POSL,
@@ -18,18 +18,23 @@ export const MIESTO = {
   xmon11: 'vozne', xmon12: POSL, xmon13: V1, xmon21: V2, xmon22: 'vozne', xmon23: V2, xmon31: 'vozne', xmon32: 'vozne', xmon33: V1,
   xkro11: 'vozne', xkro12: V2, xkro13: 'vozne', xkro21: 'vozne', xkro22: POSL, xkro31: V1, xkro32: 'vozne',
   xkon11: 'vozne', xkon12: V2, xkon21: V3, xkon22: 'vozne', xkon31: V3, xkon32: 'vozne', xkon33: V2,
+  xvru11: 'vozne', xvru12: V2, xvru13: 'vozne', xvru21: I(1), xvru22: 'vozne', xvru31: 'vozne', xvru32: 'vozne', xvru33: V1, xvru41: 'vlak', xvru42: [K0, K0, K1, K1],
   xsvi11: 'vozne', xsvi12: 'vozne', xsvi13: V1, xsvi21: POSL, xsvi22: 'vozne', xsvi31: 'vozne', xsvi32: 'vozne', xsvi33: V2,
+  xcuk11: POSL, xcuk12: POSL, xcuk13: [K0, POSL, POSL], xcuk21: 'vozne', xcuk22: V1, xcuk31: 'vozne', xcuk32: V2, xcuk33: V2,
   xlad11: 'vozne', xlad12: 'vozne', xlad13: V2, xlad21: 'vozne', xlad22: V1, xlad31: K0, xlad32: K0, xlad33: K0, xlad41: POSL, xlad42: POSL,
   xhri11: 'vozne', xhri12: 'vozne', xhri21: K1, xhri22: 'vozne', xhri23: [V2, V1, K1], xhri31: 'vozne', xhri32: V2, xhri33: V2,
   xpbs21: 'vozne', xpbs22: 'vozne', xpbs23: K1, xpbs31: 'vozne', xpbs32: 'vozne', xpbs33: 'vozne',
   xtur11: K0, xtur12: K1, xtur21: 'vozne', xtur22: 'vozne', xtur23: V1, xtur24: V1, xtur31: V1, xtur32: 'vozne', xtur33: [V1, V1, V2, V2], xtur41: V1, xtur42: V1, xtur43: V1,
   xsuc21: 'vozne', xsuc22: V2, xsuc23: 'vozne', supas1: CELO, supas2: CELO,
+  xvar11: 'spoj', xvar12: 'vozne', xvar13: 'spoj', xvar14: 'vozne', xvar15: 'spoj', xvar16: 'vozne', xvar17: V1, xvar21: 'cestujuci', xvar22: [I(1, 0.6), DV(1), DV(1)], xvar31: 'vozne', xvar32: 'vozne', xvar41: 'vozne', xvar42: [V1, V2, V2, V1], xvar43: V1, hub1: HUB(1), hub2: HUB(2), hub3: HUB(3), hub4: HUB(4), hub5: HUB(5), hub6: HUB(6),
   xdyn41: V1, xdyn42: V1, dynkable: V1, nmtkon1: CELO, nmtkon2: CELO, nmtkon3: CELO,
   xpil11: 'vozne', xpil12: 'vozne', xpil13: 'vozne', xpil21: 'vozne', xpil22: V1, xpil23: V2,
   xkos11: 'vozne', xkos12: POSL, xkos21: 'vozne', xkos22: 'vozne', xkos23: V2, xkos31: [V1, POSL, POSL], xkos32: 'vozne',
   xkna11: 'vozne', xkna12: POSL, xkna13: 'vozne', xkna14: POSL,
   xzil11: 'vozne', xzil12: V2, xzil21: 'vozne', xzil22: V1, xzil31: 'vozne', xzil32: 'vozne', xzil33: 'vozne',
+  xsla11: V2, xsla12: V3, xsla13: POSL, xsla21: POSL, xsla22: 'vozne', xsla23: POSL, xsla31: V1, xsla32: V2, xsla33: V3,
   xbyt11: 'vozne', xbyt12: [K0, K0, V1, V1], xbyt13: K0, xbyt21: 'vozne', xbyt22: 'vozne', xbyt23: 'vozne', xbyt24: V2, xbyt31: V1, xbyt32: 'vozne', xbyt33: 'vozne', xbyt34: 'vozne',
+  xvko11: V2, xvko12: V2, xvko13: V2, xvko14: V2, vkot1: 'vozne', vkot2: [M(6, 0.9), M(6, 0.9), M(6, 0.9), K0], vkot3: [M(3, 0.9), M(3, 0.9), M(3, 0.9), K0],
   xpst21: V1, xpst22: 'vozne', xpst31: V1, xpst32: 'vozne', xpst33: 'vozne',
   xkub12: [K1, K1, K1, K0], xkub13: [K0, K1, K1, K1], xkub21: K0, xkub22: K0, xkub23: K1, xkub24: K0, xkub31: K0, xkub32: K0, xkub33: K0, xkub41: 'vlak', xkub42: [K0, K0, K0, K1, K1], xkub43: 'vlak', xkub44: K1,
   xlie11: 'vozne', xlie12: 'vozne', xlie21: V1, xlie22: V1, xlie31: V2, xlie32: V2, kotol1: V2, kotol2: V2,
@@ -47,7 +52,7 @@ for (const k of Object.keys(CIELE)) MIESTO[k] = V1; // strelec bez kanóna: prá
 export function poVlaku(i, n, voz, od = 0) { if (od > voz) od = 0; const p = Math.min(voz - od + 1, Math.ceil(n / 2)), na = Math.ceil(n / p), c = Math.min(p - 1, Math.floor(i / na)); return M(od + c, na < 2 ? 0 : -0.8 + 1.6 * (i - c * na) / (na - 1)); }
 /** miesto kroku i z n v úlohe key; voz = počet vozňov, osob = vozne, ktorými sa dá prejsť */
 export function miestoKroku(key, i, n, voz, osob) {
-  let m = MIESTO[key] || 'vlak'; if (Array.isArray(m)) m = m[Math.min(i, m.length - 1)]; if (m === 'vlak') m = poVlaku(i, n, voz); else if (m === 'vozne') m = poVlaku(i, n, voz, 1); else if (m === 'dnu') m = I(1, -0.75 + 1.5 * i / Math.max(1, n - 1)); else if (m === 'tunel') m = { typ: 'tunel', w: n > 1 ? (i / (n - 1) - 0.5) * 12 : 0 };
+  let m = MIESTO[key] || 'vlak'; if (Array.isArray(m)) m = m[Math.min(i, m.length - 1)]; if (m === 'spoj') m = M(Math.max(0, Math.ceil(voz / 2)), 1); else if (m === 'cestujuci') { const c = osob ? 1 + Math.floor(i * osob / n) : 0, na = Math.ceil(n / (osob || 1)); m = I(c, -0.7 + 1.4 * (i % na) / Math.max(1, na - 1)); } else if (m === 'vlak') m = poVlaku(i, n, voz); else if (m === 'vozne') m = poVlaku(i, n, voz, 1); else if (m === 'dnu') m = I(1, -0.75 + 1.5 * i / Math.max(1, n - 1)); else if (m === 'tunel') m = { typ: 'tunel', w: n > 1 ? (i / (n - 1) - 0.5) * 12 : 0 };
   if (m === 'brzda') m = i < n - 1 ? poVlaku(i, n - 1, voz) : K0; else if (m === 'dnuvlak') { const c = osob ? Math.min(osob, 1 + Math.floor(i * osob / n)) : 0; m = I(c, [-0.8, -0.2, 0.3, 0.8][i % 4]); }
   if (m.typ) return m.car ? { ...m, car: Math.min(m.car, osob) } : m; const naj = m.dnu ? osob : voz; return { ...m, car: m.car < 0 ? naj : Math.min(m.car, naj) };
 }

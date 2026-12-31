@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: tri misie s drevom do papierne Mondi SCP v Ružomberku (data/misie-mondi.json, história v data/historia.json).
- * Sú otvorené všetkým. Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Odomkne ich kúpa areálu, každá ide raz za deň (includes/misie-majetok.php). Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,4 +29,4 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 } );
 
 /** Misie, ktoré sa začínajú aj končia v tej istej stanici: zo stanice do areálu závodu a späť, id => celá cesta v km. */
-const MYTN_OKRUHY = array( 'hmon1' => 4, 'hspv3' => 3.2, 'hmag3' => 4.2, 'hsiz3' => 2, 'hnmt3' => 3.1 );
+const MYTN_OKRUHY = array( 'hmon1' => 4, 'hspv3' => 3.2, 'hmag3' => 4.2, 'hsiz3' => 2, 'hvru4' => 36, 'hnmt3' => 3.1 );

@@ -116,6 +116,8 @@ PEVNE = {
     14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,
     # Chemosvit Svit, silo Spišské Vlachy
     16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099,
+    # cukrovar Trenčianska Teplá: odbočka, koľaje na zmenu smeru a dvor
+    6506, 6508, 6512, 6511, 6513, 6538, 6539, 6540, 6541, 6542, 6543, 6546, 6547, 6549,
     # PREFA Kysak
     19207, 19220, 19224, 19223,
     # huta Kovohuty Krompachy
@@ -126,6 +128,8 @@ PEVNE = {
     19303, 19293, 19275, 19301, 16636, 14592, 18059,
     # papiereň a tepláreň v Žiline
     11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429,
+    # sladovňa Trnava a koľaj, na ktorej vlak do Leopoldova mení smer
+    3934, 3935, 3937, 3938, 3939, 3930, 3803,
     # šrotovisko Bytča
     9350, 9351, 9352, 9353, 9354, 9355, 9356, 9360,
     # cementáreň Ladce: vlečka cez závod z oboch strán, koľaje pod nakladacími silami
@@ -149,7 +153,11 @@ PEVNE = {
     # Drevina Turany: vlečka a cesta z nej do stanice
     13157, 13156, 13158, 13150, 13147, 13144, 13135,
      # Prefa Sučany
-     13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117}
+     13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117,
+    # vápenka Varín: hubica a posun misie Biele stopy
+    11740, 11734, 11733, 11725, 11724, 11743,
+    # Veľké Kostoľany, dozrievareň a stavebný areál
+    5083, 5084, 5085, 5086, 5076, 4215, 4266, 4267, 4269, 4274, 4276, 4272, 4271, 4275, 4281, 4279, 4280, 5077}
 
 
 def vynechane():
