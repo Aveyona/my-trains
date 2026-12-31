@@ -255,3 +255,9 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - **Bez dokladu, preto bez ostrekovača:** všetky ostatné, aj prestavané 753, 756, 736 a 752. Opis pultu 150 na atlaslokomotiv.net ostrekovač nespomína.
 - **Odhad hry:** sklo sa zašpiní naplno za 45 až 70 km podľa ročného obdobia, v skutočnosti to trvá dlhšie. Miesto tlačidla na pulte a dve trysky pod sklom sú odhad.
 - Kláves Shift + F je samostatná akcia `ostrek` v `src/klavesy.js`, hráč si ju môže zmeniť. Samotné F pri podržanom Shifte stierače nespustí.
+
+## Drobné chyby v kabínach, píšťala a náter Zelené listy (31. 12. 2026)
+- Skúška `tools/skusky/kabiny.mjs` prešla 67 vozidiel, 134 stanovíšť. Známe a ponechané: čísla stupňov za hlavicou kontroléra (110, 210, 720, 721, 749, 751, 752, 770, 771), kontrolér ich zakrýva aj v skutočnosti. Zápisník na 721 (stanovište 2) zakrýva pri pohľade dopredu bubon.
+- Tlačidlo píšťaly: `src/modely/rusne/pistala.js`, miesta `pistala-miesta.js`, nové vozidlo potrebuje riadok (miesto nájde `HLADAJ=pistala`). Poloha a tyrkysová farba sú odhad. Parné rušne, elektráreň, drezina a banský rušeň ho nemajú.
+- Rádio a zápisník sa nesmú klásť na nápisy, miesto nájde tá istá skúška.
+- Náter Zelené listy (`listy` v src/kresby.js): vlastná kresba podľa farieb a rozloženia skutočného rušňa 753 734, bez fotografie a značiek. Štvrtý údaj kresby môže obsahovať farby plôch, ktoré k nej patria (strecha, rám, `lem` čelných okien). Na radoch 750 až 757 je zelený rám okien, inde len strecha. Cena 3 500 / 1 400 € je rovnaká ako pri Štítoch.
