@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_AUTO_MS = 25000;
 const MYTN_TAXI    = array( 'zaklad' => 3, 'km' => 1.2 ); // nástupné a cena za kilometer v herných eurách; rovnaké čísla sú v src/auto.js
+const MYTN_AUTOZAM_HRAC = 2; // zamknutých áut jedného hráča
+const MYTN_AUTOZAM_DNI  = 7;
 
 /** Zapíše polohu auta zo spojenia, alebo ju zmaže, keď hráč vystúpil. */
 function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
@@ -63,6 +65,94 @@ function mytn_auto_poloha( $uid, $now ) {
 /** Cena taxíka medzi dvoma stanicami: po ceste je to asi o tretinu viac než vzdušnou čiarou. */
 function mytn_taxi_cena( $a, $b ) {
 	return (int) round( MYTN_TAXI['zaklad'] + MYTN_TAXI['km'] * 1.3 * mytn_vzd( $a[1] / 1e7, $a[2] / 1e7, $b[1] / 1e7, $b[2] / 1e7 ) );
+}
+
+/** Zamknuté autá hráča: zoznam v user meta mytn_autozam, po MYTN_AUTOZAM_DNI sa samy vrátia na parkovisko. */
+function mytn_autozam( $uid ) {
+	$now = (int) round( microtime( true ) * 1000 );
+	$L   = json_decode( (string) get_user_meta( $uid, 'mytn_autozam', true ), true );
+	return array_values( array_filter( is_array( $L ) ? $L : array(), fn( $q ) => is_array( $q ) && $q['do'] > $now ) );
+}
+
+function mytn_autozam_uloz( $uid, $L ) {
+	if ( $L ) {
+		update_user_meta( $uid, 'mytn_autozam', wp_slash( wp_json_encode( array_values( $L ), JSON_UNESCAPED_UNICODE ) ) );
+	} else {
+		delete_user_meta( $uid, 'mytn_autozam' );
+	}
+}
+
+/** Zamknuté autá ostatných hráčov do 3 km od miesta, aby ich hra nakreslila. */
+function mytn_autozam_okolie( $uid, $x, $y ) {
+	global $wpdb;
+	$now = (int) round( microtime( true ) * 1000 );
+	$o   = array();
+	foreach ( (array) $wpdb->get_results( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key = 'mytn_autozam' LIMIT 2000" ) as $r ) { // phpcs:ignore WordPress.DB
+		if ( (int) $r->user_id === (int) $uid ) {
+			continue;
+		}
+		foreach ( (array) json_decode( $r->meta_value, true ) as $q ) {
+			if ( is_array( $q ) && $q['do'] > $now && mytn_vzd( $q['x'], $q['y'], $x, $y ) < 3 && count( $o ) < 40 ) {
+				$o[] = array( 'meno' => mytn_meno( (int) $r->user_id ), 'hrac' => (int) $r->user_id ) + $q;
+			}
+		}
+	}
+	return $o;
+}
+
+/** Akcie autozamkni, autoodomkni (aj návrat na parkovisko) a autookolie. */
+function mytn_autozam_rest( $uid, $in, $now ) {
+	$zle = function ( $t, $s = 409 ) {
+		return new WP_Error( 'auto', $t, array( 'status' => $s ) );
+	};
+	$L   = mytn_autozam( $uid );
+	if ( 'autoodomkni' === $in['akcia'] ) {
+		$id = (string) ( $in['id'] ?? '' );
+		$N  = array_filter( $L, fn( $q ) => $q['id'] !== $id );
+		if ( count( $N ) === count( $L ) ) {
+			return $zle( 'Toto auto tam už nestojí.' );
+		}
+		mytn_autozam_uloz( $uid, $N );
+		return array( 'ok' => true, 'moje' => array_values( $N ) );
+	}
+	$x = $in['x'] ?? null;
+	$y = $in['y'] ?? null;
+	if ( ! is_numeric( $x ) || ! is_numeric( $y ) || $x < 16 || $x > 23 || $y < 47 || $y > 50 ) {
+		return $zle( 'Miesto sa nepodarilo prečítať, skús to znova.', 400 );
+	}
+	$x = (float) $x;
+	$y = (float) $y;
+	if ( 'autookolie' === $in['akcia'] ) {
+		return array( 'ok' => true, 'moje' => $L, 'ine' => mytn_autozam_okolie( $uid, $x, $y ) );
+	}
+	if ( count( $L ) >= MYTN_AUTOZAM_HRAC ) {
+		return $zle( 'Zamknuté môžeš mať najviac ' . MYTN_AUTOZAM_HRAC . ' autá. Najprv niektoré odomkni alebo vráť na parkovisko.' );
+	}
+	$s = -1;
+	$m = 0.6; // km od stanice; hra ponúka zamknutie do 300 m, auto v ceste sa potom môže odložiť o kúsok ďalej
+	foreach ( mytn_stanice_siet() as $i => $q ) {
+		$d = mytn_vzd( $q[1] / 1e7, $q[2] / 1e7, $x, $y );
+		if ( $d < $m ) {
+			$m = $d;
+			$s = $i;
+		}
+	}
+	if ( $s < 0 ) {
+		return $zle( 'Auto sa dá zamknúť len pri stanici.' );
+	}
+	$k = (int) ( $in['k'] ?? 5 );
+	$L[] = array(
+		'id' => substr( md5( $uid . '-' . $now . '-' . wp_rand() ), 0, 12 ),
+		'x'  => round( $x, 6 ),
+		'y'  => round( $y, 6 ),
+		'a'  => round( max( -7, min( 7, (float) ( is_numeric( $in['a'] ?? null ) ? $in['a'] : 0 ) ) ), 3 ),
+		'k'  => in_array( $k, array( 0, 1, 5, 6, 7 ), true ) ? $k : 5,
+		'c'  => max( 0, min( 0xffffff, (int) ( $in['c'] ?? 0 ) ) ),
+		'st' => $s,
+		'do' => $now + MYTN_AUTOZAM_DNI * DAY_IN_SECONDS * 1000,
+	);
+	mytn_autozam_uloz( $uid, $L );
+	return array( 'ok' => true, 'moje' => $L );
 }
 
 /** Akcie autovezmi (smie hráč šoférovať?) a taxi (zaplatí cestu taxíkom zo stanice z do stanice st). */
