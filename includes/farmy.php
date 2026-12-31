@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_FARMY = array(
 	'agat' => array( 'n' => 'Agátový dvor', 'st' => 'Zemianska Olča', 'lo' => 17.85344, 'la' => 47.80661, 'cena' => 60000, 'prijem' => 1000, 'hraci' => 1, 'cas' => 0, 'm' => array( 'hfarma1', 'hfarma2', 'hfarma3' ) ),
 	'topol' => array( 'n' => 'Topoľový majer', 'st' => 'Čata', 'lo' => 18.64685, 'la' => 47.95268, 'cena' => 90000, 'prijem' => 1500, 'hraci' => 2, 'cas' => 0, 'm' => array( 'hfarma4', 'hfarma5', 'hfarma6' ), 'pred' => array( 'hfarma5' => 'pecat', 'hfarma6' => 'pecat' ) ),
-	'cer' => array( 'n' => 'Cerový dvor', 'st' => 'Hajnáčka', 'lo' => 19.93, 'la' => 48.236, 'cena' => 120000, 'prijem' => 2000, 'hraci' => 2, 'cas' => array( 'hfarma7' => 45, 'hfarma8' => 80, 'hfarma9' => 155 ), 'm' => array( 'hfarma7', 'hfarma8', 'hfarma9' ), 'pred' => array( 'hfarma8' => 'vzorky', 'hfarma9' => 'stado' ) ),
+	'cer' => array( 'n' => 'Cerový dvor', 'st' => 'Hajnáčka', 'lo' => 19.93, 'la' => 48.236, 'cena' => 120000, 'prijem' => 2000, 'hraci' => 2, 'cas' => array( 'hfarma7' => 45, 'hfarma8' => 45, 'hfarma9' => 155 ), 'm' => array( 'hfarma7', 'hfarma8', 'hfarma9' ), 'pred' => array( 'hfarma8' => 'vzorky', 'hfarma9' => 'stado' ) ),
 );
 const MYTN_FAR_MISIE_VER = 2; // zvýšiť, keď do data/misie-farmy.json pribudnú misie
 
