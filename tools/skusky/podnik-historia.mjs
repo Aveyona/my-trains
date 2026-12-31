@@ -7,8 +7,8 @@ const { outputFiles: [o] } = await esbuild.build({ entryPoints: ['src/podnik-his
 for (const id of S) {
   const q = JSON.parse(fs.readFileSync(`data/podniky/${id}.json`, 'utf8')), zle = (t) => Z.push(`${id}: ${t}`); let pred = 0;
   for (const k of Object.keys(q)) if (!['historia', 'vlak', 'zdroje'].includes(k)) zle('neznáme pole ' + k);
-  for (const [r, t] of q.historia) { const n = +String(r).slice(0, 4); if (!/^\d{4}/.test(r) || n < pred || n > 2026) zle('rok ' + r); pred = n; if (!/[.!]$/.test(t) || t.length > 230) zle(`veta pri ${r}, ${t.length} znakov`); }
-  if (q.vlak && q.vlak.length > 320) zle('dlhý text o vlakoch'); if (!q.zdroje.length || q.zdroje.some(([n, u]) => !n || (u !== undefined && !/^https?:\/\//.test(u)))) zle('zdroje');
+  for (const [i, [r, t]] of q.historia.entries()) { const dnes = /^dnes$/i.test(r) && i === q.historia.length - 1, n = dnes ? 2026 : +String(r).slice(0, 4); if (!(dnes || /^\d{4}/.test(r)) || n < pred || n > 2026) zle('rok ' + r); pred = n; if (!/[.!]$/.test(t) || t.length > 230) zle(`veta pri ${r}, ${t.length} znakov`); }
+  if (q.vlak && q.vlak.length > 320) zle('dlhý text o vlakoch'); if ((!q.zdroje.length && q.historia.some(([r]) => !/^dnes$/i.test(r))) || q.zdroje.some(([n, u]) => !n || (u !== undefined && !/^https?:\/\//.test(u)))) zle('zdroje');
   if (/[–—]/.test(JSON.stringify([q.historia, q.vlak]))) zle('pomlčka');
   const h = historiaPodniku(id, (t) => t, 1); if (h.split('<li>').length - 1 !== q.historia.length || !h.includes('</summary>') || /undefined/.test(h)) zle('na karte chýba');
 }
