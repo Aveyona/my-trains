@@ -17,7 +17,7 @@ function otvory(g, L) { const R = []; for (const [s, w] of g.sort((p, q) => p[0]
 
 /** druh budovy: názov a vozne, ktoré sa v nej nakladajú a vykladajú; v depe sa opravuje */
 const KRYTE = ['GAG', 'GBQ', 'TAE', 'HBI', 'HIR', 'HEI', 'HAB', 'HBB'];
-export const DRUHY_HAL = { depo: { n: 'Depo' }, sklad: { n: 'Sklad', co: KRYTE, t: 'kryté vozne s paletami' }, prekladisko: { n: 'Prekladisko', co: [...KRYTE, 'SGS', 'SGM', 'SDG', 'SDC', 'SHI', 'SHB', 'RES', 'RIS', 'RIL', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, kontajnery, zvitky plechu, drevo a kovový šrot' }, vyroba: { n: 'Výrobná hala', co: [...KRYTE, 'SHI', 'SHB', 'RES', 'RIS', 'RIL', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, zvitky plechu, drevo a kovový šrot' } };
+export const DRUHY_HAL = { depo: { n: 'Depo' }, posuvna: { n: 'Posuvňa' }, sklad: { n: 'Sklad', co: KRYTE, t: 'kryté vozne s paletami' }, prekladisko: { n: 'Prekladisko', co: [...KRYTE, 'SGS', 'SGM', 'SDG', 'SDC', 'SHI', 'SHB', 'RES', 'RIS', 'RIL', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, kontajnery, zvitky plechu, drevo a kovový šrot' }, vyroba: { n: 'Výrobná hala', co: [...KRYTE, 'SHI', 'SHB', 'RES', 'RIS', 'RIL', 'SNP', 'SPS', 'LAD', 'EAN', 'EAD'], t: 'kryté vozne, zvitky plechu, drevo a kovový šrot' } };
 /** jedna hala; miery sa počítajú až z načítanej koľajovej siete, aby brány presne sedeli na koľaj */
 function depo(d, i) {
   const m = { nazov: DRUHY_HAL[d.t || 'depo'].n + ' ' + d.s, depo: i, hrany: d.e, stanica: d.s, druh: d.t || 'depo', p: d.p, os: [1, 0], podlazia: 1, dosah: 80, zem: -0.32, casti: [], stred: [0, 0], obrys: [[0, 0]], oblast: true, stropy: [] };
@@ -28,6 +28,7 @@ function depo(d, i) {
     let naj = 0, ux = 1, uz = 0; for (const q of K) for (let k = 1; k < q.length; k++) { const [a, b] = [q[k - 1], q[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 2) || 1; let s = 0; for (let t = 0; t <= n; t++) if (vnutri(P, a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n)) s += L / n; if (s > naj) { naj = s; ux = (b[0] - a[0]) / L; uz = (b[1] - a[1]) / L; } }
     const D = ([x, z]) => [x * ux + z * uz, -x * uz + z * ux]; let O = P.map(D); const T = K.map((q) => q.map(D)); let U = O.map((q) => q[0]), W = O.map((q) => q[1]), B = [Math.min(...U), Math.max(...U), Math.min(...W), Math.max(...W)], ar = 0; for (let k = 0; k < O.length; k++) { const a = O[k], b = O[(k + 1) % O.length]; ar += a[0] * b[1] - b[0] * a[1]; }
     const rov = Math.abs(ar) / 2 > (B[1] - B[0]) * (B[3] - B[2]) * 0.86 && B[3] - B[2] < 34; if (rov) O = [[B[0], B[2]], [B[1], B[2]], [B[1], B[3]], [B[0], B[3]]]; else if (ar < 0) O.reverse();
+    if (m.druh === 'posuvna') { Object.assign(m, { os: [ux, uz], obrys: O.map((q) => [...q]), plocha: B, pos: { O, B, T, most: T[Math.max(0, d.e.indexOf(d.m))], juh: ux < 0 ? -1 : 1 } }); return true; }
     // koľaj tesne pri rohu haly: roh sa posunie von, aby mal vlak voľný vjazd; stena, ktorá by zasahovala do vedľajšej koľaje popri hale, sa posunie dnu
     const smer = (j) => { const c = O[j], e = O[(j + 1) % O.length], l = Math.hypot(e[0] - c[0], e[1] - c[1]) || 1e-9; return [(e[0] - c[0]) / l, (e[1] - c[1]) / l, l]; }, lomi = (a, b) => Math.abs(a[0] * b[0] + a[1] * b[1]) < 0.64;
     const posun = (POS) => { if (!POS.some((q) => q[0] || q[1])) return; O = O.map((q, j) => [q[0] + POS[j][0], q[1] + POS[j][1]]); if (rov) { const stred = (f, n) => { const q = O.map((c) => c[n]).sort((a, b) => a - b); return f ? q[2] : q[1]; }, z = (n) => { const q = O.map((c) => c[n]), a = n ? B[2] : B[0], b = n ? B[3] : B[1]; return [q.some((v) => v < a - 0.01) ? Math.min(...q) : stred(0, n), q.some((v) => v > b + 0.01) ? Math.max(...q) : stred(1, n)]; }; B = [...z(0), ...z(1)]; O = [[B[0], B[2]], [B[1], B[2]], [B[1], B[3]], [B[0], B[3]]]; } };
@@ -42,7 +43,7 @@ function depo(d, i) {
     const R = G.map((g, j) => otvory(g, dl[j]));
     U = O.map((q) => q[0]); W = O.map((q) => q[1]); B = [Math.min(...U), Math.max(...U), Math.min(...W), Math.max(...W)]; const H = Math.max(6.7, Math.min(11, d.h > 5.5 ? d.h : 6.7)); Object.assign(m, { os: [ux, uz], obrys: O.map((q) => [...q]), plocha: B, stropy: [[...B, H - 0.6]], geo: { O, R, V, B, H, rov, i, vz: VZHLAD[d.p.join()] } }); return true;
   };
-  m.postav = (_, textMat) => postav(m, textMat); m.vnutri = (x, z) => !!m.geo && vnutri(m.geo.O, x, z); return m;
+  m.postav = (_, textMat) => (m.druh === 'posuvna' ? posuvna(m) : postav(m, textMat)); m.vnutri = (x, z) => !!m.geo && vnutri(m.geo.O, x, z); return m;
 }
 
 function postav(m, textMat) {
@@ -76,6 +77,24 @@ function postav(m, textMat) {
   }
   if (naj.s) { const w = Math.min(7, Math.max(3.4, naj.s * 0.95)), t = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.12), textMat(m.nazov.toUpperCase(), { bg: '#f3efe2', fg: '#1d2b3a', w: 1024, h: 123, frame: false })); t.position.set(naj.x, Math.min(H - 0.45, BH + 1.05), naj.z); t.rotation.y = naj.ry; G.add(t); }
   return { G, b, o: new Mur(1.1), t: new Mur(0.62), svetla };
+}
+
+/** Otvorená posuvňa bez strechy: betónová plocha v úrovni koľají, koľajnice, po ktorých sa most posúva, a most stojaci na koľaji d.m. Pôdorys a miesto mosta sú podľa leteckej snímky, podrobnosti mosta sú odhad. */
+function posuvna(m) {
+  const { O, B, most, juh } = m.pos, G = new THREE.Group(), b = new Builder(), HR = 0x7a4a36, TM = 0x33383b, ZL = 0xe0b020, KOL = 0x8a7a6c;
+  for (const t of THREE.ShapeUtils.triangulateShape(O.map((q) => new THREE.Vector2(q[0], q[1])), [])) { const [p, q, r] = t.map((k) => [O[k][0], -0.05, O[k][1]]); if ((q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]) > 0) b.tri(p, q, r, 0x8a867b); else b.tri(p, r, q, 0x8a867b); }
+  // betónový okraj a dilatačné škáry dosiek
+  O.forEach((c, j) => { const e = O[(j + 1) % O.length], L = Math.hypot(e[0] - c[0], e[1] - c[1]), ry = Math.atan2(-(e[1] - c[1]), e[0] - c[0]); b.box((c[0] + e[0]) / 2, -0.44, (c[1] + e[1]) / 2, L + 0.5, 0.82, 0.5, 0x77736a, ry); });
+  // os plochy pozdĺž jazdy mosta: dlhé strany sú tie kolmé na koľaje
+  const vr = (v) => { const X = []; O.forEach((c, j) => { const e = O[(j + 1) % O.length]; if ((c[1] > v) !== (e[1] > v)) X.push(c[0] + (e[0] - c[0]) * (v - c[1]) / (e[1] - c[1])); }); return [Math.min(...X), Math.max(...X)]; }, v0 = B[2] + 2.5, v1 = B[3] - 2.5, A = vr(v0), C = vr(v1), KR = [0.13, 0.38, 0.55, 0.65, 0.87];
+  const pas = (f, off, w, h, y, col) => { const p = [A[0] + (A[1] - A[0]) * f + off, v0], q = [C[0] + (C[1] - C[0]) * f + off, v1]; b.box((p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2, Math.hypot(q[0] - p[0], q[1] - p[1]), h, w, col, Math.atan2(-(q[1] - p[1]), q[0] - p[0])); };
+  for (const f of KR) { pas(f, 0, 0.42, 0.02, -0.045, 0x4b4a46); pas(f, 0, 0.07, 0.05, -0.045, KOL); } for (let v = v0 + 5; v < v1; v += 6) { const [x0, x1] = vr(v); b.box((x0 + x1) / 2, -0.052, v, x1 - x0 - 0.6, 0.02, 0.05, 0x6b675e); }
+  // most na koľaji: nízke nosníky vedľa vlaku, lávky a búdka obsluhy
+  let naj = null; for (let k = 1; k < most.length; k++) { const p = most[k - 1], q = most[k]; if (Math.min(p[0], q[0]) <= 0 && Math.max(p[0], q[0]) >= 0) naj = [p, q]; }
+  if (naj) { const [p, q] = naj, L0 = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = (q[0] - p[0]) / L0 * juh, z = (q[1] - p[1]) / L0 * juh, vs = p[1] + (q[1] - p[1]) * (0 - p[0]) / ((q[0] - p[0]) || 1), [x0, x1] = vr(vs), L = x1 - x0 - 0.8, X = (x0 + x1) / 2, ry = Math.atan2(-z, x), Z = vs + X * z / (x || 1), k = (s, y, o, l, h, w, c) => b.box(X + x * s - z * o, y, Z + z * s + x * o, l, h, w, c, ry), ty = (s, y0, y1, o, r, c) => b.rod([X + x * s - z * o, y0, Z + z * s + x * o], [X + x * s - z * o, y1, Z + z * s + x * o], r, c, 6);
+    k(0, -0.03, 0, L, 0.03, 4.4, 0x6a5a4e); for (const e of [-0.7525, 0.7525]) k(0, -0.015, e, L, 0.04, 0.07, KOL); for (const e of [-1, 1]) { k(0, 0.2, e * 2.3, L, 0.5, 0.24, HR); k(0, 0.46, e * 2.3, L, 0.04, 0.4, HR); k(0, 0.1, e * 3.15, L, 0.06, 1.35, 0x5d5148); for (let s = -L / 2 + 1; s < L / 2; s += 2) { k(s, 0.2, e * 2.47, 0.06, 0.46, 0.14, 0x63392a); ty(s, 0.1, 1.15, e * 3.78, 0.025, ZL); } for (const y of [0.65, 1.15]) b.rod([X - x * (L / 2 - 1) - z * e * 3.78, y, Z - z * (L / 2 - 1) + x * e * 3.78], [X + x * (L / 2 - 1) - z * e * 3.78, y, Z + z * (L / 2 - 1) + x * e * 3.78], 0.025, ZL, 5); for (const g of [-1, 1]) for (let i = 0; i < 4; i++) k(g * (L / 2 + 0.02), 0.2, e * 2.3 + (i - 1.5) * 0.1, 0.05, 0.5, 0.1, i % 2 ? 0x1c1c1c : ZL); }
+    k(1.2, 0.75, 4.75, 2.4, 1.3, 1.8, 0x8d9496); k(1.2, 1.8, 4.75, 2.3, 0.85, 1.7, 0x39505a); k(1.2, 2.3, 4.75, 2.7, 0.14, 2.1, TM); for (const g of [-1.1, 1.1]) for (const e of [-0.8, 0.8]) k(1.2 + g, 1.8, 4.75 + e, 0.12, 0.85, 0.12, 0x8d9496); k(-1.1, 0.45, 4.6, 1.4, 0.75, 1.1, 0x4d6470); k(0.2, 0.06, 4.6, 5, 0.1, 1.9, 0x5d5148); } // búdka a pohon na južnej strane
+  return { G, b, o: new Mur(1.1), t: new Mur(0.62), svetla: [] };
 }
 
 export const DEPA_STAVBY = DEPA.map(depo);

@@ -37,7 +37,8 @@ def dnu(O, x, y):
 SPOL = {}  # výška haly = stred medzi najnižším a najvyšším miestom jej koľají
 for i, d in enumerate(D):
     kx = 111320 * math.cos(math.radians(d['p'][1] / 1e7)) / 1e7; ky = 111200 / 1e7; O = [(a * kx, b * ky) for a, b in d['o']]; vn = [vysky(n)[k] for n in d['e'] for k, q in enumerate(body(n, *d['p'], kx, ky)[0]) if dnu(O, *q)]
-    if vn and (max(vn) - min(vn)) / 100 > PRAH: SPOL[i] = round((max(vn) + min(vn)) / 2)
+    if vn and (max(vn) - min(vn)) / 100 > (0.04 if d.get('t') == 'posuvna' else PRAH):  # otvorená posuvňa musí byť celkom rovná
+         SPOL[i] = round((max(vn) + min(vn)) / 2)
 if 4 in SPOL and 5 in SPOL: SPOL[4], SPOL[5] = 16905, 16855  # Bratislava hl. st.: haly na jednej stúpajúcej koľaji za sebou, zvolené tak, aby medzi nimi nebol prudký sklon
 zle = 0; zmenene = set()
 for i, d in enumerate(D):

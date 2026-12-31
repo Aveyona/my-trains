@@ -8,8 +8,8 @@ for f in glob.glob(R+'/assets/siet/*.json'):
     j=json.load(open(f))
     if isinstance(j,dict) and 'g' in j: EL|={j['g']+k for k,e in enumerate(j['e']) if e.get('el')}
 A=sys.argv[1:];HALY=[i for i,d in enumerate(D) if (any(a==str(i) or (not a.isdigit() and a in d['s']) for a in A) if A else set(d['e'])&EL)]
-JS="""async([i,foto])=>{const M=MYTNED,W=M.world,N=W.net,c=M.cam,m=[...W.predl].find(q=>q.depo===i);if(!m||!m.geo)return{zle:['hala sa nenačítala'],n:0};
-const {O,B}=m.geo,[ux,uz]=m.os,X=N.X(m.p[0]),Y=N.Z(m.p[1]),L=(x,z)=>[(x-X)*ux+(z-Y)*uz,-(x-X)*uz+(z-Y)*ux],V3=c.position.constructor,scena=W.scene;scena.updateMatrixWorld(true);const zle={};let n=0;
+JS="""async([i,foto])=>{const M=MYTNED,W=M.world,N=W.net,c=M.cam,m=[...W.predl].find(q=>q.depo===i);if(!m||!(m.geo||m.pos))return{zle:['hala sa nenačítala'],n:0};
+const {O,B}=m.geo||m.pos,[ux,uz]=m.os,X=N.X(m.p[0]),Y=N.Z(m.p[1]),L=(x,z)=>[(x-X)*ux+(z-Y)*uz,-(x-X)*uz+(z-Y)*ux],V3=c.position.constructor,scena=W.scene;scena.updateMatrixWorld(true);const zle={};let n=0;
 // Raycaster nie je vystavený: lúč sa skúša ručne proti trojuholníkom blízkych sietí
 const T=[],r0=Math.hypot(B[1]-B[0],B[3]-B[2])/2+48,cx=(B[0]+B[1])/2,cz=(B[2]+B[3])/2,CX=X+cx*ux-cz*uz,CZ=Y+cx*uz+cz*ux,v=new V3(),Mx=c.matrixWorld.constructor;
 const cesta=[];for(const e of m.hrany){const E=N.edges[e],p={};if(!E)continue;const k0=(N.links.get(e*2)||[]).length?0:3,k1=(N.links.get(e*2+1)||[]).length?0:3; /* zarážadlo na slepom konci nie je prekážka */ for(let s=k0;s<=E.len-k1;s+=1){N.at(e,s,p);const [u,w]=L(p.x,p.z);if(u<B[0]-40||u>B[1]+40||w<B[2]-40||w>B[3]+40)continue;cesta.push([e,p.x,N.y(e,s),p.z,p.tx,p.tz])}}
