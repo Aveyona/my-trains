@@ -707,13 +707,13 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
       }
       cam.position.copy(side.pos); const d = side.pos.distanceTo(center); side.fov = Math.max(14, Math.min(58, 1500 / Math.max(20, d))); cam.lookAt(center.x, center.y + 2.2, center.z);
     } else {
-      if (!S.run && mn && !mn.str.replace(/hrat|karta/, '')) look.oy += 0.0006; const y = S.yaw + look.oy, d = look.dist, P = (w, o) => [center.x - Math.sin(w) * Math.cos(o) * d, center.y + 2.0 + Math.sin(o) * d, center.z - Math.cos(w) * Math.cos(o) * d], free = (w, o) => { const p = P(w, o); return !land.hit(center.x, center.y + 3, center.z, p[0], p[1], p[2]); }, need = (w) => { let o = look.op; while (o < 1.35 && !free(w, o)) o += 0.06; return o; };
+      if (!S.run && mn && !mn.str.replace(/hrat|karta/, '')) look.oy += 0.0006; const y = S.yaw + look.oy, d = look.dist * (vMenu() && innerWidth < innerHeight ? Math.min(1.9, 0.55 + 0.55 * innerHeight / innerWidth) : 1) /* na výšku je obraz úzky, celý rušeň sa zmestí až z väčšej diaľky */, P = (w, o) => [center.x - Math.sin(w) * Math.cos(o) * d, center.y + 2.0 + Math.sin(o) * d, center.z - Math.cos(w) * Math.cos(o) * d], free = (w, o) => { const p = P(w, o); return !land.hit(center.x, center.y + 3, center.z, p[0], p[1], p[2]); }, need = (w) => { let o = look.op; while (o < 1.35 && !free(w, o)) o += 0.06; return o; };
       // budovy: kamera sa zdvihne ponad ne, s predstihom, aby to bolo plynulé
       const now = performance.now(), dt = Math.min(0.1, (now - (camT || now)) / 1000), want = Math.max(need(y), need(y + 0.16), need(y - 0.16)); camT = now; if (opE === null) opE = want; opE += (want - opE) * (1 - Math.exp(-dt * (want > opE ? 5 : 2))); if (!free(y, opE)) opE = Math.max(opE, need(y));
       const q = P(y, opE); cam.position.set(q[0], q[1], q[2]); cam.position.y = Math.max(cam.position.y, center.y + 0.6, land.y(cam.position.x, cam.position.z, -99) + 1.2); cam.lookAt(center.x, center.y + 2.0, center.z); if (S.run) kt.uprav(cam, center, P(y, look.op), SPEC.len / 2, dt);
     }
     if (kanon && kanon.on) kanon.kamera(cam); if (dominoM && S.run) dominoM.kamera(cam); if (pomocM && S.run) pomocM.kamera(cam, cabCam);
-    { const w = innerWidth, h = innerHeight, m = !menu.hidden && !S.run && !depo.otv; if (m) cam.setViewOffset(w, h, w > 900 ? -w * 0.13 : 0, w > 900 ? h * 0.13 : w < h ? h * 0.2 : 0, w, h); else if (cam.view && cam.view.enabled) cam.clearViewOffset(); }
+    { const w = innerWidth, h = innerHeight, m = vMenu(), mob = touch || w <= 900 || h <= 500; if (m) cam.setViewOffset(w, h, mob ? (h <= 500 ? -w * 0.12 : 0) : -w * 0.13, h * (mob ? (w < h ? 0.2 : h <= 500 ? 0.17 : 0.14) : 0.13), w, h); else if (cam.view && cam.view.enabled) cam.clearViewOffset(); }
     cam.updateProjectionMatrix();
   }
 
@@ -902,6 +902,8 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     { const t = drezM.hodina() ?? pumpM.hodina() ?? nocMisie() ?? nocnyV.hodina(); if (t !== tmaM) { tmaM = t; obloha(); } } if ((tO += dt) > 40) { tO = 0; if (vPretekoch() || S.sleduj === 'zaznam') obloha(); else if (real || sel.hour === 'teraz') setHour('teraz'); else obloha(); } if (S.ready && net.raw) pocasie.nacitaj(net.raw.lon + center.x / net.raw.kx, net.raw.lat - center.z / net.raw.ky, center.y + POC.uAlt.value); if (pocasie.update(dt, cam, center.y + POC.uAlt.value, !!(S.run && S.front && tunnel()))) obloha();
   }
 
+  /** hlavné menu so stojacim vlakom v pozadí */
+  const vMenu = () => !menu.hidden && !S.run && !depo.otv;
   function size() { const ok = S.okno3d, w = ok ? ok.w : innerWidth, h = ok ? ok.h : innerHeight; renderer.setPixelRatio(ok ? ok.pr : Math.min(devicePixelRatio, Q.pr) * scale); renderer.setSize(w, h, false); cam.aspect = cabCam.aspect = w / h; cam.updateProjectionMatrix(); cabCam.updateProjectionMatrix(); sizeMap(); }
   let scale = 1, rychle = 0, cakajO = 12, zvysene = -1e9; let ostr = store.get('ostrost', 'auto'); const zacScale = () => ({ stredna: 0.8, usporna: 0.6 })[ostr] || 1;
   /** tiene podľa voľby hráča; vypnú sa len vtedy, keď hra sama zníži grafiku na Mobil */
