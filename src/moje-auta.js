@@ -15,7 +15,7 @@ export class MojeAuta {
   nastav(L) { if (this.h.hrac) this.h.hrac.autazam = L; this.zoznam(); this.h.zmena(); }
   /** zo zoznamov servera urobí autá v krajine */
   zoznam() {
-    const { net } = this.h, je = new Set(); for (const q of [...this.moje, ...this.ine]) { je.add(q.id); if (!this.M.has(q.id)) this.M.set(q.id, { zam: q, moje: !q.hrac, k: q.k, c: q.c, x: net.X(q.x * 1e7), z: net.Z(q.y * 1e7), a: q.a, p: 0, r: 0, ro: 0, off: true, y: undefined }); }
+    const { net } = this.h; if (!net.raw) return; /* pred prvou stanicou krajina nemá počiatok, zoznam doplní kresli() */ const je = new Set(); for (const q of [...this.moje, ...this.ine]) { je.add(q.id); if (!this.M.has(q.id)) this.M.set(q.id, { zam: q, moje: !q.hrac, k: q.k, c: q.c, x: net.X(q.x * 1e7), z: net.Z(q.y * 1e7), a: q.a, p: 0, r: 0, ro: 0, off: true, y: undefined }); }
     for (const id of this.M.keys()) if (!je.has(id)) this.M.delete(id);
   }
   /** najbližšia stanica a vzdialenosť od nej */
