@@ -385,3 +385,4 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `web-pozvanka.mjs`: pozvánka v hlavnom menu a začiatok misie pre dvoch na webe, dva skúšobné účty (kúpi a predá 1 % stanice, na konci všetko zruší). Potom vždy `web-odist.mjs`.
 - `dvaja-online/misia-dvaja.py`: `NESTIHNE=n` druhý hráč neurobí n-tú úlohu (od 0), `VON=1` pri nej stojí vonku.
 - `medzistavy.py`: pridáva súbory novej verzie do starej po jednom podľa zoznamu poradia, po každom načíta hru a na konci skontroluje, či v zozname nič nechýba. Trvá niekoľko sekúnd, treba skúšobný WordPress a databázu.
+- `stanica-dlho.mjs`: 6 minút herného času v rušnej stanici so zapnutým zvukom ľudí, hľadá pád kroku hry; potom poštár pri priecestí (`MIN=0` len poštár, `POSTA=stanice`; keď v okolí poštár nie je, vo výpise je `posta: 0` a nič sa neoverilo). Asi 5 minút.
