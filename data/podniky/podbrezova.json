@@ -1,0 +1,17 @@
+{
+  "historia": [
+    ["1840", "Pri Hrone pod horou Brezová sa začali stavať železiarne."],
+    ["1853", "Hotová bola valcovňa na koľajnice, plech a tyčové železo."],
+    ["1854", "V júli sa začali valcovať železničné koľajnice. Vyrábali sa tu 30 rokov."],
+    ["1883", "Začali sa vyrábať zvárané rúry, prvé v Uhorsku."],
+    ["1884", "Výroba koľajníc sa skončila."],
+    ["1946", "Zo železiarní sa stal národný podnik."],
+    ["1968", "Začala sa stavať nová ťaháreň rúr."],
+    ["1993", "Začala pracovať elektrická pec na 60 ton ocele. Nahradila staré pece."]
+  ],
+  "vlak": "V roku 1855 odtiaľto vyšlo 2 374 ton koľajníc, prvá objednávka bola pre štátnu železnicu.",
+  "zdroje": [
+    ["Podbrezová, história", "https://www.podbrezova.sk/historia.html"],
+    ["150 rokov od výroby koľajníc", "http://historia.szm.sk/vedtech/hutnictvo/kolajnice.htm"]
+  ]
+}

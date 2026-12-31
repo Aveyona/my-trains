@@ -1,4 +1,4 @@
-// Domino a ľudia v Karčiho misiách: Domino sedí na zadnej plošine elektrárne, pumpuje naftu a pri úlohe vystúpi, obíde kolesá alebo naloží kanistre a vráti sa. Kto príde autom alebo na bicykli, je v src/avia.js.
+// Domino a ľudia v Karčiho misiách: Domino sedí na zadnej plošine elektrárne, pumpuje benzín a pri úlohe vystúpi, obíde kolesá alebo naloží kanistre a vráti sa. Kto príde autom alebo na bicykli, je v src/avia.js.
 // Keď hrá sám Karči, Domina vedie hra. Vo dvojici je Dominom druhý hráč: chodí vlastnou postavou z tretej osoby (src/domino-hrac.js) a vodič vidí, kde je a čo robí (poloha hr v stave dvojice; keď nepríde, vedie Domina hra podľa počtu hotových krokov).
 // Miesta sú v súradniciach elektrárne: x doprava, z dozadu; x vonkajších miest sa otočí na stranu, na ktorej je nástupište.
 import * as THREE from 'three';
@@ -56,7 +56,7 @@ export class Domino {
   /** h = { S, scene, ces, cam, land, loco(), cab(), rus(), on(), udal, spol(), karci(), mim(d) = vedie sledovaný vlak elektráreň?, peso(), chodza() = [dopredu, doprava], beh(), volno() = menu je zavreté, noc(), look, touch, klaves(), toast, zmena() = kurzor a klávesy podľa pohľadu } */
   constructor(h) { this.h = h; this.T = 0; this.L = []; this.kopa = null; this.d = null; this.vn = null; this.nast = 0; this.hrac = new HracDomino(this); }
   // ---------------------------------------------------------------- čo sa deje
-  /** stav misie: { key, i, p = hotové kroky, stoji, ja = Domino som ja, druhy = meno druhého hráča, prik = pumpuje sa nafta } alebo null */
+  /** stav misie: { key, i, p = hotové kroky, stoji, ja = Domino som ja, druhy = meno druhého hráča, prik = pumpuje sa benzín } alebo null */
   stav() {
     const { S } = this.h, on = this.h.on(), s = this.h.spol(), d = s && s.d && s.d.rola === 'domino' ? s.d : null, K = this.h.karci(); if (!on || !S.run || !S.online && !S.sleduj || this.h.rus() !== 'elektraren') return null;
     if (S.sleduj) { /* druhý hráč aj pozorovateľ */
