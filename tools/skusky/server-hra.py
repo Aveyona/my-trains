@@ -19,7 +19,7 @@ import socket
 with socket.socket() as _q:
     if _q.connect_ex(('127.0.0.1', PORT)) == 0: sys.exit(f'Port {PORT} drží starý server z prerušenej skúšky, podával by starú verziu. Najprv ho ukonči: pkill -f 127.0.0.1:{PORT}')
 srv = subprocess.Popen(['php', '-d', 'serialize_precision=100', '-S', f'127.0.0.1:{PORT}', '-t', str(WP)], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '14'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); time.sleep(1)
-php('mytn_profil_zaloz(2);mytn_na_ucet(2,5000000,"spravca","x");')
+php('mytn_profil_zaloz(2);mytn_na_ucet(2,95000000,"spravca","x");')
 php('$s=mytn_vycvik(2);$s["ok"]=time()*1000;update_user_meta(2,MYTN_VY_KURZY["r"][1],wp_slash(wp_json_encode($s)));')  # preukaz, bez neho server posun nedovolí
 if OBR: Path(OBR).mkdir(parents=True, exist_ok=True)
 try: k = subprocess.run(['node', str(TU / os.environ.get('SKUSKA', 'server-hra.mjs')), U, OBR], env={**os.environ, 'WPD': str(WP)}).returncode
