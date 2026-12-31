@@ -19,7 +19,7 @@ export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htat
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
-  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4|hhut[1-5]|hmen[1-4]|hmon[1-3]|hkrm[1-3])$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE); povolFanusikov(HLAVNE); povolHandlovu(HLAVNE); povolTaxikara(HLAVNE);
+  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4|hhut[1-5]|hmen[1-4]|hmon[1-3]|hkrm[1-3]|hkys[1-3])$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE); povolFanusikov(HLAVNE); povolHandlovu(HLAVNE); povolTaxikara(HLAVNE);
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
     if (ZRUSENE.has(k)) continue;
@@ -31,11 +31,11 @@ export function nastavMisie(cfg) {
 /** misia s príbehom nesmie uviaznuť v stúpaní: s 9 naloženými vozňami prejde aj 19 ‰ */
 const NAJ_VOZNOV = 9;
 /** so 60 % ťahu musí vlak do Štrby vyjsť aj so slabším elektrickým rušňom */
-const KRATSI = { hmen4: 6 };
+const KRATSI = { hkys1: 6, hmen4: 6 };
 /** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
 export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
-const FARMY = [['prázdne vozne na obilie', Array(8).fill('TDS')], ['pojazdná meniareň', Array(4).fill('GBQ')], ['železná ruda', Array(7).fill('FAN')], ['vápenec', ['FAC', 'FAC', 'FAN', 'FAC', 'FAC', 'FAN', 'FAC', 'FAC', 'FAN']], ['prázdne vozne', ['SHI', 'SHB', 'SHI', 'SHI', 'SHB', 'SHI', 'SHB', 'SHI', 'SHI']], ['ruda v kontajneroch', Array(9).fill('SGS')], ['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')], ['minerálna voda', Array(4).fill('KOZ')], ['banská lokomotíva', ['BLO', 'GBQ']], ['odliatok ryby', Array(2).fill('GBQ')], ['čerpadlá a náradie', Array(3).fill('GBQ')], ['trámy', Array(5).fill('SPS')], ['okolkované bankovky', Array(4).fill('GBQ')], ['staré mince', Array(8).fill('GBQ')]];
+const FARMY = [['prázdne vozne na obilie', Array(8).fill('TDS')], ['pojazdná meniareň', Array(4).fill('GBQ')], ['železná ruda', Array(7).fill('FAN')], ['vápenec', ['FAC', 'FAC', 'FAN', 'FAC', 'FAC', 'FAN', 'FAC', 'FAC', 'FAN']], ['prázdne vozne', ['SHI', 'SHB', 'SHI', 'SHI', 'SHB', 'SHI', 'SHB', 'SHI', 'SHI']], ['ruda v kontajneroch', Array(9).fill('SGS')], ['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')], ['minerálna voda', Array(4).fill('KOZ')], ['banská lokomotíva', ['BLO', 'GBQ']], ['odliatok ryby', Array(2).fill('GBQ')], ['čerpadlá a náradie', Array(3).fill('GBQ')], ['trámy', Array(5).fill('SPS')], ['okolkované bankovky', Array(4).fill('GBQ')], ['staré mince', Array(8).fill('GBQ')], ['mostný nosník', ['NOK', 'NOS', 'NOK']]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
 export const POZICANE = new Set(['elektraren', 'drezina', '3202', 'u37', 't47']);
 /** pancierový vlak ide v misii vždy celý, aj požičaný */
