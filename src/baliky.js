@@ -140,7 +140,7 @@ export class Baliky {
   // --- povrch zeme
   /** Nový štvorec čaká v rade. Kým karta pripravuje programy, do balíka sa nič neposiela: prehliadač by pri obrázku čakal, kým karta skončí, aj niekoľko sekúnd. Dovtedy sa štvorec kreslí samostatne. */
   pridajZem(c) { this.rad.add(c); }
-  zRadu(lim) { if (!this.rad.size || nehotove(this.renderer)) return; const t0 = performance.now(); for (const c of this.rad) { this.rad.delete(c); if (this.land.ch.get(c.cx + ',' + c.cz) === c) this.vlozZem(c); if (performance.now() - t0 > lim) return; } }
+  zRadu(lim, naj = 1e9) { if (!this.rad.size || nehotove(this.renderer)) return; const t0 = performance.now(); for (const c of this.rad) { this.rad.delete(c); if (this.land.ch.get(c.cx + ',' + c.cz) === c) this.vlozZem(c); if (--naj <= 0 || performance.now() - t0 > lim) return; } }
   vlozZem(c) {
     if (c.tun || c.osm || this.Z.has(c)) return; const a = c.mat.map.image, b = c.mat.userData.mask.value.image, g = c.geo, nv = g.attributes.position.count, ix = g.index.array, G = c.G.position, S = a.width; if (!S || b.width !== S >> 1) return; if (!g.boundingSphere) g.computeBoundingSphere();
     const u = { position: g.attributes.position.array, normal: g.attributes.normal.array, uv: g.attributes.uv.array, vr: 0 }; let k = null, s; for (s of this.S) { if (s.S !== S || !s.V.length) continue; u.vr = s.V[s.V.length - 1]; if ((k = s.z.pridaj(u, nv, ix, G.x - s.z.X, 0, G.z - s.z.Z, g.boundingSphere))) break; }
