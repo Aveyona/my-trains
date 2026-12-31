@@ -60,7 +60,7 @@ export class StretnutieHracov {
   /** údaj pre druhého hráča: [s kým, poradie, kto ustúpi, koľaj hráča s nižším číslom, koľaj druhého, chce odísť] */
   von() { const g = this.chce() ? 1 : 0, z = this.z; return z ? [z.s, z.n, z.u, z.t1, z.t2, g] : g ? null : [0, 0, 0, 0, 0, 0]; }
   /** ide, alebo už má čas odchodu */
-  chce() { const { S, online: o } = this.h, c = o.cp, p = c && c.body[c.i - 1]; if (o.h.spol && o.h.spol.pomocCaka) return false; /* vlak čaká na pomocníka pri výhybke */ return !(p && !p.povol && S.stopped === p.st && Date.now() < p.od); }
+  chce() { const { S, online: o } = this.h, c = o.cp, p = c && c.body[c.i - 1]; if (o.h && o.h.spol && o.h.spol.pomocCaka) return false; /* vlak čaká na pomocníka pri výhybke */ return !(p && !p.povol && S.stopped === p.st && Date.now() < p.od); }
   bezi() { const { S, net, online: o, ai } = this.h; return S.run && !S.sleduj && !S.havaria && !S.cest && !S.start && o.rezim === 'online' && !(o.cp && o.cp.zav) && !ai.volno && !net.podz && !this.h.vynechaj(); }
   krok(now) {
     if (now - this.t < 700) return; const dt = Math.min(5, (now - this.t) / 1000); this.t = now; if (!this.bezi()) { if (this.s || this.rada) this.reset(); return; }
