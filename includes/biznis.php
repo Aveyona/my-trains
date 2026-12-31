@@ -75,10 +75,10 @@ function mytn_biznis( $uid ) {
 		$M[] = array( 'k' => $k, 'n' => $n, 'kde' => $kde, 'ks' => $ks, 'plat' => $plat, 'zar' => $zar, 'cas' => $cas, 'den' => (int) round( $den ), 'predaj' => $predaj, 'vrati' => $zar >= $plat ? 0 : ( $den > 0 ? (int) ceil( ( $plat - $zar ) / $den ) : null ) );
 	};
 	$ph  = "{$wpdb->prefix}mytn_pohyby";
-	$r   = mytn_poz_moje( $uid );
-	if ( $r ) {
+	$zd  = mytn_poz_vsetky_moje( $uid ) ? mytn_vlast_zarobky( $uid ) : array();
+	foreach ( mytn_poz_vsetky_moje( $uid ) as $r ) {
 		$o = mytn_poz_objekty( $r );
-		$z = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(suma) FROM $ph WHERE user_id = %d AND druh = 'depo' AND raz LIKE %s AND cas >= %d", $uid, 'depo-%', (int) $r->cas * 1000 ) ); // phpcs:ignore WordPress.DB
+		$z = $zd[ (int) $r->id ]['spolu'] ?? 0;
 		$daj( 'depo', $r->nazov, $r->poz, count( $o ), (int) $r->plat + (int) array_sum( array_column( $o, 'c' ) ), $z, (int) $r->cas, mytn_poz_vykup( $r ), true ); // z pozemkov sa nezarába
 	}
 	$v = array_column( mytn_pod_stav( $uid )['ja'], 'vykup', 'n' );

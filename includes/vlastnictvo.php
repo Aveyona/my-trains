@@ -92,9 +92,6 @@ function mytn_vlast_plan( $r, $in ) {
 			if ( ! get_userdata( $in['komu'] ) || (int) $r->user_id === $in['komu'] ) {
 				return $zle( 'Vyber hráča, ktorý depo dostane.' );
 			}
-			if ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mytn_poz_tab() . ' WHERE user_id = %d AND druh = %s', $in['komu'], $r->druh ) ) ) { // phpcs:ignore WordPress.DB
-				return $zle( mytn_meno( $in['komu'] ) . ' už depo má. Každý hráč môže mať jedno.' );
-			}
 			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v Mojom biznise.' ) + $o;
 		case 'odober':
 			return array( 'od' => 'Správca ti odobral depo ' . $depo . '.' . $v ) + $o;
@@ -177,14 +174,15 @@ function mytn_vlast_urob( $id, $rev, $eur, $in, $kto ) {
 	return MYTN_VLAST_CO[ $p['co'] ] . '. ' . ( $eur ? 'Na účet sa vrátilo ' . mytn_rv_eur( $eur ) . '. ' : '' ) . ( get_userdata( $uid ) || $komu ? 'Hráč dostal v hre správu.' : '' );
 }
 
-/** Koľko depá zarobili svojmu terajšiemu majiteľovi: číslo depa => { spolu, d30 }. Rátajú sa len denné príjmy od kúpy alebo posledného prevodu. */
-function mytn_vlast_zarobky() {
+/** Koľko depá zarobili svojmu terajšiemu majiteľovi (len hráčovi $uid, 0 = všetkým): číslo depa => { spolu, d30 }. Rátajú sa len denné príjmy od kúpy alebo posledného prevodu.
+ * Kľúč pohybu sa končí kódom pozemku, staršie sa končia dňom a sú z čias, keď mal hráč len jeden pozemok. */
+function mytn_vlast_zarobky( $uid = 0 ) {
 	global $wpdb;
 	$o = array();
 	$l = mytn_vlast_tab();
-	$q = "SELECT p.id, SUM(q.suma) spolu, SUM(CASE WHEN q.cas >= %d THEN q.suma ELSE 0 END) d30 FROM " . mytn_poz_tab() . " p JOIN {$wpdb->prefix}mytn_pohyby q ON q.user_id = p.user_id AND q.druh = 'depo' AND q.raz LIKE %s
-		WHERE q.cas >= p.cas * 1000 AND q.cas >= COALESCE((SELECT MAX(z.cas) FROM $l z WHERE z.typ = 'depo' AND z.vec = p.id AND z.co = 'prevod'), 0) GROUP BY p.id";
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( $q, mytn_rv_teraz() - 30 * 86400000, 'depo-%' ) ) as $r ) { // phpcs:ignore WordPress.DB
+	$q = "SELECT p.id, SUM(q.suma) spolu, SUM(CASE WHEN q.cas >= %d THEN q.suma ELSE 0 END) d30 FROM " . mytn_poz_tab() . " p JOIN {$wpdb->prefix}mytn_pohyby q ON q.user_id = p.user_id AND q.druh = 'depo' AND q.raz LIKE %s AND ( q.raz LIKE CONCAT(%s, p.poz) OR q.raz LIKE %s )
+		WHERE " . ( $uid ? 'p.user_id = ' . (int) $uid . ' AND ' : '' ) . "q.cas >= p.cas * 1000 AND q.cas >= COALESCE((SELECT MAX(z.cas) FROM $l z WHERE z.typ = 'depo' AND z.vec = p.id AND z.co = 'prevod'), 0) GROUP BY p.id";
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( $q, mytn_rv_teraz() - 30 * 86400000, 'depo-%', '%-', 'depo-%-20__-__-__' ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$o[ (int) $r->id ] = array( 'spolu' => (int) $r->spolu, 'd30' => (int) $r->d30 );
 	}
 	return $o;

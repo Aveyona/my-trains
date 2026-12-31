@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: vlastné depá hráčov. Hráč si kúpi pozemok pri skutočnom depe (assets/pozemky.json), stavia naň objekty (data/depo-objekty.json) a vystavuje vlastné vozidlá.
- * Tabuľka mytn_pozemky má na pozemok najviac jeden riadok a na hráča najviac jeden z každého druhu stavby (zatiaľ len depo), stĺpec data je zoznam objektov { i, t, x, z, r, c, k, v }: číslo, druh, miesto v metroch od stredu pozemku,
+ * Tabuľka mytn_pozemky má na pozemok najviac jeden riadok a hráč ich môže mať, koľko chce, stĺpec data je zoznam objektov { i, t, x, z, r, c, k, v }: číslo, druh, miesto v metroch od stredu pozemku,
  * otočenie v stupňoch, zaplatená cena, čas stavby v sekundách a kódy vystavených vozidiel. Peniaze, miesto aj cenu vždy overuje server, hra (src/moje-depo.js) robí tie isté kontroly len pre hráča vopred.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,6 +18,9 @@ function mytn_pozemky_install() {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	$t = mytn_poz_tab();
 	$c = $wpdb->get_charset_collate();
+	if ( $wpdb->get_results( "SHOW INDEX FROM $t WHERE Key_name = 'hrac'" ) ) { // phpcs:ignore WordPress.DB
+		$wpdb->query( "ALTER TABLE $t DROP INDEX hrac" ); // phpcs:ignore WordPress.DB -- do 1.0.4 mohol mať hráč len jeden pozemok, dbDelta kľúče neodstraňuje
+	}
 	dbDelta( "CREATE TABLE $t (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   poz varchar(8) NOT NULL,
@@ -32,7 +35,7 @@ function mytn_pozemky_install() {
   cas bigint(20) NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY poz (poz),
-  UNIQUE KEY hrac (user_id,druh)
+  KEY majitel (user_id)
 ) $c;" );
 }
 
@@ -57,13 +60,19 @@ function mytn_poz_miesta() {
 
 /** Ceny, výhody a vypínače; správca ich mení na stránke Stavby hráčov. */
 function mytn_poz_nast() {
-	$zaklad = array( 'stavat' => 1, 'vidiet' => 1, 'ceny' => array(), 'hala' => 60, 'sklad' => 10, 'vykup' => 70, 'spolu' => 15, 'c' => array(), 'bez' => array() );
+	$zaklad = array( 'stavat' => 1, 'vidiet' => 1, 'ceny' => array(), 'hala' => 60, 'sklad' => 10, 'vykup' => 70, 'stavieb' => 40, 'pct' => 100, 'c' => array(), 'bez' => array() );
 	$o      = get_option( 'mytn_pozemky_nast', array() );
+	if ( is_array( $o ) && ! isset( $o['pct'] ) ) {
+		unset( $o['ceny'] ); // ceny uložené pred zdražením pozemkov 31. 12. 2026
+	}
 	$o      = array_merge( $zaklad, is_array( $o ) ? array_intersect_key( $o, $zaklad ) : array() );
 	foreach ( mytn_poz_druhy() as $k => $d ) {
 		$o['c'][ $k ] = isset( $o['c'][ $k ] ) ? (int) $o['c'][ $k ] : (int) $d['c'];
 	}
 	foreach ( mytn_poz_miesta() as $m ) {
+		if ( ! empty( $m['nv'] ) ) {
+			continue; // nové pozemky majú cenu v údajoch a mení ich spoločné percento
+		}
 		$o['ceny'][ $m['m'] ] = (int) ( $o['ceny'][ $m['m'] ] ?? $m['cena'] );
 	}
 	return $o;
@@ -71,7 +80,9 @@ function mytn_poz_nast() {
 
 /** Cena pozemku podľa miesta, starý pozemok bez prípojky má cenu svojho mesta. */
 function mytn_poz_cena( $poz ) {
-	return (int) ( mytn_poz_nast()['ceny'][ mytn_poz_miesta()[ $poz ]['m'] ?? '' ] ?? 0 );
+	$m = mytn_poz_miesta()[ $poz ] ?? null;
+	$n = mytn_poz_nast();
+	return ! $m ? 0 : ( ! empty( $m['nv'] ) ? (int) round( $m['cena'] * $n['pct'] / 100 ) : (int) ( $n['ceny'][ $m['m'] ] ?? 0 ) );
 }
 
 /** Dá sa pozemok kúpiť? Staré pozemky bez prípojky (star) sa už nepredávajú. */
@@ -80,26 +91,37 @@ function mytn_poz_vponuke( $poz ) {
 	return $m && empty( $m['star'] ) && ! in_array( $m['m'], mytn_poz_nast()['bez'], true );
 }
 
-/** Os prípojky je 14 m od stredu pozemku smerom k trati (rovnako v src/depo-pravidla.js). */
-const MYTN_POZ_OS = 14;
+/** Os prípojky: metre od stredu pozemku smerom k trati (rovnako v src/depo-pravidla.js). */
+function mytn_poz_os( $m ) {
+	return (int) ( $m['os'] ?? 14 );
+}
+
+/** Najviac stavieb na pozemku podľa veľkosti: m malý, s stredný, v veľký. */
+function mytn_poz_strop( $m, $n ) {
+	return (int) round( $n['stavieb'] * array( 'm' => 1, 's' => 1.5, 'v' => 2 )[ $m['v'] ?? 'm' ] );
+}
+
+const MYTN_POZ_AUTA   = 8; // autá na parkovisko, zoznam AUTA je v src/depo-pravidla.js
+const MYTN_POZ_MOTIVY = 8; // hotové motívy billboardov, zoznam je v src/billboard.js
 
 /** Koľko metrov vedie prípojka vnútri pozemku: až do haly na jej osi, inak pred prvú prekážku. 0 = pozemok bez prípojky alebo ešte bez haly. */
 function mytn_poz_kolaj( $O, $m ) {
 	if ( empty( $m['od'] ) || ! in_array( 'hala', array_column( $O, 't' ), true ) ) {
 		return 0;
 	}
-	$l = $m['w'] - 2;
+	$l  = $m['w'] - 2;
+	$os = mytn_poz_os( $m );
 	foreach ( $O as $o ) {
-		if ( in_array( $o['t'], array( 'plot', 'plocha' ), true ) ) {
-			continue;
+		if ( 'plot' === $o['t'] || 'tocna' === $o['t'] || ! empty( mytn_poz_druhy()[ $o['t'] ]['zem'] ) ) {
+			continue; // cez točňu koľaj pokračuje
 		}
 		$q = mytn_poz_rohy( $o );
 		$z = array_column( $q, 1 );
 		$x = array_map( fn( $b ) => $m['sm'] > 0 ? $b[0] + $m['w'] / 2 : $m['w'] / 2 - $b[0], $q );
-		if ( min( $z ) >= MYTN_POZ_OS + 2.2 || max( $z ) <= MYTN_POZ_OS - 2.2 ) {
+		if ( min( $z ) >= $os + 2.2 || max( $z ) <= $os - 2.2 ) {
 			continue;
 		}
-		$l = min( $l, 'hala' === $o['t'] && 0 === (int) $o['r'] % 180 && abs( $o['z'] - MYTN_POZ_OS ) < 0.3 ? max( $x ) - 2.5 : min( $x ) - 2 );
+		$l = min( $l, 'hala' === $o['t'] && 0 === (int) $o['r'] % 180 && abs( $o['z'] - $os ) < 0.3 ? max( $x ) - 2.5 : min( $x ) - 2 );
 	}
 	return round( max( 2, $l ), 1 );
 }
@@ -112,7 +134,7 @@ function mytn_poz_zarovnaj( $O, $m ) {
 	}
 	for ( $x = 24.0; $x <= $m['w'] - 13; $x += 0.5 ) {
 		$P       = $O;
-		$P[ $i ] = array_merge( $O[ $i ], array( 'x' => $m['sm'] > 0 ? $x - $m['w'] / 2 : $m['w'] / 2 - $x, 'z' => MYTN_POZ_OS, 'r' => 0 ) );
+		$P[ $i ] = array_merge( $O[ $i ], array( 'x' => $m['sm'] > 0 ? $x - $m['w'] / 2 : $m['w'] / 2 - $x, 'z' => mytn_poz_os( $m ), 'r' => 0 ) );
 		if ( '' === mytn_poz_zle( $P, $m, mytn_poz_nast() ) && abs( mytn_poz_kolaj( $P, $m ) - $x - 10.5 ) < 0.2 ) {
 			return $P;
 		}
@@ -120,23 +142,33 @@ function mytn_poz_zarovnaj( $O, $m ) {
 	return $O;
 }
 
-/** Prípojky všetkých diep s halou pre hru: kód pozemku => metre vnútri pozemku. */
+/** Prípojky všetkých diep s halou pre hru: kód pozemku => metre vnútri pozemku, s točňou [ metre, 1 ]. */
 function mytn_poz_pripojky() {
 	global $wpdb;
 	$o = array();
 	foreach ( mytn_poz_nast()['vidiet'] ? (array) $wpdb->get_results( 'SELECT poz, data FROM ' . mytn_poz_tab() . " WHERE skry = 0 AND data LIKE '%hala%'" ) : array() as $r ) { // phpcs:ignore WordPress.DB
 		$l = mytn_poz_kolaj( mytn_poz_objekty( $r ), mytn_poz_miesta()[ $r->poz ] ?? array() );
 		if ( $l ) {
-			$o[ $r->poz ] = $l;
+			$o[ $r->poz ] = mytn_poz_ma( $r, 'tocna' ) ? array( $l, 1 ) : $l;
 		}
 	}
 	return (object) $o;
 }
 
-/** Depo hráča alebo null. */
-function mytn_poz_moje( $uid ) {
+/** Všetky pozemky hráča od najstaršieho. */
+function mytn_poz_vsetky_moje( $uid ) {
 	global $wpdb;
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mytn_poz_tab() . " WHERE user_id = %d AND druh = 'depo'", $uid ) ); // phpcs:ignore WordPress.DB
+	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mytn_poz_tab() . " WHERE user_id = %d AND druh = 'depo' ORDER BY id", $uid ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Pozemok hráča s kódom $poz, bez kódu jeho prvý; null = taký nemá. */
+function mytn_poz_moje( $uid, $poz = '' ) {
+	foreach ( mytn_poz_vsetky_moje( $uid ) as $r ) {
+		if ( '' === $poz || $r->poz === $poz ) {
+			return $r;
+		}
+	}
+	return null;
 }
 
 function mytn_poz_objekty( $r ) {
@@ -152,8 +184,10 @@ function mytn_poz_ma( $r, $druh ) {
 /** Má hráč pri svojom depe bunker, ktorý odomyká vojenské misie? Vo dvojici stačí bunker jedného, partner je id druhého hráča. */
 function mytn_bunker_ma( $uid, $partner = 0 ) {
 	foreach ( array_filter( array( (int) $uid, (int) $partner ), fn( $u ) => $u > 0 ) as $u ) {
-		if ( mytn_poz_ma( mytn_poz_moje( $u ), 'bunker' ) ) {
-			return true;
+		foreach ( mytn_poz_vsetky_moje( $u ) as $r ) {
+			if ( mytn_poz_ma( $r, 'bunker' ) ) {
+				return true;
+			}
 		}
 	}
 	return false;
@@ -167,11 +201,12 @@ function mytn_poz_opravy( $uid, $znova = false ) {
 	}
 	if ( ! isset( $p[ $uid ] ) ) {
 		$k = 1;
-		$r = $uid ? mytn_poz_moje( $uid ) : null;
-		if ( $r ) {
+		$R = $uid ? mytn_poz_vsetky_moje( $uid ) : array();
+		if ( $R ) { // ďalšia hala ani ďalší sklad na inom pozemku zľavu nezvýšia
 			$n  = mytn_poz_nast();
-			$k *= mytn_poz_ma( $r, 'hala' ) ? 1 - $n['hala'] / 100 : 1;
-			$k *= mytn_poz_ma( $r, 'sklad' ) ? 1 - $n['sklad'] / 100 : 1;
+			$ma = fn( $t ) => (bool) array_filter( $R, fn( $r ) => mytn_poz_ma( $r, $t ) );
+			$k *= $ma( 'hala' ) ? 1 - $n['hala'] / 100 : 1;
+			$k *= $ma( 'sklad' ) ? 1 - $n['sklad'] / 100 : 1;
 		}
 		$p[ $uid ] = $k;
 	}
@@ -212,8 +247,9 @@ function mytn_poz_kryje( $A, $B ) {
 /** Prečo sa takto postaviť nedá, '' = dá sa. */
 function mytn_poz_zle( $O, $m, $n ) {
 	$D = mytn_poz_druhy();
-	if ( count( $O ) > $n['spolu'] ) {
-		return 'Na tento pozemok sa zmestí najviac ' . $n['spolu'] . ' objektov.';
+	$S = mytn_poz_strop( $m, $n );
+	if ( count( $O ) > $S ) {
+		return 'Na tento pozemok sa zmestí najviac ' . $S . ' stavieb.';
 	}
 	foreach ( array_count_values( array_column( $O, 't' ) ) as $k => $p ) {
 		if ( $p > $D[ $k ]['max'] ) {
@@ -221,18 +257,38 @@ function mytn_poz_zle( $O, $m, $n ) {
 		}
 	}
 	$R = array();
+	$V = array( 'm' => 0, 's' => 1, 'v' => 2 );
 	foreach ( $O as $o ) {
-		if ( 'plot' === $o['t'] ) {
+		$d = $D[ $o['t'] ];
+		if ( $V[ $d['mv'] ?? 'm' ] > $V[ $m['v'] ?? 'm' ] ) {
+			return $d['n'] . ' sa zmestí len na ' . ( 'v' === $d['mv'] ? 'veľký pozemok.' : 'stredný a veľký pozemok.' );
+		}
+		if ( 'prijazd' === $o['t'] && empty( $m['pr'] ) ) {
+			return 'K tomuto pozemku sa cesta priviesť nedá, v okolí nie je vhodná.';
+		}
+		if ( 'plot' === $o['t'] || 'prijazd' === $o['t'] ) { // patria celému pozemku
 			continue;
+		}
+		if ( 'tocna' === $o['t'] ) { // pevné miesto na osi prípojky, 14 metrov za vjazdom (rovnako TOC_X v src/depo-pravidla.js)
+			if ( empty( $m['od'] ) ) {
+				return 'Točňu možno postaviť len na pozemku s koľajou z trate.';
+			}
+			$x = $m['sm'] > 0 ? 14 - $m['w'] / 2 : $m['w'] / 2 - 14;
+			if ( abs( $x - $o['x'] ) > 0.01 || abs( mytn_poz_os( $m ) - $o['z'] ) > 0.01 || (int) $o['r'] ) {
+				return 'Točňa môže stáť len na koľaji hneď za vjazdom.';
+			}
 		}
 		$q = mytn_poz_rohy( $o );
 		foreach ( $q as $b ) {
 			if ( abs( $b[0] ) > $m['w'] / 2 + 0.01 || abs( $b[1] ) > $m['h'] / 2 + 0.01 ) {
 				return $D[ $o['t'] ]['n'] . ' je mimo pozemku.';
 			}
+			if ( $d['h'] > 10 && empty( $d['pas'] ) && $b[1] > $m['h'] / 2 - 12 ) { // výhľad na návestidlá a priecestia
+				return $d['n'] . ' je príliš blízko pri trati, vysoké stavby stoja aspoň 12 metrov od nej.';
+			}
 		}
 		foreach ( $R as $s ) {
-			if ( ( 'plocha' === $s[0] ) === ( 'plocha' === $o['t'] ) && mytn_poz_kryje( $q, $s[1] ) ) {
+			if ( empty( $D[ $s[0] ]['zem'] ) === empty( $d['zem'] ) && mytn_poz_kryje( $q, $s[1] ) ) {
 				return $D[ $o['t'] ]['n'] . ' a ' . $D[ $s[0] ]['n'] . ' stoja cez seba.';
 			}
 		}
@@ -262,7 +318,7 @@ function mytn_poz_vsetky() {
 	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_poz_tab() . ' WHERE skry = 0 ORDER BY id' ) as $r ) { // phpcs:ignore WordPress.DB
 		$O   = mytn_poz_objekty( $r );
 		$mam = mytn_poz_vozidla( (int) $r->user_id, array_merge( array(), ...array_column( $O, 'v' ) ) );
-		$o[] = array( 'p' => $r->poz, 'n' => $r->nazov, 'm' => mytn_poz_meno( (int) $r->user_id ), 'o' => array_map( fn( $q ) => array( $q['t'], $q['x'], $q['z'], $q['r'], array_values( array_intersect( $q['v'] ?? array(), $mam ) ) ), $O ), 'k' => mytn_poz_kolaj( $O, mytn_poz_miesta()[ $r->poz ] ?? array() ) );
+		$o[] = array( 'p' => $r->poz, 'n' => $r->nazov, 'm' => mytn_poz_meno( (int) $r->user_id ), 'o' => array_map( fn( $q ) => array_merge( array( $q['t'], $q['x'], $q['z'], $q['r'], array_values( array_intersect( $q['v'] ?? array(), $mam ) ) ), isset( $q['b'] ) ? array( $q['b'] ) : array() ), $O ), 'k' => mytn_poz_kolaj( $O, mytn_poz_miesta()[ $r->poz ] ?? array() ) );
 	}
 	return $o;
 }
@@ -284,11 +340,12 @@ function mytn_poz_zamknute( $uid ) {
 	return array_keys( array_filter( mytn_poz_druhy(), fn( $d ) => ! empty( $d['rusen'] ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d AND rusen = 1 AND typ = %s LIMIT 1", $uid, $d['rusen'] ) ) ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Stav obrazovky Môj biznis. */
-function mytn_poz_stav( $uid ) {
+/** Stav obrazovky Môj biznis; $poz = pozemok, na ktorom hráč práve stavia. */
+function mytn_poz_stav( $uid, $poz = '' ) {
 	global $wpdb;
+	$M = array_map( fn( $r ) => array( 'poz' => $r->poz, 'nazov' => $r->nazov, 'n' => count( mytn_poz_objekty( $r ) ) ), mytn_poz_vsetky_moje( $uid ) );
 	$R = (array) $wpdb->get_results( 'SELECT poz, user_id FROM ' . mytn_poz_tab() ); // phpcs:ignore WordPress.DB
-	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid ) ), 'obs' => array_column( $R, 'poz' ), 'maj' => (object) array_map( fn( $u ) => mytn_poz_meno( (int) $u ), array_column( $R, 'user_id', 'poz' ) ), 'nast' => mytn_poz_nast(), 'zamok' => mytn_poz_zamknute( $uid ) ); // phpcs:ignore WordPress.DB
+	return array( 'ja' => mytn_poz_von( mytn_poz_moje( $uid, $poz ) ?? mytn_poz_moje( $uid ) ), 'moje' => $M, 'obs' => array_column( $R, 'poz' ), 'maj' => (object) array_map( fn( $u ) => mytn_poz_meno( (int) $u ), array_column( $R, 'user_id', 'poz' ) ), 'nast' => mytn_poz_nast(), 'zamok' => mytn_poz_zamknute( $uid ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Suma, ktorú hráč dostane za predaj celého depa. */
@@ -305,15 +362,16 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 	$a   = $in['akcia'] ?? '';
 	$n   = mytn_poz_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'pozemok', $x, array( 'status' => $s ) );
-	$ok  = function () use ( $uid ) {
+	$moj = is_string( $in['moj'] ?? null ) ? $in['moj'] : ''; // kód vlastného pozemku, ktorého sa akcia týka
+	$ok  = function ( $p = '' ) use ( $uid, $moj ) {
 		mytn_poz_opravy( $uid, true );
-		return mytn_poz_stav( $uid ) + array( 'profil' => mytn_profil( $uid ), 'garaz' => mytn_garaz_stav( $uid ) ) + ( function_exists( 'mytn_vojna_vlak' ) && mytn_vojna_vlak( $uid ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ); // bunker otvára vojenské misie hneď, bez nového načítania hry
+		return mytn_poz_stav( $uid, $p ? $p : $moj ) + array( 'profil' => mytn_profil( $uid ), 'garaz' => mytn_garaz_stav( $uid ) ) + ( function_exists( 'mytn_vojna_vlak' ) && mytn_vojna_vlak( $uid ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ); // bunker otvára vojenské misie hneď, bez nového načítania hry
 	};
 	$eur = fn( $e ) => number_format( $e, 0, ',', ' ' ) . ' €';
 	if ( 'stav' === $a ) {
-		return mytn_poz_stav( $uid );
+		return mytn_poz_stav( $uid, $moj );
 	}
-	$r = mytn_poz_moje( $uid );
+	$r = mytn_poz_moje( $uid, $moj );
 	if ( in_array( $a, array( 'kup', 'uloz' ), true ) && ! $n['stavat'] ) {
 		return $zle( 'Stavanie diep je teraz vypnuté. To, čo máš postavené, ostáva.' );
 	}
@@ -325,11 +383,8 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		if ( ! mytn_poz_vponuke( $p ) ) {
 			return $zle( 'Tento pozemok nie je v ponuke.' );
 		}
-		if ( $r ) {
-			return $zle( 'Depo už máš. Každý hráč môže mať jedno.' );
-		}
 		if ( ! $naz ) {
-			return $zle( 'Napíš slušný názov depa, najviac 28 znakov.', 400 );
+			return $zle( 'Napíš slušný názov pozemku, najviac 28 znakov.', 400 );
 		}
 		$c = mytn_poz_cena( $p );
 		if ( (int) ( $in['cena'] ?? 0 ) !== $c ) {
@@ -357,16 +412,16 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 			$wpdb->delete( $t, array( 'poz' => $p, 'user_id' => $uid ), array( '%s', '%d' ) ); // phpcs:ignore WordPress.DB
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
-		return $ok();
+		return $ok( $p );
 	}
 
 	if ( ! $r ) {
-		return $zle( 'Zatiaľ nemáš depo.' );
+		return $zle( $moj ? 'Tento pozemok nie je tvoj.' : 'Zatiaľ nemáš pozemok.' );
 	}
 
 	if ( 'premenuj' === $a ) {
 		if ( ! $naz ) {
-			return $zle( 'Napíš slušný názov depa, najviac 28 znakov.', 400 );
+			return $zle( 'Napíš slušný názov pozemku, najviac 28 znakov.', 400 );
 		}
 		$wpdb->update( $t, array( 'nazov' => $naz ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return $ok();
@@ -382,7 +437,7 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		}
 		$O = mytn_poz_zarovnaj( mytn_poz_objekty( $r ), mytn_poz_miesta()[ $p ] );
 		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE poz = %s", $p ) ) && 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET poz = %s, data = %s, rev = rev + 1 WHERE id = %d AND rev = %d", $p, wp_json_encode( $O ), $r->id, $r->rev ) ) ) { // phpcs:ignore WordPress.DB -- jedinečný kľúč poz nepustí dvoch hráčov na jedno miesto
-			return $ok();
+			return $ok( $p );
 		}
 		return $zle( 'Tento pozemok práve obsadil iný hráč, tvoje depo ostalo na pôvodnom mieste. Vyber si iný voľný.' );
 	}
@@ -404,11 +459,16 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		}
 		$mam = array_column( mytn_poz_objekty( $r ), null, 'i' );
 		$dal = $mam ? max( array_keys( $mam ) ) + 1 : 1;
-		$V   = mytn_poz_vozidla( $uid, array_filter( array_merge( array(), ...array_map( fn( $o ) => is_array( $o['v'] ?? null ) ? array_slice( $o['v'], 0, 6 ) : array(), array_filter( array_slice( (array) ( $in['o'] ?? array() ), 0, 60 ), 'is_array' ) ) ), 'is_string' ) );
+		$V   = mytn_poz_vozidla( $uid, array_filter( array_merge( array(), ...array_map( fn( $o ) => is_array( $o['v'] ?? null ) ? array_slice( $o['v'], 0, 6 ) : array(), array_filter( array_slice( (array) ( $in['o'] ?? array() ), 0, 200 ), 'is_array' ) ) ), 'is_string' ) );
+		$inde = array(); // vozidlo vystavené na inom pozemku nemôže stáť aj tu
+		foreach ( mytn_poz_vsetky_moje( $uid ) as $q ) {
+			$inde = $q->id === $r->id ? $inde : array_merge( $inde, ...array_column( mytn_poz_objekty( $q ), 'v' ) );
+		}
+		$V   = array_diff( $V, $inde );
 		$O   = array();
 		$zam = mytn_poz_zamknute( $uid );
 		$e   = 0;
-		foreach ( array_slice( (array) ( $in['o'] ?? array() ), 0, 60 ) as $o ) {
+		foreach ( array_slice( (array) ( $in['o'] ?? array() ), 0, 200 ) as $o ) {
 			$d = is_array( $o ) && is_string( $o['t'] ?? null ) ? ( mytn_poz_druhy()[ $o['t'] ] ?? null ) : null;
 			if ( ! $d ) {
 				return $zle( 'Neznámy objekt.', 400 );
@@ -427,6 +487,20 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 			if ( 'kolaj' === $o['t'] ) {
 				$x['v'] = array_values( array_slice( array_intersect( array_unique( (array) ( $o['v'] ?? array() ) ), $V ), 0, 4 ) );
 				$V      = array_diff( $V, $x['v'] ); // jedno vozidlo stojí len na jednej koľaji
+			}
+			if ( ! empty( $d['auto'] ) && preg_match( '/^#(\d)$/', is_string( $o['b'] ?? null ) ? $o['b'] : '', $z ) && (int) $z[1] < MYTN_POZ_AUTA ) { // odparkované auto
+				$x['b'] = $o['b'];
+			}
+			if ( ! empty( $d['txt'] ) ) { // billboard: '#číslo' motívu alebo krátky text, ktorý prejde kontrolou slušnosti
+				$b = trim( is_string( $o['b'] ?? null ) ? $o['b'] : '' );
+				$m = preg_match( '/^#(\d)$/', $b, $z ) && (int) $z[1] < MYTN_POZ_MOTIVY;
+				if ( ! $m && '' !== $b && $b !== ( $s['b'] ?? '' ) ) {
+					$b = trim( ltrim( mytn_text_von( $b, 40 ), '#' ) );
+					if ( '' === $b ) {
+						return $zle( 'Text na billboarde nie je slušný. Napíš iný, najviac 40 znakov.', 400 );
+					}
+				}
+				$x['b'] = $b;
 			}
 			$O[] = $x;
 		}
@@ -456,3 +530,38 @@ add_action( 'rest_api_init', function () {
 		array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'mytn_poz_vsetky' ), // depá v krajine vidia všetci
 	) );
 } );
+
+/** Texty na billboardoch, ktoré napísali hráči: id pozemku, číslo objektu, kód pozemku, hráč, text. */
+function mytn_poz_texty() {
+	global $wpdb;
+	$o = array();
+	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_poz_tab() . " WHERE data LIKE '%\"b\":%' ORDER BY id DESC" ) as $r ) { // phpcs:ignore WordPress.DB
+		foreach ( mytn_poz_objekty( $r ) as $q ) {
+			if ( ! empty( $q['b'] ) && ! preg_match( '/^#\d$/', $q['b'] ) ) {
+				$o[] = array( 'id' => (int) $r->id, 'i' => (int) $q['i'], 'poz' => $r->poz, 'uid' => (int) $r->user_id, 'b' => $q['b'] );
+			}
+		}
+	}
+	return $o;
+}
+
+/** Zmaže text z billboardu. Zmaže sa len ten, ktorý správca videl. */
+function mytn_poz_zmaz_text( $id, $i, $b, $kto ) {
+	global $wpdb;
+	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mytn_poz_tab() . ' WHERE id = %d', $id ) ); // phpcs:ignore WordPress.DB
+	$n = 0;
+	$O = array_map( function ( $o ) use ( $i, $b, &$n ) {
+		if ( (int) $o['i'] === $i && ( $o['b'] ?? '' ) === $b ) {
+			$o['b'] = '';
+			++$n;
+		}
+		return $o;
+	}, mytn_poz_objekty( $r ) );
+	if ( ! $n || 1 !== (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_poz_tab() . ' SET data = %s, rev = rev + 1 WHERE id = %d AND rev = %d', wp_json_encode( $O ), $id, $r->rev ) ) ) { // phpcs:ignore WordPress.DB
+		return false;
+	}
+	if ( function_exists( 'mytn_rv_zapis' ) ) {
+		mytn_rv_zapis( (int) $r->user_id, $kto, 'majetok', 'Správca zmazal text z tvojho billboardu, ' . ( mytn_poz_miesta()[ $r->poz ]['n'] ?? $r->poz ) . '.', 'Nevhodný text.' );
+	}
+	return true;
+}
