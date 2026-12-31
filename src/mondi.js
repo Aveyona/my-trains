@@ -48,9 +48,12 @@ export const AREALY = {
   // terminál pohonných hmôt a Prefa pri Hornom Hričove: obe vlečky odbočujú zo stanice Dolný Hričov, od Púchova sa na ne ide priamo
   [-61]: { name: 'Terminál Horný Hričov', e: 10162, s: 195, lon: 186544695, lat: 492513758, m: 1420, kam: 'do terminálu pohonných hmôt', vNazve: /^$/, z: 'z terminálu', pri: 'pri vykládke v termináli', co: 'Terminál pohonných hmôt', v: 'v termináli pohonných hmôt', trolej: 0 },
   [-62]: { name: 'Prefa Horný Hričov', e: 9310, s: 35, lon: 186469682, lat: 492482542, m: 900, kam: 'do Prefy', vNazve: /^$/, z: 'z vlečky Prefy', pri: 'pri vykládke v Prefe', co: 'Areál Prefy', v: 'v areáli Prefy', trolej: 0 },
+  /* Strojársky areál Považská Bystrica (bývalé Považské strojárne): -75 koľaj pri severných halách, -76 vlečka k teplárni na juhu, odtiaľ vlak prejde celým areálom; výroba údajov tools/strojarne-areal.py */
+  [-75]: { name: 'Strojársky areál Považská Bystrica', e: 8348, s: 270, lon: 184200239, lat: 491256085, m: 825, kam: 'do strojárskeho areálu', vNazve: /$^/, z: 'z vlečky strojárskeho areálu', pri: 'pri nakládke v strojárskom areáli', co: 'Strojársky areál', v: 'v strojárskom areáli', trolej: 0, zac: { e: 8348, s: 270, d: 1 } },
+  [-76]: { name: 'Strojársky areál Považská Bystrica', e: 8351, s: 600, lon: 184175304, lat: 491197285, m: 1450, kam: 'do strojárskeho areálu', vNazve: /$^/, z: 'z vlečky strojárskeho areálu', pri: 'pri teplárni v strojárskom areáli', co: 'Strojársky areál', v: 'v strojárskom areáli pri teplárni', trolej: 0, zac: { e: 8351, s: 600, d: -1 } },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75 };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };

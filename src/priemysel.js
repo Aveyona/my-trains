@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
 import { vystrazne, svetlaKomina } from './vystrazne.js';
 
-/** zvýšiť pri zmene údajov */ const VER = 2, B = 400, DOSAH = 1000;
+/** zvýšiť pri zmene údajov */ const VER = 3, B = 400, DOSAH = 1000;
 /** miesta s vlastným modelom, ktorý už tieto stavby má: [dĺžka, šírka, polomer] */ const VLASTNE = [[19.3225, 49.0805, 900], [19.3345, 49.0815, 800], [19.27674, 49.08484, 60], [21.27174, 48.69804, 60], [21.22591, 48.8526, 40], [18.7613, 49.2206, 200], [18.7667, 49.2196, 270]];
 const BE = 0xb0ada3, BE2 = 0x9c998f, TE = 0x8a4f3b, TE2 = 0x74402f, OC = 0x9aa0a3, OC2 = 0x6c7276, CE = 0xb3202a, BI = 0xe6e4de, TM = 0x26282a, ZL = 0xd9a516;
 
