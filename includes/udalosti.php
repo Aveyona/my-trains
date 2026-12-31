@@ -59,7 +59,41 @@ const MYTN_UDALOSTI = array(
 	'pramen3'   => array( 80, 0, 20, 15 ),
 	'pramen4'   => array( 80, 0, 20, 15 ),
 	'pramen5'   => array( 80, 0, 20, 15 ),
+	'nosnik'    => array( 80, 0, 20, 90 ), // 42 m nosník v oblúkoch, data/misie-kysak.json
+	'mosttest'  => array( 80, 0, 20, 90 ), // skúška mosta pri Kysaku, data/misie-kysak.json
+	'mostdiel1' => array( 80, 0, 20, 15 ), // Traťové dielne Rampová, data/misie-rampova.json
+	'mostdiel2' => array( 80, 0, 20, 15 ),
+	'mostdiel3' => array( 80, 0, 20, 15 ),
+	'stoz1'     => array( 80, 0, 20, 15 ),
+	'stoz2'     => array( 80, 0, 20, 15 ),
+	'stoz3'     => array( 80, 0, 20, 15 ),
+	'podbitie'  => array( 80, 0, 20, 90 ),
 	'setrit'    => array( 80, 0, 20, 60 ), // slabá meniareň Kráľova Lehota, data/misie-menaren.json
+	'krpomaly'  => array( 80, 0, 20, 30 ), // provizórne opravená koľaj pred Krompachmi, data/misie-krompachy.json
+	'ladvyp1'   => array( 80, 0, 20, 10 ), // falošný výpravca a lampáš, data/misie-ladce.json
+	'ladvyp2'   => array( 80, 0, 20, 10 ),
+	'ladlamp'   => array( 80, 0, 20, 40 ),
+	'svpriec'   => array( 80, 0, 20, 15 ), // vlečka cez hlavnú cestu, data/misie-svit.json
+	'kosvyk'    => array( 80, 0, 20, 15 ), // výkoľajka pred starou stanicou, data/misie-kostolany.json
+	'lozisko'   => array( 80, 0, 20, 60 ), // horúce ložisko, data/misie-kosice-nakladna.json
+	'zvaha1'    => array( 80, 0, 20, 40 ), // ľahký vlak predstiera plnú váhu, data/misie-zilina.json
+	'zvaha2'    => array( 80, 0, 20, 40 ),
+	'zvyh1'     => array( 80, 0, 20, 4 ),
+	'zvyh2'     => array( 80, 0, 20, 4 ),
+	'zvyh3'     => array( 80, 0, 20, 4 ),
+	'zsklad'    => array( 80, 0, 20, 30 ), // vozne sa tlačia na skládku uhlia
+	'hrvaha'    => array( 80, 0, 20, 20 ), // koľajová váha pred terminálom, data/misie-hricov.json
+	'hrhladko'  => array( 80, 0, 20, 60 ), // hladká jazda s nádobou pod ventilom
+	'pstpocet'  => array( 80, 0, 20, 15 ), // strojársky areál Považská Bystrica, data/misie-strojarne.json
+	'pstsvetlo' => array( 80, 0, 20, 10 ),
+	'pstzel1'   => array( 80, 0, 20, 20 ),
+	'pstzel2'   => array( 80, 0, 20, 20 ),
+	'pstlist'   => array( 80, 0, 20, 15 ),
+	'pstrych1'  => array( 80, 0, 20, 60 ),
+	'pstrych2'  => array( 80, 0, 20, 60 ),
+	'dvojca'    => array( 80, 0, 20, 5 ), // falošný kontajner, data/misie-prekladisko.json
+	'nenapad'   => array( 80, 0, 20, 120 ),
+	'kacky'     => array( 80, 0, 20, 120 ),
 	'meranie'   => array( 80, 0, 20, 20 ), // váha a meracia brána pred oceliarňami, data/misie-ocel.json
 	'kahan1'    => array( 80, 0, 20, 10 ),
 	'kahan2'    => array( 80, 0, 20, 10 ),
@@ -79,6 +113,35 @@ const MYTN_RADIO_MISIE = array(
 	'klud'     => array( 1, 1 ),
 	'meranie'  => array( 1, 1 ),
 	'setrit'   => array( 1, 1 ),
+	'svpriec'  => array( 1, 0 ),
+	'hrvaha'   => array( 1, 1 ),
+	'hrhladko' => array( 1, 0 ),
+	'nosnik'   => array( 1, 1 ),
+	'mosttest' => array( 1, 1 ),
+	'kosvyk'   => array( 1, 0 ),
+	'krpomaly' => array( 1, 1 ),
+	'podbitie' => array( 1, 1 ),
+	'stoz3'    => array( 1, 1 ), // na otázku o prúde sa dá odpovedať aj za jazdy
+	'lozisko'  => array( 1, 1 ),
+	'zvaha1'   => array( 1, 0 ),
+	'zvaha2'   => array( 1, 0 ),
+	'zvyh1'    => array( 1, 0 ),
+	'zvyh2'    => array( 1, 0 ),
+	'zvyh3'    => array( 1, 0 ),
+	'zsklad'   => array( 1, 0 ),
+	'ladvyp1'  => array( 1, 0 ),
+	'ladvyp2'  => array( 1, 0 ),
+	'ladlamp'  => array( 1, 1 ),
+	'pstpocet' => array( 1, 1 ),
+	'pstsvetlo'=> array( 1, 0 ),
+	'pstzel1'  => array( 1, 0 ),
+	'pstzel2'  => array( 1, 0 ),
+	'pstlist'  => array( 1, 0 ),
+	'pstrych1' => array( 1, 0 ),
+	'pstrych2' => array( 1, 1 ),
+	'dvojca'   => array( 1, 0 ),
+	'nenapad'  => array( 1, 0 ),
+	'kacky'    => array( 1, 0 ),
 	'kahan1'   => array( 1, 0 ),
 	'kahan2'   => array( 1, 0 ),
 	'kahan3'   => array( 1, 0 ),
@@ -134,4 +197,13 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB -- zdržanie pri zásahu nie je meškanie
 	}
 	return $r + array( 'profil' => mytn_profil( $uid ) );
+}
+
+/** Kamene na koľaji pri Letanovciach (src/kamene-letanovce.js): číslo hodiny, v ktorej ich už servis odpratal alebo vlak odhodil. Všetkým hráčom potom zmiznú. */
+function mytn_kamene_prec( $uid, $in, $now ) {
+	$sl = (int) ( $in['slot'] ?? 0 );
+	if ( abs( $sl - (int) floor( $now / 3600000 ) ) <= 1 && $sl > (int) get_option( 'mytn_kamene', 0 ) && mytn_smie_odmenu( $uid ) ) {
+		update_option( 'mytn_kamene', $sl, true );
+	}
+	return array( 'ok' => true );
 }

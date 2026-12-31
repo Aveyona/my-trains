@@ -43,8 +43,14 @@ function mytn_boh_majetok( $len = 0 ) {
 	foreach ( mytn_let_prehlad() as $r ) {
 		$daj( $r->user_id, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
 	}
+	foreach ( mytn_rdp_prehlad() as $r ) {
+		$daj( $r->user_id, 'rdepo', mytn_rdepa()[ $r->rdepo ]['n'] ?? $r->rdepo, $r->rdepo, 0, $r->plat, 0, $r->cas );
+	}
 	foreach ( mytn_kpa_prehlad() as $r ) {
 		$daj( $r->user_id, 'kupalisko', MYTN_KUPALISKA[ $r->kupalisko ]['n'] ?? $r->kupalisko, $r->kupalisko, 0, $r->plat, $r->zar, $r->cas );
+	}
+	foreach ( mytn_ur_prehlad() as $r ) {
+		$daj( $r->user_id, 'urad', MYTN_URAD[ $r->urad ]['n'] ?? $r->urad, $r->urad, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_sta_prehlad() as $r ) {
 		$daj( $r->user_id, 'stadion', isset( MYTN_STADIONY[ $r->stadion ] ) ? MYTN_STADIONY[ $r->stadion ]['n'] . ', ' . MYTN_STADIONY[ $r->stadion ]['m'] : $r->stadion, $r->stadion, 0, $r->plat, $r->zar, $r->cas );

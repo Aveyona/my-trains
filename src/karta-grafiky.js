@@ -18,3 +18,7 @@ export function stupenZariadenia({ touch, meno = '', pamat }) {
   if (touch) return 'low';
   return pamat <= 4 || SLABA.test(meno) ? 'mid' : 'full';
 }
+/** Mobil alebo tablet, od toho závisia nastavenia grafiky: isty = systém telefónu alebo tabletu (aj s pripojenou myšou), inak rozhodne hlavné ovládanie prstom, napríklad počítač bez klávesnice. */
+export function mobilneZariadenie(touch, n = navigator) {
+  const u = n.userAgent || '', isty = !!(n.userAgentData && n.userAgentData.mobile) || /Android|iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1); return { mobil: isty || touch, isty };
+}

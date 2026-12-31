@@ -261,3 +261,23 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - Tlačidlo píšťaly: `src/modely/rusne/pistala.js`, miesta `pistala-miesta.js`, nové vozidlo potrebuje riadok (miesto nájde `HLADAJ=pistala`). Poloha a tyrkysová farba sú odhad. Parné rušne, elektráreň, drezina a banský rušeň ho nemajú.
 - Rádio a zápisník sa nesmú klásť na nápisy, miesto nájde tá istá skúška.
 - Náter Zelené listy (`listy` v src/kresby.js): vlastná kresba podľa farieb a rozloženia skutočného rušňa 753 734, bez fotografie a značiek. Štvrtý údaj kresby môže obsahovať farby plôch, ktoré k nej patria (strecha, rám, `lem` čelných okien). Na radoch 750 až 757 je zelený rám okien, inde len strecha. Cena 3 500 / 1 400 € je rovnaká ako pri Štítoch.
+
+## Koľaje a vráta skutočných dep (31. 12. 2026)
+- Vráta vznikajú len pre koľaje v kľúči `e` haly v `assets/depa.json`. Keď pribudnú koľaje a zoznam sa neobnoví, koľaj vedie do steny (Poprad po pridaní TEŽ, Bratislava-Rača). Preto po každej zmene `assets/siet`: `tools/depa-kontrola.py zapis`, `tools/depa-vysky.py`, `tools/skusky/vrata-hal.mjs`. Poradie záznamov sa nemení, visia na ňom kúpené depá.
+- Kľúč `v` = koľaje tesne popri hale, stena im uhne. Roh haly pri vrátach sa posunie najviac o necelé 3 m, kruhové haly majú vráta aj cez zlom steny. Slepá koľaj, ktorá sa končí do 6 m za stenou, vráta nemá.
+- Výšky koľají v halách 1, 4, 5, 6, 47, 52 a 63 sú vyrovnané na stred (údaje z terénu ich mali šikmo, v Poprade o 2 m). Presná výška podlahy je odhad.
+- Hala 126 v Čiernom Balogu je to isté depo, pred ktorým stojí garáž elektrárne, preto sa dom z film.js už nekreslí.
+- Záznam 96 (Zvolen nákladná stanica) je otvorená posuvňa bez strechy (`t: posuvna`, `m` = koľaj, na ktorej stojí most), kreslí ju `posuvna()` v depa.js. Pôdorys a miesto mosta sú z leteckej snímky, farby, búdka a zábradlie sú odhad, most sa nehýbe. Nie je to depo: neopravuje sa v nej, nezačína sa z nej jazda a nepredáva sa.
+- Haly 37 a 98 na snímkach z rokov 2017 až 2019 strechu nemajú. Neopravené.
+## Parný rušeň 475.1 „Šľachtičná“ (31. 12. 2026, želanie majiteľa)
+- `src/modely/rusne/rad4751.js`, id `4751`, predloha 475.196 s tendrom 932.359. Nedá sa kúpiť ani požičať (`MYTN_LEN_ODMENA` v includes/garaz.php), získa sa len v misii.
+- **Doložené:** dĺžka 24,8 m s tendrom, rázvory, priemery kolies, šírka, výška, 16 bar, 1 480 kW, 100 km/h, 168,8 t. Zdroje sú na začiatku súboru. Tvar podľa fotografií na Wikimedia Commons.
+- **Odhad:** celá kabína (fotografia sa nenašla), druhé stanovisko na jazdu vzad, presné polohy náprav v rámci doložených rázvorov, výšky plošiny a búdky, prierez tendra, výška zvuku.
+- `spec.para.bar` = najvyšší tlak kotla na prístroji (bez údaja 13). `tlakBar()` v src/kotol.js vráti tlak tak, ako ho ukazuje prístroj.
+- Rušeň a tender sa v oblúku lámu (funkcia `zlom`), polohu počítajú z natočenia dvoch vodiacich bodov.
+## Misia Posledná para, depo Prievidza (31. 12. 2026, príbeh schválil majiteľ)
+- Hra: `src/para-misia.js` (páka, hliadka, kúrenie, točňa, dvojica) a `src/para-utek.js` (výhybky, policajný vozík, zatarasené smery). Server: `includes/para-misie.php`, bez neho sa misia neponúkne. Údaje hráča: `mytn_para`, `mytn_paranoc`.
+- Schválené: kroky príbehu, chytenie = koniec a 500 €, odmena 475.1 natrvalo a 8 000 / 16 000 / 40 000 €. Každý ďalší historický rušeň má dostať vlastnú misiu.
+- **Naša voľba, majiteľ nepotvrdil:** dva z troch smerov sú zatarasené náhodne (na náročnej vždy ostane voľný juh cez stanicu), náskok pred vozíkom 330 / 240 / 170 m (`OBT_PARA`), odchod od 10 barov, najkratší čas misie 150 s, parťák musí pomôcť aspoň raz, opakovanie za štvrtinu odmeny raz za deň.
+- Spoločné s misiou vo Vrútkach: `straznici.js`, `Stojan` z `drezina-utek.js`, `Rozhovor` z `drezina-rec.js`, `prehladPara` v `drezina-navod.js`. Zmena v nich sa týka oboch misií.
+- Neskúšané: dvaja skutoční hráči, skutočný telefón, zvuk, FPS na skutočnej karte.

@@ -192,7 +192,7 @@ function mytn_dna_stanica( $mesto, $lat = null, $lon = null ) {
 		if ( $i < 0 || mytn_vzd( $lon, $lat, $S[ $i ][1] / 1e7, $S[ $i ][2] / 1e7 ) > 6 ) {
 			$naj = 3.5;
 			foreach ( $S as $j => $s ) {
-				$v = empty( $s[3] ) && ! preg_match( '/TEŽ|^Výhybňa|nákladn|zriaďovac|závody/u', $s[0] ) ? mytn_vzd( $lon, $lat, $s[1] / 1e7, $s[2] / 1e7 ) : 99;
+				$v = empty( $s[3] ) && ! preg_match( '/TEŽ|^Výhybňa|nákladn|zriaďovac|závody/u', $s[0] ) && ! mytn_bez_osobnej( $s[0] ) ? mytn_vzd( $lon, $lat, $s[1] / 1e7, $s[2] / 1e7 ) : 99;
 				if ( $v < $naj && array_intersect_key( mytn_dna_kam( $j ), array_flip( array_map( 'mytn_stanica_index', MYTN_DNA_UZLY ) ) ) ) {
 					$naj = $v;
 					$n   = $s[0];

@@ -3,8 +3,10 @@
 
 Berú sa len vedľajšie koľaje bez nástupišťa, mosta, tunela a priecestia, po ktorých nejde žiaden vlak z grafikonu (assets/trate.json).
 Z koľaje sa musí dať dostať na hlavnú trať aj vtedy, keď sú obsadené ostatné vybrané koľaje. Pod trolejou stoja rušne na správne napätie, inde dieselové.
-Výstup: { "v": 1, "s": [[hrana, číslo stanice, smer rušňa, stred ako podiel dĺžky × 1e4, [vozidlá od čela], dĺžka, šírka], …] }. Vozidlo R… je rušeň. Číslo hrany je zároveň číslo odstaveného vlaku.
-Po zmene koľajovej siete alebo grafikonu treba skript spustiť znova.
+Potom sa doplnia koľajiská po celej mape (funkcia kolajiska): zväzky aspoň štyroch súbežných koľají, na ktorých stoja nákladné súpravy a posunovacie rušne.
+Asi tretina až polovica koľají zväzku ostáva prázdna a z každej prázdnej koľaje sa dá odísť rovnako ako predtým. Vynechané sú točne, násypky, haly dep a koľaje posunu vo dvojici.
+Výstup: { "v": 1, "s": [[hrana, číslo stanice, smer rušňa, stred ako podiel dĺžky × 1e4, [vozidlá od čela], dĺžka, šírka, 1 = koľajisko], …] }. Vozidlo R… je rušeň. Číslo hrany je zároveň číslo odstaveného vlaku.
+Po zmene koľajovej siete alebo grafikonu treba skript spustiť znova a po ňom tools/bocne.py. Kontrola: node tools/skusky/odstavene.mjs.
 """
 import collections, json, math, random
 
@@ -43,7 +45,7 @@ def nacitaj():
             for a, b in zip(P, P[1:]):
                 L.append(L[-1] + math.hypot((a[0] - b[0]) * 111320 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 111320))
             i = d['g'] + q
-            E[i] = {'P': P, 'S': L, 'L': L[-1], 'm': e.get('m', 0), 'von': (e.get('a') or [], e.get('b') or []), 'zle': bool(e.get('st') or e.get('br') or e.get('tu')) or i in ide, 'nap': kod[i] if i < len(kod) else 0}
+            E[i] = {'P': P, 'S': L, 'L': L[-1], 'm': e.get('m', 0), 'von': (e.get('a') or [], e.get('b') or []), 'zle': bool(e.get('st') or e.get('br') or e.get('tu')) or i in ide, 'rz': e.get('rz', 1435), 'nap': kod[i] if i < len(kod) else 0}
         X |= {p[0] for p in d.get('x', [])}  # koľaje s priecestím
     return idx['st'], E, X
 
@@ -83,12 +85,151 @@ def suprava(r, k, nap, L):
     return V
 
 
+SUBEZNE, ODSTUP, NAJ_SUPRAVA, VOLNE = 4, 3.9, 20, 4  # koľko súbežných koľají je koľajisko; najmenej metrov od osi susednej koľaje; najviac vozidiel (server prijme 24)
+# ucelené vlaky a zmiešané vozne: druhy, koľko z nich je v súprave jedného druhu
+UCELENE = ['EAS', 'EAS', 'EAN', 'FAL', 'FAC', 'ZAS', 'ZAE', 'ZAC', 'TDS', 'UAC', 'SGS', 'SNP', 'SPS', 'HBB', 'HAB', 'GBQ', 'TAE', 'SHI', 'RES', 'LAA']
+
+
+def suprava_nakladna(r, nap, L):
+    """nákladná súprava do L metrov: ucelený vlak, dve skupiny alebo zmiešané vozne, asi pri štvrtine stojí aj rušeň"""
+    a, V = r.choice(UCELENE), []; p = NAKLAD.get(a) or [a]; L *= r.choice([1, 1, .8, .6, .4]); n = min(NAJ_SUPRAVA, max(2, int(L / dl(a)))); k = r.random()
+    if r.random() < .25: V = ['R' + (r.choice(EL_N[nap]) if nap in EL_N and r.random() < .5 else r.choice(DI_N))]; n -= 1
+    if k < .45: V += [a] * n
+    elif k < .8: b = r.choice(p); V += [a] * (n - n // 3) + [b] * (n // 3)
+    else:
+        while n > 0: m = min(n, r.randint(1, 4)); V += [r.choice([a] + p)] * m; n -= m
+    while len(V) > 1 and sum(map(dl, V)) > L: V.pop()
+    return V if sum(map(dl, V)) <= L and not (len(V) == 1 and V[0][0] != 'R') else []
+
+
+# koľaje, ktoré potrebujú podniky a misie; čísla hrán platia pre assets/siet v 1.0.7
+PEVNE = {
+    # kontajnerové prekladisko Žilina a koľaj, kde vlak mení smer
+    10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,
+    # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie
+    19834, 19810, 19803, 19823, 19850, 19851, 19848, 19849, 19852, 19858, 19868, 19870, 19871, 19714, 19717,
+    # vlečka píly v Liptovskom Hrádku
+    15605, 15608, 15609, 15612, 15607, 15606,
+    # Mondi v Ružomberku; hrany ďalších vlečiek vypíše tools/skusky/arealy-volne.mjs
+    14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,
+    # Chemosvit Svit, silo Spišské Vlachy
+    16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099,
+    # PREFA Kysak
+    19207, 19220, 19224, 19223,
+    # huta Kovohuty Krompachy
+    18305, 18306, 18313, 18315, 18320, 18322, 18301, 18321, 18323, 18324, 18325, 18326, 18343,
+    # Magnezitka Ťahanovce
+    19257, 19258, 19264, 19265, 19266, 19267, 19268,
+    # Kostoľany nad Hornádom, druhé miesta v Svite, Mondi a pri sile
+    19303, 19293, 19275, 19301, 16636, 14592, 18059,
+    # papiereň a tepláreň v Žiline
+    11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429,
+    # šrotovisko Bytča
+    9350, 9351, 9352, 9353, 9354, 9355, 9356, 9360,
+    # cementáreň Ladce: vlečka cez závod z oboch strán, koľaje pod nakladacími silami
+    7641, 7643, 7644, 7663, 7657, 7653, 7652, 7655, 7686, 7687, 7690, 7692, 7669, 7667, 7671,
+    # terminál a Prefa pri Hornom Hričove
+    9320, 9321, 10160, 10161, 10162, 10163, 10164, 10170, 10171, 10172, 10173, 10176, 10177, 9309, 9310, 9311, 9312, 9313, 9314, 9391, 9392, 9393, 9398,
+    # strojársky areál v Považskej Bystrici
+    *range(8333, 8364), *range(8367, 8371), 8380, 8382, 8388, 8389, 8390, 8392,
+    # sklad dreva Považská Bystrica
+    8623, 8625, 8624, 8371, 8373, 8372, 8375, 8377, 8378}
+
+
+def vynechane():
+    """koľaje, ktoré hra potrebuje na niečo iné"""
+    n = lambda f: json.load(open(f'assets/{f}.json')); o = {e for t in n('tocne') for e in t['k']} | {m['e'] for m in n('nasypky')} | {e for d in n('depa') for e in d.get('e', [])}
+    o |= set(json.load(open('tools/kolaje-nakladka.json')))  # nakladacie koľaje od Riadenia premávky; po zmene čísel hrán v assets/siet ich treba vyrobiť znova
+    for p in n('posun-dvaja').values(): o |= {q['e'] for q in p['S'] + p['K'] if 'e' in q}
+    return o | PEVNE
+
+
+def odchody(E, zab, cast):
+    """z ktorých koncov koľají sa dá dostať na hlavnú trať mimo obsadených: množina hrana * 2 + koniec, ktorým sa odchádza; cast = len tieto hrany"""
+    spat = collections.defaultdict(list); F = []
+    for i in cast:
+        e = E[i]
+        if e['m'] or i in zab: continue
+        for kon in (0, 1):
+            for nx in e['von'][kon]:
+                j = nx >> 1
+                if j not in E or j in zab: continue
+                if E[j]['m']: F.append(i * 2 + kon)
+                else: spat[j * 2 + 1 - (nx & 1)].append(i * 2 + kon)
+    o = set(F)
+    while F:
+        for q in spat[F.pop()]:
+            if q not in o: o.add(q); F.append(q)
+    return o
+
+
+def kolajiska(S, E, X, zab):
+    M = lambda p: (p[0] * 73200, p[1] * 111200); B, body = collections.defaultdict(list), {}  # mriežka bodov po 4 metroch
+    for i, e in E.items():
+        n = max(1, int(e['L'] / 4)); body[i] = [M(bod(e, k / n)) for k in range(n + 1)] if e['L'] else []
+        for k, (x, y) in enumerate(body[i]): B[int(x // 32), int(y // 32)].append((x, y, i))
+    okolo = lambda x, y: (q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in B.get((int(x // 32) + a, int(y // 32) + b), ()))
+    nie = vynechane() | X; K = {}
+    for i, e in E.items():
+        if e['m'] or e['zle'] or e['rz'] < 1435 or i in nie or i in zab or not 60 <= e['L'] <= 1500: continue
+        # súvislý úsek, na ktorom je každá iná koľaj dosť ďaleko (prvé metre za výhybkou nie sú)
+        P = body[i]; ok = [all(j == i or math.hypot(a - x, b - y) >= ODSTUP + .5 for a, b, j in okolo(x, y)) for x, y in P]; naj = (0, 0); z = None
+        for k, v in enumerate(ok + [False]):
+            if v and z is None: z = k
+            if not v and z is not None: naj = max(naj, (k - 1 - z, z)); z = None
+        d = e['L'] / (len(P) - 1); a, b = max(naj[1] * d, KRAJ), min((naj[0] + naj[1]) * d, e['L'] - KRAJ)
+        if b - a < 40: continue
+        x, y = M(bod(e, (a + b) / 2 / e['L'])); vedla = {j for q in ((x, y),) for u, v, j in okolo(*q) if j != i and math.hypot(u - q[0], v - q[1]) < 30}; K[i] = (a, b, vedla, (x, y))
+    # zväzky: koľaje, ktoré majú vedľa seba aspoň SUBEZNE - 1 ďalších, spojené cez susedov
+    dobre = {i for i, q in K.items() if len(q[2]) >= SUBEZNE - 1}; Z, bolo = [], set()
+    for i in sorted(dobre):
+        if i in bolo: continue
+        F, z = [i], []; bolo.add(i)
+        while F:
+            j = F.pop(); z.append(j)
+            for k in K[j][2] & dobre:
+                if k not in bolo: bolo.add(k); F.append(k)
+        if len(z) >= SUBEZNE: Z.append(z)
+    casti = {}  # vedľajšie koľaje spojené medzi sebou bez hlavnej: obsadená koľaj môže zavadzať len vo svojej časti
+    for i in sorted(dobre):
+        if i in casti: continue
+        C, F = [i], [i]; casti[i] = C
+        while F:
+            for nx in sum(map(list, E[F.pop()]['von']), []):
+                j = nx >> 1
+                if j in E and not E[j]['m'] and j not in casti: casti[j] = C; C.append(j); F.append(j)
+    st = [M((s[1] / 1e7, s[2] / 1e7)) for s in S]; menej = collections.Counter(); von_s = []
+    # posun v stanici potrebuje voľné vedľajšie koľaje do 900 m od nej, preto ich pri každej stanici ostane aspoň VOLNE
+    pri, volne = {}, collections.Counter()
+    for i, e in E.items():
+        if e['m'] or e['zle'] or e['L'] < 60 or i in zab: continue
+        x, y = M(bod(e, .5)); pri[i] = [k for k, q in enumerate(st) if abs(q[0] - x) < OKOLIE and math.hypot(q[0] - x, q[1] - y) < OKOLIE]; volne.update(pri[i])
+    for z in Z:
+        cast = casti[z[0]]; mal = odchody(E, zab, cast)
+        if any(casti[i] is not cast for i in z): cast = [j for C in {id(casti[i]): casti[i] for i in z}.values() for j in C]; mal = odchody(E, zab, cast)
+        r = random.Random('kolajisko-%d-%d' % (round(E[min(z)]['P'][0][0] * 1e4), round(E[min(z)]['P'][0][1] * 1e4))); r.shuffle(z); treba = round(len(z) * r.uniform(.5, .66)); moje = 0; dlhe = sum(E[i]['L'] > 200 for i in z); posun = 0 if len(z) < 5 else 1 if len(z) < 14 else 2 if len(z) < 30 else 3
+        z.sort(key=lambda i: E[i]['L'] > 150)  # posunovacie rušne stoja na krátkych koľajach
+        for i in z:
+            if moje >= treba: break
+            a, b, _, xy = K[i]; e = E[i]; smery = [d for d in (1, -1) if i * 2 + (1 if d > 0 else 0) in mal]
+            if not smery: continue
+            if any(volne[k] <= VOLNE for k in pri.get(i, ())): menej['posun'] += 1; continue
+            teraz = odchody(E, zab | {i}, cast)
+            if any(q >> 1 != i and q >> 1 not in zab for q in mal - teraz): menej['zavadzala'] += 1; continue  # niektorá prázdna koľaj by stratila odchod
+            d = r.choice(smery); V = ['R' + r.choice(POSUN)] + ([r.choice(UCELENE)] * r.randint(1, 3) if r.random() < .3 else []) if posun > 0 else suprava_nakladna(r, e['nap'], b - a)
+            if not V or sum(map(dl, V)) > b - a: continue
+            posun -= 1; l = sum(map(dl, V)); f = r.uniform(a + l / 2, b - l / 2) / e['L']; g = bod(e, f); s = min(range(len(st)), key=lambda k: math.hypot(st[k][0] - xy[0], st[k][1] - xy[1]))
+            zab.add(i); mal = teraz; moje += 1; volne.subtract(pri.get(i, ())); von_s.append([i, s, d, round(f * 1e4), V, round(g[0], 5), round(g[1], 5), 1])
+        if len(z) > 9: print(f'koľajisko {S[s][0] if moje else "?"}: koľají {len(z)}, súprav {moje}')
+    print('koľajísk', len(Z), 'koľají', sum(map(len, Z)), 'súprav', len(von_s), 'vozidiel', sum(len(q[4]) for q in von_s), dict(menej)); return von_s
+
+
 def main():
     S, E, X = nacitaj(); von_s, zab = [], set(); meno = {s[0]: i for i, s in enumerate(S)}
     for n in STANICE:
         if n not in meno: print('CHÝBA stanica', n); continue
         st = meno[n]; sp = (S[st][1] / 1e7, S[st][2] / 1e7); r = random.Random('odstavene-' + n)
-        K = [i for i, e in E.items() if not e['m'] and not e['zle'] and e['L'] >= 48 and i not in zab and vzd(bod(e, .5), sp) < OKOLIE and i not in X]
+        K = [i for i, e in E.items() if i not in PEVNE and not e['m'] and not e['zle'] and e['rz'] >= 1435 and e['L'] >= 48 and i not in zab and vzd(bod(e, .5), sp) < OKOLIE and i not in X]
         K.sort(); r.shuffle(K); K.sort(key=lambda i: (E[i]['L'] < 110, vzd(bod(E[i], .5), sp) > 500)); treba = min(NAJ, max(2, round(len(K) * .22))); moje = []
         for i in K:
             if len(moje) >= treba: break
@@ -97,6 +238,7 @@ def main():
             V = suprava(r, len(moje), e['nap'], e['L'] - 2 * KRAJ); d = r.choice(smery); vol = max(0, (e['L'] - 2 * KRAJ - sum(map(dl, V))) / 2) / e['L']; f = .5 + r.uniform(-vol, vol) * .8; b = bod(e, f)
             zab.add(i); moje.append([i, st, d, round(f * 1e4), V, round(b[0], 5), round(b[1], 5)])
         print(f'{n}: koľají {len(K)}, vlaky', [' '.join(q[4]) for q in moje]); von_s += moje
+    von_s += kolajiska(S, E, X, zab)
     json.dump({'v': 1, 's': von_s}, open('assets/odstavene.json', 'w'), separators=(',', ':')); print('spolu', len(von_s), 'rušňov', sum(any(v[0] == 'R' for v in q[4]) for q in von_s))
 
 

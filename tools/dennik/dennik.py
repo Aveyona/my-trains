@@ -21,6 +21,8 @@ RUCNE = {
     '0.565.0': 'Príchod nakladacieho stroja', '0.425.1': 'Oprava zoznamu zmien', '0.610.0': 'Hermes v chate, misie dňa a baňa Zlatá žila', '0.611.0': 'Krajší ľudia, podzemná železnica a plynulejšia hra',
     '1.0.1': 'Chôdza v staniciach a bezpečnejšie priecestia',
     '1.0.2': 'Záchranná elektráreň, lazníčky a plynulé úzke trate',
+    '1.0.8': 'Skutočné areály v Mojom biznise, loď na Mare, rogalá a služobná zbraň',
+    '1.0.7': 'Dopravný úrad a polícia, skutočné rušňové depá, nové areály a misie',
     '1.0.6': 'Pozemky pri trati, oceliarne v Košiciach, kúpaliská a nové misie',
     '1.0.5': 'Nové menu na mobile, taxík cez telefón a Môj biznis bez obmedzenia',
     '1.0.0': 'Prvá plná verzia hry',
