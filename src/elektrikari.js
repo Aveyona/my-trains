@@ -7,8 +7,8 @@ import { MIESTA } from './elektraren.js';
 import { laznicky, jeLaznicky } from './laznicky.js';
 
 export const MIM = 'Elektráreň';
-/** čas navyše v ms: v Automatických brzdách sa posledný úsek ide najviac 10 km/h, bez neho by aj správna jazda meškala */
-export const pomaly = (id) => (id === 'hkarci2' ? 720000 : 0);
+/** čas navyše v ms: v Automatických brzdách sa posledný úsek ide najviac 20 km/h, bez neho by aj správna jazda meškala */
+export const pomaly = (id) => (id === 'hkarci2' ? 420000 : 0);
 /** z misie s príznakom mim urobí mimoriadny vlak: bez cestujúcich, lístkov a hlásenia v stanici; cp.ludia chýba, podľa toho sa riadia všetky ostatné časti hry */
 export function mimoriadny(cp, id) { cp.body[cp.body.length - 1].pr += pomaly(id); cp.mim = MIM; cp.cislo = MIM; delete cp.ludia; return cp; }
 

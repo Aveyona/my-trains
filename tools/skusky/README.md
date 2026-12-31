@@ -489,3 +489,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vkostolany.mjs`: úlohy misií z Veľkých Kostolian bez hry: banány vo vozni, poradie k rampe, minúta prejazdu a nahrávanie. Pár sekúnd. Celá jazda: `SADA=vkostolany VOZIDLO=754 STANICA=Leopoldov ZAC=Trnava OB=lahka LAD=560 node tools/skusky/karci-jazda.mjs hvko1`, naraz najviac dve.
 - Klávesy pešo (E, Q, číslice): `klavesy-peso.mjs` bez prehliadača hneď, `klavesy-hra.mjs` skutočné stlačenia v rušni, vozni a vonku, asi minúta.
 - Riadenie premávky zapnuté počas čakania na server: `riadit-sync.mjs`, bez hry, hneď.
+- Pohľad vo vlaku spoza chrbta: `pohlad-vlak.mjs [priečinok]`, vlastný vlak, motorový vozeň a cudzí vlak, asi dve minúty.
+- Rýchlosti na úzkych koľajach: `uzke-rychlosti.mjs`, hneď. Rýchlosti zapisuje `tools/uzke-rychlosti.mjs --zapis`, púšťať po `uzkorozchodne.py --kor` a `--chz`.
