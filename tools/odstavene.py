@@ -141,7 +141,9 @@ PEVNE = {
     # Trenčín-Zlatovce: vlečka liehovaru a koľaje pri skladoch
     5793, 5792, 5789, 5776, 5777, 5778, 5780, 5781,
     # závod na pneumatiky v Púchove: vlečka, koľaje medzi halami, koľaj pri sklade, severná hala a obrat na severe stanice
-    7623, 7624, 7625, 7626, 7629, 8216, 8217, 8231, 8229, 8230, 8225, 8226, 8227, 8220, 8219, 8221, 8222, 7628, 8249, 8251}
+    7623, 7624, 7625, 7626, 7629, 8216, 8217, 8231, 8229, 8230, 8225, 8226, 8227, 8220, 8219, 8221, 8222, 7628, 8249, 8251,
+    # Bratislava-Rača: mäsokombinát, terminál pohonných hmôt so skladmi, veľkosklad železa
+    2000, 2001, 2003, 2114, 2118, 2119, 2120, 2126, 2127, 2128, 2129, 2130, 2131, 2132, 2133, 2134, 2136, 2137, 2138, 2139, 2140, 2141, 2142, 2143}
 
 
 def vynechane():
