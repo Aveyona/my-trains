@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 .mt-bars{width:210px;font-size:13px}.mt-bars label{display:grid;grid-template-columns:42px 1fr 70px;gap:8px;align-items:center;margin:3px 0}.mt-bars i{height:9px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}.mt-bars u{display:block;height:100%;width:0;background:#7bc96f}.mt-bars i.r u{background:#ff7a5c}.mt-bars s{text-decoration:none;color:#dfe4d8;white-space:nowrap}.mt-bars p{margin:4px 0 0;color:#dfe4d8}
 .mt-btn{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}.mt-btn button{background:var(--bg)!important}.mt-btn .r,.mt-btn .r:hover{background:#a92a1b!important}
 .mt-lever{display:none}
-.mt-fps{position:absolute;right:5px;bottom:1px;z-index:4;font-size:11px;line-height:1.2;color:#fff;text-shadow:0 0 3px #000,0 1px 1px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.mt-fps{white-space:nowrap;position:absolute;right:5px;bottom:1px;z-index:4;font-size:11px;line-height:1.2;color:#fff;text-shadow:0 0 3px #000,0 1px 1px #000;pointer-events:none;font-variant-numeric:tabular-nums}
 .mt-toast{position:absolute;left:50%;top:96px;transform:translate(-50%,-8px);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 18px;opacity:0;transition:opacity .2s,transform .2s;max-width:min(560px,88vw);text-align:center}
 .mt-toast.on{opacity:1;transform:translate(-50%,0)}.mt-toast.bad{border-color:#ff7a5c}.mt-toast.ok{border-color:#7bc96f}
 .mt-menu,.mt-help{position:absolute;inset:0;display:flex;align-items:center;padding:3vh 5vw;overflow:auto}

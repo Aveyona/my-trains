@@ -342,6 +342,14 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
+/** Ako dlho web počítal odpoveď: hra to odčíta a vedľa FPS ukáže čistý čas cesty na server a späť (ping). */
+add_filter( 'rest_post_dispatch', function ( $r, $s, $q ) {
+	if ( $r instanceof WP_REST_Response && '/my-trains/v1/sync' === $q->get_route() && ! empty( $_SERVER['REQUEST_TIME_FLOAT'] ) ) {
+		$r->header( 'Server-Timing', 'php;dur=' . round( ( microtime( true ) - (float) $_SERVER['REQUEST_TIME_FLOAT'] ) * 1000, 1 ), false );
+	}
+	return $r;
+}, 10, 3 );
+
 function mytn_sync( WP_REST_Request $q ) {
 	global $wpdb;
 	$uid = get_current_user_id();
