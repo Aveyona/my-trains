@@ -258,7 +258,7 @@ function mytn_var_clean( $l, $druh ) {
 			'kmdo'  => empty( $s['kmdo'] ) ? 0 : max( $od + 5, mytn_cislo( $s['kmdo'], 5, 800 ) ),
 			'kedy'  => in_array( $s['kedy'] ?? '', array( 'den', 'noc' ), true ) ? $s['kedy'] : '',
 			'poc'   => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
-			't'     => mytn_text( $s['t'] ?? '', 300 ),
+			't'     => mytn_text( $s['t'] ?? '', 400 ),
 			'z'     => mytn_text( $s['z'] ?? '', 300 ),
 			'zz'    => mytn_text( $s['zz'] ?? '', 300 ),
 			'bocne' => mytn_bocne_zoznam( $s['bocne'] ?? array() ),
