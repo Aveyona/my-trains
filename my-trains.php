@@ -133,6 +133,7 @@ require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
+require_once MYTN_DIR . 'includes/kufor.php'; // misia Kufor, ktorý nie je môj (Čierna nad Tisou)
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
 require_once MYTN_DIR . 'includes/chodec.php'; // kde postava skončila

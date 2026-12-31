@@ -442,6 +442,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_lod_rest' ) && 'lodlistok' === $a ) {
 		return mytn_lod_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_kufor_rest' ) && in_array( $a, array( 'kufstav', 'kufzac', 'kufvlak', 'kufhotovo', 'kufchyt', 'kufkoniec', 'kufhlas', 'kuftip' ), true ) ) {
+		return mytn_kufor_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
 		return mytn_autozam_rest( $uid, $in, $now );
 	}
