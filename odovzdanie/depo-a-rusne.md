@@ -268,3 +268,10 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - **Odhad:** celá kabína (fotografia sa nenašla), druhé stanovisko na jazdu vzad, presné polohy náprav v rámci doložených rázvorov, výšky plošiny a búdky, prierez tendra, výška zvuku.
 - `spec.para.bar` = najvyšší tlak kotla na prístroji (bez údaja 13). `tlakBar()` v src/kotol.js vráti tlak tak, ako ho ukazuje prístroj.
 - Rušeň a tender sa v oblúku lámu (funkcia `zlom`), polohu počítajú z natočenia dvoch vodiacich bodov.
+
+## Misia Posledná para, depo Prievidza (31. 12. 2026, príbeh schválil majiteľ)
+- Hra: `src/para-misia.js` (páka, hliadka, kúrenie, točňa, dvojica) a `src/para-utek.js` (výhybky, policajný vozík, zatarasené smery). Server: `includes/para-misie.php`, bez neho sa misia neponúkne. Údaje hráča: `mytn_para`, `mytn_paranoc`.
+- Schválené: kroky príbehu, chytenie = koniec a 500 €, odmena 475.1 natrvalo a 8 000 / 16 000 / 40 000 €. Každý ďalší historický rušeň má dostať vlastnú misiu.
+- **Naša voľba, majiteľ nepotvrdil:** dva z troch smerov sú zatarasené náhodne (na náročnej vždy ostane voľný juh cez stanicu), náskok pred vozíkom 330 / 240 / 170 m (`OBT_PARA`), odchod od 10 barov, najkratší čas misie 150 s, parťák musí pomôcť aspoň raz, opakovanie za štvrtinu odmeny raz za deň.
+- Spoločné s misiou vo Vrútkach: `straznici.js`, `Stojan` z `drezina-utek.js`, `Rozhovor` z `drezina-rec.js`, `prehladPara` v `drezina-navod.js`. Zmena v nich sa týka oboch misií.
+- Neskúšané: dvaja skutoční hráči, skutočný telefón, zvuk, FPS na skutočnej karte.

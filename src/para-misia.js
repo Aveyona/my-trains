@@ -35,7 +35,7 @@ export const VECI = [
 ];
 /** kade chodia strážnici: [x, z, koľko stojí, smer pohľadu dx, dz]; prvých n podľa obtiažnosti */
 export const TRASY = [
-  [[14, 14, 3, -1, 0.3], [18, -8, 3, -1, 0], [6, -17, 4, -1, 1]],
+  [[14, 14, 3, -1, 0.3], [22, -12, 3, -1, 0.4], [6, -17, 4, -1, 1]],
   [[-6, 22, 3, -1, 0], [16, 28, 4, 0.3, 1], [28, 14, 3, 0, -1]],
   [[-17, -14, 4, 0, 1], [-40, -14, 3, 0, 1], [-28, -27, 3, 1, 0]],
   [[28, -18, 3, -1, 0], [38, 0, 4, -1, 0], [30, 14, 3, -1, 0]],
@@ -183,9 +183,10 @@ export class ParaMisia {
       if (hot) K.push(['Nasadiť páku', () => { this.krk = 4; PARA.rucne = 0; this.h.brzdi(); this.h.snd.beep(880, 0.08); this.tP = 0; }]); K.push([P.prik > 0 ? 'Prikladáš…' : 'Priložiť uhlie', () => { const q = priloz(); if (q) this.h.toast(q); this.tP = 0; }, hot]); K.push([P.nap > 0 ? 'Zastaviť vodu' : 'Pustiť vodu', () => { const q = napajaj(); if (q) this.h.toast(q); this.tP = 0; }, 1]); K.push(['Zoskočiť', () => p.von(), 1]);
     } else if (this.krk === 4) t = !na ? 'Vráť sa na rušeň.' : this.naMoste() ? 'Stoj v strede točne. V paneli točne vyber Koľaj 4, 5 alebo 6, tie vedú k stanici, a otoč na ňu rušeň.' + (this.par ? ` Otočiť ju môže aj ${on}.` : '') : this.zaTocnou() ? 'Odíď z depa smerom k stanici.' : 'Povoľ brzdu, pridaj trochu pary a pomaly zájdi na točňu. Zastav v jej strede.';
     else if (this.krk === 5) { const q = this.U.teraz(na, p.x, p.z); t = q[0]; K.push(...q[1]); if (na && Math.abs(this.h.S.v) < 0.1) K.push(['Zoskočiť', () => p.von(), 1]); } if (this.krk >= 4 && !na && this.priRusni(p.x, p.z)) K.push(['Vyliezť na rušeň', () => p.spat('')]);
-    K.push(['Návod', () => this.navod(), 1]); const pd = Math.round(this.S.podozrenie * 20) * 5, S = { pokoj: ['', 'Hliadka o tebe nevie'], pozor: ['poz', 'Hliadka spozornela'], hlada: ['poz', 'Hliadka hľadá'], nahana: ['zle', 'Hliadka ťa naháňa, utekaj!'] }[st], cara = (k, w, x) => `<span class="dr-p ${k}"><i style="width:${Math.round(w)}%"></i></span><small>${x}</small>`;
+    K.push(['Návod', () => this.navod(), 1]); const pd = Math.round(this.S.podozrenie * 20) * 5, S = { pokoj: ['', 'Hliadka o tebe nevie'], pozor: ['poz', 'Hliadka spozornela'], hlada: ['poz', 'Hliadka hľadá'], nahana: ['zle', 'Hliadka ťa naháňa, utekaj!'] }[st], cara = (k, w, x) => `${this.krk === 3 && touch ? '<span>' : ''}<span class="dr-p ${k}"><i style="width:${Math.round(w)}%"></i></span><small>${x}</small>${this.krk === 3 && touch ? '</span>' : ''}`;
     const kot = this.krk === 3 ? cara('', Math.min(100, bar / TLAK * 100), `Tlak ${de(bar)} z ${TLAK} barov`) + cara(P.voda < VODA ? 'poz' : '', P.voda * 100, `Voda ${Math.round(P.voda * 100)} %, treba ${VODA * 100} %`) + cara(this.dym > 0.72 ? 'zle' : this.dym > 0.45 ? 'poz' : '', this.dym * 100, this.dym > 0.72 ? 'Dym je vidieť' : 'Dym') : '';
-    volby.ukaz('para', { nadpis: 'Posledná para', pod: `krok ${n} z 5`, text: `<b>Teraz:</b> ${t}${kot}${this.krk < 5 ? cara(S[0], st === 'nahana' ? 100 : pd, S[1]) : cara(...this.U.naskok())}`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
+    const hl = this.krk < 5 ? cara(S[0], st === 'nahana' ? 100 : pd, S[1]) : cara(...this.U.naskok()), mriezka = (x) => (kot && touch ? `<span style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${x}</span>` : x); // na telefóne štyri ukazovatele v dvoch stĺpcoch, aby sa zmestili aj tlačidlá
+    volby.ukaz('para', { nadpis: 'Posledná para', pod: `krok ${n} z 5`, text: `<b>Teraz:</b> ${t}${mriezka(kot + hl)}`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
   }
   panelReci() { const R = this.rec, esc = this.h.esc; this.h.volby.ukaz('para', { nadpis: 'Rozhovor', pod: 'strážnik sa díva na teba', text: `<b>Strážnik:</b> ${esc(R.q.t)}<span class="dr-p ${R.t < 8 ? 'zle' : R.t < 16 ? 'poz' : ''}"><i style="width:${Math.round(R.t / 2) * 5}%"></i></span><small>${R.t < 8 ? 'Už ho to nebaví, odpovedz niečo milé' : `${esc(this.meno)} má teraz voľnú cestu`}</small>`, volby: R.q.v.map(([t], i) => ({ t, main: 1, f: () => { this.h.snd.beep(this.rec && this.rec.odpovedz(i) > 0 ? 880 : 420, 0.06); this.tP = 0; } })) }); }
   vezmi() { if (this.paka) return; this.paka = 1; this.krk = Math.max(2, this.krk); this.pk.visible = false; this.h.snd.beep(990, 0.12); this.h.toast('Páku regulátora máš.'); this.zasluha++; this.tP = 0; this.skor(); }
