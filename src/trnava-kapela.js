@@ -27,12 +27,12 @@ const VYCITKY = ['Pomalšie, tuba nestíha dýchať!', 'Toto nebol pochod, toto 
 export function pridajKapelu(P) {
   for (const [k, S] of Object.entries(SKLADBY)) {
     const [a, b] = S.lim;
-    P['z_' + k] = function () { return this.h.trat.h.koniec() < 3600 ? null : { hra: 0, zle1: 0, t: k === 'trkap1' ? `Skúšame pochod a bubeník ostal doma. Takt nám dávajú vaše kolesá: držte ${a} až ${b} km/h, kým ho neprehráme celý.` : `Teraz valčík, ten je pomalší. Držte ${a} až ${b} km/h, nech si večer v Seredi nešliapu po nohách.` }; };
+    P['z_' + k] = function () { const L = this.h.trat.h.koniec(); return L < 2000 ? null : { hra: 0, naj: Math.min(3400, L - 700) /* pred cieľom ostane miesto na brzdenie */, zle1: 0, t: k === 'trkap1' ? `Skúšame pochod a bubeník ostal doma. Takt nám dávajú vaše kolesá: držte ${a} až ${b} km/h, kým ho neprehráme celý.` : `Teraz valčík, ten je pomalší. Držte ${a} až ${b} km/h, nech si večer v Seredi nešliapu po nohách.` }; };
     P['k_' + k] = function (s, dt, v) {
       const kmh = v * 3.6, ok = kmh >= a - 0.5 && kmh <= b + 0.5, d = this.h.S.dist - s.D0; s.nav = { lim: b, drz: [a, b] }; (this.kapela ||= new Kapela(this.h.snd)).krok(S, v * dt, v, ok); if (ok) { s.hra += dt; s.bola = 1; s.zle1 = 0; } else if (v > 2) s.zle1 += dt; s.pod = Math.min(1, s.hra / S.s);
       if (s.bola && s.zle1 > 5 && this.T > (s.tV || 0)) { s.tV = this.T + 22; this.h.radio('Kapelník', kmh > b ? VYCITKY[Math.random() * VYCITKY.length | 0] : POMALE[Math.random() * POMALE.length | 0]); }
       const z = Math.max(1, Math.ceil(S.s - s.hra)); s.txt = v < 2 ? `Kapela čaká, kým sa vlak rozbehne. Potom drž ${a} až ${b} km/h.` : ok ? `Znie ${S.n}! Ešte ${z} s.` : kmh < a ? `Kapela je falošná. Zrýchli.` : `Kapela je falošná. Spomaľ.`;
-      if (s.hra >= S.s) return this.hotovo(true, k === 'trkap1' ? 'Pochod sedí na takt! Takého bubeníka sme ešte nemali.' : 'Valčík ako z promenády. V Seredi budú tancovať.'); if (d > 3400) this.hotovo(false, 'Skúška sa rozsypala. Kapelník rozdáva cukríky na upokojenie a noty otáča správnou stranou hore.');
+      if (s.hra >= S.s) return this.hotovo(true, k === 'trkap1' ? 'Pochod sedí na takt! Takého bubeníka sme ešte nemali.' : 'Valčík ako z promenády. V Seredi budú tancovať.'); if (d > s.naj) this.hotovo(false, 'Skúška sa rozsypala. Kapelník rozdáva cukríky na upokojenie a noty otáča správnou stranou hore.');
     };
   }
 }
