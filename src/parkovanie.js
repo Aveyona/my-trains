@@ -1,6 +1,7 @@
 // Živé parkovisko a autobusy: auto príde po ceste, zaparkuje na voľné miesto pri stanici a človek ide na vlak; iný sa vráti k autu a odíde. Na zastávky pravidelne chodia autobusy.
 // Kedy a kto, vychádza zo spoločného času a z miesta na mape (plan-aut.js), preto to všetci hráči vidia rovnako.
 import { nah, cislo, zRetazca } from './plan-aut.js';
+import { hlbka } from './auto-tvar.js';
 
 const uhol = (x, z) => Math.atan2(-x, -z), BUS = 480; // s, ako často môže na zastávku prísť autobus
 
@@ -29,11 +30,16 @@ export class Parkovanie {
     this.kde = cam; this.t += dt; const { cars, land, ces, okolie } = this.h;
     for (const c of this.cakaju || []) if (c.rob && c.auto && ((c.auto.dead && !this.L.some((q) => q.m === c)) || this.t > c.do)) { c.auto.dead = true; c.rob = 0; c.auto = null; } if (this.cakaju) this.cakaju = this.cakaju.filter((c) => c.rob);
     for (const q of this.L) {
-      if (q.caka > 0) { q.caka -= dt; q.brz = true; continue; } const zv = (q.smer > 0 ? 1 - q.u : q.u) * q.K.L, ciel = Math.min(q.smer > 0 ? 3.6 : 2, 0.35 + zv * 0.7); q.brz = q.v > ciel + 0.05 || zv < 1.2; q.v += Math.max(-3 * dt, Math.min(1.2 * dt, ciel - q.v)); q.u += q.smer * q.v * dt / q.K.L; q.ro += q.smer * q.v * dt; const u = Math.max(0, Math.min(1, q.u)), p = this.bod(q.K, u); q.x = p.x; q.z = p.z; { let e = p.a - q.a; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; q.a += e * Math.min(1, dt * 8); q.sm = q.smer > 0 && q.u < 0.5 ? (Math.sin(q.K.a - q.a) > 0 ? -1 : 1) : 0; }
+      if (q.caka > 0) { q.caka -= dt; q.brz = true; continue; } const zv = (q.smer > 0 ? 1 - q.u : q.u) * q.K.L, ciel = this.vCeste(q) ? 0 : Math.min(q.smer > 0 ? 3.6 : 2, 0.35 + zv * 0.7); q.brz = q.v > ciel + 0.05 || zv < 1.2; q.v = ciel ? q.v + Math.max(-3 * dt, Math.min(1.2 * dt, ciel - q.v)) : Math.max(0, q.v - 7 * dt); q.u += q.smer * q.v * dt / q.K.L; q.ro += q.smer * q.v * dt; const u = Math.max(0, Math.min(1, q.u)), p = this.bod(q.K, u); q.x = p.x; q.z = p.z; { let e = p.a - q.a; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; q.a += e * Math.min(1, dt * 8); q.sm = q.smer > 0 && q.u < 0.5 ? (Math.sin(q.K.a - q.a) > 0 ? -1 : 1) : 0; }
       const sx = -Math.sin(q.a), sz = -Math.cos(q.a), Y = (a, b) => land.y(q.x + sx * a - sz * b, q.z + sz * a + sx * b, q.y), y = (Y(1.4, 0) + Y(-1.4, 0)) / 2 + 0.02; q.y += (y - q.y) * Math.min(1, dt * 10); q.p = Math.atan2(Y(1.4, 0) - Y(-1.4, 0), 2.8); q.r = Math.atan2(Y(0, 0.78) - Y(0, -0.78), 1.56);
       if (q.smer > 0 && q.u >= 0.995) { const c = q.m; Object.assign(c, { nie: false, k: q.k, c: q.c, x: q.x, z: q.z, y: q.y, a: q.a, p: q.p, r: q.r, rob: 0, auto: null }); okolie.prekresli(); q.hot = 1; ces.zVozidla(q.x - sz * -1.3, q.z + sx * -1.3, q.h); }
       else if (q.smer < 0 && q.u <= 0.01) { const b = q.b; if (cars.plno(q.x, q.z, 13) || !cars.LS.has(b.l)) { q.u = 0.01; q.v = 0; q.brz = true; if (!cars.LS.has(b.l)) q.hot = 1; continue; } const a = cars.spawn(null, b.l, b.s, q.d, 0.5, q.h, { ...cars.vlastnosti(b.l, q.h), k: q.k, c: q.c }); Object.assign(a, { x: q.x, y: q.y, z: q.z, a: q.a, ro: q.ro }); q.hot = 1; } }
     this.L = this.L.filter((q) => !q.hot); if ((this.tB = (this.tB || 0) - dt) <= 0) { this.tB = 2; this.busy(cam, hod); }
+  }
+  /** stojí parkujúcemu autu v dráhe do 1,5 m iné auto, napríklad hráčovo alebo z premávky? */
+  vCeste(q) {
+    const u = Math.max(0, Math.min(1, q.u + q.smer * 1.5 / q.K.L)), p = this.bod(q.K, u), P = { x: p.x, z: p.z, a: p.a, k: q.k }, T = { x: q.x, z: q.z, a: q.a, k: q.k }, zle = (c) => { if (c === q || c === q.m || c.dead || c.nie || c.x === undefined || Math.abs(c.x - q.x) > 14 || Math.abs(c.z - q.z) > 14 || Math.abs(c.y - q.y) > 2.5) return false; const h = hlbka(P, c); return h > 0.05 && h > hlbka(T, c); };
+    return this.h.cars.cars.some((c) => c.a !== null && zle(c)) || !!(this.h.cars.cudzie && this.h.cars.cudzie().some(zle));
   }
   /** autobusy podľa cestovného poriadku: na každú zastávku asi každých 8 minút, v noci nie */
   busy(cam, hod) {

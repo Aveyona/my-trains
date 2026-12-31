@@ -18,7 +18,7 @@
    "eur": 8000,
    "xp": 600,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -44,7 +44,7 @@
    "eur": 10000,
    "xp": 800,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -71,7 +71,7 @@
    "eur": 20000,
    "xp": 1500,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -99,7 +99,7 @@
    "eur": 9000,
    "xp": 700,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -126,7 +126,7 @@
    "eur": 16000,
    "xp": 1300,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -154,7 +154,7 @@
    "eur": 22000,
    "xp": 1700,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -182,7 +182,7 @@
    "eur": 14000,
    "xp": 900,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -209,7 +209,7 @@
    "eur": 18000,
    "xp": 1300,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -236,7 +236,7 @@
    "eur": 40000,
    "xp": 2500,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [

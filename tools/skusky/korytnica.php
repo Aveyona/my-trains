@@ -61,7 +61,14 @@ over( 'druhý už nie', array( 0, 1 ), array( mytn_korytnica_koniec( 1, 'hkor4' 
 over( 'iná misia sa neráta', null, mytn_korytnica_koniec( 1, 'hzvo1' ) );
 $KUPILI = array();
 over( 'po predaji sa misie zamknú, splnené ostanú', array( array(), 4 ), array( $pon( 1 ), count( mytn_korytnica_splnene( 1 ) ) ) );
+// Map editor (includes/editor.php): správca vidí stanice aj bez kúpeľov, ostatní ako v hre
+preg_match( '/^function mytn_editor_korytnica.*?^}/ms', file_get_contents( MYTN_DIR . 'includes/editor.php' ), $f );
+eval( $f[0] );
+$UID = 1;
+over( 'editor: správca vidí stanice, hráč len koľaje, posiela sa do nastavenia', array( array( 1, 1 ), array( 1, 0 ), 1 ), array( array( mytn_editor_korytnica( true )['zap'], mytn_editor_korytnica( true )['ma'] ), array_values( mytn_editor_korytnica( false ) ), preg_match( "/'korytnica' => mytn_editor_korytnica/", file_get_contents( MYTN_DIR . 'includes/editor.php' ) ) ) );
+over( 'hra: bez kúpeľov ma = 0 aj správcovi', array( 'zap' => 1, 'ma' => 0 ), mytn_korytnica_cfg( 1 ) );
 update_option( 'mytn_korytnica_zap', 0 ); $KUPILI = array( 1 );
+over( 'editor: po vypnutí nič ani pre správcu', array( 'zap' => 0, 'ma' => 0 ), mytn_editor_korytnica( true ) );
 over( 'po vypnutí misie aj ich stanice zmiznú', array( array(), array() ), array( $pon( 1 ), $zoz( 1 ) ) );
 passthru( PHP_BINARY . ' ' . escapeshellarg( __FILE__ ) . ' bez-stanic', $k );
 $zle += $k ? 1 : 0;

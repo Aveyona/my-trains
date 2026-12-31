@@ -5,7 +5,9 @@ import { TYP, variacie, nastav, jazda, kroky, peso, BANA } from './priebeh-misie
 import { najdiTrasu, novaSiet, Trasa } from './priebeh-trasa.js';
 import { PosunSim } from './priebeh-posun.js';
 import { BanskaOs } from './bana-os.js';
-import { DrezinaMisia, LON, LAT, C as COS, D as SIN, KRYTY, SMER, OD } from './drezina-misia.js';
+import { DrezinaMisia, LON, LAT, C as COS, D as SIN } from './drezina-misia.js';
+import { KRYTY, SMER } from './drezina-miesta.js';
+const OD = 330; // m úteku, ktoré ukáže prehľad
 import { Straznici, OBT_HLIADKY } from './straznici.js';
 import { Vlak } from './vlak.js';
 import { VAGONY } from './modely/vagony/index.js';
@@ -60,7 +62,7 @@ export class Priebeh {
   }
   async pripravPosun(st, plati) {
     const D = await fetch(this.h.assets + 'posun-dvaja.json').then((r) => r.json()); if (!plati()) return; const q = D[this.r.id.slice(3)]; if (!q || st < 0) throw new Error('úloha pre túto stanicu nie je v súbore posunu'); this.D = q; this.st = st; const { net } = this.h, N = novaSiet(net, net.stations[st]); await N.load(0, 0, 2500, () => {}); if (!plati()) return; const T = new Trasa(N), s = net.stations[st], miesto = (e) => { const E = N.edges[e]; if (!E) return null; const p = N.at(e, E.len / 2), [lon, lat] = T.gps(p.x, p.z); return { lon, lat, h: N.y(e, E.len / 2) + N.raw.h0 }; };
-    this.N = N; this.L = q.K.length; this.E = [{ d: 0, typ: 'zac', n: 'Začiatok: ' + s.name, t: q.t + ' Posunovač vedie rušeň, výhybkár mu stavia cestu.', p: { lon: s.lon / 1e7, lat: s.lat / 1e7, h: N.raw.h0 } }, ...q.K.map((k, i) => ({ d: i + 1, typ: i === q.K.length - 1 ? 'koniec' : 'miesto', c: `${i + 1}/${q.K.length}`, n: k.t, t: `${k.a === 'vezmi' ? 'Pripojiť' : 'Odstaviť'} vozne: ${k.n}. Výhybkár najprv postaví cestu, až potom posunovač ide.`, p: miesto(k.e) }))];
+    this.N = N; this.L = q.K.length; this.E = [{ d: 0, typ: 'zac', n: 'Začiatok: ' + s.name, t: q.t + (q.sam ? '' : ' Posunovač vedie rušeň, výhybkár mu stavia cestu.'), p: { lon: s.lon / 1e7, lat: s.lat / 1e7, h: N.raw.h0 } }, ...q.K.map((k, i) => ({ d: i + 1, typ: i === q.K.length - 1 ? 'koniec' : 'miesto', c: `${i + 1}/${q.K.length}`, n: k.t, t: `${k.a === 'vezmi' ? 'Pripojiť' : k.a === 'pusti' ? 'Spustiť z pahorka' : 'Odstaviť'} vozne: ${k.n}.${q.sam ? '' : ' Výhybkár najprv postaví cestu, až potom posunovač ide.'}`, p: miesto(k.e) }))];
   }
   zacPosun(i) { if (this.ps) this.ps.zrus(); this.ps = null; if (!this.D || !this.h.net.edges[this.D.S[0].e]) return; this.ps = new PosunSim({ net: this.h.net, scene: this.h.scene }, this.D, this.st); if (i) this.ps.zac(i); this.gen = this.h.net.gen; this.stav(this.ps.zle); }
   // ------------------------------------------------------------ poloha

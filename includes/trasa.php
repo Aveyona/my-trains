@@ -115,10 +115,13 @@ function mytn_trasa_over( $uid, $m, $now ) {
 	$z  = $st[ (int) $m->zac ] ?? null;
 	$c  = $st[ (int) $m->ciel ] ?? null;
 	$km = $z && $c ? mytn_vzd( $z[1] / 1e7, $z[2] / 1e7, $c[1] / 1e7, $c[2] / 1e7 ) : 0;
+	if ( (int) $m->zac === (int) $m->ciel && defined( 'MYTN_OKRUHY' ) ) { // do areálu závodu a späť: priama vzdialenosť je nula, cesta sa aj tak musí prejsť
+		$km = (float) $m->km;
+	}
 	if ( ! empty( $m->vypravca ) ) { // ponuku výpravcu mohol hráč prijať už na ceste
 		$km -= 6;
 	}
-	if ( $km < 3 ) {
+	if ( $km < ( $m->zac && (int) $m->zac === (int) $m->ciel ? 1 : 3 ) ) { // aj krátky okruh do areálu sa musí prejsť
 		return null;
 	}
 	$T    = json_decode( (string) ( $m->trasa ?? '' ), true );

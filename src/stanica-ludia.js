@@ -18,7 +18,7 @@ export class StanicaLudia {
     const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = P.smerovac(c, snd.g[kam], snd.sluch); n.buffer = b; n.playbackRate.value = rate; f.type = 'lowpass'; f.Q.value = 0.4; f.frequency.value = Math.min(dnu ? 1300 : lp, lp / (1 + e / 22)); g.gain.value = v; p.daj(s, z); n.connect(f); f.connect(g); g.connect(p.n); n.start(0, od, d); n.onended = () => { g.disconnect(); p.n.disconnect(); }; return true;
   }
   /** úsek hlasu, ktorý nezaznel medzi poslednými */
-  veta(zena) { const L = HOVOR.map((q, i) => i).filter((i) => HOVOR[i][0] === zena && !this.bolo.includes(i)), i = L[R() * L.length | 0]; this.bolo.push(i); if (this.bolo.length > 9) this.bolo.shift(); return HOVOR[i]; }
+  veta(zena) { const L = HOVOR.map((q, i) => i).filter((i) => HOVOR[i][0] === zena && !this.bolo.includes(i)), i = L[R() * L.length | 0]; this.bolo.push(i); if (this.bolo.length > 5) this.bolo.shift(); return HOVOR[i]; }
   /** kto sa práve rozpráva: najviac tri dvojice naraz, po rozhovore je chvíľu ticho */
   vyber(L, tichy) {
     const { r } = this, t = r.t, max = Math.max(1, Math.round((r.h.snd.usp ? 1 : L.length > 14 ? 3 : 2) * tichy)); for (const [k, v] of this.pokoj) if (v < t) this.pokoj.delete(k);

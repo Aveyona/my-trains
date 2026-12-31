@@ -1,6 +1,7 @@
 // Zvieratá v krajine: kravy na lúkach a srnky na okraji lesa. Tvary a pohyb sú v modely/zvierata, tu sa rozhoduje, kde sú a čo robia.
 // Miesto, počet, plemeno aj pohyb vychádzajú z miesta na mape a zo spoločného času, preto ich všetci hráči vidia rovnako. Útek pred vlakom počíta každý sám.
 import { naPozemku } from './mimo-pozemkov.js';
+import { utek } from './zver-vlaky.js';
 import * as THREE from 'three';
 import { POC } from './rocne.js';
 import { ZP } from './polia.js';
@@ -61,13 +62,13 @@ export class Zvierata {
 
   /** V = [[x, z, rýchlosť, je to človek]…] */
   update(cam, dt, hod, V = []) {
-    if (!this.on || !this.net.raw || !this.land.t) return; dt = Math.min(dt, 0.1); const [D, N, d0, d1] = KVAL[this.kval] || KVAL.high, t = this.cas(); CAS.value = t % 5000; if ((this.tC -= dt) <= 0) { this.tC = 0.4; this.stvorce(cam, hod, D); }
+    if (!this.on || !this.net.raw || !this.land.t) return; dt = Math.min(dt, 0.1); const [D, , d0, d1] = KVAL[this.kval] || KVAL.high, N = this.max ?? 90, t = this.cas(); CAS.value = t % 5000; if ((this.tC -= dt) <= 0) { this.tC = 0.4; this.stvorce(cam, hod, D); }
     const X = Math.round(cam.x / 100) * 100, Z = Math.round(cam.z / 100) * 100, M = []; this.G.position.set(X, 0, Z);
     for (const q of (this.navyse && this.navyse.length) || this.farma ? this.L.concat(this.navyse || [], this.farma || [] /* stádo zachránenej farmy, farmy.js */) : this.L) {
       const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > D) continue; if (q.riad) { M.push([d, q]); continue; } /* zver na trati, zver-trat.js */ const [v, m] = this.hrozba(q, V), srna = q.d === 'srnka';
       if (q.ut) { // útek do lesa
         q.tu += dt; if (q.tu < q.ut) { q.cg = 0; q.cw = q.cb = 0; q.ct = v ? Math.max(-1.1, Math.min(1.1, kratko(smer(v[0] - q.x, v[1] - q.z) - q.a))) : 0; } else { const s = Math.min(9.5, 3 + (q.tu - q.ut) * 6), c = smer(q.U[0] + (q.n - 0.5) * 0.5, q.U[1] + (nah(q.h, 31) - 0.5) * 0.5); q.a += kratko(c - q.a) * Math.min(1, dt * 5); q.x -= Math.sin(q.a) * s * dt; q.z -= Math.cos(q.a) * s * dt; q.pr = (q.pr || 0) + s * dt; q.cg = q.ct = q.cw = 0; q.cb = 1; q.f += dt * 13; if (q.pr > q.U[2] + 34) { q.prec = true; continue; } }
-      } else { this.pasie(q, t, dt, srna ? 9 : 11, srna ? 26 : 42, srna ? 0.75 : 0.55); if (v && m < 130) { q.cg = 0; if (!q.cw) q.ct = Math.max(-1.1, Math.min(1.1, kratko(smer(v[0] - q.x, v[1] - q.z) - q.a))); if (srna && (m < 38 || (q.boji && m < 95) || (this.huka && this.huka() && m < 130))) { q.ut = 0.5 + q.n * 1.3; q.tu = 0; } else if (!srna && q.n < 0.35 && !q.cw) q.cg = 1; } } // tretina kráv sa vlakom nedá rušiť
+      } else { this.pasie(q, t, dt, srna ? 9 : 11, srna ? 26 : 42, srna ? 0.75 : 0.55); if (v && m < 130) { q.cg = 0; if (!q.cw) q.ct = Math.max(-1.1, Math.min(1.1, kratko(smer(v[0] - q.x, v[1] - q.z) - q.a))); if (srna && (m < 38 || (q.boji && m < 95) || (this.huka && this.huka() && m < 130))) { q.ut = 0.5 + q.n * 1.3; q.tu = 0; const o = (q.n - 0.5) * 0.5, [u, m, ine] = utek(this.net, q.x, q.z, Math.atan2(q.U[1], q.U[0]) + o, q.U[2] + 34); if (ine) q.U = [Math.cos(u), Math.sin(u), Math.max(0, m - 34)]; /* nie cez koľaje */ } else if (!srna && q.n < 0.35 && !q.cw) q.cg = 1; } } // tretina kráv sa vlakom nedá rušiť
       const k = q.prve ? 1 : Math.min(1, dt * 2.2); q.g += (q.cg - q.g) * k; q.t += (q.ct - q.t) * k; q.w += (q.cw - q.w) * Math.min(1, k * 2); q.b += (q.cb - q.b) * Math.min(1, k * 2.4);
       const e = q.d === 'krava' ? 0.62 : 0.33, sx = -Math.sin(q.a), sz = -Math.cos(q.a), y = this.land.y(q.x, q.z, null); if (y === null) continue; if (d < d1) { q.sf = (this.land.y(q.x + sx * e, q.z + sz * e, y) - this.land.y(q.x - sx * e, q.z - sz * e, y)) / (2 * e); q.sb = (this.land.y(q.x - sz * 0.3, q.z + sx * 0.3, y) - this.land.y(q.x + sz * 0.3, q.z - sx * 0.3, y)) / 0.6; } q.y = y; q.prve = false; M.push([d, q]);
     }

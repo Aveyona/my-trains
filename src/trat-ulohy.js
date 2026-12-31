@@ -27,7 +27,7 @@ const CATY = {
   uzovka: { typ: 'trolej', t: ODPRATANIE, trolej: 1, kto: 'Vedúci čaty', r: 'Vidíme vás, stojte. Napätie je vypnuté, ideme na rebrík.', praca: 'Čata opravuje trolej. Stoj, kým nezapnú napätie.', pred: 'opravou troleja', este: 'čata je ešte na rebríku', zle: 'Nezastavil si včas a čata musela z rebríka. Opravu dokončí iný vlak.' },
 };
 export const STOJKY = Object.keys(CATY);
-const kamen = (i) => { const g = new THREE.IcosahedronGeometry(1, 1), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k), f = 0.82 + 0.3 * Math.abs(Math.sin(x * 5.1 + i) * Math.cos(z * 4.3 + y * 3.7 + i * 2)); P.setXYZ(k, x * f, y * f * 0.8, z * f); } g.computeVertexNormals(); return g; };
+export const kamen = (i) => { const g = new THREE.IcosahedronGeometry(1, 1), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k), f = 0.82 + 0.3 * Math.abs(Math.sin(x * 5.1 + i) * Math.cos(z * 4.3 + y * 3.7 + i * 2)); P.setXYZ(k, x * f, y * f * 0.8, z * f); } g.computeVertexNormals(); return g; };
 
 export class TratUlohy {
   /** h = { S, I, scene, net, world, land, cars, ces, snd, center, celo(smer), stanice(), huka(), radio(kto, text), dlzka() = metre od čela po koniec vlaku, praca = h pre Praca } */
@@ -79,7 +79,7 @@ export class TratUlohy {
   k_strom(s, dt, v, d) {
     const c = CATY[s.k]; if (s.vys) return; if (d < 3 && v > 0.3) { s.p.g = c.t; if (c.naraz) this.h.snd.hit(0.7, 70); return this.hotovo(false, c.zle); }
     if (s.faza === 'cesta') { if (v < 0.05 && (d < 180 || s.sama)) { s.faza = 'praca'; s.txt = c.praca; this.h.radio(c.kto, c.r); } else s.txt = v < 0.05 ? 'Popojdi bližšie, čata ťa odtiaľto nevidí.' : d < 180 ? `Zastav pred ${c.pred}.` : `Spomaľ a zastav pred ${c.pred}, najviac 180 m.`; }
-    else { if (v < 0.05) s.p.g = Math.min(c.t, s.p.g + dt); s.txt = v < 0.05 ? c.praca : `Zastav, ${c.este}.`; s.pod = s.p.g / c.t; if (s.p.g >= c.t) this.hotovo(true); }
+    else { if (v < 0.05) s.p.g = Math.min(this.h.pomoc2 && this.h.pomoc2() ? c.t * 0.97 : c.t /* druhý hráč ešte pomáha pri koľaji, src/pomoc.js */, s.p.g + dt); s.txt = v < 0.05 ? c.praca : `Zastav, ${c.este}.`; s.pod = s.p.g / c.t; if (s.p.g >= c.t) this.hotovo(true); }
   }
   // ------------------------------------------------------------ lavína, kamene, oprava troleja
   /** o koľko metrov je svah vedľa koľaje vyššie, a na ktorej strane */
@@ -129,7 +129,7 @@ export class TratUlohy {
     if (vp > 0 && Math.hypot(dx, dz) > 1e-4) { const k = Math.atan2(-dx, -dz), q = Math.atan2(Math.sin(k - (M.a ?? k)), Math.cos(k - (M.a ?? k))); M.a = (M.a ?? k) + q * Math.min(1, dt * 5); } M.a ??= Math.atan2(-a.tx * s.sm, -a.tz * s.sm); M.x = x; M.z = z; M.y = Math.abs(M.o) < 2 ? y - 0.12 : ces.zem(x, z, y - 0.4); M.f += vp * dt / 3.5 * 6.2832; M.w = vp > 0 ? 1 : 0; M.st = vp > 3 ? 1 : 0; zver.navyse = [M];
   }
   k_medved(s, dt, v, d) {
-    const D = d + s.w, M = s.M; if (!s.bok) this.vedla(s, 0, 1); if (M && !s.prc) { const ute = s.utek && (s.tu = (s.tu || 0) + dt) > 1.2, vp = ute ? 7 : s.utek || d > 1200 ? 0 : s.w < MEDVED - 5 ? 1.1 : 0; if (ute) M.o += vp * dt; else s.w += vp * dt; this.medvedPoz(s, dt, vp); if (M.o > 45) { s.prc = 1; this.h.zver.navyse = []; } }
+    const D = d + s.w, M = s.M; if (!s.bok) this.vedla(s, 0, 1); if (M && !s.prc) { const ute = s.utek && (s.tu = (s.tu || 0) + dt) > 1.2, vp = ute ? 7 : s.utek || d > 1200 ? 0 : s.w < MEDVED - 5 ? 1.1 : 0; const pri = ute && M.o > 2 && M.vx !== undefined && this.h.vlaky && this.h.vlaky.cesta(M.x, M.y, M.z, M.vx, M.vz, 3, 1) < Infinity; /* na vedľajšej koľaji ide vlak, počká */ const x0 = M.x, z0 = M.z; if (pri) ; else if (ute) M.o += vp * dt; else s.w += vp * dt; this.medvedPoz(s, dt, pri ? 0 : vp); if (ute && !pri && x0 !== undefined) { const l = Math.hypot(M.x - x0, M.z - z0); if (l > 1e-3) { M.vx = (M.x - x0) / l; M.vz = (M.z - z0) / l; } } if (M.o > 45) { s.prc = 1; this.h.zver.navyse = []; } }
     if (s.vys) return; if (v > 0.5 && D < Math.max(30, v * 3)) { s.utek = 1; s.tu = 9; return this.hotovo(false, 'Nezabrzdil si včas. Medveď odskočil do lesa sám a nič mu nie je, ochranári ho pozrú bez teba.'); }
     if (s.huk && !s.utek && M && D < 400) { s.utek = 1; this.h.snd.beep(700, 0.05); }
     if (s.faza === 'cesta') { if (v < 0.05 && (D < 300 || s.sama)) { s.faza = 'caka'; this.h.radio('Ochranár', 'Vidíte ho? Stojte, kým nezájde do lesa, a povedzte nám, ktorým smerom šiel.'); } else { s.txt = v < 0.05 ? 'Popojdi bližšie, najviac 300 m od medveďa.' : s.huk ? 'Zastav aspoň 40 m pred medveďom.' : 'Zatrúb a zastav aspoň 40 m pred medveďom.'; return; } }
@@ -155,7 +155,7 @@ export class TratUlohy {
   /** pracovník pri koľaji ukazuje vlaku, dvaja na ceste autám */
   poza(s, vlak, auta) { (s.C || []).forEach((c, i) => c.zrus().cakaj(1e6, i ? auta : vlak, c.smer)); }
   k_priecestie(s, dt, v, d) {
-    const w = s.kto || 'pracovník', W = s.kto || 'Pracovník'; s.stoji = s.faza === 'auta' && v < 0.05 ? 1 : 0; const caka = s.kto && this.h.pomoc && this.h.pomoc(); /* druhý hráč ešte autá nezastavil */
+    const w = s.kto || 'pracovník', W = s.kto || 'Pracovník'; s.stoji = s.faza === 'auta' && v < 0.05 ? 1 : 0; const caka = s.kto ? this.h.pomoc && this.h.pomoc() : this.h.pomoc2 && this.h.pomoc2(); /* druhý hráč ešte autá nezastavil */
     if (!this.h.cars.groups.includes(s.g)) { const n = this.h.cars.groups.find((g) => g.m.some((m) => m.e === s.e && Math.abs(m.s - s.s) < 1)); if (n) { n.rucne = s.g.rucne; s.g = n; } } // priecestia sa po načítaní okolia skladajú nanovo
     if (s.vys) { if (d < -this.h.dlzka() - 12 && s.g.rucne === 2) { s.g.rucne = 1; this.poza(s, 'volny', 'volnotrat'); } if (d < -this.h.dlzka() - 250) s.g.rucne = 0; return; }
     if (d < 25 && d > -15) s.vmax = Math.max(s.vmax, v * 3.6); if (s.faza !== 'volno' && s.je && d < 420 && s.g.rucne === 1) { s.g.rucne = 2; this.poza(s, 'stojka', 'stojka'); }

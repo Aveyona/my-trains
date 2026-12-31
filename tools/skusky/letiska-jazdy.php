@@ -27,7 +27,7 @@ $auto( 1, 21.267, 48.7218 ); over( 'na stanici nie', 'Taxík ešte nie je v ciel
 $auto( 1, $KE[0], $KE[1] ); over( 'teleport nie', true, str_contains( $P( array( 'akcia' => 'ciel' ) ), 'príliš rýchlo' ) );
 $pred( 1, 10 ); $a = $ma( 1 ); $b = $ma( 2 ); $r = $P( array( 'akcia' => 'ciel', 'narazy' => 1 ) ); over( 'jeden náraz: 80 %', array( 1040, 56, 1040, 0 ), array( $r['eur'], $r['xp'], $ma( 1 ) - $a, $r['mes'] ) );
 over( 'majiteľ za iného hráča 500 €', 500, $ma( 2 ) - $b ); over( 'druhýkrát nie', true, str_contains( $P( array( 'akcia' => 'ciel' ) ), 'neplatí' ) );
-$chod = function ( $u, $min = 10, $b = array() ) use ( $P, $pred, $auto, $KE ) { $r = $P( array( 'akcia' => 'jazda', 'letisko' => 'kosice' ), $u ); if ( is_string( $r ) ) { return $r; } $pred( $u, $min ); $auto( $u, $KE[0], $KE[1] ); return $P( array( 'akcia' => 'ciel' ) + $b, $u ); };
+$chod = function ( $u, $min = 10, $b = array() ) use ( $P, $pred, $auto, $KE ) { usleep( 2000 ); /* dve jazdy v tej istej milisekunde by mali rovnaký kľúč výplaty */ $r = $P( array( 'akcia' => 'jazda', 'letisko' => 'kosice' ), $u ); if ( is_string( $r ) ) { return $r; } $pred( $u, $min ); $auto( $u, $KE[0], $KE[1] ); return $P( array( 'akcia' => 'ciel' ) + $b, $u ); };
 over( 'meškanie 70 %', array( 1, 910 ), array_values( array_intersect_key( $chod( 1, 23 ), array( 'eur' => 1, 'mes' => 1 ) ) ) ); $chod( 1 );
 over( 'štvrtá za deň nie', true, str_contains( $chod( 1 ), 'zajtra' ) );
 $b = $ma( 2 ); $r = $chod( 2 ); over( 'majiteľ za vlastnú jazdu 250 € k odmene', 1300 + 250, $ma( 2 ) - $b );
@@ -52,7 +52,7 @@ $auto( 1, ...$B[2]['p'] ); $pred( 1, 8 ); $a = $ma( 1 ); $r = $P( array( 'akcia'
 over( 'taxíková časť len raz', true, str_contains( $P( array( 'akcia' => 'jazda', 'misia' => 'hlet3' ) ), 'nečaká' ) ); over( 'misia je dnes hotová', true, is_string( $prijmi( 'hlet3' ) ) );
 $q = $dojdi( $prijmi( 'hlet2', 2 ), 'hlet2', 2 ); $P( array( 'akcia' => 'jazda', 'misia' => 'hlet2' ), 2 ); $pred( 2, 12 ); $auto( 2, $KE[0], $KE[1] ); $r = $P( array( 'akcia' => 'ciel', 'brzdy' => 2 ), 2 ); over( 'prudké brzdenie s fotografiou', array( (int) round( 3500 * $nas * 0.8 ), 2 ), array( $r['eur'], $r['brzdy'] ) );
 // misia pre dvoch: vlak vedie 3 bez letiska, taxikár 2 má Košice
-over( 'sám nezačne', true, str_contains( (string) $prijmi( 'hlet4', 2 ), 'ako taxikára' ) ); $par( 3, 2 ); over( 'stačí letisko taxikára', array( 'hlet4' ), $pon( 3 ) );
+over( 'sám nezačne', true, str_contains( (string) $prijmi( 'hlet4', 2 ), 'nemôžeš hrať sám' ) ); $par( 3, 2 ); over( 'stačí letisko taxikára', array( 'hlet4' ), $pon( 3 ) );
 over( 'taxík pred spustením misie nie', true, is_string( $P( array( 'akcia' => 'jazda', 'misia' => 'hlet4' ), 2 ) ) );
 $r = $prijmi( 'hlet4', 3 ); over( 'prijatá, taxikár to vidí', array( 1, 0 ), array( mytn_spol_stav( 2, $ms() )['lid'] ?? $r, mytn_spol_stav( 2, $ms() )['let'] ?? 0 ) );
 over( 'vodič taxíkom nejde', true, is_string( $P( array( 'akcia' => 'jazda', 'misia' => 'hlet4' ), 3 ) ) );

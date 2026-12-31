@@ -9,6 +9,7 @@
 | `assets/les/` | © [Slovenská agentúra životného prostredia](https://www.sazp.sk), [Atlas krajiny SR](https://rpi.gov.sk/metadata/325cd7e4-7ef5-4256-9164-b1d637ff6c72): Drevinové zloženie lesov a Lesné vegetačné stupne; prevedené do dlaždíc, spojené do 19 tried a doplnené po okrajoch | CC BY 4.0 |
 | `assets/grafikon.json` | grafikon ŽSR, [data.slovensko.sk](https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888) | CC BY |
 | Polohy dopravných lietadiel (naživo cez doplnok My Map, neukladajú sa do repozitára) | [FlyItalyADSB](https://flyitalyadsb.com), upravené | CC BY-SA 4.0 |
+| Výšky terénu (dlaždice, sťahujú sa počas hry, nie sú v repozitári) | © [Mapterhorn](https://mapterhorn.com/attribution); Slovensko: DMR 5.0, ÚGKK SR; za hranicami národné modely Česka, Rakúska a Poľska a Copernicus GLO-30 (DLR, Airbus, EÚ a ESA) | CC BY 4.0; Poľsko a Copernicus voľné použitie s uvedením zdroja |
 | `src/lietadla-udaje.js` | letiská [OurAirports](https://ourairports.com), heliporty © prispievatelia OpenStreetMap, najvyššie miesta terénu [Mapterhorn](https://mapterhorn.com/attribution) | voľné dielo; ODbL 1.0; podľa zdrojov Mapterhorn |
 | `assets/*.js` (zbalené) | [Three.js](https://threejs.org) 0.170 | MIT |
 | `assets/*.js` (zbalené) | [@mapbox/vector-tile](https://github.com/mapbox/vector-tile-js), [pbf](https://github.com/mapbox/pbf) | BSD-3-Clause |

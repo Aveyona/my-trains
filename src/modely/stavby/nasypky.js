@@ -43,7 +43,7 @@ function most(q, A, B, S) {
 
 function postav(m, textMat) {
   const { d } = m, N = NAKLAD[d.d], G = new THREE.Group(), b = new Builder(), q = new Builder(), svetla = [], s = Math.sign(d.v), w = d.v, L = -d.k[0], R = d.k[1], mid = 0; let z = (d.p[0] ^ d.p[1]) >>> 0; const rnd = () => ((z = (z * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const sypke = d.d === 'strk' || d.d === 'uhlie' || d.d === 'repa', V = 6.1;
+  const sypke = d.d === 'strk' || d.d === 'uhlie' || d.d === 'repa', V = d.bez ? 5.6 : 6.1;
   // portál nad koľajou s lávkou a zábradlím
   for (const v of [L, R]) { for (const u of [-2.4, 2.4]) { q.box(u, (V + DN) / 2 - 0.2, v, 0.28, V - DN + 0.4, 0.24, OC); b.box(u, DN + 0.1, v, 0.8, 0.5, 0.5, BET); for (let i = 0; i < 5; i++) q.box(u, 0.25 + i * 0.3, v, 0.31, 0.15, 0.27, i % 2 ? TM : ZL); } q.rod([-2.3, 1.9, v], [2.3, 5.4, v], 0.05, OC, 6).rod([-2.3, 5.4, v], [2.3, 1.9, v], 0.05, OC, 6).box(0, V, v, 5.1, 0.34, 0.26, OC); }
   for (const u of [-2.4, 2.4]) q.box(u, V, (L + R) / 2, 0.24, 0.34, R - L + 0.3, OC); for (const u of [-2.75, 2.75]) q.box(u, V + 0.2, (L + R) / 2, 0.95, 0.05, R - L + 0.8, PL); for (const v of [L - 0.2, R + 0.2]) q.box(0, V + 0.2, v, 6.4, 0.05, 0.5, PL);
@@ -52,7 +52,8 @@ function postav(m, textMat) {
   q.rod([0, USTIE, mid], [0, V + 0.8, mid], 0.42, PL, 20).rod([0, USTIE, mid], [0, USTIE + 0.14, mid], 0.5, TM, 20); // ústie
   for (const u of [-2.6, 2.6]) { q.box(u, V - 0.35, L + 0.6, 0.3, 0.16, 0.36, TM); svetla.push([u, V - 0.45, L + 0.6, 0.3, 0.3]); }
   let vrch; // odkiaľ ide materiál k ústiu
-  if (sypke) { // zásobník nad koľajou, dopravník z veže a hromada
+  if (d.bez) vrch = V + 0.8; // silá a prestrešok kreslí model areálu
+  else if (sypke) { // zásobník nad koľajou, dopravník z veže a hromada
     const H = 2.0, D = Math.min(1.95, (R - L) / 2 - 0.1), y1 = 8.6, y2 = 12.2, lev = (h, e, y) => [[-h, y, -e], [h, y, -e], [h, y, e], [-h, y, e]], A = lev(0.5, 0.5, V + 0.35), B = lev(H, D, y1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; q.quad(A[i], B[i], B[j], A[j], i % 2 ? 0x74827d : 0x6b7874); }
     q.box(0, (y1 + y2) / 2, 0, 2 * H, y2 - y1, 2 * D, 0x8a9793); for (let i = 0; i <= 6; i++) { const t = -1 + i / 3; for (const e of [-1, 1]) q.box(t * H, (y1 + y2) / 2, e * (D + 0.05), 0.1, y2 - y1, 0.1, OC).box(e * (H + 0.05), (y1 + y2) / 2, t * D, 0.1, y2 - y1, 0.1, OC); } for (const y of [y1, (y1 + y2) / 2, y2]) q.box(0, y, 0, 2 * H + 0.24, 0.14, 2 * D + 0.24, OC); for (const u of [-H, H]) for (const e of [-1, 1]) q.rod([u * 1.15, V, e * D], [u, y1, e * D], 0.09, OC, 8);
     q.box(0, y2 + 0.9, 0, 2.6, 1.8, 2 * D, 0x97a29e).box(0, y2 + 1.86, 0, 2.9, 0.12, 2 * D + 0.4, 0x4d5659); const yv = y2 + 2.4; most(q, [0, yv, w - s * 0.4], [0, y2 + 1.0, s * (D - 0.1)], 0x8a9793);

@@ -28,12 +28,15 @@ $wpdb->insert( mytn_poz_tab(), array( 'poz' => 'TT1', 'user_id' => 1, 'druh' => 
 $wpdb->insert( mytn_cb_tab(), array( 'c' => 1, 'user_id' => 1, 'cas' => 1, 'den' => '2026-01-01' ) );
 update_user_meta( 1, 'mytn_bm', array( 's' => array( 'vozik' => 1 ) ) );
 update_user_meta( 1, 'mytn_drez', array( 'u' => 1 ) );
+update_user_meta( 1, 'mytn_vykres', array( 'u' => 1 ) );
 $wpdb->insert( mytn_sta_tab(), array( 'stadion' => array_key_first( MYTN_STADIONY ), 'user_id' => 1, 'cas' => 1 ) );
 foreach ( array_keys( MYTN_LETISKA ) as $l ) { $wpdb->insert( 'wp_mytn_letiska', array( 'letisko' => $l, 'user_id' => 1, 'cas' => 1 ) ); }
+podnik(); // všetky areály a depá, ktoré odomykajú misie
 $H = mytn_misie_moje()['hlavne'];
 echo 'misií: ', count( $H ), "\n";
-$poloha = function ( $s ) use ( $wpdb, $st, $ms ) {
-	foreach ( array( 1, 2 ) as $u ) { $wpdb->query( "DELETE FROM wp_mytn_hraci WHERE user_id = $u" ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => $u, 'rezim' => 'online', 'cas' => $ms(), 'data' => json_encode( array( 'x' => $st[ $s ][1] / 1e7, 'y' => $st[ $s ][2] / 1e7, 'v' => 0 ) ) ) ); }
+$poloha = function ( $s, $q = null ) use ( $wpdb, $st, $ms ) { // $q = koniec v areáli mimo stanice
+	$q = $q ?? $st[ $s ];
+	foreach ( array( 1, 2 ) as $u ) { $wpdb->query( "DELETE FROM wp_mytn_hraci WHERE user_id = $u" ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => $u, 'rezim' => 'online', 'cas' => $ms(), 'data' => json_encode( array( 'x' => $q[1] / 1e7, 'y' => $q[2] / 1e7, 'v' => 0 ) ) ) ); }
 };
 $roly = function ( $id ) { // ako čo má prísť pomocník
 	$r = mytn_dvaja_povinne()[ $id ] ?? ( in_array( $id, MYTN_DREZ, true ) ? 'pumpar' : '' );
@@ -48,13 +51,15 @@ $dvojica = function ( $id, $praca ) use ( $roly, $ms ) {
 /** vlak naozaj prejde cestu: server dostáva polohu každých 10 sekúnd, na každej tretine cesty $vyp sekúnd nič; $cast = akú časť cesty prešiel */
 $jazda = function ( $id, $z, $c, $cast = 1, $vyp = 0 ) use ( $wpdb, $st, $ms ) {
 	$a = array( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7 ); $b = array( $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 );
-	$n = max( 6, (int) ceil( mytn_vzd( $a[0], $a[1], $b[0], $b[1] ) / 0.2 ) ); // okolo 70 km/h
+	$kruh = $z === $c; if ( $kruh ) { $b[0] += 1.8 / 73.2; } // okružná misia: 1,8 km tam a späť
+	if ( $kruh && MYTN_OKRUHY[ json_decode( $wpdb->get_var( "SELECT data FROM wp_mytn_misie WHERE id = $id" ), true )['vl'] ?? '' ] > 30 ) { $q = $st[ array_search( 'Kraľovany', array_column( $st, 0 ), true ) ]; $b = array( $q[1] / 1e7, $q[2] / 1e7 ); } // dlhý okruh Vrútky – Kraľovany a späť
+	$n = max( 6, (int) ceil( ( $kruh ? 2 : 1 ) * mytn_vzd( $a[0], $a[1], $b[0], $b[1] ) / 0.2 ) ); // okolo 70 km/h
 	$t = $ms() - $n * 10000 - 4 * $vyp * 1000 - 60000;
 	$wpdb->query( "UPDATE wp_mytn_misie SET trasa = '', start = " . min( $t - 1000, $ms() - 36000000 ) . " WHERE id = $id" );
 	for ( $i = 0; $i <= $n * $cast; $i++ ) {
-		$t += 10000; $f = $i / $n;
+		$t += 10000; $f = $i / $n; $g = $kruh ? 1 - abs( 1 - 2 * $f ) : $f;
 		if ( $vyp && $i && 0 === $i % max( 2, (int) ( $n / 3 ) ) ) { $t += $vyp * 1000; }
-		mytn_trasa_pridaj( 1, array( 'e' => 2000000, 'v' => 20, 'x' => round( $a[0] + ( $b[0] - $a[0] ) * $f, 5 ), 'y' => round( $a[1] + ( $b[1] - $a[1] ) * $f, 5 ) ), $t );
+		mytn_trasa_pridaj( 1, array( 'e' => 2000000, 'v' => 20, 'x' => round( $a[0] + ( $b[0] - $a[0] ) * $g, 5 ), 'y' => round( $a[1] + ( $b[1] - $a[1] ) * $g, 5 ) ), $t );
 	}
 };
 $ciel = function ( $m, $z ) use ( $st ) { // voľný cieľ: prvá stanica v dovolenej vzdialenosti, ako ju vyberá hra
@@ -72,6 +77,7 @@ foreach ( $H as $id => $m0 ) {
 		$c  = $ciel( $m, $z );
 		if ( $z < 0 || $c < 0 ) { $zle_( $me, 'chýba stanica alebo cieľ' ); continue; }
 		$wpdb->query( "UPDATE wp_mytn_misie SET koniec = koniec - 172800000 WHERE stav = 'hotova'" ); // akoby to bolo predvčerom
+		update_user_meta( 1, 'mytn_mj', array() );
 		$wpdb->query( "DELETE FROM wp_mytn_misie WHERE data LIKE '%\"vl\":\"$id\"%'" );
 		$dva = '' !== $roly( $id ); $dvojica( $id, 0 ); $poloha( $z );
 		if ( ! $dva ) { mytn_spol_koniec( 1, $ms() ); }
@@ -89,8 +95,8 @@ foreach ( $H as $id => $m0 ) {
 		$jazda( $a3['id'], $z, $c, 0.05 );
 		$fin = array( 'akcia' => 'hotovo', 'hod' => array(), 'prace' => 5, 'nak' => 0 );
 		$daleko = $akc( array( 'id' => $a3['id'] ) + $fin );
-		if ( $z !== $c && ! is_wp_error( $daleko ) && mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) > 3 ) { $zle_( $me, 'vyplatila sa na štarte' ); continue; }
-		$poloha( $c );
+		if ( ! is_wp_error( $daleko ) && ( $z === $c || mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) > 3 ) ) { $zle_( $me, 'vyplatila sa na štarte' ); continue; }
+		$poloha( $c, MYTN_AREAL_KONIEC[ $id ] ?? null );
 		if ( $dva ) { $dvojica( $id, 7 ); }
 		if ( mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) > 3 && ! is_wp_error( $akc( array( 'id' => $a3['id'] ) + $fin ) ) ) { $zle_( $me, 'vyplatila sa bez prejdenej cesty' ); continue; }
 		$jazda( $a3['id'], $z, $c, 1, $va ? 170 : 0 );
@@ -106,7 +112,7 @@ foreach ( $H as $id => $m0 ) {
 		$z2 = $akc( array( 'akcia' => 'zrusit', 'id' => $a3['id'] ) );
 		if ( ! is_wp_error( $z2 ) || 'hotova' !== $wpdb->get_var( 'SELECT stav FROM wp_mytn_misie WHERE id = ' . $a3['id'] ) ) { $zle_( $me, 'splnená sa dá zrušiť' ); }
 		$poloha( $z ); if ( $dva ) { $dvojica( $id, 0 ); }
-		$a4 = $akc( $b ); $ma = 'vzdy' === $m0['opak'] || ! empty( $h['nezap'] );
+		$a4 = $akc( $b ); $ma = ( 'vzdy' === $m0['opak'] && ! mytn_mj_viazana( $id ) ) || ! empty( $h['nezap'] );
 		if ( $ma === is_wp_error( $a4 ) ) { $zle_( $me, "opakovanie ({$m0['opak']}): " . ( $ch( $a4 ) ?: 'dovolené' ) ); }
 		if ( $vypis ) { echo "$me {$a3['km']} km, {$a3['peniaze']} €, vyplatené ", $po[0] - $pr[0], ' €', $dva ? ', dvaja' : '', empty( $h['nezap'] ) ? '' : ', nezapísaná', getenv( 'ROZPIS' ) ? ' ' . json_encode( array_filter( array_diff_key( $h, array( 'profil' => 1, 'hod' => 1, 'hlavne' => 1, 'misieStanic' => 1 ) ) ), JSON_UNESCAPED_UNICODE ) : '', "\n"; }
 		$n++;
