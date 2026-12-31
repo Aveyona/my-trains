@@ -373,6 +373,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
 	}
+	if ( 'kamene' === $a ) {
+		return mytn_kamene_prec( $uid, $in, $now );
+	}
 	if ( 'servisak' === $a ) {
 		return mytn_servisak( $uid, $in, $now );
 	}
@@ -424,6 +427,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'kurpriloz' === $a ) {
 		return mytn_kuric_rest( $uid, $now );
 	}
+	if ( 'zilnav' === $a ) {
+		return mytn_zilina_navadz( $uid, $in, $now );
+	}
 	if ( 'karkrok' === $a || 'karstoj' === $a ) {
 		return mytn_karci_rest( $uid, $in, $now );
 	}
@@ -432,6 +438,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec', 'cescas' ), true ) ) {
 		return mytn_listok_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_lod_rest' ) && 'lodlistok' === $a ) {
+		return mytn_lod_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
 		return mytn_autozam_rest( $uid, $in, $now );
