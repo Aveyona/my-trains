@@ -10,6 +10,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `noviny.php` a `noviny.mjs [pc|sirka|vyska]`: noviny vo vozni a v kabíne: výber správ z My RSS podľa staníc, bez vojny, politiky a útokov na ľudí (pravidlá sú v `mytn_nov_vhodna()`), skloňovanie obcí, čistenie textu, voľné ovládanie počas čítania, výpadok, rozhlas po správe hráča. Server pár milisekúnd, prehliadač asi 40 až 80 sekúnd na zariadenie.
 - `lietadla.mjs [dlaždice výšok]` a `lietadla.php`: malé lietadlá, vrtuľníky a vírniky podľa plánu (rovnaké u každého hráča, odstup od terénu), plynulosť skutočných a serverová časť, pár sekúnd. `lietadla-obr.mjs /tmp/obr`: obrázky modelov, stopy a nočných svetiel, `LEN=model,noc` vyberie časť. Údaje letísk a výšok robí `tools/lietadla-udaje.py`, heliporty `tools/heliporty.mjs`.
 - `domov.php` a `domov.mjs /tmp/obr`: domáca stanica hráča: uloženie k účtu, zmena na karte, ponuka jázd online z nej, návrat vlaku po jazde (`CAST=1`, `2`, `3` spustí časť).
+- `menu-mobil.mjs /tmp/menu`: hlavné menu v 15 rozmeroch telefónov a tabletov, v okne, na celej obrazovke s výrezom aj počas jazdy: čo je orezané, mimo obrazovky alebo cez seba, a skutočné zapnutie celej obrazovky s otočením. `LEN=v`, `s`, `t` vyberie na výšku, naširoko a tablety (dajú sa pustiť naraz, spolu asi pol minúty), `OBR=0` bez obrázkov.
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `vysky-popri-trati.py výstup.json šírka,dĺžka …`: či stožiare, návestidlá a značky nevisia nad terénom (10 až 20 s na miesto).
 - `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
@@ -255,6 +256,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `cvicny-rusen.php`: cvičný rušeň za celý výcvik, raz na účet, nepredajný. `php tools/skusky/cvicny-rusen.php`, sekunda.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
+- `agregat.mjs [priečinok]`: naftový agregát elektrárne: spustenie prvkami v kabíne, rozjazd, úbytok nafty, ručná pumpa, dynamo, brzdenie a vypnutie motora (asi minúta)
 - `vykolajenie.mjs [priečinok]`: elektráreň v zákrutách na úzkych koľajach (povolenou rýchlosťou nič, pri 38 km/h varovanie a prevrátenie von), karta nehody a prestavba na bežné koľaje v depe aj jazda z Banskej Bystrice. S RYCHLO=1 asi 2 minúty.
 - `vylepsenia.php`, `vylepsenia.mjs`: platené vylepšenia vlastných vozidiel. Prvá skúša ceny a pravidlá servera, druhá ponuku v depe, tempomat, ťah v daždi a nočné svetlá. `node tools/skusky/vylepsenia.mjs /tmp/vyl` (`MOBIL=1` pridá obrázky telefónu).
 - `vnutro.mjs`: obrázky vnútra vozňov zo štyroch miest, prechod a počet trojuholníkov zvnútra a zvonku. `KUFRE=1 node tools/skusky/vnutro.mjs B,BC /tmp/vn` (najviac 3 vozne naraz, `BEZ=1` bez obrázkov).
