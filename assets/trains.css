@@ -867,7 +867,9 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app.mt-tel[data-map="0"]:has(.mt-auto) .mt-map{visibility:hidden}#mytn-app.mt-tel .mt-auto{right:var(--vp);top:var(--ho);bottom:auto;width:var(--D)}#mytn-app.mt-tel .mt-auto canvas{width:var(--D);height:var(--D)}#mytn-app.mt-tel .mt-auto b{position:absolute;left:0;right:0;top:15px;margin:0;font-size:24px}#mytn-app.mt-tel .mt-auto small{margin-top:-38px}#mytn-app.mt-tel .mt-auto small+small{margin-top:1px;font-size:10px}
 #mytn-app.mt-tel .foot .od{padding:9px 4px;margin:-9px -4px}
 /* dlhý návod sa posúva prstom, tlačidlá panela ostávajú v zábere */
-.mt-tel .mt-volby .li{position:sticky;bottom:-9px;margin-bottom:-9px;padding:5px 0 9px;background:rgba(16,21,15,.96)}
+.mt-tel:not(.mt-inmenu):not(.mt-nohud) .mt-volby:not([hidden]){display:flex;flex-direction:column}.mt-tel .mt-volby .hl{flex:none}.mt-tel .mt-volby p{flex:0 0 auto;max-height:50%;overflow-y:auto}.mt-tel .mt-volby .li{flex:0 1 auto;min-height:46px;overflow-y:auto;scrollbar-width:thin}
+/* rozhovor na telefóne: vlastná veta sa skryje, aby bolo vidno odpoveď postavy aj možnosti */
+@media (max-height:520px){.mt-tel .mt-volby .ja{display:none}}
 #mytn-app.mt-tel .mt-cp button{min-height:40px}.mt-tel .mt-cp .nvd small{font-size:12px}
 .vy-kz button[hidden]{display:none!important}.mt-odvol{overflow-y:auto}.mt-odvol ul.dy{list-style:none;margin:0 0 14px;padding:0;font-size:16px;line-height:1.5}#mytn-app .mt-smrt button[data-w],#mytn-app .mt-smrt button[data-r]{margin:5px}@media (max-width:860px) and (min-height:501px){.vy-kz{flex-wrap:wrap}#mytn-app .vy-kz button{white-space:nowrap}}
 @media (max-width:700px),(max-height:520px){#mytn-app .mt-her .ov .ze button{padding:0;font-size:13px}}
