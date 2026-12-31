@@ -618,7 +618,7 @@
   "h": [
    "Korytnickú vodu lekársky potvrdili vo Viedni v roku 1853 a od roku 1859 mali kúpele vlastnú plničku fliaš.",
    "Voda sa predávala v zelených sedemdecových fľašiach po celej monarchii. Na jeseň 1905 prišlo do Spojených štátov prvých 50 000 fliaš.",
-   "Objednávka z Viedne aj táto jazda sú v hre vymyslené. Že vodu vozil práve vlak, je pravdepodobné, priamy doklad sa nám nájsť nepodarilo. Dopĺňanie vody do rušňa v Podsuchej je odhad."
+   "Objednávka z Viedne aj táto jazda sú v hre vymyslené. Že vodu vozil práve vlak, je pravdepodobné, priamy doklad sa nám nájsť nepodarilo. Dopĺňanie vody do rušňa v Jazierciach je odhad."
   ],
   "z": [
    [
@@ -1164,6 +1164,32 @@
    "a": "Vlakár Matej"
   }
  },
+ "hkarci7": {
+  "h": [
+   "Čierny Balog dostal elektrinu až po druhej svetovej vojne. Obec elektrifikovali v rokoch 1947 a 1948 a prúd slávnostne zapli 30. októbra 1948.",
+   "Lesnú železnicu v doline Čierneho Hrona začali stavať v apríli 1908 a pravidelná prevádzka z Hronca do Čierneho Balogu sa začala 8. januára 1909. Svetlo teda prišlo takmer o štyridsať rokov neskôr než vlak.",
+   "Elektráreň na koľajniciach je voľne podľa filmu Nevera po slovensky. Lazníčka s drôtom, žiarovky, rádio, zvonček aj odplata sú vymyslené, miesto a jeho história sú skutočné. Skutočného drôtu pod prúdom sa nikdy nedotýkaj."
+  ],
+  "z": [
+   [
+    "Obec Čierny Balog: História obce",
+    "https://www.ciernybalog.sk/download_file_f.php?id=43498"
+   ],
+   [
+    "Letokruhy: Storočnica Čiernohronskej lesnej železnice",
+    "https://lesmedium.sk/casopis-letokruhy/2009/letokruhy-2009-05/storocnica-ciernohronskej-lesnej-zeleznice"
+   ],
+   [
+    "Filmová místa: Nevera po slovensky",
+    "https://www.filmovamista.cz/885-Nevera-po-slovensky"
+   ]
+  ],
+  "v": {
+   "yt": "FRvuxloTgII",
+   "n": "Jazda vlakom Vydrovo – Čierny Balog",
+   "a": "Vlakár Matej"
+  }
+ },
  "hkarci6": {
   "h": [
    "Ženám, ktoré v okolí Čierneho Balogu sadili les, sa hovorilo lazníčky. Keď prišli zalesňovať, prespávali v jednoduchej stavbe priamo v lese.",
@@ -1260,6 +1286,23 @@
    [
     "Teraz.sk: Pred 60 rokmi odliali prvé železo z vysokej pece košických železiarní",
     "https://www.teraz.sk/spravy/pred-60-rokmi-odliali-prve-zelezo-z-vy/881979-clanok.html"
+   ]
+  ]
+ },
+ "hmen1": {
+  "h": [
+   "Trakčný transformátor znižuje vysoké napätie zo siete a usmerňovač z neho potom spraví jednosmerný prúd pre trolej. V hale meniarne v Kráľovej Lehote sú pre transformátory štyri otvorené kobky.",
+   "Popri kobkách naozaj vedie koľaj, na leteckej snímke z roku 2018 končí hneď za budovou. Ťažký transformátor sa tak dá priviezť rovno na miesto.",
+   "Dnešná jazda a jej úlohy sú v hre vymyslené, meniareň aj jej vlečka sú skutočné."
+  ],
+  "z": [
+   [
+    "ŽSR: pevné trakčné zariadenia",
+    "https://www.zsr.sk/o-nas/historia-zeleznic/1945-1992/zeleznicna-technika/pevne-trakcne-zariadenia/"
+   ],
+   [
+    "Zmluvný register: opravy meniarní Kráľova Lehota a Ružomberok (2017)",
+    "https://crz.gov.sk//data/att/3223090_dokument1.pdf"
    ]
   ]
  },
@@ -2666,6 +2709,142 @@
    ]
   ]
  },
+ "hkna2": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Krytý sklad s vlastnou koľajou stojí pri Hornáde na okraji košického nákladného koľajiska. Vlak z neho musí najprv na juh, tam zmení smer a cez Košice ide na sever.",
+   "Divadlo, náklad aj zrkadlo sú vymyslené, trať a miesto skladu sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hkna3": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Autá sa z Košíc naozaj vozia vlakom na zvláštnych vozňoch. Domáci spoj do Bratislavy ich prestal brať 14. decembra 2025, na nočný vlak do Prahy sa dajú naložiť v Košiciach aj v Poprade.",
+   "Zberatelia, autá a ich miery sú vymyslení. Trať a stanice sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "Startitup: Koniec éry autovlakov",
+    "https://www.startitup.sk/?p=1156200"
+   ]
+  ]
+ },
+ "hkna4": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Trať z Košíc na východ ide cez Slanec do Michalian. Tam sa z nej oddeľuje trať na Trebišov a Humenné a hlavná pokračuje do Čiernej nad Tisou.",
+   "Búrka, prekážky aj náklad sú vymyslené, trať je skutočná."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hkna6": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Od Nižnej Myšle trať k Slancu dlho stúpa, podľa výškových údajov asi o 130 metrov na 14 kilometroch. Pomocný rušeň, ktorý tlačí ťažký vlak do kopca, sa na železnici volá postrk.",
+   "Hmotnosť vlaku a práca postrku sú v hre vymyslené. Či sa tu postrky používali, sa nám nepodarilo overiť."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "pd:Košice: točňa": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Točňa je otočný most s koľajou. Rušeň naň vojde, most sa s ním otočí a rušeň zíde na inú koľaj alebo opačným smerom.",
+   "Úloha, poradie rušňov a ich čísla sú vymyslené. Miesto točne je skutočné, budova rotundy okolo nej v hre nie je."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "pd:Košice: číslo": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Každý vozeň má dvanásťmiestne číslo. Posledná číslica je kontrolná: vypočíta sa z ostatných, preto sa dá preklep v čísle odhaliť.",
+   "Lieky, listy aj čísla vozňov sú vymyslené, koľaje sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hkna5": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Trať z Košíc na východ ide cez Slanec do Michalian. Tam sa z nej oddeľuje trať na Trebišov a Humenné a hlavná pokračuje do Čiernej nad Tisou.",
+   "Búrka, prekážky aj náklad sú vymyslené, trať je skutočná."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hkna7": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Od Nižnej Myšle trať k Slancu dlho stúpa, podľa výškových údajov asi o 130 metrov na 14 kilometroch. Pomocný rušeň, ktorý tlačí ťažký vlak do kopca, sa na železnici volá postrk.",
+   "Hmotnosť vlaku a práca postrku sú v hre vymyslené. Či sa tu postrky používali, sa nám nepodarilo overiť."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
  "hvko1": {
   "h": [
    "Banány do Veľkých Kostolian naozaj vozili celé vlaky. Prvý prešiel cez Kúty v noci zo 4. na 5. novembra 2004 a mal 25 vozňov.",
@@ -2721,5 +2900,609 @@
     "https://en.wikipedia.org/wiki/Ve%C4%BEk%C3%A9_Kosto%C4%BEany_transmitter"
    ]
   ]
- }
+ },
+ "hpez1": {"h": ["Továreň na ihly v Pezinku vznikla v roku 1885 a bola prvá v Uhorsku.", "Magnet má dva konce. Z jednej strany strelku kompasu priťahuje, z druhej ju odpudzuje. Obyčajné železo ju priťahuje z oboch strán, a práve podľa toho sa dajú rozlíšiť.", "Výstava, krádež formy aj zlodej sú v hre vymyslení."], "z": [["Encyklopédia poznania: Pezinok", "https://encyklopediapoznania.sk/clanok/5462"]]},
+ "hpez2": {"h": ["Pri Pezinku kedysi stála továreň na glej z kostí a miestu sa podľa nej hovorilo Glejovka.", "Kostený glej je staré stolárske lepidlo. Varí sa z kostí, nanáša sa teplý a teplá voda ho znova rozpustí.", "Prevrátený sudček aj stolár v Rači sú v hre vymyslení."], "z": [["Dejiny tehliarstva v Pezinku", "https://pezinske-tehelne.sk/dejiny-tehliarstva-v-pezinku-2"]]},
+ "hpez3": {"h": ["Konská železnica prišla do Pezinka 30. júna 1841. Z Bratislavy to bolo 20,5 kilometra.", "Lístok z Bratislavy do Pezinka stál 45 grajciarov v prvej triede, 28 v druhej a 22 v tretej. Tieto ceny platia aj v misii, hoci sa v nej ide len do Svätého Jura.", "Jubilejný vlak a jeho hostia sú v hre vymyslení. Výber mincí, z ktorých sa vydáva, je náš úsudok."], "z": [["Bratislavský kraj: Železničná trať Pezinok – Svätý Jur", "https://bratislavskykraj.sk/zeleznicna-trat-pezinok-svaty-jur-oslavuje-180-rokov/"]]},
+ "htrn1": {
+  "h": [
+   "Dielne pri stanici Trnava postavili v rokoch 1922 až 1924. Prvý vozeň v nich prezreli v auguste 1925 a pracovalo tu 63 ľudí.",
+   "Klopkaním kladivkom sa praskliny v kolesách hľadali na železnici po celé desaťročia: zdravé koleso zvoní, prasknuté znie krátko a drnčí.",
+   "Tajné správy vo vozňoch, skrýša aj recept na bábovku sú vymyslené. Dielne a vlečka zo stanice sú skutočné."
+  ],
+  "z": [
+   [
+    "Opravovňa Trnava: História a súčasnosť",
+    "https://www.zostt.sk/o-nas/historia-a-sucasnost/"
+   ],
+   [
+    "Teraz.sk: Výročie opravovne vozňov",
+    "https://www.teraz.sk/ekonomika/zos-trnava-vyrocie-zamestnavatel/97634-clanok.html"
+   ]
+  ]
+ },
+ "htrn2": {
+  "h": [
+   "Futbalisti trnavskej opravovne založili klub v roku 1935 a šatňu mali vo vagóne.",
+   "Hralo sa na škvare a pred zápasom ju polievala cisterna.",
+   "To, že šatňa omylom odišla s nákladným vlakom, je vymyslené. Klub, ihrisko na škvare aj šatňa vo vagóne sú skutočné."
+  ],
+  "z": [
+   [
+    "Trnavský hlas: Hráči sa prezliekali vo vagóne",
+    "https://www.trnavskyhlas.sk/c/12215-lokomotiva-trnava-kedysi-hravala-na-skvare-hraci-sa-prezliekali-vo-vagone/"
+   ],
+   [
+    "Wikipedia: FK Lokomotíva Trnava",
+    "https://en.wikipedia.org/wiki/FK_Lokomot%C3%ADva_Trnava"
+   ]
+  ]
+ },
+ "htrn3": {
+  "h": [
+   "Žeriavy v trnavských dielňach dvíhajú vozne od roku 1960.",
+   "Po prestavbe v roku 1968 tu za rok opravili až 16 000 vozňov, teda jeden každú polhodinu vo dne aj v noci.",
+   "Vozeň sa pri oprave naozaj zdvihne a podvozky pod ním sa vymenia. Že ich vyťahuje rušeň podľa vysielačky, je vymyslené."
+  ],
+  "z": [
+   [
+    "Opravovňa Trnava: História a súčasnosť",
+    "https://www.zostt.sk/o-nas/historia-a-sucasnost/"
+   ],
+   [
+    "Teraz.sk: Výročie opravovne vozňov",
+    "https://www.teraz.sk/ekonomika/zos-trnava-vyrocie-zamestnavatel/97634-clanok.html"
+   ]
+  ]
+ },
+ "htrn4": {
+  "h": [
+   "Opravovňa mala vlastnú dychovku aj tanečný orchester.",
+   "Železničiarsky spevokol Bradlan spieva od 30. mája 1930 a oslávil už 95 rokov.",
+   "Skúška kapely vo vlaku, kapelník aj koncert v Seredi sú vymyslené. Závodná hudba a spevokol sú skutočné."
+  ],
+  "z": [
+   [
+    "Mesto Trnava: Trnavská štvrť Vozovka",
+    "https://www.trnava.sk/podujatia/13571/nedelna-muzejna-kaviaren-trnavska-stvrt-vozovka"
+   ],
+   [
+    "Teraz.sk: Spevokol Bradlan oslávil 95 rokov",
+    "https://www.teraz.sk/najnovsie/spevokol-bradlan-oslavi-95-rokov-aj-vy/879594-clanok.html"
+   ]
+  ]
+ },
+ "htsk1": {
+  "h": [
+   "Vianočné kapry sa v Trnave naozaj predávajú z miestnych rybníkov, napríklad spod Budmeríc a Dolian.",
+   "Voda v neplnej cisterne sa pri brzdení prevalí dopredu a potlačí celý vlak. Rušňovodiči s tým musia rátať aj v skutočnosti.",
+   "Jazda kaprov vlakom, tečúca cisterna aj mačka výpravcu sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "SITA: vianočné kapry v Trnave z miestnych rybníkov",
+    "https://sita.sk/nasvidiek/vianocne-kapry-v-trnave-pochadzaju-z-lokalnych-rybnikov-zakaznik-ma-okrem-povodu-zarucenu-aj-cerstvost-foto/"
+   ],
+   [
+    "vlaky.net: železničná stanica Trnava",
+    "https://www.vlaky.net/trate/objekt/532/zeleznicna-stanica-trnava/"
+   ]
+  ]
+ },
+ "htsk2": {
+  "h": [
+   "Nová stanica v Trnave sa otvorila 17. novembra 1989. Stará, postavená v roku 1896, slúžila ďalej až do jari 1992.",
+   "Obe budovy stáli asi 400 metrov od seba a mesto malo viac než dva roky dve stanice naraz.",
+   "Sťahovanie hodín do Cífera a Pezinka aj hodinár sú v hre vymyslení."
+  ],
+  "z": [
+   [
+    "vlaky.net: Ako sa staničná budova v Trnave za 30 rokov zmenila",
+    "https://www.vlaky.net/zeleznice/spravy/7599-Ako-sa-stanicna-budova-v-Trnave-za-30-rokov-zmenila/"
+   ],
+   [
+    "Železničná stanica Trnava, dejiny a fotografie",
+    "https://nazirkfoto.sk/trnava/zeleznicna-stanica-trnava/"
+   ]
+  ]
+ },
+ "htsk3": {
+  "h": [
+   "V novembri 1918 sa o Trnavu naozaj bojovalo. Československé jednotky z nej 13. novembra ustúpili a 23. novembra obsadili stanicu.",
+   "Na stanici vtedy našli aj tri vagóny munície a pancierový vlak. Udalosti pripomína pamätná tabuľa.",
+   "Tajná jazda do Cífera v tieni iného vlaku je v hre vymyslená."
+  ],
+  "z": [
+   [
+    "Bojiská na Slovensku: Trnava 1918",
+    "https://mino55.blog.pravda.sk/2026/03/29/bojiska-na-slovensku-trnava-1918/"
+   ],
+   [
+    "Mesto Trnava: novembrové udalosti 1918 a pamätná tabuľa na stanici",
+    "https://www.trnava.sk/sk/aktualita/pohnute-novembrove-udalosti-ktore-v-trnave-sprevadzali-vznik-ceskoslovenskej-republiky-bude-opat-pripominat-pamatna-tabula-na-stanici?p=true"
+   ]
+  ]
+ },
+ "htsk4": {
+  "h": [
+   "Koncom decembra 1923 zavialo trať z Trnavy do Kútov. Vlak číslo 919 uviazol medzi Jablonicou a Smolenicami.",
+   "Záveje mali až dva metre a trať odhadzovalo 260 robotníkov. Uviazol aj snehový pluh.",
+   "Vlak so zásobami zo skladov v Trnave je v hre vymyslený a silvestrovský prípitok tiež."
+  ],
+  "z": [
+   [
+    "vlaky.net: Železničná trať Trnava – Kúty, história a súčasnosť",
+    "https://www.vlaky.net/zeleznice/spravy/000573-Zeleznicna-trat-Trnava-Kuty-historia-a-sucasnost/"
+   ]
+  ]
+ },
+ "hkov1": {
+  "h": [
+   "Prvých 500 práčok sa v Trnave vyrobilo v roku 1951.",
+   "Vyrábala sa aj verzia na vývoz do západnej Európy.",
+   "Správa v práčke, heslo na šnúrach a všetky postavy sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Trnavské múzeum: Kovosmalt",
+    "https://www.trnavskemuzeum.sk/kovosmalt/"
+   ]
+  ]
+ },
+ "hkov2": {
+  "h": [
+   "Dodávky sa v Trnave vyrábali do roku 1999. Pre nízku kvalitu sa im hovorilo „do-do“, teda dorobíš doma.",
+   "V roku 1991 vraj z desiatich dodaných sanitiek jazdili len tri.",
+   "Škatuľa súčiastok, trúbiaca dodávka a padajúce dvere sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Autoviny: príbeh dodávky",
+    "https://www.autoviny.sk/novinky/2737844/milovana-a-nenavidena-skoda-1203-oslavila-55-rokov-aky-bol-jej-pribeh"
+   ],
+   [
+    "Trnavský hlas: automobilové závody",
+    "https://www.trnavskyhlas.sk/c/954-automobilove-zavody-na-likvidaciu/"
+   ]
+  ]
+ },
+ "hkov3": {
+  "h": [
+   "Oceliareň v Trnave tavila oceľ od decembra 1917.",
+   "Drôtovňa je z roku 1921, z drôtu sa tu robili aj klince a pletivo.",
+   "Drôt ťahaný rušňom cez dielňu je v hre vymyslený."
+  ],
+  "z": [
+   [
+    "Register modernej architektúry: Coburgove závody v Trnave",
+    "https://register-architektury.sk/sk/objekt/559-coburgove-zavody-v-trnave"
+   ],
+   [
+    "Coburgove závody 1918 až 1938",
+    "https://www.mineraly.sk/files/hist/078_1918-38_coburgove_zavody.htm"
+   ]
+  ]
+ },
+ "hskl1": {
+  "h": [
+   "Závod na sklené vlákna sa v Trnave staval od roku 1966.",
+   "Väčšina výroby šla na vývoz, hlavne do západného Nemecka.",
+   "Špión, hliadka aj cesta vlákna vlakom do Galanty sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Sereď City: archív závodu na sklené vlákna",
+    "https://seredsity.sk/johns-manville-nam-ukazal-archiv-z-byvaleho-skloplastu-tieto-momenty-definuju-eru-zaciatkov-vyroby-sklenych-vlakien-na-slovensku/"
+   ]
+  ]
+ },
+ "hskl2": {
+  "h": [
+   "Vlákno sa najprv ťahalo zo sklených guľôčok.",
+   "Deti v Trnave ich vraj mali doma celé zásoby.",
+   "Vysypané guľôčky na koľajniciach a výpravcov obed sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Sereď City: archív závodu na sklené vlákna",
+    "https://seredsity.sk/johns-manville-nam-ukazal-archiv-z-byvaleho-skloplastu-tieto-momenty-definuju-eru-zaciatkov-vyroby-sklenych-vlakien-na-slovensku/"
+   ]
+  ]
+ },
+ "hskl3": {
+  "h": [
+   "V januári 1979 mráz odstavil takmer polovicu zo 400 taviacich pecí závodu.",
+   "Na železnici vtedy zamrzlo vyše 100 vlakov s uhlím a koksom.",
+   "Výpadok prúdu a rušeň ako elektráreň sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Sereď City: archív závodu na sklené vlákna",
+    "https://seredsity.sk/johns-manville-nam-ukazal-archiv-z-byvaleho-skloplastu-tieto-momenty-definuju-eru-zaciatkov-vyroby-sklenych-vlakien-na-slovensku/"
+   ]
+  ]
+ },
+ "htau1": {"h": ["Automobilka pri Trnave vyrába od mája 2006 a autá z nej od začiatku odchádzajú aj vlakom.", "Autá na otvorených vozňoch vidí každý, kto stojí pri trati. Nové modely sa preto pred predstavením zakrývajú.", "Skrytý fotoaparát, fotky na internete aj utajené auto sú v hre vymyslené."], "z": [["Wikipédia: automobilka v Trnave", "https://en.wikipedia.org/wiki/Stellantis_Trnava_Plant"], ["The Slovak Spectator: prvé autá z trnavskej automobilky (2006)", "https://spectator.sme.sk/politics-and-society/c/peugeot-citroen-produces-first-cars-at-trnava-plant"]]},
+ "htau2": {"h": ["Jeden vlak s autami z Trnavy viezol v roku 2006 asi 200 áut. Uviedol to vtedy portál railpage.net.", "Že sa v autách naraz zapnú navigácie, sa nestalo. Celý príbeh je v hre vymyslený."], "z": [["Wikipédia: automobilka v Trnave", "https://en.wikipedia.org/wiki/Stellantis_Trnava_Plant"]]},
+ "htau3": {"h": ["Nad parkoviskami automobilky sú natiahnuté siete, vidno ich na leteckej snímke. Že chránia autá pred krúpami, je náš úsudok.", "Od apríla 2015 vozia vlaky do Trnavy aj autá z prístavu Zeebrugge v Belgicku. Písala o tom agentúra SITA.", "Búrka, radar vo vlaku a cesta z Rače sú v hre vymyslené."], "z": [["Wikipédia: automobilka v Trnave", "https://en.wikipedia.org/wiki/Stellantis_Trnava_Plant"]]},
+ "htau4": {"h": ["Prvý vlak s novými autami odišiel z Trnavy v lete 2006. Zdroje sa v dátume líšia, uvádzajú 30. jún aj 3. júl.", "Podľa portálu railpage.net meral 550 metrov, viezol 200 áut a išiel cez Bratislavu a Devínsku Novú Ves.", "Hlásenia pri výhybkách sú v hre vymyslené."], "z": [["Wikipédia: automobilka v Trnave", "https://en.wikipedia.org/wiki/Stellantis_Trnava_Plant"], ["The Slovak Spectator: prvé autá z trnavskej automobilky (2006)", "https://spectator.sme.sk/politics-and-society/c/peugeot-citroen-produces-first-cars-at-trnava-plant"]]},
+ "hpie1": {
+  "h": [
+   "V roku 2000 zmizol v Piešťanoch vzácny obraz. Zlodeji ho vyrezali z rámu a zrolovali, hoci mal takmer štyri metre.",
+   "Polícia ho našla v decembri 2004 v Brne a obraz sa vrátil domov. Skutočný strom prezradí svoj vek letokruhmi, dole ich má vždy viac ako hore.",
+   "Ukrytie obrazu v kmeni, kupec, čísla kmeňov aj celá jazda sú vymyslené."
+  ],
+  "z": [
+   [
+    "The Slovak Spectator: ukradnutý obraz je späť",
+    "https://spectator.sme.sk/culture-and-lifestyle/c/stolen-painting-back-on-the-wall"
+   ],
+   [
+    "Novinky.cz: polícia našla ukradnutý obraz",
+    "https://www.novinky.cz/clanek/krimi-policie-nasla-ukradeny-muchuv-obraz-315334"
+   ]
+  ]
+ },
+ "hpie2": {
+  "h": [
+   "Piešťanské bahno zreje takmer rok v bahenných bazénoch pod teplou vodou, ktorá má 67 až 69 °C.",
+   "Bahno drží teplo oveľa dlhšie ako voda, chladne asi štyrikrát pomalšie. Preto sa používa na zábaly.",
+   "Sudy na vlaku, kotol v hale aj skladníci, ktorých bolia kríže, sú vymyslení. Teploty pri plnení sú upravené pre hru."
+  ],
+  "z": [
+   [
+    "Piešťanský denník: piešťanské bahno",
+    "https://piestanskydennik.sk/2026/10/28/piestanske-bahno-tekute-zlato-uprostred-europy/"
+   ]
+  ]
+ },
+ "hpie3": {
+  "h": [
+   "Alexander Trizuljak vytvoril zo železa sochu Pocta IX. symfónii Ludwiga van Beethovena. Meria šesť metrov, váži 22 ton a vystavená bola v roku 1970.",
+   "Vtedajší režim ju dal odstrániť a asi pol storočia ležala v sklade. Do Piešťan sa vrátila v roku 2021.",
+   "Cesta sochy vlakom, žeriav na rampe a trámy sú vymyslené. Socha v hre má vlastný, zjednodušený tvar."
+  ],
+  "z": [
+   [
+    "The Slovak Spectator: 22-tonová socha sa vracia do Piešťan",
+    "https://spectator.sme.sk/travel/c/alexander-trizuljaks-22-ton-sculpture-will-see-a-return-to-piestany-after-half-a-century"
+   ]
+  ]
+ },
+ "hpie4": {
+  "h": [
+   "Trať do Piešťan otvorili 2. júna 1876. Na leteckej snímke z roku 2017 ležia pri slepých koľajach neďaleko stanice stohy guľatiny.",
+   "Náklad na vozni nesmie vyčnievať z obrysu, ktorý sa zmestí do tunelov a popri stĺpoch. Drevo sa preto ukladá medzi klanice a rovnomerne na obe strany.",
+   "Obrysnica v sklade a táto jazda sú vymyslené. Či sa dnes v Piešťanoch drevo na vlaky nakladá, sa nepodarilo overiť."
+  ],
+  "z": [
+   [
+    "Vlaky.net: stanica Piešťany",
+    "https://www.vlaky.net/zeleznice/spravy/6437/"
+   ]
+  ]
+ },
+ "hnmv1": {
+  "h": [
+   "Slovenská výhybkáreň v Novom Meste nad Váhom vznikla v roku 2002 v bývalej továrni na vzduchotechniku. Od februára 2004 v nej skladali výhybky pre trať medzi Bratislavou-Račou a Trnavou.",
+   "Trať prestavovali na rýchlosť 160 km/h.",
+   "Jazda s nákladom cez okraj vozňov, úzke miesta aj vlak oproti sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "História spoločnosti",
+    "https://dtsv.sk/historia-spolocnosti"
+   ],
+   [
+    "vlaky.net, správa 1600",
+    "https://www.vlaky.net/zeleznice/spravy/001600/"
+   ]
+  ]
+ },
+ "hnmv2": {
+  "h": [
+   "V Novom Meste nad Váhom sa od roku 2004 skladajú výhybky a od roku 2005 vyrábajú aj ich diely. Vlečka k závodu je z roku 1961.",
+   "Finta s tromi rôznymi verziami tajomstva je skutočná, používa sa na hľadanie človeka, ktorý vynáša správy. Každý dostane inú a podľa tej, ktorá sa objaví, sa nájde vinník.",
+   "Fotograf, skladník Hruška, kreslič Vrabec, šofér Kohút aj celá krádež výkresov sú vymyslené."
+  ],
+  "z": [
+   [
+    "História spoločnosti",
+    "https://dtsv.sk/historia-spolocnosti"
+   ],
+   [
+    "Wikipedia: Canary trap",
+    "https://en.wikipedia.org/wiki/Canary_trap"
+   ]
+  ]
+ },
+ "hnmv3": {
+  "h": [
+   "V neďalekom Trenčíne sa dlho vyrábalo mydlo a pracie prášky. Vyrábali tam mydlo Anička a prášok Pračka, továreň zbúrali v roku 2012.",
+   "Mydlo na koľajniciach naozaj kĺže, preto rušne sypú pod kolesá piesok.",
+   "Roztrhnuté vrece, pena a celá jazda sú vymyslené."
+  ],
+  "z": [
+   [
+    "trencinak.sk, článok 14633 o továrni na mydlo",
+    "https://trencinak.sk"
+   ]
+  ]
+ },
+ "hnms1": {
+  "h": [
+   "5. augusta 1925 sa Váh vylial a voda siahala až k stanici v Novom Meste nad Váhom. Bola asi 2,4 metra nad bežnou výškou.",
+   "Stanica stojí pri trati od Trnavy, ktorá sem prišla v 70. rokoch 19. storočia.",
+   "Odvoz obilia, meranie vody pri značkách aj sklad pri trati sú vymyslené. Dnešné silo vtedy ešte nestálo."
+  ],
+  "z": [
+   [
+    "Nové Mesto nad Váhom: História železnice",
+    "https://www.nmnv.sk/historia_zeleznica.html"
+   ]
+  ]
+ },
+ "hnms2": {
+  "h": [
+   "Čachtická spojka je krátka trať, po ktorej vlaky obchádzali stanicu Nové Mesto nad Váhom. Otvorili ju v roku 1936.",
+   "V máji 1938 Československo pre obavu z nemeckého útoku povolalo vojakov a cez mesto išli vojenské vlaky.",
+   "Špión na lavičke, vlak so senom a tajný transport sú vymyslené."
+  ],
+  "z": [
+   [
+    "Nové Mesto nad Váhom: História železnice",
+    "https://www.nmnv.sk/historia_zeleznica.html"
+   ],
+   [
+    "Wikipedia: May Crisis",
+    "https://en.wikipedia.org/wiki/May_Crisis"
+   ]
+  ]
+ },
+ "hnms3": {
+  "h": [
+   "Zo sila pri trati v Novom Meste nad Váhom sa odváža obilie, vlečka k skladom je z roku 1971.",
+   "V sladovni sa jačmeň naozaj nechá naklíčiť a potom sa vysuší, takto vzniká slad na pivo. Vo vozni by však klíčiť nemal, vlhké zrno sa zahrieva a kazí.",
+   "Vlak s trávnikom na streche, agronóm aj koza sú vymyslené."
+  ],
+  "z": [
+   [
+    "Wikipedia: Malting",
+    "https://en.wikipedia.org/wiki/Malting"
+   ],
+   [
+    "vlaky.net: Zoznam vlečiek ŽSR",
+    "https://www.vlaky.net/upload/images/reports/001629/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hrac1": {
+  "h": [
+   "Mäsokombinát pri stanici Rača postavili asi v 60. rokoch 20. storočia a okolo roku 2000 mal ešte vlastnú vlečku.",
+   "Psy, veniec klobás aj vrátnik sú vymyslené. Nápad pripomína povesť o potkaniarovi, ktorý píšťalkou vyviedol potkany z mesta Hameln.",
+   "Čo z mäsokombinátu odchádzalo vlakom, sa nezistilo. Trasa do Nového Mesta je náš úsudok."
+  ],
+  "z": [
+   [
+    "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+    "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+   ],
+   [
+    "Wikipédia: Pied Piper of Hamelin",
+    "https://en.wikipedia.org/wiki/Pied_Piper_of_Hamelin"
+   ]
+  ]
+ },
+ "hrac2": {
+  "h": [
+   "Benzín sa v chlade naozaj stiahne. Pri ochladení o 10 °C stratí z objemu asi jedno percento, preto sa jeho množstvo prepočítava na 15 °C.",
+   "V hre je pravidlo zjednodušené: na každých 5 °C klesne hladina o 1 cm. V skutočnej cisterne to závisí od jej tvaru a naplnenia.",
+   "Terminál pri stanici Rača mal nádrže a vlastnú vlečku. Krádež, zlodej aj zimná jazda sú vymyslené."
+  ],
+  "z": [
+   [
+    "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+    "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+   ],
+   [
+    "Wikipedia: Volume correction factor",
+    "https://en.wikipedia.org/wiki/Volume_correction_factor"
+   ]
+  ]
+ },
+ "hrac3": {
+  "h": [
+   "Oceľové tyče sa v skladoch naozaj označujú farbou na konci, aby sa nepomiešali druhy ocele, ktoré vyzerajú rovnako.",
+   "Farby nie sú všade rovnaké, každý výrobca alebo sklad má vlastný zoznam. Preto sa bez zoznamu farba nedá prečítať.",
+   "Veľkosklad železa v Rači mal vlastnú vlečku. Vlak z Trnavy, zoznam aj jeho zmena sú vymyslené."
+  ],
+  "z": [
+   [
+    "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+    "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+   ],
+   [
+    "OpenStreetMap: Bratislava-Rača, koľaje pri stanici",
+    "https://www.openstreetmap.org/?mlat=48.2151&mlon=17.1666#map=16/48.2151/17.1666"
+   ]
+  ]
+ },
+ "htrf1": {"h": ["Závod na transformátory pri Rači začal vyrábať v roku 1967.", "Vlečka zo závodu vedie len do stanice Bratislava-Rača. Vlak, ktorý chce ísť na Pezinok a Trnavu, tam musí zmeniť smer.", "Agenti, falošné výkresy aj recept na halušky sú v hre vymyslené."], "z": [["Openiazoch: profil spoločnosti", "https://openiazoch.zoznam.sk/cl/132877/Profil-spolocnosti-Bratislavske-elektrotechnicke-zavody-BEZ/"], ["Vlaky.net: zoznam vlečiek ŽSR", "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"]]},
+ "htrf2": {"h": ["Vlečka do závodu naozaj vedie tesne popri záhradkách.", "Záhradkár, veci na koľaji aj výstava v Pezinku sú v hre vymyslené.", "Skutočné koľaje nie sú ihrisko. Ani vlečka, po ktorej dlho nešiel vlak, nie je opustená."], "z": [["Vlaky.net: zoznam vlečiek ŽSR", "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"]]},
+ "htrf3": {"h": ["V roku 2018 viezol špeciálny vozeň do Varína transformátor ťažký 232 ton.", "Vozeň vie náklad zdvihnúť o 40 cm a spustiť o 10 cm. Cez výhybky do odbočky smel ísť len 5 km/h.", "Cestný most pri závode aj nástupište Bratislava predmestie sú skutočné. Miesta s tabuľami a to, že taký veľký transformátor ide práve z Rače, sú v hre vymyslené."], "z": [["Vlaky.net: Preprava transformátora do Varína", "https://www.vlaky.net/zeleznice/spravy/7064-Preprava-transformatora-do-Varina/"]]},
+ "hboh1": {
+  "h": [
+   "Na lokalite Pod Tureckom pri Trenčianskych Bohuslaviciach kopali archeológovia v rokoch 1981 až 1986 tábor lovcov mamutov. Našli tam aj kamenné hroty v tvare listu, väčšinou z červenkastého rádiolaritu, staré asi 27 000 až 29 500 rokov.",
+   "Archeologické nálezy na Slovensku patria štátu. Nelegálni hľadači ich napriek tomu vykopávajú a predávajú na čiernom trhu v zahraničí.",
+   "Pašerák, hrot vo vozni s obilím, kópia aj zásah polície v Leopoldove sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Univerzita Karlova: Trenčianske Bohuslavice, Pod Tureckom",
+    "https://web.natur.cuni.cz/~kfggsekr/rggg/pdf/vlaciky_ea_13.pdf"
+   ],
+   [
+    "Noviny.sk: vykrádanie archeologických nálezísk",
+    "https://www.noviny.sk/krimi/1154825-vykradanie-archeologickych-nalezisk-je-na-vzostupe-vzacna-salka-skoncila-na-ciernom-trhu"
+   ]
+  ]
+ },
+ "hboh2": {
+  "h": [
+   "Najťažšia tekvica vypestovaná na Slovensku sa volá Žofka. Odvážili ju 30. septembra 2026 v Seredi a mala 295 kilogramov.",
+   "Predošlý rekord bol 233 kilogramov. Obrovské tekvice na súťaže sú zvyčajne odroda Atlantic Giant.",
+   "Tekvicu, ktorá sa kotúľa po vozni, záhradníka aj jeho tajomstvo sme si vymysleli."
+  ],
+  "z": [
+   [
+    "Slovenské rekordy: najťažšia tekvica na Slovensku",
+    "https://slovenskerekordy.sk/index.php/rekordy-roka-2026/2032-najtazsia-tekvica-na-slovensku-pochadza-zo-serede"
+   ]
+  ]
+ },
+ "hboh3": {
+  "h": [
+   "Kvapalné hnojivo DAM 390 vyrába Duslo Šaľa a plní ho aj do železničných cisterien. Podľa výrobcu sa nemá skladovať ani prepravovať pri teplote pod −10 °C.",
+   "Vlečka závodu je v zozname ŽSR pri stanici Trnovec nad Váhom, vlak v hre pre jednoduchosť začína v Šali. Na konci vlečky v Trenčianskych Bohuslaviciach sa podľa fotografií z roku 2009 tovar prečerpával do nádrží.",
+   "Že sem vozili hnojivo práve zo Šale, je náš úsudok. Mrazivá jazda, plachty na ventiloch a presné pristavovanie k hadici sú vymyslené."
+  ],
+  "z": [
+   [
+    "Duslo: DAM 390",
+    "https://www.agrofert.cz/sites/default/files/downloads/dam_390_duslo.pdf"
+   ],
+   [
+    "Vlaky.net: Agropodnik, prevádzka Trenčianske Bohuslavice",
+    "https://www.vlaky.net/trate/objekt/1600/vlecka-agropodnik-a-s-prevadzka-trencianske-bohuslavice/"
+   ],
+   [
+    "Vlaky.net: zoznam vlečiek ŽSR",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "htep1": {
+  "h": [
+   "Košická tepláreň spaľovala uhlie od roku 1967. Vlaky s ním prichádzali na vlastnú vlečku a uhlie sa sypalo do zásobníka pod koľajou.",
+   "Na vlečke je koľajová váha. Zmluva o dodávke uhlia z roku 2019 žiadala, aby v ňom neboli cudzie predmety.",
+   "Posledné zásoby uhlia sa minuli vo februári 2025, v hre uhlie jazdí ďalej. Koľajnica vo vozni je vymyslená."
+  ],
+  "z": [
+   [
+    "Register zmlúv: vlečka teplárne, zmluva so ŽSR 21/2023-KE",
+    "https://www.crz.gov.sk/zmluva/4725831/"
+   ],
+   [
+    "Register zmlúv: dodávka uhlia do teplárne, 2019",
+    "https://www.crz.gov.sk/zmluva/4050264/"
+   ],
+   [
+    "Global Energy Monitor: Košice power station",
+    "https://www.gem.wiki/Kosice_power_station"
+   ]
+  ]
+ },
+ "htep2": {
+  "h": [
+   "Výlet Z teplárne do mlyna sa naozaj konal 21. júna 2025. Spojil prehliadku košickej teplárne a mlyna v Kostoľanoch nad Hornádom.",
+   "Že výletníci išli motorovým vozňom radu 850 až na vlečku, stratený fotograf aj starý kvások sú vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica Košice",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "htep3": {
+  "h": [
+   "Štyri plynové motory s výkonom spolu 36 MW nahradili v teplárni päťdesiatročné uhoľné kotly. Slávnostne ich spustili 20. novembra 2019.",
+   "Spotreba uhlia mala vďaka nim klesnúť z 880-tisíc na 130-tisíc ton za rok.",
+   "Nočná cesta motora po koľajniciach údolím Hornádu je vymyslená."
+  ],
+  "z": [
+   [
+    "oEnergetice.cz: V košickej teplárni budú plynové motory s výkonom 36 MW",
+    "https://oenergetice.cz/teplarenstvi/kosicke-teplarne-budou-vybudovany-kogeneracni-jednotky-vykonu-36-mwe"
+   ],
+   [
+    "SITA: Košická tepláreň preinvestovala 35 miliónov eur",
+    "https://sita.sk/venergetike/kosicka-teplaren-preinvestovala-35-milionov-eur/"
+   ]
+  ]
+ },
+ "hdnv1": {
+  "h": [
+   "Prvé kupé vyrobené v Bratislave malo motor vzadu. V roku 1982 však vznikol jediný prototyp iného kupé, ktorý mal motor vpredu.",
+   "Závod má vlastnú vlečku do stanice Devínska Nová Ves. Jej koľaje merajú spolu 19 209 metrov.",
+   "Zámena áut, plachty aj zemiaky pod kapotou sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Aktuálně.cz: prototyp Locusta",
+    "https://www.aktualne.cz/"
+   ],
+   [
+    "Zoznam vlečiek ŽSR",
+    "https://www.vlaky.net/"
+   ]
+  ]
+ },
+ "hdnv2": {
+  "h": [
+   "Podľa údaja z roku 2012 odchádzalo zo závodu vlakom asi 70 percent nových áut.",
+   "Dvojpodlažný vozeň na autá odvezie okolo desať áut, na dvesto by bolo treba asi dvadsať takých vozňov.",
+   "Riaditeľ, svadba aj stratené obrúčky sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Wikipedia: Volkswagen Bratislava",
+    "https://en.wikipedia.org/wiki/Volkswagen_Bratislava"
+   ]
+  ]
+ },
+ "hdnv3": {
+  "h": [
+   "Podľa údaja z roku 2012 prichádzalo do závodu každý deň asi desať vlakov s dielmi.",
+   "Diely, ktoré prídu tesne predtým, ako ich linka potrebuje, šetria miesto v sklade. Vlak sa však nesmie omeškať.",
+   "Trasa cez Kúty a poradie, ktoré sa mení počas vykládky, sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Wikipedia: Volkswagen Bratislava",
+    "https://en.wikipedia.org/wiki/Volkswagen_Bratislava"
+   ]
+  ]
+ },
+ "hdnv4": {
+  "h": [
+   "Prvé sériové kupé vzniklo v Bratislave v piatok 30. apríla 1982. Na slávnostnej fotografii je pritom dátum 1. máj.",
+   "Bratislavské automobilové závody vznikli 1. júla 1971.",
+   "Fotografovanie z idúceho vlaku, hus aj človek s rebríkom sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Škoda Storyboard: Škoda Garde",
+    "https://www.skoda-storyboard.com/"
+   ],
+   [
+    "TASR: profil BAZ",
+    "https://www.teraz.sk/ekonomika/profil-baz-automobilka-priemysel/43164-clanok.html"
+   ]
+  ]
+ },
+ "hdyn1": {"h": ["Stanica pri továrni je z roku 1896 a do roku 1957 sa volala Bratislava Dynamitka. Dnes je to Bratislava predmestie.", "Továreň založil v roku 1873 Alfred Nobel. Neskôr vyrábala aj hnojivá, prostriedky na ochranu rastlín a prísady do gumy.", "Agent, major aj hlasy vo vysielačke sú v hre vymyslené. Že hnojivá odchádzali vlakom, je náš úsudok."], "z": [["rail.sk: bratislavské stanice a zastávky", "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"], ["Pravda Žurnál: Nobelova Dynamitka", "https://zurnal.pravda.sk/neznama-historia/clanok/661450-bola-tu-kedysi-taka-fabrika-nobelova-dynamitka/"]]},
+ "hdyn2": {"h": ["Vozne na vlečke továrne ťahali v prvých rokoch voly. Od deväťdesiatych rokov 19. storočia ich nahradila para.", "Koľaj z areálu nevedie rovno do stanice. Vlak najprv vyjde na zhlavie a až tam zmení smer.", "Bimbo, jeho furman aj rozlúčka pred vlakom sú v hre vymyslené."], "z": [["Pravda Žurnál: Nobelova Dynamitka", "https://zurnal.pravda.sk/neznama-historia/clanok/661450-bola-tu-kedysi-taka-fabrika-nobelova-dynamitka/"]]},
+ "hdyn3": {"h": ["Kyseliny sa kedysi vozili v kameninových nádobách. Nádobový vozeň ich mal dvanásť, každú na tisíc litrov.", "Vozeň na kyseliny je zachovaný v železničnom múzeu v Bratislave.", "Pomiešané pokrievky a značky na nádobách sú v hre vymyslené. Nádoby sú prázdne. Ich tvar a rozmery sme odhadli."], "z": [["Karol Jesenák: História výroby výbušnín na Slovensku", "https://fns.uniba.sk/fileadmin/prif/chem/kag/Zam-Jesenak/konferencie/7_2019_historia_vyroby_vybusnin.pdf"]]},
+ "hdyn4": {"h": ["Továreň mala vlastnú elektráreň od roku 1884. Práve tu sa podľa historikov rozsvietili prvé žiarovky na Slovensku.", "Prebytok elektriny neskôr predávala mestu a po vlastnej vlečke jej vozne ťahali voly.", "Kto dynamo priviezol, odkiaľ prišlo a že káble nemali popis, je v hre vymyslené."], "z": [["Pravda Žurnál: Nobelova Dynamitka", "https://zurnal.pravda.sk/neznama-historia/clanok/661450-bola-tu-kedysi-taka-fabrika-nobelova-dynamitka/"]]},
+ "hnmt1": {"h": ["Tepláreň vznikla v rokoch 1915 a 1916 ako elektráreň susednej továrne na dynamit. Kúrila uhlím, neskôr aj mazutom a dnes plynom.", "Nad horúcim potrubím sa v zime sneh topí skôr než okolo. Podľa toho sa dajú hľadať aj skutočné úniky tepla.", "Tajný odber, skleník s rajčinami aj technik sú v hre vymyslené."], "z": [["Novomešťan: Tepláreň na Turbínovej ulici", "https://novomestan.sk/teplaren-na-turbinovej-ulici/"]]},
+ "hnmt2": {"h": ["Kocúr je prezývka rušňov radu 742, ktoré na vlečkách a v staniciach posúvajú vozne.", "Do teplárne sa po vlečke vozia prípravky na čistenie potrubia. Vlečka tam vedie z koľajiska, ktoré železničiari volajú Kórea.", "Vrátnik, jeho mlieko aj košík sú v hre vymyslené."], "z": [["railpage.net: Tatranské Trojča oživilo vlečku do vozovne Trnávka", "https://www.railpage.net/tatranske-trojca-dnes-po-dvanastich-rokoch-ozivilo-vlecku-do-vozovne-trnavka/"], ["railpage.net: Tatranské Trojča na ceste od Tatier k Dunaju", "https://www.railpage.net/fotografie/tatranske-trojca-na-ceste-od-tatier-k-dunaju/"]]},
+ "hnmt3": {"h": ["Historická tatranská električka EMU 89.0003 prišla po tejto vlečke do vozovne v Trnávke 1. marca 2021. Ťahali ju rušne prezývané Kocúr.", "Po vlečke predtým dvanásť rokov nič nešlo a do cesty zasahovali stromy. Vlak sa preto pri teplárni chvíľu zdržal.", "Skutočná električka mala tri vozne, v hre vezieš dva jej diely. Krík medzi koľajnicami a konár vo výške strechy sú vymyslené."], "z": [["railpage.net: Tatranské Trojča oživilo vlečku do vozovne Trnávka", "https://www.railpage.net/tatranske-trojca-dnes-po-dvanastich-rokoch-ozivilo-vlecku-do-vozovne-trnavka/"], ["railpage.net: Tatranské Trojča na ceste od Tatier k Dunaju", "https://www.railpage.net/fotografie/tatranske-trojca-na-ceste-od-tatier-k-dunaju/"]]},
+"hleo1": {"h": ["Liehovar stojí v Leopoldove od roku 1904. Dnes sa v závode vyrába z kukurice lieh, ktorý sa pridáva do benzínu.", "Brány leopoldovskej pevnosti dostali mená Alessandrina a Gonzaga.", "Atrament z citrónovej šťavy sa naozaj ukáže teplom. Listy, kuriér aj heslo sú vymyslené."], "z": [["Mestá a obce, Leopoldov", "https://www.e-obce.sk/obec/leopoldov/2-historia.html"], ["SITA: brány a bastióny dostali mená", "https://sita.sk/slovensko/clanok/1106226-brany-a-bastiony-vaznice-v-leopoldove-dostali-mena/"]]},
+"hleo2": {"h": ["Na stavbu pevnosti padlo podľa historikov 586 694 kubických metrov zeminy a 82 797 kubických metrov kameňa.", "Keby sa to všetko naložilo na vlak, mal by 192 kilometrov.", "Výstava, výkaz aj dispečer, ktorý hľadá zvyšok vlaku, sú vymyslené."], "z": [["Vojenský historický ústav", "https://www.vhu.sk/8699-sk/building-of-fortress-of-leopoldov-historia-budovania-pevnosti-leopoldova/"]]},
+"hleo3": {"h": ["Prvý jarmok bol v Leopoldove 17. januára 1713.", "Richtár, hodinár a výmena jabĺk za hodiny s kukučkou sú vymyslené."], "z": [["Mestá a obce, Leopoldov", "https://www.e-obce.sk/obec/leopoldov/2-historia.html"]]},
+"hvaz1": {"h": ["Pevnosť v Leopoldove začali stavať v roku 1665 a od polovice 19. storočia je v nej väznica.", "Vlečka k nej odbočuje z trate na Hlohovec a Nitru.", "Preprava, väzni, dozorca aj revízor sú vymyslení. Ako sa stráži skutočná väznica, hra neukazuje."], "z": [["Vojenský historický ústav", "https://www.vhu.sk/8699-sk/building-of-fortress-of-leopoldov-historia-budovania-pevnosti-leopoldova/"], ["Mestá a obce, Leopoldov", "https://www.e-obce.sk/obec/leopoldov/2-historia.html"]]},
+"hvaz2": {"h": ["Väznica sídli v pevnosti, ktorá má tvar hviezdy so šiestimi baštami.", "Spevácky zbor, zbormajster aj koncert v Piešťanoch sú vymyslené."], "z": [["Vojenský historický ústav", "https://www.vhu.sk/8699-sk/building-of-fortress-of-leopoldov-historia-budovania-pevnosti-leopoldova/"]]},
+"hvaz3": {"h": ["Váh v tomto kraji vylieval často. Veľká povodeň zasiahla Leopoldov v roku 1813.", "Povodeň v misii, dobrovoľníci aj stavba hrádze sú vymyslené."], "z": [["Mestá a obce, Leopoldov", "https://www.e-obce.sk/obec/leopoldov/2-historia.html"]]},
+"hvaz4": {"h": ["Do pevnosti vedú dve brány, Alessandrina a Gonzaga.", "Väzni, šachová šifra, korisť aj ich spoločník sú vymyslení."], "z": [["SITA: brány a bastióny dostali mená", "https://sita.sk/slovensko/clanok/1106226-brany-a-bastiony-vaznice-v-leopoldove-dostali-mena/"]]}
 }

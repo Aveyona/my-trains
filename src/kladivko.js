@@ -15,11 +15,16 @@ const dotyk = (a, u = 900) => { const y = new Float32Array(SR * 0.02 | 0); let p
 const koleso = (d, k) => { const m = r(0.955, 1.045); return spolu([[0, dotyk(1.6)], [0, tony(d, KOLESO.map((q) => [q[0], q[1], q[k]]), m)], [0, tony(0.12, [[310, 0.7, 45]], m)]]); };
 const klatik = (a = 1) => { const m = r(0.9, 1.1); return spolu([[0, dotyk(1.4 * a, 700)], [0, tony(0.2, KLATIK, m), a]]); };
 
+/** dutina: krátky hlboký tón a tichý zvuk steny; prasknuté koleso: krátky tón a drnčanie trhliny */
+const duto = () => spolu([[0, dotyk(0.7, 500)], [0, tony(0.45, [[118, 1, 13], [187, 0.8, 16], [305, 0.45, 24], [520, 0.2, 40]], r(0.95, 1.05))]]);
+const drnci = () => { const L = [[0, koleso(0.4, 3), 1]]; for (let i = 0; i < 11; i++) L.push([0.03 + i * r(0.017, 0.024), dotyk(1.1 * 0.8 ** i, 1500), 0.8]); return spolu(L); };
+
 Object.assign(DR, {
+  duto, drnci,
   kladivko: () => koleso(1.7, 2), kladivkoB: () => koleso(0.35, 3), klatikB: () => klatik(),
   klatikV: () => { const L = [[0, klatik(), 1]]; let t = 0, k = 0.5; for (let i = 0, n = 3 + R() * 3 | 0; i < n; i++) { t += r(0.035, 0.075) * (1 - i * 0.1); L.push([t, klatik(), k * r(0.7, 1.1)]); k *= 0.62; } return spolu(L); },
 });
 /** dosah v metroch a sila */
-Object.assign(DOSAH, { kladivko: [110, 0.2, 0], kladivkoB: [80, 0.17, 0], klatikB: [70, 0.17, 0], klatikV: [80, 0.17, 0] });
+Object.assign(DOSAH, { duto: [70, 0.24, 0], drnci: [80, 0.18, 0], kladivko: [110, 0.2, 0], kladivkoB: [80, 0.17, 0], klatikB: [70, 0.17, 0], klatikV: [80, 0.17, 0] });
 /** čím klepol: co = 'koleso' alebo 'klatik', brzdi = brzda vozňa drží (tlak vo valci) → názov zvuku */
-export const poklep = (co, brzdi) => (co === 'klatik' ? (brzdi ? 'klatikB' : 'klatikV') : brzdi ? 'kladivkoB' : 'kladivko');
+export const poklep = (co, brzdi) => (/^(duto|drnci|klatikV)$/.test(co) ? co : co === 'klatik' ? (brzdi ? 'klatikB' : 'klatikV') : brzdi ? 'kladivkoB' : 'kladivko');

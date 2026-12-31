@@ -1,12 +1,40 @@
 {
-  "historia": [
-    ["2003", "V januári vybrali pre automobilku miesto pri Trnave, 17. júna položili základný kameň."],
-    ["2006", "Koncom mája sa začala sériová výroba, 19. októbra závod slávnostne otvorili."],
-    ["2011", "V novembri vyrobili miliónte auto."],
-    ["2015", "Prvý raz tu za rok vyrobili viac ako 300 000 áut."],
-    ["2019", "V novembri sa pridala výroba elektromobilov."]
+ "historia": [
+  [
+   "2003",
+   "Základný kameň automobilky položili 17. júna."
   ],
-  "zdroje": [
-    ["Wikipédia, automobilka Trnava", "https://en.wikipedia.org/wiki/Stellantis_Trnava_Plant"]
+  [
+   "2004",
+   "Od júla sa stavala vlečka z trate do Serede. Hotová bola v septembri 2005, má takmer desať kilometrov koľají a 19 výhybiek."
+  ],
+  [
+   "2006",
+   "V máji sa začala výroba, v lete odišiel prvý vlak s novými autami. Slávnostné otvorenie bolo 19. októbra."
+  ],
+  [
+   "2011",
+   "V novembri vyrobili miliónte auto."
+  ],
+  [
+   "2015",
+   "V apríli prišiel prvý vlak s autami z prístavu Zeebrugge v Belgicku."
   ]
+ ],
+ "vlak": "Vlečka má koľajisko pri lisovni, koľajisko na hotové vlaky a rampy, po ktorých autá vchádzajú na vozne. V čase stavby sa počítalo s dvomi vlakmi denne, v každom asi 20 vozňov a 220 áut. Že plech do lisovne vozí vlak, je náš úsudok podľa koľají, ktoré vedú k hale.",
+ "zdroje": [
+  [
+   "Wikipédia: automobilka v Trnave",
+   "https://en.wikipedia.org/wiki/Stellantis_Trnava_Plant"
+  ],
+  [
+   "vlaky.net, správa 3351 o vlečke automobilky"
+  ],
+  [
+   "railpage.net, prvý vlak s autami, júl 2006"
+  ],
+  [
+   "SITA, autá z prístavu Zeebrugge, apríl 2015"
+  ]
+ ]
 }

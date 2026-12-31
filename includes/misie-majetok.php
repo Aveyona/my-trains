@@ -120,7 +120,7 @@ function mytn_mj_preco( $uid, $id, $S = null ) {
 	}
 	$v = mytn_mj_vlastnik( $uid, $id, $S );
 	if ( ! $v ) {
-		return 'Misiu odomkne kúpa: ' . mytn_mj_kde( $id ) . '. Nájdeš to v Mojom biznise.';
+		return 'Misiu odomkne kúpa: ' . mytn_mj_kde( $id ) . '. Nájdeš to v časti Moje impérium.';
 	}
 	return mytn_mj_dnes( $v, $id ) ? ( (int) $uid === $v ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : 'Hráč, ktorý ťa pozval, ju má dnes už splnenú. Znova pôjde po polnoci.' ) : '';
 }

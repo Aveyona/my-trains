@@ -310,6 +310,10 @@ function mytn_vlast_rdepa( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'rdepo', $s, $hlas, 'Skutočné rušňové depá, ktoré si hráči kúpili. To isté depo môže mať viac hráčov, každý za plnú cenu. Depo nezarába, majiteľ z neho začína voľnú jazdu.', array( 'Kúpené depá', 'Staníc s majiteľom', 'Depá zarobili' ), 'Zatiaľ si nikto depo nekúpil.', 'Hál', fn( $r ) => (int) ( mytn_rdepa()[ $r->rdepo ]['hal'] ?? 0 ), fn( $R ) => count( array_unique( array_column( $R, 'rdepo' ) ) ) );
 }
 
+function mytn_vlast_psychiatria( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'psych', $s, $hlas, 'Vyšetrovňu rušňovodičov v Pezinku vlastní vždy len jeden hráč. Zarába denne a z poplatkov za vyšetrenia.', array( 'Kúpené budovy', 'Vyplatené dni', 'Majiteľ zarobil' ), 'Zatiaľ si vyšetrovňu nikto nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
+}
+
 /** Dopravný úrad v Bratislave a jeho majitelia. */
 function mytn_vlast_urad( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'urad', $s, $hlas, 'Areál Dopravného úradu v Bratislave môže mať viac hráčov, každý za plnú cenu. Sám nezarába. Majiteľ pracuje ako policajt a zarába kontrolami, vyšetrovaním a misiami.', array( 'Kúpené areály', 'Kontroly a vyšetrenia', 'Policajti zarobili' ), 'Zatiaľ si nikto úrad nekúpil.', 'Práca', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
@@ -510,7 +514,7 @@ function mytn_admin_vlastnictvo() {
 	}
 	$V = '' === $s ? $R : array_filter( $R, fn( $r ) => str_contains( mytn_vlast_hladaj( mytn_meno( (int) $r->user_id ) . '|' . $r->nazov . '|' . mytn_vlast_kde( $r ) . '|' . mytn_vlast_objekty( $r ) ), mytn_vlast_hladaj( $s ) ) );
 	?>
-	<p>Pozemky, depá a objekty, ktoré si hráči kúpili v Mojom biznise. Ceny a pravidlá sa menia na stránke <a href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-pozemky' ) ); ?>">Stavby hráčov</a>.</p>
+	<p>Pozemky, depá a objekty, ktoré si hráči kúpili v časti Moje impérium. Ceny a pravidlá sa menia na stránke <a href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-pozemky' ) ); ?>">Stavby hráčov</a>.</p>
 	<div class="st-k">
 		<div><span>Kúpené pozemky</span><b><?php echo count( $R ); ?></b><small>z <?php echo count( array_filter( mytn_poz_miesta(), fn( $m ) => empty( $m['star'] ) ) ); ?> v ponuke</small></div>
 		<div><span>Postavené objekty</span><b><?php echo (int) array_sum( array_map( fn( $r ) => count( mytn_poz_objekty( $r ) ), $R ) ); ?></b></div>

@@ -19,3 +19,8 @@ export function naVozovke(world, x, z, a, l = 2.35, w = 0.95, r = 0.15) {
   const T = world && world.land && world.land.t; if (!T || world.cestaMapa(x, z) === null) return null; const s = Math.sin(a), c = Math.cos(a), G = T.v.get('14/' + Math.floor(T.tx(x, 14)) + '/' + Math.floor(T.ty(z, 14))).data.sietC, bol = new Set();
   for (const e of [-l, 0, l]) for (const q of G.get(Math.floor((x + s * e) / 25) + ',' + Math.floor((z + c * e) / 25)) || []) { if (bol.has(q)) continue; bol.add(q); const X = q[0] - x, Z = q[1] - z, U = q[2] - x, V = q[3] - z; if (odObdlznika(X * c - Z * s, X * s + Z * c, U * c - V * s, U * s + V * c, w, l) < q[4] + r) return true; } return false;
 }
+/** kde sa mosty spájajú alebo na most siaha terén susedného nájazdu, leží nad sebou viac nakreslených plôch: koleso má stáť na najvyššej z nich, ak je do 1,3 m nad výškou y (vyššie je už iná cesta) */
+export function naVrchu(land, x, z, y) {
+  const P = land.mosty.pri(x, z); if (!P.length) return y; let n = y; const t = land.y(x, z, null); if (t !== null && t > n && t < y + 1.3) n = t;
+  for (const M of P) { if (M.w < 4 || !M.V || !(M.Yk || M.Y) || x < M.x0 || x > M.x1 || z < M.z0 || z > M.z1) continue; const e = land.mosty.bod(M, x, z), h = e[1] + 0.03; if (h > n && h < y + 1.3 && e[0] < M.w / 2 + 0.4 && e[2] > -0.8 && e[2] < M.L + 0.8) n = h; } return n;
+}

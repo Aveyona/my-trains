@@ -51,6 +51,17 @@ function mytn_pd_misie() {
 	return $GLOBALS['mytn_pd_skuska'] ?? $m; // skúška si úlohy skráti, pozri tools/skusky/posun-dvaja.php
 }
 
+/** Misia rozohranej hry $d. Keď má viac podôb (pole var), jednu určí číslo hry; hl = koľaj a poradie hľadaného vozňa. */
+function mytn_pd_hra( $d ) {
+	$m = mytn_pd_misie()[ $d['st'] ] ?? null;
+	if ( $m && ! empty( $m['var'] ) ) {
+		$v       = $m['var'][ $d['id'] % count( $m['var'] ) ];
+		$m['K']  = $v['K'];
+		$m['hl'] = array( 'e' => $v['e'], 'p' => $v['p'] );
+	}
+	return $m;
+}
+
 /** Názov skutočnej stanice misie $st. */
 function mytn_pd_st( $st ) {
 	return mytn_pd_misie()[ $st ]['st'] ?? $st;
@@ -82,6 +93,16 @@ function mytn_pd_ucet( $uid, $v, $st ) {
 function mytn_pd_dnes( $uid, $st, $now ) {
 	global $wpdb;
 	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_posun_dvaja WHERE kluc = %s", mytn_pd_kluc( $uid, $st, $now ) ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Posuny, ktoré hráč už niekedy splnil: stanica alebo kľúč misie => 1. */
+function mytn_pd_hotove( $uid ) {
+	global $wpdb;
+	$o = array();
+	foreach ( $uid ? (array) $wpdb->get_col( $wpdb->prepare( "SELECT kluc FROM {$wpdb->prefix}mytn_posun_dvaja WHERE user_id = %d", $uid ) ) : array() as $k ) { // phpcs:ignore WordPress.DB
+		$o[ explode( '|', $k )[2] ?? '' ] = 1;
+	}
+	return $o;
 }
 
 /** Rozohraná misia hráča alebo null. Platí, len kým ju majú obaja rovnakú. */
@@ -124,6 +145,12 @@ function mytn_pd_odmena( $uid, $posunovac, $m ) {
 
 /** Čo má hráč robiť teraz, jednou vetou. */
 function mytn_pd_teraz( $d, $som_p, $krok ) {
+	if ( 'najdi' === $krok['a'] ) {
+		return $som_p ? 'Stoj a počkaj, kolega hľadá vozeň s liekmi.' : 'Choď pešo medzi koľaje a nájdi vozeň s liekmi.';
+	}
+	if ( 'rus' === $krok['a'] ) {
+		return $krok['t'] . '.';
+	}
 	$co = 'vezmi' === $krok['a'] ? 'k vozňom' : 'na vyznačenú koľaj';
 	if ( 0 === $d['f'] ) {
 		return $som_p ? "Vypýtaj si cestu $co." : 'Počkaj, posunovač si vypýta cestu.';
@@ -141,12 +168,12 @@ function mytn_pd_teraz( $d, $som_p, $krok ) {
 /** Údaje pre hru alebo null. */
 function mytn_pd_stav( $uid, $now ) {
 	$d = mytn_pd( $uid, $now );
-	$m = $d ? ( mytn_pd_misie()[ $d['st'] ] ?? null ) : null;
+	$m = $d ? mytn_pd_hra( $d ) : null;
 	if ( ! $m || ! isset( $m['K'][ $d['i'] ] ) ) {
 		return null;
 	}
 	$p = $d['p'] === $uid;
-	return array( 'id' => $d['id'], 'st' => mytn_pd_st( $d['st'] ), 'kl' => $d['st'], 'sam' => empty( $m['sam'] ) ? 0 : 1, 'noc' => empty( $m['noc'] ) ? 0 : 1, 'u' => $d['u'] ?? -1, 'P' => $m['P'] ?? null, 'n' => $m['n'], 'posunovac' => $p ? 1 : 0, 's' => $p ? $d['v'] : $d['p'], 'meno' => mytn_meno( $p ? $d['v'] : $d['p'] ), 'i' => $d['i'], 'z' => count( $m['K'] ), 'f' => $d['f'], 'r' => $d['r'], 'od' => $d['od'], 'c' => $d['c'], 'S' => $m['S'], 'K' => $m['K'], 'tu' => $p ? null : json_decode( (string) get_user_meta( $d['p'], 'mytn_pd_tu', true ), true ), 'ide' => $now - $d['od'], 'teraz' => mytn_pd_teraz( $d, $p, $m['K'][ $d['i'] ] ) ) + mytn_pd_odmena( $uid, $p, $m );
+	return array( 'id' => $d['id'], 'st' => mytn_pd_st( $d['st'] ), 'kl' => $d['st'], 'sam' => empty( $m['sam'] ) ? 0 : 1, 'noc' => empty( $m['noc'] ) ? 0 : 1, 'u' => $d['u'] ?? -1, 'P' => $m['P'] ?? null, 'rot' => $m['rot'] ?? null, 'hlad' => empty( $m['hlad'] ) ? 0 : 1, 'hl' => $p ? null : ( $m['hl'] ?? null ), 'n' => $m['n'], 'posunovac' => $p ? 1 : 0, 's' => $p ? $d['v'] : $d['p'], 'meno' => mytn_meno( $p ? $d['v'] : $d['p'] ), 'i' => $d['i'], 'z' => count( $m['K'] ), 'f' => $d['f'], 'r' => $d['r'], 'od' => $d['od'], 'c' => $d['c'], 'S' => $m['S'], 'K' => $m['K'], 'tu' => $p ? null : json_decode( (string) get_user_meta( $d['p'], 'mytn_pd_tu', true ), true ), 'ide' => $now - $d['od'], 'teraz' => mytn_pd_teraz( $d, $p, $m['K'][ $d['i'] ] ) ) + mytn_pd_odmena( $uid, $p, $m );
 }
 
 /** Zoznam dvojíc celých čísel od hráča, najviac 60; čokoľvek iné vynechá. */
@@ -174,13 +201,14 @@ function mytn_pd_zoznam( $uid, $now ) {
 /** Posun vo dvojici v spoločnom zozname misií staníc. */
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$uid = get_current_user_id();
+	$uz  = mytn_pd_hotove( $uid );
 	foreach ( mytn_pd_zoznam( $uid, (int) round( microtime( true ) * 1000 ) ) as $q ) {
 		$sam = $q['sam'];
 		if ( $q['stan'] !== $q['st'] ) { // misie s príbehom, podiel v stanici nepotrebujú
-			$o[] = array( 'st' => $q['stan'], 'n' => 'Nákladná stanica ' . $q['stan'], 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => $sam ? 1 : 2, 'eur' => array( $q['eur'], $q['eur'] ), 'druh' => 'posun', 'kl' => $q['st'], 'sam' => $sam, 'hot' => $q['dnes'], 'pod' => $q['dnes'] ? 'Odmenu za túto misiu si dnes už dostal.' : '' ) ) );
+			$o[] = array( 'st' => $q['stan'], 'n' => 'Nákladná stanica ' . $q['stan'], 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => $sam ? 1 : 2, 'eur' => array( $q['eur'], $q['eur'] ), 'druh' => 'posun', 'kl' => $q['st'], 'sam' => $sam, 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) ) );
 			continue;
 		}
-		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Odmenu z tejto stanice si dnes už dostal.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
+		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'nema' => ! $q['moja'], 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
 	}
 	return $o;
 } );
@@ -252,7 +280,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 		if ( mytn_pd( $uid, $now ) || mytn_spol( $uid, $now ) ) {
 			return $zle( 'Už máš rozohranú inú misiu.' );
 		}
-		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0 ) ) ) {
+		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0, mytn_tresty( $uid, 0, $now )['ps'] ?? 0 ) ) ) {
 			return $zle( 'Preukaz máš pozastavený, posunovať teraz nemôžeš.', 403 );
 		}
 		mytn_pd_uloz( array( 'id' => (int) ( $now % 2000000000 ), 'st' => $st, 'p' => $uid, 'v' => $uid, 'i' => 0, 'f' => 2, 'od' => $now, 't' => $now, 'r' => 0, 'c' => array() ) );
@@ -265,7 +293,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 			return $zle( 'V tejto stanici spoločný posun nie je.' );
 		}
 		if ( ! mytn_pd_vlastni( $uid, $st ) ) {
-			return $zle( mytn_mj_viazana( 'pd:' . $st ) ? mytn_mj_preco( $uid, 'pd:' . $st ) : 'Výhybkár musí vlastniť podiel v stanici ' . mytn_pd_st( $st ) . '. Kúpiš ho v ponuke Môj biznis.' );
+			return $zle( mytn_mj_viazana( 'pd:' . $st ) ? mytn_mj_preco( $uid, 'pd:' . $st ) : 'Výhybkár musí vlastniť podiel v stanici ' . mytn_pd_st( $st ) . '. Kúpiš ho v ponuke Moje impérium.' );
 		}
 		if ( $komu === $uid || ! get_userdata( $komu ) ) {
 			return $zle( 'Tohto hráča nemožno pozvať.' );
@@ -294,7 +322,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 			mytn_spol_sprava( $uid, $v, 'pdnie', '', -1, $now );
 			return array( 'ok' => true );
 		}
-		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0 ) ) ) { // kurz netreba, ale pozastavený preukaz platí aj tu
+		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0, mytn_tresty( $uid, 0, $now )['ps'] ?? 0 ) ) ) { // kurz netreba, ale pozastavený preukaz platí aj tu
 			return $zle( 'Preukaz máš pozastavený, posunovať teraz nemôžeš.', 403 );
 		}
 		if ( empty( $M[ $p->text ]['K'] ) || ! mytn_pd_vlastni( $v, $p->text ) ) { // podiel mohol medzitým predať
@@ -326,9 +354,24 @@ function mytn_pd_rest( $uid, $in, $now ) {
 		}
 		return array( 'ok' => true, 'pd' => null, 'preco' => 'pdchyba' === $a ? $t : '' );
 	}
-	$m = $M[ $d['st'] ] ?? null;
+	$m = mytn_pd_hra( $d );
 	if ( ! $m || ! isset( $m['K'][ $d['i'] ] ) || (int) ( $in['i'] ?? -1 ) !== $d['i'] ) {
 		return $zle( 'Tento krok je už hotový.' );
+	}
+	if ( 'pdnasiel' === $a ) { // hľadač otvoril správny vozeň, posunovač môže ísť poň
+		if ( $ja_p || 'najdi' !== $m['K'][ $d['i'] ]['a'] || (int) ( $in['e'] ?? 0 ) !== ( $m['hl']['e'] ?? -1 ) || $now - $d['t'] < MYTN_PD_KROK ) {
+			return $zle( 'Tento vozeň nesedí.' );
+		}
+		++$d['i'];
+		++$d['r'];
+		$d['f'] = 0;
+		$d['t'] = $now;
+		$d['c'] = array();
+		mytn_pd_uloz( $d );
+		return array( 'ok' => true, 'pd' => mytn_pd_stav( $uid, $now ) );
+	}
+	if ( 'najdi' === $m['K'][ $d['i'] ]['a'] ) {
+		return $zle( 'Najprv treba nájsť vozeň.' );
 	}
 	if ( 'pdpust' === $a ) { // výhybkár odvesil vozne na pahorku
 		if ( $ja_p ) {

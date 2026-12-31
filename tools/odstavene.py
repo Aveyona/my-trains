@@ -104,10 +104,16 @@ def suprava_nakladna(r, nap, L):
 
 # koľaje, ktoré potrebujú podniky a misie; čísla hrán platia pre assets/siet v 1.0.7
 PEVNE = {
+    # automobilka pri Trnave: rampy, koľajisko, zhlavie a cesta do stanice (misie od 3984, 3994 a do 4007)
+    3983, 3984, 4007, 4008, 3985, 3986, 3987, 3994, 3995, 3996, 3997, 3999, 3919, 3920, 3922,
+    # Bratislava predmestie: vlečka chemickej továrne, teplárne a vozovne v Trnávke
+    1312, 1313, 1315, 1316, 1349, 1350, 1345, 1346, 1368, 1383, 1377, 1376, 1378, 1379, 1380, 1381, 1173, 1171, 1170, 1559, 1168, 1167, 1293, 1294, 1296, 1309, 1311, 1405, 1407,
     # kontajnerové prekladisko Žilina a koľaj, kde vlak mení smer
     10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,
     # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie
     19834, 19810, 19803, 19823, 19850, 19851, 19848, 19849, 19852, 19858, 19868, 19870, 19871, 19714, 19717,
+    # Košice: sklad pri Hornáde, južné zhlavie, točňa, misia Stratené číslo
+    19550, 19557, 19678, 19679, 19737, 19739, 19769, 19770, 19786, 19797, 19799, 19865,
     # vlečka píly v Liptovskom Hrádku
     15605, 15608, 15609, 15612, 15607, 15606,
     # Mondi v Ružomberku; hrany ďalších vlečiek vypíše tools/skusky/arealy-volne.mjs
@@ -116,8 +122,12 @@ PEVNE = {
     16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099,
     # cukrovar Trenčianska Teplá: odbočka, koľaje na zmenu smeru a dvor
     6506, 6508, 6512, 6511, 6513, 6538, 6539, 6540, 6541, 6542, 6543, 6546, 6547, 6549,
+    # sklad hnojív Trenčianske Bohuslavice
+    4983, 4984, 5321, 5322, 5323, 5324, 5325, 5326,
     # PREFA Kysak
     19207, 19220, 19224, 19223,
+    # opravovňa vozňov Trnava
+    3818, 3819, 3821, 3823, 3842, 3864, 3866, 3868, 3941, 3943, 3944, 3945, 7887,
     # huta Kovohuty Krompachy
     18305, 18306, 18313, 18315, 18320, 18322, 18301, 18321, 18323, 18324, 18325, 18326, 18343,
     # Magnezitka Ťahanovce
@@ -128,12 +138,18 @@ PEVNE = {
     11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429,
     # sladovňa Trnava a koľaj, na ktorej vlak do Leopoldova mení smer
     3934, 3935, 3937, 3938, 3939, 3930, 3803,
+    # Nové Mesto nad Váhom: obilné silo, výhybkáreň, koľaj, kde vlak zo sila mení smer
+    4843, 4844, 4845, 4846, 4847, 4848, 4854, 4855, 4874, 4876, 4909, 4936, 4937, 4938, 4939,
+    # Bratislava-Rača: mäsokombinát, terminál pohonných hmôt so skladmi, veľkosklad železa
+    2000, 2001, 2003, 2109, 2114, 2118, 2119, 2120, 2126, 2127, 2128, 2129, 2130, 2131, 2132, 2133, 2134, 2136, 2137, 2138, 2139, 2140, 2141, 2142, 2143,
     # šrotovisko Bytča
     9350, 9351, 9352, 9353, 9354, 9355, 9356, 9360,
     # cementáreň Ladce: vlečka cez závod z oboch strán, koľaje pod nakladacími silami
     7641, 7643, 7644, 7663, 7657, 7653, 7652, 7655, 7686, 7687, 7690, 7692, 7669, 7667, 7671,
     # terminál a Prefa pri Hornom Hričove
     9320, 9321, 10160, 10161, 10162, 10163, 10164, 10170, 10171, 10172, 10173, 10176, 10177, 9309, 9310, 9311, 9312, 9313, 9314, 9391, 9392, 9393, 9398,
+    # vlečka Teplárne Košice
+    19433, 19435, 19444, 19446, 19447, 19448, 19449, 19450, 19451, 19452, 19460, 19461, 19462, 19463, 19464, 19465, 19466, 19467, 19468, 19469, 19480, 19481, 19482, 19488, 19551,
     # strojársky areál v Považskej Bystrici
     *range(8333, 8364), *range(8367, 8371), 8380, 8382, 8388, 8389, 8390, 8392,
     # sklad dreva Považská Bystrica
@@ -146,16 +162,28 @@ PEVNE = {
     5793, 5792, 5789, 5776, 5777, 5778, 5780, 5781,
     # závod na pneumatiky v Púchove: vlečka, koľaje medzi halami, koľaj pri sklade, severná hala a obrat na severe stanice
     7623, 7624, 7625, 7626, 7629, 8216, 8217, 8231, 8229, 8230, 8225, 8226, 8227, 8220, 8219, 8221, 8222, 7628, 8249, 8251,
-    # Bratislava-Rača: mäsokombinát, terminál pohonných hmôt so skladmi, veľkosklad železa
-    2000, 2001, 2003, 2114, 2118, 2119, 2120, 2126, 2127, 2128, 2129, 2130, 2131, 2132, 2133, 2134, 2136, 2137, 2138, 2139, 2140, 2141, 2142, 2143,
+    # Trnava: dielňa vozňov s výťažnou koľajou, nákladné sklady a koľaj za stanicou na zmenu smeru
+    3657, 3658, 3675, 3683, 3684, 3685, 3686, 3687, 3688, 3689, 3690, 3691, 3692, 3693, 3694, 3695, 3696, 3697, 3698, 3699, 3707, 3708, 3709, 3710, 3711, 3712, 3726, 3727, 3776, 3777, 3780, 3781, 3782, 3783, 3785, 3790,
     # Drevina Turany: vlečka a cesta z nej do stanice
     13157, 13156, 13158, 13150, 13147, 13144, 13135,
      # Prefa Sučany
      13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117,
+    # Bratislava-Rača, závod na transformátory: vlečka, remíza, koľaje v závode a koľaj na zmenu smeru v stanici
+    2001, 2002, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2144, 2145, 2146, 2089, 2088, 2085, 2082, 2084,
     # vápenka Varín: hubica a posun misie Biele stopy
     11740, 11734, 11733, 11725, 11724, 11743,
     # Veľké Kostoľany, dozrievareň a stavebný areál
-    5083, 5084, 5085, 5086, 5076, 4215, 4266, 4267, 4269, 4274, 4276, 4272, 4271, 4275, 4281, 4279, 4280, 5077}
+    5083, 5084, 5085, 5086, 5076, 4215, 4266, 4267, 4269, 4274, 4276, 4272, 4271, 4275, 4281, 4279, 4280, 5077,
+    # drevársky závod Pezinok: koľaje v areáli, úvrať a cesta do stanice
+    2976, 2979, 2988, 2989, 2990, 2991, 2992, 2993, 2994, 2995, 2996, 3002, 3016,
+    # strojárne a skláreň vlákien na západe Trnavy, výťažná a kusá koľaj
+    *range(3553, 3559), 3561, 3563, *range(3565, 3594), 3610, 3611, 3657, 3658, 3679, 3716, *range(3737, 3743), 3747, 3761, 3775,
+    # sklad dreva a krytá hala v Piešťanoch
+    5026, 5030, 5034, 5036, 5037, 5038, 5039, 5040, 5041, 5042,
+    # automobilka v Devínskej Novej Vsi: nakládka áut, vlečka do stanice, rampa pri montáži a koľaj za ňou
+    127, 124, 121, 120, 103, 99, 228, 96, 94, 92, 91, 227, 226, 220, 218, 193, 90, 98, 97, 113, 116, 235, 117, 232, 236, 238, 233, 234, 231,
+    # Leopoldov: vlečka liehovaru a jej koľaje, výťažná koľaj na severe, silá, vlečka väznice
+    4393, 4395, 4396, 4397, 4398, 4399, 4400, 4401, 4402, 4422, 4333, 4343, 4344, 4345, 4464, 5090, 5149, 5153, 5154, 5155}
 
 
 def vynechane():

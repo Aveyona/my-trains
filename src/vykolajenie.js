@@ -1,5 +1,5 @@
 // Vykoľajenie v zákrute: elektráreň na úzkych koľajach je vysoká a ľahká, v ostrom oblúku sa pri vysokej rýchlosti prevráti. Po prestavbe na bežné koľaje neplatí.
-// Hranica vychádza z polomeru oblúka a z rozchodu. Výška ťažiska a rezerva sú odhad. Pri povolenej rýchlosti trate (10 a 15 km/h) sa vlak nikdy nevykoľají.
+// Hranica vychádza z polomeru oblúka a z rozchodu. Výška ťažiska a rezerva sú odhad. Pri povolenej rýchlosti trate (15 až 40 km/h podľa oblúkov, tools/uzke-rychlosti.mjs) sa vlak nikdy nevykoľají.
 import { typ } from './moje.js';
 
 const G = 9.81, TAZISKO = 1.15, KROK = 4, OKNO = 3; // m; smer koľaje sa porovnáva o 12 m pred a za miestom

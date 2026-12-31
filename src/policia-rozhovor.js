@@ -1,13 +1,13 @@
 // Rozhovory policajta: kontrola človeka (hráč je policajt) a čo na to kontrolovaný hráč. Len texty a voľby, na server nesiaha: o pokutách, sumách aj preukaze rozhoduje server a volá ho src/policia.js.
 // Za človeka, ktorého riadi počítač, sa odpovie samo. Skutočnému hráčovi sa vety do úst nevkladajú, policajt vidí len zistenie a hráč odpovie u seba (kontrolovany).
-const suma = (n) => Math.round(n).toLocaleString('sk') + ' €'; // ako v src/misie.js, ten však ťahá modely a v Node sa nedá skúšať
+export const suma = (n) => Math.round(n).toLocaleString('sk') + ' €'; // ako v src/misie.js, ten však ťahá modely a v Node sa nedá skúšať
 
 /** dôvody pokuty: [voľba, veta policajta] */
 export const DOVODY = {
   rychlo: ['Prekročená rýchlosť', 'Váš vlak prekročil povolenú rýchlosť.'], stoj: ['Návestidlo Stoj', 'Váš vlak prešiel návestidlo Stoj.'], listok: ['Jazda bez lístka', 'Cestujete bez platného lístka.'],
-  vyrusovanie: ['Vyrušovanie', 'Vyrušujete ostatných cestujúcich.'], kolaje: ['Pohyb po koľajisku', 'Pohybovali ste sa v koľajisku, kde to nie je dovolené.'], doklad: ['Nepreukázanie sa', 'Nepreukázali ste sa dokladom.'], iny: ['Iný dôvod', 'Porušili ste predpis.'],
+  vyrusovanie: ['Vyrušovanie', 'Vyrušujete ostatných cestujúcich.'], kolaje: ['Pohyb po koľajisku', 'Pohybovali ste sa v koľajisku, kde to nie je dovolené.'], doklad: ['Nepreukázanie sa', 'Nepreukázali ste sa dokladom.'], pasovanie: ['Pašovanie', 'Prevážate tovar, ktorý ste nepriznali.'], iny: ['Iný dôvod', 'Porušili ste predpis.'],
 };
-const KTORE = { cestujuci: ['listok', 'vyrusovanie', 'kolaje', 'doklad', 'iny'], vodic: ['rychlo', 'stoj', 'doklad', 'iny'], sprievodca: ['vyrusovanie', 'doklad', 'iny'], peso: ['kolaje', 'vyrusovanie', 'doklad', 'iny'] };
+const KTORE = { cestujuci: ['listok', 'vyrusovanie', 'doklad', 'pasovanie', 'iny'], vodic: ['rychlo', 'stoj', 'doklad', 'iny'], sprievodca: ['vyrusovanie', 'doklad', 'iny'], peso: ['kolaje', 'vyrusovanie', 'doklad', 'pasovanie', 'iny'] };
 const CO = { cestujuci: ['cestovný lístok', 'Lístok'], vodic: ['preukaz rušňovodiča', 'Preukaz'], sprievodca: ['služobný preukaz', 'Preukaz'], peso: ['doklad', 'Doklad'] };
 const POD = { cestujuci: 'kontrola cestujúceho', vodic: 'kontrola rušňovodiča', sprievodca: 'kontrola sprievodcu', peso: 'kontrola na trati' };
 
