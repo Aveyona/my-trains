@@ -54,6 +54,9 @@ export const AREALY = {
   [-54]: { name: 'Prekladisko, za výhybkou', e: 10343, s: 150, lon: 187334908, lat: 492303755, po: 1, m: 640, r: 200, obrat: 1, kam: '', vNazve: /$^/, z: 'spred výhybky', pri: 'za výhybkou z prekladiska', co: 'Za výhybkou', v: 'za výhybkou z prekladiska', veta: 'Odtiaľto cúvaš k druhej časti vlaku.', trolej: 1 },
   // liehovar v Zlatovciach: slepá koľaj 5793 za východným koncom stanice, od Nového Mesta nad Váhom sa na ňu vchádza rovno; most je na jej začiatku
   [-97]: { name: 'Liehovar Zlatovce', e: 5793, s: 195, lon: 180324686, lat: 488999276, m: 650, kam: 'do liehovaru v Zlatovciach', vNazve: /liehovar/, z: 'z vlečky liehovaru', pri: 'pri stáčaní v liehovare', co: 'Liehovar Zlatovce', v: 'na vlečke liehovaru', trolej: 0, zac: { e: 5793, s: 22, d: -1 } },
+  // sklad hnojív v Trenčianskych Bohuslaviciach: vlečka sa otvára len na juh k stanici, na severe je slepá. -197 je koniec koľaje pri hale (posledných 8 m ostáva voľných), k hadici sa cisterny pristavujú po jednej (src/hnojiva.js); -198 začiatok misií, vozne siahajú k hale
+  [-197]: { name: 'Sklad hnojív Trenčianske Bohuslavice', e: 5326, s: 35, r: 14, lon: 178865955, lat: 488106013, m: 1360, kam: 'do skladu hnojív v Trenčianskych Bohuslaviciach', vNazve: /^$/, z: 'z vlečky skladu', pri: 'na konci vlečky skladu', co: 'Sklad hnojív', v: 'na vlečke skladu hnojív', trolej: 0 },
+  [-198]: { name: 'Sklad hnojív Trenčianske Bohuslavice', e: 5322, s: 100, lon: 178839746, lat: 488089733, m: 1100, kam: 'do skladu hnojív v Trenčianskych Bohuslaviciach', vNazve: /^$/, z: 'z vlečky skladu', pri: 'na vlečke skladu', co: 'Sklad hnojív', v: 'na vlečke skladu hnojív', trolej: 0, zac: { e: 5322, s: 100, d: -1 } },
   // vápenka Varín: -41 je koľaj pod plniacou vežou za stanicou, kam prídu vozne od Vrútok; -42 to isté miesto na začiatku misie, v ktorej sa vozne plnia pod hubicou
   [-41]: { name: 'Vápenka Varín', e: 11740, s: 330, lon: 188450870, lat: 492018014, m: 215, r: 90, kam: 'do vápenky vo Varíne', vNazve: /^$/, z: 'z vápenky', pri: 'pri vykládke vo vápenke', co: 'Vápenka Varín', v: 'pri veži vápenky', trolej: 0 },
   [-42]: { name: 'Vápenka Varín', e: 11740, s: 200, lon: 188467530, lat: 492013850, m: 95, r: 170, kam: 'do vápenky vo Varíne', vNazve: /^$/, z: 'z vápenky', pri: 'pod hubicou vápenky', co: 'Vápenka Varín', v: 'pod hubicou vápenky', veta: 'Vlak stojí pred hubicou, vozne sa plnia po jednom.', trolej: 0, zac: { e: 11740, s: 205, d: 1 } },
@@ -102,17 +105,17 @@ export const AREALY = {
   [-129]: { name: 'Veľké Kostoľany, za výhybkou', k: -117, e: 5076, s: 130, r: 80, lon: 177738690, lat: 485066346, m: 70, obrat: 1, kam: '', vNazve: /^$/, z: 'spred výhybky', pri: 'za výhybkou', co: 'Za výhybkou', v: 'za výhybkou v stanici', veta: 'Vlak je za výhybkou, tu mení smer.', trolej: 0 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hsla1: -140, hsla3: -140, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94, hvru3: -32 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hsla1: -140, hsla3: -140, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hboh1: -198, hboh2: -198, hpuc2: -94, hvru3: -32 };
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
 const Z_OBRAT = new Set(['hkub2']);
 /** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
-const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
+const UZ_PLNE = new Set(['hlie1', 'hboh1', 'hboh3']); /** vykládka je súčasťou príbehu: cisterny sa prečerpajú pri hadici, na vozeň s hrotom čaká v cieli polícia */ const BEZ_VYKLADKY = new Set(['hboh1', 'hboh3']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null, ...(BEZ_VYKLADKY.has(id) ? { v: null } : {}) } : kd);
 /** začiatok v areáli, z ktorého treba vozne vytlačiť a zmeniť smer: [areál, miesto obratu] */
 const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
 export const arealZaciatku = (id) => Z_AREALU[id] || (id === 'hvar3' ? -42 : 0);
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
-const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hcuk1: -109, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93, hvar4: -41, hvru2: -31, hvko1: -117, hvko2: -117, hvko3: -120, hvko4: -120 };
+const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hcuk1: -109, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hboh3: -197, hpuc3: -93, hpuc4: -93, hvar4: -41, hvru2: -31, hvko1: -117, hvko2: -117, hvko3: -120, hvko4: -120 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100 };
 /** misie s trasou do inej stanice a späť, kde vlak v nej zmení smer; aj v MYTN_OKRUHY na serveri */

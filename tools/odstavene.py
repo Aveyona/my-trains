@@ -116,6 +116,8 @@ PEVNE = {
     16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099,
     # cukrovar Trenčianska Teplá: odbočka, koľaje na zmenu smeru a dvor
     6506, 6508, 6512, 6511, 6513, 6538, 6539, 6540, 6541, 6542, 6543, 6546, 6547, 6549,
+    # sklad hnojív Trenčianske Bohuslavice
+    4983, 4984, 5321, 5322, 5323, 5324, 5325, 5326,
     # PREFA Kysak
     19207, 19220, 19224, 19223,
     # huta Kovohuty Krompachy
