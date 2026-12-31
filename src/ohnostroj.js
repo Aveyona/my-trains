@@ -42,6 +42,12 @@ const KRESBY = {
   zeriav2: (g) => { ciara(g, [40, 60], [128, 118], [200, 150], [262, 118], [330, 44], [366, 62], [330, 44]); ciara(g, [40, 60], [110, 134], [200, 150]); ciara(g, [262, 118], [200, 150]); druha(g); ciara(g, [150, 126], [118, 196], [232, 130], [150, 126]); ciara(g, [118, 196], [200, 150]); ciara(g, [190, 142], [276, 194], [232, 130]); },
 };
 
+/** nápis hore nesmie zakryť povolenú rýchlosť, mapu ani tlačidlá: posunie sa pod to, čo by prekryl (hlavne telefón na výšku) */
+export function podHornouListou(box, app) {
+  box.style.top = ''; const b = box.getBoundingClientRect(), a = app.getBoundingClientRect().top; let y = b.top, z = 1; const R = [...app.querySelectorAll('.mt-next,.mt-map,.mt-dot .hlt button,.mt-hlr,.mt-toast.on,.mt-cp')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => e.getBoundingClientRect());
+  while (z) { z = 0; for (const r of R) if (r.left < b.right + 6 && r.right > b.left - 6 && r.top < y + b.height && r.bottom > y - 6) { y = r.bottom + 8; z = 1; } } if (y > b.top && y - a < app.clientHeight * 0.6) box.style.top = Math.round(y - a) + 'px';
+}
+
 /** program ohňostroja nad Mondi: udalosti { t, typ, … }, x a z sú metre od komína 204 m (x východ, z juh), h výška nad zemou */
 function program(rok) {
   const E = []; let n = 0; const U = (t, o) => E.push({ t, x: 0, z: 0, h: 260, R: 90, zivot: 3.6, hore: 1.9, typ: 0, tvar: R.gula, c1: ZLATA, c2: BIELA, g: 1, bl: 0, k: 'm' + n++, vaha: 9, ...o });
@@ -183,7 +189,7 @@ export class Ohnostroj {
     if (!this.h.jazda()) { if (this.box) { this.box.remove(); this.box = null; } return; }
     const f = t < -600 ? 1 : t < -30 ? 2 : 3; if (f !== this.poz && f < 3 && t > -5400) { this.poz = f; this.h.toast(`${f === 1 ? 'O polnoci' : 'O chvíľu, o polnoci,'} sa nad celým Slovenskom rozžiaria <b>ohňostroje</b>. Najkrajší bude nad papierňou Mondi SCP v Ružomberku.`, 'ok'); }
     const x = t >= -10 && t < 0 ? String(Math.ceil(-t)) : t >= 0 && t < 12 ? `Šťastný nový rok ${rok}!` : ''; if (x === (this.boxT || '')) return; this.boxT = x; if (!x) { if (this.box) this.box.remove(); this.box = null; return; }
-    if (!this.box) { this.box = document.createElement('div'); this.box.className = 'mt-ohen'; this.box.setAttribute('role', 'status'); this.h.app.appendChild(this.box); } this.box.textContent = x;
+    if (!this.box) { this.box = document.createElement('div'); this.box.className = 'mt-ohen'; this.box.setAttribute('role', 'status'); this.h.app.appendChild(this.box); } this.box.textContent = x; podHornouListou(this.box, this.h.app);
   }
 
   /** zvuk letí 340 m/s: vzdialený výbuch počuť až po chvíli a hlbšie. V kabíne ho stlmí filter zvukov zvonku. */

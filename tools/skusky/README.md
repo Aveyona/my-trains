@@ -546,3 +546,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Server odpovie 429 (priveľa žiadostí): `cakaj.mjs`, asi 8 sekúnd. Volanie počká podľa `Retry-After` a krok misie sa pošle znova.
 - Prechod zo staršej verzie, či nechýba misia: `misie-prechod.py`, asi 20 sekúnd. Nové misie patria do nového súboru so svojím číslom v `MYTN_MISIE_SADY`, do súboru, ktorý už je na webe, sa nepridávajú.
 - Silvestrovské ohňostroje: `ohnostroj.mjs /tmp/ohen [cas|mondi|mesto|vykon]`, asi 2 minúty. `cas` stráži začiatok, koniec a tmu od 23:50 do 0:10, ostatné robia zábery a merajú výkon. V hre sa dá skúsiť len u seba z konzoly: `MYTN.ohen.skus(-12)`.
+- `spolu-otazka.mjs` (hneď) a `spolu-otazka.py` (skutočný WordPress, pol minúty): otázka misie pre dvoch ide v jednej požiadavke so synchronizáciou.

@@ -541,5 +541,12 @@ function mytn_sync( WP_REST_Request $q ) {
 	mytn_server_ohlas();
 	$r = new WP_REST_Response( ( function_exists( 'mytn_bez_vlaku' ) ? array( 'bv' => mytn_bez_vlaku( $uid, $now ) ) : array() ) + array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'spv' => function_exists( 'mytn_vezie_sprievodcovia' ) ? mytn_vezie_sprievodcovia( $now ) : array(), 'auta' => $au ? mytn_auta_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'nic' => function_exists( 'mytn_nic_stav' ) ? mytn_nic_stav( $uid, array_column( $hr, 'id' ), $now ) : null, 'kam' => function_exists( 'mytn_kamene_prec' ) ? (int) get_option( 'mytn_kamene', 0 ) : 0, 'av' => function_exists( 'mytn_av_teraz' ) ? mytn_av_teraz( $now ) : array(), 'vozne' => mytn_vozne_teraz( $now, $data['pes'][0] ?? $data['x'] ?? ( is_numeric( $in['auto']['x'] ?? null ) ? (float) $in['auto']['x'] : null ), $data['pes'][1] ?? $data['y'] ?? ( is_numeric( $in['auto']['y'] ?? null ) ? (float) $in['auto']['y'] : 0 ) ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'prv' => $ja_dis && ! empty( $plan ) ? mytn_vypravca_prednost( $plan ) : null, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
 	$r->header( 'Cache-Control', 'no-store' );
+	$ak = is_array( $in['ak'] ?? null ) ? $in['ak'] : array(); // pravidelná otázka misie pre dvoch (src/spolu-otazka.js) ide v tej istej požiadavke
+	if ( in_array( $ak['akcia'] ?? '', array( 'bmstav', 'pdstav', 'kvstav' ), true ) ) {
+		$o        = mytn_misia_akcia( $uid, $ak );
+		$d        = $r->get_data();
+		$d['ako'] = is_wp_error( $o ) ? array( 'zle' => $o->get_error_message(), 'status' => (int) ( ( (array) $o->get_error_data() )['status'] ?? 400 ) ) : array( 'j' => $o instanceof WP_REST_Response ? $o->get_data() : $o );
+		$r->set_data( $d );
+	}
 	return $r;
 }
