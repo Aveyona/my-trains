@@ -668,6 +668,30 @@
    "n": "Plošinový vozeň s banskou lokomotívou",
    "c": 3600
   },
+  "NOK": {
+   "n": "Krajný vozeň pod mostným nosníkom",
+   "c": 3600
+  },
+  "NOS": {
+   "n": "Prostredný vozeň s mostným nosníkom",
+   "c": 3600
+  },
+  "RKO": {
+   "n": "Plošinový vozeň s koľajnicami",
+   "c": 4500
+  },
+  "VTT": {
+   "n": "Plošinový vozeň s vyslobodzovacím tankom",
+   "c": 3600
+  },
+  "KOT": {
+   "n": "Plošinový vozeň s medeným kotlom",
+   "c": 3600
+  },
+  "TEJ": {
+   "n": "Hlbinový vozeň s tatranskou električkou",
+   "c": 5300
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400

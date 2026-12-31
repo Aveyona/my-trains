@@ -11,7 +11,7 @@ const VLAK = { vodic: ['Skontrolovať rušňovodiča', 'Rušňovodič má platn�
 export class Policia {
   /** h = { S, net, prihl, cestO, peso(), sofer, online(), kamarat(), volby, toast, esc, snd, api(telo), cestStart(stanica, vlak), nastupZ(vlak, rola), misia() = PoliciaMisie, profil(p), kupit() } */
   constructor(h) { this.h = h; this.ma = 0; this.D = null; this.N = []; this.t = 0; this.otv = 0; if (h.prihl) this.nacitaj(); h.sofer.tlPol = () => (this.ma ? [{ t: 'Polícia', f: () => this.ponuka() }] : []); }
-  async nacitaj() { try { this.D = await this.h.api({ akcia: 'stav' }); this.ma = this.D.ma; } catch { /* bez spojenia: skúsi sa pri otvorení ponuky */ } return this.D; }
+  async nacitaj() { try { this.D = await this.h.api({ akcia: 'stav' }); this.ma = this.D.ma; this.h.zbran().stav(this.D.zb); } catch { /* bez spojenia: skúsi sa pri otvorení ponuky */ } return this.D; }
   /** tlačidlo do panela cestujúceho, na nástupišti aj vo vlaku */
   tlacidlo() { return this.ma ? { t: 'Polícia', f: () => this.ponuka() } : null; }
   ukaz(o) { this.otv = o ? 1 : 0; this.h.volby.ukaz('pol', o); }
@@ -27,13 +27,13 @@ export class Policia {
   /** v čom sa policajt vezie: g345, h12 alebo '' */
   vlak() { const s = this.h.peso().vo ? this.h.kamarat().stav() : null; return s && /^[gh]/.test(s.k) ? s.k : ''; }
   ponuka() {
-    const { h } = this, e = h.esc, p = h.peso(), k = this.vlak(), V = []; if (h.misia().bezi && !p.auto) V.push({ t: 'Zrušiť misiu', f: () => { this.zavri(); h.misia().zrus(); } });
+    const { h } = this, e = h.esc, p = h.peso(), k = this.vlak(), Z = h.zbran(), zk = Z.zakazana(); if (zk) return this.ukaz(zk); const V = Z.polozky(), zb = V.length && !V[0].main ? V.pop() : null; if (h.misia().bezi && !p.auto) V.push({ t: 'Zrušiť misiu', f: () => { this.zavri(); h.misia().zrus(); } });
     if (k) {
       if (k[0] === 'h') V.push({ t: VLAK.vodic[0], main: 1, f: () => this.vodic(+k.slice(1)) }); else V.push({ t: 'Kontrola vo vlaku', main: 1, f: () => this.vPoriadku() });
       const L = h.kamarat().spolu(); if (L.length) V.push({ t: `Hráči vo vlaku (${L.length})`, f: () => this.hraci(L) }); V.push({ t: 'Riešiť konflikt', f: () => this.konflikt() });
       return this.ukaz({ nadpis: 'Polícia', pod: 'v službe vo vlaku', text: 'Cestuješ zadarmo. Skontroluj posádku alebo pomôž cestujúcim, ktorí sa hádajú.', volby: [...V.slice(0, 5), this.koniec] });
     }
-    if (!p.auto) { const L = this.stoja(); if (L.length) V.push({ t: `Skontrolovať: ${e(L[0].meno)}`, main: 1, f: () => this.vodic(L[0].id) }); if (h.S.cest) { V.push({ t: 'Policajné auto', main: L.length ? 0 : 1, f: () => this.auto() }, { t: 'Riešiť konflikt', f: () => this.konflikt() }); } }
+    if (!p.auto) { const L = this.stoja(); if (L.length) V.push({ t: `Skontrolovať: ${e(L[0].meno)}`, main: 1, f: () => this.vodic(L[0].id) }); if (h.S.cest) { if (!h.misia().bezi) V.push({ t: 'Policajné auto', main: L.length ? 0 : 1, f: () => this.auto() }); V.push({ t: 'Riešiť konflikt', f: () => this.konflikt() }); } if (zb) V.push(zb); }
     V.push({ t: 'Nehody na trati', f: () => this.nehody() }); this.ukaz({ nadpis: 'Polícia', pod: 'v službe', text: p.auto ? 'Policajným autom sa dostaneš k nehode. Majáky zapneš v paneli auta.' : 'Vlaky hráčov skontroluješ, keď pri nich stojíš a vlak stojí, alebo keď sa v nich vezieš.', volby: [...V.slice(0, 5), this.koniec] });
   }
   /** vlaky hráčov, ktoré stoja do 140 m */
@@ -77,10 +77,10 @@ export class Policia {
   }
   // ---------------------------------------------------------------- správy od policajta
   sprava(m) {
-    if (!/^pol/.test(m.typ)) return false; const { esc, toast, snd } = this.h, kto = `<b>Policajt ${esc(m.meno)}:</b>`;
+    if (!/^pol/.test(m.typ)) return false; if (m.typ === 'polzasah') { this.h.zbran().zasiahnuty(m.meno); return true; } const { esc, toast, snd } = this.h, kto = `<b>Policajt ${esc(m.meno)}:</b>`;
     if (m.typ === 'polkontrola') toast(`${kto} Kontrola je v poriadku, šťastnú cestu.`, 'ok'); else if (m.typ === 'polnapom') { snd.beep(420, 0.2); toast(`${kto} Napomínam ťa, tvoj vlak ${CO[m.text] || 'porušil predpis'}. Tentoraz bez pokuty.`, 'bad'); }
     else if (m.typ === 'polpokuta') { const [eur, co, nad] = String(m.text).split('|'); snd.beep(420, 0.3); toast(`${kto} Tvoj vlak ${CO[co] || 'porušil predpis'}${co === 'rychlo' ? ` o ${+nad} km/h` : ''}. Pokuta ${suma(+eur)}.`, 'bad', 9000); }
-    else if (m.typ === 'polzaver') { snd.radio(0.6); toast(`${kto} ${esc(m.text)}`, '', 9000); } return true;
+    else if (m.typ === 'polzaver') { snd.radio(0.6); toast(`${kto} ${esc(m.text)}`, '', 9000); } else if (m.typ === 'polvysledok') toast(`Vyšetrovanie sa skončilo: policajt <b>${esc(m.meno)}</b> pochybil a dostal pokutu.`, '', 9000); return true;
   }
   krok(dt) { if (!this.otv || (this.t += dt) < 1) return; this.t = 0; if (!this.h.S.run) this.zavri(); }
 }

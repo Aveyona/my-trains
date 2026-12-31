@@ -11,7 +11,7 @@ const TVAR = 'M' + OBRYS.map(([a, b]) => `${X(a).toFixed(1)} ${Y(b).toFixed(1)}`
 const kedy = (t) => new Date(t * 1000).toLocaleString('sk', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /** čo vlaky do podniku vozia a čo z neho odvážajú */
-export const tovar = (p) => p.el ? 'Zarába za vlaky s elektrickým rušňom' : [p.dnu.length && 'dováža sa ' + p.dnu.join(', '), p.von.length && 'odváža sa ' + p.von.join(', ')].filter(Boolean).join('; ').replace(/^./, (z) => z.toUpperCase());
+export const tovar = (p) => p.el ? 'Zarába za vlaky s elektrickým rušňom' : p.servis ? 'Zarába za servisné vlaky' : [p.dnu.length && 'dováža sa ' + p.dnu.join(', '), p.von.length && 'odváža sa ' + p.von.join(', ')].filter(Boolean).join('; ').replace(/^./, (z) => z.toUpperCase());
 
 export class Sypky {
   /** h ako v podiely.js; adresa(k) = adresa rozhrania, chod(karta, miesto) prejde na mapu; zmena() = tabule v krajine sa majú načítať znova */

@@ -145,6 +145,15 @@ function mytn_prm_misia( $druh, $co, $z, $c ) {
 	return $o ? array( 'pm' => $t . ':' . implode( ',', $o ) ) : array();
 }
 
+/** Traťové dielne ( servis ), ktorým zaplatí servisný vlak: oprava trate alebo misia z dielní, ktorá sa v ich stanici začína alebo končí. */
+function mytn_prm_servis( $druh, $vl, $z, $c ) {
+	if ( 'servis' !== $druh && ! ( defined( 'MYTN_RAMPOVA' ) && in_array( $vl, MYTN_RAMPOVA, true ) ) ) {
+		return array();
+	}
+	$men = array_column( mytn_stanice_siet(), 0 );
+	return array_keys( array_filter( mytn_prm_miesta(), fn( $p ) => ! empty( $p['servis'] ) && in_array( $p['st'], array( $men[ $z ] ?? '', $men[ $c ] ?? '' ), true ) ) );
+}
+
 /** Meniarne, ktorým zaplatí vlak s rušňom $rus z $z do $c: rušeň je elektrický a trasa vedie cez ich stanicu. */
 function mytn_prm_prud( $rus, $z, $c ) {
 	$o = array();
@@ -182,7 +191,8 @@ function mytn_prm_odviezol( $uid, $m, $dat, $hotova, $eur ) {
 	$p   = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
 	$voz = 2 === count( $q ) && $hotova ? array_values( mytn_prm_data()['voz'] )[ (int) $q[0] ] ?? '' : '';
 	$tov = '' !== $voz && preg_grep( '/^(' . $voz . ')/', array_filter( (array) ( $p['voz'] ?? array() ), 'is_string' ) ) ? explode( ',', $q[1] ) : array(); // vo vlaku musí byť vozeň na tento tovar
-	$ids = array_merge( $tov, mytn_prm_prud( (string) ( $p['rus'] ?? '' ), (int) $m->zac, (int) $m->ciel ) );
+	$ser = mytn_prm_servis( (string) $m->druh, is_array( $dat ) ? (string) ( $dat['vl'] ?? '' ) : '', (int) $m->zac, (int) $m->ciel );
+	$ids = array_merge( $tov, $ser, mytn_prm_prud( (string) ( $p['rus'] ?? '' ), (int) $m->zac, (int) $m->ciel ) );
 	if ( ! $ids ) {
 		return null;
 	}
@@ -200,7 +210,7 @@ function mytn_prm_odviezol( $uid, $m, $dat, $hotova, $eur ) {
 				continue;
 			}
 			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t}_jazdy (misia, podnik, user_id, kto, cas, eur) VALUES (%d, %s, %d, %d, %d, %d)", $m->id, $id, $r->user_id, $uid, $now, $e ) ); // phpcs:ignore WordPress.DB
-			mytn_na_ucet( (int) $r->user_id, $e, 'priemysel', ( in_array( $id, $tov, true ) ? 'Vlak s nákladom: ' : 'Elektrický vlak: ' ) . mytn_prm_miesta()[ $id ]['n'], 'priemysel-' . (int) $m->id . '-' . $id . '-' . (int) $r->user_id );
+			mytn_na_ucet( (int) $r->user_id, $e, 'priemysel', ( in_array( $id, $tov, true ) ? 'Vlak s nákladom: ' : ( in_array( $id, $ser, true ) ? 'Servisný vlak: ' : 'Elektrický vlak: ' ) ) . mytn_prm_miesta()[ $id ]['n'], 'priemysel-' . (int) $m->id . '-' . $id . '-' . (int) $r->user_id );
 			$o[] = array( mytn_prm_miesta()[ $id ]['n'], (int) $r->user_id === (int) $uid, $e );
 			$pre = $pre ?? ( in_array( $id, $tov, true ) ? mytn_prm_miesta()[ $id ]['n'] : null );
 		}
@@ -227,6 +237,7 @@ function mytn_prm_jazdy( $r, $kolko = 5 ) {
 function mytn_prm_stav( $uid ) {
 	$n = mytn_prm_nast();
 	$K = mytn_prm_riadky();
+	$mis = mytn_mj_karty(); // čo kúpa odomkne
 	$o = array();
 	foreach ( mytn_prm_miesta() as $id => $b ) {
 		$V   = $K[ $id ] ?? array();
@@ -235,7 +246,7 @@ function mytn_prm_stav( $uid ) {
 		$z   = $ja ? mytn_prm_zasoba( $r, $n ) : max( array( 0, ...array_map( fn( $q ) => mytn_prm_zasoba( $q, $n ), $V ) ) );
 		$krk = $n['dopln'] * 3600;
 		$o[] = array( 'cena' => $n[ 'cena_' . $id ], 'vlak' => $n[ 'vlak_' . $id ], 'ja' => $ja, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ), 'z' => $z )
-			+ ( $ja ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vlaky' => (int) $r->vlaky, 'vykup' => mytn_prm_vykup( $r, $n ), 'dalsi' => $z < $n['zasoba'] ? $krk - ( time() - (int) $r->od ) % $krk : 0, 'j' => array_map( fn( $j ) => array( mytn_poz_meno( (int) $j->kto ) ?: 'Hráč', (int) $j->cas, (int) $j->eur, (int) $j->kto === (int) $uid ), mytn_prm_jazdy( $r ) ) ) : array() ) + $b;
+			+ ( $ja ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vlaky' => (int) $r->vlaky, 'vykup' => mytn_prm_vykup( $r, $n ), 'dalsi' => $z < $n['zasoba'] ? $krk - ( time() - (int) $r->od ) % $krk : 0, 'j' => array_map( fn( $j ) => array( mytn_poz_meno( (int) $j->kto ) ?: 'Hráč', (int) $j->cas, (int) $j->eur, (int) $j->kto === (int) $uid ), mytn_prm_jazdy( $r ) ) ) : array() ) + ( isset( $mis[ 'priemysel:' . $id ] ) ? array( 'misie' => $mis[ 'priemysel:' . $id ] ) : array() ) + $b;
 	}
 	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_PRM_CISLA + array( 'zap' => 1 ) ) + array( 'nasob' => mytn_biz_nasob() );
 }
@@ -256,7 +267,7 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 	$n   = mytn_prm_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'priemysel', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_prm_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
+	$ok  = fn() => mytn_prm_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) ) + mytn_mj_ponuka( $uid ); // kúpa odomkne misie, predaj ich skryje
 	if ( 'stav' === $a ) {
 		return mytn_prm_stav( $uid );
 	}
@@ -362,7 +373,7 @@ function mytn_admin_priemysel() {
 	$n = mytn_prm_nast();
 	?>
 		<h2>Priemyselné podniky</h2>
-		<p>Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu a s vlastným zárobkom. Zarobí za každý vlak hráča, ktorý odvezie jeho tovar alebo mu dovezie surovinu. Meniareň zarobí za vlak s elektrickým rušňom, ktorý prejde jej stanicou.</p>
+		<p>Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu a s vlastným zárobkom. Zarobí za každý vlak hráča, ktorý odvezie jeho tovar alebo mu dovezie surovinu. Meniareň zarobí za vlak s elektrickým rušňom, ktorý prejde jej stanicou. Traťové dielne zarobia za servisný vlak, ktorý sa v ich stanici začína alebo končí.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="mytn_prm_nast">
 			<?php wp_nonce_field( 'mytn_prm_nast' ); ?>

@@ -1,7 +1,12 @@
 <?php
 // Rýchlosť Môjho biznisu, keď jeden hráč vlastní všetko, čo sa dá: počet dotazov a čas každej časti pred a po kúpe. php tools/skusky/vsetko.php   KAM=/tmp/vsetko.json uloží odpovede pre skúšku mapy (LEN=vsetko moje-depo.mjs).
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
+$FIL = array();
+function add_filter( $k, $f, $p = 10, $n = 1 ) { $GLOBALS['FIL'][ $k ][] = array( $f, $n ); return true; }
+function apply_filters( $k, $v, ...$a ) { foreach ( $GLOBALS['FIL'][ $k ] ?? array() as $q ) { $v = $q[0]( ...array_slice( array( $v, ...$a ), 0, max( 1, $q[1] ) ) ); } return $v; }
 require __DIR__ . '/server-zaklad.php';
+foreach ( glob( MYTN_DIR . 'includes/*.php' ) as $f ) { if ( str_contains( file_get_contents( $f ), "add_filter( 'mytn_misie_stanic'" ) ) { require_once $f; } } // misie na kartách areálov
+ksort( $INIT ); foreach ( $INIT as $l ) { foreach ( $l as $f ) { if ( str_contains( ( new ReflectionFunction( $f ) )->getFileName(), 'misie-editor' ) ) { $f(); } } }
 require_once dirname( __DIR__, 2 ) . '/includes/vlastnictvo.php';
 $dav = time() - 20 * 86400;
 $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES (1, '{}')" ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 99000000, xp = 100000, misie = 100 WHERE user_id = 1' );
