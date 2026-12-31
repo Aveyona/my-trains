@@ -21,8 +21,8 @@ export class Partak {
   /** h = { S, ces, radio(kto, text, áno, nie, T) → zruší otázku, cp(), vezie(), klud() = nič iné sa nedeje, otazky(), meska(), meno(st), dalej() = metre k stanici, panel(), huka() } */
   constructor(h) { this.h = h; this.T = 0; this.tK = 0; this.P = null; }
   /** kto sa ozýva vo vysielačke: sprievodca má počas misie vždy to isté meno */
-  meno(kto) { return this.P && kto === 'Sprievodca' ? 'Sprievodca ' + this.P.m : kto; }
-  povedz(t) { this.P.t = this.T; this.h.radio('Sprievodca', t); }
+  meno(kto) { if (kto === 'Sprievodca' && this.h.hracSpr()) return 'Vlaková čata'; /* sprievodcu robí hráč, hlásenie k príbehu ostáva */ return this.P && kto === 'Sprievodca' ? 'Sprievodca ' + this.P.m : kto; }
+  povedz(t) { this.P.t = this.T; if (!this.h.hracSpr()) this.h.radio('Sprievodca', t); }
   spokoj(n) { const L = this.L; L.sp = Math.max(0, Math.min(100, Math.round(L.sp + n))); this.h.panel(); }
   /** ľudia z vlaku mali prestúpiť na prípoj p v stanici st; ok = stihli to */
   prestup(p, st, ok) {
@@ -30,7 +30,7 @@ export class Partak {
     const d = dalsi(this.h.graf(), this.h.meno, st, p); this.spokoj(-8); this.povedz(`Vlak ${p.cislo} odišiel bez našich ľudí. ${d ? `Ďalší im ide o ${hm(d.od)}, vlak ${d.cislo}.` : 'Dnes im už iný nejde, výpravca hľadá náhradu.'}`);
   }
   /** otázka s dvomi odpoveďami; bez odpovede do 40 s platí druhá */
-  pytaj(t, T, ano, nie) { const P = this.P, q = (P.q = { od: this.T }), hot = (f) => () => { if (P.q !== q) return; P.q = null; P.t = this.T; if (this.P === P) f(); }; q.nie = hot(nie); q.zrus = this.h.radio('Sprievodca', t, hot(ano), q.nie, T); P.t = this.T; }
+  pytaj(t, T, ano, nie) { if (this.h.hracSpr()) return; const P = this.P, q = (P.q = { od: this.T }), hot = (f) => () => { if (P.q !== q) return; P.q = null; P.t = this.T; if (this.P === P) f(); }; q.nie = hot(nie); q.zrus = this.h.radio('Sprievodca', t, hot(ano), q.nie, T); P.t = this.T; }
   /** zruší otvorenú otázku aj čakanie */
   zrus() { const P = this.P; if (P && P.q) { P.q.zrus(); P.q = null; } if (P) { P.beg = 0; P.prip = null; } }
   /** vlak čaká na oneskorenca, ktorého chce rušňovodič zobrať */
@@ -40,7 +40,7 @@ export class Partak {
   krok(dt) {
     this.T += dt; if ((this.tK += dt) < 0.25) return; const d = this.tK; this.tK = 0; const { S } = this.h, c = this.h.cp(), L = c && c.misia && !c.zav && c.ludia && this.h.vezie() ? c.ludia : null; if (!L || !S.run || S.sleduj || S.havaria) { if (this.P) { this.zrus(); this.P = null; } return; }
     if (this.L !== L || !this.P) { this.zrus(); this.L = L; if (L.sp === undefined) L.sp = 60; this.P = L.par || (L.par = { m: nah(MENA), t: this.T - 60, poz: 0, i: -1, em: 0, ryc: 0, vyn: 0, dal: 150 + Math.random() * 120, bol: [] }); this.P.t = Math.min(this.P.t, this.T); }
-    const P = this.P, p = c.body[c.i - 1], stoji = S.v === 0 && p && S.stopped === p.st, ticho = this.T - P.t; if (S.start) return;
+    const P = this.P, p = c.body[c.i - 1], stoji = S.v === 0 && p && S.stopped === p.st, ticho = this.T - P.t; if (S.start) return; if (this.h.hracSpr()) { if (P.q) { P.q.zrus(); P.q = null; } P.huk = null; }
     if (c.hotovo) { if (!P.kon) { P.kon = 1; this.zrus(); this.pocitaj(c, L); this.povedz(ZAVER.find(([n]) => L.sp >= n)[1]); } return; }
     if (P.huk) { if (this.h.huka()) { const o = P.huk.o; P.huk = null; this.spokoj(o.sp); this.povedz(o.t); } else if (this.T > P.huk.do) { this.povedz(P.huk.o.zle); P.huk = null; this.spokoj(-3); } }
     if (P.q && this.T - P.q.od > 40) { const q = P.q; q.zrus(); q.nie(); } if (!P.poz) { if (L.i !== undefined) { P.poz = 1; this.povedz(`Dobrý deň, tu ${P.m}, dnes som vaším sprievodcom. Nastúpilo ${LUDI(L.vo)}, ideme do stanice ${this.h.meno(c.ciel)}. Keby niečo, ozvem sa.`); } return; }
@@ -67,7 +67,7 @@ export class Partak {
   }
   /** veta pri stretnutí so sprievodcom vo vozni */
   oslov() { const P = this.P, L = this.L; if (!P) return ['Dobrý deň, kolega. Vy lístok nepotrebujete.', 'Všetko v poriadku, lístky mám skontrolované.', 'Prejdite, prosím, idem kontrolovať lístky ďalej.'][Math.random() * 3 | 0]; return L.sp >= 75 ? `Vo vlaku je ${LUDI(L.vo)} a všetci sa usmievajú.` : L.sp >= 45 ? `Vo vlaku je ${LUDI(L.vo)}, lístky mám skontrolované.` : 'Ľudia sú dnes nespokojní, skúste jazdiť pokojnejšie a načas.'; }
-  html(L) { return L.par ? `<span>Sprievodca ${L.par.m} · spokojnosť <strong>${L.sp} %</strong></span>${L.par.prip ? `<div class="boc"><b>Čakáš na prípoj</b>vlak ${L.par.prip.cislo} príde o ${hm(prichod(this.h.graf(), L.par.prip))}</div>` : ''}` : ''; }
-  koniec(c) { const L = c.ludia; return L && L.par ? `<p>Spokojnosť cestujúcich: <b>${L.sp} %</b>. Sprievodca ${L.par.m} ti ďakuje za jazdu.</p>` : ''; }
+  html(L) { return L.par ? `<span>${this.h.hracSpr() ? 'Spokojnosť cestujúcich' : `Sprievodca ${L.par.m} · spokojnosť`} <strong>${L.sp} %</strong></span>${L.par.prip ? `<div class="boc"><b>Čakáš na prípoj</b>vlak ${L.par.prip.cislo} príde o ${hm(prichod(this.h.graf(), L.par.prip))}</div>` : ''}` : ''; }
+  koniec(c) { const L = c.ludia; return L && L.par ? `<p>Spokojnosť cestujúcich: <b>${L.sp} %</b>. ${this.h.hracSpr() ? '' : `Sprievodca ${L.par.m} ti ďakuje za jazdu.`}</p>` : ''; }
 }
 const S0 = (h, p) => h.S.v === 0 && h.S.stopped === p.st;
