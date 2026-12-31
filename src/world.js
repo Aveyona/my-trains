@@ -496,7 +496,7 @@ export class World {
     for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
     this.opravStoziare(); this.opravMosty(); this.opravHaly(); this.opravLampy();
-    const hotovo = (k, g) => { const st = this.loaded.get(k); if (st) this.dispose(st); this.loaded.set(k, g); this.scene.add(g); };
+    const hotovo = (k, g) => { const st = this.loaded.get(k); if (st) this.dispose(st); this.loaded.set(k, g); g.stala = true; this.scene.add(g); };
     const tS = performance.now(); this.stavalo = false; if (davky && !this.vrstvy) {
       const lim = todo.length && todo[0][0] < 320 ? 5 : todo.length && todo[0][0] < 900 ? 2.5 : 1.2; if (!this.robS && todo.length) { this.robS = { k: todo[0][1], G: null }; this.robS.it = this.stavaj(todo[0][1]); }
       if (this.robS) { this.stavalo = true; let q; do q = this.robS.it.next(); while (!q.done && performance.now() - tS < lim); if (q.done) { const k = this.robS.k; this.robS = null; if (this.loaded.has(k) && !this.loaded.get(k).userData.znova) this.dispose(q.value); else hotovo(k, q.value); } }
