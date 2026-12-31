@@ -106,6 +106,7 @@ export class Udalosti {
     if ((UDALOSTI[K.L[i].k] || {}).miesto) { /* pevné miesto na trati: príde pred ním, prejdené sa neráta */
       if (this.vys || !this.h.zap(1)) return true; const R = this.h.radioM, m = R.kPrameni(K.L[i].k); if (m) { K.pri = K.L[i]; if (m.d < (m.od || 1000)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); } else if (K.L.slice(i + 1).some((x) => R.kPrameni(x.k)) || (K.L[i].k === 'mosttest' && K.pri === K.L[i]) /* most je už za vlakom */) { K.L[i].s = 'nic'; this.h.zmena(); } return true;
     }
+    if (uk.po) { const { S } = this.h; if (this.vys || !this.h.zap(1) || this.h.bodI() < uk.po) return true; uk.m0 = uk.m0 ?? S.dist; if (S.dist - uk.m0 >= uk.za) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true; }
     const { S } = this.h, od = (n) => miestoKroku(K, n); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
     if (this.jazda < 45 || d < od(i) || (S.v < 1 && (UDALOSTI[K.L[i].k] || {}).scena) || this.vys || !this.h.zap(1)) return true; if (this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `)) return true;
     this.jazda = 40; if (i < K.L.length - 1 && d > od(i + 1)) { K.L[i].s = 'nic'; /* nebolo ju kde zadať, do bonusu sa neráta */ this.h.zmena(); } return true;

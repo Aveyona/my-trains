@@ -48,6 +48,11 @@ drevo v: Liptovský Hrádok=píla Rettenmeier
 koks v: Krompachy=Kovohuty
 vyslobodzovací tank a koľajnice v: Krompachy=Kovohuty
 medené platne n: Krompachy=Kovohuty
+sutina n: Košice=nakladač v areáli Magnezitky
+sutina v: Haniska pri Košiciach=Železničné stavby
+magnezit n: Lubeník=Slovenské magnezitové závody
+magnezit v: Košice=Magnezitka Ťahanovce
+štrk na cestu v: Košice=dvor pri hornej hale Magnezitky
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };
