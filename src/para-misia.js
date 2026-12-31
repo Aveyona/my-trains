@@ -19,14 +19,14 @@ export const STOJISKA = [
 ];
 /** predmety na dvore: druh, x, z, dĺžka, šírka, výška, natočenie a opis miesta páky pri ňom; o = kde pri ňom páka leží */
 export const VECI = [
-  { d: 'uhlie', x: 22, z: 21, l: 7, w: 4.6, v: 1.7, t: 'pri hromade uhlia, na strane odvrátenej od točne', o: [0, 3.0] },
-  { d: 'podvaly', x: 1, z: 31, l: 3.4, w: 1.5, v: 1.7, t: 'za stohom drevených podvalov južne od točne', o: [0, 1.5] },
-  { d: 'sudy', x: 25, z: -12, l: 2.6, w: 1.8, v: 1.0, t: 'medzi sudmi od oleja východne od točne', o: [1.9, 0] },
-  { d: 'bubon', x: -8, z: -30, l: 2.0, w: 1.4, v: 1.8, t: 'za veľkým dreveným bubnom na kábel severne od točne', o: [0, -1.5] },
-  { d: 'kolesa', x: -34, z: -22, l: 4.2, w: 2.0, v: 1.0, t: 'pri starých železničných kolesách na severnom okraji depa', o: [0, -1.7] },
-  { d: 'budka', x: 34, z: 6, l: 2.6, w: 2.6, v: 2.7, t: 'za plechovou búdkou výhybkára', o: [2.0, 0] },
-  { d: 'debny', x: -27, z: -34, l: 3.2, w: 1.4, v: 1.7, t: 'za debnami s náradím, kúsok od starých kolies', o: [0, -1.5] },
-  { d: 'debny', x: 12, z: 40, l: 3.2, w: 1.4, v: 1.7, t: 'za debnami na južnom konci dvora', o: [0, 1.5] },
+  { d: 'uhlie', x: -17, z: -20, l: 7, w: 4.6, v: 1.7, t: 'pri hromade uhlia severozápadne od točne, na strane odvrátenej od koľají', o: [0, -3.1] },
+  { d: 'podvaly', x: -56, z: 47, l: 3.4, w: 1.5, v: 1.7, t: 'za stohom drevených podvalov, až vzadu za rotundou na juhozápade', o: [0, 1.5] },
+  { d: 'sudy', x: 17, z: -8.5, l: 2.6, w: 1.8, v: 1.0, t: 'pri sudoch od oleja hneď východne od točne', o: [0.2, 1.6] },
+  { d: 'bubon', x: -52, z: -26, l: 2.0, w: 1.4, v: 1.8, t: 'za veľkým dreveným bubnom na kábel, ďaleko na severozápade dvora', o: [0, -1.5] },
+  { d: 'kolesa', x: -37, z: -21, l: 4.2, w: 2.0, v: 1.0, t: 'pri starých železničných kolesách na severnom dvore', o: [0, -1.7] },
+  { d: 'budka', x: -5, z: -23, l: 2.6, w: 2.6, v: 2.7, t: 'za plechovou búdkou výhybkára severne od točne', o: [0, -2.0] },
+  { d: 'debny', x: -33, z: -35, l: 3.2, w: 1.4, v: 1.7, t: 'za debnami s náradím medzi budovami na severe', o: [0, -1.5] },
+  { d: 'debny', x: 12.5, z: 41, l: 3.2, w: 1.4, v: 1.7, t: 'za debnami na južnom konci dvora, medzi koľajami', o: [0, 1.5] },
 ];
 /** kade chodia strážnici: [x, z, koľko stojí, smer pohľadu dx, dz]; prvých n podľa obtiažnosti */
 export const TRASY = [
@@ -34,13 +34,14 @@ export const TRASY = [
   [[-6, 22, 3, -1, 0], [16, 28, 4, 0.3, 1], [28, 14, 3, 0, -1]],
   [[-17, -14, 4, 0, 1], [-40, -14, 3, 0, 1], [-28, -27, 3, 1, 0]],
   [[28, -18, 3, -1, 0], [38, 0, 4, -1, 0], [30, 14, 3, -1, 0]],
-  [[-2, -21, 3, 0, -1], [-20, -28, 3, -1, 0], [-10, -38, 3, 1, 0]],
+  [[-11, -16, 3, 0, -1], [-30, -26, 3, -1, 0], [-48, -18, 3, 0, 1]],
   [[4, 36, 4, 0, 1], [20, 44, 3, 1, 0], [30, 30, 3, -1, -1]],
+  [[-67, -8, 4, 0, 1], [-68, 20, 3, 0, 1], [-60, 44, 4, 1, 0]],
   [[40, -10, 4, -1, 0], [22, -30, 4, -1, 0]],
 ];
-export const POCET = { lahka: 4, normalna: 6, narocna: 7 };
-/** začiatok pri plote na juhovýchode, tvárou k depu */
-export const ZAC = [44, 44];
+export const POCET = { lahka: 4, normalna: 6, narocna: 8 };
+/** začiatok pri plote na juhovýchode za skladom, tvárou k depu */
+export const ZAC = [33, 52];
 const CUDZIE = ['720', '751', '770'], HLAS = { stoj: ['Stoj! Polícia!', 'Stáť! Vidím ťa!'], videli: ['Je tam niekto?', 'Hej, kto je tam?'], poculi: ['Počul si to?', 'Čo to bolo?'], stratil: ['Kam zmizol?', 'Niekde tu musí byť.'], nic: ['Asi mačka.', 'Nič tu nie je, ideme ďalej.'] };
 const FARBY = [[1, 0.93, 0.7, 0.2], [1, 0.62, 0.2, 0.3], [1, 0.16, 0.1, 0.36]], UH = 9, KR = 5, nah = (l) => l[Math.random() * l.length | 0], v3 = new THREE.Vector3();
 const pretina = (ax, az, bx, bz, [cx, cz, dx, dz]) => { const o = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); return o(ax, az, bx, bz, cx, cz) * o(ax, az, bx, bz, dx, dz) < 0 && o(cx, cz, dx, dz, ax, az) * o(cx, cz, dx, dz, bx, bz) < 0; };
