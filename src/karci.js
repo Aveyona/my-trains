@@ -83,6 +83,10 @@ export const DOMINO = {
   xlaz21: ['Privolaj tretiu lazníčku a pomôž jej nastúpiť.', ['Zapískať do lesa', 'Zavolať na ňu', 'Odviesť ju od koľaje', 'Spočítať, či sú tri'], 4, 'Sú všetky tri.'],
   xlaz22: ['Nájdi motyky a nalož ich.', ['Pozrieť za stanicu', 'Naložiť motyky', 'Zrátať motyky'], 3, 'Motyky sú vnútri.'],
   xlaz23: ['Počkaj, kým vlak stojí, a pomôž lazníčkam vystúpiť.', ['Pozrieť, či je nástupište voľné', 'Pomôcť im vystúpiť', 'Podať košík s hubami', 'Spočítať, či sú tri'], 4, 'Všetky tri sú doma.'],
+  xele11: ['Nalož bubon s drôtom a kanister, potom pomôž lazníčkam do vlaku.', ['Prikotúľať bubon k vlaku', 'Upevniť bubon na plošine', 'Naložiť kanister', 'Pomôcť im do vlaku', 'Spočítať, či sú tri'], 5, 'Drôt aj benzín sú naložené a všetky tri sedia.'],
+  xele15: ['Nájdi žiarovky, nalož ich aj s bubnom a pomôž lazníčkam do vlaku.', ['Nájsť škatuľu so žiarovkami', 'Naložiť škatuľu', 'Upevniť bubon na plošine', 'Pomôcť im do vlaku', 'Spočítať, či sú tri'], 5, 'Nič nechýba a všetky tri sedia.'],
+  xele13: ['Podaj lazníčke drôt a zapoj svetlo.', ['Stiahnuť drôt z bubna', 'Podať drôt lazníčke', 'Zapojiť prvú žiarovku', 'Zapojiť ďalšie žiarovky', 'Zapojiť rádio', 'Podať drôt Karčimu'], 6, 'Všetko svieti a hrá.'],
+  xele14: ['Podaj lazníčke drôt a zapoj svetlo.', ['Stiahnuť drôt z bubna', 'Podať drôt lazníčke', 'Zapojiť prvú žiarovku', 'Zapojiť ďalšie žiarovky', 'Zapojiť zvonček', 'Podať drôt Karčimu'], 6, 'Všetko svieti a zvoní.'],
   xlaz24: ['Utri kolesá a posyp koľaj.', ['Utrieť predné kolesá', 'Utrieť zadné kolesá', 'Posypať koľaj'], 3, 'Kolesá držia.'],
   // opravárske misie v Liptovskom Mikuláši: prácu robí vozmajster; { n, zle, dobre } = hľadanie kladivkom, chybný kus je zakaždým iný
   xmik41: ['Klop na kolesá a počúvaj. Dobré zvoní, prasknuté znie duto.', { n: 6, co: 'koleso', zle: 'zaznelo duto a krátko', dobre: 'zvoní čisto' }, 1, 'Prasknuté koleso je označené.'],
@@ -122,7 +126,7 @@ export const DOMINO = {
 /** pomocníci, ktorí robia prácu pri zastávkach: [nadpis, kto na nich čaká] */
 export const PRACA_ROLE = { domino: ['Domino', 'Karči'], vozmajster: ['Vozmajster', 'Vlak'], veterinar: ['Veterinár', 'Vlak'], strazca: ['Strážca zlata', 'Vlak'], strelec: ['Strelec', 'Vlak'], usporiadatel: ['Usporiadateľ', 'Vlak'], tunelar: ['Pomocník', 'Vlak'] };
 /** čím je Domino pri úlohe: strojníkom, elektrikárom alebo pomocníkom */
-const REMESLO = { xkar11: 'Strojník', xkar12: 'Strojník', xkar14: 'Strojník', xkar42: 'Strojník', xkar13: 'Elektrikár', xkar15: 'Elektrikár', xkar43: 'Elektrikár', ...ZACHRANA_REMESLO, ...HASIC };
+const REMESLO = { xkar11: 'Strojník', xkar12: 'Strojník', xkar14: 'Strojník', xkar42: 'Strojník', xkar13: 'Elektrikár', xkar15: 'Elektrikár', xkar43: 'Elektrikár', xele13: 'Elektrikár', xele14: 'Elektrikár', ...ZACHRANA_REMESLO, ...HASIC };
 const PRIKLADA = 6500; // ms medzi dvoma prečerpaniami, kým sa stav benzínu vráti od vodiča
 /** úlohy podľa role, vozmajster má svoje medzi Dominovými */
 const ULOHY = (rola) => (rola === 'veterinar' ? VETERINAR : rola === 'strazca' ? STRAZCA : rola === 'strelec' ? STRELEC : rola === 'usporiadatel' ? USPORIADATEL : rola === 'tunelar' ? HANDLOVA : DOMINO);
@@ -131,7 +135,7 @@ const SVETLO = { xkar13: 0, xkar43: 1, ...ZACHRANA_SVETLO };
 const CAKA = 90, CAKA_PES = 180, CAKA_STR = 180, CAKA_USP = 240; // s, po ktorých prácu za Domina dokončí Fero; mieriť a strieľať trvá dlhšie, plný vlak čaká na hlásenie usporiadateľa
 
 /** úlohy samotného rušňovodiča, server ich druhému hráčovi neráta (mytn_karci_ulohy v includes/karci.php) */
-const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'potichu']);
+const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'potichu', 'drotvoz']);
 const VIETOR = 'xbun14'; // terč, ktorý sa kýve
 
 export class Karci {
@@ -147,7 +151,7 @@ export class Karci {
   /** úloha na čas (ložisko v šrote): sám hráč má cas sekúnd, druhý hráč pešo dvojnásobok */
   naCas(k) { const q = DOMINO[k] && DOMINO[k][1]; return (q && q.cas) || 0; }
   nestihloSa(k) { this.h.udal.neuspech(DOMINO[k][1].neskoro); }
-  limit() { const u = this.h.udal.u, c = u ? this.naCas(u.k) : 0; if (c) return 2 * c; if (u && DOMINO[u.k] && DOMINO[u.k][1].vaha) return CAKA_USP; return { domino: CAKA, strelec: CAKA_STR, usporiadatel: CAKA_USP }[this.d.rola] || CAKA_PES; }
+  limit() { const u = this.h.udal.u, c = u ? this.naCas(u.k) : 0; if (c) return 2 * c; if (u && DOMINO[u.k] && DOMINO[u.k][1].vaha) return CAKA_USP; if (u && /^xele1[34]$/.test(u.k)) return CAKA_USP; /* držanie napätia trvá dlhšie */ return { domino: CAKA, strelec: CAKA_STR, usporiadatel: CAKA_USP }[this.d.rola] || CAKA_PES; }
   /** má vlak ešte počkať na Domina? */
   caka() { return (this.teraz() >= 0 && this.cas < this.limit()) || (!!this.samUloha() && this.samT < (jeSrot(this.samUloha()) ? CAKA_USP : CAKA_PES)); }
   /** misie s oceľou a s drevom do papierne idú aj bez druhého hráča: práca pri vlaku, ktorú vodič robí sám tlačidlami, kým vlak stojí; '' = žiadna */
@@ -277,6 +281,8 @@ export class Karci {
     if (!D) { if (!navadza(this, d) && !this.kuric(d) && volby.je('karci')) volby.ukaz('karci', null); return; }
     const [t, tl, n, ok] = D, [nad, kto] = PRACA_ROLE[d.rola], hl = tl && tl.n ? tl : null; if (hl && this.hk !== k) { this.hk = k; this.hladane(hl); this.hi = -1; } const f = () => { if (this.ide || this.k !== k || this.n >= n) return; this.n++; snd.beep(880, 0.06); if ((d.rola === 'domino' || (tl && tl.hvizd)) && this.n < n) spol.volaj({ akcia: 'karkrok', i, n: this.n }); /* vodič vidí, kde Domino práve pracuje */ if (this.n >= n) this.posli({ akcia: 'karkrok', i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } else this.n = 0; }); this.t = 1; this.krok(0); };
     if (this.vaz && this.n < n) return void volby.ukaz('karci', { nadpis: 'Bager a váha', pod: `${this.vaz.i} z ${tl.vaha.length}`, text: `<b>Teraz:</b> ${this.vaz.posl ? '' : t + ' '}${this.vaz.text}`, volby: this.vaz.volby(() => { this.t = 1; this.krok(0); }, f) });
+    if (/^xele1[34]$/.test(key) && this.n < n) { const P = d.karh || [], o = this.poK === k ? this.po : 0; if (P[0] === i && P[1] > o) { // vodičovi vyletela poistka (src/elektrina.js)
+      return void volby.ukaz('karci', { nadpis: 'Elektrikár', pod: '', text: '<b>Teraz:</b> Napätie bolo priveľké a vyletela poistka. Vymeň ju, potom pokračuj.', volby: [{ t: 'Vymeniť poistku', main: 1, f: () => { this.poK = k; this.po = P[1]; snd.beep(880, 0.06); spol.volaj({ akcia: 'karkrok', i, n: (P[1] % 2 ? 8 : 14) + Math.min(5, this.n) }); this.t = 1; this.krok(0); } }] }); } }
     this.tU = (this.tU || 0) + T; const H = this.hrac(d); if (tl && tl.hvizd && this.n < n) return void this.hvizdBrzdar(d, i, D, f, H); if (H && d.rola !== 'domino') { if (this.n < n) this.pesi(H, key, D, hl, f, T); else volby.ukaz('karci', { nadpis: d.rola === 'tunelar' ? handlovaMeno(key) : nad, text: ok, volby: [] }); return; }
     if (H && this.n < n) { // Domino je druhý hráč, k práci musí prísť vlastnou postavou a urobí ju na mieste
       const c = H.ciel(key, this.n), kam = H.kam(c), robi = !!H.praca, bez = c.zdvih ? (key.startsWith('xlaz') ? 'Zdvihnúť prepravku' : /^xkar11|^xzach41|^xzach25/.test(key) ? 'Zdvihnúť kanister' : 'Zdvihnúť náklad') : Array.isArray(tl) ? tl[this.n] : tl, urob = () => { H.rob(key, this.n, f); this.t = 1; this.krok(0); }; const ide = Math.abs(this.h.S.v) > 0.05 && !c.dnu; /* za jazdy sa von nedá */ this.chodi = kam.tu || robi || ide ? 0 : (this.chodi || 0) + T; H.akcia = kam.tu && !robi ? urob : null;

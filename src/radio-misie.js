@@ -12,6 +12,7 @@ import { pridajHandlovu } from './handlova.js';
 import { pridajSvit } from './svit.js';
 import { pridajHricov } from './hricov.js';
 import { pridajPotichu } from './potichu.js';
+import { pridajDrot } from './elektrina.js';
 import { pridajKysak } from './kysak.js';
 import { pridajKostolany } from './kostolany.js';
 import { pridajKrompachy } from './krompachy.js';
@@ -210,6 +211,6 @@ export class RadioMisie {
     s.txt = v * 3.6 > LIM.klud + 4 ? `Spomaľ na ${LIM.klud} km/h!` : s.hk ? 'Už raz si zahúkal mimo priecestia. Ďalej jazdi potichu.' : `Tichá jazda, ešte ${m0(d + KLUD_M)} m.`; if (d < -KLUD_M) this.hotovo(true, 'Obec spí ďalej. Ďakujeme za tichú jazdu.');
   }
 }
-pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype);
+pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajDrot(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype);
 pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype); pridajTurany(RadioMisie.prototype); pridajSucany(RadioMisie.prototype);
 pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype); pridajLieh(RadioMisie.prototype);

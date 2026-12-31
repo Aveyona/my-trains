@@ -9,8 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_KARCI = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4' ); // poradie misií, rovnaké id sú v data/misie-karci.json
-const MYTN_LAZNICKY   = array( 'hkarci5', 'hkarci6' ); // Lazníčky idú sadiť: ráno a večer, data/misie-laznicky.json. Do štyroch misií za elektráreň sa nerátajú, vo dvojici dostanú obaja celú odmenu.
-const MYTN_ELEKTRAREN = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4', 'hkarci5', 'hkarci6', 'hzach1', 'hzach2', 'hzach3', 'hzach4' ); // misie s požičanou elektrárňou, v ktorej druhý hráč pumpuje naftu
+const MYTN_LAZNICKY   = array( 'hkarci5', 'hkarci6', 'hkarci7' ); // Elektrina šteklí (hkarci7) je v data/misie-elektrina.json. Lazníčky idú sadiť: ráno a večer, data/misie-laznicky.json. Do štyroch misií za elektráreň sa nerátajú, vo dvojici dostanú obaja celú odmenu.
+const MYTN_ELEKTRAREN = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4', 'hkarci5', 'hkarci6', 'hkarci7', 'hzach1', 'hzach2', 'hzach3', 'hzach4' ); // misie s požičanou elektrárňou, v ktorej druhý hráč pumpuje naftu
 
 /** Nové trasy Karčiho misií (majiteľ 30. 12. 2026): id => array( staré [ zac, ciel ], nové, variácia => [ zac, ciel ] ). Uložené misie sa zmenia raz a len tie, ktoré správca neupravil. */
 const MYTN_KARCI_TRASY = array(
@@ -214,7 +214,7 @@ function mytn_karci_ulohy( $rola, $m ) {
 	if ( 'usporiadatel' === $rola ) {
 		return mytn_fan_ulohy( $m );
 	}
-	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( array_diff( mytn_misia_kroky( $m ), array_merge( array( 'meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2', 'hrvaha', 'hrhladko', 'pstpocet', 'pstsvetlo', 'pstzel1', 'pstzel2', 'pstlist', 'pstrych1', 'pstrych2', 'dvojca', 'nenapad', 'kacky', 'potichu', 'tichy', 'pena' ), defined( 'MYTN_ZILINA_VODIC' ) ? MYTN_ZILINA_VODIC : array(), array( 'turteplo' ) ) ), 0, 'tunelar' === $rola || ( defined( 'MYTN_RAMPOVA' ) && in_array( $m['vl'], MYTN_RAMPOVA, true ) ) ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest, pri moste a stožiaroch sú štyri
+	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( array_diff( mytn_misia_kroky( $m ), array_merge( array( 'meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2', 'hrvaha', 'hrhladko', 'pstpocet', 'pstsvetlo', 'pstzel1', 'pstzel2', 'pstlist', 'pstrych1', 'pstrych2', 'dvojca', 'nenapad', 'kacky', 'potichu', 'drotvoz', 'tichy', 'pena' ), defined( 'MYTN_ZILINA_VODIC' ) ? MYTN_ZILINA_VODIC : array(), array( 'turteplo' ) ) ), 0, 'tunelar' === $rola || ( defined( 'MYTN_RAMPOVA' ) && in_array( $m['vl'], MYTN_RAMPOVA, true ) ) ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest, pri moste a stožiaroch sú štyri
 }
 
 /** Čo má Domino robiť, pre obe hry: misia, koľko úloh je otvorených a kľúč poslednej otvorenej (texty sú v src/karci.js). */

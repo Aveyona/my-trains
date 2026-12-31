@@ -20,7 +20,7 @@ export const SROT = {
 /** je to úloha, ktorú sám hráč urobí tlačidlami? */
 export const jeSrot = (k) => !!SROT[k];
 /** úlohy, ktoré prídu ešte pred odchodom z areálu, kým sa vlak nakladá */
-export const PRED_ODCHODOM = new Set(['xbyt11', 'xbyt31']);
+export const PRED_ODCHODOM = new Set(['xbyt11', 'xbyt31', 'xele11', 'xele15']);
 const DRAPAK = [['Plný drapák, asi 6 t', 6], ['Pol drapáka, asi 3 t', 3], ['Za hrsť, asi 1 t', 1]], t1 = (x) => x.toFixed(1).replace('.', ',') + ' t';
 /** nakladanie podľa váhy: v = { i: koľký vozeň, t: tony, posl }; hotovo = všetky vozne sú v medziach */
 export class Vaha {
