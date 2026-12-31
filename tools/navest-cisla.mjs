@@ -1,0 +1,8 @@
+// Ktoré číslo spoločného záznamu oboch smerov (1-2734/1-2737) patrí ktorému smeru: node tools/navest-cisla.mjs [--zapis]
+// L a nepárne čísla = nepárny smer, S a párne = párny. Smer trate sa určí hlasovaním okolitých návestidiel s jasným označením do 12 km. Zapíše kľúč cis do assets/navestidla-odhad.json.
+import { readFileSync, writeFileSync } from 'node:fs'; import path from 'node:path';
+import { net, idx, js } from './svet.mjs';
+const R = path.resolve(import.meta.dirname, '..'), { parita, dvaSmery } = await import('../src/navest-strana.js');
+const SG = new Map(), Z = []; for (const [nm] of idx.c) for (const q of js(`assets/siet/${nm}.json`).sg) { if (!SG.has(q[0])) SG.set(q[0], []); SG.get(q[0]).push(q); } for (const l of SG.values()) for (const q of l) if (q[2] > 0 && dvaSmery(q[5]) && l.some((u) => u[1] === q[1] && u[2] < 0 && u[5] === q[5])) Z.push(q);
+const cis = []; let isto = 0, slabo = 0, nic = 0; for (const q of Z) { let h = 0; const s = q[1] / 1e5 * net.edges[q[0]].len; for (const d of [1, -1]) for (const p of net.ahead({ e: q[0], s, d }, 1, 12000)) for (const u of SG.get(p.e) || []) { if (u[3] === 's' || u[4] || dvaSmery(u[5])) continue; const a = parita(u[5]); if (a < 0) continue; h += (u[2] === p.sign * d ? 1 : -1) * (a ? 1 : -1) / (1 + p.d0 / 2000); } if (!h) nic++; else if (Math.abs(h) < 0.4) slabo++; else isto++; if (h < 0) cis.push(q[0] + ',' + q[1]); }
+console.log({ spolocnych: Z.length, isto, slabo, bezHlasu: nic, otocenych: cis.length }); if (process.argv.includes('--zapis')) { const f = R + '/assets/navestidla-odhad.json', o = JSON.parse(readFileSync(f, 'utf8')); o.cis = cis; writeFileSync(f, JSON.stringify(o)); console.log('zapísané'); }

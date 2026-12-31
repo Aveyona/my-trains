@@ -19,7 +19,7 @@ for(const [n,a,b] of Q){c.position.set(...a);c.up.set(0,1,0);c.lookAt(...b);c.fo
 with sync_playwright() as p:
     px=os.environ.get('HTTPS_PROXY');b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),proxy={'server':px,'bypass':'127.0.0.1'} if px else None,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);O={}
     for j,q in enumerate(sys.argv[2:]):
-        L=q.split(',');pg=b.new_page(viewport={'width':760,'height':560});pg.on('pageerror',lambda e:print('CHYBA',str(e)[:400]));pg.on('console',lambda m:print('KONZOLA',m.text[:300]) if m.type=='error' and '404' not in m.text else None)
+        L=q.split(',');pg=b.new_page(viewport={'width':760,'height':560},device_scale_factor=float(os.environ.get('MIERKA','1')));pg.on('pageerror',lambda e:print('CHYBA',str(e)[:400]));pg.on('console',lambda m:print('KONZOLA',m.text[:300]) if m.type=='error' and '404' not in m.text else None)
         pg.goto(f"http://127.0.0.1:{S.server_port}/e.html#{L[0]},{L[1]},{L[2] if len(L)>2 else 300},70,20");pg.add_style_tag(content='.e-top,.e-vr,.e-ob,.e-dole{display:none!important}');pg.wait_for_function('window.MYTNED&&MYTNED.ready',timeout=30000);kl=0;st=None
         for i in range(45):
             m=pg.evaluate(CAKA);kl=kl+1 if m==st and not m[3] else 0;st=m

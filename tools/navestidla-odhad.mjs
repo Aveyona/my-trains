@@ -62,4 +62,4 @@ console.log({ namedznikov: nam, oznacnikov: ozn, priecestiBezSvetiel: bezS, cest
 for (const l of Object.values(V)) l.sort((a, b) => a[0] - b[0]);
 console.log(S, '\nbez výhybiek alebo napojenia na trať:', bez.length, bez.join(', ')); console.log(hot.join(', '));
 for (const n of (process.env.STANICE || 'Kežmarok,Levoča,Krupina').split(',')) console.log(n, POPIS.filter((q) => q[0] === n).map((q) => q.slice(1).join(' ')).join(' | '));
-if (process.argv.includes('--zapis')) { writeFileSync(R + '/assets/navestidla-odhad.json', JSON.stringify({ odhad: 1, v: idx.uprava || '', st: hot, sg: V, zn: ZV, bez: BEZ, pos: POS })); console.log('zapísané'); }
+if (process.argv.includes('--zapis')) { writeFileSync(R + '/assets/navestidla-odhad.json', JSON.stringify({ odhad: 1, v: idx.uprava || '', st: hot, sg: V, zn: ZV, bez: BEZ, pos: POS, cis: (() => { try { return JSON.parse(readFileSync(R + '/assets/navestidla-odhad.json', 'utf8')).cis || []; } catch (e) { return []; } })() /* tie vyrába tools/navest-cisla.mjs */ })); console.log('zapísané'); }
