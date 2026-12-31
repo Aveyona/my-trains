@@ -23,7 +23,7 @@ export function pridajStrojarne(P) {
   // ------------------------------------------------------------ Sedemdesiatosem objektov: počítanie popri vlečke
   P.z_pstpocet = function () {
     const L = this.kPrameni('pstpocet'); if (!L || L.d < POCET.pol - 60) return null; const { net } = this.h, h = 2 + nah(4), v = 3 + nah(5);
-    return { ...L, a: net.at(L.e, L.s, {}), y: net.y(L.e, L.s), h, voz: v, lim: KROK, t: `Pôjdeš celým závodom. Drž najviac ${KROK} km/h a nenápadne počítaj tri veci: tabule HALA pri koľaji, debny pod plachtou a komíny pri teplárni. Chladiacu vežu nerátaj.` };
+    return { ...L, a: net.at(L.e, L.s, {}), y: net.y(L.e, L.s), h, voz: v, lim: KROK, t: `Pôjdeš celým závodom. Drž najviac ${KROK} km/h a nenápadne počítaj tri veci: tabule HALA pri koľaji, debny pod plachtou a komíny teplárne. Komíny stoja za vlakom, spočítaj ich hneď pri pohľade zvonku. Chladiacu vežu nerátaj.` };
   };
   P.s_pstpocet = function (s) {
     const { net, ces, scene } = this.h, G = (s.G = new THREE.Group()), b = new Builder(), T = textMat('HALA', { bg: '#f2efe4', fg: '#1b2a3a', w: 512, h: 256 }), N = s.h + s.voz, R = [...Array(s.h).fill(1), ...Array(s.voz).fill(0)]; for (let i = N - 1; i > 0; i--) { const j = nah(i + 1); [R[i], R[j]] = [R[j], R[i]]; }
@@ -36,9 +36,9 @@ export function pridajStrojarne(P) {
     const m = new THREE.Mesh(b.build(), mat); m.castShadow = m.receiveShadow = true; G.add(m); scene.add(G);
   };
   P.k_pstpocet = function (s, dt, v, d) {
-    const z = d - POCET.pol, k = d + POCET.pol; if (z > 0) { s.txt = `Počítanie začína o ${kde(z)}. Choď najviac ${KROK} km/h.`; return; } s.pod = Math.min(1, -z / (2 * POCET.pol));
+    const z = d - POCET.pol, k = d + POCET.pol; if (z > 0) { s.txt = `Komíny teplárne stoja za vlakom, spočítaj ich zvonku. Tabule a debny začnú o ${kde(z)}, choď najviac ${KROK} km/h.`; return; } s.bezD = 1; /* v úseku platí „ešte“, nie vzdialenosť k jeho stredu */ s.pod = Math.min(1, -z / (2 * POCET.pol));
     if (this.rychlo(s, dt, KROK, `Išiel si rýchlejšie ako ${KROK} km/h a nič si nestihol spočítať. Správa odíde bez čísel.`)) return;
-    s.txt = v * 3.6 > KROK + 3 ? `Spomaľ na ${KROK} km/h!` : `Počítaj tabule HALA, debny pod plachtou a komíny. Ešte ${m0(k)} m.`; if (k > 0) return; s.pod = undefined;
+    s.txt = v * 3.6 > KROK + 3 ? `Spomaľ na ${KROK} km/h!` : `Počítaj tabule HALA a debny pod plachtou. Ešte ${m0(k)} m.`; if (k > 0) return; s.pod = undefined;
     const O = [['tabúľ HALA', s.h], ['debien pod plachtou', s.voz], ['komínov pri teplárni', STOJA]], KTO = 'Neznámy hlas', pr = 1 + nah(2), D = O.map((q) => q[1] + pr).join(' '); let i = 0;
     const zle = (t) => this.hotovo(false, t), pytaj = () => {
       if (i < 3) { const [n, c] = O[i], x = Math.max(0, c + (Math.random() < 0.5 && c > 1 ? -1 : 1)), p = Math.random() < 0.5; this.pytaj(KTO, `Koľko si napočítal ${n}?`, String(p ? c : x), String(p ? x : c), 30, (j) => (j < 0 ? zle('Neodpovedal si a správa odišla bez čísel.') : (j === 0) !== p ? zle(`Číslo nesedí, ${n} bolo ${c}. Správa má menšiu cenu.`) : (i++, pytaj()))); return; }
@@ -54,7 +54,7 @@ export function pridajStrojarne(P) {
   P.k_pstsvetlo = function (s, dt, v, d) {
     let r = d, komu = 'Človek s lampou', vid = 1; if (s.T) { const q = this.vlak(s); if (!q || this.T - s.t0 > 900 || (q.pred < -30 && !s.videl)) return this.hotovo(null, `Vlak ${s.cislo} si nestretol, správu prevezme niekto iný.`); r = q.pred; vid = q.vidno; komu = `Vlak ${s.cislo}`; }
     const blizko = vid && r > 0 && r < BLIK_M, sv = this.h.S.light ? 1 : 0; if (s.sv === undefined) s.sv = sv; if (sv !== s.sv) { s.sv = sv; if (blizko) { s.videl = 1; if (sv) { s.zh++; s.tz = this.T; } else s.vyp = 1; } } if (blizko) s.videl = 1;
-    if (s.zh > BLIK) return this.hotovo(false, 'Bliklo to priveľa ráz, znamenie nesedelo. Správa ostala u teba.'); if (s.zh === BLIK && sv && this.T - s.tz > 4) return this.hotovo(true, s.T ? `Vlak ${s.cislo} krátko zablikal späť. Správa je odovzdaná.` : 'Človek zdvihol lampu a zmizol v tme medzi stromami. Správa je odovzdaná.');
+    if (s.zh > BLIK) return this.hotovo(false, 'Bliklo to priveľa ráz, znamenie nesedelo. Správa ostala u teba.'); if (s.zh === BLIK && sv && this.T - s.tz > 4) return this.hotovo(true, s.T ? `Vlak ${s.cislo} krátko zablikal späť. Správa je odovzdaná.` : 'Človek zdvihol lampu a zmizol medzi stromami. Správa je odovzdaná.');
     if (r <= 0) return s.zh === BLIK ? this.hotovo(true, 'Znamenie videl na poslednú chvíľu. Správa je odovzdaná.') : this.hotovo(false, `${komu} čakal na znamenie, no nesedelo. Správa ostala u teba.`);
     s.txt = !blizko ? (s.T ? `Čakaj na vlak ${s.cislo}, príde oproti.` : `Človek s lampou je o ${kde(r)}.`) : s.zh === BLIK ? 'Dosť, viac neblikaj.' : `${komu} je o ${kde(r)}. ${sv ? 'Zhasni' : 'Rozsvieť'} svetlá, hotovo ${s.zh} z ${BLIK}.`;
   };

@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: tri misie zo strojárskeho areálu v Považskej Bystrici (data/misie-strojarne.json, história v data/historia.json).
- * Sú otvorené všetkým. Prvá je pre jedného, druhá pre jedného aj dvojicu, tretia len pre dvoch: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Patria k areálu z Môjho biznisu (pole mis v data/priemysel.json), kúpu a jednu jazdu denne stráži spoločný kód. Prvá je pre jedného, druhá pre jedného aj dvojicu, tretia len pre dvoch: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  * Úlohy cez vysielačku sú v src/strojarne.js, prácu pri vozňoch má src/strojarne-ulohy.js.
  */
 if ( ! defined( 'ABSPATH' ) ) {
