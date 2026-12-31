@@ -65,6 +65,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `uzke.py`: úzkorozchodné trate (Tatry, Čierny Hron) na skutočnej mape, tri obrázky z každého zadaného miesta.
 - `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny. Kontroluje aj, že je Korytnička vypnutá. S KOR=1 ju zapne, vyskúša predaj a kúpu areálu počas hry a prejde celých 23 km tam aj späť (asi 10 min), KOR=cudzia je hráč bez areálu. Kde by trať ležala na dnešnej ceste, vypíše `tools/korytnicka-cesty.py`.
+- `korytnicka-prechod.mjs [priečinok]`: vlak Korytničky, prechod cez všetky vozne oboma smermi v stanici, za jazdy aj ako cestujúci, s priečinkom aj obrázky otvorených okien
 - `tatry-vlaky.mjs "stanica" čas [minúty] [obrázok]`: automatické vlaky v Tatrách podľa poriadku (vozidlo, rozchod, rýchlosť, meškanie, kde zastavil a ako ďaleko je nástupište; KOREN=iná kópia hry na porovnanie) a či stanica pozná úzkorozchodné vozidlá; s obrázkom trvá v cloude aj niekoľko minút
 - `budovy.py`: výška a farby postavených domov, porovnaním pred zmenou a po nej ukáže, ktoré domy sa zmenili.
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
@@ -279,6 +280,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `biznis.php`: spoločný prehľad majetku v Mojom biznise: zaplatené, zarobené, predaj, návratnosť, príjem podľa dní.
 - `sypky.php`: obilné silá na serveri: kúpa, zárobok za odvezený vlak cez skutočnú misiu, zásoba, predaj a zásahy správcu (pár sekúnd). Obrazovku skúša `LEN=sypky moje-depo.mjs`, tabuľu s menom na sile `LEN=silo moje-depo.mjs`. Zoznam síl vyrába `tools/sypky.mjs`.
 - `LEN=mapa moje-depo.mjs`: okrem mapy skúša aj potvrdenie nákupu (src/potvrdenie.js): text, Zrušiť, Escape, dvojklik a veľkosť tlačidiel na telefóne. V skúškach sa kúpa potvrdí cez `kl('ano')`.
+- `vsetko.php`: jeden hráč vlastní všetko (715 staníc, silá, podniky, bane): počet dotazov a čas každej časti Môjho biznisu (sekunda). `LEN=vsetko moje-depo.mjs` s tými istými údajmi meria mapu a skontroluje opis každého miesta na počítači aj na šírke 390.
 - `priemysel.php`: priemyselné podniky na serveri: kúpa, zárobok za vlak iného hráča (dvakrát) a vlastný (základ), zásoba, predaj, zásahy správcu a depo so živým hráčom (pár sekúnd). Obrazovku skúša `LEN=mapa moje-depo.mjs`.
 - `stadiony.php`: futbalové štadióny na serveri: rozpis, prípravné zápasy, výsledok od správcu, žreb, výplata majiteľom, stávky, limity a kurzy, zrušený a preložený zápas, obchod, predaj a správca (sekunda). Obrazovku skúša `LEN=mapa moje-depo.mjs`.
 - `letiska.php`: letiská na serveri: skutočné lety z napodobneného zdroja, kúpa, denná výplata každému majiteľovi, odhad pri výpadku, otvorenie Popradu po týždni, obchod, predaj a správca (sekunda). Obrazovku skúša `LEN=mapa moje-depo.mjs`.
