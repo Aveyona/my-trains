@@ -157,7 +157,7 @@ export class Mosty {
       const plocha = (q, vr) => T.some(([u, v]) => this.naPloche(q.x + q.tx * u - q.tz * v, q.z + q.tz * u + q.tx * v, vr)); let q = null, vo = null;
       for (const d of isty ? [0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6] : [0, 2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12]) { const s = sp + d; if (s < a0 + 3 || s > a0 + dl - 3) continue; const v = na(s); if (kol(v)) continue; if (!isty && !zn && !pesi) { if (plocha(v, 'building')) continue; if (plocha(v, 'water')) { vo = vo || v; continue; } } q = v; break; }
       if (!q && vo && sp - pos > 55) q = vo; /* cez širokú rieku stojí v prúde len málo pilierov */ if (!q) continue; pos = sp;
-      const y1 = q.y - (pesi ? 0.55 : M.komora && T[0][3] > 3 ? this.nosnik(M, q) : hlb(sp)), y0 = Math.max(this.ter(q.x, q.z) - 1.5, this.podTunel(q.x, q.z, 6)); if (y1 - y0 < 2) continue; o.push({ q, T, y0, y1 });
+      const y1 = q.y - (pesi ? 0.55 : M.komora && T[0][3] > 3 ? this.nosnik(M, q) : hlb(sp)), y0 = Math.max(this.ter(q.x, q.z) - 9, this.podTunel(q.x, q.z, 6)); /* pod mostom môže byť cesta v záreze, hlboko pod terénom pilier nevidno */ if (y1 - y0 < 9.5) continue; o.push({ q, T, y0, y1 });
       for (const [u, v, l, s] of T) { const r = Math.min(l, s) / 2, k = Math.max(1, Math.ceil(Math.max(l, s) / 2 / r)), d = Math.max(l, s) - 2 * r; for (let i = 0; i < k; i++) { const e = k > 1 ? -d / 2 + d * i / (k - 1) : 0, a = u + (l > s ? e : 0), c = v + (l > s ? 0 : e); kr.push({ x: q.x + q.tx * a - q.tz * c, z: q.z + q.tz * a + q.tx * c, r, y0, y1 }); } }
     }
     M.pil = o; M.kruhy = kr; return o;
