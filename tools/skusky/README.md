@@ -357,8 +357,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
 - `sprievodca-ulohy.mjs`: prosby cestujúcich podľa hodnosti sprievodcu, vždy jedna správna odpoveď. `node tools/skusky/sprievodca-ulohy.mjs`, sekunda. V hre ich skúša `nastup-mapa.mjs hodnost`, asi minúta.
 - `drezina-misie.php`: misie s drezinou na kóde servera: krádež, pokuta, poradie, úlohy parťáka, odmena obom a drezina raz každému. `php tools/skusky/drezina-misie.php`, sekunda.
-- `drezina-hliadka.mjs`: nočná hliadka bez prehliadača: čo vidí a počuje, naháňa a stratí stopu (sekunda).
-- `drezina-hra.mjs`: ponuka a celá nočná misia v prehliadači, od kľúča po útek (`BEZ_SNIMOK=1` bez snímok, asi minúta).
+- `drezina-hliadka.mjs`: nočná hliadka bez prehliadača: čo vidí a počuje, naháňa a stratí stopu, stály strážnik a rozhovor, polícia pri úteku (sekunda).
+- `drezina-cesta.mjs`: výpočet, či sa dá v každej obtiažnosti prejsť pomedzi strážnikov aj sám, od začiatku ku kľúču a k drezine. Pustiť po každej zmene trás a debien v src/drezina-miesta.js.
+- `drezina-nocna-dvaja.mjs`: nočná misia pre dvoch v dvoch prehliadačoch so skutočným kódom servera, od výzvy po odmenu obom (asi 3 minúty, `ODISIEL=1` skúsi odchod druhého hráča).
+- `drezina-hra.mjs`: ponuka a celá nočná misia v prehliadači, od kľúča po útek cez výhybku (`OBM=0` až `9` miesto kľúča, `ZLE=1` útek bez prehodenia výhybky, `mobil`, asi 5 minút, `BEZ_SNIMOK=1` rýchlejšie).
 - `drezina-dvaja.mjs`: jazda na drezine v prehliadači, sám aj vo dvojici: rytmus a rýchlosti, brzda, chôdza po plošine, vypadnutie a návrat, konár na koľaji, úloha parťáka a noc (`BEZ_SNIMOK=1` bez snímok, asi 2 minúty; `mobil`, so `STOJATO=1` nastojato; `KRATKO=1` len začiatok).
 - `drezina-misia.mjs`: drezina nie je v ponuke, obchode ani v prenájme, v misii však ide a potom sa vráti pôvodný rušeň. `node tools/skusky/drezina-misia.mjs`, asi pol minúty.
 - `depo-ulozenie.mjs`: nákup v obchode depa a uloženie úpravy odošlú požiadavku na server. `node tools/skusky/depo-ulozenie.mjs`, asi pol minúty.
