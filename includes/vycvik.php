@@ -510,6 +510,7 @@ function mytn_vycvik_prehlad( $uid, $s ) {
 		'zam'   => mytn_vycvik_zamok( $uid ),
 		'tr'    => (object) $s['tr'],
 		'rusen' => 'r' === $s['kz'] ? array( 'ma' => mytn_cvicny_rusen( $uid ) > 0, 'p' => mytn_cvicny_postup( $s ) ) : null,
+		'psy'   => function_exists( 'mytn_psy_vysledok' ) ? mytn_psy_vysledok( $uid ) : null,
 		'presk' => 'x' === $s['kz'] ? mytn_presk_prehlad( $uid, $s ) : null,
 	);
 }

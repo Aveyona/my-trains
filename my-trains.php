@@ -87,6 +87,7 @@ require_once MYTN_DIR . 'includes/tresty.php';
 require_once MYTN_DIR . 'includes/dychova-skuska.php';
 require_once MYTN_DIR . 'includes/rusnovodici.php';
 require_once MYTN_DIR . 'includes/vycvik.php';
+require_once MYTN_DIR . 'includes/psychotesty.php';
 require_once MYTN_DIR . 'includes/vlastnictvo.php';
 require_once MYTN_DIR . 'includes/vlastnictvo-spat.php'; // vozidlá a banka vo Vlastníctve, vrátenie odobratého majetku
 require_once MYTN_DIR . 'includes/opotrebenie.php';

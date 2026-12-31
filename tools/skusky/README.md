@@ -298,6 +298,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `skusobna-jazda.mjs 350 /tmp/obr cista|zaciatocnik|cervena`: skúšobná jazda výcviku v náročnej, robot jazdí podľa riadku „Teraz“, body a zápis komisie dá kód servera (`skusobna-jazda.php`). Asi 5 minút na jazdu, tri druhy môžu bežať naraz.
 - `vycvik-cesta.php`: nový hráč so zapnutým zámkom od učiva po preukaz, aj neúspechy a opakovanie skúšky. `php tools/skusky/vycvik-cesta.php`, pár sekúnd.
 - `vycvik.mjs`: to isté v okne prehliadača s obrázkami. `node tools/skusky/vycvik.mjs /tmp/obr`, pol minúty; `HRA=1` overí aj tlačidlo v zostavenej hre.
+- `psychotesty.php`: psychotest na kóde servera: náhodné úlohy, body, hranice, čas a akcia pre vyšetrovňu. `php tools/skusky/psychotesty.php`, pár sekúnd.
+- `psychotesty.mjs`: celý psychotest v okne prehliadača, robot ho urobí klávesmi na počítači a dotykom na obrazovke telefónu. `SIRKA=1 node tools/skusky/psychotesty.mjs /tmp/obr`, asi 5 minút, úlohy bežia v skutočnom čase; `TEL=1` len telefón.
 - `vycvik-kniha.mjs`: každá strana učebnice na šiestich obrazovkách, či má kresbu a zhrnutie a či nič nepretečie. `node tools/skusky/vycvik-kniha.mjs /tmp/kniha pomoc6` odfotí vymenované strany, `HAROK=1` všetky kresby. Asi 15 sekúnd, bez servera.
 - `trenazer.mjs`: trenažér v kabíne z učebnice. Robot odjazdí päť cvičení dobre aj zle a overí, že sa vráti pôvodný vlak, denná doba aj uložená jazda. `CAST=1`, `2`, `3` sa dajú pustiť naraz, spolu asi minúta. `CAST=4` skúša obrazovku načítania pred cvičením a skúšobnou jazdou, bez grafickej karty trvá niekoľko minút.
 - `skuska-vrutky.mjs`: skúšobná komisia vo Vrútkach. Prihláška vo Výcviku, tlačidlo do stanice, označené vlaky v ponuke Hrať online a vchod do skúšobnej miestnosti. Asi 2 minúty.
