@@ -101,4 +101,3 @@ function doKostolian(cp) {
   B.push({ st: -563, k: z.k, d: z.d + AREALY[-563].m, pr: a, od: a + 2 * MIN, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }, { st: -564, k: z.k, d: z.d + AREALY[-563].m + AREALY[-564].m, pr: k, od: k, zast: true, stav: '', okr: 250 }); cp.prace = [{ typ: 'vykladka', i: B.length - 1, g: 0, kos: 3 }]; return cp;
 }
 /** čo výpravca povie po zastavení v areáli, z ktorého sa ide ďalej; b = práve dosiahnutá zastávka, dalej = nasledujúca */
-export const spravaArealu = (A, dalej) => (!A.k ? ' Po vyložení pôjdete s prázdnymi vozňami späť do stanice. Vlak tu mení smer, prejdite potom na druhé stanovište.' : ` Vlak tu mení smer. Prejdite na druhé stanovište a ${dalej && dalej.areal ? 'krokom zatlačte vozne na vlečku k silu.' : 'vráťte prázdne vozne do stanice.'}`);
