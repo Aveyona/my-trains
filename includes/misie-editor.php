@@ -116,6 +116,21 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', $o, false );
 }, 13 );
 
+/** Misie fariem, zlata a centrálnej banky idú raz za deň (majiteľ 31. 12.): raz sa to prepíše aj v uloženom nastavení, správca to potom môže v Misiách zmeniť. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_den' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_den', 1 );
+	$o = mytn_misie_moje();
+	foreach ( $o['hlavne'] as $id => $h ) {
+		if ( preg_match( '/^h(farma|zlato|cban)\d+$/', (string) $id ) && 'vzdy' === ( $h['opak'] ?? 'vzdy' ) ) {
+			$o['hlavne'][ $id ]['opak'] = 'den';
+		}
+	}
+	update_option( 'mytn_misie_moje', $o, false );
+}, 14 );
+
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
 	return is_numeric( $v ) ? max( $lo, min( $hi, (int) round( (float) $v ) ) ) : $d;
