@@ -35,6 +35,7 @@ import { ZVONY } from './zvony.js';
 import { Mriezka } from './mriezka.js';
 import { vody, dno, siet, vodaPole, hladina, kvalitaVody, Odraz, odrazVyp } from './voda.js';
 
+/** polomer stožiara alebo lampy s malou rezervou, o toľko musí byť koruna stromu ďalej */ const ODST = 0.3;
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
 const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, ...TIEN_OBL, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
 Object.assign(SVET, SHARE); // dym z komínov má rovnaký čas a svetlo
@@ -275,19 +276,32 @@ export class Land {
       if (d >= R) return true; if (d < R * 0.55) return false; t[4] *= d / R; return true;
     });
   }
-  /** Stromy nesmú prerastať cez steny, ploty, lampy a trakciu. Strom sa najprv odsunie bokom, keď tam nie je miesto, zmenší sa, a vynechá sa až nakoniec. Stromy zasadené v map editore ostávajú, výsadba stanice (presne 2) sa kontroluje len voči koľaji.
-   *  P = úseky plotov [druh, výška, x0, z0, x1, z1], lampy = [x, y, z], volne(x, z) = smie sem strom? */
-  mimoPlotov(T, P, lampy, segs, volne) {
+  /** stožiare trolejí, brány, lampy, návestidlá, značky a stožiare v modeloch staníc v štvorci a 14 m okolo neho: [x, z]. Vysielače majú vlastný odstup medzi domami (vys.okolo). */
+  stoziare(ox, oz, ch) {
+    const W = this.world, o = [], daj = (x, z) => { if (x > ox - 14 && x < ox + C + 14 && z > oz - 14 && z < oz + C + 14) o.push([x, z]); };
+    for (const s of W.stlpy || []) daj(s.x, s.z); for (const L of W.ine.values()) for (const [x, z] of L) daj(x, z); for (const L of W.znG.values()) for (const q of L) daj(q[0], q[1]);
+    for (const n of W.navPri(ox + C / 2, oz + C / 2, C * 0.71 + 14)) daj(n.x - n.fz * n.o, n.z + n.fx * n.o);
+    const cx = Math.floor(ox / C + 0.5), cz = Math.floor(oz / C + 0.5); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const c = i || j ? this.ch.get((cx + i) + ',' + (cz + j)) : ch; if (c) for (const l of c.lp || []) daj(l[0], l[2]); } return o;
+  }
+  /** Stožiar, návestidlo alebo susedná lampa niekedy pribudnú až po stromoch: v každom kroku sa pozrie jeden štvorec a strom, ktorý by nimi prechádzal, sa zmenší alebo zmizne. */
+  opravStromy(cam) {
+    const K = this.stK && this.stK.length ? this.stK : (this.stK = [...this.ch.keys()]), c = this.ch.get(K.pop()); if (!c || !c.trees || c.stoz === undefined) return; const ox = c.cx * C, oz = c.cz * C, S = this.stoziare(ox, oz, c); if (S.length === c.stoz) return; c.stoz = S.length;
+    let zmena = false; const T = c.trees.filter((t) => { if (t[7]) return true; const R = this.trees.types[t[3]].W * t[4] * 0.5; let d = 1e9; for (const [x, z] of S) if (Math.abs(x - t[0]) < R + ODST && Math.abs(z - t[2]) < R + ODST) d = Math.min(d, Math.hypot(x - t[0], z - t[2]) - ODST); if (d >= R) return true; zmena = true; if (d < R * 0.48) return false; t[4] *= d / R; return true; });
+    if (!zmena) return; c.trees = T; this.usad(c, ox, oz); if (Math.hypot(ox + C / 2 - cam.x, oz + C / 2 - cam.z) < 700) this.trees.last = null;
+  }
+  /** Stromy nesmú prerastať cez steny, ploty, lampy a trakciu. Strom sa najprv odsunie bokom, keď tam nie je miesto, zmenší sa, a vynechá sa až nakoniec. Stromy zasadené v map editore ostávajú, výsadba stanice (presne 2) sa kontroluje len voči koľaji a stožiarom.
+   *  P = úseky plotov [druh, výška, x0, z0, x1, z1], stoz = stožiare, návestidlá a lampy [x, z] (stoziare), volne(x, z) = smie sem strom? */
+  mimoPlotov(T, P, stoz, segs, volne) {
     // na asfalte a dlažbe strom nerastie: posunie sa na najbližšiu zeleň do 3 m, inak sa vynechá; presne = strom má miesto z mapy (1) alebo z vlastnej výsadby (2)
     T = T.filter((t) => { if (t[7] || t.presne) return true; const a = this.at(t[0], t[2]); if (a[1] >= 30 || a[3] >= 100) return true; for (const r of [1.5, 3]) for (let k = 0; k < 8; k++) { const x = t[0] + Math.cos(k * 0.785) * r, z = t[2] + Math.sin(k * 0.785) * r; if (volne(x, z) && this.at(x, z)[1] >= 60) { t[0] = x; t[2] = z; t[1] = this.at(x, z)[0] - 0.12; return true; } } return false; });
     const K = 8, M = new Map(), daj = (o, x0, z0, x1, z1) => { const f = (v) => Math.floor(v / K); for (let i = f(Math.min(x0, x1) - 7); i <= f(Math.max(x0, x1) + 7); i++) for (let j = f(Math.min(z0, z1) - 7); j <= f(Math.max(z0, z1) + 7); j++) { const k = i + ',' + j, a = M.get(k); if (a) a.push(o); else M.set(k, [o]); } };
     for (const [t, h, x0, z0, x1, z1] of P) if (t !== PLOT.ZIVY) daj([t === PLOT.PLETIVO || t === PLOT.MURIK || h < 1.2 ? 0 : 1, h, x0, z0, x1, z1], x0, z0, x1, z1);
-    for (const l of lampy) daj([2, 6, l[0], l[2], l[0], l[2]], l[0], l[2], l[0], l[2]); for (const s of this.world.stlpy || []) if (T.length && Math.abs(s.x - T[0][0]) < 210 && Math.abs(s.z - T[0][2]) < 210) daj([4, 9, s.x, s.z, s.x, s.z], s.x, s.z, s.x, s.z); for (const s of segs) if (s[6] !== 2) daj([3, 7, s[0], s[1], s[2], s[3]], s[0], s[1], s[2], s[3]); if (!M.size) return T;
+    for (const [x, z] of stoz) daj([4, 9, x, z, x, z], x, z, x, z); for (const s of segs) if (s[6] !== 2) daj([3, 7, s[0], s[1], s[2], s[3]], s[0], s[1], s[2], s[3]); if (!M.size) return T;
     // najhoršia prekážka stromu: [koľko chýba, vzdialenosť, potrebná vzdialenosť, smer od prekážky]
-    const zle = (x, z, t) => { const lenK = t.presne === 2; // výsadba stanice má miesto pri plotoch a lampách zámerne, od koľaje však musí odstúpiť tiež
+    const zle = (x, z, t) => { const lenK = t.presne === 2; // výsadba stanice má miesto pri plotoch zámerne, od koľaje a stožiara však musí odstúpiť tiež
       const y = this.trees.types[t[3]], R = y.W * t[4] * 0.5, H = y.H * t[4]; let n = null; for (const [d, h, x0, z0, x1, z1] of M.get(Math.floor(x / K) + ',' + Math.floor(z / K)) || []) { if (lenK && d < 3) continue;
         const dx = x1 - x0, dz = z1 - z0, k = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1e-9))), ex = x - x0 - dx * k, ez = z - z0 - dz * k, l = Math.hypot(ex, ez);
-        const c = d === 3 ? 3.3 + R * 0.8 : d === 4 ? 1 : d === 0 ? Math.min(R, 0.6) : H > h * 4 ? Math.max(0.9, R * 0.45) : R + 0.25; // vysoký strom má korunu nad stenou, stačí odstup kmeňa; pri koľaji 3,3 m = stĺpy a vedenie
+        const c = d === 3 ? 3.3 + R * 0.8 : d === 4 ? R + ODST : d === 0 ? Math.min(R, 0.6) : H > h * 4 ? Math.max(0.9, R * 0.45) : R + 0.25; // vysoký strom má korunu nad stenou, stačí odstup kmeňa; pri koľaji 3,3 m = stĺpy a vedenie
         if (l < c && (!n || c - l > n[0])) { const L = Math.hypot(dx, dz) || 1; n = l > 0.05 ? [c - l, l, c, ex / l, ez / l] : [c, l, c, -dz / L, dx / L]; } } return n;
     };
     return T.filter((t) => {
@@ -415,7 +429,7 @@ export class Land {
     travertin(grp, this.net, ox, oz, inC, (x, z) => this.zem(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))), this.deckM);
     if (mos.length) { yield; yield* this.mosty.kresli(grp, mos, ox, oz, inC); yield; } ch.mo = mos.filter((M) => { const q = M.B[M.B.length >> 1]; return inC(q[0], q[1]); }); if (grp.children.length) { ch.bld = grp; ch.G.add(grp); }
     yield; const PL = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) PL.push(...plotyV(okr, this.net, cx + a, cz + b)); for (const q of this.okolie ? this.okolie.ploty() : []) if (q[0] > ox - 30 && q[0] < ox + C + 30 && q[1] > oz - 30 && q[1] < oz + C + 30) PL.push([PLOT.PLETIVO, 2, ...q]);
-    const TS = ch.trees = this.mimoDomov(this.mimoPlotov((this.len ? T.slice(0, uloz) : T).filter((t) => t.presne === 2 || (!naCeste(t[0], t[2]) && !this.priemysel.naCiare(t[0], t[2]))), PL, ch.lp || [], segs, (x, z) => { if (!inC(x, z)) return false; const a = this.at(x, z); return a[2] < 90 && a[1] >= 30 && !naCeste(x, z) && !(mos.length && this.mosty.naMoste(mos, x, z)); }), domy.concat(this.world.buildings.filter((b) => b.c[0] > ox - b.r - 14 && b.c[0] < ox + C + b.r + 14 && b.c[1] > oz - b.r - 14 && b.c[1] < oz + C + b.r + 14))); if (TU.length) ch.trees = TS.filter((t) => !vKlenbe(TU, t[0], t[2], this.at(t[0], t[2])[0], t[7] ? 0 : this.trees.types[t[3]].W * t[4] * 0.5)); this.usad(ch, ox, oz);
+    const stoz = this.stoziare(ox, oz, ch); ch.stoz = stoz.length; const TS = ch.trees = this.mimoDomov(this.mimoPlotov((this.len ? T.slice(0, uloz) : T).filter((t) => t.presne === 2 || (!naCeste(t[0], t[2]) && !this.priemysel.naCiare(t[0], t[2]))), PL, stoz, segs, (x, z) => { if (!inC(x, z)) return false; const a = this.at(x, z); return a[2] < 90 && a[1] >= 30 && !naCeste(x, z) && !(mos.length && this.mosty.naMoste(mos, x, z)); }), domy.concat(this.world.buildings.filter((b) => b.c[0] > ox - b.r - 14 && b.c[0] < ox + C + b.r + 14 && b.c[1] > oz - b.r - 14 && b.c[1] < oz + C + b.r + 14))); if (TU.length) ch.trees = TS.filter((t) => !vKlenbe(TU, t[0], t[2], this.at(t[0], t[2])[0], t[7] ? 0 : this.trees.types[t[3]].W * t[4] * 0.5)); this.usad(ch, ox, oz);
     if (this.vrstvy) { if (ch.imp) ch.imp.layers.set(VR.stromy); if (ch.bld) ch.bld.traverse((o) => o.layers.set(o.userData.most ? 0 : VR.domy)); }
   }
 
@@ -524,7 +538,7 @@ export class Land {
     if (!this.rozrob && performance.now() - t0 < lim) for (const [, x, z, l] of todo) { if (this.fast) { if (this.build(x, z, l)) made++; if (performance.now() - t0 > lim) break; continue; } const c = this.ch.get(x + ',' + z); if (c && c.lod === l && !c.zle) continue; const it = this.stavaj(x, z, l); let q; do q = it.next(); while (!q.done && performance.now() - t0 < lim); if (!q.done) { this.rozrob = it; break; } if (q.value) made++; if (performance.now() - t0 > lim) break; }
     for (const c of this.ch.values()) if (c.bld && c.bld.userData.kaluze) c.bld.userData.kaluze.visible = Math.hypot((c.cx + 0.5) * C - cam.x, (c.cz + 0.5) * C - cam.z) < 1100; // svetlo lámp na zemi z diaľky splýva so samotnou lampou
     for (const c of this.ch.values()) if (c.ihG && c.ihG.userData.drob) c.ihG.userData.drob.visible = Math.hypot((c.cx + 0.5) * C - cam.x, (c.cz + 0.5) * C - cam.z) < (this.ihD || 700); // bránky, siete a ploty z diaľky nevidno
-    this.miss = miss; this.pokial = hole; SHARE.uHole.value = Math.max(0, hole);
+    if ((this.stT = (this.stT || 0) + dt) > 0.12) { this.stT = 0; this.opravStromy(cam); } this.miss = miss; this.pokial = hole; SHARE.uHole.value = Math.max(0, hole);
     { const u = this.trees.u; let d = hole - u.uKr.value; u.uKb.value = this.range * 0.15; const D = this.stromyD || 0; u.uFr.value = D || (this.full ? 6400 : 4400); if (D && D < hole) d = D - u.uKr.value; u.uKr.value = this.fast || u.uKr.value > 1e6 ? u.uKr.value + d : u.uKr.value + Math.max(-600 * dt, Math.min(130 * dt, d)); } // hranica skutočných stromov sa posúva plynulo, stromy pri nej postupne vyrastajú
     for (const [k, c] of this.ch) if (!pre.has(k) && (this.celky ? this.blok(c.cx, c.cz, center) > this.range + 50 : Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350)) { this.drop(c); this.ch.delete(k); }
     if (this.spaj && !this.vrstvy) this.spaj.update(cam, dt); // v map editore ostávajú štvorce samostatné

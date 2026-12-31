@@ -406,3 +406,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
 `php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).
+
+## Stromy a stožiare
+- `JS=tools/kontrola-stoziare.js R=250 python3 tools/kontrola.py výstup.json [diel/počet] [šírka,dĺžka …]`: stromy, ktorých koruna prechádza stožiarom, bránou, lampou, návestidlom alebo vysielačom. Bez miest prejde všetky stanice, asi 10 s na miesto.
+- `miesto-obr.py výstup.jpg šírka,dĺžka [diaľka] [sklon] [otočenie]`: obrázok miesta, `KOR=` iná kópia hry na porovnanie pred a po zmene.
