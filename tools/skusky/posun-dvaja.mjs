@@ -22,6 +22,7 @@ const J = await otvor(1, process.env.MOBIL), P = await otvor(2), snim = async (g
 const pockaj = async (g, f, t = 30000) => { const T = Date.now(); while (Date.now() - T < t) { if (await g.evaluate(f)) return true; await g.waitForTimeout(150); } return false; };
 await P.evaluate(() => { const O = MYTN.online, p = O.sync.bind(O); O.sync = async () => { await p(); }; window.posli = setInterval(() => O.sync(), 1500); });
 
+if (rych) for (const g of [J, P]) await g.evaluate(() => { MYTN.world.update = MYTN.land.update = () => {}; }); // rýchla skúška nestavia krajinu, v meste to trvá desiatky sekúnd
 const chcem = process.argv[2] === 'vsetky' ? await J.evaluate(async () => (await MYTN.online.api({ akcia: 'pdzoznam' })).misie.map((m) => m.st)) : (process.argv[2] || 'Ružomberok').split(',')
 // 'Košice: Hornád' je pre jedného: hrá ju posunovač sám, 'Košice: pahorok' má krok, v ktorom výhybkár odvesuje vozne;
 if (process.env.PONUKA) { // len karta misie: história miesta z data/historia.json, video až po kliknutí
@@ -44,7 +45,7 @@ for (const ST of chcem) {
         const d = U.pd; if (!d) return { kon: document.querySelector('.pv-o') ? document.querySelector('.pv-o').innerText : 'bez karty' }; const cs = document.querySelector('[data-pd=cesta]'); if (cs && d.f !== 1 && Math.abs(S.v) < 0.05 && U.ide) return { caka: 1 }; if (cs && d.f !== 1 && Math.abs(S.v) < 0.05) { cs.click(); return { pyta: 1 }; }
         const t = (document.querySelector('.mt-pos .teraz') || {}).innerText || ''; if (/^Pripoj vozne/.test(t)) { S.v = 0; M.spr.prepni(); } else if (/^Odpoj vozne/.test(t) && M.vlak.voz.length >= d.K[d.i].n && !globalThis['o' + d.i]) { globalThis['o' + d.i] = 1; S.v = 0; M.spr.odpoj(M.vlak.voz.length - d.K[d.i].n); }
         let c = 0; const r = U.r; if (r && d.f === 2 && !U.bezCesty && !/^(Stoj|Odpoj|Pripoj|Zastav tu)/.test(t)) { const pah = d.K[d.i].a === 'pusti', voz = d.K[d.i].a === 'vezmi' && !r.obrat, D = r.d; c = r.sg * (voz ? (D > 25 ? Math.min(6.8, D / 6) : 1.1) : Math.min(6.8, Math.max(0.4, D / 4))); if (!voz && D < 0.3) c = 0; if (pah && !r.obrat) c = d.u !== d.i && D < 2 ? 0 : r.sg * Math.min(D > 60 ? 5 : 1.2, Math.max(1, D / 4)); }
-        if (c * S.v < 0 || (c && !S.v && d.sam && !globalThis.stal)) { c = 0; U.t = 0; globalThis.stal = 1; } else if (S.v) globalThis.stal = 0; // zmena smeru len cez zastavenie, vtedy hra prestaví výhybky
+        const ide = Math.abs(S.v) > 0.01; if ((ide && c * S.v < 0) || (c && !ide && d.sam && !globalThis.stal)) { c = 0; U.t = 0; globalThis.stal = 1; } else if (ide) globalThis.stal = 0; // zmena smeru len cez zastavenie, vtedy hra prestaví výhybky
         S.rev = c < 0 ? -1 : c > 0 ? 1 : S.rev; S.v = c; S.brake = 0; S.emerg = false; M.step(0.05); if (n % 16 === 15) U.t = 0; }
       const d = U.pd, w = d && document.querySelector('.mt-pos'); return { i: d && d.i, f: d && d.f, t: w && w.innerText.replace(/\n/g, ' | '), d: U.r && [U.r.sg, Math.round(U.r.d), U.r.obrat], v: S.v, tu: MYTN.posunD.kde(), sw: U.r && U.r.sw, toast: (document.querySelector('.mt-toast') || {}).innerText, ...(d && d.sam ? { dbg: [S.rev, S.flip, globalThis.stal, U.ide, U.faza, S.front && [S.front.e, Math.round(S.front.s), S.front.d], U.sg, U.bezCesty] } : {}) };
     });
