@@ -10,7 +10,7 @@ import { PlanAut, nah, cislo, miesto, HUST, stupne, zber } from './plan-aut.js';
 import { Majak } from './majak.js';
 import { POC } from './rocne.js';
 import { vPodjazdeAuto } from './podjazdy.js';
-import { polSirky, hlbka } from './auto-tvar.js';
+import { naVrchu, polSirky, hlbka } from './auto-tvar.js';
 
 /** uzavreté areály [koľaj, metre na nej, okruh]: vnútorné cesty vedú tesne popri koľajach a cez ne bez priecestia, verejná premávka tam nejazdí (opravovňa vozňov v Trnave) */
 const ZATVORENE = [[3944, 330, 330]];
@@ -208,7 +208,7 @@ export class Premavka {
   }
   ground(c, p, os) { // výška cesty: most, priecestie alebo terén; os = bod v osi cesty pre kraj mosta
     const f = c.l.f, o = os || p; let y = this.land.mosty.auto(o, p.x, p.z); if (y === null && f.b === 'bridge') { y = this.land.mosty.vyska(f, p.x, p.z); if (os) y = y ?? this.land.mosty.vyska(f, os.x, os.z); if (y === null && c.l.len > 8) return null; /* most tu nie je nakreslený: auto radšej nevidno, než by išlo popod */ } if (y === null) { y = this.land.y(p.x, p.z, null); if (y !== null) y = vPodjazdeAuto(c.l, c.s, y, this.land, p.x, p.z); }
-    if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
+    if (y === null) return null; y = naVrchu(this.land, p.x, p.z, y); for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
   }
 
   /** koľko metrov ostáva po tejto ceste: do jej konca alebo do miesta, kde vozidlo s cieľom odbočí */

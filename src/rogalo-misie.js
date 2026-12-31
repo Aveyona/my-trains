@@ -6,6 +6,7 @@ import { suma } from './misie.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { HM } from './modely/vagony/materialy.js';
 import { vUniforme } from './spoluhraci.js';
+import { miesto, svetom } from './pokracovanie.js';
 
 const pauza = (ms) => new Promise((r) => setTimeout(r, ms)), VLECKA = [[19.32555, 49.08104], [19.32791, 49.08149]], TEPLA = [19.41659, 49.09974], VLACHY = [19.4744767, 49.0878637], LUKA = [19.41659, 49.10082];
 const cas = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -24,6 +25,16 @@ export class RogaloMisie {
       if (l.J && l.J.let) throw new Error('Misiu začneš na zemi pri hangári.'); const r = await h.api({ akcia: 'rzac', m: id }); if (l.J && Math.hypot(l.J.T.x - l.sx, l.J.T.z - l.sz) > 900) await l.naLetisko(); if (l.J) l.J.m = this; else if (!l.sadni(this)) { h.api({ akcia: 'rzrus' }).catch(() => {}); throw new Error('Najprv príď k rogalu.'); }
       Object.assign(this, { r, i: 0, od: performance.now(), hl: '', zle: new Set() }); h.snd.radio(0.6); h.toast(h.esc(r.t));
     } catch (e) { h.toast(h.esc(e.message), 'bad'); } finally { this.ide = 0; }
+  }
+  // ---- pokračovanie po obnovení stránky (src/pokracovanie.js); krok a čas pozná server
+  get nazovMisie() { return 'motorového rogala'; }
+  ulozStav() { const { r, l } = this; if (!r) return this.ide ? undefined : null; if (!l.J || l.J.caka) return undefined; const { net } = this.h, L = l.J, T = L.T; return { z: r.z, d: { m: miesto(net, T.x, T.z), y: T.y + net.raw.h0, T: { a: T.a, v: T.v, p: T.p, r: T.r, ot: T.ot }, let: L.let, vz: L.vz, vzlet: L.vzlet || 0, km: L.km, tret: L.tret } }; }
+  async pokracuj(d, o) {
+    const { h, l } = this, { net, land } = h; this.ide = 1; try {
+      if (!l.moj()) { const D = await h.api({ akcia: 'rogalo' }); if (D && Array.isArray(D.m)) this.D = D; }
+      await l.naLetisko(); await h.presunBod(...d.m); const [x, z] = svetom(net, d.m); for (let i = 0; i < 200 && !land.at(x, z); i++) await pauza(100); if (!land.at(x, z)) throw new Error('Okolie sa nepodarilo načítať, skús to znova.');
+      const L = l.sadni(this); if (!L) throw new Error('K rogalu sa nepodarilo vrátiť, skús to znova.'); Object.assign(L.T, d.T, { x, z, y: d.let ? d.y - net.raw.h0 : land.y(x, z) }); Object.assign(L, { let: d.let, vz: d.vz, vzlet: d.vzlet, km: d.km, tret: d.tret, cas: 10, tV: 0, ly: d.T.a }); h.look.yaw = d.T.a; Object.assign(this, { r: o.r, i: o.i, od: performance.now() - o.ubeh, hl: '', zle: new Set() });
+    } finally { this.ide = 0; }
   }
   get k() { return this.r && this.r.kroky[this.i]; }
   /** kam ukazuje šípka */

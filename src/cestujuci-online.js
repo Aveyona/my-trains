@@ -111,7 +111,7 @@ export class CestujuciOnline {
   naSmer(w) { const P = this.listok(); if (!P || P.zly) return false; const c = this.h.ciel(w); return !(P.pri && c && c.st !== P.st); }
   /** sprievodca hry prišiel k hráčovi (src/revizor.js, v jednotkách len ohlásením) */
   async kontrola() {
-    const w = this.h.peso().vo, { toast } = this.h; if (!this.on || !w) return; this.kT = 0; this.kD = 1e9; const dobre = (t) => setTimeout(() => toast('<b>Sprievodca:</b> ' + t), 1600);
+    const w = this.h.peso().vo, { toast } = this.h; if (!this.on || !w || this.h.hracSpr()) return; this.kT = 0; this.kD = 1e9; const dobre = (t) => setTimeout(() => toast('<b>Sprievodca:</b> ' + t), 1600);
     if (!this.trat()) return dobre('V tomto vlaku lístok netreba. Príjemnú cestu.'); if (this.plati(w)) return dobre('Ďakujem, lístok platí. Príjemnú cestu.'); if (this.pok === w.typ + w.id) return dobre('Doklad o pokute máte, v poriadku. Príjemnú cestu.');
     try { const r = await this.h.api({ akcia: 'cespokuta', k: (w.typ === 'hrac' ? 'h' : 'g') + w.id, mimo: this.listok() ? 1 : 0 }); if (r.listok) return dobre('Ďakujem, lístok platí. Príjemnú cestu.'); if (r.uz) { this.pok = w.typ + w.id; return dobre('Doklad o pokute máte, v poriadku.'); } this.pokuta(r, 'Sprievodca'); } catch { dobre('Terminál mi nefunguje. Lístok si, prosím, kúpte v telefóne.'); }
   }
@@ -122,7 +122,7 @@ export class CestujuciOnline {
   /** vráti true, keď práve vystúpil */
   vyhodKrok(p) { const V = this.vyh; if (!V) return false; if (p.vo !== V.w) { this.vyh = null; return false; } const c = this.h.ciel(V.w); if (Math.abs(p.rych()) > 0.05 || !(c && c.vStanici)) return false; this.vyh = null; p.vystup(); if (p.vo) return false; this.h.toast(`${V.kto} ťa vyhodil z vlaku ${this.h.esc(V.w.cislo)}, lebo si nemal lístok. Kúp si ho v telefóne a môžeš cestovať ďalej.`, 'bad', 10000); return true; }
   /** v jednotkách a poschodových vozňoch sprievodca uličkou nechodí, kontrola sa ohlási a o chvíľu príde */
-  obchadza(w, v) { const R = this.h.revizor(); if (Math.abs(v) < 3 || (R && R.W) || !this.trat()) return; const p = this.kT; this.kT += 0.4; if (this.kT < this.kD) return; if (p < this.kD) return void this.h.toast('<b>Sprievodca:</b> Dobrý deň, pripravte si lístky na kontrolu.' + (this.plati(w) ? '' : ' Lístok si ešte stihneš kúpiť v telefóne.')); if (this.kT > this.kD + 30) this.kontrola(); }
+  obchadza(w, v) { const R = this.h.revizor(); if (Math.abs(v) < 3 || this.h.hracSpr() || (R && R.W) || !this.trat()) return; const p = this.kT; this.kT += 0.4; if (this.kT < this.kD) return; if (p < this.kD) return void this.h.toast('<b>Sprievodca:</b> Dobrý deň, pripravte si lístky na kontrolu.' + (this.plati(w) ? '' : ' Lístok si ešte stihneš kúpiť v telefóne.')); if (this.kT > this.kD + 30) this.kontrola(); }
 
   // ---------------------------------------------------------------- vlak pri nástupišti
   /** najbližšie dvere vlaku id: { q = vozidlo, z, x, y = miesto dverí vo svete, d } alebo null */

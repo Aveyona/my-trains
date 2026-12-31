@@ -8,10 +8,10 @@ import { KABLE, HALY, hala, rozober, zapojenie } from './dynamitka-ulohy.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), nah = (L) => L[Math.random() * L.length | 0];
 const kde = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : d < 30 ? Math.max(0, Math.round(d)) + ' m' : Math.round(d / 10) * 10 + ' m');
-/** pevné miesta na koľajach: hrana, meter a smer jazdy, v ktorom platia */
+/** pevné miesta na koľajach: hrana, meter a smer jazdy, v ktorom platia; tiez = to isté miesto na súbežnej koľaji */
 const MIESTA = {
   dynvol: { e: 1312, s: 740, sm: 1, od: 700 }, dynkable: { e: 1379, s: 240, sm: 1, od: 1000 },
-  nmtstopa1: { e: 1312, s: 330, sm: -1, od: 900 }, nmtstopa2: { e: 1173, s: 330, sm: -1, od: 900 },
+  nmtstopa1: { e: 1411, s: 465, sm: 1, od: 900, tiez: { e: 1312, s: 330, sm: -1 } }, nmtstopa2: { e: 1173, s: 330, sm: -1, od: 900 },
   nmtkon1: { e: 1173, s: 520, sm: -1, od: 700 }, nmtkon2: { e: 1168, s: 200, sm: -1, od: 700 }, nmtkon3: { e: 1167, s: 380, sm: -1, od: 700 },
 };
 /** vôl: dĺžka cesty pred vlakom, krok v m/s, najmenší a najväčší odstup, ako dlho leží a koľkokrát sa smie uraziť */
@@ -25,7 +25,7 @@ export function pridajDynamitku(P) {
   const kP = P.kPrameni;
   P.kPrameni = function (k) {
     const M = MIESTA[k]; if (!M) return kP.call(this, k); const { net, trat } = this.h, c = net.edges[M.e] && trat.h.celo(1); if (!c || !c.l) return null;
-    for (const q of net.ahead(c.l, 1, 2600)) { const d = (M.s - q.from) * q.sign; if (q.e === M.e && q.sign === M.sm && d >= 0 && d <= q.len + 0.01) return { e: M.e, s: M.s, sm: q.sign, d: q.d0 + d, od: M.od }; } return null;
+    for (const q of net.ahead(c.l, 1, 2600)) for (const m of [M, M.tiez]) { if (!m || q.e !== m.e || q.sign !== m.sm) continue; const d = (m.s - q.from) * q.sign; if (d >= 0 && d <= q.len + 0.01) return { e: m.e, s: m.s, sm: m.sm, d: q.d0 + d, od: M.od }; } return null;
   };
   const miesto = (P0, k, x) => { const L = P0.kPrameni(k), v = Math.abs(P0.h.S.v); if (!L || L.d < v * v / 0.9 + 25) return null; const { net } = P0.h; return { ...L, a: net.at(L.e, L.s, {}), y: net.y(L.e, L.s), ...x(L) }; };
   /** otázka s jednou správnou odpoveďou; s.q = [otázka, správna odpoveď] číta aj skúška v tools/skusky/karci-jazda.mjs */
@@ -103,6 +103,7 @@ export function pridajDynamitku(P) {
     if (j !== h) { this.h.snd.beep(300, 0.2); if (++s.chyb >= 4) this.hotovo(false, 'Štítky sú pomiešané. Majster ich ráno prelepí a závod bude svietiť až zajtra.'); return false; } s.kolo++; this.h.snd.beep(990, 0.12); if (s.kolo >= 3) this.hotovo(true, 'Všetky tri haly svietia. Robotníci vyšli na dvor a tlieskajú, prvé žiarovky v kraji sú na svete.'); return true;
   };
   P.k_dynkable = function (s, dt, v, d) {
+    const k1 = d - (HALY_S[2] - HALY_S[0]); if (k1 > 40) { s.nav = k1 < 330 ? { lim: LIM_KAB } : undefined; s.txt = `Prvá hala je o ${kde(k1)}. Pomedzi haly choď najviac ${LIM_KAB} km/h.`; return; } /* cestou k halám platí bežná rýchlosť, 300 m pred nimi treba začať brzdiť */
     if (!KABLE.meno && s.kolo < 3 && (s.sam = (s.sam || 0) + dt) > 8) { s.sam = 0; KABLE.n = zapojenie(s.kolo + 1, s.kolo); if (s.cakSam) { s.cakSam = 0; this.hlasHalu(this.svieti(s)); return; } s.cakSam = 1; } /* druhý hráč odišiel, káble dokončí hra */
     const j = this.svieti(s); if (s.sv) s.sv.forEach((g, i) => { g.visible = i === j; }); if (s.kolo < 3 && this.rychlo(s, dt, LIM_KAB, 'Pomedzi haly si preletel a nevidel si nič. Káble ostali bez štítkov.')) return; s.pod = s.kolo / 3;
     const kon = d < -70; s.nav = kon ? { stoj: j < 0 ? 'Zastav a počkaj, kým druhý hráč pripojí ďalší kábel.' : 'Stoj a pozri sa okolo vlaku, ktorá hala svieti.' } : { lim: LIM_KAB }; s.txt = j < 0 ? `Pripojené a overené: ${s.kolo} z 3. Počkaj, kým druhý hráč pripojí ďalší kábel.` : `Niektorá hala svieti. Pozri sa okolo vlaku, choď najviac ${LIM_KAB} km/h a názov ohlás v paneli.`;

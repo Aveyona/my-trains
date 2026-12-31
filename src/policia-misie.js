@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { suma } from './misie.js';
 import { Clen } from './clen.js';
 import { VOZ } from './policia.js';
+import { autoUloz } from './pokracovanie.js';
 
 const pauza = (ms) => new Promise((r) => setTimeout(r, ms)), NASKOK = 420, UTEK = 45; // m a m/s: dodávka na úteku
 const CIV = [{ hore: 0x2f5d8a, dole: 0x33343a, ciapka: 0, uniforma: 0 }, { hore: 0x8a3b2f, dole: 0x2a2c30, ciapka: 0, uniforma: 0 }];
@@ -24,12 +25,21 @@ export class PoliciaMisie {
       this.r = r; h.snd.radio(0.7); h.toast(`<b>${h.esc(r.n)}.</b> ${h.esc(r.kroky[0].t)}`, '', 8000); this.zacniKrok();
     } catch (e) { h.toast(h.esc(e.message || 'Misia sa nezačala.'), 'bad'); } finally { this.ide = 0; }
   }
+  // ---- pokračovanie po obnovení stránky (src/pokracovanie.js); krok, čas a nárazy pozná aj server
+  get nazovMisie() { const u = this.h.pokr(); return (u && u.d.n) || 'policajta'; }
+  ulozStav() { const { r, J } = this; if (!r) return this.ide ? undefined : null; return { z: r.od, d: { n: r.n, i: this.i, nar: Math.max(this.nar, J ? J.narazy : 0), auto: J ? autoUloz(this.h.net, J.T) : 0, voz: this.voz, dv: this.van ? Math.round(this.dv) : 0, ch: this.chyteny ? 1 : 0 } }; }
+  async pokracuj(d, o) {
+    const { h } = this, r = o.r, s = this.st(r.st); this.ide = 1; try {
+      Object.assign(this, { i: o.i, nar: d.nar, voz: d.voz, krok0: performance.now() }); if (r.zac === 'vlak') await this.doVlaku(r); else { await h.cestStart(s, 0); if (d.auto) { await this.auto(r, d.auto, o.i); this.J.narazy = d.nar; } } this.od = performance.now() - o.ubeh; this.r = r;
+      if (d.dv && d.i === o.i) { this.naskok = d.dv; this.chytPo = d.ch; } this.zacniKrok();
+    } finally { this.ide = 0; }
+  }
   zrus(t = 'Misia je zrušená. Začať ju môžeš znova.') { if (!this.r) return; this.uprac(); this.h.api({ akcia: 'mzrus' }).catch(() => {}); this.h.toast(t); }
   uprac() { this.r = null; this.J = null; this.van = null; this.O = null; this.bod = null; this.zmizni(); this.h.volby.ukaz('polm', null); }
   zmizni() { if (this.fig) { this.h.scene.remove(this.fig.g); this.fig = null; } if (this.kruh) this.kruh.visible = false; }
   /** nasadne do policajného auta pri stanici s; cieľ dá prvý krok, ktorý ho má */
   async auto(r, s, i = 0) {
-    const { h } = this, k = r.kroky[i]; this.J = await h.sofer.misia({ od: s, voz: { ...VOZ }, ciel: [...k.p, k.n], okruh: 60, text: () => this.text(), prichod: () => this.prisiel(), koniec: (d) => this.vystupil(d) });
+    const { h } = this, k = r.kroky.slice(0, i + 1).reverse().find((q) => q.p) || r.kroky.find((q) => q.p); this.J = await h.sofer.misia({ od: s, voz: { ...VOZ }, ciel: [...k.p, k.n], okruh: 60, text: () => this.text(), prichod: () => this.prisiel(), koniec: (d) => this.vystupil(d) });
   }
   /** hráč vystúpil z policajného auta alebo mal zrážku */
   vystupil(d) { this.J = null; const k = this.k; if (!this.r || (k && !k.p)) return; if (d === 'zrazka') return this.zrus('Policajné auto je po zrážke na odťah. Misiu môžeš začať znova.'); this.van = null; this.zrus('Vystúpil si z policajného auta, misia sa skončila. Začať ju môžeš znova.'); }
@@ -64,7 +74,7 @@ export class PoliciaMisie {
   }
 
   // ---------------------------------------------------------------- naháňačka
-  pustiDodavku(L) { const J = this.J; if (!J || !J.G || !L || !this.k || this.k.typ !== 'stihaj') { if (this.k && this.k.typ === 'stihaj') this.utek = 2; return; } this.utek = 0; const b = J.bod(J.G.P, Math.min(L, NASKOK)); this.van = { k: 2, c: 0xf4f4f0, P: J.G.P, L, s: Math.min(L, NASKOK), v: 12, x: b.x, z: b.z, a: Math.atan2(-b.tx, -b.tz), p: 0, r: 0, ro: 0, y: undefined }; this.zac = J.xz(this.r.kroky[this.i - 1].p); /* server chce aspoň 2,5 km od priecestia */ this.dv = NASKOK; this.pri = 0; this.h.snd.radio(0.7); }
+  pustiDodavku(L) { const J = this.J; if (!J || !J.G || !L || !this.k || this.k.typ !== 'stihaj') { if (this.k && this.k.typ === 'stihaj') this.utek = 2; return; } this.utek = 0; const n0 = Math.min(L, this.naskok ?? NASKOK), b = J.bod(J.G.P, n0); this.naskok = undefined; if (this.chytPo) { this.chyteny = 1; this.chytPo = 0; } this.van = { k: 2, c: 0xf4f4f0, P: J.G.P, L, s: n0, v: 12, x: b.x, z: b.z, a: Math.atan2(-b.tx, -b.tz), p: 0, r: 0, ro: 0, y: undefined }; this.zac = J.xz(this.r.kroky[this.i - 1].p); /* server chce aspoň 2,5 km od priecestia */ this.dv = n0; this.pri = 0; this.h.snd.radio(0.7); }
   dodavka(dt) {
     const v = this.van, J = this.J, T = J.T, { sofer } = this.h; this.dv = Math.hypot(v.x - T.x, v.z - T.z); const b1 = J.bod(v.P, Math.min(v.L, v.s + 60)), b0 = J.bod(v.P, v.s), zak = Math.abs(Math.atan2(Math.sin(Math.atan2(b1.tx, b1.tz) - Math.atan2(b0.tx, b0.tz)), Math.cos(Math.atan2(b1.tx, b1.tz) - Math.atan2(b0.tx, b0.tz)))), chce = this.chyteny || v.s >= v.L - 5 ? 0 : (this.dv > 1500 ? 16 : UTEK) * (zak > 0.8 ? 0.28 : zak > 0.3 ? 0.55 : 1); /* keď je hráč ďaleko, dodávka uviazne v premávke */
     v.v += Math.max(-9 * dt, Math.min(4 * dt, chce - v.v)); v.s = Math.min(v.L, v.s + v.v * dt); const b = J.bod(v.P, v.s), X = b.x - b.tz * 2, Z = b.z + b.tx * 2, j = 1 - Math.exp(-dt * 6); v.x += b.tx * v.v * dt; v.z += b.tz * v.v * dt; v.x += (X - v.x) * j; v.z += (Z - v.z) * j; const a = Math.atan2(-b.tx, -b.tz); v.a += Math.atan2(Math.sin(a - v.a), Math.cos(a - v.a)) * Math.min(1, dt * 5); v.ro += v.v * dt; v.brz = chce < v.v - 1;
@@ -81,7 +91,7 @@ export class PoliciaMisie {
   pesi(k) {
     const { h } = this, p = h.peso(); if (!p.on || p.vo || p.auto) return; if (!this.bod) { this.bod = this.miesto(k.u); if (!this.bod) return h.volby.ukaz('polm', null); this.postav(this.bod); }
     const d = Math.hypot(p.x - this.bod.x, p.z - this.bod.z), E = { t: 'Zrušiť misiu', f: () => this.zrus() }; if (this.O || this.ide) return; if (d < 5 && performance.now() > (this.znova || 0)) return this.otazka();
-    const u = Math.atan2(-(this.bod.x - p.x), -(this.bod.z - p.z)) - h.look.yaw, s = Math.atan2(Math.sin(u), Math.cos(u)), kam = Math.abs(s) < 0.5 ? 'rovno pred tebou' : Math.abs(s) > 2.5 ? 'za tebou' : s > 0 ? 'vľavo' : 'vpravo'; h.volby.ukaz('polm', { nadpis: h.esc(this.r.n), pod: `${this.i + 1} z ${this.r.kroky.length}`, text: `<b>Teraz:</b> ${h.esc(this.text())} Je to ${Math.round(d)} m, ${kam}.`, volby: [E] });
+    if (this.kruh) this.kruh.visible = d < 15; /* kruh pomôže až zblízka, svedka si hráč nájde sám */ const u = Math.atan2(-(this.bod.x - p.x), -(this.bod.z - p.z)) - h.look.yaw, s = Math.atan2(Math.sin(u), Math.cos(u)), kam = Math.abs(s) < 0.5 ? 'rovno pred tebou' : Math.abs(s) > 2.5 ? 'za tebou' : s > 0 ? 'vľavo' : 'vpravo'; h.volby.ukaz('polm', { nadpis: h.esc(this.r.n), pod: `${this.i + 1} z ${this.r.kroky.length}`, text: `<b>Teraz:</b> ${h.esc(this.text())} Je to ${d < 15 ? 'hneď' : d < 60 ? 'kúsok' : 'ďalej'} ${kam}.`, volby: [E] });
   }
   /** svedok a svetelný kruh na mieste, kam má hráč prísť */
   postav(b) {

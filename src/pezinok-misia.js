@@ -48,7 +48,7 @@ export class IhlaMisia {
       return E(`Pri ${b.i + 1}. vozni sa strelka stáča <b>${citanie(s)}</b>.${kc > 0 ? ` Štiepky rozhrabávaš ešte ${Math.ceil(kc)} s.` : ''}${this.zapisnik()}${K}`, V);
     }
     this.chodi += d; const c = n || b, u = Math.atan2(-(c.x - P.x), -(c.z - P.z)) - this.h.look.yaw, a = Math.atan2(Math.sin(u), Math.cos(u)), kam = Math.abs(a) < 0.5 ? 'pred tebou' : Math.abs(a) > 2.5 ? 'za tebou' : a > 0 ? 'vľavo' : 'vpravo';
-    E(`${n ? 'Ďalšie miesto na meranie' : 'Všetko je zmerané. Najbližší vozeň'} je ${Math.max(1, Math.round(n ? r : l))} m ${kam}.${this.zapisnik()}${K}`, this.chodi > POMOC || !n ? [{ t: 'Presunúť ma tam', f: () => this.presun(c, 0) }] : []);
+    E(`${n ? 'Ďalšie miesto na meranie' : 'Všetko je zmerané. Najbližší vozeň'} je ${(n ? r : l) < 8 ? 'hneď' : (n ? r : l) < 25 ? 'kúsok' : 'ďalej'} ${kam}.${this.zapisnik()}${K}`, this.chodi > POMOC || !n ? [{ t: 'Presunúť ma tam', f: () => this.presun(c, 0) }] : []);
   }
   hladaj(i) {
     if (this.f !== 'hladaj' || this.zakaz > this.T) return; const { snd, toast, radio } = this.h; this.t = 1;

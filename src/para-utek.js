@@ -2,6 +2,7 @@
 // Dva smery polícia zatvorila, tretí je voľný. Misia nie je v jazde online, výhybky sa preto prestavia len v hre tohto hráča a vlakom ostatných sa cesta nemení.
 import * as THREE from 'three';
 import { Stojan } from './drezina-utek.js';
+import { miesto, svetom } from './pokracovanie.js';
 
 /** smery z Prievidze: e = koľaj trate, d = ktorým smerom sa z Prievidze odchádza, stop = kde na nej stojí hliadka, hotovo = kde je rušeň zachránený (metre od začiatku koľaje) */
 export const SMERY = [{ n: 'Nitrianske Pravno', e: 9573, d: 1, stop: 520, hotovo: 640 }, { n: 'Handlová', e: 9521, d: -1, stop: 400, hotovo: 430 }, { n: 'Chynorany', e: 9524, d: -1, stop: 440, hotovo: 470 }];
@@ -24,14 +25,21 @@ function naKolaji(net, e, x, z) { const E = net.edges[e]; let m = [0, 1e9]; if (
 
 export class ParaUtek {
   /** m = ParaMisia, volny = voľný smer (index do SMERY), inak náhodný; v náročnej je vždy treba cúvať cez stanicu */
-  constructor(m, obt, volny) {
+  constructor(m, obt, volny, znova) {
     const h = (this.h = m.h), { net, scene, ces } = h; this.k = OBT_PARA[obt] || OBT_PARA.normalna; this.volny = volny ?? (obt === 'narocna' ? 1 + (Math.random() * 2 | 0) : Math.random() * 3 | 0); this.st = 0; this.t = this.k.naskok; this.u = 0; this.v = 0; this.stopa = []; this.dl = 0; this.poz = this.najdi(Z_DEPA); this.navrat = 0;
     this.V = VYHYBKY.map((q) => ({ ...q, st: 0 })); this.V[2].st = this.volny === 1 ? 1 : 0; this.V.forEach((q) => this.postav(q, q.st)); for (const [k, e] of SAMY) this.nastav(k, e);
     for (const q of this.V) { const e = q.k >> 1, E = net.edges[e], bod = (b) => { const s = q.k & 1 ? E.len - 3 : 3, p = net.at(e, s, {}), d = q.k & 1 ? 1 : -1, sx = p.tx * d, sz = p.tz * d; return [p.x - sz * b, p.z + sx * b, net.y(e, s), Math.atan2(-sx, -sz)]; }, vol = (b) => { const [x, z] = bod(b); return net.edges.reduce((m, F, i) => (F && F.x && i !== e && Math.abs(F.x[0] - x) < 900 && Math.abs(F.z[0] - z) < 900 ? Math.min(m, naKolaji(net, i, x, z)[1]) : m), 1e9); }, b = [2.6, -2.6].sort((a, c) => vol(c) - vol(a))[0]; q.stoj = new Stojan(scene, { uzol: 1, bod: () => bod(b) }, (x, z, y) => ces.zem(x, z, y), q.v.map((w) => w[1])); }
     // hliadky na zatvorených smeroch: auto nevidno, len dva modré majáky pri koľaji
     this.H = SMERY.map((S, i) => { if (i === this.volny) return null; const E = net.edges[S.e]; if (!E || !E.x) return null; const s = S.d > 0 ? S.stop : E.len - S.stop, p = net.at(S.e, s, {}), y = net.y(S.e, s), g = new THREE.Group(); for (const b of [-1, 1]) { const m0 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0x2a5cff, fog: false })), hal = new THREE.Sprite(new THREE.SpriteMaterial({ map: ziara(), color: 0x3a6cff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); m0.position.set(p.x - p.tz * b * 2.4, y + 1.7, p.z + p.tx * b * 2.4); hal.position.copy(m0.position); hal.scale.setScalar(9); const tyc = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), new THREE.MeshLambertMaterial({ color: 0x30343a })); tyc.position.set(m0.position.x, y + 0.8, m0.position.z); g.add(m0, hal, tyc); } scene.add(g); return { i, x: p.x, z: p.z, g }; });
-    const Z = SMERY.filter((_, i) => i !== this.volny).map((q) => q.n); h.snd.beep(520, 0.15); h.radio('Rušňovodič Karol', `Zistili, že Šľachtičná je preč! Počúvam ich na vysielačke: jedna hliadka čaká na trati smerom na ${Z[0]}, druhá na ${Z[1]}. Výhybky nechali prehodené proti tebe a vozík si už chystajú. Prehoď si ich a uteč.`);
+    if (znova) return; const Z = SMERY.filter((_, i) => i !== this.volny).map((q) => q.n); h.snd.beep(520, 0.15); h.radio('Rušňovodič Karol', `Zistili, že Šľachtičná je preč! Počúvam ich na vysielačke: jedna hliadka čaká na trati smerom na ${Z[0]}, druhá na ${Z[1]}. Výhybky nechali prehodené proti tebe a vozík si už chystajú. Prehoď si ich a uteč.`);
   }
+  /** stav úteku na pokračovanie po obnovení stránky; zo stopy rušňa stačí kus od vozíka ďalej */
+  uloz() { const { net } = this.h, c = (x) => Math.round(x * 100) / 100, L = this.stopa.slice(Math.max(0, (this.iV || 0) - 12)); return { volny: this.volny, st: this.st, t: c(this.t), u: c(this.u), v: c(this.v), dl: c(this.dl), s: L.map((q) => [c(q.u), q.e, c(q.s), q.d, ...miesto(net, q.x, q.z)]), V: this.V.map((q) => q.st), H: this.H.map((H) => (H && H.videl ? 1 : 0)) }; }
+  obnov(d) {
+    const { net } = this.h; Object.assign(this, { st: d.st, t: d.t, u: d.u, v: d.v, dl: d.dl, iV: 0 }); this.stopa = d.s.filter((q) => net.edges[q[1]]).map(([u, e, s, k, a, b]) => { const [x, z] = svetom(net, [a, b]); return { u, e, s, d: k, x, z }; });
+    this.V.forEach((q, i) => this.postav(q, d.V[i])); this.H.forEach((H, i) => { if (H) H.videl = d.H[i]; }); this.sleduj();
+  }
+
   // ---------------------------------------------------------------- koľaje
   /** kde je stred rušňa: { e, s } na najbližšej z koľají L, alebo null */
   najdi(L) { const { loko, net } = this.h; let n = null; for (const e of L) { const [s, m] = naKolaji(net, e, loko.x, loko.z); if (!n || m < n.m) n = { e, s, m }; } return n && n.m < 6 ? n : null; }

@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_VEZIE_MS = 25000;
+const MYTN_VEZIE_SPR = array( 'sprievodca', 'tunelar', 'usporiadatel', 'agent' ); // práce, v ktorých hráč kontroluje lístky, rovnaký zoznam je v src/jeden-sprievodca.js
 const MYTN_VEZIE_BLIZKO = 60; // na koľko metrov sa vonku počujú
 
 /** Kde chodí pomocník v spoločnej misii (src/domino-poloha.js): array( 0 sedí | 1 vo vlaku | 2 vonku, x, z v súradniciach vlaku, natočenie, práca, náklad alebo číslo vozňa ), alebo null. */
@@ -44,7 +45,7 @@ function mytn_vezie_zapis( $uid, $v, $now ) {
 	}
 	$h = mytn_vezie_hr( $v['hr'] ?? null );
 	$p = 6 === count( $m ) ? mytn_pesi_clean( array( 20, 48, $m[5], 1, $k, $m[0], $m[1], $m[2], $m[3], $m[4] ) ) : null;
-	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) + ( null === $h ? array() : array( 'hr' => $h ) ) ) );
+	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'kon' => in_array( $v['rola'] ?? '', MYTN_VEZIE_SPR, true ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) + ( null === $h ? array() : array( 'hr' => $h ) ) ) );
 }
 
 /** Všetci, čo sa práve vezú: uid => array( k, spr, pes, cas ). */
@@ -71,6 +72,17 @@ function mytn_vezie_zoznam( $uid, $now ) {
 		}
 	}
 	return $o;
+}
+
+/** Vlaky, v ktorých sprievodcu robí hráč (aj ten, čo sa ostatným neukazuje); sprievodca hry v nich nie je. */
+function mytn_vezie_sprievodcovia( $now ) {
+	$o = array();
+	foreach ( mytn_vezie_vsetci( $now ) as $d ) {
+		if ( ! empty( $d['kon'] ) || ! empty( $d['spr'] ) ) {
+			$o[ $d['k'] ] = 1;
+		}
+	}
+	return array_keys( $o );
 }
 
 /** Kde hráč je: array( vlak, diel ), diel -1 = vedie vlak; array( 'n', -1, dĺžka, šírka ) = pešo vonku; null = nevie sa. $V = mytn_vezie_vsetci(). */
