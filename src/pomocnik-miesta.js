@@ -7,6 +7,7 @@ const K0 = M(0, -0.8), K1 = M(0, 0.8), V1 = M(1), V2 = M(2), V3 = M(3), L1 = M(1
 /** jedno miesto pre celú úlohu, zoznam miest podľa krokov, 'vlak' alebo 'vozne' = každý krok pri ďalšom kolese vlaku */
 export const MIESTO = {
   xmik53: [K0, K0, K1, K1], xmik54: SPOJ, xmik55: SPOJ, xmik62: L1, xmik63: L1, xmik65: L1, xzvo53: [K0, K1, K1], xzvo55: K1, xcad41: K0, xcad43: K0, xcad44: K0, xcie51: 'vozne', xcie52: SPOJ, xcie54: POSL,
+  xmen21: 'vozne', xmen22: 'vozne', xmen23: V1, xmen24: V1, xmen31: I(1), xmen32: V2, xmen33: SPOJ, xmen41: 'vozne', xmen42: 'vozne',
   xhut11: 'vozne', xhut12: 'vozne', xhut13: [V1, V2, V2], xhut14: V2, xhut21: V2, xhut22: 'vozne', xhut23: V2, xhut31: 'vozne', xhut32: 'vozne', xhut33: V1, xhut41: 'vozne', xhut42: 'vozne', xhut43: V1, xhut44: V1, xhut51: 'vozne', xhut52: 'vozne', xhut53: POSL, xhut54: 'vozne',
   xmon11: 'vozne', xmon12: POSL, xmon13: V1, xmon21: V2, xmon22: 'vozne', xmon23: V2, xmon31: 'vozne', xmon32: 'vozne', xmon33: V1,
   xpil11: 'vozne', xpil12: 'vozne', xpil13: 'vozne', xpil21: 'vozne', xpil22: V1, xpil23: V2,

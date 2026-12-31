@@ -10,14 +10,14 @@ const TVAR = 'M' + OBRYS.map(([a, b]) => `${X(a).toFixed(1)} ${Y(b).toFixed(1)}`
 const kedy = (t) => new Date(t * 1000).toLocaleString('sk', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /** čo vlaky do podniku vozia a čo z neho odvážajú */
-export const tovar = (p) => [p.dnu.length && 'dováža sa ' + p.dnu.join(', '), p.von.length && 'odváža sa ' + p.von.join(', ')].filter(Boolean).join('; ').replace(/^./, (z) => z.toUpperCase());
+export const tovar = (p) => p.el ? 'Zarába za vlaky s elektrickým rušňom' : [p.dnu.length && 'dováža sa ' + p.dnu.join(', '), p.von.length && 'odváža sa ' + p.von.join(', ')].filter(Boolean).join('; ').replace(/^./, (z) => z.toUpperCase());
 
 export class Sypky {
   /** h ako v podiely.js; adresa(k) = adresa rozhrania, chod(karta, miesto) prejde na mapu; zmena() = tabule v krajine sa majú načítať znova */
   constructor(h) { this.h = h; this.st = ''; }
   async otvor(B) {
     this.B = B; B.innerHTML = '<p>Načítavam silá…</p>';
-    try { this.N = {}; const ine = async (k, p) => { try { return (this.N[k] = await this.h.posli(this.h.adresa(k), { akcia: 'stav' }))[p] || []; } catch { return null; } }; /* výpadok fariem alebo baní silá nezastaví */ [this.R, this.F, this.Z, this.I, this.L, this.K, this.T, this.W] = await Promise.all([this.h.posli(this.h.url, { akcia: 'stav' }), ine('farmy', 'farmy'), ine('bane', 'bane'), ine('priemysel', 'p'), ine('kupele', 'p'), ine('letiska', 'p'), ine('stadiony', 'p'), ine('kupaliska', 'p')]); if (this.B === B) this.kresli(); } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
+    try { this.N = {}; const ine = async (k, p) => { try { return (this.N[k] = await this.h.posli(this.h.adresa(k), { akcia: 'stav' }))[p] || []; } catch { return null; } }; /* výpadok fariem alebo baní silá nezastaví */ [this.R, this.F, this.Z, this.I, this.K, this.L, this.T, this.W] = await Promise.all([this.h.posli(this.h.url, { akcia: 'stav' }), ine('farmy', 'farmy'), ine('bane', 'bane'), ine('priemysel', 'p'), ine('kupele', 'p'), ine('letiska', 'p'), ine('stadiony', 'p'), ine('kupaliska', 'p')]); if (this.B === B) this.kresli(); } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   moje(st) { return this.R.ja.find((j) => j.st === st); }
   teraz() {
