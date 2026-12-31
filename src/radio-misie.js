@@ -22,6 +22,7 @@ import { pridajStrojarne } from './strojarne.js';
 import { pridajPrekladisko } from './prekladisko.js';
 import { pridajLieh } from './liehovar.js';
 import { pridajPuchov } from './puchov.js';
+import { pridajTurany } from './turany.js';
 
 export const LIM = { meranie: 10, burka: 40, pes: 40, foto: 40, klud: 60 }, BURKA_M = 1500, ODPOVED_S = 15, OTAZKA_S = 30, KLUD_M = 800, STRETNE_S = 900, CAKA_S = 600;
 /** misia Šetri prúdom: najvyšší stupeň ťahu, o koľko metrov sa začne rátať, dĺžka úseku a koľko sekúnd meniareň znesie viac */
@@ -209,5 +210,5 @@ export class RadioMisie {
   }
 }
 pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype);
-pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype);
+pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype); pridajTurany(RadioMisie.prototype);
 pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype); pridajLieh(RadioMisie.prototype);

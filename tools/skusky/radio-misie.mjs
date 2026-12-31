@@ -33,6 +33,9 @@ await skus('pes', 'bez trúbenia', () => __jazda('pes', (s) => (s.d > 500 ? 25 :
 await skus('meranie', 'krokom cez váhu', () => __jazda('meranie', (s) => (s.d > 300 ? 25 : 2.6)), 'ok');
 await skus('meranie', 'príliš rýchlo', () => __jazda('meranie', 25), 'zle');
 await skus('setrit', 'ťah do 6. stupňa', () => __jazda('setrit', 20, () => { MYTN.S.tract = 0.72; }), 'ok');
+await skus('turteplo', 'najviac 45 km/h', () => __jazda('turteplo', 12.5), 'ok');
+await skus('turteplo', 'príde rýchlo a spomalí', () => __jazda('turteplo', (s) => ((s.cas || 0) < 30 ? 27 : 12.5)), 'ok');
+await skus('turteplo', '80 km/h', () => __jazda('turteplo', 22), 'zle');
 await skus('setrit', 'plný ťah', () => __jazda('setrit', 20, () => { MYTN.S.tract = 1; }), 'zle');
 await skus('nosnik', '38 km/h', () => __jazda('nosnik', 10.5), 'ok');
 await skus('nosnik', 'príliš rýchlo', () => __jazda('nosnik', 25), 'zle');
