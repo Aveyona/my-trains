@@ -17,7 +17,7 @@ export class Sypky {
   constructor(h) { this.h = h; this.st = ''; }
   async otvor(B) {
     this.B = B; B.innerHTML = '<p>Načítavam silá…</p>';
-    try { this.N = {}; const ine = async (k, p) => { try { return (this.N[k] = await this.h.posli(this.h.adresa(k), { akcia: 'stav' }))[p] || []; } catch { return null; } }; /* výpadok fariem alebo baní silá nezastaví */ [this.R, this.F, this.Z, this.I, this.L, this.K, this.T, this.W] = await Promise.all([this.h.posli(this.h.url, { akcia: 'stav' }), ine('farmy', 'farmy'), ine('bane', 'bane'), ine('priemysel', 'p'), ine('kupele', 'p'), ine('letiska', 'p'), ine('stadiony', 'p'), ine('kupaliska', 'p')]); if (this.B === B) this.kresli(); } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
+    try { this.N = {}; const ine = async (k, p) => { try { return (this.N[k] = await this.h.posli(this.h.adresa(k), { akcia: 'stav' }))[p] || []; } catch { return null; } }; /* výpadok fariem alebo baní silá nezastaví */ [this.R, this.F, this.Z, this.I, this.K, this.L, this.T, this.W] = await Promise.all([this.h.posli(this.h.url, { akcia: 'stav' }), ine('farmy', 'farmy'), ine('bane', 'bane'), ine('priemysel', 'p'), ine('kupele', 'p'), ine('letiska', 'p'), ine('stadiony', 'p'), ine('kupaliska', 'p')]); if (this.B === B) this.kresli(); } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   moje(st) { return this.R.ja.find((j) => j.st === st); }
   teraz() {
