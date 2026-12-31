@@ -76,6 +76,7 @@ function mytn_hrac_cfg() {
 		'garaz'    => mytn_garaz_stav( get_current_user_id() ),
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'zamknute' => mytn_zamknute( get_current_user_id() ),
+		'autazam'  => function_exists( 'mytn_autozam' ) ? mytn_autozam( get_current_user_id() ) : array(),
 		'pokuta'   => mytn_rv_nast()['ceur'], // jazda bez lístka, includes/cestujuci.php
 		'zmena'    => mytn_zmena_stav( get_current_user_id() ),
 		'zmenaPr'  => mytn_zmena_pr(),
