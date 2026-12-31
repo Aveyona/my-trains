@@ -51,7 +51,7 @@ export class HracPomocnik {
   /** má kláves E spraviť niečo tu? (aj keď sa hráč pozerá na vlak zvonku) */
   get chce() { return this.zap && !this.h.kanon() && (this.von || this.akcia || this.ine) ? 1 : 0; }
   /** vedľajšia práca pre kláves E (lístok, výhybka), keď hráč nemá úlohu misie; f = null ju zruší */
-  ponuka(kto, f) { if (f) this.ine = { kto, f }; else if (this.ine && this.ine.kto === kto) this.ine = null; }
+  ponuka(kto, f, drz) { const P = (this.pon ||= {}); if (f || drz) P[kto] = f; else delete P[kto]; const k = 'pomoc' in P ? 'pomoc' : Object.keys(P)[0]; this.ine = k && P[k] ? { kto: k, f: P[k] } : null; } // drz = práca pri vlaku už beží, E dovtedy nerobí nič iné
   get dnu() { const { S } = this.h; return !this.von && S.view === 0 && S.sit < 0; }
 
   // ---------------------------------------------------------------- začiatok a koniec
@@ -59,7 +59,7 @@ export class HracPomocnik {
     const { S, touch, klaves, toast, app } = this.h; this.zap = 1; this.von = 0; this.praca = null; this.rola = d.rola; if (this.o) { this.o.c.g.removeFromParent(); this.o.d.removeFromParent(); this.o = null; } this.naPalube(); app.dataset.view = S.view;
     toast(`Ideš vo vlaku ako <b>${POSTAVY[d.rola][0]}</b> a ovládaš vlastnú postavu. ${touch ? 'Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš a prácu urobíš tlačidlom v paneli.' : `<b>W A S D</b> chodíš, myšou sa rozhliadaš, <b>${klaves()}</b> vystúpiš, nastúpiš a urobíš prácu.`} Kam ísť, ukáže žltá šípka.`);
   }
-  skonci() { if (!this.zap) return; const { S, app } = this.h; if (this.von) { this.von = 0; S.view = 1; } this.zap = 0; this.praca = null; this.akcia = this.ine = null; this.daleko = 0; S.hr = null; app.classList.remove('mt-postava'); if (this.S3) this.S3.visible = false; if (this.o) { this.o.c.g.visible = false; this.o.d.removeFromParent(); } this.h.zmena(); }
+  skonci() { if (!this.zap) return; const { S, app } = this.h; if (this.von) { this.von = 0; S.view = 1; } this.zap = 0; this.praca = null; this.akcia = this.ine = null; this.pon = {}; this.daleko = 0; S.hr = null; app.classList.remove('mt-postava'); if (this.S3) this.S3.visible = false; if (this.o) { this.o.c.g.visible = false; this.o.d.removeFromParent(); } this.h.zmena(); }
   /** hráč je vo vlaku: v osobnom medzi ľuďmi, v nákladnom stojí v rušni */
   naPalube() {
     const { S, app, look } = this.h, V = this.vlak; this.von = 0; if (S.view === 0 && S.sit < 0) { this.a = look.yaw; return; } S.view = 0; app.dataset.view = 0; S.ws = null; S.lezi = null; app.classList.add('mt-walk'); look.pitch = 0;
@@ -87,8 +87,15 @@ export class HracPomocnik {
   ciel(key, i, n, popis = '') {
     const V = this.vlak, spec = this.h.spec(), m = miestoKroku(key, i, n, V.voz.length, V.osob), o = { poza: pozaPrace(popis), t: 1.2, dnu: 0 };
     if (m.typ === 'tunel') { const q = this.h.tunel(+key.slice(-1) - 1); if (q && this.najblizsie(q.G.position.x, q.G.position.z) < DALEKO - 10) { q.G.updateMatrixWorld(true); const p = q.G.localToWorld(v.set(q.sd * 2.15, 0, m.w)); return { ...o, w: [p.x, p.z], k: [q.G.position.x, q.G.position.z], mimo: 1 }; } return { ...o, ...this.bok(0, -0.5 + m.w / 14) }; }
+    if (m.typ === 'koniec') { const c = V.voz.length, G = this.G(c), z = this.L(c) + 1.1, p = G.localToWorld(v.set(m.x, 0, z)), k = G.localToWorld(new THREE.Vector3(m.x, 0, z - 2)); return { ...o, w: [p.x, p.z], k: [k.x, k.z] }; }
+    if (m.typ === 'dvere') { const G = this.G(m.car), z = this.dvere(m.car, 0), p = G.localToWorld(v.set(this.strana() * 2.4, 0, z)), x = p.x, Z = p.z, k = G.localToWorld(v.set(0, 0, z)); return { ...o, w: [x, Z], k: [k.x, k.z], car: m.car, z }; }
     if (m.typ === 'celo') { const G = this.G(0), p = G.localToWorld(v.set(0.5, 0, (this.h.S.flip > 0 ? -1 : 1) * (this.L(0) + 1.7))), k = G.localToWorld(new THREE.Vector3(0.5, 0, (this.h.S.flip > 0 ? -1 : 1) * (this.L(0) + 9))); return { ...o, w: [p.x, p.z], k: [k.x, k.z], poza: 'hlada' }; }
     if (m.dnu && (m.car || spec.osob)) return { ...o, dnu: 1, car: m.car, z: m.u * (m.car ? V.pred(m.car) - 0.6 : this.L(0) - 5), poza: o.poza === 'klaci' ? 'praca' : o.poza }; return { ...o, ...this.bok(m.car, m.u) };
+  }
+  /** miesto v kabíne rušňa: s = 1 ľavé okno, −1 pravé okno, 0 pri pulte s pohľadom dopredu; null = kabína na to nemá miesto */
+  kabina(s, popis = '') {
+    const C = this.h.cab(), i = this.h.S.flip > 0 ? 0 : 1, p = !C.salon && C.standAt && C.standAt[i]; if (!p || !C.can) return null; const yaw = (i ? Math.PI : 0) + s * Math.PI / 2, sm = -s * (i ? -1 : 1); let x = p.x; while (s && Math.abs(x + sm * 0.1 - p.x) < 1.6 && C.can(x + sm * 0.1, p.z)) x += sm * 0.1;
+    return { dnu: 1, car: 0, kab: 1, x, z: p.z, yaw, s, t: 1.4, poza: pozaPrace(popis) };
   }
   /** miesto vedľa vozidla vo svete a bod, ku ktorému sa postava otočí */
   bok(car, u) { const G = this.G(car), z = u * (this.L(car) - (Math.abs(u) > 0.95 ? 0 : 1.6)), s = this.strana(), p = G.localToWorld(v.set(s * MEDZERA, 0, z)), x = p.x, Z = p.z, k = G.localToWorld(v.set(0, 0, z)); return { w: [x, Z], k: [k.x, k.z], car, z }; }
@@ -96,16 +103,20 @@ export class HracPomocnik {
   kam(c) {
     const { S, look } = this.h, V = this.vlak, stoji = Math.abs(S.v) < 0.05, slovo = (a) => { const g = Math.abs(a); return g < 0.6 ? 'pred tebou' : g > 2.5 ? 'za tebou' : a > 0 ? 'vľavo' : 'vpravo'; };
     if (this.von) {
-      const P = this.P, D = c.dnu ? (() => { const z = this.dvere(c.car, 0), G = this.G(c.car), s = this.strana(), p = G.localToWorld(v.set(s * 2.4, 0, z)); return [p.x, p.z, z]; })() : c.w, dx = D[0] - P.x, dz = D[1] - P.z, d = Math.hypot(dx, dz), r = c.dnu ? RADDV : c.mimo ? 1.6 : RAD, o = { tu: !c.dnu && d < r, d, slovo: slovo(uhol(kamA(dx, dz) - look.yaw)), cez: c.dnu ? 'Nastúp do vozňa.' : '', kde: { w: D } }; if (c.dnu && d < r) o.pomoc = { t: 'Nastúpiť', f: () => this.nastup(c.car, D[2]) }; return o;
+      const P = this.P, D = c.dnu ? (() => { const z = this.dvere(c.car, 0), G = this.G(c.car), s = this.strana(), p = G.localToWorld(v.set(s * 2.4, 0, z)); return [p.x, p.z, z]; })() : c.w, dx = D[0] - P.x, dz = D[1] - P.z, d = Math.hypot(dx, dz), r = c.dnu ? RADDV : c.mimo ? 1.6 : RAD, o = { tu: !c.dnu && d < r, d, slovo: slovo(uhol(kamA(dx, dz) - look.yaw)), cez: c.dnu ? (c.kab ? 'Nastúp do rušňa.' : 'Nastúp do vozňa.') : '', kde: { w: D } }; if (c.dnu && d < r) o.pomoc = { t: 'Nastúpiť', f: () => this.nastup(c.car, D[2]) }; return o;
     }
     if (!c.dnu) { if (S.view !== 0 || !V.car) return { tu: false, d: 0, cez: 'Vystúp z vlaku.', slovo: '', pomoc: stoji ? { t: 'Vystúpiť', f: () => this.vystup(c.car && c.car <= V.osob ? null : undefined) } : null }; const z = this.dvere(V.car, S.wz), dz = z - S.wz, blizko = Math.abs(dz) < RADDV; return { tu: false, d: Math.abs(dz), slovo: slovo(uhol(kamA(0, dz) - look.yaw)), cez: 'Vystúp dverami.', kde: { car: V.car, z }, pomoc: blizko && stoji ? { t: 'Vystúpiť', f: () => this.vystup({ car: V.car, z }) } : null }; }
+    if (c.kab) {
+      if (S.view !== 0 || S.sit >= 0 || V.car) return { tu: false, d: 0, cez: 'Postav sa v rušni.', slovo: '', pomoc: { t: 'Ísť do rušňa', f: () => { S.view = 1; this.vRusni(); this.h.zmena(); } } }; const d = Math.hypot(c.x - S.wx, c.z - S.wz), a = uhol(c.yaw - look.yaw), kam = c.s > 0 ? 'k ľavému oknu' : c.s < 0 ? 'k pravému oknu' : 'k pultu', bl = d < 0.6;
+      const tu = bl && Math.abs(a) < 0.95; return { tu, d: 0, slovo: '', cez: tu ? '' : bl ? `Otoč sa ${a > 0 ? 'doľava' : 'doprava'}, ${kam}.` : `Choď ${kam}, je ${slovo(uhol(kamA(c.x - S.wx, c.z - S.wz) - look.yaw))}.`, kde: { car: 0, z: c.z } };
+    }
     if (S.view !== 0 || (c.car && !V.car) || S.sit >= 0) return { tu: false, d: 0, cez: 'Choď medzi cestujúcich.', slovo: '', pomoc: { t: 'Ísť do vozňa', f: () => { if (c.car) this.doVozna(1); else { S.view = 1; this.naPalube(); } this.h.zmena(); } } };
     if (c.car !== V.car) { const sm = Math.sign(c.car - V.car); let d = V.pol(V.car) - sm * S.wz; for (let i = V.car + sm; i !== c.car; i += sm) d += 2 * V.pol(i); d += V.pol(c.car) + sm * c.z; return { tu: false, d, slovo: slovo(uhol(kamA(0, sm) - look.yaw)), cez: `Prejdi do vozňa ${c.car}.`, kde: { car: V.car, z: sm * (V.pol(V.car) + 0.8) } }; }
     const dz = c.z - S.wz, d = Math.abs(dz); return { tu: d < RADDNU, d, slovo: slovo(uhol(kamA(0, dz) - look.yaw)), cez: '', kde: { car: c.car, z: c.z } };
   }
   rob(c, f) { if (this.praca) return; const { S } = this.h; if (S.ws) S.ws = null; this.praca = { t: c.t, poza: c.poza, c, f }; }
   presun(c) {
-    const { S } = this.h, V = this.vlak; if (c.dnu) { this.von = 0; if (c.car) this.doVozna(c.car, c.z); else { S.view = 1; this.naPalube(); } this.h.zmena(); return; } if (Math.abs(S.v) > 0.05) return; if (!this.von) this.vystup(); const P = this.P; if (!P || !this.von) return; for (const [a, b] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { P.x = c.w[0] + a; P.z = c.w[1] + b; P.L = P.vozidla(); if (P.volne(P.x, P.z)) break; } P.y = P.oko = this.h.ces.zem(P.x, P.z, this.G(Math.min(V.voz.length, c.car || 0)).position.y); P.tri = null; P.vy = 0; if (c.k) { this.a = this.h.look.yaw = kamA(c.k[0] - P.x, c.k[1] - P.z); this.h.look.pitch = -0.12; P.dk = P.dl; }
+    const { S } = this.h, V = this.vlak; if (c.kab) { if (S.view !== 0 || S.sit >= 0 || V.car) { S.view = 1; this.vRusni(); } S.wx = c.x; S.wz = c.z; this.h.look.yaw = this.a = c.yaw; this.h.zmena(); return; } if (c.dnu) { this.von = 0; if (c.car) this.doVozna(c.car, c.z); else { S.view = 1; this.naPalube(); } this.h.zmena(); return; } if (Math.abs(S.v) > 0.05) return; if (!this.von) this.vystup(); const P = this.P; if (!P || !this.von) return; for (const [a, b] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { P.x = c.w[0] + a; P.z = c.w[1] + b; P.L = P.vozidla(); if (P.volne(P.x, P.z)) break; } P.y = P.oko = this.h.ces.zem(P.x, P.z, this.G(Math.min(V.voz.length, c.car || 0)).position.y); P.tri = null; P.vy = 0; if (c.k) { this.a = this.h.look.yaw = kamA(c.k[0] - P.x, c.k[1] - P.z); this.h.look.pitch = -0.12; P.dk = P.dl; }
   }
   /** kláves E; true = spravil niečo tu */
   ukon() { if (!this.zap || this.h.kanon() || this.praca) return !!this.praca; if (this.akcia) { this.akcia(); return true; } if (this.ine) { this.ine.f(); return true; } if ((this.rola === 'pomocnik' || this.rola === 'sprievodca') && this.dnu && Math.abs(this.h.S.v) < 0.05) { const c = this.vlak.car, z = this.dvere(c, this.h.S.wz); if (!this.h.S.ws && Math.abs(z - this.h.S.wz) < 1.1) { this.vystup({ car: c, z }); return true; } } if (this.von) { const p = this.pri(); if (p) this.nastup(p.car, p.z); else this.h.toast('Tu nemáš čo robiť. Nastúpiť môžeš pri dverách vlaku.'); return true; } return false; }
