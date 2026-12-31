@@ -6,7 +6,7 @@ import './hmla.js'; // najprv zmení výpočet hmly, tma ho potom doplní
 
 const N = 6, SIRKA = 8.6, HLBKA = 6; // počet bodov osi; m od osi (aj dvojkoľajný tunel); v tejto hĺbke je polovica denného svetla
 /** podiel denného svetla v hĺbke h metrov od portálu */
-export const denne = (h) => (h <= 0 ? 1 : 1 / (1 + (h / HLBKA) ** 2));
+export const denne = (h) => (h <= 0 ? 1 : 1 / (1 + (h / HLBKA) ** 3));
 {
   const C = THREE.ShaderChunk, zmen = (k, a, b) => { if (!C[k].includes(a)) throw new Error('tma: iná verzia three.js, ' + k); C[k] = C[k].replace(a, b); };
   // sonda 0–5 = body osi, 6 = (stred x, stred z, polomer kruhu okolo celej osi: čo je mimo neho, ďalej nepočíta), 7 = (počet bodov, zosilnenie reflektora, tma pri kamere), 8 = (na začiatku je portál 1 + na konci je portál 2, poprašok snehu 0–1 na strechách vozidiel, najmenej svetla pri pohľade zvonku)
@@ -17,6 +17,7 @@ float mytnDen = 1.0;
 ` + C.lights_pars_begin + `
 #ifdef MYTN_TMA
 void mytnTunel( vec3 mv ) {
+#ifndef MYTN_VON // zem a čelný múr portálu sú vždy vonku
 	int n = int( lightProbe[ 7 ].x + 0.5 ); if ( n < 2 ) return;
 	vec3 p = cameraPosition + mv * mat3( viewMatrix ), a = lightProbe[ 0 ], b; if ( distance( p.xz, lightProbe[ 6 ].xy ) > lightProbe[ 6 ].z ) return; float d = 1e9, s = 0.0, sN = 0.0, yN = 0.0;
 	for ( int i = 1; i < ${N}; i ++ ) {
@@ -26,7 +27,8 @@ void mytnTunel( vec3 mv ) {
 		s += L; a = b;
 	}
 	float h = min( mod( lightProbe[ 8 ].x, 2.0 ) > 0.5 ? sN : 1e4, lightProbe[ 8 ].x > 1.5 ? s - sN : 1e4 );
-	if ( h > 0.0 && d < ${SIRKA} + ( h > 1e3 ? 6.0 : 0.0 ) && p.y > yN - 3.0 ) mytnDen = mix( max( lightProbe[ 8 ].z, 1.0 / ( 1.0 + h * h * ${(1 / HLBKA ** 2).toFixed(5)} ) ), 1.0, smoothstep( 7.8, 8.6, p.y - yN ) );
+	if ( h > 0.0 && d < ${SIRKA} + ( h > 1e3 ? 6.0 : 0.0 ) && p.y > yN - 3.0 ) mytnDen = mix( max( lightProbe[ 8 ].z, 1.0 / ( 1.0 + h * h * h * ${(1 / HLBKA ** 3).toFixed(6)} ) ), 1.0, smoothstep( 7.8, 8.6, p.y - yN ) );
+#endif
 }
 #endif
 `;
@@ -104,7 +106,7 @@ export class Tma {
   krok(cam, noc, biela) {
     const p = cam.position, t = performance.now(); if (t - this.t > 700 || this.p.distanceToSquared(p) > 625) { this.t = t; this.p.copy(p); this.najdi(p); }
     const C = this.c, P = this.P; for (let i = 0; i < N; i++) if (P[i]) C[i].copy(P[i]); if (P.length > 1) { let x = 0, z = 0, r = 0; for (const q of P) { x += q.x / P.length; z += q.z / P.length; } for (const q of P) r = Math.max(r, Math.hypot(q.x - x, q.z - z)); C[6].set(x, z, r + 12 + (this.z && this.o ? 0 : 400)); } this.kam = this.den(p);
-    C[7].set(P.length, 1520 / (20 + noc * 1500 * (1 - 0.65 * biela)), 1 - this.kam); C[8].set((this.z ? 1 : 0) + (this.o ? 2 : 0), this.popras || 0, this.vonku ? (this.net.podz ? 0.2 : 0.1) * (1 + noc * 2) : 0);
+    C[7].set(P.length, 1050 / (20 + noc * 1500 * (1 - 0.65 * biela)), 1 - this.kam); C[8].set((this.z ? 1 : 0) + (this.o ? 2 : 0), this.popras || 0, this.vonku ? (this.net.podz ? 0.2 : 0.025) * (1 + noc * 2) : 0);
   }
 }
 /** jediná tma v hre: zakladá ju svet, hodnoty jej dáva obloha */

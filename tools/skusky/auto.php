@@ -2,7 +2,7 @@
 /** Skúška servera pre jazdu autom: poloha auta zo spojenia, zoznam pre ostatných, skrytý hráč, platnosť, cena taxíka a málo peňazí. Spustenie: php tools/skusky/auto.php (treba pdo_sqlite) */
 class WP_REST_Response { public $data; function __construct( $d = null ) { $this->data = $d; } }
 require __DIR__ . '/server-zaklad.php';
-foreach ( array( 'listok', 'garaz', 'auto' ) as $f ) {
+foreach ( array( 'listok', 'garaz', 'pozemky', 'auto' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 $t = (int) round( microtime( true ) * 1000 );
@@ -68,7 +68,7 @@ over( 'majiteľ ich medzi cudzími nemá, 5 km ďalej nie sú', array( 0, 0 ), a
 over( 'cudzie auto nikto neodomkne', true, is_wp_error( $zam( 2, 'autoodomkni', array( 'id' => $r1['moje'][0]['id'] ) ) ) );
 over( 'svoje odomkne raz', array( 1, true ), array( count( $zam( 1, 'autoodomkni', array( 'id' => $r1['moje'][0]['id'] ) )['moje'] ), is_wp_error( $zam( 1, 'autoodomkni', array( 'id' => $r1['moje'][0]['id'] ) ) ) ) );
 $pz = json_decode( file_get_contents( MYTN_DIR . 'assets/pozemky.json' ), true )['p'][0];
-function mytn_poz_vsetky_moje( $u ) { global $pz; return $pz && 2 === (int) $u ? array( (object) array( 'poz' => $pz['id'] ) ) : array(); }
+$wpdb->insert( mytn_poz_tab(), array( 'poz' => $pz['id'], 'user_id' => 2, 'druh' => 'depo', 'nazov' => 'Moje', 'plat' => 0, 'rev' => 1, 'data' => '[]' ) );
 $pm = array( 'x' => $pz['lo'] / 1e7, 'y' => $pz['la'] / 1e7 ) + $tu;
 over( 'na vlastnom pozemku sa zamkne a má jeho názov, cudzí nie', array( $pz['n'], false ), array( $zam( 2, 'autozamkni', $pm )['moje'][0]['poz'] ?? '', '' !== mytn_autozam_pozemok( 1, $pm['x'], $pm['y'] ) ) );
 $L = mytn_autozam( 1 );
