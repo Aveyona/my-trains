@@ -480,9 +480,9 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     I.mz = miestoVpredu(P, sg); I.sg = S.hlad = sg; I.lim = Math.min(net.limit(S.front.e, S.front.s), ...vlak.voz.map((q) => q.lim || 999)); if (SPEC.rucna) I.lim = Math.max(I.lim, 105); /* drezina váži pol tony, rýchlosť pre vlaky sa jej netýka */ I.sw = I.st = I.nl = I.kn = null; I.end = null; for (const p of P) { if (p.d0 > 1500) break; for (const c of world.konce || []) if (c.e === p.e && c.d === p.sign && (c.s - p.from) * p.sign >= 0) { const d = p.d0 + Math.abs(c.s - p.from); if (!I.kn || d < I.kn.d) I.kn = { d, st: c.st }; } if (I.kn) break; }
     for (const p of P) {
       if (!I.sw && p.opts && p.opts.length > 1) { const lr = net.leftRight(p.key), cur = Math.min(net.state.get(p.key) || 0, p.opts.length - 1); I.sw = { key: p.key, d: p.d0 + p.len, lr, pos: lr.findIndex((o) => o.i === cur), n: lr.length }; const w = I.sw, st = lr.reduce((b, o, i) => (Math.abs(o.a) < Math.abs(lr[b].a) ? i : b), 0); w.dir = Math.sign(w.pos - st); }
-      if (!I.nl && !SPEC.rucna) for (const [a, v] of p.sign > 0 ? net.edges[p.e].v : [...net.edges[p.e].v].reverse()) {
+      if (!SPEC.rucna) for (const [a, v] of p.sign > 0 ? net.edges[p.e].v : [...net.edges[p.e].v].reverse()) {
         const V = net.edges[p.e].v, ix = V.findIndex((q) => q[0] === a), at = p.sign > 0 ? a : (V[ix + 1] ? V[ix + 1][0] : net.edges[p.e].len), d = p.d0 + (at - p.from) * p.sign;
-        if (d > 0 && v !== I.lim && d < 2500) { I.nl = { v, d }; break; }
+        if (d > 0 && d < 2500 && (I.nl ? v < I.nl.v && v < I.lim && d < 200 + S.v * S.v * 1.4 - v * v * 0.1 : v !== I.lim)) I.nl = { v, d }; /* tesne za prvou zmenou býva odbočka s ešte menšou rýchlosťou, brzdiť treba už na ňu */
       }
       if (!I.st) for (const o of net.onEdge.get(p.e) || []) { const d = p.d0 + (o.s - p.from) * p.sign + SPEC.bogie; if (d > -60 && (d >= p.d0 - 60) && (d <= p.d0 + p.len + SPEC.bogie) && !(S.stopped === o.st)) { if (!I.st || d < I.st.d) I.st = { i: o.st, d }; } }
     }
