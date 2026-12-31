@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 KOR=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));VY=os.environ.get('VYSTUP','/tmp/skusky/');os.makedirs(VY,exist_ok=True);PX=os.environ.get('HTTPS_PROXY')
 F=VY+'/priebeh-misie.json';subprocess.run(['php',KOR+'/tools/skusky/priebeh.php',F],check=True,stdout=subprocess.DEVNULL);DATA=open(F,'rb').read();M=json.loads(DATA)['m'];PYT=[]
 MIS=[dict(st=m['st'],id=m['id'],n=m['n'],t=m['t'],hraci=m['hraci'],eur=None,pod='',ok=True,druh='pribeh',kde='',hl=1,typ='specialna' if 'h' not in m or not m['id'].startswith('hdrez') else 'zakladna') for m in M]
-def cfg(adm,test): return {'version':'t','test':test,'track':'/assets/siet/','trackVer':'','okolia':{},'api':'/x','spravca':adm,'priebeh':'/assets/priebeh.js' if adm else '','sr':'/assets/mapa-sr.json?ver=1','relief':'/assets/relief.webp','mapa':{'stv':{},'url':'/x/'},'nonce':'','loginUrl':'','hraUrl':'/','adminUrl':'','misieStanic':MIS}
+def cfg(adm,test): return {'version':'t','test':test,'track':'/assets/siet/','trackVer':'','okolia':{},'api':'/x','spravca':adm,'priebeh':'/assets/priebeh.js' if adm else '','sr':'/assets/mapa-sr.json?ver=1','relief':'/assets/relief.webp','mapa':{'stv':{},'url':'/x/'},'nonce':'','loginUrl':'','hraUrl':'/','adminUrl':'','korytnica':{'zap':1,'ma':1},'misieStanic':MIS}
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a,**k): super().__init__(*a,directory=KOR,**k)
     def log_message(s,*a): pass

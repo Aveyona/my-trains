@@ -48,8 +48,6 @@ export class PosunDvaja extends Posun {
     if (d.f !== 2) { this.draha = (this.draha || 0) + Math.abs(S.v) * dt; if (this.draha > BEZ_CESTY) return this.dv.chyba('cesta'); } if (d.do && Date.now() > d.do) return this.dv.chyba('cas');
     this.u.gen = net.gen; if (this.t <= dt) this.r = null; super.krok(dt); // pokyn sa počíta každých 0,4 s, dovtedy platí posledný
   }
-  /** postaví vozne na stred koľaje; prvý je na strane, z ktorej sa na koľaj dá prísť */
-  poloz(e, q) { const { net, spr } = this.h, E = net.edges[e]; if (!E) return false; const d = (net.links.get(e * 2 + 1) || []).length ? 1 : -1; return spr.postav('m' + ++spr.n, { voz: q.voz, nl: q.p ? '0'.repeat(q.voz.length) : '', P: [[e, d]], e, s: E.len / 2 + d * dl(q.voz) / 2, d }); }
   pokyn(a, q) {
     const d = this.pd; if (!d) return super.pokyn(a, q); const k = d.K[d.i], stoji = Math.abs(this.h.S.v) < 0.05; let tl = '';
     if (this.r && this.bezCesty) { if (d.f === 1) q = stoji ? { t: 'Stoj a počkaj.', p: `Výhybkár ${d.meno} ti stavia cestu.` } : { t: `Zastav: ${slova(dotyk).brzdi}.`, p: 'Cesta ešte nie je postavená.', zle: 1 }; else if (!stoji) q = { t: `Zastav: ${slova(dotyk).brzdi}.`, p: 'Ďalej potrebuješ novú cestu.', zle: 1 }; else { q = { t: 'Vypýtaj si cestu tlačidlom.', p: k.a === 'vezmi' ? 'Výhybkár ti postaví cestu k vozňom.' : 'Výhybkár ti postaví cestu na vyznačenú koľaj.' }; tl = '<button type="button" class="main" data-pd="cesta">Vypýtať cestu</button>'; } }

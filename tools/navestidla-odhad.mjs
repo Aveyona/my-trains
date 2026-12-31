@@ -25,7 +25,7 @@ const UZKE = /TEŽ|OŽ$|ŠRT|^Starý Smokovec|^Štrbské Pleso|^Tatransk|zlievar
 const V = {}, S = { stanic: 0, vchodovych: 0, odchodovych: 0, predzvesti: 0 }, bez = [], hot = [], POPIS = [];
 const stanicne = new Map(); for (const [i, s] of net.stations.entries()) for (const q of s.on) { if (!stanicne.has(q.e)) stanicne.set(q.e, new Set()); stanicne.get(q.e).add(i); }
 for (const [st, s] of net.stations.entries()) {
-  if (s.halt || !s.on.length || UZKE.test(s.name)) continue;
+  if (s.halt || !s.on.length || UZKE.test(s.name) || s.rz < 1400 || /^Vydrovo|^Čierny Balog|^Kremnica, |^Korytnica|^Kúpele Korytnica/.test(s.name)) continue;
   // výhybky dosiahnuteľné od bodu stanice, medzi susednými najviac 900 m
   const D = new Map(), Q = []; for (const q of s.on) { const m = q.s / E[q.e].len * dl(q.e); Q.push([m, q.e * 2], [dl(q.e) - m, q.e * 2 + 1]); }
   const cesty = new Map(); while (Q.length) { Q.sort((a, b) => a[0] - b[0]); const [d, k] = Q.shift(); if (d > 1500 || D.has(k)) continue; D.set(k, d); for (const q of sus(k)) if (!D.has(q ^ 1)) Q.push([d + dl(q >> 1), q ^ 1]); }
@@ -62,4 +62,4 @@ console.log({ namedznikov: nam, oznacnikov: ozn, priecestiBezSvetiel: bezS, cest
 for (const l of Object.values(V)) l.sort((a, b) => a[0] - b[0]);
 console.log(S, '\nbez výhybiek alebo napojenia na trať:', bez.length, bez.join(', ')); console.log(hot.join(', '));
 for (const n of (process.env.STANICE || 'Kežmarok,Levoča,Krupina').split(',')) console.log(n, POPIS.filter((q) => q[0] === n).map((q) => q.slice(1).join(' ')).join(' | '));
-if (process.argv.includes('--zapis')) { writeFileSync(R + '/assets/navestidla-odhad.json', JSON.stringify({ odhad: 1, v: idx.uprava || '', st: hot, sg: V, zn: ZV, bez: BEZ, pos: POS })); console.log('zapísané'); }
+if (process.argv.includes('--zapis')) { writeFileSync(R + '/assets/navestidla-odhad.json', JSON.stringify({ odhad: 1, v: idx.uprava || '', st: hot, sg: V, zn: ZV, bez: BEZ, pos: POS, cis: (() => { try { return JSON.parse(readFileSync(R + '/assets/navestidla-odhad.json', 'utf8')).cis || []; } catch (e) { return []; } })() /* tie vyrába tools/navest-cisla.mjs */ })); console.log('zapísané'); }
