@@ -14,7 +14,9 @@ const BANA = (id, V) => (typ(String(id)) === 'banik') === V.every((v) => typ(v) 
 const PANCIER = new Set(['HTA', 'HTU', 'HDE', 'HGU', 'HTY']), HURBAN = (id, V) => typ(String(id)) === '3202' || !V.some((v) => PANCIER.has(typ(v)));
 /** vlak na Korytničku: rozchod 760 mm, preto jeho rušne ťahajú len tieto vozne a iné rušne ich nesmú */
 const KORYT = new Set(['KOB', 'KOZ', 'KBA']), UZKE = (id, V) => (['u37', 't47'].includes(typ(String(id))) ? V.every((v) => KORYT.has(typ(v))) : !V.some((v) => KORYT.has(typ(v))));
-export const smieTahat = (id, V) => (!V.length || BANA(id, V)) && HURBAN(id, V) && UZKE(id, V) && !(['elektraren', 'drezina'].includes(typ(String(id))) && V.length) && (!jeVozen(id) || !V.length || (zaMotorom(id).length > 0 && V.length < 3 && V.every((v) => typ(v) === 'PRI')));
+/** jazdí len sama, bez vozňov */
+export const lenSama = (id) => ['elektraren', 'drezina'].includes(typ(String(id)));
+export const smieTahat = (id, V) => (!V.length || BANA(id, V)) && HURBAN(id, V) && UZKE(id, V) && !(lenSama(id) && V.length) && (!jeVozen(id) || !V.length || (zaMotorom(id).length > 0 && V.length < 3 && V.every((v) => typ(v) === 'PRI')));
 export const KAT_RUSNE = [['moj', 'Moje'], ['js', 'Elektrické 3 kV'], ['st', 'Elektrické 25 kV'], ['viac', 'Viac napätí'], ['die', 'Dieselové'], ['mot', 'Motorové a elektrické jednotky'], ['ser', 'Údržba trate'], ['spec', 'Špeciálne vozidlá']];
 export const KAT_VOZNE = [['os', 'Osobné'], ['nak', 'Nákladné'], ['ser', 'Údržba']];
 /** rušne s výstrojom push-pull: dajú sa riadiť zo stanovišťa vozňa 951 na konci vlaku */

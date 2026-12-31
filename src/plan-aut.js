@@ -58,6 +58,7 @@ export class PlanAut {
     const { pr } = this, { DALEKO, NECH, v: rych } = this.o, p = this._p || (this._p = {}), ciel = t - q.t0; q.dalsi = t + 1; if (ciel < 0) return; const kde = () => { pr.pt(q.l, q.s, p); return Math.hypot(p.x - cam.x, p.z - cam.z); }; let D = kde();
     for (let i = 0; i < 400; i++) { if (D > DALEKO) q.ok = 1; if (q.tn > q.zije && D > NECH) { q.st = 2; return; } if (q.tn >= ciel) break; const v = rych(q, q.l), z = q.d > 0 ? q.l.len - q.s : q.s, m = Math.min(z, 90, (ciel - q.tn) * v); q.s += q.d * m; q.tn += m / v + 0.001; if (z - m < 0.01) { const n = pr.dalsia(q); q.hn++; if (n) { q.l = n.q; q.s = n.s; q.d = n.d; } else if (this.o.maj && q.l.f.o) { q.st = 2; return; } else q.d = -q.d; } D = kde(); }
     if (ciel > this.o.P * 2.5 && !q.maj) { q.st = 2; return; } if (!q.ok || (!prve && D < DALEKO * 0.7) || !pr.inside(p.x, p.z) || pr.plno(p.x, p.z, this.o.volno) || (q.l.x || []).some((x) => Math.abs(x.s - q.s) < 18)) return;
+    if (pr.predZavrenym && pr.predZavrenym(q, rych(q, q.l))) return; // tesne pred zatvoreným priecestím by už nezastavilo, objaví sa neskôr
     q.st = 1; pr.zPlanu(q);
   }
   /** auto z plánu o svojom oneskorení: po zdržaní trochu pridá, keď je napred, trochu uberie */

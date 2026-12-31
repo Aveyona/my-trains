@@ -85,6 +85,8 @@ export class Premavka {
   spawn(c, l, s, d, v, h = Math.random() * 2 ** 31 | 0, V = this.vlastnosti(l, h)) { if (l.f.o) d = l.f.o; /* jednosmerná cesta */ const q = { ...V, h, hn: 0, l, s, d, v: v ?? l.k[0] * 0.8, a: null, lp: l.f.o && KL[l.c][1] > 2 && V.lpr < 0.3 ? -1 : 1 }; { const p = this.pt(l, s); q.sx = p.x; q.sz = p.z; } this.cars.push(q); return q; }
   vycisti() { this.cars = this.cars.filter((c) => c.zr || c.stuck); }
   /** auto zo spoločného plánu vyrazí */
+  /** ide auto z plánu rýchlosťou v na zatvorené priecestie, pred ktorým by pohodlne nezastavilo? */
+  predZavrenym(q, v) { return (q.l.x || []).some((x) => { const D = (x.s - q.s) * q.d; return x.G.closed && (!x.d || x.d === q.d) && D > -18 && D < x.st[q.d > 0 ? 0 : 1] + 10 + v * v / 5; }); }
   zPlanu(q) { const c = this.spawn(null, q.l, q.s, q.d, PlanAut.rychlost(q, q.l), q.h, { k: q.k, f: q.f, nc: q.nc, c: q.c, lpr: q.lpr }); c.hn = q.hn; c.tn = q.tn; c.pl = q; c.maj = q.maj; return c; }
   /** podiel áut podľa hodiny: ráno a poobede špička, v noci skoro prázdno */
   hodina(h) { return h < 4.5 ? 0.12 : h < 6 ? 0.4 : h < 8.5 ? 1 : h < 14 ? 0.8 : h < 18 ? 1 : h < 20 ? 0.65 : h < 22 ? 0.4 : 0.2; }
