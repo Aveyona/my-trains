@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'sladovna-trnava', 'v' => '1.0.8', 't' => 'Sladovňa v Trnave: mikrofilm, syry a pivovary', 'p' => 'Sladovňu pri stanici Trnava si môžeš kúpiť a dostaneš k nej tri misie.', 'i' => array( 'sladovna-trnava', 'Sladovňa Trnava, vlečka vedie popod krídlo sila.' ), 'o' => array(
+			'Budovy, silá aj vlečka stoja tam, kde v skutočnosti. Sladovňa tu vznikla v roku 1893.',
+			'V Mojom biznise stojí 400 000 €. Za vlak s jačmeňom alebo sladom dostaneš 4 500 €, najviac za tri vlaky denne.',
+			array( 'Zrnko, ktoré neprepadne: v troch staniciach preosievaš slad a hľadáš duté zrnko s mikrofilmom.', 'Smradľavý sused: syr musí ísť na konci vlaku, lenže v Trnave sa mení smer. Vozne preradíš cez dve koľaje.', 'Tridsať pivovarov, len pre dvoch: jeden počuje objednávku, druhý vidí vrecia. Bez rozprávania to nepôjde.' ),
+			'Mikrofilm, vozeň syrov aj rozvoz vriec vlakom sú vymyslené.',
+		), 'k' => 'Otvor Môj biznis, nájdi na mape Trnavu a kúp si sladovňu. Misie potom nájdeš v ponuke Hrať online.' ),
 		array( 's' => 'lod-liptovska-mara', 'v' => '1.0.8', 't' => 'Loďou okolo Liptovskej Mary', 'p' => 'Lístok kúpiš v stanici Liptovské Vlachy a o chvíľu stojíš na palube.', 'i' => array( 'lod-liptovska-mara', 'Výletná loď na Liptovskej Mare.' ), 'o' => array(
 			'Po jazere pláva biely katamarán s modrou strechou. Premáva celý rok a okruh dlhý 17 km mu trvá hodinu. Vidno ho aj z vlaku, keď ideš popri jazere.',
 			'Loď má dve zastávky:',
