@@ -542,3 +542,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Rýchlosti na úzkych koľajach: `uzke-rychlosti.mjs`, hneď. Rýchlosti zapisuje `tools/uzke-rychlosti.mjs --zapis`, púšťať po `uzkorozchodne.py --kor` a `--chz`.
 - `misie-dlzka.py` (asi 7 minút) spočíta dĺžku jazdy a kroky príbehu všetkých misií, `misie-dlzka-tabulka.py dlzka.json tabulka.md` z toho doplní tabuľku misií a zoznam misií nad 30 minút. Pri zmene trasy misie pustiť pre jej id a pozrieť, či nepribudla nad 30 minút.
 - Server odpovie 429 (priveľa žiadostí): `cakaj.mjs`, asi 8 sekúnd. Volanie počká podľa `Retry-After` a krok misie sa pošle znova.
+- Prechod zo staršej verzie, či nechýba misia: `misie-prechod.py`, asi 20 sekúnd. Nové misie patria do nového súboru so svojím číslom v `MYTN_MISIE_SADY`, do súboru, ktorý už je na webe, sa nepridávajú.
