@@ -26,6 +26,9 @@ function mytn_odt_odmena( $n ) {
 
 /** Voľné bočné koľaje pre súpravu od najbližšej: array( array( hrana, stanica ), … ). */
 function mytn_odt_kolaje( $d, $plne ) {
+	if ( ! function_exists( 'mytn_vozne_dlzka' ) ) {
+		return array(); // vozne.php sa pri aktualizácii nahráva o chvíľu neskôr
+	}
 	$l = mytn_vozne_dlzka( $d['voz'] );
 	$o = array();
 	foreach ( mytn_bocne()['k'] as $k ) {
