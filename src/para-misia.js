@@ -134,8 +134,8 @@ export class ParaMisia {
   }
   /** steny rotundy bez brán: úseky [x0, z0, x1, z1] vo svete */
   stenyHal() {
-    const { net } = this.h, S = (this.steny = []); for (const m of DEPA_STAVBY) { if (m.stanica !== STANICA || m.druh !== 'depo') continue; if (!m.geo && !m.priprav(net)) continue; const { O, G } = m.geo, [ux, uz] = m.os, X0 = net.X(m.p[0]), Z0 = net.Z(m.p[1]), W = ([u, v]) => [X0 + u * ux - v * uz, Z0 + u * uz + v * ux];
-      O.forEach((a, j) => { const c = O[(j + 1) % O.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.2) return; const bod = (s) => W([a[0] + (c[0] - a[0]) * s / L, a[1] + (c[1] - a[1]) * s / L]); let s = 0; for (const [k, w] of [...G[j]].sort((p, q) => p[0] - q[0]).concat([[L, 0]])) { if (k - w > s + 0.05) S.push([...bod(s), ...bod(Math.min(L, k - w))]); s = Math.max(s, k + w); } }); }
+    const { net } = this.h, S = (this.steny = []); for (const m of DEPA_STAVBY) { if (m.stanica !== STANICA || m.druh !== 'depo') continue; if (!m.geo && !m.priprav(net)) continue; const { O, R } = m.geo, [ux, uz] = m.os, X0 = net.X(m.p[0]), Z0 = net.Z(m.p[1]), W = ([u, v]) => [X0 + u * ux - v * uz, Z0 + u * uz + v * ux];
+      O.forEach((a, j) => { const c = O[(j + 1) % O.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.2) return; const bod = (s) => W([a[0] + (c[0] - a[0]) * s / L, a[1] + (c[1] - a[1]) * s / L]); let s = 0; for (const [p, q] of [...R[j], [L, L]]) { if (p > s + 0.05) S.push([...bod(s), ...bod(Math.min(L, p))]); s = Math.max(s, q); } }); }
   }
 
   // ---------------------------------------------------------------- prekážky
