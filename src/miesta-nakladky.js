@@ -20,6 +20,7 @@
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
 //      Vápenka Dolvap vo Varíne: vlečka je v [1], vápno sa do vozňov plní hubicou na koľaji č. 6 (enviroportal.sk, integrované povoľovanie). Odberatelia po koľaji doložení nie sú, preto vápno odchádza bez miesta vykládky. „Vápno a múka“ je vymyslený náklad misie Najtvrdší rožok.
+//      Veľké Kostoľany: banány po koľaji v rokoch 2004 až 2007 opisuje k-report.net, dovoz kameniva a ocele do stavebného areálu na druhej strane stanice je úsudok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -96,6 +97,9 @@ dvere n: Turany=Drevina
 vápno n: Varín=Dolvap
 vápenec n: Varín=Dolvap
 vápno a múka v: Varín=Dolvap
+banány v: Veľké Kostoľany=dozrievareň
+štrk v: Veľké Kostoľany=stavebný areál
+oceľové profily v: Veľké Kostoľany=stavebný areál
 klobásy n: Bratislava-Rača=mäsokombinát
 chladené výrobky n: Bratislava-Rača=mäsokombinát
 soľ v: Bratislava-Rača=mäsokombinát

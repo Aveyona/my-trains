@@ -20,7 +20,7 @@ over( 'základné misie a herňa v zozname nie sú', array(), array_values( arra
 // zabudované kroky misií z Handlovej majú texty v src/handlova-ulohy.js
 preg_match_all( "/^  (\w+): \{ n: '[^']+', t: \w+\[/m", file_get_contents( MYTN_DIR . 'src/handlova-ulohy.js' ), $H );
 preg_match_all( "/^  (\w+): \{ n: '[^']+', v: /m", file_get_contents( MYTN_DIR . 'src/udalosti.js' ), $H2 ); // a zabudované úlohy z src/udalosti.js
-$b = (array) $o['b'] + array_flip( $H[1] ) + array_flip( $H2[1] ) + array_flip( array( 'mostdiel1', 'mostdiel2', 'mostdiel3', 'stoz1', 'stoz2', 'stoz3' ) ); // posledné vyrába udalosti.js v cykle
+$b = (array) $o['b'] + array_flip( $H[1] ) + array_flip( $H2[1] ) + array_flip( array( 'mostdiel1', 'mostdiel2', 'mostdiel3', 'stoz1', 'stoz2', 'stoz3', 'zvaha1', 'zvaha2', 'zvyh1', 'zvyh2', 'zvyh3' ) ); // posledné vyrába udalosti.js v cykle
  $chyba = array(); foreach ( $o['m'] as $m ) { foreach ( $m['h']['bocne'] ?? array() as $k ) { if ( ! isset( $b[ $k ] ) ) { $chyba[] = $k; } } } over( 'každý krok má text', array(), $chyba );
 over( 'polia misie', array( 'bm', 'h', 'hraci', 'id', 'n', 'sk', 'st', 't' ), ( function () use ( $o ) { $k = array_keys( array_merge( ...$o['m'] ) ); sort( $k ); return $k; } )() );
 // počet krokov bane v src/priebeh-misie.js musí sedieť so serverom
