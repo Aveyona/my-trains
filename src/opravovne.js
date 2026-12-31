@@ -52,7 +52,7 @@ export function pridajOpravovne(P) {
     for (const k of [1, -1]) b.rod([-0.36, 2.1 - 0.36 * k, 0.036], [0.36, 2.1 + 0.36 * k, 0.036], 0.045, 0x1d2022, 6); const G = (s.G = new THREE.Group()), m = new THREE.Mesh(b.build(), mat); m.castShadow = true; G.add(m); G.position.set(x, y0, z); G.rotation.y = Math.atan2(-s.a.tx * s.sm, -s.a.tz * s.sm); this.h.scene.add(G);
   };
   P.k_vrubrzda = function (s, dt, v, d) {
-    s.nav = { ciel: { n: 'pri bielej tabuli', d: Math.max(0, d - 12), presne: 1, p: 'Zastav čelom tesne pred tabuľou, bez rýchlobrzdy.' } };
+    s.nav = { n: 'pri bielej tabuli', d: Math.max(0, d - 12) };
     if (this.h.S.emerg && v > 1) return this.hotovo(false, 'Rýchlobrzda sa do skúšky neráta. Majster chcel vidieť obyčajnú brzdu.'); if (d < -TABULA.za) return this.hotovo(false, 'Tabuľu si prešiel. Brzda drží, len ju treba začať používať skôr.');
     if (v < 0.05 && d <= TABULA.pred) return this.hotovo(true, 'Zastavil si presne pri tabuli. Brzda je v poriadku.'); s.txt = d > 900 ? `Tabuľa je o ${kde(d)}. Priprav sa brzdiť.` : v < 0.05 ? `Popojdi ešte ${Math.round(d)} m k tabuli.` : `Zastav čelom tesne pred tabuľou, ostáva ${d > 100 ? kde(d) : Math.max(0, Math.round(d)) + ' m'}.`;
   };
