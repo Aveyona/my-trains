@@ -56,7 +56,7 @@ function vetrak(b, [x0, x1, z0, z1, h, g, n, osU]) { kv(b, x0, x1, g - 2, h - 1.
 
 let CELA = null, BOKY = null;
 /** drevo v kopách: na dlhých stranách vidno čelá kmeňov, inde kôru */
-function drevo() {
+export function drevo() {
   if (CELA) return [BOKY, CELA]; const p = (w, h, fn) => { const q = document.createElement('canvas'); q.width = w; q.height = h; fn(q.getContext('2d')); const t = new THREE.CanvasTexture(q); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }; let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
   const a = p(256, 256, (e) => { e.fillStyle = '#2b2119'; e.fillRect(0, 0, 256, 256); for (let j = -1; j < 11; j++) for (let i = -1; i < 11; i++) { const x = (i + (j & 1 ? 0.5 : 0)) * 25.6 + R() * 5, y = j * 24 + R() * 5, r = 9.5 + R() * 4.5, l = 58 + R() * 18; e.fillStyle = '#4a3a2b'; e.beginPath(); e.arc(x, y, r + 1.6, 0, 7); e.fill(); e.fillStyle = `hsl(${32 + R() * 8},${34 + R() * 14}%,${l}%)`; e.beginPath(); e.arc(x, y, r, 0, 7); e.fill(); e.fillStyle = `hsl(28,36%,${l - 14}%)`; e.beginPath(); e.arc(x, y, r * 0.3, 0, 7); e.fill(); } });
   const k = p(128, 128, (e) => { e.fillStyle = '#6b5a48'; e.fillRect(0, 0, 128, 128); for (let i = 0; i < 12; i++) { const x = i * 10.67; e.fillStyle = `hsl(${26 + R() * 10},${14 + R() * 14}%,${32 + R() * 24}%)`; e.fillRect(x, 0, 9, 128); e.fillStyle = 'rgba(20,14,10,.75)'; e.fillRect(x + 9, 0, 1.7, 128); } });
