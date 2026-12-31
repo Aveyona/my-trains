@@ -78,7 +78,7 @@ export function znacka(b, T, z, world, ox, oz) {
 }
 
 /** kryté miesto na nástupišti pre ľudí v daždi: riadok i, stred naprieč, polovica šírky a dĺžky */
-const kryte = (p, i, o, h, l) => { const K = p.kryte || (p.kryte = new Map()); K.set(i, { i, o, h: Math.max(0.1, h), l }); };
+export const kryte = (p, i, o, h, l) => { const K = p.kryte || (p.kryte = new Map()); K.set(i, { i, o, h: Math.max(0.1, h), l }); };
 /** číslo nástupišťa (raz), prístrešok alebo strecha; i = riadok, M = { mx, mz, Y, W, a: os naprieč, L: dĺžka poľa } */
 export function vybava(b, T, p, i, M) {
   const n = p.rows.length, { mx, mz, Y, W, a } = M, t = [-a[1], a[0]], ry = Math.atan2(-a[1], a[0]), at = (o, s, h) => [mx + a[0] * o + t[0] * s, Y + h, mz + a[1] * o + t[1] * s];

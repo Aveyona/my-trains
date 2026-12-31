@@ -13,6 +13,7 @@ foreach ( mytn_praca_roly() as $rola => $misie ) {
 	$chyby = array(); $kusov = 0;
 	foreach ( $misie as $id ) { for ( $va = 0; $va <= count( $M['hlavne'][ $id ]['var'] ?? array() ); $va++ ) {
 		$m = array( 'vl' => $id, 'va' => $va ); $U = mytn_karci_ulohy( $rola, $m ); $z = count( $U );
+		if ( ! $z && 'hleo1' === $id ) { continue; } // vozmajster sa len vezie, listy má na starosti rušňovodič
 		if ( ! $z ) { $chyby[] = "$id/$va nemá úlohy"; continue; }
 		for ( $vyn = 0; $vyn < ( 1 << $z ) - 1; $vyn++ ) { // každá kombinácia vynechaných, aspoň jedna úloha ostane
 			$wpdb->query( 'DELETE FROM wp_mytn_misie' ); $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'stav' => 'ide', 'druh' => 'osobak', 'zac' => 0, 'ciel' => 1, 'km' => 5, 'start' => $n, 'data' => json_encode( $m ) ) );

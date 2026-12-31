@@ -111,7 +111,7 @@
      ]
     },
     {
-     "n": "Voda v nafte",
+     "n": "Voda v benzíne",
      "druh": "",
      "zac": "",
      "ciel": "",
@@ -207,7 +207,7 @@
    "rus": "elektraren",
    "supr": "",
    "poc": "sneh",
-   "t": "Mrzne, ohrev výhybiek v Štrbe nejde a vlaky čakajú. Trať tam celou cestou stúpa, stráž naftu v nádržke a dovez do Štrby prúd.",
+   "t": "Mrzne, ohrev výhybiek v Štrbe nejde a vlaky čakajú. Trať tam celou cestou stúpa, stráž benzín v nádržke a dovez do Štrby prúd.",
    "z": "Výhybky sa rozmrazili a vlaky sa zase hýbu. Výpravca ti zamával čiapkou.",
    "zz": "Vlaky sa zase hýbu, aj keď to chvíľu trvalo. Posledný ľad vysekala čata.",
    "eur": 6000,
@@ -223,7 +223,7 @@
    ],
    "var": [
     {
-     "n": "Zhustnutá nafta",
+     "n": "Zamrznutá hadica",
      "druh": "",
      "zac": "",
      "ciel": "",
@@ -532,12 +532,12 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Voda v nafte",
+   "n": "Voda v benzíne",
    "kto": "Fero",
    "stoj": 36,
-   "t": "Motor kašle, v nafte je voda. Pri zastávke Holiša zastav, vypustíme ju, dolejeme čistú naftu a potom pustíme dojačky.",
-   "u": "Zastav, mení sa nafta.",
-   "stoji": "Čistá nafta ide do nádržky, dojačky sa rozbiehajú.",
+   "t": "Motor kašle, v benzíne je voda. Pri zastávke Holiša zastav, vypustíme ju, dolejeme čistý benzín a potom pustíme dojačky.",
+   "u": "Zastav, mení sa benzín.",
+   "stoji": "Čistý benzín ide do nádržky, dojačky sa rozbiehajú.",
    "konce": [
     "Motor ťahá a dojačky idú naplno."
    ]
@@ -672,12 +672,12 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Zimná nafta pred kopcom",
+   "n": "Kanistre pred kopcom",
    "kto": "Fero",
    "stoj": 26,
-   "t": "Za Lučivnou sa trať dvíha a obyčajná nafta v mraze hustne. Zastav tam, naložíme zimnú a dolejeme ju.",
-   "u": "Zastav, dopĺňa sa zimná nafta.",
-   "stoji": "Zimná nafta sa nalieva do suda.",
+   "t": "Za Lučivnou sa trať dvíha a motor bude ťahať naplno. Zastav tam, naložíme plné kanistre a dolejeme sud.",
+   "u": "Zastav, dopĺňa sa benzín.",
+   "stoji": "Benzín sa nalieva do suda.",
    "konce": [
     "Motor beží hladko aj v mraze."
    ]
@@ -756,14 +756,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Zhustnutá nafta",
+   "n": "Zamrznutá hadica",
    "kto": "Fero",
    "stoj": 26,
-   "t": "V mraze nám zhustla nafta v hadici od suda. V Lučivnej zastav, rozohrejeme ju, inak motor nedostane piť.",
+   "t": "V hadici od suda zamrzla voda a benzín cez ňu neprejde. V Lučivnej zastav, rozohrejeme ju, inak motor nedostane piť.",
    "u": "Zastav, rozohreje sa hadica.",
    "stoji": "Hadica sa rozmrazuje.",
    "konce": [
-    "Nafta zase tečie a motor je spokojný."
+    "Benzín zase tečie a motor je spokojný."
    ]
   },
   "xzach45": {

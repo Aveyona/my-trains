@@ -138,6 +138,14 @@ function mytn_preukaz_chyba( $uid, $druh ) {
 	$now = (int) round( microtime( true ) * 1000 );
 	$t   = mytn_tresty( $uid, 0, $now );
 	$ms  = $t['s'] - $now;
+	$pol = $ms <= 0 && empty( $t['pr'] ) && ! in_array( $druh, MYTN_TB_SMIE, true ) ? mytn_pol_preukaz_do( $uid ) - $now : 0; // odobral ho policajt, body s tým nemajú nič
+	if ( $pol > 0 ) {
+		$min = (int) ceil( $pol / 60000 );
+		return new WP_Error( 'preukaz', sprintf( 'Preukaz rušňovodiča ti policajt odobral ešte na %d h %d min. Dovtedy môžeš viesť osobné vlaky, opravovať trať a jazdiť voľne.', intdiv( $min, 60 ), $min % 60 ), array( 'status' => 403 ) );
+	}
+	if ( ! empty( $t['ps'] ) ) {
+		return new WP_Error( 'preukaz', 'Najprv potrebuješ povolenie vyšetrovne v Pezinku. Otvoríš ju v hlavnom menu pri svojom profile. Dovtedy nemôžeš viesť vlak online, voľná jazda ti ostáva.', array( 'status' => 403 ) );
+	}
 	if ( ( $ms <= 0 && empty( $t['pr'] ) ) || in_array( $druh, MYTN_TB_SMIE, true ) ) {
 		return null;
 	}

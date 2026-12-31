@@ -1,6 +1,6 @@
 // Misie okolo papierne a teplárne v Žiline (data/misie-zilina.json): predstieranie plnej váhy, výhovorky výpravcom a tlačenie vozňov na skládku podľa hlásení. Miesta zastavenia v areáli sú v src/mondi.js.
 /** kroky, ktoré plní sám vodič; pomocníkovi sa nerátajú, rovnako na serveri includes/karci.php a includes/zilina.php */
-export const VODIC = new Set(['meranie', 'setrit', 'svpriec', 'zvaha1', 'zvaha2', 'zvyh1', 'zvyh2', 'zvyh3', 'zsklad']);
+export const VODIC = new Set(['meranie', 'setrit', 'svpriec', 'zvaha1', 'zvaha2', 'zvyh1', 'zvyh2', 'zvyh3', 'zsklad', 'racpsy', 'racklob', 'raclit1', /* ostatné zo zoznamu na serveri, inak by sa poradie úloh druhého hráča posunulo (mytn_karci_ulohy v includes/karci.php) */ 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2', 'hrvaha', 'hrhladko', 'pstpocet', 'pstsvetlo', 'pstzel1', 'pstzel2', 'pstlist', 'pstrych1', 'pstrych2', 'dvojca', 'nenapad', 'kacky', 'tichy', 'pena', 'turteplo']);
 /** predstieranie váhy: o koľko metrov sa začne, dĺžka, najväčšie zrýchlenie a brzdenie v m/s², koľko sekúnd to inšpektor znesie, rýchlosti */
 export const VAHA = { od: 800, dl: 2500, a: 0.22, b: 0.5, s: 6, lim: { zvaha1: 60, zvaha2: 50 } };
 /** skládka: koľaj a metre, kde má stáť čelo vozňov (to isté ako AREALY[-55]), odkiaľ sa navádza, tolerancia pred a za, najviac km/h */
@@ -11,7 +11,7 @@ const NAV = { d: 0, t: -1e9 }, DV = { spol: null };
 /** dvojica hráčov zo src/spolocne.js, dostane ju pri štarte src/karci.js */
 export const nastavDvojicu = (spol) => { DV.spol = spol; };
 /** druhý hráč, ktorý vodiča navádza, alebo null */
-const druhy = () => { const s = DV.spol, d = s && s.d; return d && d.vediem && d.rola === 'vozmajster' && s.druhy() ? d : null; };
+export const druhy = () => { const s = DV.spol, d = s && s.d; return d && d.vediem && d.rola === 'vozmajster' && s.druhy() ? d : null; };
 /** tlačia sa práve vozne na skládku? Kým sa netrafia pod prístrešok, uhlie sa nesype. */
 export const naSkladke = () => performance.now() - NAV.t < 1500;
 /** poloha vozňov pre druhého hráča, posiela sa s polohou vlaku */

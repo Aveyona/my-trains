@@ -86,10 +86,11 @@ function mytn_ochrana_text() {
 		) ),
 		'hra'        => array( 'Hranie s účtom', array(
 			array(
-				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, preukaz, tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
+				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, preukaz, výsledok psychotestu (len body a čas, nič o zdraví), tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
 				'<b>Čas hrania:</b> za každý deň čas, prejdené metre a počet otvorení hry.',
 				'<b>Jazda online:</b> poloha tvojho vlaku alebo postavy v hre, činnosť a hlásené nehody. Tvoju skutočnú polohu hra nezisťuje.',
 				'<b>Čo vidia ostatní:</b> tvoje meno v hre, vlak, polohu na mape hry, miesto v rebríčku a pri niektorých budovách meno majiteľa. E-mail hráči nevidia.',
+				'<b>Vyšetrovňa rušňovodičov:</b> výsledok herného testu, odpovede na tri otázky a rozhodnutie. Vidíš ich ty, hráč, ktorý vyšetrovňu vlastní, a správca. Na skutočné zdravie sa nepýtame.',
 				'<b>Upozornenia:</b> ak si ich zapneš, uložíme adresu, na ktorú ich tvojmu prehliadaču doručí jeho výrobca (Google, Mozilla, Apple alebo Microsoft). Vypnúť ich môžeš kedykoľvek.',
 				'<b>Záznam jazdy:</b> ostáva v tvojom prehliadači. Na server ide, len keď si vytvoríš odkaz na zdieľanie. Otvorí ho každý, kto odkaz má, a môžeš ho zrušiť.',
 			),
@@ -97,6 +98,7 @@ function mytn_ochrana_text() {
 		'spravy'     => array( 'Vysielačka a chat', array(
 			'Textové správy z vysielačky vidia hráči v dosahu. Hlas ide cez náš server k hráčom v dosahu, neukladá sa a hráči si navzájom nevidia IP adresu.',
 			'Správy v chate vidia ľudia v danej miestnosti a ostávajú v nej. V nastaveniach chatu si v časti Moje údaje môžeš stiahnuť svoje údaje a zmazať všetky svoje správy. Nahlásené správy si môže prečítať správca.',
+			'Rušňovodič servisného vlaku môže do chatu poslať chybu so snímkou. Je na nej len obraz hry, môžu tam však byť mená hráčov, ktorí sú práve pri tebe, a ich správy nad postavou. Pred odoslaním ju uvidíš a môžeš ju zrušiť. Pridá sa k nej vlak, rýchlosť, miesto v hre, verzia hry a stupeň grafiky. Správu vidia ľudia v miestnosti Nahlásenie poruchy, samotnú snímku otvorí každý, kto má jej odkaz. Zmaže sa spolu so správou alebo so zrušením účtu.',
 		) ),
 		'ai'         => array( 'Hermes a umelá inteligencia', array(
 			'Hermes je výpravca, ktorého riadi umelá inteligencia Gemini od spoločnosti Google. Keď sa ho niečo spýtaš, Google dostane tvoju otázku a stav hry, v ktorom môžu byť mená hráčov online. V niektorých miestnostiach chatu Hermes správy aj kontroluje alebo hodnotí, vtedy Google dostane text správy a meno autora.',
@@ -160,6 +162,7 @@ function mytn_ochrana_text() {
 				array( 'Poloha v jazde online', '24 hodín' ),
 				array( 'Textové správy vysielačky', '24 hodín, nahlásené 30 dní' ),
 				array( 'História dopravy na serveri', '30 dní' ),
+				array( 'Vyšetrenia vo vyšetrovni rušňovodičov', '30 dní' ),
 				array( 'Správy v chate', 'Kým ich nezmažeš, v niektorých miestnostiach sa mažú samy' ),
 				array( 'Hlásenia chýb a plynulosti', '90 dní' ),
 				array( 'Zdieľaný záznam jazdy', '90 dní alebo kým ho nezrušíš' ),

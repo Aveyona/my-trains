@@ -4,7 +4,7 @@ import { y25 } from './sggmrss.js';
 import { Builder } from '../../build.js';
 
 const DK = 0x24282a, PO = 0x33383b, RM = 0x5a3a30, RT = 0x452c25, ZE = 0x4b5636, ZT = 0x3a442b, CE = 0x222422, OC = 0x74797a, DR = [0x8d7f68, 0x82745e, 0x968870];
-function plosina(b, l) {
+export function plosina(b, l) {
   const c = l / 2; for (const s of [-1, 1]) b.box(s * 1.32, 0.98, 0, 0.14, 0.42, l, RM).box(s * 1.41, 1.2, 0, 0.05, 0.05, l, RT); b.box(0, 0.96, 0, 0.5, 0.38, l, RT); for (let z = -c + 0.8; z < c; z += 1.3) b.box(0, 1.08, z, 2.6, 0.16, 0.12, RT);
   const n = Math.round(l / 0.23); for (let i = 0; i < n; i++) b.box(0, 1.215, -c + (i + 0.5) * l / n, 2.9, 0.05, l / n - 0.012, DR[(i * 7 + (i >> 2)) % 3]); b.rod([-0.6, 0.74, -0.6], [-0.6, 0.74, 0.5], 0.18, PO, 16);
   for (const e of [-1, 1]) { const z = e * c; b.box(0, 1.055, z, 2.8, 0.33, 0.1, RM); for (const s of [-1, 1]) b.rod([s * 0.875, 1.06, z], [s * 0.875, 1.06, z + e * 0.54], 0.1, DK, 14).box(s * 0.875, 1.06, z + e * 0.59, 0.46, 0.34, 0.06, 0x3b4043); b.box(0, 1.04, z + e * 0.06, 0.34, 0.28, 0.06, PO).rod([0, 1.02, z], [0, 0.98, z + e * 0.66], 0.045, DK, 8).rod([0, 1.02, z + e * 0.6], [0, 0.6, z + e * 0.58], 0.033, DK, 8); }

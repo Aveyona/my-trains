@@ -14,11 +14,11 @@ export function naMape(g, T, p, o, od, kruh) {
 /** návod nočnej misie; kde = čo hráč vie o kľúči, dz = čo vie o drezine, touch = dotyková obrazovka, dvaja = meno druhého hráča */
 export const nocny = (kde, dz, touch, pokuta, dvaja) => [
   ['Ovládanie.', touch ? 'Chodíš kruhom vľavo dole. Potiahnutie až za jeho okraj je beh. Pohľad otáčaš druhým prstom. Tlačidlá misie sú v paneli vľavo hore.' : 'W dopredu, S dozadu, A a D nabok, myšou sa otáčaš. Shift je beh. Tlačidlá v paneli vľavo hore stláčaš číslom, napríklad 1.'],
-  ['Nájdi kľúč.', `Začínaš pešo pred stanicou Vrútky. Traťmajster počul, že kľúč visí ${kde}. Nič ti ho neukáže, musíš ho nájsť. Keď si pri ňom, stlač ${touch ? '' : '1, '}Vziať kľúč.`],
+  ['Nájdi kľúč.', `Začínaš pešo pred stanicou Vrútky. Traťmajster počul, že kľúč visí ${kde}. Nič ti ho neukáže, musíš ho nájsť. Keď si pri ňom, stlač ${touch ? '' : 'E, '}Vziať kľúč.`],
   ['Nájdi drezinu.', `Má stáť ${dz}. Na mape ju nenájdeš.`],
   ['Vyhni sa hliadke.', 'Strážnikov je veľa a každý chodí po svojej trase. Vidia len tam, kam svieti ich baterka. Počkaj, kým sa strážnik otočí, a prejdi mu za chrbtom. Choď krokom, beh počujú. Schovaj sa za debny, vozne alebo za roh. Pásik v paneli ukazuje, ako veľmi ťa tušia. Keď je plný, utekaj z dohľadu.'],
   ...(dvaja ? [['Vo dvojici.', `Pri kľúči aj pri drezine stojí strážnik, ktorý sa odtiaľ nehne. Jeden z vás k nemu podíde a stlačí Dať sa do reči. Kým odpovedá na jeho otázky, druhý okolo neho prejde. Dobrá odpoveď rozhovor predĺži.`]] : []),
-  ['Odíď.', `Pri drezine postupne stlač Nastúpiť na drezinu, Odomknúť páku a Odložiť klin${touch ? '' : ' (zakaždým 1)'}. Potom pumpuj (${touch ? 'tlačidlo Zaber' : 'W'}).`],
+  ['Odíď.', `Pri drezine postupne stlač Nastúpiť na drezinu, Odomknúť páku a Odložiť klin${touch ? '' : ' (zakaždým E)'}. Potom pumpuj (${touch ? 'tlačidlo Zaber' : 'W'}).`],
   ['Ujdi polícii.', `Polícia čoskoro zistí, že drezina zmizla, a pôjde za tebou motorovým vozíkom. Za stanicou je výhybka, tam sa trať delí. ${dvaja ? 'Kto drezinu nevedie, toho k nej odvezie traťmajster autom a prehodí ju.' : 'Pred ňou zastav, zoskoč, prehoď ju pákou a znova nastúp.'} Polícia pôjde tam, kam výhybka viedla predtým, vy iným smerom.`],
   ['Keď ťa chytia.', `V stanici zaplatíš ${pokuta} € a začneš znova pred ňou, kľúč ti ostane. Keď ťa polícia dobehne pri úteku, zaplatíš tiež a misia sa končí.`],
 ];
@@ -32,6 +32,13 @@ export const prehlad = (pokuta) => [
   ['Keď ťa chytí', `pokuta ${Math.round(pokuta).toLocaleString('sk')} €, v stanici začneš znova, pri úteku sa misia končí`],
 ];
 /** to isté pre misiu Posledná para v depe Prievidza */
+/** to isté pre misiu Výkres z roku 1940 */
+export const prehladVykres = (pokuta) => [
+  ['1. Výkres', 'dostaneš len opis miesta, nájsť ho musíš sám'],
+  ['2. Areál', 'prejdi tmou celým areálom až k vlečke'],
+  ['3. Odchod', 'odíď s rušňom najviac 10 km/h, inak ťa počujú'],
+  ['Pokuta', suma(pokuta) + ', keď ťa strážnici chytia'],
+];
 export const prehladPara = (pokuta) => [
   ['1. Páka', 'dostaneš len popis miesta, nájsť ju musíš sám'],
   ['2. Rušeň', 'stojí v jednej z brán rotundy, na mape nie je'],
@@ -41,7 +48,7 @@ export const prehladPara = (pokuta) => [
   ['Vo dvojici', 'jeden vedie rušeň, druhý zabáva strážnikov, otáča točňu a prehadzuje výhybky; pozvi ho ešte pred začiatkom, odmenu dostanete obaja'],
   ['Keď ťa chytí', `pokuta ${Math.round(pokuta).toLocaleString('sk')} € a koniec misie`],
 ];
-const DRZ = (touch) => ['Drž sa ďalej od kraja.', `Páku pustíš a znova chytíš ${touch ? 'tlačidlom v paneli' : 'klávesom L'}, potom môžeš chodiť po plošine. Na kraji sa dá za jazdy vypadnúť, hlavne v zákrute. Nič sa ti nestane, drezina zabrzdí a dobehneš ju.`];
+const DRZ = (touch) => ['Drž sa ďalej od kraja.', `Páku pustíš ${touch ? 'tlačidlom v paneli a rovnako ju znova chytíš' : 'klávesom L a znova chytíš klávesom E'}, potom môžeš chodiť po plošine. Na kraji sa dá za jazdy vypadnúť, hlavne v zákrute. Nič sa ti nestane, drezina zabrzdí a dobehneš ju.`];
 /** jazda na drezine bez parťáka */
 export const jazda = (touch) => [
   ['Pumpuj.', `${touch ? 'Ťukaj na Zaber' : 'Stláčaj W'} vždy, keď je značka v žltom poli, vtedy je tvoja rukoväť hore. Kto kláves len drží, ide pomaly.`],

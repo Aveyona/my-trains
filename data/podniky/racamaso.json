@@ -1,0 +1,31 @@
+{
+  "historia": [
+    [
+      "60. roky",
+      "Pri stanici Rača asi v tomto čase postavili mäsokombinát."
+    ],
+    [
+      "90. roky",
+      "Závod prešiel do súkromných rúk."
+    ],
+    [
+      "2000",
+      "Približne v tomto roku je jeho vlečka ešte v zozname vlečiek."
+    ],
+    [
+      "2003",
+      "Časť budov bola v havarijnom stave, neskôr sa opravili mraziarne."
+    ]
+  ],
+  "vlak": "Vlečka je doložená okolo roku 2000, v novšom zozname vlečiek už nie je. Čo po nej presne chodilo, sa nezistilo, tovar v hre je náš úsudok.",
+  "zdroje": [
+    [
+      "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+      "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+    ],
+    [
+      "Informačný systém environmentálnych záťaží",
+      "https://envirozataze.enviroportal.sk/"
+    ]
+  ]
+}
