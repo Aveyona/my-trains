@@ -9,6 +9,7 @@ import { zasnez } from '../../rocne.js';
 import { SVET } from '../../dym.js';
 import { Plocha } from './kupalisko.js';
 import DATA from './tatry.json';
+import MESTO from './ruzomberok-mesto.json'; // väčšie budovy Ružomberka, vyrába ich tools/mesto-stavby.py; k = mestský dom bez drevených balkónov a vikierov
 
 const HN = 0x6b4027, DR = 0x9a6a3e, SIV = 0x8d9498, BI = 0xf1eee6, DV = 16, SIR = 9.6; // atlas má 16 riadkov po jednom poschodí, šírka je 9,6 m (tri okná)
 const R = { omiet: 0, omietP: 1, hraz: 2, hrazP: 3, logia: 4, drevo: 5, drevoP: 6, kamen: 7, krytina: 8, plech: 9, strop: 10, sklo: 11, obchod: 12, logia2: 13, biela: 14 };
@@ -77,7 +78,7 @@ function dom(P, b, B) {
   const D = new Dom(P, b, B), r = D.r, sikme = B.r.filter((q) => q[4]).reduce((a, q) => a + (q[1] - q[0]) * (q[3] - q[2]), 0) > B.S * 0.45, vys = Math.max(...B.r.map((q) => q[6])) - B.z[0]; let [t, m] = (B.t || '').split('+');
   if (!t) t = B.S < 45 ? 'drevo' : sikme ? (B.S > 700 ? 'omiet' : r() < 0.62 ? 'hraz' : r() < 0.35 ? 'drevo' : 'omiet') : B.S > 300 && vys > 9 ? 'logia' : B.S < 160 && vys < 5 ? 'sklad' : 'omiet';
   if (!B.t && t !== 'drevo' && !sikme && B.S > 180 && vys > 7 && B.r.some((q) => (q[7] >> 16) > 1.35 * (q[7] & 255))) { t = 'hraz'; m = 'm'; } // zložitá červená strecha liečebných domov: laser vidí rovinu, na snímke je mansarda
-  const st = STYL[t], col = B.w ?? (t === 'drevo' ? [0xb98a5a, 0x9c6a42, 0x86563a, 0xc49a66][r() * 4 | 0] : t === 'hraz' ? VILY[r() * VILY.length | 0] : BLOKY[r() * BLOKY.length | 0]), vila = t === 'hraz' || t === 'drevo' || (t === 'omiet' && sikme); let kom = 0;
+  const st = STYL[t], col = B.w ?? (t === 'drevo' ? [0xb98a5a, 0x9c6a42, 0x86563a, 0xc49a66][r() * 4 | 0] : t === 'hraz' ? VILY[r() * VILY.length | 0] : BLOKY[r() * BLOKY.length | 0]), vila = !B.k && (t === 'hraz' || t === 'drevo' || (t === 'omiet' && sikme)); let kom = 0;
   for (const [a, c, d, e, k, lo, hi, far] of B.r) {
     const sf = B.st && m !== undefined ? B.st : k && B.st ? B.st : far, L = c - a, H = e - d, q = [a, c, d, e], zm = D.zem((a + c) / 2, (d + e) / 2), o = Math.min(0.75, Math.min(L, H) * 0.12);
     if (!k) { // rovná strecha; mansarda má posledné poschodie v strmej streche
@@ -138,8 +139,8 @@ function balvan(b, x, y, z, r, h) {
 }
 const VYS = { 0: 15, 5: 15, 6: 13, 7: 16.5, 12: 16.5, 21: 8 }; // výšky modelov stromov
 const ZN = (s, i) => { const k = (j) => { const c = s.charCodeAt(j); return c - 35 - (c > 92 ? 1 : 0); }; return k(i) * 91 + k(i + 1); }, DRUH = [0, 5, 6, 7, 12, 21]; // stromy sú zabalené po 6 znakoch, vyrába ich zabal() v tatry-model.py
-const S = 400; // jedna skupina domov = štvorec 400 m, kreslí sa naraz
-export const TATRY_STAVBY = Object.values(DATA).flatMap((D) => {
+// jedna skupina domov = štvorec so stranou S metrov, kreslí sa naraz
+const osady = (o, S = 400) => Object.values(o).flatMap((D) => {
   const u = D.p[0] * Math.PI / 180, kx = 111412.88 * Math.cos(u) - 93.5 * Math.cos(3 * u), sk = new Map(), P = (x, z) => [Math.round((D.p[1] + x / kx) * 1e7), Math.round((D.p[0] - z / 111200) * 1e7)], do_ = (c, k, v) => { const i = Math.floor(c[0] / S) + ',' + Math.floor(c[1] / S); if (!sk.has(i)) sk.set(i, { x: (Math.floor(c[0] / S) + 0.5) * S, z: (Math.floor(c[1] / S) + 0.5) * S, dom: [], ine: [], str: [], park: [], sk: [], kor: [], prud: [], bal: [] }); sk.get(i)[k].push(v); };
   for (const b of D.b) do_(b.c, 'dom', b); for (const m of D.mostiky || []) do_(m[2][0], 'ine', (b) => mostik(b, m)); for (const l of D.lanovky || []) do_(l[1][0], 'ine', (b) => lanovka(b, l)); if (D.pozemna) do_(D.pozemna[0], 'ine', (b) => pozemna(b, D.pozemna));
   for (let i = 0; i < D.t.length; i += 6) { const x = ZN(D.t, i) - 4000, z = ZN(D.t, i + 2) - 4000, h = ZN(D.t, i + 4); do_([x, z], 'str', [x, z, (h / 6 | 0) * 5, DRUH[h % 6]]); } for (const p of D.park) do_(p[0], 'park', p); for (const p of D.skry || []) do_(p, 'sk', p);
@@ -153,3 +154,4 @@ export const TATRY_STAVBY = Object.values(DATA).flatMap((D) => {
     postav() { const g = new THREE.Group(), b = new Builder(), o = new Mur(1.6), t = new Mur(0.62), Pl = new Plocha(), I = new THREE.Group(); for (const B of G.dom) dom(Pl, b, B); for (const f of G.ine) f(b); if (Pl.p.length) I.add(Pl.siet(mat())); g.add(I); const e = new Builder(); e.p = b.p; e.n = b.n; e.c = b.c; if (e.empty) e.box(G.x, -3, G.z, 0.1, 0.1, 0.1, SIV); for (let i = 0; i < e.p.length; i += 3) { e.p[i] -= G.x; e.p[i + 2] -= G.z; } I.position.set(-G.x, 0, -G.z); o.kvader(0, 0.01, 0, 0.01, -3, -2.99); t.kvader(0, 0.01, 0, 0.01, -3, -2.99); return { G: g, b: e, o, t, svetla: [] }; },
   }));
 });
+export const TATRY_STAVBY = osady(DATA), MESTO_STAVBY = osady(MESTO, 800);
