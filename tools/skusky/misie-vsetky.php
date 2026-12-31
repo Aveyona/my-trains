@@ -8,6 +8,7 @@ $FILTRE = array();
 function add_filter( $k, $f, $p = 10, $n = 1 ) { global $FILTRE; $FILTRE[ $k ][] = array( $f, $n ); return true; }
 function apply_filters( $k, $v, ...$a ) { global $FILTRE; foreach ( $FILTRE[ $k ] ?? array() as $q ) { $v = $q[0]( ...array_slice( array( $v, ...$a ), 0, max( 1, $q[1] ) ) ); } return $v; }
 require __DIR__ . '/server-zaklad.php';
+if ( ! function_exists( 'mytn_ma_prestavbu' ) ) { function mytn_ma_prestavbu( $u ) { return true; } } else { foreach ( array( 1, 2 ) as $u ) { ( require __DIR__ . '/zachrana-kup.php' )( $u ); } }
 $ms  = fn() => (int) round( microtime( true ) * 1000 );
 $ZLE = array();
 $zle_ = function ( $id, $co ) use ( &$ZLE ) { $ZLE[] = "$id: $co"; echo "ZLE  $id: $co\n"; };

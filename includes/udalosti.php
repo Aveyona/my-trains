@@ -33,6 +33,7 @@ const MYTN_UDALOSTI = array(
 	'kamene'     => array( 180, 500, 30, 50 ),
 	'uzovka'     => array( 180, 500, 30, 50 ),
 	'medved'     => array( 180, 500, 30, 15 ),
+	'zavprud'    => array( 60, 0, 15, 15 ), // priecestie v misii Závory bez prúdu, autá zastavuje Domino
 	'utek'       => array( 180, 500, 30, 40 ),
 	'dymrus'     => array( 180, 500, 30, 45 ),
 	'iskry'      => array( 180, 500, 30, 45 ),

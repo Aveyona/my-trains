@@ -11,8 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_CIERNY_MS = 21600000; // tak dlho platí doklad o pokute v tom istom vlaku
 
-/** Má hráč kúpený lístok, ktorý ešte nepoužil? */
+/** Má hráč lístok na čas, ktorý ešte platí, alebo lístok do stanice, ktorý ešte nepoužil? */
 function mytn_ma_listok( $uid, $now ) {
+	if ( mytn_listok_cas( $uid, $now ) ) {
+		return true;
+	}
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_cesta', true ), true );
 	return is_array( $d ) && $now - (int) $d['od'] < 12 * 3600000;
 }
@@ -59,7 +62,7 @@ function mytn_cestujuci_rest( $uid, $in, $now ) {
 		if ( ! preg_match( '/^[gh][0-9]{1,10}$/D', $k ) ) {
 			return $zle( 'Tento vlak sa nenašiel.', 400 );
 		}
-		if ( empty( $in['mimo'] ) && mytn_ma_listok( $uid, $now ) ) { // mimo = lístok má, ale tento vlak na ňom nie je
+		if ( mytn_listok_cas( $uid, $now ) || ( empty( $in['mimo'] ) && mytn_ma_listok( $uid, $now ) ) ) { // mimo = lístok do stanice má, ale tento vlak na ňom nie je; lístok na čas platí všade
 			return array( 'ok' => true, 'listok' => 1 );
 		}
 		$p = mytn_cierny( $uid, $k, $now );
