@@ -1,6 +1,6 @@
 """Budovy tatranských osád pri tratiach TEŽ a ozubnici: rozloží obrys z OpenStreetMap na obdĺžniky a z laserovej výšky (DMP 1.0 ÚGKK SR) zmeria odkvap, hrebeň a tvar strechy každého z nich.
 Použitie: python3 -I tools/tatry-model.py [meno…]   (bez mien všetky miesta); zapíše src/modely/stavby/tatry.json
-Miesta, mená stavieb a ich vzhľad sú v tatry-miesta.json. Postup pre nové miesto: python3 tools/kostoly/okno.py meno šírka dĺžka polomery, python3 tools/tatry-snimka.py (rovnaké argumenty), python3 -I tools/tatry-osm.py, potom tento skript. Hotové okná: smo 49.1390 20.2215 1100 550 (rovnaká snímka), ple 49.1210 20.0620 800 1200 (snímka 620 1000), ldo 49.1715 20.2645 500 700, lom 49.1660 20.2800 900 900, hag 49.1210 20.1270 800 500, pol 49.1200 20.1510 600 400, tpo 49.1240 20.1870 700 500, zru 49.1305 20.1995 600 400, dsm 49.1310 20.2395 500 600, hsm 49.1425 20.2450 700 450, les 49.1515 20.2600 900 700, nle 49.1205 20.2535 900 900, str 49.0850 20.0655 700 600, vsl 49.0925 20.2760 700 700. Okná sa prekrývajú, dom aj strom patrí prvému miestu v zozname, preto pri zmene poradia spustiť všetky (asi 40 s).
+Miesta, mená stavieb a ich vzhľad sú v tatry-miesta.json. Postup pre nové miesto: python3 tools/kostoly/okno.py meno šírka dĺžka polomery, python3 tools/tatry-snimka.py (rovnaké argumenty), python3 -I tools/tatry-osm.py, potom tento skript. Hotové okná: smo 49.1390 20.2215 1100 550 (rovnaká snímka), ple 49.1210 20.0620 800 1200 (snímka 620 1000), ldo 49.1715 20.2645 500 700, lom 49.1660 20.2800 900 900, hag 49.1210 20.1270 800 500, pol 49.1200 20.1510 600 400, tpo 49.1240 20.1870 700 500, zru 49.1305 20.1995 600 400, dsm 49.1310 20.2395 500 600, hsm 49.1425 20.2450 700 450, les 49.1515 20.2600 900 700, nle 49.1205 20.2535 900 900, str 49.0850 20.0655 700 600, vsl 49.0925 20.2760 700 700, popr 49.1258 20.0750 700 600, dan 49.1190 20.1690 700 500, lie 49.0935 20.0650 600 700, sum 49.1195 20.1110 400 400. Okná sa prekrývajú, dom aj strom patrí prvému miestu v zozname, preto pri zmene poradia spustiť všetky (asi minúta).
 Vstupy v /tmp (nie sú v gite): /tmp/kostoly/<meno>.npy z tools/kostoly/okno.py, <meno>-c.jpg/.json z tools/tatry-snimka.py, /tmp/osm/t.json z tools/tatry-osm.py. Farba strechy je zo snímky, steny a ich druh sú podľa tabuľky MENA alebo odhad podľa tvaru."""
 import sys,os,json,math,numpy as np,cv2
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);sys.dont_write_bytecode=True
@@ -191,6 +191,45 @@ def ciary(n,z):
             if len(v)>2 and len(v)>z.get('lan',.6)*len(q) and k not in hot: R.setdefault('lanovky',[]).append([pr['subclass'],v]+([] if ko==[1,1] else [ko]));LAN[n].append(k)
     if 'pozemna' in z: R['pozemna']=[q for q in (bod(*p,lambda a:np.percentile(a,25),2) for p in krok(z['pozemna'],12)) if q]
     return R
+def potoky(n,z,D):
+    """kamenisté korytá potokov do 160 m od trate: svetlé kamene na leteckej snímke najviac 16 m od čiary potoka z mapy. D['kor'] = plochy koryta, D['prud'] = čiary vody v nich, D['bal'] = balvany po 6 znakoch (x, z v metroch + 4000, polomer v dm). Poloha je zo snímky, veľkosť balvanov je odhad."""
+    from shapely import prepare,contains_xy
+    lo0,la0=z['p'][1],z['p'][0];kx=111412.88*math.cos(math.radians(la0))-93.5*math.cos(3*math.radians(la0));I=cv2.imread(W+n+'-c.jpg');J=json.load(open(W+n+'-c.json'));p=J[2];H_,W_=I.shape[:2];x0,y1=J[0],J[1];ram=Polygon([(x0,y1),(x0+W_*p,y1),(x0+W_*p,y1-H_*p),(x0,y1-H_*p)]).buffer(-6)
+    P=lambda l:np.array(t.transform([q[0] for q in l],[q[1] for q in l])).T
+    trat=unary_union([LineString(P(l)) for l in json.load(open(H+'/tatry-trat.json'))]);L_=[];ces=[];bud=[]
+    for w,C in (('waterway',L_),('transportation',ces)):
+        for pr,ty,c in O[w]:
+            if ty not in('LineString','MultiLineString') or (w=='waterway' and (pr.get('brunnel')=='tunnel' or pr['class'] not in('stream','river'))) or (w!='waterway' and pr['class'] in('rail','aerialway','path')): continue
+            C+=[LineString(P(l)) if w=='waterway' else LineString(P(l)).buffer(9.5 if pr['class'] in('primary','secondary','trunk') else 5) for l in ([c] if ty=='LineString' else c)]
+    for pr,ty,c in O['building']:
+        for q in (c if ty=='MultiPolygon' else [c]): bud.append(Polygon(P(q[0])).buffer(0))
+    v=unary_union([l for l in L_ if l.intersects(ram)]).intersection(ram).intersection(trat.buffer(160))
+    for k in PRED: # koryto v okne skoršieho miesta je už hotové
+        a=np.load(W+k+'.npy',mmap_mode='r').shape;X,Y=t.transform(MIESTA[k]['p'][1],MIESTA[k]['p'][0]);dx,dy=a[1]/2-6,a[0]/2-6;v=v.difference(Polygon([(X-dx,Y-dy),(X+dx,Y-dy),(X+dx,Y+dy),(X-dx,Y+dy)]))
+    D['kor'],D['prud'],D['bal']=[],[],''
+    if v.is_empty or not z.get('potoky'): return # v obci by svetlé plochy boli dvory a chodníky
+    zona=v.buffer(16).difference(unary_union([c for c in ces if c.intersects(ram)]+[b.buffer(4) for b in bud if b.intersects(ram)]+[trat.buffer(3.2)]));K=round(.5/p);A=cv2.resize(I,(W_//K,H_//K),interpolation=cv2.INTER_AREA);yy,xx=np.mgrid[0:A.shape[0],0:A.shape[1]];gx,gy=x0+(xx+.5)*p*K,y1-(yy+.5)*p*K
+    M=np.zeros(A.shape[:2],np.uint8);q=lambda g:np.round((np.array(g.coords)-(x0,y1))*(1,-1)/(p*K)).astype(np.int32)
+    for g in getattr(zona,'geoms',[zona]):
+        T=np.zeros_like(M);cv2.fillPoly(T,[q(g.exterior)],1);cv2.fillPoly(T,[q(h) for h in g.interiors],0);M|=T
+    B=A.astype(int);mn,mx=B.min(2),B.max(2);sv=((mn>118)&(mx-mn<46)&(M>0)).astype(np.uint8);S=cv2.morphologyEx(sv,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)));S=cv2.morphologyEx(S,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))&M
+    bod=lambda x,y:(lambda g:[round((g[0]-lo0)*kx,1),round((la0-g[1])*111200,1)])(inv.transform(x,y));U=[]
+    for c in cv2.findContours(S,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]:
+        if len(c)<8: continue
+        g=Polygon((c[:,0]+.5)*(1,-1)*p*K+(x0,y1)).buffer(1).simplify(.7)
+        if g.area>45 and g.geom_type=='Polygon': U.append(g)
+    if not U: return
+    U=unary_union(U);U=list(getattr(U,'geoms',[U]));D['kor']=[[bod(*q) for q in g.exterior.coords[:-1]] for g in U];V=unary_union(U)
+    for l in getattr(v.intersection(V.buffer(3)),'geoms',[v.intersection(V.buffer(3))]):
+        if l.geom_type=='LineString' and l.length>6: D['prud'].append([bod(*q) for q in l.simplify(.5).coords])
+    # balvany: najsvetlejšie miesta v koryte, väčšie najprv, ďalej od trate redšie
+    prepare(V);G=mn.astype(np.float32);G=np.where((sv>0)&contains_xy(V,gx,gy),G,0);r,c=np.nonzero((G>0)&(G==cv2.dilate(G,np.ones((3,3)))));o=[];rnd=np.random.default_rng(7);poz=[]
+    for i in np.argsort(-G[r,c]):
+        x,y=gx[r[i],c[i]],gy[r[i],c[i]];d=trat.distance(Point(x,y));R=min(1.3,.38+rnd.exponential(.22))*(1 if d<70 else 1.25)
+        if any((x-a)**2+(y-b)**2<(1.5*(R+e)+(0 if d<70 else 1.6))**2 for a,b,e in poz): continue
+        poz.append((x,y,R));g=bod(x,y);o.append((round(g[0]),round(g[1]),round(R*10)))
+        if len(o)>=700: break
+    f=lambda v:ZN[v//91]+ZN[v%91];D['bal']=''.join(f(a+4000)+f(b+4000)+f(e) for a,b,e in sorted(o,key=lambda q:(q[0]//50,q[1]//50)));print(n,len(U),'korýt',round(V.area),'m2,',len(o),'balvanov')
 if __name__=='__main__':
     D=json.load(open(VON)) if os.path.exists(VON) else {}
     for n in sys.argv[1:] or MIESTA:
@@ -201,5 +240,5 @@ if __name__=='__main__':
             x['m'],x['t'],x['w']=m[2],m[3],int(m[4],16)
             if len(m)>5: x['st']=int(m[5],16)
             if len(m)>6: x['v']=m[6]
-        D[n]={'n':z['n'],'p':z['p'],'nm':z['nm'],'b':B,**ciary(n,z)};stromy(n,z,D[n])
+        D[n]={'n':z['n'],'p':z['p'],'nm':z['nm'],'b':B,**ciary(n,z)};stromy(n,z,D[n]);potoky(n,z,D[n])
     json.dump(D,open(VON,'w'),separators=(',',':'),ensure_ascii=False);print(os.path.getsize(VON)//1024,'kB')
