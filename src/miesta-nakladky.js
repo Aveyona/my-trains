@@ -11,12 +11,14 @@
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
 //      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
 //      Papiereň v Žiline: vlečka je na mape aj na leteckej snímke, odvoz papiera po koľaji je úsudok. Debny a toaletný papier sú len v misiách (data/misie-zilina.json).
+//      Železničné opravovne vo Vrútkach: vlečka je na vlaky.net, dovoz ocele po nej je úsudok.
 //      Terminál pohonných hmôt pri Hornom Hričove: vlečka a koľajová váha sú v zmluvách z rokov 2018 a 2020 (crz.gov.sk), sklad nafty v zozname okresného úradu (minv.sk, 2022).
 //      Strojársky areál v Považskej Bystrici (bývalé Považské strojárne): vlečka je v [1] (Tepláreň), stroje a ložiská sa v závode vyrábali (historickapb.sk). Že dnes po koľaji chodí oceľ, plech, stroje a ložiská, je úsudok.
 //      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
 //      Liehovar v Zlatovciach: vlečka je v [1], stáčanie liehu z cisterien v crz.gov.sk 3998537. Že lieh ide do Slovnaftu a melasa z cukrovarov, je úsudok, sklady pri stanici majú účel vymyslený.
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
+//      Vápenka Dolvap vo Varíne: vlečka je v [1], vápno sa do vozňov plní hubicou na koľaji č. 6 (enviroportal.sk, integrované povoľovanie). Odberatelia po koľaji doložení nie sú, preto vápno odchádza bez miesta vykládky. „Vápno a múka“ je vymyslený náklad misie Najtvrdší rožok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -39,12 +41,15 @@ nové autá n: Devínska Nová Ves=Volkswagen Slovakia; Trnava=PCA Slovakia; Var
 nové autá v: Vrútky=Volkswagen Slovakia
 šrot n: Galanta=Šrotservis; Bytča=TSR Slovakia; Dolný Hričov=Zberné suroviny; Krásna nad Hornádom=Raven; Sereď=Kovod; Šalková=Kovod; Spišská Nová Ves=Kovozber; Košice=Kovmetal; Kostoľany nad Hornádom=Kovplus
 šrot v: Podbrezová=Železiarne Podbrezová; Haniska pri Košiciach=U. S. Steel; Krompachy=Kovohuty; Hronec=ZLH Plus
-cukrová repa v: Sereď=Slovenské cukrovary; Trenčianska Teplá=Považský cukor
+cukrová repa v: Sereď=Slovenské cukrovary; Trenčianska Teplá=cukrovar
+cukor n: Trenčianska Teplá=cukrovar
 obilie n: Galanta=Poľnonákup Galanta; Dolný Štál=Agropodnik Trnava; Lehnice=Agropodnik Trnava; Trenčianske Bohuslavice=Agropodnik; Šenkvice=Poľnonákup Hont; Zemianska Olča=Gamex Trading; Dvory nad Žitavou=Gamex Trading; Gbelce=Gamex Trading; Hontianske Nemce=ADM Slovakia; Levice=ADM Slovakia; Sečovce=ADM Slovakia; Želiezovce=ACHP Levice; Ludanice=ACHP Levice; Lužianky=ACHP Levice; Jesenské=Gemernákup; Rimavská Sobota=Gemernákup; Tornaľa=Gemernákup; Kežmarok=Poľnonákup Tatry; Vranov nad Topľou=Poľnonákup Vranov; Trenčín-Zlatovce=Poľnonákup Trenčín; Leopoldov=obilné silo; Dunajská Streda=obilné silo; Hontianske Tesáre=obilné silo; Lastovce=obilné silo; Bánovce nad Ondavou=obilné silo; Prievidza nákladná stanica=obilné silo; Malacky=obilné silo
+slad n: Trnava=sladovňa
+slad v: Hurbanovo=pivovar
 obilie v: Okoličné=výrobňa krmív; Boleráz=Amylum Slovakia; Sládkovičovo=Mlyn Sládkovičovo; Šurany=Mlyn Šurany; Pohronský Ruskov=Mlyn Pohronský Ruskov; Bíňa=Mlyn Štúrovo; Michalovce=Sladovňa; Hurbanovo=Heineken, sladovňa; Ivanka pri Nitre=Heineken, sladovňa; Trnava=Trnavské sladovne; Krásna nad Hornádom=mlyn ABO Mill; Spišské Vlachy=Spišské kŕmne zmesi; Trenčín-Zlatovce=výrobňa krmív
 oceľové rúry n: Podbrezová=Železiarne Podbrezová
 oceľové profily n: Haniska pri Košiciach=U. S. Steel; Podbrezová=Železiarne Podbrezová
-oceľové profily v: Martin=Ferona; Bytčica=Ferona; Brezno=Ocelservis
+oceľové profily v: Vrútky=železničné opravovne; Martin=Ferona; Bytčica=Ferona; Brezno=Ocelservis
 zvitky plechu n: Haniska pri Košiciach=U. S. Steel
 zvitky plechu v: Senica=ArcelorMittal Gonvarri; Martin=Ferona; Bytčica=Ferona
 pohonné hmoty n: Podunajské Biskupice=Slovnaft
@@ -88,6 +93,9 @@ diely na autá v: Devínska Nová Ves=automobilka
 stroje v: Púchov=závod na pneumatiky
 drevo v: Turany=Drevina
 dvere n: Turany=Drevina
+vápno n: Varín=Dolvap
+vápenec n: Varín=Dolvap
+vápno a múka v: Varín=Dolvap
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie', 'Turany' /* v areáli nie je pri vlečke spevnená plocha pre stroj, dvere aj drevo vezie vlak už naložené */]), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */, 'Turany']) };

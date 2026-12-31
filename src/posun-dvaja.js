@@ -2,6 +2,7 @@
 // Úlohy sú v assets/posun-dvaja.json, poradie krokov a odmenu stráži server (includes/posun-dvaja.php). Hľadanie cesty, pokyny a vozne sú zo src/posun.js, plán zo src/plan.js.
 import { Posun } from './posun.js';
 import { PlanStanice } from './plan.js';
+import { nastavMisieStanic } from './misie-stanic.js';
 import { slova } from './navod-nakladky.js';
 import { suma } from './misie.js';
 import { VAGONY } from './modely/vagony/index.js';
@@ -80,8 +81,8 @@ export class PosunDvaja extends Posun {
     if (this.r && this.bezCesty) { if (d.f === 1) q = stoji ? { t: 'Stoj a počkaj.', p: `Výhybkár ${d.meno} ti stavia cestu.` } : { t: `Zastav: ${slova(dotyk).brzdi}.`, p: 'Cesta ešte nie je postavená.', zle: 1 }; else if (!stoji) q = { t: `Zastav: ${slova(dotyk).brzdi}.`, p: 'Ďalej potrebuješ novú cestu.', zle: 1 }; else { q = { t: 'Vypýtaj si cestu tlačidlom.', p: k.a === 'vezmi' ? 'Výhybkár ti postaví cestu k vozňom.' : 'Výhybkár ti postaví cestu na vyznačenú koľaj.' }; tl = '<button type="button" class="main" data-pd="cesta">Vypýtať cestu</button>'; } }
     this.tl = tl; super.pokyn(k.t + ` (${vz(k.n)})`, q); this.tl = '';
   }
-  vypis(a, b, koniec, O, tr) {
-    if (!this.pd) return super.vypis(a, b, koniec, O, tr); if (!tr) this.el.classList.remove('zle'); const d = this.pd, e = this.h.esc, zost = d.do ? Math.max(0, Math.ceil((d.do - Date.now()) / 1000)) : -1;
+  vypis(a, b, koniec, O, tr, tl) {
+    if (!this.pd) return super.vypis(a, b, koniec, O, tr, tl); if (!tr) this.el.classList.remove('zle'); const d = this.pd, e = this.h.esc, zost = d.do ? Math.max(0, Math.ceil((d.do - Date.now()) / 1000)) : -1;
     const t = `<small>${e(d.n)} · krok ${d.i + 1} z ${d.z}${d.sam ? '' : ` · výhybkár ${e(d.meno)}`}</small><b>${e(a)}</b><p>${tr ? '<span class="tz">Teraz:</span> ' : ''}${this.h.klavesy(b)}</p>${zost >= 0 ? `<p>Koľaj musí byť voľná do <b>${Math.floor(zost / 60)}:${String(zost % 60).padStart(2, '0')}</b>.</p>` : ''}<div>${this.tl || ''}<button type="button" data-pd="koniec">Ukončiť posun</button></div>`;
     if (t !== this.txt || this.el.hidden) { this.txt = t; this.el.innerHTML = t; } if (!this.el.isConnected) this.h.app.append(this.el); this.el.hidden = false;
   }
@@ -128,7 +129,7 @@ export class PosunMisia {
   /** h = { app, S, net, esc, toast, snd, store, api(telo), on() → Online, posun = PosunDvaja, priprav(stanica, vozne) → Promise, profil(p), stavby(), vycvik() } */
   constructor(h) { this.h = h; this.d = null; h.posun.dv = this; const E = (this.el = document.createElement('div')); E.className = 'mt-pdv'; E.hidden = true; h.app.append(E); E.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) this[b.dataset.v](b); }); if (h.store.get('pd', 0)) setTimeout(() => this.pytaj(), 4000); }
   // ------------------------------------------------------------ spojenie
-  async posli(b) { const id = this.d && this.d.id, r = await this.h.api({ ...b, ...(id ? { id } : {}) }); if (r.pd !== undefined) this.stav(r.pd); if (r.hotovo) { if (r.profil) this.h.profil(r.profil); this.odmena(r.hotovo); } return r; }
+  async posli(b) { const id = this.d && this.d.id, r = await this.h.api({ ...b, ...(id ? { id } : {}) }); if (r.pd !== undefined) this.stav(r.pd); if (r.hotovo) { nastavMisieStanic(r.misieStanic); if (r.profil) this.h.profil(r.profil); this.odmena(r.hotovo); } return r; }
   async pytaj() {
     if (this.bezi) return; this.bezi = 1; const d0 = this.d, p = this.h.posun, tu = d0 && d0.posunovac && this.h.S.run && p.u ? this.kde() : undefined; try { const r = await this.h.api({ akcia: 'pdstav', ...(tu ? { tu } : {}) }); if (this.d === d0 || !this.d || (r.pd && r.pd.id === this.d.id)) this.stav(r.pd); this.vyp = 0; } catch (e) { this.vyp = (this.vyp || 0) + 1; if (this.vyp === 3) this.h.toast('Spojenie s druhým hráčom vypadlo, skúšam znova.', 'bad'); } this.bezi = 0;
     clearTimeout(this.tk); if (this.d) this.tk = setTimeout(() => this.pytaj(), PYTAJ);

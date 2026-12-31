@@ -8,14 +8,17 @@ foreach ( array( 1, 2 ) as $u ) { mytn_pripis( $u, 0, 5000, 0, false, 'spolu', f
 $ms = fn() => (int) round( microtime( true ) * 1000 );
 $ch = fn( $r ) => is_wp_error( $r ) ? $r->get_error_message() : '';
 $eu = fn( $u ) => (int) mytn_profil( $u )['peniaze'];
-$r1 = fn( $a, $x = array() ) => rest( array( 'akcia' => $a ) + $x );
+$r1 = function ( $a, $x = array() ) { if ( 'vykzac' === $a ) { update_user_meta( 1, 'mytn_mj', array() ); } return rest( array( 'akcia' => $a ) + $x ); }; // každý začiatok je v skúške nový deň
 $r2 = fn( $a, $x = array() ) => mytn_vykres_rest( 2, array( 'akcia' => $a ) + $x, $ms() );
 $daj = function ( $n ) { $m = get_user_meta( 1, 'mytn_vykres', true ); $m['z'] -= $n; update_user_meta( 1, 'mytn_vykres', $m ); };
+over( 'bez areálu sa nezačne', true, false !== strpos( $ch( $r1( 'vykzac' ) ), 'Misiu odomkne kúpa' ) );
+podnik( 'turany' );
 over( 'útek bez začiatku', 'Misia Výkres z roku 1940 už skončila, začni ju znova.', $ch( $r1( 'vykutek' ) ) );
 $r1( 'vykzac', array( 'obt' => 'narocna' ) ); over( 'príliš rýchlo', 'Rušeň nemohol byť tak rýchlo preč.', $ch( $r1( 'vykutek' ) ) );
 $z = $eu( 1 ); over( 'pokuta', 500, $r1( 'vykchyt', array( 'zle' => 1 ) )['eur'] ); over( 'zopakovaná požiadavka nepokutuje znova', 0, $r1( 'vykchyt' )['eur'] ); over( 'pokuta raz', $z - 500, $eu( 1 ) ); over( 'po chytení je koniec', 'Misia Výkres z roku 1940 už skončila, začni ju znova.', $ch( $r1( 'vykutek' ) ) );
 $r1( 'vykzac', array( 'obt' => 'narocna' ) ); $daj( 200000 ); $z = $eu( 1 ); $r = $r1( 'vykutek' ); over( 'prvý útek v náročnej', array( 17500, 300, 1 ), array( $r['eur'], $r['xp'], $r['prvy'] ) ); over( 'peniaze prišli', $z + 17500, $eu( 1 ) ); over( 'údaje pre hru', array( 1, 875, 'Turany' ), array( $r['misie']['vyk']['u'], $r['misie']['vyk']['eur'], $r['misie']['vyk']['st'] ) );
 foreach ( array( 4375, 0 ) as $e ) { $r1( 'vykzac', array( 'obt' => 'narocna' ) ); $daj( 200000 ); $r = $r1( 'vykutek' ); over( 'opakovanie za štvrtinu a raz za deň', $e, $r['eur'] ); }
+over( 'v ten istý deň sa znova nezačne', 'Dnes si ju už splnil, znova pôjde po polnoci.', $ch( rest( array( 'akcia' => 'vykzac' ) ) ) );
 // dvojica: vedie hráč 1
 $d = array( 'vodic' => 1, 'rola' => 'pomocnik', 'od' => $ms(), 'cis' => 5, 'st' => array(), 'voz' => 0 ); mytn_spol_uloz( 1, array( 's' => 2 ) + $d ); mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
 over( 'druhý sa nemá kam pridať', 'Druhý hráč už misiu Výkres z roku 1940 nehrá.', $ch( $r2( 'vykprid' ) ) ); over( 'začína vodič', true, str_contains( $ch( $r2( 'vykzac' ) ), 'ten povedie rušeň' ) );
