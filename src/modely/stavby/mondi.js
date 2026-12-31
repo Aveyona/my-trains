@@ -27,7 +27,7 @@ export const komin204 = {
   postav() { const q = novy(); q.G.add(dymKomina(0, 204, 0, 2.9)); q.G.add(cervene(q.b, [[198, 3.3, 1], [150, 3.7, 1], [106, 4, 0]])); komin(q.b, 0, 0, 204, 5.3, 3.2, [[195, 204, CE], [190, 195, BI], [185.5, 190, CE], [181, 185.5, BI], [176.5, 181, CE], [161, 176.5, BI], [156.5, 161, CE], [152, 156.5, BI], [147.5, 152, CE], [117, 147.5, BI], [112.5, 117, CE], [108, 112.5, BI], [103.5, 108, CE], [99, 103.5, BI], [94.5, 99, CE]], [60, 106, 150, 198]); return { ...q, svetla: [] }; },
 };
 
-/** druhý komín: že stojí, potvrdil majiteľ hry; miesto je z pôvodného modelu a je odhad (na leteckej snímke z roku 2018 tam komín nie je) */
+/** druhý komín, NEODSTRAŇOVAŤ: majiteľ hry potvrdil, že stojí a že miesto, červené svetlá aj dym sú správne (na leteckej snímke z roku 2018 ho nevidno) */
 export const komin120 = {
   nazov: 'Komín Mondi SCP 120 m', druh: 'továrenský komín', p: [Math.round(P0[0] - 243.5 / 73000 * 1e7), Math.round(P0[1] + 65 / 111200 * 1e7)], os: [1, 0], podlazia: 1, nm: 481, dominanta: 9000, zem: 0,
   casti: [[-3.4, 3.4, -3.4, 3.4]], obrys: stvorec(3.6),
