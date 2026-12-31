@@ -85,7 +85,7 @@ function mytn_obchod_nast() {
 
 /** Herné meno pre iných hráčov. */
 function mytn_obch_meno( $uid ) {
-	return mytn_text_von( mytn_meno( (int) $uid ), 40 ) ?: 'Hráč';
+	return (int) $uid ? ( mytn_text_von( mytn_meno( (int) $uid ), 40 ) ?: 'Hráč' ) : 'Zrušený účet';
 }
 
 // ---------------------------------------------------------------- kto smie
@@ -256,12 +256,6 @@ function mytn_obch_miesto( $druh, $vec, $ks, $uid ) {
 	}
 	if ( ( 'sypka' === $druh && mytn_syp_silo( $vec, $uid ) ) || ( 'bana' === $druh && mytn_ban_riadok( $vec, $uid ) ) ) {
 		return 'bana' === $druh ? 'Kupujúci už túto baňu má.' : 'Kupujúci už toto silo má.';
-	}
-	if ( 'priemysel' === $druh && $kolko( mytn_prm_tab() ) >= mytn_prm_nast()['najviac'] ) {
-		return 'Kupujúci už má najviac podnikov, koľko sa dá (' . mytn_prm_nast()['najviac'] . ').';
-	}
-	if ( 'sypka' === $druh && $kolko( mytn_syp_tab() ) >= mytn_syp_nast()['najviac'] ) {
-		return 'Kupujúci už má najviac síl, koľko sa dá (' . mytn_syp_nast()['najviac'] . ').';
 	}
 	if ( 'vozidlo' === $druh && $kolko( $wpdb->prefix . 'mytn_garaz' ) >= MYTN_GARAZ_MAX ) {
 		return 'Kupujúci má plné depo, zmestí sa doň ' . MYTN_GARAZ_MAX . ' vozidiel.';
@@ -665,7 +659,7 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/obchod', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_obchod_rad' ) );
 } );
 
-add_action( 'deleted_user', function ( $uid ) { // otvorené ponuky zmazaného hráča zaniknú, hotové prevody ostanú v zázname
+add_action( 'deleted_user', function ( $uid ) { // otvorené ponuky zmazaného hráča hneď zaniknú, záznamy potom zmaže includes/ucet-zmaz.php
 	global $wpdb;
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_obch_tab() . " SET stav = 'zrus', koniec = %d WHERE stav = 'ide' AND (kto = %d OR komu = %d)", time(), $uid, $uid ) ); // phpcs:ignore WordPress.DB
 } );

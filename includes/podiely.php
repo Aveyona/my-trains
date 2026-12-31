@@ -404,8 +404,14 @@ function mytn_pod_herna_zisk( $uid ) {
 function mytn_pod_zarobili( $uid, $Z, $e ) {
 	global $wpdb;
 	$s = array_sum( $Z );
-	foreach ( $Z as $st => $x ) {
-		$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_pod_tab() . ' SET zar = zar + %f WHERE st = %s AND user_id = %d AND cas < %d', $x * $e / $s / max( 1, mytn_pod_stare( $st, $uid ) ), $st, $uid, intdiv( mytn_polnoc(), 1000 ) ) ); // phpcs:ignore WordPress.DB
+	$d = intdiv( mytn_polnoc(), 1000 );
+	$K = array_column( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT st, COUNT(*) n FROM ' . mytn_pod_tab() . ' WHERE user_id = %d AND cas < %d GROUP BY st', $uid, $d ) ), 'n', 'st' ); // phpcs:ignore WordPress.DB -- koľko percent mal pred dneškom
+	foreach ( array_chunk( $Z, 100, true ) as $C ) { // po stovkách, hráč môže mať podiel v každej stanici
+		$w = array();
+		foreach ( $C as $st => $x ) {
+			array_push( $w, (string) $st, $x * $e / $s / max( 1, (int) ( $K[ $st ] ?? 0 ) ) );
+		}
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_pod_tab() . ' SET zar = zar + CASE st' . str_repeat( ' WHEN %s THEN %f', count( $C ) ) . ' ELSE 0 END WHERE user_id = %d AND cas < %d AND st IN (' . implode( ',', array_fill( 0, count( $C ), '%s' ) ) . ')', array_merge( $w, array( $uid, $d ), array_map( 'strval', array_keys( $C ) ) ) ) ); // phpcs:ignore WordPress.DB
 	}
 }
 
@@ -468,7 +474,7 @@ function mytn_pod_stanice() {
 	$o = array();
 	foreach ( mytn_pod_priemer() as $st => $q ) {
 		$h   = $d['u'][ $st ] ?? array();
-		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => (int) array_sum( array_map( 'array_sum', $h ) ), 'z' => (int) round( mytn_pod_zisk( $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $n ) + mytn_pod_hrac_zisk( $h, $q, $n )[0] ), 'c' => mytn_pod_cena( $q, $n, (string) $st ), 'p' => $V[ $st ] ?? 0 ) + ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_von( $st, $n ) : array() ) + ( MYTN_POD_ZLATO === (string) $st ? array( 'zl' => array( $n['zlmisie'], $n['zlvlak'] ) ) : array() );
+		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => (int) array_sum( array_map( 'array_sum', $h ) ), 'z' => (int) round( mytn_pod_zisk( $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $n ) + mytn_pod_hrac_zisk( $h, $q, $n )[0] ), 'c' => mytn_pod_cena( $q, $n, (string) $st ), 'p' => $V[ $st ] ?? 0 ) + ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_von( $st, $n ) : array() ) + ( MYTN_POD_ZLATO === (string) $st ? array( 'zl' => array( $n['zlmisie'], $n['zlvlak'] ) ) : array() ) + ( mytn_bez_osobnej( $st ) ? array( 'bez' => 1 ) : array() ); // bez = osobné vlaky tu nestoja, podiely sa už nepredávajú, kúpené ostávajú
 	}
 	return $o;
 }
@@ -485,12 +491,16 @@ function mytn_pod_stav( $uid ) {
 	$n  = mytn_pod_nast();
 	$P  = mytn_pod_priemer();
 	$ja = array();
+	$ce = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT st, plat FROM ' . mytn_pod_tab() . ' WHERE user_id = %d ORDER BY cas DESC, c DESC', $uid ) ) as $r ) { // phpcs:ignore WordPress.DB -- naraz za všetky stanice, hráč ich môže mať stovky
+		$ce[ $r->st ][] = (int) $r->plat;
+	}
 	foreach ( mytn_pod_vlastnici( $uid ) as $s => $q ) {
 		$c = isset( $P[ $s ] ) ? mytn_pod_cena( $P[ $s ], $n, (string) $s ) : 0;
 		$x = 0;
 		$V = array();
-		foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT plat FROM ' . mytn_pod_tab() . ' WHERE st = %s AND user_id = %d ORDER BY cas DESC, c DESC', $s, $uid ) ) as $p ) { // phpcs:ignore WordPress.DB
-			$x  += mytn_pod_vykup( (int) $p, $c, $n );
+		foreach ( $ce[ $s ] ?? array() as $p ) {
+			$x  += mytn_pod_vykup( $p, $c, $n );
 			$V[] = $x;
 		}
 		$ja[] = array( 'n' => (string) $s, 'ks' => $q[ $uid ][0], 'plat' => $q[ $uid ][1], 'nove' => $q[ $uid ][2], 'vykup' => $V ); // vykup[i] = koľko dostane za i + 1 percent
@@ -559,6 +569,9 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 		}
 		if ( ! $P ) {
 			return $zle( 'Táto stanica nie je v ponuke.' );
+		}
+		if ( mytn_bez_osobnej( $st ) ) {
+			return $zle( 'Osobné vlaky v tejto stanici nestoja, preto sa ďalšie podiely nepredávajú. Čo máš, to ti ostáva.' );
 		}
 		if ( $e !== $c * $ks ) {
 			return $zle( $ks . ' % stojí ' . $eur( $c * $ks ) . '. Potvrď kúpu znova.' );

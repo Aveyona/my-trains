@@ -11,7 +11,7 @@ import { akvamarin, akvTextury } from './akvamarin.js';
 const SEV = -6.35, JUH = -7.35, yy = (z) => (z < 42 ? SEV : JUH); // terén: severná a južná časť areálu
 const STR = 0x35302f, DR = 0x6b4128, DR2 = 0x86563a, KREM = 0xe9dcc0, BI = 0xf3f1ea, KOV = 0x9aa3a8, DLA = 0xb49a86;
 let MM = null;
-const mat = () => {
+export const mat = () => {
   if (MM) return MM; const r = rng(41), m = (map, o = {}) => new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.9, ...o });
   // omietka s oknami: dlaždica 3,2 × 2,9 m
   const fas = textura(256, 232, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(120,95,70,.25)'; g.fillRect(0, h - 6, w, 6); g.fillStyle = '#6b4128'; g.fillRect(70, 48, 116, 136); g.fillStyle = '#26323a'; g.fillRect(80, 58, 45, 116); g.fillRect(131, 58, 45, 116); g.fillStyle = 'rgba(190,215,230,.35)'; g.fillRect(80, 58, 45, 30); g.fillRect(131, 58, 45, 30); g.fillStyle = '#7b4c30'; g.fillRect(58, 184, 140, 10); });
@@ -28,13 +28,13 @@ const mat = () => {
 };
 
 /** zbiera trojuholníky s UV v metroch pre jeden materiál */
-class Plocha { constructor() { this.p = []; this.n = []; this.u = []; this.c = []; }
+export class Plocha { constructor() { this.p = []; this.n = []; this.u = []; this.c = []; }
   tri(A, B, C, uA, uB, uC, col) { const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1, k = new THREE.Color(col); for (const [q, w] of [[A, uA], [B, uB], [C, uC]]) { this.p.push(...q); this.n.push(n[0] / l, n[1] / l, n[2] / l); this.u.push(...w); this.c.push(k.r, k.g, k.b); } }
   quad(A, B, C, D, uA, uB, uC, uD, col) { this.tri(A, B, C, uA, uB, uC, col); this.tri(A, C, D, uA, uC, uD, col); }
   siet(m) { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.u, 2], ['color', this.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; } }
-const kladny = (P) => { let a = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a > 0 ? P : [...P].reverse(); };
+export const kladny = (P) => { let a = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a > 0 ? P : [...P].reverse(); };
 /** zaoblenie obrysu orezaním rohov */
-const zaobli = (P) => P.flatMap((p, i) => { const q = P[(i + 1) % P.length]; return [[p[0] * 0.78 + q[0] * 0.22, p[1] * 0.78 + q[1] * 0.22], [p[0] * 0.22 + q[0] * 0.78, p[1] * 0.22 + q[1] * 0.78]]; });
+export const zaobli = (P) => P.flatMap((p, i) => { const q = P[(i + 1) % P.length]; return [[p[0] * 0.78 + q[0] * 0.22, p[1] * 0.78 + q[1] * 0.22], [p[0] * 0.22 + q[0] * 0.78, p[1] * 0.22 + q[1] * 0.78]]; });
 const stred = (P) => [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length];
 
 /** budovy: poschodia, materiál stien a strechy [x, z, šírka, hĺbka, uhol v stupňoch, výška odkvapu, sklon, vikiere] */
@@ -166,7 +166,7 @@ function postav(_, textMat) {
   for (const k of Object.keys(P)) if (P[k].p.length) { const s = P[k].siet(M[k]); if (k === 'voda') s.castShadow = false; G.add(s); } for (const [B, m] of [[L, M.lat], [RU, M.rura]]) { const s = new THREE.Mesh(B.build(), m); s.castShadow = s.receiveShadow = true; G.add(s); }
   o.kvader(0, 0.01, -60, -59.99, 0, 0.01); t.kvader(0, 0.01, -60, -59.99, 0, 0.01); void DLA; return { G, b, o, t, svetla };
 }
-const GUL = new THREE.SphereGeometry(1, 7, 5);
+export const GUL = new THREE.SphereGeometry(1, 7, 5);
 
 const P0 = [194470000, 491012000], geo = ([x, z]) => [Math.round(P0[0] + x / 72945 * 1e7), Math.round(P0[1] - z / 111200 * 1e7)], G = (l) => l.map((P) => P.map(geo));
 export const kupalisko = {

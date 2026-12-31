@@ -1,6 +1,7 @@
 // Cestujúci na nástupištiach: čakajú, prechádzajú sa, a keď vlak zastaví, vystúpia a nastúpia dverami vozňov.
 // Kto čaká, ako vyzerá a kde stojí, vychádza zo stanice a z čísla vlaku, preto to všetci hráči vidia rovnako.
 // Všetci sú jedno hromadné kreslenie, chôdzu hýbe grafická karta. Pohybujú sa v súradniciach nástupišťa: u = pozdĺž, o = naprieč.
+import { Vyhybanie } from './vyhybanie.js';
 import { podNohami } from './zem-ludi.js';
 import * as THREE from 'three';
 import { POC } from './rocne.js';
@@ -15,6 +16,7 @@ import * as Fan from './zapas.js';
 import { postava, material, podoba, chlad, kto, vRuke, KROK } from './dav-model.js';
 import { nah, cislo, rad, zRetazca, miesto as bodMapy } from './plan-aut.js';
 import { F, R as CERV, CR } from './modely/vagony/spolocne.js';
+import { bezOsobnej } from './bez-osobnej.js';
 
 export const BICYKLE = [0x1c1d20, 0xb02a22, 0x2a62a8, 0x2f6b3f, 0xe9eaec, 0x8d949b, 0xd9a02a, 0x5a2f6a];
 const DOSAH = 650, RYCH = 1.3, SCH = 1.41, DV = 11.2;
@@ -30,7 +32,7 @@ function dvereG() {
 
 const f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, VESTA = f3(0xd8e02a), UCIT = f3(0xb5302c), TURISTI = [0xc4561c, 0x2a7ac4, 0x3f8a4a, 0xb8343c, 0xd9a02a].map(f3);
 export class Cestujuci {
-  constructor(scene, world, net, max = 180) {
+  constructor(scene, world, net, max = 180) { this.vyh = new Vyhybanie({ net, land: () => world.land, naPerone: (p, x, z, m) => this.naPerone(p, x, z, m) });
     Object.assign(this, { scene, world, net, max, L: [], st: new Map(), sloty: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); this.N = 300; this.S = [1, 0].map((jem) => { const g = postava(jem), A = {}, [m, d] = material(jem);
     for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3], ['iv', 4]]) { const a = A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
     const o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o); return { g, A, o, n: 0 }; });
@@ -118,7 +120,7 @@ export class Cestujuci {
   stanice(c, hod) {
     const S = new Map(); for (const p of this.world.platforms) { const q = p.rows[p.rows.length >> 1]; if (p.rows.length < 2 || Math.hypot(q[0] - c.x, q[1] - c.z) > DOSAH || this.os(p).W < 1.2 || this.os(p).L < 12) continue; if (!S.has(p.st)) S.set(p.st, []); S.get(p.st).push(p); }
     const P = new Set([...S.values()].flat()); this.L = this.L.filter((q) => P.has(q.p)); const den = hod < 4.5 || hod > 23 ? 0.2 : hod < 6 || hod > 20.5 ? 0.5 : (hod > 6.4 && hod < 8.5) || (hod > 14 && hod < 17.5) ? 1.25 : 0.85;
-    for (const [i, vs] of S) { const s = this.net.stations[i], N = this.nastupistia ? this.nastupistia(i, vs) : null, pl = N && N.length ? N.slice() : vs, h = hash2(Math.round(s.lon / 1e3), Math.round(s.lat / 1e3)), chce = Math.min(this.max * 0.55, Math.round((s.halt ? 6 + h % 9 : 10 + pl.length * 6 + h % 14) * den * this.podiel * this.podlaVlaku(i))), prve = !this.st.has(i), je0 = pl === vs ? 0 : this.L.filter((q) => q.p.st === i && q.stav === 'stoji' && !pl.includes(q.p)).slice(0, 4).forEach((q) => { const V = this.vchod(q.p); q.stav = 'prec'; q.cu = V.u; q.co = V.o; }), je = this.L.filter((q) => q.p.st === i && !q.caka && (q.stav === 'stoji' || q.stav === 'prichod' || q.stav === 'prichadza')).length; void je0; this.st.set(i, 1); if (this.vlakDo) this.predBudovou(i, vs, chce ? 0 : Math.min(8, Math.round((s.halt ? 1 : 2 + vs.length + h % 3) * den * this.podiel)), prve); for (let k = je; k > (chce ? chce + 4 : 0) && k > je - (chce ? 1 : 10); k--) { const q = this.L.find((q) => q.p.st === i && !q.caka && q.stav === 'stoji'); if (q) { const V = this.vchod(q.p); q.stav = 'prec'; q.cu = V.u; q.co = V.o; } }
+    for (const [i, vs] of S) { const s = this.net.stations[i], N = this.nastupistia ? this.nastupistia(i, vs) : null, pl = N && N.length ? N.slice() : vs, h = hash2(Math.round(s.lon / 1e3), Math.round(s.lat / 1e3)), chce = Math.min(this.max * 0.55, Math.round((s.halt ? 6 + h % 9 : 10 + pl.length * 6 + h % 14) * den * this.podiel * this.podlaVlaku(i))), prve = !this.st.has(i), je0 = pl === vs ? 0 : this.L.filter((q) => q.p.st === i && q.stav === 'stoji' && !pl.includes(q.p)).slice(0, 4).forEach((q) => { const V = this.vchod(q.p); q.stav = 'prec'; q.cu = V.u; q.co = V.o; }), je = this.L.filter((q) => q.p.st === i && !q.caka && (q.stav === 'stoji' || q.stav === 'prichod' || q.stav === 'prichadza')).length; void je0; this.st.set(i, 1); if (this.vlakDo) this.predBudovou(i, vs, chce || bezOsobnej(s) ? 0 : Math.min(8, Math.round((s.halt ? 1 : 2 + vs.length + h % 3) * den * this.podiel)), prve); for (let k = je; k > (chce ? chce + 4 : 0) && k > je - (chce ? 1 : 10); k--) { const q = this.L.find((q) => q.p.st === i && !q.caka && q.stav === 'stoji'); if (q) { const V = this.vchod(q.p); q.stav = 'prec'; q.cu = V.u; q.co = V.o; } }
       const kv = this.vlakKl ? zRetazca(this.vlakKl(i)) : 0, sl = this.sloty.get(i), B = sl && sl.kv === kv ? sl.B : new Set(); if (!sl || sl.kv !== kv) this.sloty.set(i, { kv, B }); if (chce && pl.length > 1) { for (const p of pl) if (!p.kl) { const m = p.rows[p.rows.length >> 1]; p.kl = bodMapy(this.net, m[0], m[1]); } pl.sort((a, b) => a.kl - b.kl); }
       for (let n = 0, pr = 0; n < chce && this.L.length < this.max; n++) { if (B.has(n)) continue; if (!prve && (++pr > 3 || je + pr > chce)) break; if (!prve && this.zatarasena(this.vchod(pl[0]))) break; B.add(n); const hs = cislo(this.klStanice(i), kv, n), rs = rad(cislo(hs, 9)), sk = this.skupinka(i, kv, n, hod, chce, pl), p = sk ? sk.p : pl[rs() * pl.length | 0], [u, o] = sk ? [sk.u, sk.o] : this.cakaj(p, rs); if (prve) { const q = this.novy(p, u, o, 'stoji', hs); if (sk) this.clenSkupinky(q, sk); } else { const V = this.vchod(p), q = this.novy(p, V.u, V.o, 'prichod', hs); if (sk) this.clenSkupinky(q, sk); q.cu = u; q.co = o; if (V.cesta) { q.stav = 'prichadza'; q.V = V; q.cesta = [...V.cesta].reverse(); q.ci = 1; [q.x, q.z] = q.cesta[0]; q.y = this.schody(q); } } } }
     for (const i of this.st.keys()) if (!S.has(i)) this.st.delete(i);
@@ -126,7 +128,7 @@ export class Cestujuci {
   }
 
   /** na nástupišti sa čaká len na osobný vlak, ktorý práve prichádza alebo stojí (vlakDo z main.js); inak sú ľudia pred stanicou. Bez vlakDo (editor) sa čaká stále */
-  podlaVlaku(i) { return this.vlakDo ? this.vlakDo(i) : 1; }
+  podlaVlaku(i) { return bezOsobnej(this.net.stations[i]) ? 0 : this.vlakDo ? this.vlakDo(i) : 1; }
   /** miesta pred stanicou: pri stene budovy na strane od koľají, nie na nástupišti, na ceste ani v dome; [x, z, stena x, stena z] */
   predStanicou(i) {
     const b = this.world.buildings.filter((q) => q.st === i && q.pts && q.pts.length > 2).sort((p, q) => q.r - p.r)[0]; if (!b) return []; const K = this.chodci.lines, k = K.length + ':' + this.world.buildings.length + ':' + this.world.platforms.length, X = this.pm || (this.pm = new Map()), m = X.get(i); if (m && m.k === k) return m.M;
@@ -223,10 +225,10 @@ export class Cestujuci {
 
   /** každý snímok; vlaky = [{ id, v, V }], hod = hodina */
   update(c, vlaky, dt, hod = 12) {
-    if (this.on === false) return; dt = Math.min(dt, 0.1); this.t += dt; if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } if ((this.tS -= dt) <= 0) { this.tS = 4; this.stanice(c, hod); } this.zAut(); this.T = vlaky; this.vlaky(vlaky || [], c, dt);
+    if (this.on === false) return; dt = Math.min(dt, 0.1); this.t += dt; this.vyh.spat(this.L, this.chodci.L); if (this.gen !== this.net.gen) { this.gen = this.net.gen; this.reset(); } if ((this.tS -= dt) <= 0) { this.tS = 4; this.stanice(c, hod); } this.zAut(); this.T = vlaky; this.vlaky(vlaky || [], c, dt);
     for (const z of this.vl.values()) for (const d of z.D || []) { if (!z.L) d.tv += dt; if (d.von && this.t > d.volne && this.L.length < this.N - 5) { d.von--; d.volne = this.t + 1.3 + nah(d.kl, d.von, 7) * 0.8; const q = this.novy(d.p, d.u, d.o, 'vystup', cislo(d.kl, d.von, 8)), vy = d.vyl ? Vylet.von(d) : -1; if (vy >= 0) this.clenSkupinky(q, { typ: 'vylet', k: vy }); q.d = d; q.k = 1; this.prah(d, 1, q); this.vymena(d.w, -1, d, q); } }
     const nove = [], dt0 = dt; for (const q of this.L) {
-      dt = dt0 + (q.nt || 0); q.nt = 0; if (dt < 0.06 && (q.stav === 'stoji' || q.stav === 'pred' || q.stav === 'prichod' || q.stav === 'odchadza' || q.stav === 'prichadza') && Math.abs(q.x - c.x) + Math.abs(q.z - c.z) > 250) { q.nt = dt; continue; } // ďaleký cestujúci sa počíta asi 15-krát za sekundu, naraz za celý uplynutý čas; nastupovanie a vystupovanie vždy
+      dt = dt0 + (q.nt || 0); q.nt = 0; if (q.br && (q.stav === 'prec' || q.stav === 'odchadza' || q.stav === 'prichadza' || q.stav === 'prichod')) dt *= 0.25; /* ide tesne za niekým, src/vyhybanie.js */ if (dt < 0.06 && (q.stav === 'stoji' || q.stav === 'pred' || q.stav === 'prichod' || q.stav === 'odchadza' || q.stav === 'prichadza') && Math.abs(q.x - c.x) + Math.abs(q.z - c.z) > 250) { q.nt = dt; continue; } // ďaleký cestujúci sa počíta asi 15-krát za sekundu, naraz za celý uplynutý čas; nastupovanie a vystupovanie vždy
       const x = q.x, z = q.z; q.v = 0; const H = this.pesi, dh = H ? Math.hypot(H.x - x, H.z - z) : 99; if (q.hov > 0 && q.stav !== 'dnu' && q.stav !== 'vystup' && q.stav !== 'kdveram' && q.stav !== 'rad') { q.hov -= dt; this.natoc(q, Math.atan2(-(q.hx.x - x), -(q.hx.z - z)), dt * 6); q.w = (q.w || 0) * Math.max(0, 1 - dt * 8); continue; }
       if (q.stav === 'stoji' && dh < 0.75) { const n = this.naPerone(q.p, H.x, H.z, 1); /* hráčovi uhne o krok pozdĺž nástupišťa */ if (n) { const L = this.os(q.p).L, k = q.u >= n[0] ? 1 : -1, u = q.u + k * dt * 1.2; q.u = u < 1.5 || u > L - 1.5 ? q.u - k * dt * 1.2 : u; this.miesto(q.p, q.u, q.o, q); q.v = 1; } }
       if (q.caka && q.stav === 'stoji' && (q.caka -= dt) <= 0) { const V = this.vchod(q.p); if (this.zatarasena(V)) q.caka = 5 + this.nq(q) * 4; else { q.caka = 0; q.stav = 'prec'; q.cu = V.u; q.co = V.o; } }
@@ -245,13 +247,13 @@ export class Cestujuci {
       else if (q.stav === 'prichadza') { if (this.poCeste(q, dt)) { const n = this.naPerone(q.p, q.x, q.z, 1); if (n) { q.u = n[0]; q.o = n[1]; } q.stav = 'prichod'; } }
       q.w = (q.w || 0) + ((q.v > 0 ? 1 : 0) - (q.w || 0)) * Math.min(1, dt * 8); q.f += dt * q.v * 4.9;
     }
-    dt = dt0; this.L = this.L.filter((q) => !q.koniec); for (const q of nove) this.naBus(q); this.chodci.max = Math.round(this.max / 3); this.chodci.pesi = this.pesi; this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza' || q.pm).concat(this.chodci.L); this.kresli(c);
+    dt = dt0; this.L = this.L.filter((q) => !q.koniec); for (const q of nove) this.naBus(q); this.chodci.max = Math.round(this.max / 3); this.chodci.pesi = this.pesi; this.chodci.update(c, dt, hod, this.prsi); this.naCeste = this.L.filter((q) => q.stav === 'odchadza' || q.stav === 'prichadza' || q.pm).concat(this.chodci.L); this.vyh.krok([this.L, this.chodci.L], this.pesi || this.oko || c, this.stup === 1 ? 28 : 45, this.pesi, dt); this.kresli(c);
   }
   kresli(c) {
     const ox = Math.round(c.x / 200) * 200, oz = Math.round(c.z / 200) * 200, zima = chlad(), oko = this.oko || c, bl = this.max > 110 ? 36 : 18; let n = 0; for (const q of this.S) q.n = 0;
     for (const q of this.L.concat(this.chodci.L, this.chodci.cars && this.chodci.cars.jazdci || [], this.doma || [])) {
       if (n >= this.N) break; if (q.skry || (this.stup === 1 && Math.hypot(q.x - oko.x, q.z - oko.z) > 160)) continue; /* na Mobile sa ľudia ďalej než 160 m nekreslia */ const { A, n: i } = this.S[Math.hypot(q.x - oko.x, q.z - oko.z) < bl && this.S[0].n < 32 ? 0 : 1]; this.S[A === this.S[0].A ? 0 : 1].n++; n++; if (q.dz === undefined) q.dz = this.nq(q) < 0.65 && !(q.fl & 2) && !(q.typ === 1 || q.typ === 2 || q.typ === 4); if (!q.iv || q.ivz !== zima) { q.iv = podoba(q, zima); q.ivz = zima; if (q.iv[4] < 1) { if (q.c3[0] > 0.2) q.c3 = V_[q.fl & 1 ? 3 : 1]; if (!(q.fl & 2) && !q.hra && nah(q.h, 721) < 0.6) q.fl |= 4; /* školák s taškou */ } if (q.typ === 1) q.c3 = V_[5]; }
-      A.im.setXYZW(i, q.x - ox, q.y, q.z - oz, q.a); A.iw.setXYZW(i, q.f, q.w || 0, (q.iv[4] < 1 ? q.fl & ~2 : q.fl) + (this.prsi && q.dz ? 8 : 0), q.m * q.iv[4]); const vr = this.prsi && q.dz ? 0 : vRuke(q, q.pm || q.zas || q.l); if (vr && q.vt !== undefined && !(q.w > 0.3)) q.f += Math.min(0.2, this.t - q.vt); q.vt = this.t; /* v stoji občas zdvihne ruku k ústam */ A.iv.setXYZW(i, q.iv[0], q.iv[1], vr ? q.iv[2] % 4 + 4 * vr : q.iv[2], q.iv[3]); A.c0.setXYZ(i, ...q.c0); A.c1.setXYZ(i, ...q.c1); A.c2.setXYZ(i, ...q.c2); A.c3.setXYZ(i, ...q.c3);
+      A.im.setXYZW(i, q.x - ox, q.y, q.z - oz, q.a + (q.ua || 0)); A.iw.setXYZW(i, q.f, q.w || 0, (q.iv[4] < 1 ? q.fl & ~2 : q.fl) + (this.prsi && q.dz ? 8 : 0), q.m * q.iv[4]); const vr = this.prsi && q.dz ? 0 : vRuke(q, q.pm || q.zas || q.l); if (vr && q.vt !== undefined && !(q.w > 0.3)) q.f += Math.min(0.2, this.t - q.vt); q.vt = this.t; /* v stoji občas zdvihne ruku k ústam */ A.iv.setXYZW(i, q.iv[0], q.iv[1], vr ? q.iv[2] % 4 + 4 * vr : q.iv[2], q.iv[3]); A.c0.setXYZ(i, ...q.c0); A.c1.setXYZ(i, ...q.c1); A.c2.setXYZ(i, ...q.c2); A.c3.setXYZ(i, ...q.c3);
     }
     for (const q of this.S) { q.g.instanceCount = q.n; if (q.n) for (const a of Object.values(q.A)) a.needsUpdate = true; q.o.position.set(ox, 0, oz); q.o.visible = q.n > 0 && this.on !== false; }
     const M = this._m || (this._m = new THREE.Matrix4()), Q = this._k || (this._k = new THREE.Matrix4()); let k = 0; for (const D of [this.navyse || [], ...[...this.vl.values()].map((z) => z.D || [])]) for (const d of D) { if (k >= 160) break; if (this.dvereV && this.dvereV.stanica(d)) continue; /* vozeň má skutočné dvere */ const o = Math.min(1, d.tv * 2.2); Q.makeRotationY(d.s > 0 ? 0 : Math.PI).scale(new THREE.Vector3(Math.max(0.05, o), 1, 1)).setPosition(d.s * d.sch, d.F - 0.06, d.z); this.dv.setMatrixAt(k++, M.multiplyMatrices(d.w.G.matrixWorld, Q)); } this.dv.count = k; this.dv.instanceMatrix.needsUpdate = true;

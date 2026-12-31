@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.5
+ * Version: 1.0.7
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.5';
+const MYTN_VERSION = '1.0.7';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -36,10 +36,16 @@ require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
+require_once MYTN_DIR . 'includes/urad.php'; // Dopravný úrad v Bratislave, jeho majiteľ je policajt
+require_once MYTN_DIR . 'includes/policia.php'; // práca policajta: kontroly, konflikty, vyšetrovanie nehôd
+require_once MYTN_DIR . 'includes/policia-misie.php'; // päť policajných misií
+require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
+require_once MYTN_DIR . 'includes/rdepa.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
 require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
+require_once MYTN_DIR . 'includes/letisko-liskova.php'; // letisko Lisková: denná dotácia a misie s rogalom
 require_once MYTN_DIR . 'includes/letiska-vlak.php'; // vlakové misie letísk, príchod pred odletom
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
 require_once MYTN_DIR . 'includes/restart.php'; // reštart misie za polovicu ceny odomknutia
@@ -57,6 +63,7 @@ require_once MYTN_DIR . 'includes/preteky.php';
 require_once MYTN_DIR . 'includes/sutaz.php';
 require_once MYTN_DIR . 'includes/statistika.php';
 require_once MYTN_DIR . 'includes/chyby.php'; // hlásenia chýb a FPS z prehliadačov
+require_once MYTN_DIR . 'includes/navstevnost.php'; // koľko ľudí hru otvára
 require_once MYTN_DIR . 'includes/oznamy.php'; // oznamy hráčom a kto má otvorenú hru
 require_once MYTN_DIR . 'includes/akcie.php'; // akcie s vyššou odmenou a darčekové kódy
 require_once MYTN_DIR . 'includes/karta.php';
@@ -72,6 +79,7 @@ require_once MYTN_DIR . 'includes/nicenie.php'; // zásahy kanónom
 require_once MYTN_DIR . 'includes/autovlak.php'; // zrážka vlaku s autom, ktoré šoféruje hráč
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
+require_once MYTN_DIR . 'includes/odtiahni.php'; // misia za odtiahnutie cudzích vozňov z trate
 require_once MYTN_DIR . 'includes/mimoriadnosti.php';
 require_once MYTN_DIR . 'includes/kariera.php';
 require_once MYTN_DIR . 'includes/tresty.php';
@@ -83,6 +91,7 @@ require_once MYTN_DIR . 'includes/vlastnictvo-spat.php'; // vozidlá a banka vo 
 require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/posun.php'; // odmena za posun v jazde online
 require_once MYTN_DIR . 'includes/spolocne.php';
+require_once MYTN_DIR . 'includes/pomoc.php'; // výhybky, prehliadky a lístky pomocníka v misiách pre dvoch
 require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
@@ -90,6 +99,13 @@ require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách 
 require_once MYTN_DIR . 'includes/korytnica.php'; // Korytnička: prepínač a misie
 require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na kúpu
 require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
+require_once MYTN_DIR . 'includes/ocel.php'; // misie okolo oceliarní U. S. Steel Košice
+require_once MYTN_DIR . 'includes/menaren.php'; // misie okolo meniarne Kráľova Lehota
+require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
+require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
+require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
+require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
+require_once MYTN_DIR . 'includes/pila.php'; // misie pre pílu v Liptovskom Hrádku
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
@@ -98,11 +114,13 @@ require_once MYTN_DIR . 'includes/hry-stanice.php'; // snooker a Ružomberský b
 require_once MYTN_DIR . 'includes/karci.php';
 require_once MYTN_DIR . 'includes/zachrana.php'; // misie Záchranná elektráreň po prestavbe na bežné koľaje
 require_once MYTN_DIR . 'includes/drezina-misie.php';
+require_once MYTN_DIR . 'includes/para-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
+require_once MYTN_DIR . 'includes/chodec.php'; // kde postava skončila
 require_once MYTN_DIR . 'includes/cestujuci.php'; // kontrola lístka a pokuta
 require_once MYTN_DIR . 'includes/noviny.php';
 require_once MYTN_DIR . 'includes/stali.php';
@@ -125,13 +143,18 @@ require_once MYTN_DIR . 'includes/hermes-chat.php'; // výpravca v chate, miestn
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/editor-misie.php';
 require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hráčov
+require_once MYTN_DIR . 'includes/ucet-zmaz.php'; // zrušenie účtu zmaže všetky záznamy hráča
+require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a cookies
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
+	require_once MYTN_DIR . 'includes/admin-tabulky.php'; // chýbajúce stĺpce v databáze, len číta
 	require_once MYTN_DIR . 'includes/admin-teraz.php';
 	require_once MYTN_DIR . 'includes/admin-oznamy.php';
+	require_once MYTN_DIR . 'includes/admin-ochrana.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
+	require_once MYTN_DIR . 'includes/admin-navstevnost.php';
 	require_once MYTN_DIR . 'includes/admin-chyby.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
 	require_once MYTN_DIR . 'includes/admin-banka.php';

@@ -23,7 +23,7 @@ function mytn_boh_majetok( $len = 0 ) {
 	};
 	$z = mytn_vlast_zarobky();
 	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_poz_tab() . " WHERE druh = 'depo'" ) as $r ) { // phpcs:ignore WordPress.DB
-		$daj( $r->user_id, 'depo', $r->skry ? 'Vlastné depo' : $r->nazov, $r->poz, 0, mytn_vlast_plat( $r ), $z[ (int) $r->id ]['spolu'] ?? 0, (int) $r->cas );
+		$daj( $r->user_id, 'depo', $r->skry ? 'Vlastné depo' : $r->nazov, $r->poz, 0, mytn_vlast_plat( $r ), 0, (int) $r->cas ); // z pozemkov sa nezarába
 	}
 	foreach ( mytn_pod_prehlad() as $r ) {
 		$daj( $r->user_id, 'stanica', $r->st, $r->st, $r->ks, $r->plat, $r->zar, $r->cas );
@@ -42,6 +42,15 @@ function mytn_boh_majetok( $len = 0 ) {
 	}
 	foreach ( mytn_let_prehlad() as $r ) {
 		$daj( $r->user_id, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
+	}
+	foreach ( mytn_rdp_prehlad() as $r ) {
+		$daj( $r->user_id, 'rdepo', mytn_rdepa()[ $r->rdepo ]['n'] ?? $r->rdepo, $r->rdepo, 0, $r->plat, 0, $r->cas );
+	}
+	foreach ( mytn_kpa_prehlad() as $r ) {
+		$daj( $r->user_id, 'kupalisko', MYTN_KUPALISKA[ $r->kupalisko ]['n'] ?? $r->kupalisko, $r->kupalisko, 0, $r->plat, $r->zar, $r->cas );
+	}
+	foreach ( mytn_ur_prehlad() as $r ) {
+		$daj( $r->user_id, 'urad', MYTN_URAD[ $r->urad ]['n'] ?? $r->urad, $r->urad, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_sta_prehlad() as $r ) {
 		$daj( $r->user_id, 'stadion', isset( MYTN_STADIONY[ $r->stadion ] ) ? MYTN_STADIONY[ $r->stadion ]['n'] . ', ' . MYTN_STADIONY[ $r->stadion ]['m'] : $r->stadion, $r->stadion, 0, $r->plat, $r->zar, $r->cas );

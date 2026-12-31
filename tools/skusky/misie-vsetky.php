@@ -48,13 +48,14 @@ $dvojica = function ( $id, $praca ) use ( $roly, $ms ) {
 /** vlak naozaj prejde cestu: server dostáva polohu každých 10 sekúnd, na každej tretine cesty $vyp sekúnd nič; $cast = akú časť cesty prešiel */
 $jazda = function ( $id, $z, $c, $cast = 1, $vyp = 0 ) use ( $wpdb, $st, $ms ) {
 	$a = array( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7 ); $b = array( $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 );
-	$n = max( 6, (int) ceil( mytn_vzd( $a[0], $a[1], $b[0], $b[1] ) / 0.2 ) ); // okolo 70 km/h
+	$kruh = $z === $c; if ( $kruh ) { $b[0] += 1.8 / 73.2; } // okružná misia: 1,8 km tam a späť
+	$n = max( 6, (int) ceil( ( $kruh ? 2 : 1 ) * mytn_vzd( $a[0], $a[1], $b[0], $b[1] ) / 0.2 ) ); // okolo 70 km/h
 	$t = $ms() - $n * 10000 - 4 * $vyp * 1000 - 60000;
 	$wpdb->query( "UPDATE wp_mytn_misie SET trasa = '', start = " . min( $t - 1000, $ms() - 36000000 ) . " WHERE id = $id" );
 	for ( $i = 0; $i <= $n * $cast; $i++ ) {
-		$t += 10000; $f = $i / $n;
+		$t += 10000; $f = $i / $n; $g = $kruh ? 1 - abs( 1 - 2 * $f ) : $f;
 		if ( $vyp && $i && 0 === $i % max( 2, (int) ( $n / 3 ) ) ) { $t += $vyp * 1000; }
-		mytn_trasa_pridaj( 1, array( 'e' => 2000000, 'v' => 20, 'x' => round( $a[0] + ( $b[0] - $a[0] ) * $f, 5 ), 'y' => round( $a[1] + ( $b[1] - $a[1] ) * $f, 5 ) ), $t );
+		mytn_trasa_pridaj( 1, array( 'e' => 2000000, 'v' => 20, 'x' => round( $a[0] + ( $b[0] - $a[0] ) * $g, 5 ), 'y' => round( $a[1] + ( $b[1] - $a[1] ) * $g, 5 ) ), $t );
 	}
 };
 $ciel = function ( $m, $z ) use ( $st ) { // voľný cieľ: prvá stanica v dovolenej vzdialenosti, ako ju vyberá hra
@@ -89,7 +90,7 @@ foreach ( $H as $id => $m0 ) {
 		$jazda( $a3['id'], $z, $c, 0.05 );
 		$fin = array( 'akcia' => 'hotovo', 'hod' => array(), 'prace' => 5, 'nak' => 0 );
 		$daleko = $akc( array( 'id' => $a3['id'] ) + $fin );
-		if ( $z !== $c && ! is_wp_error( $daleko ) && mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) > 3 ) { $zle_( $me, 'vyplatila sa na štarte' ); continue; }
+		if ( ! is_wp_error( $daleko ) && ( $z === $c || mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) > 3 ) ) { $zle_( $me, 'vyplatila sa na štarte' ); continue; }
 		$poloha( $c );
 		if ( $dva ) { $dvojica( $id, 7 ); }
 		if ( mytn_vzd( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7, $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 ) > 3 && ! is_wp_error( $akc( array( 'id' => $a3['id'] ) + $fin ) ) ) { $zle_( $me, 'vyplatila sa bez prejdenej cesty' ); continue; }

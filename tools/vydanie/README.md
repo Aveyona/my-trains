@@ -19,3 +19,4 @@ Keď zmenený PHP súbor volá funkcie z nového súboru, stránka padá (500), 
 - `medzistav.py STARY NOVY PORADIE`: v každom kroku nahrávania hľadá PHP funkcie a konštanty, ktoré na webe ešte nie sú. Spusti ho pred každým vydaním.
 - `odtlacok.py COMMIT`: odtlačok údajov, ktorý má mať po vydaní server premávky.
 - `casy.py COMMIT`: do denníka zmien prenesie časy už vydaných verzií.
+- Premenná `NASTROJE` je priečinok s nástrojmi, zoznamami poradia, `node_modules` a `venv`. Bez nej sa použije priečinok skriptu. Cestu s menom používateľa počítača do súborov nepíš, repozitár je verejný.

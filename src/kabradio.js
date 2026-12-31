@@ -96,7 +96,7 @@ export class KabRadio {
     if (!S.run && (this.zap || this.ine)) { this.zap = this.ine = false; this.pok = 0; } // nová jazda začne potichu
     if (!S.run && this.otvorene) this.zavri();
     // cestujúci sa dozvie, čo hrá a ako to vypne
-    { const k = c && c.st ? c.id + ':' + c.st : ''; if (k !== this.ozn && (!k || this.podla.has(c.st))) { this.ozn = k; if (k && this.poc) toast(`Rušňovodič <b>${esc(c.meno)}</b> pustil do vozňov rádio <b>${esc(this.podla.get(c.st).name)}</b>. Vypneš ho ${this.h.touch ? 'v ponuke Funkcie vlaku, Rádio' : 'v okne rádia, kláves <b>0</b>'}.`); } else if (k && k !== this.ozn) this.dohladaj(c.st); }
+    { const k = c && c.st ? c.id + ':' + c.st : ''; if (k !== this.ozn && (!k || this.podla.has(c.st))) { this.ozn = k; if (k && this.poc) toast(`Rušňovodič <b>${esc(c.meno)}</b> pustil do vozňov rádio <b>${esc(this.podla.get(c.st).name)}</b>. Vypneš ho ${this.h.touch ? 'ťuknutím na rádio na pulte alebo vo Funkciách rušňovodiča' : 'v okne rádia, kláves <b>0</b>'}.`); } else if (k && k !== this.ozn) this.dohladaj(c.st); }
     if (!C) { if (this.a) this.stop(); this.stav = this.zap && this.stav === 'nejde' ? 'nejde' : ''; }
     else {
       if (this.ktora !== C.s.id) { this.ktora = C.s.id; this.pok = 0; this.stav = ''; }

@@ -111,7 +111,7 @@
      ]
     },
     {
-     "n": "Mokré polená",
+     "n": "Voda v nafte",
      "druh": "",
      "zac": "",
      "ciel": "",
@@ -207,7 +207,7 @@
    "rus": "elektraren",
    "supr": "",
    "poc": "sneh",
-   "t": "Mrzne, ohrev výhybiek v Štrbe nejde a vlaky čakajú. Trať tam celou cestou stúpa, drž oheň v kotle a dovez do Štrby prúd.",
+   "t": "Mrzne, ohrev výhybiek v Štrbe nejde a vlaky čakajú. Trať tam celou cestou stúpa, stráž naftu v nádržke a dovez do Štrby prúd.",
    "z": "Výhybky sa rozmrazili a vlaky sa zase hýbu. Výpravca ti zamával čiapkou.",
    "zz": "Vlaky sa zase hýbu, aj keď to chvíľu trvalo. Posledný ľad vysekala čata.",
    "eur": 6000,
@@ -223,7 +223,7 @@
    ],
    "var": [
     {
-     "n": "Zamrznutá hadica",
+     "n": "Zhustnutá nafta",
      "druh": "",
      "zac": "",
      "ciel": "",
@@ -371,7 +371,7 @@
    "u": "Zastav, vymenia sa poistky.",
    "stoji": "Vymieňajú sa mokré poistky.",
    "konce": [
-    "Nové poistky držia. Staré sa sušia na kotle."
+    "Nové poistky držia. Staré sa sušia pri motore."
    ]
   },
   "xzach15": {
@@ -532,14 +532,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Dymia mokré polená",
+   "n": "Voda v nafte",
    "kto": "Fero",
    "stoj": 36,
-   "t": "Kotol dymí, polená navlhli. Pri zastávke Holiša zastav, vymeníme ich za suché a potom pustíme dojačky.",
-   "u": "Zastav, vymenia sa polená.",
-   "stoji": "Suché polená idú do kotla, dojačky sa rozbiehajú.",
+   "t": "Motor kašle, v nafte je voda. Pri zastávke Holiša zastav, vypustíme ju, dolejeme čistú naftu a potom pustíme dojačky.",
+   "u": "Zastav, mení sa nafta.",
+   "stoji": "Čistá nafta ide do nádržky, dojačky sa rozbiehajú.",
    "konce": [
-    "Kotol ťahá a dojačky idú naplno."
+    "Motor ťahá a dojačky idú naplno."
    ]
   },
   "xzach31": {
@@ -672,14 +672,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Prikúriť pred kopcom",
+   "n": "Zimná nafta pred kopcom",
    "kto": "Fero",
    "stoj": 26,
-   "t": "Za Lučivnou sa trať dvíha a mráz berie kotlu silu. Zastav tam, naložíme suché drevo a prikúrime.",
-   "u": "Zastav, treba prikúriť.",
-   "stoji": "Do kotla sa prikladá.",
+   "t": "Za Lučivnou sa trať dvíha a obyčajná nafta v mraze hustne. Zastav tam, naložíme zimnú a dolejeme ju.",
+   "u": "Zastav, dopĺňa sa zimná nafta.",
+   "stoji": "Zimná nafta sa nalieva do suda.",
    "konce": [
-    "Kotol hučí a tlak je tam, kde má byť."
+    "Motor beží hladko aj v mraze."
    ]
   },
   "xzach42": {
@@ -756,14 +756,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Zamrznutá voda",
+   "n": "Zhustnutá nafta",
    "kto": "Fero",
    "stoj": 26,
-   "t": "Zamrzla nám hadica od nádrže. V Lučivnej zastav, rozohrejeme ju, kotol bez vody nemôže ísť.",
+   "t": "V mraze nám zhustla nafta v hadici od suda. V Lučivnej zastav, rozohrejeme ju, inak motor nedostane piť.",
    "u": "Zastav, rozohreje sa hadica.",
    "stoji": "Hadica sa rozmrazuje.",
    "konce": [
-    "Voda tečie a kotol je spokojný."
+    "Nafta zase tečie a motor je spokojný."
    ]
   },
   "xzach45": {
@@ -787,7 +787,7 @@
    "n": "Čaj pre čatu",
    "kto": "Vedúci čaty",
    "stoj": 26,
-   "t": "V zastávke Štrba sa zohrieva čata, ktorá odhadzuje sneh. Zastav, dáme im horúci čaj z kotla a vezmeme lopaty.",
+   "t": "V zastávke Štrba sa zohrieva čata, ktorá odhadzuje sneh. Zastav, dáme im horúci čaj z termosky a vezmeme lopaty.",
    "u": "Zastav, čata dostane čaj.",
    "stoji": "Čata pije čaj a podáva lopaty.",
    "konce": [
