@@ -2559,5 +2559,69 @@
  "htur1": {"h": ["Štvorrámová píla bola srdcom nového závodu, ktorý v Turanoch vyrastal od roku 1940.", "V zozname vlečiek ŽSR má stanica Turany vlečku s prípojom na koľaji 7. Že je to práve tá pri areáli Dreviny, je náš úsudok.", "Výkres a jeho cesta do múzea v Martine sú v hre vymyslené."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"], ["Zoznam vlečiek ŽSR", "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"]]},
  "htur2": {"h": ["Dvere sa v Turanoch naozaj vyrábajú. V areáli bývalej Dreviny ich od mája 2002 robí firma Nová Drevina.", "V roku 1987 mal podnik Drevina sedem závodov a tri a pol tisíca zamestnancov.", "Hotel v Žiline, 117 dverí a hádka o tie posledné sú v hre vymyslené. Či dvere niekedy vozil vlak, sa nám zistiť nepodarilo."], "z": [["Nová Drevina", "https://www.novadrevina.sk/"], ["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
  "htur3": {"h": ["Píla v Turanoch vyhorela v lete 1914 a v roku 1964 oheň zničil v závode tri haly.", "Piliny dokážu tlieť dlho a potichu. Vzduch oheň rozdúchava, preto sa uhasí až vtedy, keď sa piliny prehrabú a polejú.", "Vozeň s tlejúcimi pilinami je v hre vymyslený, oba požiare sú skutočné."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
- "htur4": {"h": ["Na vysokom komíne v areáli Dreviny je naozaj vysielač internetu, uvádza ho územný plán mesta.", "Podľa laserového merania má vyšší komín asi 111 metrov a menší vedľa neho 47.", "Porucha a technik Milan sú v hre vymyslení."], "z": [["Územný plán mesta Turany", "https://www.turany.sk/download_file_f.php?id=1126039"]]}
+ "htur4": {"h": ["Na vysokom komíne v areáli Dreviny je naozaj vysielač internetu, uvádza ho územný plán mesta.", "Podľa laserového merania má vyšší komín asi 111 metrov a menší vedľa neho 47.", "Porucha a technik Milan sú v hre vymyslení."], "z": [["Územný plán mesta Turany", "https://www.turany.sk/download_file_f.php?id=1126039"]]},
+ "hvru1": {
+  "h": [
+   "Opravovne vo Vrútkach vyvinuli vlastný podvozok pre osobné vozne. Je navrhnutý na rýchlosť až 200 km/h a v roku 2026 ho firma ohlásila na výstavu InnoTrans v Berlíne.",
+   "Každý nový podvozok sa skúša na trati. Snímače pri ňom merajú, ako kmitá, brzdí a vedie koleso v oblúku.",
+   "Špión, vysielač, konštruktérka aj trasa do Ružomberka sú v hre vymyslené. Podvozok je skutočný, nič z príbehu sa pri ňom nestalo."
+  ],
+  "z": [
+   [
+    "ŽOS Vrútky: Vyvinuli sme vlastný podvozok (anglicky)",
+    "https://www.zos-vrutky.sk/en/we-have-developed-our-own-bogie/"
+   ],
+   [
+    "ŽOS Vrútky na výstave InnoTrans 2026",
+    "https://www.zos-vrutky.sk/zos-vrutky-predstavuje-vlastny-podvozok-na-innotrans-2026/"
+   ]
+  ]
+ },
+ "hvru2": {
+  "h": [
+   "Železničná spoločnosť Slovensko si v opravovniach vo Vrútkach objednala desať modernizovaných lôžkových vozňov. Sú poschodové a predtým jazdili v nočných vlakoch v Nemecku, Rakúsku a Švajčiarsku.",
+   "Opravovne pri trati pracujú od roku 1874. Popri rušňoch sa v nich od začiatku opravovali aj osobné a nákladné vozne.",
+   "Spiaci majster je vymyslený. V hre vezieš obyčajné lôžkové vozne, poschodové ešte nemá."
+  ],
+  "z": [
+   [
+    "Railvolution: Modernizované lôžkové vozne pre ZSSK (anglicky)",
+    "https://www.railvolution.net/news/modernized-sleeping-cars-for-zssk"
+   ],
+   [
+    "ŽOS Vrútky: História (anglicky)",
+    "https://www.zos-vrutky.sk/en/about-us/company-history/"
+   ]
+  ]
+ },
+ "hvru3": {
+  "h": [
+   "Opravovne vo Vrútkach modernizovali pätnásť jednotiek radu 425.95, ktoré jazdia na Tatranských elektrických železniciach.",
+   "Tatranská trať má rozchod koľají jeden meter, ostatné trate okolo majú 1 435 mm. Jednotka preto medzi Tatrami a Vrútkami nemôže ísť po vlastných kolesách.",
+   "Preprava na hlbinovom vozni, jeho vzhľad aj udalosti cestou sú v hre vymyslené. Ako jednotky vozili naozaj, sme v zdrojoch nenašli."
+  ],
+  "z": [
+   [
+    "Railway Gazette: Modernizácia jednotiek TEŽ (anglicky)",
+    "https://railwaygazette.com/traction-and-rolling-stock/tatra-electric-railway-emu-modernisation/59323.article"
+   ],
+   [
+    "Wikipedia: ZSSK 425.95 (anglicky)",
+    "https://en.wikipedia.org/wiki/ZSSK_Class_425.95"
+   ]
+  ]
+ },
+ "hvru4": {
+  "h": [
+   "Dielne vo Vrútkach vznikli v roku 1874 na opravu parných rušňov a vozňov. V roku 1960 dokončili prechod z opráv parných rušňov na elektrické.",
+   "Po oprave rušeň vyšiel na skúšobnú jazdu. Sledovalo sa, či sa nehrejú ložiská, či beží rovnomerne a či dobre brzdí.",
+   "Táto jazda do Kraľovian, jej predpísaná rýchlosť aj tabuľa pri trati sú v hre vymyslené. Rok 1960 je skutočný."
+  ],
+  "z": [
+   [
+    "ŽOS Vrútky: História (anglicky)",
+    "https://www.zos-vrutky.sk/en/about-us/company-history/"
+   ]
+  ]
+ }
 }

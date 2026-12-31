@@ -11,6 +11,7 @@
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
 //      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
 //      Papiereň v Žiline: vlečka je na mape aj na leteckej snímke, odvoz papiera po koľaji je úsudok. Debny a toaletný papier sú len v misiách (data/misie-zilina.json).
+//      Železničné opravovne vo Vrútkach: vlečka je na vlaky.net, dovoz ocele po nej je úsudok.
 //      Terminál pohonných hmôt pri Hornom Hričove: vlečka a koľajová váha sú v zmluvách z rokov 2018 a 2020 (crz.gov.sk), sklad nafty v zozname okresného úradu (minv.sk, 2022).
 //      Strojársky areál v Považskej Bystrici (bývalé Považské strojárne): vlečka je v [1] (Tepláreň), stroje a ložiská sa v závode vyrábali (historickapb.sk). Že dnes po koľaji chodí oceľ, plech, stroje a ložiská, je úsudok.
 //      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
@@ -47,7 +48,7 @@ slad v: Hurbanovo=pivovar
 obilie v: Okoličné=výrobňa krmív; Boleráz=Amylum Slovakia; Sládkovičovo=Mlyn Sládkovičovo; Šurany=Mlyn Šurany; Pohronský Ruskov=Mlyn Pohronský Ruskov; Bíňa=Mlyn Štúrovo; Michalovce=Sladovňa; Hurbanovo=Heineken, sladovňa; Ivanka pri Nitre=Heineken, sladovňa; Trnava=Trnavské sladovne; Krásna nad Hornádom=mlyn ABO Mill; Spišské Vlachy=Spišské kŕmne zmesi; Trenčín-Zlatovce=výrobňa krmív
 oceľové rúry n: Podbrezová=Železiarne Podbrezová
 oceľové profily n: Haniska pri Košiciach=U. S. Steel; Podbrezová=Železiarne Podbrezová
-oceľové profily v: Martin=Ferona; Bytčica=Ferona; Brezno=Ocelservis
+oceľové profily v: Vrútky=železničné opravovne; Martin=Ferona; Bytčica=Ferona; Brezno=Ocelservis
 zvitky plechu n: Haniska pri Košiciach=U. S. Steel
 zvitky plechu v: Senica=ArcelorMittal Gonvarri; Martin=Ferona; Bytčica=Ferona
 pohonné hmoty n: Podunajské Biskupice=Slovnaft
