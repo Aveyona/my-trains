@@ -1,0 +1,339 @@
+{
+ "hlavne": {
+  "hhri1": {
+   "nazov": "Váha neklame",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Púchov",
+   "ciel": "Dolný Hričov",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "palivo",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "V Púchove čaká nočný vlak s naftou pre terminál pri Hornom Hričove. Papiere sú v poriadku, len strážnik videl medzi cisternami niekoho s baterkou. Cestou skontroluj plomby a pred terminálom prejdi pomaly cez koľajovú váhu.",
+   "z": "Prístroj, ktorý mal potajomky hlásiť, kam chodí nafta, si odviezla polícia. Prezradilo ho šesťdesiat kíl navyše.",
+   "zz": "Nafta je v termináli. Kto k vlaku v noci chodil, polícia ešte zisťuje.",
+   "eur": 5000,
+   "xp": 450,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xhri11",
+    "hrvaha",
+    "xhri12"
+   ],
+   "var": []
+  },
+  "hhri2": {
+   "nazov": "Stopy v betóne",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Ladce",
+   "ciel": "Dolný Hričov",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "cement",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Prefa pri Hornom Hričove čaká na cement a formy sú pripravené. V Ladciach zatiaľ z rušňa zmizla desiata a na stúpačke ostali biele odtlačky labiek. Odvez cement a zisti, kto sa vezie s tebou.",
+   "z": "Cement je v Prefe a zlodej desiaty dostal meno Betón. Panel s odtlačkami jeho labiek si majster nechal.",
+   "zz": "Cement je v Prefe. Desiatu ti už nikto nevráti, ale betonári sa podelili o svoju.",
+   "eur": 5000,
+   "xp": 450,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xhri21",
+    "xhri22",
+    "xhri23"
+   ],
+   "var": []
+  },
+  "hhri3": {
+   "nazov": "Kvapka za kvapkou",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Považská Bystrica",
+   "ciel": "Dolný Hričov",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "palivo",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "V Považskej Bystrici stojí vlak s naftou a pod jednou cisternou rastie na zemi mokrý fľak. Prečerpať ju tu nemajú kam, musí do terminálu. Nájdite ventil, podložte nádobu a jazdite tak hladko, aby sa nič nevylialo.",
+   "z": "Do zeme neušla ani kvapka. Nafta z nádoby skončila v termináli a ventil dostane nové tesnenie.",
+   "zz": "Vlak je v termináli. Pár kvapiek cestou ušlo, čata ich posype a pozbiera.",
+   "eur": 4000,
+   "xp": 400,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xhri31",
+    "hrhladko",
+    "xhri32",
+    "xhri33"
+   ],
+   "var": []
+  }
+ },
+ "bocne": {
+  "xhri11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Plomby na cisternách",
+   "kto": "Výpravca",
+   "stoj": 30,
+   "t": "Pri vlaku bol v noci niekto cudzí. V najbližšej stanici zastav, skontrolujú sa plomby na cisternách.",
+   "u": "Zastav v stanici, skontrolujú sa plomby.",
+   "stoji": "Kontrolujú sa plomby na cisternách.",
+   "konce": [
+    "Plomby sú celé. Naftu nikto nebral, tak čo tam robil?"
+   ]
+  },
+  "xhri12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "policia",
+   "kde": "areal",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "V tme prišiel muž s kľúčmi a siahol rovno pod správnu cisternu. Hliadka ho mala skôr, než stihol povoliť prvú skrutku."
+   ],
+   "volba": [
+    "Prístroj s anténou je na svojom mieste. Nechať ho tam a počkať, kto si poň príde?",
+    [
+     "Zhasnúť a čakať",
+     25,
+     1
+    ],
+    [
+     "Odovzdať ho hneď"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Šesťdesiat kíl navyše",
+   "kto": "Polícia",
+   "stoj": 40,
+   "t": "Na cisternách niečo je. Stojte na mieste a posvieťte pod ne, ideme k vám.",
+   "u": "Stoj, treba nájsť, čo je pod cisternou.",
+   "stoji": "Pod cisternami sa hľadá cudzí prístroj.",
+   "konce": [
+    "Muž v pracovnej bunde sa pri bráne pýtal na váš vlak. Hliadka ho zadržala."
+   ]
+  },
+  "xhri21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zmiznutá desiata",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Z rušňa zmizla desiata a na stúpačke sú biele odtlačky. V najbližšej stanici zastav, pozrieme sa na to.",
+   "u": "Zastav v stanici, prezrú sa stopy na rušni.",
+   "stoji": "Prezerajú sa stopy na stúpačke rušňa.",
+   "konce": [
+    "Štyri prsty a vankúšik. Zlodej má labky a chutí mu šunka."
+   ]
+  },
+  "xhri22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Labky na vekách",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Stopy vedú aj po vozňoch s cementom. V najbližšej stanici zastav, skontrolujú sa veká.",
+   "u": "Zastav v stanici, skontrolujú sa veká.",
+   "stoji": "Kontrolujú sa veká na vozňoch s cementom.",
+   "konce": [
+    "Veká držia, cement je suchý. Na poslednom niekto spal."
+   ]
+  },
+  "xhri23": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "areal",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Pes dospal, natiahol sa a išiel rovno za majstrom. Ostáva v Prefe a volá sa Betón."
+   ],
+   "volba": [
+    "V kabíne vedľa sedadla spí pes, celý od cementu. Čo s ním?",
+    [
+     "Nechať ho dospať",
+     20,
+     1
+    ],
+    [
+     "Zobudiť ho"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Stopy v čerstvom betóne",
+   "kto": "Majster",
+   "stoj": 30,
+   "t": "Niekto sa mi prešiel po čerstvom paneli a stopy vedú k tvojmu vlaku! Stoj, ideme po nich.",
+   "u": "Stoj, ide sa po stopách z haly.",
+   "stoji": "Ide sa po stopách od formy až k rušňu.",
+   "konce": [
+    "Pes sa zobudil, oblizol majstrovi ruku a ostáva v Prefe. Volá sa Betón."
+   ]
+  },
+  "xhri31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kvapkajúci ventil",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Spod vlaku kvapká nafta. V najbližšej stanici zastav plynulo, treba nájsť, z ktorej cisterny.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Hľadá sa ventil, z ktorého kvapká.",
+   "konce": [
+    "Ventil sa našiel a pod ním je nádoba. Teraz choď hladko."
+   ]
+  },
+  "xhri32": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Plná nádoba",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Nádoba pod ventilom je skoro plná. V najbližšej stanici zastav plynulo, treba ju vymeniť.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Mení sa nádoba pod ventilom.",
+   "konce": [
+    "Pod ventilom je prázdna nádoba, vystačí až do terminálu."
+   ]
+  },
+  "xhri33": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "areal",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Posledná kvapka",
+   "kto": "Obsluha terminálu",
+   "stoj": 25,
+   "t": "Cisterna je prázdna. Stojte, treba odovzdať nádobu a zavrieť ventil, aby nekvapkal cestou späť.",
+   "u": "Stoj, kým sa nádoba vyprázdni.",
+   "stoji": "Vyprázdňuje sa nádoba a zatvára sa ventil.",
+   "konce": [
+    "Ventil je zaslepený a na zemi nie je ani kvapka."
+   ]
+  }
+ }
+}

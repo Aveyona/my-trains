@@ -684,6 +684,10 @@
    "n": "Plošinový vozeň s vyslobodzovacím tankom",
    "c": 3600
   },
+  "KOT": {
+   "n": "Plošinový vozeň s medeným kotlom",
+   "c": 3600
+  },
   "TEJ": {
    "n": "Hlbinový vozeň s tatranskou električkou",
    "c": 5300

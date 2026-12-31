@@ -32,6 +32,13 @@ export const prehlad = (pokuta) => [
   ['Keď ťa chytí', `pokuta ${Math.round(pokuta).toLocaleString('sk')} €, v stanici začneš znova, pri úteku sa misia končí`],
 ];
 /** to isté pre misiu Posledná para v depe Prievidza */
+/** to isté pre misiu Výkres z roku 1940 */
+export const prehladVykres = (pokuta) => [
+  ['1. Výkres', 'dostaneš len opis miesta, nájsť ho musíš sám'],
+  ['2. Areál', 'prejdi tmou celým areálom až k vlečke'],
+  ['3. Odchod', 'odíď s rušňom najviac 10 km/h, inak ťa počujú'],
+  ['Pokuta', suma(pokuta) + ', keď ťa strážnici chytia'],
+];
 export const prehladPara = (pokuta) => [
   ['1. Páka', 'dostaneš len popis miesta, nájsť ju musíš sám'],
   ['2. Rušeň', 'stojí v jednej z brán rotundy, na mape nie je'],
