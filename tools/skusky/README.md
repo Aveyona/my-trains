@@ -387,3 +387,6 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `medzistavy.py`: pridáva súbory novej verzie do starej po jednom podľa zoznamu poradia, po každom načíta hru a na konci skontroluje, či v zozname nič nechýba. Trvá niekoľko sekúnd, treba skúšobný WordPress a databázu.
 - `stanica-dlho.mjs`: 6 minút herného času v rušnej stanici so zapnutým zvukom ľudí, hľadá pád kroku hry; potom poštár pri priecestí (`MIN=0` len poštár, `POSTA=stanice`; keď v okolí poštár nie je, vo výpise je `posta: 0` a nič sa neoverilo). Asi 5 minút.
 - `web-preteky.mjs`: rebríček pretekov na webe so skúšobným účtom, časy jazdy a prirážky; prázdny rebríček hlási ako nezhodu, lebo sa nedá nič overiť. Nič neštartuje.
+- `pozemky-naraz.py <WordPress> <stará verzia>` (HRA=nová): pozemok zo starej verzie, výmena súborov, druhý pozemok 8-krát naraz, dvaja hráči o jeden pozemok, stavba a predaj. Vlastná databáza, asi minúta.
+- `odstavene-poriadok.mjs "Haniska pri Košiciach" …` (HRA=, MIN=60, HOD=07): zrýchlená premávka pri stanici, hlási vlak z poriadku, ktorý vošiel do odstavenej súpravy.
+- `tunel-peso.mjs [stanica] [bok]` (HRA=): postava prejde pešo najbližším tunelom, hlási prepadnutie, výskok a zaseknutie.
