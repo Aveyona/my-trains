@@ -396,3 +396,4 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `trasa-vlaky.mjs`: ako často stojí vlak z poriadku na koľajach, ktorými vedie misia (HODS, STAN, KOL).
 - `krajina-rovnaka.mjs "Košice,Ružomberok" /hra1 [/hra2]`: je krajina (domy, stromy, povrch) v dvoch zostavených verziách rovnaká a ako rýchlo sa postaví (`miss` 0 = všetko hotové). Dve minúty na stanicu.
 - `doplnky-zmaz.py`: My Chat, My Storage, My Hermes, My Security a zrušenie účtu na skutočnom WordPresse: správy, prílohy, reakcie, súkromný rozhovor, údaje v Hermesovi, s `OBR=priečinok` aj chat v dvoch prehliadačoch (`doplnky-chat.mjs`). `python3 tools/skusky/doplnky-zmaz.py <WordPress> <hedlajner-my/plugins>`, do minúty.
+- `silvester-tma.mjs`: tma od 23:50 do 0:10, čas podľa servera pri zlých hodinách počítača a návrat nastavenia dňa. `JAZDA=1 MOBIL=1 ZLE=7200000 HRA=/kópia node tools/skusky/silvester-tma.mjs`, asi minúta.
