@@ -74,6 +74,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - Píla v Liptovskom Hrádku: `SADA=pila … karci-jazda.mjs hpil1` a `hpil2` (`ZAC=Ružomberok` pri hpil1 skráti jazdu), `posun-pila.mjs` ranný posun, `pila-pohlad.mjs` záber nakladača na vlečke, `pila.php` odmena za posun na serveri.
 - Misie s meniarňou v Kráľovej Lehote: `SADA=menaren OB=lahka node tools/skusky/karci-jazda.mjs hmen2` až `hmen4`, kratšia jazda s `ZAC=Východná`. Slabý prúd (`setrit`) skúša `K=setrit node tools/skusky/radio-misie.mjs`, platby majiteľovi `priemysel.php`.
 - Misie okolo PREFA Kysak: `SADA=kysak VOZIDLO=754 OB=lahka node tools/skusky/karci-jazda.mjs hkys1` až `hkys3`. Nosník v oblúkoch a skúšku mosta skúša `K=nosnik,mosttest ST=Kysak node tools/skusky/radio-misie.mjs`, záber areálu `kysak-areal.py`.
+- Misie zo starej stanice Kostoľany: `SADA=kostolany OB=lahka VOZIDLO=754 STANICA=Vrútky LAD=280 node tools/skusky/karci-jazda.mjs hkos1` (`CIEL=Ťahanovce`), `hkos2` (`CIEL=Kysak`, koniec cesty cez hory `ZAC="Dobšinská Ľadová Jaskyňa" CIEL=Telgárt … hkos9`), `hkos3` (`ZAC=Ťahanovce`). Robot sám obsluhuje navijak, žeriav aj výkoľajku. Areál odfotí `kostolany-areal.py`, prácu pri rampe premenná `FOTO`. `LAD` je zároveň najdlhší čas jazdy v sekundách.
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
