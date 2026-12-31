@@ -196,6 +196,7 @@ function mytn_poloha_clean( $d ) {
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
 		'kot'  => is_array( $d['kot'] ?? null ) && 4 === count( $d['kot'] ) ? array_map( fn( $x ) => max( 0, min( 200, (int) $x ) ), array_values( $d['kot'] ) ) : 0, // agregát elektrárne pre druhého hráča: nádržka v stotinách, teplota motora, sud v stotinách, číslo misie
+		'nav'  => (int) $n( 'nav', 0, 999, 0 ), // skládka v Žiline: metre vozňov od prístrešku + 100, 0 = nenavádza sa (src/zilina.js)
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
 		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),

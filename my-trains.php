@@ -105,6 +105,7 @@ require_once MYTN_DIR . 'includes/menaren.php'; // misie okolo meniarne Kráľov
 require_once MYTN_DIR . 'includes/krompachy.php'; // misie do huty v Krompachoch
 require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
 require_once MYTN_DIR . 'includes/kostolany.php'; // misie zo starej stanice Kostoľany nad Hornádom
+require_once MYTN_DIR . 'includes/kosice-nakladna.php'; // misie košickej nákladnej stanice
 require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
 require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
@@ -112,6 +113,8 @@ require_once MYTN_DIR . 'includes/pila.php'; // misie pre pílu v Liptovskom Hr�
 require_once MYTN_DIR . 'includes/kysak.php'; // misie okolo výrobne nosníkov v Kysaku
 require_once MYTN_DIR . 'includes/depa-trencin.php'; // misie z rušňových dep pri Trenčíne
 require_once MYTN_DIR . 'includes/magnezitka.php'; // misie z areálu bývalej Magnezitky v Ťahanovciach
+require_once MYTN_DIR . 'includes/rampova.php'; // misie z Traťových dielní Rampová v Košiciach
+require_once MYTN_DIR . 'includes/zilina.php'; // misie okolo papierne a teplárne v Žiline
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
@@ -124,6 +127,7 @@ require_once MYTN_DIR . 'includes/para-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
+require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
 require_once MYTN_DIR . 'includes/chodec.php'; // kde postava skončila
