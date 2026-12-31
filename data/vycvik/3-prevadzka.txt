@@ -791,7 +791,7 @@ Test má 30 otázok zo všetkých kapitol a trvá 30 minút. Na úspech treba 80
 Komisia ti dá tri situácie. V každej zoradíš správny postup krokov. Dve z troch musia byť bez chyby. Pripomeň si skúšku brzdy, rozjazd, zastavenie, pripájanie vozňov a postup po nehode.
 & trate4 | Tri situácie, dve musia byť bez chyby. Rozhoduje poradie krokov.
 ## Čo ťa čaká na skúšobnej jazde
-Pred ňou musíš mať za sebou cvičné jazdy. Potom vedieš skutočný osobný vlak v jazde online a komisia sleduje:
+Pred ňou musíš mať za sebou cvičné jazdy. Potom vedieš skutočný osobný vlak zo stanice Vrútky, kde sídli skúšobná komisia. Komisia sleduje:
 - či si rušeň správne pripravil a potvrdzoval bdelosť,
 - či si neprešiel návestidlo Stoj,
 - rýchlosť, plynulosť brzdenia, presnosť zastavenia a čas príchodu.

@@ -39,6 +39,7 @@ require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo sk
 require_once MYTN_DIR . 'includes/urad.php'; // Dopravný úrad v Bratislave, jeho majiteľ je policajt
 require_once MYTN_DIR . 'includes/policia.php'; // práca policajta: kontroly, konflikty, vyšetrovanie nehôd
 require_once MYTN_DIR . 'includes/policia-misie.php'; // päť policajných misií
+require_once MYTN_DIR . 'includes/policia-zbran.php'; // služobná zbraň, vyšetrovanie výstrelov, pokuty a zákaz práce
 require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/rdepa.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
@@ -101,11 +102,15 @@ require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na
 require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
 require_once MYTN_DIR . 'includes/ocel.php'; // misie okolo oceliarní U. S. Steel Košice
 require_once MYTN_DIR . 'includes/menaren.php'; // misie okolo meniarne Kráľova Lehota
+require_once MYTN_DIR . 'includes/krompachy.php'; // misie do huty v Krompachoch
 require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
+require_once MYTN_DIR . 'includes/kostolany.php'; // misie zo starej stanice Kostoľany nad Hornádom
 require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
 require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
 require_once MYTN_DIR . 'includes/pila.php'; // misie pre pílu v Liptovskom Hrádku
+require_once MYTN_DIR . 'includes/kysak.php'; // misie okolo výrobne nosníkov v Kysaku
+require_once MYTN_DIR . 'includes/magnezitka.php'; // misie z areálu bývalej Magnezitky v Ťahanovciach
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
