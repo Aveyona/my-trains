@@ -73,7 +73,7 @@
   "h": [
    "Lesnú železnicu v doline Čierneho Hrona začali stavať v apríli 1908. Pravidelná prevádzka z Hronca do Čierneho Balogu sa začala 8. januára 1909, prvý úsek mal niečo vyše 10 kilometrov.",
    "Svetlo prišlo do dediny až oveľa neskôr. Čierny Balog elektrifikovali v rokoch 1947 a 1948 a prúd slávnostne zapli 30. októbra 1948.",
-   "Vydrovo, odkiaľ misia vychádza, vzniklo v roku 1836. Dnes je v doline lesnícky skanzen a končí pri ňom výletný vlak. Príbeh s elektrárňou je vymyslený podľa filmu, miesto a jeho história sú skutočné."
+   "Vydrovo, cez ktoré misia vedie, vzniklo v roku 1836. Dnes je v doline lesnícky skanzen a končí pri ňom výletný vlak. Príbeh s elektrárňou je vymyslený podľa filmu, miesto a jeho história sú skutočné."
   ],
   "z": [
    [
@@ -1076,5 +1076,98 @@
     "https://en.wikipedia.org/wiki/%C4%8Cadca_railway_station"
    ]
   ]
+ },
+ "hzach1": {
+  "h": [
+   "Vlak naozaj môže dodávať prúd. V januári 1998 po ľadovej búrke v kanadskom mestečku Boucherville zložili rušeň žeriavom z koľaje, presunuli ho asi 300 metrov k radnici a rozsvietili ju.",
+   "Do Brezna prišla železnica 15. decembra 1895 a ďalej údolím Hrona, až do Červenej Skaly, 28. novembra 1903.",
+   "Príbeh s búrkou na Horehroní je vymyslený, trať a stanice sú skutočné. Taká malá elektráreň by zvládla svetlá a baterky, nie celé mesto."
+  ],
+  "z": [
+   [
+    "The Drive: Ako Kanaďania napojili radnicu na rušeň",
+    "https://www.thedrive.com/news/39378/how-canadians-derailed-a-train-and-drove-it-to-city-hall-for-power-after-a-brutal-ice-storm"
+   ],
+   [
+    "Teraz.sk: Videoprojekt z trate Banská Bystrica – Červená Skala",
+    "https://www.teraz.sk/magazin/unikatny-vlakovy-videoprojekt-z-bansk/346130-clanok.html"
+   ]
+  ]
+ },
+ "hzach2": {
+  "h": [
+   "19. júla 2026 zostalo na strednom Slovensku za 24 hodín bez prúdu viac ako 20-tisíc domácností. Vedenia zhodili konáre a stromy. Medzi najviac zasiahnutými okresmi bol aj Lučenec.",
+   "Farma pri trati, gazda aj jeho kravy sú vymyslené. Trať z Lučenca do Fiľakova a zastávky na nej sú skutočné."
+  ],
+  "z": [
+   [
+    "TASR: Výpadok prúdu na strednom Slovensku",
+    "https://www.tasr.sk/tasr-clanok/TASR:2026072000000138"
+   ]
+  ]
+ },
+ "hzach3": {
+  "h": [
+   "19. júla 2026 zostalo na strednom Slovensku za 24 hodín bez prúdu viac ako 20-tisíc domácností. Vedenia zhodili konáre a stromy. Medzi najviac zasiahnutými okresmi bol aj Zvolen, odkiaľ táto misia vychádza.",
+   "Závory bez prúdu na tejto trati sú vymyslené. Priecestia, cez ktoré ideš, sú na skutočných miestach."
+  ],
+  "z": [
+   [
+    "TASR: Výpadok prúdu na strednom Slovensku",
+    "https://www.tasr.sk/tasr-clanok/TASR:2026072000000138"
+   ]
+  ]
+ },
+ "hzach4": {
+  "h": [
+   "Trať zo Žiliny do Popradu otvorili 8. decembra 1871. Stanica Štrba je vo výške 895 metrov a je najvyšším bodom Košicko-bohumínskej železnice, preto sem trať z oboch strán stúpa.",
+   "Porucha ohrevu výhybiek a pomoc elektrárne sú vymyslené, stanice na trati sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipedia: Štrba railway station",
+    "https://en.wikipedia.org/wiki/%C5%A0trba_railway_station"
+   ]
+  ]
+  },
+ "hkarci5": {
+  "h": [
+   "Ženám, ktoré v okolí Čierneho Balogu sadili les, sa hovorilo lazníčky. Keď prišli zalesňovať, prespávali v jednoduchej stavbe priamo v lese.",
+   "Sadenie tu má dlhú tradíciu. Lesník Jozef Dekrét založil v čiernobalockých lesoch v roku 1813 škôlku, v ktorej sa zo semien pestovali sadenice pre holiny.",
+   "Lazníčky pripomenul aj film Nevera po slovensky, nakrúcaný v Čiernom Balogu a vo Vydrovskej doline. Príbeh misie, diviak aj jazda v elektrárni sú vymyslené, miesto a práca lazníčok sú skutočné."
+  ],
+  "z": [
+   [
+    "Lesmedium: Nevera po slovensky spopularizovala prácu v lese",
+    "https://www.lesmedium.sk/o-com-sa-pise/nevera-po-slovensky-spopularizovala-pracu-v-lese-a-prilaka-dalsich-turistov"
+   ],
+   [
+    "Obec Čierny Balog: História obce",
+    "https://www.ciernybalog.sk/download_file_f.php?id=43498"
+   ]
+  ],
+  "v": {
+   "yt": "FRvuxloTgII",
+   "n": "Jazda vlakom Vydrovo – Čierny Balog",
+   "a": "Vlakár Matej"
+  }
+ },
+ "hkarci6": {
+  "h": [
+   "Ženám, ktoré v okolí Čierneho Balogu sadili les, sa hovorilo lazníčky. Keď prišli zalesňovať, prespávali v jednoduchej stavbe priamo v lese.",
+   "Lesný vláčik vozil aj ľudí. Vo filme Nevera po slovensky dva jeho vozne vozia hlavných hrdinov do práce.",
+   "Zatúlaná lazníčka, huby aj zabudnuté motyky sú vymyslené, miesto a práca lazníčok sú skutočné."
+  ],
+  "z": [
+   [
+    "Lesmedium: Nevera po slovensky spopularizovala prácu v lese",
+    "https://www.lesmedium.sk/o-com-sa-pise/nevera-po-slovensky-spopularizovala-pracu-v-lese-a-prilaka-dalsich-turistov"
+   ]
+  ],
+  "v": {
+   "yt": "FRvuxloTgII",
+   "n": "Jazda vlakom Vydrovo – Čierny Balog",
+   "a": "Vlakár Matej"
+  }
  }
 }

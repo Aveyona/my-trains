@@ -75,9 +75,27 @@ const MYTN_VYLEPSENIA = array(
 	'celo' => array( 4500, 0, 'r' ),
 	'huk'  => array( 900, 0, 'r' ),
 	'kab'  => array( 2500, 0, 'r' ),
+	'sir'  => array( 45000, 0, 'r' ), // prestavba elektrárne na bežné koľaje, pozri MYTN_VYL_TYP
 	'poh'  => array( 3000, 0, 'o' ),
 	'nos'  => array( 2500, 0, 'n' ),
 );
+
+/** Vylepšenia len pre určené typy vozidiel. */
+const MYTN_VYL_TYP = array( 'sir' => array( 'elektraren' ) );
+
+/**
+ * Má hráč kúpenú prestavbu elektrárne na bežné koľaje? Nezáleží na tom, ktorý rozchod má práve prepnutý.
+ * V hre je to isté maPrestavbu( garáž ) v src/moje.js.
+ */
+function mytn_ma_prestavbu( $uid ) {
+	global $wpdb;
+	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d AND rusen = 1 AND typ = 'elektraren'", (int) $uid ) ) as $d ) { // phpcs:ignore WordPress.DB
+		if ( in_array( 'sir', mytn_vylepsenia( $d ), true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
 
 /** Vylepšenia vozidla z jeho uložených údajov (stĺpec data). */
 function mytn_vylepsenia( $data ) {
@@ -223,6 +241,9 @@ function mytn_garaz_clean( $in, $rusen ) {
 	}
 	if ( $x ) {
 		$o['x'] = $x;
+	}
+	if ( in_array( 'sir', $x, true ) && ! empty( $in['uz'] ) ) { // prestavaná elektráreň prepnutá späť na úzke koľaje, prepínanie je zadarmo
+		$o['uz'] = 1;
 	}
 	foreach ( is_array( $in['v'] ?? null ) ? array_slice( $in['v'], 0, MYTN_VRSTVY_MAX ) : array() as $q ) {
 		$t = is_array( $q ) ? ( $q['t'] ?? '' ) : '';
@@ -501,6 +522,9 @@ function mytn_garaz_rest( WP_REST_Request $q ) {
 		foreach ( $pyta as $k ) {
 			if ( isset( MYTN_VYLEPSENIA[ $k ] ) && ! $r->rusen && MYTN_VYLEPSENIA[ $k ][2] !== ( empty( mytn_cennik()['v'][ $r->typ ]['o'] ) ? 'n' : 'o' ) ) {
 				return mytn_garaz_chyba( 'Toto vylepšenie na tento vozeň nepatrí.' );
+			}
+			if ( isset( MYTN_VYL_TYP[ $k ] ) && ! in_array( $r->typ, MYTN_VYL_TYP[ $k ], true ) ) {
+				return mytn_garaz_chyba( 'Toto vylepšenie na tento rušeň nepatrí.' );
 			}
 		}
 		$in['d']['x'] = array_merge( $pyta, mytn_vylepsenia( $stare ) ); // raz kúpené ostáva

@@ -40,3 +40,5 @@ export const nakladaSa = (st) => Object.keys(N[st] || {}), vykladaSa = (st) => O
 export const kde = (co, z, c) => ({ n: (N[z] || {})[co] || '', v: (V[c] || {})[co] || '' });
 /** krátky popis pre ponuku misií */
 export const kdeText = (k) => [k.n ? 'Naloží ťa ' + k.n + '.' : 'Vozne sú už naložené.', k.v ? 'V cieli vykladá ' + k.v + '.' : 'V cieli vlak odovzdáš naložený.'];
+/** stanice, kde sa tovar naozaj nakladá (odkiaľ) a vykladá (kam), pre opisy podnikov v Mojom biznise */
+const kdeSa = (M) => (co) => Object.keys(M).filter((st) => M[st][co]); export const odkial = kdeSa(N), kam = kdeSa(V);

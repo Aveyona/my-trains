@@ -528,10 +528,11 @@ function mytn_vycvik_znacky() {
 	return $o;
 }
 
+/** Slová na prečítanie. Riadok '& kresba | čo si zapamätať' je zhrnutie vedľa textu a do času čítania sa neráta (rovnako slova() v src/vycvik.js). */
 function mytn_vycvik_slov( $casti ) {
 	$n = 0;
 	foreach ( $casti as $c ) {
-		$n += count( preg_split( '/\s+/u', implode( ' ', $c[1] ) ) );
+		$n += count( preg_split( '/\s+/u', implode( ' ', preg_grep( '/^& /', $c[1], PREG_GREP_INVERT ) ) ) );
 	}
 	return $n;
 }

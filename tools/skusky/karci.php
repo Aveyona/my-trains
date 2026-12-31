@@ -1,5 +1,6 @@
 <?php
 /** Karčiho misie na kóde servera: podiel v stanici, poradie, úlohy Domina, delenie odmeny a elektráreň obom len raz. php tools/skusky/karci.php, pár sekúnd. */
+function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
 require __DIR__ . '/server-zaklad.php';
 foreach ( array( 'spravy' => 'id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT, text TEXT, ciel INT, cas INT', 'hraci' => 'user_id INTEGER PRIMARY KEY, data TEXT, cas INT, rezim TEXT' ) as $t => $s ) { $wpdb->query( "CREATE TABLE IF NOT EXISTS wp_mytn_$t ($s)" ); }
 $z = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
@@ -27,12 +28,19 @@ foreach ( MYTN_KARCI as $j => $k ) {
 	if ( ! $j ) {
 		over( 'Karči nerobí úlohu za Domina', 'Túto úlohu robí Domino.', $chyba( mytn_karci_rest( 1, array( 'i' => 0 ), $ms() ) ) );
 	}
+	if ( ! $j ) {
+		$kur = fn( $u, $t ) => ( function ( $r ) use ( $chyba ) { return is_wp_error( $r ) ? $chyba( $r ) : $r['spol']['kur']; } )( mytn_kuric_rest( $u, $t ) ); $t = $ms();
+		over( 'druhý hráč kúri, častejšie ako raz za 4 s sa neráta, vodič kúriť nemôže', array( 1, 1, 2, 'Do kotla prikladá Domino.', 2 ), array( $kur( 2, $t ), $kur( 2, $t + 1000 ), $kur( 2, $t + 5000 ), $kur( 1, $t + 9000 ), mytn_spol_stav( 1, $t )['kur'] ) );
+		over( 'priloženie nezmení úlohy', 0, mytn_spol_stav( 1, $t )['kar'] ); over( 'cez REST', true, ! is_wp_error( ( function () { $GLOBALS['UID'] = 2; $r = rest( array( 'akcia' => 'kurpriloz' ) ); $GLOBALS['UID'] = 1; return $r; } )() ) );
+		over( 'misia je označená ako mimoriadny vlak', 1, mytn_misie_cfg()['hlavne'][0]['mim'] ?? 0 );
+	}
 	if ( ! $j ) { over( 'pred zastavením Domino čaká', 'Počkaj, kým Karči zastaví.', $chyba( mytn_karci_rest( 2, array( 'i' => 0 ), $ms() ) ) ); }
 	foreach ( range( 0, 2 ) as $i ) { mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => $i ), $ms() ); if ( ! $j && ! $i ) { over( 'Domino vie, čo má robiť', array( 'kar' => 0, 'karc' => 1, 'kark' => array( 'xkskus1' ) ), array_intersect_key( mytn_spol_stav( 2, $ms() ), array( 'kar' => 1, 'karc' => 1, 'kark' => 1 ) ) ); over( 'druhú úlohu ešte nie', 'Počkaj, kým Karči zastaví.', $chyba( mytn_karci_rest( 2, array( 'i' => 1 ), $ms() ) ) ); } $r = mytn_karci_rest( 2, array( 'i' => $i ), $ms() ); }
 	over( "$k úlohy Domina", 7, is_wp_error( $r ) ? $chyba( $r ) : $r['spol']['kar'] );
 	$wpdb->query( "UPDATE wp_mytn_misie SET start = " . min( MYTN_TRASA_OD - 1000, $ms() - 7200000 ) . " WHERE stav = 'ide'" );
-	$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'hod' => array() ) );
+	$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'ludia' => 90, 'hod' => array() ) );
 	over( "$k dokončená", array( '', $j + 1, 3 === $j ? 1 : 0, 100 ), is_wp_error( $r ) ? $chyba( $r ) : array( '', $r['karci']['n'], $r['karci']['dar'], $r['spol']['podiel'] ) );
+	over( "$k bez príplatku za cestujúcich", array( 0, 0 ), is_wp_error( $r ) ? $chyba( $r ) : array( $r['ludia'] ?? 0, $r['bonus'] ?? 0 ) );
 	if ( $j < 3 ) { over( "po $k je hneď v ponuke ďalšia", true, in_array( MYTN_KARCI[ $j + 1 ], array_column( $r['hlavne'] ?? array(), 'id' ), true ) ); }
 	over( "$k úlohy sa vynulovali", 0, mytn_spol_stav( 1, $ms() )['kar'] );
 }
@@ -40,5 +48,27 @@ over( 'elektráreň dostal Karči aj Domino', array( 1, 2 ), array_map( 'intval'
 over( 'pri opakovaní už nie', 0, mytn_karci_hotova( 1, 'hkarci4', $ms() )['dar'] );
 over( 'stanica dostane prvú misiu nového hráča', 1, (int) $wpdb->get_var( 'SELECT hral > 0 FROM wp_mytn_pod_vstupy WHERE user_id = 1' ) );
 over( 'iná misia sa neráta', null, mytn_karci_hotova( 1, 'hlavina', $ms() ) );
+// lazníčky: dve časti, druhá po prvej, vo dvojici celá odmena obom; do štyroch misií sa nerátajú
+$o = mytn_misie_moje(); $q = $o['hlavne']['hkarci1'];
+foreach ( MYTN_LAZNICKY as $k ) { $o['hlavne'][ $k ] = array( 'nazov' => $k ) + $q; } update_option( 'mytn_misie_moje', $o );
+over( 'večer až po ráne', array( true, false ), array( in_array( 'hkarci5', $ponuka(), true ), in_array( 'hkarci6', $ponuka(), true ) ) );
+over( 'elektráreň je aj s lazníčkami mimoriadny vlak', 1, array_column( mytn_misie_cfg()['hlavne'], null, 'id' )['hkarci5']['mim'] ?? 0 );
+$p = $prijmi( 'hkarci5' ); over( 'ráno prijaté', '', $chyba( $p ) );
+foreach ( range( 0, 2 ) as $i ) { mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => $i ), $ms() ); $r = mytn_karci_rest( 2, array( 'i' => $i ), $ms() ); }
+$wpdb->query( "UPDATE wp_mytn_misie SET start = " . min( MYTN_TRASA_OD - 1000, $ms() - 7200000 ) . " WHERE stav = 'ide'" );
+$r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'ludia' => 90, 'hod' => array() ) );
+over( 'ráno dokončené, celá odmena obom, otvorí sa večer', array( 1, 100, true, 0, true ), is_wp_error( $r ) ? $chyba( $r ) : array( $r['karci']['laz'], $r['spol']['podiel'], $r['spol']['jeho'] >= $q['eur'] * 0.4 && $r['spol']['jeho'] <= $r['peniaze'], $r['spol']['eur'], in_array( 'hkarci6', $ponuka(), true ) ) );
+over( 'štyri misie ostali štyri', array( 4, array( 'hkarci5' ) ), array( count( mytn_karci_stav( 1 )['s'] ), mytn_karci_stav( 2 )['laz'] ) );
+// nestihnutá úloha: vodič ju po odchode uzavrie bez zásluhy, pri ďalšej zastávke dostane pomocník novú; to isté, keď sa správa o odchode stratí
+foreach ( array( true, false ) as $sprava ) {
+	$wpdb->query( "DELETE FROM wp_mytn_misie WHERE stav = 'ide'" ); $v = mytn_spol_meta( 1 ); foreach ( array( 'kar', 'karc', 'kark', 'karx', 'karn' ) as $x ) { unset( $v[ $x ] ); } mytn_spol_uloz( 1, $v ); $p = $prijmi( 'hkarci5' );
+	mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 0 ), $ms() ); if ( $sprava ) { mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 0, 'bez' => 1 ), $ms() ); mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 0, 'bez' => 1 ), $ms() ); }
+	mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 1 ), $ms() ); $r = mytn_karci_rest( 2, array( 'i' => 1 ), $ms() ); $v = mytn_spol_meta( 1 );
+	over( 'nestihnutá úloha neostane, zásluha je len za druhú' . ( $sprava ? '' : ' (bez správy o odchode)' ), array( 3, 1, 0.33 ), is_wp_error( $r ) ? $chyba( $r ) : array( $v['kar'], $v['karx'], round( mytn_karci_podiel( $v ), 2 ) ) );
+}
+// nové trasy v uložených misiách, čo zmenil správca, ostane
+$T = json_decode( file_get_contents( __DIR__ . '/../../data/misie-karci.json' ), true )['hlavne']; $S = $T; list( $S['hkarci2']['zac'], $S['hkarci2']['ciel'] ) = MYTN_KARCI_TRASY['hkarci2'][0]; list( $S['hkarci3']['zac'], $S['hkarci3']['ciel'] ) = MYTN_KARCI_TRASY['hkarci3'][0];
+foreach ( $S as $k => $m ) { foreach ( $m['var'] as $i => $v ) { $S[ $k ]['var'][ $i ]['zac'] = $S[ $k ]['var'][ $i ]['ciel'] = ''; } }
+over( 'staré uložené misie dostanú tie isté trasy ako nové', true, mytn_karci_trasy( $S ) === $T ); $S['hkarci2']['zac'] = 'Svätý Ján'; over( 'upravenú trasu nemení', 'Svätý Ján', mytn_karci_trasy( $S )['hkarci2']['zac'] );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

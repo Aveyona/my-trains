@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: priemyselné podniky hráčov (oceliareň, rafinéria, automobilky, cementárne…). Zoznam aj s cenami je v data/priemysel.json, číta ho aj hra (src/sypky.js, src/biznis.js).
- * Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu. Každý má svoj riadok, zásobu, zárobok aj predaj. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z podniku ( von ) alebo mu dovezie surovinu ( dnu ). Za iného živého hráča je suma vyššia ( mytn_zivy v includes/biznis.php ).
+ * Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu. Jeden hráč môže mať, koľko podnikov chce, aj všetky. Každý má svoj riadok, zásobu, zárobok aj predaj. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z podniku ( von ) alebo mu dovezie surovinu ( dnu ). Za iného živého hráča je suma vyššia ( mytn_zivy v includes/biznis.php ).
  * Zásoba bráni zneužitiu rovnako ako pri silách: najviac `zasoba` vlakov, jeden pribudne každých `dopln` hodín, stĺpec od = čas, od ktorého sa ráta.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,6 @@ const MYTN_PRM_CISLA = array(
 	'zasoba'  => array( 'Koľko vlakov naraz podnik zvládne', 1, 100, 3 ),
 	'dopln'   => array( 'Miesto pre ďalší vlak pribudne každých (hodín)', 1, 720, 8 ),
 	'jazdec'  => array( 'Rušňovodič dostane k odmene navyše (%)', 0, 100, 10 ),
-	'najviac' => array( 'Najviac podnikov pre jedného hráča', 1, 100, 3 ),
 	'vykup'   => array( 'Pri predaji sa vráti (%)', 0, 100, 50 ),
 );
 
@@ -226,8 +225,6 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'priemysel', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
 	$ok  = fn() => mytn_prm_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
-	$moj = fn() => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mytn_prm_tab() . ' WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
-	$lim = 'Jeden hráč môže mať najviac ' . $n['najviac'] . ( $n['najviac'] < 2 ? ' podnik.' : ( $n['najviac'] < 5 ? ' podniky.' : ' podnikov.' ) );
 	if ( 'stav' === $a ) {
 		return mytn_prm_stav( $uid );
 	}
@@ -242,9 +239,6 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 		if ( $e !== $n[ 'cena_' . $id ] ) {
 			return $zle( 'Podnik stojí ' . $eur( $n[ 'cena_' . $id ] ) . '. Potvrď kúpu znova.' );
 		}
-		if ( $moj() >= $n['najviac'] ) {
-			return $zle( $lim );
-		}
 		if ( mytn_profil( $uid )['peniaze'] < $e ) {
 			return $zle( 'Na účte nemáš dosť peňazí.' );
 		}
@@ -258,10 +252,6 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 		$r = mytn_prm_riadok( $id, $uid );
 		if ( 1 !== (int) $ok1 ) {
 			return $r ? $zle( 'Tento podnik je už tvoj.' ) : $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
-		}
-		if ( $moj() > $n['najviac'] ) { // až po zápise, aby strop platil aj pri dvoch kúpach naraz
-			mytn_prm_zmaz( $r );
-			return $zle( $lim );
 		}
 		if ( ! mytn_zaplat( $uid, $e, 'priemysel', 'Kúpa podniku: ' . $men ) ) {
 			mytn_prm_zmaz( $r );
