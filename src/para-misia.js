@@ -8,6 +8,7 @@ import { HV } from './modely/vagony/materialy.js';
 import { OBLEK, PLET, VLASY } from './vodic.js';
 import { Straznici, OBT_HLIADKY, REC } from './straznici.js';
 import { Rozhovor } from './drezina-rec.js';
+import { ParaVlaky } from './para-vlaky.js';
 import { DEPA_STAVBY } from './modely/stavby/depa.js';
 import { suma } from './misie.js';
 import { PARA, priloz, napajaj, tlakBar } from './kotol.js';
@@ -72,6 +73,10 @@ export class ParaMisia {
   miestne(x, z) { const { net } = this.h; return [x - net.X(LON), z - net.Z(LAT)]; }
   uhol([x, z]) { return Math.atan2(-x, -z); }
   hodina() { return this.on ? HODINA : null; }
+  /** miesto na koľaji najbližšie k bodu depa: { e, s, m = vzdialenosť, d = smer od depa preč } */
+  kolaj(x, z) {
+    const { net } = this.h, [X, Z] = this.svet(x, z), [x0, z0] = this.svet(0, 0); let n = null; net.edges.forEach((E, e) => { if (!E || !E.x) return; for (let i = 1; i < E.x.length; i++) { const ax = E.x[i - 1], az = E.z[i - 1], dx = E.x[i] - ax, dz = E.z[i] - az, k = Math.max(0, Math.min(1, ((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz || 1e-9))), m = Math.hypot(ax + dx * k - X, az + dz * k - Z); if (!n || m < n.m) n = { e, m, s: E.s[i - 1] + (E.s[i] - E.s[i - 1]) * k, d: dx * (ax - x0) + dz * (az - z0) > 0 ? 1 : -1 }; } }); return n;
+  }
 
   // ---------------------------------------------------------------- začiatok a koniec
   async start() {
@@ -85,7 +90,7 @@ export class ParaMisia {
   get podpis() { return (this.pp ||= odtlacok(this.miesta)); }
   ulozStav() {
     if (!this.on) return this.bezi ? undefined : null; if (this.konc || !this.S) return undefined; const p = this.h.peso(), z = (o, K) => Object.fromEntries(K.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
-    return { z: this.z, d: { ...z(this, STAV), mier: this.rec ? 6 : this.mier, pes: p.on ? p.uloz() : null, P: this.M && this.M.e ? z(PARA, KOTOL) : 0, S: strazUloz(this.h.net, this.S), vlak: this.vedie ? this.h.vlakUloz() : null, U: this.vedie && this.U ? this.U.uloz() : 0, kv: (this.kocky || []).map((q) => q.videl) } };
+    return { z: this.z, d: { ...z(this, STAV), mier: this.rec ? 6 : this.mier, pes: p.on ? p.uloz() : null, P: this.M && this.M.e ? z(PARA, KOTOL) : 0, S: strazUloz(this.h.net, this.S), vlak: this.vedie ? this.h.vlakUloz() : null, vl: this.vl ? this.vl.t[0] : 0, U: this.vedie && this.U ? this.U.uloz() : 0, kv: (this.kocky || []).map((q) => q.videl) } };
   }
   async pokracuj(d, r, hrubo) {
     this.bezi = this.pokr = 1; if (this.h.aktivuj) this.h.aktivuj(this); let presne = !hrubo; try {
@@ -93,7 +98,7 @@ export class ParaMisia {
       if (d.paka) { this.paka = 1; this.krk = 2; this.pk.visible = false; } this.zasluha = d.zasluha || 0; this.ziad = [0, 0, (d.ziad || [])[2] || 0]; this.ziadV = d.ziadV || 0;
       if (presne && this.vedie && !(await this.h.vlakVrat(d.vlak))) { presne = false; this.h.znova(); }
       if (presne) {
-        for (const k of STAV) if (d[k] !== undefined) this[k] = d[k]; if (d.P) Object.assign(PARA, d.P, { rucne: this.krk >= 4 ? 0 : 1, ticho: 1 }); (d.kv || []).forEach((v, i) => { if (this.kocky && this.kocky[i]) this.kocky[i].videl = v; }); if (d.zas && this.vedie) this.strazi(); strazVrat(this.h.net, this.S, d.S);
+        for (const k of STAV) if (d[k] !== undefined) this[k] = d[k]; if (d.P) Object.assign(PARA, d.P, { rucne: this.krk >= 4 ? 0 : 1, ticho: 1 }); (d.kv || []).forEach((v, i) => { if (this.kocky && this.kocky[i]) this.kocky[i].videl = v; }); if (d.zas && this.vedie) this.strazi(); strazVrat(this.h.net, this.S, d.S); if (this.vl && d.vl) { this.vl.t[0] = d.vl; this.vl.stav(); }
         if (d.U) { this.U = new ParaUtek(this, this.ob, d.U.volny, 1); this.U.obnov(d.U); } else if (this.vedie && this.krk === 5) this.krk = 4;
         if (d.pes) { this.h.pesVrat(d.pes); this.bol = 1; } else { p.spat(''); this.bol = 0; } this.ox = undefined; this.h.dokresli();
       }
@@ -121,7 +126,7 @@ export class ParaMisia {
   zrus() { if (this.on && this.dvaja) this.h.api({ akcia: this.A + 'prec', z: this.z }).catch(() => 0); this.uprac(); this.h.koniec(); }
   async odznova() { if (this.bezi) return; if (this.on && !this.vedie) return this.h.toast('Misiu začína odznova ten, kto vedie rušeň.', 'bad'); if (this.on) this.zrus(); await new Promise((q) => setTimeout(q, 300)); return this.start(); }
   uprac() {
-    this.nav = null; this.rec = null; clearTimeout(this.tS); if (this.dr) { this.dr.zahod(); this.dr = null; } if (this.U) { this.U.zrus(); this.U = null; } for (const c of this.C) { c.bat.zahod(); c.zahod(); } this.C = []; for (const o of this.cu || []) this.h.scene.remove(o); this.cu = [];
+    this.nav = null; this.rec = null; clearTimeout(this.tS); if (this.vl) { this.vl.zmaz(); this.vl = null; } if (this.dr) { this.dr.zahod(); this.dr = null; } if (this.U) { this.U.zrus(); this.U = null; } for (const c of this.C) { c.bat.zahod(); c.zahod(); } this.C = []; for (const o of this.cu || []) this.h.scene.remove(o); this.cu = [];
     if (this.g) { this.h.scene.remove(this.g); this.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.g = null; } if (this.on) Object.assign(PARA, { rucne: 0, ticho: 0 }); this.on = 0; this.steny = []; if (this.h.volby.je(this.A)) this.h.volby.ukaz(this.A, null);
   }
 
@@ -135,7 +140,7 @@ export class ParaMisia {
     this.cu = []; this.cuP = []; const I = STOJISKA.filter((q) => q !== this.M); (this.h.touch ? CUDZIE.slice(0, 1) : CUDZIE).forEach((id, i) => { const S = I[(i + this.va) % I.length], E = net.edges[S.e]; let r; try { r = this.h.rusenG(id); } catch (e) { console.warn(e); return; } const a = net.at(S.e, E.len - 20 - r.l, {}); a.y = net.y(S.e, E.len - 20 - r.l); r.O.position.set(a.x, a.y, a.z); r.O.rotation.y = Math.atan2(-a.tx, -a.tz); scene.add(r.O); this.cu.push(r.O); this.cuP.push([a.x, a.z, a.tx, a.tz, r.l]); });
     // hliadka
     const ob = this.ob, O = { ...(OBT_HLIADKY[ob] || OBT_HLIADKY.normalna), n: POCET[ob] || POCET.normalna };
-    this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35) });
+    this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35), hluk: (x, z) => (this.vl ? this.vl.hluk(x, z) : 0) }); this.vl = this.A === 'para' ? new ParaVlaky(this) : null;
     this.C = this.S.L.map(() => this.policajt());
   }
   policajt() { const { scene, ces } = this.h, g = this.g, y0 = this.y0; const c = this.h.zasah.uniforma(this.straz || this.h.policia, {}); this.h.zasah.L.splice(this.h.zasah.L.indexOf(c), 1); c.g.visible = true; c.y = y0; c.bat = new Baterka(scene, ces); const n = (UH + 1) * (KR + 1), G = new THREE.BufferGeometry(), J = []; for (let i = 0; i < UH; i++) for (let j = 0; j < KR; j++) { const a = i * (KR + 1) + j; J.push(a, a + KR + 1, a + 1, a + 1, a + KR + 1, a + KR + 2); } G.setIndex(J); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); c.luc = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); c.luc.frustumCulled = false; c.luc.renderOrder = 3; g.add(c.luc); return c; }
@@ -182,7 +187,7 @@ export class ParaMisia {
   krok(dt, T) {
     if (!this.on) return; const { S } = this.h, p = this.h.peso(), L = this.h.loko; if (this.odch) return; if (!S.run || S.online || S.sleduj || S.havaria) { this.odch = 1; setTimeout(() => { this.odch = 0; if (this.on) this.zrus(); }, 0); return; } /* až po kroku hry, zvyšok kroku ešte potrebuje načítanú sieť */ if (!(dt > 0)) return; this.cas += dt;
     if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = L.x; p.z = L.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; }
-    if (this.konc) return this.kresli(dt, T); const cita = this.citaNavod(); if (cita && !this.par) return this.kresli(dt, T); /* sám hráč má pri čítaní návodu pauzu, dvojica nie */ this.mier = Math.max(0, this.mier - dt); if (!this.vedie) return this.druhyKrok(dt, T, p);
+    if (this.vl) this.vl.ide = 0; if (this.konc) return this.kresli(dt, T); const cita = this.citaNavod(); if (cita && !this.par) return this.kresli(dt, T); /* sám hráč má pri čítaní návodu pauzu, dvojica nie */ this.mier = Math.max(0, this.mier - dt); if (!this.vedie) return this.druhyKrok(dt, T, p);
     // na rušeň sa dá vyliezť len pri ňom a s pákou
     if (p.on) { this.pos = [p.x, p.z, p.y, this.h.look.yaw]; this.bol = 1; } else if (this.bol) { this.bol = 0; if (!this.paka || !this.priRusni(this.pos[0], this.pos[1]) || this.strazeny) { p.obnov(...this.pos); p.drzY = 0; this.bol = 1; this.h.toast(this.paka && this.strazeny ? 'Strážnik pri rušni sa na teba díva. Najprv ho musí druhý hráč zabaviť.' : this.paka ? 'Rušeň je ďaleko, musíš k nemu prísť pešo.' : 'Bez páky regulátora s rušňom nepohneš. Najprv ju nájdi.', 'bad'); } else if (this.krk < 3) { this.krk = 3; this.h.toast('Si na rušni. Vnútri ťa hliadka nevidí, ale dym áno.'); } }
     const na = !p.on; if (na && this.krk < 4) { Object.assign(S, { power: 0, tract: 0, brake: 10, v: 0 }); if (S.sit < 0) S.sit = 0; } if (this.krk >= 3 && this.krk < 5) this.kuri(dt);
@@ -190,6 +195,7 @@ export class ParaMisia {
     const h = na ? (hl && Math.abs(S.v) < 1.5 ? { x: kb[0], z: kb[1], y: L.y, ide: false, bezi: false } : { x: 1e7, z: 1e7, y: 0, ide: false, bezi: false }) : { x: p.x, z: p.z, y: p.y, ide: rych > 0.4, bezi: rych > 2.8 }; this.ja = na ? null : h;
     if (this.rec) { const s = this.S.L[this.rec.i], d = s && !na ? Math.hypot(s.x - h.x, s.z - h.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); } h.rec = !!this.rec || this.mier > 0; const H = [h], q = this.par;
     if (q && this.krk < 5) { if (q.ja && !q.nie) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
+    if (this.vl) this.vl.krok(dt, H.filter((x) => x !== h || !na), this.krk === 5);
     if (this.krk < 5 && this.cas > 2 && !cita && this.S.krok(Math.min(dt, 0.1), H) === 'chyteny') return void this.chyteny(); if (this.S.nova) this.zakric(...this.S.nova);
     if (this.krk === 4 && this.vonku) this.zistili(); if (this.U && this.krk === 5) { const r = this.U.krok(dt, T); if (r === 'chyteny') return void this.chyteny(this.U.zle); if (r === 'usiel') return void this.hotovo(); }
     this.kresli(dt, T); if ((this.tP -= dt) <= 0) { this.tP = this.krk === 5 ? 0.3 : 0.15; this.panel(); }
@@ -230,7 +236,7 @@ export class ParaMisia {
   /** čo posiela táto hra druhej: ja = poloha, k páka, r rozhovor, d koľkokrát pomohol, ž = žiadosť o otočenie točne alebo výhybku; vodič posiela aj strážnikov S, rušeň R, P, točňu T a útek U */
   balik() {
     const p = this.h.peso(), h = this.ja, o = { ja: h ? [h.x, h.z, this.h.look.yaw, h.bezi ? 4 : h.ide ? 1.7 : 0].map(z2) : 0, k: this.paka, d: Math.min(9, this.zasluha), r: this.rec ? [this.rec.i, Math.round(this.rec.t)] : 0, zi: this.ziad }; void p; if (!this.vedie) return o; const { S, I } = this.h, V = this.h.vlak(), T = this.tocna, U = this.U, m = U && U.muvP;
-    return { ...o, V: this.va, p: this.krk, S: this.krk < 5 ? this.S.L.map((s) => [z2(s.x), z2(s.z), z2(s.a), STAVY.indexOf(s.st), z2(s.pod)]) : [], R: [V.H.e, z2(V.H.s), V.H.d, z2(S.v * S.flip)], P: V.P.slice(-6).map((q) => [q.e, q.d]), T: T ? [Math.round(T.u * 1e4) / 100, T.spoj[0] || T.spoj[1] ? 1 : 0] : 0, D: [Math.round(tlakBar() * 10) / 10, z2(this.dym)], U: U ? [U.volny, U.usek, ...U.V.map((q) => q.st), U.st, Math.round(U.medzera)] : 0, M: m ? [m.e, z2(m.s), m.d, z2(U.v)] : 0 }; void I;
+    return { ...o, V: this.va, p: this.krk, S: this.krk < 5 ? this.S.L.map((s) => [z2(s.x), z2(s.z), z2(s.a), STAVY.indexOf(s.st), z2(s.pod)]) : [], R: [V.H.e, z2(V.H.s), V.H.d, z2(S.v * S.flip)], P: V.P.slice(-6).map((q) => [q.e, q.d]), T: T ? [Math.round(T.u * 1e4) / 100, T.spoj[0] || T.spoj[1] ? 1 : 0] : 0, D: [Math.round(tlakBar() * 10) / 10, z2(this.dym)], U: U ? [U.volny, U.usek, ...U.V.map((q) => q.st), U.st, Math.round(U.medzera)] : 0, M: m ? [m.e, z2(m.s), m.d, z2(U.v)] : 0, ...(this.vl ? { vl: [this.vl.t[0], 0, 0, this.vl.r[0], 0].map(z2) } : {}) }; void I;
   }
   get tocna() { const { net } = this.h, X = net.X(LON), Z = net.Z(LAT); for (const T of net.toc.values()) if (Math.hypot(T.x - X, T.z - Z) < 8) return T; return null; }
   skor() { if (!this.on || !this.dvaja || this.vola) return; clearTimeout(this.tS); this.tS = setTimeout(() => this.spoj(), 50); }
@@ -251,6 +257,7 @@ export class ParaMisia {
     const { S, net, look } = this.h, q = this.par; Object.assign(S, { power: 0, tract: 0, brake: 10, v: 0 }); if (!p.on) { p.obnov(...(this.pos || [...this.svet(...ZAC), this.y0, 0])); p.drzY = 0; } else this.pos = [p.x, p.z, p.y, look.yaw];
     const v = this.ox === undefined ? 0 : Math.hypot(p.x - this.ox, p.z - this.oz) / dt; this.ox = p.x; this.oz = p.z; this.ja = { x: p.x, z: p.z, y: p.y, ide: v > 0.4 && v < 20, bezi: v > 2.8 && v < 20 }; if (this.rec) { const s = this.S.L[this.rec.i], d = s ? Math.hypot(s.x - p.x, s.z - p.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); }
     if (q) { const k = Math.min(1, dt * 1.6); (q.S || []).forEach((a, i) => { const s = this.S.L[i]; if (!s) return; const l = Math.hypot(a[0] - s.x, a[1] - s.z); s.v = l > 0.25 ? 1.3 : 0; if (l > 25) { s.x = a[0]; s.z = a[1]; } s.x += (a[0] - s.x) * k; s.z += (a[1] - s.z) * k; this.S.otoc(s, a[2], dt * 4); s.st = STAVY[a[3]] || 'hliadka'; s.pod = a[4] || 0; }); if (this.rv && (q.t || 0) < 2) this.h.vlak().move(this.rv * dt); }
+    if (this.vl) this.vl.krok(dt, [], 0, q && q.vl && q.vl.length ? q.vl : null, q ? q.t : 0);
     const M = this.tocna; if (M && this.tu) { const o = Math.atan2(Math.sin(this.tu[0] - M.u), Math.cos(this.tu[0] - M.u)), c = Math.abs(o) < 0.002, z = c && this.tu[1]; if (!c || (z && !(M.spoj[0] || M.spoj[1]))) { M.m = 1; net.natocMost(M, c ? this.tu[0] : M.u + Math.sign(o) * Math.min(Math.abs(o), 0.16 * dt), !!z); this.h.tocne.model(M); } } this.h.locs(); if (this.U) this.U.krokDruhy(dt, T);
     this.kresli(dt, T); if ((this.tP -= dt) <= 0) { this.tP = 0.25; this.panelDruhy(p); }
   }
@@ -291,7 +298,7 @@ export class ParaMisia {
   // ---------------------------------------------------------------- kreslenie
   kresli(dt, T) {
     const { ces } = this.h; this.S.L.forEach((s, i) => { const c = this.C[i], g = c.g; c.x = s.x; c.z = s.z; c.a = s.a; c.y += (ces.zem(s.x, s.z, c.y) - c.y) * Math.min(1, dt * 9); c.w += ((s.v ? 1 : 0) - c.w) * Math.min(1, dt * 8); c.kr += dt * s.v * 3.4; c.akt = 'volny'; s.y = c.y; g.visible = true; c.kresli(g, c.x, c.y, c.z, c.a, 'volny', T); c.bat.krok(c, null, 0, 1); });
-    const n = (this.kn = ((this.kn || 0) + 1) % this.C.length); this.luc(this.S.L[n], this.C[n]); this.postava(dt, T);
+    const n = (this.kn = ((this.kn || 0) + 1) % this.C.length); this.luc(this.S.L[n], this.C[n]); if (this.vl) this.vl.kresli(dt, T); this.postava(dt, T);
   }
   luc(s, c) {
     const { ces } = this.h, O = this.S.k, P = c.luc.geometry.attributes.position, F = c.luc.geometry.attributes.color, f = FARBY[s.st === 'nahana' ? 2 : s.st === 'hliadka' && s.pod < 0.25 ? 0 : 1]; let k = 0;
