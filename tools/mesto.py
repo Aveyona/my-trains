@@ -4,6 +4,7 @@ Použitie:  python3 tools/kostoly/udaje.py rozbal; python3 tools/kostoly/index.p
            python3 tools/kostoly/okno.py rbk 49.069 19.306 2300 2300                       výšky okna, to isté s tools/tatry-snimka.py = letecká snímka
            python3 tools/mesto.py osm      budovy a využitie územia z OpenFreeMap (tie isté obrysy kreslí hra) do /tmp/mesto/ofm.json
            python3 tools/mesto.py zmeraj   zmeria domy a zapíše tools/mesto.json: [lon, lat, druh, strecha, odkvap dm, strecha dm, farba strechy]
+           python3 tools/mesto.py plochy   spevnené plochy (cesty, dvory, parkoviská) zo snímky medzi budovami doplní do assets/arealy (dá sa opakovať); potom zvýšiť VER v src/arealy-povrch.js
            python3 tools/mesto.py zapis    zapíše ich do assets/okraj (dá sa opakovať); potom python3 tools/fasady.py, tools/odhad-farieb.py a zvýšiť VER v src/okraj.js
 Domy, ktoré assets/okraj už pozná s výškou (pás 140 m od koľají), ostávajú, slúžia na kontrolu merania a na vyrovnanie farieb snímky.
 Zdroje: © prispievatelia OpenStreetMap (ODbL), DMP 1.0 a Ortofotomozaika SR © ÚGKK SR, GKÚ, NLC (CC BY 4.0). ODHAD: druh budovy bez značky v mape (podľa veľkosti, výšky a územia), farby stien (odhad-farieb.py)."""
@@ -134,6 +135,59 @@ def zmeraj():
         x, y = (st[0], st[1]) if st else (round(q['c'][0] / KX * 1e6), round(q['c'][1] / KY * 1e6)); Z.append([x / 1e6, y / 1e6, k, *((tv[0], round(tv[1] * 10), round(tv[2] * 10)) if ok else (0, 0, 0)), fs])
     Z.sort(key=lambda q: (int(q[1] * 500), q[0])); json.dump(Z, open(J, 'w'), separators=(',', ':')); print('zapísaných', len(Z), dict(C), os.path.getsize(J) // 1024, 'kB')
 
+def plochy():
+    """asfalt a betón medzi budovami mesta; areály pri trati už majú vlastné plochy (arealy-plochy.py), tie sa nemenia"""
+    import cv2, importlib.util, letecke as Q, shapely, mapbox_vector_tile as mvt; from shapely.geometry import Polygon, shape
+    sp = importlib.util.spec_from_file_location('ap', T + '/arealy-plochy.py'); ap = importlib.util.module_from_spec(sp); sp.loader.exec_module(ap)
+    t = Q.tr(); ti = Q.tr(True); O = json.load(open(W + 'ofm.json')); N = collections.defaultdict(list); C = collections.Counter(); X = []
+    for f in glob.glob(W + 't/*'):  # voda z tých istých dlaždíc
+        d = open(f, 'rb').read(); d = gzip.decompress(d) if d[:2] == b'\x1f\x8b' else d
+        a, b = map(int, os.path.basename(f).split('.')[0].split('_')[-2:])
+        for q in mvt.decode(d, default_options={'y_coord_down': True}).get('water', {}).get('features', []):
+            if q['geometry']['type'].endswith('Polygon'): X.append(shapely.transform(shape(q['geometry']).buffer(0), lambda p: np.stack([(a + p[:, 0] / 4096) / n * 360 - 180, np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (b + p[:, 1] / 4096) / n))))], 1)))
+    print('vodných plôch', len(X))
+    X += [Polygon(q) for q, c, _ in O['u'] if c in ('wood', 'pitch', 'playground', 'farmland', 'quarry', 'cemetery', 'stadium', 'track')] + [shapely.box(*q) for q in NIE]
+    AR = {}
+    for f in glob.glob(KOR + '/assets/arealy/*.json'):
+        k = os.path.basename(f)[:-5]; x, y = map(int, k.split('_')); lo = (x + .5) / 2048 * 360 - 180; la = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + .5) / 2048))))
+        if not any(abs(lo - b) < .12 and abs(la - a) < .08 for a, b in OKNA.values()): continue
+        d = json.load(open(f)); d['p'] = d['p'][:d.get('m', len(d['p']))]; d['m'] = len(d['p']); z = np.array(d['o'])
+        for u in d['p']:
+            for i, r in enumerate(u[1:]):
+                r = np.array(r).reshape(-1, 2).cumsum(0) + z; z = r[-1]
+                if i == 0 and len(r) > 2: X.append(Polygon(r / 2e5))
+        AR[k] = [f, d, z]
+    hot = None
+    for m, (la, lo) in OKNA.items():
+        J_ = json.load(open(K + m + '-c.json')); I = cv2.imread(K + m + '-c.jpg'); h, w = I.shape[0] // 4, I.shape[1] // 4; I = cv2.resize(I[:h * 4, :w * 4], (w, h), interpolation=cv2.INTER_AREA)
+        def ras(L, c=1):
+            M = np.zeros((h, w), np.uint8)
+            for q in L:
+                for g in getattr(q, 'geoms', [q]):
+                    if g.geom_type == 'Polygon': cv2.fillPoly(M, [np.round((np.stack(t.transform(*np.array(r.coords)[:, :2].T), 1) - J_[:2]) * (1, -1)).astype(np.int32) for r in (g.exterior, *g.interiors)], c)
+            return M
+        bu = ras([Polygon(q[0] if isinstance(q[0][0], list) else q) for q in O['b']]); uz = cv2.dilate(bu, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (101, 101))); uz[ras(X) > 0] = 0
+        if hot is not None: uz[ras([hot]) > 0] = 0
+        c = ap.povrch(cv2.convertScaleAbs(I, alpha=.8), uz, bu);  # snímka mesta je svetlejšia, cesty by vyšli ako betón
+        cv2.imwrite(W + m + '-plochy.png', np.uint8([[0, 0, 0], [60, 140, 70], [110, 110, 110], [190, 200, 205], [60, 110, 150]])[c]); c[(c == 1) | (c == 4)] = 0
+        for i, R in ap.plochy(c):
+            R = [np.stack(ti.transform(J_[0] + r[:, 0] + .5, J_[1] - r[:, 1] - .5), 1) for r in R]; p = shapely.make_valid(Polygon(R[0], R[1:]))
+            for k in AR:
+                x, y = map(int, k.split('_')); B = [x / 2048 * 360 - 180, (x + 1) / 2048 * 360 - 180] + [math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * q / 2048)))) for q in (y, y + 1)]; g = p.intersection(shapely.box(B[0], B[3], B[1], B[2]))
+                for g in getattr(g, 'geoms', [g]):
+                    if g.geom_type == 'Polygon' and g.area * KX * KY > 110: N[k].append((i, [np.array(r.coords)[:-1] for r in (g.exterior, *g.interiors)])); C[i] += g.area * KX * KY / 1e4
+        c0 = [t.transform(lo, la)]; e = [ti.transform(J_[0] + a, J_[1] - b) for a, b in ((0, 0), (w, 0), (w, h), (0, h))]; hot = Polygon(e)
+    for k, (f, d, z) in AR.items():
+        for i, R in N[k]:
+            u = [i]
+            for r in R:
+                a = np.round(r * 2e5).astype(int); a = a[np.any(a != np.roll(a, 1, 0), 1)]
+                if len(a) > 2: u.append(np.diff(a, axis=0, prepend=z[None]).ravel().tolist()); z = a[-1]
+                elif len(u) == 1: break
+            if len(u) > 1: d['p'].append(u)
+        if N[k]: json.dump(d, open(f, 'w'), separators=(',', ':')); print(k, 'pôvodných', d['m'], 'nových', len(d['p']) - d['m'], os.path.getsize(f) // 1024, 'kB')
+    print('ha', {k: round(v, 1) for k, v in C.items()})
+
 def zapis():
     dl = lambda lo, la: '%d_%d' % (int((lo + 180) / 360 * 2048), int((1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * 2048)); N = collections.defaultdict(list); C = collections.Counter()
     for q in json.load(open(J)): N[dl(q[0], q[1])].append(q)
@@ -147,4 +201,4 @@ def zapis():
             b += [x - X, y - Y, k, 0, s, fs, 0, 0, h, r]; X, Y = x, y; C['nové'] += 1
         json.dump(d, open(f, 'w'), separators=(',', ':'))
     print(dict(C), 'mimo dlaždíc', {k: len(v) for k, v in N.items()})
-if __name__ == '__main__': {'osm': osm, 'zmeraj': zmeraj, 'zapis': zapis}[sys.argv[1]]()
+if __name__ == '__main__': {'osm': osm, 'zmeraj': zmeraj, 'plochy': plochy, 'zapis': zapis}[sys.argv[1]]()
