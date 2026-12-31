@@ -25,7 +25,16 @@ const MYTN_MZ_TYP = array( 'zakladna' => 'Základné misie', 'specialna' => 'Šp
 
 /** Základná alebo špeciálna: rozhoduje spoločný zoznam (mytn_misia_typ), bez neho je špeciálna tá, ktorú odomyká podiel. */
 function mytn_mz_typ( $id, $podiel ) {
-	$t = function_exists( 'mytn_misia_typ' ) ? mytn_misia_typ( $id ) : '';
+	static $T = null; // zoznam staníc sa skladá dlho, preto len raz pre všetky misie
+	if ( null === $T ) {
+		$T = array();
+		foreach ( function_exists( 'mytn_misia_typ_skupiny' ) ? mytn_misie_stanic() : array() as $s ) {
+			foreach ( $s['m'] as $m ) {
+				$T += array( (string) ( $m['id'] ?? '' ) => mytn_misia_typ_skupiny( $s, $m ) );
+			}
+		}
+	}
+	$t = $T[ (string) $id ] ?? '';
 	return isset( MYTN_MZ_TYP[ $t ] ) && ! ( $podiel && 'zakladna' === $t ) ? $t : ( $podiel ? 'specialna' : 'zakladna' );
 }
 
@@ -44,7 +53,39 @@ function mytn_mz_odmena( $m ) {
 	return array( (int) round( $eur * min( $ob ) ), (int) round( $eur * max( $ob ) ), (int) round( $xp ) );
 }
 
-/** Všetky misie: st = začiatočná stanica alebo prázdne, id, n, t, kam, eur (pole z mytn_mz_odmena, text alebo null), pod = podmienky, stav, typ, por = poradie v stanici, edit = dá sa upraviť v editore misií, dalej = ďalšie začiatky z variácií. */
+/** Misie, na ktoré treba dvoch hráčov: array( id => 1 ). */
+function mytn_mz_dvaja() {
+	$o = function_exists( 'mytn_dvaja_povinne' ) ? array_keys( mytn_dvaja_povinne() ) : array();
+	foreach ( array( 'mytn_far_dvaja', 'mytn_zlato_dvaja' ) as $f ) {
+		$o = array_merge( $o, function_exists( $f ) ? $f() : array() );
+	}
+	foreach ( defined( 'MYTN_MISIE_PODIEL' ) ? MYTN_MISIE_PODIEL : array() as $q ) {
+		$o = array_merge( $o, $q['dvaja'] ?? array() );
+	}
+	return array_fill_keys( $o, 1 );
+}
+
+/** Koľko hráčov dnes misiu splnilo: array( id => počet ). Misie areálov počíta includes/misie-majetok.php, ostatné sa berú z tabuľky jázd. */
+function mytn_mz_dnes() {
+	global $wpdb;
+	$o = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, data FROM {$wpdb->prefix}mytn_misie WHERE stav = 'hotova' AND koniec >= %d" . mytn_bez_testerov(), mytn_polnoc() ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$id = (string) ( json_decode( (string) $r->data, true )['vl'] ?? '' );
+		if ( '' !== $id ) {
+			$o[ $id ][ (int) $r->user_id ] = 1;
+		}
+	}
+	$o = array_map( 'count', $o );
+	if ( function_exists( 'mytn_mj_vazby' ) && function_exists( 'mytn_mj_dnes_pocty' ) ) {
+		$mj = mytn_mj_dnes_pocty();
+		foreach ( array_keys( mytn_mj_vazby() ) as $id ) {
+			$o[ $id ] = (int) ( $mj[ $id ] ?? 0 );
+		}
+	}
+	return $o;
+}
+
+/** Všetky misie: st = začiatočná stanica alebo prázdne, id, n, t, kam, eur (pole z mytn_mz_odmena, text alebo null), pod = podmienky, stav, typ, por = poradie v stanici, hraci = 1 alebo 2, edit = dá sa upraviť v editore misií, dalej = ďalšie začiatky z variácií. */
 function mytn_mz_zoznam() {
 	$moje = mytn_misie_moje();
 	$o    = array();
@@ -90,14 +131,19 @@ function mytn_mz_zoznam() {
 		$o[] = array( 'st' => $st, 'id' => $id, 'n' => (string) ( $m['nazov'] ?? '' ), 't' => (string) ( $m['t'] ?? '' ), 'kam' => (string) ( $m['ciel'] ?? '' ), 'eur' => mytn_mz_odmena( $m ), 'pod' => $p, 'stav' => $stav, 'typ' => mytn_mz_typ( $id, isset( $pod[ $id ] ) ), 'por' => (int) $i, 'edit' => isset( $moje['hlavne'][ $id ] ), 'dalej' => $dal );
 	}
 	$ma = array();
+	$dv = mytn_mz_dvaja();
 	foreach ( function_exists( 'mytn_misie_stanic' ) ? mytn_misie_stanic() : array() as $s ) { // herňa, posun a iné misie mimo editora
 		$ma[ $s['st'] ][ $s['n'] ?? '' ] = 1;
 		foreach ( $s['m'] as $m ) {
+			if ( 2 === (int) ( $m['hraci'] ?? 1 ) ) {
+				$dv[ (string) ( $m['id'] ?? '' ) . '|' . $m['n'] ] = 1;
+				$dv += '' !== (string) ( $m['id'] ?? '' ) ? array( (string) $m['id'] => 1 ) : array();
+			}
 			if ( isset( $H[ (string) ( $m['id'] ?? '' ) ] ) ) {
 				continue;
 			}
 			$e   = $m['eur'] ?? null;
-			$o[] = array( 'st' => $s['st'], 'id' => (string) ( $m['id'] ?? '' ), 'n' => $m['n'], 't' => (string) ( $m['t'] ?? '' ), 'kam' => '', 'eur' => $e ? array( (int) ( is_array( $e ) ? min( $e ) : $e ), (int) ( is_array( $e ) ? max( $e ) : $e ), 0 ) : '', 'pod' => array_filter( array( mytn_mz_kto( $s['kto'] ?? '' ), 2 === (int) ( $m['hraci'] ?? 1 ) ? 'Pre dvoch hráčov' : '', empty( $s['kde'] ) ? '' : 'Spúšťa sa: ' . $s['kde'] ) ), 'stav' => 'hra', 'typ' => mytn_mz_typ( (string) ( $m['id'] ?? '' ), ! empty( $s['kto'] ) || 'specialna' === ( $m['typ'] ?? ( $s['typ'] ?? '' ) ) ), 'por' => 0, 'edit' => false, 'dalej' => array() );
+			$o[] = array( 'st' => $s['st'], 'id' => (string) ( $m['id'] ?? '' ), 'n' => $m['n'], 't' => (string) ( $m['t'] ?? '' ), 'kam' => '', 'eur' => $e ? array( (int) ( is_array( $e ) ? min( $e ) : $e ), (int) ( is_array( $e ) ? max( $e ) : $e ), 0 ) : '', 'pod' => array_filter( array( mytn_mz_kto( $s['kto'] ?? '' ), empty( $s['kde'] ) ? '' : 'Spúšťa sa: ' . $s['kde'] ) ), 'stav' => 'hra', 'typ' => mytn_mz_typ( (string) ( $m['id'] ?? '' ), ! empty( $s['kto'] ) || 'specialna' === ( $m['typ'] ?? ( $s['typ'] ?? '' ) ) ), 'por' => 0, 'edit' => false, 'dalej' => array() );
 		}
 	}
 	$plan = MYTN_MZ_PLAN;
@@ -118,6 +164,10 @@ function mytn_mz_zoznam() {
 	}
 	$c = class_exists( 'Collator' ) ? new Collator( 'sk_SK' ) : null;
 	$k = fn( $a, $b ) => $c ? $c->compare( $a, $b ) : strcasecmp( remove_accents( $a ), remove_accents( $b ) );
+	foreach ( $o as &$r ) {
+		$r['hraci'] = isset( $dv[ $r['id'] ] ) || isset( $dv[ $r['id'] . '|' . $r['n'] ] ) ? 2 : 1;
+	}
+	unset( $r );
 	usort( $o, fn( $a, $b ) => ( '' === $a['st'] ) <=> ( '' === $b['st'] ) ?: ( $k( $a['st'], $b['st'] ) ?: ( $a['por'] <=> $b['por'] ?: $k( $a['n'], $b['n'] ) ) ) );
 	return $o;
 }
@@ -131,14 +181,25 @@ function mytn_mz_prepinac( $zoznam ) {
 function mytn_admin_misie_zoznam() {
 	$L  = mytn_mz_zoznam();
 	$po = array_count_values( array_column( $L, 'stav' ) );
+	$vaz = function_exists( 'mytn_mj_vazby' ) ? mytn_mj_vazby() : array(); // id misie => areály, stačí vlastniť jeden
+	$dn  = mytn_mz_dnes();
+	$ar  = array(); // areál => array( názov, počet misií )
+	foreach ( $L as $r ) {
+		foreach ( $vaz[ $r['id'] ] ?? array() as $q ) {
+			$k        = $q['druh'] . ':' . $q['id'];
+			$ar[ $k ] = array( $q['n'], ( $ar[ $k ][1] ?? 0 ) + 1 );
+		}
+	}
+	uasort( $ar, fn( $a, $b ) => strcasecmp( remove_accents( $a[0] ), remove_accents( $b[0] ) ) );
+	$st0 = $ar ? 8 : 7;
 	$S  = array();
 	foreach ( $L as $r ) {
 		$S[ $r['st'] ][] = $r;
 	}
 	mytn_st_styl();
-	echo '<style>.mz .hl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;margin:14px 0}.mz .hl label{font-weight:600}.mz .hl input,.mz .hl select{display:block;min-height:36px;margin-top:4px;min-width:220px}.mz .k{overflow-x:auto}.mz table{min-width:900px}.mz td{vertical-align:top}.mz tbody th{background:#f0f0f1;font-size:15px;font-weight:600;padding:12px 10px}.mz tbody th a{font-size:13px;font-weight:400;margin-left:12px}.mz td small{display:block;color:#50575e;margin-top:2px}.mz .e{white-space:nowrap;font-variant-numeric:tabular-nums}.mz td p{margin:0}.mz [hidden]{display:none}</style><div class="wrap st mz"><h1>My Trains: misie</h1>';
+	echo '<style>.mz .hl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;margin:14px 0}.mz .hl label{font-weight:600}.mz .hl input,.mz .hl select{display:block;min-height:36px;margin-top:4px;min-width:220px}.mz .k{overflow-x:auto}.mz table{min-width:1100px}.mz .hl select{max-width:min(100%,320px)}.mz td{vertical-align:top}.mz tbody th{background:#f0f0f1;font-size:15px;font-weight:600;padding:12px 10px}.mz tbody th a{font-size:13px;font-weight:400;margin-left:12px}.mz td small{display:block;color:#50575e;margin-top:2px}.mz .e{white-space:nowrap;font-variant-numeric:tabular-nums}.mz td p{margin:0}.mz [hidden]{display:none}</style><div class="wrap st mz"><h1>My Trains: misie</h1>';
 	mytn_mz_prepinac( true );
-	echo '<p>Všetky misie v hre podľa stanice, kde sa začínajú, aj tie, ktoré sa v editore misií neupravujú. Odmena je od ľahkej po náročnú obtiažnosť.</p><div class="hl"><label>Hľadať<input type="search" data-k="hladaj" placeholder="Stanica alebo misia"></label><label>Stav<select data-k="stav"><option value="">Všetky (' . count( $L ) . ')</option>';
+	echo '<p>Všetky misie v hre podľa stanice, kde sa začínajú, aj tie, ktoré sa v editore misií neupravujú. Odmena je od ľahkej po náročnú obtiažnosť.' . ( $ar ? ' Pri misiách areálov je cena, za ktorú sa areál kupuje. Keď je ich viac, stačí vlastniť jeden.' : '' ) . '</p><div class="hl"><label>Hľadať<input type="search" data-k="hladaj" placeholder="Stanica alebo misia"></label><label>Stav<select data-k="stav"><option value="">Všetky (' . count( $L ) . ')</option>';
 	foreach ( MYTN_MZ_STAV as $k => $t ) {
 		echo isset( $po[ $k ] ) ? '<option value="' . esc_attr( $k ) . '">' . esc_html( $t ) . ' (' . (int) $po[ $k ] . ')</option>' : '';
 	}
@@ -147,25 +208,42 @@ function mytn_admin_misie_zoznam() {
 	foreach ( MYTN_MZ_TYP as $k => $t ) {
 		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $t ) . ' (' . (int) ( $ty[ $k ] ?? 0 ) . ')</option>';
 	}
-	echo '</select></label><span data-k="pocet" role="status"></span></div><div class="k"><table class="widefat"><thead><tr><th style="width:36%">Misia</th><th>Kam</th><th>Odmena</th><th>Podmienka</th><th>Stav</th></tr></thead>';
+	if ( $ar ) {
+		$bez = count( array_filter( $L, fn( $r ) => empty( $vaz[ $r['id'] ] ) ) );
+		echo '</select></label><label>Areál<select data-k="areal"><option value="">Všetky misie</option><option value="+">Len misie areálov (' . (int) ( count( $L ) - $bez ) . ')</option><option value="-">Bez areálu (' . (int) $bez . ')</option>';
+		foreach ( $ar as $k => $q ) {
+			echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $q[0] ) . ' (' . (int) $q[1] . ')</option>';
+		}
+	}
+	echo '</select></label><span data-k="pocet" role="status"></span></div><div class="k"><table class="widefat"><thead><tr><th style="width:30%">Misia</th>' . ( $ar ? '<th>Areál</th>' : '' ) . '<th>Kam</th><th>Odmena</th><th>Hráči</th><th>Dnes splnilo</th><th>Podmienka</th><th>Stav</th></tr></thead>';
 	foreach ( $S as $st => $R ) {
 		$st = (string) $st;
-		echo '<tbody><tr><th colspan="5" scope="rowgroup">' . ( '' === $st ? 'Bez pevnej stanice, ponúka sa kdekoľvek' : esc_html( $st ) . ( mytn_stanica_index( $st ) >= 0 ? '<a href="' . esc_url( mytn_mz_mapa( $st ) ) . '" target="_blank" rel="noopener">Ukázať v Map editore</a>' : '' ) ) . '</th></tr>';
+		echo '<tbody><tr><th colspan="' . (int) $st0 . '" scope="rowgroup">' . ( '' === $st ? 'Bez pevnej stanice, ponúka sa kdekoľvek' : esc_html( $st ) . ( mytn_stanica_index( $st ) >= 0 ? '<a href="' . esc_url( mytn_mz_mapa( $st ) ) . '" target="_blank" rel="noopener">Ukázať v Map editore</a>' : '' ) ) . '</th></tr>';
 		foreach ( $R as $r ) {
-			$hl = mb_strtolower( remove_accents( $st . ' ' . $r['n'] . ' ' . $r['kam'] . ' ' . implode( ' ', $r['dalej'] ) ) );
+			$A  = $vaz[ $r['id'] ] ?? array();
+			$hl = mb_strtolower( remove_accents( $st . ' ' . implode( ' ', array_column( $A, 'n' ) ) . ' ' . $r['n'] . ' ' . $r['kam'] . ' ' . implode( ' ', $r['dalej'] ) ) );
 			$e  = $r['eur'];
 			$n  = $r['edit'] ? '<a href="' . esc_url( admin_url( 'admin.php?page=my-trains-misie#hlavne/' . $r['id'] ) ) . '">' . esc_html( $r['n'] ) . '</a>' : esc_html( $r['n'] );
 			// phpcs:ignore WordPress.Security.EscapeOutput -- názov s odkazom je ošetrený vyššie
-			echo '<tr data-s="' . esc_attr( $r['stav'] ) . '" data-t="' . esc_attr( $r['typ'] ) . '" data-h="' . esc_attr( $hl ) . '"><td><b>' . $n . '</b>' . ( 'specialna' === $r['typ'] ? ' <span class="st-f">Špeciálna</span>' : '' ) . '<small>' . esc_html( $r['t'] ) . '</small>' . ( $r['dalej'] ? '<small>Vo variáciách aj zo staníc: ' . esc_html( implode( ', ', $r['dalej'] ) ) . '</small>' : '' ) . '</td><td>' . esc_html( $r['kam'] ?: ( $r['edit'] ? 'Náhodný cieľ' : '' ) ) . '</td><td class="e">';
+			echo '<tr data-s="' . esc_attr( $r['stav'] ) . '" data-t="' . esc_attr( $r['typ'] ) . '" data-a="' . esc_attr( implode( '|', array_map( fn( $q ) => $q['druh'] . ':' . $q['id'], $A ) ) ) . '" data-h="' . esc_attr( $hl ) . '"><td><b>' . $n . '</b>' . ( 'specialna' === $r['typ'] ? ' <span class="st-f">Špeciálna</span>' : '' ) . '<small>' . esc_html( $r['t'] ) . '</small>' . ( $r['dalej'] ? '<small>Vo variáciách aj zo staníc: ' . esc_html( implode( ', ', $r['dalej'] ) ) . '</small>' : '' ) . '</td>';
+			if ( $ar ) {
+				echo '<td>';
+				foreach ( $A as $q ) {
+					echo '<p>' . esc_html( $q['n'] ) . '<small>' . esc_html( mytn_rv_eur( (int) $q['cena'] ) . ( empty( $q['st'] ) ? '' : ', ' . $q['st'] ) ) . '</small></p>';
+				}
+				echo $A ? '' : '–';
+				echo '</td>';
+			}
+			echo '<td>' . esc_html( $r['kam'] ?: ( $r['edit'] ? 'Náhodný cieľ' : '' ) ) . '</td><td class="e">';
 			if ( is_array( $e ) ) {
 				echo esc_html( $e[0] === $e[1] ? mytn_rv_eur( $e[0] ) : number_format( $e[0], 0, ',', ' ' ) . ' až ' . mytn_rv_eur( $e[1] ) ) . ( $e[2] ? '<small>' . esc_html( mytn_st_c( $e[2] ) ) . ' XP</small>' : '' );
 			} else {
 				echo null === $e ? 'Podľa vzdialenosti' : '';
 			}
-			echo '</td><td>' . wp_kses( implode( '', array_map( fn( $x ) => '<p>' . esc_html( $x ) . '</p>', $r['pod'] ) ), array( 'p' => array() ) ) . ( $r['pod'] ? '' : 'Bez podmienky' ) . '</td><td><span class="st-f ' . esc_attr( array( 'hra' => 'ok', 'prip' => 'pozor' )[ $r['stav'] ] ?? '' ) . '">' . esc_html( MYTN_MZ_STAV[ $r['stav'] ] ) . '</span></td></tr>';
+			echo '</td><td class="e">' . (int) $r['hraci'] . '</td><td class="e">' . esc_html( $r['edit'] || isset( $dn[ $r['id'] ] ) ? mytn_st_c( $dn[ $r['id'] ] ?? 0 ) : '–' ) . '</td><td>' . wp_kses( implode( '', array_map( fn( $x ) => '<p>' . esc_html( $x ) . '</p>', $r['pod'] ) ), array( 'p' => array() ) ) . ( $r['pod'] ? '' : 'Bez podmienky' ) . '</td><td><span class="st-f ' . esc_attr( array( 'hra' => 'ok', 'prip' => 'pozor' )[ $r['stav'] ] ?? '' ) . '">' . esc_html( MYTN_MZ_STAV[ $r['stav'] ] ) . '</span></td></tr>';
 		}
 		echo '</tbody>';
 	}
 	echo '</table></div><p>Bočné misie počas jazdy nie sú viazané na stanicu, nájdeš ich v časti Upraviť misie.</p></div>';
-	echo "<script>(() => { const r = document.querySelector('.mz'), h = r.querySelector('[data-k=hladaj]'), s = r.querySelector('[data-k=stav]'), y = r.querySelector('[data-k=typ]'), p = r.querySelector('[data-k=pocet]'), n = (t) => t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); const f = () => { let c = 0; const q = n(h.value.trim()); for (const b of r.querySelectorAll('tbody')) { let v = 0; for (const t of b.querySelectorAll('tr[data-s]')) { t.hidden = !((!s.value || t.dataset.s === s.value) && (!y.value || t.dataset.t === y.value) && t.dataset.h.includes(q)); v += !t.hidden; } b.hidden = !v; c += v; } p.textContent = q || s.value || y.value ? 'Nájdené: ' + c : ''; }; h.addEventListener('input', f); s.addEventListener('change', f); y.addEventListener('change', f); f(); })();</script>";
+	echo "<script>(() => { const r = document.querySelector('.mz'), h = r.querySelector('[data-k=hladaj]'), s = r.querySelector('[data-k=stav]'), y = r.querySelector('[data-k=typ]'), a = r.querySelector('[data-k=areal]') || { value: '', addEventListener() {} }, p = r.querySelector('[data-k=pocet]'), n = (t) => t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); const f = () => { let c = 0; const q = n(h.value.trim()); for (const b of r.querySelectorAll('tbody')) { let v = 0; for (const t of b.querySelectorAll('tr[data-s]')) { t.hidden = !((!s.value || t.dataset.s === s.value) && (!y.value || t.dataset.t === y.value) && (!a.value || (a.value === '+' ? t.dataset.a : a.value === '-' ? !t.dataset.a : t.dataset.a.split('|').includes(a.value))) && t.dataset.h.includes(q)); v += !t.hidden; } b.hidden = !v; c += v; } p.textContent = q || s.value || y.value || a.value ? 'Nájdené: ' + c : ''; }; h.addEventListener('input', f); s.addEventListener('change', f); y.addEventListener('change', f); a.addEventListener('change', f); f(); })();</script>";
 }

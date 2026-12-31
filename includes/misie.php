@@ -233,7 +233,7 @@ function mytn_pri_stanici( $uid, $c, $now ) {
 	global $wpdb;
 	$h = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$d = $h ? json_decode( $h->data, true ) : null;
-	return $d && $now - (int) $h->cas <= 40000 && mytn_vzd( $d['x'], $d['y'], $c[1] / 1e7, $c[2] / 1e7 ) <= 2.5;
+	return $d && $now - (int) $h->cas <= 40000 && mytn_vzd( $d['x'], $d['y'], $c[1] / 1e7, $c[2] / 1e7 ) <= ( $c['r'] ?? 2.5 );
 }
 
 add_action( 'rest_api_init', function () {
@@ -373,6 +373,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
 	}
+	if ( 'kamene' === $a ) {
+		return mytn_kamene_prec( $uid, $in, $now );
+	}
 	if ( 'servisak' === $a ) {
 		return mytn_servisak( $uid, $in, $now );
 	}
@@ -418,11 +421,20 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( in_array( $a, array( 'parazac', 'paraprid', 'paranoc', 'paraprec', 'parachyt', 'parautek' ), true ) ) {
 		return mytn_para_rest( $uid, $in, $now );
 	}
+	if ( in_array( $a, array( 'vykzac', 'vykprid', 'vyknoc', 'vykprec', 'vykchyt', 'vykutek' ), true ) ) {
+		return mytn_vykres_rest( $uid, $in, $now );
+	}
+	if ( in_array( $a, array( 'kockazac', 'kockaprid', 'kockanoc', 'kockaprec', 'kockachyt', 'kockautek' ), true ) ) {
+		return mytn_kocka_rest( $uid, $in, $now );
+	}
 	if ( 0 === strpos( $a, 'drez' ) ) {
 		return mytn_drez_rest( $uid, $in, $now );
 	}
 	if ( 'kurpriloz' === $a ) {
 		return mytn_kuric_rest( $uid, $now );
+	}
+	if ( 'zilnav' === $a ) {
+		return mytn_zilina_navadz( $uid, $in, $now );
 	}
 	if ( 'karkrok' === $a || 'karstoj' === $a ) {
 		return mytn_karci_rest( $uid, $in, $now );
@@ -432,6 +444,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec', 'cescas' ), true ) ) {
 		return mytn_listok_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_lod_rest' ) && 'lodlistok' === $a ) {
+		return mytn_lod_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
 		return mytn_autozam_rest( $uid, $in, $now );
@@ -525,7 +540,7 @@ function mytn_misia_akcia( $uid, $in ) {
 				return $vl;
 			}
 			$km  = mytn_trasa_cez( $z, $vl['cez'] ?? array(), $c, $km );
-			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_pol_prijat' ) ? mytn_pol_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
+			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_zlatovce_prijat' ) ? mytn_zlatovce_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_pol_prijat' ) ? mytn_pol_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
 			if ( $sam ) {
 				return new WP_Error( 'dvaja', $sam, array( 'status' => 409 ) );
 			}
