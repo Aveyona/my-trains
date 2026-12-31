@@ -1,0 +1,311 @@
+{
+ "hlavne": {
+  "hlie1": {
+   "nazov": "Trinásť cisterien",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Trenčín-Zlatovce",
+   "ciel": "Melčice",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "lieh",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Je apríl 1945 a liehovar má byť zničený skôr, než vojaci odídu. Lieh treba v noci potichu odviezť. Na vlečke stojí trinásť cisterien, prevezmi ich a odvez do Melčíc. Pri trati je stráž, okolo nej sa pohni len v hluku iného vlaku.",
+   "z": "Trinásť cisterien je preč a stráž si nič nevšimla. Liehovar zostal stáť.",
+   "zz": "Cisterny sú v Melčiciach, aj keď cesta nebola taká tichá, ako mala byť.",
+   "eur": 5500,
+   "xp": 550,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "tichy",
+    "xlie11"
+   ],
+   "var": [
+    {
+     "n": "Kvapkajúci ventil",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "tichy",
+      "xlie12"
+     ]
+    }
+   ]
+  },
+  "hlie2": {
+   "nazov": "Vlak nám kysne",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Nové Mesto nad Váhom",
+   "ciel": "Trenčín-Zlatovce",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "melasa",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Je rok 1932 a nová droždiareň v Zlatovciach čaká na melasu. Niekto však do prvej cisterny vysypal kvasnice a melasa začala peniť. Odvez vlak skôr, než pena pretečie. Za jazdy ju chladí vietor, pri státí rastie.",
+   "z": "Melasa je v droždiarni a pena ostala v cisterne. Majster hovorí, že taký čerstvý kvas ešte nedostal.",
+   "zz": "Melasa dorazila, len časť peny ostala cestou na koľajach.",
+   "eur": 4500,
+   "xp": 450,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "pena",
+    "xlie21"
+   ],
+   "var": [
+    {
+     "n": "Pekár s vedrom",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "pena",
+      "xlie22"
+     ]
+    }
+   ]
+  },
+  "hlie3": {
+   "nazov": "Medený kotol",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Trenčianske Bohuslavice",
+   "ciel": "Trenčín-Zlatovce",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "medený kotol",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Starý medený kotol sa vracia do liehovaru. Je širší ako vozeň a rúra z neho trčí do strany. Pred úzkymi miestami zastav a kotol otoč, potom prejdi pomaly. Vo dvojici jeden vedie vlak a druhý otáča kotol.",
+   "z": "Kotol je späť v liehovare a nemá ani škrabanec. Majster si v ňom hneď skontroloval účes.",
+   "zz": "Kotol je v liehovare, pár škrabancov sa vyleští.",
+   "eur": 6000,
+   "xp": 600,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "kotol1",
+    "xlie31",
+    "kotol2"
+   ],
+   "var": [
+    {
+     "n": "Klopkanie v kotle",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "kotol1",
+      "xlie32",
+      "kotol2"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xlie11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "trat",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Ventily na cisternách",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Od otrasov sa mohli povoliť ventily. Zastavte na tichom mieste, dotiahnem ich.",
+   "u": "Zastav na trati, dotiahnu sa ventily.",
+   "stoji": "Doťahujú sa ventily na cisternách.",
+   "konce": [
+    "Ventily držia, nič nekvapká."
+   ]
+  },
+  "xlie12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "trat",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kvapkajúci ventil",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Z jednej cisterny kvapká lieh. Zastavte, nájdem ju a ventil zavriem.",
+   "u": "Zastav na trati, zavrie sa ventil.",
+   "stoji": "Hľadá sa ventil, z ktorého kvapká.",
+   "konce": [
+    "Ventil je zavretý a kvapkanie prestalo."
+   ]
+  },
+  "xlie21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "trat",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Hasičská sprcha",
+   "kto": "Hasič",
+   "stoj": 30,
+   "t": "Počuli sme, že vám kysne vlak. Zastavte, ochladíme cisternu vodou z hadice.",
+   "u": "Zastav na trati, cisterna sa ochladí.",
+   "stoji": "Cisterna sa polieva studenou vodou.",
+   "konce": [
+    "Cisterna je studená a droždie zaspalo."
+   ]
+  },
+  "xlie22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "trat",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Pekár s vedrom",
+   "kto": "Pekár",
+   "stoj": 30,
+   "t": "Vraj veziete najčerstvejší kvas v kraji. Zastavte, prosím, mám so sebou vedro.",
+   "u": "Zastav na trati, pekár si naberie kvas.",
+   "stoji": "Pekár si naberá penu do vedra.",
+   "konce": [
+    "Pekár má plné vedro a zajtra budú najväčšie buchty."
+   ]
+  },
+  "xlie31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "trat",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Reťaze na kotle",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Po otočení sa reťaze trochu povolili. Zastavte, dotiahnem ich.",
+   "u": "Zastav na trati, dotiahnu sa reťaze.",
+   "stoji": "Doťahujú sa reťaze na kotle.",
+   "konce": [
+    "Reťaze držia a kotol sa nehýbe."
+   ]
+  },
+  "xlie32": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "trat",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Klopkanie v kotle",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "V kotle niečo klopká. Zastavte, pozriem sa dnu.",
+   "u": "Zastav na trati, prezrie sa kotol.",
+   "stoji": "Prezerá sa vnútro kotla.",
+   "konce": [
+    "Klopkala len stará varecha."
+   ]
+  }
+ }
+}

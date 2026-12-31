@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'sladovna-trnava', 'v' => '1.0.8', 't' => 'Sladovňa v Trnave: mikrofilm, syry a pivovary', 'p' => 'Sladovňu pri stanici Trnava si môžeš kúpiť a dostaneš k nej tri misie.', 'i' => array( 'sladovna-trnava', 'Sladovňa Trnava, vlečka vedie popod krídlo sila.' ), 'o' => array(
+			'Budovy, silá aj vlečka stoja tam, kde v skutočnosti. Sladovňa tu vznikla v roku 1893.',
+			'V Mojom biznise stojí 400 000 €. Za vlak s jačmeňom alebo sladom dostaneš 4 500 €, najviac za tri vlaky denne.',
+			array( 'Zrnko, ktoré neprepadne: v troch staniciach preosievaš slad a hľadáš duté zrnko s mikrofilmom.', 'Smradľavý sused: syr musí ísť na konci vlaku, lenže v Trnave sa mení smer. Vozne preradíš cez dve koľaje.', 'Tridsať pivovarov, len pre dvoch: jeden počuje objednávku, druhý vidí vrecia. Bez rozprávania to nepôjde.' ),
+			'Mikrofilm, vozeň syrov aj rozvoz vriec vlakom sú vymyslené.',
+		), 'k' => 'Otvor Môj biznis, nájdi na mape Trnavu a kúp si sladovňu. Misie potom nájdeš v ponuke Hrať online.' ),
 		array( 's' => 'lod-liptovska-mara', 'v' => '1.0.8', 't' => 'Loďou okolo Liptovskej Mary', 'p' => 'Lístok kúpiš v stanici Liptovské Vlachy a o chvíľu stojíš na palube.', 'i' => array( 'lod-liptovska-mara', 'Výletná loď na Liptovskej Mare.' ), 'o' => array(
 			'Po jazere pláva biely katamarán s modrou strechou. Premáva celý rok a okruh dlhý 17 km mu trvá hodinu. Vidno ho aj z vlaku, keď ideš popri jazere.',
 			'Loď má dve zastávky:',
@@ -25,7 +31,7 @@ function mytn_clanky() {
 			'Papiereň stojí v Žiline od roku 1906 a toaletný papier vyrába od roku 1983. O zachránených strojoch sa v Žiline rozpráva, priebeh jázd, rozhovory a inšpektora sme si vymysleli.',
 		), 'k' => 'V Mojom biznise kúp papiereň alebo tepláreň, potom na Mape klikni na stanicu Žilina alebo Čadca a vyber misiu.' ),
 		array( 's' => 'predny-choc', 'v' => '1.0.8', 't' => 'Z Predného Choča bez motora', 'p' => 'Rozbehni sa dolu svahom, nájdi stúpavý prúd a pristaň až na letisku Lisková.', 'i' => array( 'predny-choc', 'Závesné rogalo nad Liptovom.' ), 'o' => array(
-			'Na Prednom Choči nad Liskovou je v lese čistina, z ktorej v skutočnosti štartujú rogalá a paraglajdy. V hre je na tom istom mieste, s výhľadom na Ružomberok a trate pod ním. V lete a za sucha tam stretneš rogalistov s trénerom klubu a troch paraglajdistov. Občas niekto z nich odštartuje a pristane na lúke letiska.',
+			'Na Prednom Choči nad Liskovou je v lese čistina, z ktorej v skutočnosti štartujú rogalá a paraglajdy. V hre je na tom istom mieste, s výhľadom na Ružomberok a trate pod ním. V lete a za sucha tam stretneš rogalistov s trénerom Marcelom Bukovským a troch paraglajdistov. Občas niekto z nich odštartuje a pristane na lúke letiska.',
 			'Kto má letisko Lisková, môže štartovať tiež a za let neplatí. Rogalo nemá motor, preto pomaly klesá. Výšku získaš len v stúpavom prúde, ktorému sa hovorí stupák:',
 			array( 'najsilnejší je v lete cez deň, nad poľami a skalami, nad lesom je slabší', 'v zime, v daždi a v noci nie je žiadny a let je len krátky zlet do doliny', 'spoznáš ho podľa krúžiacich vtákov a bielych kôp na oblohe', 'variometer ukazuje, ako rýchlo stúpaš, a pri stúpaní pípa' ),
 			'Keď priletíš príliš nízko nad les alebo na koľaje, nič sa ti nestane a začneš znova na štarte.',

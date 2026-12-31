@@ -12,7 +12,7 @@
    "rus": "elektraren",
    "supr": "",
    "poc": "",
-   "t": "Karči a Fero dokončujú vynález: elektráreň, ktorá jazdí po koľajniciach. Naložte naftu, naštartujte agregát a rozsvieťte stanicu v Čiernom Balogu.",
+   "t": "Karči a Fero dokončujú vynález: elektráreň, ktorá jazdí po koľajniciach. Naložte benzín, naštartujte agregát a rozsvieťte stanicu v Čiernom Balogu.",
    "z": "Stanica svieti a okolo elektrárne sa zišla polovica dediny. Fero už kreslí ďalší nápad.",
    "zz": "Stanica svieti, aj keď nie všetko vyšlo na prvý raz. Vynálezy to tak majú.",
    "eur": 3000,
@@ -28,7 +28,7 @@
    ],
    "var": [
     {
-     "n": "Voda v nafte",
+     "n": "Voda v benzíne",
      "druh": "",
      "zac": "Prostredná dolina",
      "ciel": "",
@@ -280,14 +280,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Nafta do suda",
+   "n": "Benzín do suda",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Vynález je skoro hotový, chýba mu už len nafta. Zastav v najbližšej stanici pri sklade, naložíme plné kanistre.",
-   "u": "Zastav pri sklade, nakladá sa nafta.",
-   "stoji": "Kanistre s naftou sa nakladajú.",
+   "t": "Vynález je skoro hotový, chýba mu už len benzín. Zastav v najbližšej stanici pri sklade, naložíme plné kanistre.",
+   "u": "Zastav pri sklade, nakladá sa benzín.",
+   "stoji": "Kanistre s benzínom sa nakladajú.",
    "konce": [
-    "Nafta je naložená. Fero ku každému kanistru privoňal, či je pravá."
+    "Benzín je naložený. Fero ku každému kanistru privoňal, či je pravý."
    ]
   },
   "xkar12": {
@@ -364,10 +364,10 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Voda v nafte",
+   "n": "Voda v benzíne",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Motor kašle, do nafty sa dostala voda. V stanici ju vypustíme z filtra, nech nás nepočuť až v Brezne.",
+   "t": "Motor kašle, do benzínu sa dostala voda. V stanici ju vypustíme z filtra, nech nás nepočuť až v Brezne.",
    "u": "Zastav, čistí sa filter.",
    "stoji": "Z filtra sa vypúšťa voda.",
    "konce": [
@@ -700,12 +700,12 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Nafta na svadbu",
+   "n": "Benzín na svadbu",
    "kto": "Fero",
    "stoj": 24,
    "t": "Celý hostinec potrebuje veľa prúdu. V najbližšej stanici zastav, naplníme nádržku až po okraj.",
-   "u": "Zastav, prečerpáva sa nafta.",
-   "stoji": "Nafta sa pumpuje do nádržky.",
+   "u": "Zastav, prečerpáva sa benzín.",
+   "stoji": "Benzín sa pumpuje do nádržky.",
    "konce": [
     "Nádržka je plná a generátor ide naplno. Vydrží aj na poslednú pesničku."
    ]

@@ -1,4 +1,6 @@
 // Úlohy usporiadateľa v misii „Plný vlak pre dvoch“ a údaje misií s fanúšikmi. Samostatne, aby src/karci.js neťahal grafiku.
+import { bezLudi } from './opravovne-ulohy.js';
+
 /** úlohy usporiadateľa: [čo robiť teraz, tlačidlo, koľkokrát, hotovo]; kreslí ich src/karci.js. Prvá (nastup) je ešte pred odchodom. */
 export const USPORIADATEL = {
   nastup: ['Priprav vlak na odchod. Fanúšikovia ešte stoja vo dverách.', ['Poprosiť ľudí o krok dnu', 'Uvoľniť uličku', 'Zavrieť dvere', 'Ohlásiť, že vlak môže ísť'], 4, 'Dvere sú zavreté, rušňovodič môže ísť.'],
@@ -22,4 +24,4 @@ export const FAN = {
 };
 const LUDIA = 6000; // kg, o koľko je plný vozeň ťažší; brzda sa tým nezväčší, preto sa dlhšie brzdí
 /** obsadenie vlaku misie pre src/vlak.js alebo null */
-export const nabite = (id) => (FAN[id] ? { kg: FAN[id].nic ? 0 : LUDIA, nic: !!FAN[id].nic, prazdny: FAN[id].prazdny ?? -1 } : null);
+export const nabite = (id, co) => (bezLudi(id, co) ? { kg: 0, nic: true, prazdny: -1 } : FAN[id] ? { kg: FAN[id].nic ? 0 : LUDIA, nic: !!FAN[id].nic, prazdny: FAN[id].prazdny ?? -1 } : null);
