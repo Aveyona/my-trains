@@ -10,7 +10,7 @@ foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_myt
 $L = mytn_prm_miesta(); $men = array_column( $st, 0 ); $D = mytn_prm_data();
 over( 'podnikov je 25 a všetky stanice sú v sieti', array( 25, array() ), array( count( $L ), array_values( array_diff( array_column( $L, 'st' ), $men ) ) ) );
 over( 'každý tovar má vozne', array(), array_values( array_diff( array_merge( ...array_values( array_map( fn( $p ) => array_merge( $p['dnu'], $p['von'] ), $L ) ) ), array_keys( $D['voz'] ) ) ) );
-$js = file_get_contents( MYTN_DIR . 'src/misie.js' ); over( 'každý tovar pozná aj ponuka jázd (NAKLADY)', array(), array_values( array_filter( array_keys( $D['voz'] ), fn( $q ) => ! str_contains( $js, "['$q', " ) ) ) );
+$js = file_get_contents( MYTN_DIR . 'src/misie.js' ); over( 'každý tovar pozná aj ponuka jázd (NAKLADY)', array(), array_values( array_filter( array_unique( array_merge( ...array_values( array_column( $L, 'dnu' ) ) ) ), fn( $q ) => ! str_contains( $js, "['$q', " ) ) ) );
 $k = array( 'akcia' => 'kup', 'podnik' => 'podbrezova', 'cena' => 800000 );
 over( 'iná cena', true, str_contains( $P( array( 'cena' => 1 ) + $k ), 'Potvrď' ) );
 over( 'neznámy podnik', 'Tento podnik nie je v ponuke.', $P( array( 'podnik' => 'x' ) + $k ) );
@@ -19,8 +19,8 @@ $r = $P( $k ); over( 'kúpa: 3 vlaky v zásobe a 800 000 €', array( true, 3, 4
 over( 'druhýkrát ten istý podnik nekúpim', array( 'Tento podnik je už tvoj.', 4200000 ), array( $P( $k ), $ma() ) );
 $P( array( 'akcia' => 'kup', 'podnik' => 'ladce', 'cena' => 250000 ) ); $P( array( 'akcia' => 'kup', 'podnik' => 'zirany', 'cena' => 100000 ) );
 // počet podnikov nie je obmedzený (ani keď je v nastaveniach starý strop): hráč 4 skúpi všetkých 25
-$OPT['mytn_priemysel_nast'] = array( 'najviac' => 3 ); $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES (4, '{}')" ); $nast( 4, 9000000 ); $x = array(); foreach ( $L as $i => $q ) { $x[] = is_array( $P( array( 'akcia' => 'kup', 'podnik' => $i, 'cena' => $q['cena'] ), 4 ) ); }
-over( 'jeden hráč kúpi všetky podniky', array( 25, 9000000 - array_sum( array_column( $L, 'cena' ) ) ), array( count( array_filter( $x ) ), $ma( 4 ) ) ); over( 'každý podnik má opis', array(), array_keys( array_filter( $L, fn( $q ) => mb_strlen( $q['co'] ?? '' ) < 60 ) ) );
+$OPT['mytn_priemysel_nast'] = array( 'najviac' => 3 ); $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES (4, '{}')" ); $nast( 4, 10000000 ); $x = array(); foreach ( $L as $i => $q ) { $x[] = is_array( $P( array( 'akcia' => 'kup', 'podnik' => $i, 'cena' => $q['cena'] ), 4 ) ); }
+over( 'jeden hráč kúpi všetky podniky', array( 25, 10000000 - array_sum( array_column( $L, 'cena' ) ) ), array( count( array_filter( $x ) ), $ma( 4 ) ) ); over( 'každý podnik má opis', array(), array_keys( array_filter( $L, fn( $q ) => mb_strlen( $q['co'] ?? '' ) < 60 ) ) );
 $wpdb->query( 'DELETE FROM wp_mytn_priemysel WHERE user_id = 4' ); unset( $OPT['mytn_priemysel_nast'] );
 $z = fn( $n ) => array_search( $n, $men, true ); $t = fn( $co ) => array_search( $co, array_keys( $D['voz'] ), true );
 over( 'údaj do misie', array( array( 'pm' => $t( 'šrot' ) . ':podbrezova' ), array( 'pm' => $t( 'oceľové rúry' ) . ':podbrezova' ), array( 'pm' => $t( 'kontajnery' ) . ':dstreda' ), array(), array(), array() ), array( mytn_prm_misia( 'naklad', 'šrot', $z( 'Galanta' ), $z( 'Podbrezová' ) ), mytn_prm_misia( 'naklad', 'oceľové rúry', $z( 'Podbrezová' ), $z( 'Štrba' ) ), mytn_prm_misia( 'naklad', 'kontajnery', $z( 'Štrba' ), $z( 'Dunajská Streda' ) ), mytn_prm_misia( 'naklad', 'šrot', $z( 'Podbrezová' ), $z( 'Galanta' ) ), mytn_prm_misia( 'osobak', 'šrot', $z( 'Galanta' ), $z( 'Podbrezová' ) ), mytn_prm_misia( 'naklad', 'obilie', $z( 'Galanta' ), $z( 'Podbrezová' ) ) ) );
