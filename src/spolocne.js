@@ -97,4 +97,9 @@ export const povolZlato = (x) => { zlato = !!x; }, maZlatoSpolu = () => zlato;
 let bana = false;
 /** hráč má zlatú baňu, môže niekoho pozvať na jej misie */
 export const povolBanu = (cfg) => { bana = !!(cfg && cfg.bm && cfg.bm.ma); };
+/** x = hráč z online.hraci alebo online.bv; hrá práve s niekým iným ako so mnou? */
+export const vDvojici = (x, ja) => !!(x && x.dvo && x.dvo !== ja && x.id !== ja);
+/** hráč x ide misiu, ktorú už hrajú dvaja: tretí sa do vlaku nepridá, môže ho len pozerať (na serveri mytn_misia_plna) */
+export const misiaPlna = (x, ja) => vDvojici(x, ja) && !!(x.d && x.d.misia);
+export const PLNA = 'Túto misiu už hrajú dvaja, ďalší hráč sa pridať nemôže. Vlak si môžeš pozrieť v 3D.', OBSADENY = 'Práve hrá s iným hráčom. Pozveš ho, keď spoločnú jazdu ukončí.';
 export const pozvankyHtml = (id) => `<div class="hls"><button class="main" data-a="spolu" data-r="" data-id="${id}">Pozvať do misie${vybrana() ? ` ${vybrana().n}` : ''}</button><button data-a="spolu" data-r="" data-p="1" data-id="${id}">Pomáhať mu v misii</button><button data-a="spolu" data-r="posun" data-id="${id}">Posun v mojej stanici</button></div>`;

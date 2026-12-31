@@ -25,6 +25,17 @@ function mytn_spol( $uid, $now ) {
 	return $e && $e['s'] === $uid && $e['cis'] === $d['cis'] ? $d : null;
 }
 
+/** Ide vlak vodiča $vodic v misii, ktorú už hrajú dvaja, a $uid medzi nich nepatrí? Tretí hráč sa do takého vlaku nepridá, môže ho len pozerať. */
+function mytn_misia_plna( $vodic, $uid, $now ) {
+	global $wpdb;
+	$d = (int) $vodic === (int) $uid ? null : mytn_spol( (int) $vodic, $now );
+	if ( ! $d || (int) $d['s'] === (int) $uid || (int) $d['vodic'] !== (int) $vodic ) {
+		return false;
+	}
+	$h = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $vodic, $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
+	return is_array( $h ) && '' !== (string) ( $h['misia'] ?? '' );
+}
+
 /** Drží dvojica s týmto hráčom na práci vo vlaku? Výpravcu a posunovača na diaľku pozývajú už len staršie hry. Ponuka misií pre dvoch platí pre každú inú dvojicu, prácu pomocníka určí misia. */
 function mytn_spol_volna( $d ) {
 	return $d && ! in_array( $d['rola'], array( 'vypravca', 'posunovac' ), true );
@@ -95,7 +106,8 @@ function mytn_bez_vlaku( $uid, $now ) {
 		cache_users( $L ); // mená naraz: pýta sa to každá hra raz za 3 až 20 sekúnd, po jednom by to boli dva dotazy na hráča
 	}
 	foreach ( $L as $id ) {
-		$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) );
+		$d   = mytn_spol( $id, $now );
+		$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) ) + ( $d ? array( 'dvo' => $d['s'] ) : array() ); // dvo = s kým práve hrá
 	}
 	return $o;
 }

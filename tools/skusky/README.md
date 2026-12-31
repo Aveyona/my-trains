@@ -37,6 +37,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `zrazka-ciel.mjs`: zrážka s autom krátko pred cieľom: misia sa neuzná počas vyšetrovania ani kým server zapisuje záver, zhrnutie zrážku ukáže aj s vinníkom, vinníkovi sa misia nezapíše (asi minúta). `zrazka-ciel.php`: to isté na serveri, sekunda.
 - `zrazky-aut.mjs /tmp/za`: zrážka vlaku s autom, dodávkou, nákladným autom a motorkou pri rôznych rýchlostiach: tvar vraku, strata rýchlosti vlaku podľa hmotnosti, čas krčenia, zrážka auta iného hráča zo servera a zrážka auta tohto hráča (`TELEFON=1` = úsporná podoba). Trvá asi minútu.
 - `priecestia.mjs [minút 30] [hodina 15] [stanica…]`: zatvára a otvára priecestia okolo staníc a počíta autá, ktoré vojdú na koľaje pri zatvorenom priecestí alebo idú po koľaji mimo neho. Nepozorný vodič pri priecestí bez závor (asi 3 zo 100) je zámer a ráta sa zvlášť. Dve stanice asi 5 minút.
+- `bez-ludi.mjs`: vlaky, ktoré v misii nikoho nevezú, nemajú cestujúcich ani zastávky cestou. Novú misiu s Hurbanom treba dopísať do `src/bez-ludi.js`.
 - `navod-rychlost.mjs`: návod radí nižšiu z rýchlosti trate a rušňa, bez prehliadača.
 - `navod-rychlost.mjs`: návod radí nižšiu z rýchlosti trate a rušňa, bez prehliadača.
 - `casy.mjs`: poriadok a časy úloh podľa najvyššej rýchlosti rušňa. Rušne od 100 km/h nesmú mať zmenu a zoznam pomalých rušňov na serveri musí sedieť s modelmi.
@@ -492,6 +493,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `prekazky-navod.mjs [priečinok na obrázky]`: riadok Teraz pri prekážkach s vlastným oknom (auto na priecestí, chodec, zver, vyšetrovanie zrážky, porucha zo zanedbania so servisom, odpratávanie nehody). Nová prekážka s vlastným oknom musí dostať pokyn v `src/navod-prekazky.js`.
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
+`nastup-ziadost.php` a `nastup-ziadost.mjs [tel]`: prosba o miesto v rušni iného hráča, prvá skúša server, druhá čakanie v hre (asi 30 sekúnd).
+
+`misia-plna.mjs`: do misie, ktorú už hrajú dvaja, sa tretí na Mape nepridá, len ju pozerá (asi 30 sekúnd). Server skúša `pozvanka.php`.
+
 `pozvanka-vsade.mjs [tel]`: pozvánku musí byť vidno na stránkach menu, v Depe, na mape, pri výbere jazdy, po jazde aj po výpadku spojenia (asi 4 minúty).
 
 `php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).
@@ -522,6 +527,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Automobilka pri Trnave: `automobilka-areal.py meno=E,S,výška,cieľE,cieľS,cieľvýška,uhol` (metre od 48.3620, 17.6300) odfotí areál. Úlohy misií: `K=tafoto,tanavi1,tanavi2,takrup,tavyh1 radio-misie.mjs`. Jazdy: `SADA=automobilka VOZIDLO=754 STANICA=Vrútky OB=lahka … karci-jazda.mjs htau1` až `htau4`, dlhé trasy skráti `CIEL` alebo `ZAC`.
 - Sklad dreva Piešťany: `node tools/skusky/piestany.mjs` skúša prácu pri rampe a hale bez prehliadača (pár sekúnd), `piestany-sklad.py meno=u,v,výška,cieľ_u,cieľ_v,cieľ_výška,uhol` zábery areálu, jazda misie `SADA=piestany VOZIDLO=754 STANICA=Vrútky karci-jazda.mjs hpie1` (až hpie4; `ZLE=1` uloží prvý vozeň zle, aby zazvonila obrysnica).
 - `pokracovanie.php`: pokračovanie rozohratej misie po obnovení stránky na kóde servera (akcia `pokr`): beží, skončila, cudzí začiatok, čas, pokuta, odmena len raz, dvojica. Sekunda.
+- `misie-f5.mjs`: dlhá vlaková misia po F5 na trati aj uprostred úlohy a po zavretí okna: vlak, poloha, rozpis, náklad, kroky príbehu. `SADA=cierna STANICA=Vrútky node tools/skusky/misie-f5.mjs hcie6 5`, asi 4 minúty.
 - `pokracovanie.mjs <drez|drezjazda|para|vyk|kocka|fara|vozik|nadva|kamen|pol|let|rogalo|skoncena|zmena …>`: rozohrá misiu, obnoví stránku ako F5 a porovná stav pred a po (postava, vlak, krok, čas, strážnici). Jedna misia 15 až 55 sekúnd, naraz najviac dve skúšky. Nová misia s vlastným stavom dostane `ulozStav()` a `pokracuj()` podľa `src/pokracovanie.js` a riadok sem.
 - `ponuka-podniky.mjs`: ponuka nákladných vlakov do stanice každého podniku nespadne na neznámom tovare. Bez prehliadača, pár sekúnd, spustiť po každom novom podniku.
 - Sladovňa Trnava: `trnava-sladovna.py meno=u,v,výška,cieľ_u,cieľ_v,cieľ_výška,uhol` zábery areálu (`CHROME=/opt/pw-browsers/chromium`), misie `SADA=sladovna VOZIDLO=754 STANICA=Leopoldov OB=lahka LAD=1600 node tools/skusky/karci-jazda.mjs hsla1` až `hsla3`. Hry s panelom (sitá, posun vozňov, vrecia) rieši `slad-hry.mjs` len z textu, ktorý vidí hráč, používa ho aj `karci.mjs`. Polohy a výšky budov: `tools/trnava-sladovna.py`.
@@ -534,3 +540,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Pohľad vo vlaku spoza chrbta: `pohlad-vlak.mjs [priečinok]`, vlastný vlak, motorový vozeň a cudzí vlak, asi dve minúty.
 - Rýchlosti na úzkych koľajach: `uzke-rychlosti.mjs`, hneď. Rýchlosti zapisuje `tools/uzke-rychlosti.mjs --zapis`, púšťať po `uzkorozchodne.py --kor` a `--chz`.
 - `misie-dlzka.py` (asi 7 minút) spočíta dĺžku jazdy a kroky príbehu všetkých misií, `misie-dlzka-tabulka.py dlzka.json tabulka.md` z toho doplní tabuľku misií a zoznam misií nad 30 minút. Pri zmene trasy misie pustiť pre jej id a pozrieť, či nepribudla nad 30 minút.
+- Server odpovie 429 (priveľa žiadostí): `cakaj.mjs`, asi 8 sekúnd. Volanie počká podľa `Retry-After` a krok misie sa pošle znova.

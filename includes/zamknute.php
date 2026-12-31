@@ -25,6 +25,9 @@ function mytn_zam_riadky( $uid = 0 ) {
 	return array_values( array_filter( $R, fn( $r ) => is_array( $r->d ) && ! empty( $r->d['zam'] ) ) );
 }
 
+/** Zamknutý vlak sa už po týždni nemaže. Funkcia ostáva len preto, že ju počas nahrávania ešte volá starší vozne.php. */
+function mytn_zam_stary( $r, $now ) {}
+
 /** Kúpený rušeň, ktorý je na čele zamknutého vlaku, alebo ''. */
 function mytn_zam_kupeny( $uid, $voz ) {
 	$k = strtolower( substr( (string) ( $voz[0] ?? '' ), 1 ) );
