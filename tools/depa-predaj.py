@@ -10,9 +10,10 @@ for d in json.load(open(KOR + '/assets/depa.json')):
     m2 = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(o, o[1:] + o[:1]))) / 2
     q = D.setdefault(d['s'], {'hal': 0, 'kol': 0, 'm2': 0, 'P': []}); q['hal'] += 1; q['kol'] += len(d['e']); q['m2'] += m2; q['P'].append((m2, d['p']))
 RZ = {'Štrba OŽ': 1000, 'Poprad-Tatry TEŽ': 1000, 'Čierny Balog': 760}; V = {}
+SCHVALENE = {'Bratislava-Rača': 1210000, 'Poprad-Tatry': 520000}  # ceny schválil majiteľ 31. 12. 2026, neskôr sa v halách našli ďalšie koľaje
 for s in sorted(D):
     q = D[s]; k = re.sub('[^a-z]+', '-', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode()).strip('-')[:20].strip('-'); p = max(q['P'])[1]
     assert k not in V, k
-    V[k] = {'n': 'Depo ' + s, 'st': s, 'lo': round(p[0] / 1e7, 5), 'la': round(p[1] / 1e7, 5), 'hal': q['hal'], 'kol': q['kol'], 'm2': round(q['m2'], -1).__int__(), 'rz': RZ.get(s, 1435), 'cena': round((200000 + 30000 * q['kol'] + 40 * q['m2']) / 1e4) * 10000}
+    V[k] = {'n': 'Depo ' + s, 'st': s, 'lo': round(p[0] / 1e7, 5), 'la': round(p[1] / 1e7, 5), 'hal': q['hal'], 'kol': q['kol'], 'm2': round(q['m2'], -1).__int__(), 'rz': RZ.get(s, 1435), 'cena': SCHVALENE.get(s) or round((200000 + 30000 * q['kol'] + 40 * q['m2']) / 1e4) * 10000}
 open(KOR + '/data/depa-predaj.json', 'w').write('{\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v, ensure_ascii=False, separators=(",", ":"))}' for k, v in V.items()) + '\n}\n')
 for k, v in sorted(V.items(), key=lambda q: -q[1]['cena']): print(k, v['st'], v['hal'], v['kol'], v['m2'], v['cena'])
