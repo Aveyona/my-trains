@@ -77,7 +77,7 @@ function mytn_drez_podiel( $d ) {
 function mytn_drez_uloha( $v, $now ) {
 	$t = (array) ( $v['tp'] ?? array() );
 	$n = get_user_meta( $v['vodic'], 'mytn_dreznoc', true );
-	return array( 'noc' => is_array( $n ) && ! empty( $n['p'] ) && (int) $n['p'] === (int) $v['s'] && ( $n['c'] ?? 0 ) > $now - 20000 ? (int) $n['z'] : 0, 'dr' => (int) ( $v['dr'] ?? 0 ), 'drc' => (int) ( $v['drc'] ?? 0 ), 'drk' => (array) ( $v['drk'] ?? array() ), 'dm' => (string) ( $v['dm'] ?? '' ), 'tp' => array_map( fn( $i ) => isset( $t[ $i ][1] ) && $t[ $i ][1] > $now - 60000 ? (int) $t[ $i ][0] : 0, array( 0, 1 ) ) );
+	return array( 'noc' => is_array( $n ) && ! empty( $n['p'] ) && (int) $n['p'] === (int) $v['s'] && ( $n['c'] ?? 0 ) > $now - ( empty( $n['d'] ) ? 120000 : 20000 ) /* prvá správa príde, až keď sa vodičovi načíta stanica */ ? (int) $n['z'] : 0, 'dr' => (int) ( $v['dr'] ?? 0 ), 'drc' => (int) ( $v['drc'] ?? 0 ), 'drk' => (array) ( $v['drk'] ?? array() ), 'dm' => (string) ( $v['dm'] ?? '' ), 'tp' => array_map( fn( $i ) => isset( $t[ $i ][1] ) && $t[ $i ][1] > $now - 60000 ? (int) $t[ $i ][0] : 0, array( 0, 1 ) ) );
 }
 
 /** Vodič prijal misiu $id (prázdne = inú): úlohy začínajú od nuly. */
@@ -203,10 +203,22 @@ function mytn_drez_rest( $uid, $in, $now ) {
 		update_user_meta( $uid, 'mytn_dreznoc', array( 'z' => $now, 'p' => $par ? $par[0] : 0, 'vedie' => 1, 'ob' => $ob, 'd' => null, 'c' => $now ) );
 		return array( 'ok' => true, 'z' => $now, 'druhy' => $par ? mytn_meno( $par[0] ) : '' );
 	}
+	if ( 'drezpar' === $a ) { // vodič už misiu hrá a druhý prijal pozvánku až teraz
+		$n   = mytn_drez_noc( $uid, $now );
+		$par = mytn_drez_partak( $uid, $now );
+		if ( ! $n || ! $n['vedie'] || ! empty( $n['o'] ) || (int) ( $in['z'] ?? 0 ) !== $n['z'] || ! $par || ! $par[1] ) {
+			return $zle( 'Druhý hráč sa pridať nemôže.' );
+		}
+		if ( function_exists( 'mytn_spol_nastav' ) ) {
+			mytn_spol_nastav( $uid, $now, 'pumpar' );
+		}
+		update_user_meta( $uid, 'mytn_dreznoc', array( 'p' => $par[0], 'd' => null, 'c' => $now ) + $n );
+		return array( 'ok' => true, 'druhy' => mytn_meno( $par[0] ) );
+	}
 	if ( 'drezprid' === $a ) {
 		$par = mytn_drez_partak( $uid, $now );
 		$v   = $par && ! $par[1] ? mytn_drez_noc( $par[0], $now ) : null;
-		if ( ! $v || ! $v['vedie'] || (int) $v['p'] !== (int) $uid || ( $v['c'] ?? 0 ) < $now - 60000 ) {
+		if ( ! $v || ! $v['vedie'] || (int) $v['p'] !== (int) $uid || ( $v['c'] ?? 0 ) < $now - 120000 ) {
 			return $zle( 'Druhý hráč už nočnú misiu nehrá.' );
 		}
 		update_user_meta( $uid, 'mytn_drez', array( 'z' => $v['z'], 'ob' => $v['ob'] ) + $m );
