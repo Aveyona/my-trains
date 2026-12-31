@@ -1,5 +1,6 @@
 // Druhý hráč v misiách pre dvoch pri bežnom vlaku: má vlastnú postavu, za jazdy je v rušni alebo vo vozňoch, v zastávke vystúpi, chodí okolo vlaku a prácu robí na mieste klávesom E alebo tlačidlom v paneli.
 // Vonku chodí ako rušňovodič (src/peso.js), vo vozňoch hýbe postavou main.js (S.wx, S.wz) a tu sa kreslí telo a kamera za chrbtom. Vodič vidí druhého hráča podľa polohy hr v stave dvojice. Elektráreň s Dominom má vlastné ovládanie v src/domino-hrac.js.
+import { somTu } from './vyhybanie.js';
 import * as THREE from 'three';
 import { Peso } from './peso.js';
 import { Clen, POZY } from './clen.js';
@@ -163,6 +164,6 @@ export class HracPomocnik {
     if (o.mt !== d.meno) { o.mt = d.meno; if (o.m) o.m.removeFromParent(); o.m = menovka(d.meno || 'Hráč'); }
     const [kde, x, z, a, p, car] = hr, R = kde === 2 || !car ? this.h.loco().body : this.vlak.voz[car - 1].G, K = hr.join(); if (o.R !== R || (kde === 2 && x * o.x < 0)) { o.R = R; o.x = x; o.z = z; o.a = a; R.add(o.g); R.add(o.m); } if (o.K !== K) { o.K = K; o.v = Math.max(1.3, Math.min(6, Math.hypot(x - o.x, z - o.z) / 2.4)); }
     const dx = x - o.x, dz = z - o.z, l = Math.hypot(dx, dz), k = Math.min(l, o.v * dt), ide = l > 0.05 ? 1 : 0; if (ide) { o.x += dx / l * k; o.z += dz / l * k; o.a += uhol(kamA(dx, dz) - o.a) * Math.min(1, dt * 9); } else o.a += uhol(a - o.a) * Math.min(1, dt * 8); o.w += ((ide ? (o.v > 3 ? 1.5 : 1) : 0) - o.w) * Math.min(1, dt * 8); o.f += dt * ide * (o.v > 3 ? 9 : 6.6);
-    let y = car ? PODLAHA : this.h.cab().eyeStand - OKO; if (kde === 2) { const w = R.localToWorld(v.set(o.x, 0, o.z)); y = this.h.ces.zem(w.x, w.z, R.position.y + 0.3) - R.position.y; } o.g.visible = o.m.visible = true; this.telo(o.g, o.x, y, o.z, o.a, ide ? 'volny' : pozaZ(p), o.w, o.f); o.m.position.set(o.x, y + 1.98, o.z);
+    let y = car ? PODLAHA : this.h.cab().eyeStand - OKO; if (kde === 2) { const w = R.localToWorld(v.set(o.x, 0, o.z)); const yz = this.h.ces.zem(w.x, w.z, R.position.y + 0.3); y = yz - R.position.y; somTu(w.x, yz, w.z); } o.g.visible = o.m.visible = true; this.telo(o.g, o.x, y, o.z, o.a, ide ? 'volny' : pozaZ(p), o.w, o.f); o.m.position.set(o.x, y + 1.98, o.z);
   }
 }

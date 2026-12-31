@@ -2,6 +2,7 @@
 // Kto je vo vlaku, posiela miesto vo vozidle, nie na mape, preto postava v idúcom vlaku nepreskakuje: je pripevnená k vozidlu.
 // pes = [dĺžka, šírka, natočenie, 1 = vo vlaku, vlak, diel, x, z, y, 0 stojí | 1 sedí | 2 leží]; vlak je označený ako v dvere-online.js (h12, g345, v7, p7),
 // diel = poradie od čela: diely jednotky, potom vozne; x, z, y a natočenie sú v súradniciach dielu. Pri sediacom je y výška očí.
+import { somTu } from './vyhybanie.js';
 import * as THREE from 'three';
 import { stredne } from './dvojica.js';
 import { Ludia, sprievodca } from './modely/vagony/ludia.js';
@@ -93,7 +94,7 @@ export class Spoluhraci {
     const w = O && t.V.voz.find((u) => u.G === O), dz = Z - g.z; let ax = X, az = Z; if (w && Math.abs(dz) > 0.9) { const u = Spoluhraci.ulicka(w, g.z); if (u !== null) { ax = u; if (Math.abs(g.x - u) > 0.25) az = g.z; } } // po vozni sa chodí uličkou, nie cez sedadlá
     const dx = ax - g.x, dy = az - g.z, l = Math.hypot(dx, dy), cele = Math.hypot(X - g.x, dz), s = l > 40 ? l : Math.min(l, Math.max(1.2, cele / 2.5) * dt), ide = cele > 0.15; if (l > 0.01) { g.x += dx / l * s; g.z += dy / l * s; }
     const k = !O || ide ? 0 : st, ciel = ide && l > 0.05 ? kam(dx, dy) : p[2]; g.a += uhol(ciel - g.a) * Math.min(1, dt * 9); g.w += ((ide ? 1 : 0) - g.w) * Math.min(1, dt * 6); g.f += s * 4.2; g.t += dt;
-    if (O) { const y = st === 2 ? (w ? w.F || PODLAHA : PODLAHA) : p[8] - (st === 1 ? SED : 0); g.y += (y - g.y) * Math.min(1, dt * 7); } else g.y = ces.zem(g.x, g.z, g.y);
+    if (O) { const y = st === 2 ? (w ? w.F || PODLAHA : PODLAHA) : p[8] - (st === 1 ? SED : 0); g.y += (y - g.y) * Math.min(1, dt * 7); } else { g.y = ces.zem(g.x, g.z, g.y); somTu(g.x, g.y, g.z); }
     // vzhľad: stojí, sedí alebo leží
     if (k && !g.T[k]) g.G.add((g.T[k] = telo(k, g.od))); g.T.forEach((m, i) => { if (m) m.visible = i === k; }); if (g.dnu !== !!O) { g.dnu = !!O; g.T[0].traverse((m) => { if (m.isMesh) m.material = O ? HM : this.mat; }); }
     if (k) q1.set(X, p[8], Z); else { q1.set(g.x, g.y, g.z); g.T[0].userData.hyb(g.f, g.w, g.t); } let a = k ? p[2] : g.a; g.m.position.y = k === 1 ? 0.36 : k === 2 ? 0.5 : 1.98; if (g.rec) { g.rec.position.y = g.m.position.y + 0.2; if ((g.rec.t -= dt) < 0) this.ticho(g); }

@@ -371,6 +371,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 `domino.mjs [misia] [variácia] [priečinok na obrázky]`: Domino a ľudia v Karčiho misiách pri stojacom vlaku (vystúpi, obíde miesta, vráti sa, ľudia nastúpia a vystúpia) a druhý hráč v úlohe Domina. `SADA=laznicky`, `UL=xkar21,xkar33` len niektoré úlohy.
 `avia.mjs hkarci5 0 [priečinok na obrázky]` so `SADA=laznicky KDE='Čierny Balog,Vydrovo - Koliba'`: modrá Avia s lazníčkami sa zmestí pri koľaji, ženy z nej prestúpia a auto odíde. Celú jazdu overí `SADA=laznicky node tools/skusky/karci-jazda.mjs hkarci5`, vypíše miesto auta a koľko žien nastúpilo.
+- `obchadzanie.mjs [stanica …]`: ľudia cez seba neprechádzajú. Najprv pokus na voľnej ploche (`POKUS=1` len ten, sekunda), potom v staniciach porovná, koľko sekúnd sú dvaja ľudia v sebe bez vyhýbania a s ním, či nikto nejde po hrane nástupišťa alebo ku koľaji a koľko ms to stojí. `S=120` sekúnd na stanicu.
 - `herna-vstup.mjs` cez `server-hra.py`: dvaja cestujúci vojdú z nástupišťa v Ružomberku do herne a stavia, z iných staníc server nepustí.
 - `odmena-poradie.py <WordPress> <poradie.txt> [čo je na webe]`: nahrávanie po jednom súbore, v každom medzistave sa dokončí misia sám aj vo dvojici a hľadajú sa nové funkcie a konštanty použité skôr, než sú na webe. Asi 3 minúty, pred každým vydaním.
 
