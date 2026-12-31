@@ -1,4 +1,5 @@
 // Výber online jazdy: typ (osobný, nákladný, servis) a spôsob (misia, skutočný vlak podľa poriadku, vlastný vlak).
+import { POSUN_MISIE } from './posun-misie.js';
 import { mimoriadny, pomaly } from './elektrikari.js';
 import { prehlad } from './drezina-navod.js';
 import { smie } from './uzke.js';
@@ -106,6 +107,8 @@ export const VYBER = {
     g.onclick = async () => { await this.vyStart(g, { zac: y.st, voz: [], rus, posun: 1 }); if (this.h.S.run && !this.cp) this.h.posun(); };
   },
   /** samotný rušeň v stanici n pre posun vo dvojici (src/posun-dvaja.js); voz = vozne, ktoré už pri ňom boli */
+  /** posunová misia s pevným plánom (src/posun-misie.js) */
+  async posunMisia(id) { await this.posunVoDvojici(POSUN_MISIE[id].st, []); if (this.h.S.run && !this.cp) this.h.posun(id); },
   async posunVoDvojici(n, voz) { const zac = this.st.findIndex((s) => s.name === n), mam = new Set(this.h.rusne().filter((r) => !r.udrzba).map((r) => r.id)); if (zac < 0) return; this.zavri(false); this.vyKarta = this.h.karta(); await this.vyStart(document.createElement('button'), { zac, voz, rus: ['742', '736', '731', '721', '710', '720'].find((r) => mam.has(r)), posun: 1, znova: 1 }); },
   menoRusna(id) { const r = this.h.rusne().find((q) => q.id === id); return r ? r.nazov : ''; },
   /** najvyššia rýchlosť rušňa v km/h; bez id rušeň, na ktorom hráč práve je */
