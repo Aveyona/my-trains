@@ -515,3 +515,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Dynamitka a tepláreň v Bratislave: `SADA=dynamitka VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=250 node tools/skusky/karci-jazda.mjs hdyn1` až `hdyn4`, `SADA=teplaren-nm … hnmt1` až `hnmt3`. Úlohy cez vysielačku, stopu v snehu, konáre a káble skúša rýchlo `dynamitka.mjs [priečinok]` (`K=dynvol,nmtkon1` len vybrané, `O=1` obrázky z kabíny), vzhľad areálu `dynamitka-areal.py`.
 - Klávesy pešo (E, Q, číslice): `klavesy-peso.mjs` bez prehliadača hneď, `klavesy-hra.mjs` skutočné stlačenia v rušni, vozni a vonku, asi minúta.
 - Riadenie premávky zapnuté počas čakania na server: `riadit-sync.mjs`, bez hry, hneď.
+- Pohľad vo vlaku spoza chrbta: `pohlad-vlak.mjs [priečinok]`, vlastný vlak, motorový vozeň a cudzí vlak, asi dve minúty.
+- Rýchlosti na úzkych koľajach: `uzke-rychlosti.mjs`, hneď. Rýchlosti zapisuje `tools/uzke-rychlosti.mjs --zapis`, púšťať po `uzkorozchodne.py --kor` a `--chz`.
