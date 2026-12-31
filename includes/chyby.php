@@ -200,7 +200,7 @@ function mytn_chyby_skript() {
 	}
 	function posli() {
 		cas = 0; var L = [], C = window.MYTN_CONFIG || {}; for (var i in CH) { var c = CH[i]; if (c.n > c.o) { L.push({ d: c.d, t: c.t, k: c.k, n: c.n - c.o }); c.o = c.n; } }
-		var o = { ver: ver, karta: C.karta || '', ch: L }; if (f.ms >= 60000) { try { f.q = JSON.parse(localStorage.getItem('mytn_detaily')); } catch (e) {} o.fps = { sn: f.sn, ms: Math.round(f.ms), naj: Math.round(f.naj), q: f.q }; f = { sn: 0, ms: 0, naj: 0 }; }
+		var o = { ver: ver, karta: C.karta || '', ch: L }; if (f.ms >= 60000) { try { f.q = JSON.parse(localStorage.getItem(C.mobil ? 'mytn_mob_detaily' : 'mytn_detaily')); } catch (e) {} o.fps = { sn: f.sn, ms: Math.round(f.ms), naj: Math.round(f.naj), q: f.q }; f = { sn: 0, ms: 0, naj: 0 }; }
 		if (!L.length && !o.fps) return; var h = { 'Content-Type': 'application/json' }; if (C.hrac && C.hrac.nonce) h['X-WP-Nonce'] = C.hrac.nonce;
 		var daj = function (h) { return fetch(url, { method: 'POST', headers: h, body: JSON.stringify(o), credentials: 'same-origin', keepalive: true }); };
 		daj(h).then(function (r) { if (r.status === 403 && h['X-WP-Nonce']) daj({ 'Content-Type': 'application/json' }).catch(function () {}); }).catch(function () {});

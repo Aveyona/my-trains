@@ -13,6 +13,15 @@ export const ZAKLAD = { low: { q: 'low', d: 800, s: 55, l: 40, a: 30, o: 30, t: 
 // čo znamenali bývalé stupne, kým vzdialenosť a stromy patrili k nim
 const BYVALE = { ...ZAKLAD, high: { ...ZAKLAD.full, q: 'full', d: 1900, s: 115, t: 'norm' }, ultra: { ...ZAKLAD.full, q: 'ultra', a: 145, d: 4000, s: 180, t: 'norm' } };
 
+// nastavenia z karty Grafika: na mobile a tablete sa ukladajú pod vlastnými kľúčmi, takže zmena na jednom druhu zariadenia druhý nezmení
+const GRAFIKA = new Set(['detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc']);
+/** Obalí úložisko nastavení. mobil = mobil alebo tablet, prevezmi = doterajšie nastavenia vznikli určite na ňom, preto si ich pri prvom spustení nechá; inak začne predvolenými pre mobil. */
+export function skladNastaveni(store, mobil, prevezmi) {
+  if (!mobil) return store; const k = (n) => (GRAFIKA.has(n) ? 'mob_' + n : n);
+  if (prevezmi && store.get('mob_detaily', null) === null) for (const n of GRAFIKA) { const v = store.get(n, null); if (v !== null) store.set(k(n), v); }
+  return { get: (n, d) => store.get(k(n), d), set: (n, v) => store.set(k(n), v) };
+}
+
 /** posuvníky počtov: [názov prvku, kľúč, najviac %] */
 export const POCTY = [['stromy', 's', 200], ['ludia', 'l', 100], ['auta', 'a', 150], ['objekty', 'o', 100]];
 const cislo = (v, z) => (typeof v === 'number' && v >= 0 ? v : z);

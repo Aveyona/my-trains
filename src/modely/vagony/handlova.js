@@ -7,7 +7,7 @@ import { Builder } from '../../build.js';
 
 const DK = 0x24282a, PO = 0x33383b, RM = 0x4d5a4a, RT = 0x39443a, ZL = 0xd9a520, CE = 0x2a2c2e, DR = [0xb7a78a, 0xa89878, 0xc2b395, 0x9d8d70];
 /** plošina na dvoch podvozkoch, dlhá l, podlaha 1,24 m */
-function plosina(b, l) {
+export function plosina(b, l) {
   const c = l / 2; for (const s of [-1, 1]) b.box(s * 1.32, 1.02, 0, 0.14, 0.36, l, RM).box(s * 1.41, 1.2, 0, 0.05, 0.05, l, RT); b.box(0, 0.98, 0, 0.44, 0.34, l, RT); for (let z = -c + 0.8; z < c; z += 1.3) b.box(0, 1.08, z, 2.6, 0.16, 0.12, RT);
   const n = Math.round(l / 0.23); for (let i = 0; i < n; i++) b.box(0, 1.215, -c + (i + 0.5) * l / n, 2.76, 0.05, l / n - 0.012, DR[(i * 7 + (i >> 2)) % 4]); b.rod([-0.6, 0.74, -0.6], [-0.6, 0.74, 0.5], 0.18, PO, 16).box(0.5, 0.76, 0, 0.34, 0.3, 0.42, PO);
   for (const e of [-1, 1]) { const z = e * c; b.box(0, 1.075, z, 2.8, 0.31, 0.1, RM); for (const s of [-1, 1]) b.rod([s * 0.875, 1.06, z], [s * 0.875, 1.06, z + e * 0.54], 0.1, DK, 14).box(s * 0.875, 1.06, z + e * 0.59, 0.46, 0.34, 0.06, 0x3b4043).box(s * 1.3, 1.36, e * (c - 0.1), 0.1, 0.34, 0.1, RT); b.box(0, 1.04, z + e * 0.06, 0.34, 0.28, 0.06, PO).rod([0, 1.02, z], [0, 0.98, z + e * 0.66], 0.045, DK, 8).rod([0, 1.02, z + e * 0.6], [0, 0.6, z + e * 0.58], 0.033, DK, 8); }

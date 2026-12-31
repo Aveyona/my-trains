@@ -140,7 +140,7 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 
 /** Pomocníci, ktorí robia prácu pri zastávkach vlaku, a misie, v ktorých ju majú. */
 function mytn_praca_roly() {
-	return array( 'domino' => MYTN_ELEKTRAREN, 'vozmajster' => array_merge( defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), defined( 'MYTN_OCEL' ) ? MYTN_OCEL : array(), defined( 'MYTN_MENAREN' ) ? MYTN_MENAREN : array(), defined( 'MYTN_MONDI' ) ? MYTN_MONDI : array(), defined( 'MYTN_KRMIVA' ) ? MYTN_KRMIVA : array(), defined( 'MYTN_SILO' ) ? MYTN_SILO : array(), defined( 'MYTN_SVIT' ) ? MYTN_SVIT : array(), defined( 'MYTN_PILA' ) ? MYTN_PILA : array(), defined( 'MYTN_VARIN' ) ? array( 'hvar4' ) : array() ), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( mytn_zlato_dvaja(), array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array(), 'usporiadatel' => defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA ) : array(), 'tunelar' => defined( 'MYTN_HANDLOVA_DVAJA' ) ? MYTN_HANDLOVA_DVAJA : array(), 'vapenkar' => array( 'hvar3' ), 'agent' => array( 'hvar2' ), 'stopar' => array( 'hvar1' ) );
+	return array( 'domino' => MYTN_ELEKTRAREN, 'vozmajster' => array_merge( defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), defined( 'MYTN_OCEL' ) ? MYTN_OCEL : array(), defined( 'MYTN_MENAREN' ) ? MYTN_MENAREN : array(), defined( 'MYTN_MONDI' ) ? MYTN_MONDI : array(), defined( 'MYTN_KRMIVA' ) ? MYTN_KRMIVA : array(), defined( 'MYTN_SILO' ) ? MYTN_SILO : array(), defined( 'MYTN_SVIT' ) ? MYTN_SVIT : array(), defined( 'MYTN_PILA' ) ? MYTN_PILA : array(), defined( 'MYTN_KYSAK' ) ? MYTN_KYSAK : array(), defined( 'MYTN_KOSTOLANY' ) ? MYTN_KOSTOLANY : array(), defined( 'MYTN_KROMPACHY' ) ? MYTN_KROMPACHY : array(), defined( 'MYTN_MAGNEZIT' ) ? array_slice( MYTN_MAGNEZIT, 0, 2 ) : array(), defined( 'MYTN_VARIN' ) ? array( 'hvar4' ) : array() ), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( mytn_zlato_dvaja(), array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array(), 'usporiadatel' => defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA ) : array(), 'tunelar' => defined( 'MYTN_HANDLOVA_DVAJA' ) ? MYTN_HANDLOVA_DVAJA : array(), 'vapenkar' => array( 'hvar3' ), 'agent' => array( 'hvar2' ), 'stopar' => array( 'hvar1' ) );
 }
 
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
@@ -203,7 +203,7 @@ function mytn_karci_ulohy( $rola, $m ) {
 	if ( in_array( $rola, array( 'vapenkar', 'agent', 'stopar' ), true ) ) {
 		return mytn_varin_ulohy( $rola, $m );
 	}
-	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( array_diff( mytn_misia_kroky( $m ), array( 'meranie', 'setrit', 'svpriec' ) ), 0, 'tunelar' === $rola ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest
+	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( array_diff( mytn_misia_kroky( $m ), array( 'meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly' ) ), 0, 'tunelar' === $rola ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest
 }
 
 /** Čo má Domino robiť, pre obe hry: misia, koľko úloh je otvorených a kľúč poslednej otvorenej (texty sú v src/karci.js). */

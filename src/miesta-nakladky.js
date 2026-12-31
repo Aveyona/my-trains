@@ -5,6 +5,8 @@
 //      Vlečka Poľnonákupu Liptov v Okoličnom: povolenie č. 94 z roku 1997 (zoznam Dopravného úradu, 2014) a mikulas.dnes24.sk z roku 2011. V [1] nie je, dovoz obilia je odvodený z činnosti firmy (sušenie a skladovanie obilia, výroba krmív).
 //      Vlečka U. S. Steel v Turni nad Bodvou (lom Včeláre) je v [1] a píše o nej aj sk.nipponsteel.com, vlak Kamenár.
 //      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
+//      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
+//      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
 //      Vápenka Dolvap vo Varíne: vlečka je v [1], vápno sa do vozňov plní hubicou na koľaji č. 6 (enviroportal.sk, integrované povoľovanie). Odberatelia po koľaji doložení nie sú, preto vápno odchádza bez miesta vykládky. „Vápno a múka“ je vymyslený náklad misie Najtvrdší rožok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
@@ -13,6 +15,8 @@ drevo n: Betliar=Lesy SR; Brezno=Lesy SR; Hronec=Lesy SR; Dobšiná=Mestské les
 drevo v: Ružomberok=Mondi SCP; Nižný Hrabovec=Bukocel; Zvolen nákladná stanica=Bučina DDD; Malacky=Swedspan; Banská Bystrica=Doka Drevo
 štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom; Bytča=štrkopiesky
 štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
+dolomit n: Kostoľany nad Hornádom=Carmeuse
+dolomit v: Haniska pri Košiciach=U. S. Steel
 vápenec n: Turňa nad Bodvou=lom Včeláre
 vápenec v: Haniska pri Košiciach=U. S. Steel
 cement n: Ladce=Považská cementáreň; Horné Srnie=Cemmac; Lietavská Lúčka=Cementáreň Lietavská Lúčka; Rohožník=Holcim; Dvorníky-Zádiel=cementáreň Turňa nad Bodvou
@@ -42,6 +46,14 @@ fólie n: Svit=Chemosvit
 drevo v: Liptovský Hrádok=píla Rettenmeier
 štiepky n: Liptovský Hrádok=píla Rettenmeier
 štiepky v: Ružomberok=Mondi SCP
+koks v: Krompachy=Kovohuty
+vyslobodzovací tank a koľajnice v: Krompachy=Kovohuty
+medené platne n: Krompachy=Kovohuty
+sutina n: Košice=nakladač v areáli Magnezitky
+sutina v: Haniska pri Košiciach=Železničné stavby
+magnezit n: Lubeník=Slovenské magnezitové závody
+magnezit v: Košice=Magnezitka Ťahanovce
+štrk na cestu v: Košice=dvor pri hornej hale Magnezitky
 vápno n: Varín=Dolvap
 vápenec n: Varín=Dolvap
 vápno a múka v: Varín=Dolvap
