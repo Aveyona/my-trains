@@ -537,6 +537,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     if (!near) S.stopped = -1;
     if (S.run) { net.load(center.x, center.z, 13000, addNet); okolie.near(CFG.okolia || {}, center.x, center.z, 12000); upravy.load(center.x, center.z, 14000, (l) => { obnov(world, land, l, 4000, center.x, center.z); }); }
     napajanie(P);
+    S.podLim = Math.abs(S.v) * 3.6 <= I.lim; // kým vlak neklesne na povolenú rýchlosť, je to stále jedno prekročenie
     if (S.run && !S.sleduj && Math.abs(S.v) * 3.6 > I.lim + 5) { if (++S.over === 8) { toast('Prekračuješ traťovú rýchlosť ' + I.lim + ' km/h.', 'bad'); snd.beep(880, 0.35, 0.16, 'rych'); } if (S.over % 12 === 0) snd.beep(880, 0.12, 0.16, 'rych'); } else S.over = 0;
   }
   // ------------------------------------------------------------ výhybky: podľa trasy samy, ručne len na mape
