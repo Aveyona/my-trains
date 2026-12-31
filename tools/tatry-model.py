@@ -1,6 +1,6 @@
 """Budovy tatranských osád pri tratiach TEŽ a ozubnici: rozloží obrys z OpenStreetMap na obdĺžniky a z laserovej výšky (DMP 1.0 ÚGKK SR) zmeria odkvap, hrebeň a tvar strechy každého z nich.
 Použitie: python3 -I tools/tatry-model.py [meno…]   (bez mien všetky miesta); zapíše src/modely/stavby/tatry.json
-Miesta, mená stavieb a ich vzhľad sú v tatry-miesta.json. Postup pre nové miesto: python3 tools/kostoly/okno.py meno šírka dĺžka polomery, python3 tools/tatry-snimka.py (rovnaké argumenty), python3 -I tools/tatry-osm.py, potom tento skript. Hotové okná: smo 49.1390 20.2215 1100 550 (snímka 700 420), ple 49.1210 20.0620 800 1200 (snímka 620 1000).
+Miesta, mená stavieb a ich vzhľad sú v tatry-miesta.json. Postup pre nové miesto: python3 tools/kostoly/okno.py meno šírka dĺžka polomery, python3 tools/tatry-snimka.py (rovnaké argumenty), python3 -I tools/tatry-osm.py, potom tento skript. Hotové okná: smo 49.1390 20.2215 1100 550 (rovnaká snímka), ple 49.1210 20.0620 800 1200 (snímka 620 1000), ldo 49.1715 20.2645 500 700, lom 49.1660 20.2800 900 900, hag 49.1210 20.1270 800 500, pol 49.1200 20.1510 600 400, tpo 49.1240 20.1870 700 500, zru 49.1305 20.1995 600 400, dsm 49.1310 20.2395 500 600, hsm 49.1425 20.2450 700 450, les 49.1515 20.2600 900 700, nle 49.1205 20.2535 900 900, str 49.0850 20.0655 700 600, vsl 49.0925 20.2760 700 700. Okná sa prekrývajú, dom aj strom patrí prvému miestu v zozname, preto pri zmene poradia spustiť všetky (asi 40 s).
 Vstupy v /tmp (nie sú v gite): /tmp/kostoly/<meno>.npy z tools/kostoly/okno.py, <meno>-c.jpg/.json z tools/tatry-snimka.py, /tmp/osm/t.json z tools/tatry-osm.py. Farba strechy je zo snímky, steny a ich druh sú podľa tabuľky MENA alebo odhad podľa tvaru."""
 import sys,os,json,math,numpy as np,cv2
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);sys.dont_write_bytecode=True
@@ -27,6 +27,7 @@ def obdlzniky(M,mn):
         _,a,c,d,e=b;R.append((a,c,d,e));M[d:e,a:c]=0
     return R
 ROVNE=False
+HOTOVE=[] # budovy už spracovaných miest: okná sa prekrývajú, dom sa smie kresliť len raz
 def tvar(X,U,V):
     """najlepší tvar strechy: 0 rovná, 1 sedlo s hrebeňom pozdĺž u, 2 pozdĺž v, 3 valba, 4 pult v smere v, 5 pult v smere u; vráti [tvar, dolu, hore, chyba]"""
     ok=np.isfinite(X);x=X[ok];u=U[ok];v=V[ok];m=float(np.median(x));B=[0,m,m,float(np.abs(x-m).mean())+.0]
@@ -76,7 +77,7 @@ def miesto(n,z):
     for g,part in B:
         if g.geom_type!='Polygon': g=max(g.geoms,key=lambda k:k.area)
         c=g.centroid;lo,la=inv.transform(c.x,c.y)
-        if any(math.hypot(*(np.array(t.transform(q[1],q[0]))-(c.x,c.y)))<q[2] for q in z['nie']): continue
+        if any(math.hypot(*(np.array(t.transform(q[1],q[0]))-(c.x,c.y)))<q[2] for q in z['nie']) or any(abs(q[0]-la)<9e-5 and abs(q[1]-lo)<14e-5 for q in HOTOVE): continue
         dt=g.distance(trat)
         if g.area<22 or dt>(230 if g.area<150 else 420 if g.area<500 else 900): continue
         r=np.array(g.minimum_rotated_rectangle.exterior.coords);k=[np.hypot(*(r[i+1]-r[i])) for i in range(2)];e=r[1]-r[0] if k[0]>k[1] else r[2]-r[1];e=e/np.hypot(*e)
@@ -103,6 +104,10 @@ def miesto(n,z):
             if g.area<100 and max(lo_,hi)-gz>10.5: lo_,hi=gz+3.2,gz+5.6;k=k if k in(1,2) else 1 # výšku malého domu zakryl strom
             m=I[np.clip(((J[1]-gy[cc:d,a:b])/J[2]).astype(int),0,I.shape[0]-1),np.clip(((gx[cc:d,a:b]-J[0])/J[2]).astype(int),0,I.shape[1]-1)].reshape(-1,3)
             m=np.median(m[m.sum(1)>np.percentile(m.sum(1),35)],0)[::-1]*(1.18,1.02,1.02);o.append([round(u0+a*px,1),round(u0+b*px,1),round(v0+cc*px,1),round(v0+d*px,1),k,round(lo_-z['nm'],1),round(hi-z['nm'],1),int(sum(int(min(255,x))<<s for x,s in zip(m*((.8,.6,.6) if m[0]>1.3*m[2] else (.72,)*3 if m.sum()>330 else (.85,)*3),(16,8,0)))),round(ch,2)])
+        if o and g.area<350: # koruna nad malým domom: malá nerovná časť oveľa vyššia ako hlavná strecha
+            h=max(o,key=lambda r:(r[1]-r[0])*(r[3]-r[2]))
+            for r in o:
+                if r is not h and max(r[5:7])>max(h[5:7])+4 and r[8]>1.2: r[4]=0;r[5]=r[6]=min(h[5:7])
         if not o or (g.area>200 and sum((r[1]-r[0])*(r[3]-r[2]) for r in o)<.4*g.area): continue # stavba je novšia ako laser, ostáva dom z mapy
         lo0,la0=z['p'][1],z['p'][0];kx=111412.88*math.cos(math.radians(la0))-93.5*math.cos(3*math.radians(la0));ll=lambda x,y:(lambda q:[round((q[0]-lo0)*kx,1),round((la0-q[1])*111200,1)])(inv.transform(x,y))
         s=ll(c.x,c.y);s2=ll(c.x+10*e[0],c.y+10*e[1]);sk=[]
@@ -111,6 +116,17 @@ def miesto(n,z):
         out.append({'c':s,'a':round(math.atan2(s2[1]-s[1],s2[0]-s[0]),3),'z':[round(z0-z['nm'],1),round(float(pl[1:]@e),3),round(float(-(pl[1:]@nn)),3)],'r':o,'s':sk,'S':round(g.area),'d':round(g.distance(trat)),'g':[round(la,5),round(lo,5)]})
     out.sort(key=lambda b:(b['c'][0]//250,b['c'][1]))
     print(n,len(P),'obrysov,',len(out),'budov,',sum(len(b['r']) for b in out),'častí');return out
+ZN=''.join(chr(i) for i in range(35,127) if i!=92) # 91 znakov bez úvodzoviek a spätnej lomky
+DR=[0,5,6,7,12,21]
+def zabal(o):
+    """strom = 6 znakov: x, z v metroch (+4000), výška po pol metri a druh; oproti číslam je súbor o polovicu menší"""
+    c=lambda v:ZN[v//91]+ZN[v%91];T=sorted((o[i:i+4] for i in range(0,len(o),4)),key=lambda q:(q[0]//50,q[1]//50,q[0]));return ''.join(c(q[0]+4000)+c(q[1]+4000)+c(min(99,round(q[2]/5))*6+DR.index(q[3])) for q in T)
+PRED=[] # miesta pred týmto: strom v ich okne už rastie
+def okno_miest(x,y):
+    o=np.zeros(len(x),bool)
+    for k in PRED:
+        a=np.load(W+k+'.npy',mmap_mode='r').shape;X,Y=t.transform(MIESTA[k]['p'][1],MIESTA[k]['p'][0]);o|=(np.abs(x-X)<a[1]/2-20)&(np.abs(y-Y)<a[0]/2-20)
+    return o
 def stromy(n,z,D):
     """stromy, ktoré v osade a pri trati naozaj stoja: vrcholy korún z lasera mimo lesa z mapy, budov, ciest a koľají; [x, z, výška v dm, druh]. Druh je odhad: tmavá koruna na snímke = ihličnan, svetlá = breza, smrekovec alebo jarabina."""
     from shapely import prepare,contains_xy,distance,points
@@ -131,9 +147,9 @@ def stromy(n,z,D):
             for q in ([k] if ty=='LineString' else k):
                 a=P(q)
                 if ok_(a): ces.append(LineString(a).buffer(6 if p.get('class')=='aerialway' else 1.6 if p.get('class')=='path' else 4.2))
-    B=unary_union(bud);N=unary_union([B.buffer(1.6),unary_union(ces),trat.buffer(5.5)]);F=unary_union(les);zona=unary_union([B.buffer(90),trat.buffer(120)]).intersection(Polygon([(L+20,T-20),(L+2*rx-20,T-20),(L+2*rx-20,T-2*ry+20),(L+20,T-2*ry+20)]))
+    B=unary_union(bud);N=unary_union([B.buffer(1.6),unary_union(ces),trat.buffer(5.5)]);F=unary_union(les);zona=unary_union([B.buffer(90),trat.buffer(120)]).intersection(trat.buffer(z.get('pas',350))).intersection(Polygon([(L+20,T-20),(L+2*rx-20,T-20),(L+2*rx-20,T-2*ry+20),(L+20,T-2*ry+20)]))
     for q in (N,F,zona): prepare(q)
-    m=contains_xy(zona,x,y)&~contains_xy(N,x,y)&~contains_xy(F,x,y);x,y,v=x[m],y[m],V[r,c][m];o=[];S=[]
+    m=contains_xy(zona,x,y)&~contains_xy(N,x,y)&~contains_xy(F,x,y)&~okno_miest(x,y);x,y,v=x[m],y[m],V[r,c][m];o=[];S=[]
     for i in np.argsort(-v):
         if any(abs(x[i]-a)<3.2 and abs(y[i]-b)<3.2 for a,b in S[-400:]): continue
         a,b=int((x[i]-J[0])/J[2]),int((J[1]-y[i])/J[2]);w=I[max(0,b-5):b+6,max(0,a-5):a+6].reshape(-1,3)
@@ -143,7 +159,7 @@ def stromy(n,z,D):
         S.append((x[i],y[i]));lo,la=inv.transform(x[i],y[i]);h=int(abs(x[i]*7+y[i]*13))%100;sv=w[1]>105;d=(6 if h<45 else 12 if h<75 else 21) if sv else (0 if h<55 else 7 if h<80 else 12 if h<88 else 5)
         if z.get('ihl') and sv: d=12 if h<50 else 5 if h<75 else 0
         o+=[round((lo-lo0)*kx),round((la0-la)*111200),round(float(v[i])*10),d]
-    print(n,len(o)//4,'stromov');D['t']=o
+    print(n,len(o)//4,'stromov');D['t']=zabal(o)
     sk=[]
     for q in z.get('skry',[]):
         a,b=t.transform(q[1],q[0])
@@ -151,6 +167,7 @@ def stromy(n,z,D):
             if g.distance(Point(a,b))<q[2]: p=g.representative_point();lo,la=inv.transform(p.x,p.y);sk.append([round((lo-lo0)*kx,1),round((la0-la)*111200,1)])
     if sk: D['skry']=sk
     D['park']=[[[round((q[1]-lo0)*kx,1),round((la0-q[0])*111200,1)] for q in l] for l in z.get('park',[])]
+LAN={}
 def ciary(n,z):
     """mostíky, lanovky a pozemná lanovka: body [x, z, výška zeme alebo mostíka]"""
     A=np.load(W+n+'.npy');rx,ry=A.shape[1]//2,A.shape[0]//2;lo0,la0=z['p'][1],z['p'][0];X0,Y0=t.transform(lo0,la0);L,T=int(X0)-rx,int(Y0)+ry;kx=111412.88*math.cos(math.radians(la0))-93.5*math.cos(3*math.radians(la0))
@@ -162,7 +179,7 @@ def ciary(n,z):
         P=[];q=[(np.array(t.transform(*C[i])),np.array(t.transform(*C[i+1]))) for i in range(len(C)-1)]
         for a,b in q: P+=[inv.transform(*(a+(b-a)*i/k_)) for k_ in [max(1,round(np.hypot(*(b-a))/k))] for i in range(k_)]
         return P+[tuple(C[-1])]
-    R={}
+    R={};hot=[k for m in PRED for k in LAN.get(m,[])];LAN[n]=[]
     for m,C,w in z.get('mostiky',[]): R.setdefault('mostiky',[]).append([m,w,[q+bod(*p,lambda a:np.percentile(a,12),14)[2:] for p in krok(C,8) for q in [bod(*p,np.median,1)] if q]])
     vid=[]
     for pr,ty,c in O['transportation']:
@@ -170,14 +187,14 @@ def ciary(n,z):
         for l in ([c] if ty=='LineString' else c):
             k=(round(l[0][0],4),round(l[0][1],4))
             if k in vid: continue
-            vid.append(k);q=[x for x in (bod(*p,lambda a:np.percentile(a,8),4) for p in krok(l,70 if pr['subclass']=='chair_lift' else 45)) if x]
-            if len(q)>2: R.setdefault('lanovky',[]).append([pr['subclass'],q])
+            vid.append(k);q=[bod(*p,lambda a:np.percentile(a,8),4) for p in krok(l,45 if pr['subclass'] in('platter','t-bar','j-bar','drag_lift','rope_tow') else 85 if pr['subclass']=='gondola' else 70)];ko=[int(q[0] is not None),int(q[-1] is not None)];v=[x for x in q if x]
+            if len(v)>2 and len(v)>z.get('lan',.6)*len(q) and k not in hot: R.setdefault('lanovky',[]).append([pr['subclass'],v]+([] if ko==[1,1] else [ko]));LAN[n].append(k)
     if 'pozemna' in z: R['pozemna']=[q for q in (bod(*p,lambda a:np.percentile(a,25),2) for p in krok(z['pozemna'],12)) if q]
     return R
 if __name__=='__main__':
     D=json.load(open(VON)) if os.path.exists(VON) else {}
     for n in sys.argv[1:] or MIESTA:
-        z=MIESTA[n];B=miesto(n,z);M=[]
+        z=MIESTA[n];PRED[:]=[k for k in list(MIESTA)[:list(MIESTA).index(n)] if k in D];HOTOVE[:]=[b['g'] for k in PRED for b in D[k]['b']];B=miesto(n,z)
         for m in z['mena']:
             x=min(B,key=lambda b:math.hypot((b['g'][0]-m[0])*111200,(b['g'][1]-m[1])*72800));d=math.hypot((x['g'][0]-m[0])*111200,(x['g'][1]-m[1])*72800)
             if d>45: print('nenašiel sa',m,round(d));continue

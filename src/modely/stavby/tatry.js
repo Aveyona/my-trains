@@ -1,4 +1,4 @@
-// Tatranské osady pri trati TEŽ a ozubnici: Starý a Nový Smokovec, Štrbské Pleso. Hotely, liečebne, vily, skokanské mostíky, lanovky a pozemná lanovka na Hrebienok.
+// Tatranské osady pri trati TEŽ a ozubnici: od Štrby a Štrbského Plesa cez Smokovce po Tatranskú Lomnicu a Veľký Slavkov. Hotely, liečebne, vily, skokanské mostíky, lanovky a pozemná lanovka na Hrebienok.
 // Tvary sú v tatry.json, vyrába ho tools/tatry-model.py: obrysy © prispievatelia OpenStreetMap, výška odkvapu a hrebeňa každej časti z lasera a farba strechy z leteckej snímky (ÚGKK SR). Os x = východ, z = juh.
 // Odhad: rozmiestnenie okien, balkónov, vikierov a komínov, vežičky, farby víl bez mena a stožiare lanoviek (počet, výška). Vzhľad pomenovaných stavieb je podľa fotografií, tie slúžili len na porovnanie.
 import * as THREE from 'three';
@@ -120,11 +120,11 @@ function mostik(b, [meno, w, B]) {
   { const p = B[0], a = Math.atan2(sm[0][0], sm[0][1]); if (velky) { b.box(p[0] - 3, (p[2] + z[0]) / 2 - 1, p[1], 7, p[2] - z[0] + 5, 8, 0xe4e1d8, a); b.box(p[0] - 3, p[2] + 2.2, p[1], 9, 3.4, 9.5, 0xf0eee6, a); b.box(p[0] - 3, p[2] + 2.4, p[1], 9.1, 1.3, 9.6, 0x3c4a54, a); } else { b.box(p[0] - 1.5, p[2] + 1.2, p[1], 6, 0.3, 5, 0x9aa0a2, a); for (const e of [-2.3, 2.3]) b.box(p[0] - 1.5, p[2] + 1.9, p[1] + e, 6, 1.1, 0.12, 0xc0452f, a); } }
 }
 /** lanovka: stožiare, laná, sedačky alebo unášače, dolná a horná stanica */
-function lanovka(b, [druh, B]) {
-  const vlek = druh === 'platter', H = vlek ? 7 : 10, n = B.length, a = Math.atan2(B[n - 1][1] - B[0][1], B[n - 1][0] - B[0][0]), nx = -Math.sin(a), nz = Math.cos(a), w = vlek ? 1.1 : 2.6, X = (i, e, h) => [B[i][0] + nx * e, B[i][2] + h, B[i][1] + nz * e], v = (i) => (i === 0 || i === n - 1 ? 4.4 : H);
+function lanovka(b, [druh, B, ko = [1, 1]]) {
+  const vlek = druh === 'platter', kab = druh === 'gondola', H = vlek ? 7 : 10, n = B.length, a = Math.atan2(B[n - 1][1] - B[0][1], B[n - 1][0] - B[0][0]), nx = -Math.sin(a), nz = Math.cos(a), w = vlek ? 1.1 : 2.6, X = (i, e, h) => [B[i][0] + nx * e, B[i][2] + h, B[i][1] + nz * e], v = (i) => (i === 0 || i === n - 1 ? 4.4 : H);
   for (let i = 1; i < n - 1; i++) { b.rod(X(i, 0, -1), X(i, 0, H + 0.4), vlek ? 0.16 : 0.32, SIV, 7); b.rod(X(i, -w, H), X(i, w, H), 0.14, SIV, 5); }
-  for (let i = 0; i < n - 1; i++) for (const e of [-w, w]) { const p = X(i, e, v(i)), q = X(i + 1, e, v(i + 1)), l = Math.hypot(q[0] - p[0], q[2] - p[2]), T = (k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k - 4 * k * (1 - k) * l * 0.018, p[2] + (q[2] - p[2]) * k]; for (let k = 0; k < 4; k++) b.rod(T(k / 4), T((k + 1) / 4), 0.035, 0x2c2f31, 3); for (let s = 9; s < l; s += vlek ? 14 : 18) { const g = T(s / l); if (vlek) b.rod(g, [g[0], g[1] - 3.4, g[2]], 0.03, 0x3a3d3f, 3).box(g[0], g[1] - 3.5, g[2], 0.35, 0.05, 0.35, 0xc0392b); else b.rod(g, [g[0], g[1] - 2.6, g[2]], 0.04, 0x3a3d3f, 4).box(g[0], g[1] - 2.7, g[2], 0.55, 0.09, 1.9, 0x2f3a44, -a).box(g[0] - Math.cos(a) * 0.25, g[1] - 2.35, g[2] - Math.sin(a) * 0.25, 0.08, 0.7, 1.9, 0x2f3a44, -a); } }
-  for (const i of [0, n - 1]) { const p = B[i]; if (vlek) { b.rod(X(i, 0, -0.5), X(i, 0, 4.6), 0.22, SIV, 6); continue; } b.box(p[0], p[2] + 4.7, p[1], 9, 1.5, 4.6, 0xc9ccce, -a); b.box(p[0], p[2] + 1.6, p[1], 1.2, 4.8, 1.2, SIV, -a); }
+  for (let i = 0; i < n - 1; i++) for (const e of [-w, w]) { const p = X(i, e, v(i)), q = X(i + 1, e, v(i + 1)), l = Math.hypot(q[0] - p[0], q[2] - p[2]), T = (k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k - 4 * k * (1 - k) * l * 0.018, p[2] + (q[2] - p[2]) * k]; for (let k = 0; k < 4; k++) b.rod(T(k / 4), T((k + 1) / 4), 0.035, 0x2c2f31, 3); for (let s = 9; s < l; s += vlek ? 14 : kab ? 42 : 18) { const g = T(s / l); if (vlek) b.rod(g, [g[0], g[1] - 3.4, g[2]], 0.03, 0x3a3d3f, 3).box(g[0], g[1] - 3.5, g[2], 0.35, 0.05, 0.35, 0xc0392b); else if (kab) b.rod(g, [g[0], g[1] - 1.9, g[2]], 0.05, 0x3a3d3f, 4).box(g[0], g[1] - 3, g[2], 1.9, 2.1, 1.7, 0xc8342c, -a).box(g[0], g[1] - 2.7, g[2], 1.94, 1, 1.74, 0x2c3a44, -a); else b.rod(g, [g[0], g[1] - 2.6, g[2]], 0.04, 0x3a3d3f, 4).box(g[0], g[1] - 2.7, g[2], 0.55, 0.09, 1.9, 0x2f3a44, -a).box(g[0] - Math.cos(a) * 0.25, g[1] - 2.35, g[2] - Math.sin(a) * 0.25, 0.08, 0.7, 1.9, 0x2f3a44, -a); } }
+  for (const i of [0, n - 1]) { const p = B[i]; if (!ko[i ? 1 : 0]) continue; if (vlek) { b.rod(X(i, 0, -0.5), X(i, 0, 4.6), 0.22, SIV, 6); continue; } b.box(p[0], p[2] + 4.7, p[1], 9, 1.5, 4.6, 0xc9ccce, -a); b.box(p[0], p[2] + 1.6, p[1], 1.2, 4.8, 1.2, SIV, -a); }
 }
 /** pozemná lanovka na Hrebienok: betónový pás, podvaly, dve koľajnice; lano medzi nimi */
 function pozemna(b, B) {
@@ -132,11 +132,12 @@ function pozemna(b, B) {
 }
 
 const VYS = { 0: 15, 5: 15, 6: 13, 7: 16.5, 12: 16.5, 21: 8 }; // výšky modelov stromov
+const ZN = (s, i) => { const k = (j) => { const c = s.charCodeAt(j); return c - 35 - (c > 92 ? 1 : 0); }; return k(i) * 91 + k(i + 1); }, DRUH = [0, 5, 6, 7, 12, 21]; // stromy sú zabalené po 6 znakoch, vyrába ich zabal() v tatry-model.py
 const S = 400; // jedna skupina domov = štvorec 400 m, kreslí sa naraz
 export const TATRY_STAVBY = Object.values(DATA).flatMap((D) => {
   const u = D.p[0] * Math.PI / 180, kx = 111412.88 * Math.cos(u) - 93.5 * Math.cos(3 * u), sk = new Map(), P = (x, z) => [Math.round((D.p[1] + x / kx) * 1e7), Math.round((D.p[0] - z / 111200) * 1e7)], do_ = (c, k, v) => { const i = Math.floor(c[0] / S) + ',' + Math.floor(c[1] / S); if (!sk.has(i)) sk.set(i, { x: (Math.floor(c[0] / S) + 0.5) * S, z: (Math.floor(c[1] / S) + 0.5) * S, dom: [], ine: [], str: [], park: [], sk: [] }); sk.get(i)[k].push(v); };
   for (const b of D.b) do_(b.c, 'dom', b); for (const m of D.mostiky || []) do_(m[2][0], 'ine', (b) => mostik(b, m)); for (const l of D.lanovky || []) do_(l[1][0], 'ine', (b) => lanovka(b, l)); if (D.pozemna) do_(D.pozemna[0], 'ine', (b) => pozemna(b, D.pozemna));
-  for (let i = 0; i < D.t.length; i += 4) do_(D.t.slice(i, i + 2), 'str', D.t.slice(i, i + 4)); for (const p of D.park) do_(p[0], 'park', p); for (const p of D.skry || []) do_(p, 'sk', p);
+  for (let i = 0; i < D.t.length; i += 6) { const x = ZN(D.t, i) - 4000, z = ZN(D.t, i + 2) - 4000, h = ZN(D.t, i + 4); do_([x, z], 'str', [x, z, (h / 6 | 0) * 5, DRUH[h % 6]]); } for (const p of D.park) do_(p[0], 'park', p); for (const p of D.skry || []) do_(p, 'sk', p);
   return [...sk].map(([k, G]) => ({
     nazov: `${D.n} ${k}`, druh: 'osada', p: P(G.x, G.z), os: [1, 0], podlazia: 3, nm: D.nm, dominanta: 1600, casti: [], stred: [0, 0], obrys: [[-S / 2, -S / 2], [S / 2, -S / 2], [S / 2, S / 2], [-S / 2, S / 2]],
     skryte: [...G.dom.flatMap((b) => b.s), ...G.sk].map(([x, z]) => [x - G.x, z - G.z]),
