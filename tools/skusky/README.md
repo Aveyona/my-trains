@@ -272,6 +272,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dvaja-hra.mjs`: panely misie pre dvoch a nástup sprievodcu do vlaku hráča v prehliadači. `node tools/skusky/dvaja-hra.mjs [mobil]`, asi minúta.
 - `posun-dvaja.php`, `posun-dvaja.mjs [stanica alebo vsetky]`: posun vo dvojici: server (`php`) a celá misia s dvoma prehliadačmi od pozvánky po odmenu; `vsetky` prejde šesť staníc asi za 20 minút. Po zmene koľají v staniciach najprv `node tools/posun-dvaja.mjs`
 - `mosty-zvuk.cjs priečinok [km/h]`: zvuk oceľového mosta, mosta so štrkom a tunela, vypíše zmenu pásiem v dB oproti trati.
+- `chodec.mjs [mobil]` a `chodec.php`: Pokračovať ako postava (miesto pešo, z koľaje na bezpečné miesto, ten istý vlak, vozeň, sedadlo a lístok, vlak, ktorý medzitým skončil, ponuka v menu aj pri Cestujúcom). Asi dve a pol minúty, časť na serveri sekunda.
+- `vyhodenie.mjs [mobil]`: hráč bez lístka vyhodený z vlaku zo strany cestujúceho aj sprievodcu. Asi minúta a pol; pravidlá na serveri skúša `cestujuci.php`.
 - `cestujuci-obr.mjs`: tri obrázky cestujúcich vo vozni a kontrola, že podrobnejší ľudia sú len v Ultra. `node tools/skusky/cestujuci-obr.mjs /tmp/obr [low | mid | full | ultra]`, asi dve minúty.
 - `vagon-vykon.mjs`: koľko sa kreslí v kabíne, vo vozni a pri pohľade na vlak zvonku, a kde ide čas výpočtu. `node tools/skusky/vagon-vykon.mjs [text súpravy] [profil]`, asi minúta. Milisekundy porovnávať len na tom istom stroji.
 - `instruktor.mjs`: inštruktor v cvičných jazdách: na čo upozorní a na čo nie, vypnutie, zhrnutie. `node tools/skusky/instruktor.mjs /tmp/obr`, MOBIL=1 = telefón.

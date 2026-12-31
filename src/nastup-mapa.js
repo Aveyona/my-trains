@@ -34,15 +34,16 @@ export class NastupMapa {
       S.vezie = { rola, k, od: Date.now() }; act.vlak(); if (rola === 'sprievodca') this.h.sprH.zacni(); else { this.h.cesta.zacni(); toast('Vezieš sa ako cestujúci. ' + (touch ? 'Sadnúť = sadneš si alebo sa porozprávaš, Vystúpiť je v paneli vlaku.' : `<b>${this.h.klaves()}</b> = sadnúť si, porozprávať sa, pri dverách v stanici vystúpiť, C = vlak zvonku.`)); }
     } finally { this.bezi = 0; }
   }
-  /** cestujúci z Mapy: lístok, potom náhodný vozeň s voľným miestom a chôdza vlastnou postavou; kto = id kamaráta, ku ktorému ide. Vráti true, keď je vo vlaku */
-  async naPalubu(k, kto = 0) {
+  /** o = { L = lístok, m = miesto vo vozni, a } = hráč sa vracia do vlaku, v ktorom skončil (src/chodec.js), lístok už nekupuje.
+   *  cestujúci z Mapy: lístok, potom náhodný vozeň s voľným miestom a chôdza vlastnou postavou; kto = id kamaráta, ku ktorému ide. Vráti true, keď je vo vlaku */
+  async naPalubu(k, kto = 0, o = null) {
     const { S, toast, esc, cestO } = this.h, on = this.h.online(), G = on.graf; if (S.havaria) return toast('Najprv dokonči haváriu.', 'bad'); if (on.cp && on.cp.zav) return toast('Najprv dokonči preteky.', 'bad'); if (!G || !on.h.ai.trate) return toast('Trate sa ešte načítavajú, skús to o chvíľu.', 'bad');
     let id = +k.slice(1), h = null; if (k[0] !== 'h') h = on.hraci.find((x) => x.d.gvd === id && on.vek(x) < 25); else h = on.hraci.find((x) => x.id === id); if (k[0] === 'h' && !h) return toast('Tento hráč už nehrá.'); if (h && h.id === on.cfg.id) return; if (h) id = h.id;
     const T = h ? h.d.gvd && G.vlak(h.d.gvd) : G.vlak(id), kde = () => { if (!h) return G.poloha(T, Date.now() - (on.h.ai.off.get(T.id) || 0)); const q = on.hraci.find((x) => x.id === id); return q && q.d; }; if (!h && (!T || !kde())) return toast('Vlak už skončil jazdu, vyber iný.', 'bad');
-    const z = h ? h.d : on.h.ai.zlozenie(T); if (!this.h.ludia(z.rus || '350', z.voz)) return toast('Tento vlak nemá vozeň pre cestujúcich. Vyber si iný, lístok si doň nekúpiš.'); const n = h ? 'hráča ' + h.meno : T.cislo;
+    const z = h ? h.d : on.h.ai.zlozenie(T); if (!this.h.ludia(z.rus || '350', z.voz)) return void toast('Tento vlak nemá vozeň pre cestujúcich. Vyber si iný, lístok si doň nekúpiš.'); const n = h ? 'hráča ' + h.meno : T.cislo;
     this.bezi = 1; try {
-      if (T && !await cestO.predNastupom(T)) return; if (!kde()) return toast(h ? 'Tento hráč už nehrá.' + (T ? ' Lístok ti platí ďalej.' : '') : 'Vlak medzitým skončil jazdu. Lístok ti platí ďalej, vyber si iný vlak.', 'bad'); if (S.vezie) { await this.h.sprH.koniec(); S.vezie = null; }
-      if (!on.map.hidden) on.zavri(); const ok = await this.h.cestK({ kde, id, h: !!h, n, kto, vyber: volnyVozen }); if (!ok) toast(`Do vlaku ${esc(n)} sa nepodarilo nastúpiť.${T ? ' Lístok ti platí ďalej.' : ''} Si na nástupišti.`, 'bad'); return ok;
+      if (T && !o && !await cestO.predNastupom(T)) return; if (!kde()) return toast(h ? 'Tento hráč už nehrá.' + (T ? ' Lístok ti platí ďalej.' : '') : 'Vlak medzitým skončil jazdu. Lístok ti platí ďalej, vyber si iný vlak.', 'bad'); if (S.vezie) { await this.h.sprH.koniec(); S.vezie = null; }
+      if (!on.map.hidden) on.zavri(); const ok = await this.h.cestK({ kde, id, h: !!h, n, kto, vyber: (V) => (o && o.m && V.find((q) => q.car === o.m[0] && (q.car || q.sek === o.m[4]))) || volnyVozen(V), znova: o }); if (!ok) toast(`Do vlaku ${esc(n)} sa nepodarilo nastúpiť.${T ? ' Lístok ti platí ďalej.' : ''} Si na nástupišti.`, 'bad'); return ok;
     } catch (e) { toast(esc(e.message), 'bad'); return false; } finally { this.bezi = 0; }
   }
   /** vystúpi v stanici, kde vlak práve stojí */

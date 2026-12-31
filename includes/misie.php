@@ -430,7 +430,10 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_vezie_rest' ) && in_array( $a, array( 'vezpozvi', 'vezodp', 'vezrec' ), true ) ) {
 		return mytn_vezie_rest( $uid, $in, $now );
 	}
-	if ( function_exists( 'mytn_cestujuci_rest' ) && in_array( $a, array( 'cespokuta', 'ceskontrola' ), true ) ) {
+	if ( 'chodec' === $a && function_exists( 'mytn_chodec_rest' ) ) {
+		return mytn_chodec_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_cestujuci_rest' ) && in_array( $a, array( 'cespokuta', 'ceskontrola', 'cesvyhod' ), true ) ) {
 		return mytn_cestujuci_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_stali_rest' ) && in_array( $a, array( 'stalinfo', 'stalkrok' ), true ) ) {
