@@ -42,7 +42,8 @@ export function pridajPrekladisko(P) {
     if (s.sprava && this.T > s.sprava.t) { const { net, center } = this.h, q = net.stations.reduce((a, x) => { const r = x.areal || !x.name ? 1e9 : Math.hypot(x.x - center.x, x.z - center.z); return r < a.r ? { r, n: x.name } : a; }, { r: 1e9, n: '' }); this.h.radio('Výpravca ' + q.n, `Pri koľaji máme ${cislo(s.sprava.n)} gumených kačičiek. Nepatria náhodou vám?`); s.sprava = null; }
     if (s.prec > KACKY.naj) return this.hotovo(false, `Na trati ostalo ${cislo(s.prec)} kačičiek. Zbierajú ich robotníci, výpravcovia aj deti z okolia.`);
     s.txt = prud ? 'Brzdíš prudko, kačičky padajú!' : `Vypadlo ${cislo(s.prec)} kačičiek. Brzdi zľahka, ešte ${kde(KACKY.dl - d)}.`;
-    if (d >= KACKY.dl) this.hotovo(true, s.prec ? `Spočítané: v kontajneri ostalo ${cislo(KACKY.vsetky - s.prec)} z ${cislo(KACKY.vsetky)} kačičiek.` : `Spočítané: všetkých ${cislo(KACKY.vsetky)} kačičiek je na mieste.`);
+    const on = this.h.on(), dom = on && on.cp.vlecka && on.cp.i >= on.cp.body.length - 1 && d > 3500; /* vlak už len tlačí vozne na prekladisko, kačičky sa spočítajú skôr */
+    if (d >= KACKY.dl || dom) this.hotovo(true, s.prec ? `Spočítané: v kontajneri ostalo ${cislo(KACKY.vsetky - s.prec)} z ${cislo(KACKY.vsetky)} kačičiek.` : `Spočítané: všetkých ${cislo(KACKY.vsetky)} kačičiek je na mieste.`);
   };
   /** kačičky vypadnú popri treťom vozni a ostanú ležať vedľa koľaje, kým úloha trvá */
   P.kackyPadaju = function (s) {
