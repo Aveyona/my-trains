@@ -112,6 +112,7 @@ require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Ok
 require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
 require_once MYTN_DIR . 'includes/pila.php'; // misie pre pílu v Liptovskom Hrádku
 require_once MYTN_DIR . 'includes/kysak.php'; // misie okolo výrobne nosníkov v Kysaku
+require_once MYTN_DIR . 'includes/hricov.php'; // misie do terminálu a Prefy pri Hornom Hričove
 require_once MYTN_DIR . 'includes/magnezitka.php'; // misie z areálu bývalej Magnezitky v Ťahanovciach
 require_once MYTN_DIR . 'includes/rampova.php'; // misie z Traťových dielní Rampová v Košiciach
 require_once MYTN_DIR . 'includes/zilina.php'; // misie okolo papierne a teplárne v Žiline

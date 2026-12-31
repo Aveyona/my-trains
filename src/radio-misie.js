@@ -10,6 +10,7 @@ import { hladaj } from './obchadzka.js';
 import { druhMisie } from './grafikon.js';
 import { pridajHandlovu } from './handlova.js';
 import { pridajSvit } from './svit.js';
+import { pridajHricov } from './hricov.js';
 import { pridajKysak } from './kysak.js';
 import { pridajKostolany } from './kostolany.js';
 import { pridajKrompachy } from './krompachy.js';
@@ -203,5 +204,5 @@ export class RadioMisie {
   }
 }
 pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype);
-pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype);
+pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype);
 pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajLadce(RadioMisie.prototype);
