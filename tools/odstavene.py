@@ -133,7 +133,9 @@ PEVNE = {
     # strojársky areál v Považskej Bystrici
     *range(8333, 8364), *range(8367, 8371), 8380, 8382, 8388, 8389, 8390, 8392,
     # sklad dreva Považská Bystrica
-    8623, 8625, 8624, 8371, 8373, 8372, 8375, 8377, 8378}
+    8623, 8625, 8624, 8371, 8373, 8372, 8375, 8377, 8378,
+    # strojárne a skláreň vlákien na západe Trnavy, výťažná a kusá koľaj
+    *range(3553, 3559), 3561, 3563, *range(3565, 3594), 3610, 3611, 3657, 3658, 3679, 3716, *range(3737, 3743), 3747, 3761, 3775}
 
 
 def vynechane():

@@ -12,6 +12,7 @@
 //      Terminál pohonných hmôt pri Hornom Hričove: vlečka a koľajová váha sú v zmluvách z rokov 2018 a 2020 (crz.gov.sk), sklad nafty v zozname okresného úradu (minv.sk, 2022).
 //      Strojársky areál v Považskej Bystrici (bývalé Považské strojárne): vlečka je v [1] (Tepláreň), stroje a ložiská sa v závode vyrábali (historickapb.sk). Že dnes po koľaji chodí oceľ, plech, stroje a ložiská, je úsudok.
 //      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
+//      Strojárne Trnava (bývalé Coburgove závody a automobilka): vlečka je v [1], oceľ, výkovky a stroje sú odvodené z výroby. Skláreň vlákien Trnava má koľaj z tej istej vlečky, dnes surovinu vozia kamióny (enviroportal.sk/eia/dokument/296701), že piesok, vápenec a vlákno išli po koľaji, je úsudok. Drôt a káble sú len v misiách.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -71,6 +72,16 @@ zvitky plechu v: Považská Bystrica=strojársky areál
 námorné kontajnery n: Žilina osobná stanica=kontajnerové prekladisko
 prevodovky v: Žilina osobná stanica=kontajnerové prekladisko
 rozložené autá n: Žilina osobná stanica=kontajnerové prekladisko
+stroje n: Trnava=strojárne
+výkovky n: Trnava=strojárne
+oceľové profily v: Trnava=strojárne
+zvitky plechu v: Trnava=strojárne
+zvitky drôtu v: Trnava=strojárne
+piesok n: Šajdíkove Humence=Kerkosand
+piesok v: Trnava=skláreň vlákien
+vápenec v: Trnava=skláreň vlákien
+sklené vlákno n: Trnava=skláreň vlákien
+káble a transformátor v: Trnava=skláreň vlákien
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };

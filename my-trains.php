@@ -120,6 +120,7 @@ require_once MYTN_DIR . 'includes/srot.php'; // misie zo šrotoviska Bytča
 require_once MYTN_DIR . 'includes/strojarne.php'; // misie zo strojárskeho areálu v Považskej Bystrici
 require_once MYTN_DIR . 'includes/prekladisko.php'; // misie z kontajnerového prekladiska v Žiline
 require_once MYTN_DIR . 'includes/sklad-pb.php'; // misie okolo skladu dreva v Považskej Bystrici
+require_once MYTN_DIR . 'includes/trnava-zapad.php'; // misie zo strojární a zo sklárne vlákien na západe Trnavy
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
