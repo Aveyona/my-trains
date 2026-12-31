@@ -42,6 +42,8 @@ export class Spriahlo {
     vlak.voz = V.slice(0, nechaj); vlak.ids = null; vlak.prepocitaj(); vlak.T = vlak.at(vlak.L); while (vlak.P.length > 1 && vlak.P[0] !== vlak.T.p) vlak.P.shift(); for (const g of vlak.spr) if (g.parent) g.parent.remove(g);
     S.power = 0; S.brake = Math.max(4, S.brake); if (this.spriahnute) this.spriahnute('odpoj', V[nechaj], nechaj ? V[nechaj - 1] : this.h.telo()); o.pose(0, 0, 0); o.j = this.zapis(o); this.nech = true; this.h.locs(); snd.tech.rozpojenie(o.voz.length); this.h.hotovo(); const on = this.h.online(); if (!this.odt()) toast((nechaj ? `Odpojené a zabrzdené vozne: ${V.length - nechaj}, pri rušni ostáva ${nechaj}` : 'Vozne sú odpojené a zabrzdené') + (on ? ', na trati ostanú pre všetkých hráčov' : '') + '. Späť ich pripojíš klávesom <b>G</b>, keď prídeš k nim.'); if (on) this.posli(o, on);
   }
+  /** odpojí vozne ako súčasť misie: pri rušni ostane n vozňov, do vlaku už nepatria a hráč sa po ne nevracia */
+  nechajStat(n) { if (n < 1 || n >= this.h.vlak.voz.length) return; this.odpoj(n); this.nech = false; this.plny = this.h.vlak.voz.length; }
   /** uloží odstavené vozne na server, aby ich videli aj ostatní */
   async posli(o, on) {
     for (let i = 0; i < 5; i++) { if (!this.M.has(o.id)) return; try { const r = await on.api({ akcia: 'voznenechaj', d: o.j, ver: this.h.ver, ...(this.odt() ? { narazy: this.h.odtNarazy() } : {}) }); this.vzate.delete('v' + r.id); if (r.odt) this.h.odtHotovo(r.odt); if (!this.M.has(o.id)) { /* medzitým ich hráč zasa pripojil */ on.api({ akcia: 'voznevezmi', vozne: r.id }).catch(() => {}); return; } this.zmaz('v' + r.id); this.M.delete(o.id); o.id = 'v' + r.id; this.M.set(o.id, o); this.nove = { id: o.id, t: performance.now() }; return; } catch (e) { this.chyba = e.message; await new Promise((z) => setTimeout(z, 2500)); } }
@@ -123,9 +125,9 @@ export class Spriahlo {
     this.h.locs(); snd.tech.spojenie(V.length); this.h.hotovo(); toast('Vozne sú pripojené. Skús brzdu a môžeš ísť, vpred je smer od vozňov.');
   }
   /** iný hráč (alebo sledovaný vlak V) práve odpojil vozne: ostanú stáť na mieste, kým ich neohlási server */
-  zanechane(V, uid) {
-    if (!V.voz.length || !V.H || !V.P.length || !this.h.vidno()) return; const k = V.loko, H = V.at(k.bogie + k.len / 2 + posunDielu(k)), i = V.P.indexOf(H.p), id = 'd' + uid; if (i < 0) return;
-    if (this.postav(id, { voz: V.voz.map((v) => v.t.m.id), nl: V.nl, P: V.P.slice(0, i + 1).map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d })) { const o = this.M.get(id); o.do = performance.now() + 15000; o.uz = new Set((this.h.vidno() || []).map((q) => q.id)); }
+  zanechane(V, uid, od = 0, ms = 15000) {
+    if (V.voz.length <= od || !V.H || !V.P.length || !this.h.vidno()) return; const k = V.loko, H = V.at(od ? k.bogie + V.voz[od].D - V.voz[od].z.len / 2 : k.bogie + k.len / 2 + posunDielu(k)), i = V.P.indexOf(H.p), id = 'd' + uid + (od ? '_' + od : ''); if (i < 0) return;
+    if (this.postav(id, { voz: V.voz.slice(od).map((v) => v.t.m.id), nl: V.nl && od ? V.nl.slice(od) : V.nl, P: V.P.slice(0, i + 1).map((p) => [p.e, p.d]), e: H.e, s: H.s, d: H.d })) { const o = this.M.get(id); o.do = performance.now() + ms; o.uz = new Set((this.h.vidno() || []).map((q) => q.id)); }
   }
   /** spoločné vozne podľa servera: pridá nové, odoberie odtiahnuté */
   zosulad(L) {

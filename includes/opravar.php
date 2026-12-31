@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_OPRAVAR       = array( 'hmik1', 'hmik2', 'hmik3', 'hmik4', 'hmik5', 'hmik6' );
-const MYTN_OPRAVAR_DVAJA = array( 'hmik4', 'hmik5', 'hmik6', 'hzvo5', 'hcie5', 'hcad4', 'hmag3', 'hpst3', 'hkon3', 'hpbs3' ); // hpbs3 patrí skladu dreva v Považskej Bystrici (includes/sklad-pb.php), hzvo5 patrí Zvolenu (includes/pancier.php), hcie5 Čiernej nad Tisou (includes/cierna.php), hcad4 Čadci (includes/cadca.php), hmag3 Magnezitke (includes/magnezitka.php), hpst3 strojárskemu areálu v Považskej Bystrici (includes/strojarne.php), hkon3 prekladisku v Žiline (includes/prekladisko.php), prácu vozmajstra má rovnakú
+const MYTN_OPRAVAR_DVAJA = array( 'hmik4', 'hmik5', 'hmik6', 'hzvo5', 'hcie5', 'hcad4', 'hmag3', 'hpst3', 'hkon3', 'hpbs3', 'hkub4', 'hsuc3', 'hvru1', 'hvko2' ); // hpbs3 patrí skladu dreva v Považskej Bystrici (includes/sklad-pb.php), hzvo5 patrí Zvolenu (includes/pancier.php), hcie5 Čiernej nad Tisou (includes/cierna.php), hcad4 Čadci (includes/cadca.php), hmag3 Magnezitke (includes/magnezitka.php), hpst3 strojárskemu areálu v Považskej Bystrici (includes/strojarne.php), hkon3 prekladisku v Žiline (includes/prekladisko.php), hkub4 depám pri Trenčíne (includes/depa-trencin.php), hvru1 opravovniam vo Vrútkach (includes/opravovne.php), prácu vozmajstra má rovnakú
 
 /** Prečo misia ešte nie je otvorená, prázdne = je. */
 function mytn_opravar_preco( $id ) {

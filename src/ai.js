@@ -48,8 +48,8 @@ export class AiVlaky {
       let zac = K.reduce((a, q) => a + q[2], 0); if (j === cur) { const a = H[0][1] > 0 ? u[0] / 1e4 * H[0][2] : (1 - u[0] / 1e4) * H[0][2], L = H.reduce((s, q) => s + q[2], 0), e = H[n - 1], b = L - (e[1] > 0 ? 1 - u[1] / 1e4 : u[1] / 1e4) * e[2]; x = zac + a + (b - a) * f + (dl ? this.stojT().posun(T, j, f, dl) : 0); mam = true; } K.push(...H);
     }
     if (!mam) return null; // načítaná časť sledu okolo vlaku, dĺžky podľa siete
-    let i = 0, s = 0; while (i < K.length - 1 && s + K[i][2] < x) s += K[i++][2]; if (!N.edges[K[i][0]]) return null; let fr = (x - s) / Math.max(1, K[i][2]), a = i, b = i; while (a > 0 && N.edges[K[a - 1][0]]) a--; while (b < K.length - 1 && N.edges[K[b + 1][0]]) b++;
-    const O = K.slice(a, b + 1).map((q) => [q[0], q[1], N.edges[q[0]].len]); return { K: O, x: O.slice(0, i - a).reduce((t, q) => t + q[2], 0) + naHrane(N, K[i], Math.max(dl && !i ? -9 : 0, Math.min(dl && i === K.length - 1 ? 9 : 1, fr))) /* posunuté miesto môže byť aj za koncom sledu, predĺži ho predlz() */ };
+    let i = 0, s = 0; while (i < K.length - 1 && s + K[i][2] < x) s += K[i++][2]; if (!N.edges[K[i][0]]) return null; let fr = (x - s) / Math.max(1, K[i][2]), a = i, b = i; const kr = 450 / Math.max(1, K[i][2]); while (a > 0 && N.edges[K[a - 1][0]]) a--; while (b < K.length - 1 && N.edges[K[b + 1][0]]) b++;
+    const O = K.slice(a, b + 1).map((q) => [q[0], q[1], N.edges[q[0]].len]); return { K: O, x: O.slice(0, i - a).reduce((t, q) => t + q[2], 0) + naHrane(N, K[i], Math.max(dl && !i ? -kr : 0, Math.min(dl && i === K.length - 1 ? 1 + kr : 1, fr))) /* posunuté miesto môže byť aj za koncom sledu, najviac o 450 m (src/stoj-ai.js), predĺži ho predlz() */ };
   }
   /** predĺži sled po koľaji, keď pred alebo za vlakom chýba kus */
   predlz(o, L) {
