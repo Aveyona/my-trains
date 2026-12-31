@@ -1,13 +1,12 @@
 <?php
 // Vyšetrovňa rušňovodičov v Pezinku na serveri: jediný majiteľ, denný zárobok, 60 dní bez hrania, predvolanie po 12 bodoch, otázky, povolenie, odmietnutie len raz, lehota 6 hodín, poplatky, pozvánky, správca. php tools/skusky/psychiatria.php
 function get_current_user_id() { return $GLOBALS['UID'] ?? 1; }
-function mytn_psy_vysledok( $u ) { return $GLOBALS['PSY'][ $u ] ?? null; } // psychotesty nahrádza skúška
 require __DIR__ . '/server-zaklad.php';
 $wpdb->query( 'CREATE UNIQUE INDEX p2 ON wp_mytn_pohyby (raz)' );
 $ms = fn() => (int) round( microtime( true ) * 1000 );
 $ma = fn( $u = 1 ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $P  = function ( $b, $u = 1 ) { usleep( 2000 ); $GLOBALS['UID'] = $u; $r = mytn_psych_rest( new WP_REST_Request( $b ) ); $GLOBALS['UID'] = 1; return is_wp_error( $r ) ? $r->m : $r; };
-$test = function ( $u, $ok, $b = 80, $za = 0 ) use ( $ms ) { usleep( 2000 ); $GLOBALS['PSY'][ $u ] = array( 'ok' => $ok, 'b' => $b, 't' => $ms() + $za ); usleep( 2000 ); };
+$test = function ( $u, $ok, $b = 80, $za = 0 ) use ( $ms ) { usleep( 2000 ); mytn_psy_uloz( $u, array( 'v' => array( 'ok' => $ok, 'b' => $b, 't' => $ms() + $za ), 'q' => null ) ); usleep( 2000 ); };
 $smie = fn( $u, $d = 'osobak' ) => ! is_wp_error( mytn_preukaz_chyba( $u, $d ) );
 $vina = function ( $u, $b = 9 ) use ( $ms ) { $s = array( 'b' => $b, 't' => $ms() - 100000, 'k' => 0, 's' => 0 ); update_user_meta( $u, 'mytn_tresty', wp_json_encode( $s ) ); return mytn_potrestaj( $u, 'auto', false, false, $ms() ); };
 foreach ( array( 1, 2, 3, 4, 5 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 5000000 WHERE user_id = $u" ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => $u, 'rezim' => 'online', 'cas' => $ms(), 'data' => '{}' ) ); }
@@ -24,7 +23,7 @@ $s = $P( $K ); over( 'kúpa', array( true, 2000000, 2400000 ), array( $s['p'][0]
 over( 'druhý hráč kúpiť nemôže a nič neplatí', array( true, 5000000, 1 ), array( str_contains( $P( $K, 2 ), 'už má majiteľa' ), $ma( 2 ), count( mytn_psych_prehlad() ) ) );
 $s = $P( array( 'akcia' => 'stav' ), 2 ); over( 'ostatní vidia majiteľa, nie jeho pracovňu', array( 1, false, false ), array( count( $s['p'][0]['v'] ), isset( $s['maj'] ), isset( $s['p'][0]['zar'] ) ) );
 // povinné vyšetrenie
-$vina( 2 ); $id = $P( array( 'akcia' => 'stav' ), 2 )['moje']['id']; $m = $ma( 2 ); $a = $ma(); $GLOBALS['PSY'][2] = array( 'ok' => true, 'b' => 90, 't' => $ms() - 60000 );
+$vina( 2 ); $id = $P( array( 'akcia' => 'stav' ), 2 )['moje']['id']; $m = $ma( 2 ); $a = $ma(); mytn_psy_uloz( 2, array( 'v' => array( 'ok' => true, 'b' => 90, 't' => $ms() - 60000 ), 'q' => null ) );
 over( 'starý test neplatí', 'test', $P( array( 'akcia' => 'stav' ), 2 )['moje']['stav'] );
 $test( 2, true ); $s = $P( array( 'akcia' => 'stav' ), 2 )['moje']; over( 'po teste 1 000 € majiteľovi', array( 'vyber', 1000, 1000 ), array( $s['stav'], $m - $ma( 2 ), $ma() - $a ) ); $P( array( 'akcia' => 'stav' ), 2 ); over( 'platí sa raz', 1000, $m - $ma( 2 ) );
 $c = $P( array( 'akcia' => 'stav' ) )['maj']['caka']; over( 'majiteľ ho vidí', array( 1, 'Hráč 2' ), array( count( $c ), $c[0]['meno'] ) );

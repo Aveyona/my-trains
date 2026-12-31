@@ -86,7 +86,7 @@ function mytn_ochrana_text() {
 		) ),
 		'hra'        => array( 'Hranie s účtom', array(
 			array(
-				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, preukaz, tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
+				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, preukaz, výsledok psychotestu (len body a čas, nič o zdraví), tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
 				'<b>Čas hrania:</b> za každý deň čas, prejdené metre a počet otvorení hry.',
 				'<b>Jazda online:</b> poloha tvojho vlaku alebo postavy v hre, činnosť a hlásené nehody. Tvoju skutočnú polohu hra nezisťuje.',
 				'<b>Čo vidia ostatní:</b> tvoje meno v hre, vlak, polohu na mape hry, miesto v rebríčku a pri niektorých budovách meno majiteľa. E-mail hráči nevidia.',
