@@ -124,6 +124,8 @@ PEVNE = {
     19303, 19293, 19275, 19301, 16636, 14592, 18059,
     # papiereň a tepláreň v Žiline
     11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429,
+    # sladovňa Trnava a koľaj, na ktorej vlak do Leopoldova mení smer
+    3934, 3935, 3937, 3938, 3939, 3930, 3803,
     # šrotovisko Bytča
     9350, 9351, 9352, 9353, 9354, 9355, 9356, 9360,
     # cementáreň Ladce: vlečka cez závod z oboch strán, koľaje pod nakladacími silami

@@ -42,6 +42,8 @@ nové autá v: Vrútky=Volkswagen Slovakia
 šrot v: Podbrezová=Železiarne Podbrezová; Haniska pri Košiciach=U. S. Steel; Krompachy=Kovohuty; Hronec=ZLH Plus
 cukrová repa v: Sereď=Slovenské cukrovary; Trenčianska Teplá=Považský cukor
 obilie n: Galanta=Poľnonákup Galanta; Dolný Štál=Agropodnik Trnava; Lehnice=Agropodnik Trnava; Trenčianske Bohuslavice=Agropodnik; Šenkvice=Poľnonákup Hont; Zemianska Olča=Gamex Trading; Dvory nad Žitavou=Gamex Trading; Gbelce=Gamex Trading; Hontianske Nemce=ADM Slovakia; Levice=ADM Slovakia; Sečovce=ADM Slovakia; Želiezovce=ACHP Levice; Ludanice=ACHP Levice; Lužianky=ACHP Levice; Jesenské=Gemernákup; Rimavská Sobota=Gemernákup; Tornaľa=Gemernákup; Kežmarok=Poľnonákup Tatry; Vranov nad Topľou=Poľnonákup Vranov; Trenčín-Zlatovce=Poľnonákup Trenčín; Leopoldov=obilné silo; Dunajská Streda=obilné silo; Hontianske Tesáre=obilné silo; Lastovce=obilné silo; Bánovce nad Ondavou=obilné silo; Prievidza nákladná stanica=obilné silo; Malacky=obilné silo
+slad n: Trnava=sladovňa
+slad v: Hurbanovo=pivovar
 obilie v: Okoličné=výrobňa krmív; Boleráz=Amylum Slovakia; Sládkovičovo=Mlyn Sládkovičovo; Šurany=Mlyn Šurany; Pohronský Ruskov=Mlyn Pohronský Ruskov; Bíňa=Mlyn Štúrovo; Michalovce=Sladovňa; Hurbanovo=Heineken, sladovňa; Ivanka pri Nitre=Heineken, sladovňa; Trnava=Trnavské sladovne; Krásna nad Hornádom=mlyn ABO Mill; Spišské Vlachy=Spišské kŕmne zmesi; Trenčín-Zlatovce=výrobňa krmív
 oceľové rúry n: Podbrezová=Železiarne Podbrezová
 oceľové profily n: Haniska pri Košiciach=U. S. Steel; Podbrezová=Železiarne Podbrezová
