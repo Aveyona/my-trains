@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OKRAJ } from './net.js';
 import { VR } from './upravy.js';
-import { Stavbar as Builder } from './build.js';
+import { Stavbar as Builder, TYCE, drobneNaKoniec } from './build.js';
 import { navestiPrudu } from './napatie.js';
 import { chodba, jeBana } from './bana.js';
 import { tvarNav, jeAutoblok, vyskaSvetla, upozornovadla, SVETLA, ZHAS } from './navest-tvar.js';
@@ -16,7 +16,7 @@ import { Cisla, cisloMat, znacka, vybava } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { uzka, uzkeKolaje } from './uzke.js';
 import { zasnez } from './rocne.js';
-import { trolej, stoziarTrate } from './trolej.js';
+import { trolej, stoziarTrate, obnovTvary } from './trolej.js';
 import { vchody } from './modely/stanice/stavebnica.js';
 import { PREDLOHY } from './modely/stanice/index.js';
 import { STAVBY } from './modely/stavby/index.js';
@@ -89,6 +89,11 @@ export class World {
     this.reset();
   }
 
+  /** Mobil = jednoduchšie tyče, stožiare a koľajnice. Stožiare sa vymenia hneď, postavené štvorce sa po jednom prestavajú; pri záchrane pomalej hry (docasne) nie, tam by to len pridalo prácu */
+  stupen(mobil, docasne) {
+    if (TYCE.hrube === mobil) return; TYCE.hrube = mobil; const daj = (g, n) => { g.dispose(); for (const k in n.attributes) g.setAttribute(k, n.attributes[k]); };
+    daj(this.mastG, this.mast()); daj(this.mastG2, this.mast(2)); daj(this.mastM[0], this.mast(1, true)); daj(this.mastM[1], this.mast(2, true)); obnovTvary(daj); if (!docasne) for (const g of this.loaded.values()) g.userData.znova = 1;
+  }
   /** stožiar 3,15 m vpravo od osi (v -x smere je koľaj) s výložníkom k troleji */
   mast(sys = 1, most = false) { return stoziarTrate(sys, most); }
 
@@ -268,7 +273,7 @@ export class World {
     if (RN.length) yield* voP('kolaje', function* () {
       add(this.sweep(RN, [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]], ox, oz, true), this.m.ballast, false);
       yield; const R = 0.7535, top = [], side = [];
-      for (const s of [-R, R]) { top.push([s - 0.036, 0, s + 0.036, 0]); side.push([s - 0.036, -0.045, s - 0.036, 0], [s - 0.012, -0.15, s - 0.012, -0.045], [s - 0.072, -0.17, s - 0.012, -0.145], [s + 0.036, 0, s + 0.036, -0.045], [s + 0.012, -0.045, s + 0.012, -0.15], [s + 0.012, -0.145, s + 0.072, -0.17]); }
+      for (const s of [-R, R]) { top.push([s - 0.036, 0, s + 0.036, 0]); if (TYCE.hrube) side.push([s - 0.036, -0.17, s - 0.036, 0], [s + 0.036, 0, s + 0.036, -0.17]); /* Mobil: koľajnica bez profilu */ else side.push([s - 0.036, -0.045, s - 0.036, 0], [s - 0.012, -0.15, s - 0.012, -0.045], [s - 0.072, -0.17, s - 0.012, -0.145], [s + 0.036, 0, s + 0.036, -0.045], [s + 0.012, -0.045, s + 0.012, -0.15], [s + 0.012, -0.145, s + 0.072, -0.17]); }
       add(this.sweep(RN, top, ox, oz), this.m.top, false); yield; add(this.sweep(RN, side, ox, oz), this.m.side, false);
       // podvaly
       const S = [], q = new THREE.Quaternion(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
@@ -298,7 +303,7 @@ export class World {
     G.userData.lamps = [];
     for (const q of Object.values(sada)) yield* voP(q.v, function* () {
       if (q.LA.length) G.add(lampy(q.LA.map((q) => [q[0], q[1], q[2], q[4] || [0, 0, 0, 0].fill(q[3] - 0.14)])));
-      yield; if (!q.T.empty) add(q.T.build(), cisloMat(), false); yield; if (!q.b.empty) add(q.b.build(), this.m.stat, true); yield; if (!q.glow.empty) add(q.glow.build(), this.m.glow, false, false);
+      yield; if (!q.T.empty) add(q.T.build(), cisloMat(), false); yield; if (!q.b.empty) { const g = q.b.build(); if (TYCE.hrube) { yield; drobneNaKoniec(g); } add(g, this.m.stat, true); } yield; if (!q.glow.empty) add(q.glow.build(), this.m.glow, false, false);
       if (!q.glowN.empty) { const o = add(q.glowN.build(), this.m.glow, false, false); o.visible = this.night > 0.4; G.userData.lamps.push(o); }
     });
     this.ED = null;

@@ -3,6 +3,8 @@ import * as THREE from 'three';
 
 const _c = new THREE.Color(), _m = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _q = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), HORE = new THREE.Vector3(0, 1, 0), JEDNA = new THREE.Vector3(1, 1, 1);
 let KVADER = null; const VALCE = new Map(); // jednotkové tvary, z ktorých sa skladajú všetky kvádre a tyče
+/** Grafika Mobil: tenké tyče stavieb (zábradlia, stožiare, stĺpiky) majú tri alebo štyri steny a tenké nemajú konce, ktoré na telefóne nevidno. Mení to world.stupen, vozidiel sa netýka. */
+export const TYCE = { hrube: false };
 const sablona = (g) => { const q = g.toNonIndexed(); return { p: Float64Array.from(q.attributes.position.array), n: Float64Array.from(q.attributes.normal.array) }; };
 /** Stráž blikania. Dve rôzne farebné plochy v tej istej rovine sa v obraze bijú (blikajú). Každá skladačka si preto pamätá rovné steny kvádrov, obdĺžnikov a konce zvislých tyčí
  *  a novú stenu, ktorá by padla na inú, posunie o 2 až 5 mm: menšia ide pred väčšiu. Zblízka to nevidno. Používajú ju stavby a drobnosti (`import { Stavbar as Builder }`),
@@ -73,7 +75,9 @@ export class Builder {
       const q = r * 0.75, hr = Math.abs(a[1] - b[1]), s = b[1] > a[1] ? 1 : -1, A = this.stena.pridaj(0, 1, -s, a[1], a[2] - q, a[2] + q, a[0] - q, a[0] + q, col, hr), B = this.stena.pridaj(0, 1, s, b[1], a[2] - q, a[2] + q, a[0] - q, a[0] + q, col, hr);
       if (A !== a[1]) a = [a[0], A, a[2]]; if (B !== b[1]) b = [b[0], B, b[2]];
     }
-    _a.set(a[0], a[1], a[2]); _b.set(b[0], b[1], b[2]); _d.copy(_b).sub(_a); const l = _d.length(); let T = VALCE.get(seg); if (!T) VALCE.set(seg, T = sablona(new THREE.CylinderGeometry(1, 1, 1, seg)));
+    _a.set(a[0], a[1], a[2]); _b.set(b[0], b[1], b[2]); _d.copy(_b).sub(_a); const l = _d.length(); let duta = false;
+    if (TYCE.hrube && this.stena) { const s = r < 0.04 ? 3 : r < 0.12 ? 4 : r < 0.4 ? 6 : 10; duta = r < 0.12 && l > r * 2.5; if (s < seg) { seg = s; if (s < 5) r *= s < 4 ? 1.22 : 1.1; } }
+    const kl = duta ? -seg : seg; let T = VALCE.get(kl); if (!T) VALCE.set(kl, T = sablona(new THREE.CylinderGeometry(1, 1, 1, seg, 1, duta)));
     _m.compose(_a.add(_b).multiplyScalar(0.5), _q.setFromUnitVectors(HORE, _d.normalize()), JEDNA); return this.tvar(T, r, l, r, col);
   }
   /** pridá hotovú šablónu s rozmermi sx, sy, sz, posunutú maticou _m; kvádrov a tyčí sú v stanici desaťtisíce, preto bez medzikrokov */
@@ -90,6 +94,18 @@ export class Builder {
     if (this.stena) this.stena.m.clear();
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g;
   }
+}
+/** Drobné trojuholníky (tenké tyče, hrany a malé diely) presunie na koniec siete a do userData.hl zapíše, koľko bodov má zvyšok. Z diaľky sa potom kreslí len ten: menej ako 12 cm na telefóne od 90 m nevidno. */
+export function drobneNaKoniec(g) {
+  const P = g.attributes.position.array, n = P.length / 9, D = new Uint8Array(n); let k = 0;
+  for (let t = 0, i = 0; t < n; t++, i += 9) {
+    const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], cx = bx - ax, cy = by - ay, cz = bz - az;
+    const l = Math.sqrt(Math.max(ax * ax + ay * ay + az * az, bx * bx + by * by + bz * bz, cx * cx + cy * cy + cz * cz)), w = Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) / (l || 1); // l = najdlhšia strana, w = šírka
+    if (w < 0.06 || (w < 0.12 && l < 1.5)) D[t] = 1; else k++;
+  }
+  g.userData.hl = k * 3; if (!k || k === n) return g;
+  for (const a of Object.values(g.attributes)) { const A = a.array, s = a.itemSize * 3, B = new A.constructor(A.length); let i = 0, j = k * s; for (let t = 0; t < n; t++) { const o = t * s; if (D[t]) { for (let q = 0; q < s; q++) B[j++] = A[o + q]; } else for (let q = 0; q < s; q++) B[i++] = A[o + q]; } a.array = B; }
+  return g;
 }
 /** skladačka stavieb: to isté, len sa v nej nebijú plochy v tej istej rovine */
 export class Stavbar extends Builder { constructor() { super(); this.stena = new Steny(); } }

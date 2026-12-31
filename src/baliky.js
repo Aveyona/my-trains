@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import { kluc } from './zlej.js';
 import { nehotove } from './lenive.js';
 import { PN } from './prud.js';
+import { TYCE } from './build.js';
 import { Spolu } from './spolu.js';
 
-const REZ = 90, BLOK = 1600; // rezerva proti prepínaniu budov s tieňmi a bez nich (hranica je land.tienD); strana bloku stromov
+const DROB = 90, REZ = 90, BLOK = 1600; // rezerva proti prepínaniu budov s tieňmi a bez nich (hranica je land.tienD); strana bloku stromov
 const M4 = new THREE.Matrix4(), S0 = new THREE.Sphere();
 
 /** Ktorý úsek zásobníka sa má poslať na kartu. Prehliadač na Windows pri každom poslaní pracuje s celým zásobníkom, preto sa pri viacerých zmenách pošle jeden spoločný úsek. */
@@ -41,8 +42,8 @@ class Zasobnik {
   vyber(fr, cam, R) {
     const m = this.mesh, o = [], e = cam.matrixWorld.elements, dos = R && R.dosah || 1e9; this.cam = cam;
     for (const k of this.K) { if (!k.vid) continue; S0.center.set(k.x, k.y, k.zz); S0.radius = k.r; if (dos < 1e9 && Math.hypot(k.x - e[12], k.zz - e[14]) > dos + 140) continue; if (fr.intersectsSphere(S0)) o.push(k); }
-    const ix = this.i, od = ix ? (a) => a.j : (a) => a.z, kol = ix ? (a) => a.ni : (a) => a.nv; o.sort((a, b) => od(a) - od(b)); if (m._multiDrawStarts.length < o.length) { m._multiDrawStarts = new Int32Array(o.length * 2); m._multiDrawCounts = new Int32Array(o.length * 2); }
-    let n = 0, kon = -1; const A = m._multiDrawStarts, B = m._multiDrawCounts, b = ix ? 4 : 1; for (const k of o) { const z = od(k), c = kol(k); if (z === kon) B[n - 1] += c; else { A[n] = z * b; B[n++] = c; } kon = z + c; } m._multiDrawCount = n; return n > 0;
+    const ix = this.i, od = ix ? (a) => a.j : (a) => a.z, kol = ix ? (a) => a.ni : (a) => (a.hl !== undefined && TYCE.hrube && Math.hypot(a.x - e[12], a.zz - e[14]) - a.r > DROB ? a.hl : a.nv); /* Mobil: z diaľky bez drobností */ o.sort((a, b) => od(a) - od(b)); if (m._multiDrawStarts.length < o.length) { m._multiDrawStarts = new Int32Array(o.length * 2); m._multiDrawCounts = new Int32Array(o.length * 2); }
+    let n = 0, kon = -1; const A = m._multiDrawStarts, B = m._multiDrawCounts, b = ix ? 4 : 1; for (const k of o) { const z = od(k), c = kol(k); if (!c) continue; if (z === kon) B[n - 1] += c; else { A[n] = z * b; B[n++] = c; } kon = z + c; } m._multiDrawCount = n; return n > 0;
   }
   zahod() { this.scene.remove(this.mesh); this.g.dispose(); this.K.clear(); }
 }
@@ -193,7 +194,7 @@ export class BalikTrate {
     const C = o.isLineSegments, sv = !!(o.material && o.material.userData && o.material.userData.spaj); if (!(o.isMesh || C || (sv && o.isPoints)) || o.children.length || Array.isArray(o.material) || (o.material.transparent && !C && !sv) || o.material.isShaderMaterial || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return null; const e0 = kluc(o); if (!e0) return null; const e = e0 + (o.castShadow ? 'T' : '') + (noc ? 'N' : ''), w = o.matrixWorld.elements;
     if (o.isInstancedMesh) { if (!o.count) return null; const S = 1600, X = Math.floor(w[12] / S) * S, Z = Math.floor(w[14] / S) * S, k = X + ',' + Z + e; let h = this.H.get(k); if (!h) this.H.set(k, h = new Hromada(this.scene, o, X, Z, S)); return h.pridaj(o); }
     const g = o.geometry, i = g.index ? 'i' : ''; let q = this.B.get(e + i); if (!q) { this.B.set(e + i, q = new Balik(this.scene, o.material, Object.keys(g.attributes).map((k) => [k, g.attributes[k].itemSize, g.attributes[k].array.constructor, g.attributes[k].normalized]), o.material === this.w.m.stat ? 250000 : sv ? 6000 : 60000, i ? (sv ? 9000 : 120000) : 0, o.receiveShadow, o.castShadow, o.isPoints ? 2 : C)); q.noc = noc; q.skryty = noc && !this.jeNoc; q.por = o.renderOrder; }
-    if (!g.boundingSphere) g.computeBoundingSphere(); const u = {}; for (const k in g.attributes) u[k] = g.attributes[k].array; return q.pridaj(u, g.attributes.position.count, g.index && g.index.array, w[12], w[13], w[14], g.boundingSphere);
+    if (!g.boundingSphere) g.computeBoundingSphere(); const u = {}; for (const k in g.attributes) u[k] = g.attributes[k].array; const K = q.pridaj(u, g.attributes.position.count, g.index && g.index.array, w[12], w[13], w[14], g.boundingSphere); if (K && !g.index) K.hl = g.userData.hl; return K;
   }
   von(k) { if (k.b) k.b.uber(k); else k.l.uber(k); }
   pridaj(g) {
