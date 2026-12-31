@@ -130,9 +130,10 @@ export class Jazda {
   vAute(x, z, y, r = 0) { for (const c of this.B) { if (Math.abs(c.y - y) > 2.2) continue; const dx = x - c.x, dz = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a); if (Math.abs(dx * s + dz * k) < this.s.pred(c.k) + r && Math.abs(dx * k - dz * s) < 0.92 + r) return c; } return null; }
   /** čo bráni autu stáť na tomto mieste; '' = nič */
   brani(x, z, a, sg) {
-    const { land, net, ces } = this.h, T = this.T, s = -Math.sin(a), k = -Math.cos(a), L = this.s.pred(T.k), most = land.mosty.auto({ x, z, tx: s, tz: k }, x, z) !== null;
+    const { land, net, ces } = this.h, T = this.T, s = -Math.sin(a), k = -Math.cos(a), L = this.s.pred(T.k), Y = T.y + 0.4, most = land.mosty.kolo(x, z, Y, s, k, this.mk);
     for (const [e, f] of [[L * sg, 0], [L * sg, 0.8], [L * sg, -0.8], [0, 0.85], [0, -0.85]]) {
-      const X = x + s * e - k * f, Z = z + k * e + s * f; if (this.vAute(X, Z, T.y)) return 'auto'; if (land.vDome(X, Z, 0.1)) return 'dom'; if (this.N.some((p) => ces.naPerone(p, X, Z, 0.1))) return 'peron'; if (most) continue;
+      const X = x + s * e - k * f, Z = z + k * e + s * f; if (this.vAute(X, Z, T.y)) return 'auto'; if (most) { if (land.mosty.kolo(X, Z, Y, s, k, this.mk)) continue; const m = land.at(X, Z); if (!m || m[0] > T.y - 1.2) continue; return 'zabradlie'; } /* na moste neprekáža nič, čo je pod ním (domy, nástupištia, voda), auto drží zábradlie */
+      const M = land.mosty.kolo(X, Z, T.y + 0.8, s, k); if (M && M.y > T.y + 0.7 + Math.abs(e) * 0.2) return 'svah'; /* zboku pod nízky koniec mosta auto nevojde */ if (land.vDome(X, Z, 0.1)) return 'dom'; if (this.N.some((p) => ces.naPerone(p, X, Z, 0.1))) return 'peron';
       const m = land.at(X, Z); if (m && m[2] > 140 && !(this.nc && this.nc.D < 7)) return 'voda'; /* potôčik popri ceste auto nezastaví, inak by v ňom uviazlo */ const y = this.s.zem(X, Z, T.y, s, k); if (y !== null && y - T.y > 1.5 + Math.abs(e) * 0.25) return 'svah'; if (net.near(X, Z, 3) < 1.9 && !(this.nc && this.nc.na)) { const r = net.yNear(X, Z, 4); if (r !== null && Math.abs(r - T.y) < 3 && !this.GR.some((g) => this.s.naPriecesti(g, X, Z, 8))) return 'kolaj'; }
     } return '';
   }
@@ -146,7 +147,7 @@ export class Jazda {
     if (f > 0) a += v < -0.2 ? 7.5 : 4.2 * f * Math.max(0, 1 - (v / vm) ** 2); else if (f < 0) a += v > 0.3 ? 7.5 * f : v > -6 ? 2.6 * f : 0; if (Math.abs(v) > vm) a -= Math.sign(v) * 5; if (Math.abs(v) > 0.4 || f) a -= Math.sin(T.p) * 5; T.brz = f < 0 && v > 0.3; let n = v + a * dt; if (v * n < 0 && !(f > 0 && v < 0) && !(f < 0 && v > 0)) n = 0; if (v > 0.3 && f < 0 && n < 0) n = 0; T.v = n;
     const kr = this.riad * Math.min(0.2, 6.5 / Math.max(1, T.v * T.v)), d = T.v * dt, m = Math.max(1, Math.ceil(Math.abs(d) / 0.4)), sg = T.v < 0 ? -1 : 1, L = this.s.pred(T.k) * sg;
     for (let i = 0; i < m && d; i++) {
-      const e = d / m, A = T.a - kr * e, x = T.x - Math.sin(A) * e, z = T.z - Math.cos(A) * e, X0 = T.x - Math.sin(T.a) * L, Z0 = T.z - Math.cos(T.a) * L, X1 = x - Math.sin(A) * L, Z1 = z - Math.cos(A) * L; let b = this.zavora(X0, Z0, X1, Z1) ? 'zavora' : this.s.cezPlot(this.Pl, X0, Z0, X1, Z1) ? 'plot' : this.brani(x, z, A, sg);
+      const e = d / m, A = T.a - kr * e, x = T.x - Math.sin(A) * e, z = T.z - Math.cos(A) * e, X0 = T.x - Math.sin(T.a) * L, Z0 = T.z - Math.cos(T.a) * L, X1 = x - Math.sin(A) * L, Z1 = z - Math.cos(A) * L; let b = this.zavora(X0, Z0, X1, Z1) ? 'zavora' : !this.mk && this.s.cezPlot(this.Pl, X0, Z0, X1, Z1) ? 'plot' : this.brani(x, z, A, sg);
       if (b && b !== 'zavora' && b !== 'plot' && this.brani(T.x, T.z, T.a, sg)) { b = ''; T.v = stred(T.v, -2, 2); } // už v prekážke stojí: pomaly sa z nej dostane
       if (b) { const h = Math.abs(T.v); T.v = h > 2.5 ? -T.v * 0.18 : 0; if (h > 2.5 && b !== 'zavora') this.narazy++; if (h > 1.2) snd.hit(Math.min(1, 0.2 + h / 16), 60); if (b === 'zavora') this.povedz(b, 'Závory sú dole, počkaj, kým prejde vlak.'); else if (b === 'kolaj') this.povedz(b, 'Cez koľaje sa dá prejsť len na priecestí.'); else if (b === 'voda') this.povedz(b, 'Ďalej je voda.'); break; }
       T.x = x; T.z = z; T.a = A; T.ro += e; this.km += Math.abs(e); }
@@ -197,7 +198,7 @@ export class Jazda {
     if ((this.tM += dt) > 0.18) { this.tM = 0; this.vpred(); this.panel(); }
   }
   naZem(dt) {
-    const T = this.T, B = this.s.DRUHY[T.k].l * 0.31, s = -Math.sin(T.a), k = -Math.cos(T.a), h = (a, b) => this.s.zem(T.x + s * a - k * b, T.z + k * a + s * b, T.y + 0.4, s, k) ?? T.y, A = h(B, -0.78), D = h(B, 0.78), E = h(-B, -0.78), F = h(-B, 0.78), j = this.zac ? 1 : 1 - Math.exp(-dt * 16); this.zac = 0; const Y = (A + D + E + F) / 4; T.y += (Y - T.y) * (Math.abs(Y - T.y) > 3 ? 1 : j); T.p += (stred(Math.atan2((A + D - E - F) / 2, 2 * B), -0.4, 0.4) - T.p) * j; T.r += (stred(Math.atan2((D + F - A - E) / 2, 1.56), -0.35, 0.35) - T.r) * j;
+    const T = this.T, B = this.s.DRUHY[T.k].l * 0.31, s = -Math.sin(T.a), k = -Math.cos(T.a), mk = this.mk || null; let na = null; const h = (a, b) => { const y = this.s.zem(T.x + s * a - k * b, T.z + k * a + s * b, this.zac && T.y > 5e3 ? 1e9 : T.y + 0.4, s, k, mk) ?? T.y; na = this.s.most || na; return y; }, A = h(B, -0.78), D = h(B, 0.78), E = h(-B, -0.78), F = h(-B, 0.78), j = this.zac ? 1 : 1 - Math.exp(-dt * 16); this.zac = 0; this.mk = na; /* most, na ktorom auto stojí */ const Y = (A + D + E + F) / 4; T.y += (Y - T.y) * (Math.abs(Y - T.y) > 3 ? 1 : j); T.p += (stred(Math.atan2((A + D - E - F) / 2, 2 * B), -0.4, 0.4) - T.p) * j; T.r += (stred(Math.atan2((D + F - A - E) / 2, 1.56), -0.35, 0.35) - T.r) * j;
   }
   /** kadiaľ pôjde: mapa vpredu sa sťahuje vopred */
   vpred() {

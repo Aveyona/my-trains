@@ -18,7 +18,7 @@ $q = $zoz( 1, 'hzvo1' ); over( 'zamknutá ukáže podiel a cenu', array( false, 
 $wpdb->query( 'INSERT INTO ' . mytn_pod_tab() . " (st, c, user_id, plat) VALUES ('" . MYTN_PANCIER_ST . "', 1, 1, 1)" );
 over( 'podiel otvorí prvých päť', array( 'hzvo1', 'hzvo2', 'hzvo3', 'hzvo4', 'hzvo5' ), $pon( 1 ) );
 over( 'cudzí podiel nestačí', array(), $pon( 2 ) );
-$q = $zoz( 1, 'hzvo6' ); over( 'pri šiestej je vopred napísané, že treba druhého hráča', true, ! $q['ok'] && str_contains( $q['pod'], 'pozvi ho ako vozmajstra' ) );
+$q = $zoz( 1, 'hzvo6' ); over( 'pri šiestej je vopred napísané, že treba druhého hráča', true, ! $q['ok'] && str_contains( $q['pod'], 'pozvi ho do misie' ) );
 over( 'piata je označená pre dvoch', array( 2, true ), array( $zoz( 1, 'hzvo5' )['hraci'], str_contains( $zoz( 1, 'hzvo5' )['t'], 'šiesta neotvorí' ) ) );
 $prijmi = function ( $id ) use ( $z ) { $GLOBALS['UID'] = 1; $m = $z['hlavne'][ $id ]; $r = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $m['druh'], 'zac' => mytn_stanica_index( $m['zac'] ), 'ciel' => mytn_stanica_index( $m['ciel'] ), 'co' => $m['co'], 'vlastna' => $id, 'plan' => time() * 1000 + 9e6 ) ); return is_wp_error( $r ) ? $r->get_error_message() : $r['id']; };
 over( 'šiestu server pred piatimi odmietne', true, str_contains( (string) $prijmi( 'hzvo6' ), 'prvých päť' ) );

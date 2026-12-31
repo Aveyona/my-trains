@@ -77,6 +77,7 @@ function mytn_hrac_cfg() {
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'zamknute' => mytn_zamknute( get_current_user_id() ),
 		'autazam'  => function_exists( 'mytn_autozam' ) ? mytn_autozam( get_current_user_id() ) : array(),
+		'chodec'   => function_exists( 'mytn_chodec' ) ? mytn_chodec( get_current_user_id(), (int) round( microtime( true ) * 1000 ) ) : null,
 		'pokuta'   => mytn_rv_nast()['ceur'], // jazda bez lístka, includes/cestujuci.php
 		'zmena'    => mytn_zmena_stav( get_current_user_id() ),
 		'zmenaPr'  => mytn_zmena_pr(),
@@ -194,7 +195,7 @@ function mytn_poloha_clean( $d ) {
 		'brz'  => (int) $n( 'brz', 0, 1, 0 ), // vlak brzdí
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
-		'kot'  => is_array( $d['kot'] ?? null ) && 4 === count( $d['kot'] ) ? array_map( fn( $x ) => max( 0, min( 200, (int) $x ) ), array_values( $d['kot'] ) ) : 0, // kotol elektrárne pre kuriča: tlak v desatinách baru, oheň a drevo v stotinách, číslo misie
+		'kot'  => is_array( $d['kot'] ?? null ) && 4 === count( $d['kot'] ) ? array_map( fn( $x ) => max( 0, min( 200, (int) $x ) ), array_values( $d['kot'] ) ) : 0, // agregát elektrárne pre druhého hráča: nádržka v stotinách, teplota motora, sud v stotinách, číslo misie
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
 		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
@@ -384,6 +385,9 @@ function mytn_sync( WP_REST_Request $q ) {
 	$vz = function_exists( 'mytn_vezie_zapis' ); // počas nahrávania novej verzie môže súbor ešte chýbať
 	if ( $vz ) {
 		mytn_vezie_zapis( $uid, $data ? null : ( $in['vez'] ?? null ), $now );
+	}
+	if ( isset( $in['kde'] ) && function_exists( 'mytn_chodec_zapis' ) ) {
+		mytn_chodec_zapis( $uid, $in['kde'], $now );
 	}
 	$au = function_exists( 'mytn_auto_zapis' );
 	if ( $au ) {

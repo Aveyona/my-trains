@@ -107,7 +107,7 @@ export class PriKolaji {
       const a = this.land.zem(x - p.tx, z - p.tz), b = this.land.zem(x + p.tx, z + p.tz), sk = a === null || b === null ? 0 : (b - a) / 2; if (Math.abs(sk) > 0.12) continue; daj(d, x, y, z, Math.atan2(p.tx, p.tz), 1, 1, sk, nah(h0, s, 4)); yield;
     }
     // burina v trsoch, hustejšia pri kraji trávy, a kamene pri lôžku
-    const n = Math.round((s1 - s0) * 11), par = (x, z) => 0.5 + 0.28 * Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) + 0.28 * Math.sin(z * 0.17 + Math.cos(x * 0.07) * 2.4);
+    const n = Math.round((s1 - s0) * 11 * (this.podiel ?? 1)), par = (x, z) => 0.5 + 0.28 * Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) + 0.28 * Math.sin(z * 0.17 + Math.cos(x * 0.07) * 2.4);
     for (let j = 0; j < n; j++) {
       const s = s0 + nah(h0, j, 11) * (s1 - s0), sd = nah(h0, j, 12) < 0.5 ? 1 : -1, kam = j % 12 === 0, u = nah(h0, j, 13), of = kam ? 3.05 + u * u * 1.6 : 3.0 + u * 5; if (!(j & 7)) yield; if (zle(s)) continue; net.at(e, s, p); const x = p.x - p.tz * of * sd, z = p.z + p.tx * of * sd, hu = par(x, z); if (!kam && nah(h0, j, 14) > 0.12 + hu * 0.9) continue;
       const y = this.volne(x, z, 2.95); if (y === undefined) return null; if (y === null) continue; const q = nah(h0, j, 15), a = nah(h0, j, 16) * 6.283, o = nah(h0, j, 17), m = 0.7 + nah(h0, j, 18) * 0.8;

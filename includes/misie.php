@@ -400,6 +400,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( in_array( $a, array( 'spolpozvi', 'spolpozvanka', 'spolano', 'spolnie', 'spolodchod', 'spolkoniec' ), true ) ) {
 		return mytn_spol_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_pomoc_rest' ) && in_array( $a, array( 'pomstoj', 'pomhot', 'pomkon', 'pomlis' ), true ) ) {
+		return mytn_pomoc_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
@@ -433,7 +436,10 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_vezie_rest' ) && in_array( $a, array( 'vezpozvi', 'vezodp', 'vezrec' ), true ) ) {
 		return mytn_vezie_rest( $uid, $in, $now );
 	}
-	if ( function_exists( 'mytn_cestujuci_rest' ) && in_array( $a, array( 'cespokuta', 'ceskontrola' ), true ) ) {
+	if ( 'chodec' === $a && function_exists( 'mytn_chodec_rest' ) ) {
+		return mytn_chodec_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_cestujuci_rest' ) && in_array( $a, array( 'cespokuta', 'ceskontrola', 'cesvyhod' ), true ) ) {
 		return mytn_cestujuci_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_stali_rest' ) && in_array( $a, array( 'stalinfo', 'stalkrok' ), true ) ) {
@@ -505,6 +511,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		$pkm = $pl ? max( 1, (int) round( $pl['plat'] / 1000 ) ) : $km; // platené km, ten istý úsek len raz
 		$eur = 80 + $pkm * $p[0];
 		$xp  = 40 + $pkm * $p[1];
+		mytn_spol_nastav( $uid, $now, mytn_spol_rola_misie( ! empty( $in['vlastna'] ) ? (string) $in['vlastna'] : '', $druh ) ); // prácu druhého hráča určí misia
 		if ( ! empty( $in['vlastna'] ) ) {
 			$vl = mytn_hlavna_over( $uid, (string) $in['vlastna'], $druh, $z, $c, $km, max( 0, (int) ( $in['va'] ?? 0 ) ) );
 			if ( is_wp_error( $vl ) ) {
