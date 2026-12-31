@@ -146,7 +146,7 @@ function mytn_nakupy_dopln() {
 		}
 	} while ( count( $L ) === 1000 );
 	$ist = max( $ist, (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(id) FROM $P WHERE id > %d AND cas < %d", $ist, ( $teraz - MYTN_NAK_PRESAH ) * 1000 ) ) );
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mytn_obch_tab() . " WHERE stav = 'hotova' AND druh <> 'eur' AND koniec >= %d", $s['o'] ) ) as $r ) {
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mytn_obch_tab() . " WHERE stav = 'hotova' AND druh <> 'eur' AND plati > 0 AND dostane > 0 AND koniec >= %d", $s['o'] ) ) as $r ) {
 		$x = 'vozidlo' === $r->druh ? '' : (string) $r->vec; // číslo vozidla nie je jeho typ
 		mytn_nak_vloz( array( 'cas' => (int) $r->koniec, 'co' => 'obchod', 'druh' => $r->druh, 'vec' => $x, 'nazov' => '' === $x ? $r->popis : mytn_nak_nazov( $r->druh, $x, $r->popis ), 'ks' => (int) $r->ks, 'eur' => (int) $r->cena, 'uid' => (int) $r->plati, 'od' => (int) $r->dostane, 'raz' => 'o' . $r->id ) );
 	}

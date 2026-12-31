@@ -143,6 +143,8 @@ require_once MYTN_DIR . 'includes/hermes-chat.php'; // výpravca v chate, miestn
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/editor-misie.php';
 require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hráčov
+require_once MYTN_DIR . 'includes/ucet-zmaz.php'; // zrušenie účtu zmaže všetky záznamy hráča
+require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a cookies
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
@@ -150,6 +152,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-tabulky.php'; // chýbajúce stĺpce v databáze, len číta
 	require_once MYTN_DIR . 'includes/admin-teraz.php';
 	require_once MYTN_DIR . 'includes/admin-oznamy.php';
+	require_once MYTN_DIR . 'includes/admin-ochrana.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
 	require_once MYTN_DIR . 'includes/admin-navstevnost.php';
 	require_once MYTN_DIR . 'includes/admin-chyby.php';
