@@ -29,7 +29,7 @@ export class HracDomino {
   /** hráč nastúpil: vidí svoju postavu a dozvie sa, ako sa ovláda */
   zacni() {
     const { S, look, app, touch, klaves, toast } = this.dom.h; this.zap = 1; this.kde = 'sed'; this.nes = 0; this.praca = null; this.key = ''; S.view = 1; app.dataset.view = 1; look.yaw = 0.55; look.pitch = -0.2; this.dk = this.dl;
-    toast(`Si <b>kurič Domino</b> a ovládaš vlastnú postavu. ${touch ? 'Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš a prácu urobíš tlačidlom v paneli.' : `<b>W A S D</b> chodíš, myšou sa rozhliadaš, <b>${klaves()}</b> urobíš prácu.`} Žltá šípka ukazuje, kam ísť.`); this.dom.h.zmena();
+    toast(`Si <b>strojník Domino</b> a ovládaš vlastnú postavu. ${touch ? 'Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš a prácu urobíš tlačidlom v paneli.' : `<b>W A S D</b> chodíš, myšou sa rozhliadaš, <b>${klaves()}</b> urobíš prácu.`} Žltá šípka ukazuje, kam ísť.`); this.dom.h.zmena();
   }
   skonci() { if (!this.zap) return; this.zap = 0; this.pohlad = 0; this.dom.h.app.classList.remove('mt-postava'); this.praca = null; this.akcia = null; if (this.S3) this.S3.visible = false; this.dom.h.S.hr = null; this.dom.h.zmena(); }
 
@@ -46,7 +46,7 @@ export class HracDomino {
   /** miesto ďalšieho kroku úlohy key: { x, z vo vlaku, dnu, poza, t, a, zdvih = najprv treba vziať náklad } */
   ciel(key, n) {
     const { dom } = this; if (!key) return this.kuri ? { x: -0.27, z: -1.05, dnu: 1, poza: 'praca', t: 1, a: 0 } : null; const Q = dom.krokUlohy(key, n), q = Q[Q.length > 1 && this.nes ? 1 : 0]; if (typeof q[0] === 'string') { const m = dom.vnutro(q[0]); return { x: m[0], z: m[1], dnu: 1, poza: 'praca', t: 1.1, a: m[2] }; }
-    const s = dom.sm || 1, x = q[0] * s, z = q[1], bx = q[4] ? 0 : Math.abs(x) > 1.4 && Math.abs(z) < 2 ? 0 : x > 0 || s > 0 ? x - s : x + 1; return { x, z, dnu: 0, poza: q[2], t: Math.min(1.4, q[3]), a: Math.atan2(x - bx, 0), zdvih: Q.length > 1 && !this.nes, naSchod: Q.length > 1 && !!this.nes };
+    const s = dom.sm || 1, x = q[0] * s, z = q[1], bx = q[4] ? 0 : Math.abs(x) > 1.4 && Math.abs(z) < 2 ? 0 : x > 0 || s > 0 ? x - s : x + 1; return { x, z, dnu: 0, poza: q[2], t: Math.min(1.4, q[3]), a: q[5] ?? Math.atan2(x - bx, 0), zdvih: Q.length > 1 && !this.nes, naSchod: Q.length > 1 && !!this.nes };
   }
   /** vzdialenosť a smer k miestu; tu = dá sa pracovať */
   kam(c) {

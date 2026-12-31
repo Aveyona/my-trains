@@ -1,6 +1,6 @@
 #!/bin/bash
 # naweb.sh VERZIA PREDOSLY_COMMIT "text commitu" ; env HC = commit pomocníka na zlúčenie, POM = python skript, ktorý upraví pomocníka
-V=$1; P=$2; TXT=$3; D=C:/Users/johns/AppData/Local/Temp/claude/s/734819450913/scratchpad/nastroje; MT=/f/_Webs/Hedlajner/my-trains; PY="$D/venv/Scripts/python.exe"; N=$(echo $V | sed -E 's/^0\.([0-9]+)\..*/0\1/')
+V=$1; P=$2; TXT=$3; D=${NASTROJE:-$(cygpath -m "$(cd "$(dirname "$0")" && pwd)")}; MT=/f/_Webs/Hedlajner/my-trains; PY="$D/venv/Scripts/python.exe"; N=$(echo $V | sed -E 's/^0\.([0-9]+)\..*/0\1/')
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false PYTHONUTF8=1 NODE_PATH="$D/node_modules" CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe"
 cd /f/_Webs/Hedlajner/hedlajner-my || exit 1
 G=$(git -C $MT diff --name-only --diff-filter=d $P HEAD | grep -E '^(assets|data|includes)/|^my-trains\.php$' | grep -vE "${VYNECH:-^$}"); echo "zmazané: $(git -C $MT diff --name-only --diff-filter=D $P HEAD | tr '\n' ' ')"

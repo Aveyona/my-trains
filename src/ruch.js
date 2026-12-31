@@ -4,6 +4,7 @@ import { BrzdyZvuk } from './brzdy-zvuk.js';
 import { kupa } from './kupa-zvuk.js';
 import { Ozvena } from './ozvena.js';
 import { StanicaZvuky } from './stanica-zvuky.js';
+import { StanicaLudia, noc } from './stanica-ludia.js';
 import { NocneZvuky } from './nocne-zvuky.js';
 import * as P from './priestor.js';
 import { hlas } from './hlasy.js';
@@ -26,7 +27,7 @@ export class Ruch {
     const pan = (kam) => P.smerovac(c, kam, snd.sluch);
     const n = this.n; this.pan = pan;
     n.vietor = sum('bandpass', 330, 0.7, o.priroda); n.vietor2 = sum('bandpass', 950, 1.6, o.priroda); n.prud = sum('bandpass', 520, 0.4, o.jazda); // prud = vzduch okolo otvoreného okna
-    n.zber = sum('bandpass', 5200, 1.1, o.lok); n.klima = sum('bandpass', 250, 0.8, o.jazda); n.kufor = sum('bandpass', 1250, 1.4, g.priroda);
+    n.zber = sum('bandpass', 5200, 1.1, o.lok); n.klima = sum('bandpass', 250, 0.8, o.jazda); 
     { // okolok o koľajnicu v oblúku: dva drsné tóny a šuchot
       const z = c.createGain(), dr = c.createGain(), lp = c.createBiquadFilter(), s = c.createBufferSource(), m = c.createGain(); z.gain.value = 0; dr.gain.value = 0.35; lp.type = 'lowpass'; lp.frequency.value = 17; m.gain.value = 11; s.buffer = snd.buf; s.loop = true; s.connect(lp); lp.connect(m); m.connect(dr.gain); s.start(0, R() * 5); dr.connect(z); z.connect(snd.o.jazda); P.brana(z, snd.o.jazda);
       n.obT = [[2410, 1], [2436, 0.7], [3870, 0.4], [5150, 0.18]].map(([f, a]) => { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = a * 0.5; o.connect(q); q.connect(dr); o.start(); return o; }); n.obluk = z.gain; n.such = sum('highpass', 3300, 0.6, o.jazda); }
@@ -81,7 +82,7 @@ export class Ruch {
   }
   krok(dt) {
     const { snd, S } = this.h; if (!snd.c || snd.mute || snd.c.state !== 'running') { this.zat = 0; return; } if (this.c !== snd.c) this.stavba();
-    this.t += dt; if (S.run && !S.havaria) { this.spriahadla(dt); (this.brzdy = this.brzdy || new BrzdyZvuk(this)).krok(dt); } this.dalsie(dt); if (!this.ozv) { this.ozv = new Ozvena(this); this.sta = new StanicaZvuky(this); this.nocZ = new NocneZvuky(this); } this.ozv.krok(dt); this.sta.krok(dt); this.nocZ.krok(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
+    this.t += dt; if (S.run && !S.havaria) { this.spriahadla(dt); (this.brzdy = this.brzdy || new BrzdyZvuk(this)).krok(dt); } this.dalsie(dt); if (!this.ozv) { this.ozv = new Ozvena(this); this.sta = new StanicaZvuky(this); this.nocZ = new NocneZvuky(this); this.lud = new StanicaLudia(this); } this.ozv.krok(dt); this.sta.krok(dt); this.nocZ.krok(dt); this.lud.krok(dt); if ((this.zat -= dt) > 0) return; const D = 0.25 - this.zat; this.zat = 0.25; this.obnov(D);
   }
   /** ráz spriahadlami, keď sa mení ťah na tlak: prebehne vlakom od rušňa dozadu */
   spriahadla(dt) {
@@ -109,10 +110,10 @@ export class Ruch {
     const den = hod > 4 && hod < 20.5 ? (hod < 8.5 ? 1.5 : hod > 18 ? 0.9 : 0.6) : 0, vt = den * { jar: 1.2, leto: 0.9, jesen: 0.35, zima: 0.1 }[rok] * (1 - Math.min(1, zle * 1.6)) * ticho; x.vt = vt; if (vt > 0.02 && (this.dVt -= dt * vt * 2.2) < 0) { this.dVt = 0.5 + R() * 2.4; this.vtak(0.05 * Math.min(1, ticho + 0.2), stan); }
     const cv = (rok === 'leto' ? 1 : rok === 'jesen' && tep > 13 ? 0.4 : 0) * (hod > 19 || hod < 2.5 ? 1 : hod > 11 ? 0.25 : 0) * (1 - Math.min(1, zle * 2)) * ticho * (tep > 11 ? 1 : 0); set(n.cvrcky, cv * 0.035, 0.8); if (!den && rok !== 'zima' && ticho > 0.3 && !zle && !stan && R() < dt / 70) this.sova();
     // --- ľudia
-    let L = 0, kr = null, ku = 0; if (cestujuci.on !== false) for (const q of cestujuci.L) { const e = Math.hypot(q.x - cam.position.x, q.z - cam.position.z); if (e > 70) continue; L += 1 / (1 + (e / 14) ** 2); if (q.v > 0.4) { if (e < 16 && (!kr || e < kr[1])) kr = [q, e]; if (e < 20 && this.kufor(q)) ku = Math.max(ku, 1 - e / 20); } }
+    let L = 0, kr = null; if (cestujuci.on !== false) for (const q of cestujuci.L) { const e = Math.hypot(q.x - cam.position.x, q.z - cam.position.z); if (e > 70) continue; L += 1 / (1 + (e / 14) ** 2); if (q.v > 0.4) { if (e < 16 && (!kr || e < kr[1])) kr = [q, e]; } }
     const V = voz && vlak.voz[vlak.car - 1], plny = V && V.seats ? med((V.n || 0) / Math.max(20, V.seats.length), 0, 1) : 0; x.plny = plny; // vrava: veľké stanice majú halu plnú ľudí, ostatné ľudí vonku; vo vozni tichý rozhovor, od polovice obsadených miest plný vozeň
-    if (snd.nahravky) { const VS = snd.miesta ? snd.miesta.vel : 0, vr = Math.max(this.jasot || 0, med((L - 0.6) / 8, 0, 1) ** 0.7 * (dnu ? 0.45 : 1) * (tu ? 0 : 1) * med(1 - v / 80, 0, 1)), pl = V && (V.n || 0) > 2 ? med((plny - 0.35) / 0.3, 0, 1) : 0, ti = V && (V.n || 0) > 1 ? (1 - pl) * (0.5 + plny) : 0; snd.nahravky.vrava(this.c, snd.o.priroda, { [VS >= 2 ? 'stanica-hala' : 'stanica-vonku']: Math.min(1, vr), 'vagon-tichy': ti, 'vagon-plny': pl * (0.6 + 0.4 * plny) }, dnu ? 1500 : 16000, snd.usp); }
-    set(n.kufor.g, ku * 0.14 * (dnu ? 0.3 : 1), 0.2); x.kr = kr; x.ludia = L;
+    if (snd.nahravky) { const VS = snd.miesta ? snd.miesta.vel : 0, vr = Math.max(this.jasot || 0, med((L - 0.6) / 8, 0, 1) ** 0.7 * (dnu ? 0.45 : 1) * (tu ? 0 : 1) * med(1 - v / 80, 0, 1)), pl = V && (V.n || 0) > 2 ? med((plny - 0.35) / 0.3, 0, 1) : 0, ti = V && (V.n || 0) > 1 ? (1 - pl) * (0.5 + plny) : 0; snd.nahravky.vrava(this.c, snd.o.priroda, { [VS >= 2 ? 'stanica-hala' : 'stanica-vonku']: Math.min(1, vr) * (this.jasot ? 1 : noc(hod)), 'vagon-tichy': ti, 'vagon-plny': pl * (0.6 + 0.4 * plny) }, dnu ? 1500 : 16000, snd.usp); }
+    x.kr = kr; x.ludia = L;
     // --- ostatné vlaky
     let br = null, ko = null; const M = new Set(); for (const [id, g] of this.vlaky()) {
       if (!g.ok || g.vrak || !g.L.body.visible) continue; const [s, e, vp] = this.smer(g.L.body.position); if (e > 900) continue; M.add(id); let q = this.V.get(id); if (!q) this.V.set(id, q = { v: g.v || 0, st: 0 }); if (g.hk !== undefined) { if (g.hk && !q.hk) q.hk = this.truba(g.rad, e, s, 25, vp); else if (!g.hk && q.hk) { q.hk.stop(); q.hk = null; } } /* hráč húka sám */ const vv = Math.abs(g.v || 0), sp = (q.v - vv) / dt; q.sp = (q.sp || 0) + (sp - (q.sp || 0)) * 0.4;
@@ -126,7 +127,7 @@ export class Ruch {
   zatrub(rad, d, s, l, vp) { if (this.t - this.trub < 4) return; this.trub = this.t; this.truba(rad, d, s, l, vp); }
   /** jednotlivé zvuky medzi obnoveniami: kroky, iskry na zberači */
   dalsie(dt) {
-    const { snd, S } = this.h, dnu = this.h.dnu(), k = this.x.kr; if (k && (this.dKr -= dt) < 0) { this.dKr = 0.42 + R() * 0.16; this.puk(snd.g.priroda, 'bandpass', 900 + R() * 900, 1.2, 0.09 * (dnu ? 0.4 : 1) / (1 + k[1] / 5), 0.05, 0, this.smer(k[0])[0] * 0.8); }
+    const { snd, S } = this.h, dnu = this.h.dnu(), k = this.x.kr; if (k && (this.dKr -= dt) < 0) { this.dKr = 0.42 + R() * 0.16; if (!this.lud || !this.lud.noha(k[0])) this.puk(snd.g.priroda, 'bandpass', 900 + R() * 900, 1.2, 0.09 * (dnu ? 0.4 : 1) / (1 + k[1] / 5), 0.05, 0, this.smer(k[0])[0] * 0.8); }
     if (snd.voz) this.vagon(dt);
     if (this.iskra && R() < dt * this.iskra) { const m = 1 + (R() * 3 | 0); for (let i = 0; i < m; i++) this.puk(snd.g.lok, 'highpass', 2600 + R() * 2600, 0.6, (0.04 + R() * 0.08) * this.iskA, 0.012 + R() * 0.05, i * 0.03 * R()); }
   }
@@ -142,7 +143,7 @@ export class Ruch {
   /** depo = null pri zatvorení; vnútri znie sieť, vzdialená práca a kroky s dozvukom haly */
   depo(dt, d) {
     const { snd } = this.h; if (!d) { snd.kupene = null; if (this.dc) { try { this.dc.g.gain.setTargetAtTime(0, this.dc.c.currentTime, 0.1); } catch (e) { /* zvuk medzitým postavený nanovo */ } const z = this.dc; this.dc = null; setTimeout(() => { for (const o of z.o) try { o.stop(); } catch (e) { /* už stojí */ } z.g.disconnect(); if (z.stlm && z.c === snd.c && !this.dc && !this.h.S.run) snd.pause(true); }, 500); } return; }
-    if (!this.dc || this.dc.c !== snd.c) { const stlm = !snd.c || snd.mute; if (!snd.c) snd.start(); if (!snd.c) return; if (stlm) snd.pause(false); if (this.c !== snd.c) this.stavba(); for (const p of [this.n.vietor.g, this.n.vietor2.g, this.n.cvrcky, this.n.obluk, this.n.such.g, this.n.cbrz.g, this.n.ckom.g, this.n.klima.g, this.n.zber.g, this.n.prud.g, this.n.kufor.g, this.n.kvap]) if (p) p.setTargetAtTime(0, snd.c.currentTime, 0.1); snd.ticho(); if (snd.nahravky) snd.nahravky.ticho(); if (snd.tech) for (const q of [snd.tech, snd.vozne, snd.miesta]) q.ticho();
+    if (!this.dc || this.dc.c !== snd.c) { const stlm = !snd.c || snd.mute; if (!snd.c) snd.start(); if (!snd.c) return; if (stlm) snd.pause(false); if (this.c !== snd.c) this.stavba(); for (const p of [this.n.vietor.g, this.n.vietor2.g, this.n.cvrcky, this.n.obluk, this.n.such.g, this.n.cbrz.g, this.n.ckom.g, this.n.klima.g, this.n.zber.g, this.n.prud.g, this.n.kvap]) if (p) p.setTargetAtTime(0, snd.c.currentTime, 0.1); snd.ticho(); if (snd.nahravky) snd.nahravky.ticho(); if (this.lud) this.lud.ticho(); if (snd.tech) for (const q of [snd.tech, snd.vozne, snd.miesta]) q.ticho();
       const c = snd.c, g = c.createGain(), k = snd.usp ? c.createDelay(0.5) : c.createConvolver(), kz = c.createGain(), o = []; if (snd.usp) k.delayTime.value = 0.17; else k.buffer = hala(c); kz.gain.value = 0.9; g.gain.value = 1; g.connect(snd.g.priroda); g.connect(snd.usp ? k : P.doOzveny(c, k, snd.sluch)); k.connect(kz); kz.connect(snd.o.priroda); for (const [f, a] of [[100, 0.012], [200, 0.007], [300, 0.004]]) { const q = c.createOscillator(), z = c.createGain(); q.frequency.value = f; z.gain.value = a; q.connect(z); z.connect(g); q.start(); o.push(q); } const s = c.createBufferSource(), f = c.createBiquadFilter(), z = c.createGain(); s.buffer = snd.buf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 240; z.gain.value = 0.05; s.connect(f); f.connect(z); z.connect(g); s.start(); o.push(s); this.dc = { c, g, o, stlm, t: 2, k: 0, p: null }; }
     const D = this.dc; if (D.c.state !== 'running') return; if (snd.kupene) { const q = snd.kupene; snd.kupene = null; snd.kupaStop(); snd.kupaZ = kupa(this, D.g, q); } if ((D.t -= dt) < 0) { D.t = 5 + R() * 11; const m = 1 + (R() * 4 | 0), v = 1 + R() * 0.9, s = R() * 1.6 - 0.8; for (let i = 0; i < m; i++) this.ocel(D.g, 0.05 + R() * 0.07, v, i * (0.28 + R() * 0.12), s); if (R() < 0.25) this.puk(D.g, 'highpass', 2600, 0.5, 0.06, 0.9, 0.4, s); }
     const K = d.vnutri ? d.K : null; if (K) { if (D.p && D.v === d.vnutri) { D.k += Math.hypot(K.x - D.p[0], K.z - D.p[1]); if (D.k > 0.72) { D.k = 0; this.puk(D.g, 'lowpass', 420, 0.8, 0.22, 0.09); } } D.p = [K.x, K.z]; } else D.p = null; if (D.v !== d.vnutri) { if (D.v !== undefined) { this.puk(D.g, 'lowpass', 300, 0.8, 0.5, 0.16); this.ocel(D.g, 0.1, 0.9, 0.05); } D.v = d.vnutri; }
