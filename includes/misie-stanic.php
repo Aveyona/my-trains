@@ -33,7 +33,17 @@ function mytn_misie_stanic() {
 		}
 		$o[] = array( 'st' => $st, 'n' => $q['n'], 'kto' => $q['kto'], 'kde' => 'Hrať online', 'm' => $m );
 	}
-	$o = (array) apply_filters( 'mytn_misie_stanic', $o );
+	$moje = ! isset( $GLOBALS['mytn_misie_raz'] ); // nastavenie misií je veľké, počas skladania zoznamu sa rozbalí len raz
+	if ( $moje ) {
+		$GLOBALS['mytn_misie_raz'] = mytn_misie_moje();
+	}
+	try {
+		$o = (array) apply_filters( 'mytn_misie_stanic', $o );
+	} finally {
+		if ( $moje ) {
+			unset( $GLOBALS['mytn_misie_raz'] );
+		}
+	}
 	return array_values( array_filter( $o, fn( $r ) => ! empty( $r['m'] ) && mytn_misie_st( $r['st'] ?? '' ) ) );
 }
 

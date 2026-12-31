@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_DRUHY_MISII = array( 'osobak', 'rychlik', 'ic', 'nocny', 'naklad', 'servis', 'rusen' );
 
 function mytn_misie_moje() {
+	if ( isset( $GLOBALS['mytn_misie_raz'] ) ) {
+		return $GLOBALS['mytn_misie_raz']; // práve sa skladá zoznam misií staníc, ktorý nastavenie číta za každý areál zvlášť
+	}
 	$o = get_option( 'mytn_misie_moje' );
 	$o = is_array( $o ) ? $o : array();
 	return array( 'hlavne' => (array) ( $o['hlavne'] ?? array() ), 'bocne' => (array) ( $o['bocne'] ?? array() ), 'druhy' => (array) ( $o['druhy'] ?? array() ), 'obt' => (array) ( $o['obt'] ?? array() ) + array( 'zap' => 1 ) + MYTN_OBTIAZNOST );
