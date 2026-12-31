@@ -15,13 +15,16 @@ export const AREALY = {
   [-8]: { name: 'Píla Liptovský Hrádok', e: 15609, s: 140, lon: 197252873, lat: 490335836, m: 780, kam: 'na pílu v Liptovskom Hrádku', vNazve: /píl/, z: 'z vlečky píly', pri: 'pri vykládke na píle', co: 'Areál píly', v: 'na vlečke píly', trolej: 0, zem: 1, zac: { e: 15609, s: 22, d: -1 } },
   /* staničné koľaje, na ktorých vlak od Liptova zmení smer, aby sa dostal na vlečku papierne: z hlavných koľají na ňu cesta nevedie */
   [-18]: { name: 'Ružomberok, koľaje pri vlečke', e: 14592, s: 70, lon: 193088089, lat: 490836142, m: 0, kam: 'na koľaje pri vlečke', vNazve: /koľaje pri vlečke/, z: 'z koľají pri vlečke', pri: 'na koľajach pri vlečke', co: 'Ružomberok, koľaje pri vlečke', v: 'na koľajach pri vlečke', trolej: 1 },
+  // terminál pohonných hmôt a Prefa pri Hornom Hričove: obe vlečky odbočujú zo stanice Dolný Hričov, od Púchova sa na ne ide priamo
+  [-61]: { name: 'Terminál Horný Hričov', e: 10162, s: 195, lon: 186544695, lat: 492513758, m: 1420, kam: 'do terminálu pohonných hmôt', vNazve: /^$/, z: 'z terminálu', pri: 'pri vykládke v termináli', co: 'Terminál pohonných hmôt', v: 'v termináli pohonných hmôt', trolej: 0 },
+  [-62]: { name: 'Prefa Horný Hričov', e: 9310, s: 35, lon: 186469682, lat: 492482542, m: 900, kam: 'do Prefy', vNazve: /^$/, z: 'z vlečky Prefy', pri: 'pri vykládke v Prefe', co: 'Areál Prefy', v: 'v areáli Prefy', trolej: 0 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
 const Z_AREALU = { hpil2: -8 };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };
-const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7 };
+const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hhri1: -61, hhri2: -62, hhri3: -61 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200 };
 export const jeOkruh = (id) => !!OKRUHY[id];
