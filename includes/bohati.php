@@ -23,7 +23,7 @@ function mytn_boh_majetok( $len = 0 ) {
 	};
 	$z = mytn_vlast_zarobky();
 	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_poz_tab() . " WHERE druh = 'depo'" ) as $r ) { // phpcs:ignore WordPress.DB
-		$daj( $r->user_id, 'depo', $r->skry ? 'Vlastné depo' : $r->nazov, $r->poz, 0, mytn_vlast_plat( $r ), $z[ (int) $r->id ]['spolu'] ?? 0, (int) $r->cas );
+		$daj( $r->user_id, 'depo', $r->skry ? 'Vlastné depo' : $r->nazov, $r->poz, 0, mytn_vlast_plat( $r ), 0, (int) $r->cas ); // z pozemkov sa nezarába
 	}
 	foreach ( mytn_pod_prehlad() as $r ) {
 		$daj( $r->user_id, 'stanica', $r->st, $r->st, $r->ks, $r->plat, $r->zar, $r->cas );

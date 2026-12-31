@@ -1,7 +1,7 @@
 // Odstraňovanie nehody z trate: servisné vozidlo zastaví pri vrakoch, čata hasí, odťahuje a opravuje koľaj, potom sa trať otvorí.
 // Online práce potvrdzuje server (includes/havarie.php), vo voľnej jazde ich hra zapíše sama.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Praca } from './praca.js';
 import { ODPRAC, kolajePri } from './havarie.js';
 import { slova } from './navod-nakladky.js';

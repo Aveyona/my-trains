@@ -1,7 +1,7 @@
 // Misie s drezinou pre dvoch: obaja stoja pri páke a pumpujú v spoločnom rytme, parťák pri zastávkach urobí prácu okolo dreziny.
 // Misie sú v data/misie-drezina.json, stav dvojice a odmenu stráži server (includes/drezina-misie.php). Deľba práce je rovnaká ako pri Karčiho misiách (src/karci.js).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { JA, KM } from './drezina.js';
 import { FARBY } from './zver.js';
 import { spolocny, ukazNavod, metre } from './drezina-navod.js';
@@ -29,6 +29,8 @@ const PRED = 110, STOJI = 6, TRVA = 25000, POSLI = 8000, NOC = 23; // m, m, ms, 
 /** rýchlosť a sila podľa toho, ako pumpujú obaja (0 nie, 1 áno, 2 v rytme) */
 export const sila = (a, b) => ({ v: 0.72 + 0.07 * (a + b), p: 1 + 0.25 * (a + b) });
 /** rytmus jedného hráča: ťah sa ráta, keď je jeho rukoväť hore; f = fáza páky v otáčkach (0.25 = hore) */
+/** prvá otvorená a neurobená úloha parťáka; zrušenú alebo vynechanú, ktorú vodič nikdy neotvoril, preskočí */
+export const narade = (d) => { let i = 0; while (d.kar >> i & 1 || (i < d.karc && !(d.kark || [])[i])) i++; return i; };
 export class Rytmus {
   constructor() { this.L = []; this.t = -1e9; }
   /** ako blízko je rukoväť k hornej polohe, 0 až 1 */
@@ -51,7 +53,7 @@ export class Pumpari {
   uloha(dt) {
     if ((this.t += dt) < 0.4) return; const T = this.t; this.t = 0; const d = this.d, { volby, snd, toast } = this.h, zavri = () => { if (volby.je('partak')) volby.ukaz('partak', null); }; if (!d) { zavri(); this.k = ''; return; }
     if (d.vediem) { const i = this.teraz(), k = i < 0 ? '' : this.h.udal.u.k + i; if (k !== this.k) { this.k = k; this.cas = 0; } if (i >= 0) { this.cas += T; if (!(d.karc > i)) this.posli({ akcia: 'drezstoj', i }); } return zavri(); }
-    let i = 0; while (d.kar >> i & 1) i++; const key = i < d.karc ? d.kark[i] : '', D = PARTAK[key], k = D ? key + i : ''; if (k !== this.k) { this.k = k; this.n = 0; if (D) snd.radio(0.6); } if (!D) return zavri();
+    const i = narade(d), key = i < d.karc ? d.kark[i] : '', D = PARTAK[key], k = D ? key + i : ''; if (k !== this.k) { this.k = k; this.n = 0; if (D) snd.radio(0.6); } if (!D) return zavri();
     const [t, tl, n, ok] = D, f = () => { if (this.ide || this.k !== k || this.n >= n) return; this.n++; snd.beep(880, 0.06); if (this.n >= n) this.posli({ akcia: 'drezkrok', i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } else this.n = 0; }); this.t = 1; this.uloha(0); };
     volby.ukaz('partak', { nadpis: 'Parťák', pod: `${Math.min(this.n, n)} z ${n}`, text: `<b>Teraz:</b> ${t} Drezina stojí a čaká na teba.`, volby: this.n < n ? [{ t: Array.isArray(tl) ? tl[this.n] : tl, main: 1, f }] : [] });
   }
@@ -76,7 +78,7 @@ export class Pumpari {
 
   // ---------------------------------------------------------------- prekážka na koľaji
   prekazky(dt, d) {
-    const { udal, S } = this.h, u = d && d.vediem && !S.sleduj ? udal.u : null; let k = '', m = 0; if (u && u.kr) { k = u.k; m = PRED; } else if (d && !d.vediem && S.sleduj === d.s) { let i = 0; while (d.kar >> i & 1) i++; if (i < d.karc) { k = d.kark[i]; m = STOJI; } } const c = NA_TRATI[k];
+    const { udal, S } = this.h, u = d && d.vediem && !S.sleduj ? udal.u : null; let k = '', m = 0; if (u && u.kr) { k = u.k; m = PRED; } else if (d && !d.vediem && S.sleduj === d.s) { const i = narade(d); if (i < d.karc) { k = d.kark[i]; m = STOJI; } } const c = NA_TRATI[k];
     if (!c || !S.run) { if (this.o) this.zmaz(); return; } if (!this.o || this.o.k !== k) { this.zmaz(); this.o = this.postav(k, c, m); if (!this.o) return; } const o = this.o, L = this.h.loko, D = (this.oD = Math.hypot(o.x - L.x, o.z - L.z)), f = [-Math.sin(S.yaw), -Math.cos(S.yaw)], pred = ((o.x - L.x) * f[0] + (o.z - L.z) * f[1]) * (S.v < 0 ? -1 : 1);
     if (d.vediem && u.faza !== 'stoji' && D < 4.2 && pred > 0 && S.v) { S.v = 0; S.power = 0; S.tract = 0; S.brake = 10; if (!o.naraz) { o.naraz = 1; this.h.snd.hit(0.2, 120); this.h.toast('Drezina zastala tesne pred prekážkou.', 'bad'); } }
     if (o.Z.length) { o.t += dt; const pr = this.praca(d); if (pr > 0.5) o.bez = 1; for (const q of o.Z) { q.w = o.bez ? 1 : 0; q.st = o.bez && c === 'srnka' ? 1 : 0; if (o.bez) { const v = (c === 'srnka' ? 6 : 1.4) * dt; q.x += q.bx * v; q.z += q.bz * v; q.y += (this.h.zem(q.x, q.z, q.y) - q.y) * Math.min(1, dt * 6); q.a = Math.atan2(-q.bx, -q.bz); q.f += v / (c === 'srnka' ? 2.2 : 0.9) * 6.2832; } else q.hl = 0.5 + Math.sin(o.t * 0.8 + q.i) * 0.5; } this.h[c === 'srnka' ? 'zvierata' : 'zver'].navyse = o.Z; } else o.G.position.copy(o.P).addScaledVector(o.B, 3.2 * Math.max(0, this.praca(d) * 1.4 - 0.4));

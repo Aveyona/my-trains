@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OKRAJ } from './net.js';
 import { VR } from './upravy.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { navestiPrudu } from './napatie.js';
 import { chodba, jeBana } from './bana.js';
 import { tvarNav, jeAutoblok, vyskaSvetla, upozornovadla, SVETLA, ZHAS } from './navest-tvar.js';
@@ -457,7 +457,7 @@ export class World {
     } else for (const [, k] of todo.slice(0, max)) { this.stavalo = true; hotovo(k, this.build(k)); if (max > 1 && performance.now() - tS > 60) break; }
     for (const [k, g] of this.loaded) {
       const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
-      for (const [s, m] of [[g.userData.sleepers, this.lahky ? 260 : 900], [g.userData.podvalyUz, this.lahky ? 260 : 900], [g.userData.zuby, this.lahky ? 60 : 160], [g.userData.wire, this.lahky ? 500 : 1500]]) if (s) { s.blizko = d < m; if (!s.vBaliku) s.visible = s.blizko; }
+      for (const [s, m] of [[g.userData.sleepers, this.lahky ? 260 : this.podvaly || 900], [g.userData.podvalyUz, this.lahky ? 260 : this.podvaly || 900], [g.userData.zuby, this.lahky ? 60 : 160], [g.userData.wire, this.lahky ? 500 : 1500]]) if (s) { s.blizko = d < m; if (!s.vBaliku) s.visible = s.blizko; }
       if (d > this.range + 250 && !pre.has(k)) { this.dispose(g); this.loaded.delete(k); }
     }
     return todo.length;

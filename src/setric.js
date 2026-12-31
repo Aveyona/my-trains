@@ -1,7 +1,7 @@
 // Samočinné zníženie kvality grafiky. Úspora v main.js (usporit) uberá len to, čo sa dá meniť po snímkach; keď ani s ňou hra
-// nejde plynulo, zníži sa celý stupeň: PC Ultra, PC, Tablet a slabší PC, Mobil. Platí do obnovenia stránky, uložená voľba hráča sa nemení.
+// nejde plynulo, zníži sa celý stupeň: PC Ultra, PC, Mobil. Platí do obnovenia stránky, uložená voľba hráča sa nemení.
 const DOLE = 18, ZLE = 8; // pod DOLE FPS o stupeň nižšie, pod ZLE FPS hneď na najnižší (každé zníženie stavia krajinu znova, nerobiť ho trikrát)
-const OKNO = 8000, POKOJ = 12000, NIZSI = { ultra: 'full', full: 'mid', high: 'mid', mid: 'low' };
+const OKNO = 8000, POKOJ = 12000, NIZSI = { ultra: 'full', full: 'low' };
 
 export class Setric {
   /** h: stupen() = platný stupeň, zniz(novy, fps) = prestaviť a oznámiť, koniec(fps) = nízke FPS aj na najnižšom stupni */

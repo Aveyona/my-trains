@@ -3,7 +3,7 @@
 // ODHAD (vnútro stanice nikde nie je zverejnené): priečky, schodisko, pokladne, lavičky, dlažba, farby, ľudia a výhľad z okien.
 // Os x = pozdĺž koľají, z = od koľají k prednádražiu, y = 0 podlaha prízemia; x = 0 je hlavný vchod, v osiach modelu budovy je to 45,05.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { rucicky, tabulaVlakov } from './stanicne-hodiny.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { suma } from './misie.js';

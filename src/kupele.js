@@ -2,6 +2,7 @@
 import { suma, odhad } from './misie.js';
 import { typ as zakTyp } from './moje.js';
 import { majiteliaHtml } from './majitelia.js';
+import { cislaHtml, navrat, dni } from './biznis-opis.js';
 
 const KUPELE = 'Korytnica kúpele', RK = 'Ružomberok, Korytnička', cfg = () => (window.MYTN_CONFIG || {}).korytnica || {}, vl = (n) => `${n} ${n === 1 ? 'vlak' : n > 1 && n < 5 ? 'vlaky' : 'vlakov'}`;
 /** po kúpe a predaji: zámok trate a misií platí hneď, bez nového načítania hry */
@@ -21,6 +22,7 @@ export function kartaKupele(b, id) {
   const zi = b.zivy(`Keď sa v tvojom vlaku vezie iný hráč, za vodu dostaneš ${suma(N.voda * nas)} a za hostí ${suma(N.hostia * nas)}.`), den = suma((N.voda + N.hostia) * N.denne * nas);
   const ako = `<h4>Ako kúpele zarábajú</h4><ul><li>Vlak s minerálnou vodou z kúpeľov do Ružomberka: ${suma(N.voda)}.</li><li>Vlak s hosťami z Ružomberka do kúpeľov: ${suma(N.hostia)}.</li></ul><p>Zarábajú len tvoje jazdy po celej trati, z každého druhu najviac ${vl(N.denne)} denne. S iným hráčom vo vlaku je to najviac ${den} za deň.</p>`;
   const kde = `<h4>Kde vlaky nájdeš</h4><p>V hlavnom menu zvoľ Hrať online. Vodu ponúka stanica ${esc(N.z)} medzi nákladnými vlakmi, hostí stanica ${esc(N.c)} medzi osobnými. Odmenu za jazdu dostaneš navyše.</p>`;
-  if (k.ja) return [k.n, `<p><b>Kúpele sú tvoje.</b> ${N.zap ? `Dnes zarobila voda ${k.dnes.voda} z ${N.denne} vlakov a hostia ${k.dnes.hostia} z ${N.denne}.` : 'Korytnička teraz nejazdí, kúpele ti ostávajú.'} Doteraz zarobili ${suma(k.zar)}.</p>${maj}${zi}${ako}${kde}<p>Po predaji sa trať zatvorí. Splnené misie aj rušne ti ostanú.</p>`, `<button type="button" data-a="bpredaj">${b.istota === id ? 'Naozaj predať' : 'Predať kúpele'} za ${suma(k.vykup)}</button>`];
-  return [k.n, `<p>Kúpele v doline medzi Nízkymi Tatrami a Veľkou Fatrou s vlastnou úzkou železnicou z Ružomberka, Korytničkou.</p>${maj}<h4>Čo kúpou získaš</h4><ul><li>jazdu po Korytničke</li><li>parný rušeň U 37.006</li><li>štyri historické misie, za všetky dostaneš motorový rušeň T 47.020</li></ul>${ako}${zi}<p>Kúpiť si ich môže každý hráč, zárobok sa s nikým nedelí. Do limitu podnikov sa nerátajú. Pri predaji sa vráti ${N.vykup} % ceny.</p>`, b.kup(k.cena, 'Kúpiť kúpele', N.zap)];
+  const naj = (N.voda + N.hostia) * N.denne, cis = cislaHtml([k.ja ? ['Doteraz zarobili', suma(k.zar)] : ['Cena', suma(k.cena)], ['Vlak s vodou', suma(N.voda)], ['Vlak s hosťami', suma(N.hostia)], ['Najviac za deň', suma(naj), nas > 1 ? `s iným hráčom vo vlaku ${den}` : ''], k.ja ? navrat(b.zar('kupele', id)) : naj > 0 && ['Cena sa vráti', `najskôr o ${dni(Math.ceil(k.cena / naj))}`, 'len z tvojich jázd']]);
+  if (k.ja) return [k.n, `<p><b>Kúpele sú tvoje.</b> ${N.zap ? `Dnes zarobila voda ${k.dnes.voda} z ${N.denne} vlakov a hostia ${k.dnes.hostia} z ${N.denne}.` : 'Korytnička teraz nejazdí, kúpele ti ostávajú.'}</p>${cis}${maj}${zi}${ako}${kde}<p>Po predaji sa trať zatvorí. Splnené misie aj rušne ti ostanú.</p>`, `<button type="button" data-a="bpredaj">Predať kúpele za ${suma(k.vykup)}</button>`];
+  return [k.n, `<h4>Čo robia</h4><p>Kúpele v doline medzi Nízkymi Tatrami a Veľkou Fatrou s vlastnou úzkou železnicou z Ružomberka, Korytničkou.</p>${cis}${maj}`, `${b.kup(k.cena, 'Kúpiť kúpele', N.zap)}${b.treba(k.cena)}<h4>Čo kúpou získaš</h4><ul><li>jazdu po Korytničke</li><li>parný rušeň U 37.006</li><li>štyri historické misie, za všetky dostaneš motorový rušeň T 47.020</li></ul>${ako}${zi}<p>Kúpiť si ich môže každý hráč, zárobok sa s nikým nedelí. Pri predaji sa vráti ${N.vykup} % ceny.</p>`];
 }

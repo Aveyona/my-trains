@@ -1,6 +1,6 @@
 // Hala depa: stavba, vybavenie dielne, koľaje a dvor pred otvorenými bránami. Rušeň stojí čelom (−z) k bráne.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 
 export const HALA = { x: 17, z0: -21, z1: 147, jama: [-9, 138], y: 8.6, hreben: 11.6, kol: [-10.5, 0, 10.5], branaW: 2.75, branaH: 6.3, jamy: [-10.5, 0], jw: 0.55, zw: 1.3, zl: -0.192 }; // jamy = koľaje s montážnou jamou, jw a zw = polovica šírky jamy a žľabu, zl = dno žľabu
 const { x: HX, z0: Z0, z1: Z1, y: HY, hreben: HR, kol: KOL, branaW: BW, branaH: BH, jama: JZ } = HALA, POLI = Math.round((Z1 - Z0) / 6); // hala je dlhá 168 m, aby sa do nej zmestila celá aj najdlhšia jednotka 561 (156 m)

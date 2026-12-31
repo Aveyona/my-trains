@@ -1,7 +1,7 @@
 // Komín bývalých bavlnárskych závodov (Texicom) v Ružomberku-Rybárpoli: svetlý betón, hore vyblednuté červené pásy a antény mobilného operátora.
 // Poloha a výška 117 m sú z OpenStreetMap, hrúbka a farby podľa leteckej snímky a starej fotografie, rozmiestnenie antén je odhad.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import { komin } from './mondi.js';
 

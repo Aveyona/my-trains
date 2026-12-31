@@ -2,7 +2,7 @@
 // Obrysy a koruna hrádze sú z OpenStreetMap (ODbL, © prispievatelia OpenStreetMap), tvary a farby podľa fotografií, sklony a lavičky podľa správy VÚVH.
 // Body sú v metroch od miesta [19,4839; 49,0970]: x = východ, z = juh. Osi modelov: x = pozdĺž hrádze na juhovýchod, z = po vzdušnej strane k odpadovému kanálu.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 
 const KX = 72950, KY = 111200, UX = 0.3195, UZ = 0.9476;

@@ -2,7 +2,7 @@
 // Vo dvojici jeden vedie vlak (vodic) a druhý pomáha (pomoc). Pomocník hlási hotovú prácu udalosťou 'uloha' s číslom, rovnako ju vidia obaja. Náhodné miesta vychádzajú z času začiatku misie, preto sú u oboch rovnaké.
 // Návod vracia aj u = kam ísť, kmh a vzad, podľa toho hrá robot v tools/skusky/bana-misie.mjs.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Vlak } from './vlak.js';
 import { banskyMat, tma, tmaOs } from './bana.js';
 import { efekty } from './efekty.js';

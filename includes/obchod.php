@@ -257,12 +257,6 @@ function mytn_obch_miesto( $druh, $vec, $ks, $uid ) {
 	if ( ( 'sypka' === $druh && mytn_syp_silo( $vec, $uid ) ) || ( 'bana' === $druh && mytn_ban_riadok( $vec, $uid ) ) ) {
 		return 'bana' === $druh ? 'Kupujúci už túto baňu má.' : 'Kupujúci už toto silo má.';
 	}
-	if ( 'priemysel' === $druh && $kolko( mytn_prm_tab() ) >= mytn_prm_nast()['najviac'] ) {
-		return 'Kupujúci už má najviac podnikov, koľko sa dá (' . mytn_prm_nast()['najviac'] . ').';
-	}
-	if ( 'sypka' === $druh && $kolko( mytn_syp_tab() ) >= mytn_syp_nast()['najviac'] ) {
-		return 'Kupujúci už má najviac síl, koľko sa dá (' . mytn_syp_nast()['najviac'] . ').';
-	}
 	if ( 'vozidlo' === $druh && $kolko( $wpdb->prefix . 'mytn_garaz' ) >= MYTN_GARAZ_MAX ) {
 		return 'Kupujúci má plné depo, zmestí sa doň ' . MYTN_GARAZ_MAX . ' vozidiel.';
 	}
@@ -393,7 +387,7 @@ function mytn_obchod_prevod( $r, $plati, $dostane ) {
 		if ( is_string( $x ) && '' !== $x ) {
 			return $x;
 		}
-		$f = max( 0, min( intdiv( $cena * MYTN_OBCH_POPL, 100 ), (int) apply_filters( 'mytn_obchod_poplatok', 0, $q ) ) );
+		$f = mytn_obch_popl( $cena, $q );
 		if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE $p SET peniaze = peniaze - %d WHERE user_id = %d AND peniaze >= %d", $cena, $plati, $cena ) ) ) { // phpcs:ignore WordPress.DB
 			return $eur ? 'Na účte nemáš dosť peňazí.' : 'Kupujúci nemá na účte dosť peňazí.';
 		}
@@ -455,10 +449,15 @@ function mytn_obch_po( $r, $plati, $dostane ) {
 
 // ---------------------------------------------------------------- hra
 
+/** Poplatok, ktorý si centrálna banka nechá z ceny obchodu $q. */
+function mytn_obch_popl( $cena, $q ) {
+	return max( 0, min( intdiv( $cena * MYTN_OBCH_POPL, 100 ), (int) apply_filters( 'mytn_obchod_poplatok', 0, $q ) ) );
+}
+
 /** Ponuka pre hru z pohľadu hráča $uid. */
 function mytn_obch_von( $r, $uid, $n ) {
 	$predava = 'predaj' === $r->typ ? (int) $r->kto : (int) $r->komu;
-	return array( 'id' => (int) $r->id, 'typ' => $r->typ, 'druh' => $r->druh, 'vec' => $r->vec, 'n' => $r->popis, 'ks' => (int) $r->ks, 'cena' => (int) $r->cena, 'hodnota' => (int) $r->hodnota, 'od' => mytn_obch_meno( $r->kto ), 'komu' => (int) $r->komu ? mytn_obch_meno( $r->komu ) : '', 'mne' => (int) $r->komu === (int) $uid, 'moja' => (int) $r->kto === (int) $uid, 'do' => (int) $r->cas + $n['dni'] * 86400, 'predavam' => $predava === (int) $uid );
+	return array( 'id' => (int) $r->id, 'typ' => $r->typ, 'druh' => $r->druh, 'vec' => $r->vec, 'n' => $r->popis, 'ks' => (int) $r->ks, 'cena' => (int) $r->cena, 'hodnota' => (int) $r->hodnota, 'od' => mytn_obch_meno( $r->kto ), 'komu' => (int) $r->komu ? mytn_obch_meno( $r->komu ) : '', 'mne' => (int) $r->komu === (int) $uid, 'moja' => (int) $r->kto === (int) $uid, 'do' => (int) $r->cas + $n['dni'] * 86400, 'predavam' => $predava === (int) $uid, 'popl' => $predava === (int) $uid ? mytn_obch_popl( (int) $r->cena, (array) $r ) : 0 );
 }
 
 function mytn_obch_stav( $uid ) {
