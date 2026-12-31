@@ -14,11 +14,11 @@ export class RogaloMisie {
   /** h = rozhranie letiska a api(telo), profil(p); l = LetiskoLiskova */
   constructor(h, l) { Object.assign(this, { h, l, D: null, r: null, i: 0, V: null, ide: 0, O: null, tN: 0 }); }
   bod([lo, la]) { return [this.h.net.X(lo * 1e7), this.h.net.Z(la * 1e7)]; }
-  /** stav misií sa načíta, keď hráč príde na letisko */
-  tik(dt) { const { S } = this.h; if (this.O && (!S.run || (this.O.t -= dt) <= 0)) this.O = null; if (!this.h.uid || !S.run || !this.l.blizko) { this.tN = 0; return; } if ((this.tN -= dt) <= 0) { this.tN = 120; this.h.api({ akcia: 'rogalo' }).then((D) => { if (D && Array.isArray(D.m)) this.D = D; }).catch(() => {}); } }
+  /** či je letisko hráčovo a stav misií, načíta sa v okolí letiska aj stanice Lisková zastávka */
+  tik(dt) { const { S } = this.h; if (this.O && (!S.run || (this.O.t -= dt) <= 0)) this.O = null; if (!this.h.uid || !S.run || !this.l.okolie) { this.tN = 0; return; } if ((this.tN -= dt) <= 0) { this.tN = this.l.moj() ? 120 : 20; this.h.api({ akcia: 'rogalo' }).then((D) => { if (D && Array.isArray(D.m)) this.D = D; }).catch(() => {}); } }
   /** tlačidlá na začatie misií; bez kúpy ani v zatvorenom letisku nie sú */
   tlacidla() { const { D } = this, { esc } = this.h; return !D || !D.ma || D.zatv || this.r || this.ide ? [] : D.m.filter((q) => !q.dnes).map((q) => ({ t: `${esc(q.n)}, ${suma(q.eur)}`, f: () => this.start(q.id) })); }
-  veta() { const { D } = this; if (!D) return ''; if (!D.ma) return ' Kto letisko vlastní, má tu navyše tri misie pre vlaky.'; if (D.zatv) return ' Misie sú zamknuté, lebo na dotáciu neboli peniaze. Letisko otvoríš v Mojom biznise.'; return D.m.every((q) => q.dnes) ? ' Misie máš na dnes hotové, ďalšie budú zajtra.' : ' Alebo si vyber misiu.'; }
+  veta() { const { D } = this; if (!D || !D.ma) return ''; if (D.zatv) return ' Misie sú zamknuté, lebo na dotáciu neboli peniaze. Letisko otvoríš v Mojom biznise.'; return D.m.every((q) => q.dnes) ? ' Misie máš na dnes hotové, ďalšie budú zajtra.' : ' Alebo si vyber misiu.'; }
   async start(id) {
     const { h, l } = this; if (this.ide || this.r) return; this.ide = 1; this.O = null; try {
       if (l.J && l.J.let) throw new Error('Misiu začneš na zemi pri hangári.'); const r = await h.api({ akcia: 'rzac', m: id }); if (l.J && Math.hypot(l.J.T.x - l.sx, l.J.T.z - l.sz) > 900) await l.naLetisko(); if (l.J) l.J.m = this; else if (!l.sadni(this)) { h.api({ akcia: 'rzrus' }).catch(() => {}); throw new Error('Najprv príď k rogalu.'); }

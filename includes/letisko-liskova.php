@@ -2,7 +2,7 @@
 /**
  * My Trains: letisko Lisková. Kúpiť sa dá ako ostatné letiská (includes/letiska.php), ale nezarába: majiteľ zaň každý deň platí dotáciu a dostane tri misie s motorovým rogalom.
  * Dotácia sa strháva od dňa po kúpe, raz za deň. Vynechané dni sa spätne neplatia. Kto na ňu nemá, tomu sa letisko zatvorí: nevznikne dlh, nič sa ďalej nestrháva, len misie sú zamknuté, kým ho hráč znova neotvorí zaplatením dňa.
- * Lietať rogalom môže každý, aj bez kúpy (src/letisko-liskova.js). Polohu rogala pri misii overuje mytn_rogalo_poloha() v includes/auto.php.
+ * Na rogale smie lietať len majiteľ letiska, polohu cudzieho rogala mytn_auto_zapis() nezapíše. Polohu rogala pri misii overuje mytn_rogalo_poloha() v includes/auto.php.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
