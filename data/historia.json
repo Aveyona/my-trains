@@ -2088,5 +2088,99 @@
     "https://www.trencinak.sk/"
    ]
   ]
+ },
+ "hkon1": {
+  "h": [
+   "Každý námorný kontajner na svete má číslo zo štyroch písmen a siedmich číslic. Posledná je kontrolná a vypočíta sa zo všetkých predchádzajúcich.",
+   "Písmenám sa priradia hodnoty, každé miesto sa vynásobí dvakrát väčším číslom ako to pred ním a súčet sa vydelí jedenástimi. Zvyšok je kontrolná číslica, preto sa preklep hneď ukáže.",
+   "Špión, falošný kontajner a sledovanie vlaku sú v hre vymyslené. Prekladisko v Žiline a výpočet číslice sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipedia: ISO 6346",
+    "https://en.wikipedia.org/wiki/ISO_6346"
+   ]
+  ]
+ },
+ "hkon2": {
+  "h": [
+   "V januári 1992 spadli v Tichom oceáne z lode kontajnery a v jednom z nich bolo 28 800 plastových hračiek do vane, medzi nimi žlté kačičky.",
+   "More ich roky vyplavovalo na pobrežia a vedci podľa nich spresňovali mapy morských prúdov.",
+   "Do Žiliny sa vlakom naozaj vozili diely pre automobilku, aj prevodovky z prístavu Koper. Kačičky v Žiline sú vymyslené."
+  ],
+  "z": [
+   [
+    "Wikipedia: Friendly Floatees spill",
+    "https://en.wikipedia.org/wiki/Friendly_Floatees_spill"
+   ],
+   [
+    "K-report: Terminál Žilina s novou perspektívou",
+    "https://k-report.net/clanky/terminal-zilina-s-novou-perspektivou/"
+   ]
+  ]
+ },
+ "hkon3": {
+  "h": [
+   "Kontajnerové prekladisko v Žiline je v prevádzke od roku 1981. Má dve koľaje dlhé 470 a 400 metrov.",
+   "30. júna 2007 odtiaľto vyšiel prvý vlak s rozloženými autami. Išiel cez Čadcu do ruskej Kaliningradskej oblasti, kde z dielov skladali hotové autá.",
+   "To, že sa vlak skladal z dvoch častí, a priebeh nakládky sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "K-report: Terminál Žilina s novou perspektívou",
+    "https://k-report.net/clanky/terminal-zilina-s-novou-perspektivou/"
+   ]
+  ]
+ },
+ "hpbs1": {
+  "h": [
+   "Ciacha je značka, ktorá sa vyráža na rez kmeňa. Podľa nej a podľa dokladu o pôvode sa pozná, čie drevo je a odkiaľ pochádza.",
+   "Považská Bystrica má pri Váhu sklad dreva s vlastnou vlečkou. Že je to vlečka zapísaná v zozname železníc na štátne lesy, je náš úsudok podľa polohy a guľatiny na leteckej snímke.",
+   "Falšovateľ, jeho kmene aj celé pátranie sú v hre vymyslené. Sklad je v príbehu obeťou."
+  ],
+  "z": [
+   [
+    "Vyhláška 232/2006 Z. z. o vyznačovaní ťažby a označovaní dreva",
+    "https://static.slov-lex.sk/pdf/SK/ZZ/2006/232/ZZ_2006_232_20250601.pdf"
+   ],
+   [
+    "ŽSR: zoznam vlečiek",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hpbs2": {
+  "h": [
+   "Prvú futbalovú loptu pre Považskú Bystricu kúpili v Žiline v roku 1920 a hrávalo sa na lúke vo Vŕbí.",
+   "Na ihrisku sa pásli kravy a drevené bránky si mýlili so škrabadlom, preto ich občas zvalili.",
+   "Že loptu viezol nákladný vlak a že cestou ušla, je v hre vymyslené. Vozne a trať sú dnešné, parný rušeň 320.2 je náš odhad, čo by sa sem hodilo."
+  ],
+  "z": [
+   [
+    "Historická Považská Bystrica: 100 rokov futbalu v meste",
+    "https://historickapb.sk/2020/06/07/100-rokov-futbalu-v-meste/"
+   ],
+   [
+    "Historická Považská Bystrica: časová os",
+    "https://historickapb.sk/casova-os/"
+   ]
+  ]
+ },
+ "hpbs3": {
+  "h": [
+   "Most v Považskej Bystrici vyhodili do vzduchu 30. apríla 1945, pár dní pred koncom vojny.",
+   "Kým mali vlaky len ručné brzdy, sedeli na vozňoch brzdári a rušňovodič im dával povely píšťalou. Jeden krátky tón, tri krátke a dva dlhšie sú povely z nemeckých predpisov, kde platia dodnes. Že rovnaké platili aj u nás, je náš úsudok.",
+   "Dočasný most z dreva a vlak z Ladiec sú v hre vymyslené. Vozne a trať sú dnešné."
+  ],
+  "z": [
+   [
+    "Historická Považská Bystrica: časová os",
+    "https://historickapb.sk/casova-os/"
+   ],
+   [
+    "Bavorský predpis pre úzkorozchodné železnice, príloha 21: povely Zp 2 až Zp 4",
+    "https://www.gesetze-bayern.de/Content/Document/BayEBOA-ANL_21"
+   ]
+  ]
  }
 }
