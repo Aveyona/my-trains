@@ -295,12 +295,12 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$n   = mytn_ban_nast();
 	$S   = array();
 	foreach ( mytn_bm_misie() as $id => $q ) {
-		$S[ mytn_bm_bana( $id )['bana'] ][] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ), 'hot' => isset( mytn_bm_stav( $uid )['s'][ $id ] ) ? 1 : 0 );
+		$S[ mytn_bm_bana( $id )['bana'] ][] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ), 'dnes' => mytn_mj_dnes( mytn_bm_pokus( $uid, $id, $now ), 'bm-' . $id ), 'hot' => isset( mytn_bm_stav( $uid )['s'][ $id ] ) ? 1 : 0 );
 	}
 	$o = (array) $o;
 	foreach ( $S as $b => $m ) {
 		$volna = $n['zap'] && ! mytn_ban_ma( $uid, $b );
-		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
+		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'nema' => ! mytn_ban_ma( $uid, $b ), 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
 	}
 	return $o;
 } );
