@@ -31,6 +31,6 @@ Polia: `od` konce koľají, na ktoré sa prípojka napojí, `f` a `t` hrana a me
 1. V prázdnom priečinku s kópiou skriptov spustiť `ROZ=150x70 MENO=-L python3 pripojky.py 1500 vsetky`, potom to isté s `110x56 -M` a `90x40 -S` (spolu asi hodina, `DALEJ=1` pokračuje po prerušení).
 2. `python3 nove.py vyber ceny.json` vyberie miesta, ktoré sa neprekrývajú, `python3 nove.py foto` ich nakreslí na letecké snímky (s `PYTHONPATH` na `tools`, asi 25 minút).
 3. `python3 nove.py zapis 4 11 …` ich pridá do `assets/pozemky.json`, čísla sú miesta na vynechanie. `python3 nove.py cesty` doplní prístupové cesty (`pr`: strana s bránou a bod na ceste).
-4. `node tools/pozemky-kolaje.mjs` a `node tools/skusky/pripojky.mjs`.
+4. `python3 tools/depa-hracov/rury.py` ukáže pozemky pod nadzemným potrubím, tie tiež vynechať a zapísať znova. Potom `node tools/pozemky-kolaje.mjs` a `node tools/skusky/pripojky.mjs`.
 
 Ďalšie polia: `nv` nový pozemok s cenou v údajoch, `v` veľkosť m, s, v, `os` vzdialenosť koľaje od stredu.
