@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { celoStieracov } from './modely/rusne/stierac.js';
 
-/** poloha čelných skiel; rušeň ju môže zmeniť cez cab.celo */
+/** poloha čelných skiel; rušeň ju môže zmeniť cez cab.celo: jeden údaj pre oba konce alebo pole [predok, zadok], { nie: 1 } = na tom konci nie je sklo, teda ani kvapky */
 const CELO = { Y0: 2.66, Y1: 3.83, Z0: -8.0, Z1: -7.14, X0: 0.05, X1: 1.12 }, PER = [0, 2.6, 1.25];
 
 export class Stierace {
@@ -39,7 +39,7 @@ export class Stierace {
       }` });
     this.C = []; for (const e of [0, 1]) { const K = C[e] || C[0], { Y0, Y1, Z0, Z1, X0, X1 } = K, jeden = K.jeden || K.X0 < 0, ko = cab.konce ? cab.konce[e] : cab.scene, g = new THREE.Group(), S = celoStieracov(id, e); g.rotation.y = e ? Math.PI : 0; ko.add(g);
       let dy = 0; if (cab.konce) { cab.konce[0].updateWorldMatrix(true, false); dy = cab.konce[0].matrixWorld.elements[13]; } S.G.position.y = -dy; g.add(S.G); this.C.push(S); // súradnice stieračov sú od koľajnice
-      for (const s of jeden ? [1] : [-1, 1]) { // jeden = jediné sklo so stieračom v strede
+      for (const s of K.nie ? [] : jeden ? [1] : [-1, 1]) { // jeden = jediné sklo so stieračom v strede
         const a = jeden ? (X0 < 0 ? X0 : -X1) : s > 0 ? X0 : -X1, c = s > 0 ? X1 : -X0, w = S.W.find((q) => jeden || Math.sign(q.x) === s), q = new THREE.BufferGeometry(), B = [[a, Y0, Z0], [c, Y0, Z0], [c, Y1, Z1], [a, Y1, Z1]], za4 = (v) => new THREE.Float32BufferAttribute([v, v, v, v].flat(), v.length); q.setAttribute('position', new THREE.Float32BufferAttribute(B.flat(), 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]);
         q.setAttribute('sw', new THREE.Float32BufferAttribute(B.flatMap(([x, y]) => (w ? [(x - w.x) * w.zr * w.sx, (y + dy - w.y) * w.dy * w.sy] : [9, 9])), 2)); q.setAttribute('sa', za4(w ? [w.A, w.L, w.u0, w.u1] : [1, 0, 0, 1])); q.setAttribute('sb', za4(w ? [w.r, 0, 0] : [0, 0, 0])); const sk = new THREE.Mesh(q, m); sk.renderOrder = 6; g.add(sk); } }
   }
