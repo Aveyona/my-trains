@@ -9,16 +9,16 @@ import { O } from './udaje-svit-areal.js';
 
 const PI = Math.PI, A = -7.7 * PI / 180, CA = Math.cos(A), SA = Math.sin(A), KX = 72969, KZ = 111200, OK = 0x2b363d, SI = 0xb9bfc0, SI2 = 0x858d90, TM = 0x474d50, BET = 0xb5b1a5, MOD = 0x2f5fa8, SKLO = 0x35505c, RUR = 0xc3c8c8;
 const P = (u, v) => [Math.round((20.187 + (u * CA - v * SA) / KX) * 1e7), Math.round((49.0567 - (u * SA + v * CA) / KZ) * 1e7)];
-const novy = () => ({ G: new THREE.Group(), b: new Builder(), o: new Mur(1.1), t: new Mur(0.62), svetla: [], lampy: [] });
-const kv = (b, x0, x1, y0, y1, z0, z1, c) => b.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c);
-const valec = (b, x, z, y0, y1, r0, r1, c, n = 18, dno = false) => b.geo(new THREE.CylinderGeometry(r1, r0, y1 - y0, n, 1, !dno), c, new THREE.Matrix4().setPosition(x, (y0 + y1) / 2, z));
+export const novy = () => ({ G: new THREE.Group(), b: new Builder(), o: new Mur(1.1), t: new Mur(0.62), svetla: [], lampy: [] });
+export const kv = (b, x0, x1, y0, y1, z0, z1, c) => b.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c);
+export const valec = (b, x, z, y0, y1, r0, r1, c, n = 18, dno = false) => b.geo(new THREE.CylinderGeometry(r1, r0, y1 - y0, n, 1, !dno), c, new THREE.Matrix4().setPosition(x, (y0 + y1) / 2, z));
 const STENY = [0xd8d6cb, 0xc9cbc6, 0xd3cdbd, 0xbfc5c6], DOMY = [0xd2c4ad, 0xc7ae98, 0xcfc8b8];
 /** zvislý obdĺžnik na stene kvádra: i = 0 západ, 1 východ, 2 sever, 3 juh; a, c = rozsah pozdĺž steny */
-const naStene = (b, k, i, a, c, y0, y1, col, d = 0.06) => { const x = i ? k[1] + d : k[0] - d, z = i === 2 ? k[2] - d : k[3] + d; if (i === 0) b.quad([x, y0, a], [x, y0, c], [x, y1, c], [x, y1, a], col); else if (i === 1) b.quad([x, y0, c], [x, y0, a], [x, y1, a], [x, y1, c], col); else if (i === 2) b.quad([c, y0, z], [a, y0, z], [a, y1, z], [c, y1, z], col); else b.quad([a, y0, z], [c, y0, z], [c, y1, z], [a, y1, z], col); };
+export const naStene = (b, k, i, a, c, y0, y1, col, d = 0.06) => { const x = i ? k[1] + d : k[0] - d, z = i === 2 ? k[2] - d : k[3] + d; if (i === 0) b.quad([x, y0, a], [x, y0, c], [x, y1, c], [x, y1, a], col); else if (i === 1) b.quad([x, y0, c], [x, y0, a], [x, y1, a], [x, y1, c], col); else if (i === 2) b.quad([c, y0, z], [a, y0, z], [a, y1, z], [c, y1, z], col); else b.quad([a, y0, z], [c, y0, z], [c, y1, z], [a, y1, z], col); };
 /** je stena i kvádra k voľná aspoň od výšky, ktorú vráti? (vedľa nej stojí iný kváder) */
-const kryje = (K, k, i) => { let y = k[5]; const L = i < 2 ? k[3] - k[2] : k[1] - k[0]; for (const q of K) { if (q === k) continue; const d = [Math.abs(q[1] - k[0]), Math.abs(q[0] - k[1]), Math.abs(q[3] - k[2]), Math.abs(q[2] - k[3])][i], s = i < 2 ? Math.min(q[3], k[3]) - Math.max(q[2], k[2]) : Math.min(q[1], k[1]) - Math.max(q[0], k[0]); if (d < 3 && s > L * 0.35) y = Math.max(y, q[4]); } return y; };
+export const kryje = (K, k, i) => { let y = k[5]; const L = i < 2 ? k[3] - k[2] : k[1] - k[0]; for (const q of K) { if (q === k) continue; const d = [Math.abs(q[1] - k[0]), Math.abs(q[0] - k[1]), Math.abs(q[3] - k[2]), Math.abs(q[2] - k[3])][i], s = i < 2 ? Math.min(q[3], k[3]) - Math.max(q[2], k[2]) : Math.min(q[1], k[1]) - Math.max(q[0], k[0]); if (d < 3 && s > L * 0.35) y = Math.max(y, q[4]); } return y; };
 
-function hala(q, k, K) {
+export function hala(q, k, K) {
   const { b, svetla } = q, [x0, x1, z0, z1, h, g, f, pod] = k, w = x1 - x0, d = z1 - z0, v = h - g, S = Math.min(w, d), strecha = parseInt(f, 16), n = Math.abs(x0 * 7 + z0 * 3 | 0), dom = v > 15 && S < 28 && S > 12 && Math.max(w, d) > 34, modra = (strecha & 255) > ((strecha >> 16) & 255) + 50, c = modra ? 0xd9dcda : dom ? DOMY[n % 3] : STENY[n % 4];
   if (pod) { kv(b, x0, x1, h - 0.4, h, z0, z1, strecha); for (const x of [x0 + 0.6, x1 - 0.6]) for (const z of [z0 + 0.5, z1 - 0.5]) b.box(x, (g - 1 + h) / 2, z, 0.35, h - g + 1, 0.35, TM); return; } // prístrešok nad vlečkou
   kv(b, x0, x1, g - 4, h - 0.05, z0, z1, c); if (S > 6) { kv(b, x0 + 0.35, x1 - 0.35, h - 0.1, h + 0.02, z0 + 0.35, z1 - 0.35, strecha); for (const [a, e, r, t] of [[x0, x1, z0, z0 + 0.35], [x0, x1, z1 - 0.35, z1], [x0, x0 + 0.35, z0, z1], [x1 - 0.35, x1, z0, z1]]) kv(b, a, e, h - 0.05, h + 0.35, r, t, SI2); } else kv(b, x0, x1, h - 0.05, h + 0.05, z0, z1, strecha);
@@ -33,7 +33,7 @@ function hala(q, k, K) {
   }
 }
 /** svetlík, šed alebo strojovňa na streche */
-function nadstavba(b, [x0, x1, z0, z1, h, d]) { const w = x1 - x0, l = z1 - z0; if (Math.max(w, l) > 3 * Math.min(w, l) && Math.min(w, l) < 9) { const X = w > l, m = X ? (z0 + z1) / 2 : (x0 + x1) / 2, V = X ? (t, s, y) => [t, y, s] : (t, s, y) => [s, y, t], [a, c] = X ? [x0, x1] : [z0, z1], [e, f] = X ? [z0, z1] : [x0, x1], Q = (p, q, r, s, col) => X ? b.quad(s, r, q, p, col) : b.quad(p, q, r, s, col); // hrebeň: z oboch strán sklo, na čelách trojuholníky
+export function nadstavba(b, [x0, x1, z0, z1, h, d]) { const w = x1 - x0, l = z1 - z0; if (Math.max(w, l) > 3 * Math.min(w, l) && Math.min(w, l) < 9) { const X = w > l, m = X ? (z0 + z1) / 2 : (x0 + x1) / 2, V = X ? (t, s, y) => [t, y, s] : (t, s, y) => [s, y, t], [a, c] = X ? [x0, x1] : [z0, z1], [e, f] = X ? [z0, z1] : [x0, x1], Q = (p, q, r, s, col) => X ? b.quad(s, r, q, p, col) : b.quad(p, q, r, s, col); // hrebeň: z oboch strán sklo, na čelách trojuholníky
     Q(V(a, e, d), V(a, m, h + 0.4), V(c, m, h + 0.4), V(c, e, d), 0x8fa3a8); Q(V(a, m, h + 0.4), V(a, f, d), V(c, f, d), V(c, m, h + 0.4), 0x9aa09e); for (const [t, s] of [[a, 0], [c, 1]]) { const T = [V(t, e, d), V(t, f, d), V(t, m, h + 0.4)]; if (s !== (X ? 1 : 0)) T.reverse(); b.tri(...T, SI); }
   } else { kv(b, x0, x1, d, h, z0, z1, SI); kv(b, x0 - 0.15, x1 + 0.15, h, h + 0.15, z0 - 0.15, z1 + 0.15, SI2); } }
 /** hala s oblúkovou strechou a hrebeňom pozdĺž osi z */
