@@ -34,7 +34,7 @@ function mytn_fan_cast( $uid, $now ) {
 /** Dvojica vodiča a usporiadateľa z pohľadu hráča alebo null. */
 function mytn_fan_dvojica( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'usporiadatel' === $d['rola'] ? $d : null;
+	return mytn_spol_volna( $d ) ? $d : null;
 }
 
 /** Prečo hráč misiu nemá odomknutú; prázdne = má. */
@@ -60,7 +60,7 @@ function mytn_fan_prijat( $uid, $id, $now ) {
 		return '';
 	}
 	$d = mytn_fan_dvojica( $uid, $now );
-	return $d && $d['vodic'] === $uid ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako usporiadateľa: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na mape. Keď pozvánku prijme, spusti misiu znova.';
+	return $d && $d['vodic'] === $uid ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča do misie: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Úlohy usporiadateľa: prvá je ešte pred odchodom, ostatné idú po krokoch misie. */
