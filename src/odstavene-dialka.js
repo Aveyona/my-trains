@@ -2,7 +2,7 @@
 // zblízka skutočná skriňa vozňa bez podrobností, ďalej jej zjednodušený tvar a úplne vzadu len kvádre a valce. Celé koľajisko je tak pár kreslení, nech v ňom stojí akokoľvek veľa vozňov.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { vozenDialky } from './vlak.js';
+import { Vlak, vozenDialky } from './vlak.js';
 
 const kocka = (w, h, l, y, z = 0) => new THREE.BoxGeometry(w, h, l).translate(0, y, z), valec = (r, l, y) => new THREE.CylinderGeometry(r, r, l, 8, 1).rotateX(Math.PI / 2).translate(0, y, 0);
 /** jednoduché tvary dlhé 1 m, naťahujú sa podľa dĺžky vozidla; výšky sú v metroch nad koľajnicou */
@@ -15,7 +15,7 @@ const LOKO = { 742: 0xa8322a, 720: 0x8c2f28, 721: 0xa03a2c, 770: 0xa8322a, 771: 
 
 export class OdstaveneDialka {
   /** h = { scene, net, touch, dlzka(typ) } */
-  constructor(h) { this.h = h; [this.zblizka, this.blizko, this.stred] = h.touch ? [28, 45, 260] : [60, 110, 700]; this.M = new Map(); this.poz = new Map(); this.kluc = ''; this.G = new THREE.Group(); this.G.name = 'odstavene'; h.scene.add(this.G); this.mat = new THREE.MeshLambertMaterial(); this.far = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); this.tma = new THREE.MeshLambertMaterial({ color: 0x24211f }); this.I = new THREE.Matrix4(); }
+  constructor(h) { this.h = h; [this.zblizka, this.blizko, this.stred] = h.touch ? [28, 45, 260] : [60, 85, 700]; this.V = new Map(); this.M = new Map(); this.poz = new Map(); this.kluc = ''; this.G = new THREE.Group(); this.G.name = 'odstavene'; h.scene.add(this.G); this.mat = new THREE.MeshLambertMaterial(); this.far = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); this.tma = new THREE.MeshLambertMaterial({ color: 0x24211f }); this.I = new THREE.Matrix4(); }
   /** miesta vozidiel jednej súpravy: matica, typ, dĺžka; počítajú sa raz, kým sa nenačítajú iné koľaje */
   miesta(q) {
     const { net } = this.h, z = this.poz.get(q[0]); if (z && z.gen === net.gen) return z; const E = net.edges[q[0]]; if (!E) return null;
@@ -31,13 +31,20 @@ export class OdstaveneDialka {
   hromada(k, g, m, n, tien) {
     let o = this.M.get(k); if (!o || o.max < n) { if (o) { this.G.remove(o); o.dispose(); } const max = Math.max(16, Math.ceil(n * 1.4)); o = new THREE.InstancedMesh(g, m, max); o.max = max; o.castShadow = tien; o.receiveShadow = tien; o.raycast = () => {}; this.M.set(k, o); this.G.add(o); } o.count = 0; return o;
   }
+  /** presný vozeň na spoločné kreslenie: [[tvar, materiál, miesto vo vozni, tiene], …] aj s podvozkami a nápismi; null = rušeň alebo kĺbový vozeň, tie sa kreslia samostatne; undefined = ešte nie je pripravený */
+  presny(v, plny, postav) {
+    if (/^R\d/.test(v)) return null; const k = v + (plny ? '+' : ''); if (this.V.has(k) || !postav) return this.V.get(k);
+    const o = new Vlak(new THREE.Group(), this.h.net); o.spolu = true; o.set([v, v], { len: 0, bogie: 0, wheel: 0.5 }); if (!plny) o.nl = '00'; const w = o.voz[0], P = []; if (w.M || w.os || w.H || !w.t.telo || !w.t.m.nakl) { this.V.set(k, null); return null; } // druhý vozeň nesie značky konca vlaku, preto sa berie prvý
+    const telo = w.t.telo, ber = (m, M) => { if (!m.visible) return; m.updateMatrix(); const X = M.clone().multiply(m.matrix); if (m.isMesh && !m.isInstancedMesh && m.geometry.attributes.position) { const cast = m.geometry !== telo && m.geometry.attributes.position === telo.attributes.position; /* zatvorené kryty a skriňa sú kusy jedného tvaru */ if (!cast || !P.some((q) => q[0] === telo)) P.push([cast ? telo : m.geometry, m.material, X, m.castShadow]); } for (const c of m.children) ber(c, X); };
+    ber(w.G, new THREE.Matrix4()); w.B.forEach((B, j) => { B.position.set(0, 0, (j ? 1 : -1) * w.z.bogie); B.rotation.set(0, 0, 0); ber(B, new THREE.Matrix4()); }); this.V.set(k, P); return P;
+  }
   /** celá súprava je zblízka skutočná; pri dlhej nákladnej sa samostatne kreslia len vozne do this.zblizka metrov od bodu c, ostatné hromadne */
   static osobna(q) { return !q[7] && q[4].some((v) => !/^R\d/.test(v) && !DRUH[v] && !KRYTE.has(v)); }
   /** nakreslí súpravy Q = [[záznam, vzdialenosť, skutočná súprava alebo undefined]]; naloz(záznam) = vozne sú plné. Prestavia sa len vtedy, keď sa zoznam zmenil */
   ukaz(Q, naloz, c) {
-    const S = new Map(); let kl = this.h.net.gen + ''; for (const [q, d, o] of Q) { let z = ''; if (o) { const vse = OdstaveneDialka.osobna(q); o.voz.forEach((w, i) => { const p = w.G.position, on = vse || Math.hypot(p.x - c.x, p.z - c.z) < this.zblizka; w.G.visible = on; for (const b of w.B) b.visible = on; if (on) { S.set(q[0] * 32 + i, 1); z += '.' + i; } }); } kl += '|' + q[0] + z + (d < this.blizko ? 'b' : d < this.stred ? 's' : ''); }
+    const S = new Map(); let kl = this.h.net.gen + ''; for (const [q, d, o] of Q) { let z = ''; if (o) { const vse = OdstaveneDialka.osobna(q), plne = naloz(q); o.voz.forEach((w, i) => { const p = w.G.position, on = vse || Math.hypot(p.x - c.x, p.z - c.z) < (this.presny(q[4][i], plne) ? 14 : this.zblizka); w.G.visible = on; for (const b of w.B) b.visible = on; if (on) { S.set(q[0] * 32 + i, 1); z += '.' + i; } }); } kl += '|' + q[0] + z + (d < this.blizko ? 'b' : d < this.stred ? 's' : ''); }
     if (kl === this.kluc) return; this.kluc = kl; if (this.poz.size > 400) this.poz.clear(); const H = new Map(), daj = (k, g, m, t, M, f) => { let h = H.get(k); if (!h) H.set(k, h = { g, m, t, P: [] }); h.P.push(M, f); }; let novy = 0;
-    for (const [q, d] of Q) { const mi = this.miesta(q); if (!mi) continue; const plne = naloz(q); for (const [i, w] of mi.V.entries()) { if (S.has(q[0] * 32 + i)) continue;
+    for (const [q, d] of Q) { const mi = this.miesta(q); if (!mi) continue; const plne = naloz(q); for (const [i, w] of mi.V.entries()) { if (S.has(q[0] * 32 + i)) continue; if (d < this.blizko) { let p = this.presny(w.v, plne, !novy); if (p === undefined) { this.kluc = ''; } else if (p) { if (!p.bol) { p.bol = 1; novy = 1; this.kluc = ''; } for (const x of p) daj(x[0].id + '|' + x[1].id, x[0], x[1], x[3], w.m.clone().multiply(x[2]), null); continue; } }
       const loko = /^R\d/.test(w.v), t = d < this.stred ? vozenDialky(w.v, !novy) : null; if (d < this.stred && (!t || t.nove)) { novy = 1; this.kluc = ''; } // najviac jeden nový druh naraz, aby hra nesekala
       const dl = this.I.clone().makeScale(1, 1, w.n).premultiply(w.m); if (t && t.telo && d < this.blizko) { daj('t' + w.v, t.telo, t.mat, true, w.m, null); if (t.naklad && plne) daj('n' + w.v, t.naklad, t.mat, true, w.m, null); } else if (t && t.hrube(plne)) { const n = plne && t.naklad ? 'N' : 'h'; daj(n + w.v, t.hrube(plne), this.far, false, w.m, null); }
       else { const c = w.v.slice(1), k = loko ? (KAPOTA.has(c) ? 'kapota' : 'rusen') : DRUH[w.v] === 'naklad' && !plne ? 'plosina' : DRUH[w.v] || 'skrina'; daj(k, null, this.mat, false, dl, loko ? LOKO[c] || 0x8a3a30 : FARBA[w.v] || 0x6b4a3c); }
