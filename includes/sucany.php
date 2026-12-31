@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: misie z betonárskeho závodu Prefa Sučany (data/misie-sucany.json, história v data/historia.json).
- * Sú otvorené všetkým. Kohút v rúre ide sám aj vo dvojici, Dva pásy ponad trať len vo dvojici; druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Dostane ich majiteľ podniku (pole mis v data/priemysel.json, kúpu aj limitu raz za deň stráži spoločný kód). Kohút v rúre ide sám aj vo dvojici, Dva pásy ponad trať len vo dvojici; druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  * Tretia misia, Kocka číslo sedem, sa hrá pešo a je v includes/kocka-misia.php.
  */
 if ( ! defined( 'ABSPATH' ) ) {
