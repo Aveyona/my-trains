@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
 import { textMat } from './world.js';
-import { DRUHY, OS, vHaleDepa } from './depo-pravidla.js';
+import { DRUHY, os, vHaleDepa, TOC_X, TOC_R, prijazd } from './depo-pravidla.js';
+import { postav as postavTocnu } from './modely/stavby/tocne.js';
+import { TVARY } from './pozemok-tvary.js';
+import { plagat } from './billboard.js';
 
 const PLECH = 0x9aa5a8, PLECH2 = 0x8a9598, STRECHA = 0x5a3a34, BET = 0xaaa79d, VRATA = 0x2f5d8a, OKNO = 0x35464f, OMIETKA = 0xd9d2bf, KOV = 0x4c5358, HRDZA = 0x6b5446, STRK = 0x837d73;
 /** sedlová strecha s presahom p pozdĺž osi x */
@@ -50,6 +53,7 @@ const TVAR = {
   lampa(b) { b.box(0, 0, 0, 0.5, 0.6, 0.5, BET).rod([0, 0.2, 0], [0, 7.6, 0], 0.08, 0x7d8486, 8).rod([0, 7.6, 0], [0, 7.8, 1.5], 0.045, 0x7d8486).box(0, 7.76, 1.6, 0.28, 0.1, 0.7, KOV); },
   tabula(b) { for (const x of [-2, 2]) b.box(x, 1, 0, 0.16, 3.4, 0.16, KOV); b.box(0, 2.35, 0, 5, 1.9, 0.12, 0x0d2f6c); },
 };
+Object.assign(TVAR, TVARY);
 const T = new Map(), sablona = (k) => { let b = T.get(k); if (!b) { b = new Builder(); TVAR[k](b); T.set(k, b); } return b; };
 /** pridá šablónu do spoločnej siete: stred x, y, z a otočenie a v rovine pozemku */
 const vloz = (b, t, x, y, z, a) => { const c = Math.cos(a), s = Math.sin(a), { p, n } = t; for (let i = 0; i < p.length; i += 3) { b.p.push(x + p[i] * c - p[i + 2] * s, y + p[i + 1], z + p[i] * s + p[i + 2] * c); b.n.push(n[i] * c - n[i + 2] * s, n[i + 1], n[i] * s + n[i + 2] * c); b.c.push(t.c[i], t.c[i + 1], t.c[i + 2]); } };
@@ -57,7 +61,7 @@ let pletM = null; const pletivo = () => { if (pletM) return pletM; const c = doc
 
 /** plot okolo pozemku s bránou na strane podľa otočenia: 0 od trate, 90 a 270 na koncoch, 180 k trati */
 function oplot(b, m, r, zem, G, pr) {
-  const X = m.w / 2 - 0.3, Z = m.h / 2 - 0.3, S = [[[-X, -Z], [X, -Z]], [[X, -Z], [X, Z]], [[X, Z], [-X, Z]], [[-X, Z], [-X, -Z]]], p = [], u = [], ix = [], brana = Math.round(r / 90) % 4;
+  const X = m.w / 2 - 0.3, Z = m.h / 2 - 0.3, S = [[[-X, -Z], [X, -Z]], [[X, -Z], [X, Z]], [[X, Z], [-X, Z]], [[-X, Z], [-X, -Z]]], p = [], u = [], ix = [], OS = os(m), brana = Math.round(r / 90) % 4;
   S.forEach(([A, B], k) => {
     const L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.round(L / 3), at = (d) => { const f = d / L, x = A[0] + (B[0] - A[0]) * f, z = A[1] + (B[1] - A[1]) * f; return [x, zem(x, z), z]; }, V = k === brana ? [L / 2 - 4, L / 2 + 4] : null, K = !pr ? null : m.sm > 0 && k === 3 ? [Z - OS - 2.6, Z - OS + 2.6] : m.sm < 0 && k === 1 ? [Z + OS - 2.6, Z + OS + 2.6] : null /* otvor pre koľaj z trate */, D = []; for (let i = 0; i <= n; i++) { const d = i * L / n; if ([V, K].every((q) => !q || d <= q[0] || d >= q[1])) D.push(d); } if (V) D.push(...V.filter((d) => !K || d <= K[0] || d >= K[1])); if (K) D.push(...K.filter((d) => !V || d <= V[0] || d >= V[1])); D.sort((a, c) => a - c);
     for (const d of D) { const q = at(d), v = V && V.includes(d); b.rod([q[0], q[1] - 0.4, q[2]], [q[0], q[1] + (v ? 2.4 : 2), q[2]], v ? 0.09 : 0.04, KOV, 6); }
@@ -72,6 +76,16 @@ function plocha(b, o, w2) {
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) b.quad(P[i][j], P[i][j + 1], P[i + 1][j + 1], P[i + 1][j], (i + j) % 2 ? BET : 0xa39f95); const dol = (q) => [q[0], q[1] - 0.7, q[2]], bok = (A, B) => b.quad(dol(A), dol(B), B, A, 0x918d84);
   for (let i = 0; i < N; i++) { bok(P[i][M], P[i + 1][M]); bok(P[i + 1][0], P[i][0]); } for (let j = 0; j < M; j++) { bok(P[N][j + 1], P[N][j]); bok(P[0][j], P[0][j + 1]); }
 }
+/** kus asfaltovej cesty kopíruje terén, susedné kusy sa spoja */
+function cesta(b, o, w2) {
+  const { l, w } = DRUHY.cesta, N = 4, q = (x, z, h) => w2(o, x, z, h); for (let i = 0; i < N; i++) { const a = -l / 2 + i * l / N, c = a + l / N; b.quad(q(a, -w / 2, 0.12), q(a, w / 2, 0.12), q(c, w / 2, 0.12), q(c, -w / 2, 0.12), 0x57585a); for (const s of [-1, 1]) { const z = s * w / 2, e = s * (w / 2 + 0.5); if (s > 0) b.quad(q(a, z, 0.12), q(a, e, -0.25), q(c, e, -0.25), q(c, z, 0.12), 0x837d73); else b.quad(q(c, z, 0.12), q(c, e, -0.25), q(a, e, -0.25), q(a, z, 0.12), 0x837d73); } }
+}
+/** body prístupovej cesty po troch metroch: začína päť metrov vnútri pozemku */
+export function bodyPrijazdu(m) { const p = prijazd(m); if (!p) return []; const [A, B] = p.P, k = Math.round(p.r / 90) % 4, D = [[0, 5], [-5, 0], [0, -5], [5, 0]][k], C = [A[0] + D[0], A[1] + D[1]], O = [C, A], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.ceil(L / 3)); for (let i = 1; i <= n; i++) O.push([A[0] + (B[0] - A[0]) * i / n, A[1] + (B[1] - A[1]) * i / n]); return O; }
+function pristup(b, m, zem) {
+  const O = bodyPrijazdu(m), R = O.map((q, i) => { const a = O[Math.max(0, i - 1)], c = O[Math.min(O.length - 1, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / l, nz = (c[0] - a[0]) / l, V = (w, h) => { const x = q[0] + nx * w, z = q[1] + nz * w; return [x, zem(x, z) + h, z]; }; return [V(-2.9, -0.25), V(-2.4, 0.12), V(0, 0.15), V(2.4, 0.12), V(2.9, -0.25)]; });
+  for (let i = 1; i < R.length; i++) for (let j = 0; j < 4; j++) b.quad(R[i - 1][j], R[i - 1][j + 1], R[i][j + 1], R[i][j], j === 1 || j === 2 ? 0x57585a : 0x837d73);
+}
 /** koľaj na vystavenie: rovná, prípadne v miernom sklone; vráti { y0, y1 } = výška temena koľajníc na koncoch */
 function kolaj(b, o, w2, L = DRUHY.kolaj.l) {
   const H = []; for (let i = 0; i <= 10; i++) H.push(Math.max(...[-1.6, 0, 1.6].map((z) => w2(o, -L / 2 + i * L / 10, z, 0)[1]))); let y0 = H[0], y1 = H[10]; const nad = Math.max(0, ...H.map((h, i) => h - (y0 + (y1 - y0) * i / 10))) + 0.2; y0 += nad; y1 += nad;
@@ -81,25 +95,29 @@ function kolaj(b, o, w2, L = DRUHY.kolaj.l) {
   if (L === DRUHY.kolaj.l) for (const e of [-1, 1]) for (const z of [-0.752, 0.752]) kus(e * (X - 0.5) - 0.15, e * (X - 0.5) + 0.15, z - 0.12, z + 0.12, 0, 1.15, 0, 0xb3261e); if (L === DRUHY.kolaj.l) for (const e of [-1, 1]) kus(e * (X - 0.5) - 0.2, e * (X - 0.5) + 0.2, -1.2, 1.2, 0.85, 1.2, 0, 0xd8d4c8);
   for (const k of ['p', 'n', 'c']) for (const v of t[k]) b[k].push(v); return { y0: y0 + 0.22, y1: y1 + 0.22 };
 }
-const text = (G, s, w, h, x, y, z, a, von) => { const g = new THREE.PlaneGeometry(w, h), mt = textMat(s, { bg: '#0d2f6c', frame: false, h: Math.max(64, Math.round(1024 * h / w)) }); for (const e of [0, Math.PI]) { const q = new THREE.Mesh(g, mt), f = -a + e; q.rotation.y = f; q.position.set(x + Math.sin(f) * von, y, z + Math.cos(f) * von); G.add(q); } };
+const text = (G, s, w, h, x, y, z, a, von, bg = '#0d2f6c') => { const g = new THREE.PlaneGeometry(w, h), mt = textMat(s, { bg, frame: false, h: Math.max(64, Math.round(1024 * h / w)) }); for (const e of [0, Math.PI]) { const q = new THREE.Mesh(g, mt), f = -a + e; q.rotation.y = f; q.position.set(x + Math.sin(f) * von, y, z + Math.cos(f) * von); G.add(q); } };
 
 /**
  * D = { o: objekty, n: názov, m: majiteľ, k: metre prípojky vnútri pozemku alebo 0, ky: výška jej koľajnice, plan: 1 = náhľad, v ktorom sa prípojka dokreslí }, m = pozemok, zem(x, z) = výška terénu na mieste pozemku, mat = materiál s farbami vrcholov.
  * Vráti { G, lampy: [[x, y, z]], kolaje: [{ x, z, a, y0, y1, v }] }.
  */
 export function postavDepo(D, m, zem, mat) {
-  const G = new THREE.Group(), b = new Builder(), lampy = [], kolaje = [], w2 = (o, x, z, h) => { const a = o.r * Math.PI / 180, X = o.x + x * Math.cos(a) - z * Math.sin(a), Z = o.z + x * Math.sin(a) + z * Math.cos(a); return [X, zem(X, Z) + h, Z]; };
-  const dnu = D.k > 0 && vHaleDepa(D.o, m); // prípojka vedie až do haly
+  const G = new THREE.Group(), b = new Builder(), lampy = [], kolaje = [], stoja = [], w2 = (o, x, z, h) => { const a = o.r * Math.PI / 180, X = o.x + x * Math.cos(a) - z * Math.sin(a), Z = o.z + x * Math.sin(a) + z * Math.cos(a); return [X, zem(X, Z) + h, Z]; };
+  let most = null; const dnu = D.k > 0 && vHaleDepa(D.o, m); // prípojka vedie až do haly
   for (const o of D.o) {
     const d = DRUHY[o.t], a = o.r * Math.PI / 180; if (!d) continue;
-    if (o.t === 'plot') oplot(b, m, o.r, zem, G, D.k > 0); else if (o.t === 'hala' && dnu) vloz(b, sablona('halaO'), o.x, D.ky, o.z, m.sm > 0 ? 0 : Math.PI); else if (o.t === 'plocha') plocha(b, o, w2); else if (o.t === 'kolaj') kolaje.push({ x: o.x, z: o.z, a, ...kolaj(b, o, w2), v: o.v || [] });
+    if (o.t === 'tocna') { if (!D.toc && !D.plan) continue; /* pribudla počas jazdy ku koľaji, ktorá už stojí: ukáže sa po novom načítaní */ const u = m.sm > 0 ? Math.PI : 0, q = postavTocnu({ T: D.toc || { r: TOC_R, u, K: [{ u }, { u: u + Math.PI }] } }), y = D.toc ? D.ky : Math.max(...[[0, 0], [-11, 0], [11, 0], [0, 11], [0, -11]].map(([i, j]) => zem(o.x + i, o.z + j))) + 0.45; vloz(b, q.b, o.x, y, o.z, 0); most = q.G.children[0]; most.position.set(o.x, y, o.z); G.add(most); } else if (o.t === 'plot') oplot(b, m, o.r, zem, G, D.k > 0); else if (o.t === 'hala' && dnu) vloz(b, sablona('halaO'), o.x, D.ky, o.z, m.sm > 0 ? 0 : Math.PI); else if (o.t === 'plocha') plocha(b, o, w2); else if (o.t === 'prijazd') pristup(b, m, zem); else if (o.t === 'cesta') cesta(b, o, w2); else if (o.t === 'kolaj') kolaje.push({ x: o.x, z: o.z, a, ...kolaj(b, o, w2), v: o.v || [] });
     else {
       const y = Math.max(...[[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([i, j]) => w2(o, i * d.l / 2, j * d.w / 2, 0)[1])) + (D.o.some((q) => q.t === 'plocha') && o.t !== 'lampa' && o.t !== 'tabula' ? 0.12 : 0); vloz(b, sablona(o.t), o.x, y, o.z, a);
+      if (d.auto) stoja.push({ x: o.x, y: y + 0.16, z: o.z, a, b: o.b || '' }); if (d.txt) { const v = o.t === 'billvelky', q = plagat(o.b, v ? 9.4 : 6, v ? 3.8 : 3), n = v ? 0.36 : 0.09; q.position.set(o.x - Math.sin(a) * n, y + (v ? 9.4 : 4.3), o.z + Math.cos(a) * n); q.rotation.y = -a; G.add(q); }
       if (o.t === 'lampa') { const q = w2(o, 0, 1.6, 0); lampy.push([q[0], y + 7.7, q[2]]); } if (o.t === 'tabula') { text(G, D.n || 'Depo', 4.7, 0.95, o.x, y + 2.7, o.z, a, 0.08); text(G, D.m || '', 4.7, 0.5, o.x, y + 1.8, o.z, a, 0.08); }
     }
   }
-  if (D.k && D.plan) kolaj(b, { x: (m.sm > 0 ? -1 : 1) * (m.w / 2 - D.k / 2), z: OS, r: 0 }, w2, D.k);
-  if (!b.empty) { const q = new THREE.Mesh(b.build(), mat); q.castShadow = q.receiveShadow = true; G.add(q); } return { G, lampy, kolaje };
+  if (D.m) { // tabuľa Súkromný pozemok v rohu pri trati a na opačnom konci vzadu
+    for (const [x, z, a] of [[-m.w / 2 + 2.2, m.h / 2 - 1.2, 0], [m.w / 2 - 2.2, 1.2 - m.h / 2, Math.PI]]) { const y = zem(x, z); vloz(b, sablona('sukromny'), x, y, z, a); text(G, 'SÚKROMNÝ POZEMOK', 1.94, 0.5, x, y + 2, z, a, 0.035, '#7a1f1f'); text(G, D.m, 1.94, 0.5, x, y + 1.5, z, a, 0.035, '#7a1f1f'); }
+  }
+  if (D.k && D.plan) for (const [A, B] of D.o.some((o) => o.t === 'tocna') ? [[0, TOC_X - TOC_R], [TOC_X + TOC_R, D.k]] : [[0, D.k]]) if (B > A) kolaj(b, { x: (m.sm > 0 ? -1 : 1) * (m.w / 2 - (A + B) / 2), z: os(m), r: 0 }, w2, B - A);
+  if (!b.empty) { const q = new THREE.Mesh(b.build(), mat); q.castShadow = q.receiveShadow = true; G.add(q); } return { G, lampy, kolaje, most, stoja };
 }
 /** uvoľní pamäť karty; spoločné materiály ostanú */
 export function zrusDepo(G) { G.traverse((o) => { if (!o.isMesh && !o.isPoints) return; if (!o.userData.cudzie) { o.geometry.dispose(); if (o.material.map && o.material !== pletM && o.material.isMeshStandardMaterial) { o.material.map.dispose(); o.material.dispose(); } } }); }
