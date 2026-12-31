@@ -50,7 +50,7 @@ export function nastupistia(S) {
     const { P, s0, s1, N, kr, pole } = rozvrh(n), prve = n === '1', { bod, naS } = P;
     const kv = (s, o, h, dl, vy, si, c) => { const r = naS(s); b.box(r.x + r.ax * o, r.y + h, r.z + r.az * o, dl, vy, si, c, r.ry); };
     // strecha: na ostrovoch dve plochy klesajúce do stredu, pri budove rovná
-    const rez = (s) => { const W = naS(s).W, a = -W / 2 + 0.2, c = W / 2 - (prve ? 0.02 : 0.2); return prve ? { a, c, m: 0, ha: 4.95, hm: 4.95, da: 4.52, dm: 4.52 } : { a, c, m: 0, ha: 5, hm: 4.74, da: 4.6, dm: 4.42 }; };
+    const rez = (s) => { const W = naS(s).W, a = -W / 2 + 0.3, c = W / 2 - (prve ? 0.02 : 0.3); return prve ? { a, c, m: 0, ha: 4.95, hm: 4.95, da: 4.52, dm: 4.52 } : { a, c, m: 0, ha: 5, hm: 4.74, da: 4.6, dm: 4.42 }; };
     const HO = [0, 1, 0], DO = [0, -1, 0], pod = prve ? [0xb0846f, 0xa37a66] : [0xd2bdd2, 0xc6b2c6] /* zem odráža zelené svetlo, preto má spodok nádych do ružova */, lem = prve ? 0x97a49a : 0xb7bcbd;
     for (let k = 0; k < N; k++) {
       const a = s0 + k * kr, e = a + kr, A = rez(a), E = rez(e), r = naS((a + e) / 2), von = [r.ax, 0, r.az], dnu = [-r.ax, 0, -r.az];
