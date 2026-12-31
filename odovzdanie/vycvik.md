@@ -72,6 +72,13 @@ Majiteľ 31. 12.: psychotesty do výcviku pre rušňovodičov a ďalších, nie 
 - Doložené: oblasti skúšania podľa prílohy č. 9 vyhlášky 245/2010 Z. z. (od 1. 1. 2027 ju mení vyhláška 368/2026 Z. z.). Náš návrh: podoba piatich úloh, časy, priemer 70 a najmenej 40 bodov v každej, 16 situácií v `MYTN_PSY_SITUACIE`.
 - Reakcie a riadenie rýchlosti meria hra, server kontroluje len rozsah a najkratší čas. Neskúšané na skutočnom telefóne.
 
+## Odovzdanie testu a obrázky otázok (1.0.11)
+
+- Každý test má číslo. Server si pamätá výsledok posledného testu (`vy`), druhé odovzdanie toho istého testu ho len vráti. Hra stratené odovzdanie dvakrát zopakuje.
+- Rozrobený test je odložený v prehliadači (`mytn-test-…`), po obnovení stránky sa dá dokončiť, kým je otvorený aj na serveri.
+- Pri preskúšaní sa hra raz za pol minúty a pri chybe odovzdania pýta, či preukaz medzitým nevrátil správca.
+- Keď sa z hry odstráni značka, treba zmeniť aj jej otázku. Otázku bez obrázka hra serveru nahlási (`bez`) a server ju nedá, `tools/skusky/otazky.mjs` ju nájde.
+
 ## Neskúšané
 Celá skúšobná jazda v skutočnej hre so serverom na webe. Vyhodnotenie sa skúša len na serverovom kóde.
 

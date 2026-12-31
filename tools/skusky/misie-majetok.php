@@ -58,6 +58,7 @@ $dvaja( 2, 1 ); over( 'pozvaný ju má v ponuke', true, in_array( 'hpil1', $hl( 
 $a = $zac( 2, 'hpil1' ); over( 'pozvaný ju začne na areál toho, kto pozval', '', $ch( $a ) );
 $r = is_wp_error( $a ) ? $a : $kon( 2, 'hpil1', $a['id'] ); over( 'aj dokončí', '', $ch( $r ) );
 over( 'pokus sa ráta majiteľovi, pozvanému nie', array( true, false ), array( mytn_mj_dnes( 1, 'hpil1' ), mytn_mj_dnes( 2, 'hpil1' ) ) );
+$dvaja( 2, 1 ); // po dokončení je pomocník, ktorý nesedí vo vlaku, voľný; pozval ho znova
 over( 'na ten istý areál dnes už nie', true, str_contains( $ch( $zac( 2, 'hpil1' ) ), 'ktorý ťa pozval' ) );
 mytn_spol_koniec( 2, $ms() ); podnik( 'lhradok', 2 ); $a = $zac( 2, 'hpil1' ); over( 'na svoj vlastný areál ide aj v ten deň', '', $ch( $a ) ); mytn_misia_akcia( 2, array( 'akcia' => 'zrusit', 'id' => $a['id'] ?? 0 ) );
 // depá pri Trenčíne: stačí jedno z troch

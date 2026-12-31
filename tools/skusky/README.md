@@ -322,6 +322,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `skusobna-jazda.mjs 350 /tmp/obr cista|zaciatocnik|cervena`: skúšobná jazda výcviku v náročnej, robot jazdí podľa riadku „Teraz“, body a zápis komisie dá kód servera (`skusobna-jazda.php`). Asi 5 minút na jazdu, tri druhy môžu bežať naraz.
 - `vycvik-cesta.php`: nový hráč so zapnutým zámkom od učiva po preukaz, aj neúspechy a opakovanie skúšky. `php tools/skusky/vycvik-cesta.php`, pár sekúnd.
 - `vycvik.mjs`: to isté v okne prehliadača s obrázkami. `node tools/skusky/vycvik.mjs /tmp/obr`, pol minúty; `HRA=1` overí aj tlačidlo v zostavenej hre.
+- `otazky.php`: všetky otázky vo všetkých testoch (jedna správna odpoveď, žiadna možnosť ani otázka dvakrát), dvojité odovzdanie testu a preukaz vrátený počas testu. `php tools/skusky/otazky.php`, pár sekúnd.
+- `otazky.mjs`: nakreslí obrázok ku každej otázke na jeden hárok, stratí odpoveď servera, obnoví stránku uprostred testu. Treba zostavenú hru. `node tools/skusky/otazky.mjs /tmp/obr`, asi minúta.
 - `psychotesty.php`: psychotest na kóde servera: náhodné úlohy, body, hranice, čas a akcia pre vyšetrovňu. `php tools/skusky/psychotesty.php`, pár sekúnd.
 - `psychotesty.mjs`: celý psychotest v okne prehliadača, robot ho urobí klávesmi na počítači a dotykom na obrazovke telefónu. `SIRKA=1 node tools/skusky/psychotesty.mjs /tmp/obr`, asi 5 minút, úlohy bežia v skutočnom čase; `TEL=1` len telefón.
 - `vycvik-kniha.mjs`: každá strana učebnice na šiestich obrazovkách, či má kresbu a zhrnutie a či nič nepretečie. `node tools/skusky/vycvik-kniha.mjs /tmp/kniha pomoc6` odfotí vymenované strany, `HAROK=1` všetky kresby. Asi 15 sekúnd, bez servera.
