@@ -27,6 +27,7 @@ import { obrys, dlazdice, dotravni, strom, cistePole, ZP, ZD } from './polia.js'
 import { drevina, ZL } from './les.js';
 import { Vysielace } from './vysielace.js';
 import { Kostoly } from './kostoly.js';
+import { vHrade, oznacHrad, SVETLO_HRADU } from './hrady-noc.js';
 import { vystrazne, svetlaKomina, VYSOKY } from './vystrazne.js';
 import { Priemysel } from './priemysel.js';
 import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihriska.js';
@@ -112,7 +113,7 @@ function wallMat() {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, SHARE);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 wuv; varying vec3 vU; varying vec4 vWs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=wuv; vWs=vec4((modelMatrix*vec4(position,1.0)).xyz,normal.y);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vU; varying vec4 vWs;' + UNI + MEADOW + SNEH + ` float gLit; vec3 gCol=vec3(1.0,0.66,0.3);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vU; varying vec4 vWs;' + UNI + MEADOW + SNEH + SVETLO_HRADU + ` float gLit; vec3 gCol=vec3(1.0,0.66,0.3);
         /* aká časť bodu obrazu padne do pásu |x|<h; w = šírka bodu. Ostrá hranica by pri pohybe blikala. Keď je bod väčší než celé okno, ostane priemer */
         float pas(float x,float h,float w){ return mix(clamp((min(x+w*0.5,h)-max(x-w*0.5,-h))/w,0.0,1.0),2.0*h,smoothstep(0.6,1.3,w)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -123,7 +124,7 @@ function wallMat() {
           diffuseColor.rgb*=mix(0.62,1.0,smoothstep(0.0,0.35,vU.y)); }
         else diffuseColor.rgb*=0.9+0.2*pas(fract(vU.y*2.6-0.25)-0.5,0.25,pw.y*2.6);
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF,sneh(vWs.xyz,vWs.w)*0.95);`)
-      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,gCol*0.95,gLit);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'if(abs(vU.z)>99.5) outgoingLight+=diffuseColor.rgb*hradSv(vWs.xyz,uNight,length(vViewPosition)); outgoingLight=mix(outgoingLight,gCol*0.95,gLit);\n#include <opaque_fragment>');
   };
   return m;
 }
@@ -403,6 +404,7 @@ export class Land {
       if (!kl) { const u = odKolaje(g, n, f, kol); if (u) { g = g.map((q, i) => q + u[i & 1]); ax += u[0]; az += u[1]; f = { ...f, x0: f.x0 + u[0], x1: f.x1 + u[0], z0: f.z0 + u[1], z1: f.z1 + u[1] }; dom.c = [dom.c[0] + u[0], dom.c[1] + u[1]]; for (const q of dom.pts) { q[0] += u[0]; q[1] += u[1]; } } 
         const o = !u && !vl && skratDom(g, n, kol, bu && bu.h > 1.5 && bu.h < 2.9); if (o) { g = o; dom.pts.length = 0; for (let i = 0; i < n; i++) dom.pts.push([g[2 * i], g[2 * i + 1]]); const X = dom.pts.map((q) => q[0]), Z = dom.pts.map((q) => q[1]); f = { ...f, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; dom.c = [(f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2]; ax = X.reduce((q, v) => q + v) / n; az = Z.reduce((q, v) => q + v) / n; } }
       const r0 = B.p.length; const tp = kl ? kl.yy + kl.hl : bu && bu.k > 1 && bu.k !== DRUH.KOSTOL ? objekt(B, g, n, bu, ox, oz, (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0], f.h || 0) : house(B, g, n, ov && ov.h ? ov.h : f.h || 5, ax, az, ox, oz, (x, z) => { const a = this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z))); return a[0]; }, KR, kos, ov && ov.farba, rez, ov && ov.valec ? 2 : vysoka(this.net, f.h, ax, az) || n >= 7 && PR.some((q) => ax > q.x0 && ax < q.x1 && az > q.z0 && az < q.z1 && vnutri(q.P, ax, az)), vl || blizky(predpis(bu, ax, az, KR.p < 0.1 || KR.m[0] === 11), ax, az), nadstavba(tiles, f, ax, az));
+      if (tp && !kl && vHrade(this.net, ax, az)) oznacHrad(B, r0);
       const vj = !tp || kl ? 0 : bu && bu.k === DRUH.PRISTRESOK ? 2 : vjazdy(B, g, n, r0, f, kol, CP, ox, oz, (x, z) => this.at(Math.min(ox + C - 0.01, Math.max(ox, x)), Math.min(oz + C - 0.01, Math.max(oz, z)))[0]);
       if (tp) ch.hs.push({ g, n, ax, az, top: tp, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, r0, r1: B.p.length, vy: tp - this.at(Math.min(ox + C - 0.01, Math.max(ox, ax)), Math.min(oz + C - 0.01, Math.max(oz, az)))[0], /* dom odsunutý od koľaje môže mať stred už v susednom štvorci */ kom: B.kom, druh: bu ? bu.k : 0, vj }); B.kom = undefined;
       const h = hash2(Math.round(ax), Math.round(az)); if (h % 3 === 0 && T.length < 4000) { const an = h % 628 / 100, q = h % 5 ? KR.o[(h >>> 3) % KR.o.length] : 4, m = 0.5 + (h % 40) / 100, R = this.trees.types[q].W * m * 0.5 + 0.7; let d = 11 + h % 7; while (d < 60 && odBudovy(dom, ax + Math.cos(an) * d, az + Math.sin(an) * d) < R) d += 2; put(ax + Math.cos(an) * d, az + Math.sin(an) * d, q, m); }
