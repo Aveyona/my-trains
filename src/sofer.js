@@ -19,6 +19,8 @@ export class Sofer {
     h.cars.dalsie = () => bol().concat(this.stoja());
   }
   // ---------------------------------------------------------------- zaparkované autá a taxíky
+  /** cena taxíka zo stanice z do stanice c; rovnako ráta server, includes/auto.php */
+  cena(z, c) { const s = this.h.net.stations, a = s[z], b = s[c]; return Math.round(3 + 1.2 * 1.3 * Math.hypot((a.lon - b.lon) / 1e7 * 73.2, (a.lat - b.lat) / 1e7 * 111.2)); }
   stoja() { const o = [...this.nechane]; for (const L of this.P.values()) o.push(...L); return o.filter((q) => q.y !== undefined); }
   /** autá pri staniciach v okolí; stoja tam, kde má mapa parkovisko alebo stanovište taxíkov */
   priprav(x, z) {
@@ -55,7 +57,7 @@ export class Sofer {
     try {
       const K = await this.nacitaj(); if (!c.taxi && uid && online()) await online().api({ akcia: 'autovezmi' }); if (!p.on || p.vo || Math.hypot(p.x - c.x, p.z - c.z) > 12) return;
       if (!this.fl) this.fl = new Flota(this.h.scene, 40); if (o) { o.cars = o.cars.filter((q) => q !== c); if (o.ed) o.ed = o.ed.filter((q) => q !== c.ed); this.h.okolie.prekresli(); } else if (this.nechane.includes(c)) this.nechane = this.nechane.filter((q) => q !== c); else { const L = this.P.get(c.st); if (L) L.splice(L.indexOf(c), 1); }
-      this.J = p.auto = new K.Jazda(this, { k: c.k, c: c.c, x: c.x, y: c.y, z: c.z, a: c.a, p: c.p || 0, r: c.r || 0, ro: c.ro || 0, v: 0, taxi: c.taxi ? 1 : 0, st: c.st }); this.h.look.yaw = c.a; this.h.look.pitch = -0.12; this.h.zmena(); if (online()) online().skor();
+      this.J = p.auto = new K.Jazda(this, { k: c.k, c: c.c, x: c.x, y: c.y, z: c.z, a: c.a, p: c.p || 0, r: c.r || 0, ro: c.ro || 0, v: 0, taxi: c.taxi ? 1 : 0, st: c.st, ...(c.taxi && c.obj ? { obj: c.obj } : {}) }); this.h.look.yaw = c.a; this.h.look.pitch = -0.12; this.h.zmena(); if (online()) online().skor();
     } catch (e) { toast(e.message && e.message !== 'siet' ? esc(e.message) : 'Auto sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.', 'bad'); } finally { this.nacitava = false; }
   }
   /**
@@ -100,7 +102,7 @@ export class Sofer {
   }
   /** svietiaci nápis TAXI na streche */
   tabule(L) {
-    const T = L.concat(this.stoja()).filter((q) => (q.taxi || q.znak) && Math.hypot(q.x - this.h.center.x, q.z - this.h.center.z) < 300), M = this.tab || (this.tab = []); while (M.length < T.length) { if (!this.tabG) { this.tabG = new THREE.BoxGeometry(0.62, 0.17, 0.16); this.tabM = textMat('TAXI', { bg: '#ffd21f', fg: '#16181b', w: 256, h: 72 }); } const m = new THREE.Mesh(this.tabG, this.tabM); m.rotation.order = 'YXZ'; this.h.scene.add(m); M.push(m); }
+    const T = L.concat(this.stoja(), this.prich && !this.prich.dead && this.prich.x !== undefined ? [Object.assign(this.prich, { taxi: 1 })] : [] /* objednaný taxík na ceste */).filter((q) => (q.taxi || q.znak) && Math.hypot(q.x - this.h.center.x, q.z - this.h.center.z) < 300), M = this.tab || (this.tab = []); while (M.length < T.length) { if (!this.tabG) { this.tabG = new THREE.BoxGeometry(0.62, 0.17, 0.16); this.tabM = textMat('TAXI', { bg: '#ffd21f', fg: '#16181b', w: 256, h: 72 }); } const m = new THREE.Mesh(this.tabG, this.tabM); m.rotation.order = 'YXZ'; this.h.scene.add(m); M.push(m); }
     M.forEach((m, i) => { const q = T[i]; m.visible = !!q && !(this.J && q === this.J.T && this.J.dnu()); if (q) { m.rotation.set(q.p || 0, q.a, q.r || 0); m.position.set(0, 1.53, -0.05).applyEuler(m.rotation); m.position.x += q.x; m.position.y += q.y; m.position.z += q.z; } });
   }
   /** auto hráča v tvare, v akom chodia autá ostatných (pre server a Mapu), null = nešoféruje */
