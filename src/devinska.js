@@ -33,13 +33,13 @@ export function pridajDevinsku(P) {
   /** metre schovaného auta za človekom s kľúčom */
   P.autoKluc = function (s) { const w = this.h.vlak().voz[s.w]; return w ? poKolaji(s.a, s.sm, w.G.localToWorld(new THREE.Vector3(0, 0, s.zo))) : 1e9; };
   P.smerovky = function (s, ano) {
-    const w = this.h.vlak().voz[s.w]; if (!w) return; if (!s.sv) { if (!ano) return; const b = new Builder(); for (const x of [-1.62, 1.62]) for (const y of [1.75, 3.35]) for (const z of [-1.8, 1.8]) b.box(x, y, s.zo + z, 0.14, 0.3, 0.42, 0xff9a1a); s.sv = new THREE.Mesh(b.build(), new THREE.MeshBasicMaterial({ vertexColors: true })); w.G.add(s.sv); } s.sv.visible = !!ano;
+    const w = this.h.vlak().voz[s.w]; if (!w) return; if (!s.zmig) { if (!ano) return; const b = new Builder(); for (const x of [-1.62, 1.62]) for (const y of [1.75, 3.35]) for (const z of [-1.8, 1.8]) b.box(x, y, s.zo + z, 0.14, 0.3, 0.42, 0xff9a1a); s.zmig = new THREE.Mesh(b.build(), new THREE.MeshBasicMaterial({ vertexColors: true })); w.G.add(s.zmig); } s.zmig.visible = !!ano;
   };
-  const up = P.uprac; P.uprac = function (s) { if (s.sv) { s.sv.removeFromParent(); s.sv.geometry.dispose(); s.sv.material.dispose(); s.sv = null; } up.call(this, s); };
+  const up = P.uprac; P.uprac = function (s) { if (s.zmig) { s.zmig.removeFromParent(); s.zmig.geometry.dispose(); s.zmig.material.dispose(); s.zmig = null; } up.call(this, s); };
   P.k_dnvkluc = function (s, dt, v, d) {
     const ja = this.h.S.dist, sofer = 'Riaditeľov šofér';
     if (s.bl > 0) { // kľúč je stlačený, auto v dosahu bliká
-      s.bl -= dt; const sv = s.dos && (s.bl * 2.5 | 0) % 2 === 1; if (sv && !(s.sv && s.sv.visible)) this.h.snd.beep(1500, 0.05); this.smerovky(s, sv); s.nav = { stoj: 'Stoj a pozeraj sa do zrkadla.' }; s.txt = 'Kľúč je stlačený. Pozri do zrkadla, či niektoré auto bliká na oranžovo.'; if (s.bl > 0) return; this.smerovky(s, 0);
+      s.bl -= dt; const sv = s.dos && (s.bl * 2.5 | 0) % 2 === 1; if (sv && !(s.zmig && s.zmig.visible)) this.h.snd.beep(1500, 0.05); this.smerovky(s, sv); s.nav = { stoj: 'Stoj a pozeraj sa do zrkadla.' }; s.txt = 'Kľúč je stlačený. Pozri do zrkadla, či niektoré auto bliká na oranžovo.'; if (s.bl > 0) return; this.smerovky(s, 0);
       s.otazka = { text: 'Bliklo niektoré auto v zrkadle?', tl: ['Áno, bliklo', 'Nič, popotiahnem'], do: this.T + 60, f: (i) => { if (i !== 0) { s.od = this.h.S.dist; return; } if (s.dos) return this.hotovo(true, `Našlo sa! Auto je na ${s.w + 1}. vozni a obrúčky v ňom cinkajú.`); if (++s.mylka >= OMYLOV) return this.hotovo(false, 'Šofér otvoril už tretie nesprávne auto. Riaditeľ kúpil nové obrúčky.'); this.h.radio(sofer, 'Otvoril som ho, ale sú v ňom len návody. Skús to inde.'); s.od = this.h.S.dist; } }; return;
     }
     if (d < -(this.h.dlzka() + 60)) return this.hotovo(false, 'Celý vlak prešiel okolo kľúča. Obrúčky prídu na svadbu poštou.'); const pos = s.od === null ? null : ja - s.od;
