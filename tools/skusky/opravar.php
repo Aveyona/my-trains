@@ -16,11 +16,11 @@ $kym = 'Opravárske misie sa otvoria, keď v stanici Liptovský Mikuláš kúpi 
 over( 'bez vlastníka zavreté', array( array(), $kym ), array( $ponuka(), $chyba( $prijmi( 'hmik1' ) ) ) );
 $wpdb->query( 'INSERT INTO ' . mytn_pod_tab() . " (st, c, user_id, plat) VALUES ('Liptovský Mikuláš', 1, 77, 1)" );
 over( 'podiel cudzieho hráča otvorí všetky', MYTN_OPRAVAR, $ponuka() );
-over( 'misia pre dvoch sama nejde', 'Táto misia je pre dvoch. Na Mape klikni na hráča a pozvi ho ako vozmajstra.', $chyba( $prijmi( 'hmik4' ) ) );
+over( 'misia pre dvoch sama nejde', 'Táto misia je pre dvoch. Na Mape klikni na hráča a pozvi ho do misie.', $chyba( $prijmi( 'hmik4' ) ) );
 $eura = fn( $u ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil WHERE user_id = $u" );
 $n = $ms(); $d = array( 'vodic' => 1, 'rola' => 'domino', 'od' => $n, 'cis' => 5, 'st' => array(), 'voz' => 0 );
 mytn_spol_uloz( 1, array( 's' => 2 ) + $d ); mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
-over( 's Dominom tiež nejde', true, '' !== $chyba( $prijmi( 'hmik4' ) ) );
+over( 'dvojici s Dominom misia zmení prácu na vozmajstra', array( '', 'vozmajster' ), array( $chyba( $prijmi( 'hmik4' ) ), mytn_spol_meta( 2 )['rola'] ) );
 $d['rola'] = 'vozmajster'; mytn_spol_uloz( 1, array( 's' => 2 ) + $d ); mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
 over( 'vozmajster sám prijať nemôže', false, '' === mytn_opravar_sam( 2, 'hmik4', $ms() ) );
 $wpdb->query( 'DELETE FROM wp_mytn_hraci' ); $wpdb->insert( 'wp_mytn_hraci', array( 'user_id' => 1, 'rezim' => 'online', 'cas' => $ms(), 'data' => json_encode( array( 'x' => $st[ $c ][1] / 1e7, 'y' => $st[ $c ][2] / 1e7, 'v' => 0 ) ) ) );

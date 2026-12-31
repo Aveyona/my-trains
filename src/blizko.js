@@ -29,7 +29,7 @@ export class Blizko {
   }
   /** jeden krok; a = sila, d = vzdialenosť, s = smer */
   krok1(typ, a, s = 0) {
-    const { ruch, snd } = this.h, g = snd.g.priroda, u = 0.85 + R() * 0.3; if (!this.c || this.c !== snd.c || !(a > 0.01)) return; a *= typ === 'sneh' ? 4.5 : typ === 'voda' ? 0.8 : 1.8; const p = (t, f, q, v, l, k) => ruch.puk(g, t, f * u, q, v * a, l, k, s);
+    const { ruch, snd } = this.h; if (!this.c || this.c !== snd.c || !(a > 0.01)) return; const g = snd.g.priroda, u = 0.85 + R() * 0.3; a *= typ === 'sneh' ? 4.5 : typ === 'voda' ? 0.8 : 1.8; const p = (t, f, q, v, l, k) => ruch.puk(g, t, f * u, q, v * a, l, k, s);
     if (typ === 'strk') { p('lowpass', 260, 0.8, 0.5, 0.07); for (let i = 0; i < 7; i++) p('bandpass', 1500 + R() * 2600, 2.5, 0.25 + R() * 0.4, 0.018 + R() * 0.03, R() * 0.13); }
     else if (typ === 'sneh') for (let i = 0; i < 6; i++) p('bandpass', 700 + i * 130 + R() * 200, 3.2, 0.42, 0.035, i * 0.022);
     else if (typ === 'voda') { p('bandpass', 700, 0.7, 0.9, 0.16); p('highpass', 2200, 0.6, 0.4, 0.22, 0.05); }

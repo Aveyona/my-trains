@@ -28,11 +28,13 @@ const kopiaVn = (g) => { const k = kopia(g); k.userData.bezKufrov = g.userData.b
 function mojTyp(id, m, skin) {
   const zak = m.moj ? m.zaklad : m.id, z = typ(zak), n = nalepka(bok(zak, [[z.telo, null]])), t = HOTOVE[id] = { ...z, m, skin, telo: kopia(z.telo), mat: z.dvv ? latka(TELO) : TELO.clone(), nal: n, ...(z.vn ? { vn: kopiaVn(z.vn), vz: kopiaVn(z.vz), svm: SV.clone() } : {}) }; pripravSiet(t.telo); t.kresba = drziak(); snimac(t.mat, t.kresba); if (t.svm) { t.svm.userData.f = new THREE.Color(1, 1, 1); SVM.push(t.svm); } prelakuj(t, skin || id); return t;
 }
+/** strecha vozňa vo farbe, ktorá patrí ku kresbe */
+const strechaKresby = (g, id) => { const F = (kresba(id) || [])[4]; return F ? paletaZvonku(g).filter((q) => q[1] === 'Strecha').map((q) => [q[0], F.strecha].map((f) => parseInt(f.slice(1), 16))) : []; };
 const mapaF = (f) => Object.entries(f || {}).map(([a, b]) => [parseInt(a.replace(/^f(?=.{6}$)/, ''), 16), parseInt(b.slice(1), 16)]);
 /** po zmene vzhľadu prefarbí všetky postavené kusy vozňa naraz, geometria je spoločná; velke = práve sa upravuje */
 export function obnovVozen(id, velke) { for (const t of [HOTOVE[id], HOTOVE['~' + id]]) if (t && (t.m.moj || t.skin)) prelakuj(t, id, velke); }
 function prelakuj(t, id, velke) {
-  const d = vzhlad(id), l = (LAKY[d.l || 0] || LAKY[0])[1]; prefarbi(t.telo, new Map([...(t.m.nove || []), ...mapaF(d.f)])); if (t.vn) { for (const g of [t.vn, t.vz]) prefarbi(g, new Map(mapaF(d.i))); t.svm.userData.f.set(d.s || '#ffffff'); } t.mat.roughness = l ? l[0] : TELO.roughness; t.mat.metalness = l ? l[1] : TELO.metalness; kresliNalepku(t.nal.material, t.nal.geometry, d.v, velke); if ((d.k || '') !== t.kresba.id) { const k = kresba(d.k); prekry(t.telo, skupiny(t.telo), new Map(k ? paletaZvonku(t.telo).filter((q) => k[3] || q[1] !== 'Strecha').map((q) => [parseInt(q[0].slice(1), 16), 1]) : [])); nastavKresbu(t.kresba, d.k); }
+  const d = vzhlad(id), l = (LAKY[d.l || 0] || LAKY[0])[1]; prefarbi(t.telo, new Map([...(t.m.nove || []), ...mapaF(d.f), ...strechaKresby(t.telo, d.k)])); if (t.vn) { for (const g of [t.vn, t.vz]) prefarbi(g, new Map(mapaF(d.i))); t.svm.userData.f.set(d.s || '#ffffff'); } t.mat.roughness = l ? l[0] : TELO.roughness; t.mat.metalness = l ? l[1] : TELO.metalness; kresliNalepku(t.nal.material, t.nal.geometry, d.v, velke); if ((d.k || '') !== t.kresba.id) { const k = kresba(d.k); prekry(t.telo, skupiny(t.telo), new Map(k ? paletaZvonku(t.telo).filter((q) => k[3] || q[1] !== 'Strecha').map((q) => [parseInt(q[0].slice(1), 16), 1]) : [])); nastavKresbu(t.kresba, d.k); }
 }
 export const paletaMojho = (id) => paletaZvonku(typ(id).telo);
 /** farebné plochy vnútra vozňa */
