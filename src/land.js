@@ -487,7 +487,7 @@ export class Land {
     g.attributes.position.array.set(P); g.attributes.normal.array.set(M); for (const a of ['position', 'normal']) g.attributes[a].needsUpdate = true; this.far.position.set(gx, 0, gz); this.far.visible = true;
   }
 
-  lodOf(d, old) { const q = this.full ? [340, 1000] : [420, 900], h = 60; if (old === 0 && d < q[0] + h) return 0; if (d < q[0]) return 0; if (old === 1 && d < q[1] + h) return 1; return d < q[1] ? 1 : 2; }
+  lodOf(d, old) { const q = this.full ? [340, 1000] : [250, 900], h = 60; /* Mobil: jemná sieť len pri vlaku, ďalej stačí 5 m */ if (old === 0 && d < q[0] + h) return 0; if (d < q[0]) return 0; if (old === 1 && d < q[1] + h) return 1; return d < q[1] ? 1 : 2; }
 
   /** vzdialenosť s ohľadom na trať vpredu: pás pri koľaji sa pripraví skôr a hneď v plných detailoch */
   eff(X, Y, d) { let e = d; for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const q = Math.hypot(X - w[0], Y - w[1]); if (q < 420) e = Math.min(e, q + Math.max(0, w[2] - (this.full ? 850 : 500))); } return e; }
