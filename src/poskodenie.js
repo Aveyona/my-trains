@@ -6,7 +6,7 @@ import { predok } from './predok.js';
 import { stupne, zaspinRusen, zaspinVozne } from './spina.js';
 
 export class Poskodenie {
-  /** h = { S, store, toast, rusen() → kód, meno(), online() → vlak jazdí online, api(telo), prijmi(vozidlo), loco(), dlzka(), vlak() } */
+  /** h = { netyka() = v pretekoch sa rušeň nepoškodí, S, store, toast, rusen() → kód, meno(), online() → vlak jazdí online, api(telo), prijmi(vozidlo), loco(), dlzka(), vlak() } */
   constructor(h) { this.h = h; this.L = h.store.get('poskodenie', {}) || {}; this.t = 0; this.v0 = null; }
   /** stopy na rušni: { krv, spina, sklo } od 0 do 1, spolu zo servera aj z voľnej jazdy */
   stav(id = this.h.rusen()) { const o = opotrebenie(id), l = this.L[id] || [0, 0, 0, 0], q = (i, k) => Math.min(1, Math.max(o[i] || 0, l[k]) / 1e4); return { krv: q(KRV, 0), spina: q(ZNECIST, 1), sklo: q(SKLO, 2), predok: q(PREDOK, 3) }; }
@@ -15,7 +15,7 @@ export class Poskodenie {
   vycisti(id) { delete this.L[id]; this.h.store.set('poskodenie', this.L); this.t = 0; }
   /** co = druh zvieraťa, vozidla alebo clovek; v = rýchlosť v m/s */
   zrazka(co, v) {
-    const p = T[co], h = this.h; if (!Array.isArray(p) || this.T - (this.z || -9) < 5) return; this.z = this.T; const id = h.rusen(), k = Math.max(0.2, Math.min(1, v * 3.6 / 90)), sam = () => { const l = this.L[id] || []; this.L[id] = [0, 1, 2, 6].map((j, i) => Math.round(Math.min(1e4, (l[i] || 0) + p[j] * k))); h.store.set('poskodenie', this.L); };
+    const p = T[co], h = this.h; if (!Array.isArray(p) || (h.netyka && h.netyka()) || this.T - (this.z || -9) < 5) return; this.z = this.T; const id = h.rusen(), k = Math.max(0.2, Math.min(1, v * 3.6 / 90)), sam = () => { const l = this.L[id] || []; this.L[id] = [0, 1, 2, 6].map((j, i) => Math.round(Math.min(1e4, (l[i] || 0) + p[j] * k))); h.store.set('poskodenie', this.L); };
     this.umyte = 0; this.uR = id; this.zotrel(id); this.t = 0; if (!h.online()) return sam(); // hneď vidno odhad, potom platí stav zo servera
     const o = [...opotrebenie(id)]; [[KRV, 0], [ZNECIST, 1], [SKLO, 2], [PREDOK, 6]].forEach(([i, n]) => { o[i] = Math.min(1e4, (o[i] || 0) + p[n] * k); }); this.odhad = { id, o }; h.api({ akcia: 'poskod', rus: id, co, v: Math.round(v * 3.6) }).then((r) => { this.odhad = null; if (r && r.vozidlo) h.prijmi(r.vozidlo); else sam(); }).catch(() => { this.odhad = null; sam(); }).finally(() => { this.t = 0; });
     setTimeout(() => h.toast(`<b>${h.meno()}</b> potrebuje kontrolu a čistenie. V depe pri stanici je to za polovicu, v depe v menu hneď.`, ''), 9000);
