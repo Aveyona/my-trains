@@ -73,7 +73,7 @@ export class Lod {
   klik() { return this.plati() ? this.naMolo(0) : this.kup(); }
 
   // ------------------------------------------------------------ móla
-  miesta() { const { net } = this.h; if (this.D.length || !net.raw) return !!net.raw; this.D = MOLA.map((m, i) => { const [x, z] = this.svet(bod(m.s)); return { i, n: m.n, T: { x, z, a: smer(m.s), y: HLADINA - net.raw.h0 }, G: null, dl: [] }; }); return true; }
+  miesta() { const { net } = this.h; if (!net.raw) return false; if (this.raw === net.raw) return true; this.raw = net.raw; /* nový počiatok krajiny */ for (const d of this.D) this.zmaz(d); this.T.y = 0; this.D = MOLA.map((m, i) => { const [x, z] = this.svet(bod(m.s)); return { i, n: m.n, T: { x, z, a: smer(m.s), y: HLADINA - net.raw.h0 }, G: null, dl: [] }; }); return true; }
   hladina(x, z, y) { const { land } = this.h, m = land.t && land.at(x, z); return m && m[2] > 140 ? m[0] : y; }
   /** mólo sa stavia, až keď je známy breh, aby lávka siahala presne naň */
   postav(d) {
