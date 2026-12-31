@@ -99,7 +99,7 @@ export function pokyn(q) {
   if (n && n.stav === 'vystraha' && n.d < 900 && kmh > 40) return { t: 'Výstraha: za ňou bude červená. Uber ťah a priprav sa brzdiť.', p: kd ? `Ideš${kd}.` : '' };
   if (S.emerg) return { t: 'Vlak brzdí rýchlobrzdou, počkaj, kým zastaví.', p: `Potom ju povoľ${K(' (X)', ' jej tlačidlom')} a pokračuj.` };
   if (q.drz && naj >= q.drz[1]) return { t: `Drž ${q.drz[0]} až ${q.drz[1]} km/h.`, p: q.dalej };
-  return { t: `Choď${kd || ' ďalej'}. Najviac ${naj} km/h.`, p: q.zaVlakom ? q.dalej : S.brake > 0.5 ? `Brzda je zatiahnutá. Keď ešte nemáš zastaviť, stiahni ju dole${K(' (W)', '')}.` : !q.setri && !S.power && kmh < naj * 0.6 && !(m && m.d < 1200) ? `Ideš pomaly, môžeš pridať ťah${K(' (W)', '')}.` : q.dalej || '' };
+  return { t: `Choď${kd || ' ďalej'}. Najviac ${naj} km/h${q.vmax && naj === q.vmax ? ', rýchlejšie tento rušeň nesmie' : ''}.`, p: q.zaVlakom ? q.dalej : S.brake > 0.5 ? `Brzda je zatiahnutá. Keď ešte nemáš zastaviť, stiahni ju dole${K(' (W)', '')}.` : !q.setri && !S.power && kmh < naj * 0.6 && !(m && m.d < 1200) ? `Ideš pomaly, môžeš pridať ťah${K(' (W)', '')}.` : q.dalej || '' };
 }
 
 /** čo príde potom: ďalší vlak zmeny alebo ďalšia úloha misie; ukáže sa, keď nie je nič súrnejšie */
