@@ -272,11 +272,11 @@
    "n": "Posledný kontajner",
    "kto": "Obsluha prekladača",
    "stoj": 25,
-   "t": "Na prvej časti chýba posledný kontajner. Zastav, vozmajster ho uloží prekladačom.",
-   "u": "Zastav a počkaj, kým sa uloží kontajner.",
+   "t": "Na druhej časti chýba posledný kontajner. Stoj, vozmajster ho uloží prekladačom.",
+   "u": "Stoj a počkaj, kým sa uloží kontajner.",
    "stoji": "Prekladač ukladá posledný kontajner.",
    "konce": [
-    "Prvá časť je celá a zámky držia."
+    "Vlak je celý a zámky držia."
    ]
   },
   "xkon32": {
@@ -328,8 +328,8 @@
    "n": "Krivo položený kontajner",
    "kto": "Obsluha prekladača",
    "stoj": 25,
-   "t": "Jeden kontajner nesedí na čapoch. Zastav, vozmajster ho preloží.",
-   "u": "Zastav a počkaj, kým sa kontajner preloží.",
+   "t": "Jeden kontajner nesedí na čapoch. Stoj, vozmajster ho preloží.",
+   "u": "Stoj a počkaj, kým sa kontajner preloží.",
    "stoji": "Prekladač dvíha a vyrovnáva kontajner.",
    "konce": [
     "Kontajner sedí na čapoch a je zamknutý."

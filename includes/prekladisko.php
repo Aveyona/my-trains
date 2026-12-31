@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: tri misie z kontajnerového prekladiska v Žiline (data/misie-prekladisko.json, história v data/historia.json).
- * Sú otvorené všetkým. Prvé dve idú samostatne aj vo dvojici, tretia je len pre dvoch: druhý hráč je vozmajster (includes/karci.php, includes/opravar.php), obaja majú celú odmenu.
+ * Patria k podniku zakont (pole mis v data/priemysel.json), vlastníctvo a denný limit stráži spoločný kód. Prvé dve idú samostatne aj vo dvojici, tretia je len pre dvoch: druhý hráč je vozmajster (includes/karci.php, includes/opravar.php), obaja majú celú odmenu.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
