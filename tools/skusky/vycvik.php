@@ -22,7 +22,7 @@ function misia( $druh, $km, $hod, $stav = 'hotova', $start = 0, $zac = 1 ) { glo
 
 // učivo
 $K = mytn_vycvik_ucivo();
-$zla = array(); $ot = 0; $us = 0; $nav = explode( ' ', 'stoj vystraha volno o40 o60 o80 o100 r40v r60v r80v r100v r40s priv posun zakaz zv zw zu3 zu1 zu13 zz zn zm zep ze1 ze4 ze5 ze2 ze6 zkm zs8 zs-8 zs0 za1 zo zar zar4 zk kriz nhlavne nblok npredzvest nposun nnizke' );
+$zla = array(); $ot = 0; $us = 0; $nav = explode( ' ', 'stoj vystraha volno o40 o60 o80 o100 r40v r60v r80v r100v r40s priv posun zakaz zv zw zu3 zu1 zu13 zz zn zep ze1 ze4 ze5 ze2 ze6 zkm zs8 zs-8 zs0 za1 zo zar zar4 zk kriz nhlavne nblok npredzvest nposun nnizke' );
 foreach ( $K as $k => $c ) {
 	$ot += count( $c['o'] ); $us += count( $c['u'] );
 	if ( ! $c['z'] || count( $c['c'] ) < 4 || count( $c['o'] ) < 5 ) { $zla[] = $k; }
@@ -51,7 +51,7 @@ $t = v( array( 'akcia' => 'test', 'k' => $k ) );
 over( 'test má 7 otázok a nič neprezradí', array( 7, array( 'q', 'nav', 'zorad', 'm' ) ), array( count( $t['otazky'] ), array_keys( $t['otazky'][0] ) ) );
 $r = odpovedz( 2 );
 over( 'dve chyby zo siedmich nestačia', array( false, 5, 2, true ), array( $r['vysledok']['ok'], $r['vysledok']['spravne'], count( $r['vysledok']['zle'] ), $r['vysledok']['zle'][0]['ok'] !== '' ) );
-over( 'odpovede druhý raz neprejdú', 'Žiadny test nemáš rozbehnutý.', v( array( 'akcia' => 'odpovede', 'o' => array() ) ) );
+over( 'odpovede druhý raz neprejdú', 'Tento test už na serveri nie je otvorený. Vráť sa na výcvik, uvidíš, čo máš splnené, a test môžeš začať znova.', v( array( 'akcia' => 'odpovede', 'o' => array() ) ) );
 over( 'záverečná skúška je zatiaľ zavretá', 'Najprv urob testy zo všetkých kapitol.', v( array( 'akcia' => 'test', 'k' => 'pis' ) ) );
 foreach ( array_keys( $K ) as $x ) { v( array( 'akcia' => 'test', 'k' => $x ) ); $r = odpovedz( 1 ); if ( ! $r['vysledok']['ok'] && count( $K[ $x ]['o'] ) > 4 ) { over( "$x: jedna chyba stačí", true, false ); } }
 

@@ -87,12 +87,13 @@ function mytn_pozicane_uloz( $uid, $P ) {
 	update_user_meta( $uid, 'mytn_pozicane', wp_json_encode( (object) $m ) );
 }
 
-/** Pripočíta jazdu k stavu vozidla. Po termíne kontroly sa všetko opotrebúva o polovicu rýchlejšie. */
-function mytn_opotrebuj_r( $r, $km, $b, $s, $e ) {
+/** Pripočíta jazdu k stavu vozidla. Po termíne kontroly sa všetko opotrebúva o polovicu rýchlejšie. $rych = km opotrebenia navyše za jazdu nad rýchlosť rušňa (src/pretah.js), len podvozok a motor rušňa. */
+function mytn_opotrebuj_r( $r, $km, $b, $s, $e, $rych = 0 ) {
 	$p = mytn_op( $r );
 	$n = $p[6] >= 10000 ? 1.5 : 1;
 	// stotiny percenta: 1 km = 0,08 % podvozka a 0,05 % motora, zastavenie z 80 km/h = 0,12 % bŕzd, špinavé je vozidlo asi po 400 km, kontrola je po 1000 km
-	$d = array( 8 * $km + $s * ( $r->rusen ? 2 : 0 ) + $e * 15, 0.15 * $b + $e * 20, 5 * $km + $s, 3 * $km + $e * 10, 1.5 * $km );
+	$x = $r->rusen ? $rych : 0;
+	$d = array( 8 * ( $km + $x ) + $s * ( $r->rusen ? 2 : 0 ) + $e * 15, 0.15 * $b + $e * 20, 5 * ( $km + $x ) + $s, 3 * $km + $e * 10, 1.5 * $km );
 	$V = empty( $r->poz ) && function_exists( 'mytn_vylepsenia' ) ? mytn_vylepsenia( $r->data ?? '' ) : array();
 	if ( in_array( 'podv', $V, true ) ) { // odolnejší podvozok a motor: o tretinu pomalšie
 		$d[0] *= 2 / 3;
@@ -112,7 +113,7 @@ function mytn_opotrebuj_r( $r, $km, $b, $s, $e ) {
 }
 
 /**
- * Pripočíta opotrebovanie za hlásenú jazdu. $in: voz = kódy vozidiel vo vlaku, b = zbrzdené km/h, s = sekundy preklzu, e = rýchlobrzdy; $m = metre.
+ * Pripočíta opotrebovanie za hlásenú jazdu. $in: voz = kódy vozidiel vo vlaku, b = zbrzdené km/h, s = sekundy preklzu, e = rýchlobrzdy, r = km navyše za jazdu nad rýchlosť rušňa (najviac deväťnásobok prejdených); $m = metre.
  * Vráti array( kód => vozidlo pre hru ).
  */
 function mytn_opotrebuj( $uid, $in, $m ) {
@@ -138,7 +139,7 @@ function mytn_opotrebuj( $uid, $in, $m ) {
 	$o  = array();
 	$R  = $K ? (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d AND id IN (" . implode( ',', array_keys( $K ) ) . ')', $uid ) ) : array(); // phpcs:ignore WordPress.DB -- samé celé čísla
 	foreach ( $R as $r ) {
-		mytn_opotrebuj_r( $r, $km, $n( 'b', 4000 ), $n( 's', 600 ), $n( 'e', 20 ) );
+		mytn_opotrebuj_r( $r, $km, $n( 'b', 4000 ), $n( 's', 600 ), $n( 'e', 20 ), $n( 'r', 9 * $km ) );
 		$wpdb->update( $t, array( 'op' => $r->op ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		$o[ mytn_garaz_kod( $r ) ] = mytn_vozidlo_von( $r );
 	}
@@ -147,7 +148,7 @@ function mytn_opotrebuj( $uid, $in, $m ) {
 		foreach ( array_keys( $T ) as $k ) {
 			$r = $P[ $k ] ?? mytn_pozicane_r( substr( $k, 1 ), 'r' === $k[0] );
 			if ( $r ) {
-				mytn_opotrebuj_r( $r, $km, $n( 'b', 4000 ), $n( 's', 600 ), $n( 'e', 20 ) );
+				mytn_opotrebuj_r( $r, $km, $n( 'b', 4000 ), $n( 's', 600 ), $n( 'e', 20 ), $n( 'r', 9 * $km ) );
 				$P[ $k ]      = $r;
 				$o[ $r->typ ] = mytn_vozidlo_von( $r );
 			}

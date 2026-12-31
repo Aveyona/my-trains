@@ -68,7 +68,7 @@ export class Kanon {
   async sadni(d = 0) {
     const K = this.kde(), { toast, S } = this.h; if (!K) return; const Z = this.zbrane(K.V); if (!Z.length) return; const s = this.h.stav();
     if (!K.cudzi && Math.abs(S.v) > 0.05) return toast('Ku kanónu prejdeš, až keď vlak stojí. Za jazdy môže strieľať spoluhráč.', 'bad');
-    if (K.cudzi && !this.cvic) { const api = this.h.api(); if (!api) return; try { const r = await api({ akcia: 'naboje' }); if (!r.smie) { await api({ akcia: 'kanonziadam' }); return toast('Rušňovodič dostal tvoju prosbu. Keď ťa pustí ku kanónu, ozve sa.'); } this.nab = r.naboje; this.pz = r.pauza; } catch (e) { return toast(this.h.esc(e.message), 'bad'); } } else if (!this.cvic) this.nab = s ? s.naboje : 0;
+    if (K.cudzi && !this.cvic) { const api = this.h.api(); if (!api) return; try { const r = await api({ akcia: 'naboje' }); if (!r.smie) { await api({ akcia: 'kanonziadam' }); clearTimeout(this.tZ); this.tZ = setTimeout(() => { if (!this.on && S.vezie) toast('Rušňovodič zatiaľ neodpovedal. Môžeš ho požiadať znova, alebo z vlaku vystúpiť.'); }, 30000); return toast('Rušňovodič dostal tvoju prosbu. Keď ťa pustí ku kanónu, ozve sa.'); } this.nab = r.naboje; this.pz = r.pauza; } catch (e) { return toast(this.h.esc(e.message), 'bad'); } } else if (!this.cvic) this.nab = s ? s.naboje : 0;
     if (!K.V.voz.length) return; this.K = K; this.on = Z.find((q) => q.d === d) || Z[0]; this.chce = { a: this.on.z.stav.a, z: this.on.z.stav.z }; this.fov = 38; this.st = { view: S.view }; this.klav.clear(); if (!K.cudzi) { S.brake = Math.max(S.brake, 5); S.power = 0; } S.view = 1; this.h.app.dataset.view = 1; this.h.app.classList.add('mt-kanon'); this.el.hidden = false; this.el.querySelector('[data-k=iny]').hidden = Z.length < 2; if (document.pointerLockElement) document.exitPointerLock(); this.kresli(1);
     if (this.h.snd.nabitie) this.h.snd.nabitie(); this.tN = 1.3; toast(this.h.touch ? 'Ťahaním mieriš, tlačidlom Výstrel vystrelíš.' : 'Klikni do obrazu a mier myšou alebo šípkami. Strieľa kliknutie alebo medzerník, koliesko približuje, K ťa vráti späť.');
   }
@@ -135,7 +135,7 @@ export class Kanon {
   }
   /** správy medzi strelcom a rušňovodičom */
   sprava(m) {
-    if (m.typ === 'kanonano') { this.h.toast('Rušňovodič ťa pustil ku kanónu.'); if (!this.on) this.sadni(); return true; } if (m.typ === 'kanonnie') { if (this.on && this.K.cudzi) this.vstan(); this.h.toast('Rušňovodič ťa od kanóna odvolal.'); return true; }
+    const sedel = !!this.on; if (/^kanon(ano|nie)$/.test(m.typ)) clearTimeout(this.tZ); if (m.typ === 'kanonano') { this.h.toast('Rušňovodič ťa pustil ku kanónu.'); if (!this.on) this.sadni(); return true; } if (m.typ === 'kanonnie') { if (this.on && this.K.cudzi) this.vstan(); this.h.toast(sedel ? 'Rušňovodič ťa od kanóna odvolal.' : 'Rušňovodič ťa ku kanónu nepustil.'); return true; }
     if (m.typ === 'kanonziadam') { this.h.pytaj(m.meno, `${m.meno} chce strieľať z tvojho kanóna. Bude míňať tvoje náboje.`, (on) => { const a = this.h.api(); if (a) a({ akcia: 'kanonpusti', komu: m.od, on: on ? 1 : 0 }).then((r) => { this.strelec = r.strelec; this.h.toast(on ? `${this.h.esc(m.meno)} sedí pri kanóne.` : 'Kanón ostáva zatvorený.'); }).catch((e) => this.h.toast(this.h.esc(e.message), 'bad')); }); return true; } return false;
   }
 
