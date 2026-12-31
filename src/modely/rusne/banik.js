@@ -29,7 +29,7 @@ function telo(b) {
   b.box(0, F + 0.2, 0, 0.36, 0.4, 0.34, 0x3a3f42).box(0, F + 0.43, 0, 0.42, 0.07, 0.4, 0x5b3f2c); // sedadlo, dá sa sedieť oboma smermi
 }
 const PX = 0.02, PY = 1.25, PZ = -0.56, UH = -0.8, PW = 0.6, PH = 0.225, CW = 720, CV = 270;
-function pult(b, e) { const z = (v) => e * v, x = e * PX; b.box(x, 1.13, z(-0.6), PW + 0.03, 0.2, 0.14, SED).box(x, 0.78, z(-0.63), 0.5, 0.7, 0.08, ZL2); }
+function pult(b, e) { const z = (v) => e * v, x = e * PX; b.box(x, 1.115, z(-0.6), PW + 0.03, 0.17, 0.14, SED).box(x, 0.78, z(-0.63), 0.5, 0.7, 0.08, ZL2); }
 
 function exterier() {
   const g = new THREE.Group(), b = new Builder(); telo(b); pult(b, 1); pult(b, -1); const body = new THREE.Mesh(b.build(), MAT); body.castShadow = body.receiveShadow = true; g.add(body);
@@ -69,7 +69,7 @@ function interier() {
     const ps = [Math.round(d.v * 4), Math.round(pal * 100), Math.round(d.pipe * 25), Math.round(d.cyl * 25), d.emerg, d.over, d.hv, ziv, Math.round(vz * 10), Math.floor((d.km || 0) * 10), d.lim, night, osv, STAV.k].join(); if (ps === podpis) return; podpis = ps;
     br = 1 - night * 0.86; const pop = night > 0.45 && osv ? mix('#ffe2a8', 0.55) : col('#f0ede2'); pd = night * [0, 0.5, 0.85, 1.2][osv]; g.setTransform(MK, 0, 0, MK, 0, 0); g.textBaseline = 'middle'; g.fillStyle = col('#3d4446'); g.fillRect(0, 0, CW, CV); for (let i = 0; i < 260; i++) { g.fillStyle = col(i % 3 ? '#444b4d' : '#363c3e'); g.fillRect((i * 397) % CW, (i * 53) % CV, i % 7 ? 3 : 9, 2); }
     bud(116, 126, 96, d.v, 20, 4, 'km/h', 15, 10); { const a = (-225 + 270 * Math.min(1, (d.lim || 0) / 20)) * Math.PI / 180; kruh(116 + Math.cos(a) * 90, 126 + Math.sin(a) * 90, 4.5, d.over ? '#ff5a3a' : '#c79a1e'); } g.fillStyle = col('#0f1011'); g.fillRect(82, 175, 68, 21); T((d.km || 0).toFixed(1).replace('.', ',').padStart(6, '0'), 116, 186, 14, sv('#efe8d2'));
-    bud(262, 72, 43, vz, 10, 5, 'bar', 10, -4); bud(372, 72, 43, d.pipe, 10, 5, 'bar', 10, 0, d.cyl); bud(317, 188, 43, pal * 100, 100, 4, '%', 10, -20); T('VZDUCH', 262, 126, 11, pop); T('BRZDA', 372, 126, 11, pop); T('BATÉRIA', 317, 242, 11, pop);
+    bud(262, 72, 43, vz, 10, 5, 'bar', 10, -4); bud(372, 72, 43, d.pipe, 10, 5, 'bar', 10, 0, d.cyl); bud(317, 188, 43, pal * 100, 100, 4, '%', 10, -20); T('VZDUCH', 262, 126, 11, pop); T('BRZDA', 372, 126, 11, pop); T('BATÉRIA', 317, 246, 11, pop);
     for (const [n, x, y] of [['ZAPNÚŤ', 478, 78], ['VYPNÚŤ', 546, 78], ['ZVONEC', 614, 78], ['KĽÚČ', 478, 158], ['SVETLÁ', 546, 158], ['LAMPA', 614, 158], ['BDELOSŤ', 452, 238], ['MAPA', 512, 238], ['POHĽAD', 572, 238], ['VSTAŤ', 632, 238]]) T(n, x, y, 11, pop); [['#e8331f', ziv && !bezi], ['#ffb02a', d.over || d.emerg], ['#2fd07a', bezi]].forEach(([c, on], i) => { kruh(690, 186 + i * 24, 8, col('#1a1c1d')); kruh(690, 186 + i * 24, 6, mix(c, br * 0.3)); kontrolka(g, ['VYPNUTÉ', 'VYSTRAHA', 'CHOD'][i], 690, 186 + i * 24, 6, c, on); });
     tex.needsUpdate = true;
   }
