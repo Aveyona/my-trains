@@ -70,6 +70,8 @@ function mytn_nav_sol( $den ) {
 		$s = (string) $wpdb->get_var( $sql );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name < %s", $wpdb->esc_like( 'mytn_nav_sol_' ) . '%', $k ) );
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_navst SET kto = CONCAT('z', REPLACE(UUID(), '-', '')), tu = 0, posl = 0 WHERE user_id = 0 AND den < %s AND kto LIKE 'd%%'", $den ) );
+		$wpdb->query( "UPDATE {$wpdb->prefix}mytn_oznamy_kto SET kto = CONCAT('z', REPLACE(UUID(), '-', '')) WHERE kto LIKE 'd%'" ); // kto videl oznam (includes/oznamy.php)
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}mytn_tu WHERE kto LIKE 'd%%' AND cas < %d", mytn_ch_teraz() - 150000 ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}mytn_navst WHERE den < %s OR ( den < %s AND nav + menu + jazda = 0 )", mytn_ms_datum( strtotime( $den ) * 1000 - MYTN_NAV_DNI * MYTN_DEN_MS ), $den ) );
 	}
 	// phpcs:enable
