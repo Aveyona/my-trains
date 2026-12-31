@@ -152,9 +152,9 @@ import { Nehody } from './nehody.js';
 import { Zivot } from './zivot.js';
 import { EXPOZICIA } from './tonovanie.js';
 import { lenivo, nehotove } from './lenive.js';
-import { kartaGrafiky, navodAkceleracia, stupenZariadenia } from './karta-grafiky.js';
+import { kartaGrafiky, navodAkceleracia, mobilneZariadenie, stupenZariadenia } from './karta-grafiky.js';
 import { TYCE } from './build.js';
-import { QUAL, ZAKLAD as GRAF0, AUTA_PRETEKY, POCTY, dohladTrate, hory, nacitajStupen, podvaly, ulozPocty } from './stupne.js';
+import { QUAL, ZAKLAD as GRAF0, AUTA_PRETEKY, POCTY, dohladTrate, hory, nacitajStupen, podvaly, skladNastaveni, ulozPocty } from './stupne.js';
 import { Setric } from './setric.js';
 import { Zrazky } from './zrazky.js';
 import { ZverTrat } from './zver-trat.js';
@@ -251,7 +251,7 @@ import { nastavZnacky } from './vlastne-znacky.js';
 import { Tempomat } from './vylepsenia.js';
 
 const CFG = window.MYTN_CONFIG || {}, app = document.getElementById('mytn-app'), touch = matchMedia('(pointer:coarse)').matches;
-const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('mytn_' + k, JSON.stringify(v)); } catch (e) { /* súkromné okno */ } } };
+const MOB = mobilneZariadenie(touch), store = skladNastaveni({ get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('mytn_' + k, JSON.stringify(v)); } catch (e) { /* súkromné okno */ } } }, MOB.mobil, MOB.isty || !matchMedia('(any-pointer:fine)').matches); CFG.mobil = MOB.mobil; /* grafika sa pamätá zvlášť pre mobil a zvlášť pre počítač */
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 nastavMisie(CFG.misie); vsetky(CFG.modely); // úpravy modelov od správcu, musia byť pred prvým postavením modelov
@@ -268,7 +268,7 @@ fetch(CFG.track + 'index.json' + (CFG.trackVer || '')).then((r) => { if (!r.ok) 
 
 function start(data, napD) {
   // qn = stupeň grafiky (pri veľmi pomalej hre ho môže setric dočasne znížiť), vlast = vzdialenosť objektov a počet stromov, ktoré si nastavil hráč
-  const zar = stupenZariadenia({ touch, meno: CFG.karta, pamat: navigator.deviceMemory }), vlast = nacitajStupen(store, zar);
+  const zar = stupenZariadenia({ touch: MOB.mobil, meno: CFG.karta, pamat: navigator.deviceMemory }), vlast = nacitajStupen(store, zar);
   let qv = CFG.soft ? 'low' : vlast.q, qn = qv, Q = { ...QUAL[qn], range: vlast.d, dens: vlast.s / 100 };
   TYCE.hrube = qn === 'low'; let renderer; const cv = el('canvas', 'mt-cv');
   try { cv.getContext('webgl2', { alpha: false, stencil: false, antialias: Q.aa, powerPreference: 'high-performance' }); /* nepriehľadné plátno: inak cez okraje stromov presvitá čierne pozadie stránky */ renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: 'high-performance' }); } catch (e) { throw new Error('prehliadač nemá zapnutú 3D grafiku (WebGL)'); }
@@ -787,7 +787,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   // ------------------------------------------------------------ menu a nápoveda
   const menu = el('div', 'mt-menu'), help = el('div', 'mt-help'); help.hidden = true; app.append(menu, help);
   const teplá = Math.max(0, net.stations.findIndex((s) => s.name === 'Liptovská Teplá')); /** domáca stanica hráča (src/domov.js) */ const domaMeno = () => net.stations[domovSt(net.stations, CFG.hrac)].name, doma = () => domovKde(net.stations, domovSt(net.stations, CFG.hrac), (s) => RUS.some((q) => smie(q, s))); let poOnline = false; const sel = { st: doma(), east: true, hour: store.get('hodina2', 'teraz') };
-  menu.classList.add('mt-hm'); menu.innerHTML = menuHtml({ esc, cfg: CFG, qual: QUAL, supravy: SUPRAVY, sup, roky: ROKY, pocasie, typy: TYPY, hodiny: HOURS, stanica: net.stations[sel.st].name, domov: CFG.hrac ? domaMeno() : '', get: (k, d) => store.get(k, d), profil: CFG.hrac ? profilHtml(CFG.hrac.profil, CFG.hrac.meno, esc) : '', sk: snd.sk, vol: snd.vol, cela: cela.da(), touch });
+  menu.classList.add('mt-hm'); menu.innerHTML = menuHtml({ esc, cfg: CFG, qual: QUAL, supravy: SUPRAVY, sup, roky: ROKY, pocasie, typy: TYPY, hodiny: HOURS, stanica: net.stations[sel.st].name, domov: CFG.hrac ? domaMeno() : '', get: (k, d) => store.get(k, d), profil: CFG.hrac ? profilHtml(CFG.hrac.profil, CFG.hrac.meno, esc) : '', sk: snd.sk, vol: snd.vol, cela: cela.da(), touch, mobil: MOB.mobil });
   prihlasovanie(app, CFG, esc, (t, c) => toast(t, c));
   const pomoc = () => { help.innerHTML = `<div class="mt-card mt-pom"><h2>Ovládanie</h2><div class="kly">${klavHtml(kl, false)}<div class="kls"><h3>Myš a stále klávesy</h3><div class="klr"><span>Koliesko: hore pridá ťah, dole brzdí</span></div><div class="klr"><span>S Ctrl približuje a odďaľuje</span><kbd>+ / −</kbd></div><div class="klr"><span>Ukáž na prvok v kabíne: klik ho prepne, páku ťaháš</span></div><div class="klr"><span>Ťahaním sa rozhliadaš, po vstaní stačí myšou hýbať</span></div><div class="klr"><span>Vo veľkej mape klik na stanicu nastaví trasu, hore sa dá hľadať obec alebo stanica</span></div><div class="klr"><span>Menu</span><kbd>Esc</kbd></div>${cela.da() ? '<div class="klr"><span>Celá obrazovka</span><kbd>F11</kbd></div>' : ''}</div></div><div class="go"><button class="main">Rozumiem</button><button data-zmen>Zmeniť klávesy</button></div></div>`; help.querySelector('.main').onclick = () => { help.hidden = true; mysou(); }; help.querySelector('[data-zmen]').onclick = () => { help.hidden = true; openMenu(); mn.otvor('ovl'); }; };
   const M = (k) => menu.querySelector(`[data-m="${k}"]`), mark = () => { for (const [k, v] of [['east', sel.east ? '1' : '0'], ['hour', String(sel.hour)], ['q', qv], ['tien', tienov()]]) M(k).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); posuv(); };
