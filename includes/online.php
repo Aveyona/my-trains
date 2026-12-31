@@ -210,6 +210,19 @@ function mytn_poloha_clean( $d ) {
 	);
 }
 
+/** Kde stojí hráč, ktorý hrá ako cestujúci a je vonku (v zozname vlakov nie je): array( dĺžka, šírka ) alebo null. */
+function mytn_pesi_miesto( $uid, $now ) {
+	$v = json_decode( (string) get_user_meta( $uid, 'mytn_vezie', true ), true );
+	return is_array( $v ) && 'n' === ( $v['k'] ?? '' ) && ( $v['cas'] ?? 0 ) > $now - 40000 && is_array( $v['pes'] ?? null ) ? array( (float) $v['pes'][0], (float) $v['pes'][1] ) : null;
+}
+
+/** Sú títo dvaja hráči pri sebe? $data = poloha prvého s vlakom, cestujúci pešo ju nemá. */
+function mytn_su_pri_sebe( $uid, $data, $komu, $now ) {
+	$ja = $data ? array( $data['pes'][0] ?? $data['x'], $data['pes'][1] ?? $data['y'] ) : mytn_pesi_miesto( $uid, $now );
+	$on = $ja ? mytn_pesi_miesto( $komu, $now ) : null;
+	return $ja && ( mytn_vozne_pri( $komu, $ja[0], $ja[1], $now ) || ( $on && mytn_vzd( $on[0], $on[1], $ja[0], $ja[1] ) <= 1.5 ) );
+}
+
 /** Všetci výpravcovia v poradí, v akom prišli: array( array( id, cas ), … ). */
 function mytn_vypravcovia() {
 	$d = get_option( 'mytn_dispecer' );
@@ -438,7 +451,11 @@ function mytn_sync( WP_REST_Request $q ) {
 			$m['text'] = mytn_vys_odkaz( $m['text'] ) ? '' : $m['text'];
 		} elseif ( in_array( $typ, array( 'nastup', 'nastupAno', 'nastupNie' ), true ) ) { // prosba o miesto v rušni, len medzi hráčmi, ktorí sú pri sebe
 			$komu = (int) ( $m['komu'] ?? 0 );
-			if ( ! $data || $komu === $uid || ! mytn_vozne_pri( $komu, $data['pes'][0] ?? $data['x'], $data['pes'][1] ?? $data['y'], $now ) ) {
+			if ( $komu === $uid || ! mytn_su_pri_sebe( $uid, $data, $komu, $now ) ) {
+				continue;
+			}
+			if ( 'nastup' === $typ && function_exists( 'mytn_misia_plna' ) && mytn_misia_plna( $komu, $uid, $now ) ) { // misiu už hrajú dvaja, vodiča to neruší
+				mytn_spol_sprava( $komu, $uid, 'nastupNie', '', -1, $now );
 				continue;
 			}
 			$m['text'] = '';
@@ -451,7 +468,7 @@ function mytn_sync( WP_REST_Request $q ) {
 			continue;
 		}
 		$text = mb_substr( sanitize_text_field( is_string( $m['text'] ?? null ) ? $m['text'] : '' ), 0, 200 );
-		if ( ++$posl > 30 || ( $komu > 0 && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $th WHERE user_id = %d AND cas > %d", $komu, $now - 60000 ) ) && ( ! $dis || $dis['id'] !== $komu ) ) ) { // phpcs:ignore WordPress.DB
+		if ( ++$posl > 30 || ( $komu > 0 && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $th WHERE user_id = %d AND cas > %d", $komu, $now - 60000 ) ) && ( ! $dis || $dis['id'] !== $komu ) && ! ( 0 === strpos( $typ, 'nastup' ) && mytn_pesi_miesto( $komu, $now ) ) ) ) { // phpcs:ignore WordPress.DB
 			continue; // najviac 30 správ za minútu a len hráčom, ktorí sú v hre
 		}
 		if ( $komu > 0 && ( '' !== $text || in_array( $typ, array( 'trasa', 'misia', 'nastup', 'nastupAno', 'nastupNie' ), true ) ) ) {
@@ -492,6 +509,10 @@ function mytn_sync( WP_REST_Request $q ) {
 			$hr[ $k ]['tes'] = 1; // skúšobný účet nesmie hráčovi držať stanicu
 		}
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
+		$dvo = mytn_spol( $h['id'], $now );
+		if ( $dvo ) {
+			$hr[ $k ]['dvo'] = $dvo['s']; // s kým práve hrá, tretí sa k nim už nepridá
+		}
 		$ka = function_exists( 'mytn_kanon_von' ) ? mytn_kanon_von( $h['id'], $now ) : null;
 		if ( $ka ) {
 			$hr[ $k ]['ka'] = $ka; // výstrel z kanóna

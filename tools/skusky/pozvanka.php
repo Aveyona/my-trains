@@ -49,4 +49,15 @@ $slub = function ( $rola, $vl ) { global $ms; foreach ( array( 1, 2 ) as $q ) { 
 $ine = array(); $por = 0; foreach ( mytn_dvaja_povinne() + array_fill_keys( MYTN_LAZNICKY, 'domino' ) as $vl => $rola ) { $v = $slub( $rola, $vl ); if ( null === $v ) { continue; } $por++; if ( ( 1.0 === $v ) !== mytn_spol_cela( $rola, $vl ) ) { $ine[] = "$vl $rola $v"; } }
 over( "pozvánka sľubuje skutočnú odmenu ($por misií pre dvoch)", array( array(), true ), array( $ine, $por > 10 ) );
 over( 'elektráreň polovica, lazníčky celá', array( false, true ), array( mytn_spol_cela( 'domino', 'hkarci1' ), mytn_spol_cela( 'domino', MYTN_LAZNICKY[0] ) ) );
+// misiu hrajú dvaja (vodič 1, pomocník 2): tretí sa do vlaku nepridá, ani ako strelec
+require_once MYTN_DIR . 'includes/kanon.php'; function_exists( 'mytn_vys_stlmeni' ) || eval( 'function mytn_vys_stlmeni() { return array(); }' ); $vlakD = fn( $m ) => $wpdb->query( $wpdb->prepare( 'REPLACE INTO wp_mytn_hraci (user_id, rezim, cas, data) VALUES (1, %s, %d, %s)', 'online', $ms(), json_encode( array( 'x' => 19, 'y' => 48, 'v' => 0, 'misia' => $m, 'voz' => array( 'HDE' ) ) ) ) );
+$dv = function ( $rola ) use ( $ms ) { foreach ( array( 1, 2 ) as $q ) { mytn_spol_uloz( $q, array( 's' => 3 - $q, 'vodic' => 1, 'rola' => $rola, 'od' => $ms(), 'cis' => 1, 'st' => array(), 'voz' => 0 ) ); } };
+$sadni = function ( $u, $rola ) use ( $ms ) { mytn_vezie_zapis( $u, array( 'k' => 'h1', 'rola' => $rola, 'm' => null ), $ms() ); return (bool) get_user_meta( $u, 'mytn_vezie', true ); }; $von = function () { delete_user_meta( 2, 'mytn_vezie' ); delete_user_meta( 3, 'mytn_vezie' ); };
+$vlakD( 'Oprava za pár hodín' ); $prejde = array(); foreach ( MYTN_SPOL_ROLE as $rola ) { $dv( $rola ); $von(); if ( ! $sadni( 2, $rola ) || $sadni( 3, 'strelec' ) || $sadni( 3, 'cestujuci' ) ) { $prejde[] = $rola; } }
+over( 'pri každej práci pomocníka: pomocník vo vlaku je, tretí sa nepridá', array(), $prejde );
+$wpdb->query( 'DELETE FROM wp_mytn_spravy' ); $r = $ako( 3, fn() => mytn_kanon_rest( 3, array( 'akcia' => 'kanonziadam' ), $ms() ) ); over( 'tretí si ku kanónu nevypýta miesto', array( 'Najprv nastúp do pancierového vlaku iného hráča.', 0 ), array( $r, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM wp_mytn_spravy' ) ) );
+over( 'tretieho nemožno pozvať k sebe do vozňa', 'Túto misiu už hrajú dvaja, ďalší hráč sa pridať nemôže.', $ako( 1, fn() => mytn_vezie_rest( 1, array( 'akcia' => 'vezpozvi', 'komu' => 3 ), $ms() ) ) );
+over( 'vodiča ani pomocníka nemožno pozvať', array( true, true ), array_map( fn( $k ) => str_contains( (string) $spol( 3, array( 'akcia' => 'spolpozvi', 'komu' => $k, 'pomaham' => 1 ) ), 'Práve hrá s iným hráčom' ), array( 1, 2 ) ) );
+delete_user_meta( 1, 'mytn_spol' ); delete_user_meta( 2, 'mytn_spol' ); $von(); $a = $sadni( 3, 'cestujuci' ); $dv( 'pomocnik' ); over( 'kto v tom vlaku sedel skôr, ostane', array( true, true ), array( $a, $sadni( 3, 'cestujuci' ) ) );
+$von(); $vlakD( '' ); over( 'dvojica bez misie cestujúcemu nebráni', true, $sadni( 3, 'cestujuci' ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko sedí\n"; exit( $zle ? 1 : 0 );
