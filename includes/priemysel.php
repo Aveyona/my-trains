@@ -237,6 +237,7 @@ function mytn_prm_jazdy( $r, $kolko = 5 ) {
 function mytn_prm_stav( $uid ) {
 	$n = mytn_prm_nast();
 	$K = mytn_prm_riadky();
+	$mis = mytn_mj_karty(); // čo kúpa odomkne
 	$o = array();
 	foreach ( mytn_prm_miesta() as $id => $b ) {
 		$V   = $K[ $id ] ?? array();
@@ -245,7 +246,7 @@ function mytn_prm_stav( $uid ) {
 		$z   = $ja ? mytn_prm_zasoba( $r, $n ) : max( array( 0, ...array_map( fn( $q ) => mytn_prm_zasoba( $q, $n ), $V ) ) );
 		$krk = $n['dopln'] * 3600;
 		$o[] = array( 'cena' => $n[ 'cena_' . $id ], 'vlak' => $n[ 'vlak_' . $id ], 'ja' => $ja, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ), 'z' => $z )
-			+ ( $ja ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vlaky' => (int) $r->vlaky, 'vykup' => mytn_prm_vykup( $r, $n ), 'dalsi' => $z < $n['zasoba'] ? $krk - ( time() - (int) $r->od ) % $krk : 0, 'j' => array_map( fn( $j ) => array( mytn_poz_meno( (int) $j->kto ) ?: 'Hráč', (int) $j->cas, (int) $j->eur, (int) $j->kto === (int) $uid ), mytn_prm_jazdy( $r ) ) ) : array() ) + $b;
+			+ ( $ja ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vlaky' => (int) $r->vlaky, 'vykup' => mytn_prm_vykup( $r, $n ), 'dalsi' => $z < $n['zasoba'] ? $krk - ( time() - (int) $r->od ) % $krk : 0, 'j' => array_map( fn( $j ) => array( mytn_poz_meno( (int) $j->kto ) ?: 'Hráč', (int) $j->cas, (int) $j->eur, (int) $j->kto === (int) $uid ), mytn_prm_jazdy( $r ) ) ) : array() ) + ( isset( $mis[ 'priemysel:' . $id ] ) ? array( 'misie' => $mis[ 'priemysel:' . $id ] ) : array() ) + $b;
 	}
 	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_PRM_CISLA + array( 'zap' => 1 ) ) + array( 'nasob' => mytn_biz_nasob() );
 }
@@ -266,7 +267,7 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 	$n   = mytn_prm_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'priemysel', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_prm_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
+	$ok  = fn() => mytn_prm_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) ) + mytn_mj_ponuka( $uid ); // kúpa odomkne misie, predaj ich skryje
 	if ( 'stav' === $a ) {
 		return mytn_prm_stav( $uid );
 	}
