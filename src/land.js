@@ -40,7 +40,7 @@ import { vody, dno, siet, vodaPole, hladina, kvalitaVody, Odraz, odrazVyp } from
 
 /** polomer stožiara alebo lampy s malou rezervou, o toľko musí byť koruna stromu ďalej */ const ODST = 0.3;
 const C = 200, FLAT = 4.7, REACH = 30, Z = 14, OKR = 150; // OKR: okraj, z ktorého sa berú mosty a ich nájazdy
-const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, ...TIEN_OBL, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
+const SHARE = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uT: { value: 0 }, uNight: { value: 0 }, uSvet: { value: 1 }, uSvit: { value: 0.4 }, uHole: { value: 0 }, uOsmK: { value: 1 }, uCam: { value: new THREE.Vector3() }, uDet: { value: null }, ...POC, ...TIEN_OBL, uFa: { value: null }, uFb: { value: null }, uFc: { value: new THREE.Vector2() } };
 Object.assign(SVET, SHARE); // dym z komínov má rovnaký čas a svetlo
 // tiene oblakov, idú s vetrom
 const CLOUD = TIEN;
@@ -48,9 +48,9 @@ const CLOUD = TIEN;
 const WATER = `
 vec3 waterCol(vec3 wp, vec3 vd){ vec2 q=wp.xz; float t=uT; vec2 n=vec2(mtN(q*0.9+t*0.7)-0.5,mtN(q*0.9+31.0-t*0.6)-0.5)*0.10+vec2(mtN(q*0.13+t*0.2)-0.5,mtN(q*0.13+9.0)-0.5)*0.08;
   vec3 N=normalize(vec3(n.x,1.0,n.y)), R=reflect(vd,N); float f=0.03+0.97*pow(1.0-max(dot(-vd,N),0.0),5.0);
-  vec3 sk=mix(uHor,uZen,pow(clamp(R.y,0.0,1.0),0.6)); vec3 c=mix(vec3(0.018,0.045,0.045)*(1.0-uNight*0.9),sk,clamp(f,0.0,0.85));
+  vec3 sk=mix(uHor,uZen,pow(clamp(R.y,0.0,1.0),0.6)); vec3 c=mix(vec3(0.018,0.045,0.045)*uSvet,sk,clamp(f,0.0,0.85));
   return c+uSunC*pow(max(dot(R,uSun),0.0),260.0)*6.0*(1.0-uNight); }`;
-const UNI = 'uniform vec3 uSun,uSunC,uZen,uHor,uCam; uniform float uT,uNight,uHole,uSvit; uniform sampler2D uDet;';
+const UNI = 'uniform vec3 uSun,uSunC,uZen,uHor,uCam; uniform float uT,uNight,uSvet,uHole,uSvit; uniform sampler2D uDet;';
 
 const NOT = new THREE.Vector4(1e7, 1e7, 1e7, 1e7);
 function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obrázky sú vrstvy jednej textúry, číslo vrstvy je pri vrcholoch; // mier = koľkú časť obrázka zaberá jeden štvorec na stranu
@@ -521,7 +521,7 @@ export class Land {
   /** plno = false: medzi snímkami pri vysokom FPS sa len dostavia rozrobené štvorce, okolie sa prechádza až v ďalšej */
   update(cam, center, sky, dt, plno = true) {
     this.oko = cam;
-    SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value).multiplyScalar(Math.max(0, 1 - 1.06 * (sky.sivo || 0))); /* pod mrakmi sa slnko na vode neleskne */ SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
+    SHARE.uT.value += dt; SHARE.uSun.value.copy(sky.dir); SHARE.uSunC.value.copy(sky.u.sunC.value).multiplyScalar(Math.max(0, 1 - 1.06 * (sky.sivo || 0))); /* pod mrakmi sa slnko na vode neleskne */ SHARE.uZen.value.copy(sky.u.zen.value); SHARE.uHor.value.copy(sky.u.hor.value); SHARE.uNight.value = sky.night; { const l = (c) => 0.21 * c.r + 0.72 * c.g + 0.07 * c.b; SHARE.uSvet.value = Math.min(1, (l(sky.sun.color) * sky.sun.intensity * Math.max(0, sky.dir.y) + l(sky.hemi.color) * sky.hemi.intensity) / 1.2); } /* svetlo, ktoré dopadá na zem; podľa neho tmavne voda */ SHARE.uSvit.value = svieti(sky.hour ?? 12); lampyNoc(sky.night); SHARE.uCam.value.copy(cam);
     this.dtZ = (this.dtZ || 0) + dt; const zlava = plno && !this.fast && (this.stoji ? !!this.todo : this.pokial > 1200) && this.dtZ < 0.06; /* okolie je pripravené ďaleko dopredu alebo vlak stojí: stačí ho prejsť asi 15-krát za sekundu */ this.podiel = dt < 0.03 ? Math.max(2.5, dt * 220) : Math.min(30, dt * 300); /* vlak stojí a okolie sa ešte dostavuje: na rýchlom počítači asi pätina snímky, na pomalom najviac tretina */
     if ((!plno || zlava) && !this.fast) {
       if (this.pocka) return; if (this.stoji && this.todo) { this.dostavaj(this.podiel); return; } if (this.rozrob) { if (!(this.robCh && this.ch.get(this.robCh.key) !== this.robCh.ch)) { const t0 = performance.now(), lim = this.davka() || 2.5; let q; do q = this.rozrob.next(); while (!q.done && performance.now() - t0 < lim); if (q.done) this.rozrob = null; } } return;
