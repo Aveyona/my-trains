@@ -98,7 +98,7 @@ export class World {
   /** stožiar 3,15 m vpravo od osi (v -x smere je koľaj) s výložníkom k troleji */
   mast(sys = 1, most = false) { return stoziarTrate(sys, most); }
 
-  reset() { this.zahod(); if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.navG = new Map(); this.znG = new Map(); this.predl = new Set(); this.brany = []; this.stlpy = []; this.plochy = []; this.stropy = []; this.stavby = []; this.skryte = []; this.dlazby = []; this.oblasti = []; this.bezMostov = []; this.domin = []; }
+  reset() { this.zahod(); if (this.vozovky) this.vozovky.reset(); for (const g of this.loaded.values()) this.dispose(g); this.loaded.clear(); this.pieces = new Map(); this.platforms = []; this.konce = []; this.buildings = []; this.crossings = []; this.lamps = []; this.wait = []; this.navest = new Map(); this.navG = new Map(); this.znG = new Map(); this.predl = new Set(); this.brany = []; this.stlpy = []; this.plochy = []; this.stropy = []; this.stavby = []; this.skryte = []; this.dlazby = []; this.oblasti = []; this.povrchy = { landuse: [] }; this.bezMostov = []; this.domin = []; }
   /** zapíše objekt pre editor a povie, či ho úprava skrýva */
   /** stojí bod v dome z mapy alebo bližšie než r? Kým mapa nie je načítaná, null */
   domMapa(x, z, r = 0.3) {
@@ -206,6 +206,8 @@ export class World {
       if (m.dlazba) { const [a, b, e, d, h] = m.dlazba; this.dlazby.push({ ob: ob([a, b, e, d]), y: y + h }); } // spevnená plocha pri koľaji, chodci idú po nej
       for (const q of m.skryte || []) this.skryte.push(W(...q)); // prístrešky, ktoré má mapa zapísané ako budovy, sa nekreslia ako domy
       for (const q of m.stropy || []) this.stropy.push({ ob: ob(q.slice(0, 4)), y: y + q[4] }); // hala nad koľajami: pod ňou nestoja stožiare, trolej visí zo stropu
+      for (const q of m.uzemia || []) this.oblasti.push(q.map((k) => W(...k))); // ďalšie plochy patriace k stavbe (letisková dráha): bez stromov a domov z mapy
+      for (const q of m.povrch || []) { const P = (q.pts || q.ciara).map((k) => W(...k)), xs = P.map((k) => k[0]), zs = P.map((k) => k[1]), w = q.w || 0; this.povrchy.landuse.push({ t: q.pts ? 3 : 2, c: 'povrch', s: '', b: '', h: 0, w, farba: q.farba, maska: q.maska, r: [Float32Array.from(P.flat())], x0: Math.min(...xs) - w, x1: Math.max(...xs) + w, z0: Math.min(...zs) - w, z1: Math.max(...zs) + w }); } // farba zeme pod stavbou (pokosená dráha, vychodená tráva)
       if (m.oblast) { this.oblasti.push(pts); if (m.bezMostov) this.bezMostov.push(pts); } // v oblasti sa domy z mapy nekreslia, má vlastné modely
       if (m.kruh) this.plochy.push({ c: [x, z], r: m.kruh[0], y: y + m.kruh[1], ob: ob([-m.kruh[0], m.kruh[0], -m.kruh[0], m.kruh[0]]), kruh: m.kruh[0] }); // kruhová jama točne
       for (const [a, b, e, d, h] of m.jamy || []) this.plochy.push({ c: stred([a, b, e, d]), r: Math.hypot(b - a, d - e) / 2, y: y + h, ob: ob([a, b, e, d]), jama: 1 });

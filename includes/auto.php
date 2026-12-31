@@ -2,7 +2,7 @@
 /**
  * My Trains: hráč v aute. Auto si vezme z parkoviska pri stanici, taxík ho odvezie k vybranej stanici (src/sofer.js, src/auto.js).
  * Kde auto ide, je v user meta mytn_auto a platí MYTN_AUTO_MS od posledného spojenia. Odpoveď spojenia má pole auta:
- * id, meno, x, y (stupne), a (smer v radiánoch ako pri vlaku), v (m/s), t = auto | taxi, k = druh a c = farba vozidla, n = názov, ciel = stanica alebo -1, vek (s).
+ * id, meno, x, y (stupne), a (smer v radiánoch ako pri vlaku), v (m/s), t = auto | taxi | rogalo (to má aj h = m n. m. a z = 1 vo vzduchu), k = druh a c = farba vozidla, n = názov, ciel = stanica alebo -1, vek (s).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,14 +29,14 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		'y'    => round( (float) $d['y'], 6 ),
 		'a'    => round( $n( 'a', -7, 7 ), 2 ),
 		'v'    => round( $n( 'v', -10, 60 ), 1 ),
-		't'    => 'taxi' === ( $d['t'] ?? '' ) ? 'taxi' : 'auto',
+		't'    => in_array( $d['t'] ?? '', array( 'taxi', 'rogalo' ), true ) ? $d['t'] : 'auto',
 		'k'    => (int) $n( 'k', 0, 8 ),
 		'c'    => (int) $n( 'c', 0, 0xffffff ),
 		'n'    => mytn_text_von( $d['n'] ?? '', 24 ),
 		'ciel' => isset( $d['ciel'] ) ? (int) $n( 'ciel', -1, 5000 ) : -1,
 		'taj'  => $taj ? 1 : 0,
 		'cas'  => $now,
-	), JSON_UNESCAPED_UNICODE ) ) );
+	) + ( 'rogalo' === ( $d['t'] ?? '' ) ? array( 'h' => (int) $n( 'h', 0, 3000 ), 'z' => empty( $d['z'] ) ? 0 : 1 ) : array() ), JSON_UNESCAPED_UNICODE ) ) );
 }
 
 /** Autá ostatných hráčov pre hru a pre Mapu. */
@@ -59,7 +59,13 @@ function mytn_auta_zoznam( $uid, $now ) {
 /** Auto, v ktorom hráč práve sedí: array( x = dĺžka, y = šírka, v = m/s, taxi = 1, keď sa len vezie ), inak null. */
 function mytn_auto_poloha( $uid, $now ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_auto', true ), true );
-	return is_array( $d ) && $d['cas'] > $now - MYTN_AUTO_MS ? array( 'x' => $d['x'], 'y' => $d['y'], 'v' => $d['v'], 'taxi' => 'taxi' === $d['t'] ? 1 : 0 ) : null;
+	return is_array( $d ) && 'rogalo' !== $d['t'] && $d['cas'] > $now - MYTN_AUTO_MS ? array( 'x' => $d['x'], 'y' => $d['y'], 'v' => $d['v'], 'taxi' => 'taxi' === $d['t'] ? 1 : 0 ) : null;
+}
+
+/** Rogalo z letiska Lisková, v ktorom hráč práve je: array( x, y, v, h = m n. m., z = 1 vo vzduchu ), inak null. Zrážky s vlakom sa ho netýkajú, preto nie je v mytn_auto_poloha. */
+function mytn_rogalo_poloha( $uid, $now ) {
+	$d = json_decode( (string) get_user_meta( $uid, 'mytn_auto', true ), true );
+	return is_array( $d ) && 'rogalo' === $d['t'] && $d['cas'] > $now - MYTN_AUTO_MS ? array( 'x' => $d['x'], 'y' => $d['y'], 'v' => $d['v'], 'h' => $d['h'], 'z' => $d['z'] ) : null;
 }
 
 /** Cena taxíka medzi dvoma stanicami: po ceste je to asi o tretinu viac než vzdušnou čiarou. */
