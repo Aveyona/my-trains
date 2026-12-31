@@ -1,0 +1,16 @@
+{
+  "historia": [
+    ["1880", "Pri rieke Revúca vznikol prvý papierenský závod v Ružomberku."],
+    ["1906", "Na ľavom brehu Váhu postavili modernú továreň na celulózu a papier."],
+    ["1945", "Ružomberské papierne znárodnili."],
+    ["1958", "Vznikol národný podnik Severoslovenské celulózky a papierne, skrátene SCP."],
+    ["1978", "V novembri sa začala stavať nová celulózka. Stavba trvala 34 mesiacov."],
+    ["1981", "29. augusta nový závod vyrobil prvú celulózu."],
+    ["1995", "Podnik sa stal akciovou spoločnosťou."],
+    ["2004", "Skončila sa prestavba za 240 miliónov eur."]
+  ],
+  "zdroje": [
+    ["TASR, profil SCP", "https://www.teraz.sk/ekonomika/profil-scp-ruzomberok/43158-clanok.html"],
+    ["TASR, 40 rokov celulózky", "https://www.teraz.sk/ekonomika/ruzomberska-celulozka-si-pripomina-u/573370-clanok.html"]
+  ]
+}

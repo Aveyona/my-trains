@@ -1,0 +1,12 @@
+{
+  "historia": [
+    ["1992", "V máji tu vznikla dnešná firma na výrobu krmív."],
+    ["1997", "V septembri dostala povolenie vlečka do areálu."],
+    ["2001", "K výrobe krmív pribudol verejný sklad."]
+  ],
+  "vlak": "Vlečka je doložená z rokov 1997 a 2011. Či po nej vlaky jazdia aj dnes, sa nám nepodarilo overiť.",
+  "zdroje": [
+    ["FOAF, zápis firmy", "https://www.foaf.sk/31562761"],
+    ["Dopravný úrad, zoznam povolení vlečiek z roku 2014"]
+  ]
+}

@@ -221,7 +221,7 @@ export class Online {
   stop() { this.resKoniec(); if (this.cp && (this.cp.miesta || this.cp.zArealu)) this.h.net.areal(0); zrusKrompachy(this); this.cp = null; this.praca.skry(); if (this.h.S.run) (this.praca.nk.uloha = null, this.praca.nk.caka = 0); /* stroj odíde sám */ else this.praca.nk.zrus(1); this.praca.ns.zrus(); if (this.rezim === 'online') this.rezim = 'volne'; this.panel.hidden = !this.h.S.sleduj; }
   /** splnená misia: server overí polohu a pripíše odmenu */
   /** kto tovar naloží v stanici z a vyloží v stanici c */
-  kde(co, z, c) { return kde(co, z === null ? '' : this.meno(z), this.meno(c)); }
+  kde(co, z, c) { return kde(co, z === null || (z === c && co === 'obilie') ? '' /* zo stanice do sila a späť: vozne už stoja naložené */ : this.meno(z), this.meno(c)); }
   async dokonci() {
     const c = this.cp, m = c && c.misia; if (!m || m.koniec) return; if (this.h.udalCaka(c.ciel)) { c.caka = 1; return; } // úloha v cieľovej stanici sa najprv dorieši
     if (m.vl === 'hkna1' && c.odstav !== 2) { if (!c.odstav) { c.odstav = 1; odstavVozen({ volby: this.h.volby(), odves: () => this.h.odvesPosledny() }, () => { c.odstav = 2; if (this.cp === c) this.dokonci(); }); } return; }

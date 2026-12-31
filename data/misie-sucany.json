@@ -1,0 +1,162 @@
+{
+ "hlavne": {
+  "hsuc2": {
+   "druh": "naklad",
+   "zap": 1,
+   "kmod": 3,
+   "kmdo": 500,
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "uroven": 1,
+   "opak": "den",
+   "kroky": 1,
+   "nazov": "Kohút v rúre",
+   "zac": "Sučany",
+   "ciel": "Žilina-Teplička tranzitná skupina",
+   "co": "betónové rúry",
+   "t": "V Prefe nakladajú kanalizačné rúry a do jednej z nich sa v noci schoval kohút zo Sučian. Zistíš to až cestou: zakikiríka vždy, keď zabrzdíš. Nájdi ho a dostaň von, kým nezobudí celú Tepličku.",
+   "z": "Rúry sú v Tepličke a kohút cestoval domov v debničke. Od rána vraj kikiríka s ozvenou.",
+   "zz": "Rúry sú v Tepličke. Kohút vyskočil až tam a výpravca má odvtedy nový budík.",
+   "eur": 3500,
+   "xp": 350,
+   "nalada": "pokojna",
+   "bocne": [
+    "xsuc21",
+    "xsuc22"
+   ],
+   "var": [
+    {
+     "n": "Kohút na prechádzke",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xsuc21",
+      "xsuc23"
+     ]
+    }
+   ]
+  },
+  "hsuc3": {
+   "druh": "naklad",
+   "zap": 1,
+   "kmod": 3,
+   "kmdo": 500,
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "uroven": 1,
+   "opak": "den",
+   "kroky": 1,
+   "nazov": "Dva pásy ponad trať",
+   "zac": "Vrútky",
+   "ciel": "Sučany",
+   "co": "náradie na trať",
+   "t": "Štrk ide do Prefy Sučany dvoma pásmi ponad hlavnú trať. Na jednom sa trhla guma a na koľaj padajú kamene. Vodič privezie z Vrútok pracovný vlak s novou gumou, druhý hráč stráži trať, dáva znamenia a čistí koľaj.",
+   "z": "Koľaj je čistá, nová guma je na mieste a prvý rýchlik prešiel načas.",
+   "zz": "Vlak s gumou prišiel. Koľaj ešte raz prezrie čata a potom pustia rýchlik.",
+   "eur": 4000,
+   "xp": 400,
+   "nalada": "napinava",
+   "bocne": [
+    "supas1",
+    "supas2"
+   ],
+   "var": []
+  }
+ },
+ "bocne": {
+  "xsuc21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kikirikí z rúr",
+   "kto": "Výpravca",
+   "stoj": 30,
+   "t": "Z tvojho vlaku počuť kohúta! V najbližšej stanici zastav a zisti, v ktorej rúre sedí.",
+   "u": "Zastav v stanici a nájdi rúru s kohútom.",
+   "stoji": "Počúvajú sa rúry, jedna po druhej.",
+   "konce": [
+    "Kohút je v rúre na treťom vozni. Vyliezť sa mu nechce."
+   ]
+  },
+  "xsuc22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kukurica pre kohúta",
+   "kto": "Výpravkyňa",
+   "stoj": 30,
+   "t": "Mám tu hrsť kukurice. Zastav plynulo a skús ho vylákať von.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Pred rúrou je kukurica a všetci sú ticho.",
+   "konce": [
+    "Kohút je vonku. Zjedol všetku kukuricu."
+   ]
+  },
+  "xsuc23": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kohút sa presťahoval",
+   "kto": "Výpravkyňa",
+   "stoj": 30,
+   "t": "Kohúta už vidieť v inej rúre. Zastav plynulo a posvieť do nich.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Svieti sa do rúr.",
+   "konce": [
+    "Kohút je vonku a na vozni ostali dve pierka."
+   ]
+  }
+ }
+}
