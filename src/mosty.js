@@ -388,7 +388,7 @@ export class Mosty {
   /** výška vozovky pre auto na úseku mosta f; null = most ešte nie je pripravený */
   vyska(f, x, z) { const N = []; for (const q of this.pri(x, z)) { const e = this.bod(q, x, z), r = (q.rampa || 0) + 1.1; if (e[0] < 4 && e[2] > -r && e[2] < q.L + r) N.push([Math.max(0, e[0] - q.w / 2 - 0.3), e[1]]); } return this.vrch(N, 0.5); }
   /** stojí bod na moste, nájazde alebo tesne pri nich? */
-  naMoste(Ms, x, z) { return Ms.some((M) => x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1 && this.bod(M, x, z)[0] < M.w / 2 + 4.5); }
+  naMoste(Ms, x, z, od = 4.5) { return Ms.some((M) => x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1 && this.bod(M, x, z)[0] < M.w / 2 + od); }
 
   /** poloha v prerušovanej čiare cesty na teréne v mieste q, meraná v smere mosta (0 = začiatok čiarky); null = cesta tu čiaru nemá */
   faza(M, q, P) {
