@@ -232,7 +232,7 @@
   "t": "Deväť vozňov roztrieď do troch vlakov.",
   "S": [
    {
-    "e": 12560,
+    "e": 12350,
     "voz": [
      "EAN",
      "EAN",
@@ -242,20 +242,20 @@
     ]
    },
    {
-    "e": 12455,
+    "e": 12559,
     "voz": [
      "EAN"
     ]
    },
    {
-    "e": 12444,
+    "e": 12558,
     "voz": [
      "GBQ",
      "GBQ"
     ]
    },
    {
-    "e": 12538,
+    "e": 12504,
     "voz": [
      "TDS"
     ]
@@ -264,67 +264,67 @@
   "K": [
    {
     "a": "vezmi",
-    "e": 12560,
+    "e": 12350,
     "n": 5,
     "t": "Vezmi päť zmiešaných vozňov"
    },
    {
     "a": "odstav",
-    "e": 12470,
+    "e": 12456,
     "n": 2,
     "t": "Odstav dva výsypné vozne"
    },
    {
     "a": "odstav",
-    "e": 12464,
+    "e": 12438,
     "n": 1,
     "t": "Odstav krytý vozeň"
    },
    {
     "a": "vezmi",
-    "e": 12455,
+    "e": 12559,
     "n": 1,
     "t": "Pripoj tretí otvorený vozeň"
    },
    {
     "a": "odstav",
-    "e": 12555,
+    "e": 12451,
     "n": 3,
     "t": "Prvý vlak je hotový, odstav ho"
    },
    {
     "a": "vezmi",
-    "e": 12444,
+    "e": 12558,
     "n": 2,
     "t": "Vezmi dva kryté vozne"
    },
    {
     "a": "vezmi",
-    "e": 12464,
+    "e": 12438,
     "n": 1,
     "t": "Pripoj tretí krytý vozeň"
    },
    {
     "a": "odstav",
-    "e": 12458,
+    "e": 12532,
     "n": 3,
     "t": "Druhý vlak je hotový, odstav ho"
    },
    {
     "a": "vezmi",
-    "e": 12538,
+    "e": 12504,
     "n": 1,
     "t": "Vezmi výsypný vozeň"
    },
    {
     "a": "vezmi",
-    "e": 12470,
+    "e": 12456,
     "n": 2,
     "t": "Pripoj ďalšie dva výsypné vozne"
    },
    {
     "a": "odstav",
-    "e": 12515,
+    "e": 12538,
     "n": 3,
     "t": "Tretí vlak je hotový, odstav ho"
    }

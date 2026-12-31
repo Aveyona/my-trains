@@ -8,26 +8,28 @@ import { BEZ_VYJAZDU, naplanuj, zaznamVoznov, hladaj, pravidla, naTrat } from '.
 const DOSAH = 6, vozni = (n) => (n === 1 ? '1 vozeň' : n < 5 ? n + ' vozne' : n + ' vozňov');
 
 export class Vyjazd {
-  /** h = { app, S, net, vlak, spr, tocne, store, esc, dist, touch, celo, model(), spec(), sup(), smieTahat, hlavna(e), hotovo(): načítaný grafikon, obsad(): odstavené vlaky, nap(): napätia rušňa alebo null, trasa(), rucna(), kl, toast, koniec(), kupene(): { zamok, moje: [stanica] } kúpené depá } */
+  /** h = { app, S, net, vlak, spr, tocne, store, esc, dist, touch, celo, model(), spec(), sup(), smieTahat, hlavna(e), hotovo(): načítaný grafikon, obsad(): odstavené vlaky, nap(): napätia rušňa alebo null, trasa(), rucna(), kl, toast, koniec(), kupene(): { zamok, moje: [meno depa] } kúpené depá } */
   constructor(h) {
     this.h = h; this.volba = null; this.akt = null; this.t = 0; this.pam = null; this.haly = new Set(DEPA_STAVBY.flatMap((m) => m.hrany)); this.el = document.createElement('div'); this.el.className = 'mt-ud mt-vyz'; this.el.hidden = true; h.app.append(this.el); this.H = '';
     this.el.onclick = (e) => { if (e.target.closest('[data-x]')) { this.koniec(); h.toast('Návod je skončený.' + (h.spr.M.size ? ' Vozne ostali v stanici, pripojiť si ich môžeš aj neskôr.' : '')); } };
   }
   /** depá, z ktorých sa s vozidlom dá vyjsť: [{ i, st, meno }] podľa abecedy */
   zoznam(m = this.h.model()) {
-    const { net } = this.h, k = rozchod(m); if (this.zz && this.zk === k) return this.zz; const o = []; DEPA_STAVBY.forEach((d, i) => { if (d.druh !== 'depo' || BEZ_VYJAZDU.has(d.p.join())) return; const st = net.stations.findIndex((s) => s.name === d.stanica); if (st >= 0 && smie(m, net.stations[st])) o.push({ i, st, meno: d.stanica }); });
+    const { net } = this.h, k = rozchod(m); if (this.zz && this.zk === k) return this.zz; const o = []; DEPA_STAVBY.forEach((d, i) => { if (d.druh !== 'depo' || BEZ_VYJAZDU.has(d.p.join())) return; const st = net.stations.findIndex((s) => s.name === d.stanica); if (st >= 0 && smie(m, net.stations[st])) o.push({ i, st, meno: d.meno, vl: d.meno }); });
     const P = {}; for (const q of o) (P[q.meno] = P[q.meno] || []).push(q); for (const L of Object.values(P)) if (L.length > 1) L.forEach((q, j) => { q.meno += ', hala ' + (j + 1); }); this.zk = k; return (this.zz = o.sort((a, b) => a.meno.localeCompare(b.meno, 'sk', { numeric: true })));
   }
   /** smie hráč začať v tomto depe: kúpil ho, alebo správca zámok vypol (includes/rdepa.php) */
-  ma(q) { const c = this.h.kupene(); return !c || !c.zamok || c.moje.includes(this.h.net.stations[q.st].name); }
+  ma(q) { const c = this.h.kupene(); return !c || !c.zamok || c.moje.includes(q.vl); }
   get depo() { return this.volba && this.zoznam().find((q) => q.i === this.volba.i && this.ma(q)); }
-  /** predvolené depo: naposledy použité, inak najbližšie k stanici st; len = iba depo v stanici st. Vráti depo alebo null, keď pre rozchod vozidla žiadne nie je alebo ho hráč nemá */
-  zapni(st, len) { const L = this.zoznam().filter((q) => this.ma(q) && (!len || q.st === st)), i = this.h.store.get('vydepo', -1), s = this.h.net.stations[st], d = (q) => { const o = this.h.net.stations[q.st]; return Math.hypot((o.lon - s.lon) * 0.66, o.lat - s.lat); }; const q = L.find((x) => x.i === i) || L.slice().sort((a, b) => d(a) - d(b))[0]; this.volba = q ? { i: q.i } : null; return q || null; }
+  /** predvolené depo: naposledy použité, inak najbližšie k stanici st; len = iba depo s týmto menom (d.meno). Vráti depo alebo null, keď pre rozchod vozidla žiadne nie je alebo ho hráč nemá */
+  zapni(st, len) { const L = this.zoznam().filter((q) => this.ma(q) && (!len || q.vl === len)), i = this.h.store.get('vydepo', -1), s = this.h.net.stations[st], d = (q) => { const o = this.h.net.stations[q.st]; return Math.hypot((o.lon - s.lon) * 0.66, o.lat - s.lat); }; const q = L.find((x) => x.i === i) || L.slice().sort((a, b) => d(a) - d(b))[0]; this.volba = q ? { i: q.i } : null; return q || null; }
   vyber(i) { if (!this.zoznam().some((q) => q.i === i && this.ma(q))) return this.depo; this.volba = { i }; this.h.store.set('vydepo', i); return this.depo; }
   rozmery() { const s = this.h.spec(), p = posunDielu(s); return { L: s.len + p, b: s.bogie + p / 2 }; }
   pravidla() { return { hlavna: this.h.hlavna, obsad: new Set(this.h.obsad().map((q) => q[0])), haly: this.haly, nap: this.h.nap(), rz: rozchod(this.h.model()) }; }
+  /** z vybraného depa sa vychádza len s rušňom */
+  get lenRusen() { const d = this.depo; return !!d && DEPA_STAVBY[d.i].lr; }
   /** vozne vybranej súpravy, ktoré rušeň utiahne */
-  vozne() { const s = this.h.sup(); return s && this.h.smieTahat(this.h.model().id, s.voz) ? s.voz : []; }
+  vozne() { const s = this.h.sup(); return s && !this.lenRusen && this.h.smieTahat(this.h.model().id, s.voz) ? s.voz : []; }
   /** kde bude stáť rušeň a kde vozne; null = koľaje sa ešte načítavajú, false = z tohto depa to s týmto vozidlom nejde */
   plan() {
     const q = this.depo, { net } = this.h; if (!q || !net.raw) return null; const m = DEPA_STAVBY[q.i]; if (m.hrany.some((e) => !net.edges[e])) return null;
@@ -39,8 +41,8 @@ export class Vyjazd {
   /** obsah výberu na stránke Hrať; S = súpravy na výber (HTML), v = vybraná súprava */
   html(S) {
     const { esc, net } = this.h, V = this.vozne(), p = this.plan(), st = p && p.voz ? esc(net.stations[p.voz.st].name) : '';
-    const t = p === null ? 'Načítavam koľaje okolo depa…' : !p ? 'Z tejto haly sa s týmto rušňom vyjsť nedá, vyber iné depo.' : !V.length ? 'Rušeň vyjde z haly sám. Pripojiť môžeš hociktoré vozne, ktoré cestou stretneš.' : !p.n ? 'V okolí nie je voľná koľaj, na ktorú by sa vozne zmestili. Rušeň vyrazí bez nich.' : `Do haly sa zmestí len rušeň. ${p.n < V.length ? `Celý vlak sa na voľnú koľaj nezmestí, v stanici <b>${st}</b> ťa počká ${vozni(p.n)}.` : `Vozne (${V.length}) ťa počkajú v stanici <b>${st}</b>.`} Hra ťa k nim dovedie krok za krokom.`;
-    return `<div class="vh"><b>Výjazd z depa</b><button type="button" data-vy="x">Začať radšej v stanici</button></div><label>Depo<select data-vy="d">${this.zoznam().filter((q) => this.ma(q)).map((q) => `<option value="${q.i}"${q.i === this.volba.i ? ' selected' : ''}>${esc(q.meno)}</option>`).join('')}</select></label><label>Vozne<select data-vy="v">${S}</select></label><p>${t}</p>`;
+    const t = p === null ? 'Načítavam koľaje okolo depa…' : !p ? 'Z tejto haly sa s týmto rušňom vyjsť nedá, vyber iné depo.' : this.lenRusen ? 'Toto depo je len pre rušne, vyjdeš z neho bez vozňov. Pripojiť si ich môžeš cestou v stanici.' : !V.length ? 'Rušeň vyjde z haly sám. Pripojiť môžeš hociktoré vozne, ktoré cestou stretneš.' : !p.n ? 'V okolí nie je voľná koľaj, na ktorú by sa vozne zmestili. Rušeň vyrazí bez nich.' : `Do haly sa zmestí len rušeň. ${p.n < V.length ? `Celý vlak sa na voľnú koľaj nezmestí, v stanici <b>${st}</b> ťa počká ${vozni(p.n)}.` : `Vozne (${V.length}) ťa počkajú v stanici <b>${st}</b>.`} Hra ťa k nim dovedie krok za krokom.`;
+    return `<div class="vh"><b>Výjazd z depa</b><button type="button" data-vy="x">Začať radšej v stanici</button></div><label>Depo<select data-vy="d">${this.zoznam().filter((q) => this.ma(q)).map((q) => `<option value="${q.i}"${q.i === this.volba.i ? ' selected' : ''}>${esc(q.meno)}</option>`).join('')}</select></label>${this.lenRusen ? '' : `<label>Vozne<select data-vy="v">${S}</select></label>`}<p>${t}</p>`;
   }
 
   // ---------------------------------------------------------------- jazda

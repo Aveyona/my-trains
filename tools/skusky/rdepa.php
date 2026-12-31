@@ -11,7 +11,7 @@ $L  = fn( $r, $id ) => array_column( $r['p'], null, 'id' )[ $id ];
 foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 5000000 WHERE user_id = $u" ); }
 $D = mytn_rdepa(); $st = array_column( mytn_stanice_siet(), 0 ); $H = array_filter( json_decode( file_get_contents( MYTN_DIR . 'assets/depa.json' ), true ), fn( $h ) => ! isset( $h['t'] ) );
 over( 'každé depo má stanicu zo siete a krátky kľúč', array(), array_keys( array_filter( $D, fn( $b, $k ) => ! in_array( $b['st'], $st, true ) || strlen( $k ) > 20, ARRAY_FILTER_USE_BOTH ) ) );
-over( 'na predaj sú všetky haly z mapy', array( count( $H ), array() ), array( array_sum( array_column( $D, 'hal' ) ), array_values( array_diff( array_column( $H, 's' ), array_column( $D, 'st' ) ) ) ) );
+over( 'na predaj sú všetky haly z mapy', array( count( $H ), array() ), array( array_sum( array_column( $D, 'hal' ) ), array_values( array_diff( array_map( fn( $h ) => $h['d'] ?? $h['s'], $H ), array_map( fn( $b ) => $b['d'] ?? $b['st'], $D ) ) ) ) );
 over( 'bez kúpy: zámok zapnutý, žiadne depo, ani neprihlásený', array( array( 'zamok' => 1, 'moje' => array() ), array( 'zamok' => 1, 'moje' => array() ) ), array( mytn_rdp_cfg( 1 ), mytn_rdp_cfg( 0 ) ) );
 $c = $D['strba-oz']['cena']; $k = array( 'akcia' => 'kup', 'rdepo' => 'strba-oz', 'cena' => $c ); $v = (int) floor( $c * 0.8 );
 over( 'iná cena a neznáme depo', array( true, 'Toto depo nie je v ponuke.' ), array( str_contains( $P( array( 'cena' => 1 ) + $k ), 'Potvrď' ), $P( array( 'rdepo' => 'x' ) + $k ) ) );

@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/kosice-dvaja.php'; // MYTN_KV
 const MYTN_KNA    = array( 'hkna1', 'hkna2', 'hkna3', 'hkna4', 'hkna6' );
 const MYTN_KNA_ST = 'Košice';
 

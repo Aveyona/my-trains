@@ -76,6 +76,8 @@ $S = 'Košice: Hornád'; $H = 'Košice: pahorok';
 $GLOBALS['mytn_pd_skuska'] = array( $S => array( 'K' => array( array( 'a' => 'vezmi', 'e' => 1, 'n' => 1, 't' => 'x' ), array( 'a' => 'odstav', 'e' => 2, 'n' => 1, 't' => 'y' ) ) ) + $m[ $S ], $H => array( 'K' => array( array( 'a' => 'vezmi', 'e' => 1, 'n' => 1, 't' => 'x' ), array( 'a' => 'pusti', 'e' => 2, 'n' => 1, 't' => 'y' ) ) ) + $m[ $H ] ) + $m;
 function kosice( $u ) { global $wpdb, $now; foreach ( mytn_stanice_siet() as $s ) { if ( 'Košice' === $s[0] ) { $wpdb->replace( 'wp_mytn_hraci', array( 'user_id' => $u, 'data' => wp_json_encode( array( 'x' => $s[1] / 1e7, 'y' => $s[2] / 1e7, 'v' => 0, 'stoji' => -1 ) ), 'cas' => $now, 'rezim' => 'online' ) ); } } }
 podiel( '', 0 ); $now += 86400000;
+over( 'bez areálu sa v Košiciach nezačne', true, false !== strpos( txt( akt( 2, 'pdsam', array( 'st' => $S ) ) ), 'Misiu odomkne kúpa' ) );
+podnik( 'kosice-hornad', 1 ); podnik( 'kosice-hornad', 2 );
 over( 'misia pre jedného sa nedá poslať ako pozvánka', 'V tejto stanici spoločný posun nie je.', txt( akt( 1, 'pdpozvi', array( 'komu' => 2, 'st' => $S ) ) ) );
 over( 'misia pre dvoch sa nedá začať sám', 'Takúto misiu server nepozná.', txt( akt( 2, 'pdsam', array( 'st' => $H ) ) ) );
 $r = akt( 2, 'pdsam', array( 'st' => $S ) );
