@@ -96,6 +96,25 @@ function mytn_preteky_install() {
 	}
 }
 
+/**
+ * Zapíše výsledok dokončených pretekov. Keď v tabuľke chýba stĺpec (nová verzia je nahratá, ale tabuľky sa ešte nedoplnili), doplní ho a zapíše znova,
+ * a keby sa to nedalo, zapíše výsledok aspoň bez počtu zrazení. Čas s prirážkami je v spolu, takže poradie ostane správne.
+ */
+function mytn_pret_zapis( $r ) {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mytn_preteky';
+	$f = array( '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d' );
+	if ( $wpdb->insert( $t, $r, $f ) ) { // phpcs:ignore WordPress.DB
+		return true;
+	}
+	mytn_preteky_install();
+	if ( $wpdb->insert( $t, $r, $f ) ) { // phpcs:ignore WordPress.DB
+		return true;
+	}
+	unset( $r['zrazky'], $f[7] );
+	return (bool) $wpdb->insert( $t, $r, $f ); // phpcs:ignore WordPress.DB
+}
+
 /** Zastávky s poradím stanice v sieti alebo null. */
 function mytn_pret_trat( $id ) {
 	$p = MYTN_PRETEKY[ $id ] ?? null;
@@ -120,8 +139,8 @@ function mytn_pret_rebricek( $trat, $uid ) {
 	$o = array();
 	$kde = mytn_sutaz_kde( mytn_sutaz() );
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.user_id, p.spolu AS cas, MIN(p.kedy) AS kedy, MIN(p.id) AS id FROM $t p JOIN ( SELECT user_id, MIN(spolu) AS s FROM $t WHERE trat = %s$kde GROUP BY user_id ) n ON n.user_id = p.user_id AND n.s = p.spolu WHERE p.trat = %s" . str_replace( array( 'kedy', ' id ', ' user_id ' ), array( 'p.kedy', ' p.id ', ' p.user_id ' ), $kde ) . ' GROUP BY p.user_id, p.spolu ORDER BY cas, kedy, p.user_id LIMIT 10', $trat, $trat ) ) as $r ) { // phpcs:ignore WordPress.DB
-		$q   = $wpdb->get_row( $wpdb->prepare( "SELECT jazda, zrazky FROM $t WHERE id = %d", $r->id ) ); // phpcs:ignore WordPress.DB
-		$o[] = array( 'meno' => mytn_meno( (int) $r->user_id ), 'cas' => (int) $r->cas, 'ja' => (int) $r->user_id === $uid, 'jazda' => (int) $q->jazda, 'pri' => (int) $r->cas - (int) $q->jazda, 'zr' => (int) $q->zrazky );
+		$q   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d", $r->id ) ); // phpcs:ignore WordPress.DB
+		$o[] = array( 'meno' => mytn_meno( (int) $r->user_id ), 'cas' => (int) $r->cas, 'ja' => (int) $r->user_id === $uid, 'jazda' => (int) $q->jazda, 'pri' => (int) $r->cas - (int) $q->jazda, 'zr' => (int) ( $q->zrazky ?? 0 ) );
 	}
 	$moj = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(MIN(spolu),0) FROM $t WHERE trat = %s AND user_id = %d$kde", $trat, $uid ) ); // phpcs:ignore WordPress.DB
 	$por = $moj ? 1 + (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT user_id) FROM $t WHERE trat = %s AND spolu < %d$kde", $trat, $moj ) ) : 0; // phpcs:ignore WordPress.DB
@@ -266,7 +285,7 @@ function mytn_pret_zastavka( $uid, $m, $in, $now ) {
 	}
 	$pred  = mytn_profil( $uid );
 	$predR = mytn_pret_rebricek( $p['id'], $uid );
-	$wpdb->insert( $wpdb->prefix . 'mytn_preteky', array( 'trat' => $p['id'], 'user_id' => $uid, 'spolu' => $spolu, 'jazda' => $c, 'trest' => $r, 'vynechane' => $vyn, 'zrazky' => $zr, 'kedy' => $now ), array( '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+	mytn_pret_zapis( array( 'trat' => $p['id'], 'user_id' => $uid, 'spolu' => $spolu, 'jazda' => $c, 'trest' => $r, 'vynechane' => $vyn, 'zrazky' => $zr, 'kedy' => $now ) );
 	mytn_pripis( $uid, $xp, $eur, (int) $m->km, false, $rych ? 'pretekyex' : 'preteky', true );
 	$po = mytn_profil( $uid );
 	return array( 'ciel' => true, 'oprava' => (int) ( $d['s'] ?? 0 ), 'sutaz' => mytn_sutaz_cfg( $uid ), 'spolu' => $spolu, 'jazda' => $c, 'trest' => $r, 'vynechane' => $vyn, 'zrazky' => $zr, 'rychlejsi' => $rych, 'ex' => $p['z'][ $posl ]['ex'], 'osobny' => ! $predR['moj'] || $spolu < $predR['moj'], 'rebricek' => mytn_pret_rebricek( $p['id'], $uid ), 'peniaze' => $eur, 'vyplatene' => $mal, 'xp' => $xp, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );

@@ -129,6 +129,7 @@ require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
+	require_once MYTN_DIR . 'includes/admin-tabulky.php'; // chýbajúce stĺpce v databáze, len číta
 	require_once MYTN_DIR . 'includes/admin-teraz.php';
 	require_once MYTN_DIR . 'includes/admin-oznamy.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
