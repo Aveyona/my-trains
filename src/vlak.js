@@ -17,6 +17,7 @@ import { latka, kridlaVnutri, polozKridla } from './modely/vagony/dvere-von.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
 import { zjednodus } from './zjednodus.js';
+import { jePancier } from './bez-ludi.js';
 import { Ludia, nahoda, sprievodca, hruba as hrubaS, hrubaPrec, hrubiSklad, PRAZDNA } from './modely/vagony/ludia.js';
 
 const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x7f979b, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.35, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ color: new THREE.Color(5, 4.4, 4.2), vertexColors: true, roughness: 0.12, metalness: 0.3 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -80,7 +81,7 @@ export class Vlak {
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
   /** vezie súprava ľudí? prvý vozeň za rušňom je osobný */
-  static ludia(ids) { const m = ids && VAGONY[ids[0]]; return !!m && !m.nakl && !Vlak.jeRusen(ids[0]); }
+  static ludia(ids) { const m = ids && VAGONY[ids[0]]; return !!m && !m.nakl && !Vlak.jeRusen(ids[0]) && !jePancier(ids[0]); }
   static jeRusen(id) { return /^R\d/.test(id); }
   /** nastaví hra: je teraz dopravná špička? */
   static spicka() { return false; }
@@ -149,7 +150,7 @@ export class Vlak {
     if (w.sklo && w.sklo.material !== (n ? SKLO : TMA)) w.sklo.material = n ? SKLO : TMA; if (w.otvo) w.otvo.visible = !n; }
   get ludi() { return this.voz.reduce((a, v) => a + v.n, (this.loko && this.loko.osob && this.loko.osob.ludi) || 0); }
   /** vezie tento vlak cestujúcich? motorový vozeň ich má priamo v riadenom vozidle (spec.osob) */
-  get vezie() { return this.osob > 0 || !!(this.loko && this.loko.osob); }
+  get vezie() { if (Vlak.nabite && Vlak.nabite.nic) return false; return this.voz.some((w, i) => i < this.osob && !jePancier(w.t.m.id)) || !!(this.loko && this.loko.osob); }
   /** vozidlá s dverami pre cestujúcich: { G, dv } a pri motorovom vozni aj { dvere: polohy z, sirka, F }; this.telo = karoséria riadeného vozidla */
   prevoz() { const o = this.loko && this.loko.osob, V = this.voz.filter((w) => !w.t.m.nakl); if (!o || !this.telo) return V; const p = this.telo.userData.par, D = (f) => ({ ...o, dvere: o.dvere.map((z) => z * f) }); /* jednotka z dvoch polovíc má dvere v oboch */ const [d1, d2] = p && p.dv ? (p.f > 0 ? [p.dv[0], p.dv[1]] : [p.dv[1], p.dv[0]]) : []; /* koncové vozne s rôznou polohou dverí */ return p ? [{ G: this.telo, ...D(p.f), ...(d1 && { dvere: d1 }) }, ...[p.stred || []].flat().map((m) => ({ G: m.body, ...o, dvere: m.dvere })), { G: p.body, ...D(-p.f), ...(d2 && { dvere: d2 }) }, ...V] : [{ G: this.telo, ...o }, ...V]; }
 
