@@ -688,6 +688,14 @@
    "n": "Plošinový vozeň s medeným kotlom",
    "c": 3600
   },
+  "KPL": {
+   "n": "Plošinový vozeň s autom pod plachtou",
+   "c": 3600
+  },
+  "KPE": {
+   "n": "Plošinový vozeň s prvým kupé",
+   "c": 3600
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400

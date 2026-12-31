@@ -147,7 +147,9 @@ PEVNE = {
     # Drevina Turany: vlečka a cesta z nej do stanice
     13157, 13156, 13158, 13150, 13147, 13144, 13135,
      # Prefa Sučany
-     13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117}
+     13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117,
+    # automobilka v Devínskej Novej Vsi: nakládka áut, vlečka do stanice, rampa pri montáži a koľaj za ňou
+    127, 124, 121, 120, 96, 94, 92, 91, 227, 226, 220, 218, 193, 90, 98, 97, 113, 116, 235, 117, 232, 236, 238, 233, 234, 231}
 
 
 def vynechane():

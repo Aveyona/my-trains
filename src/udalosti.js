@@ -101,6 +101,10 @@ export const UDALOSTI = {
   kotol1: { n: 'Prvé úzke miesto', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Vozmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pred úzkym miestom zastav, kotol treba otočiť.', u: 'Zastav pred žltočiernymi tabuľami.', konce: ['Kotol prešiel.'] },
   kotol2: { n: 'Druhé úzke miesto', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Vozmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pred úzkym miestom zastav, kotol treba otočiť.', u: 'Zastav pred žltočiernymi tabuľami.', konce: ['Kotol prešiel.'] },
   puhlas: { n: 'Hlas z prvého vozňa', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Závod', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Tlačíš vozne medzi haly. Počúvaj hlásenie z prvého vozňa.', u: 'Tlač najviac 10 km/h a na slovo Stoj hneď zastav.', konce: ['Vozne sú medzi halami.'] },
+  // automobilka v Devínskej Novej Vsi, src/devinska.js
+  dnvkluc: { n: 'Ktoré auto žmurklo?', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Riaditeľov šofér', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastav pri človeku s kľúčom a v zrkadle hľadaj auto, ktoré blikne.', u: 'Zastav pri človeku s kľúčom.', konce: ['Auto s obrúčkami je nájdené.'] },
+  dnvlinka: { n: 'Rampa pri linke', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Dispečerka linky', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Tlač vozne k rampe a počúvaj, ktorý treba prvý.', u: 'Pristav k rampe vozeň, ktorý linka potrebuje.', konce: ['Linka ide ďalej.'] },
+  dnvfoto: { n: 'Auto medzi zástavami', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Fotograf', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Prejdi okolo fotografa krokom, auto má byť medzi zástavami.', u: 'Choď krokom okolo fotografa.', konce: ['Fotka je hotová.'] },
   // pásy so štrkom ponad trať pri Prefe Sučany, src/sucany.js
   supas1: { n: 'Odkiaľ padajú kamene', v: 'vs', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Strážca trate', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Z pása ponad trať padajú kamene. Zastav pred prvým pásom.', u: 'Zastav pred prvým pásom, strážca hľadá trhlinu.', konce: ['Pás stojí, kamene už nepadajú.'] },
   supas2: { n: 'Kamene na koľaji', v: 'vs', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Strážca trate', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Na koľaji ležia kamene. Zastav pri červenom svetle.', u: 'Zastav pri červenom svetle, strážca čistí koľaj.', konce: ['Koľaj je čistá.'] },
@@ -129,7 +133,7 @@ export class Udalosti {
   /** v stanici st sa ešte rieši udalosť alebo sa posiela jej výsledok, misia na ňu v cieli počká */
   /** čaká po poslednom kroku ešte práca hneď na mieste? */
   poSebe(K) { const i = K ? K.L.findIndex((q) => !q.s) : -1; return i > 0 && HNED_PO.has(K.L[i].k); }
-  caka(st) { if ((this.u && (this.u.k === 'zsklad' || HNED_PO.has(this.u.k))) || this.poSebe(this.h.kroky && this.h.kroky())) return true; const A = this.h.arealK && this.h.arealK(); if (A && A.L.some((q) => (!q.s || q.s === 'ide') && vAreali(q))) return true; return !!this.odos || !!(this.u && this.u.faza !== 'ponuka' && this.u.st === st); }
+  caka(st) { if ((this.u && (this.u.k === 'zsklad' || this.u.k === 'dnvlinka' || HNED_PO.has(this.u.k))) || this.poSebe(this.h.kroky && this.h.kroky())) return true; const A = this.h.arealK && this.h.arealK(); if (A && A.L.some((q) => (!q.s || q.s === 'ide') && vAreali(q))) return true; return !!this.odos || !!(this.u && this.u.faza !== 'ponuka' && this.u.st === st); }
   /** misia cez vysielačku sa zrušila alebo ju hráč odmietol */
   preceRadio() { const R = this.h.radioM; if (R && R.s && this.u && this.u.sc === R.s && !R.s.vys) R.zrus(); }
   /** prerušený krok misie príde znova */

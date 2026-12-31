@@ -77,19 +77,23 @@ export const AREALY = {
   [-93]: { name: 'Závod na pneumatiky Púchov', e: 7623, s: 300, lon: 183189126, lat: 491026675, m: 1480, r: 190 /* čelo vlaku stojí pri značke, rušeň tlačí zozadu */, kam: 'medzi haly závodu v Púchove', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri vykládke medzi halami', co: 'Závod na pneumatiky', v: 'medzi halami závodu', trolej: 0 },
   [-94]: { name: 'Závod na pneumatiky Púchov, sklad', e: 7628, s: 40, lon: 183218262, lat: 491016513, m: 1350, kam: 'k skladu pneumatík', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri sklade pneumatík', co: 'Sklad pneumatík', v: 'pri sklade pneumatík', trolej: 0, zd: 1, zac: { e: 8222, s: 20, d: -1 } },
   [-95]: { name: 'Púchov, severné zhlavie', e: 8251, s: 560, lon: 183273526, lat: 491143694, m: 70, obrat: 1, kam: 'na severnú stranu stanice Púchov', vNazve: /$^/, z: 'zo stanice Púchov', pri: 'na severnej strane stanice', co: 'Severná strana stanice Púchov', v: 'na severnej strane stanice', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
+  // automobilka v Devínskej Novej Vsi: naložené vlaky čakajú pod krytou nakládkou na severe areálu, diely sa vozia k rampe pri montáži (vlak od Kútov zmení smer v stanici, na -148, a vozne tlačí)
+  [-146]: { name: 'Automobilka Devínska Nová Ves', e: 116, s: 204, lon: 169841956, lat: 482374222, m: 3110, r: 260, kam: 'k rampe v automobilke', vNazve: /$^/, z: 'z areálu automobilky', pri: 'pri rampe v automobilke', co: 'Automobilka', v: 'v automobilke pri rampe', trolej: 0 },
+  [-147]: { name: 'Automobilka Devínska Nová Ves, nakládka', e: 127, s: 60, lon: 169801445, lat: 482406215, m: 3250, kam: 'k nakládke áut', vNazve: /$^/, z: 'z areálu automobilky', pri: 'pri nakládke áut', co: 'Nakládka nových áut', v: 'v automobilke pri nakládke', trolej: 0, zac: { e: 127, s: 60, d: -1 } },
+  [-148]: { name: 'Devínska Nová Ves, koľaj na zmenu smeru', e: 159, s: 600, lon: 169746053, lat: 482202607, m: 100, obrat: 1, kam: 'do stanice Devínska Nová Ves', vNazve: /$^/, z: 'zo stanice Devínska Nová Ves', pri: 'v stanici Devínska Nová Ves', co: 'Devínska Nová Ves', v: 'v stanici Devínska Nová Ves', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94, hdnv1: -147, hdnv2: -147, hdnv4: -147 };
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
-const Z_OBRAT = new Set(['hkub2']);
+const Z_OBRAT = new Set(['hkub2', 'hdnv1']);
 /** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
-const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
+const UZ_PLNE = new Set(['hlie1', 'hdnv1', 'hdnv2', 'hdnv4']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
 /** začiatok v areáli, z ktorého treba vozne vytlačiť a zmeniť smer: [areál, miesto obratu] */
 const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
-const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
-const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93 };
+const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95, hdnv3: -148 };
+const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93, hdnv3: -146 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100 };
 export const jeOkruh = (id) => !!OKRUHY[id];

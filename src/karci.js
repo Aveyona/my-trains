@@ -33,6 +33,7 @@ import { SKLAD, HVIZD, jeSklad } from './sklad-ulohy.js';
 import { KUBRA, HASIC } from './depa-trencin-ulohy.js';
 import { LIEH, jeLieh } from './liehovar-ulohy.js';
 import { PUCHOV, jePuchov, HLAS, STOJ, VOLNO, prekazka } from './puchov-ulohy.js';
+import { DEVINSKA, jeDevinska, DIELY, KOL, LINKA, VYKLAD, poradie, zasoby } from './devinska-ulohy.js';
 import { SUCANY, jeSucany } from './sucany-ulohy.js';
 import { ZACHRANA, ZACHRANA_REMESLO, ZACHRANA_SVETLO, misiaId } from './zachrana-ulohy.js';
 
@@ -54,7 +55,7 @@ export const DOMINO = {
   ...PREKLAD,
   ...SKLAD,
   ...LIEH,
-  ...PUCHOV,
+  ...PUCHOV, ...DEVINSKA,
   ...TURANY, ...SUCANY,
   xkar11: ['Nalož kanistre s benzínom zo skladu.', 'Naložiť kanister', 6, 'Benzín je naložený.'],
   xkar12: ['Naštartuj agregát kľukou.', ['Otvoriť kohút benzínu', 'Nasadiť kľuku', 'Zatočiť kľukou', 'Zatočiť kľukou', 'Zapnúť generátor'], 5, 'Generátor sa točí.'],
@@ -131,7 +132,7 @@ const SVETLO = { xkar13: 0, xkar43: 1, ...ZACHRANA_SVETLO };
 const CAKA = 90, CAKA_PES = 180, CAKA_STR = 180, CAKA_USP = 240; // s, po ktorých prácu za Domina dokončí Fero; mieriť a strieľať trvá dlhšie, plný vlak čaká na hlásenie usporiadateľa
 
 /** úlohy samotného rušňovodiča, server ich druhému hráčovi neráta (mytn_karci_ulohy v includes/karci.php) */
-const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'potichu']);
+const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'potichu', 'dnvkluc', 'dnvfoto']);
 const VIETOR = 'xbun14'; // terč, ktorý sa kýve
 
 export class Karci {
@@ -142,7 +143,7 @@ export class Karci {
   /** úloha misie, pri ktorej Karči práve stojí a Domino ju ešte neurobil: jej poradie alebo -1 */
   teraz() {
     const d = this.d, { udal } = this.h, u = udal.u, K = udal.h.kroky(), F = d && (d.rola === 'veterinar' ? this.h.farma() : d.rola === 'usporiadatel' ? this.h.fan() : null); if (F && d.vediem && F.predVet) return d.kar & 1 || !this.h.spol.druhy() ? -1 : 0; // veterinár a usporiadateľ majú prvú úlohu už pred odchodom
-    if (!d || !d.vediem || !u || (u.faza !== 'stoji' && !(u.sc && u.sc.stoji && !u.sc.vys)) || !u.kr || !ULOHY(d.rola)[u.k] || /^x(mik|zvo|cie|cad|hut|krm|spv|siz|men|mon|svi|pil|kys|kos|kro|mag|ram|kna|zil|byt|lad|hri|pst|kon|pbs[23]|kub|lie|puc|tur|suc)|^kotol\d$|^mosttest$|^mostdiel|^stoz|^ladlamp|^supas/.test(u.k) !== (d.rola === 'vozmajster') || !K || !this.h.spol.druhy()) return -1; const n = K.L.filter((q) => !VODIC.has(q.k)).filter((q) => !BEZ_PRACE.has(q.k)).indexOf(u.kr), /* server ráta len úlohy pomocníka */ i = n < 0 ? -1 : n + (F ? F.posunUloh : 0); return i >= 0 && !(d.kar >> i & 1) ? i : -1;
+    if (!d || !d.vediem || !u || (u.faza !== 'stoji' && !(u.sc && u.sc.stoji && !u.sc.vys)) || !u.kr || !ULOHY(d.rola)[u.k] || /^x(mik|zvo|cie|cad|hut|krm|spv|siz|men|mon|svi|pil|kys|kos|kro|mag|ram|kna|zil|byt|lad|hri|pst|kon|pbs[23]|kub|lie|puc|tur|suc|dnv)|^kotol\d$|^mosttest$|^mostdiel|^stoz|^ladlamp|^supas/.test(u.k) !== (d.rola === 'vozmajster') || !K || !this.h.spol.druhy()) return -1; const n = K.L.filter((q) => !VODIC.has(q.k)).filter((q) => !BEZ_PRACE.has(q.k)).indexOf(u.kr), /* server ráta len úlohy pomocníka */ i = n < 0 ? -1 : n + (F ? F.posunUloh : 0); return i >= 0 && !(d.kar >> i & 1) ? i : -1;
   }
   /** úloha na čas (ložisko v šrote): sám hráč má cas sekúnd, druhý hráč pešo dvojnásobok */
   naCas(k) { const q = DOMINO[k] && DOMINO[k][1]; return (q && q.cas) || 0; }
@@ -151,7 +152,7 @@ export class Karci {
   /** má vlak ešte počkať na Domina? */
   caka() { return (this.teraz() >= 0 && this.cas < this.limit()) || (!!this.samUloha() && this.samT < (jeSrot(this.samUloha()) ? CAKA_USP : CAKA_PES)); }
   /** misie s oceľou a s drevom do papierne idú aj bez druhého hráča: práca pri vlaku, ktorú vodič robí sám tlačidlami, kým vlak stojí; '' = žiadna */
-  samUloha() { const d = this.d, u = this.h.udal.u; return u && u.kr && ((((u.faza === 'stoji' || (KYSAK[u.k] && u.sc && u.sc.stoji && !u.sc.vys)) || (jeLieh(u.k) && u.sc && u.sc.stoji && !u.sc.vys)) && (jeOcel(u.k) || jeMenaren(u.k) || jeDrevo(u.k) || !!KRMIVA[u.k] || !!SILO[u.k] || !!ZLATOVCE[u.k] || jeSvit(u.k) || jeTurany(u.k) || jePila(u.k) || jeSklad(u.k) || !!KYSAK[u.k] || jeKostolany(u.k) || jeKrompachy(u.k) || !!MAGNEZIT[u.k] || jeHricov(u.k) || !!KUBRA[u.k] || jeSucany(u.k))) || ((u.faza === 'stoji' || (u.sc && u.sc.stoji && !u.sc.vys)) && jeRampova(u.k)) || jeKna(u.k) || jeZil(u.k) || jeSrot(u.k) || jeLadce(u.k) || (jeStrojarne(u.k) && !/^xpst3/.test(u.k)) /* Milión kilometrov je len pre dvoch */ || jePreklad(u.k) || jeLieh(u.k) || jePuchov(u.k)) && this.samH !== u && !(d && d.vediem && d.rola === 'vozmajster' && this.h.spol.druhy()) ? u.k : ''; }
+  samUloha() { const d = this.d, u = this.h.udal.u; return u && u.kr && ((((u.faza === 'stoji' || (KYSAK[u.k] && u.sc && u.sc.stoji && !u.sc.vys)) || (jeLieh(u.k) && u.sc && u.sc.stoji && !u.sc.vys)) && (jeOcel(u.k) || jeMenaren(u.k) || jeDrevo(u.k) || !!KRMIVA[u.k] || !!SILO[u.k] || !!ZLATOVCE[u.k] || jeSvit(u.k) || jeTurany(u.k) || jePila(u.k) || jeSklad(u.k) || !!KYSAK[u.k] || jeKostolany(u.k) || jeKrompachy(u.k) || !!MAGNEZIT[u.k] || jeHricov(u.k) || !!KUBRA[u.k] || jeSucany(u.k))) || ((u.faza === 'stoji' || (u.sc && u.sc.stoji && !u.sc.vys)) && jeRampova(u.k)) || jeKna(u.k) || jeZil(u.k) || jeSrot(u.k) || jeLadce(u.k) || (jeStrojarne(u.k) && !/^xpst3/.test(u.k)) /* Milión kilometrov je len pre dvoch */ || jePreklad(u.k) || jeLieh(u.k) || jePuchov(u.k) || jeDevinska(u.k)) && this.samH !== u && !(d && d.vediem && d.rola === 'vozmajster' && this.h.spol.druhy()) ? u.k : ''; }
   sam(key, T) {
     const [t, tl, n, ok] = DOMINO[key], u = this.h.udal.u, { volby, snd, toast } = this.h, hl = tl && tl.n ? tl : null, cas = this.naCas(key); if (this.samU !== u) { this.samU = u; this.vaz = tl.vaha ? new Vaha(tl) : null; this.samT = this.n = 0; this.k = ''; this.hi = -1; if (hl) this.hladane(hl); } this.samT += T; if (cas && this.samT > cas) { this.samH = u; volby.ukaz('karci', null); return this.nestihloSa(key); }
     const f = () => { if (this.samU !== u || this.samH === u) return; this.n++; snd.beep(880, 0.06); if (this.n >= n) { this.samH = u; snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } this.t = 1; this.krok(0); };
@@ -196,6 +197,19 @@ export class Karci {
     const voz = !this.hlf && m < prekazka(d.s) + 12, stoji = Math.abs(S.v) < 0.05, dlho = performance.now() - this.tHl > 9000, M = Math.max(5, Math.round(m / 5) * 5);
     const [t, V] = voz ? ['Cez koľaj ide vysokozdvižný vozík! Zavolaj vodičovi Stoj.', [{ t: 'Stoj!', main: 1, f: posli(STOJ) }]] : this.hlf === 1 ? [stoji ? 'Vlak stojí. Keď vozík odíde, povedz vodičovi, že je voľno.' : 'Vodič brzdí, drž sa.', stoji ? [{ t: 'Voľno, tlač ďalej', main: 1, f: posli(VOLNO) }] : []] : [`Stojíš na prvom vozni, vodič ťa počúva. K vykládke je ${M} m.${dlho ? ' Nahlás mu to.' : ''}`, [{ t: `Nahlásiť ${M} m`, main: 1, f: posli(0) }]];
     volby.ukaz('karci', { nadpis: 'Prvý vozeň', pod: `${M} m`, text: `<b>Teraz:</b> ${t}`, volby: V });
+  }
+  /** vodič pristavuje vozne k linke automobilky (src/devinska.js): druhému hráčovi otvorí panel zásob a jeho pokyny odovzdá ďalej */
+  linkaVodic(d) {
+    const u = this.h.udal.u, K = this.h.udal.h.kroky(), je = !!(d.vediem && d.rola === 'vozmajster' && this.h.spol.druhy()); LINKA.meno = je ? d.meno : ''; LINKA.s = je ? d.s : 0; if (!je || !u || u.k !== 'dnvlinka' || !u.kr || !K) return;
+    const i = K.L.indexOf(u.kr), p = d.karp || [-1, 0]; if (!(d.karc > i)) this.posli({ akcia: 'karstoj', i }); LINKA.n = p[0] === i ? p[1] : 0;
+  }
+  /** druhý hráč stojí pri linke: vidí zásoby dielov a hovorí vodičovi, čo pristaviť k rampe */
+  linkar(d, i, T) {
+    const { volby, S, snd, toast } = this.h, k = 'dnvlinka' + d.s, H = this.hrac(d), R = this.h.rampa ? this.h.rampa() : []; if (this.lnk !== k) { this.lnk = k; this.lkK = this.lkT = this.lkP = 0; this.lkO = new Set(); } if (H) H.akcia = null;
+    if (this.lkK >= KOL) { if (!this.ide) this.posli({ akcia: 'karkrok', i }); volby.ukaz('karci', { nadpis: 'Pri linke', text: 'Zásoby sú plné a linka ide ďalej. Dobrá práca.', volby: [] }); return; }
+    const t = poradie(d.s)[this.lkK], D = DIELY[t], j = R.findIndex((m, x) => m < 6 && x % 3 === t && !this.lkO.has(x)), tu = j >= 0 && Math.abs(S.v) < 0.05; this.lkT = tu ? this.lkT + T : 0; if (tu && this.lkT > VYKLAD) { this.lkO.add(j); this.lkK++; this.lkT = this.lkP = 0; snd.beep(990, 0.2); }
+    const daj = (x) => () => { if (this.ide) return; if (x !== t) { snd.beep(300, 0.2); toast('Tých je ešte dosť. Pozri sa, čoho je najmenej.', 'bad'); return; } this.lkP = 1; snd.beep(880, 0.06); this.posli({ akcia: 'karkrok', i, n: this.lkK * 3 + t + 1 }); this.t = 1; this.krok(0); }, Z = zasoby(d.s, this.lkK).map((n, x) => `${DIELY[x][0]} ${n}`).join(', ');
+    volby.ukaz('karci', { nadpis: 'Pri linke', pod: `${this.lkK} z ${KOL}`, text: tu ? `Z ${j + 1}. vozňa vykladajú ${D[0]}. Zásoba sa dopĺňa.` : `Pri linke ostáva kusov: ${Z}.<br><b>Teraz:</b> ${this.lkP ? `Vodič vie, že treba ${D[0]}. Počkaj, kým vozeň pristaví.` : 'Povedz vodičovi, čo dôjde ako prvé.'}`, volby: tu || this.lkP ? [] : DIELY.map((q, x) => ({ t: `Pristaviť ${q[0]}`, f: daj(x) })) });
   }
   // ---------------------------------------------------------------- povely píšťalou (Hvizd pre brzdára): vodič hvízda, brzdár podľa toho brzdí
   /** zahvízda povel; tóny sú dlhé podľa predpisu */
@@ -269,10 +283,10 @@ export class Karci {
   }
   krok(dt) {
     if (this.h.strelba) this.h.strelba.krok(dt); if ((this.t += dt) < 0.4) return; const T = this.t; this.t = 0; this.svetla(); const d = this.d; this.kuricVodic(d); const { volby, snd, toast, spol } = this.h; { const sam = this.samUloha(); if (sam) return this.sam(sam, T); } if (!d) { if (volby.je('karci')) volby.ukaz('karci', null); this.k = ''; this.bezCielov(); return; }
-    this.hlasVodic(d); if (d.vediem) { const i = this.teraz(), k = i < 0 ? '' : (this.h.udal.u ? this.h.udal.u.k : '') + i; if (k !== this.k) { if (this.k && this.cas >= (this.lim || CAKA_PES)) this.nes = +this.k.slice(-1); this.k = k; this.cas = 0; this.vodicCiele(d, i); } if (i < 0) this.nestihol(d); else this.nes = -1; if (i >= 0) { this.cas += T; this.lim = this.limit(); const kc = this.h.udal.u.k; if (this.naCas(kc) && this.cas > this.lim) { this.nes = i; return this.nestihloSa(kc); } if (!(d.karc > i)) this.posli({ akcia: 'karstoj', i }); } if (this.hvizdVodic(d, i)) return; if (volby.je('karci')) volby.ukaz('karci', null); return; }
+    this.hlasVodic(d); this.linkaVodic(d); if (d.vediem) { const i = this.teraz(), k = i < 0 ? '' : (this.h.udal.u ? this.h.udal.u.k : '') + i; if (k !== this.k) { if (this.k && this.cas >= (this.lim || CAKA_PES)) this.nes = +this.k.slice(-1); this.k = k; this.cas = 0; this.vodicCiele(d, i); } if (i < 0) this.nestihol(d); else this.nes = -1; if (i >= 0) { this.cas += T; this.lim = this.limit(); const kc = this.h.udal.u.k; if (this.naCas(kc) && this.cas > this.lim) { this.nes = i; return this.nestihloSa(kc); } if (!(d.karc > i)) this.posli({ akcia: 'karstoj', i }); } if (this.hvizdVodic(d, i)) return; if (volby.je('karci')) volby.ukaz('karci', null); return; }
     { const H = this.hrac(d); if (H) { H.akcia = null; H.kuri = 0; } } let i = 0; while (d.kar >> i & 1) i++; const key = i < d.karc ? d.kark[i] : '', D = ULOHY(d.rola)[key], k = D ? key + i : ''; if (k !== this.k) { const o = this.k ? +this.k.slice(-1) : -1; if (o >= 0 && d.kar >> o & 1 && (d.karx || 0) > (this.kx || 0)) toast('Vlak už musel ísť ďalej, túto úlohu dokončila hra. Priprav sa na ďalšiu.', '', 8000); this.kx = d.karx || 0; this.k = k; this.n = 0; this.chodi = 0; this.tla = 0; this.cak = 0; this.vaz = D && D[1].vaha ? new Vaha(D[1]) : null; this.tU = 0; this.bezCielov(); if (D) snd.radio(0.6); }
     if (key === 'ladlamp') return this.lampasuj(d, i, D, T);
-    if (key === 'puhlas') return this.hlasnik(d, i);
+    if (key === 'puhlas') return this.hlasnik(d, i); if (key === 'dnvlinka') return this.linkar(d, i, T);
     if (D && this.strielaj(d, key, k, D, T)) return;
     if (!D) { if (!navadza(this, d) && !this.kuric(d) && volby.je('karci')) volby.ukaz('karci', null); return; }
     const [t, tl, n, ok] = D, [nad, kto] = PRACA_ROLE[d.rola], hl = tl && tl.n ? tl : null; if (hl && this.hk !== k) { this.hk = k; this.hladane(hl); this.hi = -1; } const f = () => { if (this.ide || this.k !== k || this.n >= n) return; this.n++; snd.beep(880, 0.06); if ((d.rola === 'domino' || (tl && tl.hvizd)) && this.n < n) spol.volaj({ akcia: 'karkrok', i, n: this.n }); /* vodič vidí, kde Domino práve pracuje */ if (this.n >= n) this.posli({ akcia: 'karkrok', i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { snd.beep(990, 0.25); toast(`<b>${ok}</b>`); } else this.n = 0; }); this.t = 1; this.krok(0); };
