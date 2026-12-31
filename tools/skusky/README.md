@@ -15,6 +15,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `menu-mobil.mjs /tmp/menu`: hlavné menu v 15 rozmeroch telefónov a tabletov, v okne, na celej obrazovke s výrezom aj počas jazdy: čo je orezané, mimo obrazovky alebo cez seba, a skutočné zapnutie celej obrazovky s otočením. `LEN=v`, `s`, `t` vyberie na výšku, naširoko a tablety, `LEN=p` počítač s myšou v 11 veľkostiach, `HOST_=1` neprihláseného a `NOVY=1` hráča bez výcviku (časti sa dajú pustiť naraz, spolu asi pol minúty), `OBR=0` bez obrázkov.
 - `tocne.mjs [stanica]`: točne na celej mape: príchod na most, odpojenie vozňov tlačidlom (`VOZ=B`), otočenie a zídenie na inú koľaj; `RUS=742` pre malé točne, `KOLAJE=30` všetky koľaje, `MOBIL=1` telefón. Asi 40 sekúnd na točňu.
 - `start-zamknute-auto.mjs`: hra sa spustí aj hráčovi so zamknutými autami a autá stoja na svojom mieste (asi 20 s).
+- `start-udaje.mjs [časť názvu]`: štart hry s chybnými alebo zastaranými údajmi hráča zo servera, z prehliadača a z odkazu (33 prípadov, asi minúta). Nový údaj, ktorý sa číta pri štarte, tam pridať.
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `vysky-popri-trati.py výstup.json šírka,dĺžka …`: či stožiare, návestidlá a značky nevisia nad terénom (10 až 20 s na miesto).
 - `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
