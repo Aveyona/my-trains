@@ -1789,5 +1789,142 @@
     "https://detskazeleznica.sk/urbex-po-kosickych-vleckach-a6-653"
    ]
   ]
+ },
+ "hram1": {
+  "h": [
+   "Zo Spišských Vlachov vedie miestna trať do Spišského Podhradia a hneď za stanicou prechádza po moste ponad vodu.",
+   "Mostný obvod mal pri Rampovej ulici v Košiciach vlastnú vlečku.",
+   "Dnešná jazda, povodeň aj most na tri diely sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica: vlečky Mostného obvodu a MDS pri Rampovej ulici",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "hram2": {
+  "h": [
+   "Podbíjačka zdvihne koľaj, vyrovná ju a kladivami natlačí štrk pod podvaly. Pracuje sa často v noci, keď jazdí menej vlakov.",
+   "Pri Rampovej ulici v Košiciach sú koľaje, na ktorých stáli stroje na opravu trate.",
+   "Dnešná jazda, rozbitý úsek a prvý ranný vlak sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica: vlečky Mostného obvodu a MDS pri Rampovej ulici",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "hram3": {
+  "h": [
+   "Trolej držia stožiare pri trati. V Košiciach na Rampovej ulici sídli firma, ktorá trakčné vedenie stavia.",
+   "Pred prácou pri troleji sa prúd vždy vypne a zapnúť sa smie, až keď sú všetci ľudia dolu.",
+   "Dnešná víchrica a jej tri stožiare sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "ELTRA, s.r.o.: stavba trakčného vedenia",
+    "https://www.eltra.biz/"
+   ]
+  ]
+ },
+ "pd:Košice: Hornád": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Južne od osobnej stanice je veľké koľajisko pre nákladné vlaky. Pri Hornáde má sklad s vlastnou koľajou, dlhú bočnú rampu a portálový žeriav.",
+   "Úloha a zloženie vozňov sú v hre vymyslené, miesto a rozmiestnenie koľají sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "pd:Košice: pahorok": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Zvážny pahorok je nízky kopček na koľaji. Rušeň cezeň pomaly tlačí vozne, na vrchole sa odvesia a dolu na správnu koľaj zídu vlastnou váhou. Tak sa z jedného vlaku rýchlo poskladá niekoľko nových.",
+   "Úloha a zloženie vlaku sú v hre vymyslené, presné miesto pahorka na koľaji je odhad."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hkna1": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Opravovne nákladných vozňov stoja uprostred košického koľajiska, južne od osobnej stanice. Vozmajstri kedysi aj dnes skúšajú kolesá kladivom: zdravé koleso zvoní, poškodené znie nahlucho.",
+   "Príbeh, náklad aj teplota ložiska sú v hre vymyslené, trať a miesto opravovne sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hzil1": {
+  "h": [
+   "Celulózka v Žiline začala vyrábať v roku 1905 a slávnostne ju otvorili 6. marca 1906.",
+   "Podľa miestneho rozprávania mali stroje z továrne na konci vojny odviezť do Nemecka a robotníci debny vymenili. Našli sme to len v školskej práci, preto to neberte ako overenú udalosť.",
+   "Šrot v debnách, vlak do Čadce aj inšpektor v kabíne sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Metsä Tissue: Závod v Žiline",
+    "https://metsagroup.com/metsatissue/about-metsatissue/production/our-mill-in-slovakia"
+   ],
+   [
+    "Prezi: Celulózka v Žiline (školská práca)",
+    "https://prezi.com/_5dackgrgw8d/celulozka-v-ziline/"
+   ]
+  ]
+ },
+ "hzil2": {
+  "h": [
+   "V júni 1988 chýbal v Československu toaletný papier. Po požiari v papierňach v Harmanci sa ním 17. júna zaoberalo aj predsedníctvo ústredného výboru komunistickej strany.",
+   "V Žiline sa toaletný papier vyrába od roku 1983 a vyrába sa tam dodnes.",
+   "Tajný vlak a rozhovory s výpravcami sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Český rozhlas Plus: Rok 1988, došel papír",
+    "https://plus.rozhlas.cz/rok-1988-dosel-papir-jak-predsednictvo-uv-ksc-resilo-nedostatek-toaletniho-7582730"
+   ],
+   [
+    "Metsä Tissue: Závod v Žiline",
+    "https://metsagroup.com/metsatissue/about-metsatissue/production/our-mill-in-slovakia"
+   ]
+  ]
+ },
+ "hzil3": {
+  "h": [
+   "Tepláreň v Žiline spálila v zime asi tisíc ton uhlia denne. Jej vyšší komín má 192 metrov.",
+   "Na leteckej snímke stoja vozne priamo pri skládke uhlia. Hnedé uhlie sa vozilo z Česka.",
+   "Cesta práve cez Čadcu je odhad. Nočné preteky s mrazom a vysypávanie pod prístreškom sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Enviroportál: Tepláreň Žilina",
+    "https://www.enviroportal.sk/eia/dokument/232282"
+   ]
+  ]
  }
 }
