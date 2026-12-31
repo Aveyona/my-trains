@@ -104,6 +104,8 @@ def suprava_nakladna(r, nap, L):
 
 # koľaje, ktoré potrebujú podniky a misie; čísla hrán platia pre assets/siet v 1.0.7
 PEVNE = {
+    # kontajnerové prekladisko Žilina a koľaj, kde vlak mení smer
+    10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,
     # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie
     19834, 19810, 19803, 19823, 19850, 19851, 19848, 19849, 19852, 19858, 19868, 19870, 19871, 19714, 19717,
     # vlečka píly v Liptovskom Hrádku
@@ -121,7 +123,31 @@ PEVNE = {
     # Kostoľany nad Hornádom, druhé miesta v Svite, Mondi a pri sile
     19303, 19293, 19275, 19301, 16636, 14592, 18059,
     # papiereň a tepláreň v Žiline
-    11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429}
+    11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429,
+    # šrotovisko Bytča
+    9350, 9351, 9352, 9353, 9354, 9355, 9356, 9360,
+    # cementáreň Ladce: vlečka cez závod z oboch strán, koľaje pod nakladacími silami
+    7641, 7643, 7644, 7663, 7657, 7653, 7652, 7655, 7686, 7687, 7690, 7692, 7669, 7667, 7671,
+    # terminál a Prefa pri Hornom Hričove
+    9320, 9321, 10160, 10161, 10162, 10163, 10164, 10170, 10171, 10172, 10173, 10176, 10177, 9309, 9310, 9311, 9312, 9313, 9314, 9391, 9392, 9393, 9398,
+    # strojársky areál v Považskej Bystrici
+    *range(8333, 8364), *range(8367, 8371), 8380, 8382, 8388, 8389, 8390, 8392,
+    # sklad dreva Považská Bystrica
+    8623, 8625, 8624, 8371, 8373, 8372, 8375, 8377, 8378,
+    # depá pri Trenčíne a vlečka k nim
+    5799, 5800, 5801, 5802, 5803, 5804, 5805, 5806, 5861, 5862, 5863, 5864, 5865, 5866, 5867, 5868, 5869, 5870, 5871, 5872, 5873, 5874, 5875, 5876, 5877, 5878, 5884, 5885, 5886, 5887, 5893, 5918, 5919, 5920, 5930, 5858, 5847, 5848, 5851, 5846, 5843, 5844,
+    # silo a výrobňa krmív Zlatovce
+    5755, 5756, 5757, 5758, 5759, 5784, 5785, 5786, 5787, 5788,
+    # Trenčín-Zlatovce: vlečka liehovaru a koľaje pri skladoch
+    5793, 5792, 5789, 5776, 5777, 5778, 5780, 5781,
+    # závod na pneumatiky v Púchove: vlečka, koľaje medzi halami, koľaj pri sklade, severná hala a obrat na severe stanice
+    7623, 7624, 7625, 7626, 7629, 8216, 8217, 8231, 8229, 8230, 8225, 8226, 8227, 8220, 8219, 8221, 8222, 7628, 8249, 8251,
+    # Bratislava-Rača: mäsokombinát, terminál pohonných hmôt so skladmi, veľkosklad železa
+    2000, 2001, 2003, 2114, 2118, 2119, 2120, 2126, 2127, 2128, 2129, 2130, 2131, 2132, 2133, 2134, 2136, 2137, 2138, 2139, 2140, 2141, 2142, 2143,
+    # Drevina Turany: vlečka a cesta z nej do stanice
+    13157, 13156, 13158, 13150, 13147, 13144, 13135,
+     # Prefa Sučany
+     13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117}
 
 
 def vynechane():

@@ -1,0 +1,283 @@
+{
+ "hlavne": {
+  "hpst1": {
+   "nazov": "Sedemdesiatosem objektov",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Považská Bystrica",
+   "ciel": "Žilina osobná stanica",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "obrábacie stroje",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami.",
+   "z": "Stroje sú v Žiline a o správe nikto nevie. V novinách o nej nebude ani riadok, a to je najlepšia pochvala.",
+   "zz": "Stroje sú v Žiline. Správa má medzery, no aj z nej sa dá niečo vyčítať.",
+   "eur": 5500,
+   "xp": 500,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "pstpocet",
+    "pstsvetlo"
+   ],
+   "var": []
+  },
+  "hpst2": {
+   "nazov": "Babetta chce väčšie kolesá",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Považská Bystrica",
+   "ciel": "Čadca",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "mopedy",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Mopedy z Považskej Bystrice idú na vývoz a v Čadci na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list.",
+   "z": "Zákazník si prezrel mopedy, zatrúbil a zaspieval si pesničku o Babette. Falošne, ale zaplatil.",
+   "zz": "Mopedy sú v Čadci. Zákazník dostal čosi iné, než chcel, ale o hodinu by si to aj tak rozmyslel.",
+   "eur": 7000,
+   "xp": 550,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "pstzel1",
+    "xpst21",
+    "pstzel2",
+    "pstlist"
+   ],
+   "var": [
+    {
+     "n": "Jeden nepasuje",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "pstzel1",
+      "xpst22",
+      "pstzel2",
+      "pstlist"
+     ]
+    }
+   ]
+  },
+  "hpst3": {
+   "nazov": "Milión kilometrov",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Považská Bystrica",
+   "ciel": "Vrútky",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "ložiská",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Pre dvoch hráčov. Vlak ide na nových ložiskách, ktoré majú vydržať milión kilometrov. Ty držíš predpísanú rýchlosť, druhý hráč je vozmajster a na zastávkach meria teplotu kolies. Keď sa niektoré ložisko zohreje, rozhodnete spolu, čo s ním.",
+   "z": "Skúška sa skončila a zápisník je plný čísel. Do milióna kilometrov chýba už len 999 950.",
+   "zz": "Vlak je vo Vrútkach. Časť merania zopakujú, no najdôležitejšie čísla v zápisníku sú.",
+   "eur": 6000,
+   "xp": 550,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "pstrych1",
+    "xpst31",
+    "xpst32",
+    "pstrych2"
+   ],
+   "var": [
+    {
+     "n": "Mokrý kryt",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "pstrych1",
+      "xpst33",
+      "xpst32",
+      "pstrych2"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xpst21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Väčšie kolesá",
+   "kto": "Vedúci skladu",
+   "stoj": 30,
+   "t": "Väčšie kolesá priviezli autom do najbližšej stanice. Zastav tam, naložia sa k mopedom.",
+   "u": "Zastav v stanici, naložia sa kolesá.",
+   "stoji": "Nakladajú sa debny s väčšími kolesami.",
+   "konce": [
+    "Kolesá sú vo vozni. Malé si nechajú na bicykle."
+   ]
+  },
+  "xpst22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Jeden nepasuje",
+   "kto": "Vedúci skladu",
+   "stoj": 30,
+   "t": "Pri balení niekto pomiešal kolesá. V najbližšej stanici zastav, treba nájsť moped, ktorý nesedí.",
+   "u": "Zastav v stanici, prezrú sa mopedy.",
+   "stoji": "Hľadá sa moped s nesprávnymi kolesami.",
+   "konce": [
+    "Všetky mopedy majú rovnaké kolesá."
+   ]
+  },
+  "xpst31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Prvé meranie",
+   "kto": "Skúšobný technik",
+   "stoj": 30,
+   "t": "Potrebujeme východiskové teploty. V najbližšej stanici zastav, vozmajster zmeria ložiská.",
+   "u": "Zastav v stanici, merajú sa ložiská.",
+   "stoji": "Vozmajster meria a zapisuje teplotu ložísk.",
+   "konce": [
+    "Teploty sú zapísané, pokračujeme."
+   ]
+  },
+  "xpst32": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [
+    "Náklad z vozňa preložili, domazali ho a ide ďalej prázdny. Rýchlosť obmedzená nie je."
+   ],
+   "volba": [
+    "Jedno ložisko má 85 °C. Poraďte sa s vozmajstrom, čo s vozňom.",
+    [
+     "Vyradiť vozeň zo skúšky",
+     45,
+     1
+    ],
+    [
+     "Ísť ďalej pomaly"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Teplé ložisko",
+   "kto": "Skúšobný technik",
+   "stoj": 35,
+   "t": "Snímač ukazuje, že sa jedno koleso hreje. V najbližšej stanici zastav plynulo, vozmajster ho nájde.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Vozmajster meria kolesá a hľadá teplé ložisko.",
+   "konce": [
+    "Dobre, pôjdete pomalšie. Vozeň ostáva v skúške."
+   ]
+  },
+  "xpst33": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Mokrý kryt",
+   "kto": "Skúšobný technik",
+   "stoj": 30,
+   "t": "Na jednom kryte ložiska je čerstvý olej. V najbližšej stanici zastav, vozmajster ho nájde.",
+   "u": "Zastav v stanici, prezrú sa kryty ložísk.",
+   "stoji": "Vozmajster hľadá kryt, ktorý presakuje.",
+   "konce": [
+    "Kryt je dotiahnutý a olej už netečie."
+   ]
+  }
+ }
+}
