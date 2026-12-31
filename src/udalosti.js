@@ -70,6 +70,7 @@ export const UDALOSTI = {
   kosvyk: { n: 'Výkoľajka', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Vlakvedúci', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Na koľaji je výkoľajka. Zastav pred ňou.', u: 'Zastav pred výkoľajkou, daj ju odomknúť a choď krokom.', konce: ['Celý vlak je za výkoľajkou.'] },
   krpomaly: { n: 'Opravený úsek', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Koľaj po nehode je len provizórne opravená. Choď najviac 30 km/h.', u: 'Na opravenom úseku najviac 30 km/h.', konce: ['Celý vlak je za opraveným úsekom.'] },
   potichu: { n: 'Potichu a potme', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Výhybkár', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zhasnite svetlá a choďte potichu, nikto vás nesmie vidieť.', u: 'Zhasni svetlá, netrúb a choď pomaly.', konce: ['Nikto si vás nevšimol.'] },
+  drotvoz: { n: 'Drôt popri trati', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Lazníčka Anna', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pred cieľom choďte krokom, budeme odvíjať drôt.', u: 'Choď krokom, odvíja sa drôt.', konce: ['Drôt leží rovno popri trati.'] },
   turteplo: { n: 'Teplota v pilinách', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Hasič Peter', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Vietor rozdúchava piliny. Sleduj teplotu a nechoď prirýchlo.', u: 'Udrž piliny pod 90 stupňami.', konce: ['Piliny chladnú.'] },
   // misie okolo papierne a teplárne v Žiline, src/zilina.js
   ...Object.fromEntries([1, 2].map((i) => ['zvaha' + i, { n: 'Predstieraj plnú váhu', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Inšpektor', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Uvidíme, ako sa ten ťažký vlak správa.', u: 'Rozbiehaj sa aj brzdi pomaly.', konce: ['Inšpektor si nič nevšimol.'] }])),
@@ -224,7 +225,8 @@ export const UDALOSTI = {
 const dl = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(0, Math.round(d / 10) * 10) + ' m'), nah = (l) => l[Math.random() * l.length | 0];
 
 /** kroky, ktoré prídu hneď po predchádzajúcom, bez ďalšej jazdy */
-const HNED_PO = new Set(['xzil32', 'xsnm11', 'xsnm21', 'xsnm22']);
+const V_CIELI = new Set(['xele13', 'xele14']); /* práca bez predošlej zastávky, príde až po zastavení v cieli */
+const HNED_PO = new Set(['xzil32', 'xsnm11', 'xsnm21', 'xsnm22', ...V_CIELI]);
 
 /** krok misie, ktorý sa robí po vyložení v areáli závodu */
 const vAreali = (q) => (UDALOSTI[q.k] || {}).kde === 'areal';
@@ -255,12 +257,15 @@ export class Udalosti {
   /** krok misie: keď hráč prešiel svoj diel trasy, príde ďalšia úloha po poradí; vráti true, kým nejaká ostáva */
   krokMisie() {
     const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const uz = this.uz(), ar = this.h.arealK && this.h.arealK(); if (ar) return this.krokAreal(K); if (vAreali(K.L[i])) return true; /* príde až po vyložení v areáli */
-    if (HNED_PO.has(K.L[i].k)) { /* práca hneď po predchádzajúcom kroku, vlak pri nej stojí na mieste */ if (Math.abs(this.h.S.v) < 0.05 && (!this.vys || this.T > this.vys.t - 5)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true; }
+    if (HNED_PO.has(K.L[i].k)) { /* práca hneď po predchádzajúcom kroku, vlak pri nej stojí na mieste */ if (Math.abs(this.h.S.v) < 0.05 && (!this.vys || this.T > this.vys.t - 5) && (!V_CIELI.has(K.L[i].k) || (this.h.S.stopped === uz && this.h.zap(1)))) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true; }
     const uk = K.L[i], kde = (UDALOSTI[uk.k] || {}).stan; if (kde) { /* úloha viazaná na určitú stanicu príde pred ňou, nie podľa dielu trasy */
       if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); const kde0 = this.h.S.dist; if (x) uk.vid = kde0 + x.d; else if (uk.vid && kde0 > uk.vid + 30) { /* vlak v stanici alebo pred návestidlom nemusí mať cestu dopredu, preto rozhoduje prejdená vzdialenosť */ uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
       if (x && x.d < 2500 && this.jazda > 10) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true;
     }
     if (PO_SPOJENI.includes(uk.k)) { /* príde na prekladisku hneď po spojení oboch častí vlaku (src/druha-cast.js) */ if (K.spojene && !this.vys && this.h.zap(1)) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true; }
+    if (K.L[i].pred) { /* úloha na nakladacej koľaji ešte pred odchodom, príde hneď, kým sa vlak nakladá */
+      const { S } = this.h; K.z0 = K.z0 ?? S.dist; if (S.dist - K.z0 > 60) { K.L[i].s = 'nic'; this.h.zmena(); } else if (Math.abs(S.v) < 0.05 && !this.vys && !(this.h.skuska && this.h.skuska()) && this.h.zap(1)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
+    }
     if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
@@ -269,9 +274,6 @@ export class Udalosti {
       if ((this.vys && !(/^bohhad[23]$/.test(uk.k) && this.T > this.vys.t - 6)) /* ďalšia cisterna je len kúsok ďalej, značka musí prísť skôr, než sa vlak rozbehne */ || !this.h.zap(1) || (/^tr(vec|zdv)/.test(K.L[i].k) && this.h.odchodCaka && this.h.odchodCaka(-1)) /* vlak ešte čaká na odchod zo závodu */) return true; const R = this.h.radioM, m = R.kPrameni(K.L[i].k); if (m) { K.pri = K.L[i]; if (m.d < (m.od || 1000)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); } else if (K.L.slice(i + 1).some((x) => R.kPrameni(x.k)) || (K.L[i].k === 'mosttest' && K.pri === K.L[i]) /* most je už za vlakom */) { K.L[i].s = 'nic'; this.h.zmena(); } return true;
     }
     if (uk.po) { const { S } = this.h; if (this.vys || !this.h.zap(1) || this.h.bodI() < uk.po) return true; uk.m0 = uk.m0 ?? S.dist; if (S.dist - uk.m0 >= uk.za) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true; }
-    if (K.L[i].pred) { /* úloha na nakladacej koľaji ešte pred odchodom, príde hneď, kým sa vlak nakladá */
-      const { S } = this.h; K.z0 = K.z0 ?? S.dist; if (S.dist - K.z0 > 60) { K.L[i].s = 'nic'; this.h.zmena(); } else if (Math.abs(S.v) < 0.05 && !this.vys && !(this.h.skuska && this.h.skuska()) && this.h.zap(1)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
-    }
     const { S } = this.h, od = (n) => miestoKroku(K, n); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
     if (this.jazda < 45 || d < od(i) || (S.v < 1 && (UDALOSTI[K.L[i].k] || {}).scena) || this.vys || !this.h.zap(1)) return true; if (this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `)) return true;
     this.jazda = 40; if (i < K.L.length - 1 && d > od(i + 1)) { K.L[i].s = 'nic'; /* nebolo ju kde zadať, do bonusu sa neráta */ this.h.zmena(); } return true;
