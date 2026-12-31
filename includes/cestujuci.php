@@ -91,7 +91,7 @@ function mytn_cestujuci_rest( $uid, $in, $now ) {
 	$komu = (int) ( $in['komu'] ?? 0 );
 	$ja   = $V[ $uid ] ?? null;
 	$on   = $V[ $komu ] ?? null;
-	if ( ! $ja || ( ( ! $ja['spr'] || ! mytn_sprievodca_ma( $uid ) ) && ! ( function_exists( 'mytn_urad_ma' ) && mytn_urad_ma( $uid ) ) ) ) {
+	if ( ! $ja || ( ( ! $ja['spr'] || ! mytn_sprievodca_ma( $uid ) ) && ! ( function_exists( 'mytn_pol_smie' ) && mytn_pol_smie( $uid ) ) ) ) {
 		return $zle( 'Lístky kontroluje len sprievodca.', 403 );
 	}
 	if ( $komu === (int) $uid || ! $on || empty( $on['cest'] ) || ! mytn_vezie_pocuje( mytn_vezie_kde( $uid, $V, $now ), mytn_vezie_kde( $komu, $V, $now ) ) || 'n' === $on['k'] ) {

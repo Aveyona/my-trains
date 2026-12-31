@@ -14,8 +14,11 @@ export class Hlasenie {
   otvor() { this.el.hidden = false; this.miestnost(this.i); if (this.ta) this.ta.focus(); }
   zavri() { this.el.hidden = true; clearTimeout(this.t); this.h.zavrete(); }
   miestnost(i) { this.i = i; this.po = 0; this.log.textContent = ''; this.el.querySelectorAll('[data-i]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i))); if (this.ta) { const p = this.m.k === 'porucha'; this.ta.placeholder = p ? 'Čo nefunguje?' : this.m.k === 'stanica' ? 'Hermes, prečo stojím?' : 'Napíš správu'; this.f.querySelector('small').textContent = p ? 'Pridá sa: ' + this.h.udaje() : ''; } this.nacitaj(); }
-  async volaj(cesta, telo) {
-    const H = this.h.hrac, u = this.cfg.rest + cesta, pos = () => fetch(u, { method: telo ? 'POST' : 'GET', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(H ? { 'X-WP-Nonce': H.nonce } : {}) }, body: telo ? JSON.stringify(telo) : undefined }); let r = await pos();
+  miestnost0(k) { return this.cfg.miestnosti.find((m) => m.k === k); }
+  volaj(cesta, telo) { return this.api(this.cfg.rest + cesta, telo); }
+  /** telo = objekt (JSON) alebo FormData (časť súboru) */
+  async api(u, telo) {
+    const H = this.h.hrac, F = telo instanceof FormData, pos = () => fetch(u, { method: telo ? 'POST' : 'GET', credentials: 'same-origin', headers: { ...(F ? {} : { 'Content-Type': 'application/json' }), ...(H ? { 'X-WP-Nonce': H.nonce } : {}) }, body: F ? telo : telo ? JSON.stringify(telo) : undefined }); let r = await pos();
     if (r.status === 403 && H) { const n = await fetch(H.nonceUrl, { credentials: 'same-origin' }).then((q) => q.text()); if (/^[a-f0-9]{8,12}$/.test(n) && n !== H.nonce) { H.nonce = n; r = await pos(); } } const j = await r.json(); if (!r.ok) throw new Error(j.message || 'Chat neodpovedá.'); return j;
   }
   async nacitaj() {

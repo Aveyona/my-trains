@@ -19,6 +19,9 @@ const MYTN_POL_CISLA = array(
 	'nehoda'   => array( 'Policajt: odmena za objasnenú nehodu (€)', 0, 100000, 3000 ),
 	'pokr'     => array( 'Pokuta za prekročenú rýchlosť (€)', 0, 10000, 300 ),
 	'poks'     => array( 'Pokuta za prejdené návestidlo Stoj (€)', 0, 10000, 1000 ),
+	'z1'       => array( 'Policajt: pokuta za prvý neoprávnený výstrel (€)', 0, 10000000, 50000 ),
+	'z2'       => array( 'Policajt: pokuta za druhý neoprávnený výstrel (€)', 0, 10000000, 100000 ),
+	'z3'       => array( 'Policajt: pokuta za tretí a ďalší neoprávnený výstrel (€)', 0, 10000000, 200000 ),
 );
 const MYTN_POL_DEN   = array( 'vodic' => 20, 'spr' => 20, 'cest' => 40, 'konf' => 15, 'nehoda' => 10 ); // najviac zaplatených za deň
 const MYTN_POL_ZNOVA = 21600000; // ms, ten istý hráč alebo vlak sa znova ráta až po 6 hodinách
@@ -102,6 +105,7 @@ function mytn_pol_odmena( $uid, &$d, $druh, $kluc, $popis, $podiel, $now ) {
 	}
 	$d['n'][ $druh ] = (int) ( $d['n'][ $druh ] ?? 0 ) + 1;
 	mytn_urad_zarobil( $uid, $e );
+	mytn_pz_splat( $uid, $e );
 	return $e;
 }
 
@@ -138,13 +142,29 @@ function mytn_pol_rest( WP_REST_Request $q ) {
 	$now = (int) round( microtime( true ) * 1000 );
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'policia', $x, array( 'status' => $s ) );
 	if ( 'stav' === $a ) {
-		return array( 'ma' => mytn_urad_ma( $uid ) ? 1 : 0, 'prac' => mytn_pol_cennik(), 'dnes' => (object) mytn_pol_meta( $uid )['n'] ) + ( function_exists( 'mytn_pm_stav' ) ? array( 'misia' => mytn_pm_stav( $uid, $now ) ) : array() );
+		return array( 'ma' => mytn_urad_ma( $uid ) ? 1 : 0, 'prac' => mytn_pol_cennik(), 'dnes' => (object) mytn_pol_meta( $uid )['n'], 'zb' => mytn_pz_stav( $uid, $now ) ) + ( function_exists( 'mytn_pm_stav' ) ? array( 'misia' => mytn_pm_stav( $uid, $now ) ) : array() );
 	}
 	if ( 'mzaisti' === $a ) { // druhý hráč v misii pre dvoch úrad vlastniť nemusí
+		if ( '' !== mytn_pol_zakaz( $uid, $now ) ) {
+			return $zle( mytn_pol_zakaz( $uid, $now ), 403 );
+		}
 		return mytn_pm_zaisti( $uid, $in, $now );
 	}
 	if ( ! mytn_urad_ma( $uid ) ) {
 		return $zle( 'Policajtom je len majiteľ Dopravného úradu. Kúpiš ho v Mojom biznise.', 403 );
+	}
+	if ( 'zskuska' === $a ) {
+		return mytn_pz_skuska( $uid, $in, $now );
+	}
+	$zak = mytn_pol_zakaz( $uid, $now );
+	if ( '' !== $zak ) {
+		return $zle( $zak, 403 );
+	}
+	if ( 'zvypoved' !== $a && ( mytn_pz_meta( $uid )['vys']['cas'] ?? $now ) < $now - MYTN_PZ_ODPOV ) {
+		return $zle( 'Najprv odpovedz vyšetrovaniu, ktoré preveruje tvoj výstrel. Nájdeš ho v ponuke Polícia.' );
+	}
+	if ( 'z' === ( $a[0] ?? '' ) && 'zaver' !== $a ) {
+		return mytn_pz_rest( $uid, $in, $now );
 	}
 	if ( 'm' === ( $a[0] ?? '' ) && function_exists( 'mytn_pm_rest' ) ) {
 		return mytn_pm_rest( $uid, $in, $now );

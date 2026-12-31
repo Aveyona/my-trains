@@ -1,0 +1,183 @@
+{
+ "hlavne": {
+  "hkna1": {
+   "nazov": "Vozeň, ktorý klope",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Michalovce",
+   "ciel": "Košice",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "obilie",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Výpravca v Michalovciach počul, že jedno koleso tvojho vlaku pri každej otáčke klope. V stanici ho nájdi kladivom a potom choď tak pomaly, aby sa ložisko neprehrialo. Zlý vozeň nechaj v Košiciach pred opravovňou.",
+   "z": "Zlý vozeň stojí pred opravovňou. Majster otočil kolesom, prikývol a povedal, že ďalších desať kilometrov by ložisko nevydržalo.",
+   "zz": "Zlý vozeň stojí pred opravovňou. Ložisko je spálené, v dielni ho vymenia za nové.",
+   "eur": 6000,
+   "xp": 550,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xkna11",
+    "lozisko",
+    "xkna12"
+   ],
+   "var": [
+    {
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "n": "Obrúsené koleso",
+     "bocne": [
+      "xkna13",
+      "lozisko",
+      "xkna12"
+     ]
+    },
+    {
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "n": "Suché ložisko",
+     "bocne": [
+      "xkna11",
+      "lozisko",
+      "xkna14"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xkna11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Ktoré koleso klope",
+   "kto": "Výpravca",
+   "stoj": 35,
+   "t": "V najbližšej stanici zastav. Kladivom treba poklepať kolesá a podľa zvuku nájsť to, ktoré klope.",
+   "u": "Zastav v stanici, poklepú sa kolesá.",
+   "stoji": "Poklepávajú sa kolesá vlaku.",
+   "konce": [
+    "Klopúce koleso sa našlo. Posunovač zaradil vozeň na koniec vlaku."
+   ]
+  },
+  "xkna12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Olej do ložiska",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Ložisko hreje. V najbližšej stanici zastav, doleje sa doň olej.",
+   "u": "Zastav v stanici, doleje sa olej.",
+   "stoji": "Do ložiska sa dolieva olej.",
+   "konce": [
+    "Ložisko má olej a do Košíc vydrží."
+   ]
+  },
+  "xkna13": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Plochá stopa na kolese",
+   "kto": "Výpravca",
+   "stoj": 35,
+   "t": "V najbližšej stanici zastav. Jedno koleso má obrúsenú plôšku, treba ho nájsť podľa zvuku.",
+   "u": "Zastav v stanici, hľadá sa obrúsené koleso.",
+   "stoji": "Hľadá sa obrúsené koleso.",
+   "konce": [
+    "Obrúsené koleso sa našlo. Posunovač zaradil vozeň na koniec vlaku."
+   ]
+  },
+  "xkna14": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Suché ložisko",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Z ložiska vytiekol olej. V najbližšej stanici zastav, treba ho vyčistiť a naplniť.",
+   "u": "Zastav v stanici, ložisko sa vyčistí.",
+   "stoji": "Čistí sa ložisko.",
+   "konce": [
+    "Ložisko je čisté a plné oleja."
+   ]
+  }
+ }
+}

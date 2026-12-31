@@ -48,7 +48,7 @@ export const POCET = { lahka: 4, normalna: 6, narocna: 8 };
 /** začiatok pri plote na juhovýchode za skladom, tvárou k depu */
 export const ZAC = [33, 52];
 const CUDZIE = ['720', '751', '770'], HLAS = { stoj: ['Stoj! Polícia!', 'Stáť! Vidím ťa!'], videli: ['Je tam niekto?', 'Hej, kto je tam?'], poculi: ['Počul si to?', 'Čo to bolo?'], stratil: ['Kam zmizol?', 'Niekde tu musí byť.'], nic: ['Asi mačka.', 'Nič tu nie je, ideme ďalej.'], dorozpraval: ['Tak ja idem zase strážiť. Dobrú noc.', 'No nič, musím na svoje miesto.'] };
-const OTAZKY = [['Viete, že tu strážim parný rušeň?', ['Parný? A to ešte jazdí?', 1], ['Viem. Kedy končíte?', -1], ['Aha.', 0]], ['Vy ste odtiaľto, z Prievidze?', ['Z Handlovej, chodím sem na vlaky.', 1], ['Som tu len na návšteve.', 1], ['Prečo sa pýtate?', -1]], ['Ráno z nej vraj spravia kotol na kúrenie.', ['To je škoda, taká krásavica.', 1], ['A kto o tom rozhodol?', 1], ['Aspoň bude teplo.', 0]]];
+const OTAZKY = [['Viete, že tu strážim parný rušeň?', ['Parný? A to ešte jazdí?', 1, 'Jazdí! Aspoň dnes ešte.'], ['Viem. Kedy končíte?', -1, 'Vás nejako zaujíma, kedy tu nebudem.'], ['Aha.', 0, 'Hej, celú noc.']], ['Vy ste odtiaľto, z Prievidze?', ['Z Handlovej, chodím sem na vlaky.', 1, 'Z Handlovej? Tam mám švagra.'], ['Som tu len na návšteve.', 1, 'Tak vitajte, cez deň je tu krajšie.'], ['Prečo sa pýtate?', -1, 'Pýtam sa z povinnosti.']], ['Ráno z nej vraj spravia kotol na kúrenie.', ['To je škoda, taká krásavica.', 1, 'Aj mne je za ňou smutno.'], ['A kto o tom rozhodol?', 1, 'Niekto v kancelárii, nás sa nepýtali.'], ['Aspoň bude teplo.', 0, 'To hej, ale za akú cenu.']]];
 /** koľaje z točne, ktoré vedú k stanici */
 const VON = [9548, 9546, 9563], STAVY = ['hliadka', 'pozor', 'hlada', 'nahana'], SPOJ = 900, z2 = (x) => Math.round(x * 100) / 100;
 const FARBY = [[1, 0.93, 0.7, 0.2], [1, 0.62, 0.2, 0.3], [1, 0.16, 0.1, 0.36]], UH = 9, KR = 5, nah = (l) => l[Math.random() * l.length | 0], v3 = new THREE.Vector3();
@@ -58,7 +58,11 @@ export class ParaMisia {
   static VECI = VECI; static TRASY = TRASY; // pre skúšku
   /** h = rovnaké ako pri DrezinaMisia, navyše rusenG(id) = model odstaveného rušňa, tocne = obsluha točne */
   constructor(h) { this.h = h; this.on = 0; this.C = []; this.va = Math.random() * 40 | 0; setInterval(() => this.pozvanka(), 1500); }
-  get cfg() { const c = this.h.cfg(); return (c && c.para) || null; }
+  get cfg() { const c = this.h.cfg(); return (c && c[this.A]) || null; }
+  /** predpona požiadaviek na server, kľúč údajov hry aj panela; misiu Výkres z roku 1940 robí z tejto src/vykres-misia.js */
+  get A() { return 'para'; }
+  get otazky() { return OTAZKY; }
+  get vyzvaT() { return 'Som v depe Prievidza a idem zachrániť parný rušeň. Poď mi pomôcť, treba zabaviť strážnika a otočiť točňu.'; }
   get cena() { const c = this.cfg, [, n] = this.h.obt(); return c ? Math.round(c.eur * n) : 0; }
   svet(x, z) { const { net } = this.h; return [net.X(LON) + x, net.Z(LAT) + z]; }
   miestne(x, z) { const { net } = this.h; return [x - net.X(LON), z - net.Z(LAT)]; }
@@ -67,10 +71,9 @@ export class ParaMisia {
 
   // ---------------------------------------------------------------- začiatok a koniec
   async start() {
-    if (this.on || this.bezi) return; this.bezi = 1; const { toast, esc } = this.h; try {
-      const ob = this.h.obt()[0], r = await this.h.api({ akcia: 'parazac', ...(ob ? { obt: ob } : {}) }); this.ob = ob || 'normalna'; this.vedie = 1; this.z = r.z || 0; this.dvaja = !!r.druhy; this.meno = r.druhy || ''; this.va++; await this.zacni();
-      this.h.radio('Rušňovodič Karol', `Volám sa Karol a na Šľachtičnej som jazdil dvadsať rokov. Ráno ju odpoja a navždy z nej spravia kotol na kúrenie. Páku regulátora som im schoval ${this.V.t}. Rušeň stojí ${this.M.t}. Zachráň ju, prosím.`); if (this.dvaja) toast(`<b>${esc(this.meno)}</b> dostal výzvu, že má prísť za tebou. Kým nepríde, stálych strážnikov pri páke a pri rušni tu niet.`);
-    } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
+    if (this.on || this.bezi) return; this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); const { toast, esc } = this.h; try {
+      const ob = this.h.obt()[0], r = await this.h.api({ akcia: this.A + 'zac', ...(ob ? { obt: ob } : {}) }); this.ob = ob || 'normalna'; this.vedie = 1; this.z = r.z || 0; this.dvaja = !!r.druhy; this.meno = r.druhy || ''; this.va++; await this.zacni();
+      this.uvod(); } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
   }
   async zacni(bok = 0) {
       this.M = STOJISKA[this.va * 3 % STOJISKA.length]; this.V = VECI[this.va * 5 % VECI.length];
@@ -80,18 +83,21 @@ export class ParaMisia {
   }
   /** druhý z dvojice sa pridá k misii, ktorú začal vodič */
   async pripoj() {
-    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) return toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); this.bezi = 1; try {
-      const r = await this.h.api({ akcia: 'paraprid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; let d = null; for (let i = 0; i < 20 && !d; i++) { d = (await this.h.api({ akcia: 'paranoc', z: this.z, d: { ja: [0, 0, 0, 0] } })).d; if (!d || d.V === undefined) { d = null; await new Promise((q) => setTimeout(q, 1000)); } } if (!d) throw new Error('Spojenie s druhým hráčom sa nepodarilo.');
-      this.va = Math.max(0, d.V | 0); await this.zacni(3); this.strazi(); this.prislo(d, 0); this.h.radio('Rušňovodič Karol', `Pomôž hráčovi ${this.meno} zachrániť Šľachtičnú. Páku som schoval ${this.V.t}. Pri nej aj pri rušni stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom. Potom otočíš točňu a prehodíš výhybky.`);
+    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) return toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); try {
+      const r = await this.h.api({ akcia: this.A + 'prid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; let d = null; for (let i = 0; i < 20 && !d; i++) { d = (await this.h.api({ akcia: this.A + 'noc', z: this.z, d: { ja: [0, 0, 0, 0] } })).d; if (!d || d.V === undefined) { d = null; await new Promise((q) => setTimeout(q, 1000)); } } if (!d) throw new Error('Spojenie s druhým hráčom sa nepodarilo.');
+      this.va = Math.max(0, d.V | 0); await this.zacni(3); this.strazi(); this.prislo(d, 0); this.uvodDruhy();
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); if (this.p0) this.h.koniec(); } finally { this.bezi = 0; }
   }
+  uvod() { const { toast, esc } = this.h; this.h.radio('Rušňovodič Karol', `Volám sa Karol a na Šľachtičnej som jazdil dvadsať rokov. Ráno ju odpoja a navždy z nej spravia kotol na kúrenie. Páku regulátora som im schoval ${this.V.t}. Rušeň stojí ${this.M.t}. Zachráň ju, prosím.`); if (this.dvaja) toast(`<b>${esc(this.meno)}</b> dostal výzvu, že má prísť za tebou. Kým nepríde, stálych strážnikov pri páke a pri rušni tu niet.`);
+    }
+  uvodDruhy() { this.h.radio('Rušňovodič Karol', `Pomôž hráčovi ${this.meno} zachrániť Šľachtičnú. Páku som schoval ${this.V.t}. Pri nej aj pri rušni stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom. Potom otočíš točňu a prehodíš výhybky.`); }
   /** vodič vo dvojici začal misiu: druhému hráčovi príde výzva */
-  pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d.para; if (!z || z === this.vyzvany || this.on || this.bezi) return; this.vyzvany = z; this.h.vyzva(d.meno, 'Som v depe Prievidza a idem zachrániť parný rušeň. Poď mi pomôcť, treba zabaviť strážnika a otočiť točňu.', () => this.pripoj()); }
-  zrus() { if (this.on && this.dvaja) this.h.api({ akcia: 'paraprec', z: this.z }).catch(() => 0); this.uprac(); this.h.koniec(); }
+  pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d[this.A]; if (!z || z === this.vyzvany || this.on || this.bezi) return; this.vyzvany = z; this.h.vyzva(d.meno, this.vyzvaT, () => this.pripoj()); }
+  zrus() { if (this.on && this.dvaja) this.h.api({ akcia: this.A + 'prec', z: this.z }).catch(() => 0); this.uprac(); this.h.koniec(); }
   async odznova() { if (this.bezi) return; if (this.on && !this.vedie) return this.h.toast('Misiu začína odznova ten, kto vedie rušeň.', 'bad'); if (this.on) this.zrus(); await new Promise((q) => setTimeout(q, 300)); return this.start(); }
   uprac() {
     this.nav = null; this.rec = null; clearTimeout(this.tS); if (this.dr) { this.dr.zahod(); this.dr = null; } if (this.U) { this.U.zrus(); this.U = null; } for (const c of this.C) { c.bat.zahod(); c.zahod(); } this.C = []; for (const o of this.cu || []) this.h.scene.remove(o); this.cu = [];
-    if (this.g) { this.h.scene.remove(this.g); this.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.g = null; } if (this.on) Object.assign(PARA, { rucne: 0, ticho: 0 }); this.on = 0; this.steny = []; if (this.h.volby.je('para')) this.h.volby.ukaz('para', null);
+    if (this.g) { this.h.scene.remove(this.g); this.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.g = null; } if (this.on) Object.assign(PARA, { rucne: 0, ticho: 0 }); this.on = 0; this.steny = []; if (this.h.volby.je(this.A)) this.h.volby.ukaz(this.A, null);
   }
 
   // ---------------------------------------------------------------- scéna
@@ -107,7 +113,7 @@ export class ParaMisia {
     this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35) });
     this.C = this.S.L.map(() => this.policajt());
   }
-  policajt() { const { scene, ces } = this.h, g = this.g, y0 = this.y0; const c = this.h.zasah.uniforma(this.h.policia, {}); this.h.zasah.L.splice(this.h.zasah.L.indexOf(c), 1); c.g.visible = true; c.y = y0; c.bat = new Baterka(scene, ces); const n = (UH + 1) * (KR + 1), G = new THREE.BufferGeometry(), J = []; for (let i = 0; i < UH; i++) for (let j = 0; j < KR; j++) { const a = i * (KR + 1) + j; J.push(a, a + KR + 1, a + 1, a + 1, a + KR + 1, a + KR + 2); } G.setIndex(J); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); c.luc = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); c.luc.frustumCulled = false; c.luc.renderOrder = 3; g.add(c.luc); return c; }
+  policajt() { const { scene, ces } = this.h, g = this.g, y0 = this.y0; const c = this.h.zasah.uniforma(this.straz || this.h.policia, {}); this.h.zasah.L.splice(this.h.zasah.L.indexOf(c), 1); c.g.visible = true; c.y = y0; c.bat = new Baterka(scene, ces); const n = (UH + 1) * (KR + 1), G = new THREE.BufferGeometry(), J = []; for (let i = 0; i < UH; i++) for (let j = 0; j < KR; j++) { const a = i * (KR + 1) + j; J.push(a, a + KR + 1, a + 1, a + 1, a + KR + 1, a + KR + 2); } G.setIndex(J); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); c.luc = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); c.luc.frustumCulled = false; c.luc.renderOrder = 3; g.add(c.luc); return c; }
   /** vo dvojici pribudnú dvaja stáli strážnici: jeden pri páke, druhý pri rušni */
   strazi() {
     if (this.zas) return; this.zas = 1; this.zS = this.S.L.length; const daj = (co, L) => { const m = L.find(([x, z]) => this.volne(x, z, 0.4) && !this.zakryte(x, z, co[0], co[1])) || L.find(([x, z]) => this.volne(x, z, 0.4)) || L[0]; this.S.pridaj(m[0], m[1], Math.atan2(-(co[0] - m[0]), -(co[1] - m[1])), co); this.C.push(this.policajt()); }, kruh = ([x, z], r) => Array.from({ length: 16 }, (_, i) => [x + Math.cos(i * 0.3927) * r, z + Math.sin(i * 0.3927) * r]);
@@ -186,15 +192,15 @@ export class ParaMisia {
     K.push(['Návod', () => this.navod(), 1]); const pd = Math.round(this.S.podozrenie * 20) * 5, S = { pokoj: ['', 'Hliadka o tebe nevie'], pozor: ['poz', 'Hliadka spozornela'], hlada: ['poz', 'Hliadka hľadá'], nahana: ['zle', 'Hliadka ťa naháňa, utekaj!'] }[st], cara = (k, w, x) => `${this.krk === 3 && touch ? '<span>' : ''}<span class="dr-p ${k}"><i style="width:${Math.round(w)}%"></i></span><small>${x}</small>${this.krk === 3 && touch ? '</span>' : ''}`;
     const kot = this.krk === 3 ? cara('', Math.min(100, bar / TLAK * 100), `Tlak ${de(bar)} z ${TLAK} barov`) + cara(P.voda < VODA ? 'poz' : '', P.voda * 100, `Voda ${Math.round(P.voda * 100)} %, treba ${VODA * 100} %`) + cara(this.dym > 0.72 ? 'zle' : this.dym > 0.45 ? 'poz' : '', this.dym * 100, this.dym > 0.72 ? 'Dym je vidieť' : 'Dym') : '';
     const hl = this.krk < 5 ? cara(S[0], st === 'nahana' ? 100 : pd, S[1]) : cara(...this.U.naskok()), mriezka = (x) => (kot && touch ? `<span style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${x}</span>` : x); // na telefóne štyri ukazovatele v dvoch stĺpcoch, aby sa zmestili aj tlačidlá
-    volby.ukaz('para', { nadpis: 'Posledná para', pod: `krok ${n} z 5`, text: `<b>Teraz:</b> ${t}${mriezka(kot + hl)}`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
+    volby.ukaz(this.A, { nadpis: 'Posledná para', pod: `krok ${n} z 5`, text: `<b>Teraz:</b> ${t}${mriezka(kot + hl)}`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
   }
-  panelReci() { const R = this.rec, esc = this.h.esc; this.h.volby.ukaz('para', { nadpis: 'Rozhovor', pod: 'strážnik sa díva na teba', text: `<b>Strážnik:</b> ${esc(R.q.t)}<span class="dr-p ${R.t < 8 ? 'zle' : R.t < 16 ? 'poz' : ''}"><i style="width:${Math.round(R.t / 2) * 5}%"></i></span><small>${R.t < 8 ? 'Už ho to nebaví, odpovedz niečo milé' : `${esc(this.meno)} má teraz voľnú cestu`}</small>`, volby: R.q.v.map(([t], i) => ({ t, main: 1, f: () => { this.h.snd.beep(this.rec && this.rec.odpovedz(i) > 0 ? 880 : 420, 0.06); this.tP = 0; } })) }); }
+  panelReci() { const R = this.rec, esc = this.h.esc; this.h.volby.ukaz(this.A, { rec: 1, nadpis: 'Rozhovor', pod: 'strážnik sa díva na teba', text: `<b>Strážnik:</b> ${esc(R.q.t)}<span class="dr-p ${R.t < 8 ? 'zle' : R.t < 16 ? 'poz' : ''}"><i style="width:${Math.round(R.t / 2) * 5}%"></i></span><small>${R.t < 8 ? 'Už ho to nebaví, odpovedz niečo milé' : `${esc(this.meno)} má teraz voľnú cestu`}</small>`, volby: R.q.v.map(([t], i) => ({ t, main: 1, f: () => { this.h.snd.beep(this.rec && this.rec.odpovedz(i) > 0 ? 880 : 420, 0.06); this.tP = 0; } })) }); }
   vezmi() { if (this.paka) return; this.paka = 1; this.krk = Math.max(2, this.krk); this.pk.visible = false; this.h.snd.beep(990, 0.12); this.h.toast('Páku regulátora máš.'); this.zasluha++; this.tP = 0; this.skor(); }
 
   // ---------------------------------------------------------------- dvojica
   /** stojí pri rušni strážnik, ktorého práve nikto nezabáva? */
   get strazeny() { if (!this.zas || !this.par) return false; const s = this.S.L[this.zS + 1]; return !!(s && !(s.rec > 0) && s.st !== 'hlada' && Math.hypot(s.x - s.T[0].x, s.z - s.T[0].z) < 3); }
-  ponukniRec(K) { const h = this.ja; if (!h || !this.zas || !this.par) return; const i = this.S.L.findIndex((s, k) => k >= this.zS && s.st !== 'nahana' && !(this.par.r && this.par.r[0] === k) && Math.hypot(s.x - h.x, s.z - h.z) < REC); if (i >= 0) K.unshift(['Dať sa do reči so strážnikom', () => { this.rec = new Rozhovor(i, Math.random, OTAZKY); this.tP = 0; this.skor(); }]); }
+  ponukniRec(K) { const h = this.ja; if (!h || !this.zas || !this.par) return; const i = this.S.L.findIndex((s, k) => k >= this.zS && s.st !== 'nahana' && !(this.par.r && this.par.r[0] === k) && Math.hypot(s.x - h.x, s.z - h.z) < REC); if (i >= 0) K.unshift(['Dať sa do reči so strážnikom', () => { this.rec = new Rozhovor(i, Math.random, this.otazky); this.tP = 0; this.skor(); }]); }
   koniecReci(odisiel) { if (this.rec && this.rec.cas > 10) this.zasluha++; this.rec = null; this.mier = 6; this.h.toast(odisiel ? 'Odišiel si a strážnik sa vrátil na svoje miesto.' : 'Strážnika rozhovor prestal baviť a vracia sa na svoje miesto. Môžeš sa s ním dať do reči znova.', 'bad'); this.tP = 0; this.skor(); }
   /** čo posiela táto hra druhej: ja = poloha, k páka, r rozhovor, d koľkokrát pomohol, ž = žiadosť o otočenie točne alebo výhybku; vodič posiela aj strážnikov S, rušeň R, P, točňu T a útek U */
   balik() {
@@ -204,7 +210,7 @@ export class ParaMisia {
   get tocna() { const { net } = this.h, X = net.X(LON), Z = net.Z(LAT); for (const T of net.toc.values()) if (Math.hypot(T.x - X, T.z - Z) < 8) return T; return null; }
   skor() { if (!this.on || !this.dvaja || this.vola) return; clearTimeout(this.tS); this.tS = setTimeout(() => this.spoj(), 50); }
   async spoj() {
-    if (!this.on || !this.dvaja || this.vola) return; this.vola = 1; const z = this.z; try { const r = await this.h.api({ akcia: 'paranoc', z, d: this.balik() }); if (!this.on || this.z !== z || this.konc) return; if (r.hotovo) return void this.hotovo(r.hotovo); if (r.zle !== undefined) return void this.chyteny(r.zle, r.eur || 0); if (r.koniec && !this.vedie) { this.h.toast(`<b>${this.h.esc(this.meno)}</b> misiu ukončil.`, 'bad'); return void this.zrus(); } this.prislo(r.d, r.vek); } catch (e) { if (!this.vedie && /skončila/.test(e.message) && this.on && !this.konc) { this.h.toast(this.h.esc(e.message), 'bad'); this.zrus(); } } finally { this.vola = 0; if (this.on && this.dvaja && !this.konc) { clearTimeout(this.tS); this.tS = setTimeout(() => this.spoj(), SPOJ); } }
+    if (!this.on || !this.dvaja || this.vola) return; this.vola = 1; const z = this.z; try { const r = await this.h.api({ akcia: this.A + 'noc', z, d: this.balik() }); if (!this.on || this.z !== z || this.konc) return; if (r.hotovo) return void this.hotovo(r.hotovo); if (r.zle !== undefined) return void this.chyteny(r.zle, r.eur || 0); if (r.koniec && !this.vedie) { this.h.toast(`<b>${this.h.esc(this.meno)}</b> misiu ukončil.`, 'bad'); return void this.zrus(); } this.prislo(r.d, r.vek); } catch (e) { if (!this.vedie && /skončila/.test(e.message) && this.on && !this.konc) { this.h.toast(this.h.esc(e.message), 'bad'); this.zrus(); } } finally { this.vola = 0; if (this.on && this.dvaja && !this.konc) { clearTimeout(this.tS); this.tS = setTimeout(() => this.spoj(), SPOJ); } }
   }
   /** d = správa druhej hry, vek = ako je stará v ms */
   prislo(d, vek) {
@@ -230,7 +236,7 @@ export class ParaMisia {
     else if (this.krk === 2) { t = `Páku máte. Rušeň stojí ${this.M.t}. Zabav strážnika pri ňom, kým ${on} vylezie hore.`; this.ponukniRec(K); } else if (this.krk === 3) { t = `${on} kúri, tlak je ${D[0].toFixed(1).replace('.', ',')} z ${TLAK} barov.${D[1] > 0.6 ? ' Dymu je veľa, hliadka sa príde pozrieť!' : ''} Zabávaj strážnika a drž sa ďalej od svetla bateriek.`; this.ponukniRec(K); }
     else if (this.krk === 4) { const [x, z] = this.miestne(p.x, p.z), L = this.h.loko, m = this.miestne(L.x, L.z), na = Math.hypot(...m) < 3 && !this.rv, bl = Math.hypot(x, z) < 20; t = !na ? `${on} ide s rušňom na točňu. Počkaj pri nej.` : bl ? 'Rušeň stojí na točni. Otoč ju na koľaj, ktorá vedie k stanici.' : 'Rušeň stojí na točni. Podíď k nej a otoč ju.'; if (na && bl) VON.forEach((e, i) => K.push([`Otočiť na koľaj ${i + 4}`, () => this.ziadaj(1, e)])); }
     else { const U = this.U, k = U && U.priPake(p.x, p.z); t = !U ? 'Rušeň odchádza z depa.' : k ? `Výhybka vedie: ${k.v[k.st][1]}. Prehodíš ju tlačidlom, keď na nej rušeň nestojí.` : 'Páka výhybky je pri svietiacej tabuľke vedľa koľaje. Choď k nej.'; if (k) K.push(['Prehodiť výhybku', () => this.ziadaj(2, U.V.indexOf(k))]); }
-    K.push(['Návod', () => this.navod(), 1]); const st = this.S.stav, P = this.krk === 5 && this.U ? this.U.naskok() : { pokoj: ['', 0, 'Hliadka o vás nevie'], pozor: ['poz', 35, 'Hliadka spozornela'], hlada: ['poz', 65, 'Hliadka hľadá'], nahana: ['zle', 100, 'Hliadka naháňa!'] }[st]; volby.ukaz('para', { nadpis: 'Posledná para', pod: `krok ${this.krk} z 5`, text: `<b>Teraz:</b> ${t}<span class="dr-p ${P[0]}"><i style="width:${Math.round(P[1])}%"></i></span><small>${P[2]}</small>`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
+    K.push(['Návod', () => this.navod(), 1]); const st = this.S.stav, P = this.krk === 5 && this.U ? this.U.naskok() : { pokoj: ['', 0, 'Hliadka o vás nevie'], pozor: ['poz', 35, 'Hliadka spozornela'], hlada: ['poz', 65, 'Hliadka hľadá'], nahana: ['zle', 100, 'Hliadka naháňa!'] }[st]; volby.ukaz(this.A, { nadpis: 'Posledná para', pod: `krok ${this.krk} z 5`, text: `<b>Teraz:</b> ${t}<span class="dr-p ${P[0]}"><i style="width:${Math.round(P[1])}%"></i></span><small>${P[2]}</small>`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
   }
   /** postava druhého hráča; v rušni ho nevidno */
   postava(dt, T) {
@@ -248,11 +254,11 @@ export class ParaMisia {
   /** chytený hráč: pokuta a koniec misie, bez násilia */
   /** kod: 0 hliadka v depe, 1 vozík, 2 až 4 hliadka na trati (SMERY); eur = pokuta, keď ju už strhol server (druhý z dvojice) */
   async chyteny(kod = 0, eur) {
-    if (this.konc) return; this.konc = 1; this.rec = null; this.h.snd.beep(300, 0.4); this.h.S.v = 0; let r = null; if (eur !== undefined) r = { eur }; else try { r = await this.h.api({ akcia: 'parachyt', zle: kod }); } catch (e) { /* pokuta sa bez spojenia nestrhne */ } if (!this.on) return; if (r && r.profil) this.h.profil(r.profil);
+    if (this.konc) return; this.konc = 1; this.rec = null; this.h.snd.beep(300, 0.4); this.h.S.v = 0; let r = null; if (eur !== undefined) r = { eur }; else try { r = await this.h.api({ akcia: this.A + 'chyt', zle: kod }); } catch (e) { /* pokuta sa bez spojenia nestrhne */ } if (!this.on) return; if (r && r.profil) this.h.profil(r.profil);
     this.karta('Chytili ťa', `${kod > 1 ? `Na trati smerom na ${SMERY[kod - 2].n} už čakala hliadka` : kod ? 'Policajný vozík rušeň dobehol' : `Hliadka ${this.dvaja ? 'vás' : 'ťa'} našla v depe`} a Šľachtičná ide späť do rotundy.${r && r.eur ? ` Pokuta je <b>${suma(r.eur)}</b>.` : ''} Karol verí, že to skúsiš znova.`, '', this.vedie);
   }
   async hotovo(hot) {
-    if (this.konc) return; this.konc = 1; this.rec = null; this.h.volby.ukaz('para', null); this.h.snd.beep(990, 0.25); let r = hot || null, ch = ''; for (let i = 0; i < 4 && !r; i++) { if (i) await new Promise((z) => setTimeout(z, 2500)); try { r = await this.h.api({ akcia: 'parautek' }); } catch (e) { ch = e.message; } } if (!this.on) return;
+    if (this.konc) return; this.konc = 1; this.rec = null; this.h.volby.ukaz(this.A, null); this.h.snd.beep(990, 0.25); let r = hot || null, ch = ''; for (let i = 0; i < 4 && !r; i++) { if (i) await new Promise((z) => setTimeout(z, 2500)); try { r = await this.h.api({ akcia: this.A + 'utek' }); } catch (e) { ch = e.message; } } if (!this.on) return;
     if (r) this.h.hotovo(r); this.karta('Šľachtičná je zachránená', r && r.nic ? 'Rušeň je zachránený, ale na odmenu bolo treba aspoň raz pomôcť: zabaviť strážnika, nájsť páku, otočiť točňu alebo prehodiť výhybku.' : r ? `Karol ti ďakuje. Rušeň, ktorý mal navždy len kúriť v depe, zase jazdí.${r.dar ? ' <b>475.1 je odteraz tvoja</b>, nájdeš ju v depe.' : ''}` : `Odmenu sa nepodarilo pripísať: ${this.h.esc(ch)}`, r ? `<div class="odm"><b>${r.eur ? '+' + suma(r.eur) : (r.nic ? 'Bez odmeny' : 'Dnes už bez odmeny')}</b>${r.xp ? `<b>+${r.xp} XP</b>` : ''}</div>` : '', 0);
   }
   karta(n, t, o, znova) { const K = this.h.karta(); K.innerHTML = `<h2>${n}</h2><p>${t}</p>${o}<div class="row">${znova ? '<button class="main" data-d="znova">Skúsiť znova</button>' : ''}<button${znova ? '' : ' class="main"'} data-d="menu">Do menu</button></div>`; K.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { K.parentNode.hidden = true; if (b.dataset.d === 'znova') this.odznova(); else this.zrus(); }; }); }
