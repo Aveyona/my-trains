@@ -106,6 +106,7 @@ require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mond
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
 require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
 require_once MYTN_DIR . 'includes/pila.php'; // misie pre pílu v Liptovskom Hrádku
+require_once MYTN_DIR . 'includes/prekladisko.php'; // misie z kontajnerového prekladiska v Žiline
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch

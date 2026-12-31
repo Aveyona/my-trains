@@ -1562,5 +1562,48 @@
     "https://www.rettenmeier.com/en/company/locations/liptovsky-hradok"
    ]
   ]
+ },
+ "hkon1": {
+  "h": [
+   "Každý námorný kontajner na svete má číslo zo štyroch písmen a siedmich číslic. Posledná je kontrolná a vypočíta sa zo všetkých predchádzajúcich.",
+   "Písmenám sa priradia hodnoty, každé miesto sa vynásobí dvakrát väčším číslom ako to pred ním a súčet sa vydelí jedenástimi. Zvyšok je kontrolná číslica, preto sa preklep hneď ukáže.",
+   "Špión, falošný kontajner a sledovanie vlaku sú v hre vymyslené. Prekladisko v Žiline a výpočet číslice sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipedia: ISO 6346",
+    "https://en.wikipedia.org/wiki/ISO_6346"
+   ]
+  ]
+ },
+ "hkon2": {
+  "h": [
+   "V januári 1992 spadli v Tichom oceáne z lode kontajnery a v jednom z nich bolo 28 800 plastových hračiek do vane, medzi nimi žlté kačičky.",
+   "More ich roky vyplavovalo na pobrežia a vedci podľa nich spresňovali mapy morských prúdov.",
+   "Do Žiliny sa vlakom naozaj vozili diely pre automobilku, aj prevodovky z prístavu Koper. Kačičky v Žiline sú vymyslené."
+  ],
+  "z": [
+   [
+    "Wikipedia: Friendly Floatees spill",
+    "https://en.wikipedia.org/wiki/Friendly_Floatees_spill"
+   ],
+   [
+    "K-report: Terminál Žilina s novou perspektívou",
+    "https://k-report.net/clanky/terminal-zilina-s-novou-perspektivou/"
+   ]
+  ]
+ },
+ "hkon3": {
+  "h": [
+   "Kontajnerové prekladisko v Žiline je v prevádzke od roku 1981. Má dve koľaje dlhé 470 a 400 metrov.",
+   "30. júna 2007 odtiaľto vyšiel prvý vlak s rozloženými autami. Išiel cez Čadcu do ruskej Kaliningradskej oblasti, kde z dielov skladali hotové autá.",
+   "To, že sa vlak skladal z dvoch častí, a priebeh nakládky sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "K-report: Terminál Žilina s novou perspektívou",
+    "https://k-report.net/clanky/terminal-zilina-s-novou-perspektivou/"
+   ]
+  ]
  }
 }

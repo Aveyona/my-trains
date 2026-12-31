@@ -102,7 +102,8 @@ def suprava_nakladna(r, nap, L):
     return V if sum(map(dl, V)) <= L and not (len(V) == 1 and V[0][0] != 'R') else []
 
 
-VLECKY = {15605, 15608, 15609, 15612, 15607, 15606,  # vlečka píly v Liptovskom Hrádku: nakladá sa a posúva na nej v misiách, cudzie vozne tam nesmú stáť
+VLECKY = {10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,  # kontajnerové prekladisko Žilina a koľaj, kde vlak mení smer
+          15605, 15608, 15609, 15612, 15607, 15606,  # vlečka píly v Liptovskom Hrádku: nakladá sa a posúva na nej v misiách, cudzie vozne tam nesmú stáť
           14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,  # Mondi v Ružomberku; hrany vypíše tools/skusky/arealy-volne.mjs
           16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099}  # Chemosvit Svit, silo Spišské Vlachy
 
