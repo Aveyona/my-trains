@@ -1117,6 +1117,10 @@
    "ciel": [
     "Nové Mesto nad Váhom",
     "Trenčín"
+   ],
+   "t": [
+    "Vezieš vzácny hlinitanový cement, ktorý stvrdne za jediný deň, a niekto oň veľmi stojí. Na vysielačke sa ozýva hlas, ktorý sa vydáva za výpravcu a chce ťa odlákať na slepú koľaj. Pravého spoznáš podľa kontrolnej otázky. Zapamätaj si: stavať sa začalo 25. júna 1889, prvý cement vyšiel 9. februára 189",
+    "Vezieš vzácny hlinitanový cement, ktorý stvrdne za jediný deň, a niekto oň veľmi stojí. Na vysielačke sa ozýva hlas, ktorý sa vydáva za výpravcu a chce ťa odlákať na slepú koľaj. Pravého spoznáš podľa kontrolnej otázky. Zapamätaj si: stavať sa začalo 25. júna 1889, prvý cement vyšiel 9. februára 1890, hlinitanový sa vyrába od roku 1932 a vápenec je z lomu Butkov."
    ]
   },
   "hlad3": {
@@ -1610,7 +1614,7 @@
    ],
    "t": [
     "Rok 2004. Trať medzi Bratislavou a Trnavou sa prestavuje pre rýchle vlaky a robotníci čakajú na nové výhybky. Sú také veľké, že trčia cez okraj vozňov. Druhý hráč stráži náklad: vidí úzke miesta aj vlak oproti a hlási ti, kedy spomaliť a kedy zastaviť.",
-    "Rok 2004. Trať medzi Bratislavou a Trnavou sa prestavuje pre rýchle vlaky a robotníci čakajú na nové výhybky. Vo Veľkých Kostoľanoch ich prevezme stavebný vlak. Sú také veľké, že trčia cez okraj vozňov. Druhý hráč stráži náklad: vidí úzke miesta aj vlak oproti a hlási ti, kedy spomaliť a kedy zastaviť."
+    "Rok 2004. Trať medzi Bratislavou a Trnavou sa prestavuje pre rýchle vlaky a robotníci čakajú na nové výhybky. Vo Veľkých Kostoľanoch ich prevezme stavebný vlak. Sú veľké a trčia cez okraj vozňov. Druhý hráč stráži náklad: vidí úzke miesta aj vlak oproti a hlási ti, kedy spomaliť a kedy zastaviť."
    ],
    "z": [
     "Výhybky sú v Trnave celé a do rána ležia v koľaji. Vlaky po nich raz pôjdu rýchlejšie, než si dnes išiel ty.",
@@ -2169,7 +2173,7 @@
     "Ilava"
    ],
    "t": [
-    "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Trenčianskej Teplej a počúvaj, kto sa na ne bude pýtať.",
+    "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Trenčianskej Teplej a počúvaj, kto sa na ne bude",
     "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Ilavy a počúvaj, kto sa na ne bude pýtať."
    ]
   },
@@ -2509,6 +2513,12 @@
    "t": [
     "V Kysaku zastav. Po prvých kilometroch treba skontrolovať, či si zvitky dobre sadli.",
     "V Kysaku zastav. Skôr než vlak pôjde do hôr, treba skontrolovať, či zvitky dobre sedia."
+   ]
+  },
+  "hcuk2": {
+   "t": [
+    "Píše sa rok 1902. Umelé sladidlo je zakázané, lebo je lacnejšie než cukor, a niekto ho pašuje v kostolných sviečkach. Tajný colník sedí u teba v rušni preoblečený za kuriča. Pašerák sa vezie ako brzdár v prvom vozni. Nájdite debnu a lampou dajte znamenie strážnikom pri trati, no len vtedy, keď sa pa",
+    "Píše sa rok 1902. Umelé sladidlo je zakázané, lebo je lacnejšie než cukor, a niekto ho pašuje v kostolných sviečkach. Tajný colník sedí u teba v rušni preoblečený za kuriča. Pašerák sa vezie ako brzdár v prvom vozni. Nájdite debnu a lampou dajte znamenie strážnikom pri trati, no len vtedy, keď sa pašerák nedíva."
    ]
   }
  },
