@@ -85,7 +85,7 @@ def suprava(r, k, nap, L):
     return V
 
 
-SUBEZNE, ODSTUP, NAJ_SUPRAVA = 4, 3.9, 20  # koľko súbežných koľají je koľajisko; najmenej metrov od osi susednej koľaje; najviac vozidiel (server prijme 24)
+SUBEZNE, ODSTUP, NAJ_SUPRAVA, VOLNE = 4, 3.9, 20, 4  # koľko súbežných koľají je koľajisko; najmenej metrov od osi susednej koľaje; najviac vozidiel (server prijme 24)
 # ucelené vlaky a zmiešané vozne: druhy, koľko z nich je v súprave jedného druhu
 UCELENE = ['EAS', 'EAS', 'EAN', 'FAL', 'FAC', 'ZAS', 'ZAE', 'ZAC', 'TDS', 'UAC', 'SGS', 'SNP', 'SPS', 'HBB', 'HAB', 'GBQ', 'TAE', 'SHI', 'RES', 'LAA']
 
@@ -105,6 +105,7 @@ def suprava_nakladna(r, nap, L):
 def vynechane():
     """koľaje, ktoré hra potrebuje na niečo iné"""
     n = lambda f: json.load(open(f'assets/{f}.json')); o = {e for t in n('tocne') for e in t['k']} | {m['e'] for m in n('nasypky')} | {e for d in n('depa') for e in d.get('e', [])}
+    o |= set(json.load(open('tools/kolaje-nakladka.json')))  # nakladacie koľaje od Riadenia premávky; po zmene čísel hrán v assets/siet ich treba vyrobiť znova
     for p in n('posun-dvaja').values(): o |= {q['e'] for q in p['S'] + p['K'] if 'e' in q}
     return o
 
@@ -163,7 +164,12 @@ def kolajiska(S, E, X, zab):
             for nx in sum(map(list, E[F.pop()]['von']), []):
                 j = nx >> 1
                 if j in E and not E[j]['m'] and j not in casti: casti[j] = C; C.append(j); F.append(j)
-    von_s, st = [], [M((s[1] / 1e7, s[2] / 1e7)) for s in S]; menej = collections.Counter()
+    st = [M((s[1] / 1e7, s[2] / 1e7)) for s in S]; menej = collections.Counter(); von_s = []
+    # posun v stanici potrebuje voľné vedľajšie koľaje do 900 m od nej, preto ich pri každej stanici ostane aspoň VOLNE
+    pri, volne = {}, collections.Counter()
+    for i, e in E.items():
+        if e['m'] or e['zle'] or e['L'] < 60 or i in zab: continue
+        x, y = M(bod(e, .5)); pri[i] = [k for k, q in enumerate(st) if abs(q[0] - x) < OKOLIE and math.hypot(q[0] - x, q[1] - y) < OKOLIE]; volne.update(pri[i])
     for z in Z:
         cast = casti[z[0]]; mal = odchody(E, zab, cast)
         if any(casti[i] is not cast for i in z): cast = [j for C in {id(casti[i]): casti[i] for i in z}.values() for j in C]; mal = odchody(E, zab, cast)
@@ -173,12 +179,13 @@ def kolajiska(S, E, X, zab):
             if moje >= treba: break
             a, b, _, xy = K[i]; e = E[i]; smery = [d for d in (1, -1) if i * 2 + (1 if d > 0 else 0) in mal]
             if not smery: continue
+            if any(volne[k] <= VOLNE for k in pri.get(i, ())): menej['posun'] += 1; continue
             teraz = odchody(E, zab | {i}, cast)
             if any(q >> 1 != i and q >> 1 not in zab for q in mal - teraz): menej['zavadzala'] += 1; continue  # niektorá prázdna koľaj by stratila odchod
             d = r.choice(smery); V = ['R' + r.choice(POSUN)] + ([r.choice(UCELENE)] * r.randint(1, 3) if r.random() < .3 else []) if posun > 0 else suprava_nakladna(r, e['nap'], b - a)
             if not V or sum(map(dl, V)) > b - a: continue
             posun -= 1; l = sum(map(dl, V)); f = r.uniform(a + l / 2, b - l / 2) / e['L']; g = bod(e, f); s = min(range(len(st)), key=lambda k: math.hypot(st[k][0] - xy[0], st[k][1] - xy[1]))
-            zab.add(i); mal = teraz; moje += 1; von_s.append([i, s, d, round(f * 1e4), V, round(g[0], 5), round(g[1], 5), 1])
+            zab.add(i); mal = teraz; moje += 1; volne.subtract(pri.get(i, ())); von_s.append([i, s, d, round(f * 1e4), V, round(g[0], 5), round(g[1], 5), 1])
         if len(z) > 9: print(f'koľajisko {S[s][0] if moje else "?"}: koľají {len(z)}, súprav {moje}')
     print('koľajísk', len(Z), 'koľají', sum(map(len, Z)), 'súprav', len(von_s), 'vozidiel', sum(len(q[4]) for q in von_s), dict(menej)); return von_s
 
