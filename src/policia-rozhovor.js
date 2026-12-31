@@ -7,7 +7,7 @@ export const DOVODY = {
   rychlo: ['Prekročená rýchlosť', 'Váš vlak prekročil povolenú rýchlosť.'], stoj: ['Návestidlo Stoj', 'Váš vlak prešiel návestidlo Stoj.'], listok: ['Jazda bez lístka', 'Cestujete bez platného lístka.'],
   vyrusovanie: ['Vyrušovanie', 'Vyrušujete ostatných cestujúcich.'], kolaje: ['Pohyb po koľajisku', 'Pohybovali ste sa v koľajisku, kde to nie je dovolené.'], doklad: ['Nepreukázanie sa', 'Nepreukázali ste sa dokladom.'], pasovanie: ['Pašovanie', 'Prevážate tovar, ktorý ste nepriznali.'], iny: ['Iný dôvod', 'Porušili ste predpis.'],
 };
-const KTORE = { cestujuci: ['listok', 'vyrusovanie', 'kolaje', 'doklad', 'pasovanie', 'iny'], vodic: ['rychlo', 'stoj', 'doklad', 'iny'], sprievodca: ['vyrusovanie', 'doklad', 'iny'], peso: ['kolaje', 'vyrusovanie', 'doklad', 'pasovanie', 'iny'] };
+const KTORE = { cestujuci: ['listok', 'vyrusovanie', 'doklad', 'pasovanie', 'iny'], vodic: ['rychlo', 'stoj', 'doklad', 'iny'], sprievodca: ['vyrusovanie', 'doklad', 'iny'], peso: ['kolaje', 'vyrusovanie', 'doklad', 'pasovanie', 'iny'] };
 const CO = { cestujuci: ['cestovný lístok', 'Lístok'], vodic: ['preukaz rušňovodiča', 'Preukaz'], sprievodca: ['služobný preukaz', 'Preukaz'], peso: ['doklad', 'Doklad'] };
 const POD = { cestujuci: 'kontrola cestujúceho', vodic: 'kontrola rušňovodiča', sprievodca: 'kontrola sprievodcu', peso: 'kontrola na trati' };
 
