@@ -37,6 +37,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `zrazka-ciel.mjs`: zrážka s autom krátko pred cieľom: misia sa neuzná počas vyšetrovania ani kým server zapisuje záver, zhrnutie zrážku ukáže aj s vinníkom, vinníkovi sa misia nezapíše (asi minúta). `zrazka-ciel.php`: to isté na serveri, sekunda.
 - `zrazky-aut.mjs /tmp/za`: zrážka vlaku s autom, dodávkou, nákladným autom a motorkou pri rôznych rýchlostiach: tvar vraku, strata rýchlosti vlaku podľa hmotnosti, čas krčenia, zrážka auta iného hráča zo servera a zrážka auta tohto hráča (`TELEFON=1` = úsporná podoba). Trvá asi minútu.
 - `priecestia.mjs [minút 30] [hodina 15] [stanica…]`: zatvára a otvára priecestia okolo staníc a počíta autá, ktoré vojdú na koľaje pri zatvorenom priecestí alebo idú po koľaji mimo neho. Nepozorný vodič pri priecestí bez závor (asi 3 zo 100) je zámer a ráta sa zvlášť. Dve stanice asi 5 minút.
+- `bez-ludi.mjs`: vlaky, ktoré v misii nikoho nevezú, nemajú cestujúcich ani zastávky cestou. Novú misiu s Hurbanom treba dopísať do `src/bez-ludi.js`.
 - `navod-rychlost.mjs`: návod radí nižšiu z rýchlosti trate a rušňa, bez prehliadača.
 - `navod-rychlost.mjs`: návod radí nižšiu z rýchlosti trate a rušňa, bez prehliadača.
 - `casy.mjs`: poriadok a časy úloh podľa najvyššej rýchlosti rušňa. Rušne od 100 km/h nesmú mať zmenu a zoznam pomalých rušňov na serveri musí sedieť s modelmi.
@@ -491,6 +492,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `prekazky-navod.mjs [priečinok na obrázky]`: riadok Teraz pri prekážkach s vlastným oknom (auto na priecestí, chodec, zver, vyšetrovanie zrážky, porucha zo zanedbania so servisom, odpratávanie nehody). Nová prekážka s vlastným oknom musí dostať pokyn v `src/navod-prekazky.js`.
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
+`nastup-ziadost.php` a `nastup-ziadost.mjs [tel]`: prosba o miesto v rušni iného hráča, prvá skúša server, druhá čakanie v hre (asi 30 sekúnd).
+
 `misia-plna.mjs`: do misie, ktorú už hrajú dvaja, sa tretí na Mape nepridá, len ju pozerá (asi 30 sekúnd). Server skúša `pozvanka.php`.
 
 `pozvanka-vsade.mjs [tel]`: pozvánku musí byť vidno na stránkach menu, v Depe, na mape, pri výbere jazdy, po jazde aj po výpadku spojenia (asi 4 minúty).
