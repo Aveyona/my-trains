@@ -684,6 +684,10 @@
    "n": "Plošinový vozeň s vyslobodzovacím tankom",
    "c": 3600
   },
+  "VHB": {
+   "n": "Plošinový vozeň s hotovou výhybkou",
+   "c": 4500
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400

@@ -70,6 +70,18 @@ export const UDALOSTI = {
   ...Object.fromEntries([1, 2].map((i) => ['zvaha' + i, { n: 'Predstieraj plnú váhu', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Inšpektor', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Uvidíme, ako sa ten ťažký vlak správa.', u: 'Rozbiehaj sa aj brzdi pomaly.', konce: ['Inšpektor si nič nevšimol.'] }])),
   ...Object.fromEntries([1, 2, 3].map((i) => ['zvyh' + i, { n: 'Zvedavý výpravca', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Vlak do Trenčína, mám na vás jednu otázku.', u: 'Vyhovor sa a neprezraď náklad.', konce: ['Výpravca ti uveril.'] }])),
   zsklad: { n: 'Naslepo na skládku', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Skládka teplárne', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Tlačte vozne pod prístrešok, budeme vás navádzať.', u: 'Tlač vozne krokom pod prístrešok.', konce: ['Vozne stoja presne.'] },
+  // misie výhybkárne a obilného sila v Novom Meste nad Váhom, src/nove-mesto.js
+  nvoda1: { n: 'Prvá značka', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Traťmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pred nami je voda. Zastavte pri žltej značke, odmeriame ju.', u: 'Choď vodou krokom a zastav pri značke.', konce: ['Voda je odmeraná.'] },
+  nvoda2: { n: 'Druhá značka', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Traťmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pred nami je voda. Zastavte pri žltej značke, odmeriame ju.', u: 'Choď vodou krokom a zastav pri značke.', konce: ['Voda je odmeraná.'] },
+  nvoda3: { n: 'Posledná značka', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Traťmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pred nami je voda. Zastavte pri žltej značke, odmeriame ju.', u: 'Choď vodou krokom a zastav pri značke.', konce: ['Voda je odmeraná.'] },
+  nnavnada: { n: 'Špión na lavičke', v: 'nak', bocna: 1, vl: 1, radio: 1, stan: 'Nové Mesto nad Váhom', vaha: 0, bezc: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastavte pri nástupišti a buďte čo najnápadnejší. Špión musí pozerať na vás.', u: 'Zastav v Novom Meste nad Váhom a zamestnaj špióna.', konce: ['Špión si transport nevšimol.'] },
+  nklici: { n: 'Poklopy podľa počasia', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Agronóm', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Jačmeň klíči, treba vetrať podľa počasia.', u: 'Na slnku poklopy otvor, pred dažďom zavri.', konce: ['Jačmeň je suchý.'] },
+  nprevys: { n: 'Cez okraj vozňa', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Stráž nákladu', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pred nami sú úzke miesta a vlak oproti.', u: 'Spomaľ v úzkych miestach a zastav pred vlakom oproti.', konce: ['Výhybky prešli bez škrabanca.'] },
+  npravdy: { n: 'Tri verzie pravdy', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Vyšetrovateľ', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Každému podozrivému povedzte inú stanicu.', u: 'Povedz trom podozrivým tri rôzne stanice.', konce: ['Pasca je pripravená.'] },
+  nfot1: { n: 'Fotograf: Trenčianske Bohuslavice', v: 'nak', bocna: 1, vl: 1, radio: 1, stan: 'Trenčianske Bohuslavice', vaha: 0, bezc: 1, kto: 'Vyšetrovateľ', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Sledujte nástupište, či tam nestojí fotograf.', u: 'Sleduj nástupište v stanici Trenčianske Bohuslavice.', konce: ['Stanica je preverená.'] },
+  nfot2: { n: 'Fotograf: Melčice', v: 'nak', bocna: 1, vl: 1, radio: 1, stan: 'Melčice', vaha: 0, bezc: 1, kto: 'Vyšetrovateľ', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Sledujte nástupište, či tam nestojí fotograf.', u: 'Sleduj nástupište v stanici Melčice.', konce: ['Stanica je preverená.'] },
+  nfot3: { n: 'Fotograf: Kostolná-Záriečie', v: 'nak', bocna: 1, vl: 1, radio: 1, stan: 'Kostolná-Záriečie', vaha: 0, bezc: 1, kto: 'Vyšetrovateľ', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Sledujte nástupište, či tam nestojí fotograf.', u: 'Sleduj nástupište v stanici Kostolná-Záriečie.', konce: ['Stanica je preverená.'] },
+  npena: { n: 'Vlak ako práčka', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Skladník', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Prášok sa sype na trať a pení!', u: 'Prejdi penou bez šmyku a s čistým sklom.', konce: ['Pena je za tebou.'] },
   svpriec: { n: 'Cez hlavnú cestu', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Závod', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Vlečka križuje hlavnú cestu. Zatrúb a choď najviac 10 km/h.', u: 'Zatrúb a prejdi cestu najviac 10 km/h.', konce: ['Celý vlak je za cestou.'] },
   // misie Traťových dielní Rampová, src/rampova.js
   ...Object.fromEntries([1, 2, 3].map((i) => ['mostdiel' + i, { n: ['Prvý diel mosta', 'Druhý diel mosta', 'Posledný diel mosta'][i - 1], v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Majster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastav pri značke, žeriav položí diel mosta.', u: 'Zastav pri značke a počkaj na žeriav.', konce: ['Diel mosta leží.'] }])),
@@ -81,7 +93,7 @@ export const UDALOSTI = {
 const dl = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(0, Math.round(d / 10) * 10) + ' m'), nah = (l) => l[Math.random() * l.length | 0];
 
 /** kroky, ktoré prídu hneď po predchádzajúcom, bez ďalšej jazdy */
-const HNED_PO = new Set(['xzil32']);
+const HNED_PO = new Set(['xzil32', 'xsnm11', 'xsnm21', 'xsnm22']);
 
 export class Udalosti {
   /** h = { app, S, I, net, center, esc, toast, snd, radio(kto, text), vlak(), zasah, online(), api(telo), zap(), brzda() } */
@@ -97,7 +109,7 @@ export class Udalosti {
   /** v stanici st sa ešte rieši udalosť alebo sa posiela jej výsledok, misia na ňu v cieli počká */
   /** čaká po poslednom kroku ešte práca hneď na mieste? */
   poSebe(K) { const i = K ? K.L.findIndex((q) => !q.s) : -1; return i > 0 && HNED_PO.has(K.L[i].k); }
-  caka(st) { if ((this.u && (this.u.k === 'zsklad' || HNED_PO.has(this.u.k))) || this.poSebe(this.h.kroky && this.h.kroky())) return true; return !!this.odos || !!(this.u && this.u.faza !== 'ponuka' && this.u.st === st); }
+  caka(st) { if ((this.u && (this.u.k === 'zsklad' || this.u.k === 'nnavnada' || HNED_PO.has(this.u.k))) || this.poSebe(this.h.kroky && this.h.kroky())) return true; return !!this.odos || !!(this.u && this.u.faza !== 'ponuka' && this.u.st === st); }
   /** misia cez vysielačku sa zrušila alebo ju hráč odmietol */
   preceRadio() { const R = this.h.radioM; if (R && R.s && this.u && this.u.sc === R.s && !R.s.vys) R.zrus(); }
   /** prerušený krok misie príde znova */

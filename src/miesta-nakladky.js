@@ -9,6 +9,7 @@
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
 //      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
 //      Papiereň v Žiline: vlečka je na mape aj na leteckej snímke, odvoz papiera po koľaji je úsudok. Debny a toaletný papier sú len v misiách (data/misie-zilina.json).
+//      Obilné silo v Novom Meste nad Váhom: vlečka je v [1], silo s koľajou uvádza zoznam intervenčných skladov Európskej únie. Výhybky a koľajnice stoja na vozňoch už naložené, žeriav na ne hra nemá.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -60,6 +61,9 @@ drevo n: Košice=sklad pri Hornáde
 papier n: Žilina osobná stanica=papiereň Žilina
 debny so strojmi n: Žilina osobná stanica=Celulózka
 toaletný papier n: Žilina osobná stanica=papiereň Žilina
+obilie n: Nové Mesto nad Váhom=obilné silo
+obilie v: Nové Mesto nad Váhom=obilné silo
+jačmeň v: Trnava=Trnavské sladovne
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };
