@@ -266,7 +266,7 @@ export class Udalosti {
     if (K.L[i].pred) { /* úloha na nakladacej koľaji ešte pred odchodom, príde hneď, kým sa vlak nakladá */
       const { S } = this.h; K.z0 = K.z0 ?? S.dist; if (S.dist - K.z0 > 60) { K.L[i].s = 'nic'; this.h.zmena(); } else if (Math.abs(S.v) < 0.05 && !this.vys && !(this.h.skuska && this.h.skuska()) && this.h.zap(1)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
     }
-    if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
+    if (uz !== null) { /* lesná železnica: trať je krátka a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
     }
