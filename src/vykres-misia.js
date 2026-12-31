@@ -63,14 +63,18 @@ export class VykresMisia extends ParaMisia {
     if (!(this.cfg && this.cfg.u)) this.navod(); if (this.dvaja) this.spoj();
   }
   priprav() {
-    this.uprac(); const { scene, ces, net } = this.h, g = (this.g = new THREE.Group()), b = new Builder(), y0 = (this.y0 = net.yNear(...this.svet(...ZAC), 400) ?? 0), zem = (x, z) => ces.zem(...this.svet(x, z), y0);
-    for (const q of VECI) this.vec(b, q, zem(q.x, q.z)); const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); scene.add(g); this.steny = []; this.cu = []; this.cuP = [];
+    this.uprac(); const { scene, ces, net } = this.h, g = (this.g = new THREE.Group()), y0 = (this.y0 = net.yNear(...this.svet(...ZAC), 400) ?? 0), zem = (x, z) => ces.zem(...this.svet(x, z), y0);
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    // terén sa môže načítať až po začiatku misie, výšku každej veci preto dorovná krok()
+    this.nizko = []; const daj = (m, x, z, y) => { this.nizko.push({ m, y, p: this.svet(x, z) }); g.add(m); }; for (const q of VECI) { const b = new Builder(), y = zem(q.x, q.z); this.vec(b, q, y); const m = new THREE.Mesh(b.build(), mat); m.castShadow = m.receiveShadow = true; daj(m, q.x, q.z, y); } scene.add(g); this.steny = []; this.cu = []; this.cuP = [];
     // výkres: zrolovaný papier previazaný červenou stužkou, v tme sa len slabo belie
-    { const q = this.V, x = q.x + q.o[0], z = q.z + q.o[1], y = zem(x, z) + 0.09, [X, Z] = this.svet(x, z), p = new Builder(); p.rod([X - 0.45, y, Z], [X + 0.45, y, Z], 0.06, 0xd9cfae, 14).rod([X - 0.03, y, Z], [X + 0.03, y, Z], 0.066, 0xb8322a, 14); this.pk = new THREE.Mesh(p.build(), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x4a4638 })); this.pk.frustumCulled = false; g.add(this.pk); this.kp = [X, Z]; }
+    { const q = this.V, x = q.x + q.o[0], z = q.z + q.o[1], y1 = zem(x, z), y = y1 + 0.09, [X, Z] = this.svet(x, z), p = new Builder(); p.rod([X - 0.45, y, Z], [X + 0.45, y, Z], 0.06, 0xd9cfae, 14).rod([X - 0.03, y, Z], [X + 0.03, y, Z], 0.066, 0xb8322a, 14); this.pk = new THREE.Mesh(p.build(), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x4a4638 })); daj(this.pk, x, z, y1); this.kp = [X, Z]; }
     const [ob] = this.h.obt(), O = { ...(OBT_HLIADKY[ob] || OBT_HLIADKY.normalna), n: POCET[ob] || POCET.normalna };
     this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35) });
     this.C = this.S.L.map(() => this.policajt());
   }
+  /** veci na dvore položí na terén, keď sa načíta */
+  poloz() { const { land, ces } = this.h; this.nizko = this.nizko.filter((q) => { if (!land.t || !land.at(...q.p)) return true; q.m.position.y = ces.zem(...q.p, this.y0) - q.y; return false; }); }
   vKryte(x, z, r = 0) { const [a, b] = this.miestne(x, z); return VECI.some((q) => Math.abs(a - q.x) < q.l / 2 + r && Math.abs(b - q.z) < q.w / 2 + r); }
   volne(x, z, r) { return !this.vKryte(x, z, r) && !this.vozidlo(x, z, r) && !this.dom(x, z, r); }
   ploty() {
@@ -81,7 +85,7 @@ export class VykresMisia extends ParaMisia {
   // ---------------------------------------------------------------- priebeh
   krok(dt, T) {
     if (!this.on) return; const { S } = this.h, p = this.h.peso(), L = this.h.loko; if (this.odch) return; if (!S.run || S.online || S.sleduj || S.havaria) { this.odch = 1; setTimeout(() => { this.odch = 0; if (this.on) this.zrus(); }, 0); return; } if (!(dt > 0)) return; this.cas += dt;
-    if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = L.x; p.z = L.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; }
+    if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = L.x; p.z = L.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; if (this.nizko.length) this.poloz(); }
     if (this.konc) return this.kresli(dt, T); const cita = this.citaNavod(); if (cita && !this.par) return this.kresli(dt, T); this.mier = Math.max(0, this.mier - dt); if (!this.vedie) return this.druhyKrok(dt, T, p);
     if (p.on) { this.pos = [p.x, p.z, p.y, this.h.look.yaw]; this.bol = 1; } else if (this.bol) { this.bol = 0; if (!this.paka || !this.priRusni(this.pos[0], this.pos[1]) || this.strazeny) { p.obnov(...this.pos); p.drzY = 0; this.bol = 1; this.h.toast(this.paka && this.strazeny ? 'Strážnik pri rušni sa na teba díva. Najprv ho musí druhý hráč zabaviť.' : this.paka ? 'Rušeň je ďaleko, musíš k nemu prísť pešo.' : 'Bez výkresu neodídeš. Najprv ho nájdi.', 'bad'); } else if (this.krk < 3) { this.krk = 3; this.h.toast(`Si na rušni. Choď najviac ${TICHO} km/h, rýchlejšiu jazdu strážnici počujú.`); } }
     const na = !p.on; if (na && this.krk < 3) { Object.assign(S, { power: 0, tract: 0, brake: 10, v: 0 }); if (S.sit < 0) S.sit = 0; }

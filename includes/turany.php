@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: misie z areálu Drevina Turany (data/misie-turany.json, história v data/historia.json). Podnik je v data/priemysel.json, nočná pešia časť v includes/vykres.php.
- * Sú otvorené všetkým a každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Hrať ich môže majiteľ podniku, raz za deň (väzba mis v data/priemysel.json, kontrolu robí spoločný kód). Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  * Výkres do múzea (htur1) je druhá časť misie Výkres z roku 1940: odomkne sa, keď hráč výkres v noci nájde.
  */
 if ( ! defined( 'ABSPATH' ) ) {
