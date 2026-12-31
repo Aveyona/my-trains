@@ -1562,5 +1562,56 @@
     "https://www.rettenmeier.com/en/company/locations/liptovsky-hradok"
    ]
   ]
+ },
+ "hpbs1": {
+  "h": [
+   "Ciacha je značka, ktorá sa vyráža na rez kmeňa. Podľa nej a podľa dokladu o pôvode sa pozná, čie drevo je a odkiaľ pochádza.",
+   "Považská Bystrica má pri Váhu sklad dreva s vlastnou vlečkou. Že je to vlečka zapísaná v zozname železníc na štátne lesy, je náš úsudok podľa polohy a guľatiny na leteckej snímke.",
+   "Falšovateľ, jeho kmene aj celé pátranie sú v hre vymyslené. Sklad je v príbehu obeťou."
+  ],
+  "z": [
+   [
+    "Vyhláška 232/2006 Z. z. o vyznačovaní ťažby a označovaní dreva",
+    "https://static.slov-lex.sk/pdf/SK/ZZ/2006/232/ZZ_2006_232_20250601.pdf"
+   ],
+   [
+    "ŽSR: zoznam vlečiek",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hpbs2": {
+  "h": [
+   "Prvú futbalovú loptu pre Považskú Bystricu kúpili v Žiline v roku 1920 a hrávalo sa na lúke vo Vŕbí.",
+   "Na ihrisku sa pásli kravy a drevené bránky si mýlili so škrabadlom, preto ich občas zvalili.",
+   "Že loptu viezol nákladný vlak a že cestou ušla, je v hre vymyslené. Vozne a trať sú dnešné, parný rušeň 320.2 je náš odhad, čo by sa sem hodilo."
+  ],
+  "z": [
+   [
+    "Historická Považská Bystrica: 100 rokov futbalu v meste",
+    "https://historickapb.sk/2020/06/07/100-rokov-futbalu-v-meste/"
+   ],
+   [
+    "Historická Považská Bystrica: časová os",
+    "https://historickapb.sk/casova-os/"
+   ]
+  ]
+ },
+ "hpbs3": {
+  "h": [
+   "Most v Považskej Bystrici vyhodili do vzduchu 30. apríla 1945, pár dní pred koncom vojny.",
+   "Kým mali vlaky len ručné brzdy, sedeli na vozňoch brzdári a rušňovodič im dával povely píšťalou. Jeden krátky tón, tri krátke a dva dlhšie sú povely z nemeckých predpisov, kde platia dodnes. Že rovnaké platili aj u nás, je náš úsudok.",
+   "Dočasný most z dreva a vlak z Ladiec sú v hre vymyslené. Vozne a trať sú dnešné."
+  ],
+  "z": [
+   [
+    "Historická Považská Bystrica: časová os",
+    "https://historickapb.sk/casova-os/"
+   ],
+   [
+    "Bavorský predpis pre úzkorozchodné železnice, príloha 21: povely Zp 2 až Zp 4",
+    "https://www.gesetze-bayern.de/Content/Document/BayEBOA-ANL_21"
+   ]
+  ]
  }
 }
