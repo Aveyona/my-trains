@@ -20,3 +20,11 @@ Keď zmenený PHP súbor volá funkcie z nového súboru, stránka padá (500), 
 - `odtlacok.py COMMIT`: odtlačok údajov, ktorý má mať po vydaní server premávky.
 - `casy.py COMMIT`: do denníka zmien prenesie časy už vydaných verzií.
 - Premenná `NASTROJE` je priečinok s nástrojmi, zoznamami poradia, `node_modules` a `venv`. Bez nej sa použije priečinok skriptu. Cestu s menom používateľa počítača do súborov nepíš, repozitár je verejný.
+
+## Nahrávanie po dávkach a malé opravy (31. 12. 2026)
+
+- `davky.py`: nahrá vydanie podľa poradia po 20 súboroch cez `tools/upload.py` a prerušenú dávku zopakuje. Hosting cez FTPS zavrel dlhé spojenie po 31 súboroch (1.0.8), po dávkach prešlo všetkých 319.
+- `oprava.sh`: malá oprava nad verziou, ktorá je na webe, z vlastnej vetvy bez zmeny main a čísla verzie. Pred nahratím skontroluje Defender, zostavenie, PHP a zhodu webu.
+- `vydanie.sh`: `WEB=<commit na webe>`, keď je main už ďalej než web, `VECAS` = vzor verzií, ktoré v denníku dostanú čas vydania.
+- `BEZ_HRY=1`: kontrola webu neotvorí hru v prehliadači.
+- Defender na pYusX zmazal `assets/modely.js` z 1.0.7 (Trojan:Script/ObfusScript.A!ml, pravdepodobne falošný poplach). Celú verziu treba prezrieť pred vydaním, výnimky sa nerobia.
