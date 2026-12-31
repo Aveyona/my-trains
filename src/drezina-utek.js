@@ -18,9 +18,9 @@ function kBodu(net, key, x, z) {
 }
 /** Koľaj úteku: u = metre od miesta, kde drezina stála, vetva = 0 alebo 1 podľa VETVY */
 export class Trasa {
-  /** z = { e, s, d } drezina, svet(x, z) = miesto stanice vo svete */
-  constructor(net, z, svet) {
-    this.net = net; const cez = (key, B) => { let K = [key]; for (const b of B) { const q = kBodu(net, K[K.length - 1], ...svet(...b)); if (!q) return null; K = K.concat(q.slice(1)); } return K; }, spol = cez(z.e * 2 + (z.d > 0 ? 1 : 0), CEZ), V = spol && VETVY.map((v) => cez(spol[spol.length - 1], v.cez)); if (!V || V.some((v) => !v || v.length < 2)) return;
+  /** z = { e, s, d } drezina, svet(x, z) = miesto stanice vo svete, cez = body spoločnej cesty po výhybku, vetvy = dve trate za ňou [{ n = názov smeru, cez }] (inú stanicu a iný vlak vie zadať aj iná misia) */
+  constructor(net, z, svet, spolu = CEZ, vetvy = VETVY) {
+    this.net = net; this.vetvy = vetvy; const cez = (key, B) => { let K = [key]; for (const b of B) { const q = kBodu(net, K[K.length - 1], ...svet(...b)); if (!q) return null; K = K.concat(q.slice(1)); } return K; }, spol = cez(z.e * 2 + (z.d > 0 ? 1 : 0), spolu), V = spol && vetvy.map((v) => cez(spol[spol.length - 1], v.cez)); if (!V || V.some((v) => !v || v.length < 2)) return;
     this.L = V.map((v) => { let d0 = 0; return spol.concat(v.slice(1)).map((k, i) => { const e = k >> 1, sg = k & 1 ? 1 : -1, E = net.edges[e], from = i ? (sg > 0 ? 0 : E.len) : z.s, len = sg > 0 ? E.len - from : from, q = { key: k, e, sg, from, len, d0 }; d0 += len; return q; }); });
     this.i = spol.length - 1; const q = this.L[0][this.i]; this.uzol = q.d0 + q.len; this.dlzka = Math.min(...this.L.map((l) => l[l.length - 1].d0 + l[l.length - 1].len)); this.vetva = 0;
   }
@@ -37,7 +37,7 @@ export class Trasa {
 
 /** stojan výhybky: páka a svietiaca tabuľka s tým, kam výhybka práve vedie */
 export class Stojan {
-  constructor(scene, T, zem, mena = VETVY.map((v) => v.n)) {
+  constructor(scene, T, zem, mena = T.vetvy.map((v) => v.n)) {
     const [x, z, y, a] = T.bod(T.uzol - 1, 2.6); this.x = x; this.z = z; this.scene = scene; const g = (this.g = new THREE.Group()), b = new Builder(), B = (q, l, h, w, c, px, py, pz) => q.geo(new THREE.BoxGeometry(l, h, w), c, new THREE.Matrix4().makeTranslation(px, py, pz)); this.y = zem(x, z, y) ?? y; g.position.set(x, this.y, z); g.rotation.y = a;
     B(b, 0.5, 0.16, 0.9, 0x4a3a2c, 0, 0.05, 0); B(b, 0.22, 0.5, 0.3, 0x23272a, 0, 0.35, 0); B(b, 0.07, 1.25, 0.07, 0xd8d8d2, 0, 1.0, 0.32); B(b, 0.86, 0.3, 0.1, 0x16191b, 0, 1.72, 0.32); const p = new Builder(); B(p, 0.05, 1.05, 0.05, 0x2b2f33, 0, 0.55, 0); B(p, 0.09, 0.26, 0.09, 0xc4291f, 0, 1.12, 0);
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); g.add(new THREE.Mesh(b.build(), mat)); this.paka = new THREE.Mesh(p.build(), mat); this.paka.position.set(0, 0.35, 0); g.add(this.paka); this.T = mena.map((meno) => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const k = c.getContext('2d'); k.fillStyle = '#f3efe0'; k.fillRect(0, 0, 256, 80); k.fillStyle = '#15181a'; k.font = '700 46px "Segoe UI", system-ui, sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(meno, 128, 42, 240); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; });

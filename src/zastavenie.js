@@ -2,7 +2,7 @@
 // Súbor je { v, k: Z, t: { 'a,b': záznam } }; t sú výnimky pre vlaky z poriadku, a = sled príchodu a b = sled odchodu z assets/trate.json (b prázdne v cieli).
 // Z[hrana] = [[stanica, s, P, B, N1, N2], …]: s = bod stanice v metroch od začiatku hrany, P = [od, do] nástupište alebo 0, B = [od, do, …] miesta, kde by vlak prekážal
 // na výhybke alebo susednej koľaji (po námedzník), N1 a N2 = hlavné návestidlá v smere hrany a proti nej. Všetko v metroch od bodu stanice, kladné v smere hrany.
-const VERZIA = 17; // zvýšiť pri každej novej výrobe súboru, aby prehliadače nedržali starý
+const VERZIA = 18; // zvýšiť pri každej novej výrobe súboru, aby prehliadače nedržali starý
 const PRED = 12, DOSAH = 450, KROK = 2;
 
 /** záznam pre staničnú koľaj; st = číslo stanice, bez neho prvý záznam na hrane */
