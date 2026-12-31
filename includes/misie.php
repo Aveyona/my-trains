@@ -495,10 +495,11 @@ function mytn_misia_akcia( $uid, $in ) {
 		$druh = (string) ( $in['druh'] ?? '' );
 		$z    = (int) ( $in['zac'] ?? -1 );
 		$c    = (int) ( $in['ciel'] ?? -1 );
-		if ( ! isset( MYTN_MISIE[ $druh ], $st[ $z ], $st[ $c ] ) || $z === $c ) {
+		$okr  = defined( 'MYTN_MONDI_OKRUH' ) && $z === $c && MYTN_MONDI_OKRUH === ( $in['vlastna'] ?? '' ); // zo stanice do areálu papierne a späť
+		if ( ! isset( MYTN_MISIE[ $druh ], $st[ $z ], $st[ $c ] ) || ( $z === $c && ! $okr ) ) {
 			return new WP_Error( 'misia', 'Takúto misiu server nepozná.', array( 'status' => 400 ) );
 		}
-		$km = mytn_trasa_km( $z, $c );
+		$km = $okr ? MYTN_MONDI_OKRUH_KM : mytn_trasa_km( $z, $c );
 		$p  = mytn_misia_druh( $druh );
 		$vl = null; // misia z editora
 		$pl = null; // plán trasy vlastného vlaku: cesta cez zastávky a zvoleným smerom, includes/trasa.php
