@@ -38,6 +38,7 @@ import { MAGNEZITKA } from './magnezitka.js';
 import { TRNAVA_OPRAVOVNA } from './trnava-opravovna.js';
 import { KOSICE_NAKLADNA } from './kosice-nakladna.js';
 import { ZILINA_AREAL } from './zilina-areal.js';
+import { srotoviskoBytca } from './srotovisko-bytca.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, piliny, kominTexicom,
-  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, startChoc, ...OCELIARNE, ...MAGNEZITKA, ...SVIT_AREAL, ...MONDI_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY, ...HRICOV_AREAL, ...VRUTKY_OPRAVOVNE, KYSAK_AREAL, ...KOSTOLANY_AREAL, ...KROMPACHY_AREAL, ...RAMPOVA_AREAL, ...TRNAVA_OPRAVOVNA, ...KOSICE_NAKLADNA, ...ZILINA_AREAL];
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, startChoc, ...OCELIARNE, ...MAGNEZITKA, ...SVIT_AREAL, ...MONDI_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY, ...HRICOV_AREAL, ...VRUTKY_OPRAVOVNE, KYSAK_AREAL, ...KOSTOLANY_AREAL, ...KROMPACHY_AREAL, ...RAMPOVA_AREAL, ...TRNAVA_OPRAVOVNA, ...KOSICE_NAKLADNA, ...ZILINA_AREAL, srotoviskoBytca];
