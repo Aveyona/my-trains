@@ -26,7 +26,7 @@ function mytn_drez_stav( $uid ) {
 /** Druhý z dvojice na drezine: array( číslo hráča, vedie $uid ), alebo null. */
 function mytn_drez_partak( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'pumpar' === $d['rola'] ? array( (int) $d['s'], $d['vodic'] === $uid ) : null;
+	return mytn_spol_volna( $d ) ? array( (int) $d['s'], $d['vodic'] === $uid ) : null;
 }
 
 /** Prečo hráč nesmie misiu prijať, prázdne = smie. $zoznam = len či ju má v ponuke, parťáka si môže nájsť až potom. */
@@ -48,7 +48,7 @@ function mytn_drez_preco( $uid, $id, $zoznam = false ) {
 		return '';
 	}
 	if ( ! $par ) {
-		return 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho tlačidlom Misie s drezinou.';
+		return 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho do misie.';
 	}
 	return $par[1] ? '' : 'Misiu prijíma ten, kto drezinu vedie. Ty nastúp k nemu.';
 }

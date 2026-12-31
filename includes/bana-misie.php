@@ -52,7 +52,7 @@ function mytn_bm_ide( $uid, $now ) {
 /** Dvojica baníkov z pohľadu hráča alebo null. */
 function mytn_bm_dvojica( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'banik' === $d['rola'] ? $d : null;
+	return mytn_spol_volna( $d ) ? $d : null;
 }
 
 /** Prečo hráč misiu nemôže začať, prázdne = môže. $zoznam = či ju má v ponuke, druhého si môže nájsť aj potom. */
@@ -71,7 +71,7 @@ function mytn_bm_preco( $uid, $id, $now, $zoznam = false ) {
 		return '';
 	}
 	if ( $m['hraci'][0] > 1 && ! $on ) {
-		return 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho tlačidlom Misie zlatej bane.';
+		return 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho do misie.';
 	}
 	return $m['hraci'][1] > 1 && $d && $d['vodic'] !== $uid ? 'Misiu začína ten, kto vedie vlak. Keď ju spustí, pripojíš sa k nemu.' : '';
 }
@@ -161,6 +161,9 @@ function mytn_bm_rest( $uid, $in, $now ) {
 		$d = mytn_bm_ide( $uid, $now );
 		if ( $x && $x['vodic'] !== $uid && $d && $d['id'] === $id && ! $d['vedie'] && mytn_bm_pre( $uid, $d, $now )['druhy'] ) {
 			return array( 'bana' => mytn_bm_pre( $uid, $d, $now ) ); // druhý hráč sa pripája k misii, ktorú začal vedúci
+		}
+		if ( mytn_bm_misie()[ $id ]['hraci'][1] > 1 ) {
+			mytn_spol_nastav( $uid, $now, 'banik' );
 		}
 		$p = mytn_bm_preco( $uid, $id, $now );
 		if ( '' !== $p ) {

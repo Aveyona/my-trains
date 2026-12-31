@@ -83,6 +83,7 @@ require_once MYTN_DIR . 'includes/vlastnictvo-spat.php'; // vozidlá a banka vo 
 require_once MYTN_DIR . 'includes/opotrebenie.php';
 require_once MYTN_DIR . 'includes/posun.php'; // odmena za posun v jazde online
 require_once MYTN_DIR . 'includes/spolocne.php';
+require_once MYTN_DIR . 'includes/pomoc.php'; // výhybky, prehliadky a lístky pomocníka v misiách pre dvoch
 require_once MYTN_DIR . 'includes/sprievodca.php';
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';

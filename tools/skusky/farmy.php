@@ -56,7 +56,7 @@ over( 'stanice všetkých misií sú v sieti', array(), array_values( array_diff
 $P( array( 'akcia' => 'kup', 'farma' => 'topol', 'cena' => 90000 ), 11 ); $P( array( 'akcia' => 'kup', 'farma' => 'cer', 'cena' => 120000 ), 11 ); $P( array( 'akcia' => 'kup', 'farma' => 'topol', 'cena' => 90000 ), 12 );
 over( 'obe farmy kúpené', true, isset( mytn_far_moje( 11 )['topol'], mytn_far_moje( 11 )['cer'] ) );
 over( 'sám misiu nezačne', true, str_contains( $zacni( 'hfarma4' ), 'nemôžeš hrať sám' ) );
-$dvojica( 'vypravca' ); over( 'ani s výpravcom', true, str_contains( $zacni( 'hfarma4' ), 'nemôžeš hrať sám' ) );
+$dvojica( 'vypravca' ); $zacni( 'hfarma4' ); over( 'výpravcovi misia zmení prácu na veterinára', 'veterinar', mytn_spol( 11, (int) round( microtime( true ) * 1000 ) )['rola'] ?? '' );
 $dvojica(); $i4 = $zacni( 'hfarma4' ); over( 'vo dvojici áno, má dve úlohy', array( true, array( 'xfar41', 'xfar42' ) ), array( is_int( $i4 ), mytn_far_ulohy( array( 'vl' => 'hfarma4' ) ) ) );
 over( 'veterinár pred zastavením nič', 'Počkaj, kým vlak zastaví.', $akt( 12, 'karkrok', 0 ) ); over( 'vodič úlohu neurobí', 'Túto úlohu robí veterinár.', $akt( 11, 'karkrok', 0 ) );
 $akt( 11, 'karstoj', 0 ); over( 'po zastavení úlohu splní', array( 'xfar41', 'kar' => 1, 'n' => 2 ), $akt( 12, 'karkrok', 0 ) );

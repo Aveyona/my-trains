@@ -1,5 +1,7 @@
 // Kde pri vlaku robí pomocník svoju prácu v misiách pre dvoch (vozmajster, veterinár, strážca zlata, usporiadateľ, pomocník z Handlovej). Miesta používa src/pomocnik-hrac.js, texty sú v súboroch *-ulohy.js.
 // Bez grafiky, aby sa dali skúšať samostatne. Miesto je { car, u, dnu } : car 0 = rušeň, 1.. = vozeň, −1 = posledný; u = −1 predok až 1 koniec vozidla; dnu = vo vozni; typ 'celo' = pred čelom, 'tunel' = pri stene tunela.
+import { CIELE } from './strelec-ulohy.js';
+
 const M = (car, u = 0, dnu = 0) => ({ car, u, dnu }), I = (car, u = 0) => M(car, u, 1);
 const K0 = M(0, -0.8), K1 = M(0, 0.8), V1 = M(1), V2 = M(2), V3 = M(3), L1 = M(1, -0.8), SPOJ = M(0, 1), POSL = M(-1, 0.9), CELO = { typ: 'celo' };
 /** jedno miesto pre celú úlohu, zoznam miest podľa krokov, 'vlak' alebo 'vozne' = každý krok pri ďalšom kolese vlaku */
@@ -11,6 +13,7 @@ export const MIESTO = {
   xhan51: [I(1, -0.4), I(1, 0.2), I(1, 0.6), I(1, 0.6)], xhan52: CELO, xhan53: [I(1, -0.5), I(1, -0.1), I(1, 0.3), I(1, 0.6)], xhan54: 'dnu',
   pramen1: 'tunel', pramen2: { typ: 'tunel', w: 0 }, pramen3: 'tunel', pramen4: { typ: 'tunel', w: 0 }, pramen5: 'tunel',
 };
+for (const k of Object.keys(CIELE)) MIESTO[k] = V1; // strelec bez kanóna: práca pri prvom vozni
 /** rozloží n miest po vlaku: dve na vozidlo, na krátkom vlaku viac; od = prvé vozidlo, voz = počet vozňov */
 export function poVlaku(i, n, voz, od = 0) { if (od > voz) od = 0; const p = Math.min(voz - od + 1, Math.ceil(n / 2)), na = Math.ceil(n / p), c = Math.min(p - 1, Math.floor(i / na)); return M(od + c, na < 2 ? 0 : -0.8 + 1.6 * (i - c * na) / (na - 1)); }
 /** miesto kroku i z n v úlohe key; voz = počet vozňov, osob = vozne, ktorými sa dá prejsť */

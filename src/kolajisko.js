@@ -53,7 +53,7 @@ export class KolajiskoHry {
   /** sled hrán v smere jazdy: pod vlakom, potom cesta po prvú rozvetvenú výhybku za 2 km, teda až po vchod ďalšej stanice */
   sled() {
     const { S, net, I, celo, world } = this.h, V = this.h.vlak, os = I.sg * S.flip, z = V.P.map((p) => [p.e, p.d * os]), zs = [], vy = []; if (os < 0) z.reverse(); const zn = z.length, l = celo(I.sg).l, p0 = this.o.cp && this.o.cp.body[this.o.cp.i - 1], skoro = p0 && p0.od - Date.now() < 20000;
-    if (!S.start && (!this.o.zakaz() || (skoro && !this.o.praca.drzi(this.o.cp)))) for (const p of net.ahead(l, I.sg, DLZKA)) {
+    if (!S.start && !(this.h.spol && this.h.spol.pomocCaka) /* pomocník ešte robí pri výhybke, cestu zatiaľ dostane iný vlak */ && (!this.o.zakaz() || (skoro && !this.o.praca.drzi(this.o.cp)))) for (const p of net.ahead(l, I.sg, DLZKA)) {
       const u = z[z.length - 1]; if (u[0] !== p.e || u[1] !== p.sign) z.push([p.e, p.sign]); for (const n of world.navest.get(p.e) || []) if (n.dir === p.sign && n.kind === 'm' && !n.dwarf && (n.s - p.from) * p.sign > 0) { zs.push(z.length - 1); break; } if (z.length >= 88 || (p.d0 + p.len > HORIZONT && p.opts && p.opts.length > 1)) break;
     }
     for (let i = 1; i < z.length; i++) for (const [k, c] of [[von(z[i - 1]), z[i][0]], [dnu(z[i]), z[i - 1][0]]]) if ((net.links.get(k) || []).length > 1) vy.push([k, c]); return { z, zn, zs, vy };

@@ -122,10 +122,14 @@ export class Karci {
     if (this.trafil === k) { if (!this.ide && !(this.h.spol.d.kar >> i & 1)) this.posli({ akcia: 'karkrok', i }).then(() => { const e = this.d; if (e && e.kar >> i & 1) { this.trafil = ''; snd.beep(990, 0.25); toast(`<b>${D[3]}</b>`); } }); ukaz(D[3]); return true; } // pri výpadku siete sa hlásenie pošle znova
     if (!s.C) { // cudzí vlak sa po nástupe chvíľu stavia a po zastavení ešte dobieha
       this.cak += T; if (!s.zbran() || this.cak < 2.5) { if (this.cak > 12) { this.tla = 1; return false; } ukaz('Vlak zastavuje, priprav sa ku kanónu.'); return true; }
-      if (!s.postav(c, { vietor: key === VIETOR, hotovo: () => { this.trafil = k; this.t = 1; } })) { this.tla = 1; return false; } s.sadni();
+      if (!s.postav(c, { vietor: key === VIETOR, hotovo: () => { this.trafil = k; this.t = 1; } })) { this.tla = 1; return false; } if (!this.hrac(d)) s.sadni();
     }
     if (s.daleko()) { this.tla = 1; s.zrus(); return false; }
-    const kan = s.h.kanon(), n = s.ostava(); ukaz(`${D[0]} ${s.n > 1 ? `Ostáva ${n} z ${s.n}. ` : ''}Máš cvičné náboje, zo zásoby vlaku sa neberú.`, kan.on ? [] : [{ t: 'Ku kanónu', main: 1, f: () => s.sadni() }]); return true;
+    const kan = s.h.kanon(), n = s.ostava(); const H = this.hrac(d), sad = () => { s.sadni(); this.t = 1; this.krok(0); }; if (H && !kan.on) { // ku kanónu príde vlastnou postavou
+      const i = H.vlak.voz.findIndex((w) => w.G === s.zbran().v.G) + 1, k = H.kam({ ...H.bok(i, 0), dnu: 0 }), V = [], hl = k.tu ? { t: 'Sadnúť ku kanónu', main: 1, f: sad } : k.pomoc && { t: k.pomoc.t, main: 1, f: k.pomoc.f }; if (hl) V.push(hl); H.akcia = hl ? hl.f : null; H.ukaz(k); this.chodi = k.tu ? 0 : (this.chodi || 0) + T; if (this.chodi > 25 || H.zasek > 3) V.push({ t: 'Presunúť ma na miesto', f: () => H.presun({ ...H.bok(i, 0), dnu: 0 }) });
+      ukaz(`${D[0]} ${k.cez ? k.cez + ' ' : ''}${hl ? (this.h.touch ? '' : `Stlač <b>${this.h.klaves()}</b>.`) : `Ku kanónu ideš za žltou šípkou, ${Math.max(1, Math.round(k.d))} m ${k.slovo}.`}`, V); return true;
+    }
+    ukaz(`${D[0]} ${s.n > 1 ? `Ostáva ${n} z ${s.n}. ` : ''}Máš cvičné náboje, zo zásoby vlaku sa neberú.`, kan.on ? [] : [{ t: 'Ku kanónu', main: 1, f: () => s.sadni() }]); return true;
   }
   /** vodič: druhý hráč je vo vlaku a pumpuje naftu. Každé jeho prečerpanie (počítadlo zo servera) sa urobí aj v skutočnej nádržke */
   kuricVodic(d) {
