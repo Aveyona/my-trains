@@ -2,7 +2,7 @@
 import { suma } from './misie.js';
 import { Nakupy } from './nakupy.js';
 
-const DRUHY = [['cbanka', 'Centrálna banka'], ['depo', 'Vlastné depo'], ['stanica', 'Podiely v staniciach'], ['priemysel', 'Priemyselné podniky'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['letisko', 'Letiská'], ['kupalisko', 'Kúpaliská'], ['stadion', 'Futbalové štadióny'], ['bana', 'Zlaté bane'], ['kupele', 'Kúpele'], ['vozidlo', 'Rušne a vozne']];
+const DRUHY = [['cbanka', 'Centrálna banka'], ['depo', 'Vlastné depo'], ['stanica', 'Podiely v staniciach'], ['priemysel', 'Priemyselné podniky'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['letisko', 'Letiská'], ['kupalisko', 'Kúpaliská'], ['urad', 'Dopravný úrad'], ['stadion', 'Futbalové štadióny'], ['bana', 'Zlaté bane'], ['kupele', 'Kúpele'], ['vozidlo', 'Rušne a vozne']];
 const POR = { b: ['Najbohatší', 'pb', 'Bohatstvo'], d: ['Najvyšší príjem', 'pd', 'Príjem za deň'] }, VSE = { ...Object.fromEntries(Object.entries(POR).map(([k, [n]]) => [k, n])), hist: 'História nákupov', maj: 'Kto čo vlastní' }, eur = (n) => (n < 0 ? '−' : '') + suma(Math.abs(n)), cislo = (n) => n.toLocaleString('sk');
 
 export class Bohati {

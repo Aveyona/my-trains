@@ -72,7 +72,7 @@ function mytn_vlast_kto( $s ) {
 /** História nákupov zo spoločnej tabuľky mytn_nakupy. */
 function mytn_vlast_historia( $s ) {
 	// phpcs:disable WordPress.Security.NonceVerification -- len čítanie
-	$D   = array( 'depo', 'stanica', 'cbanka', 'sypka', 'bana', 'priemysel', 'farma', 'kupele', 'letisko', 'kupalisko', 'stadion', 'vozidlo' );
+	$D   = array( 'depo', 'stanica', 'cbanka', 'sypka', 'bana', 'priemysel', 'farma', 'kupele', 'letisko', 'kupalisko', 'urad', 'stadion', 'vozidlo' );
 	$C   = array( 'kup' => 'Kúpené', 'predaj' => 'Predané hre', 'obchod' => 'Obchod medzi hráčmi', 'prevod' => 'Previedol správca', 'odober' => 'Odobral správca', 'vratit' => 'Vrátil správca' );
 	$uid = max( 0, (int) ( $_GET['hrac'] ?? 0 ) );
 	$dr  = in_array( $_GET['druh'] ?? '', $D, true ) ? $_GET['druh'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- hodnota zo zoznamu
