@@ -55,6 +55,9 @@ function mytn_posun_hotovo( $uid, $m, $in, $now ) {
 	global $wpdb;
 	$d = json_decode( (string) $m->data, true );
 	$p = defined( 'MYTN_PILA_POSUN' ) && MYTN_PILA_POSUN['id'] === ( $d['vl'] ?? '' ) ? MYTN_PILA_POSUN : null;
+	if ( ! empty( $d['odt'] ) ) { // odtiahnutie vozňov sa uzavrie, keď ich hráč odstaví (includes/odtiahni.php)
+		return new WP_Error( 'posun', 'Vozne ešte nie sú odstavené.', array( 'status' => 409 ) );
+	}
 	if ( $now - (int) $m->start < 1000 * ( $p ? $p['min'] : 25 + 20 * (int) ( $d['k'] ?? 2 ) ) ) {
 		return new WP_Error( 'posun', 'Posun skončil príliš rýchlo, odmenu nemožno pripísať.', array( 'status' => 409 ) );
 	}

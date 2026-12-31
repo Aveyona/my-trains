@@ -13,6 +13,7 @@ export const MIESTO = {
   xspv11: 'vozne', xspv12: 'vozne', xspv13: V2, xspv21: 'vozne', xspv22: 'vozne', xspv23: 'vozne', xspv24: V2, xspv31: CELO, xspv32: CELO, xspv33: CELO,
   xmag11: 'vozne', xmag12: 'vozne', xmag13: 'vozne', xmag21: 'vozne', xmag22: V2, xmag23: 'vozne', xmag24: V2, xmag31: CELO, xmag32: CELO, xmag33: CELO, xmag34: CELO,
   xmon11: 'vozne', xmon12: POSL, xmon13: V1, xmon21: V2, xmon22: 'vozne', xmon23: V2, xmon31: 'vozne', xmon32: 'vozne', xmon33: V1,
+  xsvi11: 'vozne', xsvi12: 'vozne', xsvi13: V1, xsvi21: POSL, xsvi22: 'vozne', xsvi31: 'vozne', xsvi32: 'vozne', xsvi33: V2,
   xpil11: 'vozne', xpil12: 'vozne', xpil13: 'vozne', xpil21: 'vozne', xpil22: V1, xpil23: V2,
   pecat: 'vozne', vzorky: V1, stado: [V1, V2, V2], xfar41: V1, xfar42: V1, xfar51: K0, xfar52: 'vozne', xfar61: V1, xfar62: 'vozne', xfar63: 'vozne', xfar71: 'vozne', xfar72: 'vozne', xfar81: V1, xfar82: V1, xfar91: [V1, V2, V3, M(4)], xfar92: [V1, V1, V2], xfar93: V1,
   xzla41: [V1, V1, V2, V3], xzla42: 'vozne', xzla43: [V1, V2, V3, V3], xzla51: 'vozne', xzla52: V1, xzla53: [V1, V2, V3, V3], xzla61: K0, xzla62: K0, xzla63: V1, xzla71: [V1, V2, POSL, POSL], xcba31: V1, xcba32: V1, xcba33: V1,

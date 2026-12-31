@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_LIS     = 'liskova';
 const MYTN_LIS_KM  = 1.3; // ako ďaleko od bodu smie byť rogalo, keď hra ohlási krok: poloha na serveri môže meškať
 const MYTN_LIS_NAJ = 3600000; // rozohraná misia platí hodinu
-const MYTN_LIS_DOMA = array( 19.36176, 49.08114 ); // stojisko rogala pri hangári
+const MYTN_LIS_DOMA = array( 19.36158, 49.08135 ); // stojisko rogala na tráve za budovou
 
 /**
  * Misie s rogalom, sumy podľa rozhodnutia o dotácii (dokopy menej než jeden deň dotácie). min = za koľko minút treba skončiť, 0 = bez limitu.

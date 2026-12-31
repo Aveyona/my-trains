@@ -468,6 +468,7 @@ function mytn_sync( WP_REST_Request $q ) {
 	} else {
 		$od = (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM $ts" ); // phpcs:ignore WordPress.DB
 	}
+	$spr = array_merge( $spr, mytn_odt_oznamy( $uid ) );
 
 	$hr = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 200", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB

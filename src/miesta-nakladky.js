@@ -4,6 +4,7 @@
 //      Vlečka Mondi SCP odbočuje medzi Liskovou a Ružomberkom, v hre patrí k Ružomberku.
 //      Vlečka Poľnonákupu Liptov v Okoličnom: povolenie č. 94 z roku 1997 (zoznam Dopravného úradu, 2014) a mikulas.dnes24.sk z roku 2011. V [1] nie je, dovoz obilia je odvodený z činnosti firmy (sušenie a skladovanie obilia, výroba krmív).
 //      Vlečka U. S. Steel v Turni nad Bodvou (lom Včeláre) je v [1] a píše o nej aj sk.nipponsteel.com, vlak Kamenár.
+//      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -34,6 +35,9 @@ zvitky plechu n: Haniska pri Košiciach=U. S. Steel
 zvitky plechu v: Senica=ArcelorMittal Gonvarri; Martin=Ferona; Bytčica=Ferona
 pohonné hmoty n: Podunajské Biskupice=Slovnaft
 pohonné hmoty v: Stožok=Slovnaft; Kapušany pri Prešove=Slovnaft; Rišňovce=Slovnaft
+granulát n: Podunajské Biskupice=Slovnaft
+granulát v: Svit=Chemosvit
+fólie n: Svit=Chemosvit
 drevo v: Liptovský Hrádok=píla Rettenmeier
 štiepky n: Liptovský Hrádok=píla Rettenmeier
 štiepky v: Ružomberok=Mondi SCP

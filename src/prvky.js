@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { PRUD, zapniPrud } from './elektraren.js';
 import { AGR, litre, pumpuj } from './agregat.js';
-import { PARA, MAXT, priloz, napajaj, zasoby } from './kotol.js';
+import { PARA, MAXT, tlakBar, priloz, napajaj, zasoby } from './kotol.js';
 import { STAV, VYZNAM, najdiKontrolku } from './kontrolky.js';
 
 const ZV = ['vypnuté', 'zapnuté'], AU = ['vypnuté', 'automaticky', 'trvalo zapnuté'], n1 = (v) => v.toFixed(1).replace('.', ',');
@@ -72,7 +72,7 @@ export class Prvky {
     const paka = 'klik pridá, pravý klik uberie, ťahaním nastavíš'; if (S.dr) { if (id === 'tah') return ['Páka na pumpovanie', S.sit < 0 ? 'nikto ju z tvojej strany nedrží' : '', S.sit < 0 ? 'klik sa jej chytí' : 'klik zaberie']; if (id === 'brzda') return ['Brzdový pedál', S.brake ? 'stlačený' : 'povolený', 'klik pribrzdí, dlhšie brzdíš klávesom']; if (id === 'svetla') return ['Lampáš', zap(S.light), 'klik prepne']; if (id === 'hukacka') return ['Trúbka', '', 'drž stlačené']; } switch (id) {
       case 'tah': return ['Plynová páka', S.power ? 'ťah ' + S.power + ' z 10' : 'nula', paka]; case 'brzda': return ['Brzdič', S.emerg ? 'rýchlobrzda' : S.brake ? 'brzda ' + S.brake + ' z 10' : 'odbrzdené', paka]; case 'pbrzda': return ['Priamočinná brzda', (S.pb ? 'brzda ' + S.pb + ' z 10, ' : 'odbrzdená, ') + n1(Math.max(S.cyl, (S.pb || 0) * 0.4)) + ' bar vo valci', 'brzdí len rušeň; ' + paka];
       case 'smer': return ['Páka smeru', S.rev > 0 ? 'vpred' : S.rev < 0 ? 'vzad' : 'nula', 'klik prepne, len keď stojíš']; case 'hribik': return ['Rýchlobrzda', S.emerg ? 'zatiahnutá' : 'pripravená', S.emerg ? 'klik povolí' : 'klik núdzovo zabrzdí'];
-      case 'kotol': return ['Tlak pary v kotle', n1(PARA.tlak) + ' bar', PARA.tlak >= MAXT - 0.3 ? 'poistné ventily púšťajú paru' : '']; case 'nadrz': return ['Voda v nádrži', (zasoby().voda < 1 ? Math.round(PARA.nadrz * zasoby().voda * 1000) + ' l' : n1(PARA.nadrz * zasoby().voda) + ' m³'), 'doplní sa pri státí v stanici'];
+      case 'kotol': return ['Tlak pary v kotle', n1(tlakBar()) + ' bar', PARA.tlak >= MAXT - 0.3 ? 'poistné ventily púšťajú paru' : '']; case 'nadrz': return ['Voda v nádrži', (zasoby().voda < 1 ? Math.round(PARA.nadrz * zasoby().voda * 1000) + ' l' : n1(PARA.nadrz * zasoby().voda) + ' m³'), 'doplní sa pri státí v stanici'];
       case 'ohen': return ['Dvierka ohniska', 'oheň ' + Math.round(PARA.ohen * 100) + ' %, ' + zasoby().co + ' ' + (zasoby().palivo < 1 ? Math.round(PARA.uhlie * zasoby().palivo * 1000) + ' kg' : n1(PARA.uhlie * zasoby().palivo) + ' t'), PARA.sam ? 'stará sa oň kurič, klik priloží' : 'klik priloží ' + zasoby().co]; case 'injektor': return ['Napájanie kotla', 'voda v kotle ' + Math.round(PARA.voda * 100) + ' %' + (PARA.nap > 0 ? ', napája' : ''), PARA.sam ? 'stará sa oň kurič, klik prepne' : 'klik pustí vodu do kotla'];
       case 'dynamo': return ['Výroba prúdu', PRUD.zap ? 'beží' : 'stojí', 'klik prepne']; case 'svetla': return ['Reflektory', zap(S.light), 'klik prepne']; case 'stierace': return ['Stierače', ['vypnuté', 'pomaly', 'rýchlo'][S.stier || 0], 'klik prepne']; case 'kabina': return ['Svetlo na stanovišti', zap(S.lampa), 'klik prepne'];
       case 'osvetl': case 'jas': return ['Osvetlenie prístrojov', ['vypnuté', 'slabé', 'stredné', 'silné'][S.osv === undefined ? 2 : S.osv], 'klik zmení, vidno ho po zotmení']; case 'hvzap': return ['Hlavný vypínač', S.hv === false ? 'vypnutý' : 'zapnutý', 'klik zapne']; case 'hvvyp': return ['Hlavný vypínač', S.hv === false ? 'vypnutý' : 'zapnutý', 'klik vypne, motory stratia ťah'];
