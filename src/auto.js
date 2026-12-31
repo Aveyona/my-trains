@@ -1,5 +1,5 @@
 // Jazda autom a taxíkom. Samostatný súbor assets/auto.js, hra ho stiahne, až keď si hráč sadne do auta (src/sofer.js), preto nesmie dovážať Three.js ani iné časti hry.
-// Hlavné cesty Slovenska sú v assets/cesty-sr.json (tools/cesty-sr.mjs), vedľajšie cesty berie z mapových dlaždíc, ktoré sa počas jazdy sťahujú online. Údaje © OpenStreetMap.
+// Hlavné cesty Slovenska sú v assets/cesty (tools/cesty-sr.mjs a tools/cesty-kusky.mjs), sťahujú sa po kúskoch, vedľajšie cesty berie z mapových dlaždíc, ktoré sa počas jazdy sťahujú online. Údaje © OpenStreetMap.
 const RYCH = [36, 27, 23, 20, 15], KL = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], LRY = { motorway: 34, trunk: 26, primary: 21, secondary: 19, tertiary: 15, minor: 11, service: 6 }, PRUH = { motorway: 2.6, trunk: 2.2, primary: 1.8, secondary: 1.7, tertiary: 1.6, minor: 1.45, service: 1.1 }; // rýchlosť m/s a odstup pravého pruhu od osi
 const uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a)), stred = (x, a, b) => Math.max(a, Math.min(b, x)), bez = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const km = (d) => (d < 950 ? Math.max(10, Math.round(d / 10) * 10) + ' m' : (d < 9950 ? (d / 1000).toFixed(1).replace('.', ',') : Math.round(d / 1000)) + ' km');

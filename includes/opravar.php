@@ -22,5 +22,5 @@ function mytn_opravar_sam( $uid, $id, $now ) {
 		return '';
 	}
 	$d = mytn_spol( $uid, $now );
-	return $d && 'vozmajster' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Táto misia je pre dvoch. Na Mape klikni na hráča a pozvi ho ako vozmajstra.';
+	return $d && 'vozmajster' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Táto misia je pre dvoch. Na Mape klikni na hráča a pozvi ho do misie.';
 }

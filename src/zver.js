@@ -145,7 +145,7 @@ export class Zverinec {
       });
       if (g.up && !let_) g.up = 0; if (g.ut && !bezi) { g.prec = 1; g.ut = null; for (const q of g.Z) { q.U = undefined; q.yx = 1e9; } } else if (g.ut && !g.les && g.d > 150) { g.ut = null; for (const q of g.Z) q.U = undefined; }
     }
-    if (this.navyse) L.push(...this.navyse); /* zver na trati, zver-trat.js */ this.psy(c, L); this.zver.kresli(L, c, this.max > 60 ? 85 : 45);
+    if (this.navyse) L.push(...this.navyse); /* zver na trati, zver-trat.js */ this.psy(c, L); this.zver.kresli(L, c, this.zblizka || 85);
   }
   /** niektorí chodci vedú psa na vodítku */
   psy(c, L) {

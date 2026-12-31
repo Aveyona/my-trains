@@ -52,7 +52,7 @@ $auto( 1, ...$B[2]['p'] ); $pred( 1, 8 ); $a = $ma( 1 ); $r = $P( array( 'akcia'
 over( 'taxíková časť len raz', true, str_contains( $P( array( 'akcia' => 'jazda', 'misia' => 'hlet3' ) ), 'nečaká' ) ); over( 'misia je dnes hotová', true, is_string( $prijmi( 'hlet3' ) ) );
 $q = $dojdi( $prijmi( 'hlet2', 2 ), 'hlet2', 2 ); $P( array( 'akcia' => 'jazda', 'misia' => 'hlet2' ), 2 ); $pred( 2, 12 ); $auto( 2, $KE[0], $KE[1] ); $r = $P( array( 'akcia' => 'ciel', 'brzdy' => 2 ), 2 ); over( 'prudké brzdenie s fotografiou', array( (int) round( 3500 * $nas * 0.8 ), 2 ), array( $r['eur'], $r['brzdy'] ) );
 // misia pre dvoch: vlak vedie 3 bez letiska, taxikár 2 má Košice
-over( 'sám nezačne', true, str_contains( (string) $prijmi( 'hlet4', 2 ), 'ako taxikára' ) ); $par( 3, 2 ); over( 'stačí letisko taxikára', array( 'hlet4' ), $pon( 3 ) );
+over( 'sám nezačne', true, str_contains( (string) $prijmi( 'hlet4', 2 ), 'nemôžeš hrať sám' ) ); $par( 3, 2 ); over( 'stačí letisko taxikára', array( 'hlet4' ), $pon( 3 ) );
 over( 'taxík pred spustením misie nie', true, is_string( $P( array( 'akcia' => 'jazda', 'misia' => 'hlet4' ), 2 ) ) );
 $r = $prijmi( 'hlet4', 3 ); over( 'prijatá, taxikár to vidí', array( 1, 0 ), array( mytn_spol_stav( 2, $ms() )['lid'] ?? $r, mytn_spol_stav( 2, $ms() )['let'] ?? 0 ) );
 over( 'vodič taxíkom nejde', true, is_string( $P( array( 'akcia' => 'jazda', 'misia' => 'hlet4' ), 3 ) ) );

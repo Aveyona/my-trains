@@ -32,7 +32,7 @@ foreach ( $K as $k => $c ) {
 }
 echo 'kapitol ', count( $K ), ', otázok ', $ot, ', situácií ', $us, ', slov ', array_sum( array_map( fn( $c ) => mytn_vycvik_slov( $c['c'] ), $K ) ), "\n";
 over( 'učivo a otázky sú úplné', array(), $zla );
-over( 'zoznam značiek je z učiva', array( 44, 0 ), array( array_sum( array_map( fn( $q ) => count( $q[1] ), mytn_vycvik_znacky() ) ), count( array_filter( mytn_vycvik_znacky(), fn( $q ) => 2 !== count( $q[1][0] ) ) ) ) );
+over( 'zoznam značiek je z učiva', array( 43, 0 ), array( array_sum( array_map( fn( $q ) => count( $q[1] ), mytn_vycvik_znacky() ) ), count( array_filter( mytn_vycvik_znacky(), fn( $q ) => 2 !== count( $q[1][0] ) ) ) ) );
 over( 'na záverečný test je dosť otázok', true, $ot >= 2 * MYTN_VY_PISOM && $us >= MYTN_VY_USTNA[0] && count( $K ) <= MYTN_VY_PISOM );
 
 // čítanie

@@ -26,7 +26,7 @@ const BL = [0, 900, 1800]; // stredy oblastí s premávkou: vlak a dve miesta na
 const obluk = (g, n, l) => { let u = 0; for (let i = 2; i < n; i++) { const a = Math.atan2(g[2 * i - 2] - g[2 * i - 4], g[2 * i - 1] - g[2 * i - 3]), b = Math.atan2(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1]); u += Math.atan2(Math.sin(b - a), Math.cos(b - a)); } return Math.abs(u) > 0.8 && l / Math.abs(u) < 28; };
 export class Premavka {
   constructor(scene, net, world, land, snd) {
-    Object.assign(this, { scene, net, world, land, snd }); this.fl = new Flota(scene, 230); this.max = 90; this.plan = new PlanAut(this, { diel: (l) => Math.min(1, this.max / 2 / (l.f.tw || 1)) }); /* v hustej dlaždici mapy ide menej áut, rovnako u všetkých hráčov */ this.majak = new Majak(scene, snd); this.reset();
+    Object.assign(this, { scene, net, world, land, snd }); this.fl = new Flota(scene, 230); this.max = 90; this.podiel = 1; this.plan = new PlanAut(this, { diel: (l) => Math.min(1, this.max / 2 / (l.f.tw || 1)) }); /* v hustej dlaždici mapy ide menej áut, rovnako u všetkých hráčov */ this.majak = new Majak(scene, snd); this.reset();
     this.lampG = new THREE.CircleGeometry(0.1, 16); this.red = new THREE.MeshBasicMaterial({ color: 0xff2412, fog: false }); this.off = new THREE.MeshBasicMaterial({ color: 0x2a0d0a }); this.armOff = new THREE.MeshBasicMaterial({ color: 0x5a100c }); this.ziara = new THREE.MeshBasicMaterial({ color: 0xff2a14, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); this.GE = {};
   }
   tvar(k, fn) { return this.GE[k] || (this.GE[k] = fn()); }
@@ -92,6 +92,10 @@ export class Premavka {
     return { k, f: k > 12 && k < 16 ? 1.45 : 0.85 + u(12) * 0.3, nc: z([0xe9eaec, 0x1f4f8a, 0xb02a22, 0x2f6b3f, 0xd9a02a, 0x5d646b], 13), c: k === BIC ? z(FB, 14) : k === 13 ? 0xf2dc2a : k === 14 ? 0xb81c16 : k === 15 ? 0xeef0f2 : k === 3 || k === 9 ? FARBY[u(14) * 6 | 0] : k === 12 ? z([0x3a7a35, 0xb02a22, 0x2a62a8], 14) : k === 4 ? z([0xe9eaec, 0x1f5f9a, 0xc23a1c], 14) : k === 17 ? z([0xe87a1c, 0x2f7a3f, 0xe9eaec], 14) : k === 18 ? z([0x2f5f9f, 0xb02a22, 0xd9a02a, 0x2f7a3f], 14) : k === 19 ? z([0x2f5f3f, 0xe9eaec, 0x9c1f1f, 0x1f3f7a], 14) : k === 22 ? 0xe87a1c : z(FARBY, 14), lpr: u(15) };
   }
   spawn(c, l, s, d, v, h = Math.random() * 2 ** 31 | 0, V = this.vlastnosti(l, h)) { if (l.f.o) d = l.f.o; /* jednosmerná cesta */ const q = { ...V, h, hn: 0, l, s, d, v: v ?? l.k[0] * 0.8, a: null, lp: l.f.o && KL[l.c][1] > 2 && V.lpr < 0.3 ? -1 : 1 }; { const p = this.pt(l, s); q.sx = p.x; q.sz = p.z; } this.cars.push(q); return q; }
+  /** počet áut z nastavení hráča v % (100 = 150 áut naraz). Ubraté autá zmiznú hneď; privolané (zásah, taxík), uviaznuté a vraky ostanú */
+  pocet(p) {
+    const n = Math.min(1, p / 100), o = this.podiel; this.max = Math.round(p * 1.5); this.podiel = n; if (n < o) this.plan.uber(n / o); if (n < o) for (const c of this.cars) if (c.pl && !c.maj && !c.ciel && !c.stuck && !c.zr && !(c.G && c.G.closed) && nah(c.pl.h, 91) >= n / o) c.dead = true;
+  }
   vycisti() { this.cars = this.cars.filter((c) => c.zr || c.stuck); }
   /** auto zo spoločného plánu vyrazí */
   /** ide auto z plánu rýchlosťou v na zatvorené priecestie, pred ktorým by pohodlne nezastavilo? */
@@ -266,7 +270,7 @@ export class Premavka {
   /** hod = hodina, ludia = chodci, na ktorých autá dávajú pozor */
   update(cam, tr, dt, night, hod = 12, ludia = [], pohlad = null, dazd = false) {
     this.t += dt; this.hod = hod; this.crossings(); this.roads(cam); this.guard(tr, cam, dt); if (!this.lines.length) { this.fl.clear(); return; }
-    const T = this.plan.cas(), po = this.hodina(hod) * stupne(this.max / Math.max(1, this.vaha)); this.chce = Math.round(this.vaha * po); this.plan.update(cam, po * 1.2 /* časť áut z oblasti odíde */);
+    const T = this.plan.cas(), po = this.hodina(hod) * Math.min(this.podiel, stupne(this.max / Math.max(1, this.vaha))); this.chce = Math.round(this.vaha * po); this.plan.update(cam, po * 1.2 /* časť áut z oblasti odíde */);
     if (this.cars.length > this.chce + 3 && (this.tU = (this.tU || 0) - dt) <= 0) { this.tU = 0.5; const c = this.cars.find((q) => !q.ciel && (!q.pl || this.cars.length > this.max + 40) && q.x !== undefined && !q.stuck && !(q.G && q.G.closed) && Math.hypot(q.x - cam.x, q.z - cam.z) > 550); if (c) c.dead = true; } this.uhni(dt, cam);
     const L2 = ludia.filter((q) => (q.pesi || !q.skry) && /* hráč má skry ako funkciu */ Math.hypot(q.x - cam.x, q.z - cam.z) < 700); const by = new Map(); for (const c of this.cars) { if (c.zr) continue; const k = c.l.id * 2 + (c.d > 0 ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(c); } const p = {}, q = {};
     for (const L of by.values()) L.sort((a, b) => (b.s - a.s) * a.d);

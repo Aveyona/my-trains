@@ -33,7 +33,7 @@ function mytn_vojna_chyba( $uid ) {
 /** Dvojica vodiča a strelca z pohľadu hráča alebo null. */
 function mytn_vojna_dvojica( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'strelec' === $d['rola'] ? $d : null;
+	return mytn_spol_volna( $d ) ? $d : null;
 }
 
 /** Prečo hráč misiu nemá odomknutú; prázdne = má. */
@@ -55,7 +55,7 @@ function mytn_vojna_prijat( $uid, $id, $now ) {
 		return '';
 	}
 	$d = mytn_vojna_dvojica( $uid, $now );
-	return $d && $d['vodic'] === $uid ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strelca: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na mape. Keď pozvánku prijme, spusti misiu znova.';
+	return $d && $d['vodic'] === $uid ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča do misie: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Misie v spoločnom zozname. */
