@@ -414,5 +414,161 @@
     "t": "Druhá súprava je hotová, odstav ju"
    }
   ]
+ },
+ "Košice: Hornád": {
+  "st": "Košice",
+  "sam": 1,
+  "n": "Tri adresy pri Hornáde",
+  "eur": 3500,
+  "xp": 350,
+  "t": "Tri vozne patria na tri miesta pri Hornáde: krytý do skladu, drevo k rampe a kamenivo na skládku. Tlačí sa tam len jedným smerom, preto si ich najprv zoraď.",
+  "S": [
+   {
+    "e": 19780,
+    "voz": [
+     "FAN",
+     "HBB"
+    ]
+   },
+   {
+    "e": 19888,
+    "voz": [
+     "SNP"
+    ]
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 19780,
+    "n": 2,
+    "t": "Vezmi vozne s kamenivom a krytý vozeň",
+    "po": "Dispečer: Krytý vozeň je na konci, no pred ním bude ešte drevo. Odlož ho nabok."
+   },
+   {
+    "a": "odstav",
+    "e": 19827,
+    "n": 1,
+    "t": "Odlož krytý vozeň nabok"
+   },
+   {
+    "a": "vezmi",
+    "e": 19888,
+    "n": 1,
+    "t": "Pripoj vozeň s drevom"
+   },
+   {
+    "a": "vezmi",
+    "e": 19827,
+    "n": 1,
+    "t": "Pripoj späť krytý vozeň, pôjde do skladu prvý",
+    "po": "Dispečer: Poradie sedí. K Hornádu sa ide na juh, tam vlak zmení smer a vozne budeš tlačiť."
+   },
+   {
+    "a": "odstav",
+    "e": 19870,
+    "n": 1,
+    "hl": 84,
+    "t": "Pritlač krytý vozeň do vrát skladu",
+    "po": "Skladník: Vozeň stojí presne vo vrátach, vykladáme."
+   },
+   {
+    "a": "odstav",
+    "e": 19868,
+    "n": 1,
+    "hl": 323,
+    "t": "Pritlač vozeň s drevom k rampe pod žeriav",
+    "po": "Žeriavnik: Drevo beriem. Ostáva ti už len kamenivo."
+   },
+   {
+    "a": "odstav",
+    "e": 19858,
+    "n": 1,
+    "hl": 318,
+    "t": "Pritlač vozeň s kamenivom na skládku"
+   }
+  ]
+ },
+ "Košice: pahorok": {
+  "st": "Košice",
+  "volna": 1,
+  "noc": 1,
+  "n": "Noc na pahorku",
+  "eur": 5000,
+  "xp": 500,
+  "t": "Do rána majú z jedného dlhého vlaku vzniknúť tri nové. Jeden tlačí vozne krokom cez pahorok, druhý ich odvesuje a stavia výhybky.",
+  "P": {
+   "e": 19834,
+   "s": 60,
+   "k": 1
+  },
+  "S": [
+   {
+    "e": 19810,
+    "voz": [
+     "ZAC",
+     "EAS",
+     "EAS",
+     "GBQ",
+     "TDS",
+     "EAS",
+     "GBQ",
+     "TDS",
+     "TDS"
+    ]
+   }
+  ],
+  "K": [
+   {
+    "a": "vezmi",
+    "e": 19810,
+    "n": 9,
+    "z": 1,
+    "t": "Choď po nočný vlak, deväť vozňov, na jeho severný koniec",
+    "po": "Výpravca: Cisternu na konci cez pahorok nepúšťať, ostatné vozne sú tvoje."
+   },
+   {
+    "a": "pusti",
+    "e": 19717,
+    "n": 2,
+    "t": "Dva výsypné vozne pusti cez pahorok"
+   },
+   {
+    "a": "pusti",
+    "e": 19707,
+    "n": 1,
+    "t": "Krytý vozeň pusti na druhú koľaj"
+   },
+   {
+    "a": "pusti",
+    "e": 19714,
+    "n": 1,
+    "t": "Vozeň s uhlím pusti na tretiu koľaj"
+   },
+   {
+    "a": "pusti",
+    "e": 19717,
+    "n": 1,
+    "t": "Tretí výsypný vozeň pusti k prvým dvom"
+   },
+   {
+    "a": "pusti",
+    "e": 19707,
+    "n": 1,
+    "t": "Druhý krytý vozeň pusti k prvému"
+   },
+   {
+    "a": "pusti",
+    "e": 19714,
+    "n": 2,
+    "t": "Posledné dva vozne s uhlím pusti na tretiu koľaj"
+   },
+   {
+    "a": "odstav",
+    "e": 19713,
+    "n": 1,
+    "t": "Cisternu cez pahorok nepúšťaj, odvez ju na koľaj krokom"
+   }
+  ]
  }
 }
