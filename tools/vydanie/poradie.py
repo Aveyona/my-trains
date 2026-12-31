@@ -7,7 +7,7 @@ a python3 tools/skusky/odmena-poradie.py <WordPress> poradie.txt <čo je na webe
 import re, subprocess, sys
 stare, nove = sys.argv[1:3]
 g = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, check=True).stdout
-Z = [l.split('\t') for l in g('diff', '--no-renames', '--name-status', stare, nove, '--', '.', ':!src', ':!tools', ':!odovzdanie', ':!server', ':!*.md').splitlines()]
+Z = [l.split('\t') for l in g('diff', '--no-renames', '--name-status', stare, nove, '--', '.', ':!src', ':!tools', ':!odovzdanie', ':!server', ':!*.md', ':!.gitignore').splitlines()]
 ver = re.search(r"MYTN_VERSION = '([^']+)'", g('show', stare + ':my-trains.php'))[1]
 N = sorted(f for s, f in Z if s == 'A'); M = sorted(f for s, f in Z if s == 'M'); D = [f for s, f in Z if s == 'D']
 if D: print('Zmazané súbory, na webe sa nemusia mazať: ' + ', '.join(D), file=sys.stderr)
