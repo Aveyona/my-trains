@@ -219,6 +219,7 @@ Osobné vozne dostávajú prúd z rušňa samostatným vedením s napätím 3 00
 zdroj: Vyhláška 245/2010 Z. z., okruhy 4.2 až 4.8 (motorová trakcia).
 ## Naftový motor
 Vo valci sa stlačí vzduch tak silno, že sa zohreje na niekoľko sto stupňov. Do horúceho vzduchu sa vstrekne nafta a sama sa zapáli. Sviečku tento motor nepotrebuje.
+Malé vozidlá mávajú aj benzínový motor. Benzín sa zmieša so vzduchom v karburátore a zmes zapáli iskra zo sviečky. Beží tichšie, točí sa rýchlejšie a skoro nedymí. V hre taký motor poháňa elektráreň na koľajniciach.
 Štvortaktný motor má štyri takty: nasávanie, stlačenie, výbuch s prácou a výfuk. Dvojtaktný motor radu 781 to zvládne počas dvoch pohybov piesta, preto má taký osobitý zvuk a väčšiu spotrebu.
 Turbodúchadlo poháňajú výfukové plyny. Vtláča do valcov viac vzduchu, takže sa spáli viac nafty a motor má vyšší výkon.
 % takty | Štyri takty naftového motora. Žltá šípka ukazuje pohyb piesta.
