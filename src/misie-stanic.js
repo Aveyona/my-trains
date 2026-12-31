@@ -8,6 +8,6 @@ export const jeSpecialna = (m) => m.typ === 'specialna';
 /** herňa, ďalšie hry a byt: v stanici sú, ale misie to nie sú */
 export const jeMiesto = (m) => m.druh === 'ina';
 /** misie, ktoré sa hráčovi pri hraní ukážu: bez tých, čo odomkne až nákup. Tie sú na karte miesta v Mojom biznise. */
-export const misieHraca = () => misieStanic().filter((m) => m.ok || !(m.kup || m.cudz));
+export const misieHraca = () => misieStanic().filter((m) => m.ok || !(m.kup || m.cudz || m.nema));
 /** nový zoznam zo servera, napríklad po kúpe podielu */
 export const nastavMisieStanic = (n) => { if (Array.isArray(n)) L = n; };

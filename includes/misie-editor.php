@@ -28,7 +28,7 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 14 => 'misie-futbal.json', 15 => 'misie-handlova.json', 16 => 'misie-cierna.json', 17 => 'misie-cadca.json', 20 => 'misie-drezina.json', 21 => 'misie-letiska.json', 29 => 'misie-letiska-2.json', 40 => 'misie-laznicky.json', 41 => 'misie-elektrina.json', 31 => 'misie-zachrana.json', 45 => 'misie-ocel.json', 52 => 'misie-menaren.json', 46 => 'misie-mondi.json', 48 => 'misie-krmiva.json', 50 => 'misie-silo.json', 47 => 'misie-svit.json', 72 => 'misie-ladce.json', 49 => 'misie-pila.json', 73 => 'misie-cukrovar.json', 59 => 'misie-teplaren.json', 67 => 'misie-hricov.json', 55 => 'misie-kysak.json', 56 => 'misie-kostolany.json', 54 => 'misie-krompachy.json', 58 => 'misie-magnezitka.json', 57 => 'misie-rampova.json', 60 => 'misie-kosice-nakladna.json', 66 => 'misie-zilina.json', 78 => 'misie-vyhybkaren.json', 79 => 'misie-nove-mesto-silo.json', 68 => 'misie-srot.json', 70 => 'misie-strojarne.json', 85 => 'misie-vkostolany.json', 83 => 'misie-piestany.json', 65 => 'misie-prekladisko.json', 88 => 'misie-automobilka.json', 69 => 'misie-sklad-pb.json', 89 => 'misie-sladovna.json', 74 => 'misie-depa-trencin.json', 77 => 'misie-zlatovce-silo.json', 75 => 'misie-lieh.json', 76 => 'misie-hnojiva.json', 71 => 'misie-puchov.json', 87 => 'misie-tsk.json', 96 => 'misie-devinska.json', 62 => 'misie-turany.json', 64 => 'misie-sucany.json', 92 => 'misie-trafo.json', 63 => 'misie-varin.json', 61 => 'misie-opravovne.json', 93 => 'misie-pezinok.json', 80 => 'misie-trnava.json', 84 => 'misie-trnava-stroje.json', 86 => 'misie-trnava-sklo.json', 90 => 'misie-raca.json', 94 => 'misie-dynamitka.json', 95 => 'misie-teplaren-nm.json', 81 => 'misie-leopoldov.json', 82 => 'misie-vaznica.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 14 => 'misie-futbal.json', 15 => 'misie-handlova.json', 16 => 'misie-cierna.json', 17 => 'misie-cadca.json', 20 => 'misie-drezina.json', 21 => 'misie-letiska.json', 29 => 'misie-letiska-2.json', 40 => 'misie-laznicky.json', 41 => 'misie-elektrina.json', 31 => 'misie-zachrana.json', 45 => 'misie-ocel.json', 52 => 'misie-menaren.json', 53 => 'misie-menaren-2.json', 46 => 'misie-mondi.json', 48 => 'misie-krmiva.json', 50 => 'misie-silo.json', 47 => 'misie-svit.json', 72 => 'misie-ladce.json', 49 => 'misie-pila.json', 73 => 'misie-cukrovar.json', 59 => 'misie-teplaren.json', 67 => 'misie-hricov.json', 55 => 'misie-kysak.json', 56 => 'misie-kostolany.json', 54 => 'misie-krompachy.json', 58 => 'misie-magnezitka.json', 57 => 'misie-rampova.json', 60 => 'misie-kosice-nakladna.json', 66 => 'misie-zilina.json', 78 => 'misie-vyhybkaren.json', 79 => 'misie-nove-mesto-silo.json', 68 => 'misie-srot.json', 70 => 'misie-strojarne.json', 85 => 'misie-vkostolany.json', 83 => 'misie-piestany.json', 65 => 'misie-prekladisko.json', 88 => 'misie-automobilka.json', 69 => 'misie-sklad-pb.json', 89 => 'misie-sladovna.json', 74 => 'misie-depa-trencin.json', 77 => 'misie-zlatovce-silo.json', 75 => 'misie-lieh.json', 76 => 'misie-hnojiva.json', 71 => 'misie-puchov.json', 87 => 'misie-tsk.json', 96 => 'misie-devinska.json', 62 => 'misie-turany.json', 64 => 'misie-sucany.json', 92 => 'misie-trafo.json', 63 => 'misie-varin.json', 61 => 'misie-opravovne.json', 93 => 'misie-pezinok.json', 80 => 'misie-trnava.json', 84 => 'misie-trnava-stroje.json', 86 => 'misie-trnava-sklo.json', 90 => 'misie-raca.json', 94 => 'misie-dynamitka.json', 95 => 'misie-teplaren-nm.json', 81 => 'misie-leopoldov.json', 82 => 'misie-vaznica.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
@@ -67,6 +67,62 @@ add_action( 'init', function () {
 	}
 	update_option( 'mytn_misie_moje', $o, false );
 } );
+
+/** Misie sú už uložené v nastavení, zmena v data/ sa do nich sama nedostane. Raz opraví rýchlosti na úzkych koľajach; text, ktorý správca prepísal, ostane. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_rychlost' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_rychlost', 1 );
+	$o = mytn_misie_moje();
+	if ( isset( $o['hlavne']['hkor1']['t'] ) ) {
+		$o['hlavne']['hkor1']['t'] = str_replace( 'Najviac 30 km/h.', 'Najviac 50 km/h, v oblúkoch menej.', $o['hlavne']['hkor1']['t'] );
+	}
+	if ( isset( $o['bocne']['xkar22'] ) && 10 === (int) ( $o['bocne']['xkar22']['lim'] ?? 0 ) ) {
+		$o['bocne']['xkar22'] = array_replace( $o['bocne']['xkar22'], array( 'lim' => 20 ), array_map( fn( $t ) => str_replace( 'najviac 10 km/h', 'najviac 20 km/h', $t ), array_filter( array_intersect_key( $o['bocne']['xkar22'], array( 't' => 1, 'u' => 1 ) ), 'is_string' ) ) );
+	}
+	update_option( 'mytn_misie_moje', $o, false );
+}, 12 ); // až po načítaní sád
+
+/** Kratšie trasy misií (majiteľ 31. 12. 2026): $n = data/kratke-misie.json, id => pole => [ staré, nové ]. Mení len to, čo správca neupravil. */
+function mytn_misie_skrat( $o, $n ) {
+	$zmen = function ( $m, $p ) {
+		foreach ( $p as $k => list( $stare, $nove ) ) {
+			if ( ( $m[ $k ] ?? '' ) === $stare ) {
+				$m[ $k ] = $nove;
+			}
+		}
+		return $m;
+	};
+	foreach ( array( 'hlavne', 'bocne' ) as $g ) {
+		foreach ( array_intersect_key( $n['polia'], (array) ( $o[ $g ] ?? array() ) ) as $id => $p ) {
+			$o[ $g ][ $id ] = $zmen( $o[ $g ][ $id ], $p );
+		}
+	}
+	foreach ( array_intersect_key( $n['var'], (array) ( $o['hlavne'] ?? array() ) ) as $id => $v ) {
+		foreach ( (array) ( $o['hlavne'][ $id ]['var'] ?? array() ) as $i => $m ) {
+			$o['hlavne'][ $id ]['var'][ $i ] = $zmen( $m, $v[ $m['n'] ?? '' ] ?? array() );
+		}
+	}
+	return $o;
+}
+
+add_action( 'init', function () {
+	$hotove = (array) get_option( 'mytn_misie_kratke', array() );
+	$sady   = array_diff( array( 'hkarci1', 'hkarci5', 'hkor1' ), $hotove ); // každá sada zvlášť, Korytnička sa načíta až po zapnutí
+	if ( ! $sady || ! get_option( 'mytn_karci_benzin' ) ) {
+		return;
+	}
+	$o    = mytn_misie_moje();
+	$sady = array_values( array_filter( $sady, fn( $id ) => isset( $o['hlavne'][ $id ] ) ) );
+	$n    = $sady ? json_decode( (string) file_get_contents( MYTN_DIR . 'data/kratke-misie.json' ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( ! is_array( $n ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_kratke', array_merge( array_values( $hotove ), $sady ) );
+	$moje = fn( $id ) => in_array( preg_match( '/^[hx]kor/', $id ) ? 'hkor1' : ( preg_match( '/^(hkarci[1-4]|xkar)/', $id ) ? 'hkarci1' : 'hkarci5' ), $sady, true );
+	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => array_filter( $n['polia'], $moje, ARRAY_FILTER_USE_KEY ), 'var' => array_filter( $n['var'], $moje, ARRAY_FILTER_USE_KEY ) ) ), false );
+}, 23 ); // až po prechode na benzín
 
 /** Udalosť s toaletou sa volala rovnako ako iná udalosť, „Čierny pasažier“; raz sa premenuje aj v uloženom nastavení. */
 add_action( 'init', function () {

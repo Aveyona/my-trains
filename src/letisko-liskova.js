@@ -20,7 +20,7 @@ export class LetiskoLiskova {
   /** h = rozhranie šoféra z main.js (src/sofer.js) a cas() = spoločný čas servera */
   constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.choc = new Choc(this); this.lon = REF[0] + zoStavby(STOJ)[0] / KX; this.lat = REF[1] + zoStavby(STOJ)[1] / KY; }
   /** miesta v súradniciach scény, až keď je načítaná sieť */
-  miesta() { const { net } = this.h; if (this.x !== undefined || !net.raw) return !!net.raw; const P = (q) => { const [E, N] = zoStavby(q); return [net.X((REF[0] + E / KX) * 1e7), net.Z((REF[1] + N / KY) * 1e7)]; }; this.x = net.X(REF[0] * 1e7); this.z = net.Z(REF[1] * 1e7); [this.sx, this.sz] = P(STOJ); [this.rx, this.rz] = P(RUKAV); return true; }
+  miesta() { const { net } = this.h; if (!net.raw) return false; if (this.raw === net.raw) return true; this.raw = net.raw; /* pri štarte v inej stanici sa posunie počiatok krajiny, miesta sa musia prepočítať */ this.zmaz(); this.nechane = null; this.blizko = 0; this.t = 0; const P = (q) => { const [E, N] = zoStavby(q); return [net.X((REF[0] + E / KX) * 1e7), net.Z((REF[1] + N / KY) * 1e7)]; }; this.x = net.X(REF[0] * 1e7); this.z = net.Z(REF[1] * 1e7); [this.sx, this.sz] = P(STOJ); [this.rx, this.rz] = P(RUKAV); return true; }
   /** vetrový rukáv na stožiari a dve tabule pri poľnej ceste cez dráhu */
   postav() {
     const { scene, net, land } = this.h, b = new Builder(); b.rod([0, 0, 0], [0, 6.2, 0], 0.06, 0xe8e8e4, 8); b.rod([0, 6.1, 0], [0.5, 6.1, 0], 0.025, 0x8a8f94); b.rod([0, 0, 0], [0, 0.25, 0], 0.25, 0xb9b6ad, 10); const m = new THREE.MeshLambertMaterial({ vertexColors: true }), G = new THREE.Group(); G.add(new THREE.Mesh(b.build(), m)); G.position.set(this.rx, land.y(this.rx, this.rz) + 4.4, this.rz); scene.add(G); // stojí na hrebeni haly
@@ -37,8 +37,8 @@ export class LetiskoLiskova {
     if (this.choc.pesi(p)) { this.pan = 1; return; }
     const { volby, S, touch, klaves } = this.h, D = Math.hypot(p.x - this.sx, p.z - this.sz), tu = S.run && p.on && !p.vo && !p.auto && this.blizko && D < 260 && !this.h.zamknute(); if (!tu) { if (this.pan) { this.pan = 0; volby.ukaz('rogalo', null); } return; } this.pan = 1; const pri = D < 3.4, V = this.misie.vysledok(); if (V) return volby.ukaz('rogalo', V);
     const spat = S.cest ? [{ t: 'Späť na nástupište', f: () => p.naPeron() }] : [];
-    if (!this.moj()) return volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: this.h.uid && !this.misie.D ? 'Overujem, či je letisko tvoje…' : 'Lietať na rogale môže len majiteľ letiska. Letisko si kúpiš v Mojom biznise, na mape klikni na Letisko Lisková.', volby: spat });
-    const naChoc = { t: 'Na Predný Choč', f: () => this.choc.letiet() };
+    const naChoc = { t: 'Na Predný Choč k rogalistom', f: () => this.choc.letiet() };
+    if (!this.moj()) return volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: this.h.uid && !this.misie.D ? 'Overujem, či je letisko tvoje…' : 'Lietať na rogale môže len majiteľ letiska. Letisko si kúpiš v Mojom biznise, na mape klikni na Letisko Lisková.', volby: [naChoc, ...spat] });
     volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: `<b>Teraz:</b> ${pri ? `Sadni si do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a leť.${this.misie.veta()}` : `Choď k motorovému rogalu na tráve za budovou, je ${km(Math.max(10, D))} od teba.`}`, volby: [...(pri ? [{ t: 'Letieť', main: 1, f: () => this.sadni() }, ...this.misie.tlacidla()] : [{ t: 'Prejsť k rogalu', f: () => this.naLetisko() }]), naChoc, ...spat] });
   }
   /** m = misia zo src/rogalo-misie.js */
@@ -47,7 +47,7 @@ export class LetiskoLiskova {
   }
   koniec(nechaj = null) { const J = this.J, p = this.h.peso(); if (!J) return; this.J = p.auto = null; J.uprac(); p.way = null; this.nechane = nechaj; this.h.zmena(); const on = this.h.online(); if (on) on.skor(); }
   /** z karty v Mojom biznise alebo zo stanice: rozbehnutú jazdu to nesmie prerušiť */
-  async letiet(kam = () => this.naLetisko(), t = 'Ideš na letisko Lisková…') { const { S, toast, esc } = this.h, p = this.h.peso(); if (this.J) return; if (S.run && !(S.cest && p.on && !p.vo && !p.auto)) return toast('Najprv dokonči jazdu alebo vystúp z vlaku, potom môžeš ísť na letisko.', 'bad'); toast(t); this.misie.tN = 0; /* možno ho práve kúpil */ try { await kam(); } catch (e) { toast(esc(e.message || 'Skús to znova.'), 'bad'); } }
+  async letiet(kam = () => this.naLetisko(), t = 'Ideš na letisko Lisková…') { const { S, toast, esc } = this.h, p = this.h.peso(); if (this.J) return; if (S.run && !((S.cest || (this.h.volny && this.h.volny())) && p.on && !p.vo && !p.auto)) return toast('Najprv dokonči jazdu alebo vystúp z vlaku, potom môžeš ísť na letisko.', 'bad'); toast(t); this.misie.tN = 0; /* možno ho práve kúpil */ try { await kam(); } catch (e) { toast(esc(e.message || 'Skús to znova.'), 'bad'); } }
   /** tlačidlo do panela cestujúceho v stanici Lisková zastávka */
   tlacidlo() { const p = this.h.peso(); if (this.J || !this.moj() || !this.miesta() || !p.on || p.vo || p.auto) return null; const s = (this.sta ||= this.h.net.stations.find((q) => q.name === 'Lisková zastávka')); return s && Math.hypot(s.x - p.x, s.z - p.z) < 300 ? { t: 'Na letisko k rogalu', f: () => this.letiet() } : null; }
   /** hráč sa ocitne pešo pri rogale na letisku */

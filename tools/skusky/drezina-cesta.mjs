@@ -1,6 +1,7 @@
 // Dá sa nočná misia vo Vrútkach prejsť sám a bez jediného zazretia? Hľadá cestu krokom od začiatku ku kľúču a od kľúča k drezine medzi skutočnými trasami strážnikov.
 // node tools/skusky/drezina-cesta.mjs [pokusov]   (bez prehliadača, asi minúta; steny budov sú obdĺžniky namerané v hre, overuje ich drezina-hra.mjs)
 import { Straznici, OBT_HLIADKY } from '../../src/straznici.js';
+import { PlanPosun, POSUNOVAC } from '../../src/drezina-plan.js';
 import { ZAC, KLUCE, TRASY, KRYTY, SMER } from '../../src/drezina-miesta.js';
 export const STENY = [[-25.5, 0, 0.3, 11.2], [0, 10, 0.3, 5.8], [1, 128.3, -5.2, 0.5], [10, 129.3, 0, 12.2], [31, 43.6, 12, 15.3], [45.5, 61, 12, 15.9], [62.8, 71.4, 12, 16.8], [71.6, 96.2, 12, 17.2], [97.4, 107.5, 12, 16.6], [133.8, 179.7, 12.3, 22.7], [149, 153.6, 22, 24.2], [168, 171.5, 22, 24.2], [-83.5, -64, 23, 36], [197.4, 215, 13, 22]];
 const X0 = -125, X1 = 205, Z0 = -26, Z1 = 40, NX = X1 - X0 + 1, NZ = Z1 - Z0 + 1, KROK = 0.6, CHOD = 1.75, MAX = 420, N = +process.argv[2] || 4; // chôdza hráča m/s
@@ -9,10 +10,11 @@ const volne = new Uint8Array(NX * NZ), KDE = (x, z) => (Math.round(z) - Z0) * NX
 const ZAKR = new Map(), zak = (sx, sz, x, z) => { const k = `${Math.round(sx)},${Math.round(sz)},${x},${z}`; let v = ZAKR.get(k); if (v === undefined) ZAKR.set(k, (v = zakr(sx, sz, x, z))); return v; };
 /** kam všade sa dá dostať bez toho, aby hráča niekto videl alebo počul; vráti čas príchodu do cieľa, alebo null */
 export function cesta(S, od, kam, max = MAX) {
-  let M = new Uint8Array(NX * NZ); M[KDE(...od)] = 1; const c = KDE(...kam), sus = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], O = S.k;
+  let M = new Uint8Array(NX * NZ); M[KDE(...od)] = 1; const c = KDE(...kam), sus = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], O = S.k, PL = new PlanPosun(41.7), t0 = S.posun ??= Math.random() * PL.per;
   for (let t = 0; t < max; t += KROK) {
     for (let i = 0; i < 4; i++) S.krok(KROK / 4, []); const D = new Uint8Array(NX * NZ); for (let k = 0; k < M.length; k++) if (M[k]) for (const [a, b] of sus) { const x = k % NX + a, z = (k / NX | 0) + b; if (x < 0 || z < 0 || x >= NX || z >= NZ) continue; const n = z * NX + x; if (volne[n]) D[n] = 1; }
-    for (const s of S.L) { const R = Math.ceil(O.vidi); for (let z = Math.max(Z0, Math.round(s.z) - R); z <= Math.min(Z1, s.z + R); z++) for (let x = Math.max(X0, Math.round(s.x) - R); x <= Math.min(X1, s.x + R); x++) { const n = KDE(x, z); if (!D[n]) continue; const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); if (d < O.chod + 0.6) { D[n] = 0; continue; } if (d > O.vidi) continue; let u = Math.atan2(-dx, -dz) - s.a; while (u > Math.PI) u -= 6.283185; while (u < -Math.PI) u += 6.283185; if (Math.abs(u) < O.uhol + 0.05 && !zak(s.x, s.z, x, z)) D[n] = 0; } }
+    const c0 = PL.clovek(t0 + t), LUD = [...S.L.map((s) => [s, O]), [{ x: c0.x, z: c0.z, a: Math.atan2(-c0.dir[0], -c0.dir[1]) }, { ...POSUNOVAC, chod: 0 }]]; /* aj posunovač s lampášom */
+    for (const [s, O] of LUD) { const R = Math.ceil(O.vidi); for (let z = Math.max(Z0, Math.round(s.z) - R); z <= Math.min(Z1, s.z + R); z++) for (let x = Math.max(X0, Math.round(s.x) - R); x <= Math.min(X1, s.x + R); x++) { const n = KDE(x, z); if (!D[n]) continue; const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); if (d < O.chod + 0.6) { D[n] = 0; continue; } if (d > O.vidi) continue; let u = Math.atan2(-dx, -dz) - s.a; while (u > Math.PI) u -= 6.283185; while (u < -Math.PI) u += 6.283185; if (Math.abs(u) < O.uhol + 0.05 && !zak(s.x, s.z, x, z)) D[n] = 0; } }
     M = D; if (M[c]) return Math.round(t); if (!M.includes(1)) return null;
   } return null;
 }

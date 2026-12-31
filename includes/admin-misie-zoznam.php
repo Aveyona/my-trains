@@ -18,7 +18,7 @@ function mytn_mz_mapa( $st ) {
 
 /** Podmienka skupiny zo spoločného zoznamu slovami. */
 function mytn_mz_kto( $kto ) {
-	return array( 'ja' => 'Hráč musí mať podiel v tejto stanici', 'niekto' => 'Podiel v stanici musí mať aspoň jeden hráč' )[ $kto ] ?? '';
+	return array( 'ja' => 'Hráč musí mať podiel v tejto stanici', 'dvojica' => 'Hráč alebo druhý z dvojice musí mať podiel v tejto stanici' )[ $kto ] ?? '';
 }
 
 const MYTN_MZ_TYP = array( 'zakladna' => 'Základné misie', 'specialna' => 'Špeciálne misie' );

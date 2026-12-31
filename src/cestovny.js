@@ -22,9 +22,9 @@ const RYCH = { Os: [60, 0.7], R: [80, 2], Pn: [52, 0], Lv: [70, 0], Sl: [42, 0] 
 
 /** zostaví poriadok: body so skutočným časom (ms) */
 /** km/h, s ktorými ráta poriadok na úzkych koľajach: 760 mm lesná železnica, 1000 mm Tatry */
-const UZKE = { 600: 8, 760: 13, 1000: 32 };
-/** Korytnička (760 mm): smie sa 20 až 30 km/h, preto rýchlejšie ako lesná železnica. Stanice idú v zozname zdola nahor: hore 18, dolu 22 km/h. */
-const KORYT = (p) => (p[p.length - 1].k > p[0].k ? 18 : 22);
+const UZKE = { 600: 8, 760: 23, 1000: 32 };
+/** Korytnička (760 mm): smie sa 20 až 50 km/h (tools/uzke-rychlosti.mjs), preto rýchlejšie ako lesná železnica. Stanice idú v zozname zdola nahor: hore 27, dolu 30 km/h. */
+const KORYT = (p) => (p[p.length - 1].k > p[0].k ? 27 : 30);
 /** Pomalý rušeň: priemer v km/h je najviac 75 % jeho najvyššej rýchlosti, do 60 km/h 65 % (stratu v staniciach nemá ako dohnať). Rušne od 100 km/h majú časy bez zmeny. Rovnako ráta server (mytn_priemer v includes/misie.php). */
 export const priemer = (v, vmax) => (vmax > 0 && vmax < 100 ? Math.min(v, vmax * (vmax > 60 ? 0.75 : 0.65)) : v);
 /** Najkratší čas jazdy (ms) medzi zastávkami podľa skutočného grafikonu, 'z-do'. Na pomalých tratiach je dlhší, ako vyjde z priemernej rýchlosti. Platí len medzi zastávkami, kde stojí aj tento vlak. */
