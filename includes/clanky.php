@@ -23,6 +23,12 @@ function mytn_clanky() {
 			array( 'Ľahké debny: koniec vojny, v papieroch ťažké stroje, v debnách len šrot. Jazdi tak, aby inšpektor v kabíne nič nezbadal.', 'Strategická surovina: jún 1988, vezieš plný vlak toaletného papiera a výpravcovia sa vypytujú.', 'Tisíc ton do rána: mrzne a teplárni dochádza uhlie. Vozne zatlačíš pod prístrešok podľa hlásení. Vo dvojici ich hlási druhý hráč, sám ich počuješ zo skládky.' ),
 			'Papiereň stojí v Žiline od roku 1906 a toaletný papier vyrába od roku 1983. O zachránených strojoch sa v Žiline rozpráva, priebeh jázd, rozhovory a inšpektora sme si vymysleli.',
 		), 'k' => 'V Mojom biznise kúp papiereň alebo tepláreň, potom na Mape klikni na stanicu Žilina alebo Čadca a vyber misiu.' ),
+		array( 's' => 'predny-choc', 'v' => '1.0.8', 't' => 'Z Predného Choča bez motora', 'p' => 'Rozbehni sa dolu svahom, nájdi stúpavý prúd a pristaň až na letisku Lisková.', 'i' => array( 'predny-choc', 'Závesné rogalo nad Liptovom.' ), 'o' => array(
+			'Na Prednom Choči nad Liskovou je v lese čistina, z ktorej v skutočnosti štartujú rogalá a paraglajdy. V hre je na tom istom mieste, s výhľadom na Ružomberok a trate pod ním. V lete a za sucha tam stretneš rogalistov s trénerom klubu a troch paraglajdistov. Občas niekto z nich odštartuje a pristane na lúke letiska.',
+			'Kto má letisko Lisková, môže štartovať tiež a za let neplatí. Rogalo nemá motor, preto pomaly klesá. Výšku získaš len v stúpavom prúde, ktorému sa hovorí stupák:',
+			array( 'najsilnejší je v lete cez deň, nad poľami a skalami, nad lesom je slabší', 'v zime, v daždi a v noci nie je žiadny a let je len krátky zlet do doliny', 'spoznáš ho podľa krúžiacich vtákov a bielych kôp na oblohe', 'variometer ukazuje, ako rýchlo stúpaš, a pri stúpaní pípa' ),
+			'Keď priletíš príliš nízko nad les alebo na koľaje, nič sa ti nestane a začneš znova na štarte.',
+		), 'k' => 'V Mojom biznise otvor Letisko Lisková a vyber Na Predný Choč s rogalom bez motora. Rozbeh je W, zatáčaš A a D, spomalíš S. Na mobile na to slúži kruh vľavo dole.' ),
 		array( 's' => 'dopravny-urad-a-policia', 'v' => '1.0.7', 't' => 'Staň sa policajtom na trati', 'p' => 'Kto vlastní Dopravný úrad v Bratislave, kontroluje vlaky, vyšetruje nehody a jazdí policajným autom.', 'i' => array( 'policia', 'Policajné auto pri priecestí v Senci.' ), 'o' => array(
 			'Areál Dopravného úradu kúpiš v Mojom biznise za 2 500 000 €. Sám nezarába, zarábaš prácou policajta. Mať ho môže viac hráčov a pri predaji sa vráti 80 % ceny.',
 			'Policajt cestuje všetkými vlakmi zadarmo a môže:',
