@@ -1,0 +1,13 @@
+{
+  "historia": [
+    ["2007", "Vznikla dnešná firma na výrobu krmív, hlavne pre hydinu."],
+    ["2009", "Medzi jej činnosti pribudlo prevádzkovanie dráhy."],
+    ["2019", "Vlečka k silu bola v zozname vlečiek. Na leteckej snímke z toho roku je koľaj zarastená."]
+  ],
+  "vlak": "Vlečka odbočuje zo stanice a výhybky na nej sa prestavujú ručne. Kedy silo postavili, sa nám nepodarilo zistiť.",
+  "zdroje": [
+    ["FOAF, zápis firmy", "https://www.foaf.sk/36758477"],
+    ["Vlaky.net, fotografie vlečky", "https://www.vlaky.net/galerie/727"],
+    ["ŽSR, zoznam vlečiek z roku 2019"]
+  ]
+}
