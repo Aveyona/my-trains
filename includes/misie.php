@@ -463,7 +463,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
 		return mytn_autozam_rest( $uid, $in, $now );
 	}
-	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi' ), true ) ) {
+	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi', 'taximiesta' ), true ) ) {
 		return mytn_auto_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_vezie_rest' ) && in_array( $a, array( 'vezpozvi', 'vezodp', 'vezrec' ), true ) ) {
