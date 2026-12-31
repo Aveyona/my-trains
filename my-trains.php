@@ -72,6 +72,7 @@ require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
 require_once MYTN_DIR . 'includes/misie-dna.php'; // misie dňa podľa podujatí a správ
 require_once MYTN_DIR . 'includes/pocasie.php';
+require_once MYTN_DIR . 'includes/vietor.php'; // vietor po výškach pre lietanie, SHMÚ
 require_once MYTN_DIR . 'includes/lietadla.php';
 require_once MYTN_DIR . 'includes/grafikony.php';
 require_once MYTN_DIR . 'includes/havarie.php';

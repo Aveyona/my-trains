@@ -1,24 +1,32 @@
-# Vietor a prúdenie vzduchu nad Slovenskom (rozpracované, pozastavené 1. 1. 2027 v noci)
+# Vietor a prúdenie vzduchu nad Slovenskom
 
-V hre zatiaľ nie je nič zapojené. Prácu pozastavil majiteľ, prednosť má Choč.
+Podklady pre lietanie v My Trains a pre My Planes. **Do letu ešte nie sú zapojené**, let v `src/lietanie.js` má zatiaľ vlastný pevný južný vietor.
 
-## Hotové
-- `teren.py`: z výšok (Mapterhorn, ako terén v hre) vypočíta vplyv kopcov na vietor, 13 s. Výstup `assets/vietor/`: celé Slovensko po 300 m (117 dlaždíc, 7,0 MB), okolie Choča 19,2–19,6 / 49,05–49,25 po 60 m (16 dlaždíc, 0,9 MB). Päť hladín 50 až 2 500 m nad zemou, platí pre každý smer a silu vetra.
-- `src/vzduch.js`: `vzduch(lon, lat, nadZemou, zemNadMorom)` vráti `{ v, s, h, t }` = vietor na východ, na sever, zvislý prúd (m/s) a turbulencia 0 až 1. Termiku nerieši.
-- `skuska.mjs`: prvé spustenie malo jednu chybu zo šiestich overení: stúpanie nad štartoviskom vyšlo 0,51 m/s, čakalo sa viac než 1. Skúška však mala zlú polohu štartoviska (19,3445 / 49,1366). Poloha je opravená na 19,32953 / 49,11789 podľa `src/choc-udaje.js`, po oprave skúška NEBOLA spustená.
+## Čo je hotové
+- `src/vzduch.js`, bez väzby na vlaky a Three.js:
+  - `Vzduch`: `vzduch(lon, lat, nadZemou, zemNadMorom)` vráti `{ v, s, h, t }` = vietor na východ, na sever, zvislý prúd (m/s), turbulencia 0 až 1. Termika nie je zahrnutá, pripočíta sa zo `stupaky.js`.
+  - `Predpoved`: načíta skutočný vietor zo servera, `profil(lon, lat)` sa vloží do `Vzduch.profil`. Bez predpovede stačí `juzny(8)`.
+  - Pozor na smer: v `lietanie.js` je druhá zložka vetra na JUH, tu na SEVER, treba otočiť znamienko.
+- `includes/vietor.php`, adresa `/wp-json/my-trains/v1/vietor`: raz za hodinu stiahne predpoveď SHMÚ pre celé Slovensko (dva súbory, spolu asi 320 kB), všetci hráči dostanú tú istú odpoveď (asi 20 kB po zbalení). Vietor 10 m nad zemou a na hladinách asi 650, 1 350 a 2 900 m n. m., k tomu CAPE pre termiku.
+- `teren.py`: vplyv kopcov na vietor, výstup `assets/vietor/` (celé Slovensko po 300 m 7,0 MB, okolie Choča po 60 m 0,9 MB, hráč sťahuje len okolie) a `data/vietor-zem.json`.
+- `porovnanie.py`: porovnanie s veternou mapou, `skuska.mjs` a `skuska-server.php`: skúšky bez prehliadača a WordPressu.
 
-## Neoverené
-- Prúdenie je zjednodušené (lineárna teória), závetrie, trenie pri zemi a orezania sú odhad. S meraniami ani s veternou mapou neporovnané.
-- Údaje o vetre zatiaľ nie sú stiahnuté žiadne.
+## Čo je overené (1. 1. 2027)
+- Čítanie súboru SHMÚ v PHP dáva pri vetre, teplote a výškach hladín rovnaké čísla ako knižnica ecCodes (27 polí, rozdiel 0).
+- Pomer vetra na hrebeňoch a v dolinách sedí v priemere s veternou mapou: 50 m nad zemou má hrebeň (terén +0,15 až +0,30) na mape 1,32, vo výpočte 1,25, dolina (−0,30 až −0,15) 0,67 a 0,73. V jednotlivých bodoch je zhoda stredná (korelácia 0,58). Vzorec bol podľa tej istej mapy doladený, nie je to nezávislá skúška.
+- Pri južnom vetre 8 m/s stúpa vzduch nad štartoviskom na Prednom Choči 2,2 m/s (100 m nad zemou).
 
-## Zdroje vetra (podľa ich stránok a vyhľadávania, nič z nich ešte nestiahnuté)
-- Open-Meteo, hra ho už používa (`includes/pocasie.php`, iba vietor v 10 m, mriežka asi 15 × 11 km, 30 min): CC BY 4.0, zadarmo na nekomerčné použitie bez reklám a predplatného, menej než 10 000 volaní denne, 5 000 za hodinu, 600 za minútu. Viac než 10 veličín sa ráta ako viac volaní. Má vietor v 10, 80, 120, 180 m a na tlakových hladinách aj s ich výškou nad morom. ICON-D2 2,1 km uvádza Nemecko, Švajčiarsko a Rakúsko, či pokrýva celé Slovensko, treba overiť. ČHMÚ ALADIN 2,3 km pre strednú Európu má 17 tlakových hladín, pokrytie Slovenska treba overiť.
-- Global Wind Atlas (veterná mapa, 250 m, výšky 10 až 200 m): verzia 3 je CC BY 4.0, treba uviesť zdroj. Podmienky verzie 4 neoverené.
-- SHMÚ opendata.shmu.sk: ALADIN 4,5 km a minútové merania staníc. Presnú licenciu treba nájsť na portáli.
-- DWD opendata.dwd.de: ICON-D2 v GRIB2, licencia neoverená.
+## Neoverené a odhad
+- Zvislé prúdy nie sú porovnané so žiadnym meraním. Odtrhnutie prúdu a víry v závetrí, trenie pri zemi a turbulencia sú odhad. Vlnové prúdenie za horami, inverzie a miestne vetry v dolinách výpočet nemá.
+- Či sa hosting dostane na opendata.shmu.sk, sa ukáže až po vydaní. Keď nie, adresa vráti 503.
+- Vzhľad v hre, telefón a FPS (jedno čítanie trvá v Node asi 8 µs).
 
-## Kde pokračovať
-1. Spustiť `node tools/vietor/skuska.mjs` s opravenou polohou.
-2. Majiteľ povolil v prostredí api.open-meteo.com, globalwindatlas.info, opendata.dwd.de a opendata.shmu.sk: stiahnuť veternú mapu a jednu predpoveď po výškach, overiť pokrytie a licencie.
-3. Porovnať výpočet s veternou mapou a doladiť odhady.
-4. Napísať `includes/vietor.php` (predpoveď po výškach, uložená na serveri, vlastný denný strop, spolu s počasím pod 10 000) a načítanie dlaždíc zapojiť do letu.
+## Zdroje a licencie
+- **SHMÚ** (vybraný): ALADIN 4,5 km, hodinové kroky, beh každých 6 hodín, bez registrácie, CC BY 4.0 podľa README.txt na opendata.shmu.sk. Limit požiadaviek tam uvedený nie je. Pri použití v hre treba uviesť zdroj aj v Zdrojoch údajov v menu. Má aj minútové merania z 94 staníc (vietor, teplota, zrážky), každých 5 minút.
+- **Global Wind Atlas 4** (dlhodobý priemer, 250 m): použitý len na porovnanie. Verzia 3 je CC BY 4.0, podmienky verzie 4 sa nepodarilo overiť, preto mapa nie je v hre ani v gite.
+- **Open-Meteo** (hra ho má na počasie): zadarmo len nekomerčne, menej než 10 000 volaní denne na adresu. Vietor po výškach sme z neho nevyskúšali, z cloudu hlásil vyčerpaný denný limit.
+- **DWD**: pôvodný priečinok s ICON-D2 už na serveri nie je, ďalej sme nehľadali.
+
+## Ďalej
+1. Zapojiť do letu (`src/lietanie.js`, `choc.js`): `Predpoved` a `Vzduch`, prípadne pevný južný vietor ostane na Choči a skutočný bude inde.
+2. Uviesť SHMÚ v Zdrojoch údajov v menu.

@@ -1,6 +1,6 @@
 // Vzduch nad Slovenskom: vietor v každej výške a prúdenie cez kopce. Samostatný modul bez väzby na vlaky a na Three.js, aby sa dal prevziať do My Planes.
 // Vplyv terénu je vopred vypočítaný (tools/vietor/teren.py, assets/vietor), je lineárny vo vetre, preto platí pre každý smer aj silu. Predpoveď po výškach dáva includes/vietor.php.
-// Použitie: const V = new Vzduch({ url: '…/assets/vietor/' }); V.profil = juzny(8) alebo profilZ(odpoveď servera); await V.nacitaj(lon, lat); V.vzduch(lon, lat, nadZemou, zemNadMorom) → { v, s, h, t }.
+// Použitie: const V = new Vzduch({ url: '…/assets/vietor/' }); V.profil = juzny(8) alebo predpoved.profil(lon, lat); await V.nacitaj(lon, lat); V.vzduch(lon, lat, nadZemou, zemNadMorom) → { v, s, h, t }.
 // Termiku nerieši, tá sa k h len pripočíta (stupaky.js).
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), DRSNOST = 0.3, VOLNY = 300;
 /** vietor zo smeru (stupne, odkiaľ fúka) a rýchlosti na zložky { v: na východ, s: na sever } */
@@ -8,8 +8,6 @@ export const zlozky = (smer, r) => ({ v: -r * Math.sin(smer * Math.PI / 180), s:
 /** pevný vietor zo zadaného smeru, s výškou mierne silnie; r = m/s vo voľnom vzduchu 1 000 m n. m. */
 export const staly = (smer, r) => [[0, 0.7], [1000, 1], [2000, 1.25], [4000, 1.6]].map(([m, k]) => ({ m, ...zlozky(smer, r * k) }));
 export const juzny = (r = 8) => staly(180, r);
-/** odpoveď servera [[m n. m., smer, m/s], …] na profil */
-export const profilZ = (d) => d.map(([m, smer, r]) => ({ m, ...zlozky(smer, r) })).sort((a, b) => a.m - b.m);
 /** vietor voľného vzduchu vo výške m nad morom */
 export function vProfile(P, m) {
   if (!P || !P.length) return { v: 0, s: 0 }; if (m <= P[0].m) return P[0]; const n = P.length - 1; if (m >= P[n].m) return P[n];
@@ -17,6 +15,26 @@ export function vProfile(P, m) {
 }
 /** pri zemi vietor brzdí trenie, od 300 m nad zemou je voľný */
 export const trenie = (z) => Math.min(1, Math.log(1 + Math.max(0, z) / DRSNOST) / Math.log(1 + VOLNY / DRSNOST));
+
+/** zmena rýchlosti od terénu, doladená podľa veternej mapy Global Wind Atlas (tools/vietor/porovnanie.py): hrebeň zrýchli najviac o 40 %, dolina spomalí najviac o 35 % */
+export const zmena = (q) => q > 0 ? 0.4 * Math.tanh(q * 1.5 / 0.4) : 0.35 * Math.tanh(q * 2 / 0.35);
+
+/** Predpoveď vetra po výškach z includes/vietor.php (SHMÚ, ALADIN). await nacitaj() raz za 15 minút, profil(lon, lat, ms) dá profil pre Vzduch, null = nie je. */
+export class Predpoved {
+  constructor({ url, fetch: f }) { this.url = url; this.f = f || ((u) => fetch(u)); this.d = null; }
+  async nacitaj() { const r = await this.f(this.url); if (!r.ok) return false; const d = await r.json(); if (!d.hodiny?.length) return false; this.d = d; return true; }
+  /** hodnota poľa k v čase, plynulo medzi bodmi mriežky a hodinami */
+  daj(k, lon, lat, ms) {
+    const { mriezka: [x0, y0, dx, dy, W, H], hodiny: C } = this.d, X = med((lon - x0) / dx, 0, W - 1.001), Y = med((lat - y0) / dy, 0, H - 1.001), i = Math.floor(X), j = Math.floor(Y), a = X - i, b = Y - j, q = j * W + i;
+    const v = (k === 'zem' ? [this.d] : C).map((c) => (c[k][q] * (1 - a) + c[k][q + 1] * a) * (1 - b) + (c[k][q + W] * (1 - a) + c[k][q + W + 1] * a) * b); return v.length < 2 ? v[0] : v[0] + (v[1] - v[0]) * med((ms / 1000 - C[0].cas) / (C[1].cas - C[0].cas), 0, 1);
+  }
+  /** Spodok profilu je vietor modelu 10 m nad jeho hladkou zemou, prepočítaný tak, aby po trení vyšiel rovnaký. Vrchol, ktorý z hladkej zeme vyčnieva, má preto vietor z voľného vzduchu. */
+  profil(lon, lat, ms = Date.now()) {
+    if (!this.d) return null; const g = (k) => this.daj(k, lon, lat, ms), k = 10 * trenie(10), P = [{ m: g('zem') + 10, v: g('u0') / k, s: g('v0') / k }]; for (const l of [1, 2, 3]) { const m = g('z' + l); if (m > P[P.length - 1].m + 100) P.push({ m, v: g('u' + l) / 10, s: g('v' + l) / 10 }); } return P;
+  }
+  /** energia pre búrky a silnú termiku v J/kg */
+  cape(lon, lat, ms = Date.now()) { return this.d ? this.daj('cape', lon, lat, ms) : 0; }
+}
 
 export class Vzduch {
   constructor({ url, fetch: f }) { this.url = url; this.f = f || ((u) => fetch(u)); this.D = new Map(); this.profil = null; this.meta = null; }
@@ -53,7 +71,7 @@ export class Vzduch {
   /** vzduch v bode: v = m/s na východ, s = m/s na sever, h = m/s hore, t = turbulencia 0 až 1 (závetrie). nad = m nad zemou, zem = výška zeme nad morom */
   vzduch(lon, lat, nad, zem) {
     const z = Math.max(0, nad), P = vProfile(this.profil, zem + z), k = trenie(z), U = P.v, S = P.s, T = this.teren(lon, lat, z); if (!T) return { v: U * k, s: S * k, h: 0, t: 0 };
-    const [hx, hy, a, b, c] = T, du = U * a + S * b, ds = U * b + S * c, r = Math.hypot(U, S), zm = med(r ? (U * du + S * ds) / (r * r) : 0, -0.7, 0.9), g = r ? (U * ds - S * du) / (r * r) : 0; // zmena pozdĺž a naprieč vetra
+    const [hx, hy, a, b, c] = T, du = U * a + S * b, ds = U * b + S * c, r = Math.hypot(U, S), zm = zmena(r ? (U * du + S * ds) / (r * r) : 0), g = r ? (U * ds - S * du) / (r * r) : 0; // zmena pozdĺž a naprieč vetra
     let h = (U * hx + S * hy) * Math.min(1, 0.55 + 0.45 * k + Math.max(0, zm) * 0.3), t = 0; if (h < 0) { const sklon = r ? -h / r : 0; t = med((sklon - 0.12) / 0.3, 0, 1) * med(r / 10, 0, 1); h *= 1 - 0.35 * med((sklon - 0.12) / 0.3, 0, 1); } // za strmým hrebeňom sa prúd odtrhne: menší pokles, viac vírov
     return { v: (U * (1 + zm) - S * med(g, -0.5, 0.5)) * k, s: (S * (1 + zm) + U * med(g, -0.5, 0.5)) * k, h: h * Math.min(1, z / 5), t };
   }

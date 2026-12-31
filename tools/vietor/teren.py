@@ -41,7 +41,15 @@ def polia(h, dx, dy):
         E = F * np.exp(-k * z); f = lambda q: np.fft.irfft2(q, (H, W))
         yield z, r, [f(1j * kx * E), f(1j * ky * E), f(kx * kx / k * E), f(kx * ky / k * E), f(ky * ky / k * E)]
 
+def zem():
+    """hladká výška zeme (asi 9 km, ako ju vidí predpovedný model) v mriežke predpovede, data/vietor-zem.json; mriežka musí sedieť s includes/vietor.php"""
+    kx, ky = 80, 120; o = (16.8, 47.6, 22.8, 49.7); s = (o[0] - .3, o[1] - .3, o[2] + .3, o[3] + .3); h = vysky(s, 9, kx, ky); H, W = h.shape
+    fx = np.fft.rfftfreq(W, 111320 * .66 / kx)[None, :]; fy = np.fft.fftfreq(H, 111200 / ky)[:, None]; h = np.fft.irfft2(np.fft.rfft2(h) * np.exp(-2 * (np.pi * 4000) ** 2 * (fx ** 2 + fy ** 2)), (H, W))
+    v = [[int(round(float(h[round((s[3] - (o[1] + j * .1)) * ky), round((o[0] + i * .15 - s[0]) * kx)]))) for i in range(41)] for j in range(22)]
+    json.dump(v, open(KOREN + '/data/vietor-zem.json', 'w'), separators=(',', ':')); print('zem', min(map(min, v)), max(map(max, v)))
+
 def main():
+    zem()
     meta = {'zdroj': 'Výšky: Mapterhorn, https://mapterhorn.com/attribution', 'hladiny': [q[0] for q in HL], 'riedenie': [q[1] for q in HL], 'delMK': MK, 'delMD': MD, 'oblasti': {}}
     for m, (o, d, b, z) in OBL.items():
         kx, ky = b[0] / d[0], b[1] / d[1]; ok = OKRAJ[m]; ox, oy = round(ok * kx), round(ok * ky); s = (o[0] - ox / kx, o[1] - oy / ky, o[2] + ox / kx, o[3] + oy / ky)
