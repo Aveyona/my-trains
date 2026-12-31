@@ -1,5 +1,5 @@
 // Úzkorozchodný parný rušeň U 37.006 (760 mm) z trate Ružomberok – Korytnica kúpele, pôvodne rakúska rada U: tendrový, usporiadanie C1', valce vpredu.
-// Doložené: dĺžka 7,18 m, celkový rázvor 4,0 m, spriahnuté kolesá 800 mm, 24,3 t, 160 kW, 35 km/h, 12 bar, 3,2 m3 vody a 1,4 t uhlia (loco-info.com).
+// Doložené: dĺžka 7,18 m, celkový rázvor 4,0 m, spriahnuté kolesá 800 mm, 24,3 t, 160 kW, 35 km/h (v hre 45, aby misie neboli zdĺhavé), 12 bar, 3,2 m3 vody a 1,4 t uhlia (loco-info.com).
 // Tvar je podľa fotografií sesterského U 37.002 (Wikimedia Commons). Odhad: rozmery odčítané z fotografie, prístroje v búdke, brzdič na stlačený vzduch a druhé stanovisko na jazdu vzad.
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
@@ -85,7 +85,7 @@ function interier() {
   for (const [s, z] of [[1, SZ], [-1, 2 * OS - SZ]]) b.box(s * 0.84, 1.62, z, 0.36, 0.045, 0.32, DR).rod([s * 1.02, 1.36, z], [s * 0.76, 1.6, z], 0.012, CI, 8); // sklopné sedadlá
   root.add(new THREE.Mesh(b.build(), PMAT)); const KT = new THREE.Group(), kb = new Builder(); KT.scale.setScalar(MI); KT.position.set(0, DY, DZ); celoKotla(kb, 0); KT.add(new THREE.Mesh(kb.build(), PMAT)); const skla = zive(KT); root.add(KT);
   const cab = new THREE.Group(), p = new Builder(), prvky = [], gomb = {}, gm = [], PR = (id, q, r, pevny = 0) => prvky.push({ id, p: q, r, pevny }), PM = new THREE.Matrix4().makeRotationX(UH).setPosition(PX, PY, PZ), kde = (cx, cy, h = 0) => { V3.set((cx / CW - 0.5) * PW, (0.5 - cy / CVY) * PH, h).applyMatrix4(PM); return [V3.x, V3.y, V3.z]; };
-  const { panel, svit } = pultPara({ p, cab, gm, gomb, PR, PM, kde, UH, PW, PH, PX, PY, PZ, OS, skla, matK, hi: 50, vmax: 35, voda: 3.2 }); p.box(PX, PY - 0.17, PZ - 0.06, PW, 0.24, 0.1, 0x3b3c38); for (const s of [-1, 1]) p.box(PX + s * 0.22, (F + PY - 0.2) / 2, PZ - 0.06, 0.05, PY - 0.2 - F, 0.05, 0x3b3c38); // doska stojí na skrinke s nohami
+  const { panel, svit } = pultPara({ p, cab, gm, gomb, PR, PM, kde, UH, PW, PH, PX, PY, PZ, OS, skla, matK, hi: 50, vmax: 45, voda: 3.2 }); p.box(PX, PY - 0.17, PZ - 0.06, PW, 0.24, 0.1, 0x3b3c38); for (const s of [-1, 1]) p.box(PX + s * 0.22, (F + PY - 0.2) / 2, PZ - 0.06, 0.05, PY - 0.2 - F, 0.05, 0x3b3c38); // doska stojí na skrinke s nohami
   // prvky na kotle: napájanie, dvierka ohniska, regulátor pary
   const kol = (q, x, y, z, r, c) => { q.geo(new THREE.TorusGeometry(r, 0.008, 8, 22), c, new THREE.Matrix4().makeTranslation(x, y, z)); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; q.rod([x, y, z], [x + Math.cos(a) * r, y + Math.sin(a) * r, z], 0.005, c, 6); } };
   { const k = new Builder(), I = T3(0.46, 2.12, 2.55), O = T3(0, 1.95, 2.57); kol(k, ...I, 0.052, MB); k.rod([I[0], I[1], I[2] - 0.13], [I[0], I[1], I[2] + 0.01], 0.012, MB, 12); root.add(new THREE.Mesh(k.build(), matK)); PR('injektor', I, 0.065, 1); PR('ohen', O, 0.17, 1); }
@@ -121,5 +121,5 @@ const start = [
   { ...K.odch, nazov: 'Odbrzdi a pusti paru', popis: 'Skontroluj zelenú, odbrzdi (W) a regulátorom s červenou rukoväťou pridaj paru (W). Pridávaj pomaly, inak sa kolesá prešmyknú.' },
 ];
 /** odmena = nedá sa kúpiť ani požičať, lenKupa = v ponuke je len u toho, kto ho vlastní. Daruje ho kúpa kúpeľov (includes/korytnica.php), preto sa pri vypnutej Korytničke nikomu neukáže. */
-export const u37 = { id: 'u37', nazov: 'Rad U 37, parný rušeň Korytničky', cislo: 'U 37.006', popis: 'Úzkorozchodný parný rušeň, rozchod 760 mm, 160 kW, 35 km/h', cena: 60000, odmena: true, lenKupa: true, zisk: 'Kúpiť ani požičať sa nedá. Dostaneš ho zadarmo, keď kúpiš kúpele Korytnica.', tlak: 7, start,
-  spec: { para: { voda: 3.2, palivo: 1.4, oblak: 0.75 }, mass: 24300, power: 160000, force: 42900, vmax: 35, bv: 17, len: 7.18, bogie: BIE, wheel: R, floor: F, electric: false, ot: [300, 900], rozchod: 760, sirka: 1.1 }, farby: [], exterier, interier };
+export const u37 = { id: 'u37', nazov: 'Rad U 37, parný rušeň Korytničky', cislo: 'U 37.006', popis: 'Úzkorozchodný parný rušeň, rozchod 760 mm, 160 kW, v hre 45 km/h', cena: 60000, odmena: true, lenKupa: true, zisk: 'Kúpiť ani požičať sa nedá. Dostaneš ho zadarmo, keď kúpiš kúpele Korytnica.', tlak: 7, start,
+  spec: { para: { voda: 3.2, palivo: 1.4, oblak: 0.75 }, mass: 24300, power: 160000, force: 42900, vmax: 45, bv: 17, len: 7.18, bogie: BIE, wheel: R, floor: F, electric: false, ot: [300, 900], rozchod: 760, sirka: 1.1 }, farby: [], exterier, interier };

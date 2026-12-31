@@ -68,6 +68,22 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', $o, false );
 } );
 
+/** Misie sú už uložené v nastavení, zmena v data/ sa do nich sama nedostane. Raz opraví rýchlosti na úzkych koľajach; text, ktorý správca prepísal, ostane. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_rychlost' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_rychlost', 1 );
+	$o = mytn_misie_moje();
+	if ( isset( $o['hlavne']['hkor1']['t'] ) ) {
+		$o['hlavne']['hkor1']['t'] = str_replace( 'Najviac 30 km/h.', 'Najviac 50 km/h, v oblúkoch menej.', $o['hlavne']['hkor1']['t'] );
+	}
+	if ( isset( $o['bocne']['xkar22'] ) && 10 === (int) ( $o['bocne']['xkar22']['lim'] ?? 0 ) ) {
+		$o['bocne']['xkar22'] = array_replace( $o['bocne']['xkar22'], array( 'lim' => 20 ), array_map( fn( $t ) => str_replace( 'najviac 10 km/h', 'najviac 20 km/h', $t ), array_filter( array_intersect_key( $o['bocne']['xkar22'], array( 't' => 1, 'u' => 1 ) ), 'is_string' ) ) );
+	}
+	update_option( 'mytn_misie_moje', $o, false );
+}, 12 ); // až po načítaní sád
+
 /** Udalosť s toaletou sa volala rovnako ako iná udalosť, „Čierny pasažier“; raz sa premenuje aj v uloženom nastavení. */
 add_action( 'init', function () {
 	if ( get_option( 'mytn_misie_mena' ) ) {

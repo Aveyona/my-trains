@@ -5,12 +5,12 @@ import { Builder } from './build.js';
 import { CEZ, VETVY } from './drezina-miesta.js';
 
 /** naskok = o koľko sekúnd po poplachu vyrazí vozík, naj = jeho rýchlosť v m/s, T = ako rýchlo dobieha (väčšie číslo = nechá si väčší odstup) */
-export const OBT_UTEKU = { lahka: { naskok: 30, naj: 8.5, T: 30 }, normalna: { naskok: 22, naj: 9.5, T: 23 }, narocna: { naskok: 15, naj: 11, T: 17 } };
+export const OBT_UTEKU = { lahka: { naskok: 62, naj: 8.5, T: 30 }, normalna: { naskok: 50, naj: 9.5, T: 23 }, narocna: { naskok: 36, naj: 11, T: 17 } };
 /** m: zmizla po, uvidia kam odbočil, hotovo za výhybkou, na zlej trati čaká druhá hliadka */
 export const ZMIZLA = 110, VIDIA = 35, PREC = 260, OPROTI = 420;
 
 /** najkratšia cesta po koľaji od konca key (e * 2 + 1 = koniec hrany) k hrane, ktorej koniec je pri bode [x, z]; vráti konce hrán */
-function kBodu(net, key, x, z) {
+export function kBodu(net, key, x, z) {
   const D = new Map([[key, 0]]), od = new Map(), R = [key]; while (R.length) {
     let j = 0; for (let i = 1; i < R.length; i++) if (D.get(R[i]) < D.get(R[j])) j = i; const k = R.splice(j, 1)[0], E = net.edges[k >> 1], q = net.at(k >> 1, k & 1 ? E.len : 0, {}); if (Math.hypot(q.x - x, q.z - z) < 5) { const O = []; for (let a = k; a !== undefined; a = od.get(a)) O.push(a); return O.reverse(); }
     if (D.get(k) > 6000) return null; for (const n of net.links.get(k) || []) { const N = net.edges[n >> 1]; if (!N) continue; const v = n ^ 1, d = D.get(k) + N.len; if (d < (D.get(v) ?? 1e9)) { if (!D.has(v)) R.push(v); D.set(v, d); od.set(v, k); } }
