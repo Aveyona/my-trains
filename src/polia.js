@@ -18,6 +18,8 @@ export function obrys(T, x0, z0, x1, z1, co = 1) {
   const i0 = Math.floor(T.tx(x0, ZP) * N - 0.5) - 2, j0 = Math.floor(T.ty(z0, ZP) * N - 0.5) - 2, w = Math.floor(T.tx(x1, ZP) * N - 0.5) + 4 - i0, h = Math.floor(T.ty(z1, ZP) * N - 0.5) + 4 - j0, q = new Uint8Array(w * h); let znam = 0, su = 0;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = i0 + i, Y = j0 + j, t = T.p.get(ZP + '/' + (X >> 10) + '/' + (Y >> 10)), v = t && t.ok === 1 ? (znam++, +(t.data[(Y & 1023) * N + (X & 1023)] === co)) : +(co === 1); q[j * w + i] = v; su += v; }
   if (!znam) return null; if (!su) return false;
+  if (co === 2) { // len súvislý les: bod ostane, keď leží v štvorci 7 × 7 bodov (asi 90 m) samých stromov; stromy medzi halami a nádržami les nie sú
+    const e = new Uint8Array(w * h); for (let j = 3; j < h - 3; j++) for (let i = 3; i < w - 3; i++) { let v = 1; for (let b = -3; v && b < 4; b++) for (let a = -3; a < 4; a++) if (!q[(j + b) * w + i + a]) { v = 0; break; } if (v) for (let b = -3; b < 4; b++) for (let a = -3; a < 4; a++) e[(j + b) * w + i + a] = 1; } q.set(e); }
   const s = new Float32Array(w * h); for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const k = j * w + i; s[k] = (q[k] * 4 + (q[k - 1] + q[k + 1] + q[k - w] + q[k + w]) * 2 + q[k - w - 1] + q[k - w + 1] + q[k + w - 1] + q[k + w + 1]) / 16; } // okraj ostáva 0, obrysy sú preto uzavreté
   // pochodujúce štvorce: T hore, R vpravo, B dole, L vľavo; hrana = číslo bodu × 2 (+1 zvislá)
   const HR = { 1: 'LT', 2: 'TR', 4: 'RB', 8: 'BL', 3: 'LR', 6: 'TB', 12: 'RL', 9: 'BT', 14: 'TL', 13: 'RT', 11: 'BR', 7: 'LB', 5: 'LTRB', 10: 'TRBL' }, D = new Map(), L = 0.499;
@@ -35,10 +37,10 @@ export function strom(T, x, z) {
 }
 
 /** využitie územia, ktoré mapa obkresľuje aj s lesom a hra ho natiera na sivo */ const SIVE = new Set(['industrial', 'commercial', 'retail', 'railway', 'bus_station']);
-/** les, ktorý satelit vidí na priemyselných a podobných plochách štvorca: { p: Path2D lesa, kde: Path2D plôch } alebo null; do 150 m od trate ho prekryje presnejší povrch zo src/arealy-povrch.js */
+/** súvislý les, ktorý satelit vidí na priemyselných a podobných plochách štvorca: { p: Path2D lesa, kde: Path2D plôch } alebo null; do 150 m od trate ho prekryje presnejší povrch zo src/arealy-povrch.js */
 export function lesNaSivom(T, tiles, x0, z0, x1, z1) {
   const F = []; for (const t of tiles) for (const f of t.landuse || []) if (f.t === 3 && SIVE.has(f.c) && f.x1 > x0 && f.x0 < x1 && f.z1 > z0 && f.z0 < z1) F.push(f); if (!F.length) return null;
-  const o = obrys(T, x0, z0, x1, z1, 2); if (!o) return null; const kde = new Path2D(); for (const f of F) kde.addPath(pathOf(f)); return { p: o.p, kde };
+  const o = obrys(T, x0 - 90, z0 - 90, x1 + 90, z1 + 90, 2); if (!o) return null; const kde = new Path2D(); for (const f of F) kde.addPath(pathOf(f)); return { p: o.p, kde };
 }
 /** do obrazu pre diaľku prekreslí trávou alebo lesom všetko, čo podľa satelitu nie je pole */
 export function* dotravni(g, T, t, farba, les) { // po častiach: celá dlaždica naraz by trvala vyše 10 ms
