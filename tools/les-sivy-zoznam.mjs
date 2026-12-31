@@ -1,0 +1,6 @@
+// Priemyselné, obchodné a železničné plochy a lesy z dlaždíc OpenStreetMap pre tools/les-sivy.py. Použitie: D=priečinok s dlaždicami (naplní ho tools/hrady-mapa.mjs) node tools/les-sivy-zoznam.mjs výstup.json
+import { VectorTile } from '@mapbox/vector-tile'; import Pbf from 'pbf'; import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+const S = new Set(['industrial', 'commercial', 'retail', 'railway', 'bus_station']), P = [], L = [];
+for (const f of readdirSync(process.env.D)) { const [x, y] = f.split('_').map(Number); let T; try { T = new VectorTile(new Pbf(readFileSync(process.env.D + '/' + f))).layers; } catch { continue; }
+  for (const [n, O] of [['landuse', P], ['landcover', L]]) for (let i = 0; i < (T[n]?.length || 0); i++) { const g = T[n].feature(i), c = g.properties.class; if (n === 'landuse' ? !S.has(c) : c !== 'wood') continue; const G = g.toGeoJSON(x, y, 14).geometry; for (const R of G.type === 'Polygon' ? [G.coordinates] : G.type === 'MultiPolygon' ? G.coordinates : []) O.push([c, R.map((r) => r.map((p) => [+p[0].toFixed(6), +p[1].toFixed(6)]))]); } }
+writeFileSync(process.argv[2], JSON.stringify({ P, L })); console.log('plôch', P.length, 'lesov', L.length);

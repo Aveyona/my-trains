@@ -1,0 +1,33 @@
+// Misie z areálov v Rači bez prehliadača: psy za vlakom, otázky o klobásach a benzíne, a celé triedenie farebných tyčí dvoma hráčmi proti skutočnému kódu servera (dvaja-server.php).
+// node tools/skusky/triedenie-raca.mjs   (pár sekúnd)
+import { build } from 'esbuild'; import { spawn } from 'node:child_process'; import { createInterface } from 'node:readline'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+globalThis.matchMedia = () => ({ matches: false }); const R = path.resolve(import.meta.dirname, '../..'), von = '/tmp/triedenie-raca.mjs';
+await build({ stdin: { contents: "export * from './src/raca.js'; export * from './src/raca-ulohy.js';", resolveDir: R }, bundle: true, outfile: von, format: 'esm', platform: 'node', logLevel: 'error' });
+const A = await import(pathToFileURL(von)), B = await import(pathToFileURL(von) + '?druhy'); // dve hry, každá má svoj stav
+let zle = 0; const ok = (n, v, x = '') => { if (!v) zle++; console.log(v ? 'ok ' : 'ZLE', n, x === '' ? '' : JSON.stringify(x)); };
+class P { kPrameni() { return null; } zver() {} hotovo(o, text) { this.s.vys = { ok: o, text }; } pytaj(kto, text, a, b, cas, f) { this.ot.push(text); const t = this.odp(text, a, b); f(t); } } A.pridajRacu(P.prototype); const O = Object.create(P.prototype);
+const nova = (k, h = {}) => { const p = Object.create(O); Object.assign(p, { ot: [], h: { S: { dist: 0, v: 0 }, on: () => null, scene: { add() {}, remove() {} }, radio: (kto, t) => (p.reci ||= []).push(`${kto}: ${t}`), snd: { beep() {} }, ...h } }); p.s = p['z_' + k](); p.s.D0 = 0; p.s.k = k; return p; };
+// psy: vodič, ktorý sa drží rady v paneli, ich dovedie; kto ujde alebo ich nechá dobehnúť, nie
+const psy = (rada) => { const p = nova('racpsy'), S = p.h.S, s = p.s; p.s.zver = { kresli() {}, vycisti() {} }; let v = 0, t = 0; for (; t < 900 && !s.vys; t += 0.1) { p.k_racpsy(s, 0.1, v); v += Math.max(-0.5, Math.min(0.25, rada(s, v) - v)) * 0.1 * 4; v = Math.max(0, v); S.dist += v * 0.1; } return { ok: s.vys && s.vys.ok, n: s.psy.length, klob: s.klob, t: Math.round(t), text: s.vys && s.vys.text }; };
+const drz = (s) => { const w = A.PSY.beh[s.cast || 0] / 3.6; return s.odst > 28 ? w * 0.7 : s.odst < 10 ? w * 1.4 : w; };
+{ const L = Array.from({ length: 20 }, () => psy(drz)); ok('kto poslúcha panel, dovedie psy ku stanici', L.every((q) => q.ok), L[0]); const r = psy(() => 25 / 3.6); ok('kto ide 25 km/h, stratí ich', r.ok === false, r); const m = psy(() => 5 / 3.6); ok('kto sa vlečie, príde o klobásy', m.klob < 30, m); }
+// otázky: správna odpoveď je vždy jedna a sedí s počtami
+for (const [k, f] of [['racklob', (tx, a, b) => { const z = +(tx.match(/zjedli (\d+)/) || [0, 0])[1]; return /Koľko mám/.test(tx) ? [a, b].indexOf(String(60 - z)) : 0; }], ['raclit1', (tx, a, b) => (/pripadá/.test(tx) ? [a, b].indexOf('Na 5 °C') : [a, b].indexOf('Zlodej'))]]) for (const zla of [0, 1]) {
+  let z = 0, u; for (let i = 0; i < 200; i++) { const p = nova(k); p.klobasy = i % 3 ? 60 - i % 7 : 60; p.odp = (tx, a, b) => { const j = f(tx, a, b); if (j < 0) z += 100; return zla ? 1 - j : j; }; p.h.S.dist = 600; p['k_' + k](p.s, 0.1, 5); if (!p.s.vys || p.s.vys.ok !== !zla) z++; u = p; } ok(`${k}: ${zla ? 'zlá odpoveď úlohu nesplní' : 'správna odpoveď platí vždy'}`, !z, [z, ...u.ot, u.s.vys.text]); }
+// cisterny: hľadaná je vždy jediná, kde chýba viac, než vysvetlí zima
+{ const Q = A.RACA.xrac22[1]; let z = 0; for (let i = 0; i < 300; i++) { Q.zacni(); const hz = i % 6; for (let j = 0; j < 6; j++) { const m = Q.veta(j, hz).match(/o (\d+) °C .* o (\d+) cm/); if ((+m[1] / A.NA_CM < +m[2]) !== (j === hz)) z++; } } ok('v jedinej cisterne chýba viac, než vzala zima', !z); }
+// triedenie
+const php = spawn('php', [path.join(R, 'tools/skusky/dvaja-server.php')], { stdio: ['pipe', 'pipe', 'inherit'] }), cak = []; createInterface({ input: php.stdout }).on('line', (l) => { try { cak.shift()(JSON.parse(l)); } catch { console.log('PHP:', l); } });
+const srv = (uid, b) => new Promise((r) => { cak.push(r); php.stdin.write(JSON.stringify({ uid, b }) + '\n'); }), pock = () => new Promise((r) => setTimeout(r, 2)), stav = async (u) => (await srv(u, { akcia: 'spr' })).stav;
+const Q0 = await srv(1, { akcia: 'karci', id: 'hrac3', va: 0 }); ok('server dá úlohy misie', Q0.kroky, Q0.kroky);
+const hra = (uid, X, p) => { const K = { k: 0, t: 0, p: null, d: null, hrac: () => null, kde: () => '', krok() {}, h: { S: { v: 0 }, esc: (t) => t, klaves: () => 'E', touch: 0, toast: (t) => { K.toast = t; }, snd: { beep() {}, radio() {} }, volby: { ukaz: (k, q) => { K.p = q; } }, udal: { get u() { return K.u; }, h: { radioM: p, kroky: () => K.L, radio: (kto, t) => (K.reci ||= []).push(`${kto}: ${t}`) } }, spol: { druhy: () => ({}), volaj: async (b) => { const r = await srv(uid, b); K.d = r.stav || K.d; return r; } } } }; K.posli = async (b) => { K.ide = 1; const r = await K.h.spol.volaj(b); K.ide = 0; return r; }; return K; };
+const kolo = async (dvaja, chyb) => {
+  const p = nova('racfarby'), V = hra(1, A, p), D = hra(2, B), kr = { k: 'racfarby' }, i = 1; V.u = { k: 'racfarby', kr, sc: p.s, faza: 'cesta' }; V.L = { L: [{ k: 'xrac31' }, kr] }; if (dvaja) { V.d = await stav(1); D.d = await stav(2); } let kroky = 0, chyby = 0, zmena = 0; const L0 = [...p.s.L];
+  for (; kroky < 900 && !p.s.vys; kroky++) {
+    A.triediVodic(V, V.d, 0.4); if (V.p.volby.length === 3) { const f = p.s.farba, k = p.s.L[f]; if (chyb > chyby) { chyby++; V.p.volby[k % 3].f(); if (p.s.farba === undefined) ok('zlá koľaj neprejde', false); } V.p.volby[k - 1].f(); } if (p.s.L.join() !== L0.join()) zmena = 1;
+    if (dvaja) { await pock(); D.d = await stav(2); if (D.d.karc > i || !D.d.kar || !(D.d.kar >> i & 1)) { B.triediDruhy(D, D.d, i, A.RACA.racfarby); const q = D.p.volby; if (q.length === 4) { const f = D.tr.B[D.tr.n]; if (kroky % 2) q[(f + 1) % 4].f(); q[f].f(); } else if (q.length === 1) q[0].f(); } await pock(); V.d = await stav(1); }
+  } return { ok: p.s.vys && p.s.vys.ok, text: p.s.vys && p.s.vys.text, kroky, zmena, zle_: p.s.zle_, reci: V.reci, D, V };
+};
+{ const r = await kolo(0, 0); ok('sám: farby hlási posunovač', r.ok && r.zmena && r.reci.filter((x) => /vozeň, konce sú/.test(x)).length === 6, r.reci); const z = await kolo(0, 2); ok('dve zlé koľaje už sklad neodpustí', z.ok === false && z.zle_ === 2, z.text); }
+{ await srv(1, { akcia: 'karstoj', i: 0 }); await srv(2, { akcia: 'karkrok', i: 0 }); const r = await kolo(1, 1); ok('dvaja: šesť vozňov cez server, jedna chyba sa odpustí', r.ok && r.zle_ === 1 && r.D.tr.n === 6 && r.reci.filter((x) => !/^Sklad/.test(x)).every((x) => !/^Posunovač/.test(x)), { kroky: r.kroky, reci: r.reci, text: r.text }); }
+console.log(zle ? 'CHYBY: ' + zle : 'bez chýb'); php.kill(); process.exit(zle ? 1 : 0);

@@ -310,6 +310,10 @@ function mytn_vlast_rdepa( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'rdepo', $s, $hlas, 'Skutočné rušňové depá, ktoré si hráči kúpili. To isté depo môže mať viac hráčov, každý za plnú cenu. Depo nezarába, majiteľ z neho začína voľnú jazdu.', array( 'Kúpené depá', 'Staníc s majiteľom', 'Depá zarobili' ), 'Zatiaľ si nikto depo nekúpil.', 'Hál', fn( $r ) => (int) ( mytn_rdepa()[ $r->rdepo ]['hal'] ?? 0 ), fn( $R ) => count( array_unique( array_column( $R, 'rdepo' ) ) ) );
 }
 
+function mytn_vlast_psychiatria( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'psych', $s, $hlas, 'Vyšetrovňu rušňovodičov v Pezinku vlastní vždy len jeden hráč. Zarába denne a z poplatkov za vyšetrenia.', array( 'Kúpené budovy', 'Vyplatené dni', 'Majiteľ zarobil' ), 'Zatiaľ si vyšetrovňu nikto nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
+}
+
 /** Dopravný úrad v Bratislave a jeho majitelia. */
 function mytn_vlast_urad( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'urad', $s, $hlas, 'Areál Dopravného úradu v Bratislave môže mať viac hráčov, každý za plnú cenu. Sám nezarába. Majiteľ pracuje ako policajt a zarába kontrolami, vyšetrovaním a misiami.', array( 'Kúpené areály', 'Kontroly a vyšetrenia', 'Policajti zarobili' ), 'Zatiaľ si nikto úrad nekúpil.', 'Práca', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );

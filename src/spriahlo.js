@@ -42,6 +42,11 @@ export class Spriahlo {
     vlak.voz = V.slice(0, nechaj); vlak.ids = null; vlak.prepocitaj(); vlak.T = vlak.at(vlak.L); while (vlak.P.length > 1 && vlak.P[0] !== vlak.T.p) vlak.P.shift(); for (const g of vlak.spr) if (g.parent) g.parent.remove(g);
     S.power = 0; S.brake = Math.max(4, S.brake); if (this.spriahnute) this.spriahnute('odpoj', V[nechaj], nechaj ? V[nechaj - 1] : this.h.telo()); o.pose(0, 0, 0); o.j = this.zapis(o); this.nech = true; this.h.locs(); snd.tech.rozpojenie(o.voz.length); this.h.hotovo(); const on = this.h.online(); if (!this.odt()) toast((nechaj ? `Odpojené a zabrzdené vozne: ${V.length - nechaj}, pri rušni ostáva ${nechaj}` : 'Vozne sú odpojené a zabrzdené') + (on ? ', na trati ostanú pre všetkých hráčov' : '') + '. Späť ich pripojíš klávesom <b>G</b>, keď prídeš k nim.'); if (on) this.posli(o, on);
   }
+  /** posledné vozidlo sa za jazdy odpojí a po chvíli zmizne, vlak ide ďalej bez zmeny ťahu (postrk, src/kosice-vlaky.js) */
+  pustiKoniec() {
+    const { vlak } = this.h, k = vlak.loko, V = vlak.voz, n = V.length - 1, id = 'm' + ++this.n; if (n < 1) return; const H = vlak.at(k.bogie + V[n].D - V[n].z.len / 2), o = this.novy(id, null, ''), i = vlak.P.indexOf(H.p); Object.assign(o, { voz: V.slice(n), P: vlak.P.slice(0, i + 1).map((p) => ({ e: p.e, d: p.d })), H: obrat(obrat(H)), T: obrat(obrat(vlak.T)) }); o.prepocitaj(); this.M.set(id, o);
+    vlak.voz = V.slice(0, n); vlak.ids = null; vlak.prepocitaj(); vlak.T = vlak.at(vlak.L); while (vlak.P.length > 1 && vlak.P[0] !== vlak.T.p) vlak.P.shift(); for (const g of vlak.spr) if (g.parent) g.parent.remove(g); o.pose(0, 0, 0); this.h.locs(); setTimeout(() => this.zmaz(id), 25000);
+  }
   /** odpojí vozne ako súčasť misie: pri rušni ostane n vozňov, do vlaku už nepatria a hráč sa po ne nevracia */
   nechajStat(n) { if (n < 1 || n >= this.h.vlak.voz.length) return; this.odpoj(n); this.nech = false; this.plny = this.h.vlak.voz.length; }
   /** uloží odstavené vozne na server, aby ich videli aj ostatní */

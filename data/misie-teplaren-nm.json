@@ -1,0 +1,88 @@
+{
+ "hlavne": {
+  "hnmt1": {
+   "druh": "naklad",
+   "zap": 1,
+   "kmod": 3,
+   "kmdo": 500,
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "uroven": 1,
+   "opak": "den",
+   "kroky": 1,
+   "nazov": "Teplá stopa",
+   "zac": "Bratislava-Rača",
+   "ciel": "Bratislava predmestie",
+   "co": "chemikálie",
+   "t": "V noci sa z potrubia pri Novom Meste stráca teplo a nikto nevie kam. Napadol sneh a nad tajnou rúrou sa neudrží. Vezieš prípravok na čistenie potrubia do teplárne a cestou označuješ miesta, z ktorých ide para. Pozor na krtince a mláky.",
+   "z": "Stopa viedla ku skleníku plnému rajčín. V januári. Majiteľ sa vyhovára na slnko, no v noci svieti len mesiac.",
+   "zz": "Prípravok je v teplárni. Stopa sa stratila, ale na trhu sa v januári predávajú podozrivo čerstvé rajčiny.",
+   "eur": 5000,
+   "xp": 500,
+   "nalada": "napinava",
+   "bocne": [
+    "nmtstopa1",
+    "nmtstopa2"
+   ],
+   "var": []
+  },
+  "hnmt2": {
+   "druh": "naklad",
+   "zap": 1,
+   "kmod": 3,
+   "kmdo": 500,
+   "rus": "742",
+   "supr": "",
+   "poc": "",
+   "uroven": 1,
+   "opak": "den",
+   "kroky": 1,
+   "nazov": "Kocúr na objednávku",
+   "zac": "Bratislava-Rača",
+   "ciel": "Bratislava predmestie",
+   "co": "chemikálie",
+   "t": "Tepláreň si objednala prípravok na čistenie potrubia a v papieroch stojí: privezie Kocúr. Nový vrátnik nevie, že Kocúr je rušeň. Pripravil mlieko, košík aj škrabadlo a cez vysielačku sa ťa pýta, čo ešte treba. Vysvetli mu to skôr, než prídeš.",
+   "z": "Prípravok je v teplárni a Kocúr na voľnej koľaji. Misku s mliekom si vrátnik nechal, čo keby.",
+   "zz": "Prípravok je v teplárni. Vrátnik nechal na koľaji škrabadlo, vraj pre istotu.",
+   "eur": 4500,
+   "xp": 450,
+   "nalada": "pokojna",
+   "bocne": [
+    "nmtkoc1",
+    "nmtkoc2",
+    "nmtkoc3"
+   ],
+   "var": []
+  },
+  "hnmt3": {
+   "druh": "naklad",
+   "zap": 1,
+   "kmod": 3,
+   "kmdo": 500,
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "uroven": 1,
+   "opak": "den",
+   "kroky": 1,
+   "nazov": "Električka v kroví",
+   "zac": "Bratislava predmestie",
+   "ciel": "Bratislava predmestie",
+   "co": "historická električka",
+   "t": "Historická tatranská električka ide na dvoch vozňoch do vozovne v Trnávke. Vlečka je roky zarastená a vetvy siahajú až ku koľajniciam. Druhý hráč ide pred vlakom a odstraňuje konáre, ty krokom popotiahneš vlak vždy len po ďalšiu prekážku.",
+   "z": "Električka stojí pred vozovňou a na laku nemá ani škrabanec. Na streche sa až dovnútra viezla jediná vetvička.",
+   "zz": "Električka je pri vozovni. Pár škrabancov vyleští majster, ktorý na nej kedysi jazdil.",
+   "eur": 5500,
+   "xp": 550,
+   "nalada": "pokojna",
+   "bocne": [
+    "nmtkon1",
+    "nmtkon2",
+    "nmtkon3"
+   ],
+   "var": []
+  }
+ },
+ "bocne": {}
+}

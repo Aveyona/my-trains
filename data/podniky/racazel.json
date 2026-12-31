@@ -1,0 +1,23 @@
+{
+  "historia": [
+    [
+      "2000",
+      "Približne v tomto roku mal veľkosklad železa v Rači vlastnú vlečku."
+    ],
+    [
+      "2017",
+      "Letecká snímka ukazuje haly a koľaje, podľa ktorých je areál v hre postavený."
+    ]
+  ],
+  "vlak": "Vlečka je doložená okolo roku 2000, v novšom zozname vlečiek už nie je. Že sem chodili tyče z Trnavy, je náš úsudok.",
+  "zdroje": [
+    [
+      "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+      "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+    ],
+    [
+      "OpenStreetMap: Bratislava-Rača, koľaje pri stanici",
+      "https://www.openstreetmap.org/?mlat=48.2151&mlon=17.1666#map=16/48.2151/17.1666"
+    ]
+  ]
+}

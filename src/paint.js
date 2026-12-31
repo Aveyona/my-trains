@@ -38,7 +38,7 @@ function* lesnaPoda(g, f, ox, oz, C, krok) {
   g.restore();
 }
 /** maľuje po krokoch (generátor), aby sa dal rozložiť do viacerých snímok */
-export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
+export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr, sivyLes) {
   const k = sz / C, set = (c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
   set(g); set(m); g.fillStyle = '#5d7a2f'; g.fillRect(0, 0, sz, sz); m.fillStyle = '#ff0000'; m.fillRect(0, 0, sz, sz);
   g.setTransform(k, 0, 0, k, -ox * k, -oz * k); m.setTransform(k, 0, 0, k, -ox * k, -oz * k);
@@ -46,6 +46,7 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   const each = (l, fn) => { for (const t of tiles) for (const f of t[l] || []) if (f.x1 > ox - 8 && f.x0 < ox + C + 8 && f.z1 > oz - 8 && f.z0 < oz + C + 8) fn(f); };
   const fill = (f, c, mk) => { const p = pathOf(f); g.fillStyle = c; g.fill(p, 'evenodd'); if (mk) { m.fillStyle = mk; m.fill(p, 'evenodd'); } };
   each('landuse', (f) => { if (f.t === 3 && LAND[f.c]) fill(f, LAND[f.c], f.c === 'residential' || f.c === 'cemetery' || f.c === 'school' ? '#d00000' : '#000000'); });
+  if (sivyLes) { for (const [c, b] of [[g, '#50602b'], [m, '#0000ff']]) { c.save(); c.clip(sivyLes.kde, 'nonzero'); c.fillStyle = b; c.fill(sivyLes.p, 'evenodd'); c.restore(); } g.save(); g.clip(sivyLes.kde, 'nonzero'); yield* lesnaPoda(g, { path: sivyLes.p, x0: ox - 8, x1: ox + C + 8, z0: oz - 8, z1: oz + C + 8 }, ox, oz, C, fine ? 5 : 10); g.restore(); } // les v priemyselnej zóne
   const cover = function* (want) { const L = []; each('landcover', (f) => { if (f.t === 3 && !f.navrch && (f.c === 'wood' ? 3 : f.pl !== undefined ? 2 : f.c === 'farmland' ? 0 : 1) === want) L.push(f); }); for (const f of L) {
     if (f.c === 'wood') { fill(f, '#50602b', '#0000ff'); yield* lesnaPoda(g, f, ox, oz, C, fine ? 5 : 10); yield; }
     else if (f.c === 'farmland') { if (rola !== false || f.pl !== undefined) fields(g, m, f, ox, oz, C, fine, rola); }
