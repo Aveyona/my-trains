@@ -40,7 +40,7 @@ export class Net {
   areal(n) { this.are = n || 0; this.arealNa(); }
   arealNa() {
     for (const n in AREALY) {
-      const { e, s } = AREALY[n], L = (this.onEdge.get(e) || []).filter((o) => o.st !== +n), ano = this.are === +n && !!this.edges[e]; this.stations[n].on = ano ? [{ e, s }] : [];
+      const { e, s } = AREALY[n], L = (this.onEdge.get(e) || []).filter((o) => o.st !== +n), ano = (this.are === +n || (AREALY[n].k && AREALY[n].k === this.are)) && !!this.edges[e]; this.stations[n].on = ano ? [{ e, s }] : [];
       if (ano) L.push({ st: +n, s }); if (L.length) this.onEdge.set(e, L); else this.onEdge.delete(e);
     }
   }

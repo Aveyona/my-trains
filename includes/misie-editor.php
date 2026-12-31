@@ -28,7 +28,7 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 14 => 'misie-futbal.json', 15 => 'misie-handlova.json', 16 => 'misie-cierna.json', 17 => 'misie-cadca.json', 20 => 'misie-drezina.json', 21 => 'misie-letiska.json', 29 => 'misie-letiska-2.json', 40 => 'misie-laznicky.json', 31 => 'misie-zachrana.json', 45 => 'misie-ocel.json', 46 => 'misie-mondi.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 14 => 'misie-futbal.json', 15 => 'misie-handlova.json', 16 => 'misie-cierna.json', 17 => 'misie-cadca.json', 20 => 'misie-drezina.json', 21 => 'misie-letiska.json', 29 => 'misie-letiska-2.json', 40 => 'misie-laznicky.json', 31 => 'misie-zachrana.json', 45 => 'misie-ocel.json', 46 => 'misie-mondi.json', 47 => 'misie-krmiva.json', 50 => 'misie-silo.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
@@ -222,7 +222,7 @@ function mytn_hlavna_clean( $s, $id = '' ) {
 	$ciel = mytn_text( $s['ciel'] ?? '', 80 );
 	$zac  = mytn_stanica_index( $zac ) >= 0 ? $zac : '';
 	$ciel = mytn_stanica_index( $ciel ) >= 0 ? $ciel : '';
-	if ( '' !== $zac && $zac === $ciel && 'hmon1' !== $id ) { // hmon1 ide zo stanice do areálu papierne a späť; id je tu priamo, sada sa môže načítať skôr než includes/mondi.php
+	if ( '' !== $zac && $zac === $ciel && ! in_array( $id, array( 'hmon1', 'hspv3' ), true ) ) { // tieto idú zo stanice do areálu závodu a späť; id je tu priamo, sada sa môže načítať skôr než includes/mondi.php
 		return null;
 	}
 	$od = mytn_cislo( $s['kmod'] ?? 10, 3, 700, 10 );
