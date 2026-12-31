@@ -17,6 +17,7 @@
 //      Liehovar v Zlatovciach: vlečka je v [1], stáčanie liehu z cisterien v crz.gov.sk 3998537. Že lieh ide do Slovnaftu a melasa z cukrovarov, je úsudok, sklady pri stanici majú účel vymyslený.
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
+//      Bratislava predmestie: cisterny do bývalej Dynamitky v roku 2014 (railtrains.sk, článok 1375) a prípravky na čistenie potrubia do teplárne (railpage.net, 2021). Že hnojivá a prísady do gumy odchádzali vlakom, je úsudok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -51,6 +52,9 @@ pohonné hmoty n: Podunajské Biskupice=Slovnaft
 pohonné hmoty v: Stožok=Slovnaft; Kapušany pri Prešove=Slovnaft; Rišňovce=Slovnaft
 granulát n: Podunajské Biskupice=Slovnaft
 granulát v: Svit=Chemosvit
+chemikálie v: Bratislava predmestie=chemická továreň a tepláreň
+hnojivá n: Bratislava predmestie=chemická továreň
+prísady do gumy n: Bratislava predmestie=chemická továreň
 fólie n: Svit=Chemosvit
 drevo v: Liptovský Hrádok=píla Rettenmeier
 štiepky n: Liptovský Hrádok=píla Rettenmeier
