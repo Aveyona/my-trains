@@ -200,7 +200,7 @@ def main():
     for n in STANICE:
         if n not in meno: print('CHÝBA stanica', n); continue
         st = meno[n]; sp = (S[st][1] / 1e7, S[st][2] / 1e7); r = random.Random('odstavene-' + n)
-        K = [i for i, e in E.items() if not e['m'] and not e['zle'] and e['rz'] >= 1435 and e['L'] >= 48 and i not in zab and vzd(bod(e, .5), sp) < OKOLIE and i not in X]
+        K = [i for i, e in E.items() if not e['m'] and not e['zle'] and e['rz'] >= 1435 and e['L'] >= 48 and i not in zab and vzd(bod(e, .5), sp) < OKOLIE and i not in X and i not in VLECKY]
         K.sort(); r.shuffle(K); K.sort(key=lambda i: (E[i]['L'] < 110, vzd(bod(E[i], .5), sp) > 500)); treba = min(NAJ, max(2, round(len(K) * .22))); moje = []
         for i in K:
             if len(moje) >= treba: break
