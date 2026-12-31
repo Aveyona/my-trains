@@ -30,4 +30,7 @@ $nova(); mytn_spol_po_misii( 1, $T, 50 ); $ok( 'dokončená misia, na ktorej pra
 $nova(); mytn_spol_misia( 2, $T, 'hranna1' ); $ok( 'pomocník začal vlastnú misiu: vodič je voľný', ! mytn_spol_meta( 1 ) && 'sám' === $sprava( 1 ) );
 $nova( 'druhyvlak' ); mytn_spol_misia( 2, $T, 'hkna5' ); $ok( 'druhý rušňovodič si svoju misiu berie a dvojica ostáva', (bool) mytn_spol( 1, $T ) );
 $nova(); mytn_spol_koniec( 2, $T ); $ok( 'tlačidlo Ukončiť uvoľní oboch', ! mytn_spol_meta( 1 ) && ! mytn_spol_meta( 2 ) && '' === $sprava( 1 ) );
+// Nočná zmena a ostatné pešie misie: druhý hráč nikdy nesedí vo vlaku, o ňom vie server len z ohlasu otvorenej hry
+$nova( 'pumpar' ); mytn_spol_po_misii( 1, $T ); mytn_spol_misia( 1, $T ); mytn_spol_misia( 2, $T ); $ok( 'pešia misia: začiatok a koniec misie druhého hráča nevyhodia', mytn_spol( 1, $T ) && mytn_spol( 2, $T ) );
+$beh( 40, function ( $i ) use ( $tu ) { if ( 0 === $i % 6 ) { $tu( 2 ); } } ); $ok( 'pešia misia: 40 minút hry dvojicu nezruší', mytn_spol( 1, $T ) && mytn_spol( 2, $T ) );
 echo $zle ? "$zle chýb\n" : "bez chýb\n"; exit( $zle ? 1 : 0 );
