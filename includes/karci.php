@@ -259,7 +259,7 @@ function mytn_karci_rest( $uid, $in, $now ) {
 			return $zle( 'Taká úloha v misii nie je.' );
 		}
 		if ( $i >= (int) ( $v['karc'] ?? 0 ) || empty( $v['karz'] ) ) {
-			$v['karz'] = wp_rand( 1, 99999 ); // spoločné číslo novej úlohy, z neho vyjde obom hráčom tá istá objednávka (src/slad-ulohy.js)
+			$v['karz'] = random_int( 1, 99999 ); // spoločné číslo novej úlohy, z neho vyjde obom hráčom tá istá objednávka (src/slad-ulohy.js)
 		}
 		$v['karc']       = max( (int) ( $v['karc'] ?? 0 ), $i + 1 );
 		$v['kark'][ $i ] = $k;
