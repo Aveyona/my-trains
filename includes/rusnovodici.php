@@ -15,7 +15,7 @@ const MYTN_RV_MEDZE = array( 'zap' => array( 0, 1 ), 'n' => array( 2, 20 ), 'okn
 const MYTN_RV_DEN = 86400000;
 
 /** Čo smie so zákazom jazdy online: dokončiť vyšetrovanie a skončiť, čo beží. Všetko ostatné, aj nové akcie, je zakázané. */
-const MYTN_RV_SMIE = array( 'cheat', 'zrusit', 'havaria', 'vysetri', 'zrazkazac', 'zrazka', 'zrazkautek', 'autovlak', 'podvlakom', 'poskod', 'zamzrus', 'zmenakoniec', 'spolnie', 'spolodchod', 'spolkoniec', 'preteky' );
+const MYTN_RV_SMIE = array( 'cheat', 'zrusit', 'havaria', 'vysetri', 'zrazkazac', 'zrazka', 'zrazkautek', 'autovlak', 'podvlakom', 'poskod', 'zamzrus', 'zmenakoniec', 'spolnie', 'spolpozvanka', 'spolodchod', 'spolkoniec', 'preteky' );
 
 function mytn_rv_install() {
 	global $wpdb;

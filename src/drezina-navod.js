@@ -18,7 +18,7 @@ export const nocny = (kde, dz, touch, pokuta, dvaja, paka = 'medzerník') => [
   ['Nájdi drezinu.', `Má stáť ${dz}. Na mape ju nenájdeš.`],
   ['Vyhni sa hliadke.', 'Strážnikov je veľa a každý chodí po svojej trase. Vidia len tam, kam svieti ich baterka. Počkaj, kým sa strážnik otočí, a prejdi mu za chrbtom. Choď krokom, beh počujú. Schovaj sa za debny, vozne alebo za roh. Pásik v paneli ukazuje, ako veľmi ťa tušia. Keď je plný, utekaj z dohľadu.'],
   ['Vlaky v stanici.', 'Do stanice príde vlak a pri vozňoch sa posunuje. Kým vlak ide okolo, jeho hluk prekryje tvoje kroky aj beh, a za vozne sa dá schovať. Pozor na posunovača s lampášom: keď ťa zbadá, zavolá hliadku. Drž sa ďalej od koľají.'],
-  ...(dvaja ? [['Vo dvojici.', `Pri kľúči aj pri drezine stojí strážnik, ktorý sa odtiaľ nehne. Jeden z vás k nemu podíde a stlačí Dať sa do reči. Kým odpovedá na jeho otázky, druhý okolo neho prejde. Dobrá odpoveď rozhovor predĺži.`]] : []),
+  ...(dvaja ? [['Vo dvojici.', `Pri kľúči aj pri drezine stojí strážnik, ktorý sa odtiaľ nehne. Jeden z vás k nemu podíde a stlačí Dať sa do reči. Kým odpovedá na jeho otázky, druhý okolo neho prejde. Dobrá odpoveď rozhovor predĺži.`], ['Keď hliadka zastaví druhého hráča.', 'Toho, kto drezinu nevedie, hliadka hneď nechytí, najprv sa ho vypytuje. Má si vymyslieť, kto tu bol a kde je drezina. Keď mu strážnik uverí, ide ju hľadať inam. Kto sa prezradí, mlčí alebo utečie, toho chytia.']] : []),
   ['Odíď.', `Pri drezine postupne stlač Nastúpiť na drezinu, Odomknúť páku a Odložiť klin${touch ? '' : ' (zakaždým E)'}. Potom pumpuj (${touch ? 'tlačidlo Zaber' : paka}), brzdíš ${touch ? 'tlačidlom Brzda' : 'klávesom S'}.`],
   ['Ujdi polícii.', `Polícia čoskoro zistí, že drezina zmizla, a pôjde za tebou motorovým vozíkom. Za stanicou je výhybka, tam sa trať delí. ${dvaja ? 'Kto drezinu nevedie, toho k nej odvezie traťmajster autom a prehodí ju.' : 'Pred ňou zastav, zoskoč, prehoď ju pákou a znova nastúp.'} Polícia pôjde tam, kam výhybka viedla predtým, vy iným smerom.`],
   ['Keď ťa chytia.', `V stanici zaplatíš ${pokuta} € a začneš znova pred ňou, kľúč ti ostane. Keď ťa polícia dobehne pri úteku, zaplatíš tiež a misia sa končí.`],
@@ -29,7 +29,7 @@ export const prehlad = (pokuta) => [
   ['2. Drezina', 'stojí niekde za stanicou, na mape nie je'],
   ['3. Útek', 'polícia ťa bude naháňať, prehoď výhybku a ujdi iným smerom'],
   ['Hliadka', 'veľa strážnikov, choď krokom a mimo svetla bateriek'],
-  ['Vo dvojici', 'jeden zabaví strážnika rozhovorom, druhý hľadá; druhého pozvi ešte pred začiatkom, odmenu dostanete obaja'],
+  ['Vo dvojici', 'jeden zamestná strážnikov rozhovorom a výhovorkami, druhý hľadá; odmenu dostanete obaja'],
   ['Keď ťa chytí', `pokuta ${Math.round(pokuta).toLocaleString('sk')} €, v stanici začneš znova, pri úteku sa misia končí`],
 ];
 /** to isté pre misiu Posledná para v depe Prievidza */

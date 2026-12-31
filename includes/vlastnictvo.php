@@ -92,7 +92,7 @@ function mytn_vlast_plan( $r, $in ) {
 			if ( ! get_userdata( $in['komu'] ) || (int) $r->user_id === $in['komu'] ) {
 				return $zle( 'Vyber hráča, ktorý depo dostane.' );
 			}
-			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v Mojom biznise.' ) + $o;
+			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v časti Moje impérium.' ) + $o;
 		case 'odober':
 			return array( 'od' => 'Správca ti odobral depo ' . $depo . '.' . $v ) + $o;
 		case 'zbur':
@@ -309,7 +309,7 @@ function mytn_vlast_pod_plan( $in ) {
 	}
 	if ( 'prevod' === $in['co'] ) {
 		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )
-			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol ' . ( $kus['to'][1] ?? 'tvoj' ) . ' ' . $p . ' na iného hráča.', 'komu' => 'Správca ti dal ' . $p . '. Nájdeš ' . ( $kus['to'][2] ?? 'ho' ) . ( 'vozidlo' === $in['typ'] ? ' v depe.' : ' v Mojom biznise.' ) );
+			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol ' . ( $kus['to'][1] ?? 'tvoj' ) . ' ' . $p . ' na iného hráča.', 'komu' => 'Správca ti dal ' . $p . '. Nájdeš ' . ( $kus['to'][2] ?? 'ho' ) . ( 'vozidlo' === $in['typ'] ? ' v depe.' : ' v časti Moje impérium.' ) );
 	}
 	$e = 'vsetko' === $in['vrat'] ? array_sum( $C ) : 0;
 	return array( 'co' => 'odober', 'eur' => $e, 'od' => 'Správca ti odobral ' . $p . '.' . ( $e ? ' Na účet sa ti vrátilo ' . mytn_rv_eur( $e ) . '.' : '' ), 'komu' => '' );

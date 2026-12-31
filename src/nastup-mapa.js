@@ -2,6 +2,7 @@
 // Cestujúci si pred nástupom kúpi lístok na hodinu a potom chodí po vlaku vlastnou postavou (naPalubu, ďalej src/peso.js a src/cestujuci-online.js).
 // Ostatné práce stoja na pozeraní vlaku (online.sledujVlak a sledujHraca): vlak vedie niekto iný, hráč je v ňom medzi ľuďmi. S.vezie = { rola, k, od }.
 import { druhPultu } from './pult-schema.js';
+import { misiaPlna, PLNA } from './spolocne.js';
 
 /** smie hráč pracovať ako sprievodca? (kurz v src/vycvik.js) */
 export const smieSpr = (cfg) => { const p = cfg && cfg.profil, v = p && p.vycvik; return !!(v && v.spr); };
@@ -25,8 +26,10 @@ export class NastupMapa {
   constructor(h) { this.h = h; this.t = 0; }
   /** vozí vlak k (v345 alebo h12) cestujúcich? Podľa skutočnej súpravy, rovnako to stráži server (mytn_spr_osobny) */
   maLudi(k) { const on = this.h.online(), id = +k.slice(1), h = k[0] === 'h' && on.hraci.find((x) => x.id === id), T = k[0] === 'v' && on.graf && on.graf.vlak(id); return h ? voziLudi(on.h, h.d, h.d.gvd && on.graf && on.graf.vlak(h.d.gvd)) : !!T && voziLudi(on.h, on.h.ai.zlozenie(T), T); }
+  /** hrajú misiu vo vlaku k už dvaja a ja medzi nich nepatrím? */
+  plna(k) { const on = this.h.online(), id = +k.slice(1); return on.hraci.some((x) => (k[0] === 'h' ? x.id === id : x.d.gvd === id) && misiaPlna(x, on.cfg.id)); }
   async nastup(k, rola, kto = 0) {
-    const { S, toast, act, vlak, touch, cfg } = this.h, on = this.h.online(); if (this.bezi || !on) return; if (rola === 'sprievodca' && !(on.h.spol && on.h.spol.d) && !smieSpr(cfg)) return toast('Ako sprievodca môžeš nastúpiť, keď si spravíš krátky výcvik.');
+    const { S, toast, act, vlak, touch, cfg } = this.h, on = this.h.online(); if (this.bezi || !on) return; if (this.plna(k)) return toast(PLNA); if (rola === 'sprievodca' && !(on.h.spol && on.h.spol.d) && !smieSpr(cfg)) return toast('Ako sprievodca môžeš nastúpiť, keď si spravíš krátky výcvik.');
     if (rola === 'cestujuci' && !(on.h.spol && on.h.spol.d)) return this.naPalubu(k, kto); /* pomocník v spoločnej misii ostáva na pozeraní vodiča */
     if (rola === 'sprievodca' && !(on.h.spol && on.h.spol.d) && !this.maLudi(k)) return toast('Tento vlak nevozí cestujúcich. Ako sprievodca môžeš nastúpiť len do vlaku s cestujúcimi.');
     this.bezi = 1; try { if (S.vezie) { await this.h.sprH.koniec(); S.vezie = null; }
