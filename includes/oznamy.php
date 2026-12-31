@@ -83,6 +83,9 @@ function mytn_oznamy_rest( WP_REST_Request $q ) {
 	$kto  = $uid ? 'u' . $uid : 'h' . $h;
 	$now  = mytn_ch_teraz();
 	$pusti = $uid || (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}mytn_tu WHERE user_id = 0 AND cas > %d", $now - MYTN_OZN_TU ) ) < 500; // phpcs:ignore WordPress.DB -- neprihlásených sa dá vymyslieť ľubovoľne veľa
+	if ( $pusti && function_exists( 'mytn_navst' ) && function_exists( 'mytn_robot' ) ) {
+		mytn_navst( $uid, $in, $now );
+	}
 	if ( $pusti && ! empty( $in['koniec'] ) ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$p}mytn_tu WHERE kto = %s", $kto ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true );

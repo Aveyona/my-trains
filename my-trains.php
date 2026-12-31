@@ -59,6 +59,7 @@ require_once MYTN_DIR . 'includes/preteky.php';
 require_once MYTN_DIR . 'includes/sutaz.php';
 require_once MYTN_DIR . 'includes/statistika.php';
 require_once MYTN_DIR . 'includes/chyby.php'; // hlásenia chýb a FPS z prehliadačov
+require_once MYTN_DIR . 'includes/navstevnost.php'; // koľko ľudí hru otvára
 require_once MYTN_DIR . 'includes/oznamy.php'; // oznamy hráčom a kto má otvorenú hru
 require_once MYTN_DIR . 'includes/akcie.php'; // akcie s vyššou odmenou a darčekové kódy
 require_once MYTN_DIR . 'includes/karta.php';
@@ -138,6 +139,7 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-teraz.php';
 	require_once MYTN_DIR . 'includes/admin-oznamy.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';
+	require_once MYTN_DIR . 'includes/admin-navstevnost.php';
 	require_once MYTN_DIR . 'includes/admin-chyby.php';
 	require_once MYTN_DIR . 'includes/admin-peniaze.php';
 	require_once MYTN_DIR . 'includes/admin-banka.php';
