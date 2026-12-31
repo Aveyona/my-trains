@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id = 'hkarci7', va = '0', kam = ''] = process.argv.slice(2), D = JSON.parse(await readFile(`${R}/data/misie-${process.env.SADA || 'karci'}.json`, 'utf8'));
+if (id === 'hkarci7' && process.env.ZAC === undefined) process.env.ZAC = process.env.UL === 'xele14' ? 'Dobroč' : 'Vydrovo - Korytárske'; // scéna patrí do cieľa misie, v Čiernom Balogu je pri vlaku ďalšia koľaj
 if (process.env.ZAC) { D.hlavne[id].zac = process.env.ZAC; D.hlavne[id].ciel = 'Čierny Balog'; for (const q of D.hlavne[id].var || []) q.ciel = ''; for (const q of D.hlavne[id].var || []) q.zac = ''; }
 const misie = { hlavne: [{ id, ...(/^h(karci|zach)/.test(id) ? { mim: 1 } : {}), ...D.hlavne[id] }], bocne: D.bocne, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 }, posl: {} };
 const CFG = { ...(process.env.SADA === 'korytnica' ? { korytnica: { zap: 1, ma: 1 } } : {}), version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, misie, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: +process.env.UROVEN || D.hlavne[id].uroven || 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
