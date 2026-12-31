@@ -8,6 +8,7 @@ import { ParaMisia } from './para-misia.js';
 import { suma } from './misie.js';
 import { ukazNavod } from './drezina-navod.js';
 import { cakaNaDruheho } from './pokracovanie.js';
+import { VykresVlaky } from './vykres-vlaky.js';
 
 const LON = 190334300, LAT = 491049800, HODINA = 1, A = -19.1 * Math.PI / 180, CA = Math.cos(A), SA = Math.sin(A);
 /** z osí hál do osí misie */
@@ -73,9 +74,16 @@ export class VykresMisia extends ParaMisia {
     // výkres: zrolovaný papier previazaný červenou stužkou, v tme sa len slabo belie
     { const q = this.V, x = q.x + q.o[0], z = q.z + q.o[1], y1 = zem(x, z), y = y1 + 0.09, [X, Z] = this.svet(x, z), p = new Builder(); p.rod([X - 0.45, y, Z], [X + 0.45, y, Z], 0.06, 0xd9cfae, 14).rod([X - 0.03, y, Z], [X + 0.03, y, Z], 0.066, 0xb8322a, 14); this.pk = new THREE.Mesh(p.build(), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x4a4638 })); daj(this.pk, x, z, y1); this.kp = [X, Z]; }
     const ob = this.ob, O = { ...(OBT_HLIADKY[ob] || OBT_HLIADKY.normalna), n: POCET[ob] || POCET.normalna };
-    this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35) });
+    this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35), hluk: (x, z) => (this.vl ? this.vl.hluk(x, z) : 0) });
     this.C = this.S.L.map(() => this.policajt());
   }
+  // ---------------------------------------------------------------- nákladný vlak na trati
+  /** vlak postaví, až keď je načítaná celá jeho trať */
+  vlaky(hod) { try { const q = new VykresVlaky(this, hod); if (q.s) this.vl = q; } catch (e) { console.warn('Vlak misie', e); this.bezVl = 1; } }
+  uprac() { if (this.vl) { this.vl.zmaz(); this.vl = null; } this.hod = null; this.bezVl = 0; super.uprac(); }
+  ulozStav() { const r = super.ulozStav(); if (r && r.d && this.vl) r.d.vl = this.vl.uloz(); return r; }
+  async pokracuj(d, r, hrubo) { const x = await super.pokracuj(d, r, hrubo); if (d.vl) { if (this.vl) this.vl.zmaz(); this.vl = null; this.hod = d.vl; } return x; }
+  kresli(dt, T) { super.kresli(dt, T); if (this.vl) this.vl.kresli(dt); }
   /** veci na dvore položí na terén, keď sa načíta */
   poloz() { const { land, ces } = this.h; this.nizko = this.nizko.filter((q) => { if (!land.t || !land.at(...q.p)) return true; q.m.position.y = ces.zem(...q.p, this.y0) - q.y; return false; }); }
   vKryte(x, z, r = 0) { const [a, b] = this.miestne(x, z); return VECI.some((q) => Math.abs(a - q.x) < q.l / 2 + r && Math.abs(b - q.z) < q.w / 2 + r); }
@@ -88,16 +96,17 @@ export class VykresMisia extends ParaMisia {
   // ---------------------------------------------------------------- priebeh
   krok(dt, T) {
     if (!this.on) return; const { S } = this.h, p = this.h.peso(), L = this.h.loko; if (this.odch) return; if (!S.run || S.online || S.sleduj || S.havaria) { this.odch = 1; setTimeout(() => { this.odch = 0; if (this.on) this.zrus(); }, 0); return; } if (!(dt > 0)) return; this.cas += dt;
-    if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = L.x; p.z = L.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; if (this.nizko.length) this.poloz(); }
+    if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = L.x; p.z = L.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; if (this.nizko.length) this.poloz(); if (!this.vl && !this.bezVl) this.vlaky(this.hod); } if (this.vl) this.vl.ide = 0;
     if (this.konc) return this.kresli(dt, T); const cita = this.citaNavod(); if (cita && !this.par) return this.kresli(dt, T); this.mier = Math.max(0, this.mier - dt); if (!this.vedie) return this.druhyKrok(dt, T, p);
     if (p.on) { this.pos = [p.x, p.z, p.y, this.h.look.yaw]; this.bol = 1; } else if (this.bol) { this.bol = 0; if (!this.paka || !this.priRusni(this.pos[0], this.pos[1]) || this.strazeny) { p.obnov(...this.pos); p.drzY = 0; this.bol = 1; this.h.toast(this.paka && this.strazeny ? 'Strážnik pri rušni sa na teba díva. Najprv ho musí druhý hráč zabaviť.' : this.paka ? 'Rušeň je ďaleko, musíš k nemu prísť pešo.' : 'Bez výkresu neodídeš. Najprv ho nájdi.', 'bad'); } else if (this.krk < 3) { this.krk = 3; this.h.toast(`Si na rušni. Choď najviac ${TICHO} km/h, rýchlejšiu jazdu strážnici počujú.`); } }
     const na = !p.on; if (na && this.krk < 3) { Object.assign(S, { power: 0, tract: 0, brake: 10, v: 0 }); if (S.sit < 0) S.sit = 0; }
     const rych = this.ox === undefined ? 0 : Math.hypot(p.x - this.ox, p.z - this.oz) / dt, k = Math.abs(S.v) * 3.6; this.ox = p.x; this.oz = p.z;
-    if (na && this.krk === 3) { this.hluk = Math.max(0, Math.min(1, this.hluk + dt * (k > TICHO ? 0.05 + (k - TICHO) * 0.03 : -0.05))); if (this.hluk >= 1) return void this.chyteny(1); if (this.vonku) return void this.hotovo(); }
+    if (na && this.krk === 3) { this.hluk = Math.max(0, Math.min(1, this.hluk + dt * (k > TICHO ? (0.05 + (k - TICHO) * 0.03) * (1 - (this.vl ? this.vl.hluk(L.x, L.z) : 0)) : -0.05))); if (this.hluk >= 1) return void this.chyteny(1); if (this.vonku) return void this.hotovo(); }
     const hl = na && k < 5 && this.S.L.some((s) => s.st === 'nahana' && Math.hypot(s.x - L.x, s.z - L.z) < 26), kb = hl ? this.budka() : null;
     const h = na ? (hl ? { x: kb[0], z: kb[1], y: L.y, ide: false, bezi: false } : { x: 1e7, z: 1e7, y: 0, ide: false, bezi: false }) : { x: p.x, z: p.z, y: p.y, ide: rych > 0.4, bezi: rych > 2.8 }; this.ja = na ? null : h;
     if (this.rec) { const s = this.S.L[this.rec.i], d = s && !na ? Math.hypot(s.x - h.x, s.z - h.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); } h.rec = !!this.rec || this.mier > 0; const H = [h], q = this.par;
     if (q) { if (q.ja && !q.nie) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
+    if (this.vl) this.vl.krok(dt, H.filter((x) => x.x < 1e6 && !(na && x === h)));
     if (this.cas > 2 && !cita && this.S.krok(Math.min(dt, 0.1), H) === 'chyteny') return void this.chyteny(); if (this.S.nova) this.zakric(...this.S.nova);
     this.kresli(dt, T); if ((this.tP -= dt) <= 0) { this.tP = 0.15; this.panel(); }
   }
@@ -106,7 +115,7 @@ export class VykresMisia extends ParaMisia {
   zakric(s, co) { const t = nah(HLAS[co]); if (co === 'stoj') { this.h.snd.beep(520, 0.12); this.h.toast(`<b>${t}</b> Utekaj z dohľadu, za roh alebo za debny.`, 'bad'); } else if (performance.now() - (this.tH || 0) > 6000) { this.tH = performance.now(); this.h.toast(`<b>Strážnik:</b> ${t}`); } }
   vezmi() { if (this.paka) return; this.paka = 1; this.krk = Math.max(2, this.krk); this.pk.visible = false; this.h.snd.beep(990, 0.12); this.h.toast('Výkres máš. Naozaj je na ňom rok 1940 a veľká štvorrámová píla.'); this.zasluha++; this.tP = 0; this.skor(); }
   /** pásik so stavom hliadky pod textom */
-  pasik() { const st = this.S.stav, pd = Math.round(this.S.podozrenie * 20) * 5, [k, x] = { pokoj: ['', 'Strážnici o tebe nevedia'], pozor: ['poz', 'Strážnik spozornel'], hlada: ['poz', 'Strážnik hľadá'], nahana: ['zle', 'Strážnik ťa naháňa, utekaj!'] }[st]; return `<span class="dr-p ${k}"><i style="width:${st === 'nahana' ? 100 : pd}%"></i></span><small>${x}</small>`; }
+  pasik() { const st = this.S.stav, pd = Math.round(this.S.podozrenie * 20) * 5, [k, x] = { pokoj: ['', this.vl && this.ja && this.vl.hluk(this.ja.x, this.ja.z) > 0.5 ? 'Vlak robí hluk, kroky ani beh teraz takmer nepočuť' : 'Strážnici o tebe nevedia'], pozor: ['poz', 'Strážnik spozornel'], hlada: ['poz', 'Strážnik hľadá'], nahana: ['zle', 'Strážnik ťa naháňa, utekaj!'] }[st]; return `<span class="dr-p ${k}"><i style="width:${st === 'nahana' ? 100 : pd}%"></i></span><small>${x}</small>`; }
   /** kde je od hráča miesto (X, Z) vo svete: svetová strana a vzdialenosť */
   kam(p, X, Z) { const dx = X - p.x, dz = Z - p.z; return `${['na sever', 'na severovýchod', 'na východ', 'na juhovýchod', 'na juh', 'na juhozápad', 'na západ', 'na severozápad'][(Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) + 8) % 8]}, asi ${Math.max(10, Math.round(Math.hypot(dx, dz) / 10) * 10)} m`; }
   panel() {
@@ -121,7 +130,7 @@ export class VykresMisia extends ParaMisia {
   // ---------------------------------------------------------------- dvojica
   balik() {
     const h = this.ja, o = { ja: h ? [h.x, h.z, this.h.look.yaw, h.bezi ? 4 : h.ide ? 1.7 : 0].map(z2) : 0, k: this.paka, d: Math.min(9, this.zasluha), r: this.rec ? [this.rec.i, Math.round(this.rec.t)] : 0 }; if (!this.vedie) return o; const { S } = this.h, V = this.h.vlak();
-    return { ...o, V: this.va, p: this.krk, S: this.S.L.map((s) => [z2(s.x), z2(s.z), z2(s.a), STAVY.indexOf(s.st), z2(s.pod)]), R: [V.H.e, z2(V.H.s), V.H.d, z2(S.v * S.flip)], P: V.P.slice(-6).map((q) => [q.e, q.d]), H: z2(this.hluk) };
+    return { ...o, V: this.va, p: this.krk, S: this.S.L.map((s) => [z2(s.x), z2(s.z), z2(s.a), STAVY.indexOf(s.st), z2(s.pod)]), R: [V.H.e, z2(V.H.s), V.H.d, z2(S.v * S.flip)], P: V.P.slice(-6).map((q) => [q.e, q.d]), H: z2(this.hluk), ...(this.vl ? { vl: this.vl.uloz() } : {}) };
   }
   prislo(d, vek) {
     const b = this.par, { toast, esc } = this.h, on = esc(this.meno); if (cakaNaDruheho(this, d, vek, d && (d.ja || d.p))) return;
@@ -134,6 +143,7 @@ export class VykresMisia extends ParaMisia {
     const { S, look } = this.h, q = this.par; Object.assign(S, { power: 0, tract: 0, brake: 10, v: 0 }); if (!p.on) { p.obnov(...(this.pos || [...this.svet(...ZAC), this.y0, 0])); p.drzY = 0; } else this.pos = [p.x, p.z, p.y, look.yaw];
     const v = this.ox === undefined ? 0 : Math.hypot(p.x - this.ox, p.z - this.oz) / dt; this.ox = p.x; this.oz = p.z; this.ja = { x: p.x, z: p.z, y: p.y, ide: v > 0.4 && v < 20, bezi: v > 2.8 && v < 20 }; if (this.rec) { const s = this.S.L[this.rec.i], d = s ? Math.hypot(s.x - p.x, s.z - p.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); }
     if (q) { const k = Math.min(1, dt * 1.6); (q.S || []).forEach((a, i) => { const s = this.S.L[i]; if (!s) return; const l = Math.hypot(a[0] - s.x, a[1] - s.z); s.v = l > 0.25 ? 1.3 : 0; if (l > 25) { s.x = a[0]; s.z = a[1]; } s.x += (a[0] - s.x) * k; s.z += (a[1] - s.z) * k; this.S.otoc(s, a[2], dt * 4); s.st = STAVY[a[3]] || 'hliadka'; s.pod = a[4] || 0; }); if (this.rv && (q.t || 0) < 2) this.h.vlak().move(this.rv * dt); }
+    if (this.vl) this.vl.krok(dt, [], (q && q.vl) || null, q ? q.t || 0 : 0);
     this.h.locs(); this.kresli(dt, T); if ((this.tP -= dt) <= 0) { this.tP = 0.25; this.panelDruhy(p); }
   }
   panelDruhy(p) {
