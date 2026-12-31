@@ -1,0 +1,13 @@
+{
+  "historia": [
+    ["1947", "7. septembra položili základný kameň závodu. Stroje z Ameriky neprišli, preto ich hľadali v českom pohraničí."],
+    ["1950", "1. mája tu vyrobili prvú pneumatiku."],
+    ["1962", "Závod sa stal jediným výrobcom duší do pneumatík v celom Československu."],
+    ["2022", "V januári sem vlaky priviezli 3 392 ton kaučuku."]
+  ],
+  "vlak": "Kaučuk sa vozil z prístavu Koper v Slovinsku cez Bratislavu a Trenčiansku Teplú, v krytých vozňoch s posuvnými stenami.",
+  "zdroje": [
+    ["Púchovské noviny, 70 rokov výroby", "https://www.puchovskenoviny.sk/70-rokov-vyroby-pneumatik-v-puchove/"],
+    ["ZSSK Cargo, preprava kaučuku", "https://www.zscargo.sk/aktuality/prepravy-kaucuku-opaet-v-rezii-zssk-cargo"]
+  ]
+}

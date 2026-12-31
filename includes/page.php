@@ -149,7 +149,7 @@ function mytn_chat_cfg() {
 			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
 		}
 	}
-	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out ) : null;
+	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out, 'sklad' => is_user_logged_in() && function_exists( 'mys_rest_start' ) ? (string) wp_make_link_relative( rest_url( 'my-storage/v1/' ) ) : '' ) : null; // sklad = prílohy správ (snímka chyby zo servisného vlaku)
 }
 
 /**

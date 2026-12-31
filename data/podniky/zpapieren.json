@@ -1,0 +1,14 @@
+{
+  "historia": [
+    ["1905", "Celulózka začala vyrábať."],
+    ["1906", "6. marca ju slávnostne otvorili."],
+    ["1941", "K výrobe pribudol lieh."],
+    ["1983", "Začal sa vyrábať toaletný papier."],
+    ["1992", "Výroba celulózy skončila, papier sa tu vyrába dodnes."]
+  ],
+  "vlak": "Do areálu vedie vlastná vlečka. Čo presne po nej vozili, sa nám nepodarilo zistiť.",
+  "zdroje": [
+    ["Metsä Tissue, závod v Žiline", "https://metsagroup.com/metsatissue/about-metsatissue/production/our-mill-in-slovakia"],
+    ["ŽSR, zoznam vlečiek", "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"]
+  ]
+}
