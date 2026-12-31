@@ -9,7 +9,7 @@ let GP = null;
 export function odtlacky(scene, G, l, u, zem) {
   GP = GP || (() => { const a = new THREE.CircleGeometry(0.5, 12).scale(0.12, 0.2, 1).translate(0, -0.07, 0), b = new THREE.CircleGeometry(0.5, 10).scale(0.09, 0.1, 1).translate(0, 0.12, 0), g = new THREE.BufferGeometry(), p = [], n = []; for (const q of [a, b]) { const t = q.toNonIndexed(); p.push(...t.attributes.position.array); n.push(...t.attributes.normal.array); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g.rotateX(-Math.PI / 2); })();
   const n = 18, M = new THREE.InstancedMesh(GP, MP, n), v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), m = new THREE.Matrix4(), ja = new THREE.Vector3(1.9, 1.9, 1.9); G.updateWorldMatrix(true, false); const E = G.matrixWorld.elements, os = Math.atan2(E[8], E[10]);
-  for (let i = 0; i < n; i++) { const s = i < n / 2 ? 1 : -1, k = i % (n / 2), f = k / (n / 2 - 1), x = s * (1.75 + f * 1.5), z = u * (l / 2 - 1.2 - f * 3.2) + (k % 2 ? 0.14 : -0.14); G.localToWorld(v.set(x, 0, z)); v.y = zem(v.x, v.z, G.matrixWorld.elements[13]) + 0.03; m.compose(v, q.setFromEuler(e.set(0, os + s * (Math.PI / 2 + 0.5), 0)), ja); M.setMatrixAt(i, m); }
+  for (let i = 0; i < n; i++) { const s = i < n / 2 ? 1 : -1, k = i % (n / 2), f = k / (n / 2 - 1), x = s * (1.75 + f * 1.5), z = u * (l / 2 - 1.2 - f * 3.2) + (k % 2 ? 0.14 : -0.14); G.localToWorld(v.set(x, 0, z)); v.y = zem(v.x, v.z, G.matrixWorld.elements[13]) + 0.06; m.compose(v, q.setFromEuler(e.set(0, os + s * (Math.PI / 2 + 0.5), 0)), ja); M.setMatrixAt(i, m); }
   M.frustumCulled = false; M.renderOrder = 2; scene.add(M); return M;
 }
 

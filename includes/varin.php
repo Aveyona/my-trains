@@ -13,7 +13,7 @@ const MYTN_VARIN_ST     = 'Varín';
 const MYTN_VARIN_DVAJA  = array( 'hvar2' => 'agent', 'hvar3' => 'vapenkar' ); // bez druhého hráča sa nedajú začať
 const MYTN_VARIN_VOZNOV = 6; // koľko vozňov sa v hvar3 plní pod hubicou, rovnaké číslo je v src/hubica.js
 /** Biele stopy: posun s pevným plánom, odmena raz za deň; min = najkratší možný čas v sekundách, po limite je odmena polovičná. */
-const MYTN_VARIN_POSUN  = array( 'id' => 'hvar1', 'st' => MYTN_VARIN_ST, 'rola' => 'stopar', 'n' => 'Biele stopy', 'eur' => 6000, 'xp' => 480, 'limit' => 1200, 'min' => 240, 't' => 'Vo vápenke niekto tajne odobral vzorky a ukryl sa v jednom z ôsmich vozňov. O dvadsať minút majú vozne odísť. Prezradí ho len vápno na topánkach. Rozdeľ vozne na dve koľaje, pozri, kde pribudli biele stopy, a deľ ďalej, kým neostane jediný vozeň. Ten postav k rampe, kde čaká polícia. Pri tvrdom náraze špión prebehne inam.' );
+const MYTN_VARIN_POSUN  = array( 'id' => 'hvar1', 'st' => MYTN_VARIN_ST, 'rola' => 'stopar', 'n' => 'Biele stopy', 'eur' => 6000, 'xp' => 480, 'limit' => 1200, 'min' => 150, 't' => 'Vo vápenke niekto tajne odobral vzorky a ukryl sa v jednom z ôsmich vozňov. O dvadsať minút majú vozne odísť. Prezradí ho len vápno na topánkach. Rozdeľ vozne na dve koľaje, pozri, kde pribudli biele stopy, a deľ ďalej, kým neostane jediný vozeň. Ten postav k rampe, kde čaká polícia. Pri tvrdom náraze špión prebehne inam.' );
 
 /** Úlohy druhého hráča podľa misie; kroky z údajov misie idú až za nimi. */
 function mytn_varin_ulohy( $rola, $m ) {

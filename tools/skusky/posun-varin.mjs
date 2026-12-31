@@ -19,7 +19,7 @@ console.log(JSON.stringify(zac)); const T0 = Date.now(); let v = {}, posl = '';
 while (zac.u && Date.now() - T0 < 280000) {
   v = await g.evaluate(() => { const M = MYTN, U = M.posunU, S = M.S; for (let n = 0; n < 200; n++) {
     const u = U.u; if (!u || u.hotovo) break; const L = [...document.querySelectorAll('.mt-pos [data-q=stopa]')]; if (L.length) { S.v = 0; if (L.length < 4) { L[0].click(); document.querySelectorAll('.mt-pos [data-q=stopa]')[1].click(); } else L[u.sp.vina ? 2 : 3].click(); M.step(0.1); continue; } const t = (document.querySelector('.mt-pos .teraz') || {}).innerText || '', k = u.kroky[u.i];
-    if (/^Pripoj vozne/.test(t)) { S.v = 0; M.spr.prepni(); } else if (/^Odpoj vozne/.test(t) && M.vlak.voz.length) { S.v = 0; M.spr.odpoj(M.vlak.voz.length - k.n); U.t = 1; M.step(0.1); continue; }
+    if (/^Pripoj vozne/.test(t)) { S.v = 0; M.spr.prepni(); } else if (/^Odpoj vozne/.test(t) && M.vlak.voz.length) { S.v = 0; M.spr.odpoj(M.vlak.voz.length - k.n); U.t = 0; M.step(0.1); continue; }
     let c = 0; const r = U.r; if (r && !/^(Stoj|Odpoj|Pripoj|Zastav)/.test(t)) { const voz = k.vezmi !== undefined && !r.obrat, D = r.d; c = r.sg * (voz ? (D > 25 ? Math.min(6, D / 6) : 1.1) : Math.min(6, Math.max(0.4, D / 4))); if (!voz && D < 0.3) c = 0; }
     S.rev = c < 0 ? -1 : c > 0 ? 1 : S.rev; S.v = c; S.brake = 0; S.emerg = false; M.step(0.1); if (n % 8 === 7) U.t = 0; }
     const u = U.u, w = document.querySelector('.mt-pos'); return { i: u && u.i, hot: u && u.hotovo, cas: u && Math.round(u.cas || u.t), narazy: u && u.narazy, r: U.r && [U.r.sg, Math.round(U.r.d), Math.round(U.r.spolu), U.r.obrat, U.r.sw.length], e: M.vlak.P.map((p) => p.e), t: w && w.innerText.replace(/\n+/g, ' | ') }; });

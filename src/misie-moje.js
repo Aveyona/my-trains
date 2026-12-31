@@ -32,7 +32,7 @@ export function nastavMisie(cfg) {
 /** misia s príbehom nesmie uviaznuť v stúpaní: s 9 naloženými vozňami prejde aj 19 ‰ */
 const NAJ_VOZNOV = 9;
 /** so 60 % ťahu musí vlak do Štrby vyjsť aj so slabším elektrickým rušňom */
-const KRATSI = { hkys1: 6, hmen4: 6, hkos2: 4 /* vozne pri šrotovisku */ };
+const KRATSI = { hvar3: 6 /* toľko vozňov má druhý hráč naplniť, HUB_VOZ v src/varin-ulohy.js */, hkys1: 6, hmen4: 6, hkos2: 4 /* vozne pri šrotovisku */ };
 /** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
 export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
