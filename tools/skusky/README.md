@@ -14,7 +14,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `vysky-popri-trati.py výstup.json šírka,dĺžka …`: či stožiare, návestidlá a značky nevisia nad terénom (10 až 20 s na miesto).
 - `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
-- `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, automatický výber a zachovanie starších nastavení (asi 40 s).
+- `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, prevod starších nastavení (Automaticky, Tablet a slabší PC, Vlastná) a či prepnutie stupňa nemení vzdialenosť, stromy ani tiene (asi minúta).
+- `mobil.mjs`: koľko kreslení, trojuholníkov a času procesora má telefón v kabíne a vonku, zvlášť jeden obraz spätného zrkadla (asi 2 minúty). Najprv `node tools/zostav.mjs --citatelne /tmp/cit`, potom `node tools/skusky/mobil.mjs /tmp/cit/trains.js Kraľovany 754`.
 - `stupne.py full,ultra "Kraľovany" 100`: porovná stupne grafiky v jednej stanici: príkazy na kreslenie, trojuholníky, pamäť, čas výpočtu, obrázky (asi 4 minúty).
 - `fps.py full,ultra "Kraľovany" 20`: skutočné FPS na počítači s grafickou kartou počas jazdy, podiel procesora a miesta v kóde pri zaseknutiach (asi 1,5 minúty na stupeň).
 - `nacitavac.py`: hlavné súbory hry pri chybe servera 502 (opakovanie, správa, tlačidlo; asi pol minúty).
@@ -65,6 +66,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
 - `uzke.py`: úzkorozchodné trate (Tatry, Čierny Hron) na skutočnej mape, tri obrázky z každého zadaného miesta.
 - `rozchod.mjs [priečinok]`: úzka stanica dá do ponuky vozidlo svojho rozchodu a naopak, s OZ=1 jazda jednotkou 495 po ozubnici hore aj dolu, inak jednotkou 425 z Popradu do hôr a elektrárňou z Vydrova na starú trať do Prostrednej doliny. Kontroluje aj, že je Korytnička vypnutá. S KOR=1 ju zapne, vyskúša predaj a kúpu areálu počas hry a prejde celých 23 km tam aj späť (asi 10 min), KOR=cudzia je hráč bez areálu. Kde by trať ležala na dnešnej ceste, vypíše `tools/korytnicka-cesty.py`.
+- `korytnicka-prechod.mjs [priečinok]`: vlak Korytničky, prechod cez všetky vozne oboma smermi v stanici, za jazdy aj ako cestujúci, s priečinkom aj obrázky otvorených okien
 - `tatry-vlaky.mjs "stanica" čas [minúty] [obrázok]`: automatické vlaky v Tatrách podľa poriadku (vozidlo, rozchod, rýchlosť, meškanie, kde zastavil a ako ďaleko je nástupište; KOREN=iná kópia hry na porovnanie) a či stanica pozná úzkorozchodné vozidlá; s obrázkom trvá v cloude aj niekoľko minút
 - `budovy.py`: výška a farby postavených domov, porovnaním pred zmenou a po nej ukáže, ktoré domy sa zmenili.
 - `mosty-cas.py`: najdlhší krok pri príprave cestných mostov (zaseknutie obrazu), porovnanie vzdialeností po cestách pred zmenou a po nej.
@@ -123,7 +125,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `nova-verzia.py`: prechod na novú verziu na skutočnom WordPresse a MariaDB: desať požiadaviek naraz, pád uprostred, zmenené a ručne upravené stanice, chýbajúca tabuľka. `python3 -I tools/skusky/nova-verzia.py /priečinok/s/wordpressom`, do minúty; databázu `skuska` vymaže.
 - `peniaze.py` (obrázky robí `peniaze-obr.mjs`): herné peniaze na skutočnom WordPresse a MariaDB: uvítanie raz, poslanie od správcu, dvojité kliknutie, súčasné platby, oprávnenia a súčet pohybov. `python3 -I tools/skusky/peniaze.py /priečinok/s/wordpressom [/tmp/obr]`, do minúty; databázu `skuska` vymaže.
 - `vlastnictvo.py` (obrázky robí `vlastnictvo-obr.mjs`): stránka Vlastníctvo na skutočnom WordPresse a MariaDB: prevod, odobratie a zbúranie depa, vrátenie peňazí, dvojité kliknutie, oprávnenia, záznam. Spúšťa sa ako `peniaze.py`, prípravu má spoločnú.
-- `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`.
+- `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`. Overí aj prekážky na trati: prirážku 10 minút za zrazenie, zatajené zrazenie a zvýšenie výhry. `sutaz.mjs` v hre prejde štyri prekážky, na dve zatrúbi a dve zrazí, a uloží ich obrázky.
 - `rychlost-server.php`: rýchlosť podľa servera (`includes/rozhodca.php`). Oneskorené a zhluknuté hlásenia polohy nesmú vyrobiť falošné prekročenie, zamlčané skutočné prekročenie sa musí zachytiť. `php tools/skusky/rychlost-server.php`
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
 - `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).
@@ -280,6 +282,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `biznis.php`: spoločný prehľad majetku v Mojom biznise: zaplatené, zarobené, predaj, návratnosť, príjem podľa dní.
 - `sypky.php`: obilné silá na serveri: kúpa, zárobok za odvezený vlak cez skutočnú misiu, zásoba, predaj a zásahy správcu (pár sekúnd). Obrazovku skúša `LEN=sypky moje-depo.mjs`, tabuľu s menom na sile `LEN=silo moje-depo.mjs`. Zoznam síl vyrába `tools/sypky.mjs`.
 - `LEN=mapa moje-depo.mjs`: okrem mapy skúša aj potvrdenie nákupu (src/potvrdenie.js): text, Zrušiť, Escape, dvojklik a veľkosť tlačidiel na telefóne. V skúškach sa kúpa potvrdí cez `kl('ano')`.
+- `vsetko.php`: jeden hráč vlastní všetko (715 staníc, silá, podniky, bane): počet dotazov a čas každej časti Môjho biznisu (sekunda). `LEN=vsetko moje-depo.mjs` s tými istými údajmi meria mapu a skontroluje opis každého miesta na počítači aj na šírke 390.
 - `priemysel.php`: priemyselné podniky na serveri: kúpa, zárobok za vlak iného hráča (dvakrát) a vlastný (základ), zásoba, predaj, zásahy správcu a depo so živým hráčom (pár sekúnd). Obrazovku skúša `LEN=mapa moje-depo.mjs`.
 - `stadiony.php`: futbalové štadióny na serveri: rozpis, prípravné zápasy, výsledok od správcu, žreb, výplata majiteľom, stávky, limity a kurzy, zrušený a preložený zápas, obchod, predaj a správca (sekunda). Obrazovku skúša `LEN=mapa moje-depo.mjs`.
 - `letiska.php`: letiská na serveri: skutočné lety z napodobneného zdroja, kúpa, denná výplata každému majiteľovi, odhad pri výpadku, otvorenie Popradu po týždni, obchod, predaj a správca (sekunda). Obrazovku skúša `LEN=mapa moje-depo.mjs`.
