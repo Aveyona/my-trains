@@ -1,0 +1,17 @@
+{
+  "historia": [
+    ["1874", "Vo Vrútkach vznikli železničné dielne na opravu parných rušňov, osobných a nákladných vozňov."],
+    ["1887", "Pri dielňach bola učňovská škola, uvádza ju farská kronika z roku 1907. Vtedy v nich pracovalo 823 ľudí."],
+    ["1960", "Opravovne dokončili prechod z parných rušňov na elektrické."],
+    ["2007", "Vyrobili tu prvý nový osobný vozeň."],
+    ["2011", "Pribudla prvá motorová jednotka."],
+    ["2026", "Firma ohlásila na výstavu InnoTrans v Berlíne vlastný podvozok na rýchlosť do 200 km/h."]
+  ],
+  "vlak": "Vlečka vychádza zo stanice Vrútky a vozidlá na opravu prídu po koľaji. Dovoz ocele a uhlia vlakom sme v zdrojoch nenašli, v hre je to náš odhad.",
+  "zdroje": [
+    ["ŽOS Vrútky, história (anglicky)", "https://www.zos-vrutky.sk/en/about-us/company-history/"],
+    ["Priemysel dnes, rozhovor z roku 2024", "https://www.priemyseldnes.sk/exkluzivne-rozhovory/zos-vrutky-as-240202"],
+    ["ŽOS Vrútky, vlastný podvozok (anglicky)", "https://www.zos-vrutky.sk/en/we-have-developed-our-own-bogie/"],
+    ["Kronika farnosti Vrútky (1907)"]
+  ]
+}

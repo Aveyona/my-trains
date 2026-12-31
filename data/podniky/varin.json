@@ -1,0 +1,17 @@
+{
+  "historia": [
+    ["1925", "Pri Varíne vznikol lom s vápenkou. Železiarne v Třinci potrebovali vápenec a vápno. Kameň z lomu dovážala k železnici lanovka."],
+    ["1926", "Postavili prvé pece na pálenie vápna."],
+    ["1929", "Pribudli nové pece typu Sobek a po nich ďalšie v roku 1939."],
+    ["1952", "Do roku 1954 postavili pece typu Müller."],
+    ["1976", "Začala sa stavba pásového dopravníka. Do roku 1981 nahradil lanovky z lomu."],
+    ["1993", "Závod prevzala spoločnosť Dolvap."],
+    ["2005", "Postavili novú plynovú pec typu Maerz."]
+  ],
+  "vlak": "Vápno sa do vozňov sype hubicou na koľaji priamo vo vápenke. Kameň z lomu vlakom nechodí, privezie ho pásový dopravník.",
+  "zdroje": [
+    ["Dolvap, história závodu", "https://www.dolvap.sk/en/about-company/look-into-the-history/"],
+    ["Mineraly.sk, lom a vápenka Varín", "https://www.mineraly.sk/files/lok/301-400/382_varin_lom_a_vapenka.htm"],
+    ["Enviroportál, kontrola vápenky Varín", "https://www.enviroportal.sk/ipkz/kontrola?id=32312"]
+  ]
+}
