@@ -30,7 +30,7 @@
     {
      "n": "Voda v benzíne",
      "druh": "",
-     "zac": "Prostredná dolina",
+     "zac": "",
      "ciel": "",
      "kmod": 0,
      "kmdo": 0,
@@ -70,14 +70,14 @@
    "druh": "osobak",
    "zap": 1,
    "zac": "Čierny Balog",
-   "ciel": "Prostredná dolina",
+   "ciel": "Šánske",
    "kmod": 3,
    "kmdo": 12,
    "co": "",
    "rus": "elektraren",
    "supr": "",
    "poc": "",
-   "t": "Je noc a Fero má na elektrárni nové automatické brzdy. Vyskúšajte ich cestou do Prostrednej doliny a dajte pozor na zákrutu pred cieľom, úzka koľaj rýchlosť neodpustí.",
+   "t": "Je noc a Fero má na elektrárni nové automatické brzdy. Vyskúšajte ich a dajte pozor na zákrutu pred cieľom, úzka koľaj rýchlosť neodpustí.",
    "z": "Brzdy držia, zákruta je za vami a na kolesách niet škrabanca. Fero ich pomenoval automatické, aj keď páku ťaháš ty.",
    "zz": "Skúška je za vami. Fero si zapísal, čo treba ešte dotiahnuť.",
    "eur": 4000,
@@ -87,16 +87,16 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xkar21",
     "xkar25",
+    "xkar21",
     "xkar22"
    ],
    "var": [
     {
      "n": "Lístie na koľaji",
      "druh": "",
-     "zac": "Prostredná dolina",
-     "ciel": "Vydrovo - Koliba",
+     "zac": "Vydrovo - Horný tábor",
+     "ciel": "Čierny Balog",
      "kmod": 0,
      "kmdo": 0,
      "kedy": "",
@@ -134,7 +134,7 @@
    "nazov": "Červené klinčeky",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Nový Krám",
+   "zac": "Čierny Balog",
    "ciel": "Dobroč",
    "kmod": 3,
    "kmdo": 12,
@@ -152,8 +152,8 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
-    "xkar31",
     "xkar32",
+    "xkar31",
     "xkar33"
    ],
    "var": [
@@ -199,7 +199,7 @@
    "nazov": "Svadba bez prúdu",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Svätý Ján",
+   "zac": "Šánske",
    "ciel": "Čierny Balog",
    "kmod": 3,
    "kmdo": 12,
@@ -217,8 +217,8 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xkar41",
     "xkar42",
+    "xkar41",
     "xkar43"
    ],
    "var": [
@@ -235,15 +235,15 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xkar44",
       "xkar42",
+      "xkar44",
       "xkar43"
      ]
     },
     {
      "n": "Hostia na dvoch staniciach",
      "druh": "",
-     "zac": "Hronec námestie",
+     "zac": "Vydrovo - Horný tábor",
      "ciel": "",
      "kmod": 0,
      "kmdo": 0,
@@ -437,7 +437,7 @@
    "kde": "stanica",
    "stan": "",
    "do": null,
-   "lim": 10,
+   "lim": 20,
    "plyn": 0,
    "rych": 0,
    "konceB": [],
@@ -451,8 +451,8 @@
    "n": "Pomaly do oblúka",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Pred nami je najhoršia zákruta v doline, práve v nej sa elektráreň raz vykoľajila. Do ďalšej stanice choď najviac 10 km/h.",
-   "u": "Choď najviac 10 km/h a zastav v stanici.",
+   "t": "Pred nami je najhoršia zákruta v doline, práve v nej sa elektráreň raz vykoľajila. Do ďalšej stanice choď najviac 20 km/h.",
+   "u": "Choď najviac 20 km/h a zastav v stanici.",
    "stoji": "Domino obchádza kolesá.",
    "konce": [
     "Zákruta je za nami a všetky kolesá sú na koľajniciach. Fero si vydýchol nahlas."
@@ -518,7 +518,7 @@
    "zap": 1,
    "v": "vs",
    "tim": "",
-   "kde": "stanica",
+   "kde": "hned",
    "stan": "",
    "do": null,
    "lim": 0,
@@ -535,8 +535,8 @@
    "n": "Stretnutie v noci",
    "kto": "Fero",
    "stoj": 26,
-   "t": "Vidíš tie svetielka? Chlapi sa vracajú domov na bicykloch a stoja pri stanici. Zastav, nech im ukážeme nové brzdy.",
-   "u": "Zastav pri chlapoch s bicyklami.",
+   "t": "Vidíš tie svetielka? Chlapi idú domov na bicykloch a zastavili sa pri nás. Skôr než vyrazíme, ukážeme im nové brzdy.",
+   "u": "Stoj, chlapi s bicyklami si pozerajú brzdy.",
    "stoji": "Domino svieti baterkou a chlapi si obzerajú brzdy.",
    "konce": [
     "Chlapi pokývali hlavami. Jeden by chcel také brzdy aj na bicykel."
@@ -574,7 +574,7 @@
    "zap": 1,
    "v": "vs",
    "tim": "",
-   "kde": "stanica",
+   "kde": "hned",
    "stan": "",
    "do": null,
    "lim": 0,
@@ -591,8 +591,8 @@
    "n": "Voda pre klinčeky",
    "kto": "Domino",
    "stoj": 24,
-   "t": "Klinčeky vädnú. V najbližšej stanici im dáme vodu, stačí aj zaváraninový pohár.",
-   "u": "Zastav, klinčeky potrebujú vodu.",
+   "t": "Klinčeky vädnú. Skôr než vyrazíme, dáme im vodu, stačí aj zaváraninový pohár.",
+   "u": "Stoj, klinčeky potrebujú vodu.",
    "stoji": "Klinčeky dostávajú vodu.",
    "konce": [
     "Klinčeky zdvihli hlavy. Pohár bol od uhoriek, ale to Zlatka nemusí vedieť."
@@ -686,7 +686,7 @@
    "zap": 1,
    "v": "vs",
    "tim": "",
-   "kde": "stanica",
+   "kde": "hned",
    "stan": "",
    "do": null,
    "lim": 0,
@@ -703,8 +703,8 @@
    "n": "Benzín na svadbu",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Celý hostinec potrebuje veľa prúdu. V najbližšej stanici zastav, naplníme nádržku až po okraj.",
-   "u": "Zastav, prečerpáva sa benzín.",
+   "t": "Celý hostinec potrebuje veľa prúdu. Skôr než vyrazíme, naplníme nádržku až po okraj.",
+   "u": "Stoj, prečerpáva sa benzín.",
    "stoji": "Benzín sa pumpuje do nádržky.",
    "konce": [
     "Nádržka je plná a generátor ide naplno. Vydrží aj na poslednú pesničku."

@@ -10,8 +10,14 @@ $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_spravy (id INTEGER PRIMARY KEY
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_hraci (user_id INTEGER PRIMARY KEY, data TEXT, cas INT, rezim TEXT)' );
 foreach ( array( 1, 2 ) as $u ) { mytn_pripis( $u, 0, 1, 0, false, 'spolu', false ); }
 $d = array( 'vodic' => 1, 'rola' => 'pomocnik', 'od' => (int) round( microtime( true ) * 1000 ), 'cis' => 5, 'st' => array(), 'voz' => 0 );
-mytn_spol_uloz( 1, array( 's' => 2 ) + $d );
-mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
+$par = function () use ( $d ) {
+	$d['od'] = (int) round( microtime( true ) * 1000 );
+	mytn_spol_uloz( 1, array( 's' => 2 ) + $d );
+	mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
+};
+if ( 'po' !== getenv( 'SPOSOB' ) ) {
+	$par();
+}
 ob_end_clean();
 while ( $r = fgets( STDIN ) ) {
 	$q   = json_decode( $r, true );
@@ -20,6 +26,10 @@ while ( $r = fgets( STDIN ) ) {
 	$a   = $q['b']['akcia'] ?? '';
 	if ( 'stav' === $a ) {
 		$o = array( 'spol' => mytn_spol_stav( $JA, $now ), 'eur' => (int) mytn_profil( $JA )['peniaze'] );
+	} elseif ( 'dvojica' === $a ) { // druhý prijal pozvánku
+		$par(); $o = array( 'ok' => 1 );
+	} elseif ( 'pumpar' === $a ) {
+		mytn_spol_nastav( 1, $now, 'pumpar' ); update_user_meta( 2, 'mytn_vezie', wp_json_encode( array( 'k' => 'h1', 'cas' => $now + 60000 ) ) ); $o = array( 'ok' => 1 );
 	} elseif ( 'skor' === $a ) { // misia sa akoby začala skôr, aby skúška nemusela čakať
 		$m = get_user_meta( 1, 'mytn_drez', true ); $m['z'] -= 200000; update_user_meta( 1, 'mytn_drez', $m ); $o = array( 'ok' => 1 );
 	} elseif ( str_starts_with( $a, 'drez' ) ) {

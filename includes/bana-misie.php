@@ -62,7 +62,7 @@ function mytn_bm_preco( $uid, $id, $now, $zoznam = false ) {
 	$on = $d ? (int) $d['s'] : 0;
 	$b  = mytn_bm_bana( $id );
 	if ( ! mytn_ban_ma( $uid, $b['bana'] ) && ! ( $on && mytn_ban_ma( $on, $b['bana'] ) ) ) {
-		return 'Misie bane majú jej majitelia. ' . $b['n'] . ' sa kupuje v časti Môj biznis, vo dvojici stačí, že ju má jeden z vás.';
+		return 'Misie bane majú jej majitelia. ' . $b['n'] . ' sa kupuje v časti Moje impérium, vo dvojici stačí, že ju má jeden z vás.';
 	}
 	if ( '' !== $m['po'] && ! isset( mytn_bm_stav( $uid )['s'][ $m['po'] ] ) && ! ( $on && isset( mytn_bm_stav( $on )['s'][ $m['po'] ] ) ) ) {
 		return 'Najprv splň misiu ' . mytn_bm_misie()[ $m['po'] ]['n'] . '.';
@@ -295,12 +295,12 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$n   = mytn_ban_nast();
 	$S   = array();
 	foreach ( mytn_bm_misie() as $id => $q ) {
-		$S[ mytn_bm_bana( $id )['bana'] ][] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ), 'hot' => isset( mytn_bm_stav( $uid )['s'][ $id ] ) ? 1 : 0 );
+		$S[ mytn_bm_bana( $id )['bana'] ][] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ), 'dnes' => mytn_mj_dnes( mytn_bm_pokus( $uid, $id, $now ), 'bm-' . $id ), 'hot' => isset( mytn_bm_stav( $uid )['s'][ $id ] ) ? 1 : 0 );
 	}
 	$o = (array) $o;
 	foreach ( $S as $b => $m ) {
 		$volna = $n['zap'] && ! mytn_ban_ma( $uid, $b );
-		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
+		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'nema' => ! mytn_ban_ma( $uid, $b ), 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
 	}
 	return $o;
 } );

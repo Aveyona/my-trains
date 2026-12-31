@@ -2,6 +2,7 @@
 // a hneď je v ňom v službe (src/nastup-mapa.js, src/sprievodca-hra.js). Bez výcviku je položka zamknutá a vedie do výcviku.
 // Výcvik aj to, či vlak vozí cestujúcich, stráži server (akcia sprstart v includes/sprievodca.php). Sumy v texte sú z MYTN_SPR, meniť naraz.
 import { smieSpr, voziLudi } from './nastup-mapa.js';
+import { misiaPlna } from './spolocne.js';
 import { hm } from './cestovny.js';
 
 const DOPREDU = 2 * 36e5, KONCI = 6e5; // ako dlho dopredu sa hľadajú príchody do stanice; vlak, ktorý o chvíľu skončí, sa neponúka
@@ -9,7 +10,7 @@ const DOPREDU = 2 * 36e5, KONCI = 6e5; // ako dlho dopredu sa hľadajú príchod
 export const SPRIEVODCA_VYBER = {
   /** vlaky s cestujúcimi, ktoré práve idú: tu = prídu do stanice st alebo v nej stoja, inde = ostatné od najbližších, h = vedú ich hráči */
   vlakySpr(st, t = Date.now()) {
-    const G = this.graf, s = this.st[st], o = { tu: [], inde: [], h: [] }, H = this.h, dial = (p) => Math.hypot((p.x - s.lon / 1e7) * 0.66, p.y - s.lat / 1e7); for (const x of this.hraci) if (x.id !== this.cfg.id && this.vek(x) < 25 && voziLudi(H, x.d, x.d.gvd && G && G.vlak(x.d.gvd))) o.h.push({ k: 'h' + x.id, x, d: dial(x.d) });
+    const G = this.graf, s = this.st[st], o = { tu: [], inde: [], h: [] }, H = this.h, dial = (p) => Math.hypot((p.x - s.lon / 1e7) * 0.66, p.y - s.lat / 1e7); for (const x of this.hraci) if (x.id !== this.cfg.id && this.vek(x) < 25 && !misiaPlna(x, this.cfg.id) && voziLudi(H, x.d, x.d.gvd && G && G.vlak(x.d.gvd))) o.h.push({ k: 'h' + x.id, x, d: dial(x.d) });
     o.h.sort((a, b) => a.d - b.d); if (!G) return o; const Z = this.zabrate(), I = [], osob = (T) => voziLudi(H, H.ai.zlozenie(T), T);
     for (const T of G.dnes(t)) { if (Z.has(T.id)) continue; const p = G.poloha(T, t); if (!p || p.havaria) continue; const C = G.casySkut(T), kon = C[C.length - 1].pr; if (kon - t < KONCI || kon > 8e15) continue; const q = { k: 'v' + T.id, T, i: p.i, C, d: dial(p), stoji: p.stoji }; const j = C.findIndex((c, n) => n >= p.i && c.st === st); if (j >= 0 && C[j].pr - t < DOPREDU) o.tu.push({ ...q, j }); else I.push(q); }
     o.tu = o.tu.sort((a, b) => a.C[a.j].pr - b.C[b.j].pr).filter((q) => osob(q.T)).slice(0, 8); for (const q of I.sort((a, b) => a.d - b.d)) { if (o.inde.length >= 8) break; if (osob(q.T)) o.inde.push(q); } return o;

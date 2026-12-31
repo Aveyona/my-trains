@@ -302,6 +302,7 @@ for (zac, L, f), VV in ((TRD, V_D), (TRE, [(0, V_LOMNICA), (5.75, 20)])):
 OZ = {j for j, k in TRF if j not in TRD[0]}
 for j in OZ: VR[j] = [[0, V_OZ]]
 if CHZ: VR = {j: [[0, V_CHZ if HR[j]['m'] else V_KOL]] for j in range(len(HR))}
+# rýchlosti Korytničky a ČHŽ potom ešte prepíše tools/uzke-rychlosti.mjs --zapis (31. 12. 2026, misie boli zdĺhavé)
 if KOR:  # podľa polomeru oblúka: 30 v priamej, 20 pod 80 m; na koncoch trate 15
     for j, e in enumerate(HR):
         l = LineString(e['p']); o = []

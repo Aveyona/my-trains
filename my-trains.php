@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.9
+ * Version: 1.0.11
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.9';
+const MYTN_VERSION = '1.0.11';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -166,6 +166,8 @@ require_once MYTN_DIR . 'includes/leopoldov.php'; // misie z areálov v Leopoldo
 require_once MYTN_DIR . 'includes/policia-pokuty.php'; // pokuty, odobratie preukazu, oddelenie a námietky
 require_once MYTN_DIR . 'includes/kufor.php'; // misia Kufor, ktorý nie je môj (Čierna nad Tisou)
 require_once MYTN_DIR . 'includes/psychiatria.php'; // vyšetrovňa rušňovodičov v Pezinku, má len jedného majiteľa
+require_once MYTN_DIR . 'includes/pokracovanie.php'; // rozohratá misia po obnovení stránky
+require_once MYTN_DIR . 'includes/listky.php'; // odmena za odhalené neplatné lístky
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';

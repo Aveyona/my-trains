@@ -3,6 +3,8 @@
 const sedi = ['sú v ňom traja a hrajú karty', 'je prázdny a dvere držia', 'sú v ňom štyria a hádajú sa o okno', 'sú v ňom štyria a spia'];
 /** [čo robiť teraz, tlačidlo alebo hľadanie, koľkokrát, hotovo] */
 export const LEOPOLDOV = {
+  // Neviditeľný atrament
+  xleo11: ['Prejdi cisterny a nájdi tú, ktorá vonia citrónom.', { n: 6, co: 'cisterna', zle: 'vonia citrónom, niekto pri nej písal', dobre: ['vonia ako liehovar', 'vonia ako liehovar, len viac', 'nevonia, zato kvapká z nej rosa', 'je studená a čistá'], kl: 'Privoňať k ďalšej', ozn: 'Pozrieť pri ventile', chyba: 'Tu nikto nepísal, hľadaj ďalej.' }, 1, 'Pri ventile je polovica citróna. Listy treba zohriať, písmo sa ukáže teplom.'],
   // Vlak dlhý 192 kilometrov
   xleo21: ['Prezri zeminu, do výstavy patrí len tá z bašty.', ['Prekopnúť kopu', 'Vytiahnuť trpaslíka', 'Prikryť zeminu plachtou'], 3, 'Zemina je čistá, trpaslík cestuje s tebou v kabíne.'],
   xleo22: ['V zemine je zasypaná lopata. Nájdi ju.', { n: 6, co: 'vpich', zle: 'cinkol o železo', dobre: ['šiel hladko', 'narazil len na kameň', 'šiel ako do masla'], kl: 'Pichnúť ďalej', ozn: 'Vyhrabať, čo tam je' }, 1, 'Je to lopata s menom majiteľa na rúčke.'],
@@ -34,4 +36,4 @@ export const jeLeopoldov = (k) => !!LEOPOLDOV[k];
 /** úlohy samotného rušňovodiča, src/leopoldov.js; rovnaké sú v MYTN_LEO_VODIC (includes/leopoldov.php) */
 export const LEO_VODIC = ['leoatr', 'leohes', 'leokm1', 'leokm2', 'vazspev', 'vazkm', 'vazkm2'];
 /** misie s väzňami: len pre dvoch a na čas, v minútach; rovnaké sú v MYTN_VAZ_CAS (includes/leopoldov.php) */
-export const VAZ_CAS = { hvaz1: 30, hvaz2: 35, hvaz3: 25, hvaz4: 50 };
+export const VAZ_CAS = { hvaz1: 30, hvaz2: 35, hvaz3: 25, hvaz4: 37 };

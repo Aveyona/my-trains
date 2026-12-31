@@ -27,7 +27,7 @@ function mytn_vojna_chyba( $uid ) {
 	if ( ! mytn_vojna_vlak( $uid ) ) {
 		return 'Najprv získaj pancierový vlak: splň všetkých šesť misií zo Zvolena.';
 	}
-	return function_exists( 'mytn_bunker_ma' ) && mytn_bunker_ma( $uid ) ? '' : 'Kúp si bunker pri svojom depe v Mojom biznise.';
+	return function_exists( 'mytn_bunker_ma' ) && mytn_bunker_ma( $uid ) ? '' : 'Kúp si bunker pri svojom depe v časti Moje impérium.';
 }
 
 /** Dvojica vodiča a strelca z pohľadu hráča alebo null. */
@@ -72,7 +72,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 		}
 	}
 	if ( $m ) {
-		$o[] = array( 'st' => MYTN_PANCIER_ST, 'n' => 'Vojenské misie s Hurbanom', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m, 'kup' => null );
+		$o[] = array( 'st' => MYTN_PANCIER_ST, 'n' => 'Vojenské misie s Hurbanom', 'kde' => 'Hrať online', 'typ' => 'specialna', 'nema' => ! ( function_exists( 'mytn_bunker_ma' ) && mytn_bunker_ma( $uid ) ), 'm' => $m, 'kup' => null );
 	}
 	return $o;
 } );
