@@ -39,6 +39,7 @@ require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo sk
 require_once MYTN_DIR . 'includes/urad.php'; // Dopravný úrad v Bratislave, jeho majiteľ je policajt
 require_once MYTN_DIR . 'includes/policia.php'; // práca policajta: kontroly, konflikty, vyšetrovanie nehôd
 require_once MYTN_DIR . 'includes/policia-misie.php'; // päť policajných misií
+require_once MYTN_DIR . 'includes/policia-pokuty.php'; // pokuty, odobratie preukazu, oddelenie a námietky
 require_once MYTN_DIR . 'includes/policia-zbran.php'; // služobná zbraň, vyšetrovanie výstrelov, pokuty a zákaz práce
 require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/rdepa.php'; // rušňové depá na kúpu

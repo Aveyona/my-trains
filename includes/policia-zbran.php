@@ -46,7 +46,8 @@ function mytn_pz_uloz( $uid, $d ) {
 
 /** Prečo hráč teraz nesmie robiť policajta; '' = smie. Úrad mu ostáva a cestuje zadarmo ďalej. */
 function mytn_pol_zakaz( $uid, $now ) {
-	$d = mytn_pz_meta( $uid );
+	$d        = mytn_pz_meta( $uid );
+	$d['zak'] = max( (int) $d['zak'], mytn_pp_zakaz_do( $uid, $now ) );
 	if ( $d['zak'] > $now ) {
 		return 'Prácu policajta máš zakázanú do ' . wp_date( 'j. n. Y H:i', (int) ( $d['zak'] / 1000 ) ) . '. Dopravný úrad ti ostáva.';
 	}
@@ -71,7 +72,7 @@ function mytn_pz_stav( $uid, $now ) {
 		'zbran' => ! $d['vys'] && $d['bez'] <= $now && '' === mytn_pol_zakaz( $uid, $now ) ? 1 : 0,
 		'vys'   => $d['vys'] ? 1 : 0,
 		'bez'   => max( 0, (int) $d['bez'] - $now ),
-		'zak'   => max( 0, (int) $d['zak'] - $now ),
+		'zak'   => max( 0, max( (int) $d['zak'], mytn_pp_zakaz_do( $uid, $now ) ) - $now ),
 		'sk'    => (int) $d['sk'],
 		'dlh'   => (int) $d['dlh'],
 		'ch'    => count( mytn_pz_chyby( $d, $now ) ),
