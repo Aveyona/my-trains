@@ -7,6 +7,7 @@ import { Straznici, OBT_HLIADKY, REC } from './straznici.js';
 import { ParaMisia } from './para-misia.js';
 import { suma } from './misie.js';
 import { ukazNavod } from './drezina-navod.js';
+import { cakaNaDruheho } from './pokracovanie.js';
 
 const LON = 190334300, LAT = 491049800, HODINA = 1, A = -19.1 * Math.PI / 180, CA = Math.cos(A), SA = Math.sin(A);
 /** z osí hál do osí misie */
@@ -56,11 +57,13 @@ export class VykresMisia extends ParaMisia {
   // ---------------------------------------------------------------- začiatok
   uvod() { this.h.radio('Kresliarka Anna', `Volám sa Anna a v Drevine som kreslila celý život. Ráno všetko z dvora vyvezú na skládku, aj výkres veľkej píly z roku 1940. Nikto mi neverí, že tam ešte je. Schovala som ho ${this.V.t}. Rušeň ťa čaká na vlečke na severnom konci areálu.`); if (this.dvaja) this.h.toast(`<b>${this.h.esc(this.meno)}</b> dostal výzvu, že má prísť za tebou. Kým nepríde, stálych strážnikov pri výkrese a pri rušni tu niet.`); }
   uvodDruhy() { this.h.radio('Kresliarka Anna', `Pomôž hráčovi ${this.meno} nájsť môj výkres. Je ${this.V.t}. Pri ňom aj pri rušni stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom.`); }
+  get nazovMisie() { return 'Výkres z roku 1940'; }
+  get miesta() { return [VECI, SKRYSE, TRASY, ZAC, VLECKA]; }
   async zacni(bok = 0) {
     this.V = SKRYSE[this.va * 5 % SKRYSE.length]; const { e, s } = VLECKA;
     await this.h.postav(() => { const E = this.h.net.edges[e]; return E && E.x ? { P: [[e, -1]], e, s, d: -1 } : null; }, () => [...this.svet(ZAC[0] + bok, ZAC[1] + bok / 2), this.uhol(P(1, -0.6))], HODINA);
     this.priprav(); Object.assign(this, { par: null, zas: 0, rec: null, mier: 0, zasluha: 0, ziad: [0, 0, 0], ziadV: 0, ja: null, on: 1, krk: 1, paka: 0, cas: 0, tP: 0, hluk: 0, konc: 0, ox: undefined, bol: 0, pos: null });
-    if (!(this.cfg && this.cfg.u)) this.navod(); if (this.dvaja) this.spoj();
+    if (!(this.cfg && this.cfg.u) && !this.pokr) this.navod(); if (this.dvaja) this.spoj();
   }
   priprav() {
     this.uprac(); const { scene, ces, net } = this.h, g = (this.g = new THREE.Group()), y0 = (this.y0 = net.yNear(...this.svet(...ZAC), 400) ?? 0), zem = (x, z) => ces.zem(...this.svet(x, z), y0);
@@ -69,7 +72,7 @@ export class VykresMisia extends ParaMisia {
     this.nizko = []; const daj = (m, x, z, y) => { this.nizko.push({ m, y, p: this.svet(x, z) }); g.add(m); }; for (const q of VECI) { const b = new Builder(), y = zem(q.x, q.z); this.vec(b, q, y); const m = new THREE.Mesh(b.build(), mat); m.castShadow = m.receiveShadow = true; daj(m, q.x, q.z, y); } scene.add(g); this.steny = []; this.cu = []; this.cuP = [];
     // výkres: zrolovaný papier previazaný červenou stužkou, v tme sa len slabo belie
     { const q = this.V, x = q.x + q.o[0], z = q.z + q.o[1], y1 = zem(x, z), y = y1 + 0.09, [X, Z] = this.svet(x, z), p = new Builder(); p.rod([X - 0.45, y, Z], [X + 0.45, y, Z], 0.06, 0xd9cfae, 14).rod([X - 0.03, y, Z], [X + 0.03, y, Z], 0.066, 0xb8322a, 14); this.pk = new THREE.Mesh(p.build(), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x4a4638 })); daj(this.pk, x, z, y1); this.kp = [X, Z]; }
-    const [ob] = this.h.obt(), O = { ...(OBT_HLIADKY[ob] || OBT_HLIADKY.normalna), n: POCET[ob] || POCET.normalna };
+    const ob = this.ob, O = { ...(OBT_HLIADKY[ob] || OBT_HLIADKY.normalna), n: POCET[ob] || POCET.normalna };
     this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35) });
     this.C = this.S.L.map(() => this.policajt());
   }
@@ -94,7 +97,7 @@ export class VykresMisia extends ParaMisia {
     const hl = na && k < 5 && this.S.L.some((s) => s.st === 'nahana' && Math.hypot(s.x - L.x, s.z - L.z) < 26), kb = hl ? this.budka() : null;
     const h = na ? (hl ? { x: kb[0], z: kb[1], y: L.y, ide: false, bezi: false } : { x: 1e7, z: 1e7, y: 0, ide: false, bezi: false }) : { x: p.x, z: p.z, y: p.y, ide: rych > 0.4, bezi: rych > 2.8 }; this.ja = na ? null : h;
     if (this.rec) { const s = this.S.L[this.rec.i], d = s && !na ? Math.hypot(s.x - h.x, s.z - h.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); } h.rec = !!this.rec || this.mier > 0; const H = [h], q = this.par;
-    if (q) { if (q.ja) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
+    if (q) { if (q.ja && !q.nie) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
     if (this.cas > 2 && !cita && this.S.krok(Math.min(dt, 0.1), H) === 'chyteny') return void this.chyteny(); if (this.S.nova) this.zakric(...this.S.nova);
     this.kresli(dt, T); if ((this.tP -= dt) <= 0) { this.tP = 0.15; this.panel(); }
   }
@@ -121,7 +124,7 @@ export class VykresMisia extends ParaMisia {
     return { ...o, V: this.va, p: this.krk, S: this.S.L.map((s) => [z2(s.x), z2(s.z), z2(s.a), STAVY.indexOf(s.st), z2(s.pod)]), R: [V.H.e, z2(V.H.s), V.H.d, z2(S.v * S.flip)], P: V.P.slice(-6).map((q) => [q.e, q.d]), H: z2(this.hluk) };
   }
   prislo(d, vek) {
-    const b = this.par, { toast, esc } = this.h, on = esc(this.meno); if (!(d && (d.ja || d.p) && vek < 15000)) { if (b && (!d || vek > 15000)) { this.par = null; toast(this.vedie ? `<b>${on}</b> odišiel. Stáli strážnici sú preč, misiu dokončíš sám.` : `Čakám na spojenie s hráčom <b>${on}</b>.`, 'bad'); if (this.vedie) this.bezStrazi(); } return; }
+    const b = this.par, { toast, esc } = this.h, on = esc(this.meno); if (cakaNaDruheho(this, d, vek, d && (d.ja || d.p))) return;
     const J = d.ja || [b ? b.x : 0, b ? b.z : 0, 0, 0]; this.par = { ...d, x: b ? b.x : J[0], z: b ? b.z : J[1], y: b ? b.y : this.y0, mier: b ? b.mier : 0, r: d.r || null, t: 0 }; if (!b && this.vedie && this.krk < 3) { this.strazi(); this.h.snd.radio(0.6); toast(`<b>${on}</b> je tu. Pri výkrese aj pri rušni teraz stojí strážnik, jeden z vás ho musí zabaviť.`); }
     if (d.k && !this.paka) { this.paka = 1; this.krk = Math.max(2, this.krk); this.pk.visible = false; this.h.snd.beep(990, 0.12); toast(`<b>${on}</b> našiel výkres!`); this.tP = 0; } if (this.vedie) return;
     if (d.p) this.krk = Math.max(d.p, this.paka ? 2 : 1); const V = this.h.vlak(), R = d.R; if (R && d.P && d.P.length && this.h.net.edges[R[0]]) { V.zPolohy({ P: d.P, e: R[0], s: R[1] + R[2] * R[3] * Math.min(1.5, vek / 1000), d: R[2] }); this.rv = R[3]; }

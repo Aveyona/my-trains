@@ -149,6 +149,12 @@ function mytn_pm_miesto( $uid, &$j, $k, $now ) {
 	return $d <= MYTN_PM_KM ? '' : 'Ešte nie si na mieste: ' . $k['n'] . '.';
 }
 
+/** Misia pre hru: názov, stanica, limit, odmena a kroky s otázkami v poradí $P. */
+function mytn_pm_popis( $id, $P ) {
+	$m = MYTN_PM[ $id ];
+	return array( 'id' => $id, 'n' => $m['n'], 'st' => $m['st'], 'min' => $m['min'], 'zac' => $m['zac'], 'cez' => $m['cez'] ?? null, 'eur' => $m['eur'], 'kroky' => mytn_pm_kroky( $id, $P ) );
+}
+
 /** Akcie mstart, mkrok (o = odpoveď), mzrus. Volá mytn_pol_rest(), hráč už je policajt. */
 function mytn_pm_rest( $uid, $in, $now ) {
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'policia', $x, array( 'status' => $s ) );
@@ -174,8 +180,7 @@ function mytn_pm_rest( $uid, $in, $now ) {
 			return $p;
 		}, MYTN_PM[ $id ]['k'] );
 		mytn_pm_uloz( $uid, 'mytn_pm_jazda', array( 'm' => $id, 'od' => $now, 'cas' => $now, 'i' => 0, 'zle' => 0, 'P' => $P ) );
-		$m = MYTN_PM[ $id ];
-		return array( 'id' => $id, 'n' => $m['n'], 'st' => $m['st'], 'min' => $m['min'], 'zac' => $m['zac'], 'cez' => $m['cez'] ?? null, 'eur' => $m['eur'], 'kroky' => mytn_pm_kroky( $id, $P ) );
+		return array( 'od' => $now ) + mytn_pm_popis( $id, $P );
 	}
 	if ( 'mkrok' !== $a ) {
 		return $zle( 'Neznáma akcia.', 400 );

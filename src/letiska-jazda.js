@@ -1,6 +1,7 @@
 // Jazdy taxíkom medzi stanicou a letiskom: bežné od staníc Bratislava hlavná stanica, Košice a Poprad-Tatry a taxíkové časti misií letísk.
 // Hráč sám šoféruje (MYTN.sofer.misia v src/sofer.js). Miesta, texty, limity aj odmeny posiela server (includes/letiska-jazdy.php), ten overuje polohu taxíka a čas.
 import { suma } from './misie.js';
+import { autoUloz } from './pokracovanie.js';
 
 const BLIZKO = 250; // m od stredu stanice, kde sa cestujúci ponúknu
 export const PRUDKO = 5.5, STRATA = 6; // brzdenie v m/s² a stratená rýchlosť v m/s, od ktorej je pre krehký náklad prudké
@@ -31,6 +32,15 @@ export class LetJazda {
       try { this.J = await h.sofer.misia({ od: r.od || h.net.stations.findIndex((s) => s.name === r.st), ciel: [...b.p, b.n], okruh: 60, text: () => this.text(), prichod: (s) => this.prichod(s), koniec: (d) => this.koniec(d) }); this.r = r; } catch (e) { h.api({ akcia: 'jzrus' }).catch(() => {}); throw e; }
       h.snd.beep(880, 0.15); h.toast(r.m ? h.esc(b.t) : `Vezieš ${LUDIA[r.ludi]}. Do cieľa máš ${min(r.min)}.`);
     } catch (e) { h.toast(h.esc(e.message), 'bad'); } finally { this.ide = 0; }
+  }
+  // ---- pokračovanie po obnovení stránky (src/pokracovanie.js); krok a čas pozná server
+  get nazovMisie() { return 'Taxíkom na letisko'; }
+  ulozStav() { const { r, J } = this; if (!r) return this.ide ? undefined : null; if (!J) return undefined; return { z: r.z, d: { nar: J.narazy, brz: this.brz, auto: autoUloz(this.h.net, J.T) } }; }
+  async obnov(d, o) {
+    const { h } = this, r = o.r, b = r.body[Math.min(o.i, r.body.length - 1)]; this.ide = 1; try {
+      await h.cestStart(h.net.stations.findIndex((s) => s.name === r.st)); this.J = await h.sofer.misia({ od: d.auto, ciel: [...b.p, b.n], okruh: 60, text: () => this.text(), prichod: (s) => this.prichod(s), koniec: (q) => this.koniec(q) }); this.J.narazy = d.nar;
+      Object.assign(this, { r, i: Math.min(o.i, r.body.length - 1), od: performance.now() - o.ubeh, brz: d.brz, dv: 0, pust: 1, v0: 0, zle: new Set(), otv: 0, O: null, hl: '' });
+    } finally { this.ide = 0; }
   }
   text() {
     const r = this.r; if (!r) return ''; const z = r.min * 60 - (performance.now() - this.od) / 1000, b = r.body[this.i], n = this.J ? this.J.narazy : 0;
