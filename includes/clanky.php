@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'predny-choc', 'v' => '1.0.8', 't' => 'Z Predného Choča bez motora', 'p' => 'Rozbehni sa dolu svahom, nájdi stúpavý prúd a pristaň až na letisku Lisková.', 'i' => array( 'predny-choc', 'Závesné rogalo nad Liptovom.' ), 'o' => array(
+			'Na Prednom Choči nad Liskovou je v lese čistina, z ktorej v skutočnosti štartujú rogalá a paraglajdy. V hre je na tom istom mieste, s výhľadom na Ružomberok a trate pod ním. V lete a za sucha tam stretneš rogalistov s trénerom klubu a troch paraglajdistov. Občas niekto z nich odštartuje a pristane na lúke letiska.',
+			'Kto má letisko Lisková, môže štartovať tiež a za let neplatí. Rogalo nemá motor, preto pomaly klesá. Výšku získaš len v stúpavom prúde, ktorému sa hovorí stupák:',
+			array( 'najsilnejší je v lete cez deň, nad poľami a skalami, nad lesom je slabší', 'v zime, v daždi a v noci nie je žiadny a let je len krátky zlet do doliny', 'spoznáš ho podľa krúžiacich vtákov a bielych kôp na oblohe', 'variometer ukazuje, ako rýchlo stúpaš, a pri stúpaní pípa' ),
+			'Keď priletíš príliš nízko nad les alebo na koľaje, nič sa ti nestane a začneš znova na štarte.',
+		), 'k' => 'V Mojom biznise otvor Letisko Lisková a vyber Na Predný Choč s rogalom bez motora. Rozbeh je W, zatáčaš A a D, spomalíš S. Na mobile na to slúži kruh vľavo dole.' ),
 		array( 's' => 'letisko-liskova', 'v' => '1.0.6', 't' => 'Letisko Lisková a let motorovým rogalom', 'p' => 'Pozri si trate okolo Ružomberka z výšky. Rogalo čaká na majiteľa letiska.', 'i' => array( 'letisko-liskova', 'Motorové rogalo nad letiskom Lisková.' ), 'o' => array(
 			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Vzlieta a pristáva na ňom Cessna s nápisom Chmelko a občas tam sadne aj vírnik Milan bez mapy.',
 			'Na stojisku čaká motorové rogalo, lietať na ňom môže len majiteľ letiska. Sadneš si doň, rozbehneš sa po tráve a pri 50 km/h sa samo zdvihne. Riadok Teraz ti vždy povie, čo robiť. Keď sa pristátie nepodarí, nikomu sa nič nestane a rogalo ťa čaká znova na letisku.',
