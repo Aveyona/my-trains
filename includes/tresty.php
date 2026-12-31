@@ -138,6 +138,9 @@ function mytn_preukaz_chyba( $uid, $druh ) {
 	$now = (int) round( microtime( true ) * 1000 );
 	$t   = mytn_tresty( $uid, 0, $now );
 	$ms  = $t['s'] - $now;
+	if ( ! empty( $t['ps'] ) ) {
+		return new WP_Error( 'preukaz', 'Najprv potrebuješ povolenie vyšetrovne v Pezinku. Otvoríš ju v hlavnom menu pri svojom profile. Dovtedy nemôžeš viesť vlak online, voľná jazda ti ostáva.', array( 'status' => 403 ) );
+	}
 	if ( ( $ms <= 0 && empty( $t['pr'] ) ) || in_array( $druh, MYTN_TB_SMIE, true ) ) {
 		return null;
 	}

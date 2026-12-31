@@ -175,6 +175,7 @@ import { KameraTunel } from './kamera-tunel.js';
 import { Vzad } from './vzad.js';
 import { Odvolanie } from './odvolanie.js';
 import { Rusnovodic } from './rusnovodic.js';
+import { Vysetrovna } from './psychiatria.js';
 import { Vycvik } from './vycvik.js';
 import { Znacky3d } from './znacky-3d.js';
 import { Trenazer } from './trenazer.js';
@@ -1116,6 +1117,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   // ------------------------------------------------------------ pešo po mape
   const dvereV = cestujuci.dvereV = new Dvere({ snd, cam, zem: (x, z, y) => (peso ? peso.podlaha(x, z, y) : null), vnutri: () => (!S.run ? null : peso.on ? (peso.vo && peso.vo.cab ? { G: peso.G(), C: peso.vo.cab } : null) : S.view === 0 && !vlak.car && SPEC.osob ? { G: diel(), C: cab } : null) }); vlak.dvereV = dvereV; const dvereO = new DvereOnline({ dvere: dvereV, online: () => online, ai, spr, ja: () => ({ id: S.sleduj || (CFG.hrac && CFG.hrac.id), L: loco, V: vlak }) });
   const rv = new Rusnovodic({ vycvik: () => naPresk(), app, hrac: CFG.hrac, esc, toast: (t, c) => toast(t, c), posli: (u, b) => posli(u, b), profil: (p) => { M('prof').innerHTML = profilHtml(p, CFG.hrac.meno, esc); }, jazdi: () => S.run || odvol.on, vyhod: () => { if (jazdim() && (S.online || S.plne)) odvol.h.menu(); } });
+  const vysetrovna = new Vysetrovna({ app, hrac: CFG.hrac, esc, posli: (u, b) => posli(u, b), profil: (p) => rv.h.profil(p), psy: () => vysetrovna.psy || null, zmena: () => { const b = mojeDepo && !mojeDepo.el.hidden && mojeDepo.tab === 'ma' && mojeDepo.karty.ma; if (b) b.nacitaj(['V', 'R']).then(() => { b.lavy(); b.detail(); }).catch(() => {}); } }); // vysetrovna.psy = okno psychotestov (src/psychotesty.js), nastaví ho výcvik
   /** trenažér z učebnice: cvičný vlak v Liptovskej Teplej, po ňom sa vráti hráčov vlak a stanica */
   const trenazer = new Trenazer({ app, S, I, brz: () => jazda1.brzdenie(), net, vlak, skBrzdy: null, uloz: (k, n) => vyc.cvicenie(k, n), huka: () => !!snd.h || performance.now() - (snd.tH || -9e9) < 320, radio: (k, t) => radio.prijmi(k, t), klaves: (id) => kl.prve(id), smie: () => (jazdim() ? 'Najprv opusti vlak, v ktorom ideš.' : ''),
     /* krúžok aj slovný opis miesta prvku, rovnaké ako pri spúšťaní rušňa */ ukaz: (id) => { if (S.view !== 0 || S.sit < 0 || S.ws) return ''; if (!start.r.parentNode) app.append(start.r); start.terc({ prvok: id }); const p = prv.miesto(id, new THREE.Vector3()); return p ? kde(cab, S.sit, p) + (start.r.classList.contains('mimo') ? ', otoč sa tam' : '') : ''; },
