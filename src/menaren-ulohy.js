@@ -1,6 +1,11 @@
 // Úlohy pri vlaku v misiách okolo meniarne Kráľova Lehota (data/misie-menaren.json). S druhým hráčom ich robí vozmajster vlastnou postavou, sám hráč ich spraví tlačidlami pri zastavení. Kreslí ich src/karci.js, miesta sú v src/pomocnik-miesta.js.
 /** [čo robiť teraz, tlačidlo alebo hľadanie, koľkokrát, hotovo] */
 export const MENAREN = {
+  // Transformátor pre Lehotu
+  xmen11: ['Skontroluj reťaze, ktoré držia transformátor.', 'Napnúť reťaz', 4, 'Reťaze sú napnuté.'],
+  xmen12: ['Jedna reťaz je voľná. Nájdi ju.', { n: 6, co: 'reťaz', zle: 'cinká a dá sa pohnúť rukou', dobre: 'je napnutá', kl: 'Skúsiť ďalšiu', ozn: 'Napnúť reťaz' }, 1, 'Reťaz je napnutá.'],
+  xmen13: ['Presuň transformátor z vozňa do kobky. Poradie je dôležité.', ['Zaistiť vozeň klinmi', 'Položiť koľajničky ku kobke', 'Uvoľniť reťaze', 'Zdvihnúť transformátor zdvihákmi', 'Pomaly ho presunúť do kobky'], 5, 'Transformátor stojí v kobke.'],
+  xmen14: ['Z transformátora kvapká olej. Zastav ho.', ['Posvietiť pod nádobu', 'Dotiahnuť ventil', 'Utrieť podlahu vozňa'], 3, 'Olej už netečie.'],
   // Meniareň na kolesách
   xmen21: ['Skontroluj popruhy, ktoré držia transformátor a usmerňovač.', 'Dotiahnuť popruh', 4, 'Popruhy držia.'],
   xmen22: ['Vzadu sa hýbe debna s izolátormi. Nájdi ju.', { n: 6, co: 'debna', zle: 'sa pri dotyku pohla', dobre: 'stojí pevne', kl: 'Skúsiť ďalšiu', ozn: 'Zaistiť debnu klinom' }, 1, 'Debna je zaistená a izolátory sú celé.'],

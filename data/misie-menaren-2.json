@@ -1,0 +1,165 @@
+{
+ "hlavne": {
+  "hmen1": {
+   "nazov": "Transformátor pre Lehotu",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Liptovský Mikuláš",
+   "ciel": "Kráľova Lehota",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "transformátor pre meniareň",
+   "rus": "diesel",
+   "supr": "",
+   "poc": "",
+   "t": "Meniareň v Kráľovej Lehote čaká na nový transformátor. Pomaly ho privez z Liptovského Mikuláša na hlbinnom vozni, zatlač ho na slepú koľaj a odtiaľ ho pristav rovno pred kobku pri budove.",
+   "z": "Transformátor stojí vo svojej kobke. Keď ho zapoja, meniareň pôjde znova naplno.",
+   "zz": "Transformátor je pri meniarni, do kobky ho presunú elektrikári.",
+   "eur": 5000,
+   "xp": 350,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xmen11",
+    "xmen12",
+    "xmen13"
+   ],
+   "var": [
+    {
+     "n": "Mastná škvrna",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xmen11",
+      "xmen14",
+      "xmen13"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xmen11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Nepohol sa?",
+   "kto": "Elektrikár",
+   "stoj": 25,
+   "t": "Transformátor je ťažký a vysoký. Zastav, pozrieme, či sa na oblúkoch nepohol.",
+   "u": "Zastav, skontrolujú sa reťaze.",
+   "stoji": "Kontrolujú sa reťaze.",
+   "konce": [
+    "Reťaze držia, môžeme ďalej."
+   ]
+  },
+  "xmen12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Čo to cinká?",
+   "kto": "Elektrikár",
+   "stoj": 28,
+   "t": "Vzadu niečo cinká. Zastav, jedna reťaz sa asi uvoľnila.",
+   "u": "Zastav, hľadá sa voľná reťaz.",
+   "stoji": "Hľadá sa voľná reťaz.",
+   "konce": [
+    "Reťaz je napnutá a nič necinká."
+   ]
+  },
+  "xmen13": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "areal",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Do kobky",
+   "kto": "Meniareň",
+   "stoj": 35,
+   "t": "Stojíš presne pred kobkou. Nehýb vlakom, transformátor presunieme na koľajničky.",
+   "u": "Stoj, transformátor sa presúva do kobky.",
+   "stoji": "Transformátor sa presúva do kobky.",
+   "konce": [
+    "Transformátor sedí na svojom mieste. Ďakujeme."
+   ]
+  },
+  "xmen14": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Mastná škvrna",
+   "kto": "Elektrikár",
+   "stoj": 28,
+   "t": "Na podlahe vozňa je mastná škvrna. Zastav, pozrieme, či z transformátora netečie olej.",
+   "u": "Zastav, hľadá sa, odkiaľ tečie olej.",
+   "stoji": "Hľadá sa, odkiaľ tečie olej.",
+   "konce": [
+    "Ventil je dotiahnutý, olej už netečie."
+   ]
+  }
+ }
+}
