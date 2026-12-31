@@ -2182,5 +2182,55 @@
     "https://www.gesetze-bayern.de/Content/Document/BayEBOA-ANL_21"
    ]
   ]
+ },
+ "htep1": {
+  "h": [
+   "Košická tepláreň spaľovala uhlie od roku 1967. Vlaky s ním prichádzali na vlastnú vlečku a uhlie sa sypalo do zásobníka pod koľajou.",
+   "Na vlečke je koľajová váha. Zmluva o dodávke uhlia z roku 2019 žiadala, aby v ňom neboli cudzie predmety.",
+   "Posledné zásoby uhlia sa minuli vo februári 2025, v hre uhlie jazdí ďalej. Koľajnica vo vozni je vymyslená."
+  ],
+  "z": [
+   [
+    "Register zmlúv: vlečka teplárne, zmluva so ŽSR 21/2023-KE",
+    "https://www.crz.gov.sk/zmluva/4725831/"
+   ],
+   [
+    "Register zmlúv: dodávka uhlia do teplárne, 2019",
+    "https://www.crz.gov.sk/zmluva/4050264/"
+   ],
+   [
+    "Global Energy Monitor: Košice power station",
+    "https://www.gem.wiki/Kosice_power_station"
+   ]
+  ]
+ },
+ "htep2": {
+  "h": [
+   "Výlet Z teplárne do mlyna sa naozaj konal 21. júna 2025. Spojil prehliadku košickej teplárne a mlyna v Kostoľanoch nad Hornádom.",
+   "Že výletníci išli motorovým vozňom radu 850 až na vlečku, stratený fotograf aj starý kvások sú vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica Košice",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "htep3": {
+  "h": [
+   "Štyri plynové motory s výkonom spolu 36 MW nahradili v teplárni päťdesiatročné uhoľné kotly. Slávnostne ich spustili 20. novembra 2019.",
+   "Spotreba uhlia mala vďaka nim klesnúť z 880-tisíc na 130-tisíc ton za rok.",
+   "Nočná cesta motora po koľajniciach údolím Hornádu je vymyslená."
+  ],
+  "z": [
+   [
+    "oEnergetice.cz: V košickej teplárni budú plynové motory s výkonom 36 MW",
+    "https://oenergetice.cz/teplarenstvi/kosicke-teplarne-budou-vybudovany-kogeneracni-jednotky-vykonu-36-mwe"
+   ],
+   [
+    "SITA: Košická tepláreň preinvestovala 35 miliónov eur",
+    "https://sita.sk/venergetike/kosicka-teplaren-preinvestovala-35-milionov-eur/"
+   ]
+  ]
  }
 }

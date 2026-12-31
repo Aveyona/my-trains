@@ -60,6 +60,7 @@ magnezit v: Košice=Magnezitka Ťahanovce
 štrk na cestu v: Košice=dvor pri hornej hale Magnezitky
 drevo n: Košice=sklad pri Hornáde
 štrk v: Košice=sklad pri Hornáde
+plynový motor v: Košice=Tepláreň Košice
 papier n: Žilina osobná stanica=papiereň Žilina
 debny so strojmi n: Žilina osobná stanica=Celulózka
 toaletný papier n: Žilina osobná stanica=papiereň Žilina

@@ -30,4 +30,4 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 } );
 
 /** Koniec v areáli je od stanice Košice ďalej než 2,5 km, preto sa príchod overuje pri ňom: id => stanica podľa mytn_stanice_siet(). */
-const MYTN_AREAL_KONIEC = array( 'hmag2' => array( 'Magnezitka Ťahanovce', 212604804, 487498182 ), 'hmag3' => array( 'Magnezitka Ťahanovce', 212606768, 487522527 ) );
+const MYTN_AREAL_KONIEC = array( 'hmag2' => array( 'Magnezitka Ťahanovce', 212604804, 487498182 ), 'hmag3' => array( 'Magnezitka Ťahanovce', 212606768, 487522527 ), 'htep1' => array( 'Tepláreň Košice', 212720743, 486948873 ), 'htep3' => array( 'Tepláreň Košice', 212714126, 486989017 ) );

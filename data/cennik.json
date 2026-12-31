@@ -684,6 +684,10 @@
    "n": "Plošinový vozeň s vyslobodzovacím tankom",
    "c": 3600
   },
+  "PMO": {
+   "n": "Plošinový vozeň s plynovým motorom",
+   "c": 3600
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400
