@@ -104,7 +104,8 @@ def suprava_nakladna(r, nap, L):
 
 VLECKY = {15605, 15608, 15609, 15612, 15607, 15606,  # vlečka píly v Liptovskom Hrádku: nakladá sa a posúva na nej v misiách, cudzie vozne tam nesmú stáť
           14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,  # Mondi v Ružomberku; hrany vypíše tools/skusky/arealy-volne.mjs
-          16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099}  # Chemosvit Svit, silo Spišské Vlachy
+          16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099,
+          11467, 11468, 11450, 11449, 11437, 11439, 11452, 11454, 11436, 11432, 11431, 11434, 11433, 11453, 11490, 11429}  # Chemosvit Svit, silo Spišské Vlachy, papiereň a tepláreň v Žiline
 
 
 def vynechane():

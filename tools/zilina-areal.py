@@ -131,7 +131,8 @@ def main():
                 x, y = int(p[0] + (q[0] - p[0]) * t) - U0, int(p[1] + (q[1] - p[1]) * t) - V0
                 if 2 < x < U1 - U0 - 3 and 2 < y < V1 - V0 - 3 and m3[y - 2:y + 3, x - 2:x + 3].any(): L += math.dist(p, q) / 8
         if L > 3: print('koľaj v stavbe', n, round(L), 'm', [round(v) for v in P[0] + P[-1]])
-    a, b, c, d, k = HALDA; h = np.where(zelen, 0, H)[c - V0:d - V0, a - U0:b - U0].copy(); h[:, 58:][: 90] = np.minimum(h[:, 58:][: 90], 1.5); h[76:104] = np.minimum(h[76:104], 2); h[100:, 40:] = np.minimum(h[100:, 40:], np.linspace(9, 1, h.shape[1] - 40)); h = cv2.GaussianBlur(np.clip(h, 0, 16), (15, 15), 0)
+    a, b, c, d, k = HALDA; h = np.where(zelen, 0, H)[c - V0:d - V0, a - U0:b - U0].copy(); h[:, 58:][: 90] = np.minimum(h[:, 58:][: 90], 1.5); h[76:104] = np.minimum(h[76:104], 2); h[:16] = np.minimum(h[:16], 2);  # v 14 až 30 namerala lietadlom pásový most, nie uhlie
+    h[100:, 40:] = np.minimum(h[100:, 40:], np.linspace(9, 1, h.shape[1] - 40)); h = cv2.GaussianBlur(np.clip(h, 0, 16), (15, 15), 0)
     g = [[round(max(0, float(h[min(j, h.shape[0] - 1), min(i, h.shape[1] - 1)])) * 10) for i in range(0, b - a + 1, k)] for j in range(0, d - c + 1, k)]
     print('kvádrov', [len(o['k']) for o in von], 'skrytých domov', [len(o['s']) for o in von], 'mimo', ost, 'halda najviac', max(map(max, g)) / 10)
     if sys.argv[1:2] == ['nahlad']:

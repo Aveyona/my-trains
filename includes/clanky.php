@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'areal-pri-vahu-v-ziline', 'v' => '1.0.8', 't' => 'Žilina: papiereň, tepláreň a tajný náklad', 'p' => 'Dva závody pri Váhu vyzerajú ako v skutočnosti, dajú sa kúpiť a čakajú v nich tri misie.', 'i' => array( 'zilina-areal', 'Papiereň a tepláreň pri Váhu v Žiline.' ), 'o' => array(
+			'Budovy, komíny aj koľaje stoja tam, kde v skutočnosti. Vyšší komín teplárne má 192 metrov.',
+			'Papiereň aj tepláreň kúpiš v Mojom biznise za 300 000 €. Za vlak s ich tovarom alebo surovinou dostaneš 3 500 €, najviac za tri vlaky denne.',
+			array( 'Ľahké debny: koniec vojny, v papieroch ťažké stroje, v debnách len šrot. Jazdi tak, aby inšpektor v kabíne nič nezbadal.', 'Strategická surovina: jún 1988, vezieš plný vlak toaletného papiera a výpravcovia sa vypytujú.', 'Tisíc ton do rána: mrzne a teplárni dochádza uhlie. Vozne zatlačíš pod prístrešok podľa hlásení. Vo dvojici ich hlási druhý hráč, sám ich počuješ zo skládky.' ),
+			'Papiereň stojí v Žiline od roku 1906 a toaletný papier vyrába od roku 1983. O zachránených strojoch sa v Žiline rozpráva, priebeh jázd, rozhovory a inšpektora sme si vymysleli.',
+		), 'k' => 'Na Mape klikni na stanicu Žilina alebo Čadca a vyber misiu.' ),
 		array( 's' => 'dopravny-urad-a-policia', 'v' => '1.0.7', 't' => 'Staň sa policajtom na trati', 'p' => 'Kto vlastní Dopravný úrad v Bratislave, kontroluje vlaky, vyšetruje nehody a jazdí policajným autom.', 'i' => array( 'policia', 'Policajné auto pri priecestí v Senci.' ), 'o' => array(
 			'Areál Dopravného úradu kúpiš v Mojom biznise za 2 500 000 €. Sám nezarába, zarábaš prácou policajta. Mať ho môže viac hráčov a pri predaji sa vráti 80 % ceny.',
 			'Policajt cestuje všetkými vlakmi zadarmo a môže:',
