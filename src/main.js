@@ -223,6 +223,7 @@ import { Hodnotenie } from './hodnotenie.js';
 import { efekty } from './efekty.js';
 import { Karta } from './karta.js';
 import { Hlasenie } from './hlasenie.js';
+import { Snimka, jeServisny } from './snimka.js';
 import { Cesta } from './cesta.js';
 import { Start } from './start.js';
 import { nafarbi, prekresliRusne } from './farby.js';
@@ -372,7 +373,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     else if (startKam) { const naj = (f) => { const v = st.on.filter((o) => net.edges[o.e] && f(o)), w = sysR ? v.filter(podTrol) : v, z = w.length ? w : v, m = Math.max(...z.map((o) => net.edges[o.e].main)); return z.filter((o) => net.edges[o.e].main === m); };
       const k = c.filter((o) => (!e0 || podTrol(o)) && ide(o)), j = k.length ? k : naj(ide), n = j.length ? j : naj((o) => !net.stations[startKam[0]].on.length || kam({ e: o.e, s: o.s, d: smer(o) }, startKam[0])); if (n.length) { c = n; e0 = c.some(podTrol); } }
     // odstavené vozne iných hráčov: vlak nevznikne na nich ani tesne pri nich, keď je iná koľaj
-    if (online && online.vozne && online.vozne.length) { const W = online.vozne.map((q) => ({ id: q.id, M: podVlakom(net, q) })), L = dlzka(n), cisto = (o) => !vCeste(net, { e: o.e, s: o.s, d: smer(o) }, L, W).length, v = c.filter(cisto); if (v.length) c = v; else { const j = st.on.filter((o) => net.edges[o.e] && (!e0 || podTrol(o)) && (!startKam || ide(o)) && cisto(o)); if (j.length) c = j; } }
+    if (online && online.vozne && online.vozne.length) { const W = online.vozne.map((q) => ({ id: q.id, M: podVlakom(net, q) })), L = dlzka(n), cisto = (o) => !vCeste(net, { e: o.e, s: o.s, d: smer(o) }, L, W).length, v = c.filter((o) => (!e0 || podTrol(o)) && cisto(o)); if (v.length) c = v; else { const j = st.on.filter((o) => net.edges[o.e] && (!e0 || podTrol(o)) && (!startKam || ide(o)) && cisto(o)); if (j.length) c = j; } }
     // koľaj, na ktorej stojí vlak iného hráča, sa vynechá; keď nie je iná, best.ob = kto na nej stojí
     let ob = null; const V = online && online.drziace ? online.drziace() : []; if (V.length) { const L = dlzka(n), kto = (o) => vCeste(net, { e: o.e, s: o.s, d: smer(o) }, L, V), pod = (o) => !e0 || podTrol(o), z = c.filter(pod), v = z.filter((o) => !kto(o).length); if (v.length) c = v; else { const j = st.on.filter((o) => net.edges[o.e] && pod(o) && (!startKam || ide(o)) && !kto(o).length), m = Math.max(...j.map((o) => net.edges[o.e].main)); if (j.length) c = j.filter((o) => net.edges[o.e].main === m); else ob = kto; } }
     for (const o of c) { if (e0 && !podTrol(o)) continue; const p = net.at(o.e, o.s), d = (Math.abs(p.tx) > 0.15 ? p.tx : -p.tz) * sgn > 0 ? 1 : -1, fx = p.tx * d, fz = p.tz * d, lat = (p.x - st.x) * -fz + (p.z - st.z) * fx; if (!best || lat > best.lat) best = { lat, e: o.e, s: o.s, d }; }
@@ -570,6 +571,9 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   /** chat vo vlaku: miestnosti Nahlásenie poruchy a Vlaky */
   const chat = CFG.chat ? new Hlasenie(app, CFG.chat, { hrac: CFG.hrac, login: CFG.loginUrl || '/', esc, snd, toast: (t, c) => toast(t, c), udalost: () => { if (S.cheat) toast('Po zapnutí cheatu sú misie do konca jazdy vypnuté.', 'bad'); else if (!naTrati()) toast('Udalosti sú len v jazde online.', 'bad'); else if (udal.bezi || !udal.vyvolaj('', 1)) toast('Teraz sa udalosť vyvolať nedá, skús to o chvíľu.', 'bad'); }, cheat: () => { if (!S.run) { toast('Kód 666 platí až počas jazdy.', 'bad'); return ''; } if (vPretekoch()) { toast('V pretekoch kód 666 neplatí.', 'bad'); return ''; } if (drezM.on || paraM.on) { toast(`Teraz nie, hliadka by ťa počula. Najprv dostaň ${paraM.on ? 'rušeň' : 'drezinu'} preč.`, 'bad'); return ''; } S.turbo = S.turbo ? 0 : 1; let bola = false; if (S.turbo) { kartaR.cheat(); if (!S.cheat) { S.cheat = 1; store.set('cheat', 1); udal.reset(); bola = online ? online.cheat(true) : false; } } snd.beep(S.turbo ? 1320 : 520, 0.3); toast(S.turbo ? '<b>Šinkanzen zapnutý.</b> Najvyššia rýchlosť je 666 km/h.' + (CFG.hrac ? (bola ? ' Misia sa zrušila.' : '') + ' Do konca tejto jazdy nezískaš peniaze, XP ani body.' : '') : 'Šinkanzen vypnutý, rušeň má svoje pôvodné hodnoty.' + (CFG.hrac ? ' Odmeny sa začnú počítať až v novej jazde.' : ''), 'ok'); return S.turbo ? 'Šinkanzen zapnutý, rušeň ide až 666 km/h. Misie a odmeny sú do konca jazdy vypnuté. Ďalšie 666 ho vypne.' : 'Šinkanzen vypnutý.'; },
     zavrete: () => mysou(), udaje: () => [(S.online && online && online.cp && online.cp.cislo) || (S.plne ? 'vlastný vlak' : 'voľná jazda'), model.nazov, (I.st ? 'pri stanici ' + net.stations[I.st.i].name : net.stations[sel.st].name), Math.round(Math.abs(S.v) * 3.6) + ' km/h', net.raw ? (net.raw.lat - center.z / net.raw.ky).toFixed(4) + ', ' + (net.raw.lon + center.x / net.raw.kx).toFixed(4) : '', 'verzia ' + (CFG.version || '')].filter(Boolean).join(' · ') }) : null;
+  /** servisný vlak smie poslať do chatu chybu aj so snímkou obrazu hry (src/snimka.js) */
+  const servisny = () => jazdim() && !S.cest && jeServisny({ rusen: model.id, vozne: vlak.voz.map((v) => v.t && v.t.m), misia: S.online && online && online.cp && online.cp.misia, odtah: posunU.odt });
+  const snimka = chat ? new Snimka(app, { chat, servis: servisny, platno: () => { draw(); return cv; }, udaje: () => [chat.h.udaje(), 'grafika ' + QUAL[qn].name].join(' · '), esc, snd, toast: (t, c) => toast(t, c), zavrete: () => mysou() }) : null;
 
   // ------------------------------------------------------------ ovládanie
   const act = {
@@ -624,6 +628,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
       { const n = S.rv ? vlak.voz.length : 1; if (n > vlak.osob) return toast('Do vozňa sa odtiaľto prejsť nedá.'); vlak.vstup(n); S.wz = S.rv ? vlak.pred(n) : -vlak.pred(1); } S.sit = -1; S.wx = 0; look.yaw = S.rv ? 0 : Math.PI; look.pitch = 0; app.classList.add('mt-walk'); toast(touch ? 'Si vo vlaku. Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš.' : 'Si vo vlaku: W A S D, L pri voľnom sedadle = sadnúť si, K = späť do rušňa.'); },
     karta() { odomkni(); kartaR.otvor(); },
     volba1() { if (!kamL.zavolaj() && !udal.volba(0) && !radio.volba(0)) volby.volba(0); }, volba2() { if (!udal.volba(1) && !radio.volba(1)) volby.volba(1); },
+    snimka() { if (!snimka) return toast('Chat teraz nie je dostupný.'); odomkni(); snimka.odfot(); },
     chat() { if (!chat) return toast('Chat teraz nie je dostupný.'); odomkni(); chat.prepni(); },
     hudba() { if (S.run) kabR.prepni(); }, radio() { if (start.klaves('radio')) return; radio.toggle(); }, hovor() { radio.hovorit(true); }, krok() { start.urob(); },
     help() { if (help.hidden) pomoc(); help.hidden = !help.hidden; mysou(); }, menu() { menu.hidden ? openMenu() : closeMenu(); }, horn(on) { snd.horn(on !== false); }, hornV() { snd.horn(true, 'v'); }, hornP() { snd.horn(true, 'p'); }, hud() { app.classList.toggle('mt-nohud'); },
@@ -759,7 +764,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   const dist = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m');
 
   // ------------------------------------------------------------ HUD
-  let dot = null; app.innerHTML = ''; app.append(cv, radio.el, vyj.el); if (chat) app.append(chat.el);
+  let dot = null; app.innerHTML = ''; app.append(cv, radio.el, vyj.el); if (chat) app.append(chat.el, snimka.el);
   const ui = el('div', 'mt-ui'), fps = el('div', 'mt-fps'); app.append(ui, fps); let fN = 0, fT = 0;
   ui.innerHTML = `<div class="mt-next"><p class="ry"><b data-k="v">0</b> km/h<i data-k="lim"></i></p><p><b data-k="st"></b> <span data-k="sd"></span></p><p data-k="tb" class="nv"></p><p data-k="zk" class="vp bad"></p><p data-k="kn"></p><p data-k="nl2"></p><p data-k="nav" class="nv"></p><p data-k="vpred" class="vp"></p><p data-k="tr"></p><p data-k="cas" class="cs"></p></div>
     <div class="mt-map"></div>
@@ -772,7 +777,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   ui.querySelectorAll('[data-a]').forEach((b) => { const a = b.dataset.a; let rep; const off = () => { clearInterval(rep); if (a === 'horn') snd.horn(false); S.tw = 0; };
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.sit < 0 && S.view === 0 && (a === 'up' || a === 'down')) { S.tw = a === 'up' ? 1 : -1; return; } ukon(a); act[a](true); hud(); if (a === 'up' || a === 'down') rep = setInterval(() => { act[a](); hud(); }, 260); }); b.addEventListener('pointerup', () => { off(); if (a === 'walk' || a === 'vlak') mysou(); }); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); b.addEventListener('keydown', (e) => { if (e.code === 'Enter') { if (!e.repeat) ukon(a); act[a](true); hud(); if (a === 'horn') setTimeout(off, 600); } }); });
   const toastE = ui.querySelector('.mt-toast'); let tt, drzi = 0, caka = null; /* drz = správa od hráča: tak dlho ju iné hlásenie neprepíše, počká; chyby idú hneď */ function toast(h, c = '', drz = 0) { if (!drz && c !== 'bad' && performance.now() < drzi) { caka = [h, c]; return; } drzi = drz ? performance.now() + drz : 0; toastE.innerHTML = kl.text(bezKlaves(h)); toastE.className = 'mt-toast on ' + c; clearTimeout(tt); tt = setTimeout(() => { const q = caka; caka = null; drzi = 0; if (q) toast(...q); else toastE.className = 'mt-toast'; }, Math.max(4200, drz)); }
-  dot = new Dotyk(app, { ostrek: () => ostrekS.ma, dotyk: touch, pes: () => !!(dominoM && dominoM.pohlad) || !!(pomocM && pomocM.pohlad), bdi: () => bdelost.h.plati() && !peso.on && !vlak.car, S, act, snd, ukon: (k) => ukon(k), vozne: () => (S.run && !S.sleduj ? spr.popis : ''), klaves: (id) => (kl.K[id] ? kl.popis(id).split(' / ')[0] : ''), maPult: (id) => prv.da(id), priPulte: () => S.view === 0 && S.sit >= 0 && !S.ws && !vlak.car, hud: () => hud(), mysou: () => mysou(), mapa: (m) => nastavMapu(m) }); dot.pult(model);
+  dot = new Dotyk(app, { ostrek: () => ostrekS.ma, dotyk: touch, pes: () => !!(dominoM && dominoM.pohlad) || !!(pomocM && pomocM.pohlad), bdi: () => bdelost.h.plati() && !peso.on && !vlak.car, S, act, snd, ukon: (k) => ukon(k), vozne: () => (S.run && !S.sleduj ? spr.popis : ''), klaves: (id) => (kl.K[id] ? kl.popis(id).split(' / ')[0] : ''), maPult: (id) => prv.da(id), priPulte: () => S.view === 0 && S.sit >= 0 && !S.ws && !vlak.car, hud: () => hud(), mysou: () => mysou(), mapa: (m) => nastavMapu(m), servis: () => !!snimka && servisny() }); dot.pult(model);
   const set = (k, v) => { if (K[k]._v !== v) { K[k]._v = v; K[k].textContent = v; } };
   function hud() {
     app.classList.toggle('mt-online', !!S.online); if (dot) dot.krok();
@@ -1261,7 +1266,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   };
   /** začne na nástupišti stanice i; vlak hráča sa neukáže a nikomu nezavadzia */
   const cestStart = async (i, id) => {
-    S.havaria = null; if (jazdim()) online.h.koniecJazdy(); online.stop(); sup = { id: 'misia', nazov: 'Cestujúci', voz: [] }; if (sel.st !== i || !S.ready) await online.h.dostan(i); for (let k = 0; k < 300 && !S.ready; k++) await new Promise((q) => setTimeout(q, 100)); if (!S.ready) throw new Error('Stanicu sa nepodarilo načítať, skús to znova.');
+    S.havaria = null; if (jazdim()) online.h.koniecJazdy(); online.stop(); sup = { id: 'misia', nazov: 'Cestujúci', voz: [] }; if (sel.st !== i || !S.ready || !net.stations[i].on.length /* stanica je vybraná v menu, ale mapa pri nej ešte nie je načítaná */) await online.h.dostan(i); for (let k = 0; k < 300 && !S.ready; k++) await new Promise((q) => setTimeout(q, 100)); if (!S.ready) throw new Error('Stanicu sa nepodarilo načítať, skús to znova.');
     { const v = store.get('seen', 0); store.set('seen', 1); jazdi(true); store.set('seen', v); } S.plne = 0; S.cest = 1; S.light = 0; S.stopped = -1; toastE.innerHTML = ''; toastE.className = 'mt-toast'; peso.tretia = 1; peso.obnov(net.stations[i].x, net.stations[i].z, loko.y, 0); peso.drzY = 0; peso.naPeron(i); pose(); trees.last = null; for (let k = 0; k < 6; k++) world.update(center, 1); info(); hud(); markR(); cestO.zacni(i, id); online.sync();
   };
   /** pozvánka k rulete: 'tu' = hráč je pešo v Ružomberku, 'volny' = nejazdí a môže tam začať, '' = má vlak, misiu, cestu alebo riadi premávku */
