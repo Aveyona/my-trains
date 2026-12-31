@@ -51,11 +51,17 @@ function mytn_den_pridaj( $uid, $sek, $m, $otv = 0 ) {
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET sek = sek + %d, m = m + %d, otv = otv + %d WHERE den = %s AND user_id = %d", round( $sek ), round( $m ), $otv, $den, $uid ) ); // phpcs:ignore WordPress.DB
 }
 
+/** Vyhľadávač alebo iný robot podľa toho, ako sa predstaví. */
+function mytn_robot() {
+	$ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	return '' === $ua || preg_match( '/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|headless|lighthouse|monitor/i', $ua );
+}
+
 /** Otvorenie stránky hry. Vyhľadávače a iné roboty sa nerátajú, o návštevníkovi sa neukladá nič. */
 function mytn_den_otvorenie() {
-	$ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-	if ( '' !== $ua && ! preg_match( '/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|headless|lighthouse|monitor/i', $ua ) ) {
+	if ( ! mytn_robot() ) {
 		mytn_den_pridaj( get_current_user_id(), 0, 0, 1 );
+		function_exists( 'mytn_nav_otvorenie' ) && mytn_nav_otvorenie( get_current_user_id(), time() * 1000 );
 	}
 }
 

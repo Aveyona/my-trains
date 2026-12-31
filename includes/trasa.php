@@ -115,8 +115,8 @@ function mytn_trasa_over( $uid, $m, $now ) {
 	$z  = $st[ (int) $m->zac ] ?? null;
 	$c  = $st[ (int) $m->ciel ] ?? null;
 	$km = $z && $c ? mytn_vzd( $z[1] / 1e7, $z[2] / 1e7, $c[1] / 1e7, $c[2] / 1e7 ) : 0;
-	if ( (int) $m->zac === (int) $m->ciel && defined( 'MYTN_MONDI_OKRUH_KM' ) ) { // do areálu papierne a späť: priama vzdialenosť je nula, cesta sa aj tak musí prejsť
-		$km = MYTN_MONDI_OKRUH_KM;
+	if ( (int) $m->zac === (int) $m->ciel && defined( 'MYTN_OKRUHY' ) ) { // do areálu závodu a späť: priama vzdialenosť je nula, cesta sa aj tak musí prejsť
+		$km = (float) $m->km;
 	}
 	if ( ! empty( $m->vypravca ) ) { // ponuku výpravcu mohol hráč prijať už na ceste
 		$km -= 6;

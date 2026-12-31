@@ -108,7 +108,7 @@ O.addEventListener('input', (e) => {
 });
 F.addEventListener('submit', (e) => {
   const zla = (k, id, t) => { e.preventDefault(); karta = k; vyb[k] = id; kresli(); q('[data-k=stav]').textContent = t; };
-  for (const [id, m] of Object.entries(D.hlavne)) { if (!m.nazov.trim()) return zla('hlavne', id, 'Neuložené: hlavná misia potrebuje názov.'); for (const s of [m.zac, m.ciel, ...(m.var || []).flatMap((v) => [v.zac, v.ciel])]) if (s && !stanica(s)) return zla('hlavne', id, `Neuložené: stanicu „${s}“ sieť nepozná, vyber ju zo zoznamu.`); if (m.zac && m.zac === m.ciel && id !== 'hmon1') return zla('hlavne', id, 'Neuložené: začiatok a cieľ sú rovnaká stanica.'); }
+  for (const [id, m] of Object.entries(D.hlavne)) { if (!m.nazov.trim()) return zla('hlavne', id, 'Neuložené: hlavná misia potrebuje názov.'); for (const s of [m.zac, m.ciel, ...(m.var || []).flatMap((v) => [v.zac, v.ciel])]) if (s && !stanica(s)) return zla('hlavne', id, `Neuložené: stanicu „${s}“ sieť nepozná, vyber ju zo zoznamu.`); if (m.zac && m.zac === m.ciel && !['hmon1', 'hspv3'].includes(id)) return zla('hlavne', id, 'Neuložené: začiatok a cieľ sú rovnaká stanica.'); }
   for (const [id, m] of Object.entries(D.bocne)) { if (!m.n.trim() || !m.t.trim() || !m.konce.filter(Boolean).length) return zla(m.chyba ? 'chyby' : 'bocne', id, 'Neuložené: misia alebo prekážka potrebuje názov, zadanie a aspoň jeden záver.'); if (m.stan && !stanica(m.stan)) return zla(m.chyba ? 'chyby' : 'bocne', id, `Neuložené: stanicu „${m.stan}“ sieť nepozná, vyber ju zo zoznamu.`); }
   F.elements.misie.value = JSON.stringify(D); F.elements.karta.value = karta; F.elements.vybrana.value = vyb[karta] || ''; zmenene = false;
 });
