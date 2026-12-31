@@ -1421,5 +1421,39 @@
     "https://zilina.dnes24.sk/okres/liptovsky-mikulas/zmizne-zeleznicna-vlecka-z-cesty-88094"
    ]
   ]
+ },
+ "pd:Košice: Hornád": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Južne od osobnej stanice je veľké koľajisko pre nákladné vlaky. Pri Hornáde má sklad s vlastnou koľajou, dlhú bočnú rampu a portálový žeriav.",
+   "Úloha a zloženie vozňov sú v hre vymyslené, miesto a rozmiestnenie koľají sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "pd:Košice: pahorok": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Zvážny pahorok je nízky kopček na koľaji. Rušeň cezeň pomaly tlačí vozne, na vrchole sa odvesia a dolu na správnu koľaj zídu vlastnou váhou. Tak sa z jedného vlaku rýchlo poskladá niekoľko nových.",
+   "Úloha, zloženie vlaku a presné miesto pahorka na koľaji sú v hre odhad."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
  }
 }
