@@ -35,6 +35,8 @@ export class PlanAut {
   /** o = miery plánu: P = ako dlho sa ide podľa plánu (s), DALEKO a NECH = kde sa smie objaviť a zmiznúť (m), hust(l) = koľko ich je na ceste, diel(l) = podiel, ktorý sa z nich ukáže (smie závisieť len od mapy a kvality), v(q, l) = rýchlosť; bez o sú to autá */
   constructor(pr, o) { this.pr = pr; this.o = { P, DALEKO, NECH, maj: 1, volno: 14, diel: () => 1, hust: (l) => l.len * l.k[2] * HUST, v: PlanAut.rychlost, ...o }; this.reset(); }
   reset() { this.m = new Map(); this.tS = 0; this.t0 = 0; this.tl = 0; }
+  /** hráč ubral počet v nastaveniach: z naplánovaných, ktoré ešte nevyrazili, ostane podiel k */
+  uber(k) { for (const [id, q] of this.m) if (!q.st && !q.maj && nah(q.h, 91) >= k) this.m.delete(id); }
   /** spoločný čas v sekundách */
   cas() { return (Date.now() + (this.pr.posun ? this.pr.posun() : 0)) / 1000; }
   /** rýchlosť, s akou plán počíta */

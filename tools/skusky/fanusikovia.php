@@ -31,8 +31,8 @@ mytn_fan_koniec( 1, 'hfut3b', $ms() - 5 ); over( 'po návrate druhá skupina', a
 $r = mytn_fan_koniec( 1, 'hfut3c', $ms() ); over( 'po tretej znova od začiatku', array( '', true ), array( $r['dalej'], in_array( 'hfut3', $pon( 1 ), true ) ) );
 $wpdb->query( 'SELECT 1' ); update_user_meta( 1, 'mytn_fan', array( 'hfut3' => $ms() - MYTN_FAN_CAKA - 1 ) ); over( 'na druhý deň sa začína prvou', 'hfut3', mytn_fan_cast( 1, $ms() ) );
 // dvojica
-over( 'pre dvoch sám nezačne', true, str_contains( (string) $prijmi( 'hfut5' ), 'usporiadateľa' ) );
-$par( 1, 2, 0, 'strelec' ); over( 'ani so strelcom', true, str_contains( (string) $prijmi( 'hfut5' ), 'usporiadateľa' ) );
+over( 'pre dvoch sám nezačne', true, str_contains( (string) $prijmi( 'hfut5' ), 'nemôžeš hrať sám' ) );
+$par( 1, 2, 0, 'strelec' ); $prijmi( 'hfut5' ); over( 'strelcovi misia zmení prácu na usporiadateľa', 'usporiadatel', mytn_spol_meta( 2 )['rola'] );
 $par( 2, 1 ); over( 'štadión má usporiadateľ, vodič vidí len misiu pre dvoch', array( 'hfut5' ), $pon( 2 ) );
 $par( 1, 2 ); over( 's usporiadateľom ide', true, is_int( $prijmi( 'hfut5' ) ) );
 $a = function ( $u, $x, $k ) { $GLOBALS['UID'] = $u; $r = rest( array( 'akcia' => $x, 'i' => $k ) ); return is_wp_error( $r ) ? $r->m : $r['spol']['kar']; };

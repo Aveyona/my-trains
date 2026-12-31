@@ -18,7 +18,7 @@ $q = $zoz( 1, 'hcad1' ); over( 'zamknutá ukáže podiel a cenu', array( false, 
 $wpdb->query( 'INSERT INTO ' . mytn_pod_tab() . " (st, c, user_id, plat) VALUES ('" . MYTN_CADCA_ST . "', 1, 1, 1)" );
 over( 'podiel otvorí prvé štyri', array( 'hcad1', 'hcad2', 'hcad3', 'hcad4' ), $pon( 1 ) );
 over( 'cudzí podiel nestačí', array(), $pon( 2 ) );
-$q = $zoz( 1, 'hcad5' ); over( 'pri piatej je vopred napísané, že treba druhého hráča', true, ! $q['ok'] && str_contains( $q['pod'], 'pozvi ho ako vozmajstra' ) );
+$q = $zoz( 1, 'hcad5' ); over( 'pri piatej je vopred napísané, že treba druhého hráča', true, ! $q['ok'] && str_contains( $q['pod'], 'pozvi ho do misie' ) );
 over( 'štvrtá je označená pre dvoch', array( 2, true ), array( $zoz( 1, 'hcad4' )['hraci'], str_contains( $zoz( 1, 'hcad4' )['t'], 'piata neotvorí' ) ) );
 over( 'pri misii z inej stanice je napísaný začiatok', array( true, true ), array( str_contains( $zoz( 1, 'hcad2' )['t'], 'Začína sa v stanici Krásno nad Kysucou.' ), str_contains( $zoz( 1, 'hcad1' )['t'], 'Začína sa v stanici Čadca (Makovské nástupište).' ) ) );
 $prijmi = function ( $id ) use ( $z ) { $GLOBALS['UID'] = 1; $m = $z['hlavne'][ $id ]; $r = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $m['druh'], 'zac' => mytn_stanica_index( $m['zac'] ), 'ciel' => mytn_stanica_index( $m['ciel'] ), 'co' => $m['co'], 'vlastna' => $id, 'plan' => time() * 1000 + 9e6 ) ); return is_wp_error( $r ) ? $r->get_error_message() : $r['id']; };

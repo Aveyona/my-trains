@@ -79,7 +79,7 @@ export class TratUlohy {
   k_strom(s, dt, v, d) {
     const c = CATY[s.k]; if (s.vys) return; if (d < 3 && v > 0.3) { s.p.g = c.t; if (c.naraz) this.h.snd.hit(0.7, 70); return this.hotovo(false, c.zle); }
     if (s.faza === 'cesta') { if (v < 0.05 && (d < 180 || s.sama)) { s.faza = 'praca'; s.txt = c.praca; this.h.radio(c.kto, c.r); } else s.txt = v < 0.05 ? 'Popojdi bližšie, čata ťa odtiaľto nevidí.' : d < 180 ? `Zastav pred ${c.pred}.` : `Spomaľ a zastav pred ${c.pred}, najviac 180 m.`; }
-    else { if (v < 0.05) s.p.g = Math.min(c.t, s.p.g + dt); s.txt = v < 0.05 ? c.praca : `Zastav, ${c.este}.`; s.pod = s.p.g / c.t; if (s.p.g >= c.t) this.hotovo(true); }
+    else { if (v < 0.05) s.p.g = Math.min(this.h.pomoc2 && this.h.pomoc2() ? c.t * 0.97 : c.t /* druhý hráč ešte pomáha pri koľaji, src/pomoc.js */, s.p.g + dt); s.txt = v < 0.05 ? c.praca : `Zastav, ${c.este}.`; s.pod = s.p.g / c.t; if (s.p.g >= c.t) this.hotovo(true); }
   }
   // ------------------------------------------------------------ lavína, kamene, oprava troleja
   /** o koľko metrov je svah vedľa koľaje vyššie, a na ktorej strane */
@@ -155,7 +155,7 @@ export class TratUlohy {
   /** pracovník pri koľaji ukazuje vlaku, dvaja na ceste autám */
   poza(s, vlak, auta) { (s.C || []).forEach((c, i) => c.zrus().cakaj(1e6, i ? auta : vlak, c.smer)); }
   k_priecestie(s, dt, v, d) {
-    const w = s.kto || 'pracovník', W = s.kto || 'Pracovník'; s.stoji = s.faza === 'auta' && v < 0.05 ? 1 : 0; const caka = s.kto && this.h.pomoc && this.h.pomoc(); /* druhý hráč ešte autá nezastavil */
+    const w = s.kto || 'pracovník', W = s.kto || 'Pracovník'; s.stoji = s.faza === 'auta' && v < 0.05 ? 1 : 0; const caka = s.kto ? this.h.pomoc && this.h.pomoc() : this.h.pomoc2 && this.h.pomoc2(); /* druhý hráč ešte autá nezastavil */
     if (!this.h.cars.groups.includes(s.g)) { const n = this.h.cars.groups.find((g) => g.m.some((m) => m.e === s.e && Math.abs(m.s - s.s) < 1)); if (n) { n.rucne = s.g.rucne; s.g = n; } } // priecestia sa po načítaní okolia skladajú nanovo
     if (s.vys) { if (d < -this.h.dlzka() - 12 && s.g.rucne === 2) { s.g.rucne = 1; this.poza(s, 'volny', 'volnotrat'); } if (d < -this.h.dlzka() - 250) s.g.rucne = 0; return; }
     if (d < 25 && d > -15) s.vmax = Math.max(s.vmax, v * 3.6); if (s.faza !== 'volno' && s.je && d < 420 && s.g.rucne === 1) { s.g.rucne = 2; this.poza(s, 'stojka', 'stojka'); }

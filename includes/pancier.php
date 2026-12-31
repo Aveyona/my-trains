@@ -42,7 +42,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	if ( 'hzvo6' !== $id || ! array_diff( MYTN_PANCIER, $s, array( 'hzvo6' ) ) ) {
 		return '';
 	}
-	return 'Najprv splň prvých päť misií zo Zvolena.' . ( in_array( MYTN_PANCIER_DVAJA, $s, true ) ? '' : ' Oprava za pár hodín je pre dvoch: na Mape klikni na hráča a pozvi ho ako vozmajstra.' );
+	return 'Najprv splň prvých päť misií zo Zvolena.' . ( in_array( MYTN_PANCIER_DVAJA, $s, true ) ? '' : ' Oprava za pár hodín je pre dvoch: na Mape klikni na hráča a pozvi ho do misie.' );
 }, 10, 3 );
 
 /** Misie stanice v spoločnom zozname. */

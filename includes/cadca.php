@@ -34,7 +34,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	if ( 'hcad5' !== $id || ! array_diff( MYTN_CADCA, $s, array( 'hcad5' ) ) ) {
 		return '';
 	}
-	return 'Najprv splň prvé štyri misie z Čadce.' . ( in_array( MYTN_CADCA_DVAJA, $s, true ) ? '' : ' Tridsať promile je pre dvoch: na Mape klikni na hráča a pozvi ho ako vozmajstra.' );
+	return 'Najprv splň prvé štyri misie z Čadce.' . ( in_array( MYTN_CADCA_DVAJA, $s, true ) ? '' : ' Tridsať promile je pre dvoch: na Mape klikni na hráča a pozvi ho do misie.' );
 }, 10, 3 );
 
 /** Misie stanice v spoločnom zozname. */

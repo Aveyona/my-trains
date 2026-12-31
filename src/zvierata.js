@@ -61,7 +61,7 @@ export class Zvierata {
 
   /** V = [[x, z, rýchlosť, je to človek]…] */
   update(cam, dt, hod, V = []) {
-    if (!this.on || !this.net.raw || !this.land.t) return; dt = Math.min(dt, 0.1); const [D, N, d0, d1] = KVAL[this.kval] || KVAL.high, t = this.cas(); CAS.value = t % 5000; if ((this.tC -= dt) <= 0) { this.tC = 0.4; this.stvorce(cam, hod, D); }
+    if (!this.on || !this.net.raw || !this.land.t) return; dt = Math.min(dt, 0.1); const [D, , d0, d1] = KVAL[this.kval] || KVAL.high, N = this.max ?? 90, t = this.cas(); CAS.value = t % 5000; if ((this.tC -= dt) <= 0) { this.tC = 0.4; this.stvorce(cam, hod, D); }
     const X = Math.round(cam.x / 100) * 100, Z = Math.round(cam.z / 100) * 100, M = []; this.G.position.set(X, 0, Z);
     for (const q of (this.navyse && this.navyse.length) || this.farma ? this.L.concat(this.navyse || [], this.farma || [] /* stádo zachránenej farmy, farmy.js */) : this.L) {
       const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > D) continue; if (q.riad) { M.push([d, q]); continue; } /* zver na trati, zver-trat.js */ const [v, m] = this.hrozba(q, V), srna = q.d === 'srnka';
