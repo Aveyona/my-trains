@@ -2,12 +2,12 @@
 // a hráč má pred úsekom, po ktorom už oproti ide vlak, návestidlo Stoj. Keby sa predsa stretli, automatický vlak vycúva a uvoľní trať.
 // Pracuje s cestovným poriadkom celej trate, nielen s vlakmi v dohľade, a platí aj bez servera premávky.
 import { navrhni } from './obchadzka.js';
-const DALEKO = 26000, VOPRED = 4500, ZA = 250, CUVA = 90000, CAKA = 30, STAL = 45, NAJ = 12e5;
+const DALEKO = 26000, VOPRED = 4500, ZA = 250, CUVA = 90000, CAKA = 30, STAL = 45, NAJ = 12e5, NECAKA = 12e4;
 
 export class Stretnutia {
   /** ai = AiVlaky */
   constructor(ai) { this.ai = ai; this.H = new Map(); this.reset(); }
-  reset() { this.drz = new Set(); this.cuva = new Map(); this.prek = []; this.t = 0; this.idem = 0; this.stoji = 0; this.stop = new Set(); /* idúce vlaky, ktoré hráča na nesprávnej koľaji nemajú kade obísť */ this.bez = new Set(); this.obch = new Map(); }
+  reset() { this.drz = new Set(); this.cuva = new Map(); this.prek = []; this.t = 0; this.idem = 0; this.stoji = 0; this.stop = new Set(); /* idúce vlaky, ktoré hráča na nesprávnej koľaji nemajú kade obísť */ this.bez = new Set(); this.obch = new Map(); this.odch = { t: 0, od: 0, id: 0 }; }
   /** hrany jazdy zo zastávky i do ďalšej: { H: [[hrana, smer, od, do]], L } v metroch od začiatku prvej hrany, A a B = začiatok a koniec jazdy */
   jazda(T, i) {
     const X = this.ai.trate, j = (X.t[T.id % 10000] || [])[i], u = X.u[j]; if (!u) return null; let q = this.H.get(j); if (q) return q; const H = []; let x = 0;
@@ -61,9 +61,15 @@ export class Stretnutia {
   stoj(cesta, N) {
     const L = (this.ai.h.navest && this.ai.h.navest.L) || [], c = L.filter((q) => q.n.kind === 'm' && q.stav === 'stoj').map((q) => q.d); return (i) => c.some((d) => Math.abs(d - N[i]) < 60) || this.prek.some((o) => cesta.some((p) => { const r = o.M.get(p.e); if (!r) return false; const x = (r[p.sign > 0 ? 0 : 1] - p.from) * p.sign + p.d0, y = (r[p.sign > 0 ? 1 : 0] - p.from) * p.sign + p.d0; return y > N[i] && x < (N[i + 1] ?? N[i] + 1500); }));
   }
+  /** hráč by mal odísť, no na jeho ceste stojí vlak id z poriadku (0 = nevie sa ktorý); volá sa opakovane, kým odchod nie je povolený */
+  cakaOdchod(id) { const now = Date.now(), o = this.odch; if (now - o.t > 5000 || o.id !== id) o.od = now; o.t = now; o.id = id; }
+  /** odchod čaká len na tento stojaci vlak už príliš dlho: automatika uhne vždy */
+  uhne(id, now) { const o = this.odch; return o.id === id && now - o.t < 5000 && now - o.od > NECAKA; }
+  /** vzdialenosť od čela k poslednému hlavnému návestidlu pred miestom gap metrov ďaleko, 0 = žiadne; C = [[hrana, smer, odkiaľ]] */
+  vchod(C, gap) { const { net, world } = this.ai.h; let d = 0, naj = 0; for (const [e, q, s0] of C) { const E = net.edges[e]; if (!E || d > gap) break; const s = s0 === undefined ? (q > 0 ? 0 : E.len) : s0; for (const n of world.navest.get(e) || []) { const x = d + (n.s - s) * q; if (n.dir === q && n.kind === 'm' && !n.dwarf && x > d && x < gap - 60 && x > naj) naj = x; } d += q > 0 ? E.len - s : s; } return naj; }
   /** vlak g stojí čelom k stojacemu hráčovi: po chvíli začne cúvať. Vráti rýchlosť cúvania v m/s, 0 = necúva, null = trať je voľná a vlak zmizne */
   ustup(T, g, p, dt, now, odisiel, graf) {
-    const q = g.pr; let r = this.cuva.get(T.id); if (!r) { const caka = q && q.oproti && !q.o.vrak && (q.o.id === 'ja' || q.o.hrac) && Math.abs(q.o.v || 0) < 0.3 && q.gap < 700 && Math.abs(g.vs || 0) < 0.1 && odisiel; g.cel = caka ? (g.cel || 0) + dt : 0; if (g.cel < (p.stoji ? CAKA / 2 : CAKA) || this.ai.ob.has(T.id)) return 0; g.cel = 0; r = { stav: 'cuva', t: now, v: 0, x: 0 }; this.cuva.set(T.id, r); if (q.o.id === 'ja') this.cuvam(T); }
+    const q = g.pr; let r = this.cuva.get(T.id); if (!r) { const caka = q && q.oproti && !q.o.vrak && (q.o.id === 'ja' || q.o.hrac) && Math.abs(q.o.v || 0) < 0.3 && q.gap < (g.vch ? 1900 : 700) && Math.abs(g.vs || 0) < 0.1 && odisiel; g.cel = caka ? (g.cel || 0) + dt : 0; if (g.cel < (p.stoji ? CAKA / 2 : CAKA) || this.ai.ob.has(T.id)) return 0; g.cel = 0; r = { stav: 'cuva', t: now, v: 0, x: 0 }; this.cuva.set(T.id, r); if (q.o.id === 'ja') this.cuvam(T); }
     if (r.stav !== 'cuva') return 0; if (p.stoji || now - r.t > CUVA || r.x > 600 || (p.v < 1 && r.x > 5)) { r.stav = 'prec'; r.t = now; return null; }
     if (p.v < 1) { const of = this.ai.off.get(T.id) || 0; for (let k = 500; k < 24e5; k += 500) { const z = graf.poloha(T, now - of - k); if (!z || z.stoji) break; if (z.v >= 1) { this.ai.off.set(T.id, of + k); return 0; } } r.x = 6; return 0; } // zdržal ho server: cúva od miesta, kde začal stáť
     r.v = Math.min(8.3, p.v * 3, r.v + 0.35 * dt); r.x += r.v * dt; return r.v;

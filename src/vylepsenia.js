@@ -12,12 +12,13 @@ export const VYLEPSENIA = {
   celo: ['Zosilnené čelo', 'Po zrážke je poškodenie o 40 % menšie a oprava lacnejšia.'],
   huk: ['Silnejšia húkačka', 'Počuť ju ďalej, zvieratá utečú z trate skôr.'],
   kab: ['Tichá kabína s klimatizáciou', 'V kabíne je menej hluku a stále príjemných 21 °C.'],
+  sir: ['Prestavba na bežné koľaje', 'Širší podvozok 1 435 mm: elektráreň smie jazdiť po celom Slovensku a v zákrutách sa už nevykoľají. Rozchod potom prepínaš zadarmo.'],
   poh: ['Klimatizácia, nové sedadlá a wifi', 'Cestujúci sú spokojnejší a nastúpi ich viac, preto je vyššia aj odmena.'],
   nos: ['Zosilnený vozeň', 'Odvezie o desatinu viac nákladu. Vlak je ťažší, odmena za nákladnú misiu až o desatinu vyššia.'],
 };
 /** čo sa dá dať na toto vozidlo; C = cenník úprav zo servera, m = model */
 export const ponukaVyl = (C, m, rusen) => Object.entries(C.vyl || {}).filter(([k, q]) => VYLEPSENIA[k] && q[2] === (rusen ? 'r' : m.nakl ? 'n' : 'o')
-  && !(k === 'led' && druhSvetiel(typ(m.id)) === 'led') && !(k === 'nos' && !m.tara) && !(m.spec && m.spec.rucna && k !== 'nat')).map(([k]) => k);
+  && !(k === 'sir' && typ(m.id) !== 'elektraren') && !(k === 'led' && druhSvetiel(typ(m.id)) === 'led') && !(k === 'nos' && !m.tara) && !(m.spec && m.spec.rucna && k !== 'nat')).map(([k]) => k);
 
 /** Tempomat: drží rýchlosť ťahom aj miernym brzdením. Úkon vodiča (ťah, brzda, rýchlobrzda) ho vypne. Bdelosť nepotvrdzuje. */
 export class Tempomat {

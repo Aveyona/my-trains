@@ -236,3 +236,12 @@ Tvar je v `src/zrkadlo-tvar.js` (oblý kryt, rám, dve ramená, držiak), polohu
 
 ## Blikajúce plochy (30. 12. 2026)
 Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skusky/plochy.mjs` našla pred opravou 5 032 miest (267 m²) na 216 z 294 dielov, po oprave 147 miest (1,1 m²) na 63 dieloch. Zvyšok sú úzke hrany do 3 cm. Pri novom vozidle dávať nápisy, pruhy, lemy a dvere aspoň 2 až 3 mm pred podklad. Najčastejšie príčiny: portál prechodu v rovine čela vozňa, rám dverí v rovine boku (`vagony/dvere-jed.js`), podlaha MUV 69 v rovine rámu.
+
+## Vykoľajenie elektrárne a prestavba na bežné koľaje (30. 12. 2026, želanie majiteľa)
+- Vykoľajenie je v `src/vykolajenie.js`, platí len pre `elektraren` s rozchodom pod 1435 mm. Polomer sa ráta zo smeru koľaje 12 m pred a za vlakom. Od bočného zrýchlenia 0,66 m/s² sa vlak nakláňa, škrípe a príde varovanie (aj v riadku „Teraz“), nad 1,21 m/s² dlhšie ako 0,6 s sa prevráti von zo zákruty. Pri polomere 28 m je to 15 a 21 km/h, 50 m 21 a 28 km/h, 100 m 29 a 40 km/h.
+- **Odhad:** výška ťažiska 1,15 m a rezerva (19 a 35 % z hodnoty, pri ktorej by sa vozidlo prevrátilo samo). Povolená rýchlosť trate je bezpečná na všetkých miestach Čiernohronskej železnice (7 994 meraných miest).
+- Nehoda ide tou istou cestou ako náraz do zarážadla: karta s vinníkom, koniec jazdy, online trest `vykol` 4 000 €, 300 XP a 3 body (includes/tresty.php). Vyšetruje ju len komisia, nie AI.
+- Prestavba je vylepšenie `sir` za 45 000 € (cena je návrh, majiteľ chcel aspoň 25 000 €), len pre typ `elektraren` (`MYTN_VYL_TYP`). Kúpená elektráreň má `spec.rozchod` 0, teda bežné koľaje. Údaj `uz: 1` ju prepne späť na 760 mm, prepínanie je zadarmo.
+- Či má hráč prestavbu kúpenú: `mytn_ma_prestavbu( $uid )` na serveri, `maPrestavbu( garáž )` v src/moje.js. Misia na bežných koľajach si vypýta požičanú elektráreň cez `zamenRusen('elektraren', { ...skiny, sir: 1 })`, Karčiho misie bez toho ostávajú na 760 mm.
+- Kolesá pre oba rozchody sú v modeli, pri cudzích vlakoch sa vyberú podľa koľaje pod nimi. Podoba širokého podvozku je odhad.
+- V jazde online na bežných koľajach vezme elektráreň len servisný vlak alebo misiu, vozne neťahá (`lenSama` v src/kategorie.js, platí aj pre drezinu).

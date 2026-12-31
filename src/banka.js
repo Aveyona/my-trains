@@ -12,9 +12,9 @@ export function najviac(b, dni) { const r = b.urok / 1000; let s = Math.min(b.ma
 
 export class Banka {
   /** h ako v biznis.js */
-  constructor(h) { this.h = h; this.s = 50000; this.dni = 30; this.istota = 0; }
+  constructor(h) { this.h = h; this.s = 50000; this.dni = 30; }
   async otvor(B) {
-    this.B = B; this.istota = 0; B.innerHTML = '<p>Načítavam banku…</p>';
+    this.B = B; B.innerHTML = '<p>Načítavam banku…</p>';
     try { const r = await this.h.posli(this.h.url('banka'), { akcia: 'stav' }); if (!r || !r.lehoty) throw new Error('Banku sa nepodarilo načítať. Skús to o chvíľu znova.'); if (this.B !== B || !B.isConnected) return; this.prijmi(r); } catch (e) { if (this.B === B) B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   prijmi(r) { this.r = r; if (!r.lehoty.includes(this.dni)) this.dni = r.lehoty[r.lehoty.length - 1]; this.s = Math.min(this.s, r.max); this.h.prisla(r); this.kresli(); }
@@ -43,15 +43,15 @@ export class Banka {
     const { p } = this.r, ch = p.vsetko - this.h.penaze(), hot = Math.max(0, Math.min(100, (1 - p.dlh / p.suma) * 100));
     return `<section><h3>Tvoja pôžička ${suma(p.suma)}</h3><dl class="fi-s"><div><dt>Ešte dlhuješ</dt><dd>${suma(p.dlh)}</dd></div><div><dt>Splátka za deň</dt><dd>${suma(p.splatka)}</dd></div><div><dt>Zostáva splácať</dt><dd>${den(p.zostava)}</dd></div></dl><i class="bk-p" role="img" aria-label="Splatené ${Math.round(hot)} %"><u style="width:${hot.toFixed(1)}%"></u></i>
       ${p.dlzne ? `<p class="zle">Omeškané máš ${suma(p.dlzne)}. Banka si ich stiahne z toho, čo najbližšie zarobíš.</p>` : `<p>Ďalšiu splátku ti banka strhne ${datum(p.dalsia)} o polnoci.</p>`}<p>Doteraz si zaplatil ${suma(p.zapl)}. Úrok je ${perc(p.urok)} za deň z toho, čo ešte dlhuješ.</p></section>
-      <section><h3>Splatiť skôr</h3><p>Celú pôžičku môžeš splatiť kedykoľvek. Zaplatíš, čo ešte dlhuješ, a úrok za dnešok. Potom si môžeš požičať znova.</p><button type="button" class="main" data-a="bksplat"${ch > 0 ? ' disabled' : ''}>${this.istota ? 'Naozaj splatiť' : 'Splatiť všetko za'} ${suma(p.vsetko)}</button>${ch > 0 ? `<p class="zle">Chýba ti ${suma(ch)}.</p>` : ''}</section><section><h3>Keď nemáš na splátku</h3><p>${this.omeskanie()}</p></section>`;
+      <section><h3>Splatiť skôr</h3><p>Celú pôžičku môžeš splatiť kedykoľvek. Zaplatíš, čo ešte dlhuješ, a úrok za dnešok. Potom si môžeš požičať znova.</p><button type="button" class="main" data-a="bksplat"${ch > 0 ? ' disabled' : ''}>Splatiť všetko za ${suma(p.vsetko)}</button>${ch > 0 ? `<p class="zle">Chýba ti ${suma(ch)}.</p>` : ''}</section><section><h3>Keď nemáš na splátku</h3><p>${this.omeskanie()}</p></section>`;
   }
   klik(a, v) {
     if (a === 'bksuma') { this.s = +v; this.B.querySelector('[name=bsuma]').value = v; this.prepocitaj(); } else if (a === 'bkdni') { this.dni = +v; this.prepocitaj(); }
     else if (a === 'bkber') this.posli({ akcia: 'pozicaj', suma: this.s, dni: this.dni, splatka: splatka(this.s, this.dni, this.r.urok) }, `Banka ti požičala ${suma(this.s)}, peniaze sú na účte.`);
-    else if (a === 'bksplat') { if (!this.istota) { this.istota = 1; this.kresli(); this.B.querySelector('[data-a=bksplat]').focus(); } else this.posli({ akcia: 'splat', cena: this.r.p.vsetko }, 'Pôžička je splatená.'); } else return false; return true;
+    else if (a === 'bksplat') this.posli({ akcia: 'splat', cena: this.r.p.vsetko }, 'Pôžička je splatená.'); else return false; return true;
   }
   async posli(b, ok) {
-    if (this.caka) return; this.caka = 1; this.B.classList.add('caka'); this.istota = 0;
+    if (this.caka || !(await this.h.potvrd(b.akcia === 'splat' ? { co: 'splatiť', n: 'Celá pôžička', eur: -b.cena } : { co: 'požičať si', n: 'Pôžička od banky', eur: b.suma, t: `Banka ti bude ${den(b.dni)} strhávať ${suma(b.splatka)} za deň.` }))) return; this.caka = 1; this.B.classList.add('caka');
     try { const r = await this.h.posli(this.h.url('banka'), b); this.prijmi(r); this.h.hlas(ok); } catch (e) { this.h.hlas(e.message, 1); if (this.r.p) this.kresli(); } this.caka = 0; this.B.classList.remove('caka'); this.h.hore();
   }
   vstup(e) { if (e.name !== 'bsuma') return false; this.s = e.value === '' ? NaN : +e.value; this.prepocitaj(); return true; }

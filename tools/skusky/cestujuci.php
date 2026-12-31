@@ -41,6 +41,20 @@ $META[3]['mytn_cesta'] = json_encode( array( 'od' => $t, 'do' => 5, 'km' => 10, 
 over( 's lístkom nič', array( 1, 1000 ), array( $r( 3, array( 'akcia' => 'cespokuta', 'k' => 'g170884' ), 1000 )['listok'], (int) $p( 3 )['peniaze'] ) );
 over( 'lístok inam v tomto vlaku neplatí', 60, $r( 3, array( 'akcia' => 'cespokuta', 'k' => 'g170884', 'mimo' => 1 ), 1000 )['eur'] );
 
+// lístok na čas: hodina jazdy bez smeru
+$c = fn( $in, $n = 0, $u = 5 ) => mytn_listok_rest( $u, array( 'akcia' => 'cescas' ) + $in, $t + $n );
+$wpdb->insert( 'wp_mytn_profil', array( 'user_id' => 5, 'xp' => 0, 'peniaze' => 20, 'km' => 0, 'misie' => 0, 'druhy' => '{}' ) );
+over( 'bez kúpy len povie cenu', array( 6, 0, 20 ), array( $c( array() )['eur'], $c( array() )['zost'], (int) $p( 5 )['peniaze'] ) );
+$x = $c( array( 'kup' => 1 ) );
+over( 'hodina stojí 6 €', array( 3600000, 14, 14 ), array( $x['zost'], (int) $x['profil']['peniaze'], (int) $p( 5 )['peniaze'] ) );
+over( 'platí v každom vlaku, aj keď má lístok inam', array( 1, 1 ), array( $r( 5, array( 'akcia' => 'cespokuta', 'k' => 'g170884', 'mimo' => 1 ), 3500000 )['listok'], $r( 5, array( 'akcia' => 'cespokuta', 'k' => 'h7' ), 3500000 )['listok'] ) );
+over( 'druhá hodina sa pripočíta', 3600000 + 1800000, $c( array( 'kup' => 1 ), 1800000 )['zost'] );
+over( 'po uplynutí je pokuta', array( 0, 8 ), array( $c( array(), 7200001 )['zost'], $r( 5, array( 'akcia' => 'cespokuta', 'k' => 'g170884' ), 7200001 )['eur'] ) );
+over( 'bez peňazí nič nekúpi', array( 'Na lístok nemáš dosť peňazí.', 0 ), array( $ch( $c( array( 'kup' => 1 ), 7300000 ) ), $c( array(), 7300000 )['zost'] ) );
+$META[3]['mytn_listok_cas'] = (string) ( $t + 5 * 3600000 );
+over( 'najviac päť hodín dopredu', array( 'Lístok na čas máš kúpený na dosť dlho dopredu.', 1000 ), array( $ch( $c( array( 'kup' => 1 ), 0, 3 ) ), (int) $p( 3 )['peniaze'] + 60 ) );
+unset( $META[3]['mytn_listok_cas'] );
+
 // kontroluje hráč
 $n = 10 * 3600000;
 $sedi( 1, 'g99', 2, 'sprievodca', $n );
