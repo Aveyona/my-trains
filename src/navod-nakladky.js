@@ -19,8 +19,8 @@ export function rozbehni(S, sm, dotyk, p) {
   return { t: 'Vlak sa rozbieha, drž ťah.', p };
 }
 /** S = stav vlaku, d = metre k miestu (záporné = dozadu, 0 = vlak stojí pri stroji, null = miesto sa nenašlo), voz = text, čo sa nakladá; vráti { t, zle } */
-export function navod(S, d, voz, dotyk) {
-  const v = Math.abs(S.v), k = v * 3.6, tu = d === null || (d >= -ZA && d <= PRED), { K, brzdi } = slova(dotyk);
+export function navod(S, d, voz, dotyk, tol = 0) {
+  const v = Math.abs(S.v), k = v * 3.6, tu = d === null || (tol ? Math.abs(d) < tol * 0.8 : d >= -ZA && d <= PRED), { K, brzdi } = slova(dotyk);
   if (S.start) return { t: 'Najprv dokonči spustenie rušňa podľa postupu.' };
   if (tu) return v > 0.05 ? { t: `Zastav tu: ${brzdi}.` } : { t: `Stoj a počkaj, ${voz}.` };
   const sm = (d < 0 ? -1 : 1) * (S.flip < 0 ? -1 : 1), vzad = sm < 0, m = Math.round(Math.abs(d)), os = `ostáva ${m} m`, naj = m > 60 ? DLHO : POMALY;

@@ -53,8 +53,8 @@ export class PosunDvaja extends Posun {
     if (this.r && this.bezCesty) { if (d.f === 1) q = stoji ? { t: 'Stoj a počkaj.', p: `Výhybkár ${d.meno} ti stavia cestu.` } : { t: `Zastav: ${slova(dotyk).brzdi}.`, p: 'Cesta ešte nie je postavená.', zle: 1 }; else if (!stoji) q = { t: `Zastav: ${slova(dotyk).brzdi}.`, p: 'Ďalej potrebuješ novú cestu.', zle: 1 }; else { q = { t: 'Vypýtaj si cestu tlačidlom.', p: k.a === 'vezmi' ? 'Výhybkár ti postaví cestu k vozňom.' : 'Výhybkár ti postaví cestu na vyznačenú koľaj.' }; tl = '<button type="button" class="main" data-pd="cesta">Vypýtať cestu</button>'; } }
     this.tl = tl; super.pokyn(k.t + ` (${vz(k.n)})`, q); this.tl = '';
   }
-  vypis(a, b, koniec, O, tr) {
-    if (!this.pd) return super.vypis(a, b, koniec, O, tr); if (!tr) this.el.classList.remove('zle'); const d = this.pd, e = this.h.esc, zost = d.do ? Math.max(0, Math.ceil((d.do - Date.now()) / 1000)) : -1;
+  vypis(a, b, koniec, O, tr, tl) {
+    if (!this.pd) return super.vypis(a, b, koniec, O, tr, tl); if (!tr) this.el.classList.remove('zle'); const d = this.pd, e = this.h.esc, zost = d.do ? Math.max(0, Math.ceil((d.do - Date.now()) / 1000)) : -1;
     const t = `<small>${e(d.n)} · krok ${d.i + 1} z ${d.z} · výhybkár ${e(d.meno)}</small><b>${e(a)}</b><p>${tr ? '<span class="tz">Teraz:</span> ' : ''}${this.h.klavesy(b)}</p>${zost >= 0 ? `<p>Koľaj musí byť voľná do <b>${Math.floor(zost / 60)}:${String(zost % 60).padStart(2, '0')}</b>.</p>` : ''}<div>${this.tl || ''}<button type="button" data-pd="koniec">Ukončiť posun</button></div>`;
     if (t !== this.txt || this.el.hidden) { this.txt = t; this.el.innerHTML = t; } if (!this.el.isConnected) this.h.app.append(this.el); this.el.hidden = false;
   }
