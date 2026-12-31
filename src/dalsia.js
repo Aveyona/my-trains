@@ -45,6 +45,7 @@ export const DALSIA = {
   },
   /** tlačidlá Vystúpiť a Voľná jazda, rovnaké na karte po misii aj pri výbere ďalšej */
   poMisii(K, st) {
+    this.servisKarta(K);
     K.querySelector('[data-z]').onclick = () => { K.parentNode.hidden = true; if (this.cp) this.bezMisie(); this.h.toast('Jazdíš ďalej voľne. Keď zastavíš v stanici, ďalšiu misiu pre tento vlak nájdeš v ponuke Hrať online.'); };
     K.querySelector('[data-d]').onclick = async () => { K.innerHTML = '<h2>Misie</h2><p>Hľadám nové úlohy…</p>'; this.stop(); this.h.koniecJazdy(); await this.h.dostan(st); this.vstup(K); };
   },

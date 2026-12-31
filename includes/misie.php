@@ -358,11 +358,14 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( ! empty( $in['nova'] ) && in_array( $a, array( 'prijat', 'pretekystart' ), true ) ) {
 		delete_user_meta( $uid, 'mytn_cheat' );
 	}
-	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'pretekyzr', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo' ), true ) ) {
+	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'pretekyzr', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo', 'odtzac' ), true ) ) {
 		return new WP_Error( 'cheat', 'V tejto jazde bol zapnutý cheat, misie a odmeny sa nepočítajú. Začni novú jazdu.', array( 'status' => 409 ) );
 	}
 	if ( 'prijat' === $a && ! empty( $in['gvd'] ) ) {
 		return mytn_gvd_prijat( $uid, (int) $in['gvd'], (int) ( $in['od'] ?? 0 ), $now, max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000, (string) ( $in['obt'] ?? '' ), ! empty( $in['noc'] ) );
+	}
+	if ( 'odtzac' === $a ) {
+		return mytn_odt_zac( $uid, $in, $now );
 	}
 	if ( 'posunzac' === $a ) {
 		return mytn_posun_zac( $uid, $in, $now );
@@ -585,6 +588,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		return mytn_navrat_rest( $uid, $m, $in, $now );
 	}
 	if ( 'zrusit' === $a ) {
+		mytn_odt_zrus( $m );
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );
 	}
