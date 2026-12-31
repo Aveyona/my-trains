@@ -61,7 +61,7 @@ function mytn_odt_blokuje( $P ) {
 function mytn_odt_plne( $bez ) {
 	global $wpdb;
 	$o = array();
-	foreach ( (array) $wpdb->get_results( "SELECT id, data FROM {$wpdb->prefix}mytn_vozne LIMIT 200" ) as $r ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_results( "SELECT id, data FROM {$wpdb->prefix}mytn_vozne LIMIT 3000" ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = (int) $r->id === $bez ? null : json_decode( $r->data, true );
 		foreach ( $d && empty( $d['veza'] ) ? $d['P'] ?? array() : array() as $p ) {
 			$o[ $p[0] ] = 1;
