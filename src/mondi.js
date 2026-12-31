@@ -11,15 +11,24 @@ export const AREALY = {
   // silo je pri koľaji 18099 asi v metri 190; vlečka odbočuje zo západného zhlavia, preto vlak zo stanice najprv vytiahne vozne za výhybku (-22) a k silu ich zatlačí
   [-21]: { name: 'Obilné silo Spišské Vlachy', e: 18099, s: 150, lon: 207993700, lat: 489358800, m: 700, r: 170, kam: 'do sila v Spišských Vlachoch', vNazve: /sil[oa]/, z: 'od sila', pri: 'pri vykládke v sile', co: 'Obilné silo', v: 'pri obilnom sile', trolej: 0 },
   [-22]: { name: 'Spišské Vlachy, za výhybkou', k: -21, e: 18059, s: 1507, lon: 207934800, lat: 489308700, m: 950, r: 120, kam: 'za výhybku', vNazve: /$^/, z: 'spred výhybky', pri: 'za výhybkou na vlečku', co: 'Za výhybkou', v: 'za výhybkou na vlečku', trolej: 1 },
+  /* píla Rettenmeier: zem = strana koľaje (podľa jej metrov), na ktorej stojí stroj na spevnenej ploche, susedná koľaj je tu krátka; zac = čelo vlaku na začiatku misie, ktorá sa v areáli začína */
+  [-8]: { name: 'Píla Liptovský Hrádok', e: 15609, s: 140, lon: 197252873, lat: 490335836, m: 780, kam: 'na pílu v Liptovskom Hrádku', vNazve: /píl/, z: 'z vlečky píly', pri: 'pri vykládke na píle', co: 'Areál píly', v: 'na vlečke píly', trolej: 0, zem: 1, zac: { e: 15609, s: 22, d: -1 } },
+  /* staničné koľaje, na ktorých vlak od Liptova zmení smer, aby sa dostal na vlečku papierne: z hlavných koľají na ňu cesta nevedie */
+  [-18]: { name: 'Ružomberok, koľaje pri vlečke', e: 14592, s: 70, lon: 193088089, lat: 490836142, m: 0, kam: 'na koľaje pri vlečke', vNazve: /koľaje pri vlečke/, z: 'z koľají pri vlečke', pri: 'na koľajach pri vlečke', co: 'Ružomberok, koľaje pri vlečke', v: 'na koľajach pri vlečke', trolej: 1 },
 };
-const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12 };
+/** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
+const Z_AREALU = { hpil2: -8 };
+export const arealZaciatku = (id) => Z_AREALU[id] || 0;
+/** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
+const UVRAT = { hpil2: -18 };
+const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200 };
 export const jeOkruh = (id) => !!OKRUHY[id];
 const BEZ_TROLEJA = new Set(['hsvi3']); /* začína v areáli, cieľ má v stanici */
 /** číslo areálu, do ktorého misia vedie, 0 = končí v stanici */
 export const arealMisie = (id) => DO_AREALU[id] || 0;
-export const bezTroleja = (id) => BEZ_TROLEJA.has(id) || !!arealMisie(id) && !AREALY[arealMisie(id)].trolej;
+export const bezTroleja = (id) => BEZ_TROLEJA.has(id) || [arealMisie(id), arealZaciatku(id)].some((n) => n && !AREALY[n].trolej);
 export const arealStanica = (n) => { const A = AREALY[n]; return { name: A.name, lon: A.lon, lat: A.lat, halt: false, rz: 1435, x: 0, z: 0, on: [], areal: { ...A, n: +n } }; };
 export const jeNocnaZmena = (id) => id === 'hmon1', jePrekladka = (id) => id === 'hmon3';
 /** trasa okruhu: zo stanice do areálu a späť */
@@ -27,7 +36,7 @@ export const okruh = (st, id) => { const s = id === 'hspv3' ? 0 : 1 /* k silu sa
 const MIN = 60000;
 /** do hotového rozpisu (po naplánovaní nakládky a vykládky) pridá areál ako miesto vykládky; cp.vlecka = číslo areálu, cp.miesta = všetky miesta mimo zoznamu staníc, na ktorých misia zastaví */
 export function doArealu(cp, id) {
-  const st = arealMisie(id); if (id === 'hsvi3') return zAreal(cp, -12, -13); if (!st) return cp; cp.vlecka = st; cp.miesta = [st, ...Object.keys(AREALY).map(Number).filter((n) => AREALY[n].k === st)]; if (id === 'hsvi1') obratZa(cp, -13); const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
+  zArealu(cp, id); const st = arealMisie(id); if (id === 'hsvi3') return zAreal(cp, -12, -13); if (!st) return cp; cp.vlecka = st; cp.miesta = [st, ...Object.keys(AREALY).map(Number).filter((n) => AREALY[n].k === st)]; if (id === 'hsvi1') obratZa(cp, -13); const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
   if (st === -21) {
     const p = (q, d, t, x) => ({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...x }), o = AREALY[-22].m, C = (a) => a / 5 * 1000 + MIN;
     if (id === 'hspv3') { const a = B[0].od + C(o), b = a + C(m), c = b + 5 * MIN + C(m); B.splice(1, 0, p(-22, o, a, { uvrat: true }), p(-21, o + m, b, { uvrat: true, od: b + 5 * MIN }), p(-22, o + 2 * m, c, { uvrat: true })); z.pr = z.od = c + C(o); if (v) v.i = 2; return cp; }
@@ -35,6 +44,7 @@ export function doArealu(cp, id) {
     B.push(p(-21, z.d + (id === 'hspv1' ? 0 : o + m), z.pr + (id === 'hspv1' ? 0 : C(o) + C(m)))); if (v) v.i = B.length - 1; return cp;
   }
   if (jeNocnaZmena(id)) { const t = B[0].od + T + MIN, od = t + 5 * MIN; B.splice(1, 0, { st, k: z.k, d: m, pr: t, od, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }); z.pr = z.od = od + T + 3 * MIN; if (v) v.i = 1; }
+  else if (UVRAT[id]) { cp.uvratna = UVRAT[id]; Object.assign(z, { st: cp.uvratna, zast: true, uvrat: true, okr: 250, od: z.pr + 4 * MIN }); B.push({ st, k: z.k ^ 1, d: z.d + m, pr: z.od + T + 2 * MIN, od: z.od + T + 2 * MIN, zast: true, stav: '', okr: 250 }); if (v) v.i = B.length - 1; }
   else { if (!z.uvrat) { z.zast = false; z.od = z.pr; } B.push({ st, k: z.k, d: z.d + m, pr: z.od + T, od: z.od + T, zast: true, stav: '', okr: 250 }); if (v) v.i = B.length - 1; }
   return cp;
 }
@@ -47,3 +57,11 @@ function zAreal(cp, n, o) {
   const B = cp.body, z = B[0], d = AREALY[n].m, T = d / 4 * 1000 + 2 * MIN; cp.miesta = [n, o]; cp.zaciatok = n; for (const b of B.slice(1)) { b.d += d + AREALY[o].m; b.pr += T + 2 * MIN; b.od += T + 2 * MIN; }
   B.splice(0, 1, { ...z, st: n, uvrat: true }, { st: o, k: z.k, d, pr: z.od + T, od: z.od + T + MIN, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }, { st: z.st, k: z.k, d: d + AREALY[o].m, pr: z.od + T + 2 * MIN, od: z.od + T + 2 * MIN, zast: false, stav: '' }); for (const p of cp.prace) if (p.i > 0) p.i += 2; return cp;
 }
+/** misia sa začína v areáli: stanica, z ktorej mala ísť, je už len prejazd */
+function zArealu(cp, id) {
+  const st = arealZaciatku(id); if (!st) return; cp.zArealu = st; const { m } = AREALY[st], B = cp.body, a = B[0], T = m / 5 * 1000; for (const b of B) b.d += m; for (const p of cp.prace) if (p.i) p.i++;
+  for (let i = 1; i < B.length; i++) { B[i].pr += T; B[i].od += T; } B.unshift({ ...a, st, d: 0, zast: true }); Object.assign(a, { pr: a.od + T, od: a.od + T, zast: false, stav: '' });
+}
+/** areál z rozpisu jazdy, pri ktorom vlak práve je a kde stroj stojí na zemi; null = stroj ide po susednej koľaji */
+export function arealNaZemi(cp, st, x, z) { for (const n of cp ? [cp.zArealu, cp.vlecka] : []) if (n && AREALY[n].zem && Math.hypot(st[n].x - x, st[n].z - z) < 700) return AREALY[n]; return null; }
+

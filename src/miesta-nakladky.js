@@ -38,6 +38,9 @@ pohonné hmoty v: Stožok=Slovnaft; Kapušany pri Prešove=Slovnaft; Rišňovce=
 granulát n: Podunajské Biskupice=Slovnaft
 granulát v: Svit=Chemosvit
 fólie n: Svit=Chemosvit
+drevo v: Liptovský Hrádok=píla Rettenmeier
+štiepky n: Liptovský Hrádok=píla Rettenmeier
+štiepky v: Ružomberok=Mondi SCP
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };
