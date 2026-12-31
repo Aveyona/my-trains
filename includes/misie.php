@@ -20,7 +20,7 @@ const MYTN_MISIE = array(
 
 /** Rušne pomalšie ako 100 km/h => najvyššia rýchlosť. Zoznam porovnáva s modelmi hry tools/skusky/casy.mjs. */
 const MYTN_POMALE = array(
-	'banik' => 10, 'drezina' => 25, 'u37' => 35, 'elektraren' => 40, '3202' => 50, 't47' => 50, '710' => 60, '720' => 60, '69muv' => 60, '69muvr' => 60,
+	'banik' => 10, 'drezina' => 25, 'u37' => 45, 'elektraren' => 40, '3202' => 50, 't47' => 50, '710' => 60, '720' => 60, '69muv' => 60, '69muvr' => 60,
 	'730' => 80, '731' => 80, '721' => 80, '110' => 80, '210' => 80, '810' => 80, '811' => 80, '425' => 80, '495' => 80, '812' => 88,
 	'742' => 90, '735' => 90, '736' => 90, '770' => 90, '771' => 90, '181' => 90, '183' => 90, '813' => 90, '8131' => 90,
 );
@@ -409,11 +409,17 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_pomoc_rest' ) && in_array( $a, array( 'pomstoj', 'pomhot', 'pomkon', 'pomlis' ), true ) ) {
 		return mytn_pomoc_rest( $uid, $in, $now );
 	}
+	if ( 'lispod' === $a && function_exists( 'mytn_listky_rest' ) ) {
+		return mytn_listky_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_res_rest' ) && in_array( $a, array( 'resinfo', 'resziadaj', 'resodp' ), true ) ) {
 		return mytn_res_rest( $uid, $in, $now );
+	}
+	if ( 'pokr' === $a ) {
+		return mytn_pokr_rest( $uid, $in, $now );
 	}
 	if ( 0 === strpos( $a, 'bm' ) ) {
 		return mytn_bm_rest( $uid, $in, $now );

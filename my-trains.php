@@ -166,6 +166,8 @@ require_once MYTN_DIR . 'includes/leopoldov.php'; // misie z areálov v Leopoldo
 require_once MYTN_DIR . 'includes/policia-pokuty.php'; // pokuty, odobratie preukazu, oddelenie a námietky
 require_once MYTN_DIR . 'includes/kufor.php'; // misia Kufor, ktorý nie je môj (Čierna nad Tisou)
 require_once MYTN_DIR . 'includes/psychiatria.php'; // vyšetrovňa rušňovodičov v Pezinku, má len jedného majiteľa
+require_once MYTN_DIR . 'includes/pokracovanie.php'; // rozohratá misia po obnovení stránky
+require_once MYTN_DIR . 'includes/listky.php'; // odmena za odhalené neplatné lístky
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';

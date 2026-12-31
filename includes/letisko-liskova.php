@@ -99,6 +99,13 @@ function mytn_lis_kroky( $j ) {
 	return $K;
 }
 
+/** Rozohratá misia $j pre hru: kroky, limit a veci na zemi; z = začiatok misie. */
+function mytn_lis_popis( $j ) {
+	$m = $j['m'];
+	$q = MYTN_LIS_MISIE[ $m ];
+	return array( 'id' => $m, 'n' => $q['n'], 't' => $q['t'], 'z' => $j['od'], 'eur' => $q['eur'], 'min' => $q['min'], 'kroky' => mytn_lis_kroky( $j ), 'vec' => 'scp' === $m ? array( 'vagony' => $j['x'] ) : ( 'strom' === $m ? array( 'strom' => MYTN_LIS_STROMY[ $j['x'] ] ) : array( 'kriz' => 1 ) ) );
+}
+
 /** Akcie: rogalo (stav), rzac (začať misiu m), rkrok (krok i splnený, odp = poradie odpovede), rzrus, rotvor (znova otvoriť letisko). */
 function mytn_lis_rest( $uid, $in, $now ) {
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'letisko', $x, array( 'status' => $s ) );
@@ -139,8 +146,7 @@ function mytn_lis_rest( $uid, $in, $now ) {
 		}
 		$j = array( 'm' => $m, 'od' => $now, 'cas' => $now, 'i' => 0, 'x' => 'scp' === $m ? wp_rand( 5, 9 ) : wp_rand( 0, count( MYTN_LIS_STROMY ) - 1 ), 'pos' => wp_rand( 0, 3 ) );
 		mytn_lej_uloz( $uid, 'mytn_rogalo', $j );
-		$q = MYTN_LIS_MISIE[ $m ];
-		return array( 'id' => $m, 'n' => $q['n'], 't' => $q['t'], 'eur' => $q['eur'], 'min' => $q['min'], 'kroky' => mytn_lis_kroky( $j ), 'vec' => 'scp' === $m ? array( 'vagony' => $j['x'] ) : ( 'strom' === $m ? array( 'strom' => MYTN_LIS_STROMY[ $j['x'] ] ) : array( 'kriz' => 1 ) ) );
+		return mytn_lis_popis( $j );
 	}
 	if ( 'rkrok' !== $a ) {
 		return $zle( 'Neznáma akcia.', 400 );
