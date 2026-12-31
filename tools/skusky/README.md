@@ -39,6 +39,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `odchod.mjs`: hráč čaká v Šíde na odchod a oproti ide Pn 47650. Odchod sa povolí, až keď je cesta voľná, vlak počká pred vchodovým návestidlom alebo trať uvoľní a za zrážku po povolenom odchode hráč nenesie vinu (asi pol minúty).
 - `stretnutie-hracov.mjs`: dvaja hráči proti sebe na jednokoľajke pri Čiernom Balogu, obe hry počítajú naraz s oneskorením ako z webu: kde sa vyhnú, kto ustúpi, odchod, odchod druhého z hry, opustený vlak, dlhý vlak (bez prehliadača, pár sekúnd).
 - `nakladne-prejazd.mjs [stanica]`: nákladné vlaky prejdú stanicou bez zastavenia a po hlavnej koľaji (poriadok vyrába `tools/nakladne-prejazd.mjs`).
+- `bez-osobnej.mjs`: v staniciach zo zoznamu `assets/bez-osobnej.json` (vyrába ho `tools/bez-osobnej.mjs`) nestojí žiadny vlak s cestujúcimi a nikto tam nečaká.
 - `vlaky-skusok.json`: dva vlaky so stálym poriadkom pre `odchod.mjs` a `stretnutia.mjs`, aby nezáviseli od zmien grafikonu.
 - `poloha-server.php`: poloha vlaku tak, ako ju server prepíše pre druhého hráča; používajú ju obe skúšky stretnutia.
 - `stretnutie-hra.mjs`: to isté z pohľadu jedného hráča v skutočnej hre, s riadkom Teraz a cúvaním do stanice (asi 10 sekúnd).
@@ -79,6 +80,9 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `troleje.py`: dĺžka drôtov, stožiare a brány okolo zadaných miest; porovnaním výstupu pred zmenou a po nej sa overí, že sa troleje nestratili.
 - `priecestia-foto.py`: obrázky priecestí z cesty (obe strany), pozdĺž koľaje a zhora.
 - `../kontrola-priecestia.js`: prejde každé priecestie, každý stĺp a koľajnice (stĺp v ceste, vozovka v tráve alebo cez cudziu cestu, nástupište v ceste, zem nad koľajou). Celá trať: `JS=tools/kontrola-priecestia.js R=400 python3 tools/kontrola.py výstup.json $(python3 -I tools/priecestia-miesta.py 400 chz kor)`, asi 7 s na miesto, `všetko` namiesto predpôn dá 2 432 miest celej siete. Treba zostavenú hru.
+- `stlpy-foto.py`: každé zadané miesto z dvoch strán a zhora (stožiare, konce koľají).
+- `../koniec-v-ceste.py <priečinok na dlaždice> [zapis]`: kusé koľaje, ktoré sa končia uprostred cesty, na celej sieti. `../kusa-priecestia.py`: priecestia do 25 m od konca kusej koľaje.
+- `../priecestia-na-cestu.py <priečinok na dlaždice> [zapis]`: posunie priecestia presne na cestu z mapy, po každej zmene siete. `../kontrola-tocne.js`: stĺpy v jame točne.
 - `../priecestia-uzke.py`: ručné opravy priecestí a nástupíšť v údajoch Čierneho Hrona a Korytničky, spustiť po každom behu `uzkorozchodne.py`.
 - `../zlomy-uzke.py`: plynulosť úzkych koľají (zlomy, polomery, sklon), počty pre Tatry, Čierny Hron, bane a Korytničku. Vyhladenie: `UZKE=chz` alebo `UZKE=tez` `python3 -I tools/vyhlad-kolaje.py assets/siet`, v Tatrách aj sklon `python3 -I tools/vyhlad-sklon.py assets/siet tez`; spustiť po každom behu `uzkorozchodne.py`, potom `tools/zastavenia.mjs` a zvýšiť VERZIA.
 - `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
@@ -247,6 +251,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `kolaje-zvuk.cjs priečinok`: zvuk kolies pred a po na hlavnej a vedľajšej trati, vo vozni a v stanici, vypíše počet stykov a hlasitosť.
 - `blikanie-znaciek.py PORT Stanica [druhy]`: koľko percent bodov značky sa mení pri nepatrnom pohybe kamery z 15 až 100 m (`KVALITA=full`, `ultra`, `low`).
 - `nastupiste-foto.py PORT Stanica obrázok.jpg`: pohľad pozdĺž najdlhšieho nástupišťa. Všetky stanice naraz bez prehliadača skontroluje `node tools/kontrola-nastupist.mjs` (15 sekúnd).
+- `navestidla-pohlad.py výstup.json šírka,dĺžka …`: rozloženie návestidiel zhora a každý druh zblízka. Celú sieť bez prehliadača skontroluje `node tools/kontrola-strany.mjs`; čísla smerov vyrába `node tools/navest-cisla.mjs --zapis`.
 - `popri-trati.py výstup.json šírka,dĺžka …`: návestidlá, značky a troleje na skutočnej mape zblízka (obrázky vo `VYSTUP`) a počty: či značka alebo stožiar nestojí v návestidle, zdvojené návestidlá, trojuholníky. `FOTO=0` len počty. Asi minúta na miesto. Celé Slovensko naraz bez prehliadača skontroluje `tools/kontrola-popri-trati.py` (7 sekúnd).
 - `navestidla.mjs "Bratislava-Rača" 07:20:00 10`: akú návesť mali hlavné návestidlá, okolo ktorých prešli automatické vlaky, a čas výpočtu. `FOTO=1` uloží aj obrázky stožiarov. Do minúty.
 - `pult.mjs [x] [HH:MM:SS]`: pult výpravcu. Schéma tratí so všetkými vlakmi, trasa vlaku, koľajisko pod schémou, filter, hľadanie, návrat na mapu a mobil. Aj návod na pulte a vlak, ktorý už nepôjde ďalej. Asi 40 sekúnd.
@@ -329,7 +334,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `dar-vozidla.php`: vozidlo zadarmo za misie, len raz a bez možnosti predať. `php tools/skusky/dar-vozidla.php`, sekunda.
 - `jednotka-ludia.mjs 660,812`: cestujúci motorových jednotiek zblízka podrobní, ďalej jednoduchší, a počet trojuholníkov. `node tools/skusky/jednotka-ludia.mjs 660`, jednotka asi 20 sekúnd.
 - `listok.php`: cesta s cieľom na kóde servera (cena, platba, pečiatky, strop XP). `php tools/skusky/listok.php`, sekunda. V hre ju skúša `nastup-mapa.mjs cesta`, asi minúta.
-- `auto.mjs`: jazda autom a taxíkom v celej hre (nástup, jazda, priecestie, navigácia, taxikár, preskočenie cesty), `CAST=auto`, `vypadok` (vypadne internet), `taxi`, `telefon` (taxík na zavolanie), `zamok` (zamknuté auto a Moje vozidlá), `MOBIL=1` na telefóne, alebo `tunel` pustí len jednu časť, každá asi 2 minúty. `auto.php`: poloha auta a cena taxíka na kóde servera, sekunda. `ZAVORY=1 CAST=trasa CAS=2 OD=Trebišov DO=Michalovce` skúsi, či taxík pred zatvorenými závorami stojí a potom pokračuje (minúta).
+- `auto.mjs`: jazda autom a taxíkom v celej hre (nástup, jazda, priecestie, navigácia, taxikár, preskočenie cesty), `CAST=auto`, `vypadok` (vypadne internet), `taxi`, `telefon` (taxík na zavolanie), `zamok` (zamknuté auto a Moje vozidlá), `pozemok` (to isté na vlastnom parkovisku), `MOBIL=1` na telefóne, alebo `tunel` pustí len jednu časť, každá asi 2 minúty. `auto.php`: poloha auta a cena taxíka na kóde servera, sekunda. `ZAVORY=1 CAST=trasa CAS=2 OD=Trebišov DO=Michalovce` skúsi, či taxík pred zatvorenými závorami stojí a potom pokračuje (minúta).
 - `auto-mosty.mjs`: prejde auto cestné mosty po vozovke v oboch smeroch a cesty popod ne (prepadnutie, náraz, vyskočenie na most, pilier vo vozovke). Bez údajov mosty nad 400 m, asi 2 minúty; `node tools/skusky/auto-mosty.mjs 49.0833,19.3` len okolie miesta, sekundy; `VSETKO=1 CAST=1/12` dvanástina všetkých mostov diaľnic až ciest III. triedy, asi 2 minúty na časť. `KOREN=<iná kópia hry>` porovná staršiu verziu.
 - `premavka-plynulost.mjs [minúty] [stanica]`: plynulosť áut pri trati (zákruty, trhnutie nabok, prudké brzdenie, autá v sebe), asi minúta. `KOREN=<iná kópia hry>` porovná staršiu verziu.
 - `cestujuci.php`: cestujúci bez lístka na kóde servera (pokuta raz za jazdu, XP rušňovodiča, lístok, kontrola hráčom, ktorý je sprievodca, nastavenie), sekunda. `cestujuci-online.mjs [mobil]`: celá hra ako cestujúci od výberu stanice po výstup, asi minúta; `SNIM=1,7,9` alebo `SNIM=vsetko` uloží obrázky, `LADI=1` vypíše priebeh jazdy.
@@ -357,8 +362,10 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
 - `sprievodca-ulohy.mjs`: prosby cestujúcich podľa hodnosti sprievodcu, vždy jedna správna odpoveď. `node tools/skusky/sprievodca-ulohy.mjs`, sekunda. V hre ich skúša `nastup-mapa.mjs hodnost`, asi minúta.
 - `drezina-misie.php`: misie s drezinou na kóde servera: krádež, pokuta, poradie, úlohy parťáka, odmena obom a drezina raz každému. `php tools/skusky/drezina-misie.php`, sekunda.
-- `drezina-hliadka.mjs`: nočná hliadka bez prehliadača: čo vidí a počuje, naháňa a stratí stopu (sekunda).
-- `drezina-hra.mjs`: ponuka a celá nočná misia v prehliadači, od kľúča po útek (`BEZ_SNIMOK=1` bez snímok, asi minúta).
+- `drezina-hliadka.mjs`: nočná hliadka bez prehliadača: čo vidí a počuje, naháňa a stratí stopu, stály strážnik a rozhovor, polícia pri úteku (sekunda).
+- `drezina-cesta.mjs`: výpočet, či sa dá v každej obtiažnosti prejsť pomedzi strážnikov aj sám, od začiatku ku kľúču a k drezine. Pustiť po každej zmene trás a debien v src/drezina-miesta.js.
+- `drezina-nocna-dvaja.mjs`: nočná misia pre dvoch v dvoch prehliadačoch so skutočným kódom servera, od výzvy po odmenu obom (asi 3 minúty, `ODISIEL=1` skúsi odchod druhého hráča).
+- `drezina-hra.mjs`: ponuka a celá nočná misia v prehliadači, od kľúča po útek cez výhybku (`OBM=0` až `9` miesto kľúča, `ZLE=1` útek bez prehodenia výhybky, `mobil`, asi 5 minút, `BEZ_SNIMOK=1` rýchlejšie).
 - `drezina-dvaja.mjs`: jazda na drezine v prehliadači, sám aj vo dvojici: rytmus a rýchlosti, brzda, chôdza po plošine, vypadnutie a návrat, konár na koľaji, úloha parťáka a noc (`BEZ_SNIMOK=1` bez snímok, asi 2 minúty; `mobil`, so `STOJATO=1` nastojato; `KRATKO=1` len začiatok).
 - `drezina-misia.mjs`: drezina nie je v ponuke, obchode ani v prenájme, v misii však ide a potom sa vráti pôvodný rušeň. `node tools/skusky/drezina-misia.mjs`, asi pol minúty.
 - `depo-ulozenie.mjs`: nákup v obchode depa a uloženie úpravy odošlú požiadavku na server. `node tools/skusky/depo-ulozenie.mjs`, asi pol minúty.

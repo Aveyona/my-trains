@@ -14,6 +14,17 @@ function mytn_table() {
 	return $wpdb->prefix . 'mytn_stanice';
 }
 
+/** Stojí v stanici podľa cestovného poriadku aspoň jeden vlak s cestujúcimi? true = nestojí. Zoznam vyrába tools/bez-osobnej.mjs, hra ho číta v src/bez-osobnej.js. */
+function mytn_bez_osobnej( $st ) {
+	static $z = null;
+	if ( null === $z ) {
+		$f = MYTN_DIR . 'assets/bez-osobnej.json';
+		$j = is_readable( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$z = is_array( $j ) ? array_flip( array_filter( $j, 'is_string' ) ) : array();
+	}
+	return isset( $z[ (string) $st ] );
+}
+
 /** Vytvorí a doplní všetky tabuľky hry. */
 function mytn_db_install() {
 	global $wpdb;

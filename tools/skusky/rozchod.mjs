@@ -1,5 +1,6 @@
 // Ponuka štartu a rozchod koľají: úzka stanica vymení vozidlo za úzkorozchodné a naopak, potom krátka jazda jednotky 425 z Popradu do Tatier.
 // node tools/skusky/rozchod.mjs [priečinok na obrázky]   (treba zostavenú hru a playwright)
+// CHZ=1 [MS=čas] node tools/skusky/rozchod.mjs prejde Čierny Balog na obe strany
 // KOR=1 [VLAK=u37|t47] [SMER=hore|dolu] node tools/skusky/rozchod.mjs prejde celú Korytničku tam aj späť (VLAK = s jej rušňom a vozňami)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -54,7 +55,10 @@ if (process.env.OZ) { // len ozubnica: nahor zo Štrby, nadol zo Štrbského Ple
   if (process.env.KOR === '1') { const z = await g.evaluate(() => { const K = window.MYTN_CONFIG.korytnica, n = MYTN.net.stations, f = () => { const i = document.querySelector('[data-m=st]'); i.focus(); i.value = 'korytn'; i.dispatchEvent(new Event('input', { bubbles: true })); return [...document.querySelectorAll('.list button[data-i]')].filter((q) => /Korytnička|Korytnica kúpele/.test(q.textContent.split(', najbližšia')[0])).length; }; K.ma = 0; const a = f(); K.ma = 1; return [a, f()]; }); over('predaj a kúpa areálu počas hry', z, z[0] === 0 && z[1] === 3); }
   if (process.env.KOR === '1') for (const [r, hore, dolu] of { u37: [['u37q1', Array(3).fill('KOB'), Array(4).fill('KOZ')]], t47: [['t47q1', Array(3).fill('KBA'), Array(3).fill('KBA')]] }[process.env.VLAK] || [['elektrarenq1']]) for (const [z, V2] of [['Ružomberok, Korytnička', hore], ['Korytnica kúpele', dolu]].filter((q, i) => !process.env.SMER || (process.env.SMER === 'dolu') === !!i)) { const w = await jazda(r, z, true, 30, +(process.env.MS || 600000), 0, V2); over(r + ' z ' + z, w, w.m > 23000 && w.m < 23500 && w.hist > 23000 && w.voz === (V2 || []).length && w.maxV <= 35); }
   if (process.env.KOR) { console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1); } }
+if (process.env.CHZ) { // Čierny Balog: celé jazdy elektrárňou na obe strany, končí na konci koľaje alebo po MS
+  for (const [z, v] of [['Čierny Balog', false], ['Čierny Balog', true], ['Vydrovo - Korytárske', false]]) { const q = await jazda('elektrarenq1', z, v, 20, +(process.env.MS || 150000)); over('elektráreň z ' + z + (v ? ' na východ' : ' na západ'), q, q.m > 1000 && q.maxV <= 25 && q.rozchod[0] === q.rozchod[1]); }
+  console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1); }
 s = await stanica('Čierny Balog'); over('Čiernohronská železnica', s, s.rusen === 'elektrarenq1' && s.stanica === 'Čierny Balog');
 let j = await jazda('425', 'Poprad-Tatry TEŽ', true, 80, +(process.env.MS || 25000)); over('425 z Popradu do hôr', j, j.m > 1000 && j.min > 50);
-j = await jazda('elektrarenq1', 'Vydrovo - Korytárske', false, 15, 30000); over('elektráreň do Prostrednej doliny', j, j.hist > 200 && j.rozchod[0] === j.rozchod[1]);
+j = await jazda('elektrarenq1', 'Vydrovo - Korytárske', false, 15, +(process.env.MS || 60000)); over('elektráreň do Prostrednej doliny', j, j.hist > 200 && j.rozchod[0] === j.rozchod[1]);
 console.log(chyby.length ? 'CHYBY ' + chyby.slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exitCode = V.every(Boolean) && !chyby.length ? 0 : 1;
