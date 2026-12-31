@@ -1,0 +1,16 @@
+// Môj biznis, keď jeden hráč vlastní všetko: rýchlosť mapy a zoznamov a opis každého majetku na počítači aj na šírke telefónu, pred kúpou aj po nej. Spúšťa ho moje-depo.mjs s LEN=vsetko, údaje pripraví vsetko.php.
+export async function vsetko({ g, obr, over, V }) {
+  await g.waitForFunction(() => { const m = MYTN.mojeDepo.karty.ma.M; return m && m.hr && m.ko; });
+  const daj = (vl) => g.evaluate(([V, vl]) => { const b = MYTN.mojeDepo.karty.ma, z = (L) => L.map((p) => (vl ? p : { ...p, ja: false, v: [['Iný hráč', false]] })); Object.assign(b, { S: V.podiely.map((s) => ({ ...s })), P: { ...V['podiely moje'], ja: vl ? V['podiely moje'].ja : [] }, Y: { ...V.sypky, ja: vl ? V.sypky.ja : [] }, Z: { ...V.bane, bane: z(V.bane.bane) }, I: { ...V.priemysel, p: z(V.priemysel.p) }, L: V.letiska, T: V.stadiony, C: V.centrala, A: V.farmy, R: vl ? V.biznis : { ...V.biznis, maj: [] } }); b.chyba = []; b.kresli(); return b.vsetko.length; }, [V, vl]);
+  const cas = (t) => g.evaluate((t) => { const b = MYTN.mojeDepo.karty.ma, m = b.M, T = []; for (let i = 0; i < 9; i++) { const z = performance.now(); if (t === 'miesta') b.miesta(); else if (t === 'mapa') m.namaluj(); else b.vyber('priemysel', 'haniska'); T.push(performance.now() - z); } return +T.sort((a, c) => a - c)[4].toFixed(1); }, t);
+  for (const vl of [0, 1]) {
+    const n = await daj(vl); await g.waitForTimeout(400); const C = {}; for (const t of ['miesta', 'mapa', 'karta']) C[t] = await cas(t); console.log(vl ? 'všetko moje' : 'nič moje', n, 'miest, ms:', JSON.stringify(C)); over('zoznam miest a mapa do 60 ms', true, C.miesta < 60 && C.mapa < 60); await g.evaluate(() => { const m = MYTN.mojeDepo.karty.ma; m.vyber('priemysel', 'haniska'); m.M.cele(); m.M.namaluj(); }); await obr(`v${vl}-mapa`);
+    const co = await g.evaluate(() => { const b = MYTN.mojeDepo.karty.ma, K = new Set(), O = []; for (const q of b.vsetko) if (q.s !== 'ne' && (['priemysel', 'bana', 'stadion', 'letisko'].includes(q.k) || !K.has(q.k))) { K.add(q.k); O.push([q.k, q.id]); } return O; });
+    for (const w of [1280, 390]) {
+      await g.setViewportSize({ width: w, height: w > 999 ? 800 : 844 }); await g.waitForTimeout(150);
+      const zle = await g.evaluate(([co, w]) => { const b = MYTN.mojeDepo.karty.ma, Z = []; for (const [k, id] of co) { b.vyber(k, id); const d = b.B.querySelector('.bz-d'), t = d.textContent; if (/undefined|NaN|null|Infinity|\[object/.test(t)) Z.push([k, id, t.match(/.{20}(undefined|NaN|null|Infinity|\[object).{10}/s)?.[0]]); if (d.scrollWidth > d.clientWidth + 1) Z.push([k, id, 'pretečenie ' + w]); if (!d.querySelector('.bo-c')) Z.push([k, id, 'bez čísel']); if (!/Čo rob/.test(t)) Z.push([k, id, 'bez opisu']); } return Z; }, [co, w]); over(`${co.length} opisov, šírka ${w}`, [], zle);
+      for (const [k, id] of [['priemysel', 'haniska'], ['sypka', 'Leopoldov'], ['stanica', 'Košice']]) { await g.evaluate(([k, id]) => MYTN.mojeDepo.karty.ma.vyber(k, id), [k, id]); if (w < 999) { await g.evaluate(() => document.querySelector('.bz-d').scrollIntoView({ block: 'start', behavior: 'instant' })); await g.waitForTimeout(100); } await obr(`v${vl}-${w}-${k}`); }
+    }
+    await g.setViewportSize({ width: 1280, height: 800 });
+  }
+}
