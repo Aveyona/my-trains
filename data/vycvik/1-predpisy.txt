@@ -308,7 +308,7 @@ V minulosti mal každý štát iné napätie, iné návestidlá a iný zabezpeč
 - 163
 - 240
 - 742
-? Čo znamená malé písmeno ss na nákladnom vozni?
+? Čo znamenajú malé písmená ss na nákladnom vozni?
 + Smie ísť rýchlosťou do 120 km/h
 - Má sneženie zakázané
 - Má dve strechy
