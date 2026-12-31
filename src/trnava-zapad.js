@@ -6,7 +6,7 @@ import { Stavbar as Builder } from './build.js';
 /** úsek so šnúrami: koľaj, stred, polovica dĺžky, najviac km/h */
 const SNURY = { e: 3565, s: 250, pol: 200, v: 20 };
 /** drôt: koľaj, kde sa ťahanie končí, dĺžka, rozsah rýchlosti v km/h, ako rýchlo sa mení napätie, koľko sekúnd čaká vodič na hlásenie */
-export const DROT = { e: 3571, s: 292, dl: 150, min: 3, max: 6, k: 3.2, ticho: 12 };
+export const DROT = { e: 3571, s: 292, dl: 150, min: 3, max: 6, k: 2.2, ticho: 12 };
 /** sklárňa: koľaj a miesto pri kábli, tolerancia, stupne otáčok, teploty pecí v °C, trvanie v sekundách */
 export const PECE = { e: 3578, s: 120, tol: 25, max: 6, chce: [1, 3, 5], zac: [720, 700, 680], ciel: 1100, zle: 500, plus: 17, minus: 2.6, ticho: 20 };
 /** guľôčky na koľajniciach: priľnavosť, dĺžka v metroch, koľko sekúnd sa smú kolesá šmýkať */
@@ -115,7 +115,7 @@ export function pridajZapad(P) {
   P.k_kovdrot = function (s, dt, v, d) {
     const D = druhy(), kmh = v * 3.6, preslo = DROT.dl - d; if (preslo < 0) { s.txt = `Drôt sa zavesí o ${kde(-preslo)}. Spomaľ na ${DROT.max} km/h.`; if (D) s.zn = D.znav || 0; return; } s.bezD = 1; s.pod = Math.min(1, preslo / DROT.dl); s.tP = s.tP ?? this.T;
     if (!s.zm || this.T > s.zm) { s.zm = this.T + 14 + Math.random() * 10; s.od = DROT.min + 0.6 + Math.random() * (DROT.max - DROT.min - 1.2); }
-    if (v < 0.05) { s.stal = (s.stal || 0) + dt; s.n += (45 - s.n) * Math.min(1, dt / 4); if (s.stal > 90) return this.hotovo(false, 'Drôt stál pridlho a vychladol. Zvyšok pretiahne traktor.'); } else s.n += ((kmh - s.od) * DROT.k - (s.n - 47) * 0.08 /* bubon sa trochu prispôsobí, znesie rozdiel asi 1,5 km/h */) * dt; s.n = Math.min(110, s.n);
+    if (v < 0.05) { s.stal = (s.stal || 0) + dt; s.n += (45 - s.n) * Math.min(1, dt / 4); if (s.stal > 90) return this.hotovo(false, 'Drôt stál pridlho a vychladol. Zvyšok pretiahne traktor.'); } else s.n += ((kmh - s.od) * DROT.k - (s.n - 47) * 0.06 /* bubon sa trochu prispôsobí, znesie rozdiel asi 1,5 km/h */) * dt; s.n = Math.min(110, s.n);
     if (s.niť) { const w = this.h.vlak().voz.at(-1), p = w && w.G.position, A = s.niť.geometry.attributes.position; if (p) { const [x, y, z] = s.bub, pr = Math.max(0, 1 - s.n / 100) * 1.1; A.setXYZ(0, x, y, z); A.setXYZ(1, (x + p.x) / 2, (y + p.y + 1) / 2 - pr, (z + p.z) / 2); A.setXYZ(2, p.x, p.y + 1, p.z); A.needsUpdate = true; s.niť.visible = true; } }
     if (s.n >= 100) return this.hotovo(false, 'Prásk! Drôt sa roztrhol a odšvihol robotníkovi čiapku. Zvyšok nadpoja ručne.'); if (s.n <= 0) return this.hotovo(false, 'Drôt sa zamotal do klbka ako vlna po mačke. Rozmotávať ho budú do večera.');
     posliNav(100 + Math.max(1, Math.round(s.n))); let h = s.n < 30 ? 1 : s.n < 65 ? 2 : s.n < 88 ? 3 : 4;
