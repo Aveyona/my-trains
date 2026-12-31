@@ -45,13 +45,13 @@ function mytn_vykres_spol( $vodic, $druhy, $now ) {
 }
 
 /** Vyplatí nájdený výkres jednému hráčovi: plná odmena je raz, potom štvrtina raz za deň. */
-function mytn_vykres_vyplat( $uid, $ob, $now ) {
+function mytn_vykres_vyplat( $uid, $ob, $now, $mj = 0 ) { // mj = na koho areál sa hralo, pozvaný hráč tak svoj denný pokus neminie
 	$m    = mytn_vykres_stav( $uid );
 	$prvy = ! $m['u'];
 	$eur  = (int) round( MYTN_VYKRES_EUR * (float) ( mytn_obtiaznosti()[ $ob ] ?? 1 ) / ( $prvy ? 1 : MYTN_VYKRES_OPAK ) );
 	update_user_meta( $uid, 'mytn_vykres', array( 'u' => $m['u'] ? $m['u'] : $now, 'z' => 0 ) + $m );
 	mytn_pripis( $uid, $prvy ? MYTN_VYKRES_XP : 0, 0, 0, false, 'vyk', false ); // založí aj herný účet
-	$ma  = mytn_na_ucet( $uid, $eur, 'uloha', 'Misia Výkres z roku 1940', 'vyk:' . $uid . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) ) );
+	$ma  = mytn_na_ucet( $uid, $eur, 'uloha', 'Misia Výkres z roku 1940', 'vyk:' . $uid . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) . ( $mj && $mj !== (int) $uid ? ':' . $mj : '' ) ) );
 	return array( 'eur' => $ma ? $eur : 0, 'xp' => $prvy ? MYTN_VYKRES_XP : 0, 'prvy' => $prvy ? 1 : 0 );
 }
 
@@ -74,10 +74,14 @@ function mytn_vykres_rest( $uid, $in, $now ) {
 		if ( $par && ! $par[1] ) {
 			return $zle( 'Misiu začína ' . mytn_meno( $par[0] ) . ', ten povedie rušeň. Keď ju spustí, príde ti výzva a pridáš sa.' );
 		}
+		$pre = mytn_mj_preco( $uid, 'vykres' );
+		if ( $pre ) {
+			return $zle( $pre );
+		}
 		$ob = mytn_obtiaznosti() ? (string) ( $in['obt'] ?? '' ) : '';
 		$ob = isset( mytn_obtiaznosti()[ $ob ] ) ? $ob : '';
 		update_user_meta( $uid, 'mytn_vykres', array( 'z' => $now, 'ob' => $ob ) + $m );
-		update_user_meta( $uid, 'mytn_vyknoc', array( 'z' => $now, 'p' => $par ? $par[0] : 0, 'vedie' => 1, 'ob' => $ob, 'd' => null, 'c' => $now ) );
+		update_user_meta( $uid, 'mytn_vyknoc', array( 'z' => $now, 'p' => $par ? $par[0] : 0, 'vedie' => 1, 'ob' => $ob, 'd' => null, 'c' => $now ) + mytn_mj_data( $uid, 'vykres' ) );
 		return array( 'ok' => true, 'z' => $now, 'druhy' => $par ? mytn_meno( $par[0] ) : '' );
 	}
 	if ( 'vykprid' === $a ) {
@@ -145,10 +149,12 @@ function mytn_vykres_rest( $uid, $in, $now ) {
 	if ( $now - $m['z'] < MYTN_VYKRES_NAJM ) {
 		return $zle( 'Rušeň nemohol byť tak rýchlo preč.' );
 	}
-	$o = mytn_vykres_vyplat( $uid, $m['ob'], $now );
+	$mj = (int) ( $n['mj'] ?? 0 );
+	$o  = mytn_vykres_vyplat( $uid, $m['ob'], $now, $mj );
+	mytn_mj_zapis( $mj, 'vykres' );
 	if ( $e ) { // druhý hráč má tú istú odmenu, keď aspoň raz pomohol
 		update_user_meta( $on, 'mytn_vykres', array( 'z' => 0 ) + mytn_vykres_stav( $on ) );
-		update_user_meta( $on, 'mytn_vyknoc', array( 'o' => (int) ( $e['d']['d'] ?? 0 ) > 0 ? mytn_vykres_vyplat( $on, $m['ob'], $now ) : array( 'eur' => 0, 'xp' => 0, 'prvy' => 0, 'nic' => 1 ) ) + $e );
+		update_user_meta( $on, 'mytn_vyknoc', array( 'o' => (int) ( $e['d']['d'] ?? 0 ) > 0 ? mytn_vykres_vyplat( $on, $m['ob'], $now, $mj ) : array( 'eur' => 0, 'xp' => 0, 'prvy' => 0, 'nic' => 1 ) ) + $e );
 	}
 	delete_user_meta( $uid, 'mytn_vyknoc' );
 	return $o + mytn_vykres_po( $uid );
