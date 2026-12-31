@@ -71,10 +71,10 @@
    "kto": "Elektrikár",
    "stoj": 25,
    "t": "Transformátor je ťažký a vysoký. Zastav, pozrieme, či sa na oblúkoch nepohol.",
-   "u": "Zastav, skontrolujú sa reťaze.",
-   "stoji": "Kontrolujú sa reťaze.",
+   "u": "Zastav, skontrolujú sa závesy.",
+   "stoji": "Kontrolujú sa závesy.",
    "konce": [
-    "Reťaze držia, môžeme ďalej."
+    "Závesy držia, môžeme ďalej."
    ]
   },
   "xmen12": {
@@ -98,11 +98,11 @@
    "n": "Čo to cinká?",
    "kto": "Elektrikár",
    "stoj": 28,
-   "t": "Vzadu niečo cinká. Zastav, jedna reťaz sa asi uvoľnila.",
-   "u": "Zastav, hľadá sa voľná reťaz.",
-   "stoji": "Hľadá sa voľná reťaz.",
+   "t": "Vzadu niečo cinká. Zastav, jeden poistný čap sa asi uvoľnil.",
+   "u": "Zastav, hľadá sa voľný čap.",
+   "stoji": "Hľadá sa voľný čap.",
    "konce": [
-    "Reťaz je napnutá a nič necinká."
+    "Čap je zaistený a nič necinká."
    ]
   },
   "xmen13": {
@@ -154,7 +154,7 @@
    "n": "Mastná škvrna",
    "kto": "Elektrikár",
    "stoj": 28,
-   "t": "Na podlahe vozňa je mastná škvrna. Zastav, pozrieme, či z transformátora netečie olej.",
+   "t": "Na boku vozňa je mastná škvrna. Zastav, pozrieme, či z transformátora netečie olej.",
    "u": "Zastav, hľadá sa, odkiaľ tečie olej.",
    "stoji": "Hľadá sa, odkiaľ tečie olej.",
    "konce": [
