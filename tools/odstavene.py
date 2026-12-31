@@ -102,12 +102,17 @@ def suprava_nakladna(r, nap, L):
     return V if sum(map(dl, V)) <= L and not (len(V) == 1 and V[0][0] != 'R') else []
 
 
+VLECKY = {15605, 15608, 15609, 15612, 15607, 15606,  # vlečka píly v Liptovskom Hrádku: nakladá sa a posúva na nej v misiách, cudzie vozne tam nesmú stáť
+          14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,  # Mondi v Ružomberku; hrany vypíše tools/skusky/arealy-volne.mjs
+          16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099}  # Chemosvit Svit, silo Spišské Vlachy
+
+
 def vynechane():
     """koľaje, ktoré hra potrebuje na niečo iné"""
     n = lambda f: json.load(open(f'assets/{f}.json')); o = {e for t in n('tocne') for e in t['k']} | {m['e'] for m in n('nasypky')} | {e for d in n('depa') for e in d.get('e', [])}
     o |= set(json.load(open('tools/kolaje-nakladka.json')))  # nakladacie koľaje od Riadenia premávky; po zmene čísel hrán v assets/siet ich treba vyrobiť znova
     for p in n('posun-dvaja').values(): o |= {q['e'] for q in p['S'] + p['K'] if 'e' in q}
-    return o
+    return o | VLECKY
 
 
 def odchody(E, zab, cast):
