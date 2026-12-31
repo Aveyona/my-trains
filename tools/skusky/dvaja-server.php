@@ -9,6 +9,10 @@ update_user_meta( 2, 'mytn_vycvik_spr_skuska', 1 );
 if ( function_exists( 'mytn_online_install' ) ) { mytn_online_install(); }
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_spravy (id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT, text TEXT, ciel INT, cas INT)' );
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_hraci (user_id INTEGER PRIMARY KEY, data TEXT, cas INT, rezim TEXT)' );
+// misie areálov patria majiteľovi podniku (pole mis v data/priemysel.json), preto obaja hráči podniky s misiami vlastnia
+$wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_priemysel (podnik TEXT, user_id INT, plat INT DEFAULT 0, cas INT DEFAULT 0, od INT DEFAULT 0, zar INT DEFAULT 0, vlaky INT DEFAULT 0, PRIMARY KEY (podnik, user_id))' );
+preg_match_all( '/"id": "(\w+)", "mis": \[/', file_get_contents( MYTN_DIR . 'data/priemysel.json' ), $pm );
+foreach ( $pm[1] as $p ) { foreach ( array( 1, 2 ) as $u ) { $wpdb->insert( 'wp_mytn_priemysel', array( 'podnik' => $p, 'user_id' => $u, 'plat' => 1, 'cas' => 1, 'od' => 1 ) ); } }
 $pos = 0;
 while ( $r = fgets( STDIN ) ) {
 	$q    = json_decode( $r, true );
