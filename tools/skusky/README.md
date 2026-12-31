@@ -490,6 +490,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `prekazky-navod.mjs [priečinok na obrázky]`: riadok Teraz pri prekážkach s vlastným oknom (auto na priecestí, chodec, zver, vyšetrovanie zrážky, porucha zo zanedbania so servisom, odpratávanie nehody). Nová prekážka s vlastným oknom musí dostať pokyn v `src/navod-prekazky.js`.
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
+`misia-plna.mjs`: do misie, ktorú už hrajú dvaja, sa tretí na Mape nepridá, len ju pozerá (asi 30 sekúnd). Server skúša `pozvanka.php`.
+
 `pozvanka-vsade.mjs [tel]`: pozvánku musí byť vidno na stránkach menu, v Depe, na mape, pri výbere jazdy, po jazde aj po výpadku spojenia (asi 4 minúty).
 
 `php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).
