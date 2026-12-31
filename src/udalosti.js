@@ -60,11 +60,16 @@ export const UDALOSTI = {
   setrit: { n: 'Šetri prúdom', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Meniareň', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Meniareň ide na polovicu. Drž ťah najviac na 6. stupni.', u: 'Ťah najviac na 6. stupni.', konce: ['Meniareň to vydržala.'] },
   nosnik: { n: 'Nosník v oblúkoch', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Vedúci prepravy', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'V oblúkoch choď najviac 40 km/h a brzdi zľahka.', u: 'V oblúkoch najviac 40 km/h, brzdi zľahka.', konce: ['Nosník sa nepohol.'] },
   mosttest: { n: 'Skúška mosta', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Merač', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastav rušňom v strede mosta a potom ho trikrát prejdi, vždy rýchlejšie.', u: 'Zastav v strede mosta pri žltej značke.', konce: ['Most je v poriadku.'] },
+  lozisko: { n: 'Horúce ložisko', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Vozmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Ložisko klopúceho kolesa sa hreje. Choď tak pomaly, aby neprešlo cez 110 °C.', u: 'Ložisko nesmie prejsť cez 110 °C.', konce: ['Ložisko vydržalo.'] },
   // misie z Handlovej, src/handlova.js; miesto = úloha má v tuneli pevné miesto a príde, keď sa k nemu vlak blíži
   ...Object.fromEntries([1, 2, 3, 4, 5].map((i) => ['pramen' + i, { n: 'Voda v tuneli', v: 'vs', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Tunelár', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'V tuneli tečie voda. Choď pomaly, poviem ti, kedy zastaviť.', u: 'Choď pomaly a zastav pri vode.', konce: ['Odtok je čistý.'] }])),
   ...Object.fromEntries([1, 2, 3].map((i) => ['kahan' + i, { n: 'Lampy pri trati', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Starý baník', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pri trati stoja baníci s lampami. Zatrúb, keď pôjdeš okolo.', u: 'Zatrúb baníkom.', konce: ['Baníci ti mávajú.'] }])),
   kosvyk: { n: 'Výkoľajka', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Vlakvedúci', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Na koľaji je výkoľajka. Zastav pred ňou.', u: 'Zastav pred výkoľajkou, daj ju odomknúť a choď krokom.', konce: ['Celý vlak je za výkoľajkou.'] },
-  krpomaly: { n: 'Opravený úsek', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Koľaj po nehode je len provizórne opravená. Choď najviac 30 km/h.', u: 'Na opravenom úseku najviac 30 km/h.', konce: ['Celý vlak je za opraveným úsekom.'] },
+  krpomaly: { n: 'Opravený úsek', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Koľaj po nehode je len provizórne opravená. Choď najviac 30 km/h.', u: 'Na opravenom úseku najviac 30 km/h.', konce: ['Celý vlak je za opraveným úsekom.'] },
+  // misie okolo papierne a teplárne v Žiline, src/zilina.js
+  ...Object.fromEntries([1, 2].map((i) => ['zvaha' + i, { n: 'Predstieraj plnú váhu', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Inšpektor', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Uvidíme, ako sa ten ťažký vlak správa.', u: 'Rozbiehaj sa aj brzdi pomaly.', konce: ['Inšpektor si nič nevšimol.'] }])),
+  ...Object.fromEntries([1, 2, 3].map((i) => ['zvyh' + i, { n: 'Zvedavý výpravca', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Vlak do Trenčína, mám na vás jednu otázku.', u: 'Vyhovor sa a neprezraď náklad.', konce: ['Výpravca ti uveril.'] }])),
+  zsklad: { n: 'Naslepo na skládku', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Skládka teplárne', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Tlačte vozne pod prístrešok, budeme vás navádzať.', u: 'Tlač vozne krokom pod prístrešok.', konce: ['Vozne stoja presne.'] },
   svpriec: { n: 'Cez hlavnú cestu', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Závod', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Vlečka križuje hlavnú cestu. Zatrúb a choď najviac 10 km/h.', u: 'Zatrúb a prejdi cestu najviac 10 km/h.', konce: ['Celý vlak je za cestou.'] },
   // opravovne vo Vrútkach, src/opravovne.js
   vrucisla: { n: 'Falošné rýchlosti', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Konštruktérka', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Krabička vysiela každú rýchlosť. Drž tie, ktoré ti nadiktujem.', u: 'Drž rýchlosť z panela.', konce: ['Špión má samé nezmysly.'] },
@@ -72,10 +77,17 @@ export const UDALOSTI = {
   vrupomaly: { n: 'Pomaly s električkou', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Vozmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Električka sa v oblúkoch kolíše. Choď najviac 40 km/h.', u: 'Najviac 40 km/h.', konce: ['Električka stojí pevne.'] },
   vruskuska: { n: 'Skúška rýchlosti', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Majster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Držte 60 km/h, majster počúva, či rušeň neklope.', u: 'Drž 60 km/h.', konce: ['Rušeň beží ticho.'] },
   vrubrzda: { n: 'Skúška brzdy', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Majster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastavte čelom rušňa tesne pred bielou tabuľou.', u: 'Zastav tesne pred tabuľou.', konce: ['Brzda je v poriadku.'] },
+  // misie Traťových dielní Rampová, src/rampova.js
+  ...Object.fromEntries([1, 2, 3].map((i) => ['mostdiel' + i, { n: ['Prvý diel mosta', 'Druhý diel mosta', 'Posledný diel mosta'][i - 1], v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Majster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastav pri značke, žeriav položí diel mosta.', u: 'Zastav pri značke a počkaj na žeriav.', konce: ['Diel mosta leží.'] }])),
+  ...Object.fromEntries([1, 2, 3].map((i) => ['stoz' + i, { n: ['Prvý stožiar', 'Druhý stožiar', 'Posledný stožiar'][i - 1], v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Majster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Pri trati leží zlomený stožiar. Zastav presne pri ňom.', u: 'Zastav presne pri stožiari.', konce: ['Stožiar stojí.'] }])),
+  podbitie: { n: 'Rovná koľaj', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, kto: 'Majster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Prejdi rozbitý úsek rovnomerne krokom, najviac 10 km/h.', u: 'Rovnomerne krokom, najviac 10 km/h.', konce: ['Koľaj je rovná.'] },
   klud: { n: 'Nočný kľud', v: 'vs', bocna: 1, vl: 1, radio: 1, vaha: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 200, xp: 70, body: 15, t: 'Prejdite obcou najviac 60 km/h, bez prudkého brzdenia a zbytočného húkania.', u: 'Najviac 60 km/h a potichu.', konce: ['Obec spí ďalej, ďakujeme.'] },
   plynulo: { n: 'Pokojná jazda', v: 'os', bocna: 1, bezc: 1, rych: 1, plyn: 1, kto: 'Sprievodca', kde: 'stanica', stoj: 8, eur: 200, xp: 80, body: 20, t: 'Vezieme školský výlet a deti spia. Jazdite plynulo.', u: 'Bez prudkého brzdenia a prekročenia rýchlosti.', stoji: 'Deti ešte spia.', konce: ['Deti sa zobudili až v stanici.'] },
 };
 const dl = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(0, Math.round(d / 10) * 10) + ' m'), nah = (l) => l[Math.random() * l.length | 0];
+
+/** kroky, ktoré prídu hneď po predchádzajúcom, bez ďalšej jazdy */
+const HNED_PO = new Set(['xzil32']);
 
 export class Udalosti {
   /** h = { app, S, I, net, center, esc, toast, snd, radio(kto, text), vlak(), zasah, online(), api(telo), zap(), brzda() } */
@@ -89,7 +101,9 @@ export class Udalosti {
   /** počas zásahu sprievodca nevypraví vlak */
   get drzi() { return !!(this.u && this.u.faza === 'stoji'); }
   /** v stanici st sa ešte rieši udalosť alebo sa posiela jej výsledok, misia na ňu v cieli počká */
-  caka(st) { return !!this.odos || !!(this.u && this.u.faza !== 'ponuka' && this.u.st === st); }
+  /** čaká po poslednom kroku ešte práca hneď na mieste? */
+  poSebe(K) { const i = K ? K.L.findIndex((q) => !q.s) : -1; return i > 0 && HNED_PO.has(K.L[i].k); }
+  caka(st) { if ((this.u && (this.u.k === 'zsklad' || HNED_PO.has(this.u.k))) || this.poSebe(this.h.kroky && this.h.kroky())) return true; return !!this.odos || !!(this.u && this.u.faza !== 'ponuka' && this.u.st === st); }
   /** misia cez vysielačku sa zrušila alebo ju hráč odmietol */
   preceRadio() { const R = this.h.radioM; if (R && R.s && this.u && this.u.sc === R.s && !R.s.vys) R.zrus(); }
   /** prerušený krok misie príde znova */
@@ -101,6 +115,7 @@ export class Udalosti {
   /** krok misie: keď hráč prešiel svoj diel trasy, príde ďalšia úloha po poradí; vráti true, kým nejaká ostáva */
   krokMisie() {
     const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const uz = this.uz();
+    if (HNED_PO.has(K.L[i].k)) { /* práca hneď po predchádzajúcom kroku, vlak pri nej stojí na mieste */ if (Math.abs(this.h.S.v) < 0.05 && (!this.vys || this.T > this.vys.t - 5)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true; }
     const uk = K.L[i], kde = (UDALOSTI[uk.k] || {}).stan; if (kde) { /* úloha viazaná na určitú stanicu príde pred ňou, nie podľa dielu trasy */
       if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); const kde0 = this.h.S.dist; if (x) uk.vid = kde0 + x.d; else if (uk.vid && kde0 > uk.vid + 30) { /* vlak v stanici alebo pred návestidlom nemusí mať cestu dopredu, preto rozhoduje prejdená vzdialenosť */ uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
       if (x && x.d < 2500 && this.jazda > 10) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true;
@@ -113,6 +128,9 @@ export class Udalosti {
       if (this.vys || !this.h.zap(1)) return true; const R = this.h.radioM, m = R.kPrameni(K.L[i].k); if (m) { K.pri = K.L[i]; if (m.d < (m.od || 1000)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); } else if (K.L.slice(i + 1).some((x) => R.kPrameni(x.k)) || (K.L[i].k === 'mosttest' && K.pri === K.L[i]) /* most je už za vlakom */) { K.L[i].s = 'nic'; this.h.zmena(); } return true;
     }
     if (uk.po) { const { S } = this.h; if (this.vys || !this.h.zap(1) || this.h.bodI() < uk.po) return true; uk.m0 = uk.m0 ?? S.dist; if (S.dist - uk.m0 >= uk.za) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true; }
+    if (K.L[i].pred) { /* úloha na nakladacej koľaji ešte pred odchodom, príde hneď, kým sa vlak nakladá */
+      const { S } = this.h; K.z0 = K.z0 ?? S.dist; if (S.dist - K.z0 > 60) { K.L[i].s = 'nic'; this.h.zmena(); } else if (Math.abs(S.v) < 0.05 && !this.vys && !(this.h.skuska && this.h.skuska()) && this.h.zap(1)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
+    }
     const { S } = this.h, od = (n) => miestoKroku(K, n); K.d0 = K.d0 ?? S.dist; const d = S.dist - K.d0;
     if (this.jazda < 45 || d < od(i) || (S.v < 1 && (UDALOSTI[K.L[i].k] || {}).scena) || this.vys || !this.h.zap(1)) return true; if (this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `)) return true;
     this.jazda = 40; if (i < K.L.length - 1 && d > od(i + 1)) { K.L[i].s = 'nic'; /* nebolo ju kde zadať, do bonusu sa neráta */ this.h.zmena(); } return true;
@@ -179,7 +197,7 @@ export class Udalosti {
     if (!u) H = `<div class="hl"><b>${e(w.n)}</b></div><p>${e(w.text)}</p>${w.odm ? `<p class="odm2">${e(w.odm)}</p>` : ''}`; else { const q = u.q, tl = (a, b) => `<div class="tl"><button class="main" data-v="0">${e(a)} (1)</button><button data-v="1">${e(b)} (2)</button></div>`, zos = u.cas !== undefined ? Math.max(0, Math.round(u.cas - (this.T - u.od))) : -1, cas = zos >= 0 && u.faza === 'cesta' ? `<span class="${zos < 30 ? 'malo' : ''}">${Math.floor(zos / 60)}:${String(zos % 60).padStart(2, '0')}</span>` : '';
       if (u.faza === 'ponuka') H = `<div class="hl"><b>${e(u.n)}</b><span>${suma(q.eur)} · ${q.xp} XP</span></div><p>${e(q.t)}${q.radio ? '' : ` Zastaviť treba ${e(u.kam)}.`}</p>${tl('Prijať', 'Odmietnuť')}`;
       else if (u.sc && u.sc.otazka) H = `<div class="hl"><b>${e(u.n)}</b><span>${Math.max(0, Math.ceil(u.sc.otazka.do - this.h.radioM.T))} s</span></div><p>${e(u.sc.otazka.text)}</p>${tl(...u.sc.otazka.tl)}`;
-      else if (u.sc) H = `<div class="hl"><b>${e(u.n)}</b>${u.d > 0 ? `<span>${dl(u.d)}</span>` : ''}</div><p><b>Teraz:</b> ${e(u.sc.txt || q.u)}</p>${u.sc.pod === undefined ? '' : `<i><u style="width:${Math.round(Math.min(1, u.sc.pod) * 100)}%"></u></i>`}`;
+      else if (u.sc) H = `<div class="hl"><b>${e(u.n)}</b>${u.d > 0 && !u.sc.tajne ? `<span>${dl(u.d)}</span>` : ''}</div><p><b>Teraz:</b> ${e(u.sc.txt || q.u)}</p>${u.sc.pod === undefined ? '' : `<i><u style="width:${Math.round(Math.min(1, u.sc.pod) * 100)}%"></u></i>`}`;
       else if (this.pytaCh) H = `<div class="hl"><b>${e(u.n)}</b><span>${dl(u.d)}</span></div><p>${e(OTAZKA[0])}</p>${tl(OTAZKA[1], OTAZKA[2])}`;
       else if (u.faza === 'cesta') H = `<div class="hl"><b>${e(u.n)}</b>${cas || (u.st >= 0 ? `<span>${dl(u.d)}</span>` : '')}</div><p><b>${u.st >= 0 && this.h.skor && this.h.skor(u.st) ? 'Potom' : 'Teraz'}:</b> ${e(u.st >= 0 || u.druha ? zastavKde(u.kam + (cas ? ` (${dl(u.d)})` : ''), u.ch ? veta(u.ch) : q.u, !!q.stan) : u.ch ? veta(u.ch) : q.u)}</p>`;
       else H = u.pyta ? `<div class="hl"><b>${e(u.n)}</b></div><p>${e(q.volba[0])}</p>${tl(q.volba[1][0], q.volba[2][0])}` : `<div class="hl"><b>${e(u.n)}</b><span>stoj</span></div><p>${e(u.pohyb ? (q.tim ? 'Zastav, zásah ešte trvá.' : 'Zastav, ešte nie je hotovo.') : q.tim && !u.g ? 'Zásahový tím ide k vlaku.' : q.stoji)}</p><i><u style="width:${Math.round(Math.min(u.von && this.h.zasah.vnutri ? 0.97 : 1, u.g / u.treba) * 100)}%"></u></i>`; }
