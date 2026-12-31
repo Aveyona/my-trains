@@ -44,5 +44,5 @@ $P( array( 'akcia' => 'rzac', 'm' => 'suciast' ) ); $posun( 11 ); $kde( 19.4166,
 over( 'odmeny za deň sú menej než dotácia', true, array_sum( array_column( MYTN_LIS_MISIE, 'eur' ) ) < 2500 );
 // rogalo nie je auto a ostatní ho vidia
 $now = (int) round( microtime( true ) * 1000 ); over( 'rogalo nie je auto, ale hráč je online', array( null, 620, true ), array( mytn_auto_poloha( 1, $now ), mytn_rogalo_poloha( 1, $now )['h'], mytn_je_online( 1, $now ) ) );
-$r = $P( array( 'akcia' => 'predaj', 'letisko' => 'liskova', 'cena' => 320000 ) ); over( 'predaj a koniec dotácie', array( false, null ), array( $L( $r )['ja'], mytn_lis_moje( 1 ) ) ); $e = $ma(); mytn_lis_dotacie( $t + 9 * $D ); over( 'po predaji sa neplatí', $e, $ma() );
+$r = $P( array( 'akcia' => 'predaj', 'letisko' => 'liskova', 'cena' => 320000 ) ); $kde( 19.36, 49.08 ); over( 'bez letiska server rogalo nezapíše', null, mytn_rogalo_poloha( 1, (int) round( microtime( true ) * 1000 ) ) ); over( 'predaj a koniec dotácie', array( false, null ), array( $L( $r )['ja'], mytn_lis_moje( 1 ) ) ); $e = $ma(); mytn_lis_dotacie( $t + 9 * $D ); over( 'po predaji sa neplatí', $e, $ma() );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
