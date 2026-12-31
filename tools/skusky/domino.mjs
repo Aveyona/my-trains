@@ -38,13 +38,5 @@ for (const k of UL) {
   over(k, !v.cez && v.sedi && v.spat < 12, JSON.stringify({ kroky: v.j, vonku: v.von / 10, miesta: v.miest, spat: v.spat, cakali: v.caka, nastup: v.nast, cezVlak: v.cez }));
 }
 await g.evaluate(() => krok(10)); if (kam) { await foto(`sedi-${id}`, [3.4, 2.4, 7]); await foto(`predok-${id}`, [3, 2.6, -6.5]); }
-// druhý hráč: Dominom je on, k práci si príde sám a stlačí tlačidlo
-for (const k of UL.filter((x) => /kar2[124]|kar11|laz13/.test(x)).slice(0, 2)) {
-  const r = await g.evaluate(async (k) => {
-    const M = MYTN, D = M.dominoM, K = M.karciM, S = M.S, V = []; const pov = { stav: D.stav, d: M.spol.d, volaj: M.spol.volaj }, posl = []; M.udal.u = null; D.ludiaPrec(); { const N = document.querySelector('.mt-help'); if (N && !N.hidden) M.act.help(); /* otvorená pomoc skrýva možnosti */ } if (D.kam0) D.kamera = D.kam0; S.view = 0; const d = { s: 8, meno: 'Peter', vediem: 0, rola: 'domino', vovlaku: 1, kar: 0, karc: 1, kark: [k], karn: 3, karp: [-1, 0], kur: 0, odchody: 0, posl: -1, voz: 0 }; M.spol.d = d;
-    M.spol.volaj = async (b) => { posl.push(b.n === undefined ? 'hotovo' : b.n); if (b.akcia === 'karkrok' && b.n === undefined) d.kar |= 1; return {}; }; D.stav = () => ({ key: K.d && K.k ? K.k.replace(/\d$/, '') : '', p: K.n, stoji: 1, ja: 1, st: 0, prik: 0 });
-    let klik = [], von = 0, i = 0; for (; i < 700 && !(d.kar & 1); i++) { await krok(1); if (S.view === 1) von++; if (i % 5) continue; const B = [...document.querySelectorAll('.mt-volby button')].find((q) => /miesto|Skontrol|Očist|Nalož|Zap|Pozr|Pom|Pod|Spoč/.test(q.textContent)); if (B) { klik.push(B.textContent.replace(/ \(.*/, '')); B.click(); await krok(1); } }
-    for (let j = 0; j < 150 && !(D.d.sedi && !D.d.von); j++) await krok(1); const v = { cas: i / 10, posl, klik, vonku: von / 10, naspat: D.d.sedi, pohlad: S.view }; D.stav = pov.stav; M.spol.d = pov.d; M.spol.volaj = pov.volaj; await krok(5); return v;
-  }, k); over(`druhý hráč ${k}`, r.posl.at(-1) === 'hotovo' && r.naspat && r.pohlad === 0 && r.vonku > 5 && r.cas < 60, JSON.stringify(r));
-}
+// druhého hráča s vlastnou postavou skúša domino-hrac.mjs
 over('bez chýb v hre', !chyby.length, chyby.slice(0, 2).join(' | ')); console.log(zle ? 'ZLE' : 'v poriadku'); await b.close(); srv.close(); process.exitCode = zle ? 1 : 0;

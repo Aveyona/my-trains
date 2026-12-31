@@ -30,7 +30,7 @@ function mytn_cierna_podiel( $uid ) {
 /** Druhý hráč z dvojice vodiča a vozmajstra, inak 0. */
 function mytn_cierna_druhy( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'vozmajster' === $d['rola'] ? (int) $d['s'] : 0;
+	return mytn_spol_volna( $d ) ? (int) $d['s'] : 0;
 }
 
 /** Prečo hráč misiu nemá odomknutú; prázdne = má. */
@@ -46,7 +46,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	if ( 'hcie6' !== $id || ! array_diff( MYTN_CIERNA, $s, array( 'hcie6' ) ) ) {
 		return '';
 	}
-	return 'Najprv splň prvých päť misií Suchého prístavu.' . ( in_array( MYTN_CIERNA_DVAJA, $s, true ) ? '' : ' Nočná zmena na hranici je pre dvoch: na Mape klikni na hráča a pozvi ho ako vozmajstra.' );
+	return 'Najprv splň prvých päť misií Suchého prístavu.' . ( in_array( MYTN_CIERNA_DVAJA, $s, true ) ? '' : ' Nočná zmena na hranici je pre dvoch: na Mape klikni na hráča a pozvi ho do misie.' );
 }, 10, 3 );
 
 /** Misie stanice v spoločnom zozname. */

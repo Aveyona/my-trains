@@ -397,6 +397,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( in_array( $a, array( 'spolpozvi', 'spolpozvanka', 'spolano', 'spolnie', 'spolodchod', 'spolkoniec' ), true ) ) {
 		return mytn_spol_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_pomoc_rest' ) && in_array( $a, array( 'pomstoj', 'pomhot', 'pomkon', 'pomlis' ), true ) ) {
+		return mytn_pomoc_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
@@ -496,6 +499,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		$pkm = $pl ? max( 1, (int) round( $pl['plat'] / 1000 ) ) : $km; // platené km, ten istý úsek len raz
 		$eur = 80 + $pkm * $p[0];
 		$xp  = 40 + $pkm * $p[1];
+		mytn_spol_nastav( $uid, $now, mytn_spol_rola_misie( ! empty( $in['vlastna'] ) ? (string) $in['vlastna'] : '', $druh ) ); // prácu druhého hráča určí misia
 		if ( ! empty( $in['vlastna'] ) ) {
 			$vl = mytn_hlavna_over( $uid, (string) $in['vlastna'], $druh, $z, $c, $km, max( 0, (int) ( $in['va'] ?? 0 ) ) );
 			if ( is_wp_error( $vl ) ) {
@@ -677,7 +681,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	$xp    = (int) round( $m->xp * $k ) + $prace * 50 + (int) round( $ludia / 10 );
 	$vl    = (string) ( $dat['vl'] ?? '' );
 	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ) ?: ( $usiel ? 3 : 0 ); // misia pre dvoch bez práce pomocníka
-	$uz    = mytn_dvaja_dnes( $uid, $vl, $now, ! empty( $dat['op'] ) );
+	$uz    = ! empty( $dat['op'] ) && ! $nz ? array( 0, 0 ) : mytn_dvaja_dnes( $uid, $vl, $now ); // op = opakovanie na pozvánku, platí sa celé (majiteľ 30. 12.)
 	$cele  = array( $eur, $xp ); // pomocník má odmenu z celej sumy, aj keď vodič časť dostal už pri prvej jazde
 	$eur   = max( 0, $eur - $uz[0] );
 	$xp    = max( 0, $xp - $uz[1] );
@@ -713,7 +717,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	$drez  = mytn_drez_hotova( $uid, (string) ( $dat['vl'] ?? '' ), $eur, $now ); // tiež pred odmenou
 	mytn_zlato_dukat( $uid, (string) ( $dat['vl'] ?? '' ), $now );
 	$pom   = 1 === $nz ? (int) mytn_spol_meta( $uid )['s'] : 0;
-	$spol  = mytn_spol_odmena( $uid, $cele[0], $cele[1], $m->gvd ? (int) ( $dat['do'] ?? count( $v['z'] ) - 1 ) - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now, (string) ( $dat['vl'] ?? '' ), ! empty( $dat['op'] ) );
+	$spol  = mytn_spol_odmena( $uid, $cele[0], $cele[1], $m->gvd ? (int) ( $dat['do'] ?? count( $v['z'] ) - 1 ) - (int) ( $dat['od'] ?? 0 ) : mytn_cele( $in['zastavok'] ?? 1, 1, 60, 1 ), $now, (string) ( $dat['vl'] ?? '' ) );
 	if ( $pom ) {
 		mytn_spol_sprava( $uid, $pom, 'spolnic', '', -1, $now );
 	}

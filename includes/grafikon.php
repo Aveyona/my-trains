@@ -275,6 +275,7 @@ function mytn_gvd_prijat( $uid, $gvd, $od, $now, $cak = 0, $ob = '', $noc = fals
 	$dms = mytn_dlha_ms( $gvd, $od, $kon );
 	$dl  = mytn_dlha( $dms ); // vypláca sa až v cieli, spolu s odmenou za jazdu
 	$eur = (int) round( ( 80 + $km * $p[0] ) * ( $nas ?? 1 ) * $dl );
+	mytn_spol_nastav( $uid, $now, mytn_spol_rola_misie( '', $druh ) );
 	mytn_spol_misia( $uid, $now );
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	$ok = $wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $v['z'][ $od ]['st'], 'ciel' => $v['z'][ $kon ]['st'], 'km' => $km, 'plan' => $v['z'][ $kon ]['pr'], 'start' => $now, 'peniaze' => $eur, 'xp' => 40 + $km * $p[1], 'gvd' => $gvd, 'data' => wp_json_encode( array( 'od' => $od, 'do' => $kon, 'i' => $od, 't' => $now, 'n' => 0, 'b' => 0, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $nas ? array( 'ob' => $ob ) : array() ) + ( $nas || $dl > 1 ? array( 'na' => ( $nas ?? 1 ) * $dl ) : array() ) + ( $noc ? array( 'noc' => max( $now, (int) $v['z'][ $od ]['od'] ) ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB

@@ -38,7 +38,7 @@ export class Dotyk {
   bdi() { const on = !!this.h.bdi(), s = String(this.h.S.bdel || 0); if (this.B.hidden === on) { this.B.hidden = !on; this.app.classList.toggle('mt-bdi', on); } if (this.B.dataset.s !== s) this.B.dataset.s = s; }
   /** prenesie stav vlaku do pák a ponuky */
   krok() {
-    this.bdi(); const { S } = this.h, E = this.el, pes = S.view === 4 || (S.view === 0 && S.sit < 0); for (const [k, v] of [['tah', S.power], ['brzda', S.brake]]) { const q = E.querySelector(`[data-p=${k}]`); q.querySelector('u').style.bottom = `calc(${v * 10}% - ${v * 2.8}px)`; q.setAttribute('aria-valuenow', v); }
+    this.bdi(); const { S } = this.h, E = this.el, pes = S.view === 4 || (S.view === 0 && S.sit < 0) || !!(this.h.pes && this.h.pes()); for (const [k, v] of [['tah', S.power], ['brzda', S.brake]]) { const q = E.querySelector(`[data-p=${k}]`); q.querySelector('u').style.bottom = `calc(${v * 10}% - ${v * 2.8}px)`; q.setAttribute('aria-valuenow', v); }
     this.M.setAttribute('aria-pressed', String(this.app.dataset.map !== '2')); this.app.classList.toggle('mt-chodi', pes); const vz = E.querySelector('[data-d=spriahlo]'), vt = this.h.vozne(); vz.hidden = !vt; if (vt) { vz.disabled = Math.abs(S.v) > 0.05; if (vz.lastChild.textContent !== vt) { vz.lastChild.textContent = vt; vz.setAttribute('aria-label', vt); } } for (const [a, on] of [['light', S.light], ['wiper', S.stier], ['emerg', S.emerg]]) E.querySelectorAll(`[data-d=${a}]`).forEach((b) => b.setAttribute('aria-pressed', String(!!on))); const sp = E.querySelector('[data-d=walk] span'), n = pes ? 'Sadnúť' : 'Vstať'; if (sp.textContent !== n) sp.textContent = n; const sm = E.querySelector('.viac [data-d=rev] span'), m = S.rev > 0 ? 'Vpred' : 'Vzad'; if (sm.textContent !== m) sm.textContent = m;
   }
 }
