@@ -7,7 +7,7 @@ import { povrch } from './priecestie.js';
 import { sirka } from './paint.js';
 import { cezPlot } from './zasah.js';
 import { textMat } from './world.js';
-import { naVrchu, naVozovke, hlbka, polSirky } from './auto-tvar.js';
+import { naVrchu, naVozovke, hlbka, polSirky, novaZem, usad } from './auto-tvar.js';
 import { Majak } from './majak.js';
 import { Brod } from './brod.js';
 
@@ -20,6 +20,7 @@ export class Sofer {
   constructor(h) {
     Object.assign(this, { h, st: null, P: new Map(), nechane: [], cudzie: new Map(), J: null, t: 0, ro: null, nacitava: false, brod: new Brod(h.scene, h.land, h.snd) }); const d = h.cars.dalsie, bol = () => (d ? d() : []);
     h.cars.dalsie = () => bol().concat(this.stoja());
+    h.okolie.stojace = () => this.stoja(); // na tieto miesta sa iné zaparkované autá nepostavia
     h.cars.cudzie = () => { const p = this.h.parkovanie && this.h.parkovanie(), J = this.J; return [...this.stoja(), ...this.cudzie.values(), ...(p ? p.L : []), ...(J && !J.tun ? [J.T] : [])]; }; // na tieto autá dáva premávka pozor
   }
   // ---------------------------------------------------------------- zaparkované autá a taxíky
@@ -43,10 +44,14 @@ export class Sofer {
   /** auto sa postaví až na hotovú krajinu: mimo domov, koľají a iných áut, rovnobežne s cestou (taxík) alebo kolmo na ňu */
   poloz(c) {
     const { land, net, cars, okolie } = this.h; if (!land.at(c.X, c.Z) || !cars.lines.length) return; const w = cars.naCeste(c.X, c.Z, c.taxi ? 45 : 70), tx = w ? w.tx : 1, tz = w ? w.tz : 0, o = w && c.taxi ? sirka(w.l.f) / 2 + 1.3 : 0, sd = w && (c.X - w.x) * -tz + (c.Z - w.z) * tx < 0 ? -1 : 1;
-    const X0 = o ? w.x - tz * o * sd : c.X, Z0 = o ? w.z + tx * o * sd : c.Z, a = Math.atan2(-tx * (c.taxi ? sd : 1), -tz * (c.taxi ? sd : 1)) + (c.taxi ? 0 : Math.PI / 2), ine = okolie.vsetkyAuta().filter((q) => !q.nie).concat(this.stoja());
-    for (const e of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) for (const f of c.taxi ? [0] : [0, 3, -3, 6, -6, 9, -9, 12, -12, 16, -16]) { const s = (e + (c.taxi ? 0 : c.n)) * (c.taxi ? 6 : 2.75), x = X0 + tx * s - tz * f, z = Z0 + tz * s + tx * f, m = land.at(x, z); if (!m || m[2] > 90) continue; if (net.near(x, z, 6) < 5.5 || [-2, 0, 2].some((k) => land.vDome(x - Math.sin(a) * k, z - Math.cos(a) * k, 1.1)) || ine.some((q) => Math.hypot(q.x - x, q.z - z) < 2.6)) continue; if (this.vCeste(x, z, a)) continue; Object.assign(c, { x, z, a, y: land.y(x, z) + 0.02 }); this.sklon(c); return; }
+    const X0 = o ? w.x - tz * o * sd : c.X, Z0 = o ? w.z + tx * o * sd : c.Z, a = Math.atan2(-tx * (c.taxi ? sd : 1), -tz * (c.taxi ? sd : 1)) + (c.taxi ? 0 : Math.PI / 2), ine = okolie.vsetkyAuta().concat(this.stoja()); /* aj miesta, ktoré sú práve prázdne: auto na ne príde neskôr */
+    for (const e of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) for (const f of c.taxi ? [0] : [0, 3, -3, 6, -6, 9, -9, 12, -12, 16, -16]) { const s = (e + (c.taxi ? 0 : c.n)) * (c.taxi ? 6 : 2.75), x = X0 + tx * s - tz * f, z = Z0 + tz * s + tx * f, m = land.at(x, z); if (!m || m[2] > 90) continue; if (net.near(x, z, 6) < 5.5 || [-2, 0, 2].some((k) => land.vDome(x - Math.sin(a) * k, z - Math.cos(a) * k, 1.1)) || ine.some((q) => Math.abs(q.x - x) < 14 && Math.abs(q.z - z) < 14 && hlbka({ x, z, a, k: c.k }, q) > -0.3)) continue; if (this.vCeste(x, z, a)) continue; Object.assign(c, { x, z, a, y: land.y(x, z) + 0.02 }); this.sadni4(c); return; }
     c.nejde = 1;
   }
+  /** stojace auto na zem všetkými kolesami; na moste a priecestí rozhoduje ich povrch */
+  sadni4(c) { const { land, cars } = this.h; this.zem(c.x, c.z, c.y + 0.5, -Math.sin(c.a), -Math.cos(c.a)); if (this.most || cars.groups.some((g) => g.m.length && Math.abs(g.x - c.x) < 26 && Math.abs(g.z - c.z) < 26 && this.naPriecesti(g, c.x, c.z, 14))) this.sklon(c); else usad(land, c); }
+  /** krajina sa pod stojacimi autami prekreslila podrobnejšie: znova si sadnú na zem */
+  usad() { const { land } = this.h; for (const c of this.stoja()) { const prvy = c.zemA === undefined; if (!novaZem(land, c) || prvy) continue; const m = land.at(c.x, c.z); if (m && m[2] < 90) this.sadni4(c); /* auto odstavené v potoku stojí na dne, nie na hladine */ } if (this.zamky) for (const z of this.zamky()) if (z.y !== undefined) for (const [i, L] of this.P) if (L.some((q) => q !== z && q.y !== undefined && hlbka(q, z) > 0.05)) this.P.set(i, L.filter((q) => q.y === undefined || hlbka(q, z) <= 0.05)); /* kde niekto zamkol svoje auto, iné nestojí */ }
   /** zasahuje stojace auto do vozovky? Uličky na parkovisku sa rátajú tiež */
   vCeste(x, z, a) { return naVozovke(this.h.land.world, x, z, a) !== false; }
   sklon(c) { const s = -Math.sin(c.a), k = -Math.cos(c.a), Y = (a, b) => this.zem(c.x + s * a - k * b, c.z + k * a + s * b, c.y + 0.5, s, k) ?? c.y; c.p = Math.atan2(Y(1.4, 0) - Y(-1.4, 0), 2.8); c.r = Math.atan2(Y(0, 0.78) - Y(0, -0.78), 1.56); c.y = (Y(1.4, 0) + Y(-1.4, 0)) / 2; }
@@ -103,7 +108,7 @@ export class Sofer {
   krok(dt, noc) {
     this.noc = noc; this.brod.krok(dt, noc, !!this.J);
     const { S, center, online } = this.h, p = this.h.peso(), on = online(); if (!S.run) { if (this.J) this.koniec(); if (this.fl && this.ro) { this.fl.clear(); this.ro = 0; } for (const m of this.tab || []) m.visible = false; return; }
-    if ((this.t -= dt) <= 0) { this.t = 0.5; if (p.on && !p.vo && !this.J && this.h.cfg) this.priprav(p.x, p.z); else if (!p.on && this.P.size) this.P.clear(); }
+    if ((this.t -= dt) <= 0) { this.t = 0.5; if (p.on && !p.vo && !this.J && this.h.cfg) this.priprav(p.x, p.z); else if (!p.on && this.P.size) this.P.clear(); this.usad(); }
     const L = [], J = this.J; if (J && J.vidno()) L.push(J.T); this.ostatni(on, dt, L); if (this.naviac) this.naviac(L); this.svetla(L); if (L.length && !this.fl) this.fl = new Flota(this.h.scene, 40);
     if (this.fl && (L.length || this.ro)) { this.ro = L.length; this.fl.draw(L, Math.round(center.x / 200) * 200, Math.round(center.z / 200) * 200, noc > 0.4, this.h.cam.position); } this.tabule(L);
   }
