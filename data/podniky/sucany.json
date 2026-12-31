@@ -1,0 +1,12 @@
+{
+  "historia": [
+    ["1948", "V Sučanoch sa začali vyrábať betónové dielce."],
+    ["2018", "Na leteckej snímke z tohto roku vidno dva kryté pásy, ktoré nesú štrk ponad hlavnú trať."],
+    ["2024", "Pribudla nová hala na stropné panely s plochou 3 080 m²."]
+  ],
+  "vlak": "Závod má vlastnú vlečku, ktorá vedie popod žeriavy. Čo a kam sa po nej vozilo, sa nám nepodarilo doložiť.",
+  "zdroje": [
+    ["TASR, nová hala v Sučanoch", "https://www.teraz.sk/ekonomika/prefa-sucany-otvorila-halu-na-vyrobu-s/787492-clanok.html"],
+    ["ÚGKK SR, letecké snímky", "https://zbgis.skgeodesy.sk/mapka/sk/zakladna-mapa"]
+  ]
+}

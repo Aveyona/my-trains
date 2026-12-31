@@ -29,6 +29,7 @@ const Z = [null,
   [[5, 38], [9, 26], [17, 18], [0, 8], [6, 6], [18, 4]], // 17 zmiešaný les, teplý
   [[0, 22], [1, 14], [14, 13], [5, 8], [16, 28], [19, 6], [6, 5], [12, 4]], // 18 zmiešaný les, stredný
   [[0, 24], [1, 16], [7, 14], [14, 10], [16, 18], [12, 6], [21, 6], [19, 6]], // 19 zmiešaný les, horský
+  [[0, 36], [7, 20], [12, 16], [5, 10], [6, 8], [21, 8], [14, 2]], // 20 Vysoké Tatry: smrek, smrekovec, borovica, breza a jarabina, buk tu nerastie
 ].map((l) => { if (!l) return null; const s = l.reduce((a, q) => a + q[1], 0); let k = 0; return l.map(([d, v]) => [d, k += v / s]); });
 
 /** druhy, ktoré rastú aj nad 1150 m */
@@ -39,10 +40,12 @@ export function trieda(T, x, z, h, b = 90) {
   const u = T.tx(x + ((h & 255) / 255 - 0.5) * b, ZL) * N, v = T.ty(z + ((h >>> 8 & 255) / 255 - 0.5) * b, ZL) * N, X = Math.floor(u), Y = Math.floor(v), t = T.l.get(ZL + '/' + (X >> 10) + '/' + (Y >> 10));
   return t && t.ok === 1 ? t.data[(Y & 1023) * N + (X & 1023)] : 0;
 }
+/** južné úbočie Vysokých Tatier od Štrbského Plesa po Tatranskú Lomnicu (v dlaždiciach ZL): atlas tu pozná len zmiešaný les */
+const vTatrach = (T, x, z) => { const u = T.tx(x, ZL), v = T.ty(z, ZL); return u > 142.187 && u < 142.478 && v > 87.6444 && v < 87.8293; };
 /** druh stromu na mieste s nadmorskou výškou m, −1 = mapa ho nepozná; naozaj = len tam, kde je les priamo v zdroji */
 export function drevina(T, x, z, m, naozaj) {
   const h = hash2(Math.round(x * 7), Math.round(z * 7)), H = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; let k = trieda(T, x, z, H); if (!k || (naozaj && k < 32)) return -1; k &= 31;
-  if (m > 1560) k = 5; else if (k === 5 && m < 1250) k = 2; if (!Z[k]) return -1;
+  if (m > 1560) k = 5; else if (k === 5 && m < 1250) k = 2; else if (m > 750 && k > 12 && k < 20 && vTatrach(T, x, z)) k = 20; if (!Z[k]) return -1;
   // rovnaké druhy rastú v skupinkách: časť stromov sa riadi bunkou 34 m
   const g = hash2(Math.floor(x / 34 + (H >>> 16 & 7) / 9), Math.floor(z / 34)), q = (H >>> 20) % 100 < 45 ? (Math.imul(g ^ (g >>> 13), 3266489909) >>> 0) / 4294967296 : (Math.imul(H, 668265263) >>> 0) / 4294967296;
   let o = Z[k][0][0]; for (const [d, s] of Z[k]) if (q <= s) { o = d; break; }

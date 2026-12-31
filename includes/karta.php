@@ -62,7 +62,7 @@ function mytn_domov_uloz( $uid, $n ) {
 /** Výcviky a majetok na záložku Kariéra. Stavby, podiely a sýpky sú samostatné časti, ktoré v hre nemusia byť. */
 function mytn_karta_majetok( $uid ) {
 	global $wpdb;
-	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array(), 'bane' => array(), 'priemysel' => array(), 'kupele' => array(), 'letiska' => array(), 'kupaliska' => array(), 'stadiony' => array() );
+	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array(), 'bane' => array(), 'priemysel' => array(), 'kupele' => array(), 'letiska' => array(), 'kupaliska' => array(), 'rdepa' => array(), 'urad' => array(), 'stadiony' => array() );
 	foreach ( array( 'r' => 'Rušňovodič', 'v' => 'Výpravca', 's' => 'Sprievodca' ) as $kz => $n ) {
 		$s = mytn_vycvik( $uid, $kz );
 		$K = mytn_vycvik_ucivo( $kz );
@@ -76,15 +76,16 @@ function mytn_karta_majetok( $uid ) {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rusen, typ, COUNT(*) n FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d GROUP BY rusen, typ ORDER BY rusen DESC, n DESC, typ", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$o['vozidla'][] = array( 'rusen' => (int) $r->rusen, 'nazov' => (string) ( $c[ $r->rusen ? 'r' : 'v' ][ $r->typ ]['n'] ?? $r->typ ), 'n' => (int) $r->n );
 	}
-	$d = function_exists( 'mytn_poz_moje' ) ? mytn_poz_moje( $uid ) : null;
-	if ( $d ) {
+	$P = function_exists( 'mytn_poz_vsetky_moje' ) ? mytn_poz_vsetky_moje( $uid ) : array();
+	foreach ( $P as $d ) {
 		$D = mytn_poz_druhy();
 		$n = array();
 		foreach ( array_count_values( array_column( mytn_poz_objekty( $d ), 't' ) ) as $t => $x ) {
 			$n[] = array( (string) ( $D[ $t ]['n'] ?? $t ), $x );
 		}
-		$o['depo'] = array( 'nazov' => (string) $d->nazov, 'kde' => (string) ( mytn_poz_miesta()[ $d->poz ]['n'] ?? $d->poz ), 'o' => $n );
+		$o['pozemky'][] = array( 'nazov' => (string) $d->nazov, 'kde' => (string) ( mytn_poz_miesta()[ $d->poz ]['n'] ?? $d->poz ), 'o' => $n );
 	}
+	$o['depo'] = $o['pozemky'][0] ?? null; // staršie okno hry ukáže prvý pozemok
 	foreach ( function_exists( 'mytn_pod_vlastnici' ) ? mytn_pod_vlastnici( $uid ) : array() as $st => $q ) {
 		$o['podiely'][] = array( (string) $st, (int) $q[ $uid ][0] );
 	}
@@ -115,6 +116,16 @@ function mytn_karta_majetok( $uid ) {
 	foreach ( function_exists( 'mytn_kpa_prehlad' ) ? mytn_kpa_prehlad() : array() as $r ) {
 		if ( (int) $r->user_id === (int) $uid ) {
 			$o['kupaliska'][] = array( MYTN_KUPALISKA[ $r->kupalisko ]['n'] ?? (string) $r->kupalisko, (int) $r->dni, (int) $r->zar );
+		}
+	}
+	foreach ( function_exists( 'mytn_rdp_prehlad' ) ? mytn_rdp_prehlad() : array() as $r ) {
+		if ( (int) $r->user_id === (int) $uid ) {
+			$o['rdepa'][] = array( mytn_rdepa()[ $r->rdepo ]['n'] ?? (string) $r->rdepo, (int) ( mytn_rdepa()[ $r->rdepo ]['hal'] ?? 0 ) );
+		}
+	}
+	foreach ( function_exists( 'mytn_ur_prehlad' ) ? mytn_ur_prehlad() : array() as $r ) {
+		if ( (int) $r->user_id === (int) $uid ) {
+			$o['urad'][] = array( MYTN_URAD[ $r->urad ]['n'] ?? (string) $r->urad, (int) $r->dni, (int) $r->zar );
 		}
 	}
 	foreach ( function_exists( 'mytn_sta_prehlad' ) ? mytn_sta_prehlad() : array() as $r ) {

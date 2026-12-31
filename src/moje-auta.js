@@ -1,7 +1,6 @@
 // Zamknuté autá: hráč auto po vystúpení pri stanici zamkne, počká tam na neho týždeň a hra sa dá začať pri ňom (ponuka Hrať, Moje vozidlá). Autá ostatných hráčov vidno, nastúpiť sa do nich nedá.
 // Pravidlá stráži server (includes/auto.php, akcie autozamkni, autoodomkni, autookolie). Auto, ktoré by zavadzalo na ceste, koľaji alebo priecestí, sa odloží na najbližšie parkovisko.
 import { NAZVY } from './vozidla.js';
-import { sirka } from './paint.js';
 
 const PRI_STANICI = 300, NAJVIAC = 2, KRESLI = 900, OBNOV = 90; // m od stanice, áut, m kreslenia, s medzi otázkami na server
 const FARBA = [['čierne', 25, 25, 28], ['biele', 235, 235, 235], ['strieborné', 175, 180, 185], ['sivé', 105, 110, 115], ['červené', 170, 35, 35], ['modré', 45, 95, 165], ['tmavomodré', 30, 45, 85], ['zelené', 50, 105, 65], ['žlté', 240, 195, 30], ['hnedé', 110, 75, 50]];
@@ -23,7 +22,7 @@ export class MojeAuta {
   /** vlastné parkovisko na pozemku pri trati (src/moje-depo.js), kde auto stojí, alebo null */
   vlastne(x, z) { const d = this.h.depaH(), L = (d && d.parkoviska && d.parkoviska()) || []; return L.find((q) => q.moje && Math.hypot(q.x - x, q.z - z) < 40) || null; }
   /** prekáža auto na tomto mieste vlakom alebo na ceste? */
-  prekaza(c) { const { net, cars, sofer } = this.h, w = cars.naCeste(c.x, c.z, 9); return net.near(c.x, c.z, 9) < 5.5 || (w && w.D < sirka(w.l.f) / 2 + 0.8 && w.l.k[0] > 6 /* uličky na parkovisku neprekážajú, rovnako Sofer.poloz */) || cars.groups.some((g) => g.m.length && Math.abs(g.x - c.x) < 40 && Math.abs(g.z - c.z) < 40 && sofer.naPriecesti(g, c.x, c.z, 4)); }
+  prekaza(c) { const { net, cars, sofer } = this.h; return net.near(c.x, c.z, 9) < 5.5 || sofer.vCeste(c.x, c.z, c.a) || cars.groups.some((g) => g.m.length && Math.abs(g.x - c.x) < 40 && Math.abs(g.z - c.z) < 40 && sofer.naPriecesti(g, c.x, c.z, 4)); }
   /** voľné miesto na najbližšom parkovisku stanice alebo null */
   parkovisko(c, s) {
     const { net, sofer } = this.h, q = (sofer.st && sofer.st[net.stations[s].name]) || {}, P = []; for (let j = 0; j < (q.p || []).length; j += 2) P.push([net.X(q.p[j] * 1e7), net.Z(q.p[j + 1] * 1e7)]); P.sort((a, b) => Math.hypot(a[0] - c.x, a[1] - c.z) - Math.hypot(b[0] - c.x, b[1] - c.z));
@@ -50,7 +49,8 @@ export class MojeAuta {
     } finally { this.robi = false; this.t = 0; }
   }
   /** auto si sadne na zem, keď je jeho krajina hotová */
-  kresli() { const { land, center, sofer, net } = this.h, o = net.raw && net.raw.lon + '|' + net.raw.lat; if (o !== this.poc) { /* hra sa presunula k inej stanici a súradnice majú nový počiatok */ if (this.poc) { sofer.nechane = []; sofer.posledne = null; } this.poc = o; this.M.clear(); this.zoznam(); this.tS = 0; } for (const c of this.M.values()) { const d = Math.hypot(c.x - center.x, c.z - center.z); if (d > KRESLI * 1.3) c.y = undefined; else if (c.y === undefined && d < KRESLI && land.at(c.x, c.z)) { c.y = land.y(c.x, c.z) + 0.02; sofer.sklon(c); } } }
+  kresli() { const { land, center, sofer, net } = this.h, o = net.raw && net.raw.lon + '|' + net.raw.lat; if (o !== this.poc) { /* hra sa presunula k inej stanici a súradnice majú nový počiatok */ if (this.poc) { sofer.nechane = []; sofer.posledne = null; } this.poc = o; this.M.clear(); this.zoznam(); this.tS = 0; } for (const c of this.M.values()) { const d = Math.hypot(c.x - center.x, c.z - center.z); if (d > KRESLI * 1.3) c.y = undefined; else if (c.y === undefined && d < KRESLI && land.at(c.x, c.z)) { c.y = land.y(c.x, c.z) + 0.02; sofer.sklon(c); } }
+    const d = this.h.depaH(), P = (d && d.parkoviska && d.parkoviska()) || []; if (P.length) for (const c of [...this.M.values(), ...sofer.nechane]) { const q = c.y !== undefined && P.find((q) => Math.hypot(q.x - c.x, q.z - c.z) < 4 && q.y > c.y && q.y < c.y + 1); if (q) c.y = q.y; } } // parkovisko na pozemku je dlažba nad terénom
   async okolie() { const { center, net, online } = this.h, r = net.raw; try { const j = await online().api({ akcia: 'autookolie', x: +(r.lon + center.x / r.kx).toFixed(5), y: +(r.lat - center.z / r.ky).toFixed(5) }); this.ine = j.ine || []; if (j.moje.length !== this.moje.length) this.nastav(j.moje); else this.zoznam(); } catch (e) { /* bez spojenia ostane, čo je */ } }
   krok(dt) {
     const { S, volby, sofer, hrac, online, net } = this.h; if (!hrac) return; if (!S.run) { if (this.bol) { this.bol = 0; volby.ukaz('autozam', null); } return; } if ((this.t -= dt) > 0) return; this.t = 0.4; this.bol = 1; this.kresli();

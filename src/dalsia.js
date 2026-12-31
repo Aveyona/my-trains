@@ -7,6 +7,7 @@ import { hlavneMisie, TYP_DRUHU } from './misie-moje.js';
 import { krokyText } from './kroky.js';
 import { postupKratky } from './postup.js';
 import { jeMuv } from './kategorie.js';
+import { bezOsobnej } from './bez-osobnej.js';
 
 const OKOLIE = 40000, OSOBNE = ['osobak', 'rychlik', 'ic', 'nocny'], km = (d) => (d / 1000).toFixed(d < 10000 ? 1 : 0).replace('.', ',') + ' km';
 /** vzdialenosti, z ktorých sa vyberá po jednej misii */
@@ -18,7 +19,7 @@ export const DALSIA = {
   mojVlak() { return { rus: this.h.rusen(), voz: this.h.vlak.voz.map((v) => v.t.m.id) }; },
   /** ciele zo stanice st, kam môj vlak smie: napätie aj oprávnenie; druh určuje súprava a dĺžka cesty */
   mojeCiele(st, { rus, voz } = this.mojVlak()) {
-    if (jeMuv(rus) && !voz.length) return []; const nap = this.h.nap; return ciele(this.m.g, this.st, st).map((c) => ({ ...c, druh: this.typMisie(voz, c.p, rus) })).filter((c) => c.d >= PASMA[0][0] && c.d < PASMA[2][1] && DRUHY[c.druh] && !DRUHY[c.druh].vyp && (!nap || nap.moze(rus, nap.trasa(c.p))));
+    if (jeMuv(rus) && !voz.length) return []; const nap = this.h.nap; return ciele(this.m.g, this.st, st).map((c) => ({ ...c, druh: this.typMisie(voz, c.p, rus) })).filter((c) => !(c.bez && OSOBNE.includes(c.druh)) && c.d >= PASMA[0][0] && c.d < PASMA[2][1] && DRUHY[c.druh] && !DRUHY[c.druh].vyp && (!nap || nap.moze(rus, nap.trasa(c.p))));
   },
   /** misie pre môj vlak zo stanice st: najviac dve zvláštne a po jednej z každého pásma vzdialenosti */
   mojeMisie(st, rnd = Math.random) {
@@ -33,7 +34,7 @@ export const DALSIA = {
   vpred(st, q) { if (!OSOBNE.includes(q.druh) && q.druh !== 'rusen') return null; const u = this.h.S.run && this.h.S.stopped === st && this.uzolVpredu(), p = u && u.d === 0 && u.st === st && cestaStanic(this.m.g, u.k, q.ciel), d = p ? p[p.length - 1].d : 0; return d && d <= q.d * 1.15 + 500 ? { p, d } : null; },
   /** zvláštne misie, ktoré začínajú do 40 km; keď odtiaľto nič nejde, aj najbližšie stanice, z ktorých ide */
   okolie(st, L) { const o = []; for (const { m, st: i } of L) { const c = ciel(this.m.g, st, i); if (c && c.d <= OKOLIE) o.push({ st: i, d: c.d, m }); } return o.sort((a, b) => a.d - b.d).slice(0, 3); },
-  najblizsie(st) { const s = this.st[st], V = this.mojVlak(), o = []; for (const i of this.st.map((q, k) => [k, Math.hypot((q.lon - s.lon) * 0.66, q.lat - s.lat)]).filter(([k]) => k !== st && !this.st[k].halt && !/^Výhybňa/.test(this.st[k].name)).sort((a, b) => a[1] - b[1]).slice(0, 12)) { const c = ciel(this.m.g, st, i[0]); if (c && c.d <= OKOLIE && this.mojeCiele(i[0], V).some((q) => !zamok(this.cfg.profil, q.druh, q.d))) o.push({ st: i[0], d: c.d }); if (o.length > 2) break; } return o.sort((a, b) => a.d - b.d); },
+  najblizsie(st) { const s = this.st[st], V = this.mojVlak(), o = []; for (const i of this.st.map((q, k) => [k, Math.hypot((q.lon - s.lon) * 0.66, q.lat - s.lat)]).filter(([k]) => k !== st && !this.st[k].halt && !/^Výhybňa/.test(this.st[k].name) && !(bezOsobnej(this.st[k]) && this.h.vlak.vezie)).sort((a, b) => a[1] - b[1]).slice(0, 12)) { const c = ciel(this.m.g, st, i[0]); if (c && c.d <= OKOLIE && this.mojeCiele(i[0], V).some((q) => !zamok(this.cfg.profil, q.druh, q.d))) o.push({ st: i[0], d: c.d }); if (o.length > 2) break; } return o.sort((a, b) => a.d - b.d); },
 
   /** karta s misiami pre môj vlak */
   dalsia(K, st) {
@@ -45,6 +46,7 @@ export const DALSIA = {
   },
   /** tlačidlá Vystúpiť a Voľná jazda, rovnaké na karte po misii aj pri výbere ďalšej */
   poMisii(K, st) {
+    this.servisKarta(K);
     K.querySelector('[data-z]').onclick = () => { K.parentNode.hidden = true; if (this.cp) this.bezMisie(); this.h.toast('Jazdíš ďalej voľne. Keď zastavíš v stanici, ďalšiu misiu pre tento vlak nájdeš v ponuke Hrať online.'); };
     K.querySelector('[data-d]').onclick = async () => { K.innerHTML = '<h2>Misie</h2><p>Hľadám nové úlohy…</p>'; this.stop(); this.h.koniecJazdy(); await this.h.dostan(st); this.vstup(K); };
   },

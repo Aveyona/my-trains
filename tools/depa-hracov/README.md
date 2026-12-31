@@ -25,3 +25,12 @@ Od 0.620.0 sa predávajú len pozemky, ku ktorým sa dá priviesť koľaj (`od` 
 3. Vybrané dať do `pripojky-vyber.json` (kód hrany, stanica, predpona kódu, cena) a spustiť `python3 pripojky-zapis.py v3.pkl`, potom `node tools/pozemky-kolaje.mjs` a `node tools/skusky/pripojky.mjs`.
 
 Polia: `od` konce koľají, na ktoré sa prípojka napojí, `f` a `t` hrana a metre, po ktorých ide najprv spolu s ňou, `d` metre po okraj pozemku, `y` výška koľaje v centimetroch, `sm` smer príchodu, `c` body osi. Poradie pozemkov sa nesmie zmeniť, z neho je číslo hrany v hre.
+
+## Pozemky pri trati po celom Slovensku (od 1.0.5)
+
+1. V prázdnom priečinku s kópiou skriptov spustiť `ROZ=150x70 MENO=-L python3 pripojky.py 1500 vsetky`, potom to isté s `110x56 -M` a `90x40 -S` (spolu asi hodina, `DALEJ=1` pokračuje po prerušení).
+2. `python3 nove.py vyber ceny.json` vyberie miesta, ktoré sa neprekrývajú, `python3 nove.py foto` ich nakreslí na letecké snímky (s `PYTHONPATH` na `tools`, asi 25 minút).
+3. `python3 nove.py zapis 4 11 …` ich pridá do `assets/pozemky.json`, čísla sú miesta na vynechanie. `python3 nove.py cesty` doplní prístupové cesty (`pr`: strana s bránou a bod na ceste).
+4. `python3 tools/depa-hracov/rury.py` ukáže pozemky pod nadzemným potrubím, tie tiež vynechať a zapísať znova. Potom `node tools/pozemky-kolaje.mjs` a `node tools/skusky/pripojky.mjs`.
+
+Ďalšie polia: `nv` nový pozemok s cenou v údajoch, `v` veľkosť m, s, v, `os` vzdialenosť koľaje od stredu.

@@ -5,6 +5,8 @@
 // valce = zážihov na otáčku (štvortakt polovica počtu valcov, dvojtakt všetky), dol = dunenie [Hz, prírastok], klop = drsnosť, turbo = [sila, Hz od, Hz prírastok]
 // skutočný motor 754 pod výkonom pri 977 otáčkach z kabíny: o koľko dB je každá zložka slabšia než zážihy; zložky idú po polovici otáčky, zážihy sú dvanásta (Karel Furiš, Wikimedia Commons, „ZSSK Class 754, railway line 170, 180“)
 const K12V230 = [46, 43, 39, 37, 37, 23, 34, 22, 21, 20, 22, 0, 11, 11, 19, 22, 20, 20, 24, 10, 15, 17, 18, 19, 15, 12, 19, 18, 22, 23, 30, 28, 19, 19, 21, 26, 23, 27, 28, 27, 22, 28, 25, 28, 27, 27, 24, 26, 30, 31, 31, 29, 32, 32, 29, 27, 34, 33, 34, 33, 36, 34, 39, 34, 26, 22, 36, 37, 32, 35, 30, 33];
+/** malý benzínový štvorvalec: zložky sú odhad, nie nahrávka. Zážihy sú každá štvrtá, medzi nimi je málo zložiek, preto beží hladko */
+const B4 = [23, 17, 23, 4, 23, 17, 23, 0, 23, 18, 24, 2, 25, 19, 26, 3, 26, 21, 27, 4, 28, 22, 29, 6, 29, 24, 30, 8, 31, 25, 32, 9, 32, 27, 33, 10, 34, 28, 35, 12, 35, 30, 36, 14, 37, 31, 38, 15];
 /** to isté: nahrávka 721, 633 až 650 ot/min */
 const K6S310 = [42, 34, 40, 40, 39, 14, 22, 36, 26, 18, 11, 11, 21, 12, 27, 19, 7, 20, 12, 20, 10, 13, 18, 20, 11, 5, 18, 5, 6, 14, 18, 18, 11, 17, 17, 17, 15, 18, 12, 18, 18, 15, 18, 18, 17, 2, 18, 18, 14, 13, 15, 18, 18, 18, 18, 15, 19, 19, 19, 19, 17, 12, 14, 14, 18, 20, 17, 20, 16, 0, 20, 22, 18, 22, 21, 21, 18, 20, 21, 22, 22, 21, 20, 19, 19, 15, 19, 19, 20, 19, 19, 17, 17, 18, 19, 21, 21, 22, 18, 21, 21, 20, 21, 21, 21, 22, 22, 23, 23, 23, 22, 23, 23, 23, 23, 23, 23, 22, 23, 23];
 /** to isté: nahrávka 751, 430 ot/min */
@@ -22,6 +24,7 @@ const HLAS = {
   drezina: { sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // poháňa ju človek, motor nemá
   banik: { sila: 0, sum: 0, m: [90, 26, 0.9], hum: [50, 100, 0], vent: [620, 0, 12], turbo: [0, 0, 0], komp: 62 }, // batérie a jednosmerný motor: počuť len ozubenie
   3202: { para: { koleso: 1.04 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // parný rušeň, zvuk robí src/para.js
+  4751: { para: { koleso: 1.75, vyska: 0.92, sila: 1.15 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // Šľachtičná 475.1, výška zvuku je odhad
   u37: { para: { koleso: 0.8, vyska: 1.24, sila: 0.8, pist: 1060 }, sila: 0, sum: 0, m: [70, 7, 0], hum: [50, 50, 0], vent: [620, 0, 12], turbo: [0, 0, 0] }, // malý úzkorozchodný parný rušeň U 37.0
   t47: { valce: 6, zlozky: K12V230, sila: 0.62, sum: 1.3, dol: [300, 600], klop: 0.9, turbo: [0, 0, 0], m: [74, 15, 0.7], vent: [700, 0.9, 150], komp: 62 }, // T 47.0: vidlicový dvanásťvalec 12 V 170 DR bez turba, 650 až 1 250 ot/min, elektrický prenos (atlaslokomotiv.net); farba podľa 754, iný dvanásťvalec sa nenašiel
   350: {},
@@ -40,7 +43,7 @@ const HLAS = {
   810: { valce: 3, dol: [180, 360], klop: 1.35, turbo: [0.25, 1500, 2300], m: [66, 13, 0.8], komp: 54 }, 811: { valce: 3, zlozky: M813, sila: 0.86, sum: 1.1, dol: [270, 470], klop: 1.0, turbo: [0.7, 1800, 2700], m: [64, 13, 0.75], komp: 58 }, 813: { valce: 3, zlozky: M813, sila: 0.76, sum: 1.2, dol: [300, 520], klop: 0.85, turbo: [1.0, 2000, 2900], m: [70, 14, 0.45], komp: 66 }, 8131: { valce: 3, zlozky: M813, sila: 0.78, sum: 1.1, dol: [290, 500], klop: 0.75, turbo: [1.0, 1900, 2800], m: [70, 14, 0.4], komp: 66 }, 812: { valce: 3, zlozky: M813, sila: 0.78, sum: 1.2, dol: [300, 550], klop: 0.9, turbo: [0.9, 2100, 3000], m: [70, 14, 0.5], komp: 66 }, 840: { valce: 6, zlozky: M840, sila: 0.93, sum: 1, dol: [330, 520], klop: 0.6, turbo: [1.2, 2400, 2600], komp: 72 },
   850: { valce: 6, dol: [150, 300], klop: 1.1, turbo: [1.1, 1700, 2600], komp: 58 },
   861: { valce: 6, zlozky: M861, sum: 1.2, dol: [300, 480], klop: 0.75, turbo: [1.0, 1900, 2700], komp: 70 }, 8611: { valce: 6, zlozky: M861, sum: 1.2, dol: [300, 480], klop: 0.75, turbo: [1.0, 1900, 2700], komp: 70 },
-  elektraren: { valce: 2, dol: [230, 460], klop: 2.4, sila: 0.62, sum: 1.1, turbo: [0, 0, 0], m: [64, 15, 0.5], hum: [50, 100, 0.3], vent: [640, 0.4, 90], komp: 62 } /* malý radový štvorvalec bez turba s dynamom, počet valcov je odhad */, '69muv': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 }, '69muvr': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 },
+  elektraren: { valce: 2, zlozky: B4, dol: [1500, -1400], klop: 0.6, sila: 0.5, sum: 1.0, turbo: [0, 0, 0], m: [64, 15, 0.5], hum: [50, 100, 0.3], vent: [760, 0.35, 105], komp: 62 } /* malý radový benzínový štvorvalec s karburátorom a dynamom: bez klepania nafty, vyššie otáčky; počet valcov je odhad */, '69muv': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 }, '69muvr': { valce: 3, dol: [300, 560], klop: 1.5, turbo: [0, 0, 0], m: [70, 18, 0.6], komp: 60 },
 };
 export const hlas = (id) => ({ ...ZAKLAD, ...HLAS[/^193[2-5]?$/.test(id) ? 383 : id] });
 /** tón bdelosti: 1 = novší dvojitý tón (nové a prestavané vozidlá), 0 = starší bzučiak; rozdelenie je odhad */

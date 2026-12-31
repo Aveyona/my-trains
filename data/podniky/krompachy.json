@@ -1,0 +1,17 @@
+{
+  "historia": [
+    ["1804", "V Krompachoch postavili prvú hutu na meď a železo."],
+    ["1897", "Pribudli modernejšie železiarne. Po prvej svetovej vojne v kríze skončili."],
+    ["1937", "Na základoch železiarní vznikol nový závod na spracovanie medi."],
+    ["1945", "Ustupujúce nemecké vojsko odviezlo väčšinu strojov a zvyšok zničilo."],
+    ["1951", "Meď sa v Krompachoch začala vyrábať znova."],
+    ["1974", "Začala pracovať šachtová pec, v ktorej sa taví medený šrot."],
+    ["2019", "16. februára sa v Krompachoch vykoľajilo deväť nákladných vozňov. Nikomu sa nič nestalo."]
+  ],
+  "vlak": "Podľa štúdie z roku 2023 odchádza z huty 5 až 8 vozňov denne.",
+  "zdroje": [
+    ["The Slovak Spectator, Krompachy", "https://spectator.sme.sk/culture-and-lifestyle/c/krompachy-as-a-lens-to-history"],
+    ["Enviroportál, štúdia z roku 2023", "https://www.enviroportal.sk/eia/dokument/376805"],
+    ["Vlaky.net, nehoda v Krompachoch", "https://www.vlaky.net/zeleznice/spravy/7186-Vykolajenie-vlaku-v-Krompachoch-a-prace-na-mieste-nehody/"]
+  ]
+}

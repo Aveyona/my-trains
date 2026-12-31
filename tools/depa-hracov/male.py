@@ -1,5 +1,5 @@
-import pickle,math,io,os,json,urllib.request,multiprocessing as mp
-from poz import *
+import time,pickle,math,io,os,json,urllib.request,multiprocessing as mp
+from pozemky import *
 import numpy as np
 from PIL import Image
 def vys(lon,lat,z=13,C={}):
@@ -7,11 +7,16 @@ def vys(lon,lat,z=13,C={}):
     if k not in C:
         f=f'h_{z}_{k[0]}_{k[1]}.webp'
         if not os.path.exists(f):
-            r=urllib.request.Request(f'https://tiles.mapterhorn.com/{z}/{k[0]}/{k[1]}.webp',headers={'User-Agent':'python-urllib3'});open(f,'wb').write(urllib.request.urlopen(r,timeout=40).read())
+            for i in range(4): # do dočasného súboru, aby iný proces nečítal polovicu
+                try:
+                    r=urllib.request.Request(f'https://tiles.mapterhorn.com/{z}/{k[0]}/{k[1]}.webp',headers={'User-Agent':'python-urllib3'});d=urllib.request.urlopen(r,timeout=40).read();t=f'{f}.{os.getpid()}';open(t,'wb').write(d);os.replace(t,f);break
+                except OSError:
+                    if i==3:raise
+                    time.sleep(2*(i+1))
         a=np.asarray(Image.open(f).convert('RGB')).astype(float);C[k]=a[...,0]*256+a[...,1]+a[...,2]/256-32768
     a=C[k];n=a.shape[0];return a[min(n-1,int((Y-k[1])*n)),min(n-1,int((X-k[0])*n))]
 def f(q):
-    s,lo,la=q;L=mesto(lo,la);src=open('poz.py').read().replace("naj=None\n","C=[]\n").replace("if naj is None or k<naj[0]:naj=(k,n,r,dd)","C.append((k,n,r,dd,u))").replace("if naj:o.append(naj)","o.append(sorted(C,key=lambda q:q[0]))").split("if __name__")[0].replace("('veľký',220,90),('stredný',150,60),","");ns={};exec(src,ns)
+    s,lo,la=q;L=mesto(lo,la);src=open("pozemky.py").read().replace("naj=None\n","C=[]\n").replace("if naj is None or k<naj[0]:naj=(k,n,r,dd)","C.append((k,n,r,dd,u))").replace("if naj:o.append(naj)","o.append(sorted(C,key=lambda q:q[0]))").split("if __name__")[0].replace("('veľký',220,90),('stredný',150,60),","");ns={};exec(src,ns)
     C=ns['hladaj'](L)[0];kx=111320*math.cos(math.radians(la));out=[]
     for k,n,r,dd,u in C:
         c=r.centroid
