@@ -94,6 +94,7 @@ require_once MYTN_DIR . 'includes/posun.php'; // odmena za posun v jazde online
 require_once MYTN_DIR . 'includes/spolocne.php';
 require_once MYTN_DIR . 'includes/pomoc.php'; // výhybky, prehliadky a lístky pomocníka v misiách pre dvoch
 require_once MYTN_DIR . 'includes/sprievodca.php';
+require_once MYTN_DIR . 'includes/listky.php'; // odmena za odhalené neplatné lístky
 require_once MYTN_DIR . 'includes/dvaja.php';
 require_once MYTN_DIR . 'includes/opravar.php';
 require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách pancierových vlakov
