@@ -2,7 +2,7 @@
 /**
  * My Trains: hráč v aute. Auto si vezme z parkoviska pri stanici, taxík ho odvezie k vybranej stanici (src/sofer.js, src/auto.js).
  * Kde auto ide, je v user meta mytn_auto a platí MYTN_AUTO_MS od posledného spojenia. Odpoveď spojenia má pole auta:
- * id, meno, x, y (stupne), a (smer v radiánoch ako pri vlaku), v (m/s), t = auto | taxi | rogalo (to má aj h = m n. m. a z = 1 vo vzduchu), k = druh a c = farba vozidla, n = názov, ciel = stanica alebo -1, vek (s).
+ * id, meno, x, y (stupne), a (smer v radiánoch ako pri vlaku), v (m/s), t = auto | taxi | rogalo (to má aj h = m n. m. a z = 1 vo vzduchu, b = 1 bez motora), k = druh a c = farba vozidla, n = názov, ciel = stanica alebo -1, vek (s).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,7 +24,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		}
 		return;
 	}
-	$pol = 15 === (int) $n( 'k', 0, 15 ) && ( mytn_urad_ma( $uid ) || 'policajt' === ( mytn_spol_meta( $uid )['rola'] ?? '' ) ); // policajné auto len policajtovi
+	$pol = 15 === (int) $n( 'k', 0, 15 ) && ( mytn_urad_ma( $uid ) || 'policajt' === ( mytn_spol_meta( $uid )['rola'] ?? '' ) ) && '' === mytn_pol_zakaz( $uid, $now ); // policajné auto len policajtovi
 	update_user_meta( $uid, 'mytn_auto', wp_slash( wp_json_encode( array(
 		'x'    => round( (float) $d['x'], 6 ),
 		'y'    => round( (float) $d['y'], 6 ),
@@ -38,7 +38,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		'ciel' => isset( $d['ciel'] ) ? (int) $n( 'ciel', -1, 5000 ) : -1,
 		'taj'  => $taj ? 1 : 0,
 		'cas'  => $now,
-	) + ( 'rogalo' === ( $d['t'] ?? '' ) ? array( 'h' => (int) $n( 'h', 0, 3000 ), 'z' => empty( $d['z'] ) ? 0 : 1 ) : array() ), JSON_UNESCAPED_UNICODE ) ) );
+	) + ( 'rogalo' === ( $d['t'] ?? '' ) ? array( 'h' => (int) $n( 'h', 0, 3000 ), 'z' => empty( $d['z'] ) ? 0 : 1 ) + ( empty( $d['b'] ) ? array() : array( 'b' => 1 ) ) : array() ), JSON_UNESCAPED_UNICODE ) ) );
 }
 
 /** Autá ostatných hráčov pre hru a pre Mapu. */

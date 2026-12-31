@@ -10,6 +10,15 @@ import { hladaj } from './obchadzka.js';
 import { druhMisie } from './grafikon.js';
 import { pridajHandlovu } from './handlova.js';
 import { pridajSvit } from './svit.js';
+import { pridajHricov } from './hricov.js';
+import { pridajKysak } from './kysak.js';
+import { pridajKostolany } from './kostolany.js';
+import { pridajKrompachy } from './krompachy.js';
+import { pridajRampova } from './rampova.js';
+import { pridajZilinu } from './zilina.js';
+import { pridajLadce } from './ladce.js';
+import { pridajStrojarne } from './strojarne.js';
+import { pridajPrekladisko } from './prekladisko.js';
 
 export const LIM = { meranie: 10, burka: 40, pes: 40, foto: 40, klud: 60 }, BURKA_M = 1500, ODPOVED_S = 15, OTAZKA_S = 30, KLUD_M = 800, STRETNE_S = 900, CAKA_S = 600;
 /** misia Šetri prúdom: najvyšší stupeň ťahu, o koľko metrov sa začne rátať, dĺžka úseku a koľko sekúnd meniareň znesie viac */
@@ -196,4 +205,6 @@ export class RadioMisie {
     s.txt = v * 3.6 > LIM.klud + 4 ? `Spomaľ na ${LIM.klud} km/h!` : s.hk ? 'Už raz si zahúkal mimo priecestia. Ďalej jazdi potichu.' : `Tichá jazda, ešte ${m0(d + KLUD_M)} m.`; if (d < -KLUD_M) this.hotovo(true, 'Obec spí ďalej. Ďakujeme za tichú jazdu.');
   }
 }
-pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype);
+pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype);
+pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype);
+pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype);

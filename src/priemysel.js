@@ -4,17 +4,19 @@ import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
 import { vystrazne, svetlaKomina } from './vystrazne.js';
 
-/** zvýšiť pri zmene údajov */ const VER = 2, B = 400, DOSAH = 1000;
-/** miesta s vlastným modelom, ktorý už tieto stavby má: [dĺžka, šírka, polomer] */ const VLASTNE = [[19.3225, 49.0805, 900], [19.3345, 49.0815, 800], [19.27674, 49.08484, 60], [21.27174, 48.69804, 60]];
+/** zvýšiť pri zmene údajov */ const VER = 3, B = 400, DOSAH = 1000;
+/** miesta s vlastným modelom, ktorý už tieto stavby má: [dĺžka, šírka, polomer] */ const VLASTNE = [[19.3225, 49.0805, 900], [19.3345, 49.0815, 800], [19.27674, 49.08484, 60], [21.27174, 48.69804, 60], [21.22591, 48.8526, 40], [18.7613, 49.2206, 200], [18.7667, 49.2196, 270]];
 const BE = 0xb0ada3, BE2 = 0x9c998f, TE = 0x8a4f3b, TE2 = 0x74402f, OC = 0x9aa0a3, OC2 = 0x6c7276, CE = 0xb3202a, BI = 0xe6e4de, TM = 0x26282a, ZL = 0xd9a516;
 
-/** polomer komína alebo chladiacej veže (4) v pomernej výške t, päta alebo vrch = 1 */ const DOLE = [1.75, 1.5, 1.05, 1.75], polomer = (d, t) => d === 4 ? 0.56 * Math.sqrt(1 + ((t - 0.78) / 0.78) ** 2 * 2.05) : DOLE[d] + (1 - DOLE[d]) * t;
+/** murované komíny s hranatým podstavcom podľa leteckej snímky: [dĺžka, šírka] v 1e-6 stupňa (Šenkvice, bývalá tehelňa) */ const PODSTAVEC = new Set(['17353148,48299427']);
+/** polomer komína alebo chladiacej veže (4) v pomernej výške t, päta alebo vrch = 1 */ const DOLE = [1.75, 1.5, 1.05, 1.75], polomer = (d, t) => d === 7 ? polomer(1, t) : d === 4 ? 0.56 * Math.sqrt(1 + ((t - 0.78) / 0.78) ** 2 * 2.05) : DOLE[d] + (1 - DOLE[d]) * t;
 /** jednotkový komín (výška 1, polomer hore 1): 0 betónový, 1 murovaný, 2 oceľový, 3 betónový s výstražnými pásmi */
-function komin(d) {
+function komin(d, pods) {
   const b = new Builder(), r = (t) => polomer(d, t), cast = (a, c, col, k = 0) => b.geo(new THREE.CylinderGeometry(r(c) + k, r(a) + k, c - a, d === 2 ? 12 : 18, 1, true), col, new THREE.Matrix4().setPosition(0, (a + c) / 2, 0));
   const F = [BE, TE, OC, BE][d]; cast(-0.06, 0, F); if (d === 3) { cast(0, 0.64, F); for (let i = 0; i < 6; i++) cast(0.64 + i * 0.06, 0.7 + i * 0.06, i % 2 ? CE : BI); } else if (d === 1) { cast(0, 0.955, F); cast(0.955, 1, TE2, 0.14); for (let i = 1; i < 6; i++) cast(i * 0.16, i * 0.16 + 0.004, 0x4c4a47, 0.03); } else { cast(0, 1, F); for (let i = 1; i < 5; i++) cast(i * 0.2, i * 0.2 + 0.006, d ? OC2 : BE2, 0.05); }
   if (d === 0 || d === 3) for (const y of [0.62, 0.95]) b.geo(new THREE.CylinderGeometry(r(y) + 0.45, r(y) + 0.45, 0.004, 14), OC2, new THREE.Matrix4().setPosition(0, y, 0)); // ochodza
-  b.geo(new THREE.CylinderGeometry(d === 1 ? 1.14 : 1, d === 1 ? 1.14 : 1, 0.002, 18), OC2, new THREE.Matrix4().setPosition(0, 1, 0)); b.geo(new THREE.CylinderGeometry(0.8, 0.8, 0.002, 16), TM, new THREE.Matrix4().setPosition(0, 1.006, 0)); return b.build();
+  b.geo(new THREE.CylinderGeometry(d === 1 ? 1.14 : 1, d === 1 ? 1.14 : 1, 0.002, 18), OC2, new THREE.Matrix4().setPosition(0, 1, 0)); b.geo(new THREE.CylinderGeometry(0.8, 0.8, 0.002, 16), TM, new THREE.Matrix4().setPosition(0, 1.006, 0));
+  if (pods) for (const [y0, y1, w, col] of [[-0.06, 0.15, 4.5, TE], [0.15, 0.162, 4.9, TE2], [0.162, 0.18, 3.6, TE]]) b.geo(new THREE.BoxGeometry(w, y1 - y0, w), col, new THREE.Matrix4().makeRotationY(-0.5).setPosition(0, (y0 + y1) / 2, 0)); return b.build();
 }
 /** jednotková chladiaca veža: betónový hyperboloid na šikmých stĺpoch (výška 1, polomer päty 1) */
 function chladiaca() {
@@ -48,7 +50,7 @@ function potrubie(b, Q, plyn, volno) {
     if (volno(q[0], q[2])) { const y = q[1] + q[3] - r * 2; if (q[3] > 2.2) { b.rod([q[0], q[1] - 0.5, q[2]], [q[0], y - 0.1, q[2]], 0.11, OC2, 5); b.rod([q[0] - nx * 0.8, y - 0.07, q[2] - nz * 0.8], [q[0] + nx * 0.8, y - 0.07, q[2] + nz * 0.8], 0.07, OC2, 4); } else b.box(q[0], q[1] + (y - q[1]) / 2 - 0.3, q[2], 0.4, Math.max(0.3, y - q[1] + 0.6), plyn ? 0.4 : 1.4, BE2, Math.atan2(nx, nz)); } }
 }
 
-let MAT = null, MAT2 = null, VSETKO = null; const TV = {}; const tvar = (k) => TV[k] || (TV[k] = k < 4 ? komin(k) : k === 4 ? chladiaca() : nadrz(k - 5));
+let MAT = null, MAT2 = null, VSETKO = null; const TV = {}; const tvar = (k) => TV[k] || (TV[k] = k < 4 ? komin(k) : k === 4 ? chladiaca() : k === 7 ? komin(1, 1) : nadrz(k - 5));
 export class Priemysel {
   constructor(scene, world) { this.G = new THREE.Group(); this.G.name = 'priemysel'; this.H = new THREE.Group(); this.H.name = 'priemysel-ciary'; this.world = world; this.L = []; this.V = []; this.S = new Map(); this.K = new Map(); this.CI = new Set(); this.cas = 9; this.pod = ''; scene.add(this.G, this.H); }
   zaciatok(raw, base) {
@@ -57,7 +59,7 @@ export class Priemysel {
   priprav(d, raw) {
     this.CI = new Set(); const X = (lo) => (lo / 1e6 - raw.lon) * raw.kx, Z = (la) => (raw.lat - la / 1e6) * raw.ky, vl = (x, z) => VLASTNE.some(([lo, la, r]) => Math.hypot((lo - raw.lon) * raw.kx - x, (raw.lat - la) * raw.ky - z) < r), do_ = (k, q) => { const a = this.S.get(k); if (a) a.push(q); else this.S.set(k, [q]); };
     const bod = (lo, la, o) => { const x = X(lo), z = Z(la); if (!vl(x, z)) this.L.push({ x, z, ...o }); };
-    for (const [lo, la, h, r, s, g] of d.k) bod(lo, la, { t: s === 0 && h >= 70 ? 3 : s, h, r: r / 10, y: g - raw.h0, s: 1, R: Math.max(2200, Math.min(14000, h * 110)), m: r / 5 + 1 });
+    for (const [lo, la, h, r, s, g] of d.k) bod(lo, la, { t: s === 0 && h >= 70 ? 3 : s === 1 && PODSTAVEC.has(lo + ',' + la) ? 7 : s, h, r: r / 10, y: g - raw.h0, s: 1, R: Math.max(2200, Math.min(14000, h * 110)), m: r / 5 + 1 });
     for (const [lo, la, h, r, g] of d.c) bod(lo, la, { t: 4, h, r: r / 10, y: g - raw.h0, s: 2, R: 16000, m: r / 10 + 2, dom: 1 }); for (const [lo, la, h, r, p, dm] of d.n) bod(lo, la, { t: 5 + p, h: h / 10, r: r / 10, y: null, s: 0, R: 1600, m: r / 10 + 1, dom: dm });
     const klb = (x, z) => Math.floor(x / B) + ',' + Math.floor(z / B); for (const [lo, la, dx, dy, u, v, h] of d.z) { const x = X(lo), z = Z(la); if (!vl(x, z)) do_(klb(x, z), { t: 'z', x, z, a: Math.atan2(-dy * raw.ky, dx * raw.kx), u: u / 10, v: v / 10, h: h / 10 }); }
     for (const [t, D] of [['d', d.d], ['p', d.p]]) for (const q0 of D) { const plyn = t === 'p' ? q0[0] : 0, q = t === 'p' ? q0.slice(1) : q0; let lo = 0, la = 0, k0 = '', P = [], z0 = null; for (let i = 0; i < q.length; i += 3) { lo += q[i]; la += q[i + 1]; const n = [X(lo), Z(la), q[i + 2] / 10], k = klb(n[0], n[1]); if (i) this.zapis(z0, n); z0 = n; if (P.length && k !== k0) { P.push(n); do_(k0, { t, plyn, P }); P = []; } P.push(n); k0 = k; } if (P.length > 1) do_(k0, { t, plyn, P }); } this.pod = '-';
