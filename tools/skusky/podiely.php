@@ -76,6 +76,13 @@ foreach ( array_diff_key( MYTN_MISIE_PODIEL, array_flip( $bez ) ) as $s => $q ) 
 	if ( 'niekto' === $q['kto'] ) { over( "$s: všetky misie", $q['id'], $po ); }
 	$wpdb->query( "DELETE FROM wp_mytn_podiely WHERE st = '$s'" ); $wpdb->query( "DELETE FROM wp_mytn_pod_vstupy WHERE st = '$s'" );
 }
+// stanica bez osobných vlakov: podiel sa už nekúpi, kto ho má, tomu ostane a môže ho predať
+$n = 'Výhybňa Paludza'; $Q = array_column( mytn_pod_stanice(), null, 'n' )[ $n ]; $e = $ma( 1 );
+over( 'v Paludzi sa podiel kúpiť nedá a nič sa nestrhne', array( 1, true, 0, $e ), array( $Q['bez'] ?? 0, is_string( $P( array( 'akcia' => 'kup', 'st' => $n, 'ks' => 1, 'cena' => $Q['c'] ) ) ), $ks( 1, $n ), $ma( 1 ) ) );
+for ( $i = 0; $i < 20; $i++ ) { mytn_pod_pridaj( $n, 1, 1, 1 ); }
+over( 'kto podiel v Paludzi má, vidí ho', 20, array_column( mytn_pod_stav( 1 )['ja'], 'ks', 'n' )[ $n ] ?? null );
+$v = array_column( mytn_pod_stav( 1 )['ja'], 'vykup', 'n' )[ $n ][4]; $r = $P( array( 'akcia' => 'predaj', 'st' => $n, 'ks' => 5, 'cena' => $v ) );
+over( 'a môže ho predať', array( true, 15, $e + $v ), array( is_array( $r ), $ks( 1, $n ), $ma( 1 ) ) );
 // podiel, ktorý odomkne misie: stanica sa do siete pridá len tu, keď tam ešte nie je
 if ( ! mytn_pod_misijne() ) { echo "Čierny Balog ešte nie je na trati, misie sa skúšajú s MISIE=1\n"; }
 else {

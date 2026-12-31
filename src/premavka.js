@@ -120,7 +120,7 @@ export class Premavka {
     const v = [-g.u[1], g.u[0]], off = g.off || 4.6, side = g.w / 2 + 0.95, W = this.world, O = [], uz = g.m.length > 0 && g.m.every((q) => (this.net.edges[q.e] || {}).rz < 1435), bl = uz ? 1.85 : 2.2;
     for (const s of [-1, 1]) { const na = (p, b) => { const o = (s < 0 ? g.a : g.b) + s * p; return { s, o, b: b - side, px: g.u[0] * o - v[0] * b * s, pz: g.u[1] * o - v[1] * b * s }; }, ok = (q) => this.net.near(g.x + q.px, g.z + q.pz, 4) >= bl && !(W.cestaMapa && W.cestaMapa(g.x + q.px, g.z + q.pz, 0.4, 2.5)) && !(W.naNastupisti && W.naNastupisti(g.x + q.px, g.z + q.pz));
       const rovno = (q) => { const x = g.x + q.px, z = g.z + q.pz, y = W.land && W.land.t ? W.land.y(x, z, null) : null; return y === null || !g.m.length || Math.abs(vyskaCesty(g.m, W.land, x, z)[0] - y) < 0.9; }; /* nie na zráze ani nad potokom */ let naj = null; for (const b of [0, 0.5, 1, 1.7, 2.5]) { for (let p = off; p >= 2 && !naj; p -= 0.3) { const q = na(p, side + b); if (ok(q) && rovno(q)) naj = q; } if (naj) break; } for (let p = off + 0.5; p < off + 14 && !naj; p += 0.5) { const q = na(p, side); if (ok(q) && rovno(q)) naj = q; }
-      for (let p = off; p >= 2 && !naj; p -= 0.3) { const q = na(p, side); if (ok(q)) naj = q; } if (!naj) { const q = na(off, side); if (this.net.near(g.x + q.px, g.z + q.pz, 4) >= 2.2 && !(W.cestaMapa && W.cestaMapa(g.x + q.px, g.z + q.pz, 0.4, 2.5))) naj = q; } if (naj) O.push(naj); }
+      for (let p = off; p >= 2 && !naj; p -= 0.3) { const q = na(p, side); if (ok(q)) naj = q; } if (!naj) { const q = na(off, side); if (this.net.near(g.x + q.px, g.z + q.pz, 4) >= 2.2 && !(W.cestaMapa && W.cestaMapa(g.x + q.px, g.z + q.pz, 0.4, 2.5))) naj = q; } for (let b = 1; b <= 7 && !naj; b += 1) for (let p = 2; p < off + 14 && !naj; p += 1) { const q = na(p, side + b); if (ok(q)) naj = q; } /* až za cestu alebo nástupište popri trati */ if (naj) O.push(naj); }
     return O;
   }
   gear(g) { // závory a svetlá, až keď je priecestie blízko
@@ -272,7 +272,7 @@ export class Premavka {
   zavadzaju(cam) {
     const O = []; if (!this.cudzie) return O; const bol = this.Zm || (this.Zm = new Map()), Zm = (this.Zm = new Map());
     for (const q of this.cudzie()) { if (q.y === undefined || q.nie || Math.abs(q.x - cam.x) > 350 || Math.abs(q.z - cam.z) > 350) continue; let e = bol.get(q); const v = Math.abs(q.v || 0); if (!e || e.L !== this.lines || Math.abs(e.x - q.x) + Math.abs(e.z - q.z) > 0.15 || Math.abs(e.a - q.a) > 0.03) e = { L: this.lines, x: q.x, z: q.z, a: q.a, P: this.vPrude(q), od: v < 0.3 && e ? e.od : this.t }; if (v > 0.3) e.od = this.t; Zm.set(q, e);
-      const kluce = new Set(e.P.map((p) => p.l.id * 2 + (p.d > 0 ? 1 : 0))), stoji = this.t - e.od > 3; O.push({ prek: 1, q, k: q.k, x: q.x, y: q.y, z: q.z, a: q.a, v: q.v || 0, l: null, d: 0, kluce }); for (const p of e.P) O.push({ prek: 1, e, q, k: q.k, x: q.x, y: q.y, z: q.z, a: q.a, l: p.l, s: p.s, d: p.d, dl: p.dl, v: Math.max(0, (q.v || 0) * p.co), m: stoji ? p.m : undefined, vedla: p.vedla, stoji }); }
+      const kluce = new Set(e.P.map((p) => p.l.id * 2 + (p.d > 0 ? 1 : 0))), stoji = this.t - e.od > 3; O.push({ prek: 1, maj: q.maj || 0, q, k: q.k, x: q.x, y: q.y, z: q.z, a: q.a, v: q.v || 0, l: null, d: 0, kluce }); for (const p of e.P) O.push({ prek: 1, e, q, k: q.k, x: q.x, y: q.y, z: q.z, a: q.a, l: p.l, s: p.s, d: p.d, dl: p.dl, v: Math.max(0, (q.v || 0) * p.co), m: stoji ? p.m : undefined, vedla: p.vedla, stoji }); }
     return O;
   }
   /** prúdy, ktorým vozidlo q zasahuje do jazdy: { l, s, d, dl = polovica dĺžky pozdĺž cesty, m = o koľko metrov vľavo ho treba obísť, vedla = obchádza sa v protismere } */
@@ -309,8 +309,9 @@ export class Premavka {
   uhni(dt, cam, cudzie = []) {
     for (const m of this.cars) if (m.maj && m.x !== undefined) { const P = cudzie.some((o) => { const D = (o.s - m.s) * m.d; return o.l === m.l && o.stoji && D > -150 /* oproti môže stáť kolóna */ && D < 170; }); m.norm = P && (m.norm || !(m.us > 0.1)) ? 1 : 0; } /* pri odstavenom aute v ceste je miesto len pre jedného: aj vozidlo s majákmi sa zaradí */
     const Mj = this.cars.filter((c) => c.maj && !c.norm && !c.dead && !c.zr && c.x !== undefined && c.a !== null); let D = 1e9; this.mj = null; for (const m of Mj) { m.pri = 0; const d = cam ? Math.hypot(m.x - cam.x, m.z - cam.z) : 0; if (d < D) { D = d; this.mj = m; } }
+    const vs = Mj.concat(cudzie.filter((q) => !q.l && q.maj)); /* aj policajnému autu hráča so zapnutými majákmi */
     for (const c of this.cars) { c.uv = 0; if (c.maj || c.zr || c.x === undefined || c.a === null) continue; let ciel = 0;
-      for (const m of Mj) { const dx = c.x - m.x, dz = c.z - m.z, fx = -Math.sin(m.a), fz = -Math.cos(m.a), a = dx * fx + dz * fz; if (a > -8 && a < 85 && Math.abs(-dx * fz + dz * fx) < 11 && Math.abs(c.y - m.y) < 3 && Math.abs(Math.cos(c.a - m.a)) > 0.7) { ciel = 1; c.uv = Math.cos(c.a - m.a) > 0 ? ((c.us || 0) > 0.6 ? 3 : 5) : 7; if (a < 55) m.pri = 1; } }
+      for (const m of vs) { const dx = c.x - m.x, dz = c.z - m.z, fx = -Math.sin(m.a), fz = -Math.cos(m.a), a = dx * fx + dz * fz; if (a > -8 && a < 85 + (m.prek ? m.v * 2 : 0) && Math.abs(-dx * fz + dz * fx) < 11 && Math.abs(c.y - m.y) < 3 && Math.abs(Math.cos(c.a - m.a)) > 0.7) { ciel = 1; c.uv = Math.cos(c.a - m.a) > 0 ? ((c.us || 0) > 0.6 ? 3 : 5) : 7; if (a < 55) m.pri = 1; } }
       if (ciel || c.us) c.us = Math.max(0, Math.min(1, (c.us || 0) + (ciel ? 1 : -1) * dt * Math.min(0.9, c.v * 0.22))); } // stojace auto nabok neuhne
     for (const m of Mj) { m.us = Math.max(0, Math.min(1, (m.us || 0) + (m.pri ? 1 : -1) * dt * Math.min(0.9, m.v * 0.15))); if (m.pri) m.uv = 14; }
   }

@@ -9,9 +9,9 @@ import { RogaloModel } from './rogalo-model.js';
 import { RogaloMisie } from './rogalo-misie.js';
 
 const stred = (x, a, b) => Math.max(a, Math.min(b, x)), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-export const STOJ = [14, -19], SMER = 0.285; // stojisko v súradniciach areálu a smer k dráhe
+export const STOJ = [8, -45], SMER = 0.285; // stojisko v súradniciach areálu a smer k dráhe
 export const DOLET = 20000, VAROVANIE = 18000, STROP = 350; // m od letiska a m nad terénom
-const V_VZLET = 13.5, V_LET = 24, RUKAV = [-34, -44], TABULE = [[71, 109.3, 2.05], [113.1, -32.6, -1.05]];
+const V_VZLET = 13.5, V_LET = 24, RUKAV = [22.6, 4.85], TABULE = [[71, 109.3, 2.05], [113.1, -32.6, -1.05]];
 const km = (d) => (d < 950 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km');
 const CSS = '.mt-rog{position:absolute;right:16px;bottom:16px;z-index:3;min-width:150px;padding:10px 14px;border-radius:14px;background:rgba(12,15,10,.72);color:#f4f1e8;text-align:center;pointer-events:none}.mt-rog b{font:600 30px/1 BarlowC,sans-serif;font-variant-numeric:tabular-nums}.mt-rog small{display:block;font-size:12px;color:#c3cbb9}.mt-rog .r{display:flex;gap:16px;justify-content:center}.mt-rog .s{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:7px;font-size:13px}.mt-rog svg{width:20px;height:20px;fill:#ffd84a}@media(max-height:480px){.mt-rog{padding:6px 10px;min-width:130px}.mt-rog b{font-size:23px}}';
 
@@ -101,7 +101,7 @@ export class LetiskoLiskova {
   miesta() { const { net } = this.h; if (this.x !== undefined || !net.raw) return !!net.raw; const P = (q) => { const [E, N] = zoStavby(q); return [net.X((REF[0] + E / KX) * 1e7), net.Z((REF[1] + N / KY) * 1e7)]; }; this.x = net.X(REF[0] * 1e7); this.z = net.Z(REF[1] * 1e7); [this.sx, this.sz] = P(STOJ); [this.rx, this.rz] = P(RUKAV); return true; }
   /** vetrový rukáv na stožiari a dve tabule pri poľnej ceste cez dráhu */
   postav() {
-    const { scene, net, land } = this.h, b = new Builder(); b.rod([0, 0, 0], [0, 6.2, 0], 0.06, 0xe8e8e4, 8); b.rod([0, 6.1, 0], [0.5, 6.1, 0], 0.025, 0x8a8f94); b.rod([0, 0, 0], [0, 0.25, 0], 0.25, 0xb9b6ad, 10); const m = new THREE.MeshLambertMaterial({ vertexColors: true }), G = new THREE.Group(); G.add(new THREE.Mesh(b.build(), m)); G.position.set(this.rx, land.y(this.rx, this.rz), this.rz); scene.add(G);
+    const { scene, net, land } = this.h, b = new Builder(); b.rod([0, 0, 0], [0, 6.2, 0], 0.06, 0xe8e8e4, 8); b.rod([0, 6.1, 0], [0.5, 6.1, 0], 0.025, 0x8a8f94); b.rod([0, 0, 0], [0, 0.25, 0], 0.25, 0xb9b6ad, 10); const m = new THREE.MeshLambertMaterial({ vertexColors: true }), G = new THREE.Group(); G.add(new THREE.Mesh(b.build(), m)); G.position.set(this.rx, land.y(this.rx, this.rz) + 4.4, this.rz); scene.add(G); // stojí na hrebeni haly
     this.kus = []; let p = G, d = 0; const km2 = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(0.36 - i * 0.045, 0.32 - i * 0.045, 0.56, 12, 1, true).rotateZ(Math.PI / 2).translate(0.28, 0, 0), k = new Builder(); k.geo(g, i % 2 ? 0xf6f6f2 : 0xe8601c); const q = new THREE.Mesh(k.build(), km2), u = new THREE.Group(); u.add(q); u.position.set(d, i ? 0 : 6.1, 0); p.add(u); this.kus.push(u); p = u; d = 0.55; } this.O.push(G);
     this.tm ||= textMat(['POZOR', 'LETISKO!'], { bg: '#fff', fg: '#c01818', w: 512, h: 320 }); for (const [E, N, a] of TABULE) { const x = net.X((REF[0] + E / KX) * 1e7), z = net.Z((REF[1] + N / KY) * 1e7), t = new Builder(); t.rod([-0.55, 0, 0], [-0.55, 2, 0], 0.035, 0x8a8f94); t.rod([0.55, 0, 0], [0.55, 2, 0], 0.035, 0x8a8f94); t.box(0, 1.6, 0, 1.36, 0.86, 0.03, 0xb01616); const g = new THREE.Group(), n = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.78), this.tm); n.position.set(0, 1.6, 0.022); g.add(new THREE.Mesh(t.build(), m), n); g.rotation.y = a; g.position.set(x, land.y(x, z), z); scene.add(g); this.O.push(g); }
   }
@@ -115,7 +115,7 @@ export class LetiskoLiskova {
     const { volby, S, touch, klaves } = this.h, D = Math.hypot(p.x - this.sx, p.z - this.sz), tu = S.run && p.on && !p.vo && !p.auto && this.blizko && D < 260 && !this.h.zamknute(); if (!tu) { if (this.pan) { this.pan = 0; volby.ukaz('rogalo', null); } return; } this.pan = 1; const pri = D < 3.4, V = this.misie.vysledok(); if (V) return volby.ukaz('rogalo', V);
     const spat = S.cest ? [{ t: 'Späť na nástupište', f: () => p.naPeron() }] : [];
     if (!this.moj()) return volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: this.h.uid && !this.misie.D ? 'Overujem, či je letisko tvoje…' : 'Lietať na rogale môže len majiteľ letiska. Letisko si kúpiš v Mojom biznise, na mape klikni na Letisko Lisková.', volby: spat });
-    volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: `<b>Teraz:</b> ${pri ? `Sadni si do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a leť.${this.misie.veta()}` : `Choď k motorovému rogalu pri hangári, je ${km(Math.max(10, D))} od teba.`}`, volby: [...(pri ? [{ t: 'Letieť', main: 1, f: () => this.sadni() }, ...this.misie.tlacidla()] : [{ t: 'Prejsť k rogalu', f: () => this.naLetisko() }]), ...spat] });
+    volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: `<b>Teraz:</b> ${pri ? `Sadni si do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a leť.${this.misie.veta()}` : `Choď k motorovému rogalu na tráve za budovou, je ${km(Math.max(10, D))} od teba.`}`, volby: [...(pri ? [{ t: 'Letieť', main: 1, f: () => this.sadni() }, ...this.misie.tlacidla()] : [{ t: 'Prejsť k rogalu', f: () => this.naLetisko() }]), ...spat] });
   }
   /** m = misia zo src/rogalo-misie.js */
   sadni(m = null) {

@@ -4,6 +4,7 @@ import { nacitajOdhad, doplnOdhad } from './navestidla-odhad.js';
 import { Mriezka } from './mriezka.js';
 import TOCNE from '../assets/tocne.json';
 import { pridajPripojky } from './pripojky.js';
+import { AREALY, arealStanica } from './mondi.js';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
 export const TOC = 1000000, naTocni = (e) => e >= TOC && e < 2000000; // od 2 000 000 sú prípojky vlastných diep (src/pripojky.js)
@@ -11,6 +12,8 @@ export const TOC = 1000000, naTocni = (e) => e >= TOC && e < 2000000; // od 2 00
 export const OKRAJ = new Set(TOCNE.flatMap((t) => t.k));
 
 /** oblúk medzi bodmi siete: kde by sa koľaj zalomila o viac než pol stupňa, pribudnú body na hladkej krivke cez pôvodné body; rovné úseky a hroty úvratí ostanú */
+/** poloha z údajov (stotisíciny dĺžky) v metroch hrany; s = dĺžky v hre, ud = dĺžky v mierke údajov */
+const zUdajov = (v, s, ud) => { const n = s.length, len = s[n - 1]; if (!ud || v <= 0 || v >= 1e5) return v / 1e5 * len; const m = v / 1e5 * ud[n - 1]; let lo = 1, hi = n - 1; while (lo < hi) { const q = (lo + hi) >> 1; if (ud[q] < m) lo = q + 1; else hi = q; } return s[lo - 1] + (s[lo] - s[lo - 1]) * (m - ud[lo - 1]) / (ud[lo] - ud[lo - 1] || 1); };
 const hladko = (P) => {
   const n = P.length; if (n < 3) return P; const l = [], u = [], z = [0], T = [], O = [P[0]]; for (let k = 1; k < n; k++) { l.push(Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1])); u.push(Math.atan2(P[k][1] - P[k - 1][1], P[k][0] - P[k - 1][0])); }
   for (let k = 1; k < n - 1; k++) { const a = u[k] - u[k - 1], b = Math.atan2(Math.sin(a), Math.cos(a)); z.push(Math.abs(b) > 0.35 ? 0 : b); } z.push(0); // z = zlom v bode, T = smer dotyčnice v bode (kružnica cez tri body)
@@ -30,17 +33,26 @@ export class Net {
   constructor(index, base, ver) {
     index = odomkniSiet(index); this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
     this.stations = index.st.map((s) => ({ name: s[0], lon: s[1], lat: s[2], halt: !!s[3], rz: s[4] || 1435, x: 0, z: 0, on: [] }));
-    zamkniStanice(this.stations, index.kor); this.clear();
+    zamkniStanice(this.stations, index.kor); for (const n in AREALY) this.stations[n] = arealStanica(n); /* areály závodov sú mimo poradia, prechod cez zoznam staníc ho nevidí */ this.clear();
   }
 
-  clear() { this.priecestia = new Set(); /* koľaje s priecestím */ this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+  clear() { this.priecestia = new Set(); /* koľaje s priecestím */ this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; for (const n in AREALY) this.stations[n].on = []; }
+
+  /** zapne miesto vykládky v areáli závodu (src/mondi.js) ako zastávku rozpisu; n = zoznam čísel, 0 = vypne */
+  areal(...L) { const n = L.flat().filter(Boolean); this.are = n.length ? n : 0; this.arealNa(); }
+  arealNa() {
+    for (const n in AREALY) {
+      const { e, s } = AREALY[n], L = (this.onEdge.get(e) || []).filter((o) => o.st !== +n), ano = !!this.are && this.are.includes(+n) && !!this.edges[e]; this.stations[n].on = ano ? [{ e, s }] : [];
+      if (ano) L.push({ st: +n, s }); if (L.length) this.onEdge.set(e, L); else this.onEdge.delete(e);
+    }
+  }
 
   /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
   setOrigin(st) {
     this.clear(); this.podz = podzemna(st); const lat = st.lat / 1e7, r = Math.PI / 180;
     this.raw = { lat, lon: st.lon / 1e7, kx: 111412.88 * Math.cos(lat * r) - 93.5 * Math.cos(3 * lat * r), ky: 111132.95 - 559.85 * Math.cos(2 * lat * r), h0: 0 };
     for (const s of this.stations) { s.x = this.X(s.lon) + (podzemna(s) === this.podz ? 0 : 1e7); s.z = this.Z(s.lat); } // stanica na povrchu nesmie byť „najbližšia“ vlaku v bani a naopak
-    this.gen = (this.gen || 0) + 1;
+    for (const n in AREALY) { const A = this.stations[n]; A.x = this.X(A.lon) + (this.podz ? 1e7 : 0); A.z = this.Z(A.lat); } this.gen = (this.gen || 0) + 1;
   }
   X(lon) { return (lon / 1e7 - this.raw.lon) * this.raw.kx; }
   Z(lat) { return -(lat / 1e7 - this.raw.lat) * this.raw.ky; }
@@ -68,14 +80,16 @@ export class Net {
       for (let k = 0; k < n; k++) { x[k] = P[k][0]; z[k] = P[k][1]; if (k) s[k] = s[k - 1] + Math.hypot(x[k] - x[k - 1], z[k] - z[k - 1]); }
       // skutočné metre pozdĺž hrany: mierka mapy sa mení podľa začiatočnej stanice, toto nie, preto stožiare a značky stoja vždy na tom istom mieste
       const c = new Float64Array(n), rd = Math.PI / 180; for (let k = 1; k < n; k++) { const la = this.raw.lat - (z[k] + z[k - 1]) / 2 / this.raw.ky; c[k] = c[k - 1] + Math.hypot((x[k] - x[k - 1]) * (111412.88 * Math.cos(la * rd) - 93.5 * Math.cos(3 * la * rd)) / this.raw.kx, z[k] - z[k - 1]); }
-      const len = s[n - 1], F = (v) => v / 1e5 * len; let hc = 0; const h = Float32Array.from(e.h, (v) => (hc += v) / 100);
+      const len = s[n - 1]; let ud = null;
+      if (len > 200) { const X = 73027 / this.raw.kx, Y = 111213 / this.raw.ky; ud = new Float64Array(n); for (let k = 1; k < n; k++) ud[k] = ud[k - 1] + Math.hypot((x[k] - x[k - 1]) * X, (z[k] - z[k - 1]) * Y); } // polohy v údajoch sú stotisíciny dĺžky v mierke tools/trat.py (šírka 49,1°); mierka hry závisí od začiatočnej stanice a na dlhej hrane by priecestie ušlo aj o 7 m
+      const F = (v) => zUdajov(v, s, ud); let hc = 0; const h = Float32Array.from(e.h, (v) => (hc += v) / 100);
       if (!this.raw.h0) this.raw.h0 = Math.round(h[0]); for (let k = 0; k < h.length; k++) h[k] -= this.raw.h0;
-      const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), sp: (e.sp || []).map((r) => r.map(F)) /* splietka: lôžko, podvaly a most má normálna koľaj */, tu: (e.tu || []).map((r) => r.map(F)).map(([a, b]) => [a < 1.5 ? 0 : a, b > len - 1.5 ? len : b]) /* tunel cez spoj dvoch hrán nemá uprostred portál */, v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, hist: !!e.hi, rz: e.rz || 1435, oz: (e.oz || []).map((r) => r.map(F)), nap: this.nap ? this.nap.kod(i) : e.el ? 2 : 0, el: this.nap ? this.nap.kod(i) > 0 : !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
+      const E = { i, x, z, s, c, n, h, len, br: (e.br || []).map((r) => r.map(F)), sp: (e.sp || []).map((r) => r.map(F)) /* splietka: lôžko, podvaly a most má normálna koľaj */, tu: (e.tu || []).map((r) => r.map(F)).map(([a, b]) => [a < 1.5 ? 0 : a, b > len - 1.5 ? len : b]) /* tunel cez spoj dvoch hrán nemá uprostred portál */, v: e.v.map(([a, v]) => [F(a), v]), main: e.m || 0, hist: !!e.hi, kz: !!e.kz /* koniec v ceste pri bráne haly: bez zarážadla */, ud, rz: e.rz || 1435, oz: (e.oz || []).map((r) => r.map(F)), nap: this.nap ? this.nap.kod(i) : e.el ? 2 : 0, el: this.nap ? this.nap.kod(i) > 0 : !!e.el }; this.edges[i] = E; this.list.push(E); out.push(E);
       if (e.a) this.links.set(i * 2, e.a); if (e.b) this.links.set(i * 2 + 1, e.b);
       if (e.st) { const l = []; for (const [k, a] of e.st) { if (!this.stations[k]) continue; l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
       this.doMriezky(E);
     });
-    this.pridajTocne();
+    if (this.are) this.arealNa(); this.pridajTocne();
     out.push(...pridajPripojky(this)); return out;
   }
   /** hrana, ktorá v údajoch siete nie je: P = body v metroch, h = výšky rozložené rovnomerne po dĺžke, zv = rýchlosti a prúd */
@@ -127,6 +141,10 @@ export class Net {
   }
 
   /** skutočné metre od začiatku hrany -> dĺžka s používaná v hre */
+  /** leží bod v jame točne? */
+  vTocni(x, z, r = 0) { const J = this.jamy && this.jamy.o === this.raw.lon ? this.jamy : (this.jamy = Object.assign(TOCNE.map((t) => [this.X(t.p[0]), this.Z(t.p[1]), t.r]), { o: this.raw.lon })); return J.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2] + 0.8 + r); }
+  /** stotisíciny dĺžky z údajov siete v metroch hrany */
+  zu(e, v) { const E = this.edges[e]; return zUdajov(v, E.s, E.ud); }
   zc(e, m) { const E = this.edges[e], c = E.c; if (m <= 0) return 0; if (m >= c[E.n - 1]) return E.len; let lo = 1, hi = E.n - 1; while (lo < hi) { const q = (lo + hi) >> 1; if (c[q] < m) lo = q + 1; else hi = q; } return E.s[lo - 1] + (E.s[lo] - E.s[lo - 1]) * (m - c[lo - 1]) / (c[lo] - c[lo - 1] || 1); }
 
   /** vzdialenosť k najbližšej koľaji (max r) */

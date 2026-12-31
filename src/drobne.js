@@ -57,7 +57,7 @@ export class Drobne {
   /** burina a záhrady z nastavení hráča, 0 až 1; objekty položené v Map editore sa nemenia */
   pocet(n) { for (const q of [this.pas, this.zahrady]) if (q && (q.podiel ?? 1) !== n) { q.podiel = n; q.reset(); } }
   reset() { for (const m of this.M.values()) this.zrus(m); this.M.clear(); this.L = []; this.t = 0; }
-  zrus(m) { if (!m.G) return; this.scene.remove(m.G); m.G.traverse((o) => { if (o.geometry && !o.userData.spolocne) o.geometry.dispose(); }); m.G = null; }
+  zrus(m) { if (!m.G) return; this.land.world.ine.delete(m); this.scene.remove(m.G); m.G.traverse((o) => { if (o.geometry && !o.userData.spolocne) o.geometry.dispose(); }); m.G = null; }
   /** kreslí sa po štvorcoch do vzdialenosti R; výšky sa kontrolujú raz za sekundu, lebo terén aj nástupištia sa načítavajú postupne */
   update(c, R = 700) {
     if (this.pas) { this.pas.update(c); this.zahrady.update(c); }
@@ -76,6 +76,7 @@ export class Drobne {
       for (const [e, h, f] of P.sv || []) { const U = X + e * c + f * s, W = Z - e * s + f * c, r = 9, v = (i, j) => { const q = this.zem(U + ox + i * r, W + oz + j * r); return q === null || q === undefined ? y : q; }; Q.push([U, y + h, W, [v(-1, -1), v(1, -1), v(1, 1), v(-1, 1)]]); }
       m.L.push({ d: 'objekt', q: u.q, k: u.k, x, z, y: y - 0.1, r: Math.max(0.3, Math.hypot(P.l, P.w) / 2), h: P.h + 0.1, a: u.a / 10, n: u.n || '', pts: roh(u.q, x, z, u.a / 10, 0.08) });
     }
+    this.land.world.zapisStlpy(m, { zvisle: L.flatMap(([u, x, , z]) => tvar(u.q).zvisle.length || PREDMETY[u.q].sv ? [[x, z]] : []) }, (x, z) => [x, z]);
     const o = new THREE.Mesh(b.build(), this.land.deckM); o.castShadow = o.receiveShadow = true; G.add(o); if (Q.length) G.add(lampy(Q)); if (this.vrstva) G.traverse((q) => q.layers.set(this.vrstva)); this.scene.add(G);
   }
 }

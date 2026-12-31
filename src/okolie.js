@@ -13,7 +13,8 @@ import { ram, vysadba, postav } from './pred-stanicou.js';
 import { chlad } from './dav-model.js';
 import { veci } from './veci.js';
 import { lampy } from './svetla.js';
-import { naVozovke } from './auto-tvar.js';
+import { naVozovke, polSirky } from './auto-tvar.js';
+import { DRUHY } from './vozidla.js';
 
 const FA = { green: [0.36, 0.47, 0.30], yellow: [0.66, 0.56, 0.30], white: [0.72, 0.71, 0.67], red: [0.5, 0.2, 0.15], blue: [0.3, 0.4, 0.55], brown: [0.4, 0.3, 0.2], grey: [0.5, 0.5, 0.49], gray: [0.5, 0.5, 0.49], orange: [0.68, 0.42, 0.22], pink: [0.68, 0.5, 0.47], beige: [0.66, 0.6, 0.48] };
 
@@ -82,6 +83,7 @@ export class Okolie {
     for (const q of d.budovy || []) if (q.n) { // nápis na stene bližšie k ceste
       const [x, z] = this.xy(q.p); let h = null, D = 12; for (const c of this.land.ch.values()) for (const e of c.hs) { const m = Math.hypot((e.x0 + e.x1) / 2 - x, (e.z0 + e.z1) / 2 - z); if (m < D) { D = m; h = e; } } if (!h) continue; let B = null; for (let i = 0; i < h.n; i++) { const p = [h.g[2 * i], h.g[2 * i + 1]], r = [h.g[2 * i + 2], h.g[2 * i + 3]], l = Math.hypot(r[0] - p[0], r[1] - p[1]); if (l < 5) continue; const mx = (p[0] + r[0]) / 2, mz = (p[1] + r[1]) / 2; let nx = (r[1] - p[1]) / l, nz = -(r[0] - p[0]) / l; if ((mx - (h.x0 + h.x1) / 2) * nx + (mz - (h.z0 + h.z1) / 2) * nz < 0) { nx = -nx; nz = -nz; } const g = this.land.at(mx + nx * 6, mz + nz * 6), sc = l * 0.1 + (g && g[1] + g[2] + g[3] < 200 ? 5 : 0) + (Math.hypot(mx - ox, mz - oz) < Math.hypot(x - ox, z - oz) ? 1 : 0); if (!B || sc > B.sc) B = { sc, mx, mz, nx, nz, l }; } if (!B) continue;
       const W = Math.min(B.l * 0.7, 1.4 + q.n.length * 0.17, 6), m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 0.15 + 0.25), textMat(q.n, { bg: '#f2efe4', fg: '#22301f', h: Math.round(1024 * (W * 0.15 + 0.25) / W) })); m.position.set(B.mx + B.nx * 0.14 - ox, Y(B.mx + B.nx, B.mz + B.nz) + 2.95, B.mz + B.nz * 0.14 - oz); m.rotation.y = Math.atan2(B.nx, B.nz); G.add(m); }
+    this.land.world.zapisStlpy('okolie ' + d.nazov, b, (x, z) => [x + ox, z + oz]); if (d.doplnok) d.doplnok(b, { ox, oz, Y, NIE, xy: (p) => this.xy(p) }); // vlastné tvary okolia položené na terén, napríklad balvany v potoku
     const m = new THREE.Mesh(b.build(), this.land.deckM); m.castShadow = m.receiveShadow = true; G.add(m);
     for (const c of o.cars) naklon(c, Y);
     obsad(o.cars, this.cas ? this.cas() : 0, this.hod(), { x: 1e9, z: 1e9 }); for (const c of o.cars) o.ed.push(c.ed = { d: 'auto', x: c.x, y: c.y, z: c.z, r: 1.6, h: 1.6 }); o.ak = undefined; o.at = -1; /* autá sú znova na pôvodných miestach, treba ich hneď porovnať s domami */ this.scene.add(G); this.kresliAuta(ox, oz); // autá všetkých miest naraz
@@ -108,9 +110,9 @@ export class Okolie {
   kresliAuta(x, z) { this.kde = [x, z]; this.fl.draw([...[...this.d.values()].flatMap((q) => (q.cars || []).filter((k) => !k.nie)), ...(this.cam ? this.doma.viditelne(this.cam) : [])], x, z, false, this.cam); }
   auta(o, s) {
     const L = this.land; if (!o.cars || !o.cars.length || (o.at = (o.at || 0) + 1) % 30) return; let k = 0; const a = Math.floor(s.x / 200), b = Math.floor(s.z / 200); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const c = L.ch.get(i + ',' + j); if (c) k += c.hs.length + 1; } if (k === o.ak) return; o.ak = k; let zm = false;
-    const zle = (x, z, u) => { const sx = -Math.sin(u), sz = -Math.cos(u); return [-2, 0, 2].some((e) => L.vDome(x + sx * e, z + sz * e, 1.1)) || naVozovke(L.world, x, z, u) === true; };
+    const zle = (x, z, u, k) => { const sx = -Math.sin(u), sz = -Math.cos(u); return [-2, 0, 2].some((e) => L.vDome(x + sx * e, z + sz * e, 1.1)) || naVozovke(L.world, x, z, u, DRUHY[k].l / 2, polSirky(k)) === true; };
     const cesta = (x, z, u) => this.cesty && this.cesty.lines && this.doma.naCeste(x, z, u, this.cesty.lines, 2.35);
-    o.cars = o.cars.filter((c) => { if (!zle(c.x, c.z, c.a)) return true; zm = true; for (let r = 0.5; r < 14; r += r < 3 ? 0.5 : 1.5) for (let q = 0; q < 12; q++) { const x = c.x + Math.cos(q * Math.PI / 6) * r, z = c.z + Math.sin(q * Math.PI / 6) * r; if (this.net.near(x, z, 6) < 5.5 || zle(x, z, c.a) || o.cars.some((e) => e !== c && Math.hypot(e.x - x, e.z - z) < 2.6) || cesta(x, z, c.a)) continue; c.x = x; c.z = z; c.y = L.y(x, z, c.y) + 0.04; naklon(c, (a, b) => L.y(a, b, c.y)); if (c.ed) Object.assign(c.ed, { x, y: c.y, z }); return true; } if (o.ed) o.ed = o.ed.filter((e) => e !== c.ed); return false; });
+    o.cars = o.cars.filter((c) => { if (!zle(c.x, c.z, c.a, c.k)) return true; zm = true; for (let r = 0.5; r < 14; r += r < 3 ? 0.5 : 1.5) for (let q = 0; q < 12; q++) { const x = c.x + Math.cos(q * Math.PI / 6) * r, z = c.z + Math.sin(q * Math.PI / 6) * r; if (this.net.near(x, z, 6) < 5.5 || zle(x, z, c.a, c.k) || o.cars.some((e) => e !== c && Math.hypot(e.x - x, e.z - z) < 2.6) || cesta(x, z, c.a)) continue; c.x = x; c.z = z; c.y = L.y(x, z, c.y) + 0.04; naklon(c, (a, b) => L.y(a, b, c.y)); if (c.ed) Object.assign(c.ed, { x, y: c.y, z }); return true; } if (o.ed) o.ed = o.ed.filter((e) => e !== c.ed); return false; });
     if (zm) { const st = o.s || s; this.kresliAuta(st.x, st.z); }
   }
 }
