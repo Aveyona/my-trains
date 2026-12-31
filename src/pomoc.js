@@ -52,7 +52,7 @@ export class Pomoc {
   /** zastávka, v ktorej vlak vodiča stojí a ešte nemá odchod */
   stanica() { const { S } = this.h, o = this.h.online(), c = S.online && !S.sleduj && o && o.cp, p = c && !c.zav && !c.hotovo && c.body[c.i - 1]; return p && !p.povol && S.stopped === p.st && Math.abs(S.v) < 0.05 && !S.start && !S.havaria ? { c, p, o } : null; }
   /** cestu pred vlakom má niekto iný, alebo sa práve vyhýba druhému hráčovi: vtedy má prednosť premávka */
-  zabrane(o, v) { const s = this.h.online().h.stret; return !!((s && (s.s || s.rada)) || o.kol.stoji() || o.kol.obsadene({}) || (v && o.kol.drzi(v.key, v.ciel))); }
+  zabrane(o, v) { const s = this.h.online().h.stret; return !!((s && (s.s || s.rada)) || o.kol.stoji() || o.kol.obsadene({}, 1) || (v && o.kol.drzi(v.key, v.ciel))); }
   /** čaká vlak ešte na pomocníka? pri práci za jazdy a pri nakládke nečaká */
   caka() { const u = this.u; return !!u && !u.bezc && !!this.d && this.d.vediem && Date.now() - u.od < (u.k === 'kuf' ? CAKA_KUF : CAKA); }
   /** čaká naňho čata, porucha alebo zásielka? (udalosť sa dovtedy neskončí) */
