@@ -16,7 +16,7 @@ export const KOS_OS = [CA, SA];
 export const RAMPA = { u: 52.5, v0: -268, v1: -238, y: 230.3, v: -253 };
 const kv = (b, x0, x1, y0, y1, z0, z1, c) => b.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c);
 /** obdĺžnik na stene haly: 'Z' západ, 'V' východ, 'S' sever, 'J' juh; a, c = rozsah pozdĺž steny */
-const naStene = (b, [x0, x1, z0, z1], s, a, c, y0, y1, col, d = 0.06) => { const x = s === 'V' ? x1 + d : x0 - d, z = s === 'S' ? z0 - d : z1 + d; if (s === 'Z') b.quad([x, y0, a], [x, y0, c], [x, y1, c], [x, y1, a], col); else if (s === 'V') b.quad([x, y0, c], [x, y0, a], [x, y1, a], [x, y1, c], col); else if (s === 'S') b.quad([c, y0, z], [a, y0, z], [a, y1, z], [c, y1, z], col); else b.quad([a, y0, z], [c, y0, z], [c, y1, z], [a, y1, z], col); };
+export const naStene = (b, [x0, x1, z0, z1], s, a, c, y0, y1, col, d = 0.06) => { const x = s === 'V' ? x1 + d : x0 - d, z = s === 'S' ? z0 - d : z1 + d; if (s === 'Z') b.quad([x, y0, a], [x, y0, c], [x, y1, c], [x, y1, a], col); else if (s === 'V') b.quad([x, y0, c], [x, y0, a], [x, y1, a], [x, y1, c], col); else if (s === 'S') b.quad([c, y0, z], [a, y0, z], [a, y1, z], [c, y1, z], col); else b.quad([a, y0, z], [c, y0, z], [c, y1, z], [a, y1, z], col); };
 
 /** hala: H = [u0, u1, v0, v1], g = zem, e = odkvap, r = hrebeň alebo vyšší okraj (m n. m.), os = 'u' | 'v' hrebeň pozdĺž osi, 'V' sklon k východu dole, 'Zh' k západu; c = stena, s = strecha, ok = strany s oknami, br = brány [strana, stred, šírka, výška], stlpy = len prístrešok */
 const HALY = [
@@ -52,7 +52,7 @@ const HALY = [
   { H: [-70, -54.5, 58, 87], g: 229.6, e: 235.2, r: 235.2, c: 0xbfb6a4, s: 0x4a4c4c, ok: 'VJ', br: [['V', 72, 3.4, 3.2]] },
 ];
 
-function hala(q, h) {
+export function hala(q, h) {
   const { b, svetla } = q, H = h.H, [x0, x1, z0, z1] = H, g = h.g, { e, r, c, s } = h, P = 0.35;
   if (h.stlpy) { const a = h.os === 'Vh' ? [e, r] : [r, e]; for (let z = z0 + 0.4; z <= z1; z += (z1 - z0 - 0.8) / Math.max(1, Math.round((z1 - z0) / 6))) for (const x of [x0 + 0.3, x1 - 0.3]) b.box(x, (g - 1 + e) / 2, z, 0.2, e - g + 1, 0.2, TM); b.quad([x0, a[0], z1], [x1, a[1], z1], [x1, a[1], z0], [x0, a[0], z0], s); b.quad([x0, a[0] - 0.12, z0], [x1, a[1] - 0.12, z0], [x1, a[1] - 0.12, z1], [x0, a[0] - 0.12, z1], OC); return; }
   kv(b, x0, x1, g - 3, e, z0, z1, c); kv(b, x0 - 0.06, x1 + 0.06, g - 3, g + 0.5, z0 - 0.06, z1 + 0.06, 0x8b877e);
@@ -70,7 +70,7 @@ const kocka = (z) => () => ((z = (z * 1664525 + 1013904223) >>> 0) / 4294967296)
 function srot(b, cu, cv, ru, rv, h, g, sem) { const r = kocka(sem), F = [HRD, 0x8a5a3e, 0x5c4034, 0x6c7175, 0x4d5560, 0x8f3b2c, 0x9aa0a2, 0x3e5a70], E = new THREE.Euler(), M = new THREE.Matrix4(), n = Math.round(ru * rv * h * 4); const K = 14, S = [cu, g + h * 0.7, cv]; for (let i = 0; i < K; i++) { const t = (j) => { const a = j / K * 6.2832, o = 0.85 + 0.2 * Math.sin(j * 5); return [cu + Math.cos(a) * ru * o, g - 0.2, cv + Math.sin(a) * rv * o]; }; b.tri(t(i + 1), t(i), S, i % 2 ? 0x54443a : 0x5f4a3d); }
   for (let i = 0; i < n; i++) { const a = r() * 6.2832, d = Math.sqrt(r()) * 0.95, y = g + h * (1 - d) * 0.85 + r() * 0.25, x = cu + Math.cos(a) * d * ru, z = cv + Math.sin(a) * d * rv, c = F[r() * F.length | 0]; E.set(r() * 1.2 - 0.6, r() * 3.14, r() * 1.2 - 0.6); M.makeRotationFromEuler(E).setPosition(x, y, z); b.geo(i % 4 ? new THREE.BoxGeometry(0.4 + r() * 1.6, 0.05 + r() * 0.3, 0.15 + r() * 0.8) : new THREE.CylinderGeometry(0.07, 0.07, 1 + r() * 2, 7).rotateZ(1.4), c, M); } }
 /** betónový múr pozdĺž koľaje z panelov */
-function mur(b, P, h, g) { for (let i = 1; i < P.length; i++) { const [a, c] = P[i - 1], [d, e] = P[i], L = Math.hypot(d - a, e - c), n = Math.max(1, Math.round(L / 3)), ry = Math.atan2(d - a, e - c); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = a + (d - a) * t, z = c + (e - c) * t; b.box(x, g + h / 2 - 0.4, z, 0.16, h + 0.8, L / n - 0.04, k % 3 ? BET : 0x9d998e, 0, 0, ry); } } }
+export function mur(b, P, h, g) { for (let i = 1; i < P.length; i++) { const [a, c] = P[i - 1], [d, e] = P[i], L = Math.hypot(d - a, e - c), n = Math.max(1, Math.round(L / 3)), ry = Math.atan2(d - a, e - c); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = a + (d - a) * t, z = c + (e - c) * t; b.box(x, g + h / 2 - 0.4, z, 0.16, h + 0.8, L / n - 0.04, k % 3 ? BET : 0x9d998e, ry); } } }
 /** skládka dolomitu podľa laserového merania */
 function skladka(b, y0) { const { u, v, k, h } = SKLADKA, F = [0xc9c3b4, 0xbdb7a8, 0xd2ccbd, 0xb4ae9f], Y = (i, j) => y0 + (h[j][i] < 0 ? -0.9 : h[j][i] / 10), X = (i) => u + i * k, Zz = (j) => v + j * k; for (let j = 0; j < h.length - 1; j++) for (let i = 0; i < h[0].length - 1; i++) { const q = [h[j][i], h[j][i + 1], h[j + 1][i], h[j + 1][i + 1]]; if (Math.max(...q) < 0) continue; const f = F[(i * 7 + j * 3 + (i * j) % 5) % 4]; b.tri([X(i), Y(i, j), Zz(j)], [X(i), Y(i, j + 1), Zz(j + 1)], [X(i + 1), Y(i + 1, j), Zz(j)], f); b.tri([X(i + 1), Y(i + 1, j), Zz(j)], [X(i), Y(i, j + 1), Zz(j + 1)], [X(i + 1), Y(i + 1, j + 1), Zz(j + 1)], F[(i * 3 + j * 5) % 4]); } }
 

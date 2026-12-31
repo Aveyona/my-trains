@@ -16,7 +16,7 @@ function prstenec(b, x, z, r0, r1, y0, y1, n = 36) { const P = (i, r, y) => { co
 /** pole obdĺžnikových nádrží s prevzdušňovaním: múriky po obvode a priečky, hladina pri zemi */
 function vane(b, x0, x1, z0, z1, X, Z, y) { kv(b, x0, x1, y - 0.5, y + 0.4, z0, z1, 0x3a4240); for (const x of X) kv(b, x - 0.35, x + 0.35, y - 1.5, y + 1, z0, z1, BET); for (const z of Z) { kv(b, x0, x1, y - 1.5, y + 1, z - 0.35, z + 0.35, BET); for (const s of [-0.5, 0.5]) b.rod([x0, y + 2, z + s], [x1, y + 2, z + s], 0.03, OC, 4); } }
 /** potrubný most: h = výška nad zemou, g0 a g1 = zem na koncoch */
-function most(b, [x0, z0, x1, z1, h, g0, g1]) {
+export function most(b, [x0, z0, x1, z1, h, g0, g1]) {
   const L = Math.hypot(x1 - x0, z1 - z0), a = (x1 - x0) / L, c = (z1 - z0) / L; if (L < 1) return; for (const [s, r, col] of [[-0.9, 0.24, RUR], [-0.2, 0.17, 0xb9bfc0], [0.4, 0.24, RUR], [0.95, 0.12, ZL]]) b.rod([x0 - c * s, g0 + h - 0.3, z0 + a * s], [x1 - c * s, g1 + h - 0.3, z1 + a * s], r, col, 6);
   const n = Math.max(1, Math.round(L / 12)); for (let i = 0; i <= n; i++) { const t = Math.min(L - 0.4, Math.max(0.4, L * i / n)), x = x0 + a * t, z = z0 + c * t, g = g0 + (g1 - g0) * t / L; for (const s of [-1.1, 1.1]) b.rod([x - c * s, g - 1.5, z + a * s], [x - c * s, g + h - 0.6, z + a * s], 0.12, OC, 5); b.rod([x + c * 1.3, g + h - 0.6, z - a * 1.3], [x - c * 1.3, g + h - 0.6, z + a * 1.3], 0.12, OC, 5); }
 }
