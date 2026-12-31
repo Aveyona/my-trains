@@ -5,7 +5,7 @@ V hre zatiaľ nie je nič zapojené. Prácu pozastavil majiteľ, prednosť má C
 ## Hotové
 - `teren.py`: z výšok (Mapterhorn, ako terén v hre) vypočíta vplyv kopcov na vietor, 13 s. Výstup `assets/vietor/`: celé Slovensko po 300 m (117 dlaždíc, 7,0 MB), okolie Choča 19,2–19,6 / 49,05–49,25 po 60 m (16 dlaždíc, 0,9 MB). Päť hladín 50 až 2 500 m nad zemou, platí pre každý smer a silu vetra.
 - `src/vzduch.js`: `vzduch(lon, lat, nadZemou, zemNadMorom)` vráti `{ v, s, h, t }` = vietor na východ, na sever, zvislý prúd (m/s) a turbulencia 0 až 1. Termiku nerieši.
-- `skuska.mjs`: prvé spustenie malo jednu chybu z piatich overení modulu: stúpanie nad štartoviskom vyšlo 0,51 m/s, čakalo sa viac než 1. Skúška však mala zlú polohu štartoviska (19,3445 / 49,1366). Poloha je opravená na 19,32953 / 49,11789 podľa `src/choc-udaje.js`, po oprave skúška NEBOLA spustená.
+- `skuska.mjs`: prvé spustenie malo jednu chybu zo šiestich overení: stúpanie nad štartoviskom vyšlo 0,51 m/s, čakalo sa viac než 1. Skúška však mala zlú polohu štartoviska (19,3445 / 49,1366). Poloha je opravená na 19,32953 / 49,11789 podľa `src/choc-udaje.js`, po oprave skúška NEBOLA spustená.
 
 ## Neoverené
 - Prúdenie je zjednodušené (lineárna teória), závetrie, trenie pri zemi a orezania sú odhad. S meraniami ani s veternou mapou neporovnané.
