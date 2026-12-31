@@ -64,6 +64,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `objekty.py`: čoho je pri tratiach na kilometer priveľa a čo stojí na koľaji, na ceste, v dome alebo vo vode.
 - `okolie-pocty.py`: koľko zvierat, ľudí a áut je pri trati a z čoho sa skladá obraz (tráva, stromy, domy).
 - `pohlad.py`: krajina zhora z Map editora.
+- `oceliarne.py`: záber areálu U. S. Steel Košice z ľubovoľného miesta (popis v hlavičke). Údaje hál vyrába `tools/oceliarne.py`. Misie s oceľou skúša `SADA=ocel … karci-jazda.mjs hhut1` až `hhut5`.
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
@@ -323,6 +324,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `jednotka-ludia.mjs 660,812`: cestujúci motorových jednotiek zblízka podrobní, ďalej jednoduchší, a počet trojuholníkov. `node tools/skusky/jednotka-ludia.mjs 660`, jednotka asi 20 sekúnd.
 - `listok.php`: cesta s cieľom na kóde servera (cena, platba, pečiatky, strop XP). `php tools/skusky/listok.php`, sekunda. V hre ju skúša `nastup-mapa.mjs cesta`, asi minúta.
 - `auto.mjs`: jazda autom a taxíkom v celej hre (nástup, jazda, priecestie, navigácia, taxikár, preskočenie cesty), `CAST=auto`, `taxi`, `telefon` (taxík na zavolanie), `zamok` (zamknuté auto a Moje vozidlá), `MOBIL=1` na telefóne, alebo `tunel` pustí len jednu časť, každá asi 2 minúty. `auto.php`: poloha auta a cena taxíka na kóde servera, sekunda. `ZAVORY=1 CAST=trasa CAS=2 OD=Trebišov DO=Michalovce` skúsi, či taxík pred zatvorenými závorami stojí a potom pokračuje (minúta).
+- `auto-mosty.mjs`: prejde auto cestné mosty po vozovke v oboch smeroch a cesty popod ne (prepadnutie, náraz, vyskočenie na most, pilier vo vozovke). Bez údajov mosty nad 400 m, asi 2 minúty; `node tools/skusky/auto-mosty.mjs 49.0833,19.3` len okolie miesta, sekundy; `VSETKO=1 CAST=1/12` dvanástina všetkých mostov diaľnic až ciest III. triedy, asi 2 minúty na časť. `KOREN=<iná kópia hry>` porovná staršiu verziu.
+- `premavka-plynulost.mjs [minúty] [stanica]`: plynulosť áut pri trati (zákruty, trhnutie nabok, prudké brzdenie, autá v sebe), asi minúta. `KOREN=<iná kópia hry>` porovná staršiu verziu.
 - `cestujuci.php`: cestujúci bez lístka na kóde servera (pokuta raz za jazdu, XP rušňovodiča, lístok, kontrola hráčom, ktorý je sprievodca, nastavenie), sekunda. `cestujuci-online.mjs [mobil]`: celá hra ako cestujúci od výberu stanice po výstup, asi minúta; `SNIM=1,7,9` alebo `SNIM=vsetko` uloží obrázky, `LADI=1` vypíše priebeh jazdy.
 - `stanice-pesi.mjs "Žilina osobná stanica,Košice" [priečinok]`: prejde stanicu pešo ako cestujúci všade, kam sa dá, a hlási nedostupné nástupištia, chôdzu cez steny, kameru v stene, zlý výstup z vlaku, odchody a lístok v telefóne. Do priečinka uloží plán (zelená = dá sa tam dôjsť, ružová = cez stenu). Asi minúta na stanicu, `PODROBNE=1` vypíše miesta, `LISTKY=1` skúsi len telefón.
 - `kamarat.php`: dvaja hráči v jednom vozni na kóde servera (kto sa kde vezie, pozvánka, rozhovor, stlmenie), sekunda. `kamarat.mjs [mobil] [jednotka]`: to isté v dvoch oknách hry, asi minúta až dve, spúšťať samostatne (dve hry berú veľa pamäte).
