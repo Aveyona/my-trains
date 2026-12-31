@@ -128,6 +128,8 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `kamera-tunel.mjs`: vlak prejde tunelom, meria sa poloha vonkajšej kamery (v klenbe, nad terénom, bez skokov). `node tools/skusky/kamera-tunel.mjs /tmp/obr Čremošné vonku` (alebo `trat`, `spredu`), do dvoch minút, ďalší údaj sú metre od portálu pre obrázky.
 - `tunely.py`: čo zasahuje do prierezu železničných tunelov (kopec, stromy, domy, ploty, mosty) a kde klenba trčí zo zeme. Bez miest prejde všetky tunely na mape (asi 15 minút), so súradnicami `šírka,dĺžka` trvá pár sekúnd na miesto.
 - `kamera-mapa.py`: obrázok ktoréhokoľvek miesta mapy z ľubovoľného pohľadu, aj na porovnanie pred a po (`KOREN`). `python3 tools/skusky/kamera-mapa.py /tmp/obr -120_-210_75_60_0_10 49.0572,19.6935`.
+- `mosty-tvar.mjs`: celá mapa asi za dve minúty bez kreslenia: hrby a zlomy mostov, schod pri delení a spájaní mostov, piliere nad zemou, lávky končiace vo vzduchu. Zoznam miest vyrobí `MIESTA=miesta.json python3 tools/skusky/mosty-vzduch.py <priečinok na dlaždice>`, potom `node tools/skusky/mosty-tvar.mjs miesta.json`.
+- `mosty-vzduch.py`: piliere a konce lávok nad skutočne nakresleným terénom, na jednotlivé miesta.
 - `rovnaky-svet.mjs [stanica] [susedná stanica]`: dvaja hráči na tom istom mieste s iným časovým pásmom a začiatkom súradníc vidia tie isté čaty, pochôdzkara, autá a zver.
 - `caty.mjs /tmp/obr [zima|leto] [druh,druh] [stanica]`: pracovné čaty pri trati, každý druh postaví na skutočné miesto, odfotí a overí, že do 9 s všetci ustúpia z koľaje.
 - `vzad.mjs`: tlačidlo Vzad v prehliadači, podstránky menu, karta, mapa, depo, jazda a otázka na ukončenie, na počítači aj telefóne. `node tools/skusky/vzad.mjs /tmp/obr`, do dvoch minút.
