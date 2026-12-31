@@ -22,6 +22,7 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
+    "xleo11",
     "leoatr",
     "leohes"
    ],
@@ -138,6 +139,34 @@
   }
  },
  "bocne": {
+  "xleo11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Cisterna, čo vonia citrónom",
+   "kto": "Majster stáčania",
+   "stoj": 30,
+   "t": "Pri jednej z cisterien vraj niekto v noci písal pri baterke. Skôr než vyrazíte, prejdite ich a nájdite tú, ktorá vonia citrónom.",
+   "u": "Stoj, hľadá sa cisterna, pri ktorej niekto písal.",
+   "stoji": "Hľadá sa cisterna, ktorá vonia citrónom.",
+   "konce": [
+    "Pri ventile ležala polovica citróna. Šťava z neho je neviditeľný atrament."
+   ]
+  },
   "xleo21": {
    "zap": 1,
    "v": "nak",

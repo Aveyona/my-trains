@@ -13,6 +13,7 @@ import { Trasa, Stojan, Nahanacka } from './drezina-utek.js';
 import { ZAC, HODINA, KLUCE, KDE_DREZINA, TRASY, KRYTY, SMER, DREZINA, VETVY } from './drezina-miesta.js';
 import { suma } from './misie.js';
 import { metre, nocny, ukazNavod } from './drezina-navod.js';
+import { miesto, svetom, odtlacok, strazUloz, strazVrat, cakaNaDruheho } from './pokracovanie.js';
 
 /** stred a smer stanice Vrútky: os x ide popri koľajach na východ (0 až 129 je budova), os z od koľají k mestu */
 export const LON = 189234281, LAT = 491152748, C = 0.86152, D = 0.50772;
@@ -54,6 +55,25 @@ export class DrezinaMisia {
       const r = await this.h.api({ akcia: 'drezprid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; let d = null; for (let i = 0; i < 20 && !d; i++) { d = (await this.h.api({ akcia: 'dreznoc', z: this.z, d: { ja: [0, 0, 0, 0] } })).d; if (!d || d.V === undefined) { d = null; await new Promise((q) => setTimeout(q, 1000)); } } if (!d) throw new Error('Spojenie s druhým hráčom sa nepodarilo.');
       this.va = Math.max(0, Math.min(KLUCE.length - 1, d.V)); await this.zacni(3); this.prislo(d, 0); this.h.radio('Traťmajster', `Pomôž hráčovi ${this.meno} zachrániť moju drezinu. Kľúč vraj visí ${this.V.kde}. Pri ňom aj pri drezine stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom, alebo hľadaj ty a rozpráva sa on.`);
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); if (this.p0) this.h.koniec(); } finally { this.bezi = 0; }
+  }
+  // ---- pokračovanie po obnovení stránky (src/pokracovanie.js)
+  get nazovMisie() { return 'Nočná zmena vo Vrútkach'; }
+  get podpis() { return (this.pp ||= odtlacok(KLUCE, TRASY, ZAC, DREZINA, VETVY, KRYTY)); }
+  ulozStav() {
+    if (!this.on) return this.bezi ? undefined : null; if (this.konc || !this.S || !this.NA) return undefined; const { net, S } = this.h, p = this.h.peso(), N = this.NA, z = (o, k) => Object.fromEntries(k.map((q) => [q, o[q]]));
+    return { z: this.z, d: { ...z(this, ['va', 'krk', 'kluc', 'paka', 'cas', 'u', 'vet', 'povodna', 'preh', 'prevoz', 'zasluha', 'chP', 'mojCh', 'mier', 'zas']), mier: this.rec ? 6 : this.mier, pes: p.on ? p.uloz() : null, pos: this.pos ? miesto(net, this.pos[0], this.pos[1]) : null, v: this.vedie ? S.v : 0, br: S.brake, em: S.emerg ? 1 : 0, N: z(N, ['st', 't', 'u', 'v', 'vetva', 'cas', 'roz']), S: strazUloz(net, this.S) } };
+  }
+  async pokracuj(d, r, hrubo) {
+    this.bezi = 1; try {
+      this.vedie = r.vedie; this.z = this.vyzvany = r.z; this.ob = r.ob || 'normalna'; this.dvaja = false; this.meno = r.druhy || ''; this.va = Math.min(KLUCE.length - 1, d.va); this.videl = 1; await this.zacni(); const { S, net } = this.h, p = this.h.peso();
+      if (d.kluc) { this.kluc = 1; this.krk = 2; this.kl.visible = this.zk.visible = false; } this.zasluha = d.zasluha || 0; this.chP = d.chP; this.mojCh = d.mojCh;
+      if (!hrubo) {
+        const za = d.krk === 3 || d.u > 0.5; Object.assign(this, { krk: d.krk, paka: d.paka, cas: d.cas, mier: d.mier, prevoz: d.prevoz }); if (d.zas && this.vedie) this.strazi(); strazVrat(net, this.S, d.S); this.vyh(d.povodna); if (d.preh) { this.preh = 1; this.T.postav(1 - d.povodna); } Object.assign(this.NA, d.N);
+        if (za) { this.u = d.u; this.vet = d.vet ?? this.T.vetva; this.h.vlak().zPolohy(this.T.poloha(this.u, this.vet)); this.h.locs(); }
+        if (d.pes) this.h.pesVrat(d.pes); else if (this.vedie) { p.spat(''); Object.assign(S, { v: d.v || 0, brake: d.br, emerg: !!d.em }); } if (d.pos) { const [x, y] = svetom(net, d.pos); this.pos = [x, y, p.on ? p.y : this.h.loko.y, 0]; } this.bol = p.on ? 1 : 0; this.ox = undefined; this.h.dokresli();
+      }
+      if (r.druhy || !this.vedie) { this.dvaja = true; this.spoj(); }
+    } catch (e) { this.uprac(); if (this.p0) this.h.koniec(); throw e; } finally { this.bezi = 0; }
   }
   async zacni(bok = 0) {
     this.V = KLUCE[this.va]; await this.h.postav(() => { const k = this.kolaj(...DREZINA); return k && k.m < 6 ? { P: [[k.e, k.d]], e: k.e, s: k.s + k.d * 1.65, d: k.d } : null; }, () => [...this.svet(ZAC[0] - bok, ZAC[1] + bok / 2), this.uhol([1, 0])], HODINA);
@@ -119,7 +139,7 @@ export class DrezinaMisia {
     const naD = !p.on, h = naD ? { x: L.x, z: L.z, y: L.y, ide: Math.abs(S.v) > 0.2, bezi: Math.abs(S.v) > 4.2 } : { x: p.x, z: p.z, y: p.y, ide: this.ox !== undefined && Math.hypot(p.x - this.ox, p.z - this.oz) / dt > 0.4, bezi: this.ox !== undefined && Math.hypot(p.x - this.ox, p.z - this.oz) / dt > 2.8 }; this.ox = h.x; this.oz = h.z; this.ja = h; this.mier = Math.max(0, this.mier - dt);
     if (this.rec) { const s = this.S.L[this.rec.i], d = s ? Math.hypot(s.x - h.x, s.z - h.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); } h.rec = !!this.rec || this.mier > 0;
     if (this.vedie) {
-      const H = [h], q = this.par; if (q && q.ja && q.c === this.chP && !this.prevoz) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); if (q) { q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
+      const H = [h], q = this.par; if (q && q.ja && !q.nie && q.c === this.chP && !this.prevoz) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); if (q) { q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
       if (this.cas > 2 && !cita && this.S.krok(Math.min(dt, 0.1), H) === 'chyteny') { if (this.S.chytil) { this.chP++; this.h.toast(`Hliadka chytila hráča <b>${this.h.esc(this.meno)}</b>. Začína znova pred stanicou.`, 'bad'); for (const s of this.S.L) if (s.st === 'nahana') Object.assign(s, { st: 'hliadka', pod: 0, t: 0 }); } else if (this.NA.st) return void this.nezdar('chytil'); else return void this.chyteny(); } if (this.S.nova) this.zakric(...this.S.nova);
       if (this.paka === 2) { const r = this.NA.krok(Math.min(dt, 0.2), this.u, this.vet); if (r) { if (r === 'hotovo') return void this.hotovo(); if (r === 'dobehol' || r === 'oproti') return void this.nezdar(r); this.hlas(r); } if (this.dvaja && this.par && !this.prevoz && this.NA.st) this.prevoz = 1; }
     }
@@ -156,7 +176,7 @@ export class DrezinaMisia {
   }
   /** d = správa druhej hry, vek = ako je stará v ms */
   prislo(d, vek) {
-    const b = this.par, zivy = d && d.ja && vek < 15000; if (!zivy) { if (b && (!d || vek > 15000)) { this.par = null; this.h.toast(this.vedie ? `<b>${this.h.esc(this.meno)}</b> odišiel. Stáli strážnici sú preč, misiu dokončíš sám.` : `Čakám na spojenie s hráčom <b>${this.h.esc(this.meno)}</b>.`, 'bad'); if (this.vedie) { this.bezStrazi(); this.prevoz = 0; } } return; }
+    if (cakaNaDruheho(this, d, vek, d && d.ja)) return; const b = this.par;
     const n = (this.par = { ...d, x: b ? b.x : d.ja[0], z: b ? b.z : d.ja[1], y: b ? b.y : this.y0, a: b ? b.a : 0, mier: b ? b.mier : 0, r: d.r || null, t: 0 }); if (!b && this.vedie) { this.strazi(); this.h.snd.radio(0.6); this.h.toast(`<b>${this.h.esc(this.meno)}</b> je tu. Pri kľúči aj pri drezine teraz stojí strážnik, jeden z vás ho musí zabaviť.`); }
     if (d.k && !this.kluc) { this.kluc = 1; if (this.krk < 2) this.krk = 2; this.kl.visible = this.zk.visible = false; this.h.snd.beep(990, 0.12); this.h.toast(`<b>${this.h.esc(this.meno)}</b> našiel kľúč!`); this.tP = 0; }
     if (this.vedie) { if (d.h && !this.preh && this.u < this.T.uzol - 3) { this.preh = 1; this.T.postav(1 - this.povodna); this.h.snd.beep(990, 0.12); this.h.toast(`<b>${this.h.esc(this.meno)}</b> prehodil výhybku. Neboj sa a pumpuj ďalej.`); } return; }
