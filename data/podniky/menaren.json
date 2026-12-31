@@ -1,0 +1,13 @@
+{
+  "historia": [
+    ["1946", "Rozhodlo sa, že trať zo Žiliny na východ bude mať prúd s napätím 3 000 voltov. Do trolejov ho mali dodávať meniarne."],
+    ["1949", "12. júna sa vo Varíne začala elektrifikácia trate."],
+    ["1955", "V máji začali elektrické rušne pravidelne pomáhať vlakom medzi Liptovským Mikulášom a Spišskou Novou Vsou, teda aj cez Kráľovu Lehotu."],
+    ["1970", "Začala sa veľká prestavba meniarní, staré ortuťové usmerňovače nahrádzali kremíkové."],
+    ["1978", "18. decembra sa prestavba skončila, tri roky pred plánom."]
+  ],
+  "vlak": "Kým sa meniarne prestavovali, prúd dodávali pojazdné meniarne na koľajniciach. Presný rok stavby tejto meniarne sa nám nepodarilo zistiť.",
+  "zdroje": [
+    ["ŽSR, elektrifikácia", "https://www.zsr.sk/o-nas/historia-zeleznic/1945-1992/investicie/elektrifikacia/"]
+  ]
+}

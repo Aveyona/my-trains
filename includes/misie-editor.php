@@ -28,7 +28,7 @@ function mytn_obtiaznosti() {
 }
 
 /** Pripravené misie z data/misie-zaklad*.json: každá sada sa pridá raz; čo správca neskôr zmaže alebo zmení, ostane podľa neho. */
-const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 14 => 'misie-futbal.json', 15 => 'misie-handlova.json', 16 => 'misie-cierna.json', 17 => 'misie-cadca.json', 20 => 'misie-drezina.json', 21 => 'misie-letiska.json', 29 => 'misie-letiska-2.json', 40 => 'misie-laznicky.json', 31 => 'misie-zachrana.json', 45 => 'misie-ocel.json' );
+const MYTN_MISIE_SADY = array( 1 => 'misie-zaklad.json', 2 => 'misie-zaklad-2.json', 3 => 'misie-kroky.json', 4 => 'misie-pripoj.json', 5 => 'misie-trat.json', 6 => 'misie-variacie.json', 7 => 'misie-skutocne.json', 8 => 'misie-karci.json', 9 => 'misie-tatry.json', 10 => 'misie-mikulas.json', 11 => 'misie-zvolen.json', 12 => 'misie-bunker.json', 13 => 'misie-zvolen-2.json', 14 => 'misie-futbal.json', 15 => 'misie-handlova.json', 16 => 'misie-cierna.json', 17 => 'misie-cadca.json', 20 => 'misie-drezina.json', 21 => 'misie-letiska.json', 29 => 'misie-letiska-2.json', 40 => 'misie-laznicky.json', 31 => 'misie-zachrana.json', 45 => 'misie-ocel.json', 52 => 'misie-menaren.json', 46 => 'misie-mondi.json', 48 => 'misie-krmiva.json', 50 => 'misie-silo.json', 47 => 'misie-svit.json', 72 => 'misie-ladce.json', 49 => 'misie-pila.json', 73 => 'misie-cukrovar.json', 67 => 'misie-hricov.json', 55 => 'misie-kysak.json', 56 => 'misie-kostolany.json', 54 => 'misie-krompachy.json', 58 => 'misie-magnezitka.json', 57 => 'misie-rampova.json', 60 => 'misie-kosice-nakladna.json', 66 => 'misie-zilina.json', 68 => 'misie-srot.json', 70 => 'misie-strojarne.json', 85 => 'misie-vkostolany.json', 65 => 'misie-prekladisko.json', 69 => 'misie-sklad-pb.json', 89 => 'misie-sladovna.json', 74 => 'misie-depa-trencin.json', 77 => 'misie-zlatovce-silo.json', 75 => 'misie-lieh.json', 71 => 'misie-puchov.json', 62 => 'misie-turany.json', 64 => 'misie-sucany.json', 63 => 'misie-varin.json', 61 => 'misie-opravovne.json' );
 
 const MYTN_KROKY_BONUS = 1.25; // odmena za jazdu, keď hráč splní všetky kroky misie; to isté číslo ukazuje src/kroky.js
 const MYTN_PREKAZKY    = array( 'xsrnka', 'xsneh01', 'strom', 'priecestie', 'vyluka', 'zachranna', 'clovek', 'lavina', 'kamene' ); // chyby a prekážky, ktoré v ľahkej misii nenastanú; rovnako src/obtiaznost.js
@@ -115,6 +115,21 @@ add_action( 'init', function () {
 	}
 	update_option( 'mytn_misie_moje', $o, false );
 }, 13 );
+
+/** Misie fariem, zlata a centrálnej banky idú raz za deň (majiteľ 31. 12.): raz sa to prepíše aj v uloženom nastavení, správca to potom môže v Misiách zmeniť. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_den' ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_den', 1 );
+	$o = mytn_misie_moje();
+	foreach ( $o['hlavne'] as $id => $h ) {
+		if ( preg_match( '/^h(farma|zlato|cban)\d+$/', (string) $id ) && 'vzdy' === ( $h['opak'] ?? 'vzdy' ) ) {
+			$o['hlavne'][ $id ]['opak'] = 'den';
+		}
+	}
+	update_option( 'mytn_misie_moje', $o, false );
+}, 14 );
 
 /** Číslo v rozsahu. */
 function mytn_cislo( $v, $lo, $hi, $d = 0 ) {
@@ -212,7 +227,7 @@ function mytn_hlavna_var( $m, $i ) {
 }
 
 /** Očistí jednu hlavnú misiu, null = neplatná. */
-function mytn_hlavna_clean( $s ) {
+function mytn_hlavna_clean( $s, $id = '' ) {
 	$n = mytn_text( $s['nazov'] ?? '', 70 );
 	$d = (string) ( $s['druh'] ?? '' );
 	if ( '' === $n || ! in_array( $d, MYTN_DRUHY_MISII, true ) ) {
@@ -222,7 +237,7 @@ function mytn_hlavna_clean( $s ) {
 	$ciel = mytn_text( $s['ciel'] ?? '', 80 );
 	$zac  = mytn_stanica_index( $zac ) >= 0 ? $zac : '';
 	$ciel = mytn_stanica_index( $ciel ) >= 0 ? $ciel : '';
-	if ( '' !== $zac && $zac === $ciel ) {
+	if ( '' !== $zac && $zac === $ciel && ! in_array( $id, array( 'hmon1', 'hspv3', 'hmag3', 'hsiz3', 'hvru4' ), true ) ) { // tieto idú zo stanice do areálu závodu a späť; id je tu priamo, sada sa môže načítať skôr než includes/mondi.php
 		return null;
 	}
 	$od = mytn_cislo( $s['kmod'] ?? 10, 3, 700, 10 );
@@ -261,7 +276,7 @@ function mytn_bocna_clean( $k, $s ) {
 	if ( '' === $n || '' === $t || ! $c ) {
 		return null;
 	}
-	$kde = in_array( $s['kde'] ?? '', array( 'trat', 'hned', 'brzda' ), true ) ? $s['kde'] : 'stanica';
+	$kde = in_array( $s['kde'] ?? '', array( 'trat', 'hned', 'brzda', 'areal' ), true ) ? $s['kde'] : 'stanica';
 	$st  = 'stanica' === $kde ? mytn_text( $s['stan'] ?? '', 80 ) : '';
 	$o   = array(
 		'n'      => $n,
@@ -308,7 +323,7 @@ function mytn_bocna_clean( $k, $s ) {
 function mytn_misie_clean( $in ) {
 	$o = array( 'hlavne' => array(), 'bocne' => array(), 'druhy' => array() );
 	foreach ( is_array( $in['hlavne'] ?? null ) ? array_slice( $in['hlavne'], 0, 400, true ) : array() as $k => $s ) {
-		$m = is_array( $s ) && preg_match( '/^h[a-z0-9]{4,11}$/', (string) $k ) ? mytn_hlavna_clean( $s ) : null;
+		$m = is_array( $s ) && preg_match( '/^h[a-z0-9]{4,11}$/', (string) $k ) ? mytn_hlavna_clean( $s, (string) $k ) : null;
 		if ( $m ) {
 			$o['hlavne'][ $k ] = $m;
 		}
@@ -415,6 +430,10 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 	if ( $pre ) {
 		return $zl( $pre );
 	}
+	if ( mytn_mj_viazana( $id ) ) { // misia areálu: vlastníctvo a denný limit stráži includes/misie-majetok.php
+		$pre = mytn_mj_preco( $uid, $id );
+		return $pre ? $zl( $pre ) : ( mytn_mj_vlastnik( $uid, $id ) !== (int) $uid ? array( 'op' => 1 ) : array() ) + $m; // pozvanému sa platí celá odmena vždy
+	}
 	if ( ! mytn_hlavna_volna( $m, mytn_hlavne_hotove( $uid )[ $id ] ?? 0 ) ) {
 		if ( mytn_spol_znova( $uid, (int) round( microtime( true ) * 1000 ) ) ) { // pozvali ho: ide znova za celú odmenu
 			return array( 'op' => 1 ) + $m;
@@ -445,10 +464,11 @@ function mytn_misie_cfg() {
 	$l = array();
 	$D = function_exists( 'mytn_dna_dnes' ) ? mytn_dna_dnes() : array(); // misie dňa
 	$h = mytn_spol_znova( get_current_user_id(), (int) round( microtime( true ) * 1000 ) ) ? array() : mytn_hlavne_hotove( get_current_user_id() ); // pozvaný vodič smie aj misie, ktoré dnes už mal
+	$S = mytn_mj_hrac( get_current_user_id() );
 	foreach ( $o['hlavne'] + $D as $k => $m ) {
-		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( get_current_user_id(), (string) $k ) : '', get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
+		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( get_current_user_id(), (string) $k ) : '', get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && ( mytn_mj_viazana( $k ) ? '' === mytn_mj_preco( get_current_user_id(), $k, $S ) : mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) ) {
 			$l[] = array( 'id' => (string) $k, 'eur' => (int) apply_filters( 'mytn_misia_eur', (int) $m['eur'], get_current_user_id(), (string) $k ) ) + ( in_array( (string) $k, MYTN_ELEKTRAREN, true ) ? array( 'mim' => 1 ) : array() ) + $m; // mim = mimoriadny vlak, neberie cestujúcich (src/elektrikari.js)
 		}
 	}
-	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ), 'drez' => mytn_drez_cfg( get_current_user_id() ), 'bm' => mytn_bm_cfg( get_current_user_id() ) );
+	return array( 'hlavne' => $l, 'bocne' => (object) $o['bocne'], 'druhy' => (object) $o['druhy'], 'obt' => mytn_obtiaznosti(), 'dlha' => mytn_dlha_pasma(), 'posl' => (object) mytn_var_posledne( get_current_user_id() ), 'drez' => mytn_drez_cfg( get_current_user_id() ), 'vyk' => function_exists( 'mytn_vykres_cfg' ) ? mytn_vykres_cfg( get_current_user_id() ) : null, 'para' => function_exists( 'mytn_para_cfg' ) ? mytn_para_cfg( get_current_user_id() ) : null, 'kocka' => function_exists( 'mytn_kocka_cfg' ) ? mytn_kocka_cfg( get_current_user_id() ) : null, 'bm' => mytn_bm_cfg( get_current_user_id() ) );
 }

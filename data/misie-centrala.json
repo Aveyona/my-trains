@@ -18,7 +18,7 @@
    "eur": 9000,
    "xp": 1200,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
@@ -46,7 +46,7 @@
    "eur": 6000,
    "xp": 900,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
@@ -78,7 +78,7 @@
    "eur": 20000,
    "xp": 2200,
    "uroven": 1,
-   "opak": "vzdy",
+   "opak": "den",
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [

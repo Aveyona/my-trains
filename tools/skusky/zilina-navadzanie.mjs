@@ -1,0 +1,8 @@
+// rýchla skúška navádzania: vodič s druhým hráčom, hlásenia zo servera, a panel druhého hráča
+// spustenie: node tools/skusky/zilina-navadzanie.mjs
+import { build } from 'esbuild'; import path from 'node:path';
+const R=path.resolve(import.meta.dirname,'../..'),o=await build({entryPoints:[R+'/src/zilina.js'],bundle:true,write:false,format:'esm',platform:'node'}); const Z=await import('data:text/javascript;base64,'+Buffer.from(o.outputFiles[0].contents).toString('base64'));
+class P{ kPrameni(){return null} hotovo(ok,t){this.v=this.v||{ok,t}} rychlo(s,dt,l){return false} } Z.pridajZilinu(P.prototype);
+const beh=(plan,partner)=>{ const p=new P(); p.T=0; const radio=[]; p.h={radio:(k,t)=>radio.push(k+': '+t)}; const D={vediem:1,rola:'vozmajster',meno:'Peter',znav:0}; Z.nastavDvojicu(partner?{d:D,druhy:()=>1}:{d:null}); const s={k:'zsklad',zle:0}; let d=380,v=2,n=0; for(let i=0;i<20000&&!p.v;i++){ p.T+=.1; const h=plan(d,p.T); if(h&&h!==D.znav%10) D.znav=++n*10+h; p.k_zsklad(s,.1,v,d); if(s.po===4) v=Math.max(0,v-.05); else v=s.po===3?1.1:2; if(!partner&&d<6)v=Math.max(0,v-.05); d-=v*.1; } return [p.v,Math.round(d),radio.length,radio.slice(-2),Z.naSkladku(s,{v:0}),Z.navVon({vl:'hzil3'})]; };
+console.log('sám',beh(()=>0,0)); console.log('dobrý',beh((d)=>d>100?1:d>50?2:d>6?3:4,1)); console.log('neskoro',beh((d)=>d>-14?1:4,1)); console.log('priskoro',beh(()=>4,1)); console.log('mlčí',beh(()=>0,1));
+const K={h:{spol:{druhy:()=>({d:{nav:142,v:-1.5}}),volaj:(b)=>console.log(b)},S:{sleduj:8},volby:{ukaz:(a,b)=>{console.log(b.pod,b.text,b.volby.map(q=>q.t+(q.main?'*':'')));K.V=b.volby}}},krok(){}}; console.log(Z.navadza(K,{rola:'vozmajster',vediem:0,s:8})); K.V[2].f();

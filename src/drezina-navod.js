@@ -31,6 +31,23 @@ export const prehlad = (pokuta) => [
   ['Vo dvojici', 'jeden zabaví strážnika rozhovorom, druhý hľadá; druhého pozvi ešte pred začiatkom, odmenu dostanete obaja'],
   ['Keď ťa chytí', `pokuta ${Math.round(pokuta).toLocaleString('sk')} €, v stanici začneš znova, pri úteku sa misia končí`],
 ];
+/** to isté pre misiu Posledná para v depe Prievidza */
+/** to isté pre misiu Výkres z roku 1940 */
+export const prehladVykres = (pokuta) => [
+  ['1. Výkres', 'dostaneš len opis miesta, nájsť ho musíš sám'],
+  ['2. Areál', 'prejdi tmou celým areálom až k vlečke'],
+  ['3. Odchod', 'odíď s rušňom najviac 10 km/h, inak ťa počujú'],
+  ['Pokuta', suma(pokuta) + ', keď ťa strážnici chytia'],
+];
+export const prehladPara = (pokuta) => [
+  ['1. Páka', 'dostaneš len popis miesta, nájsť ju musíš sám'],
+  ['2. Rušeň', 'stojí v jednej z brán rotundy, na mape nie je'],
+  ['3. Zakúrenie', 'prikladaj, doplň vodu a čakaj na tlak; dym priláka hliadku'],
+  ['4. Točňa', 'otoč rušeň na koľaj k stanici'],
+  ['5. Útek', 'na dvoch tratiach čaká polícia, prehoď výhybky a ujdi treťou'],
+  ['Vo dvojici', 'jeden vedie rušeň, druhý zabáva strážnikov, otáča točňu a prehadzuje výhybky; pozvi ho ešte pred začiatkom, odmenu dostanete obaja'],
+  ['Keď ťa chytí', `pokuta ${Math.round(pokuta).toLocaleString('sk')} € a koniec misie`],
+];
 const DRZ = (touch) => ['Drž sa ďalej od kraja.', `Páku pustíš a znova chytíš ${touch ? 'tlačidlom v paneli' : 'klávesom L'}, potom môžeš chodiť po plošine. Na kraji sa dá za jazdy vypadnúť, hlavne v zákrute. Nič sa ti nestane, drezina zabrzdí a dobehneš ju.`];
 /** jazda na drezine bez parťáka */
 export const jazda = (touch) => [

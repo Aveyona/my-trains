@@ -8,6 +8,7 @@ import { ziadaj } from './podklad.js';
 import { Mapka } from './mapka.js';
 import { naMape } from './drezina-navod.js';
 import { cielMisie, useky, znackaCiela } from './ciel-misie.js';
+import { bezOsobnej } from './bez-osobnej.js';
 
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
 const REZ = ['Automaticky deň a noc', 'Denná mapa', 'Nočná mapa'];
@@ -76,7 +77,7 @@ export class Mapa {
   zastavky() {
     const { I, net } = this.h, o = this.h.online(), c = o && o.cp, T = this.h.trasa(); if (c && c.body) { const nx = c.body.findIndex((b, i) => i >= c.i && b.zast), a = c.body[c.i], d0 = a && I.st && I.st.i === a.st ? a.d - Math.max(0, I.st.d) : null; return { nazov: c.cislo + ' › ' + net.stations[c.ciel].name, vsetky: c.body.map((b) => b.st), Z: c.body.map((b, i) => ({ st: b.st, i, zast: b.zast, t: c.zav ? 0 : b.pr, bol: i < c.i, dalsia: i === nx, ciel: i === c.body.length - 1, d: d0 === null ? null : b.d - d0 })).filter((b) => b.zast) }; }
     if (T) return { nazov: 'Trasa › ' + net.stations[T.st[T.st.length - 1]].name, vsetky: T.st, Z: T.st.map((st, i) => ({ st, i, zast: true, t: 0, bol: i < T.i, dalsia: i === T.i, ciel: i === T.st.length - 1, d: null })) };
-    return { nazov: 'Pred tebou', vsetky: [], Z: I.st ? [{ st: I.st.i, i: 0, zast: true, t: 0, bol: false, dalsia: true, d: I.st.d }] : [] };
+    return { nazov: 'Pred tebou', vsetky: [], Z: I.st ? [{ st: I.st.i, i: 0, zast: !bezOsobnej(net.stations[I.st.i]), t: 0, bol: false, dalsia: true, d: I.st.d }] : [] };
   }
   /** čiara celej trasy po koľajach (z mapy Slovenska), počíta sa raz po zmene trasy */
   async trasaCiara(st) {
