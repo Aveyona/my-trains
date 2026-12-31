@@ -162,6 +162,8 @@ PEVNE = {
     13157, 13156, 13158, 13150, 13147, 13144, 13135,
      # Prefa Sučany
      13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117,
+    # Bratislava-Rača, závod na transformátory: vlečka, remíza, koľaje v závode a koľaj na zmenu smeru v stanici
+    2001, 2002, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2144, 2145, 2146, 2089, 2088, 2085, 2082, 2084,
     # vápenka Varín: hubica a posun misie Biele stopy
     11740, 11734, 11733, 11725, 11724, 11743,
     # Veľké Kostoľany, dozrievareň a stavebný areál

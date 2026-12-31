@@ -28,6 +28,7 @@ import { pridajPuchov } from './puchov.js';
 import { pridajTurany } from './turany.js';
 import { pridajSucany } from './sucany.js';
 import { pridajTsk } from './tsk.js';
+import { pridajTrafo } from './trafo.js';
 import { pridajOpravovne } from './opravovne.js';
 import { pridajVkostolany } from './vkostolany.js';
 import { pridajTrnavu } from './trnava.js';
@@ -105,7 +106,7 @@ export class RadioMisie {
     if (s.e !== undefined) { if (!this.h.net.edges[s.e]) return this.zrus(); const d = trat.kolko(s); if (d === null) return s.prijate && !s.vys ? this.hotovo(null, 'Cesta vlaku sa zmenila, misiu dostane iný vlak.') : this.zrus(); s.d = d; }
     if (s.prijate && s.a) { const D = Math.hypot(s.a.x - this.h.center.x, s.a.z - this.h.center.z); if (D < 1200 && !s.je) { s.je = 1; if (this['s_' + s.k]) this['s_' + s.k](s); } if (s.vys && s.d < 0 && D > 500) return this.zrus(); }
     const hu = this.h.huka(); s.zahukal = hu && !s.hukol; s.hukol = hu ? 1 : 0; if (s.C && s.d < 500) for (const c of s.C) c.krok(dt, this.T); if (s.zver) this.zver(s, dt); if (!s.prijate) return;
-    if (s.vys) { if (!s.a && this.T > (s.tK = s.tK || this.T + 60)) this.zrus(); return; } if (s.otazka) { s.txt = ''; if (this.T > s.otazka.do) { const o = s.otazka; s.otazka = null; o.f(-1); } if (this.s === s && s.k !== 'signal' && s.k !== 'burka' && s.k !== 'ctlampa' && s.k !== 'skltok' /* pece tuhnú, aj kým vodič rozmýšľa */) return; } if (!s.vys) this['k_' + s.k](s, dt, Math.abs(S.v), s.d);
+    if (s.vys) { if (!s.a && this.T > (s.tK = s.tK || this.T + 60)) this.zrus(); return; } if (s.otazka) { s.txt = ''; if (this.T > s.otazka.do) { const o = s.otazka; s.otazka = null; o.f(-1); } if (this.s === s && s.k !== 'signal' && s.k !== 'burka' && !s.k.startsWith('trbal') && s.k !== 'ctlampa' && s.k !== 'skltok' /* pece tuhnú, aj kým vodič rozmýšľa */) return; } if (!s.vys) this['k_' + s.k](s, dt, Math.abs(S.v), s.d);
   }
 
   // ------------------------------------------------------------ 1 koncové svetlá
@@ -219,7 +220,7 @@ export class RadioMisie {
     s.txt = v * 3.6 > LIM.klud + 4 ? `Spomaľ na ${LIM.klud} km/h!` : s.hk ? 'Už raz si zahúkal mimo priecestia. Ďalej jazdi potichu.' : `Tichá jazda, ešte ${m0(d + KLUD_M)} m.`; if (d < -KLUD_M) this.hotovo(true, 'Obec spí ďalej. Ďakujeme za tichú jazdu.');
   }
 }
-pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajCukrovar(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype); pridajTsk(RadioMisie.prototype);
+pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajCukrovar(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype); pridajTsk(RadioMisie.prototype); pridajTrafo(RadioMisie.prototype);
 pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype); pridajTurany(RadioMisie.prototype); pridajSucany(RadioMisie.prototype); pridajOpravovne(RadioMisie.prototype);
 pridajRacu(RadioMisie.prototype);
 pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajNoveMesto(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajVkostolany(RadioMisie.prototype); pridajZapad(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype); pridajAutomobilku(RadioMisie.prototype); pridajLieh(RadioMisie.prototype); pridajTrnavu(RadioMisie.prototype);

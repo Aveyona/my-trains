@@ -21,6 +21,7 @@
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
 //      Drevársky závod Pezinok: vlečka stanice Pezinok je v [1] (km 18,490 a 19,235). Že vedie do bývalého drevokombinátu a že po nej ide guľatina dnu a dosky von, je úsudok.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
+//      Závod na transformátory v Bratislave-Rači: vlečka je v [1] (z koľaje 17), výroba od roku 1967 (openiazoch.zoznam.sk). Že po koľaji idú plech, olej a transformátory, je úsudok.
 //      Vápenka Dolvap vo Varíne: vlečka je v [1], vápno sa do vozňov plní hubicou na koľaji č. 6 (enviroportal.sk, integrované povoľovanie). Odberatelia po koľaji doložení nie sú, preto vápno odchádza bez miesta vykládky. „Vápno a múka“ je vymyslený náklad misie Najtvrdší rožok.
 //      Veľké Kostoľany: banány po koľaji v rokoch 2004 až 2007 opisuje k-report.net, dovoz kameniva a ocele do stavebného areálu na druhej strane stanice je úsudok.
 //      Opravovňa vozňov v Trnave: vlečka je v opise stanice (vlaky.net, objekt 532), opravy opisuje zostt.sk.
@@ -111,6 +112,9 @@ pneumatiky n: Púchov=závod na pneumatiky
 stroje v: Púchov=závod na pneumatiky
 drevo v: Turany=Drevina
 dvere n: Turany=Drevina
+transformátory n: Bratislava-Rača=závod na transformátory
+transformátorový olej v: Bratislava-Rača=závod na transformátory
+zvitky plechu v: Bratislava-Rača=závod na transformátory
 vápno n: Varín=Dolvap
 vápenec n: Varín=Dolvap
 vápno a múka v: Varín=Dolvap
