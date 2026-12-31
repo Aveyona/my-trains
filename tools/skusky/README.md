@@ -384,3 +384,4 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `stretnutie-dvaja.mjs`: dvaja hráči proti sebe na jednokoľajke pri Čiernom Balogu. `NESKORO=1` stretnutie uprostred trate, `ZAVRI=1` druhý hráč zavrie okno, `LADI=` ukáže stav vyhýbania.
 - `web-pozvanka.mjs`: pozvánka v hlavnom menu a začiatok misie pre dvoch na webe, dva skúšobné účty (kúpi a predá 1 % stanice, na konci všetko zruší). Potom vždy `web-odist.mjs`.
 - `dvaja-online/misia-dvaja.py`: `NESTIHNE=n` druhý hráč neurobí n-tú úlohu (od 0), `VON=1` pri nej stojí vonku.
+- `medzistavy.py`: pridáva súbory novej verzie do starej po jednom podľa zoznamu poradia, po každom načíta hru a na konci skontroluje, či v zozname nič nechýba. Trvá niekoľko sekúnd, treba skúšobný WordPress a databázu.
