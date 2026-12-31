@@ -43,6 +43,8 @@ export const AREALY = {
   /* skladanie vlaku z dvoch častí (src/druha-cast.js): najprv za výhybku, potom cúvnuť k vozňom na susednej koľaji; r je malé, miesta sú blízko seba */
   [-53]: { name: 'Prekladisko, druhá časť vlaku', e: 10287, s: 385, lon: 187291000, lat: 492310700, m: 390, r: 120, obrat: 1, kam: '', vNazve: /$^/, z: 'od druhej časti vlaku', pri: 'pri druhej časti vlaku', co: 'Druhá časť vlaku', v: 'pri druhej časti vlaku', veta: 'Vlak je celý.', trolej: 0 },
   [-54]: { name: 'Prekladisko, za výhybkou', e: 10343, s: 150, lon: 187334908, lat: 492303755, po: 1, m: 640, r: 200, obrat: 1, kam: '', vNazve: /$^/, z: 'spred výhybky', pri: 'za výhybkou z prekladiska', co: 'Za výhybkou', v: 'za výhybkou z prekladiska', veta: 'Odtiaľto cúvaš k druhej časti vlaku.', trolej: 1 },
+  // liehovar v Zlatovciach: slepá koľaj 5793 za východným koncom stanice, od Nového Mesta nad Váhom sa na ňu vchádza rovno; most je na jej začiatku
+  [-97]: { name: 'Liehovar Zlatovce', e: 5793, s: 195, lon: 180324686, lat: 488999276, m: 650, kam: 'do liehovaru v Zlatovciach', vNazve: /liehovar/, z: 'z vlečky liehovaru', pri: 'pri stáčaní v liehovare', co: 'Liehovar Zlatovce', v: 'na vlečke liehovaru', trolej: 0, zac: { e: 5793, s: 22, d: -1 } },
   /* staničné koľaje, na ktorých vlak od Liptova zmení smer, aby sa dostal na vlečku papierne: z hlavných koľají na ňu cesta nevedie */
   [-18]: { name: 'Ružomberok, koľaje pri vlečke', e: 14592, s: 70, lon: 193088089, lat: 490836142, m: 0, kam: 'na koľaje pri vlečke', vNazve: /koľaje pri vlečke/, z: 'z koľají pri vlečke', pri: 'na koľajach pri vlečke', co: 'Ružomberok, koľaje pri vlečke', v: 'na koľajach pri vlečke', trolej: 1 },
   [-551]: { name: 'PREFA Kysak', e: 19223, s: 262, lon: 212259320, lat: 488530750, m: 700, kam: 'do výrobne nosníkov v Kysaku', vNazve: /nosník/, z: 'z areálu výrobne', pri: 'pri silách na cement', co: 'Areál výrobne nosníkov', v: 'v areáli výrobne nosníkov', trolej: 0 },
@@ -67,13 +69,15 @@ export const AREALY = {
   [-76]: { name: 'Strojársky areál Považská Bystrica', e: 8351, s: 600, lon: 184175304, lat: 491197285, m: 1450, kam: 'do strojárskeho areálu', vNazve: /$^/, z: 'z vlečky strojárskeho areálu', pri: 'pri teplárni v strojárskom areáli', co: 'Strojársky areál', v: 'v strojárskom areáli pri teplárni', trolej: 0, zac: { e: 8351, s: 600, d: -1 } },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97 };
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
 const Z_OBRAT = new Set(['hkub2']);
+/** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
+const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102 };
-const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125 };
+const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100 };
 export const jeOkruh = (id) => !!OKRUHY[id];
