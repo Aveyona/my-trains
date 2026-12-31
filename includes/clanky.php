@@ -16,6 +16,7 @@ function mytn_clanky() {
 			array( 'skontrolovať rušňovodiča, sprievodcu a cestujúcich,', 'vyriešiť hádku vo vlaku alebo v stanici,', 'prísť k nehode, prezrieť stopy a vysvetliť účastníkom, ako sa stala,', 'jazdiť policajným autom do 350 km/h s majákmi a sirénou.' ),
 			'Pokutu smie dať len za priestupok, ktorý zaznamenal vlak: 300 € za rýchlosť, 1 000 € za Stoj, tomu istému hráčovi najviac raz za šesť hodín. Za kontrolu dostane rovnako, či pokutu dá, alebo nie. Cudzí vlak zastaviť nemôže.',
 			'Čaká naňho päť misií za 6 000 až 12 000 €. Korunný vlak hrajú dvaja: jeden vedie vlak s korunou zo Serede do Piešťan, druhý pred ním policajným autom zabezpečuje priecestia.',
+			'Od verzie 1.0.8 má policajt aj služobnú zbraň. Smie ju použiť len v sebaobrane: najprv vyzvať, strieľať až keď niekto mieri alebo útočí. Každý zásah sa vyšetruje. Kto pochybí, zaplatí 50 000 až 200 000 € a pri opakovaní o prácu policajta na čas príde. Zasiahnutý hráč o nič nepríde a po desiatich sekundách vstane.',
 		), 'k' => 'Otvor Môj biznis, kúp Dopravný úrad a v ponuke Hrať online zvoľ Policajt.' ),
 		array( 's' => 'letisko-liskova', 'v' => '1.0.6', 't' => 'Letisko Lisková a let motorovým rogalom', 'p' => 'Pozri si trate okolo Ružomberka z výšky. Rogalo čaká na majiteľa letiska.', 'i' => array( 'letisko-liskova', 'Motorové rogalo nad letiskom Lisková.' ), 'o' => array(
 			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Vzlieta a pristáva na ňom Cessna s nápisom Chmelko a občas tam sadne aj vírnik Milan bez mapy.',

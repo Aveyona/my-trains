@@ -29,4 +29,4 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 } );
 
 /** Misie, ktoré sa začínajú aj končia v tej istej stanici: zo stanice do areálu závodu a späť, id => celá cesta v km. */
-const MYTN_OKRUHY = array( 'hmon1' => 4, 'hspv3' => 3.2, 'hvru4' => 36 );
+const MYTN_OKRUHY = array( 'hmon1' => 4, 'hspv3' => 3.2, 'hmag3' => 4.2, 'hvru4' => 36 );
