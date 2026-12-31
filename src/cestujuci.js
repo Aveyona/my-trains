@@ -31,10 +31,10 @@ function dvereG() {
 const f3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, VESTA = f3(0xd8e02a), UCIT = f3(0xb5302c), TURISTI = [0xc4561c, 0x2a7ac4, 0x3f8a4a, 0xb8343c, 0xd9a02a].map(f3);
 export class Cestujuci {
   constructor(scene, world, net, max = 180) {
-    Object.assign(this, { scene, world, net, max, podiel: 1, L: [], st: new Map(), sloty: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); this.N = 300; this.S = [1, 0].map((jem) => { const g = postava(jem), A = {}, [m, d] = material(jem);
+    Object.assign(this, { scene, world, net, max, L: [], st: new Map(), sloty: new Map(), vl: new Map(), ob: new Map(), t: 0, tS: 0 }); this.N = 300; this.S = [1, 0].map((jem) => { const g = postava(jem), A = {}, [m, d] = material(jem);
     for (const [k, s] of [['im', 4], ['iw', 4], ['c0', 3], ['c1', 3], ['c2', 3], ['c3', 3], ['iv', 4]]) { const a = A[k] = new THREE.InstancedBufferAttribute(new Float32Array(this.N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
     const o = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; scene.add(o); return { g, A, o, n: 0 }; });
-    const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.panely = new Prechody(scene); this.gen = -1; this.chodci = new Chodci(world, net, (h) => this.vzhlad(h)); this.chodci.kStanici = (x, z, h) => this.zVozidla(x, z, h); this.chodci.naPerone = (p, x, z, m) => this.naPerone(p, x, z, m);
+    this.podiel = 1; const v = this.dv = new THREE.InstancedMesh(dvereG(), new THREE.MeshLambertMaterial({ vertexColors: true }), 160); v.count = 0; v.frustumCulled = false; v.castShadow = true; scene.add(v); this.panely = new Prechody(scene); this.gen = -1; this.chodci = new Chodci(world, net, (h) => this.vzhlad(h)); this.chodci.kStanici = (x, z, h) => this.zVozidla(x, z, h); this.chodci.naPerone = (p, x, z, m) => this.naPerone(p, x, z, m);
   }
   /** stupeň ľudí zblízka podľa kvality hry: 1 mobil a nízka (tvár), 2 PC (aj látky), 3 Ultra (jemnejšie telo, prsty, lesk); v diaľke a v počte kreslení sa nemení nič */
   stupen(n) {
