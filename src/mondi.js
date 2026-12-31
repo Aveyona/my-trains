@@ -43,9 +43,11 @@ export const AREALY = {
   [-572]: { name: 'Spišské Vlachy, koľaj na zmenu smeru', k: -571, e: 18103, s: 170, lon: 207992960, lat: 489331161, m: 440, r: 45, kam: 'na koľaj, kde sa mení smer', vNazve: /$^/, z: 'zo stanice', pri: 'v Spišských Vlachoch, kde sa mení smer', co: 'Zmena smeru', v: 'na koľaji, kde sa mení smer', trolej: 1 },
   /* južná opravovňa vozňov v Košiciach: vlak od Trebišova k nej príde rovno, ešte pred stanicou Košice; m je preto záporné a posledná zastávka sa nahradí */
   [-60]: { name: 'Opravovňa vozňov Košice', e: 19851, s: 120, lon: 212737303, lat: 487109049, m: -1250, kam: 'k opravovni vozňov v Košiciach', vNazve: /$^/, z: 'od opravovne', pri: 'pred opravovňou vozňov', co: 'Opravovňa vozňov', v: 'pred opravovňou vozňov', veta: 'Stojíš pred opravovňou nákladných vozňov.', trolej: 0 },
+  /* šrotovisko: rušeň stojí pri veľkej hromade, vozne za ním popri múroch s triedeným šrotom; bager ide po dvore na južnej strane koľaje */
+  [-65]: { name: 'Šrotovisko Bytča', e: 9354, s: 14, lon: 185507667, lat: 492070205, m: 300, kam: 'na šrotovisko v Bytči', vNazve: /šrotovisk/, z: 'z vlečky šrotoviska', pri: 'pri nakládke na šrotovisku', co: 'Šrotovisko', v: 'na vlečke šrotoviska', trolej: 0, zem: -1, zac: { e: 9354, s: 5, d: -1 } },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hpbs1: -72 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpbs1: -72 };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };

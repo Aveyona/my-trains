@@ -23,6 +23,12 @@ function mytn_clanky() {
 			array( 'Ľahké debny: koniec vojny, v papieroch ťažké stroje, v debnách len šrot. Jazdi tak, aby inšpektor v kabíne nič nezbadal.', 'Strategická surovina: jún 1988, vezieš plný vlak toaletného papiera a výpravcovia sa vypytujú.', 'Tisíc ton do rána: mrzne a teplárni dochádza uhlie. Vozne zatlačíš pod prístrešok podľa hlásení. Vo dvojici ich hlási druhý hráč, sám ich počuješ zo skládky.' ),
 			'Papiereň stojí v Žiline od roku 1906 a toaletný papier vyrába od roku 1983. O zachránených strojoch sa v Žiline rozpráva, priebeh jázd, rozhovory a inšpektora sme si vymysleli.',
 		), 'k' => 'V Mojom biznise kúp papiereň alebo tepláreň, potom na Mape klikni na stanicu Žilina alebo Čadca a vyber misiu.' ),
+		array( 's' => 'predny-choc', 'v' => '1.0.8', 't' => 'Z Predného Choča bez motora', 'p' => 'Rozbehni sa dolu svahom, nájdi stúpavý prúd a pristaň až na letisku Lisková.', 'i' => array( 'predny-choc', 'Závesné rogalo nad Liptovom.' ), 'o' => array(
+			'Na Prednom Choči nad Liskovou je v lese čistina, z ktorej v skutočnosti štartujú rogalá a paraglajdy. V hre je na tom istom mieste, s výhľadom na Ružomberok a trate pod ním. V lete a za sucha tam stretneš rogalistov s trénerom klubu a troch paraglajdistov. Občas niekto z nich odštartuje a pristane na lúke letiska.',
+			'Kto má letisko Lisková, môže štartovať tiež a za let neplatí. Rogalo nemá motor, preto pomaly klesá. Výšku získaš len v stúpavom prúde, ktorému sa hovorí stupák:',
+			array( 'najsilnejší je v lete cez deň, nad poľami a skalami, nad lesom je slabší', 'v zime, v daždi a v noci nie je žiadny a let je len krátky zlet do doliny', 'spoznáš ho podľa krúžiacich vtákov a bielych kôp na oblohe', 'variometer ukazuje, ako rýchlo stúpaš, a pri stúpaní pípa' ),
+			'Keď priletíš príliš nízko nad les alebo na koľaje, nič sa ti nestane a začneš znova na štarte.',
+		), 'k' => 'V Mojom biznise otvor Letisko Lisková a vyber Na Predný Choč s rogalom bez motora. Rozbeh je W, zatáčaš A a D, spomalíš S. Na mobile na to slúži kruh vľavo dole.' ),
 		array( 's' => 'dopravny-urad-a-policia', 'v' => '1.0.7', 't' => 'Staň sa policajtom na trati', 'p' => 'Kto vlastní Dopravný úrad v Bratislave, kontroluje vlaky, vyšetruje nehody a jazdí policajným autom.', 'i' => array( 'policia', 'Policajné auto pri priecestí v Senci.' ), 'o' => array(
 			'Areál Dopravného úradu kúpiš v Mojom biznise za 2 500 000 €. Sám nezarába, zarábaš prácou policajta. Mať ho môže viac hráčov a pri predaji sa vráti 80 % ceny.',
 			'Policajt cestuje všetkými vlakmi zadarmo a môže:',
@@ -33,10 +39,10 @@ function mytn_clanky() {
 		), 'k' => 'Otvor Môj biznis, kúp Dopravný úrad a v ponuke Hrať online zvoľ Policajt.' ),
 		array( 's' => 'nakladna-stanica-kosice', 'v' => '1.0.8', 't' => 'Nákladná stanica Košice ožila', 'p' => 'Sklad pri Hornáde, dlhá rampa, opravovne vozňov a tri nové misie s vozňami.', 'i' => array( 'kosice-nakladna', 'Sklad a rampa pri Hornáde v Košiciach.' ), 'o' => array(
 			'Veľké koľajisko južne od košickej stanice dostalo budovy podľa skutočnosti: krytý sklad s rampou a portálovým žeriavom, hromady dreva, kameniva a uhlia, dve opravovne vozňov a vysoké osvetľovacie veže.',
-			'V Príbehoch staníc na teba čakajú tri misie:',
+			'Kto si kúpi sklady pri Hornáde, dostane k nim tri misie, každú si zahrá raz za deň:',
 			array( 'Vozeň, ktorý klope: poklepaním nájdi zlé koleso a doveď vlak do opravovne tak, aby sa ložisko neprehrialo. Základ je 6 000 €.', 'Tri adresy pri Hornáde: zoraď tri vozne a rozvez ich do skladu, k rampe a na skládku. Dostaneš 3 500 €.', 'Noc na pahorku pre dvoch hráčov: jeden tlačí vozne cez zvážny pahorok, druhý stavia výhybky a vozne odvesuje. Každý dostane 5 000 €.' ),
 			'Sklady pri Hornáde si môžeš kúpiť v Mojom biznise za 200 000 €. Za vlak s kamenivom alebo drevom dostaneš 2 400 €. Kúpiť ich môže viac hráčov.',
-		), 'k' => 'Otvor Hrať online, potom Príbehy staníc a vyber Košice.' ),
+		), 'k' => 'Podnik kúpiš v Mojom biznise. Potom otvor Hrať online, Príbehy staníc a vyber Košice.' ),
 		array( 's' => 'letisko-liskova', 'v' => '1.0.6', 't' => 'Letisko Lisková a let motorovým rogalom', 'p' => 'Pozri si trate okolo Ružomberka z výšky. Rogalo čaká na majiteľa letiska.', 'i' => array( 'letisko-liskova', 'Motorové rogalo nad letiskom Lisková.' ), 'o' => array(
 			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Vzlieta a pristáva na ňom Cessna s nápisom Chmelko a občas tam sadne aj vírnik Milan bez mapy.',
 			'Na stojisku čaká motorové rogalo, lietať na ňom môže len majiteľ letiska. Sadneš si doň, rozbehneš sa po tráve a pri 50 km/h sa samo zdvihne. Riadok Teraz ti vždy povie, čo robiť. Keď sa pristátie nepodarí, nikomu sa nič nestane a rogalo ťa čaká znova na letisku.',
